@@ -75,7 +75,7 @@ public def k186ProfileCurvDen : ℤ :=
 
 /-- The scalar curvature coefficient agrees with the analytic polynomial. -/
 public theorem k186_profile_curv_coeff (a : ℤ) (i : ℕ) :
-    let B := HighGaussianKernel.k186.ratProfile
+    let B := KernelId.k186.ratProfile
     let d := (a : ℚ) / 4
     (Polynomial.C (d ^ 2) * B - Polynomial.C (2 * d) * B.derivative + B.derivative.derivative).coeff
         i =
@@ -96,7 +96,7 @@ public def k186EndpointCurvDen : ℤ :=
 
 /-- The fixed endpoint curvature coefficient matches the integer row. -/
 public theorem k186_endpoint_curv_coeff (i : ℕ) :
-    let B := HighGaussianKernel.k186.ratProfile
+    let B := KernelId.k186.ratProfile
     let P :=
       Polynomial.C 6 *
           (Polynomial.C (13 / 4) * middleMomentPoly B (9 / 4) 0 +

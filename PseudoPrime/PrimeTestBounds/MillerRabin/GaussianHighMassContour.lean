@@ -18,10 +18,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The mass of the high Gaussian zero weights satisfies the signed contour formula
 obtained by summing the admissible balanced pole components at unit scale. -/
-public theorem high_gaussian_mass_zero_contours (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive)
-    (hne : χ ≠ 1) :
+public theorem high_gaussian_mass_zero_contours (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) :
     let B := fun j ↦ balancedPoleKernel K.pole (high_gaussian_pole_ge_two K) (K.degree + 1 - j)
     let c := fun j ↦ (K.normalization : ℂ) * ((normSqPolynomial K.pole K.polynomial).coeff j : ℂ)
     let s := Finset.range (K.degree + 1)
@@ -57,7 +56,7 @@ public theorem high_gaussian_mass_zero_contours (K : HighGaussianKernel) {q : �
 
 /-- At unit scale the signed balanced components give the exact absolute mass
 at each zero, with the completed-L multiplicity retained. -/
-public theorem high_gaussian_mass_zero_weight (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem high_gaussian_mass_zero_weight (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (ρ : ℂ) :
     let B := fun j ↦ balancedPoleKernel K.pole (high_gaussian_pole_ge_two K) (K.degree + 1 - j)
     let c := fun j ↦ (K.normalization : ℂ) * ((normSqPolynomial K.pole K.polynomial).coeff j : ℂ)
@@ -82,7 +81,7 @@ public theorem high_gaussian_mass_zero_weight (K : HighGaussianKernel) {q : ℕ}
 
 /-- The real absolute zero mass of the shifted-pole combination equals the
 unit-scale balanced contour series, for every positive cutoff. -/
-public theorem high_gaussian_absolute_zero_mass (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem high_gaussian_absolute_zero_mass (K : KernelId) {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hne : χ ≠ 1) {x : ℝ} (hx : 0 < x) :
     let B := fun j ↦ balancedPoleKernel K.pole (high_gaussian_pole_ge_two K) (K.degree + 1 - j)
     let c := fun j ↦ (K.normalization : ℂ) * ((normSqPolynomial K.pole K.polynomial).coeff j : ℂ)

@@ -31,7 +31,7 @@ Coprimality excludes prime two and character value zero; quadraticity
 and the odd-prime Jacobi evaluation exclude minus one. This transfers
 the original witness assumption without assuming all conductor units are one. -/
 theorem gamma_jacobi_no_negative_prefix_prime_one {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {b : ℝ}
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {b : ℝ}
     (hno : ∀ p : ℕ, p.Prime → Odd p → (p : ℝ) ≤ b → jacobiSym n p ≠ -1) :
     ∀ p : ℕ, p.Prime → (p : ℝ) ≤ b → Nat.Coprime p (4 * n) → bridge.character p = 1 := by
   intro p hp hpb hcop
@@ -59,7 +59,7 @@ the local costs. Reindex the original prefix over ambient prime factors
 and split off two. The actual primitive bridge removes every separate
 conductor and dyadic branch premise. -/
 theorem gamma_jacobi_integer_prefix_local_budget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {b : ℝ} (hb : 1 ≤ b)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {b : ℝ} (hb : 1 ≤ b)
     (hone : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ b → Nat.Coprime p (4 * n) → bridge.character p = 1)
     (hlarge : 10 ^ 100 ≤ n) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
@@ -92,7 +92,7 @@ prefix and actual ambient ramp losses satisfy the finite signed dual
 comparison. Transfer the witness assumption to ambient unit primes and
 apply the integer-prefix budget. This is the no-negative-witness interface. -/
 theorem gammaJacobi_noNeg_integerLocalBudget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {b : ℝ} (hb : 1 ≤ b)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {b : ℝ} (hb : 1 ≤ b)
     (hno : ∀ p : ℕ, p.Prime → Odd p → (p : ℝ) ≤ b → jacobiSym n p ≠ -1) (hlarge : 10 ^ 100 ≤ n) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         ((∑ m ∈ Finset.Ioc 0 ⌊b⌋₊,
@@ -135,7 +135,7 @@ finite dual comparison. The original integer prefix is retained and
 its correction is absorbed by the proved local conductor budget. This
 is the combined analytic interface for the remaining numerical inequality. -/
 theorem gammaJacobi_massAmbient_integerDual_RH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis bridge.character) {b : ℝ}
     (hb : 1 ≤ b)
     (hone : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ b → Nat.Coprime p (4 * n) → bridge.character p = 1)
@@ -181,7 +181,7 @@ finite dual comparison with the original integer prefix. The witness
 transfer excludes no square-part or ramified losses. The remaining
 comparison is purely numerical in the logarithmic scale and prefix cutoff. -/
 theorem gammaJacobi_noNeg_massRamp_prefixDual_RH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis bridge.character) {b : ℝ}
     (hb : 1 ≤ b) (hno : ∀ p : ℕ, p.Prime → Odd p → (p : ℝ) ≤ b → jacobiSym n p ≠ -1)
     (hlarge : 10 ^ 100 ≤ n) :

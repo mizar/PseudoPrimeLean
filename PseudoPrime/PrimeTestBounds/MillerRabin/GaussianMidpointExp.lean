@@ -149,19 +149,19 @@ public theorem high_midpoint_phase_error (t : ℚ) (ht : |t| ≤ 100) :
     add_le_add (hd Z.1 h.1) (hd Z.2 h.2)
 
 /-- A rational lower approximation to the real exponential scale of the centered moment. -/
-public def highMidpointExp (K : HighGaussianKernel) : ℚ :=
+public def highMidpointExp (K : KernelId) : ℚ :=
   Analysis.gammaExpTaylorLower (5 * K.pole) 64
 
 /-- The Taylor upper and lower enclosures give an explicit rational error. -/
-public def highMidpointExpRadius (K : HighGaussianKernel) : ℚ :=
+public def highMidpointExpRadius (K : KernelId) : ℚ :=
   headExpUpper (5 * K.pole) 64 - highMidpointExp K
 
 /-- Both high kernels satisfy the geometric Taylor remainder condition. -/
-private theorem high_midpoint_exp_inputs (K : HighGaussianKernel) :
+private theorem high_midpoint_exp_inputs (K : KernelId) :
     0 ≤ 5 * K.pole ∧ 5 * K.pole / ((64 + 1 : ℕ) : ℚ) ≤ 1 / 2 := by cases K <;> decide +kernel
 
 /-- The real exponential is at a certified rational distance from its lower approximation. -/
-public theorem high_midpoint_exp_error (K : HighGaussianKernel) :
+public theorem high_midpoint_exp_error (K : KernelId) :
     |Real.exp (-(5 * (K.pole : ℝ))) - (highMidpointExp K : ℝ)| ≤ (highMidpointExpRadius K : ℝ) := by
   obtain ⟨hlo, htail⟩ := high_midpoint_exp_inputs K
   have hl := Analysis.gamma_exp_taylor_lower_valid hlo htail
@@ -171,7 +171,7 @@ public theorem high_midpoint_exp_error (K : HighGaussianKernel) :
   exact sub_le_sub_right hu _
 
 /-- The two computed exponentials supply both errors for the midpoint norm calculation. -/
-public theorem high_midpoint_computed_le (K : HighGaussianKernel) (t : ℚ) (ht : |t| ≤ 100) :
+public theorem high_midpoint_computed_le (K : KernelId) (t : ℚ) (ht : |t| ≤ 100) :
     let A := highMidpointSquareRat K t
     let B := highMidpointMomentRat K t
     let C :=
@@ -188,14 +188,13 @@ public theorem high_zero_midpoint_phase_range (i : Fin 29) : |highZeroBracketMid
   exact (by decide +kernel : ∀ j : Fin 29, |highZeroBracketMid j| ≤ 100) i
 
 /-- Combine the rational midpoint values before checking their squared norm. -/
-public def highMidpointCombined (K : HighGaussianKernel) (t : ℚ) : Analysis.RatComplex :=
+public def highMidpointCombined (K : KernelId) (t : ℚ) : Analysis.RatComplex :=
   ((highMidpointPhase t).mul (highMidpointSquareRat K t)).add
     ((Analysis.RatComplex.real (4 * highMidpointExp K)).mul (highMidpointMomentRat K t))
 
 /-- Three squared-norm comparisons certify a rational upper bound for one midpoint. -/
-public theorem high_zero_midpoint_of_squares (K : HighGaussianKernel) (i : Fin 29) {a b c : ℚ}
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
-    (hA : (highMidpointSquareRat K (highZeroBracketMid i)).normSq ≤ a ^ 2)
+public theorem high_zero_midpoint_of_squares (K : KernelId) (i : Fin 29) {a b c : ℚ} (ha : 0 ≤ a)
+    (hb : 0 ≤ b) (hc : 0 ≤ c) (hA : (highMidpointSquareRat K (highZeroBracketMid i)).normSq ≤ a ^ 2)
     (hB : (highMidpointMomentRat K (highZeroBracketMid i)).normSq ≤ b ^ 2)
     (hC : (highMidpointCombined K (highZeroBracketMid i)).normSq ≤ c ^ 2) :
     ‖highPrincipalMultiplier K (highZeroBracketMid i : ℝ)‖ ≤
@@ -216,18 +215,18 @@ public theorem high_zero_midpoint_of_squares (K : HighGaussianKernel) (i : Fin 2
         (mul_nonneg (by norm_num only) he))
 
 /-- The real exponential scale is enclosed to twenty decimal places for both kernels. -/
-public theorem high_midpoint_exp_radius_le (K : HighGaussianKernel) :
+public theorem high_midpoint_exp_radius_le (K : KernelId) :
     highMidpointExpRadius K ≤ 1 / 10 ^ 20 := by cases K <;> decide +kernel
 
 /-- Complex midpoint values and the phase radius used by the integer norm evaluator. -/
 private structure MidpointNormData where
-  square : HornerFraction
-  moment : HornerFraction
-  combined : HornerFraction
+  square : GaussRat
+  moment : GaussRat
+  combined : GaussRat
   radius : ℚ
 
 /-- Compute each complex value with an unreduced common denominator. -/
-private def midpointNormRow (K : HighGaussianKernel) (cf : Array ℚ) (t : ℚ) : MidpointNormData :=
+private def midpointNormRow (K : KernelId) (cf : Array ℚ) (t : ℚ) : MidpointNormData :=
   let A := hornerFraction (highMidpointSquareRat K t)
   let B := midpointMomentFraction K cf t
   let Z := midpointPhaseBox t
@@ -236,24 +235,24 @@ private def midpointNormRow (K : HighGaussianKernel) (cf : Array ℚ) (t : ℚ) 
   ⟨A, B, (P.mul A).add (E.mul B), midpointPhaseWidth Z⟩
 
 /-- Prepare one coefficient array for the 29 midpoint evaluations. -/
-private def midpointNormTable (K : HighGaussianKernel) : Array MidpointNormData :=
+private def midpointNormTable (K : KernelId) : Array MidpointNormData :=
   let cf := midpointMomentCoeffs K
   Array.ofFn fun i : Fin 29 ↦ midpointNormRow K cf (highZeroBracketMid i)
 
 /-- The table lookup returns the row at the chosen midpoint. -/
-private theorem midpoint_norm_at (K : HighGaussianKernel) (i : Fin 29) :
+private theorem midpoint_norm_at (K : KernelId) (i : Fin 29) :
     (midpointNormTable K)[i.val]? =
       some (midpointNormRow K (midpointMomentCoeffs K) (highZeroBracketMid i)) := by
   simp only [midpointNormTable, Array.getElem?_ofFn, Fin.isLt, dite_true]
 
 /-- Return a decimal upper bound on the norm without normalizing the complex coordinates. -/
-private def roundedFractionNorm (a : HornerFraction) : ℚ :=
+private def roundedFractionNorm (a : GaussRat) : ℚ :=
   let s : ℕ := 10 ^ 10
   let n := (a.re ^ 2 + a.im ^ 2).natAbs
   (Nat.succ (Nat.sqrt (n * s ^ 2 / a.den ^ 2)) : ℚ) / (s : ℚ)
 
 /-- The integer square-root calculation bounds the quadratic norm of the represented value. -/
-private theorem rounded_fraction_spec (a : HornerFraction) (ha : a.den ≠ 0) :
+private theorem rounded_fraction_spec (a : GaussRat) (ha : a.den ≠ 0) :
     0 ≤ roundedFractionNorm a ∧ a.value.normSq ≤ roundedFractionNorm a ^ 2 := by
   let s : ℕ := 10 ^ 10
   let n := (a.re ^ 2 + a.im ^ 2).natAbs
@@ -268,17 +267,17 @@ private theorem rounded_fraction_spec (a : HornerFraction) (ha : a.den ≠ 0) :
     simp only [Int.cast_add, Int.cast_pow]
   change 0 ≤ (m : ℚ) / (s : ℚ) ∧ a.value.normSq ≤ ((m : ℚ) / (s : ℚ)) ^ 2
   refine ⟨div_nonneg (Nat.cast_nonneg _) hs.le, ?_⟩
-  simp only [HornerFraction.value, Analysis.RatComplex.normSq, div_pow, ← add_div, ← hn]
+  simp only [GaussRat.value, Analysis.RatComplex.normSq, div_pow, ← add_div, ← hn]
   rw [le_div_iff₀ (pow_pos hs 2), div_mul_eq_mul_div, div_le_iff₀ (pow_pos (Nat.cast_pos.mpr hd) 2)]
   exact hc.le
 
 /-- Convert a row into a rational upper bound including both enclosure errors. -/
-private def midpointNormUpper (K : HighGaussianKernel) (row : MidpointNormData) : ℚ :=
+private def midpointNormUpper (K : KernelId) (row : MidpointNormData) : ℚ :=
   roundedFractionNorm row.combined + row.radius * roundedFractionNorm row.square +
     4 * highMidpointExpRadius K * roundedFractionNorm row.moment
 
 /-- The integer bounds on the three squared norms certify the analytic midpoint estimate. -/
-private theorem high_midpoint_le_rounded (K : HighGaussianKernel) (i : Fin 29) :
+private theorem high_midpoint_le_rounded (K : KernelId) (i : Fin 29) :
     ‖highPrincipalMultiplier K (highZeroBracketMid i : ℝ)‖ ≤
       (midpointNormUpper K (midpointNormRow K (midpointMomentCoeffs K) (highZeroBracketMid i)) :
         ℝ) := by
@@ -311,18 +310,18 @@ private theorem high_midpoint_le_rounded (K : HighGaussianKernel) (i : Fin 29) :
   exact high_zero_midpoint_of_squares K i a.1 b.1 c.1 a.2 b.2 c.2
 
 /-- Read an upper bound from a row, with zero for a missing entry. -/
-private def midpointLookupUpper (K : HighGaussianKernel) (o : Option MidpointNormData) : ℚ :=
+private def midpointLookupUpper (K : KernelId) (o : Option MidpointNormData) : ℚ :=
   match o with
   | none => 0
   | some row => midpointNormUpper K row
 
 /-- Sum the rational upper bounds for the 29 certified midpoints. -/
-public def highMidpointNormSum (K : HighGaussianKernel) : ℚ :=
+public def highMidpointNormSum (K : KernelId) : ℚ :=
   let rows := midpointNormTable K
   (List.ofFn fun i : Fin 29 ↦ midpointLookupUpper K rows[i.val]?).sum
 
 /-- Sum bounds supplied by the entries of an abstract rational table. -/
-private theorem midpoint_sum_of_rows (K : HighGaussianKernel) (rows : Array MidpointNormData)
+private theorem midpoint_sum_of_rows (K : KernelId) (rows : Array MidpointNormData)
     (h :
       ∀ i : Fin 29,
         ‖highPrincipalMultiplier K (highZeroBracketMid i : ℝ)‖ ≤
@@ -333,14 +332,14 @@ private theorem midpoint_sum_of_rows (K : HighGaussianKernel) (rows : Array Midp
   exact Finset.sum_le_sum fun i _ ↦ h i
 
 /-- Transport the bound through a successful lookup in the table. -/
-private theorem midpoint_bound_of_lookup (K : HighGaussianKernel) {x : ℝ} {row : MidpointNormData}
+private theorem midpoint_bound_of_lookup (K : KernelId) {x : ℝ} {row : MidpointNormData}
     {o : Option MidpointNormData} (hr : o = some row) (h : x ≤ (midpointNormUpper K row : ℝ)) :
     x ≤ (midpointLookupUpper K o : ℝ) := by
   cases hr
   exact h
 
 /-- The total midpoint contribution is bounded by the computed rational sum. -/
-public theorem high_midpoint_sum_le (K : HighGaussianKernel) :
+public theorem high_midpoint_sum_le (K : KernelId) :
     (∑ i : Fin 29, ‖highPrincipalMultiplier K (highZeroBracketMid i : ℝ)‖) ≤
       (highMidpointNormSum K : ℝ) := by
   exact

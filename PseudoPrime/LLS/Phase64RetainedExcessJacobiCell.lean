@@ -20,7 +20,7 @@ and any real excess cap e. Claim: the local budget is at most the existing
 numerical budget plus e-13/5. Preserve the excess saving through every comparison.
 Role: admit sharper rational local aggregates without defining a new budget. -/
 theorem phase64_local_budget_le_numerical_of_excess_cap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (hRH : RiemannHypothesis) (q : ℕ)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (hRH : RiemannHypothesis) (q : ℕ)
     {x b e : ℝ} (hlo : 1600 ≤ x) (hhi : x ≤ 1700) (hb : 500 ≤ b)
     (he : phase64RamifiedExcess x ≤ e) :
     phase64JacobiLocalBudget bridge q x b ≤ phase64NumericalJacobiBudget n q x + (e - 13 / 5) := by
@@ -65,7 +65,7 @@ theorem exists_oddPrime_negJacobi_4093_retained_GRH
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {n : ℕ} (hn : Odd n)
     (hns : ¬IsSquare n) (hlo : (10 : ℝ) ≤ Real.log n) (hhi : Real.log n ≤ 1609 / 25) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ p ≤ 4093 ∧ jacobiSym n p = -1 := by
-  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData hn.pos hn hns
+  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterData hn.pos hn hns
   obtain ⟨hq, hm, hlog⟩ := phase64_ambient_four_mul_data_from_log_ten hn hlo
   have hqlog : Real.log ((4 * n : ℕ) : ℝ) ≤ 1644 / 25 := by
     norm_num only [Nat.cast_mul, Nat.cast_ofNat]

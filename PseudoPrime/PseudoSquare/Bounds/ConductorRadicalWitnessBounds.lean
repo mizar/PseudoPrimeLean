@@ -73,7 +73,7 @@ GRH gives a negative odd-prime witness bounded by 8(12log(4d)+201)^2 plus
 split the excluded prime support, and absorb the d and two costs into the square.
 This retains a linear radical cost for the square factor. -/
 theorem exists_prime_neg_one_le_squarefree_square_budget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -131,7 +131,7 @@ theorem exists_prime_neg_one_le_squarefree_square_budget {n : ℕ} {hn : Odd n} 
 prime witness obeys the conductor-square plus square-factor-radical bound.
 Apply leastness to the actual coprime negative prime constructed above. -/
 theorem primeNegOneWitness_le_squarefree_square_budget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNegOneWitness n hw : ℝ) ≤
@@ -144,7 +144,7 @@ theorem primeNegOneWitness_le_squarefree_square_budget {n : ℕ} {hn : Odd n} {h
 witness also obeys the negative-witness bound. A value of minus one is non-one.
 This transfer does not identify the two least witness definitions. -/
 theorem primeNeOneWitness_le_squarefree_square_budget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNeOneWitness n hw : ℝ) ≤
@@ -160,7 +160,7 @@ square-factor prime logarithm budget produce a negative odd-prime witness at
 most log(n)^(2-epsilon). Square the radius condition and add the radical cost.
 This is a structured-input exponent improvement, not a uniform one. -/
 theorem exists_prime_negOne_squarefreeLogPower_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {epsilon : ℝ}
     (hA :
       12 * Real.log ((4 * bridge.squarefreePart : ℕ) : ℝ) + 201 ≤

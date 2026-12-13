@@ -19,15 +19,15 @@ public section
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The shared rational zeroth coefficient bounds for a high kernel. -/
-def highGammaZeroBounds (K : HighGaussianKernel) : ℚ × ℚ :=
+def highGammaZeroBounds (K : KernelId) : ℚ × ℚ :=
   gammaZeroBounds K.pole
 
 /-- The rational zero-order enclosure is valid for both high kernels. -/
-theorem high_gamma_zero_bounds (K : HighGaussianKernel) :
+theorem high_gamma_zero_bounds (K : KernelId) :
     ((highGammaZeroBounds K).1 : ℝ) ≤ highGammaCoeff K 0 ∧
       highGammaCoeff K 0 ≤ ((highGammaZeroBounds K).2 : ℝ) := by
-  have h₀ : 1 / 2 ≤ K.pole := by cases K <;> norm_num only [HighGaussianKernel.pole]
-  have h₁ : K.pole ≤ 7 / 2 := by cases K <;> norm_num only [HighGaussianKernel.pole]
+  have h₀ : 1 / 2 ≤ K.pole := by cases K <;> norm_num only [KernelId.pole]
+  have h₁ : K.pole ≤ 7 / 2 := by cases K <;> norm_num only [KernelId.pole]
   simpa only [highGammaZeroBounds, highGammaCoeff, gammaZeroCoeff, Rat.cast_sub, Rat.cast_div,
     Rat.cast_add, Rat.cast_one, Rat.cast_ofNat, Complex.ofReal_sub, Complex.ofReal_add,
     Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat, Complex.ofReal_ratCast] using
@@ -35,12 +35,12 @@ theorem high_gamma_zero_bounds (K : HighGaussianKernel) :
 
 /-- The rational enclosures for all orders, with a configurable prefix
 length for the positive-order reciprocal power series. -/
-def highGammaBounds (K : HighGaussianKernel) (N : ℕ) : ℕ → ℚ × ℚ
+def highGammaBounds (K : KernelId) (N : ℕ) : ℕ → ℚ × ℚ
   | 0 => highGammaZeroBounds K
   | j + 1 => highGammaHigherBounds K j N
 
 /-- These two rational endpoints bound every coefficient used in H33–H35. -/
-theorem high_gamma_bounds (K : HighGaussianKernel) (N j : ℕ) :
+theorem high_gamma_bounds (K : KernelId) (N j : ℕ) :
     ((highGammaBounds K N j).1 : ℝ) ≤ highGammaCoeff K j ∧
       highGammaCoeff K j ≤ ((highGammaBounds K N j).2 : ℝ) := by
   cases j with
@@ -49,14 +49,14 @@ theorem high_gamma_bounds (K : HighGaussianKernel) (N j : ℕ) :
 
 /-- The H34 upper polynomial, including the conductor offset of four thirds.
 Its coefficients are rational and can be used for Bernstein enclosures. -/
-noncomputable def highGammaUpperPoly (K : HighGaussianKernel) (N : ℕ) : Polynomial ℚ :=
+noncomputable def highGammaUpperPoly (K : KernelId) (N : ℕ) : Polynomial ℚ :=
   Polynomial.C (4 / 3 : ℚ) * K.ratProfile +
     ∑ j ∈ Finset.range (2 * K.degree + 4),
       Polynomial.C (highGammaBounds K N j).2 * ((Polynomial.derivative^[j]) K.ratProfile)
 
 /-- The polynomial evaluates to the real H34 upper derivative sum plus the
 conductor offset. Orders above the profile degree contribute zero. -/
-theorem high_gamma_upper_poly_eval (K : HighGaussianKernel) (N : ℕ) (z : ℝ) :
+theorem high_gamma_upper_poly_eval (K : KernelId) (N : ℕ) (z : ℝ) :
     ((highGammaUpperPoly K N).map (Rat.castHom ℝ)).eval z =
       (4 / 3 : ℝ) * K.realProfile.eval z +
         ∑ j ∈ Finset.range (K.realProfile.natDegree + 1),
@@ -79,7 +79,7 @@ theorem high_gamma_upper_poly_eval (K : HighGaussianKernel) (N : ℕ) (z : ℝ) 
 
 /-- Compute the gamma upper polynomial's coefficients with one shared
 profile row and one rational enclosure per derivative order. -/
-def highGammaUpperRow (K : HighGaussianKernel) (N : ℕ) : Array ℚ :=
+def highGammaUpperRow (K : KernelId) (N : ℕ) : Array ℚ :=
   let m := 2 * K.degree + 4
   let B := K.cellPowerRow 0 1
   let U := Array.ofFn (fun j : Fin m ↦ (highGammaBounds K N j.val).2)
@@ -91,8 +91,7 @@ def highGammaUpperRow (K : HighGaussianKernel) (N : ℕ) : Array ℚ :=
 
 /-- Each in-range entry of the shared coefficient row is a coefficient
 of the H34 upper polynomial. -/
-theorem high_gamma_upper_row_coeff (K : HighGaussianKernel) (N : ℕ) {k : ℕ}
-    (hk : k < 2 * K.degree + 4) :
+theorem high_gamma_upper_row_coeff (K : KernelId) (N : ℕ) {k : ℕ} (hk : k < 2 * K.degree + 4) :
     (highGammaUpperRow K N)[k]?.getD 0 = (highGammaUpperPoly K N).coeff k := by
   have hb (i : ℕ) : (K.cellPowerRow 0 1)[i]?.getD 0 = K.ratProfile.coeff i := by
     by_cases hi : i < 2 * K.degree + 4
@@ -101,8 +100,7 @@ theorem high_gamma_upper_row_coeff (K : HighGaussianKernel) (N : ℕ) {k : ℕ}
     · have hz : K.ratProfile.natDegree < i :=
         (high_rat_profile_degree K).trans_lt (Nat.lt_of_succ_le (Nat.le_of_not_gt hi))
       rw [Polynomial.coeff_eq_zero_of_natDegree_lt hz]
-      simp only [HighGaussianKernel.cellPowerRow, Array.getElem?_ofFn, dite_eq_right hi,
-        Option.getD_none]
+      simp only [KernelId.cellPowerRow, Array.getElem?_ofFn, dite_eq_right hi, Option.getD_none]
   simp only [highGammaUpperRow, Array.getElem?_ofFn, dite_eq_left hk, Option.getD_some,
     highGammaUpperPoly, Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.finsetSum_coeff,
     Polynomial.coeff_iterate_derivative]
@@ -115,12 +113,12 @@ theorem high_gamma_upper_row_coeff (K : HighGaussianKernel) (N : ℕ) {k : ℕ}
 
 /-- Bound every H33 gamma coefficient by integer endpoints over a
 common denominator, using the digamma bounds at order zero. -/
-def highGammaGrid (K : HighGaussianKernel) (N D : ℕ) : ℕ → ℤ × ℤ
+def highGammaGrid (K : KernelId) (N D : ℕ) : ℕ → ℤ × ℤ
   | 0 => (⌊(D : ℚ) * (highGammaZeroBounds K).1⌋, ⌈(D : ℚ) * (highGammaZeroBounds K).2⌉)
   | j + 1 => highGammaHigherGrid K j N D
 
 /-- The integer grid encloses the real gamma coefficients at every order. -/
-theorem high_gamma_grid (K : HighGaussianKernel) (N D j : ℕ) (hD : 0 < D) :
+theorem high_gamma_grid (K : KernelId) (N D j : ℕ) (hD : 0 < D) :
     (↑(highGammaGrid K N D j).1 : ℝ) / D ≤ highGammaCoeff K j ∧
       highGammaCoeff K j ≤ (↑(highGammaGrid K N D j).2 : ℝ) / D := by
   cases j with

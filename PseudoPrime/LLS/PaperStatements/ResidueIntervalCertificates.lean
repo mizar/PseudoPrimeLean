@@ -20,7 +20,7 @@ The rational endpoints bound the modulus logarithm, totient, radius and cutoff
 logarithm. Guards enforce their signs, the totient ratio and exponent cutoff;
 logarithm, odd-root and gap checks supply the remaining analytic inputs.
 The common soundness theorem yields the least-prime bound under GRH. -/
-structure ResidueIntervalCertificate where
+structure ResidueInterval where
   /-- Lower modulus endpoint. -/
   lower : ℕ
   /-- Upper modulus endpoint. -/
@@ -85,8 +85,8 @@ structure ResidueIntervalCertificate where
 the logarithm, totient and radius lie within their endpoints. Apply the common
 endpoint estimates and the certificate's rational consistency identities.
 These bounds supply the geometric input for the GRH least-prime theorem. -/
-theorem ResidueIntervalCertificate.geometry (c : ResidueIntervalCertificate) {q : ℕ}
-    (hl : c.lower ≤ q) (hu : q ≤ c.upper) (hw : q.primeFactors.card ≤ c.W) :
+theorem ResidueInterval.geometry (c : ResidueInterval) {q : ℕ} (hl : c.lower ≤ q) (hu : q ≤ c.upper)
+    (hw : q.primeFactors.card ≤ c.W) :
     (c.lo : ℝ) ≤ Real.log q ∧
       Real.log q ≤ c.hi ∧
       (c.h₀ : ℝ) ≤ q.totient ∧
@@ -105,8 +105,8 @@ theorem ResidueIntervalCertificate.geometry (c : ResidueIntervalCertificate) {q 
 a least prime below the squared totient-log radius. Derive the cutoff and sign
 guards from the endpoint data, cast the root inequalities to the reals and apply
 the common prime-free comparison. Each interval uses this single analytic proof. -/
-theorem ResidueIntervalCertificate.leastPrime (c : ResidueIntervalCertificate) {q : ℕ} [NeZero q]
-    (a : (ZMod q)ˣ) (hl : c.lower ≤ q) (hu : q ≤ c.upper) (hw : q.primeFactors.card ≤ c.W)
+theorem ResidueInterval.leastPrime (c : ResidueInterval) {q : ℕ} [NeZero q] (a : (ZMod q)ˣ)
+    (hl : c.lower ≤ q) (hu : q ≤ c.upper) (hw : q.primeFactors.card ≤ c.W)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ∃ p : ℕ,
       IsLeast {n : ℕ | n.Prime ∧ (n : ZMod q) = (a : ZMod q)} p ∧

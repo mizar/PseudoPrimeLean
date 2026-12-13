@@ -17,8 +17,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The pole components reassembled in the manuscript's square form.
 The identity applies away from the common pole of the two expressions. -/
-public theorem high_gaussian_kernel_sum (K : HighGaussianKernel) {z : ℂ}
-    (hz : z + (K.pole : ℂ) ≠ 0) :
+public theorem high_gaussian_kernel_sum (K : KernelId) {z : ℂ} (hz : z + (K.pole : ℂ) ≠ 0) :
     (∑ j ∈ Finset.range (2 * K.degree + 1),
         (K.expandedCoeff j : ℂ) * Complex.exp (5 * z) / (z + (K.pole : ℂ)) ^ (K.logPower j + 1)) =
       (K.normalization : ℂ) * Complex.exp (5 * z) *
@@ -38,10 +37,10 @@ public theorem high_gaussian_kernel_sum (K : HighGaussianKernel) {z : ℂ}
   intro j hj
   have hj' : j ≤ 2 * K.degree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   have hk : K.logPower j + 1 + j = 2 * K.degree + 4 := by
-    unfold HighGaussianKernel.logPower
+    unfold KernelId.logPower
     change (2 * K.degree - j + 4) + j = 2 * K.degree + 4
     rw [Nat.add_right_comm, Nat.sub_add_cancel hj']
-  rw [← hk, pow_add w (K.logPower j + 1) j, HighGaussianKernel.expandedCoeff, Rat.cast_mul]
+  rw [← hk, pow_add w (K.logPower j + 1) j, KernelId.expandedCoeff, Rat.cast_mul]
   change
     _ =
       (K.normalization : ℂ) * Complex.exp (5 * z) *
@@ -51,7 +50,7 @@ public theorem high_gaussian_kernel_sum (K : HighGaussianKernel) {z : ℂ}
 
 /-- On the imaginary axis the modulation has unit norm. The absolute
 mass integrand is the squared polynomial norm divided by the pole norm. -/
-public theorem high_gaussian_kernel_norm (K : HighGaussianKernel) (t : ℝ) :
+public theorem high_gaussian_kernel_norm (K : KernelId) (t : ℝ) :
     ‖∑ j ∈ Finset.range (2 * K.degree + 1),
           (K.expandedCoeff j : ℂ) * Complex.exp (5 * (Complex.I * (t : ℂ))) /
             (Complex.I * (t : ℂ) + (K.pole : ℂ)) ^ (K.logPower j + 1)‖ =

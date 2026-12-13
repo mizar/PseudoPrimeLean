@@ -19,8 +19,7 @@ open AnalyticNumberTheory.Arithmetic in
 the complete coupled comparison equal its level-4n rate-a expression. The exact
 square-factor gain is zero. This identity concerns comparisons, not cost budgets. -/
 theorem conductorSquare_compensated_identity {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (x a : ℝ) (T : Finset ℕ)
-    (e : ℕ → ℝ) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (x a : ℝ) (T : Finset ℕ) (e : ℕ → ℝ) :
     oddEndpointTwoCostLimit (4 * bridge.squarefreePart) x x 0 0 +
           conductorSquareUntaperedBudget bridge x a (a + equalEndpointLevelCoefficient x) T e -
         (excludedReciprocalCoefficient x / x) * Real.log 2 =
@@ -151,7 +150,7 @@ theorem untaperedPrimeCost_le_compensated_unramified {x : ℝ} (hx : 1 < x) {P p
 explicit level-4n allowance. Apply the exact conductor cancellation and bound
 only the remaining two-adic cost. The structural cost alone need not obey this bound. -/
 theorem compensatedComparison_le_input {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {x : ℝ} (hx : 1 < x) (P : ℕ) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {x : ℝ} (hx : 1 < x) (P : ℕ) :
     oddEndpointTwoCostLimit (4 * bridge.squarefreePart) x x 0 0 +
           conductorSquareUntaperedBudget bridge x (explicitUntaperedPrimeRate x P)
             (explicitUntaperedPrimeRate x P + equalEndpointLevelCoefficient x)

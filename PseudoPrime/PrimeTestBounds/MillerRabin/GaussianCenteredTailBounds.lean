@@ -14,16 +14,16 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Inverse-square tail constants in thousandths for the two high kernels. -/
 @[expose]
-public def highCenteredTailTicks : HighGaussianKernel → ℕ
+public def highCenteredTailTicks : KernelId → ℕ
   | .k186 => 521
   | .k196 => 529
 
 /-- Both integer-dot-product calculations fit their respective tail constants. -/
-private theorem centered_tail_ticks_check (K : HighGaussianKernel) :
+private theorem centered_tail_ticks_check (K : KernelId) :
     centeredTailFast K ≤ (highCenteredTailTicks K : ℚ) / 1000 := by cases K <;> decide +kernel
 
 /-- The rational expression used by the series theorem is below the checked scalar cap. -/
-private theorem centered_tail_scalar (K : HighGaussianKernel) :
+private theorem centered_tail_scalar (K : KernelId) :
     (highCenteredTailRat K 36 : ℝ) ≤ (highCenteredTailTicks K : ℝ) / 1000 := by
   have h := centered_tail_ticks_check K
   rw [centered_tail_fast_eq] at h
@@ -32,7 +32,7 @@ private theorem centered_tail_scalar (K : HighGaussianKernel) :
   simpa only [Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat] using hh
 
 /-- The checked constants give the inverse-square multiplier bound above height 100. -/
-public theorem high_centered_tail_ticks_le (K : HighGaussianKernel) {t : ℝ} (ht : 100 < t) :
+public theorem high_centered_tail_ticks_le (K : KernelId) {t : ℝ} (ht : 100 < t) :
     ‖highPrincipalMultiplier K t‖ ≤ ((highCenteredTailTicks K : ℝ) / 1000) / t ^ 2 := by
   exact
     (high_centered_tail_le K ht).trans
@@ -40,7 +40,7 @@ public theorem high_centered_tail_ticks_le (K : HighGaussianKernel) {t : ℝ} (h
         (sq_nonneg _))
 
 /-- The normalized principal series uses the checked scalar charge for the two-sided tail. -/
-public theorem high_centered_series_ticks_le (K : HighGaussianKernel) (hRH : RiemannHypothesis)
+public theorem high_centered_series_ticks_le (K : KernelId) (hRH : RiemannHypothesis)
     (hc : highPrincipalHeadCap K ≤ (highHeadCapTicks K : ℝ) / 1000) {X : ℝ} (hX : 0 < X) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)

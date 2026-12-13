@@ -38,7 +38,7 @@ public theorem shifted_poly_eval_nonpos (P : Polynomial ℚ) (b : ℚ)
 
 /-- A pointwise nonpositive mass polynomial removes the high Euler tail from
 the three-character zero upper bound. -/
-public theorem high_gaussian_euler_tail_nonpos (K : HighGaussianKernel) {p q r : ℕ}
+public theorem high_gaussian_euler_tail_nonpos (K : KernelId) {p q r : ℕ}
     (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) {X : ℝ}
     (hX : 0 < X)
     (hpoly : ∀ x : ℝ, Real.log X ≤ x → (highGaussianMassPolynomial K).eval₂ (Rat.castHom ℝ) x ≤ 0) :
@@ -71,7 +71,7 @@ public theorem high_k196_euler_tail_nonpos {p q r : ℕ} (a : DirichletCharacter
           0) :
     (∑' m : { m : ℕ // ⌊X⌋₊ < m },
         ArithmeticFunction.vonMangoldt m.val * (3 - ((a m.val).re + (b m.val).re + (c m.val).re)) *
-          (m.val : ℝ) ^ (-(HighGaussianKernel.k196.pole : ℝ) - 1 / 2) *
+          (m.val : ℝ) ^ (-(KernelId.k196.pole : ℝ) - 1 / 2) *
           (highGaussianMassPolynomial .k196).eval₂ (Rat.castHom ℝ) (Real.log m.val)) ≤
       0 := by
   apply high_gaussian_euler_tail_nonpos .k196 a b c hX
@@ -96,7 +96,7 @@ private theorem opposite_poly_degree (a : ℚ) (p q : ℕ) :
         (Polynomial.natDegree_add_le_of_degree_le (hp.trans (Nat.sub_le _ _)) hq)
 
 /-- The translated high mass polynomial has at most `K.degree + 2` relevant coefficients. -/
-public theorem high_mass_shifted_degree (K : HighGaussianKernel) (b : ℚ) :
+public theorem high_mass_shifted_degree (K : KernelId) (b : ℚ) :
     ((highGaussianMassPolynomial K).comp (Polynomial.X + Polynomial.C b)).natDegree ≤
       K.degree + 1 := by
   apply Polynomial.natDegree_comp_le.trans

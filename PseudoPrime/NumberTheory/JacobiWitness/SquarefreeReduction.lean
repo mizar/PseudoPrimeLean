@@ -19,7 +19,7 @@ witness set is exactly the union of odd prime divisors of n and the squarefree
 part's witness set. On primes not dividing n, the square factor is invisible.
 This identifies the full witness set before taking a minimum. -/
 theorem primeNeOneWitnessSet_eq_divisor_union_squarefree {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) :
+    (bridge : JacobiCharacterData n hn hns) :
     primeNeOneWitnessSet n =
       {p : ℕ | p.Prime ∧ Odd p ∧ p ∣ n} ∪ primeNeOneWitnessSet bridge.squarefreePart := by
   ext p
@@ -40,7 +40,7 @@ prime divisor of n and the least witness for its squarefree part. Both witness
 sets are assumed nonempty, with no analytic hypothesis. Use the exact union
 identity and the least-prime-divisor property. This is an arithmetic equality. -/
 theorem primeNeOneWitness_eq_min_minFac_squarefree {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) (hw : (primeNeOneWitnessSet n).Nonempty)
+    (bridge : JacobiCharacterData n hn hns) (hw : (primeNeOneWitnessSet n).Nonempty)
     (hd : (primeNeOneWitnessSet bridge.squarefreePart).Nonempty) :
     primeNeOneWitness n hw = min n.minFac (primeNeOneWitness bridge.squarefreePart hd) := by
   have hn1 : n ≠ 1 := by
@@ -58,19 +58,5 @@ theorem primeNeOneWitness_eq_min_minFac_squarefree {n : ℕ} {hn : Odd n} {hns :
     rcases hm with hm | hm
     · exact (min_le_left _ _).trans (Nat.minFac_le_of_dvd hm.1.two_le hm.2.2)
     · exact (min_le_right _ _).trans (primeNeOneWitness_le _ hd hm)
-
-/-- The squarefree part in an odd nonsquare decomposition cannot be a
-square. A square root would multiply by the removed square factor to give a
-square root of the original input. This discharges the reduced witness domain. -/
-theorem JacobiCharacterArithmeticData.squarefreePart_not_isSquare {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} (bridge : JacobiCharacterArithmeticData n hn hns) :
-    ¬IsSquare bridge.squarefreePart := by
-  rintro ⟨k, hk⟩
-  apply hns
-  refine ⟨bridge.squareFactor * k, ?_⟩
-  calc
-    n = bridge.squareFactor ^ 2 * bridge.squarefreePart := bridge.squarefreePart_sq_mul.symm
-    _ = bridge.squareFactor * k * (bridge.squareFactor * k) := by
-      rw [hk]; ring
 
 end PseudoPrime.NumberTheory

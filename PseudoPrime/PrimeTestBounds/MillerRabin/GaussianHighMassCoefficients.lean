@@ -42,7 +42,7 @@ public theorem opposite_pole_coeff_eq (a : ℚ) (p q j : ℕ) :
       Polynomial.coeff_C_mul, Polynomial.coeff_add, hp, hq]
 
 /-- The high mass coefficients are linear combinations of rational mixed-pole coefficients. -/
-public theorem high_mass_coeff_sum (K : HighGaussianKernel) (i : ℕ) :
+public theorem high_mass_coeff_sum (K : KernelId) (i : ℕ) :
     (highGaussianMassPolynomial K).coeff i =
       ∑ j ∈ Finset.range (K.degree + 1),
         (K.normalization * (normSqPolynomial K.pole K.polynomial).coeff j) *
@@ -51,7 +51,7 @@ public theorem high_mass_coeff_sum (K : HighGaussianKernel) (i : ℕ) :
     opposite_pole_coeff_eq]
 
 /-- Translation of the mass polynomial is a finite binomial transform. -/
-public theorem high_mass_shifted_coeff_sum (K : HighGaussianKernel) (b : ℚ) (i : ℕ) :
+public theorem high_mass_shifted_coeff_sum (K : KernelId) (b : ℚ) (i : ℕ) :
     ((highGaussianMassPolynomial K).comp (Polynomial.X + Polynomial.C b)).coeff i =
       ∑ j ∈ Finset.range (K.degree + 2),
         (highGaussianMassPolynomial K).coeff j * ((j.choose i : ℚ) * b ^ (j - i)) := by

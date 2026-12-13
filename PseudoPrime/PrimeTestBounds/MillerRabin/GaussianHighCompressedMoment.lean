@@ -15,7 +15,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Quarter-unit nodes and outgoing cell signs for derivatives zero through two.
 The sign zero selects Bernstein integration without a sign assumption. -/
-private def correctionPlan (K : HighGaussianKernel) (j : Fin 3) : Array ℕ × Array ℤ :=
+private def correctionPlan (K : KernelId) (j : Fin 3) : Array ℕ × Array ℤ :=
   match K, j.val with
   | .k186, 0 => (#[140, 228, 229, 242, 243, 260], #[1, 0, -1, 0, 1])
   | .k186, 1 => (#[140, 226, 227, 241, 242, 260], #[1, 0, -1, 0, 1])
@@ -30,34 +30,34 @@ private def correctionPlan (K : HighGaussianKernel) (j : Fin 3) : Array ℕ × A
       #[-1, 0, 1, 0, -1, 0, 1, 0, -1, 0, 1])
 
 /-- The number of cells in the compressed plan. -/
-private def planCount (K : HighGaussianKernel) (j : Fin 3) : ℕ :=
+private def planCount (K : KernelId) (j : Fin 3) : ℕ :=
   (correctionPlan K j).1.size - 1
 
 /-- A compressed node, extended constantly beyond the last cell. -/
-private def planNode (K : HighGaussianKernel) (j : Fin 3) (i : ℕ) : ℕ :=
+private def planNode (K : KernelId) (j : Fin 3) (i : ℕ) : ℕ :=
   (correctionPlan K j).1[min i (planCount K j)]?.getD 0
 
 /-- The sign attached to the outgoing cell. -/
-private def planSign (K : HighGaussianKernel) (j : Fin 3) (i : ℕ) : ℤ :=
+private def planSign (K : KernelId) (j : Fin 3) (i : ℕ) : ℤ :=
   (correctionPlan K j).2[i]?.getD 0
 
 /-- The width of the outgoing cell in quarter units. -/
-private def planWidth (K : HighGaussianKernel) (j : Fin 3) (i : ℕ) : ℕ :=
+private def planWidth (K : KernelId) (j : Fin 3) (i : ℕ) : ℕ :=
   planNode K j (i + 1) - planNode K j i
 
 /-- Check the sign selected by the compressed plan, with no test for mixed cells. -/
-private def planSignCheck (K : HighGaussianKernel) (j : Fin 3) (i : ℕ) : Bool :=
+private def planSignCheck (K : KernelId) (j : Fin 3) (i : ℕ) : Bool :=
   let b := planNode K j i
   let w := planWidth K j i
   if planSign K j i = 1 then highProfileCellNonneg K j b w
   else if planSign K j i = -1 then highProfileCellSign K j b w (-1) else true
 
 /-- The compact Boolean sign certificate for one high kernel and derivative. -/
-public def highCompressedSignCheck (K : HighGaussianKernel) (j : Fin 3) : Bool :=
+public def highCompressedSignCheck (K : KernelId) (j : Fin 3) : Bool :=
   (List.range (planCount K j)).all (planSignCheck K j)
 
 /-- Compute the selected analytic upper bound for a single compressed cell. -/
-private def planCharge (K : HighGaussianKernel) (j : Fin 3) (i : ℕ) : ℚ :=
+private def planCharge (K : KernelId) (j : Fin 3) (i : ℕ) : ℚ :=
   let b := planNode K j i
   let w := planWidth K j i
   if planSign K j i = 1 then 0
@@ -66,13 +66,13 @@ private def planCharge (K : HighGaussianKernel) (j : Fin 3) (i : ℕ) : ℚ :=
     else (highNegativeBlockTicks K j (b - planNode K j 0) w : ℚ) / 10 ^ 6
 
 /-- The computed sum of charges on the compressed partition. -/
-public def highCompressedMomentCharge (K : HighGaussianKernel) (j : Fin 3) : ℚ :=
+public def highCompressedMomentCharge (K : KernelId) (j : Fin 3) : ℚ :=
   ∑ i ∈ Finset.range (planCount K j), planCharge K j i
 
 /-- Integer caps proposed for the three compressed sums, in derivative order.
 Each candidate is checked separately from the sign certificate. -/
 @[expose]
-public def highCompressedMomentCap (K : HighGaussianKernel) (j : Fin 3) : ℚ :=
+public def highCompressedMomentCap (K : KernelId) (j : Fin 3) : ℚ :=
   match K, j.val with
   | .k186, 0 => 272
   | .k186, 1 => 653
@@ -82,12 +82,12 @@ public def highCompressedMomentCap (K : HighGaussianKernel) (j : Fin 3) : ℚ :=
   | .k196, _ => 149870
 
 /-- The stored nodes are strictly increasing up to the last cell. -/
-private theorem plan_step (K : HighGaussianKernel) (j : Fin 3) :
+private theorem plan_step (K : KernelId) (j : Fin 3) :
     ∀ i : Fin (planCount K j), planNode K j i < planNode K j (i + 1) := by
   cases K <;> fin_cases j <;> decide
 
 /-- The clamped extension of the finite nodes preserves monotonicity. -/
-private theorem plan_mono (K : HighGaussianKernel) (j : Fin 3) : Monotone (planNode K j) := by
+private theorem plan_mono (K : KernelId) (j : Fin 3) : Monotone (planNode K j) := by
   apply monotone_nat_of_le_succ
   intro i
   by_cases hi : i < planCount K j
@@ -96,7 +96,7 @@ private theorem plan_mono (K : HighGaussianKernel) (j : Fin 3) : Monotone (planN
       min_eq_right ((Nat.le_of_not_gt hi).trans (Nat.le_succ i)), le_refl]
 
 /-- The compressed plan starts at the prescribed correction boundary. -/
-private theorem plan_start (K : HighGaussianKernel) (j : Fin 3) :
+private theorem plan_start (K : KernelId) (j : Fin 3) :
     (planNode K j 0 : ℝ) / 4 = (profileCorrectionStart K : ℝ) := by
   cases K
   · rw [show planNode .k186 j 0 = 140 by fin_cases j <;> decide]
@@ -105,7 +105,7 @@ private theorem plan_start (K : HighGaussianKernel) (j : Fin 3) :
     norm_num only [profileCorrectionStart, Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat]
 
 /-- The compressed plan ends at the prescribed terminal sign boundary. -/
-private theorem plan_end (K : HighGaussianKernel) (j : Fin 3) :
+private theorem plan_end (K : KernelId) (j : Fin 3) :
     (planNode K j (planCount K j) : ℝ) / 4 = (profileCorrectionEnd K : ℝ) := by
   cases K
   · rw [show planNode .k186 j (planCount .k186 j) = 260 by fin_cases j <;> decide]
@@ -114,13 +114,13 @@ private theorem plan_end (K : HighGaussianKernel) (j : Fin 3) :
     norm_num only [profileCorrectionEnd, Nat.cast_ofNat, Int.cast_ofNat]
 
 /-- All stored cells lie below the bound used by the endpoint exponentials. -/
-private theorem plan_cap (K : HighGaussianKernel) (j : Fin 3) :
-    planNode K j (planCount K j) ≤ 320 := by cases K <;> fin_cases j <;> decide
+private theorem plan_cap (K : KernelId) (j : Fin 3) : planNode K j (planCount K j) ≤ 320 := by
+  cases K <;> fin_cases j <;> decide
 
 /-- The certified compact partition bounds the entire H28 moment.
 The proof consumes only a scalar Boolean result, with the nodes and
 sign tags private to this module. -/
-public theorem high_compressed_moment_le (K : HighGaussianKernel) (j : Fin 3)
+public theorem high_compressed_moment_le (K : KernelId) (j : Fin 3)
     (h : highCompressedSignCheck K j = true) :
     highNegativeMoment K j ≤ (highCompressedMomentCharge K j : ℝ) := by
   refine

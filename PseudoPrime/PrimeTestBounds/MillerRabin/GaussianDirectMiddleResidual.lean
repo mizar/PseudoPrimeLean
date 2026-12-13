@@ -121,9 +121,8 @@ public theorem gaussian_mid_curv_le_decay {m : ℕ} {s β : ℝ} (hs : s ≤ 0) 
 
 /-- For the explicit residual, a cell only needs numerical endpoint
 bounds and an upper bound for the signed curvature. -/
-public theorem gaussian_mid_cell_bounds {m : ℕ} (c : GaussianResidualCell) (s b β : ℝ)
-    (r : Fin m → ℝ) (P : Fin m → Polynomial ℝ)
-    (hl : (c.lowerLeft : ℝ) ≤ gaussianMidResidual s b β r P c.left)
+public theorem gaussian_mid_cell_bounds {m : ℕ} (c : GapCell) (s b β : ℝ) (r : Fin m → ℝ)
+    (P : Fin m → Polynomial ℝ) (hl : (c.lowerLeft : ℝ) ≤ gaussianMidResidual s b β r P c.left)
     (hr : (c.lowerRight : ℝ) ≤ gaussianMidResidual s b β r P c.right)
     (hc :
       ∀ x ∈ Set.Ioo (c.left : ℝ) (c.right : ℝ),

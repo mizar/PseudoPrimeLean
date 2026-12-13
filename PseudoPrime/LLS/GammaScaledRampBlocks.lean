@@ -112,7 +112,7 @@ def GammaScaledRampBlock.append {a : ℚ} {D lo mid hi : ℕ} (l : GammaScaledRa
 Output: the existing reusable rational ramp certificate on its unweighted rows.
 The integer weights are retained in the block for efficient moment evaluation. -/
 def GammaScaledRampBlock.toCertificate {a : ℚ} {D hi : ℕ} (b : GammaScaledRampBlock a D 0 hi)
-    (ha : 0 < a) : GammaReservedRampCertificate a := by
+    (ha : 0 < a) : GammaRampCertificate a := by
   refine ⟨b.rows.map Prod.fst, hi, ha, ?_, ?_, ?_, ?_⟩
   · apply List.forall_iff_forall_mem.mpr
     intro row hrow

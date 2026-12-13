@@ -98,7 +98,7 @@ at most 4(A(log(4d))+1)²+(28/5)E(s), using the selected radius A.
 Bound the actual conductor first, then absorb squarefree-part exclusion costs.
 Small actual conductors are covered by the primitive envelope theorem. -/
 theorem exists_prime_negOne_selectedSquarefree_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hG : 16 ≤ Real.log ((4 * bridge.squarefreePart : ℕ) : ℝ)) :
     ∃ p : ℕ,
@@ -159,7 +159,7 @@ theorem exists_prime_negOne_selectedSquarefree_GRH {n : ℕ} {hn : Odd n} {hns :
 the selected squarefree-radius and square-factor cost bound. Apply leastness
 to the actual prime. No input-integer finite certificate is used. -/
 theorem negOneWitness_le_selectedSquarefree_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hG : 16 ≤ Real.log ((4 * bridge.squarefreePart : ℕ) : ℝ))
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
@@ -177,7 +177,7 @@ theorem negOneWitness_le_selectedSquarefree_GRH {n : ℕ} {hn : Odd n} {hns : ¬
 the selected squarefree-radius and square-factor cost bound. Transfer the actual
 negative prime to non-one membership and apply leastness. -/
 theorem neOneWitness_le_selectedSquarefree_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hG : 16 ≤ Real.log ((4 * bridge.squarefreePart : ℕ) : ℝ))
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
@@ -197,7 +197,7 @@ theorem neOneWitness_le_selectedSquarefree_GRH {n : ℕ} {hn : Odd n} {hns : ¬I
 This gives a logarithm-linear envelope for fixed d using the improved selected
 radius. Apply the proved bound and the square-factor prime-log estimate. -/
 theorem negOneWitness_le_selectedSquarefreeLog_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hG : 16 ≤ Real.log ((4 * bridge.squarefreePart : ℕ) : ℝ))
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :

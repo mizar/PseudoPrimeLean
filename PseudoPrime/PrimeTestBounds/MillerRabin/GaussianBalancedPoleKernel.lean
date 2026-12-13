@@ -219,12 +219,12 @@ public theorem balanced_pole_delta (a : ℝ) (ha : 2 ≤ a) (n : ℕ) :
     (balancedPoleKernel a ha n).delta = 1 / 8 := by rfl
 
 /-- Both high Gaussian pole locations are in the admissible balanced-kernel range. -/
-public theorem high_gaussian_pole_ge_two (K : HighGaussianKernel) : 2 ≤ (K.pole : ℝ) := by
-  cases K <;> norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+public theorem high_gaussian_pole_ge_two (K : KernelId) : 2 ≤ (K.pole : ℝ) := by
+  cases K <;> norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
 
 /-- The rational extension is a signed sum of admissible balanced Mellin kernels. -/
-public theorem high_gaussian_balanced_sum (K : HighGaussianKernel) {z : ℂ}
-    (hl : -(K.pole : ℝ) < z.re) (hr : z.re < (K.pole : ℝ)) :
+public theorem high_gaussian_balanced_sum (K : KernelId) {z : ℂ} (hl : -(K.pole : ℝ) < z.re)
+    (hr : z.re < (K.pole : ℝ)) :
     K.massExtension z =
       ∑ j ∈ Finset.range (K.degree + 1),
         ((K.normalization : ℂ) * ((normSqPolynomial K.pole K.polynomial).coeff j : ℂ)) *

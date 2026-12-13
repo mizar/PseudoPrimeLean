@@ -21,7 +21,7 @@ character of an odd nonsquare input. Sum the signed local ramp series over prime
 factors of 4n, including two. No asymptotic input gate is imposed by this definition.
 The correction is used in the variable-scale no-negative arithmetic comparison. -/
 noncomputable def gammaJacobiAmbientRamp {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (x : ℝ) : ℝ :=
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (x : ℝ) : ℝ :=
   ∑ p ∈ (4 * n).primeFactors,
     Real.log p *
       ((∑' k : ℕ,
@@ -35,8 +35,7 @@ Retain signed Gamma and Euler terms, exact prefix loss and ambient ramp correcti
 the signed conductor integral, and the pole and 43 x^(-9/16) costs. The comparison
 theorem supplies its hypotheses; this definition imposes no lower bound on the input. -/
 noncomputable def gammaJacobiActualBudget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (q : ℕ) (x : ℝ) (B : Finset ℕ) :
-    ℝ :=
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (q : ℕ) (x : ℝ) (B : Finset ℕ) : ℝ :=
   (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (AnalyticNumberTheory.Gamma.gammaResolventCoefficients.map
             (fun ab ↦
@@ -58,7 +57,7 @@ where m is the actual primitive conductor. Apply signed zero-prefix and complete
 arithmetic comparisons and retain the finite ambient correction without a large-input
 local envelope. This is the small-start numerical-gap interface. -/
 theorem gamma_jacobi_no_negative_actual_comparison {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x : ℝ} (hx : 2 ≤ x)
     (B : Finset ℕ)
@@ -93,7 +92,7 @@ a negative odd-prime Jacobi witness through 99x/40, at any scale x ≥ 2.
 Negating existence supplies the preceding comparison hypothesis. No decimal
 input bound or finite-input certificate is used. -/
 theorem exists_odd_prime_negative_of_actual_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x : ℝ} (hx : 2 ≤ x)
     (B : Finset ℕ)
@@ -114,7 +113,7 @@ gap implies a negative odd-prime Jacobi witness through 99x/40.
 The ambient inequalities follow from max; the input has no extra lower bound.
 This supplies a uniform interface for small analytic starting points. -/
 theorem exists_oddPrime_negJacobi_actualGap_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 2 ≤ x)
     (B : Finset ℕ)
     (hgap :
@@ -133,7 +132,7 @@ and x ≥ 2, an odd-prime Jacobi witness with value minus one is at most
 (4/5)(log n)^2 and strictly below (log n)^2. Substitute the common scale and
 use its positivity. The scalar gap remains explicit, with no claimed starting point. -/
 theorem exists_odd_prime_negative_log_sq_of_actual_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hx : 2 ≤ (32 / 99 : ℝ) * (Real.log n) ^ 2) (B : Finset ℕ)
     (hgap :
@@ -162,7 +161,7 @@ occurs up to the prefix endpoint b ≥ 1. Transfer to unit-prime character value
 and use the existing full-power prefix identity. No RH or input-size gate is needed.
 This is the local-cost interface for the actual variable-scale budget. -/
 theorem gammaJacobi_prefixRamp_eq_localCost {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {b : ℝ} (hb : 1 ≤ b)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {b : ℝ} (hb : 1 ≤ b)
     (hno : ∀ p : ℕ, p.Prime → Odd p → (p : ℝ) ≤ b → jacobiSym n p ≠ -1) (x : ℝ) :
     (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊,
           (1 - (bridge.character k).re) *
@@ -182,7 +181,7 @@ arithmetic comparison below. Retain the exact conductor and signed integral.
 Group the full positive-power prefix before applying U, so no large-input local
 envelope is required. The bound U is the explicit remaining local certification task. -/
 theorem gamma_jacobi_no_negative_local_upper_comparison {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x b U : ℝ} (hx : 2 ≤ x)
     (hb : 1 ≤ b) (hbX : b ≤ (99 / 40 : ℝ) * x)
@@ -218,7 +217,7 @@ gap, a negative odd-prime Jacobi witness occurs below 99x/40.
 Use contradiction and the local upper comparison, keeping the prefix and conductor
 gains. The cap and gap are hypotheses, not asserted numerical certificates. -/
 theorem exists_odd_prime_negative_of_local_upper_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x b U : ℝ} (hx : 2 ≤ x)
     (hb : 1 ≤ b) (hbX : b ≤ (99 / 40 : ℝ) * x)

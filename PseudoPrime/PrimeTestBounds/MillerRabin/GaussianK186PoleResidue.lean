@@ -42,11 +42,9 @@ private theorem k186_logDeriv_continuous {q : ℕ} [NeZero q] {χ : DirichletCha
 /-- A continuous multiplier contributes its value at the pole to the normalized limit. -/
 private theorem k186_product_limit {z R : ℂ} {X : ℝ} {G : ℂ → ℂ} (hG : ContinuousAt G z)
     (h :
-      Filter.Tendsto
-        (fun w ↦ (w - z) * (HighGaussianKernel.k186.secondKernel w * (X : ℂ) ^ (2 * w)))
+      Filter.Tendsto (fun w ↦ (w - z) * (KernelId.k186.secondKernel w * (X : ℂ) ^ (2 * w)))
         (nhdsWithin z ({z}ᶜ)) (nhds (R * (X : ℂ) ^ (2 * z)))) :
-    Filter.Tendsto
-      (fun w ↦ (w - z) * (HighGaussianKernel.k186.secondKernel w * (X : ℂ) ^ (2 * w) * G w))
+    Filter.Tendsto (fun w ↦ (w - z) * (KernelId.k186.secondKernel w * (X : ℂ) ^ (2 * w) * G w))
       (nhdsWithin z ({z}ᶜ)) (nhds (R * (X : ℂ) ^ (2 * z) * G z)) := by
   simpa only [mul_assoc] using h.mul (hG.tendsto.mono_left nhdsWithin_le_nhds)
 
@@ -257,8 +255,7 @@ public theorem k186_secondKernel_logDeriv_pole :
                               Filter.Tendsto
                                 (fun w ↦
                                   (w - z) *
-                                    (HighGaussianKernel.k186.secondKernel w * (X : ℂ) ^ (2 * w) *
-                                      G w))
+                                    (KernelId.k186.secondKernel w * (X : ℂ) ^ (2 * w) * G w))
                                 (nhdsWithin z ({z}ᶜ)) (nhds B) := by
   obtain ⟨z, R, hRe, hIm, hR, hz⟩ := k186_secondKernel_weighted_pole
   refine ⟨z, R, hRe, hIm, hR, ?_⟩
@@ -319,8 +316,7 @@ public theorem k186_conductor_pole_lower :
                               Filter.Tendsto
                                 (fun w ↦
                                   (w - z) *
-                                    (HighGaussianKernel.k186.secondKernel w * (X : ℂ) ^ (2 * w) *
-                                      G w))
+                                    (KernelId.k186.secondKernel w * (X : ℂ) ^ (2 * w) * G w))
                                 (nhdsWithin z ({z}ᶜ)) (nhds B) := by
   obtain ⟨z, R, hRe, hIm, hR, hw⟩ := k186_secondKernel_weighted_pole
   refine ⟨z, R, hRe, hIm, hR, ?_⟩

@@ -76,7 +76,7 @@ theorem exists_prime_neg_one_le_endpoint_conductor_root {n : ℕ} {hn : Odd n} {
 prime lies below 4((287/80)log(4d)+4407/80)²+(28/5)E(s).
 Bound the conductor and root radius and absorb the d and two exclusion costs. -/
 theorem exists_negOnePrime_le_endpoint_squarefree_budget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -142,7 +142,7 @@ theorem exists_negOnePrime_le_endpoint_squarefree_budget {n : ℕ} {hn : Odd n} 
 witness obeys the endpoint-refined conductor-square and radical bound.
 Apply leastness to the constructed coprime negative prime. -/
 theorem primeNegOneWitness_le_endpoint_squarefree_budget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNegOneWitness n hw : ℝ) ≤
@@ -155,7 +155,7 @@ theorem primeNegOneWitness_le_endpoint_squarefree_budget {n : ℕ} {hn : Odd n} 
 witness obeys the endpoint-refined negative bound. Transfer the minus-one value
 to non-one and apply leastness. -/
 theorem primeNeOneWitness_le_endpoint_squarefree_budget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNeOneWitness n hw : ℝ) ≤
@@ -170,7 +170,7 @@ theorem primeNeOneWitness_le_endpoint_squarefree_budget {n : ℕ} {hn : Odd n} {
 4((287/80)log(4d)+4407/80)²+(14/5)log(n). Use E(s) ≤ log(n)/2.
 This improves the explicit logarithm-linear envelope for fixed d. -/
 theorem negOneWitness_le_endpoint_squarefree_log_budget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNegOneWitness n hw : ℝ) ≤
@@ -183,7 +183,7 @@ theorem negOneWitness_le_endpoint_squarefree_log_budget {n : ℕ} {hn : Odd n} {
 witness lies below the endpoint-refined logarithm-linear bound.
 Take the least witness and its membership proof. -/
 theorem exists_prime_negOne_endpointSquarefreeLog_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -221,7 +221,7 @@ theorem primeNegOneWitness_le_endpoint_conductor_root {n : ℕ} {hn : Odd n} {hn
 coprime negative prime lies below log(n)^(2-epsilon). Square the radius and
 combine the budget with the nonnegative target power. This weakens the previous radius condition. -/
 theorem exists_prime_negOne_endpointLogPower_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {epsilon : ℝ}
     (hA :
       (287 / 80 : ℝ) * Real.log ((4 * bridge.squarefreePart : ℕ) : ℝ) + 4407 / 80 ≤
@@ -247,7 +247,7 @@ theorem exists_prime_negOne_endpointLogPower_GRH {n : ℕ} {hn : Odd n} {hns : �
 negative odd-prime witness is at most log(n)^(2-epsilon).
 Apply leastness to the actual exponent-bounded prime. -/
 theorem negOneWitness_le_endpointLogPower_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) {epsilon : ℝ}
     (hA :

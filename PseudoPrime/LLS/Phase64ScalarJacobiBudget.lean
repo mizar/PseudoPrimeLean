@@ -47,7 +47,7 @@ theorem phase64_finite_budget_le_scalar (n q : ℕ) {x : ℝ} (hlo : 1600 ≤ x)
 odd-prime Jacobi witnesses forces the actual ramp-minus-principal sum below
 the scalar budget. All local numerical comparisons have been proved. -/
 theorem phase64_jacobi_no_negative_scalar_comparison {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {L : ℝ} (hlo : 64 ≤ L)
     (hhi : L ≤ 64001 / 1000)
@@ -68,7 +68,7 @@ theorem phase64_jacobi_no_negative_scalar_comparison {n : ℕ} {hn : Odd n} {hns
 gap gives an odd-prime negative Jacobi witness through L^2. No unproved local-cost
 or spectral premise remains. The global scalar gap is still an explicit hypothesis. -/
 theorem exists_odd_prime_negative_of_phase64_scalar_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {L : ℝ} (hlo : 64 ≤ L)
     (hhi : L ≤ 64001 / 1000)

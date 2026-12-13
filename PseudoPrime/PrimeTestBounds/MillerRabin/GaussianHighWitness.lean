@@ -29,8 +29,8 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The signed zero contribution of the three Jacobi pair characters for the
 chosen kernel and positive real cutoff. This is the quantity compared in H17. -/
-noncomputable def gaussianPairZeroScore (K : HighGaussianKernel) (X : ℝ) {p q r : ℕ} [NeZero p]
-    [NeZero q] [NeZero r] (hp : Odd p) (hq : Odd q) (hr : Odd r) : ℝ :=
+noncomputable def gaussianPairZeroScore (K : KernelId) (X : ℝ) {p q r : ℕ} [NeZero p] [NeZero q]
+    [NeZero r] (hp : Odd p) (hq : Odd q) (hr : Odd r) : ℝ :=
   let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
   let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
   let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr);
@@ -174,9 +174,9 @@ theorem gaussian_forward_partition_lower {n p q r : ℕ} [NeZero p] [NeZero q] [
 
 /-- Passage through the cutoff gives the signed Euler lower bound for
 the three Jacobi pair characters with either high Gaussian kernel. -/
-theorem gaussian_high_pair_euler_lower (hRH : RiemannHypothesis) (K : HighGaussianKernel)
-    {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
-    [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
+theorem gaussian_high_pair_euler_lower (hRH : RiemannHypothesis) (K : KernelId) {n p q r : ℕ}
+    [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
     (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
     {X : ℝ} (hX : 1000000 ≤ X)
     (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
@@ -216,8 +216,8 @@ theorem gaussian_high_pair_euler_lower (hRH : RiemannHypothesis) (K : HighGaussi
 
 /-- The real part of the arithmetic transform is the signed real-profile
 sum used in the compensation inequality. -/
-theorem gaussian_high_arithmetic_re (K : HighGaussianKernel) {q : ℕ} (χ : DirichletCharacter ℂ q)
-    {X : ℝ} (hX : 0 < X) :
+theorem gaussian_high_arithmetic_re (K : KernelId) {q : ℕ} (χ : DirichletCharacter ℂ q) {X : ℝ}
+    (hX : 0 < X) :
     (∑' m : ℕ,
           ∑ j ∈ Finset.range (2 * K.degree + 1),
             (K.expandedCoeff j : ℂ) *
@@ -251,8 +251,8 @@ theorem gaussian_high_arithmetic_re (K : HighGaussianKernel) {q : ℕ} (χ : Dir
   ring
 
 /-- The arithmetic term of the high Gaussian explicit formula for one character. -/
-noncomputable def highGaussianArithmetic (K : HighGaussianKernel) {q : ℕ}
-    (χ : DirichletCharacter ℂ q) (X : ℝ) : ℂ :=
+noncomputable def highGaussianArithmetic (K : KernelId) {q : ℕ} (χ : DirichletCharacter ℂ q)
+    (X : ℝ) : ℂ :=
   ∑' m : ℕ,
     ∑ j ∈ Finset.range (2 * K.degree + 1),
       (K.expandedCoeff j : ℂ) *
@@ -262,9 +262,9 @@ noncomputable def highGaussianArithmetic (K : HighGaussianKernel) {q : ℕ}
 
 /-- The lower bound under passage controls the sum of the three explicit
 formula arithmetic terms, with the unsigned principal difference on the left. -/
-theorem gaussian_high_arithmetic_lower (hRH : RiemannHypothesis) (K : HighGaussianKernel)
-    {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
-    [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
+theorem gaussian_high_arithmetic_lower (hRH : RiemannHypothesis) (K : KernelId) {n p q r : ℕ}
+    [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
     (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
     {X : ℝ} (hX : 1000000 ≤ X)
     (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
@@ -288,7 +288,7 @@ theorem gaussian_high_arithmetic_lower (hRH : RiemannHypothesis) (K : HighGaussi
 
 /-- The two contour integrals in the high Gaussian formula, with the
 zero contribution accounted for separately in the zero score. -/
-noncomputable def highGaussianContourTerms (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+noncomputable def highGaussianContourTerms (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (X : ℝ) : ℂ :=
   let H := fun j : ℕ ↦
     LLS.PaperStatements.shiftedPoleKernel (K.logPower j) K.pole 5
@@ -312,7 +312,7 @@ noncomputable def highGaussianContourTerms (K : HighGaussianKernel) {q : ℕ} [N
 
 /-- Apply the shifted-pole explicit formula and identify its zero term
 with the signed high Gaussian zero summand. -/
-theorem high_gaussian_arithmetic_contours (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+theorem high_gaussian_arithmetic_contours (K : KernelId) {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hq : 2 ≤ q) (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {X : ℝ} (hX : 1 ≤ X) :
     highGaussianArithmetic K χ X =
@@ -322,9 +322,9 @@ theorem high_gaussian_arithmetic_contours (K : HighGaussianKernel) {q : ℕ} [Ne
       (fun j ↦ (K.expandedCoeff j : ℂ)) (fun _ ↦ (by decide : 1 ≤ 3).trans (Nat.le_add_left _ _))
       (b := 5) (high_gaussian_pole_gt K) hX hq hGRH hp hne hinv
   rw [highGaussianArithmetic, high_gaussian_arithmetic K χ (zero_lt_one.trans_le hX)]
-  simp only [HighGaussianKernel.profilePoly]
+  simp only [KernelId.profilePoly]
   rw [h]
-  dsimp only [HighGaussianKernel.zeroTerm, highGaussianContourTerms]
+  dsimp only [KernelId.zeroTerm, highGaussianContourTerms]
   simp only [LLS.PaperStatements.shiftedPole_weightedResidue_zero, mul_zero, Finset.sum_const_zero,
     zero_sub]
   ring
@@ -332,9 +332,9 @@ theorem high_gaussian_arithmetic_contours (K : HighGaussianKernel) {q : ℕ} [Ne
 /-- The compensated arithmetic lower bound controls the signed zero score
 up to the contour terms of the three primitive pair characters. -/
 theorem gaussian_high_zero_score_lower
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (K : HighGaussianKernel)
-    {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
-    [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (K : KernelId) {n p q r : ℕ}
+    [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
     (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
     {X : ℝ} (hX : 1000000 ≤ X)
     (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
@@ -366,7 +366,7 @@ theorem gaussian_high_zero_score_lower
 
 /-- Reassemble the contour integrand into the square kernel before
 estimating it. The common logarithmic derivative and cutoff weight factor out. -/
-theorem high_gaussian_contour_integrand (K : HighGaussianKernel) (X : ℝ) (z D : ℂ)
+theorem high_gaussian_contour_integrand (K : KernelId) (X : ℝ) (z D : ℂ)
     (hz : z + (K.pole : ℂ) ≠ 0) :
     (∑ j ∈ Finset.range (2 * K.degree + 1),
         (K.expandedCoeff j : ℂ) *
@@ -389,31 +389,30 @@ theorem high_gaussian_contour_integrand (K : HighGaussianKernel) (X : ℝ) (z D 
   ring
 
 /-- The high Gaussian square transform evaluated at a complex argument. -/
-noncomputable def highGaussianSquare (K : HighGaussianKernel) (z : ℂ) : ℂ :=
+noncomputable def highGaussianSquare (K : KernelId) (z : ℂ) : ℂ :=
   (K.normalization : ℂ) * Complex.exp (5 * z) *
       (K.polynomial.eval₂ (Rat.castHom ℂ) (z + (K.pole : ℂ))) ^ 2 /
     (z + (K.pole : ℂ)) ^ (2 * K.degree + 4)
 
-private theorem high_contour_width (K : HighGaussianKernel) :
+private theorem high_contour_width (K : KernelId) :
     min (((K.pole : ℝ) - 1 / 2) / 4) (1 / 8) = 1 / 8 := by
-  cases K <;>
-    norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat, min_def, ite_false]
+  cases K <;> norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat, min_def, ite_false]
 
-private theorem high_contour_away_from_pole (K : HighGaussianKernel) {a : ℝ}
-    (ha : -(9 / 16 : ℝ) ≤ a) (v : ℝ) : (a : ℂ) + Complex.I * v + (K.pole : ℂ) ≠ 0 := by
+private theorem high_contour_away_from_pole (K : KernelId) {a : ℝ} (ha : -(9 / 16 : ℝ) ≤ a)
+    (v : ℝ) : (a : ℂ) + Complex.I * v + (K.pole : ℂ) ≠ 0 := by
   intro h
   have hr := congrArg Complex.re h
   simp only [Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re,
     Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero, ← Complex.ofReal_ratCast,
     Complex.zero_re] at hr
   have hp : (9 / 16 : ℝ) < K.pole := by
-    cases K <;> norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+    cases K <;> norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
   linarith only [ha, hp, hr]
 
 /-- On the left and right lines of the high explicit formula, the contour
 terms are the logarithmic derivatives integrated against the square kernel. -/
-theorem high_gaussian_contours_square (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (χ : DirichletCharacter ℂ q) (X : ℝ) :
+theorem high_gaussian_contours_square (K : KernelId) {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (X : ℝ) :
     let l := fun v : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * v
     let r := fun v : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * v
     let W := fun z : ℂ ↦ highGaussianSquare K z * (X : ℂ) ^ z
@@ -456,7 +455,7 @@ theorem high_gaussian_even_gamma {q : ℕ} [NeZero q] (χ : DirichletCharacter �
 
 /-- Subtracting the principal contour terms from those of an even
 character cancels the right-side gamma integral exactly. -/
-theorem high_gaussian_contour_sub_principal {q : ℕ} [NeZero q] (K : HighGaussianKernel)
+theorem high_gaussian_contour_sub_principal {q : ℕ} [NeZero q] (K : KernelId)
     (χ : DirichletCharacter ℂ q) (he : χ.Even) (X : ℝ) :
     let l := fun v : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * v
     let W := fun z : ℂ ↦ highGaussianSquare K z * (X : ℂ) ^ z
@@ -471,9 +470,8 @@ theorem high_gaussian_contour_sub_principal {q : ℕ} [NeZero q] (K : HighGaussi
 
 /-- Reflect the high-kernel left contour difference to the line
 Re s = 17/16 and preserve integrability of the reflected integrand. -/
-theorem high_gaussian_left_reflected (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even)
-    {X : ℝ} (hX : 0 < X) :
+theorem high_gaussian_left_reflected (K : KernelId) {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even) {X : ℝ} (hX : 0 < X) :
     let l := fun v : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * v
     let w := fun v : ℝ ↦ ((17 / 16 : ℝ) : ℂ) - Complex.I * v
     let W := fun v ↦ highGaussianSquare K (l v) * (X : ℂ) ^ l v
@@ -531,7 +529,7 @@ theorem high_gaussian_left_reflected (K : HighGaussianKernel) {q : ℕ} [NeZero 
 
 /-- On either contour line, the square kernel inverts to the finite sum of
 shifted-pole profiles at every positive scale, including outside the support. -/
-theorem high_gaussian_square_inverse_sum (K : HighGaussianKernel) {c u : ℝ} (hc : -(9 / 16 : ℝ) ≤ c)
+theorem high_gaussian_square_inverse_sum (K : KernelId) {c u : ℝ} (hc : -(9 / 16 : ℝ) ≤ c)
     (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hu : 0 < u) :
     Analysis.inverseMellin (highGaussianSquare K) c u =
       ∑ j ∈ Finset.range (2 * K.degree + 1),
@@ -545,7 +543,7 @@ theorem high_gaussian_square_inverse_sum (K : HighGaussianKernel) {c u : ℝ} (h
       ((by decide : 1 ≤ 3).trans (Nat.le_add_left _ _)) (high_gaussian_pole_gt K)
   let l := fun t : ℝ ↦ (c : ℂ) + Complex.I * t
   have hp : (9 / 16 : ℝ) < K.pole := by
-    cases K <;> norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+    cases K <;> norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
   have hH (j : ℕ) : Analysis.inverseMellin (H j).function c u = (H j).transform u := by
     rw [LLS.PaperStatements.shiftedPoleKernel_transform _ _ _ _ _ hu]
     exact
@@ -595,8 +593,7 @@ theorem high_gaussian_square_inverse_sum (K : HighGaussianKernel) {c u : ℝ} (h
 
 /-- The inverse Mellin integral of the square transform on the left line
 gives the physical profile inside its support. -/
-theorem high_gaussian_square_inverse (K : HighGaussianKernel) {u : ℝ} (hu : 0 < u)
-    (hu₅ : u ≤ Real.exp 5) :
+theorem high_gaussian_square_inverse (K : KernelId) {u : ℝ} (hu : 0 < u) (hu₅ : u ≤ Real.exp 5) :
     Analysis.inverseMellin (highGaussianSquare K) (-9 / 16) u =
       (((u * Real.exp (-5)) ^ (K.pole : ℝ) : ℝ) : ℂ) * K.profilePoly (5 - Real.log u) := by
   rw [high_gaussian_square_inverse_sum K (by norm_num only) (by norm_num only) (by norm_num only)
@@ -607,8 +604,8 @@ theorem high_gaussian_square_inverse (K : HighGaussianKernel) {u : ℝ} (hu : 0 
       (high_gaussian_pole_gt K) hu hu₅
 
 /-- On either contour, the inverse kernel vanishes beyond the modulation cutoff. -/
-theorem high_gaussian_square_inverse_zero (K : HighGaussianKernel) {c u : ℝ}
-    (hc : -(9 / 16 : ℝ) ≤ c) (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hu : Real.exp 5 ≤ u) :
+theorem high_gaussian_square_inverse_zero (K : KernelId) {c u : ℝ} (hc : -(9 / 16 : ℝ) ≤ c)
+    (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hu : Real.exp 5 ≤ u) :
     Analysis.inverseMellin (highGaussianSquare K) c u = 0 := by
   rw [high_gaussian_square_inverse_sum K hc hc' hne ((Real.exp_pos _).trans_le hu)]
   exact
@@ -618,7 +615,7 @@ theorem high_gaussian_square_inverse_zero (K : HighGaussianKernel) {c u : ℝ}
 
 /-- The constant logarithmic conductor term on the left contour equals
 the conductor logarithm times the physical profile at reciprocal scale. -/
-theorem high_gaussian_left_conductor (K : HighGaussianKernel) (q : ℕ) {X : ℝ} (hX : 1 ≤ X) :
+theorem high_gaussian_left_conductor (K : KernelId) (q : ℕ) {X : ℝ} (hX : 1 ≤ X) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     ((1 / (2 * Real.pi) : ℝ) : ℂ) *
         (∫ t : ℝ, Complex.log q * (highGaussianSquare K (l t) * (X : ℂ) ^ l t)) =
@@ -637,13 +634,13 @@ theorem high_gaussian_left_conductor (K : HighGaussianKernel) (q : ℕ) {X : ℝ
   rw [he, mul_assoc]
 
 /-- The real normalized conductor contribution on the left contour. -/
-noncomputable def highConductorTerm (K : HighGaussianKernel) (q : ℕ) (X : ℝ) : ℝ :=
+noncomputable def highConductorTerm (K : KernelId) (q : ℕ) (X : ℝ) : ℝ :=
   let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
   (((1 / (2 * Real.pi) : ℝ) : ℂ) *
       (∫ t : ℝ, Complex.log q * (highGaussianSquare K (l t) * (X : ℂ) ^ l t))).re
 
 /-- Evaluate one real conductor contribution in the translated log coordinate. -/
-theorem high_conductor_term_eq (K : HighGaussianKernel) (q : ℕ) {X : ℝ} (hX : 1 ≤ X) :
+theorem high_conductor_term_eq (K : KernelId) (q : ℕ) {X : ℝ} (hX : 1 ≤ X) :
     highConductorTerm K q X =
       Real.log q * Real.exp (-(K.pole : ℝ) * (5 + Real.log X)) *
         K.realProfile.eval (5 + Real.log X) := by
@@ -663,8 +660,8 @@ theorem high_conductor_term_eq (K : HighGaussianKernel) (q : ℕ) {X : ℝ} (hX 
 
 /-- The three pair conductors contribute twice the log of the original
 uniform triple, with a common physical profile and cutoff multiplier. -/
-theorem high_conductor_pair_sum (K : HighGaussianKernel) {p q r n : ℕ} (hp : 0 < p) (hq : 0 < q)
-    (hr : 0 < r) (hn : n = p * q * r) {X : ℝ} (hX : 1 ≤ X) :
+theorem high_conductor_pair_sum (K : KernelId) {p q r n : ℕ} (hp : 0 < p) (hq : 0 < q) (hr : 0 < r)
+    (hn : n = p * q * r) {X : ℝ} (hX : 1 ≤ X) :
     highConductorTerm K (p * q) X + highConductorTerm K (p * r) X + highConductorTerm K (q * r) X =
       2 * Real.log n * Real.exp (-(K.pole : ℝ) * (5 + Real.log X)) *
         K.realProfile.eval (5 + Real.log X) := by
@@ -678,7 +675,7 @@ theorem high_conductor_pair_sum (K : HighGaussianKernel) {p q r n : ℕ} (hp : 0
 /-- The square kernel times the positive scale factor decays at least
 quadratically on either gamma contour. This allows termwise integration
 of the digamma reciprocal differences. -/
-theorem high_gamma_weight_quadratic (K : HighGaussianKernel) {c X : ℝ} (hc : -(9 / 16 : ℝ) ≤ c)
+theorem high_gamma_weight_quadratic (K : KernelId) {c X : ℝ} (hc : -(9 / 16 : ℝ) ≤ c)
     (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hX : 0 < X) :
     let l := fun t : ℝ ↦ (c : ℂ) + Complex.I * t
     ∃ A : ℝ, ∀ t : ℝ, ‖highGaussianSquare K (l t) * (X : ℂ) ^ l t‖ ≤ A / (1 + t ^ 2) := by
@@ -717,7 +714,7 @@ theorem high_gamma_weight_quadratic (K : HighGaussianKernel) {c X : ℝ} (hc : -
         (norm_nonneg _)
     _ = _ := by rw [div_mul_eq_mul_div, ← mul_div_assoc, ← mul_assoc]
 
-private theorem high_square_left_integrable (K : HighGaussianKernel) {X : ℝ} (hX : 0 < X) :
+private theorem high_square_left_integrable (K : KernelId) {X : ℝ} (hX : 0 < X) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     MeasureTheory.Integrable (fun t ↦ highGaussianSquare K (l t) * (X : ℂ) ^ l t) := by
   intro l
@@ -753,7 +750,7 @@ private theorem high_square_left_integrable (K : HighGaussianKernel) {X : ℝ} (
 
 /-- The ordinary reflected logarithmic derivative is integrable against
 the high kernel on the left contour. The proof sums the integrated Euler norms. -/
-theorem high_reflected_ordinary_integrable (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+theorem high_reflected_ordinary_integrable (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) {X : ℝ} (hX : 0 < X) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let r := fun t : ℝ ↦ ((17 / 16 : ℝ) : ℂ) + Complex.I * (-t : ℝ)
@@ -782,7 +779,7 @@ theorem high_reflected_ordinary_integrable (K : HighGaussianKernel) {q : ℕ} [N
 
 /-- Separate the reflected left contour into its constant conductor,
 ordinary character, and principal remainder integrals. -/
-theorem high_left_reflected_components (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+theorem high_left_reflected_components (K : KernelId) {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even)
     {X : ℝ} (hX : 0 < X) :
     let l := fun v : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * v
@@ -830,8 +827,8 @@ theorem high_left_reflected_components (K : HighGaussianKernel) {q : ℕ} [NeZer
   simp only [Pi.sub_apply, MeasureTheory.integral_sub hC hE]
 
 /-- The real normalized ordinary reflected Euler integral for one character. -/
-noncomputable def highReflectedEuler (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (χ : DirichletCharacter ℂ q) (X : ℝ) : ℝ :=
+noncomputable def highReflectedEuler (K : KernelId) {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (X : ℝ) : ℝ :=
   let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
   let w := fun t : ℝ ↦ ((17 / 16 : ℝ) : ℂ) - Complex.I * t
   (((1 / (2 * Real.pi) : ℝ) : ℂ) *
@@ -839,7 +836,7 @@ noncomputable def highReflectedEuler (K : HighGaussianKernel) {q : ℕ} [NeZero 
 
 /-- The even-character contour contribution that is independent of the
 conductor and the ordinary reflected character series. -/
-noncomputable def highCommonContour (K : HighGaussianKernel) (X : ℝ) : ℝ :=
+noncomputable def highCommonContour (K : KernelId) (X : ℝ) : ℝ :=
   let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
   let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
   let w := fun t : ℝ ↦ ((17 / 16 : ℝ) : ℂ) - Complex.I * t
@@ -852,9 +849,8 @@ noncomputable def highCommonContour (K : HighGaussianKernel) (X : ℝ) : ℝ :=
 /-- The common principal contour is exactly the sum of the forward and
 reflected gamma-integral contributions. The Xi reflection cancels the two
 polar terms and the ordinary zeta logarithmic derivative. -/
-theorem high_common_contour_gamma (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even)
-    {X : ℝ} (hX : 0 < X) :
+theorem high_common_contour_gamma (K : KernelId) {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even) {X : ℝ} (hX : 0 < X) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     let w := fun t : ℝ ↦ ((17 / 16 : ℝ) : ℂ) - Complex.I * t
@@ -897,9 +893,8 @@ theorem high_common_contour_gamma (K : HighGaussianKernel) {q : ℕ} [NeZero q]
 
 /-- Reassemble the exact even-character contour formula from the conductor,
 ordinary Euler reflection, and common principal contribution. -/
-theorem high_contour_components_re (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even)
-    {X : ℝ} (hX : 0 < X) :
+theorem high_contour_components_re (K : KernelId) {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even) {X : ℝ} (hX : 0 < X) :
     (highGaussianContourTerms K χ X).re =
       highConductorTerm K q X - highReflectedEuler K χ X + highCommonContour K X := by
   have h :=
@@ -912,8 +907,8 @@ theorem high_contour_components_re (K : HighGaussianKernel) {q : ℕ} [NeZero q]
 
 /-- The three even Jacobi pair contours combine with a single common
 principal term and the sum of the three ordinary reflected Euler terms. -/
-theorem high_pair_contours_re (K : HighGaussianKernel) {n p q r : ℕ} [NeZero p] [NeZero q]
-    [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)]
+theorem high_pair_contours_re (K : KernelId) {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)]
     [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r)
     (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ} (hX : 1 ≤ X)
     (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
@@ -939,8 +934,8 @@ theorem high_pair_contours_re (K : HighGaussianKernel) {n p q r : ℕ} [NeZero p
 
 /-- Absolute convergence at real part 17/16 permits termwise integration
 of the reflected Euler series against the high Gaussian left weight. -/
-theorem high_gaussian_reflected_exchange (K : HighGaussianKernel) {q : ℕ}
-    (χ : DirichletCharacter ℂ q) {X : ℝ} (hX : 0 < X) :
+theorem high_gaussian_reflected_exchange (K : KernelId) {q : ℕ} (χ : DirichletCharacter ℂ q) {X : ℝ}
+    (hX : 0 < X) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let r := fun t : ℝ ↦ ((17 / 16 : ℝ) : ℂ) + Complex.I * (-t : ℝ)
     let W := fun t ↦ highGaussianSquare K (l t) * (X : ℂ) ^ l t
@@ -956,8 +951,8 @@ theorem high_gaussian_reflected_exchange (K : HighGaussianKernel) {q : ℕ}
 
 /-- A positive-index reflected Euler term has inverse Mellin scale
 equal to the reciprocal of the product of its index and the cutoff. -/
-theorem high_gaussian_reflected_term (K : HighGaussianKernel) (a : ℕ → ℂ) {X : ℝ} (hX : 0 < X)
-    {n : ℕ} (hn : n ≠ 0) :
+theorem high_gaussian_reflected_term (K : KernelId) (a : ℕ → ℂ) {X : ℝ} (hX : 0 < X) {n : ℕ}
+    (hn : n ≠ 0) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let r := fun t : ℝ ↦ ((17 / 16 : ℝ) : ℂ) + Complex.I * (-t : ℝ)
     ((1 / (2 * Real.pi) : ℝ) : ℂ) *
@@ -991,7 +986,7 @@ theorem high_gaussian_reflected_term (K : HighGaussianKernel) (a : ℕ → ℂ) 
 
 /-- The reflected Euler contribution is a Mangoldt series evaluated at
 reciprocal scales inside the physical support of the high kernel. -/
-theorem high_gaussian_reflected_euler_at_cutoff (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+theorem high_gaussian_reflected_euler_at_cutoff (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) {X : ℝ} (hX : 1 ≤ X) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let r := fun t : ℝ ↦ ((17 / 16 : ℝ) : ℂ) + Complex.I * (-t : ℝ)
@@ -1021,8 +1016,8 @@ theorem high_gaussian_reflected_euler_at_cutoff (K : HighGaussianKernel) {q : �
 
 /-- Rewrite the reflected Euler summand in the log coordinate of H29.
 The profile already includes the Gram normalization. -/
-theorem high_gaussian_reflected_weight (K : HighGaussianKernel) {q : ℕ} (χ : DirichletCharacter ℂ q)
-    {X : ℝ} (hX : 0 < X) (n : ℕ) :
+theorem high_gaussian_reflected_weight (K : KernelId) {q : ℕ} (χ : DirichletCharacter ℂ q) {X : ℝ}
+    (hX : 0 < X) (n : ℕ) :
     let u := ((n : ℝ) * X)⁻¹
     (χ n * (ArithmeticFunction.vonMangoldt n : ℂ) / (n : ℂ) ^ (1 / 2 : ℂ)) *
         ((((u * Real.exp (-5)) ^ (K.pole : ℝ) : ℝ) : ℂ) * K.profilePoly (5 - Real.log u)) =
@@ -1059,7 +1054,7 @@ theorem high_gaussian_reflected_weight (K : HighGaussianKernel) {q : ℕ} (χ : 
 
 /-- The reflected integral equals the polynomially weighted Euler sum
 used in H29, with the cutoff dependence factored out. -/
-theorem high_gaussian_reflected_log_series (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+theorem high_gaussian_reflected_log_series (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) {X : ℝ} (hX : 1 ≤ X) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let r := fun t : ℝ ↦ ((17 / 16 : ℝ) : ℂ) + Complex.I * (-t : ℝ)
@@ -1082,8 +1077,8 @@ theorem high_gaussian_reflected_log_series (K : HighGaussianKernel) {q : ℕ} [N
 
 /-- Bound the real part of the normalized reflected integral for one character
 by the H29 polynomial envelope at the high Gaussian cutoff. -/
-theorem high_gaussian_reflected_bound (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (χ : DirichletCharacter ℂ q) {X : ℝ} (hX : 1 ≤ X) :
+theorem high_gaussian_reflected_bound (K : KernelId) {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    {X : ℝ} (hX : 1 ≤ X) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let r := fun t : ℝ ↦ ((17 / 16 : ℝ) : ℂ) + Complex.I * (-t : ℝ)
     let z := 5 + Real.log X
@@ -1112,8 +1107,8 @@ theorem high_gaussian_reflected_bound (K : HighGaussianKernel) {q : ℕ} [NeZero
 
 /-- The three reflected Euler integrals use a single H29 envelope. The
 combined coefficient has norm at most three at each prime power. -/
-theorem high_gaussian_reflected_triple (K : HighGaussianKernel) {q₁ q₂ q₃ : ℕ} [NeZero q₁]
-    [NeZero q₂] [NeZero q₃] (a : DirichletCharacter ℂ q₁) (b : DirichletCharacter ℂ q₂)
+theorem high_gaussian_reflected_triple (K : KernelId) {q₁ q₂ q₃ : ℕ} [NeZero q₁] [NeZero q₂]
+    [NeZero q₃] (a : DirichletCharacter ℂ q₁) (b : DirichletCharacter ℂ q₂)
     (c : DirichletCharacter ℂ q₃) {X : ℝ} (hX : 1 ≤ X) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let r := fun t : ℝ ↦ ((17 / 16 : ℝ) : ℂ) + Complex.I * (-t : ℝ)
@@ -1156,7 +1151,7 @@ theorem high_gaussian_reflected_triple (K : HighGaussianKernel) {q₁ q₂ q₃ 
 
 /-- Both high Gaussian profiles have the H28 bound in the translated H29
 coordinate. The terminal coefficient sign is supplied by the kernel certificate. -/
-theorem high_gaussian_shifted_moment (K : HighGaussianKernel) (j : ℕ) {z : ℝ}
+theorem high_gaussian_shifted_moment (K : KernelId) (j : ℕ) {z : ℝ}
     (hz : (profileCorrectionStart K : ℝ) ≤ z) :
     let P := (Polynomial.derivative^[j]) K.realProfile
     let Q := P.comp (Polynomial.X + Polynomial.C z)
@@ -1168,20 +1163,20 @@ theorem high_gaussian_shifted_moment (K : HighGaussianKernel) (j : ℕ) {z : ℝ
 
 /-- The exact signed Laplace moment of the indicated derivative, in the
 coordinate translated to the logarithm of the cutoff. -/
-noncomputable def highSignedMoment (K : HighGaussianKernel) (j : ℕ) (z : ℝ) : ℝ :=
+noncomputable def highSignedMoment (K : KernelId) (j : ℕ) (z : ℝ) : ℝ :=
   let Q := ((Polynomial.derivative^[j]) K.realProfile).comp (Polynomial.X + Polynomial.C z)
   let s := (K.pole : ℝ) - 1 / 2
   ∑ k ∈ Finset.range (Q.natDegree + 1), Q.coeff k * ((k.factorial : ℝ) / s ^ (k + 1))
 
 /-- The upper bound on a translated absolute moment. It adds the signed
 polynomial moment and the H28 charge for the same derivative. -/
-noncomputable def highMomentUpper (K : HighGaussianKernel) (j : ℕ) (z : ℝ) : ℝ :=
+noncomputable def highMomentUpper (K : KernelId) (j : ℕ) (z : ℝ) : ℝ :=
   let s := (K.pole : ℝ) - 1 / 2
   highSignedMoment K j z + 2 * Real.exp (s * z) * highNegativeMoment K j
 
 /-- The integrated H29 envelope is bounded by the two certified H28
 moment bounds, with weights σ and one. -/
-theorem high_reflected_envelope_le (K : HighGaussianKernel) {z : ℝ}
+theorem high_reflected_envelope_le (K : KernelId) {z : ℝ}
     (hz : (profileCorrectionStart K : ℝ) ≤ z) :
     let s := (K.pole : ℝ) - 1 / 2
     let σ := (K.pole : ℝ) + 1 / 2
@@ -1219,7 +1214,7 @@ theorem high_reflected_envelope_le (K : HighGaussianKernel) {z : ℝ}
 
 /-- Separate the H29 signed moments from the negative-profile correction.
 The correction has exponential rate one half in the translated cutoff. -/
-private theorem high_reflected_bound_split (K : HighGaussianKernel) (z : ℝ) :
+private theorem high_reflected_bound_split (K : KernelId) (z : ℝ) :
     let a := (K.pole : ℝ)
     let σ := a + 1 / 2
     Real.exp (-a * z) * (6 * (σ * highMomentUpper K 0 z + highMomentUpper K 1 z)) =
@@ -1240,8 +1235,8 @@ private theorem high_reflected_bound_split (K : HighGaussianKernel) (z : ℝ) :
 
 /-- H29 for the three reflected character terms, with the H30 reflection
 correction separated from the signed polynomial moments. -/
-theorem high_reflected_triple_le_moments (K : HighGaussianKernel) {q₁ q₂ q₃ : ℕ} [NeZero q₁]
-    [NeZero q₂] [NeZero q₃] (a : DirichletCharacter ℂ q₁) (b : DirichletCharacter ℂ q₂)
+theorem high_reflected_triple_le_moments (K : KernelId) {q₁ q₂ q₃ : ℕ} [NeZero q₁] [NeZero q₂]
+    [NeZero q₃] (a : DirichletCharacter ℂ q₁) (b : DirichletCharacter ℂ q₂)
     (c : DirichletCharacter ℂ q₃) {X : ℝ} (hX : 1 ≤ X)
     (hz : (profileCorrectionStart K : ℝ) ≤ 5 + Real.log X) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
@@ -1262,17 +1257,16 @@ theorem high_reflected_triple_le_moments (K : HighGaussianKernel) {q₁ q₂ q�
   simpa only [he] using high_reflected_envelope_le K hz
 
 /-- The explicit upper bound on the cost of the three reflected Euler terms. -/
-noncomputable def highReflectedBudget (K : HighGaussianKernel) (z : ℝ) : ℝ :=
+noncomputable def highReflectedBudget (K : KernelId) (z : ℝ) : ℝ :=
   let a := (K.pole : ℝ)
   let σ := a + 1 / 2
   6 * Real.exp (-a * z) * (σ * highSignedMoment K 0 z + highSignedMoment K 1 z) +
     12 * Real.exp (-z / 2) * (σ * highNegativeMoment K 0 + highNegativeMoment K 1)
 
 /-- The negative of the real Euler sum is bounded by the H29 budget. -/
-theorem high_reflected_real_sum_le (K : HighGaussianKernel) {q₁ q₂ q₃ : ℕ} [NeZero q₁] [NeZero q₂]
-    [NeZero q₃] (a : DirichletCharacter ℂ q₁) (b : DirichletCharacter ℂ q₂)
-    (c : DirichletCharacter ℂ q₃) {X : ℝ} (hX : 1 ≤ X)
-    (hz : (profileCorrectionStart K : ℝ) ≤ 5 + Real.log X) :
+theorem high_reflected_real_sum_le (K : KernelId) {q₁ q₂ q₃ : ℕ} [NeZero q₁] [NeZero q₂] [NeZero q₃]
+    (a : DirichletCharacter ℂ q₁) (b : DirichletCharacter ℂ q₂) (c : DirichletCharacter ℂ q₃)
+    {X : ℝ} (hX : 1 ≤ X) (hz : (profileCorrectionStart K : ℝ) ≤ 5 + Real.log X) :
     -(highReflectedEuler K a X + highReflectedEuler K b X + highReflectedEuler K c X) ≤
       highReflectedBudget K (5 + Real.log X) := by
   have h := high_reflected_triple_le_moments K a b c hX hz
@@ -1285,9 +1279,9 @@ theorem high_reflected_real_sum_le (K : HighGaussianKernel) {q₁ q₂ q₃ : �
 bound controls the zero score with explicit conductor and reflection costs.
 The common principal contour remains as one term. -/
 theorem gaussian_high_zero_score_costs
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (K : HighGaussianKernel)
-    {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
-    [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (K : KernelId) {n p q r : ℕ}
+    [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
     (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
     {X : ℝ} (hX : 1000000 ≤ X) (hz : (profileCorrectionStart K : ℝ) ≤ 5 + Real.log X)
     (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
@@ -1316,8 +1310,7 @@ theorem gaussian_high_zero_score_costs
 
 /-- Apply the H28 derivative moment bounds to the lower H27 remainder
 integral for both high kernels. -/
-theorem high_h27_lower_moment_le (K : HighGaussianKernel) {z : ℝ}
-    (hz : (profileCorrectionStart K : ℝ) ≤ z) :
+theorem high_h27_lower_moment_le (K : KernelId) {z : ℝ} (hz : (profileCorrectionStart K : ℝ) ≤ z) :
     let d := (K.pole : ℝ) - 1 / 2
     let B := K.realProfile
     let D :=
@@ -1336,8 +1329,7 @@ theorem high_h27_lower_moment_le (K : HighGaussianKernel) {z : ℝ}
 
 /-- The lower H27 charge separates into signed polynomial moments and
 the principal contribution to the exponentially decaying H30 correction. -/
-theorem high_h27_lower_charge_le (K : HighGaussianKernel) {z : ℝ}
-    (hz : (profileCorrectionStart K : ℝ) ≤ z) :
+theorem high_h27_lower_charge_le (K : KernelId) {z : ℝ} (hz : (profileCorrectionStart K : ℝ) ≤ z) :
     let a := (K.pole : ℝ)
     let d := a - 1 / 2
     let B := K.realProfile
@@ -1367,7 +1359,7 @@ theorem high_h27_lower_charge_le (K : HighGaussianKernel) {z : ℝ}
 
 /-- Combined H30 coefficient for the lower principal remainder and the
 three reflected characters. The physical profile includes the Gram scale. -/
-noncomputable def highH30Charge (K : HighGaussianKernel) : ℝ :=
+noncomputable def highH30Charge (K : KernelId) : ℝ :=
   let d := (K.pole : ℝ) - 1 / 2
   let σ := (K.pole : ℝ) + 1 / 2
   let J := fun j ↦ highNegativeMoment K j
@@ -1375,8 +1367,8 @@ noncomputable def highH30Charge (K : HighGaussianKernel) : ℝ :=
 
 /-- The lower H27 and reflected H29 charges share one H30 correction
 after the signed Laplace moments have been extracted. -/
-theorem high_principal_reflected_charge_le (K : HighGaussianKernel) {q₁ q₂ q₃ : ℕ} [NeZero q₁]
-    [NeZero q₂] [NeZero q₃] (a : DirichletCharacter ℂ q₁) (b : DirichletCharacter ℂ q₂)
+theorem high_principal_reflected_charge_le (K : KernelId) {q₁ q₂ q₃ : ℕ} [NeZero q₁] [NeZero q₂]
+    [NeZero q₃] (a : DirichletCharacter ℂ q₁) (b : DirichletCharacter ℂ q₂)
     (c : DirichletCharacter ℂ q₃) {X : ℝ} (hX : 1 ≤ X)
     (hz : (profileCorrectionStart K : ℝ) ≤ 5 + Real.log X) :
     let z := 5 + Real.log X
@@ -1407,9 +1399,8 @@ theorem high_principal_reflected_charge_le (K : HighGaussianKernel) {q₁ q₂ q
 
 /-- Upper bounds on the three negative moments bound the common H30
 coefficient independently of the partition used for each moment. -/
-theorem high_h30_charge_le (K : HighGaussianKernel) {m₀ m₁ m₂ : ℝ}
-    (h₀ : highNegativeMoment K 0 ≤ m₀) (h₁ : highNegativeMoment K 1 ≤ m₁)
-    (h₂ : highNegativeMoment K 2 ≤ m₂) :
+theorem high_h30_charge_le (K : KernelId) {m₀ m₁ m₂ : ℝ} (h₀ : highNegativeMoment K 0 ≤ m₀)
+    (h₁ : highNegativeMoment K 1 ≤ m₁) (h₂ : highNegativeMoment K 2 ≤ m₂) :
     let d := (K.pole : ℝ) - 1 / 2
     let σ := (K.pole : ℝ) + 1 / 2
     highH30Charge K ≤ 51 / 5 * (d ^ 2 * m₀ + 2 * d * m₁ + m₂) + 12 * (σ * m₀ + m₁) := by
@@ -1429,7 +1420,7 @@ theorem high_h30_charge_le (K : HighGaussianKernel) {m₀ m₁ m₂ : ℝ}
       (mul_le_mul_of_nonneg_left hr (by norm_num only : (0 : ℝ) ≤ 12))
 
 /-- The original quarter-width sums are one source of numerical H30 bounds. -/
-theorem high_h30_charge_le_of_ticks (K : HighGaussianKernel) (m₀ m₁ m₂ : ℤ)
+theorem high_h30_charge_le_of_ticks (K : KernelId) (m₀ m₁ m₂ : ℤ)
     (h₀ : highNegativeChargeTicks K 0 ≤ m₀) (h₁ : highNegativeChargeTicks K 1 ≤ m₁)
     (h₂ : highNegativeChargeTicks K 2 ≤ m₂) :
     let d := (K.pole : ℝ) - 1 / 2
@@ -1444,7 +1435,7 @@ theorem high_h30_charge_le_of_ticks (K : HighGaussianKernel) (m₀ m₁ m₂ : �
 
 /-- The combined H30 coefficient is nonnegative by nonnegativity of the
 three weighted negative moments. -/
-theorem high_h30_charge_nonneg (K : HighGaussianKernel) : 0 ≤ highH30Charge K := by
+theorem high_h30_charge_nonneg (K : KernelId) : 0 ≤ highH30Charge K := by
   have hb : (profileCorrectionStart K : ℝ) ≤ (profileCorrectionEnd K : ℝ) := by
     cases K <;>
       norm_num only [profileCorrectionStart, profileCorrectionEnd, Rat.cast_ofNat, Rat.cast_div,
@@ -1468,7 +1459,7 @@ theorem high_h30_charge_nonneg (K : HighGaussianKernel) : 0 ≤ highH30Charge K 
 
 /-- A numerical H30 coefficient bound gives a uniform correction bound
 over any cutoff interval starting at z₀. -/
-theorem high_h30_charge_on_ray (K : HighGaussianKernel) {z₀ z C : ℝ} (hz : z₀ ≤ z)
+theorem high_h30_charge_on_ray (K : KernelId) {z₀ z C : ℝ} (hz : z₀ ≤ z)
     (hC : highH30Charge K ≤ C) : Real.exp (-z / 2) * highH30Charge K ≤ Real.exp (-z₀ / 2) * C := by
   have h :=
     Real.exp_le_exp.mpr

@@ -18,7 +18,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Signed Mellin profile of the rational absolute mass. The factor one half
 accounts for the two equal terms in the balanced opposite-pole transform. -/
-public noncomputable def HighGaussianKernel.massProfile (K : HighGaussianKernel) (u : ℝ) : ℝ :=
+public noncomputable def KernelId.massProfile (K : KernelId) (u : ℝ) : ℝ :=
   ∑ j ∈ Finset.range (K.degree + 1),
     (K.normalization : ℝ) * ((normSqPolynomial K.pole K.polynomial).coeff j : ℝ) / 2 *
       k131SymmetricProfile K.pole (K.degree + 2 - j) (K.degree + 2 - j) u
@@ -44,11 +44,11 @@ private theorem balanced_mellin {a : ℝ} {z : ℂ} (hl : -a < z.re) (hr : z.re 
 
 /-- On the open strip bounded by its two poles, the rational continuation is
 the Mellin transform of the signed mass profile. -/
-public theorem high_gaussian_mass_hasMellin (K : HighGaussianKernel) {z : ℂ}
-    (hl : -(K.pole : ℝ) < z.re) (hr : z.re < (K.pole : ℝ)) :
+public theorem high_gaussian_mass_hasMellin (K : KernelId) {z : ℂ} (hl : -(K.pole : ℝ) < z.re)
+    (hr : z.re < (K.pole : ℝ)) :
     HasMellin (fun u ↦ (K.massProfile u : ℂ)) z (K.massExtension z) := by
   rw [high_gaussian_mass_extension_sum K hl hr]
-  unfold HighGaussianKernel.massProfile
+  unfold KernelId.massProfile
   simp only [Complex.ofReal_sum]
   apply k131_mellin_finsum
   intro j hj
@@ -61,9 +61,9 @@ public theorem high_gaussian_mass_hasMellin (K : HighGaussianKernel) {z : ℂ}
 
 /-- The signed mass profile is continuous at every positive argument,
 as required by pointwise Mellin inversion. -/
-public theorem high_gaussian_mass_profile_cont (K : HighGaussianKernel) {u : ℝ} (hu : 0 < u) :
+public theorem high_gaussian_mass_profile_cont (K : KernelId) {u : ℝ} (hu : 0 < u) :
     ContinuousAt K.massProfile u := by
-  unfold HighGaussianKernel.massProfile
+  unfold KernelId.massProfile
   classical
   generalize Finset.range (K.degree + 1) = s
   induction s using Finset.induction_on with
@@ -75,7 +75,7 @@ public theorem high_gaussian_mass_profile_cont (K : HighGaussianKernel) {u : ℝ
     exact ((k131_symmetric_cont hu _ _ _).const_mul _).add ih
 
 /-- The Mellin moment at the principal pole is exactly the certified rational value. -/
-public theorem high_gaussian_mass_profile_half (K : HighGaussianKernel) :
+public theorem high_gaussian_mass_profile_half (K : KernelId) :
     HasMellin (fun u ↦ (K.massProfile u : ℂ)) (1 / 2) (K.massPole : ℂ) := by
   have hk := high_gaussian_pole_gt K
   have hre : ((1 / 2 : ℂ)).re = 1 / 2 := by

@@ -21,7 +21,7 @@ Pass the exact even reciprocal error through the three primitive values at two.
 This connects the numerical condition to the actual quadratic character. -/
 theorem qNeOneAnalyticFalse_of_scale_error {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {y : ℝ} (hy : (8 : ℝ) ≤ y)
     (hsep :
       LLS.Extensions.qNeOneReciprocalUpper y (bridge.y + Real.log 4 - Real.log Real.pi)
@@ -52,7 +52,7 @@ the bridge contradiction. Zero Jacobi values are allowed.
 This is a conditional witness theorem, without a new concrete entrance. -/
 theorem exists_prime_ne_one_witness_le_of_scale_error {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {y : ℝ} (hy : (8 : ℝ) ≤ y)
     (hsep :
       LLS.Extensions.qNeOneReciprocalUpper y (bridge.y + Real.log 4 - Real.log Real.pi)

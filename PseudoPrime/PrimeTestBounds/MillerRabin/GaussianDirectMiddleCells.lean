@@ -16,7 +16,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Rational inputs to the endpoint and one-sided-curvature comparison.
 The analytic residual must independently satisfy these bounds. -/
-public structure GaussianResidualCell where
+public structure GapCell where
   left : ℚ
   right : ℚ
   lowerLeft : ℚ
@@ -25,13 +25,12 @@ public structure GaussianResidualCell where
 
 /-- A cell's two endpoint bounds minus the maximum chord loss. -/
 @[expose]
-public def GaussianResidualCell.reserve (c : GaussianResidualCell) : ℚ :=
+public def GapCell.reserve (c : GapCell) : ℚ :=
   min c.lowerLeft c.lowerRight - c.upperCurvature * (c.right - c.left) ^ 2 / 8
 
 /-- The certified residual information required for a particular cell. -/
 @[expose]
-public def GaussianResidualCell.AnalyticBounds (c : GaussianResidualCell) (f f' f'' : ℝ → ℝ) :
-    Prop :=
+public def GapCell.AnalyticBounds (c : GapCell) (f f' f'' : ℝ → ℝ) : Prop :=
   ContinuousOn f (Set.Icc (c.left : ℝ) (c.right : ℝ)) ∧
     (∀ x ∈ Set.Ioo (c.left : ℝ) (c.right : ℝ), HasDerivAt f (f' x) x) ∧
     (∀ x ∈ Set.Ioo (c.left : ℝ) (c.right : ℝ), HasDerivAt f' (f'' x) x) ∧
@@ -40,24 +39,24 @@ public def GaussianResidualCell.AnalyticBounds (c : GaussianResidualCell) (f f' 
 
 /-- The rational reserve is a lower bound throughout the closed cell
 whenever the real endpoint and curvature bounds have been proved. -/
-public theorem GaussianResidualCell.reserve_le {c : GaussianResidualCell} {f f' f'' : ℝ → ℝ}
-    (h : c.AnalyticBounds f f' f'') (hM : 0 ≤ c.upperCurvature) {x : ℝ}
-    (hx : x ∈ Set.Icc (c.left : ℝ) (c.right : ℝ)) : (c.reserve : ℝ) ≤ f x := by
+public theorem GapCell.reserve_le {c : GapCell} {f f' f'' : ℝ → ℝ} (h : c.AnalyticBounds f f' f'')
+    (hM : 0 ≤ c.upperCurvature) {x : ℝ} (hx : x ∈ Set.Icc (c.left : ℝ) (c.right : ℝ)) :
+    (c.reserve : ℝ) ≤ f x := by
   obtain ⟨hc, h₁, h₂, hcurv, hl, hr⟩ := h
-  simpa only [GaussianResidualCell.reserve, Rat.cast_min, Rat.cast_sub, Rat.cast_mul, Rat.cast_pow,
-    Rat.cast_div, Rat.cast_ofNat] using
+  simpa only [GapCell.reserve, Rat.cast_min, Rat.cast_sub, Rat.cast_mul, Rat.cast_pow, Rat.cast_div,
+    Rat.cast_ofNat] using
     Analysis.cell_lower_of_curvature hx (Rat.cast_nonneg.mpr hM) hc h₁ h₂ hcurv
       ((min_le_left _ _).trans hl) ((min_le_right _ _).trans hr)
 
 /-- The two K141 early rows with the curvature polynomials translated at 20. -/
 @[expose]
-public def gaussianK141Cells : Fin 2 → GaussianResidualCell :=
+public def gaussianK141Cells : Fin 2 → GapCell :=
   ![⟨20, 45 / 2, 9557368900129 / 10 ^ 12, 9362592241244 / 10 ^ 12, 812 / 1000⟩,
     ⟨45 / 2, 25, 9362592241244 / 10 ^ 12, 7145789359648 / 10 ^ 12, 1900 / 1000⟩]
 
 /-- The seven K156 rows with the curvature polynomials translated at 24. -/
 @[expose]
-public def gaussianK156Cells : Fin 7 → GaussianResidualCell :=
+public def gaussianK156Cells : Fin 7 → GapCell :=
   ![⟨24, 25, 9243117308041 / 10 ^ 12, 9138428790255 / 10 ^ 12, 433 / 1000⟩,
     ⟨25, 26, 9138428790255 / 10 ^ 12, 8810081128843 / 10 ^ 12, 577 / 1000⟩,
     ⟨26, 27, 8810081128843 / 10 ^ 12, 8201786103400 / 10 ^ 12, 1058 / 1000⟩,
@@ -78,7 +77,7 @@ private theorem k156_reserve_check (i : Fin 7) :
 
 /-- An explicit source interval contained within a certificate cell
 may use that cell's analytical bounds. -/
-private theorem contains_subinterval {c : GaussianResidualCell} {a b : ℚ} {t : ℝ} (ha : c.left ≤ a)
+private theorem contains_subinterval {c : GapCell} {a b : ℚ} {t : ℝ} (ha : c.left ≤ a)
     (hb : b ≤ c.right) (ht : t ∈ Set.Icc (a : ℝ) (b : ℝ)) :
     t ∈ Set.Icc (c.left : ℝ) (c.right : ℝ) :=
   ⟨(Rat.cast_le.mpr ha).trans ht.1, ht.2.trans (Rat.cast_le.mpr hb)⟩
@@ -160,7 +159,7 @@ public theorem gaussian_k141_residual_gt_one {f f' f'' : ℝ → ℝ}
   have hr := Rat.cast_lt (K := ℝ).mpr (k141_reserve_check i).2
   exact
     (by simpa only [Rat.cast_one] using hr : 1 < ((gaussianK141Cells i).reserve : ℝ)).trans_le
-      (GaussianResidualCell.reserve_le (h i) (k141_reserve_check i).1 hi)
+      (GapCell.reserve_le (h i) (k141_reserve_check i).1 hi)
 
 /-- The seven K156 checks imply residual greater than one on the whole range. -/
 public theorem gaussian_k156_residual_gt_one {f f' f'' : ℝ → ℝ}
@@ -170,6 +169,6 @@ public theorem gaussian_k156_residual_gt_one {f f' f'' : ℝ → ℝ}
   have hr := Rat.cast_lt (K := ℝ).mpr (k156_reserve_check i).2
   exact
     (by simpa only [Rat.cast_one] using hr : 1 < ((gaussianK156Cells i).reserve : ℝ)).trans_le
-      (GaussianResidualCell.reserve_le (h i) (k156_reserve_check i).1 hi)
+      (GapCell.reserve_le (h i) (k156_reserve_check i).1 hi)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

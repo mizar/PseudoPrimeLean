@@ -27,8 +27,8 @@ noncomputable def k186ForwardValue (X : ℝ) : ℝ :=
   let B := fun m : ℕ ↦
     let v := 5 - Real.log ((m : ℝ) / X)
     ArithmeticFunction.vonMangoldt m * (m : ℝ) ^ (-(1 / 2) : ℝ) *
-      Real.exp (-(HighGaussianKernel.k186.pole : ℝ) * v) *
-      HighGaussianKernel.k186.realProfile.eval v
+      Real.exp (-(KernelId.k186.pole : ℝ) * v) *
+      KernelId.k186.realProfile.eval v
   4 * (∑ m ∈ Finset.Ioc 0 ⌊X⌋₊, B m) - (∑ m ∈ Finset.Ioc 0 ⌊X * Real.exp 5⌋₊, B m) -
     4 * highCompensationBound .k186 X
 
@@ -36,12 +36,11 @@ noncomputable def k186ForwardValue (X : ℝ) : ℝ :=
 reflection, common contour and fixed zero mass terms. -/
 noncomputable def k186DirectBaseLoss (L X : ℝ) : ℝ :=
   let z := 5 + Real.log X
-  2 * L * Real.exp (-(HighGaussianKernel.k186.pole : ℝ) * z) *
-          HighGaussianKernel.k186.realProfile.eval z +
+  2 * L * Real.exp (-(KernelId.k186.pole : ℝ) * z) * KernelId.k186.realProfile.eval z +
         highReflectedBudget .k186 z +
         3 * highCommonContour .k186 X -
       94173 / 1250 +
-    3 * HighGaussianKernel.k186.xiMass.re
+    3 * KernelId.k186.xiMass.re
 
 /-- The complete K186 loss with the Euler envelope evaluated at the tested cutoff. -/
 noncomputable def k186DirectLoss (L X : ℝ) : ℝ :=
@@ -77,7 +76,7 @@ theorem k186_direct_inequality_add_surplus
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     k186ForwardValue X + (∑' ρ : ℂ, (‖K.zeroTerm a X ρ‖ + (K.zeroTerm a X ρ).re)) +
         (∑' ρ : ℂ, (‖K.zeroTerm b X ρ‖ + (K.zeroTerm b X ρ).re)) +
         (∑' ρ : ℂ, (‖K.zeroTerm c X ρ‖ + (K.zeroTerm c X ρ).re)) ≤
@@ -103,7 +102,7 @@ theorem k186_direct_surplus_from (hGRH : AnalyticNumberTheory.GRH.GeneralizedRie
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     k186ForwardValue X + (∑' ρ : ℂ, (‖K.zeroTerm a X ρ‖ + (K.zeroTerm a X ρ).re)) +
         (∑' ρ : ℂ, (‖K.zeroTerm b X ρ‖ + (K.zeroTerm b X ρ).re)) +
         (∑' ρ : ℂ, (‖K.zeroTerm c X ρ‖ + (K.zeroTerm c X ρ).re)) ≤
@@ -127,7 +126,7 @@ theorem k186_witness_of_surplus (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiem
       let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
       let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
       let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-      let K := HighGaussianKernel.k186
+      let K := KernelId.k186
       E ≤
         (∑' ρ : ℂ, (‖K.zeroTerm a X ρ‖ + (K.zeroTerm a X ρ).re)) +
           (∑' ρ : ℂ, (‖K.zeroTerm b X ρ‖ + (K.zeroTerm b X ρ).re)) +
@@ -159,7 +158,7 @@ theorem k186_witness_of_phase_target (hGRH : AnalyticNumberTheory.GRH.Generalize
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     1000000 ≤ X →
       30 ≤ Real.log X →
       (profileCorrectionStart .k186 : ℝ) ≤ 5 + Real.log X →

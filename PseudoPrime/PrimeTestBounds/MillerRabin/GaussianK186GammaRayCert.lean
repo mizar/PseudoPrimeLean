@@ -26,11 +26,10 @@ private theorem row_den_pos : 0 < shiftedRow.den := by decide +kernel
 
 /-- The integer row represents the analytic polynomial shifted to 65. -/
 private theorem shifted_row_poly :
-    shiftedRow.poly 83 =
-      HighGaussianKernel.k186.ratProfile.comp (Polynomial.X + Polynomial.C 65) := by
+    shiftedRow.poly 83 = KernelId.k186.ratProfile.comp (Polynomial.X + Polynomial.C 65) := by
   apply shiftedRow.poly_eq_of_coeff
-  · simpa only [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C, mul_one,
-      HighGaussianKernel.degree, show 2 * 40 + 3 = 83 by decide] using high_rat_profile_degree .k186
+  · simpa only [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C, mul_one, KernelId.degree,
+      show 2 * 40 + 3 = 83 by decide] using high_rat_profile_degree .k186
   intro i hi
   change (k186GridShift[i]?.getD 0 : ℚ) / k186GammaDen = _
   rw [k186_shifted_entry (Nat.lt_succ_of_le hi), mul_comm,
@@ -43,14 +42,14 @@ private def gammaRow : PolyRow :=
 /-- Identify the computed integer moment with the real moment after casting. -/
 private theorem gamma_row_map :
     (gammaRow.poly 83).map (Rat.castHom ℝ) =
-      middleMomentPoly HighGaussianKernel.k186.realProfile (7 / 4) 65 := by
+      middleMomentPoly KernelId.k186.realProfile (7 / 4) 65 := by
   have h := shiftedRow.poly_moment 83 7 4 row_den_pos.ne' (by decide) (by decide +kernel)
   rw [shifted_row_poly] at h
   simp only [Int.cast_ofNat] at h
   rw [gammaRow, h, ← middle_moment_translate _ (by decide +kernel : (7 / 4 : ℚ) ≠ 0)]
   have hdeg :=
     Polynomial.natDegree_map_eq_of_injective (Rat.castHom ℝ).injective (p :=
-      HighGaussianKernel.k186.ratProfile)
+      KernelId.k186.ratProfile)
   rw [high_comp_profile_map] at hdeg
   simp only [middleMomentPoly, Polynomial.map_comp, Polynomial.map_sum, Polynomial.map_add,
     Polynomial.map_X, Polynomial.map_C, Polynomial.map_mul, Rat.coe_castHom,
@@ -71,7 +70,7 @@ private theorem gamma_sum_check :
 /-- The Gamma moment at the far anchor has budget at most one
 millionth, after applying the decay factor and the geometric weight. -/
 public theorem k186_gamma_ray_coeff_cap :
-    let P := middleMomentPoly HighGaussianKernel.k186.realProfile (7 / 4) 65
+    let P := middleMomentPoly KernelId.k186.realProfile (7 / 4) 65
     (7 / 2) *
         (Real.exp (-(11 / 4 : ℝ) * 65) *
           ∑ i ∈ Finset.range (P.natDegree + 1), max 0 (P.coeff i) * ((3 / 22 : ℝ) * i) ^ i) ≤

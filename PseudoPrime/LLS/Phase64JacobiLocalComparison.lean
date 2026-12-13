@@ -25,7 +25,7 @@ Output: the first-phase signed prefix budget with its character defect replaced 
 actual ambient prime local costs, plus the proved pole and left remainder allowances.
 Role: retain all arithmetic local losses in the first-cell witness comparison. -/
 noncomputable def phase64JacobiLocalBudget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (q : ℕ) (x b : ℝ) : ℝ :=
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (q : ℕ) (x b : ℝ) : ℝ :=
   AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget bridge.character
         Analysis.phaseResolvent64Coefficients (Finset.Ioc 0 ⌊b⌋₊) -
       (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊,
@@ -43,7 +43,7 @@ witnesses through `L^2` forces the actual ramp-minus-principal quantity below th
 signed local budget. Combine the proved phase majorant, ambient ramp reduction,
 and exact signed prime-prefix reindexing; no spectral comparison premise remains. -/
 theorem phase64_jacobi_no_negative_local_comparison {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {L : ℝ} (hlo : 64 ≤ L)
     (hhi : L ≤ 64001 / 1000)
@@ -81,7 +81,7 @@ the actual signed local budget yields an odd-prime negative Jacobi witness throu
 `L^2`. Negating witness existence contradicts the preceding arithmetic comparison.
 The numerical gap is an explicit remaining hypothesis, not a proved scalar bound. -/
 theorem exists_odd_prime_negative_of_phase64_local_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {L : ℝ} (hlo : 64 ≤ L)
     (hhi : L ≤ 64001 / 1000)

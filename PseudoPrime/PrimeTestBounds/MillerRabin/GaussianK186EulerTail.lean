@@ -87,7 +87,7 @@ public theorem k186_euler_tail_rh {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
     let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
     (∑' m : { m : ℕ // ⌊X⌋₊ < m },
         ArithmeticFunction.vonMangoldt m.val * (3 - ((a m.val).re + (b m.val).re + (c m.val).re)) *
-          (m.val : ℝ) ^ (-(HighGaussianKernel.k186.pole : ℝ) - 1 / 2) *
+          (m.val : ℝ) ^ (-(KernelId.k186.pole : ℝ) - 1 / 2) *
           (highGaussianMassPolynomial .k186).eval₂ (Rat.castHom ℝ) (Real.log m.val)) ≤
       4 * k186TailCost X := by
   intro a b c
@@ -98,8 +98,8 @@ public theorem k186_euler_tail_rh {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
       (fun z hz ↦ (k186_mass_real_signs (k186_mass_poly_signs (hl.trans hz))).1)
       (fun z hz ↦ (k186_mass_real_signs (k186_mass_poly_signs (hl.trans hz))).2)
       (fun m ↦ 3 - ((a m).re + (b m).re + (c m).re)) (pair_deficit_mem hp hq hr)
-  have he : -(HighGaussianKernel.k186.pole : ℝ) - 1 / 2 = -(13 / 4 : ℝ) := by
-    norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+  have he : -(KernelId.k186.pole : ℝ) - 1 / 2 = -(13 / 4 : ℝ) := by
+    norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
   have hd : (13 / 4 : ℝ) - 1 = 9 / 4 := by norm_num only
   have hh : (13 / 4 : ℝ) - 1 / 2 = 11 / 4 := by norm_num only
   simp only [hd, hh, k186MassPoly, Polynomial.eval_map, mul_assoc] at h
@@ -117,15 +117,13 @@ public theorem k186_zero_upper {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] 
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr);
-    -(∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm a X ρ).re -
-        (∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm b X ρ).re -
-        (∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm c X ρ).re ≤
-      3 / 8 * Real.log n - 94173 / 1250 + 3 * HighGaussianKernel.k186.xiMass.re +
-        4 * k186TailCost X := by
+    -(∑' ρ : ℂ, KernelId.k186.zeroTerm a X ρ).re - (∑' ρ : ℂ, KernelId.k186.zeroTerm b X ρ).re -
+        (∑' ρ : ℂ, KernelId.k186.zeroTerm c X ρ).re ≤
+      3 / 8 * Real.log n - 94173 / 1250 + 3 * KernelId.k186.xiMass.re + 4 * k186TailCost X := by
   intro a b c
   have h := high_gaussian_zero_upper_of_pass .k186 hn ho hu hprod hp hq hr hg hX hpass
   have ht := k186_euler_tail_rh hp hq hr hg.riemann hX hl
-  have hw : ((125564 / 10000 : ℚ) : ℝ) < (HighGaussianKernel.k186.massPole : ℝ) :=
+  have hw : ((125564 / 10000 : ℚ) : ℝ) < (KernelId.k186.massPole : ℝ) :=
     Rat.cast_lt.mpr gaussian_k186_mass_pole_bounds.1
   simp only [Rat.cast_div, Rat.cast_ofNat] at hw
   dsimp only at h ht
@@ -142,24 +140,16 @@ public theorem k186_zero_upper_add_surplus {n p q r : ℕ} [NeZero p] [NeZero q]
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr);
-    -(∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm a X ρ).re -
-          (∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm b X ρ).re -
-          (∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm c X ρ).re +
-        (∑' ρ : ℂ,
-          (‖HighGaussianKernel.k186.zeroTerm a X ρ‖ +
-            (HighGaussianKernel.k186.zeroTerm a X ρ).re)) +
-        (∑' ρ : ℂ,
-          (‖HighGaussianKernel.k186.zeroTerm b X ρ‖ +
-            (HighGaussianKernel.k186.zeroTerm b X ρ).re)) +
-        (∑' ρ : ℂ,
-          (‖HighGaussianKernel.k186.zeroTerm c X ρ‖ +
-            (HighGaussianKernel.k186.zeroTerm c X ρ).re)) ≤
-      3 / 8 * Real.log n - 94173 / 1250 + 3 * HighGaussianKernel.k186.xiMass.re +
-        4 * k186TailCost X := by
+    -(∑' ρ : ℂ, KernelId.k186.zeroTerm a X ρ).re - (∑' ρ : ℂ, KernelId.k186.zeroTerm b X ρ).re -
+          (∑' ρ : ℂ, KernelId.k186.zeroTerm c X ρ).re +
+        (∑' ρ : ℂ, (‖KernelId.k186.zeroTerm a X ρ‖ + (KernelId.k186.zeroTerm a X ρ).re)) +
+        (∑' ρ : ℂ, (‖KernelId.k186.zeroTerm b X ρ‖ + (KernelId.k186.zeroTerm b X ρ).re)) +
+        (∑' ρ : ℂ, (‖KernelId.k186.zeroTerm c X ρ‖ + (KernelId.k186.zeroTerm c X ρ).re)) ≤
+      3 / 8 * Real.log n - 94173 / 1250 + 3 * KernelId.k186.xiMass.re + 4 * k186TailCost X := by
   intro a b c
   have h := high_gaussian_zero_add_surplus_eq_mass .k186 hn ho hu hprod hp hq hr hg hX hpass
   have ht := k186_euler_tail_rh hp hq hr hg.riemann hX hl
-  have hw : ((125564 / 10000 : ℚ) : ℝ) < (HighGaussianKernel.k186.massPole : ℝ) :=
+  have hw : ((125564 / 10000 : ℚ) : ℝ) < (KernelId.k186.massPole : ℝ) :=
     Rat.cast_lt.mpr gaussian_k186_mass_pole_bounds.1
   simp only [Rat.cast_div, Rat.cast_ofNat] at hw
   dsimp only at h ht
@@ -330,7 +320,7 @@ private theorem euler_moment_degree (P : Polynomial ℝ) (s : ℝ) :
 /-- The K186 rational mass has degree at most 41, also after casting to the reals. -/
 private theorem k186_mass_degree : k186MassPoly.natDegree ≤ 41 := by
   have h := high_mass_shifted_degree .k186 0
-  simp only [Polynomial.C_0, add_zero, Polynomial.comp_X, HighGaussianKernel.degree] at h
+  simp only [Polynomial.C_0, add_zero, Polynomial.comp_X, KernelId.degree] at h
   exact Polynomial.natDegree_map_le.trans h
 
 /-- The two K186 Euler polynomials have degrees at most 41 and 43. -/

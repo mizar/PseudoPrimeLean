@@ -63,14 +63,14 @@ private theorem part_row_eq (a : ℚ) (width k i : ℕ) (hi : i < width) :
       ih (i - 1) ((Nat.sub_le i 1).trans_lt hi)]
 
 /-- Coefficients of the two parts of the compact numerator at the pole location. -/
-private def numeratorPartCoeff (K : HighGaussianKernel) (i : ℕ) : ℚ × ℚ :=
+private def numeratorPartCoeff (K : KernelId) (i : ℕ) : ℚ × ℚ :=
   (∑ k ∈ Finset.range (K.degree + 1),
       compactCoeff K k * ((partRow K.pole (i + 1) k)[i]?.getD (0, 0)).1,
     ∑ k ∈ Finset.range (K.degree + 1),
       compactCoeff K k * ((partRow K.pole (i + 1) k)[i]?.getD (0, 0)).2)
 
 /-- Changing from the actual degree to the prescribed degree adds only zero coefficients. -/
-private theorem compact_sum_range (K : HighGaussianKernel) (f : ℕ → ℚ) :
+private theorem compact_sum_range (K : KernelId) (f : ℕ → ℚ) :
     (∑ k ∈ Finset.range (K.polynomial.natDegree + 1), K.polynomial.coeff k * f k) =
       ∑ k ∈ Finset.range (K.degree + 1), compactCoeff K k * f k := by
   simp only [← compact_coeff_eq]
@@ -81,7 +81,7 @@ private theorem compact_sum_range (K : HighGaussianKernel) (f : ℕ → ℚ) :
     zero_mul]
 
 /-- The compact numerator parts have the computed rational coefficients. -/
-private theorem numerator_part_coeff_eq (K : HighGaussianKernel) (i : ℕ) :
+private theorem numerator_part_coeff_eq (K : KernelId) (i : ℕ) :
     let AB := polynomialParts K.pole K.polynomial
     (AB.1.coeff i, AB.2.coeff i) = numeratorPartCoeff K i := by
   simp only [polynomialParts, numeratorPartCoeff, Polynomial.finsetSum_coeff,
@@ -98,14 +98,14 @@ private theorem numerator_part_coeff_eq (K : HighGaussianKernel) (i : ℕ) :
 
 /-- The rational coefficient of the squared absolute numerator is a convolution
 of the two numerator parts and the factor `u - a²`. -/
-private def normNumeratorCoeff (K : HighGaussianKernel) (i : ℕ) : ℚ :=
+private def normNumeratorCoeff (K : KernelId) (i : ℕ) : ℚ :=
   let A := fun j ↦ (numeratorPartCoeff K j).1
   let B := fun j ↦ (numeratorPartCoeff K j).2
   let conv := fun (f : ℕ → ℚ) j ↦ ∑ v ∈ Finset.antidiagonal j, f v.1 * f v.2
   conv A i + ((if 1 ≤ i then conv B (i - 1) else 0) - K.pole ^ 2 * conv B i)
 
 /-- Coefficient extraction from the squared-norm polynomial agrees with rational convolution. -/
-private theorem norm_numerator_coeff_eq (K : HighGaussianKernel) (i : ℕ) :
+private theorem norm_numerator_coeff_eq (K : KernelId) (i : ℕ) :
     (normSqPolynomial K.pole K.polynomial).coeff i = normNumeratorCoeff K i := by
   let AB := polynomialParts K.pole K.polynomial
   have h₁ (j : ℕ) : AB.1.coeff j = (numeratorPartCoeff K j).1 :=
@@ -183,23 +183,23 @@ private theorem pole_row_eq (a : ℚ) (j Q p q : ℕ) (hq : q ≤ Q) :
 
 /-- The mass coefficient uses only the compact rational coefficient computations and
 the opposite-pole scalar recurrence. -/
-public def computedMassCoeff (K : HighGaussianKernel) (i : ℕ) : ℚ :=
+public def computedMassCoeff (K : KernelId) (i : ℕ) : ℚ :=
   ∑ j ∈ Finset.range (K.degree + 1),
     (K.normalization * normNumeratorCoeff K j) *
       (poleRow K.pole i (K.degree + 2 - j) (K.degree + 2 - j))[K.degree + 2 - j]?.getD 0
 
 /-- The rational coefficient evaluator agrees with the Fourier mass polynomial. -/
-public theorem high_mass_coeff_rational (K : HighGaussianKernel) (i : ℕ) :
+public theorem high_mass_coeff_rational (K : KernelId) (i : ℕ) :
     (highGaussianMassPolynomial K).coeff i = computedMassCoeff K i := by
   simp only [high_mass_coeff_sum, norm_numerator_coeff_eq, computedMassCoeff,
     pole_row_eq _ _ _ _ _ le_rfl]
 
 /-- Translate the computed mass coefficients by a rational shift. -/
-public def computedShiftedMassCoeff (K : HighGaussianKernel) (b : ℚ) (i : ℕ) : ℚ :=
+public def computedShiftedMassCoeff (K : KernelId) (b : ℚ) (i : ℕ) : ℚ :=
   ∑ j ∈ Finset.range (K.degree + 2), computedMassCoeff K j * ((j.choose i : ℚ) * b ^ (j - i))
 
 /-- Rational translation computes the coefficients used in the tail certificate. -/
-public theorem high_shifted_mass_coeff_rational (K : HighGaussianKernel) (b : ℚ) (i : ℕ) :
+public theorem high_shifted_mass_coeff_rational (K : KernelId) (b : ℚ) (i : ℕ) :
     ((highGaussianMassPolynomial K).comp (Polynomial.X + Polynomial.C b)).coeff i =
       computedShiftedMassCoeff K b i := by
   simp only [high_mass_shifted_coeff_sum, high_mass_coeff_rational, computedShiftedMassCoeff]
@@ -235,7 +235,7 @@ private theorem recurrence_rows_eq {α : Type} (start fallback : α) (step : ℕ
     simp only [ite_true, Option.getD_some, ih N le_rfl, hs]
 
 /-- Store all powers of the compact numerator's two coefficient parts. -/
-private def allPartRows (K : HighGaussianKernel) (width : ℕ) : Array (Array (ℚ × ℚ)) :=
+private def allPartRows (K : KernelId) (width : ℕ) : Array (Array (ℚ × ℚ)) :=
   recurrenceRows (partRow K.pole width 0) #[]
     (fun _ prev ↦
       Array.ofFn
@@ -246,13 +246,13 @@ private def allPartRows (K : HighGaussianKernel) (width : ℕ) : Array (Array (�
     K.degree
 
 /-- An entry of the shared table gives the same two coefficients. -/
-private theorem all_part_rows_eq (K : HighGaussianKernel) (width k : ℕ) (hk : k ≤ K.degree) :
+private theorem all_part_rows_eq (K : KernelId) (width k : ℕ) (hk : k ≤ K.degree) :
     (allPartRows K width)[k]?.getD #[] = partRow K.pole width k := by
   unfold allPartRows
   exact recurrence_rows_eq _ _ _ (partRow K.pole width) rfl (fun _ ↦ rfl) K.degree k hk
 
 /-- Evaluate both numerator parts for all coefficient indices needed in the mass. -/
-private def numeratorPartsTable (K : HighGaussianKernel) : Array (ℚ × ℚ) :=
+private def numeratorPartsTable (K : KernelId) : Array (ℚ × ℚ) :=
   let rows := allPartRows K (K.degree + 1)
   let cf := Array.ofFn (fun k : Fin (K.degree + 1) ↦ compactCoeff K k.val)
   Array.ofFn
@@ -263,7 +263,7 @@ private def numeratorPartsTable (K : HighGaussianKernel) : Array (ℚ × ℚ) :=
           cf[k]?.getD 0 * (((rows[k]?.getD #[])[i.val]?).getD (0, 0)).2))
 
 /-- Shared numerator computation agrees with the scalar numerator calculation. -/
-private theorem numerator_parts_table_eq (K : HighGaussianKernel) (i : ℕ) (hi : i ≤ K.degree) :
+private theorem numerator_parts_table_eq (K : KernelId) (i : ℕ) (hi : i ≤ K.degree) :
     (numeratorPartsTable K)[i]?.getD (0, 0) = numeratorPartCoeff K i := by
   have h (k : ℕ) (hk : k ∈ Finset.range (K.degree + 1)) :
     (allPartRows K (K.degree + 1))[k]?.getD #[] = partRow K.pole (K.degree + 1) k :=
@@ -283,7 +283,7 @@ private theorem numerator_parts_table_eq (K : HighGaussianKernel) (i : ℕ) (hi 
       part_row_eq _ _ _ _ (Nat.lt_succ_of_le hi), part_row_eq _ _ _ _ (Nat.lt_succ_self i)]
 
 /-- All needed coefficients of the squared numerator share the same two input arrays. -/
-private def numeratorNormTable (K : HighGaussianKernel) : Array ℚ :=
+private def numeratorNormTable (K : KernelId) : Array ℚ :=
   let parts := numeratorPartsTable K
   let A := fun j ↦ (parts[j]?.getD (0, 0)).1
   let B := fun j ↦ (parts[j]?.getD (0, 0)).2
@@ -301,7 +301,7 @@ private theorem convolution_congr {n : ℕ} {f g : ℕ → ℚ} (h : ∀ j ≤ n
   rw [h v.1 ((Nat.le_add_right _ _).trans_eq he), h v.2 ((Nat.le_add_left _ _).trans_eq he)]
 
 /-- The batched squared numerator computes the corresponding scalar coefficients. -/
-private theorem numerator_norm_table_eq (K : HighGaussianKernel) (i : ℕ) (hi : i ≤ K.degree) :
+private theorem numerator_norm_table_eq (K : KernelId) (i : ℕ) (hi : i ≤ K.degree) :
     (numeratorNormTable K)[i]?.getD 0 = normNumeratorCoeff K i := by
   have ha (j : ℕ) (hj : j ≤ K.degree) :
     ((numeratorPartsTable K)[j]?.getD (0, 0)).1 = (numeratorPartCoeff K j).1 :=
@@ -316,7 +316,7 @@ private theorem numerator_norm_table_eq (K : HighGaussianKernel) (i : ℕ) (hi :
     convolution_congr (fun j hj ↦ hb j (hj.trans hi))]
 
 /-- Compute all mass coefficients from the shared numerator and binomial pole coefficients. -/
-private def massCoeffTable (K : HighGaussianKernel) : Array ℚ :=
+private def massCoeffTable (K : KernelId) : Array ℚ :=
   let numer := numeratorNormTable K
   let Q := K.degree + 2
   Array.ofFn
@@ -326,7 +326,7 @@ private def massCoeffTable (K : HighGaussianKernel) : Array ℚ :=
         (K.normalization * numer[j]?.getD 0) * oppositeCoeffFast K.pole m m i.val)
 
 /-- The mass table gives every relevant coefficient of the formal polynomial. -/
-private theorem mass_coeff_table_eq (K : HighGaussianKernel) (i : ℕ) (hi : i < K.degree + 2) :
+private theorem mass_coeff_table_eq (K : KernelId) (i : ℕ) (hi : i < K.degree + 2) :
     (massCoeffTable K)[i]?.getD 0 = (highGaussianMassPolynomial K).coeff i := by
   rw [high_mass_coeff_rational]
   simp only [massCoeffTable, Array.getElem?_ofFn, dite_eq_left hi, Option.getD_some,
@@ -337,7 +337,7 @@ private theorem mass_coeff_table_eq (K : HighGaussianKernel) (i : ℕ) (hi : i <
     oppositeCoeffFast_eq, pole_row_eq _ _ _ _ _ le_rfl]
 
 /-- All translated coefficients share the same unshifted mass table. -/
-private def shiftedMassCoeffTable (K : HighGaussianKernel) (b : ℚ) : Array ℚ :=
+private def shiftedMassCoeffTable (K : KernelId) (b : ℚ) : Array ℚ :=
   let mass := massCoeffTable K
   Array.ofFn
     (fun i : Fin (K.degree + 2) ↦
@@ -345,8 +345,7 @@ private def shiftedMassCoeffTable (K : HighGaussianKernel) (b : ℚ) : Array ℚ
         mass[j]?.getD 0 * ((Nat.fast_choose j i.val : ℚ) * b ^ (j - i.val)))
 
 /-- The translated coefficient table agrees with polynomial translation. -/
-private theorem shifted_mass_coeff_table_eq (K : HighGaussianKernel) (b : ℚ) (i : ℕ)
-    (hi : i < K.degree + 2) :
+private theorem shifted_mass_coeff_table_eq (K : KernelId) (b : ℚ) (i : ℕ) (hi : i < K.degree + 2) :
     (shiftedMassCoeffTable K b)[i]?.getD 0 =
       ((highGaussianMassPolynomial K).comp (Polynomial.X + Polynomial.C b)).coeff i := by
   rw [high_mass_shifted_coeff_sum]
@@ -356,7 +355,7 @@ private theorem shifted_mass_coeff_table_eq (K : HighGaussianKernel) (b : ℚ) (
   rw [mass_coeff_table_eq K j (Finset.mem_range.mp hj), ← Nat.choose_eq_fast_choose]
 
 /-- Test the signs of all shifted mass coefficients with the shared rational tables. -/
-public def massShiftAllNonpos (K : HighGaussianKernel) (b : ℚ) : Bool :=
+public def massShiftAllNonpos (K : KernelId) (b : ℚ) : Bool :=
   (shiftedMassCoeffTable K b).all (fun x ↦ decide (x ≤ 0))
 
 /-- Kernel reduction verifies the signs of the translated K196 mass coefficients. -/
@@ -366,8 +365,8 @@ public theorem k196_mass_sign_check : massShiftAllNonpos .k196 (75 / 2) = true :
   decide +kernel
 
 /-- A successful batched sign check certifies every translated coefficient in range. -/
-public theorem shifted_mass_coeff_check (K : HighGaussianKernel) (b : ℚ)
-    (h : massShiftAllNonpos K b = true) {i : ℕ} (hi : i < K.degree + 2) :
+public theorem shifted_mass_coeff_check (K : KernelId) (b : ℚ) (h : massShiftAllNonpos K b = true)
+    {i : ℕ} (hi : i < K.degree + 2) :
     ((highGaussianMassPolynomial K).comp (Polynomial.X + Polynomial.C b)).coeff i ≤ 0 := by
   have hs : (shiftedMassCoeffTable K b).size = K.degree + 2 := by
     simp only [shiftedMassCoeffTable, Array.size_ofFn]
@@ -387,7 +386,7 @@ public theorem k196_coeff_nonpos_of_check (h : massShiftAllNonpos .k196 (75 / 2)
   exact shifted_mass_coeff_check .k196 (75 / 2) h (Finset.mem_range.mp hi)
 
 /-- Every translated coefficient is read from the table, with out-of-range entries equal to zero. -/
-private theorem shifted_mass_entry (K : HighGaussianKernel) (b : ℚ) (i : ℕ) :
+private theorem shifted_mass_entry (K : KernelId) (b : ℚ) (i : ℕ) :
     (shiftedMassCoeffTable K b)[i]?.getD 0 =
       ((highGaussianMassPolynomial K).comp (Polynomial.X + Polynomial.C b)).coeff i := by
   by_cases hi : i < K.degree + 2

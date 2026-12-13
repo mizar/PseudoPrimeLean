@@ -16,7 +16,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The rational endpoints, residual lower bounds, and upper curvature
 bounds of the twenty finite K186 cells. -/
-private def k186Cells : List GaussianResidualCell :=
+private def k186Cells : List GapCell :=
   [⟨30, 271 / 8, 1300658689 / 200000000, 8475235193 / 1000000000, 1628336647 / 1000000000⟩,
     ⟨271 / 8, 573 / 16, 8475235193 / 1000000000, 8147793981 / 1000000000, 16557975141 / 1000000000⟩,
     ⟨573 / 16, 151 / 4, 8147793981 / 1000000000, 7822676527 / 1000000000, 100125413 / 10000000⟩,
@@ -50,7 +50,7 @@ private def k186Cells : List GaussianResidualCell :=
 
 /-- Check that consecutive cells partition an interval and that their
 rational reserves are positive. -/
-private def k186ChainOK (a b : ℚ) : List GaussianResidualCell → Bool
+private def k186ChainOK (a b : ℚ) : List GapCell → Bool
   | [] => decide (a = b)
   | c :: cs =>
     decide (c.left = a) && decide (a ≤ c.right) && decide (0 ≤ c.upperCurvature) &&
@@ -59,7 +59,7 @@ private def k186ChainOK (a b : ℚ) : List GaussianResidualCell → Bool
 
 /-- A passing chain and an analytic proof for each row ensure positivity
 throughout its half-open interval. -/
-private theorem k186_chain_pos {f f' f'' : ℝ → ℝ} {a b : ℚ} (cs : List GaussianResidualCell)
+private theorem k186_chain_pos {f f' f'' : ℝ → ℝ} {a b : ℚ} (cs : List GapCell)
     (h : k186ChainOK a b cs = true) (hb : ∀ c ∈ cs, c.AnalyticBounds f f' f'') {x : ℝ}
     (hx : x ∈ Set.Ico (a : ℝ) (b : ℝ)) : 0 < f x := by
   induction cs generalizing a with
@@ -72,12 +72,12 @@ private theorem k186_chain_pos {f f' f'' : ℝ → ℝ} {a b : ℚ} (cs : List G
     by_cases hx' : x ≤ (c.right : ℝ)
     · exact
         (Rat.cast_pos.mpr hp).trans_le
-          (GaussianResidualCell.reserve_le (hb c (List.mem_cons_self ..)) hm ⟨hl.symm ▸ hx.1, hx'⟩)
+          (GapCell.reserve_le (hb c (List.mem_cons_self ..)) hm ⟨hl.symm ▸ hx.1, hx'⟩)
     · exact ih hc (fun d hd ↦ hb d (List.mem_cons_of_mem c hd)) ⟨le_of_lt (lt_of_not_ge hx'), hx.2⟩
 
 /-- Access one finite check without putting the coefficient or cell rows
 in the interface of the final witness theorems. -/
-def k186FiniteCell (i : Fin 20) : GaussianResidualCell :=
+def k186FiniteCell (i : Fin 20) : GapCell :=
   k186Cells[i.val]'(by simpa only [k186Cells, List.length_cons, List.length_nil] using i.isLt)
 
 /-- Verified cell bounds imply positivity throughout the complete finite
@@ -107,7 +107,7 @@ private def k186Groups : List (Fin 20 × Fin 20) :=
 
 /-- Form a cell with the outer bounds of the two indexed cells and their larger
 curvature bound. The grouped cover uses equal indices or consecutive indices. -/
-private def k186GroupCell (p : Fin 20 × Fin 20) : GaussianResidualCell :=
+private def k186GroupCell (p : Fin 20 × Fin 20) : GapCell :=
   let a := k186FiniteCell p.1
   let b := k186FiniteCell p.2
   ⟨a.left, b.right, a.lowerLeft, b.lowerRight, max a.upperCurvature b.upperCurvature⟩
@@ -122,7 +122,7 @@ def k186GroupIndices (i : Fin 17) : Fin 20 × Fin 20 :=
   k186Groups[i.val]'(by simpa only [k186Groups, List.length_cons, List.length_nil] using i.isLt)
 
 /-- Access a grouped cell without exposing the table of index pairs. -/
-def k186GroupedCell (i : Fin 17) : GaussianResidualCell :=
+def k186GroupedCell (i : Fin 17) : GapCell :=
   k186GroupCell (k186GroupIndices i)
 
 /-- The grouped analytic bounds give positivity throughout the original closed range. -/

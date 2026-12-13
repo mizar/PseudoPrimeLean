@@ -52,7 +52,7 @@ private theorem integrable_modulated_cauchy {a : ℝ} (ha : 0 < a) {m : ℕ} (hm
 
 /-- Fourier integration of the high Gaussian absolute mass is a finite combination
 of the modulated Cauchy integrals of orders `K.degree + 2 - j`. -/
-public theorem high_gaussian_mass_fourier_sum (K : HighGaussianKernel) (x : ℝ) :
+public theorem high_gaussian_mass_fourier_sum (K : KernelId) (x : ℝ) :
     (∫ t : ℝ,
         (‖∑ j ∈ Finset.range (2 * K.degree + 1),
                 (K.expandedCoeff j : ℂ) * Complex.exp (5 * (Complex.I * (t : ℂ))) /

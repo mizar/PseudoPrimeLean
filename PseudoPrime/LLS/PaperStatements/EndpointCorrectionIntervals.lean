@@ -147,7 +147,7 @@ theorem endpointCorrectionCheck_sound {q a b : ℚ} (h : endpointCorrectionCheck
 /-- One continuous comparison cell with rational endpoints, target slope and intercept,
 and upper/lower correction bounds. The checker verifies all required inequalities.
 Cells are chained to cover a complete interval without sampling real inputs. -/
-structure EndpointOrderCell where
+structure OrderCell where
   left : ℚ
   right : ℚ
   slope : ℚ
@@ -157,7 +157,7 @@ structure EndpointOrderCell where
 
 /-- Check the two correction anchors and the affine inequality at the cell endpoint.
 The slope condition extends the endpoint inequality to every real input in the cell. -/
-def EndpointOrderCell.check (c : EndpointOrderCell) : Bool :=
+def OrderCell.check (c : OrderCell) : Bool :=
   endpointCorrectionCheck c.right 0 c.upper &&
     endpointCorrectionCheck (c.left - c.upper) c.lower 100 &&
     decide
@@ -165,8 +165,8 @@ def EndpointOrderCell.check (c : EndpointOrderCell) : Bool :=
 
 /-- For a checked cell and L in its interval with L>=23/2, the second radius
 is below the target affine function. Correction monotonicity controls both stages. -/
-theorem EndpointOrderCell.sound {c : EndpointOrderCell} (hc : c.check = true) {L : ℝ}
-    (hL : 23 / 2 ≤ L) (hlo : (c.left : ℝ) ≤ L) (hhi : L ≤ (c.right : ℝ)) :
+theorem OrderCell.sound {c : OrderCell} (hc : c.check = true) {L : ℝ} (hL : 23 / 2 ≤ L)
+    (hlo : (c.left : ℝ) ≤ L) (hhi : L ≤ (c.right : ℝ)) :
     fullEndpointEvenCorrectionSecondRadius L < (c.slope : ℝ) * L + (c.intercept : ℝ) := by
   have hsplit := Bool.and_eq_true_iff.mp hc
   have hpair := Bool.and_eq_true_iff.mp hsplit.1
@@ -199,7 +199,7 @@ theorem EndpointOrderCell.sound {c : EndpointOrderCell} (hc : c.check = true) {L
 
 /-- Check an overlapping list of comparison cells covering the requested interval.
 Each cell must use the requested affine target, and coverage must reach the right endpoint. -/
-def endpointBandCheck (a b slope intercept : ℚ) : List EndpointOrderCell → Bool
+def endpointBandCheck (a b slope intercept : ℚ) : List OrderCell → Bool
   | [] => false
   | c :: cs =>
     decide (c.left ≤ a ∧ c.slope = slope ∧ c.intercept = intercept) && c.check &&
@@ -207,7 +207,7 @@ def endpointBandCheck (a b slope intercept : ℚ) : List EndpointOrderCell → B
 
 /-- A successful band check bounds the second radius throughout the real interval.
 Induct on the covering list and apply the first cell containing the input. -/
-theorem endpointBandCheck_sound {a b slope intercept : ℚ} {cs : List EndpointOrderCell}
+theorem endpointBandCheck_sound {a b slope intercept : ℚ} {cs : List OrderCell}
     (hc : endpointBandCheck a b slope intercept cs = true) {L : ℝ} (hL : 23 / 2 ≤ L)
     (hlo : (a : ℝ) ≤ L) (hhi : L ≤ (b : ℝ)) :
     fullEndpointEvenCorrectionSecondRadius L < (slope : ℝ) * L + (intercept : ℝ) := by
@@ -219,7 +219,7 @@ theorem endpointBandCheck_sound {a b slope intercept : ℚ} {cs : List EndpointO
     rcases of_decide_eq_true hp0.1 with ⟨hca, hs, ht⟩
     by_cases hright : L ≤ (c.right : ℝ)
     · have ha : (c.left : ℝ) ≤ L := ((Rat.cast_le (K := ℝ)).mpr hca).trans hlo
-      have h := EndpointOrderCell.sound hp0.2 hL ha hright
+      have h := OrderCell.sound hp0.2 hL ha hright
       simpa only [hs, ht] using h
     · have hnb : ¬b ≤ c.right := by
         intro h
@@ -230,7 +230,7 @@ theorem endpointBandCheck_sound {a b slope intercept : ℚ} {cs : List EndpointO
 
 /-- Rational covering cells for endpoint comparison band 0.
 The checked correction bounds imply a continuous affine bound for the second radius. -/
-private def endpointOrderBand0 : List EndpointOrderCell :=
+private def endpointOrderBand0 : List OrderCell :=
   [⟨(74 / 5), (4499 / 250), (8 / 9), (-14 / 9), (556 / 125), (913 / 250)⟩,
     ⟨(4499 / 250), 22, (8 / 9), (-14 / 9), (4723 / 1000), (2009 / 500)⟩]
 
@@ -251,7 +251,7 @@ theorem endpointOrderBand0_sound {L : ℝ} (hlo : ((74 / 5) : ℝ) ≤ L) (hhi :
 
 /-- Rational covering cells for endpoint comparison band 1.
 The checked correction bounds imply a continuous affine bound for the second radius. -/
-private def endpointOrderBand1 : List EndpointOrderCell :=
+private def endpointOrderBand1 : List OrderCell :=
   [⟨22, (111 / 4), (9 / 10), (-63 / 40), (2519 / 500), (4363 / 1000)⟩]
 
 /-- The exact rational certificates for band 1 pass kernel reduction.
@@ -272,7 +272,7 @@ theorem endpointOrderBand1_sound {L : ℝ} (hlo : (22 : ℝ) ≤ L) (hhi : L ≤
 
 /-- Rational covering cells for endpoint comparison band 2.
 The checked correction bounds imply a continuous affine bound for the second radius. -/
-private def endpointOrderBand2 : List EndpointOrderCell :=
+private def endpointOrderBand2 : List OrderCell :=
   [⟨(111 / 4), (14279 / 500), 0, 24, (5077 / 1000), (4761 / 1000)⟩,
     ⟨(14279 / 500), (144 / 5), 0, 24, (636 / 125), (601 / 125)⟩]
 
@@ -293,7 +293,7 @@ theorem endpointOrderBand2_sound {L : ℝ} (hlo : ((111 / 4) : ℝ) ≤ L) (hhi 
 
 /-- Rational covering cells for endpoint comparison band 3.
 The checked correction bounds imply a continuous affine bound for the second radius. -/
-private def endpointOrderBand3 : List EndpointOrderCell :=
+private def endpointOrderBand3 : List OrderCell :=
   [⟨(144 / 5), (8399 / 250), (800 / 837), (-304 / 93), (2649 / 500), (4809 / 1000)⟩,
     ⟨(8399 / 250), (369 / 10), (800 / 837), (-304 / 93), (5427 / 1000), (1011 / 200)⟩]
 
@@ -315,7 +315,7 @@ theorem endpointOrderBand3_sound {L : ℝ} (hlo : ((144 / 5) : ℝ) ≤ L) (hhi 
 
 /-- Rational covering cells for endpoint comparison band 4.
 The checked correction bounds imply a continuous affine bound for the second radius. -/
-private def endpointOrderBand4 : List EndpointOrderCell :=
+private def endpointOrderBand4 : List OrderCell :=
   [⟨(369 / 10), (5331 / 125), (3200 / 3337), (-11296 / 3337), (5627 / 1000), (5197 / 1000)⟩,
     ⟨(5331 / 125), (48201 / 1000), (3200 / 3337), (-11296 / 3337), (2899 / 500), (2711 / 500)⟩,
     ⟨(48201 / 1000), (10717 / 200), (3200 / 3337), (-11296 / 3337), (1487 / 250), (5611 / 1000)⟩]
@@ -340,7 +340,7 @@ theorem endpointOrderBand4_sound {L : ℝ} (hlo : ((369 / 10) : ℝ) ≤ L)
 
 /-- Rational covering cells for endpoint comparison band 5.
 The checked correction bounds imply a continuous affine bound for the second radius. -/
-private def endpointOrderBand5 : List EndpointOrderCell :=
+private def endpointOrderBand5 : List OrderCell :=
   [⟨(10717 / 200), (59677 / 1000), (3200 / 3281), (-13984 / 3281), (6103 / 1000), (2887 / 500)⟩,
     ⟨(59677 / 1000), (66307 / 1000), (3200 / 3281), (-13984 / 3281), (782 / 125), (5941 / 1000)⟩,
     ⟨(66307 / 1000), (6999 / 100), (3200 / 3281), (-13984 / 3281), (1267 / 200), (6107 / 1000)⟩]
@@ -365,7 +365,7 @@ theorem endpointOrderBand5_sound {L : ℝ} (hlo : ((10717 / 200) : ℝ) ≤ L)
 
 /-- Rational covering cells for endpoint comparison band 6.
 The checked correction bounds imply a continuous affine bound for the second radius. -/
-private def endpointOrderBand6 : List EndpointOrderCell :=
+private def endpointOrderBand6 : List OrderCell :=
   [⟨(6999 / 100), (78739 / 1000), (3200 / 3259), (-15392 / 3259), (6509 / 1000), (6189 / 1000)⟩,
     ⟨(78739 / 1000), (22177 / 250), (3200 / 3259), (-15392 / 3259), (6689 / 1000), (3187 / 500)⟩,
     ⟨(22177 / 250), (49549 / 500), (3200 / 3259), (-15392 / 3259), (3429 / 500), (1641 / 250)⟩,

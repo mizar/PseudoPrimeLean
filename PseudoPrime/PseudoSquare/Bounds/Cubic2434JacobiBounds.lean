@@ -22,7 +22,7 @@ namespace PseudoPrime.PseudoSquare
 Prove s is nonzero from n>0, then take logarithms of the exact product.
 This retains the squarefree logarithm in the exclusion budget. -/
 theorem squareFactor_log_decomposition {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) :
     Real.log bridge.squareFactor = (Real.log n - Real.log bridge.squarefreePart) / 2 := by
   have hs : bridge.squareFactor ≠ 0 := by
     intro hz
@@ -42,7 +42,7 @@ theorem squareFactor_log_decomposition {n : ℕ} {hn : Odd n} {hns : ¬IsSquare 
 Bound it by all distinct prime logarithms of s, then by log(s), and apply the
 exact decomposition identity. No GRH or asymptotic assumption is used. -/
 theorem negativeSquareFactorCost_le_log_budget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) :
     negativeSquareFactorCost bridge.squarefreePart bridge.squareFactor ≤
       (Real.log n - Real.log bridge.squarefreePart) / 2 := by
   have hs : bridge.squareFactor ≠ 0 := by
@@ -60,7 +60,7 @@ theorem negativeSquareFactorCost_le_log_budget {n : ℕ} {hn : Odd n} {hns : ¬I
 Use the exact decomposition and nonnegativity of log(s).
 This checks nonnegativity of the improved root's remaining budget. -/
 theorem squarefree_log_le_input_log {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) :
     Real.log bridge.squarefreePart ≤ Real.log n := by
   have hl := squareFactor_log_decomposition bridge
   linarith only [hl, Real.log_natCast_nonneg bridge.squareFactor]
@@ -69,14 +69,14 @@ theorem squarefree_log_le_input_log {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
 Its input is the actual squarefree part, and it is positive.
 The single-cutoff and direct quadratic conditions reuse this term. -/
 noncomputable def cubic2434Base {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) : ℝ :=
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) : ℝ :=
   (10 / 13 : ℝ) * Real.log (4 * bridge.squarefreePart : ℕ) + 2434 / 75
 
 /-- The improved squared root envelope at G=log(4d), d=log(d), L=log(n).
 The canonical decomposition supplies d<=L. Its variable exclusion budget is
 (4/3)(L-log(d)), retaining the squarefree-part saving. -/
 noncomputable def cubic2434RootBound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) : ℝ :=
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) : ℝ :=
   LLS.PaperStatements.cubic2434RootEnvelope (Real.log (4 * bridge.squarefreePart : ℕ))
     (Real.log bridge.squarefreePart) (Real.log n)
 
@@ -84,7 +84,7 @@ noncomputable def cubic2434RootBound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
 It uses the same positive affine term and L-log(d) as the exact root bound.
 For fixed d the leading coefficient is 4/3; it is not uniform in d. -/
 noncomputable def cubic2434LinearBound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) : ℝ :=
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) : ℝ :=
   LLS.PaperStatements.cubic2434LinearEnvelope (Real.log (4 * bridge.squarefreePart : ℕ))
     (Real.log bridge.squarefreePart) (Real.log n)
 
@@ -92,7 +92,7 @@ noncomputable def cubic2434LinearBound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare 
 Apply the exact logarithmic budget to the scalar radius comparison.
 This connects the existing analytic witness theorem to the new public envelope. -/
 theorem cubic2434_support_le_root {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) :
     (LLS.PaperStatements.cubicSquareFactorRadius2434 (Real.log (4 * bridge.squarefreePart : ℕ))
           (negativeSquareFactorCost bridge.squarefreePart bridge.squareFactor)) ^
         2 ≤
@@ -105,7 +105,7 @@ theorem cubic2434_support_le_root {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
 the previous constant-35 envelope throughout the canonical domain.
 Apply the scalar comparisons with nonnegative logarithms and d<=L. -/
 theorem cubic2434_envelope_chain {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) :
     cubic2434RootBound bridge ≤ cubic2434LinearBound bridge ∧
       cubic2434LinearBound bridge <
         LLS.PaperStatements.cubicSquareFactorLinearEnvelope
@@ -120,8 +120,7 @@ theorem cubic2434_envelope_chain {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
 Its scalar lower bound is (4868/75)^2, so rational arithmetic absorbs all
 small exceptional Selfridge stopping magnitudes. -/
 theorem cubic2434_root_ge_twenty_seven {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
-    27 ≤ cubic2434RootBound bridge := by
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) : 27 ≤ cubic2434RootBound bridge := by
   have h :=
     LLS.PaperStatements.cubic2434_root_ge (Real.log_natCast_nonneg (4 * bridge.squarefreePart))
       (squarefree_log_le_input_log bridge)
@@ -132,7 +131,7 @@ theorem cubic2434_root_ge_twenty_seven {n : ℕ} {hn : Odd n} {hns : ¬IsSquare 
 Compose the existing improved negative-support prime theorem with the exact budget.
 All canonical odd nonsquare inputs are covered without a conductor threshold. -/
 theorem exists_prime_neg_one_le_cubic2434_root {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -144,7 +143,7 @@ theorem exists_prime_neg_one_le_cubic2434_root {n : ℕ} {hn : Odd n} {hns : ¬I
 Compose the established negative-support least-witness estimate with its budget
 comparison. The witness nonemptiness proof is supplied explicitly. -/
 theorem primeNegOneWitness_le_cubic2434_root {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNegOneWitness n hw : ℝ) ≤ cubic2434RootBound bridge := by
@@ -156,7 +155,7 @@ theorem primeNegOneWitness_le_cubic2434_root {n : ℕ} {hn : Odd n} {hns : ¬IsS
 Compose its existing negative-support estimate with the exact budget comparison.
 The negative and non-one least witnesses remain separate definitions. -/
 theorem primeNeOneWitness_le_cubic2434_root {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNeOneWitness n hw : ℝ) ≤ cubic2434RootBound bridge := by
@@ -168,7 +167,7 @@ theorem primeNeOneWitness_le_cubic2434_root {n : ℕ} {hn : Odd n} {hns : ¬IsSq
 Positivity follows from d>1 and d<=n. Apply the scalar criterion, retaining log(d).
 No estimate through the displayed envelope is used. -/
 theorem cubic2434_root_direct_cutoff {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {δ : ℝ} (hδ : 0 < δ)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {δ : ℝ} (hδ : 0 < δ)
     (hc :
       δ * Real.log n + (4 / 3 : ℝ) * Real.log bridge.squarefreePart ≥
         2 * cubic2434Base bridge * Real.sqrt ((4 / 3 + δ) * Real.log n)) :
@@ -182,7 +181,7 @@ theorem cubic2434_root_direct_cutoff {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
 by (4/3+delta)log(n). Apply the scalar direct-root absorption theorem.
 This makes the fixed-squarefree-part coefficient effective. -/
 theorem cubic2434_root_single_cutoff {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {δ : ℝ} (hδ : 0 < δ)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {δ : ℝ} (hδ : 0 < δ)
     (hc : 4 * (4 / 3 + δ) * (cubic2434Base bridge) ^ 2 / δ ^ 2 ≤ Real.log n) :
     cubic2434RootBound bridge ≤ (4 / 3 + δ) * Real.log n := by
   have hd := Real.log_pos (Nat.one_lt_cast.mpr bridge.squarefreePart_gt_one)
@@ -195,7 +194,7 @@ theorem cubic2434_root_single_cutoff {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
 Compose its exact root bound with the root-to-envelope comparison.
 This preserves the squarefree-part logarithm and the constant 2434/75. -/
 theorem primeNegOneWitness_le_cubic2434_linear {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNegOneWitness n hw : ℝ) ≤ cubic2434LinearBound bridge := by
@@ -206,7 +205,7 @@ theorem primeNegOneWitness_le_cubic2434_linear {n : ℕ} {hn : Odd n} {hns : ¬I
 is at most (4/3+delta)log(n). Compose the exact root witness bound with direct
 quadratic absorption; no coarse linear-envelope estimate is inserted. -/
 theorem primeNegOneWitness_le_cubic2434_coefficient {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) {δ : ℝ} (hδ : 0 < δ)
     (hc : 4 * (4 / 3 + δ) * (cubic2434Base bridge) ^ 2 / δ ^ 2 ≤ Real.log n) :
@@ -219,7 +218,7 @@ theorem primeNegOneWitness_le_cubic2434_coefficient {n : ℕ} {hn : Odd n} {hns 
 Compose its exact root bound with the root-to-envelope comparison.
 This preserves the squarefree-part logarithm and the constant 2434/75. -/
 theorem primeNeOneWitness_le_cubic2434_linear {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNeOneWitness n hw : ℝ) ≤ cubic2434LinearBound bridge := by
@@ -229,7 +228,7 @@ theorem primeNeOneWitness_le_cubic2434_linear {n : ℕ} {hn : Odd n} {hns : ¬Is
 is at most (4/3+delta)log(n). Compose the exact root witness bound with direct
 quadratic absorption; no coarse linear-envelope estimate is inserted. -/
 theorem primeNeOneWitness_le_cubic2434_coefficient {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) {δ : ℝ} (hδ : 0 < δ)
     (hc : 4 * (4 / 3 + δ) * (cubic2434Base bridge) ^ 2 / δ ^ 2 ≤ Real.log n) :

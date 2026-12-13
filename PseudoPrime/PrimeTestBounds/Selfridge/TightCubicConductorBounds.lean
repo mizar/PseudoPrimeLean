@@ -20,7 +20,7 @@ stopping magnitudes are bounded by the tight cubic square-factor radius.
 Apply the least negative-prime bound and absorb the exception 27 using the
 radius lower bound 65. The factor-detecting stop remains no larger. -/
 theorem classicalD_tightCubic_negative_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ((PrimeTest.selfridgeD
               (PrimeTest.firstStopNeOne PrimeTest.isClassicalCandidate n
@@ -53,7 +53,7 @@ pure negative stopping magnitudes satisfy the tight cubic bound with 65/2.
 Transfer the classical chain using exact equality of both candidate scans.
 This connects the improved negative witness to the executable candidate family. -/
 theorem wheel30D_tightCubic_negative_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ((PrimeTest.selfridgeD
               (PrimeTest.firstStopNeOne PrimeTest.isWheel30NeOneCandidate n

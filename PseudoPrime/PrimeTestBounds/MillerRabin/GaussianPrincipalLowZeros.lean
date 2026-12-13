@@ -26,7 +26,7 @@ public def highZeroBracketMid (i : Fin 29) : ℚ :=
   AnalyticNumberTheory.RiemannZeta.lowZero100Lower i + 1 / 200
 
 /-- The H26 midpoint error on one of the 29 certified brackets. -/
-public def highZeroBracketError (K : HighGaussianKernel) (i : Fin 29) : ℚ :=
+public def highZeroBracketError (K : KernelId) (i : Fin 29) : ℚ :=
   let l := AnalyticNumberTheory.RiemannZeta.lowZero100Lower i
   highPrincipalBracketError K l (l + 1 / 100)
 
@@ -36,7 +36,7 @@ private theorem high_zero_left_pos (i : Fin 29) :
   exact (by decide +kernel : ∀ j : Fin 29, 0 < AnalyticNumberTheory.RiemannZeta.lowZero100Lower j) i
 
 /-- The bracket predicates give a pointwise H26 bound for the same zero family. -/
-public theorem high_low_zero_midpoint (K : HighGaussianKernel) (g : Fin 29 → ℝ)
+public theorem high_low_zero_midpoint (K : KernelId) (g : Fin 29 → ℝ)
     (hlo : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hhi : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g)
     (hc : highPrincipalHeadCap K ≤ (highHeadCapTicks K : ℝ) / 1000) (i : Fin 29) :
@@ -52,16 +52,16 @@ public theorem high_low_zero_midpoint (K : HighGaussianKernel) (g : Fin 29 → �
 
 /-- Rational upper caps on the total H26 midpoint variation over the positive zero brackets. -/
 @[expose]
-public def highZeroErrorBudget : HighGaussianKernel → ℚ
+public def highZeroErrorBudget : KernelId → ℚ
   | .k186 => 306 / 1000000
   | .k196 => 479 / 1000000
 
 /-- The sum of the 29 rational error charges fits the corresponding kernel budget. -/
-public theorem high_zero_bracket_error_sum (K : HighGaussianKernel) :
+public theorem high_zero_bracket_error_sum (K : KernelId) :
     (∑ i, highZeroBracketError K i) ≤ highZeroErrorBudget K := by cases K <;> decide +kernel
 
 /-- Sum the midpoint norms and add the certified error budget for the 29 positive brackets. -/
-public theorem high_low_zero_head_le (K : HighGaussianKernel) (g : Fin 29 → ℝ)
+public theorem high_low_zero_head_le (K : KernelId) (g : Fin 29 → ℝ)
     (hlo : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hhi : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g)
     (hc : highPrincipalHeadCap K ≤ (highHeadCapTicks K : ℝ) / 1000) :
@@ -76,8 +76,7 @@ public theorem high_low_zero_head_le (K : HighGaussianKernel) (g : Fin 29 → �
   exact h.trans (add_le_add le_rfl he)
 
 /-- A bound on any family in the certified brackets controls the positive zero ledger. -/
-public theorem high_positive_head_of_brackets (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    {B : ℝ}
+public theorem high_positive_head_of_brackets (K : KernelId) (hRH : RiemannHypothesis) {B : ℝ}
     (hbr :
       ∀ g : Fin 29 → ℝ,
         AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g →
@@ -113,7 +112,7 @@ public theorem high_positive_head_of_brackets (K : HighGaussianKernel) (hRH : Ri
 
 /-- Under RH the certified positive zeros through height 100 satisfy the H26 head bound,
 with each zero counted with its multiplicity. -/
-public theorem high_positive_zero_head_le (K : HighGaussianKernel) (hRH : RiemannHypothesis)
+public theorem high_positive_zero_head_le (K : KernelId) (hRH : RiemannHypothesis)
     (hc : highPrincipalHeadCap K ≤ (highHeadCapTicks K : ℝ) / 1000) :
     (∑ ρ ∈ (AnalyticNumberTheory.RiemannZeta.zerosUpTo 100).filter (fun ρ ↦ 0 < ρ.im),
         (AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℝ) *
@@ -123,7 +122,7 @@ public theorem high_positive_zero_head_le (K : HighGaussianKernel) (hRH : Rieman
   exact high_positive_head_of_brackets K hRH (fun g hlo hhi ↦ high_low_zero_head_le K g hlo hhi hc)
 
 /-- The square-kernel factor at the reflected height is its complex conjugate. -/
-private theorem high_height_neg (K : HighGaussianKernel) (t : ℝ) :
+private theorem high_height_neg (K : KernelId) (t : ℝ) :
     highHeightKernel K (-t) = (starRingEnd ℂ) (highHeightKernel K t) := by
   have hrat : (starRingEnd ℂ).comp (Rat.castHom ℂ) = Rat.castHom ℂ := Subsingleton.elim _ _
   simp only [high_height_kernel_eq, map_div₀, map_mul, map_pow, map_add, map_ofNat, map_ratCast,
@@ -131,21 +130,21 @@ private theorem high_height_neg (K : HighGaussianKernel) (t : ℝ) :
     Polynomial.hom_eval₂, hrat, neg_mul, mul_neg]
 
 /-- The finite Mellin head at the reflected height is its complex conjugate. -/
-private theorem high_head_neg (K : HighGaussianKernel) (t : ℝ) :
+private theorem high_head_neg (K : KernelId) (t : ℝ) :
     highPrincipalHead K (-t) = (starRingEnd ℂ) (highPrincipalHead K t) := by
   simp only [highPrincipalHead, map_mul, ← intervalIntegral.intervalIntegral_conj,
     ← Complex.exp_conj, map_ofNat, Complex.conj_I, Complex.conj_ofReal, Complex.ofReal_neg, map_add,
     map_neg, neg_mul, mul_neg]
 
 /-- The principal zero multiplier is conjugated when its ordinate is reflected. -/
-private theorem high_multiplier_neg (K : HighGaussianKernel) (t : ℝ) :
+private theorem high_multiplier_neg (K : KernelId) (t : ℝ) :
     highPrincipalMultiplier K (-t) = (starRingEnd ℂ) (highPrincipalMultiplier K t) := by
   simp only [highPrincipalMultiplier, high_height_neg, high_head_neg, map_add, map_mul, map_div₀,
     map_neg, map_ofNat, map_one, Complex.conj_ofReal, Complex.conj_I, Complex.ofReal_neg, neg_mul,
     mul_neg]
 
 /-- A positive-side bound gives a two-sided bound by conjugation. -/
-public theorem high_zero_head_of_positive (K : HighGaussianKernel) (hRH : RiemannHypothesis) {B : ℝ}
+public theorem high_zero_head_of_positive (K : KernelId) (hRH : RiemannHypothesis) {B : ℝ}
     (hpos :
       (∑ ρ ∈ (AnalyticNumberTheory.RiemannZeta.zerosUpTo 100).filter (fun ρ ↦ 0 < ρ.im),
           (AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℝ) *
@@ -175,7 +174,7 @@ public theorem high_zero_head_of_positive (K : HighGaussianKernel) (hRH : Rieman
   exact mul_le_mul_of_nonneg_left hpos (by norm_num only)
 
 /-- Under RH the two-sided head through height 100 is at most twice the positive bracket bound. -/
-public theorem high_zero_head_le (K : HighGaussianKernel) (hRH : RiemannHypothesis)
+public theorem high_zero_head_le (K : KernelId) (hRH : RiemannHypothesis)
     (hc : highPrincipalHeadCap K ≤ (highHeadCapTicks K : ℝ) / 1000) :
     (∑ ρ ∈ AnalyticNumberTheory.RiemannZeta.zerosUpTo 100,
         (AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℝ) *
@@ -186,7 +185,7 @@ public theorem high_zero_head_le (K : HighGaussianKernel) (hRH : RiemannHypothes
   exact high_zero_head_of_positive K hRH (high_positive_zero_head_le K hRH hc)
 
 /-- A unit Mellin phase leaves the norm bound for the scaled coefficient unchanged. -/
-private theorem high_phase_abs_le (K : HighGaussianKernel) (hRH : RiemannHypothesis) (X : ℝ) {ρ : ℂ}
+private theorem high_phase_abs_le (K : KernelId) (hRH : RiemannHypothesis) (X : ℝ) {ρ : ℂ}
     (hz : riemannZeta ρ = 0 ∧ 0 ≤ ρ.re) :
     |(Complex.exp ((Real.log X : ℂ) * (ρ.im : ℂ) * Complex.I) *
             (Complex.exp (-(5 * (K.pole : ℂ))) * highPrincipalFiniteCoeff K ρ)).re| ≤
@@ -201,7 +200,7 @@ private theorem high_phase_abs_le (K : HighGaussianKernel) (hRH : RiemannHypothe
     Complex.norm_natCast]
 
 /-- The unit Mellin phases preserve the absolute head bound on the normalized coefficient sum. -/
-public theorem high_principal_phase_head_le (K : HighGaussianKernel) (hRH : RiemannHypothesis)
+public theorem high_principal_phase_head_le (K : KernelId) (hRH : RiemannHypothesis)
     (hc : highPrincipalHeadCap K ≤ (highHeadCapTicks K : ℝ) / 1000) (X : ℝ) :
     |∑ ρ ∈ AnalyticNumberTheory.RiemannZeta.zerosUpTo 100,
           (Complex.exp ((Real.log X : ℂ) * (ρ.im : ℂ) * Complex.I) *
@@ -218,15 +217,15 @@ public theorem high_principal_phase_head_le (K : HighGaussianKernel) (hRH : Riem
   exact high_phase_abs_le K hRH X ⟨hz.1, hz.2.1⟩
 
 /-- The principal multiplier has the same norm at an ordinate and its absolute value. -/
-private theorem high_multiplier_norm_abs (K : HighGaussianKernel) (t : ℝ) :
+private theorem high_multiplier_norm_abs (K : KernelId) (t : ℝ) :
     ‖highPrincipalMultiplier K |t|‖ = ‖highPrincipalMultiplier K t‖ := by
   rcases le_total 0 t with h | h
   · rw [abs_of_nonneg h]
   · rw [abs_of_nonpos h, high_multiplier_neg, Complex.norm_conj]
 
 /-- A height majorant yields one tail charge for both signs of the zero ordinate. -/
-private theorem high_zero_tail_le (K : HighGaussianKernel) (hRH : RiemannHypothesis) (S : Finset ℂ)
-    {C : ℝ} (hC : 0 ≤ C) (hbound : ∀ t : ℝ, 100 < t → ‖highPrincipalMultiplier K t‖ ≤ C / t ^ 2)
+private theorem high_zero_tail_le (K : KernelId) (hRH : RiemannHypothesis) (S : Finset ℂ) {C : ℝ}
+    (hC : 0 ≤ C) (hbound : ∀ t : ℝ, 100 < t → ‖highPrincipalMultiplier K t‖ ≤ C / t ^ 2)
     (hz : ∀ ρ ∈ S, riemannZeta ρ = 0) (hre : ∀ ρ ∈ S, 0 ≤ ρ.re) (ht : ∀ ρ ∈ S, 100 < |ρ.im|) :
     (∑ ρ ∈ S,
         (AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℝ) *
@@ -243,8 +242,8 @@ private theorem high_zero_tail_le (K : HighGaussianKernel) (hRH : RiemannHypothe
   exact (mul_le_mul_of_nonneg_left (hbound _ (ht ρ hρ)) (Nat.cast_nonneg _)).trans_eq (by ring)
 
 /-- A finite zero ledger is bounded by the low brackets and one two-sided tail charge. -/
-private theorem high_zero_spectral_of_head (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    (S : Finset ℂ) {C : ℝ} (hC : 0 ≤ C) {B : ℝ}
+private theorem high_zero_spectral_of_head (K : KernelId) (hRH : RiemannHypothesis) (S : Finset ℂ)
+    {C : ℝ} (hC : 0 ≤ C) {B : ℝ}
     (hhead :
       (∑ ρ ∈ AnalyticNumberTheory.RiemannZeta.zerosUpTo 100,
           (AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℝ) *
@@ -281,9 +280,8 @@ private theorem high_zero_spectral_of_head (K : HighGaussianKernel) (hRH : Riema
   exact add_le_add hh ht
 
 /-- A finite zero ledger is bounded by the low brackets and one two-sided tail charge. -/
-public theorem high_zero_spectral_le (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    (S : Finset ℂ) {C : ℝ} (hC : 0 ≤ C)
-    (hc : highPrincipalHeadCap K ≤ (highHeadCapTicks K : ℝ) / 1000)
+public theorem high_zero_spectral_le (K : KernelId) (hRH : RiemannHypothesis) (S : Finset ℂ) {C : ℝ}
+    (hC : 0 ≤ C) (hc : highPrincipalHeadCap K ≤ (highHeadCapTicks K : ℝ) / 1000)
     (hbound : ∀ t : ℝ, 100 < t → ‖highPrincipalMultiplier K t‖ ≤ C / t ^ 2)
     (hz : ∀ ρ ∈ S, riemannZeta ρ = 0) (hre : ∀ ρ ∈ S, 0 ≤ ρ.re) :
     (∑ ρ ∈ S,
@@ -296,8 +294,8 @@ public theorem high_zero_spectral_le (K : HighGaussianKernel) (hRH : RiemannHypo
   exact high_zero_spectral_of_head K hRH S hC (high_zero_head_le K hRH hc) hbound hz hre
 
 /-- The finite spectral bound passes to the normalized principal zero series. -/
-public theorem high_principal_series_of_head (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    {B C : ℝ} (hC : 0 ≤ C)
+public theorem high_principal_series_of_head (K : KernelId) (hRH : RiemannHypothesis) {B C : ℝ}
+    (hC : 0 ≤ C)
     (hhead :
       (∑ ρ ∈ AnalyticNumberTheory.RiemannZeta.zerosUpTo 100,
           (AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℝ) *
@@ -348,7 +346,7 @@ public theorem high_principal_series_of_head (K : HighGaussianKernel) (hRH : Rie
   exact high_phase_abs_le K hRH X hz
 
 /-- The finite spectral bound passes to the normalized principal zero series. -/
-public theorem high_principal_series_le (K : HighGaussianKernel) (hRH : RiemannHypothesis) {C : ℝ}
+public theorem high_principal_series_le (K : KernelId) (hRH : RiemannHypothesis) {C : ℝ}
     (hC : 0 ≤ C) (hc : highPrincipalHeadCap K ≤ (highHeadCapTicks K : ℝ) / 1000)
     (hbound : ∀ t : ℝ, 100 < t → ‖highPrincipalMultiplier K t‖ ≤ C / t ^ 2) {X : ℝ} (hX : 0 < X) :
     let d := (K.pole : ℝ) - 1 / 2

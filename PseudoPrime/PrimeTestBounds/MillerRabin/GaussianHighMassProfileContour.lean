@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-private theorem mass_integrand (K : HighGaussianKernel) {z : ℂ} (hl : -(K.pole : ℝ) < z.re)
+private theorem mass_integrand (K : KernelId) {z : ℂ} (hl : -(K.pole : ℝ) < z.re)
     (hr : z.re < (K.pole : ℝ)) (g : ℂ) :
     (∑ j ∈ Finset.range (K.degree + 1),
         ((K.normalization : ℂ) * ((normSqPolynomial K.pole K.polynomial).coeff j : ℂ)) *
@@ -29,8 +29,7 @@ private theorem mass_integrand (K : HighGaussianKernel) {z : ℂ} (hl : -(K.pole
   rw [high_gaussian_balanced_sum K hl hr, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ mul_left_comm _ _ _
 
-private theorem mass_arithmetic (K : HighGaussianKernel) {q : ℕ} (χ : DirichletCharacter ℂ q)
-    (n : ℕ) :
+private theorem mass_arithmetic (K : KernelId) {q : ℕ} (χ : DirichletCharacter ℂ q) (n : ℕ) :
     (∑ j ∈ Finset.range (K.degree + 1),
         ((K.normalization : ℂ) * ((normSqPolynomial K.pole K.polynomial).coeff j : ℂ)) *
           (balancedPoleKernel K.pole (high_gaussian_pole_ge_two K) (K.degree + 1 - j)).summand χ 1
@@ -46,7 +45,7 @@ private theorem mass_arithmetic (K : HighGaussianKernel) {q : ℕ} (χ : Dirichl
   have hr : 0 < (K.pole : ℝ) := by linarith only [ha]
   simp only [LLS.PaperStatements.MellinKernel.summand, ite_eq_right hn, div_one,
     LLS.PaperStatements.MellinKernel.transform, balanced_pole_inverse ha _ hl hr hu,
-    HighGaussianKernel.massProfile, Complex.ofReal_sum, Finset.mul_sum]
+    KernelId.massProfile, Complex.ofReal_sum, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j hj
   have hj' := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
@@ -58,10 +57,9 @@ private theorem mass_arithmetic (K : HighGaussianKernel) {q : ℕ} (χ : Dirichl
 
 /-- The absolute zero mass equals the two contour integrals of the combined
 mass function minus the unit-scale Mangoldt series of its signed profile. -/
-public theorem high_gaussian_mass_profile_contours (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
-    {x : ℝ} (hx : 0 < x) :
+public theorem high_gaussian_mass_profile_contours (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {x : ℝ} (hx : 0 < x) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     let d := ((1 / (2 * Real.pi) : ℝ) : ℂ)
@@ -101,20 +99,19 @@ public theorem high_gaussian_mass_profile_contours (K : HighGaussianKernel) {q :
   simpa only [hl, hr, mass_arithmetic] using h
 
 /-- The rational mass is even in the contour coordinate. -/
-public theorem high_gaussian_mass_even (K : HighGaussianKernel) (z : ℂ) :
-    K.massExtension (-z) = K.massExtension z := by
-  simp only [HighGaussianKernel.massExtension, neg_sq]
+public theorem high_gaussian_mass_even (K : KernelId) (z : ℂ) :
+    K.massExtension (-z) = K.massExtension z := by simp only [KernelId.massExtension, neg_sq]
 
 /-- The signed mass profile is invariant under inversion of positive arguments. -/
-public theorem high_gaussian_mass_profile_inv (K : HighGaussianKernel) {u : ℝ} (hu : 0 < u) :
+public theorem high_gaussian_mass_profile_inv (K : KernelId) {u : ℝ} (hu : 0 < u) :
     K.massProfile u⁻¹ = K.massProfile u := by
   rw [high_gaussian_mass_profile_log K (inv_pos.mpr hu), high_gaussian_mass_profile_log K hu,
     Real.log_inv, abs_neg]
 
 /-- At a positive integer, the forward Mangoldt summand equals the
 mass polynomial at the logarithm with the factor one half from Mellin inversion. -/
-public theorem high_gaussian_mass_mangoldt_log (K : HighGaussianKernel) {q : ℕ}
-    (χ : DirichletCharacter ℂ q) {n : ℕ} (hn : n ≠ 0) :
+public theorem high_gaussian_mass_mangoldt_log (K : KernelId) {q : ℕ} (χ : DirichletCharacter ℂ q)
+    {n : ℕ} (hn : n ≠ 0) :
     ((ArithmeticFunction.vonMangoldt n / Real.sqrt n : ℝ) : ℂ) * χ n * (K.massProfile n : ℂ) =
       (((1 / 2 : ℝ) * ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-(K.pole : ℝ) - 1 / 2) *
               (highGaussianMassPolynomial K).eval₂ (Rat.castHom ℝ) (Real.log n) :
@@ -133,7 +130,7 @@ public theorem high_gaussian_mass_mangoldt_log (K : HighGaussianKernel) {q : ℕ
   ring
 
 /-- Reflection moves the left contour to the right contour for the even mass kernel. -/
-public theorem high_gaussian_mass_reflect (K : HighGaussianKernel) (H : ℂ → ℂ) :
+public theorem high_gaussian_mass_reflect (K : KernelId) (H : ℂ → ℂ) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     (∫ t : ℝ, H (-(l t)) * K.massExtension (l t)) = ∫ t : ℝ, H (r t) * K.massExtension (r t) := by
@@ -150,7 +147,7 @@ public theorem high_gaussian_mass_reflect (K : HighGaussianKernel) (H : ℂ → 
 
 /-- The constant log-conductor contribution on the left contour is exactly
 the log conductor times the central profile value `3/16`. -/
-public theorem high_gaussian_mass_conductor (K : HighGaussianKernel) (q : ℕ) :
+public theorem high_gaussian_mass_conductor (K : KernelId) (q : ℕ) :
     ((1 / (2 * Real.pi) : ℝ) : ℂ) *
         (∫ t : ℝ, Complex.log (q : ℂ) * K.massExtension (((-9 / 16 : ℝ) : ℂ) + Complex.I * t)) =
       Complex.log (q : ℂ) * ((3 / 16 : ℝ) : ℂ) := by
@@ -164,7 +161,7 @@ public theorem high_gaussian_mass_conductor (K : HighGaussianKernel) (q : ℕ) :
 
 /-- The ordinary logarithmic derivative on the right contour gives the unit-scale
 Mangoldt series of the signed mass profile. -/
-public theorem high_gaussian_mass_euler (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem high_gaussian_mass_euler (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) :
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     let d := ((1 / (2 * Real.pi) : ℝ) : ℂ)
@@ -209,7 +206,7 @@ public theorem high_gaussian_mass_euler (K : HighGaussianKernel) {q : ℕ} [NeZe
 
 /-- Reflection converts the ordinary derivative on the left into the same
 signed Mangoldt series as the right contour at unit scale. -/
-public theorem high_gaussian_reflected_euler (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem high_gaussian_reflected_euler (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let d := ((1 / (2 * Real.pi) : ℝ) : ℂ)

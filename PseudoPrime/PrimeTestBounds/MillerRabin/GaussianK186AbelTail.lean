@@ -20,8 +20,8 @@ term except the original profile. The next derivative beyond the degree vanishes
 theorem k186_gamma_geometric_derivative :
     k186GammaGeometricPoly.derivative =
       Polynomial.C (7 / 4 : ℝ) *
-        (k186GammaGeometricPoly - Polynomial.C 2 * HighGaussianKernel.k186.realProfile) := by
-  let B := HighGaussianKernel.k186.realProfile
+        (k186GammaGeometricPoly - Polynomial.C 2 * KernelId.k186.realProfile) := by
+  let B := KernelId.k186.realProfile
   let N := B.natDegree
   let r : ℝ := 4 / 7
   let F (j : ℕ) := Polynomial.C (2 * r ^ j) * (Polynomial.derivative^[j]) B
@@ -48,8 +48,7 @@ theorem k186_geometric_decay_antitone :
       (Set.Ici 65) := by
   have hd (z : ℝ) :
     HasDerivAt (fun v : ℝ ↦ Real.exp (-(7 / 4 : ℝ) * v) * k186GammaGeometricPoly.eval v)
-      (-(7 / 2 : ℝ) * Real.exp (-(7 / 4 : ℝ) * z) * HighGaussianKernel.k186.realProfile.eval z)
-      z := by
+      (-(7 / 2 : ℝ) * Real.exp (-(7 / 4 : ℝ) * z) * KernelId.k186.realProfile.eval z) z := by
     have he := ((hasDerivAt_id z).const_mul (-(7 / 4) : ℝ)).exp
     have hp := k186GammaGeometricPoly.hasDerivAt z
     convert he.mul hp using 1
@@ -102,9 +101,9 @@ theorem k186_geometric_ray_decay {z : ℝ} (hz : 65 ≤ z) :
 /-- On the certified sign ray, each of the first three derivatives is
 bounded by twice the geometric majorant. -/
 private theorem k186_profile_deriv_le_geometric {z : ℝ} (hz : 65 ≤ z) (j : Fin 3) :
-    ((Polynomial.derivative^[j.val]) HighGaussianKernel.k186.realProfile).eval z ≤
+    ((Polynomial.derivative^[j.val]) KernelId.k186.realProfile).eval z ≤
       2 * k186GammaGeometricPoly.eval z := by
-  let B := HighGaussianKernel.k186.realProfile
+  let B := KernelId.k186.realProfile
   let f (k : ℕ) := 2 * (4 / 7 : ℝ) ^ k * ((Polynomial.derivative^[k]) B).eval z
   have hs (k : ℕ) : 0 ≤ ((Polynomial.derivative^[k]) B).eval z :=
     high_int_profile_sign .k186 65 k186_profile_grid_check k (show ((65 : ℤ) : ℝ) ≤ z from hz)
@@ -127,7 +126,7 @@ private theorem k186_profile_deriv_le_geometric {z : ℝ} (hz : 65 ≤ z) (j : F
 /-- The second-order Abel polynomial on the ray is dominated by the
 geometric majorant with a uniform factor of 32. -/
 private theorem k186_abel_poly_abs_le {z : ℝ} (hz : 65 ≤ z) :
-    let B := HighGaussianKernel.k186.realProfile
+    let B := KernelId.k186.realProfile
     let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
     let D := Polynomial.C (9 / 4 : ℝ) * Q - Q.derivative
     |D.eval z| ≤ 32 * k186GammaGeometricPoly.eval z := by
@@ -160,7 +159,7 @@ private theorem k186_abel_poly_abs_le {z : ℝ} (hz : 65 ≤ z) :
 /-- The Abel tail after 65 costs at most one, uniformly in its upper
 endpoint. The existing Gamma certificate provides the only numerical input. -/
 theorem k186_abel_tail_le_one {z : ℝ} (hz : 65 ≤ z) :
-    let B := HighGaussianKernel.k186.realProfile
+    let B := KernelId.k186.realProfile
     let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
     let D := Polynomial.C (9 / 4 : ℝ) * Q - Q.derivative
     (∫ v in (65 : ℝ)..z, Real.exp (-(11 / 4 : ℝ) * v) * |D.eval v|) ≤ 1 := by

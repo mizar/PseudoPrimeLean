@@ -36,7 +36,7 @@ public def mrStepEndpoint (i : Fin 21) : ℚ :=
 
 /-- Check the squared multiplier for every cell beginning below the endpoint,
 using exact rational arithmetic. -/
-private def stepCellCheck (i : Fin 21) (row : CutoffRow) : Bool :=
+private def stepCellCheck (i : Fin 21) (row : CutRow) : Bool :=
   decide
     ((row.leftNum : ℚ) / row.leftDen < mrStepEndpoint i →
       ((row.scaleNum : ℚ) / row.scaleDen / 2) ^ 2 ≤ mrStepCoefficient i)

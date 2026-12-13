@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The two-sided low ledger uses the checked centered error on each positive bracket. -/
-public theorem high_centered_head_le (K : HighGaussianKernel) (hRH : RiemannHypothesis) :
+public theorem high_centered_head_le (K : KernelId) (hRH : RiemannHypothesis) :
     (∑ ρ ∈ AnalyticNumberTheory.RiemannZeta.zerosUpTo 100,
         (AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℝ) *
           ‖highPrincipalMultiplier K ρ.im‖) ≤
@@ -31,7 +31,7 @@ public theorem high_centered_head_le (K : HighGaussianKernel) (hRH : RiemannHypo
       (high_positive_head_of_brackets K hRH (high_centered_low_budget_le K))
 
 /-- The principal series bound uses checked bracket errors and checked inverse-square tail caps. -/
-public theorem high_centered_principal_le (K : HighGaussianKernel) (hRH : RiemannHypothesis) {X : ℝ}
+public theorem high_centered_principal_le (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
     (hX : 0 < X) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)
@@ -49,8 +49,8 @@ public theorem high_centered_principal_le (K : HighGaussianKernel) (hRH : Rieman
       (high_centered_head_le K hRH) (fun _ ht ↦ high_centered_tail_ticks_le K ht) hX
 
 /-- Bound the principal zero series using the rational midpoint sum and certified errors. -/
-public theorem high_principal_le_midpoint_sum (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    {X : ℝ} (hX : 0 < X) :
+public theorem high_principal_le_midpoint_sum (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
+    (hX : 0 < X) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)
     let F := fun u : ℝ ↦ u * deriv W u
@@ -65,8 +65,8 @@ public theorem high_principal_le_midpoint_sum (K : HighGaussianKernel) (hRH : Ri
         (mul_le_mul_of_nonneg_left (add_le_add_left (high_midpoint_sum_le K) _) zero_le_two) _)
 
 /-- Both kernels satisfy a common cap below the manuscript's two spectral budgets. -/
-public theorem high_principal_le_spectral_cap (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    {X : ℝ} (hX : 0 < X) :
+public theorem high_principal_le_spectral_cap (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
+    (hX : 0 < X) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)
     let F := fun u : ℝ ↦ u * deriv W u
@@ -82,8 +82,8 @@ public theorem high_principal_le_spectral_cap (K : HighGaussianKernel) (hRH : Ri
   cases K <;> norm_num only [highCenteredErrorTicks, highCenteredTailTicks, Nat.cast_ofNat]
 
 /-- A common midpoint budget yields the manuscript's principal zero-series bound. -/
-public theorem high_principal_le_one_fortieth (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    {X : ℝ} (hX : 0 < X) :
+public theorem high_principal_le_one_fortieth (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
+    (hX : 0 < X) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)
     let F := fun u : ℝ ↦ u * deriv W u
@@ -94,8 +94,8 @@ public theorem high_principal_le_one_fortieth (K : HighGaussianKernel) (hRH : Ri
   exact (high_principal_le_spectral_cap K hRH hX).trans (by norm_num only)
 
 /-- Combine the spectral budget with a bound for the normalized remainder. -/
-public theorem high_principal_error_le (K : HighGaussianKernel) (hRH : RiemannHypothesis) {X : ℝ}
-    (hX : 0 < X) (R : ℝ) :
+public theorem high_principal_error_le (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ} (hX : 0 < X)
+    (R : ℝ) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)
     let F := fun u : ℝ ↦ u * deriv W u
@@ -117,13 +117,13 @@ public theorem high_principal_error_le (K : HighGaussianKernel) (hRH : RiemannHy
 
 /-- The rational second-derivative polynomial used in both absolute moments of H27. -/
 @[expose]
-public noncomputable def highRemainderRatPoly (K : HighGaussianKernel) : Polynomial ℚ :=
+public noncomputable def highRemainderRatPoly (K : KernelId) : Polynomial ℚ :=
   let d := K.pole - 1 / 2
   let B := highRatProfile K
   Polynomial.C (d ^ 2) * B - Polynomial.C (2 * d) * B.derivative + B.derivative.derivative
 
 /-- Casting the rational polynomial gives the derivative polynomial in the remainder bound. -/
-public theorem high_remainder_rat_poly_map (K : HighGaussianKernel) :
+public theorem high_remainder_rat_poly_map (K : KernelId) :
     let d := (K.pole : ℝ) - 1 / 2
     let B := K.realProfile
     (highRemainderRatPoly K).map (Rat.castHom ℝ) =
@@ -133,7 +133,7 @@ public theorem high_remainder_rat_poly_map (K : HighGaussianKernel) :
     Rat.cast_sub, Rat.cast_div, Rat.cast_one, Rat.cast_mul, Rat.cast_ofNat, Rat.cast_pow]
 
 /-- The H27 derivative polynomial fits the same degree bound as the kernel profile. -/
-public theorem high_remainder_rat_degree (K : HighGaussianKernel) :
+public theorem high_remainder_rat_degree (K : KernelId) :
     (highRemainderRatPoly K).natDegree ≤ 2 * K.degree + 3 := by
   have h := high_rat_profile_degree K
   have hd (p : Polynomial ℚ) : p.derivative.natDegree ≤ p.natDegree :=
@@ -153,8 +153,8 @@ public theorem high_remainder_rat_degree (K : HighGaussianKernel) :
       h₂
 
 /-- Estimate a finite H27 integral by the existing rational Bernstein partition bound. -/
-public theorem high_remainder_integral_bernstein (K : HighGaussianKernel) (N : ℕ) {s : ℝ}
-    (hs : 0 ≤ s) (p e : ℕ → ℚ) (hp : ∀ j < N, p j < p (j + 1))
+public theorem high_remainder_integral_bernstein (K : KernelId) (N : ℕ) {s : ℝ} (hs : 0 ≤ s)
+    (p e : ℕ → ℚ) (hp : ∀ j < N, p j < p (j + 1))
     (he : ∀ j < N, Real.exp (-s * (p j : ℝ)) ≤ (e j : ℝ)) :
     let P := highRemainderRatPoly K
     let n := 2 * K.degree + 3
@@ -172,8 +172,8 @@ public theorem high_remainder_integral_bernstein (K : HighGaussianKernel) (N : �
   exact Analysis.weighted_abs_rat_bernstein _ N _ (high_remainder_rat_degree K) hs p e hp he
 
 /-- The manuscript's H27 moments give the remainder charge in the full principal bound. -/
-public theorem high_principal_error_le_moments (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    {X : ℝ} (hX : 1 ≤ X) :
+public theorem high_principal_error_le_moments (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
+    (hX : 1 ≤ X) :
     let d := (K.pole : ℝ) - 1 / 2
     let B := K.realProfile
     let D := (highRemainderRatPoly K).map (Rat.castHom ℝ)
@@ -227,11 +227,11 @@ private theorem h27_finite_endpoint (P : Polynomial ℝ) {s l z u : ℝ} (hs : 0
       (Real.exp_nonneg _)
 
 /-- Evaluate the H27 boundary derivative on the rational profile at the shift five. -/
-public noncomputable def highPrincipalBoundaryRat (K : HighGaussianKernel) : ℚ :=
+public noncomputable def highPrincipalBoundaryRat (K : KernelId) : ℚ :=
   (highCenteredRatPoly K).eval 5
 
 /-- The boundary contribution in the normalized principal error has this rational value. -/
-private theorem high_principal_boundary_eq (K : HighGaussianKernel) :
+private theorem high_principal_boundary_eq (K : KernelId) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun v : ℝ ↦ v ^ d * K.realProfile.eval (5 - Real.log v)
     1 * deriv W 1 = (highPrincipalBoundaryRat K : ℝ) := by
@@ -244,9 +244,8 @@ private theorem high_principal_boundary_eq (K : HighGaussianKernel) :
     (Polynomial.eval_map_apply (p := highCenteredRatPoly K) (Rat.castHom ℝ) (5 : ℚ))
 
 /-- Bound the H27 remainder uniformly over a nonnegative interval of logarithmic cutoffs. -/
-public theorem high_principal_error_on_log_interval (K : HighGaussianKernel)
-    (hRH : RiemannHypothesis) {X l u : ℝ} (hX : 1 ≤ X) (hl : 0 ≤ l)
-    (hlog : Real.log X ∈ Set.Icc l u) :
+public theorem high_principal_error_on_log_interval (K : KernelId) (hRH : RiemannHypothesis)
+    {X l u : ℝ} (hX : 1 ≤ X) (hl : 0 ≤ l) (hlog : Real.log X ∈ Set.Icc l u) :
     let d := (K.pole : ℝ) - 1 / 2
     let D := (highRemainderRatPoly K).map (Rat.castHom ℝ)
     let W := fun v : ℝ ↦ v ^ d * K.realProfile.eval (5 - Real.log v)
@@ -266,7 +265,7 @@ public theorem high_principal_error_on_log_interval (K : HighGaussianKernel)
             5 / 3 * |(highPrincipalBoundaryRat K : ℝ)| * Real.exp (-(5 / 2 : ℝ) * l)) := by
   intro d D W F c
   have hd₂ : 0 < d - 2 := by
-    cases K <;> norm_num only [d, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+    cases K <;> norm_num only [d, KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
   have hd : 0 < d := (by norm_num only : (0 : ℝ) < 2).trans (sub_pos.mp hd₂)
   let z := Real.log X
   let e := Real.exp ((d - 2) * 5)
@@ -293,8 +292,8 @@ public theorem high_principal_error_on_log_interval (K : HighGaussianKernel)
   exact add_le_add (add_le_add low high) boundary
 
 /-- Extend a certified finite H27 integral by a polynomial bound on the remaining tail. -/
-public theorem high_remainder_tail_le (K : HighGaussianKernel) {s a b M : ℝ} (hs : 0 < s)
-    (ha : 0 ≤ a) (hab : a ≤ b) :
+public theorem high_remainder_tail_le (K : KernelId) {s a b M : ℝ} (hs : 0 < s) (ha : 0 ≤ a)
+    (hab : a ≤ b) :
     let D := (highRemainderRatPoly K).map (Rat.castHom ℝ)
     let Q := D.comp (Polynomial.X + Polynomial.C b)
     (∫ t in a..b, Real.exp (-s * t) * |D.eval t|) ≤ M →

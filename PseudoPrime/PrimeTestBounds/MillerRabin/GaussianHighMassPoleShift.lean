@@ -30,7 +30,7 @@ private theorem balanced_pole_analytic {a : ℝ} (ha : 2 ≤ a) (n : ℕ) (z : �
   exact (hd.analyticOnNhd hU) z ⟨by linarith only [hl], by linarith only [hr]⟩
 
 /-- The normalized simple-pole integral of the combined high Gaussian mass. -/
-public noncomputable def highMassPoleIntegral (K : HighGaussianKernel) (b p : ℝ) : ℂ :=
+public noncomputable def highMassPoleIntegral (K : KernelId) (b p : ℝ) : ℂ :=
   ((1 / (2 * Real.pi) : ℝ) : ℂ) *
     ∫ t : ℝ,
       (1 / ((b : ℂ) + Complex.I * (t : ℂ) - (p : ℂ))) *
@@ -38,7 +38,7 @@ public noncomputable def highMassPoleIntegral (K : HighGaussianKernel) (b p : �
 
 /-- On either comparison line, the integral of the mass is the weighted sum
 of the balanced simple-pole integrals. -/
-private theorem high_mass_pole_fold (K : HighGaussianKernel) {b p : ℝ} (hb₁ : -(5 / 8 : ℝ) < b)
+private theorem high_mass_pole_fold (K : KernelId) {b p : ℝ} (hb₁ : -(5 / 8 : ℝ) < b)
     (hb₂ : b ≤ 5 / 8) (hb : b ≠ -1 / 2) (hp : b ≠ p) :
     highMassPoleIntegral K b p =
       ∑ j ∈ Finset.range (K.degree + 1),
@@ -78,7 +78,7 @@ private theorem high_mass_pole_fold (K : HighGaussianKernel) {b p : ℝ} (hb₁ 
 
 /-- Moving an interior simple pole across the strip contributes the mass
 function evaluated at the pole, by linearity of the balanced decomposition. -/
-public theorem high_gaussian_mass_pole_shift (K : HighGaussianKernel) {p : ℝ} (hl : -9 / 16 < p)
+public theorem high_gaussian_mass_pole_shift (K : KernelId) {p : ℝ} (hl : -9 / 16 < p)
     (hr : p < 9 / 16) :
     highMassPoleIntegral K (9 / 16) p - highMassPoleIntegral K (-9 / 16) p =
       K.massExtension (p : ℂ) := by
@@ -100,7 +100,7 @@ public theorem high_gaussian_mass_pole_shift (K : HighGaussianKernel) {p : ℝ} 
 
 /-- The two poles at one half and minus one half together contribute twice
 the certified rational pole term of the high Gaussian mass. -/
-public theorem high_gaussian_mass_two_poles (K : HighGaussianKernel) :
+public theorem high_gaussian_mass_two_poles (K : KernelId) :
     (highMassPoleIntegral K (9 / 16) (1 / 2) - highMassPoleIntegral K (-9 / 16) (1 / 2)) +
         (highMassPoleIntegral K (9 / 16) (-1 / 2) - highMassPoleIntegral K (-9 / 16) (-1 / 2)) =
       2 * (K.massPole : ℂ) := by

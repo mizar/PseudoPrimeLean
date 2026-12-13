@@ -35,10 +35,10 @@ theorem exists_neOneWitness_le_log_sq_of_odd_nonsquare
     (hns : ¬IsSquare n) (hn11 : 11 ≤ n) :
     ∃ hdn : (NumberTheory.primeNeOneWitnessSet n).Nonempty,
       (NumberTheory.primeNeOneWitness n hdn : ℝ) ≤ (Real.log n) ^ 2 := by
-  let bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns :=
+  let bridge : NumberTheory.JacobiCharacterData n hn hns :=
     Classical.choice
-      (NumberTheory.exists_jacobiCharacterArithmeticData
-        (Nat.lt_of_lt_of_le (by norm_num only : 0 < 11) hn11) hn hns)
+      (NumberTheory.exists_jacobiCharacterData (Nat.lt_of_lt_of_le (by norm_num only : 0 < 11) hn11)
+        hn hns)
   have hbpos : 0 < bridge.squareFactor := Odd.pos bridge.squareFactor_odd
   have hb2pos : 0 < bridge.squareFactor ^ 2 := pow_pos hbpos 2
   by_cases hdsmall :
@@ -75,7 +75,7 @@ theorem exists_neOneWitness_le_log_sq_of_odd_nonsquare
               simpa only [Nat.mul_comm] using Nat.le_mul_of_pos_right bridge.squarefreePart hb2pos
             _ = n := bridge.squarefreePart_sq_mul
         have hyn : bridge.y ≤ Real.log n := by
-          dsimp only [NumberTheory.JacobiCharacterArithmeticData.y]
+          dsimp only [NumberTheory.JacobiCharacterData.y]
           apply Real.strictMonoOn_log.monotoneOn
           · change (0 : ℝ) < (bridge.squarefreePart : ℝ)
             exact_mod_cast bridge.squarefreePart_pos
@@ -83,7 +83,7 @@ theorem exists_neOneWitness_le_log_sq_of_odd_nonsquare
             exact_mod_cast (Nat.lt_of_lt_of_le (by norm_num only : 0 < 11) hn11)
           · exact_mod_cast hdle
         have hlogd : 0 ≤ bridge.y := by
-          dsimp only [NumberTheory.JacobiCharacterArithmeticData.y]
+          dsimp only [NumberTheory.JacobiCharacterData.y]
           apply Real.log_nonneg
           exact_mod_cast (Nat.succ_le_of_lt bridge.squarefreePart_pos)
         have hlogn : 0 ≤ Real.log (n : ℝ) := by
@@ -94,7 +94,7 @@ theorem exists_neOneWitness_le_log_sq_of_odd_nonsquare
     exact qNeOneAnalyticFalse_of_bridge_of_explicit_cutoff bridge hGRH hdbig hno
   · have hdbelow : bridge.squarefreePart < 1000000 := Nat.lt_of_not_ge hdbig
     have hd11 : 11 ≤ bridge.squarefreePart :=
-      NumberTheory.JacobiCharacterArithmeticData.squarefreePart_ge_11_of_not_small bridge
+      NumberTheory.JacobiCharacterData.squarefreePart_ge_11_of_not_small bridge
         (by
           intro heq; exact hdsmall (Or.inl heq))
         (by

@@ -16,7 +16,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The polynomial multiplying the exponential in the second Abel derivative. -/
 noncomputable def k186AbelPoly : Polynomial ℝ :=
-  let B := HighGaussianKernel.k186.realProfile
+  let B := KernelId.k186.realProfile
   let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
   Polynomial.C (9 / 4 : ℝ) * Q - Q.derivative
 

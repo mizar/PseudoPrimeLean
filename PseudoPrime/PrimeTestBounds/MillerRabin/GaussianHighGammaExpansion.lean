@@ -18,7 +18,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- The reflected real-gamma contour equals its H33 derivative expansion.
 The zeroth coefficient combines the digamma baseline and the reciprocal
 difference to evaluate digamma at the shifted kernel pole. -/
-theorem high_gamma_reflect_logDeriv (K : HighGaussianKernel) {z : ℝ} (hz : 0 ≤ z) :
+theorem high_gamma_reflect_logDeriv (K : KernelId) {z : ℝ} (hz : 0 ≤ z) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (l t) * Complex.exp (l t * ((z - 5 : ℝ) : ℂ))
     let d := (K.pole : ℝ) + 1 / 2
@@ -88,7 +88,7 @@ private theorem high_gamma_inv_integrable {A b : ℝ} (hb : 0 < b) (W : ℝ → 
 
 /-- Separate the two low forward gamma poles before expanding the regular
 digamma term. Both poles are kept as finite convolution moments. -/
-theorem high_gamma_forward_split (K : HighGaussianKernel) {z : ℝ} (hz : 0 ≤ z) :
+theorem high_gamma_forward_split (K : KernelId) {z : ℝ} (hz : 0 ≤ z) :
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (r t) * Complex.exp (r t * ((z - 5 : ℝ) : ℂ))
     let b : ℝ := 81 / 32
@@ -159,7 +159,7 @@ theorem high_gamma_forward_split (K : HighGaussianKernel) {z : ℝ} (hz : 0 ≤ 
 
 /-- The forward real-gamma contour equals the H33 derivative expansion
 minus the two low-pole moments and the convergent trivial-zero tail. -/
-theorem high_gamma_forward_logDeriv (K : HighGaussianKernel) {z : ℝ} (hz : 0 < z) :
+theorem high_gamma_forward_logDeriv (K : KernelId) {z : ℝ} (hz : 0 < z) :
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (r t) * Complex.exp (r t * ((z - 5 : ℝ) : ℂ))
     let a := (K.pole : ℝ)
@@ -181,7 +181,7 @@ theorem high_gamma_forward_logDeriv (K : HighGaussianKernel) {z : ℝ} (hz : 0 <
   have hb : 0 < b := by norm_num only [b]
   have hd : 1 ≤ d := by
     dsimp only [d, a]
-    cases K <;> norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+    cases K <;> norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
   have hk : 2 * b - (9 / 16 : ℝ) - (K.pole : ℝ) = d := by
     dsimp only [b, d, a]
     ring
@@ -218,7 +218,7 @@ theorem high_gamma_forward_logDeriv (K : HighGaussianKernel) {z : ℝ} (hz : 0 <
 /-- The H33 coefficients multiplying derivatives of the physical profile.
 The constant uses the two digamma values, and higher orders use their
 convergent reciprocal-power series. -/
-noncomputable def highGammaCoeff (K : HighGaussianKernel) : ℕ → ℝ
+noncomputable def highGammaCoeff (K : KernelId) : ℕ → ℝ
   | 0 =>
     ((Complex.digamma (((9 / 2 - (K.pole : ℝ)) / 2 : ℝ) : ℂ)).re +
           (Complex.digamma ((((K.pole : ℝ) + 1 / 2) / 2 : ℝ) : ℂ)).re) /
@@ -230,9 +230,8 @@ noncomputable def highGammaCoeff (K : HighGaussianKernel) : ℕ → ℝ
 
 /-- The common contour in H33 is the finite gamma derivative sum minus
 the two low-pole moments and the nonnegative remaining trivial-zero series. -/
-theorem high_common_contour_h33 (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even)
-    {z : ℝ} (hz : 0 < z) :
+theorem high_common_contour_h33 (K : KernelId) {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even) {z : ℝ} (hz : 0 < z) :
     let a := (K.pole : ℝ)
     let I := ∫ t in (0 : ℝ)..z, Real.exp ((a - 5 / 2) * (z - t)) * K.realProfile.eval t
     let J := ∫ t in (0 : ℝ)..z, K.realProfile.eval t * Real.exp (-(a - 1 / 2) * t)
@@ -278,10 +277,9 @@ theorem high_common_contour_h33 (K : HighGaussianKernel) {q : ℕ} [NeZero q]
 
 /-- Turn H33 into an upper bound on the common contour over a finite cell
 using a pointwise profile lower bound and enclosures for the gamma coefficients. -/
-theorem high_common_contour_cell_le (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even)
-    {x z M : ℝ} (hxz : x ≤ z) (hz : 0 < z) (hM : 0 ≤ M)
-    (hB : ∀ t ∈ Set.Icc x z, -M ≤ K.realProfile.eval t) {l u : ℕ → ℝ}
+theorem high_common_contour_cell_le (K : KernelId) {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even) {x z M : ℝ} (hxz : x ≤ z)
+    (hz : 0 < z) (hM : 0 ≤ M) (hB : ∀ t ∈ Set.Icc x z, -M ≤ K.realProfile.eval t) {l u : ℕ → ℝ}
     (hg :
       ∀ j ∈ Finset.range (K.realProfile.natDegree + 1),
         l j ≤ highGammaCoeff K j ∧ highGammaCoeff K j ≤ u j) :
@@ -300,7 +298,7 @@ theorem high_common_contour_cell_le (K : HighGaussianKernel) {q : ℕ} [NeZero q
   intro a s d B I J
   have hs : 0 ≤ s := by
     dsimp only [s, a]
-    cases K <;> norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+    cases K <;> norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
   have hd : 0 ≤ d := sub_nonneg.mpr (high_gaussian_pole_gt K).le
   rw [high_common_contour_h33 K hp hn hi he hz]
   exact high_gamma_cell_expression_le K hxz hs hd hM hB (Real.exp_pos _).le (Real.exp_pos _).le _ hg

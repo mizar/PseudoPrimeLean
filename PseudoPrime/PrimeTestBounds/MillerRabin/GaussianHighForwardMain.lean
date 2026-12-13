@@ -19,7 +19,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The physical forward weight agrees with the weight used in the principal
 Abel identity at every positive argument. -/
-theorem high_forward_weight_eq (K : HighGaussianKernel) (x : ℝ) {t : ℝ} (ht : 0 < t) :
+theorem high_forward_weight_eq (K : KernelId) (x : ℝ) {t : ℝ} (ht : 0 < t) :
     let z := x + 5
     let a := (K.pole : ℝ)
     let v := 5 - Real.log (t / Real.exp x)
@@ -31,7 +31,7 @@ theorem high_forward_weight_eq (K : HighGaussianKernel) (x : ℝ) {t : ℝ} (ht 
 /-- The main forward integral is determined by two fixed Laplace values and
 one exponentially damped boundary value. The rational profile already
 includes the Gram normalization. -/
-theorem high_forward_main_integral (K : HighGaussianKernel) {x : ℝ} (hx : 0 ≤ x) :
+theorem high_forward_main_integral (K : KernelId) {x : ℝ} (hx : 0 ≤ x) :
     let z := x + 5
     let a := (K.pole : ℝ)
     let M := (middleMomentPoly K.ratProfile (K.pole + 1 / 2) 0).map (Rat.castHom ℝ)
@@ -39,7 +39,7 @@ theorem high_forward_main_integral (K : HighGaussianKernel) {x : ℝ} (hx : 0 �
     4 * (∫ t in (1 : ℝ)..Real.exp x, W t) - (∫ t in (1 : ℝ)..Real.exp z, W t) =
       Real.exp (x / 2) * (4 * Real.exp (-a * 5) * M.eval 5 - Real.exp (5 / 2) * M.eval 0) -
         3 * (Real.exp (-a * z) * M.eval z) := by
-  have hσ : K.pole + 1 / 2 ≠ 0 := by cases K <;> norm_num only [HighGaussianKernel.pole]
+  have hσ : K.pole + 1 / 2 ≠ 0 := by cases K <;> norm_num only [KernelId.pole]
   have h := middle_principal_main_slope K.ratProfile 1 5 x hσ hx (by norm_num only)
   dsimp only at h ⊢
   have ha : ((K.pole + 1 / 2 : ℚ) : ℝ) - 1 / 2 = (K.pole : ℝ) := by
@@ -94,7 +94,7 @@ theorem k186_forward_slope_of_caps {m₅ m₀ I : ℝ} (hm₅ : 2499792128980053
 /-- The certified K186 Laplace values supply the forward slope as soon
 as the scaled compensation integral is bounded. -/
 theorem k186_forward_slope {I : ℝ} (hI : I ≤ 13765063832627 / 500000000000000000) :
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     let M := (middleMomentPoly K.ratProfile (K.pole + 1 / 2) 0).map (Rat.castHom ℝ)
     0.7216056623106 ≤ 4 * Real.exp (-55 / 4) * M.eval 5 - Real.exp (5 / 2) * M.eval 0 - 4 * I := by
   exact k186_forward_slope_of_caps k186_forward_moment_caps.1 k186_forward_moment_caps.2 hI

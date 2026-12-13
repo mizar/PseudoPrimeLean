@@ -159,7 +159,7 @@ negative Jacobi witness at most `(39/50)(log n)^2`.
 The primitive conductor divides `4*n`, so both logarithmic inputs are at most
 `log n+2`; apply the certified scalar entrance. -/
 theorem fourPole_jacobi_explicit_entrance {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hL : (10 : ℝ) ^ 18 ≤ Real.log n) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (39 / 50 : ℝ) * (Real.log n) ^ 2 ∧ jacobiSym n p = -1 := by
@@ -195,7 +195,7 @@ theorem fourPole_jacobi_finite_witness {n : ℕ} (hn : Odd n) (hns : ¬IsSquare 
     (hL : (10 : ℝ) ^ 18 ≤ Real.log n) :
     ∃ p : ℕ,
       p ∈ NumberTheory.primeNegOneWitnessSet n ∧ (p : ℝ) ≤ (39 / 50 : ℝ) * (Real.log n) ^ 2 := by
-  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData hn.pos hn hns
+  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterData hn.pos hn hns
   obtain ⟨p, hp, ho, hb, hj⟩ := fourPole_jacobi_explicit_entrance bridge hGRH hL
   exact ⟨p, ⟨hp, ho, hj⟩, hb⟩
 

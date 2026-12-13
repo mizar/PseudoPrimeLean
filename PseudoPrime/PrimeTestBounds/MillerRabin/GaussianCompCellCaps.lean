@@ -21,11 +21,11 @@ private structure CompCellCap where
   variation : ℤ
 
 /-- The weight for the main integral on a high compensation cell. -/
-private noncomputable def mainIntegrand (K : HighGaussianKernel) (l h : ℚ) (t : ℝ) : ℝ :=
+private noncomputable def mainIntegrand (K : KernelId) (l h : ℚ) (t : ℝ) : ℝ :=
   Real.exp (-((K.pole + 1 / 2 : ℚ) : ℝ) * t) * highCellCompensation K l h t
 
 /-- The cell caps certify the integrals at their consecutive dyadic starts. -/
-private def CompCellCaps (K : HighGaussianKernel) : List CompCellCap → ℕ → Prop
+private def CompCellCaps (K : KernelId) : List CompCellCap → ℕ → Prop
   | [], _ => True
   | c :: cs, i =>
     let l := logCoordinate i
@@ -36,7 +36,7 @@ private def CompCellCaps (K : HighGaussianKernel) : List CompCellCap → ℕ →
       CompCellCaps K cs (i + c.width)
 
 /-- Sum the local integral caps in both components. -/
-private theorem sum_comp_cell_caps (K : HighGaussianKernel) (cs : List CompCellCap) (i : ℕ)
+private theorem sum_comp_cell_caps (K : KernelId) (cs : List CompCellCap) (i : ℕ)
     (hc : CompCellCaps K cs i) :
     let ws := cs.map CompCellCap.width
     sumCellIntegrals (mainIntegrand K) ws i ≤ ((cs.map CompCellCap.main).sum : ℤ) / (10 ^ 20 : ℝ) ∧
@@ -57,7 +57,7 @@ private theorem sum_comp_cell_caps (K : HighGaussianKernel) (cs : List CompCellC
 
 /-- The main integrals on adjacent cells combine to the integral of the
 assembled continuous compensation. -/
-private theorem sum_comp_main_eq (K : HighGaussianKernel) (ws : List ℕ) (i : ℕ)
+private theorem sum_comp_main_eq (K : KernelId) (ws : List ℕ) (i : ℕ)
     (hm : MatchesCells (highCompensation K) (highCellCompensation K) ws i) :
     sumCellIntegrals (mainIntegrand K) ws i =
       ∫ t in (logCoordinate i : ℝ)..(logCoordinate (i + ws.sum) : ℝ),
@@ -88,7 +88,7 @@ private theorem sum_comp_main_eq (K : HighGaussianKernel) (ws : List ℕ) (i : �
 
 /-- For the actual dyadic partition, the local certificates bound the
 two integrals consumed by the Abel argument. -/
-private theorem comp_integrals_of_cells (K : HighGaussianKernel) (cs : List CompCellCap)
+private theorem comp_integrals_of_cells (K : KernelId) (cs : List CompCellCap)
     (hw : cs.map CompCellCap.width = cellWidths K) (hc : CompCellCaps K cs 0) :
     highCompensationMain K ≤ ((cs.map CompCellCap.main).sum : ℤ) / (10 ^ 20 : ℝ) ∧
       highCompensationVariation K ≤ ((cs.map CompCellCap.variation).sum : ℤ) / (10 ^ 20 : ℝ) := by
@@ -104,8 +104,8 @@ private theorem comp_integrals_of_cells (K : HighGaussianKernel) (cs : List Comp
 
 /-- Raw bounds on the two compensation integrals carry over to the
 compensation term in the signed Euler comparison. -/
-public theorem high_comp_bound_le (K : HighGaussianKernel) (X I V : ℝ)
-    (hI : highCompensationMain K ≤ I) (hV : highCompensationVariation K ≤ V) :
+public theorem high_comp_bound_le (K : KernelId) (X I V : ℝ) (hI : highCompensationMain K ≤ I)
+    (hV : highCompensationVariation K ≤ V) :
     highCompensationBound K X ≤
       (Real.sqrt X * Real.exp (5 / 2)) * I + Real.log (X * Real.exp 5) ^ 2 / 24 * V := by
   exact

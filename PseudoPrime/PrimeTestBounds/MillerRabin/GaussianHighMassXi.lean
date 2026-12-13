@@ -48,13 +48,13 @@ private theorem balanced_xi_contour {a : ℝ} (ha : 2 ≤ a) (m : ℕ) (hRH : Ri
   linear_combination he
 
 /-- The Xi zero mass of the rational continuation, counted with multiplicity. -/
-public noncomputable def HighGaussianKernel.xiMass (K : HighGaussianKernel) : ℂ :=
+public noncomputable def KernelId.xiMass (K : KernelId) : ℂ :=
   ∑' ρ : AnalyticNumberTheory.RiemannXi.Zero,
     (AnalyticNumberTheory.RiemannXi.riemannXiZeroMultiplicity (ρ : ℂ) : ℂ) *
       K.massExtension (Complex.I * (ρ : ℂ).im)
 
 /-- The two Xi contours give the absolute mass of the high kernel at the zeta zeros. -/
-public theorem high_gaussian_xi_mass_contours (K : HighGaussianKernel) (hRH : RiemannHypothesis) :
+public theorem high_gaussian_xi_mass_contours (K : KernelId) (hRH : RiemannHypothesis) :
     let F := fun z : ℂ ↦
       -logDeriv (AnalyticNumberTheory.RiemannXi.riemannXi) (z + 1 / 2) * K.massExtension z
     K.xiMass =
@@ -118,7 +118,7 @@ public theorem high_gaussian_xi_mass_contours (K : HighGaussianKernel) (hRH : Ri
   rw [←
     Summable.tsum_finsetSum
       (fun j _ ↦ ((B j).summable_zetaOscillatingZeroTerm hRH zero_lt_one).mul_left (c j))]
-  unfold HighGaussianKernel.xiMass
+  unfold KernelId.xiMass
   apply tsum_congr
   intro ρ
   have hre : (Complex.I * ((ρ : ℂ).im : ℂ)).re = 0 := by
@@ -138,8 +138,8 @@ public theorem high_gaussian_xi_mass_contours (K : HighGaussianKernel) (hRH : Ri
 
 /-- Even primitive characters and the level-one character have the same
 archimedean integral for the high Gaussian mass function. -/
-public theorem high_gaussian_even_mass_gamma (K : HighGaussianKernel) {q : ℕ}
-    {χ : DirichletCharacter ℂ q} (he : χ.Even) :
+public theorem high_gaussian_even_mass_gamma (K : KernelId) {q : ℕ} {χ : DirichletCharacter ℂ q}
+    (he : χ.Even) :
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     (∫ t : ℝ, logDeriv χ.gammaFactor (r t + 1 / 2) * K.massExtension (r t)) =
       ∫ t : ℝ,

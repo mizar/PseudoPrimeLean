@@ -44,7 +44,7 @@ theorem phase64_scalar_budget_le_euler (n q : ℕ) (x b : ℝ) :
 negative odd-prime Jacobi witnesses forces the ramp-minus-principal sum below
 the Euler-only budget. All local costs and the Gamma-factor correction are certified. -/
 theorem phase64_jacobi_no_negative_euler_comparison {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {L : ℝ} (hlo : 64 ≤ L)
     (hhi : L ≤ 64001 / 1000)
@@ -62,7 +62,7 @@ theorem phase64_jacobi_no_negative_euler_comparison {n : ℕ} {hn : Odd n} {hns 
 gap gives an odd-prime negative Jacobi witness through L^2. Only the remaining
 global Euler-prefix and principal-ramp numerical comparison is assumed. -/
 theorem exists_odd_prime_negative_of_phase64_euler_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {L : ℝ} (hlo : 64 ≤ L)
     (hhi : L ≤ 64001 / 1000)

@@ -21,7 +21,7 @@ Proof: coprimality at two excludes the even fundamental discriminant branch.
 This supplies the sharp conductor bound required by both unramified analytic branches. -/
 theorem qNeOne_log_conductor_le_y_of_two_ne_zero {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (h2 : bridge.character.primitiveCharacter 2 ≠ 0) :
     Real.log bridge.character.conductor ≤ bridge.y := by
   have hc : IsCoprime (2 : ℤ) (bridge.character.conductor : ℤ) := by
@@ -47,7 +47,7 @@ Proof: derive the primitive odd-prime condition and apply the new three-branch c
 This is the analytic no-witness elimination without a finite squarefree-part certificate. -/
 theorem qNeOneAnalyticFalse_of_bridge_of_sharp {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hy : (99 / 10 : ℝ) ≤ bridge.y)
     (hno : ∀ p, p.Prime → Odd p → p ≤ ⌊bridge.y ^ 2⌋₊ → p ∉ NumberTheory.primeNeOneWitnessSet n) :
     False := by
@@ -74,7 +74,7 @@ Proof: negate witness existence and use the analytic contradiction.
 This connects the real comparison to the original Jacobi symbol at n. -/
 theorem exists_prime_neOne_squarefree_sharp_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hy : (99 / 10 : ℝ) ≤ bridge.y) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ bridge.y ^ 2 ∧ jacobiSym n p ≠ 1 := by
   by_contra h
@@ -103,7 +103,7 @@ Proof: apply the analytic threshold conversion and the concrete witness theorem.
 No finite input or small-squarefree-part case is used. -/
 theorem exists_prime_neOne_squarefree_20000_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hd : 20000 ≤ bridge.squarefreePart) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ bridge.y ^ 2 ∧ jacobiSym n p ≠ 1 := by
@@ -115,8 +115,8 @@ Claim: the squarefree logarithm is strictly below the input logarithm.
 Proof: apply strict logarithm monotonicity to the positive squarefree part.
 This yields a strict input bound when a nontrivial square factor is present. -/
 theorem qNeOne_bridge_y_lt_log_of_squarefreePart_lt {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
-    (hdn : bridge.squarefreePart < n) : bridge.y < Real.log n := by
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (hdn : bridge.squarefreePart < n) :
+    bridge.y < Real.log n := by
   exact Real.log_lt_log (Nat.cast_pos.mpr bridge.squarefreePart_pos) (Nat.cast_lt.mpr hdn)
 
 /-- Input: GRH and a bridge with squarefree part at least 20000 but strictly below n.
@@ -125,7 +125,7 @@ Proof: combine the analytic squarefree-part witness with strict logarithm monoto
 The squarefree-input boundary and small squarefree parts remain separate analytic tasks. -/
 theorem exists_prime_ne_one_log_sq_of_part_lt_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hd : 20000 ≤ bridge.squarefreePart) (hdn : bridge.squarefreePart < n) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) < (Real.log n) ^ 2 ∧ jacobiSym n p ≠ 1 := by

@@ -141,7 +141,7 @@ theorem evenRetainedInputBudget_le {x : ℝ} (hx : 1 < x) (P n : ℕ) :
 the fully specified input budget. The conductor-log coefficient vanishes;
 bound only the remaining prime-two cost by its principal envelope twice. -/
 theorem conductorSquareBudget_le_even_retained {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {x : ℝ} (hx : 1 < x) (P : ℕ) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {x : ℝ} (hx : 1 < x) (P : ℕ) :
     conductorSquareUntaperedBudget bridge x (explicitUntaperedPrimeRate x P)
         (explicitUntaperedPrimeRate x P) (explicitUntaperedPrimeExceptions P)
         (evenRetainedPrimeExcess x P) ≤
@@ -158,8 +158,7 @@ open AnalyticNumberTheory.Arithmetic in
 is bounded by the retained input budget. Insert the proved ramified and
 unramified rates into the square-factor decomposition. No input enumeration occurs. -/
 theorem untaperedBudget_le_even_retained {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {x : ℝ} (hx : 1 < x) {P : ℕ}
-    (hP : 2 ≤ P) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {x : ℝ} (hx : 1 < x) {P : ℕ} (hP : 2 ≤ P) :
     quadraticExcludedBudget (NumberTheory.complexQuadraticCharacter n hn).conductor (4 * n)
         (Finset.Ioc 0 ⌊x⌋₊) (untaperedExcludedEndpointWeight x) ≤
       evenRetainedInputBudget x P n := by

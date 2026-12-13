@@ -20,7 +20,7 @@ obey the exact-conductor cubic bound. Transfer the actual negative odd-prime wit
 and absorb the small exceptions using the bound of at least 27.
 The factor-detecting stop remains no larger than the negative stop. -/
 theorem classicalSelfridgeD_cubic_exact_bound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ((PrimeTest.selfridgeD
               (PrimeTest.firstStopNeOne PrimeTest.isClassicalCandidate n
@@ -46,7 +46,7 @@ theorem classicalSelfridgeD_cubic_exact_bound {n : ℕ} {hn : Odd n} {hns : ¬Is
 Rewrite the candidate scans by their unconditional equality with the classical scans.
 This preserves the actual conductor and prime-two cost in the public stopping API. -/
 theorem wheel30SelfridgeD_cubic_exact_bound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ((PrimeTest.selfridgeD
               (PrimeTest.firstStopNeOne PrimeTest.isWheel30NeOneCandidate n

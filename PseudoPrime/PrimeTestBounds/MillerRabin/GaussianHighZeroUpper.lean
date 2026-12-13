@@ -19,10 +19,10 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The signed zero contribution of the three Jacobi pair characters is
 bounded by (H17) when every prime below the tested cutoff passes Miller–Rabin. -/
-public theorem high_gaussian_zero_upper_of_pass (K : HighGaussianKernel) {n p q r : ℕ} [NeZero p]
-    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
-    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+public theorem high_gaussian_zero_upper_of_pass (K : KernelId) {n p q r : ℕ} [NeZero p] [NeZero q]
+    [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)]
+    [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r)
+    (hp : Odd p) (hq : Odd q) (hr : Odd r)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hX : 0 < X)
     (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
@@ -49,7 +49,7 @@ public theorem high_gaussian_zero_upper_of_pass (K : HighGaussianKernel) {n p q 
 
 /-- Under GRH and passage up to the cutoff, subtract the combined mass in
 the selected phase windows from the three-character absolute zero bound. -/
-public theorem high_gaussian_zero_upper_with_phase (K : HighGaussianKernel) {n p q r : ℕ} [NeZero p]
+public theorem high_gaussian_zero_upper_with_phase (K : KernelId) {n p q r : ℕ} [NeZero p]
     [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
     [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
@@ -100,10 +100,10 @@ public theorem high_gaussian_zero_upper_with_phase (K : HighGaussianKernel) {n p
 /-- A common relative rotation at two cutoffs gives a deduction from the
 explicit three-character mass at one cutoff. The three estimates are added
 before choosing the cutoff, so all characters use the same choice. -/
-public theorem high_gaussian_three_zero_le_two_cutoffs (K : HighGaussianKernel) {n p q r : ℕ}
-    [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
-    [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
-    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+public theorem high_gaussian_three_zero_le_two_cutoffs (K : KernelId) {n p q r : ℕ} [NeZero p]
+    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
+    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X t : ℝ} (hX : 0 < X) (ht : 0 < t)
     (s : Set ℂ) {δ : ℝ} (hs : ∀ ρ ∈ s, ‖1 + (t : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖ ≤ 2 - δ)
     (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
@@ -138,10 +138,10 @@ public theorem high_gaussian_three_zero_le_two_cutoffs (K : HighGaussianKernel) 
 
 /-- Under GRH and passage up to the tested cutoff, the signed sum plus the
 full phase surplus equals the explicit three-character absolute mass formula. -/
-public theorem high_gaussian_zero_add_surplus_eq_mass (K : HighGaussianKernel) {n p q r : ℕ}
-    [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
-    [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
-    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
+public theorem high_gaussian_zero_add_surplus_eq_mass (K : KernelId) {n p q r : ℕ} [NeZero p]
+    [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)]
+    [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
+    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hX : 0 < X)
     (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)

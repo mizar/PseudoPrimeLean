@@ -108,9 +108,9 @@ private def abelDRow : PolyRow :=
 the physical Abel polynomial without reconstructing the physical profile. -/
 private theorem abel_d_row_poly :
     (abelDRow.poly 83).map (Rat.castHom ℝ) =
-      Polynomial.C ((9 / 4 : ℝ) ^ 2) * HighGaussianKernel.k186.realProfile -
-          Polynomial.C (9 / 2 : ℝ) * HighGaussianKernel.k186.realProfile.derivative +
-        HighGaussianKernel.k186.realProfile.derivative.derivative := by
+      Polynomial.C ((9 / 4 : ℝ) ^ 2) * KernelId.k186.realProfile -
+          Polynomial.C (9 / 2 : ℝ) * KernelId.k186.realProfile.derivative +
+        KernelId.k186.realProfile.derivative.derivative := by
   have hm : baseRow.secondMatches 83 9 4 abelDRow = true := by decide +kernel
   have h :=
     PolyRow.poly_of_secondMatches (p := baseRow) (q := abelDRow) (by decide) (by decide +kernel)
@@ -133,7 +133,7 @@ private instance (l u e : ℕ) (cap : ℤ) : Decidable (abelCellCheck l u e cap)
 
 /-- The second-order profile used by the Abel remainder integrals. -/
 private noncomputable def abelWeight (v : ℝ) : ℝ :=
-  let B := HighGaussianKernel.k186.realProfile
+  let B := KernelId.k186.realProfile
   let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
   let D := Polynomial.C (9 / 4 : ℝ) * Q - Q.derivative
   Real.exp (-(11 / 4 : ℝ) * v) * |D.eval v|
@@ -141,7 +141,7 @@ private noncomputable def abelWeight (v : ℝ) : ℝ :=
 /-- Interpret one successful integer comparison as an integral cap. -/
 private theorem abel_cell_le {l u e : ℕ} {cap : ℤ} (hlu : l < u) (he : (e : ℝ) ≤ (11 / 4 : ℝ) * l)
     (hc : abelCellCheck l u e cap) : (∫ v in (l : ℝ)..(u : ℝ), abelWeight v) ≤ (cap : ℝ) := by
-  let B := HighGaussianKernel.k186.realProfile
+  let B := KernelId.k186.realProfile
   let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
   let D := Polynomial.C (9 / 4 : ℝ) * Q - Q.derivative
   have h :=
@@ -270,7 +270,7 @@ private theorem abel_interval_35_65 : (∫ v in (35 : ℝ)..65, abelWeight v) �
 /-- All three fixed intervals in the far Abel residual have certified
 integral caps, using the midpoint affine rows and analytic decay. -/
 public theorem k186_abel_finite_caps :
-    let B := HighGaussianKernel.k186.realProfile
+    let B := KernelId.k186.realProfile
     let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
     let D := Polynomial.C (9 / 4 : ℝ) * Q - Q.derivative
     let f := fun v ↦ Real.exp (-(11 / 4 : ℝ) * v) * |D.eval v|

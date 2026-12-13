@@ -35,7 +35,7 @@ private theorem k186_euler_moment_eq (P : Polynomial ℝ) (s : ℝ) :
 
 /-- The rational profile translated to the physical origin of the finite comparison. -/
 noncomputable def k186GapProfileRat : Polynomial ℚ :=
-  HighGaussianKernel.k186.ratProfile.comp (Polynomial.X + Polynomial.C 5)
+  KernelId.k186.ratProfile.comp (Polynomial.X + Polynomial.C 5)
 
 /-- The first right Euler term, including its multiplier in the finite margin. -/
 noncomputable def k186GapEulerNineRat : Polynomial ℚ :=
@@ -49,7 +49,7 @@ noncomputable def k186GapEulerElevenRat : Polynomial ℚ :=
 
 /-- The signed reflected and forward endpoint moments, translated once. -/
 noncomputable def k186GapEndpointRat : Polynomial ℚ :=
-  let B := HighGaussianKernel.k186.ratProfile
+  let B := KernelId.k186.ratProfile
   (Polynomial.C 6 *
           (Polynomial.C (13 / 4) * middleMomentPoly B (9 / 4) 0 +
             middleMomentPoly B.derivative (9 / 4) 0) +

@@ -110,7 +110,7 @@ private theorem finite_moment_matches : baseRow.momentMatches 83 9 4 finiteMomen
 
 /-- The checked row represents the signed Laplace factors for the prefix. -/
 private theorem finite_moment_poly :
-    finiteMomentRow.poly 83 = middleMomentPoly HighGaussianKernel.k186.ratProfile (9 / 4) 0 := by
+    finiteMomentRow.poly 83 = middleMomentPoly KernelId.k186.ratProfile (9 / 4) 0 := by
   have h :=
     PolyRow.poly_of_momentMatches (p := baseRow) (m := finiteMomentRow) (by decide) (by decide)
       (by decide +kernel) (by decide +kernel) (by decide +kernel) finite_moment_matches
@@ -119,9 +119,9 @@ private theorem finite_moment_poly :
 
 /-- Directed Horner bounds at the two endpoints suffice for the prefix. -/
 private theorem finite_moment_caps :
-    let M := middleMomentPoly HighGaussianKernel.k186.ratProfile (9 / 4) 0
+    let M := middleMomentPoly KernelId.k186.ratProfile (9 / 4) 0
     (5500 : ℝ) ≤ (M.eval 0 : ℚ) ∧ (M.eval 35 : ℚ) ≤ (74 * 10 ^ 36 : ℝ) := by
-  let M := middleMomentPoly HighGaussianKernel.k186.ratProfile (9 / 4) 0
+  let M := middleMomentPoly KernelId.k186.ratProfile (9 / 4) 0
   have hden : 0 < finiteMomentRow.den := by decide +kernel
   have ha := (finiteMomentRow.eval_interval_contains 83 0 1 hden (by decide)).1
   have hb := (finiteMomentRow.eval_interval_contains 83 35 1 hden (by decide)).2
@@ -166,11 +166,9 @@ private theorem finite_moment_exp_le : Real.exp (-(9 / 4 : ℝ) * 35) ≤ 7 / 10
 /-- The rate-nine-quarters prefix convolution at 35 is nonnegative.
 The two signed tails use Horner evaluations of a single verified row. -/
 public theorem k186_gamma_j_prefix_nonneg :
-    0 ≤
-      ∫ t in (0 : ℝ)..35,
-        HighGaussianKernel.k186.realProfile.eval t * Real.exp (-(9 / 4 : ℝ) * t) := by
-  let P := HighGaussianKernel.k186.ratProfile
-  let B := HighGaussianKernel.k186.realProfile
+    0 ≤ ∫ t in (0 : ℝ)..35, KernelId.k186.realProfile.eval t * Real.exp (-(9 / 4 : ℝ) * t) := by
+  let P := KernelId.k186.ratProfile
+  let B := KernelId.k186.realProfile
   let f := fun t : ℝ ↦ B.eval t * Real.exp (-(9 / 4 : ℝ) * t)
   have hf : MeasureTheory.IntegrableOn f (Set.Ioi (0 : ℝ)) := by
     apply

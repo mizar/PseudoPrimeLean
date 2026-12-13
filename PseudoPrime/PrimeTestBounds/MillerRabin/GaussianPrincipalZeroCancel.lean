@@ -134,7 +134,7 @@ public theorem principal_cancelled_hasSum (B : Polynomial ℝ) (hRH : RiemannHyp
 
 /-- The high-kernel zero coefficient cancels its second-derivative moments.
 The result uses the original profile moment at zero and five and the middle value. -/
-public theorem high_principal_coeff_cancel (K : HighGaussianKernel) {ρ : ℂ}
+public theorem high_principal_coeff_cancel (K : KernelId) {ρ : ℂ}
     (hz : riemannZeta ρ = 0 ∧ 0 ≤ ρ.re) (hρ : ρ ≠ 0) :
     let d := (K.pole : ℝ) - 1 / 2
     let B := K.realProfile
@@ -161,8 +161,8 @@ public theorem high_principal_coeff_cancel (K : HighGaussianKernel) {ρ : ℂ}
 
 /-- The centered coefficient in the form of H24 uses a first-derivative moment
 at the middle endpoint and the full moment at the upper endpoint. -/
-public theorem high_principal_coeff_first (K : HighGaussianKernel) {ρ : ℂ}
-    (hz : riemannZeta ρ = 0 ∧ 0 ≤ ρ.re) (hρ : ρ ≠ 0) :
+public theorem high_principal_coeff_first (K : KernelId) {ρ : ℂ} (hz : riemannZeta ρ = 0 ∧ 0 ≤ ρ.re)
+    (hρ : ρ ≠ 0) :
     let d := (K.pole : ℝ) - 1 / 2
     let B := K.realProfile
     let s := (d : ℂ) + ρ

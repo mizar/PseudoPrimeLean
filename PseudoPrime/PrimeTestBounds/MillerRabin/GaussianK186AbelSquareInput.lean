@@ -30,7 +30,7 @@ public noncomputable def k186AbelRat : Polynomial ℚ :=
 
 /-- The cached row represents the twice-applied operator (9/4 - \partial). -/
 public theorem k186_abel_rat_eq :
-    let B := HighGaussianKernel.k186.ratProfile
+    let B := KernelId.k186.ratProfile
     k186AbelRat =
       Polynomial.C ((9 / 4 : ℚ) ^ 2) * B - Polynomial.C (2 * (9 / 4 : ℚ)) * B.derivative +
         B.derivative.derivative := by

@@ -19,8 +19,8 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Integrals of the balanced components recombine into the mass function
 as long as the weight is integrable against each component on the line. -/
-private theorem fold_mass_integrals (K : HighGaussianKernel) (r : ℝ → ℂ)
-    (hl : ∀ t, -(K.pole : ℝ) < (r t).re) (hr : ∀ t, (r t).re < (K.pole : ℝ)) (g : ℝ → ℂ) :
+private theorem fold_mass_integrals (K : KernelId) (r : ℝ → ℂ) (hl : ∀ t, -(K.pole : ℝ) < (r t).re)
+    (hr : ∀ t, (r t).re < (K.pole : ℝ)) (g : ℝ → ℂ) :
     let B := fun j ↦ balancedPoleKernel K.pole (high_gaussian_pole_ge_two K) (K.degree + 1 - j)
     let c := fun j ↦ (K.normalization : ℂ) * ((normSqPolynomial K.pole K.polynomial).coeff j : ℂ)
     (∀ j, MeasureTheory.Integrable (fun t ↦ g t * (B j).function (r t))) →
@@ -35,7 +35,7 @@ private theorem fold_mass_integrals (K : HighGaussianKernel) (r : ℝ → ℂ)
 
 /-- The right Xi contour at unit scale splits the level-one Mangoldt sum into
 the two rational poles and the common even gamma integral. -/
-public theorem high_gaussian_xi_right_split (K : HighGaussianKernel) :
+public theorem high_gaussian_xi_right_split (K : KernelId) :
     let χ₁ := (1 : DirichletCharacter ℂ 1)
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     let d := ((1 / (2 * Real.pi) : ℝ) : ℂ)
@@ -110,10 +110,10 @@ public theorem high_gaussian_xi_right_split (K : HighGaussianKernel) :
 
 /-- For an even primitive nonprincipal character, the right gamma integrals
 cancel in the difference between the Dirichlet and Xi zero masses. -/
-public theorem high_gaussian_mass_gamma_cancel (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hRH : RiemannHypothesis)
-    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (he : χ.Even) {x : ℝ} (hx : 0 < x) :
+public theorem high_gaussian_mass_gamma_cancel (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hRH : RiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1) (he : χ.Even) {x : ℝ}
+    (hx : 0 < x) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     let d := ((1 / (2 * Real.pi) : ℝ) : ℂ)

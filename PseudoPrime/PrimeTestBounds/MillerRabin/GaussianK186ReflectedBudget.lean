@@ -83,10 +83,9 @@ quarters after the linear input factor is absorbed into the exponential. -/
 theorem k186_reflected_conductor_eq {L : ℝ} (hL : 0 < L) :
     let y := gaussianK186FarScale * L
     let z := 5 + Real.log (y ^ 2)
-    2 * L * Real.exp (-(HighGaussianKernel.k186.pole : ℝ) * z) *
-        HighGaussianKernel.k186.realProfile.eval z =
+    2 * L * Real.exp (-(KernelId.k186.pole : ℝ) * z) * KernelId.k186.realProfile.eval z =
       (2 / gaussianK186FarScale * Real.exp (-(5 / 2 : ℝ))) *
-        (Real.exp (-(9 / 4 : ℝ) * z) * HighGaussianKernel.k186.realProfile.eval z) := by
+        (Real.exp (-(9 / 4 : ℝ) * z) * KernelId.k186.realProfile.eval z) := by
   intro y z
   have hρ : 0 < gaussianK186FarScale := by norm_num only [gaussianK186FarScale]
   have hy : 0 < y := mul_pos hρ hL
@@ -98,14 +97,14 @@ theorem k186_reflected_conductor_eq {L : ℝ} (hL : 0 < L) :
     change L = gaussianK186FarScale * L / gaussianK186FarScale
     rw [mul_comm gaussianK186FarScale L, mul_div_cancel_right₀ _ hρ.ne']
   rw [hl]
-  norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+  norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
   have hs :
     Real.exp ((z - 5) / 2) * Real.exp (-(11 / 4 : ℝ) * z) =
       Real.exp (-(5 / 2 : ℝ)) * Real.exp (-(9 / 4 : ℝ) * z) := by
     rw [← Real.exp_add, ← Real.exp_add]
     congr 1
     ring
-  linear_combination (2 / gaussianK186FarScale * HighGaussianKernel.k186.realProfile.eval z) * hs
+  linear_combination (2 / gaussianK186FarScale * KernelId.k186.realProfile.eval z) * hs
 
 /-- The negative-profile contribution to reflection is part of the exponentially
 damped H30 charge. -/
@@ -126,7 +125,7 @@ private theorem k186_reflected_negative_le_h30 (z : ℝ) :
     12 * ((13 / 4 : ℝ) * highNegativeMoment .k186 0 + highNegativeMoment .k186 1) ≤
       highH30Charge .k186 := by
     unfold highH30Charge
-    norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+    norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
     linarith only [hJ 0, hJ 1, hJ 2]
   rw [mul_comm (12 : ℝ) (Real.exp (-z / 2)), mul_assoc]
   exact mul_le_mul_of_nonneg_left hc (Real.exp_nonneg _)
@@ -153,7 +152,7 @@ theorem k186_far_reflected_negative_le {z : ℝ} (hz : 58 ≤ z) (hH : highH30Ch
 /-- The fixed far conductor cap reads only the positive coefficients of the
 K186 profile shifted to 58, with the rational monomial weights. -/
 noncomputable def k186FarConductorCap : ℝ :=
-  let P := HighGaussianKernel.k186.realProfile.comp (Polynomial.X + Polynomial.C 58)
+  let P := KernelId.k186.realProfile.comp (Polynomial.X + Polynomial.C 58)
   (2 / gaussianK186FarScale * Real.exp (-(5 / 2 : ℝ))) *
     (Real.exp (-(9 / 4 : ℝ) * 58) *
       ∑ i ∈ Finset.range (P.natDegree + 1), max 0 (P.coeff i) * ((3 / 8 : ℝ) * i / (9 / 4)) ^ i)
@@ -161,8 +160,7 @@ noncomputable def k186FarConductorCap : ℝ :=
 /-- One fixed coefficient sum controls the entire far conductor reflection. -/
 theorem k186_far_conductor_le {L : ℝ} (hL : 10 ^ 12 ≤ L) :
     let z := 5 + Real.log ((gaussianK186FarScale * L) ^ 2)
-    2 * L * Real.exp (-(HighGaussianKernel.k186.pole : ℝ) * z) *
-        HighGaussianKernel.k186.realProfile.eval z ≤
+    2 * L * Real.exp (-(KernelId.k186.pole : ℝ) * z) * KernelId.k186.realProfile.eval z ≤
       k186FarConductorCap := by
   intro z
   have hlog := Real.log_le_log (Real.exp_pos 53) (k186_far_tail_anchor hL)
@@ -174,17 +172,14 @@ theorem k186_far_conductor_le {L : ℝ} (hL : 10 ^ 12 ≤ L) :
   rw [k186_reflected_conductor_eq hpos]
   exact
     mul_le_mul_of_nonneg_left
-      (decay_poly_le_shifted HighGaussianKernel.k186.realProfile
-        (by norm_num only : (0 : ℝ) < 9 / 4) hz)
+      (decay_poly_le_shifted KernelId.k186.realProfile (by norm_num only : (0 : ℝ) < 9 / 4) hz)
       (mul_nonneg (by norm_num only [gaussianK186FarScale]) (Real.exp_pos _).le)
 
 /-- The certified K186 conductor coefficient sum gives a far conductor
 budget of 200 for every input at or beyond the far anchor. -/
 theorem k186_far_conductor_le_200 {L : ℝ} (hL : 10 ^ 12 ≤ L) :
     let z := 5 + Real.log ((gaussianK186FarScale * L) ^ 2)
-    2 * L * Real.exp (-(HighGaussianKernel.k186.pole : ℝ) * z) *
-        HighGaussianKernel.k186.realProfile.eval z ≤
-      200 := by
+    2 * L * Real.exp (-(KernelId.k186.pole : ℝ) * z) * KernelId.k186.realProfile.eval z ≤ 200 := by
   refine (k186_far_conductor_le hL).trans ?_
   have hw (i : ℕ) : (3 / 8 : ℝ) * (i : ℝ) / (9 / 4) = (i : ℝ) / 6 := by ring
   unfold k186FarConductorCap
@@ -195,8 +190,8 @@ theorem k186_far_conductor_le_200 {L : ℝ} (hL : 10 ^ 12 ≤ L) :
 /-- The two signed reflected moments form one polynomial, whose evaluation
 can be shared across the far comparison. -/
 noncomputable def k186ReflectedMoment : Polynomial ℝ :=
-  Polynomial.C (13 / 4) * eulerMomentPoly HighGaussianKernel.k186.realProfile (9 / 4) +
-    eulerMomentPoly HighGaussianKernel.k186.realProfile.derivative (9 / 4)
+  Polynomial.C (13 / 4) * eulerMomentPoly KernelId.k186.realProfile (9 / 4) +
+    eulerMomentPoly KernelId.k186.realProfile.derivative (9 / 4)
 
 /-- Recombine the two signed moments without the negative-profile charge. -/
 theorem k186_reflected_moment_eval (z : ℝ) :
@@ -204,7 +199,7 @@ theorem k186_reflected_moment_eval (z : ℝ) :
       (13 / 4 : ℝ) * highSignedMoment .k186 0 z + highSignedMoment .k186 1 z := by
   simp only [k186ReflectedMoment, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
     euler_moment_poly_eval, eulerPolyMoment, highSignedMoment, Function.iterate_zero,
-    Function.iterate_one, id_eq, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+    Function.iterate_one, id_eq, KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
   rw [show (11 / 4 : ℝ) - 1 / 2 = 9 / 4 by norm_num only]
 
 /-- At any finite cutoff, the reflected budget is bounded by the signed
@@ -214,7 +209,7 @@ theorem k186_reflected_le_moment {C : ℝ} (z : ℝ) (hC : highH30Charge .k186 �
       6 * Real.exp (-(11 / 4 : ℝ) * z) * k186ReflectedMoment.eval z + Real.exp (-z / 2) * C := by
   have h :=
     (k186_reflected_negative_le_h30 z).trans (mul_le_mul_of_nonneg_left hC (Real.exp_nonneg _))
-  simp only [highReflectedBudget, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat,
+  simp only [highReflectedBudget, KernelId.pole, Rat.cast_div, Rat.cast_ofNat,
     show (11 / 4 : ℝ) + 1 / 2 = 13 / 4 by norm_num only, k186_reflected_moment_eval]
   exact add_le_add_right h _
 
@@ -238,7 +233,7 @@ private theorem k186_far_reflected_le_of_negative {z C : ℝ} (hz : 58 ≤ z)
   have hw (i : ℕ) : (3 / 8 : ℝ) * (i : ℝ) / (11 / 4) = (3 / 22 : ℝ) * i := by ring
   simp only [hw] at hm
   have hc := mul_le_mul_of_nonneg_left hm (by norm_num only : (0 : ℝ) ≤ 6)
-  simp only [highReflectedBudget, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat,
+  simp only [highReflectedBudget, KernelId.pole, Rat.cast_div, Rat.cast_ofNat,
     show (11 / 4 : ℝ) + 1 / 2 = 13 / 4 by norm_num only, ← k186_reflected_moment_eval, mul_assoc]
   exact add_le_add hc (by simpa only [mul_assoc] using hn)
 
@@ -251,8 +246,8 @@ theorem k186_far_reflected_le {z : ℝ} (hz : 58 ≤ z) (hH : highH30Charge .k18
 by taking one moment of the rate-weighted input plus its derivative. -/
 theorem k186_reflected_moment_shift :
     k186ReflectedMoment.comp (Polynomial.X + Polynomial.C 58) =
-      middleReflectionPoly HighGaussianKernel.k186.realProfile (13 / 4) 58 := by
-  let B := HighGaussianKernel.k186.realProfile
+      middleReflectionPoly KernelId.k186.realProfile (13 / 4) 58 := by
+  let B := KernelId.k186.realProfile
   let U := Polynomial.C (13 / 4 : ℝ) * B + B.derivative
   have hd : B.derivative.natDegree ≤ B.natDegree :=
     (Polynomial.natDegree_derivative_le B).trans (Nat.sub_le _ _)
@@ -267,8 +262,8 @@ theorem k186_reflected_moment_shift :
   have heMom (j : ℕ) :
     highSignedMoment .k186 j (t + 58) =
       eulerPolyMoment ((Polynomial.derivative^[j]) B) (t + 58) (9 / 4) := by
-    simp only [highSignedMoment, eulerPolyMoment, B, HighGaussianKernel.pole, Rat.cast_div,
-      Rat.cast_ofNat, show (11 / 4 : ℝ) - 1 / 2 = 9 / 4 by norm_num only]
+    simp only [highSignedMoment, eulerPolyMoment, B, KernelId.pole, Rat.cast_div, Rat.cast_ofNat,
+      show (11 / 4 : ℝ) - 1 / 2 = 9 / 4 by norm_num only]
   rw [heMom, heMom, Function.iterate_zero, Function.iterate_one, id_eq]
   have hr : (13 / 4 : ℝ) - 1 = 9 / 4 := by norm_num only
   have he : (middleReflectionPoly B (13 / 4) 58).eval t = eulerPolyMoment U (t + 58) (9 / 4) := by
@@ -325,7 +320,7 @@ theorem uniform_k186_far_of_reflected_caps {n : ℕ} {α : ℝ} (hn : 1 < n) (ho
     (hH : highH30Charge .k186 ≤ 78548)
     (hc :
       let y := gaussianK186FarScale * Real.log n
-      3 * highCommonContour .k186 (y ^ 2) - 94173 / 1250 + 3 * HighGaussianKernel.k186.xiMass.re +
+      3 * highCommonContour .k186 (y ^ 2) - 94173 / 1250 + 3 * KernelId.k186.xiMass.re +
           2 / 10 ^ 6 +
           1 / 10 ^ 8 ≤
         61 / 1000 * Real.log y ^ 2 + 300) :

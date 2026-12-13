@@ -20,7 +20,7 @@ P>=2 and a negative comparison at 4n give an odd n-coprime negative Jacobi prime
 Insert proved unequal rates and compensated excesses into the coupled witness theorem.
 No local-cost or untapered-budget assumptions remain in this statement. -/
 theorem exists_prime_neg_one_of_compensated_rates {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 64 ≤ x) {P : ℕ}
     (hP : 2 ≤ P)
     (hsep :
@@ -52,7 +52,7 @@ theorem exists_prime_neg_one_of_compensated_rates {n : ℕ} {hn : Odd n} {hns : 
 odd-prime Jacobi witness is at most x. Apply leastness to the constructed prime.
 This exposes the local-hypothesis-free criterion to pointwise witness bounds. -/
 theorem primeNegOneWitness_le_of_compensated_rates {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 64 ≤ x) {P : ℕ}
     (hP : 2 ≤ P)
     (hsep :
@@ -81,8 +81,7 @@ theorem QNegOne_le_of_compensated_rates {B : ℕ}
   apply QNegOne_cast_le_of_forall (zero_lt_one.trans hx1).le
   intro n hn
   have ha := NumberTheory.mem_admissibleFinset_iff.mp hn
-  obtain ⟨bridge⟩ :=
-    NumberTheory.exists_jacobiCharacterArithmeticData ha.odd.pos ha.odd ha.not_isSquare
+  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterData ha.odd.pos ha.odd ha.not_isSquare
   have hm :=
     LLS.PaperStatements.oddEndpointTwoCostLimit_mono_level (x := x) (Y := x) (c := 0) (D := 0)
       (Nat.mul_pos (by norm_num only : (0 : ℕ) < 4) ha.odd.pos) (Nat.mul_le_mul_left 4 ha.le) hx1.le

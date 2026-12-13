@@ -215,7 +215,7 @@ theorem fourPole_emptyEulerBudget_le {q : ℕ} (χ : DirichletCharacter ℂ q) :
 odd prime at most x with Jacobi symbol −1. The signed empty-prefix Euler
 estimate gives the additive contribution 11 after the character error. -/
 theorem fourPole_exists_jacobi_scalar_eleven {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 2 ≤ x)
     (hgap :
       (2501 / 10000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor + 11 +
@@ -239,7 +239,7 @@ theorem fourPole_exists_jacobi_scalar_eleven {n : ℕ} {hn : Odd n} {hns : ¬IsS
 and ambient logarithmic local-cost cap produces a negative Jacobi odd-prime witness.
 Use the empty Euler prefixes and insert both proved scalar budget bounds. -/
 theorem fourPole_exists_jacobi_scalar {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 2 ≤ x)
     (hgap :
       (2501 / 10000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor + 1003 +

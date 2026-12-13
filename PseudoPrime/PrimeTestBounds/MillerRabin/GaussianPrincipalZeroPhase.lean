@@ -82,8 +82,8 @@ private theorem principal_zero_coeff_scale (Q : ℝ → ℝ) (hRH : RiemannHypot
 
 /-- The high-kernel principal zero sum is a cutoff-power series with coefficients
 given by the unscaled centered complex integrals. -/
-public theorem high_principal_coeff_hasSum (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    {X : ℝ} (hX : 0 < X) :
+public theorem high_principal_coeff_hasSum (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
+    (hX : 0 < X) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)
     let F := fun u : ℝ ↦ u * deriv W u
@@ -147,8 +147,8 @@ public theorem principal_phase_hasSum (Q : ℝ → ℝ) (edge : ℝ) (hRH : Riem
 
 /-- On RH, the normalized high principal zero sum is the series of unit phases
 times cutoff-independent coefficients. -/
-public theorem high_principal_phase_hasSum (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    {X : ℝ} (hX : 0 < X) :
+public theorem high_principal_phase_hasSum (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
+    (hX : 0 < X) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)
     let F := fun u : ℝ ↦ u * deriv W u

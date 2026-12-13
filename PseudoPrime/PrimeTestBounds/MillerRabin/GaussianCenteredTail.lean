@@ -19,18 +19,18 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The centered polynomial combines the endpoint and the reflected derivative. -/
 @[expose]
-public noncomputable def highCenteredProfile (K : HighGaussianKernel) : Polynomial ℝ :=
+public noncomputable def highCenteredProfile (K : KernelId) : Polynomial ℝ :=
   Polynomial.C ((K.pole : ℝ) - 1 / 2) * K.realProfile - K.realProfile.derivative
 
 /-- The absolute inverse-power sum for the centered polynomial at height 100. -/
 @[expose]
-public noncomputable def highCenteredMass (K : HighGaussianKernel) : ℝ :=
+public noncomputable def highCenteredMass (K : KernelId) : ℝ :=
   let P := highCenteredProfile K
   ∑ j ∈ Finset.range (P.natDegree + 1), |principalMomentCoeff P 5 j| * (j.factorial : ℝ) / 100 ^ j
 
 /-- The centered prefactor above height 100 includes the compact square just once. -/
 @[expose]
-public noncomputable def highCenteredTail (K : HighGaussianKernel) : ℝ :=
+public noncomputable def highCenteredTail (K : KernelId) : ℝ :=
   (K.normalization : ℝ) * highCompactMass K ^ 2 / 100 ^ 2 +
     4 * Real.exp (-(5 * (K.pole : ℝ))) * highCenteredMass K
 
@@ -42,7 +42,7 @@ private theorem height_le_shift_norm (a t : ℝ) : t ≤ ‖(a : ℂ) + Complex.
   exact (le_abs_self t).trans h
 
 /-- The grouped coefficients give an inverse-square bound at each height above 100. -/
-public theorem high_centered_tail_le (K : HighGaussianKernel) {t : ℝ} (ht : 100 < t) :
+public theorem high_centered_tail_le (K : KernelId) {t : ℝ} (ht : 100 < t) :
     ‖highPrincipalMultiplier K t‖ ≤ highCenteredTail K / t ^ 2 := by
   have ht0 := (by norm_num only : (0 : ℝ) < 100).trans ht
   have h₂ : (100 : ℝ) ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ (by norm_num only) ht.le 2
@@ -101,18 +101,18 @@ private theorem centered_mass_pad (P : Polynomial ℝ) (w : ℕ → ℝ) {n : �
   simp only [hc, abs_zero, zero_mul]
 
 /-- The centered polynomial before embedding its coefficients into the reals. -/
-private noncomputable def highCenteredRatPoly (K : HighGaussianKernel) : Polynomial ℚ :=
+private noncomputable def highCenteredRatPoly (K : KernelId) : Polynomial ℚ :=
   Polynomial.C (K.pole - 1 / 2) * highRatProfile K - (highRatProfile K).derivative
 
 /-- Mapping the rational centered polynomial gives the real one with the same support. -/
-private theorem high_centered_rat_map (K : HighGaussianKernel) :
+private theorem high_centered_rat_map (K : KernelId) :
     (highCenteredRatPoly K).map (Rat.castHom ℝ) = highCenteredProfile K := by
   simp only [highCenteredRatPoly, highCenteredProfile, Polynomial.map_sub, Polynomial.map_mul,
     Polynomial.map_C, ← Polynomial.derivative_map, high_rat_profile_map, Rat.coe_castHom,
     Rat.cast_sub, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat]
 
 /-- Neither centering term exceeds the original degree cap. -/
-private theorem high_centered_rat_degree (K : HighGaussianKernel) :
+private theorem high_centered_rat_degree (K : KernelId) :
     (highCenteredRatPoly K).natDegree ≤ 2 * K.degree + 3 := by
   unfold highCenteredRatPoly
   exact
@@ -122,7 +122,7 @@ private theorem high_centered_rat_degree (K : HighGaussianKernel) :
           ((Nat.sub_le _ _).trans (high_rat_profile_degree K))))
 
 /-- The rational absolute inverse-power sum, with zero padding up to the degree cap. -/
-private noncomputable def highCenteredMassRat (K : HighGaussianKernel) : ℚ :=
+private noncomputable def highCenteredMassRat (K : KernelId) : ℚ :=
   let n := 2 * K.degree + 3
   let P := highCenteredRatPoly K
   ∑ j ∈ Finset.range (n + 1),
@@ -130,7 +130,7 @@ private noncomputable def highCenteredMassRat (K : HighGaussianKernel) : ℚ :=
       100 ^ j
 
 /-- The rational mass has exactly the same value as the real grouped mass. -/
-private theorem high_centered_mass_rat_eq (K : HighGaussianKernel) :
+private theorem high_centered_mass_rat_eq (K : KernelId) :
     highCenteredMass K = (highCenteredMassRat K : ℝ) := by
   have hd : (highCenteredProfile K).natDegree ≤ 2 * K.degree + 3 := by
     rw [← high_centered_rat_map]
@@ -143,12 +143,12 @@ private theorem high_centered_mass_rat_eq (K : HighGaussianKernel) :
     Rat.coe_castHom, div_eq_mul_inv, mul_assoc]
 
 /-- Rational upper evaluation of the centered tail prefactor. -/
-public noncomputable def highCenteredTailRat (K : HighGaussianKernel) (m : ℕ) : ℚ :=
+public noncomputable def highCenteredTailRat (K : KernelId) (m : ℕ) : ℚ :=
   K.normalization * (highCompactRat K).1 ^ 2 / 100 ^ 2 +
     4 * headExpUpper (K.pole * 5) m * highCenteredMassRat K
 
 /-- The finite rational charge bounds the centered analytic tail. -/
-public theorem high_centered_tail_rat_le (K : HighGaussianKernel) (m : ℕ) :
+public theorem high_centered_tail_rat_le (K : KernelId) (m : ℕ) :
     highCenteredTail K ≤ (highCenteredTailRat K m : ℝ) := by
   have ha := (by norm_num only : (0 : ℝ) < 1 / 2).trans (high_gaussian_pole_gt K)
   have h :=
@@ -171,13 +171,13 @@ private def centeredCoeff (d : ℚ) (b : ℕ → ℚ) (j : ℕ) : ℚ :=
   d * b j - b (j + 1) * (j + 1 : ℕ)
 
 /-- The executable centered coefficient agrees with the polynomial definition. -/
-private theorem centered_coeff_eq (K : HighGaussianKernel) (j : ℕ) :
+private theorem centered_coeff_eq (K : KernelId) (j : ℕ) :
     (highCenteredRatPoly K).coeff j = centeredCoeff (K.pole - 1 / 2) (highProfileCoeff K) j := by
   simp only [highCenteredRatPoly, centeredCoeff, Polynomial.coeff_sub, Polynomial.coeff_C_mul,
     Polynomial.coeff_derivative, high_profile_coeff_eq, Nat.cast_add, Nat.cast_one]
 
 /-- Evaluate a weighted sum of translated coefficients using integer dot products. -/
-private def centeredWeightFast (K : HighGaussianKernel) (w : ℕ → ℚ) : ℚ :=
+private def centeredWeightFast (K : KernelId) (w : ℕ → ℚ) : ℚ :=
   let n := 2 * K.degree + 3
   let compact := headCoeffCache (2 * K.degree + 1) (headCompactCoeff K)
   let profile := headCoeffCache (n + 2) (highProfileFrom K compact)
@@ -187,7 +187,7 @@ private def centeredWeightFast (K : HighGaussianKernel) (w : ℕ → ℚ) : ℚ 
   ∑ j : Fin (n + 1), |row[j.val]?.getD 0| * w j
 
 /-- The weighted executable sum agrees with the padded coefficient formula. -/
-private theorem centered_weight_fast_eq (K : HighGaussianKernel) (w : ℕ → ℚ) :
+private theorem centered_weight_fast_eq (K : KernelId) (w : ℕ → ℚ) :
     let n := 2 * K.degree + 3
     centeredWeightFast K w =
       ∑ j ∈ Finset.range (n + 1),
@@ -199,32 +199,32 @@ private theorem centered_weight_fast_eq (K : HighGaussianKernel) (w : ℕ → �
     ← Fin.sum_univ_eq_sum_range]
 
 /-- The executable sum specializes to the inverse-power weights at height 100. -/
-private def centeredMassFast (K : HighGaussianKernel) : ℚ :=
+private def centeredMassFast (K : KernelId) : ℚ :=
   centeredWeightFast K (fun j ↦ (j.factorial : ℚ) / 100 ^ j)
 
 /-- The accelerated sum is the same rational upper bound. -/
-private theorem centered_mass_fast_eq (K : HighGaussianKernel) :
+private theorem centered_mass_fast_eq (K : KernelId) :
     centeredMassFast K = highCenteredMassRat K := by
   simp only [centeredMassFast, centered_weight_fast_eq, highCenteredMassRat, mul_div_assoc]
 
 /-- The executable prefactor consists of the compact square and the centered moment. -/
-private def centeredTailFast (K : HighGaussianKernel) : ℚ :=
+private def centeredTailFast (K : KernelId) : ℚ :=
   K.normalization * (highCompactRat K).1 ^ 2 / 100 ^ 2 +
     4 * headExpUpper (K.pole * 5) 36 * centeredMassFast K
 
 /-- The executable prefactor computes the certified rational expression at Taylor degree 36. -/
-private theorem centered_tail_fast_eq (K : HighGaussianKernel) :
+private theorem centered_tail_fast_eq (K : KernelId) :
     centeredTailFast K = highCenteredTailRat K 36 := by
   simp only [centeredTailFast, highCenteredTailRat, centered_mass_fast_eq]
 
 /-- The centered tail charge is nonnegative. -/
-private theorem high_centered_tail_nonneg (K : HighGaussianKernel) : 0 ≤ highCenteredTail K := by
+private theorem high_centered_tail_nonneg (K : KernelId) : 0 ≤ highCenteredTail K := by
   have h := (norm_nonneg _).trans (high_centered_tail_le K (by norm_num only : (100 : ℝ) < 101))
   have he := mul_nonneg h (by norm_num only : (0 : ℝ) ≤ 101 ^ 2)
   rwa [div_mul_cancel₀ _ (by norm_num only : (101 : ℝ) ^ 2 ≠ 0)] at he
 
 /-- The full series is controlled by the 29 midpoint norms and the centered rational tail. -/
-public theorem high_centered_series_le (K : HighGaussianKernel) (hRH : RiemannHypothesis) (m : ℕ)
+public theorem high_centered_series_le (K : KernelId) (hRH : RiemannHypothesis) (m : ℕ)
     (hc : highPrincipalHeadCap K ≤ (highHeadCapTicks K : ℝ) / 1000) {X : ℝ} (hX : 0 < X) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)

@@ -23,9 +23,9 @@ Claim: conductor, square and dyadic costs fit mu log(4n)+3/4 at that scale.
 Proof: transfer the bridge decomposition and conductor branch to scale-wise absorption.
 Role: remove the old prescribed logarithmic profile from the arithmetic bridge. -/
 theorem gamma_jacobi_square_dyadic_cost_le_of_scale {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (S : Finset ℕ)
-    (hS : S ⊆ n.primeFactors) (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ)
-    (K2 : Finset ℕ) {x : ℝ} (hx : 20000 ≤ x) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (S : Finset ℕ) (hS : S ⊆ n.primeFactors)
+    (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x : ℝ}
+    (hx : 20000 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
         AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2 x ≤
@@ -53,8 +53,8 @@ Claim: all ambient local costs fit the conductor allowance and finite scale dual
 Proof: classify the same input primes by values -1,0,1 and combine signed costs once.
 Role: replace the old n >= 10^100 input gate by a gate on the actual analytic scale. -/
 theorem gamma_jacobi_all_local_cost_le_scale_dual {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (K : ℕ → Finset ℕ)
-    (K2 : Finset ℕ) {x : ℝ} (hx : 20000 ≤ x) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x : ℝ}
+    (hx : 20000 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ n.primeFactors,
           AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
@@ -97,7 +97,7 @@ theorem gamma_joint_prefix_le_factor_free_budget {n : ℕ} (hn : Odd n) (hns : �
     {L b x : ℝ} (hlog : Real.log n ≤ L) (hx : 20000 ≤ x) :
     gammaJointPrefixLocalBudget (NumberTheory.complexQuadraticCharacter n hn) b x ≤
       gammaFactorFreeJointBudget L b x := by
-  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData hn.pos hn hns
+  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterData hn.pos hn hns
   let K := AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b
   have hl := gamma_jacobi_all_local_cost_le_scale_dual bridge K (K 2) hx
   have he : bridge.character = (NumberTheory.complexQuadraticCharacter n hn).primitiveCharacter :=
@@ -162,7 +162,7 @@ theorem gammaJointPrefix_factorFree_smallScale {n : ℕ} (hn : Odd n) (hns : ¬I
     (hlog : Real.log n ≤ L) (hx : 4096 ≤ x) :
     gammaJointPrefixLocalBudget (NumberTheory.complexQuadraticCharacter n hn) b x ≤
       gammaFactorFreeJointBudget L b x + 7 / 60 := by
-  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData hn.pos hn hns
+  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterData hn.pos hn hns
   let K := AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b
   have hl := gamma_jacobi_all_local_small_scale bridge K hx
   have he : bridge.character = (NumberTheory.complexQuadraticCharacter n hn).primitiveCharacter :=

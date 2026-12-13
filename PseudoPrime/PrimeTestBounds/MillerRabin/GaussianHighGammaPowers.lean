@@ -21,7 +21,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Rational lower and upper endpoints for the H33 coefficient at order
 `j + 1`. The alternating forward sign is handled before adding the reflected bound. -/
-def highGammaHigherBounds (K : HighGaussianKernel) (j N : ℕ) : ℚ × ℚ :=
+def highGammaHigherBounds (K : KernelId) (j N : ℕ) : ℚ × ℚ :=
   let F := gammaPolePowerBounds (9 / 2 - K.pole) j N
   let R := gammaPolePowerBounds (K.pole + 1 / 2) j N
   let p := (-1 : ℚ) ^ (j + 1)
@@ -29,11 +29,11 @@ def highGammaHigherBounds (K : HighGaussianKernel) (j N : ℕ) : ℚ × ℚ :=
 
 /-- Both high kernels satisfy the rational enclosures for every positive
 derivative order. The integral test controls the infinite remainder uniformly in the order. -/
-theorem high_gamma_higher_bounds (K : HighGaussianKernel) (j N : ℕ) :
+theorem high_gamma_higher_bounds (K : KernelId) (j N : ℕ) :
     ((highGammaHigherBounds K j N).1 : ℝ) ≤ highGammaCoeff K (j + 1) ∧
       highGammaCoeff K (j + 1) ≤ ((highGammaHigherBounds K j N).2 : ℝ) := by
-  have hf : 0 < (9 / 2 - K.pole : ℚ) := by cases K <;> norm_num only [HighGaussianKernel.pole]
-  have hr : 0 < (K.pole + 1 / 2 : ℚ) := by cases K <;> norm_num only [HighGaussianKernel.pole]
+  have hf : 0 < (9 / 2 - K.pole : ℚ) := by cases K <;> norm_num only [KernelId.pole]
+  have hr : 0 < (K.pole + 1 / 2 : ℚ) := by cases K <;> norm_num only [KernelId.pole]
   obtain ⟨hf₀, hf₁⟩ := gamma_pole_power_bounds_cast hf j N
   obtain ⟨hr₀, hr₁⟩ := gamma_pole_power_bounds_cast hr j N
   let p := (-1 : ℝ) ^ (j + 1)
@@ -54,15 +54,15 @@ theorem high_gamma_higher_bounds (K : HighGaussianKernel) (j N : ℕ) :
           hr₀⟩
 
 /-- The integer endpoints for a positive-order gamma coefficient of a high kernel. -/
-def highGammaHigherGrid (K : HighGaussianKernel) (j N D : ℕ) : ℤ × ℤ :=
+def highGammaHigherGrid (K : KernelId) (j N D : ℕ) : ℤ × ℤ :=
   gammaHigherGrid K.pole j N D
 
 /-- The shared grid enclosure bounds the high kernel's positive-order coefficient. -/
-theorem high_gamma_higher_grid (K : HighGaussianKernel) (j N D : ℕ) (hD : 0 < D) :
+theorem high_gamma_higher_grid (K : KernelId) (j N D : ℕ) (hD : 0 < D) :
     (↑(highGammaHigherGrid K j N D).1 : ℝ) / D ≤ highGammaCoeff K (j + 1) ∧
       highGammaCoeff K (j + 1) ≤ (↑(highGammaHigherGrid K j N D).2 : ℝ) / D := by
-  have ha : -(1 / 2) < K.pole := by cases K <;> norm_num only [HighGaussianKernel.pole]
-  have ha' : K.pole < 9 / 2 := by cases K <;> norm_num only [HighGaussianKernel.pole]
+  have ha : -(1 / 2) < K.pole := by cases K <;> norm_num only [KernelId.pole]
+  have ha' : K.pole < 9 / 2 := by cases K <;> norm_num only [KernelId.pole]
   simpa only [highGammaHigherGrid, gammaHigherCoeff, highGammaCoeff, Rat.cast_sub, Rat.cast_add,
     Rat.cast_one, Rat.cast_div, Rat.cast_ofNat, neg_add, ← sub_eq_add_neg] using
     gamma_higher_grid ha ha' j N D hD

@@ -26,18 +26,16 @@ private def k186HighLower (a w low : ℤ) : Bool :=
 /-- The affine row bound certifies the physical profile on the whole cell. -/
 private theorem k186_high_lower_sound (a w low : ℤ) (hw : 0 < w)
     (h : k186HighLower a w low = true) :
-    ∀ t ∈ Set.Icc (a : ℝ) ((a : ℝ) + (w : ℝ)),
-      (low : ℝ) ≤ HighGaussianKernel.k186.realProfile.eval t := by
+    ∀ t ∈ Set.Icc (a : ℝ) ((a : ℝ) + (w : ℝ)), (low : ℝ) ≤ KernelId.k186.realProfile.eval t := by
   have h₀ : (a : ℚ) < (a : ℚ) + (w : ℚ) := lt_add_of_pos_right _ (Int.cast_pos.mpr hw)
-  have hp : HighGaussianKernel.k186.ratProfile.natDegree ≤ 83 := high_rat_profile_degree .k186
+  have hp : KernelId.k186.ratProfile.natDegree ≤ 83 := high_rat_profile_degree .k186
   have hbase := baseRow.poly_affine 83 a w 1 (by decide +kernel) (by decide)
   rw [base_row_poly] at hbase
   simp only [Int.cast_one, div_one] at hbase
   have hs (j : Fin 84) :
     (low : ℚ) ≤
       Analysis.bernsteinRatCoeff
-        (HighGaussianKernel.k186.ratProfile.comp
-          (Polynomial.C (w : ℚ) * Polynomial.X + Polynomial.C (a : ℚ)))
+        (KernelId.k186.ratProfile.comp (Polynomial.C (w : ℚ) * Polynomial.X + Polynomial.C (a : ℚ)))
         83 j := by
     have hj := of_decide_eq_true (List.all_eq_true.mp h j.val (List.mem_range.mpr j.isLt))
     rw [← hbase, PolyRow.bernstein_num_eq]
@@ -60,7 +58,7 @@ private theorem k186_high_lower_sound (a w low : ℤ) (hw : 0 < w)
 /-- A single sign check covers the first finite high range. Thus the two
 Gamma convolutions can reuse their lower bounds at the left endpoint. -/
 public theorem k186_profile_nonneg_35_57 {t : ℝ} (ht : t ∈ Set.Icc (35 : ℝ) 57) :
-    0 ≤ HighGaussianKernel.k186.realProfile.eval t := by
+    0 ≤ KernelId.k186.realProfile.eval t := by
   have h := k186_high_lower_sound 35 22 0 (by decide) (by decide +kernel)
   simp only [Int.cast_ofNat, Int.cast_zero] at h
   exact h t (by simpa only [show (35 : ℝ) + 22 = 57 by norm_num only] using ht)
@@ -68,7 +66,7 @@ public theorem k186_profile_nonneg_35_57 {t : ℝ} (ht : t ∈ Set.Icc (35 : ℝ
 /-- The entire initial convolution prefix has a single coarse lower bound.
 The factor at the finite high-window entrance makes its charge small. -/
 public theorem k186_profile_lower_to35 {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 35) :
-    -(10 ^ 35 : ℝ) ≤ HighGaussianKernel.k186.realProfile.eval t := by
+    -(10 ^ 35 : ℝ) ≤ KernelId.k186.realProfile.eval t := by
   have h := k186_high_lower_sound 0 35 (-(10 ^ 35)) (by decide) (by decide +kernel)
   simp only [Int.cast_ofNat, Int.cast_zero, Int.cast_neg, Int.cast_pow, zero_add] at h
   exact h t ht
@@ -76,7 +74,7 @@ public theorem k186_profile_lower_to35 {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 3
 /-- Across the final finite sign transitions, one Bernstein row supplies a
 coarse lower bound for the exponentially damped convolution tails. -/
 public theorem k186_profile_lower_57_65 {t : ℝ} (ht : t ∈ Set.Icc (57 : ℝ) 65) :
-    -(10 ^ 61 : ℝ) ≤ HighGaussianKernel.k186.realProfile.eval t := by
+    -(10 ^ 61 : ℝ) ≤ KernelId.k186.realProfile.eval t := by
   have h := k186_high_lower_sound 57 8 (-(10 ^ 61)) (by decide) (by decide +kernel)
   simp only [Int.cast_ofNat, Int.cast_neg, Int.cast_pow,
     show (57 : ℝ) + 8 = 65 by norm_num only] at h

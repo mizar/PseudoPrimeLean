@@ -17,7 +17,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The H34 coefficient bounds sum termwise over all profile derivatives.
 The negative parts of the derivatives account for uncertain signs. -/
-theorem high_gamma_cell_sum_le (K : HighGaussianKernel) (z : ℝ) (N : ℕ) {g l u : ℕ → ℝ}
+theorem high_gamma_cell_sum_le (K : KernelId) (z : ℝ) (N : ℕ) {g l u : ℕ → ℝ}
     (hg : ∀ j ∈ Finset.range N, l j ≤ g j ∧ g j ≤ u j) :
     let B := fun j ↦ ((Polynomial.derivative^[j]) K.realProfile).eval z
     (∑ j ∈ Finset.range N, g j * B j) ≤
@@ -28,10 +28,9 @@ theorem high_gamma_cell_sum_le (K : HighGaussianKernel) (z : ℝ) (N : ℕ) {g l
 /-- Bound the finite-cell H33 expression using H34 for the derivative sum
 and H35 for the two moment deficits. The remaining trivial-zero sum can
 be dropped because its sign is nonnegative. -/
-theorem high_gamma_cell_expression_le (K : HighGaussianKernel) {a z s d M C D : ℝ} (haz : a ≤ z)
-    (hs : 0 ≤ s) (hd : 0 ≤ d) (hM : 0 ≤ M) (hB : ∀ t ∈ Set.Icc a z, -M ≤ K.realProfile.eval t)
-    (hC : 0 ≤ C) (hD : 0 ≤ D) (N : ℕ) {g l u : ℕ → ℝ}
-    (hg : ∀ j ∈ Finset.range N, l j ≤ g j ∧ g j ≤ u j) :
+theorem high_gamma_cell_expression_le (K : KernelId) {a z s d M C D : ℝ} (haz : a ≤ z) (hs : 0 ≤ s)
+    (hd : 0 ≤ d) (hM : 0 ≤ M) (hB : ∀ t ∈ Set.Icc a z, -M ≤ K.realProfile.eval t) (hC : 0 ≤ C)
+    (hD : 0 ≤ D) (N : ℕ) {g l u : ℕ → ℝ} (hg : ∀ j ∈ Finset.range N, l j ≤ g j ∧ g j ≤ u j) :
     let B := fun j ↦ ((Polynomial.derivative^[j]) K.realProfile).eval z
     let I := fun b : ℝ ↦ ∫ t in (0 : ℝ)..b, Real.exp (s * (b - t)) * K.realProfile.eval t
     let J := fun b : ℝ ↦ ∫ t in (0 : ℝ)..b, K.realProfile.eval t * Real.exp (-d * t)
@@ -50,8 +49,7 @@ theorem high_gamma_cell_expression_le (K : HighGaussianKernel) {a z s d M C D : 
 
 /-- For both high-kernel rates, the remaining trivial-zero terms in H33
 are summable at every positive height by geometric comparison. -/
-theorem high_gamma_trivial_tail_summable (K : HighGaussianKernel) {d z : ℝ} (hd : d ≤ 3)
-    (hz : 0 < z) :
+theorem high_gamma_trivial_tail_summable (K : KernelId) {d z : ℝ} (hd : d ≤ 3) (hz : 0 < z) :
     Summable fun k : ℕ ↦
       Real.exp (-((1 / 2 : ℝ) + 2 * (k + 2)) * z) * highProfileLaplace K (d - 2 * (k + 2)) := by
   let A : ℝ := ∑ j ∈ Finset.range (2 * K.degree + 1), |(K.expandedCoeff j : ℝ)|
@@ -84,8 +82,7 @@ theorem high_gamma_trivial_tail_summable (K : HighGaussianKernel) {d z : ℝ} (h
 /-- At a positive rate `s = a - c`, the finite convolution is the
 exponential residue at `c` minus the signed translated moment at `a`.
 This is the cancellation needed for the first trivial zero in H33. -/
-theorem high_gamma_first_pole_cancel (K : HighGaussianKernel) {a c z : ℝ} (hs : 0 < a - c)
-    (hz : 0 ≤ z) :
+theorem high_gamma_first_pole_cancel (K : KernelId) {a c z : ℝ} (hs : 0 < a - c) (hz : 0 ≤ z) :
     let Q := K.realProfile.comp (Polynomial.X + Polynomial.C z)
     Real.exp (-a * z) * (∫ t in (0 : ℝ)..z, Real.exp ((a - c) * (z - t)) * K.realProfile.eval t) =
       Real.exp (-c * z) * highProfileLaplace K (a - c) -
@@ -99,8 +96,7 @@ theorem high_gamma_first_pole_cancel (K : HighGaussianKernel) {a c z : ℝ} (hs 
 
 /-- At rate `d = a - c`, the decaying finite moment is the full transform
 at `c` minus the signed translated contribution at `a`. -/
-theorem high_gamma_decay_pole_cancel (K : HighGaussianKernel) {a c z : ℝ} (hd : 0 < a - c)
-    (hz : 0 ≤ z) :
+theorem high_gamma_decay_pole_cancel (K : KernelId) {a c z : ℝ} (hd : 0 < a - c) (hz : 0 ≤ z) :
     let Q := K.realProfile.comp (Polynomial.X + Polynomial.C z)
     Real.exp (-c * z) * (∫ t in (0 : ℝ)..z, K.realProfile.eval t * Real.exp (-(a - c) * t)) =
       Real.exp (-c * z) * highProfileLaplace K (a - c) -

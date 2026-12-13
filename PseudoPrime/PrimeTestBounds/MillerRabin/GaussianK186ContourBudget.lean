@@ -43,7 +43,7 @@ theorem k186_common_contour_geometric_le {q : ℕ} [NeZero q] {χ : DirichletCha
     change Real.exp (5 + Real.log X - 5) = X
     rw [add_sub_cancel_left, Real.exp_log hX]
   rw [hzX] at h
-  simpa only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat, mul_zero, add_zero,
+  simpa only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat, mul_zero, add_zero,
     k186GammaGeometricPoly, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
     z] using h
 
@@ -73,7 +73,7 @@ term in the far comparison. -/
 private theorem k186_h30_charge_le_coarse : highH30Charge .k186 ≤ 10 ^ 12 := by
   obtain ⟨h₀, h₁, h₂⟩ := k186_coarse_moment_caps
   have h := high_h30_charge_le .k186 h₀ h₁ h₂
-  norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat] at h
+  norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat] at h
   linarith only [h]
 
 /-- Move the certified conductor bound to a quadratic cutoff with coefficient
@@ -81,9 +81,7 @@ at least 0.2499. The same cutoff is obtained from a rescaled input in the
 old comparison, and the ratio of inputs is at most 21/20. -/
 theorem k186_conductor_quadratic_le {c L : ℝ} (hc : 0.245 ≤ c) (hL : 2 * 10 ^ 12 ≤ L) :
     let z := 5 + Real.log (c * L ^ 2)
-    2 * L * Real.exp (-(HighGaussianKernel.k186.pole : ℝ) * z) *
-        HighGaussianKernel.k186.realProfile.eval z ≤
-      210 := by
+    2 * L * Real.exp (-(KernelId.k186.pole : ℝ) * z) * KernelId.k186.realProfile.eval z ≤ 210 := by
   intro z
   let y := Real.sqrt c * L / gaussianK186FarScale
   have hρ : 0 < gaussianK186FarScale := by norm_num only [gaussianK186FarScale]
@@ -259,7 +257,7 @@ theorem k186_forward_le_of_raw {y : ℝ} (hy : 0 < y)
     (hI : Real.exp (5 / 2) * highCompensationMain .k186 ≤ 13765063832627 / 500000000000000000)
     (hV : highCompensationVariation .k186 ≤ 1 / 4)
     (hraw :
-      let K := HighGaussianKernel.k186
+      let K := KernelId.k186
       let M := (middleMomentPoly K.ratProfile (K.pole + 1 / 2) 0).map (Rat.castHom ℝ)
       let z := 5 + Real.log (y ^ 2)
       y * (4 * Real.exp (-55 / 4) * M.eval 5 - Real.exp (5 / 2) * M.eval 0) - (z ^ 2 / 24 + 19800) ≤

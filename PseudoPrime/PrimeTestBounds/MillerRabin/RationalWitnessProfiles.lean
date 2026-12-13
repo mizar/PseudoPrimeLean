@@ -17,19 +17,19 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The pure Miller–Rabin profile has rational tuple (1,0,0) and starting value three.
 Its leading coefficient is positive. This is the finite- and small-input baseline. -/
-def pureLogarithmicProfile : Analysis.RationalLogarithmicProfile :=
+def pureLogarithmicProfile : Analysis.RationalLogProfile :=
   ⟨1, 0, 0, by norm_num only, 3⟩
 
 /-- The retained signed Miller–Rabin tuple is (1,-2,193/40), starting at 3000.
 Its positive leading coefficient and signed correction use the common profile structure.
 It improves the pointwise bound on an interval below 10^100. -/
-def rationalPart2Profile : Analysis.RationalLogarithmicProfile :=
+def rationalPart2Profile : Analysis.RationalLogProfile :=
   ⟨1, -2, 193 / 40, by norm_num only, 3000⟩
 
 /-- A Miller–Rabin profile bound gives a prime rejecting base for every odd
 composite input above the profile's own starting value, under GRH.
 The witness lies through the profile's rational cutoff. Nonunit bases are permitted. -/
-def MillerRabinProfileBound (profile : Analysis.RationalLogarithmicProfile) : Prop :=
+def MillerRabinProfileBound (profile : Analysis.RationalLogProfile) : Prop :=
   ∀ n : ℕ,
     Odd n →
       ¬n.Prime →
@@ -46,7 +46,7 @@ theorem pureLogarithmicProfile_bound : MillerRabinProfileBound pureLogarithmicPr
   have hn1 : 1 < n := (by decide : (1 : ℕ) < 3).trans_le hn
   obtain ⟨p, hp, hb, hf⟩ := exists_prime_millerRabin_witness_le_log_sq hGRH hn1 hnOdd hnComposite
   refine ⟨p, hp, ?_, PrimeTest.not_strongMillerRabinPass_iff.mpr hf⟩
-  simpa only [Analysis.RationalLogarithmicProfile.cutoff, Analysis.logarithmicShiftCutoff,
+  simpa only [Analysis.RationalLogProfile.cutoff, Analysis.logarithmicShiftCutoff,
     Analysis.logarithmicShiftRoot, pureLogarithmicProfile, Rat.cast_one, Rat.cast_zero, zero_mul,
     add_zero, one_mul] using hb
 
@@ -60,7 +60,7 @@ theorem rationalPart2Profile_bound : MillerRabinProfileBound rationalPart2Profil
     exists_prime_witness_le_rationalCutoff_of_large hn1 hnOdd hnComposite hn hGRH
   refine ⟨p, hp, ?_, hf⟩
   have hr := hb.trans (min_le_right _ _)
-  simpa only [Analysis.RationalLogarithmicProfile.cutoff, Analysis.logarithmicShiftCutoff,
+  simpa only [Analysis.RationalLogProfile.cutoff, Analysis.logarithmicShiftCutoff,
     Analysis.logarithmicShiftRoot, Analysis.rationalPart2CutoffRoot, rationalPart2Profile,
     Rat.cast_one, Rat.cast_neg, Rat.cast_ofNat, Rat.cast_div, neg_mul, one_mul,
     sub_eq_add_neg] using hr
@@ -102,7 +102,7 @@ theorem exists_prime_rationalPart2Envelope_GRH {n B : ℕ} (hn : 3000 ≤ n) (hn
 own cutoff for an odd composite above its entrance, under GRH.
 Minimize the unbounded prime-rejection predicate on the natural numbers.
 Minimality compares all rejecting prime bases and retains the pointwise upper bound. -/
-theorem exists_least_prime_witness_of_profile_bound {profile : Analysis.RationalLogarithmicProfile}
+theorem exists_least_prime_witness_of_profile_bound {profile : Analysis.RationalLogProfile}
     (hprofile : MillerRabinProfileBound profile) {n : ℕ} (hnOdd : Odd n) (hnComposite : ¬n.Prime)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hn : profile.startingValue ≤ n) :
@@ -122,7 +122,7 @@ theorem exists_least_prime_witness_of_profile_bound {profile : Analysis.Rational
 /-- The retained Miller–Rabin catalog contains the pure and signed profiles.
 Both have an improvement interval below 10^100 among the prepared candidates.
 The old constant-five tuple and large-start tuples are omitted from this catalog. -/
-def retainedRationalProfiles : List Analysis.RationalLogarithmicProfile :=
+def retainedRationalProfiles : List Analysis.RationalLogProfile :=
   [pureLogarithmicProfile, rationalPart2Profile]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

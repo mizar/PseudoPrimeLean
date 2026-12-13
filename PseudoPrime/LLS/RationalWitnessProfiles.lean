@@ -137,7 +137,7 @@ theorem exists_least_outside_parity3000_GRH {q : ℕ} (hq : 3000 ≤ q) (H : Sub
 /-- The rational tuple (1,42589/7000,77/25) starts at 3000.
 The common profile structure stores its positive leading coefficient and own entrance.
 This is the current uniform-unit-subgroup candidate. -/
-def parityPart1Profile : Analysis.RationalLogarithmicProfile :=
+def parityPart1Profile : Analysis.RationalLogProfile :=
   ⟨1, 42589 / 7000, 77 / 25, by norm_num only, 3000⟩
 
 /-- Under GRH, the parity profile gives a coprime outside prime for every
@@ -147,7 +147,7 @@ theorem parityPart1Profile_bound : UniformSubgroupProfileBound parityPart1Profil
   intro q H hH hGRH hq
   obtain ⟨p, hp, hb⟩ := exists_prime_outside_parity3000_GRH hq H hH hGRH
   refine ⟨p, hp, ?_⟩
-  simpa only [Analysis.RationalLogarithmicProfile.cutoff, Analysis.logarithmicShiftCutoff,
+  simpa only [Analysis.RationalLogProfile.cutoff, Analysis.logarithmicShiftCutoff,
     Analysis.logarithmicShiftRoot, parityPart1Profile, Rat.cast_div, Rat.cast_ofNat, Rat.cast_one,
     one_mul] using hb
 
@@ -183,7 +183,7 @@ theorem exists_prime_outside_parityEnvelope_GRH {q B : ℕ} (hq : 3000 ≤ q) (h
 /-- The retained uniform-unit-subgroup catalog contains the proved Part 1 profile.
 Each retained tuple is eligible and useful below 10^100 among the prepared candidates.
 Dominated tuples and larger-start tuples are omitted from this candidate catalog. -/
-def retainedRationalProfiles : List Analysis.RationalLogarithmicProfile :=
+def retainedRationalProfiles : List Analysis.RationalLogProfile :=
   [parityPart1Profile]
 
 end PseudoPrime.LLS

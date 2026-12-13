@@ -21,7 +21,7 @@ magnitudes obey the negative-support cubic radius, with the factor-detecting
 stop no larger than the pure negative stop. Absorb 27 using the radius bound
 of at least 70. No finite-input verification is used. -/
 theorem classicalSelfridgeD_cubic_negative_support_bound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ((PrimeTest.selfridgeD
               (PrimeTest.firstStopNeOne PrimeTest.isClassicalCandidate n
@@ -54,7 +54,7 @@ the explicit linear envelope for n=s²d. Apply the generic witness transfer and
 absorb 27 using the envelope lower bound. The factor-detecting stop is at most
 the pure negative stop, yielding the stated chain. -/
 theorem classicalSelfridgeD_cubic_linear_bound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ((PrimeTest.selfridgeD
               (PrimeTest.firstStopNeOne PrimeTest.isClassicalCandidate n
@@ -84,7 +84,7 @@ stopping magnitudes are at most (4/3+delta)log n. Compose the linear envelope
 chain with its quantified coefficient estimate. The factor-detecting stop is
 still no larger than the pure negative stop. -/
 theorem classicalSelfridgeD_cubic_linear_coefficient {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {δ : ℝ} (hδ : 0 < δ)
     (hc₁ :
       8 * ((10 / 13 : ℝ) * Real.log ((4 * bridge.squarefreePart : ℕ) : ℝ) + 35) ^ 2 ≤
@@ -116,7 +116,7 @@ theorem classicalSelfridgeD_cubic_linear_coefficient {n : ℕ} {hn : Odd n} {hns
 cubic bounds as the classical scans under GRH for n=s²d. Rewrite both stops
 using their unconditional equality with the classical first stops. -/
 theorem wheel30SelfridgeD_cubic_negative_support_bound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ((PrimeTest.selfridgeD
               (PrimeTest.firstStopNeOne PrimeTest.isWheel30NeOneCandidate n
@@ -146,7 +146,7 @@ theorem wheel30SelfridgeD_cubic_negative_support_bound {n : ℕ} {hn : Odd n} {h
 fixed-squarefree-part linear envelope under GRH. Transfer the proved classical
 chain using the exact unconditional equality of both candidate scans. -/
 theorem wheel30SelfridgeD_cubic_linear_bound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ((PrimeTest.selfridgeD
               (PrimeTest.firstStopNeOne PrimeTest.isWheel30NeOneCandidate n

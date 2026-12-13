@@ -297,14 +297,14 @@ private theorem k186TickRoot :
 /-- In the nonzero shifted coordinate, factor the compact numerator into its leading power
 and the integer coefficient polynomial evaluated at the ratio of the shifted factors. -/
 private theorem tick_eval_factor {x : ℂ} (hx : x ≠ 0) :
-    HighGaussianKernel.k186.polynomial.eval₂ (Rat.castHom ℂ) x =
+    KernelId.k186.polynomial.eval₂ (Rat.castHom ℂ) x =
       (x ^ 40 / (((coefficientTicks .k186).sum : ℤ) : ℂ)) *
         tickPolynomial.eval ((x - 2 * (11 / 4 : ℂ)) / x) := by
-  unfold HighGaussianKernel.polynomial tickPolynomial
+  unfold KernelId.polynomial tickPolynomial
   simp only [Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul, Polynomial.eval₂_C,
     Polynomial.eval₂_pow, Polynomial.eval₂_X, Polynomial.eval₂_sub, Polynomial.eval_finsetSum,
-    Polynomial.eval_monomial, map_div₀, map_intCast, map_mul, map_ofNat, HighGaussianKernel.pole,
-    HighGaussianKernel.degree, Polynomial.eval₂_ofNat, Finset.mul_sum]
+    Polynomial.eval_monomial, map_div₀, map_intCast, map_mul, map_ofNat, KernelId.pole,
+    KernelId.degree, Polynomial.eval₂_ofNat, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j hj
   have hsub : 40 - j + j = 40 := Nat.sub_add_cancel (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
@@ -395,7 +395,7 @@ private theorem poleCoordinateBounds (w : ℂ) (hw : ‖w - toComplexGQ cGQ‖ �
 /-- A root in the ratio coordinate gives a zero of the reflected numerator after the change
 of variable. -/
 private theorem tickReflection {w : ℂ} (hw : w ≠ 1) (hz : tickPolynomial.eval w = 0) :
-    HighGaussianKernel.k186.polynomial.eval₂ (Rat.castHom ℂ) (-poleCoordinate w + 11 / 4) = 0 := by
+    KernelId.k186.polynomial.eval₂ (Rat.castHom ℂ) (-poleCoordinate w + 11 / 4) = 0 := by
   have hw' : w - 1 ≠ 0 := sub_ne_zero.mpr hw
   have h : -poleCoordinate w + 11 / 4 = -(11 / 2) / (w - 1) := by
     unfold poleCoordinate
@@ -452,7 +452,7 @@ private theorem reciprocalNear {w : ℂ} (hw : ‖w - toComplexGQ cGQ‖ ≤ 1 /
 /-- The opposite numerator is nonzero when the integer coefficient polynomial does not vanish
 at the inverse of the reflected ratio coordinate. -/
 private theorem tickOpposite {w : ℂ} (h0 : w ≠ 0) (h1 : w ≠ 1) (hz : tickPolynomial.eval w⁻¹ ≠ 0) :
-    HighGaussianKernel.k186.polynomial.eval₂ (Rat.castHom ℂ) (poleCoordinate w + 11 / 4) ≠ 0 := by
+    KernelId.k186.polynomial.eval₂ (Rat.castHom ℂ) (poleCoordinate w + 11 / 4) ≠ 0 := by
   have h1' : w - 1 ≠ 0 := sub_ne_zero.mpr h1
   have he : poleCoordinate w + 11 / 4 = (11 / 2) * w / (w - 1) := by
     unfold poleCoordinate
@@ -479,8 +479,7 @@ private theorem tick_reflected_simple {w : ℂ} (h1 : w ≠ 1) (hz : tickPolynom
     (hd : tickPolynomial.derivative.eval w ≠ 0) :
     ∃ d : ℂ,
       d ≠ 0 ∧
-        HasDerivAt
-          (fun z : ℂ ↦ HighGaussianKernel.k186.polynomial.eval₂ (Rat.castHom ℂ) (-z + 11 / 4)) d
+        HasDerivAt (fun z : ℂ ↦ KernelId.k186.polynomial.eval₂ (Rat.castHom ℂ) (-z + 11 / 4)) d
           (poleCoordinate w) := by
   let z := poleCoordinate w
   let x := fun t : ℂ ↦ -t + 11 / 4
@@ -540,8 +539,8 @@ private theorem simpleQuotientLimit {f g : ℂ → ℂ} {z d : ℂ} (hf : Contin
       rw [div_div_eq_mul_div, mul_comm (f w) (w - z), mul_div_assoc]
 
 /-- The reflected denominator with nonzero derivative gives a nonzero normalized limit. -/
-private theorem secondKernel_simple_limit (K : HighGaussianKernel) {z d : ℂ}
-    (hplus : z + (K.pole : ℂ) ≠ 0) (hminus : -z + (K.pole : ℂ) ≠ 0)
+private theorem secondKernel_simple_limit (K : KernelId) {z d : ℂ} (hplus : z + (K.pole : ℂ) ≠ 0)
+    (hminus : -z + (K.pole : ℂ) ≠ 0)
     (hpos : K.polynomial.eval₂ (Rat.castHom ℂ) (z + (K.pole : ℂ)) ≠ 0)
     (hneg : K.polynomial.eval₂ (Rat.castHom ℂ) (-z + (K.pole : ℂ)) = 0) (hd : d ≠ 0)
     (hg : HasDerivAt (fun w : ℂ ↦ K.polynomial.eval₂ (Rat.castHom ℂ) (-w + (K.pole : ℂ))) d z) :
@@ -596,8 +595,8 @@ public theorem k186_secondKernel_simple_pole :
       z.re ∈ Set.Ioo (399 / 1000) (401 / 1000) ∧
         z.im ∈ Set.Ioo (809 / 1000) (811 / 1000) ∧
         R ≠ 0 ∧
-        Filter.Tendsto (fun w ↦ (w - z) * HighGaussianKernel.k186.secondKernel w)
-          (nhdsWithin z ({z}ᶜ)) (nhds R) := by
+        Filter.Tendsto (fun w ↦ (w - z) * KernelId.k186.secondKernel w) (nhdsWithin z ({z}ᶜ))
+          (nhds R) := by
   obtain ⟨w, hw, hz, hd⟩ := k186TickRoot
   have hn : ‖w - toComplexGQ cGQ‖ ≤ 1 / 1000000 := by
     simpa only [Metric.mem_closedBall, dist_eq_norm] using hw
@@ -605,9 +604,9 @@ public theorem k186_secondKernel_simple_pole :
   obtain ⟨h0, hinv⟩ := reciprocalNear hn
   obtain ⟨d, hd₀, hdd⟩ := tick_reflected_simple h1 hz hd
   let z := poleCoordinate w
-  have hcast : ((HighGaussianKernel.k186.pole : ℚ) : ℂ) = 11 / 4 := by
-    norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
-  have hplus : z + (HighGaussianKernel.k186.pole : ℂ) ≠ 0 := by
+  have hcast : ((KernelId.k186.pole : ℚ) : ℂ) = 11 / 4 := by
+    norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
+  have hplus : z + (KernelId.k186.pole : ℂ) ≠ 0 := by
     intro e
     have h := congrArg Complex.re e
     rw [hcast, Complex.add_re, Complex.zero_re,
@@ -615,7 +614,7 @@ public theorem k186_secondKernel_simple_pole :
         rw [Complex.ofReal_div, Complex.ofReal_ofNat, Complex.ofReal_ofNat],
       Complex.ofReal_re] at h
     linarith only [h, hlo]
-  have hminus : -z + (HighGaussianKernel.k186.pole : ℂ) ≠ 0 := by
+  have hminus : -z + (KernelId.k186.pole : ℂ) ≠ 0 := by
     intro e
     have h := congrArg Complex.re e
     rw [hcast, Complex.add_re, Complex.neg_re, Complex.zero_re,
@@ -624,7 +623,7 @@ public theorem k186_secondKernel_simple_pole :
       Complex.ofReal_re] at h
     linarith only [h, hhi]
   obtain ⟨R, hR, hlim⟩ :=
-    secondKernel_simple_limit HighGaussianKernel.k186 hplus hminus
+    secondKernel_simple_limit KernelId.k186 hplus hminus
       (by simpa only [hcast] using tickOpposite h0 h1 (tick_near_reciprocal hinv))
       (by simpa only [hcast] using tickReflection h1 hz) hd₀ (by simpa only [hcast] using hdd)
   exact ⟨z, R, ⟨hlo, hhi⟩, ⟨hil, hih⟩, hR, hlim⟩
@@ -636,7 +635,7 @@ public theorem k186_secondKernel_pole_in_rectangle :
     ∃ z : ℂ,
       z.re ∈ Set.Ioo (399 / 1000) (401 / 1000) ∧
         z.im ∈ Set.Ioo (809 / 1000) (811 / 1000) ∧
-        Filter.Tendsto (fun w ↦ ‖HighGaussianKernel.k186.secondKernel w‖) (nhdsWithin z ({z}ᶜ))
+        Filter.Tendsto (fun w ↦ ‖KernelId.k186.secondKernel w‖) (nhdsWithin z ({z}ᶜ))
           Filter.atTop := by
   obtain ⟨w, hw, hz, _⟩ := k186TickRoot
   have hn : ‖w - toComplexGQ cGQ‖ ≤ 1 / 1000000 := by
@@ -654,7 +653,7 @@ public theorem k186_secondKernel_has_pole :
     ∃ z : ℂ,
       0 < z.re ∧
         z.re < 1 / 2 ∧
-        Filter.Tendsto (fun w ↦ ‖HighGaussianKernel.k186.secondKernel w‖) (nhdsWithin z ({z}ᶜ))
+        Filter.Tendsto (fun w ↦ ‖KernelId.k186.secondKernel w‖) (nhdsWithin z ({z}ᶜ))
           Filter.atTop := by
   obtain ⟨z, hRe, _, hp⟩ := k186_secondKernel_pole_in_rectangle
   exact ⟨z, by linarith only [hRe.1], by linarith only [hRe.2], hp⟩
@@ -664,8 +663,7 @@ requiring a uniform bound on this rectangle must avoid the pole or account for i
 public theorem k186_secondKernel_unbounded_rectangle (B : ℝ) :
     ∃ w : ℂ,
       w.re ∈ Set.Ioo (399 / 1000) (401 / 1000) ∧
-        w.im ∈ Set.Ioo (809 / 1000) (811 / 1000) ∧
-        B < ‖HighGaussianKernel.k186.secondKernel w‖ := by
+        w.im ∈ Set.Ioo (809 / 1000) (811 / 1000) ∧ B < ‖KernelId.k186.secondKernel w‖ := by
   obtain ⟨z, hzRe, hzIm, hp⟩ := k186_secondKernel_pole_in_rectangle
   have hre := Complex.continuous_re.continuousAt.eventually_mem (Ioo_mem_nhds hzRe.1 hzRe.2)
   have him := Complex.continuous_im.continuousAt.eventually_mem (Ioo_mem_nhds hzIm.1 hzIm.2)
@@ -684,8 +682,7 @@ public theorem k186_secondKernel_weighted_pole :
         ∀ X : ℝ,
           1 ≤ X →
             ‖R‖ * X ^ (399 / 500 : ℝ) ≤ ‖R * (X : ℂ) ^ (2 * z)‖ ∧
-              Filter.Tendsto
-                (fun w ↦ (w - z) * (HighGaussianKernel.k186.secondKernel w * (X : ℂ) ^ (2 * w)))
+              Filter.Tendsto (fun w ↦ (w - z) * (KernelId.k186.secondKernel w * (X : ℂ) ^ (2 * w)))
                 (nhdsWithin z ({z}ᶜ)) (nhds (R * (X : ℂ) ^ (2 * z))) := by
   obtain ⟨z, R, hRe, hIm, hR, hp⟩ := k186_secondKernel_simple_pole
   refine ⟨z, R, hRe, hIm, hR, ?_⟩

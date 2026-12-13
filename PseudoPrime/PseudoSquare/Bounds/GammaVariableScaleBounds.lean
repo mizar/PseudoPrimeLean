@@ -33,7 +33,7 @@ theorem exists_negOneWitness_of_variable_scale_gap {n Q : ℕ} (hn : Odd n) (hns
           (∑' k : ℕ,
               LLS.PaperStatements.gammaMellinKernel.summand (1 : DirichletCharacter ℂ 1) x k).re) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (99 / 40 : ℝ) * x ∧ jacobiSym n p = -1 := by
-  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData hn.pos hn hns
+  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterData hn.pos hn hns
   have hm : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ 4 * n :=
     Nat.le_of_dvd (Nat.mul_pos (by norm_num only) hn.pos)
       (NumberTheory.complexQuadraticCharacter n hn).conductor_dvd_level

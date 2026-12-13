@@ -31,8 +31,7 @@ replaced by fixed coefficients and polynomial evaluations. -/
 noncomputable def k186FiniteEnvelope (C L x : ℝ) : ℝ :=
   let z := 5 + x
   Real.exp (-(11 / 4 : ℝ) * z) *
-          ((2 * L - 4) * HighGaussianKernel.k186.realProfile.eval z +
-            6 * k186ReflectedMoment.eval z) +
+          ((2 * L - 4) * KernelId.k186.realProfile.eval z + 6 * k186ReflectedMoment.eval z) +
         Real.exp (-z / 2) * C -
       94173 / 1250 +
     3 / 100 +

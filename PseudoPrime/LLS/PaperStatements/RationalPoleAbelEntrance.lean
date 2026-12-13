@@ -116,7 +116,7 @@ common scale above its squared entrance and above the input logarithm.
 Pay the conductor and ambient logarithms, then apply the closed scalar gap and
 actual Jacobi criterion. No former finite entrance or unproved scalar hypothesis remains. -/
 theorem fourPole_abel_jacobi_scale (f : FourPoleAbelRow) {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {L : ℝ}
     (hL : f.rootEntrance ^ 2 ≤ L) (hlog : Real.log n ≤ L) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ f.coefficient * L ^ 2 ∧ jacobiSym n p = -1 := by
@@ -137,7 +137,7 @@ theorem fourPole_abel_scale_witness (f : FourPoleAbelRow) {n : ℕ} (hn : Odd n)
     (hL : f.rootEntrance ^ 2 ≤ L) (hlog : Real.log n ≤ L) :
     ∃ p : ℕ, p ∈ NumberTheory.primeNegOneWitnessSet n ∧ (p : ℝ) ≤ f.coefficient * L ^ 2 := by
   exact
-    Nonempty.elim (NumberTheory.exists_jacobiCharacterArithmeticData hn.pos hn hns) fun bridge ↦
+    Nonempty.elim (NumberTheory.exists_jacobiCharacterData hn.pos hn hns) fun bridge ↦
       Exists.elim (fourPole_abel_jacobi_scale f bridge hGRH hL hlog) fun p hp ↦
         ⟨p, ⟨hp.1, hp.2.1, hp.2.2.2⟩, hp.2.2.1⟩
 

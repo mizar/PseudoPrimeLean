@@ -69,12 +69,11 @@ theorem negative_moment_le_shift_sum (P : Polynomial ℝ) {s l w E : ℝ} {N : �
 at every derivative order. -/
 public theorem k186_negative_moment_cell (j : ℕ) {l w E : ℝ} (hw : 0 ≤ w)
     (hE : Real.exp (-(9 / 4 : ℝ) * l) ≤ E) :
-    let P := (Polynomial.derivative^[j]) HighGaussianKernel.k186.realProfile
+    let P := (Polynomial.derivative^[j]) KernelId.k186.realProfile
     let Q := P.comp (Polynomial.X + Polynomial.C l)
     (∫ t in l..l + w, Real.exp (-(9 / 4 : ℝ) * t) * max 0 (-P.eval t)) ≤
       w * (E * ∑ i ∈ Finset.range 84, max 0 (-Q.coeff i) * w ^ i) := by
-  have hd (k : ℕ) :
-    ((Polynomial.derivative^[k]) HighGaussianKernel.k186.realProfile).natDegree ≤ 83 := by
+  have hd (k : ℕ) : ((Polynomial.derivative^[k]) KernelId.k186.realProfile).natDegree ≤ 83 := by
     induction k with
     | zero =>
       rw [Function.iterate_zero, id_eq, ← high_comp_profile_map]
@@ -98,12 +97,12 @@ cell caps can therefore be summed before applying the H30 formula. -/
 public theorem k186_negative_moment_le_cells (j : ℕ) (C : ℕ → ℝ)
     (hC :
       ∀ i ∈ Finset.range 5,
-        let P := (Polynomial.derivative^[j]) HighGaussianKernel.k186.realProfile
+        let P := (Polynomial.derivative^[j]) KernelId.k186.realProfile
         (∫ t in k186MomentLeft i..k186MomentLeft i + 6,
             Real.exp (-(9 / 4 : ℝ) * t) * max 0 (-P.eval t)) ≤
           C i) :
     highNegativeMoment .k186 j ≤ ∑ i ∈ Finset.range 5, C i := by
-  let P := (Polynomial.derivative^[j]) HighGaussianKernel.k186.realProfile
+  let P := (Polynomial.derivative^[j]) KernelId.k186.realProfile
   let f := fun t : ℝ ↦ Real.exp (-(9 / 4 : ℝ) * t) * max 0 (-P.eval t)
   have hc : Continuous f :=
     (Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
@@ -116,9 +115,9 @@ public theorem k186_negative_moment_le_cells (j : ℕ) (C : ℕ → ℝ)
       k186MomentLeft) (f := f)
       (fun i _ ↦ hc.intervalIntegrable (k186MomentLeft i) (k186MomentLeft (i + 1)))
   have he : highNegativeMoment .k186 j = ∫ t in k186MomentLeft 0..k186MomentLeft 5, f t := by
-    norm_num only [highNegativeMoment, profileCorrectionStart, profileCorrectionEnd,
-      HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat, f, P, k186MomentLeft,
-      Nat.cast_zero, Nat.cast_ofNat]
+    norm_num only [highNegativeMoment, profileCorrectionStart, profileCorrectionEnd, KernelId.pole,
+      Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat, f, P, k186MomentLeft, Nat.cast_zero,
+      Nat.cast_ofNat]
   rw [he, ← hs]
   exact Finset.sum_le_sum fun i hi' ↦ by simpa only [hi, f, P] using hC i hi'
 

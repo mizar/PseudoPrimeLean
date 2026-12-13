@@ -22,7 +22,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The rational polynomial in the unit coordinate of a K186 dyadic cell. -/
 private noncomputable def k186CellPoly (i w : ℕ) : Polynomial ℚ :=
-  HighGaussianKernel.k186.ratProfile.comp
+  KernelId.k186.ratProfile.comp
     (Polynomial.C (logCoordinate w) * Polynomial.X + Polynomial.C (logCoordinate i))
 
 /-- Transfer the certified integer row to the rational cell polynomial. -/
@@ -62,8 +62,7 @@ private theorem k186_cell_main_mean (i w : ℕ) {E : ℚ} (hw : 0 < w)
           ((k186CellScale i w : ℚ) * 84) :
         ℚ) := by
   have h := high_cell_comp_mean_le .k186 (s := 13 / 4) (by norm_num only) (log_coord_pos hw) he
-  have hrate : (HighGaussianKernel.k186.pole + 1 / 2 : ℚ) = 13 / 4 := by
-    norm_num only [HighGaussianKernel.pole]
+  have hrate : (KernelId.k186.pole + 1 / 2 : ℚ) = 13 / 4 := by norm_num only [KernelId.pole]
   dsimp only at h
   change
     _ ≤
@@ -94,7 +93,7 @@ private theorem k186_cell_var_num (i w : ℕ) (j : Fin 84) :
 /-- Integer inequalities at the common scale certify a rectangular
 variation envelope for a dyadic cell. -/
 private theorem k186_cell_var_bound (i w : ℕ) {E M : ℚ} (hw : 0 < w) (hM : 0 ≤ M)
-    (he : Real.exp (-(HighGaussianKernel.k186.pole : ℝ) * (logCoordinate i : ℝ)) ≤ E)
+    (he : Real.exp (-(KernelId.k186.pole : ℝ) * (logCoordinate i : ℝ)) ≤ E)
     (hc :
       ∀ j : Fin 84,
         (compIntVariation (logCoordinate w)⁻¹ (k186ClipNum i w j.val)
@@ -115,14 +114,10 @@ private theorem k186_cell_var_bound (i w : ℕ) {E M : ℚ} (hw : 0 < w) (hM : 0
     intro j
     rw [k186_cell_var_num]
     exact (div_le_iff₀ hd).mpr (hc j)
-  have hrate : HighGaussianKernel.k186.pole - 1 / 2 = (9 / 4 : ℚ) := by
-    norm_num only [HighGaussianKernel.pole]
+  have hrate : KernelId.k186.pole - 1 / 2 = (9 / 4 : ℚ) := by norm_num only [KernelId.pole]
   have h :=
-    high_cell_comp_var_max .k186 (log_coord_pos hw) (by norm_num only [HighGaussianKernel.pole]) hM
-      he
-      (by
-        simpa only [HighGaussianKernel.degree, Nat.reduceMul, Nat.reduceAdd, hrate,
-          k186CellPoly] using hf)
+    high_cell_comp_var_max .k186 (log_coord_pos hw) (by norm_num only [KernelId.pole]) hM he
+      (by simpa only [KernelId.degree, Nat.reduceMul, Nat.reduceAdd, hrate, k186CellPoly] using hf)
   simpa only [Rat.cast_mul] using h
 
 /-- Directed Horner evaluation of the shared K186 Laplace polynomial. -/
@@ -132,12 +127,12 @@ private def k186MomentAt (i : ℕ) : Analysis.IntegerInterval :=
 /-- The certified integer row encloses the Laplace polynomial at a dyadic endpoint. -/
 private theorem k186_moment_at_contains (i : ℕ) :
     (k186MomentAt i).Contains forwardMomentRow.den
-      (((middleMomentPoly HighGaussianKernel.k186.ratProfile (13 / 4) 0).map (Rat.castHom ℝ)).eval
+      (((middleMomentPoly KernelId.k186.ratProfile (13 / 4) 0).map (Rat.castHom ℝ)).eval
         (logCoordinate i : ℝ)) := by
   have h :=
     forwardMomentRow.eval_interval_contains 83 (5 * (i : ℤ)) 524288 (by decide +kernel) (by decide)
   rw [forward_moment_poly] at h
-  norm_num only [HighGaussianKernel.pole, logCoordinate, Rat.cast_div, Rat.cast_mul, Rat.cast_ofNat,
+  norm_num only [KernelId.pole, logCoordinate, Rat.cast_div, Rat.cast_mul, Rat.cast_ofNat,
     Int.cast_mul, Int.cast_ofNat, Int.cast_natCast] at h ⊢
   exact h
 
@@ -188,7 +183,7 @@ private theorem k186_cell_main_neg (i w : ℕ) (hw : 0 < w) (hend : i + w ≤ 52
       (k186NegMainCharge i w : ℝ) := by
   let a := logCoordinate i
   let b := logCoordinate (i + w)
-  let M := middleMomentPoly HighGaussianKernel.k186.ratProfile (13 / 4) 0
+  let M := middleMomentPoly KernelId.k186.ratProfile (13 / 4) 0
   have he : b = a + logCoordinate w := log_coord_add i w
   have hh : b - a = logCoordinate w := by rw [he, add_sub_cancel_left]
   have hab : a < b := he ▸ lt_add_of_pos_right a (log_coord_pos hw)
@@ -204,8 +199,8 @@ private theorem k186_cell_main_neg (i w : ℕ) (hw : 0 < w) (hend : i + w ≤ 52
     high_cell_comp_signed_le .k186 (s := 13 / 4) (a := a) (b := b) (by norm_num only)
       (log_coord_nonneg i) hab
       (fun j hj ↦ by
-        simpa only [hh, k186CellPoly, a, HighGaussianKernel.degree, Nat.reduceMul,
-          Nat.reduceAdd] using hcoeff j hj)
+        simpa only [hh, k186CellPoly, a, KernelId.degree, Nat.reduceMul, Nat.reduceAdd] using
+          hcoeff j hj)
       _ _ _ _ hl hr
   dsimp only at hmain
   rw [hh] at hmain
@@ -216,8 +211,7 @@ private theorem k186_cell_main_neg (i w : ℕ) (hw : 0 < w) (hend : i + w ≤ 52
   rw [Polynomial.eval_map_apply (p := M) (Rat.castHom ℝ) a, Rat.coe_castHom] at ha
   rw [Polynomial.eval_map_apply (p := M) (Rat.castHom ℝ) b, Rat.coe_castHom] at hb
   have hposL (x : ℚ) : 0 ≤ (k186ExpLow x : ℝ) := Rat.cast_nonneg.mpr (le_max_left _ _)
-  have hrates : (HighGaussianKernel.k186.pole + 1 / 2 : ℚ) = 13 / 4 := by
-    norm_num only [HighGaussianKernel.pole]
+  have hrates : (KernelId.k186.pole + 1 / 2 : ℚ) = 13 / 4 := by norm_num only [KernelId.pole]
   have hstart : (a : ℝ) + (logCoordinate w : ℝ) = (b : ℝ) := by rw [he, Rat.cast_add]
   rw [hstart]
   simp only [mainIntegrand, hrates]
@@ -295,9 +289,9 @@ private theorem k186_var_rect_sound (i w M : ℕ) (hw : 0 < w)
   have hq : (0 : ℚ) ≤ (11 / 4) * logCoordinate i :=
     mul_nonneg (by norm_num only) (log_coord_nonneg i)
   have he :
-    Real.exp (-(HighGaussianKernel.k186.pole : ℝ) * (logCoordinate i : ℝ)) ≤
+    Real.exp (-(KernelId.k186.pole : ℝ) * (logCoordinate i : ℝ)) ≤
       (negativeEndpointExpUpper (11 / 4 * logCoordinate i) : ℝ) := by
-    rw [HighGaussianKernel.pole]
+    rw [KernelId.pole]
     simpa only [Rat.cast_mul, neg_mul] using negative_endpoint_exp_upper_valid hq
   apply
     k186_cell_var_bound i w (M := (M : ℚ) / 10 ^ 8) hw
@@ -366,10 +360,9 @@ private theorem k186_cell_zero_caps (i w : ℕ) (hc : k186CompSign i w = true) :
   change Analysis.bernsteinCompensation (k186CellPoly i w) (2 * 40 + 3) = 0 at h
   unfold k186CellPoly at h
   refine ⟨?_, ?_, True.intro⟩
-  · simp only [mainIntegrand, highCellCompensation, HighGaussianKernel.degree, h,
-      Polynomial.eval_zero, mul_zero, intervalIntegral.integral_zero, Int.cast_zero, zero_div,
-      le_refl]
-  · simp only [variationIntegrand, HighGaussianKernel.degree, h, Polynomial.derivative_zero,
+  · simp only [mainIntegrand, highCellCompensation, KernelId.degree, h, Polynomial.eval_zero,
+      mul_zero, intervalIntegral.integral_zero, Int.cast_zero, zero_div, le_refl]
+  · simp only [variationIntegrand, KernelId.degree, h, Polynomial.derivative_zero,
       Polynomial.eval_zero, mul_zero, sub_zero, abs_zero, intervalIntegral.integral_zero,
       Int.cast_zero, zero_div, le_refl]
 

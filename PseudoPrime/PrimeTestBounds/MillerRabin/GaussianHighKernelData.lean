@@ -15,23 +15,23 @@ import Mathlib.Tactic.NormNum
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The two signed kernels used in the manuscript's high-range proof. -/
-public inductive HighGaussianKernel
+public inductive KernelId
   | k186
   | k196
 
 /-- The real location parameter of the kernel's negative pole. -/
 @[expose]
-public def HighGaussianKernel.pole : HighGaussianKernel → ℚ
+public def KernelId.pole : KernelId → ℚ
   | .k186 => 11 / 4
   | .k196 => 13 / 4
 
 /-- The degree parameter of the compact input polynomial. -/
 @[expose]
-public def HighGaussianKernel.degree : HighGaussianKernel → ℕ
+public def KernelId.degree : KernelId → ℕ
   | .k186 => 40
   | .k196 => 56
 
-private def coefficientTicks : HighGaussianKernel → List ℤ
+private def coefficientTicks : KernelId → List ℤ
   | .k186 =>
     [1000000000000, -9098262338414, 34386175178513, -68425063151298, 76106826672554,
       -49663116401988, 27066017006454, -19337660736189, 12138124330042, -11210909615431,
@@ -57,7 +57,7 @@ private def tickGram (v : List ℤ) : ℤ :=
   (v.map fun x ↦ x * x).sum - (v.zipWith (· * ·) v.tail).sum
 
 /-- The sum of the compact input coefficients, in units of one trillionth. -/
-private theorem high_gaussian_tick_sum (K : HighGaussianKernel) :
+private theorem high_gaussian_tick_sum (K : KernelId) :
     (coefficientTicks K).sum =
       match K with
       | .k186 => 813989428426
@@ -65,31 +65,31 @@ private theorem high_gaussian_tick_sum (K : HighGaussianKernel) :
   cases K <;> decide +kernel
 
 /-- The squared norm minus the sum of adjacent products is positive for both kernels. -/
-private theorem tick_gram_pos (K : HighGaussianKernel) : 0 < tickGram (coefficientTicks K) := by
+private theorem tick_gram_pos (K : KernelId) : 0 < tickGram (coefficientTicks K) := by
   cases K <;> decide +kernel
 
 /-- The normalization multiplier from the manuscript's Gram formula.
 The common fixed-point denominator cancels in the ratio. -/
-public def HighGaussianKernel.normalization (K : HighGaussianKernel) : ℚ :=
+public def KernelId.normalization (K : KernelId) : ℚ :=
   let v := coefficientTicks K
   3 * K.pole ^ 3 * (v.sum : ℚ) ^ 2 / (4 * (tickGram v : ℚ))
 
 /-- The normalization multiplier of either high kernel is strictly positive. -/
-public theorem high_gaussian_normalization_pos (K : HighGaussianKernel) : 0 < K.normalization := by
+public theorem high_gaussian_normalization_pos (K : KernelId) : 0 < K.normalization := by
   cases K <;> decide +kernel
 
 /-- The compact polynomial from (H3), written as a sum of products of
 the monomials in the original and translated coordinates. -/
-public noncomputable def HighGaussianKernel.polynomial (K : HighGaussianKernel) : Polynomial ℚ :=
+public noncomputable def KernelId.polynomial (K : KernelId) : Polynomial ℚ :=
   let v := coefficientTicks K
   ∑ j ∈ Finset.range (K.degree + 1),
     Polynomial.C (((v[j]?.getD 0 : ℤ) : ℚ) / (v.sum : ℚ)) * Polynomial.X ^ (K.degree - j) *
       (Polynomial.X - Polynomial.C (2 * K.pole)) ^ j
 
 /-- The compact expression has degree at most the specified degree parameter. -/
-public theorem high_gaussian_polynomial_degree (K : HighGaussianKernel) :
+public theorem high_gaussian_polynomial_degree (K : KernelId) :
     K.polynomial.natDegree ≤ K.degree := by
-  unfold HighGaussianKernel.polynomial
+  unfold KernelId.polynomial
   dsimp only
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro j hj
@@ -104,11 +104,11 @@ public theorem high_gaussian_polynomial_degree (K : HighGaussianKernel) :
       (by rw [mul_one, Nat.sub_add_cancel hj'])
 
 /-- The polynomial numerator coefficient in the partial-fraction expansion. -/
-public noncomputable def HighGaussianKernel.expandedCoeff (K : HighGaussianKernel) (j : ℕ) : ℚ :=
+public noncomputable def KernelId.expandedCoeff (K : KernelId) (j : ℕ) : ℚ :=
   K.normalization * (K.polynomial ^ 2).coeff j
 
 /-- The coefficient of the compact numerator is a finite rational binomial sum. -/
-private def compactCoeff (K : HighGaussianKernel) (i : ℕ) : ℚ :=
+private def compactCoeff (K : KernelId) (i : ℕ) : ℚ :=
   let v := coefficientTicks K
   ∑ j ∈ Finset.range (K.degree + 1),
     ((v[j]?.getD 0 : ℤ) : ℚ) / (v.sum : ℚ) *
@@ -117,9 +117,9 @@ private def compactCoeff (K : HighGaussianKernel) (i : ℕ) : ℚ :=
       else 0
 
 /-- The rational sum computes the original numerator coefficient. -/
-private theorem compact_coeff_eq (K : HighGaussianKernel) (i : ℕ) :
+private theorem compact_coeff_eq (K : KernelId) (i : ℕ) :
     K.polynomial.coeff i = compactCoeff K i := by
-  simp only [HighGaussianKernel.polynomial, compactCoeff, Polynomial.finsetSum_coeff]
+  simp only [KernelId.polynomial, compactCoeff, Polynomial.finsetSum_coeff]
   apply Finset.sum_congr rfl
   intro j _
   rw [mul_assoc, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow_mul', sub_eq_add_neg, ←
@@ -127,21 +127,21 @@ private theorem compact_coeff_eq (K : HighGaussianKernel) (i : ℕ) :
 
 /-- Compute the normalized square numerator coefficient by convolution of
 the rational compact coefficients, without constructing a polynomial. -/
-public def HighGaussianKernel.expandedCoeffRat (K : HighGaussianKernel) (j : ℕ) : ℚ :=
+public def KernelId.expandedCoeffRat (K : KernelId) (j : ℕ) : ℚ :=
   K.normalization * ∑ ij ∈ Finset.antidiagonal j, compactCoeff K ij.1 * compactCoeff K ij.2
 
 /-- Compute the entire normalized square numerator with a shared compact coefficient table. -/
-public def HighGaussianKernel.expandedCoeffRow (K : HighGaussianKernel) : Array ℚ :=
+public def KernelId.expandedCoeffRow (K : KernelId) : Array ℚ :=
   let c := Array.ofFn (fun i : Fin (2 * K.degree + 1) ↦ compactCoeff K i.val)
   Array.ofFn
     (fun j : Fin (2 * K.degree + 1) ↦
       K.normalization * ∑ ij ∈ Finset.antidiagonal j.val, c[ij.1]?.getD 0 * c[ij.2]?.getD 0)
 
 /-- Lookup of an in-range entry gives the normalized rational convolution coefficient. -/
-public theorem high_expanded_row_get (K : HighGaussianKernel) {j : ℕ} (hj : j < 2 * K.degree + 1) :
+public theorem high_expanded_row_get (K : KernelId) {j : ℕ} (hj : j < 2 * K.degree + 1) :
     K.expandedCoeffRow[j]?.getD 0 = K.expandedCoeffRat j := by
-  simp only [HighGaussianKernel.expandedCoeffRow, HighGaussianKernel.expandedCoeffRat, getElem?_def,
-    Array.size_ofFn, hj, dite_eq_left, Array.getElem_ofFn, Option.getD_some]
+  simp only [KernelId.expandedCoeffRow, KernelId.expandedCoeffRat, getElem?_def, Array.size_ofFn,
+    hj, dite_eq_left, Array.getElem_ofFn, Option.getD_some]
   congr 1
   apply Finset.sum_congr rfl
   intro ij hij
@@ -152,46 +152,46 @@ public theorem high_expanded_row_get (K : HighGaussianKernel) {j : ℕ} (hj : j 
 
 /-- The rational convolution agrees with the numerator coefficient used by
 the analytic high-kernel development. -/
-public theorem high_expanded_coeff_rat (K : HighGaussianKernel) (j : ℕ) :
+public theorem high_expanded_coeff_rat (K : KernelId) (j : ℕ) :
     K.expandedCoeff j = K.expandedCoeffRat j := by
-  simp only [HighGaussianKernel.expandedCoeff, HighGaussianKernel.expandedCoeffRat, pow_two,
-    Polynomial.coeff_mul, compact_coeff_eq]
+  simp only [KernelId.expandedCoeff, KernelId.expandedCoeffRat, pow_two, Polynomial.coeff_mul,
+    compact_coeff_eq]
 
 /-- Compute one compact coefficient so numerical certificates can validate
 the compact inputs before performing the normalized square convolution. -/
-public def HighGaussianKernel.compactCoeffAt (K : HighGaussianKernel) (i : ℕ) : ℚ :=
+public def KernelId.compactCoeffAt (K : KernelId) (i : ℕ) : ℚ :=
   compactCoeff K i
 
 /-- Terms above twice the compact degree have zero numerator coefficient. -/
-public theorem high_gaussian_coeff_zero (K : HighGaussianKernel) {j : ℕ} (hj : 2 * K.degree < j) :
+public theorem high_gaussian_coeff_zero (K : KernelId) {j : ℕ} (hj : 2 * K.degree < j) :
     K.expandedCoeff j = 0 := by
   have hd := (Polynomial.natDegree_pow_le_of_le 2 (high_gaussian_polynomial_degree K)).trans_lt hj
-  rw [HighGaussianKernel.expandedCoeff, Polynomial.coeff_eq_zero_of_natDegree_lt hd, mul_zero]
+  rw [KernelId.expandedCoeff, Polynomial.coeff_eq_zero_of_natDegree_lt hd, mul_zero]
 
 /-- The logarithmic monomial exponent for an expanded numerator term.
 The corresponding shifted pole has order one higher. -/
 @[expose]
-public def HighGaussianKernel.logPower (K : HighGaussianKernel) (j : ℕ) : ℕ :=
+public def KernelId.logPower (K : KernelId) (j : ℕ) : ℕ :=
   2 * K.degree - j + 3
 
 /-- Each component has a shifted pole of order at least four. -/
-public theorem high_gaussian_order_ge_four (K : HighGaussianKernel) (j : ℕ) :
-    4 ≤ K.logPower j + 1 := by exact Nat.le_add_left 4 _
+public theorem high_gaussian_order_ge_four (K : KernelId) (j : ℕ) : 4 ≤ K.logPower j + 1 := by
+  exact Nat.le_add_left 4 _
 
 /-- Both high-kernel poles lie strictly to the left of the critical strip. -/
-public theorem high_gaussian_pole_gt (K : HighGaussianKernel) : (1 / 2 : ℝ) < K.pole := by
-  cases K <;> norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+public theorem high_gaussian_pole_gt (K : KernelId) : (1 / 2 : ℝ) < K.pole := by
+  cases K <;> norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
 
 /-- The real argument of the physical polynomial is the reversed logarithmic
 coordinate, with the manuscript's normalization already included. -/
-public noncomputable def HighGaussianKernel.profilePoly (K : HighGaussianKernel) (z : ℝ) : ℂ :=
+public noncomputable def KernelId.profilePoly (K : KernelId) (z : ℝ) : ℂ :=
   LLS.PaperStatements.shiftedPolePolynomial (Finset.range (2 * K.degree + 1)) K.logPower
     (fun j ↦ (K.expandedCoeff j : ℂ)) z
 
 /-- The shift-five arithmetic series for each high kernel is exactly the
 finite Mangoldt sum with its specified polynomial. -/
-public theorem high_gaussian_arithmetic (K : HighGaussianKernel) {q : ℕ}
-    (χ : DirichletCharacter ℂ q) {x : ℝ} (hx : 0 < x) :
+public theorem high_gaussian_arithmetic (K : KernelId) {q : ℕ} (χ : DirichletCharacter ℂ q) {x : ℝ}
+    (hx : 0 < x) :
     (∑' n : ℕ,
         ∑ j ∈ Finset.range (2 * K.degree + 1),
           (K.expandedCoeff j : ℂ) *

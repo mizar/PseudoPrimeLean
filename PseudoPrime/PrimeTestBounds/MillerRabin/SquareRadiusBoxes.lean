@@ -17,15 +17,15 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- A box for radii in [a, b]. Its fields bound the log at the right endpoint
 and the three decreasing powers at the left endpoint. The box supplies
 reflected, moment, and Euler bounds throughout its interval. -/
-public structure SquareRadiusBox (a b L P Q V : ℝ) : Prop where
+public structure PowerBox (a b L P Q V : ℝ) : Prop where
   log_le : Real.log (b ^ 2) ≤ L
   pow27_le : (a ^ 2) ^ (-(27 / 25 : ℝ)) ≤ P
   pow29_le : (a ^ 2) ^ (-(29 / 50 : ℝ)) ≤ Q
   pow83_le : (a ^ 2) ^ (-(83 / 100 : ℝ)) ≤ V
 
 /-- The endpoint inequalities bound the three analytic costs on the whole box. -/
-public theorem SquareRadiusBox.costs {a b L P Q V r : ℝ} (h : SquareRadiusBox a b L P Q V)
-    (ha : 1 ≤ a) (hr : r ∈ Set.Icc a b) :
+public theorem PowerBox.costs {a b L P Q V r : ℝ} (h : PowerBox a b L P Q V) (ha : 1 ≤ a)
+    (hr : r ∈ Set.Icc a b) :
     let c := (27 / 25 : ℝ) ^ 5 / 120 * (58721 / 1000000) * P
     let z := 21 / 8 + L
     quarterReflectedScale r ≤ c * z ^ 5 ∧
@@ -57,7 +57,7 @@ public theorem SquareRadiusBox.costs {a b L P Q V r : ℝ} (h : SquareRadiusBox 
 
 /-- The checked endpoint inputs for square recovery on [266, 268]. -/
 public theorem square_box_266 :
-    SquareRadiusBox 266 268 (1118199 / 100000) (57845 / 10000000000) (15386412 / 10000000000)
+    PowerBox 266 268 (1118199 / 100000) (57845 / 10000000000) (15386412 / 10000000000)
       (943403 / 10000000000) := by
   constructor
   · have h :=
@@ -83,7 +83,7 @@ public theorem square_box_266 :
 
 /-- The checked endpoint inputs for square recovery on [268, 270]. -/
 public theorem square_box_268 :
-    SquareRadiusBox 268 270 (1119686 / 100000) (56917 / 10000000000) (15253295 / 10000000000)
+    PowerBox 268 270 (1119686 / 100000) (56917 / 10000000000) (15253295 / 10000000000)
       (931745 / 10000000000) := by
   constructor
   · have h :=
@@ -109,7 +109,7 @@ public theorem square_box_268 :
 
 /-- The checked endpoint inputs for square recovery on [270, 274]. -/
 public theorem square_box_270 :
-    SquareRadiusBox 270 274 (1122627 / 100000) (56010 / 10000000000) (15122308 / 10000000000)
+    PowerBox 270 274 (1122627 / 100000) (56010 / 10000000000) (15122308 / 10000000000)
       (920316 / 10000000000) := by
   constructor
   · have h :=
@@ -135,7 +135,7 @@ public theorem square_box_270 :
 
 /-- The checked endpoint inputs for square recovery on [274, 276]. -/
 public theorem square_box_274 :
-    SquareRadiusBox 274 276 (1124082 / 100000) (54259 / 10000000000) (14866522 / 10000000000)
+    PowerBox 274 276 (1124082 / 100000) (54259 / 10000000000) (14866522 / 10000000000)
       (898121 / 10000000000) := by
   constructor
   · have h :=
@@ -161,7 +161,7 @@ public theorem square_box_274 :
 
 /-- The checked endpoint inputs for square recovery on [276, 277]. -/
 public theorem square_box_276 :
-    SquareRadiusBox 276 277 (1124805 / 100000) (53413 / 10000000000) (14741630 / 10000000000)
+    PowerBox 276 277 (1124805 / 100000) (53413 / 10000000000) (14741630 / 10000000000)
       (887343 / 10000000000) := by
   constructor
   · have h :=
@@ -187,7 +187,7 @@ public theorem square_box_276 :
 
 /-- The checked endpoint inputs for square recovery on [277, 278]. -/
 public theorem square_box_277 :
-    SquareRadiusBox 277 278 (1125526 / 100000) (52998 / 10000000000) (14679914 / 10000000000)
+    PowerBox 277 278 (1125526 / 100000) (52998 / 10000000000) (14679914 / 10000000000)
       (882032 / 10000000000) := by
   constructor
   · have h :=
@@ -213,7 +213,7 @@ public theorem square_box_277 :
 
 /-- The checked endpoint inputs for square recovery on [256, 260]. -/
 public theorem square_box_256 :
-    SquareRadiusBox 256 260 (1112137 / 100000) (62836 / 10000000000) (16085763 / 10000000000)
+    PowerBox 256 260 (1112137 / 100000) (62836 / 10000000000) (16085763 / 10000000000)
       (1005361 / 10000000000) := by
   constructor
   · have h :=
@@ -239,7 +239,7 @@ public theorem square_box_256 :
 
 /-- The checked endpoint inputs for square recovery on [260, 263]. -/
 public theorem square_box_260 :
-    SquareRadiusBox 260 263 (1114431 / 100000) (60766 / 10000000000) (15799048 / 10000000000)
+    PowerBox 260 263 (1114431 / 100000) (60766 / 10000000000) (15799048 / 10000000000)
       (979816 / 10000000000) := by
   constructor
   · have h :=
@@ -265,7 +265,7 @@ public theorem square_box_260 :
 
 /-- The checked endpoint inputs for square recovery on [263, 266]. -/
 public theorem square_box_263 :
-    SquareRadiusBox 263 266 (1116700 / 100000) (59279 / 10000000000) (15590188 / 10000000000)
+    PowerBox 263 266 (1116700 / 100000) (59279 / 10000000000) (15590188 / 10000000000)
       (961333 / 10000000000) := by
   constructor
   · have h :=

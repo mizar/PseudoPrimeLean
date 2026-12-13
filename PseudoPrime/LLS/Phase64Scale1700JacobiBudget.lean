@@ -30,8 +30,8 @@ theorem phase64_finite_budget_le_scalar_1700 (n q : ℕ) {x : ℝ} (hlo : 1600 �
 conductor, ramified, Gamma and existing Euler bounds. Role: remove local numeric
 hypotheses for the enlarged scale interval. -/
 theorem phase64_local_budget_le_numerical_1700 {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (hRH : RiemannHypothesis) (q : ℕ)
-    {x b : ℝ} (hlo : 1600 ≤ x) (hhi : x ≤ 1700) (hb : 500 ≤ b) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (hRH : RiemannHypothesis) (q : ℕ) {x b : ℝ}
+    (hlo : 1600 ≤ x) (hhi : x ≤ 1700) (hb : 500 ≤ b) :
     phase64JacobiLocalBudget bridge q x b ≤ phase64NumericalJacobiBudget n q x := by
   have h1 := phase64_jacobi_local_budget_le_ramified bridge q hlo b
   have h2 :=
@@ -47,7 +47,7 @@ theorem phase64_local_budget_le_numerical_1700 {n : ℕ} {hn : Odd n} {hns : ¬I
 q, the transported exact local budget is at most the explicit numerical budget.
 Keep the old local budget and bound only the added conductor-logarithm cost. -/
 theorem logarithmic_phase64_budget_le_numerical_1700 {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (hRH : RiemannHypothesis) {q : ℕ}
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (hRH : RiemannHypothesis) {q : ℕ}
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x b : ℝ} (hlo : 1600 ≤ x)
     (hhi : x ≤ 1700) (hb : 500 ≤ b) {δ : ℚ} (hd : 0 ≤ δ) :
     logarithmicPhaseJacobiLocalBudget bridge q x b Analysis.phaseResolvent64Coefficients δ ≤
@@ -72,7 +72,7 @@ cap and a strict transported numerical gap give an odd-prime negative Jacobi wit
 through 99*x/40 at the new scale. All original local and Euler numerical caps are proved;
 selecting a wider target interval still requires proving the displayed scalar gap. -/
 theorem exists_oddPrime_negJacobi_transport1700_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x b L : ℝ} (hlo : 1600 ≤ x)
     (hhi : x ≤ 1700) (hb : 500 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x) (hLlo : 64 ≤ L)

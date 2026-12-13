@@ -125,7 +125,7 @@ public theorem k186_window_den_pos : 0 < k186WindowDen := by
 /-- The integer window row represents the translated physical profile. -/
 private theorem gamma_window_row_eq :
     (gammaWindowRow.poly 83).map (Rat.castHom ℝ) =
-      HighGaussianKernel.k186.realProfile.comp (Polynomial.X + Polynomial.C 35) := by
+      KernelId.k186.realProfile.comp (Polynomial.X + Polynomial.C 35) := by
   have h := baseRow.poly_shift 83 35 1 (by decide +kernel) (by decide)
   rw [base_row_poly] at h
   simp only [Int.cast_ofNat, Int.cast_one, div_one] at h
@@ -136,7 +136,7 @@ private theorem gamma_window_row_eq :
 /-- A scalar coefficient of the real translated profile equals the checked
 integer numerator divided by the shared denominator. -/
 public theorem k186_window_coeff_eq {i : ℕ} (hi : i ≤ 83) :
-    (HighGaussianKernel.k186.realProfile.comp (Polynomial.X + Polynomial.C 35)).coeff i =
+    (KernelId.k186.realProfile.comp (Polynomial.X + Polynomial.C 35)).coeff i =
       (k186WindowCoeff i : ℝ) / k186WindowDen := by
   rw [← gamma_window_row_eq, Polynomial.coeff_map, gammaWindowRow.poly_coeff hi]
   simp only [Rat.coe_castHom, Rat.cast_div, Rat.cast_intCast, k186WindowCoeff, k186WindowDen,

@@ -29,7 +29,7 @@ used by the principal Abel identity. Only positive indices occur. -/
 private theorem k186_forward_raw_eq (x : ℝ) :
     let X := Real.exp x
     let z := x + 5
-    let B := HighGaussianKernel.k186.realProfile
+    let B := KernelId.k186.realProfile
     let W := middlePrincipalWeight B (Real.exp (-(11 / 4 : ℝ) * z)) z (9 / 4)
     k186ForwardValue X + 4 * highCompensationBound .k186 X =
       4 * (∑ m ∈ Finset.Ioc 0 ⌊X⌋₊, ArithmeticFunction.vonMangoldt m * W m) -
@@ -42,15 +42,15 @@ private theorem k186_forward_raw_eq (x : ℝ) :
     (∑ m ∈ Finset.Ioc 0 ⌊Y⌋₊,
         let v := 5 - Real.log ((m : ℝ) / X)
         ArithmeticFunction.vonMangoldt m * (m : ℝ) ^ (-(1 / 2) : ℝ) *
-          Real.exp (-(HighGaussianKernel.k186.pole : ℝ) * v) *
+          Real.exp (-(KernelId.k186.pole : ℝ) * v) *
           B.eval v) =
       ∑ m ∈ Finset.Ioc 0 ⌊Y⌋₊, ArithmeticFunction.vonMangoldt m * W m := by
     apply Finset.sum_congr rfl
     intro m hm
     have ht : (0 : ℝ) < m := Nat.cast_pos.mpr (Finset.mem_Ioc.mp hm).1
     have h := high_forward_weight_eq .k186 x ht
-    norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat] at h
-    simpa only [W, B, z, X, mul_assoc, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat] using
+    norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat] at h
+    simpa only [W, B, z, X, mul_assoc, KernelId.pole, Rat.cast_div, Rat.cast_ofNat] using
       congrArg (fun v : ℝ ↦ ArithmeticFunction.vonMangoldt m * v) h
   rw [hsum, hsum]
 
@@ -59,14 +59,14 @@ the anchored Abel residual, and the two endpoint terms. -/
 theorem k186_forward_abel {x : ℝ} (hx : 0 ≤ x) :
     let X := Real.exp x
     let z := x + 5
-    let B := HighGaussianKernel.k186.realProfile
+    let B := KernelId.k186.realProfile
     let W := middlePrincipalWeight B (Real.exp (-(11 / 4 : ℝ) * z)) z (9 / 4)
     let P := fun t ↦ t * deriv W t
     let c := Real.log (2 * Real.pi)
     let H := fun t ↦ AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t -
       (t - c * Real.log t) + 1
     k186ForwardValue X + 4 * highCompensationBound .k186 X =
-      (let K := HighGaussianKernel.k186
+      (let K := KernelId.k186
        let M := (middleMomentPoly K.ratProfile (K.pole + 1 / 2) 0).map (Rat.castHom ℝ)
        Real.exp (x / 2) * (4 * Real.exp (-55 / 4) * M.eval 5 -
          Real.exp (5 / 2) * M.eval 0) - 3 * (Real.exp (-(11 / 4 : ℝ) * z) * M.eval z)) +
@@ -79,13 +79,13 @@ theorem k186_forward_abel {x : ℝ} (hx : 0 ≤ x) :
     (Real.one_le_exp hx) (Real.exp_le_exp.mpr (le_add_of_nonneg_right (by norm_num only)))
     (high_real_profile_at_zero .k186).1 (high_real_profile_at_zero .k186).2
   have hm := high_forward_main_integral .k186 hx
-  norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat] at hm
+  norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat] at hm
   dsimp only at ha ⊢
   rw [ha]
   change (4 * (∫ t in (1 : ℝ)..X, W t) - (∫ t in (1 : ℝ)..Real.exp z, W t)) = _ at hm
   rw [hm]
-  have hr : HighGaussianKernel.k186.pole + 1 / 2 = (13 / 4 : ℚ) := by
-    norm_num only [HighGaussianKernel.pole]
+  have hr : KernelId.k186.pole + 1 / 2 = (13 / 4 : ℚ) := by
+    norm_num only [KernelId.pole]
   rw [hr, show (-55 / 4 : ℝ) = -(55 / 4) by ring]
 
 /-- The exponential at the fixed profile coordinate admits a coarse rational upper bound. -/
@@ -100,7 +100,7 @@ theorem k186_exp_neg_pole_le : Real.exp (-55 / 4) ≤ (1 / 800000 : ℝ) := by
 301/20000 of the square of its logarithm. -/
 private theorem k186_psi_endpoint_sharp (hRH : RiemannHypothesis) {x : ℝ} (hx : 20 ≤ x) :
     let X := Real.exp x
-    let w := Real.exp (-55 / 4) * HighGaussianKernel.k186.realProfile.eval 5
+    let w := Real.exp (-55 / 4) * KernelId.k186.realProfile.eval 5
     let c := Real.log (2 * Real.pi)
     (-(301 / 20000 * x ^ 2) ≤ 4 * (w / Real.sqrt X) * (Chebyshev.psi X - X + c)) := by
   intro X w c
@@ -137,7 +137,7 @@ private theorem k186_psi_endpoint_sharp (hRH : RiemannHypothesis) {x : ℝ} (hx 
 /-- The coarse RH Chebyshev error bound at the fixed K186 weight. -/
 theorem k186_psi_endpoint_lower (hRH : RiemannHypothesis) {x : ℝ} (hx : 20 ≤ x) :
     let X := Real.exp x
-    let w := Real.exp (-55 / 4) * HighGaussianKernel.k186.realProfile.eval 5
+    let w := Real.exp (-55 / 4) * KernelId.k186.realProfile.eval 5
     let c := Real.log (2 * Real.pi)
     (-(x ^ 2 / 48) ≤ 4 * (w / Real.sqrt X) * (Chebyshev.psi X - X + c)) := by
   have hs := k186_psi_endpoint_sharp hRH hx
@@ -149,26 +149,24 @@ private theorem k186_abel_endpoint_sharp (hRH : RiemannHypothesis) {x : ℝ} (hx
     let X := Real.exp x
     let z := x + 5
     let W :=
-      middlePrincipalWeight HighGaussianKernel.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * z)) z
-        (9 / 4)
+      middlePrincipalWeight KernelId.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * z)) z (9 / 4)
     (-(301 / 20000 * x ^ 2) ≤ 4 * (W X * (Chebyshev.psi X - X + Real.log (2 * Real.pi)))) := by
   intro X z W
   have hw := high_forward_weight_eq .k186 x (t := X) (Real.exp_pos x)
   have hX : X ≠ 0 := (Real.exp_pos x).ne'
   have heX : X / Real.exp x = 1 := div_self hX
   have h :
-    (X ^ (-(1 / 2) : ℝ)) * Real.exp (-(55 / 4 : ℝ)) * HighGaussianKernel.k186.realProfile.eval 5 =
-      W X := by
+    (X ^ (-(1 / 2) : ℝ)) * Real.exp (-(55 / 4 : ℝ)) * KernelId.k186.realProfile.eval 5 = W X := by
     dsimp only at hw
     rw [heX, Real.log_one, sub_zero] at hw
-    norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat] at hw
+    norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat] at hw
     exact hw
   have hX0 : 0 ≤ X := (Real.exp_pos x).le
   rw [← h, Real.rpow_neg hX0, ← Real.sqrt_eq_rpow]
   have h' := k186_psi_endpoint_sharp hRH hx
   change
     -(301 / 20000 * x ^ 2) ≤
-      4 * (Real.exp (-55 / 4) * HighGaussianKernel.k186.realProfile.eval 5 / Real.sqrt X) *
+      4 * (Real.exp (-55 / 4) * KernelId.k186.realProfile.eval 5 / Real.sqrt X) *
         (Chebyshev.psi X - X + Real.log (2 * Real.pi)) at h'
   rw [show -(55 / 4 : ℝ) = -55 / 4 by ring]
   convert h' using 1
@@ -179,8 +177,7 @@ theorem k186_abel_endpoint_lower (hRH : RiemannHypothesis) {x : ℝ} (hx : 20 �
     let X := Real.exp x
     let z := x + 5
     let W :=
-      middlePrincipalWeight HighGaussianKernel.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * z)) z
-        (9 / 4)
+      middlePrincipalWeight KernelId.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * z)) z (9 / 4)
     (-(x ^ 2 / 48) ≤ 4 * (W X * (Chebyshev.psi X - X + Real.log (2 * Real.pi)))) := by
   have hs := k186_abel_endpoint_sharp hRH hx
   linarith only [hs, sq_nonneg x]
@@ -188,9 +185,9 @@ theorem k186_abel_endpoint_lower (hRH : RiemannHypothesis) {x : ℝ} (hx : 20 �
 /-- On the positive profile ray, decreasing the Laplace rate increases
 the moment because every derivative at the cutoff is nonnegative. -/
 private theorem k186_forward_moment_le_gamma {z : ℝ} (hz : 65 ≤ z) :
-    (middleMomentPoly HighGaussianKernel.k186.realProfile (13 / 4) 0).eval z ≤
-      (middleMomentPoly HighGaussianKernel.k186.realProfile (7 / 4) 0).eval z := by
-  let B := HighGaussianKernel.k186.realProfile
+    (middleMomentPoly KernelId.k186.realProfile (13 / 4) 0).eval z ≤
+      (middleMomentPoly KernelId.k186.realProfile (7 / 4) 0).eval z := by
+  let B := KernelId.k186.realProfile
   simp only [middleMomentPoly, Polynomial.C_0, add_zero, Polynomial.comp_X,
     Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C]
   apply Finset.sum_le_sum
@@ -218,7 +215,7 @@ most one millionth beyond 65, using the already checked Gamma majorant. -/
 theorem k186_forward_fixed_endpoint_le {z : ℝ} (hz : 65 ≤ z) :
     3 *
         (Real.exp (-(11 / 4 : ℝ) * z) *
-          (middleMomentPoly HighGaussianKernel.k186.realProfile (13 / 4) 0).eval z) ≤
+          (middleMomentPoly KernelId.k186.realProfile (13 / 4) 0).eval z) ≤
       1 / 10 ^ 6 := by
   have hg := k186_gamma_geometric_ray_le hz
   have he := congrArg (fun P : Polynomial ℝ ↦ P.eval z) (k186_gamma_geometric_translate 0)
@@ -243,7 +240,7 @@ theorem k186_forward_fixed_endpoint_le {z : ℝ} (hz : 65 ≤ z) :
 /-- The constant Abel endpoint at one contributes at least minus one.
 The zeroth term of the checked geometric majorant bounds the weight. -/
 private theorem k186_abel_at_one_lower {z : ℝ} (hz : 65 ≤ z) :
-    let B := HighGaussianKernel.k186.realProfile
+    let B := KernelId.k186.realProfile
     let W := middlePrincipalWeight B (Real.exp (-(11 / 4 : ℝ) * z)) z (9 / 4)
     (-1 ≤ 3 * (1 - Real.log (2 * Real.pi)) * W 1) := by
   intro B W
@@ -283,17 +280,14 @@ private theorem k186_abel_at_one_lower {z : ℝ} (hz : 65 ≤ z) :
 
 /-- Casting the rational main moment yields its real-rate representation. -/
 private theorem k186_forward_moment_map :
-    (middleMomentPoly HighGaussianKernel.k186.ratProfile (HighGaussianKernel.k186.pole + 1 / 2)
-            0).map
-        (Rat.castHom ℝ) =
-      middleMomentPoly HighGaussianKernel.k186.realProfile (13 / 4) 0 := by
+    (middleMomentPoly KernelId.k186.ratProfile (KernelId.k186.pole + 1 / 2) 0).map (Rat.castHom ℝ) =
+      middleMomentPoly KernelId.k186.realProfile (13 / 4) 0 := by
   have hd :=
     Polynomial.natDegree_map_eq_of_injective (Rat.castHom ℝ).injective (p :=
-      HighGaussianKernel.k186.ratProfile)
+      KernelId.k186.ratProfile)
   rw [high_comp_profile_map] at hd
-  have hr : ((HighGaussianKernel.k186.pole + 1 / 2 : ℚ) : ℝ) = 13 / 4 := by
-    norm_num only [HighGaussianKernel.pole, Rat.cast_add, Rat.cast_div, Rat.cast_ofNat,
-      Rat.cast_one]
+  have hr : ((KernelId.k186.pole + 1 / 2 : ℚ) : ℝ) = 13 / 4 := by
+    norm_num only [KernelId.pole, Rat.cast_add, Rat.cast_div, Rat.cast_ofNat, Rat.cast_one]
   simp only [middleMomentPoly, Polynomial.map_comp, Polynomial.map_sum, Polynomial.map_add,
     Polynomial.map_X, Polynomial.map_C, Polynomial.map_mul, Rat.coe_castHom,
     ← Polynomial.hasseDeriv_map, hd, high_comp_profile_map, Rat.cast_div, Rat.cast_natCast,
@@ -304,9 +298,7 @@ of the log-weighted error at the cutoff. -/
 noncomputable def k186AbelResidual (x : ℝ) : ℝ :=
   let X := Real.exp x
   let z := x + 5
-  let W :=
-    middlePrincipalWeight HighGaussianKernel.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * z)) z
-      (9 / 4)
+  let W := middlePrincipalWeight KernelId.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * z)) z (9 / 4)
   let P := fun t ↦ t * deriv W t
   let c := Real.log (2 * Real.pi)
   let H := fun t ↦
@@ -317,7 +309,7 @@ noncomputable def k186AbelResidual (x : ℝ) : ℝ :=
 /-- The two lower-limit contributions to the K186 Abel formula,
 written as a polynomial multiplied by the common exponential factor. -/
 noncomputable def k186ForwardEndpoint (z : ℝ) : ℝ :=
-  let B := HighGaussianKernel.k186.realProfile
+  let B := KernelId.k186.realProfile
   Real.exp (-(11 / 4 : ℝ) * z) *
     (3 * (middleMomentPoly B (13 / 4) 0).eval z - 3 * (1 - Real.log (2 * Real.pi)) * B.eval z)
 
@@ -361,7 +353,7 @@ theorem k186_forward_endpoint_le {z : ℝ} (hz : 65 ≤ z) : k186ForwardEndpoint
 constant lower bound on the anchored Abel residual to fit its far budget. -/
 theorem k186_forward_raw_of_residual (hRH : RiemannHypothesis) {x : ℝ} (hx : 60 ≤ x)
     (hR : -19798 ≤ k186AbelResidual x) :
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     let M := (middleMomentPoly K.ratProfile (K.pole + 1 / 2) 0).map (Rat.castHom ℝ)
     let X := Real.exp x
     Real.exp (x / 2) * (4 * Real.exp (-55 / 4) * M.eval 5 - Real.exp (5 / 2) * M.eval 0) -

@@ -38,7 +38,7 @@ theorem phase64_principalRamp_lower_of_finite_bounds {L r p e C : ℝ} (hlo : 64
 and a strict explicit budget gap give an odd-prime negative Jacobi witness through L^2.
 Apply the generic endpoint lower bound to the actual witness criterion. -/
 theorem exists_oddPrime_negJacobi_phase64_finite_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {L r p e C : ℝ}
     (hlo : 64 ≤ L) (hhi : L ≤ 64001 / 1000) (N : ℕ)
@@ -104,7 +104,7 @@ theorem phase64_numerical_budget_lt_endpoint_margin {n q : ℕ} (hn : 0 < n) {L 
 The tail allowance 1/100 and scalar budget gap are proved. The two finite sum caps remain
 inputs and are not certified numerical conclusions of this theorem. -/
 theorem exists_odd_prime_negative_of_phase64_prefix_caps {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {L : ℝ} (hlo : 64 ≤ L)
     (hhi : L ≤ 64001 / 1000) (hnL : Real.log n ≤ L) (hqL : Real.log q ≤ L + 7 / 5)

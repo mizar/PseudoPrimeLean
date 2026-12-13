@@ -21,7 +21,7 @@ impossible. Pass the shifted root and the original conductor level separately
 to the three-branch comparison. This is the new analytic contradiction. -/
 theorem qNeOneAnalyticFalse_of_deci_shift {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hy : (81 / 10 : ℝ) ≤ bridge.y)
     (hno :
       ∀ p,
@@ -52,7 +52,7 @@ value not one lies through (log squarefree part-1/10)^2. Negate witness
 existence and apply the shifted contradiction. Zero values are allowed. -/
 theorem exists_prime_ne_one_witness_le_deci_shift {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hy : (81 / 10 : ℝ) ≤ bridge.y) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (bridge.y - 1 / 10) ^ 2 ∧ jacobiSym n p ≠ 1 := by
   by_contra h
@@ -78,7 +78,7 @@ has an odd-prime non-one witness below the shifted squarefree logarithmic square
 Apply the certified log entrance to the analytic existence theorem. -/
 theorem exists_neOneWitness_le_deci_shift_of_ge_3295 {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hd : 3295 ≤ bridge.squarefreePart) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (bridge.y - 1 / 10) ^ 2 ∧ jacobiSym n p ≠ 1 := by
@@ -107,7 +107,7 @@ theorem exists_prime_ne_one_witness_le_deci_endpoint {n : ℕ} (hn : Odd n) (hns
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (L - 1 / 10) ^ 2 ∧ jacobiSym n p ≠ 1 := by
   let : NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor :=
     ⟨NumberTheory.complexQuadraticCharacter_conductor_ne_zero n hn⟩
-  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData (Odd.pos hn) hn hns
+  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterData (Odd.pos hn) hn hns
   by_cases hd : 3295 ≤ bridge.squarefreePart
   · obtain ⟨p, hp, ho, hb, hv⟩ := exists_neOneWitness_le_deci_shift_of_ge_3295 bridge hGRH hd
     have hy := log_ge_deci_shift_entrance hd

@@ -18,7 +18,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Beyond the certified cutoff (65 for K186 and 80 for K196), the physical
 profile is nonnegative. This supplies the sign needed for both H37 moments. -/
-private theorem high_profile_nonneg_after_cutoff (K : HighGaussianKernel) {t : ℝ}
+private theorem high_profile_nonneg_after_cutoff (K : KernelId) {t : ℝ}
     (ht : (profileCorrectionEnd K : ℝ) ≤ t) : 0 ≤ K.realProfile.eval t := by
   exact high_int_profile_sign K _ (high_correction_profile_check K) 0 ht
 
@@ -26,7 +26,7 @@ private theorem high_profile_nonneg_after_cutoff (K : HighGaussianKernel) {t : �
 are bounded by their cutoff deficits. The convolution deficit is multiplied
 by the exponential growth from the cutoff, while the decaying moment has
 no growth factor. -/
-theorem high_gamma_tail_deficits (K : HighGaussianKernel) {s d z : ℝ}
+theorem high_gamma_tail_deficits (K : KernelId) {s d z : ℝ}
     (hz : (profileCorrectionEnd K : ℝ) ≤ z) :
     let a : ℝ := profileCorrectionEnd K
     let I := fun b : ℝ ↦ ∫ t in (0 : ℝ)..b, Real.exp (s * (b - t)) * K.realProfile.eval t
@@ -43,7 +43,7 @@ theorem high_gamma_tail_deficits (K : HighGaussianKernel) {s d z : ℝ}
 
 /-- The rational row computes exactly the translated real coefficient sum
 appearing in H36. -/
-theorem high_gamma_shift_moment_cast (K : HighGaussianKernel) (a s : ℚ) :
+theorem high_gamma_shift_moment_cast (K : KernelId) (a s : ℚ) :
     let Q := K.realProfile.comp (Polynomial.X + Polynomial.C (a : ℝ))
     (highGammaShiftMoment K a s : ℝ) =
       ∑ k ∈ Finset.range (Q.natDegree + 1),
@@ -83,7 +83,7 @@ theorem high_gamma_shift_moment_cast (K : HighGaussianKernel) (a s : ℚ) :
 
 /-- Evaluate the two finite gamma moments at a rational endpoint. Their
 common translated moment uses the computable rational coefficient row. -/
-theorem high_gamma_rational_moments (K : HighGaussianKernel) {a s : ℚ} (ha : 0 ≤ a) (hs : 0 < s) :
+theorem high_gamma_rational_moments (K : KernelId) {a s : ℚ} (ha : 0 ≤ a) (hs : 0 < s) :
     let z : ℝ := a
     let r : ℝ := s
     (∫ t in (0 : ℝ)..z, K.realProfile.eval t * Real.exp (-r * t)) =
@@ -99,7 +99,7 @@ theorem high_gamma_rational_moments (K : HighGaussianKernel) {a s : ℚ} (ha : 0
 
 /-- An upper bound for the translated moment, together with a bound on the
 endpoint exponential, gives a lower bound for the decaying gamma moment. -/
-theorem high_gamma_endpoint_lower (K : HighGaussianKernel) {a s E M : ℚ} (ha : 0 ≤ a) (hs : 0 < s)
+theorem high_gamma_endpoint_lower (K : KernelId) {a s E M : ℚ} (ha : 0 ≤ a) (hs : 0 < s)
     (hM : 0 ≤ M) (hshift : highGammaShiftMoment K a s ≤ M)
     (hE : Real.exp (-(s : ℝ) * (a : ℝ)) ≤ (E : ℝ)) :
     ((highGammaRatTransform K s - E * M : ℚ) : ℝ) ≤
@@ -113,7 +113,7 @@ theorem high_gamma_endpoint_lower (K : HighGaussianKernel) {a s E M : ℚ} (ha :
       _
 
 /-- The rational cutoff test certifies that the decaying moment is nonnegative. -/
-theorem high_gamma_endpoint_nonneg (K : HighGaussianKernel) {a s : ℚ} (ha : 0 ≤ a) (hs : 0 < s)
+theorem high_gamma_endpoint_nonneg (K : KernelId) {a s : ℚ} (ha : 0 ≤ a) (hs : 0 < s)
     (h :
       negativeEndpointExpUpper (s * a) * max 0 (highGammaShiftMoment K a s) ≤
         highGammaRatTransform K s) :
@@ -126,8 +126,7 @@ theorem high_gamma_endpoint_nonneg (K : HighGaussianKernel) {a s : ℚ} (ha : 0 
 
 /-- Nonnegativity of the decaying moment at the certified boundary persists
 at every later point. -/
-theorem high_gamma_decay_nonneg (K : HighGaussianKernel) {s z : ℝ}
-    (hz : (profileCorrectionEnd K : ℝ) ≤ z)
+theorem high_gamma_decay_nonneg (K : KernelId) {s z : ℝ} (hz : (profileCorrectionEnd K : ℝ) ≤ z)
     (ha :
       0 ≤ ∫ t in (0 : ℝ)..(profileCorrectionEnd K : ℝ), K.realProfile.eval t * Real.exp (-s * t)) :
     0 ≤ ∫ t in (0 : ℝ)..z, K.realProfile.eval t * Real.exp (-s * t) := by
@@ -142,7 +141,7 @@ theorem high_gamma_decay_nonneg (K : HighGaussianKernel) {s z : ℝ}
 
 /-- The convolution has the same sign as the decaying moment at the
 same rate, since their ratio is a positive exponential factor. -/
-theorem high_gamma_conv_nonneg (K : HighGaussianKernel) {s z : ℝ}
+theorem high_gamma_conv_nonneg (K : KernelId) {s z : ℝ}
     (h : 0 ≤ ∫ t in (0 : ℝ)..z, K.realProfile.eval t * Real.exp (-s * t)) :
     0 ≤ ∫ t in (0 : ℝ)..z, Real.exp (s * (z - t)) * K.realProfile.eval t := by
   have he (t : ℝ) :
@@ -153,8 +152,7 @@ theorem high_gamma_conv_nonneg (K : HighGaussianKernel) {s z : ℝ}
 
 /-- The two subtracted moments in H33 contribute no positive charge beyond
 the cutoff if both scaled moments pass the endpoint nonnegativity test. -/
-theorem high_gamma_tail_nonneg (K : HighGaussianKernel) {s d z : ℝ}
-    (hz : (profileCorrectionEnd K : ℝ) ≤ z)
+theorem high_gamma_tail_nonneg (K : KernelId) {s d z : ℝ} (hz : (profileCorrectionEnd K : ℝ) ≤ z)
     (hs :
       0 ≤ ∫ t in (0 : ℝ)..(profileCorrectionEnd K : ℝ), K.realProfile.eval t * Real.exp (-s * t))
     (hd :
@@ -167,9 +165,8 @@ theorem high_gamma_tail_nonneg (K : HighGaussianKernel) {s d z : ℝ}
 /-- Beyond the certified cutoff, every derivative of the physical profile is
 nonnegative. Termwise coefficient upper bounds therefore bound the H33 sum
 without the derivative sign corrections from H34. -/
-theorem high_gamma_tail_sum_le (K : HighGaussianKernel) {z : ℝ}
-    (hz : (profileCorrectionEnd K : ℝ) ≤ z) (N : ℕ) {g u : ℕ → ℝ}
-    (hgu : ∀ j ∈ Finset.range N, g j ≤ u j) :
+theorem high_gamma_tail_sum_le (K : KernelId) {z : ℝ} (hz : (profileCorrectionEnd K : ℝ) ≤ z)
+    (N : ℕ) {g u : ℕ → ℝ} (hgu : ∀ j ∈ Finset.range N, g j ≤ u j) :
     (∑ j ∈ Finset.range N, g j * ((Polynomial.derivative^[j]) K.realProfile).eval z) ≤
       ∑ j ∈ Finset.range N, u j * ((Polynomial.derivative^[j]) K.realProfile).eval z := by
   exact
@@ -180,7 +177,7 @@ theorem high_gamma_tail_sum_le (K : HighGaussianKernel) {z : ℝ}
 /-- Bound the H33 expression beyond the cutoff by upper gamma coefficients
 and the two propagated endpoint deficits. The remaining trivial zeros
 contribute a nonpositive term. -/
-theorem high_gamma_tail_expression_le (K : HighGaussianKernel) {s d z C D R NI NJ : ℝ}
+theorem high_gamma_tail_expression_le (K : KernelId) {s d z C D R NI NJ : ℝ}
     (hz : (profileCorrectionEnd K : ℝ) ≤ z)
     (hs :
       max
@@ -213,7 +210,7 @@ theorem high_gamma_tail_expression_le (K : HighGaussianKernel) {s d z C D R NI N
   linarith only [hmain, mul_le_mul_of_nonneg_left hi hC, mul_le_mul_of_nonneg_left hj hD, hR]
 
 /-- A rational deficit bound applies even when the endpoint moment is negative. -/
-theorem high_gamma_endpoint_deficit (K : HighGaussianKernel) {a s N : ℚ} (ha : 0 ≤ a) (hs : 0 < s)
+theorem high_gamma_endpoint_deficit (K : KernelId) {a s N : ℚ} (ha : 0 ≤ a) (hs : 0 < s)
     (hN : 0 ≤ N)
     (h :
       negativeEndpointExpUpper (s * a) * max 0 (highGammaShiftMoment K a s) -
@@ -231,8 +228,7 @@ theorem high_gamma_endpoint_deficit (K : HighGaussianKernel) {a s N : ℚ} (ha :
 
 /-- The squared kernel transform is nonnegative on the real axis, including
 the negative rates of the remaining trivial zeros in H33. -/
-theorem high_profile_laplace_nonneg (K : HighGaussianKernel) (s : ℝ) :
-    0 ≤ highProfileLaplace K s := by
+theorem high_profile_laplace_nonneg (K : KernelId) (s : ℝ) : 0 ≤ highProfileLaplace K s := by
   by_cases hs : s = 0
   · simp only [hs, highProfileLaplace, zero_pow (Nat.succ_ne_zero _), div_zero,
       Finset.sum_const_zero, le_refl]
@@ -246,7 +242,7 @@ theorem high_profile_laplace_nonneg (K : HighGaussianKernel) (s : ℝ) :
 
 /-- The remaining trivial-zero series in H33 is nonnegative. The indexing
 starts at the second trivial zero, after the first has been absorbed. -/
-theorem high_gamma_trivial_tail_nonneg (K : HighGaussianKernel) (d z : ℝ) :
+theorem high_gamma_trivial_tail_nonneg (K : KernelId) (d z : ℝ) :
     0 ≤
       ∑' k : ℕ,
         Real.exp (-((1 / 2 : ℝ) + 2 * (k + 2)) * z) * highProfileLaplace K (d - 2 * (k + 2)) := by
@@ -270,8 +266,8 @@ theorem gamma_moment_deficit_local {f : ℝ → ℝ} {a z M : ℝ} (haz : a ≤ 
 
 /-- The H35 decaying moment gains at most the interval length times the
 left-endpoint exponential and a bound on the negative physical profile. -/
-theorem high_gamma_decay_local (K : HighGaussianKernel) {a z d M : ℝ} (haz : a ≤ z) (hd : 0 ≤ d)
-    (hM : 0 ≤ M) (hB : ∀ t ∈ Set.Icc a z, -M ≤ K.realProfile.eval t) :
+theorem high_gamma_decay_local (K : KernelId) {a z d M : ℝ} (haz : a ≤ z) (hd : 0 ≤ d) (hM : 0 ≤ M)
+    (hB : ∀ t ∈ Set.Icc a z, -M ≤ K.realProfile.eval t) :
     let J := fun b : ℝ ↦ ∫ t in (0 : ℝ)..b, K.realProfile.eval t * Real.exp (-d * t)
     max (-J z) 0 ≤ max (-J a) 0 + (z - a) * (Real.exp (-d * a) * M) := by
   intro J
@@ -289,8 +285,8 @@ theorem high_gamma_decay_local (K : HighGaussianKernel) {a z d M : ℝ} (haz : a
 /-- The H35 convolution deficit over a cell is at most its left-endpoint
 deficit plus the interval length times the profile deficit bound, all
 multiplied by the exponential growth over the interval. -/
-theorem high_gamma_conv_local (K : HighGaussianKernel) {a z s M : ℝ} (haz : a ≤ z) (hs : 0 ≤ s)
-    (hM : 0 ≤ M) (hB : ∀ t ∈ Set.Icc a z, -M ≤ K.realProfile.eval t) :
+theorem high_gamma_conv_local (K : KernelId) {a z s M : ℝ} (haz : a ≤ z) (hs : 0 ≤ s) (hM : 0 ≤ M)
+    (hB : ∀ t ∈ Set.Icc a z, -M ≤ K.realProfile.eval t) :
     let I := fun b : ℝ ↦ ∫ t in (0 : ℝ)..b, Real.exp (s * (b - t)) * K.realProfile.eval t
     max (-I z) 0 ≤ Real.exp (s * (z - a)) * (max (-I a) 0 + (z - a) * M) := by
   intro I

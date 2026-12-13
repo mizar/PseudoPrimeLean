@@ -21,8 +21,8 @@ scale-transport zero cost delta*(log(conductor)+76/5), pole and contour costs.
 Inputs are actual Jacobi data, ambient modulus, target scale, prefix and anchor nodes.
 The original Euler and local data are retained unchanged. -/
 noncomputable def logarithmicPhaseJacobiLocalBudget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (q : ℕ) (x b : ℝ)
-    (l : List (ℚ × ℚ)) (δ : ℚ) : ℝ :=
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (q : ℕ) (x b : ℝ) (l : List (ℚ × ℚ))
+    (δ : ℚ) : ℝ :=
   AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget bridge.character l (Finset.Ioc 0 ⌊b⌋₊) -
       (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊,
         (1 - (bridge.character k).re) * Analysis.finiteSignedMangoldtWeight l k) +
@@ -39,7 +39,7 @@ anchor phase majorant, absence of negative odd-prime witnesses through 99*x/40
 forces ramp-minus-principal below the transported budget. Combine the transported
 primitive-character bound with the exact ambient prime-prefix identity. -/
 theorem jacobi_no_negative_logarithmic_phase_comparison {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x y b : ℝ} (hx : 2 ≤ x)
     (hy : 0 < y) (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x) (l : List (ℚ × ℚ))
@@ -76,7 +76,7 @@ theorem jacobi_no_negative_logarithmic_phase_comparison {n : ℕ} {hn : Odd n} {
 local budget and the actual ramp-minus-principal quantity gives a negative odd-prime
 Jacobi witness through 99*x/40. Contradict the proved no-witness comparison. -/
 theorem exists_oddPrime_negJacobi_logPhase_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x y b : ℝ} (hx : 2 ≤ x)
     (hy : 0 < y) (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x) (l : List (ℚ × ℚ))
@@ -107,7 +107,7 @@ any positive target scale with the displayed log-distance cap. Under GRH and a s
 transported-budget gap, obtain a negative odd-prime witness through 99*x/40.
 The spectral comparison at the new scale needs no new grid certificate. -/
 theorem exists_oddPrime_negJacobi_transport64_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x b L : ℝ} (hx : 2 ≤ x)
     (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x) (hlo : 64 ≤ L) (hhi : L ≤ 64001 / 1000) (δ : ℚ)

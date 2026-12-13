@@ -95,7 +95,7 @@ public theorem principal_zero_hasSum (Q : ℝ → ℝ) (edge : ℝ) (hRH : Riema
   exact ((hi.mul_left 3).sub hj).sub he
 
 /-- For either high kernel, integrate the centered logarithmic zero series term by term. -/
-public theorem high_principal_zero_hasSum (K : HighGaussianKernel) (hRH : RiemannHypothesis) {X : ℝ}
+public theorem high_principal_zero_hasSum (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
     (hX : 0 < X) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)

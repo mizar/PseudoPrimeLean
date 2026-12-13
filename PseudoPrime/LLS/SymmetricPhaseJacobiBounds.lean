@@ -22,7 +22,7 @@ anchor bounds, absence of negative witnesses forces the ramp-minus-principal val
 below the old local budget with delta=5*d^2/4. Retain the original prime-power
 prefix and ambient local costs and use the quadratic character bound. -/
 theorem jacobi_no_negative_symmetric_phase_comparison {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x b : ℝ} (hx : 2 ≤ x)
     (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x) (l : List (ℚ × ℚ))
@@ -67,7 +67,7 @@ local budget produces an odd-prime negative Jacobi witness through 99*x/40.
 Contradict the no-witness comparison. Both endpoint spectral bounds and the scalar
 gap remain explicit inputs until a concrete interval is certified. -/
 theorem exists_odd_prime_negative_of_symmetric_phase_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x b : ℝ} (hx : 2 ≤ x)
     (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x) (l : List (ℚ × ℚ))

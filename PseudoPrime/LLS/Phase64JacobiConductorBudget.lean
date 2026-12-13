@@ -45,9 +45,9 @@ theorem finiteSigned_quadratic_local_sum_le_classified (l : List (ℚ × ℚ)) {
 input-prime costs and the separate dyadic cost fit M log(4n)+427/500. The arithmetic
 bridge discharges conductor divisibility, square decomposition and both parity branches. -/
 theorem phase64_jacobi_square_dyadic_cost_le {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (S : Finset ℕ)
-    (hS : S ⊆ n.primeFactors) (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ)
-    (K2 : Finset ℕ) {x : ℝ} (hx : 1600 ≤ x) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (S : Finset ℕ) (hS : S ⊆ n.primeFactors)
+    (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x : ℝ}
+    (hx : 1600 ≤ x) :
     (90992831 / 200000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ S,
           Analysis.finiteSignedActualPrimeLocalCost Analysis.phaseResolvent64Coefficients
@@ -68,7 +68,7 @@ theorem phase64_jacobi_square_dyadic_cost_le {n : ℕ} {hn : Odd n} {hns : ¬IsS
 costs and the conductor logarithm are bounded by M log(4n)+427/500 plus only the
 ramified odd-prime costs. Exact classification removes all minus-one and one branches. -/
 theorem phase64_jacobi_all_local_cost_le_ramified {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (K : ℕ → Finset ℕ) {x : ℝ}
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (K : ℕ → Finset ℕ) {x : ℝ}
     (hx : 1600 ≤ x) :
     (90992831 / 200000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ (4 * n).primeFactors,
@@ -94,7 +94,7 @@ cutoff. Output: the signed Gamma and Euler budget with conductor, minus-one and
 dyadic costs replaced by their proved common allowance. Only ramified odd-prime
 local costs remain explicit. Role: isolate the quantitative field still to be certified. -/
 noncomputable def phase64RamifiedJacobiBudget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (q : ℕ) (x b : ℝ) : ℝ :=
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (q : ℕ) (x b : ℝ) : ℝ :=
   (Analysis.phaseResolvent64Coefficients.map
             (fun ab ↦
               (ab.2 : ℝ) *
@@ -115,8 +115,8 @@ noncomputable def phase64RamifiedJacobiBudget {n : ℕ} {hn : Odd n} {hns : ¬Is
 ramified-only budget. Combine the actual conductor absorption with the exact
 coefficient mass; no GRH or witness assumption is needed for this budget comparison. -/
 theorem phase64_jacobi_local_budget_le_ramified {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (q : ℕ) {x : ℝ} (hx : 1600 ≤ x)
-    (b : ℝ) : phase64JacobiLocalBudget bridge q x b ≤ phase64RamifiedJacobiBudget bridge q x b := by
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (q : ℕ) {x : ℝ} (hx : 1600 ≤ x) (b : ℝ) :
+    phase64JacobiLocalBudget bridge q x b ≤ phase64RamifiedJacobiBudget bridge q x b := by
   have hs :=
     phase64_jacobi_all_local_cost_le_ramified bridge
       (AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b) hx
@@ -132,7 +132,7 @@ ramified-only phase budget gives an odd-prime negative Jacobi witness through L^
 The conductor and minus-one local numerical premises have been discharged; the
 remaining scalar gap is an explicit hypothesis. -/
 theorem exists_oddPrime_negJacobi_phase64_ramified_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {L : ℝ} (hlo : 64 ≤ L)
     (hhi : L ≤ 64001 / 1000)

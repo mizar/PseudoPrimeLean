@@ -20,7 +20,7 @@ namespace PseudoPrime.PseudoSquare
 the quadratic conductor. Identify the conductor with the positive fundamental
 discriminant, which is d or 4d. This certifies ramification at every prime of d. -/
 theorem squarefreePart_dvd_quadratic_conductor {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) :
     bridge.squarefreePart ∣ (NumberTheory.complexQuadraticCharacter n hn).conductor := by
   have hdvd : bridge.squarefreePart ∣ n :=
     ⟨bridge.squareFactor ^ 2, by simpa only [mul_comm] using bridge.squarefreePart_sq_mul.symm⟩
@@ -34,7 +34,7 @@ theorem squarefreePart_dvd_quadratic_conductor {n : ℕ} {hn : Odd n} {hns : ¬I
 quadratic character. Its divisibility into the conductor makes the prime a
 nonunit. This remains valid when that prime also divides the square factor. -/
 theorem primitiveQuadratic_zero_on_squarefreePart {n p : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hp : p ∈ bridge.squarefreePart.primeFactors) :
     NumberTheory.primitiveQuadraticCharacter n hn p = 0 := by
   have hprime := Nat.prime_of_mem_primeFactors hp
@@ -52,7 +52,7 @@ cost at 2n is at most log(4d)+2sum over prime divisors of s of log p. Use the
 ramified-support product estimate and the exact decomposition. This removes
 the arithmetic cost envelope from the square-factor witness theorem. -/
 theorem primitiveQuadraticExclusionCost_le_square_factor {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) :
     characterExclusionCost (NumberTheory.primitiveQuadraticCharacter n hn) (2 * n) ≤
       Real.log ((4 * bridge.squarefreePart : ℕ) : ℝ) +
         2 * ∑ p ∈ bridge.squareFactor.primeFactors, Real.log p := by
@@ -68,7 +68,7 @@ below (B+sqrt(B²+(8/3)E(s)))², B=(10/13)log(4d)+35. Use ramification to
 bound the primitive exclusion cost, then absorb its conductor-linear term.
 This closes the square-factor version without an external cost hypothesis. -/
 theorem exists_prime_neg_one_le_cubic_square_factor {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -112,7 +112,7 @@ theorem exists_prime_neg_one_le_cubic_square_factor {n : ℕ} {hn : Odd n} {hns 
 square-factor bound for the least negative odd-prime witness. No additional
 conductor or exclusion-cost hypotheses remain. -/
 theorem primeNegOneWitness_le_cubic_square_factor {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNegOneWitness n hw : ℝ) ≤
@@ -126,7 +126,7 @@ theorem primeNegOneWitness_le_cubic_square_factor {n : ℕ} {hn : Odd n} {hns : 
 bound under GRH. A negative Jacobi value is different from one; use this
 constructed witness without identifying the two least-witness functions. -/
 theorem primeNeOneWitness_le_cubic_square_factor {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNeOneWitness n hw : ℝ) ≤
@@ -143,7 +143,7 @@ if 2B sqrt(X)+(8/3)E(s) is at most X. Apply the generic quadratic radius
 criterion and leastness. This couples conductor and square-factor costs and
 can be specialized to logarithmic powers without further analytic assumptions. -/
 theorem negOneWitness_le_of_cubic_square_factor_target {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) {X : ℝ} (hX : 0 < X)
     (hquad :

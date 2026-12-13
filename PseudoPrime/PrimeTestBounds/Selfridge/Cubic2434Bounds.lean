@@ -19,7 +19,7 @@ namespace PseudoPrime.PrimeTestBounds.Selfridge
 bound at the actual squarefree logarithm. Transfer the negative odd-prime witness,
 absorbing the exceptional magnitudes using the proved lower bound of 27. -/
 theorem classicalSelfridgeD_cubic2434_root_bound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ((PrimeTest.selfridgeD
               (PrimeTest.firstStopNeOne PrimeTest.isClassicalCandidate n
@@ -45,7 +45,7 @@ theorem classicalSelfridgeD_cubic2434_root_bound {n : ℕ} {hn : Odd n} {hns : �
 Compose the root stopping estimate with the root-to-envelope comparison.
 The factor-detecting stop remains no larger than the pure negative stop. -/
 theorem classicalSelfridgeD_cubic2434_linear_bound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ((PrimeTest.selfridgeD
               (PrimeTest.firstStopNeOne PrimeTest.isClassicalCandidate n
@@ -67,7 +67,7 @@ theorem classicalSelfridgeD_cubic2434_linear_bound {n : ℕ} {hn : Odd n} {hns :
 stopping magnitudes are at most (4/3+delta)log(n). Compose the root bound directly
 with its quadratic absorption theorem; the displayed envelope is not used. -/
 theorem classicalSelfridgeD_cubic2434_coefficient_bound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {δ : ℝ} (hδ : 0 < δ)
     (hc : 4 * (4 / 3 + δ) * (PseudoSquare.cubic2434Base bridge) ^ 2 / δ ^ 2 ≤ Real.log n) :
     ((PrimeTest.selfridgeD
@@ -90,7 +90,7 @@ theorem classicalSelfridgeD_cubic2434_coefficient_bound {n : ℕ} {hn : Odd n} {
 the stated improved cubic bound. Rewrite both scans by their unconditional equality
 with the classical scans, preserving the root, envelope or single-cutoff hypothesis. -/
 theorem wheel30SelfridgeD_cubic2434_root_bound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ((PrimeTest.selfridgeD
               (PrimeTest.firstStopNeOne PrimeTest.isWheel30NeOneCandidate n
@@ -117,7 +117,7 @@ theorem wheel30SelfridgeD_cubic2434_root_bound {n : ℕ} {hn : Odd n} {hns : ¬I
 the stated improved cubic bound. Rewrite both scans by their unconditional equality
 with the classical scans, preserving the root, envelope or single-cutoff hypothesis. -/
 theorem wheel30SelfridgeD_cubic2434_linear_bound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ((PrimeTest.selfridgeD
               (PrimeTest.firstStopNeOne PrimeTest.isWheel30NeOneCandidate n
@@ -144,7 +144,7 @@ theorem wheel30SelfridgeD_cubic2434_linear_bound {n : ℕ} {hn : Odd n} {hns : �
 the stated improved cubic bound. Rewrite both scans by their unconditional equality
 with the classical scans, preserving the root, envelope or single-cutoff hypothesis. -/
 theorem wheel30SelfridgeD_cubic2434_coefficient_bound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {δ : ℝ} (hδ : 0 < δ)
     (hc : 4 * (4 / 3 + δ) * (PseudoSquare.cubic2434Base bridge) ^ 2 / δ ^ 2 ≤ Real.log n) :
     ((PrimeTest.selfridgeD

@@ -159,7 +159,7 @@ private noncomputable def tailDerivative (a : ℝ) (P : Polynomial ℝ) : Polyno
   P.derivative - Polynomial.C a * P
 
 /-- The rational-integral ingredients for the centered finite head tail bound. -/
-public noncomputable def highTailHeadCharge (K : HighGaussianKernel) : ℝ :=
+public noncomputable def highTailHeadCharge (K : KernelId) : ℝ :=
   let a := (K.pole : ℝ)
   let B := K.realProfile
   let D := tailDerivative a B
@@ -167,7 +167,7 @@ public noncomputable def highTailHeadCharge (K : HighGaussianKernel) : ℝ :=
     ‖tailAmplitude a B 5‖ / 2
 
 /-- The oscillatory head combines with the middle-value term before taking norms. -/
-public theorem high_centered_head_tail_le (K : HighGaussianKernel) {t : ℝ} (ht : t ≠ 0) :
+public theorem high_centered_head_tail_le (K : KernelId) {t : ℝ} (ht : t ≠ 0) :
     ‖highPrincipalHead K t + ((highPrincipalEdge K : ℂ) / (1 / 2 + Complex.I * (t : ℂ)))‖ ≤
       highTailHeadCharge K / t ^ 2 := by
   let a := (K.pole : ℝ)
@@ -211,11 +211,11 @@ public theorem high_centered_head_tail_le (K : HighGaussianKernel) {t : ℝ} (ht
   exact h
 
 /-- Upper bound on the multiplier after extracting the inverse square above height 100. -/
-public noncomputable def highPrincipalTailCharge (K : HighGaussianKernel) : ℝ :=
+public noncomputable def highPrincipalTailCharge (K : KernelId) : ℝ :=
   3 * (K.normalization : ℝ) * highCompactMass K ^ 2 / 100 ^ 2 + 4 * highTailHeadCharge K
 
 /-- The compact square contributes a fourth-power tail. -/
-private theorem high_square_tail_le (K : HighGaussianKernel) {t : ℝ} (ht : 0 < t) :
+private theorem high_square_tail_le (K : KernelId) {t : ℝ} (ht : 0 < t) :
     ‖highHeightKernel K t‖ ≤ (K.normalization : ℝ) * highCompactMass K ^ 2 / t ^ 4 := by
   have hn : 0 ≤ (K.normalization : ℝ) := Rat.cast_nonneg.mpr (high_gaussian_normalization_pos K).le
   have hp : ‖Complex.exp (5 * Complex.I * (t : ℂ))‖ = 1 := by
@@ -230,7 +230,7 @@ private theorem high_square_tail_le (K : HighGaussianKernel) {t : ℝ} (ht : 0 <
   exact (mul_le_mul_of_nonneg_left hs hn).trans_eq (by rw [div_pow, ← pow_mul, mul_div_assoc])
 
 /-- The H25 multiplier has an inverse-square tail with a height-independent prefactor. -/
-public theorem high_multiplier_tail_le (K : HighGaussianKernel) {t : ℝ} (ht : 100 < t) :
+public theorem high_multiplier_tail_le (K : KernelId) {t : ℝ} (ht : 100 < t) :
     ‖highPrincipalMultiplier K t‖ ≤ highPrincipalTailCharge K / t ^ 2 := by
   have ht0 := (by norm_num only : (0 : ℝ) < 100).trans ht
   have h₂ : (100 : ℝ) ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ (by norm_num only) ht.le 2
@@ -249,14 +249,13 @@ public theorem high_multiplier_tail_le (K : HighGaussianKernel) {t : ℝ} (ht : 
     exact mul_le_mul_of_nonneg_left (high_centered_head_tail_le K ht0.ne') (by norm_num only)
 
 /-- The tail prefactor is a sum of nonnegative charges. -/
-public theorem high_principal_tail_nonneg (K : HighGaussianKernel) :
-    0 ≤ highPrincipalTailCharge K := by
+public theorem high_principal_tail_nonneg (K : KernelId) : 0 ≤ highPrincipalTailCharge K := by
   have h := (norm_nonneg _).trans (high_multiplier_tail_le K (by norm_num only : (100 : ℝ) < 101))
   have he := mul_nonneg h (by norm_num only : (0 : ℝ) ≤ 101 ^ 2)
   rwa [div_mul_cancel₀ _ (by norm_num only : (101 : ℝ) ^ 2 ≠ 0)] at he
 
 /-- The full principal series is bounded by the low brackets and the analytic tail charge. -/
-public theorem high_principal_series_tail_le (K : HighGaussianKernel) (hRH : RiemannHypothesis)
+public theorem high_principal_series_tail_le (K : KernelId) (hRH : RiemannHypothesis)
     (hc : highPrincipalHeadCap K ≤ (highHeadCapTicks K : ℝ) / 1000) {X : ℝ} (hX : 0 < X) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)

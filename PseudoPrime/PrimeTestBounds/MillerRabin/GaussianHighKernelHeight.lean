@@ -132,26 +132,26 @@ public theorem high_compact_quot_bounds (P : Polynomial ℂ) {a t M₀ M₁ : �
   exact (add_le_add hA hB).trans_eq (by ring)
 
 /-- Real normalized coefficient of the compact polynomial in its disk coordinate. -/
-public noncomputable def highCompactWeight (K : HighGaussianKernel) (j : ℕ) : ℝ :=
+public noncomputable def highCompactWeight (K : KernelId) (j : ℕ) : ℝ :=
   (((coefficientTicks K)[j]?.getD 0 : ℤ) : ℝ) / ((coefficientTicks K).sum : ℝ)
 
 /-- The polynomial in the unit-modulus coordinate of the compact numerator. -/
 @[expose]
-public noncomputable def highCompactPoly (K : HighGaussianKernel) : Polynomial ℂ :=
+public noncomputable def highCompactPoly (K : KernelId) : Polynomial ℂ :=
   ∑ j ∈ Finset.range (K.degree + 1), Polynomial.monomial j (Complex.ofReal (highCompactWeight K j))
 
 /-- The absolute coefficient sum appearing in the manuscript's bound for the compact quotient. -/
 @[expose]
-public noncomputable def highCompactMass (K : HighGaussianKernel) : ℝ :=
+public noncomputable def highCompactMass (K : KernelId) : ℝ :=
   ∑ j ∈ Finset.range (K.degree + 1), |highCompactWeight K j|
 
 /-- The absolute coefficient sum weighted by degree bounds the compact derivative. -/
 @[expose]
-public noncomputable def highCompactSlope (K : HighGaussianKernel) : ℝ :=
+public noncomputable def highCompactSlope (K : KernelId) : ℝ :=
   ∑ j ∈ Finset.range (K.degree + 1), (j : ℝ) * |highCompactWeight K j|
 
 /-- The compact polynomial and its derivative are bounded by their coefficient sums. -/
-public theorem high_compact_poly_bounds (K : HighGaussianKernel) {z : ℂ} (hz : ‖z‖ = 1) :
+public theorem high_compact_poly_bounds (K : KernelId) {z : ℂ} (hz : ‖z‖ = 1) :
     ‖(highCompactPoly K).eval z‖ ≤ highCompactMass K ∧
       ‖(highCompactPoly K).derivative.eval z‖ ≤ highCompactSlope K := by
   constructor
@@ -166,7 +166,7 @@ public theorem high_compact_poly_bounds (K : HighGaussianKernel) {z : ℂ} (hz :
       Complex.norm_natCast, mul_comm]
 
 /-- The H26 quotient bounds for the actual K186 and K196 coefficient sums. -/
-public theorem high_kernel_quot_bounds (K : HighGaussianKernel) {t : ℝ} (ht : 0 < t) :
+public theorem high_kernel_quot_bounds (K : KernelId) {t : ℝ} (ht : 0 < t) :
     let a := (K.pole : ℝ)
     ‖highCompactQuot (highCompactPoly K) a t‖ ≤ highCompactMass K / t ^ 2 ∧
       ‖deriv (highCompactQuot (highCompactPoly K) a) t‖ ≤
@@ -178,7 +178,7 @@ public theorem high_kernel_quot_bounds (K : HighGaussianKernel) {t : ℝ} (ht : 
 
 /-- On the vertical line the compact quotient matches the original squared-kernel numerator
 divided by two more powers than its compact degree. -/
-public theorem high_compact_quot_eq (K : HighGaussianKernel) (t : ℝ) :
+public theorem high_compact_quot_eq (K : KernelId) (t : ℝ) :
     let a := (K.pole : ℝ)
     let w := (a : ℂ) + Complex.I * t
     highCompactQuot (highCompactPoly K) a t =
@@ -190,10 +190,10 @@ public theorem high_compact_quot_eq (K : HighGaussianKernel) (t : ℝ) :
   have hcoord : highCompactCoord a t = (w - 2 * (a : ℂ)) / w := by
     change 1 - (2 * (a : ℂ)) * w⁻¹ = _
     field_simp [hw]
-  simp only [highCompactQuot, highCompactPoly, HighGaussianKernel.polynomial,
-    Polynomial.eval_finsetSum, Polynomial.eval_monomial, Polynomial.eval₂_finsetSum,
-    Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_pow, Polynomial.eval₂_X,
-    Polynomial.eval₂_sub, Rat.coe_castHom, highPoleInv, hcoord, Finset.mul_sum, Finset.sum_div]
+  simp only [highCompactQuot, highCompactPoly, KernelId.polynomial, Polynomial.eval_finsetSum,
+    Polynomial.eval_monomial, Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul, Polynomial.eval₂_C,
+    Polynomial.eval₂_pow, Polynomial.eval₂_X, Polynomial.eval₂_sub, Rat.coe_castHom, highPoleInv,
+    hcoord, Finset.mul_sum, Finset.sum_div]
   refine Finset.sum_congr rfl (fun j hj ↦ ?_)
   have hj' := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
   have hcast :
@@ -209,12 +209,12 @@ public theorem high_compact_quot_eq (K : HighGaussianKernel) (t : ℝ) :
 
 /-- The high square kernel on the critical line, in its compact-quotient form. -/
 @[expose]
-public noncomputable def highHeightKernel (K : HighGaussianKernel) (t : ℝ) : ℂ :=
+public noncomputable def highHeightKernel (K : KernelId) (t : ℝ) : ℂ :=
   (K.normalization : ℂ) * Complex.exp (5 * Complex.I * t) *
     highCompactQuot (highCompactPoly K) K.pole t ^ 2
 
 /-- The compact square equals the original high square kernel. -/
-public theorem high_height_kernel_eq (K : HighGaussianKernel) (t : ℝ) :
+public theorem high_height_kernel_eq (K : KernelId) (t : ℝ) :
     let w := (K.pole : ℂ) + Complex.I * t
     highHeightKernel K t =
       (K.normalization : ℂ) * Complex.exp (5 * Complex.I * t) *
@@ -237,7 +237,7 @@ private theorem height_phase_deriv (t : ℝ) :
     mul_one] using h.cexp
 
 /-- The compact product estimates yield the square-kernel term of H26. -/
-public theorem high_height_kernel_deriv_bound (K : HighGaussianKernel) {t : ℝ} (ht : 0 < t) :
+public theorem high_height_kernel_deriv_bound (K : KernelId) {t : ℝ} (ht : 0 < t) :
     let a := (K.pole : ℝ)
     let M₀ := highCompactMass K
     let M₁ := highCompactSlope K
@@ -279,7 +279,7 @@ public theorem high_height_kernel_deriv_bound (K : HighGaussianKernel) {t : ℝ}
   exact (add_le_add (mul_le_mul_of_nonneg_left hf (by norm_num only)) hmul).trans_eq (by ring)
 
 /-- The compact square kernel is differentiable at every real height. -/
-public theorem high_height_kernel_differentiable (K : HighGaussianKernel) (t : ℝ) :
+public theorem high_height_kernel_differentiable (K : KernelId) (t : ℝ) :
     DifferentiableAt ℝ (highHeightKernel K) t := by
   have ha : 0 < (K.pole : ℝ) := (by norm_num only : (0 : ℝ) < 1 / 2).trans (high_gaussian_pole_gt K)
   have h := (height_phase_deriv t).differentiableAt
@@ -288,11 +288,11 @@ public theorem high_height_kernel_differentiable (K : HighGaussianKernel) (t : �
   exact (hc.mul h).mul (hQ.pow 2)
 
 /-- Rational coefficients for the two finite absolute coefficient sums. -/
-private def compactWeightRat (K : HighGaussianKernel) (j : ℕ) : ℚ :=
+private def compactWeightRat (K : KernelId) (j : ℕ) : ℚ :=
   (((coefficientTicks K)[j]?.getD 0 : ℤ) : ℚ) / ((coefficientTicks K).sum : ℚ)
 
 /-- The rational coefficient casts to the real coefficient used in the norm bound. -/
-private theorem compact_weight_cast (K : HighGaussianKernel) (j : ℕ) :
+private theorem compact_weight_cast (K : KernelId) (j : ℕ) :
     ((compactWeightRat K j : ℚ) : ℝ) = highCompactWeight K j := by
   simp only [compactWeightRat, highCompactWeight, Rat.cast_div, Rat.cast_intCast]
 
@@ -301,12 +301,11 @@ public theorem k186_compact_sums :
     highCompactMass .k186 = 335554205356312 / 813989428426 ∧
       highCompactSlope .k186 = 1729460019748684 / 813989428426 := by
   have h₀ :
-    (∑ j ∈ Finset.range (HighGaussianKernel.k186.degree + 1), |compactWeightRat .k186 j|) =
+    (∑ j ∈ Finset.range (KernelId.k186.degree + 1), |compactWeightRat .k186 j|) =
       (335554205356312 / 813989428426 : ℚ) := by
     decide +kernel
   have h₁ :
-    (∑ j ∈ Finset.range (HighGaussianKernel.k186.degree + 1),
-        (j : ℚ) * |compactWeightRat .k186 j|) =
+    (∑ j ∈ Finset.range (KernelId.k186.degree + 1), (j : ℚ) * |compactWeightRat .k186 j|) =
       (1729460019748684 / 813989428426 : ℚ) := by
     decide +kernel
   exact
@@ -322,12 +321,11 @@ public theorem k196_compact_sums :
     highCompactMass .k196 = 892039868556197 / 970498903459 ∧
       highCompactSlope .k196 = 5454878552018281 / 970498903459 := by
   have h₀ :
-    (∑ j ∈ Finset.range (HighGaussianKernel.k196.degree + 1), |compactWeightRat .k196 j|) =
+    (∑ j ∈ Finset.range (KernelId.k196.degree + 1), |compactWeightRat .k196 j|) =
       (892039868556197 / 970498903459 : ℚ) := by
     decide +kernel
   have h₁ :
-    (∑ j ∈ Finset.range (HighGaussianKernel.k196.degree + 1),
-        (j : ℚ) * |compactWeightRat .k196 j|) =
+    (∑ j ∈ Finset.range (KernelId.k196.degree + 1), (j : ℚ) * |compactWeightRat .k196 j|) =
       (5454878552018281 / 970498903459 : ℚ) := by
     decide +kernel
   exact

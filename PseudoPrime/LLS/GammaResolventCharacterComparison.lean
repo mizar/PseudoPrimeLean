@@ -40,7 +40,7 @@ noncomputable def gammaRefinedArithmeticBudget (L b : ℝ) : ℝ :=
 least three. Its odd squarefree part is larger than one and divides the
 positive fundamental discriminant. This discharges the analytic conductor gate. -/
 theorem gamma_jacobi_modulus_ge_three {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) :
     3 ≤ (NumberTheory.complexQuadraticCharacter n hn).conductor := by
   have hd : 3 ≤ bridge.squarefreePart :=
     Nat.succ_le_of_lt
@@ -56,7 +56,7 @@ actual principal and ramp sums with the signed Gamma factor, full Euler
 weight, integer prefix gain, finite local dual budget, pole and sharp left cost.
 Only the remaining quantitative numerical inequality is needed for contradiction. -/
 theorem gammaJacobi_noNeg_refinedArith_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hlarge : 10 ^ 100 ≤ n) {b : ℝ}
     (hb : 1 ≤ b) (hbX : b ≤ (99 / 40 : ℝ) * Analysis.gammaRefinedScale (Real.log n))
     (hno :
@@ -123,7 +123,7 @@ nonsquare n≥10^100 under GRH. Negating witness existence supplies exactly
 the no-negative hypothesis of the complete smoothed arithmetic comparison.
 The gap remains an explicit numerical requirement, not an assumed certificate. -/
 theorem exists_oddPrime_negJacobi_refinedArith_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hlarge : 10 ^ 100 ≤ n) {b : ℝ}
     (hb : 1 ≤ b) (hbX : b ≤ (99 / 40 : ℝ) * Analysis.gammaRefinedScale (Real.log n))
     (hgap :

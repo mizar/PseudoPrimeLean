@@ -15,7 +15,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- These positive dyadic widths cover the log support from zero to five.
 The K186 partition groups adjacent cells with the same certified Bernstein sign. -/
-private def cellWidths : HighGaussianKernel → List ℕ
+private def cellWidths : KernelId → List ℕ
   | .k186 =>
     [3983, 1, 4728, 1, 5686, 1, 6383, 1, 8048, 1, 7954, 1, 21455, 1, 9201, 1, 38399, 1, 9492, 1,
       27589, 1, 12183, 1, 39522, 1, 10056, 1, 59016, 1, 36676, 1, 223901]
@@ -35,10 +35,10 @@ private def cellWidths : HighGaussianKernel → List ℕ
       2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048, 1024, 256, 64, 32, 8,
       1, 1, 2, 4, 16, 128, 512, 2048, 8192, 16384, 65536, 131072]
 
-private theorem widths_positive (K : HighGaussianKernel) : ∀ n ∈ cellWidths K, 0 < n := by
+private theorem widths_positive (K : KernelId) : ∀ n ∈ cellWidths K, 0 < n := by
   cases K <;> decide +kernel
 
-private theorem widths_sum (K : HighGaussianKernel) : (cellWidths K).sum = 524288 := by
+private theorem widths_sum (K : KernelId) : (cellWidths K).sum = 524288 := by
   cases K <;> decide +kernel
 
 private def logCoordinate (i : ℕ) : ℚ :=
@@ -66,7 +66,7 @@ private def accumulateCharges (f : ℚ → ℚ → ℚ) (ws : List ℕ) (i : ℕ
 
 /-- Add the per-cell main and variation charges rounded upward to units of
 10⁻²⁰. The dyadic partition remains internal to the calculation. -/
-public def highCompensationChargeTicks (K : HighGaussianKernel) : ℤ × ℤ :=
+public def highCompensationChargeTicks (K : KernelId) : ℤ × ℤ :=
   (accumulateCharges K.cellMainBound (cellWidths K) 0 0,
     accumulateCharges K.cellVariationBound (cellWidths K) 0 0)
 
@@ -125,7 +125,7 @@ private theorem bounds_of_matches (F : ℝ → ℝ) (G : ℚ → ℚ → ℝ →
       exact hG _ _ (log_coord_nonneg i) (log_coord_pos (hw w List.mem_cons_self))
     · exact ih (fun k hk ↦ hw k (List.mem_cons_of_mem w hk)) (i + w) hm.2
 
-private theorem integral_to_five_le_ticks (K : HighGaussianKernel) (F : ℝ → ℝ) (G : ℚ → ℚ → ℝ → ℝ)
+private theorem integral_to_five_le_ticks (K : KernelId) (F : ℝ → ℝ) (G : ℚ → ℚ → ℝ → ℝ)
     (f : ℚ → ℚ → ℚ) (hint : ∀ a b, IntervalIntegrable F MeasureTheory.volume a b)
     (hG : ∀ l h, 0 ≤ l → 0 < h → (∫ v in (l : ℝ)..(l : ℝ) + (h : ℝ), G l h v) ≤ (f l h : ℝ))
     (hm : MatchesCells F G (cellWidths K) 0) :
@@ -138,14 +138,14 @@ private theorem integral_to_five_le_ticks (K : HighGaussianKernel) (F : ℝ → 
   exact h
 
 /-- The normalized Bernstein correction evaluated in the log coordinate of one cell. -/
-public noncomputable def highCellCompensation (K : HighGaussianKernel) (l h : ℚ) (v : ℝ) : ℝ :=
+public noncomputable def highCellCompensation (K : KernelId) (l h : ℚ) (v : ℝ) : ℝ :=
   let C :=
     Analysis.bernsteinCompensation
       (K.ratProfile.comp (Polynomial.C h * Polynomial.X + Polynomial.C l)) (2 * K.degree + 3)
   C.eval ((v - (l : ℝ)) / (h : ℝ))
 
 /-- Adjacent positive-width cells agree at the shared log endpoint. -/
-public theorem high_cell_compensation_seam (K : HighGaussianKernel) (l h w : ℚ) (hh : 0 < h) :
+public theorem high_cell_compensation_seam (K : KernelId) (l h w : ℚ) (hh : 0 < h) :
     highCellCompensation K l h ((l + h : ℚ) : ℝ) =
       highCellCompensation K (l + h) w ((l + h : ℚ) : ℝ) := by
   have hd := high_rat_profile_degree K
@@ -155,7 +155,7 @@ public theorem high_cell_compensation_seam (K : HighGaussianKernel) (l h w : ℚ
   simpa only [highCellCompensation, Rat.cast_add, add_comm (l : ℝ) (h : ℝ), add_sub_cancel_right,
     div_self hh₀, sub_self, zero_div] using he
 
-private noncomputable def compensationOn (K : HighGaussianKernel) : List ℕ → ℕ → ℝ → ℝ
+private noncomputable def compensationOn (K : KernelId) : List ℕ → ℕ → ℝ → ℝ
   | [], i, _ => highCellCompensation K (logCoordinate i) 0 (logCoordinate i : ℝ)
   | w :: ws, i, v =>
     if v ≤ (logCoordinate (i + w) : ℝ) then
@@ -163,10 +163,10 @@ private noncomputable def compensationOn (K : HighGaussianKernel) : List ℕ →
     else compensationOn K ws (i + w) v
 
 /-- The assembled high Gaussian correction on the dyadic log partition. -/
-public noncomputable def highCompensation (K : HighGaussianKernel) (v : ℝ) : ℝ :=
+public noncomputable def highCompensation (K : KernelId) (v : ℝ) : ℝ :=
   compensationOn K (cellWidths K) 0 v
 
-private theorem compensation_at_start (K : HighGaussianKernel) (ws : List ℕ) (i : ℕ) (w : ℕ) :
+private theorem compensation_at_start (K : KernelId) (ws : List ℕ) (i : ℕ) (w : ℕ) :
     compensationOn K ws i (logCoordinate i : ℝ) =
       highCellCompensation K (logCoordinate i) (logCoordinate w) (logCoordinate i : ℝ) := by
   have ha (h h' : ℚ) :
@@ -206,8 +206,7 @@ private theorem matches_of_eq_right {F H : ℝ → ℝ} {G : ℚ → ℚ → ℝ
       ⟨fun v hv ↦ (he v (Set.uIcc_of_le h ▸ hv).1).trans (hm.1 v hv),
         ih (i + w) hm.2 (fun v hv ↦ he v (h.trans hv))⟩
 
-private theorem compensation_matches (K : HighGaussianKernel) (ws : List ℕ) (i : ℕ)
-    (hw : ∀ w ∈ ws, 0 < w) :
+private theorem compensation_matches (K : KernelId) (ws : List ℕ) (i : ℕ) (hw : ∀ w ∈ ws, 0 < w) :
     MatchesCells (compensationOn K ws i) (highCellCompensation K) ws i := by
   induction ws generalizing i with
   | nil => exact True.intro
@@ -225,7 +224,7 @@ private theorem compensation_matches (K : HighGaussianKernel) (ws : List ℕ) (i
         exact high_cell_compensation_seam K _ _ _ (log_coord_pos (hw w List.mem_cons_self))
       · rw [ite_eq_right he]
 
-private theorem compensation_on_continuous (K : HighGaussianKernel) (ws : List ℕ) (i : ℕ)
+private theorem compensation_on_continuous (K : KernelId) (ws : List ℕ) (i : ℕ)
     (hw : ∀ w ∈ ws, 0 < w) : Continuous (compensationOn K ws i) := by
   induction ws generalizing i with
   | nil => exact continuous_const
@@ -254,7 +253,7 @@ private theorem matches_weight_mul (g : ℝ → ℝ) {F : ℝ → ℝ} {G : ℚ 
 
 /-- The main compensation integral over the full log support is bounded by
 the accumulated rational cell charges. -/
-public theorem high_compensation_integral_le (K : HighGaussianKernel) :
+public theorem high_compensation_integral_le (K : KernelId) :
     (∫ v in (0 : ℝ)..5, Real.exp (-((K.pole + 1 / 2 : ℚ) : ℝ) * v) * highCompensation K v) ≤
       ((highCompensationChargeTicks K).1 : ℝ) / 10 ^ 20 := by
   let g := fun v : ℝ ↦ Real.exp (-((K.pole + 1 / 2 : ℚ) : ℝ) * v)
@@ -288,7 +287,7 @@ private theorem sum_integrals_le_charges (G : ℚ → ℚ → ℝ → ℝ) (f : 
     rw [Int.cast_add, add_div] at htail
     exact (add_le_add_left (add_le_add_right hcell _) _).trans htail
 
-private noncomputable def variationIntegrand (K : HighGaussianKernel) (l h : ℚ) (v : ℝ) : ℝ :=
+private noncomputable def variationIntegrand (K : KernelId) (l h : ℚ) (v : ℝ) : ℝ :=
   let C :=
     Analysis.bernsteinCompensation
       (K.ratProfile.comp (Polynomial.C h * Polynomial.X + Polynomial.C l)) (2 * K.degree + 3)
@@ -297,11 +296,11 @@ private noncomputable def variationIntegrand (K : HighGaussianKernel) (l h : ℚ
     |((K.pole - 1 / 2 : ℚ) : ℝ) * C.eval u - (h : ℝ)⁻¹ * C.derivative.eval u|
 
 /-- The total high Gaussian variation charge, as a sum over the log cells. -/
-public noncomputable def highCompensationVariation (K : HighGaussianKernel) : ℝ :=
+public noncomputable def highCompensationVariation (K : KernelId) : ℝ :=
   sumCellIntegrals (variationIntegrand K) (cellWidths K) 0
 
 /-- The accumulated rational charges bound the full piecewise variation. -/
-public theorem high_compensation_variation_sum_le (K : HighGaussianKernel) :
+public theorem high_compensation_variation_sum_le (K : KernelId) :
     highCompensationVariation K ≤ ((highCompensationChargeTicks K).2 : ℝ) / 10 ^ 20 := by
   have h :=
     sum_integrals_le_charges (variationIntegrand K) K.cellVariationBound
@@ -310,15 +309,14 @@ public theorem high_compensation_variation_sum_le (K : HighGaussianKernel) :
   simpa only [highCompensationVariation, highCompensationChargeTicks, Int.cast_zero, zero_div,
     zero_add] using h
 
-private theorem cell_compensation_nonneg (K : HighGaussianKernel) (l h : ℚ) (hh : 0 < h) {v : ℝ}
+private theorem cell_compensation_nonneg (K : KernelId) (l h : ℚ) (hh : 0 < h) {v : ℝ}
     (hv : v ∈ Set.Icc (l : ℝ) ((l + h : ℚ) : ℝ)) :
     0 ≤ highCellCompensation K l h v ∧ 0 ≤ K.realProfile.eval v + highCellCompensation K l h v := by
   have hb := high_compensation_cell_nonneg K l (l + h) (lt_add_of_pos_right l hh) hv
   simpa only [highCellCompensation, add_sub_cancel_left] using hb
 
-private theorem compensation_on_nonneg (K : HighGaussianKernel) (ws : List ℕ) (i : ℕ)
-    (hw : ∀ w ∈ ws, 0 < w) {v : ℝ}
-    (hv : v ∈ Set.Icc (logCoordinate i : ℝ) (logCoordinate (i + ws.sum) : ℝ)) :
+private theorem compensation_on_nonneg (K : KernelId) (ws : List ℕ) (i : ℕ) (hw : ∀ w ∈ ws, 0 < w)
+    {v : ℝ} (hv : v ∈ Set.Icc (logCoordinate i : ℝ) (logCoordinate (i + ws.sum) : ℝ)) :
     0 ≤ compensationOn K ws i v ∧ 0 ≤ K.realProfile.eval v + compensationOn K ws i v := by
   induction ws generalizing i with
   | nil =>
@@ -341,15 +339,14 @@ private theorem compensation_on_nonneg (K : HighGaussianKernel) (ws : List ℕ) 
 
 /-- On the full log support, the high Gaussian correction and the corrected
 physical profile are both nonnegative. -/
-public theorem high_compensation_nonneg (K : HighGaussianKernel) {v : ℝ}
-    (hv : v ∈ Set.Icc (0 : ℝ) 5) :
+public theorem high_compensation_nonneg (K : KernelId) {v : ℝ} (hv : v ∈ Set.Icc (0 : ℝ) 5) :
     0 ≤ highCompensation K v ∧ 0 ≤ K.realProfile.eval v + highCompensation K v := by
   apply compensation_on_nonneg K (cellWidths K) 0 (widths_positive K)
   norm_num only [widths_sum K, Nat.zero_add, logCoordinate, Nat.cast_zero, zero_mul, mul_zero,
     zero_div, Nat.cast_ofNat, Rat.cast_div, Rat.cast_mul, Rat.cast_ofNat]
   exact hv
 
-private theorem cell_compensation_left (K : HighGaussianKernel) (l h : ℚ) :
+private theorem cell_compensation_left (K : KernelId) (l h : ℚ) :
     highCellCompensation K l h (l : ℝ) = max 0 (-K.realProfile.eval (l : ℝ)) := by
   have hd := Analysis.bernstein_affine_degree _ _ (high_rat_profile_degree K) l (l + h)
   rw [add_sub_cancel_left] at hd
@@ -360,15 +357,14 @@ private theorem cell_compensation_left (K : HighGaussianKernel) (l h : ℚ) :
   rw [← Polynomial.eval_map, high_comp_profile_map]
 
 /-- The high Gaussian compensation vanishes at the left end of the support. -/
-public theorem high_compensation_at_zero (K : HighGaussianKernel) : highCompensation K 0 = 0 := by
+public theorem high_compensation_at_zero (K : KernelId) : highCompensation K 0 = 0 := by
   have hz : (logCoordinate 0 : ℝ) = 0 := by
     simp only [logCoordinate, Nat.cast_zero, mul_zero, zero_div, Rat.cast_zero]
   change compensationOn K (cellWidths K) 0 0 = 0
   rw [← hz, compensation_at_start K (cellWidths K) 0 1, cell_compensation_left, hz,
     (high_real_profile_at_zero K).1, neg_zero, max_self]
 
-private theorem compensation_on_at_end (K : HighGaussianKernel) (ws : List ℕ) (i : ℕ)
-    (hw : ∀ w ∈ ws, 0 < w) :
+private theorem compensation_on_at_end (K : KernelId) (ws : List ℕ) (i : ℕ) (hw : ∀ w ∈ ws, 0 < w) :
     let b : ℝ := logCoordinate (i + ws.sum)
     compensationOn K ws i b = max 0 (-K.realProfile.eval b) := by
   induction ws generalizing i with
@@ -395,7 +391,7 @@ private theorem compensation_on_at_end (K : HighGaussianKernel) (ws : List ℕ) 
 
 /-- At the right end, the correction is the negative part of the
 uncompensated profile. In particular, a nonnegative profile value gives zero correction. -/
-public theorem high_compensation_at_five (K : HighGaussianKernel) (h : 0 ≤ K.realProfile.eval 5) :
+public theorem high_compensation_at_five (K : KernelId) (h : 0 ≤ K.realProfile.eval 5) :
     highCompensation K 5 = 0 := by
   have he := compensation_on_at_end K (cellWidths K) 0 (widths_positive K)
   have h5 : (logCoordinate (0 + (cellWidths K).sum) : ℝ) = 5 := by
@@ -409,8 +405,8 @@ public theorem high_compensation_at_five (K : HighGaussianKernel) (h : 0 ≤ K.r
 
 /-- On the unknown Euler range, a character sum between -1 and 3 loses
 at most four times the correction relative to the negative profile. -/
-public theorem high_compensated_euler_lower (K : HighGaussianKernel) {v τ : ℝ}
-    (hv : v ∈ Set.Icc (0 : ℝ) 5) (hτ₀ : -1 ≤ τ) (hτ₁ : τ ≤ 3) :
+public theorem high_compensated_euler_lower (K : KernelId) {v τ : ℝ} (hv : v ∈ Set.Icc (0 : ℝ) 5)
+    (hτ₀ : -1 ≤ τ) (hτ₁ : τ ≤ 3) :
     -K.realProfile.eval v - 4 * highCompensation K v ≤ τ * K.realProfile.eval v := by
   obtain ⟨hc, hb⟩ := high_compensation_nonneg K hv
   have h₁ := mul_nonneg (show 0 ≤ τ + 1 from by linarith only [hτ₀]) hb
@@ -419,7 +415,7 @@ public theorem high_compensated_euler_lower (K : HighGaussianKernel) {v τ : ℝ
 
 /-- The unknown Euler portion satisfies H13 after summing the pointwise
 compensation inequality with the nonnegative physical Mangoldt weights. -/
-public theorem high_compensated_tail_lower (K : HighGaussianKernel) {X : ℝ} (hX : 0 < X) (τ : ℕ → ℝ)
+public theorem high_compensated_tail_lower (K : KernelId) {X : ℝ} (hX : 0 < X) (τ : ℕ → ℝ)
     (hτ : ∀ m, -1 ≤ τ m ∧ τ m ≤ 3) :
     let v := fun m : ℕ ↦ 5 - Real.log ((m : ℝ) / X)
     let w := fun m : ℕ ↦
@@ -457,7 +453,7 @@ private theorem sum_high_cutoff (X : ℝ) (hX : 0 < X) (f : ℕ → ℝ) :
 
 /-- H13 for the full support. The character sum is three on the known
 range and remains between minus one and three on the rest of the support. -/
-public theorem high_compensated_sum_lower (K : HighGaussianKernel) {X : ℝ} (hX : 0 < X) (τ : ℕ → ℝ)
+public theorem high_compensated_sum_lower (K : KernelId) {X : ℝ} (hX : 0 < X) (τ : ℕ → ℝ)
     (hτ : ∀ m, -1 ≤ τ m ∧ τ m ≤ 3)
     (hknown : ∀ m ∈ Finset.Ioc 0 ⌊X⌋₊, ArithmeticFunction.vonMangoldt m ≠ 0 → τ m = 3) :
     let v := fun m : ℕ ↦ 5 - Real.log ((m : ℝ) / X)
@@ -499,19 +495,19 @@ public theorem high_compensated_sum_lower (K : HighGaussianKernel) {X : ℝ} (hX
   rw [he] at htail
   linarith only [htail]
 
-private noncomputable def cellLogPoly (K : HighGaussianKernel) (l h : ℚ) : Polynomial ℝ :=
+private noncomputable def cellLogPoly (K : KernelId) (l h : ℚ) : Polynomial ℝ :=
   (Analysis.bernsteinCompensation
         (K.ratProfile.comp (Polynomial.C h * Polynomial.X + Polynomial.C l))
         (2 * K.degree + 3)).comp
     (Polynomial.C ((h : ℝ)⁻¹) * (Polynomial.X - Polynomial.C (l : ℝ)))
 
-private theorem cell_log_poly_eval (K : HighGaussianKernel) (l h : ℚ) (v : ℝ) :
+private theorem cell_log_poly_eval (K : KernelId) (l h : ℚ) (v : ℝ) :
     (cellLogPoly K l h).eval v = highCellCompensation K l h v := by
   simp only [cellLogPoly, highCellCompensation, Polynomial.eval_comp, Polynomial.eval_mul,
     Polynomial.eval_C, Polynomial.eval_sub, Polynomial.eval_X, div_eq_mul_inv]
   rw [mul_comm]
 
-private theorem cell_log_poly_derivative (K : HighGaussianKernel) (l h : ℚ) (v : ℝ) :
+private theorem cell_log_poly_derivative (K : KernelId) (l h : ℚ) (v : ℝ) :
     let C :=
       Analysis.bernsteinCompensation
         (K.ratProfile.comp (Polynomial.C h * Polynomial.X + Polynomial.C l)) (2 * K.degree + 3)
@@ -523,7 +519,7 @@ private theorem cell_log_poly_derivative (K : HighGaussianKernel) (l h : ℚ) (v
     Polynomial.eval_X, div_eq_mul_inv]
   rw [mul_comm ((h : ℝ)⁻¹) (v - (l : ℝ))]
 
-private theorem cell_log_poly_variation (K : HighGaussianKernel) (l h : ℚ) (v : ℝ) :
+private theorem cell_log_poly_variation (K : KernelId) (l h : ℚ) (v : ℝ) :
     Real.exp (-(K.pole : ℝ) * v) *
         |((K.pole : ℝ) - 1 / 2) * (cellLogPoly K l h).eval v -
             (cellLogPoly K l h).derivative.eval v| =
@@ -532,13 +528,12 @@ private theorem cell_log_poly_variation (K : HighGaussianKernel) (l h : ℚ) (v 
   simp only [variationIntegrand, highCellCompensation, Rat.cast_sub, Rat.cast_div, Rat.cast_ofNat,
     Rat.cast_one]
 
-private theorem cell_weight_variation (K : HighGaussianKernel) (l h : ℚ) {X t : ℝ} (hX : 0 < X)
-    (ht : 0 < t) :
+private theorem cell_weight_variation (K : KernelId) (l h : ℚ) {X t : ℝ} (hX : 0 < X) (ht : 0 < t) :
     Real.sqrt t * |deriv (gaussianCompensationWeight (cellLogPoly K l h) X 5 K.pole) t| =
       variationIntegrand K l h (5 - Real.log (t / X)) / t := by
   rw [gaussian_compensation_variation _ hX ht, cell_log_poly_variation]
 
-private theorem variation_integrand_continuous (K : HighGaussianKernel) (l h : ℚ) :
+private theorem variation_integrand_continuous (K : KernelId) (l h : ℚ) :
     Continuous (variationIntegrand K l h) := by
   rw [show variationIntegrand K l h = _ from funext (cell_log_poly_variation K l h) |>.symm]
   let P := cellLogPoly K l h
@@ -546,7 +541,7 @@ private theorem variation_integrand_continuous (K : HighGaussianKernel) (l h : �
     (Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
       ((continuous_const.mul P.continuous).sub P.derivative.continuous).abs
 
-private theorem cell_variation_integral_eq (K : HighGaussianKernel) (l h : ℚ) {X : ℝ} (hX : 0 < X)
+private theorem cell_variation_integral_eq (K : KernelId) (l h : ℚ) {X : ℝ} (hX : 0 < X)
     (hh : 0 ≤ h) :
     (∫ t in X * Real.exp (5 - ((l : ℝ) + (h : ℝ)))..X * Real.exp (5 - (l : ℝ)),
         Real.sqrt t * |deriv (gaussianCompensationWeight (cellLogPoly K l h) X 5 K.pole) t|) =
@@ -560,8 +555,7 @@ private theorem cell_variation_integral_eq (K : HighGaussianKernel) (l h : ℚ) 
     cell_weight_variation K l h hX
       ((mul_pos hX (Real.exp_pos _)).trans_le (Set.uIcc_of_le he ▸ ht).1)
 
-private theorem cell_main_integral_eq (K : HighGaussianKernel) (l h : ℚ) {X : ℝ} (hX : 0 < X)
-    (hh : 0 ≤ h) :
+private theorem cell_main_integral_eq (K : KernelId) (l h : ℚ) {X : ℝ} (hX : 0 < X) (hh : 0 ≤ h) :
     (∫ t in X * Real.exp (5 - ((l : ℝ) + (h : ℝ)))..X * Real.exp (5 - (l : ℝ)),
         gaussianCompensationWeight (cellLogPoly K l h) X 5 K.pole t) =
       (Real.sqrt X * Real.exp (5 / 2)) *
@@ -570,7 +564,7 @@ private theorem cell_main_integral_eq (K : HighGaussianKernel) (l h : ℚ) {X : 
   rw [gaussian_compensation_main_cell _ hX (le_add_of_nonneg_right (Rat.cast_nonneg.mpr hh))]
   simp only [cell_log_poly_eval, Rat.cast_add, Rat.cast_div, Rat.cast_ofNat, Rat.cast_one]
 
-private theorem cell_abel_upper (hRH : RiemannHypothesis) (K : HighGaussianKernel) (l h : ℚ) {X : ℝ}
+private theorem cell_abel_upper (hRH : RiemannHypothesis) (K : KernelId) (l h : ℚ) {X : ℝ}
     (hX : 0 < X) (hh : 0 ≤ h) (ha : 1000000 ≤ X * Real.exp (5 - ((l : ℝ) + (h : ℝ)))) :
     let A := X * Real.exp (5 - ((l : ℝ) + (h : ℝ)))
     let B := X * Real.exp (5 - (l : ℝ))
@@ -595,7 +589,7 @@ private theorem cell_abel_upper (hRH : RiemannHypothesis) (K : HighGaussianKerne
   rw [cell_main_integral_eq K l h hX hh, cell_variation_integral_eq K l h hX hh] at hu
   exact hu
 
-private noncomputable def physicalCompensation (K : HighGaussianKernel) (X t : ℝ) : ℝ :=
+private noncomputable def physicalCompensation (K : KernelId) (X t : ℝ) : ℝ :=
   let v := 5 - Real.log (t / X)
   t ^ (-(1 / 2) : ℝ) * Real.exp (-(K.pole : ℝ) * v) * highCompensation K v
 
@@ -610,8 +604,7 @@ private theorem log_of_physical_mem {X l r t : ℝ} (hX : 0 < X)
     (Real.log_le_iff_le_exp hd).mpr ((div_le_iff₀ hX).mpr (by simpa only [mul_comm] using ht.2))
   exact ⟨le_sub_comm.mp hhi, sub_le_comm.mp hlo⟩
 
-private theorem physical_compensation_matches (K : HighGaussianKernel) {X : ℝ} (hX : 0 < X)
-    (l h : ℚ)
+private theorem physical_compensation_matches (K : KernelId) {X : ℝ} (hX : 0 < X) (l h : ℚ)
     (hm :
       ∀ v ∈ Set.Icc (l : ℝ) ((l : ℝ) + (h : ℝ)),
         highCompensation K v = highCellCompensation K l h v)
@@ -621,7 +614,7 @@ private theorem physical_compensation_matches (K : HighGaussianKernel) {X : ℝ}
   have he := hm _ (log_of_physical_mem hX ht)
   simp only [gaussianCompensationWeight, physicalCompensation, cell_log_poly_eval, he]
 
-private theorem physical_compensation_at_ends (K : HighGaussianKernel) {X : ℝ} (hX : 0 < X)
+private theorem physical_compensation_at_ends (K : KernelId) {X : ℝ} (hX : 0 < X)
     (hfive : 0 ≤ K.realProfile.eval 5) :
     physicalCompensation K X X = 0 ∧ physicalCompensation K X (X * Real.exp 5) = 0 := by
   constructor
@@ -630,8 +623,8 @@ private theorem physical_compensation_at_ends (K : HighGaussianKernel) {X : ℝ}
   · simp only [physicalCompensation, mul_div_cancel_left₀ _ hX.ne', Real.log_exp, sub_self,
       high_compensation_at_zero, mul_zero]
 
-private theorem cell_abel_global (hRH : RiemannHypothesis) (K : HighGaussianKernel) (l h : ℚ)
-    {X : ℝ} (hX : 0 < X) (hh : 0 < h) (ha : 1000000 ≤ X * Real.exp (5 - ((l : ℝ) + (h : ℝ))))
+private theorem cell_abel_global (hRH : RiemannHypothesis) (K : KernelId) (l h : ℚ) {X : ℝ}
+    (hX : 0 < X) (hh : 0 < h) (ha : 1000000 ≤ X * Real.exp (5 - ((l : ℝ) + (h : ℝ))))
     (hm :
       ∀ v ∈ Set.Icc (l : ℝ) ((l : ℝ) + (h : ℝ)),
         highCompensation K v = highCellCompensation K l h v) :
@@ -689,8 +682,8 @@ private theorem sum_natural_interval_split (f : ℕ → ℝ) {a b c : ℕ} (hab 
       (fun _ hp hq ↦ (not_lt_of_ge (Finset.mem_Ioc.mp hp).2) (Finset.mem_Ioc.mp hq).1)
   rw [← Finset.sum_union hd, Finset.Ioc_union_Ioc_eq_Ioc hab hbc]
 
-private theorem log_cell_abel_sum (hRH : RiemannHypothesis) (K : HighGaussianKernel) {X : ℝ}
-    (hX : 0 < X) (ws : List ℕ) (i : ℕ) (hw : ∀ w ∈ ws, 0 < w)
+private theorem log_cell_abel_sum (hRH : RiemannHypothesis) (K : KernelId) {X : ℝ} (hX : 0 < X)
+    (ws : List ℕ) (i : ℕ) (hw : ∀ w ∈ ws, 0 < w)
     (hm : MatchesCells (highCompensation K) (highCellCompensation K) ws i)
     (hmin : 1000000 ≤ X * Real.exp (5 - (logCoordinate (i + ws.sum) : ℝ))) :
     let x := fun j : ℕ ↦ X * Real.exp (5 - (logCoordinate j : ℝ))
@@ -754,13 +747,13 @@ private theorem log_cell_abel_sum (hRH : RiemannHypothesis) (K : HighGaussianKer
     linarith only [hc, ht, hb]
 
 /-- The exponentially weighted main integral of the assembled compensation. -/
-public noncomputable def highCompensationMain (K : HighGaussianKernel) : ℝ :=
+public noncomputable def highCompensationMain (K : KernelId) : ℝ :=
   ∫ v in (0 : ℝ)..5, Real.exp (-((K.pole + 1 / 2 : ℚ) : ℝ) * v) * highCompensation K v
 
 /-- H16 for either high kernel. The Mangoldt sum of the compensation is
 bounded by its main and variation integrals, with the endpoint terms canceled. -/
-public theorem high_compensation_abel_bound (hRH : RiemannHypothesis) (K : HighGaussianKernel)
-    {X : ℝ} (hX : 1000000 ≤ X) :
+public theorem high_compensation_abel_bound (hRH : RiemannHypothesis) (K : KernelId) {X : ℝ}
+    (hX : 1000000 ≤ X) :
     let v := fun t : ℝ ↦ 5 - Real.log (t / X)
     (∑ m ∈ Finset.Ioc ⌊X⌋₊ ⌊X * Real.exp 5⌋₊,
         ArithmeticFunction.vonMangoldt m *
@@ -782,12 +775,12 @@ public theorem high_compensation_abel_bound (hRH : RiemannHypothesis) (K : HighG
   exact hab
 
 /-- The H16 upper bound on the compensation sum at physical cutoff X. -/
-public noncomputable def highCompensationBound (K : HighGaussianKernel) (X : ℝ) : ℝ :=
+public noncomputable def highCompensationBound (K : KernelId) (X : ℝ) : ℝ :=
   (Real.sqrt X * Real.exp (5 / 2)) * highCompensationMain K +
     Real.log (X * Real.exp 5) ^ 2 / 24 * highCompensationVariation K
 
 /-- Combine the H13 signed Euler lower bound with the H16 Abel estimate for the correction. -/
-public theorem high_euler_sum_lower (hRH : RiemannHypothesis) (K : HighGaussianKernel) {X : ℝ}
+public theorem high_euler_sum_lower (hRH : RiemannHypothesis) (K : KernelId) {X : ℝ}
     (hX : 1000000 ≤ X) (τ : ℕ → ℝ) (hτ : ∀ m, -1 ≤ τ m ∧ τ m ≤ 3)
     (hknown : ∀ m ∈ Finset.Ioc 0 ⌊X⌋₊, ArithmeticFunction.vonMangoldt m ≠ 0 → τ m = 3) :
     let v := fun m : ℕ ↦ 5 - Real.log ((m : ℝ) / X)
@@ -813,7 +806,7 @@ public theorem high_euler_sum_lower (hRH : RiemannHypothesis) (K : HighGaussianK
   linarith only [h₁, h₃]
 
 /-- The original rounded main charge remains an upper bound on the main integral. -/
-public theorem high_comp_main_le_ticks (K : HighGaussianKernel) :
+public theorem high_comp_main_le_ticks (K : KernelId) :
     highCompensationMain K ≤ ((highCompensationChargeTicks K).1 : ℝ) / 10 ^ 20 := by
   exact high_compensation_integral_le K
 

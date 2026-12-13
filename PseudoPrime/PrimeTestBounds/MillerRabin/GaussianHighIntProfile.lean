@@ -15,14 +15,13 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPolyRow
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Return the integer numerator of the pole over four. -/
-private def poleQuarter (K : HighGaussianKernel) : ℤ :=
+private def poleQuarter (K : KernelId) : ℤ :=
   match K with
   | .k186 => 11
   | .k196 => 13
 
 /-- The integer pole numerator represents the analytic pole exactly. -/
-private theorem pole_eq (K : HighGaussianKernel) : K.pole = (poleQuarter K : ℚ) / 4 := by
-  cases K <;> rfl
+private theorem pole_eq (K : KernelId) : K.pole = (poleQuarter K : ℚ) / 4 := by cases K <;> rfl
 
 /-- Clear a power of the half-integer pole using a common binary denominator. -/
 private theorem cleared_power (p : ℤ) (d j : ℕ) (hj : j ≤ d) :
@@ -34,7 +33,7 @@ private theorem cleared_power (p : ℤ) (d j : ℕ) (hj : j ≤ d) :
     _ = _ := mul_div_mul_right _ _ (pow_ne_zero _ (by norm_num only))
 
 /-- Compute a compact coefficient from integer ticks before division by the common scale. -/
-private def scaledCompact (K : HighGaussianKernel) (i : ℕ) : ℤ :=
+private def scaledCompact (K : KernelId) (i : ℕ) : ℤ :=
   ∑ j ∈ Finset.range (K.degree + 1),
     if K.degree - j ≤ i then
       let k := i - (K.degree - j)
@@ -44,11 +43,10 @@ private def scaledCompact (K : HighGaussianKernel) (i : ℕ) : ℤ :=
     else 0
 
 /-- Dividing by the common scale recovers the rational compact coefficient. -/
-private theorem scaled_compact_eq (K : HighGaussianKernel) (i : ℕ) :
+private theorem scaled_compact_eq (K : KernelId) (i : ℕ) :
     (scaledCompact K i : ℚ) / ((coefficientTicks K).sum * 2 ^ K.degree : ℚ) =
       K.compactCoeffAt i := by
-  simp only [scaledCompact, HighGaussianKernel.compactCoeffAt, compactCoeff, Int.cast_sum,
-    Finset.sum_div]
+  simp only [scaledCompact, KernelId.compactCoeffAt, compactCoeff, Int.cast_sum, Finset.sum_div]
   apply Finset.sum_congr rfl
   intro j hj
   by_cases h : K.degree - j ≤ i
@@ -65,7 +63,7 @@ private theorem scaled_compact_eq (K : HighGaussianKernel) (i : ℕ) :
   · simp only [ite_eq_right h, Int.cast_zero, zero_div, mul_zero]
 
 /-- Convolve two denominator-cleared compact coefficient rows. -/
-private def scaledSquare (K : HighGaussianKernel) (j : ℕ) : ℤ :=
+private def scaledSquare (K : KernelId) (j : ℕ) : ℤ :=
   ∑ ij ∈ Finset.antidiagonal j, scaledCompact K ij.1 * scaledCompact K ij.2
 
 /-- Cancel the squared tick sum against the kernel's normalization. -/
@@ -81,7 +79,7 @@ private theorem normalized_square (p V T C : ℚ) (d : ℕ) (hV : V ≠ 0) (hT :
   ring
 
 /-- The integer convolution gives the normalized rational square coefficient. -/
-private theorem scaled_square_eq (K : HighGaussianKernel) (j : ℕ) :
+private theorem scaled_square_eq (K : KernelId) (j : ℕ) :
     K.expandedCoeffRat j =
       ((3 * (poleQuarter K) ^ 3 * scaledSquare K j : ℤ) : ℚ) /
         ((tickGram (coefficientTicks K) : ℚ) * 2 ^ (2 * K.degree + 8)) := by
@@ -96,20 +94,20 @@ private theorem scaled_square_eq (K : HighGaussianKernel) (j : ℕ) :
     intro ij _
     rw [pow_two, Int.cast_mul, ← div_mul_div_comm]
     exact congrArg₂ (· * ·) (scaled_compact_eq K ij.1).symm (scaled_compact_eq K ij.2).symm
-  simp only [HighGaussianKernel.expandedCoeffRat, HighGaussianKernel.normalization, pole_eq, hs,
-    Int.cast_mul, Int.cast_pow, Int.cast_ofNat]
+  simp only [KernelId.expandedCoeffRat, KernelId.normalization, pole_eq, hs, Int.cast_mul,
+    Int.cast_pow, Int.cast_ofNat]
   exact normalized_square (poleQuarter K : ℚ) V _ (scaledSquare K j : ℚ) _ hV hT
 
 /-- Return the physical profile's degree bound. -/
-private def profileDegree (K : HighGaussianKernel) : ℕ :=
+private def profileDegree (K : KernelId) : ℕ :=
   2 * K.degree + 3
 
 /-- Use the Gram difference, binary scale and top factorial as a positive common denominator. -/
-private def profileDen (K : HighGaussianKernel) : ℤ :=
+private def profileDen (K : KernelId) : ℤ :=
   tickGram (coefficientTicks K) * 2 ^ (profileDegree K + 5) * (profileDegree K).factorial
 
 /-- Specify a numerator using the reversed square coefficient and the factorial ratio. -/
-private def profileNum (K : HighGaussianKernel) (k : ℕ) : ℤ :=
+private def profileNum (K : KernelId) (k : ℕ) : ℤ :=
   if 3 ≤ k then
     3 * poleQuarter K ^ 3 * scaledSquare K (profileDegree K - k) *
       ((profileDegree K).factorial / k.factorial : ℕ)
@@ -129,10 +127,10 @@ private theorem square_to_profile_index (d k : ℕ) (hk : 3 ≤ k) :
     _ = _ := by rw [← Nat.sub_sub, Nat.add_sub_cancel]
 
 /-- Each physical coefficient is supplied by its unique log-power term. -/
-private theorem physical_coefficient (K : HighGaussianKernel) {k : ℕ} (hk : k ≤ 2 * K.degree + 3) :
+private theorem physical_coefficient (K : KernelId) {k : ℕ} (hk : k ≤ 2 * K.degree + 3) :
     K.ratProfile.coeff k =
       if 3 ≤ k then K.expandedCoeffRat (2 * K.degree - (k - 3)) / (k.factorial : ℚ) else 0 := by
-  rw [high_rat_profile_coeff, HighGaussianKernel.ratProfileCoeff]
+  rw [high_rat_profile_coeff, KernelId.ratProfileCoeff]
   by_cases h : 3 ≤ k
   · rw [ite_eq_left h]
     let j := 2 * K.degree - (k - 3)
@@ -142,7 +140,7 @@ private theorem physical_coefficient (K : HighGaussianKernel) {k : ℕ} (hk : k 
       Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.sub_le _ _))
     have he : K.logPower j = k := by
       dsimp only [j]
-      rw [HighGaussianKernel.logPower, Nat.sub_sub_self hk', Nat.sub_add_cancel h]
+      rw [KernelId.logPower, Nat.sub_sub_self hk', Nat.sub_add_cancel h]
     rw [Finset.sum_eq_single_of_mem j hj]
     · rw [ite_eq_left he, he]
     · intro i hi hne
@@ -151,7 +149,7 @@ private theorem physical_coefficient (K : HighGaussianKernel) {k : ℕ} (hk : k 
         intro hh
         apply hne
         have ht := congrArg (fun n : ℕ ↦ 2 * K.degree - (n - 3)) hh
-        simpa only [HighGaussianKernel.logPower, Nat.add_sub_cancel, Nat.sub_sub_self hle] using ht
+        simpa only [KernelId.logPower, Nat.add_sub_cancel, Nat.sub_sub_self hle] using ht
       exact ite_eq_right hn
   · rw [ite_eq_right h]
     apply Finset.sum_eq_zero
@@ -160,7 +158,7 @@ private theorem physical_coefficient (K : HighGaussianKernel) {k : ℕ} (hk : k 
     exact ite_eq_right (fun he : K.logPower j = k ↦ h (he ▸ hl))
 
 /-- Dividing the profile numerator by the common denominator gives the analytic coefficient. -/
-private theorem profile_num_eq (K : HighGaussianKernel) {k : ℕ} (hk : k ≤ profileDegree K) :
+private theorem profile_num_eq (K : KernelId) {k : ℕ} (hk : k ≤ profileDegree K) :
     (profileNum K k : ℚ) / profileDen K = K.ratProfile.coeff k := by
   rw [physical_coefficient K hk]
   by_cases h : 3 ≤ k
@@ -228,7 +226,7 @@ private theorem square_by_pairs_eq (f : ℕ → ℤ) (j : ℕ) :
       square_tail_eq f j (m + 1) (m + 1) h, two_mul]
 
 /-- The compact row vanishes beyond its degree by the support of the binomial coefficients. -/
-private theorem scaled_compact_zero (K : HighGaussianKernel) {i : ℕ} (hi : K.degree < i) :
+private theorem scaled_compact_zero (K : KernelId) {i : ℕ} (hi : K.degree < i) :
     scaledCompact K i = 0 := by
   unfold scaledCompact
   apply Finset.sum_eq_zero
@@ -271,7 +269,7 @@ private theorem compact_exponent_eq (d j i : ℕ) (hj : j ≤ d) (hi : d - j ≤
     _ = d - i := by rw [Nat.sub_sub, Nat.add_sub_of_le hi]
 
 /-- Sum the integer binomial terms before multiplying by their common scale. -/
-private def scaledCompactFactored (K : HighGaussianKernel) (i : ℕ) : ℤ :=
+private def scaledCompactFactored (K : KernelId) (i : ℕ) : ℤ :=
   (∑ j ∈ Finset.range (K.degree + 1),
       if K.degree - j ≤ i then
         (coefficientTicks K)[j]?.getD 0 * (Nat.fast_choose j (i - (K.degree - j)) : ℤ)
@@ -279,7 +277,7 @@ private def scaledCompactFactored (K : HighGaussianKernel) (i : ℕ) : ℤ :=
     ((-poleQuarter K) ^ (K.degree - i) * 2 ^ (K.degree - (K.degree - i)))
 
 /-- Factoring out the shared scale preserves the original coefficient at every index. -/
-private theorem scaled_compact_factored_eq (K : HighGaussianKernel) (i : ℕ) :
+private theorem scaled_compact_factored_eq (K : KernelId) (i : ℕ) :
     scaledCompactFactored K i = scaledCompact K i := by
   rw [scaledCompactFactored, scaledCompact, Finset.sum_mul]
   apply Finset.sum_congr rfl
@@ -291,17 +289,17 @@ private theorem scaled_compact_factored_eq (K : HighGaussianKernel) (i : ℕ) :
   · simp only [ite_eq_right hi, zero_mul]
 
 /-- Store exactly the compact coefficients through the degree. -/
-private def compactRow (K : HighGaussianKernel) : Array ℤ :=
+private def compactRow (K : KernelId) : Array ℤ :=
   Array.ofFn (fun i : Fin (K.degree + 1) ↦ scaledCompactFactored K i.val)
 
 /-- Build the integer convolution using a shared compact row. -/
-private def squareRow (K : HighGaussianKernel) : Array ℤ :=
+private def squareRow (K : KernelId) : Array ℤ :=
   let compact := compactRow K
   Array.ofFn fun j : Fin (2 * K.degree + 1) ↦
     squareOnSupport (fun i ↦ compact[i]?.getD 0) K.degree j.val
 
 /-- A compact row with zero default agrees with the compact coefficient at every index. -/
-private theorem compact_row_get (K : HighGaussianKernel) (i : ℕ) :
+private theorem compact_row_get (K : KernelId) (i : ℕ) :
     (compactRow K)[i]?.getD 0 = scaledCompact K i := by
   by_cases hi : i < K.degree + 1
   · simp only [compactRow, Array.getElem?_ofFn, dite_eq_left hi, Option.getD_some,
@@ -310,7 +308,7 @@ private theorem compact_row_get (K : HighGaussianKernel) (i : ℕ) :
       scaled_compact_zero K (Nat.lt_of_succ_le (Nat.le_of_not_gt hi))]
 
 /-- An in-range convolution entry agrees with the scalar specification. -/
-private theorem square_row_get (K : HighGaussianKernel) {j : ℕ} (hj : j < 2 * K.degree + 1) :
+private theorem square_row_get (K : KernelId) {j : ℕ} (hj : j < 2 * K.degree + 1) :
     (squareRow K)[j]?.getD 0 = scaledSquare K j := by
   simp only [squareRow, Array.getElem?_ofFn, dite_eq_left hj, Option.getD_some, compact_row_get,
     square_on_support_eq (scaledCompact K) K.degree j (fun _ h ↦ scaled_compact_zero K h),
@@ -347,7 +345,7 @@ private theorem factorial_ratio_array_get (N k : ℕ) (hk : k ≤ N) :
 
 /-- Generate a denominator-cleared physical profile for either high Gaussian kernel.
 The compact coefficients and their convolution are computed entirely with integers. -/
-public def highProfileIntRow (K : HighGaussianKernel) : PolyRow :=
+public def highProfileIntRow (K : KernelId) : PolyRow :=
   let N := profileDegree K
   let C := squareRow K
   let F := (factorialRatioList N 1).toArray
@@ -357,7 +355,7 @@ public def highProfileIntRow (K : HighGaussianKernel) : PolyRow :=
       else 0⟩
 
 /-- Lookup of a generated physical numerator agrees with its coefficient specification. -/
-private theorem profile_row_num (K : HighGaussianKernel) {k : ℕ} (hk : k ≤ profileDegree K) :
+private theorem profile_row_num (K : KernelId) {k : ℕ} (hk : k ≤ profileDegree K) :
     (highProfileIntRow K).num k = profileNum K k := by
   have hi : k < profileDegree K + 1 := Nat.lt_succ_of_le hk
   by_cases h : 3 ≤ k
@@ -371,7 +369,7 @@ private theorem profile_row_num (K : HighGaussianKernel) {k : ℕ} (hk : k ≤ p
       Option.getD_some, ite_eq_right h, profileNum]
 
 /-- The generated row represents the original physical polynomial coefficient by coefficient. -/
-public theorem high_profile_int_poly (K : HighGaussianKernel) :
+public theorem high_profile_int_poly (K : KernelId) :
     (highProfileIntRow K).poly (2 * K.degree + 3) = K.ratProfile := by
   apply (highProfileIntRow K).poly_eq_of_coeff (high_rat_profile_degree K)
   intro k hk
@@ -379,14 +377,13 @@ public theorem high_profile_int_poly (K : HighGaussianKernel) :
   exact profile_num_eq K hk
 
 /-- The common denominator is positive for either high kernel. -/
-public theorem high_profile_int_den_pos (K : HighGaussianKernel) :
-    0 < (highProfileIntRow K).den := by
+public theorem high_profile_int_den_pos (K : KernelId) : 0 < (highProfileIntRow K).den := by
   exact
     mul_pos (mul_pos (tick_gram_pos K) (pow_pos (by decide) _))
       (Int.ofNat_lt.mpr (Nat.factorial_pos _))
 
 /-- The generated row has one entry for each supported physical degree. -/
-public theorem high_profile_int_size (K : HighGaussianKernel) :
+public theorem high_profile_int_size (K : KernelId) :
     (highProfileIntRow K).nums.size = 2 * K.degree + 4 := by
   simp only [highProfileIntRow, Array.size_ofFn, profileDegree]
 

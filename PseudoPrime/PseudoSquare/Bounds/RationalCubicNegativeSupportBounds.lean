@@ -47,7 +47,7 @@ prime below the 2434/75 square-factor radius. Its only square-factor cost is
 the logarithm sum over primes where (d/p)=-1. Conductor and cost estimates
 are discharged from the existing arithmetic decomposition. -/
 theorem exists_negOnePrime_le_cubic2434_negative_support {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -79,7 +79,7 @@ theorem exists_negOnePrime_le_cubic2434_negative_support {n : ℕ} {hn : Odd n} 
 least negative odd-prime witness of n=s²d. The support cost is the explicit
 Jacobi filter on the square factor, with no remaining analytic cost hypothesis. -/
 theorem primeNegOneWitness_le_cubic2434_negative_support {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNegOneWitness n hw : ℝ) ≤
@@ -94,7 +94,7 @@ theorem primeNegOneWitness_le_cubic2434_negative_support {n : ℕ} {hn : Odd n} 
 witness under GRH. Use the constructed negative value as a non-one value;
 this does not identify the two least witnesses. -/
 theorem primeNeOneWitness_le_cubic2434_negative_support {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNeOneWitness n hw : ℝ) ≤

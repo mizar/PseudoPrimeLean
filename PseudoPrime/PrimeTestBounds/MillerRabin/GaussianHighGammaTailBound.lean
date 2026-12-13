@@ -19,7 +19,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- At the H37 boundary, the two convolution endpoint certificates
 eliminate the positive convolution correction for either high kernel. -/
-theorem high_gamma_conv_cutoff_nonneg (K : HighGaussianKernel) :
+theorem high_gamma_conv_cutoff_nonneg (K : KernelId) :
     0 ≤
       ∫ t in (0 : ℝ)..(profileCorrectionEnd K : ℝ),
         Real.exp (((K.pole : ℝ) - 5 / 2) * ((profileCorrectionEnd K : ℝ) - t)) *
@@ -28,27 +28,27 @@ theorem high_gamma_conv_cutoff_nonneg (K : HighGaussianKernel) :
   · have h186 :=
       high_gamma_conv_endpoint_nonneg .k186 (by norm_num only) (by norm_num only)
         k186_conv_exp_check k186_conv_moment_check
-    norm_num only [profileCorrectionEnd, Int.cast_ofNat, HighGaussianKernel.pole, Rat.cast_div,
+    norm_num only [profileCorrectionEnd, Int.cast_ofNat, KernelId.pole, Rat.cast_div,
       Rat.cast_ofNat] at h186 ⊢
     exact h186
   · have h196 :=
       high_gamma_conv_endpoint_nonneg .k196 (by norm_num only) (by norm_num only)
         k196_conv_exp_check k196_conv_moment_check
-    norm_num only [profileCorrectionEnd, Int.cast_ofNat, HighGaussianKernel.pole, Rat.cast_div,
+    norm_num only [profileCorrectionEnd, Int.cast_ofNat, KernelId.pole, Rat.cast_div,
       Rat.cast_ofNat] at h196 ⊢
     exact h196
 
 /-- The real H34 upper polynomial evaluated with a supplied gamma enclosure. -/
-noncomputable def highGammaOffset (K : HighGaussianKernel) (u : ℕ → ℝ) (z : ℝ) : ℝ :=
+noncomputable def highGammaOffset (K : KernelId) (u : ℕ → ℝ) (z : ℝ) : ℝ :=
   (4 / 3 : ℝ) * K.realProfile.eval z +
     ∑ j ∈ Finset.range (K.realProfile.natDegree + 1),
       u j * ((Polynomial.derivative^[j]) K.realProfile).eval z
 
 /-- A nonpositive H34 upper polynomial absorbs the four-thirds profile
 offset. The common contour then leaves only the decaying-moment charge. -/
-theorem high_common_contour_offset_le (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even)
-    {z : ℝ} (hz : (profileCorrectionEnd K : ℝ) ≤ z) {u : ℕ → ℝ}
+theorem high_common_contour_offset_le (K : KernelId) {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even) {z : ℝ}
+    (hz : (profileCorrectionEnd K : ℝ) ≤ z) {u : ℕ → ℝ}
     (hu : ∀ j ∈ Finset.range (K.realProfile.natDegree + 1), highGammaCoeff K j ≤ u j)
     (hP : highGammaOffset K u z ≤ 0) :
     let a := (K.pole : ℝ)
@@ -78,9 +78,9 @@ private theorem high_score_offset_arith {A S L E P R C D J : ℝ}
 /-- For a passing uniform triple, a nonpositive H34 upper polynomial reduces
 the conductor coefficient by four and leaves only the decaying contour charge. -/
 theorem gaussian_high_zero_score_offset
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (K : HighGaussianKernel)
-    {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime]
-    [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (K : KernelId) {n p q r : ℕ}
+    [NeZero p] [NeZero q] [NeZero r] [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime]
+    [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hn : 1 < n) (ho : Odd n)
     (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
     {X : ℝ} (hX : 1000000 ≤ X) (hz : (profileCorrectionEnd K : ℝ) ≤ 5 + Real.log X) {u : ℕ → ℝ}
     (hγ : ∀ j ∈ Finset.range (K.realProfile.natDegree + 1), highGammaCoeff K j ≤ u j)

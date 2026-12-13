@@ -37,7 +37,7 @@ its fields record that identity, primitivity, quadratic values, even parity, and
 This package supplies conductor identities and witness-transfer theorems without analytic
 assumptions.
 -/
-structure JacobiCharacterArithmeticData (n : ℕ) (hn : Odd n) (hns : ¬IsSquare n) where
+structure JacobiCharacterData (n : ℕ) (hn : Odd n) (hns : ¬IsSquare n) where
   /-- Squarefree part of the odd nonsquare input. -/
   squarefreePart : ℕ
   /-- Natural square root of the removed square factor. -/
@@ -89,7 +89,7 @@ theorem primitiveQuadraticCharacter_conductor_dvd_level (n : ℕ) (hn : Odd n) :
 value.
 -/
 theorem jacobiSym_eq_squarefreePart_of_coprime {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) {p : ℕ} (hcop : Nat.Coprime n p) :
+    (bridge : JacobiCharacterData n hn hns) {p : ℕ} (hcop : Nat.Coprime n p) :
     jacobiSym n p = jacobiSym bridge.squarefreePart p := by
   have hddiv : bridge.squarefreePart ∣ n := by
     refine ⟨bridge.squareFactor ^ 2, ?_⟩
@@ -111,7 +111,7 @@ theorem jacobiSym_eq_squarefreePart_of_coprime {n : ℕ} {hn : Odd n} {hns : ¬I
 
 /-- In the denominator, the square factor in `n=b²*d` is invisible to a coprime Jacobi value. -/
 theorem jacobiSym_denom_eq_squarefreePart_of_coprime {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) {a : ℕ} (hcop : Nat.Coprime a n) :
+    (bridge : JacobiCharacterData n hn hns) {a : ℕ} (hcop : Nat.Coprime a n) :
     jacobiSym a n = jacobiSym a bridge.squarefreePart := by
   have hbpos : 0 < bridge.squareFactor := by
     by_contra hb
@@ -143,8 +143,8 @@ theorem jacobiSym_denom_eq_squarefreePart_of_coprime {n : ℕ} {hn : Odd n} {hns
       rw [hsq, one_mul]
 
 /-- Construct the complete squarefree/discriminant/character bridge for an odd nonsquare. -/
-theorem exists_jacobiCharacterArithmeticData {n : ℕ} (hnpos : 0 < n) (hn : Odd n)
-    (hns : ¬IsSquare n) : Nonempty (JacobiCharacterArithmeticData n hn hns) := by
+theorem exists_jacobiCharacterData {n : ℕ} (hnpos : 0 < n) (hn : Odd n) (hns : ¬IsSquare n) :
+    Nonempty (JacobiCharacterData n hn hns) := by
   obtain ⟨d, b, hdpos, hbpos, hfactor, hdsquarefree⟩ := Nat.sq_mul_squarefree_of_pos hnpos
   have hdgt : 1 < d := by
     have hdne : d ≠ 1 := by
@@ -220,9 +220,22 @@ theorem exists_jacobiCharacterArithmeticData {n : ℕ} (hnpos : 0 < n) (hn : Odd
         character_even := hχeven
         character_ne_one := hχne }⟩
 
+/-- The squarefree part in an odd nonsquare decomposition cannot be a
+square. A square root would multiply by the removed square factor to give a
+square root of the original input. This discharges the reduced witness domain. -/
+theorem JacobiCharacterData.squarefreePart_not_isSquare {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : JacobiCharacterData n hn hns) : ¬IsSquare bridge.squarefreePart := by
+  rintro ⟨k, hk⟩
+  apply hns
+  refine ⟨bridge.squareFactor * k, ?_⟩
+  calc
+    n = bridge.squareFactor ^ 2 * bridge.squarefreePart := bridge.squarefreePart_sq_mul.symm
+    _ = bridge.squareFactor * k * (bridge.squareFactor * k) := by
+      rw [hk]; ring
+
 /-- The square factor in the odd squarefree decomposition is odd. -/
-theorem JacobiCharacterArithmeticData.squareFactor_odd {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) : Odd bridge.squareFactor := by
+theorem JacobiCharacterData.squareFactor_odd {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : JacobiCharacterData n hn hns) : Odd bridge.squareFactor := by
   have hprod : Odd (bridge.squareFactor ^ 2 * bridge.squarefreePart) := by
     rw [bridge.squarefreePart_sq_mul]
     exact hn
@@ -231,9 +244,8 @@ theorem JacobiCharacterArithmeticData.squareFactor_odd {n : ℕ} {hn : Odd n} {h
   exact (Nat.odd_mul.mp hbm).1
 
 /-- The input and its odd squarefree part have the same residue modulo `4`. -/
-theorem JacobiCharacterArithmeticData.input_mod4_eq_squarefree_mod4 {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} (bridge : JacobiCharacterArithmeticData n hn hns) :
-    n % 4 = bridge.squarefreePart % 4 := by
+theorem JacobiCharacterData.input_mod4_eq_squarefree_mod4 {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : JacobiCharacterData n hn hns) : n % 4 = bridge.squarefreePart % 4 := by
   have hbmod : bridge.squareFactor ^ 2 % 4 = 1 := by
     have hmod : bridge.squareFactor % 4 = 1 ∨ bridge.squareFactor % 4 = 3 :=
       Nat.odd_mod_four_iff.mp (Nat.odd_iff.mp bridge.squareFactor_odd)
@@ -254,7 +266,7 @@ theorem JacobiCharacterArithmeticData.input_mod4_eq_squarefree_mod4 {n : ℕ} {h
 /-- At a unit of the original level, the quadratic character can be evaluated using the odd
 squarefree part. -/
 theorem quadraticChar_eq_squarefreePart_of_coprime {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) {a : ℕ} (hcop : Nat.Coprime a (4 * n)) :
+    (bridge : JacobiCharacterData n hn hns) {a : ℕ} (hcop : Nat.Coprime a (4 * n)) :
     quadraticCharacter n hn ((a : ℤ) : ZMod (4 * n)) =
       if bridge.squarefreePart % 4 = 1 then jacobiSym a bridge.squarefreePart
       else jacobiSym a bridge.squarefreePart * ZMod.χ₄ ((a : ℤ) : ZMod 4) := by
@@ -270,8 +282,8 @@ theorem quadraticChar_eq_squarefreePart_of_coprime {n : ℕ} {hn : Odd n} {hns :
 /-- On units, the character agrees with the character of the squarefree part raised to level
 `4*n`. This holds for both odd residue classes of the squarefree part modulo `4`. -/
 theorem quadratic_eq_squarefree_changeLevel {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) (hdvd : 4 * bridge.squarefreePart ∣ 4 * n)
-    {a : ℕ} (hcop : Nat.Coprime a (4 * n)) :
+    (bridge : JacobiCharacterData n hn hns) (hdvd : 4 * bridge.squarefreePart ∣ 4 * n) {a : ℕ}
+    (hcop : Nat.Coprime a (4 * n)) :
     quadraticCharacter n hn ((a : ℤ) : ZMod (4 * n)) =
       DirichletCharacter.changeLevel hdvd
         (quadraticCharacter bridge.squarefreePart bridge.squarefreePart_odd)
@@ -284,7 +296,7 @@ theorem quadratic_eq_squarefree_changeLevel {n : ℕ} {hn : Odd n} {hns : ¬IsSq
 
 /-- The comparison theorem supplies the factor-through kernel condition at level `4*d`. -/
 theorem quadraticCharacter_factorsThrough_squarefreePart {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    [NeZero (4 * n)] (bridge : JacobiCharacterArithmeticData n hn hns)
+    [NeZero (4 * n)] (bridge : JacobiCharacterData n hn hns)
     (hdvd : 4 * bridge.squarefreePart ∣ 4 * n) :
     DirichletCharacter.FactorsThrough (quadraticCharacter n hn) (4 * bridge.squarefreePart) := by
   refine (DirichletCharacter.factorsThrough_iff_ker_unitsMap hdvd).mpr ?_
@@ -328,8 +340,8 @@ theorem quadraticCharacter_factorsThrough_squarefreePart {n : ℕ} {hn : Odd n} 
 
 /-- In the `d = 1 mod 4` branch, the extra factor `4` also disappears. -/
 theorem quadratic_factors_squarefree_mod4_one {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    [NeZero (4 * n)] (bridge : JacobiCharacterArithmeticData n hn hns)
-    (hdvd : bridge.squarefreePart ∣ n) (hd4 : bridge.squarefreePart % 4 = 1) :
+    [NeZero (4 * n)] (bridge : JacobiCharacterData n hn hns) (hdvd : bridge.squarefreePart ∣ n)
+    (hd4 : bridge.squarefreePart % 4 = 1) :
     DirichletCharacter.FactorsThrough (quadraticCharacter n hn) bridge.squarefreePart := by
   have hlevel : bridge.squarefreePart ∣ 4 * n := by
     exact
@@ -375,8 +387,7 @@ theorem quadratic_factors_squarefree_mod4_one {n : ℕ} {hn : Odd n} {hns : ¬Is
 /-- The 2-adic proper-divisor obstruction also applies to the original level `n=b²*d`; the
 prime-AP representative is chosen above the square factor and is therefore a unit at `4*n`. -/
 theorem complexQuadratic_not_factors_d_or_two_d {n c : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    [NeZero (4 * n)] (bridge : JacobiCharacterArithmeticData n hn hns)
-    (hd4 : bridge.squarefreePart % 4 = 3)
+    [NeZero (4 * n)] (bridge : JacobiCharacterData n hn hns) (hd4 : bridge.squarefreePart % 4 = 3)
     (hc : c = bridge.squarefreePart ∨ c = 2 * bridge.squarefreePart) :
     ¬DirichletCharacter.FactorsThrough (complexQuadraticCharacter n hn) c := by
   intro hfactor
@@ -418,9 +429,8 @@ theorem complexQuadratic_not_factors_d_or_two_d {n c : ℕ} {hn : Odd n} {hns : 
 /-- The CRT obstruction remains valid for `n = b²*d`: the prime representative is
 chosen coprime to the square factor, and hence is a unit at the original level. -/
 theorem complexQuadratic_not_factors_proper_mod4_one {n c : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    [NeZero (4 * n)] (bridge : JacobiCharacterArithmeticData n hn hns)
-    (hd4 : bridge.squarefreePart % 4 = 1) (hc : c ∣ bridge.squarefreePart)
-    (hnot : ¬bridge.squarefreePart ∣ c) :
+    [NeZero (4 * n)] (bridge : JacobiCharacterData n hn hns) (hd4 : bridge.squarefreePart % 4 = 1)
+    (hc : c ∣ bridge.squarefreePart) (hnot : ¬bridge.squarefreePart ∣ c) :
     ¬DirichletCharacter.FactorsThrough (complexQuadraticCharacter n hn) c := by
   intro hfactor
   obtain ⟨a, haodd, hac, haj, hacopFactor⟩ :=
@@ -458,9 +468,8 @@ theorem complexQuadratic_not_factors_proper_mod4_one {n c : ℕ} {hn : Odd n} {h
 /-- In the `d = 3 mod 4` branch, a proper divisor missing an odd factor is excluded at the
 bridge level by a representative that is also coprime to the square factor. -/
 theorem complexQuadratic_not_factors_proper_mod4_three {n c : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    [NeZero (4 * n)] (bridge : JacobiCharacterArithmeticData n hn hns)
-    (hd4 : bridge.squarefreePart % 4 = 3) (hc : c ∣ 4 * bridge.squarefreePart)
-    (hnot : ¬bridge.squarefreePart ∣ c) :
+    [NeZero (4 * n)] (bridge : JacobiCharacterData n hn hns) (hd4 : bridge.squarefreePart % 4 = 3)
+    (hc : c ∣ 4 * bridge.squarefreePart) (hnot : ¬bridge.squarefreePart ∣ c) :
     ¬DirichletCharacter.FactorsThrough (complexQuadraticCharacter n hn) c := by
   intro hfactor
   obtain ⟨a, haodd, ha4, hac, haj, hacopFactor⟩ :=
@@ -503,8 +512,8 @@ theorem complexQuadratic_not_factors_proper_mod4_three {n c : ℕ} {hn : Odd n} 
 
 /-- The complex quadratic character has conductor dividing `d` in the `d = 1 mod 4` branch. -/
 theorem complexQuadratic_conductor_dvd_mod4_one {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    [NeZero (4 * n)] (bridge : JacobiCharacterArithmeticData n hn hns)
-    (hdvd : bridge.squarefreePart ∣ n) (hd4 : bridge.squarefreePart % 4 = 1) :
+    [NeZero (4 * n)] (bridge : JacobiCharacterData n hn hns) (hdvd : bridge.squarefreePart ∣ n)
+    (hd4 : bridge.squarefreePart % 4 = 1) :
     (complexQuadraticCharacter n hn).conductor ∣ bridge.squarefreePart := by
   apply DirichletCharacter.conductor_dvd_of_mem_conductorSet
   exact
@@ -514,8 +523,8 @@ theorem complexQuadratic_conductor_dvd_mod4_one {n : ℕ} {hn : Odd n} {hns : ¬
 /-- In the `d = 1 mod 4` branch, the complex character has exactly the squarefree-part
 conductor, not merely a divisor of it. -/
 theorem complexQuadratic_conductor_eq_mod4_one {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    [NeZero (4 * n)] (bridge : JacobiCharacterArithmeticData n hn hns)
-    (hdvd : bridge.squarefreePart ∣ n) (hd4 : bridge.squarefreePart % 4 = 1) :
+    [NeZero (4 * n)] (bridge : JacobiCharacterData n hn hns) (hdvd : bridge.squarefreePart ∣ n)
+    (hd4 : bridge.squarefreePart % 4 = 1) :
     (complexQuadraticCharacter n hn).conductor = bridge.squarefreePart := by
   apply Nat.dvd_antisymm
   · exact complexQuadratic_conductor_dvd_mod4_one bridge hdvd hd4
@@ -527,8 +536,7 @@ theorem complexQuadratic_conductor_eq_mod4_one {n : ℕ} {hn : Odd n} {hns : ¬I
 
 /-- The complex quadratic character has conductor dividing `4*d` in the general branch. -/
 theorem complexQuadratic_conductor_dvd_four_part {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    [NeZero (4 * n)] (bridge : JacobiCharacterArithmeticData n hn hns)
-    (hdvd : bridge.squarefreePart ∣ n) :
+    [NeZero (4 * n)] (bridge : JacobiCharacterData n hn hns) (hdvd : bridge.squarefreePart ∣ n) :
     (complexQuadraticCharacter n hn).conductor ∣ 4 * bridge.squarefreePart := by
   apply DirichletCharacter.conductor_dvd_of_mem_conductorSet
   exact
@@ -538,8 +546,8 @@ theorem complexQuadratic_conductor_dvd_four_part {n : ℕ} {hn : Odd n} {hns : �
 
 /-- In the `d = 3 mod 4` branch, the complex quadratic character has conductor `4*d`. -/
 theorem complexQuadratic_conductor_eq_mod4_three {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    [NeZero (4 * n)] (bridge : JacobiCharacterArithmeticData n hn hns)
-    (hdvd : bridge.squarefreePart ∣ n) (hd4 : bridge.squarefreePart % 4 = 3) :
+    [NeZero (4 * n)] (bridge : JacobiCharacterData n hn hns) (hdvd : bridge.squarefreePart ∣ n)
+    (hd4 : bridge.squarefreePart % 4 = 3) :
     (complexQuadraticCharacter n hn).conductor = 4 * bridge.squarefreePart := by
   apply Nat.dvd_antisymm
   · exact complexQuadratic_conductor_dvd_four_part bridge hdvd
@@ -562,8 +570,8 @@ theorem complexQuadratic_conductor_eq_mod4_three {n : ℕ} {hn : Odd n} {hns : �
 
 /-- Primitive normalization preserves the `4*d` conductor in the `d = 3 mod 4` branch. -/
 theorem primitiveQuadratic_conductor_mod4_three {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    [NeZero (4 * n)] (bridge : JacobiCharacterArithmeticData n hn hns)
-    (hdvd : bridge.squarefreePart ∣ n) (hd4 : bridge.squarefreePart % 4 = 3) :
+    [NeZero (4 * n)] (bridge : JacobiCharacterData n hn hns) (hdvd : bridge.squarefreePart ∣ n)
+    (hd4 : bridge.squarefreePart % 4 = 3) :
     (primitiveQuadraticCharacter n hn).conductor = bridge.discriminant := by
   have hprim :
     (primitiveQuadraticCharacter n hn).conductor = (complexQuadraticCharacter n hn).conductor :=
@@ -579,8 +587,8 @@ theorem primitiveQuadratic_conductor_mod4_three {n : ℕ} {hn : Odd n} {hns : ¬
 /-- In the `d = 1 mod 4` branch, primitive normalization preserves the exact discriminant
 conductor obtained from the squarefree arithmetic bridge. -/
 theorem primitiveQuadratic_conductor_mod4_one {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    [NeZero (4 * n)] (bridge : JacobiCharacterArithmeticData n hn hns)
-    (hdvd : bridge.squarefreePart ∣ n) (hd4 : bridge.squarefreePart % 4 = 1) :
+    [NeZero (4 * n)] (bridge : JacobiCharacterData n hn hns) (hdvd : bridge.squarefreePart ∣ n)
+    (hd4 : bridge.squarefreePart % 4 = 1) :
     (primitiveQuadraticCharacter n hn).conductor = bridge.discriminant := by
   have hprim :
     (primitiveQuadraticCharacter n hn).conductor = (complexQuadraticCharacter n hn).conductor :=
@@ -591,8 +599,7 @@ theorem primitiveQuadratic_conductor_mod4_one {n : ℕ} {hn : Odd n} {hns : ¬Is
 
 /-- The primitive conductor equals the constructed discriminant in either odd squarefree branch. -/
 theorem primitiveQuadratic_conductor_eq_discriminant {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    [NeZero (4 * n)] (bridge : JacobiCharacterArithmeticData n hn hns)
-    (hdvd : bridge.squarefreePart ∣ n) :
+    [NeZero (4 * n)] (bridge : JacobiCharacterData n hn hns) (hdvd : bridge.squarefreePart ∣ n) :
     (primitiveQuadraticCharacter n hn).conductor = bridge.discriminant := by
   by_cases hd4 : bridge.squarefreePart % 4 = 1
   · exact primitiveQuadratic_conductor_mod4_one bridge hdvd hd4
@@ -606,7 +613,7 @@ theorem primitiveQuadratic_conductor_eq_discriminant {n : ℕ} {hn : Odd n} {hns
 Oddness makes its level nonzero; primitive normalization preserves conductor, so the two residue
 branches of the primitive conductor theorem supply this equality for subsequent cutoff bounds. -/
 theorem complexQuadratic_conductor_eq_discriminant {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) (hdvd : bridge.squarefreePart ∣ n) :
+    (bridge : JacobiCharacterData n hn hns) (hdvd : bridge.squarefreePart ∣ n) :
     (complexQuadraticCharacter n hn).conductor = bridge.discriminant := by
   let _ : NeZero (4 * n) :=
     ⟨by
@@ -643,8 +650,8 @@ theorem primitiveQuadratic_conductor_odd_of_two_one (n : ℕ) (hn : Odd n)
 /-- If conductor equals the discriminant and the primitive value at two is minus one, the
 discriminant equals the squarefree part. A nonzero value at two forces odd conductor, excluding
 the `4 * d` branch. This identifies the modulus used in the negative value-at-two estimates. -/
-theorem JacobiCharacterArithmeticData.discr_eq_part_of_two_neg_one {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} (bridge : JacobiCharacterArithmeticData n hn hns)
+theorem JacobiCharacterData.discr_eq_part_of_two_neg_one {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : JacobiCharacterData n hn hns)
     (hcond : (complexQuadraticCharacter n hn).conductor = bridge.discriminant)
     (hc :
       primitiveQuadraticCharacter n hn (2 : ZMod (complexQuadraticCharacter n hn).conductor) = -1) :
@@ -681,8 +688,8 @@ theorem JacobiCharacterArithmeticData.discr_eq_part_of_two_neg_one {n : ℕ} {hn
 /-- If conductor equals the discriminant and the primitive value at two is one, the discriminant
 equals the squarefree part. Oddness of conductor excludes the `4 * d` branch, giving the exact
 modulus for the positive value-at-two estimates. -/
-theorem JacobiCharacterArithmeticData.discr_eq_part_of_two_one {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} (bridge : JacobiCharacterArithmeticData n hn hns)
+theorem JacobiCharacterData.discr_eq_part_of_two_one {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : JacobiCharacterData n hn hns)
     (hcond : (complexQuadraticCharacter n hn).conductor = bridge.discriminant)
     (hc :
       primitiveQuadraticCharacter n hn (2 : ZMod (complexQuadraticCharacter n hn).conductor) = 1) :
@@ -729,7 +736,7 @@ Proof: split on divisibility and use the squarefree-part coprimality lemma in th
 Role: transfers any squarefree-part witness to the original nonsquare input.
 -/
 theorem primeNeOneWitness_mem_of_squarefreePart_mem {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) {p : ℕ}
+    (bridge : JacobiCharacterData n hn hns) {p : ℕ}
     (hp : p ∈ primeNeOneWitnessSet bridge.squarefreePart) : p ∈ primeNeOneWitnessSet n := by
   rcases hp with ⟨hpp, hodd, hvalue⟩
   by_cases hpdvd : p ∣ n
@@ -749,7 +756,7 @@ Content: transfer the squarefree least witness first, then apply the least-eleme
 Role: transfers numerical upper bounds on the least squarefree-part witness.
 -/
 theorem primeNeOneWitness_le_of_squarefreePart {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns)
+    (bridge : JacobiCharacterData n hn hns)
     {hd : (primeNeOneWitnessSet bridge.squarefreePart).Nonempty} :
     primeNeOneWitness n
         (show (primeNeOneWitnessSet n).Nonempty from by
@@ -765,7 +772,7 @@ theorem primeNeOneWitness_le_of_squarefreePart {n : ℕ} {hn : Odd n} {hns : ¬I
 
 /-- A fixed squarefree-part witness can be transferred together with its numerical cutoff. -/
 theorem exists_primeNeOneWitness_le_of_squarefreePart_eq {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) {d p : ℕ} (hd : bridge.squarefreePart = d)
+    (bridge : JacobiCharacterData n hn hns) {d p : ℕ} (hd : bridge.squarefreePart = d)
     (hpp : p.Prime) (hodd : Odd p) (hvalue : jacobiSym d p ≠ 1) :
     ∃ hdn : (primeNeOneWitnessSet n).Nonempty, primeNeOneWitness n hdn ≤ p := by
   have hpd : p ∈ primeNeOneWitnessSet bridge.squarefreePart := by
@@ -845,7 +852,7 @@ the square factor to be at least `2`, hence `n ≥ 28`.
 Role: supplies an unconditional logarithmic-square witness bound for these three squarefree parts.
 -/
 theorem exists_primeNeOne_log_sq_of_small_part {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) (hn11 : 11 ≤ n)
+    (bridge : JacobiCharacterData n hn hns) (hn11 : 11 ≤ n)
     (hd : bridge.squarefreePart = 3 ∨ bridge.squarefreePart = 5 ∨ bridge.squarefreePart = 7) :
     ∃ hdn : (primeNeOneWitnessSet n).Nonempty,
       (primeNeOneWitness n hdn : ℝ) ≤ (Real.log n) ^ 2 := by
@@ -910,10 +917,10 @@ Content: oddness leaves only `9` below `11` after the excluded values, while squ
 eliminates `9`.
 Role: separates the three small squarefree parts from the range `d ≥ 11`.
 -/
-theorem JacobiCharacterArithmeticData.squarefreePart_ge_11_of_not_small {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} (bridge : JacobiCharacterArithmeticData n hn hns)
-    (h3 : bridge.squarefreePart ≠ 3) (h5 : bridge.squarefreePart ≠ 5)
-    (h7 : bridge.squarefreePart ≠ 7) : 11 ≤ bridge.squarefreePart := by
+theorem JacobiCharacterData.squarefreePart_ge_11_of_not_small {n : ℕ} {hn : Odd n}
+    {hns : ¬IsSquare n} (bridge : JacobiCharacterData n hn hns) (h3 : bridge.squarefreePart ≠ 3)
+    (h5 : bridge.squarefreePart ≠ 5) (h7 : bridge.squarefreePart ≠ 7) :
+    11 ≤ bridge.squarefreePart := by
   have h9 : bridge.squarefreePart ≠ 9 := by
     intro h
     have hsq :=
@@ -936,8 +943,8 @@ theorem JacobiCharacterArithmeticData.squarefreePart_ge_11_of_not_small {n : ℕ
 
 /-- For an odd nonsquare arithmetic bridge with squarefree part `d`, define the real parameter
 `y = log d`. The cutoff and conductor inequalities below use this same parameter. -/
-noncomputable def JacobiCharacterArithmeticData.y {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) : ℝ :=
+noncomputable def JacobiCharacterData.y {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : JacobiCharacterData n hn hns) : ℝ :=
   Real.log (bridge.squarefreePart : ℝ)
 
 /--
@@ -946,20 +953,19 @@ Input/assumptions: a bridge, a positive integer cutoff `N`, and `N ≤ d` togeth
 Conclusion: the bridge parameter `y = log d` satisfies `y ≥ 12`.
 Proof and role: monotonicity of the logarithm transfers the integer cutoff certificate.
 -/
-theorem JacobiCharacterArithmeticData.y_ge_of_nat_cutoff_of_twelve {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} (bridge : JacobiCharacterArithmeticData n hn hns) {N : ℕ} (hNpos : 0 < N)
-    (hN : 12 ≤ Real.log (N : ℝ)) (hNd : N ≤ bridge.squarefreePart) : 12 ≤ bridge.y := by
+theorem JacobiCharacterData.y_ge_of_nat_cutoff_of_twelve {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : JacobiCharacterData n hn hns) {N : ℕ} (hNpos : 0 < N) (hN : 12 ≤ Real.log (N : ℝ))
+    (hNd : N ≤ bridge.squarefreePart) : 12 ≤ bridge.y := by
   have hNposR : (0 : ℝ) < N := by exact_mod_cast hNpos
   have hdposR : (0 : ℝ) < bridge.squarefreePart := by exact_mod_cast bridge.squarefreePart_pos
   have hleR : (N : ℝ) ≤ bridge.squarefreePart := by exact_mod_cast hNd
   have hlog := Real.strictMonoOn_log.monotoneOn hNposR hdposR hleR
-  dsimp only [JacobiCharacterArithmeticData.y]
+  dsimp only [JacobiCharacterData.y]
   exact hN.trans hlog
 
 /-- The positive fundamental discriminant of the squarefree part `d` is at most `4*d`. -/
-theorem JacobiCharacterArithmeticData.discr_le_four_squarefreePart {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} (bridge : JacobiCharacterArithmeticData n hn hns) :
-    bridge.discriminant ≤ 4 * bridge.squarefreePart := by
+theorem JacobiCharacterData.discr_le_four_squarefreePart {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : JacobiCharacterData n hn hns) : bridge.discriminant ≤ 4 * bridge.squarefreePart := by
   rw [bridge.discriminant_eq]
   by_cases hd4 : bridge.squarefreePart % 4 = 1
   · rw [positiveFundamentalDiscriminant_eq_self hd4]
@@ -967,8 +973,8 @@ theorem JacobiCharacterArithmeticData.discr_le_four_squarefreePart {n : ℕ} {hn
   · rw [positiveFundamentalDiscriminant_eq_four_mul hd4]
 
 /-- Positivity and `discriminant ≤ 4*d` give `log discriminant ≤ log d + log 4`. -/
-theorem JacobiCharacterArithmeticData.log_discr_le_y_add_log_four {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} (bridge : JacobiCharacterArithmeticData n hn hns) :
+theorem JacobiCharacterData.log_discr_le_y_add_log_four {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : JacobiCharacterData n hn hns) :
     Real.log (bridge.discriminant : ℝ) ≤ bridge.y + Real.log 4 := by
   have hdpos : 0 < (bridge.squarefreePart : ℝ) := by exact_mod_cast bridge.squarefreePart_pos
   have hDpos : 0 < (bridge.discriminant : ℝ) := by exact_mod_cast bridge.discriminant_pos
@@ -986,9 +992,8 @@ Conclusion: the bridge character conductor is the constructed fundamental discri
 Content: transfer the existing primitive-conductor identity across `character_eq`.
 Role: supplies the exact modulus in conductor and logarithmic comparisons.
 -/
-theorem JacobiCharacterArithmeticData.conductor_eq_discriminant {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} [NeZero (complexQuadraticCharacter n hn).conductor]
-    (bridge : JacobiCharacterArithmeticData n hn hns) :
+theorem JacobiCharacterData.conductor_eq_discriminant {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    [NeZero (complexQuadraticCharacter n hn).conductor] (bridge : JacobiCharacterData n hn hns) :
     bridge.character.conductor = bridge.discriminant := by
   let _ : NeZero (4 * n) :=
     ⟨by
@@ -1006,10 +1011,9 @@ theorem JacobiCharacterArithmeticData.conductor_eq_discriminant {n : ℕ} {hn : 
 /-- If the bridge discriminant is at most its squarefree part, the log conductor is at most
 `y = log d`. Identify conductor with discriminant and apply log monotonicity to their positive
 casts. This is the sharper conductor comparison for the odd-discriminant branch. -/
-theorem JacobiCharacterArithmeticData.log_conductor_le_of_discriminant {n : ℕ} {hn : Odd n}
+theorem JacobiCharacterData.log_conductor_le_of_discriminant {n : ℕ} {hn : Odd n}
     {hns : ¬IsSquare n} [NeZero (complexQuadraticCharacter n hn).conductor]
-    (bridge : JacobiCharacterArithmeticData n hn hns)
-    (hD : bridge.discriminant ≤ bridge.squarefreePart) :
+    (bridge : JacobiCharacterData n hn hns) (hD : bridge.discriminant ≤ bridge.squarefreePart) :
     Real.log bridge.character.conductor ≤ bridge.y := by
   have hcond := bridge.conductor_eq_discriminant
   have hDpos : (0 : ℝ) < bridge.discriminant := by exact_mod_cast bridge.discriminant_pos
@@ -1028,9 +1032,8 @@ bridge discriminant estimate without changing the analytic radius.
 Role: bounds the log conductor in terms of the squarefree-part parameter, without a condition on
 the character value at `2`.
 -/
-theorem JacobiCharacterArithmeticData.log_primitiveConductor_le {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} [NeZero (4 * n)] (bridge : JacobiCharacterArithmeticData n hn hns)
-    (hdvd : bridge.squarefreePart ∣ n) :
+theorem JacobiCharacterData.log_primitiveConductor_le {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    [NeZero (4 * n)] (bridge : JacobiCharacterData n hn hns) (hdvd : bridge.squarefreePart ∣ n) :
     Real.log (primitiveQuadraticCharacter n hn).conductor ≤ bridge.y + Real.log 4 := by
   rw [primitiveQuadratic_conductor_eq_discriminant bridge hdvd]
   exact bridge.log_discr_le_y_add_log_four
@@ -1038,9 +1041,8 @@ theorem JacobiCharacterArithmeticData.log_primitiveConductor_le {n : ℕ} {hn : 
 /-- The bridge character satisfies `log conductor ≤ y + log 4` without a condition at two.
 Rewrite it as the canonical primitive character and infer `d ∣ n` from the square decomposition
 to reuse the uniform discriminant estimate in analytic branch bounds. -/
-theorem JacobiCharacterArithmeticData.log_conductor_le {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    [NeZero (complexQuadraticCharacter n hn).conductor]
-    (bridge : JacobiCharacterArithmeticData n hn hns) :
+theorem JacobiCharacterData.log_conductor_le {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    [NeZero (complexQuadraticCharacter n hn).conductor] (bridge : JacobiCharacterData n hn hns) :
     Real.log bridge.character.conductor ≤ bridge.y + Real.log 4 := by
   let _ : NeZero (4 * n) :=
     ⟨by
@@ -1100,9 +1102,9 @@ Proof: first obtain non-divisibility from the no-witness hypothesis, then rewrit
 character using `character_eq` and apply the primitive-character lemma above.
 Role: supplies exact character values under a no-witness cutoff hypothesis.
 -/
-theorem JacobiCharacterArithmeticData.character_one_of_no_neOneWitness {n X p : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} (bridge : JacobiCharacterArithmeticData n hn hns) (hp : p.Prime)
-    (hodd : Odd p) (hpX : p ≤ X) (hno : ∀ q, q.Prime → Odd q → q ≤ X → q ∉ primeNeOneWitnessSet n) :
+theorem JacobiCharacterData.character_one_of_no_neOneWitness {n X p : ℕ} {hn : Odd n}
+    {hns : ¬IsSquare n} (bridge : JacobiCharacterData n hn hns) (hp : p.Prime) (hodd : Odd p)
+    (hpX : p ≤ X) (hno : ∀ q, q.Prime → Odd q → q ≤ X → q ∉ primeNeOneWitnessSet n) :
     bridge.character (p : ℤ) = 1 := by
   have hpdvd : ¬p ∣ n := not_dvd_of_no_primeNeOne_witness hp hodd hpX hno
   rw [bridge.character_eq]
@@ -1118,9 +1120,9 @@ Proof: the bridge conductor divides `4*n`; an odd prime not dividing `n` is ther
 that conductor.  The primitive-character coprime evaluation then reduces to the preceding adapter.
 Role: transports the no-witness value-one condition through primitive normalization.
 -/
-theorem JacobiCharacterArithmeticData.primitive_one_of_no_neOneWitness {n X p : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} (bridge : JacobiCharacterArithmeticData n hn hns) (hp : p.Prime)
-    (hodd : Odd p) (hpX : p ≤ X) (hno : ∀ q, q.Prime → Odd q → q ≤ X → q ∉ primeNeOneWitnessSet n) :
+theorem JacobiCharacterData.primitive_one_of_no_neOneWitness {n X p : ℕ} {hn : Odd n}
+    {hns : ¬IsSquare n} (bridge : JacobiCharacterData n hn hns) (hp : p.Prime) (hodd : Odd p)
+    (hpX : p ≤ X) (hno : ∀ q, q.Prime → Odd q → q ≤ X → q ∉ primeNeOneWitnessSet n) :
     bridge.character.primitiveCharacter (p : ℤ) = 1 := by
   have hpdvd : ¬p ∣ n := not_dvd_of_no_primeNeOne_witness hp hodd hpX hno
   have hcdvd : bridge.character.conductor ∣ 4 * n := by
@@ -1153,9 +1155,8 @@ theorem JacobiCharacterArithmeticData.primitive_one_of_no_neOneWitness {n X p : 
   exact bridge.character_one_of_no_neOneWitness hp hodd hpX hno
 
 /-- Transfer the even parity of the bridge character to its primitive normalization. -/
-theorem JacobiCharacterArithmeticData.primitiveCharacter_even {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} (bridge : JacobiCharacterArithmeticData n hn hns) :
-    bridge.character.primitiveCharacter.Even := by
+theorem JacobiCharacterData.primitiveCharacter_even {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : JacobiCharacterData n hn hns) : bridge.character.primitiveCharacter.Even := by
   unfold DirichletCharacter.Even
   have hcop : IsCoprime (-1 : ℤ) ((complexQuadraticCharacter n hn).conductor : ℤ) := by
     refine ⟨-1, 0, by ring⟩
@@ -1176,10 +1177,9 @@ theorem JacobiCharacterArithmeticData.primitiveCharacter_even {n : ℕ} {hn : Od
 on every prime in the displayed logarithmic prime-power ranges. Bound each
 root cutoff by `y²` and apply the bridge witness-transfer theorem. This supplies
 the character-value hypothesis for the weighted correction estimates. -/
-theorem JacobiCharacterArithmeticData.primitive_eq_one_log_square {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} [NeZero (complexQuadraticCharacter n hn).conductor]
-    (bridge : JacobiCharacterArithmeticData n hn hns) {y : ℝ} (hy : 1 ≤ y)
-    (hno : ∀ q, q.Prime → Odd q → q ≤ ⌊y ^ 2⌋₊ → q ∉ primeNeOneWitnessSet n) :
+theorem JacobiCharacterData.primitive_eq_one_log_square {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    [NeZero (complexQuadraticCharacter n hn).conductor] (bridge : JacobiCharacterData n hn hns)
+    {y : ℝ} (hy : 1 ≤ y) (hno : ∀ q, q.Prime → Odd q → q ≤ ⌊y ^ 2⌋₊ → q ∉ primeNeOneWitnessSet n) :
     ∀ {k p : ℕ},
       k ∈ Finset.Icc 1 ⌊Real.log (y ^ 2) / Real.log 2⌋₊ →
         p ∈ Finset.Ioc 0 ⌊(y ^ 2) ^ ((1 : ℝ) / k)⌋₊ →

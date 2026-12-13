@@ -26,7 +26,7 @@ Claim: the witness is below the selected coefficient times the squared scale.
 Proof: bound conductor and level logarithms by the scale, then apply the scalar gap.
 Role: eliminate artificial low-input history from cumulative fourth-pole bounds. -/
 theorem fourPole_jacobi_common_scale {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {L : ℝ} (hL : (10 : ℝ) ^ 18 ≤ L)
     (hlog : Real.log n ≤ L) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (777 / 1000 : ℝ) * L ^ 2 ∧ jacobiSym n p = -1 := by
@@ -65,7 +65,7 @@ theorem fourPole_common_scale_witness {n : ℕ} (hn : Odd n) (hns : ¬IsSquare n
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {L : ℝ} (hL : (10 : ℝ) ^ 18 ≤ L)
     (hlog : Real.log n ≤ L) :
     ∃ p : ℕ, p ∈ NumberTheory.primeNegOneWitnessSet n ∧ (p : ℝ) ≤ (777 / 1000 : ℝ) * L ^ 2 :=
-  Nonempty.elim (NumberTheory.exists_jacobiCharacterArithmeticData hn.pos hn hns) fun bridge ↦
+  Nonempty.elim (NumberTheory.exists_jacobiCharacterData hn.pos hn hns) fun bridge ↦
     Exists.elim (fourPole_jacobi_common_scale bridge hGRH hL hlog) fun p hp ↦
       ⟨p, ⟨hp.1, hp.2.1, hp.2.2.2⟩, hp.2.2.1⟩
 

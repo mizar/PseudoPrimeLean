@@ -26,8 +26,7 @@ theorem exists_prime_neg_one_le_fixed_squarefree_family {n d s : ℕ} (hn : Odd 
     ∃ p : ℕ,
       p.Prime ∧
         Odd p ∧ Nat.Coprime p n ∧ jacobiSym n p = -1 ∧ (p : ℝ) ≤ fixedSquarefreeCubicBound d := by
-  obtain ⟨bridge, he, hs⟩ :=
-    NumberTheory.exists_jacobiCharacterArithmeticData_of_sq_mul hn hns hd hsf hdec
+  obtain ⟨bridge, he, hs⟩ := NumberTheory.exists_jacobiCharacterData_of_sq_mul hn hns hd hsf hdec
   have hl :
     ∀ p : ℕ,
       p.Prime →

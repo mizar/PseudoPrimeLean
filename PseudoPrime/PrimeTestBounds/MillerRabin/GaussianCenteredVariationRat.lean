@@ -18,13 +18,13 @@ import Mathlib.Tactic.Ring
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- A single weighted coefficient sum majorizes the derivative moment above height 14. -/
-private noncomputable def centeredVariationMass (K : HighGaussianKernel) : ℝ :=
+private noncomputable def centeredVariationMass (K : KernelId) : ℝ :=
   let P := highCenteredProfile K
   ∑ j ∈ Finset.range (P.natDegree + 1),
     |principalMomentCoeff P 5 j| * ((j.factorial : ℝ) * ((j + 2 : ℕ) : ℝ) / 14 ^ j)
 
 /-- Factoring out the inverse cube leaves a common weighted moment for all brackets. -/
-private theorem centered_variation_mass_le (K : HighGaussianKernel) {l : ℝ} (hl : 14 ≤ l) :
+private theorem centered_variation_mass_le (K : KernelId) {l : ℝ} (hl : 14 ≤ l) :
     let P := highCenteredProfile K
     (∑ j ∈ Finset.range (P.natDegree + 1),
         |principalMomentCoeff P 5 j * (j.factorial : ℝ)| * ((j + 2 : ℕ) : ℝ) / l ^ (j + 3)) ≤
@@ -47,7 +47,7 @@ private def centeredVariationWeight (j : ℕ) : ℚ :=
   (j.factorial : ℚ) * ((j + 2 : ℕ) : ℚ) / 14 ^ j
 
 /-- The shared rational coefficient evaluator computes the derivative moment. -/
-private theorem centered_variation_mass_eq (K : HighGaussianKernel) :
+private theorem centered_variation_mass_eq (K : KernelId) :
     centeredVariationMass K = (centeredWeightFast K centeredVariationWeight : ℝ) := by
   have hd : (highCenteredProfile K).natDegree ≤ 2 * K.degree + 3 := by
     rw [← high_centered_rat_map]
@@ -64,7 +64,7 @@ private def centeredZeroPowerSum (n : ℕ) : ℚ :=
   ∑ i : Fin 29, (AnalyticNumberTheory.RiemannZeta.lowZero100Lower i ^ n)⁻¹
 
 /-- The rational total error uses a single centered coefficient calculation. -/
-public def highCenteredErrorRat (K : HighGaussianKernel) : ℚ :=
+public def highCenteredErrorRat (K : KernelId) : ℚ :=
   let (M₀, M₁) := highCompactRat K
   (K.normalization *
         (5 * M₀ ^ 2 * centeredZeroPowerSum 4 + 4 * M₀ ^ 2 * centeredZeroPowerSum 5 +
@@ -82,7 +82,7 @@ private theorem centered_zero_left_ge (i : Fin 29) :
       i
 
 /-- Factoring the common moment bound across the brackets yields the rational budget. -/
-public theorem high_centered_error_rat_le (K : HighGaussianKernel) :
+public theorem high_centered_error_rat_le (K : KernelId) :
     (∑ i, highCenteredBracketError K i) ≤ (highCenteredErrorRat K : ℝ) := by
   let l := fun i : Fin 29 ↦ (AnalyticNumberTheory.RiemannZeta.lowZero100Lower i : ℝ)
   let a := (K.pole : ℝ)
@@ -126,17 +126,17 @@ public theorem high_centered_error_rat_le (K : HighGaussianKernel) :
 
 /-- Upper bounds for the 29 positive-bracket errors in millionths. -/
 @[expose]
-public def highCenteredErrorTicks : HighGaussianKernel → ℕ
+public def highCenteredErrorTicks : KernelId → ℕ
   | .k186 => 65
   | .k196 => 122
 
 /-- The rational certificate fits the kernel-specific error budget. -/
-private theorem high_centered_error_check (K : HighGaussianKernel) :
+private theorem high_centered_error_check (K : KernelId) :
     highCenteredErrorRat K ≤ (highCenteredErrorTicks K : ℚ) / 1000000 := by
   cases K <;> decide +kernel
 
 /-- The sum of the 29 midpoint errors uses the certified scalar budget. -/
-public theorem high_centered_error_sum_le (K : HighGaussianKernel) :
+public theorem high_centered_error_sum_le (K : KernelId) :
     (∑ i, highCenteredBracketError K i) ≤ (highCenteredErrorTicks K : ℝ) / 1000000 := by
   have h : (highCenteredErrorRat K : ℝ) ≤ ((((highCenteredErrorTicks K : ℚ) / 1000000) : ℚ) : ℝ) :=
     Rat.cast_le.mpr (high_centered_error_check K)
@@ -145,7 +145,7 @@ public theorem high_centered_error_sum_le (K : HighGaussianKernel) :
       (by simpa only [Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat] using h)
 
 /-- A family in the 29 brackets is bounded by the midpoint norms and the checked error budget. -/
-public theorem high_centered_low_budget_le (K : HighGaussianKernel) (g : Fin 29 → ℝ)
+public theorem high_centered_low_budget_le (K : KernelId) (g : Fin 29 → ℝ)
     (hlo : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hhi : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) :
     (∑ i, ‖highPrincipalMultiplier K (g i)‖) ≤

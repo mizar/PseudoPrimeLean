@@ -1850,7 +1850,7 @@ structure APRCLIndexedJacobiDatum (p k : ℕ) where
 
 Each list entry keeps its own `productIndex`, so repeated factors remain distinct occurrences in
 the weighted outer product. -/
-structure APRCLIndexedJacobiDatumWithParameters (p k a b : ℕ) where
+structure CheckedJacobiFactor (p k a b : ℕ) where
   /-- Validated Jacobi datum for the selected branch exponents. -/
   jacobi : APRCLJacobiDatumWithParameters p k a b
   /-- Exponent index attached to this outer-product occurrence. -/
@@ -1858,13 +1858,13 @@ structure APRCLIndexedJacobiDatumWithParameters (p k a b : ℕ) where
 
 /-- Forget the branch-validity evidence only when passing one occurrence to the coefficient-array
 backend. -/
-def APRCLIndexedJacobiDatumWithParameters.toIndexed {p k a b : ℕ}
-    (entry : APRCLIndexedJacobiDatumWithParameters p k a b) : APRCLIndexedJacobiDatum p k :=
+def CheckedJacobiFactor.toIndexed {p k a b : ℕ} (entry : CheckedJacobiFactor p k a b) :
+    APRCLIndexedJacobiDatum p k :=
   ⟨entry.jacobi.datum, entry.productIndex⟩
 
 /-- Repeat validated Jacobi data over an explicit ordered index list. -/
 def aprclValidatedIndexedJacobiFamily {p k a b : ℕ} (datum : APRCLJacobiDatumWithParameters p k a b)
-    (indices : List ℕ) : List (APRCLIndexedJacobiDatumWithParameters p k a b) :=
+    (indices : List ℕ) : List (CheckedJacobiFactor p k a b) :=
   indices.map fun i => ⟨datum, i⟩
 
 /-- Repeat a Jacobi datum over an explicit ordered exponent list. Repetitions in `indices` remain
@@ -2166,26 +2166,21 @@ theorem aprclIndexedJacobiWeightedArray_class {n p k : ℕ} (hp : Nat.Prime p)
 evidence. The branch evidence is preserved until each entry is converted to the existing array
 evaluator. -/
 def aprclValidatedIndexedJacobiWeightedArray {n p k a b : ℕ} (hp : Nat.Prime p)
-    (data : List (APRCLIndexedJacobiDatumWithParameters p k a b)) (input P : ℕ) :
-    cyclotomicFixedArray n p k :=
-  aprclIndexedJacobiWeightedArray hp (data.map APRCLIndexedJacobiDatumWithParameters.toIndexed)
-    input P
+    (data : List (CheckedJacobiFactor p k a b)) (input P : ℕ) : cyclotomicFixedArray n p k :=
+  aprclIndexedJacobiWeightedArray hp (data.map CheckedJacobiFactor.toIndexed) input P
 
 /-- Decode the validated indexed array to its Jacobi-sum outer product. -/
 theorem aprclValidatedIndexedJacobiWeightedArray_class {n p k a b : ℕ} (hp : Nat.Prime p)
-    (data : List (APRCLIndexedJacobiDatumWithParameters p k a b)) (input P : ℕ) :
+    (data : List (CheckedJacobiFactor p k a b)) (input P : ℕ) :
     cyclotomicFixedArrayClass n p k (aprclValidatedIndexedJacobiWeightedArray hp data input P) =
-      ((data.map APRCLIndexedJacobiDatumWithParameters.toIndexed).map fun entry =>
+      ((data.map CheckedJacobiFactor.toIndexed).map fun entry =>
           entry.jacobi.jacobiSumValue n hp ^ (input * entry.productIndex / P)).prod := by
   change
     cyclotomicFixedArrayClass n p k
-        (aprclIndexedJacobiWeightedArray hp
-          (data.map APRCLIndexedJacobiDatumWithParameters.toIndexed) input P) =
-      ((data.map APRCLIndexedJacobiDatumWithParameters.toIndexed).map fun entry =>
+        (aprclIndexedJacobiWeightedArray hp (data.map CheckedJacobiFactor.toIndexed) input P) =
+      ((data.map CheckedJacobiFactor.toIndexed).map fun entry =>
           entry.jacobi.jacobiSumValue n hp ^ (input * entry.productIndex / P)).prod
-  exact
-    aprclIndexedJacobiWeightedArray_class hp
-      (data.map APRCLIndexedJacobiDatumWithParameters.toIndexed) input P
+  exact aprclIndexedJacobiWeightedArray_class hp (data.map CheckedJacobiFactor.toIndexed) input P
 
 /-- The indexed APR-CL factor list satisfies the common-period quotient/remainder update. This is
 the representation theorem used to instantiate the odd-prime and two-adic branch exponent lists. -/

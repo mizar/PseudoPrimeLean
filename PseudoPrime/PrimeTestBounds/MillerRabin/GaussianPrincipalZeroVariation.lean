@@ -16,18 +16,18 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The middle value in H25 with the physical scaling included. -/
 @[expose]
-public noncomputable def highPrincipalEdge (K : HighGaussianKernel) : ℝ :=
+public noncomputable def highPrincipalEdge (K : KernelId) : ℝ :=
   Real.exp (-5 * (K.pole : ℝ)) * K.realProfile.eval 5
 
 /-- The principal multiplier in H25, before multiplying by the zero multiplicity. -/
 @[expose]
-public noncomputable def highPrincipalMultiplier (K : HighGaussianKernel) (t : ℝ) : ℂ :=
+public noncomputable def highPrincipalMultiplier (K : KernelId) (t : ℝ) : ℂ :=
   -3 * highHeightKernel K t + 4 * highPrincipalHead K t +
     4 * ((highPrincipalEdge K : ℂ) / ((1 / 2 : ℂ) + Complex.I * t))
 
 /-- The sum of the three derivative charges in H26 for positive height. -/
 @[expose]
-public noncomputable def highPrincipalDerivCap (K : HighGaussianKernel) (t : ℝ) : ℝ :=
+public noncomputable def highPrincipalDerivCap (K : KernelId) (t : ℝ) : ℝ :=
   let a := (K.pole : ℝ)
   let M₀ := highCompactMass K
   let M₁ := highCompactSlope K
@@ -35,7 +35,7 @@ public noncomputable def highPrincipalDerivCap (K : HighGaussianKernel) (t : ℝ
     4 * highPrincipalHeadCap K / t ^ 2 +
     4 * |highPrincipalEdge K| / (t ^ 2 + 1 / 4)
 
-private theorem high_head_differentiable (K : HighGaussianKernel) (t : ℝ) :
+private theorem high_head_differentiable (K : KernelId) (t : ℝ) :
     DifferentiableAt ℝ (highPrincipalHead K) t := by
   have he :
     highPrincipalHead K = fun x ↦
@@ -58,7 +58,7 @@ private theorem high_edge_differentiable (w t : ℝ) :
       Complex.normSq_ofNat] at he
 
 /-- The complete principal multiplier is differentiable on the height line. -/
-public theorem high_principal_multiplier_deriv (K : HighGaussianKernel) (t : ℝ) :
+public theorem high_principal_multiplier_deriv (K : KernelId) (t : ℝ) :
     HasDerivAt (highPrincipalMultiplier K)
       (-3 * deriv (highHeightKernel K) t + 4 * deriv (highPrincipalHead K) t +
         4 * deriv (fun u : ℝ ↦ (highPrincipalEdge K : ℂ) / ((1 / 2 : ℂ) + Complex.I * u)) t)
@@ -69,7 +69,7 @@ public theorem high_principal_multiplier_deriv (K : HighGaussianKernel) (t : ℝ
       ((high_edge_differentiable (highPrincipalEdge K) t).hasDerivAt.const_mul (4 : ℂ)))
 
 /-- The complete derivative satisfies the H26 bound at every positive height. -/
-public theorem high_principal_multiplier_deriv_bound (K : HighGaussianKernel) {t : ℝ} (ht : 0 < t) :
+public theorem high_principal_multiplier_deriv_bound (K : KernelId) {t : ℝ} (ht : 0 < t) :
     ‖deriv (highPrincipalMultiplier K) t‖ ≤ highPrincipalDerivCap K t := by
   rw [(high_principal_multiplier_deriv K t).deriv]
   refine (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl) |>.trans ?_
@@ -87,7 +87,7 @@ public theorem high_principal_multiplier_deriv_bound (K : HighGaussianKernel) {t
   ring
 
 /-- The H26 cap decreases as the positive height increases. -/
-public theorem high_principal_deriv_cap_antitone (K : HighGaussianKernel) {x y : ℝ} (hx : 0 < x)
+public theorem high_principal_deriv_cap_antitone (K : KernelId) {x y : ℝ} (hx : 0 < x)
     (hxy : x ≤ y) : highPrincipalDerivCap K y ≤ highPrincipalDerivCap K x := by
   have ha : 0 < (K.pole : ℝ) := (by norm_num only : (0 : ℝ) < 1 / 2).trans (high_gaussian_pole_gt K)
   have hκ : 0 ≤ (K.normalization : ℝ) := (Rat.cast_pos.mpr (high_gaussian_normalization_pos K)).le
@@ -116,8 +116,8 @@ public theorem high_principal_deriv_cap_antitone (K : HighGaussianKernel) {x y :
       hedge
 
 /-- H26 controls the error of replacing a zero height by a point in its positive bracket. -/
-public theorem high_principal_multiplier_interval (K : HighGaussianKernel) {l r x y : ℝ}
-    (hl : 0 < l) (hx : x ∈ Set.Icc l r) (hy : y ∈ Set.Icc l r) :
+public theorem high_principal_multiplier_interval (K : KernelId) {l r x y : ℝ} (hl : 0 < l)
+    (hx : x ∈ Set.Icc l r) (hy : y ∈ Set.Icc l r) :
     ‖highPrincipalMultiplier K y - highPrincipalMultiplier K x‖ ≤
       highPrincipalDerivCap K l * |y - x| := by
   have hd (t : ℝ) (ht : t ∈ Set.Icc l r) :
@@ -129,8 +129,8 @@ public theorem high_principal_multiplier_interval (K : HighGaussianKernel) {l r 
       (fun t _ ↦ (high_principal_multiplier_deriv K t).differentiableAt) hd (convex_Icc l r) hx hy
 
 /-- Multiplying the H25 height multiplier by the zero multiplicity gives the actual coefficient. -/
-public theorem high_principal_multiplier_eq (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    {ρ : ℂ} (hz : riemannZeta ρ = 0 ∧ 0 ≤ ρ.re) :
+public theorem high_principal_multiplier_eq (K : KernelId) (hRH : RiemannHypothesis) {ρ : ℂ}
+    (hz : riemannZeta ρ = 0 ∧ 0 ≤ ρ.re) :
     Complex.exp (-(5 * (K.pole : ℂ))) * highPrincipalFiniteCoeff K ρ =
       (AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℂ) *
         highPrincipalMultiplier K ρ.im := by
@@ -152,7 +152,7 @@ public theorem high_principal_multiplier_eq (K : HighGaussianKernel) (hRH : Riem
   simpa only [add_comm (Complex.I * (ρ.im : ℂ)), mul_assoc, neg_mul, mul_div_assoc] using h
 
 /-- A midpoint value and the H26 endpoint cap control the multiplier throughout a bracket. -/
-public theorem high_principal_multiplier_midpoint (K : HighGaussianKernel) {l r t : ℝ} (hl : 0 < l)
+public theorem high_principal_multiplier_midpoint (K : KernelId) {l r t : ℝ} (hl : 0 < l)
     (ht : t ∈ Set.Icc l r) :
     ‖highPrincipalMultiplier K t‖ ≤
       ‖highPrincipalMultiplier K ((l + r) / 2)‖ + highPrincipalDerivCap K l * ((r - l) / 2) := by

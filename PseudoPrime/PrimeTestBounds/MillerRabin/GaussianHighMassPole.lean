@@ -68,47 +68,45 @@ public theorem norm_sq_polynomial_reflect {R : Type*} [CommRing R] (f : ℚ →+
   ring
 
 /-- Rational value of the continued absolute mass at the pole of the principal term. -/
-public noncomputable def HighGaussianKernel.massPole (K : HighGaussianKernel) : ℚ :=
+public noncomputable def KernelId.massPole (K : KernelId) : ℚ :=
   K.normalization *
       (normSqPolynomial K.pole K.polynomial).eval₂ (RingHom.id ℚ) (K.pole ^ 2 - (1 / 2) ^ 2) /
     (K.pole ^ 2 - (1 / 2) ^ 2) ^ (K.degree + 2)
 
 /-- The pole term is the product of the two reflected compact polynomial values,
 as in the manuscript's formula (H11). -/
-public theorem high_gaussian_mass_pole_product (K : HighGaussianKernel) :
+public theorem high_gaussian_mass_pole_product (K : KernelId) :
     K.massPole =
       K.normalization * K.polynomial.eval₂ (RingHom.id ℚ) (1 / 2 + K.pole) *
           K.polynomial.eval₂ (RingHom.id ℚ) (-(1 / 2) + K.pole) /
         (K.pole ^ 2 - (1 / 2) ^ 2) ^ (K.degree + 2) := by
-  unfold HighGaussianKernel.massPole
+  unfold KernelId.massPole
   have h := norm_sq_polynomial_reflect (RingHom.id ℚ) K.pole K.polynomial (1 / 2)
   simp only [RingHom.id_apply] at h
   rw [h, mul_assoc]
 
 /-- Evaluation of the original compact form using its rational coefficients. -/
-private def compactValue (K : HighGaussianKernel) (w : ℚ) : ℚ :=
+private def compactValue (K : KernelId) (w : ℚ) : ℚ :=
   let v := coefficientTicks K
   ∑ j ∈ Finset.range (K.degree + 1),
     ((v[j]?.getD 0 : ℤ) : ℚ) / (v.sum : ℚ) * w ^ (K.degree - j) * (w - 2 * K.pole) ^ j
 
 /-- The rational evaluator reproduces the compact kernel polynomial at every argument. -/
-private theorem compact_value_eq (K : HighGaussianKernel) (w : ℚ) :
+private theorem compact_value_eq (K : KernelId) (w : ℚ) :
     K.polynomial.eval₂ (RingHom.id ℚ) w = compactValue K w := by
-  simp only [HighGaussianKernel.polynomial, compactValue, Polynomial.eval₂_finsetSum,
-    Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_X, Polynomial.eval₂_pow,
-    Polynomial.eval₂_sub, RingHom.id_apply]
+  simp only [KernelId.polynomial, compactValue, Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul,
+    Polynomial.eval₂_C, Polynomial.eval₂_X, Polynomial.eval₂_pow, Polynomial.eval₂_sub,
+    RingHom.id_apply]
 
 /-- The pole value for K186 lies between the two rational endpoints in (H11). -/
 public theorem gaussian_k186_mass_pole_bounds :
-    (125564 / 10000 : ℚ) < HighGaussianKernel.k186.massPole ∧
-      HighGaussianKernel.k186.massPole < 125565 / 10000 := by
+    (125564 / 10000 : ℚ) < KernelId.k186.massPole ∧ KernelId.k186.massPole < 125565 / 10000 := by
   rw [high_gaussian_mass_pole_product, compact_value_eq, compact_value_eq]
   decide +kernel
 
 /-- The pole value for K196 lies between the two rational endpoints in (H11). -/
 public theorem gaussian_k196_mass_pole_bounds :
-    (22625 / 10000 : ℚ) < HighGaussianKernel.k196.massPole ∧
-      HighGaussianKernel.k196.massPole < 22627 / 10000 := by
+    (22625 / 10000 : ℚ) < KernelId.k196.massPole ∧ KernelId.k196.massPole < 22627 / 10000 := by
   rw [high_gaussian_mass_pole_product, compact_value_eq, compact_value_eq]
   decide +kernel
 
@@ -119,13 +117,13 @@ private theorem eval_cast_map {R S : Type*} [CommRing R] [CommRing S] (f : ℚ �
 
 /-- The rational continuation of the absolute high Gaussian mass, with possible
 poles at the two opposite shifts. -/
-public noncomputable def HighGaussianKernel.massExtension (K : HighGaussianKernel) (z : ℂ) : ℂ :=
+public noncomputable def KernelId.massExtension (K : KernelId) (z : ℂ) : ℂ :=
   let u := (K.pole : ℂ) ^ 2 - z ^ 2
   (K.normalization : ℂ) * (normSqPolynomial K.pole K.polynomial).eval₂ (Rat.castHom ℂ) u /
     u ^ (K.degree + 2)
 
 /-- The rational continuation restricts to the absolute kernel on the critical line. -/
-public theorem high_gaussian_mass_extension_line (K : HighGaussianKernel) (t : ℝ) :
+public theorem high_gaussian_mass_extension_line (K : KernelId) (t : ℝ) :
     K.massExtension (Complex.I * (t : ℂ)) =
       ((‖∑ j ∈ Finset.range (2 * K.degree + 1),
               (K.expandedCoeff j : ℂ) * Complex.exp (5 * (Complex.I * (t : ℂ))) /
@@ -136,7 +134,7 @@ public theorem high_gaussian_mass_extension_line (K : HighGaussianKernel) (t : �
     (K.pole : ℂ) ^ 2 - (Complex.I * (t : ℂ)) ^ 2 = (((K.pole : ℝ) ^ 2 + t ^ 2 : ℝ) : ℂ) := by
     simp only [Complex.ofReal_add, Complex.ofReal_pow, Complex.ofReal_ratCast, mul_pow,
       Complex.I_sq, neg_one_mul, sub_neg_eq_add]
-  rw [high_gaussian_norm_rational, HighGaussianKernel.massExtension]
+  rw [high_gaussian_norm_rational, KernelId.massExtension]
   dsimp only
   rw [hu]
   simp only [Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_ratCast]
@@ -151,9 +149,9 @@ public theorem high_gaussian_mass_extension_line (K : HighGaussianKernel) (t : �
   exact hc.symm
 
 /-- At the real point `1/2`, the continued mass is the rational pole term. -/
-public theorem high_gaussian_mass_extension_half (K : HighGaussianKernel) :
+public theorem high_gaussian_mass_extension_half (K : KernelId) :
     K.massExtension (1 / 2) = (K.massPole : ℂ) := by
-  unfold HighGaussianKernel.massExtension HighGaussianKernel.massPole
+  unfold KernelId.massExtension KernelId.massPole
   simp only [Rat.cast_div, Rat.cast_mul, Rat.cast_pow, Rat.cast_sub, Rat.cast_one, Rat.cast_ofNat]
   congr 2
   have h :=
@@ -165,7 +163,7 @@ public theorem high_gaussian_mass_extension_half (K : HighGaussianKernel) :
 
 /-- In the strip between the two poles, the extended mass is a finite linear
 combination of balanced opposite-pole products. -/
-public theorem high_gaussian_mass_extension_sum (K : HighGaussianKernel) {z : ℂ}
+public theorem high_gaussian_mass_extension_sum (K : KernelId) {z : ℂ}
     (hleft : -(K.pole : ℝ) < z.re) (hright : z.re < (K.pole : ℝ)) :
     K.massExtension z =
       ∑ j ∈ Finset.range (K.degree + 1),
@@ -187,7 +185,7 @@ public theorem high_gaussian_mass_extension_sum (K : HighGaussianKernel) {z : �
   have he : u = ((K.pole : ℂ) + z) * ((K.pole : ℂ) - z) := by
     dsimp only [u]; ring
   have hu : u ≠ 0 := he ▸ mul_ne_zero hp hm
-  unfold HighGaussianKernel.massExtension
+  unfold KernelId.massExtension
   change
     (K.normalization : ℂ) * (normSqPolynomial K.pole K.polynomial).eval₂ (Rat.castHom ℂ) u /
         u ^ (K.degree + 2) =

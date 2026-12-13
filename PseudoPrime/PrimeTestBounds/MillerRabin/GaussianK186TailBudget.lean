@@ -38,7 +38,7 @@ private theorem far_coeff_eq (i : ℕ) :
 /-- The K186 mass degree permits exactly 42 entries. -/
 private theorem far_mass_degree : k186MassPoly.natDegree ≤ 41 := by
   rw [k186MassPoly, Polynomial.natDegree_map_eq_of_injective (Rat.castHom ℝ).injective]
-  simpa only [Polynomial.C_0, add_zero, Polynomial.comp_X, HighGaussianKernel.degree] using
+  simpa only [Polynomial.C_0, add_zero, Polynomial.comp_X, KernelId.degree] using
     high_mass_shifted_degree .k186 0
 
 /-- The real envelope at the fixed cutoff uses two rational row moments. -/

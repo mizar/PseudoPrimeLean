@@ -30,7 +30,7 @@ private def baseRow : PolyRow :=
 private theorem row_den_pos : 0 < shiftedRow.den := by decide +kernel
 
 /-- The original-scale base row represents the physical profile. -/
-private theorem base_row_poly : baseRow.poly 83 = HighGaussianKernel.k186.ratProfile :=
+private theorem base_row_poly : baseRow.poly 83 = KernelId.k186.ratProfile :=
   k186_cached_poly
 
 /-- The certificate gives the translated profile, including zero padding. -/
@@ -38,8 +38,8 @@ private theorem shifted_row_poly :
     shiftedRow.poly 83 = (baseRow.poly 83).comp (Polynomial.X + Polynomial.C 58) := by
   rw [base_row_poly]
   apply shiftedRow.poly_eq_of_coeff
-  · simpa only [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C, mul_one,
-      HighGaussianKernel.degree, show 2 * 40 + 3 = 83 by decide] using high_rat_profile_degree .k186
+  · simpa only [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C, mul_one, KernelId.degree,
+      show 2 * 40 + 3 = 83 by decide] using high_rat_profile_degree .k186
   intro i hi
   change (conductorRow[i]?.getD 0 : ℚ) / k186GammaDen = _
   rw [conductor_entry i (Nat.lt_succ_of_le hi), mul_comm,
@@ -51,8 +51,7 @@ private def reflectionRow : PolyRow :=
 
 /-- The computed moment agrees with the rational analytic reflected profile. -/
 private theorem reflection_row_poly :
-    reflectionRow.poly 83 =
-      middleReflectionPoly HighGaussianKernel.k186.ratProfile (13 / 4) 58 := by
+    reflectionRow.poly 83 = middleReflectionPoly KernelId.k186.ratProfile (13 / 4) 58 := by
   have h :=
     middle_shifted_reflection_poly baseRow shiftedRow 83 9 4 58 row_den_pos (by decide) (by decide)
       (by decide +kernel) shifted_row_poly
@@ -74,7 +73,7 @@ private theorem reflection_sum_check :
 /-- The signed reflected moment at the far anchor has budget at most one
 millionth, after applying the decay factor and the three-character weight. -/
 public theorem k186_reflection_coeff_cap :
-    let P := middleReflectionPoly HighGaussianKernel.k186.realProfile (13 / 4) 58
+    let P := middleReflectionPoly KernelId.k186.realProfile (13 / 4) 58
     6 *
         (Real.exp (-(11 / 4 : ℝ) * 58) *
           ∑ i ∈ Finset.range (P.natDegree + 1), max 0 (P.coeff i) * ((3 / 22 : ℝ) * i) ^ i) ≤

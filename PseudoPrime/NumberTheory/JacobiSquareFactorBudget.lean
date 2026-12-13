@@ -18,8 +18,8 @@ namespace PseudoPrime.NumberTheory
 /-- The square factor in an odd nonsquare arithmetic bridge is positive.
 A zero factor would force n=0 by the exact decomposition. This supplies the
 nonzero assumptions for logarithmic and prime-support budgets. -/
-theorem JacobiCharacterArithmeticData.squareFactor_pos {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) : 0 < bridge.squareFactor := by
+theorem JacobiCharacterData.squareFactor_pos {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : JacobiCharacterData n hn hns) : 0 < bridge.squareFactor := by
   apply Nat.pos_of_ne_zero
   intro hz
   have h := bridge.squarefreePart_sq_mul
@@ -29,9 +29,9 @@ theorem JacobiCharacterArithmeticData.squareFactor_pos {n : ℕ} {hn : Odd n} {h
 /-- For a prime divisor p of odd n, p divides the canonical conductor exactly
 when it divides the squarefree part d. The conductor is d or 4d, and odd n is
 coprime to four. This identifies ramified and square-factor-only prime costs. -/
-theorem JacobiCharacterArithmeticData.prime_dvd_conductor_iff {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} (bridge : JacobiCharacterArithmeticData n hn hns) {p : ℕ} (hp : p.Prime)
-    (hpn : p ∣ n) : p ∣ (complexQuadraticCharacter n hn).conductor ↔ p ∣ bridge.squarefreePart := by
+theorem JacobiCharacterData.prime_dvd_conductor_iff {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : JacobiCharacterData n hn hns) {p : ℕ} (hp : p.Prime) (hpn : p ∣ n) :
+    p ∣ (complexQuadraticCharacter n hn).conductor ↔ p ∣ bridge.squarefreePart := by
   have hdvd : bridge.squarefreePart ∣ n :=
     ⟨bridge.squareFactor ^ 2, by simpa only [Nat.mul_comm] using bridge.squarefreePart_sq_mul.symm⟩
   rw [complexQuadratic_conductor_eq_discriminant bridge hdvd, bridge.discriminant_eq]
@@ -49,15 +49,15 @@ theorem JacobiCharacterArithmeticData.prime_dvd_conductor_iff {n : ℕ} {hn : Od
 /-- The conductor logarithm plus twice the square-factor logarithm is at
 most log n+log 4. Combine the exact input decomposition with conductor<=4d.
 This retains the same square-factor saving in the analytic level and cost budgets. -/
-theorem JacobiCharacterArithmeticData.log_conductor_square_le {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} (bridge : JacobiCharacterArithmeticData n hn hns) :
+theorem JacobiCharacterData.log_conductor_square_le {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : JacobiCharacterData n hn hns) :
     Real.log (complexQuadraticCharacter n hn).conductor + 2 * Real.log bridge.squareFactor ≤
       Real.log n + Real.log 4 := by
   have hdvd : bridge.squarefreePart ∣ n :=
     ⟨bridge.squareFactor ^ 2, by simpa only [Nat.mul_comm] using bridge.squarefreePart_sq_mul.symm⟩
   rw [complexQuadratic_conductor_eq_discriminant bridge hdvd]
   have hlog := bridge.log_discr_le_y_add_log_four
-  dsimp only [JacobiCharacterArithmeticData.y] at hlog
+  dsimp only [JacobiCharacterData.y] at hlog
   have he :=
     log_square_factor_decomposition bridge.squarefreePart_pos.ne' bridge.squareFactor_pos.ne'
       bridge.squarefreePart_sq_mul
@@ -68,9 +68,9 @@ nonnegative excesses, local costs at conductor primes and other input primes
 sum to at most b log n+(a-b)log d plus the excesses. Identify the conductor
 support before applying the square-factor budget. This supplies arithmetic input
 to actual negative Jacobi witness bounds. -/
-theorem JacobiCharacterArithmeticData.primeCost_le_conductor_square {n : ℕ} {hn : Odd n}
-    {hns : ¬IsSquare n} (bridge : JacobiCharacterArithmeticData n hn hns) (F : ℕ → ℝ) {a b : ℝ}
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (T : Finset ℕ) (e : ℕ → ℝ) (he : ∀ p ∈ T, 0 ≤ e p)
+theorem JacobiCharacterData.primeCost_le_conductor_square {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
+    (bridge : JacobiCharacterData n hn hns) (F : ℕ → ℝ) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (T : Finset ℕ) (e : ℕ → ℝ) (he : ∀ p ∈ T, 0 ≤ e p)
     (hR :
       ∀ p ∈ n.primeFactors,
         p ∣ (complexQuadraticCharacter n hn).conductor →

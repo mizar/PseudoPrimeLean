@@ -21,15 +21,15 @@ import Mathlib.Tactic.FinCases
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The high Xi mass is the normalized version of the shared rational zero mass. -/
-private theorem high_xi_eq_middle (K : HighGaussianKernel) :
+private theorem high_xi_eq_middle (K : KernelId) :
     K.xiMass.re = (K.normalization : ℝ) * (middleXiMass K.polynomial K.pole K.degree).re := by
   rw [← Complex.re_ofReal_mul, Complex.ofReal_ratCast]
-  unfold HighGaussianKernel.xiMass middleXiMass
+  unfold KernelId.xiMass middleXiMass
   rw [← tsum_mul_left]
   congr 1
   apply tsum_congr
   intro ρ
-  simp only [HighGaussianKernel.massExtension, middleMassExtension]
+  simp only [KernelId.massExtension, middleMassExtension]
   ring
 
 /-- All tabulated low zero brackets exceed fourteen. -/
@@ -40,7 +40,7 @@ private theorem k186_zero_bracket (i : Fin 29) : (14 : ℝ) ≤ middleZeroLower 
 
 /-- The row calculation uses one head ordinate for all 29 low zeros. -/
 private def k186XiCap : ℚ :=
-  let K := HighGaussianKernel.k186
+  let K := KernelId.k186
   let row := middleNormTable K.pole K.degree (compactCoeff K)
   K.normalization * (58 * headRat K.pole K.degree row 14 + tailRat K.degree row * (13 / 1000))
 
@@ -49,9 +49,8 @@ private theorem k186_xi_cap_check : k186XiCap ≤ 1 / 100 := by decide +kernel
 
 /-- The K186 Xi contribution is at most one hundredth under RH. A single
 head ordinate suffices for the far budget, so the 29 mass evaluations are shared. -/
-public theorem k186_xi_mass_le (hRH : RiemannHypothesis) :
-    HighGaussianKernel.k186.xiMass.re ≤ 1 / 100 := by
-  let K := HighGaussianKernel.k186
+public theorem k186_xi_mass_le (hRH : RiemannHypothesis) : KernelId.k186.xiMass.re ≤ 1 / 100 := by
+  let K := KernelId.k186
   let row := middleNormTable K.pole K.degree (compactCoeff K)
   have hdeg := high_gaussian_polynomial_degree K
   have hrow (j : ℕ) (hj : j ∈ Finset.range (K.degree + 1)) :
@@ -78,8 +77,7 @@ public theorem k186_xi_mass_le (hRH : RiemannHypothesis) :
             (k186_zero_bracket i))
   have h :=
     middle_xi_mass_le K.polynomial K.pole
-      (by norm_num only [K, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]) (by decide) hdeg
-      hRH
+      (by norm_num only [K, KernelId.pole, Rat.cast_div, Rat.cast_ofNat]) (by decide) hdeg hRH
   rw [high_xi_eq_middle]
   have hc := (Rat.cast_le (K := ℝ)).mpr k186_xi_cap_check
   simp only [k186XiCap, Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, Rat.cast_add,

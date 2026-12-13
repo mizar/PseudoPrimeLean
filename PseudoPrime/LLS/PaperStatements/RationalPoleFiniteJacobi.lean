@@ -22,7 +22,7 @@ produces an odd-prime negative Jacobi witness through the chosen cutoff.
 The Euler side retains the primitive conductor, while the exact local cost retains
 the ambient modulus `4*n`; existing Jacobi prime agreement discharges all exclusions. -/
 theorem fourPole_exists_jacobi_of_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 2 ≤ x)
     (A B : Finset ℕ)
     (hgap :

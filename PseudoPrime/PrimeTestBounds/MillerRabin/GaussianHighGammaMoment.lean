@@ -20,12 +20,12 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- The complete Laplace transform of the normalized physical profile,
 represented directly by its partial-fraction coefficients. -/
 @[expose]
-public noncomputable def highProfileLaplace (K : HighGaussianKernel) (s : ℝ) : ℝ :=
+public noncomputable def highProfileLaplace (K : KernelId) (s : ℝ) : ℝ :=
   ∑ j ∈ Finset.range (2 * K.degree + 1), (K.expandedCoeff j : ℝ) / s ^ (K.logPower j + 1)
 
 /-- Away from zero, the complete transform in H36 reassembles into the
 normalized square of the compact numerator. -/
-public theorem high_profile_laplace_square (K : HighGaussianKernel) {s : ℝ} (hs : s ≠ 0) :
+public theorem high_profile_laplace_square (K : KernelId) {s : ℝ} (hs : s ≠ 0) :
     highProfileLaplace K s =
       (K.normalization : ℝ) * (K.polynomial.eval₂ (Rat.castHom ℝ) s) ^ 2 /
         s ^ (2 * K.degree + 4) := by
@@ -37,16 +37,16 @@ public theorem high_profile_laplace_square (K : HighGaussianKernel) {s : ℝ} (h
   intro j hj
   have hj' : j ≤ 2 * K.degree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   have hk : K.logPower j + 1 + j = 2 * K.degree + 4 := by
-    unfold HighGaussianKernel.logPower
+    unfold KernelId.logPower
     change (2 * K.degree - j + 4) + j = 2 * K.degree + 4
     rw [Nat.add_right_comm, Nat.sub_add_cancel hj']
-  rw [← hk, pow_add s (K.logPower j + 1) j, HighGaussianKernel.expandedCoeff, Rat.cast_mul, ←
-    mul_assoc, mul_div_mul_right _ _ (pow_ne_zero _ hs)]
+  rw [← hk, pow_add s (K.logPower j + 1) j, KernelId.expandedCoeff, Rat.cast_mul, ← mul_assoc,
+    mul_div_mul_right _ _ (pow_ne_zero _ hs)]
   rfl
 
 /-- At every positive decay rate the complete profile integral equals the
 finite partial-fraction sum and is absolutely integrable. -/
-public theorem high_profile_laplace_eq (K : HighGaussianKernel) {s : ℝ} (hs : 0 < s) :
+public theorem high_profile_laplace_eq (K : KernelId) {s : ℝ} (hs : 0 < s) :
     let f := fun t : ℝ ↦ K.realProfile.eval t * Real.exp (-s * t)
     MeasureTheory.IntegrableOn f (Set.Ioi 0) ∧
       (∫ t in Set.Ioi (0 : ℝ), f t) = highProfileLaplace K s := by
@@ -55,8 +55,8 @@ public theorem high_profile_laplace_eq (K : HighGaussianKernel) {s : ℝ} (hs : 
   let g := fun j t ↦ c j * (t ^ K.logPower j * Real.exp (-s * t))
   have he : f = fun t ↦ ∑ j ∈ Finset.range (2 * K.degree + 1), g j t := by
     funext t
-    simp only [f, g, c, HighGaussianKernel.realProfile, Polynomial.eval_finsetSum,
-      Polynomial.eval_monomial, Finset.sum_mul, mul_assoc]
+    simp only [f, g, c, KernelId.realProfile, Polynomial.eval_finsetSum, Polynomial.eval_monomial,
+      Finset.sum_mul, mul_assoc]
   have hg (j : ℕ) := (exp_monomial_integrable (K.logPower j) hs).const_mul (c j)
   rw [he]
   refine ⟨MeasureTheory.integrable_finsetSum _ (fun j _ ↦ hg j), ?_⟩
@@ -73,8 +73,7 @@ public theorem high_profile_laplace_eq (K : HighGaussianKernel) {s : ℝ} (hs : 
 
 /-- The finite moment in H36 is the complete profile transform less the
 exact signed tail. This identity retains the cancellation at the cutoff. -/
-public theorem high_profile_finite_laplace (K : HighGaussianKernel) {s z : ℝ} (hs : 0 < s)
-    (hz : 0 ≤ z) :
+public theorem high_profile_finite_laplace (K : KernelId) {s z : ℝ} (hs : 0 < s) (hz : 0 ≤ z) :
     let Q := K.realProfile.comp (Polynomial.X + Polynomial.C z)
     (∫ t in (0 : ℝ)..z, K.realProfile.eval t * Real.exp (-s * t)) =
       highProfileLaplace K s -
@@ -86,7 +85,7 @@ public theorem high_profile_finite_laplace (K : HighGaussianKernel) {s z : ℝ} 
 
 /-- The convolution form of the finite gamma moment in H36 cancels the
 exponential factor of the signed tail exactly. -/
-public theorem high_gamma_conv_moment (K : HighGaussianKernel) {s z : ℝ} (hs : 0 < s) (hz : 0 ≤ z) :
+public theorem high_gamma_conv_moment (K : KernelId) {s z : ℝ} (hs : 0 < s) (hz : 0 ≤ z) :
     let Q := K.realProfile.comp (Polynomial.X + Polynomial.C z)
     (∫ t in (0 : ℝ)..z, Real.exp (s * (z - t)) * K.realProfile.eval t) =
       Real.exp (s * z) * highProfileLaplace K s -
@@ -126,7 +125,7 @@ public theorem high_gamma_moment_neg_le {f : ℝ → ℝ} {a z : ℝ} (h : a ≤
 /-- If the physical profile is nonnegative from the cutoff to the evaluation
 point, the negative part of the H37 convolution grows at most by the
 exponential factor over that interval. -/
-public theorem high_gamma_conv_neg_le (K : HighGaussianKernel) {s a z : ℝ} (haz : a ≤ z)
+public theorem high_gamma_conv_neg_le (K : KernelId) {s a z : ℝ} (haz : a ≤ z)
     (hs : ∀ t ∈ Set.Icc a z, 0 ≤ K.realProfile.eval t) :
     max (-(∫ t in (0 : ℝ)..z, Real.exp (s * (z - t)) * K.realProfile.eval t)) 0 ≤
       Real.exp (s * (z - a)) *
@@ -154,7 +153,7 @@ public theorem high_gamma_conv_neg_le (K : HighGaussianKernel) {s a z : ℝ} (ha
         mul_zero, mul_neg]
 
 /-- The compact rational evaluation agrees with the complete real transform. -/
-public theorem high_gamma_transform_cast (K : HighGaussianKernel) (s : ℚ) :
+public theorem high_gamma_transform_cast (K : KernelId) (s : ℚ) :
     (highGammaRatTransform K s : ℝ) = highProfileLaplace K (s : ℝ) := by
   by_cases hs : s = 0
   · simp only [hs, high_gamma_rat_transform_eq, highProfileLaplace, zero_pow (Nat.succ_ne_zero _),

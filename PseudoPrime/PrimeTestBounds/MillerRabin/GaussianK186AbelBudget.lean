@@ -129,8 +129,8 @@ private theorem k186_abel_split_of_error (hRH : RiemannHypothesis) {x T A C₁ C
       let X := Real.exp x
       let Y := Real.exp (x + 5)
       let W :=
-        middlePrincipalWeight HighGaussianKernel.k186.realProfile
-          (Real.exp (-(11 / 4 : ℝ) * (x + 5))) (x + 5) (9 / 4)
+        middlePrincipalWeight KernelId.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * (x + 5))) (x + 5)
+          (9 / 4)
       let P := fun t ↦ t * deriv W t
       let f := fun t ↦ Real.sqrt t * |deriv P t|
       (∫ t in (1 : ℝ)..T, f t) ≤ A ∧
@@ -138,7 +138,7 @@ private theorem k186_abel_split_of_error (hRH : RiemannHypothesis) {x T A C₁ C
     -(3 * A + K * (3 * C₁ + C₂ + 4 * E)) ≤ k186AbelResidual x := by
   let X := Real.exp x
   let Y := Real.exp (x + 5)
-  let B := HighGaussianKernel.k186.realProfile
+  let B := KernelId.k186.realProfile
   let W := middlePrincipalWeight B (Real.exp (-(11 / 4 : ℝ) * (x + 5))) (x + 5) (9 / 4)
   let P := fun t ↦ t * deriv W t
   let Q := deriv P
@@ -194,8 +194,8 @@ theorem k186_abel_residual_split_le (hRH : RiemannHypothesis) {x T A C₁ C₂ E
       let X := Real.exp x
       let Y := Real.exp (x + 5)
       let W :=
-        middlePrincipalWeight HighGaussianKernel.k186.realProfile
-          (Real.exp (-(11 / 4 : ℝ) * (x + 5))) (x + 5) (9 / 4)
+        middlePrincipalWeight KernelId.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * (x + 5))) (x + 5)
+          (9 / 4)
       let P := fun t ↦ t * deriv W t
       let f := fun t ↦ Real.sqrt t * |deriv P t|
       (∫ t in (1 : ℝ)..T, f t) ≤ A ∧
@@ -212,8 +212,8 @@ theorem k186_abel_signed_split (hRH : RiemannHypothesis) {x T : ℝ} (hT : 10 ^ 
     let X := Real.exp x
     let Y := Real.exp (x + 5)
     let W :=
-      middlePrincipalWeight HighGaussianKernel.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * (x + 5)))
-        (x + 5) (9 / 4)
+      middlePrincipalWeight KernelId.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * (x + 5))) (x + 5)
+        (9 / 4)
     let P := fun t ↦ t * deriv W t
     let Q := deriv P
     let cost := fun q t ↦ Real.sqrt t * (max (q t) 0 / 20 + 3043 / 60000 * max (-q t) 0);
@@ -263,8 +263,8 @@ theorem k186_abel_residual_of_integrals (hRH : RiemannHypothesis) {x : ℝ} (hx 
       let Y := Real.exp (x + 5)
       let T := Real.exp (x - 30)
       let W :=
-        middlePrincipalWeight HighGaussianKernel.k186.realProfile
-          (Real.exp (-(11 / 4 : ℝ) * (x + 5))) (x + 5) (9 / 4)
+        middlePrincipalWeight KernelId.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * (x + 5))) (x + 5)
+          (9 / 4)
       let P := fun t ↦ t * deriv W t
       let f := fun t ↦ Real.sqrt t * |deriv P t|
       (∫ t in (1 : ℝ)..T, f t) ≤ 2300 ∧
@@ -289,7 +289,7 @@ theorem k186_abel_residual_of_integrals (hRH : RiemannHypothesis) {x : ℝ} (hx 
 /-- In profile coordinates the signed square-root weighted derivative,
 including the Jacobian, is independent of the moving logarithmic cutoff. -/
 private theorem abel_weight_log_signed (z v : ℝ) :
-    let B := HighGaussianKernel.k186.realProfile
+    let B := KernelId.k186.realProfile
     let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
     let D := Polynomial.C (9 / 4 : ℝ) * Q - Q.derivative
     let W := middlePrincipalWeight B (Real.exp (-(11 / 4 : ℝ) * z)) z (9 / 4)
@@ -321,7 +321,7 @@ private theorem abel_weight_log_signed (z v : ℝ) :
 /-- In profile coordinates the absolute square-root weighted derivative,
 including the Jacobian, is independent of the moving logarithmic cutoff. -/
 theorem k186_abel_weight_log (z v : ℝ) :
-    let B := HighGaussianKernel.k186.realProfile
+    let B := KernelId.k186.realProfile
     let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
     let D := Polynomial.C (9 / 4 : ℝ) * Q - Q.derivative
     let W := middlePrincipalWeight B (Real.exp (-(11 / 4 : ℝ) * z)) z (9 / 4)
@@ -354,7 +354,7 @@ private theorem abel_integral_subst (g : ℝ → ℝ) (z a b : ℝ) :
 /-- Integrating the weighted Abel derivative in the reversed log coordinate
 reduces the verification to a fixed polynomial and exponential. -/
 theorem k186_abel_integral_log (z a b : ℝ) :
-    let B := HighGaussianKernel.k186.realProfile
+    let B := KernelId.k186.realProfile
     let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
     let D := Polynomial.C (9 / 4 : ℝ) * Q - Q.derivative
     let W := middlePrincipalWeight B (Real.exp (-(11 / 4 : ℝ) * z)) z (9 / 4)
@@ -369,8 +369,7 @@ theorem k186_abel_integral_log (z a b : ℝ) :
 absolute values, so its integral can be evaluated by an antiderivative. -/
 theorem k186_abel_signed_integral_log (z a b : ℝ) :
     let W :=
-      middlePrincipalWeight HighGaussianKernel.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * z)) z
-        (9 / 4)
+      middlePrincipalWeight KernelId.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * z)) z (9 / 4)
     let P := fun t ↦ t * deriv W t
     (∫ t in Real.exp (z - b)..Real.exp (z - a), Real.sqrt t * deriv P t) =
       ∫ v in a..b, Real.exp (-(11 / 4 : ℝ) * v) * k186AbelPoly.eval v := by
@@ -493,8 +492,7 @@ private theorem k186_abel_correction_pos (b : ℚ) (hb : abelEndpointRat b ≤ 0
 of profile endpoint values, with no sign partition of the polynomial. -/
 theorem k186_abel_signed_endpoints (z a b : ℝ) :
     let W :=
-      middlePrincipalWeight HighGaussianKernel.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * z)) z
-        (9 / 4)
+      middlePrincipalWeight KernelId.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * z)) z (9 / 4)
     let P := fun t ↦ t * deriv W t
     (∫ t in Real.exp (z - b)..Real.exp (z - a), Real.sqrt t * deriv P t) =
       k186AbelSignedEndpoint a - k186AbelSignedEndpoint b := by
@@ -513,8 +511,8 @@ theorem k186_abel_signed_profile (hRH : RiemannHypothesis) {x b : ℝ} (hb : 5 �
     (hT : 10 ^ 6 ≤ Real.exp (x + 5 - b)) :
     let X := Real.exp x
     let W :=
-      middlePrincipalWeight HighGaussianKernel.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * (x + 5)))
-        (x + 5) (9 / 4)
+      middlePrincipalWeight KernelId.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * (x + 5))) (x + 5)
+        (9 / 4)
     let P := fun t ↦ t * deriv W t
     let S := k186AbelSignedEndpoint;
     -(3 * (∫ v in b..x + 5, k186AbelWeight v) +
@@ -557,7 +555,7 @@ theorem k186_abel_signed_profile (hRH : RiemannHypothesis) {x b : ℝ} (hb : 5 �
 /-- The K186 profile endpoint is at most `117/800`. Use the signed
 first Abel polynomial at five before applying the exponential cap. -/
 theorem k186_abel_profile_endpoint_sharp :
-    let B := HighGaussianKernel.k186.realProfile
+    let B := KernelId.k186.realProfile
     let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
     Real.exp (-(55 / 4 : ℝ)) * |Q.eval 5| ≤ 117 / 800 := by
   intro B Q
@@ -574,15 +572,15 @@ theorem k186_abel_profile_endpoint_sharp :
 anchor `x`. The exponential factors cancel, leaving the profile at five. -/
 theorem k186_abel_endpoint_abs_sharp (x : ℝ) :
     let W :=
-      middlePrincipalWeight HighGaussianKernel.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * (x + 5)))
-        (x + 5) (9 / 4)
+      middlePrincipalWeight KernelId.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * (x + 5))) (x + 5)
+        (9 / 4)
     Real.sqrt (Real.exp x) * |Real.exp x * deriv W (Real.exp x)| ≤ 117 / 800 := by
-  let B := HighGaussianKernel.k186.realProfile
+  let B := KernelId.k186.realProfile
   have hp := k186_abel_profile_endpoint_sharp
   dsimp only at hp
   have he :=
-    middle_principal_t_mul_deriv HighGaussianKernel.k186.realProfile
-      (Real.exp (-(11 / 4 : ℝ) * (x + 5))) (x + 5) (9 / 4) (Real.exp_pos x)
+    middle_principal_t_mul_deriv KernelId.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * (x + 5)))
+      (x + 5) (9 / 4) (Real.exp_pos x)
   dsimp only
   rw [he, Real.sqrt_eq_rpow]
   simp only [middlePrincipalWeight, Real.rpow_def_of_pos (Real.exp_pos x), Real.log_exp,
@@ -604,7 +602,7 @@ theorem k186_abel_endpoint_abs_sharp (x : ℝ) :
 
 /-- The profile endpoint is at most five, by the sharper `25/32` bound. -/
 theorem k186_abel_profile_endpoint :
-    let B := HighGaussianKernel.k186.realProfile
+    let B := KernelId.k186.realProfile
     let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
     Real.exp (-(55 / 4 : ℝ)) * |Q.eval 5| ≤ 5 := by
   exact k186_abel_profile_endpoint_sharp.trans (by norm_num only)
@@ -613,8 +611,8 @@ theorem k186_abel_profile_endpoint :
 sharper bound in the same coordinates. -/
 theorem k186_abel_endpoint_abs_le (x : ℝ) :
     let W :=
-      middlePrincipalWeight HighGaussianKernel.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * (x + 5)))
-        (x + 5) (9 / 4)
+      middlePrincipalWeight KernelId.k186.realProfile (Real.exp (-(11 / 4 : ℝ) * (x + 5))) (x + 5)
+        (9 / 4)
     Real.sqrt (Real.exp x) * |Real.exp x * deriv W (Real.exp x)| ≤ 5 := by
   exact (k186_abel_endpoint_abs_sharp x).trans (by norm_num only)
 
@@ -901,7 +899,7 @@ theorem k186_abel_residual_of_square (hRH : RiemannHypothesis) {x : ℝ} (hx : 3
 a sharper bound for the far Abel residual. -/
 private theorem k186_abel_signed_of_caps (hRH : RiemannHypothesis) {x : ℝ} (hx : 60 ≤ x)
     (h :
-      let B := HighGaussianKernel.k186.realProfile
+      let B := KernelId.k186.realProfile
       let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
       let D := Polynomial.C (9 / 4 : ℝ) * Q - Q.derivative
       let f := fun v ↦ Real.exp (-(11 / 4 : ℝ) * v) * |D.eval v|
@@ -910,7 +908,7 @@ private theorem k186_abel_signed_of_caps (hRH : RiemannHypothesis) {x : ℝ} (hx
     -19200 ≤ k186AbelResidual x := by
   obtain ⟨hhead, h₁, h₂⟩ := h
   have hz : 65 ≤ x + 5 := by linarith only [hx]
-  let B := HighGaussianKernel.k186.realProfile
+  let B := KernelId.k186.realProfile
   let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
   let D := Polynomial.C (9 / 4 : ℝ) * Q - Q.derivative
   let f := fun v : ℝ ↦ Real.exp (-(11 / 4 : ℝ) * v) * |D.eval v|
@@ -940,7 +938,7 @@ private theorem k186_abel_signed_of_caps (hRH : RiemannHypothesis) {x : ℝ} (hx
 /-- Three fixed profile-coordinate caps give the original far Abel bound. -/
 theorem k186_abel_residual_of_profile (hRH : RiemannHypothesis) {x : ℝ} (hx : 60 ≤ x)
     (h :
-      let B := HighGaussianKernel.k186.realProfile
+      let B := KernelId.k186.realProfile
       let Q := Polynomial.C (9 / 4 : ℝ) * B - B.derivative
       let D := Polynomial.C (9 / 4 : ℝ) * Q - Q.derivative
       let f := fun v ↦ Real.exp (-(11 / 4 : ℝ) * v) * |D.eval v|

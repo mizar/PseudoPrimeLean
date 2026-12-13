@@ -17,7 +17,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- At each nonnegative height, the damped physical profile has absolute value at
 most three sixteenths, by inverse Mellin integration against the exact kernel mass. -/
-theorem high_gaussian_profile_abs_le (K : HighGaussianKernel) {z : ℝ} (hz : 0 ≤ z) :
+theorem high_gaussian_profile_abs_le (K : KernelId) {z : ℝ} (hz : 0 ≤ z) :
     |Real.exp (-(K.pole : ℝ) * z) * K.realProfile.eval z| ≤ 3 / 16 := by
   have hp (t : ℝ) : Complex.I * (t : ℂ) + (K.pole : ℂ) ≠ 0 := by
     simpa only [Complex.ofReal_zero, zero_add] using

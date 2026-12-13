@@ -86,7 +86,7 @@ the numerical budget is below the harmonic-chord lower bound C/R. Apply the
 interpolated principal-ramp estimate to the existing witness extraction theorem.
 Role: use compact endpoint data throughout a scale cell without new finite sums. -/
 theorem exists_oddPrime_negJacobi_harmonic_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x b L : ℝ} (hlo : 1600 ≤ x)
     (hhi : x ≤ 1700) (hb : 500 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x) (hLlo : 64 ≤ L)

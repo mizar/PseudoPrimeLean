@@ -16,7 +16,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Both manuscript boundaries pass the integer sign check used by the
 finite negative moment estimate. -/
-public theorem high_correction_profile_check (K : HighGaussianKernel) :
+public theorem high_correction_profile_check (K : KernelId) :
     highIntProfileSignCheck K (profileCorrectionEnd K) = true := by
   cases K
   · exact k186_profile_grid_check

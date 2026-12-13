@@ -20,7 +20,7 @@ namespace PseudoPrime.PseudoSquare
 at G=log(4d), L=log n. Use E(s) at most L/2 and the generic real comparison.
 No GRH is needed for this arithmetic-to-real envelope transfer. -/
 theorem cubicSquareFactorRadius_sq_le_log_envelope {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) :
     (LLS.PaperStatements.cubicSquareFactorRadius (Real.log ((4 * bridge.squarefreePart : ℕ) : ℝ))
           (∑ p ∈ bridge.squareFactor.primeFactors, Real.log p)) ^
         2 ≤
@@ -35,7 +35,7 @@ theorem cubicSquareFactorRadius_sq_le_log_envelope {n : ℕ} {hn : Odd n} {hns :
 below the explicit envelope at G=log(4d), L=log n. Combine the actual prime from
 the cubic square-factor theorem with the arithmetic envelope comparison. -/
 theorem exists_prime_neg_one_le_cubic_linear_envelope {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -52,7 +52,7 @@ theorem exists_prime_neg_one_le_cubic_linear_envelope {n : ℕ} {hn : Odd n} {hn
 linear envelope with G=log(4d). Compose the proved square-factor witness bound
 with the arithmetic-to-real comparison; no conductor threshold is needed. -/
 theorem primeNegOneWitness_le_cubic_linear_envelope {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNegOneWitness n hw : ℝ) ≤
@@ -66,7 +66,7 @@ theorem primeNegOneWitness_le_cubic_linear_envelope {n : ℕ} {hn : Odd n} {hns 
 Compose its square-factor bound with the common envelope comparison. This
 retains the distinction between the two least-witness definitions. -/
 theorem primeNeOneWitness_le_cubic_linear_envelope {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNeOneWitness n hw : ℝ) ≤
@@ -81,7 +81,7 @@ when the two explicit conductor-dependent cutoff inequalities hold. Apply the
 linear envelope and its quantified absorption theorem. For fixed d this gives
 an effective asymptotic coefficient 4/3 without finite-input certificates. -/
 theorem primeNegOneWitness_le_cubic_linear_coefficient {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) {δ : ℝ} (hδ : 0 < δ)
     (hc₁ :

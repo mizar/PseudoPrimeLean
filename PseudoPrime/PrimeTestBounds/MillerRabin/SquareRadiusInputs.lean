@@ -100,9 +100,9 @@ public theorem square_gamma31 {r : ℝ} (hr : r ∈ Set.Icc (266 : ℝ) 268) :
 
 /-- Combine a certified box with Chebyshev and Gamma inputs on a subinterval.
 The budget can use the smaller subinterval endpoint without recomputing the box. -/
-public theorem SquareRadiusBox.bound {a u L P Q V b c τ η g : ℝ} (h : SquareRadiusBox a u L P Q V)
-    (ha : 1 ≤ a) (hc : a ≤ c) (hcu : b ≤ u) (hl : 465 / 2 ≤ c) (hb : b ≤ 278) (hτ : 2 ≤ τ)
-    (hη : 0 ≤ η) (hψ : ∀ r ∈ Set.Icc c b, r ^ 2 - η * r ≤ Chebyshev.psi (r ^ 2))
+public theorem PowerBox.bound {a u L P Q V b c τ η g : ℝ} (h : PowerBox a u L P Q V) (ha : 1 ≤ a)
+    (hc : a ≤ c) (hcu : b ≤ u) (hl : 465 / 2 ≤ c) (hb : b ≤ 278) (hτ : 2 ≤ τ) (hη : 0 ≤ η)
+    (hψ : ∀ r ∈ Set.Icc c b, r ^ 2 - η * r ≤ Chebyshev.psi (r ^ 2))
     (hΓ : ∀ r ∈ Set.Icc c b, g ≤ quarterGammaFirstCorrection (Real.log (r ^ 2) + 21 / 8))
     (hbudget :
       let k := (27 / 25 : ℝ) ^ 5 / 120 * (58721 / 1000000) * P
@@ -116,10 +116,10 @@ public theorem SquareRadiusBox.bound {a u L P Q V b c τ η g : ℝ} (h : Square
 
 /-- Combine a certified box with Chebyshev and Gamma inputs and a boundary credit on a subinterval.
 The budget can use the smaller subinterval endpoint without recomputing the box. -/
-public theorem SquareRadiusBox.credit_bound {a u L P Q V b c τ η g β : ℝ}
-    (h : SquareRadiusBox a u L P Q V) (ha : 1 ≤ a) (hc : a ≤ c) (hcu : b ≤ u) (hl : 465 / 2 ≤ c)
-    (hb : b ≤ 280) (hβ0 : 0 ≤ β) (hβ : β * b < 4 * (896 / 10000) * (1837 / 1000)) (hτ : 2 ≤ τ)
-    (hη : 0 ≤ η) (hψ : ∀ r ∈ Set.Icc c b, r ^ 2 - η * r ≤ Chebyshev.psi (r ^ 2))
+public theorem PowerBox.credit_bound {a u L P Q V b c τ η g β : ℝ} (h : PowerBox a u L P Q V)
+    (ha : 1 ≤ a) (hc : a ≤ c) (hcu : b ≤ u) (hl : 465 / 2 ≤ c) (hb : b ≤ 280) (hβ0 : 0 ≤ β)
+    (hβ : β * b < 4 * (896 / 10000) * (1837 / 1000)) (hτ : 2 ≤ τ) (hη : 0 ≤ η)
+    (hψ : ∀ r ∈ Set.Icc c b, r ^ 2 - η * r ≤ Chebyshev.psi (r ^ 2))
     (hΓ : ∀ r ∈ Set.Icc c b, g ≤ quarterGammaFirstCorrection (Real.log (r ^ 2) + 21 / 8))
     (hbudget :
       let k := (27 / 25 : ℝ) ^ 5 / 120 * (58721 / 1000000) * P

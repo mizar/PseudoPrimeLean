@@ -39,7 +39,7 @@ noncomputable def phase64FiniteJacobiBudget (n q : ℕ) (x b : ℝ) : ℝ :=
 dependent ramified budget is bounded by the factorization-independent finite budget.
 Apply the exact signed dual cap and the even Gamma-factor identity; no GRH is needed. -/
 theorem phase64_ramified_budget_le_finite {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (q : ℕ) {x : ℝ} (hlo : 1600 ≤ x)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (q : ℕ) {x : ℝ} (hlo : 1600 ≤ x)
     (hhi : x ≤ 1700) (b : ℝ) :
     phase64RamifiedJacobiBudget bridge q x b ≤ phase64FiniteJacobiBudget n q x b := by
   have hr :=
@@ -58,7 +58,7 @@ Jacobi witnesses forces the ramp-minus-principal quantity below the finite budge
 The proved conductor and signed ramified reductions remove all local numerical
 hypotheses depending on the input factors. -/
 theorem phase64_jacobi_no_negative_finite_comparison {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {L : ℝ} (hlo : 64 ≤ L)
     (hhi : L ≤ 64001 / 1000)
@@ -81,7 +81,7 @@ the factorization-independent finite budget yields an odd-prime negative Jacobi
 witness through L^2. The fixed signed excess and the scalar gap remain explicit
 numerical targets; no new whole-halfline entrance is asserted. -/
 theorem exists_odd_prime_negative_of_phase64_finite_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {L : ℝ} (hlo : 64 ≤ L)
     (hhi : L ≤ 64001 / 1000)

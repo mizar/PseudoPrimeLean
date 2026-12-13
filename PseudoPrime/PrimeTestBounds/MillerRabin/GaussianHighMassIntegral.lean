@@ -44,7 +44,7 @@ private theorem cot_injOn {a : ℝ} (ha : 0 < a) :
 /-- The absolute high-kernel mass on the real height axis is the weighted
 circle-polynomial mass on the open angular interval. The absolute derivative
 accounts for the reversing orientation of the scaled cotangent. -/
-public theorem high_gaussian_mass_angle (K : HighGaussianKernel) :
+public theorem high_gaussian_mass_angle (K : KernelId) :
     (∫ t : ℝ,
         ‖∑ j ∈ Finset.range (2 * K.degree + 1),
             (K.expandedCoeff j : ℂ) * Complex.exp (5 * (Complex.I * (t : ℂ))) /

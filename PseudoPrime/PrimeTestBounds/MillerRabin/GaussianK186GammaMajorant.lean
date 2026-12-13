@@ -35,7 +35,7 @@ theorem k186_gamma_coeff_geometric (j : ℕ) : highGammaCoeff .k186 j ≤ 2 * (4
     let p := (-1 : ℚ) ^ (j + 1)
     have hh : highGammaCoeff .k186 (j + 1) ≤ ((-min (p * F.1) (p * F.2) - R.1 : ℚ) : ℝ) := by
       convert h using 2
-      norm_num only [highGammaHigherBounds, HighGaussianKernel.pole, F, R, p]
+      norm_num only [highGammaHigherBounds, KernelId.pole, F, R, p]
     have hf : 0 ≤ F.1 := by
       dsimp only [F, gammaPolePowerBounds]
       apply add_nonneg
@@ -86,13 +86,13 @@ theorem k186_gamma_coeff_geometric (j : ℕ) : highGammaCoeff .k186 j ≤ 2 * (4
 
 /-- The geometric derivative sum used in the common-contour majorant. -/
 noncomputable def k186GammaGeometricPoly : Polynomial ℝ :=
-  let P := HighGaussianKernel.k186.realProfile
+  let P := KernelId.k186.realProfile
   ∑ j ∈ Finset.range (P.natDegree + 1),
     Polynomial.C (2 * (4 / 7 : ℝ) ^ j) * (Polynomial.derivative^[j]) P
 
 /-- The geometric derivative sum does not raise the physical profile degree. -/
 theorem k186_gamma_geometric_degree :
-    k186GammaGeometricPoly.natDegree ≤ HighGaussianKernel.k186.realProfile.natDegree := by
+    k186GammaGeometricPoly.natDegree ≤ KernelId.k186.realProfile.natDegree := by
   unfold k186GammaGeometricPoly
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro j _
@@ -106,8 +106,7 @@ theorem k186_gamma_geometric_degree :
 seven halves times one Laplace moment at rate seven quarters. -/
 theorem k186_gamma_geometric_translate (o : ℝ) :
     k186GammaGeometricPoly.comp (Polynomial.X + Polynomial.C o) =
-      Polynomial.C (7 / 2 : ℝ) *
-        middleMomentPoly HighGaussianKernel.k186.realProfile (7 / 4) o := by
+      Polynomial.C (7 / 2 : ℝ) * middleMomentPoly KernelId.k186.realProfile (7 / 4) o := by
   apply Polynomial.funext
   intro t
   rw [Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_C]
@@ -117,12 +116,9 @@ theorem k186_gamma_geometric_translate (o : ℝ) :
   apply Finset.sum_congr rfl
   intro j _
   have hj :=
-    congrFun (Polynomial.factorial_smul_hasseDeriv (R := ℝ) (k := j))
-      HighGaussianKernel.k186.realProfile
+    congrFun (Polynomial.factorial_smul_hasseDeriv (R := ℝ) (k := j)) KernelId.k186.realProfile
   have hd := congrArg (fun P : Polynomial ℝ ↦ P.eval (t + o)) hj
-  change
-    (j.factorial • Polynomial.hasseDeriv j HighGaussianKernel.k186.realProfile).eval (t + o) =
-      _ at hd
+  change (j.factorial • Polynomial.hasseDeriv j KernelId.k186.realProfile).eval (t + o) = _ at hd
   simp only [nsmul_eq_mul, Polynomial.eval_natCast_mul] at hd
   have hv : (4 / 7 : ℝ) ^ j = 1 / (7 / 4 : ℝ) ^ j := by
     rw [← one_div_pow, show 1 / (7 / 4 : ℝ) = 4 / 7 by norm_num only]

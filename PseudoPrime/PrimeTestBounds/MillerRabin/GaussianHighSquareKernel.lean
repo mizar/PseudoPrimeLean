@@ -34,21 +34,21 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Each pair of signed shifted-pole components contributes a shift-ten
 kernel whose pole order is the sum of the two component orders. -/
-public noncomputable def HighGaussianKernel.squareComponent (K : HighGaussianKernel) (ij : ℕ × ℕ) :
+public noncomputable def KernelId.squareComponent (K : KernelId) (ij : ℕ × ℕ) :
     LLS.PaperStatements.MellinKernel :=
   LLS.PaperStatements.shiftedPoleKernel (K.logPower ij.1 + K.logPower ij.2 + 1) K.pole 10
     (Nat.le_add_left 1 _) (high_gaussian_pole_gt K)
 
 /-- The square of the signed kernel is a finite combination of shift-ten kernels.
 This expansion is valid on both integration lines as well as on the imaginary axis. -/
-public theorem high_gaussian_square_components (K : HighGaussianKernel) (z : ℂ) :
+public theorem high_gaussian_square_components (K : KernelId) (z : ℂ) :
     let s := Finset.range (2 * K.degree + 1)
     K.phaseKernel z ^ 2 =
       ∑ ij ∈ s ×ˢ s,
         ((K.expandedCoeff ij.1 : ℂ) * (K.expandedCoeff ij.2 : ℂ)) *
           (K.squareComponent ij).function z := by
   dsimp only
-  rw [HighGaussianKernel.phaseKernel, pow_two, Finset.sum_mul_sum, Finset.sum_product]
+  rw [KernelId.phaseKernel, pow_two, Finset.sum_mul_sum, Finset.sum_product]
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   have hpow : K.logPower i + K.logPower j + 1 + 1 = (K.logPower i + 1) + (K.logPower j + 1) := by
     ring
@@ -67,7 +67,7 @@ public theorem high_gaussian_square_components (K : HighGaussianKernel) (z : ℂ
 
 /-- Regroup the squared oscillatory zero sum into the absolutely convergent
 shift-ten zero sums at the squared cutoff, retaining linear multiplicity. -/
-public theorem high_gaussian_square_zero_sum (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem high_gaussian_square_zero_sum (K : KernelId) {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hq : 2 ≤ q)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
     (hinv : χ⁻¹ ≠ 1) {x : ℝ} (hx : 0 < x) :
@@ -98,10 +98,9 @@ public theorem high_gaussian_square_zero_sum (K : HighGaussianKernel) {q : ℕ} 
 /-- For a primitive nonprincipal character under GRH, the squared oscillating
 zero sum is the difference between its two contour contributions and the finite
 shift-ten Mangoldt sum, all at the squared cutoff. -/
-public theorem high_gaussian_square_contours (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
-    {x : ℝ} (hx : 1 ≤ x) :
+public theorem high_gaussian_square_contours (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {x : ℝ} (hx : 1 ≤ x) :
     let s := Finset.range (2 * K.degree + 1)
     let k := fun ij : ℕ × ℕ ↦ K.logPower ij.1 + K.logPower ij.2 + 1
     let c := fun ij : ℕ × ℕ ↦ (K.expandedCoeff ij.1 : ℂ) * (K.expandedCoeff ij.2 : ℂ)
@@ -127,8 +126,7 @@ public theorem high_gaussian_square_contours (K : HighGaussianKernel) {q : ℕ} 
       (b := 10) (x := x ^ 2) (high_gaussian_pole_gt K) (one_le_pow₀ hx) hq hg hp hne
       (inv_ne_one.mpr hne)
   have hd : min (((K.pole : ℝ) - 1 / 2) / 4) (1 / 8) = 1 / 8 := by
-    cases K <;>
-      norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat, min_def, ite_false]
+    cases K <;> norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat, min_def, ite_false]
   have hleft : (-1 / 2 : ℝ) - (1 / 8) / 2 = -9 / 16 := by norm_num only
   have hright : (1 / 2 : ℝ) + (1 / 8) / 2 = 9 / 16 := by norm_num only
   dsimp only at h
@@ -169,15 +167,15 @@ public theorem high_gaussian_square_contours (K : HighGaussianKernel) {q : ℕ} 
 /-- The K186 circle polynomial has norm at most 413 on the unit circle.
 The bound uses the exact sum of absolute normalized coefficients. -/
 private theorem k186_circle_poly_le {z : ℂ} (hz : ‖z‖ = 1) :
-    ‖HighGaussianKernel.k186.circlePoly z‖ ≤ 413 := by
-  let K := HighGaussianKernel.k186
+    ‖KernelId.k186.circlePoly z‖ ≤ 413 := by
+  let K := KernelId.k186
   let v := coefficientTicks K
   have hc :
     (∑ j ∈ Finset.range (K.degree + 1), |((v[j]?.getD 0 : ℤ) : ℚ) / (v.sum : ℚ)|) ≤ 413 := by
     decide +kernel
   have hr := (Rat.cast_le (K := ℝ)).mpr hc
   simp only [Rat.cast_sum, Rat.cast_abs, Rat.cast_div, Rat.cast_intCast, Rat.cast_ofNat] at hr
-  unfold HighGaussianKernel.circlePoly
+  unfold KernelId.circlePoly
   dsimp only
   refine (norm_sum_le _ _).trans ?_
   simpa only [norm_mul, norm_pow, hz, one_pow, mul_one, norm_div, Complex.norm_intCast,
@@ -186,11 +184,11 @@ private theorem k186_circle_poly_le {z : ℂ} (hz : ‖z‖ = 1) :
 /-- The K186 signed kernel has amplitude at most 26/25 on the imaginary axis.
 This cap permits the use of the second harmonic with its denominator cancelled. -/
 public theorem k186_phase_kernel_le (t : ℝ) :
-    ‖HighGaussianKernel.k186.phaseKernel (Complex.I * (t : ℂ))‖ ≤ 26 / 25 := by
-  let K := HighGaussianKernel.k186
+    ‖KernelId.k186.phaseKernel (Complex.I * (t : ℂ))‖ ≤ 26 / 25 := by
+  let K := KernelId.k186
   let w := Complex.I * (t : ℂ) + (K.pole : ℂ)
   let a := (K.pole : ℝ)
-  have ha : 0 < a := by norm_num only [a, K, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+  have ha : 0 < a := by norm_num only [a, K, KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
   have hunit : ‖(Complex.I * (t : ℂ) - (K.pole : ℂ)) / w‖ = 1 := by
     simpa only [w, a, Complex.ofReal_ratCast] using high_gaussian_circle_norm (t := t) ha
   have hpoly := k186_circle_poly_le hunit
@@ -202,8 +200,8 @@ public theorem k186_phase_kernel_le (t : ℝ) :
     have h : K.normalization ≤ (348 / 1000000 : ℚ) := by decide +kernel
     simpa only [Rat.cast_div, Rat.cast_ofNat] using (Rat.cast_le (K := ℝ)).mpr h
   have hc : (348 / 1000000 : ℝ) * 413 ^ 2 ≤ (26 / 25) * a ^ 4 := by
-    norm_num only [a, K, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
-  rw [HighGaussianKernel.phaseKernel, high_gaussian_circle_mass]
+    norm_num only [a, K, KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
+  rw [KernelId.phaseKernel, high_gaussian_circle_mass]
   rw [div_le_iff₀ (pow_pos (ha.trans_le hw) 4)]
   calc
     _ ≤ (348 / 1000000 : ℝ) * 413 ^ 2 :=
@@ -216,7 +214,7 @@ for the three-phase argument's single-character surplus at any positive cutoff. 
 public theorem k186_square_credit {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 2 ≤ q)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
     {x : ℝ} (hx : 0 < x) :
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     let margin := fun ρ : ℂ ↦
       let z := Complex.I * (ρ.im : ℂ)
       let m := (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ)
@@ -381,18 +379,17 @@ public theorem square_ramified_log_bound {q : ℕ} (hq : q ≠ 0) {X B : ℝ} (h
 /-- The inverse Mellin profile of the squared K186 kernel is uniformly
 bounded by its amplitude cap times the normalized absolute mass. -/
 public theorem k186_square_inverse_le {u : ℝ} (hu : 0 < u) :
-    ‖Analysis.inverseMellin (fun z ↦ HighGaussianKernel.k186.phaseKernel z ^ 2) 0 u‖ ≤
-      39 / 200 := by
-  let K := HighGaussianKernel.k186
+    ‖Analysis.inverseMellin (fun z ↦ KernelId.k186.phaseKernel z ^ 2) 0 u‖ ≤ 39 / 200 := by
+  let K := KernelId.k186
   let M := fun t : ℝ ↦ ‖K.phaseKernel (Complex.I * (t : ℂ))‖
   have hm : MeasureTheory.Integrable M := by
     have h :=
       high_gaussian_mass_vertical K (c := 0)
-        (by norm_num only [K, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat])
-        (by norm_num only [K, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat])
+        (by norm_num only [K, KernelId.pole, Rat.cast_div, Rat.cast_ofNat])
+        (by norm_num only [K, KernelId.pole, Rat.cast_div, Rat.cast_ofNat])
     simp only [Complex.VerticalIntegrable, Complex.ofReal_zero, zero_add, mul_comm _ Complex.I] at h
     simpa only [high_gaussian_mass_extension_line, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (norm_nonneg _), M, HighGaussianKernel.phaseKernel] using h.norm
+      abs_of_nonneg (norm_nonneg _), M, KernelId.phaseKernel] using h.norm
   have hs : (∫ t : ℝ, M t ^ 2) ≤ ∫ t : ℝ, (26 / 25 : ℝ) * M t := by
     have hpoint (t : ℝ) : M t ^ 2 ≤ (26 / 25) * M t :=
       (pow_two (M t)).symm ▸ mul_le_mul_of_nonneg_right (k186_phase_kernel_le t) (norm_nonneg _)
@@ -415,7 +412,7 @@ public theorem k186_square_inverse_le {u : ℝ} (hu : 0 < u) :
 of the squared K186 kernel is bounded by a fixed multiple of log(q)/X. -/
 public theorem k186_square_ramified_bound {q : ℕ} (hq : q ≠ 0) {X : ℝ} (hX : 0 < X) :
     let W := fun m : ℕ ↦
-      Analysis.inverseMellin (fun z ↦ HighGaussianKernel.k186.phaseKernel z ^ 2) 0 ((m : ℝ) / X ^ 2)
+      Analysis.inverseMellin (fun z ↦ KernelId.k186.phaseKernel z ^ 2) 0 ((m : ℝ) / X ^ 2)
     ‖∑ p ∈ q.primeFactors.filter (fun p : ℕ ↦ X < (p : ℝ)),
           ((ArithmeticFunction.vonMangoldt (p ^ 2) / Real.sqrt (p ^ 2 : ℕ) : ℝ) : ℂ) * W (p ^ 2)‖ ≤
       (39 / 200) * Real.log q / X := by
@@ -428,7 +425,7 @@ public theorem k186_square_ramified_bound {q : ℕ} (hq : q ≠ 0) {X : ℝ} (hX
 
 /-- Inside its support, the inverse Mellin profile of the squared kernel is
 the exponential factor times the shift-ten logarithmic polynomial. -/
-public theorem high_gaussian_square_inverse_eq (K : HighGaussianKernel) {u : ℝ} (hu : 0 < u)
+public theorem high_gaussian_square_inverse_eq (K : KernelId) {u : ℝ} (hu : 0 < u)
     (hu₁ : u ≤ Real.exp 10) :
     let s := Finset.range (2 * K.degree + 1)
     let k := fun ij : ℕ × ℕ ↦ K.logPower ij.1 + K.logPower ij.2 + 1
@@ -473,10 +470,9 @@ public theorem high_gaussian_square_inverse_eq (K : HighGaussianKernel) {u : ℝ
 /-- Write the squared-kernel explicit formula with the inverse Mellin profile
 as its arithmetic weight. The same weight can then be used in the uniform
 norm and ramified-square estimates. -/
-public theorem high_gaussian_square_contours_inverse (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
-    {x : ℝ} (hx : 1 ≤ x) :
+public theorem high_gaussian_square_contours_inverse (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {x : ℝ} (hx : 1 ≤ x) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     let W := fun z : ℂ ↦ K.phaseKernel z ^ 2 * ((x ^ 2 : ℝ) : ℂ) ^ z
@@ -512,7 +508,7 @@ square budget. The weight is the inverse profile used in the explicit formula. -
 public theorem k186_square_prime_residual {q : ℕ} (hq : q ≠ 0) (χ : DirichletCharacter ℂ q)
     (hi : χ⁻¹ = χ) {X : ℝ} (hX : Real.exp 10 ≤ X)
     (hsmall : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → χ p = 1) :
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     let s := Finset.Ioc 0 ⌊X ^ 2 * Real.exp 10⌋₊
     let W := fun m : ℕ ↦ Analysis.inverseMellin (fun z ↦ K.phaseKernel z ^ 2) 0 ((m : ℝ) / X ^ 2)
     let A := fun m : ℕ ↦ (↑(ArithmeticFunction.vonMangoldt m / Real.sqrt m) : ℂ)
@@ -560,8 +556,8 @@ public theorem k186_square_prime_residual {q : ℕ} (hq : q ≠ 0) (χ : Dirichl
 
 /-- The squared absolute mass is a finite sum of balanced poles with twice
 the original denominator degree, on the same strip. -/
-public theorem high_gaussian_mass_square_sum (K : HighGaussianKernel) {z : ℂ}
-    (hl : -(K.pole : ℝ) < z.re) (hr : z.re < (K.pole : ℝ)) :
+public theorem high_gaussian_mass_square_sum (K : KernelId) {z : ℂ} (hl : -(K.pole : ℝ) < z.re)
+    (hr : z.re < (K.pole : ℝ)) :
     let P := normSqPolynomial K.pole K.polynomial
     let u := (K.pole : ℂ) ^ 2 - z ^ 2
     K.massExtension z ^ 2 =
@@ -607,8 +603,8 @@ public theorem high_gaussian_mass_square_sum (K : HighGaussianKernel) {z : ℂ}
 
 /-- On the strip, the squared mass is a signed combination of admissible
 balanced kernels. The least opposite-pole order is four. -/
-public theorem high_gaussian_mass_square_balanced (K : HighGaussianKernel) {z : ℂ}
-    (hl : -(K.pole : ℝ) < z.re) (hr : z.re < (K.pole : ℝ)) :
+public theorem high_gaussian_mass_square_balanced (K : KernelId) {z : ℂ} (hl : -(K.pole : ℝ) < z.re)
+    (hr : z.re < (K.pole : ℝ)) :
     let P := (normSqPolynomial K.pole K.polynomial) ^ 2
     let B := fun j ↦ balancedPoleKernel K.pole (high_gaussian_pole_ge_two K) (2 * K.degree + 3 - j)
     K.massExtension z ^ 2 =
@@ -628,10 +624,9 @@ public theorem high_gaussian_mass_square_balanced (K : HighGaussianKernel) {z : 
 
 /-- Under GRH, the squared mass zero series equals the finite combination
 of unit-scale balanced zero series, preserving the original multiplicity. -/
-public theorem high_gaussian_mass_square_zeros (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive)
-    (hne : χ ≠ 1) :
+public theorem high_gaussian_mass_square_zeros (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) :
     let P := (normSqPolynomial K.pole K.polynomial) ^ 2
     let B := fun j ↦ balancedPoleKernel K.pole (high_gaussian_pole_ge_two K) (2 * K.degree + 3 - j)
     (∑' ρ : ℂ,
@@ -658,8 +653,8 @@ public theorem high_gaussian_mass_square_zeros (K : HighGaussianKernel) {q : ℕ
 
 /-- At unit scale the inverse transform of the squared mass is independent
 of the common contour and equals the finite sum of balanced profiles. -/
-public theorem high_gaussian_mass_square_at_one (K : HighGaussianKernel) {c : ℝ}
-    (hl : -(K.pole : ℝ) < c) (hr : c < (K.pole : ℝ)) :
+public theorem high_gaussian_mass_square_at_one (K : KernelId) {c : ℝ} (hl : -(K.pole : ℝ) < c)
+    (hr : c < (K.pole : ℝ)) :
     let P := (normSqPolynomial K.pole K.polynomial) ^ 2
     let k := fun j ↦ 2 * K.degree + 3 - j
     Analysis.inverseMellin (fun z ↦ K.massExtension z ^ 2) c 1 =
@@ -697,7 +692,7 @@ public theorem high_gaussian_mass_square_at_one (K : HighGaussianKernel) {c : �
 
 /-- The constant conductor term for the squared mass equals the conductor
 logarithm times the central inverse Mellin value of that mass. -/
-public theorem high_gaussian_square_conductor (K : HighGaussianKernel) (q : ℕ) :
+public theorem high_gaussian_square_conductor (K : KernelId) (q : ℕ) :
     ((1 / (2 * Real.pi) : ℝ) : ℂ) *
         (∫ t : ℝ, Complex.log (q : ℂ) * K.massExtension (((-9 / 16 : ℝ) : ℂ) + Complex.I * t) ^ 2) =
       Complex.log (q : ℂ) * Analysis.inverseMellin (fun z ↦ K.massExtension z ^ 2) 0 1 := by
@@ -721,7 +716,7 @@ private theorem balanced_profile_one_rat (a : ℚ) (ha : 2 ≤ (a : ℝ)) {m : �
     Rat.coe_castHom, opposite_pole_coeff_eq, oppositeCoeffFast_eq]
 
 /-- The central squared mass from the batched rational coefficients of the numerator. -/
-private def squareCentralRat (K : HighGaussianKernel) : ℚ :=
+private def squareCentralRat (K : KernelId) : ℚ :=
   let row := numeratorNormTable K
   ∑ j ∈ Finset.range (2 * K.degree + 1),
     K.normalization ^ 2 * (∑ v ∈ Finset.antidiagonal j, row[v.1]?.getD 0 * row[v.2]?.getD 0) *
@@ -729,7 +724,7 @@ private def squareCentralRat (K : HighGaussianKernel) : ℚ :=
       2
 
 /-- The rational central value equals the inverse Mellin value in the conductor term. -/
-private theorem square_central_rat_eq (K : HighGaussianKernel) :
+private theorem square_central_rat_eq (K : KernelId) :
     Analysis.inverseMellin (fun z ↦ K.massExtension z ^ 2) 0 1 = (squareCentralRat K : ℂ) := by
   let P := normSqPolynomial K.pole K.polynomial
   have ha := high_gaussian_pole_ge_two K
@@ -757,17 +752,16 @@ private theorem square_central_rat_eq (K : HighGaussianKernel) :
 /-- The K186 squared mass contributes more than 11/100 per conductor logarithm. -/
 public theorem k186_square_central_gt :
     (11 / 100 : ℝ) <
-      (Analysis.inverseMellin (fun z ↦ HighGaussianKernel.k186.massExtension z ^ 2) 0 1).re := by
+      (Analysis.inverseMellin (fun z ↦ KernelId.k186.massExtension z ^ 2) 0 1).re := by
   rw [square_central_rat_eq, ← Complex.ofReal_ratCast, Complex.ofReal_re]
   have h : (11 / 100 : ℚ) < squareCentralRat .k186 := by decide +kernel
   simpa only [Rat.cast_div, Rat.cast_ofNat] using (Rat.cast_lt (K := ℝ)).mpr h
 
 /-- For primitive nonprincipal data under GRH, the squared absolute zero mass
 has a signed contour formula with two common lines and a unit-scale arithmetic term. -/
-public theorem high_gaussian_mass_square_contours (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive)
-    (hne : χ ≠ 1) :
+public theorem high_gaussian_mass_square_contours (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) :
     let P := (normSqPolynomial K.pole K.polynomial) ^ 2
     let B := fun j ↦ balancedPoleKernel K.pole (high_gaussian_pole_ge_two K) (2 * K.degree + 3 - j)
     let c := fun j ↦ (K.normalization : ℂ) ^ 2 * (P.coeff j : ℂ)
@@ -822,10 +816,9 @@ public theorem high_gaussian_mass_square_contours (K : HighGaussianKernel) {q : 
 
 /-- For primitive nonprincipal data under GRH, the squared absolute zero mass
 has a conductor main term and an exact remainder on the same two lines. -/
-public theorem high_gaussian_square_contour_split (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive)
-    (hne : χ ≠ 1) :
+public theorem high_gaussian_square_contour_split (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) :
     let P := (normSqPolynomial K.pole K.polynomial) ^ 2
     let B := fun j ↦ balancedPoleKernel K.pole (high_gaussian_pole_ge_two K) (2 * K.degree + 3 - j)
     let c := fun j ↦ (K.normalization : ℂ) ^ 2 * (P.coeff j : ℂ)
@@ -891,7 +884,7 @@ public theorem high_gaussian_square_contour_split (K : HighGaussianKernel) {q : 
 
 /-- The conductor-free majorant on a bounded vertical line is integrable by the
 balanced-kernel decay and the logarithmic growth of the derivative. -/
-private theorem square_moment_integrable (K : HighGaussianKernel) {b : ℝ} (hb : |b| ≤ 1) :
+private theorem square_moment_integrable (K : KernelId) {b : ℝ} (hb : |b| ≤ 1) :
     let l := fun t : ℝ ↦ ((b : ℝ) : ℂ) + Complex.I * t
     MeasureTheory.Integrable
       (fun t ↦ (284 * (Real.log (4 + |t|) + 1)) * ‖K.massExtension (l t) ^ 2‖) := by
@@ -982,7 +975,7 @@ private theorem square_left_derivative_le {q : ℕ} [NeZero q] {χ : DirichletCh
 
 /-- An integrable mass moment controls the left-contour remainder uniformly
 over the conductor and the primitive nonprincipal character. -/
-public theorem square_left_residual_norm_le (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem square_left_residual_norm_le (K : KernelId) {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hne : χ ≠ 1) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let M := fun t : ℝ ↦ (284 * (Real.log (4 + |t|) + 1)) * ‖K.massExtension (l t) ^ 2‖
@@ -1004,8 +997,7 @@ public theorem square_left_residual_norm_le (K : HighGaussianKernel) {q : ℕ} [
 
 /-- The right gamma contribution is bounded by a fixed logarithmic moment
 of the squared mass, uniformly in the character and its conductor. -/
-public theorem square_gamma_residual_norm_le (K : HighGaussianKernel) {q : ℕ}
-    (χ : DirichletCharacter ℂ q) :
+public theorem square_gamma_residual_norm_le (K : KernelId) {q : ℕ} (χ : DirichletCharacter ℂ q) :
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     ‖∫ t : ℝ, logDeriv χ.gammaFactor (r t + 1 / 2) * K.massExtension (r t) ^ 2‖ ≤
       ∫ t : ℝ, (284 * (Real.log (4 + |t|) + 1)) * ‖K.massExtension (r t) ^ 2‖ := by
@@ -1034,7 +1026,7 @@ public theorem square_gamma_residual_norm_le (K : HighGaussianKernel) {q : ℕ}
 
 /-- The arithmetic remainder at unit scale is bounded by the absolute
 principal sums of the finitely many balanced components. -/
-public theorem square_arithmetic_residual_norm_le (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem square_arithmetic_residual_norm_le (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) :
     let P := (normSqPolynomial K.pole K.polynomial) ^ 2
     let B := fun j ↦ balancedPoleKernel K.pole (high_gaussian_pole_ge_two K) (2 * K.degree + 3 - j)
@@ -1080,8 +1072,8 @@ public theorem k186_square_mass_lower :
                 (11 / 100) * Real.log q - C ≤
                   (∑' ρ : ℂ,
                       (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℂ) *
-                        HighGaussianKernel.k186.massExtension (Complex.I * (ρ.im : ℂ)) ^ 2).re := by
-  let K := HighGaussianKernel.k186
+                        KernelId.k186.massExtension (Complex.I * (ρ.im : ℂ)) ^ 2).re := by
+  let K := KernelId.k186
   let P := (normSqPolynomial K.pole K.polynomial) ^ 2
   let B := fun j ↦ balancedPoleKernel K.pole (high_gaussian_pole_ge_two K) (2 * K.degree + 3 - j)
   let c := fun j ↦ (K.normalization : ℂ) ^ 2 * (P.coeff j : ℂ)
@@ -1135,7 +1127,7 @@ private theorem square_cutoff_phase_norm (b t : ℝ) {x : ℝ} (hx : 0 < x) :
 
 /-- At squared cutoff, the left contour is bounded by its unit-scale
 absolute integral times the decay factor X to the power -9/8. -/
-public theorem square_left_oscillation_norm_le (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem square_left_oscillation_norm_le (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) {x : ℝ} (hx : 0 < x) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let F := fun t : ℝ ↦ -logDeriv χ.completedLFunction (l t + 1 / 2) * K.phaseKernel (l t) ^ 2
@@ -1150,7 +1142,7 @@ public theorem square_left_oscillation_norm_le (K : HighGaussianKernel) {q : ℕ
 
 /-- On each line of real part at least -1, the signed kernel has an
 inverse-square bound obtained from the common shifted-pole denominator. -/
-public theorem phase_kernel_line_decay (K : HighGaussianKernel) {b : ℝ} (hb : -1 ≤ b) (t : ℝ) :
+public theorem phase_kernel_line_decay (K : KernelId) {b : ℝ} (hb : -1 ≤ b) (t : ℝ) :
     ‖K.phaseKernel ((b : ℂ) + Complex.I * t)‖ ≤
       (Real.exp (5 * b) * ∑ j ∈ Finset.range (2 * K.degree + 1), ‖(K.expandedCoeff j : ℂ)‖) /
         (1 + t ^ 2) := by
@@ -1178,7 +1170,7 @@ public theorem phase_kernel_line_decay (K : HighGaussianKernel) {b : ℝ} (hb : 
   have hex : ‖Complex.exp (5 * z)‖ = Real.exp (5 * b) := by
     rw [Complex.norm_exp, Complex.mul_re]
     simp only [← Complex.ofReal_ofNat, Complex.ofReal_re, Complex.ofReal_im, hz, zero_mul, sub_zero]
-  rw [HighGaussianKernel.phaseKernel, Finset.mul_sum, Finset.sum_div]
+  rw [KernelId.phaseKernel, Finset.mul_sum, Finset.sum_div]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
   change ‖(K.expandedCoeff j : ℂ) * Complex.exp (5 * z) / w ^ (K.logPower j + 1)‖ ≤ _
   rw [norm_div, norm_mul, norm_pow, hex, mul_comm ‖(K.expandedCoeff j : ℂ)‖]
@@ -1190,7 +1182,7 @@ public theorem phase_kernel_line_decay (K : HighGaussianKernel) {b : ℝ} (hb : 
 
 /-- The left contour of the squared oscillatory kernel has a uniform
 conductor bound times X to the power -9/8. -/
-public theorem square_left_oscillation_decay (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem square_left_oscillation_decay (K : KernelId) {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hne : χ ≠ 1) {x : ℝ} (hx : 0 < x) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let D :=
@@ -1240,8 +1232,8 @@ public theorem square_left_oscillation_decay (K : HighGaussianKernel) {q : ℕ} 
 
 /-- The right gamma contour of the squared kernel can be shifted to the
 imaginary axis, where the squared-cutoff modulation has unit norm. -/
-public theorem square_gamma_eq_central (K : HighGaussianKernel) {q : ℕ} (χ : DirichletCharacter ℂ q)
-    {x : ℝ} (hx : 1 ≤ x) :
+public theorem square_gamma_eq_central (K : KernelId) {q : ℕ} (χ : DirichletCharacter ℂ q) {x : ℝ}
+    (hx : 1 ≤ x) :
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     let F := fun z : ℂ ↦
       logDeriv χ.gammaFactor (z + 1 / 2) * (K.phaseKernel z ^ 2 * ((x ^ 2 : ℝ) : ℂ) ^ z)
@@ -1252,7 +1244,7 @@ public theorem square_gamma_eq_central (K : HighGaussianKernel) {q : ℕ} (χ : 
   let W := fun ij (z : ℂ) ↦
     logDeriv χ.gammaFactor (z + 1 / 2) * ((K.squareComponent ij).function z * ((x ^ 2 : ℝ) : ℂ) ^ z)
   have hδ (ij : ℕ × ℕ) : (K.squareComponent ij).delta = 1 / 8 := by
-    rw [HighGaussianKernel.squareComponent, LLS.PaperStatements.shiftedPoleKernel_delta]
+    rw [KernelId.squareComponent, LLS.PaperStatements.shiftedPoleKernel_delta]
     have ha := high_gaussian_pole_ge_two K
     exact min_eq_right (by linarith only [ha])
   have hpoint (z : ℂ) : F z = ∑ ij ∈ s ×ˢ s, c ij * W ij z := by
@@ -1289,7 +1281,7 @@ public theorem square_gamma_eq_central (K : HighGaussianKernel) {q : ℕ} (χ : 
 
 /-- The right gamma integral of the squared kernel is bounded by a
 constant depending only on the kernel, uniformly in the cutoff and character. -/
-public theorem square_gamma_uniform (K : HighGaussianKernel) :
+public theorem square_gamma_uniform (K : KernelId) :
     ∃ C : ℝ,
       0 ≤ C ∧
         ∀ {q : ℕ} (χ : DirichletCharacter ℂ q) {x : ℝ},
@@ -1339,14 +1331,14 @@ public theorem square_gamma_uniform (K : HighGaussianKernel) :
   exact (mul_le_mul hg hk₂ (norm_nonneg _) ((norm_nonneg _).trans hg)).trans_eq (by ring)
 
 /-- The finite smoothed Mangoldt sum in the squared-kernel explicit formula. -/
-public noncomputable def squareKernelArithmetic (K : HighGaussianKernel) {q : ℕ}
-    (χ : DirichletCharacter ℂ q) (x : ℝ) : ℂ :=
+public noncomputable def squareKernelArithmetic (K : KernelId) {q : ℕ} (χ : DirichletCharacter ℂ q)
+    (x : ℝ) : ℂ :=
   ∑ n ∈ Finset.Ioc 0 ⌊x ^ 2 * Real.exp 10⌋₊,
     ((ArithmeticFunction.vonMangoldt n / Real.sqrt n : ℝ) : ℂ) * χ n *
       Analysis.inverseMellin (fun z ↦ K.phaseKernel z ^ 2) 0 ((n : ℝ) / x ^ 2)
 
 /-- The squared oscillatory kernel evaluated at the zeros with linear multiplicity. -/
-public noncomputable def squareKernelZeroSum (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public noncomputable def squareKernelZeroSum (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (x : ℝ) : ℂ :=
   ∑' γ : ℂ,
     (MeromorphicOn.divisor χ.completedLFunction Set.univ γ : ℂ) *
@@ -1355,7 +1347,7 @@ public noncomputable def squareKernelZeroSum (K : HighGaussianKernel) {q : ℕ} 
 
 /-- At cutoffs at least the conductor logarithm, the square-kernel arithmetic
 and zero sums cancel up to a constant depending only on the kernel. -/
-public theorem square_kernel_uniform_error (K : HighGaussianKernel) :
+public theorem square_kernel_uniform_error (K : KernelId) :
     ∃ C : ℝ,
       0 ≤ C ∧
         ∀ {q : ℕ} [NeZero q],
@@ -1426,7 +1418,7 @@ public theorem k186_phase_credit_of_arithmetic :
                     ∀ {x : ℝ},
                       1 ≤ x →
                         ‖Complex.log (q : ℂ)‖ ≤ x →
-                          let K := HighGaussianKernel.k186
+                          let K := KernelId.k186
                           ((11 / 100) * Real.log q + (squareKernelArithmetic K χ x).re - C) /
                               (104 / 25) ≤
                             ∑' ρ : ℂ, (‖K.zeroTerm χ x ρ‖ + (K.zeroTerm χ x ρ).re) := by
@@ -1503,7 +1495,7 @@ public theorem k186_phase_credit_of_arithmetic :
 
 /-- Under RH, the modulus-one squared-kernel sum has main term linear in
 the original cutoff. The signed shifted-pole expansion gives a uniform error. -/
-public theorem square_principal_main (K : HighGaussianKernel) (hRH : RiemannHypothesis) :
+public theorem square_principal_main (K : KernelId) (hRH : RiemannHypothesis) :
     ∃ C : ℝ,
       0 ≤ C ∧
         ∀ {x : ℝ},
@@ -1552,7 +1544,7 @@ public theorem square_principal_main (K : HighGaussianKernel) (hRH : RiemannHypo
 /-- The rational part of the K186 kernel at one half, with the common
 exponential kept out of the coefficient computation. -/
 private def k186HalfRat : ℚ :=
-  let K := HighGaussianKernel.k186
+  let K := KernelId.k186
   let v := coefficientTicks K
   K.normalization *
       (∑ j ∈ Finset.range (K.degree + 1),
@@ -1562,14 +1554,14 @@ private def k186HalfRat : ℚ :=
 
 /-- The real squared-kernel principal coefficient is strictly above 119/1000. -/
 public theorem k186_square_principal_coeff_gt_119 :
-    (119 / 1000 : ℝ) < (HighGaussianKernel.k186.phaseKernel (1 / 2) ^ 2).re := by
-  let K := HighGaussianKernel.k186
+    (119 / 1000 : ℝ) < (KernelId.k186.phaseKernel (1 / 2) ^ 2).re := by
+  let K := KernelId.k186
   let w : ℂ := (13 / 4 : ℚ)
   have hw : w ≠ 0 := by norm_num only [w, Rat.cast_div, Rat.cast_ofNat]
   have hshift : (1 / 2 : ℂ) + (K.pole : ℂ) = w := by
-    norm_num only [K, w, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+    norm_num only [K, w, KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
   have hcoord : (w - 2 * (K.pole : ℂ)) / w = ((-9 / 13 : ℚ) : ℂ) := by
-    norm_num only [K, w, HighGaussianKernel.pole, Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat]
+    norm_num only [K, w, KernelId.pole, Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat]
   have hfactor := high_gaussian_circle_factor K hw
   rw [hcoord] at hfactor
   have hpow : 2 * K.degree + 4 = (K.degree + 2) * 2 := by ring
@@ -1577,10 +1569,10 @@ public theorem k186_square_principal_coeff_gt_119 :
     rw [Complex.ofReal_exp]
     norm_num only [Complex.ofReal_div, Complex.ofReal_ofNat]
   have he : K.phaseKernel (1 / 2) = (Real.exp (5 / 2) : ℂ) * (k186HalfRat : ℂ) := by
-    rw [HighGaussianKernel.phaseKernel, high_gaussian_kernel_sum K (hshift ▸ hw), hshift, hpow,
-      pow_mul, mul_div_assoc, ← div_pow, hfactor, hex]
-    simp only [HighGaussianKernel.circlePoly, k186HalfRat, K, w, Rat.cast_div, Rat.cast_ofNat,
-      Rat.cast_pow, Rat.cast_sum, Rat.cast_mul, Rat.cast_intCast, div_pow, ← pow_mul]
+    rw [KernelId.phaseKernel, high_gaussian_kernel_sum K (hshift ▸ hw), hshift, hpow, pow_mul,
+      mul_div_assoc, ← div_pow, hfactor, hex]
+    simp only [KernelId.circlePoly, k186HalfRat, K, w, Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow,
+      Rat.cast_sum, Rat.cast_mul, Rat.cast_intCast, div_pow, ← pow_mul]
     ring
   change _ < (K.phaseKernel (1 / 2) ^ 2).re
   rw [he, ← Complex.ofReal_ratCast, ← Complex.ofReal_mul, ← Complex.ofReal_pow, Complex.ofReal_re,
@@ -1601,7 +1593,7 @@ public theorem k186_square_principal_coeff_gt_119 :
 
 /-- The real squared-kernel principal coefficient is strictly above 11/100. -/
 public theorem k186_square_principal_coeff_gt :
-    (11 / 100 : ℝ) < (HighGaussianKernel.k186.phaseKernel (1 / 2) ^ 2).re := by
+    (11 / 100 : ℝ) < (KernelId.k186.phaseKernel (1 / 2) ^ 2).re := by
   exact (by norm_num only : (11 / 100 : ℝ) < 119 / 1000).trans k186_square_principal_coeff_gt_119
 
 /-- The real principal sum is bounded below by the exact K186 squared-kernel coefficient
@@ -1611,7 +1603,7 @@ public theorem k186_square_principal_exact_lower (hRH : RiemannHypothesis) :
       0 ≤ C ∧
         ∀ {X : ℝ},
           1 ≤ X →
-            (HighGaussianKernel.k186.phaseKernel (1 / 2) ^ 2).re * X - C ≤
+            (KernelId.k186.phaseKernel (1 / 2) ^ 2).re * X - C ≤
               (squareKernelArithmetic .k186 (1 : DirichletCharacter ℂ 1) X).re := by
   obtain ⟨C, hC, h⟩ := square_principal_main .k186 hRH
   refine ⟨C, hC, ?_⟩
@@ -1663,7 +1655,7 @@ private theorem sum_inv_sqrt_prefix (N : ℕ) :
 size for the squared K186 profile, uniformly for every character. -/
 public theorem k186_square_prefix_norm_le {q : ℕ} (χ : DirichletCharacter ℂ q) {X : ℝ}
     (hX : 1 ≤ X) :
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     ‖∑ m ∈ Finset.Ioc 0 ⌊X⌋₊,
           ((ArithmeticFunction.vonMangoldt m / Real.sqrt m : ℝ) : ℂ) * χ m *
             Analysis.inverseMellin (fun z ↦ K.phaseKernel z ^ 2) 0 ((m : ℝ) / X ^ 2)‖ ≤
@@ -1704,7 +1696,7 @@ public theorem k186_square_relaxed_sum_upper (hRH : RiemannHypothesis) :
       0 ≤ C ∧
         ∀ {X : ℝ},
           1 ≤ X →
-            let K := HighGaussianKernel.k186
+            let K := KernelId.k186
             let F := fun m : ℕ ↦
               ((ArithmeticFunction.vonMangoldt m / Real.sqrt m : ℝ) : ℂ) *
                 Analysis.inverseMellin (fun z ↦ K.phaseKernel z ^ 2) 0 ((m : ℝ) / X ^ 2)

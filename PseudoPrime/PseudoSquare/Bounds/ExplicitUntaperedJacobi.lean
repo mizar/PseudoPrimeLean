@@ -20,7 +20,7 @@ P>=2 and a negative separation at 4d give an odd n-coprime negative Jacobi prime
 Insert proved common rates and finite excesses into the coupled witness theorem.
 No local-cost or untapered-budget assumptions remain in this statement. -/
 theorem exists_prime_neg_one_of_untapered_budget_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 64 ≤ x) {P : ℕ}
     (hP : 2 ≤ P)
     (hsep :
@@ -51,7 +51,7 @@ theorem exists_prime_neg_one_of_untapered_budget_GRH {n : ℕ} {hn : Odd n} {hns
 odd-prime Jacobi witness is at most x. Apply leastness to the constructed prime.
 This exposes the local-hypothesis-free criterion to pointwise witness bounds. -/
 theorem negOneWitness_le_of_explicit_untapered_budget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 64 ≤ x) {P : ℕ}
     (hP : 2 ≤ P)
     (hsep :
@@ -82,7 +82,7 @@ theorem QNegOne_le_of_explicit_untapered_budget {B : ℕ}
   apply QNegOne_le_of_finite_excluded_taper hGRH hx _ hsep
   intro n hn hodd
   have ha := NumberTheory.mem_admissibleFinset_iff.mp hn
-  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData hodd.pos hodd ha.not_isSquare
+  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterData hodd.pos hodd ha.not_isSquare
   exact
     (LLS.PaperStatements.untaperedBudget_le_explicit_input bridge hx1 hP).trans
       (LLS.PaperStatements.explicitUntaperedInputBudget_mono hodd.pos ha.le hx1 hP)

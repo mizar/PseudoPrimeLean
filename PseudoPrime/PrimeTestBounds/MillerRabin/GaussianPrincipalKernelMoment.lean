@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- With zero shift, each profile monomial contributes its matching rational pole. -/
-public theorem high_principal_full_moment (K : HighGaussianKernel) {s : ℂ} (hs : 0 < s.re) :
+public theorem high_principal_full_moment (K : KernelId) {s : ℂ} (hs : 0 < s.re) :
     complexLogPolyMoment K.realProfile 0 s =
       ∑ j ∈ Finset.range (2 * K.degree + 1), (K.expandedCoeff j : ℂ) / s ^ (K.logPower j + 1) := by
   have hm := (complex_log_poly_cutoff K.realProfile 0 hs zero_lt_one).2
@@ -32,7 +32,7 @@ public theorem high_principal_full_moment (K : HighGaussianKernel) {s : ℂ} (hs
     (fun u : ℝ ↦ (u : ℂ) ^ (s - 1) * Complex.ofReal (K.realProfile.eval (-Real.log u))) = fun u ↦
       ∑ j ∈ Finset.range (2 * K.degree + 1), f j u := by
     funext u
-    simp only [HighGaussianKernel.realProfile, Polynomial.eval_finsetSum, Polynomial.eval_monomial,
+    simp only [KernelId.realProfile, Polynomial.eval_finsetSum, Polynomial.eval_monomial,
       Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_pow, Finset.mul_sum, f, c, n]
     exact Finset.sum_congr rfl (fun j _ ↦ by rw [mul_left_comm])
   rw [hfun, MeasureTheory.integral_finsetSum _ (fun j _ ↦ hf j)]
@@ -44,7 +44,7 @@ public theorem high_principal_full_moment (K : HighGaussianKernel) {s : ℂ} (hs
 
 /-- The shifted full principal moment is the square kernel multiplied by the exponential
 of five times its pole. The condition is the half-plane of absolute Mellin convergence. -/
-public theorem high_principal_moment_kernel (K : HighGaussianKernel) {z : ℂ}
+public theorem high_principal_moment_kernel (K : KernelId) {z : ℂ}
     (hz : 0 < (z + (K.pole : ℂ)).re) :
     let s := z + (K.pole : ℂ)
     (Real.exp 5 : ℂ) ^ s * complexLogPolyMoment K.realProfile 0 s =
@@ -70,7 +70,7 @@ public theorem high_principal_moment_kernel (K : HighGaussianKernel) {z : ℂ}
 
 /-- The normalized coefficient combines the compact square kernel, the unit-interval
 profile moment and the middle endpoint. The factor is the physical profile scaling. -/
-public theorem high_principal_coeff_square (K : HighGaussianKernel) {ρ : ℂ}
+public theorem high_principal_coeff_square (K : KernelId) {ρ : ℂ}
     (hz : riemannZeta ρ = 0 ∧ 0 ≤ ρ.re) (hρ : ρ ≠ 0) :
     let z := ρ - (1 / 2 : ℂ)
     let s := z + (K.pole : ℂ)
@@ -119,8 +119,7 @@ public theorem high_principal_coeff_square (K : HighGaussianKernel) {ρ : ℂ}
 
 /-- The middle-to-upper profile integral is the difference between the complete square
 kernel and the moment on the unit interval, with the common physical scaling. -/
-public theorem high_principal_head_moment (K : HighGaussianKernel) {z : ℂ}
-    (hz : 0 < (z + (K.pole : ℂ)).re) :
+public theorem high_principal_head_moment (K : KernelId) {z : ℂ} (hz : 0 < (z + (K.pole : ℂ)).re) :
     let s := z + (K.pole : ℂ)
     let E := Complex.exp (-(5 * (K.pole : ℂ)))
     let k :=
@@ -162,8 +161,8 @@ public theorem high_principal_head_moment (K : HighGaussianKernel) {z : ℂ}
 
 /-- The centered coefficient in H25 is minus three times the square kernel,
 plus four times the head moment and four times the middle value divided by the zero. -/
-public theorem high_principal_coeff_head (K : HighGaussianKernel) {ρ : ℂ}
-    (hz : riemannZeta ρ = 0 ∧ 0 ≤ ρ.re) (hρ : ρ ≠ 0) :
+public theorem high_principal_coeff_head (K : KernelId) {ρ : ℂ} (hz : riemannZeta ρ = 0 ∧ 0 ≤ ρ.re)
+    (hρ : ρ ≠ 0) :
     let z := ρ - (1 / 2 : ℂ)
     let s := z + (K.pole : ℂ)
     let E := Complex.exp (-(5 * (K.pole : ℂ)))

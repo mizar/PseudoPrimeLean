@@ -113,7 +113,7 @@ public theorem cleared_profile_map (P : Polynomial ℚ) {D N : ℕ} (hN : P.natD
 
 /-- The cleared integer binomial sums certify the sign of a physical kernel
 and its derivatives without reducing rational additions in the shift. -/
-public theorem high_profile_sign_from_cleared (K : HighGaussianKernel) (b : ℤ) {D : ℕ} (hD : 0 < D)
+public theorem high_profile_sign_from_cleared (K : KernelId) (b : ℤ) {D : ℕ} (hD : 0 < D)
     (hden : ∀ i ≤ 2 * K.degree + 3, (K.ratProfile.coeff i).den ∣ D)
     (h :
       ∀ i ≤ 2 * K.degree + 3,
@@ -140,7 +140,7 @@ private theorem cleared_profile_coeff_eq (P : Polynomial ℚ) (D N i : ℕ) (hi 
 
 /-- Check the shifted signs using a shared rational input row and exact
 integer binomial sums. Rational arithmetic is confined to producing the input row. -/
-public def highIntProfileSignCheck (K : HighGaussianKernel) (b : ℤ) : Bool :=
+public def highIntProfileSignCheck (K : KernelId) (b : ℤ) : Bool :=
   let N := 2 * K.degree + 3
   let row := K.cellPowerRow 0 1
   let q := fun i : ℕ ↦ row[i]?.getD 0
@@ -153,8 +153,8 @@ public def highIntProfileSignCheck (K : HighGaussianKernel) (b : ℤ) : Bool :=
 
 /-- The integer checker certifies the high profile and its derivatives on
 the ray from its integer translation point. -/
-public theorem high_int_profile_sign (K : HighGaussianKernel) (b : ℤ)
-    (h : highIntProfileSignCheck K b = true) (j : ℕ) {t : ℝ} (ht : (b : ℝ) ≤ t) :
+public theorem high_int_profile_sign (K : KernelId) (b : ℤ) (h : highIntProfileSignCheck K b = true)
+    (j : ℕ) {t : ℝ} (ht : (b : ℝ) ≤ t) :
     0 ≤ ((Polynomial.derivative^[j]) K.realProfile).eval t := by
   let N := 2 * K.degree + 3
   let q := fun i : ℕ ↦ (K.cellPowerRow 0 1)[i]?.getD 0
@@ -187,19 +187,19 @@ public theorem high_int_profile_sign (K : HighGaussianKernel) (b : ℤ)
 
 /-- The lowest log coordinate used in the high-range H28 estimate. -/
 @[expose]
-public def profileCorrectionStart : HighGaussianKernel → ℚ
+public def profileCorrectionStart : KernelId → ℚ
   | .k186 => 35
   | .k196 => 85 / 2
 
 /-- The log coordinate at which the translated coefficient check is made. -/
 @[expose]
-public def profileCorrectionEnd : HighGaussianKernel → ℤ
+public def profileCorrectionEnd : KernelId → ℤ
   | .k186 => 65
   | .k196 => 80
 
 /-- For a checked high kernel, the H28 absolute tail is bounded by its exact
 signed moment and twice the negative moment on the manuscript's finite interval. -/
-public theorem high_profile_abs_tail_le (K : HighGaussianKernel)
+public theorem high_profile_abs_tail_le (K : KernelId)
     (h : highIntProfileSignCheck K (profileCorrectionEnd K) = true) (j : ℕ) {s z : ℝ} (hs : 0 < s)
     (hz : (profileCorrectionStart K : ℝ) ≤ z) :
     let P := (Polynomial.derivative^[j]) K.realProfile

@@ -233,7 +233,7 @@ private theorem legacy_den_eq : (highProfileIntRow .k186).den = k186BaseRow.den 
   decide +kernel
 
 /-- The stored K186 row represents the physical profile by the integer generation theorem. -/
-private theorem k186_cached_poly : k186BaseRow.poly 83 = HighGaussianKernel.k186.ratProfile := by
+private theorem k186_cached_poly : k186BaseRow.poly 83 = KernelId.k186.ratProfile := by
   have h :=
     poly_eq_of_rescale k186BaseRow (highProfileIntRow .k186) 83 multiplier (by decide) legacy_den_eq
       legacy_num_eq
@@ -241,8 +241,7 @@ private theorem k186_cached_poly : k186BaseRow.poly 83 = HighGaussianKernel.k186
 
 /-- The stored numerator is the corresponding physical coefficient times the common scale. -/
 private theorem k186_cached_entry (i : ℕ) (hi : i < 84) :
-    (k186GridBase[i]?.getD 0 : ℚ) =
-      (k186GammaDen : ℚ) * HighGaussianKernel.k186.ratProfile.coeff i := by
+    (k186GridBase[i]?.getD 0 : ℚ) = (k186GammaDen : ℚ) * KernelId.k186.ratProfile.coeff i := by
   have h := congrArg (fun p : Polynomial ℚ ↦ p.coeff i) k186_cached_poly
   rw [k186BaseRow.poly_coeff (Nat.le_of_lt_succ hi)] at h
   change _ / (k186GammaDen : ℚ) = _ at h
@@ -256,11 +255,10 @@ private def k186HornerShift (a : ℤ) : Array ℤ :=
 private theorem k186_horner_entry (a : ℤ) {i : ℕ} (hi : i < 84) :
     ((k186HornerShift a)[i]?.getD 0 : ℚ) =
       (k186GammaDen : ℚ) *
-        (HighGaussianKernel.k186.ratProfile.comp (Polynomial.X + Polynomial.C (a : ℚ))).coeff
-          i := by
+        (KernelId.k186.ratProfile.comp (Polynomial.X + Polynomial.C (a : ℚ))).coeff i := by
   rw [k186HornerShift, gaussian_fast_affine_eq]
   have h :=
-    gaussian_affine_int_coeff HighGaussianKernel.k186.ratProfile 83 a 1 (k186GammaDen : ℤ)
+    gaussian_affine_int_coeff KernelId.k186.ratProfile 83 a 1 (k186GammaDen : ℤ)
       (fun j ↦ k186GridBase[j]?.getD 0) (high_rat_profile_degree .k186)
       (fun j hj ↦ by simpa only [Int.cast_natCast] using k186_cached_entry j (Nat.lt_succ_of_le hj))
       (Nat.le_of_lt_succ hi)
@@ -273,7 +271,7 @@ private theorem k186_horner_shift65 : k186HornerShift 65 = k186GridShift := by d
 private theorem k186_shifted_entry {i : ℕ} (hi : i < 84) :
     (k186GridShift[i]?.getD 0 : ℚ) =
       (k186GammaDen : ℚ) *
-        (HighGaussianKernel.k186.ratProfile.comp (Polynomial.X + Polynomial.C 65)).coeff i := by
+        (KernelId.k186.ratProfile.comp (Polynomial.X + Polynomial.C 65)).coeff i := by
   have h := k186_horner_entry 65 hi
   simpa only [k186_horner_shift65, Int.cast_ofNat] using h
 
@@ -344,8 +342,7 @@ public theorem k186_profile_grid_check : highIntProfileSignCheck .k186 65 = true
   rw [Nat.add_comm, Nat.mod_add_div] at h
   have hp := k186_shifted_entry hi
   have hD : (0 : ℚ) < k186GammaDen := by norm_num only [k186GammaDen]
-  have hcoeff :
-    0 ≤ (HighGaussianKernel.k186.ratProfile.comp (Polynomial.X + Polynomial.C 65)).coeff i :=
+  have hcoeff : 0 ≤ (KernelId.k186.ratProfile.comp (Polynomial.X + Polynomial.C 65)).coeff i :=
     nonneg_of_mul_nonneg_right (hp ▸ Int.cast_nonneg h) hD
   apply (Int.cast_nonneg_iff (R := ℚ)).mp
   change 0 ≤ ((highGammaShiftedProfile .k186 65)[i]?.getD 0 : ℚ)

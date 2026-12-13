@@ -17,19 +17,19 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The profile polynomial before casting the manuscript's rational coefficients to reals. -/
 @[expose]
-public noncomputable def highRatProfile (K : HighGaussianKernel) : Polynomial ℚ :=
+public noncomputable def highRatProfile (K : KernelId) : Polynomial ℚ :=
   ∑ j ∈ Finset.range (2 * K.degree + 1),
     Polynomial.monomial (K.logPower j) (K.expandedCoeff j / ((K.logPower j).factorial : ℚ))
 
 /-- The real physical profile is the cast of the rational profile. -/
-public theorem high_rat_profile_map (K : HighGaussianKernel) :
+public theorem high_rat_profile_map (K : KernelId) :
     (highRatProfile K).map (Rat.castHom ℝ) = K.realProfile := by
-  simp only [highRatProfile, HighGaussianKernel.realProfile, Polynomial.map_sum,
-    Polynomial.map_monomial, Rat.coe_castHom, Rat.cast_div, Rat.cast_natCast]
+  simp only [highRatProfile, KernelId.realProfile, Polynomial.map_sum, Polynomial.map_monomial,
+    Rat.coe_castHom, Rat.cast_div, Rat.cast_natCast]
 
 /-- The rational polynomial inside the absolute derivative integral of H26. -/
 @[expose]
-public noncomputable def highHeadRatPoly (K : HighGaussianKernel) : Polynomial ℚ :=
+public noncomputable def highHeadRatPoly (K : KernelId) : Polynomial ℚ :=
   let a := K.pole
   let B := highRatProfile K
   (Polynomial.C 5 - Polynomial.X) *
@@ -38,7 +38,7 @@ public noncomputable def highHeadRatPoly (K : HighGaussianKernel) : Polynomial �
     Polynomial.C (2 * a) * B
 
 /-- Casting the rational derivative polynomial gives precisely the integrand in H26. -/
-public theorem high_head_rat_poly_map (K : HighGaussianKernel) :
+public theorem high_head_rat_poly_map (K : KernelId) :
     let a := (K.pole : ℝ)
     let B := K.realProfile
     (highHeadRatPoly K).map (Rat.castHom ℝ) =
@@ -52,7 +52,7 @@ public theorem high_head_rat_poly_map (K : HighGaussianKernel) :
     Rat.coe_castHom, Rat.cast_mul, Rat.cast_ofNat, Rat.cast_pow, Polynomial.map_ofNat]
 
 /-- Every monomial in the rational profile has degree at most `2 * degree + 3`. -/
-private theorem high_rat_profile_degree (K : HighGaussianKernel) :
+private theorem high_rat_profile_degree (K : KernelId) :
     (highRatProfile K).natDegree ≤ 2 * K.degree + 3 := by
   unfold highRatProfile
   apply Polynomial.natDegree_sum_le_of_forall_le
@@ -60,7 +60,7 @@ private theorem high_rat_profile_degree (K : HighGaussianKernel) :
   exact (Polynomial.natDegree_monomial_le _).trans (Nat.add_le_add_right (Nat.sub_le _ _) 3)
 
 /-- The absolute derivative integral uses a polynomial with the profile degree raised by one. -/
-public theorem high_head_rat_poly_degree (K : HighGaussianKernel) :
+public theorem high_head_rat_poly_degree (K : KernelId) :
     (highHeadRatPoly K).natDegree ≤ 2 * K.degree + 4 := by
   let B := highRatProfile K
   let a := K.pole
@@ -119,7 +119,7 @@ public def highHeadGrid (j : ℕ) : ℚ :=
 /-- The rational Bernstein cell sum for the absolute derivative integral.
 The Taylor parameter controls the exponential bounds at the cell endpoints. -/
 @[expose]
-public noncomputable def highHeadIntegralCharge (K : HighGaussianKernel) (m : ℕ) : ℚ :=
+public noncomputable def highHeadIntegralCharge (K : KernelId) (m : ℕ) : ℚ :=
   let n := 2 * K.degree + 4
   let P := highHeadRatPoly K
   ∑ j ∈ Finset.range 32,
@@ -163,7 +163,7 @@ private theorem head_coeff_cache_eq {α : Type} (n : ℕ) (f : ℕ → α) :
   · rw [dite_eq_right h]
 
 /-- Compute the compact coefficient with an integer polynomial sum and one rational factor. -/
-private def headCompactCoeff (K : HighGaussianKernel) (i : ℕ) : ℚ :=
+private def headCompactCoeff (K : KernelId) (i : ℕ) : ℚ :=
   let v := coefficientTicks K
   if i ≤ K.degree then
     (-(2 * K.pole)) ^ (K.degree - i) / (v.sum : ℚ) *
@@ -183,7 +183,7 @@ private theorem head_compact_power (d j i : ℕ) (hj : j ≤ d) (hi : d - j ≤ 
     _ = d - i := by rw [Nat.sub_sub, Nat.add_sub_of_le hi]
 
 /-- The integer computation gives exactly the compact polynomial coefficient. -/
-private theorem head_compact_coeff_eq (K : HighGaussianKernel) (i : ℕ) :
+private theorem head_compact_coeff_eq (K : KernelId) (i : ℕ) :
     headCompactCoeff K i = compactCoeff K i := by
   by_cases hi : i ≤ K.degree
   · simp only [headCompactCoeff, ite_eq_left hi, Int.cast_sum, Finset.mul_sum, compactCoeff]
@@ -200,13 +200,13 @@ private theorem head_compact_coeff_eq (K : HighGaussianKernel) (i : ℕ) :
           ((high_gaussian_polynomial_degree K).trans_lt (Nat.lt_of_not_ge hi))).symm
 
 /-- The profile numerator uses the convolution of the compact power coefficients. -/
-private def profileNumerator (K : HighGaussianKernel) (compact : ℕ → ℚ) (i : ℕ) : ℚ :=
+private def profileNumerator (K : KernelId) (compact : ℕ → ℚ) (i : ℕ) : ℚ :=
   K.normalization * ∑ j ∈ Finset.range (i + 1), compact j * compact (i - j)
 
 /-- The convolution computes the normalized squared coefficient in the profile. -/
-private theorem profile_numerator_eq (K : HighGaussianKernel) (i : ℕ) :
+private theorem profile_numerator_eq (K : KernelId) (i : ℕ) :
     K.expandedCoeff i = profileNumerator K (compactCoeff K) i := by
-  simp only [HighGaussianKernel.expandedCoeff, profileNumerator, pow_two, Polynomial.coeff_mul,
+  simp only [KernelId.expandedCoeff, profileNumerator, pow_two, Polynomial.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, compact_coeff_eq]
 
 /-- Each exponent in the reversed profile selects at most one numerator coefficient. -/
@@ -222,18 +222,18 @@ private theorem head_profile_index (N j k : ℕ) (hj : j ≤ N) :
       Nat.sub_add_cancel hk]
 
 /-- Select the numerator term directly from the exponent, with zero outside the support. -/
-private def highProfileFrom (K : HighGaussianKernel) (compact : HeadCoeffCache ℚ) (k : ℕ) : ℚ :=
+private def highProfileFrom (K : KernelId) (compact : HeadCoeffCache ℚ) (k : ℕ) : ℚ :=
   let N := 2 * K.degree
   if 3 ≤ k ∧ k ≤ N + 3 then
     profileNumerator K (headCached compact) (N - (k - 3)) / (k.factorial : ℚ)
   else 0
 
 /-- Compute one profile coefficient from the compact power coefficients. -/
-private def highProfileCoeff (K : HighGaussianKernel) : ℕ → ℚ :=
+private def highProfileCoeff (K : KernelId) : ℕ → ℚ :=
   highProfileFrom K (headCoeffCache (2 * K.degree + 1) (headCompactCoeff K))
 
 /-- The coefficient formula for the rational profile. -/
-private theorem high_profile_coeff_eq (K : HighGaussianKernel) (k : ℕ) :
+private theorem high_profile_coeff_eq (K : KernelId) (k : ℕ) :
     (highRatProfile K).coeff k = highProfileCoeff K k := by
   let N := 2 * K.degree
   simp only [highRatProfile, highProfileCoeff, highProfileFrom, Polynomial.finsetSum_coeff,
@@ -280,7 +280,7 @@ private def highHeadCoeff (a : ℚ) (profile : ℕ → ℚ) (k : ℕ) : ℚ :=
     2 * a * profile k
 
 /-- The direct coefficient formula agrees with the H26 polynomial. -/
-private theorem high_head_coeff_eq (K : HighGaussianKernel) (k : ℕ) :
+private theorem high_head_coeff_eq (K : KernelId) (k : ℕ) :
     (highHeadRatPoly K).coeff k = highHeadCoeff K.pole (highProfileCoeff K) k := by
   cases k <;>
     simp only [highHeadRatPoly, highHeadCoeff, sub_mul, Polynomial.coeff_add, Polynomial.coeff_sub,
@@ -290,7 +290,7 @@ private theorem high_head_coeff_eq (K : HighGaussianKernel) (k : ℕ) :
 
 /-- Compute the head charge from the derivative coefficients,
 without constructing the affine polynomial on each cell. -/
-private theorem high_head_integral_charge_sum (K : HighGaussianKernel) (m : ℕ) :
+private theorem high_head_integral_charge_sum (K : KernelId) (m : ℕ) :
     let n := 2 * K.degree + 4
     highHeadIntegralCharge K m =
       ∑ j ∈ Finset.range 32,
@@ -424,7 +424,7 @@ private def headCellMass (n : ℕ) (coeffs : Fin (n + 1) → ℚ) (l w : ℚ) (c
   w * (headBernsteinAbs n (fun i ↦ row[i.val]?.getD 0 / (choose n i : ℚ)) choose / ((n : ℚ) + 1))
 
 /-- Cache the derivative coefficients once, then evaluate the 32 weighted cells. -/
-private def headIntegralTerms (K : HighGaussianKernel) (m : ℕ) : Array ℚ :=
+private def headIntegralTerms (K : KernelId) (m : ℕ) : Array ℚ :=
   let n := 2 * K.degree + 4
   let choose := headCoeffCache (n + 1) (fun k ↦ headCoeffCache (n + 1) (Nat.fast_choose k))
   let compact := headCoeffCache (2 * K.degree + 1) (headCompactCoeff K)
@@ -437,7 +437,7 @@ private def headIntegralTerms (K : HighGaussianKernel) (m : ℕ) : Array ℚ :=
         (fun k i ↦ headCached (headCached choose k) i)
 
 /-- Sum the cached cell charges after each charge has been computed. -/
-private def headIntegralFast (K : HighGaussianKernel) (m : ℕ) : ℚ :=
+private def headIntegralFast (K : KernelId) (m : ℕ) : ℚ :=
   let terms := headIntegralTerms K m
   ∑ j : Fin 32, terms[j.val]?.getD 0
 
@@ -456,7 +456,7 @@ private theorem head_cell_mass_eq (n : ℕ) (coeffs : Fin (n + 1) → ℚ) (l w 
     mul_div_assoc, mul_comm]
 
 /-- Conversion to the finite-sum formula certifies the cached implementation. -/
-private theorem head_integral_fast_eq (K : HighGaussianKernel) (m : ℕ) :
+private theorem head_integral_fast_eq (K : KernelId) (m : ℕ) :
     headIntegralFast K m = highHeadIntegralCharge K m := by
   rw [high_head_integral_charge_sum]
   simp only [headIntegralFast, headIntegralTerms, Array.getElem?_ofFn, Fin.isLt, dite_true,
@@ -464,7 +464,7 @@ private theorem head_integral_fast_eq (K : HighGaussianKernel) (m : ℕ) :
     ← Fin.sum_univ_eq_sum_range]
 
 /-- The H26 head cap is bounded by the rational Bernstein sum and one rational endpoint charge. -/
-public theorem high_head_cap_rat (K : HighGaussianKernel) (m : ℕ) :
+public theorem high_head_cap_rat (K : KernelId) (m : ℕ) :
     highPrincipalHeadCap K ≤
       ((headExpUpper (K.pole * 5) m * |(highRatProfile K).eval 5| + highHeadIntegralCharge K m :
           ℚ) :
@@ -507,31 +507,31 @@ public theorem high_head_cap_rat (K : HighGaussianKernel) (m : ℕ) :
     add_le_add (mul_le_mul_of_nonneg_right h₁ (abs_nonneg _)) hi
 
 /-- Evaluate the rational profile at the right endpoint directly from its coefficients. -/
-private def headEndpointFast (K : HighGaussianKernel) : ℚ :=
+private def headEndpointFast (K : KernelId) : ℚ :=
   let compact := headCoeffCache (2 * K.degree + 1) (headCompactCoeff K)
   ∑ j ∈ Finset.range (2 * K.degree + 1),
     (profileNumerator K (headCached compact) j / ((K.logPower j).factorial : ℚ)) *
       (5 : ℚ) ^ K.logPower j
 
 /-- The direct endpoint evaluation agrees with the profile polynomial. -/
-private theorem head_endpoint_fast_eq (K : HighGaussianKernel) :
+private theorem head_endpoint_fast_eq (K : KernelId) :
     headEndpointFast K = (highRatProfile K).eval 5 := by
   simp only [headEndpointFast, highRatProfile, Polynomial.eval_finsetSum, Polynomial.eval_monomial,
     profile_numerator_eq, head_coeff_cache_eq, funext (head_compact_coeff_eq K)]
 
 /-- Compute the H26 head cap with rational arithmetic and a truncated Taylor subtotal. -/
-private def headCapFast (K : HighGaussianKernel) : ℚ :=
+private def headCapFast (K : KernelId) : ℚ :=
   headExpUpper (K.pole * 5) 36 * |headEndpointFast K| + headIntegralFast K 36
 
 /-- The evaluator returns the rational upper bound from the Bernstein proof. -/
-private theorem head_cap_fast_sound (K : HighGaussianKernel) :
+private theorem head_cap_fast_sound (K : KernelId) :
     highPrincipalHeadCap K ≤ (headCapFast K : ℝ) := by
   simpa only [headCapFast, head_endpoint_fast_eq, head_integral_fast_eq] using
     high_head_cap_rat K 36
 
 /-- Replacing the head integral by the rational certificate gives a cap on
 the variation across a positive zero bracket. -/
-public theorem high_principal_midpoint_rat (K : HighGaussianKernel) (m : ℕ) {l r t : ℝ} (hl : 0 < l)
+public theorem high_principal_midpoint_rat (K : KernelId) (m : ℕ) {l r t : ℝ} (hl : 0 < l)
     (ht : t ∈ Set.Icc l r) :
     let a := (K.pole : ℝ)
     let M₀ := highCompactMass K

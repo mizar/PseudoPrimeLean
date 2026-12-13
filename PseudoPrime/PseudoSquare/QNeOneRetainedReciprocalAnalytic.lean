@@ -23,7 +23,7 @@ impossible. Pass the shifted root and the original conductor level separately
 to the three-branch comparison. This is the new analytic contradiction. -/
 theorem qNeOneAnalyticFalse_of_retained_reciprocal_shift {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hy : (8001 / 1000 : ℝ) ≤ bridge.y)
     (hno :
@@ -55,7 +55,7 @@ value not one lies through (log squarefree part-1/1000)^2. Negate witness
 existence and apply the shifted contradiction. Zero values are allowed. -/
 theorem exists_neOneWitness_le_retained_reciprocal_shift {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hy : (8001 / 1000 : ℝ) ≤ bridge.y) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (bridge.y - 1 / 1000) ^ 2 ∧ jacobiSym n p ≠ 1 := by
@@ -83,7 +83,7 @@ has an odd-prime non-one witness below the shifted squarefree logarithmic square
 Apply the certified log entrance to the analytic existence theorem. -/
 theorem exists_prime_neOne_retainedShift_2984_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hd : 2984 ≤ bridge.squarefreePart) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (bridge.y - 1 / 1000) ^ 2 ∧ jacobiSym n p ≠ 1 := by
@@ -96,8 +96,8 @@ shifted squarefree logarithmic square is strictly below log(n)^2.
 The squarefree part does not exceed n and the shift is strictly negative.
 The conclusion includes squarefree inputs, with no strict part inequality. -/
 theorem retained_reciprocal_shift_sq_lt_input_log_sq {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
-    (hd : 2984 ≤ bridge.squarefreePart) : (bridge.y - 1 / 1000) ^ 2 < (Real.log n) ^ 2 := by
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (hd : 2984 ≤ bridge.squarefreePart) :
+    (bridge.y - 1 / 1000) ^ 2 < (Real.log n) ^ 2 := by
   have hs : 1 ≤ bridge.squareFactor ^ 2 :=
     Nat.succ_le_iff.mpr (pow_pos (Odd.pos bridge.squareFactor_odd) 2)
   have hm := Nat.mul_le_mul_right bridge.squarefreePart hs
@@ -116,7 +116,7 @@ non-one witness satisfies both the shifted upper bound and the strict input
 logarithmic-square bound. Combine existence with the analytic root comparison. -/
 theorem exists_prime_neOne_retainedShift_strict_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hd : 2984 ≤ bridge.squarefreePart) :
     ∃ p : ℕ,
@@ -131,7 +131,7 @@ the least odd-prime non-one witness obeys the shifted bound.
 Compare it with the constructed witness, keeping nonemptiness explicit. -/
 theorem neOneWitness_cast_le_retained_reciprocal_shift {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     [NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor]
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hd : 2984 ≤ bridge.squarefreePart) (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNeOneWitness n hw : ℝ) ≤ (bridge.y - 1 / 1000) ^ 2 := by
@@ -163,7 +163,7 @@ theorem exists_prime_neOne_retainedEndpoint_GRH {n : ℕ} (hn : Odd n) (hns : ¬
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (L - 1 / 1000) ^ 2 ∧ jacobiSym n p ≠ 1 := by
   let : NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor :=
     ⟨NumberTheory.complexQuadraticCharacter_conductor_ne_zero n hn⟩
-  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData (Odd.pos hn) hn hns
+  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterData (Odd.pos hn) hn hns
   by_cases hd : 2984 ≤ bridge.squarefreePart
   · obtain ⟨p, hp, ho, hb, hv⟩ := exists_prime_neOne_retainedShift_2984_GRH bridge hGRH hd
     have hy := log_ge_retained_reciprocal_shift_entrance hd

@@ -15,7 +15,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The finite head is the full reflected Mellin moment minus the unit-interval moment.
 The identity holds at every real height, including all rational bracket midpoints. -/
-public theorem high_principal_head_moments (K : HighGaussianKernel) (t : ℝ) :
+public theorem high_principal_head_moments (K : KernelId) (t : ℝ) :
     let s := Complex.I * (t : ℂ) + (K.pole : ℂ)
     highPrincipalHead K t =
       Complex.exp (5 * Complex.I * (t : ℂ)) * complexLogPolyMoment K.realProfile 0 s -
@@ -53,7 +53,7 @@ public theorem high_principal_head_moments (K : HighGaussianKernel) (t : ℝ) :
   rw [← hhead', htop, mul_sub, ← mul_assoc, hpow]
 
 /-- The full moment with its unit phase agrees with the compact square kernel. -/
-private theorem high_full_moment_eq (K : HighGaussianKernel) (t : ℝ) :
+private theorem high_full_moment_eq (K : KernelId) (t : ℝ) :
     let z := Complex.I * (t : ℂ)
     let s := z + (K.pole : ℂ)
     Complex.exp (5 * z) * complexLogPolyMoment K.realProfile 0 s = highHeightKernel K t := by
@@ -76,7 +76,7 @@ private theorem high_full_moment_eq (K : HighGaussianKernel) (t : ℝ) :
   rw [mul_assoc]
 
 /-- At any real height the H25 multiplier is a square kernel and two explicit endpoint terms. -/
-public theorem high_principal_multiplier_moments (K : HighGaussianKernel) (t : ℝ) :
+public theorem high_principal_multiplier_moments (K : KernelId) (t : ℝ) :
     let s := Complex.I * (t : ℂ) + (K.pole : ℂ)
     highPrincipalMultiplier K t =
       highHeightKernel K t +
@@ -132,7 +132,7 @@ public theorem principal_moment_by_power (P : Polynomial ℝ) (b : ℝ) (s : ℂ
         Finset.sum_mul]
 
 /-- Center the endpoint polynomial before taking any norms. -/
-public theorem high_principal_multiplier_centered (K : HighGaussianKernel) (t : ℝ) :
+public theorem high_principal_multiplier_centered (K : KernelId) (t : ℝ) :
     let z := Complex.I * (t : ℂ)
     let s := z + (K.pole : ℂ)
     let r := 1 / 2 + z

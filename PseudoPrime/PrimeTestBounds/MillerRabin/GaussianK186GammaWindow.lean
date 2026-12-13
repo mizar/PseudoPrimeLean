@@ -37,12 +37,12 @@ private theorem gamma_window_translate (P : Polynomial ℝ) (j : ℕ) :
 
 /-- The signed derivative polynomial includes the conductor offset of four thirds. -/
 private noncomputable def gammaWindowPoly : Polynomial ℝ :=
-  let B := HighGaussianKernel.k186.realProfile
+  let B := KernelId.k186.realProfile
   Polynomial.C (4 / 3 : ℝ) * B +
     ∑ j ∈ Finset.range 84, Polynomial.C (highGammaCoeff .k186 j) * (Polynomial.derivative^[j]) B
 
 /-- The real K186 profile has degree at most 83. -/
-private theorem gamma_window_degree : HighGaussianKernel.k186.realProfile.natDegree ≤ 83 := by
+private theorem gamma_window_degree : KernelId.k186.realProfile.natDegree ≤ 83 := by
   have h := high_rat_profile_degree .k186
   rwa [← high_comp_profile_map, Polynomial.natDegree_map_eq_of_injective (Rat.castHom ℝ).injective]
 
@@ -51,7 +51,7 @@ private theorem gamma_window_eval (z : ℝ) :
     gammaWindowPoly.eval z = highGammaOffset .k186 (highGammaCoeff .k186) z := by
   simp only [gammaWindowPoly, highGammaOffset, Polynomial.eval_add, Polynomial.eval_mul,
     Polynomial.eval_C, Polynomial.eval_finsetSum]
-  apply congrArg ((4 / 3 : ℝ) * HighGaussianKernel.k186.realProfile.eval z + ·)
+  apply congrArg ((4 / 3 : ℝ) * KernelId.k186.realProfile.eval z + ·)
   symm
   apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ gamma_window_degree))
   intro j _ hj
@@ -142,7 +142,7 @@ private theorem gamma_window_num_sound (G : ℕ → ℤ × ℤ)
     {i : ℕ} (hi : i ≤ 83) :
     (gammaWindowPoly.comp (Polynomial.X + Polynomial.C 35)).coeff i ≤
       (gammaWindowNum G i : ℝ) / ((gammaWindowScale : ℝ) * k186WindowDen) := by
-  let B := HighGaussianKernel.k186.realProfile.comp (Polynomial.X + Polynomial.C 35)
+  let B := KernelId.k186.realProfile.comp (Polynomial.X + Polynomial.C 35)
   have hd : B.natDegree ≤ 83 := by
     exact
       Polynomial.natDegree_comp_le.trans
@@ -362,8 +362,8 @@ private theorem gamma_window_exp_bound : Real.exp (-(11 / 4 : ℝ) * 35) ≤ 2 /
 The existing translated coefficient row bounds the positive contributions
 after taking the supremum of each damped monomial on the ray. -/
 theorem k186_profile_ray_le {z : ℝ} (hz : 35 ≤ z) :
-    Real.exp (-(11 / 4 : ℝ) * z) * HighGaussianKernel.k186.realProfile.eval z ≤ 1 / 100000 := by
-  let B := HighGaussianKernel.k186.realProfile
+    Real.exp (-(11 / 4 : ℝ) * z) * KernelId.k186.realProfile.eval z ≤ 1 / 100000 := by
+  let B := KernelId.k186.realProfile
   let Q := B.comp (Polynomial.X + Polynomial.C 35)
   let F (i : ℕ) : ℚ := max 0 ((k186WindowCoeff i : ℚ) / k186WindowDen) * ((3 / 22 : ℚ) * i) ^ i
   have hd : Q.natDegree ≤ 83 :=

@@ -21,7 +21,7 @@ s with negative Jacobi value for d exceeds X. The primitive localized cost
 at 2n is then at most the full cost at 2d. Classify primes outside 2d and
 use the nonzero quadratic character values. This removes the size of s. -/
 theorem primitiveQuadratic_truncated_le_fixedSupport {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {X : ℝ}
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {X : ℝ}
     (hlarge :
       ∀ p : ℕ, p.Prime → p ∣ bridge.squareFactor → jacobiSym bridge.squarefreePart p = -1 → X < p) :
     LLS.PaperStatements.truncatedCharacterExclusionCost
@@ -58,7 +58,7 @@ cost is at most log(4d). Combine prime coverage with vanishing on ramified
 primes and the generic cost of excluding two. This is the fixed-family
 arithmetic input to the cubic radius theorem. -/
 theorem primitiveQuadratic_truncated_le_squarefreeLog {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {X : ℝ}
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {X : ℝ}
     (hlarge :
       ∀ p : ℕ, p.Prime → p ∣ bridge.squareFactor → jacobiSym bridge.squarefreePart p = -1 → X < p) :
     LLS.PaperStatements.truncatedCharacterExclusionCost
@@ -84,7 +84,7 @@ fixed bound for d if every negative prime divisor of s exceeds that bound.
 Discharge the conductor envelope arithmetically and the cost envelope by
 localized prime coverage. This is the witness existence statement for the family. -/
 theorem exists_prime_negOne_fixedSquarefreeCubic_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hlarge :
       ∀ p : ℕ,

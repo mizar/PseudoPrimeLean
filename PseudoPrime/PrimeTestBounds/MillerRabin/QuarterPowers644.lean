@@ -181,7 +181,7 @@ private noncomputable def anchorPowerCredit644 (n : ℕ) : ℝ :=
 private theorem anchor_power_nonneg (n : ℕ) : 0 ≤ anchorPowerCredit644 n :=
   mul_nonneg (by norm_num only) (quarterKernel644.principal_summand_re_nonneg (by norm_num only) n)
 
-private structure PowerRow644 where
+private structure ShiftRow where
   p : ℕ
   k : ℕ
   scale : ℕ
@@ -193,7 +193,7 @@ private structure PowerRow644 where
   credit : ℕ
   deriving DecidableEq
 
-private def oddPowerRows644 : List PowerRow644 :=
+private def oddPowerRows644 : List ShiftRow :=
   [⟨47, 3, 6, 3850146, 3850149, 2833309, 58816, 322216, 4277⟩,
     ⟨53, 3, 6, 3970290, 3970293, 2447647, 86495, 385846, 2606⟩,
     ⟨59, 3, 6, 4077536, 4077539, 2103387, 122041, 453188, 1506⟩,
@@ -218,7 +218,7 @@ private def oddPowerRows644 : List PowerRow644 :=
     ⟨2, 17, 1, 693146, 693149, 2583907, 75477, 362039, 554⟩,
     ⟨2, 19, 1, 693146, 693149, 1100568, 332681, 724078, 17⟩]
 
-private def evenPowerRows644 : List PowerRow644 :=
+private def evenPowerRows644 : List ShiftRow :=
   [⟨331, 2, 9, 5802117, 5802120, 2775751, 62301, 331000, 5998⟩,
     ⟨337, 2, 9, 5820081, 5820084, 2737308, 64743, 337000, 5727⟩,
     ⟨7, 6, 3, 1945909, 1945912, 2699532, 67235, 343000, 1822⟩,
@@ -315,18 +315,18 @@ private def evenPowerRows644 : List PowerRow644 :=
     ⟨883, 2, 10, 6783324, 6783327, 675968, 508662, 883000, 18⟩,
     ⟨887, 2, 10, 6787843, 6787846, 666297, 513605, 887000, 17⟩]
 
-private def powerRows644 : List PowerRow644 :=
+private def powerRows644 : List ShiftRow :=
   evenPowerRows644 ++ oddPowerRows644
 
-private def PowerRow644.Eligible (a : PowerRow644) : Prop :=
+private def ShiftRow.Eligible (a : ShiftRow) : Prop :=
   (a.p, a.k) ∈ insert (113, 3) (insert (17, 5) oddData574) ∨
     (a.k = (a.k / 2) * 2 ∧ 0 < a.k / 2 ∧ 322 < a.p ^ (a.k / 2) ∧ a.p ^ (a.k / 2) ≤ 1200)
 
-private instance (a : PowerRow644) : Decidable a.Eligible := by
-  unfold PowerRow644.Eligible
+private instance (a : ShiftRow) : Decidable a.Eligible := by
+  unfold ShiftRow.Eligible
   infer_instance
 
-private def PowerRow644.Valid (a : PowerRow644) : Prop :=
+private def ShiftRow.Valid (a : ShiftRow) : Prop :=
   a.p.Prime ∧
     a.k ≠ 0 ∧
       322 ^ 2 < a.p ^ a.k ∧
@@ -345,11 +345,11 @@ private def PowerRow644.Valid (a : PowerRow644) : Prop :=
                 (a.credit : ℚ) / 1000000 ≤
                   4 * ((a.logLo / 1000000) / (a.rootHi / 1000)) * (z ^ 5 * e / 120)
 
-private instance (a : PowerRow644) : Decidable a.Valid := by
-  unfold PowerRow644.Valid
+private instance (a : ShiftRow) : Decidable a.Valid := by
+  unfold ShiftRow.Valid
   infer_instance
 
-private theorem shifted_power_row_sound (a : PowerRow644) (h : a.Valid) {r d : ℝ} (hr₀ : 0 < r)
+private theorem shifted_power_row_sound (a : ShiftRow) (h : a.Valid) {r d : ℝ} (hr₀ : 0 < r)
     (hrU : r ≤ 322) (hd₀ : 0 ≤ d) (hd : d ≤ (107 / 50) * (Real.log r - 57557 / 10000)) :
     4 * (((a.logLo : ℝ) / 1000000) / (a.rootHi / 1000)) *
         (((a.profileLo : ℝ) / 1000000 + d) ^ 5 * (a.expLo / 1000000 * (1 - d)) / 120) ≤
@@ -379,7 +379,7 @@ private theorem shifted_power_row_sound (a : PowerRow644) (h : a.Valid) {r d : �
       (by positivity) hlog.1 hr'
       (exp_shift_lower_644 (by positivity) (exp_neg_lower (by positivity) hS hE))
 
-private theorem power_row_sound (a : PowerRow644) (h : a.Valid) :
+private theorem power_row_sound (a : ShiftRow) (h : a.Valid) :
     (a.credit : ℝ) / 1000000 ≤
       4 * (quarterKernel644.summand (1 : DirichletCharacter ℂ 1) (316 ^ 2) (a.p ^ a.k)).re := by
   have ⟨_, _, _, _, _, _, _, _, _, hc⟩ := h
@@ -400,7 +400,7 @@ private theorem power_rows_valid : ∀ a ∈ powerRows644, a.Valid := by decide 
 private def powerIndices644 : Finset ℕ :=
   powerRows644.toFinset.image (fun a ↦ a.p ^ a.k)
 
-private theorem row_index_mem (a : PowerRow644) (h : a.Valid) : a.p ^ a.k ∈ fixedPowers644 := by
+private theorem row_index_mem (a : ShiftRow) (h : a.Valid) : a.p ^ a.k ∈ fixedPowers644 := by
   rcases h.2.2.2.1 with ho | he
   · exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(a.p, a.k), ho, rfl⟩)
   obtain ⟨hk, hk₀, hlo, hhi⟩ := he
@@ -420,13 +420,13 @@ private theorem power_rows_subset : powerIndices644 ⊆ fixedPowers644 := by
 
 /-- The shifted row credit rounded down in units of one hundred-millionth.
 Rounding each row keeps the denominators of the sum bounded. -/
-private def shiftedPowerUnits644 (d : ℚ) (a : PowerRow644) : ℤ :=
+private def shiftedPowerUnits644 (d : ℚ) (a : ShiftRow) : ℤ :=
   Int.floor
     (100000000 *
       (4 * ((a.logLo / 1000000 : ℚ) / (a.rootHi / 1000)) *
         (((a.profileLo / 1000000 : ℚ) + d) ^ 5 * (a.expLo / 1000000 * (1 - d)) / 120)))
 
-private theorem shifted_power_units_le (d : ℚ) (a : PowerRow644) (h : a.Valid) {r : ℝ} (hr : 0 < r)
+private theorem shifted_power_units_le (d : ℚ) (a : ShiftRow) (h : a.Valid) {r : ℝ} (hr : 0 < r)
     (hU : r ≤ 322) (hd₀ : 0 ≤ (d : ℝ)) (hd : (d : ℝ) ≤ (107 / 50) * (Real.log r - 57557 / 10000)) :
     (shiftedPowerUnits644 d a : ℝ) / 100000000 ≤
       4 * (quarterKernel644.summand (1 : DirichletCharacter ℂ 1) (r ^ 2) (a.p ^ a.k)).re := by

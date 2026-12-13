@@ -23,7 +23,7 @@ at every prime coprime to 4n. Transfer the witness assumption at small primes
 and retain the signed tail at larger primes. This is the support reduction
 needed when comparing the full principal and character smoothed sums. -/
 theorem gamma_jacobi_no_negative_unramified_ramp {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {x : ℝ} (hx : 0 < x)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {x : ℝ} (hx : 0 < x)
     (hno : ∀ p : ℕ, p.Prime → Odd p → (p : ℝ) ≤ (99 / 40 : ℝ) * x → jacobiSym n p ≠ -1) {p : ℕ}
     (hp : p.Prime) (hcop : Nat.Coprime p (4 * n)) :
     Summable
@@ -43,7 +43,7 @@ ramp sum is bounded by the ambient factor sum. Primes outside 4n contribute
 nonpositively, including their signed tails. No large-input hypothesis or RH
 is needed for this arithmetic support reduction. -/
 theorem gamma_jacobi_no_negative_finite_ramp_le_ambient {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {x : ℝ} (hx : 0 < x)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {x : ℝ} (hx : 0 < x)
     (hno : ∀ p : ℕ, p.Prime → Odd p → (p : ℝ) ≤ (99 / 40 : ℝ) * x → jacobiSym n p ≠ -1)
     (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (hsub : (4 * n).primeFactors ⊆ s) :
     (∑ p ∈ s,
@@ -77,7 +77,7 @@ theorem gamma_jacobi_no_negative_finite_ramp_le_ambient {n : ℕ} {hn : Odd n} {
 the actual ambient 4n local correction. Use original-level unit agreement
 to apply the existing absolutely convergent arithmetic comparison. -/
 theorem gamma_jacobi_no_negative_ramp_comparison {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {x : ℝ} (hx : 0 < x)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {x : ℝ} (hx : 0 < x)
     (hno : ∀ p : ℕ, p.Prime → Odd p → (p : ℝ) ≤ (99 / 40 : ℝ) * x → jacobiSym n p ≠ -1) :
     2 * (exponentialRampMangoldtSum x / Real.sqrt x) ≤
       (∑' m : ℕ, PaperStatements.gammaMellinKernel.summand (1 : DirichletCharacter ℂ 1) x m).re +

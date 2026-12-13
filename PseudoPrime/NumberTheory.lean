@@ -72,6 +72,7 @@ public import PseudoPrime.NumberTheory.JacobiWitness.PrimitiveTransfer
 public import PseudoPrime.NumberTheory.ConductorSupport
 public import PseudoPrime.NumberTheory.JacobiWitness.ConductorTwo
 public import PseudoPrime.NumberTheory.JacobiWitness.Smaller
+public import PseudoPrime.NumberTheory.JacobiWitness.SquarefreeReduction
 public import PseudoPrime.NumberTheory.QuadraticFieldTorsion
 public import PseudoPrime.NumberTheory.QuadraticFieldArithmetic
 public import PseudoPrime.NumberTheory.QuadraticFieldDiscriminant

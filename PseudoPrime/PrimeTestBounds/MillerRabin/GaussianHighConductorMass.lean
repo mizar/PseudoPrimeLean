@@ -17,7 +17,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Multiplication by the Mellin phase at positive cutoff `x` leaves the absolute
 mass of the combined shifted-pole kernel unchanged on the imaginary axis. -/
-public theorem high_gaussian_weighted_mass (K : HighGaussianKernel) {x : ℝ} (hx : 0 < x) :
+public theorem high_gaussian_weighted_mass (K : KernelId) {x : ℝ} (hx : 0 < x) :
     (∫ t : ℝ,
         ‖(∑ j ∈ Finset.range (2 * K.degree + 1),
               (K.expandedCoeff j : ℂ) *
@@ -44,8 +44,8 @@ public theorem high_gaussian_weighted_mass (K : HighGaussianKernel) {x : ℝ} (h
 
 /-- For three nonzero factors of `n`, the conductor-density part of the high
 Gaussian zero bound is its normalized absolute mass times the paired log sum. -/
-public theorem high_gaussian_pair_conductor (K : HighGaussianKernel) {n p q r : ℕ} [NeZero p]
-    [NeZero q] [NeZero r] (hn : n = p * q * r) :
+public theorem high_gaussian_pair_conductor (K : KernelId) {n p q r : ℕ} [NeZero p] [NeZero q]
+    [NeZero r] (hn : n = p * q * r) :
     (Real.log (p * q : ℕ) + Real.log (p * r : ℕ) + Real.log (q * r : ℕ)) / (2 * Real.pi) *
         (∫ t : ℝ,
           ‖∑ j ∈ Finset.range (2 * K.degree + 1),

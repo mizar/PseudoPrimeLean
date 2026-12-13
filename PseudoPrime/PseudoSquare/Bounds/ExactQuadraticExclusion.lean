@@ -30,7 +30,7 @@ private theorem squarefree_prime_log_sum_eq {d : ℕ} (hd : Squarefree d) :
 Each ramified prime has primitive value zero and contributes exactly log(p).
 Squarefreeness converts that support sum to the full logarithm. -/
 theorem primitiveQuadratic_ramified_cost {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (b : NumberTheory.JacobiCharacterData n hn hns) :
     AnalyticNumberTheory.Arithmetic.characterExclusionCost
         (NumberTheory.primitiveQuadraticCharacter n hn) b.squarefreePart =
       Real.log b.squarefreePart := by
@@ -47,7 +47,7 @@ theorem primitiveQuadratic_ramified_cost {n : ℕ} {hn : Odd n} {hns : ¬IsSquar
 the negative-support logarithm sum. Evaluate every unramified odd prime and show
 that primes shared with d have zero Jacobi indicator, so no support is counted twice. -/
 theorem primitiveQuadratic_negative_cost_exact {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (b : NumberTheory.JacobiCharacterData n hn hns) :
     (∑ p ∈ b.squareFactor.primeFactors \ b.squarefreePart.primeFactors,
         (1 - (NumberTheory.primitiveQuadraticCharacter n hn p).re) * Real.log p) =
       2 * negativeSquareFactorCost b.squarefreePart b.squareFactor := by
@@ -93,7 +93,7 @@ log(d)+(1-Re(chi(2)))log(2)+2E_-(s). Split the disjoint prime two from odd n,
 then split squarefree and square-factor supports with their intersection removed.
 This is the exact arithmetic input to the conductor-sensitive cubic radius. -/
 theorem primitiveQuadratic_exclusion_cost_exact {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (b : NumberTheory.JacobiCharacterData n hn hns) :
     AnalyticNumberTheory.Arithmetic.characterExclusionCost
         (NumberTheory.primitiveQuadraticCharacter n hn) (2 * n) =
       Real.log b.squarefreePart +
@@ -125,7 +125,7 @@ theorem primitiveQuadratic_exclusion_cost_exact {n : ℕ} {hn : Odd n} {hns : ¬
 evaluate the actual primitive exclusion cost at 2n. Substitute the proved exact
 value-at-two cost into the support identity; shared ramified support remains counted once. -/
 theorem primitiveQuadratic_exclusion_mod_one {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns) (h8 : b.squarefreePart % 8 = 1) :
+    (b : NumberTheory.JacobiCharacterData n hn hns) (h8 : b.squarefreePart % 8 = 1) :
     AnalyticNumberTheory.Arithmetic.characterExclusionCost
         (NumberTheory.primitiveQuadraticCharacter n hn) (2 * n) =
       Real.log b.squarefreePart + 0 +
@@ -136,7 +136,7 @@ theorem primitiveQuadratic_exclusion_mod_one {n : ℕ} {hn : Odd n} {hns : ¬IsS
 evaluate the actual primitive exclusion cost at 2n. Substitute the proved exact
 value-at-two cost into the support identity; shared ramified support remains counted once. -/
 theorem primitiveQuadratic_exclusion_mod_five {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns) (h8 : b.squarefreePart % 8 = 5) :
+    (b : NumberTheory.JacobiCharacterData n hn hns) (h8 : b.squarefreePart % 8 = 5) :
     AnalyticNumberTheory.Arithmetic.characterExclusionCost
         (NumberTheory.primitiveQuadraticCharacter n hn) (2 * n) =
       Real.log b.squarefreePart + 2 * Real.log 2 +
@@ -148,7 +148,7 @@ theorem primitiveQuadratic_exclusion_mod_five {n : ℕ} {hn : Odd n} {hns : ¬Is
 evaluate the actual primitive exclusion cost at 2n. Substitute the proved exact
 value-at-two cost into the support identity; shared ramified support remains counted once. -/
 theorem primitiveQuadratic_exclusion_mod_three_seven {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (b : NumberTheory.JacobiCharacterData n hn hns)
     (h8 : b.squarefreePart % 8 = 3 ∨ b.squarefreePart % 8 = 7) :
     AnalyticNumberTheory.Arithmetic.characterExclusionCost
         (NumberTheory.primitiveQuadraticCharacter n hn) (2 * n) =

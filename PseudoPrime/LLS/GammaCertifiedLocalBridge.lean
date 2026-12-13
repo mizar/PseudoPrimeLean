@@ -20,9 +20,9 @@ Claim: conductor, square and dyadic costs fit mu log(4n)+delta.
 Proof: use the actual conductor parity branch and the generic square/dyadic absorptions.
 Role: transfer arbitrary certified scales to the actual quadratic character. -/
 theorem gamma_jacobi_square_dyadic_of_local_certificate {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (S : Finset ℕ)
-    (hS : S ⊆ n.primeFactors) (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ)
-    (K2 : Finset ℕ) {x δ : ℝ} (cert : GammaLocalBudgetCertificate x δ) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (S : Finset ℕ) (hS : S ⊆ n.primeFactors)
+    (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x δ : ℝ}
+    (cert : GammaLocalBudgetCertificate x δ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
         AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2 x ≤
@@ -50,8 +50,8 @@ Claim: their joint costs obey the displayed signed ramified dual bound.
 Proof: add the existing finite ramified estimate, valid from scale one.
 Role: retain the signed Euler correction instead of taking absolute losses. -/
 theorem gamma_jacobi_joint_local_of_certificate {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (S R : Finset ℕ)
-    (hS : S ⊆ n.primeFactors) (hR : R ⊆ n.primeFactors) (hSχ : ∀ p ∈ S, bridge.character p = -1)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (S R : Finset ℕ) (hS : S ⊆ n.primeFactors)
+    (hR : R ⊆ n.primeFactors) (hSχ : ∀ p ∈ S, bridge.character p = -1)
     (hRχ : ∀ p ∈ R, bridge.character p = 0) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x δ : ℝ}
     (cert : GammaLocalBudgetCertificate x δ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
@@ -72,7 +72,7 @@ Claim: all ambient local costs fit the signed finite dual budget.
 Proof: classify local quadratic values and separate the dyadic factor.
 Role: remove factorization and character values from the public numeric interface. -/
 theorem gamma_jacobi_all_local_of_certificate {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (K : ℕ → Finset ℕ) {x δ : ℝ}
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (K : ℕ → Finset ℕ) {x δ : ℝ}
     (cert : GammaLocalBudgetCertificate x δ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ (4 * n).primeFactors,
@@ -108,7 +108,7 @@ theorem gamma_joint_prefix_le_of_local_certificate {n : ℕ} (hn : Odd n) (hns :
     {L b x δ : ℝ} (hlog : Real.log n ≤ L) (cert : GammaLocalBudgetCertificate x δ) :
     gammaJointPrefixLocalBudget (NumberTheory.complexQuadraticCharacter n hn) b x ≤
       gammaFactorFreeJointBudget L b x + δ - 3 / 4 := by
-  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData hn.pos hn hns
+  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterData hn.pos hn hns
   let K := AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b
   have hl := gamma_jacobi_all_local_of_certificate bridge K cert
   have he : bridge.character = (NumberTheory.complexQuadraticCharacter n hn).primitiveCharacter :=

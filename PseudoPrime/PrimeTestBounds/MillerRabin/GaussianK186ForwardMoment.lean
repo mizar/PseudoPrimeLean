@@ -112,23 +112,19 @@ private theorem forward_moment_matches : baseRow.momentMatches 83 13 4 forwardMo
 /-- The checked row represents the moment polynomial used in the forward integral. -/
 private theorem forward_moment_poly :
     forwardMomentRow.poly 83 =
-      middleMomentPoly HighGaussianKernel.k186.ratProfile (HighGaussianKernel.k186.pole + 1 / 2)
-        0 := by
+      middleMomentPoly KernelId.k186.ratProfile (KernelId.k186.pole + 1 / 2) 0 := by
   have h :=
     PolyRow.poly_of_momentMatches (p := baseRow) (m := forwardMomentRow) (by decide) (by decide)
       (by decide +kernel) (by decide +kernel) (by decide +kernel) forward_moment_matches
   rw [base_row_poly] at h
-  have hs : HighGaussianKernel.k186.pole + 1 / 2 = (13 : ℚ) / 4 := by
-    norm_num only [HighGaussianKernel.pole]
+  have hs : KernelId.k186.pole + 1 / 2 = (13 : ℚ) / 4 := by norm_num only [KernelId.pole]
   simpa only [hs, Int.cast_ofNat] using h
 
 /-- A single accepted integer row supplies both outward-rounded values needed
 by the K186 forward coefficient comparison. -/
 public theorem k186_forward_moment_caps :
     let M :=
-      (middleMomentPoly HighGaussianKernel.k186.ratProfile (HighGaussianKernel.k186.pole + 1 / 2)
-            0).map
-        (Rat.castHom ℝ)
+      (middleMomentPoly KernelId.k186.ratProfile (KernelId.k186.pole + 1 / 2) 0).map (Rat.castHom ℝ)
     (249979212898005394200 : ℝ) / 10 ^ 15 ≤ M.eval 5 ∧ M.eval 0 ≤ 28393155821834 / 10 ^ 15 := by
   intro M
   have hd : 0 < forwardMomentRow.den := by decide +kernel
@@ -161,7 +157,7 @@ public theorem k186_forward_moment_caps :
 
 /-- The existing profile row supplies a coarse upper bound at five by one
 integer Horner evaluation. -/
-public theorem k186_profile_five_le : HighGaussianKernel.k186.realProfile.eval 5 ≤ 100000 := by
+public theorem k186_profile_five_le : KernelId.k186.realProfile.eval 5 ≤ 100000 := by
   have h := baseRow.eval_interval_contains 83 5 1 (by decide +kernel) (by decide)
   rw [base_row_poly, high_comp_profile_map] at h
   simp only [Analysis.IntegerInterval.Contains, Int.cast_ofNat, Int.cast_one, div_one] at h
@@ -176,7 +172,7 @@ public theorem k186_profile_five_le : HighGaussianKernel.k186.realProfile.eval 5
 /-- The first derivative at five has absolute value at most 400000.
 The checker reads the existing integer profile row with derivative weights. -/
 public theorem k186_profile_deriv_five_abs_le :
-    |HighGaussianKernel.k186.realProfile.derivative.eval 5| ≤ 400000 := by
+    |KernelId.k186.realProfile.derivative.eval 5| ≤ 400000 := by
   have h := baseRow.deriv_interval_contains 82 5 1 (by decide +kernel) (by decide)
   norm_num only [Int.cast_ofNat, Int.cast_one, div_one, Nat.reduceAdd] at h
   rw [base_row_poly, high_comp_profile_map] at h
@@ -204,7 +200,7 @@ public theorem k186_profile_deriv_five_abs_le :
 and its absolute value is at most 117000. The existing profile row certifies
 the value and first derivative used in this endpoint estimate. -/
 public theorem k186_abel_first_at_five :
-    let B := HighGaussianKernel.k186.realProfile
+    let B := KernelId.k186.realProfile
     (9 / 4) * B.eval 5 - B.derivative.eval 5 ∈ Set.Icc (-117000 : ℝ) 0 := by
   intro B
   have hb := baseRow.eval_interval_contains 83 5 1 (by decide +kernel) (by decide)

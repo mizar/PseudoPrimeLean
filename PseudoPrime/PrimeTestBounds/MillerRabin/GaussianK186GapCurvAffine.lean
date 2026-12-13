@@ -84,7 +84,7 @@ public def k186ProfileCurvTick (rate a w : ℤ) (i : ℕ) : Analysis.IntegerInte
 
 /-- The shared profile coefficients can be used without exposing the affine row. -/
 public theorem k186_profile_curv_tick (rate a w : ℤ) (i : ℕ) :
-    let B := HighGaussianKernel.k186.ratProfile
+    let B := KernelId.k186.ratProfile
     let d := (rate : ℚ) / 4
     let Q :=
       Polynomial.C (d ^ 2) * B - Polynomial.C (2 * d) * B.derivative + B.derivative.derivative
@@ -107,7 +107,7 @@ public def k186EndpointCurvTick (a w : ℤ) (i : ℕ) : Analysis.IntegerInterval
 
 /-- The endpoint curvature uses the same affine physical shift as the profile. -/
 public theorem k186_endpoint_curv_tick (a w : ℤ) (i : ℕ) :
-    let B := HighGaussianKernel.k186.ratProfile
+    let B := KernelId.k186.ratProfile
     let R :=
       Polynomial.C 6 *
           (Polynomial.C (13 / 4) * middleMomentPoly B (9 / 4) 0 +

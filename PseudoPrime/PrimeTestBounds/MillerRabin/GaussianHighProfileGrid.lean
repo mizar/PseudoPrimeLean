@@ -74,11 +74,10 @@ private def highGammaBaseFrom (degree : ℕ) (numerator : Array ℚ) : Array ℚ
   Array.ofFn (fun k : Fin (2 * degree + 4) ↦ highGammaBaseAt degree numerator k.val)
 
 /-- Each term of the unshifted profile can be recovered with one lookup. -/
-private theorem high_gamma_direct_base_coeff (K : HighGaussianKernel) {i : ℕ}
-    (hi : i < 2 * K.degree + 4) :
+private theorem high_gamma_direct_base_coeff (K : KernelId) {i : ℕ} (hi : i < 2 * K.degree + 4) :
     (highGammaBaseFrom K.degree K.expandedCoeffRow)[i]?.getD 0 = K.ratProfile.coeff i := by
   simp only [highGammaBaseFrom, highGammaBaseAt, Array.getElem?_ofFn, dite_eq_left hi,
-    Option.getD_some, high_rat_profile_coeff, HighGaussianKernel.ratProfileCoeff]
+    Option.getD_some, high_rat_profile_coeff, KernelId.ratProfileCoeff]
   by_cases h3 : 3 ≤ i
   · rw [ite_eq_left h3]
     let j := 2 * K.degree - (i - 3)
@@ -86,7 +85,7 @@ private theorem high_gamma_direct_base_coeff (K : HighGaussianKernel) {i : ℕ}
     have hi' : i - 3 ≤ 2 * K.degree := by
       simpa only [Nat.add_sub_cancel] using Nat.sub_le_sub_right (Nat.le_of_lt_succ hi) 3
     have hj' : K.logPower j = i := by
-      simp only [HighGaussianKernel.logPower, j, Nat.sub_sub_self hi', Nat.sub_add_cancel h3]
+      simp only [KernelId.logPower, j, Nat.sub_sub_self hi', Nat.sub_add_cancel h3]
     rw [high_expanded_row_get K hj, Finset.sum_eq_single j]
     · rw [ite_eq_left hj', hj']
     · intro k hk hne
@@ -95,7 +94,7 @@ private theorem high_gamma_direct_base_coeff (K : HighGaussianKernel) {i : ℕ}
       apply hne
       have hk' := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
       have h := congrArg (fun n : ℕ ↦ 2 * K.degree - (n - 3)) he
-      simpa only [HighGaussianKernel.logPower, Nat.add_sub_cancel, Nat.sub_sub_self hk', j] using h
+      simpa only [KernelId.logPower, Nat.add_sub_cancel, Nat.sub_sub_self hk', j] using h
     · intro hn
       exact (hn (Finset.mem_range.mpr hj)).elim
   · rw [ite_eq_right h3, Finset.sum_eq_zero]
@@ -105,17 +104,16 @@ private theorem high_gamma_direct_base_coeff (K : HighGaussianKernel) {i : ℕ}
     exact h3 (h ▸ Nat.le_add_left 3 _)
 
 /-- Build the unshifted profile row from the normalized expanded numerator. -/
-private def highGammaBaseRow (K : HighGaussianKernel) : Array ℚ :=
+private def highGammaBaseRow (K : KernelId) : Array ℚ :=
   highGammaBaseFrom K.degree K.expandedCoeffRow
 
 /-- Clear the denominator before translating, so all shift sums are integral. -/
-private def highGammaShiftedProfile (K : HighGaussianKernel) (a : ℤ) : Array ℤ :=
+private def highGammaShiftedProfile (K : KernelId) (a : ℤ) : Array ℤ :=
   let m := 2 * K.degree + 4
   highGammaShiftInt m a (highGammaProfileInt m (highGammaBaseRow K))
 
 /-- The computed shifted row is scaled by the unshifted common denominator. -/
-private theorem high_gamma_shifted_cast (K : HighGaussianKernel) (a : ℤ) {i : ℕ}
-    (hi : i < 2 * K.degree + 4) :
+private theorem high_gamma_shifted_cast (K : KernelId) (a : ℤ) {i : ℕ} (hi : i < 2 * K.degree + 4) :
     ((highGammaShiftedProfile K a)[i]?.getD 0 : ℚ) =
       (highGammaProfileDen (2 * K.degree + 4) (highGammaBaseRow K) : ℚ) *
         (K.cellPowerRow (a : ℚ) 1)[i]?.getD 0 := by
@@ -156,11 +154,10 @@ private theorem high_gamma_row_of_scalar_blocks {α : Type} [DecidableEq α] (m 
   simpa only [Array.getElem_ofFn] using Option.some.inj he
 
 /-- The direct unshifted row is also the input to the H28 profile checker. -/
-private theorem high_gamma_base_eq_profile (K : HighGaussianKernel) :
+private theorem high_gamma_base_eq_profile (K : KernelId) :
     highGammaBaseRow K = K.cellPowerRow 0 1 := by
   apply Array.ext
-  · simp only [highGammaBaseRow, highGammaBaseFrom, HighGaussianKernel.cellPowerRow,
-      Array.size_ofFn]
+  · simp only [highGammaBaseRow, highGammaBaseFrom, KernelId.cellPowerRow, Array.size_ofFn]
   · intro i hB hP
     have hi : i < 2 * K.degree + 4 := by
       simpa only [highGammaBaseRow, highGammaBaseFrom, Array.size_ofFn] using hB
@@ -194,7 +191,7 @@ private theorem high_profile_shift_sum (m i : ℕ) (a : ℤ) (f : ℕ → ℤ) :
           hz j (lt_of_not_ge fun hge ↦ hj' (Finset.mem_Ico.mpr ⟨hge, Finset.mem_range.mp hj⟩)))
 
 /-- The shared integer shift can certify the pre-existing H28 check. -/
-private theorem high_profile_check_of_int_shift (K : HighGaussianKernel) (a : ℤ)
+private theorem high_profile_check_of_int_shift (K : KernelId) (a : ℤ)
     (h : ∀ i < 2 * K.degree + 4, 0 ≤ (highGammaShiftedProfile K a)[i]?.getD 0) :
     highIntProfileSignCheck K a = true := by
   apply List.all_eq_true.mpr
@@ -218,11 +215,11 @@ private theorem high_profile_check_of_int_shift (K : HighGaussianKernel) (a : �
   simp only [dite_eq_left (hp j hj), Option.getD_some, f]
 
 /-- Read a single coefficient of the shifted profile after clearing its positive denominator. -/
-public def highShiftProfileCoeff (K : HighGaussianKernel) (a : ℤ) (i : ℕ) : ℤ :=
+public def highShiftProfileCoeff (K : KernelId) (a : ℤ) (i : ℕ) : ℤ :=
   (highGammaShiftedProfile K a)[i]?.getD 0
 
 /-- Nonnegative shifted coefficients certify the H28 profile check. -/
-public theorem high_profile_check_of_coeffs (K : HighGaussianKernel) (a : ℤ)
+public theorem high_profile_check_of_coeffs (K : KernelId) (a : ℤ)
     (h : ∀ i < 2 * K.degree + 4, 0 ≤ highShiftProfileCoeff K a i) :
     highIntProfileSignCheck K a = true := by exact high_profile_check_of_int_shift K a h
 

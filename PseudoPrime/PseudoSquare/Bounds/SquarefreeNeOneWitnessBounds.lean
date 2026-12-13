@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.NumberTheory.JacobiWitness.SquarefreeReduction
+public import PseudoPrime.NumberTheory.JacobiCharacterArithmetic
 public import PseudoPrime.PseudoSquare.QNeOneFinal
 
 /-! # Non-one witness bounds depending only on the squarefree part -/
@@ -20,7 +20,7 @@ input is at most max(5,log(d)^2), where d is its squarefree part. The three smal
 parts have witnesses three or five; larger parts use the existing log-square
 bound before unconditional squarefree transfer. No square-factor exclusion cost remains. -/
 theorem primeNeOneWitness_le_squarefree_log_square {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNeOneWitness n hw : ℝ) ≤ max 5 ((Real.log bridge.squarefreePart) ^ 2) := by
@@ -55,7 +55,7 @@ power is at least five, the least non-one odd-prime witness is at most
 log(n)^(2-epsilon). Square the nonnegative squarefree logarithm bound.
 This is a structured-input exponent estimate with coefficient one. -/
 theorem primeNeOneWitness_le_log_power_of_squarefree_log {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) {epsilon : ℝ}
     (hsmall : (5 : ℝ) ≤ (Real.log n) ^ (2 - epsilon))
@@ -74,7 +74,7 @@ theorem primeNeOneWitness_le_log_power_of_squarefree_log {n : ℕ} {hn : Odd n} 
 log-square bound. Use unconditional nonemptiness and take the least witness.
 The resulting prime may divide n, in which case its Jacobi value is zero. -/
 theorem exists_odd_prime_ne_one_le_squarefree_log_square {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -92,7 +92,7 @@ an actual non-one odd-prime witness below log(n)^(2-epsilon). Instantiate the
 least-witness estimate using unconditional existence, with no added coprimality
 condition. This is the prime-existence interface for the exponent improvement. -/
 theorem exists_odd_prime_ne_one_log_pow_squarefree_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {epsilon : ℝ}
     (hsmall : (5 : ℝ) ≤ (Real.log n) ^ (2 - epsilon))
     (hd : Real.log bridge.squarefreePart ≤ (Real.log n) ^ (1 - epsilon / 2)) :

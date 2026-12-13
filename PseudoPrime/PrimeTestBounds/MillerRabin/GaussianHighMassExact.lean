@@ -17,15 +17,15 @@ import Mathlib.Tactic.Ring
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Real coefficients of the high kernel in its normalized circle coordinate. -/
-private noncomputable def circleCoeff (K : HighGaussianKernel) (j : ℕ) : ℝ :=
+private noncomputable def circleCoeff (K : KernelId) (j : ℕ) : ℝ :=
   (((coefficientTicks K)[j]?.getD 0 : ℤ) : ℝ) / ((coefficientTicks K).sum : ℝ)
 
 /-- The circle polynomial in the double-angle coordinate is a finite Fourier sum. -/
-private theorem circle_poly_angle (K : HighGaussianKernel) (θ : ℝ) :
+private theorem circle_poly_angle (K : KernelId) (θ : ℝ) :
     K.circlePoly (Complex.exp (2 * (θ : ℂ) * Complex.I)) =
       ∑ j ∈ Finset.range (K.degree + 1),
         (circleCoeff K j : ℂ) * Complex.exp (2 * ((j : ℤ) : ℂ) * Complex.I * (θ : ℂ)) := by
-  unfold HighGaussianKernel.circlePoly
+  unfold KernelId.circlePoly
   apply Finset.sum_congr rfl
   intro j _
   simp only [circleCoeff, Complex.ofReal_div, Complex.ofReal_intCast]
@@ -34,7 +34,7 @@ private theorem circle_poly_angle (K : HighGaussianKernel) (θ : ℝ) :
   ring
 
 /-- On the real angle interval the sine-square weight and pole factor separate. -/
-private theorem mass_angle_factor (K : HighGaussianKernel) :
+private theorem mass_angle_factor (K : KernelId) :
     (∫ θ in Set.Ioo (0 : ℝ) Real.pi,
         (K.normalization : ℝ) * ‖K.circlePoly (Complex.exp (2 * (θ : ℂ) * Complex.I))‖ ^ 2 *
           (Real.sin θ ^ 2 / (K.pole : ℝ) ^ 3)) =
@@ -48,7 +48,7 @@ private theorem mass_angle_factor (K : HighGaussianKernel) :
   ring
 
 /-- A linear-size check identifies the two coefficient sums with the private Gram integer. -/
-private theorem tick_gram_range (K : HighGaussianKernel) :
+private theorem tick_gram_range (K : KernelId) :
     let v := coefficientTicks K
     ((∑ i ∈ Finset.range (K.degree + 1), (v[i]?.getD 0) ^ 2) -
         ∑ i ∈ Finset.range K.degree, (v[i]?.getD 0) * (v[i + 1]?.getD 0)) =
@@ -56,7 +56,7 @@ private theorem tick_gram_range (K : HighGaussianKernel) :
   cases K <;> decide +kernel
 
 /-- The normalization of the circle coefficients divides the Gram integer by the square total. -/
-private theorem circle_gram_ratio (K : HighGaussianKernel) :
+private theorem circle_gram_ratio (K : KernelId) :
     ((∑ i ∈ Finset.range (K.degree + 1), circleCoeff K i ^ 2) -
         ∑ i ∈ Finset.range K.degree, circleCoeff K i * circleCoeff K (i + 1)) =
       (tickGram (coefficientTicks K) : ℝ) / ((coefficientTicks K).sum : ℝ) ^ 2 := by
@@ -76,7 +76,7 @@ private theorem cancel_gram_normalization {a b g : ℝ} (ha : a ≠ 0) (hb : b �
       norm_num only
 
 /-- The manuscript's normalization converts the real circle Gram value to mass `3 * π / 8`. -/
-private theorem norm_mul_gram (K : HighGaussianKernel) :
+private theorem norm_mul_gram (K : KernelId) :
     (K.normalization : ℝ) / (K.pole : ℝ) ^ 3 *
         (Real.pi / 2 * ((tickGram (coefficientTicks K) : ℝ) / ((coefficientTicks K).sum : ℝ) ^ 2)) =
       3 * Real.pi / 8 := by
@@ -84,13 +84,13 @@ private theorem norm_mul_gram (K : HighGaussianKernel) :
   have hp := (by norm_num only : (0 : ℝ) < 1 / 2).trans (high_gaussian_pole_gt K)
   have hs₀ : (coefficientTicks K).sum ≠ 0 := by cases K <;> decide +kernel
   have hs : ((coefficientTicks K).sum : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hs₀
-  unfold HighGaussianKernel.normalization
+  unfold KernelId.normalization
   push_cast only [Rat.cast_div, Rat.cast_mul, Rat.cast_pow, Rat.cast_natCast, Rat.cast_intCast,
     Rat.cast_ofNat]
   exact cancel_gram_normalization (pow_ne_zero 3 hp.ne') (pow_ne_zero 2 hs) hg.ne'
 
 /-- The norm integral of either high Gaussian shifted-pole kernel is exactly `3 * π / 8`. -/
-public theorem high_gaussian_mass_exact (K : HighGaussianKernel) :
+public theorem high_gaussian_mass_exact (K : KernelId) :
     (∫ t : ℝ,
         ‖∑ j ∈ Finset.range (2 * K.degree + 1),
             (K.expandedCoeff j : ℂ) * Complex.exp (5 * (Complex.I * (t : ℂ))) /

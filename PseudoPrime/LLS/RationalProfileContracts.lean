@@ -18,7 +18,7 @@ namespace PseudoPrime.LLS
 /-- A uniform subgroup profile bound gives a coprime outside prime for every
 proper unit subgroup at each input above that profile's own starting value, under GRH.
 The bound uses the profile's rational cutoff. This is the proof contract for a prepared tuple. -/
-def UniformSubgroupProfileBound (profile : Analysis.RationalLogarithmicProfile) : Prop :=
+def UniformSubgroupProfileBound (profile : Analysis.RationalLogProfile) : Prop :=
   ∀ (q : ℕ) (H : Subgroup (ZMod q)ˣ),
     H ≠ ⊤ →
       AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis →

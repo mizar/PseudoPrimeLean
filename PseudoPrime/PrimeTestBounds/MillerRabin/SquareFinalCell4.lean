@@ -16,7 +16,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The certified logarithm and powers for the radius interval [279.2, 279.3]. -/
 private theorem radius_box :
-    SquareRadiusBox (1396 / 5) (2793 / 10) (225291459 / 20000000) (260491 / 50000000000)
+    PowerBox (1396 / 5) (2793 / 10) (225291459 / 20000000) (260491 / 50000000000)
       (727290851 / 500000000000) (87052333 / 1000000000000) := by
   constructor
   · have h :=

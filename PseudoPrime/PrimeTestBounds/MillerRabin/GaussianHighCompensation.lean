@@ -17,33 +17,32 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- The physical profile, including the Gram normalization, over the rationals.
 Its coefficients are the input to the Bernstein compensation calculation. -/
 @[expose]
-public noncomputable def HighGaussianKernel.ratProfile (K : HighGaussianKernel) : Polynomial ℚ :=
+public noncomputable def KernelId.ratProfile (K : KernelId) : Polynomial ℚ :=
   ∑ j ∈ Finset.range (2 * K.degree + 1),
     Polynomial.monomial (K.logPower j) (K.expandedCoeff j / ((K.logPower j).factorial : ℚ))
 
 /-- Casting the rational physical profile gives the polynomial in the
 centered principal term and the high Gaussian Euler sum. -/
-public theorem high_comp_profile_map (K : HighGaussianKernel) :
+public theorem high_comp_profile_map (K : KernelId) :
     K.ratProfile.map (Rat.castHom ℝ) = K.realProfile := by
-  simp only [HighGaussianKernel.ratProfile, HighGaussianKernel.realProfile, Polynomial.map_sum,
-    Polynomial.map_monomial, Rat.coe_castHom, Rat.cast_div, Rat.cast_natCast]
+  simp only [KernelId.ratProfile, KernelId.realProfile, Polynomial.map_sum, Polynomial.map_monomial,
+    Rat.coe_castHom, Rat.cast_div, Rat.cast_natCast]
 
 /-- A computable rational coefficient of the physical profile. The sum
 selects the terms at the requested log exponent. -/
 @[expose]
-public def HighGaussianKernel.ratProfileCoeff (K : HighGaussianKernel) (k : ℕ) : ℚ :=
+public def KernelId.ratProfileCoeff (K : KernelId) (k : ℕ) : ℚ :=
   ∑ j ∈ Finset.range (2 * K.degree + 1),
     if K.logPower j = k then K.expandedCoeffRat j / ((K.logPower j).factorial : ℚ) else 0
 
 /-- The executable expression returns the coefficient of the H15 input polynomial. -/
-public theorem high_rat_profile_coeff (K : HighGaussianKernel) (k : ℕ) :
+public theorem high_rat_profile_coeff (K : KernelId) (k : ℕ) :
     K.ratProfile.coeff k = K.ratProfileCoeff k := by
-  simp only [HighGaussianKernel.ratProfile, HighGaussianKernel.ratProfileCoeff,
-    Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finsupp.single_apply,
-    high_expanded_coeff_rat]
+  simp only [KernelId.ratProfile, KernelId.ratProfileCoeff, Polynomial.finsetSum_coeff,
+    Polynomial.coeff_monomial, Finsupp.single_apply, high_expanded_coeff_rat]
 
 /-- The largest physical monomial exponent bounds the profile degree. -/
-public theorem high_rat_profile_degree (K : HighGaussianKernel) :
+public theorem high_rat_profile_degree (K : KernelId) :
     K.ratProfile.natDegree ≤ 2 * K.degree + 3 := by
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro j _
@@ -52,7 +51,7 @@ public theorem high_rat_profile_degree (K : HighGaussianKernel) :
       (Nat.add_le_add_right (Nat.sub_le (2 * K.degree) j) 3)
 
 /-- Compute the affine cell input coefficients from rational kernel data. -/
-public theorem high_rat_profile_affine_coeff (K : HighGaussianKernel) (l h : ℚ) (k : ℕ) :
+public theorem high_rat_profile_affine_coeff (K : KernelId) (l h : ℚ) (k : ℕ) :
     (K.ratProfile.comp (Polynomial.C h * Polynomial.X + Polynomial.C l)).coeff k =
       h ^ k *
         ∑ j ∈ Finset.range (2 * K.degree + 4),
@@ -62,7 +61,7 @@ public theorem high_rat_profile_affine_coeff (K : HighGaussianKernel) (l h : ℚ
 
 /-- Compute the power coefficients on a cell once for the Bernstein conversion. -/
 @[expose]
-public def HighGaussianKernel.cellPowerRow (K : HighGaussianKernel) (l h : ℚ) : Array ℚ :=
+public def KernelId.cellPowerRow (K : KernelId) (l h : ℚ) : Array ℚ :=
   let numerator := K.expandedCoeffRow
   let table :=
     Array.ofFn
@@ -77,17 +76,16 @@ public def HighGaussianKernel.cellPowerRow (K : HighGaussianKernel) (l h : ℚ) 
 
 /-- Each in-range entry of the computed power row is the corresponding
 coefficient of the affine rational profile. -/
-public theorem high_cell_power_coeff (K : HighGaussianKernel) (l h : ℚ) {k : ℕ}
-    (hk : k < 2 * K.degree + 4) :
+public theorem high_cell_power_coeff (K : KernelId) (l h : ℚ) {k : ℕ} (hk : k < 2 * K.degree + 4) :
     (K.cellPowerRow l h)[k]?.getD 0 =
       (K.ratProfile.comp (Polynomial.C h * Polynomial.X + Polynomial.C l)).coeff k := by
-  simp only [HighGaussianKernel.cellPowerRow, high_rat_profile_affine_coeff, Array.size_ofFn,
-    getElem?_def, hk, dite_eq_left, Array.getElem_ofFn, Option.getD_some]
+  simp only [KernelId.cellPowerRow, high_rat_profile_affine_coeff, Array.size_ofFn, getElem?_def,
+    hk, dite_eq_left, Array.getElem_ofFn, Option.getD_some]
   congr 1
   apply Finset.sum_congr rfl
   intro j hj
   have hj' := Finset.mem_range.mp hj
-  simp only [hj', dite_eq_left, Option.getD_some, HighGaussianKernel.ratProfileCoeff]
+  simp only [hj', dite_eq_left, Option.getD_some, KernelId.ratProfileCoeff]
   congr 1
   apply Finset.sum_congr rfl
   intro a ha
@@ -103,17 +101,16 @@ public def cellBernsteinFromPower (n i : ℕ) (row : Array ℚ) : ℚ :=
 
 /-- Convert the physical kernel on a rational log cell to one signed Bernstein coefficient. -/
 @[expose]
-public def HighGaussianKernel.cellBernsteinCoeff (K : HighGaussianKernel) (l h : ℚ) (i : ℕ) : ℚ :=
+public def KernelId.cellBernsteinCoeff (K : KernelId) (l h : ℚ) (i : ℕ) : ℚ :=
   cellBernsteinFromPower (2 * K.degree + 3) i (K.cellPowerRow l h)
 
 /-- The direct rational conversion computes the Bernstein coefficient of
 the affine polynomial used in the analytic cell bounds. -/
-public theorem high_cell_bernstein_coeff (K : HighGaussianKernel) (l h : ℚ) (i : ℕ) :
+public theorem high_cell_bernstein_coeff (K : KernelId) (l h : ℚ) (i : ℕ) :
     Analysis.bernsteinRatCoeff (K.ratProfile.comp (Polynomial.C h * Polynomial.X + Polynomial.C l))
         (2 * K.degree + 3) i =
       K.cellBernsteinCoeff l h i := by
-  simp only [Analysis.bernsteinRatCoeff, HighGaussianKernel.cellBernsteinCoeff,
-    cellBernsteinFromPower]
+  simp only [Analysis.bernsteinRatCoeff, KernelId.cellBernsteinCoeff, cellBernsteinFromPower]
   apply Finset.sum_congr rfl
   intro k hk'
   by_cases hk : k ≤ i
@@ -123,8 +120,7 @@ public theorem high_cell_bernstein_coeff (K : HighGaussianKernel) (l h : ℚ) (i
 
 /-- The clipped affine profile is nonnegative and offsets the physical
 kernel on each rational cell of the high Gaussian partition. -/
-public theorem high_bernstein_compensation_nonneg (K : HighGaussianKernel) (l r : ℚ)
-    (t : Set.Icc (0 : ℝ) 1) :
+public theorem high_bernstein_compensation_nonneg (K : KernelId) (l r : ℚ) (t : Set.Icc (0 : ℝ) 1) :
     let C :=
       Analysis.bernsteinCompensation
         (K.ratProfile.comp (Polynomial.C (r - l) * Polynomial.X + Polynomial.C l))
@@ -136,8 +132,8 @@ public theorem high_bernstein_compensation_nonneg (K : HighGaussianKernel) (l r 
 
 /-- In the log coordinate used by the Abel integral, the high compensation
 and the compensated physical profile are nonnegative throughout the cell. -/
-public theorem high_compensation_cell_nonneg (K : HighGaussianKernel) (l r : ℚ) (hlr : l < r)
-    {v : ℝ} (hv : v ∈ Set.Icc (l : ℝ) (r : ℝ)) :
+public theorem high_compensation_cell_nonneg (K : KernelId) (l r : ℚ) (hlr : l < r) {v : ℝ}
+    (hv : v ∈ Set.Icc (l : ℝ) (r : ℝ)) :
     let C :=
       Analysis.bernsteinCompensation
         (K.ratProfile.comp (Polynomial.C (r - l) * Polynomial.X + Polynomial.C l))
@@ -156,8 +152,7 @@ public theorem high_compensation_cell_nonneg (K : HighGaussianKernel) (l r : ℚ
 
 /-- For a positive-width log cell with nonnegative left endpoint, the
 normalized main and variation charges are bounded by rational Taylor moments. -/
-public theorem high_compensation_cell_bounds (K : HighGaussianKernel) {l h : ℚ} (hl : 0 ≤ l)
-    (hh : 0 < h) :
+public theorem high_compensation_cell_bounds (K : KernelId) {l h : ℚ} (hl : 0 ≤ l) (hh : 0 < h) :
     let n := 2 * K.degree + 3
     let P := K.ratProfile.comp (Polynomial.C h * Polynomial.X + Polynomial.C l)
     let C := Analysis.bernsteinCompensation P n
@@ -187,7 +182,7 @@ public theorem high_compensation_cell_bounds (K : HighGaussianKernel) {l h : ℚ
 
 /-- The rational main charge assigned to one high Gaussian log cell. -/
 @[expose]
-public def HighGaussianKernel.cellMainBound (K : HighGaussianKernel) (l h : ℚ) : ℚ :=
+public def KernelId.cellMainBound (K : KernelId) (l h : ℚ) : ℚ :=
   let s := K.pole + 1 / 2
   let n := 2 * K.degree + 3
   let row := K.cellPowerRow l h
@@ -197,20 +192,19 @@ public def HighGaussianKernel.cellMainBound (K : HighGaussianKernel) (l h : ℚ)
 
 /-- The directly computed rational charge bounds the weighted compensation
 integral for the cell, with the Gram normalization already included. -/
-public theorem high_compensation_main_le (K : HighGaussianKernel) {l h : ℚ} (hl : 0 ≤ l)
-    (hh : 0 < h) :
+public theorem high_compensation_main_le (K : KernelId) {l h : ℚ} (hl : 0 ≤ l) (hh : 0 < h) :
     let P := K.ratProfile.comp (Polynomial.C h * Polynomial.X + Polynomial.C l)
     let C := Analysis.bernsteinCompensation P (2 * K.degree + 3)
     (∫ v in (l : ℝ)..(l : ℝ) + (h : ℝ),
         Real.exp (-((K.pole + 1 / 2 : ℚ) : ℝ) * v) * C.eval ((v - (l : ℝ)) / (h : ℝ))) ≤
       (K.cellMainBound l h : ℝ) := by
-  simpa only [HighGaussianKernel.cellMainBound, Array.getElem_ofFn, high_cell_bernstein_coeff,
-    HighGaussianKernel.cellBernsteinCoeff] using (high_compensation_cell_bounds K hl hh).1
+  simpa only [KernelId.cellMainBound, Array.getElem_ofFn, high_cell_bernstein_coeff,
+    KernelId.cellBernsteinCoeff] using (high_compensation_cell_bounds K hl hh).1
 
 /-- The rational variation charge of a cell, computed from the clipped
 coefficients after combining the compensation and derivative terms. -/
 @[expose]
-public def HighGaussianKernel.cellVariationBound (K : HighGaussianKernel) (l h : ℚ) : ℚ :=
+public def KernelId.cellVariationBound (K : KernelId) (l h : ℚ) : ℚ :=
   let n := 2 * K.degree + 3
   let row := K.cellPowerRow l h
   let c := Array.ofFn (fun i : Fin (n + 1) ↦ max 0 (-cellBernsteinFromPower n i.val row))
@@ -223,8 +217,7 @@ public def HighGaussianKernel.cellVariationBound (K : HighGaussianKernel) (l h :
 
 /-- The computed rational charge bounds the weighted variation integral
 of the high Gaussian compensation on the cell. -/
-public theorem high_compensation_variation_le (K : HighGaussianKernel) {l h : ℚ} (hl : 0 ≤ l)
-    (hh : 0 < h) :
+public theorem high_compensation_variation_le (K : KernelId) {l h : ℚ} (hl : 0 ≤ l) (hh : 0 < h) :
     let C :=
       Analysis.bernsteinCompensation
         (K.ratProfile.comp (Polynomial.C h * Polynomial.X + Polynomial.C l)) (2 * K.degree + 3)
@@ -233,39 +226,35 @@ public theorem high_compensation_variation_le (K : HighGaussianKernel) {l h : �
         Real.exp (-(K.pole : ℝ) * v) *
           |((K.pole - 1 / 2 : ℚ) : ℝ) * C.eval (u v) - (h : ℝ)⁻¹ * C.derivative.eval (u v)|) ≤
       (K.cellVariationBound l h : ℝ) := by
-  simpa only [HighGaussianKernel.cellVariationBound, Array.getElem_ofFn,
-    Analysis.bernstein_variation_row_eq, Analysis.bernstein_variation_coeff_eq,
-    high_cell_bernstein_coeff, HighGaussianKernel.cellBernsteinCoeff] using
-    (high_compensation_cell_bounds K hl hh).2
+  simpa only [KernelId.cellVariationBound, Array.getElem_ofFn, Analysis.bernstein_variation_row_eq,
+    Analysis.bernstein_variation_coeff_eq, high_cell_bernstein_coeff,
+    KernelId.cellBernsteinCoeff] using (high_compensation_cell_bounds K hl hh).2
 
 /-- Evaluate the physical profile at a rational argument using the
 shared square-numerator coefficient row. -/
 @[expose]
-public def HighGaussianKernel.ratProfileValue (K : HighGaussianKernel) (x : ℚ) : ℚ :=
+public def KernelId.ratProfileValue (K : KernelId) (x : ℚ) : ℚ :=
   let row := K.expandedCoeffRow
   ∑ j ∈ Finset.range (2 * K.degree + 1),
     row[j]?.getD 0 / ((K.logPower j).factorial : ℚ) * x ^ K.logPower j
 
 /-- The rational evaluation agrees with the physical profile in the Euler sum. -/
-public theorem high_rat_profile_value_eq (K : HighGaussianKernel) (x : ℚ) :
+public theorem high_rat_profile_value_eq (K : KernelId) (x : ℚ) :
     K.realProfile.eval (x : ℝ) = (K.ratProfileValue x : ℝ) := by
-  simp only [HighGaussianKernel.realProfile, HighGaussianKernel.ratProfileValue,
-    Polynomial.eval_finsetSum, Polynomial.eval_monomial, Rat.cast_sum, Rat.cast_mul, Rat.cast_div,
-    Rat.cast_natCast, Rat.cast_pow]
+  simp only [KernelId.realProfile, KernelId.ratProfileValue, Polynomial.eval_finsetSum,
+    Polynomial.eval_monomial, Rat.cast_sum, Rat.cast_mul, Rat.cast_div, Rat.cast_natCast,
+    Rat.cast_pow]
   apply Finset.sum_congr rfl
   intro j hj
   rw [high_expanded_row_get K (Finset.mem_range.mp hj), high_expanded_coeff_rat]
 
-private theorem k186_endpoint_pos : 0 < HighGaussianKernel.k186.ratProfileValue 5 := by
-  decide +kernel
+private theorem k186_endpoint_pos : 0 < KernelId.k186.ratProfileValue 5 := by decide +kernel
 
-private theorem k196_endpoint_pos : 0 < HighGaussianKernel.k196.ratProfileValue 5 := by
-  decide +kernel
+private theorem k196_endpoint_pos : 0 < KernelId.k196.ratProfileValue 5 := by decide +kernel
 
 /-- Both high physical profiles are positive at the right endpoint.
 The sign is checked by exact rational evaluation of the numerator row. -/
-public theorem high_real_profile_at_five_pos (K : HighGaussianKernel) :
-    0 < K.realProfile.eval 5 := by
+public theorem high_real_profile_at_five_pos (K : KernelId) : 0 < K.realProfile.eval 5 := by
   have h : 0 < K.ratProfileValue 5 := by
     cases K
     · exact k186_endpoint_pos

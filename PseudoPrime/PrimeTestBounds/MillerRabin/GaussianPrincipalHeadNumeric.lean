@@ -13,12 +13,12 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPrincipalHeadCert
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Both high-kernel endpoint contributions are bounded by the same rational cap. -/
-private theorem high_head_endpoint_charge (K : HighGaussianKernel) :
+private theorem high_head_endpoint_charge (K : KernelId) :
     headExpUpper (K.pole * 5) 36 * |headEndpointFast K| ≤ 90202 / 1000000 := by
   cases K <;> decide +kernel
 
 /-- The rational endpoint comparison bounds the middle-value term of H26. -/
-public theorem high_principal_edge_cap (K : HighGaussianKernel) :
+public theorem high_principal_edge_cap (K : KernelId) :
     |highPrincipalEdge K| ≤ 90202 / 1000000 := by
   have ha := (by norm_num only : (0 : ℝ) < 1 / 2).trans (high_gaussian_pole_gt K)
   have hp : 0 ≤ K.pole * 5 := mul_nonneg (Rat.cast_pos.mp ha).le (by norm_num only)
@@ -35,7 +35,7 @@ public theorem high_principal_edge_cap (K : HighGaussianKernel) :
   exact (mul_le_mul_of_nonneg_right he (abs_nonneg _)).trans hc
 
 /-- Combine independently checked cell bounds with the certified endpoint bound. -/
-private theorem high_head_cap_of_cells (K : HighGaussianKernel) (caps : Fin 32 → ℚ)
+private theorem high_head_cap_of_cells (K : KernelId) (caps : Fin 32 → ℚ)
     (h : ∀ i, (headIntegralTerms K 36)[i.val]?.getD 0 ≤ caps i) :
     highPrincipalHeadCap K ≤ ((90202 / 1000000 + ∑ i, caps i : ℚ) : ℝ) := by
   apply (head_cap_fast_sound K).trans
@@ -43,7 +43,7 @@ private theorem high_head_cap_of_cells (K : HighGaussianKernel) (caps : Fin 32 �
   exact add_le_add (high_head_endpoint_charge K) (Finset.sum_le_sum (fun i _ ↦ h i))
 
 /-- Upper endpoints for the weighted cell charges, in millionths. -/
-private def headCellCaps : HighGaussianKernel → Array ℕ
+private def headCellCaps : KernelId → Array ℕ
   | .k186 =>
     #[1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 7, 11, 74, 99, 168, 491, 275, 1707, 4462, 7007, 8235, 7732,
       5653, 2298, 2105, 7153, 12578, 17936, 22846, 26926, 29777, 31042]
@@ -52,17 +52,17 @@ private def headCellCaps : HighGaussianKernel → Array ℕ
       5883, 2368, 2232, 7495, 13149, 18744, 23865, 28107, 31067, 32381]
 
 /-- Interpret the stored upper endpoint as a rational cell charge. -/
-private def headCellCap (K : HighGaussianKernel) (j : Fin 32) : ℚ :=
+private def headCellCap (K : KernelId) (j : Fin 32) : ℚ :=
   ((headCellCaps K)[j.val]?.getD 0 : ℚ) / 1000000
 
 /-- The desired H26 head cap, in thousandths, depends on the high kernel. -/
 @[expose]
-public def highHeadCapTicks : HighGaussianKernel → ℕ
+public def highHeadCapTicks : KernelId → ℕ
   | .k186 => 279
   | .k196 => 288
 
 /-- The rounded cell caps fit the intended head bound after charging the endpoint. -/
-private theorem head_cells_budget (K : HighGaussianKernel) :
+private theorem head_cells_budget (K : KernelId) :
     (90202 / 1000000 + ∑ j, headCellCap K j : ℚ) ≤ (highHeadCapTicks K : ℚ) / 1000 := by
   cases K <;> decide +kernel
 
@@ -81,7 +81,7 @@ private theorem k196_head_first_cell :
   decide +kernel
 
 /-- Complete the head cap from the cells beyond the certified first cell. -/
-private theorem high_head_cap_of_checks (K : HighGaussianKernel)
+private theorem high_head_cap_of_checks (K : KernelId)
     (h : ∀ i, i ≠ 0 → (headIntegralTerms K 36)[i.val]?.getD 0 ≤ headCellCap K i) :
     highPrincipalHeadCap K ≤ (highHeadCapTicks K : ℝ) / 1000 := by
   have hall (i : Fin 32) : (headIntegralTerms K 36)[i.val]?.getD 0 ≤ headCellCap K i := by
@@ -100,7 +100,7 @@ private theorem high_head_cap_of_checks (K : HighGaussianKernel)
 
 /-- Insert the certified endpoint constant and a scalar head bound into the
 zero-bracket estimate. -/
-public theorem high_principal_midpoint_caps (K : HighGaussianKernel) {l r t : ℝ} (hl : 0 < l)
+public theorem high_principal_midpoint_caps (K : KernelId) {l r t : ℝ} (hl : 0 < l)
     (ht : t ∈ Set.Icc l r) (hc : highPrincipalHeadCap K ≤ (highHeadCapTicks K : ℝ) / 1000) :
     let a := (K.pole : ℝ)
     let M₀ := highCompactMass K
@@ -129,13 +129,13 @@ public theorem high_principal_midpoint_caps (K : HighGaussianKernel) {l r t : �
         (add_nonneg (sq_nonneg _) (by norm_num only)))
 
 /-- The coefficient sums used in the rational derivative estimate. -/
-private def highCompactRat (K : HighGaussianKernel) : ℚ × ℚ :=
+private def highCompactRat (K : KernelId) : ℚ × ℚ :=
   match K with
   | .k186 => (335554205356312 / 813989428426, 1729460019748684 / 813989428426)
   | .k196 => (892039868556197 / 970498903459, 5454878552018281 / 970498903459)
 
 /-- Casting the rational coefficient sums gives the analytic masses. -/
-private theorem high_compact_rat_eq (K : HighGaussianKernel) :
+private theorem high_compact_rat_eq (K : KernelId) :
     ((highCompactRat K).1 : ℝ) = highCompactMass K ∧
       ((highCompactRat K).2 : ℝ) = highCompactSlope K := by
   cases K
@@ -145,7 +145,7 @@ private theorem high_compact_rat_eq (K : HighGaussianKernel) :
       And.intro k196_compact_sums.1.symm k196_compact_sums.2.symm
 
 /-- The rational error charge for a zero bracket with positive left endpoint. -/
-public def highPrincipalBracketError (K : HighGaussianKernel) (l r : ℚ) : ℚ :=
+public def highPrincipalBracketError (K : KernelId) (l r : ℚ) : ℚ :=
   let (M₀, M₁) := highCompactRat K
   (3 * K.normalization * (5 * M₀ ^ 2 / l ^ 4 + 4 * M₀ ^ 2 / l ^ 5 + 4 * K.pole * M₀ * M₁ / l ^ 6) +
       4 * ((highHeadCapTicks K : ℚ) / 1000) / l ^ 2 +
@@ -153,8 +153,8 @@ public def highPrincipalBracketError (K : HighGaussianKernel) (l r : ℚ) : ℚ 
     ((r - l) / 2)
 
 /-- The midpoint error on a rational bracket uses the rational error charge. -/
-public theorem high_principal_midpoint_bracket (K : HighGaussianKernel) {l r : ℚ} {t : ℝ}
-    (hl : 0 < l) (ht : t ∈ Set.Icc (l : ℝ) (r : ℝ))
+public theorem high_principal_midpoint_bracket (K : KernelId) {l r : ℚ} {t : ℝ} (hl : 0 < l)
+    (ht : t ∈ Set.Icc (l : ℝ) (r : ℝ))
     (hc : highPrincipalHeadCap K ≤ (highHeadCapTicks K : ℝ) / 1000) :
     ‖highPrincipalMultiplier K t‖ ≤
       ‖highPrincipalMultiplier K ((l + r : ℚ) / 2 : ℚ)‖ +

@@ -121,7 +121,7 @@ private theorem moment_deriv (P : Polynomial ℚ) {r : ℚ} (hr : r ≠ 0) :
 
 /-- The single integer cache represents the complete, untranslated endpoint polynomial. -/
 private theorem endpoint_row_poly :
-    let B := HighGaussianKernel.k186.ratProfile
+    let B := KernelId.k186.ratProfile
     endpointRow.poly 83 =
       Polynomial.C 6 *
           (Polynomial.C (13 / 4) * middleMomentPoly B (9 / 4) 0 +
@@ -137,7 +137,7 @@ private theorem endpoint_row_poly :
     PolyRow.poly_scale, PolyRow.poly_add _ _ _ (by decide +kernel) (by decide +kernel),
     PolyRow.poly_scale, hd, PolyRow.poly_deriv, finite_moment_poly, forward_moment_poly,
     moment_deriv _ (by decide +kernel)]
-  norm_num only [Int.cast_ofNat, Int.cast_one, div_one, HighGaussianKernel.pole]
+  norm_num only [Int.cast_ofNat, Int.cast_one, div_one, KernelId.pole]
 
 /-- The unshifted physical profile numerator at a single coefficient index. -/
 public def k186GapProfileNum (i : ℕ) : ℤ :=
@@ -149,7 +149,7 @@ public def k186GapProfileDen : ℤ :=
 
 /-- The coefficient lookup uses the certified physical profile row. -/
 public theorem k186_gap_profile_coeff (i : ℕ) :
-    HighGaussianKernel.k186.ratProfile.coeff i = (k186GapProfileNum i : ℚ) / k186GapProfileDen := by
+    KernelId.k186.ratProfile.coeff i = (k186GapProfileNum i : ℚ) / k186GapProfileDen := by
   rw [← base_row_poly]
   exact baseRow.poly_coeff_all 83 (by decide +kernel) i
 
@@ -163,7 +163,7 @@ public def k186GapEndpointDen : ℤ :=
 
 /-- The fixed endpoint coefficient is supplied by the single integer cache. -/
 public theorem k186_gap_endpoint_coeff (i : ℕ) :
-    let B := HighGaussianKernel.k186.ratProfile
+    let B := KernelId.k186.ratProfile
     (Polynomial.C 6 *
               (Polynomial.C (13 / 4) * middleMomentPoly B (9 / 4) 0 +
                 middleMomentPoly B.derivative (9 / 4) 0) +

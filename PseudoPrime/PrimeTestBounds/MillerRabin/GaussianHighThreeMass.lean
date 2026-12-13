@@ -16,8 +16,8 @@ import Mathlib.Tactic.LinearCombination
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- At unit scale, the Euler deficit is supported strictly above the tested cutoff. -/
-private theorem high_mass_deficit_tail (K : HighGaussianKernel) {q : ℕ} (χ : DirichletCharacter ℂ q)
-    {X : ℝ} (hX : 0 ≤ X) (hp : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → χ p = 1) :
+private theorem high_mass_deficit_tail (K : KernelId) {q : ℕ} (χ : DirichletCharacter ℂ q) {X : ℝ}
+    (hX : 0 ≤ X) (hp : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → χ p = 1) :
     let W := fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n / Real.sqrt n * K.massProfile n
     (∑' n : ℕ, (1 - (χ n).re) * W n) =
       ∑' n : { n : ℕ // ⌊X⌋₊ < n }, (1 - (χ n.val).re) * W n.val := by
@@ -36,9 +36,8 @@ private theorem high_mass_deficit_tail (K : HighGaussianKernel) {q : ℕ} (χ : 
     Complex.one_re, sub_self, zero_mul]
 
 /-- The three signed deficits combine into the coefficient three minus the pair trace. -/
-private theorem high_mass_trace_sum (K : HighGaussianKernel) {p q r : ℕ} [NeZero p] [NeZero q]
-    [NeZero r] (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q)
-    (c : DirichletCharacter ℂ r) (X : ℝ) :
+private theorem high_mass_trace_sum (K : KernelId) {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
+    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) (X : ℝ) :
     let W := fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n / Real.sqrt n * K.massProfile n
     let E := fun {m : ℕ} (χ : DirichletCharacter ℂ m) ↦
       ∑' n : { n : ℕ // ⌊X⌋₊ < n }, (1 - (χ n.val).re) * W n.val
@@ -65,7 +64,7 @@ private theorem high_mass_trace_sum (K : HighGaussianKernel) {p q r : ℕ} [NeZe
   ring
 
 /-- The central half in the Mellin profile cancels the two equal Euler tails. -/
-private theorem twice_mass_weight (K : HighGaussianKernel) {m : ℕ} (hm : m ≠ 0) :
+private theorem twice_mass_weight (K : KernelId) {m : ℕ} (hm : m ≠ 0) :
     2 * (ArithmeticFunction.vonMangoldt m / Real.sqrt m * K.massProfile m) =
       ArithmeticFunction.vonMangoldt m * (m : ℝ) ^ (-(K.pole : ℝ) - 1 / 2) *
         (highGaussianMassPolynomial K).eval₂ (Rat.castHom ℝ) (Real.log m) := by
@@ -76,7 +75,7 @@ private theorem twice_mass_weight (K : HighGaussianKernel) {m : ℕ} (hm : m ≠
 
 /-- The signed tail in the three-character mass identity has the explicit
 Fourier polynomial and the power weight of (H17). -/
-public theorem high_gaussian_mass_tail_polynomial (K : HighGaussianKernel) {X : ℝ} (f : ℕ → ℝ) :
+public theorem high_gaussian_mass_tail_polynomial (K : KernelId) {X : ℝ} (f : ℕ → ℝ) :
     (2 : ℝ) *
         ∑' m : { m : ℕ // ⌊X⌋₊ < m },
           f m.val * (ArithmeticFunction.vonMangoldt m.val / Real.sqrt m.val * K.massProfile m.val) =
@@ -92,7 +91,7 @@ public theorem high_gaussian_mass_tail_polynomial (K : HighGaussianKernel) {X : 
 
 /-- The three pair conductors and their signed Euler tails give the high
 Gaussian mass identity at every positive tested cutoff. -/
-public theorem high_gaussian_three_mass (K : HighGaussianKernel) {n p q r : ℕ} [NeZero p] [NeZero q]
+public theorem high_gaussian_three_mass (K : KernelId) {n p q r : ℕ} [NeZero p] [NeZero q]
     [NeZero r] (hn : n = p * q * r) (a : DirichletCharacter ℂ (p * q))
     (b : DirichletCharacter ℂ (p * r)) (c : DirichletCharacter ℂ (q * r)) (hpq : 2 ≤ p * q)
     (hpr : 2 ≤ p * r) (hqr : 2 ≤ q * r) (ha : a.IsPrimitive ∧ a ≠ 1 ∧ a⁻¹ = a ∧ a.Even)

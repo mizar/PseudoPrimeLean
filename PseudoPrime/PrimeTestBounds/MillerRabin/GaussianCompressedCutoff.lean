@@ -15,7 +15,7 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-private structure CutoffRow where
+private structure CutRow where
   leftNum : ℕ
   leftDen : ℕ
   rightNum : ℕ
@@ -24,10 +24,10 @@ private structure CutoffRow where
   scaleDen : ℕ
   terms : List ℕ
 
-private def CutoffRow.term (row : CutoffRow) (j : ℕ) : ℕ :=
+private def CutRow.term (row : CutRow) (j : ℕ) : ℕ :=
   row.terms[j]?.getD 0
 
-private def CutoffRow.Valid (row : CutoffRow) : Prop :=
+private def CutRow.Valid (row : CutRow) : Prop :=
   0 < row.leftDen ∧ 0 < row.rightDen ∧ 0 < row.scaleDen ∧
     663 * row.leftDen ≤ row.leftNum ∧ row.term 0 = 1000000000000000000 ∧
     (∀ j : Fin 6, (11000 * row.leftDen) ^ 2 * (j.val + 1) * row.term (j.val + 1) ≤
@@ -37,12 +37,12 @@ private def CutoffRow.Valid (row : CutoffRow) : Prop :=
        53 * 33659 * row.scaleDen ^ 2 * row.leftDen * 1000000000000000000 ≤
        36360 * row.scaleDen ^ 2 * row.leftNum * S)
 
-private instance (row : CutoffRow) : Decidable row.Valid :=
+private instance (row : CutRow) : Decidable row.Valid :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _))
 
 -- Copied from gaussian_witnesses.json and prefix_certificate.json in the
 -- 2026-11-26 bundle. Each term is checked by multiplication below.
-private def rowsPart0 : List CutoffRow :=
+private def rowsPart0 : List CutRow :=
   [⟨663, 1, 1327, 2, 250074514713, 250000000000,
       [1000000000000000000, 3632801652892561, 6598623924629, 7990497300, 7256972, 5272, 3]⟩,
     ⟨1327, 2, 664, 1, 1000328278743, 1000000000000,
@@ -92,7 +92,7 @@ private def rowsPart0 : List CutoffRow :=
     ⟨677, 1, 1355, 2, 7821305251, 7812500000,
       [1000000000000000000, 3787842975206611, 7173877202411, 9057840122, 8577419, 6497, 4]⟩]
 
-private def rowsPart1 : List CutoffRow :=
+private def rowsPart1 : List CutRow :=
   [⟨1355, 2, 678, 1, 125144504497, 125000000000,
       [1000000000000000000, 3793440082644628, 7195093830307, 9098052444, 8628229, 6546, 4]⟩,
     ⟨678, 1, 1357, 2, 1001184956427, 1000000000000,
@@ -142,7 +142,7 @@ private def rowsPart1 : List CutoffRow :=
     ⟨2761, 4, 2763, 4, 250470054231, 250000000000,
       [1000000000000000000, 3937562500000000, 7752199220703, 10174922981, 10016098, 7887, 5]⟩]
 
-private def rowsPart2 : List CutoffRow :=
+private def rowsPart2 : List CutRow :=
   [⟨2763, 4, 2767, 4, 1001908063039, 1000000000000,
       [1000000000000000000, 3943269111570247, 7774685643132, 10219225916, 10074289, 7945, 5]⟩,
     ⟨2767, 4, 2771, 4, 1001963632661, 1000000000000,
@@ -192,7 +192,7 @@ private def rowsPart2 : List CutoffRow :=
     ⟨2991, 4, 3007, 4, 25120876071, 25000000000,
       [1000000000000000000, 4620909607438016, 10676402800056, 16444897423, 18997596, 17557, 13]⟩]
 
-private def rowsPart3 : List CutoffRow :=
+private def rowsPart3 : List CutRow :=
   [⟨3007, 4, 3023, 4, 100502355503, 100000000000,
       [1000000000000000000, 4670479855371900, 10906691039717, 16979826929, 19825984, 18519, 14]⟩,
     ⟨3023, 4, 3039, 4, 40208401841, 40000000000,
@@ -242,7 +242,7 @@ private def rowsPart3 : List CutoffRow :=
     ⟨3503, 4, 3535, 4, 505002183613, 500000000000,
       [1000000000000000000, 6338331095041322, 20087220535183, 42439818177, 67249404, 85249, 90]⟩]
 
-private def rowsPart4 : List CutoffRow :=
+private def rowsPart4 : List CutRow :=
   [⟨3535, 4, 3567, 4, 126284657103, 125000000000,
       [1000000000000000000, 6454661673553719, 20831328660021, 44819726237, 72324042, 93365, 100]⟩,
     ⟨3567, 4, 3599, 4, 505272604479, 500000000000,
@@ -304,7 +304,7 @@ private def rowsPart4 : List CutoffRow :=
       [1000000000000000000, 12295785640495867, 75593172258512, 309825813991, 952387948, 2342071,
         4799]⟩]
 
-private def rowsPart5 : List CutoffRow :=
+private def rowsPart5 : List CutRow :=
   [⟨4943, 4, 5007, 4, 63673205597, 62500000000,
       [1000000000000000000, 12620479855371900, 79638255889923, 335024334725, 1057041966, 2668075,
         5612]⟩,
@@ -378,7 +378,7 @@ private def rowsPart5 : List CutoffRow :=
       [1000000000000000000, 28584050103305785, 408523960154147, 3892423115149, 27815304336,
         159014810, 757547]⟩]
 
-private def rowsPart6 : List CutoffRow :=
+private def rowsPart6 : List CutRow :=
   [⟨7567, 4, 7695, 4, 513090170847, 500000000000,
       [1000000000000000000, 29576182334710743, 437375280748027, 4311963684032, 31882856034,
         188594632, 929651]⟩,
@@ -446,7 +446,7 @@ private def rowsPart6 : List CutoffRow :=
       [1000000000000000000, 42202231921487603, 890514189577513, 12527228785975, 132169253639,
         1115567498, 7846573]⟩]
 
-private def rows : List CutoffRow :=
+private def rows : List CutRow :=
   rowsPart0 ++ rowsPart1 ++ rowsPart2 ++ rowsPart3 ++ rowsPart4 ++ rowsPart5 ++ rowsPart6
 
 private theorem rows_length : rows.length = 166 := by decide +kernel
@@ -477,7 +477,7 @@ private theorem rows_valid : rows.all (fun row ↦ decide row.Valid) = true := b
   simp only [rows, List.all_append, rows_part0_valid, rows_part1_valid, rows_part2_valid,
     rows_part3_valid, rows_part4_valid, rows_part5_valid, rows_part6_valid, Bool.and_self]
 
-private def rowAt (i : Fin 166) : CutoffRow :=
+private def rowAt (i : Fin 166) : CutRow :=
   rows.get ⟨i.val, i.isLt.trans_eq rows_length.symm⟩
 
 /-- The left endpoint of the indexed interval in the compressed Gaussian prefix. -/
@@ -506,7 +506,7 @@ theorem gaussian_compressed_cutoff (i : Fin 166) {L : ℝ} (hL : gaussianCompres
       (fun j hj ↦ h.2.2.2.2.2.1 ⟨j, hj⟩) h.2.2.2.2.2.2 ha hL
 
 /-- The consecutive endpoints agree in both numerator and denominator. -/
-private def rowJoin (p : CutoffRow × CutoffRow) : Bool :=
+private def rowJoin (p : CutRow × CutRow) : Bool :=
   p.1.rightNum == p.2.leftNum && p.1.rightDen == p.2.leftDen
 
 /-- Check the adjacent rows by traversing the compressed table once. -/

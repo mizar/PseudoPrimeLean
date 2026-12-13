@@ -145,7 +145,7 @@ specified input budget. The log d term vanishes and the actual cost at two
 is bounded by twice its principal envelope. This transfers a scalar separation
 without exposing any local-cost hypotheses. -/
 theorem conductorSquareBudget_le_explicit_input {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {x : ℝ} (hx : 1 < x) (P : ℕ) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {x : ℝ} (hx : 1 < x) (P : ℕ) :
     conductorSquareUntaperedBudget bridge x (explicitUntaperedPrimeRate x P)
         (explicitUntaperedPrimeRate x P) (explicitUntaperedPrimeExceptions P)
         (explicitUntaperedPrimeExcess x P) ≤
@@ -163,8 +163,7 @@ exclusion budget is at most the fully specified input budget. Apply the proved
 local rates to both conductor branches, then use the explicit two-adic bound.
 This removes the former unproved local-rate and global-cost premises. -/
 theorem untaperedBudget_le_explicit_input {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {x : ℝ} (hx : 1 < x) {P : ℕ}
-    (hP : 2 ≤ P) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {x : ℝ} (hx : 1 < x) {P : ℕ} (hP : 2 ≤ P) :
     quadraticExcludedBudget (NumberTheory.complexQuadraticCharacter n hn).conductor (4 * n)
         (Finset.Ioc 0 ⌊x⌋₊) (untaperedExcludedEndpointWeight x) ≤
       explicitUntaperedInputBudget x P n := by

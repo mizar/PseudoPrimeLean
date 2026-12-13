@@ -25,7 +25,7 @@ theorem exists_prime_ne_one_witness_le_half_endpoint {n : ℕ} (hn : Odd n) (hns
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (L - 1 / 2) ^ 2 ∧ jacobiSym n p ≠ 1 := by
   let : NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor :=
     ⟨NumberTheory.complexQuadraticCharacter_conductor_ne_zero n hn⟩
-  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData (Odd.pos hn) hn hns
+  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterData (Odd.pos hn) hn hns
   have hy : (12 : ℝ) ≤ L - 1 / 2 := by linarith only [hL]
   have h8 : (8 : ℝ) ≤ L - 1 / 2 := by linarith only [hy]
   have hlev : bridge.y ≤ (L - 1 / 2) + 1 / 2 := by

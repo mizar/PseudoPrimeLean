@@ -71,7 +71,7 @@ private theorem mass_row_check :
 /-- The fixed integer row represents the unshifted K186 mass polynomial. -/
 private theorem mass_row_poly : massRow.poly 41 = highGaussianMassPolynomial .k186 := by
   have hd : (highGaussianMassPolynomial .k186).natDegree ≤ 41 := by
-    simpa only [Polynomial.C_0, add_zero, Polynomial.comp_X, HighGaussianKernel.degree] using
+    simpa only [Polynomial.C_0, add_zero, Polynomial.comp_X, KernelId.degree] using
       high_mass_shifted_degree .k186 0
   ext i
   by_cases hi : i < 42

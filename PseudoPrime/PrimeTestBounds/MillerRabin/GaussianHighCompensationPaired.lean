@@ -17,7 +17,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 and a shared clipped Bernstein row. The two existing moment formulas and
 their exponent rates determine the returned main and variation charges. -/
 @[expose]
-public def HighGaussianKernel.cellChargeBounds (K : HighGaussianKernel) (l h : ℚ) : ℚ × ℚ :=
+public def KernelId.cellChargeBounds (K : KernelId) (l h : ℚ) : ℚ × ℚ :=
   let n := 2 * K.degree + 3
   let row := K.cellPowerRow l h
   let c := Array.ofFn (fun i : Fin (n + 1) ↦ max 0 (-cellBernsteinFromPower n i.val row))
@@ -36,7 +36,7 @@ public def HighGaussianKernel.cellChargeBounds (K : HighGaussianKernel) (l h : �
 
 /-- The shared calculation returns the same two rational charges as the
 separate functions used in the analytical bounds. -/
-public theorem high_cell_charge_bounds_eq (K : HighGaussianKernel) (l h : ℚ) :
+public theorem high_cell_charge_bounds_eq (K : KernelId) (l h : ℚ) :
     K.cellChargeBounds l h = (K.cellMainBound l h, K.cellVariationBound l h) := by
   let n := 2 * K.degree + 3
   let P := K.ratProfile.comp (Polynomial.C h * Polynomial.X + Polynomial.C l)
@@ -46,8 +46,7 @@ public theorem high_cell_charge_bounds_eq (K : HighGaussianKernel) (l h : ℚ) :
     rfl
   apply Prod.ext
   · rfl
-  · simp only [HighGaussianKernel.cellChargeBounds, HighGaussianKernel.cellVariationBound,
-      Array.getElem_ofFn]
+  · simp only [KernelId.cellChargeBounds, KernelId.cellVariationBound, Array.getElem_ofFn]
     apply congrArg (fun t : ℚ ↦ Analysis.compensationExpUpper (K.pole * l) * t)
     apply congrArg (Analysis.compensationMomentSum n 1 h K.pole)
     funext i
@@ -65,8 +64,7 @@ public theorem high_cell_charge_bounds_eq (K : HighGaussianKernel) (l h : ℚ) :
     simp only [hcoef]
 
 /-- Accumulate both rounded bounds in one traversal of the cell partition. -/
-private def accumulateChargePairs (K : HighGaussianKernel) (ws : List ℕ) (i : ℕ) (a : ℤ × ℤ) :
-    ℤ × ℤ :=
+private def accumulateChargePairs (K : KernelId) (ws : List ℕ) (i : ℕ) (a : ℤ × ℤ) : ℤ × ℤ :=
   (ws.foldl
       (fun (state : ℕ × (ℤ × ℤ)) width ↦
         let bounds := K.cellChargeBounds (logCoordinate state.1) (logCoordinate width)
@@ -74,7 +72,7 @@ private def accumulateChargePairs (K : HighGaussianKernel) (ws : List ℕ) (i : 
       (i, a)).2
 
 /-- The paired traversal produces exactly the two separately rounded totals. -/
-private theorem charge_pairs_eq (K : HighGaussianKernel) (ws : List ℕ) (i : ℕ) (a : ℤ × ℤ) :
+private theorem charge_pairs_eq (K : KernelId) (ws : List ℕ) (i : ℕ) (a : ℤ × ℤ) :
     accumulateChargePairs K ws i a =
       (accumulateCharges K.cellMainBound ws i a.1,
         accumulateCharges K.cellVariationBound ws i a.2) := by
@@ -95,11 +93,11 @@ private theorem charge_pairs_eq (K : HighGaussianKernel) (ws : List ℕ) (i : �
 
 /-- The executable certificate can share the Bernstein calculation for each
 cell while the analytical results use the existing pair of tick bounds. -/
-public def highCompensationPairedTicks (K : HighGaussianKernel) : ℤ × ℤ :=
+public def highCompensationPairedTicks (K : KernelId) : ℤ × ℤ :=
   accumulateChargePairs K (cellWidths K) 0 (0, 0)
 
 /-- The shared evaluation agrees with the bounds used by the analytical proof. -/
-public theorem high_compensation_paired_ticks_eq (K : HighGaussianKernel) :
+public theorem high_compensation_paired_ticks_eq (K : KernelId) :
     highCompensationPairedTicks K = highCompensationChargeTicks K := by
   exact charge_pairs_eq K (cellWidths K) 0 (0, 0)
 

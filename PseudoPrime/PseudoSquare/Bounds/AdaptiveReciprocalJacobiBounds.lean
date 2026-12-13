@@ -97,7 +97,7 @@ theorem neOneWitness_le_adaptiveConductor_GRH {n : ℕ} {hn : Odd n} {hns : ¬Is
 prime is at most 4(A(log(4d))+1)²+(28/5)E(s), with adaptive radius A.
 Compare conductors, bound the positive root polynomially, and absorb the d and two costs. -/
 theorem exists_prime_negOne_adaptiveSquarefree_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -163,7 +163,7 @@ theorem exists_prime_negOne_adaptiveSquarefree_GRH {n : ℕ} {hn : Odd n} {hns :
 adaptive squarefree radius and square-factor prime cost. Apply leastness to
 the actual prime theorem. This improves the large-squarefree-part structural bound. -/
 theorem negOneWitness_le_adaptiveSquarefree_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNegOneWitness n hw : ℝ) ≤
@@ -180,7 +180,7 @@ theorem negOneWitness_le_adaptiveSquarefree_GRH {n : ℕ} {hn : Odd n} {hns : ¬
 adaptive squarefree radius and square-factor prime cost. Transfer the actual
 negative prime to non-one membership, then use leastness. -/
 theorem neOneWitness_le_adaptiveSquarefree_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNeOneWitness n hw : ℝ) ≤
@@ -199,7 +199,7 @@ theorem neOneWitness_le_adaptiveSquarefree_GRH {n : ℕ} {hn : Odd n} {hns : ¬I
 negative witness bound by log(n)/2. This gives a logarithm-linear envelope
 for fixed d, using the already proved square-factor cost estimate. -/
 theorem negOneWitness_le_adaptiveSquarefreeLog_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNegOneWitness n hw : ℝ) ≤

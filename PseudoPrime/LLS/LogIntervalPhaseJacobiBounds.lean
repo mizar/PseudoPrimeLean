@@ -23,7 +23,7 @@ ramp-minus-principal value below the original local budget with
  delta=5*(r1-r0)^2/16. Apply the interval character bound and the exact ambient
 prime-prefix identity. This controls every interior scale under the same endpoints. -/
 theorem jacobi_no_negative_log_interval_comparison {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x b : ℝ} (hx : 2 ≤ x)
     (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x) (l : List (ℚ × ℚ))
@@ -68,7 +68,7 @@ local budget yields an odd-prime negative Jacobi witness through 99*x/40.
 Contradict the no-witness comparison. Endpoint spectral bounds and the scalar gap
 are explicit remaining inputs; no separate interior spectral premise is needed. -/
 theorem exists_odd_prime_negative_of_log_interval_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x b : ℝ} (hx : 2 ≤ x)
     (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x) (l : List (ℚ × ℚ))

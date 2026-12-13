@@ -22,7 +22,7 @@ costs share one integer prefix cap, and each input prime spends at most
 log((99/40)x)/sqrt x on its ramp. The finite prime count replaces the local dual
 in the coarse tail route while all minus-one losses are still accounted for. -/
 theorem gamma_jacobi_all_local_cost_le_prefix_cap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {b : ℝ} (hb : 0 ≤ b)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {b : ℝ} (hb : 0 ≤ b)
     (hlarge : 10 ^ 100 ≤ n) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ n.primeFactors,
@@ -79,7 +79,7 @@ the original integer character deficit and ambient ramp obey the coarse
 prefix-cap conductor budget. The exact prime-power reindexing and dyadic
 split preserve the actual character values after primitivization. -/
 theorem gamma_jacobi_integer_prefix_local_budget_cap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {b : ℝ} (hb : 1 ≤ b)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {b : ℝ} (hb : 1 ≤ b)
     (hone : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ b → Nat.Coprime p (4 * n) → bridge.character p = 1)
     (hlarge : 10 ^ 100 ≤ n) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
@@ -111,7 +111,7 @@ with one retained prefix gain. The even Gamma correction is certified,
 and square-part, ramified, and dyadic costs are all included. This is
 the analytic contract used before the remaining scalar tail certificates. -/
 theorem gammaJacobi_noNeg_massRamp_prefixCap_RH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis bridge.character) {b : ℝ}
     (hb : 1 ≤ b) (hno : ∀ p : ℕ, p.Prime → Odd p → (p : ℝ) ≤ b → jacobiSym n p ≠ -1)
     (hlarge : 10 ^ 100 ≤ n) :
@@ -169,7 +169,7 @@ cutoff forces the actual principal/ramp comparison against the coarse
 prefix-cap scalar budget. The primitive, ambient, square and dyadic losses
 are discharged; only scalar certification and prime-count bounds remain. -/
 theorem gammaJacobi_noNeg_coarseArith_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hlarge : 10 ^ 100 ≤ n) {b : ℝ}
     (hb : 1 ≤ b) (hbX : b ≤ (99 / 40 : ℝ) * Analysis.gammaRefinedScale (Real.log n))
     (hno :
@@ -239,7 +239,7 @@ for the number of distinct input prime factors forces an odd-prime negative
 Jacobi witness under GRH. Both the conductor losses and fixed Gamma
 correction are proved; the gap is the remaining numerical tail obligation. -/
 theorem exists_oddPrime_negJacobi_coarse_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hlarge : 10 ^ 100 ≤ n) {b w : ℝ}
     (hb : 1 ≤ b) (hbX : b ≤ (99 / 40 : ℝ) * Analysis.gammaRefinedScale (Real.log n))
     (hw : (n.primeFactors.card : ℝ) ≤ w)

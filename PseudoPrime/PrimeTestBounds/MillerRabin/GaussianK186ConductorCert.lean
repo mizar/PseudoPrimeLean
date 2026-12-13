@@ -22,7 +22,7 @@ private def conductorRow : Array ℤ :=
 private theorem conductor_entry (i : ℕ) (hi : i < 84) :
     (conductorRow[i]?.getD 0 : ℚ) =
       (k186GammaDen : ℚ) *
-        (HighGaussianKernel.k186.ratProfile.comp (Polynomial.X + Polynomial.C 58)).coeff i := by
+        (KernelId.k186.ratProfile.comp (Polynomial.X + Polynomial.C 58)).coeff i := by
   simpa only [conductorRow, Int.cast_ofNat] using k186_horner_entry 58 hi
 
 /-- Sum the positive translated numerators with the monomial bound weights.
@@ -41,15 +41,14 @@ private theorem conductor_sum_check :
 /-- The checked translated K186 row bounds the one-sided conductor
 coefficient sum after its fixed exponential and radius normalization. -/
 public theorem k186_conductor_coeff_cap :
-    let P := HighGaussianKernel.k186.realProfile.comp (Polynomial.X + Polynomial.C 58)
+    let P := KernelId.k186.realProfile.comp (Polynomial.X + Polynomial.C 58)
     (2 / (5196744155 / 10000000000 : ℝ)) * Real.exp (-133) *
         (∑ i ∈ Finset.range (P.natDegree + 1), max 0 (P.coeff i) * ((i : ℝ) / 6) ^ i) ≤
       200 := by
   intro P
   have hp : 0 < (k186GammaDen : ℝ) := Nat.cast_pos.mpr (by decide)
   have hmap :
-    (HighGaussianKernel.k186.ratProfile.comp (Polynomial.X + Polynomial.C (58 : ℚ))).map
-        (Rat.castHom ℝ) =
+    (KernelId.k186.ratProfile.comp (Polynomial.X + Polynomial.C (58 : ℚ))).map (Rat.castHom ℝ) =
       P := by
     simp only [P, Polynomial.map_comp, Polynomial.map_add, Polynomial.map_X, Polynomial.map_C,
       Rat.coe_castHom, Rat.cast_ofNat, high_comp_profile_map]

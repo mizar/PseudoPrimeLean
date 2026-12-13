@@ -39,7 +39,7 @@ public theorem bernstein_compensation_eq_neg (P : Polynomial ℚ) (n : ℕ) (hP 
 
 /-- The physical compensation on a nonpositive cell is the negated
 original profile, with the affine coordinate eliminated. -/
-public theorem high_cell_compensation_eq_neg (K : HighGaussianKernel) {a b : ℚ} (hab : a < b)
+public theorem high_cell_compensation_eq_neg (K : KernelId) {a b : ℚ} (hab : a < b)
     (hc :
       ∀ i ≤ 2 * K.degree + 3,
         Analysis.bernsteinRatCoeff
@@ -67,8 +67,8 @@ private theorem signed_tail_factor_moment (P : Polynomial ℚ) (s a : ℚ) :
 
 /-- Bound the main integral on a nonpositive cell by just two signed
 Laplace factors and outward enclosures for the endpoint exponentials. -/
-public theorem high_cell_comp_signed_le (K : HighGaussianKernel) {s a b : ℚ} (hs : 0 < s)
-    (ha : 0 ≤ a) (hab : a < b)
+public theorem high_cell_comp_signed_le (K : KernelId) {s a b : ℚ} (hs : 0 < s) (ha : 0 ≤ a)
+    (hab : a < b)
     (hc :
       ∀ i ≤ 2 * K.degree + 3,
         Analysis.bernsteinRatCoeff
@@ -96,8 +96,8 @@ public theorem high_cell_comp_signed_le (K : HighGaussianKernel) {s a b : ℚ} (
 /-- For a very short cell, the left endpoint exponential times the
 unweighted compensation integral bounds the main charge. Only the sum of
 the clipped coefficients is needed for the unweighted integral. -/
-public theorem high_cell_comp_mean_le (K : HighGaussianKernel) {s a h E : ℚ} (hs : 0 ≤ s)
-    (hh : 0 < h) (hE : Real.exp (-(s : ℝ) * (a : ℝ)) ≤ (E : ℝ)) :
+public theorem high_cell_comp_mean_le (K : KernelId) {s a h E : ℚ} (hs : 0 ≤ s) (hh : 0 < h)
+    (hE : Real.exp (-(s : ℝ) * (a : ℝ)) ≤ (E : ℝ)) :
     let n := 2 * K.degree + 3
     let P := K.ratProfile.comp (Polynomial.C h * Polynomial.X + Polynomial.C a)
     (∫ t in (a : ℝ)..(a : ℝ) + (h : ℝ), Real.exp (-(s : ℝ) * t) * highCellCompensation K a h t) ≤
@@ -122,8 +122,8 @@ public theorem high_cell_comp_mean_le (K : HighGaussianKernel) {s a h E : ℚ} (
 
 /-- A common upper bound for the absolute variation coefficients gives a
 rectangular integral bound, with the exponential taken at the left endpoint. -/
-private theorem high_cell_comp_var_max (K : HighGaussianKernel) {a h E M : ℚ} (hh : 0 < h)
-    (hp : 0 ≤ K.pole) (hM : 0 ≤ M) (hE : Real.exp (-(K.pole : ℝ) * (a : ℝ)) ≤ E)
+private theorem high_cell_comp_var_max (K : KernelId) {a h E M : ℚ} (hh : 0 < h) (hp : 0 ≤ K.pole)
+    (hM : 0 ≤ M) (hE : Real.exp (-(K.pole : ℝ) * (a : ℝ)) ≤ E)
     (hc :
       let n := 2 * K.degree + 3
       let P := K.ratProfile.comp (Polynomial.C h * Polynomial.X + Polynomial.C a)

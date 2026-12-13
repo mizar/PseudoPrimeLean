@@ -18,9 +18,9 @@ namespace PseudoPrime.NumberTheory
 arithmetic character bridge with exactly these factors. The fundamental
 discriminant and primitive character are constructed as in the general
 existence theorem. This permits bounds uniform over a fixed d input family. -/
-theorem exists_jacobiCharacterArithmeticData_of_sq_mul {n d b : ℕ} (hn : Odd n) (hns : ¬IsSquare n)
+theorem exists_jacobiCharacterData_of_sq_mul {n d b : ℕ} (hn : Odd n) (hns : ¬IsSquare n)
     (hdgt : 1 < d) (hdsquarefree : Squarefree d) (hfactor : b ^ 2 * d = n) :
-    ∃ bridge : JacobiCharacterArithmeticData n hn hns,
+    ∃ bridge : JacobiCharacterData n hn hns,
       bridge.squarefreePart = d ∧ bridge.squareFactor = b := by
   have hdpos : 0 < d := Nat.lt_trans Nat.zero_lt_one hdgt
   have hbdiv : b ∣ n :=

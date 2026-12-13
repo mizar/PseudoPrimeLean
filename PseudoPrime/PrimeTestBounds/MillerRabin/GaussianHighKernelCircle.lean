@@ -16,16 +16,16 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The normalized compact coefficient polynomial in the circle variable.
 Its coefficients are the manuscript's ticks divided by their total. -/
-public noncomputable def HighGaussianKernel.circlePoly (K : HighGaussianKernel) (z : ℂ) : ℂ :=
+public noncomputable def KernelId.circlePoly (K : KernelId) (z : ℂ) : ℂ :=
   let v := coefficientTicks K
   ∑ j ∈ Finset.range (K.degree + 1), ((v[j]?.getD 0 : ℤ) : ℂ) / (v.sum : ℂ) * z ^ j
 
 /-- The manuscript's compact polynomial becomes a circle polynomial after
 dividing by the pole power. The two extra powers are retained explicitly. -/
-public theorem high_gaussian_circle_factor (K : HighGaussianKernel) {w : ℂ} (hw : w ≠ 0) :
+public theorem high_gaussian_circle_factor (K : KernelId) {w : ℂ} (hw : w ≠ 0) :
     K.polynomial.eval₂ (Rat.castHom ℂ) w / w ^ (K.degree + 2) =
       K.circlePoly ((w - 2 * (K.pole : ℂ)) / w) / w ^ 2 := by
-  dsimp only [HighGaussianKernel.polynomial, HighGaussianKernel.circlePoly]
+  dsimp only [KernelId.polynomial, KernelId.circlePoly]
   rw [Polynomial.eval₂_finsetSum, Finset.sum_div, Finset.sum_div]
   apply Finset.sum_congr rfl
   intro j hj
@@ -63,7 +63,7 @@ public theorem high_gaussian_circle_norm {a t : ℝ} (ha : 0 < a) :
 
 /-- Rewrite the absolute kernel mass on the imaginary axis in the circle
 coordinate. Only a fourth power remains in the denominator. -/
-public theorem high_gaussian_circle_mass (K : HighGaussianKernel) (t : ℝ) :
+public theorem high_gaussian_circle_mass (K : KernelId) (t : ℝ) :
     let w := Complex.I * (t : ℂ) + (K.pole : ℂ)
     ‖∑ j ∈ Finset.range (2 * K.degree + 1),
           (K.expandedCoeff j : ℂ) * Complex.exp (5 * (Complex.I * (t : ℂ))) /

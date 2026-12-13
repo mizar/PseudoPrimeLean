@@ -26,7 +26,7 @@ theorem exists_neOneWitness_le_log_shift_endpoint {n : ℕ} (hn : Odd n) (hns : 
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (L - Real.log L + 3) ^ 2 ∧ jacobiSym n p ≠ 1 := by
   let : NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor :=
     ⟨NumberTheory.complexQuadraticCharacter_conductor_ne_zero n hn⟩
-  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData (Odd.pos hn) hn hns
+  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterData (Odd.pos hn) hn hns
   have hroot := LLS.qNeOneLogShiftRadius_properties hL
   have h8 : (8 : ℝ) ≤ L - Real.log L + 3 := by linarith only [hroot.1]
   have hlev := ((qNeOne_bridge_y_le_log_input bridge).trans hlogn).trans hroot.2

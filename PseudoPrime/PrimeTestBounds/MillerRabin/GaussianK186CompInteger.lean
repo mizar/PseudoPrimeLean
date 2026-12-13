@@ -31,7 +31,7 @@ private theorem k186_comp_affine_eq (i w : ℕ) :
 /-- The integer affine row represents the normalized K186 profile on its cell. -/
 private theorem k186_comp_affine_poly (i w : ℕ) :
     (k186CompAffine i w).poly 83 =
-      HighGaussianKernel.k186.ratProfile.comp
+      KernelId.k186.ratProfile.comp
         (Polynomial.C (logCoordinate w) * Polynomial.X + Polynomial.C (logCoordinate i)) := by
   have h :=
     baseRow.poly_affine 83 (5 * (i : ℤ)) (5 * (w : ℤ)) 524288 (by decide +kernel) (by decide)
@@ -64,13 +64,13 @@ public def k186CompCellInteger (i w : ℕ) : ℚ × ℚ :=
 rational evaluator on each dyadic cell. -/
 public theorem k186_comp_cell_integer_eq (i w : ℕ) :
     k186CompCellInteger i w =
-      HighGaussianKernel.k186.cellChargeBounds (5 * (i : ℚ) / 524288) (5 * (w : ℚ) / 524288) := by
+      KernelId.k186.cellChargeBounds (5 * (i : ℚ) / 524288) (5 * (w : ℚ) / 524288) := by
   let A := k186CompAffine i w
   let den := (A.den : ℚ) * ((83 : ℕ).factorial : ℚ)
   let l := logCoordinate i
   let h := logCoordinate w
   let c (j : ℕ) := max 0 (-A.bernsteinNum 83 j)
-  let b (j : ℕ) := max 0 (-cellBernsteinFromPower 83 j (HighGaussianKernel.k186.cellPowerRow l h))
+  let b (j : ℕ) := max 0 (-cellBernsteinFromPower 83 j (KernelId.k186.cellPowerRow l h))
   have hd : 0 ≤ den :=
     mul_nonneg ((Int.cast_pos.mpr (k186_comp_affine_pos i w) : (0 : ℚ) < A.den).le)
       (Nat.cast_nonneg _)
@@ -78,9 +78,8 @@ public theorem k186_comp_cell_integer_eq (i w : ℕ) :
     change ((max 0 (-A.bernsteinNum 83 j) : ℤ) : ℚ) / den = _
     rw [← A.bernstein_clip_eq 83 j (k186_comp_affine_pos i w), k186_comp_affine_poly]
     exact congrArg (fun t : ℚ ↦ max 0 (-t)) (high_cell_bernstein_coeff .k186 l h j)
-  simp only [k186CompCellInteger, HighGaussianKernel.cellChargeBounds, HighGaussianKernel.degree,
-    Nat.reduceMul, Nat.reduceAdd, HighGaussianKernel.pole,
-    show (11 / 4 : ℚ) + 1 / 2 = 13 / 4 by norm_num only,
+  simp only [k186CompCellInteger, KernelId.cellChargeBounds, KernelId.degree, Nat.reduceMul,
+    Nat.reduceAdd, KernelId.pole, show (11 / 4 : ℚ) + 1 / 2 = 13 / 4 by norm_num only,
     show (11 / 4 : ℚ) - 1 / 2 = 9 / 4 by norm_num only, Array.getElem_ofFn, dite_eq_ite, ite_self]
   apply Prod.ext
   · change
@@ -162,7 +161,7 @@ private theorem comp_integer_fold_eq (ws : List ℕ) (i : ℕ) (a : ℤ × ℤ) 
   | nil => rfl
   | cons w ws
     ih =>
-    let p := HighGaussianKernel.k186.cellChargeBounds (logCoordinate i) (logCoordinate w)
+    let p := KernelId.k186.cellChargeBounds (logCoordinate i) (logCoordinate w)
     change
       (ws.foldl compIntegerStep
             (i + w, a.1 + chargeTicks (k186CompCellInteger i w).1,

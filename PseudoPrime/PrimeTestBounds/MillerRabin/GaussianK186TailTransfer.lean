@@ -50,21 +50,19 @@ public theorem k186_zero_upper_from {n p q r : ℕ} [NeZero p] [NeZero q] [NeZer
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr);
-    -(∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm a X ρ).re -
-        (∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm b X ρ).re -
-        (∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm c X ρ).re ≤
-      3 / 8 * Real.log n - 94173 / 1250 + 3 * HighGaussianKernel.k186.xiMass.re +
-        4 * k186TailCost A := by
+    -(∑' ρ : ℂ, KernelId.k186.zeroTerm a X ρ).re - (∑' ρ : ℂ, KernelId.k186.zeroTerm b X ρ).re -
+        (∑' ρ : ℂ, KernelId.k186.zeroTerm c X ρ).re ≤
+      3 / 8 * Real.log n - 94173 / 1250 + 3 * KernelId.k186.xiMass.re + 4 * k186TailCost A := by
   intro a b c
   have h :=
     high_gaussian_zero_upper_of_pass .k186 hn ho hu hprod hp hq hr hg (hA.trans_le hAX) hpass
   have ht :=
     k186_weighted_tail_from hg.riemann hA ha hAX (fun m ↦ 3 - ((a m).re + (b m).re + (c m).re))
       (pair_deficit_mem hp hq hr)
-  have hw : ((125564 / 10000 : ℚ) : ℝ) < (HighGaussianKernel.k186.massPole : ℝ) :=
+  have hw : ((125564 / 10000 : ℚ) : ℝ) < (KernelId.k186.massPole : ℝ) :=
     Rat.cast_lt.mpr gaussian_k186_mass_pole_bounds.1
-  have he : -(HighGaussianKernel.k186.pole : ℝ) - 1 / 2 = -(13 / 4 : ℝ) := by
-    norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+  have he : -(KernelId.k186.pole : ℝ) - 1 / 2 = -(13 / 4 : ℝ) := by
+    norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
   simp only [Rat.cast_div, Rat.cast_ofNat] at hw
   dsimp only at h
   simp only [he, k186MassPoly, Polynomial.eval_map, mul_assoc, mul_left_comm] at h ht
@@ -82,30 +80,22 @@ public theorem k186_zero_surplus_from {n p q r : ℕ} [NeZero p] [NeZero q] [NeZ
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr);
-    -(∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm a X ρ).re -
-          (∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm b X ρ).re -
-          (∑' ρ : ℂ, HighGaussianKernel.k186.zeroTerm c X ρ).re +
-        (∑' ρ : ℂ,
-          (‖HighGaussianKernel.k186.zeroTerm a X ρ‖ +
-            (HighGaussianKernel.k186.zeroTerm a X ρ).re)) +
-        (∑' ρ : ℂ,
-          (‖HighGaussianKernel.k186.zeroTerm b X ρ‖ +
-            (HighGaussianKernel.k186.zeroTerm b X ρ).re)) +
-        (∑' ρ : ℂ,
-          (‖HighGaussianKernel.k186.zeroTerm c X ρ‖ +
-            (HighGaussianKernel.k186.zeroTerm c X ρ).re)) ≤
-      3 / 8 * Real.log n - 94173 / 1250 + 3 * HighGaussianKernel.k186.xiMass.re +
-        4 * k186TailCost A := by
+    -(∑' ρ : ℂ, KernelId.k186.zeroTerm a X ρ).re - (∑' ρ : ℂ, KernelId.k186.zeroTerm b X ρ).re -
+          (∑' ρ : ℂ, KernelId.k186.zeroTerm c X ρ).re +
+        (∑' ρ : ℂ, (‖KernelId.k186.zeroTerm a X ρ‖ + (KernelId.k186.zeroTerm a X ρ).re)) +
+        (∑' ρ : ℂ, (‖KernelId.k186.zeroTerm b X ρ‖ + (KernelId.k186.zeroTerm b X ρ).re)) +
+        (∑' ρ : ℂ, (‖KernelId.k186.zeroTerm c X ρ‖ + (KernelId.k186.zeroTerm c X ρ).re)) ≤
+      3 / 8 * Real.log n - 94173 / 1250 + 3 * KernelId.k186.xiMass.re + 4 * k186TailCost A := by
   intro a b c
   have h :=
     high_gaussian_zero_add_surplus_eq_mass .k186 hn ho hu hprod hp hq hr hg (hA.trans_le hAX) hpass
   have ht :=
     k186_weighted_tail_from hg.riemann hA ha hAX (fun m ↦ 3 - ((a m).re + (b m).re + (c m).re))
       (pair_deficit_mem hp hq hr)
-  have hw : ((125564 / 10000 : ℚ) : ℝ) < (HighGaussianKernel.k186.massPole : ℝ) :=
+  have hw : ((125564 / 10000 : ℚ) : ℝ) < (KernelId.k186.massPole : ℝ) :=
     Rat.cast_lt.mpr gaussian_k186_mass_pole_bounds.1
-  have he : -(HighGaussianKernel.k186.pole : ℝ) - 1 / 2 = -(13 / 4 : ℝ) := by
-    norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+  have he : -(KernelId.k186.pole : ℝ) - 1 / 2 = -(13 / 4 : ℝ) := by
+    norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
   simp only [Rat.cast_div, Rat.cast_ofNat] at hw
   dsimp only at h
   simp only [he, k186MassPoly, Polynomial.eval_map, mul_assoc, mul_left_comm] at h ht

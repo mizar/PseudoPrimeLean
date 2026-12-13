@@ -80,8 +80,8 @@ public theorem scaled_principal_head_log (B : Polynomial ℝ) (a z : ℂ) {b : �
 
 /-- The H25 coefficient in the logarithmic coordinate used to bound its variation.
 The head is an exponential moment over the fixed interval from zero to five. -/
-public theorem high_principal_coeff_log (K : HighGaussianKernel) {ρ : ℂ}
-    (hz : riemannZeta ρ = 0 ∧ 0 ≤ ρ.re) (hρ : ρ ≠ 0) :
+public theorem high_principal_coeff_log (K : KernelId) {ρ : ℂ} (hz : riemannZeta ρ = 0 ∧ 0 ≤ ρ.re)
+    (hρ : ρ ≠ 0) :
     let z := ρ - (1 / 2 : ℂ)
     let s := z + (K.pole : ℂ)
     let E := Complex.exp (-(5 * (K.pole : ℂ)))

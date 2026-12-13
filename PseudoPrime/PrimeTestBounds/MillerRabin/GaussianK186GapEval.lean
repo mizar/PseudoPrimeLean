@@ -49,7 +49,7 @@ public def k186GapProfileAt (j : ℤ) : Analysis.IntegerInterval :=
 /-- The physical profile evaluation is certified by the existing coefficient row. -/
 public theorem k186_gap_profile_at (j : ℤ) :
     (k186GapProfileAt j).Contains k186GapExpScale
-      ((HighGaussianKernel.k186.ratProfile.map (Rat.castHom ℝ)).eval ((j : ℝ) / 32 + 5)) := by
+      ((KernelId.k186.ratProfile.map (Rat.castHom ℝ)).eval ((j : ℝ) / 32 + 5)) := by
   have h := gap_eval_contains baseRow 83 (j + 160) (by decide +kernel)
   rw [base_row_poly, Int.cast_add, Int.cast_ofNat,
     show ((j : ℝ) + 160) / 32 = (j : ℝ) / 32 + 5 by ring] at h
@@ -61,7 +61,7 @@ public def k186GapEndpointAt (j : ℤ) : Analysis.IntegerInterval :=
 
 /-- The endpoint evaluation uses the single checked combination of the Laplace rows. -/
 public theorem k186_gap_endpoint_at (j : ℤ) :
-    let B := HighGaussianKernel.k186.ratProfile
+    let B := KernelId.k186.ratProfile
     let P :=
       Polynomial.C 6 *
           (Polynomial.C (13 / 4) * middleMomentPoly B (9 / 4) 0 +

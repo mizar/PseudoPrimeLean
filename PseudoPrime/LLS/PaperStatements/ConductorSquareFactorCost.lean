@@ -22,8 +22,8 @@ b log n+(a-b)log d and excesses. Charge conductor primes at rate a and the
 other input primes at rate 2b before using the exact square decomposition.
 This retains different conductor and square-factor costs for witness separation. -/
 theorem untaperedBudget_le_conductor_square_rates {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {x a b : ℝ} (hx : 0 ≤ x)
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (T : Finset ℕ) (e : ℕ → ℝ) (he : ∀ p ∈ T, 0 ≤ e p)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {x a b : ℝ} (hx : 0 ≤ x) (ha : 0 ≤ a)
+    (hb : 0 ≤ b) (T : Finset ℕ) (e : ℕ → ℝ) (he : ∀ p ∈ T, 0 ≤ e p)
     (hR :
       ∀ p ∈ n.primeFactors,
         p ∣ (NumberTheory.complexQuadraticCharacter n hn).conductor →
@@ -62,8 +62,8 @@ the cost at two plus b log n+(a-b)log d and a finite excess sum. The real rates
 and excess weights are arbitrary in this definition; the bound theorem requires
 nonnegative rates and certified local costs. Used in negative-witness separation. -/
 noncomputable def conductorSquareUntaperedBudget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (x a b : ℝ) (T : Finset ℕ)
-    (e : ℕ → ℝ) : ℝ :=
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (x a b : ℝ) (T : Finset ℕ) (e : ℕ → ℝ) :
+    ℝ :=
   AnalyticNumberTheory.Arithmetic.quadraticExcludedPrimeCost
       (NumberTheory.complexQuadraticCharacter n hn).conductor x (untaperedExcludedEndpointWeight x)
       2 +
@@ -130,8 +130,7 @@ theorem equalEndpoint_square_factor_gain {n d s : ℕ} (hd : d ≠ 0) (hs : s �
 comparison charging every input prime at rate a. The two-adic cost, finite
 excesses and taper saving are kept identical in both expressions. -/
 theorem conductorSquare_comparison_gain {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (x a b : ℝ) (T : Finset ℕ)
-    (e : ℕ → ℝ) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (x a b : ℝ) (T : Finset ℕ) (e : ℕ → ℝ) :
     (oddEndpointTwoCostLimit (4 * n) x x 0 0 +
             AnalyticNumberTheory.Arithmetic.quadraticExcludedPrimeCost
               (NumberTheory.complexQuadraticCharacter n hn).conductor x
@@ -157,8 +156,8 @@ smaller than the 4n comparison with the same two-adic and excess costs at rate a
 The exact gain is positive. This comparison does not claim domination of all
 published bounds or discharge the local cost-rate hypotheses. -/
 theorem conductorSquare_comparison_lt {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {x a b : ℝ} (hx : 1 < x)
-    (hab : b ≤ a) (hs : 1 < bridge.squareFactor) (T : Finset ℕ) (e : ℕ → ℝ) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {x a b : ℝ} (hx : 1 < x) (hab : b ≤ a)
+    (hs : 1 < bridge.squareFactor) (T : Finset ℕ) (e : ℕ → ℝ) :
     oddEndpointTwoCostLimit (4 * bridge.squarefreePart) x x 0 0 +
           conductorSquareUntaperedBudget bridge x a b T e -
         (excludedReciprocalCoefficient x / x) * Real.log 2 <
@@ -181,8 +180,8 @@ input bound with the same cost at two and the same finite excesses. The exact
 logarithm decomposition and log s>=0 prove this without an analytic hypothesis.
 Thus the comparison baseline is also a valid upper bound under the local rates. -/
 theorem conductorSquareUntaperedBudget_le_uniform {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (x a b : ℝ) (hab : b ≤ a)
-    (T : Finset ℕ) (e : ℕ → ℝ) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (x a b : ℝ) (hab : b ≤ a) (T : Finset ℕ)
+    (e : ℕ → ℝ) :
     conductorSquareUntaperedBudget bridge x a b T e ≤
       AnalyticNumberTheory.Arithmetic.quadraticExcludedPrimeCost
           (NumberTheory.complexQuadraticCharacter n hn).conductor x

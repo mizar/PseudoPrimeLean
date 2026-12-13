@@ -20,7 +20,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The profile lower bound survives damping on the initial prefix. -/
 private theorem k186_quarter_pointwise {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 35) :
-    -(10 ^ 35 : ℝ) ≤ Real.exp (-(1 / 4 : ℝ) * t) * HighGaussianKernel.k186.realProfile.eval t := by
+    -(10 ^ 35 : ℝ) ≤ Real.exp (-(1 / 4 : ℝ) * t) * KernelId.k186.realProfile.eval t := by
   have he : Real.exp (-(1 / 4 : ℝ) * t) ≤ 1 :=
     Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by norm_num only) ht.1)
   have hm : -(10 ^ 35 : ℝ) ≤ Real.exp (-(1 / 4 : ℝ) * t) * -(10 ^ 35 : ℝ) := by
@@ -33,12 +33,11 @@ private theorem k186_quarter_pointwise {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 3
 below by the rectangle with the certified profile lower bound. -/
 private theorem k186_quarter_prefix_le :
     -35 * (10 ^ 35 : ℝ) ≤
-      ∫ t in (0 : ℝ)..35,
-        Real.exp (-(1 / 4 : ℝ) * t) * HighGaussianKernel.k186.realProfile.eval t := by
-  let f := fun t : ℝ ↦ Real.exp (-(1 / 4 : ℝ) * t) * HighGaussianKernel.k186.realProfile.eval t
+      ∫ t in (0 : ℝ)..35, Real.exp (-(1 / 4 : ℝ) * t) * KernelId.k186.realProfile.eval t := by
+  let f := fun t : ℝ ↦ Real.exp (-(1 / 4 : ℝ) * t) * KernelId.k186.realProfile.eval t
   have hf : Continuous f :=
     (Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
-      HighGaussianKernel.k186.realProfile.continuous
+      KernelId.k186.realProfile.continuous
   have hconst : IntervalIntegrable (fun _ : ℝ ↦ -(10 ^ 35 : ℝ)) MeasureTheory.volume 0 35 :=
     continuous_const.intervalIntegrable _ _
   change _ ≤ ∫ t in (0 : ℝ)..35, f t
@@ -53,12 +52,11 @@ private theorem k186_quarter_prefix_le :
 adds only a nonnegative amount to the quarter-rate prefix. -/
 private theorem k186_quarter_integral_le {z : ℝ} (hz : z ∈ Set.Icc (35 : ℝ) 57) :
     -35 * (10 ^ 35 : ℝ) ≤
-      ∫ t in (0 : ℝ)..z,
-        Real.exp (-(1 / 4 : ℝ) * t) * HighGaussianKernel.k186.realProfile.eval t := by
-  let f := fun t : ℝ ↦ Real.exp (-(1 / 4 : ℝ) * t) * HighGaussianKernel.k186.realProfile.eval t
+      ∫ t in (0 : ℝ)..z, Real.exp (-(1 / 4 : ℝ) * t) * KernelId.k186.realProfile.eval t := by
+  let f := fun t : ℝ ↦ Real.exp (-(1 / 4 : ℝ) * t) * KernelId.k186.realProfile.eval t
   have hf : Continuous f :=
     (Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
-      HighGaussianKernel.k186.realProfile.continuous
+      KernelId.k186.realProfile.continuous
   have ht : 0 ≤ ∫ t in (35 : ℝ)..z, f t :=
     intervalIntegral.integral_nonneg hz.1
       (fun t ht ↦
@@ -87,15 +85,12 @@ private theorem k186_conv_decay_le {z : ℝ} (hz : 35 ≤ z) :
 
 /-- Pull the endpoint factor out of the quarter-rate convolution. -/
 private theorem k186_quarter_conv_eq (z : ℝ) :
-    (∫ t in (0 : ℝ)..z,
-        Real.exp ((1 / 4 : ℝ) * (z - t)) * HighGaussianKernel.k186.realProfile.eval t) =
+    (∫ t in (0 : ℝ)..z, Real.exp ((1 / 4 : ℝ) * (z - t)) * KernelId.k186.realProfile.eval t) =
       Real.exp (z / 4) *
-        ∫ t in (0 : ℝ)..z,
-          Real.exp (-(1 / 4 : ℝ) * t) * HighGaussianKernel.k186.realProfile.eval t := by
+        ∫ t in (0 : ℝ)..z, Real.exp (-(1 / 4 : ℝ) * t) * KernelId.k186.realProfile.eval t := by
   have he (t : ℝ) :
-    Real.exp ((1 / 4 : ℝ) * (z - t)) * HighGaussianKernel.k186.realProfile.eval t =
-      Real.exp (z / 4) *
-        (Real.exp (-(1 / 4 : ℝ) * t) * HighGaussianKernel.k186.realProfile.eval t) := by
+    Real.exp ((1 / 4 : ℝ) * (z - t)) * KernelId.k186.realProfile.eval t =
+      Real.exp (z / 4) * (Real.exp (-(1 / 4 : ℝ) * t) * KernelId.k186.realProfile.eval t) := by
     rw [← mul_assoc, ← Real.exp_add]
     congr 2
     ring
@@ -107,7 +102,7 @@ theorem k186_finite_gamma_conv_le {z : ℝ} (hz : z ∈ Set.Icc (35 : ℝ) 57) :
     Real.exp (-(11 / 4 : ℝ) * z) *
         max
           (-(∫ t in (0 : ℝ)..z,
-              Real.exp ((1 / 4 : ℝ) * (z - t)) * HighGaussianKernel.k186.realProfile.eval t))
+              Real.exp ((1 / 4 : ℝ) * (z - t)) * KernelId.k186.realProfile.eval t))
           0 ≤
       1 / 20 := by
   have hb := mul_le_mul_of_nonneg_left (k186_quarter_integral_le hz) (Real.exp_nonneg (z / 4))
@@ -128,12 +123,10 @@ theorem k186_finite_gamma_conv_le {z : ℝ} (hz : z ∈ Set.Icc (35 : ℝ) 57) :
 /-- The second Gamma convolution remains nonnegative until the first
 finite-window sign boundary. -/
 private theorem k186_finite_gamma_j_nonneg {z : ℝ} (hz : z ∈ Set.Icc (35 : ℝ) 57) :
-    0 ≤
-      ∫ t in (0 : ℝ)..z,
-        HighGaussianKernel.k186.realProfile.eval t * Real.exp (-(9 / 4 : ℝ) * t) := by
-  let f := fun t : ℝ ↦ HighGaussianKernel.k186.realProfile.eval t * Real.exp (-(9 / 4 : ℝ) * t)
+    0 ≤ ∫ t in (0 : ℝ)..z, KernelId.k186.realProfile.eval t * Real.exp (-(9 / 4 : ℝ) * t) := by
+  let f := fun t : ℝ ↦ KernelId.k186.realProfile.eval t * Real.exp (-(9 / 4 : ℝ) * t)
   have hf : Continuous f :=
-    HighGaussianKernel.k186.realProfile.continuous.mul
+    KernelId.k186.realProfile.continuous.mul
       (Real.continuous_exp.comp (continuous_const.mul continuous_id))
   have ht : 0 ≤ ∫ t in (35 : ℝ)..z, f t :=
     intervalIntegral.integral_nonneg hz.1
@@ -148,13 +141,13 @@ private theorem k186_finite_gamma_j_nonneg {z : ℝ} (hz : z ∈ Set.Icc (35 : �
 /-- A common lower rectangle handles the late convolution tails at either rate. -/
 private theorem k186_finite_conv_rect {s z : ℝ} (hs : 0 ≤ s) (hz : z ∈ Set.Icc (57 : ℝ) 65) :
     -(8 * (10 ^ 61 : ℝ) * Real.exp (-s * 57)) ≤
-      ∫ t in (57 : ℝ)..z, Real.exp (-s * t) * HighGaussianKernel.k186.realProfile.eval t := by
+      ∫ t in (57 : ℝ)..z, Real.exp (-s * t) * KernelId.k186.realProfile.eval t := by
   let C : ℝ := -(10 ^ 61 : ℝ) * Real.exp (-s * 57)
-  let f := fun t : ℝ ↦ Real.exp (-s * t) * HighGaussianKernel.k186.realProfile.eval t
+  let f := fun t : ℝ ↦ Real.exp (-s * t) * KernelId.k186.realProfile.eval t
   have hC : C ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (by norm_num only) (Real.exp_nonneg _)
   have hf : Continuous f :=
     (Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
-      HighGaussianKernel.k186.realProfile.continuous
+      KernelId.k186.realProfile.continuous
   have hpt (t : ℝ) (ht : t ∈ Set.Icc (57 : ℝ) z) : C ≤ f t := by
     have he := Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left ht.1 (neg_nonpos.mpr hs))
     have hB := k186_profile_lower_57_65 ⟨ht.1, ht.2.trans hz.2⟩
@@ -201,13 +194,13 @@ private theorem k186_finite_gamma_i_late {z : ℝ} (hz : z ∈ Set.Icc (57 : ℝ
     Real.exp (-(11 / 4 : ℝ) * z) *
         max
           (-(∫ t in (0 : ℝ)..z,
-              Real.exp ((1 / 4 : ℝ) * (z - t)) * HighGaussianKernel.k186.realProfile.eval t))
+              Real.exp ((1 / 4 : ℝ) * (z - t)) * KernelId.k186.realProfile.eval t))
           0 ≤
       1 / 20 := by
-  let f := fun t : ℝ ↦ Real.exp (-(1 / 4 : ℝ) * t) * HighGaussianKernel.k186.realProfile.eval t
+  let f := fun t : ℝ ↦ Real.exp (-(1 / 4 : ℝ) * t) * KernelId.k186.realProfile.eval t
   have hf : Continuous f :=
     (Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
-      HighGaussianKernel.k186.realProfile.continuous
+      KernelId.k186.realProfile.continuous
   have hp := k186_quarter_integral_le (z := 57) ⟨by norm_num only, le_rfl⟩
   have hr := k186_finite_conv_rect (s := 1 / 4) (by norm_num only) hz
   have hlow :
@@ -249,12 +242,11 @@ private theorem k186_finite_gamma_i_late {z : ℝ} (hz : z ∈ Set.Icc (57 : ℝ
 /-- The late second convolution has a small damped negative part. -/
 private theorem k186_finite_gamma_j_late {z : ℝ} (hz : z ∈ Set.Icc (57 : ℝ) 65) :
     Real.exp (-z / 2) *
-        -(∫ t in (0 : ℝ)..z,
-            HighGaussianKernel.k186.realProfile.eval t * Real.exp (-(9 / 4 : ℝ) * t)) ≤
+        -(∫ t in (0 : ℝ)..z, KernelId.k186.realProfile.eval t * Real.exp (-(9 / 4 : ℝ) * t)) ≤
       1 / 10 ^ 6 := by
-  let f := fun t : ℝ ↦ HighGaussianKernel.k186.realProfile.eval t * Real.exp (-(9 / 4 : ℝ) * t)
+  let f := fun t : ℝ ↦ KernelId.k186.realProfile.eval t * Real.exp (-(9 / 4 : ℝ) * t)
   have hf : Continuous f :=
-    HighGaussianKernel.k186.realProfile.continuous.mul
+    KernelId.k186.realProfile.continuous.mul
       (Real.continuous_exp.comp (continuous_const.mul continuous_id))
   have hp : 0 ≤ ∫ t in (0 : ℝ)..57, f t := k186_finite_gamma_j_nonneg ⟨by norm_num only, le_rfl⟩
   have hr : -(8 * (10 ^ 61 : ℝ) * Real.exp (-(9 / 4 : ℝ) * 57)) ≤ ∫ t in (57 : ℝ)..z, f t := by
@@ -279,16 +271,16 @@ theorem k186_finite_common_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ 
     (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even) {z : ℝ} (hz : z ∈ Set.Icc (35 : ℝ) 65) :
     highCommonContour .k186 (Real.exp (z - 5)) ≤
       Real.exp (-(11 / 4 : ℝ) * z) *
-          (∑ j ∈ Finset.range (HighGaussianKernel.k186.realProfile.natDegree + 1),
+          (∑ j ∈ Finset.range (KernelId.k186.realProfile.natDegree + 1),
             highGammaCoeff .k186 j *
-              ((Polynomial.derivative^[j]) HighGaussianKernel.k186.realProfile).eval z) +
+              ((Polynomial.derivative^[j]) KernelId.k186.realProfile).eval z) +
         1 / 20 +
         1 / 10 ^ 6 := by
   have ha :=
     high_common_contour_h33 .k186 hp hn hi he ((by norm_num only : (0 : ℝ) < 35).trans_le hz.1)
   have hs : (11 / 4 : ℝ) - 5 / 2 = 1 / 4 := by norm_num only
   have hd : (11 / 4 : ℝ) - 1 / 2 = 9 / 4 := by norm_num only
-  simp only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat, hs, hd] at ha
+  simp only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat, hs, hd] at ha
   have ht :
     0 ≤
       ∑' n : ℕ,
@@ -299,12 +291,11 @@ theorem k186_finite_common_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ 
     (Real.exp (-(11 / 4 : ℝ) * z) *
           max
             (-(∫ t in (0 : ℝ)..z,
-                Real.exp ((1 / 4 : ℝ) * (z - t)) * HighGaussianKernel.k186.realProfile.eval t))
+                Real.exp ((1 / 4 : ℝ) * (z - t)) * KernelId.k186.realProfile.eval t))
             0 ≤
         1 / 20) ∧
       (Real.exp (-z / 2) *
-          -(∫ t in (0 : ℝ)..z,
-              HighGaussianKernel.k186.realProfile.eval t * Real.exp (-(9 / 4 : ℝ) * t)) ≤
+          -(∫ t in (0 : ℝ)..z, KernelId.k186.realProfile.eval t * Real.exp (-(9 / 4 : ℝ) * t)) ≤
         1 / 10 ^ 6) := by
     by_cases h : z ≤ 57
     · refine ⟨k186_finite_gamma_conv_le ⟨hz.1, h⟩, ?_⟩
@@ -318,8 +309,7 @@ theorem k186_finite_common_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ 
   have hb :=
     mul_le_mul_of_nonneg_left
       (le_max_left
-        (-(∫ t in (0 : ℝ)..z,
-            Real.exp ((1 / 4 : ℝ) * (z - t)) * HighGaussianKernel.k186.realProfile.eval t))
+        (-(∫ t in (0 : ℝ)..z, Real.exp ((1 / 4 : ℝ) * (z - t)) * KernelId.k186.realProfile.eval t))
         0)
       (Real.exp_nonneg (-(11 / 4 : ℝ) * z))
   rw [ha, mul_sub]

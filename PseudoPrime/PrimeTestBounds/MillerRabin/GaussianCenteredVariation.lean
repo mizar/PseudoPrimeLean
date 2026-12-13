@@ -72,7 +72,7 @@ private theorem high_inverse_sum_deriv (a b : ℝ) (J : Finset ℕ) (c : ℕ →
   exact mul_le_mul_of_nonneg_left (hz j) (abs_nonneg _)
 
 /-- The centered finite moment is expressed using powers of the reciprocal poles. -/
-private theorem high_centered_inverse_eq (K : HighGaussianKernel) (t : ℝ) :
+private theorem high_centered_inverse_eq (K : KernelId) (t : ℝ) :
     let P := highCenteredProfile K
     let a := (K.pole : ℝ)
     highPrincipalMultiplier K t =
@@ -100,7 +100,7 @@ private theorem high_centered_inverse_eq (K : HighGaussianKernel) (t : ℝ) :
 
 /-- The derivative cap for the centered representation at a positive left endpoint. -/
 @[expose]
-public noncomputable def highCenteredDerivCap (K : HighGaussianKernel) (l : ℝ) : ℝ :=
+public noncomputable def highCenteredDerivCap (K : KernelId) (l : ℝ) : ℝ :=
   let P := highCenteredProfile K
   let a := (K.pole : ℝ)
   let M₀ := highCompactMass K
@@ -111,7 +111,7 @@ public noncomputable def highCenteredDerivCap (K : HighGaussianKernel) (l : ℝ)
         |principalMomentCoeff P 5 j * (j.factorial : ℝ)| * ((j + 2 : ℕ) : ℝ) / l ^ (j + 3)
 
 /-- The finite centered representation gives the derivative bound without an integral estimate. -/
-public theorem high_centered_deriv_le (K : HighGaussianKernel) {l t : ℝ} (hl : 0 < l) (ht : l ≤ t) :
+public theorem high_centered_deriv_le (K : KernelId) {l t : ℝ} (hl : 0 < l) (ht : l ≤ t) :
     DifferentiableAt ℝ (highPrincipalMultiplier K) t ∧
       ‖deriv (highPrincipalMultiplier K) t‖ ≤ highCenteredDerivCap K l := by
   let P := highCenteredProfile K
@@ -149,7 +149,7 @@ public theorem high_centered_deriv_le (K : HighGaussianKernel) {l t : ℝ} (hl :
   exact mul_le_mul_of_nonneg_left hn (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
 
 /-- A positive bracket can be evaluated at its midpoint with the centered derivative cap. -/
-public theorem high_centered_midpoint_le (K : HighGaussianKernel) {l r t : ℝ} (hl : 0 < l)
+public theorem high_centered_midpoint_le (K : KernelId) {l r t : ℝ} (hl : 0 < l)
     (ht : t ∈ Set.Icc l r) :
     ‖highPrincipalMultiplier K t‖ ≤
       ‖highPrincipalMultiplier K ((l + r) / 2)‖ + highCenteredDerivCap K l * ((r - l) / 2) := by
@@ -183,11 +183,11 @@ public theorem high_centered_midpoint_le (K : HighGaussianKernel) {l r t : ℝ} 
       (norm_add_le _ _).trans (add_le_add le_rfl (hv'.trans (mul_le_mul_of_nonneg_left hr hcap)))
 
 /-- The centered cap multiplied by the half-width of a certified positive zero bracket. -/
-public noncomputable def highCenteredBracketError (K : HighGaussianKernel) (i : Fin 29) : ℝ :=
+public noncomputable def highCenteredBracketError (K : KernelId) (i : Fin 29) : ℝ :=
   highCenteredDerivCap K (AnalyticNumberTheory.RiemannZeta.lowZero100Lower i : ℝ) / 200
 
 /-- Evaluate the certified positive zero brackets without a separate head-integral cap. -/
-public theorem high_centered_low_midpoint (K : HighGaussianKernel) (g : Fin 29 → ℝ)
+public theorem high_centered_low_midpoint (K : KernelId) (g : Fin 29 → ℝ)
     (hlo : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hhi : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) (i : Fin 29) :
     ‖highPrincipalMultiplier K (g i)‖ ≤
@@ -202,7 +202,7 @@ public theorem high_centered_low_midpoint (K : HighGaussianKernel) (g : Fin 29 �
     Rat.cast_one, Rat.cast_ofNat, mul_one_div, l] using h
 
 /-- Summing the centered errors controls the entire family of 29 positive brackets. -/
-public theorem high_centered_low_sum_le (K : HighGaussianKernel) (g : Fin 29 → ℝ)
+public theorem high_centered_low_sum_le (K : KernelId) (g : Fin 29 → ℝ)
     (hlo : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hhi : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) :
     (∑ i, ‖highPrincipalMultiplier K (g i)‖) ≤

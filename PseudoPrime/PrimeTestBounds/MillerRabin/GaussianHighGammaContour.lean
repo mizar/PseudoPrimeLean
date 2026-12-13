@@ -27,8 +27,8 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- In logarithmic coordinates the high-kernel inverse transform is the
 exponentially damped physical polynomial for nonnegative height and zero
 for negative height, on both contour lines. -/
-theorem high_gaussian_inverse_log (K : HighGaussianKernel) {c : ℝ} (hc : -(9 / 16 : ℝ) ≤ c)
-    (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (z : ℝ) :
+theorem high_gaussian_inverse_log (K : KernelId) {c : ℝ} (hc : -(9 / 16 : ℝ) ≤ c) (hc' : c ≤ 9 / 16)
+    (hne : c ≠ -1 / 2) (z : ℝ) :
     Analysis.inverseMellin (highGaussianSquare K) c (Real.exp (5 - z)) =
       if 0 ≤ z then ((Real.exp (-(K.pole : ℝ) * z) * K.realProfile.eval z : ℝ) : ℂ) else 0 := by
   by_cases hz : 0 ≤ z
@@ -89,7 +89,7 @@ theorem high_gamma_forward_resolvent (F : ℂ → ℂ) {b c z : ℝ} (hb : 0 < b
 
 /-- The forward Laplace integral of the high kernel is supported on
 the finite interval from zero to twice the logarithmic height. -/
-theorem high_gamma_forward_truncate (K : HighGaussianKernel) {b c z : ℝ} (hc : -(9 / 16 : ℝ) ≤ c)
+theorem high_gamma_forward_truncate (K : KernelId) {b c z : ℝ} (hc : -(9 / 16 : ℝ) ≤ c)
     (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z) :
     (∫ u in Set.Ioi (0 : ℝ),
         (Real.exp ((c / 2 - b) * u) : ℂ) *
@@ -118,8 +118,8 @@ theorem high_gamma_forward_truncate (K : HighGaussianKernel) {b c z : ℝ} (hc :
 
 /-- The forward reciprocal contour integral is a finite convolution at the
 decay rate `pole + c - 2*b`. The factor two comes from the half-height shift. -/
-theorem high_gamma_forward_moment (K : HighGaussianKernel) {b c z : ℝ} (hb : 0 < b)
-    (hc : -(9 / 16 : ℝ) ≤ c) (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z) :
+theorem high_gamma_forward_moment (K : KernelId) {b c z : ℝ} (hb : 0 < b) (hc : -(9 / 16 : ℝ) ≤ c)
+    (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z) :
     let l := fun t : ℝ ↦ (c : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (l t) * Complex.exp (l t * ((z - 5 : ℝ) : ℂ))
     Continuous W →
@@ -205,8 +205,8 @@ theorem high_gamma_reflect_resolvent (F : ℂ → ℂ) {b c z : ℝ} (hb : 0 < b
 
 /-- At nonnegative height the reflected reciprocal integral becomes a signed
 Laplace tail of the polynomial, since the shifted height stays in the support. -/
-theorem high_gamma_reflect_moment (K : HighGaussianKernel) {b c z : ℝ} (hb : 0 < b)
-    (hc : -(9 / 16 : ℝ) ≤ c) (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z) :
+theorem high_gamma_reflect_moment (K : KernelId) {b c z : ℝ} (hb : 0 < b) (hc : -(9 / 16 : ℝ) ≤ c)
+    (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z) :
     let l := fun t : ℝ ↦ (c : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (l t) * Complex.exp (l t * ((z - 5 : ℝ) : ℂ))
     Continuous W →
@@ -240,8 +240,7 @@ theorem high_gamma_reflect_moment (K : HighGaussianKernel) {b c z : ℝ} (hb : 0
 
 /-- For a pole at `-q` to the left of the forward contour, the coefficient
 of the resolvent in H33 is the weighted finite convolution at rate `pole - q`. -/
-theorem high_gamma_forward_pole (K : HighGaussianKernel) {q z : ℝ} (hq : -(9 / 16 : ℝ) < q)
-    (hz : 0 ≤ z) :
+theorem high_gamma_forward_pole (K : KernelId) {q z : ℝ} (hq : -(9 / 16 : ℝ) < q) (hz : 0 ≤ z) :
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (r t) * Complex.exp (r t * ((z - 5 : ℝ) : ℂ))
     Continuous W →
@@ -272,8 +271,7 @@ theorem high_gamma_forward_pole (K : HighGaussianKernel) {q z : ℝ} (hq : -(9 /
 
 /-- For a pole at `q` to the right of the reflected contour, the coefficient
 of the resolvent in H33 is the weighted signed Laplace tail at rate `pole + q`. -/
-theorem high_gamma_reflect_pole (K : HighGaussianKernel) {q z : ℝ} (hq : -(9 / 16 : ℝ) < q)
-    (hz : 0 ≤ z) :
+theorem high_gamma_reflect_pole (K : KernelId) {q z : ℝ} (hq : -(9 / 16 : ℝ) < q) (hz : 0 ≤ z) :
     let r := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (r t) * Complex.exp (r t * ((z - 5 : ℝ) : ℂ))
     Continuous W →
@@ -304,7 +302,7 @@ theorem high_gamma_reflect_pole (K : HighGaussianKernel) {q z : ℝ} (hq : -(9 /
 
 /-- The modulated square is continuous and integrable on the two contour
 lines. The pole is strictly to the left of the entire contour band. -/
-theorem high_gamma_weight_regular (K : HighGaussianKernel) {c X : ℝ} (hc : -(9 / 16 : ℝ) ≤ c)
+theorem high_gamma_weight_regular (K : KernelId) {c X : ℝ} (hc : -(9 / 16 : ℝ) ≤ c)
     (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hX : 0 < X) :
     let l := fun t : ℝ ↦ (c : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (l t) * (X : ℂ) ^ l t
@@ -318,7 +316,7 @@ theorem high_gamma_weight_regular (K : HighGaussianKernel) {c X : ℝ} (hc : -(9
       Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero, ← Complex.ofReal_ratCast,
       Complex.zero_re] at hr
     have hp : (9 / 16 : ℝ) < K.pole := by
-      cases K <;> norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+      cases K <;> norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
     linarith only [hr, hp, hc]
   have hd' (t : ℝ) : (l t + (K.pole : ℂ)) ^ (2 * K.degree + 4) ≠ 0 := pow_ne_zero _ (hd t)
   have hpoly :=
@@ -339,8 +337,8 @@ theorem high_gamma_weight_regular (K : HighGaussianKernel) {c X : ℝ} (hc : -(9
 
 /-- The high Gaussian weights satisfy the hypotheses for termwise
 integration of both vertical digamma difference series. -/
-theorem high_gamma_digamma_exchange (K : HighGaussianKernel) {b c X : ℝ} (hb : 0 < b)
-    (hc : -(9 / 16 : ℝ) ≤ c) (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hX : 0 < X) :
+theorem high_gamma_digamma_exchange (K : KernelId) {b c X : ℝ} (hb : 0 < b) (hc : -(9 / 16 : ℝ) ≤ c)
+    (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hX : 0 < X) :
     let l := fun t : ℝ ↦ (c : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (l t) * (X : ℂ) ^ l t
     ((∫ t : ℝ, (Complex.digamma ((b : ℂ) + Complex.I * (t / 2)) - Complex.digamma (b : ℂ)) * W t) =
@@ -360,7 +358,7 @@ theorem high_gamma_digamma_exchange (K : HighGaussianKernel) {b c X : ℝ} (hb :
 
 /-- At an exponential scale, the power form of the contour weight agrees
 with the form used in the forward and reflected moment formulas. -/
-theorem high_gamma_weight_exp (K : HighGaussianKernel) (w : ℂ) (z : ℝ) :
+theorem high_gamma_weight_exp (K : KernelId) (w : ℂ) (z : ℝ) :
     highGaussianSquare K w * ((Real.exp (z - 5) : ℝ) : ℂ) ^ w =
       highGaussianSquare K w * Complex.exp (w * ((z - 5 : ℝ) : ℂ)) := by
   have h := Real.exp_pos (z - 5)
@@ -369,7 +367,7 @@ theorem high_gamma_weight_exp (K : HighGaussianKernel) (w : ℂ) (z : ℝ) :
 
 /-- The normalized integral of the weight alone is the physical profile
 with its exponential factor. -/
-theorem high_gamma_weight_integral (K : HighGaussianKernel) {c z : ℝ} (hc : -(9 / 16 : ℝ) ≤ c)
+theorem high_gamma_weight_integral (K : KernelId) {c z : ℝ} (hc : -(9 / 16 : ℝ) ≤ c)
     (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z) :
     let l := fun t : ℝ ↦ (c : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (l t) * Complex.exp (l t * ((z - 5 : ℝ) : ℂ))
@@ -393,8 +391,8 @@ theorem high_gamma_weight_integral (K : HighGaussianKernel) {c z : ℝ} (hc : -(
 
 /-- Each term of the forward digamma series is a constant multiple of
 the physical profile less a finite convolution at the corresponding rate. -/
-theorem high_gamma_forward_diff (K : HighGaussianKernel) {b c z : ℝ} (hb : 0 < b)
-    (hc : -(9 / 16 : ℝ) ≤ c) (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z) :
+theorem high_gamma_forward_diff (K : KernelId) {b c z : ℝ} (hb : 0 < b) (hc : -(9 / 16 : ℝ) ≤ c)
+    (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z) :
     let l := fun t : ℝ ↦ (c : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (l t) * Complex.exp (l t * ((z - 5 : ℝ) : ℂ))
     ((1 / (2 * Real.pi) : ℝ) : ℂ) *
@@ -426,8 +424,8 @@ theorem high_gamma_forward_diff (K : HighGaussianKernel) {b c z : ℝ} (hb : 0 <
 
 /-- Each term of the reflect digamma series is a constant multiple of
 the physical profile less a signed Laplace tail at the corresponding rate. -/
-theorem high_gamma_reflect_diff (K : HighGaussianKernel) {b c z : ℝ} (hb : 0 < b)
-    (hc : -(9 / 16 : ℝ) ≤ c) (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z) :
+theorem high_gamma_reflect_diff (K : KernelId) {b c z : ℝ} (hb : 0 < b) (hc : -(9 / 16 : ℝ) ≤ c)
+    (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z) :
     let l := fun t : ℝ ↦ (c : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (l t) * Complex.exp (l t * ((z - 5 : ℝ) : ℂ))
     ((1 / (2 * Real.pi) : ℝ) : ℂ) *
@@ -463,8 +461,8 @@ theorem high_gamma_reflect_diff (K : HighGaussianKernel) {b c z : ℝ} (hb : 0 <
 
 /-- Integrate the forward digamma difference as a convergent series of
 physical-profile constants minus finite convolution moments. -/
-theorem high_gamma_forward_series (K : HighGaussianKernel) {b c z : ℝ} (hb : 0 < b)
-    (hc : -(9 / 16 : ℝ) ≤ c) (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z) :
+theorem high_gamma_forward_series (K : KernelId) {b c z : ℝ} (hb : 0 < b) (hc : -(9 / 16 : ℝ) ≤ c)
+    (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z) :
     let l := fun t : ℝ ↦ (c : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (l t) * Complex.exp (l t * ((z - 5 : ℝ) : ℂ))
     ((1 / (2 * Real.pi) : ℝ) : ℂ) *
@@ -487,8 +485,8 @@ theorem high_gamma_forward_series (K : HighGaussianKernel) {b c z : ℝ} (hb : 0
 
 /-- Integrate the reflect digamma difference as a convergent series of
 physical-profile constants minus signed Laplace tails. -/
-theorem high_gamma_reflect_series (K : HighGaussianKernel) {b c z : ℝ} (hb : 0 < b)
-    (hc : -(9 / 16 : ℝ) ≤ c) (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z) :
+theorem high_gamma_reflect_series (K : KernelId) {b c z : ℝ} (hb : 0 < b) (hc : -(9 / 16 : ℝ) ≤ c)
+    (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z) :
     let l := fun t : ℝ ↦ (c : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (l t) * Complex.exp (l t * ((z - 5 : ℝ) : ℂ))
     ((1 / (2 * Real.pi) : ℝ) : ℂ) *
@@ -511,7 +509,7 @@ theorem high_gamma_reflect_series (K : HighGaussianKernel) {b c z : ℝ} (hb : 0
 
 /-- The signed tail in the reflected contour formula is exactly the
 finite derivative sum, with only the common exponential left outside. -/
-theorem high_gamma_reflect_derivatives (K : HighGaussianKernel) {b c z : ℝ} (hb : 0 < b)
+theorem high_gamma_reflect_derivatives (K : KernelId) {b c z : ℝ} (hb : 0 < b)
     (hc : -(9 / 16 : ℝ) ≤ c) (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z)
     (hd : 0 < (K.pole : ℝ) + c + 2 * b) :
     let l := fun t : ℝ ↦ (c : ℂ) + Complex.I * t
@@ -532,8 +530,8 @@ theorem high_gamma_reflect_derivatives (K : HighGaussianKernel) {b c z : ℝ} (h
 /-- For a forward pole farther left than the kernel pole, the contour term
 equals an alternating derivative sum at the height less a decaying
 endpoint contribution at zero. This applies to every H33 pole with index at least two. -/
-theorem high_gamma_forward_pole_derivatives (K : HighGaussianKernel) {q z : ℝ}
-    (hq : (K.pole : ℝ) < q) (hz : 0 ≤ z) :
+theorem high_gamma_forward_pole_derivatives (K : KernelId) {q z : ℝ} (hq : (K.pole : ℝ) < q)
+    (hz : 0 ≤ z) :
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (r t) * Complex.exp (r t * ((z - 5 : ℝ) : ℂ))
     let d := q - (K.pole : ℝ)
@@ -558,7 +556,7 @@ theorem high_gamma_forward_pole_derivatives (K : HighGaussianKernel) {q z : ℝ}
 
 /-- The origin derivative sum equals the rational continuation of the
 complete transform at every real rate, including negative rates. -/
-theorem high_gamma_origin_derivatives (K : HighGaussianKernel) (s : ℝ) :
+theorem high_gamma_origin_derivatives (K : KernelId) (s : ℝ) :
     (∑ j ∈ Finset.range (K.realProfile.natDegree + 1),
         ((Polynomial.derivative^[j]) K.realProfile).eval 0 / s ^ (j + 1)) =
       highProfileLaplace K s := by
@@ -576,8 +574,8 @@ theorem high_gamma_origin_derivatives (K : HighGaussianKernel) (s : ℝ) :
         rw [Polynomial.iterate_derivative_eq_zero hj', Polynomial.eval_zero, zero_div])
   rw [hsum, highProfileLaplace]
   simp only [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_iterate_derivative, zero_add,
-    Nat.descFactorial_self, nsmul_eq_mul, HighGaussianKernel.realProfile,
-    Polynomial.finsetSum_coeff, Finset.mul_sum, Finset.sum_div]
+    Nat.descFactorial_self, nsmul_eq_mul, KernelId.realProfile, Polynomial.finsetSum_coeff,
+    Finset.mul_sum, Finset.sum_div]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro j _
@@ -591,7 +589,7 @@ theorem high_gamma_origin_derivatives (K : HighGaussianKernel) (s : ℝ) :
 
 /-- The alternating origin term at decay rate `d` is minus the complete
 square-kernel transform at the negative rate `-d`. -/
-theorem high_gamma_origin_alternating (K : HighGaussianKernel) (d : ℝ) :
+theorem high_gamma_origin_alternating (K : KernelId) (d : ℝ) :
     (∑ j ∈ Finset.range (K.realProfile.natDegree + 1),
         (-1 : ℝ) ^ j * ((Polynomial.derivative^[j]) K.realProfile).eval 0 / d ^ (j + 1)) =
       -highProfileLaplace K (-d) := by
@@ -606,7 +604,7 @@ theorem high_gamma_origin_alternating (K : HighGaussianKernel) (d : ℝ) :
 /-- After subtracting the forward pole integral, the endpoint term is
 a negative exponential multiple of the square transform. This is the
 trivial-zero term in H33 for indices at least two. -/
-theorem high_gamma_forward_pole_square (K : HighGaussianKernel) {q z : ℝ} (hq : (K.pole : ℝ) < q)
+theorem high_gamma_forward_pole_square (K : KernelId) {q z : ℝ} (hq : (K.pole : ℝ) < q)
     (hz : 0 ≤ z) :
     let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
     let W := fun t ↦ highGaussianSquare K (r t) * Complex.exp (r t * ((z - 5 : ℝ) : ℂ))
@@ -625,7 +623,7 @@ theorem high_gamma_forward_pole_square (K : HighGaussianKernel) {q z : ℝ} (hq 
 
 /-- The reflected digamma series has a finite derivative expansion after
 the constant reciprocal difference and the higher powers are regrouped. -/
-theorem high_gamma_reflect_coefficients (K : HighGaussianKernel) {b c z : ℝ} (hb : 0 < b)
+theorem high_gamma_reflect_coefficients (K : KernelId) {b c z : ℝ} (hb : 0 < b)
     (hc : -(9 / 16 : ℝ) ≤ c) (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 ≤ z)
     (hd : 0 < (K.pole : ℝ) + c + 2 * b) :
     let l := fun t : ℝ ↦ (c : ℂ) + Complex.I * t
@@ -670,7 +668,7 @@ theorem high_gamma_reflect_coefficients (K : HighGaussianKernel) {b c z : ℝ} (
 /-- The forward digamma series has a finite derivative expansion after
 the reciprocal differences are regrouped. The remaining exponential
 series records the trivial-zero residues. -/
-theorem high_gamma_forward_coefficients (K : HighGaussianKernel) {b c z : ℝ} (hb : 0 < b)
+theorem high_gamma_forward_coefficients (K : KernelId) {b c z : ℝ} (hb : 0 < b)
     (hc : -(9 / 16 : ℝ) ≤ c) (hc' : c ≤ 9 / 16) (hne : c ≠ -1 / 2) (hz : 0 < z)
     (hd : 1 ≤ 2 * b - c - (K.pole : ℝ)) :
     let l := fun t : ℝ ↦ (c : ℂ) + Complex.I * t

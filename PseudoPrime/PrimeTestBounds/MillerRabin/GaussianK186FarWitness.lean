@@ -194,7 +194,7 @@ theorem k186_witness_of_certified_forward
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     60 ≤ Real.log X →
       k186DirectLoss L X ≤ C₂ * Real.log L ^ 2 →
       η * L - C₃ * Real.log L ^ 2 ≤
@@ -259,7 +259,7 @@ private theorem k186_witness_of_phase_margin
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     60 ≤ Real.log X →
       ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
         η * L - C₃ * Real.log L ^ 2 ≤
@@ -334,7 +334,7 @@ theorem k186_witness_of_pass_phase (hGRH : AnalyticNumberTheory.GRH.GeneralizedR
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     60 ≤ Real.log X →
       ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
         η * L - C₃ * Real.log L ^ 2 ≤
@@ -370,7 +370,7 @@ theorem k186_witness_of_pass_phase_precise
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     60 ≤ Real.log X →
       ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
         η * L - C₃ * Real.log L ^ 2 ≤
@@ -405,7 +405,7 @@ theorem k186_witness_of_certified_budgets
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     60 ≤ Real.log X →
       η * L - C₃ * Real.log L ^ 2 ≤
         (∑' ρ : ℂ, (‖K.zeroTerm a X ρ‖ + (K.zeroTerm a X ρ).re)) +
@@ -437,9 +437,7 @@ theorem k186_witness_of_one_conductor (hg : AnalyticNumberTheory.GRH.Generalized
           ∀ X ∈ Set.Icc (c * Real.log m ^ 2) ((9 / 4) * c * Real.log m ^ 2),
             (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → χ l = 1) →
               (3 / 2) * η * Real.log m - C₃ * Real.log (Real.log m) ^ 2 ≤
-                ∑' ρ : ℂ,
-                  (‖HighGaussianKernel.k186.zeroTerm χ X ρ‖ +
-                    (HighGaussianKernel.k186.zeroTerm χ X ρ).re)) :
+                ∑' ρ : ℂ, (‖KernelId.k186.zeroTerm χ X ρ‖ + (KernelId.k186.zeroTerm χ X ρ).re)) :
     HasRejectingPrime n (c * Real.log n ^ 2) := by
   apply
     k186_witness_of_pass_phase_precise hg hn ho hu hprod hp hq hr hlarge
@@ -448,12 +446,11 @@ theorem k186_witness_of_one_conductor (hg : AnalyticNumberTheory.GRH.Generalized
   let L := Real.log n
   let X := c * L ^ 2
   let phase {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m) :=
-    ∑' ρ : ℂ,
-      (‖HighGaussianKernel.k186.zeroTerm χ X ρ‖ + (HighGaussianKernel.k186.zeroTerm χ X ρ).re)
+    ∑' ρ : ℂ, (‖KernelId.k186.zeroTerm χ X ρ‖ + (KernelId.k186.zeroTerm χ X ρ).re)
   have h₀ {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m) : 0 ≤ phase χ := by
     apply tsum_nonneg
     intro ρ
-    let z := HighGaussianKernel.k186.zeroTerm χ X ρ
+    let z := KernelId.k186.zeroTerm χ X ρ
     change 0 ≤ ‖z‖ + z.re
     linarith only [(neg_le_abs z.re).trans (Complex.abs_re_le_norm z)]
   have hc : 0 ≤ c := by rcases htarget with ⟨rfl, _, _⟩ | ⟨rfl, _, _⟩ <;> norm_num only
@@ -534,7 +531,7 @@ theorem k186_witness_of_phase_window_mass
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     let mass := fun z : ℂ → ℂ ↦
       ∑' ρ : ℂ, ({i | δ * ‖z i‖ ≤ ‖z i‖ + (z i).re} : Set ℂ).indicator (fun i ↦ ‖z i‖) ρ
     60 ≤ Real.log X →
@@ -578,7 +575,7 @@ private theorem k186_witness_of_phase_pair
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     let E := fun y : ℝ ↦
       (∑' ρ : ℂ, (‖K.zeroTerm a y ρ‖ + (K.zeroTerm a y ρ).re)) +
         (∑' ρ : ℂ, (‖K.zeroTerm b y ρ‖ + (K.zeroTerm b y ρ).re)) +
@@ -636,7 +633,7 @@ theorem k186_witness_of_two_phase_windows
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     let mass := fun z : ℂ → ℂ ↦ ∑' i, s.indicator (fun j ↦ ‖z j‖) i
     60 ≤ Real.log (X * t) →
       ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
@@ -678,7 +675,7 @@ theorem k186_witness_of_full_chords (hg : AnalyticNumberTheory.GRH.GeneralizedRi
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     let credit := fun z : ℂ → ℂ ↦ ∑' ρ : ℂ, (2 - ‖1 + (t : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖) * ‖z ρ‖
     60 ≤ Real.log (X * t) →
       ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
@@ -725,7 +722,7 @@ by `2 (log t)^2 / (3 π)`. This measures how much of the continuous kernel
 mass remains available when the two cutoffs are close. -/
 theorem relative_phase_band_integral_le {t : ℝ} (ht : t ∈ Set.Ioo 0 1) :
     (∫ v in {v : ℝ | Complex.I * (v : ℂ) ∈ relativePhaseBand t},
-        (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) ≤
+        (KernelId.k186.massExtension (Complex.I * (v : ℂ))).re) ≤
       2 * Real.log t ^ 2 / (3 * Real.pi) := by
   let A := Real.pi / (2 * |Real.log t|)
   have hlog : 0 < |Real.log t| := abs_pos.mpr (Real.log_neg ht.1 ht.2).ne
@@ -790,7 +787,7 @@ theorem k186_band_model_credit_lt {t α c : ℝ} (ht : t ∈ Set.Ioo 0 1) (ht₀
     (hα : α * Real.sqrt c ≤ 3 / 8) :
     (7 / (24 * Real.pi)) *
         (∫ v in {v : ℝ | Complex.I * (v : ℂ) ∈ relativePhaseBand t},
-          (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) <
+          (KernelId.k186.massExtension (Complex.I * (v : ℂ))).re) <
       3 / 8 - α * Real.sqrt (c * t) := by
   have hp : 0 < Real.pi := Real.pi_pos
   have hpi : (9 : ℝ) ≤ Real.pi ^ 2 := by
@@ -815,7 +812,7 @@ coefficient per unit logarithmic conductor in the continuous model. -/
 private theorem full_model_credit_cap (t : ℝ) :
     (∫ v : ℝ,
           (1 - |Real.cos (Real.log t * v / 2)|) *
-            (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) /
+            (KernelId.k186.massExtension (Complex.I * (v : ℂ))).re) /
         Real.pi ≤
       Real.log t ^ 2 / 40 := by
   apply (div_le_iff₀ Real.pi_pos).mpr
@@ -831,7 +828,7 @@ theorem k186_full_model_chords_lt {t α c : ℝ} (ht : t ∈ Set.Ioo 0 1) (ht₀
     2 *
         ((∫ v : ℝ,
             (1 - |Real.cos (Real.log t * v / 2)|) *
-              (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) /
+              (KernelId.k186.massExtension (Complex.I * (v : ℂ))).re) /
           Real.pi) <
       3 / 4 - α * (Real.sqrt c + Real.sqrt (c * t)) := by
   linarith only [full_model_credit_cap t, phase_credit_cap_lt_half ht ht₀ hc hα, hα]
@@ -842,7 +839,7 @@ theorem k186_full_model_credit_lt {t α c : ℝ} (ht : t ∈ Set.Ioo 0 1) (ht₀
     (hα : α * Real.sqrt c ≤ 3 / 8) :
     (∫ v : ℝ,
           (1 - |Real.cos (Real.log t * v / 2)|) *
-            (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) /
+            (KernelId.k186.massExtension (Complex.I * (v : ℂ))).re) /
         Real.pi <
       3 / 8 - α * Real.sqrt (c * t) := by
   linarith only [full_model_credit_cap t, phase_credit_cap_lt_half ht ht₀ hc hα,
@@ -872,7 +869,7 @@ theorem k186_target_band_credit_lt {c t : ℝ} (ht : t ∈ Set.Ioo 0 1) (hc : c 
     (hct : 0.245 ≤ c * t) :
     (7 / (24 * Real.pi)) *
         (∫ v in {v : ℝ | Complex.I * (v : ℂ) ∈ relativePhaseBand t},
-          (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) <
+          (KernelId.k186.massExtension (Complex.I * (v : ℂ))).re) <
       3 / 8 - 0.7216056623106 * Real.sqrt (c * t) := by
   obtain ⟨hc₀, ht₀, hα⟩ := k186_target_cutoff_bounds ht hc hct
   exact k186_band_model_credit_lt ht ht₀ hc₀ hα
@@ -885,7 +882,7 @@ theorem k186_target_model_chords_lt {c t : ℝ} (ht : t ∈ Set.Ioo 0 1) (hc : c
     2 *
         ((∫ v : ℝ,
             (1 - |Real.cos (Real.log t * v / 2)|) *
-              (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re) /
+              (KernelId.k186.massExtension (Complex.I * (v : ℂ))).re) /
           Real.pi) <
       3 / 4 - 0.7216056623106 * (Real.sqrt c + Real.sqrt (c * t)) := by
   obtain ⟨hc₀, ht₀, hα⟩ := k186_target_cutoff_bounds ht hc hct
@@ -921,7 +918,7 @@ theorem relative_phase_band_bound {t : ℝ} (ht : 0 < t) {ρ : ℂ} (hρ : ρ �
 /-- A lower bound for the kernel on a symmetric height interval converts
 a difference of completed zero counts into selected relative phase mass.
 The lower endpoint is excluded by taking the difference of the two ledgers. -/
-theorem relative_phase_mass_ge_count (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+theorem relative_phase_mass_ge_count (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hp : χ.IsPrimitive) (hne : χ ≠ 1) {X t A B μ : ℝ} (hX : 0 < X) (hA : 0 ≤ A) (hAB : A ≤ B)
     (hlo : Real.pi / 2 ≤ |Real.log t| * A) (hhi : |Real.log t| * B ≤ Real.pi + Real.pi / 2)
@@ -994,7 +991,7 @@ theorem k186_witness_of_ordinate_band (hg : AnalyticNumberTheory.GRH.Generalized
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     let mass := fun z : ℂ → ℂ ↦ ∑' i, (relativePhaseBand t).indicator (fun j ↦ ‖z j‖) i
     60 ≤ Real.log (X * t) →
       ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
@@ -1022,9 +1019,7 @@ theorem k186_witness_of_band_count (hg : AnalyticNumberTheory.GRH.GeneralizedRie
     {c t η C₃ A B μ : ℝ} (ht : t ∈ Set.Ioc 0 1) (hc : c ∈ Set.Ioc 0 1) (hct : 0.245 ≤ c * t)
     (hlarge : 2 * 10 ^ 12 ≤ Real.log n) (hA : 0 ≤ A) (hAB : A ≤ B)
     (hlo : Real.pi / 2 ≤ |Real.log t| * A) (hhi : |Real.log t| * B ≤ Real.pi + Real.pi / 2)
-    (hμ :
-      ∀ v : ℝ,
-        A < |v| → |v| ≤ B → μ ≤ (HighGaussianKernel.k186.massExtension (Complex.I * (v : ℂ))).re)
+    (hμ : ∀ v : ℝ, A < |v| → |v| ≤ B → μ ≤ (KernelId.k186.massExtension (Complex.I * (v : ℂ))).re)
     (hm :
       (3 / 8 - η) * Real.log n + (11 / 50 + C₃) * Real.log (Real.log n) ^ 2 <
         (0.7216056623106 * Real.sqrt (c * t)) * Real.log n) :
@@ -1070,7 +1065,7 @@ theorem k186_witness_of_im_energy (hGRH : AnalyticNumberTheory.GRH.GeneralizedRi
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     let energy := fun z : ℂ → ℂ ↦ ∑' ρ : ℂ, (z ρ).im ^ 2 / (2 * ‖z ρ‖)
     60 ≤ Real.log X →
       ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
@@ -1111,7 +1106,7 @@ theorem k186_witness_of_second_harmonic
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     let margin := fun z : ℂ → ℂ ↦ (∑' ρ : ℂ, ‖z ρ‖) - (∑' ρ : ℂ, phaseDouble (z ρ)).re
     60 ≤ Real.log X →
       ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
@@ -1137,7 +1132,7 @@ theorem k186_witness_of_second_harmonic
 /-- Under GRH, the finite second harmonic of the high Gaussian zero sum
 is bounded by the width-two Gram estimate. Only the squared kernel mass
 of the selected block enters the bound, and the point factor uses its bandwidth. -/
-theorem high_second_harmonic_centered_le (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+theorem high_second_harmonic_centered_le (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hp : χ.IsPrimitive) (hne : χ ≠ 1) {X H : ℝ} (hX : 0 < X) (hH : 0 ≤ H) (S : Finset ℂ)
     (hheight : ∀ ρ ∈ S, |ρ.im| ≤ H) {c W : ℝ} (hW : 0 ≤ W) (hband : ∀ ρ ∈ S, |ρ.im - c| ≤ W) :
@@ -1174,7 +1169,7 @@ theorem high_second_harmonic_centered_le (K : HighGaussianKernel) {q : ℕ} [NeZ
       hH hheight hW hband
 
 /-- The uncentered second-harmonic bound uses the absolute height as bandwidth. -/
-theorem high_second_harmonic_block_le (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+theorem high_second_harmonic_block_le (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hp : χ.IsPrimitive) (hne : χ ≠ 1) {X H : ℝ} (hX : 0 < X) (hH : 0 ≤ H) (S : Finset ℂ)
     (hheight : ∀ ρ ∈ S, |ρ.im| ≤ H) :
@@ -1192,7 +1187,7 @@ theorem high_second_harmonic_block_le (K : HighGaussianKernel) {q : ℕ} [NeZero
 
 /-- For ordinates lying in a single interval, the second-harmonic point factor
 uses half its length. The conductor allowance still uses the absolute height. -/
-theorem high_second_harmonic_interval_le (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+theorem high_second_harmonic_interval_le (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hp : χ.IsPrimitive) (hne : χ ≠ 1) {X H : ℝ} (hX : 0 < X) (hH : 0 ≤ H) (S : Finset ℂ)
     (hheight : ∀ ρ ∈ S, |ρ.im| ≤ H) {U V : ℝ} (hUV : U ≤ V) (hband : ∀ ρ ∈ S, ρ.im ∈ Set.Icc U V) :
@@ -1214,7 +1209,7 @@ theorem high_second_harmonic_interval_le (K : HighGaussianKernel) {q : ℕ} [NeZ
 /-- A phase-sensitive real upper bound on the second harmonic over a finite
 set gives a lower bound for the full deficit, since omitted zeros contribute
 nonnegative deficits. -/
-theorem high_second_margin_ge_finset (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+theorem high_second_margin_ge_finset (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hp : χ.IsPrimitive) (hne : χ ≠ 1) {X D : ℝ} (hX : 0 < X) (S : Finset ℂ)
     (hD : (∑ ρ ∈ S, phaseDouble (K.zeroTerm χ X ρ)).re ≤ D) :
@@ -1238,7 +1233,7 @@ theorem high_second_margin_ge_finset (K : HighGaussianKernel) {q : ℕ} [NeZero 
 certify a positive deficit by subtracting its norm bound from the same
 interval's absolute mass. Apply the uniform point-budget obstruction to
 the undoubled kernel coefficients. -/
-theorem high_second_interval_credit_nonpos (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+theorem high_second_interval_credit_nonpos (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hp : χ.IsPrimitive) (hne : χ ≠ 1) {X H : ℝ} (hX : 0 < X) (hH : 0 ≤ H) (S : Finset ℂ)
     (hheight : ∀ ρ ∈ S, |ρ.im| ≤ H) {U V : ℝ} (hUV : U ≤ V) (hband : ∀ ρ ∈ S, ρ.im ∈ Set.Icc U V) :
@@ -1295,7 +1290,7 @@ theorem k186_three_mass_far_le (hg : AnalyticNumberTheory.GRH.GeneralizedRiemann
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     (∑' ρ : ℂ, ‖K.zeroTerm a X ρ‖) + (∑' ρ : ℂ, ‖K.zeroTerm b X ρ‖) +
         (∑' ρ : ℂ, ‖K.zeroTerm d X ρ‖) ≤
       3 / 8 * Real.log n - 75 := by
@@ -1342,7 +1337,7 @@ theorem k186_witness_of_harmonic_tangent
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     let mass := fun z : ℂ → ℂ ↦ ∑' ρ, ‖z ρ‖
     let harmonic := fun z : ℂ → ℂ ↦ (∑' ρ, phaseDouble (z ρ)).re
     60 ≤ Real.log X →
@@ -1389,7 +1384,7 @@ theorem k186_witness_of_harmonic_margin
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     let mass := fun z : ℂ → ℂ ↦ ∑' ρ, ‖z ρ‖
     let harmonic := fun z : ℂ → ℂ ↦ (∑' ρ, phaseDouble (z ρ)).re
     60 ≤ Real.log X →
@@ -1443,7 +1438,7 @@ theorem k186_witness_of_finite_harmonics
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     60 ≤ Real.log X →
       ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
           let E :=
@@ -1491,7 +1486,7 @@ theorem k186_witness_of_square_credit (hGRH : AnalyticNumberTheory.GRH.Generaliz
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     let credit := fun {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m) ↦
       ∑' ρ : ℂ,
         let z := Complex.I * (ρ.im : ℂ)
@@ -1536,7 +1531,7 @@ private theorem k186_witness_of_square_budget {E : ℝ} (hE : 11 / 50 ≤ E) :
           let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
           let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
           let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-          let K := HighGaussianKernel.k186
+          let K := KernelId.k186
           60 ≤ Real.log X →
             ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
               ((104 / 25) * η - 11 / 50) * L - (104 / 25) * C₃ * Real.log L ^ 2 + 3 * C ≤
@@ -1625,7 +1620,7 @@ theorem k186_witness_of_square_arithmetic :
           let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
           let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
           let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-          let K := HighGaussianKernel.k186
+          let K := KernelId.k186
           60 ≤ Real.log X →
             ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
               ((104 / 25) * η - 11 / 50) * L - (104 / 25) * C₃ * Real.log L ^ 2 + 3 * C ≤
@@ -1643,7 +1638,7 @@ theorem k186_witness_of_square_arithmetic :
 /-- The correction to the squared-kernel arithmetic sum on primes above
 the original cutoff, before accounting for ramified prime squares. -/
 noncomputable def k186SquarePrimeCorrection {q : ℕ} (χ : DirichletCharacter ℂ q) (X : ℝ) : ℂ :=
-  let K := HighGaussianKernel.k186
+  let K := KernelId.k186
   let s := Finset.Ioc 0 ⌊X ^ 2 * Real.exp 10⌋₊
   ∑ p ∈ s.filter (fun p : ℕ ↦ p.Prime ∧ X < (p : ℝ)),
     ((ArithmeticFunction.vonMangoldt p / Real.sqrt p : ℝ) : ℂ) * (χ p - 1) *
@@ -1675,7 +1670,7 @@ theorem k186_three_prime_arithmetic {n p q r : ℕ} [NeZero n] [NeZero p] [NeZer
     let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
     let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
     let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let K := HighGaussianKernel.k186
+    let K := KernelId.k186
     3 * (squareKernelArithmetic K (1 : DirichletCharacter ℂ 1) X).re +
           (k186SquarePrimeCorrection a X).re +
           (k186SquarePrimeCorrection b X).re +
@@ -1718,7 +1713,7 @@ private theorem k186_square_prime_exact {q : ℕ} (hq : q ≠ 0) (χ : Dirichlet
     (hno : ∀ p ∈ q.primeFactors, X ^ 2 * Real.exp 10 < (p : ℝ) ^ 2) :
     squareKernelArithmetic .k186 χ X - squareKernelArithmetic .k186 (1 : DirichletCharacter ℂ 1) X =
       k186SquarePrimeCorrection χ X := by
-  let K := HighGaussianKernel.k186
+  let K := KernelId.k186
   let s := Finset.Ioc 0 ⌊X ^ 2 * Real.exp 10⌋₊
   let W (m : ℕ) := Analysis.inverseMellin (fun z ↦ K.phaseKernel z ^ 2) 0 ((m : ℝ) / X ^ 2)
   let R := q.primeFactors.filter (fun p : ℕ ↦ X < (p : ℝ) ∧ p ^ 2 ∈ s)
@@ -1864,7 +1859,7 @@ theorem k186_witness_of_prime_corrections :
 
 /-- The real exponential-polynomial profile of the squared high Gaussian
 kernel on its support. The reversed logarithmic coordinate is 10 minus log u. -/
-noncomputable def highGaussianSquareProfile (K : HighGaussianKernel) (u : ℝ) : ℝ :=
+noncomputable def highGaussianSquareProfile (K : KernelId) (u : ℝ) : ℝ :=
   let s := Finset.range (2 * K.degree + 1)
   let k (ij : ℕ × ℕ) := K.logPower ij.1 + K.logPower ij.2 + 1
   (u * Real.exp (-10)) ^ (K.pole : ℝ) *
@@ -1874,8 +1869,7 @@ noncomputable def highGaussianSquareProfile (K : HighGaussianKernel) (u : ℝ) :
 
 /-- The inverse transform is the real profile throughout the support used in
 the finite square-kernel sums. -/
-theorem high_gaussian_square_profile_eq (K : HighGaussianKernel) {u : ℝ} (hu : 0 < u)
-    (ht : u ≤ Real.exp 10) :
+theorem high_gaussian_square_profile_eq (K : KernelId) {u : ℝ} (hu : 0 < u) (ht : u ≤ Real.exp 10) :
     Analysis.inverseMellin (fun z ↦ K.phaseKernel z ^ 2) 0 u =
       (highGaussianSquareProfile K u : ℂ) := by
   rw [high_gaussian_square_inverse_eq K hu ht]
@@ -1888,7 +1882,7 @@ differs from one. Its weight is the real part of the squared inverse profile. -/
 noncomputable def k186PrimeDeficit {u v w : ℕ} (a : DirichletCharacter ℂ u)
     (b : DirichletCharacter ℂ v) (d : DirichletCharacter ℂ w) (X : ℝ) : ℝ :=
   let s := Finset.Ioc 0 ⌊X ^ 2 * Real.exp 10⌋₊
-  let K := HighGaussianKernel.k186
+  let K := KernelId.k186
   ∑ l ∈ s.filter (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ ¬(a l = 1 ∧ b l = 1 ∧ d l = 1)),
     (ArithmeticFunction.vonMangoldt l / Real.sqrt l) *
       (Analysis.inverseMellin (fun z ↦ K.phaseKernel z ^ 2) 0 ((l : ℝ) / X ^ 2)).re
@@ -1932,7 +1926,7 @@ private theorem k186_prime_corrections_eq {n p q r : ℕ} [NeZero p] [NeZero q] 
   let P := s.filter (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ))
   let bad (l : ℕ) := ¬(a l = 1 ∧ b l = 1 ∧ d l = 1)
   let W (l : ℕ) :=
-    Analysis.inverseMellin (fun z ↦ HighGaussianKernel.k186.phaseKernel z ^ 2) 0 ((l : ℝ) / X ^ 2)
+    Analysis.inverseMellin (fun z ↦ KernelId.k186.phaseKernel z ^ 2) 0 ((l : ℝ) / X ^ 2)
   let A (l : ℕ) := ArithmeticFunction.vonMangoldt l / Real.sqrt l
   have hfilter : s.filter (fun l : ℕ ↦ l.Prime ∧ X < (l : ℝ) ∧ bad l) = P.filter bad := by
     ext l
@@ -2031,7 +2025,7 @@ theorem k186_witness_of_centered_deficit
           let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
           let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
           let d := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-          let K := HighGaussianKernel.k186
+          let K := KernelId.k186
           60 ≤ Real.log X →
             ((∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
               k186PrimeDeficit a b d X - (3 / 4) * (K.phaseKernel (1 / 2) ^ 2).re * X ≤
@@ -2086,7 +2080,7 @@ theorem k186_witness_of_deficit_bound
     mul_le_mul_of_nonneg_right k186_square_principal_coeff_gt.le
       (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3 / 4) hX)
   change
-    k186PrimeDeficit a b d X - (3 / 4) * (HighGaussianKernel.k186.phaseKernel (1 / 2) ^ 2).re * X ≤
+    k186PrimeDeficit a b d X - (3 / 4) * (KernelId.k186.phaseKernel (1 / 2) ^ 2).re * X ≤
       (11 / 200 - (26 / 25) * η) * L + (26 / 25) * C₃ * Real.log L ^ 2 - C
   linarith only [hdeficit hpass, hcoef]
 
@@ -2278,7 +2272,7 @@ noncomputable def k186SampleWeight (X : ℝ) (m : ℕ) : ℝ :=
 /-- The rational-coefficient shape of the squared inverse kernel, viewed as a real polynomial
 in the reversed logarithmic coordinate. -/
 noncomputable def k186SamplePoly : Polynomial ℝ :=
-  let K := HighGaussianKernel.k186
+  let K := KernelId.k186
   let s := Finset.range (2 * K.degree + 1)
   ∑ ij ∈ s ×ˢ s,
     let k := K.logPower ij.1 + K.logPower ij.2 + 1
@@ -2297,7 +2291,7 @@ theorem k186_sample_weight_log {X : ℝ} (hX : 0 < X) {m : ℕ} (hm : 0 < m) :
           k186SamplePoly.eval (k186SampleLog X m)) := by
   let u := (m : ℝ) / X ^ 2
   let z := k186SampleLog X m
-  let K := HighGaussianKernel.k186
+  let K := KernelId.k186
   have hm₀ : 0 < (m : ℝ) := Nat.cast_pos.mpr hm
   have hu : 0 < u := div_pos hm₀ (sq_pos_of_pos hX)
   have hlog : Real.log m = Real.log X * 2 + (10 - z) := by
@@ -2316,7 +2310,7 @@ theorem k186_sample_weight_log {X : ℝ} (hX : 0 < X) {m : ℕ} (hm : 0 < m) :
         rw [hlog]; congr 1; ring
       _ = _ := by rw [Real.exp_add, Real.exp_log hX]
   have hrat : (K.pole : ℝ) = 11 / 4 := by
-    norm_num only [K, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+    norm_num only [K, KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
   have he :
     Real.exp (-z * (11 / 4 : ℝ)) / (X * Real.exp (5 - z / 2)) =
       Real.exp (-5) / X * Real.exp (-(9 / 4 : ℝ) * z) := by
@@ -2348,7 +2342,7 @@ noncomputable def k186SampleSlope : Polynomial ℝ :=
 
 /-- Remove the common seventh power of the reversed coordinate from the square profile. -/
 private noncomputable def k186SampleCoreOn (s : Finset ℕ) : Polynomial ℝ :=
-  let K := HighGaussianKernel.k186
+  let K := KernelId.k186
   ∑ ij ∈ s ×ˢ s,
     Polynomial.monomial (80 - ij.1 + (80 - ij.2))
       ((K.expandedCoeff ij.1 : ℝ) * (K.expandedCoeff ij.2 : ℝ) /
@@ -2360,11 +2354,11 @@ private noncomputable abbrev k186SampleCore : Polynomial ℝ :=
 
 /-- The inverse-square profile vanishes to order at least seven at the edge of the support. -/
 private theorem k186_sample_poly_factor : k186SamplePoly = Polynomial.X ^ 7 * k186SampleCore := by
-  simp only [k186SamplePoly, k186SampleCore, k186SampleCoreOn, HighGaussianKernel.degree,
-    Nat.reduceMul, Nat.reduceAdd, Finset.mul_sum, Polynomial.X_pow_mul_monomial]
+  simp only [k186SamplePoly, k186SampleCore, k186SampleCoreOn, KernelId.degree, Nat.reduceMul,
+    Nat.reduceAdd, Finset.mul_sum, Polynomial.X_pow_mul_monomial]
   apply Finset.sum_congr rfl
   intro ij _
-  let K := HighGaussianKernel.k186
+  let K := KernelId.k186
   let c :=
     (K.expandedCoeff ij.1 : ℝ) * (K.expandedCoeff ij.2 : ℝ) /
       (K.logPower ij.1 + K.logPower ij.2 + 1).factorial
@@ -2381,8 +2375,8 @@ private theorem k186_sample_core_on_pos (s : Finset ℕ) (hs : ∀ i ∈ s, i �
     0 < (k186SampleCoreOn s).eval 0 := by
   simp only [k186SampleCoreOn, Polynomial.eval_finsetSum, Polynomial.eval_monomial]
   rw [Finset.sum_eq_single ((80, 80) : ℕ × ℕ)]
-  · have hrat : 0 < HighGaussianKernel.k186.expandedCoeffRat 80 := by decide +kernel
-    have h : 0 < (HighGaussianKernel.k186.expandedCoeff 80 : ℝ) := by
+  · have hrat : 0 < KernelId.k186.expandedCoeffRat 80 := by decide +kernel
+    have h : 0 < (KernelId.k186.expandedCoeff 80 : ℝ) := by
       rw [high_expanded_coeff_rat]
       exact Rat.cast_pos.mpr hrat
     simp only [Nat.sub_self, add_zero, pow_zero, mul_one]
@@ -2931,13 +2925,13 @@ theorem k186_signed_curvature_eq :
 
 /-- The zero-frequency value of K186, evaluated by the rational pole components. -/
 def k186PhaseZeroRat : ℚ :=
-  let K := HighGaussianKernel.k186
+  let K := KernelId.k186
   let row := K.expandedCoeffRow
   ∑ j ∈ Finset.range (2 * K.degree + 1), row[j]?.getD 0 / K.pole ^ (K.logPower j + 1)
 
 /-- The finite rational evaluation equals the kernel value at zero. -/
-theorem k186_phase_zero_eq : HighGaussianKernel.k186.phaseKernel 0 = (k186PhaseZeroRat : ℂ) := by
-  unfold HighGaussianKernel.phaseKernel k186PhaseZeroRat
+theorem k186_phase_zero_eq : KernelId.k186.phaseKernel 0 = (k186PhaseZeroRat : ℂ) := by
+  unfold KernelId.phaseKernel k186PhaseZeroRat
   push_cast
   apply Finset.sum_congr rfl
   intro j hj
@@ -2949,7 +2943,7 @@ sampling polynomial at the K186 pole. The factorials cancel termwise. -/
 theorem k186_sample_moment_eq :
     (∫ z in Set.Ioi (0 : ℝ), k186SamplePoly.eval z * Real.exp (-(11 / 4 : ℝ) * z)) =
       (k186PhaseZeroRat : ℝ) ^ 2 := by
-  let K := HighGaussianKernel.k186
+  let K := KernelId.k186
   let s := Finset.range (2 * K.degree + 1)
   let k := fun ij : ℕ × ℕ ↦ K.logPower ij.1 + K.logPower ij.2 + 1
   let c := fun ij : ℕ × ℕ ↦
@@ -2979,7 +2973,7 @@ theorem k186_sample_moment_eq :
       rw [high_expanded_row_get _ (Finset.mem_range.mp hi),
         high_expanded_row_get _ (Finset.mem_range.mp hj)]
       simp only [← high_expanded_coeff_rat]
-      dsimp only [c, HighGaussianKernel.pole, K]
+      dsimp only [c, KernelId.pole, K]
       simp only [Rat.cast_div, Rat.cast_ofNat]
       rw [hpow, pow_add]
       have hf : ((k (i, j)).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)

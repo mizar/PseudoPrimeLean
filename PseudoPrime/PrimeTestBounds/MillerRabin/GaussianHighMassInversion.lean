@@ -73,7 +73,7 @@ private theorem integrable_vertical_pair {d e : ℝ} (hd : 0 < d) (he : 0 < e) (
         (hB t) (hs t).le (pow_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _)) _)
 
 /-- The high Gaussian absolute mass is integrable on each vertical line between its two poles. -/
-public theorem high_gaussian_mass_vertical (K : HighGaussianKernel) {c : ℝ} (hl : -(K.pole : ℝ) < c)
+public theorem high_gaussian_mass_vertical (K : KernelId) {c : ℝ} (hl : -(K.pole : ℝ) < c)
     (hr : c < (K.pole : ℝ)) : Complex.VerticalIntegrable K.massExtension c := by
   have hre (t : ℝ) : ((c : ℂ) + (t : ℂ) * Complex.I).re = c := by
     simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
@@ -111,8 +111,8 @@ public theorem high_gaussian_mass_vertical (K : HighGaussianKernel) {c : ℝ} (h
 
 /-- Pointwise Mellin inversion of the signed high Gaussian mass profile
 holds throughout the open strip between the two poles. -/
-public theorem high_gaussian_mass_inversion (K : HighGaussianKernel) {c u : ℝ}
-    (hl : -(K.pole : ℝ) < c) (hr : c < (K.pole : ℝ)) (hu : 0 < u) :
+public theorem high_gaussian_mass_inversion (K : KernelId) {c u : ℝ} (hl : -(K.pole : ℝ) < c)
+    (hr : c < (K.pole : ℝ)) (hu : 0 < u) :
     Analysis.inverseMellin K.massExtension c u = (K.massProfile u : ℂ) := by
   let f := fun v : ℝ ↦ (K.massProfile v : ℂ)
   have hre (t : ℝ) : ((c : ℂ) + (t : ℂ) * Complex.I).re = c := by
@@ -142,7 +142,7 @@ public theorem high_gaussian_mass_inversion (K : HighGaussianKernel) {c u : ℝ}
 
 /-- At positive arguments, the signed Mellin profile is the reciprocal
 Fourier mass profile evaluated at the absolute logarithm. -/
-public theorem high_gaussian_mass_profile_log (K : HighGaussianKernel) {u : ℝ} (hu : 0 < u) :
+public theorem high_gaussian_mass_profile_log (K : KernelId) {u : ℝ} (hu : 0 < u) :
     K.massProfile u =
       1 / 2 * Real.exp (-(K.pole : ℝ) * |Real.log u|) *
         (highGaussianMassPolynomial K).eval₂ (Rat.castHom ℝ) |Real.log u| := by
@@ -166,8 +166,7 @@ public theorem high_gaussian_mass_profile_log (K : HighGaussianKernel) {u : ℝ}
       hπ
 
 /-- The value of the Mellin profile at its central argument is the conductor coefficient. -/
-public theorem high_gaussian_mass_profile_one (K : HighGaussianKernel) :
-    K.massProfile 1 = 3 / 16 := by
+public theorem high_gaussian_mass_profile_one (K : KernelId) : K.massProfile 1 = 3 / 16 := by
   rw [high_gaussian_mass_profile_log K zero_lt_one]
   simp only [Real.log_one, abs_zero, mul_zero, Real.exp_zero, mul_one,
     high_gaussian_mass_polynomial_zero]

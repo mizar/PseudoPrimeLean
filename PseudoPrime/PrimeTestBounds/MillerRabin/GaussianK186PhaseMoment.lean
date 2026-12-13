@@ -18,15 +18,15 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The absolute kernel on the height axis, expressed by its rational mass. -/
-private noncomputable def heightMass (K : HighGaussianKernel) (t : ℝ) : ℝ :=
+private noncomputable def heightMass (K : KernelId) (t : ℝ) : ℝ :=
   (K.massExtension (Complex.I * (t : ℂ))).re
 
 /-- The squared norm of the compact circle polynomial is continuous in its angle. -/
-private theorem circle_signal_cont (K : HighGaussianKernel) :
+private theorem circle_signal_cont (K : KernelId) :
     Continuous (fun θ : ℝ ↦ ‖K.circlePoly (Complex.exp (2 * (θ : ℂ) * Complex.I))‖ ^ 2) := by
   have hu : Continuous (fun θ : ℝ ↦ 2 * (θ : ℂ) * Complex.I) :=
     (continuous_const.mul Complex.continuous_ofReal).mul continuous_const
-  unfold HighGaussianKernel.circlePoly
+  unfold KernelId.circlePoly
   exact
     (continuous_finsetSum _
           (fun i _ ↦ continuous_const.mul ((Complex.continuous_exp.comp hu).pow i))).norm.pow
@@ -34,7 +34,7 @@ private theorem circle_signal_cont (K : HighGaussianKernel) :
 
 /-- The cotangent substitution changes the second height moment's angular
 weight from sine squared to cosine squared. -/
-private theorem second_mass_angle (K : HighGaussianKernel) :
+private theorem second_mass_angle (K : KernelId) :
     MeasureTheory.Integrable (fun t : ℝ ↦ t ^ 2 * heightMass K t) ∧
       (∫ t : ℝ, t ^ 2 * heightMass K t) =
         ∫ θ in Set.Ioo (0 : ℝ) Real.pi,
@@ -134,7 +134,7 @@ private theorem angle_norm_integral (N : ℕ) (c : ℕ → ℝ) :
 
 /-- The cosine-square angular Gram value has positive adjacent coefficient
 products, obtained by subtracting the sine-square value from the unweighted one. -/
-private theorem cos_gram (K : HighGaussianKernel) :
+private theorem cos_gram (K : KernelId) :
     (∫ θ in (0 : ℝ)..Real.pi,
         Real.cos θ ^ 2 * ‖K.circlePoly (Complex.exp (2 * (θ : ℂ) * Complex.I))‖ ^ 2) =
       Real.pi / 2 *
@@ -164,9 +164,8 @@ private theorem cos_gram (K : HighGaussianKernel) :
 /-- The second height moment of the K186 absolute mass is at most `π/6`.
 The exact rational factor is computed from the existing compact coefficient row. -/
 public theorem k186_mass_second_moment_le :
-    (∫ t : ℝ, t ^ 2 * (HighGaussianKernel.k186.massExtension (Complex.I * (t : ℂ))).re) ≤
-      Real.pi / 6 := by
-  let K := HighGaussianKernel.k186
+    (∫ t : ℝ, t ^ 2 * (KernelId.k186.massExtension (Complex.I * (t : ℂ))).re) ≤ Real.pi / 6 := by
+  let K := KernelId.k186
   change (∫ t : ℝ, t ^ 2 * heightMass K t) ≤ _
   rw [(second_mass_angle K).2, MeasureTheory.integral_Ioc_eq_integral_Ioo.symm, ←
     intervalIntegral.integral_of_le Real.pi_pos.le]
@@ -200,9 +199,8 @@ public theorem k186_mass_second_moment_le :
 mass available to a symmetric relative-phase window away from the origin. -/
 public theorem k186_mass_band_integral_le {A : ℝ} (hA : 0 < A) {s : Set ℝ} (hs : MeasurableSet s)
     (hband : ∀ t ∈ s, A ≤ |t|) :
-    (∫ t in s, (HighGaussianKernel.k186.massExtension (Complex.I * (t : ℂ))).re) ≤
-      Real.pi / (6 * A ^ 2) := by
-  let K := HighGaussianKernel.k186
+    (∫ t in s, (KernelId.k186.massExtension (Complex.I * (t : ℂ))).re) ≤ Real.pi / (6 * A ^ 2) := by
+  let K := KernelId.k186
   have hn (t : ℝ) : 0 ≤ heightMass K t := by
     rw [heightMass, high_gaussian_mass_extension_line, Complex.ofReal_re]
     exact norm_nonneg _
@@ -242,10 +240,9 @@ absolute kernel bounds the full-height credit by `π * a² / 48` for
 phase difference `a * t` at height `t`. -/
 public theorem k186_full_phase_integral_le (a : ℝ) :
     (∫ t : ℝ,
-        (1 - |Real.cos (a * t / 2)|) *
-          (HighGaussianKernel.k186.massExtension (Complex.I * (t : ℂ))).re) ≤
+        (1 - |Real.cos (a * t / 2)|) * (KernelId.k186.massExtension (Complex.I * (t : ℂ))).re) ≤
       Real.pi * a ^ 2 / 48 := by
-  let K := HighGaussianKernel.k186
+  let K := KernelId.k186
   have hn (t : ℝ) : 0 ≤ heightMass K t := by
     rw [heightMass, high_gaussian_mass_extension_line, Complex.ofReal_re]
     exact norm_nonneg _

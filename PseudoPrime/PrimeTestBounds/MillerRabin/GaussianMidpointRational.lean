@@ -35,14 +35,14 @@ private theorem midpoint_pole_val (a t : ℚ) :
       Complex.I_re, Complex.I_im, Complex.ofReal_re, zero_mul, one_mul, zero_add]
 
 /-- The part of the compact square independent of the unit phase. -/
-public def highMidpointSquareRat (K : HighGaussianKernel) (t : ℚ) : Analysis.RatComplex :=
+public def highMidpointSquareRat (K : KernelId) (t : ℚ) : Analysis.RatComplex :=
   let z := midpointPole K.pole t
   let u := (Analysis.RatComplex.real 1).add ((Analysis.RatComplex.real (-(2 * K.pole))).mul z)
   let q := (z.mul z).mul (Analysis.RatComplex.horner (compactWeightRat K) u (K.degree + 1))
   (Analysis.RatComplex.real K.normalization).mul (q.mul q)
 
 /-- Multiplying the rational compact square by its phase gives the square kernel. -/
-public theorem high_midpoint_square_val (K : HighGaussianKernel) (t : ℚ) :
+public theorem high_midpoint_square_val (K : KernelId) (t : ℚ) :
     highHeightKernel K (t : ℝ) =
       Complex.exp (5 * Complex.I * ((t : ℝ) : ℂ)) * (highMidpointSquareRat K t).val := by
   let z := midpointPole K.pole t
@@ -70,7 +70,7 @@ public theorem high_midpoint_square_val (K : HighGaussianKernel) (t : ℚ) :
   ring
 
 /-- The array stores the translated centered coefficients once for all rational midpoints. -/
-private def midpointCenteredRow (K : HighGaussianKernel) : Array ℚ :=
+private def midpointCenteredRow (K : KernelId) : Array ℚ :=
   let n := 2 * K.degree + 3
   let compact := headCoeffCache (2 * K.degree + 1) (headCompactCoeff K)
   let profile := headCoeffCache (n + 2) (highProfileFrom K compact)
@@ -78,8 +78,7 @@ private def midpointCenteredRow (K : HighGaussianKernel) : Array ℚ :=
     Nat.fast_choose
 
 /-- Evaluating the padded row gives the real grouped coefficient at every stored index. -/
-private theorem midpoint_centered_coeff_val (K : HighGaussianKernel) (j : ℕ)
-    (hj : j < 2 * K.degree + 3 + 1) :
+private theorem midpoint_centered_coeff_val (K : KernelId) (j : ℕ) (hj : j < 2 * K.degree + 3 + 1) :
     ((midpointCenteredRow K)[j]?.getD 0 : ℝ) =
       principalMomentCoeff (highCenteredProfile K) 5 j := by
   let n := 2 * K.degree + 3
@@ -110,7 +109,7 @@ private theorem midpoint_centered_coeff_val (K : HighGaussianKernel) (j : ℕ)
   rw [Polynomial.coeff_eq_zero_of_natDegree_lt hk', zero_mul]
 
 /-- Prepare the translated moment coefficients, including factorials, once per kernel. -/
-private def midpointMomentCoeffs (K : HighGaussianKernel) : Array ℚ :=
+private def midpointMomentCoeffs (K : KernelId) : Array ℚ :=
   let row := midpointCenteredRow K
   Array.ofFn fun j : Fin (2 * K.degree + 3 + 1) ↦ row[j.val]?.getD 0 * (j.val.factorial : ℚ)
 
@@ -142,34 +141,34 @@ private theorem horner_accum_eq (c : ℕ → ℚ) (z : Analysis.RatComplex) (n i
     simp only [Nat.add_assoc, Nat.add_comm 1, Nat.add_zero]
 
 /-- Two integer numerators over one natural denominator for complex Horner evaluation. -/
-private structure HornerFraction where
+private structure GaussRat where
   re : ℤ
   im : ℤ
   den : ℕ
 
 /-- Normalize the two coordinates only when reading the final accumulator. -/
-private def HornerFraction.value (a : HornerFraction) : Analysis.RatComplex :=
+private def GaussRat.value (a : GaussRat) : Analysis.RatComplex :=
   ⟨(a.re : ℚ) / a.den, (a.im : ℚ) / a.den⟩
 
 /-- Form the common-denominator representation of the complex argument. -/
-private def hornerFraction (z : Analysis.RatComplex) : HornerFraction :=
+private def hornerFraction (z : Analysis.RatComplex) : GaussRat :=
   ⟨z.re.num * (z.im.den : ℤ), z.im.num * (z.re.den : ℤ), z.re.den * z.im.den⟩
 
 /-- Each Horner step uses integer products and additions before any rational normalization. -/
-private def hornerFractionStep (q : ℚ) (z a : HornerFraction) : HornerFraction :=
+private def hornerFractionStep (q : ℚ) (z a : GaussRat) : GaussRat :=
   ⟨(z.re * a.re - z.im * a.im) * (q.den : ℤ) + q.num * (z.den : ℤ) * (a.den : ℤ),
     (z.re * a.im + z.im * a.re) * (q.den : ℤ), z.den * a.den * q.den⟩
 
 /-- The integer update represents the usual complex Horner step. -/
-private theorem horner_fraction_step_value (q : ℚ) (z a : HornerFraction) (hz : z.den ≠ 0)
+private theorem horner_fraction_step_value (q : ℚ) (z a : GaussRat) (hz : z.den ≠ 0)
     (ha : a.den ≠ 0) :
     (hornerFractionStep q z a).value = (Analysis.RatComplex.real q).add (z.value.mul a.value) := by
   have hz' : (z.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hz
   have ha' : (a.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr ha
   have hq' : (q.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr q.den_nz
-  simp only [hornerFractionStep, HornerFraction.value, Analysis.RatComplex.add,
-    Analysis.RatComplex.real, Analysis.RatComplex.mul, Int.cast_add, Int.cast_sub, Int.cast_mul,
-    Int.cast_natCast, Nat.cast_mul, zero_add, Analysis.RatComplex.mk.injEq]
+  simp only [hornerFractionStep, GaussRat.value, Analysis.RatComplex.add, Analysis.RatComplex.real,
+    Analysis.RatComplex.mul, Int.cast_add, Int.cast_sub, Int.cast_mul, Int.cast_natCast,
+    Nat.cast_mul, zero_add, Analysis.RatComplex.mk.injEq]
   constructor
   · conv_rhs => rw [← q.num_div_den]
     field_simp (disch :=
@@ -193,7 +192,7 @@ private theorem horner_fraction_value (z : Analysis.RatComplex) : (hornerFractio
   cases z with
   | mk x
     y =>
-    simp only [hornerFraction, HornerFraction.value, Int.cast_mul, Int.cast_natCast, Nat.cast_mul,
+    simp only [hornerFraction, GaussRat.value, Int.cast_mul, Int.cast_natCast, Nat.cast_mul,
       Analysis.RatComplex.mk.injEq]
     have hx : (x.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr x.den_nz
     have hy : (y.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr y.den_nz
@@ -204,13 +203,13 @@ private theorem horner_fraction_value (z : Analysis.RatComplex) : (hornerFractio
       exact y.num_div_den
 
 /-- Traverse the coefficients backwards, keeping both accumulators as integers. -/
-private def hornerInteger (c : ℕ → ℚ) (z : HornerFraction) : ℕ → ℕ → HornerFraction → HornerFraction
+private def hornerInteger (c : ℕ → ℚ) (z : GaussRat) : ℕ → ℕ → GaussRat → GaussRat
   | 0, _, a => a
   | n + 1, i, a => hornerInteger c z n i (hornerFractionStep (c (i + n)) z a)
 
 /-- The backwards integer loop has the same value as the rational loop. -/
-private theorem horner_integer_value (c : ℕ → ℚ) (z : HornerFraction) (hz : z.den ≠ 0) (n i : ℕ)
-    (a : HornerFraction) (ha : a.den ≠ 0) :
+private theorem horner_integer_value (c : ℕ → ℚ) (z : GaussRat) (hz : z.den ≠ 0) (n i : ℕ)
+    (a : GaussRat) (ha : a.den ≠ 0) :
     (hornerInteger c z n i a).value = hornerAccum c z.value n i a.value := by
   induction n generalizing a with
   | zero => rfl
@@ -228,65 +227,63 @@ private theorem horner_integer_eq (c : ℕ → ℚ) (z : Analysis.RatComplex) (n
     hornerIntegerValue c z n = Analysis.RatComplex.horner c z n := by
   rw [hornerIntegerValue, horner_integer_value _ _ (horner_fraction_den z) _ _ _ Nat.one_ne_zero,
     horner_fraction_value]
-  have hzero : (HornerFraction.mk 0 0 1).value = Analysis.RatComplex.real 0 := by
-    simp only [HornerFraction.value, Analysis.RatComplex.real, Int.cast_zero, zero_div]
+  have hzero : (GaussRat.mk 0 0 1).value = Analysis.RatComplex.real 0 := by
+    simp only [GaussRat.value, Analysis.RatComplex.real, Int.cast_zero, zero_div]
   rw [hzero, horner_accum_eq]
   simp only [Nat.zero_add]
 
 /-- Evaluate the centered moment from prepared coefficients and rational reciprocals. -/
-private def midpointMomentWith (K : HighGaussianKernel) (coeffs : Array ℚ) (t : ℚ) :
-    Analysis.RatComplex :=
+private def midpointMomentWith (K : KernelId) (coeffs : Array ℚ) (t : ℚ) : Analysis.RatComplex :=
   let z := midpointPole K.pole t
   let r := midpointPole (1 / 2) t
   let H := hornerIntegerValue (fun j ↦ coeffs[j]?.getD 0) z (2 * K.degree + 3 + 1)
   (H.mul z).mul r
 
 /-- Multiply two common-denominator complex numbers without reducing either coordinate. -/
-private def HornerFraction.mul (a b : HornerFraction) : HornerFraction :=
+private def GaussRat.mul (a b : GaussRat) : GaussRat :=
   ⟨a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re, a.den * b.den⟩
 
 /-- Multiplication of the integer representations gives the rational complex product. -/
-private theorem horner_fraction_mul_value (a b : HornerFraction) :
+private theorem horner_fraction_mul_value (a b : GaussRat) :
     (a.mul b).value = a.value.mul b.value := by
-  simp only [HornerFraction.mul, HornerFraction.value, Analysis.RatComplex.mul, Int.cast_mul,
-    Int.cast_sub, Int.cast_add, Nat.cast_mul, div_mul_div_comm, ← sub_div, ← add_div]
+  simp only [GaussRat.mul, GaussRat.value, Analysis.RatComplex.mul, Int.cast_mul, Int.cast_sub,
+    Int.cast_add, Nat.cast_mul, div_mul_div_comm, ← sub_div, ← add_div]
 
 /-- The integer representation of the midpoint moment keeps a common denominator throughout. -/
-private def midpointMomentFraction (K : HighGaussianKernel) (coeffs : Array ℚ) (t : ℚ) :
-    HornerFraction :=
+private def midpointMomentFraction (K : KernelId) (coeffs : Array ℚ) (t : ℚ) : GaussRat :=
   let z := hornerFraction (midpointPole K.pole t)
   let r := hornerFraction (midpointPole (1 / 2) t)
   let H := hornerInteger (fun j ↦ coeffs[j]?.getD 0) z (2 * K.degree + 3 + 1) 0 ⟨0, 0, 1⟩
   (H.mul z).mul r
 
 /-- Reading the integer representation recovers the existing rational midpoint moment. -/
-private theorem midpoint_moment_fraction_value (K : HighGaussianKernel) (coeffs : Array ℚ) (t : ℚ) :
+private theorem midpoint_moment_fraction_value (K : KernelId) (coeffs : Array ℚ) (t : ℚ) :
     (midpointMomentFraction K coeffs t).value = midpointMomentWith K coeffs t := by
   simp only [midpointMomentFraction, midpointMomentWith, horner_fraction_mul_value,
     hornerIntegerValue, horner_fraction_value]
 
 /-- Add two common-denominator complex numbers without reducing either coordinate. -/
-private def HornerFraction.add (a b : HornerFraction) : HornerFraction :=
+private def GaussRat.add (a b : GaussRat) : GaussRat :=
   ⟨a.re * (b.den : ℤ) + b.re * (a.den : ℤ), a.im * (b.den : ℤ) + b.im * (a.den : ℤ), a.den * b.den⟩
 
 /-- The integer addition represents the rational complex addition for nonzero denominators. -/
-private theorem horner_fraction_add_value (a b : HornerFraction) (ha : a.den ≠ 0) (hb : b.den ≠ 0) :
+private theorem horner_fraction_add_value (a b : GaussRat) (ha : a.den ≠ 0) (hb : b.den ≠ 0) :
     (a.add b).value = a.value.add b.value := by
-  simp only [HornerFraction.add, HornerFraction.value, Analysis.RatComplex.add, Int.cast_mul,
-    Int.cast_add, Int.cast_natCast, Nat.cast_mul]
+  simp only [GaussRat.add, GaussRat.value, Analysis.RatComplex.add, Int.cast_mul, Int.cast_add,
+    Int.cast_natCast, Nat.cast_mul]
   rw [div_add_div _ _ (Nat.cast_ne_zero.mpr ha) (Nat.cast_ne_zero.mpr hb),
     div_add_div _ _ (Nat.cast_ne_zero.mpr ha) (Nat.cast_ne_zero.mpr hb)]
   rw [mul_comm (b.re : ℚ), mul_comm (b.im : ℚ)]
 
 /-- Nonzero denominators are preserved across the backwards integer loop. -/
-private theorem horner_integer_den (c : ℕ → ℚ) (z : HornerFraction) (hz : z.den ≠ 0) (n i : ℕ)
-    (a : HornerFraction) (ha : a.den ≠ 0) : (hornerInteger c z n i a).den ≠ 0 := by
+private theorem horner_integer_den (c : ℕ → ℚ) (z : GaussRat) (hz : z.den ≠ 0) (n i : ℕ)
+    (a : GaussRat) (ha : a.den ≠ 0) : (hornerInteger c z n i a).den ≠ 0 := by
   induction n generalizing a with
   | zero => exact ha
   | succ n ih => exact ih _ (Nat.mul_ne_zero (Nat.mul_ne_zero hz ha) (c _).den_nz)
 
 /-- The exact midpoint moment has a nonzero common denominator. -/
-private theorem midpoint_moment_fraction_den (K : HighGaussianKernel) (coeffs : Array ℚ) (t : ℚ) :
+private theorem midpoint_moment_fraction_den (K : KernelId) (coeffs : Array ℚ) (t : ℚ) :
     (midpointMomentFraction K coeffs t).den ≠ 0 := by
   exact
     Nat.mul_ne_zero
@@ -295,11 +292,11 @@ private theorem midpoint_moment_fraction_den (K : HighGaussianKernel) (coeffs : 
       (horner_fraction_den _)
 
 /-- At a rational height evaluate the centered moment divided by the critical pole. -/
-public def highMidpointMomentRat (K : HighGaussianKernel) (t : ℚ) : Analysis.RatComplex :=
+public def highMidpointMomentRat (K : KernelId) (t : ℚ) : Analysis.RatComplex :=
   midpointMomentWith K (midpointMomentCoeffs K) t
 
 /-- The rational midpoint moment is exactly the corresponding complex quotient. -/
-public theorem high_midpoint_moment_val (K : HighGaussianKernel) (t : ℚ) :
+public theorem high_midpoint_moment_val (K : KernelId) (t : ℚ) :
     (highMidpointMomentRat K t).val =
       complexLogPolyMoment (highCenteredProfile K) 5 (Complex.I * (t : ℂ) + (K.pole : ℂ)) /
         (1 / 2 + Complex.I * (t : ℂ)) := by
@@ -348,7 +345,7 @@ public theorem high_midpoint_moment_val (K : HighGaussianKernel) (t : ℚ) :
   ring_nf
 
 /-- At rational heights, only the unit phase and the real exponential remain to be enclosed. -/
-public theorem high_midpoint_rat_parts (K : HighGaussianKernel) (t : ℚ) :
+public theorem high_midpoint_rat_parts (K : KernelId) (t : ℚ) :
     highPrincipalMultiplier K (t : ℝ) =
       Complex.exp (5 * Complex.I * (t : ℂ)) * (highMidpointSquareRat K t).val +
         4 * Complex.exp (-(5 * (K.pole : ℂ))) * (highMidpointMomentRat K t).val := by
@@ -356,8 +353,8 @@ public theorem high_midpoint_rat_parts (K : HighGaussianKernel) (t : ℚ) :
   simp only [Complex.ofReal_ratCast, highCenteredProfile]
 
 /-- The midpoint error adds the two exponential enclosure errors after algebraic combination. -/
-public theorem high_midpoint_enclosure (K : HighGaussianKernel) (t q : ℚ) (p : Analysis.RatComplex)
-    {δ ε : ℝ} (hp : ‖Complex.exp (5 * Complex.I * (t : ℂ)) - p.val‖ ≤ δ)
+public theorem high_midpoint_enclosure (K : KernelId) (t q : ℚ) (p : Analysis.RatComplex) {δ ε : ℝ}
+    (hp : ‖Complex.exp (5 * Complex.I * (t : ℂ)) - p.val‖ ≤ δ)
     (he : |Real.exp (-(5 * (K.pole : ℝ))) - (q : ℝ)| ≤ ε) :
     let A := highMidpointSquareRat K t
     let B := highMidpointMomentRat K t

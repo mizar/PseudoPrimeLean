@@ -22,7 +22,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The high Gaussian zero summand combines the shifted poles with their signed
 numerator coefficients before taking the absolute value. -/
-public noncomputable def HighGaussianKernel.zeroTerm (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public noncomputable def KernelId.zeroTerm (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (x : ℝ) (ρ : ℂ) : ℂ :=
   ∑ j ∈ Finset.range (2 * K.degree + 1),
     (K.expandedCoeff j : ℂ) *
@@ -32,19 +32,19 @@ public noncomputable def HighGaussianKernel.zeroTerm (K : HighGaussianKernel) {q
         χ x ρ
 
 /-- Evaluate the signed high Gaussian kernel before the cutoff oscillation. -/
-public noncomputable def HighGaussianKernel.phaseKernel (K : HighGaussianKernel) (z : ℂ) : ℂ :=
+public noncomputable def KernelId.phaseKernel (K : KernelId) (z : ℂ) : ℂ :=
   ∑ j ∈ Finset.range (2 * K.degree + 1),
     (K.expandedCoeff j : ℂ) * Complex.exp (5 * z) / (z + (K.pole : ℂ)) ^ (K.logPower j + 1)
 
 /-- Each zero term is the phase kernel times its completed-L multiplicity
 and the cutoff oscillation at its ordinate. -/
-public theorem high_gaussian_zero_term_eq (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem high_gaussian_zero_term_eq (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (x : ℝ) (ρ : ℂ) :
     let z := Complex.I * (ρ.im : ℂ)
     K.zeroTerm χ x ρ =
       (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℂ) * K.phaseKernel z *
         (x : ℂ) ^ z := by
-  unfold HighGaussianKernel.phaseKernel HighGaussianKernel.zeroTerm
+  unfold KernelId.phaseKernel KernelId.zeroTerm
   simp only [LLS.PaperStatements.MellinKernel.oscillatingZeroTerm,
     LLS.PaperStatements.MellinKernel.kernelZeroTerm]
   let d := (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℂ)
@@ -68,7 +68,7 @@ public theorem high_gaussian_zero_term_eq (K : HighGaussianKernel) {q : ℕ} [Ne
 
 /-- At positive cutoff the absolute value of the combined shifted-pole zero
 summand is the rational mass times the nonnegative completed-L multiplicity. -/
-public theorem high_gaussian_zero_term_norm (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem high_gaussian_zero_term_norm (K : KernelId) {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hne : χ ≠ 1) {x : ℝ} (hx : 0 < x) (ρ : ℂ) :
     ‖K.zeroTerm χ x ρ‖ =
       (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
@@ -86,13 +86,13 @@ public theorem high_gaussian_zero_term_norm (K : HighGaussianKernel) {q : ℕ} [
 
 /-- Divide the square of the signed kernel by its absolute-mass continuation.
 On the imaginary axis this doubles the phase while keeping the mass. -/
-public noncomputable def HighGaussianKernel.secondKernel (K : HighGaussianKernel) (z : ℂ) : ℂ :=
+public noncomputable def KernelId.secondKernel (K : KernelId) (z : ℂ) : ℂ :=
   K.phaseKernel z ^ 2 / K.massExtension z
 
 /-- Away from the shifted poles and polynomial zeros, cancel the common factors
 in the second harmonic. The remaining polynomial denominator is the reflected one. -/
-public theorem secondKernel_eq_reflect (K : HighGaussianKernel) {z : ℂ}
-    (hplus : z + (K.pole : ℂ) ≠ 0) (hminus : -z + (K.pole : ℂ) ≠ 0) (hn : (K.normalization : ℂ) ≠ 0)
+public theorem secondKernel_eq_reflect (K : KernelId) {z : ℂ} (hplus : z + (K.pole : ℂ) ≠ 0)
+    (hminus : -z + (K.pole : ℂ) ≠ 0) (hn : (K.normalization : ℂ) ≠ 0)
     (hpos : K.polynomial.eval₂ (Rat.castHom ℂ) (z + (K.pole : ℂ)) ≠ 0)
     (hneg : K.polynomial.eval₂ (Rat.castHom ℂ) (-z + (K.pole : ℂ)) ≠ 0) :
     K.secondKernel z =
@@ -107,8 +107,8 @@ public theorem secondKernel_eq_reflect (K : HighGaussianKernel) {z : ℂ}
     congr 1
     ring
   have hd : 2 * K.degree + 4 = 2 * (K.degree + 2) := by ring
-  unfold HighGaussianKernel.secondKernel HighGaussianKernel.phaseKernel
-  rw [high_gaussian_kernel_sum K hplus, HighGaussianKernel.massExtension]
+  unfold KernelId.secondKernel KernelId.phaseKernel
+  rw [high_gaussian_kernel_sum K hplus, KernelId.massExtension]
   dsimp only
   rw [show
       (normSqPolynomial K.pole K.polynomial).eval₂ (Rat.castHom ℂ) ((K.pole : ℂ) ^ 2 - z ^ 2) = _
@@ -121,8 +121,8 @@ public theorem secondKernel_eq_reflect (K : HighGaussianKernel) {z : ℂ}
 shifted factors nonzero, the doubled phase kernel diverges in norm along the
 punctured neighborhood. The isolated zero gives a denominator tending to zero
 through nonzero values while the numerator tends to a nonzero limit. -/
-public theorem secondKernel_norm_tendsto_atTop (K : HighGaussianKernel) {z : ℂ}
-    (hplus : z + (K.pole : ℂ) ≠ 0) (hminus : -z + (K.pole : ℂ) ≠ 0)
+public theorem secondKernel_norm_tendsto_atTop (K : KernelId) {z : ℂ} (hplus : z + (K.pole : ℂ) ≠ 0)
+    (hminus : -z + (K.pole : ℂ) ≠ 0)
     (hpos : K.polynomial.eval₂ (Rat.castHom ℂ) (z + (K.pole : ℂ)) ≠ 0)
     (hneg : K.polynomial.eval₂ (Rat.castHom ℂ) (-z + (K.pole : ℂ)) = 0) :
     Filter.Tendsto (fun w ↦ ‖K.secondKernel w‖) (nhdsWithin z ({z}ᶜ)) Filter.atTop := by
@@ -195,10 +195,9 @@ public theorem secondKernel_norm_tendsto_atTop (K : HighGaussianKernel) {z : ℂ
 strip prevents the norm of the doubled kernel from being bounded near that point,
 provided the opposite numerator is nonzero. The shifted poles lie outside this strip. -/
 public theorem k186_secondKernel_norm_tendsto_atTop {z : ℂ} (hlo : 0 < z.re) (hhi : z.re < 1 / 2)
-    (hpos : HighGaussianKernel.k186.polynomial.eval₂ (Rat.castHom ℂ) (z + 11 / 4) ≠ 0)
-    (hneg : HighGaussianKernel.k186.polynomial.eval₂ (Rat.castHom ℂ) (-z + 11 / 4) = 0) :
-    Filter.Tendsto (fun w ↦ ‖HighGaussianKernel.k186.secondKernel w‖) (nhdsWithin z ({z}ᶜ))
-      Filter.atTop := by
+    (hpos : KernelId.k186.polynomial.eval₂ (Rat.castHom ℂ) (z + 11 / 4) ≠ 0)
+    (hneg : KernelId.k186.polynomial.eval₂ (Rat.castHom ℂ) (-z + 11 / 4) = 0) :
+    Filter.Tendsto (fun w ↦ ‖KernelId.k186.secondKernel w‖) (nhdsWithin z ({z}ᶜ)) Filter.atTop := by
   have hcast : (11 / 4 : ℂ) = ((11 / 4 : ℝ) : ℂ) := by
     rw [Complex.ofReal_div, Complex.ofReal_ofNat, Complex.ofReal_ofNat]
   have hplus : z + (11 / 4 : ℂ) ≠ 0 := by
@@ -211,23 +210,22 @@ public theorem k186_secondKernel_norm_tendsto_atTop {z : ℂ} (hlo : 0 < z.re) (
     have hr := congrArg Complex.re h
     rw [hcast, Complex.add_re, Complex.neg_re, Complex.ofReal_re, Complex.zero_re] at hr
     linarith only [hr, hhi]
-  apply secondKernel_norm_tendsto_atTop HighGaussianKernel.k186
-  · simpa only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat] using hplus
-  · simpa only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat] using hminus
-  · simpa only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat] using hpos
-  · simpa only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat] using hneg
+  apply secondKernel_norm_tendsto_atTop KernelId.k186
+  · simpa only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat] using hplus
+  · simpa only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat] using hminus
+  · simpa only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat] using hpos
+  · simpa only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat] using hneg
 
 /-- On the imaginary axis the rational mass continuation normalizes the squared kernel. -/
-public theorem secondKernel_eq_phaseDouble (K : HighGaussianKernel) (t : ℝ) :
+public theorem secondKernel_eq_phaseDouble (K : KernelId) (t : ℝ) :
     K.secondKernel (Complex.I * (t : ℂ)) = phaseDouble (K.phaseKernel (Complex.I * (t : ℂ))) := by
   have hm : K.massExtension (Complex.I * (t : ℂ)) = (‖K.phaseKernel (Complex.I * (t : ℂ))‖ : ℂ) :=
     high_gaussian_mass_extension_line K t
-  rw [HighGaussianKernel.secondKernel, hm, phaseDouble, Complex.ofReal_inv, div_eq_mul_inv,
-    mul_comm]
+  rw [KernelId.secondKernel, hm, phaseDouble, Complex.ofReal_inv, div_eq_mul_inv, mul_comm]
 
 /-- The doubled zero term has its original multiplicity and a squared cutoff
 oscillation. The new kernel is evaluated at the same ordinate. -/
-public theorem high_gaussian_zero_second_eq (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem high_gaussian_zero_second_eq (K : KernelId) {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hne : χ ≠ 1) {x : ℝ} (hx : 0 < x) (ρ : ℂ) :
     let z := Complex.I * (ρ.im : ℂ)
     phaseDouble (K.zeroTerm χ x ρ) =
@@ -246,10 +244,10 @@ public theorem high_gaussian_zero_second_eq (K : HighGaussianKernel) {q : ℕ} [
   simp only [phaseDouble, hosc, inv_one, Complex.ofReal_one, one_mul]
 
 /-- Under GRH, the combined zero series for primitive nonprincipal data is absolutely summable. -/
-public theorem high_gaussian_zero_summable (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+public theorem high_gaussian_zero_summable (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     {χ : DirichletCharacter ℂ q} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hp : χ.IsPrimitive) (hne : χ ≠ 1) {x : ℝ} (hx : 0 < x) : Summable (K.zeroTerm χ x) := by
-  unfold HighGaussianKernel.zeroTerm
+  unfold KernelId.zeroTerm
   generalize Finset.range (2 * K.degree + 1) = s
   induction s using Finset.induction_on with
   | empty =>
@@ -266,7 +264,7 @@ public theorem high_gaussian_zero_summable (K : HighGaussianKernel) {q : ℕ} [N
         ih
 
 /-- Summing the exact pointwise mass bounds the combined oscillatory zero sum. -/
-public theorem high_gaussian_zero_sum_le (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+public theorem high_gaussian_zero_sum_le (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     {χ : DirichletCharacter ℂ q} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hp : χ.IsPrimitive) (hne : χ ≠ 1) {x : ℝ} (hx : 0 < x) :
     ‖∑' ρ : ℂ, K.zeroTerm χ x ρ‖ ≤
@@ -278,10 +276,9 @@ public theorem high_gaussian_zero_sum_le (K : HighGaussianKernel) {q : ℕ} [NeZ
 
 /-- Under GRH the signed zero sum for a primitive nonprincipal character
 admits a deduction for the kernel mass in selected favorable phase windows. -/
-public theorem high_gaussian_zero_le_of_phase (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive)
-    (hne : χ ≠ 1) {x : ℝ} (hx : 0 < x) (s : Set ℂ) {δ M : ℝ}
+public theorem high_gaussian_zero_le_of_phase (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {x : ℝ} (hx : 0 < x) (s : Set ℂ) {δ M : ℝ}
     (hs : ∀ ρ ∈ s, δ * ‖K.zeroTerm χ x ρ‖ ≤ ‖K.zeroTerm χ x ρ‖ + (K.zeroTerm χ x ρ).re)
     (hM : (∑' ρ : ℂ, ‖K.zeroTerm χ x ρ‖) ≤ M) :
     -(∑' ρ : ℂ, K.zeroTerm χ x ρ).re ≤
@@ -293,10 +290,9 @@ public theorem high_gaussian_zero_le_of_phase (K : HighGaussianKernel) {q : ℕ}
 /-- At cutoffs `x` and `x * r`, the zero contributions differ by the unit
 rotation determined by `r` and their ordinates. A bound on that rotation
 on a selected set gives a deduction for the sum at the two cutoffs. -/
-public theorem high_gaussian_zero_le_at_two_cutoffs (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
-    {x r : ℝ} (hx : 0 < x) (hr : 0 < r) (s : Set ℂ) {δ M : ℝ}
+public theorem high_gaussian_zero_le_at_two_cutoffs (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {x r : ℝ} (hx : 0 < x) (hr : 0 < r) (s : Set ℂ) {δ M : ℝ}
     (hs : ∀ ρ ∈ s, ‖1 + (r : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖ ≤ 2 - δ)
     (hM : (∑' ρ : ℂ, ‖K.zeroTerm χ x ρ‖) ≤ M) :
     -(∑' ρ : ℂ, K.zeroTerm χ x ρ).re - (∑' ρ : ℂ, K.zeroTerm χ (x * r) ρ).re ≤
@@ -318,10 +314,9 @@ public theorem high_gaussian_zero_le_at_two_cutoffs (K : HighGaussianKernel) {q 
 
 /-- The mass of the relative phase window bounds the sum of the two surpluses.
 The exact norm formula identifies the absolute zero mass at both cutoffs. -/
-public theorem high_gaussian_surplus_two_cutoffs (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
-    {x r : ℝ} (hx : 0 < x) (hr : 0 < r) (s : Set ℂ) {δ : ℝ}
+public theorem high_gaussian_surplus_two_cutoffs (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {x r : ℝ} (hx : 0 < x) (hr : 0 < r) (s : Set ℂ) {δ : ℝ}
     (hs : ∀ ρ ∈ s, ‖1 + (r : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖ ≤ 2 - δ) :
     let E := fun y ↦ ∑' ρ : ℂ, (‖K.zeroTerm χ y ρ‖ + (K.zeroTerm χ y ρ).re)
     δ * (∑' ρ, s.indicator (fun z ↦ ‖K.zeroTerm χ x z‖) ρ) ≤ E x + E (x * r) := by
@@ -345,10 +340,9 @@ public theorem high_gaussian_surplus_two_cutoffs (K : HighGaussianKernel) {q : �
 /-- The sum of the phase surpluses at two positive cutoffs dominates the
 full chord deduction over the completed zeros of a primitive nonprincipal
 character. The absolute zero term already includes its multiplicity. -/
-public theorem high_gaussian_surplus_of_chords (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
-    {x r : ℝ} (hx : 0 < x) (hr : 0 < r) :
+public theorem high_gaussian_surplus_of_chords (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) {x r : ℝ} (hx : 0 < x) (hr : 0 < r) :
     let E := fun y ↦ ∑' ρ : ℂ, (‖K.zeroTerm χ y ρ‖ + (K.zeroTerm χ y ρ).re)
     (∑' ρ : ℂ, (2 - ‖1 + (r : ℂ) ^ (Complex.I * (ρ.im : ℂ))‖) * ‖K.zeroTerm χ x ρ‖) ≤
       E x + E (x * r) := by
@@ -376,7 +370,7 @@ public theorem high_gaussian_surplus_of_chords (K : HighGaussianKernel) {q : ℕ
 
 /-- On the critical line, a uniform amplitude cap lets the squared kernel
 supply a phase credit without division by the reflected polynomial. -/
-public theorem high_gaussian_square_credit (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem high_gaussian_square_credit (K : KernelId) {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hq : 2 ≤ q)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
     {x B : ℝ} (hx : 0 < x) (hB : 0 < B)

@@ -19,7 +19,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The gamma upper polynomial has no terms beyond the physical profile
 degree bound, since derivatives and constant multiples preserve that bound. -/
-theorem high_gamma_upper_poly_degree (K : HighGaussianKernel) (N : ℕ) :
+theorem high_gamma_upper_poly_degree (K : KernelId) (N : ℕ) :
     (highGammaUpperPoly K N).natDegree ≤ 2 * K.degree + 3 := by
   rw [highGammaUpperPoly]
   refine (Polynomial.natDegree_add_le _ _).trans (max_le ?_ ?_)
@@ -33,7 +33,7 @@ theorem high_gamma_upper_poly_degree (K : HighGaussianKernel) (N : ℕ) :
 
 /-- Compute the affine power row for the gamma polynomial on a cell
 starting at `l` with width `h`, sharing the original rational row. -/
-def highGammaCellPowerRow (K : HighGaussianKernel) (N : ℕ) (l h : ℚ) : Array ℚ :=
+def highGammaCellPowerRow (K : KernelId) (N : ℕ) (l h : ℚ) : Array ℚ :=
   let row := highGammaUpperRow K N
   let m := 2 * K.degree + 4
   Array.ofFn
@@ -43,7 +43,7 @@ def highGammaCellPowerRow (K : HighGaussianKernel) (N : ℕ) (l h : ℚ) : Array
 
 /-- The affine row agrees entry by entry with the coefficients of the
 analytic upper polynomial restricted to the cell. -/
-theorem high_gamma_cell_power_coeff (K : HighGaussianKernel) (N : ℕ) (l h : ℚ) {k : ℕ}
+theorem high_gamma_cell_power_coeff (K : KernelId) (N : ℕ) (l h : ℚ) {k : ℕ}
     (hk : k < 2 * K.degree + 4) :
     (highGammaCellPowerRow K N l h)[k]?.getD 0 =
       ((highGammaUpperPoly K N).comp (Polynomial.C h * Polynomial.X + Polynomial.C l)).coeff k := by
@@ -55,13 +55,13 @@ theorem high_gamma_cell_power_coeff (K : HighGaussianKernel) (N : ℕ) (l h : �
   rw [high_gamma_upper_row_coeff K N (Finset.mem_range.mp hj)]
 
 /-- Compute the Bernstein row on a cell from one shared affine power row. -/
-def highGammaCellBernsteinRow (K : HighGaussianKernel) (N : ℕ) (l h : ℚ) : Array ℚ :=
+def highGammaCellBernsteinRow (K : KernelId) (N : ℕ) (l h : ℚ) : Array ℚ :=
   let row := highGammaCellPowerRow K N l h
   Array.ofFn (fun i : Fin (2 * K.degree + 4) ↦ cellBernsteinFromPower (2 * K.degree + 3) i.val row)
 
 /-- The executable Bernstein coefficient represents the gamma polynomial
 on the affine unit cell. -/
-theorem high_gamma_cell_bernstein (K : HighGaussianKernel) (N : ℕ) (l h : ℚ) {i : ℕ}
+theorem high_gamma_cell_bernstein (K : KernelId) (N : ℕ) (l h : ℚ) {i : ℕ}
     (hi : i < 2 * K.degree + 4) :
     Analysis.bernsteinRatCoeff
         ((highGammaUpperPoly K N).comp (Polynomial.C h * Polynomial.X + Polynomial.C l))
@@ -78,7 +78,7 @@ theorem high_gamma_cell_bernstein (K : HighGaussianKernel) (N : ℕ) (l h : ℚ)
 
 /-- A common rational bound on the computed Bernstein row bounds the
 gamma upper polynomial at every point in the corresponding real cell. -/
-theorem high_gamma_upper_cell_le (K : HighGaussianKernel) (N : ℕ) {l r M : ℚ} (hlr : l < r) {z : ℝ}
+theorem high_gamma_upper_cell_le (K : KernelId) (N : ℕ) {l r M : ℚ} (hlr : l < r) {z : ℝ}
     (hz : z ∈ Set.Icc (l : ℝ) (r : ℝ))
     (hM : ∀ i < 2 * K.degree + 4, (highGammaCellBernsteinRow K N l (r - l))[i]?.getD 0 ≤ M) :
     (highGammaUpperPoly K N).eval₂ (Rat.castHom ℝ) z ≤ (M : ℝ) := by
@@ -96,7 +96,7 @@ theorem high_gamma_upper_cell_le (K : HighGaussianKernel) (N : ℕ) {l r M : ℚ
 
 /-- If all translated gamma coefficients are nonpositive, the gamma
 upper polynomial is nonpositive on the entire half-line from that cutoff. -/
-theorem high_gamma_poly_nonpos_of_shift (K : HighGaussianKernel) (N : ℕ) (a : ℚ)
+theorem high_gamma_poly_nonpos_of_shift (K : KernelId) (N : ℕ) (a : ℚ)
     (h : ∀ i < 2 * K.degree + 4, (highGammaCellPowerRow K N a 1)[i]?.getD 0 ≤ 0) {z : ℝ}
     (hz : (a : ℝ) ≤ z) : ((highGammaUpperPoly K N).map (Rat.castHom ℝ)).eval z ≤ 0 := by
   let P := highGammaUpperPoly K N
@@ -132,7 +132,7 @@ private theorem gamma_translate_derivative (P : Polynomial ℚ) (a : ℚ) (j : �
       one_mul]
 
 /-- Translate the profile first and apply the gamma weights to its derivatives. -/
-def highGammaTranslatedRow (K : HighGaussianKernel) (N : ℕ) (a : ℚ) : Array ℚ :=
+def highGammaTranslatedRow (K : KernelId) (N : ℕ) (a : ℚ) : Array ℚ :=
   let m := 2 * K.degree + 4
   let B := K.cellPowerRow a 1
   let U := Array.ofFn (fun j : Fin m ↦ (highGammaBounds K N j.val).2)
@@ -144,7 +144,7 @@ def highGammaTranslatedRow (K : HighGaussianKernel) (N : ℕ) (a : ℚ) : Array 
 
 /-- The translated profile row gives the same coefficients as translating
 the full gamma upper polynomial. -/
-theorem high_gamma_translated_coeff (K : HighGaussianKernel) (N : ℕ) (a : ℚ) {k : ℕ}
+theorem high_gamma_translated_coeff (K : KernelId) (N : ℕ) (a : ℚ) {k : ℕ}
     (hk : k < 2 * K.degree + 4) :
     (highGammaTranslatedRow K N a)[k]?.getD 0 =
       ((highGammaUpperPoly K N).comp (Polynomial.X + Polynomial.C a)).coeff k := by
@@ -157,8 +157,7 @@ theorem high_gamma_translated_coeff (K : HighGaussianKernel) (N : ℕ) (a : ℚ)
     · simpa only [Q, Polynomial.C_1, one_mul] using high_cell_power_coeff K a 1 hi
     · rw [Polynomial.coeff_eq_zero_of_natDegree_lt
           (hd.trans_lt (Nat.lt_of_succ_le (Nat.le_of_not_gt hi)))]
-      simp only [HighGaussianKernel.cellPowerRow, Array.getElem?_ofFn, dite_eq_right hi,
-        Option.getD_none]
+      simp only [KernelId.cellPowerRow, Array.getElem?_ofFn, dite_eq_right hi, Option.getD_none]
   simp only [highGammaTranslatedRow, Array.getElem?_ofFn, dite_eq_left hk, Option.getD_some,
     highGammaUpperPoly, Polynomial.add_comp, Polynomial.mul_comp, Polynomial.C_comp,
     Polynomial.sum_comp, gamma_translate_derivative, Polynomial.coeff_add, Polynomial.coeff_C_mul,
@@ -172,12 +171,12 @@ theorem high_gamma_translated_coeff (K : HighGaussianKernel) (N : ℕ) (a : ℚ)
   simp only [dite_eq_left hj', Option.getD_some, hb, nsmul_eq_mul, mul_assoc]
 
 /-- Check the translated coefficients in one pass over the computed row. -/
-def highGammaShiftNonpos (K : HighGaussianKernel) (N : ℕ) (a : ℚ) : Bool :=
+def highGammaShiftNonpos (K : KernelId) (N : ℕ) (a : ℚ) : Bool :=
   (highGammaTranslatedRow K N a).all (fun q ↦ decide (q ≤ 0))
 
 /-- A passing translated-row check certifies the upper polynomial
 for every height beyond the cutoff. -/
-theorem high_gamma_shift_nonpos_sound (K : HighGaussianKernel) (N : ℕ) (a : ℚ)
+theorem high_gamma_shift_nonpos_sound (K : KernelId) (N : ℕ) (a : ℚ)
     (h : highGammaShiftNonpos K N a = true) {z : ℝ} (hz : (a : ℝ) ≤ z) :
     ((highGammaUpperPoly K N).map (Rat.castHom ℝ)).eval z ≤ 0 := by
   apply high_gamma_poly_nonpos_of_shift K N a _ hz

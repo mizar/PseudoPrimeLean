@@ -19,7 +19,7 @@ namespace PseudoPrime.PseudoSquare
 and actual exclusion cost at 2n. The canonical bridge records the input domain,
 but neither budget is replaced by log(4d). Exact residue formulas are proved below. -/
 noncomputable def cubicExactConductorBound {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (_b : NumberTheory.JacobiCharacterArithmeticData n hn hns) : ℝ :=
+    (_b : NumberTheory.JacobiCharacterData n hn hns) : ℝ :=
   (LLS.PaperStatements.tightCubicExclusionRadius
       (Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor)
       (AnalyticNumberTheory.Arithmetic.characterExclusionCost
@@ -30,7 +30,7 @@ noncomputable def cubicExactConductorBound {n : ℕ} {hn : Odd n} {hns : ¬IsSqu
 Use conductor divisibility, positivity and logarithm monotonicity.
 This checks the conductor side of comparison with the old uniform radius. -/
 private theorem exact_conductor_le_level {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (b : NumberTheory.JacobiCharacterData n hn hns) :
     Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor ≤
       Real.log (4 * b.squarefreePart : ℕ) := by
   let : NeZero (4 * n) := ⟨mul_ne_zero (by norm_num only) hn.pos.ne'⟩
@@ -48,7 +48,7 @@ private theorem exact_conductor_le_level {n : ℕ} {hn : Odd n} {hns : ¬IsSquar
 For d=1 modulo four the conductor drops from 4d to d; for d=3 modulo four,
 the cost at two is log(2), strictly below the old twice-log allowance. -/
 private theorem exact_quadratic_budget_saving {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (b : NumberTheory.JacobiCharacterData n hn hns) :
     Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor <
         Real.log (4 * b.squarefreePart : ℕ) ∨
       AnalyticNumberTheory.Arithmetic.characterExclusionCost
@@ -81,7 +81,7 @@ strictly below the previous 2434/75 negative-support squared radius. Compare exa
 nonnegative budgets, use the strict conductor-or-cost saving, then apply the
 existing absorption theorem and square the positive radii. -/
 theorem cubicExactConductorBound_lt_uniform {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (b : NumberTheory.JacobiCharacterData n hn hns) :
     cubicExactConductorBound b <
       (LLS.PaperStatements.cubicSquareFactorRadius2434 (Real.log (4 * b.squarefreePart : ℕ))
           (negativeSquareFactorCost b.squarefreePart b.squareFactor)) ^
@@ -112,8 +112,7 @@ theorem cubicExactConductorBound_lt_uniform {n : ℕ} {hn : Odd n} {hns : ¬IsSq
 at least 63/2 because both actual budgets are nonnegative.
 This absorbs exceptional Selfridge stopping magnitudes. -/
 theorem cubicExactConductorBound_ge27 {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
-    27 ≤ cubicExactConductorBound b := by
+    (b : NumberTheory.JacobiCharacterData n hn hns) : 27 ≤ cubicExactConductorBound b := by
   have h :=
     (LLS.PaperStatements.tightCubicExclusionRadius_data
         (Real.log_natCast_nonneg (NumberTheory.complexQuadraticCharacter n hn).conductor)
@@ -126,7 +125,7 @@ theorem cubicExactConductorBound_ge27 {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n
 Apply the established tight sensitive-radius extraction with both exact budgets.
 There is no remaining conductor-envelope or exclusion-cost hypothesis. -/
 theorem exists_prime_neg_one_le_cubic_exact {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (b : NumberTheory.JacobiCharacterData n hn hns)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -137,7 +136,7 @@ theorem exists_prime_neg_one_le_cubic_exact {n : ℕ} {hn : Odd n} {hns : ¬IsSq
 Minimize the actual odd-prime witness supplied above and transfer its real bound.
 The explicit nonemptiness proof preserves the existing witness API. -/
 theorem primeNegOneWitness_le_cubic_exact {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (b : NumberTheory.JacobiCharacterData n hn hns)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNegOneWitness n hw : ℝ) ≤ cubicExactConductorBound b := by
@@ -148,7 +147,7 @@ theorem primeNegOneWitness_le_cubic_exact {n : ℕ} {hn : Odd n} {hns : ¬IsSqua
 A negative Jacobi value is non-one, so minimize its actual witness set.
 This does not identify the negative and non-one least witnesses. -/
 theorem primeNeOneWitness_le_cubic_exact {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (b : NumberTheory.JacobiCharacterData n hn hns)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNeOneWitness n hw : ℝ) ≤ cubicExactConductorBound b := by
@@ -162,7 +161,7 @@ conductor and prime-two cost. Substitute the exact exclusion identity before the
 conductor identity to avoid dependent casts. The five-mod-eight branch retains
 its twice-log(2) cost even though its conductor is d. -/
 theorem cubicExactConductorBound_mod_one {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns) (h8 : b.squarefreePart % 8 = 1) :
+    (b : NumberTheory.JacobiCharacterData n hn hns) (h8 : b.squarefreePart % 8 = 1) :
     cubicExactConductorBound b =
       (LLS.PaperStatements.tightCubicExclusionRadius (Real.log b.squarefreePart)
           (Real.log b.squarefreePart +
@@ -177,7 +176,7 @@ conductor and prime-two cost. Substitute the exact exclusion identity before the
 conductor identity to avoid dependent casts. The five-mod-eight branch retains
 its twice-log(2) cost even though its conductor is d. -/
 theorem cubicExactConductorBound_mod_five {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns) (h8 : b.squarefreePart % 8 = 5) :
+    (b : NumberTheory.JacobiCharacterData n hn hns) (h8 : b.squarefreePart % 8 = 5) :
     cubicExactConductorBound b =
       (LLS.PaperStatements.tightCubicExclusionRadius (Real.log b.squarefreePart)
           (Real.log b.squarefreePart + 2 * Real.log 2 +
@@ -192,7 +191,7 @@ conductor and prime-two cost. Substitute the exact exclusion identity before the
 conductor identity to avoid dependent casts. The five-mod-eight branch retains
 its twice-log(2) cost even though its conductor is d. -/
 theorem cubicExactConductorBound_mod_three_seven {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (b : NumberTheory.JacobiCharacterData n hn hns)
     (h8 : b.squarefreePart % 8 = 3 ∨ b.squarefreePart % 8 = 7) :
     cubicExactConductorBound b =
       (LLS.PaperStatements.tightCubicExclusionRadius (Real.log (4 * b.squarefreePart : ℕ))

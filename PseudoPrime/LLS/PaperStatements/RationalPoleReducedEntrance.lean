@@ -148,7 +148,7 @@ Claim: an odd prime with negative Jacobi value lies below the coefficient times 
 Proof: supply conductor and original-level costs, then apply the complete certified scalar gap.
 Role: expose all three finite entrances with the same arithmetic and analytic contract. -/
 theorem fourPole_reduced_jacobi_scale (f : FourPoleEntry) {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {L : ℝ}
     (hL : f.rootEntrance ^ 2 ≤ L) (hlog : Real.log n ≤ L) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ f.coefficient * L ^ 2 ∧ jacobiSym n p = -1 := by
@@ -175,7 +175,7 @@ theorem fourPole_reduced_scale_witness (f : FourPoleEntry) {n : ℕ} (hn : Odd n
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {L : ℝ}
     (hL : f.rootEntrance ^ 2 ≤ L) (hlog : Real.log n ≤ L) :
     ∃ p : ℕ, p ∈ NumberTheory.primeNegOneWitnessSet n ∧ (p : ℝ) ≤ f.coefficient * L ^ 2 :=
-  Nonempty.elim (NumberTheory.exists_jacobiCharacterArithmeticData hn.pos hn hns) fun bridge ↦
+  Nonempty.elim (NumberTheory.exists_jacobiCharacterData hn.pos hn hns) fun bridge ↦
     Exists.elim (fourPole_reduced_jacobi_scale f bridge hGRH hL hlog) fun p hp ↦
       ⟨p, ⟨hp.1, hp.2.1, hp.2.2.2⟩, hp.2.2.1⟩
 

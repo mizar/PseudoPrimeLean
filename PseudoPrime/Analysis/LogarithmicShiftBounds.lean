@@ -84,7 +84,7 @@ theorem logarithmicShiftCutoff_le_of_le {L₁ L₂ : ℝ} {a b c : ℚ} (ha : 0 
 coefficient a, signed coefficients b,c and a natural starting value N.
 Each field specifies the formula a(log n+b log log n+c)² or its entrance n ≥ N.
 Analytic consumers attach a proof for the particular coefficient-and-start pair. -/
-structure RationalLogarithmicProfile where
+structure RationalLogProfile where
   /-- The leading rational coefficient a. -/
   coefficient : ℚ
   /-- The signed rational log-log coefficient b. -/
@@ -100,8 +100,7 @@ structure RationalLogarithmicProfile where
 coefficients to real numbers and applying the common shifted logarithmic cutoff.
 The starting value is a separate applicability condition in each witness theorem.
 This preserves the chosen coefficient-and-start pair when composing consumers. -/
-noncomputable def RationalLogarithmicProfile.cutoff (profile : RationalLogarithmicProfile) (n : ℕ) :
-    ℝ :=
+noncomputable def RationalLogProfile.cutoff (profile : RationalLogProfile) (n : ℕ) : ℝ :=
   logarithmicShiftCutoff (Real.log n) profile.coefficient profile.loglogCoefficient profile.constant
 
 end PseudoPrime.Analysis

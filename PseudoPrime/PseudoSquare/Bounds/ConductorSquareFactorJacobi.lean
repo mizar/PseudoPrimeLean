@@ -21,7 +21,7 @@ coupled separation at level 4d yields an odd n-coprime Jacobi-minus-one prime
 through x. Keep the squarefree part in the conductor level and in the cost
 bound, then retain the finite log-two taper saving. No input enumeration is used. -/
 theorem exists_prime_neg_one_of_conductor_square_rates {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x a b : ℝ} (hx : 64 ≤ x)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (T : Finset ℕ) (e : ℕ → ℝ) (he : ∀ p ∈ T, 0 ≤ e p)
     (hR :
@@ -91,7 +91,7 @@ open AnalyticNumberTheory.Arithmetic in
 negative odd-prime Jacobi witness is at most x. Apply leastness to the actual
 constructed prime. The nonempty witness set supplies the existing definition. -/
 theorem primeNegOneWitness_le_of_conductor_square_rates {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x a b : ℝ} (hx : 64 ≤ x)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (T : Finset ℕ) (e : ℕ → ℝ) (he : ∀ p ∈ T, 0 ≤ e p)
     (hR :

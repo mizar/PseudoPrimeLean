@@ -19,7 +19,7 @@ the complex quadratic character is induced from that of the squarefree part.
 Compare the integer-valued characters on units and compose with the complex cast.
 This allows primitive values to be compared at every integer, not only at units. -/
 theorem complexQuadratic_eq_squarefree_changeLevel {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) (hdvd : 4 * bridge.squarefreePart ∣ 4 * n) :
+    (bridge : JacobiCharacterData n hn hns) (hdvd : 4 * bridge.squarefreePart ∣ 4 * n) :
     complexQuadraticCharacter n hn =
       DirichletCharacter.changeLevel hdvd
         (complexQuadraticCharacter bridge.squarefreePart bridge.squarefreePart_odd) := by
@@ -40,7 +40,7 @@ theorem complexQuadratic_eq_squarefree_changeLevel {n : ℕ} {hn : Odd n} {hns :
 part at every integer. Express the lifted character as a change of level, then
 use invariance of primitive values. No coprimality with the original input is needed. -/
 theorem primitiveQuadraticCharacter_eq_squarefree_apply {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) (a : ℤ) :
+    (bridge : JacobiCharacterData n hn hns) (a : ℤ) :
     primitiveQuadraticCharacter n hn a =
       primitiveQuadraticCharacter bridge.squarefreePart bridge.squarefreePart_odd a := by
   let : NeZero (4 * n) := ⟨mul_ne_zero (by norm_num only) hn.pos.ne'⟩
@@ -55,7 +55,7 @@ theorem primitiveQuadraticCharacter_eq_squarefree_apply {n : ℕ} {hn : Odd n} {
 has the Jacobi value of that part, even if the prime divides the original input.
 Transfer the primitive value to the squarefree input and use its prime evaluation. -/
 theorem primitiveQuadratic_apply_squarefree_odd_prime {n p : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : JacobiCharacterArithmeticData n hn hns) (hp : p.Prime) (ho : Odd p)
+    (bridge : JacobiCharacterData n hn hns) (hp : p.Prime) (ho : Odd p)
     (hd : ¬p ∣ bridge.squarefreePart) :
     primitiveQuadraticCharacter n hn (p : ℤ) = (jacobiSym bridge.squarefreePart p : ℂ) := by
   rw [primitiveQuadraticCharacter_eq_squarefree_apply bridge]

@@ -19,8 +19,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 cell's left endpoint. -/
 private theorem coarse_shift_poly (i : ℕ) :
     ((coarseShift i).poly 83).map (Rat.castHom ℝ) =
-      HighGaussianKernel.k186.realProfile.comp
-        (Polynomial.X + Polynomial.C (k186MomentLeft i)) := by
+      KernelId.k186.realProfile.comp (Polynomial.X + Polynomial.C (k186MomentLeft i)) := by
   have h := baseRow.poly_shift 83 (35 + 6 * (i : ℤ)) 1 (by decide +kernel) (by decide)
   rw [base_row_poly] at h
   rw [coarseShift, h, Polynomial.map_comp, high_comp_profile_map]
@@ -61,7 +60,7 @@ private theorem coarse_exp_le (i : ℕ) :
 /-- The shifted derivative coefficient is the signed integer input to
 the checker divided by the common denominator. -/
 private theorem coarse_derivative_coeff (i j k : ℕ) :
-    ((((Polynomial.derivative^[j]) HighGaussianKernel.k186.realProfile).comp
+    ((((Polynomial.derivative^[j]) KernelId.k186.realProfile).comp
             (Polynomial.X + Polynomial.C (k186MomentLeft i))).coeff
         k) =
       (((coarseShift i).num (k + j) * ((k + j).descFactorial j : ℤ) : ℤ) : ℝ) /
@@ -76,7 +75,7 @@ private theorem coarse_derivative_coeff (i j k : ℕ) :
 
 /-- The integer cross comparison gives the real cap on one negative moment. -/
 private theorem coarse_cell_le (i : Fin 5) (j : Fin 3) :
-    let P := (Polynomial.derivative^[j.val]) HighGaussianKernel.k186.realProfile
+    let P := (Polynomial.derivative^[j.val]) KernelId.k186.realProfile
     (∫ t in k186MomentLeft i..k186MomentLeft i + 6,
         Real.exp (-(9 / 4 : ℝ) * t) * max 0 (-P.eval t)) ≤
       (coarseCaps j i : ℝ) := by

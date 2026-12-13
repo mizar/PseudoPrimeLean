@@ -16,23 +16,23 @@ import Mathlib.Algebra.GCDMonoid.Finset
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Number of quarter-width cells in the H28 correction interval. -/
-private def correctionCellCount : HighGaussianKernel → ℕ
+private def correctionCellCount : KernelId → ℕ
   | .k186 => 120
   | .k196 => 150
 
 /-- The rational left endpoint of a quarter-width H28 cell. -/
-private def correctionNode (K : HighGaussianKernel) (i : ℕ) : ℚ :=
+private def correctionNode (K : KernelId) (i : ℕ) : ℚ :=
   profileCorrectionStart K + (i : ℚ) / 4
 
 /-- The integer coordinate for a quarter-width cell endpoint. -/
-private def correctionTick (K : HighGaussianKernel) (i : ℕ) : ℕ :=
+private def correctionTick (K : KernelId) (i : ℕ) : ℕ :=
   (match K with
     | .k186 => 140
     | .k196 => 170) +
     i
 
 /-- Scaling back the integer coordinate recovers the rational endpoint. -/
-private theorem correction_tick_eq (K : HighGaussianKernel) (i : ℕ) :
+private theorem correction_tick_eq (K : KernelId) (i : ℕ) :
     (correctionTick K i : ℚ) / 4 = correctionNode K i := by
   cases K <;>
     simp only [correctionTick, correctionNode, profileCorrectionStart, Nat.cast_add,
@@ -40,7 +40,7 @@ private theorem correction_tick_eq (K : HighGaussianKernel) (i : ℕ) :
     ring
 
 /-- The rational Bernstein charge on a contiguous block. -/
-private noncomputable def negativeBlockCharge (K : HighGaussianKernel) (j start count : ℕ) : ℚ :=
+private noncomputable def negativeBlockCharge (K : KernelId) (j start count : ℕ) : ℚ :=
   let P := (Polynomial.derivative^[j]) K.ratProfile
   let n := 2 * K.degree + 3 - j
   let p := fun i ↦ correctionNode K (start + i)
@@ -56,13 +56,13 @@ private noncomputable def negativeBlockCharge (K : HighGaussianKernel) (j start 
           ((n : ℚ) + 1)))
 
 /-- The clipped Bernstein charge of the full finite correction interval. -/
-public noncomputable def highNegativeMomentCharge (K : HighGaussianKernel) (j : ℕ) : ℚ :=
+public noncomputable def highNegativeMomentCharge (K : KernelId) (j : ℕ) : ℚ :=
   negativeBlockCharge K j 0 (correctionCellCount K)
 
 /-- The actual H28 negative moment, independent of the certificate
 partition used to bound it. -/
 @[expose]
-public noncomputable def highNegativeMoment (K : HighGaussianKernel) (j : ℕ) : ℝ :=
+public noncomputable def highNegativeMoment (K : KernelId) (j : ℕ) : ℝ :=
   let P := (Polynomial.derivative^[j]) K.realProfile
   let s := (K.pole : ℝ) - 1 / 2
   ∫ t in (profileCorrectionStart K : ℝ)..(profileCorrectionEnd K : ℝ),
@@ -209,7 +209,7 @@ private theorem quarter_numerator_row_cast (N : ℕ) (row : Array ℚ) (b j : �
     Array.getElem_ofFn, Option.getD_some] using quarter_derivative_numerator_eq N row b j i hi
 
 /-- In-range entries of the computed row are the affine derivative coefficients. -/
-private theorem quarter_derivative_coeff (K : HighGaussianKernel) (l : ℚ) {j i : ℕ}
+private theorem quarter_derivative_coeff (K : KernelId) (l : ℚ) {j i : ℕ}
     (hi : i ≤ 2 * K.degree + 3 - j) :
     (quarterDerivativeRow (2 * K.degree + 3) (K.cellPowerRow 0 1) l j)[i]?.getD 0 =
       (((Polynomial.derivative^[j]) K.ratProfile).comp
@@ -229,7 +229,7 @@ private theorem quarter_derivative_coeff (K : HighGaussianKernel) (l : ℚ) {j i
 
 /-- The computed cell row supplies the clipped Bernstein coefficients of
 the analytic derivative profile. -/
-private theorem quarter_derivative_bernstein (K : HighGaussianKernel) (l : ℚ) (j i : ℕ) :
+private theorem quarter_derivative_bernstein (K : KernelId) (l : ℚ) (j i : ℕ) :
     let n := 2 * K.degree + 3 - j
     cellBernsteinFromPower n i (quarterDerivativeRow (2 * K.degree + 3) (K.cellPowerRow 0 1) l j) =
       Analysis.bernsteinRatCoeff
@@ -257,7 +257,7 @@ private theorem scale_cell_row_get {R : Type*} [Semiring R] (n : ℕ) (row : Arr
 
 /-- Widening the normalized cell multiplies the coefficient of each power
 by the same power of the integer width. -/
-private theorem scaled_derivative_coeff (K : HighGaussianKernel) (l : ℚ) (j w : ℕ) {i : ℕ}
+private theorem scaled_derivative_coeff (K : KernelId) (l : ℚ) (j w : ℕ) {i : ℕ}
     (hi : i < 2 * K.degree + 3 - j + 1) :
     let n := 2 * K.degree + 3 - j
     let A := quarterDerivativeRow (2 * K.degree + 3) (K.cellPowerRow 0 1) l j
@@ -276,7 +276,7 @@ private theorem scaled_derivative_coeff (K : HighGaussianKernel) (l : ℚ) (j w 
     Polynomial.comp_assoc, Polynomial.comp_C_mul_X_coeff]
 
 /-- Bernstein conversion of the scaled row agrees with the affine polynomial. -/
-private theorem scaled_derivative_bernstein (K : HighGaussianKernel) (l : ℚ) (j w i : ℕ) :
+private theorem scaled_derivative_bernstein (K : KernelId) (l : ℚ) (j w i : ℕ) :
     let n := 2 * K.degree + 3 - j
     let A := quarterDerivativeRow (2 * K.degree + 3) (K.cellPowerRow 0 1) l j
     cellBernsteinFromPower n i (scaleCellRow n A w) =
@@ -381,7 +381,7 @@ private theorem clipped_bernstein_int_eq {N n : ℕ} (hn : n ≤ N) (a : Array �
 
 /-- Check whether all Bernstein coefficients are nonnegative on the cell
 from `b/4` to `(b+w)/4`, using the integer shift and conversion. -/
-public def highProfileCellSign (K : HighGaussianKernel) (j b w : ℕ) (sign : ℤ) : Bool :=
+public def highProfileCellSign (K : KernelId) (j b w : ℕ) (sign : ℤ) : Bool :=
   let N := 2 * K.degree + 3
   let n := N - j
   let choose := shiftChooseTable N
@@ -390,12 +390,12 @@ public def highProfileCellSign (K : HighGaussianKernel) (j b w : ℕ) (sign : �
   decide (clippedBernsteinInt n a (bernsteinIntFactors n choose) choose sign = 0)
 
 /-- Check the nonnegative sign on the entire cell. -/
-public def highProfileCellNonneg (K : HighGaussianKernel) (j b w : ℕ) : Bool :=
+public def highProfileCellNonneg (K : KernelId) (j b w : ℕ) : Bool :=
   highProfileCellSign K j b w 1
 
 /-- The integer check certifies the sign of the derivative across the
 entire widened cell, including its endpoints. -/
-private theorem high_profile_cell_coeff_sign (K : HighGaussianKernel) (j b w : ℕ) (sign : ℤ)
+private theorem high_profile_cell_coeff_sign (K : KernelId) (j b w : ℕ) (sign : ℤ)
     (h : highProfileCellSign K j b w sign = true) :
     let P := (Polynomial.derivative^[j]) K.ratProfile
     let n := 2 * K.degree + 3 - j
@@ -437,7 +437,7 @@ private theorem high_profile_cell_coeff_sign (K : HighGaussianKernel) (j b w : �
   exact hcoeff
 
 /-- The integer nonnegative test certifies the entire widened cell. -/
-public theorem high_profile_cell_nonneg (K : HighGaussianKernel) (j b w : ℕ) (hw : 0 < w)
+public theorem high_profile_cell_nonneg (K : KernelId) (j b w : ℕ) (hw : 0 < w)
     (h : highProfileCellNonneg K j b w = true) :
     ∀ t ∈ Set.Icc ((b : ℝ) / 4) (((b + w : ℕ) : ℝ) / 4),
       0 ≤ ((Polynomial.derivative^[j]) K.realProfile).eval t := by
@@ -468,7 +468,7 @@ public theorem high_profile_cell_nonneg (K : HighGaussianKernel) (j b w : ℕ) (
 
 /-- A successful test of the negative sign certifies the profile is
 nonpositive on the entire closed cell. -/
-public theorem high_profile_cell_nonpos (K : HighGaussianKernel) (j b w : ℕ) (hw : 0 < w)
+public theorem high_profile_cell_nonpos (K : KernelId) (j b w : ℕ) (hw : 0 < w)
     (h : highProfileCellSign K j b w (-1) = true) :
     ∀ t ∈ Set.Icc ((b : ℝ) / 4) (((b + w : ℕ) : ℝ) / 4),
       ((Polynomial.derivative^[j]) K.realProfile).eval t ≤ 0 := by
@@ -497,7 +497,7 @@ public theorem high_profile_cell_nonpos (K : HighGaussianKernel) (j b w : ℕ) (
 
 /-- Compute the signed Laplace factor at a quarter-unit endpoint directly
 from the shifted integer derivative coefficients. -/
-public def highSignedEndpointFactor (K : HighGaussianKernel) (j b : ℕ) : ℚ :=
+public def highSignedEndpointFactor (K : KernelId) (j b : ℕ) : ℚ :=
   let N := 2 * K.degree + 3
   let n := N - j
   let R := K.cellPowerRow 0 1
@@ -507,7 +507,7 @@ public def highSignedEndpointFactor (K : HighGaussianKernel) (j b : ℕ) : ℚ :
   ∑ k ∈ Finset.range (n + 1), ((A[k]?.getD 0 : ℚ) / D * 4 ^ k) * ((k.factorial : ℚ) / d ^ (k + 1))
 
 /-- The executable endpoint factor equals the signed analytic polynomial moment. -/
-public theorem high_signed_endpoint_factor_eq (K : HighGaussianKernel) (j b : ℕ) :
+public theorem high_signed_endpoint_factor_eq (K : KernelId) (j b : ℕ) :
     highSignedEndpointFactor K j b =
       signedTailFactor ((Polynomial.derivative^[j]) K.ratProfile) (K.pole - 1 / 2)
         ((b : ℚ) / 4) := by
@@ -538,7 +538,7 @@ public theorem high_signed_endpoint_factor_eq (K : HighGaussianKernel) (j b : �
 
 /-- Executable rational charge for a nonpositive cell, obtained by
 subtracting a lower bound at the left endpoint from an upper bound at the right. -/
-public def highNonposCellCharge (K : HighGaussianKernel) (j b w : ℕ) : ℚ :=
+public def highNonposCellCharge (K : KernelId) (j b w : ℕ) : ℚ :=
   let d := K.pole - 1 / 2
   let xa := d * ((b : ℚ) / 4)
   let xz := d * (((b + w : ℕ) : ℚ) / 4)
@@ -549,7 +549,7 @@ public def highNonposCellCharge (K : HighGaussianKernel) (j b w : ℕ) : ℚ :=
 
 /-- On a checked nonpositive high-kernel cell, use rational endpoint
 charges in place of a quarter-cell Bernstein sum. -/
-public theorem high_nonpos_cell_endpoint_le (K : HighGaussianKernel) (j b w : ℕ) (hw : 0 < w)
+public theorem high_nonpos_cell_endpoint_le (K : KernelId) (j b w : ℕ) (hw : 0 < w)
     (hb : b + w ≤ 320) (h : highProfileCellSign K j b w (-1) = true) :
     let R := (Polynomial.derivative^[j]) K.realProfile
     let d := K.pole - 1 / 2
@@ -561,8 +561,8 @@ public theorem high_nonpos_cell_endpoint_le (K : HighGaussianKernel) (j b w : �
   let L := fun t ↦ negativeEndpointExpLower (d * t)
   let U := fun t ↦ negativeEndpointExpUpper (d * t)
   let P := (Polynomial.derivative^[j]) K.ratProfile
-  have hd : 0 < d := by cases K <;> norm_num only [d, HighGaussianKernel.pole]
-  have hd' : d ≤ 11 / 4 := by cases K <;> norm_num only [d, HighGaussianKernel.pole]
+  have hd : 0 < d := by cases K <;> norm_num only [d, KernelId.pole]
+  have hd' : d ≤ 11 / 4 := by cases K <;> norm_num only [d, KernelId.pole]
   have ha : 0 ≤ a := div_nonneg (Nat.cast_nonneg _) (by norm_num only)
   have haz : a ≤ z :=
     div_le_div_of_nonneg_right (Nat.cast_le.mpr (Nat.le_add_right b w)) (by norm_num only)
@@ -589,8 +589,8 @@ public theorem high_nonpos_cell_endpoint_le (K : HighGaussianKernel) (j b w : �
       (hE z (ha.trans haz) hz)
 
 /-- Compute one H28 charge, sharing the affine row across Bernstein coefficients. -/
-private def computedNegativeCell (K : HighGaussianKernel) (D C : ℕ) (row : Array ℤ)
-    (choose : ℕ → ℕ → ℕ) (factors : Array ℕ) (j i : ℕ) : ℚ :=
+private def computedNegativeCell (K : KernelId) (D C : ℕ) (row : Array ℤ) (choose : ℕ → ℕ → ℕ)
+    (factors : Array ℕ) (j i : ℕ) : ℚ :=
   let n := 2 * K.degree + 3 - j
   let s := K.pole - 1 / 2
   let l := correctionNode K i
@@ -599,7 +599,7 @@ private def computedNegativeCell (K : HighGaussianKernel) (D C : ℕ) (row : Arr
     (1 / 4 * ((clippedBernsteinInt n a factors choose 1 : ℚ) / ((D : ℚ) * C) / ((n : ℚ) + 1)))
 
 /-- Evaluate a finite block without constructing derivative polynomials. -/
-private def computedNegativeBlock (K : HighGaussianKernel) (j start count : ℕ) : ℚ :=
+private def computedNegativeBlock (K : KernelId) (j start count : ℕ) : ℚ :=
   let row := K.cellPowerRow 0 1
   let N := 2 * K.degree + 3
   let D := quarterProfileDen N row
@@ -610,11 +610,11 @@ private def computedNegativeBlock (K : HighGaussianKernel) (j start count : ℕ)
   ∑ i ∈ Finset.range count, computedNegativeCell K D C a choose factors j (start + i)
 
 /-- Evaluate the full finite H28 charge using the integer coefficient tables. -/
-public def computedHighNegativeCharge (K : HighGaussianKernel) (j : ℕ) : ℚ :=
+public def computedHighNegativeCharge (K : KernelId) (j : ℕ) : ℚ :=
   computedNegativeBlock K j 0 (correctionCellCount K)
 
 /-- The executable block charge equals the analytic Bernstein sum. -/
-private theorem computed_negative_block_eq (K : HighGaussianKernel) (j start count : ℕ) :
+private theorem computed_negative_block_eq (K : KernelId) (j start count : ℕ) :
     computedNegativeBlock K j start count = negativeBlockCharge K j start count := by
   simp only [computedNegativeBlock, computedNegativeCell, negativeBlockCharge]
   apply Finset.sum_congr rfl
@@ -631,13 +631,13 @@ private theorem computed_negative_block_eq (K : HighGaussianKernel) (j start cou
   simp only [hw, correction_tick_eq, quarter_derivative_bernstein, Int.cast_one, one_mul]
 
 /-- The executable charge equals the rational analytic charge for each derivative. -/
-public theorem computed_high_negative_charge_eq (K : HighGaussianKernel) (j : ℕ) :
+public theorem computed_high_negative_charge_eq (K : KernelId) (j : ℕ) :
     computedHighNegativeCharge K j = highNegativeMomentCharge K j := by
   exact computed_negative_block_eq K j 0 (correctionCellCount K)
 
 /-- Sum a contiguous block of H28 cells, rounding each charge upward to
 millionths. The block can be checked separately by the kernel. -/
-public def highNegativeBlockTicks (K : HighGaussianKernel) (j start count : ℕ) : ℤ :=
+public def highNegativeBlockTicks (K : KernelId) (j start count : ℕ) : ℤ :=
   let row := K.cellPowerRow 0 1
   let N := 2 * K.degree + 3
   let D := quarterProfileDen N row
@@ -648,13 +648,13 @@ public def highNegativeBlockTicks (K : HighGaussianKernel) (j start count : ℕ)
   ∑ i ∈ Finset.range count, ⌈10 ^ 6 * computedNegativeCell K D C a choose factors j (start + i)⌉
 
 /-- Adjacent blocks add to the charge of their union. -/
-public theorem high_negative_blocks_add (K : HighGaussianKernel) (j start m n : ℕ) :
+public theorem high_negative_blocks_add (K : KernelId) (j start m n : ℕ) :
     highNegativeBlockTicks K j start (m + n) =
       highNegativeBlockTicks K j start m + highNegativeBlockTicks K j (start + m) n := by
   simp only [highNegativeBlockTicks, Finset.sum_range_add, Nat.add_assoc]
 
 /-- Sum the rounded charges for the full H28 partition. -/
-public def highNegativeChargeTicks (K : HighGaussianKernel) (j : ℕ) : ℤ :=
+public def highNegativeChargeTicks (K : KernelId) (j : ℕ) : ℤ :=
   highNegativeBlockTicks K j 0 (correctionCellCount K)
 
 /-- The full partition consists of 120 quarter-width cells for K186. -/
@@ -666,7 +666,7 @@ public theorem k196_negative_ticks_eq (j : ℕ) :
     highNegativeChargeTicks .k196 j = highNegativeBlockTicks .k196 j 0 150 := by rfl
 
 /-- The integer sum bounds the analytic block charge after applying its scale. -/
-private theorem negative_block_le_ticks (K : HighGaussianKernel) (j start count : ℕ) :
+private theorem negative_block_le_ticks (K : KernelId) (j start count : ℕ) :
     negativeBlockCharge K j start count ≤
       (highNegativeBlockTicks K j start count : ℚ) / 10 ^ 6 := by
   rw [← computed_negative_block_eq K j start count, computedNegativeBlock, highNegativeBlockTicks,
@@ -678,12 +678,12 @@ private theorem negative_block_le_ticks (K : HighGaussianKernel) (j start count 
   exact Int.le_ceil _
 
 /-- The scaled integer sum bounds the full analytic charge. -/
-public theorem high_negative_charge_le_ticks (K : HighGaussianKernel) (j : ℕ) :
+public theorem high_negative_charge_le_ticks (K : KernelId) (j : ℕ) :
     highNegativeMomentCharge K j ≤ (highNegativeChargeTicks K j : ℚ) / 10 ^ 6 := by
   exact negative_block_le_ticks K j 0 (correctionCellCount K)
 
 /-- The quarter-width Bernstein charges bound the negative correction over a block. -/
-private theorem negative_moment_block_le (K : HighGaussianKernel) (j start count : ℕ) :
+private theorem negative_moment_block_le (K : KernelId) (j start count : ℕ) :
     let P := (Polynomial.derivative^[j]) K.realProfile
     let s := (K.pole : ℝ) - 1 / 2
     (∫ t in (correctionNode K start : ℝ)..(correctionNode K (start + count) : ℝ),
@@ -720,7 +720,7 @@ private theorem negative_moment_block_le (K : HighGaussianKernel) (j start count
 
 /-- The quarter-width Bernstein charges bound the full finite H28
 negative correction at the kernel's decay rate. -/
-public theorem high_negative_moment_le (K : HighGaussianKernel) (j : ℕ) :
+public theorem high_negative_moment_le (K : KernelId) (j : ℕ) :
     let P := (Polynomial.derivative^[j]) K.realProfile
     let s := (K.pole : ℝ) - 1 / 2
     (∫ t in (profileCorrectionStart K : ℝ)..(profileCorrectionEnd K : ℝ),
@@ -739,7 +739,7 @@ public theorem high_negative_moment_le (K : HighGaussianKernel) (j : ℕ) :
 
 /-- An upper bound on a contiguous block of rounded cell charges bounds
 the weighted negative integral between its quarter-unit endpoints. -/
-public theorem high_negative_block_integral_le (K : HighGaussianKernel) (j start count : ℕ) {M : ℤ}
+public theorem high_negative_block_integral_le (K : KernelId) (j start count : ℕ) {M : ℤ}
     (hM : highNegativeBlockTicks K j start count ≤ M) :
     let P := (Polynomial.derivative^[j]) K.realProfile
     let s := (K.pole : ℝ) - 1 / 2
@@ -759,7 +759,7 @@ public theorem high_negative_block_integral_le (K : HighGaussianKernel) (j start
 
 /-- If the outer parts of the correction interval are nonnegative, only
 the intervening block needs an integer bound on its negative moment. -/
-public theorem high_negative_moment_le_middle (K : HighGaussianKernel) (j start count : ℕ) {M : ℤ}
+public theorem high_negative_moment_le_middle (K : KernelId) (j start count : ℕ) {M : ℤ}
     (hM : highNegativeBlockTicks K j start count ≤ M)
     (hb :
       (profileCorrectionStart K : ℝ) + ((start + count : ℕ) : ℝ) / 4 ≤
@@ -820,7 +820,7 @@ public theorem k186_negative_moment_le_compressed (j start count : ℕ) (hstart 
 /-- Combine zero charges on nonnegative cells, endpoint charges on
 nonpositive cells, and rounded unit-cell charges on the remaining cells.
 The endpoints are given in quarter units. -/
-public theorem high_negative_partition_le (K : HighGaussianKernel) (j N : ℕ) (p : ℕ → ℕ) (q : ℕ → ℚ)
+public theorem high_negative_partition_le (K : KernelId) (j N : ℕ) (p : ℕ → ℕ) (q : ℕ → ℚ)
     (hp : Monotone p) (hstep : ∀ i < N, p i < p (i + 1))
     (hstart : (p 0 : ℝ) / 4 = (profileCorrectionStart K : ℝ))
     (hend : (p N : ℝ) / 4 = (profileCorrectionEnd K : ℝ)) (hcap : p N ≤ 320)
@@ -885,7 +885,7 @@ public theorem high_negative_partition_le (K : HighGaussianKernel) (j N : ℕ) (
 
 /-- H28 bounds the absolute tail by the exact signed moments and the
 negative moment on the finite correction interval. -/
-public theorem high_abs_tail_le_negative (K : HighGaussianKernel)
+public theorem high_abs_tail_le_negative (K : KernelId)
     (h : highIntProfileSignCheck K (profileCorrectionEnd K) = true) (j : ℕ) {z : ℝ}
     (hz : (profileCorrectionStart K : ℝ) ≤ z) :
     let P := (Polynomial.derivative^[j]) K.realProfile
@@ -899,7 +899,7 @@ public theorem high_abs_tail_le_negative (K : HighGaussianKernel)
 
 /-- An integer upper bound on the rounded sum gives a real upper bound
 on the finite H28 correction integral. -/
-public theorem high_negative_moment_le_of_ticks (K : HighGaussianKernel) {j : ℕ} {M : ℤ}
+public theorem high_negative_moment_le_of_ticks (K : KernelId) {j : ℕ} {M : ℤ}
     (hM : highNegativeChargeTicks K j ≤ M) : highNegativeMoment K j ≤ (M : ℝ) / 10 ^ 6 := by
   refine (high_negative_moment_le K j).trans ?_
   have h :=
@@ -910,7 +910,7 @@ public theorem high_negative_moment_le_of_ticks (K : HighGaussianKernel) {j : �
 
 /-- In the translated coordinate used by H29, the signed polynomial moment
 has no exponential prefactor and the finite H28 charge is scaled by exp(s z). -/
-public theorem high_shifted_moment_le (K : HighGaussianKernel)
+public theorem high_shifted_moment_le (K : KernelId)
     (h : highIntProfileSignCheck K (profileCorrectionEnd K) = true) (j : ℕ) {z : ℝ}
     (hz : (profileCorrectionStart K : ℝ) ≤ z) :
     let P := (Polynomial.derivative^[j]) K.realProfile
@@ -953,7 +953,7 @@ public theorem integrable_shifted_abs_moment (P : Polynomial ℝ) (z : ℝ) {s :
 
 /-- Bound the lower H27 integral by the three translated derivative moments.
 The coefficients are the absolute values of those in the remainder polynomial. -/
-public theorem high_remainder_moment_triangle (K : HighGaussianKernel) (z : ℝ) :
+public theorem high_remainder_moment_triangle (K : KernelId) (z : ℝ) :
     let d := (K.pole : ℝ) - 1 / 2
     let B := K.realProfile
     let D :=

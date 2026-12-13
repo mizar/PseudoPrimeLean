@@ -154,7 +154,7 @@ The rows and upper index specify the finite input. The remaining fields certify
 anchor positivity, prime bases, executable checks at 2a, distinct indices and
 positive bounded indices. These invariants suffice for every moment lower bound;
 no actual ramp-sum or local-excess estimate is stored as an assumption. -/
-structure GammaReservedRampCertificate (a : ℚ) where
+structure GammaRampCertificate (a : ℚ) where
   /-- The reusable prime-power rows. -/
   rows : List GammaFiniteRampRow
   /-- Any common upper index for these rows. -/
@@ -174,8 +174,8 @@ structure GammaReservedRampCertificate (a : ℚ) where
 Claim: its exact moment evaluation bounds the actual ramp sum.
 Proof: discharge all static row hypotheses from the certificate fields.
 This is the common entry point for a family of scalar cells. -/
-theorem GammaReservedRampCertificate.lower_le_actual {a : ℚ} (c : GammaReservedRampCertificate a)
-    {x : ℚ} (hax : a ≤ x) (n : ℕ) :
+theorem GammaRampCertificate.lower_le_actual {a : ℚ} (c : GammaRampCertificate a) {x : ℚ}
+    (hax : a ≤ x) (n : ℕ) :
     (gammaReservedRampLowerFromMoments c.rows a x n : ℝ) ≤ exponentialRampMangoldtSum x := by
   exact
     gamma_reserved_ramp_moments_lower_actual c.rows c.upper c.anchorPos hax n c.primes c.checks

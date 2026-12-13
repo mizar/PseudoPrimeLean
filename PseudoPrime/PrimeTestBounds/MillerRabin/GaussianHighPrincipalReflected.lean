@@ -19,9 +19,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- Under RH and above the profile cutoff, bound the centered principal
 error together with all three reflected character integrals. The signed
 moments share one H30 correction, and the finite H27 terms remain explicit. -/
-theorem high_principal_reflected_error_le (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    {q₁ q₂ q₃ : ℕ} [NeZero q₁] [NeZero q₂] [NeZero q₃] (a : DirichletCharacter ℂ q₁)
-    (b : DirichletCharacter ℂ q₂) (c : DirichletCharacter ℂ q₃) {X : ℝ} (hX : 1 ≤ X)
+theorem high_principal_reflected_error_le (K : KernelId) (hRH : RiemannHypothesis) {q₁ q₂ q₃ : ℕ}
+    [NeZero q₁] [NeZero q₂] [NeZero q₃] (a : DirichletCharacter ℂ q₁) (b : DirichletCharacter ℂ q₂)
+    (c : DirichletCharacter ℂ q₃) {X : ℝ} (hX : 1 ≤ X)
     (hz : (profileCorrectionStart K : ℝ) ≤ 5 + Real.log X) :
     let p := (K.pole : ℝ)
     let d := p - 1 / 2
@@ -71,9 +71,8 @@ theorem high_principal_reflected_error_le (K : HighGaussianKernel) (hRH : Rieman
 
 /-- The three verified compressed partitions feed rational numerical bounds
 directly into the common H30 coefficient. -/
-theorem high_h30_le_compressed (K : HighGaussianKernel)
-    (hs : ∀ j : Fin 3, highCompressedSignCheck K j = true) (m : Fin 3 → ℚ)
-    (hm : ∀ j, highCompressedMomentCharge K j ≤ m j) :
+theorem high_h30_le_compressed (K : KernelId) (hs : ∀ j : Fin 3, highCompressedSignCheck K j = true)
+    (m : Fin 3 → ℚ) (hm : ∀ j, highCompressedMomentCharge K j ≤ m j) :
     let d := (K.pole : ℝ) - 1 / 2
     let σ := (K.pole : ℝ) + 1 / 2
     highH30Charge K ≤
@@ -85,7 +84,7 @@ theorem high_h30_le_compressed (K : HighGaussianKernel)
 
 /-- Validated signs and caps for the compressed partitions imply the
 concrete H30 coefficient used by the high-kernel bounds. -/
-theorem high_h30_le_compressed_cap (K : HighGaussianKernel)
+theorem high_h30_le_compressed_cap (K : KernelId)
     (hs : ∀ j : Fin 3, highCompressedSignCheck K j = true)
     (hm : ∀ j : Fin 3, highCompressedMomentCharge K j ≤ highCompressedMomentCap K j) :
     highH30Charge K ≤
@@ -95,10 +94,10 @@ theorem high_h30_le_compressed_cap (K : HighGaussianKernel)
   refine (high_h30_le_compressed K hs (highCompressedMomentCap K) hm).trans ?_
   cases K
   · rw [show highCompressedMomentCap .k186 (2 : Fin 3) = 1577 by decide]
-    norm_num only [highCompressedMomentCap, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat,
+    norm_num only [highCompressedMomentCap, KernelId.pole, Rat.cast_div, Rat.cast_ofNat,
       Fin.val_zero, Fin.val_one]
   · rw [show highCompressedMomentCap .k196 (2 : Fin 3) = 149870 by decide]
-    norm_num only [highCompressedMomentCap, HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat,
+    norm_num only [highCompressedMomentCap, KernelId.pole, Rat.cast_div, Rat.cast_ofNat,
       Fin.val_zero, Fin.val_one]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

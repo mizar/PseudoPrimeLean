@@ -23,9 +23,9 @@ are bounded by M log(4n)+13/15. Separate odd and even conductor branches,
 use the improved square absorption, and pay the actual dyadic branch once.
 This replaces a fixed logarithmic input gate with an explicit scale condition. -/
 theorem gamma_jacobi_square_dyadic_small_scale {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (S : Finset ℕ)
-    (hS : S ⊆ n.primeFactors) (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ)
-    (K2 : Finset ℕ) {x : ℝ} (hx : 4096 ≤ x) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (S : Finset ℕ) (hS : S ⊆ n.primeFactors)
+    (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x : ℝ}
+    (hx : 4096 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
         AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2 x ≤
@@ -73,8 +73,8 @@ the actual primitive Jacobi character obey the signed finite dual budget.
 Combine the small-scale square/dyadic theorem with the existing ramified
 finite-support estimate, valid for x ≥ 1. No fixed input size is assumed. -/
 theorem gamma_jacobi_joint_local_small_scale {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (S R : Finset ℕ)
-    (hS : S ⊆ n.primeFactors) (hR : R ⊆ n.primeFactors) (hSχ : ∀ p ∈ S, bridge.character p = -1)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (S R : Finset ℕ) (hS : S ⊆ n.primeFactors)
+    (hR : R ⊆ n.primeFactors) (hSχ : ∀ p ∈ S, bridge.character p = -1)
     (hRχ : ∀ p ∈ R, bridge.character p = 0) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x : ℝ}
     (hx : 4096 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
@@ -97,7 +97,7 @@ quadratic input-prime values, discard only the proven nonpositive one branch,
 and split off two from the factors of 4n. This removes unknown factorization
 and local-character values from the numerical upper budget. -/
 theorem gamma_jacobi_all_local_small_scale {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (K : ℕ → Finset ℕ) {x : ℝ}
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (K : ℕ → Finset ℕ) {x : ℝ}
     (hx : 4096 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ (4 * n).primeFactors,
@@ -149,7 +149,7 @@ to be at most the factorization-independent small-scale budget. Combine the
 actual signed comparison, exact prefix grouping and all-local upper bound.
 Discard the conductor integral only after proving its sign. -/
 theorem gamma_jacobi_no_negative_small_scale_comparison {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x b : ℝ} (hx : 4096 ≤ x)
     (hb : 1 ≤ b) (hbX : b ≤ (99 / 40 : ℝ) * x)
@@ -179,7 +179,7 @@ a strict gap for the factorization-independent budget yields a negative odd-prim
 Jacobi witness through 99x/40. Apply the preceding comparison by contradiction.
 No local-cost cap is left as a hypothesis; the strict scalar gap still must be certified. -/
 theorem exists_odd_prime_negative_of_small_scale_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x b : ℝ} (hx : 4096 ≤ x)
     (hb : 1 ≤ b) (hbX : b ≤ (99 / 40 : ℝ) * x)

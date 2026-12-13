@@ -40,7 +40,7 @@ defect is exactly twice log p for a negative Jacobi value and zero otherwise.
 Use squarefree primitive transfer and the two possible nonzero Jacobi values.
 This removes positively valued square-factor primes from the exclusion cost. -/
 theorem primitiveQuadratic_defect_log_eq_negative {n p : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (hp : p.Prime) (ho : Odd p)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (hp : p.Prime) (ho : Odd p)
     (hd : ¬p ∣ bridge.squarefreePart) :
     (1 - (NumberTheory.primitiveQuadraticCharacter n hn p).re) * Real.log p =
       if jacobiSym bridge.squarefreePart p = -1 then 2 * Real.log p else 0 := by
@@ -62,7 +62,7 @@ at most twice the negative-prime logarithm cost. Evaluate each unramified odd
 prime by the squarefree Jacobi symbol and enlarge the nonnegative filtered sum.
 The set difference avoids charging ramified primes already counted in d. -/
 theorem primitiveQuadratic_squareDiff_le_negative {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) :
     (∑ p ∈ bridge.squareFactor.primeFactors \ bridge.squarefreePart.primeFactors,
         (1 - (NumberTheory.primitiveQuadraticCharacter n hn p).re) * Real.log p) ≤
       2 * negativeSquareFactorCost bridge.squarefreePart bridge.squareFactor := by
@@ -97,7 +97,7 @@ Split the product support exactly to avoid shared ramified primes, then bound
 only the negative square-factor primes and the contribution at two. This is
 the arithmetic input required for the refined cubic witness radius. -/
 theorem quadraticExclusionCost_le_negative_square_factor {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) :
     characterExclusionCost (NumberTheory.primitiveQuadraticCharacter n hn) (2 * n) ≤
       Real.log ((4 * bridge.squarefreePart : ℕ) : ℝ) +
         2 * negativeSquareFactorCost bridge.squarefreePart bridge.squareFactor := by
@@ -134,7 +134,7 @@ square-factor radius with only E_-(s) charged. Supply the proved negative-suppor
 cost to the generic absorbed-radius extraction. No extra arithmetic hypothesis
 remains; positively valued square-factor primes do not contribute. -/
 theorem exists_prime_neg_one_le_cubic_negative_support {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -166,7 +166,7 @@ theorem exists_prime_neg_one_le_cubic_negative_support {n : ℕ} {hn : Odd n} {h
 least negative odd-prime witness of n=s²d. The support cost is the explicit
 Jacobi filter on the square factor, with no remaining analytic cost hypothesis. -/
 theorem primeNegOneWitness_le_cubic_negative_support {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNegOneWitness n hw : ℝ) ≤
@@ -180,7 +180,7 @@ theorem primeNegOneWitness_le_cubic_negative_support {n : ℕ} {hn : Odd n} {hns
 witness under GRH. Use the constructed negative value as a non-one value;
 this does not identify the two least witnesses. -/
 theorem primeNeOneWitness_le_cubic_negative_support {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
     (NumberTheory.primeNeOneWitness n hw : ℝ) ≤
@@ -207,7 +207,7 @@ when 2B sqrt(X)+(8/3)E_-(s) is at most X. Apply the generic quadratic radius
 criterion with the proved negative-support cost. This strengthens the full
 square-factor criterion without changing the target interface. -/
 theorem negOneWitness_le_cubicNegativeTarget_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) {X : ℝ} (hX : 0 < X)
     (hquad :
@@ -236,7 +236,7 @@ L^(1-epsilon/2) give the least negative witness at most L^(2-epsilon), L=log n.
 Positivity of L follows from the squarefree decomposition. Rewrite the square
 root of the target power and use the generic positive-target theorem. -/
 theorem primeNegOneWitness_le_log_rpow_of_cubic_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) (ε : ℝ)
     (hquad :

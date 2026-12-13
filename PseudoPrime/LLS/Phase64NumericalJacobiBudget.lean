@@ -37,7 +37,7 @@ theorem phase64_total_budget_le_numerical (hRH : RiemannHypothesis) (n q : ℕ) 
 negative Jacobi witnesses forces the principal-ramp quantity below the numerical budget.
 All Euler, prefix, Gamma and local numerical bounds are proved. -/
 theorem phase64_jacobi_no_negative_numerical_comparison {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {L : ℝ} (hlo : 64 ≤ L)
     (hhi : L ≤ 64001 / 1000)
@@ -55,7 +55,7 @@ theorem phase64_jacobi_no_negative_numerical_comparison {n : ℕ} {hn : Odd n} {
 explicit numerical budget gives an odd-prime negative Jacobi witness through L^2.
 The remaining numerical premise concerns only the principal-ramp quantity. -/
 theorem exists_oddPrime_negJacobi_phase64_numeric_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {L : ℝ} (hlo : 64 ≤ L)
     (hhi : L ≤ 64001 / 1000)

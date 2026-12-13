@@ -17,7 +17,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The existing profile row gives the upper bound 84500 at five by one
 integer Horner evaluation. -/
-public theorem k186_profile_five_le_sharp : HighGaussianKernel.k186.realProfile.eval 5 ≤ 84500 := by
+public theorem k186_profile_five_le_sharp : KernelId.k186.realProfile.eval 5 ≤ 84500 := by
   have h := baseRow.eval_interval_contains 83 5 1 (by decide +kernel) (by decide)
   rw [base_row_poly, high_comp_profile_map] at h
   simp only [Analysis.IntegerInterval.Contains, Int.cast_ofNat, Int.cast_one, div_one] at h

@@ -20,9 +20,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- At fixed cutoff height only the conductor term varies with the input logarithm. -/
 theorem k186_envelope_translate (C L x ε : ℝ) :
     k186FiniteEnvelope C (L + ε) x - k186FiniteEnvelope C L x =
-      2 * ε *
-        (Real.exp (-(11 / 4 : ℝ) * (5 + x)) *
-          HighGaussianKernel.k186.realProfile.eval (5 + x)) := by
+      2 * ε * (Real.exp (-(11 / 4 : ℝ) * (5 + x)) * KernelId.k186.realProfile.eval (5 + x)) := by
   unfold k186FiniteEnvelope
   ring
 
@@ -38,10 +36,7 @@ private theorem k186_shifted_gap_of_budget (hRH : RiemannHypothesis) {x s ε : �
   have hm :=
     mul_le_mul_of_nonneg_left
       (show
-        3 / 8 +
-            2 *
-              (Real.exp (-(11 / 4 : ℝ) * (5 + x)) *
-                HighGaussianKernel.k186.realProfile.eval (5 + x)) ≤
+        3 / 8 + 2 * (Real.exp (-(11 / 4 : ℝ) * (5 + x)) * KernelId.k186.realProfile.eval (5 + x)) ≤
           3 / 8 + 2 / 100000
         by linarith only [hp])
       hs

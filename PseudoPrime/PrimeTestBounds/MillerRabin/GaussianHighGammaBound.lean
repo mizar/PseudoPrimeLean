@@ -19,9 +19,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- Beyond the certified profile boundary the H33 contour is bounded by
 upper gamma coefficients and the propagated convolution deficit. The
 decaying moment adds zero for K186 and at most 806 for K196 before weighting. -/
-theorem high_common_contour_tail_le (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even)
-    {z NI : ℝ} (hz : (profileCorrectionEnd K : ℝ) ≤ z)
+theorem high_common_contour_tail_le (K : KernelId) {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even) {z NI : ℝ}
+    (hz : (profileCorrectionEnd K : ℝ) ≤ z)
     (hI :
       max
           (-(∫ t in (0 : ℝ)..(profileCorrectionEnd K : ℝ),
@@ -60,8 +60,8 @@ theorem high_common_contour_tail_le (K : HighGaussianKernel) {q : ℕ} [NeZero q
 
 /-- A rounded rational exponential enclosure and a separate shifted-moment
 comparison establish nonnegativity without a large composite computation. -/
-theorem high_gamma_conv_endpoint_nonneg (K : HighGaussianKernel) {a s E : ℚ} (ha : 0 ≤ a)
-    (hs : 0 < s) (he : gammaConvExpUpper (s * a) 48 ≤ E)
+theorem high_gamma_conv_endpoint_nonneg (K : KernelId) {a s E : ℚ} (ha : 0 ≤ a) (hs : 0 < s)
+    (he : gammaConvExpUpper (s * a) 48 ≤ E)
     (hm : E * highGammaShiftMoment K a s ≤ highGammaRatTransform K s) :
     0 ≤ ∫ t in (0 : ℝ)..(a : ℝ), Real.exp ((s : ℝ) * ((a : ℝ) - t)) * K.realProfile.eval t := by
   have hE :=

@@ -44,7 +44,7 @@ private theorem gamma_credit {r : ℝ} (hr : r ∈ Set.Icc (515 / 2 : ℝ) (521 
 
 /-- Rational endpoint enclosures for the 257.5 to 259 square recovery box. -/
 private theorem box_1 :
-    SquareRadiusBox (515 / 2) (259) (1111365613 / 100000000) (3102353 / 500000000000)
+    PowerBox (515 / 2) (259) (1111365613 / 100000000) (3102353 / 500000000000)
       (798855839 / 500000000000) (9956571 / 100000000000) := by
   constructor
   · have h :=
@@ -87,7 +87,7 @@ private theorem cell_1 :
 
 /-- Rational endpoint enclosures for the 259 to 260.5 square recovery box. -/
 private theorem box_2 :
-    SquareRadiusBox (259) (521 / 2) (1112520573 / 100000000) (1531837 / 250000000000)
+    PowerBox (259) (521 / 2) (1112520573 / 100000000) (1531837 / 250000000000)
       (1586982997 / 1000000000000) (49305163 / 500000000000) := by
   constructor
   · have h :=

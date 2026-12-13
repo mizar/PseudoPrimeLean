@@ -83,7 +83,7 @@ public theorem principal_zero_coeff_finite (B : Polynomial ℝ) {d b : ℝ} (hd 
 
 /-- The centered coefficient of a high-kernel zero, evaluated by two finite polynomial moments. -/
 @[expose]
-public noncomputable def highPrincipalFiniteCoeff (K : HighGaussianKernel) (ρ : ℂ) : ℂ :=
+public noncomputable def highPrincipalFiniteCoeff (K : KernelId) (ρ : ℂ) : ℂ :=
   if riemannZeta ρ = 0 ∧ 0 ≤ ρ.re then
     let d := (K.pole : ℝ) - 1 / 2
     let B := K.realProfile
@@ -97,7 +97,7 @@ public noncomputable def highPrincipalFiniteCoeff (K : HighGaussianKernel) (ρ :
   else 0
 
 /-- The finite high-kernel coefficient agrees with the centered functional at each zero. -/
-public theorem high_principal_finite_coeff_eq (K : HighGaussianKernel) (ρ : ℂ) :
+public theorem high_principal_finite_coeff_eq (K : KernelId) (ρ : ℂ) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)
     let F := fun u : ℝ ↦ u * deriv W u
@@ -121,8 +121,8 @@ public theorem high_principal_finite_coeff_eq (K : HighGaussianKernel) (ρ : ℂ
       intervalIntegral.integral_zero, mul_zero, sub_zero]
 
 /-- The normalized principal zero sum is a series of phases times finite evaluated coefficients. -/
-public theorem high_principal_finite_hasSum (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    {X : ℝ} (hX : 0 < X) :
+public theorem high_principal_finite_hasSum (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
+    (hX : 0 < X) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)
     let F := fun u : ℝ ↦ u * deriv W u

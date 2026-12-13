@@ -25,9 +25,9 @@ Claim: conductor, square and dyadic costs fit the variable mass times log(4n)
 plus the dyadic allowance. Proof: separate odd and even conductor branches.
 Role: retain scale dependence without a fixed local entrance. -/
 theorem gamma_jacobi_square_dyadic_variable_scale {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (S : Finset ℕ)
-    (hS : S ⊆ n.primeFactors) (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ)
-    (K2 : Finset ℕ) {x : ℝ} (hx : 1 ≤ x) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (S : Finset ℕ) (hS : S ⊆ n.primeFactors)
+    (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x : ℝ}
+    (hx : 1 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
         AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2 x ≤
@@ -79,8 +79,8 @@ Claim: the combined local cost fits the scale-dependent square/dyadic and signed
 ramified budgets. Proof: add the existing finite ramified dual estimate.
 Role: handle both nonpositive character values in one comparison. -/
 theorem gamma_jacobi_joint_local_variable_scale {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (S R : Finset ℕ)
-    (hS : S ⊆ n.primeFactors) (hR : R ⊆ n.primeFactors) (hSχ : ∀ p ∈ S, bridge.character p = -1)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (S R : Finset ℕ) (hS : S ⊆ n.primeFactors)
+    (hR : R ⊆ n.primeFactors) (hSχ : ∀ p ∈ S, bridge.character p = -1)
     (hRχ : ∀ p ∈ R, bridge.character p = 0) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x : ℝ}
     (hx : 1 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
@@ -102,8 +102,7 @@ Claim: every ambient local cost fits a factorization-independent budget.
 Proof: classify the quadratic values and discard only the nonpositive one branch.
 Role: remove unknown input factorization from the scalar witness criterion. -/
 theorem gamma_jacobi_all_local_variable_scale {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (K : ℕ → Finset ℕ) {x : ℝ}
-    (hx : 1 ≤ x) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (K : ℕ → Finset ℕ) {x : ℝ} (hx : 1 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ (4 * n).primeFactors,
           AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
@@ -153,7 +152,7 @@ Claim: ramp minus principal is at most the variable arithmetic budget.
 Proof: combine the actual comparison, exact prefix identity and all-local bound.
 Role: replace the old scale-4096 gate by an explicit scale-dependent budget. -/
 theorem gammaJacobi_noNeg_variableScale_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x b : ℝ} (hx : 2 ≤ x)
     (hb : 1 ≤ b) (hbX : b ≤ (99 / 40 : ℝ) * x)
@@ -183,7 +182,7 @@ scale x>=2 and prefix. A strict arithmetic gap implies a negative odd-prime
 Jacobi witness through 99x/40. Proof: contradict the no-negative comparison.
 Role: connect the variable local costs to an actual witness; the gap remains to certify. -/
 theorem exists_odd_prime_negative_of_variable_scale_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {q : ℕ} (hq : 20000 ≤ q)
     (hmq : (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ q) {x b : ℝ} (hx : 2 ≤ x)
     (hb : 1 ≤ b) (hbX : b ≤ (99 / 40 : ℝ) * x)
@@ -237,7 +236,7 @@ theorem gamma_joint_prefix_le_variable_scale_budget {n : ℕ} (hn : Odd n) (hns 
           gammaScaleSignedDualBudget L x -
         2 *
           (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) := by
-  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData hn.pos hn hns
+  obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterData hn.pos hn hns
   let K := AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b
   have hl := gamma_jacobi_all_local_variable_scale bridge K hx
   have he : bridge.character = (NumberTheory.complexQuadraticCharacter n hn).primitiveCharacter :=

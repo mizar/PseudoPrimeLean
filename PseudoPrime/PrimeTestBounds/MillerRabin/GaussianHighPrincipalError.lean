@@ -70,7 +70,7 @@ public theorem reflected_principal_error_split (B : Polynomial ℝ) (hRH : Riema
       (hQ.1.continuousOn_mul (hG.mono h₁)) (hQ.2.continuousOn_mul (hG.mono h₂))
 
 /-- Specialize the reflected principal error split to either high Gaussian kernel. -/
-public theorem high_principal_error_split (K : HighGaussianKernel) (hRH : RiemannHypothesis) {X : ℝ}
+public theorem high_principal_error_split (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
     (hX : 0 < X) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)
@@ -181,8 +181,8 @@ public theorem principal_remainder_moments (Q : ℝ → ℝ) (hRH : RiemannHypot
 
 /-- The error made by keeping only the zero sum in the high-kernel principal functional
 is bounded by the two absolute moments and the single boundary charge. -/
-public theorem high_principal_error_remainder (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    {X : ℝ} (hX : 1 ≤ X) :
+public theorem high_principal_error_remainder (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
+    (hX : 1 ≤ X) :
     let d := (K.pole : ℝ) - 1 / 2
     let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)
     let F := fun u : ℝ ↦ u * deriv W u

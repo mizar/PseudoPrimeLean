@@ -56,7 +56,7 @@ Jacobi odd-prime witness through the chosen cutoff. The primitive conductor rema
 on the character side and the original level 4*n remains in the exact local cost.
 Use the canonical arithmetic bridge to transfer the actual quadratic prime criterion. -/
 theorem fourPole_abel_jacobi_of_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 2 ≤ x)
     (A B : Finset ℕ)
     (hgap :
@@ -89,7 +89,7 @@ theorem fourPole_abel_jacobi_of_gap {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
 odd prime at most x with Jacobi symbol −1. The signed empty-prefix Euler
 estimate gives the additive contribution 11 after the character error. -/
 theorem fourPole_abel_jacobi_scalar_eleven {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 2 ≤ x)
     (hgap :
       (2501 / 10000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor + 11 +
@@ -114,7 +114,7 @@ an actual negative Jacobi odd-prime witness. Apply the unchanged empty-prefix Eu
 bound and ambient logarithmic local bound before using the exact Jacobi criterion.
 This preserves the existing character and local coefficients for new entrance certificates. -/
 theorem fourPole_abel_jacobi_scalar {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 2 ≤ x)
     (hgap :
       (2501 / 10000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor + 1003 +

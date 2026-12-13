@@ -33,8 +33,8 @@ actual Jacobi square, dyadic and ramified losses share a finite theta dual budge
 Use the existing square/dyadic absorption and the adjustable signed support bound.
 This is the parameterized joint local input of the integer-prefix comparison. -/
 theorem gammaJacobi_jointLocal_thetaDual_le {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (S R : Finset ℕ)
-    (hS : S ⊆ n.primeFactors) (hR : R ⊆ n.primeFactors) (hSχ : ∀ p ∈ S, bridge.character p = -1)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (S R : Finset ℕ) (hS : S ⊆ n.primeFactors)
+    (hR : R ⊆ n.primeFactors) (hSχ : ∀ p ∈ S, bridge.character p = -1)
     (hRχ : ∀ p ∈ R, bridge.character p = 0) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {L : ℝ}
     (hL : 100 * Real.log 10 ≤ L) {θ : ℝ} (hθ : 1 < θ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
@@ -65,8 +65,8 @@ all actual local losses obey the finite theta dual budget. Classify the
 quadratic values and apply the joint bound to the zero and minus-one sets.
 This removes auxiliary branch sets from the adjustable comparison. -/
 theorem gammaJacobi_allLocal_thetaDual_le {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (K : ℕ → Finset ℕ)
-    (K2 : Finset ℕ) (hlarge : 10 ^ 100 ≤ n) {θ : ℝ} (hθ : 1 < θ) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (K : ℕ → Finset ℕ) (K2 : Finset ℕ)
+    (hlarge : 10 ^ 100 ≤ n) {θ : ℝ} (hθ : 1 < θ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ n.primeFactors,
           AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
@@ -108,7 +108,7 @@ and ambient ramp obey a single finite theta budget under the unit-prime
 one condition. Reindex the prefix and split off two, then apply the actual
 local bound. This retains the original prefix in the parameterized API. -/
 theorem gamma_jacobi_integer_prefix_local_budget_theta {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {b : ℝ} (hb : 1 ≤ b)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {b : ℝ} (hb : 1 ≤ b)
     (hone : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ b → Nat.Coprime p (4 * n) → bridge.character p = 1)
     (hlarge : 10 ^ 100 ≤ n) {θ : ℝ} (hθ : 1 < θ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
@@ -141,7 +141,7 @@ parameterized integer-prefix local budget for theta greater than one.
 Transfer the actual no-witness hypothesis to unit-prime character values.
 This is the arithmetic input for the adjustable zero-mass comparison. -/
 theorem gammaJacobi_noNeg_integerThetaBudget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {b : ℝ} (hb : 1 ≤ b)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) {b : ℝ} (hb : 1 ≤ b)
     (hno : ∀ p : ℕ, p.Prime → Odd p → (p : ℝ) ≤ b → jacobiSym n p ≠ -1) (hlarge : 10 ^ 100 ≤ n)
     {θ : ℝ} (hθ : 1 < θ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
@@ -171,7 +171,7 @@ ramp satisfy the signed prefix comparison with the finite theta dual budget.
 Combine the existing signed Poisson formula and the actual local estimate.
 This leaves an explicit numerical target with a parameter chosen per cell. -/
 theorem gammaJacobi_massAmbient_thetaDual_RH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis bridge.character) {b : ℝ}
     (hb : 1 ≤ b)
     (hone : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ b → Nat.Coprime p (4 * n) → bridge.character p = 1)
@@ -216,7 +216,7 @@ primitive zero mass and ambient ramp satisfy the adjustable finite dual
 comparison. Transfer the witness condition to unit primes and apply the
 parameterized zero-mass bound. The finite prefix gain is retained. -/
 theorem gammaJacobi_noNeg_massRamp_thetaDual_RH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis bridge.character) {b : ℝ}
     (hb : 1 ≤ b) (hno : ∀ p : ℕ, p.Prime → Odd p → (p : ℝ) ≤ b → jacobiSym n p ≠ -1)
     (hlarge : 10 ^ 100 ≤ n) {θ : ℝ} (hθ : 1 < θ) :

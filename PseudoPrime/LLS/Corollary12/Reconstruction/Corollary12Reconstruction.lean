@@ -18,7 +18,7 @@ namespace PseudoPrime.LLS.Corollary12.Reconstruction
 /-- Checked interval 800 through 20000 for at most 1 prime factors.
 The two-term endpoint logarithms, root inequalities and rational gap are
 checked in the kernel; the common soundness theorem gives the GRH bound. -/
-private def interval1 : PaperStatements.ResidueIntervalCertificate where
+private def interval1 : PaperStatements.ResidueInterval where
   lower := 800
   upper := 20000
   W := 1
@@ -91,7 +91,7 @@ theorem leastPrime1 {q : ℕ} [NeZero q] (a : (ZMod q)ˣ) (hl : 800 ≤ q) (hu :
 /-- Checked interval 1300 through 20000 for at most 2 prime factors.
 The two-term endpoint logarithms, root inequalities and rational gap are
 checked in the kernel; the common soundness theorem gives the GRH bound. -/
-private def interval2 : PaperStatements.ResidueIntervalCertificate where
+private def interval2 : PaperStatements.ResidueInterval where
   lower := 1300
   upper := 20000
   W := 2
@@ -164,7 +164,7 @@ theorem leastPrime2 {q : ℕ} [NeZero q] (a : (ZMod q)ˣ) (hl : 1300 ≤ q) (hu 
 /-- Checked interval 2100 through 20000 for at most 3 prime factors.
 The two-term endpoint logarithms, root inequalities and rational gap are
 checked in the kernel; the common soundness theorem gives the GRH bound. -/
-private def interval3 : PaperStatements.ResidueIntervalCertificate where
+private def interval3 : PaperStatements.ResidueInterval where
   lower := 2100
   upper := 20000
   W := 3
@@ -237,7 +237,7 @@ theorem leastPrime3 {q : ℕ} [NeZero q] (a : (ZMod q)ˣ) (hl : 2100 ≤ q) (hu 
 /-- Checked interval 3300 through 20000 for at most 4 prime factors.
 The two-term endpoint logarithms, root inequalities and rational gap are
 checked in the kernel; the common soundness theorem gives the GRH bound. -/
-private def interval4 : PaperStatements.ResidueIntervalCertificate where
+private def interval4 : PaperStatements.ResidueInterval where
   lower := 3300
   upper := 20000
   W := 4
@@ -310,7 +310,7 @@ theorem leastPrime4 {q : ℕ} [NeZero q] (a : (ZMod q)ˣ) (hl : 3300 ≤ q) (hu 
 /-- Checked interval 5700 through 20000 for at most 5 prime factors.
 The two-term endpoint logarithms, root inequalities and rational gap are
 checked in the kernel; the common soundness theorem gives the GRH bound. -/
-private def interval5 : PaperStatements.ResidueIntervalCertificate where
+private def interval5 : PaperStatements.ResidueInterval where
   lower := 5700
   upper := 20000
   W := 5

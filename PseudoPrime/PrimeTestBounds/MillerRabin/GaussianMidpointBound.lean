@@ -34,7 +34,7 @@ private theorem midpoint_sum_k196 : highMidpointNormSum .k196 ≤ 856 / 100000 :
 
 /-- Both midpoint sums are at most 0.00856 by exact integer norm evaluation.
 This bound is the midpoint contribution before doubling and adding the bracket and tail errors. -/
-public theorem high_midpoint_norm_sum_bound (K : HighGaussianKernel) :
+public theorem high_midpoint_norm_sum_bound (K : KernelId) :
     highMidpointNormSum K ≤ 856 / 100000 := by
   cases K
   · exact midpoint_sum_k186

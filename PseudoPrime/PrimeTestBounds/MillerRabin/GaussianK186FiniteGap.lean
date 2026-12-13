@@ -42,14 +42,14 @@ noncomputable def k186FiniteGap (x : ℝ) : ℝ :=
 /-- The rate-nine-quarters polynomial consists of the conductor profile
 and the first right Euler moment. -/
 noncomputable def k186GapRateNine : Polynomial ℝ :=
-  let B := HighGaussianKernel.k186.realProfile.comp (Polynomial.X + Polynomial.C 5)
+  let B := KernelId.k186.realProfile.comp (Polynomial.X + Polynomial.C 5)
   Polynomial.C (Real.exp (-55 / 4) * (2 / gaussianK186FarScale)) * B +
     Polynomial.C 4 * eulerMomentPoly k186MassPoly (9 / 4)
 
 /-- The rate-eleven-quarters polynomial combines the fixed conductor
 offset, signed reflection, forward endpoint and second right Euler moment. -/
 noncomputable def k186GapRateEleven : Polynomial ℝ :=
-  let B := HighGaussianKernel.k186.realProfile
+  let B := KernelId.k186.realProfile
   let P :=
     Polynomial.C (3 * Real.log (2 * Real.pi) - 7) * B + Polynomial.C 6 * k186ReflectedMoment +
       Polynomial.C 3 * middleMomentPoly B (13 / 4) 0

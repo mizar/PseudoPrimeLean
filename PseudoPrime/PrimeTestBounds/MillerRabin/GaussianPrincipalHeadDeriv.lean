@@ -239,7 +239,7 @@ public theorem head_second_poly_eq (B : Polynomial ℝ) (a b : ℝ) :
   ring
 
 /-- For either high Gaussian kernel, the head in H25 satisfies its term of H26. -/
-public theorem high_principal_head_deriv_bound (K : HighGaussianKernel) {t : ℝ} (ht : t ≠ 0) :
+public theorem high_principal_head_deriv_bound (K : KernelId) {t : ℝ} (ht : t ≠ 0) :
     let B := K.realProfile
     let a := (K.pole : ℝ)
     let D :=
@@ -275,7 +275,7 @@ public theorem high_principal_head_deriv_bound (K : HighGaussianKernel) {t : ℝ
 
 /-- The finite head term in H25 on the critical line, as a function of height. -/
 @[expose]
-public noncomputable def highPrincipalHead (K : HighGaussianKernel) (t : ℝ) : ℂ :=
+public noncomputable def highPrincipalHead (K : KernelId) (t : ℝ) : ℂ :=
   let a := (K.pole : ℝ)
   Complex.exp (5 * Complex.I * t) *
     ∫ v in (0 : ℝ)..5,
@@ -283,7 +283,7 @@ public noncomputable def highPrincipalHead (K : HighGaussianKernel) (t : ℝ) : 
 
 /-- The coefficient multiplying the inverse square in the head derivative bound. -/
 @[expose]
-public noncomputable def highPrincipalHeadCap (K : HighGaussianKernel) : ℝ :=
+public noncomputable def highPrincipalHeadCap (K : KernelId) : ℝ :=
   let a := (K.pole : ℝ)
   let B := K.realProfile
   let D :=
@@ -295,8 +295,7 @@ public noncomputable def highPrincipalHeadCap (K : HighGaussianKernel) : ℝ :=
   Real.exp (-a * 5) * |B.eval 5| + ∫ v in (0 : ℝ)..5, Real.exp (-a * v) * |D.eval v|
 
 /-- The height-independent multiplier in the head derivative bound is nonnegative. -/
-public theorem high_principal_head_cap_nonneg (K : HighGaussianKernel) :
-    0 ≤ highPrincipalHeadCap K := by
+public theorem high_principal_head_cap_nonneg (K : KernelId) : 0 ≤ highPrincipalHeadCap K := by
   unfold highPrincipalHeadCap
   exact
     add_nonneg (mul_nonneg (Real.exp_pos _).le (abs_nonneg _))
@@ -305,7 +304,7 @@ public theorem high_principal_head_cap_nonneg (K : HighGaussianKernel) :
 
 /-- The head varies by at most its H26 derivative bound times the distance between
 two heights in a positive closed zero interval. -/
-public theorem high_principal_head_interval (K : HighGaussianKernel) {l r x y : ℝ} (hl : 0 < l)
+public theorem high_principal_head_interval (K : KernelId) {l r x y : ℝ} (hl : 0 < l)
     (hx : x ∈ Set.Icc l r) (hy : y ∈ Set.Icc l r) :
     ‖highPrincipalHead K y - highPrincipalHead K x‖ ≤
       (highPrincipalHeadCap K / l ^ 2) * |y - x| := by
@@ -331,8 +330,8 @@ public theorem high_principal_head_interval (K : HighGaussianKernel) {l r x y : 
     Convex.norm_image_sub_le_of_norm_deriv_le (fun t _ ↦ hd t) hder (convex_Icc l r) hx hy
 
 /-- On RH, the head in H25 is evaluated by its real-height function. -/
-public theorem high_principal_coeff_at_height (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    {ρ : ℂ} (hz : riemannZeta ρ = 0 ∧ 0 ≤ ρ.re) :
+public theorem high_principal_coeff_at_height (K : KernelId) (hRH : RiemannHypothesis) {ρ : ℂ}
+    (hz : riemannZeta ρ = 0 ∧ 0 ≤ ρ.re) :
     let t := ρ.im
     let z := Complex.I * (t : ℂ)
     let s := z + (K.pole : ℂ)

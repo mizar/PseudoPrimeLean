@@ -125,7 +125,7 @@ public theorem reflected_high_abs_moment (D : Polynomial ℝ) (d b : ℝ) {X : �
 
 /-- Logarithmic-coordinate form of the high Gaussian principal remainder bound.
 The large-argument term retains the finite exponential moment in H27. -/
-public theorem high_principal_log_moments (K : HighGaussianKernel) (hRH : RiemannHypothesis) {X : ℝ}
+public theorem high_principal_log_moments (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
     (hX : 1 ≤ X) :
     let d := (K.pole : ℝ) - 1 / 2
     let B := K.realProfile
@@ -197,8 +197,8 @@ private theorem normalized_inv_sq {X : ℝ} (hX : 0 < X) :
 
 /-- H27 for either high Gaussian kernel, normalized by `sqrt X`.
 The coefficient `exp ((d - 2) * 5)` stays outside the finite absolute moment. -/
-public theorem high_principal_rem_normalized (K : HighGaussianKernel) (hRH : RiemannHypothesis)
-    {X : ℝ} (hX : 1 ≤ X) :
+public theorem high_principal_rem_normalized (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
+    (hX : 1 ≤ X) :
     let d := (K.pole : ℝ) - 1 / 2
     let B := K.realProfile
     let D :=

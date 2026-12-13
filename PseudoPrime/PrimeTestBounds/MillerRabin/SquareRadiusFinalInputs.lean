@@ -28,7 +28,7 @@ private theorem square_psi_third280 {r : ℝ} (hl : 2779 / 10 ≤ r) (hu : r ≤
 
 /-- A box contained in [277.9, 280] uses the common Gamma and Chebyshev estimates
 and the boundary credit 0.00235. Only its scalar budget depends on the slope. -/
-public theorem SquareRadiusBox.bound_final {a b L P Q V τ : ℝ} (h : SquareRadiusBox a b L P Q V)
+public theorem PowerBox.bound_final {a b L P Q V τ : ℝ} (h : PowerBox a b L P Q V)
     (ha : 2779 / 10 ≤ a) (hb : b ≤ 280) (hτ : 2 ≤ τ)
     (hbudget :
       let k := (27 / 25 : ℝ) ^ 5 / 120 * (58721 / 1000000) * P

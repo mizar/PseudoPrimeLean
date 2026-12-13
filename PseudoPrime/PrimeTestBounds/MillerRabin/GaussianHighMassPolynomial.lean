@@ -90,7 +90,7 @@ public theorem norm_sq_polynomial_eval (a : ℚ) (P : Polynomial ℚ) (t : ℝ) 
 
 /-- The critical-line absolute value is a rational function of
 `u = (K.pole : ℝ)² + t²`, with the polynomial numerator used in the mass transform. -/
-public theorem high_gaussian_norm_rational (K : HighGaussianKernel) (t : ℝ) :
+public theorem high_gaussian_norm_rational (K : KernelId) (t : ℝ) :
     ‖∑ j ∈ Finset.range (2 * K.degree + 1),
           (K.expandedCoeff j : ℂ) * Complex.exp (5 * (Complex.I * (t : ℂ))) /
             (Complex.I * (t : ℂ) + (K.pole : ℂ)) ^ (K.logPower j + 1)‖ =
@@ -190,7 +190,7 @@ public theorem norm_sq_polynomial_degree (a : ℚ) (P : Polynomial ℚ) {N : ℕ
 
 /-- The absolute kernel is a finite signed sum of reciprocal quadratic powers,
 all of order at least two. This is the input to the mass Fourier transform. -/
-public theorem high_gaussian_norm_reciprocal (K : HighGaussianKernel) (t : ℝ) :
+public theorem high_gaussian_norm_reciprocal (K : KernelId) (t : ℝ) :
     ‖∑ j ∈ Finset.range (2 * K.degree + 1),
           (K.expandedCoeff j : ℂ) * Complex.exp (5 * (Complex.I * (t : ℂ))) /
             (Complex.I * (t : ℂ) + (K.pole : ℂ)) ^ (K.logPower j + 1)‖ =

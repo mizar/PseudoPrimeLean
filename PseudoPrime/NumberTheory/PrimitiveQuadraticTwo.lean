@@ -18,7 +18,7 @@ namespace PseudoPrime.NumberTheory
 is its Jacobi numerator value. Evaluate at the odd unit d+2, reduce modulo the
 exact conductor d, and transfer through the squarefree primitive character. -/
 private theorem primitiveQuadratic_two_eq_jacobi {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : JacobiCharacterArithmeticData n hn hns) (h4 : b.squarefreePart % 4 = 1) :
+    (b : JacobiCharacterData n hn hns) (h4 : b.squarefreePart % 4 = 1) :
     primitiveQuadraticCharacter n hn 2 = (jacobiSym 2 b.squarefreePart : ℂ) := by
   let : NeZero (4 * n) := ⟨mul_ne_zero (by norm_num only) hn.pos.ne'⟩
   have hdvd : b.squarefreePart ∣ n :=
@@ -64,7 +64,7 @@ private theorem primitiveQuadratic_two_eq_jacobi {n : ℕ} {hn : Odd n} {hns : �
 Two is a nonunit at that conductor, so the primitive character vanishes there.
 This identifies the single log(2) exclusion cost in the ramified branch. -/
 theorem primitiveQuadratic_two_zero {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : JacobiCharacterArithmeticData n hn hns) (h4 : b.squarefreePart % 4 = 3) :
+    (b : JacobiCharacterData n hn hns) (h4 : b.squarefreePart % 4 = 3) :
     primitiveQuadraticCharacter n hn 2 = 0 := by
   let : NeZero (4 * n) := ⟨mul_ne_zero (by norm_num only) hn.pos.ne'⟩
   have hdvd : b.squarefreePart ∣ n :=
@@ -81,7 +81,7 @@ theorem primitiveQuadratic_two_zero {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
 Use its Jacobi evaluation and the supplementary law at two.
 The odd-prime exclusion therefore charges zero at two. -/
 theorem primitiveQuadratic_two_one {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : JacobiCharacterArithmeticData n hn hns) (h8 : b.squarefreePart % 8 = 1) :
+    (b : JacobiCharacterData n hn hns) (h8 : b.squarefreePart % 8 = 1) :
     primitiveQuadraticCharacter n hn 2 = 1 := by
   have h4 : b.squarefreePart % 4 = 1 := by
     rw [← Nat.mod_mod_of_dvd b.squarefreePart (by norm_num only : 4 ∣ 8), h8]
@@ -93,7 +93,7 @@ theorem primitiveQuadratic_two_one {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
 Use the Jacobi evaluation and the supplementary law at two.
 The odd-prime restriction retains a cost of twice log(2) despite conductor d. -/
 theorem primitiveQuadratic_two_neg_one {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : JacobiCharacterArithmeticData n hn hns) (h8 : b.squarefreePart % 8 = 5) :
+    (b : JacobiCharacterData n hn hns) (h8 : b.squarefreePart % 8 = 5) :
     primitiveQuadraticCharacter n hn 2 = -1 := by
   have h4 : b.squarefreePart % 4 = 1 := by
     rw [← Nat.mod_mod_of_dvd b.squarefreePart (by norm_num only : 4 ∣ 8), h8]
@@ -106,7 +106,7 @@ both the exact primitive conductor and the exact logarithmic cost at two.
 Combine the existing conductor theorem with the proved primitive value;
 these data feed the cubic exclusion radius without uniformizing the branches. -/
 theorem quadratic_mod_eight_one_data {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : JacobiCharacterArithmeticData n hn hns) (h8 : b.squarefreePart % 8 = 1) :
+    (b : JacobiCharacterData n hn hns) (h8 : b.squarefreePart % 8 = 1) :
     (complexQuadraticCharacter n hn).conductor = b.squarefreePart ∧
       (1 - (primitiveQuadraticCharacter n hn 2).re) * Real.log 2 = 0 := by
   let : NeZero (4 * n) := ⟨mul_ne_zero (by norm_num only) hn.pos.ne'⟩
@@ -123,7 +123,7 @@ both the exact primitive conductor and the exact logarithmic cost at two.
 Combine the existing conductor theorem with the proved primitive value;
 these data feed the cubic exclusion radius without uniformizing the branches. -/
 theorem quadratic_mod_eight_five_data {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : JacobiCharacterArithmeticData n hn hns) (h8 : b.squarefreePart % 8 = 5) :
+    (b : JacobiCharacterData n hn hns) (h8 : b.squarefreePart % 8 = 5) :
     (complexQuadraticCharacter n hn).conductor = b.squarefreePart ∧
       (1 - (primitiveQuadraticCharacter n hn 2).re) * Real.log 2 = 2 * Real.log 2 := by
   let : NeZero (4 * n) := ⟨mul_ne_zero (by norm_num only) hn.pos.ne'⟩
@@ -140,8 +140,7 @@ both the exact primitive conductor and the exact logarithmic cost at two.
 Combine the existing conductor theorem with the proved primitive value;
 these data feed the cubic exclusion radius without uniformizing the branches. -/
 theorem quadratic_mod_eight_three_seven {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (b : JacobiCharacterArithmeticData n hn hns)
-    (h8 : b.squarefreePart % 8 = 3 ∨ b.squarefreePart % 8 = 7) :
+    (b : JacobiCharacterData n hn hns) (h8 : b.squarefreePart % 8 = 3 ∨ b.squarefreePart % 8 = 7) :
     (complexQuadraticCharacter n hn).conductor = 4 * b.squarefreePart ∧
       (1 - (primitiveQuadraticCharacter n hn 2).re) * Real.log 2 = Real.log 2 := by
   let : NeZero (4 * n) := ⟨mul_ne_zero (by norm_num only) hn.pos.ne'⟩

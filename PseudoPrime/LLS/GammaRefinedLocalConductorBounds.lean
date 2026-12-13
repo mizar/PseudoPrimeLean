@@ -22,7 +22,7 @@ discriminant of the squarefree part. The square decomposition supplies the
 required divisibility in the existing conductor theorem. This identifies
 the modulus used by the analytic local-cost interfaces. -/
 theorem gamma_jacobi_modulus_eq_discriminant {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) :
     (NumberTheory.complexQuadraticCharacter n hn).conductor = bridge.discriminant := by
   exact
     NumberTheory.complexQuadratic_conductor_eq_discriminant bridge
@@ -33,7 +33,7 @@ theorem gamma_jacobi_modulus_eq_discriminant {n : ℕ} {hn : Odd n} {hns : ¬IsS
 squarefree part. Consequently d divides it and it is at most 4d. These
 are the arithmetic premises of the even-conductor square absorption. -/
 theorem gamma_jacobi_modulus_squarefree_data {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) :
     bridge.squarefreePart ∣ (NumberTheory.complexQuadraticCharacter n hn).conductor ∧
       (NumberTheory.complexQuadraticCharacter n hn).conductor ≤ 4 * bridge.squarefreePart := by
   rw [gamma_jacobi_modulus_eq_discriminant bridge, bridge.discriminant_eq]
@@ -48,7 +48,7 @@ and its value at two is one or minus one; otherwise the modulus is even.
 The exact discriminant formula gives the branches, and two is a unit at
 the odd modulus. Quadraticity then excludes the zero value. -/
 theorem gamma_jacobi_actual_dyadic_branch {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) :
     ((NumberTheory.complexQuadraticCharacter n hn).conductor = bridge.squarefreePart ∧
         (bridge.character 2 = 1 ∨ bridge.character 2 = -1)) ∨
       Even (NumberTheory.complexQuadraticCharacter n hn).conductor := by
@@ -76,9 +76,9 @@ square-plus-dyadic budget for arbitrary positive-power prefixes. All
 arithmetic and dyadic-branch premises come from the bridge; conductor
 differences are allocated once. This feeds the ramified-prime comparison. -/
 theorem gammaJacobi_actualSquare_dyadicCost_le {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (S : Finset ℕ)
-    (hS : S ⊆ n.primeFactors) (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ)
-    (K2 : Finset ℕ) {L : ℝ} (hL : 100 * Real.log 10 ≤ L) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (S : Finset ℕ) (hS : S ⊆ n.primeFactors)
+    (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {L : ℝ}
+    (hL : 100 * Real.log 10 ≤ L) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ S,
           AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
@@ -100,9 +100,9 @@ the prescribed scale with L=log n obey the shared 3/4 allowance. The
 integer input bound supplies the logarithmic range. This is the actual
 input interface, rather than an independently chosen conductor or scale. -/
 theorem gamma_jacobi_refined_input_square_dyadic_cost_le {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (S : Finset ℕ)
-    (hS : S ⊆ n.primeFactors) (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ)
-    (K2 : Finset ℕ) (hlarge : 10 ^ 100 ≤ n) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (S : Finset ℕ) (hS : S ⊆ n.primeFactors)
+    (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ) (K2 : Finset ℕ)
+    (hlarge : 10 ^ 100 ≤ n) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ S,
           AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
@@ -120,8 +120,8 @@ comparison. Square and dyadic terms spend the conductor gap once;
 ramified Euler and ramp terms share the single dual budget mu log n.
 Only the numerical finite positive-excess sum remains to be certified. -/
 theorem gamma_jacobi_refined_actual_joint_local_cost_le {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (S R : Finset ℕ)
-    (hS : S ⊆ n.primeFactors) (hR : R ⊆ n.primeFactors) (hSχ : ∀ p ∈ S, bridge.character p = -1)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (S R : Finset ℕ) (hS : S ⊆ n.primeFactors)
+    (hR : R ⊆ n.primeFactors) (hSχ : ∀ p ∈ S, bridge.character p = -1)
     (hRχ : ∀ p ∈ R, bridge.character p = 0) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {L μ : ℝ}
     (hL : 100 * Real.log 10 ≤ L) (hμ : 0 ≤ μ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
@@ -152,8 +152,8 @@ local comparison. One input logarithmic budget controls the ramified
 Euler and ramp costs, after the square and dyadic conductor absorption.
 This is the input-scale interface for the remaining numerical certificate. -/
 theorem gamma_jacobi_refined_input_joint_local_cost_le {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (S R : Finset ℕ)
-    (hS : S ⊆ n.primeFactors) (hR : R ⊆ n.primeFactors) (hSχ : ∀ p ∈ S, bridge.character p = -1)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (S R : Finset ℕ) (hS : S ⊆ n.primeFactors)
+    (hR : R ⊆ n.primeFactors) (hSχ : ∀ p ∈ S, bridge.character p = -1)
     (hRχ : ∀ p ∈ R, bridge.character p = 0) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {μ : ℝ} (hμ : 0 ≤ μ)
     (hlarge : 10 ^ 100 ≤ n) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
@@ -182,8 +182,8 @@ loss is bounded by the square-plus-dyadic allowance and a finite signed
 ramified dual sum. Its prime set depends only on the scale, not the
 input factorization; the signed ramp is retained in every finite term. -/
 theorem gammaJacobi_jointLocal_finiteDual_le {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (S R : Finset ℕ)
-    (hS : S ⊆ n.primeFactors) (hR : R ⊆ n.primeFactors) (hSχ : ∀ p ∈ S, bridge.character p = -1)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (S R : Finset ℕ) (hS : S ⊆ n.primeFactors)
+    (hR : R ⊆ n.primeFactors) (hSχ : ∀ p ∈ S, bridge.character p = -1)
     (hRχ : ∀ p ∈ R, bridge.character p = 0) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {L : ℝ}
     (hL : 100 * Real.log 10 ≤ L) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
@@ -241,8 +241,8 @@ dual comparison at L=log n. The primitive arithmetic bridge discharges
 conductor branches, quadraticity classifies every input prime, and the
 finite support removes the unknown factorization from the upper bound. -/
 theorem gammaJacobi_allLocal_finiteDual_le {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (K : ℕ → Finset ℕ)
-    (K2 : Finset ℕ) (hlarge : 10 ^ 100 ≤ n) :
+    (bridge : NumberTheory.JacobiCharacterData n hn hns) (K : ℕ → Finset ℕ) (K2 : Finset ℕ)
+    (hlarge : 10 ^ 100 ≤ n) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ n.primeFactors,
           AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)

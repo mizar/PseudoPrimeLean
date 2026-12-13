@@ -18,14 +18,14 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The absolute-mass Fourier polynomial of a high Gaussian kernel.
 Its coefficients are rational and assembled from the reciprocal-power factors. -/
-public noncomputable def highGaussianMassPolynomial (K : HighGaussianKernel) : Polynomial ℚ :=
+public noncomputable def highGaussianMassPolynomial (K : KernelId) : Polynomial ℚ :=
   ∑ j ∈ Finset.range (K.degree + 1),
     Polynomial.C (K.normalization * (normSqPolynomial K.pole K.polynomial).coeff j) *
       oppositePolePolynomial K.pole (K.degree + 2 - j) (K.degree + 2 - j)
 
 /-- The Fourier transform of the absolute kernel has the exponential times
 polynomial form of the manuscript's mass transform. -/
-public theorem high_gaussian_mass_transform (K : HighGaussianKernel) (x : ℝ) :
+public theorem high_gaussian_mass_transform (K : KernelId) (x : ℝ) :
     (∫ t : ℝ,
         (‖∑ j ∈ Finset.range (2 * K.degree + 1),
                 (K.expandedCoeff j : ℂ) * Complex.exp (5 * (Complex.I * (t : ℂ))) /
@@ -37,7 +37,7 @@ public theorem high_gaussian_mass_transform (K : HighGaussianKernel) (x : ℝ) :
           ℝ) :
         ℂ) := by
   have ha : 1 ≤ (K.pole : ℝ) := by
-    cases K <;> norm_num only [HighGaussianKernel.pole, Rat.cast_div, Rat.cast_ofNat]
+    cases K <;> norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
   rw [high_gaussian_mass_fourier_sum]
   simp only [highGaussianMassPolynomial, Polynomial.eval₂_finsetSum, Complex.ofReal_mul,
     Complex.ofReal_sum, Finset.mul_sum]
@@ -56,7 +56,7 @@ public theorem high_gaussian_mass_transform (K : HighGaussianKernel) (x : ℝ) :
   ring
 
 /-- At frequency zero the Fourier polynomial equals the normalized mass coefficient. -/
-public theorem high_gaussian_mass_polynomial_zero (K : HighGaussianKernel) :
+public theorem high_gaussian_mass_polynomial_zero (K : KernelId) :
     (highGaussianMassPolynomial K).eval₂ (Rat.castHom ℝ) 0 = 3 / 8 := by
   have h := high_gaussian_mass_transform K 0
   simp only [zero_mul, Complex.ofReal_zero, mul_zero, Complex.exp_zero, mul_one, abs_zero,

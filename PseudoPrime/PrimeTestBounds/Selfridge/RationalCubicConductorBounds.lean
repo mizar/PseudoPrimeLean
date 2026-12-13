@@ -20,7 +20,7 @@ negative stops obey the 2434/75 square-factor radius. Transfer the least
 negative prime witness; the radius lower bound 4868/75 absorbs twenty-seven.
 The square-factor cost includes only primes with negative Jacobi value. -/
 theorem classicalD_cubic2434_negative_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ((PrimeTest.selfridgeD
               (PrimeTest.firstStopNeOne PrimeTest.isClassicalCandidate n
@@ -53,7 +53,7 @@ pure negative stopping magnitudes satisfy the tight cubic bound with 2434/75.
 Transfer the classical chain using exact equality of both candidate scans.
 This connects the improved negative witness to the executable candidate family. -/
 theorem wheel30D_cubic2434_negative_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
-    (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns)
+    (bridge : NumberTheory.JacobiCharacterData n hn hns)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     ((PrimeTest.selfridgeD
               (PrimeTest.firstStopNeOne PrimeTest.isWheel30NeOneCandidate n

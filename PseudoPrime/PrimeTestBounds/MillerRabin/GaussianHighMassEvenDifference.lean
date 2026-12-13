@@ -20,7 +20,7 @@ import Mathlib.Tactic.LinearCombination
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Integrability of the balanced components transfers to the combined contour mass. -/
-private theorem integrable_mass_weight (K : HighGaussianKernel) (b : ℝ) (g : ℝ → ℂ) (hb₁ : -1 ≤ b)
+private theorem integrable_mass_weight (K : KernelId) (b : ℝ) (g : ℝ → ℂ) (hb₁ : -1 ≤ b)
     (hb₂ : b ≤ 1)
     (h :
       ∀ j : ℕ,
@@ -50,7 +50,7 @@ private theorem integrable_mass_weight (K : HighGaussianKernel) (b : ℝ) (g : �
         (g t)
 
 /-- The reflected ordinary logarithmic derivative is integrable against the high mass. -/
-private theorem integrable_mass_reflected (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+private theorem integrable_mass_reflected (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     MeasureTheory.Integrable
@@ -78,7 +78,7 @@ private theorem integrable_mass_reflected (K : HighGaussianKernel) {q : ℕ} [Ne
 
 /-- The left contour difference is the conductor term, the reflected Euler
 difference, and the two left simple-pole integrals. -/
-public theorem high_gaussian_mass_left_split (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem high_gaussian_mass_left_split (K : KernelId) {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even) :
     let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
     let d := ((1 / (2 * Real.pi) : ℝ) : ℂ)
@@ -175,10 +175,10 @@ public theorem high_gaussian_mass_left_split (K : HighGaussianKernel) {q : ℕ} 
 
 /-- Subtracting the Xi mass leaves the conductor term, the two pole residues,
 and twice the difference of the signed level-one and character Euler sums. -/
-public theorem high_gaussian_mass_even_difference (K : HighGaussianKernel) {q : ℕ} [NeZero q]
-    (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hRH : RiemannHypothesis)
-    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even) {x : ℝ} (hx : 0 < x) :
+public theorem high_gaussian_mass_even_difference (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+    {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (hRH : RiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even)
+    {x : ℝ} (hx : 0 < x) :
     ((∑' ρ : ℂ, ‖K.zeroTerm χ x ρ‖ : ℝ) : ℂ) - K.xiMass =
       Complex.log (q : ℂ) * ((3 / 16 : ℝ) : ℂ) - 2 * (K.massPole : ℂ) +
         2 *
@@ -197,7 +197,7 @@ public theorem high_gaussian_mass_even_difference (K : HighGaussianKernel) {q : 
   linear_combination h + hl - hP
 
 /-- The signed unit-scale Mangoldt series converges absolutely for every character. -/
-public theorem high_gaussian_mass_series_summable (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem high_gaussian_mass_series_summable (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) :
     Summable
       (fun n : ℕ ↦
@@ -216,7 +216,7 @@ public theorem high_gaussian_mass_series_summable (K : HighGaussianKernel) {q : 
   exact (hs (Finset.range (K.degree + 1))).congr (mass_arithmetic K χ)
 
 /-- Taking real parts converts the signed Mangoldt sum to the real character trace weight. -/
-public theorem high_gaussian_mass_series_re (K : HighGaussianKernel) {q : ℕ} [NeZero q]
+public theorem high_gaussian_mass_series_re (K : KernelId) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) :
     let W := fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n / Real.sqrt n * K.massProfile n
     HasSum (fun n : ℕ ↦ (χ n).re * W n)
@@ -231,7 +231,7 @@ public theorem high_gaussian_mass_series_re (K : HighGaussianKernel) {q : ℕ} [
 
 /-- The real zero-mass difference is the conductor and pole contribution plus
 twice the signed Euler deficit series. -/
-public theorem high_gaussian_mass_even_real (K : HighGaussianKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
+public theorem high_gaussian_mass_even_real (K : KernelId) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     {χ : DirichletCharacter ℂ q} (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hRH : RiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even)
     {x : ℝ} (hx : 0 < x) :
