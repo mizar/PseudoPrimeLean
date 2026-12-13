@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028GeneralWeightCertificate
+public import PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalLowerCertificate
 
 /-! # Principal lower rows at cutoff 56, block 1 -/
 
@@ -15,7 +15,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028GeneralWeightCert
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Rational lower-weight certificates for a block of prime powers. -/
-def quarterLowerRows56Block1 : List Target028GeneralWeightRow :=
+def quarterLowerRows56Block1 : List (LowerRow 1000 1000000) :=
   [⟨56, 13, 2, 1459, 1462, 4414, 3606, 12106654, 46705⟩,
     ⟨56, 16, 2, 1251, 1254, 4190, 4000, 15146284, 40560⟩,
     ⟨56, 17, 2, 1191, 1194, 4125, 4124, 16163494, 38832⟩,
@@ -26,7 +26,7 @@ def quarterLowerRows56Block1 : List Target028GeneralWeightRow :=
     ⟨56, 29, 1, 657, 660, 3548, 5386, 28782146, 24916⟩]
 
 /-- Each listed row satisfies the rational lower-weight checks. -/
-theorem quarter_lower_rows56_block1_check :
-    quarterLowerRows56Block1.all Target028GeneralWeightRow.check = true := by decide +kernel
+theorem quarter_lower_rows56_block1_check : quarterLowerRows56Block1.all LowerRow.check = true := by
+  decide +kernel
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

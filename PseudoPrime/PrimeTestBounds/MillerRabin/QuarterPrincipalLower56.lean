@@ -17,12 +17,11 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterLowerRows56Block2
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The combined lower weight rows at cutoff 56. -/
-def quarterLowerRows56 : List Target028GeneralWeightRow :=
+def quarterLowerRows56 : List (LowerRow 1000 1000000) :=
   quarterLowerRows56Block0 ++ quarterLowerRows56Block1 ++ quarterLowerRows56Block2
 
 /-- All lower weight rows are certified by the independent block checks. -/
-theorem quarter_lower_rows56_check :
-    quarterLowerRows56.all Target028GeneralWeightRow.check = true := by
+theorem quarter_lower_rows56_check : quarterLowerRows56.all LowerRow.check = true := by
   simp only [quarterLowerRows56, List.all_append, quarter_lower_rows56_block0_check,
     quarter_lower_rows56_block1_check, quarter_lower_rows56_block2_check, Bool.and_self]
 
@@ -31,7 +30,7 @@ def quarterPrefix56 : Finset ℕ :=
   refinedEulerPrefixSet.filter (fun n ↦ n ≤ 56)
 
 /-- The matching row for a prefix index, with a zero default. -/
-def quarterLowerRow56 (n : ℕ) : Target028GeneralWeightRow :=
+def quarterLowerRow56 (n : ℕ) : LowerRow 1000 1000000 :=
   (quarterLowerRows56.find? (fun r ↦ r.b == n)).getD ⟨56, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
 /-- The rational lower principal weight selected at a prefix index. -/
@@ -76,9 +75,8 @@ theorem quarter_principal_lower56 :
   · intro n hn
     have h := quarter_lower_rows56_select n hn
     have hc := List.all_eq_true.mp quarter_lower_rows56_check _ h.1
-    simp only [Target028GeneralWeightRow.check, Bool.and_eq_true, decide_eq_true_eq] at hc
     simp only [Nat.floor_ofNat, Finset.mem_Ioc]
-    exact ⟨by simpa only [h.2.1] using hc.2.1, (Finset.mem_filter.mp hn).2⟩
+    exact ⟨by simpa only [h.2.1] using (LowerRow.bounds _ hc).1, (Finset.mem_filter.mp hn).2⟩
   · intro n hn
     exact quarter_lower_weight56_nonneg n
   · intro n hn
@@ -126,9 +124,8 @@ theorem quarter_euler_lower56_explicit :
     intro n hn
     have h := quarter_lower_rows56_select n hn
     have hc := List.all_eq_true.mp quarter_lower_rows56_check _ h.1
-    simp only [Target028GeneralWeightRow.check, Bool.and_eq_true, decide_eq_true_eq] at hc
     simp only [Nat.floor_ofNat, Finset.mem_Ioc]
-    exact ⟨by simpa only [h.2.1] using hc.2.1, (Finset.mem_filter.mp hn).2⟩
+    exact ⟨by simpa only [h.2.1] using (LowerRow.bounds _ hc).1, (Finset.mem_filter.mp hn).2⟩
   have hpos :
     ∀ n ∈ Finset.Ioc 0 ⌊(56 : ℝ)⌋₊,
       n ∉ quarterPrefix56 → 0 ≤ ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n := by

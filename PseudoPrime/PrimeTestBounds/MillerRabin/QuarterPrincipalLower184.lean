@@ -21,7 +21,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows184Block6
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The combined lower weight rows at cutoff 184. -/
-def quarterFineRows184 : List QuarterFineWeightRow :=
+def quarterFineRows184 : List (LowerRow 10000 1000000) :=
   quarterFineRows184Block0 ++ quarterFineRows184Block1 ++ quarterFineRows184Block2 ++
     quarterFineRows184Block3 ++
     quarterFineRows184Block4 ++
@@ -29,7 +29,7 @@ def quarterFineRows184 : List QuarterFineWeightRow :=
     quarterFineRows184Block6
 
 /-- All lower weight rows are certified by the independent block checks. -/
-theorem quarter_fine_rows184_check : quarterFineRows184.all QuarterFineWeightRow.check = true := by
+theorem quarter_fine_rows184_check : quarterFineRows184.all LowerRow.check = true := by
   simp only [quarterFineRows184, List.all_append, quarter_fine_rows184_block0_check,
     quarter_fine_rows184_block1_check, quarter_fine_rows184_block2_check,
     quarter_fine_rows184_block3_check, quarter_fine_rows184_block4_check,
@@ -40,7 +40,7 @@ def quarterPrefix184 : Finset ℕ :=
   refinedEulerPrefixSet.filter (fun n ↦ n ≤ 184)
 
 /-- The matching row for a prefix index, with a zero default. -/
-def quarterFineRow184 (n : ℕ) : QuarterFineWeightRow :=
+def quarterFineRow184 (n : ℕ) : LowerRow 10000 1000000 :=
   (quarterFineRows184.find? (fun r ↦ r.b == n)).getD ⟨184, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
 /-- The rational lower principal weight selected at a prefix index. -/
@@ -85,9 +85,8 @@ theorem quarter_principal_lower184 :
   · intro n hn
     have h := quarter_fine_rows184_select n hn
     have hc := List.all_eq_true.mp quarter_fine_rows184_check _ h.1
-    simp only [QuarterFineWeightRow.check, Bool.and_eq_true, decide_eq_true_eq] at hc
     simp only [Nat.floor_ofNat, Finset.mem_Ioc]
-    exact ⟨by simpa only [h.2.1] using hc.2.1, (Finset.mem_filter.mp hn).2⟩
+    exact ⟨by simpa only [h.2.1] using (LowerRow.bounds _ hc).1, (Finset.mem_filter.mp hn).2⟩
   · intro n hn
     exact quarter_fine_weight184_nonneg n
   · intro n hn
@@ -135,9 +134,8 @@ theorem quarter_euler_lower184_explicit :
     intro n hn
     have h := quarter_fine_rows184_select n hn
     have hc := List.all_eq_true.mp quarter_fine_rows184_check _ h.1
-    simp only [QuarterFineWeightRow.check, Bool.and_eq_true, decide_eq_true_eq] at hc
     simp only [Nat.floor_ofNat, Finset.mem_Ioc]
-    exact ⟨by simpa only [h.2.1] using hc.2.1, (Finset.mem_filter.mp hn).2⟩
+    exact ⟨by simpa only [h.2.1] using (LowerRow.bounds _ hc).1, (Finset.mem_filter.mp hn).2⟩
   have hpos :
     ∀ n ∈ Finset.Ioc 0 ⌊(184 : ℝ)⌋₊,
       n ∉ quarterPrefix184 → 0 ≤ ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n := by

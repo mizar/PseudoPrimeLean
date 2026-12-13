@@ -19,13 +19,13 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows109Block4
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The combined lower weight rows at cutoff 109. -/
-def quarterFineRows109 : List QuarterFineWeightRow :=
+def quarterFineRows109 : List (LowerRow 10000 1000000) :=
   quarterFineRows109Block0 ++ quarterFineRows109Block1 ++ quarterFineRows109Block2 ++
     quarterFineRows109Block3 ++
     quarterFineRows109Block4
 
 /-- All lower weight rows are certified by the independent block checks. -/
-theorem quarter_fine_rows109_check : quarterFineRows109.all QuarterFineWeightRow.check = true := by
+theorem quarter_fine_rows109_check : quarterFineRows109.all LowerRow.check = true := by
   simp only [quarterFineRows109, List.all_append, quarter_fine_rows109_block0_check,
     quarter_fine_rows109_block1_check, quarter_fine_rows109_block2_check,
     quarter_fine_rows109_block3_check, quarter_fine_rows109_block4_check, Bool.and_self]
@@ -35,7 +35,7 @@ def quarterPrefix109 : Finset ℕ :=
   refinedEulerPrefixSet.filter (fun n ↦ n ≤ 109)
 
 /-- The matching row for a prefix index, with a zero default. -/
-def quarterFineRow109 (n : ℕ) : QuarterFineWeightRow :=
+def quarterFineRow109 (n : ℕ) : LowerRow 10000 1000000 :=
   (quarterFineRows109.find? (fun r ↦ r.b == n)).getD ⟨109, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
 /-- The rational lower principal weight selected at a prefix index. -/
@@ -80,9 +80,8 @@ theorem quarter_principal_lower109 :
   · intro n hn
     have h := quarter_fine_rows109_select n hn
     have hc := List.all_eq_true.mp quarter_fine_rows109_check _ h.1
-    simp only [QuarterFineWeightRow.check, Bool.and_eq_true, decide_eq_true_eq] at hc
     simp only [Nat.floor_ofNat, Finset.mem_Ioc]
-    exact ⟨by simpa only [h.2.1] using hc.2.1, (Finset.mem_filter.mp hn).2⟩
+    exact ⟨by simpa only [h.2.1] using (LowerRow.bounds _ hc).1, (Finset.mem_filter.mp hn).2⟩
   · intro n hn
     exact quarter_fine_weight109_nonneg n
   · intro n hn
@@ -130,9 +129,8 @@ theorem quarter_euler_lower109_explicit :
     intro n hn
     have h := quarter_fine_rows109_select n hn
     have hc := List.all_eq_true.mp quarter_fine_rows109_check _ h.1
-    simp only [QuarterFineWeightRow.check, Bool.and_eq_true, decide_eq_true_eq] at hc
     simp only [Nat.floor_ofNat, Finset.mem_Ioc]
-    exact ⟨by simpa only [h.2.1] using hc.2.1, (Finset.mem_filter.mp hn).2⟩
+    exact ⟨by simpa only [h.2.1] using (LowerRow.bounds _ hc).1, (Finset.mem_filter.mp hn).2⟩
   have hpos :
     ∀ n ∈ Finset.Ioc 0 ⌊(109 : ℝ)⌋₊,
       n ∉ quarterPrefix109 → 0 ≤ ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n := by

@@ -18,16 +18,16 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows56Block2
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The combined lower weight rows at cutoff 56. -/
-def quarterFineRows56 : List QuarterFineWeightRow :=
+def quarterFineRows56 : List (LowerRow 10000 1000000) :=
   quarterFineRows56Block0 ++ quarterFineRows56Block1 ++ quarterFineRows56Block2
 
 /-- All lower weight rows are certified by the independent block checks. -/
-theorem quarter_fine_rows56_check : quarterFineRows56.all QuarterFineWeightRow.check = true := by
+theorem quarter_fine_rows56_check : quarterFineRows56.all LowerRow.check = true := by
   simp only [quarterFineRows56, List.all_append, quarter_fine_rows56_block0_check,
     quarter_fine_rows56_block1_check, quarter_fine_rows56_block2_check, Bool.and_self]
 
 /-- The matching row for a prefix index, with a zero default. -/
-def quarterFineRow56 (n : ℕ) : QuarterFineWeightRow :=
+def quarterFineRow56 (n : ℕ) : LowerRow 10000 1000000 :=
   (quarterFineRows56.find? (fun r ↦ r.b == n)).getD ⟨56, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
 /-- The rational lower principal weight selected at a prefix index. -/
@@ -72,9 +72,8 @@ theorem quarter_principal_fine_lower56 :
   · intro n hn
     have h := quarter_fine_rows56_select n hn
     have hc := List.all_eq_true.mp quarter_fine_rows56_check _ h.1
-    simp only [QuarterFineWeightRow.check, Bool.and_eq_true, decide_eq_true_eq] at hc
     simp only [Nat.floor_ofNat, Finset.mem_Ioc]
-    exact ⟨by simpa only [h.2.1] using hc.2.1, (Finset.mem_filter.mp hn).2⟩
+    exact ⟨by simpa only [h.2.1] using (LowerRow.bounds _ hc).1, (Finset.mem_filter.mp hn).2⟩
   · intro n hn
     exact quarter_fine_weight56_nonneg n
   · intro n hn

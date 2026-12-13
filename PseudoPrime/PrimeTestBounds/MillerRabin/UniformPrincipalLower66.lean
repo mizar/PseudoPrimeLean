@@ -13,7 +13,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformFineLowerCertificat
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Rational lower weights at the prime powers through the cutoff. -/
-private def rows : List UniformFineLowerRow :=
+private def rows : List (LowerRow 1000000 100000000) :=
   [⟨66, 2, 5, 3496506, 3496509, 6611230, 1414214, 1345176, 10011356⟩,
     ⟨66, 3, 4, 3091041, 3091044, 6173328, 1732051, 2084287, 8991063⟩,
     ⟨66, 4, 4, 2803359, 2803362, 5862631, 2000000, 2843751, 8206196⟩,

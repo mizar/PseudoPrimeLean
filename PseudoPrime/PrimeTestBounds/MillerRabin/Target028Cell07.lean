@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028GeneralWeightCertificate
+public import PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalLowerCertificate
 
 /-! # Uniform analytic cell 7 -/
 
@@ -16,7 +16,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The rational interval endpoints for cutoff 328. All proposed logarithm,
 exponential, root, and weight values are checked in the kernel below. -/
-def target028Cell07Rows : List Target028GeneralWeightRow :=
+def target028Cell07Rows : List (LowerRow 1000 1000000) :=
   [⟨328, 2, 7, 5097, 5102, 8346, 1415, 237343, 56390⟩,
     ⟨328, 3, 7, 4692, 4697, 7908, 1733, 367789, 54500⟩,
     ⟨328, 4, 6, 4404, 4409, 7597, 2000, 501955, 52727⟩,
@@ -81,7 +81,7 @@ def target028Cell07Prefix : Finset ℕ :=
   refinedEulerPrefixSet.filter (fun n ↦ n ≤ 328)
 
 /-- Select the first certified weight endpoint at or above an index. -/
-def target028Cell07RowFor (n : ℕ) : Target028GeneralWeightRow :=
+def target028Cell07RowFor (n : ℕ) : LowerRow 1000 1000000 :=
   (target028Cell07Rows.find? (fun r ↦ n ≤ r.b)).getD
     ⟨328, 322, 0, 16, 21, 2858, 17945, 57383412, 5030⟩
 
@@ -116,41 +116,11 @@ theorem target028_cell07_principal :
     (4541 / 1000 : ℝ) <
       ∑ n ∈ Finset.Ioc 0 ⌊(328 : ℝ)⌋₊,
         (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) 328 n).re := by
-  have hs : target028Cell07Prefix ⊆ refinedEulerPrefixSet := by
-    intro n hn
-    exact (Finset.mem_filter.mp hn).1
-  have ht : target028Cell07Prefix ⊆ Finset.Ioc 0 ⌊(328 : ℝ)⌋₊ := by
-    intro n hn
-    have h := target028_cell07_select n hn
-    simp only [Nat.floor_ofNat, Finset.mem_Ioc]
-    exact ⟨Nat.lt_of_lt_of_le (by decide) h.1, (Finset.mem_filter.mp hn).2⟩
-  have hw0 : ∀ n ∈ target028Cell07Prefix, 0 ≤ target028Cell07Weight n := by
-    intro n hn
-    exact div_nonneg (Nat.cast_nonneg _) (by norm_num only)
-  have hw :
-    ∀ n ∈ target028Cell07Prefix, (target028Cell07Weight n : ℝ) ≤ refinedScaledWeight 328 n := by
-    intro n hn
-    obtain ⟨hn1, hm, hnb, hsplit, hcut⟩ := target028_cell07_select n hn
-    have hcheck := target028_cell07_rows_check (target028Cell07RowFor n) hm
-    have hrow := (target028Cell07RowFor n).sound hcheck
-    rw [hcut] at hrow
-    have hb : (target028Cell07RowFor n).b ≤ 328 := by
-      have h := hcheck
-      simp only [Target028GeneralWeightRow.check, Bool.and_eq_true, decide_eq_true_eq] at h
-      simpa only [hcut] using h.2.2.1
-    have hweight :
-      refinedScaledWeight 328 (target028Cell07RowFor n).b ≤ refinedScaledWeight 328 n := by
-      rcases hsplit with hlarge | heq
-      · exact
-          target028_weight_antitone_finite (by exact_mod_cast hlarge) (by exact_mod_cast hnb)
-            (by exact_mod_cast hb) (by norm_num only)
-      · exact
-          le_of_eq (congrArg (refinedScaledWeight 328) (congrArg (fun k : ℕ ↦ (k : ℝ)) heq.symm))
-    simpa only [target028Cell07Weight, Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat] using
-      hrow.trans hweight
   have hl :=
-    target028_principal_rows_lower (by norm_num only : (0 : ℝ) < 328) target028Cell07Prefix
-      target028Cell07Weight hs ht hw0 hw
+    principal_lower_selected (X := 328) (by decide) (by decide) target028Cell07Prefix
+      refinedEulerData target028Cell07RowFor
+      (fun n hn ↦ refined_euler_prefix_check n (Finset.mem_filter.mp hn).1)
+      target028_cell07_rows_check target028_cell07_select
   have hr :
     ((4541 / 1000 : ℚ) : ℝ) <
       ((∑ n ∈ target028Cell07Prefix,

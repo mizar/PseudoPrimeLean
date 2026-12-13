@@ -6,8 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028GeneralWeightCertificate
-public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028FiniteRows
+public import PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalLowerCertificate
 
 /-! # Uniform analytic cell 21 -/
 
@@ -17,7 +16,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The rational interval endpoints for cutoff 1015. All proposed logarithm,
 exponential, root, and weight values are checked in the kernel below. -/
-def target028Cell21Rows : List Target028GeneralWeightRow :=
+def target028Cell21Rows : List (LowerRow 1000 1000000) :=
   [⟨1015, 2, 9, 6227, 6232, 9566, 1415, 70071, 32955⟩,
     ⟨1015, 3, 8, 5822, 5827, 9129, 1733, 108474, 32959⟩,
     ⟨1015, 4, 8, 5534, 5539, 8818, 2000, 148044, 32770⟩,
@@ -109,7 +108,7 @@ private theorem target028_cell21_prefix_check (n : ℕ) (hn : n ∈ target028Cel
 end
 
 /-- Select the first certified weight endpoint at or above an index. -/
-def target028Cell21RowFor (n : ℕ) : Target028GeneralWeightRow :=
+def target028Cell21RowFor (n : ℕ) : LowerRow 1000 1000000 :=
   (target028Cell21Rows.find? (fun r ↦ n ≤ r.b)).getD
     ⟨1015, 1015, 0, -2, 2, 2838, 31860, 58542634, 2793⟩
 
@@ -144,42 +143,10 @@ theorem target028_cell21_principal :
     (40643 / 5000 : ℝ) <
       ∑ n ∈ Finset.Ioc 0 ⌊(1015 : ℝ)⌋₊,
         (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) 1015 n).re := by
-  have ht : target028Cell21Prefix ⊆ Finset.Ioc 0 ⌊(1015 : ℝ)⌋₊ := by
-    intro n hn
-    have h := target028_cell21_select n hn
-    simp only [Nat.floor_ofNat, Finset.mem_Ioc]
-    refine ⟨Nat.lt_of_lt_of_le (by decide) h.1, ?_⟩
-    rcases Finset.mem_union.mp hn with hold | hnew
-    · exact (refinedEulerPrefixSet_le n hold).trans (by decide)
-    · simp only [Finset.mem_insert, Finset.mem_singleton] at hnew
-      rcases hnew with rfl | rfl <;> decide
-  have hw0 : ∀ n ∈ target028Cell21Prefix, 0 ≤ target028Cell21Weight n := by
-    intro n hn
-    exact div_nonneg (Nat.cast_nonneg _) (by norm_num only)
-  have hw :
-    ∀ n ∈ target028Cell21Prefix, (target028Cell21Weight n : ℝ) ≤ refinedScaledWeight 1015 n := by
-    intro n hn
-    obtain ⟨hn1, hm, hnb, hsplit, hcut⟩ := target028_cell21_select n hn
-    have hcheck := target028_cell21_rows_check (target028Cell21RowFor n) hm
-    have hrow := (target028Cell21RowFor n).sound hcheck
-    rw [hcut] at hrow
-    have hb : (target028Cell21RowFor n).b ≤ 1015 := by
-      have h := hcheck
-      simp only [Target028GeneralWeightRow.check, Bool.and_eq_true, decide_eq_true_eq] at h
-      simpa only [hcut] using h.2.2.1
-    have hweight :
-      refinedScaledWeight 1015 (target028Cell21RowFor n).b ≤ refinedScaledWeight 1015 n := by
-      rcases hsplit with hlarge | heq
-      · exact
-          target028_weight_antitone_finite (by exact_mod_cast hlarge) (by exact_mod_cast hnb)
-            (by exact_mod_cast hb) (by norm_num only)
-      · exact
-          le_of_eq (congrArg (refinedScaledWeight 1015) (congrArg (fun k : ℕ ↦ (k : ℝ)) heq.symm))
-    simpa only [target028Cell21Weight, Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat] using
-      hrow.trans hweight
   have hl :=
-    target028_principal_checked_rows (by norm_num only : (0 : ℝ) < 1015) target028Cell21Prefix
-      target028Cell21Data target028Cell21Weight target028_cell21_prefix_check ht hw0 hw
+    principal_lower_selected (X := 1015) (by decide) (by decide) target028Cell21Prefix
+      target028Cell21Data target028Cell21RowFor target028_cell21_prefix_check
+      target028_cell21_rows_check target028_cell21_select
   have hr :
     ((40643 / 5000 : ℚ) : ℝ) <
       ((∑ n ∈ target028Cell21Prefix,

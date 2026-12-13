@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028FiniteWeight
+public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028FinitePair252
 
 /-! # Weight monotonicity for all finite analytic cutoffs -/
 

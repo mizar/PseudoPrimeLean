@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineWeightCertificate
+public import PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalLowerCertificate
 
 /-! # Fine principal rows at cutoff 141, block 0 -/
 
@@ -15,7 +15,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineWeightCertifica
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Rational weight certificates for a block of prime powers. -/
-def quarterFineRows141Block0 : List QuarterFineWeightRow :=
+def quarterFineRows141Block0 : List (LowerRow 10000 1000000) :=
   [⟨141, 2, 6, 42555, 42558, 74313, 14143, 592416, 79090⟩,
     ⟨141, 3, 6, 38500, 38503, 69934, 17321, 917920, 73853⟩,
     ⟨141, 4, 5, 35623, 35626, 66827, 20000, 1252391, 69526⟩,
@@ -27,7 +27,7 @@ def quarterFineRows141Block0 : List QuarterFineWeightRow :=
     ⟨141, 13, 3, 23837, 23840, 54098, 36056, 4472534, 47878⟩]
 
 /-- Each listed row satisfies its rational weight checks. -/
-theorem quarter_fine_rows141_block0_check :
-    quarterFineRows141Block0.all QuarterFineWeightRow.check = true := by decide +kernel
+theorem quarter_fine_rows141_block0_check : quarterFineRows141Block0.all LowerRow.check = true := by
+  decide +kernel
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

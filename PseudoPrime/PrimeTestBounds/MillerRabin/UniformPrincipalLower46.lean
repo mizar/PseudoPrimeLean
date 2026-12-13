@@ -7,14 +7,14 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028FiniteRows
-import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineWeightCertificate
+import PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalLowerCertificate
 
 /-! # Principal prefix lower bound at uniform Korselt cutoff 46 -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Fixed-point lower weights at the prime powers through 46. -/
-private def rows : List QuarterFineWeightRow :=
+private def rows : List (LowerRow 10000 1000000) :=
   [⟨46, 2, 5, 31354, 31355, 62214, 14143, 1986462, 109078⟩,
     ⟨46, 3, 4, 27300, 27301, 57836, 17321, 3077616, 95802⟩,
     ⟨46, 4, 4, 24423, 24424, 54728, 20000, 4199457, 85898⟩,
@@ -38,14 +38,14 @@ private def rows : List QuarterFineWeightRow :=
     ⟨46, 43, 0, 674, 675, 29079, 65575, 54590249, 14421⟩]
 
 /-- Check the logarithm, exponential, and square-root enclosures. -/
-private theorem rows_checked : rows.all QuarterFineWeightRow.check = true := by decide +kernel
+private theorem rows_checked : rows.all LowerRow.check = true := by decide +kernel
 
 /-- The selected prime-power indices in the checked lower sum. -/
 private def indices : Finset ℕ :=
   {2, 3, 4, 5, 7, 8, 9, 11, 13, 16, 17, 19, 23, 25, 27, 29, 31, 32, 37, 41, 43}
 
 /-- Find the row for a supported index, with a zero default. -/
-private def row (n : ℕ) : QuarterFineWeightRow :=
+private def row (n : ℕ) : LowerRow 10000 1000000 :=
   (rows.find? (fun r ↦ r.b == n)).getD ⟨46, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
 /-- The rational lower weight supplied by the selected row. -/
