@@ -22,22 +22,22 @@ Lean では \lean|quarterKernel656| として定義する。
 
 左端と右端を \(l,u\)、根の上限を \(c\) とする。\lean|fixed_power_support_656| は、有限集合で \(u^2<m\le c^2\) を確かめ、\(c^2<e^{21/8}l^2\) を Mathlib の \lean|Real.sum_le_exp_of_nonneg| による指数の有限和下界から得る。これで全区間にわたり \(r^2<m<e^{21/8}r^2\) となる。この範囲では核の変数 \(v=(11/10)(21/8-\log(m/r^2))\) は \(0<v<5\) であり、半径とともに増える。\(v^5e^{-v}\) がこの範囲で非減少なので、\lean|fixed_power_gain_mono_656| は寄与の合計を左端で下から抑える。
 
-\lean|fixed_power_gain_322_656| と \lean|fixed_power_gain_325_656| は、\hyperlink{proof:kernel656-power-row}{左端での各項の有理下界}を \lean|power_rows_sum| で足す。認証済みの整数和は \(139723189\) と \(143458466\) で、尺度 \(10^9\) で割った値を\hyperlink{proof:kernel656-broad-inputs}{三指標の比較式}に入れる。半径ごとに素数冪の集合や重みを再計算する必要はない。
+\lean|fixed_power_gain_322_656| と \lean|fixed_power_gain_325_656| は、\lean|PowerShift.bound| で\hyperlink{proof:kernel656-power-row}{左端での各項の有理下界}を足す。半径322の160行から得た整数和は順に \(13972326346\)、\(14345854040\) である。これを \(10^{11}\) で割ると、\hyperlink{proof:kernel656-broad-inputs}{三指標の比較式}に必要な \(0.139723189\)、\(0.143458466\) をそれぞれ上回る。
 
 \paragraph{素数冪一項の有理下界}\hypertarget{proof:kernel656-power-row}{}
-左端 \(r\) で \(m=p^k\) を評価する。\lean|PowerRow656.Valid| は、素数 \(p\) の対数を \([\ell,h]\) に囲い、\(L_0\le\log r\) と合わせて \(\log(m/r^2)\le kh-2L_0\) を得るための条件を確認する。これから核の変数 \(v\) の非負の有理下界 \(z\) を求め、\(m\le s^2\) と \(s\ge0\) から \(\sqrt m\le s\) を得る。
+基準の左端 \(r=322\) で \(m=p^k\) を評価する。\lean|PowerRow.Valid| は、素数 \(p\) の対数を \([\ell,h]\) に囲い、\(L_0\le\log r\) と合わせて \(\log(m/r^2)\le kh-2L_0\) を得るための条件を確認する。これから核の変数 \(v\) の非負の有理下界 \(z\) を求め、\(m\le s^2\) と \(s\ge0\) から \(\sqrt m\le s\) を得る。
 
 \lean|Analysis.exp_le_taylor_add_two_next| は \(0\le z\)、\(z/17\le1/2\) で
 \[
  e^z\le U(z),\qquad U(z)=\sum_{i=0}^{15}\frac{z^i}{i!}+2\frac{z^{16}}{16!}
 \]
-を与える。\(e_0 U(z)\le1\) を有理数で確認すると \(e_0\le e^{-z}\) となる。\lean|quarter_power_row_lower_656| は \(\Lambda(p^k)=\log p\) と \([0,5]\) での \(v^5 e^{-v}\) の単調性を使い、四倍した一項を \(4(\ell/s)z^5e_0/120\) で下から抑える。\lean|PowerRow656.sound| はこの下界を整数の点数 \(c\) に換算して \(c/10^9\) を保証する。
+を与える。\(e_0 U(z)\le1\) を有理数で確認すると \(e_0\le e^{-z}\) となる。半径 \(r\) での引数の増分の下界を \(\delta\ge0\)、\(e^{-\delta}\) の下界を \(f\ge0\) とする。\lean|shifted_row_le| は \(z+\delta\) と \(e_0 f\) を \lean|quarter_power_row_lower_656| に渡す。\(\Lambda(p^k)=\log p\) と \([0,5]\) での \(v^5 e^{-v}\) の単調性から、四倍した一項の下界 \(4(\ell/s)(z+\delta)^5 e_0 f/120\) を得る。これを \(10^{11}\) 倍して切り捨てる。
 
 \begin{paperexample}[半径325における完全平方の証明書]
-半径 \(325\) の行 \(m=337^2\) では、\(\ell=5.820082928\)、\(h=5.820082933\)、\(L_0=5.783825180\)、\(s=337\) を使う。\(z=2.807732943\)、\(e_0=0.060341633\) は上の有理不等式を満たし、\(4(\ell/s)z^5e_0/120\ge6061415/10^9\) となる。この行は\hyperlink{proof:bridge663-power-transfer}{対数656から663までの回収量}にも使う。
+半径322の行 \(m=337^2\) では \(\ell=5.820082928\), \(h=5.820082933\), \(L_0=5.774551543\), \(s=337\), \(z=2.787330942\), \(e_0=0.061585367\) を使う。半径325では \(\delta=0.020402001\)、\(f=0.979804711\) とすると整数値は \(606141559\) になる。この行は\hyperlink{proof:bridge663-power-transfer}{対数656から663までの回収量}にも使う。
 \end{paperexample}
 
-\lean|power_rows_sum| では、行の添字 \(p^k\) が\hyperlink{proof:kernel656-power-credit}{選んだ有限集合}に属し、添字の像と行集合の濃度が等しいことを確かめる。後者に \lean|Finset.injOn_of_card_image_eq| を適用して、同じ項の重複加算を排除する。残りの項は非負なので、検査した行の整数和だけで全寄与の下界が得られる。
+\lean|PowerShift.bound| では、行の添字 \(p^k\) が\hyperlink{proof:kernel656-power-credit}{選んだ有限集合}に属し、添字の像と行集合の濃度が等しいことを確かめる。後者に \lean|Finset.injOn_of_card_image_eq| を適用して、同じ項の重複加算を排除する。残りの項は非負なので、検査した行の整数和だけで全寄与の下界が得られる。
 
 \paragraph{主指標の加重和と境界項}\hypertarget{proof:kernel656-principal-lower}{}
 \hypertarget{proof:kernel656-cutoff-weight}{}\lean|quarter_cutoff_weight_656| は、核の閉形式に \(t=X\) を代入し、\(W_X(X)=c/r\)、\(c=(231/80)^5 e^{-231/80}/120\) を得る。\lean|quarter_unit_weight_656| は \(y=231/80\) として、\(e^y\) を Mathlib の \lean|Real.sum_le_exp_of_nonneg| による20項の和で下から、\lean|Analysis.exp_le_taylor_add_two_next| による24項の和と \(2y^{24}/24!\) の和で上から抑える。正の上下界の逆数を取り、\(y^5/120\) を掛けると \(0.09319731<c<0.09319732\) が従う。この認証は\hyperlink{proof:bridge663-boundary-transfer}{最終区間の境界評価}でも使う。

@@ -108,7 +108,7 @@ The last two terms come from \(w(w-1)\) in the completion of \(\xi\). The theore
 \paragraph{Conductor term and contributions of the two poles}\hypertarget{proof:kernel570-conductor-poles}{}
 In the \hyperlink{proof:kernel570-gamma-cancel}{character difference after gamma cancellation}, put \(x=e^b\). The conductor term on the left is \(\log q\) times the normalized integral of \(S(z)x^z\). On the line with real part \(-9/16\), \lean|twoShift_left_conductor| applies \lean|twoShift_symmetric_line_inversion| at \(u=x^{-1}\) and obtains \((\log q)\Phi(x^{-1})\).
 
-The poles \(p=\pm1/2\) lie between the lines with real parts \(\pm9/16\). The residue of \(S(z)x^z/(z-p)\) is \(S(p)x^p\), so the normalized right integral minus the normalized left integral is \(S(p)x^p\). The theorem \lean|twoShift_symmetric_pole_difference| applies \lean|RectangleGeometry.boundaryIntegral_simple_pole| on a finite rectangle and uses \lean|tendsto_pole_horizontalIntegral| to send its height to infinity. Moving the pole terms to the left line and subtracting the residues gives, by \(S(-p)=S(p)\),
+The poles \(p=\pm1/2\) lie between the lines with real parts \(\pm9/16\). The residue of \(S(z)x^z/(z-p)\) is \(S(p)x^p\), so the normalized right integral minus the normalized left integral is \(S(p)x^p\). The theorem \lean|twoShift_symmetric_pole_difference| applies \lean|Rectangles.boundaryIntegral_simple_pole| on a finite rectangle and uses \lean|tendsto_pole_horizontalIntegral| to send its height to infinity. Moving the pole terms to the left line and subtracting the residues gives, by \(S(-p)=S(p)\),
 \[
  -S(-1/2)x^{-1/2}-S(1/2)x^{1/2}
  =-\frac{2a^5}{(a^2-1/4)^3}\cosh(b/2),

@@ -103,7 +103,7 @@ A<4rR+3G+\frac34r-12.7636-0.02705
 \paragraph{導手項と二つの極の寄与}\hypertarget{proof:kernel570-conductor-poles}{}
 \hyperlink{proof:kernel570-gamma-cancel}{Gamma項を消した指標差}で \(x=e^b\) とおく。左側の導手項は \(\log q\) に \(S(z)x^z\) の正規化積分を掛けたものである。\lean|twoShift_left_conductor| は実部 \(-9/16\) の直線で \lean|twoShift_symmetric_line_inversion| を \(u=x^{-1}\) に適用し、この項を \((\log q)\Phi(x^{-1})\) に直す。
 
-極 \(p=\pm1/2\) は実部 \(\pm9/16\) の直線の間にある。\(S(z)x^z/(z-p)\) の留数は \(S(p)x^p\) なので、右側と左側の正規化積分の差は \(S(p)x^p\) である。\lean|twoShift_symmetric_pole_difference| は有限の矩形に \lean|RectangleGeometry.boundaryIntegral_simple_pole| を適用し、\lean|tendsto_pole_horizontalIntegral| で高さを無限大に送る。二つの極項を左側に移して引くと、偶性 \(S(-p)=S(p)\) により、その寄与の和は
+極 \(p=\pm1/2\) は実部 \(\pm9/16\) の直線の間にある。\(S(z)x^z/(z-p)\) の留数は \(S(p)x^p\) なので、右側と左側の正規化積分の差は \(S(p)x^p\) である。\lean|twoShift_symmetric_pole_difference| は有限の矩形に \lean|Rectangles.boundaryIntegral_simple_pole| を適用し、\lean|tendsto_pole_horizontalIntegral| で高さを無限大に送る。二つの極項を左側に移して引くと、偶性 \(S(-p)=S(p)\) により、その寄与の和は
 \[
  -S(-1/2)x^{-1/2}-S(1/2)x^{1/2}
  =-\frac{2a^5}{(a^2-1/4)^3}\cosh(b/2),

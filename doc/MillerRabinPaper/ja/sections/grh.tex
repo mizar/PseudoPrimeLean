@@ -396,7 +396,7 @@ Lean の定義名
 RH & \texttt{Riemann\allowbreak{}Hypothesis} & Mathlib の RH \\
 \end{longtable}
 
-全指標から原始指標への制限には \lean|DirichletLZerosOnLine.primitive| を使う。\hyperlink{proof:grh-open-strip-zero-transfer}{誘導指標の零点を原始指標へ移す段階}では、非主指標に \lean|DirichletLFunction.L_zero_iff_primitive_of_re_pos| を使う。主指標は \lean|GeneralizedRiemannHypothesis.zeros_on_line| の中で \lean|DirichletCharacter.LFunction_changeLevel| により法1へ移す。
+全指標から原始指標への制限には \lean|DirichletLZerosOnLine.primitive| を使う。\hyperlink{proof:grh-open-strip-zero-transfer}{誘導指標の零点を原始指標へ移す段階}では、非主指標に \lean|DirichletL.L_zero_iff_primitive_of_re_pos| を使う。主指標は \lean|GeneralizedRiemannHypothesis.zeros_on_line| の中で \lean|DirichletCharacter.LFunction_changeLevel| により法1へ移す。
 
 \hyperlink{proof:grh-strip-boundary-classification}{臨界帯の外と境界の零点を分類する段階}は、非主指標では \lean|PrimitiveDirichletLZerosOnLine.nonprincipal|、法1では \lean|PrimitiveDirichletLZerosOnLine.zeta| に対応する。\hyperlink{proof:grh-right-half-reflection}{反射で \(\mathcal A\) から \(\mathcal P\) を得る段階}は \lean|DirichletLNonvanishingRightOfHalf.primitive| であり、逆指標と法1の枝を持つ。\hyperlink{proof:grh-right-half-nonvanishing}{右半平面の非消滅}を与える \lean|GeneralizedRiemannHypothesis.nonvanishing_right| は、境界以右に \lean|DirichletCharacter.LFunction_ne_zero_of_one_le_re| を使う。法1への特殊化は \lean|GeneralizedRiemannHypothesis.riemann| で行う。\cite{G3,G4,G4T}
 

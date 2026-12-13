@@ -392,7 +392,7 @@ Equivalence or identifying condition
 RH & \texttt{Riemann\allowbreak{}Hypothesis} & Mathlib's RH \\
 \end{longtable}
 
-The restriction to primitive characters is \lean|DirichletLZerosOnLine.primitive|. The \hyperlink{proof:grh-open-strip-zero-transfer}{transfer of zeros to the inducing primitive character} uses \lean|DirichletLFunction.L_zero_iff_primitive_of_re_pos| for nonprincipal characters. The principal case of \lean|GeneralizedRiemannHypothesis.zeros_on_line| reduces to modulus one using \lean|DirichletCharacter.LFunction_changeLevel|.
+The restriction to primitive characters is \lean|DirichletLZerosOnLine.primitive|. The \hyperlink{proof:grh-open-strip-zero-transfer}{transfer of zeros to the inducing primitive character} uses \lean|DirichletL.L_zero_iff_primitive_of_re_pos| for nonprincipal characters. The principal case of \lean|GeneralizedRiemannHypothesis.zeros_on_line| reduces to modulus one using \lean|DirichletCharacter.LFunction_changeLevel|.
 
 The \hyperlink{proof:grh-strip-boundary-classification}{classification outside and on the boundary of the strip} is handled by \lean|PrimitiveDirichletLZerosOnLine.nonprincipal| and, at modulus one, by \lean|PrimitiveDirichletLZerosOnLine.zeta|. The \hyperlink{proof:grh-right-half-reflection}{reflection from \(\mathcal A\) to \(\mathcal P\)} is \lean|DirichletLNonvanishingRightOfHalf.primitive|, with cases for the inverse character and modulus one. For \hyperlink{proof:grh-right-half-nonvanishing}{nonvanishing on the right}, \lean|GeneralizedRiemannHypothesis.nonvanishing_right| uses \lean|DirichletCharacter.LFunction_ne_zero_of_one_le_re| on and beyond the boundary. The specialization to modulus one is \lean|GeneralizedRiemannHypothesis.riemann|.\cite{G3,G4,G4T}
 

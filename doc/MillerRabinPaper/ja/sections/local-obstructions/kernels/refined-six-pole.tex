@@ -88,7 +88,7 @@ q-1\mid a(pr-1)\quad\Longrightarrow\quad q-1\mid(p-1)(p+a).
 
 \hypertarget{proof:quarter-fixed56-finite-sums}{}有限和では \(\Lambda(m)=0\) となる非素数冪を除き、\(m=p^j\) では \(\Lambda(m)=\log p\) を使う。下界 \(S\) と \(P\) は認証済みの Euler 表から \(m\le56\) の行を選ぶ。\(S\) では対数の下界と核の重みの下界を掛け、\(P\) では同じ対数を Euler 側の重みで評価する。どちらも残りの項は非負なので、選んだ行の和が全体の下界になる。\lean|quarter_fine_rows56_sum| と \lean|quarter_euler_rows56_sum| は対応する有理和を検査する。
 
-この下界と上界の取り方は\hyperlink{proof:quarter-fixed58-59}{切断値58・59の比較}でも使う。上界 \(F\) には、支持の終点 \(56e^{21/8}<784\) までの全寄与が必要となる。\lean|quarter_rows56_cover| と \lean|quarter_rows56_euler| は \(1\le m\le784\) のすべての素数冪について核の重みの行と対数の行がそろうことを保証する。\lean|QuarterUpperWeightRow.sound| で核の有理上界を実数の重みへ移し、対数の有理上界を掛けて足す。\lean|quarter_rows56_sum| がその和を \(2415/1000\) 以下と認証し、\hyperlink{proof:quarter-fixed56}{切断値56の比較}で使う \(F\) を与える。
+この下界と上界の取り方は\hyperlink{proof:quarter-fixed58-59}{切断値58・59の比較}でも使う。上界 \(F\) には、支持の終点 \(56e^{21/8}<784\) までの全寄与が必要となる。区間 \((0,784]\) を16個に分け、各区間の素数冪に対応する重みと対数の行を照合する。\lean|principalSegment_lookup_le| は \lean|UpperRow.sound| で核の有理上界を実数の重みへ移し、対数の有理上界を掛けて足す。\lean|principalSegment_join| で隣接区間の上界を足し、\lean|quarter_principal_upper56_explicit| がその和を \(2415/1000\) 以下と認証し、\hyperlink{proof:quarter-fixed56}{切断値56の比較}で使う \(F\) を与える。
 
 主核の反射点での値を
 \[
@@ -110,7 +110,7 @@ M(X)=\frac{a^5}{120}e^{-a(21/8)}X^{-a}(21/8+\log X)^5
  59&15.4413&15.9963&1.8359&1.7934&2.4891&1.036
 \end{array}
 \]
-表の \(S,P,F\) には\hyperlink{proof:quarter-fixed56-finite-sums}{切断値56と共通の有限和の認証}を使う。下界では各切断値以下の認証済みの項を足し、残る項の非負性を使う。上界では核の支持が \(Xe^{21/8}\le14X\) に収まるので、\lean|quarter_rows58_cover| と \lean|quarter_rows59_cover| が、それぞれ \(812\)、\(826\) 以下の全素数冪を覆うことを確認する。\lean|quarter_rows58_sum| と \lean|quarter_rows59_sum| は各項の有理上界の和を表の \(F\) 以下と示す。\lean|quarter_reflected58_of_moments| と \lean|quarter_reflected59_of_moments| は\hyperlink{proof:refined-reflected-moment-transfer}{反射モーメントの多項式}を評価する。尺度6、32項の対数認証で \(\log X\) の上界を順に \(4.0606,4.0777\) とし、負の冪 \(X^{-27/25}\) の上界には \(1245943/10^8,76447/6250000\) を使う。指数因子の上界 \(588/10000\) も代入すると表の \(H\) を得る。\lean|quarter_uniform_budget58| と \lean|quarter_uniform_budget59| は同じ端点を比較式に代入して \(4S\) 以下と確認する。この二行が\hyperlink{proof:quarter-low76-dispatch}{低域の区間表}の第2・第3行を与える。
+表の \(S,P,F\) には\hyperlink{proof:quarter-fixed56-finite-sums}{切断値56と共通の有限和の認証}を使う。下界では各切断値以下の認証済みの項を足し、残る項の非負性を使う。上界では核の支持が \(Xe^{21/8}\le14X\) に収まるので、それぞれ \(812\)、\(826\) までを7区間に分け、各区間ですべての素数冪を照合する。\lean|quarter_principal_upper58_explicit| と \lean|quarter_principal_upper59_explicit| は、区間ごとの有理上界を足して表の \(F\) 以下と示す。\lean|quarter_reflected58_of_moments| と \lean|quarter_reflected59_of_moments| は\hyperlink{proof:refined-reflected-moment-transfer}{反射モーメントの多項式}を評価する。尺度6、32項の対数認証で \(\log X\) の上界を順に \(4.0606,4.0777\) とし、負の冪 \(X^{-27/25}\) の上界には \(1245943/10^8,76447/6250000\) を使う。指数因子の上界 \(588/10000\) も代入すると表の \(H\) を得る。\lean|quarter_uniform_budget58| と \lean|quarter_uniform_budget59| は同じ端点を比較式に代入して \(4S\) 以下と確認する。この二行が\hyperlink{proof:quarter-low76-dispatch}{低域の区間表}の第2・第3行を与える。
 
 \paragraph{切断値56における反射 Euler 和}\hypertarget{proof:quarter-fixed56-reflected}{}
 反射側では、次数 \(0\le j\le5\) ごとに次の和を評価する。
