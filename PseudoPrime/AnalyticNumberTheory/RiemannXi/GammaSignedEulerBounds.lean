@@ -7,9 +7,9 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CenteredHadamard
-public import PseudoPrime.Analysis.GammaResolventGridCertificate
+public import PseudoPrime.AnalyticNumberTheory.Gamma.ResolventGridCertificate
 public import PseudoPrime.Analysis.ListInfiniteSum
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaSignedEulerIdentity
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaSignedEulerIdentity
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.LogDerivGammaFactor
 
 /-! # Signed Gamma resolvent mass from the real xi Poisson identity -/
@@ -136,7 +136,7 @@ theorem gammaResolvent_real_logDeriv_nonneg (hRH : RiemannHypothesis) :
     tsum_nonneg
       (fun ρ ↦
         mul_nonneg (Nat.cast_nonneg _)
-          ((norm_nonneg _).trans (Analysis.norm_Gamma_half_add_I_le_gammaResolvent ρ.im)))
+          ((norm_nonneg _).trans (Gamma.norm_Gamma_half_add_I_le_gammaResolvent ρ.im)))
 
 /-- Input: the fixed certified resolvent coefficients.
 Claim: the signed real zeta derivative combination is minus the common Euler mass.
@@ -145,8 +145,8 @@ Role: connect xi positivity to the nonnegative prime-power sum. -/
 theorem gammaResolvent_signed_zeta_eq_neg_euler :
     (Gamma.gammaResolventCoefficients.map
           (fun ab ↦ (ab.2 : ℝ) * (logDeriv riemannZeta (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum =
-      -(∑' n : ℕ, Analysis.gammaResolventMangoldtWeight n) := by
-  have h := DirichletLFunction.gammaResolvent_ordinary_eq_euler (1 : DirichletCharacter ℂ 1)
+      -(∑' n : ℕ, Gamma.gammaResolventMangoldtWeight n) := by
+  have h := DirichletL.gammaResolvent_ordinary_eq_euler (1 : DirichletCharacter ℂ 1)
   have hc (n : ℕ) : (1 : DirichletCharacter ℂ 1) n = 1 := by
     rw [Subsingleton.elim (n : ZMod 1) 1, map_one]
   simpa only [DirichletCharacter.LFunction_modOne_eq, hc, Complex.one_re, neg_one_mul,
@@ -157,7 +157,7 @@ Claim: the common Euler mass is bounded by the signed pole and Gamma contributio
 Proof: separate xi into poles, Gamma and zeta, retaining coefficient signs.
 Role: replace absolute-node Euler allowances by a principal-character bound. -/
 theorem gammaResolvent_euler_le_poles_gamma (hRH : RiemannHypothesis) :
-    (∑' n : ℕ, Analysis.gammaResolventMangoldtWeight n) ≤
+    (∑' n : ℕ, Gamma.gammaResolventMangoldtWeight n) ≤
       (Gamma.gammaResolventCoefficients.map
             (fun ab ↦
               (ab.2 : ℝ) * (1 / ((1 / 2 : ℝ) + (ab.1 : ℝ)) + 1 / ((ab.1 : ℝ) - 1 / 2)))).sum +
@@ -215,7 +215,7 @@ Claim: the common Euler mass is below fourteen plus the signed Gamma contributio
 Proof: combine the exact analytic comparison with the rational pole bound.
 Role: isolate the remaining signed archimedean numerical estimate. -/
 theorem gammaResolvent_euler_lt_fourteen_add_gamma (hRH : RiemannHypothesis) :
-    (∑' n : ℕ, Analysis.gammaResolventMangoldtWeight n) <
+    (∑' n : ℕ, Gamma.gammaResolventMangoldtWeight n) <
       14 +
         (Gamma.gammaResolventCoefficients.map
             (fun ab ↦

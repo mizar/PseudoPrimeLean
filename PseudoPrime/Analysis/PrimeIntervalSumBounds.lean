@@ -6,7 +6,10 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.Arithmetic.LogWeightedSummationByParts
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Rat.Cast.Order
 
 /-! # Composition of upper bounds on adjacent prime intervals -/

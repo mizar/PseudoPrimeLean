@@ -12,8 +12,8 @@ import Mathlib.Analysis.Complex.BranchLogRoot
 import PseudoPrime.LLS.PaperStatements.LogLValueBounds
 import PseudoPrime.LLS.PaperStatements.ReciprocalGapFullEndpoint
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.PointwiseReciprocalLowerBound
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedEndpointDifference
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedVariableGapBounds
+import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedEndpointDifference
+import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedVariableGapBounds
 import Mathlib.Analysis.Convex.Contractible
 import PseudoPrime.AnalyticNumberTheory.General.LogarithmicEndpoints
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleConductors
@@ -1130,16 +1130,14 @@ public theorem pair_regularized_logDeriv_radius
     have hne' : χ⁻¹ ≠ 1 := fun he ↦ hne (inv_eq_one.mp he)
     have hF : χ.completedLFunction s ≠ 0 := fun hz ↦
       hsr.ne'
-        (AnalyticNumberTheory.DirichletLFunction.completed_zero_re_eq_half_of_RH (hGRH q χ hp) hp
-          hne' hz)
-    rw [AnalyticNumberTheory.DirichletLFunction.L_logDeriv_sub_gamma_of_regular hne hF
-        (AnalyticNumberTheory.DirichletLFunction.gammaFactor_ne_zero_of_re_pos χ hspos)
-        (AnalyticNumberTheory.DirichletLFunction.analyticAt_gammaFactor_of_re_pos χ
-            hspos).differentiableAt]
-    have hγ := AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_strip_linear χ hsr.le hsu
+        (AnalyticNumberTheory.DirichletL.completed_zero_re_eq_half_of_RH (hGRH q χ hp) hp hne' hz)
+    rw [AnalyticNumberTheory.DirichletL.L_logDeriv_sub_gamma_of_regular hne hF
+        (AnalyticNumberTheory.DirichletL.gammaFactor_ne_zero_of_re_pos χ hspos)
+        (AnalyticNumberTheory.DirichletL.analyticAt_gammaFactor_of_re_pos χ hspos).differentiableAt]
+    have hγ := AnalyticNumberTheory.DirichletL.gammaLogDeriv_strip_linear χ hsr.le hsu
     have hD :=
-      AnalyticNumberTheory.DirichletLFunction.completedLogDeriv_disk_variable hq (hGRH q χ hp) hp
-        hne hne' hr₀ hr₁ hs
+      AnalyticNumberTheory.DirichletL.completedLogDeriv_disk_variable hq (hGRH q χ hp) hp hne hne'
+        hr₀ hr₁ hs
     exact (norm_sub_le _ _).trans (by linarith only [hγ, hD, hsi])
   have hda := (DirichletCharacter.differentiable_LFunction ha₁) s
   have hdb := (DirichletCharacter.differentiable_LFunction hb₁) s
@@ -2107,7 +2105,7 @@ private theorem log_L_one_of_full_pass {q : ℕ} [NeZero q] (χ : DirichletChara
   have hc0 : 0 ≤ A - l + 9 / 4 - g := by
     have hm :=
       (LLS.PaperStatements.character_zeroMass_bounds χ ((by decide : 3 ≤ 4).trans hq) hp hGRH hx₁).2
-    have hm' : |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤ R / (1 - u) ^ 2 := by
+    have hm' : |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ R / (1 - u) ^ 2 := by
       simpa only [R, A, u, y, div_eq_mul_inv, one_mul, mul_comm, mul_assoc] using hm
     exact (mul_nonneg (abs_nonneg _) hD.le).trans (((le_div_iff₀ hD).mp hm').trans hRcap)
   have hf : ((1 - u) ^ 2)⁻¹ ≤ 1 + 12 / 5 * u := by

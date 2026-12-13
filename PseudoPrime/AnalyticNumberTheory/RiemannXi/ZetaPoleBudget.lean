@@ -9,7 +9,7 @@ module
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.LogDerivGammaFactor
 import PseudoPrime.AnalyticNumberTheory.General.GenusConvergence
 import PseudoPrime.AnalyticNumberTheory.RiemannXi.CenteredHadamard
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorVerticalGrowth
+import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorVerticalGrowth
 
 /-! # The pole and height terms in the zeta logarithmic derivative -/
 
@@ -63,7 +63,7 @@ public theorem neg_re_logDeriv_zeta_le_pole_log {s : ℂ} (hs : 1 < s.re) (h₂ 
   rw [norm_neg, Complex.neg_re] at hcenter
   have hγ :=
     (Complex.re_le_norm _).trans
-      (DirichletLFunction.gammaLogDeriv_wide_strip_bound (1 : DirichletCharacter ℂ 1)
+      (DirichletL.gammaLogDeriv_wide_strip_bound (1 : DirichletCharacter ℂ 1)
         ((by norm_num only : (3 / 4 : ℝ) ≤ 1).trans hs.le) h₂)
   have hs₀ : 0 < ‖s‖ := (zero_lt_one.trans hs).trans_le (Complex.re_le_norm s)
   have hn : (1 / s).re ≤ 1 := by

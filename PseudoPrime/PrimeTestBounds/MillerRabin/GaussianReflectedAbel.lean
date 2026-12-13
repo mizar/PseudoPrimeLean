@@ -10,7 +10,7 @@ public import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedAbelInterval
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPrincipalWeightDeriv
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevLinearBound
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.NaturalTailLimit
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.HalfScaleBudgetPowerBounds
+import PseudoPrime.AnalyticNumberTheory.DirichletL.HalfScaleBudgetPowerBounds
 import PseudoPrime.Analysis.LogPowerTailIntegral
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.PowerLogMomentLimit
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -148,8 +148,7 @@ public theorem reflected_log_boundary_tendsto (P : Polynomial ℝ) {σ : ℝ} (h
   have hf :=
     tendsto_finsetSum (Finset.range (Q.natDegree + 1))
       (fun j _ ↦
-        (AnalyticNumberTheory.DirichletLFunction.tendsto_log_pow_div_rpow (sub_pos.mpr hσ)
-              j).const_mul
+        (AnalyticNumberTheory.DirichletL.tendsto_log_pow_div_rpow (sub_pos.mpr hσ) j).const_mul
           (Q.coeff j))
   have hm :
     Filter.Tendsto (fun b : ℝ ↦ P.eval (z + Real.log b) / b ^ (σ - 1)) Filter.atTop (nhds 0) := by

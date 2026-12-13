@@ -8,8 +8,9 @@ module
 
 public import PseudoPrime.Analysis.FiniteSignedCharacterLocalCosts
 public import PseudoPrime.Analysis.PhaseResolventCandidate64
-public import PseudoPrime.Analysis.GammaSmallPrimeCosts
+public import PseudoPrime.Analysis.TwentiethPowerIntervals
 public import PseudoPrime.Analysis.GeometricRatioBounds
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! # Signed dyadic Euler certificates for the first phase candidate -/
 

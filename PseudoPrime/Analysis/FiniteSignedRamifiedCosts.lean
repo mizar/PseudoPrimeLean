@@ -6,12 +6,11 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaRampPrimeCosts
-
+public import PseudoPrime.Analysis.GammaConductorBudget
+public import PseudoPrime.Analysis.RampPowerCount
+public import PseudoPrime.Analysis.GammaLocalBudget
 public import PseudoPrime.Analysis.PrimeWeightedExcessBounds
-
 public import PseudoPrime.Analysis.Phase64DyadicLocalBounds
-public import PseudoPrime.Analysis.GammaSquareConductorGap
 
 /-! # Signed ramified costs with one logarithmic input budget -/
 

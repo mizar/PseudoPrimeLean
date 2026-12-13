@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.Analysis.GammaProfileScaleGeometry
 public import PseudoPrime.Analysis.LogTaylorBounds
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! # Certified lower endpoints of the initial logarithmic profile ranges -/
 

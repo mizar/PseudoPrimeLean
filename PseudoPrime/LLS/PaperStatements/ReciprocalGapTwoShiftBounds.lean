@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PaperStatements.ReciprocalGapPoleLeft
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedEndpointPoissonComparison
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedEndpointPoissonComparison
 
 /-! # Independent endpoint shifts with retained positive Euler prefixes -/
 
@@ -24,7 +24,7 @@ noncomputable def reciprocalGapPrefixPoleBudget (h r : ℝ) (q : ℕ) (x M G : �
     ((1 + r) * Real.log q +
       (1 + 2 * r) * (G + M - 2 * ∑ n ∈ B, ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (1 + r)))
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal GRH data at modulus at least two, h,r,x>0 and prime
 triviality through x, the real first-pole residue is bounded by the retained prefix
 budget for any finite B below x and certified Euler/Gamma caps M,G at 1+r.
@@ -39,11 +39,10 @@ theorem reciprocalGap_pole_re_le_positive_prefix {h r x : ℝ} (hh : 0 < h) (hr 
     (MellinKernel.weightedResidue (reciprocalGapMellinKernel h hh)
           (fun z : ℂ ↦ χ.completedLFunction (z + 1 / 2)) x (-1 / 2)).re ≤
       reciprocalGapPrefixPoleBudget h r q x M G B := by
-  have hpi := AnalyticNumberTheory.DirichletLFunction.character_isPrimitive_inv hp
+  have hpi := AnalyticNumberTheory.DirichletL.character_isPrimitive_inv hp
   have hni : χ⁻¹⁻¹ ≠ 1 := by simpa only [inv_inv] using hne
   have hc := completedLogDeriv_prefix_bound_RH hq (hGRH q χ⁻¹ hpi) hpi hinv hni hr B hM hG
-  simp only [AnalyticNumberTheory.DirichletLFunction.character_inv_apply_eq_conj,
-    Complex.conj_re] at hc
+  simp only [AnalyticNumberTheory.DirichletL.character_inv_apply_eq_conj, Complex.conj_re] at hc
   have hpre :=
     AnalyticNumberTheory.Arithmetic.character_positive_mangoldt_prefix_eq_twice χ B
       (fun n ↦ ((n : ℝ) ^ (1 + r))⁻¹) hB htriv

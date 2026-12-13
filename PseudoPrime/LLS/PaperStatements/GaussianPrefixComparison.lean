@@ -6,10 +6,11 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.AnalyticNumberTheory.Gamma.GaussianPairedEulerMass
 public import PseudoPrime.NumberTheory.ResidueSubgroup
 public import PseudoPrime.LLS.PaperStatements.RelativeGaussianSubgroupComparison
 public import PseudoPrime.LLS.GammaCheckpoint35000
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GaussianPrefixComparison
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GaussianPrefixComparison
 
 /-! # Signed Gaussian prefix comparison with arbitrary certified cutoff mass -/
 
@@ -35,9 +36,9 @@ private theorem gaussian_kernel_zero_norm {m : ℕ} [NeZero m] {χ : DirichletCh
         (D : ℝ) * ‖Analysis.gaussianGammaFunction (ρ - 1 / 2)‖
     rw [hD]
     norm_num only [Int.cast_zero, zero_mul, norm_zero]
-  · have hz := AnalyticNumberTheory.DirichletLFunction.completed_zero_of_divisor_ne_zero hne hD
+  · have hz := AnalyticNumberTheory.DirichletL.completed_zero_of_divisor_ne_zero hne hD
     have hr :=
-      AnalyticNumberTheory.DirichletLFunction.completedLFunction_zero_re_eq_half hGRH hp hne hinv hz
+      AnalyticNumberTheory.DirichletL.completedLFunction_zero_re_eq_half hGRH hp hne hinv hz
     have he : Complex.I * (ρ.im : ℂ) + 1 / 2 = ρ := by
       apply Complex.ext
       · simp only [Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re,
@@ -86,9 +87,9 @@ theorem norm_gaussian_zeroSum_prefix_lt
   rw [tsum_congr he] at hn
   let B := Finset.Ioc 0 (N : ℕ)
   have hz :=
-    AnalyticNumberTheory.DirichletLFunction.gaussian_zeroMass_prefix_lt hprefix hm (hGRH m χ hp)
+    AnalyticNumberTheory.DirichletL.gaussian_zeroMass_prefix_lt hprefix hm (hGRH m χ hp)
       hGRH.riemann hp hne hinv hsmall
-  have ht := Analysis.gaussianPairedEulerTail_nonneg χ B
+  have ht := AnalyticNumberTheory.Gamma.gaussianPairedEulerTail_nonneg χ B
   dsimp only [B] at hz ht
   have hzero :
     (∑' ρ : ℂ,

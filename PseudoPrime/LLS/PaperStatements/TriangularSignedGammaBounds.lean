@@ -6,8 +6,8 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.AnalyticNumberTheory.Gamma.TriangularCorrection
 public import PseudoPrime.NumberTheory.ResidueSubgroup
-public import PseudoPrime.Analysis.TriangularDigammaCorrection
 public import PseudoPrime.LLS.PaperStatements.TriangularArchimedeanBounds
 public import PseudoPrime.LLS.PaperStatements.TriangularSignedMassUpper
 public import PseudoPrime.LLS.PaperStatements.TriangularScaledGammaBounds
@@ -42,7 +42,7 @@ theorem complex_div_two_re (z : ℂ) : (z / 2).re = z.re / 2 := by
     show (2 : ℂ).im = (0 : ℝ) from rfl, Complex.normSq_ofNat, mul_zero, zero_div, add_zero]
   ring
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For every Dirichlet character, a central Gamma argument b lies between one quarter and one.
 The real logarithmic derivative equals half the digamma value minus log pi.
 Split even and odd parity; positivity of the argument excludes Gamma poles.
@@ -171,7 +171,8 @@ theorem triangular18_gamma_re_integral_le_neg18 {q : ℕ} (χ : DirichletCharact
     gamma_real_baseline_le_neg_three_quarters
       (lt_of_lt_of_le (by norm_num only : (0 : ℝ) < 1 / 4) hb) hb1
   have hC :=
-    Analysis.triangular_digamma_correction_integral_le_nine (by norm_num only : (18 : ℝ) ≠ 0) hb
+    AnalyticNumberTheory.Gamma.triangular_digamma_correction_integral_le_nine
+      (by norm_num only : (18 : ℝ) ≠ 0) hb
   rw [hi, add_div, mul_div_assoc, hm]
   change B * 36 + (∫ t : ℝ, C t) / (2 * Real.pi) ≤ -18
   change B ≤ -3 / 4 at hB

@@ -8,8 +8,8 @@ module
 
 public import PseudoPrime.LLS.PaperStatements.MellinKernelContour
 public import PseudoPrime.AnalyticNumberTheory.General.WeightedLogarithmicResidues
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.LocalResidueAssembly
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedShiftedZeros
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.LocalResidueAssembly
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedShiftedZeros
 
 /-!
 # Finite weighted Mellin contour identities
@@ -35,10 +35,10 @@ theorem exists_radius_weighted_zero (K : MellinKernel) {F : ℂ → ℂ} {x : �
         ∀ r : ℝ,
           0 < r →
             r ≤ R →
-            AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral
+            AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral
                 (fun s => -logDeriv F s * (K.function s * (x : ℂ) ^ s))
-                (AnalyticNumberTheory.RectangleGeometry.centeredSquareLower c r)
-                (AnalyticNumberTheory.RectangleGeometry.centeredSquareUpper c r) =
+                (AnalyticNumberTheory.Rectangles.centeredSquareLower c r)
+                (AnalyticNumberTheory.Rectangles.centeredSquareUpper c r) =
               2 * Real.pi * Complex.I *
                 (-(analyticOrderNatAt F c : ℂ) * (K.function c * (x : ℂ) ^ c)) := by
   have hK : AnalyticAt ℂ K.function c :=
@@ -61,10 +61,10 @@ theorem exists_radius_weighted_pole (K : MellinKernel) {F : ℂ → ℂ} {x : �
         ∀ r : ℝ,
           0 < r →
             r ≤ R →
-            RectangleGeometry.rectangleBoundaryIntegral
+            Rectangles.rectangleBoundaryIntegral
                 (fun s => -logDeriv F s * (K.function s * (x : ℂ) ^ s))
-                (RectangleGeometry.centeredSquareLower (-1 / 2) r)
-                (RectangleGeometry.centeredSquareUpper (-1 / 2) r) =
+                (Rectangles.centeredSquareLower (-1 / 2) r)
+                (Rectangles.centeredSquareUpper (-1 / 2) r) =
               2 * Real.pi * Complex.I *
                 (-logDeriv F (-1 / 2) * (K.regularized (-1 / 2) * (x : ℂ) ^ (-1 / 2 : ℂ))) := by
   let H : ℂ → ℂ := fun s => -logDeriv F s * (K.regularized s * (x : ℂ) ^ s)
@@ -81,7 +81,7 @@ theorem exists_radius_weighted_pole (K : MellinKernel) {F : ℂ → ℂ} {x : �
     dsimp only [H]
     rw [K.regularized_eq s hs (Set.mem_compl_singleton_iff.mp hsp)]
     ring
-  exact RectangleGeometry.exists_radius_integral_residue hH heq
+  exact Rectangles.exists_radius_integral_residue hH heq
 
 /-- The residue coefficient of `-logDeriv F(s) K(s) x^s`: use kernel regularization at
 `-1/2`, and minus the finite analytic order times the weight elsewhere. Analyticity,
@@ -101,16 +101,14 @@ theorem weightedFiniteContourIdentity (K : MellinKernel) {F : ℂ → ℂ} {x : 
     (hregion : AnalyticNumberTheory.Rectangle.rectangleClosedBox z w ⊆ K.region)
     (hF : AnalyticOnNhd ℂ F K.region) (hp : F (-1 / 2) ≠ 0) (S : Finset ℂ)
     (hclosed : ∀ s ∈ S, s ∈ AnalyticNumberTheory.Rectangle.rectangleClosedBox z w)
-    (hopen : ∀ s ∈ S, s ∈ AnalyticNumberTheory.RectangleGeometry.rectangleOpenBox z w)
+    (hopen : ∀ s ∈ S, s ∈ AnalyticNumberTheory.Rectangles.rectangleOpenBox z w)
     (hcover :
       ∀ s ∈ AnalyticNumberTheory.Rectangle.rectangleClosedBox z w, s = -1 / 2 ∨ F s = 0 → s ∈ S)
     (hfinite : ∀ s ∈ S, analyticOrderAt F s ≠ ⊤) :
-    AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral
+    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral
         (fun s => -logDeriv F s * (K.function s * (x : ℂ) ^ s)) z w =
       ∑ s ∈ S, 2 * Real.pi * Complex.I * weightedResidue K F x s := by
-  apply
-    AnalyticNumberTheory.RectangleGeometry.boundaryIntegral_eq_sum_residues _ _ S hre him hclosed
-      hopen
+  apply AnalyticNumberTheory.Rectangles.boundaryIntegral_eq_sum_residues _ _ S hre him hclosed hopen
   · intro s hs hn
     have hr := hregion hs
     have hsp : s ≠ -1 / 2 := fun he => hn (hcover s hs (Or.inl he))
@@ -145,11 +143,11 @@ theorem completedFiniteContourIdentity (K : MellinKernel) {N : ℕ} [NeZero N]
     {z w : ℂ} (hre : z.re < w.re) (him : z.im < w.im)
     (hregion : Rectangle.rectangleClosedBox z w ⊆ K.region)
     (hopen :
-      ∀ s ∈ DirichletLFunction.completedKernelSingularities hprimitive hne z w,
-        s ∈ RectangleGeometry.rectangleOpenBox z w) :
-    RectangleGeometry.rectangleBoundaryIntegral
+      ∀ s ∈ DirichletL.completedKernelSingularities hprimitive hne z w,
+        s ∈ Rectangles.rectangleOpenBox z w) :
+    Rectangles.rectangleBoundaryIntegral
         (fun s => -logDeriv χ.completedLFunction (s + 1 / 2) * (K.function s * (x : ℂ) ^ s)) z w =
-      ∑ s ∈ DirichletLFunction.completedKernelSingularities hprimitive hne z w,
+      ∑ s ∈ DirichletL.completedKernelSingularities hprimitive hne z w,
         2 * Real.pi * Complex.I *
           weightedResidue K (fun z : ℂ => χ.completedLFunction (z + 1 / 2)) x s := by
   have hlog :
@@ -158,7 +156,7 @@ theorem completedFiniteContourIdentity (K : MellinKernel) {N : ℕ} [NeZero N]
           (K.function s * (x : ℂ) ^ s)) =
       (fun s => -logDeriv χ.completedLFunction (s + 1 / 2) * (K.function s * (x : ℂ) ^ s)) := by
     funext s
-    rw [DirichletLFunction.logDeriv_shifted_completed hne]
+    rw [DirichletL.logDeriv_shifted_completed hne]
   rw [← hlog]
   apply weightedFiniteContourIdentity K hx hre him hregion
   · intro s _
@@ -166,10 +164,10 @@ theorem completedFiniteContourIdentity (K : MellinKernel) {N : ℕ} [NeZero N]
       ((χ.differentiable_completedLFunction hne).analyticAt _).comp
         (analyticAt_id.add analyticAt_const)
   · simpa only [neg_div, neg_add_cancel] using
-      DirichletLFunction.completed_zero_ne_zero_of_primitive hprimitive hne
-  · exact fun s hs => (DirichletLFunction.mem_completedKernelSingularities.mp hs).1
+      DirichletL.completed_zero_ne_zero_of_primitive hprimitive hne
+  · exact fun s hs => (DirichletL.mem_completedKernelSingularities.mp hs).1
   · exact hopen
-  · exact fun s hs hz => DirichletLFunction.mem_completedKernelSingularities.mpr ⟨hs, hz⟩
-  · exact fun s _ => DirichletLFunction.shifted_completed_order_ne_top hprimitive hne s
+  · exact fun s hs hz => DirichletL.mem_completedKernelSingularities.mpr ⟨hs, hz⟩
+  · exact fun s _ => DirichletL.shifted_completed_order_ne_top hprimitive hne s
 
 end PseudoPrime.LLS.PaperStatements.MellinKernel

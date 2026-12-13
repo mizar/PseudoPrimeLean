@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.GammaQuadraticPolynomialSeparation
-public import PseudoPrime.Analysis.GammaEulerPositiveLowerBound
+public import PseudoPrime.AnalyticNumberTheory.Gamma.EulerPositiveLowerBound
 public import PseudoPrime.LLS.GammaEulerGrowthChebyshev
 public import PseudoPrime.LLS.GammaAnchoredDualBudget
 public import PseudoPrime.LLS.GammaWindowDualBudget
@@ -29,7 +29,7 @@ theorem exists_prime_neg_one_witness_of_polynomial {n : ℕ} (hn : Odd n) (hns :
     (hlog : Real.log n ≤ L) (hx : 4096 ≤ x) (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x)
     (hcredit :
       C + (3 / 4 + D + 7 / 60) / 2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : LLS.gammaScaleSignedDualBudget L x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (L + 7 / 5) x C) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (99 / 40 : ℝ) * x ∧ jacobiSym n p = -1 := by
@@ -45,7 +45,7 @@ theorem exists_prime_ne_one_witness_of_polynomial {n : ℕ} (hn : Odd n) (hns : 
     (hlog : Real.log n ≤ L) (hx : 4096 ≤ x) (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x)
     (hcredit :
       C + (3 / 4 + D + 7 / 60) / 2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : LLS.gammaScaleSignedDualBudget L x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (L + 7 / 5) x C) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (99 / 40 : ℝ) * x ∧ jacobiSym n p ≠ 1 := by
@@ -64,7 +64,7 @@ theorem primeNegOneWitness_cast_le_of_polynomial {n : ℕ} (hn : Odd n) (hns : �
     (hlog : Real.log n ≤ L) (hx : 4096 ≤ x) (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x)
     (hcredit :
       C + (3 / 4 + D + 7 / 60) / 2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : LLS.gammaScaleSignedDualBudget L x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (L + 7 / 5) x C)
     (hw : (NumberTheory.primeNegOneWitnessSet n).Nonempty) :
@@ -82,7 +82,7 @@ theorem primeNeOneWitness_cast_le_of_polynomial {n : ℕ} (hn : Odd n) (hns : ¬
     (hlog : Real.log n ≤ L) (hx : 4096 ≤ x) (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x)
     (hcredit :
       C + (3 / 4 + D + 7 / 60) / 2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : LLS.gammaScaleSignedDualBudget L x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (L + 7 / 5) x C)
     (hw : (NumberTheory.primeNeOneWitnessSet n).Nonempty) :
@@ -100,7 +100,7 @@ theorem QNegOne_le_of_polynomial {B : ℕ}
     (hB : 10 ≤ Real.log B) (hx : 4096 ≤ x) (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x)
     (hcredit :
       C + (3 / 4 + D + 7 / 60) / 2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : LLS.gammaScaleSignedDualBudget (Real.log B) x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (Real.log B + 7 / 5) x C) :
     (QNegOne B : ℝ) ≤ (99 / 40 : ℝ) * x := by
@@ -116,7 +116,7 @@ theorem QNeOne_le_of_polynomial {B : ℕ}
     (hB : 10 ≤ Real.log B) (hx : 4096 ≤ x) (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x)
     (hcredit :
       C + (3 / 4 + D + 7 / 60) / 2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : LLS.gammaScaleSignedDualBudget (Real.log B) x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (Real.log B + 7 / 5) x C) :
     (QNeOne B : ℝ) ≤ (99 / 40 : ℝ) * x := by
@@ -136,7 +136,7 @@ without four auxiliary real endpoints or a finite psi table. -/
 theorem Q_witness_maxima_le_of_doubling_block_polynomial {B a b : ℕ} {x C D P : ℝ}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hB : 10 ≤ Real.log B)
     (hx : 4096 ≤ x) (ha : 900 ≤ a) (hratio : (2 : ℝ) * a ≤ b) (hbx : (b : ℝ) ≤ (99 / 40 : ℝ) * x)
-    (hP : P ≤ ∑ j ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight j)
+    (hP : P ≤ ∑ j ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j)
     (hcredit : C + (3 / 4 + D + 7 / 60) / 2 ≤ P + ((a : ℝ) / 8) * (b : ℝ) ^ (-21 / 20 : ℝ))
     (hdual : LLS.gammaScaleSignedDualBudget (Real.log B) x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (Real.log B + 7 / 5) x C) :
@@ -144,7 +144,7 @@ theorem Q_witness_maxima_le_of_doubling_block_polynomial {B a b : ℕ} {x C D P 
   have hg := LLS.gammaEulerPrefix_growth_doubling_RH hGRH.riemann ha hratio hP
   have hp :
     C + (3 / 4 + D + 7 / 60) / 2 ≤
-      ∑ j ∈ Finset.Ioc 0 ⌊(b : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight j := by
+      ∑ j ∈ Finset.Ioc 0 ⌊(b : ℝ)⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j := by
     simpa only [Nat.floor_natCast] using hcredit.trans hg
   have haR : (900 : ℝ) ≤ a := by exact_mod_cast ha
   have hbR : (1 : ℝ) ≤ b := by linarith only [haR, hratio]
@@ -165,7 +165,7 @@ theorem Q_witness_maxima_5_4_block_GRH {B a b : ℕ} {x C D P : ℝ}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hB : 10 ≤ Real.log B)
     (hx : 4096 ≤ x) (ha : 10000 ≤ a) (hratio : (5 / 4 : ℝ) * a ≤ b)
     (hbx : (b : ℝ) ≤ (99 / 40 : ℝ) * x)
-    (hP : P ≤ ∑ j ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight j)
+    (hP : P ≤ ∑ j ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j)
     (hcredit : C + (3 / 4 + D + 7 / 60) / 2 ≤ P + (3 * (a : ℝ) / 200) * (b : ℝ) ^ (-21 / 20 : ℝ))
     (hdual : LLS.gammaScaleSignedDualBudget (Real.log B) x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (Real.log B + 7 / 5) x C) :
@@ -173,7 +173,7 @@ theorem Q_witness_maxima_5_4_block_GRH {B a b : ℕ} {x C D P : ℝ}
   have hg := LLS.gamma_euler_prefix_growth_5_4_RH hGRH.riemann ha hratio hP
   have hp :
     C + (3 / 4 + D + 7 / 60) / 2 ≤
-      ∑ j ∈ Finset.Ioc 0 ⌊(b : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight j := by
+      ∑ j ∈ Finset.Ioc 0 ⌊(b : ℝ)⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j := by
     simpa only [Nat.floor_natCast] using hcredit.trans hg
   have haR : (10000 : ℝ) ≤ a := by exact_mod_cast ha
   have hbR : (1 : ℝ) ≤ b := by linarith only [haR, hratio]
@@ -194,7 +194,7 @@ theorem Q_maxima_asymmetricBlockPoly_GRH {B a b : ℕ} {x C D P s t : ℝ}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hB : 10 ≤ Real.log B)
     (hx : 4096 ≤ x) (hab : a ≤ b) (hs : 1 < s) (hsb : s < b) (ha : (1 : ℝ) < a) (hat : (a : ℝ) < t)
     (hbx : (b : ℝ) ≤ (99 / 40 : ℝ) * x)
-    (hP : P ≤ ∑ j ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight j)
+    (hP : P ≤ ∑ j ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j)
     (hcredit :
       C + (3 / 4 + D + 7 / 60) / 2 ≤
         P + (1 / 2 : ℝ) * (b : ℝ) ^ (-21 / 20 : ℝ) * LLS.psiAsymmetricBlockLower a b s t)
@@ -204,7 +204,7 @@ theorem Q_maxima_asymmetricBlockPoly_GRH {B a b : ℕ} {x C D P s t : ℝ}
   have hg := LLS.gammaEulerPrefix_growth_asymmetric_RH hGRH.riemann hab hs hsb ha hat hP
   have hp :
     C + (3 / 4 + D + 7 / 60) / 2 ≤
-      ∑ j ∈ Finset.Ioc 0 ⌊(b : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight j := by
+      ∑ j ∈ Finset.Ioc 0 ⌊(b : ℝ)⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j := by
     simpa only [Nat.floor_natCast] using hcredit.trans hg
   have habR : (a : ℝ) ≤ b := Nat.cast_le.mpr hab
   have hbR : (1 : ℝ) ≤ b := (ha.trans_le habR).le
@@ -223,7 +223,7 @@ before the existing polynomial extraction. Role: reuse positivity for both witne
 theorem Q_witness_maxima_le_of_prefix_growth_polynomial {B a b : ℕ} {x C D P : ℝ}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hB : 10 ≤ Real.log B)
     (hx : 4096 ≤ x) (hb : 1 ≤ b) (hab : a ≤ b) (hbx : (b : ℝ) ≤ (99 / 40 : ℝ) * x)
-    (hP : P ≤ ∑ k ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight k)
+    (hP : P ≤ ∑ k ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hcredit :
       C + (3 / 4 + D + 7 / 60) / 2 ≤
         P + (1 / 2 : ℝ) * (b : ℝ) ^ (-21 / 20 : ℝ) * (Chebyshev.psi b - Chebyshev.psi a))
@@ -232,9 +232,9 @@ theorem Q_witness_maxima_le_of_prefix_growth_polynomial {B a b : ℕ} {x C D P :
     (QNegOne B : ℝ) ≤ (99 / 40 : ℝ) * x ∧ (QNeOne B : ℝ) ≤ (99 / 40 : ℝ) * x := by
   have hp :
     C + (3 / 4 + D + 7 / 60) / 2 ≤
-      ∑ k ∈ Finset.Ioc 0 ⌊(b : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight k := by
+      ∑ k ∈ Finset.Ioc 0 ⌊(b : ℝ)⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k := by
     simpa only [Nat.floor_natCast] using
-      hcredit.trans (Analysis.gamma_euler_prefix_lower_growth hab hP)
+      hcredit.trans (AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_growth hab hP)
   have hbR : (1 : ℝ) ≤ b := by exact_mod_cast hb
   exact
     ⟨QNegOne_le_of_polynomial hGRH hB hx hbR hbx hp hdual hpoly,
@@ -257,7 +257,7 @@ theorem Q_witness_maxima_le_of_lowered_window_polynomial (c : LLS.GammaLocalCell
         (rows p).prime = p ∧ (rows p).envelopeCheck c = true)
     (he :
       ∀ p ∈ LLS.gammaAnchoredWindowPrimeSet c.hi,
-        Analysis.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ))
+        AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ))
     (hrows :
       (∑ p ∈ LLS.gammaAnchoredWindowPrimeSet c.hi,
           Real.log p *
@@ -266,7 +266,7 @@ theorem Q_witness_maxima_le_of_lowered_window_polynomial (c : LLS.GammaLocalCell
         E)
     (hcredit :
       C + (3 / 4 + (LLS.gammaRamifiedDualParameter lo * Real.log B + E) + 7 / 60) / 2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hpoly : LLS.GammaPairedPolynomialCondition (Real.log B + 7 / 5) x C)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     (QNegOne B : ℝ) ≤ (99 / 40 : ℝ) * x ∧ (QNeOne B : ℝ) ≤ (99 / 40 : ℝ) * x := by
@@ -296,7 +296,7 @@ theorem Q_maxima_loweredRows_baseRatio_GRH (c : LLS.GammaLocalCellData)
         (rows p).prime = p ∧ (rows p).envelopeCheck c = true)
     (he :
       ∀ p ∈ LLS.gammaAnchoredWindowPrimeSet c.hi,
-        Analysis.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ))
+        AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ))
     (hrows :
       (∑ p ∈ LLS.gammaAnchoredWindowPrimeSet c.hi,
           Real.log p *
@@ -306,7 +306,7 @@ theorem Q_maxima_loweredRows_baseRatio_GRH (c : LLS.GammaLocalCellData)
         E)
     (hcredit :
       C + (3 / 4 + (LLS.gammaRamifiedDualParameter lo * Real.log B + E) + 7 / 60) / 2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hpoly : LLS.GammaPairedPolynomialCondition (Real.log B + 7 / 5) x C)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     (QNegOne B : ℝ) ≤ (99 / 40 : ℝ) * x ∧ (QNeOne B : ℝ) ≤ (99 / 40 : ℝ) * x := by
@@ -330,7 +330,9 @@ theorem Q_witness_maxima_le_of_window_polynomial {B : ℕ}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {b lo x hi C E : ℝ}
     (hB : 10 ≤ Real.log B) (hlo : 4096 ≤ lo) (hlox : lo ≤ x) (hxhi : x ≤ hi) (hb : 1 ≤ b)
     (hbx : b ≤ (99 / 40 : ℝ) * x) (e N : ℕ → ℝ)
-    (he : ∀ p ∈ LLS.gammaAnchoredWindowPrimeSet hi, Analysis.gammaPrimeEulerCost p ≤ e p)
+    (he :
+      ∀ p ∈ LLS.gammaAnchoredWindowPrimeSet hi,
+        AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ e p)
     (hN :
       ∀ p ∈ LLS.gammaAnchoredWindowPrimeSet hi,
         LLS.gammaRamifiedWindowNumerator p lo hi (5 / 4) ≤ N p)
@@ -340,7 +342,7 @@ theorem Q_witness_maxima_le_of_window_polynomial {B : ℕ}
         E)
     (hcredit :
       C + (3 / 4 + (LLS.gammaRamifiedDualParameter lo * Real.log B + E) + 7 / 60) / 2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hpoly : LLS.GammaPairedPolynomialCondition (Real.log B + 7 / 5) x C) :
     (QNegOne B : ℝ) ≤ (99 / 40 : ℝ) * x ∧ (QNeOne B : ℝ) ≤ (99 / 40 : ℝ) * x := by
   have hd :=
@@ -369,7 +371,7 @@ theorem Q_witness_maxima_le_of_anchored_polynomial {B : ℕ}
         E)
     (hcredit :
       C + (3 / 4 + (LLS.gammaRamifiedDualParameter x * Real.log B + E) + 7 / 60) / 2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hpoly : LLS.GammaPairedPolynomialCondition (Real.log B + 7 / 5) x C) :
     (QNegOne B : ℝ) ≤ (99 / 40 : ℝ) * x ∧ (QNeOne B : ℝ) ≤ (99 / 40 : ℝ) * x := by
   have hd :=
@@ -395,7 +397,7 @@ theorem Q_maxima_loweredRows_three_GRH (c : LLS.GammaLocalCellData)
         (rows p).prime = p ∧ (rows p).envelopeCheck c = true)
     (he :
       ∀ p ∈ LLS.gammaAnchoredWindowPrimeSet c.hi,
-        Analysis.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ))
+        AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ))
     (hrows :
       (∑ p ∈ LLS.gammaAnchoredWindowPrimeSet c.hi,
           Real.log p *
@@ -404,7 +406,7 @@ theorem Q_maxima_loweredRows_three_GRH (c : LLS.GammaLocalCellData)
         E)
     (hcredit :
       C + (3 / 4 + (LLS.gammaRamifiedDualParameter lo * Real.log B + E) + 7 / 60) / 2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hpoly : LLS.GammaPairedPolynomialCondition (Real.log B + 7 / 5) x C)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     (QNegOne B : ℝ) ≤ (99 / 40 : ℝ) * x ∧ (QNeOne B : ℝ) ≤ (99 / 40 : ℝ) * x := by
@@ -429,7 +431,7 @@ theorem Q_witness_maxima_le_of_doubling_polynomial {B a k : ℕ} {x C D P r : �
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hB : 10 ≤ Real.log B)
     (hx : 4096 ≤ x) (ha : 100000 ≤ a) (hbx : (a * 2 ^ k : ℕ) ≤ (99 / 40 : ℝ) * x)
     (hr : r ≤ (a * 2 ^ k : ℕ) ^ (-1 / 20 : ℝ))
-    (hP : P ≤ ∑ j ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight j)
+    (hP : P ≤ ∑ j ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j)
     (hcredit : C + (3 / 4 + D + 7 / 60) / 2 ≤ P + (39 / 200 : ℝ) * r * k)
     (hdual : LLS.gammaScaleSignedDualBudget (Real.log B) x ≤ D)
     (hpoly : LLS.GammaPairedPolynomialCondition (Real.log B + 7 / 5) x C) :
@@ -437,7 +439,8 @@ theorem Q_witness_maxima_le_of_doubling_polynomial {B a k : ℕ} {x C D P r : �
   have hg := LLS.gammaEulerPrefix_doublings_power_RH hGRH.riemann ha hr hP k (le_refl (a * 2 ^ k))
   have hp :
     C + (3 / 4 + D + 7 / 60) / 2 ≤
-      ∑ j ∈ Finset.Ioc 0 ⌊((a * 2 ^ k : ℕ) : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight j := by
+      ∑ j ∈ Finset.Ioc 0 ⌊((a * 2 ^ k : ℕ) : ℝ)⌋₊,
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j := by
     simpa only [Nat.floor_natCast] using hcredit.trans hg
   have hpow : 0 < (2 : ℕ) ^ k := pow_pos (by norm_num only : 0 < (2 : ℕ)) _
   have hbN : 1 ≤ a * 2 ^ k := by nlinarith only [ha, hpow]

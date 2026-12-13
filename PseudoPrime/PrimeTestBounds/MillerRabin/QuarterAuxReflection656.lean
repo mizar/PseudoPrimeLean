@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxSlope656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxNumerics656
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.EulerDerivatives
+import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.EulerDerivatives
 
 /-! # Pairwise comparison of the section 132 reflected deficits -/
 
@@ -30,8 +30,7 @@ private theorem reflection_summable (α : ℕ → ℝ) (hα : ∀ n, 0 ≤ α n 
         α n * (ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (8 / 5 : ℝ)) *
           (z + Real.log n) ^ 5) := by
   have hm (k : ℕ) :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5)
-      (by norm_num only) k
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5) (by norm_num only) k
   have hs :
     Summable
       (fun n : ℕ ↦

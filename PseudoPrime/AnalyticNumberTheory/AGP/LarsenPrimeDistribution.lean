@@ -23,8 +23,7 @@ public theorem larsen_prime_interval_distribution (n : ℕ) :
         ∀ᶠ X : ℕ in Filter.atTop,
           let T := larsenPageCutoff (X : ℝ)
           let E :=
-            DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-              (1 - (1 / 65536 : ℝ) / Real.log T)
+            LogFreeDensity.exceptionalConductorsAtHeight T T (1 - (1 / 65536 : ℝ) / Real.log T)
           ∀ {Q : ℕ} (S : Finset ℕ),
             (Q : ℝ) ≤ (X : ℝ) ^ (2 / 5 : ℝ) →
               (∀ q ∈ S, 0 < q ∧ q ≤ Q ∧ ∀ e ∈ E, ¬e ∣ q) →
@@ -66,8 +65,7 @@ public theorem larsen_affine_prime_distribution (n : ℕ) :
         ∀ᶠ X : ℕ in Filter.atTop,
           let T := larsenPageCutoff (X : ℝ)
           let E :=
-            DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-              (1 - (1 / 65536 : ℝ) / Real.log T)
+            LogFreeDensity.exceptionalConductorsAtHeight T T (1 - (1 / 65536 : ℝ) / Real.log T)
           ∀ {A B L U Q : ℕ} (D : Finset ℕ),
             0 < A →
               L ≤ U →
@@ -115,9 +113,7 @@ residues may vary by modulus. -/
 public theorem larsen_prime_interval_relative_mean :
     ∀ᶠ X : ℕ in Filter.atTop,
       let T := larsenPageCutoff (X : ℝ)
-      let E :=
-        DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-          (1 - (1 / 65536 : ℝ) / Real.log T)
+      let E := LogFreeDensity.exceptionalConductorsAtHeight T T (1 - (1 / 65536 : ℝ) / Real.log T)
       ∀ {Q : ℕ} (S : Finset ℕ),
         (Q : ℝ) ≤ (X : ℝ) ^ (2 / 5 : ℝ) →
           (∀ q ∈ S, 0 < q ∧ q ≤ Q ∧ ∀ e ∈ E, ¬e ∣ q) →
@@ -168,9 +164,7 @@ The exceptions and the exponential nonprincipal rate are preserved. -/
 public theorem larsen_affine_prime_relative_mean :
     ∀ᶠ X : ℕ in Filter.atTop,
       let T := larsenPageCutoff (X : ℝ)
-      let E :=
-        DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-          (1 - (1 / 65536 : ℝ) / Real.log T)
+      let E := LogFreeDensity.exceptionalConductorsAtHeight T T (1 - (1 / 65536 : ℝ) / Real.log T)
       ∀ {A B L U Q : ℕ} (D : Finset ℕ),
         0 < A →
           L ≤ U →

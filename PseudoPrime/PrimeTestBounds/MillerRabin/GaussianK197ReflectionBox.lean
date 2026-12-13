@@ -9,7 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197Reflection
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterProfile663
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterThetaPoly663
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.EulerDerivatives
+import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.EulerDerivatives
 
 /-! # Rational interval bounds for the combined K197 reflection -/
 
@@ -175,8 +175,8 @@ private theorem joint_moment_summable {r : ℝ} (hr : 1 ≤ r) (j : Fin 6) :
     div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) _)
   have hs : Summable (fun n : ℕ ↦ A n * Real.log n ^ (j : ℕ)) := by
     apply
-      (AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5)
-          (by norm_num only) (j : ℕ)).congr
+      (AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5) (by norm_num only)
+          (j : ℕ)).congr
     intro n
     simp only [A, div_mul_eq_mul_div]
   have hlog (n : ℕ) (hn : r ^ 2 < (n : ℝ)) : 0 ≤ Real.log n - 2 * Real.log r := by

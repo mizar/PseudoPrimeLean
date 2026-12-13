@@ -10,7 +10,7 @@ public import PseudoPrime.AnalyticNumberTheory.Arithmetic.NaturalTailLimit
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterEulerMoments570
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevBoundary43
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedAbelInterval
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.EulerDerivatives
+public import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.EulerDerivatives
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterKernel570
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleCharacters
 
@@ -393,8 +393,7 @@ theorem twoShiftEuler_summable :
         ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (38 / 25 : ℝ) *
           twoShiftEulerPoly (Real.log n)) := by
   have hm :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25)
-      (by norm_num only)
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25) (by norm_num only)
   have h :=
     (((hm 0).mul_left (combine poly 0)).add
           ((hm 1).mul_left

@@ -14,7 +14,7 @@ public import PseudoPrime.LLS.PaperStatements.ReciprocalGapEvenGamma
 public import PseudoPrime.LLS.PaperStatements.GammaSignedPrefixCharacterBounds
 public import PseudoPrime.LLS.PaperStatements.MidscaleEndpointRadius
 public import PseudoPrime.LLS.RetainedEvenReciprocalError
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.EvenLogWeightedUpper
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.EvenLogWeightedUpper
 public import PseudoPrime.LLS.PaperStatements.FullEndpointEightNinthsRange
 public import PseudoPrime.LLS.PaperStatements.FullEndpointEightyOneRange
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -1286,7 +1286,7 @@ theorem exists_prime_not_one_of_pos_evenExactGap {q : ℕ} [NeZero q] (χ : Diri
     2 * Real.log y - 31551 / 20000 ≤
       (1 / 2 : ℝ) * (1 - 1 / y ^ 2) * (Real.log q - Real.log Real.pi) - 1961 / 2000 +
           (2 * Real.log y + 103 / 80) / y ^ 2 -
-        (1 - 1 / y) ^ 2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| := by
+        (1 - 1 / y) ^ 2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| := by
     nlinarith only [hRecLower, hRaw]
   have hpi0 : Real.pi < (31416 / 10000 : ℝ) := by
     calc
@@ -1304,14 +1304,14 @@ theorem exists_prime_not_one_of_pos_evenExactGap {q : ℕ} [NeZero q] (χ : Diri
     rw [Real.log_pow]
     nlinarith only [hpi2, hgamma, hz]
   have hLog :=
-    AnalyticNumberTheory.DirichletLFunction.logWeighted_upper_even_GRH (x := y ^ 2) hq hGRH hp hne
-      hinv heven hy2
+    AnalyticNumberTheory.DirichletL.logWeighted_upper_even_GRH (x := y ^ 2) hq hGRH hp hne hinv
+      heven hy2
   rw [Real.sqrt_sq (by linarith only [hy] : 0 ≤ y), Real.log_pow] at hLog
   have hLogId := logWeightedSum_re_eq_of_full_prime_trivial χ (by positivity : 0 ≤ y ^ 2) ht
   rw [hLogId] at hLog
   have hupper :
     AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum (y ^ 2) ≤
-      (2 * y + 2 + 2 * Real.log y) * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| +
+      (2 * y + 2 + 2 * Real.log y) * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| +
           (Real.log q - Real.log Real.pi) * Real.log y +
           103 / 250 -
         (23 / 40) * Real.log y -
@@ -1326,7 +1326,7 @@ theorem exists_prime_not_one_of_pos_evenExactGap {q : ℕ} [NeZero q] (χ : Diri
   have hgap :=
     fullEndpointEvenExactComparisonGap_nonpos hy hz hrec hupper hlower' (L := Real.log q) (P :=
       Real.log Real.pi) (y := y) (z := Real.log y) (B :=
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ|) (S :=
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ|) (S :=
       AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum (y ^ 2))
   have hgapPi :=
     fullEndpointEvenExactComparisonGap_mono_pi (L := Real.log q) (P := (2096 / 1831 : ℝ)) (Q :=

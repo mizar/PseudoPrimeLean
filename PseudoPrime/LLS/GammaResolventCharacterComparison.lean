@@ -9,7 +9,7 @@ module
 public import PseudoPrime.LLS.ExponentialRampSummation
 public import PseudoPrime.LLS.PaperStatements.GammaSignedVariableScaleBounds
 public import PseudoPrime.LLS.GammaNoNegativeRampSupport
-public import PseudoPrime.Analysis.GammaResolventGridCertificate
+public import PseudoPrime.AnalyticNumberTheory.Gamma.ResolventGridCertificate
 public import PseudoPrime.LLS.PaperStatements.GammaResolventCharacterComparison
 
 /-! # Sharp character comparisons retaining the actual resolvent zero mass -/
@@ -28,8 +28,8 @@ noncomputable def gammaRefinedArithmeticBudget (L b : ℝ) : ℝ :=
   (AnalyticNumberTheory.Gamma.gammaResolventCoefficients.map
             (fun ab ↦
               (ab.2 : ℝ) * (logDeriv Complex.Gammaℝ (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
-        (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) -
-      2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) +
+        (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+      2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
     (11783423 / 25000000 : ℝ) * (L + Real.log 4) +
     (3 / 4 : ℝ) +
     gammaRefinedSignedDualBudget L +
@@ -70,8 +70,8 @@ theorem gammaJacobi_noNeg_refinedArith_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSqu
       (AnalyticNumberTheory.Gamma.gammaResolventCoefficients.map
                 (fun ab ↦
                   (ab.2 : ℝ) * (logDeriv Complex.Gammaℝ (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
-            (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) -
-          2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) +
+            (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+          2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
         (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) +
         (3 / 4 : ℝ) +
         gammaRefinedSignedDualBudget (Real.log n) +

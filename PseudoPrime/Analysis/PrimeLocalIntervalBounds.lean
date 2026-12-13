@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.Analysis.PrimeLocalCertificates
 
-public import PseudoPrime.Analysis.GammaRampPrimeCosts
+public import PseudoPrime.Analysis.RampPowerCount
 
 /-! # Generic prime-local rational interval bounds -/
 

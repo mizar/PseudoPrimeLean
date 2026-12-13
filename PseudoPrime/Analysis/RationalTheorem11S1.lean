@@ -13,7 +13,6 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
 
 public import PseudoPrime.Analysis.RationalPart1Separation
-public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimeFactorSplitBounds
 
 /-! # Rational Part 1 radius and universal logarithmic profile -/
 

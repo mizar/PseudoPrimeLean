@@ -3512,9 +3512,8 @@ theta lower bound, and apply the exceptional-loss prime-set theorem.
 Role: this is the finite endpoint for estimates in the form of paper95
 Theorem 2.1.
 -/
-theorem
-  exists_prime_set_from_agp_fifth_power_exceptional_loss_relative_error_and_brun_titchmarsh_bounds
-    (E : Finset ℕ) (X x₀ L y q Dexc T : ℕ) (epsilon progressionCoefficient reciprocalBound : ℝ)
+theorem exists_prime_set_of_fifth_power_bounds (E : Finset ℕ) (X x₀ L y q Dexc T : ℕ)
+    (epsilon progressionCoefficient reciprocalBound : ℝ)
     (hprogressionCoefficient : 0 ≤ progressionCoefficient) (hX : 2 ^ 56 ≤ X)
     (hthreshold : x₀ ≤ X ^ 5)
     (hcoeff : 0 < fifthPowerProgressionAverageCoeff progressionCoefficient reciprocalBound)

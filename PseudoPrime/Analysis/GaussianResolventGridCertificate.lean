@@ -690,209 +690,184 @@ Indices above 16000 are padding and contribute no numerical obligation. -/
 private theorem gaussianResolvent_grid_block_127 :
     gaussianBalancedGridCheck gaussianResolventGridPredicate 7 16256 = true := by decide +kernel
 
+/-- Join adjacent blocks of equal depth. The right check starts exactly one block
+width after the left, as required by the recursive definition. -/
+private theorem grid_check_pair {n start : ℕ}
+    (left : gaussianBalancedGridCheck gaussianResolventGridPredicate n start = true)
+    (right : gaussianBalancedGridCheck gaussianResolventGridPredicate n (start + 2 ^ n) = true) :
+    gaussianBalancedGridCheck gaussianResolventGridPredicate (n + 1) start = true := by
+  exact (Bool.and_eq_true _ _).mpr ⟨left, right⟩
+
+/-- Combine sixteen verified blocks starting at 0 to certify 2048 consecutive leaves. -/
+private theorem grid_checked_0 :
+    gaussianBalancedGridCheck gaussianResolventGridPredicate 11 0 = true := by
+  exact
+    (grid_check_pair
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_0 gaussianResolvent_grid_block_1)
+          (grid_check_pair gaussianResolvent_grid_block_2 gaussianResolvent_grid_block_3))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_4 gaussianResolvent_grid_block_5)
+          (grid_check_pair gaussianResolvent_grid_block_6 gaussianResolvent_grid_block_7)))
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_8 gaussianResolvent_grid_block_9)
+          (grid_check_pair gaussianResolvent_grid_block_10 gaussianResolvent_grid_block_11))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_12 gaussianResolvent_grid_block_13)
+          (grid_check_pair gaussianResolvent_grid_block_14 gaussianResolvent_grid_block_15))))
+
+/-- Combine sixteen verified blocks starting at 2048 to certify 2048 consecutive leaves. -/
+private theorem grid_checked_1 :
+    gaussianBalancedGridCheck gaussianResolventGridPredicate 11 2048 = true := by
+  exact
+    (grid_check_pair
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_16 gaussianResolvent_grid_block_17)
+          (grid_check_pair gaussianResolvent_grid_block_18 gaussianResolvent_grid_block_19))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_20 gaussianResolvent_grid_block_21)
+          (grid_check_pair gaussianResolvent_grid_block_22 gaussianResolvent_grid_block_23)))
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_24 gaussianResolvent_grid_block_25)
+          (grid_check_pair gaussianResolvent_grid_block_26 gaussianResolvent_grid_block_27))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_28 gaussianResolvent_grid_block_29)
+          (grid_check_pair gaussianResolvent_grid_block_30 gaussianResolvent_grid_block_31))))
+
+/-- Combine sixteen verified blocks starting at 4096 to certify 2048 consecutive leaves. -/
+private theorem grid_checked_2 :
+    gaussianBalancedGridCheck gaussianResolventGridPredicate 11 4096 = true := by
+  exact
+    (grid_check_pair
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_32 gaussianResolvent_grid_block_33)
+          (grid_check_pair gaussianResolvent_grid_block_34 gaussianResolvent_grid_block_35))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_36 gaussianResolvent_grid_block_37)
+          (grid_check_pair gaussianResolvent_grid_block_38 gaussianResolvent_grid_block_39)))
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_40 gaussianResolvent_grid_block_41)
+          (grid_check_pair gaussianResolvent_grid_block_42 gaussianResolvent_grid_block_43))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_44 gaussianResolvent_grid_block_45)
+          (grid_check_pair gaussianResolvent_grid_block_46 gaussianResolvent_grid_block_47))))
+
+/-- Combine sixteen verified blocks starting at 6144 to certify 2048 consecutive leaves. -/
+private theorem grid_checked_3 :
+    gaussianBalancedGridCheck gaussianResolventGridPredicate 11 6144 = true := by
+  exact
+    (grid_check_pair
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_48 gaussianResolvent_grid_block_49)
+          (grid_check_pair gaussianResolvent_grid_block_50 gaussianResolvent_grid_block_51))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_52 gaussianResolvent_grid_block_53)
+          (grid_check_pair gaussianResolvent_grid_block_54 gaussianResolvent_grid_block_55)))
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_56 gaussianResolvent_grid_block_57)
+          (grid_check_pair gaussianResolvent_grid_block_58 gaussianResolvent_grid_block_59))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_60 gaussianResolvent_grid_block_61)
+          (grid_check_pair gaussianResolvent_grid_block_62 gaussianResolvent_grid_block_63))))
+
+/-- Combine sixteen verified blocks starting at 8192 to certify 2048 consecutive leaves. -/
+private theorem grid_checked_4 :
+    gaussianBalancedGridCheck gaussianResolventGridPredicate 11 8192 = true := by
+  exact
+    (grid_check_pair
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_64 gaussianResolvent_grid_block_65)
+          (grid_check_pair gaussianResolvent_grid_block_66 gaussianResolvent_grid_block_67))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_68 gaussianResolvent_grid_block_69)
+          (grid_check_pair gaussianResolvent_grid_block_70 gaussianResolvent_grid_block_71)))
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_72 gaussianResolvent_grid_block_73)
+          (grid_check_pair gaussianResolvent_grid_block_74 gaussianResolvent_grid_block_75))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_76 gaussianResolvent_grid_block_77)
+          (grid_check_pair gaussianResolvent_grid_block_78 gaussianResolvent_grid_block_79))))
+
+/-- Combine sixteen verified blocks starting at 10240 to certify 2048 consecutive leaves. -/
+private theorem grid_checked_5 :
+    gaussianBalancedGridCheck gaussianResolventGridPredicate 11 10240 = true := by
+  exact
+    (grid_check_pair
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_80 gaussianResolvent_grid_block_81)
+          (grid_check_pair gaussianResolvent_grid_block_82 gaussianResolvent_grid_block_83))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_84 gaussianResolvent_grid_block_85)
+          (grid_check_pair gaussianResolvent_grid_block_86 gaussianResolvent_grid_block_87)))
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_88 gaussianResolvent_grid_block_89)
+          (grid_check_pair gaussianResolvent_grid_block_90 gaussianResolvent_grid_block_91))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_92 gaussianResolvent_grid_block_93)
+          (grid_check_pair gaussianResolvent_grid_block_94 gaussianResolvent_grid_block_95))))
+
+/-- Combine sixteen verified blocks starting at 12288 to certify 2048 consecutive leaves. -/
+private theorem grid_checked_6 :
+    gaussianBalancedGridCheck gaussianResolventGridPredicate 11 12288 = true := by
+  exact
+    (grid_check_pair
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_96 gaussianResolvent_grid_block_97)
+          (grid_check_pair gaussianResolvent_grid_block_98 gaussianResolvent_grid_block_99))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_100 gaussianResolvent_grid_block_101)
+          (grid_check_pair gaussianResolvent_grid_block_102 gaussianResolvent_grid_block_103)))
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_104 gaussianResolvent_grid_block_105)
+          (grid_check_pair gaussianResolvent_grid_block_106 gaussianResolvent_grid_block_107))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_108 gaussianResolvent_grid_block_109)
+          (grid_check_pair gaussianResolvent_grid_block_110 gaussianResolvent_grid_block_111))))
+
+/-- Combine sixteen verified blocks starting at 14336 to certify 2048 consecutive leaves. -/
+private theorem grid_checked_7 :
+    gaussianBalancedGridCheck gaussianResolventGridPredicate 11 14336 = true := by
+  exact
+    (grid_check_pair
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_112 gaussianResolvent_grid_block_113)
+          (grid_check_pair gaussianResolvent_grid_block_114 gaussianResolvent_grid_block_115))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_116 gaussianResolvent_grid_block_117)
+          (grid_check_pair gaussianResolvent_grid_block_118 gaussianResolvent_grid_block_119)))
+      (grid_check_pair
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_120 gaussianResolvent_grid_block_121)
+          (grid_check_pair gaussianResolvent_grid_block_122 gaussianResolvent_grid_block_123))
+        (grid_check_pair
+          (grid_check_pair gaussianResolvent_grid_block_124 gaussianResolvent_grid_block_125)
+          (grid_check_pair gaussianResolvent_grid_block_126 gaussianResolvent_grid_block_127))))
+
 /-- The 128 kernel-checked blocks certify all 16384 leaves, including padding.
 Combine their Boolean conjunctions without repeating the numerical reductions. -/
 private theorem gaussianResolvent_grid_checked :
     gaussianBalancedGridCheck gaussianResolventGridPredicate 14 0 = true := by
   exact
-    (Bool.and_eq_true _ _).mpr
-      ⟨(Bool.and_eq_true _ _).mpr
-          ⟨(Bool.and_eq_true _ _).mpr
-              ⟨(Bool.and_eq_true _ _).mpr
-                  ⟨(Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_0, gaussianResolvent_grid_block_1⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_2, gaussianResolvent_grid_block_3⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_4, gaussianResolvent_grid_block_5⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_6, gaussianResolvent_grid_block_7⟩⟩⟩,
-                    (Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_8, gaussianResolvent_grid_block_9⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_10, gaussianResolvent_grid_block_11⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_12, gaussianResolvent_grid_block_13⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_14, gaussianResolvent_grid_block_15⟩⟩⟩⟩,
-                (Bool.and_eq_true _ _).mpr
-                  ⟨(Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_16, gaussianResolvent_grid_block_17⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_18, gaussianResolvent_grid_block_19⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_20, gaussianResolvent_grid_block_21⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_22, gaussianResolvent_grid_block_23⟩⟩⟩,
-                    (Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_24, gaussianResolvent_grid_block_25⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_26, gaussianResolvent_grid_block_27⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_28, gaussianResolvent_grid_block_29⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_30,
-                                gaussianResolvent_grid_block_31⟩⟩⟩⟩⟩,
-            (Bool.and_eq_true _ _).mpr
-              ⟨(Bool.and_eq_true _ _).mpr
-                  ⟨(Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_32, gaussianResolvent_grid_block_33⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_34, gaussianResolvent_grid_block_35⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_36, gaussianResolvent_grid_block_37⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_38, gaussianResolvent_grid_block_39⟩⟩⟩,
-                    (Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_40, gaussianResolvent_grid_block_41⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_42, gaussianResolvent_grid_block_43⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_44, gaussianResolvent_grid_block_45⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_46, gaussianResolvent_grid_block_47⟩⟩⟩⟩,
-                (Bool.and_eq_true _ _).mpr
-                  ⟨(Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_48, gaussianResolvent_grid_block_49⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_50, gaussianResolvent_grid_block_51⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_52, gaussianResolvent_grid_block_53⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_54, gaussianResolvent_grid_block_55⟩⟩⟩,
-                    (Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_56, gaussianResolvent_grid_block_57⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_58, gaussianResolvent_grid_block_59⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_60, gaussianResolvent_grid_block_61⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_62,
-                                gaussianResolvent_grid_block_63⟩⟩⟩⟩⟩⟩,
-        (Bool.and_eq_true _ _).mpr
-          ⟨(Bool.and_eq_true _ _).mpr
-              ⟨(Bool.and_eq_true _ _).mpr
-                  ⟨(Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_64, gaussianResolvent_grid_block_65⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_66, gaussianResolvent_grid_block_67⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_68, gaussianResolvent_grid_block_69⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_70, gaussianResolvent_grid_block_71⟩⟩⟩,
-                    (Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_72, gaussianResolvent_grid_block_73⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_74, gaussianResolvent_grid_block_75⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_76, gaussianResolvent_grid_block_77⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_78, gaussianResolvent_grid_block_79⟩⟩⟩⟩,
-                (Bool.and_eq_true _ _).mpr
-                  ⟨(Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_80, gaussianResolvent_grid_block_81⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_82, gaussianResolvent_grid_block_83⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_84, gaussianResolvent_grid_block_85⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_86, gaussianResolvent_grid_block_87⟩⟩⟩,
-                    (Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_88, gaussianResolvent_grid_block_89⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_90, gaussianResolvent_grid_block_91⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_92, gaussianResolvent_grid_block_93⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_94,
-                                gaussianResolvent_grid_block_95⟩⟩⟩⟩⟩,
-            (Bool.and_eq_true _ _).mpr
-              ⟨(Bool.and_eq_true _ _).mpr
-                  ⟨(Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_96, gaussianResolvent_grid_block_97⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_98, gaussianResolvent_grid_block_99⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_100, gaussianResolvent_grid_block_101⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_102,
-                                gaussianResolvent_grid_block_103⟩⟩⟩,
-                    (Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_104, gaussianResolvent_grid_block_105⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_106, gaussianResolvent_grid_block_107⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_108, gaussianResolvent_grid_block_109⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_110,
-                                gaussianResolvent_grid_block_111⟩⟩⟩⟩,
-                (Bool.and_eq_true _ _).mpr
-                  ⟨(Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_112, gaussianResolvent_grid_block_113⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_114, gaussianResolvent_grid_block_115⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_116, gaussianResolvent_grid_block_117⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_118,
-                                gaussianResolvent_grid_block_119⟩⟩⟩,
-                    (Bool.and_eq_true _ _).mpr
-                      ⟨(Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_120, gaussianResolvent_grid_block_121⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_122, gaussianResolvent_grid_block_123⟩⟩,
-                        (Bool.and_eq_true _ _).mpr
-                          ⟨(Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_124, gaussianResolvent_grid_block_125⟩,
-                            (Bool.and_eq_true _ _).mpr
-                              ⟨gaussianResolvent_grid_block_126,
-                                gaussianResolvent_grid_block_127⟩⟩⟩⟩⟩⟩⟩
+    (grid_check_pair
+      (grid_check_pair (grid_check_pair grid_checked_0 grid_checked_1)
+        (grid_check_pair grid_checked_2 grid_checked_3))
+      (grid_check_pair (grid_check_pair grid_checked_4 grid_checked_5)
+        (grid_check_pair grid_checked_6 grid_checked_7)))
 
 /-- Every node j/1000 with j≤16000 has scaled gap at least 9/100000.
 Extract its successful Boolean check from the balanced block and apply soundness. -/

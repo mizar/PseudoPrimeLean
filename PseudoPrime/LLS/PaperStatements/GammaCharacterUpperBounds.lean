@@ -9,7 +9,7 @@ module
 public import PseudoPrime.LLS.PaperStatements.GammaPrimitiveRemainderBounds
 public import PseudoPrime.LLS.PaperStatements.MellinKernelPrimitiveAverage
 public import PseudoPrime.NumberTheory.DirichletCharacterSmallLevels
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaResolventZeroMass
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaResolventZeroMass
 
 /-! # Numerical nonprincipal Gamma arithmetic upper bounds
 
@@ -21,7 +21,7 @@ Combining it with the explicit remainder retains the primitive conductor term.
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Under primitive nonprincipal GRH data, the Gamma kernel zero-term norm
 equals the completed zero multiplicity times norm(Gamma rho). A nonzero divisor
 lies on the critical line, where the shifted Gamma argument equals rho.
@@ -70,9 +70,7 @@ theorem norm_gamma_oscillatingZeroSum_lt {m : ℕ} [NeZero m] (hm : 2 ≤ m)
     (MellinKernel.norm_oscillatingZeroTerm gammaMellinKernel χ hx ρ).trans
       (norm_gamma_kernelZeroTerm_eq hGRH hp hne hinv ρ)
   rw [tsum_congr he] at hn
-  exact
-    hn.trans_lt
-      (AnalyticNumberTheory.DirichletLFunction.gamma_zeroMass_lt hm (hGRH m χ hp) hp hne hinv)
+  exact hn.trans_lt (AnalyticNumberTheory.DirichletL.gamma_zeroMass_lt hm (hGRH m χ hp) hp hne hinv)
 
 /-- For primitive nonprincipal conductor 3≤m≤q, ambient q≥20000 and x≥1
 under GRH, the real Gamma arithmetic sum is at most

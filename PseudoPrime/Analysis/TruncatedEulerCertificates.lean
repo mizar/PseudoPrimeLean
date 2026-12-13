@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.Analysis.RationalPowerBounds
 public import PseudoPrime.Analysis.LogTaylorBounds
-public import PseudoPrime.AnalyticNumberTheory.Arithmetic.TruncatedMangoldtBounds
+public import PseudoPrime.Analysis.TruncatedDirichletBounds
 
 /-! # Rational certificates for finite Dirichlet prefixes and Euler bounds -/
 

@@ -8,8 +8,8 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenSmallConductor
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedMangoldt
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.UnconditionalHalfScaleBudget
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.UnconditionalLogRightZeros
+import PseudoPrime.AnalyticNumberTheory.DirichletL.UnconditionalHalfScaleBudget
+import PseudoPrime.AnalyticNumberTheory.DirichletL.UnconditionalLogRightZeros
 
 /-! # The small-conductor half-scale explicit formula for the Larsen sieve -/
 
@@ -39,29 +39,26 @@ private theorem right_ordinate_mass_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ :
     (hp : χ.IsPrimitive) (hne : χ ≠ 1) (S : Finset ℂ) (hre : ∀ ρ ∈ S, 1 / 2 ≤ ρ.re ∧ ρ.re ≤ 1) :
     (∑ ρ ∈ S, (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) / (1 + ρ.im ^ 2)) ≤
       2 *
-        (12 + DirichletLFunction.LogFreeDensity.genusMassShift * (Real.log 4 + 1) + Real.log q +
-          DirichletLFunction.LogFreeDensity.genusMassCenter * (Real.log 4 + 1)) := by
+        (12 + LogFreeDensity.genusMassShift * (Real.log 4 + 1) + Real.log q +
+          LogFreeDensity.genusMassCenter * (Real.log 4 + 1)) := by
   have hinv : χ⁻¹ ≠ 1 := fun h ↦ hne (inv_eq_one.mp h)
   have hs :=
-    DirichletLFunction.LogFreeDensity.summable_genusInvSq hq hne hp hinv (s := ((3 / 2 : ℝ) : ℂ))
+    LogFreeDensity.summable_genusInvSq hq hne hp hinv (s := ((3 / 2 : ℝ) : ℂ))
       (by norm_num only [Complex.ofReal_re])
   have hpos (ρ : ℂ) : 0 ≤ (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) := by
-    rw [DirichletLFunction.completed_divisor_eq_orderNat hne, Int.cast_natCast]
+    rw [DirichletL.completed_divisor_eq_orderNat hne, Int.cast_natCast]
     exact Nat.cast_nonneg _
   refine
     ((Finset.sum_le_sum fun ρ hρ ↦ ?_).trans
           (hs.sum_le_tsum S (fun ρ _ ↦ mul_nonneg (hpos ρ) (sq_nonneg _)))).trans
-      (DirichletLFunction.completed_genusMass_3_2_bound hq hp hne hinv)
+      (DirichletL.completed_genusMass_3_2_bound hq hp hne hinv)
   rw [div_eq_mul_one_div]
   exact mul_le_mul_of_nonneg_left (ordinate_weight_le_shift ρ (hre ρ hρ).1 (hre ρ hρ).2) (hpos ρ)
 
 /-- The conductor-independent part of the genus mass bound at three halves,
 used in the regularized right-strip budget. -/
 private noncomputable def larsenGenusCoeff : ℝ :=
-  12 +
-    (DirichletLFunction.LogFreeDensity.genusMassShift +
-        DirichletLFunction.LogFreeDensity.genusMassCenter) *
-      (Real.log 4 + 1)
+  12 + (LogFreeDensity.genusMassShift + LogFreeDensity.genusMassCenter) * (Real.log 4 + 1)
 
 /-- For a right-strip packet whose scale powers are at most `B`, bound its
 regularized half-scale contribution using the shifted zero mass. -/
@@ -69,7 +66,7 @@ private theorem right_regularized_sum_le {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive) (hne : χ ≠ 1) {y B : ℝ} (hy : 2 ≤ y)
     (hB : 0 ≤ B) (S : Finset ℂ) (hre : ∀ ρ ∈ S, 1 / 2 ≤ ρ.re ∧ ρ.re ≤ 1)
     (hpow : ∀ ρ ∈ S, y ^ ρ.re ≤ B) :
-    (∑ ρ ∈ S, ‖DirichletLFunction.regularizedLogHalfZeroTerm χ y ρ‖) ≤
+    (∑ ρ ∈ S, ‖DirichletL.regularizedLogHalfZeroTerm χ y ρ‖) ≤
       (8 * B + 4 * Real.log 2) * (2 * (larsenGenusCoeff + Real.log q)) := by
   let M (ρ : ℂ) := (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ)
   have hmass := right_ordinate_mass_le hq hp hne S hre
@@ -85,11 +82,11 @@ private theorem right_regularized_sum_le {q : ℕ} [NeZero q] (hq : 2 ≤ q)
       intro ρ hρ
       have hM : 0 ≤ M ρ := by
         dsimp only [M]
-        rw [DirichletLFunction.completed_divisor_eq_orderNat hne, Int.cast_natCast]
+        rw [DirichletL.completed_divisor_eq_orderNat hne, Int.cast_natCast]
         exact Nat.cast_nonneg _
       calc
         _ ≤ (8 * y ^ ρ.re + 4 * Real.log 2) * M ρ / (1 + ρ.im ^ 2) :=
-          DirichletLFunction.norm_regularHalfTerm_le_right_re hne hy (hre ρ hρ).1 (hre ρ hρ).2
+          DirichletL.norm_regularHalfTerm_le_right_re hne hy (hre ρ hρ).1 (hre ρ hρ).2
         _ ≤ _ := by
           rw [← mul_div_assoc]
           have hpow' := mul_le_mul_of_nonneg_left (hpow ρ hρ) (by norm_num only : (0 : ℝ) ≤ 8)
@@ -106,14 +103,13 @@ tail at cutoff `H+1`, and the arithmetic remainder for conductor `q`. -/
 public noncomputable def larsenHalfError (X y : ℝ) (q H : ℕ) : ℝ :=
   (8 * (X * Real.exp (-(1 / 65536 : ℝ) * Real.sqrt (Real.log X))) + 4 * Real.log 2) *
       (2 * (larsenGenusCoeff + Real.log q)) +
-    ((3 * DirichletLFunction.localMultiplicityCoeff * (Real.log q + Real.log 5 + 1)) *
-        DirichletLFunction.regularizedLowHeightMajorant y (1 / 2) +
+    ((3 * DirichletL.localMultiplicityCoeff * (Real.log q + Real.log 5 + 1)) *
+        DirichletL.regularizedLowHeightMajorant y (1 / 2) +
       (4 * Real.sqrt y + 4 * Real.log 2) *
-        (48 * DirichletLFunction.localMultiplicityCoeff *
+        (48 * DirichletL.localMultiplicityCoeff *
           (Real.log q + Real.log (4 + ((H + 1 : ℕ) : ℝ)) + 1))) +
-    DirichletLFunction.regularizedHighZeroTailMajorant q y H
-      DirichletLFunction.localMultiplicityCoeff +
-    DirichletLFunction.halfRemainderCoeff * (Real.log y + 1)
+    DirichletL.regularizedHighZeroTailMajorant q y H DirichletL.localMultiplicityCoeff +
+    DirichletL.halfRemainderCoeff * (Real.log y + 1)
 
 /-- If `m` excludes the exceptional conductors and a primitive nonprincipal
 character of conductor at most the Page cutoff induces a character modulo `m`,
@@ -124,8 +120,8 @@ public theorem larsen_half_log_of_page {X y : ℝ} {m : ℕ} (hX : 1 ≤ Real.lo
     (havoid :
       ∀
         e ∈
-          DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight (larsenPageCutoff X)
-            (larsenPageCutoff X) (1 - (1 / 65536 : ℝ) / Real.log (larsenPageCutoff X)),
+          LogFreeDensity.exceptionalConductorsAtHeight (larsenPageCutoff X) (larsenPageCutoff X)
+            (1 - (1 / 65536 : ℝ) / Real.log (larsenPageCutoff X)),
         ¬e ∣ m)
     {q : Fin (larsenPageCutoff X)} (hq : 2 ≤ q.val + 1) (hd : q.val + 1 ∣ m)
     {χ : DirichletCharacter ℂ (q.val + 1)} (hp : χ.IsPrimitive) (hne : χ ≠ 1) {H : ℕ} (hH : 2 ≤ H)
@@ -133,8 +129,8 @@ public theorem larsen_half_log_of_page {X y : ℝ} {m : ℕ} (hX : 1 ≤ Real.lo
     ‖Arithmetic.characterLogWeightedSum y χ - Arithmetic.characterLogWeightedSum (y / 2) χ‖ ≤
       larsenHalfError X y (q.val + 1) H := by
   let S :=
-    DirichletLFunction.completedZerosInRectangle χ hne
-      (((1 / 2 : ℝ) : ℂ) - ((H + 1 : ℕ) : ℝ) * Complex.I) ((1 : ℂ) + ((H + 1 : ℕ) : ℝ) * Complex.I)
+    DirichletL.completedZerosInRectangle χ hne (((1 / 2 : ℝ) : ℂ) - ((H + 1 : ℕ) : ℝ) * Complex.I)
+      ((1 : ℂ) + ((H + 1 : ℕ) : ℝ) * Complex.I)
   have hT : 2 ≤ larsenPageCutoff X := hH.trans ((Nat.le_succ H).trans hHT)
   have hy₁ : 1 ≤ y := (by norm_num only : (1 : ℝ) ≤ 4).trans hy
   have hy₂ : 2 ≤ y := (by norm_num only : (2 : ℝ) ≤ 4).trans hy
@@ -142,16 +138,14 @@ public theorem larsen_half_log_of_page {X y : ℝ} {m : ℕ} (hX : 1 ≤ Real.lo
     mul_nonneg (zero_le_one.trans (hy₁.trans hyX)) (Real.exp_pos _).le
   have hright :=
     right_regularized_sum_le hq hp hne hy₂ hB S
-      (fun ρ hρ ↦
-        DirichletLFunction.rectangleZero_halfStrip_re_bounds hne (by norm_num only) (H + 1) hρ)
+      (fun ρ hρ ↦ DirichletL.rectangleZero_halfStrip_re_bounds hne (by norm_num only) (H + 1) hρ)
       (fun ρ hρ ↦
         larsen_bv_zero_power_le hX hy₁ hyX hT havoid hp hne hd
-          (DirichletLFunction.mem_completedZerosInRectangle_iff.mp hρ).2
-          ((DirichletLFunction.completedZerosInRectangle_height_le hne (1 / 2) (H + 1) hρ).trans
+          (DirichletL.mem_completedZerosInRectangle_iff.mp hρ).2
+          ((DirichletL.completedZerosInRectangle_height_le hne (1 / 2) (H + 1) hρ).trans
             (Nat.cast_le.mpr hHT)))
   have hf :=
-    DirichletLFunction.logWeighted_half_truncated_left_log hq hp hne (fun h ↦ hne (inv_eq_one.mp h))
-      hy H hH
+    DirichletL.logWeighted_half_truncated_left_log hq hp hne (fun h ↦ hne (inv_eq_one.mp h)) hy H hH
   exact hf.trans (add_le_add (add_le_add (add_le_add hright le_rfl) le_rfl) le_rfl)
 
 /-- For sufficiently large `X`, select a single prime before trimming the
@@ -198,13 +192,13 @@ public theorem larsen_log_for_sieve_moduli :
 
 /-- At scales at least four, the left-strip majorant increases with the scale. -/
 private theorem low_majorant_mono {y X : ℝ} (hy : 4 ≤ y) (hyX : y ≤ X) :
-    DirichletLFunction.regularizedLowHeightMajorant y (1 / 2) ≤
-      DirichletLFunction.regularizedLowHeightMajorant X (1 / 2) := by
+    DirichletL.regularizedLowHeightMajorant y (1 / 2) ≤
+      DirichletL.regularizedLowHeightMajorant X (1 / 2) := by
   have hy₁ : 1 ≤ y := (by norm_num only : (1 : ℝ) ≤ 4).trans hy
   have hlog := Real.log_le_log (zero_lt_one.trans_le hy₁) hyX
   have hlog₀ := Real.log_nonneg hy₁
   have hs := Real.sqrt_le_sqrt hyX
-  unfold DirichletLFunction.regularizedLowHeightMajorant
+  unfold DirichletL.regularizedLowHeightMajorant
   rw [← Real.sqrt_eq_rpow, ← Real.sqrt_eq_rpow]
   exact
     add_le_add
@@ -221,12 +215,10 @@ private theorem low_majorant_mono {y X : ℝ} (hy : 4 ≤ y) (hyX : y ≤ X) :
 are nonnegative. Keep the truncation height fixed. -/
 private theorem high_majorant_le {y X : ℝ} {q Q H : ℕ} (hyX : y ≤ X) (hX₀ : 0 ≤ X)
     (hlq : Real.log q ≤ Real.log Q) (hlq₀ : 0 ≤ Real.log q)
-    (hK : 0 ≤ DirichletLFunction.localMultiplicityCoeff) (hl2 : 0 ≤ Real.log 2) :
-    DirichletLFunction.regularizedHighZeroTailMajorant q y H
-        DirichletLFunction.localMultiplicityCoeff ≤
-      DirichletLFunction.regularizedHighZeroTailMajorant Q X H
-        DirichletLFunction.localMultiplicityCoeff := by
-  unfold DirichletLFunction.regularizedHighZeroTailMajorant
+    (hK : 0 ≤ DirichletL.localMultiplicityCoeff) (hl2 : 0 ≤ Real.log 2) :
+    DirichletL.regularizedHighZeroTailMajorant q y H DirichletL.localMultiplicityCoeff ≤
+      DirichletL.regularizedHighZeroTailMajorant Q X H DirichletL.localMultiplicityCoeff := by
+  unfold DirichletL.regularizedHighZeroTailMajorant
   have hlogH : 0 ≤ Real.log ((H + 3 : ℕ) : ℝ) :=
     Real.log_nonneg (Nat.one_le_cast.mpr ((by decide : 1 ≤ 3).trans (Nat.le_add_left 3 H)))
   refine add_le_add (add_le_add ?_ ?_) ?_
@@ -254,7 +246,7 @@ upper bounds. Each contribution is monotone in the corresponding variable,
 with the Page parameter and truncation height fixed. -/
 public theorem larsen_half_error_le_endpoint {y X : ℝ} {q Q H : ℕ} (hy : 4 ≤ y) (hyX : y ≤ X)
     (hq : 1 ≤ q) (hqQ : q ≤ Q) : larsenHalfError X y q H ≤ larsenHalfError X X Q H := by
-  have ⟨hC, hK, _, _⟩ := DirichletLFunction.logWeighted_half_truncated_at
+  have ⟨hC, hK, _, _⟩ := DirichletL.logWeighted_half_truncated_at
   have hy₁ : 1 ≤ y := (by norm_num only : (1 : ℝ) ≤ 4).trans hy
   have hy₀ := zero_le_one.trans hy₁
   have hX₀ := hy₀.trans hyX
@@ -277,8 +269,7 @@ public theorem larsen_half_error_le_endpoint {y X : ℝ} {q Q H : ℕ} (hy : 4 �
         (add_le_add (add_le_add hlq (le_refl (Real.log 5))) (le_refl (1 : ℝ)))
         (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) hK.le))
       (low_majorant_mono hy hyX)
-      (DirichletLFunction.regularizedLowHeightMajorant_nonneg
-        ((by norm_num only : (2 : ℝ) ≤ 4).trans hy))
+      (DirichletL.regularizedLowHeightMajorant_nonneg ((by norm_num only : (2 : ℝ) ≤ 4).trans hy))
       (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) hK.le)
         (add_nonneg (add_nonneg hlQ₀ (Real.log_nonneg (by norm_num only))) zero_le_one))
   have hHlog : 0 ≤ Real.log (4 + ((H + 1 : ℕ) : ℝ)) :=
@@ -343,8 +334,7 @@ private theorem weak_saving_ge_one {u : ℝ} (hu : 5 ≤ u) :
 /-- A single positive constant dominating the local count, arithmetic
 remainder and shifted zero mass coefficients of the half-scale formula. -/
 private noncomputable def larsenErrorCoeff : ℝ :=
-  1 + DirichletLFunction.localMultiplicityCoeff + DirichletLFunction.halfRemainderCoeff +
-    larsenGenusCoeff
+  1 + DirichletL.localMultiplicityCoeff + DirichletL.halfRemainderCoeff + larsenGenusCoeff
 
 /-- The fixed terms in the shifted zero mass coefficient are nonnegative. -/
 private theorem genusCoeff_nonneg : 0 ≤ larsenGenusCoeff := by
@@ -352,15 +342,14 @@ private theorem genusCoeff_nonneg : 0 ≤ larsenGenusCoeff := by
   exact
     add_nonneg (by norm_num only)
       (mul_nonneg
-        (add_nonneg DirichletLFunction.LogFreeDensity.genusMassShift_pos.le
-          DirichletLFunction.LogFreeDensity.genusMassCenter_pos.le)
+        (add_nonneg LogFreeDensity.genusMassShift_pos.le LogFreeDensity.genusMassCenter_pos.le)
         (add_nonneg (Real.log_nonneg (by norm_num only)) zero_le_one))
 
 /-- Bound the three terms in the left-strip majorant by one quadratic
 logarithmic polynomial times an upper bound for the square-root scale. -/
 private theorem half_low_majorant_le {X B W : ℝ} (hB : 1 ≤ B) (hW : 1 ≤ W) (hl₀ : 0 ≤ Real.log X)
     (hl : Real.log X + 1 ≤ W) (hS : Real.sqrt X ≤ B) :
-    DirichletLFunction.regularizedLowHeightMajorant X (1 / 2) ≤ 16 * (B * W ^ 2) := by
+    DirichletL.regularizedLowHeightMajorant X (1 / 2) ≤ 16 * (B * W ^ 2) := by
   have hl2 : Real.log 2 ≤ 1 := by
     linarith only [Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)]
   have hW₂ : W ≤ W ^ 2 := by nlinarith only [hW, sq_nonneg (W - 1)]
@@ -376,7 +365,7 @@ private theorem half_low_majorant_le {X B W : ℝ} (hB : 1 ≤ B) (hW : 1 ≤ W)
   rw [mul_one] at hm₇
   have hs₂ := (hm₂.trans hm₄).trans hm₃
   have hs₃ := hm₆.trans (mul_le_mul_of_nonneg_left hm₇ (by norm_num only : (0 : ℝ) ≤ 12))
-  rw [DirichletLFunction.regularizedLowHeightMajorant, ← Real.sqrt_eq_rpow, mul_assoc 2]
+  rw [DirichletL.regularizedLowHeightMajorant, ← Real.sqrt_eq_rpow, mul_assoc 2]
   calc
     _ ≤ 15 * (B * W ^ 2) :=
       (add_le_add (add_le_add (mul_le_mul_of_nonneg_left hm₁ (by norm_num only)) hs₂) hs₃).trans_eq
@@ -391,14 +380,13 @@ The two tail denominators are at least half of `exp u`. -/
 private theorem half_tail_error_le {X u B W : ℝ} {T : ℕ} (hu : 5 ≤ u) (hT : T = ⌊Real.exp u⌋₊)
     (hX : X = Real.exp (u ^ 2)) (hB : B = X * Real.exp (-(1 / 65536 : ℝ) * u)) (hB₁ : 1 ≤ B)
     (hW : W = 1 + u ^ 2) :
-    DirichletLFunction.regularizedHighZeroTailMajorant T X (T - 1)
-        DirichletLFunction.localMultiplicityCoeff ≤
+    DirichletL.regularizedHighZeroTailMajorant T X (T - 1) DirichletL.localMultiplicityCoeff ≤
       1616 * (larsenErrorCoeff * B * W) := by
-  let K := DirichletLFunction.localMultiplicityCoeff
+  let K := DirichletL.localMultiplicityCoeff
   let A := larsenErrorCoeff
-  have ⟨hC, hK, _, _⟩ := DirichletLFunction.logWeighted_half_truncated_at
+  have ⟨hC, hK, _, _⟩ := DirichletL.logWeighted_half_truncated_at
   have hKA : K ≤ A := by
-    change DirichletLFunction.localMultiplicityCoeff ≤ larsenErrorCoeff
+    change DirichletL.localMultiplicityCoeff ≤ larsenErrorCoeff
     unfold larsenErrorCoeff
     linarith only [hC, genusCoeff_nonneg]
   have hGA : larsenGenusCoeff ≤ A := by
@@ -480,10 +468,10 @@ private theorem half_tail_error_le {X u B W : ℝ} {T : ℕ} (hu : 5 ≤ u) (hT 
       (mul_le_mul_of_nonneg_right hl2 (mul_nonneg (by norm_num only) hh₀)).trans
         (by
           rw [one_mul]; exact mul_le_mul_of_nonneg_left (hs.trans hAW') (by norm_num only))
-  unfold DirichletLFunction.regularizedHighZeroTailMajorant
+  unfold DirichletL.regularizedHighZeroTailMajorant
   have hc :
-    12 + DirichletLFunction.LogFreeDensity.genusMassShift * (Real.log 4 + 1) + Real.log T +
-        DirichletLFunction.LogFreeDensity.genusMassCenter * (Real.log 4 + 1) =
+    12 + LogFreeDensity.genusMassShift * (Real.log 4 + 1) + Real.log T +
+        LogFreeDensity.genusMassCenter * (Real.log 4 + 1) =
       larsenGenusCoeff + Real.log T := by
     unfold larsenGenusCoeff; ring
   rw [hc]
@@ -496,10 +484,10 @@ private theorem half_main_error_le {X u B W : ℝ} {T : ℕ} (hu : 5 ≤ u) (hT 
     (hX : X = Real.exp (u ^ 2)) (hB : B = X * Real.exp (-(1 / 65536 : ℝ) * u))
     (hW : W = 1 + u ^ 2) :
     larsenHalfError X X T (T - 1) ≤ 4096 * (larsenErrorCoeff * B * W ^ 3) := by
-  let K := DirichletLFunction.localMultiplicityCoeff
-  let C := DirichletLFunction.halfRemainderCoeff
+  let K := DirichletL.localMultiplicityCoeff
+  let C := DirichletL.halfRemainderCoeff
   let A := larsenErrorCoeff
-  have ⟨hC, hK, _, _⟩ := DirichletLFunction.logWeighted_half_truncated_at
+  have ⟨hC, hK, _, _⟩ := DirichletL.logWeighted_half_truncated_at
   have hKA : K ≤ A := by
     unfold K A larsenErrorCoeff; linarith only [hC, genusCoeff_nonneg]
   have hCA : C ≤ A := by
@@ -548,8 +536,7 @@ private theorem half_main_error_le {X u B W : ℝ} {T : ℕ} (hu : 5 ≤ u) (hT 
         (mul_nonneg (by norm_num only) hB₀)
     linarith only [h]
   have hleft :
-    (3 * K * (Real.log T + Real.log 5 + 1)) *
-        DirichletLFunction.regularizedLowHeightMajorant X (1 / 2) ≤
+    (3 * K * (Real.log T + Real.log 5 + 1)) * DirichletL.regularizedLowHeightMajorant X (1 / 2) ≤
       240 * (A * B * W ^ 3) := by
     have hw : Real.log T + Real.log 5 + 1 ≤ 5 * W := by
       rw [hW]
@@ -566,7 +553,7 @@ private theorem half_main_error_le {X u B W : ℝ} {T : ℕ} (hu : 5 ≤ u) (hT 
         (mul_le_mul (mul_le_mul_of_nonneg_left hKA (by norm_num only : (0 : ℝ) ≤ 3)) hw
           (add_nonneg (add_nonneg hTlog₀ (Real.log_nonneg (by norm_num only))) zero_le_one)
           (mul_nonneg (by norm_num only) hA₀))
-        hs (DirichletLFunction.regularizedLowHeightMajorant_nonneg hx₂)
+        hs (DirichletL.regularizedLowHeightMajorant_nonneg hx₂)
         (mul_nonneg (mul_nonneg (by norm_num only) hA₀) (mul_nonneg (by norm_num only) hW₀))
     linarith only [h]
   have hmid :
@@ -618,7 +605,7 @@ public theorem larsen_half_error_polynomial :
             K * (1 + Real.log X) ^ 3 *
               (X * Real.exp (-(1 / 65536 : ℝ) * Real.sqrt (Real.log X))) := by
   refine ⟨4096 * larsenErrorCoeff, ?_, ?_⟩
-  · have ⟨hC, hK, _, _⟩ := DirichletLFunction.logWeighted_half_truncated_at
+  · have ⟨hC, hK, _, _⟩ := DirichletL.logWeighted_half_truncated_at
     unfold larsenErrorCoeff
     linarith only [hC, hK, genusCoeff_nonneg]
   refine

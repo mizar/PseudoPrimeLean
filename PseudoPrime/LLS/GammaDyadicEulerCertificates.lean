@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.Gamma.DyadicResolventIntervals
 public import PseudoPrime.Analysis.GeometricRatioBounds
-public import PseudoPrime.Analysis.GammaDyadicIntervalBounds
+public import PseudoPrime.AnalyticNumberTheory.Gamma.DyadicIntervalBounds
 
 /-! # Rational certificates for signed dyadic Euler costs -/
 
@@ -33,8 +33,8 @@ theorem gamma_dyadic_euler_upper_checks :
 Sum the node inequalities and cast the kernel certificates into the reals.
 These are unconditional bounds for the dyadic terms in both conductor parities. -/
 theorem gamma_dyadic_euler_cost_bounds :
-    Analysis.gammaPrimeEulerCost 2 ≤ (9883 / 10000 : ℝ) ∧
-      2 * Analysis.gammaPrimeOddEulerCost 2 ≤ (545 / 400 : ℝ) := by
+    AnalyticNumberTheory.Gamma.gammaPrimeEulerCost 2 ≤ (9883 / 10000 : ℝ) ∧
+      2 * AnalyticNumberTheory.Gamma.gammaPrimeOddEulerCost 2 ≤ (545 / 400 : ℝ) := by
   have h1 :=
     List.sum_le_sum
       (fun ab hab ↦ AnalyticNumberTheory.Gamma.gamma_dyadic_node_le 1 (by norm_num only) ab hab)
@@ -42,8 +42,8 @@ theorem gamma_dyadic_euler_cost_bounds :
     List.sum_le_sum
       (fun ab hab ↦ AnalyticNumberTheory.Gamma.gamma_dyadic_node_le 2 (by norm_num only) ab hab)
   simp only [pow_one] at h1
-  change Analysis.gammaPrimeEulerCost 2 ≤ _ at h1
-  change Analysis.gammaPrimeOddEulerCost 2 ≤ _ at h2
+  change AnalyticNumberTheory.Gamma.gammaPrimeEulerCost 2 ≤ _ at h1
+  change AnalyticNumberTheory.Gamma.gammaPrimeOddEulerCost 2 ≤ _ at h2
   have hc1 := (Rat.cast_le (K := ℝ)).mpr gamma_dyadic_euler_upper_checks.1
   have hc2 := (Rat.cast_le (K := ℝ)).mpr gamma_dyadic_euler_upper_checks.2
   norm_num only [Rat.cast_mul, Rat.cast_ofNat, Rat.cast_div, Rat.cast_list_sum, List.map_map,
@@ -57,8 +57,8 @@ odd-conductor minus-one branch, subtract the actual conductor difference
 M log four, giving a weighted odd Euler cost at most 3/10. Certified log
 two bounds and the signed ratio certificate prove both margins. -/
 theorem gamma_dyadic_weighted_euler_bounds :
-    Real.log 2 * Analysis.gammaPrimeEulerCost 2 ≤ (6851 / 10000 : ℝ) ∧
-      2 * (Real.log 2 * Analysis.gammaPrimeOddEulerCost 2) -
+    Real.log 2 * AnalyticNumberTheory.Gamma.gammaPrimeEulerCost 2 ≤ (6851 / 10000 : ℝ) ∧
+      2 * (Real.log 2 * AnalyticNumberTheory.Gamma.gammaPrimeOddEulerCost 2) -
           (11783423 / 25000000 : ℝ) * Real.log 4 ≤
         (3 / 10 : ℝ) := by
   have hl : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num only)
@@ -113,14 +113,15 @@ theorem gamma_dyadic_minus_one_actual_cost_le {f : ℕ} (χ : DirichletCharacter
     (K : Finset ℕ) {x : ℝ} (hx : 10000 ≤ x) :
     (∑ k ∈ K,
             (1 - (χ (2 ^ (2 * k + 1))).re) *
-              Analysis.gammaResolventMangoldtWeight (2 ^ (2 * k + 1))) +
+              AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight (2 ^ (2 * k + 1))) +
           Real.log 2 *
             ((∑' k : ℕ,
                 Analysis.exponentialRampLocalCorrection (-1) ((2 : ℝ) ^ (k + 1) / x) (k + 1)) /
               Real.sqrt x) -
         (11783423 / 25000000 : ℝ) * Real.log 4 ≤
       (12 / 25 : ℝ) := by
-  have he := Analysis.gamma_minus_one_odd_prime_correction_le_cost χ Nat.prime_two hχ K
+  have he :=
+    AnalyticNumberTheory.Gamma.gamma_minus_one_odd_prime_correction_le_cost χ Nat.prime_two hχ K
   have hr := gamma_dyadic_minus_one_actual_ramp_le hx
   have hc := gamma_dyadic_weighted_euler_bounds.2
   norm_num only [Nat.cast_ofNat] at he

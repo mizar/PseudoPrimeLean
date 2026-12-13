@@ -7,8 +7,8 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PaperStatements.GammaSignedPrefixCharacterBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaPrimeIndexedPrefix
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaPrincipalEulerBudget
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaPrimeIndexedPrefix
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaPrincipalEulerBudget
 public import PseudoPrime.LLS.GammaQuadraticLocalCorrection
 public import PseudoPrime.LLS.GammaSmoothedPrincipalBounds
 public import PseudoPrime.LLS.GammaVariablePrincipalBounds
@@ -27,9 +27,9 @@ Role: compare finite scales without a prescribed logarithmic profile. -/
 noncomputable def gammaJointPrefixLocalBudget {q : ℕ} (χ : DirichletCharacter ℂ q) (b x : ℝ) : ℝ :=
   (11783423 / 25000000 : ℝ) * Real.log χ.conductor +
       (∑ p ∈ q.primeFactors,
-        Analysis.gammaActualPrimeLocalCost χ.primitiveCharacter p
-          (AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b p) x) -
-    2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ.primitiveCharacter p
+          (AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b p) x) -
+    2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
 
 /-- Input: GRH, a nonprincipal character, Q >= max(20000,q), x >= 2 and b >= 1.
 Assume unit-prime triviality through b and a signed primitive Gamma cap A.
@@ -52,14 +52,14 @@ theorem gammaPrimitive_local_jointPrefixCap_GRH {q Q : ℕ} [NeZero q] (hQ : 200
   have hp := DirichletCharacter.primitiveCharacter_isPrimitive χ
   have hnp := AnalyticNumberTheory.Arithmetic.primitiveCharacter_ne_one χ hne
   have hz :=
-    AnalyticNumberTheory.DirichletLFunction.gammaMass_le_signedPrefix_RH
+    AnalyticNumberTheory.DirichletL.gammaMass_le_signedPrefix_RH
       (le_trans (by norm_num only : (2 : ℕ) ≤ 3) hm) (hGRH _ χ.primitiveCharacter hp) hp hnp
       (inv_ne_one.mpr hnp) (Finset.Ioc 0 ⌊b⌋₊)
   have hu :=
     PaperStatements.gammaPrimitiveSum_re_le_resolvent_conductor_free hQ hm (hmq.trans hqQ) hGRH hp
       hnp (inv_ne_one.mpr hnp) hx
   have he :=
-    AnalyticNumberTheory.DirichletLFunction.gammaPrefix_add_ramp_eq_cost χ.primitiveCharacter
+    AnalyticNumberTheory.DirichletL.gammaPrefix_add_ramp_eq_cost χ.primitiveCharacter
       (Nat.pos_of_ne_zero (NeZero.ne q)) hb
       (fun p hp hpb hcop ↦
         PaperStatements.primitiveCharacter_apply_one_of_apply_one χ (hone p hp hpb hcop))
@@ -73,8 +73,7 @@ theorem gammaPrimitive_local_jointPrefixCap_GRH {q Q : ℕ} [NeZero q] (hQ : 200
                 ((p : ℝ) ^ (k + 1) / x) (k + 1)) /
             Real.sqrt x) := by
     simp only [gammaQuadraticLocalCorrection, Finset.sum_div, mul_div_assoc]
-  have hE :=
-    AnalyticNumberTheory.DirichletLFunction.gammaResolvent_euler_lt_twelve_half hGRH.riemann
+  have hE := AnalyticNumberTheory.DirichletL.gammaResolvent_euler_lt_twelve_half hGRH.riemann
   dsimp only [PaperStatements.gammaSignedGammaCost] at hA
   dsimp only [gammaJointPrefixLocalBudget]
   linarith only [hz, hu, he, hl, hE, hA]
@@ -91,8 +90,7 @@ theorem gamma_primitive_sum_add_local_lt_joint_prefix {q Q : ℕ} [NeZero q] (hQ
         gammaQuadraticLocalCorrection χ x <
       gammaJointPrefixLocalBudget χ b x + 117 / 10 + ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by
-  have hA :=
-    AnalyticNumberTheory.DirichletLFunction.gammaResolvent_gammaFactor_le χ.primitiveCharacter
+  have hA := AnalyticNumberTheory.DirichletL.gammaResolvent_gammaFactor_le χ.primitiveCharacter
   have h := gammaPrimitive_local_jointPrefixCap_GRH hQ hqQ χ hne hGRH hx hb hone hA
   linarith only [h]
 
@@ -109,7 +107,7 @@ theorem gammaPrimitive_local_evenJointPrefix_GRH {q Q : ℕ} [NeZero q] (hQ : 20
       gammaJointPrefixLocalBudget χ b x + 11 + ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by
   have hp := (NumberTheory.primitiveCharacter_even_iff χ).mpr heven
-  have hA := AnalyticNumberTheory.DirichletLFunction.gammaResolvent_gammaFactor_0_le hp
+  have hA := AnalyticNumberTheory.DirichletL.gammaResolvent_gammaFactor_0_le hp
   have h := gammaPrimitive_local_jointPrefixCap_GRH hQ hqQ χ hne hGRH hx hb hone hA
   linarith only [h]
 

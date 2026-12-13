@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PaperStatements.MellinKernelContour
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveHorizontalLogDerivBound
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveHorizontalLogDerivBound
 
 /-! # Horizontal edges for general Mellin kernels
 
@@ -102,7 +102,7 @@ theorem tendsto_horizontalIntegral_of_scaled_bound (K : MellinKernel) {a b x : �
     exact hbound hab ha hb hx (ht n) (hε n) F (hF n)
   · simpa only [zero_mul] using ((hlim.mul_const C).mul_const (x ^ b)).mul_const |b - a|
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For a primitive nonprincipal character and `x≥1`, GRH supplies good heights
 along which both signed horizontal integrals of the completed logarithmic
 derivative times `K(s)x^s` tend to zero. The interval must lie in the kernel

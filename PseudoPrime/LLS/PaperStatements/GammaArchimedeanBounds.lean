@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorCentralBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorCentralBounds
 public import PseudoPrime.LLS.PaperStatements.GammaKernel
 public import PseudoPrime.Analysis.ExponentialAbsoluteIntegral
 public import PseudoPrime.LLS.PaperStatements.MellinKernelGammaBounds
@@ -64,7 +64,7 @@ theorem gamma_archimedean_integrand_bound {q : ℕ} (χ : DirichletCharacter ℂ
     simp only [Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re,
       Complex.ofReal_im, Complex.div_ofNat_re, Complex.one_re, zero_mul, mul_zero, sub_zero,
       zero_add]
-  have hd := AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_central_linear χ hr
+  have hd := AnalyticNumberTheory.DirichletL.gammaLogDeriv_central_linear χ hr
   simp only [Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re,
     Complex.ofReal_im, Complex.div_ofNat_im, Complex.one_im, one_mul, zero_mul, zero_div, zero_add,
     add_zero] at hd
@@ -177,7 +177,7 @@ theorem gamma_archimedean_integrand_exp_bound {q : ℕ} (χ : DirichletCharacter
     simp only [Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re,
       Complex.ofReal_im, Complex.div_ofNat_re, Complex.one_re, zero_mul, mul_zero, sub_zero,
       zero_add]
-  have hd := AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_central_linear χ hr
+  have hd := AnalyticNumberTheory.DirichletL.gammaLogDeriv_central_linear χ hr
   simp only [Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re,
     Complex.ofReal_im, Complex.div_ofNat_im, Complex.one_im, one_mul, zero_mul, zero_div, zero_add,
     add_zero] at hd

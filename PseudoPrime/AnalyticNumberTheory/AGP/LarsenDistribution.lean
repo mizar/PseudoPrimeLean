@@ -89,8 +89,7 @@ public theorem larsen_psi_distribution_log_power (n : ℕ) :
         ∀ᶠ X : ℕ in Filter.atTop,
           let T := larsenPageCutoff (X : ℝ)
           let E :=
-            DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-              (1 - (1 / 65536 : ℝ) / Real.log T)
+            LogFreeDensity.exceptionalConductorsAtHeight T T (1 - (1 / 65536 : ℝ) / Real.log T)
           ∀ {Q : ℕ} (S : Finset ℕ),
             (Q : ℝ) ≤ (X : ℝ) ^ (2 / 5 : ℝ) →
               (∀ q ∈ S, 0 < q ∧ q ≤ Q ∧ ∀ e ∈ E, ¬e ∣ q) →
@@ -182,8 +181,7 @@ public theorem larsen_theta_distribution_log_power (n : ℕ) :
         ∀ᶠ X : ℕ in Filter.atTop,
           let T := larsenPageCutoff (X : ℝ)
           let E :=
-            DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-              (1 - (1 / 65536 : ℝ) / Real.log T)
+            LogFreeDensity.exceptionalConductorsAtHeight T T (1 - (1 / 65536 : ℝ) / Real.log T)
           ∀ {Q : ℕ} (S : Finset ℕ),
             (Q : ℝ) ≤ (X : ℝ) ^ (2 / 5 : ℝ) →
               (∀ q ∈ S, 0 < q ∧ q ≤ Q ∧ ∀ e ∈ E, ¬e ∣ q) →

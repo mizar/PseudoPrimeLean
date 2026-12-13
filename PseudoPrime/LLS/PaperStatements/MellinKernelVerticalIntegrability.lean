@@ -8,9 +8,9 @@ module
 
 public import PseudoPrime.Analysis.LogarithmicDecay
 public import PseudoPrime.LLS.PaperStatements.MellinKernelContour
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorVerticalGrowth
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorVerticalGrowth
 public import PseudoPrime.LLS.PaperStatements.MellinKernelArithmeticMellin
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedVerticalGrowth
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedVerticalGrowth
 
 /-!
 # Vertical Mellin integrability with logarithmic factors
@@ -95,7 +95,7 @@ theorem integrable_logWeighted_power_line (K : MellinKernel) {c x : ℝ} {F : �
   simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
     Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero, le_refl]
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For any character and a positive scale, the gamma-factor weighted Mellin integrand
 is integrable on each right strip line up to real part 3/2. The shifted gamma argument
 has positive real part; apply its full-line logarithmic bound and the kernel decay.
@@ -119,7 +119,7 @@ theorem integrable_gammaFactor_power_line (K : MellinKernel) {N : ℕ} (χ : Dir
       (continuous_gammaLogDeriv_vertical χ hσ).aestronglyMeasurable hb
   simpa only [he] using hi
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For a nonprincipal character and positive scale, the completed negative logarithmic
 derivative weighted by the kernel and Mellin power is integrable on each right strip
 line with real part between 1/2 and 3/2. Split the completed derivative into the ordinary
@@ -152,7 +152,7 @@ theorem integrable_completed_right_line (K : MellinKernel) {N : ℕ} [NeZero N]
   rw [he]
   ring
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For a primitive nonprincipal character with nonprincipal inverse and positive scale,
 the completed logarithmic Mellin integrand is integrable on each left strip line between
 -3/2 and -1/2. The functional equation supplies a logarithmic bound and continuity

@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.LLS.ExponentialRampSummation
 public import PseudoPrime.LLS.GammaEulerGrowthChebyshev
-public import PseudoPrime.Analysis.GammaEulerPositiveLowerBound
+public import PseudoPrime.AnalyticNumberTheory.Gamma.EulerPositiveLowerBound
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GammaPolynomialBudget
 
 /-! # Gamma prefix growth and witness transfer -/
@@ -26,7 +26,7 @@ theorem gammaSignedPrefixMRBudget_doubling_block_gain (hRH : RiemannHypothesis) 
       gammaSignedPrefixMRBudget n Q x a := by
   have hp :=
     LLS.gammaEulerPrefix_growth_doubling_RH hRH ha hratio
-      (le_refl (∑ j ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight j))
+      (le_refl (∑ j ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j))
   dsimp only [gammaSignedPrefixMRBudget]
   simp only [Nat.floor_natCast]
   nlinarith only [hp]
@@ -66,7 +66,7 @@ theorem gammaSignedBudget_block_gain_5_4_RH (hRH : RiemannHypothesis) {a b : ℕ
       gammaSignedPrefixMRBudget n Q x a := by
   have hp :=
     LLS.gamma_euler_prefix_growth_5_4_RH hRH ha hratio
-      (le_refl (∑ j ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight j))
+      (le_refl (∑ j ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j))
   dsimp only [gammaSignedPrefixMRBudget]
   simp only [Nat.floor_natCast]
   nlinarith only [hp]
@@ -104,7 +104,8 @@ theorem gammaSignedPrefixMRBudget_short_block_gain (hRH : RiemannHypothesis) (n 
     gammaSignedPrefixMRBudget n Q x 62500 + 1 / 20 ≤ gammaSignedPrefixMRBudget n Q x 50000 := by
   have hp :=
     LLS.gamma_euler_prefix_50000_62500_gain hRH
-      (le_refl (∑ j ∈ Finset.Ioc 0 (50000 : ℕ), Analysis.gammaResolventMangoldtWeight j))
+      (le_refl
+        (∑ j ∈ Finset.Ioc 0 (50000 : ℕ), AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j))
   dsimp only [gammaSignedPrefixMRBudget]
   norm_num only [Nat.floor_ofNat]
   linarith only [hp]
@@ -141,13 +142,13 @@ Insert the analytic prefix-growth bound into the exact common-cost comparison.
 Role: improve variable-cutoff budgets without introducing finite prime data. -/
 theorem gammaSignedPrefixMRBudget_lt_of_prefix_growth (hRH : RiemannHypothesis) (n Q : ℕ) (x : ℝ)
     {a b : ℕ} {C : ℝ} (hab : a ≤ b)
-    (hC : C ≤ ∑ k ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight k) :
+    (hC : C ≤ ∑ k ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) :
     gammaSignedPrefixMRBudget n Q x b <
       (11783423 / 25000000 : ℝ) * Real.log n + 541 / 50 - 2 * C -
           (b : ℝ) ^ (-21 / 20 : ℝ) * (Chebyshev.psi b - Chebyshev.psi a) +
         ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by
-  have hg := Analysis.gamma_euler_prefix_lower_growth hab hC
+  have hg := AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_growth hab hC
   have hu := gammaSignedPrefixMRBudget_lt_precise_common_cost hRH n Q x b
   norm_num only [Nat.floor_natCast] at hu
   linarith only [hg, hu]
@@ -159,7 +160,7 @@ Role: connect the retained Chebyshev gain to prime witnesses. -/
 theorem exists_prime_witness_of_prefix_growth_gap {n a b : ℕ} {x C : ℝ} (hn : 1 < n) (hnOdd : Odd n)
     (hnComposite : ¬n.Prime) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hnlarge : 20000 ≤ n) (hx : 2 ≤ x) (hab : a ≤ b) (hbx : (b : ℝ) ≤ (99 / 40 : ℝ) * x)
-    (hC : C ≤ ∑ k ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight k)
+    (hC : C ≤ ∑ k ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hgap :
       (11783423 / 25000000 : ℝ) * Real.log n + 541 / 50 - 2 * C -
             (b : ℝ) ^ (-21 / 20 : ℝ) * (Chebyshev.psi b - Chebyshev.psi a) +

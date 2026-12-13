@@ -144,7 +144,7 @@ private theorem cyclotomic_product_zero {q : ℕ} [NeZero q] {χ : DirichletChar
   let _ := Fintype.ofFinite (DirichletCharacter ℂ q)
   exact
     Finset.prod_eq_zero (Finset.mem_univ χ)
-      ((DirichletLFunction.L_zero_iff_primitive_of_re_pos hne hs).mp hz)
+      ((DirichletL.L_zero_iff_primitive_of_re_pos hne hs).mp hz)
 
 /-- In the critical strip, a nonprincipal Dirichlet zero transfers to the pole-removed
 cyclotomic zeta continuation. The identity theorem moves the product formula into the strip. -/

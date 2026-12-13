@@ -6,6 +6,8 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Analysis.ListSumBounds
+public import PseudoPrime.Analysis.EventualPowerComparison
 public import PseudoPrime.Analysis.DyadicOddSums
 public import PseudoPrime.Analysis.QuarterPhase
 public import PseudoPrime.Analysis.QuarterPhaseIntervals
@@ -58,8 +60,7 @@ public import PseudoPrime.Analysis.GaussianGammaCutoffSixFifths
 public import PseudoPrime.Analysis.GaussianResolventCertificate
 public import PseudoPrime.Analysis.SignedExponentialMoments
 public import PseudoPrime.Analysis.GaussianSignedResolventWeight
-public import PseudoPrime.Analysis.GaussianSignedEulerSeries
-public import PseudoPrime.Analysis.GaussianPairedEulerMass
+public import PseudoPrime.Analysis.GaussianMangoldtWeight
 public import PseudoPrime.Analysis.GaussianResolventDerivatives
 public import PseudoPrime.Analysis.GaussianResolventCompact
 public import PseudoPrime.Analysis.GaussianResolventGridCertificate
@@ -94,50 +95,33 @@ public import PseudoPrime.Analysis.RationalPoleMajorant
 public import PseudoPrime.Analysis.TwoPoleAbsoluteResolventBounds
 public import PseudoPrime.Analysis.PoissonHorizontalComparison
 public import PseudoPrime.Analysis.GammaLocalBudget
-public import PseudoPrime.Analysis.GammaSignedResolventWeight
 public import PseudoPrime.Analysis.GammaRefinedVerticalBounds
 public import PseudoPrime.Analysis.GammaRefinedCompactIntegrals
 public import PseudoPrime.Analysis.GammaRefinedMomentConstants
 public import PseudoPrime.Analysis.GammaCentralFirstMoment
 public import PseudoPrime.Analysis.GammaRefinedProfiles
-public import PseudoPrime.Analysis.GammaSignedEulerSeries
 public import PseudoPrime.Analysis.GammaEulerPositiveLowerBound
-public import PseudoPrime.Analysis.GammaEulerLeadingLowerBound
-public import PseudoPrime.Analysis.GammaPairedEulerMass
-public import PseudoPrime.Analysis.GammaPrimePowerCosts
+public import PseudoPrime.Analysis.GeometricEulerPowers
 public import PseudoPrime.Analysis.GammaConductorBudget
 public import PseudoPrime.Analysis.GammaOddPrimePowerCosts
-public import PseudoPrime.Analysis.GammaRampPrimeCosts
+public import PseudoPrime.Analysis.RampPowerCount
 public import PseudoPrime.Analysis.GammaSquareConductorGap
 public import PseudoPrime.Analysis.GammaLargePrimeCosts
+public import PseudoPrime.Analysis.TwentiethPowerIntervals
 public import PseudoPrime.Analysis.GammaSmallPrimeCosts
-public import PseudoPrime.Analysis.GammaFiniteEulerIntervals
-public import PseudoPrime.Analysis.GammaFiniteEulerRowBlocks
-public import PseudoPrime.Analysis.GammaFiniteEulerBlockCombination
 public import PseudoPrime.Analysis.GammaFiniteEulerSupport
-public import PseudoPrime.Analysis.GammaFiniteEulerUpperCombination
 public import PseudoPrime.Analysis.GammaFinitePrefixCutoff
 public import PseudoPrime.Analysis.GammaRefinedScale
 public import PseudoPrime.Analysis.GammaRefinedTailGeometry
 public import PseudoPrime.Analysis.GammaDyadicIntervalBounds
 public import PseudoPrime.Analysis.GammaExpRationalBounds
 public import PseudoPrime.Analysis.GammaDyadicTailBounds
-public import PseudoPrime.Analysis.GammaEulerGridRatios
-public import PseudoPrime.Analysis.GammaEulerSeed100Bounds
-public import PseudoPrime.Analysis.GammaAdaptiveAnchorBounds
-public import PseudoPrime.Analysis.GammaDyadicAnchorBounds
-public import PseudoPrime.Analysis.GammaSignedEulerTail
+public import PseudoPrime.Analysis.SequentialNodeLookup
 public import PseudoPrime.Analysis.RpowIntegerCertificate
 public import PseudoPrime.Analysis.GammaProfileScaleGeometry
 public import PseudoPrime.Analysis.GammaInitialProfileRange
 public import PseudoPrime.Analysis.GammaCriticalLineDerivatives
 public import PseudoPrime.Analysis.ScaledResolventDerivatives
-public import PseudoPrime.Analysis.GammaResolventDerivatives
-public import PseudoPrime.Analysis.GammaResolventCompact
-public import PseudoPrime.Analysis.GammaResolventGridCertificate
-public import PseudoPrime.Analysis.GammaResolventEulerCertificate
-public import PseudoPrime.Analysis.GammaResolventTail
-public import PseudoPrime.Analysis.GammaResolventNodal
 public import PseudoPrime.Analysis.SecondDerivativeInterpolation
 public import PseudoPrime.Analysis.ListInfiniteSum
 public import PseudoPrime.Analysis.LogPowerIntegralBounds
@@ -268,6 +252,28 @@ public import PseudoPrime.Analysis.TriangularCutoffMangoldt
 public import PseudoPrime.Analysis.TriangularUpperMangoldt
 public import PseudoPrime.Analysis.TriangularUpperScaledIntegrals
 public import PseudoPrime.Analysis.TriangularUpperMangoldtBounds
+public import PseudoPrime.Analysis.DyadicIntervalCover
+public import PseudoPrime.Analysis.FiniteBlockSums
+public import PseudoPrime.Analysis.GaussianBudgetRoots
+public import PseudoPrime.Analysis.IntegerIntervalEnv
+public import PseudoPrime.Analysis.IntegerIntervalGroupSums
+public import PseudoPrime.Analysis.IntegerIntervalHornerChecks
+public import PseudoPrime.Analysis.IntegerIntervalLogThree
+public import PseudoPrime.Analysis.IntegerIntervalPowers
+public import PseudoPrime.Analysis.IntegerScalarWalk
+public import PseudoPrime.Analysis.LogMidpointGrid
+public import PseudoPrime.Analysis.LogWalkBounds
+public import PseudoPrime.Analysis.LogarithmicProfileBelowSquare
+public import PseudoPrime.Analysis.NaturalLogWitness
+public import PseudoPrime.Analysis.OddBlockSums
+public import PseudoPrime.Analysis.PhaseTaylor13
+public import PseudoPrime.Analysis.PowerShift12
+public import PseudoPrime.Analysis.QuarticBernsteinBound
+public import PseudoPrime.Analysis.RationalMellinCoefficients
+public import PseudoPrime.Analysis.RationalTheorem11S1
+public import PseudoPrime.Analysis.RoundedPhasePowers
+public import PseudoPrime.Analysis.ScalarPhaseWitnesses
+public import PseudoPrime.Analysis.TrigonometricTaylorError
 
 /-!
 # General real and complex analysis umbrella

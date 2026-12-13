@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.TwoPoleGammaZeroMass
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.TwoPoleGammaZeroMass
 public import PseudoPrime.AnalyticNumberTheory.Gamma.SignedGammaIntervalBounds
 import PseudoPrime.AnalyticNumberTheory.Gamma.GammaNodeRationalCertificate
 

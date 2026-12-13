@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCounting
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.Boundary
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.Boundary
 
 /-!
 # Singularity geometry for Riemann-zeta contour rectangles
@@ -347,13 +347,13 @@ structure InteriorSeparation (z w : ℂ) (cells : Finset (ℂ × ℂ)) where
     ∀ s ∈ riemannZetaSingularitiesInRectangle z w,
       ∀ cell ∈ cells,
         s ∈ Rectangle.rectangleClosedBox cell.1 cell.2 →
-          s ∈ RectangleGeometry.rectangleOpenBox cell.1 cell.2
+          s ∈ Rectangles.rectangleOpenBox cell.1 cell.2
   open_disjoint :
     ∀ cell ∈ cells,
       ∀ other ∈ cells,
         cell ≠ other →
-          Disjoint (RectangleGeometry.rectangleOpenBox cell.1 cell.2)
-            (RectangleGeometry.rectangleOpenBox other.1 other.2)
+          Disjoint (Rectangles.rectangleOpenBox cell.1 cell.2)
+            (Rectangles.rectangleOpenBox other.1 other.2)
   point_covered :
     ∀ s ∈ riemannZetaSingularitiesInRectangle z w,
       ∃ cell ∈ cells, s ∈ Rectangle.rectangleClosedBox cell.1 cell.2
@@ -456,7 +456,7 @@ theorem CellAssignment.mem_regular_of_parent_ne {z w : ℂ} {cells : Finset (ℂ
 regular locus, so it differs from zero and one and is not a zeta zero.
 This boundary predicate permits positive clearance for all interior ledger points. -/
 def RiemannZetaRectangleBoundaryIsRegular (z w : ℂ) : Prop :=
-  RectangleGeometry.rectangleClosedBoxBoundary z w ⊆ riemannZetaRegularSet
+  Rectangles.rectangleClosedBoxBoundary z w ⊆ riemannZetaRegularSet
 
 /-- Every noncentral cell of a strict `3 × 3` puncture grid is kernel-regular. -/
 theorem CellAssignment.noncentral_isRegular_3x3 {z w : ℂ} {cells : Finset (ℂ × ℂ)}
@@ -466,10 +466,8 @@ theorem CellAssignment.noncentral_isRegular_3x3 {z w : ℂ} {cells : Finset (ℂ
       Rectangle.rectangleClosedBox parent.1 parent.2 ⊆ Rectangle.rectangleClosedBox z w)
     {a b : ℂ} (hzare : parent.1.re < a.re) (habre : a.re < b.re) (hbwre : b.re < parent.2.re)
     (hzaim : parent.1.im < a.im) (habim : a.im < b.im) (hbwim : b.im < parent.2.im)
-    (hpoint : assignment.pointOfCell parent ∈ RectangleGeometry.rectangleOpenBox a b)
-    {child : ℂ × ℂ}
-    (hchild :
-      child ∈ RectangleGeometry.rectangleGridCells parent.1 parent.2 [a.re, b.re] [a.im, b.im])
+    (hpoint : assignment.pointOfCell parent ∈ Rectangles.rectangleOpenBox a b) {child : ℂ × ℂ}
+    (hchild : child ∈ Rectangles.rectangleGridCells parent.1 parent.2 [a.re, b.re] [a.im, b.im])
     (hne : child ≠ (a, b)) : RiemannZetaRectangleIsRegular child.1 child.2 := by
   have hxcuts : ∀ u ∈ [a.re, b.re], u ∈ Set.uIcc parent.1.re parent.2.re := by
     intro u hu
@@ -485,11 +483,9 @@ theorem CellAssignment.noncentral_isRegular_3x3 {z w : ℂ} {cells : Finset (ℂ
     · exact Set.mem_uIcc_of_le (hzaim.trans habim).le hbwim.le
   have hchildSubset :
     Rectangle.rectangleClosedBox child.1 child.2 ⊆ Rectangle.rectangleClosedBox parent.1 parent.2 :=
-    RectangleGeometry.rectangleGridCells_closedBox_subset hxcuts hycuts child hchild
+    Rectangles.rectangleGridCells_closedBox_subset hxcuts hycuts child hchild
   apply assignment.subcell_isRegular hparent hparentSubset hchildSubset
-  exact
-    RectangleGeometry.not_mem_noncentral_3x3Cell hzare habre hbwre hzaim habim hbwim hpoint hchild
-      hne
+  exact Rectangles.not_mem_noncentral_3x3Cell hzare habre hbwre hzaim habim hbwim hpoint hchild hne
 
 /-- The noncentral-cell regularity theorem in the finite-set form used by contour contraction. -/
 theorem CellAssignment.surrounding_regular_3x3 {z w : ℂ} {cells : Finset (ℂ × ℂ)}
@@ -499,10 +495,8 @@ theorem CellAssignment.surrounding_regular_3x3 {z w : ℂ} {cells : Finset (ℂ 
       Rectangle.rectangleClosedBox parent.1 parent.2 ⊆ Rectangle.rectangleClosedBox z w)
     {a b : ℂ} (hzare : parent.1.re < a.re) (habre : a.re < b.re) (hbwre : b.re < parent.2.re)
     (hzaim : parent.1.im < a.im) (habim : a.im < b.im) (hbwim : b.im < parent.2.im)
-    (hpoint : assignment.pointOfCell parent ∈ RectangleGeometry.rectangleOpenBox a b) :
-    ∀
-      child ∈
-        (RectangleGeometry.rectangleGridCells parent.1 parent.2 [a.re, b.re] [a.im, b.im]).toFinset,
+    (hpoint : assignment.pointOfCell parent ∈ Rectangles.rectangleOpenBox a b) :
+    ∀ child ∈ (Rectangles.rectangleGridCells parent.1 parent.2 [a.re, b.re] [a.im, b.im]).toFinset,
       child ≠ (a, b) → RiemannZetaRectangleIsRegular child.1 child.2 := by
   intro child hchild hne
   apply
@@ -515,7 +509,7 @@ theorem CellAssignment.surrounding_regular_3x3 {z w : ℂ} {cells : Finset (ℂ 
 theorem InteriorSeparation.assigned_mem_open {z w : ℂ} {cells : Finset (ℂ × ℂ)}
     (interior : InteriorSeparation z w cells) {cell : ℂ × ℂ}
     (hcell : cell ∈ riemannZetaSingularCells z w cells) :
-    interior.toAssignment.pointOfCell cell ∈ RectangleGeometry.rectangleOpenBox cell.1 cell.2 := by
+    interior.toAssignment.pointOfCell cell ∈ Rectangles.rectangleOpenBox cell.1 cell.2 := by
   apply interior.point_mem_open
   · exact interior.toAssignment.point_mem_ledger cell hcell
   · exact (mem_riemannZetaSingularCells_iff.mp hcell).1
@@ -528,8 +522,8 @@ theorem InteriorSeparation.exists_point_ball {z w : ℂ} {cells : Finset (ℂ ×
     ∃ ε : ℝ,
       0 < ε ∧
         Metric.closedBall (interior.toAssignment.pointOfCell cell) ε ⊆
-          RectangleGeometry.rectangleOpenBox cell.1 cell.2 := by
-  exact RectangleGeometry.exists_closedBall_subset_openBox (interior.assigned_mem_open hcell)
+          Rectangles.rectangleOpenBox cell.1 cell.2 := by
+  exact Rectangles.exists_closedBall_subset_openBox (interior.assigned_mem_open hcell)
 
 /-- All assigned singularities admit one common positive radius contained in their open cells. -/
 theorem InteriorSeparation.exists_radius_all {z w : ℂ} {cells : Finset (ℂ × ℂ)}
@@ -538,8 +532,8 @@ theorem InteriorSeparation.exists_radius_all {z w : ℂ} {cells : Finset (ℂ ×
       0 < ε ∧
         ∀ cell ∈ riemannZetaSingularCells z w cells,
           Metric.closedBall (interior.toAssignment.pointOfCell cell) ε ⊆
-            RectangleGeometry.rectangleOpenBox cell.1 cell.2 := by
-  apply RectangleGeometry.Finset.exists_common_ball
+            Rectangles.rectangleOpenBox cell.1 cell.2 := by
+  apply Rectangles.finset_exists_common_ball
   intro cell hcell
   exact interior.exists_point_ball hcell
 
@@ -570,7 +564,7 @@ theorem RegularCellLedger.cell_isRegular {z w : ℂ} (ledger : RegularCellLedger
 theorem singularity_not_mem_boundary {z w s : ℂ}
     (hregular : RiemannZetaRectangleBoundaryIsRegular z w)
     (hs : s ∈ riemannZetaSingularitiesInRectangle z w) :
-    s ∉ RectangleGeometry.rectangleClosedBoxBoundary z w := by
+    s ∉ Rectangles.rectangleClosedBoxBoundary z w := by
   intro hboundary
   have hsregular := hregular hboundary
   rw [mem_riemannZetaSingularitiesInRectangle_iff] at hs
@@ -581,23 +575,22 @@ theorem singularity_not_mem_boundary {z w s : ℂ}
 
 /-- A catalogued singularity lies in the open rectangle when the outer boundary is regular. -/
 theorem singularity_mem_openBox {z w s : ℂ} (hregular : RiemannZetaRectangleBoundaryIsRegular z w)
-    (hs : s ∈ riemannZetaSingularitiesInRectangle z w) :
-    s ∈ RectangleGeometry.rectangleOpenBox z w := by
+    (hs : s ∈ riemannZetaSingularitiesInRectangle z w) : s ∈ Rectangles.rectangleOpenBox z w := by
   have hsclosed := (mem_riemannZetaSingularitiesInRectangle_iff.mp hs).1
   by_contra hnot
   exact
     singularity_not_mem_boundary hregular hs
-      ⟨hsclosed, by simpa only [RectangleGeometry.rectangleOpenBox] using hnot⟩
+      ⟨hsclosed, by simpa only [Rectangles.rectangleOpenBox] using hnot⟩
 
 /-- Every catalogued singularity has positive clearance from a regular contour boundary. -/
 theorem riemannZetaSingularityBoundaryClearance_pos {z w s : ℂ}
     (hregular : RiemannZetaRectangleBoundaryIsRegular z w)
     (hs : s ∈ riemannZetaSingularitiesInRectangle z w) :
-    0 < RectangleGeometry.rectangleClosedBoxBoundaryClearance s z w := by
+    0 < Rectangles.rectangleClosedBoxBoundaryClearance s z w := by
   have hnotmem := singularity_not_mem_boundary hregular hs
-  have hinf : 0 < Metric.infDist s (RectangleGeometry.rectangleClosedBoxBoundary z w) :=
-    ((RectangleGeometry.isClosed_rectangleClosedBoxBoundary z w).notMem_iff_infDist_pos
-          (RectangleGeometry.nonempty_rectangleClosedBoxBoundary z w)).mp
+  have hinf : 0 < Metric.infDist s (Rectangles.rectangleClosedBoxBoundary z w) :=
+    ((Rectangles.isClosed_rectangleClosedBoxBoundary z w).notMem_iff_infDist_pos
+          (Rectangles.nonempty_rectangleClosedBoxBoundary z w)).mp
       hnotmem
   exact div_pos hinf (by norm_num only)
 
@@ -605,13 +598,13 @@ theorem riemannZetaSingularityBoundaryClearance_pos {z w s : ℂ}
 theorem zetaSingularityBoundaryClearance_lt_dist {z w s y : ℂ}
     (hregular : RiemannZetaRectangleBoundaryIsRegular z w)
     (hs : s ∈ riemannZetaSingularitiesInRectangle z w)
-    (hy : y ∈ RectangleGeometry.rectangleClosedBoxBoundary z w) :
-    RectangleGeometry.rectangleClosedBoxBoundaryClearance s z w < dist s y := by
+    (hy : y ∈ Rectangles.rectangleClosedBoxBoundary z w) :
+    Rectangles.rectangleClosedBoxBoundaryClearance s z w < dist s y := by
   have hpos := riemannZetaSingularityBoundaryClearance_pos hregular hs
   have hhalf :
-    RectangleGeometry.rectangleClosedBoxBoundaryClearance s z w <
-      Metric.infDist s (RectangleGeometry.rectangleClosedBoxBoundary z w) := by
-    unfold RectangleGeometry.rectangleClosedBoxBoundaryClearance at hpos ⊢
+    Rectangles.rectangleClosedBoxBoundaryClearance s z w <
+      Metric.infDist s (Rectangles.rectangleClosedBoxBoundary z w) := by
+    unfold Rectangles.rectangleClosedBoxBoundaryClearance at hpos ⊢
     linarith only [hpos]
   exact hhalf.trans_le (Metric.infDist_le_dist_of_mem hy)
 
@@ -621,12 +614,12 @@ theorem exists_disjoint_singularityRadius {z w : ℂ}
     ∃ ε : ℝ,
       0 < ε ∧
         (∀ s ∈ riemannZetaSingularitiesInRectangle z w,
-          ∀ y ∈ RectangleGeometry.rectangleClosedBoxBoundary z w, ε < dist s y) ∧
+          ∀ y ∈ Rectangles.rectangleClosedBoxBoundary z w, ε < dist s y) ∧
         (∀ s ∈ riemannZetaSingularitiesInRectangle z w,
           ∀ t ∈ riemannZetaSingularitiesInRectangle z w, s ≠ t → 2 * ε < dist s t) := by
   classical
   let S := riemannZetaSingularitiesInRectangle z w
-  let boundaryValues := S.image fun s ↦ RectangleGeometry.rectangleClosedBoxBoundaryClearance s z w
+  let boundaryValues := S.image fun s ↦ Rectangles.rectangleClosedBoxBoundaryClearance s z w
   let pairValues := S.biUnion fun s ↦ (S.erase s).image fun t ↦ dist s t / 2
   let constraints := (boundaryValues ∪ pairValues) ∪ {1}
   have hconstraints : constraints.Nonempty :=
@@ -650,10 +643,10 @@ theorem exists_disjoint_singularityRadius {z w : ℂ}
   have hmpos : 0 < m := hpositive _ (Finset.min'_mem constraints hconstraints)
   refine ⟨m / 2, div_pos hmpos (by norm_num only), ?_, ?_⟩
   · intro s hs y hy
-    have hmem : RectangleGeometry.rectangleClosedBoxBoundaryClearance s z w ∈ constraints := by
+    have hmem : Rectangles.rectangleClosedBoxBoundaryClearance s z w ∈ constraints := by
       exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_image.mpr ⟨s, hs, rfl⟩))
     have hmle := Finset.min'_le constraints _ hmem
-    have hmhalf : m / 2 < RectangleGeometry.rectangleClosedBoxBoundaryClearance s z w := by
+    have hmhalf : m / 2 < Rectangles.rectangleClosedBoxBoundaryClearance s z w := by
       linarith only [hmpos, hmle]
     exact hmhalf.trans (zetaSingularityBoundaryClearance_lt_dist hregular hs hy)
   · intro s hs t ht hst
@@ -701,7 +694,7 @@ theorem CellAssignment.circleIntegral_eq_of_le {z w : ℂ} {cells : Finset (ℂ 
     {r R : ℝ} (hr : 0 < r) (hrR : r ≤ R)
     (hball :
       Metric.closedBall (assignment.pointOfCell parent) R ⊆
-        RectangleGeometry.rectangleOpenBox parent.1 parent.2)
+        Rectangles.rectangleOpenBox parent.1 parent.2)
     {f : ℂ → ℂ} (hdiff : DifferentiableOn ℂ f riemannZetaRegularSet) :
     (∮ u in C(assignment.pointOfCell parent, R), f u) =
       ∮ u in C(assignment.pointOfCell parent, r), f u := by
@@ -709,7 +702,7 @@ theorem CellAssignment.circleIntegral_eq_of_le {z w : ℂ} {cells : Finset (ℂ 
   have hregular {s : ℂ} (hs : s ∈ Metric.closedBall c R) (hne : s ≠ c) :
     s ∈ riemannZetaRegularSet := by
     apply assignment.mem_regular_of_parent_ne hparent hparentSubset
-    · exact RectangleGeometry.openBox_subset_closedBox _ _ (hball hs)
+    · exact Rectangles.openBox_subset_closedBox _ _ (hball hs)
     · exact hne
   have hcontinuous : ContinuousOn f (Metric.closedBall c R \ Metric.ball c r) := by
     intro s hs

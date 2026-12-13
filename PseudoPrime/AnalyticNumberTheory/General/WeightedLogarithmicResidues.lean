@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.Boundary
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.Boundary
 public import Mathlib.Analysis.Calculus.LogDeriv
 public import Mathlib.Analysis.Analytic.Order
 
@@ -70,9 +70,8 @@ theorem exists_radius_weighted_logDeriv_residue {F g W : ℂ → ℂ} {c : ℂ} 
         ∀ r : ℝ,
           0 < r →
             r ≤ R →
-            RectangleGeometry.rectangleBoundaryIntegral (fun s => -logDeriv F s * W s)
-                (RectangleGeometry.centeredSquareLower c r)
-                (RectangleGeometry.centeredSquareUpper c r) =
+            Rectangles.rectangleBoundaryIntegral (fun s => -logDeriv F s * W s)
+                (Rectangles.centeredSquareLower c r) (Rectangles.centeredSquareUpper c r) =
               2 * Real.pi * Complex.I * (-(m : ℂ) * W c) := by
   let H : ℂ → ℂ := fun s => -((m : ℂ) + (s - c) * logDeriv g s) * W s
   have hH : AnalyticAt ℂ H c :=
@@ -85,7 +84,7 @@ theorem exists_radius_weighted_logDeriv_residue {F g W : ℂ → ℂ} {c : ℂ} 
     rw [hs]
     dsimp only [H]
     field_simp [sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hsc)]
-  obtain ⟨R, hR, hr⟩ := RectangleGeometry.exists_radius_integral_residue hH heq
+  obtain ⟨R, hR, hr⟩ := Rectangles.exists_radius_integral_residue hH heq
   refine ⟨R, hR, fun r hpos hle => ?_⟩
   rw [hr r hpos hle]
   simp only [H, sub_self, zero_mul, add_zero]

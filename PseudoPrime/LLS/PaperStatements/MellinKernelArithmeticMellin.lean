@@ -10,7 +10,7 @@ public import PseudoPrime.Analysis.InverseMellin
 public import PseudoPrime.LLS.PaperStatements.MellinKernelContour
 public import PseudoPrime.Analysis.MellinWeights
 public import PseudoPrime.Analysis.IntegralSeries
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.Basic
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.Basic
 
 /-! # Arithmetic Mellin inversion for admissible kernels
 
@@ -174,7 +174,7 @@ theorem tsum_summand_eq_integral_LSeries (K : MellinKernel) {q : ℕ} [NeZero q]
     MeasureTheory.integral_congr_ae
       (Filter.Eventually.of_forall (tsum_arithmeticMellinTerm K χ hx c))
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For a positive cutoff and a line `c>1/2`, the coefficient series equals
 `-L'/L(s+1/2)K(s)x^s`. The Euler-product identity rewrites the shifted
 L-series. This pointwise equality supports both integration and integrability. -/

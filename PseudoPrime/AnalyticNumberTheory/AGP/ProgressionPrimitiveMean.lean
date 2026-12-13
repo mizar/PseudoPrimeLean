@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.AGP.ProgressionTheta
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterLogIntegral
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.LargeSieve
+public import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.LargeSieve
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.LogWeightedDifferences
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterProgressionSums
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimitiveCharacterLabels
@@ -71,12 +71,11 @@ private theorem primitive_nonprincipal_sum_le {q : ℕ} (hq : 0 < q) (y : ℝ)
     ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).erase 1,
         ‖Arithmetic.characterMangoldtSum y χ.primitiveCharacter‖ ≤
       ∑ d ∈ q.divisors.erase 1,
-        ∑ χ ∈ DirichletLFunction.LogFreeDensity.primitiveCharacters d,
-          ‖Arithmetic.characterMangoldtSum y χ‖ := by
+        ∑ χ ∈ LogFreeDensity.primitiveCharacters d, ‖Arithmetic.characterMangoldtSum y χ‖ := by
   classical
   let : NeZero q := ⟨hq.ne'⟩
   let S := (Finset.univ : Finset (DirichletCharacter ℂ q)).erase 1
-  let L := (q.divisors.erase 1).sigma DirichletLFunction.LogFreeDensity.primitiveCharacters
+  let L := (q.divisors.erase 1).sigma LogFreeDensity.primitiveCharacters
   have hsub : S.image Arithmetic.primitiveCharacterLabel ⊆ L := by
     intro p hp
     obtain ⟨χ, hχ, rfl⟩ := Finset.mem_image.mp hp
@@ -99,8 +98,7 @@ private theorem psi_error_primitive_mean_at {q a : ℕ} (hq : 0 < q) (ha : a.Cop
     |psiInProgression y q a - m / (q.totient : ℝ)| ≤
       (‖Arithmetic.characterMangoldtSum y (1 : DirichletCharacter ℂ 1) - (m : ℂ)‖ +
             ∑ d ∈ q.divisors.erase 1,
-              ∑ χ ∈ DirichletLFunction.LogFreeDensity.primitiveCharacters d,
-                ‖Arithmetic.characterMangoldtSum y χ‖) /
+              ∑ χ ∈ LogFreeDensity.primitiveCharacters d, ‖Arithmetic.characterMangoldtSum y χ‖) /
           (q.totient : ℝ) +
         (q.primeFactors.card : ℝ) * Real.log y := by
   classical
@@ -119,8 +117,7 @@ private theorem psi_error_primitive_mean_at {q a : ℕ} (hq : 0 < q) (ha : a.Cop
     (∑ χ, F χ) ≤
       ‖Arithmetic.characterMangoldtSum y (1 : DirichletCharacter ℂ 1) - (m : ℂ)‖ +
         ∑ d ∈ q.divisors.erase 1,
-          ∑ χ ∈ DirichletLFunction.LogFreeDensity.primitiveCharacters d,
-            ‖Arithmetic.characterMangoldtSum y χ‖ := by
+          ∑ χ ∈ LogFreeDensity.primitiveCharacters d, ‖Arithmetic.characterMangoldtSum y χ‖ := by
     have hS : (∑ χ ∈ S, F χ) = ∑ χ ∈ S, ‖Arithmetic.characterMangoldtSum y χ.primitiveCharacter‖ :=
       Finset.sum_congr rfl fun χ hχ ↦ by
         dsimp only [F]
@@ -154,8 +151,7 @@ public theorem psi_error_le_primitive_divisor_mean {q a : ℕ} (hq : 0 < q) (ha 
     |psiInProgression y q a - y / (q.totient : ℝ)| ≤
       (‖Arithmetic.characterMangoldtSum y (1 : DirichletCharacter ℂ 1) - (y : ℂ)‖ +
             ∑ d ∈ q.divisors.erase 1,
-              ∑ χ ∈ DirichletLFunction.LogFreeDensity.primitiveCharacters d,
-                ‖Arithmetic.characterMangoldtSum y χ‖) /
+              ∑ χ ∈ LogFreeDensity.primitiveCharacters d, ‖Arithmetic.characterMangoldtSum y χ‖) /
           (q.totient : ℝ) +
         (q.primeFactors.card : ℝ) * Real.log y :=
   psi_error_primitive_mean_at hq ha hy y
@@ -177,8 +173,7 @@ public theorem psi_error_relative_le {q a : ℕ} (hq : 0 < q) (ha : a.Coprime q)
     (hy : 1 ≤ y) :
     |psiInProgression y q a - Chebyshev.psi y / (q.totient : ℝ)| ≤
       (∑ d ∈ q.divisors.erase 1,
-            ∑ χ ∈ DirichletLFunction.LogFreeDensity.primitiveCharacters d,
-              ‖Arithmetic.characterMangoldtSum y χ‖) /
+            ∑ χ ∈ LogFreeDensity.primitiveCharacters d, ‖Arithmetic.characterMangoldtSum y χ‖) /
           (q.totient : ℝ) +
         (q.primeFactors.card : ℝ) * Real.log y := by
   simpa only [mangoldt_one_level_one, sub_self, norm_zero, zero_add] using

@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaSignedEulerTail
+public import PseudoPrime.AnalyticNumberTheory.Gamma.SignedEulerTail
 public import PseudoPrime.LLS.GammaEnvelopePrimeRows
 
 /-! # Signed first-term Euler certificates connected to local rows and finite excess sums -/
@@ -19,14 +19,16 @@ namespace PseudoPrime.LLS
 and a rational allowance cap. Claim: the actual Euler cost is below the row allowance.
 Proof: combine the signed first term and anchored tail. Role: remove the analytic Euler field. -/
 theorem GammaLocalPrimeRow.euler_le_of_signed_head (r : GammaLocalPrimeRow) (hp : r.prime.Prime)
-    {a : ℕ} (ha : a ∈ Analysis.gammaDyadicAnchors) (hap : a ≤ r.prime ^ 2)
-    (hc : Analysis.gammaFiniteEulerRatioCheck r.prime r.ratios = true)
+    {a : ℕ} (ha : a ∈ AnalyticNumberTheory.Gamma.gammaDyadicAnchors) (hap : a ≤ r.prime ^ 2)
+    (hc : AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck r.prime r.ratios = true)
     (hcap :
-      Analysis.gammaFiniteEulerUpper r.ratios +
-          Analysis.gammaDyadicAnchorCap a / ((r.prime : ℚ) * ((r.prime : ℚ) - 1)) ≤
+      AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper r.ratios +
+          AnalyticNumberTheory.Gamma.gammaDyadicAnchorCap a /
+            ((r.prime : ℚ) * ((r.prime : ℚ) - 1)) ≤
         r.eulerUpper) :
-    Analysis.gammaPrimeEulerCost r.prime ≤ (r.eulerUpper : ℝ) := by
-  have h := Analysis.gamma_prime_euler_cost_le_first_term_certificate hp.one_lt ha hap hc
+    AnalyticNumberTheory.Gamma.gammaPrimeEulerCost r.prime ≤ (r.eulerUpper : ℝ) := by
+  have h :=
+    AnalyticNumberTheory.Gamma.gamma_prime_euler_cost_le_first_term_certificate hp.one_lt ha hap hc
   exact h.trans ((Rat.cast_le (K := ℝ)).mpr hcap)
 
 /-- Input: the same first-term certificate, a checked local cell/row and x in the cell.
@@ -35,11 +37,12 @@ Proof: pass the certified Euler bound to generic row soundness.
 Role: retain signed Euler cancellation in the actual dual cost. -/
 theorem GammaLocalPrimeRow.weighted_excess_le_of_signed_head (r : GammaLocalPrimeRow)
     (c : GammaLocalCellData) (hcell : c.check = true) (hp : r.prime.Prime) {a : ℕ}
-    (ha : a ∈ Analysis.gammaDyadicAnchors) (hap : a ≤ r.prime ^ 2)
-    (hnodes : Analysis.gammaFiniteEulerRatioCheck r.prime r.ratios = true)
+    (ha : a ∈ AnalyticNumberTheory.Gamma.gammaDyadicAnchors) (hap : a ≤ r.prime ^ 2)
+    (hnodes : AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck r.prime r.ratios = true)
     (hcap :
-      Analysis.gammaFiniteEulerUpper r.ratios +
-          Analysis.gammaDyadicAnchorCap a / ((r.prime : ℚ) * ((r.prime : ℚ) - 1)) ≤
+      AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper r.ratios +
+          AnalyticNumberTheory.Gamma.gammaDyadicAnchorCap a /
+            ((r.prime : ℚ) * ((r.prime : ℚ) - 1)) ≤
         r.eulerUpper)
     (hrow : r.envelopeCheck c = true) {x : ℝ} (hlo : (c.lo : ℝ) ≤ x) (hhi : x ≤ (c.hi : ℝ)) :
     Real.log r.prime *
@@ -58,11 +61,12 @@ theorem gamma_envelope_prime_sum_upper_of_signed_heads (R : Finset ℕ) (r : ℕ
     (hi : ∀ p ∈ R, (r p).prime = p) (hrows : ∀ p ∈ R, (r p).envelopeCheck c = true)
     (hheads :
       ∀ p ∈ R,
-        a p ∈ Analysis.gammaDyadicAnchors ∧
+        a p ∈ AnalyticNumberTheory.Gamma.gammaDyadicAnchors ∧
           a p ≤ (r p).prime ^ 2 ∧
-          Analysis.gammaFiniteEulerRatioCheck (r p).prime (r p).ratios = true ∧
-          Analysis.gammaFiniteEulerUpper (r p).ratios +
-              Analysis.gammaDyadicAnchorCap (a p) / (((r p).prime : ℚ) * (((r p).prime : ℚ) - 1)) ≤
+          AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck (r p).prime (r p).ratios = true ∧
+          AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper (r p).ratios +
+              AnalyticNumberTheory.Gamma.gammaDyadicAnchorCap (a p) /
+                (((r p).prime : ℚ) * (((r p).prime : ℚ) - 1)) ≤
             (r p).eulerUpper)
     {x : ℝ} (hlo : (c.lo : ℝ) ≤ x) (hhi : x ≤ (c.hi : ℝ)) :
     (∑ p ∈ R,

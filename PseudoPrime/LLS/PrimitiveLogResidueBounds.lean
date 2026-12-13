@@ -6,15 +6,15 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveLogResidueClosedForms
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveLogResidueClosedForms
 public import PseudoPrime.LLS.PrimitiveLogMainErrorBounds
 
 /-!
 # Combined parity-common upper bound for the `s = 0` log-kernel residue
 
 Substitutes the completed-side derivative bound
-(`DirichletLFunction.completedLogDeriv_neg_re_abs_BRe_GRH`
-in `AnalyticNumberTheory/DirichletLFunction/PrimitiveFunctionalEquation.lean`)
+(`DirichletL.completedLogDeriv_neg_re_abs_BRe_GRH`
+in `AnalyticNumberTheory/DirichletL/PrimitiveFunctionalEquation.lean`)
 and the numerical main-error bounds
 (`PrimitiveLogMainErrorBounds.lean`) into the odd/even raw closed forms
 (`PrimitiveLogResidueClosedForms.lean`), giving both parities the *same* upper bound
@@ -26,7 +26,7 @@ and the numerical main-error bounds
 
 namespace PseudoPrime.LLS
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Under GRH, a primitive nonprincipal character of modulus at least two and `x ≥ 64`
 satisfies the displayed upper bound for the even-zero regularization coefficient.
 The closed form combines the completed logarithmic derivative bound with the explicit
@@ -75,7 +75,7 @@ theorem logEvenRegularization_second_re_bound_GRH {N : ℕ} [NeZero N] (hN2 : 2 
           11 / 4 :=
       by ring
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For an odd primitive nonprincipal character under GRH and `x ≥ 64`, bound the real
 derivative of the Mellin zero regularization by the displayed conductor and zero-mass terms.
 The odd closed form, completed logarithmic derivative estimate, and odd main-error bound

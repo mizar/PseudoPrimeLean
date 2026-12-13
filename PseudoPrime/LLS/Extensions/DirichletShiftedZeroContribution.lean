@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.LLS.PaperStatements.ExtensionsDirichletSpecialization
 public import PseudoPrime.LLS.Extensions.ShiftedZeroContribution
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveFunctionalEquation
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveFunctionalEquation
 
 /-!
 # Individual-RH logarithmic zero error for Dirichlet characters
@@ -30,7 +30,7 @@ theorem ofDirichletCharacter_summable_zeroMassTerm {q : ℕ} [NeZero q] (χ : Di
     (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ) :
     Summable (ofDirichletCharacter χ).zeroMassTerm := by
   have hdiv :=
-    AnalyticNumberTheory.DirichletLFunction.summable_divisor_div_normSq_of_RH hq hRH hp hne
+    AnalyticNumberTheory.DirichletL.summable_divisor_div_normSq_of_RH hq hRH hp hne
       (inv_ne_one.mpr hne)
   have hplane :
     Summable (fun z : ℂ ↦ (analyticOrderNatAt χ.completedLFunction z : ℝ) / ‖z‖ ^ 2) := by
@@ -62,7 +62,7 @@ theorem dirichlet_integrated_zero_theta_RH {q : ℕ} [NeZero q] (χ : DirichletC
         ((∫ σ : ℝ in Set.Ioi 1, (ofDirichletCharacter χ).shiftedZeroSum x σ) /
               (Real.log x : ℂ)).re =
           2 * θ / (Real.sqrt x * (Real.log x) ^ 2) *
-            |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| := by
+            |AnalyticNumberTheory.DirichletL.primitiveBRe χ| := by
   obtain ⟨θ, hθ, heq⟩ :=
     integrated_shiftedZeroSum_eq_theta (ofDirichletCharacter χ)
       (ofDirichletCharacter_riemannHypothesis χ hp hne hRH)

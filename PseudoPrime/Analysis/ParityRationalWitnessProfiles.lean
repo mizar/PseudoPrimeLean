@@ -13,8 +13,6 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
 public import PseudoPrime.Analysis.LogarithmicRatios
 
-public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimeFactorParitySplitBounds
-
 /-! # Parity-improved rational Part 1 profile from 3000 -/
 
 @[expose] public section

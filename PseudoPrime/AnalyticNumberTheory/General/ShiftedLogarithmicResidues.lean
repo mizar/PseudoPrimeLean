@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.Boundary
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.Boundary
 public import Mathlib.Analysis.Calculus.LogDeriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
@@ -89,14 +89,12 @@ theorem exists_radius_shiftedLogarithmicKernel_origin {F : ℂ → ℂ} {x : ℝ
         ∀ r : ℝ,
           0 < r →
             r ≤ R →
-            RectangleGeometry.rectangleBoundaryIntegral (shiftedLogarithmicKernel F x σ)
-                (RectangleGeometry.centeredSquareLower 0 r)
-                (RectangleGeometry.centeredSquareUpper 0 r) =
+            Rectangles.rectangleBoundaryIntegral (shiftedLogarithmicKernel F x σ)
+                (Rectangles.centeredSquareLower 0 r) (Rectangles.centeredSquareUpper 0 r) =
               2 * Real.pi * Complex.I *
                 (-deriv (logDeriv F) σ - logDeriv F σ * (Real.log x : ℂ)) := by
   obtain ⟨R, hR, hr⟩ :=
-    RectangleGeometry.exists_radius_integral_deriv
-      (analyticAt_shiftedLogarithmicRegularization hF hne hx)
+    Rectangles.exists_radius_integral_deriv (analyticAt_shiftedLogarithmicRegularization hF hne hx)
       (eventuallyEq_shiftedLogarithmicRegularization F x σ)
   refine ⟨R, hR, fun r hpos hle ↦ ?_⟩
   rw [hr r hpos hle, deriv_shiftedLogarithmicRegularization hF hne hx]
@@ -179,12 +177,12 @@ theorem exists_radius_shiftedLogarithmicKernel_zero {F g : ℂ → ℂ} {m : ℕ
         ∀ r : ℝ,
           0 < r →
             r ≤ R →
-            RectangleGeometry.rectangleBoundaryIntegral (shiftedLogarithmicKernel F x σ)
-                (RectangleGeometry.centeredSquareLower (ρ - σ) r)
-                (RectangleGeometry.centeredSquareUpper (ρ - σ) r) =
+            Rectangles.rectangleBoundaryIntegral (shiftedLogarithmicKernel F x σ)
+                (Rectangles.centeredSquareLower (ρ - σ) r)
+                (Rectangles.centeredSquareUpper (ρ - σ) r) =
               2 * Real.pi * Complex.I * (-(m : ℂ) * (x : ℂ) ^ (ρ - σ) / (ρ - σ) ^ 2) := by
   obtain ⟨R, hR, hr⟩ :=
-    RectangleGeometry.exists_radius_integral_residue
+    Rectangles.exists_radius_integral_residue
       (analyticAt_shiftedLogarithmicZeroRegularization hg hg0 hx hρ)
       (shiftedLogZero_eventuallyEq hρ hlog)
   refine ⟨R, hR, fun r hpos hle ↦ ?_⟩

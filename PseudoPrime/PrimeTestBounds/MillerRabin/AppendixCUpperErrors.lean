@@ -16,8 +16,10 @@ public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 import PseudoPrime.PrimeTestBounds.MillerRabin.SplineGammaFourier
 import PseudoPrime.Analysis.CauchyWeightedIntegrals
 import PseudoPrime.AnalyticNumberTheory.Gamma.NumericalDigammaBounds
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorLogDeriv
+import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorLogDeriv
 import PseudoPrime.Analysis.LogDirichletNumericalBounds
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -89,7 +91,7 @@ private theorem pair_gamma_weight_le (t : ℝ) : |pairGammaWeight t| ≤ 8 + |t|
   have hlog : Real.log Real.pi ≤ 3 := by
     linarith only [Real.log_le_sub_one_of_pos Real.pi_pos, Real.pi_lt_four]
   have h : (logDeriv Complex.Gammaℝ s).re = ((Complex.digamma u).re - Real.log Real.pi) / 2 := by
-    rw [AnalyticNumberTheory.DirichletLFunction.logDeriv_Gammaℝ_of_half_ne_neg_nat
+    rw [AnalyticNumberTheory.DirichletL.logDeriv_Gammaℝ_of_half_ne_neg_nat
         (AnalyticNumberTheory.Gamma.not_neg_nat_of_re_pos hpos),
       hu]
     simp only [Complex.add_re, Complex.neg_re, Complex.div_ofNat_re, Complex.log_re,
@@ -535,16 +537,16 @@ theorem pair_dirichlet_zero_compare {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Di
     (S : ℝ) :
     -(splineDirichletMellinZeros χ (pairSignedTest S)).re ≤
       (splineDirichletMellinZeros χ pairKernelCorrelation).re := by
-  let Z := AnalyticNumberTheory.DirichletLFunction.CompletedZero χ
+  let Z := AnalyticNumberTheory.DirichletL.CompletedZero χ
   let γ (ρ : Z) := (ρ : ℂ).im
   let w (ρ : Z) : ℝ := analyticOrderNatAt χ.completedLFunction (ρ : ℂ)
   have hw (ρ : Z) : 0 ≤ w ρ := Nat.cast_nonneg _
   have hinv := inv_ne_one.mpr hne
   have hr (ρ : Z) : (ρ : ℂ).re = 1 / 2 :=
-    AnalyticNumberTheory.DirichletLFunction.completed_zero_re_eq_half_of_RH hRH hp hinv ρ.property
+    AnalyticNumberTheory.DirichletL.completed_zero_re_eq_half_of_RH hRH hp hinv ρ.property
   have hs : Summable (fun ρ : Z ↦ w ρ / (1 / 4 + (γ ρ) ^ 2)) := by
     refine
-      (AnalyticNumberTheory.DirichletLFunction.summable_zero_invSquare_RH hq hRH hp hne hinv
+      (AnalyticNumberTheory.DirichletL.summable_zero_invSquare_RH hq hRH hp hne hinv
             (show (1 : ℝ) ≤ 1 from le_rfl)).congr
         ?_
     intro ρ

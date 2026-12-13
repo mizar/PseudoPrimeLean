@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaEulerGridRatios
+public import PseudoPrime.Analysis.SequentialNodeLookup
 public import PseudoPrime.LLS.RiemannOneSidedLogCap
 public import PseudoPrime.LLS.GammaSmallCheckpointBounds
 
@@ -29,13 +29,15 @@ def checkpoint1000Ratios (a : ℚ) : ℚ × ℚ :=
 /-- Claim: all ten power intervals at cutoff 1000 pass the common ratio checker.
 Proof: exact twentieth-power kernel arithmetic. Role: certify the numerical node input. -/
 theorem checkpoint1000_node_check :
-    Analysis.gammaFiniteEulerRatioCheck 1000 checkpoint1000Ratios = true := by decide +kernel
+    AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck 1000 checkpoint1000Ratios = true := by
+  decide +kernel
 
 /-- Claim: the rational Euler weight, signed slope and main tail satisfy three caps.
 Proof: signed endpoint selection and kernel rational arithmetic.
 Role: retain both negative products in the analytic boundary estimate. -/
 theorem checkpoint1000_scalar_checks :
-    (435675 / 1000000000 : ℚ) ≤ Analysis.gammaFiniteEulerLower checkpoint1000Ratios ∧
+    (435675 / 1000000000 : ℚ) ≤
+        AnalyticNumberTheory.Gamma.gammaFiniteEulerLower checkpoint1000Ratios ∧
       gammaFiniteWeightedUpper gammaSlopeRationalCoefficient checkpoint1000Ratios ≤
         (-470611 / 1000000000 : ℚ) ∧
       gammaFiniteWeightedUpper (gammaTailRationalCoefficient 1000) checkpoint1000Ratios ≤
@@ -89,8 +91,9 @@ theorem checkpoint1000_psi_lower (hRH : RiemannHypothesis) : (810 : ℝ) ≤ Che
 Proof: transfer the rational node lower bound to the real weight.
 Role: supply the first nonnegative factor in the boundary comparison. -/
 theorem checkpoint1000_weight_lower :
-    (435675 / 1000000000 : ℝ) ≤ Analysis.gammaResolventEulerWeight 1000 := by
-  have h := (Analysis.gamma_finite_ratio_check_euler_bounds checkpoint1000_node_check).1
+    (435675 / 1000000000 : ℝ) ≤ AnalyticNumberTheory.Gamma.gammaResolventEulerWeight 1000 := by
+  have h :=
+    (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_euler_bounds checkpoint1000_node_check).1
   have hc := (Rat.cast_le (K := ℝ)).mpr checkpoint1000_scalar_checks.1
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h hc
   linarith only [hc, h]
@@ -132,7 +135,8 @@ theorem gamma_boundary1000_upper (hRH : RiemannHypothesis) :
 Proof: transport the seed through the certified tail and use prefix monotonicity.
 Role: eliminate the old 50000 checkpoint requirement from this weaker prefix estimate. -/
 theorem gamma_prefix1000_lower_halfline (hRH : RiemannHypothesis) {b : ℝ} (hb : 1000 ≤ b) :
-    (203 / 50 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (203 / 50 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     gamma_prefix_lower_of_small_checkpoint (U := 163 / 20) hRH (by norm_num only : (100 : ℝ) ≤ 1000)
       hb

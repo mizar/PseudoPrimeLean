@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PoissonNumericalBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PoissonNumericalBounds
 
 /-! # Sharper real archimedean corrections away from the first Gamma argument
 

@@ -9,20 +9,20 @@ module
 public import PseudoPrime.LLS.PrimitiveReciprocalWeightedBounds
 public import PseudoPrime.LLS.Extensions.QNeOneNumerics
 public import PseudoPrime.Analysis.LogarithmicMainTerms
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveContourRectangle
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveMultiplicityBridge
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveResidueClosedForms
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveEvenResidueClosedForm
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveContourRectangle
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveMultiplicityBridge
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveResidueClosedForms
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveEvenResidueClosedForm
 public import PseudoPrime.Analysis.PrimitiveReciprocalMainErrorBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveExplicitFormula
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveGenericHorizontalEdge
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveExplicitFormula
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveGenericHorizontalEdge
 
 /-!
 # Uniform upper bound for the finite reciprocal residue sum
 
 Assembles the whole primitive singularity ledger's residue sum real-part bound, uniform in the
 choice of rectangle (in particular `A`, `k`-independent): splits off `r₀ + r₁`
-(`PseudoPrime.AnalyticNumberTheory.DirichletLFunction.splitReciprocalSingularitySum`),
+(`PseudoPrime.AnalyticNumberTheory.DirichletL.splitReciprocalSingularitySum`),
 bounds it by parity dispatch (the odd/even closed
 forms plus the bounds in `LLS/PrimitiveReciprocalMainErrorBounds.lean`), and combines with the
 erased-ledger zero-mass bound from `PrimitiveMultiplicityBridge.lean`.
@@ -45,15 +45,15 @@ theorem reciprocalResidues01_even_lt_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
     {χ : DirichletCharacter ℂ N} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hprimitive : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) (heven : χ.Even) {x : ℝ}
     (hx : 64 ≤ x) :
-    (AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x 0 +
-          AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x 1).re <
+    (AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x 0 +
+          AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x 1).re <
       (1 / 2) * (1 - 1 / x) * (Real.log N - Real.log Real.pi) -
-        (1 + 1 / x) * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| -
+        (1 + 1 / x) * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| -
         4 / 5 := by
   have hxpos : (0 : ℝ) < x := (by norm_num only : (0 : ℝ) < 64).trans_le hx
   have hraw :=
-    AnalyticNumberTheory.DirichletLFunction.reciprocalResidues_even_raw_GRH hN2 hGRH hprimitive hne
-      hinv heven hxpos
+    AnalyticNumberTheory.DirichletL.reciprocalResidues_even_raw_GRH hN2 hGRH hprimitive hne hinv
+      heven hxpos
   have herr := primitiveReciprocalEvenError_lt_neg_4_5 hx
   unfold Analysis.primitiveReciprocalEvenMainError at herr
   rw [hraw]
@@ -62,7 +62,7 @@ theorem reciprocalResidues01_even_lt_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
 /-! ### Fixed-`A`, `k → ∞` contour boundary limit -/
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For an even primitive nonprincipal character under GRH, `x ≥ 64`, and
 `A ≥ 2`, the fixed-left-edge reciprocal expression satisfies the displayed non-strict
 bound with remainder `-4/5`. Split the residue ledger, complete the zero-mass square,
@@ -83,7 +83,7 @@ theorem reciprocalSum_even_left_le_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ 
   have hev :
     ∀ᶠ k : ℕ in Filter.atTop,
       ((-Complex.I / (2 * (Real.pi : ℂ))) *
-            AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral
+            AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral
               (dirichletReciprocalContourKernel x χ)
               (primitiveHeightSeqLowerCorner hN2 hGRH hprimitive hne hinv A k)
               (primitiveHeightSeqUpperCorner hN2 hGRH hprimitive hne hinv k)).re ≤
@@ -163,7 +163,7 @@ theorem reciprocalSum_even_left_le_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ 
   exact hlimit
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- The reciprocal weighted-sum upper bound with remainder `-4/5` for an even primitive
 nonprincipal character under GRH and `x ≥ 64`.
 Send the left edge to minus infinity in the stronger fixed-edge estimate, using vanishing

@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleDualSigns
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.NonnegativeStripLimits
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.NonnegativeStripLimits
 public import PseudoPrime.LLS.PaperStatements.MellinKernelGammaPositiveScale
 
 /-! # Gamma contour for the refined sixth-pole kernel -/
@@ -30,8 +30,8 @@ theorem refined_gamma_integrand_differentiable {q : ℕ} [NeZero q] (χ : Dirich
   have hpos : 0 < (z + 1 / 2).re := by
     rw [hh, Complex.add_re, Complex.ofReal_re]
     linarith only [hz]
-  have ha := AnalyticNumberTheory.DirichletLFunction.analyticAt_gammaFactor_of_re_pos χ hpos
-  have hn := AnalyticNumberTheory.DirichletLFunction.gammaFactor_ne_zero_of_re_pos χ hpos
+  have ha := AnalyticNumberTheory.DirichletL.analyticAt_gammaFactor_of_re_pos χ hpos
+  have hn := AnalyticNumberTheory.DirichletL.gammaFactor_ne_zero_of_re_pos χ hpos
   have hg : DifferentiableAt ℂ (fun s : ℂ ↦ logDeriv χ.gammaFactor (s + 1 / 2)) z :=
     (ha.deriv.div ha hn).differentiableAt.comp z (differentiableAt_id.add_const _)
   have hden : z + (27 / 25 : ℂ) ≠ 0 := by
@@ -109,13 +109,13 @@ theorem refined_gamma_shift_of_horizontal {q : ℕ} [NeZero q] (χ : DirichletCh
     simpa only [refinedGammaIntegrand, mul_comm Complex.I] using
       (refined_gamma_line_integrable χ (c := 9 / 16) hx (by norm_num only) (by norm_num only))
   have ht :=
-    AnalyticNumberTheory.RectangleGeometry.tendsto_boundaryIntegral (K := refinedGammaIntegrand χ x)
-      (a := 0) (b := 9 / 16) (fun n : ℕ ↦ (n : ℝ)) tendsto_natCast_atTop_atTop hbottom htop hi0 hi1
+    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral (K := refinedGammaIntegrand χ x) (a :=
+      0) (b := 9 / 16) (fun n : ℕ ↦ (n : ℝ)) tendsto_natCast_atTop_atTop hbottom htop hi0 hi1
   have hz (n : ℕ) :
-    AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral (refinedGammaIntegrand χ x)
+    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral (refinedGammaIntegrand χ x)
         ((0 : ℂ) - n * Complex.I) (((9 / 16 : ℝ) : ℂ) + n * Complex.I) =
       0 := by
-    apply AnalyticNumberTheory.RectangleGeometry.boundaryIntegral_zero_of_holomorphic
+    apply AnalyticNumberTheory.Rectangles.boundaryIntegral_zero_of_holomorphic
     intro s hs
     have hr := hs.1
     change s.re ∈ Set.uIcc _ _ at hr
@@ -234,12 +234,11 @@ theorem refined_reflected_gamma_line_integrable {q : ℕ} [NeZero q] (χ : Diric
     norm_num only
   have hσ : 0 < 1 / 2 - c := by linarith only [hc']
   have hσ2 : 1 / 2 - c ≤ 2 := by linarith only [hc]
-  obtain ⟨A, hA, hb⟩ := AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_vertical_log χ hσ hσ2
+  obtain ⟨A, hA, hb⟩ := AnalyticNumberTheory.DirichletL.gammaLogDeriv_vertical_log χ hσ hσ2
   have hF :
     Continuous
       (fun t : ℝ ↦ logDeriv χ.gammaFactor (((1 / 2 - c : ℝ) : ℂ) + Complex.I * (-t : ℝ))) :=
-    (AnalyticNumberTheory.DirichletLFunction.continuous_gammaLogDeriv_vertical χ hσ).comp
-      continuous_neg
+    (AnalyticNumberTheory.DirichletL.continuous_gammaLogDeriv_vertical χ hσ).comp continuous_neg
   have he (t : ℝ) :
     (1 / 2 : ℂ) - ((c : ℂ) + Complex.I * t) = (((1 / 2 - c : ℝ) : ℂ) + Complex.I * (-t : ℝ)) := by
     push_cast; ring
@@ -310,7 +309,7 @@ theorem refined_reflected_gamma_horizontal {q : ℕ} [NeZero q] (χ : DirichletC
       Complex.I_re, Complex.I_im, mul_zero, mul_one, add_zero, zero_add, Complex.div_ofNat_im,
       Complex.one_im, zero_div, zero_sub]
   have hg :=
-    AnalyticNumberTheory.DirichletLFunction.norm_logDeriv_gammaFactor_le_log χ hsr
+    AnalyticNumberTheory.DirichletL.norm_logDeriv_gammaFactor_le_log χ hsr
       (by
         rw [hsi, abs_neg, heabs]; exact ht n)
   rw [hsi, abs_neg, heabs] at hg
@@ -343,8 +342,8 @@ theorem refined_reflected_gamma_differentiable {q : ℕ} [NeZero q] (χ : Dirich
   have hpos : 0 < ((1 / 2 : ℂ) - z).re := by
     rw [hh, Complex.sub_re, Complex.ofReal_re]
     linarith only [hz']
-  have ha := AnalyticNumberTheory.DirichletLFunction.analyticAt_gammaFactor_of_re_pos χ hpos
-  have hn := AnalyticNumberTheory.DirichletLFunction.gammaFactor_ne_zero_of_re_pos χ hpos
+  have ha := AnalyticNumberTheory.DirichletL.analyticAt_gammaFactor_of_re_pos χ hpos
+  have hn := AnalyticNumberTheory.DirichletL.gammaFactor_ne_zero_of_re_pos χ hpos
   have hg : DifferentiableAt ℂ (fun s : ℂ ↦ logDeriv χ.gammaFactor (1 / 2 - s)) z :=
     (ha.deriv.div ha hn).differentiableAt.comp z
       (differentiableAt_const _ |>.sub differentiableAt_id)
@@ -393,7 +392,7 @@ theorem refined_reflected_gamma_shift {q : ℕ} [NeZero q] (χ : DirichletCharac
   have htop := refined_reflected_gamma_horizontal χ hx 1 (Or.inl rfl)
   have hbot := refined_reflected_gamma_horizontal χ hx (-1) (Or.inr rfl)
   have ht :=
-    AnalyticNumberTheory.RectangleGeometry.tendsto_boundaryIntegral (K :=
+    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral (K :=
       refinedReflectedGammaIntegrand χ x) (a := -(9 / 16 : ℝ)) (b := 0) T
       (Filter.tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
       (by
@@ -402,11 +401,10 @@ theorem refined_reflected_gamma_shift {q : ℕ} [NeZero q] (χ : DirichletCharac
       (by simpa only [T, refinedReflectedGammaIntegrand, one_mul, mul_assoc] using htop)
       (by simpa only [Complex.ofReal_neg] using hi0) hi1
   have hz (n : ℕ) :
-    AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral
-        (refinedReflectedGammaIntegrand χ x) (((-(9 / 16 : ℝ)) : ℂ) - T n * Complex.I)
-        ((0 : ℂ) + T n * Complex.I) =
+    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral (refinedReflectedGammaIntegrand χ x)
+        (((-(9 / 16 : ℝ)) : ℂ) - T n * Complex.I) ((0 : ℂ) + T n * Complex.I) =
       0 := by
-    apply AnalyticNumberTheory.RectangleGeometry.boundaryIntegral_zero_of_holomorphic
+    apply AnalyticNumberTheory.Rectangles.boundaryIntegral_zero_of_holomorphic
     intro z hz
     have hr := hz.1
     change z.re ∈ Set.uIcc _ _ at hr
@@ -505,7 +503,7 @@ theorem refined_central_gamma_pair_eq {q : ℕ} [NeZero q] (χ : DirichletCharac
         (((1 / (2 * Real.pi) : ℝ) : ℂ) *
           (∫ t : ℝ, refinedGammaIntegrand χ x ((0 : ℂ) + t * Complex.I))) =
       refinedCentralGammaPair χ x := by
-  have heinv : χ⁻¹.Even := AnalyticNumberTheory.DirichletLFunction.character_even_inv_iff.mpr he
+  have heinv : χ⁻¹.Even := AnalyticNumberTheory.DirichletL.character_even_inv_iff.mpr he
   have hγ : χ⁻¹.gammaFactor = χ.gammaFactor := by
     funext z
     rw [heinv.gammaFactor_def, he.gammaFactor_def]
@@ -615,8 +613,8 @@ theorem refined_even_gamma_real_digamma {q : ℕ} (χ : DirichletCharacter ℂ q
     norm_num only
   have hhalf : ∀ m : ℕ, (Complex.I * (t : ℂ) + 1 / 2) / 2 ≠ -(m : ℂ) := by
     simpa only [Complex.ofReal_zero, add_zero] using
-      (AnalyticNumberTheory.DirichletLFunction.half_add_ne_neg_nat_of_re_pos hpos (a := 0) le_rfl)
-  rw [AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_even_eq_digamma he hhalf]
+      (AnalyticNumberTheory.DirichletL.half_add_ne_neg_nat_of_re_pos hpos (a := 0) le_rfl)
+  rw [AnalyticNumberTheory.DirichletL.gammaLogDeriv_even_eq_digamma he hhalf]
   have harg :
     (Complex.I * (t : ℂ) + 1 / 2) / 2 = (((1 / 4 : ℝ) : ℂ) + Complex.I * (t / 2 : ℝ)) := by
     push_cast; ring

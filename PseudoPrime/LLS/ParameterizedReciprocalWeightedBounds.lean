@@ -7,9 +7,9 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PrimitiveReciprocalWeightedBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveMultiplicityBridge
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveResidueClosedForms
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveEvenResidueClosedForm
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveMultiplicityBridge
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveResidueClosedForms
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveEvenResidueClosedForm
 public import PseudoPrime.Analysis.PrimitiveReciprocalMainErrorBounds
 
 /-! # Reciprocal weighted bounds with a parameterized main error
@@ -22,7 +22,7 @@ only x greater than one, and impose no fixed numerical cutoff.
 
 namespace PseudoPrime.LLS
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For x greater than one and the applicable parity main error bounded by e,
 the zero and one residues obey the displayed conductor and zero-mass bound.
 Apply the exact odd or even closed form. This isolates the numerical error
@@ -57,28 +57,25 @@ theorem primitiveRecipLedger_le_of_parity_errors_GRH {N : ℕ} [NeZero N] (hN2 :
     (hprimitive : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {e : ℝ} (hx : 1 < x)
     (ho : χ.Odd → Analysis.primitiveReciprocalOddMainError x ≤ e)
     (he : χ.Even → Analysis.primitiveReciprocalEvenMainError x ≤ e) {z w : ℂ}
-    (h0 :
-      (0 : ℂ) ∈ AnalyticNumberTheory.DirichletLFunction.LFunctionSingularitiesInRectangle χ hne z w)
-    (h1 :
-      (1 : ℂ) ∈
-        AnalyticNumberTheory.DirichletLFunction.LFunctionSingularitiesInRectangle χ hne z w) :
-    (∑ s ∈ AnalyticNumberTheory.DirichletLFunction.LFunctionSingularitiesInRectangle χ hne z w,
-          AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x s).re ≤
+    (h0 : (0 : ℂ) ∈ AnalyticNumberTheory.DirichletL.LFunctionSingularitiesInRectangle χ hne z w)
+    (h1 : (1 : ℂ) ∈ AnalyticNumberTheory.DirichletL.LFunctionSingularitiesInRectangle χ hne z w) :
+    (∑ s ∈ AnalyticNumberTheory.DirichletL.LFunctionSingularitiesInRectangle χ hne z w,
+          AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x s).re ≤
       (1 / 2) * (1 - 1 / x) * (Real.log N - Real.log Real.pi) + e -
-        (1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| := by
+        (1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| := by
   have hxpos : (0 : ℝ) < x := by linarith only [hx]
-  rw [AnalyticNumberTheory.DirichletLFunction.splitReciprocalSingularitySum x hne h1 h0]
+  rw [AnalyticNumberTheory.DirichletL.splitReciprocalSingularitySum x hne h1 h0]
   have h01 := primitiveRecipOrigin_le_of_parity_errors_GRH hN2 hGRH hprimitive hne hinv hx ho he
   have hzeros :=
-    AnalyticNumberTheory.DirichletLFunction.reciprocal_erasedResidues_re_le_GRH hN2 hGRH hprimitive
-      hne hinv hxpos (z := z) (w := w)
+    AnalyticNumberTheory.DirichletL.reciprocal_erasedResidues_re_le_GRH hN2 hGRH hprimitive hne hinv
+      hxpos (z := z) (w := w)
   have hsqrtx_pos : (0 : ℝ) < Real.sqrt x := Real.sqrt_pos.mpr hxpos
   have hsqrt_sq : Real.sqrt x ^ 2 = x := Real.sq_sqrt hxpos.le
   have hinv_sqrt_sq : (1 / Real.sqrt x) ^ 2 = 1 / x := by rw [div_pow, one_pow, hsqrt_sq]
   have hbcoeff :
-    -(1 + 1 / x) * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| +
-        2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| / Real.sqrt x =
-      -(1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| := by
+    -(1 + 1 / x) * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| +
+        2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| / Real.sqrt x =
+      -(1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| := by
     have hsqrtx_ne : Real.sqrt x ≠ 0 := hsqrtx_pos.ne'
     have hexpand : (1 - 1 / Real.sqrt x) ^ 2 = 1 - 2 / Real.sqrt x + 1 / x := by
       rw [sub_sq, one_pow, hinv_sqrt_sq]
@@ -89,34 +86,32 @@ theorem primitiveRecipLedger_le_of_parity_errors_GRH {N : ℕ} [NeZero N] (hN2 :
   have herased_re :
     (∑
           ρ ∈
-            ((AnalyticNumberTheory.DirichletLFunction.LFunctionSingularitiesInRectangle χ hne z
-                      w).erase
+            ((AnalyticNumberTheory.DirichletL.LFunctionSingularitiesInRectangle χ hne z w).erase
                   1).erase
               0,
-          AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x ρ).re ≤
-      2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| / Real.sqrt x :=
+          AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x ρ).re ≤
+      2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| / Real.sqrt x :=
     hzeros
   rw [Complex.add_re, Complex.add_re]
   calc
-    (AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x 1).re +
-          (AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x 0).re +
+    (AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x 1).re +
+          (AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x 0).re +
           (∑
               ρ ∈
-                ((AnalyticNumberTheory.DirichletLFunction.LFunctionSingularitiesInRectangle χ hne z
-                          w).erase
+                ((AnalyticNumberTheory.DirichletL.LFunctionSingularitiesInRectangle χ hne z w).erase
                       1).erase
                   0,
-              AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x ρ).re ≤
+              AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x ρ).re ≤
         ((1 / 2) * (1 - 1 / x) * (Real.log N - Real.log Real.pi) -
-              (1 + 1 / x) * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| +
+              (1 + 1 / x) * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| +
             e) +
-          2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| / Real.sqrt x :=
+          2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| / Real.sqrt x :=
       by
       have h01' :
-        (AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x 1).re +
-            (AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x 0).re ≤
+        (AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x 1).re +
+            (AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x 0).re ≤
           (1 / 2) * (1 - 1 / x) * (Real.log N - Real.log Real.pi) -
-              (1 + 1 / x) * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| +
+              (1 + 1 / x) * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| +
             e := by
         rw [add_comm]
         rw [← Complex.add_re]
@@ -124,11 +119,11 @@ theorem primitiveRecipLedger_le_of_parity_errors_GRH {N : ℕ} [NeZero N] (hN2 :
       exact add_le_add h01' herased_re
     _ =
         (1 / 2) * (1 - 1 / x) * (Real.log N - Real.log Real.pi) + e -
-          (1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| :=
+          (1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| :=
       by linear_combination hbcoeff
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For x greater than one, A at least two and the applicable parity error at most e,
 the reciprocal weighted sum minus its left edge has the displayed upper bound.
 Pass the finite-ledger inequality through the common-height contour limit.
@@ -151,7 +146,7 @@ theorem reciprocalWeighted_left_parityErrors_GRH {N : ℕ} [NeZero N] (hN2 : 2 �
   have hev :
     ∀ᶠ k : ℕ in Filter.atTop,
       ((-Complex.I / (2 * (Real.pi : ℂ))) *
-            AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral
+            AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral
               (dirichletReciprocalContourKernel x χ)
               (primitiveHeightSeqLowerCorner hN2 hGRH hprimitive hne hinv A k)
               (primitiveHeightSeqUpperCorner hN2 hGRH hprimitive hne hinv k)).re ≤
@@ -187,7 +182,7 @@ theorem reciprocalWeighted_left_parityErrors_GRH {N : ℕ} [NeZero N] (hN2 : 2 �
   exact hlimit
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For x greater than one and the applicable parity main error at most e,
 a primitive nonprincipal character under GRH satisfies the raw reciprocal bound.
 Remove the left edge by its limit as A tends to infinity. This is the
@@ -228,7 +223,7 @@ theorem primitiveReciprocalRaw_of_parity_mainErrors {N : ℕ} [NeZero N] (hN2 : 
     exact reciprocalWeighted_left_parityErrors_GRH hN2 hGRH hprimitive hne hinv hx ho he A hA
   exact le_of_tendsto htendScaled hev
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For x greater than one and both parity main errors bounded by e,
 the zero and one residues obey the displayed conductor and zero-mass bound.
 Apply the exact odd or even closed form. This isolates the numerical error
@@ -254,21 +249,18 @@ theorem primitiveReciprocalLedger_le_of_mainErrors {N : ℕ} [NeZero N] (hN2 : 2
     (hprimitive : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {e : ℝ} (hx : 1 < x)
     (ho : Analysis.primitiveReciprocalOddMainError x ≤ e)
     (he : Analysis.primitiveReciprocalEvenMainError x ≤ e) {z w : ℂ}
-    (h0 :
-      (0 : ℂ) ∈ AnalyticNumberTheory.DirichletLFunction.LFunctionSingularitiesInRectangle χ hne z w)
-    (h1 :
-      (1 : ℂ) ∈
-        AnalyticNumberTheory.DirichletLFunction.LFunctionSingularitiesInRectangle χ hne z w) :
-    (∑ s ∈ AnalyticNumberTheory.DirichletLFunction.LFunctionSingularitiesInRectangle χ hne z w,
-          AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x s).re ≤
+    (h0 : (0 : ℂ) ∈ AnalyticNumberTheory.DirichletL.LFunctionSingularitiesInRectangle χ hne z w)
+    (h1 : (1 : ℂ) ∈ AnalyticNumberTheory.DirichletL.LFunctionSingularitiesInRectangle χ hne z w) :
+    (∑ s ∈ AnalyticNumberTheory.DirichletL.LFunctionSingularitiesInRectangle χ hne z w,
+          AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x s).re ≤
       (1 / 2) * (1 - 1 / x) * (Real.log N - Real.log Real.pi) + e -
-        (1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| := by
+        (1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| := by
   exact
     primitiveRecipLedger_le_of_parity_errors_GRH hN2 hGRH hprimitive hne hinv hx (fun _ ↦ ho)
       (fun _ ↦ he) h0 h1
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For x greater than one, A at least two and both parity errors at most e,
 the reciprocal weighted sum minus its left edge has the displayed upper bound.
 Pass the finite-ledger inequality through the common-height contour limit.
@@ -290,7 +282,7 @@ theorem reciprocalWeighted_left_mainErrors_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤
       (fun _ ↦ he) A hA
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For x greater than one and both parity main errors at most e,
 a primitive nonprincipal character under GRH satisfies the raw reciprocal bound.
 Remove the left edge by its limit as A tends to infinity. This is the
@@ -308,7 +300,7 @@ theorem primitiveReciprocalRaw_of_mainErrors {N : ℕ} [NeZero N] (hN2 : 2 ≤ N
       (fun _ ↦ he)
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For an even primitive nonprincipal character under GRH and x greater
 than one, any upper bound e for the even reciprocal main error gives the
 raw weighted-sum bound. Select the even branch; the odd guard is vacuous.

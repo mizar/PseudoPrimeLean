@@ -9,7 +9,7 @@ module
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.FunctionalEquation
 public import Mathlib.Analysis.Calculus.LogDeriv
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.BacklundDigamma
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorLogDeriv
+import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorLogDeriv
 import PseudoPrime.AnalyticNumberTheory.Gamma.Conjugation
 
 /-! # Reflected gamma-factor logarithmic derivative -/
@@ -47,11 +47,11 @@ theorem backlund_gamma_logDeriv_im {T u : ℝ} (hT : 0 < T) (hu : u ∈ Set.Icc 
     push_cast
     ring
   have hs :=
-    AnalyticNumberTheory.DirichletLFunction.logDeriv_Gammaℝ_of_half_ne_neg_nat (s := s)
-      (AnalyticNumberTheory.DirichletLFunction.half_ne_neg_nat_of_im_ne_zero hsi)
+    AnalyticNumberTheory.DirichletL.logDeriv_Gammaℝ_of_half_ne_neg_nat (s := s)
+      (AnalyticNumberTheory.DirichletL.half_ne_neg_nat_of_im_ne_zero hsi)
   have ht :=
-    AnalyticNumberTheory.DirichletLFunction.logDeriv_Gammaℝ_of_half_ne_neg_nat (s := t)
-      (AnalyticNumberTheory.DirichletLFunction.half_ne_neg_nat_of_im_ne_zero hti)
+    AnalyticNumberTheory.DirichletL.logDeriv_Gammaℝ_of_half_ne_neg_nat (s := t)
+      (AnalyticNumberTheory.DirichletL.half_ne_neg_nat_of_im_ne_zero hti)
   change |(logDeriv Complex.Gammaℝ s + logDeriv Complex.Gammaℝ t).im| ≤ 1 / T
   rw [hs, ht, hA, hB, AnalyticNumberTheory.Gamma.digamma_conj, ← Complex.ofReal_log Real.pi_pos.le]
   simp only [Complex.add_im, Complex.div_ofNat_im, Complex.neg_im, Complex.ofReal_im, zero_div,

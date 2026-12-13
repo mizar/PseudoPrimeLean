@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.TwoPoleGammaZeroMass
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.TwoPoleGammaZeroMass
 public import PseudoPrime.LLS.PaperStatements.GammaSharpVariableScaleBounds
 
 /-! # Two-pole Gamma zero bounds in the arithmetic explicit formula -/
@@ -15,7 +15,7 @@ public import PseudoPrime.LLS.PaperStatements.GammaSharpVariableScaleBounds
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Under primitive nonprincipal GRH, the Gamma zero-term norm equals the nonnegative
  zero multiplicity times the actual Gamma norm. Identify its critical-line argument.
  This transfers any certified prefix mass bound to the kernel terms. -/
@@ -47,7 +47,7 @@ theorem norm_gamma_kernelZeroTerm_eq_twoPole {m : ℕ} [NeZero m] {χ : Dirichle
     change ‖(D : ℂ) * Complex.Gamma (Complex.I * ρ.im + 1 / 2)‖ = _
     rw [he, norm_mul, Complex.norm_intCast, abs_of_nonneg hDn]
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal GRH data at any positive scale, bound the actual
 oscillating Gamma zero sum by the signed two-pole mass with retained Euler prefixes.
 Use absolute convergence and identify the critical-line kernel norm. This connects
@@ -66,7 +66,7 @@ theorem norm_gamma_oscillatingZeroSum_le_twoPole {m : ℕ} [NeZero m] (hm : 2 �
   rw [tsum_congr he] at hn
   exact hn.trans (gammaNormMass_twoPole_rational_RH hm (hGRH m χ hp) hp hne hinv A B).2
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Under GRH with primitive conductor between three and an ambient modulus at
 least 20000, bound the Gamma arithmetic sum at scales at least one. Combine the
 two-pole zero bound with the existing explicit remainder, retaining both Euler
@@ -137,7 +137,7 @@ theorem norm_gamma_primitive_remainder_le_from_eight {q : ℕ} [NeZero q] {χ : 
   have hn2 := norm_add_le ((S - (P - Z + J)) + P) J
   linarith only [hr, hP, hJ, hn1, hn2]
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal GRH data of modulus at least eight, the two-pole
 Gamma arithmetic bound holds at every scale at least one, with both Euler prefix
 savings retained. Combine the oscillating zero bound with the same-modulus

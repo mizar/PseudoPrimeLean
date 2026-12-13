@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PaperStatements.MellinKernelZeros
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LocalZeroCount
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.LocalZeroCount
 public import PseudoPrime.Analysis.QuadraticDecaySeries
 
 /-!
@@ -91,7 +91,7 @@ theorem exists_zeroSum_heightBins_RH (K : MellinKernel) :
                         (Real.log q + 2 * A * (Real.log (4 + |(k : ℝ)|) + 1)) := by
   classical
   obtain ⟨C, hC, hbC⟩ := exists_vertical_decay_bound K
-  obtain ⟨A, hA, hbA⟩ := AnalyticNumberTheory.DirichletLFunction.uniform_localMultiplicity_bound_RH
+  obtain ⟨A, hA, hbA⟩ := AnalyticNumberTheory.DirichletL.uniform_localMultiplicity_bound_RH
   refine ⟨C, A, hC, hA, ?_⟩
   intro q _ hq χ hRH hp hne hinv S
   have he :=

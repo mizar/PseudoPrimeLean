@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.LLS.GammaMixedEulerCells
 
-public import PseudoPrime.Analysis.GammaDyadicAnchorBounds
+public import PseudoPrime.AnalyticNumberTheory.Gamma.DyadicAnchorBounds
 
 /-! # Scale-parametric cells and adaptive prime-row factories -/
 
@@ -29,7 +29,7 @@ by the adaptive anchor bounds and outer rounding. Output: a compact computed row
 Role: reuse the same local-row checker for arbitrary kernel scales. -/
 def gammaAdaptiveProfileRow (c : GammaLocalCellData) (p : ℕ) : GammaLocalPrimeRow :=
   let r := gammaProfileEnvelopeRow c p
-  let E := Analysis.gammaAdaptiveEulerUpper p
+  let E := AnalyticNumberTheory.Gamma.gammaAdaptiveEulerUpper p
   let C := gammaCellGridCeil (E + max r.rampUpper 0 / c.rootLo)
   { r with
     eulerUpper := E

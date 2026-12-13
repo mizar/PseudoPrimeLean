@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.AnalyticNumberTheory.Gamma.SignedEulerSeries
 public import PseudoPrime.LLS.ExponentialRampSummation
 public import PseudoPrime.LLS.GammaVariableScaleLocalBounds
 public import PseudoPrime.LLS.GammaVariableJacobiComparison
@@ -28,8 +29,8 @@ theorem gamma_jacobi_square_dyadic_variable_scale {n : ℕ} {hn : Odd n} {hns : 
     (hS : S ⊆ n.primeFactors) (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ)
     (K2 : Finset ℕ) {x : ℝ} (hx : 1 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2 x ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2 x ≤
       gammaVariableSquareMass x * Real.log (4 * (n : ℝ)) + gammaVariableDyadicAllowance x := by
   have hd := gamma_jacobi_modulus_squarefree_data bridge
   have hf : 0 < (NumberTheory.complexQuadraticCharacter n hn).conductor :=
@@ -45,7 +46,7 @@ theorem gamma_jacobi_square_dyadic_variable_scale {n : ℕ} {hn : Odd n} {hns : 
       gamma_actual_odd_square_absorbed_variable hnf hn hf bridge.squareFactor_odd.pos S hS
         bridge.character hχ K hx
     have ht :
-      Analysis.gammaActualPrimeLocalCost bridge.character 2 K2 x -
+      AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2 x -
           gammaVariableSquareMass x * Real.log 4 ≤
         gammaVariableDyadicAllowance x := by
       rcases htwo with h2 | h2
@@ -83,9 +84,9 @@ theorem gamma_jacobi_joint_local_variable_scale {n : ℕ} {hn : Odd n} {hns : ¬
     (hRχ : ∀ p ∈ R, bridge.character p = 0) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x : ℝ}
     (hx : 1 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2 x +
-        (∑ p ∈ R, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2 x +
+        (∑ p ∈ R, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
       gammaVariableSquareMass x * Real.log (4 * (n : ℝ)) + gammaVariableDyadicAllowance x +
         gammaRamifiedDualParameter x * Real.log n +
         ∑ p ∈ gammaRamifiedDualPrimeSet x,
@@ -105,7 +106,7 @@ theorem gamma_jacobi_all_local_variable_scale {n : ℕ} {hn : Odd n} {hns : ¬Is
     (hx : 1 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ (4 * n).primeFactors,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
       gammaVariableSquareMass x * Real.log (4 * (n : ℝ)) + gammaVariableDyadicAllowance x +
         gammaRamifiedDualParameter x * Real.log n +
         ∑ p ∈ gammaRamifiedDualPrimeSet x,
@@ -121,9 +122,11 @@ theorem gamma_jacobi_all_local_variable_scale {n : ℕ} {hn : Odd n} {hns : ¬Is
     gamma_actual_quadratic_local_sum_le_classified hn bridge.character bridge.character_quadratic K
       (by linarith only [hx])
   change
-    (∑ p ∈ n.primeFactors, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
-      (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) +
-        ∑ p ∈ R, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x at hc
+    (∑ p ∈ n.primeFactors,
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
+      (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
+        ∑ p ∈ R,
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x at hc
   rw [gamma_ambient_four_factor_sum_eq hn]
   linarith only [hj, hc]
 
@@ -139,8 +142,8 @@ noncomputable def gammaVariableScaleArithmeticBudget (n q : ℕ) (x b : ℝ) : �
         (AnalyticNumberTheory.Gamma.gammaResolventCoefficients.map
             (fun ab ↦
               (ab.2 : ℝ) * (logDeriv Complex.Gammaℝ (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
-        (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-      2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+        (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+      2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
     ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
     43 * x ^ (-9 / 16 : ℝ)
 
@@ -166,7 +169,7 @@ theorem gammaJacobi_noNeg_variableScale_GRH {n : ℕ} {hn : Odd n} {hns : ¬IsSq
       (fun p hp hodd hpb ↦ hno p hp hodd (hpb.trans hbX)) x
   have hu :=
     gamma_jacobi_all_local_variable_scale bridge
-      (AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b) (by linarith only [hx])
+      (AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b) (by linarith only [hx])
   have hC :=
     Analysis.gammaNegativeConductorTerm_nonpos
       (Real.log_natCast_nonneg (NumberTheory.complexQuadraticCharacter n hn).conductor)
@@ -232,9 +235,10 @@ theorem gamma_joint_prefix_le_variable_scale_budget {n : ℕ} (hn : Odd n) (hns 
     gammaJointPrefixLocalBudget (NumberTheory.complexQuadraticCharacter n hn) b x ≤
       gammaVariableSquareMass x * (L + 7 / 5) + gammaVariableDyadicAllowance x +
           gammaScaleSignedDualBudget L x -
-        2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) := by
+        2 *
+          (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) := by
   obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData hn.pos hn hns
-  let K := AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b
+  let K := AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b
   have hl := gamma_jacobi_all_local_variable_scale bridge K hx
   have he : bridge.character = (NumberTheory.complexQuadraticCharacter n hn).primitiveCharacter :=
     bridge.character_eq
@@ -262,7 +266,7 @@ theorem gamma_joint_prefix_le_of_variable_scale_credit {n : ℕ} (hn : Odd n) (h
               gammaVariableDyadicAllowance x +
               D) /
             2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : gammaScaleSignedDualBudget L x ≤ D) :
     gammaJointPrefixLocalBudget (NumberTheory.complexQuadraticCharacter n hn) b x ≤
       (11783423 / 25000000 : ℝ) * (L + 7 / 5) - 2 * C := by
@@ -282,7 +286,7 @@ theorem gamma_common_margin_pos_of_variable_polynomial {n Q : ℕ} (hn : Odd n) 
               gammaVariableDyadicAllowance x +
               D) /
             2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : gammaScaleSignedDualBudget L x ≤ D)
     (hpoly : GammaPairedPolynomialCondition (L + 7 / 5) x C) :
     0 <
@@ -330,7 +334,7 @@ theorem gamma_no_variable_scale_polynomial_45_800 (hRH : RiemannHypothesis) {b C
               gammaVariableDyadicAllowance 800 +
               D) /
             2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : gammaScaleSignedDualBudget 45 800 ≤ D) :
     ¬GammaPairedPolynomialCondition (45 + 7 / 5) 800 C := by
   have hd0 : 0 ≤ gammaScaleSignedDualBudget 45 800 := by
@@ -348,8 +352,8 @@ theorem gamma_no_variable_scale_polynomial_45_800 (hRH : RiemannHypothesis) {b C
       (hd0.trans hdual)
   have hP :=
     Summable.sum_le_tsum (Finset.Ioc 0 ⌊b⌋₊)
-      (fun k _ ↦ Analysis.gammaResolventMangoldtWeight_nonneg k)
-      Analysis.summable_gammaResolventMangoldtWeight
+      (fun k _ ↦ AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight_nonneg k)
+      AnalyticNumberTheory.Gamma.summable_gammaResolventMangoldtWeight
   have he := gamma_principal_euler_lt_precise hRH
   have hC : C ≤ (123901 / 10000 : ℝ) := by linarith only [hcredit, hextra, hP, he]
   rw [show (45 + 7 / 5 : ℝ) = 232 / 5 by norm_num only]

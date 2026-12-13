@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaMixedEulerBounds
+public import PseudoPrime.AnalyticNumberTheory.Gamma.MixedEulerBounds
 
 public import PseudoPrime.LLS.GammaEnvelopePrimeRows
 
@@ -34,11 +34,12 @@ Output: finite row data. Role: compute compact certificates without long row pay
 def gammaProfileEnvelopeRow (c : GammaLocalCellData) (p : ℕ) : GammaLocalPrimeRow :=
   let N := Nat.log p ⌈(99 / 40 : ℚ) * c.hi⌉₊
   let R := gammaCellGridCeil (gammaSignedRampPrefixUpper p N c.lo c.hi 20)
-  let C := gammaCellGridCeil (Analysis.gammaMixedEulerUpper p + max R 0 / c.rootLo)
+  let C :=
+    gammaCellGridCeil (AnalyticNumberTheory.Gamma.gammaMixedEulerUpper p + max R 0 / c.rootLo)
   { prime := p, logScale := Nat.log2 p + 1, logTerms := 20, logLower := 0,
     logUpper := gammaCellGridCeil (Analysis.rationalLogUpper p (Nat.log2 p + 1) 20),
-    ratios := Analysis.gammaMixedEulerRatios p, powers := N, expTerms := 20,
-    eulerUpper := Analysis.gammaMixedEulerUpper p, rampUpper := R, costUpper := C,
+    ratios := AnalyticNumberTheory.Gamma.gammaMixedEulerRatios p, powers := N, expTerms := 20,
+    eulerUpper := AnalyticNumberTheory.Gamma.gammaMixedEulerUpper p, rampUpper := R, costUpper := C,
     excessUpper := gammaCellGridCeil (max (C - c.theta / c.rootHi) 0) }
 
 /-- Claim: the profile cell [300,310] satisfies all sign and root conditions.

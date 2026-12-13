@@ -6,10 +6,11 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Analysis.RampPowerCount
 public import PseudoPrime.Analysis.GammaSquareConductorGap
 public import PseudoPrime.Analysis.RealLog
-
 public import PseudoPrime.Analysis.GammaExpRationalBounds
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! # Uniform large-scale ramified dyadic tail bounds -/
 

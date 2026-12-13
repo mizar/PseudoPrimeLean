@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenMangoldt
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.VaughanMean
+import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.VaughanMean
 
 /-! # The primitive conductor mean for Larsen's sieve -/
 
@@ -40,8 +40,7 @@ private theorem mean_of_subfamily {S : Finset ℕ} (P : (q : ℕ) → Finset (Di
     (y' : (q : ℕ) → DirichletCharacter ℂ q → ℝ) (h : ∀ q ∈ S, ∀ χ ∈ P q, y' q χ = y q χ) :
     (∑ q ∈ S, (∑ χ ∈ P q, ‖Arithmetic.characterMangoldtSum (y q χ) χ‖) / (q.totient : ℝ)) ≤
       ∑ q ∈ S,
-        (∑ χ ∈ DirichletLFunction.LogFreeDensity.primitiveCharacters q,
-            ‖Arithmetic.characterMangoldtSum (y' q χ) χ‖) /
+        (∑ χ ∈ LogFreeDensity.primitiveCharacters q, ‖Arithmetic.characterMangoldtSum (y' q χ) χ‖) /
           (q.totient : ℝ) := by
   classical
   refine Finset.sum_le_sum fun q hq ↦ div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
@@ -73,8 +72,8 @@ private theorem low_conductor_mean_nat :
               (q : ℝ) ≤ Real.exp ((1 / 524288 : ℝ) * Real.sqrt (Real.log X)) ∧
               ∀
                 e ∈
-                  DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight
-                    (larsenPageCutoff (X : ℝ)) (larsenPageCutoff (X : ℝ))
+                  LogFreeDensity.exceptionalConductorsAtHeight (larsenPageCutoff (X : ℝ))
+                    (larsenPageCutoff (X : ℝ))
                     (1 - (1 / 65536 : ℝ) / Real.log (larsenPageCutoff (X : ℝ))),
                 ¬e ∣ q) →
           (∀ q ∈ S, ∀ χ ∈ P q, χ.IsPrimitive ∧ χ ≠ 1) →
@@ -102,9 +101,7 @@ bounds at `exp (sqrt (log X) / 524288)` and absorb the factor from their sum. -/
 public theorem larsen_primitive_conductor_mean :
     ∀ᶠ X : ℕ in Filter.atTop,
       let T := larsenPageCutoff (X : ℝ)
-      let E :=
-        DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-          (1 - (1 / 65536 : ℝ) / Real.log T)
+      let E := LogFreeDensity.exceptionalConductorsAtHeight T T (1 - (1 / 65536 : ℝ) / Real.log T)
       ∀ {Q : ℕ} (S : Finset ℕ) (P : (q : ℕ) → Finset (DirichletCharacter ℂ q)),
         (Q : ℝ) ≤ (X : ℝ) ^ (2 / 5 : ℝ) →
           (∀ q ∈ S, 1 < q ∧ q ≤ Q ∧ ∀ e ∈ E, ¬e ∣ q) →
@@ -120,7 +117,7 @@ public theorem larsen_primitive_conductor_mean :
   have hroot := (Real.tendsto_sqrt_atTop.comp Real.tendsto_log_atTop).comp hcast
   refine
     (low_conductor_mean_nat.and
-          ((DirichletLFunction.LogFreeDensity.vaughan_large_conductor_mean ha).and
+          ((LogFreeDensity.vaughan_large_conductor_mean ha).and
             ((hroot.eventually_ge_atTop 4194304).and (Filter.eventually_ge_atTop (1 : ℕ))))).mono
       ?_
   intro X ⟨hlo, hhi, hrootX, hX⟩ T E Q S P hQ hS hP y hy

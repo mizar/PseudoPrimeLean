@@ -9,8 +9,8 @@ module
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterLogIntegral
 public import PseudoPrime.AnalyticNumberTheory.AGP.ProgressionTheta
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedZeroPole
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FamilyUniformHalfScale
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedZeroPole
+public import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.FamilyUniformHalfScale
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LocalZeroComparison
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroFreeLogSquared
@@ -57,8 +57,7 @@ theorem conductor_four_partial_sum {χ : DirichletCharacter ℂ 4} (hne : χ ≠
   have hperiod (j r : ℕ) : (∑ k ∈ Finset.Icc 1 (r + 4 * j), χ k) = ∑ k ∈ Finset.Icc 1 r, χ k := by
     induction j with
     | zero => rw [Nat.mul_zero, Nat.add_zero]
-    | succ j ih =>
-      rw [Nat.mul_succ, ← Nat.add_assoc, DirichletLFunction.character_sum_periodic hne, ih]
+    | succ j ih => rw [Nat.mul_succ, ← Nat.add_assoc, DirichletL.character_sum_periodic hne, ih]
   have hsum := hperiod (n / 4) (n % 4)
   rw [Nat.mod_add_div] at hsum
   rw [hsum]
@@ -96,13 +95,13 @@ theorem conductor_four_series_tail {χ : DirichletCharacter ℂ 4} (hne : χ ≠
   have hsum : (∑ k ∈ Finset.Icc 1 M, χ k) = 0 := by
     rw [conductor_four_partial_sum hne, hM₄]
     exact ite_eq_right (by decide : ¬(0 = 1 ∨ 0 = 2))
-  rw [DirichletLFunction.L_eq_mul_abelIntegral_of_re_pos (by decide : 1 < 4) hne hs,
-    DirichletLFunction.sum_charCpow_eq_sub_integral (by decide : 1 < 4) hs₀ M, hsum, zero_mul,
-    zero_add, ← mul_sub]
+  rw [DirichletL.L_eq_mul_abelIntegral_of_re_pos (by decide : 1 < 4) hne hs,
+    DirichletL.sum_charCpow_eq_sub_integral (by decide : 1 < 4) hs₀ M, hsum, zero_mul, zero_add, ←
+    mul_sub]
   have hsplit :
     (∫ t in Set.Ioc (1 : ℝ) M, f t) + ∫ t in Set.Ioi (M : ℝ), f t =
       ∫ t in Set.Ioi (1 : ℝ), f t := by
-    have hi := DirichletLFunction.integrableOn_charCpow_partialSum hne hs
+    have hi := DirichletL.integrableOn_charCpow_partialSum hne hs
     rw [←
       MeasureTheory.setIntegral_union Set.Ioc_disjoint_Ioi_same measurableSet_Ioi
         (hi.mono_set (fun _ h ↦ h.1)) (hi.mono_set (Set.Ioi_subset_Ioi hM₁)),
@@ -122,7 +121,7 @@ theorem conductor_four_series_tail {χ : DirichletCharacter ℂ 4} (hne : χ ≠
     have hf : ⌊t⌋₊ = M := (Nat.floor_eq_iff ht₀).mpr ⟨ht.1.le, ht.2⟩
     simp only [f, hf, hsum, mul_zero]
   have hmove : (∫ t in Set.Ioi (M : ℝ), f t) = ∫ t in Set.Ioi A, f t := by
-    have hi := DirichletLFunction.integrableOn_charCpow_partialSum hne hs
+    have hi := DirichletL.integrableOn_charCpow_partialSum hne hs
     rw [← Set.Ioc_union_Ioi_eq_Ioi hMA,
       MeasureTheory.setIntegral_union Set.Ioc_disjoint_Ioi_same measurableSet_Ioi
         (hi.mono_set (fun _ ht ↦ hM₁.trans_lt ht.1)) (hi.mono_set (Set.Ioi_subset_Ioi hA)),
@@ -233,9 +232,9 @@ nonzero in the right-hand rectangle by its two-term Abel approximation. -/
 theorem conductor_four_gap_low {χ : DirichletCharacter ℂ 4} (hne : χ ≠ 1) {ρ : ℂ}
     (hz : χ.completedLFunction ρ = 0) (ht : |ρ.im| ≤ 4) : ρ.re < 15 / 16 := by
   by_contra! hr
-  have h₁ := DirichletLFunction.completedLFunction_zero_re_lt_one hne hz
+  have h₁ := DirichletL.completedLFunction_zero_re_lt_one hne hz
   apply conductor_four_L_ne_zero_low hne hr h₁.le ht
-  rw [DirichletLFunction.L_eq_completed_div_gammaFactor χ ρ (Or.inr (by decide)), hz, zero_div]
+  rw [DirichletL.L_eq_completed_div_gammaFactor χ ρ (Or.inr (by decide)), hz, zero_div]
 
 /-- Every value of a nonprincipal character modulo four has zero imaginary part.
 The two nonunits vanish, and the two units take values one and minus one. -/
@@ -261,7 +260,7 @@ theorem conductor_four_trig {χ : DirichletCharacter ℂ 4} (hne : χ ≠ 1) {σ
       -3 * (logDeriv riemannZeta (σ : ℂ)).re -
         4 * (logDeriv χ.LFunction ((σ : ℂ) + t * Complex.I)).re -
         (logDeriv riemannZeta ((σ : ℂ) + (2 * t) * Complex.I)).re := by
-  exact DirichletLFunction.three_four_one_real_twist χ (conductor_four_im_zero hne) hσ t
+  exact DirichletL.three_four_one_real_twist χ (conductor_four_im_zero hne) hσ t
 
 /-- At the height of a completed zero modulo four, the reciprocal gap is
 controlled by the two zeta logarithmic derivatives and explicit errors. -/
@@ -272,8 +271,7 @@ theorem conductor_four_pole_budget {χ : DirichletCharacter ℂ 4} (hp : χ.IsPr
           (logDeriv riemannZeta ((σ : ℂ) + (2 * ρ.im) * Complex.I)).re +
         4 * (Real.log 4 + 4 + 109 * (Real.log 4 + 1) + 54 * (Real.log (2 * |ρ.im| + 2) + 1)) := by
   exact
-    DirichletLFunction.real_character_pole_budget (by decide) hp hne (conductor_four_im_zero hne) hσ
-      h₂ hρ
+    DirichletL.real_character_pole_budget (by decide) hp hne (conductor_four_im_zero hne) hσ h₂ hρ
 
 /-- For completed zeros modulo four with ordinate at least four, bound the
 doubled-height zeta term by the square of the height logarithm. -/
@@ -314,7 +312,7 @@ theorem conductor_four_gap_high {χ : DirichletCharacter ℂ 4} (hp : χ.IsPrimi
     exact RiemannZeta.qMinusOneZetaLogDerivConst_nonneg
   apply
     RiemannZeta.re_le_of_reciprocal_pole_budget hu₀
-      (DirichletLFunction.completedLFunction_zero_re_lt_one hne hz).le hbudget
+      (DirichletL.completedLFunction_zero_re_lt_one hne hz).le hbudget
   linarith only [h, hreal, hl, mul_le_mul_of_nonneg_left hsq hc]
 
 /-- The reciprocal scale absorbs the real-axis pole error and all
@@ -347,17 +345,17 @@ theorem conductor_four_high_gap {T : ℝ} (χ : DirichletCharacter ℂ 4) (hp : 
   · rw [abs_of_nonneg hi] at ha ht
     exact hpos χ hp hne ρ hz ha ht
   · rw [abs_of_neg (lt_of_not_ge hi)] at ha ht
-    have hconj := DirichletLFunction.completed_conj χ ρ
+    have hconj := DirichletL.completed_conj χ ρ
     rw [hz, map_zero] at hconj
     exact
-      hpos χ⁻¹ (DirichletLFunction.character_isPrimitive_inv hp) (inv_ne_one.mpr hne)
-        ((starRingEnd ℂ) ρ) hconj.symm ha ht
+      hpos χ⁻¹ (DirichletL.character_isPrimitive_inv hp) (inv_ne_one.mpr hne) ((starRingEnd ℂ) ρ)
+        hconj.symm ha ht
 
 /-- An integer bin index whose inverse-square tail fits the per-character
 allowance obtained from the family error target `ε`. -/
 noncomputable def conductorFourTailHeight (ε : ℝ) : ℕ :=
   max 2
-    ⌈(1872 * DirichletLFunction.localMultiplicityCoeff /
+    ⌈(1872 * DirichletL.localMultiplicityCoeff /
           (ε / ((Fintype.card (DirichletCharacter ℂ 4) : ℝ) + 1))) ^
         2⌉₊
 
@@ -372,11 +370,9 @@ theorem conductor_four_tail_height_le (m : ℕ) (hm : 0 < m) :
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num only, Real.log_pow]
     norm_num only [Nat.cast_ofNat]
     linarith only [Real.log_two_lt_d9]
-  have hK : DirichletLFunction.localMultiplicityCoeff ≤ 3072 := by
-    norm_num only [DirichletLFunction.localMultiplicityCoeff,
-      DirichletLFunction.LogFreeDensity.genusMassCenter,
-      DirichletLFunction.LogFreeDensity.genusMassShift,
-      abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 109)]
+  have hK : DirichletL.localMultiplicityCoeff ≤ 3072 := by
+    norm_num only [DirichletL.localMultiplicityCoeff, LogFreeDensity.genusMassCenter,
+      LogFreeDensity.genusMassShift, abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 109)]
     linarith only [hl]
   have hm' := (Nat.cast_pos.mpr hm : 0 < (m : ℝ))
   unfold conductorFourTailHeight
@@ -388,7 +384,7 @@ theorem conductor_four_tail_height_le (m : ℕ) (hm : 0 < m) :
     push_cast
     apply
       pow_le_pow_left₀
-        (div_nonneg (mul_nonneg (by norm_num only) DirichletLFunction.localMultiplicity_at.1.le)
+        (div_nonneg (mul_nonneg (by norm_num only) DirichletL.localMultiplicity_at.1.le)
           (by positivity))
     rw [div_div_eq_mul_div, div_div_eq_mul_div, div_one]
     nlinarith only [mul_le_mul_of_nonneg_right hK hm'.le]
@@ -397,7 +393,7 @@ theorem conductor_four_tail_height_le (m : ℕ) (hm : 0 < m) :
 majorant for each conductor-four character is at most 1/(18m). -/
 theorem conductor_four_tail_at_integer (m : ℕ) (hm : 0 < m) :
     let H := (17252352 * m) ^ 2
-    let K := DirichletLFunction.localMultiplicityCoeff
+    let K := DirichletL.localMultiplicityCoeff
     12 * K * Real.log 4 / ((H - 1 : ℕ) : ℝ) + 96 * K * (Real.log ((H + 3 : ℕ) : ℝ) + 2) / (H + 3) ≤
       1 / (18 * (m : ℝ)) := by
   intro H K
@@ -408,7 +404,7 @@ theorem conductor_four_tail_at_integer (m : ℕ) (hm : 0 < m) :
   have hH := conductor_four_tail_height_le m hm
   have hc := (le_max_right 2 ⌈(1872 * K / δ) ^ 2⌉₊).trans hH
   have ht :=
-    DirichletLFunction.conductor4_tail_le_of_height ((le_max_left _ _).trans hH) hδ
+    DirichletL.conductor4_tail_le_of_height ((le_max_left _ _).trans hH) hδ
       ((Nat.le_ceil _).trans (Nat.cast_le.mpr (hc.trans (Nat.le_add_right H 3))))
   have hcard : Fintype.card (DirichletCharacter ℂ 4) = 2 := by
     rw [← Nat.card_eq_fintype_card, DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
@@ -426,11 +422,11 @@ height bounds the low zeros, and the inverse-square tail supplies the rest. -/
 theorem conductor_four_budget_at_integer (m : ℕ) (hm : 0 < m) :
     let H := (17252352 * m) ^ 2
     let g := 1 / (8 * conductorFourPoleScale ((H + 1 : ℕ) : ℝ))
-    let M := DirichletLFunction.conductor4_mass_bound g
-    DirichletLFunction.InducedConductorFourBudget (1 / (m : ℝ))
+    let M := DirichletL.conductor4_mass_bound g
+    DirichletL.InducedConductorFourBudget (1 / (m : ℝ))
       (max 4
-        (DirichletLFunction.fixedHalfErrorCutoff (1 / (3 * (m : ℝ))) g M (2 * Real.log 2 * M)
-          DirichletLFunction.halfRemainderCoeff)) := by
+        (DirichletL.fixedHalfErrorCutoff (1 / (3 * (m : ℝ))) g M (2 * Real.log 2 * M)
+          DirichletL.halfRemainderCoeff)) := by
   intro H g M
   have hm' := (Nat.cast_pos.mpr hm : 0 < (m : ℝ))
   have hcard : Fintype.card (DirichletCharacter ℂ 4) = 2 := by
@@ -444,9 +440,8 @@ theorem conductor_four_budget_at_integer (m : ℕ) (hm : 0 < m) :
   have hg : g ≤ 1 / 16 := (div_le_iff₀ hp).mpr (by linarith only [hscale])
   rw [← hδ]
   apply
-    DirichletLFunction.inducedConductor4_halfSum_at_bin (H := H) (one_div_pos.mpr hm')
-      (one_div_pos.mpr hp) (hg.trans (by norm_num only))
-      ((le_max_left _ _).trans (conductor_four_tail_height_le m hm))
+    DirichletL.inducedConductor4_halfSum_at_bin (H := H) (one_div_pos.mpr hm') (one_div_pos.mpr hp)
+      (hg.trans (by norm_num only)) ((le_max_left _ _).trans (conductor_four_tail_height_le m hm))
   · apply (conductor_four_tail_at_integer m hm).trans_eq
     rw [hδ, div_div]
     congr 1
@@ -466,20 +461,20 @@ Allocate the family allowance across the characters and apply the explicit
 half-scale cutoff with the total mass and correction derived from the gap. -/
 noncomputable def conductorFourCutoff (ε : ℝ) : ℝ :=
   let g := conductorFourZeroGap ε
-  let M := DirichletLFunction.conductor4_mass_bound g
+  let M := DirichletL.conductor4_mass_bound g
   max 4
-    (DirichletLFunction.fixedHalfErrorCutoff (ε / ((Fintype.card (DirichletCharacter ℂ 4) : ℝ) + 1))
-      g M (2 * Real.log 2 * M) DirichletLFunction.halfRemainderCoeff)
+    (DirichletL.fixedHalfErrorCutoff (ε / ((Fintype.card (DirichletCharacter ℂ 4) : ℝ) + 1)) g M
+      (2 * Real.log 2 * M) DirichletL.halfRemainderCoeff)
 
 /-- For every positive target error, the explicit cutoff supplies the
 induced conductor-four budget, including the level-change correction. -/
 theorem conductor_four_budget_at_cutoff {ε : ℝ} (hε : 0 < ε) :
-    DirichletLFunction.InducedConductorFourBudget ε (conductorFourCutoff ε) := by
+    DirichletL.InducedConductorFourBudget ε (conductorFourCutoff ε) := by
   let δ := ε / ((Fintype.card (DirichletCharacter ℂ 4) : ℝ) + 1)
   have hδ : 0 < δ := div_pos hε (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one)
   let H := conductorFourTailHeight ε
   have hH : 2 ≤ H := le_max_left _ _
-  have hheight : (1872 * DirichletLFunction.localMultiplicityCoeff / δ) ^ 2 ≤ ((H + 3 : ℕ) : ℝ) :=
+  have hheight : (1872 * DirichletL.localMultiplicityCoeff / δ) ^ 2 ≤ ((H + 3 : ℕ) : ℝ) :=
     (Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_right _ _).trans (Nat.le_add_right H 3)))
   let u := conductorFourPoleScale ((H + 1 : ℕ) : ℝ)
   have hu : 1 ≤ u := (by norm_num only : (1 : ℝ) ≤ 64).trans (le_max_left _ _)
@@ -488,8 +483,8 @@ theorem conductor_four_budget_at_cutoff {ε : ℝ} (hε : 0 < ε) :
   have hg : 0 < g := lt_min (by norm_num only) (one_div_pos.mpr hu₈)
   have hg₁ : g ≤ 1 := (min_le_left _ _).trans (by norm_num only)
   apply
-    DirichletLFunction.inducedConductor4_halfSum_at_bin hε hg hg₁ hH
-      (DirichletLFunction.conductor4_tail_le_of_height hH hδ hheight)
+    DirichletL.inducedConductor4_halfSum_at_bin hε hg hg₁ hH
+      (DirichletL.conductor4_tail_le_of_height hH hδ hheight)
   intro χ hp hne ρ hz hρ
   by_cases h : |ρ.im| ≤ 4
   · have hlo := conductor_four_gap_low hne hz h
@@ -502,37 +497,33 @@ theorem conductor_four_budget_at_cutoff {ε : ℝ} (hε : 0 < ε) :
 /-- A specified conductor-four budget supplies the uniform half-scale estimate
 with the same scalar absorption threshold. -/
 theorem uniformHalf_of_four_budget {ε Y : ℝ} (hε : 0 < ε)
-    (hfour : DirichletLFunction.InducedConductorFourBudget (ε / 3) Y) :
-    let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
-    let B := DirichletLFunction.LogFreeDensity.halfScaleLeadingCoeff
-    let C := DirichletLFunction.halfRemainderCoeff
-    let K := DirichletLFunction.localMultiplicityCoeff
-    let σ := DirichletLFunction.LogFreeDensity.halfScaleStrip A
-    let b := DirichletLFunction.LogFreeDensity.halfScaleExponent A B ε
-    let R := DirichletLFunction.remainderAbsorptionThreshold ((1 - σ) / 2) C K K (ε / 3)
-    1 ≤ b ∧ DirichletLFunction.LogFreeDensity.UniformHalfScaleBudget ε b (max R (max 4 Y)) := by
-  obtain ⟨hA, hB, hC, hK, hT, hfull⟩ :=
-    DirichletLFunction.LogFreeDensity.halfFamily_of_conductorFour_explicit
+    (hfour : DirichletL.InducedConductorFourBudget (ε / 3) Y) :
+    let A := LogFreeDensity.familyDensityExponent
+    let B := LogFreeDensity.halfScaleLeadingCoeff
+    let C := DirichletL.halfRemainderCoeff
+    let K := DirichletL.localMultiplicityCoeff
+    let σ := LogFreeDensity.halfScaleStrip A
+    let b := LogFreeDensity.halfScaleExponent A B ε
+    let R := DirichletL.remainderAbsorptionThreshold ((1 - σ) / 2) C K K (ε / 3)
+    1 ≤ b ∧ LogFreeDensity.UniformHalfScaleBudget ε b (max R (max 4 Y)) := by
+  obtain ⟨hA, hB, hC, hK, hT, hfull⟩ := LogFreeDensity.halfFamily_of_conductorFour_explicit
   have hδ : 0 < ε / 3 := div_pos hε (by norm_num only)
   have hf := hfull _ hδ _ hfour
-  have hs :=
-    DirichletLFunction.LogFreeDensity.scalarHalfScale_of_full (le_max_left _ _) hC.le hK.le hT.le hf
-  exact
-    DirichletLFunction.LogFreeDensity.uniformHalf_explicit_of_scalar hA hB hC.le hK.le hT.le hε hs
+  have hs := LogFreeDensity.scalarHalfScale_of_full (le_max_left _ _) hC.le hK.le hT.le hf
+  exact LogFreeDensity.uniformHalf_explicit_of_scalar hA hB hC.le hK.le hT.le hε hs
 
 /-- The explicit conductor-four cutoff supplies the uniform half-scale budget
 with the existing density exponent and scalar remainder absorption threshold. -/
 theorem uniformHalf_at_four_cutoff {ε : ℝ} (hε : 0 < ε) :
-    let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
-    let B := DirichletLFunction.LogFreeDensity.halfScaleLeadingCoeff
-    let C := DirichletLFunction.halfRemainderCoeff
-    let K := DirichletLFunction.localMultiplicityCoeff
-    let σ := DirichletLFunction.LogFreeDensity.halfScaleStrip A
-    let b := DirichletLFunction.LogFreeDensity.halfScaleExponent A B ε
-    let R := DirichletLFunction.remainderAbsorptionThreshold ((1 - σ) / 2) C K K (ε / 3)
+    let A := LogFreeDensity.familyDensityExponent
+    let B := LogFreeDensity.halfScaleLeadingCoeff
+    let C := DirichletL.halfRemainderCoeff
+    let K := DirichletL.localMultiplicityCoeff
+    let σ := LogFreeDensity.halfScaleStrip A
+    let b := LogFreeDensity.halfScaleExponent A B ε
+    let R := DirichletL.remainderAbsorptionThreshold ((1 - σ) / 2) C K K (ε / 3)
     1 ≤ b ∧
-      DirichletLFunction.LogFreeDensity.UniformHalfScaleBudget ε b
-        (max R (max 4 (conductorFourCutoff (ε / 3)))) := by
+      LogFreeDensity.UniformHalfScaleBudget ε b (max R (max 4 (conductorFourCutoff (ε / 3)))) := by
   exact
     uniformHalf_of_four_budget hε (conductor_four_budget_at_cutoff (div_pos hε (by norm_num only)))
 
@@ -617,7 +608,7 @@ theorem induced_conductor_four_of_psi {X A ε : ℝ} (hX : 1 < X) (hA : 0 ≤ A)
   have hcard : Fintype.card (DirichletCharacter ℂ 4) = 2 := by
     rw [← Nat.card_eq_fintype_card, DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
     decide
-  apply DirichletLFunction.inducedConductor4_halfSum_at hε htwo
+  apply DirichletL.inducedConductor4_halfSum_at hε htwo
   intro x hx χ _ hne
   rw [hcard]
   norm_num only [Nat.cast_ofNat]
@@ -629,11 +620,11 @@ primitive conductors use the existing density and remainder constants. -/
 theorem halfFamily_of_four_psi_explicit {X A₄ : ℝ} (hX : 1 < X) (hA : 0 ≤ A₄)
     (hψ :
       ∀ y ≥ X, ∀ a : ℕ, a = 1 ∨ a = 3 → |psiInProgression y 4 a - y / 2| ≤ A₄ * y / Real.log y) :
-    let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
-    let B := DirichletLFunction.LogFreeDensity.halfScaleLeadingCoeff
-      let C := DirichletLFunction.halfRemainderCoeff
-      let K := DirichletLFunction.localMultiplicityCoeff
-      let T := DirichletLFunction.localMultiplicityCoeff
+    let A := LogFreeDensity.familyDensityExponent
+    let B := LogFreeDensity.halfScaleLeadingCoeff
+      let C := DirichletL.halfRemainderCoeff
+      let K := DirichletL.localMultiplicityCoeff
+      let T := DirichletL.localMultiplicityCoeff
       0 < A ∧
       0 < B ∧
       0 < C ∧
@@ -641,10 +632,9 @@ theorem halfFamily_of_four_psi_explicit {X A₄ : ℝ} (hX : 1 < X) (hA : 0 ≤ 
       0 < T ∧
       ∀ ε : ℝ,
         0 < ε →
-          DirichletLFunction.LogFreeDensity.FullHalfScaleBudget A B C K T ε
+          LogFreeDensity.FullHalfScaleBudget A B C K T ε
             (max 4 (2 * max X (Real.exp (A₄ / (ε / 3))))) := by
-  obtain ⟨hApos, hB, hC, hK, hT, hbudget⟩ :=
-    DirichletLFunction.LogFreeDensity.halfFamily_of_conductorFour_explicit
+  obtain ⟨hApos, hB, hC, hK, hT, hbudget⟩ := LogFreeDensity.halfFamily_of_conductorFour_explicit
   exact
     ⟨hApos, hB, hC, hK, hT, fun ε hε => hbudget ε hε _ (induced_conductor_four_of_psi hX hA hε hψ)⟩
 
@@ -655,9 +645,9 @@ theorem halfFamily_of_four_psi_at {X A₄ : ℝ} (hX : 1 < X) (hA : 0 ≤ A₄)
     (hψ :
       ∀ y ≥ X, ∀ a : ℕ, a = 1 ∨ a = 3 → |psiInProgression y 4 a - y / 2| ≤ A₄ * y / Real.log y) :
     ∃ A B : ℝ,
-      let C := DirichletLFunction.halfRemainderCoeff
-      let K := DirichletLFunction.localMultiplicityCoeff
-      let T := DirichletLFunction.localMultiplicityCoeff
+      let C := DirichletL.halfRemainderCoeff
+      let K := DirichletL.localMultiplicityCoeff
+      let T := DirichletL.localMultiplicityCoeff
       0 < A ∧
         0 < B ∧
         0 < C ∧
@@ -665,7 +655,7 @@ theorem halfFamily_of_four_psi_at {X A₄ : ℝ} (hX : 1 < X) (hA : 0 ≤ A₄)
         0 < T ∧
         ∀ ε : ℝ,
           0 < ε →
-            DirichletLFunction.LogFreeDensity.FullHalfScaleBudget A B C K T ε
+            LogFreeDensity.FullHalfScaleBudget A B C K T ε
               (max 4 (2 * max X (Real.exp (A₄ / (ε / 3))))) := by
   obtain ⟨hA, hB, hC, hK, hT, hbound⟩ := halfFamily_of_four_psi_explicit hX hA hψ
   exact ⟨_, _, hA, hB, hC, hK, hT, hbound⟩
@@ -684,7 +674,7 @@ theorem halfFamily_of_four_psi {X A₄ : ℝ} (hX : 1 < X) (hA : 0 ≤ A₄)
         0 < T ∧
         ∀ ε : ℝ,
           0 < ε →
-            DirichletLFunction.LogFreeDensity.FullHalfScaleBudget A B C K T ε
+            LogFreeDensity.FullHalfScaleBudget A B C K T ε
               (max 4 (2 * max X (Real.exp (A₄ / (ε / 3))))) := by
   obtain ⟨A, B, hA, hB, hC, hK, hT, hbound⟩ := halfFamily_of_four_psi_at hX hA hψ
   exact ⟨A, B, _, _, _, hA, hB, hC, hK, hT, hbound⟩
@@ -695,37 +685,34 @@ conductor-four progression bounds. -/
 theorem uniformHalf_of_four_psi_explicit {X A₄ ε : ℝ} (hX : 1 < X) (hA : 0 ≤ A₄) (hε : 0 < ε)
     (hψ :
       ∀ y ≥ X, ∀ a : ℕ, a = 1 ∨ a = 3 → |psiInProgression y 4 a - y / 2| ≤ A₄ * y / Real.log y) :
-    let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
-    let B := DirichletLFunction.LogFreeDensity.halfScaleLeadingCoeff
-      let C := DirichletLFunction.halfRemainderCoeff
-      let K := DirichletLFunction.localMultiplicityCoeff
-      let T := DirichletLFunction.localMultiplicityCoeff
+    let A := LogFreeDensity.familyDensityExponent
+    let B := LogFreeDensity.halfScaleLeadingCoeff
+      let C := DirichletL.halfRemainderCoeff
+      let K := DirichletL.localMultiplicityCoeff
+      let T := DirichletL.localMultiplicityCoeff
       0 < A ∧
       0 < B ∧
         0 < C ∧
           0 < K ∧
             0 < T ∧
-              let σ := DirichletLFunction.LogFreeDensity.halfScaleStrip A
-              let b := DirichletLFunction.LogFreeDensity.halfScaleExponent A B ε
-              let R := DirichletLFunction.remainderAbsorptionThreshold ((1 - σ) / 2) C K T (ε / 3)
+              let σ := LogFreeDensity.halfScaleStrip A
+              let b := LogFreeDensity.halfScaleExponent A B ε
+              let R := DirichletL.remainderAbsorptionThreshold ((1 - σ) / 2) C K T (ε / 3)
               1 ≤ b ∧
-                DirichletLFunction.LogFreeDensity.UniformHalfScaleBudget ε b
+                LogFreeDensity.UniformHalfScaleBudget ε b
                   (max R (2 * max X (Real.exp (A₄ / ((ε / 3) / 3))))) := by
   obtain ⟨hApos, hB, hC, hK, hT, hfull⟩ := halfFamily_of_four_psi_explicit hX hA hψ
   have hf := hfull (ε / 3) (div_pos hε (by norm_num only))
-  have hs :=
-    DirichletLFunction.LogFreeDensity.scalarHalfScale_of_full (le_max_left _ _) hC.le hK.le hT.le hf
-  obtain ⟨hb, h⟩ :=
-    DirichletLFunction.LogFreeDensity.uniformHalf_explicit_of_scalar hApos hB hC.le hK.le hT.le hε
-      hs
-  let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
-  let C := DirichletLFunction.halfRemainderCoeff
-  let K := DirichletLFunction.localMultiplicityCoeff
-  let T := DirichletLFunction.localMultiplicityCoeff
+  have hs := LogFreeDensity.scalarHalfScale_of_full (le_max_left _ _) hC.le hK.le hT.le hf
+  obtain ⟨hb, h⟩ := LogFreeDensity.uniformHalf_explicit_of_scalar hApos hB hC.le hK.le hT.le hε hs
+  let A := LogFreeDensity.familyDensityExponent
+  let C := DirichletL.halfRemainderCoeff
+  let K := DirichletL.localMultiplicityCoeff
+  let T := DirichletL.localMultiplicityCoeff
   have hR :
     4 ≤
-      DirichletLFunction.remainderAbsorptionThreshold
-        ((1 - DirichletLFunction.LogFreeDensity.halfScaleStrip A) / 2) C K T (ε / 3) :=
+      DirichletL.remainderAbsorptionThreshold ((1 - LogFreeDensity.halfScaleStrip A) / 2) C K T
+        (ε / 3) :=
     le_max_left _ _
   rw [← max_assoc, max_eq_left hR] at h
   exact ⟨hApos, hB, hC, hK, hT, hb, h⟩
@@ -737,19 +724,19 @@ theorem uniformHalf_of_four_psi_at {X A₄ ε : ℝ} (hX : 1 < X) (hA : 0 ≤ A�
     (hψ :
       ∀ y ≥ X, ∀ a : ℕ, a = 1 ∨ a = 3 → |psiInProgression y 4 a - y / 2| ≤ A₄ * y / Real.log y) :
     ∃ A B : ℝ,
-      let C := DirichletLFunction.halfRemainderCoeff
-      let K := DirichletLFunction.localMultiplicityCoeff
-      let T := DirichletLFunction.localMultiplicityCoeff
+      let C := DirichletL.halfRemainderCoeff
+      let K := DirichletL.localMultiplicityCoeff
+      let T := DirichletL.localMultiplicityCoeff
       0 < A ∧
         0 < B ∧
           0 < C ∧
             0 < K ∧
               0 < T ∧
-                let σ := DirichletLFunction.LogFreeDensity.halfScaleStrip A
-                let b := DirichletLFunction.LogFreeDensity.halfScaleExponent A B ε
-                let R := DirichletLFunction.remainderAbsorptionThreshold ((1 - σ) / 2) C K T (ε / 3)
+                let σ := LogFreeDensity.halfScaleStrip A
+                let b := LogFreeDensity.halfScaleExponent A B ε
+                let R := DirichletL.remainderAbsorptionThreshold ((1 - σ) / 2) C K T (ε / 3)
                 1 ≤ b ∧
-                  DirichletLFunction.LogFreeDensity.UniformHalfScaleBudget ε b
+                  LogFreeDensity.UniformHalfScaleBudget ε b
                     (max R (2 * max X (Real.exp (A₄ / ((ε / 3) / 3))))) := by
   obtain ⟨hA, hB, hC, hK, hT, hb, hbound⟩ := uniformHalf_of_four_psi_explicit hX hA hε hψ
   exact ⟨_, _, hA, hB, hC, hK, hT, hb, hbound⟩
@@ -766,11 +753,11 @@ theorem uniformHalf_of_four_psi {X A₄ ε : ℝ} (hX : 1 < X) (hA : 0 ≤ A₄)
           0 < C ∧
             0 < K ∧
               0 < T ∧
-                let σ := DirichletLFunction.LogFreeDensity.halfScaleStrip A
-                let b := DirichletLFunction.LogFreeDensity.halfScaleExponent A B ε
-                let R := DirichletLFunction.remainderAbsorptionThreshold ((1 - σ) / 2) C K T (ε / 3)
+                let σ := LogFreeDensity.halfScaleStrip A
+                let b := LogFreeDensity.halfScaleExponent A B ε
+                let R := DirichletL.remainderAbsorptionThreshold ((1 - σ) / 2) C K T (ε / 3)
                 1 ≤ b ∧
-                  DirichletLFunction.LogFreeDensity.UniformHalfScaleBudget ε b
+                  LogFreeDensity.UniformHalfScaleBudget ε b
                     (max R (2 * max X (Real.exp (A₄ / ((ε / 3) / 3))))) := by
   obtain ⟨A, B, hApos, hB, hC, hK, hT, hb, hbound⟩ := uniformHalf_of_four_psi_at hX hA hε hψ
   exact ⟨A, B, _, _, _, hApos, hB, hC, hK, hT, hb, hbound⟩

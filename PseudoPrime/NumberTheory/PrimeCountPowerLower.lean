@@ -7,8 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.NumberTheory.ChebyshevPrimeCountLower
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.Analysis.SpecificLimits.Basic
+public import PseudoPrime.Analysis.EventualPowerComparison
 
 /-! # Unconditional power lower bounds for prime counts -/
 
@@ -69,28 +68,6 @@ theorem eventually_rpow_le_primeCounting {t : ℝ} (ht : t < 1) :
     exact hm
   exact (mul_le_mul_iff_left₀ hlog).mp (hx.trans hlower)
 
-/-- If b<A, every fixed multiple C*x^b is eventually at most x^A.
-Multiply the eventual lower bound for x^(A-b) by x^b. Used to absorb constants
-and floor losses in the prime-count parameter selection. -/
-theorem eventually_const_mul_rpow_le_rpow {b A C : ℝ} (h : b < A) :
-    Filter.Eventually (fun x : ℝ ↦ C * x ^ b ≤ x ^ A) Filter.atTop := by
-  have he := (tendsto_rpow_atTop (sub_pos.mpr h)).eventually_ge_atTop C
-  filter_upwards [he, Filter.eventually_gt_atTop (0 : ℝ)] with x hx hp
-  calc
-    C * x ^ b ≤ x ^ (A - b) * x ^ b := mul_le_mul_of_nonneg_right hx (Real.rpow_nonneg hp.le b)
-    _ = x ^ A := by rw [← Real.rpow_add hp, sub_add_cancel]
-
-/-- For 0<=b<A, x^b is eventually at most floor(x^A).
-Use x^A>=2*x^b and x^b>=1 to absorb the unit floor error. This supplies a natural
-cutoff below the desired real log-power bound. -/
-theorem eventually_rpow_le_nat_floor_rpow {b A : ℝ} (hb : 0 ≤ b) (h : b < A) :
-    Filter.Eventually (fun x : ℝ ↦ x ^ b ≤ (Nat.floor (x ^ A) : ℝ)) Filter.atTop := by
-  filter_upwards [eventually_const_mul_rpow_le_rpow (C := 2) h,
-    Filter.eventually_ge_atTop (1 : ℝ)] with x hx hx1
-  have hb1 := Real.one_le_rpow hx1 hb
-  have hf := Nat.lt_floor_add_one (x ^ A)
-  nlinarith only [hx, hb1, hf]
-
 /-- For 0<b<A and any C, pi(floor(x^A)) is eventually at least C*x^b.
 Choose intermediate powers, combine the floor lower bound with pi(B)>=B^t,
 and absorb the remaining constant. This is the prime supply for MR product counting. -/
@@ -106,9 +83,9 @@ theorem eventually_rpow_le_primeCounting_floor {b A C : ℝ} (hb : 0 < b) (h : b
     simpa only [mul_comm] using hm
   have hB := tendsto_nat_floor_atTop.comp (tendsto_rpow_atTop (hd.trans hdA))
   have hpi := hB.eventually (eventually_rpow_le_primeCounting ht1)
-  filter_upwards [hpi, eventually_rpow_le_nat_floor_rpow hd.le hdA,
-    eventually_const_mul_rpow_le_rpow (C := C) hdt, Filter.eventually_ge_atTop (0 : ℝ)] with x hpx
-    hfx hg hx
+  filter_upwards [hpi, Analysis.eventually_rpow_le_nat_floor_rpow hd.le hdA,
+    Analysis.eventually_const_mul_rpow_le_rpow (C := C) hdt,
+    Filter.eventually_ge_atTop (0 : ℝ)] with x hpx hfx hg hx
   have hpow := Real.rpow_le_rpow (Real.rpow_nonneg hx d) hfx ht.le
   rw [← Real.rpow_mul hx] at hpow
   exact hg.trans (hpow.trans hpx)

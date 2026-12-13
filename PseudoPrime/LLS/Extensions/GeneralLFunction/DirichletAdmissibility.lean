@@ -11,7 +11,7 @@ public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 public import Mathlib.NumberTheory.EulerProduct.ExpLog
 public import PseudoPrime.AnalyticNumberTheory.General.EntireOrder
 public import PseudoPrime.AnalyticNumberTheory.General.ZeroMeanSquareConductor
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogarithmicEndpoints
+import PseudoPrime.AnalyticNumberTheory.DirichletL.LogarithmicEndpoints
 
 /-!
 # Analytic admissibility of degree-one Dirichlet L-function data
@@ -145,7 +145,7 @@ theorem dirichlet_completed_gamma_product {q : ℕ} [NeZero q] (χ : DirichletCh
   rw [← hF]
   ring
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Conjugating the normalized completion at 1-conj s gives the inverse-character completion
 at 1-s with the same real normalization. Conjugation preserves positive-real complex powers
 and the parity constant. This prepares the general conjugate functional equation. -/
@@ -164,7 +164,7 @@ private theorem normalized_completion_conj {q : ℕ} [NeZero q] (χ : DirichletC
       (Complex.mem_slitPlane_iff.mpr (Or.inl (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q))))
   have hc := Complex.conj_cpow (q : ℂ) ((1 - s) / 2) harg
   simp only [map_div₀, map_sub, map_one, map_ofNat, Complex.conj_natCast] at hc
-  rw [map_mul, map_mul, ← hc, AnalyticNumberTheory.DirichletLFunction.completed_conj]
+  rw [map_mul, map_mul, ← hc, AnalyticNumberTheory.DirichletL.completed_conj]
   simp only [map_sub, map_one, Complex.conj_conj]
   split_ifs
   · rw [map_one]
@@ -197,7 +197,7 @@ theorem ofDirichletCharacter_functionalEquation {q : ℕ} [NeZero q] (χ : Diric
       rw [hpow]
       ring
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- The root number of a primitive nontrivial character has norm one.
 Apply the normalized conjugate functional equation twice at zero and cancel its nonzero value.
 The resulting squared-norm identity and nonnegativity give unit norm for admissibility. -/
@@ -248,7 +248,7 @@ private theorem parity_scale_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter
     h.trans
       ((le_add_of_nonneg_right zero_le_one).trans (Real.add_one_le_exp (1 + Real.sqrt Real.pi)))
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For a primitive nontrivial character at modulus at least two and norm s >= 1,
 the normalized completion has a positive exponential envelope proportional to
 (norm s+3) log(norm s+3). Combine the existing ball bound with conductor and parity bounds.
@@ -329,8 +329,8 @@ theorem dirichlet_critical_prefix_energy {q : ℕ} [NeZero q] (χ : DirichletCha
       B * ∑ ρ ∈ S, (analyticOrderNatAt F ρ : ℝ) * ‖b ρ‖ ^ 2 := by
   intro F B
   have hcrit (ρ : ℂ) (hz : F ρ = 0) : ρ.re = 1 / 2 :=
-    AnalyticNumberTheory.DirichletLFunction.completed_zero_re_eq_half_of_RH hRH hp
-      (inv_ne_one.mpr hne) ((ofDirichletCharacter_completed_eq_zero_iff χ ρ).mp hz)
+    AnalyticNumberTheory.DirichletL.completed_zero_re_eq_half_of_RH hRH hp (inv_ne_one.mpr hne)
+      ((ofDirichletCharacter_completed_eq_zero_iff χ ρ).mp hz)
   have hR₀ : 0 ≤ B := by
     exact
       add_nonneg
@@ -339,7 +339,7 @@ theorem dirichlet_critical_prefix_energy {q : ℕ} [NeZero q] (χ : DirichletCha
         (mul_nonneg zero_le_two
           (tsum_nonneg fun n ↦
             div_nonneg (Real.log_natCast_nonneg n) (Real.rpow_nonneg (Nat.cast_nonneg _) _)))
-  have hε := AnalyticNumberTheory.DirichletLFunction.rootNumber_ne_zero_of_primitive hp
+  have hε := AnalyticNumberTheory.DirichletL.rootNumber_ne_zero_of_primitive hp
   have hright (s : ℂ) (hs : 1 < s.re) : F s ≠ 0 := fun hz ↦ by linarith only [hs, hcrit s hz]
   have h0 : F 0 ≠ 0 := fun hz ↦ by
     have h := hcrit 0 hz
@@ -378,15 +378,15 @@ theorem dirichlet_critical_prefix_energy {q : ℕ} [NeZero q] (χ : DirichletCha
     change -1 < (if χ (-1) = 1 then (0 : ℂ) else 1).re
     split_ifs <;> norm_num only [Complex.zero_re, Complex.one_re]
   have ha (n : ℕ) :
-    ‖AnalyticNumberTheory.DirichletLFunction.twistedMangoldtCoefficient χ n‖ ≤ Real.log n := by
-    rw [AnalyticNumberTheory.DirichletLFunction.twistedMangoldtCoefficient, norm_mul,
-      Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+    ‖AnalyticNumberTheory.DirichletL.twistedMangoldtCoefficient χ n‖ ≤ Real.log n := by
+    rw [AnalyticNumberTheory.DirichletL.twistedMangoldtCoefficient, norm_mul, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
     exact
       (mul_le_mul_of_nonneg_right (χ.norm_le_one n) ArithmeticFunction.vonMangoldt_nonneg).trans
         (by simpa only [one_mul] using (ArithmeticFunction.vonMangoldt_le_log (n := n)))
   have hL : (logDeriv χ.LFunction s).re ≤ ∑' n : ℕ, Real.log n / (n : ℝ) ^ (5 / 2 : ℝ) := by
     refine (Complex.re_le_norm _).trans ?_
-    rw [AnalyticNumberTheory.DirichletLFunction.L_logDeriv_eq_neg_mangoldtSeries χ hs₁, norm_neg]
+    rw [AnalyticNumberTheory.DirichletL.L_logDeriv_eq_neg_mangoldtSeries χ hs₁, norm_neg]
     simpa only [hs] using AnalyticNumberTheory.General.norm_series_le_log_coeff ha hs₁
   have h :=
     AnalyticNumberTheory.General.re_logDeriv_le_critical_of_arithmetic

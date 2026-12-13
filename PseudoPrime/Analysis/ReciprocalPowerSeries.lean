@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaPrimePowerCosts
+public import PseudoPrime.Analysis.GeometricEulerPowers
 
 /-! # Reciprocal tails at arbitrary geometric bases -/
 

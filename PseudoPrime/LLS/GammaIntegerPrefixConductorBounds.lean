@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.GammaRefinedLocalConductorBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaPrimeIndexedPrefix
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaPrimeIndexedPrefix
 
 /-! # Integer prefixes in the actual primitive Jacobi conductor comparison -/
 
@@ -64,7 +64,8 @@ theorem gamma_jacobi_integer_prefix_local_budget {n : ℕ} {hn : Odd n} {hns : �
     (hlarge : 10 ^ 100 ≤ n) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         ((∑ m ∈ Finset.Ioc 0 ⌊b⌋₊,
-            (1 - (bridge.character m).re) * Analysis.gammaResolventMangoldtWeight m) +
+            (1 - (bridge.character m).re) *
+              AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
           ∑ p ∈ (4 * n).primeFactors,
             Real.log p *
               ((∑' k : ℕ,
@@ -79,9 +80,9 @@ theorem gamma_jacobi_integer_prefix_local_budget {n : ℕ} {hn : Odd n} {hns : �
               (gammaRamifiedSignedCombinedCost p (Analysis.gammaRefinedScale (Real.log n)) -
                 gammaRamifiedDualParameter (Analysis.gammaRefinedScale (Real.log n)))
               0 := by
-  let K := AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b
+  let K := AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b
   have he :=
-    AnalyticNumberTheory.DirichletLFunction.gammaPrefix_add_ramp_eq_cost bridge.character
+    AnalyticNumberTheory.DirichletL.gammaPrefix_add_ramp_eq_cost bridge.character
       (Nat.mul_pos (by norm_num only) hn.pos) hb hone (Analysis.gammaRefinedScale (Real.log n))
   rw [he, gamma_ambient_four_factor_sum_eq hn]
   simpa only [add_assoc] using gammaJacobi_allLocal_finiteDual_le bridge K (K 2) hlarge
@@ -95,7 +96,8 @@ theorem gammaJacobi_noNeg_integerLocalBudget {n : ℕ} {hn : Odd n} {hns : ¬IsS
     (hno : ∀ p : ℕ, p.Prime → Odd p → (p : ℝ) ≤ b → jacobiSym n p ≠ -1) (hlarge : 10 ^ 100 ≤ n) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         ((∑ m ∈ Finset.Ioc 0 ⌊b⌋₊,
-            (1 - (bridge.character m).re) * Analysis.gammaResolventMangoldtWeight m) +
+            (1 - (bridge.character m).re) *
+              AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
           ∑ p ∈ (4 * n).primeFactors,
             Real.log p *
               ((∑' k : ℕ,
@@ -152,8 +154,8 @@ theorem gammaJacobi_massAmbient_integerDual_RH {n : ℕ} {hn : Odd n} {hns : ¬I
                   (ab.2 : ℝ) *
                     (logDeriv bridge.character.gammaFactor
                         (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
-            (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) -
-          2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) +
+            (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+          2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
         (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) +
         (3 / 4 : ℝ) +
         gammaRefinedSignedDualBudget (Real.log n) := by
@@ -164,8 +166,8 @@ theorem gammaJacobi_massAmbient_integerDual_RH {n : ℕ} {hn : Odd n} {hns : ¬I
     (Nat.succ_le_iff.mpr bridge.squarefreePart_gt_one).trans
       (Nat.le_of_dvd hf (gamma_jacobi_modulus_squarefree_data bridge).1)
   have hz :=
-    AnalyticNumberTheory.DirichletLFunction.gammaMass_le_signedPrefix_RH hq hRH
-      bridge.character_primitive bridge.character_ne_one
+    AnalyticNumberTheory.DirichletL.gammaMass_le_signedPrefix_RH hq hRH bridge.character_primitive
+      bridge.character_ne_one
       (by
         rw [bridge.character_quadratic.inv]; exact bridge.character_ne_one)
       (Finset.Ioc 0 ⌊b⌋₊)
@@ -197,8 +199,8 @@ theorem gammaJacobi_noNeg_massRamp_prefixDual_RH {n : ℕ} {hn : Odd n} {hns : �
                   (ab.2 : ℝ) *
                     (logDeriv bridge.character.gammaFactor
                         (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
-            (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) -
-          2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) +
+            (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+          2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
         (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) +
         (3 / 4 : ℝ) +
         gammaRefinedSignedDualBudget (Real.log n) := by

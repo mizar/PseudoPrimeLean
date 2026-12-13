@@ -6,7 +6,9 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.PointwiseReciprocalLowerBound
+public import PseudoPrime.Analysis.PointwiseReciprocalLowerBound
+public import PseudoPrime.Analysis.RealLog
+public import PseudoPrime.Analysis.LogTaylorBounds
 public import PseudoPrime.Analysis.FinerPart2CutoffBounds
 
 /-! # Explicit adaptive Part 2 radius from pointwise reciprocal savings -/

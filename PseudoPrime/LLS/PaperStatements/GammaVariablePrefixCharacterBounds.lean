@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaVariablePrefixZeroMass
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaVariablePrefixZeroMass
 public import PseudoPrime.LLS.PaperStatements.GammaVariableScaleBounds
 
 /-! # Variable-prefix Gamma arithmetic upper bounds
@@ -19,7 +19,7 @@ The sixteen-term specialization has additive zero cost 99/5.
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Under primitive nonprincipal GRH, the Gamma zero-term norm equals the nonnegative
  zero multiplicity times the actual Gamma norm. Identify its critical-line argument.
  This transfers any certified prefix mass bound to the kernel terms. -/
@@ -57,7 +57,7 @@ private theorem norm_gamma_kernelZeroTerm_eq_variable_prefix {m : ℕ} [NeZero m
 theorem norm_gamma_oscillatingZeroSum_lt_variable_prefix {m : ℕ} [NeZero m] (hm : 2 ≤ m)
     {χ : DirichletCharacter ℂ m} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {x : ℝ} (hx : 0 < x) (prefixLen : ℕ) {C : ℝ}
-    (hC : Analysis.gammaResolventPrefixErrorSum prefixLen < C) :
+    (hC : AnalyticNumberTheory.Gamma.gammaResolventPrefixErrorSum prefixLen < C) :
     ‖∑' ρ : ℂ, gammaMellinKernel.oscillatingZeroTerm χ x ρ‖ <
       (11783423 / 25000000 : ℝ) * Real.log m + C := by
   have hs := MellinKernel.summable_oscillatingZeroTerm gammaMellinKernel hm hGRH hp hne hinv hx
@@ -68,8 +68,8 @@ theorem norm_gamma_oscillatingZeroSum_lt_variable_prefix {m : ℕ} [NeZero m] (h
   rw [tsum_congr he] at hn
   exact
     hn.trans_lt
-      (AnalyticNumberTheory.DirichletLFunction.gamma_zeroMass_lt_of_prefix_error hm (hGRH m χ hp) hp
-        hne hinv prefixLen hC)
+      (AnalyticNumberTheory.DirichletL.gamma_zeroMass_lt_of_prefix_error hm (hGRH m χ hp) hp hne
+        hinv prefixLen hC)
 
 /-- For primitive 3≤m≤q, q≥20000 and x≥1 under GRH, any certified prefix error sum
  below C gives the arithmetic upper bound with Mlog(m)+C and the actual variable remainder.
@@ -79,7 +79,7 @@ theorem gamma_primitive_sum_re_le_variable_prefix_scale {q m : ℕ} [NeZero m] (
     (hm : 3 ≤ m) (hmq : m ≤ q) {χ : DirichletCharacter ℂ m}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive)
     (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {x : ℝ} (hx : 1 ≤ x) (prefixLen : ℕ) {C : ℝ}
-    (hC : Analysis.gammaResolventPrefixErrorSum prefixLen < C) :
+    (hC : AnalyticNumberTheory.Gamma.gammaResolventPrefixErrorSum prefixLen < C) :
     (∑' n : ℕ, gammaMellinKernel.summand χ x n).re ≤
       (11783423 / 25000000 : ℝ) * Real.log m + C + 64 / 9 +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
@@ -105,7 +105,8 @@ theorem gamma_primitive_sum_re_le_variable_prefix_scale {q m : ℕ} [NeZero m] (
 theorem gammaCharacterSum_re_le_variable_prefix_scale {q : ℕ} [NeZero q] (hq : 20000 ≤ q)
     (χ : DirichletCharacter ℂ q) (hne : χ ≠ 1)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 1 ≤ x)
-    (prefixLen : ℕ) {C : ℝ} (hC : Analysis.gammaResolventPrefixErrorSum prefixLen < C) :
+    (prefixLen : ℕ) {C : ℝ}
+    (hC : AnalyticNumberTheory.Gamma.gammaResolventPrefixErrorSum prefixLen < C) :
     let : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩;
     (∑' n : ℕ, gammaMellinKernel.summand χ.primitiveCharacter x n).re ≤
       (11783423 / 25000000 : ℝ) * Real.log χ.conductor + C + 64 / 9 +
@@ -131,6 +132,6 @@ theorem gamma_primitiveCharacter_sum_re_le_sixteen_scale {q : ℕ} [NeZero q] (h
         x ^ (-9 / 16 : ℝ) * ((16 / 5) * (Real.log χ.conductor + 283) + 5 / 3) := by
   exact
     gammaCharacterSum_re_le_variable_prefix_scale hq χ hne hGRH hx 16
-      Analysis.gammaResolvent_sixteen_error_lt
+      AnalyticNumberTheory.Gamma.gammaResolvent_sixteen_error_lt
 
 end PseudoPrime.LLS.PaperStatements

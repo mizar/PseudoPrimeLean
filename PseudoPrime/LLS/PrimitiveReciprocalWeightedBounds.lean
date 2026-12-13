@@ -6,10 +6,10 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveGenericHorizontalEdge
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveMultiplicityBridge
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveResidueClosedForms
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveEvenResidueClosedForm
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveGenericHorizontalEdge
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveMultiplicityBridge
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveResidueClosedForms
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveEvenResidueClosedForm
 public import PseudoPrime.Analysis.PrimitiveReciprocalMainErrorBounds
 
 /-! # Primitive reciprocal weighted-sum bounds under GRH
@@ -22,12 +22,12 @@ for the LLS comparison. The stronger even and quadratic specializations are sepa
 
 namespace PseudoPrime.LLS
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /--
 Input/assumptions: `N ≥ 2`, `χ` primitive nontrivial mod `N`, GRH, `χ⁻¹ ≠ 1`, `x ≥ 64`.
 Conclusion: `Re (r₀ + r₁) ≤ (1/2)(1 - 1/x)(log N - log π) - (1 + 1/x)|Re B(χ)| - 1/4`.
 Content: parity dispatch. Odd: (O)
-(`DirichletLFunction.reciprocalResidues_odd_raw_GRH`)
+(`DirichletL.reciprocalResidues_odd_raw_GRH`)
 unfolds to the common term plus `PseudoPrime.Analysis.primitiveReciprocalOddMainError x`, bounded
 by `-1/4`.
 The even closed form uses the corresponding even main error. Quadraticity is not assumed.
@@ -58,11 +58,11 @@ and a rectangle `z, w` whose primitive singularity ledger contains both Mellin p
 Quadraticity is not assumed. Conclusion:
 `Re Σ_{s ∈ S} r(s) ≤ (1/2)(1 - 1/x)(log N - log π) - 1/4 - (1 - 1/√x)² |Re B(χ)|`.
 Content:
-`PseudoPrime.AnalyticNumberTheory.DirichletLFunction.splitReciprocalSingularitySum` splits
+`PseudoPrime.AnalyticNumberTheory.DirichletL.splitReciprocalSingularitySum` splits
 `S`'s residue sum into `r₁ + r₀ +
 (erased-ledger sum)`; `Complex.add_re` distributes the real part;
 `reciprocalResidues_zero_one_re_bound_GRH` bounds `r₀ + r₁`;
-`PseudoPrime.AnalyticNumberTheory.DirichletLFunction.reciprocal_erasedResidues_re_le_GRH`
+`PseudoPrime.AnalyticNumberTheory.DirichletL.reciprocal_erasedResidues_re_le_GRH`
 bounds the
 erased-ledger sum by `2b/√x`; `-(1 + 1/x)b + 2b/√x = -(1 - 1/√x)²b` (`Real.sq_sqrt`, `ring`).
 Role: an `A`, `k`-independent bound, ready for the fixed-`A`
@@ -71,28 +71,25 @@ Role: an `A`, `k`-independent bound, ready for the fixed-`A`
 theorem re_sum_llsPrimitiveReciprocalResidueAt_le {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
     {χ : DirichletCharacter ℂ N} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hprimitive : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) (hx : 64 ≤ x) {z w : ℂ}
-    (h0 :
-      (0 : ℂ) ∈ AnalyticNumberTheory.DirichletLFunction.LFunctionSingularitiesInRectangle χ hne z w)
-    (h1 :
-      (1 : ℂ) ∈
-        AnalyticNumberTheory.DirichletLFunction.LFunctionSingularitiesInRectangle χ hne z w) :
-    (∑ s ∈ AnalyticNumberTheory.DirichletLFunction.LFunctionSingularitiesInRectangle χ hne z w,
-          AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x s).re ≤
+    (h0 : (0 : ℂ) ∈ AnalyticNumberTheory.DirichletL.LFunctionSingularitiesInRectangle χ hne z w)
+    (h1 : (1 : ℂ) ∈ AnalyticNumberTheory.DirichletL.LFunctionSingularitiesInRectangle χ hne z w) :
+    (∑ s ∈ AnalyticNumberTheory.DirichletL.LFunctionSingularitiesInRectangle χ hne z w,
+          AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x s).re ≤
       (1 / 2) * (1 - 1 / x) * (Real.log N - Real.log Real.pi) - 1 / 4 -
-        (1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| := by
+        (1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| := by
   have hxpos : (0 : ℝ) < x := by linarith only [hx]
-  rw [AnalyticNumberTheory.DirichletLFunction.splitReciprocalSingularitySum x hne h1 h0]
+  rw [AnalyticNumberTheory.DirichletL.splitReciprocalSingularitySum x hne h1 h0]
   have h01 := reciprocalResidues_zero_one_re_bound_GRH hN2 hGRH hprimitive hne hinv hx
   have hzeros :=
-    AnalyticNumberTheory.DirichletLFunction.reciprocal_erasedResidues_re_le_GRH hN2 hGRH hprimitive
-      hne hinv hxpos (z := z) (w := w)
+    AnalyticNumberTheory.DirichletL.reciprocal_erasedResidues_re_le_GRH hN2 hGRH hprimitive hne hinv
+      hxpos (z := z) (w := w)
   have hsqrtx_pos : (0 : ℝ) < Real.sqrt x := Real.sqrt_pos.mpr hxpos
   have hsqrt_sq : Real.sqrt x ^ 2 = x := Real.sq_sqrt hxpos.le
   have hinv_sqrt_sq : (1 / Real.sqrt x) ^ 2 = 1 / x := by rw [div_pow, one_pow, hsqrt_sq]
   have hbcoeff :
-    -(1 + 1 / x) * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| +
-        2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| / Real.sqrt x =
-      -(1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| := by
+    -(1 + 1 / x) * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| +
+        2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| / Real.sqrt x =
+      -(1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| := by
     have hsqrtx_ne : Real.sqrt x ≠ 0 := hsqrtx_pos.ne'
     have hexpand : (1 - 1 / Real.sqrt x) ^ 2 = 1 - 2 / Real.sqrt x + 1 / x := by
       rw [sub_sq, one_pow, hinv_sqrt_sq]
@@ -103,34 +100,32 @@ theorem re_sum_llsPrimitiveReciprocalResidueAt_le {N : ℕ} [NeZero N] (hN2 : 2 
   have herased_re :
     (∑
           ρ ∈
-            ((AnalyticNumberTheory.DirichletLFunction.LFunctionSingularitiesInRectangle χ hne z
-                      w).erase
+            ((AnalyticNumberTheory.DirichletL.LFunctionSingularitiesInRectangle χ hne z w).erase
                   1).erase
               0,
-          AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x ρ).re ≤
-      2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| / Real.sqrt x :=
+          AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x ρ).re ≤
+      2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| / Real.sqrt x :=
     hzeros
   rw [Complex.add_re, Complex.add_re]
   calc
-    (AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x 1).re +
-          (AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x 0).re +
+    (AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x 1).re +
+          (AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x 0).re +
           (∑
               ρ ∈
-                ((AnalyticNumberTheory.DirichletLFunction.LFunctionSingularitiesInRectangle χ hne z
-                          w).erase
+                ((AnalyticNumberTheory.DirichletL.LFunctionSingularitiesInRectangle χ hne z w).erase
                       1).erase
                   0,
-              AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x ρ).re ≤
+              AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x ρ).re ≤
         ((1 / 2) * (1 - 1 / x) * (Real.log N - Real.log Real.pi) -
-            (1 + 1 / x) * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| -
+            (1 + 1 / x) * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| -
             1 / 4) +
-          2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| / Real.sqrt x :=
+          2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| / Real.sqrt x :=
       by
       have h01' :
-        (AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x 1).re +
-            (AnalyticNumberTheory.DirichletLFunction.dirichletReciprocalResidueAt hne x 0).re ≤
+        (AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x 1).re +
+            (AnalyticNumberTheory.DirichletL.dirichletReciprocalResidueAt hne x 0).re ≤
           (1 / 2) * (1 - 1 / x) * (Real.log N - Real.log Real.pi) -
-            (1 + 1 / x) * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| -
+            (1 + 1 / x) * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| -
             1 / 4 := by
         rw [add_comm]
         rw [← Complex.add_re]
@@ -138,11 +133,11 @@ theorem re_sum_llsPrimitiveReciprocalResidueAt_le {N : ℕ} [NeZero N] (hN2 : 2 
       exact add_le_add h01' herased_re
     _ =
         (1 / 2) * (1 - 1 / x) * (Real.log N - Real.log Real.pi) - 1 / 4 -
-          (1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| :=
+          (1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| :=
       by linear_combination hbcoeff
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Generic reciprocal bound after taking the common-height contour limit. -/
 theorem re_characterReciprocalSum_sub_leftVertical_le {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
     {χ : DirichletCharacter ℂ N} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
@@ -161,7 +156,7 @@ theorem re_characterReciprocalSum_sub_leftVertical_le {N : ℕ} [NeZero N] (hN2 
   have hev :
     ∀ᶠ k : ℕ in Filter.atTop,
       ((-Complex.I / (2 * (Real.pi : ℂ))) *
-            AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral
+            AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral
               (dirichletReciprocalContourKernel x χ)
               (primitiveHeightSeqLowerCorner hN2 hGRH hprimitive hne hinv A k)
               (primitiveHeightSeqUpperCorner hN2 hGRH hprimitive hne hinv k)).re ≤
@@ -199,7 +194,7 @@ theorem re_characterReciprocalSum_sub_leftVertical_le {N : ℕ} [NeZero N] (hN2 
   exact hlimit
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Generic reciprocal raw bound obtained by removing the left-vertical term with the `A → ∞`
 limit. -/
 theorem primitiveReciprocalRaw {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : DirichletCharacter ℂ N}

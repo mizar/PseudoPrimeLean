@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.General.LogarithmicShiftIntegral
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ShiftedLogMellinInversion
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.ShiftedLogMellinInversion
 public import PseudoPrime.LLS.PaperStatements.PaperDefinitions
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ShiftedMellin
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.MainIntegral
@@ -58,16 +58,14 @@ theorem characterLogLValueSum_eq_integrated_logContour {q : ℕ} [NeZero q]
       (∫ σ : ℝ in Set.Ioi 1,
           (2 * Real.pi : ℝ)⁻¹ •
             ∫ y : ℝ,
-              AnalyticNumberTheory.DirichletLFunction.shiftedLogContourKernel χ x σ
+              AnalyticNumberTheory.DirichletL.shiftedLogContourKernel χ x σ
                 ((τ : ℂ) + y * Complex.I)) /
         (Real.log x : ℂ) := by
   rw [characterLogLValueSum_eq_integrated_shift]
   congr 1
   apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
   intro σ hσ
-  exact
-    AnalyticNumberTheory.DirichletLFunction.shifted_logarithmic_sum_eq_integral χ hx (le_of_lt hσ)
-      hτ
+  exact AnalyticNumberTheory.DirichletL.shifted_logarithmic_sum_eq_integral χ hx (le_of_lt hσ) hτ
 
 /-- For every real cutoff x, the unsigned logarithmic sum is the integral of the
 shifted Mangoldt sum over sigma > 1, divided by log x, as an equality in complex numbers.
@@ -119,7 +117,7 @@ theorem logLValueSum_eq_integrated_logContour {x τ : ℝ} (hx : 0 < x) (hτ : 0
                 ((τ : ℂ) + y * Complex.I) ^ 2) /
         (Real.log x : ℂ) := by
   rw [← characterLogLValueSum_modOne_eq x, characterLogLValueSum_eq_integrated_logContour _ hx hτ]
-  simp only [AnalyticNumberTheory.DirichletLFunction.shiftedLogContourKernel,
+  simp only [AnalyticNumberTheory.DirichletL.shiftedLogContourKernel,
     DirichletCharacter.LFunction_modOne_eq]
 
 /-- Under RH and x > 1, the unsigned logarithmic finite sum equals the integral,

@@ -6,9 +6,9 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaRefinedScale
+public import PseudoPrime.Analysis.RampPowerCount
 
-/-! # Interval bounds for the actual ramified dyadic series -/
+/-! # Exponential prefix bounds for the ramified ramp -/
 
 @[expose] public section
 
@@ -46,27 +46,5 @@ theorem gamma_ramified_series_le_interval_exp_prefix {p : ℕ} (hp : 1 < p) {x l
   exact
     (div_le_div_of_nonneg_right (hs.trans hb) (Real.sqrt_nonneg x)).trans
       (div_le_div₀ hn le_rfl (Real.sqrt_pos.mpr hlo) (Real.sqrt_le_sqrt hlox))
-
-/-- At prime two, combine the actual finite ramified Euler loss with the
-full signed ramp series on a scale interval. The Euler cost remains its
-exact signed expression and the ramp becomes a finite exponential sum.
-This is the quantity whose rational interval certificates must establish
-the three-quarters dyadic budget. -/
-theorem gamma_dyadic_ramified_actual_cost_le_interval (K : Finset ℕ) {x lo hi : ℝ} (hlo : 0 < lo)
-    (hlox : lo ≤ x) (hxhi : x ≤ hi) :
-    (∑ k ∈ K, gammaResolventMangoldtWeight (2 ^ (k + 1))) +
-        Real.log 2 *
-          ((∑' k : ℕ, exponentialRampLocalCorrection 0 ((2 : ℝ) ^ (k + 1) / x) (k + 1)) /
-            Real.sqrt x) ≤
-      Real.log 2 * gammaPrimeEulerCost 2 +
-        Real.log 2 *
-          ((∑ k ∈ Finset.range ⌊Real.log ((99 / 40 : ℝ) * hi) / Real.log 2⌋₊,
-              Real.exp (-((2 : ℝ) ^ (k + 1) / hi))) /
-            Real.sqrt lo) := by
-  exact
-    add_le_add (sum_gammaMangoldt_primePowers_le_cost Nat.prime_two K)
-      (mul_le_mul_of_nonneg_left
-        (gamma_ramified_series_le_interval_exp_prefix (by norm_num only) hlo hlox hxhi)
-        (Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 2)))
 
 end PseudoPrime.Analysis

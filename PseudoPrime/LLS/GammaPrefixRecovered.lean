@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.GaussianSeededPrefix
-import PseudoPrime.Analysis.GammaEulerSeed100
+import PseudoPrime.AnalyticNumberTheory.Gamma.EulerSeed100
 
 /-! # Recovered credit from the unchanged Euler seed and ten-node checkpoints -/
 
@@ -19,13 +19,17 @@ namespace PseudoPrime.LLS
 rational sum to the actual Mangoldt prefix, with no RH or new finite data. -/
 theorem recovered_seed_prefix :
     (15877 / 5000 : ℝ) ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊(100 : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊(100 : ℝ)⌋₊,
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have hs :
-    (15877 / 5000 : ℚ) ≤ (Analysis.smallSeedRows.map Analysis.GammaFiniteEulerRow.lower).sum := by
+    (15877 / 5000 : ℚ) ≤
+      (AnalyticNumberTheory.Gamma.smallSeedRows.map AnalyticNumberTheory.Gamma.rowLower).sum := by
     decide +kernel
   have hr :=
-    Analysis.gamma_finite_row_block_lower Analysis.smallSeedRows 0 100 Analysis.small_seed_primes
-      Analysis.small_seed_rows_check Analysis.small_seed_distinct Analysis.small_seed_members
+    AnalyticNumberTheory.Gamma.gamma_finite_row_block_lower AnalyticNumberTheory.Gamma.smallSeedRows
+      0 100 AnalyticNumberTheory.Gamma.small_seed_primes
+      AnalyticNumberTheory.Gamma.small_seed_rows_check
+      AnalyticNumberTheory.Gamma.small_seed_distinct AnalyticNumberTheory.Gamma.small_seed_members
   have hc := (Rat.cast_le (K := ℝ)).mpr hs
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hc
   simpa only [Nat.floor_ofNat] using hc.trans hr
@@ -54,7 +58,9 @@ theorem recovered_seed_error : gammaEulerTailErrorBudget 100 ≤ (93 / 1250 : �
   have h :=
     gammaEulerTailErrorBudget_le_envelope (by norm_num only : (1 : ℝ) ≤ 100) hr hl
       (fun a ↦ ((errorSeed100Ratios a).2 : ℝ))
-      (fun ab hab ↦ (Analysis.gamma_finite_ratio_check_sound error_seed100_ratio_check ab hab).2)
+      (fun ab hab ↦
+        (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_sound error_seed100_ratio_check ab
+            hab).2)
   have hc : gammaEulerTailErrorBudget 100 ≤ (errorSeed100Budget : ℝ) := by
     norm_num only [errorSeed100Budget, gammaEulerErrorEnvelope, Rat.cast_list_sum, List.map_map,
       Function.comp_def, Rat.cast_mul, Rat.cast_abs, Rat.cast_add, Rat.cast_div, Rat.cast_pow,
@@ -137,7 +143,9 @@ theorem recovered_error1000 : gammaEulerTailErrorBudget 1000 ≤ (217 / 25000 : 
   have h :=
     gammaEulerTailErrorBudget_le_envelope (by norm_num only : (1 : ℝ) ≤ 1000) recovered_sqrt1000
       recovered_log1000 (fun a ↦ ((checkpoint1000Ratios a).2 : ℝ))
-      (fun ab hab ↦ (Analysis.gamma_finite_ratio_check_sound checkpoint1000_node_check ab hab).2)
+      (fun ab hab ↦
+        (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_sound checkpoint1000_node_check ab
+            hab).2)
   have hc : gammaEulerTailErrorBudget 1000 ≤ (recoveredError1000 : ℝ) := by
     norm_num only [recoveredError1000, gammaEulerErrorEnvelope, Rat.cast_list_sum, List.map_map,
       Function.comp_def, Rat.cast_mul, Rat.cast_abs, Rat.cast_add, Rat.cast_div, Rat.cast_pow,
@@ -152,7 +160,7 @@ an actual Gamma prefix. This keeps the strengthened seed independent of any old 
 theorem recovered_prefix_at (hRH : RiemannHypothesis) {b B E : ℝ} (hb : 1 ≤ b)
     (hB : gammaEulerBoundaryTail b ≤ B) (hE : gammaEulerTailErrorBudget b ≤ E) :
     15877 / 5000 + 924823 / 100000 - B - (93 / 1250 + E) ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   exact
     gamma_euler_prefix_lower_of_transport_bounds hRH (by norm_num only) hb recovered_seed_prefix
       (recovered_seed_boundary hRH) hB (add_le_add recovered_seed_error hE)
@@ -160,14 +168,18 @@ theorem recovered_prefix_at (hRH : RiemannHypothesis) {b B E : ℝ} (hb : 1 ≤ 
 /-- A recovered prefix credit persists to later real cutoffs by nonnegative summands.
 The rational credit is transported without any additional arithmetic hypothesis. -/
 theorem recovered_prefix_mono {a b : ℝ} {c : ℚ} (hab : a ≤ b)
-    (hc : (c : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m) :
-    (c : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
-  exact Analysis.gamma_euler_prefix_lower_mono (Nat.floor_mono hab) hc
+    (hc :
+      (c : ℝ) ≤
+        ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) :
+    (c : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
+  exact AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_mono (Nat.floor_mono hab) hc
 
 /-- Under RH every prefix beyond 1000 has actual Gamma credit 4.24.
 Transport the recovered seed through the refined checkpoint and use monotonicity. -/
 theorem gamma_prefix1000_recovered (hRH : RiemannHypothesis) {b : ℝ} (hb : 1000 ≤ b) :
-    (106 / 25 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (106 / 25 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     recovered_prefix_at hRH (by norm_num only : (1 : ℝ) ≤ 1000) (recovered_boundary1000 hRH)
       recovered_error1000
@@ -181,7 +193,8 @@ theorem gamma_prefix1000_recovered (hRH : RiemannHypothesis) {b : ℝ} (hb : 100
 /-- Under RH every prefix beyond 35000 has actual Gamma credit 5.6377.
 The target nodes stay unchanged; only the recovered seed credit enters transport. -/
 theorem gamma_prefix35000_recovered (hRH : RiemannHypothesis) {b : ℝ} (hb : 35000 ≤ b) :
-    (56377 / 10000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (56377 / 10000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     recovered_prefix_at hRH (by norm_num only : (1 : ℝ) ≤ 35000) (gamma_boundary35000_upper hRH)
       checkpoint35000_error_upper
@@ -195,7 +208,8 @@ theorem gamma_prefix35000_recovered (hRH : RiemannHypothesis) {b : ℝ} (hb : 35
 /-- Under RH every prefix beyond 50000 has actual Gamma credit 5.7628.
 The existing target boundary and error combine with the recovered seed. -/
 theorem gamma_prefix50000_recovered (hRH : RiemannHypothesis) {b : ℝ} (hb : 50000 ≤ b) :
-    (14407 / 2500 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (14407 / 2500 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     recovered_prefix_at hRH (by norm_num only : (1 : ℝ) ≤ 50000) (boundary50000_refined hRH)
       gamma_tail_error_budget_le
@@ -209,7 +223,7 @@ theorem gamma_prefix50000_recovered (hRH : RiemannHypothesis) {b : ℝ} (hb : 50
 /-- Transfer an actual Gamma prefix credit to the actual Gaussian prefix with
 factor 17/20. The pointwise kernel comparison is independent of RH. -/
 theorem recovered_gaussian_prefix {b c : ℝ}
-    (hc : c ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) :
+    (hc : c ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) :
     (17 / 20 : ℝ) * c ≤ ∑ n ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gaussianResolventMangoldtWeight n := by
   have hs :=
     Finset.sum_le_sum (s := Finset.Ioc 0 ⌊b⌋₊) (fun n _ ↦ gaussian_gamma_mangoldt_weight_le n)

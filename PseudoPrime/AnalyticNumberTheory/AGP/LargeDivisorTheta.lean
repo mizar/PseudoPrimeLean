@@ -8,8 +8,8 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.AGP.SmallModulusWindow
 public import PseudoPrime.AnalyticNumberTheory.AGP.ThirdDivisorCount
-import all PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.DivisorConductorDensity
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.FamilyWeightedReindex
+import all PseudoPrime.AnalyticNumberTheory.LogFreeDensity.DivisorConductorDensity
+import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.FamilyWeightedReindex
 
 /-! # Large divisor estimates for the two AGP stages -/
 
@@ -276,12 +276,10 @@ theorem eventually_smooth_rectangle_transfer {v δ : ℝ} (hv : 0 < v) (hδ : 0 
               (∀ J : ℕ,
                 T ≤ J →
                   (∀ p ∈ q.primeFactors, p ≤ J) →
-                  (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                          (fun o ↦ o.1.val + 1 ∣ q)).card :
+                  (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).card :
                       ℝ) ≤
                     C * ((q : ℝ) * J) ^ e) →
-              (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).card :
+              (((LogFreeDensity.occurrenceLedger q σ T).filter (fun o ↦ o.1.val + 1 ∣ q)).card :
                   ℝ) ≤
                 C * ((q : ℝ) * T) ^ ((1 + δ) * e) := by
   filter_upwards [eventually_smooth_height_cost hv hδ] with z hcost
@@ -292,18 +290,16 @@ theorem eventually_smooth_rectangle_transfer {v δ : ℝ} (hv : 0 < v) (hδ : 0 
       (fun p hp =>
         ((NumberTheory.PrimeProducts.dvd_primeProductLE_iff.mp hd).2 p hp).trans (le_max_right _ _))
   have hsub :
-    ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter (fun o ↦ o.1.val + 1 ∣ q)) ⊆
-      ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-        (fun o ↦ o.1.val + 1 ∣ q)) := by
+    ((LogFreeDensity.occurrenceLedger q σ T).filter (fun o ↦ o.1.val + 1 ∣ q)) ⊆
+      ((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)) := by
     intro o ho
     obtain ⟨hm, hlevel⟩ := Finset.mem_filter.mp ho
     refine Finset.mem_filter.mpr ⟨?_, hlevel⟩
-    apply DirichletLFunction.LogFreeDensity.ledger_filter_subset _ (Finset.Subset.refl _)
+    apply LogFreeDensity.ledger_filter_subset _ (Finset.Subset.refl _)
     exact
       Finset.mem_filter.mpr
-        ⟨hm, DirichletLFunction.LogFreeDensity.occurrence_re_ge hσ hm,
-          (DirichletLFunction.LogFreeDensity.occurrence_height_le hm).trans
-            (Nat.cast_le.mpr (le_max_left T z))⟩
+        ⟨hm, LogFreeDensity.occurrence_re_ge hσ hm,
+          (LogFreeDensity.occurrence_height_le hm).trans (Nat.cast_le.mpr (le_max_left T z))⟩
   refine (Nat.cast_le.mpr (Finset.card_le_card hsub)).trans (hbound.trans ?_)
   apply mul_le_mul_of_nonneg_left _ hC
   rw [Real.rpow_mul (mul_nonneg (Nat.cast_nonneg q) (Nat.cast_nonneg T))]
@@ -323,12 +319,10 @@ theorem eventually_smooth_lower_strip {v : ℝ} (hv : 0 < v) :
               (∀ J : ℕ,
                 T ≤ J →
                   (∀ p ∈ q.primeFactors, p ≤ J) →
-                  (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                          (fun o ↦ o.1.val + 1 ∣ q)).card :
+                  (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).card :
                       ℝ) ≤
                     C * ((q : ℝ) * J) ^ ((30 / 13) * (1 - σ) + 1 / 100000000)) →
-              (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).card :
+              (((LogFreeDensity.occurrenceLedger q σ T).filter (fun o ↦ o.1.val + 1 ∣ q)).card :
                   ℝ) ≤
                 C * ((q : ℝ) * T) ^ ((2307693 / 1000000) * (1 - σ)) := by
   filter_upwards [eventually_smooth_rectangle_transfer hv
@@ -352,9 +346,7 @@ abbrev SmoothLowerRectangle (C₁ : ℝ) (q : ℕ) : Prop :=
       ∀ σ : ℝ,
         5666669 / 10000000 ≤ σ →
           σ ≤ 4 / 5 →
-          (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                  (fun o ↦ o.1.val + 1 ∣ q)).card :
-              ℝ) ≤
+          (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
             C₁ * ((q : ℝ) * J) ^ ((30 / 13) * (1 - σ) + 1 / 100000000)
 
 /-- The upper-strip count outside the logarithmic neighborhood covered unconditionally. -/
@@ -365,9 +357,7 @@ abbrev SmoothUpperRectangle (C₂ : ℝ) (q : ℕ) : Prop :=
         4 / 5 < σ →
           σ < 1 →
           1 < (1 - σ) * Real.log (((q + 1 : ℕ) : ℝ) * J) →
-          (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                  (fun o ↦ o.1.val + 1 ∣ q)).card :
-              ℝ) ≤
+          (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
             C₂ * ((q : ℝ) * J) ^ ((21 / 10) * (1 - σ))
 
 /-- Smooth lower-strip density and a log-free upper-strip bound away from the final
@@ -383,9 +373,7 @@ theorem eventually_smooth_full_rectangle {v C₁ C₂ : ℝ} (hv : 0 < v) (hC₁
               SmoothLowerRectangle C₁ q →
               SmoothUpperRectangle C₂ q →
               LevelRectangleBound (5666669 / 10000000) (2307693 / 1000000) C q := by
-  let F :=
-    DirichletLFunction.LogFreeDensity.familyDensityCoeff *
-      Real.exp DirichletLFunction.LogFreeDensity.familyDensityExponent
+  let F := LogFreeDensity.familyDensityCoeff * Real.exp LogFreeDensity.familyDensityExponent
   let C := max (max C₁ C₂) F
   have hC := hC₁.trans ((le_max_left C₁ C₂).trans (le_max_left _ F))
   refine ⟨C, hC, ?_⟩
@@ -438,7 +426,7 @@ theorem large_smooth_theta_of_bounded_counts {ρ c C : ℝ} (hρ : 0 < ρ) (hC :
                 ∀ σ : ℝ,
                   5666669 / 10000000 ≤ σ →
                     σ ≤ 1 →
-                    (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+                    (((LogFreeDensity.occurrenceLedger q σ J).filter
                             (fun o ↦ o.1.val + 1 ∣ q)).card :
                         ℝ) ≤
                       C * ((q : ℝ) * J) ^ ((2307693 / 1000000) * (1 - σ))) :
@@ -542,12 +530,11 @@ private theorem smooth_rectangle_at_max {v δ : ℝ} (hv : 0 < v) (hδ : 0 < δ)
             σ ≤ 1 →
               0 ≤ C →
               0 ≤ e →
-              (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ (max T z)).filter
+              (((LogFreeDensity.occurrenceLedger q σ (max T z)).filter
                       (fun o ↦ o.1.val + 1 ∣ q)).card :
                   ℝ) ≤
                 C * ((q : ℝ) * max T z) ^ e →
-              (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).card :
+              (((LogFreeDensity.occurrenceLedger q σ T).filter (fun o ↦ o.1.val + 1 ∣ q)).card :
                   ℝ) ≤
                 C * ((q : ℝ) * T) ^ ((1 + δ) * e) := by
   filter_upwards [eventually_smooth_height_cost hv hδ] with z hcost
@@ -555,18 +542,16 @@ private theorem smooth_rectangle_at_max {v δ : ℝ} (hv : 0 < v) (hδ : 0 < δ)
   let J := max T z
   have hbound := hrect
   have hsub :
-    ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter (fun o ↦ o.1.val + 1 ∣ q)) ⊆
-      ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-        (fun o ↦ o.1.val + 1 ∣ q)) := by
+    ((LogFreeDensity.occurrenceLedger q σ T).filter (fun o ↦ o.1.val + 1 ∣ q)) ⊆
+      ((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)) := by
     intro o ho
     obtain ⟨hm, hlevel⟩ := Finset.mem_filter.mp ho
     refine Finset.mem_filter.mpr ⟨?_, hlevel⟩
-    apply DirichletLFunction.LogFreeDensity.ledger_filter_subset _ (Finset.Subset.refl _)
+    apply LogFreeDensity.ledger_filter_subset _ (Finset.Subset.refl _)
     exact
       Finset.mem_filter.mpr
-        ⟨hm, DirichletLFunction.LogFreeDensity.occurrence_re_ge hσ hm,
-          (DirichletLFunction.LogFreeDensity.occurrence_height_le hm).trans
-            (Nat.cast_le.mpr (le_max_left T z))⟩
+        ⟨hm, LogFreeDensity.occurrence_re_ge hσ hm,
+          (LogFreeDensity.occurrence_height_le hm).trans (Nat.cast_le.mpr (le_max_left T z))⟩
   refine (Nat.cast_le.mpr (Finset.card_le_card hsub)).trans (hbound.trans ?_)
   apply mul_le_mul_of_nonneg_left _ hC
   rw [Real.rpow_mul (mul_nonneg (Nat.cast_nonneg q) (Nat.cast_nonneg T))]
@@ -581,12 +566,11 @@ private theorem smooth_lower_at_max {v : ℝ} (hv : 0 < v) :
           ∀ σ C : ℝ,
             σ ≤ 4 / 5 →
               0 ≤ C →
-              (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ (max T z)).filter
+              (((LogFreeDensity.occurrenceLedger q σ (max T z)).filter
                       (fun o ↦ o.1.val + 1 ∣ q)).card :
                   ℝ) ≤
                 C * ((q : ℝ) * max T z) ^ ((30 / 13) * (1 - σ) + 1 / 100000000) →
-              (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ T).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).card :
+              (((LogFreeDensity.occurrenceLedger q σ T).filter (fun o ↦ o.1.val + 1 ∣ q)).card :
                   ℝ) ≤
                 C * ((q : ℝ) * T) ^ ((2307693 / 1000000) * (1 - σ)) := by
   filter_upwards [smooth_rectangle_at_max hv (by norm_num only : (0 : ℝ) < 1 / 100000000)] with z
@@ -610,9 +594,7 @@ abbrev SmoothLowerRectangleUpTo (C₁ : ℝ) (H q : ℕ) : Prop :=
       ∀ σ : ℝ,
         5666669 / 10000000 ≤ σ →
           σ ≤ 4 / 5 →
-          (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                  (fun o ↦ o.1.val + 1 ∣ q)).card :
-              ℝ) ≤
+          (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
             C₁ * ((q : ℝ) * J) ^ ((30 / 13) * (1 - σ) + 1 / 100000000)
 
 /-- The height denominators for fifteen lower-strip rectangles, ordered by increasing
@@ -643,20 +625,18 @@ private theorem left_packet_parameters (i : Fin 15) :
     let ρ := leftCommonNumerator i
     0 < k ∧
       τ ≤ 59 / 100 ∧
-      DirichletLFunction.LogFreeDensity.leftPowerExponent (1 / (k : ℝ)) τ ≤ 30 / 13 * (1 - τ) ∧
+      LogFreeDensity.leftPowerExponent (1 / (k : ℝ)) τ ≤ 30 / 13 * (1 - τ) ∧
       ρ ∈ Set.Icc 0 1 ∧ ρ + ρ * (1 - ρ) / (k : ℝ) + 1 / 5000 ≤ 30 / 13 * (1 - τ) := by
   fin_cases i <;>
     norm_num only [leftPacketDenominator, leftPacketThreshold, leftCommonNumerator, Set.mem_Icc,
-      DirichletLFunction.LogFreeDensity.leftPowerExponent, Matrix.cons_val_zero',
-      Matrix.cons_val_succ', and_self]
+      LogFreeDensity.leftPowerExponent, Matrix.cons_val_zero', Matrix.cons_val_succ', and_self]
 
 /-- The current individual-conductor exponent exceeds the target on
 `[0.571041, 0.59]` even if its height power is zero. Further extension
 across this band requires a different density estimate. -/
 theorem left_packet_exponent_gap {δ σ : ℝ} (hδ : 0 ≤ δ) (hlo : 571041 / 1000000 ≤ σ)
-    (hhi : σ ≤ 59 / 100) :
-    30 / 13 * (1 - σ) < DirichletLFunction.LogFreeDensity.leftPowerExponent δ σ := by
-  unfold DirichletLFunction.LogFreeDensity.leftPowerExponent
+    (hhi : σ ≤ 59 / 100) : 30 / 13 * (1 - σ) < LogFreeDensity.leftPowerExponent δ σ := by
+  unfold LogFreeDensity.leftPowerExponent
   have hσ : 0 < σ := (by norm_num only : (0 : ℝ) < 571041 / 1000000).trans_le hlo
   have hsum : 0 ≤ 30 / 13 - 2 * (σ + 571041 / 1000000 - 1) := by linarith only [hhi]
   nlinarith only [mul_nonneg (sub_nonneg.mpr hlo) hsum, mul_nonneg hδ (one_div_nonneg.mpr hσ.le)]
@@ -667,11 +647,11 @@ noncomputable def leftPacketHeight (w : Fin 15) (d : ℕ) : ℕ :=
 
 /-- A lower-strip occurrence whose own ordinate is in a proved rectangle.
 The ambient ledger may extend above its conductor's height cutoff. -/
-noncomputable abbrev leftPacketRegion {q : ℕ} (σ : ℝ)
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
+noncomputable abbrev leftPacketRegion {q : ℕ} (σ : ℝ) (o : LogFreeDensity.FamilyZeroOccurrence q) :
+    Prop :=
   ∃ w : Fin 15,
     σ ≤ leftPacketThreshold w ∧
-      |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ leftPacketHeight w (o.1.val + 1)
+      |(LogFreeDensity.occurrenceValue o).im| ≤ leftPacketHeight w (o.1.val + 1)
 
 /-- The integral cutoff fits inside the admissible power height for positive conductors. -/
 private theorem left_packet_height_le (w : Fin 15) {d : ℕ} (hd : 0 < d) :
@@ -696,8 +676,7 @@ private theorem left_packet_union_count :
           0 < q →
             1 ≤ J →
             5666669 / 10000000 ≤ σ →
-            ((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                        (fun o ↦ o.1.val + 1 ∣ q)).filter
+            ((((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                     (leftPacketRegion σ)).card :
                 ℝ) ≤
               K * ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000) := by
@@ -705,20 +684,18 @@ private theorem left_packet_union_count :
   have hc (w : Fin 15) :=
     let hp := left_packet_parameters w
     let hk₀ := Nat.cast_pos (α := ℝ).mpr hp.1
-    DirichletLFunction.LogFreeDensity.left_power_packet_density (div_pos zero_lt_one hk₀)
+    LogFreeDensity.left_power_packet_density (div_pos zero_lt_one hk₀)
       ((div_le_one hk₀).mpr (Nat.one_le_cast.mpr (Nat.succ_le_of_lt hp.1))) hp.2.1 hp.2.2.1
       (by norm_num only : (0 : ℝ) < 1 / 100000000)
   choose K hK using hc
   refine ⟨∑ w, K w, Finset.sum_pos (fun w _ ↦ (hK w).1) ⟨0, Finset.mem_univ _⟩, ?_⟩
   intro q J σ hq hJ hlo
-  let S :=
-    (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
+  let S := (LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
   let U (w : Fin 15) :=
     S.filter
       (fun o ↦
         σ ≤ leftPacketThreshold w ∧
-          |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤
-            leftPacketHeight w (o.1.val + 1))
+          |(LogFreeDensity.occurrenceValue o).im| ≤ leftPacketHeight w (o.1.val + 1))
   have hsub : S.filter (leftPacketRegion σ) ⊆ Finset.univ.biUnion U := by
     intro o ho
     obtain ⟨hoS, w, hw⟩ := Finset.mem_filter.mp ho
@@ -728,7 +705,7 @@ private theorem left_packet_union_count :
   rw [Finset.sum_mul]
   apply hcard.trans (Finset.sum_le_sum (fun w _ ↦ ?_))
   by_cases hσ : σ ≤ leftPacketThreshold w
-  · have hU : U w ⊆ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J :=
+  · have hU : U w ⊆ LogFreeDensity.occurrenceLedger q σ J :=
       (Finset.filter_subset _ _).trans (Finset.filter_subset _ _)
     have hσ₁ : σ ≤ 1 := by
       have hw := (left_packet_parameters w).2.1
@@ -736,7 +713,7 @@ private theorem left_packet_union_count :
     have h :=
       (hK w).2 (leftPacketHeight w) (U w) hq hU (by linarith only [hlo]) hσ
         (fun _ ho ↦ (Finset.mem_filter.mp (Finset.mem_filter.mp ho).1).2)
-        (fun _ ho ↦ DirichletLFunction.LogFreeDensity.occurrence_re_ge hσ₁ (hU ho))
+        (fun _ ho ↦ LogFreeDensity.occurrence_re_ge hσ₁ (hU ho))
         (fun _ ho ↦ (Finset.mem_filter.mp ho).2.2)
         (fun o _ ↦ left_packet_height_le w (Nat.succ_pos o.1.val))
     exact
@@ -759,8 +736,7 @@ abbrev SmoothLowerRemainderUpTo (C : ℝ) (H q : ℕ) : Prop :=
       ∀ σ : ℝ,
         5666669 / 10000000 ≤ σ →
           σ ≤ 4 / 5 →
-          ((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+          ((((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (fun o ↦ ¬leftPacketRegion σ o)).card :
               ℝ) ≤
             C * ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000)
@@ -776,8 +752,7 @@ theorem smooth_lower_of_remainder :
   obtain ⟨K, hk, hK⟩ := left_packet_union_count
   refine ⟨K, hk, ?_⟩
   intro C H q hq hrem J hJ hH hprime σ hlo hhi
-  let S :=
-    (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
+  let S := (LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
   let P := leftPacketRegion (q := q) σ
   let A := ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000)
   have hrest : ((S.filter (fun o ↦ ¬P o)).card : ℝ) ≤ C * A := hrem J hJ hH hprime σ hlo hhi
@@ -799,8 +774,7 @@ abbrev SmoothLowerDensityInput (C : ℝ) (H q : ℕ) : Prop :=
         5666669 / 10000000 ≤ σ →
           σ ≤ 4 / 5 →
           ¬leftCommonHeight q J σ →
-          ((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+          ((((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (fun o ↦ ¬leftPacketRegion σ o)).card :
               ℝ) ≤
             C * ((q : ℝ) * J) ^ (30 / 13 * (1 - σ) + 1 / 100000000)
@@ -816,8 +790,7 @@ theorem eventually_smooth_lower_of_remaining :
   classical
   have hc (w : Fin 15) :=
     let hp := left_packet_parameters w
-    DirichletLFunction.LogFreeDensity.left_divisor_ledger_small_height hp.1 hp.2.1 hp.2.2.1
-      hp.2.2.2.1 hp.2.2.2.2
+    LogFreeDensity.left_divisor_ledger_small_height hp.1 hp.2.1 hp.2.2.1 hp.2.2.2.1 hp.2.2.2.2
   choose A hA hsmall using hc
   let D := ∑ w, A w
   have hD : 0 < D := Finset.sum_pos (fun w _ ↦ hA w) ⟨0, Finset.mem_univ _⟩
@@ -851,9 +824,7 @@ abbrev SmoothUpperRectangleUpTo (C₂ : ℝ) (H q : ℕ) : Prop :=
         4 / 5 < σ →
           σ < 1 →
           1 < (1 - σ) * Real.log (((q + 1 : ℕ) : ℝ) * J) →
-          (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                  (fun o ↦ o.1.val + 1 ∣ q)).card :
-              ℝ) ≤
+          (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
             C₂ * ((q : ℝ) * J) ^ ((21 / 10) * (1 - σ))
 
 /-- Round a power cutoff up to at least two for the diagonal family estimate. -/
@@ -862,7 +833,7 @@ noncomputable def familyPowerCutoff (b : ℝ) (q J : ℕ) : ℕ :=
 
 /-- The original small conductor-height rectangle at its fixed power. -/
 noncomputable def densitySmallCutoff (a : ℝ) (q J : ℕ) : ℕ :=
-  familyPowerCutoff (a / DirichletLFunction.LogFreeDensity.familyDensityExponent) q J
+  familyPowerCutoff (a / LogFreeDensity.familyDensityExponent) q J
 
 /-- A diagonal family rectangle at threshold τ and cutoff exponent b fits
 the budget exponent E whenever b times the family exponent at τ is at most E. -/
@@ -874,31 +845,29 @@ private theorem smooth_family_packet :
             2 ≤ J →
               τ ∈ Set.Icc (1 / 2 : ℝ) 1 →
                 0 ≤ b →
-                  b * (DirichletLFunction.LogFreeDensity.familyDensityExponent * (1 - τ)) ≤ E →
+                  b * (LogFreeDensity.familyDensityExponent * (1 - τ)) ≤ E →
                     let D := familyPowerCutoff b q J
-                    (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+                    (((LogFreeDensity.occurrenceLedger q σ J).filter
                               (fun o ↦ o.1.val + 1 ∣ q)).filter
                           (fun o ↦
                             o.1.val + 1 ≤ D ∧
-                              |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ D ∧
-                              τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)).card ≤
+                              |(LogFreeDensity.occurrenceValue o).im| ≤ D ∧
+                              τ ≤ (LogFreeDensity.occurrenceValue o).re)).card ≤
                       K * ((q : ℝ) * J) ^ E := by
   classical
-  let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
-  let C := DirichletLFunction.LogFreeDensity.familyDensityCoeff
-  obtain ⟨hA, hC, hcount⟩ := DirichletLFunction.LogFreeDensity.familyDensity_at
+  let A := LogFreeDensity.familyDensityExponent
+  let C := LogFreeDensity.familyDensityCoeff
+  obtain ⟨hA, hC, hcount⟩ := LogFreeDensity.familyDensity_at
   refine ⟨C * (2 : ℝ) ^ A, mul_pos hC (Real.rpow_pos_of_pos (by norm_num only) _), ?_⟩
   intro q J σ τ b E hq hJ hτ hb hbudget D
   let Q := (q : ℝ) * J
   let e := A * (1 - τ)
   let S :=
-    ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-          (fun o ↦ o.1.val + 1 ∣ q)).filter
+    ((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
       (fun o ↦
         o.1.val + 1 ≤ D ∧
-          |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ D ∧
-          τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)
-  have hS : S ⊆ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J :=
+          |(LogFreeDensity.occurrenceValue o).im| ≤ D ∧ τ ≤ (LogFreeDensity.occurrenceValue o).re)
+  have hS : S ⊆ LogFreeDensity.occurrenceLedger q σ J :=
     (Finset.filter_subset _ _).trans (Finset.filter_subset _ _)
   have hQ : 1 ≤ Q :=
     one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hq)
@@ -925,18 +894,17 @@ private theorem smooth_family_packet :
         (Real.rpow_le_rpow_of_exponent_le hQ hbudget) (Real.rpow_nonneg (zero_le_one.trans hQ) _)
         (Real.rpow_nonneg (by norm_num only) _)
   calc
-    (S.card : ℝ) ≤ DirichletLFunction.LogFreeDensity.familyNatZeros D τ D :=
-      DirichletLFunction.LogFreeDensity.packet_card_le_family_rect S hS
-        (fun o ho ↦ (Finset.mem_filter.mp ho).2.1) (fun _ ho ↦ (Finset.mem_filter.mp ho).2.2.2)
-        (fun o ho ↦ (Finset.mem_filter.mp ho).2.2.1)
+    (S.card : ℝ) ≤ LogFreeDensity.familyNatZeros D τ D :=
+      LogFreeDensity.packet_card_le_family_rect S hS (fun o ho ↦ (Finset.mem_filter.mp ho).2.1)
+        (fun _ ho ↦ (Finset.mem_filter.mp ho).2.2.2) (fun o ho ↦ (Finset.mem_filter.mp ho).2.2.1)
     _ ≤ C * (D : ℝ) ^ e := by
-      rw [DirichletLFunction.LogFreeDensity.familyNatZeros_eq]
+      rw [LogFreeDensity.familyNatZeros_eq]
       exact hcount D hde τ hτ.1 hτ.2
     _ ≤ _ := (mul_le_mul_of_nonneg_left hcap hC.le).trans_eq (by rw [mul_assoc])
 
 /-- At a higher real threshold the common power budget buys a larger family rectangle. -/
 noncomputable def familyBudgetPower (τ E : ℝ) : ℝ :=
-  E / (DirichletLFunction.LogFreeDensity.familyDensityExponent * (1 - τ))
+  E / (LogFreeDensity.familyDensityExponent * (1 - τ))
 
 /-- Retain the current threshold and add higher real thresholds for family counts. -/
 noncomputable def familyBudgetThreshold (σ : ℝ) (i : Fin 4) : ℝ :=
@@ -953,11 +921,10 @@ private theorem familyBudgetThreshold_mem {σ : ℝ} (hσ : σ ≤ 1) (i : Fin 4
 
 /-- A family rectangle paid for by the current exponent budget at a real threshold. -/
 noncomputable abbrev familyBudgetRectangle {q : ℕ} (J : ℕ) (τ E : ℝ)
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
+    (o : LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
   let D := familyPowerCutoff (familyBudgetPower τ E) q J
   o.1.val + 1 ≤ D ∧
-    |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ D ∧
-    τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re
+    |(LogFreeDensity.occurrenceValue o).im| ≤ D ∧ τ ≤ (LogFreeDensity.occurrenceValue o).re
 
 /-- The family rectangle at one fixed threshold of the mesh. -/
 noncomputable abbrev familyBudgetCell {q : ℕ} (J : ℕ) (σ E : ℝ) (i : Fin 4) :=
@@ -965,15 +932,13 @@ noncomputable abbrev familyBudgetCell {q : ℕ} (J : ℕ) (σ E : ℝ) (i : Fin 
 
 /-- Below real part one, the family cell at the ledger threshold contains
 the former fixed-power square whenever its exponent fits the target budget. -/
-theorem familyBudgetCell_of_small {q J : ℕ} {σ a E : ℝ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q} (hq : 0 < q) (hJ : 0 < J)
-    (hσ : σ < 1) (hE : a * (1 - σ) ≤ E)
-    (ho : o ∈ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J)
-    (hd : o.1.val + 1 ≤ densitySmallCutoff a q J)
-    (ht : |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ densitySmallCutoff a q J) :
+theorem familyBudgetCell_of_small {q J : ℕ} {σ a E : ℝ} {o : LogFreeDensity.FamilyZeroOccurrence q}
+    (hq : 0 < q) (hJ : 0 < J) (hσ : σ < 1) (hE : a * (1 - σ) ≤ E)
+    (ho : o ∈ LogFreeDensity.occurrenceLedger q σ J) (hd : o.1.val + 1 ≤ densitySmallCutoff a q J)
+    (ht : |(LogFreeDensity.occurrenceValue o).im| ≤ densitySmallCutoff a q J) :
     familyBudgetCell J σ E 0 o := by
-  obtain ⟨hA, _, _⟩ := DirichletLFunction.LogFreeDensity.familyDensity_at
-  let A := DirichletLFunction.LogFreeDensity.familyDensityExponent
+  obtain ⟨hA, _, _⟩ := LogFreeDensity.familyDensity_at
+  let A := LogFreeDensity.familyDensityExponent
   have hδ : 0 < A * (1 - σ) := mul_pos hA (sub_pos.mpr hσ)
   have hpower : a / A ≤ familyBudgetPower σ E := by
     apply (le_div_iff₀ hδ).mpr
@@ -984,9 +949,7 @@ theorem familyBudgetCell_of_small {q J : ℕ} {σ a E : ℝ}
     one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hq) (Nat.one_le_cast.mpr hJ)
   have hle : densitySmallCutoff a q J ≤ familyPowerCutoff (familyBudgetPower σ E) q J :=
     max_le_max_left _ (Nat.floor_mono (Real.rpow_le_rpow_of_exponent_le hX hpower))
-  exact
-    ⟨hd.trans hle, ht.trans (Nat.cast_le.mpr hle),
-      DirichletLFunction.LogFreeDensity.occurrence_re_ge hσ.le ho⟩
+  exact ⟨hd.trans hle, ht.trans (Nat.cast_le.mpr hle), LogFreeDensity.occurrence_re_ge hσ.le ho⟩
 
 /-- The four family cells together satisfy the same power bound with a uniform prefactor. -/
 private theorem smooth_family_budget :
@@ -998,17 +961,15 @@ private theorem smooth_family_budget :
             1 / 2 ≤ σ →
             σ ≤ 1 →
             0 ≤ E →
-            (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+            (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (fun o ↦ ∃ i, familyBudgetCell J σ E i o)).card ≤
               K * ((q : ℝ) * J) ^ E := by
   classical
   obtain ⟨K, hK, hcount⟩ := smooth_family_packet
-  obtain ⟨hA, _, _⟩ := DirichletLFunction.LogFreeDensity.familyDensity_at
+  obtain ⟨hA, _, _⟩ := LogFreeDensity.familyDensity_at
   refine ⟨∑ _ : Fin 4, K, Finset.sum_pos (fun _ _ ↦ hK) ⟨0, Finset.mem_univ _⟩, ?_⟩
   intro q J σ E hq hJ hlo hhi hE
-  let S :=
-    (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
+  let S := (LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
   let U := fun i ↦ S.filter (familyBudgetCell J σ E i)
   have hsub : S.filter (fun o ↦ ∃ i, familyBudgetCell J σ E i o) ⊆ Finset.univ.biUnion U := by
     intro o ho
@@ -1022,22 +983,22 @@ private theorem smooth_family_budget :
   refine hcard.trans (Finset.sum_le_sum (fun i _ ↦ ?_))
   let τ := familyBudgetThreshold σ i
   have hτ := familyBudgetThreshold_mem hhi i
-  have hd : 0 ≤ DirichletLFunction.LogFreeDensity.familyDensityExponent * (1 - τ) :=
+  have hd : 0 ≤ LogFreeDensity.familyDensityExponent * (1 - τ) :=
     mul_nonneg hA.le (sub_nonneg.mpr hτ.2)
   apply hcount hq hJ ⟨hlo.trans hτ.1, hτ.2⟩ (div_nonneg hE hd)
   change
-    E / (DirichletLFunction.LogFreeDensity.familyDensityExponent * (1 - τ)) *
-        (DirichletLFunction.LogFreeDensity.familyDensityExponent * (1 - τ)) ≤
+    E / (LogFreeDensity.familyDensityExponent * (1 - τ)) *
+        (LogFreeDensity.familyDensityExponent * (1 - τ)) ≤
       E
-  by_cases hz : DirichletLFunction.LogFreeDensity.familyDensityExponent * (1 - τ) = 0
+  by_cases hz : LogFreeDensity.familyDensityExponent * (1 - τ) = 0
   · rw [hz, mul_zero]
     exact hE
   · exact (div_mul_cancel₀ _ hz).le
 
 /-- The divisor-supported ledger to which the family budget is applied. -/
 noncomputable def familyBudgetLedger (q J : ℕ) (σ : ℝ) :
-    Finset (DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
-  (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
+    Finset (LogFreeDensity.FamilyZeroOccurrence q) :=
+  (LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
 
 /-- Candidate measured thresholds lie in the supported strip and include the
 ledger threshold even when the divisor-supported ledger is empty. -/
@@ -1045,8 +1006,7 @@ noncomputable def familyMeasuredThresholds (q J : ℕ) (σ : ℝ) : Finset ℝ :
   classical
     exact
     insert σ
-      (((familyBudgetLedger q J σ).image
-            (fun o ↦ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)).filter
+      (((familyBudgetLedger q J σ).image (fun o ↦ (LogFreeDensity.occurrenceValue o).re)).filter
         (fun τ ↦ σ ≤ τ ∧ τ ≤ 1))
 
 /-- Count the occurrences admitted by one candidate rectangle. -/
@@ -1075,7 +1035,7 @@ theorem familyMeasuredThreshold_spec (q J : ℕ) (σ E : ℝ) :
 /-- The measured rectangle augments the fixed mesh without charging every
 possible measured threshold. -/
 noncomputable abbrev familyBudgetRegion {q : ℕ} (J : ℕ) (σ E : ℝ)
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
+    (o : LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
   (∃ i, familyBudgetCell J σ E i o) ∨ familyBudgetRectangle J (familyMeasuredThreshold q J σ E) E o
 
 /-- Uniform family-density bound for any budgeted threshold in the supported interval. -/
@@ -1089,10 +1049,10 @@ private theorem smooth_family_rectangle :
             τ ≤ 1 → 0 ≤ E → (familyBudgetRectangleCard q J σ E τ : ℝ) ≤ C * ((q : ℝ) * J) ^ E := by
   classical
   obtain ⟨C, hC, hcount⟩ := smooth_family_packet
-  obtain ⟨hA, _, _⟩ := DirichletLFunction.LogFreeDensity.familyDensity_at
+  obtain ⟨hA, _, _⟩ := LogFreeDensity.familyDensity_at
   refine ⟨C, hC, ?_⟩
   intro q J σ τ E hq hJ hlo hhi hE
-  let d := DirichletLFunction.LogFreeDensity.familyDensityExponent * (1 - τ)
+  let d := LogFreeDensity.familyDensityExponent * (1 - τ)
   have hd : 0 ≤ d := mul_nonneg hA.le (sub_nonneg.mpr hhi)
   apply hcount hq hJ ⟨hlo, hhi⟩ (div_nonneg hE hd)
   change E / d * d ≤ E
@@ -1112,8 +1072,7 @@ private theorem smooth_family_budget_region :
             1 / 2 ≤ σ →
             σ ≤ 1 →
             0 ≤ E →
-            (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+            (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (familyBudgetRegion J σ E)).card ≤
               K * ((q : ℝ) * J) ^ E := by
   classical
@@ -1143,9 +1102,8 @@ private theorem smooth_family_budget_region :
         rw [Nat.cast_add]; exact add_le_add (hmesh hq hJ hlo hhi hE) hrect)
 
 /-- The product of the conductor and the positive integral height of an occurrence. -/
-noncomputable def occurrenceProduct {q : ℕ}
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : ℝ :=
-  (o.1.val + 1 : ℕ) * (max 1 ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊ : ℕ)
+noncomputable def occurrenceProduct {q : ℕ} (o : LogFreeDensity.FamilyZeroOccurrence q) : ℝ :=
+  (o.1.val + 1 : ℕ) * (max 1 ⌈|(LogFreeDensity.occurrenceValue o).im|⌉₊ : ℕ)
 
 /-- The sum of the totient fractions of the divisors of q, used when the
 linear-height bound is summed at a common conductor-height product. -/
@@ -1176,7 +1134,7 @@ noncomputable def divisorProductLoss (q : ℕ) (A : ℝ) : ℝ :=
 allowed by the product cutoff B and the ledger height J. -/
 private noncomputable def conductorProductCost (d J : ℕ) (B : ℝ) : ℝ :=
   let T := min J ⌊B / (d : ℝ)⌋₊
-  let c := DirichletLFunction.LogFreeDensity.primitiveHeightCharacterCount d
+  let c := LogFreeDensity.primitiveHeightCharacterCount d
   (c : ℝ) * T * Real.log (max 2 ((d : ℝ) * (4 * T + 15)))
 
 /-- Sum the individual conductor costs over the divisors of the level. -/
@@ -1218,13 +1176,12 @@ private theorem capped_product_cost_le {q J : ℕ} {B A : ℝ} (hB : 0 ≤ B) (h
     Real.log_le_log (lt_of_lt_of_le (by norm_num only) (le_max_left _ _))
       (max_le (by linarith only [hA])
         (harg.trans (mul_le_mul_of_nonneg_left (hP.trans hBA) (by norm_num only))))
-  let c := DirichletLFunction.LogFreeDensity.primitiveHeightCharacterCount d
+  let c := LogFreeDensity.primitiveHeightCharacterCount d
   have hw : 0 ≤ (c : ℝ) / d := div_nonneg (Nat.cast_nonneg _) hd₀.le
   have : NeZero d := ⟨(Nat.pos_of_mem_divisors hd).ne'⟩
   have hcd : (c : ℝ) / d ≤ (d.totient : ℝ) / d :=
     div_le_div_of_nonneg_right
-      (Nat.cast_le.mpr (DirichletLFunction.LogFreeDensity.primitive_height_character_count_le d))
-      hd₀.le
+      (Nat.cast_le.mpr (LogFreeDensity.primitive_height_character_count_le d)) hd₀.le
   calc
     conductorProductCost d J B = ((c : ℝ) / d) * (P * Real.log (max 2 ((d : ℝ) * (4 * T + 15)))) :=
       by
@@ -1240,54 +1197,47 @@ private theorem capped_product_cost_le {q J : ℕ} {B A : ℝ} (hB : 0 ≤ B) (h
 /-- The Jensen cost per unit height is 21/20, 51/25, four or five,
 depending on the real strip. -/
 private noncomputable abbrev productHeightFactor (σ : ℝ) : ℝ :=
-  DirichletLFunction.LogFreeDensity.jensenHeightFactor σ
+  LogFreeDensity.jensenHeightFactor σ
 
 /-- The Jensen coefficient lies between zero and the left-strip coefficient. -/
 private theorem productHeightFactor_mem (τ : ℝ) : productHeightFactor τ ∈ Set.Icc (0 : ℝ) 5 :=
-  DirichletLFunction.LogFreeDensity.jensenHeightFactor_mem τ
+  LogFreeDensity.jensenHeightFactor_mem τ
 
 /-- The common linear-height bound with the coefficient appropriate to the real strip. -/
 private theorem primitive_height_by_factor {q J : ℕ} (i : Fin q) {τ : ℝ} (hlo : 17 / 30 ≤ τ)
     (hhi : τ ≤ 1) (hJ : 0 < J) :
     let d := i.val + 1
-    DirichletLFunction.LogFreeDensity.primitiveHeightZeros q i τ J ≤
-      (DirichletLFunction.LogFreeDensity.primitiveHeightCharacterCount d : ℝ) *
+    LogFreeDensity.primitiveHeightZeros q i τ J ≤
+      (LogFreeDensity.primitiveHeightCharacterCount d : ℝ) *
         (productHeightFactor τ * (J : ℝ) *
           (Real.log (max 2 ((d : ℝ) * (4 * J + 15))) / Real.log (30 / 29))) :=
-  DirichletLFunction.LogFreeDensity.primitive_height_by_strip i hlo hhi hJ
+  LogFreeDensity.primitive_height_by_strip i hlo hhi hJ
 
 /-- Count a divisor-supported product region up to B, retaining each
 conductor's totient fraction, capped height and logarithmic factor. -/
 private theorem smooth_product_count {q J : ℕ} {σ τ B : ℝ} (hq : 0 < q) (hJ : 2 ≤ J)
     (hlo : 17 / 30 ≤ τ) (hhi : τ ≤ 1) :
-    (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-              (fun o ↦ o.1.val + 1 ∣ q)).filter
-          (fun o ↦
-            occurrenceProduct o ≤ B ∧
-              τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)).card ≤
+    (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
+          (fun o ↦ occurrenceProduct o ≤ B ∧ τ ≤ (LogFreeDensity.occurrenceValue o).re)).card ≤
       cappedProductCost q J B * (productHeightFactor τ / Real.log (30 / 29)) := by
   classical
   let S :=
-    ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-          (fun o ↦ o.1.val + 1 ∣ q)).filter
-      (fun o ↦
-        occurrenceProduct o ≤ B ∧ τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)
+    ((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
+      (fun o ↦ occurrenceProduct o ≤ B ∧ τ ≤ (LogFreeDensity.occurrenceValue o).re)
   let I := S.image Sigma.fst
   let w (d : ℕ) := conductorProductCost d J B
   let T (i : Fin q) : ℕ := min J ⌊B / (i.val + 1 : ℕ)⌋₊
-  have hS : S ⊆ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J :=
+  have hS : S ⊆ LogFreeDensity.occurrenceLedger q σ J :=
     (Finset.filter_subset _ _).trans (Finset.filter_subset _ _)
   have hfloor (o) (ho : o ∈ S) :
-    max 1 ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊ ≤
-      ⌊B / (o.1.val + 1 : ℕ)⌋₊ := by
+    max 1 ⌈|(LogFreeDensity.occurrenceValue o).im|⌉₊ ≤ ⌊B / (o.1.val + 1 : ℕ)⌋₊ := by
     apply Nat.le_floor
     apply (le_div_iff₀ (Nat.cast_pos.mpr (Nat.succ_pos o.1.val))).mpr
     rw [mul_comm]
     exact (Finset.mem_filter.mp ho).2.1
-  have hT (o) (ho : o ∈ S) :
-    max 1 ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊ ≤ T o.1 := by
+  have hT (o) (ho : o ∈ S) : max 1 ⌈|(LogFreeDensity.occurrenceValue o).im|⌉₊ ≤ T o.1 := by
     refine le_min (max_le ((by decide : 1 ≤ 2).trans hJ) ?_) (hfloor o ho)
-    exact Nat.ceil_le.mpr (DirichletLFunction.LogFreeDensity.occurrence_height_le (hS ho))
+    exact Nat.ceil_le.mpr (LogFreeDensity.occurrence_height_le (hS ho))
   have hI : (∑ i ∈ I, w (i.val + 1)) ≤ cappedProductCost q J B := by
     have hi : Set.InjOn (fun i : Fin q ↦ i.val + 1) I := fun _ _ _ _ h ↦
       Fin.ext (Nat.add_right_cancel h)
@@ -1302,11 +1252,11 @@ private theorem smooth_product_count {q J : ℕ} {σ τ B : ℝ} (hq : 0 < q) (h
         (fun d _ _ ↦
           mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (product_log_nonneg _))
   have hcount :=
-    DirichletLFunction.LogFreeDensity.packet_card_le_rectangles (σ := τ) T S hS
+    LogFreeDensity.packet_card_le_rectangles (σ := τ) T S hS
       (fun _ ho ↦ (Finset.mem_filter.mp ho).2.2)
       (fun o ho ↦ (Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_right 1 _).trans (hT o ho))))
   have hsingle (i : Fin q) (hi : i ∈ I) :
-    DirichletLFunction.LogFreeDensity.primitiveHeightZeros q i τ (T i) ≤
+    LogFreeDensity.primitiveHeightZeros q i τ (T i) ≤
       w (i.val + 1) * (productHeightFactor τ / Real.log (30 / 29)) := by
     obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hi
     have ht : 1 ≤ T o.1 := (le_max_left 1 _).trans (hT o ho)
@@ -1316,7 +1266,7 @@ private theorem smooth_product_count {q J : ℕ} {σ τ B : ℝ} (hq : 0 < q) (h
     dsimp only
     ring
   have hfactor : 0 ≤ productHeightFactor τ := by
-    unfold productHeightFactor DirichletLFunction.LogFreeDensity.jensenHeightFactor
+    unfold productHeightFactor LogFreeDensity.jensenHeightFactor
     split_ifs <;> norm_num only
   have hnonneg : 0 ≤ productHeightFactor τ / Real.log (30 / 29) :=
     div_nonneg hfactor (Real.log_pos (by norm_num only)).le
@@ -1361,11 +1311,10 @@ private theorem smooth_linear_product :
             τ ≤ 1 →
             e ≤ 1 →
             e + 1 / 100000000 ≤ E →
-            (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+            (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (fun o ↦
                     occurrenceProduct o ≤ divisorProductCutoff q J τ e E ∧
-                      τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)).card ≤
+                      τ ≤ (LogFreeDensity.occurrenceValue o).re)).card ≤
               K * ((q : ℝ) * J) ^ E := by
   let ε : ℝ := 1 / 200000000
   obtain ⟨C, hC, hτ⟩ :=
@@ -1409,10 +1358,10 @@ private theorem smooth_linear_product :
         (mul_le_mul_of_nonneg_right hc (Real.rpow_nonneg hX₀.le _))
   let k := productHeightFactor τ
   have hk : 0 < k := by
-    unfold k productHeightFactor DirichletLFunction.LogFreeDensity.jensenHeightFactor
+    unfold k productHeightFactor LogFreeDensity.jensenHeightFactor
     split_ifs <;> norm_num only
   have hk₅ : k ≤ 5 := by
-    unfold k productHeightFactor DirichletLFunction.LogFreeDensity.jensenHeightFactor
+    unfold k productHeightFactor LogFreeDensity.jensenHeightFactor
     split_ifs <;> norm_num only
   have hlog₀ : 0 < Real.log (30 / 29) := Real.log_pos (by norm_num only)
   let B : ℝ := integralProductCutoff q J (X ^ E * (5 / k))
@@ -1475,11 +1424,11 @@ noncomputable def powerHeightBudget (q J : ℕ) (E : ℝ) : ℝ :=
 noncomputable def heightPacketConductors (q J : ℕ) (σ τ : ℝ) (height : ℕ → ℕ) : Finset ℕ := by
   classical
     exact
-    ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+    ((LogFreeDensity.occurrenceLedger q σ J).filter
           (fun o ↦
             o.1.val + 1 ∣ q ∧
-              |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ height (o.1.val + 1) ∧
-              τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)).image
+              |(LogFreeDensity.occurrenceValue o).im| ≤ height (o.1.val + 1) ∧
+              τ ≤ (LogFreeDensity.occurrenceValue o).re)).image
       (fun o ↦ o.1.val + 1)
 
 /-- Rank represented conductors by increasing conductor, decreasing conductor,
@@ -1614,23 +1563,23 @@ theorem divisor_cutoff_le_height_packet {q J : ℕ} (hq : 0 < q) (σ τ a E : �
 
 /-- Count low-height zeros at divisor conductors within the represented-conductor budget. -/
 noncomputable abbrev heightCostRegion {q : ℕ} (J : ℕ) (σ τ E : ℝ) (cost : ℕ → ℝ) (height : ℕ → ℕ)
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) (order : Fin 3 := 0) : Prop :=
+    (o : LogFreeDensity.FamilyZeroOccurrence q) (order : Fin 3 := 0) : Prop :=
   let d := o.1.val + 1
-  |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ height d ∧
+  |(LogFreeDensity.occurrenceValue o).im| ≤ height d ∧
     heightCostRank order q (heightPacketConductors q J σ τ height) cost d ≤
       heightCostCutoff q J (heightPacketConductors q J σ τ height) cost E
         (heightCostRank order q (heightPacketConductors q J σ τ height) cost) ∧
-    τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re
+    τ ≤ (LogFreeDensity.occurrenceValue o).re
 
 /-- In the cost order, a ledger rectangle admits an occurrence precisely when
 the sum over represented conductors of no greater cost fits the budget. -/
 theorem heightCostRegion_iff_budget {q J : ℕ} {σ τ E : ℝ} {cost : ℕ → ℝ} {height : ℕ → ℕ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q} (hnonneg : ∀ d, 0 ≤ cost d) :
+    {o : LogFreeDensity.FamilyZeroOccurrence q} (hnonneg : ∀ d, 0 ≤ cost d) :
     let A := heightPacketConductors q J σ τ height
     heightCostRegion J σ τ E cost height o 2 ↔
-      |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ height (o.1.val + 1) ∧
+      |(LogFreeDensity.occurrenceValue o).im| ≤ height (o.1.val + 1) ∧
         (∑ d ∈ A.filter (fun d ↦ cost d ≤ cost (o.1.val + 1)), cost d) ≤ powerHeightBudget q J E ∧
-        τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re := by
+        τ ≤ (LogFreeDensity.occurrenceValue o).re := by
   classical
   intro A
   let rank := heightCostRank 2 q A cost
@@ -1725,12 +1674,12 @@ The packet keeps ledger zeros reaching τ inside the proposed height. -/
 noncomputable def representedHeight (q J : ℕ) (σ τ : ℝ) (height : ℕ → ℕ) (d : ℕ) : ℕ := by
   classical
     exact
-    ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+    ((LogFreeDensity.occurrenceLedger q σ J).filter
           (fun o ↦
             o.1.val + 1 = d ∧
-              |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ height d ∧
-              τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)).sup
-      (fun o ↦ ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊)
+              |(LogFreeDensity.occurrenceValue o).im| ≤ height d ∧
+              τ ≤ (LogFreeDensity.occurrenceValue o).re)).sup
+      (fun o ↦ ⌈|(LogFreeDensity.occurrenceValue o).im|⌉₊)
 
 /-- The represented height is bounded by the proposed integral rectangle height. -/
 private theorem representedHeight_le (q J : ℕ) (σ τ : ℝ) (height : ℕ → ℕ) (d : ℕ) :
@@ -1741,16 +1690,14 @@ private theorem representedHeight_le (q J : ℕ) (σ τ : ℝ) (height : ℕ →
 
 /-- Every represented ordinate lies within the smaller rectangle. -/
 theorem occurrence_le_representedHeight {q J : ℕ} {σ τ : ℝ} {height : ℕ → ℕ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q}
-    (ho : o ∈ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J)
-    (ht : |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ height (o.1.val + 1))
-    (hτ : τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re) :
-    |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤
-      representedHeight q J σ τ height (o.1.val + 1) := by
+    {o : LogFreeDensity.FamilyZeroOccurrence q} (ho : o ∈ LogFreeDensity.occurrenceLedger q σ J)
+    (ht : |(LogFreeDensity.occurrenceValue o).im| ≤ height (o.1.val + 1))
+    (hτ : τ ≤ (LogFreeDensity.occurrenceValue o).re) :
+    |(LogFreeDensity.occurrenceValue o).im| ≤ representedHeight q J σ τ height (o.1.val + 1) := by
   classical
   apply (Nat.le_ceil _).trans (Nat.cast_le.mpr ?_)
   unfold representedHeight
-  apply Finset.le_sup (f := fun x ↦ ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue x).im|⌉₊)
+  apply Finset.le_sup (f := fun x ↦ ⌈|(LogFreeDensity.occurrenceValue x).im|⌉₊)
   exact Finset.mem_filter.mpr ⟨ho, rfl, ht, hτ⟩
 
 /-- Real parts represented in the proposed rectangle at one conductor,
@@ -1760,12 +1707,12 @@ private noncomputable def packetRealParts (q J : ℕ) (σ τ : ℝ) (height : �
   classical
     exact
     insert (19 / 20)
-      (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+      (((LogFreeDensity.occurrenceLedger q σ J).filter
             (fun o ↦
               o.1.val + 1 = d ∧
-                |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ height d ∧
-                τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)).image
-        (fun o ↦ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re))
+                |(LogFreeDensity.occurrenceValue o).im| ≤ height d ∧
+                τ ≤ (LogFreeDensity.occurrenceValue o).re)).image
+        (fun o ↦ (LogFreeDensity.occurrenceValue o).re))
 
 /-- Optionally raise the charged threshold to the least real part actually
 represented at the conductor, capped at the top of the supported strip. -/
@@ -1824,12 +1771,11 @@ private theorem narrowChargedThreshold_ge (q J : ℕ) (σ τ : ℝ) (height : �
 
 /-- An occurrence in the proposed rectangle still lies right of the charged threshold. -/
 private theorem narrowChargedThreshold_le (localReal : Bool) {q J : ℕ} {σ τ : ℝ} {height : ℕ → ℕ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q}
-    (ho : o ∈ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J)
-    (ht : |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ height (o.1.val + 1))
-    (hr : τ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re) :
+    {o : LogFreeDensity.FamilyZeroOccurrence q} (ho : o ∈ LogFreeDensity.occurrenceLedger q σ J)
+    (ht : |(LogFreeDensity.occurrenceValue o).im| ≤ height (o.1.val + 1))
+    (hr : τ ≤ (LogFreeDensity.occurrenceValue o).re) :
     narrowChargedThreshold localReal q J σ τ height (o.1.val + 1) ≤
-      (DirichletLFunction.LogFreeDensity.occurrenceValue o).re := by
+      (LogFreeDensity.occurrenceValue o).re := by
   classical
   cases localReal
   · exact hr
@@ -1912,9 +1858,8 @@ noncomputable abbrev narrowHeightCell {q : ℕ} (J : ℕ) (σ E δ : ℝ) (m : F
 
 /-- On the ledger, the represented height preserves the original cell and can lower its cost. -/
 theorem narrowCell_of_proposedHeight {q J : ℕ} {σ E δ : ℝ} (m : Fin 7) (k : Fin 383)
-    (hτ : 0 < leftHeightThreshold σ k)
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q}
-    (ho : o ∈ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J)
+    (hτ : 0 < leftHeightThreshold σ k) {o : LogFreeDensity.FamilyZeroOccurrence q}
+    (ho : o ∈ LogFreeDensity.occurrenceLedger q σ J)
     (hcell :
       heightCostRegion J σ (leftHeightThreshold σ k) E
         (fun d ↦
@@ -1957,8 +1902,8 @@ theorem narrowCell_of_proposedHeight {q J : ℕ} {σ E δ : ℝ} (m : Fin 7) (k 
 /-- The ascending-conductor cell with measured real thresholds covers every
 occurrence admitted by the same cell using the original mesh threshold. -/
 theorem narrowCell_local_of_base {q J : ℕ} {σ E δ : ℝ} (hσ : 17 / 30 ≤ σ) (m : Fin 7) (k : Fin 383)
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q}
-    (hcell : narrowHeightCell J σ E δ m k 0 false o) : narrowHeightCell J σ E δ m k 0 true o := by
+    {o : LogFreeDensity.FamilyZeroOccurrence q} (hcell : narrowHeightCell J σ E δ m k 0 false o) :
+    narrowHeightCell J σ E δ m k 0 true o := by
   classical
   let τ := leftHeightThreshold σ k
   let proposed := narrowProposedHeight q J σ E δ τ m
@@ -1997,7 +1942,7 @@ private theorem narrowHeightPower_bounds (m : Fin 20) :
 /-- A zero qualifies when some real-part threshold, height power and dyadic scale places it within
 that cell's conductor budget. -/
 noncomputable abbrev powerHeightDensityRegion {q : ℕ} (J : ℕ) (σ E : ℝ)
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
+    (o : LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
   ∃ i : Fin 20 × Fin 7 × Fin 383 × Fin 3 × Bool,
     narrowHeightCell J σ E (narrowHeightPower i.1) i.2.1 i.2.2.1 i.2.2.2.1 i.2.2.2.2 o
 
@@ -2005,15 +1950,14 @@ noncomputable abbrev powerHeightDensityRegion {q : ℕ} (J : ℕ) (σ E : ℝ)
 the budget of the cost-ordered prefix in that rectangle. This exposes the
 quantitative obstruction for each mesh cell of the remaining density input. -/
 theorem cost_budget_lt_of_not_powerHeight {q J : ℕ} {σ E : ℝ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q}
-    (ho : o ∈ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J)
+    {o : LogFreeDensity.FamilyZeroOccurrence q} (ho : o ∈ LogFreeDensity.occurrenceLedger q σ J)
     (hres : ¬powerHeightDensityRegion J σ E o) (i : Fin 20) (m : Fin 7) (k : Fin 383)
     (localReal : Bool)
     (ht :
-      |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤
+      |(LogFreeDensity.occurrenceValue o).im| ≤
         narrowProposedHeight q J σ E (narrowHeightPower i) (leftHeightThreshold σ k) m
           (o.1.val + 1))
-    (hr : leftHeightThreshold σ k ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re) :
+    (hr : leftHeightThreshold σ k ≤ (LogFreeDensity.occurrenceValue o).re) :
     let τ := leftHeightThreshold σ k
     let proposed := narrowProposedHeight q J σ E (narrowHeightPower i) τ m
     let height := representedHeight q J σ τ proposed
@@ -2037,15 +1981,14 @@ theorem cost_budget_lt_of_not_powerHeight {q J : ℕ} {σ E : ℝ}
 /-- Any residual occurrence in a proposed rectangle has a per-conductor cost
 above the old uniform allowance. Compare the cumulative cost to the divisor count. -/
 theorem narrow_cost_floor_of_residual {q J : ℕ} {σ E : ℝ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q} (hq : 0 < q)
-    (ho : o ∈ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J)
-    (hres : ¬powerHeightDensityRegion J σ E o) (i : Fin 20) (m : Fin 7) (k : Fin 383)
-    (localReal : Bool)
+    {o : LogFreeDensity.FamilyZeroOccurrence q} (hq : 0 < q)
+    (ho : o ∈ LogFreeDensity.occurrenceLedger q σ J) (hres : ¬powerHeightDensityRegion J σ E o)
+    (i : Fin 20) (m : Fin 7) (k : Fin 383) (localReal : Bool)
     (ht :
-      |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤
+      |(LogFreeDensity.occurrenceValue o).im| ≤
         narrowProposedHeight q J σ E (narrowHeightPower i) (leftHeightThreshold σ k) m
           (o.1.val + 1))
-    (hr : leftHeightThreshold σ k ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re) :
+    (hr : leftHeightThreshold σ k ≤ (LogFreeDensity.occurrenceValue o).re) :
     let τ := leftHeightThreshold σ k
     let proposed := narrowProposedHeight q J σ E (narrowHeightPower i) τ m
     let height := representedHeight q J σ τ proposed
@@ -2080,12 +2023,11 @@ theorem narrow_cost_floor_of_residual {q J : ℕ} {σ E : ℝ}
 
 /-- A zero in any affordable integral rectangle belongs to the proved region,
 even when no fixed dyadic height affords its conductor. -/
-theorem powerHeight_of_affordable {q J h : ℕ} {σ E : ℝ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q} (hq : 0 < q) (hσ : 17 / 30 ≤ σ)
-    (ho : o ∈ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J) (i : Fin 20) (k : Fin 383)
-    (ht : |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ h) (hJ : h ≤ J)
+theorem powerHeight_of_affordable {q J h : ℕ} {σ E : ℝ} {o : LogFreeDensity.FamilyZeroOccurrence q}
+    (hq : 0 < q) (hσ : 17 / 30 ≤ σ) (ho : o ∈ LogFreeDensity.occurrenceLedger q σ J) (i : Fin 20)
+    (k : Fin 383) (ht : |(LogFreeDensity.occurrenceValue o).im| ≤ h) (hJ : h ≤ J)
     (hd : h ≤ narrowPowerHeight (narrowHeightPower i) (o.1.val + 1))
-    (hr : leftHeightThreshold σ k ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)
+    (hr : leftHeightThreshold σ k ≤ (LogFreeDensity.occurrenceValue o).re)
     (hB :
       narrowHeightCost (leftHeightThreshold σ k) h (o.1.val + 1) ≤ narrowHeightAllowance q J E) :
     powerHeightDensityRegion J σ E o := by
@@ -2118,11 +2060,11 @@ theorem powerHeight_of_affordable {q J h : ℕ} {σ E : ℝ}
 /-- The measured-threshold height choice covers a zero whenever some proposed
 integral rectangle contains the zero and is affordable at its measured threshold. -/
 theorem powerHeight_of_local_affordable {q J h : ℕ} {σ E : ℝ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q} (hq : 0 < q) (hσ : 17 / 30 ≤ σ)
-    (ho : o ∈ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J) (i : Fin 20) (k : Fin 383)
-    (ht : |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ h) (hJ : h ≤ J)
+    {o : LogFreeDensity.FamilyZeroOccurrence q} (hq : 0 < q) (hσ : 17 / 30 ≤ σ)
+    (ho : o ∈ LogFreeDensity.occurrenceLedger q σ J) (i : Fin 20) (k : Fin 383)
+    (ht : |(LogFreeDensity.occurrenceValue o).im| ≤ h) (hJ : h ≤ J)
     (hd : h ≤ narrowPowerHeight (narrowHeightPower i) (o.1.val + 1))
-    (hr : leftHeightThreshold σ k ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)
+    (hr : leftHeightThreshold σ k ≤ (LogFreeDensity.occurrenceValue o).re)
     (hB :
       narrowHeightCost
           (narrowChargedThreshold true q J σ (leftHeightThreshold σ k) (fun _ ↦ h) (o.1.val + 1)) h
@@ -2171,27 +2113,24 @@ theorem powerHeight_of_local_affordable {q J h : ℕ} {σ E : ℝ}
 /-- The cost of the smallest integral-height rectangle containing an occurrence,
 using the least real part represented at its conductor in that rectangle. -/
 noncomputable def narrowCeilCost {q : ℕ} (J : ℕ) (σ τ : ℝ)
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : ℝ :=
-  let h := ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊
+    (o : LogFreeDensity.FamilyZeroOccurrence q) : ℝ :=
+  let h := ⌈|(LogFreeDensity.occurrenceValue o).im|⌉₊
   let d := o.1.val + 1
   narrowHeightCost (narrowChargedThreshold true q J σ τ (fun _ ↦ h) d) h d
 
 /-- The measured ceiling cost is at most the cost of counting at the mesh threshold. -/
-theorem narrowCeilCost_le_mesh {q J : ℕ} {σ τ : ℝ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q} (hτ₀ : 1 / 2 ≤ τ)
-    (hτ₁ : τ ≤ 19 / 20) :
+theorem narrowCeilCost_le_mesh {q J : ℕ} {σ τ : ℝ} {o : LogFreeDensity.FamilyZeroOccurrence q}
+    (hτ₀ : 1 / 2 ≤ τ) (hτ₁ : τ ≤ 19 / 20) :
     narrowCeilCost J σ τ o ≤
-      narrowHeightCost τ ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊
-        (o.1.val + 1) :=
+      narrowHeightCost τ ⌈|(LogFreeDensity.occurrenceValue o).im|⌉₊ (o.1.val + 1) :=
   narrowHeightCost_anti hτ₀ (narrowChargedThreshold_ge q J σ τ _ _ hτ₁) _ (Nat.succ_pos _)
 
 /-- A zero at integral ceiling below its conductor is already covered whenever
 that ceiling fits the per-conductor allowance at any eligible mesh threshold. -/
-theorem powerHeight_of_ceil_cost {q J : ℕ} {σ E : ℝ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q} (hq : 0 < q) (hσ : 17 / 30 ≤ σ)
-    (ho : o ∈ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J) (k : Fin 383)
-    (hr : leftHeightThreshold σ k ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)
-    (hd : ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊ ≤ o.1.val)
+theorem powerHeight_of_ceil_cost {q J : ℕ} {σ E : ℝ} {o : LogFreeDensity.FamilyZeroOccurrence q}
+    (hq : 0 < q) (hσ : 17 / 30 ≤ σ) (ho : o ∈ LogFreeDensity.occurrenceLedger q σ J) (k : Fin 383)
+    (hr : leftHeightThreshold σ k ≤ (LogFreeDensity.occurrenceValue o).re)
+    (hd : ⌈|(LogFreeDensity.occurrenceValue o).im|⌉₊ ≤ o.1.val)
     (hcost : narrowCeilCost J σ (leftHeightThreshold σ k) o ≤ narrowHeightAllowance q J E) :
     powerHeightDensityRegion J σ E o := by
   classical
@@ -2201,25 +2140,24 @@ theorem powerHeight_of_ceil_cost {q J : ℕ} {σ E : ℝ}
     exact Nat.le_floor (by linarith only)
   exact
     powerHeight_of_local_affordable hq hσ ho 19 k (Nat.le_ceil _)
-      (Nat.ceil_le.mpr (DirichletLFunction.LogFreeDensity.occurrence_height_le ho))
-      (hd.trans hbound) hr hcost
+      (Nat.ceil_le.mpr (LogFreeDensity.occurrence_height_le ho)) (hd.trans hbound) hr hcost
 
 /-- A residual occurrence must have its integral ceiling at least the conductor
 or exceed the allowance at every mesh threshold below its real part. -/
 abbrev NarrowResidualGeometry {q : ℕ} (J : ℕ) (σ E : ℝ)
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
-  let h := ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊
+    (o : LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
+  let h := ⌈|(LogFreeDensity.occurrenceValue o).im|⌉₊
   o.1.val < h ∨
     ∀ k : Fin 383,
-      leftHeightThreshold σ k ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re →
+      leftHeightThreshold σ k ≤ (LogFreeDensity.occurrenceValue o).re →
         narrowHeightAllowance q J E < narrowCeilCost J σ (leftHeightThreshold σ k) o
 
 /-- The complement of the power-height region satisfies the explicit residual geometry. -/
 theorem narrowResidualGeometry_of_not_powerHeight {q J : ℕ} {σ E : ℝ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q} (hq : 0 < q) (hσ : 17 / 30 ≤ σ)
-    (ho : o ∈ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J)
-    (hres : ¬powerHeightDensityRegion J σ E o) : NarrowResidualGeometry J σ E o := by
-  by_cases h : o.1.val < ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊
+    {o : LogFreeDensity.FamilyZeroOccurrence q} (hq : 0 < q) (hσ : 17 / 30 ≤ σ)
+    (ho : o ∈ LogFreeDensity.occurrenceLedger q σ J) (hres : ¬powerHeightDensityRegion J σ E o) :
+    NarrowResidualGeometry J σ E o := by
+  by_cases h : o.1.val < ⌈|(LogFreeDensity.occurrenceValue o).im|⌉₊
   · exact Or.inl h
   exact
     Or.inr
@@ -2229,8 +2167,7 @@ theorem narrowResidualGeometry_of_not_powerHeight {q J : ℕ} {σ E : ℝ}
 /-- Height radius for the higher strip, including the larger power
 rectangle available in its shorter lower interval. -/
 private noncomputable def initialDivisorRadius (σ : ℝ) (d : ℕ) : ℝ :=
-  max (DirichletLFunction.LogFreeDensity.initialPacketHeight d)
-    (if σ ≤ 117 / 200 then (d : ℝ) ^ (1 / 2000 : ℝ) else 0)
+  max (LogFreeDensity.initialPacketHeight d) (if σ ≤ 117 / 200 then (d : ℝ) ^ (1 / 2000 : ℝ) else 0)
 
 /-- Integral height for the higher-strip rectangles supported at threshold σ. -/
 noncomputable def initialDivisorHeight (σ : ℝ) (d : ℕ) : ℕ :=
@@ -2258,12 +2195,10 @@ private theorem smooth_height_prefix_of_count (height : ℕ → ℕ → ℝ → 
     (hc :
       ∀ (q J : ℕ) (σ E : ℝ),
         lo ≤ σ →
-          ∀ S : Finset (DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q),
-            S ⊆ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J →
-              (∀ o ∈ S, τ σ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re) →
-              (∀ o ∈ S,
-                |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤
-                  height q J σ E (o.1.val + 1)) →
+          ∀ S : Finset (LogFreeDensity.FamilyZeroOccurrence q),
+            S ⊆ LogFreeDensity.occurrenceLedger q σ J →
+              (∀ o ∈ S, τ σ ≤ (LogFreeDensity.occurrenceValue o).re) →
+              (∀ o ∈ S, |(LogFreeDensity.occurrenceValue o).im| ≤ height q J σ E (o.1.val + 1)) →
               (S.card : ℝ) ≤ ∑ i ∈ S.image Sigma.fst, C * cost q J σ E (i.val + 1)) :
     ∃ K : ℝ,
       0 < K ∧
@@ -2271,8 +2206,7 @@ private theorem smooth_height_prefix_of_count (height : ℕ → ℕ → ℝ → 
           0 < q →
             2 ≤ J →
             lo ≤ σ →
-            (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+            (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (fun o ↦
                     heightCostRegion J σ (τ σ) E (cost q J σ E) (height q J σ E) o order)).card ≤
               K * ((q : ℝ) * J) ^ E := by
@@ -2285,11 +2219,10 @@ private theorem smooth_height_prefix_of_count (height : ℕ → ℕ → ℝ → 
   intro q J σ E hq hJ hσ
   let X := (q : ℝ) * J
   let S :=
-    ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-          (fun o ↦ o.1.val + 1 ∣ q)).filter
+    ((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
       (fun o ↦ heightCostRegion J σ (τ σ) E (cost q J σ E) (height q J σ E) o order)
   let I := S.image Sigma.fst
-  have hS : S ⊆ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J :=
+  have hS : S ⊆ LogFreeDensity.occurrenceLedger q σ J :=
     (Finset.filter_subset _ _).trans (Finset.filter_subset _ _)
   have hq₀ : 0 < (q : ℝ) := Nat.cast_pos.mpr hq
   have hX : 0 < X := mul_pos hq₀ (Nat.cast_pos.mpr ((by decide : 0 < 2).trans_le hJ))
@@ -2344,17 +2277,15 @@ private theorem smooth_height_prefix (height : ℕ → ℕ → ℝ → ℝ → �
     (threshold : ℕ → ℕ → ℝ → ℝ → ℕ → ℝ) (cost : ℕ → ℕ → ℝ → ℝ → ℕ → ℝ) (lo : ℝ) (order : Fin 3)
     {C : ℝ} (hC : 1 ≤ C) (hnonneg : ∀ q J σ E d, 0 ≤ cost q J σ E d)
     (hr :
-      ∀ (q J : ℕ) (σ E : ℝ) (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q),
-        o ∈ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J →
-          |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤
-            height q J σ E (o.1.val + 1) →
-          τ σ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re →
-          threshold q J σ E (o.1.val + 1) ≤
-            (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)
+      ∀ (q J : ℕ) (σ E : ℝ) (o : LogFreeDensity.FamilyZeroOccurrence q),
+        o ∈ LogFreeDensity.occurrenceLedger q σ J →
+          |(LogFreeDensity.occurrenceValue o).im| ≤ height q J σ E (o.1.val + 1) →
+          τ σ ≤ (LogFreeDensity.occurrenceValue o).re →
+          threshold q J σ E (o.1.val + 1) ≤ (LogFreeDensity.occurrenceValue o).re)
     (hc :
       ∀ (q J : ℕ) (i : Fin q) (σ E : ℝ),
         lo ≤ σ →
-          DirichletLFunction.LogFreeDensity.primitiveHeightZeros q i (threshold q J σ E (i.val + 1))
+          LogFreeDensity.primitiveHeightZeros q i (threshold q J σ E (i.val + 1))
               (height q J σ E (i.val + 1)) ≤
             C * cost q J σ E (i.val + 1)) :
     ∃ K : ℝ,
@@ -2363,8 +2294,7 @@ private theorem smooth_height_prefix (height : ℕ → ℕ → ℝ → ℝ → �
           0 < q →
             2 ≤ J →
             lo ≤ σ →
-            (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+            (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (fun o ↦
                     heightCostRegion J σ (τ σ) E (cost q J σ E) (height q J σ E) o order)).card ≤
               K * ((q : ℝ) * J) ^ E := by
@@ -2372,8 +2302,8 @@ private theorem smooth_height_prefix (height : ℕ → ℕ → ℝ → ℝ → �
   apply smooth_height_prefix_of_count height τ cost lo order hC hnonneg
   intro q J σ E hσ S hS hreal him
   have hcount :=
-    DirichletLFunction.LogFreeDensity.packet_card_le_local_rectangles
-      (fun i ↦ threshold q J σ E (i.val + 1)) (fun i ↦ height q J σ E (i.val + 1)) S hS
+    LogFreeDensity.packet_card_le_local_rectangles (fun i ↦ threshold q J σ E (i.val + 1))
+      (fun i ↦ height q J σ E (i.val + 1)) S hS
       (fun o ho ↦ hr q J σ E o (hS ho) (him o ho) (hreal o ho)) him
   exact hcount.trans (Finset.sum_le_sum fun i _ ↦ hc q J i σ E hσ)
 
@@ -2386,11 +2316,10 @@ private theorem smooth_power_height_cell {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ 
           0 < q →
             2 ≤ J →
             17 / 30 ≤ σ →
-            (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+            (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (narrowHeightCell J σ E δ m k order localReal)).card ≤
               K * ((q : ℝ) * J) ^ E := by
-  obtain ⟨C, hC, hc⟩ := DirichletLFunction.LogFreeDensity.primitive_left_height_actual_bound
+  obtain ⟨C, hC, hc⟩ := LogFreeDensity.primitive_left_height_actual_bound
   let threshold := fun q J σ E d ↦
     narrowChargedThreshold localReal q J σ (leftHeightThreshold σ k)
       (narrowProposedHeight q J σ E δ (leftHeightThreshold σ k) m) d
@@ -2439,8 +2368,7 @@ private theorem smooth_power_height_region :
           0 < q →
             2 ≤ J →
             17 / 30 ≤ σ →
-            (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+            (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (powerHeightDensityRegion J σ E)).card ≤
               K * ((q : ℝ) * J) ^ E := by
   classical
@@ -2451,8 +2379,7 @@ private theorem smooth_power_height_region :
   refine
     ⟨∑ k, K k, Finset.sum_pos (fun k _ ↦ (hK k).1) ⟨(0, 0, 0, 0, false), Finset.mem_univ _⟩, ?_⟩
   intro q J σ E hq hJ hσ
-  let S :=
-    (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
+  let S := (LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
   let U (i : Fin 20 × Fin 7 × Fin 383 × Fin 3 × Bool) :=
     S.filter (narrowHeightCell J σ E (narrowHeightPower i.1) i.2.1 i.2.2.1 i.2.2.2.1 i.2.2.2.2)
   have hsub : S.filter (powerHeightDensityRegion J σ E) ⊆ Finset.univ.biUnion U := by
@@ -2479,12 +2406,11 @@ private theorem smooth_initial_height_region :
           0 < q →
             2 ≤ J →
             17 / 30 ≤ σ →
-            (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+            (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (initialHeightDensityRegion J σ E)).card ≤
               K * ((q : ℝ) * J) ^ E := by
-  obtain ⟨C, hC, hc⟩ := DirichletLFunction.LogFreeDensity.primitive_packet_height_bound
-  obtain ⟨A, _, ha⟩ := DirichletLFunction.LogFreeDensity.primitive_lower_power_height_bound
+  obtain ⟨C, hC, hc⟩ := LogFreeDensity.primitive_packet_height_bound
+  obtain ⟨A, _, ha⟩ := LogFreeDensity.primitive_lower_power_height_bound
   apply
     smooth_height_prefix (fun _ _ σ _ ↦ initialDivisorHeight σ) initialHeightThreshold
       (fun _ _ σ _ _ ↦ initialHeightThreshold σ) (fun _ _ σ _ d ↦ (d : ℝ) ^ initialHeightExponent σ)
@@ -2493,8 +2419,8 @@ private theorem smooth_initial_height_region :
   intro q _ i σ _ _
   let d := i.val + 1
   let t := initialDivisorHeight σ d
-  have hbase : 1 ≤ DirichletLFunction.LogFreeDensity.initialPacketHeight d := by
-    unfold DirichletLFunction.LogFreeDensity.initialPacketHeight
+  have hbase : 1 ≤ LogFreeDensity.initialPacketHeight d := by
+    unfold LogFreeDensity.initialPacketHeight
     exact
       (Real.one_le_rpow (Nat.one_le_cast.mpr (Nat.succ_pos i.val)) (by norm_num only)).trans
         (le_max_right _ _)
@@ -2524,19 +2450,19 @@ private theorem smooth_initial_height_region :
 
 /-- Use the product budget at the ledger threshold and at each stronger Jensen strip. -/
 noncomputable abbrev productDensityRegion {q : ℕ} (J : ℕ) (σ e E : ℝ)
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
+    (o : LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
   occurrenceProduct o ≤ divisorProductCutoff q J σ e E ∨
     (occurrenceProduct o ≤ divisorProductCutoff q J (73 / 125) e E ∧
-      73 / 125 ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re) ∨
+      73 / 125 ≤ (LogFreeDensity.occurrenceValue o).re) ∨
     (occurrenceProduct o ≤ divisorProductCutoff q J (16 / 25) e E ∧
-      16 / 25 ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re) ∨
+      16 / 25 ≤ (LogFreeDensity.occurrenceValue o).re) ∨
     (occurrenceProduct o ≤ divisorProductCutoff q J (19 / 20) e E ∧
-      19 / 20 ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)
+      19 / 20 ≤ (LogFreeDensity.occurrenceValue o).re)
 
 /-- The linear Jensen cost at a single conductor and positive integral height.
 The primitive character count is retained in the cost. -/
 noncomputable def linearHeightCost (d h : ℕ) : ℝ :=
-  (DirichletLFunction.LogFreeDensity.primitiveHeightCharacterCount d : ℝ) * (h : ℝ) *
+  (LogFreeDensity.primitiveHeightCharacterCount d : ℝ) * (h : ℝ) *
     Real.log (max 2 ((d : ℝ) * (4 * h + 15)))
 
 /-- The least represented real part in the linear-height rectangle, clipped to
@@ -2590,7 +2516,7 @@ noncomputable def hybridBudgetHeight (q J d : ℕ) (σ E : ℝ) : ℕ := by
 
 /-- The hybrid cell applies even when the height exceeds its conductor. -/
 noncomputable abbrev hybridHeightDensityRegion {q : ℕ} (J : ℕ) (σ E : ℝ)
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
+    (o : LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
   heightCostRegion J σ (min σ (19 / 20)) E
     (fun d ↦ hybridHeightCost q J σ d (hybridBudgetHeight q J d σ E))
     (fun d ↦ hybridBudgetHeight q J d σ E) o 2
@@ -2599,10 +2525,10 @@ open Classical in
 /-- An affordable positive height belongs to the cost prefix. Select the largest affordable
 height and bound the cost of every preceding divisor by the same allowance. -/
 private theorem heightCost_of_affordable {q J h : ℕ} {σ E : ℝ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q} (charge : ℕ → ℕ → ℝ)
+    {o : LogFreeDensity.FamilyZeroOccurrence q} (charge : ℕ → ℕ → ℝ)
     (hnonneg : ∀ d h, 0 ≤ charge d h) (hq : 0 < q) (hh : 0 < h) (hJ : h ≤ J)
-    (ht : |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ h)
-    (hr : min σ (19 / 20) ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)
+    (ht : |(LogFreeDensity.occurrenceValue o).im| ≤ h)
+    (hr : min σ (19 / 20) ≤ (LogFreeDensity.occurrenceValue o).re)
     (hfit : charge (o.1.val + 1) h ≤ narrowHeightAllowance q J E) :
     let height d := max 1 (Nat.findGreatest (fun h ↦ charge d h ≤ narrowHeightAllowance q J E) J)
     heightCostRegion J σ (min σ (19 / 20)) E (fun d ↦ charge d (height d)) height o 2 := by
@@ -2642,10 +2568,9 @@ private theorem heightCost_of_affordable {q J h : ℕ} {σ E : ℝ}
 
 /-- Any positive integral height affordable under the combined cost certifies
 admission to the hybrid height region, without a conductor-relative height limit. -/
-theorem hybridHeight_of_affordable {q J h : ℕ} {σ E : ℝ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q} (hq : 0 < q) (hh : 0 < h)
-    (hJ : h ≤ J) (ht : |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ h)
-    (hr : min σ (19 / 20) ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)
+theorem hybridHeight_of_affordable {q J h : ℕ} {σ E : ℝ} {o : LogFreeDensity.FamilyZeroOccurrence q}
+    (hq : 0 < q) (hh : 0 < h) (hJ : h ≤ J) (ht : |(LogFreeDensity.occurrenceValue o).im| ≤ h)
+    (hr : min σ (19 / 20) ≤ (LogFreeDensity.occurrenceValue o).re)
     (hfit : hybridHeightCost q J σ (o.1.val + 1) h ≤ narrowHeightAllowance q J E) :
     hybridHeightDensityRegion J σ E o :=
   heightCost_of_affordable (hybridHeightCost q J σ)
@@ -2659,11 +2584,10 @@ private theorem smooth_hybrid_height_region :
           0 < q →
             2 ≤ J →
             17 / 30 ≤ σ →
-            (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+            (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (hybridHeightDensityRegion J σ E)).card ≤
               K * ((q : ℝ) * J) ^ E := by
-  obtain ⟨D, hD, hDcount⟩ := DirichletLFunction.LogFreeDensity.primitive_left_height_actual_bound
+  obtain ⟨D, hD, hDcount⟩ := LogFreeDensity.primitive_left_height_actual_bound
   let C : ℝ := max D (5 / Real.log (30 / 29))
   have hC : 1 ≤ C := hD.trans (le_max_left _ _)
   apply
@@ -2682,12 +2606,10 @@ private theorem smooth_hybrid_height_region :
     ⟨le_min hσ (by norm_num only), min_le_right _ _⟩
   have hτ := narrowChargedThreshold_mem true q J σ (min σ (19 / 20)) (fun _ ↦ h) d hm
   have hl := primitive_height_by_factor i (J := h) hτ.1 (hτ.2.trans (by norm_num only)) hpos
-  have hlin :
-    DirichletLFunction.LogFreeDensity.primitiveHeightZeros q i τ h ≤
-      C * linearChargedCost q J σ d h := by
+  have hlin : LogFreeDensity.primitiveHeightZeros q i τ h ≤ C * linearChargedCost q J σ d h := by
     refine hl.trans ?_
     change
-      (DirichletLFunction.LogFreeDensity.primitiveHeightCharacterCount d : ℝ) *
+      (LogFreeDensity.primitiveHeightCharacterCount d : ℝ) *
           (productHeightFactor τ * (h : ℝ) *
             (Real.log (max 2 ((d : ℝ) * (4 * h + 15))) / Real.log (30 / 29))) ≤
         C * linearChargedCost q J σ d h
@@ -2697,16 +2619,14 @@ private theorem smooth_hybrid_height_region :
         change _ = (5 / Real.log (30 / 29)) * ((productHeightFactor τ / 5) * _)
         ring
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (linearChargedCost_bounds q J σ d h).1
-  change
-    DirichletLFunction.LogFreeDensity.primitiveHeightZeros q i τ h ≤ C * hybridHeightCost q J σ d h
+  change LogFreeDensity.primitiveHeightZeros q i τ h ≤ C * hybridHeightCost q J σ d h
   unfold hybridHeightCost
   split
   · rename_i hd
     rw [mul_min_of_nonneg _ _ (zero_le_one.trans hC)]
     refine le_min hlin ?_
     have hcast : (h : ℝ) + 1 ≤ d := by exact_mod_cast Nat.succ_le_of_lt hd
-    have hn :
-      DirichletLFunction.LogFreeDensity.primitiveHeightZeros q i τ h ≤ D * narrowHeightCost τ h d :=
+    have hn : LogFreeDensity.primitiveHeightZeros q i τ h ≤ D * narrowHeightCost τ h d :=
       hDcount q i τ h hτ.1 hτ.2 (Nat.cast_nonneg _) (by linarith only [hcast])
     exact
       hn.trans
@@ -2717,19 +2637,18 @@ private theorem smooth_hybrid_height_region :
 
 /-- The ambient ledger occurrences in the charged rectangle at a candidate height. -/
 private noncomputable def labelHeightPacket (q J : ℕ) (σ : ℝ) (d h : ℕ) :
-    Finset (DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) := by
+    Finset (LogFreeDensity.FamilyZeroOccurrence q) := by
   classical
     exact
-    (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+    (LogFreeDensity.occurrenceLedger q σ J).filter
       (fun o ↦
         o.1.val + 1 = d ∧
-          |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ h ∧
-          linearChargedThreshold q J σ d h ≤
-            (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)
+          |(LogFreeDensity.occurrenceValue o).im| ≤ h ∧
+          linearChargedThreshold q J σ d h ≤ (LogFreeDensity.occurrenceValue o).re)
 
 /-- Count the distinct primitive character labels represented in a candidate rectangle. -/
 noncomputable def labelHeightCount (q J : ℕ) (σ : ℝ) (d h : ℕ) : ℕ :=
-  (DirichletLFunction.LogFreeDensity.representedLabels (labelHeightPacket q J σ d h)).card
+  (LogFreeDensity.representedLabels (labelHeightPacket q J σ d h)).card
 
 /-- The Jensen cost at a candidate height, normalized by the common factor
 `5 / log (30 / 29)` and charged only to characters represented in the rectangle. -/
@@ -2755,9 +2674,9 @@ theorem labelHeightCost_le_linear {q : ℕ} (i : Fin q) (J : ℕ) (σ : ℝ) (h 
     labelHeightCost q J σ (i.val + 1) h ≤ linearChargedCost q J σ (i.val + 1) h := by
   classical
   let S := labelHeightPacket q J σ (i.val + 1) h
-  have hS : S ⊆ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J := Finset.filter_subset _ _
+  have hS : S ⊆ LogFreeDensity.occurrenceLedger q σ J := Finset.filter_subset _ _
   have hi (o) (ho : o ∈ S) : o.1 = i := Fin.ext (Nat.add_right_cancel (Finset.mem_filter.mp ho).2.1)
-  have hc := DirichletLFunction.LogFreeDensity.representedLabels_card_le_primitive i S hS hi
+  have hc := LogFreeDensity.representedLabels_card_le_primitive i S hS hi
   let f := productHeightFactor (linearChargedThreshold q J σ (i.val + 1) h) / 5
   let b := Real.log (max 2 ((↑(i.val + 1) : ℝ) * (4 * h + 15)))
   have hfb : 0 ≤ f * (h : ℝ) * b :=
@@ -2765,9 +2684,7 @@ theorem labelHeightCost_le_linear {q : ℕ} (i : Fin q) (J : ℕ) (σ : ℝ) (h 
       (mul_nonneg (div_nonneg (productHeightFactor_mem _).1 (by norm_num only)) (Nat.cast_nonneg _))
       (product_log_nonneg _)
   calc
-    _ ≤
-        (DirichletLFunction.LogFreeDensity.primitiveHeightCharacterCount (i.val + 1) : ℝ) *
-          (f * (h : ℝ) * b) :=
+    _ ≤ (LogFreeDensity.primitiveHeightCharacterCount (i.val + 1) : ℝ) * (f * (h : ℝ) * b) :=
       mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hc) hfb
     _ = _ := by
       unfold linearChargedCost linearHeightCost f b; ring
@@ -2791,15 +2708,14 @@ theorem le_labelBudgetHeight_of_linear {q J h : ℕ} (i : Fin q) {σ E : ℝ} (h
 
 /-- Select a prefix of the divisor rectangles priced by represented character counts. -/
 noncomputable abbrev labelHeightRegion {q : ℕ} (J : ℕ) (σ E : ℝ)
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
+    (o : LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
   heightCostRegion J σ (min σ (19 / 20)) E
     (fun d ↦ labelHeightCost q J σ d (labelBudgetHeight q J σ E d)) (labelBudgetHeight q J σ E) o 2
 
 /-- An affordable height also qualifies when the cost counts only represented characters. -/
-theorem labelHeight_of_affordable {q J h : ℕ} {σ E : ℝ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q} (hq : 0 < q) (hh : 0 < h)
-    (hJ : h ≤ J) (ht : |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ h)
-    (hr : min σ (19 / 20) ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)
+theorem labelHeight_of_affordable {q J h : ℕ} {σ E : ℝ} {o : LogFreeDensity.FamilyZeroOccurrence q}
+    (hq : 0 < q) (hh : 0 < h) (hJ : h ≤ J) (ht : |(LogFreeDensity.occurrenceValue o).im| ≤ h)
+    (hr : min σ (19 / 20) ≤ (LogFreeDensity.occurrenceValue o).re)
     (hfit : labelHeightCost q J σ (o.1.val + 1) h ≤ narrowHeightAllowance q J E) :
     labelHeightRegion J σ E o :=
   heightCost_of_affordable (labelHeightCost q J σ) (labelHeightCost_nonneg q J σ) hq hh hJ ht hr
@@ -2815,8 +2731,7 @@ theorem smooth_label_height_region :
           0 < q →
             2 ≤ J →
             17 / 30 ≤ σ →
-            (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+            (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (labelHeightRegion J σ E)).card ≤
               K * ((q : ℝ) * J) ^ E := by
   classical
@@ -2833,10 +2748,10 @@ theorem smooth_label_height_region :
   intro q J σ E hσ S hS hreal him
   let T (i : Fin q) := labelBudgetHeight q J σ E (i.val + 1)
   let τ (i : Fin q) := linearChargedThreshold q J σ (i.val + 1) (T i)
-  have hre (o) (ho : o ∈ S) : τ o.1 ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re :=
+  have hre (o) (ho : o ∈ S) : τ o.1 ≤ (LogFreeDensity.occurrenceValue o).re :=
     narrowChargedThreshold_le true (hS ho) (him o ho) (hreal o ho)
   refine
-    DirichletLFunction.LogFreeDensity.packet_height_of_ambient_cost τ T S
+    LogFreeDensity.packet_height_of_ambient_cost τ T S
       (fun i ↦ labelHeightPacket q J σ (i.val + 1) (T i)) ?_ hS hre him ?_ ?_ _ ?_
   · intro i _ o ho
     obtain ⟨hoS, he⟩ := Finset.mem_filter.mp ho
@@ -2857,7 +2772,7 @@ theorem smooth_label_height_region :
 
 /-- Combine the family rectangle and the divisor-supported regions. -/
 noncomputable abbrev smallDensityRegionCore {q : ℕ} (J : ℕ) (σ e E : ℝ)
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
+    (o : LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
   familyBudgetRegion J σ E o ∨
     productDensityRegion J σ e E o ∨
     (powerHeightDensityRegion J σ E o ∨
@@ -2892,7 +2807,7 @@ theorem familyMarginalThreshold_spec (q J : ℕ) (σ e E : ℝ) :
 
 /-- The proved region is the union of the core and the maximum-marginal rectangle. -/
 noncomputable abbrev smallDensityRegion {q : ℕ} (J : ℕ) (σ e E : ℝ)
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
+    (o : LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
   smallDensityRegionCore J σ e E o ∨ familyBudgetRectangle J (familyMarginalThreshold q J σ e E) E o
 
 /-- The optimal marginal count is exactly the number of ledger occurrences removed
@@ -2910,22 +2825,20 @@ theorem familyMarginal_count_split (q J : ℕ) (σ e E : ℝ) :
   simpa only [R, P, Finset.filter_filter, smallDensityRegion, not_or, familyMarginalCount] using h
 
 /-- Every ledger occurrence is a nonprincipal completed zero strictly left of one. -/
-private theorem familyBudget_re_lt_one {q J : ℕ} {σ : ℝ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q}
-    (ho : o ∈ familyBudgetLedger q J σ) :
-    (DirichletLFunction.LogFreeDensity.occurrenceValue o).re < 1 := by
+private theorem familyBudget_re_lt_one {q J : ℕ} {σ : ℝ} {o : LogFreeDensity.FamilyZeroOccurrence q}
+    (ho : o ∈ familyBudgetLedger q J σ) : (LogFreeDensity.occurrenceValue o).re < 1 := by
   obtain ⟨d, χ, z, i, hχ, rfl, _, hz⟩ :=
-    DirichletLFunction.LogFreeDensity.ledger_mem_extract (Finset.mem_filter.mp ho).1
+    LogFreeDensity.ledger_mem_extract (Finset.mem_filter.mp ho).1
   exact
-    DirichletLFunction.completedLFunction_zero_re_lt_one hχ
-      ((DirichletLFunction.mem_completedZerosInRectangle_iff (hχ := hχ)).mp hz).2
+    DirichletL.completedLFunction_zero_re_lt_one hχ
+      ((DirichletL.mem_completedZerosInRectangle_iff (hχ := hχ)).mp hz).2
 
 /-- Raising a threshold below one permits a larger cutoff at the same nonnegative budget. -/
 private theorem familyBudgetCutoff_mono {q J : ℕ} {E τ ρ : ℝ} (hX : 1 ≤ (q : ℝ) * J) (hE : 0 ≤ E)
     (hτρ : τ ≤ ρ) (hρ : ρ < 1) :
     familyPowerCutoff (familyBudgetPower τ E) q J ≤
       familyPowerCutoff (familyBudgetPower ρ E) q J := by
-  obtain ⟨hA, _, _⟩ := DirichletLFunction.LogFreeDensity.familyDensity_at
+  obtain ⟨hA, _, _⟩ := LogFreeDensity.familyDensity_at
   apply max_le_max_left
   apply Nat.floor_mono
   apply Real.rpow_le_rpow_of_exponent_le hX
@@ -2937,16 +2850,16 @@ private theorem familyBudgetCutoff_mono {q J : ℕ} {E τ ρ : ℝ} (hX : 1 ≤ 
 measured threshold. Move the threshold to the least real part in the subset,
 which can only enlarge the cutoff. -/
 private theorem familyRectangle_subset_measured {q J : ℕ} {σ E τ : ℝ} (hq : 0 < q) (hJ : 0 < J)
-    (hE : 0 ≤ E) (hστ : σ ≤ τ)
-    (U : Finset (DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q)) (hU : U.Nonempty)
-    (hS : U ⊆ familyBudgetLedger q J σ) (hfit : ∀ x ∈ U, familyBudgetRectangle J τ E x) :
+    (hE : 0 ≤ E) (hστ : σ ≤ τ) (U : Finset (LogFreeDensity.FamilyZeroOccurrence q))
+    (hU : U.Nonempty) (hS : U ⊆ familyBudgetLedger q J σ)
+    (hfit : ∀ x ∈ U, familyBudgetRectangle J τ E x) :
     ∃ ρ ∈ familyMeasuredThresholds q J σ, ∀ x ∈ U, familyBudgetRectangle J ρ E x := by
   classical
-  let R := U.image (fun o ↦ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re)
+  let R := U.image (fun o ↦ (LogFreeDensity.occurrenceValue o).re)
   have hR : R.Nonempty := hU.image _
   let ρ := R.min' hR
   obtain ⟨x, hx, hxρ⟩ := Finset.mem_image.mp (Finset.min'_mem R hR)
-  change (DirichletLFunction.LogFreeDensity.occurrenceValue x).re = ρ at hxρ
+  change (LogFreeDensity.occurrenceValue x).re = ρ at hxρ
   have hτρ : τ ≤ ρ := (hfit x hx).2.2.trans_eq hxρ
   have hρ : ρ < 1 := hxρ.symm.trans_lt (familyBudget_re_lt_one (hS hx))
   have hρmem : ρ ∈ familyMeasuredThresholds q J σ :=
@@ -2986,14 +2899,14 @@ theorem familyMarginalThreshold_optimal {q J : ℕ} {σ e E τ : ℝ} (hq : 0 < 
 
 /-- The amount of a residual weight captured by a budgeted family rectangle. -/
 noncomputable def familyRectangleMass {q : ℕ} (J : ℕ) (E τ : ℝ)
-    (S : Finset (DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q))
-    (w : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q → ℝ) : ℝ := by
+    (S : Finset (LogFreeDensity.FamilyZeroOccurrence q))
+    (w : LogFreeDensity.FamilyZeroOccurrence q → ℝ) : ℝ := by
   classical exact ∑ o ∈ S.filter (familyBudgetRectangle J τ E), w o
 
 /-- Choose the measured threshold with greatest captured mass on the input packet. -/
 noncomputable def familyMassThreshold {q : ℕ} (J : ℕ) (σ E : ℝ)
-    (S : Finset (DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q))
-    (w : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q → ℝ) : ℝ := by
+    (S : Finset (LogFreeDensity.FamilyZeroOccurrence q))
+    (w : LogFreeDensity.FamilyZeroOccurrence q → ℝ) : ℝ := by
   classical
     exact
     (Finset.exists_max_image (familyMeasuredThresholds q J σ)
@@ -3002,9 +2915,9 @@ noncomputable def familyMassThreshold {q : ℕ} (J : ℕ) (σ E : ℝ)
 /-- The measured threshold maximizes the captured mass even among real thresholds
 not appearing in the ledger, for every nonnegative weight on the input packet. -/
 theorem familyMassThreshold_optimal {q J : ℕ} {σ E τ : ℝ} (hq : 0 < q) (hJ : 0 < J) (hE : 0 ≤ E)
-    (hστ : σ ≤ τ) (S : Finset (DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q))
-    (hS : S ⊆ familyBudgetLedger q J σ)
-    (w : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q → ℝ) (hw : ∀ o ∈ S, 0 ≤ w o) :
+    (hστ : σ ≤ τ) (S : Finset (LogFreeDensity.FamilyZeroOccurrence q))
+    (hS : S ⊆ familyBudgetLedger q J σ) (w : LogFreeDensity.FamilyZeroOccurrence q → ℝ)
+    (hw : ∀ o ∈ S, 0 ≤ w o) :
     familyRectangleMass J E τ S w ≤
       familyRectangleMass J E (familyMassThreshold J σ E S w) S w := by
   classical
@@ -3037,9 +2950,9 @@ theorem smooth_family_mass_rectangle :
             1 / 2 ≤ σ →
             σ ≤ 1 →
             0 ≤ E →
-            ∀ (S : Finset (DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q)),
+            ∀ (S : Finset (LogFreeDensity.FamilyZeroOccurrence q)),
               S ⊆ familyBudgetLedger q J σ →
-                ∀ w : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q → ℝ,
+                ∀ w : LogFreeDensity.FamilyZeroOccurrence q → ℝ,
                   ((S.filter (familyBudgetRectangle J (familyMassThreshold J σ E S w) E)).card :
                       ℝ) ≤
                     K * ((q : ℝ) * J) ^ E := by
@@ -3061,16 +2974,14 @@ theorem smooth_family_mass_rectangle :
   exact hcard.trans (hcount hq hJ (hlo.trans hτ.1) hτ.2 hE)
 
 /-- The first-stage explicit-formula weight with an ordinate denominator. -/
-noncomputable def smoothOrdinateWeight {q : ℕ} (y : ℝ)
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : ℝ :=
-  y ^ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re /
-    (1 + |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|)
+noncomputable def smoothOrdinateWeight {q : ℕ} (y : ℝ) (o : LogFreeDensity.FamilyZeroOccurrence q) :
+    ℝ :=
+  y ^ (LogFreeDensity.occurrenceValue o).re / (1 + |(LogFreeDensity.occurrenceValue o).im|)
 
 /-- With the first-stage weight, the maximizing rectangle minimizes the
 remaining weighted sum among all single affordable family rectangles. -/
 theorem familyOrdinateResidual_le {q J : ℕ} {σ E τ y : ℝ} (hq : 0 < q) (hJ : 0 < J) (hE : 0 ≤ E)
-    (hστ : σ ≤ τ) (hy : 0 ≤ y)
-    (S : Finset (DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q))
+    (hστ : σ ≤ τ) (hy : 0 ≤ y) (S : Finset (LogFreeDensity.FamilyZeroOccurrence q))
     (hS : S ⊆ familyBudgetLedger q J σ) :
     let w := smoothOrdinateWeight y
     let ρ := familyMassThreshold J σ E S w
@@ -3118,23 +3029,20 @@ theorem smallResidual_card_le_threshold {q J : ℕ} {σ e E τ : ℝ} (hq : 0 < 
 /-- Outside the proved height regions, the smallest positive integer height
 containing a zero is unaffordable at both the hybrid and represented-label costs. -/
 abbrev HeightResidualGeometry {q : ℕ} (J : ℕ) (σ E : ℝ)
-    (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
+    (o : LogFreeDensity.FamilyZeroOccurrence q) : Prop :=
   NarrowResidualGeometry J σ E o ∧
     narrowHeightAllowance q J E <
-      hybridHeightCost q J σ (o.1.val + 1)
-        (max 1 ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊) ∧
+      hybridHeightCost q J σ (o.1.val + 1) (max 1 ⌈|(LogFreeDensity.occurrenceValue o).im|⌉₊) ∧
     narrowHeightAllowance q J E <
-      labelHeightCost q J σ (o.1.val + 1)
-        (max 1 ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊)
+      labelHeightCost q J σ (o.1.val + 1) (max 1 ⌈|(LogFreeDensity.occurrenceValue o).im|⌉₊)
 
 /-- A residual zero forces a lower bound on the number of distinct
 characters represented in its smallest integral-height rectangle.
 Use the residual cost inequality and the universal strip coefficient bound. -/
-theorem residual_label_count_lower {q J : ℕ} {σ E : ℝ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q}
+theorem residual_label_count_lower {q J : ℕ} {σ E : ℝ} {o : LogFreeDensity.FamilyZeroOccurrence q}
     (hres : HeightResidualGeometry J σ E o) :
     let d := o.1.val + 1
-    let h := max 1 ⌈|(DirichletLFunction.LogFreeDensity.occurrenceValue o).im|⌉₊
+    let h := max 1 ⌈|(LogFreeDensity.occurrenceValue o).im|⌉₊
     narrowHeightAllowance q J E / ((h : ℝ) * Real.log (max 2 ((d : ℝ) * (4 * h + 15)))) <
       (labelHeightCount q J σ d h : ℝ) := by
   intro d h
@@ -3152,9 +3060,8 @@ theorem residual_label_count_lower {q J : ℕ} {σ E : ℝ}
 
 /-- Ledger zeros left after the proved regions satisfy the two cost restrictions. -/
 theorem heightResidualGeometry_of_not_small {q J : ℕ} {σ e E : ℝ}
-    {o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q} (hq : 0 < q) (hJ : 1 ≤ J)
-    (hσ : 17 / 30 ≤ σ) (hσ₁ : σ ≤ 1)
-    (ho : o ∈ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J)
+    {o : LogFreeDensity.FamilyZeroOccurrence q} (hq : 0 < q) (hJ : 1 ≤ J) (hσ : 17 / 30 ≤ σ)
+    (hσ₁ : σ ≤ 1) (ho : o ∈ LogFreeDensity.occurrenceLedger q σ J)
     (hres : ¬smallDensityRegion J σ e E o) : HeightResidualGeometry J σ E o := by
   refine
     ⟨narrowResidualGeometry_of_not_powerHeight hq hσ ho
@@ -3162,8 +3069,8 @@ theorem heightResidualGeometry_of_not_small {q J : ℕ} {σ e E : ℝ}
       lt_of_not_ge ?_, lt_of_not_ge ?_⟩
   all_goals
     intro hcost
-    have hheight := DirichletLFunction.LogFreeDensity.occurrence_height_le ho
-    have hreal := DirichletLFunction.LogFreeDensity.occurrence_re_ge hσ₁ ho
+    have hheight := LogFreeDensity.occurrence_height_le ho
+    have hreal := LogFreeDensity.occurrence_re_ge hσ₁ ho
   · exact
       hres
         (Or.inl
@@ -3192,9 +3099,8 @@ theorem heightResidualGeometry_of_not_small {q J : ℕ} {σ e E : ℝ}
 /-- The residual count is unchanged by imposing the explicit cost restriction
 on the heights of ledger zeros outside the already proved region. -/
 private theorem filter_smallResidual_geometry {q J : ℕ} {σ e E : ℝ}
-    (S : Finset (DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q)) (hq : 0 < q)
-    (hJ : 1 ≤ J) (hσ : 17 / 30 ≤ σ) (hσ₁ : σ ≤ 1)
-    (hS : S ⊆ DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J) :
+    (S : Finset (LogFreeDensity.FamilyZeroOccurrence q)) (hq : 0 < q) (hJ : 1 ≤ J)
+    (hσ : 17 / 30 ≤ σ) (hσ₁ : σ ≤ 1) (hS : S ⊆ LogFreeDensity.occurrenceLedger q σ J) :
     S.filter (fun o ↦ ¬smallDensityRegion J σ e E o) =
       S.filter (fun o ↦ ¬smallDensityRegion J σ e E o ∧ HeightResidualGeometry J σ E o) := by
   classical
@@ -3216,8 +3122,7 @@ private theorem smooth_small_region_core :
             e ≤ 1 →
             0 ≤ E →
             e + 1 / 100000000 ≤ E →
-            (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+            (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (smallDensityRegionCore J σ e E)).card ≤
               K * ((q : ℝ) * J) ^ E := by
   classical
@@ -3233,14 +3138,13 @@ private theorem smooth_small_region_core :
         (add_pos hM (add_pos hN (add_pos hB hA))),
       ?_⟩
   intro q J σ e E hq hJ hlo hhi he hE hE₂
-  let S :=
-    (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
+  let S := (LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
   let P := familyBudgetRegion (q := q) J σ E
   let Q := productDensityRegion (q := q) J σ e E
   have hx : 1 ≤ (q : ℝ) * J :=
     one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hq)
       (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hJ))
-  let R (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
+  let R (o : LogFreeDensity.FamilyZeroOccurrence q) :=
     powerHeightDensityRegion J σ E o ∨
       (initialHeightDensityRegion J σ E o ∨
         (hybridHeightDensityRegion J σ E o ∨ labelHeightRegion J σ E o))
@@ -3259,25 +3163,24 @@ private theorem smooth_small_region_core :
   have hP : ((S.filter P).card : ℝ) ≤ K * ((q : ℝ) * J) ^ E :=
     hs hq hJ (by linarith only [hlo]) hhi hE
   have hQ : ((S.filter Q).card : ℝ) ≤ (L + L + L + L) * ((q : ℝ) * J) ^ E := by
-    let Q₁ (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
+    let Q₁ (o : LogFreeDensity.FamilyZeroOccurrence q) :=
       occurrenceProduct o ≤ divisorProductCutoff q J σ e E ∧
-        σ ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re
-    let Q₂ (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
+        σ ≤ (LogFreeDensity.occurrenceValue o).re
+    let Q₂ (o : LogFreeDensity.FamilyZeroOccurrence q) :=
       occurrenceProduct o ≤ divisorProductCutoff q J (73 / 125) e E ∧
-        73 / 125 ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re
-    let Q₃ (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
+        73 / 125 ≤ (LogFreeDensity.occurrenceValue o).re
+    let Q₃ (o : LogFreeDensity.FamilyZeroOccurrence q) :=
       occurrenceProduct o ≤ divisorProductCutoff q J (16 / 25) e E ∧
-        16 / 25 ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re
-    let Q₄ (o : DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q) :=
+        16 / 25 ≤ (LogFreeDensity.occurrenceValue o).re
+    let Q₄ (o : LogFreeDensity.FamilyZeroOccurrence q) :=
       occurrenceProduct o ≤ divisorProductCutoff q J (19 / 20) e E ∧
-        19 / 20 ≤ (DirichletLFunction.LogFreeDensity.occurrenceValue o).re
+        19 / 20 ≤ (LogFreeDensity.occurrenceValue o).re
     let U := S.filter Q₁ ∪ S.filter Q₂
     let V := S.filter Q₃ ∪ S.filter Q₄
     have hsubQ : S.filter Q ⊆ U ∪ V := by
       intro o ho
       obtain ⟨hoS, h₁ | h₂ | h₃ | h₄⟩ := Finset.mem_filter.mp ho
-      · have hr :=
-          DirichletLFunction.LogFreeDensity.occurrence_re_ge hhi (Finset.mem_filter.mp hoS).1
+      · have hr := LogFreeDensity.occurrence_re_ge hhi (Finset.mem_filter.mp hoS).1
         exact
           Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hoS, h₁, hr⟩))
       · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hoS, h₂⟩))
@@ -3290,7 +3193,7 @@ private theorem smooth_small_region_core :
       hl hq hJ (by norm_num only) (by norm_num only) he hE₂
     have h₄ : ((S.filter Q₄).card : ℝ) ≤ L * ((q : ℝ) * J) ^ E :=
       hl hq hJ (by norm_num only) (by norm_num only) he hE₂
-    have hsum {A B : Finset (DirichletLFunction.LogFreeDensity.FamilyZeroOccurrence q)} :
+    have hsum {A B : Finset (LogFreeDensity.FamilyZeroOccurrence q)} :
       ((A ∪ B).card : ℝ) ≤ (A.card : ℝ) + (B.card : ℝ) := by exact_mod_cast Finset.card_union_le A B
     have hU : (U.card : ℝ) ≤ 2 * (L * ((q : ℝ) * J) ^ E) := by
       exact (hsum.trans (add_le_add h₁ h₂)).trans_eq (two_mul _).symm
@@ -3347,8 +3250,7 @@ private theorem smooth_small_region :
             e ≤ 1 →
             0 ≤ E →
             e + 1 / 100000000 ≤ E →
-            (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+            (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (smallDensityRegion J σ e E)).card ≤
               K * ((q : ℝ) * J) ^ E := by
   classical
@@ -3386,8 +3288,7 @@ abbrev SmoothUpperDensityBeyond (M C : ℝ) (H q : ℕ) : Prop :=
         4 / 5 < σ →
           σ < 1 →
           M < (1 - σ) * Real.log (((q + 1 : ℕ) : ℝ) * J) →
-          ((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                      (fun o ↦ o.1.val + 1 ∣ q)).filter
+          ((((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                   (fun o ↦
                     ¬smallDensityRegion J σ ((21 / 10) * (1 - σ) - 1 / 100000000)
                           ((21 / 10) * (1 - σ)) o ∧
@@ -3405,7 +3306,7 @@ theorem smooth_upper_of_beyond (M : ℝ) :
           0 < q →
             SmoothUpperDensityBeyond M C H q → SmoothUpperRectangleUpTo (max C K + K) H q := by
   classical
-  obtain ⟨A, B, hA, hB, hfamily⟩ := DirichletLFunction.LogFreeDensity.exists_familyDensity
+  obtain ⟨A, B, hA, hB, hfamily⟩ := LogFreeDensity.exists_familyDensity
   obtain ⟨L, hL, hsmall⟩ := smooth_small_region
   let K := B * Real.exp (A * M) + L
   have hnear : 0 < B * Real.exp (A * M) := mul_pos hB (Real.exp_pos _)
@@ -3426,19 +3327,17 @@ theorem smooth_upper_of_beyond (M : ℝ) :
     have hT : 0 < T := by
       dsimp only [T]; positivity
     have hf :=
-      DirichletLFunction.LogFreeDensity.familyNat_rpow_le q J σ B (A * (1 - σ)) hσ₁.le hB.le hδ hJ
+      LogFreeDensity.familyNat_rpow_le q J σ B (A * (1 - σ)) hσ₁.le hB.le hδ hJ
         (fun N hN ↦ hfamily N hN σ (by linarith only [hσ₀]) hσ₁.le)
-    have hf' : DirichletLFunction.LogFreeDensity.familyNatZeros q σ J ≤ B * T ^ (A * (1 - σ)) := by
+    have hf' : LogFreeDensity.familyNatZeros q σ J ≤ B * T ^ (A * (1 - σ)) := by
       dsimp only [T]
       rw [Real.mul_rpow (Nat.cast_nonneg _) (Nat.cast_nonneg _), ← mul_assoc]
       exact hf
     have hcount :=
       (Nat.cast_le.mpr (Finset.card_le_card (Finset.filter_subset _ _)) :
-        (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                (fun o ↦ o.1.val + 1 ∣ q)).card :
-            ℝ) ≤
-          ((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).card : ℝ))
-    rw [← DirichletLFunction.LogFreeDensity.familyNat_ledger_card q σ J] at hcount
+        (((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).card : ℝ) ≤
+          ((LogFreeDensity.occurrenceLedger q σ J).card : ℝ))
+    rw [← LogFreeDensity.familyNat_ledger_card q σ J] at hcount
     have hTpow : T ^ (A * (1 - σ)) ≤ Real.exp (A * M) := by
       rw [Real.rpow_def_of_pos hT]
       apply Real.exp_le_exp.mpr
@@ -3450,8 +3349,7 @@ theorem smooth_upper_of_beyond (M : ℝ) :
     exact
       ((hcount.trans hf').trans (mul_le_mul_of_nonneg_left hTpow hB.le)).trans
         (hle.trans (le_mul_of_one_le_right (hnear.le.trans hle) hpow))
-  · let S :=
-      (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
+  · let S := (LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
     let P := smallDensityRegion (q := q) J σ (e - 1 / 100000000) e
     have hp₀ : 0 ≤ Q ^ e := Real.rpow_nonneg (zero_le_one.trans hQ) e
     have hgood : ((S.filter P).card : ℝ) ≤ L * Q ^ e :=
@@ -3483,8 +3381,7 @@ abbrev SmoothLowerDensityBeyond (C : ℝ) (H q : ℕ) : Prop :=
         5666669 / 10000000 ≤ σ →
           σ ≤ 4 / 5 →
           ¬leftCommonHeight q J σ →
-          (((((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
-                          (fun o ↦ o.1.val + 1 ∣ q)).filter
+          (((((LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)).filter
                       (fun o ↦ ¬leftPacketRegion σ o)).filter
                   (fun o ↦
                     ¬smallDensityRegion J σ (30 / 13 * (1 - σ)) (30 / 13 * (1 - σ) + 1 / 100000000)
@@ -3507,8 +3404,7 @@ theorem smooth_lower_input_of_beyond :
   intro C H q hq hrem J hJ hH hprime σ hlo hhi hregion
   let X := (q : ℝ) * J
   let e := 30 / 13 * (1 - σ)
-  let U :=
-    (DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
+  let U := (LogFreeDensity.occurrenceLedger q σ J).filter (fun o ↦ o.1.val + 1 ∣ q)
   let S := U.filter (fun o ↦ ¬leftPacketRegion σ o)
   let P := smallDensityRegion (q := q) J σ e (e + 1 / 100000000)
   have hsmall' : ((U.filter P).card : ℝ) ≤ K * X ^ (e + 1 / 100000000) :=
@@ -3549,13 +3445,11 @@ theorem eventually_smooth_rectangle_upto {v C₁ C₂ : ℝ} (H : ℕ → ℕ) (
                   ∀ σ : ℝ,
                     5666669 / 10000000 ≤ σ →
                       σ ≤ 1 →
-                      (((DirichletLFunction.LogFreeDensity.occurrenceLedger q σ J).filter
+                      (((LogFreeDensity.occurrenceLedger q σ J).filter
                               (fun o ↦ o.1.val + 1 ∣ q)).card :
                           ℝ) ≤
                         C * ((q : ℝ) * J) ^ ((2307693 / 1000000) * (1 - σ)) := by
-  let F :=
-    DirichletLFunction.LogFreeDensity.familyDensityCoeff *
-      Real.exp DirichletLFunction.LogFreeDensity.familyDensityExponent
+  let F := LogFreeDensity.familyDensityCoeff * Real.exp LogFreeDensity.familyDensityExponent
   let C := max (max C₁ C₂) F
   have hC := hC₁.trans ((le_max_left C₁ C₂).trans (le_max_left _ F))
   refine ⟨C, hC, ?_⟩

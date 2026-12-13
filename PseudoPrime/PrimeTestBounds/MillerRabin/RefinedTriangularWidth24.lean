@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.AnalyticNumberTheory.Gamma.TriangularCorrection
 public import PseudoPrime.LLS.PaperStatements.TriangularDualScaleGeneral
 public import PseudoPrime.LLS.PaperStatements.TriangularCreditedInterior
 public import PseudoPrime.LLS.PaperStatements.TriangularJointSharp
@@ -193,7 +194,8 @@ theorem refined_24_gamma_re_le_neg27 {q : ℕ} (χ : DirichletCharacter ℂ q) :
     LLS.PaperStatements.gamma_real_baseline_le_neg_three_quarters
       (lt_of_lt_of_le (by norm_num only : (0 : ℝ) < 1 / 4) hb) hb1
   have hC :=
-    Analysis.triangular_digamma_correction_integral_le_nine (by norm_num only : (24 : ℝ) ≠ 0) hb
+    AnalyticNumberTheory.Gamma.triangular_digamma_correction_integral_le_nine
+      (by norm_num only : (24 : ℝ) ≠ 0) hb
   rw [hi, add_div, mul_div_assoc, hm]
   change B * 48 + (∫ t : ℝ, C t) / (2 * Real.pi) ≤ -27
   change B ≤ -3 / 4 at hB

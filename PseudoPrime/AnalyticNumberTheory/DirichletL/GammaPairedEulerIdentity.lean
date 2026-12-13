@@ -1,0 +1,79 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.RealPairedEuler
+public import PseudoPrime.AnalyticNumberTheory.Gamma.PairedEulerMass
+
+/-! # Signed resolvent identities retaining the nonnegative paired Euler mass -/
+
+@[expose] public section
+
+namespace PseudoPrime.AnalyticNumberTheory.DirichletL
+
+/-- Under individual RH and primitive nonprincipal conductor data, the
+actual resolvent zero mass plus the nonnegative paired Euler mass equals
+the exact conductor and Gamma contributions plus the untwisted common mass.
+The real-axis derivative cancellation is preserved as an equality. -/
+theorem gammaMass_add_pairedEuler_eq_RH {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hRH : GRH.DirichletRiemannHypothesis χ) (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) :
+    (∑' ρ : ℂ,
+          (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
+            Gamma.gammaResolventMajorant ρ.im) +
+        (∑' m : ℕ, Gamma.gammaPairedEulerTerm χ m) =
+      (11783423 / 25000000 : ℝ) * Real.log q +
+        (Gamma.gammaResolventCoefficients.map
+            (fun ab ↦
+              (ab.2 : ℝ) * (logDeriv χ.gammaFactor (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
+        ∑' m : ℕ, Gamma.gammaResolventMangoldtWeight m := by
+  rw [gammaMass_eq_signedEuler_RH hq hRH hp hne hinv, add_assoc,
+    Gamma.gamma_signed_euler_add_paired_eq_total χ]
+
+/-- The signed finite-node pair of real logarithmic derivatives equals
+the nonnegative common paired Euler mass. Combine all signed coefficients
+before using positivity of H; negative coefficients are retained exactly. -/
+theorem gammaDerivative_pair_eq_pairedEuler {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) :
+    -(Gamma.gammaResolventCoefficients.map
+              (fun ab ↦
+                (ab.2 : ℝ) *
+                  (logDeriv (1 : DirichletCharacter ℂ 1).LFunction
+                      (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum -
+        (Gamma.gammaResolventCoefficients.map
+            (fun ab ↦
+              (ab.2 : ℝ) * (logDeriv χ.LFunction (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum =
+      ∑' m : ℕ, Gamma.gammaPairedEulerTerm χ m := by
+  rw [gammaResolvent_ordinary_eq_euler _, gammaResolvent_ordinary_eq_euler χ]
+  simp only [MulChar.one_apply (isUnit_of_subsingleton (_ : ZMod 1)), Complex.one_re, neg_mul,
+    one_mul, tsum_neg, neg_neg]
+  have h := Gamma.gamma_signed_euler_add_paired_eq_total χ
+  simp only [neg_mul, tsum_neg] at h
+  linarith only [h]
+
+/-- Under the same primitive RH hypotheses, the resolvent zero mass plus
+the unretained nonnegative paired tail equals the original signed prefix
+budget exactly. Keep the complementary prime-power gain on the left rather
+than discard it. Subsequent local conductor absorption can use this stronger identity. -/
+theorem gammaMass_add_tail_eq_prefix_RH {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hRH : GRH.DirichletRiemannHypothesis χ) (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1)
+    (B : Finset ℕ) :
+    (∑' ρ : ℂ,
+          (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
+            Gamma.gammaResolventMajorant ρ.im) +
+        Gamma.gammaPairedEulerTail χ B =
+      (11783423 / 25000000 : ℝ) * Real.log q +
+            (Gamma.gammaResolventCoefficients.map
+                (fun ab ↦
+                  (ab.2 : ℝ) * (logDeriv χ.gammaFactor (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
+            (∑' m : ℕ, Gamma.gammaResolventMangoldtWeight m) -
+          2 * (∑ m ∈ B, Gamma.gammaResolventMangoldtWeight m) +
+        ∑ m ∈ B, (1 - (χ m).re) * Gamma.gammaResolventMangoldtWeight m := by
+  have hz := gammaMass_add_pairedEuler_eq_RH hq hRH hp hne hinv
+  have hB := Gamma.gammaPairedEuler_prefix_eq_gain_sub_deficit χ B
+  dsimp only [Gamma.gammaPairedEulerTail]
+  linarith only [hz, hB]
+
+end PseudoPrime.AnalyticNumberTheory.DirichletL

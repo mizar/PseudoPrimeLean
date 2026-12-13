@@ -6,8 +6,10 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ReciprocalWeightedLowerBound
-public import PseudoPrime.AnalyticNumberTheory.RiemannXi.PreciseZeroMassBounds
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-! # Parameterized reciprocal remainder and its precise uniform bound -/
 

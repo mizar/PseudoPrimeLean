@@ -66,9 +66,8 @@ theorem eventually_rational_cutoff_le_prime_floor {a b : ℕ} {beta : ℝ} (ha :
       Filter.atTop := by
   obtain ⟨d, hd, hdb⟩ := exists_between hbeta
   have hd0 : 0 ≤ d := (lt_trans (sub_pos.mpr hκ) hd).le
-  have h₁ :=
-    NumberTheory.eventually_const_mul_rpow_le_rpow (C := 512) (b := (b : ℝ) / a - 1) (A := d) hd
-  have h₂ := NumberTheory.eventually_rpow_le_nat_floor_rpow hd0 hdb
+  have h₁ := eventually_const_mul_rpow_le_rpow (C := 512) (b := (b : ℝ) / a - 1) (A := d) hd
+  have h₂ := eventually_rpow_le_nat_floor_rpow hd0 hdb
   filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually h₁,
     (tendsto_natCast_atTop_atTop (R := ℝ)).eventually h₂, Filter.eventually_gt_atTop (0 : ℕ)] with p
     h₁p h₂p hp

@@ -8,8 +8,8 @@ module
 
 public import PseudoPrime.Analysis.Phase64FirstCellMajorant
 public import PseudoPrime.LLS.PaperStatements.GammaPhase64CompactBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.FiniteSignedPrefixTriviality
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.FiniteSignedParityBudget
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.FiniteSignedPrefixTriviality
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.FiniteSignedParityBudget
 
 /-! # Certified Gamma arithmetic bound on the first continuous scale cell -/
 
@@ -28,7 +28,7 @@ theorem gamma_primitive_sum_re_le_phase64_first_cell {q m : ℕ} [NeZero m] (hq 
     (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {L : ℝ} (hlo : (64 : ℝ) ≤ L) (hhi : L ≤ 64001 / 1000)
     (B : Finset ℕ) :
     (∑' k : ℕ, gammaMellinKernel.summand χ (L ^ 2 / (99 / 40)) k).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ
           Analysis.phaseResolvent64Coefficients B +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt (L ^ 2 / (99 / 40)) +
         43 * (L ^ 2 / (99 / 40)) ^ (-9 / 16 : ℝ) := by
@@ -62,10 +62,9 @@ theorem gammaSum_phase64_primePrefix_GRH {q m : ℕ} [NeZero m] (hq : 20000 ≤ 
         43 * (L ^ 2 / (99 / 40)) ^ (-9 / 16 : ℝ) := by
   have h := gamma_primitive_sum_re_le_phase64_first_cell hq hm hmq hGRH hp hne hinv hlo hhi B
   have he :=
-    AnalyticNumberTheory.DirichletLFunction.signedPrefixDefect_zero_of_prime_one χ
+    AnalyticNumberTheory.DirichletL.signedPrefixDefect_zero_of_prime_one χ
       Analysis.phaseResolvent64Coefficients B hB hsmall
-  simpa only [AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget, he, add_zero] using
-    h
+  simpa only [AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget, he, add_zero] using h
 
 /-- Input: the first-cell primitive-character hypotheses and prime triviality through `b`.
 Claim: the actual Gamma sum is bounded by a character-independent signed parity budget
@@ -78,13 +77,13 @@ theorem gammaSum_phase64_parityPrefix_GRH {q m : ℕ} [NeZero m] (hq : 20000 ≤
     (B : Finset ℕ) {b : ℝ} (hB : ∀ k ∈ B, (k : ℝ) ≤ b)
     (hsmall : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ b → χ p = 1) :
     (∑' k : ℕ, gammaMellinKernel.summand χ (L ^ 2 / (99 / 40)) k).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedTrivialPrefixBudget m
+      AnalyticNumberTheory.DirichletL.finiteSignedTrivialPrefixBudget m
           Analysis.phaseResolvent64Coefficients B +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt (L ^ 2 / (99 / 40)) +
         43 * (L ^ 2 / (99 / 40)) ^ (-9 / 16 : ℝ) := by
   have h := gamma_primitive_sum_re_le_phase64_first_cell hq hm hmq hGRH hp hne hinv hlo hhi B
   have hb :=
-    AnalyticNumberTheory.DirichletLFunction.signedPrefixBudget_le_of_prime_one χ
+    AnalyticNumberTheory.DirichletL.signedPrefixBudget_le_of_prime_one χ
       Analysis.phaseResolvent64Coefficients B hB hsmall
   linarith only [h, hb]
 

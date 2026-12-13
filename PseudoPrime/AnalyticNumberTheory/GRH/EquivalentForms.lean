@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
 public import PseudoPrime.AnalyticNumberTheory.GRH.ZeroClassification
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveZeroTransfer
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveZeroTransfer
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TrivialZeros
 import PseudoPrime.AnalyticNumberTheory.RiemannXi.ZeroFiniteness
 
@@ -44,7 +44,7 @@ def PrimitiveDirichletLZerosOnLine : Prop :=
 
 /-- GRH implies the open-strip statement for primitive Dirichlet L-functions: positive real
 part excludes the prescribed trivial zeros. -/
-theorem GeneralizedRiemannHypothesis.primitive_zeros_on_line (h : GeneralizedRiemannHypothesis) :
+theorem GeneralizedRiemannHypothesis.primitive_zeros (h : GeneralizedRiemannHypothesis) :
     PrimitiveDirichletLZerosOnLine := fun N _ χ hp s hs _ hz ↦ h.zero_re_eq_half N χ hp s hz hs
 
 /-- The open-strip statement for all Dirichlet characters specializes to primitive characters. -/
@@ -72,7 +72,7 @@ theorem PrimitiveDirichletLZerosOnLine.nonprincipal_zero (h : PrimitiveDirichlet
     (ht : s.re < 1) (hz : χ.LFunction s = 0) : s.re = 1 / 2 :=
   letI : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
   h χ.conductor χ.primitiveCharacter χ.primitiveCharacter_isPrimitive s hs ht
-    ((DirichletLFunction.L_zero_iff_primitive_of_re_pos hne hs).mp hz)
+    ((DirichletL.L_zero_iff_primitive_of_re_pos hne hs).mp hz)
 
 /-- The primitive open-strip hypothesis implies RH. Negative-real-part zeros are trivial;
 on the boundary `Re s = 0`, the xi functional equation reflects a zero to the zero-free line
@@ -110,13 +110,12 @@ theorem GeneralizedRiemannHypothesis.zeros_on_line (h : GeneralizedRiemannHypoth
       DirichletCharacter.LFunction_changeLevel (one_dvd N) (1 : DirichletCharacter ℂ 1) (s := s)
         (Or.inr hs1)
     rw [DirichletCharacter.changeLevel_one, DirichletCharacter.LFunction_modOne_eq] at heuler
-    have hp :=
-      DirichletLFunction.LFactorProduct_ne_zero_of_re_pos (N := N) (1 : DirichletCharacter ℂ 1) hs
+    have hp := DirichletL.LFactorProduct_ne_zero_of_re_pos (N := N) (1 : DirichletCharacter ℂ 1) hs
     have hzeta : riemannZeta s = 0 := (mul_eq_zero.mp (heuler.symm.trans hz)).resolve_right hp
     have hzeta' : (1 : DirichletCharacter ℂ 1).LFunction s = 0 :=
       DirichletCharacter.LFunction_modOne_eq.symm ▸ hzeta
     exact h.zero_re_eq_half 1 1 DirichletCharacter.isPrimitive_one_level_one s hzeta' hs
-  · exact h.primitive_zeros_on_line.nonprincipal_zero χ hχ hs ht hz
+  · exact h.primitive_zeros.nonprincipal_zero χ hχ hs ht hz
 
 /-- Right-half-plane nonvanishing puts primitive zeros in the open strip on the critical line.
 The functional equations reflect a zero left of the line to a zero on its right; the principal
@@ -149,15 +148,15 @@ theorem DirichletLNonvanishingRightOfHalf.primitive (h : DirichletLNonvanishingR
         not_mem_dirichletTrivialZeros_of_re_pos χ hs
           (mem_trivialZeros_of_gammaFactor_eq_zero χ hχ hg)
       have he :=
-        DirichletLFunction.L_eq_completed_div_gammaFactor χ s
-          (Or.inr (DirichletLFunction.character_level_ne_one_of_ne_one hχ))
+        DirichletL.L_eq_completed_div_gammaFactor χ s
+          (Or.inr (DirichletL.character_level_ne_one_of_ne_one hχ))
       have hc : χ.completedLFunction s = 0 :=
         (div_eq_zero_iff.mp (he.symm.trans hz)).resolve_right hgamma
       have heq : (1 : ℂ) - (1 - s) = s := sub_sub_cancel 1 s
-      have hc' := DirichletLFunction.completed_inv_zero_of_one_sub_zero hp (1 - s) (heq.symm ▸ hc)
+      have hc' := DirichletL.completed_inv_zero_of_one_sub_zero hp (1 - s) (heq.symm ▸ hc)
       have he' :=
-        DirichletLFunction.L_eq_completed_div_gammaFactor χ⁻¹ (1 - s)
-          (Or.inr (DirichletLFunction.character_level_ne_one_of_ne_one hχ))
+        DirichletL.L_eq_completed_div_gammaFactor χ⁻¹ (1 - s)
+          (Or.inr (DirichletL.character_level_ne_one_of_ne_one hχ))
       have hz' : χ⁻¹.LFunction (1 - s) = 0 := by rw [he', hc', zero_div]
       exact h N χ⁻¹ (1 - s) href (Or.inl (inv_ne_one.mpr hχ)) hz'
   · exact h N χ s hr (Or.inr (fun he ↦ (ne_of_lt ht) (he ▸ Complex.one_re))) hz
@@ -190,7 +189,7 @@ theorem primitive_zeros_on_line_iff_grh :
       subst N
       exact dirichletRiemannHypothesis_one_iff.mpr (riemannZetaZerosOnLine_iff.mp h.zeta)
     · exact h.nonprincipal χ hprim hχ
-  · exact GeneralizedRiemannHypothesis.primitive_zeros_on_line
+  · exact GeneralizedRiemannHypothesis.primitive_zeros
 
 /-- The open-strip formulation for all Dirichlet characters is equivalent to GRH. Restriction
 to primitive characters gives one direction; zero transfer and the principal Euler product give

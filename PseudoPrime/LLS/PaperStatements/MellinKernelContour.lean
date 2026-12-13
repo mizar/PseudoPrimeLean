@@ -9,9 +9,9 @@ module
 public import PseudoPrime.Analysis.InverseMellin
 public import PseudoPrime.LLS.PaperStatements.MellinKernelBounds
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.Boundary
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.VerticalLimits
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.LocalResidueAssembly
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.Boundary
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.VerticalLimits
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.LocalResidueAssembly
 
 /-! # Contour shift and two-sided bounds for Mellin kernels
 
@@ -102,7 +102,7 @@ contours across the pole without an external contour library. -/
 theorem inverse_mellin_rectangle (K : MellinKernel) {u : ℝ} (hu : 0 < u) {z w : ℂ}
     (hz : z.re ≤ w.re) (hw : z.im ≤ w.im) (hsub : Complex.Rectangle z w ⊆ K.region)
     (hp : Complex.Rectangle z w ∈ nhds (-1 / 2 : ℂ)) :
-    AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral
+    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral
         (fun s : ℂ ↦ K.function s * (u : ℂ) ^ (-s)) z w =
       2 * Real.pi * Complex.I * (K.regularized (-1 / 2) * (u : ℂ) ^ (1 / 2 : ℂ)) := by
   let f : ℂ → ℂ := fun s ↦ K.function s * (u : ℂ) ^ (-s)
@@ -116,9 +116,9 @@ theorem inverse_mellin_rectangle (K : MellinKernel) {u : ℝ} (hu : 0 < u) {z w 
     have hi := mem_interior_iff_mem_nhds.mpr hp
     simpa only [Complex.Rectangle, Complex.interior_reProdIm, Set.uIcc_of_le hz, Set.uIcc_of_le hw,
       interior_Icc] using hi
-  have ho : (-1 / 2 : ℂ) ∈ AnalyticNumberTheory.RectangleGeometry.rectangleOpenBox z w := by
-    simpa only [AnalyticNumberTheory.RectangleGeometry.rectangleOpenBox, min_eq_left hz,
-      max_eq_right hz, min_eq_left hw, max_eq_right hw] using ho'
+  have ho : (-1 / 2 : ℂ) ∈ AnalyticNumberTheory.Rectangles.rectangleOpenBox z w := by
+    simpa only [AnalyticNumberTheory.Rectangles.rectangleOpenBox, min_eq_left hz, max_eq_right hz,
+      min_eq_left hw, max_eq_right hw] using ho'
   have heq :
     Filter.EventuallyEq (nhdsWithin (-1 / 2 : ℂ) {(-1 / 2 : ℂ)}ᶜ) (fun s ↦ (s - (-1 / 2)) * f s)
       h := by
@@ -140,7 +140,7 @@ theorem inverse_mellin_rectangle (K : MellinKernel) {u : ℝ} (hu : 0 < u) {z w 
               ⟨hsub hp', by simpa only [Set.mem_singleton_iff] using hn⟩)).mul
         (hd p)
   have hb :=
-    AnalyticNumberTheory.RectangleGeometry.boundaryIntegral_simple_pole (ho'.1.1.trans ho'.1.2)
+    AnalyticNumberTheory.Rectangles.boundaryIntegral_simple_pole (ho'.1.1.trans ho'.1.2)
       (ho'.2.1.trans ho'.2.2) ho hdiff ha heq
   simpa only [h, show -(-1 / 2 : ℂ) = (1 / 2 : ℂ) by ring] using hb
 
@@ -232,7 +232,7 @@ that line to the imaginary axis encloses the pole and stays in the kernel
 region. Apply the finite residue formula to this expanding contour. -/
 private theorem inverse_boundary_shift (K : MellinKernel) {c u T : ℝ} (hc : -1 / 2 - K.delta < c)
     (hc' : c < -1 / 2) (hu : 0 < u) (hT : 0 < T) :
-    AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral
+    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral
         (fun s : ℂ ↦ K.function s * (u : ℂ) ^ (-s)) ((c : ℂ) - T * Complex.I)
         ((0 : ℂ) + T * Complex.I) =
       2 * Real.pi * Complex.I * (K.regularized (-1 / 2) * (u : ℂ) ^ (1 / 2 : ℂ)) := by
@@ -293,7 +293,7 @@ private theorem inverse_line_residue (K : MellinKernel) {c u : ℝ} (hc : -1 / 2
       (by linarith only [K.delta_pos] : (0 : ℝ) ≤ 1 / 2 + K.delta)
       (by norm_num only : (0 : ℝ) ≠ -1 / 2) hu
   have hlim :=
-    AnalyticNumberTheory.RectangleGeometry.tendsto_boundaryIntegral (K := fun s : ℂ ↦
+    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral (K := fun s : ℂ ↦
       K.function s * (u : ℂ) ^ (-s)) (a := c) (b := 0) (fun n : ℕ ↦ (n : ℝ) + 1)
       (Filter.tendsto_atTop_add_const_right Filter.atTop 1 tendsto_natCast_atTop_atTop)
       (by

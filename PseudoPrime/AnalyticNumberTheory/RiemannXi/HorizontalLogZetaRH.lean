@@ -10,7 +10,7 @@ public import PseudoPrime.AnalyticNumberTheory.RiemannXi.HorizontalLogXiRH
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.LogFactor
 import PseudoPrime.AnalyticNumberTheory.Gamma.TrigammaSpecialValues
 import PseudoPrime.AnalyticNumberTheory.Gamma.NumericalDigammaBounds
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ShiftedPoissonEulerBounds
+import PseudoPrime.AnalyticNumberTheory.DirichletL.ShiftedPoissonEulerBounds
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaHalfStripReciprocal
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.EulerLog
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaTailDecay
@@ -598,7 +598,7 @@ exactly to one; no zero enumeration or RH assumption is needed. -/
 theorem norm_logDeriv_zeta_two_le_one (t : ℝ) :
     ‖logDeriv riemannZeta (((2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)‖ ≤ 1 := by
   have h :=
-    DirichletLFunction.norm_L_logDeriv_le_euler_ratio (1 : DirichletCharacter ℂ 1) (r := 1)
+    DirichletL.norm_L_logDeriv_le_euler_ratio (1 : DirichletCharacter ℂ 1) (r := 1)
       (by norm_num only) t
   norm_num only [inv_one, one_pow, one_add_one_eq_two, Real.rpow_neg, Real.rpow_one, one_div,
     div_one, DirichletCharacter.LFunction_modOne_eq] at h

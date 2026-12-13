@@ -12,7 +12,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterProfile663
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterProfileAbel663
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxAbel656
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevBoundary43
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.EulerDerivatives
+import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.EulerDerivatives
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedAbelInterval
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt1423toMillion
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterEulerError570
@@ -240,8 +240,7 @@ private theorem profile_main {x : ℝ} (hx : 1 ≤ x) :
 theorem gaussian_profile_summable_197 :
     Summable (fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * gaussianDensity197 n) := by
   have hm :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5)
-      (by norm_num only)
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5) (by norm_num only)
   let A := profileCoeff197 2
   let B := profileCoeff197 1
   let C := profileCoeff197 0

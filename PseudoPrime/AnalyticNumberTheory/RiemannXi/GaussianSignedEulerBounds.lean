@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.GammaSignedEulerBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GaussianSignedEulerIdentity
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GaussianSignedEulerIdentity
 
 import PseudoPrime.Analysis.GaussianResolventGridCertificate
 
@@ -83,7 +83,7 @@ theorem gaussianResolvent_signed_zeta_eq_neg_euler :
     (Analysis.gaussianResolventCoefficients.map
           (fun ab ↦ (ab.2 : ℝ) * (logDeriv riemannZeta (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum =
       -(∑' n : ℕ, Analysis.gaussianResolventMangoldtWeight n) := by
-  have h := DirichletLFunction.gaussianResolvent_ordinary_euler (1 : DirichletCharacter ℂ 1)
+  have h := DirichletL.gaussianResolvent_ordinary_euler (1 : DirichletCharacter ℂ 1)
   have hc (n : ℕ) : (1 : DirichletCharacter ℂ 1) n = 1 := by
     rw [Subsingleton.elim (n : ZMod 1) 1, map_one]
   simpa only [DirichletCharacter.LFunction_modOne_eq, hc, Complex.one_re, neg_one_mul,

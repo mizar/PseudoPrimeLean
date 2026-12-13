@@ -6,9 +6,9 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaEulerGridRatios
+public import PseudoPrime.Analysis.SequentialNodeLookup
 public import PseudoPrime.LLS.GammaEulerBoundaryCells
-public import PseudoPrime.Analysis.GammaFiniteEulerBlockCombination
+public import PseudoPrime.AnalyticNumberTheory.Gamma.FiniteEulerBlockCombination
 
 /-! # A compact whole-cell target-tail and Euler-prefix certificate -/
 
@@ -36,20 +36,23 @@ def gammaBoundary89100CellRatios (a : ℚ) : ℚ × ℚ :=
 /-- Claim: the ten node intervals at 89100 pass all integer power checks.
 Proof: exact kernel arithmetic. Role: certify the left endpoint without numerical trust. -/
 theorem gamma_boundary89100_left_check :
-    Analysis.gammaFiniteEulerRatioCheck 89100 (gammaBoundary89100Ratios false) = true := by
+    AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck 89100 (gammaBoundary89100Ratios false) =
+      true := by
   decide +kernel
 
 /-- Claim: the ten node intervals at 89700 pass all integer power checks.
 Proof: exact kernel arithmetic. Role: certify the right endpoint for uniform cell transport. -/
 theorem gamma_boundary89100_right_check :
-    Analysis.gammaFiniteEulerRatioCheck 89700 (gammaBoundary89100Ratios true) = true := by
+    AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck 89700 (gammaBoundary89100Ratios true) =
+      true := by
   decide +kernel
 
 /-- Claim: the cell data meet the weight, slope and main-core scalar inequalities.
 Proof: exact signed rational arithmetic. Role: supply compact whole-cell numerical constants. -/
 theorem gamma_boundary89100_scalar_checks :
     0 ≤ gammaFiniteWeightedUpper (gammaTailRationalCoefficient 1) gammaBoundary89100CellRatios ∧
-      (36 / 10000000 : ℚ) ≤ Analysis.gammaFiniteEulerLower gammaBoundary89100CellRatios ∧
+      (36 / 10000000 : ℚ) ≤
+        AnalyticNumberTheory.Gamma.gammaFiniteEulerLower gammaBoundary89100CellRatios ∧
       gammaFiniteWeightedUpper gammaSlopeRationalCoefficient gammaBoundary89100CellRatios ≤
         (-38 / 10000000 : ℚ) ∧
       (89700 : ℚ) *
@@ -61,7 +64,7 @@ theorem gamma_boundary89100_scalar_checks :
 at most -38/10^7 and main tail at most 71/10. Proof: transfer endpoint node certificates.
 Role: enclose the actual real-valued boundary scalars throughout the cell. -/
 theorem gamma_boundary89100_scalars {b : ℝ} (hlo : 89100 ≤ b) (hhi : b ≤ 89700) :
-    (36 / 10000000 : ℝ) ≤ Analysis.gammaResolventEulerWeight b ∧
+    (36 / 10000000 : ℝ) ≤ AnalyticNumberTheory.Gamma.gammaResolventEulerWeight b ∧
       gammaEulerLogSlope b ≤ (-38 / 10000000 : ℝ) ∧ gammaEulerTailMain b ≤ (71 / 10 : ℝ) := by
   have h :=
     gamma_boundary_scalar_bounds_on_cell gamma_boundary89100_left_check
@@ -72,7 +75,7 @@ theorem gamma_boundary89100_scalars {b : ℝ} (hlo : 89100 ≤ b) (hhi : b ≤ 8
         norm_num only [Rat.cast_ofNat]; exact hhi)
       gamma_boundary89100_scalar_checks.1
   change
-    (Analysis.gammaFiniteEulerLower gammaBoundary89100CellRatios : ℝ) ≤ _ ∧
+    (AnalyticNumberTheory.Gamma.gammaFiniteEulerLower gammaBoundary89100CellRatios : ℝ) ≤ _ ∧
       _ ≤
         (gammaFiniteWeightedUpper gammaSlopeRationalCoefficient gammaBoundary89100CellRatios : ℝ) ∧
       _ ≤
@@ -106,7 +109,8 @@ Proof: transport the certified small seed using the proved target-tail cap.
 Role: avoid listing thousands of prime-power prefix terms. -/
 theorem gamma_prefix89100_lower (hRH : RiemannHypothesis) {b : ℝ} (hlo : 89100 ≤ b)
     (hhi : b ≤ 89700) :
-    (28923 / 5000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (28923 / 5000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     gamma_euler_prefix_lower_of_tail_upper hRH (by linarith only [hlo])
       (gamma_boundary89100_upper hRH hlo hhi)
@@ -130,18 +134,19 @@ theorem gamma_joint_prefix89100_bound (hRH : RiemannHypothesis) {n : ℕ} (hn : 
 Proof: extend the certified left endpoint using nonnegativity of all Euler weights.
 Role: avoid further boundary certificates for every larger prefix cutoff. -/
 theorem gamma_prefix89100_lower_halfline (hRH : RiemannHypothesis) {b : ℝ} (hb : 89100 ≤ b) :
-    (28923 / 5000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (28923 / 5000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have hp := gamma_prefix89100_lower hRH le_rfl (by norm_num only : (89100 : ℝ) ≤ 89700)
   have hc :
     ((28923 / 5000 : ℚ) : ℝ) ≤
-      ∑ m ∈ Finset.Ioc 0 89100, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 89100, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
     norm_num only [Rat.cast_div, Rat.cast_ofNat]
     simpa only [Nat.floor_ofNat] using hp
   have hn : (89100 : ℕ) ≤ ⌊b⌋₊ :=
     Nat.le_floor
       (by
         norm_num only; exact hb)
-  have h := Analysis.gamma_euler_prefix_lower_mono hn hc
+  have h := AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_mono hn hc
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h
   exact h
 

@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.Gamma.RationalResolventApproximation
-public import PseudoPrime.Analysis.GammaSmallPrimeCosts
+public import PseudoPrime.AnalyticNumberTheory.Gamma.SmallPrimeCosts
 public import PseudoPrime.Analysis.GeometricRatioBounds
 
 /-! # Rational dyadic intervals at the Gamma resolvent nodes -/

@@ -11,7 +11,7 @@ public import PseudoPrime.Analysis.InverseMellin
 public import PseudoPrime.LLS.Statement
 public import PseudoPrime.NumberTheory.SubgroupAnnihilator
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedMangoldt
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveFunctionalEquation
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveFunctionalEquation
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.HadamardLimit
 public import Mathlib.NumberTheory.NumberField.ClassNumber
 public import Mathlib.NumberTheory.NumberField.Discriminant.Basic

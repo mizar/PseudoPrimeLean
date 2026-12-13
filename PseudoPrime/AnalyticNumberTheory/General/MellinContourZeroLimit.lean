@@ -10,7 +10,7 @@ public import PseudoPrime.AnalyticNumberTheory.General.MellinTestAnalytic
 public import PseudoPrime.AnalyticNumberTheory.General.MellinTestZeroSum
 public import PseudoPrime.AnalyticNumberTheory.General.RectangleZeroSums
 public import PseudoPrime.AnalyticNumberTheory.General.HorizontalMellinDecay
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.BoundaryLimits
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.BoundaryLimits
 
 /-!
 # Mellin contour limits for the infinite zero side
@@ -65,7 +65,7 @@ theorem tendsto_mellin_boundary {F : ℂ → ℂ} {ε : ℂ} (hF : Differentiabl
     (hboundary : ∀ n s, (s.im = U n ∨ s.im = B n) → -1 ≤ s.re → s.re ≤ 2 → F s ≠ 0) :
     Filter.Tendsto
       (fun n ↦
-        RectangleGeometry.rectangleBoundaryIntegral
+        Rectangles.rectangleBoundaryIntegral
           (fun s ↦ -logDeriv F s * mellin (logarithmicTestWeight g) s)
           (((-1 : ℝ) : ℂ) + B n * Complex.I) (((2 : ℝ) : ℂ) + U n * Complex.I))
       Filter.atTop
@@ -113,7 +113,7 @@ theorem exists_goodHeight_mellin_boundary_limit {F : ℂ → ℂ} {ε : ℂ} {C 
           Filter.atTop (nhds 0) ∧
         Filter.Tendsto
           (fun n ↦
-            RectangleGeometry.rectangleBoundaryIntegral
+            Rectangles.rectangleBoundaryIntegral
               (fun s ↦ -logDeriv F s * mellin (logarithmicTestWeight g) s)
               (((-1 : ℝ) : ℂ) + B n * Complex.I) (((2 : ℝ) : ℂ) + U n * Complex.I))
           Filter.atTop
@@ -154,7 +154,7 @@ theorem tendsto_mellin_vertical_difference {F : ℂ → ℂ} (g : ℝ → ℂ) (
     (hboundary :
       Filter.Tendsto
         (fun n ↦
-          RectangleGeometry.rectangleBoundaryIntegral
+          Rectangles.rectangleBoundaryIntegral
             (fun s ↦ -logDeriv F s * mellin (logarithmicTestWeight g) s)
             (((-1 : ℝ) : ℂ) + B n * Complex.I) (((2 : ℝ) : ℂ) + U n * Complex.I))
         Filter.atTop
@@ -190,8 +190,7 @@ theorem tendsto_mellin_vertical_difference {F : ℂ → ℂ} (g : ℝ → ℂ) (
       Filter.atTop (nhds 0) := by
     simpa only [neg_mul, intervalIntegral.integral_neg, neg_zero] using hlower.neg
   have ht :=
-    (RectangleGeometry.tendsto_vertical_sub_of_boundary _ (-1) 2 U B _ hu hb hboundary).const_mul
-      Complex.I
+    (Rectangles.tendsto_vertical_sub_of_boundary _ (-1) 2 U B _ hu hb hboundary).const_mul Complex.I
   have heq (n : ℕ) :
     Complex.I *
         (Complex.I *

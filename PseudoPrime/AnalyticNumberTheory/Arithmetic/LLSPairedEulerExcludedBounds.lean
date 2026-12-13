@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.RealPairedEulerTerm
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.RealPairedEulerTerm
 public import Mathlib.Tactic.Ring
 
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.QuadraticExcludedBudget
@@ -49,13 +49,13 @@ prefixes into one weighted sum. Distribute finite sums and multiply algebraicall
 This avoids bounding the two excluded-support costs separately. -/
 theorem paired_euler_prefixes_eq_weight {q : ℕ} (χ : DirichletCharacter ℂ q) (σ τ c : ℝ)
     (S : Finset ℕ) :
-    (∑ n ∈ S, DirichletLFunction.realPairedEulerTerm χ σ n) +
-        c * (∑ n ∈ S, Real.log n * DirichletLFunction.realPairedEulerTerm χ τ n) =
+    (∑ n ∈ S, DirichletL.realPairedEulerTerm χ σ n) +
+        c * (∑ n ∈ S, Real.log n * DirichletL.realPairedEulerTerm χ τ n) =
       ∑ n ∈ S, (1 + (χ n).re) * pairedEulerPrefixWeight σ τ c n := by
   rw [Finset.mul_sum, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro n _
-  dsimp only [DirichletLFunction.realPairedEulerTerm, pairedEulerPrefixWeight]
+  dsimp only [DirichletL.realPairedEulerTerm, pairedEulerPrefixWeight]
   ring
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

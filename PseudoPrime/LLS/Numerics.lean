@@ -11,7 +11,7 @@ public import PseudoPrime.Analysis.NumericalLogBounds
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Real.Pi.Bounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ConductorPrimeFactors
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.ConductorPrimeFactors
 public import PseudoPrime.LLS.Lemma21
 public import PseudoPrime.Analysis.RealLog
 public import PseudoPrime.Analysis.LogarithmicRatios
@@ -65,23 +65,23 @@ noncomputable def llsPart1SeparationMargin (y : ℝ) : ℝ :=
 /--
 The coefficient condition removes all conductor dependence from the comparison upper bound.
 
-This specializes `DirichletLFunction.conductor_primeFactor_tradeoff` using the exact logarithmic
+This specializes `DirichletL.conductor_primeFactor_tradeoff` using the exact logarithmic
 level split and the
 proved `ω ≤ log(q / conductor) / log 2` estimate.
 -/
 theorem llsTheorem11S1ComparisonUpperBound_le_fullLevel (htradeoff : LLSPart1TradeoffCondition)
     {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hq : 3000 ≤ q) :
     llsTheorem11S1ComparisonUpperBound χ ≤ llsPart1FullLevelUpperBound q := by
-  have homega := AnalyticNumberTheory.DirichletLFunction.quotient_primeFactors_card_le_log χ
-  rw [AnalyticNumberTheory.DirichletLFunction.log_quotient_eq_level_sub_conductor χ] at homega
+  have homega := AnalyticNumberTheory.DirichletL.quotient_primeFactors_card_le_log χ
+  rw [AnalyticNumberTheory.DirichletL.log_quotient_eq_level_sub_conductor χ] at homega
   have hcore :=
-    AnalyticNumberTheory.DirichletLFunction.conductor_primeFactor_tradeoff (Real.log_pos one_lt_two)
-      (AnalyticNumberTheory.DirichletLFunction.log_conductor_le_log_level χ) homega (htradeoff q hq)
+    AnalyticNumberTheory.DirichletL.conductor_primeFactor_tradeoff (Real.log_pos one_lt_two)
+      (AnalyticNumberTheory.DirichletL.log_conductor_le_log_level χ) homega (htradeoff q hq)
       (root := llsTheorem11S1RadiusRoot q) (logWeight :=
       Real.log ((llsTheorem11S1RadiusRoot q) ^ 2)) (offset := 2 / 5 - llsAuxiliaryTerm q) (piLog :=
       Real.log Real.pi)
   have hconductor : (χ.conductor : ℝ) ≠ 0 := by
-    exact_mod_cast (AnalyticNumberTheory.DirichletLFunction.conductor_pos χ).ne'
+    exact_mod_cast (AnalyticNumberTheory.DirichletL.conductor_pos χ).ne'
   rw [llsTheorem11S1ComparisonUpperBound, llsTheorem11S1PrimitiveUpperBound,
     llsPart1FullLevelUpperBound, Real.log_div hconductor Real.pi_ne_zero] at ⊢
   nlinarith only [hcore]

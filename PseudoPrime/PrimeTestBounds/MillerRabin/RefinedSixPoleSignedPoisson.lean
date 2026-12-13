@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPolePoissonFormula
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaSignedPoissonIdentity
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaSignedPoissonIdentity
 
 /-! # Signed analytic side of the refined Poisson identity -/
 
@@ -31,15 +31,13 @@ theorem refined_poisson_eq_signed {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Diri
     (hinv : χ⁻¹ ≠ 1) {a : ℝ} (ha : 1 / 2 < a) :
     refinedPoissonZeroSum χ a = refinedPoissonAnalytic χ a := by
   have hσ : 1 < (1 / 2 : ℝ) + a := by linarith only [ha]
-  have h :=
-    AnalyticNumberTheory.DirichletLFunction.poissonSum_eq_signedOrdinary_RH hq hRH hp hne hinv hσ
+  have h := AnalyticNumberTheory.DirichletL.poissonSum_eq_signedOrdinary_RH hq hRH hp hne hinv hσ
   have hn : (1 / 2 : ℝ) + a - 1 / 2 = a := by ring
   rw [hn] at h
   unfold refinedPoissonZeroSum refinedPoissonAnalytic
   rw [tsum_congr
       (fun ρ ↦
-        AnalyticNumberTheory.DirichletLFunction.completed_resolventTerm_eq_poisson hRH hp hne hinv a
-          ρ)]
+        AnalyticNumberTheory.DirichletL.completed_resolventTerm_eq_poisson hRH hp hne hinv a ρ)]
   simpa only [Complex.ofReal_add] using h
 
 /-- The actual refined sixth-pole zero mass equals the second-order

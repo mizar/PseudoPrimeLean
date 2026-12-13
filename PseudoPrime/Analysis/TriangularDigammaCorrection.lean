@@ -6,15 +6,13 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.Gamma.DigammaVerticalCorrection
+public import PseudoPrime.Analysis.ExplicitFormulaHelpers
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.PSeries
 public import PseudoPrime.Analysis.TriangularDigammaMoments
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
-/-! # Integrated positive digamma correction for a triangular kernel
-
-The real-axis digamma baseline is retained for later signed Gamma bounds.
-The normalized positive vertical correction is at most nine.
--/
+/-! # Triangular kernel moments and shifted inverse-square estimates -/
 
 @[expose] public section
 
@@ -83,67 +81,6 @@ theorem triangular_digamma_integrable_and_bound {a r : ℝ} (ha : a ≠ 0) (hr :
   rw [MeasureTheory.integral_const_mul] at hiEq
   exact ⟨hi, hiEq.trans_le hb⟩
 
-end PseudoPrime.Analysis
-
-namespace PseudoPrime.Analysis
-
-/-- For nonzero a and positive b, the normalized integrated vertical digamma
-correction is at most half the shifted inverse-square sum. Its terms have
-summable integrated norms, so interchange the Euler series and integral.
-This keeps the real-axis baseline available for a signed Gamma-factor estimate. -/
-theorem triangular_digamma_correction_integral_le_series {a b : ℝ} (ha : a ≠ 0) (hb : 0 < b) :
-    (∫ t : ℝ,
-          (1 / 2 : ℝ) *
-            ((Complex.digamma ((b : ℂ) + Complex.I * (t / 2))).re - (Complex.digamma (b : ℂ)).re) *
-            ‖triangularMellinFunction a (Complex.I * t)‖) /
-        (2 * Real.pi) ≤
-      (1 / 2 : ℝ) * (∑' n : ℕ, ((b + n) ^ 2)⁻¹) := by
-  let F := fun n : ℕ ↦ fun t : ℝ ↦
-    (1 / 2 : ℝ) * ((t / 2) ^ 2 / ((b + n) * ((b + n) ^ 2 + (t / 2) ^ 2))) *
-      ‖triangularMellinFunction a (Complex.I * t)‖
-  have hp (n : ℕ) : 0 < b + n := add_pos_of_pos_of_nonneg hb (Nat.cast_nonneg n)
-  have hF0 (n : ℕ) (t : ℝ) : 0 ≤ F n t := by
-    exact
-      mul_nonneg
-        (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 1 / 2)
-          (div_nonneg (sq_nonneg _)
-            (mul_nonneg (hp n).le (add_nonneg (sq_nonneg _) (sq_nonneg _)))))
-        (norm_nonneg _)
-  have hf (n : ℕ) : MeasureTheory.Integrable (F n) :=
-    (triangular_digamma_integrable_and_bound ha (hp n)).1
-  have hbound (n : ℕ) : (∫ t : ℝ, F n t) ≤ Real.pi * ((b + n) ^ 2)⁻¹ :=
-    (triangular_digamma_integrable_and_bound ha (hp n)).2
-  have heNorm (n : ℕ) : (∫ t : ℝ, ‖F n t‖) = ∫ t : ℝ, F n t :=
-    MeasureTheory.integral_congr_ae
-      (Filter.Eventually.of_forall (fun t ↦ Real.norm_of_nonneg (hF0 n t)))
-  have hs := (summable_shifted_inverse_squares hb).mul_left Real.pi
-  have hsNorm : Summable (fun n : ℕ ↦ ∫ t : ℝ, ‖F n t‖) :=
-    hs.of_nonneg_of_le (fun n ↦ MeasureTheory.integral_nonneg (fun t ↦ norm_nonneg _))
-      (fun n ↦ by
-        rw [heNorm]; exact hbound n)
-  have hsInt : Summable (fun n : ℕ ↦ ∫ t : ℝ, F n t) :=
-    hs.of_nonneg_of_le (fun n ↦ MeasureTheory.integral_nonneg (hF0 n)) hbound
-  have hsum := Summable.tsum_le_tsum hbound hsInt hs
-  rw [tsum_mul_left] at hsum
-  have he := MeasureTheory.integral_tsum_of_summable_integral_norm hf hsNorm
-  have hpoint (t : ℝ) :
-    (∑' n : ℕ, F n t) =
-      (1 / 2 : ℝ) *
-        ((Complex.digamma ((b : ℂ) + Complex.I * (t / 2))).re - (Complex.digamma (b : ℂ)).re) *
-        ‖triangularMellinFunction a (Complex.I * t)‖ := by
-    dsimp only [F]
-    rw [tsum_mul_right, tsum_mul_left, ←
-      AnalyticNumberTheory.Gamma.digamma_vertical_re_sub_eq_tsum hb]
-    simp only [Complex.ofReal_div, Complex.ofReal_ofNat]
-  rw [MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall hpoint)] at he
-  rw [he] at hsum
-  apply (div_le_iff₀ (mul_pos (by norm_num only) Real.pi_pos)).mpr
-  nlinarith only [hsum]
-
-end PseudoPrime.Analysis
-
-namespace PseudoPrime.Analysis
-
 /-- For b at least one quarter, the shifted inverse-square sum is at most eighteen.
 The zero term is at most sixteen and the remaining terms are bounded by the
 certified inverse-square tail. This gives a uniform budget for both character parities. -/
@@ -163,10 +100,9 @@ theorem shifted_inverse_square_sum_le_eighteen {b : ℝ} (hb : (1 / 4 : ℝ) ≤
       sq_pos_of_pos (add_pos_of_nonneg_of_pos (Nat.cast_nonneg n) (by norm_num only))
     simpa only [one_div] using one_div_le_one_div_of_le hpos h
   have ht := Summable.tsum_le_tsum hn htail hbase
-  have he := AnalyticNumberTheory.Gamma.digammaLogErrorBound_le_eight
-  unfold AnalyticNumberTheory.Gamma.digammaLogErrorBound at he
-  simp only [div_eq_mul_inv] at he
-  rw [tsum_mul_left] at he
+  have he : (∑' n : ℕ, (((n : ℝ) + 1) ^ 2)⁻¹) ≤ 2 := by
+    simp only [← one_div, tsum_shifted_basel_eq]
+    nlinarith only [Real.pi_lt_d2, Real.pi_pos]
   have hzero : (b ^ 2)⁻¹ ≤ 16 := by
     have hsq := mul_self_le_mul_self (by norm_num only : (0 : ℝ) ≤ 1 / 4) hb
     have hz :=
@@ -177,22 +113,5 @@ theorem shifted_inverse_square_sum_le_eighteen {b : ℝ} (hb : (1 / 4 : ℝ) ≤
   rw [hs.tsum_eq_zero_add]
   norm_num only [Nat.cast_zero, add_zero, Nat.cast_add, Nat.cast_one]
   linarith only [he, ht, hzero]
-
-/-- For nonzero triangular parameter and Gamma argument b at least one quarter,
-the normalized positive vertical digamma correction is at most nine.
-Apply the series-integral bound and the uniform inverse-square sum estimate.
-This bounds the correction alone; the real-axis Gamma baseline is not discarded. -/
-theorem triangular_digamma_correction_integral_le_nine {a b : ℝ} (ha : a ≠ 0)
-    (hb : (1 / 4 : ℝ) ≤ b) :
-    (∫ t : ℝ,
-          (1 / 2 : ℝ) *
-            ((Complex.digamma ((b : ℂ) + Complex.I * (t / 2))).re - (Complex.digamma (b : ℂ)).re) *
-            ‖triangularMellinFunction a (Complex.I * t)‖) /
-        (2 * Real.pi) ≤
-      9 := by
-  have hp : 0 < b := lt_of_lt_of_le (by norm_num only) hb
-  have hg := triangular_digamma_correction_integral_le_series ha hp
-  have hbnd := shifted_inverse_square_sum_le_eighteen hb
-  linarith only [hg, hbnd]
 
 end PseudoPrime.Analysis

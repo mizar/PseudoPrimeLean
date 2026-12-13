@@ -14,15 +14,15 @@ public import PseudoPrime.LLS.Extensions.QNeOneNumerics
 public import PseudoPrime.LLS.Extensions.QNeOneWeightedComparisonInputs
 public import PseudoPrime.Analysis.LogarithmicMainTerms
 public import PseudoPrime.Analysis.QNeOneElementaryBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.EvenLogWeightedUpper
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.EvenLogWeightedUpper
 public import PseudoPrime.Analysis.LogarithmicConstants
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GenericLogResidues
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GenericLogResidues
 public import PseudoPrime.Analysis.ElementaryBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveGenericLogHorizontalEdge
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveGenericLogLeftVertical
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ContourRegularity
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveLogExplicitFormula
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveFunctionalEquation
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveGenericLogHorizontalEdge
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveGenericLogLeftVertical
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.ContourRegularity
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveLogExplicitFormula
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveFunctionalEquation
 public import PseudoPrime.LLS.Lemma22
 public import PseudoPrime.LLS.Extensions.PrimitiveReciprocalRefinedBounds
 public import PseudoPrime.LLS.Extensions.PrimitiveReciprocalBranchBounds
@@ -81,7 +81,7 @@ theorem logBounds_even_zero_log4_exact_GRH {q : ℕ} (χ : DirichletCharacter �
         (AnalyticNumberTheory.Arithmetic.characterLogWeightedSum (y ^ 2) χ.primitiveCharacter).re ∧
       (AnalyticNumberTheory.Arithmetic.characterLogWeightedSum (y ^ 2) χ.primitiveCharacter).re ≤
         (2 * y + 2 + 2 * Real.log y) *
-            |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+            |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
           (1 / 2) * (y + Real.log 4 - Real.log Real.pi) * (2 * Real.log y) +
           Analysis.primitiveLogEvenMainError (y ^ 2) := by
   have hypos : (0 : ℝ) < y := lt_of_lt_of_le (by norm_num only) hy
@@ -114,7 +114,7 @@ theorem logBounds_even_zero_log4_exact_GRH {q : ℕ} (χ : DirichletCharacter �
   · calc
       _ ≤
           (2 * y + 2 + 2 * Real.log y) *
-              |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+              |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
             (1 / 2) * (Real.log χ.conductor - Real.log Real.pi) * (2 * Real.log y) +
             Analysis.primitiveLogEvenMainError (y ^ 2) :=
         hupper
@@ -122,13 +122,13 @@ theorem logBounds_even_zero_log4_exact_GRH {q : ℕ} (χ : DirichletCharacter �
         calc
           _ =
               (2 * y + 2 + 2 * Real.log y) *
-                  |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+                  |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
                 ((1 / 2) * (Real.log χ.conductor - Real.log Real.pi) * (2 * Real.log y) +
                   Analysis.primitiveLogEvenMainError (y ^ 2)) :=
             by ring
           _ ≤
               (2 * y + 2 + 2 * Real.log y) *
-                  |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+                  |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
                 ((1 / 2) * (y + Real.log 4 - Real.log Real.pi) * (2 * Real.log y) +
                   Analysis.primitiveLogEvenMainError (y ^ 2)) :=
             add_le_add (le_refl _) (add_le_add hright (le_refl _))
@@ -155,7 +155,7 @@ theorem logBounds_even_negOne_exact_GRH {q : ℕ} [NeZero q] (χ : DirichletChar
         (AnalyticNumberTheory.Arithmetic.characterLogWeightedSum (y ^ 2) χ.primitiveCharacter).re ∧
       (AnalyticNumberTheory.Arithmetic.characterLogWeightedSum (y ^ 2) χ.primitiveCharacter).re ≤
         (2 * y + 2 + 2 * Real.log y) *
-            |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+            |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
           (1 / 2) * (y - Real.log Real.pi) * (2 * Real.log y) +
           Analysis.primitiveLogEvenMainError (y ^ 2) := by
   have hypos : 0 < y := lt_of_lt_of_le (by norm_num only) hy
@@ -200,7 +200,7 @@ theorem logBounds_even_negOne_exact_GRH {q : ℕ} [NeZero q] (χ : DirichletChar
   · calc
       _ ≤
           (2 * y + 2 + 2 * Real.log y) *
-              |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+              |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
             (1 / 2) * (Real.log χ.conductor - Real.log Real.pi) * (2 * Real.log y) +
             Analysis.primitiveLogEvenMainError (y ^ 2) :=
         hupper
@@ -208,13 +208,13 @@ theorem logBounds_even_negOne_exact_GRH {q : ℕ} [NeZero q] (χ : DirichletChar
         calc
           _ =
               (2 * y + 2 + 2 * Real.log y) *
-                  |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+                  |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
                 ((1 / 2) * (Real.log χ.conductor - Real.log Real.pi) * (2 * Real.log y) +
                   Analysis.primitiveLogEvenMainError (y ^ 2)) :=
             by ring
           _ ≤
               (2 * y + 2 + 2 * Real.log y) *
-                  |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+                  |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
                 ((1 / 2) * (y - Real.log Real.pi) * (2 * Real.log y) +
                   Analysis.primitiveLogEvenMainError (y ^ 2)) :=
             add_le_add (le_refl _) (add_le_add hright (le_refl _))
@@ -705,7 +705,7 @@ theorem logBounds_even_zero_star_GRH {q : ℕ} [NeZero q] (χ : DirichletCharact
   · calc
       _ ≤
           (2 * y + 2 + 2 * Real.log y) *
-              |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+              |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
             (1 / 2) * (y + Real.log 4 - Real.log Real.pi) * (2 * Real.log y) +
             Analysis.primitiveLogEvenMainError (y ^ 2) :=
         hbounds.2
@@ -781,7 +781,7 @@ theorem logBounds_even_negOne_star_GRH {q : ℕ} [NeZero q] (χ : DirichletChara
   · calc
       _ ≤
           (2 * y + 2 + 2 * Real.log y) *
-              |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+              |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
             (1 / 2) * (y - Real.log Real.pi) * (2 * Real.log y) +
             Analysis.primitiveLogEvenMainError (y ^ 2) :=
         hbounds.2
@@ -962,7 +962,7 @@ theorem logBounds_even_one_exact_GRH {q : ℕ} (χ : DirichletCharacter ℂ q) [
         (AnalyticNumberTheory.Arithmetic.characterLogWeightedSum (y ^ 2) χ.primitiveCharacter).re ∧
       (AnalyticNumberTheory.Arithmetic.characterLogWeightedSum (y ^ 2) χ.primitiveCharacter).re ≤
         (2 * y + 2 + 2 * Real.log y) *
-            |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+            |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
           (1 / 2) * (y - Real.log Real.pi) * (2 * Real.log y) +
           Analysis.primitiveLogEvenMainError (y ^ 2) := by
   have hypos : (0 : ℝ) < y := lt_of_lt_of_le (by norm_num only) hy
@@ -993,13 +993,13 @@ theorem logBounds_even_one_exact_GRH {q : ℕ} (χ : DirichletCharacter ℂ q) [
   · calc
       _ ≤
           (2 * y + 2 + 2 * Real.log y) *
-              |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+              |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
             (1 / 2) * (Real.log χ.conductor - Real.log Real.pi) * (2 * Real.log y) +
             Analysis.primitiveLogEvenMainError (y ^ 2) :=
         hupper
       _ =
           (2 * y + 2 + 2 * Real.log y) *
-              |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+              |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
             ((1 / 2) * (Real.log χ.conductor - Real.log Real.pi) * (2 * Real.log y) +
               Analysis.primitiveLogEvenMainError (y ^ 2)) :=
         by ring
@@ -1037,7 +1037,7 @@ theorem logBounds_even_one_analytic_GRH {q : ℕ} [NeZero q] (χ : DirichletChar
   · calc
       _ ≤
           (2 * y + 2 + 2 * Real.log y) *
-              |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+              |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
             (1 / 2) * (y - Real.log Real.pi) * (2 * Real.log y) +
             Analysis.primitiveLogEvenMainError (y ^ 2) :=
         hbounds.2

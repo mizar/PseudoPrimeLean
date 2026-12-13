@@ -366,9 +366,7 @@ bound throughout `[1,X]`. -/
 private theorem small_primitive_mangoldt :
     ∀ᶠ X : ℝ in Filter.atTop,
       let T := larsenPageCutoff X
-      let E :=
-        DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-          (1 - (1 / 65536 : ℝ) / Real.log T)
+      let E := LogFreeDensity.exceptionalConductorsAtHeight T T (1 - (1 / 65536 : ℝ) / Real.log T)
       ∀ (q : Fin T),
         2 ≤ q.val + 1 →
           (∀ e ∈ E, ¬e ∣ q.val + 1) →
@@ -431,9 +429,7 @@ to the small-conductor part of the maximum in the sieve mean. -/
 public theorem larsen_small_conductor_mean :
     ∀ᶠ X : ℝ in Filter.atTop,
       let T := larsenPageCutoff X
-      let E :=
-        DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-          (1 - (1 / 65536 : ℝ) / Real.log T)
+      let E := LogFreeDensity.exceptionalConductorsAtHeight T T (1 - (1 / 65536 : ℝ) / Real.log T)
       ∀ (S : Finset (Fin T)) (P : ∀ q : Fin T, Finset (DirichletCharacter ℂ (q.val + 1))),
         (∀ q ∈ S,
             2 ≤ q.val + 1 ∧

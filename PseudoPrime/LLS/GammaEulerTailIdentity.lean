@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PowerLogTailConvergence
-public import PseudoPrime.Analysis.GammaSignedEulerSeries
+public import PseudoPrime.AnalyticNumberTheory.Gamma.MangoldtWeight
 public import PseudoPrime.Analysis.ListInfiniteSum
 
 /-! # Signed finite combinations of power-weighted Euler tails -/
@@ -148,11 +148,11 @@ minus its prefix equals the improper logarithmic integral minus its
 Chebyshev boundary plus its signed logarithmic-slope boundary. Specialize
 the finite signed-list theorem to the actual rational resolvent coefficients. -/
 theorem gammaEulerTail_eq_improper_log_integral (hRH : RiemannHypothesis) {a : ℝ} (ha : 1 ≤ a) :
-    (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) -
-        (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m) =
+    (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+        (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) =
       (∫ t in Set.Ioi a,
             AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t * gammaEulerVariation t) -
-          Analysis.gammaResolventEulerWeight a * Chebyshev.psi a +
+          AnalyticNumberTheory.Gamma.gammaResolventEulerWeight a * Chebyshev.psi a +
         gammaEulerLogSlope a * AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum a := by
   let l :=
     AnalyticNumberTheory.Gamma.gammaResolventCoefficients.map
@@ -164,8 +164,9 @@ theorem gammaEulerTail_eq_improper_log_integral (hRH : RiemannHypothesis) {a : �
   have ht := powerList_tail_eq_improper_log_integral hRH l hl ha
   dsimp only [l] at ht
   simp only [List.map_map, Function.comp_def] at ht
-  simpa only [Analysis.gammaResolventMangoldtWeight, Analysis.gammaResolventEulerWeight,
-    gammaEulerVariation, gammaEulerLogSlope, neg_mul, sub_eq_add_neg] using ht
+  simpa only [AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight,
+    AnalyticNumberTheory.Gamma.gammaResolventEulerWeight, gammaEulerVariation, gammaEulerLogSlope,
+    neg_mul, sub_eq_add_neg] using ht
 
 /-- The derivative of a finite signed power-weight list is its finite
 list of scalar derivatives at a positive input. Induction and the product
@@ -201,14 +202,14 @@ the input times the actual derivative of the common Euler weight.
 Differentiate the finite coefficient list and cancel the extra inverse power.
 This aligns the certified tail boundary with the analytic partial-summation formula. -/
 theorem gammaEulerLogSlope_eq_mul_deriv {u : ℝ} (hu : 0 < u) :
-    gammaEulerLogSlope u = u * deriv Analysis.gammaResolventEulerWeight u := by
+    gammaEulerLogSlope u = u * deriv AnalyticNumberTheory.Gamma.gammaResolventEulerWeight u := by
   have hd :=
     hasDerivAt_powerList_weight
       (AnalyticNumberTheory.Gamma.gammaResolventCoefficients.map
         (fun ab ↦ (((1 / 2 : ℝ) + (ab.1 : ℝ)), (ab.2 : ℝ))))
       hu
   have he :
-    HasDerivAt Analysis.gammaResolventEulerWeight
+    HasDerivAt AnalyticNumberTheory.Gamma.gammaResolventEulerWeight
       (AnalyticNumberTheory.Gamma.gammaResolventCoefficients.map
           (fun ab ↦
             (ab.2 : ℝ) * (-((1 / 2 : ℝ) + (ab.1 : ℝ)) * u ^ (-((1 / 2 : ℝ) + (ab.1 : ℝ)) - 1)))).sum
@@ -260,12 +261,12 @@ its lower logarithmic boundary expressed using the actual derivative of
 the Euler weight. Substitute the proved logarithmic-slope identity. -/
 theorem gammaEulerTail_eq_improper_log_integral_deriv (hRH : RiemannHypothesis) {a : ℝ}
     (ha : 1 ≤ a) :
-    (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) -
-        (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m) =
+    (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+        (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) =
       (∫ t in Set.Ioi a,
             AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t * gammaEulerVariation t) -
-          Analysis.gammaResolventEulerWeight a * Chebyshev.psi a +
-        (a * deriv Analysis.gammaResolventEulerWeight a) *
+          AnalyticNumberTheory.Gamma.gammaResolventEulerWeight a * Chebyshev.psi a +
+        (a * deriv AnalyticNumberTheory.Gamma.gammaResolventEulerWeight a) *
           AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum a := by
   rw [gammaEulerTail_eq_improper_log_integral hRH ha,
     gammaEulerLogSlope_eq_mul_deriv (zero_lt_one.trans_le ha)]
@@ -275,10 +276,10 @@ its retained prefix, both exact lower boundary terms and one improper
 logarithmic integral. This is the double-partial-summation identity used
 by the scalar numerical certificate, with all resolvent coefficients signed. -/
 theorem gammaEulerMass_eq_prefix_boundary_integral (hRH : RiemannHypothesis) {a : ℝ} (ha : 1 ≤ a) :
-    (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) =
-      (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m) -
-          Analysis.gammaResolventEulerWeight a * Chebyshev.psi a +
-        (a * deriv Analysis.gammaResolventEulerWeight a) *
+    (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) =
+      (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+          AnalyticNumberTheory.Gamma.gammaResolventEulerWeight a * Chebyshev.psi a +
+        (a * deriv AnalyticNumberTheory.Gamma.gammaResolventEulerWeight a) *
           AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum a +
         (∫ t in Set.Ioi a,
           AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t * gammaEulerVariation t) := by
@@ -410,10 +411,10 @@ signed error integral. This discharges the analytic mass identity before
 finite numerical and quantitative error certification. -/
 theorem gammaEulerMass_eq_prefix_boundary_main_error (hRH : RiemannHypothesis) {a : ℝ}
     (ha : 1 ≤ a) :
-    (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) =
-      (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m) -
-          Analysis.gammaResolventEulerWeight a * Chebyshev.psi a +
-        (a * deriv Analysis.gammaResolventEulerWeight a) *
+    (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) =
+      (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+          AnalyticNumberTheory.Gamma.gammaResolventEulerWeight a * Chebyshev.psi a +
+        (a * deriv AnalyticNumberTheory.Gamma.gammaResolventEulerWeight a) *
           AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum a +
         gammaEulerTailMain a +
         gammaEulerTailError a := by

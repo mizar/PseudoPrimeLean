@@ -8,8 +8,8 @@ module
 
 public import PseudoPrime.LLS.PaperStatements.ReciprocalKernel
 public import PseudoPrime.LLS.PaperStatements.MellinKernelZeros
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaSignedPoissonIdentity
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PositiveEulerPrefix
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaSignedPoissonIdentity
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PositiveEulerPrefix
 
 /-! # Real-axis Poisson budgets for the compact reciprocal kernel -/
 
@@ -100,8 +100,7 @@ theorem norm_reciprocal_zeroSum_le_real_axis {q : ℕ} [NeZero q] (hq : 2 ≤ q)
   have ha0 : 0 < a := lt_trans (by norm_num only) ha
   have hrh := hGRH q χ hp
   have hs :=
-    AnalyticNumberTheory.DirichletLFunction.summable_completed_resolvent_terms hq hrh hp hne hinv
-      ha0
+    AnalyticNumberTheory.DirichletL.summable_completed_resolvent_terms hq hrh hp hne hinv ha0
   have hk := MellinKernel.summable_oscillatingZeroTerm reciprocalMellinKernel hq hGRH hp hne hinv hx
   have hb (ρ : ℂ) :
     ‖reciprocalMellinKernel.oscillatingZeroTerm χ x ρ‖ ≤
@@ -113,7 +112,7 @@ theorem norm_reciprocal_zeroSum_le_real_axis {q : ℕ} [NeZero q] (hq : 2 ≤ q)
   have hu := (norm_tsum_le_tsum_norm hk.norm).trans (hk.norm.tsum_le_tsum hb (hs.mul_left (1 / a)))
   rw [tsum_mul_left] at hu
   have he :=
-    AnalyticNumberTheory.DirichletLFunction.poissonSum_eq_signedOrdinary_RH hq hrh hp hne hinv
+    AnalyticNumberTheory.DirichletL.poissonSum_eq_signedOrdinary_RH hq hrh hp hne hinv
       (show (1 : ℝ) < 1 / 2 + a by linarith only [ha])
   simp only [add_sub_cancel_left, Complex.ofReal_add] at he
   have ht :
@@ -125,7 +124,7 @@ theorem norm_reciprocal_zeroSum_le_real_axis {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     apply tsum_congr
     intro ρ
     simpa only [Complex.ofReal_add] using
-      AnalyticNumberTheory.DirichletLFunction.completed_resolventTerm_eq_poisson hrh hp hne hinv a ρ
+      AnalyticNumberTheory.DirichletL.completed_resolventTerm_eq_poisson hrh hp hne hinv a ρ
   rw [ht] at hu
   exact hu
 
@@ -144,7 +143,7 @@ theorem norm_reciprocal_zeroSum_le_positive_prefix {q : ℕ} [NeZero q] (hq : 2 
           ∑ n ∈ B, (1 + (χ n).re) * ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (1 / 2 + a)) := by
   have hU := norm_reciprocal_zeroSum_le_real_axis hq hGRH hp hne hinv ha hau hx
   have hE :=
-    AnalyticNumberTheory.DirichletLFunction.re_L_logDeriv_le_positivePrefix χ
+    AnalyticNumberTheory.DirichletL.re_L_logDeriv_le_positivePrefix χ
       (show (1 : ℝ) < 1 / 2 + a by linarith only [ha]) B
   simp only [Complex.ofReal_add] at hE
   have hm :=

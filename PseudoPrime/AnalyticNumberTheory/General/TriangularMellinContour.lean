@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.General.TriangularMellinInversion
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.VerticalLimits
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.VerticalLimits
 public import PseudoPrime.Analysis.TriangularMellinBounds
 
 /-! # Integration-line independence for the triangular Mellin kernel
@@ -49,8 +49,7 @@ theorem integral_triangular_vertical_eq {a c d u : ℝ} (ha : 0 < a) (hu : 0 < u
     rw [hm, abs_neg] at hl
     exact hl.trans hh
   have he :=
-    RectangleGeometry.integral_vertical_eq_of_strip_decay hf hc hd
-      (mul_nonneg hC.le (Real.exp_pos _).le)
+    Rectangles.integral_vertical_eq_of_strip_decay hf hc hd (mul_nonneg hC.le (Real.exp_pos _).le)
       (fun s hs ↦ by
         dsimp only [f]
         rw [norm_mul]

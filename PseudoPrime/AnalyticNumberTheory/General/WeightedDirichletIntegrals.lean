@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.Basic
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.Basic
 public import Mathlib.MeasureTheory.Integral.Prod
 
 /-! # Weighted Dirichlet-series integration along continuous vertical heights -/

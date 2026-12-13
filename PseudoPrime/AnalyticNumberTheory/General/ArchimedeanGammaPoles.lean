@@ -9,7 +9,7 @@ module
 public import PseudoPrime.AnalyticNumberTheory.Gamma.InverseZeros
 public import PseudoPrime.AnalyticNumberTheory.General.ArchimedeanGammaFactor
 public import PseudoPrime.AnalyticNumberTheory.General.WeightedLogarithmicResidues
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.LocalResidueAssembly
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.LocalResidueAssembly
 
 /-!
 # Finite contours for archimedean gamma poles
@@ -221,10 +221,9 @@ theorem exists_inverseGamma_weighted_residue {d : ℕ} (κ : Fin d → ℂ) (hk 
         ∀ r : ℝ,
           0 < r →
             r ≤ R →
-            RectangleGeometry.rectangleBoundaryIntegral
+            Rectangles.rectangleBoundaryIntegral
                 (fun s ↦ -logDeriv (inverseArchimedeanGammaFactor κ) s * W s)
-                (RectangleGeometry.centeredSquareLower c r)
-                (RectangleGeometry.centeredSquareUpper c r) =
+                (Rectangles.centeredSquareLower c r) (Rectangles.centeredSquareUpper c r) =
               2 * Real.pi * Complex.I *
                 (-(analyticOrderNatAt (inverseArchimedeanGammaFactor κ) c : ℂ) * W c) := by
   obtain ⟨g, hg, hg0, hlog⟩ :=
@@ -266,15 +265,14 @@ theorem inverseArchimedeanGamma_weighted_finite_contour {d : ℕ} (κ : Fin d �
     (hk : ∀ j, -1 < (κ j).re) {z w : ℂ} (hz : 0 < z.re) (hre : z.re < w.re) (him : z.im < w.im)
     {W : ℂ → ℂ} (hW : Differentiable ℂ W)
     (hopen :
-      ∀ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w,
-        s ∈ RectangleGeometry.rectangleOpenBox z w) :
-    RectangleGeometry.rectangleBoundaryIntegral
+      ∀ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w, s ∈ Rectangles.rectangleOpenBox z w) :
+    Rectangles.rectangleBoundaryIntegral
         (fun s ↦ -logDeriv (inverseArchimedeanGammaFactor κ) s * W s) z w =
       ∑ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w,
         2 * Real.pi * Complex.I *
           (-(analyticOrderNatAt (inverseArchimedeanGammaFactor κ) s : ℂ) * W s) := by
   apply
-    RectangleGeometry.boundaryIntegral_eq_sum_residues _ _ _ hre him
+    Rectangles.boundaryIntegral_eq_sum_residues _ _ _ hre him
       (fun s hs ↦ ((mem_archimedeanGammaPolesInPositiveRectangle κ z w s).mp hs).2) hopen
   · intro s hs hn
     have hf := inverseGammaFactor_ne_off_poles κ hk hz hre hs hn
@@ -294,15 +292,13 @@ theorem archimedeanGamma_weighted_finite_contour {d : ℕ} (κ : Fin d → ℂ) 
     {z w : ℂ} (hz : 0 < z.re) (hre : z.re < w.re) (him : z.im < w.im) {W : ℂ → ℂ}
     (hW : Differentiable ℂ W)
     (hopen :
-      ∀ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w,
-        s ∈ RectangleGeometry.rectangleOpenBox z w) :
-    RectangleGeometry.rectangleBoundaryIntegral
-        (fun s ↦ logDeriv (archimedeanGammaFactor κ) s * W s) z w =
+      ∀ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w, s ∈ Rectangles.rectangleOpenBox z w) :
+    Rectangles.rectangleBoundaryIntegral (fun s ↦ logDeriv (archimedeanGammaFactor κ) s * W s) z w =
       ∑ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w,
         2 * Real.pi * Complex.I *
           (-(analyticOrderNatAt (inverseArchimedeanGammaFactor κ) s : ℂ) * W s) := by
   rw [← inverseArchimedeanGamma_weighted_finite_contour κ hk hz hre him hW hopen]
-  apply RectangleGeometry.boundaryIntegral_congr_boundary
+  apply Rectangles.boundaryIntegral_congr_boundary
   intro s hs
   have hn : s ∉ archimedeanGammaPolesInPositiveRectangle κ z w := fun h ↦ hs.2 (hopen s h)
   dsimp only
@@ -328,13 +324,11 @@ contour stage of residue-free Mellin line shifting in LLS. -/
 theorem gamma_weighted_contour_zero_of_nonneg {d : ℕ} (κ : Fin d → ℂ) (hk : ∀ j, 0 ≤ (κ j).re)
     {z w : ℂ} (hz : 0 < z.re) (hre : z.re < w.re) (him : z.im < w.im) {W : ℂ → ℂ}
     (hW : Differentiable ℂ W) :
-    RectangleGeometry.rectangleBoundaryIntegral
-        (fun s ↦ logDeriv (archimedeanGammaFactor κ) s * W s) z w =
+    Rectangles.rectangleBoundaryIntegral (fun s ↦ logDeriv (archimedeanGammaFactor κ) s * W s) z w =
       0 := by
   have he := gammaPoleLedger_empty_of_nonneg κ hk hz hre
   have hop :
-    ∀ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w,
-      s ∈ RectangleGeometry.rectangleOpenBox z w := by
+    ∀ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w, s ∈ Rectangles.rectangleOpenBox z w := by
     intro s hs
     rw [he] at hs
     exact False.elim (Finset.notMem_empty s hs)

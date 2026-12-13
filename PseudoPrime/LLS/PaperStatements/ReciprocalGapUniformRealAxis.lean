@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PaperStatements.ReciprocalGapRealAxisBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ShiftedPoissonEulerBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.ShiftedPoissonEulerBounds
 
 /-! # Character-independent Euler and Gamma bounds for the reflected left contour -/
 

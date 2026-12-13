@@ -12,7 +12,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineGammaFourier
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplinePairArithmetic
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplinePairArithmetic
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineSmoothing
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorVerticalGrowth
+import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorVerticalGrowth
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! # Arithmetic and Gamma limits for the smoothed spline tests -/
@@ -133,7 +133,7 @@ theorem spline_gamma_integral_tendsto {f : ℝ → ℝ} (he : Function.Even f) (
     funext z
     simp only [χ, DirichletCharacter.gammaFactor, DirichletCharacter.even_one, ite_true]
   have hG :=
-    AnalyticNumberTheory.DirichletLFunction.continuous_gammaLogDeriv_vertical χ (σ := 1 / 2)
+    AnalyticNumberTheory.DirichletL.continuous_gammaLogDeriv_vertical χ (σ := 1 / 2)
       (by norm_num only)
   rw [hEq] at hG
   obtain ⟨A, hA, hB⟩ := gamma_half_weight_bound

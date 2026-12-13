@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerDerivatives
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaSignedEulerIdentity
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaSignedEulerIdentity
 
 /-! # Signed Euler series for the refined sixth-pole operator -/
 
@@ -25,8 +25,7 @@ theorem re_log_mangoldt_term {q : ℕ} (χ : DirichletCharacter ℂ q) (σ : ℝ
       (Real.log n) ^ j * ((χ n).re * ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ σ) := by
   rcases eq_or_ne n 0 with rfl | hn
   · simp only [LSeries.term_zero, Complex.zero_re, ArithmeticFunction.map_zero, mul_zero, zero_div]
-  · rw [LSeries.term_of_ne_zero hn,
-      AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.logMul_iterate_apply,
+  · rw [LSeries.term_of_ne_zero hn, AnalyticNumberTheory.LogFreeDensity.logMul_iterate_apply,
       show (n : ℂ) = ((n : ℝ) : ℂ) from (Complex.ofReal_natCast n).symm, ←
       Complex.ofReal_cpow (Nat.cast_nonneg n) σ, Complex.div_ofReal_re, ←
       Complex.ofReal_log (Nat.cast_nonneg n)]
@@ -43,15 +42,15 @@ theorem summable_log_mangoldt_term {q : ℕ} [NeZero q] (χ : DirichletCharacter
         LSeries.term (LSeries.logMul^[j] (fun k : ℕ ↦ χ k * (ArithmeticFunction.vonMangoldt k : ℂ)))
           (79 / 50 : ℂ) n) := by
   apply
-    (AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 79 / 50)
-        (by norm_num only) j).of_norm_bounded
+    (AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 79 / 50) (by norm_num only)
+        j).of_norm_bounded
   intro n
   rcases eq_or_ne n 0 with rfl | hn
   · simp only [LSeries.term_zero, norm_zero, ArithmeticFunction.map_zero, zero_mul, zero_div,
       le_refl]
   · have h :=
-      AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.twisted_logTerm_bound χ j n (s :=
-        (79 / 50 : ℂ)) (Nat.pos_of_ne_zero hn)
+      AnalyticNumberTheory.LogFreeDensity.twisted_logTerm_bound χ j n (s := (79 / 50 : ℂ))
+        (Nat.pos_of_ne_zero hn)
     norm_num only [Complex.div_re, Complex.re_ofNat, Complex.im_ofNat, Complex.normSq_ofNat] at h
     exact h
 

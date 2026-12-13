@@ -6,7 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaPrimePowerCosts
+public import PseudoPrime.Analysis.GeometricEulerPowers
+public import PseudoPrime.Analysis.ListInfiniteSum
 public import PseudoPrime.Analysis.SignedResolventEulerBounds
 
 /-! # Signed Euler costs along arbitrary prime-power progressions -/

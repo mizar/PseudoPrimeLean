@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PaperStatements.RationalPoleMajorant
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PairedEulerDifferences
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PairedEulerDifferences
 
 /-! # Actual zero-series bounds for the fourth-order rational-pole function -/
 
@@ -24,8 +24,7 @@ noncomputable def rationalPoleFourEulerBudget {q : ℕ} (χ : DirichletCharacter
   (poleFourUpperWeight - poleFourLowerWeight) *
       (Real.log q / 2 + (logDeriv χ.gammaFactor ((1 / 2 + poleFourAlpha : ℝ) : ℂ)).re -
         (logDeriv (1 : DirichletCharacter ℂ 1).LFunction ((1 / 2 + poleFourAlpha : ℝ) : ℂ)).re -
-        ∑ m ∈ A,
-          AnalyticNumberTheory.DirichletLFunction.realPairedEulerTerm χ (1 / 2 + poleFourAlpha) m) +
+        ∑ m ∈ A, AnalyticNumberTheory.DirichletL.realPairedEulerTerm χ (1 / 2 + poleFourAlpha) m) +
     poleFourLowerWeight *
       ((logDeriv χ.gammaFactor ((1 / 2 + poleFourAlpha : ℝ) : ℂ)).re -
             (logDeriv χ.gammaFactor ((1 / 2 + poleFourBeta : ℝ) : ℂ)).re +
@@ -34,8 +33,7 @@ noncomputable def rationalPoleFourEulerBudget {q : ℕ} (χ : DirichletCharacter
         ((1 / 2 + poleFourBeta) - (1 / 2 + poleFourAlpha)) *
           ∑ m ∈ B,
             Real.log m *
-              AnalyticNumberTheory.DirichletLFunction.realPairedEulerTerm χ (1 / 2 + poleFourBeta)
-                m)
+              AnalyticNumberTheory.DirichletL.realPairedEulerTerm χ (1 / 2 + poleFourBeta) m)
 
 /-- For primitive nonprincipal individual-RH data at q>=2, the actual completed-zero
 series weighted by the fourth-order kernel norm is summable and bounded by the retained
@@ -53,8 +51,8 @@ theorem rationalPole_four_zeroMass_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : 
             ‖Analysis.rationalPoleFunction 2 (13 / 25) c (Complex.I * ρ.im)‖) ≤
         rationalPoleFourEulerBudget χ A B := by
   apply
-    AnalyticNumberTheory.DirichletLFunction.zeroMass_le_of_poisson_majorant_RH hq hRH hp hne hinv
-      (σ := 1 / 2 + poleFourAlpha) (τ := 1 / 2 + poleFourBeta) (by norm_num only [poleFourAlpha])
+    AnalyticNumberTheory.DirichletL.zeroMass_le_of_poisson_majorant_RH hq hRH hp hne hinv (σ :=
+      1 / 2 + poleFourAlpha) (τ := 1 / 2 + poleFourBeta) (by norm_num only [poleFourAlpha])
       (by norm_num only [poleFourAlpha, poleFourBeta]) poleFour_node_data.2.2.1
       poleFour_node_data.2.2.2 A B
       (fun t ↦ ‖Analysis.rationalPoleFunction 2 (13 / 25) c (Complex.I * t)‖)

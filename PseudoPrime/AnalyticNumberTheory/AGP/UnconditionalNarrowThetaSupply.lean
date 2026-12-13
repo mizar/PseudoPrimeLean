@@ -47,10 +47,8 @@ theorem narrowTheta_of_polynomial {b D : ℕ} {R₀ X : ℝ} (hb : 1 ≤ b) (hX 
       ∀ R : ℕ,
         2 ≤ R →
           2 ≤ Real.log R →
-          (DirichletLFunction.LogFreeDensity.exceptionalExceptFour R (1 - 1 / Real.log R)).card ≤
-              D ∧
-            ∀ e ∈ DirichletLFunction.LogFreeDensity.exceptionalExceptFour R (1 - 1 / Real.log R),
-              1 < e ∧ ¬e ∣ 4) :
+          (LogFreeDensity.exceptionalExceptFour R (1 - 1 / Real.log R)).card ≤ D ∧
+            ∀ e ∈ LogFreeDensity.exceptionalExceptFour R (1 - 1 / Real.log R), 1 < e ∧ ¬e ∣ 4) :
     NarrowThetaSupply (8 * b) D (narrowThetaStart b R₀ X) := by
   let n := 4 * b
   have hn : 0 < n := Nat.mul_pos (by norm_num only) (Nat.zero_lt_of_lt hb)
@@ -80,7 +78,7 @@ theorem narrowTheta_of_polynomial {b D : ℕ} {R₀ X : ℝ} (hb : 1 ≤ b) (hX 
     have hl := Real.log_le_log (Real.exp_pos 2) he
     simpa only [Real.log_exp] using hl
   refine
-    ⟨DirichletLFunction.LogFreeDensity.exceptionalExceptFour R (1 - 1 / Real.log R),
+    ⟨LogFreeDensity.exceptionalExceptFour R (1 - 1 / Real.log R),
       (hD R hR2 (by simpa only [mul_one] using hlog)).1,
       (hD R hR2 (by simpa only [mul_one] using hlog)).2, ?_⟩
   intro m d a _hm hd _hcop hq hqpow ha havoid
@@ -137,7 +135,7 @@ absorb rounding by the cubic time scale. No unproved analytic input remains. -/
 theorem exists_unconditional_narrow_theta_supply :
     ∃ J D Xtheta : ℕ, 2 ≤ J ∧ NarrowThetaSupply J D Xtheta := by
   obtain ⟨b, hb, R₀, X, _, hX, htheta⟩ := exists_uniform_polynomial_theta_supply
-  obtain ⟨A, C, hA, hC, hexcept⟩ := DirichletLFunction.LogFreeDensity.exists_exceptFourCap
+  obtain ⟨A, C, hA, hC, hexcept⟩ := LogFreeDensity.exists_exceptFourCap
   obtain ⟨D, hD⟩ := hexcept 1 (by norm_num only)
   have hJ : 2 ≤ 8 * b := (by decide : 2 ≤ 8 * 1).trans (Nat.mul_le_mul_left 8 hb)
   exact

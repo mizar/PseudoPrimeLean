@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaEulerGridRatios
+public import PseudoPrime.Analysis.SequentialNodeLookup
 public import Mathlib.Analysis.SpecialFunctions.Log.Monotone
 public import PseudoPrime.Analysis.NumericalLogBounds
 public import PseudoPrime.Analysis.LogTaylorBounds
@@ -657,7 +657,7 @@ the cutoff logarithm bounds the exponent range. Each scale and term count select
 a Taylor certificate, and the two natural-valued functions bound the odd roots
 and their square roots. The Boolean check enforces all analytic conditions;
 successful data yield the Corollary 1.2 bound for every unit residue under GRH. -/
-structure TotientLogResidueCertificate where
+structure TotientLogData where
   totient : ℕ
   primeFactorCount : ℕ
   logLower : ℚ
@@ -675,7 +675,7 @@ structure TotientLogResidueCertificate where
 intervals, exponent limit, root powers and strict final gap for the supplied data.
 The arithmetic values are parameters rather than recomputed totients or factors.
 This finite rational test is reflected by the least-prime theorem below. -/
-def TotientLogResidueCertificate.check (d : TotientLogResidueCertificate) (q : ℕ) : Bool :=
+def TotientLogData.check (d : TotientLogData) (q : ℕ) : Bool :=
   decide
     (64 ≤ q ∧
       q ≤ 20000 ∧
@@ -699,10 +699,10 @@ distinct-prime count bounds the least prime in every unit residue by the squared
 totient-logarithm cutoff. Enclose the cutoff and its square root, bound its exponent
 range, and reflect the root and gap checks into the interval criterion.
 This shared theorem replaces separate real-arithmetic proofs for each modulus. -/
-theorem TotientLogResidueCertificate.exists_least_prime {q : ℕ} [NeZero q]
-    (d : TotientLogResidueCertificate) (htot : q.totient = d.totient)
-    (hfac : q.primeFactors.card = d.primeFactorCount) (hcheck : d.check q = true)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (a : (ZMod q)ˣ) :
+theorem TotientLogData.exists_least_prime {q : ℕ} [NeZero q] (d : TotientLogData)
+    (htot : q.totient = d.totient) (hfac : q.primeFactors.card = d.primeFactorCount)
+    (hcheck : d.check q = true) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    (a : (ZMod q)ˣ) :
     ∃ p : ℕ,
       IsLeast {r : ℕ | r.Prime ∧ (r : ZMod q) = (a : ZMod q)} p ∧
         (p : ℝ) ≤ ((q.totient : ℝ) * Real.log q) ^ 2 := by
@@ -758,8 +758,7 @@ theorem TotientLogResidueCertificate.exists_least_prime {q : ℕ} [NeZero q]
 /-- Check both the analytic interval data and the arithmetic values from a full
 prime-factor list. Successful data need no separately supplied totient or
 distinct-prime-count identities. This is the complete finite certificate entry. -/
-def TotientLogResidueCertificate.checkWithFactors (d : TotientLogResidueCertificate) (q : ℕ)
-    (factors : List ℕ) : Bool :=
+def TotientLogData.checkWithFactors (d : TotientLogData) (q : ℕ) (factors : List ℕ) : Bool :=
   decide
     (d.check q = true ∧
       NumberTheory.factorListArithmeticCheck q d.totient d.primeFactorCount factors = true)
@@ -768,9 +767,8 @@ def TotientLogResidueCertificate.checkWithFactors (d : TotientLogResidueCertific
 both pass bounds the least prime in every unit residue by the totient-logarithm
 cutoff. Reflect the arithmetic identities and apply the common analytic theorem.
 This is the shared consumer for generated bounded-modulus certificates. -/
-theorem TotientLogResidueCertificate.exists_least_factors_GRH {q : ℕ} [NeZero q]
-    (d : TotientLogResidueCertificate) (factors : List ℕ)
-    (hcheck : d.checkWithFactors q factors = true)
+theorem TotientLogData.exists_least_factors_GRH {q : ℕ} [NeZero q] (d : TotientLogData)
+    (factors : List ℕ) (hcheck : d.checkWithFactors q factors = true)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (a : (ZMod q)ˣ) :
     ∃ p : ℕ,
       IsLeast {r : ℕ | r.Prime ∧ (r : ZMod q) = (a : ZMod q)} p ∧
@@ -786,8 +784,8 @@ theorem TotientLogResidueCertificate.exists_least_factors_GRH {q : ℕ} [NeZero 
 give the totient-logarithm least-prime bound. Check the factor product, totient and
 distinct-prime count separately from primality, then apply the shared analytic theorem.
 This reuses common prime proofs without evaluating primality in each certificate. -/
-theorem TotientLogResidueCertificate.exists_least_values_GRH {q : ℕ} [NeZero q]
-    (d : TotientLogResidueCertificate) (factors : List ℕ) (hp : ∀ p ∈ factors, p.Prime)
+theorem TotientLogData.exists_least_values_GRH {q : ℕ} [NeZero q] (d : TotientLogData)
+    (factors : List ℕ) (hp : ∀ p ∈ factors, p.Prime)
     (hv : NumberTheory.factorListValueCheck q d.totient d.primeFactorCount factors = true)
     (hc : d.check q = true) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (a : (ZMod q)ˣ) :
@@ -803,8 +801,8 @@ theorem TotientLogResidueCertificate.exists_least_values_GRH {q : ℕ} [NeZero q
 totient-logarithm least-prime bound throughout their interval. Subtract the initial
 modulus to select the finite index and apply that certificate's soundness theorem.
 This joins certificate blocks without repeating the real-analytic argument. -/
-theorem exists_least_residue_certBlock_GRH {s n q : ℕ} [NeZero q]
-    (d : Fin n → TotientLogResidueCertificate) (factors : Fin n → List ℕ)
+theorem exists_least_residue_certBlock_GRH {s n q : ℕ} [NeZero q] (d : Fin n → TotientLogData)
+    (factors : Fin n → List ℕ)
     (h : ∀ i : Fin n, (d i).checkWithFactors (s + i.val) (factors i) = true) (hs : s ≤ q)
     (hb : q < s + n) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (a : (ZMod q)ˣ) :
@@ -826,8 +824,7 @@ computed by rounding the natural square root upward. Missing root entries return
 zero and are rejected by the power check at a positive cutoff.
 This constructor keeps generated certificate data compact; the checks establish
 all required inequalities rather than assuming the supplied data are correct. -/
-def TotientLogResidueCertificate.ofScaledData (t w lo hi upper j jx n nx K : ℕ) (roots : List ℕ) :
-    TotientLogResidueCertificate
+def TotientLogData.ofScaledData (t w lo hi upper j jx n nx K : ℕ) (roots : List ℕ) : TotientLogData
     where
   totient := t
   primeFactorCount := w

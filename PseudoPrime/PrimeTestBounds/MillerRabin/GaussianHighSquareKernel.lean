@@ -25,7 +25,7 @@ import all PseudoPrime.LLS.PaperStatements.PaperDefinitions
 import PseudoPrime.LLS.PaperStatements.MellinKernelGammaBounds
 import PseudoPrime.LLS.PaperStatements.MellinKernelPrincipalBounds
 import Mathlib.Tactic.LinearCombination
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedLogarithmicBounds
+import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedLogarithmicBounds
 import PseudoPrime.NumberTheory.MarkedPrimeFactorLogMean
 
 /-! # Shifted-pole expansion of the squared high Gaussian kernel -/
@@ -968,14 +968,14 @@ private theorem square_left_derivative_le {q : ℕ} [NeZero q] {χ : DirichletCh
     norm_num only
   have hi := inv_ne_one.mpr hne
   have he :=
-    AnalyticNumberTheory.DirichletLFunction.completedLogDeriv_functionalEq hp hne
-      (AnalyticNumberTheory.DirichletLFunction.completed_ne_zero_of_one_le_re hi hr)
+    AnalyticNumberTheory.DirichletL.completedLogDeriv_functionalEq hp hne
+      (AnalyticNumberTheory.DirichletL.completed_ne_zero_of_one_le_re hi hr)
   have hs : 1 - s = ((-1 / 16 : ℝ) : ℂ) + Complex.I * t := by
     simp only [s, Complex.ofReal_div, Complex.ofReal_neg, Complex.ofReal_one, Complex.ofReal_ofNat]
     ring
   rw [hs] at he
   rw [he, add_sub_cancel_left]
-  have hb := AnalyticNumberTheory.DirichletLFunction.completedLogDeriv_17_16_log_bound hi (-t)
+  have hb := AnalyticNumberTheory.DirichletL.completedLogDeriv_17_16_log_bound hi (-t)
   simp only [s, abs_neg] at hb ⊢
   have hl : 0 ≤ Real.log (4 + |t|) := Real.log_nonneg (by linarith only [abs_nonneg t])
   linarith only [hb, hl]
@@ -1026,7 +1026,7 @@ public theorem square_gamma_residual_norm_le (K : HighGaussianKernel) {q : ℕ}
     rw [hs]
     simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re, Complex.I_re,
       Complex.I_im, zero_mul, one_mul, zero_add]
-  have h := AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_17_16_log_bound χ hr
+  have h := AnalyticNumberTheory.DirichletL.gammaLogDeriv_17_16_log_bound χ hr
   rw [hi] at h
   have hlog : 0 ≤ Real.log (4 + |t|) := Real.log_nonneg (by linarith only [abs_nonneg t])
   rw [norm_mul]
@@ -1300,8 +1300,8 @@ public theorem square_gamma_uniform (K : HighGaussianKernel) :
                     (K.phaseKernel (r t) ^ 2 * ((x ^ 2 : ℝ) : ℂ) ^ r t)‖ ≤
               C := by
   obtain ⟨A, hA, hgamma⟩ :=
-    AnalyticNumberTheory.DirichletLFunction.uniform_gammaLogDeriv_vertical (σ := 1 / 2)
-      (by norm_num only) (by norm_num only)
+    AnalyticNumberTheory.DirichletL.uniform_gammaLogDeriv_vertical (σ := 1 / 2) (by norm_num only)
+      (by norm_num only)
   let D := ∑ j ∈ Finset.range (2 * K.degree + 1), ‖(K.expandedCoeff j : ℂ)‖
   let H := fun t : ℝ ↦ (Real.log (4 + |t|) + 1) / (1 + t ^ 2)
   have hD : 0 ≤ D := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _

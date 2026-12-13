@@ -15,8 +15,8 @@ import PseudoPrime.AnalyticNumberTheory.AGP.DistributionErrorTransfer
 import PseudoPrime.AnalyticNumberTheory.AGP.ThirdDivisorCount
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
 import PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.Bound
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ConductorPrimeFactors
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ShortIntervalPsiGRH
+import PseudoPrime.AnalyticNumberTheory.DirichletL.ConductorPrimeFactors
+import PseudoPrime.AnalyticNumberTheory.DirichletL.ShortIntervalPsiGRH
 
 /-! # Explicit absorption of a square-root progression error -/
 
@@ -34,9 +34,7 @@ theorem theta_relative_error_at (hRH : RiemannHypothesis) {x : ℝ} (hx : 0 < x)
     have h := Real.add_one_le_exp L
     rw [Real.exp_log hx] at h
     linarith only [hl, h]
-  have hθ :=
-    (div_le_iff₀ (Real.sqrt_pos.mpr hx)).mp
-      (ThetaLeeNosal.theta_lee_nosal_of_RH hRH hcut)
+  have hθ := (div_le_iff₀ (Real.sqrt_pos.mpr hx)).mp (ThetaLeeNosal.theta_lee_nosal_of_RH hRH hcut)
   have hlog : 0 ≤ Real.log L := Real.log_nonneg (le_trans (by norm_num only) hl)
   have hπ : (1 : ℝ) ≤ 8 * Real.pi := by linarith only [Real.pi_gt_three]
   have hquot : L * (L - Real.log L) / (8 * Real.pi) ≤ L ^ 2 := by
@@ -177,7 +175,7 @@ theorem explicit_psi_of_nonprincipal_bounds (hRH : RiemannHypothesis) (y : ℝ) 
   have hqcast : (0 : ℝ) < q := Nat.cast_pos.mpr hq₀
   have hl₂ : (1 / 2 : ℝ) ≤ Real.log 2 := by linarith only [Real.log_two_gt_d9]
   have hlog := Real.log_le_log hqcast hqy
-  have hcard := DirichletLFunction.card_primeFactors_le_log_div_log_two hq₀
+  have hcard := DirichletL.card_primeFactors_le_log_div_log_two hq₀
   have hc : (q.primeFactors.card : ℝ) ≤ 2 * Real.log y := by
     have h := (le_div_iff₀ (show 0 < Real.log 2 by linarith only [hl₂])).mp hcard
     nlinarith only [h, hlog,
@@ -205,7 +203,7 @@ theorem explicit_psi_pos_of_GRH (hg : GRH.GeneralizedRiemannHypothesis) (y : ℝ
     subst d
     exact hne (Subsingleton.elim _ _)
   exact
-    DirichletLFunction.characterMangoldt_le_two_GRH hd₁ hg hp hne hy
+    DirichletL.characterMangoldt_le_two_GRH hd₁ hg hp hne hy
       ((Nat.cast_le.mpr (Nat.le_of_dvd hq₀ hd)).trans hqy)
 
 /-- The coefficient-three progression error restricted to moduli at least

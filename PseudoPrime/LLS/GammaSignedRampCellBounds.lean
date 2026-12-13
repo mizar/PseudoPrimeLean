@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.Analysis.ExponentialRampMonotonicity
-public import PseudoPrime.Analysis.GammaDyadicIntervalBounds
+public import PseudoPrime.AnalyticNumberTheory.Gamma.DyadicIntervalBounds
 public import PseudoPrime.LLS.GammaRamifiedDualParameterBounds
 
 /-! # Signed finite-prefix interval bounds across ramp joins -/
@@ -76,7 +76,7 @@ This is the local quantity to enclose by rational finite certificates. -/
 theorem gamma_ramified_signed_cost_le_signed_cell {p : ℕ} (hp : 1 < p) {x lo hi : ℝ} (hlo : 0 < lo)
     (hlox : lo ≤ x) (hxhi : x ≤ hi) :
     gammaRamifiedSignedCombinedCost p x ≤
-      Analysis.gammaPrimeEulerCost p +
+      AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p +
         max
             (∑ k ∈ Finset.range ⌊Real.log ((99 / 40 : ℝ) * hi) / Real.log p⌋₊,
               (2 * Analysis.exponentialRampWeight ((p : ℝ) ^ (k + 1) / hi) -
@@ -89,7 +89,7 @@ theorem gamma_ramified_signed_cost_le_signed_cell {p : ℕ} (hp : 1 < p) {x lo h
 It keeps the exact signed Euler cost and the nonnegative part of the
 finite signed ramp prefix. This is independent of the varying scale x. -/
 noncomputable def gammaRamifiedSignedCellAllowance (p : ℕ) (lo hi : ℝ) : ℝ :=
-  Analysis.gammaPrimeEulerCost p +
+  AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p +
     max
         (∑ k ∈ Finset.range ⌊Real.log ((99 / 40 : ℝ) * hi) / Real.log p⌋₊,
           (2 * Analysis.exponentialRampWeight ((p : ℝ) ^ (k + 1) / hi) -

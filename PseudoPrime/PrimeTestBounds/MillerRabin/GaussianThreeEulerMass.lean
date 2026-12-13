@@ -6,8 +6,9 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.AnalyticNumberTheory.Gamma.GaussianSignedEulerSeries
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerTriple
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GaussianPrincipalEulerBudget
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GaussianPrincipalEulerBudget
 
 /-! Joint Gaussian Euler and zero-mass comparison for three characters. -/
 
@@ -19,7 +20,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 theorem gaussian_character_euler_summable {q : ℕ} (χ : DirichletCharacter ℂ q) :
     Summable (fun n : ℕ ↦ (χ n).re * Analysis.gaussianResolventMangoldtWeight n) := by
   have h :=
-    Analysis.summable_gaussian_signed_euler (fun n ↦ (χ n).re)
+    AnalyticNumberTheory.Gamma.summable_gaussian_signed_euler (fun n ↦ (χ n).re)
       (fun n ↦ (Complex.abs_re_le_norm (χ n)).trans (χ.norm_le_one n))
   simpa only [neg_mul, neg_neg] using h.neg
 
@@ -39,7 +40,9 @@ theorem gaussian_three_euler_prefix {p q r : ℕ} (a : DirichletCharacter ℂ p)
   have hsB := gaussian_character_euler_summable b
   have hsC := gaussian_character_euler_summable c
   have h :=
-    (Analysis.summable_gaussianResolventMangoldtWeight.add ((hsA.add hsB).add hsC)).sum_le_tsum s
+    (AnalyticNumberTheory.Gamma.summable_gaussianResolventMangoldtWeight.add
+          ((hsA.add hsB).add hsC)).sum_le_tsum
+      s
       (fun n _ ↦ by
         have hw := Analysis.gaussianResolventMangoldtWeight_nonneg n
         have hsign := mul_le_mul_of_nonneg_right (ht n) hw
@@ -60,7 +63,8 @@ theorem gaussian_three_euler_prefix {p q r : ℕ} (a : DirichletCharacter ℂ p)
         congrArg (fun z : ℝ ↦ z * Analysis.gaussianResolventMangoldtWeight n) (hp n hn hz)
       nlinarith only [hsign]
   rw [he,
-    Summable.tsum_add Analysis.summable_gaussianResolventMangoldtWeight ((hsA.add hsB).add hsC),
+    Summable.tsum_add AnalyticNumberTheory.Gamma.summable_gaussianResolventMangoldtWeight
+      ((hsA.add hsB).add hsC),
     Summable.tsum_add (hsA.add hsB) hsC, Summable.tsum_add hsA hsB] at h
   linarith only [h]
 
@@ -84,28 +88,21 @@ theorem gaussian_three_mass_even {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
       (20115621 / 50000000 : ℝ) * (Real.log p + Real.log q + Real.log r) + 683 / 50 - 108 / 25 -
         4 * ∑ n ∈ s, Analysis.gaussianResolventMangoldtWeight n := by
   have hma :=
-    AnalyticNumberTheory.DirichletLFunction.gaussianNormMass_le_resolvent_RH hP (hGRH p a hpA) hpA
-      hnA hiA
+    AnalyticNumberTheory.DirichletL.gaussianNormMass_le_resolvent_RH hP (hGRH p a hpA) hpA hnA hiA
   have hmb :=
-    AnalyticNumberTheory.DirichletLFunction.gaussianNormMass_le_resolvent_RH hQ (hGRH q b hpB) hpB
-      hnB hiB
+    AnalyticNumberTheory.DirichletL.gaussianNormMass_le_resolvent_RH hQ (hGRH q b hpB) hpB hnB hiB
   have hmc :=
-    AnalyticNumberTheory.DirichletLFunction.gaussianNormMass_le_resolvent_RH hR (hGRH r c hpC) hpC
-      hnC hiC
+    AnalyticNumberTheory.DirichletL.gaussianNormMass_le_resolvent_RH hR (hGRH r c hpC) hpC hnC hiC
   have hea :=
-    AnalyticNumberTheory.DirichletLFunction.gaussianMass_eq_signedEuler_RH hP (hGRH p a hpA) hpA hnA
-      hiA
+    AnalyticNumberTheory.DirichletL.gaussianMass_eq_signedEuler_RH hP (hGRH p a hpA) hpA hnA hiA
   have heb :=
-    AnalyticNumberTheory.DirichletLFunction.gaussianMass_eq_signedEuler_RH hQ (hGRH q b hpB) hpB hnB
-      hiB
+    AnalyticNumberTheory.DirichletL.gaussianMass_eq_signedEuler_RH hQ (hGRH q b hpB) hpB hnB hiB
   have hec :=
-    AnalyticNumberTheory.DirichletLFunction.gaussianMass_eq_signedEuler_RH hR (hGRH r c hpC) hpC hnC
-      hiC
-  have hga := AnalyticNumberTheory.DirichletLFunction.gaussianResolvent_gammaFactor_0_le heA
-  have hgb := AnalyticNumberTheory.DirichletLFunction.gaussianResolvent_gammaFactor_0_le heB
-  have hgc := AnalyticNumberTheory.DirichletLFunction.gaussianResolvent_gammaFactor_0_le heC
-  have he :=
-    AnalyticNumberTheory.DirichletLFunction.gaussianEuler_lt_principalBudget_RH hGRH.riemann
+    AnalyticNumberTheory.DirichletL.gaussianMass_eq_signedEuler_RH hR (hGRH r c hpC) hpC hnC hiC
+  have hga := AnalyticNumberTheory.DirichletL.gaussianResolvent_gammaFactor_0_le heA
+  have hgb := AnalyticNumberTheory.DirichletL.gaussianResolvent_gammaFactor_0_le heB
+  have hgc := AnalyticNumberTheory.DirichletL.gaussianResolvent_gammaFactor_0_le heC
+  have he := AnalyticNumberTheory.DirichletL.gaussianEuler_lt_principalBudget_RH hGRH.riemann
   have hpref := gaussian_three_euler_prefix a b c s ht hp
   simp only [neg_mul, tsum_neg] at hea heb hec
   dsimp only [gaussianActualZeroMass]

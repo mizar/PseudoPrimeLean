@@ -6,8 +6,9 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GaussianResolventZeroMass
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GaussianPrincipalEulerBudget
+public import PseudoPrime.AnalyticNumberTheory.Gamma.GaussianPairedEulerMass
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GaussianResolventZeroMass
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GaussianPrincipalEulerBudget
 public import PseudoPrime.LLS.GaussianPrincipalEulerBudgetExtensions
 public import PseudoPrime.LLS.PaperStatements.GaussianKernel
 public import PseudoPrime.LLS.PaperStatements.MellinKernelPrimitiveAverage
@@ -24,7 +25,7 @@ zero sum at every positive scale. No majorant or grid hypothesis remains in the 
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Under primitive nonprincipal GRH with nonprincipal inverse, the Gaussian
 kernel zero-term norm equals its nonnegative completed multiplicity times the actual
 Gaussian norm at ρ-1/2. A nonzero multiplicity lies on the critical line; a zero
@@ -84,8 +85,8 @@ theorem norm_gaussian_oscillatingZeroSum_lt_of_grid {m : ℕ} [NeZero m] (hm : 2
   rw [tsum_congr he] at hn
   exact
     hn.trans_lt
-      (AnalyticNumberTheory.DirichletLFunction.gaussian_zeroMass_lt_target_of_grid hnodes hm
-        (hGRH m χ hp) hp hne hinv)
+      (AnalyticNumberTheory.DirichletL.gaussian_zeroMass_lt_target_of_grid hnodes hm (hGRH m χ hp)
+        hp hne hinv)
 
 /-- Under primitive nonprincipal GRH with nonprincipal inverse and modulus at
 least two, the actual oscillating Gaussian zero sum is below 161/400 times log m
@@ -117,8 +118,8 @@ theorem norm_gaussian_oscillatingZeroSum_lt_principal {m : ℕ} [NeZero m] (hm :
   rw [tsum_congr he] at hn
   exact
     hn.trans_lt
-      (AnalyticNumberTheory.DirichletLFunction.gaussianNormMass_principal_RH hm (hGRH m χ hp)
-        hGRH.riemann hp hne hinv)
+      (AnalyticNumberTheory.DirichletL.gaussianNormMass_principal_RH hm (hGRH m χ hp) hGRH.riemann
+        hp hne hinv)
 
 /-- If a primitive character is trivial on the 50000 prefix, its Gaussian
 oscillating zero sum has additive constant 159169/50000. Transfer the Gamma
@@ -138,7 +139,7 @@ theorem norm_gaussian_oscillatingZeroSum_lt_prefix_gain {m : ℕ} [NeZero m] (hm
   rw [tsum_congr he] at hn
   let B := Finset.Ioc 0 (50000 : ℕ)
   have hz := gaussian_zeroMass_tail_lt_prefix50000 hm (hGRH m χ hp) hGRH.riemann hp hne hinv hsmall
-  have ht := Analysis.gaussianPairedEulerTail_nonneg χ B
+  have ht := AnalyticNumberTheory.Gamma.gaussianPairedEulerTail_nonneg χ B
   dsimp only [B] at hz ht
   have hzero :
     (∑' ρ : ℂ,
@@ -166,7 +167,7 @@ theorem norm_gaussianZeroSum_prefix1000_lt_GRH {m : ℕ} [NeZero m] (hm : 2 ≤ 
   rw [tsum_congr he] at hn
   let B := Finset.Ioc 0 (1000 : ℕ)
   have hz := gaussian_zeroMass_tail_lt_prefix1000 hm (hGRH m χ hp) hGRH.riemann hp hne hinv hsmall
-  have ht := Analysis.gaussianPairedEulerTail_nonneg χ B
+  have ht := AnalyticNumberTheory.Gamma.gaussianPairedEulerTail_nonneg χ B
   dsimp only [B] at hz ht
   have hzero :
     (∑' ρ : ℂ,

@@ -6,8 +6,9 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.LLS.PowerRiemannErrorIntegral
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-! Exact logarithmic-square moments of a negative power. -/
 

@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaAdaptiveZeroMass
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaAdaptiveZeroMass
 public import PseudoPrime.LLS.PaperStatements.GammaVariableScaleBounds
 
 /-! # Adaptive Gamma character bounds with additive zero error 211/10
@@ -18,7 +18,7 @@ Use the actual improved zero mass and retain the variable pole and left-moment e
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Under primitive nonprincipal GRH, the Gamma kernel zero-term norm equals the
  nonnegative zero multiplicity times the Gamma norm. Identify the critical-line argument.
  This transfers the adaptive mass bound to actual kernel terms. -/
@@ -67,8 +67,7 @@ theorem norm_gamma_oscillatingZeroSum_lt_adaptive {m : ℕ} [NeZero m] (hm : 2 �
   rw [tsum_congr he] at hn
   exact
     hn.trans_lt
-      (AnalyticNumberTheory.DirichletLFunction.gamma_zeroMass_lt_adaptive hm (hGRH m χ hp) hp hne
-        hinv)
+      (AnalyticNumberTheory.DirichletL.gamma_zeroMass_lt_adaptive hm (hGRH m χ hp) hp hne hinv)
 
 /-- For primitive conductor 3≤m≤q, q≥20000 and x≥1 under GRH, the real Gamma sum
  is bounded by Mlog(m)+211/10 and the explicit variable-scale remainder.

@@ -6,8 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GenericLogResidues
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveGenericLogLeftVertical
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GenericLogResidues
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveGenericLogLeftVertical
 public import PseudoPrime.LLS.PrimitiveLogMainErrorBounds
 public import PseudoPrime.LLS.PrimitiveLogResidueLedger
 
@@ -24,7 +24,7 @@ namespace PseudoPrime.LLS
 /-! Generic fixed-`A` bound obtained from the residue ledger. -/
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For `A ≥ 2`, bound the real logarithmic weighted sum after subtracting the normalized
 left vertical integral, assuming GRH, primitivity, nonprincipality, and `x ≥ 64`.
 Apply the residue bound to every rectangle in the common height sequence and pass to
@@ -47,7 +47,7 @@ theorem re_characterLogWeightedSum_sub_leftVertical_le {N : ℕ} [NeZero N] (hN2
   have hev :
     ∀ᶠ k : ℕ in Filter.atTop,
       ((-Complex.I / (2 * (Real.pi : ℂ))) *
-            AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral
+            AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral
               (dirichletLogContourKernel x χ)
               (primitiveHeightSeqLowerCorner hN2 hGRH hprimitive hne hinv A k)
               (primitiveHeightSeqUpperCorner hN2 hGRH hprimitive hne hinv k)).re ≤
@@ -87,7 +87,7 @@ theorem re_characterLogWeightedSum_sub_leftVertical_le {N : ℕ} [NeZero N] (hN2
 /-! Generic logarithmic raw bound obtained by removing the left edge. -/
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- The logarithmic weighted-sum upper bound for a primitive nonprincipal character under
 GRH and `x ≥ 64`, with no quadraticity or parity restriction.
 The fixed-left-edge inequality passes to the limit as `A → ∞`, where the left vertical

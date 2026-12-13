@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.GaussianSurplusIntervals
-public import PseudoPrime.Analysis.GammaEulerGridRatios
+public import PseudoPrime.Analysis.SequentialNodeLookup
 
 /-! # Kernel-checked finite Gaussian surplus payload -/
 

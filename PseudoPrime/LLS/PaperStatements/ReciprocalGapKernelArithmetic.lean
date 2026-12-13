@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.LLS.PaperStatements.ReciprocalGapKernel
 public import PseudoPrime.LLS.PaperStatements.MellinKernelExplicitFormula
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.TwoPoleZeroBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.TwoPoleZeroBounds
 
 /-! # Finite arithmetic and contour identities for adjustable reciprocal kernels -/
 
@@ -127,10 +127,10 @@ This connects the exact contour identity to the quantitative zero bounds. -/
 theorem reciprocalGapMellinKernel_zeroTerm_eq {h : ℝ} (hh : 0 < h) {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (x : ℝ) (ρ : ℂ) :
     (reciprocalGapMellinKernel h hh).oscillatingZeroTerm χ x ρ =
-      AnalyticNumberTheory.DirichletLFunction.twoPoleCompletedZeroTerm χ (1 / 2) (1 / 2 + h)
+      AnalyticNumberTheory.DirichletL.twoPoleCompletedZeroTerm χ (1 / 2) (1 / 2 + h)
         (fun z ↦ (x : ℂ) ^ (Complex.I * z.im)) ρ := by
   unfold MellinKernel.oscillatingZeroTerm MellinKernel.kernelZeroTerm
-    AnalyticNumberTheory.DirichletLFunction.twoPoleCompletedZeroTerm
+    AnalyticNumberTheory.DirichletL.twoPoleCompletedZeroTerm
   simp only [Complex.ofReal_intCast]
   rfl
 
@@ -150,13 +150,13 @@ theorem reciprocalGapCharacterSum_re_le_positive_prefix {h c : ℝ} (hh : 0 < h)
             ∑ n ∈ B, (1 + (χ n).re) * ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (1 / 2 + c)) +
         (reciprocalGapCompletedRemainder h hh χ x).re := by
   have hz :=
-    AnalyticNumberTheory.DirichletLFunction.twoPole_oscillating_zeroSum_bound hq (hGRH q χ hp) hp
-      hne hinv hc (show c ^ 2 ≤ (1 / 2 : ℝ) * (1 / 2 + h) by nlinarith only [hbound])
+    AnalyticNumberTheory.DirichletL.twoPole_oscillating_zeroSum_bound hq (hGRH q χ hp) hp hne hinv
+      hc (show c ^ 2 ≤ (1 / 2 : ℝ) * (1 / 2 + h) by nlinarith only [hbound])
       (zero_lt_one.trans_le hx) B
   have he :
     (∑' ρ : ℂ, (reciprocalGapMellinKernel h hh).oscillatingZeroTerm χ x ρ) =
       ∑' ρ : ℂ,
-        AnalyticNumberTheory.DirichletLFunction.twoPoleCompletedZeroTerm χ (1 / 2) (1 / 2 + h)
+        AnalyticNumberTheory.DirichletL.twoPoleCompletedZeroTerm χ (1 / 2) (1 / 2 + h)
           (fun z ↦ (x : ℂ) ^ (Complex.I * z.im)) ρ :=
     tsum_congr (fun ρ ↦ reciprocalGapMellinKernel_zeroTerm_eq hh χ x ρ)
   rw [← he] at hz

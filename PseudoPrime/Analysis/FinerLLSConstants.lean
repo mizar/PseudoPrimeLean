@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ParameterizedReciprocalLowerBound
+public import PseudoPrime.Analysis.MidpointEulerBounds
 
 /-! # Refined Euler, zero-mass and reciprocal constants for LLS -/
 

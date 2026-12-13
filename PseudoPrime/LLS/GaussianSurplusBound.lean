@@ -6,8 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GaussianSignedEulerSeries
-public import PseudoPrime.Analysis.GammaSignedEulerSeries
+public import PseudoPrime.Analysis.GaussianMangoldtWeight
+public import PseudoPrime.AnalyticNumberTheory.Gamma.MangoldtWeight
 import PseudoPrime.LLS.GaussianSurplusPrefix
 
 /-! # Table-free lower bound for the finite Gaussian surplus -/
@@ -24,7 +24,7 @@ theorem gaussian_surplus_prefix_bound {b : ℝ} (hb : 100 ≤ b) :
     (73 / 100 : ℝ) ≤
       ∑ n ∈ Finset.Ioc 0 ⌊b⌋₊,
         (Analysis.gaussianResolventMangoldtWeight n -
-          (17 / 20 : ℝ) * Analysis.gammaResolventMangoldtWeight n) := by
+          (17 / 20 : ℝ) * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) := by
   have h := gaussianSurplus_prefix hb
   simpa only [gaussianSurplus_mangoldt_eq] using h
 

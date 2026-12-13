@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.LLS.PaperStatements.GammaSignedVariableScaleBounds
 public import PseudoPrime.LLS.GammaNoNegativeRampSupport
-public import PseudoPrime.Analysis.GammaResolventGridCertificate
+public import PseudoPrime.AnalyticNumberTheory.Gamma.ResolventGridCertificate
 
 /-! # Sharp character comparisons retaining the actual resolvent zero mass -/
 
@@ -37,7 +37,10 @@ theorem norm_gamma_oscillatingZeroTerm_le_resolvent {m : ℕ} [NeZero m] {χ : D
   rw [norm_mul, Complex.norm_intCast, abs_of_nonneg hn]
   exact
     mul_le_mul_of_nonneg_left
-      (by simpa only [add_comm] using Analysis.norm_Gamma_half_add_I_le_gammaResolvent ρ.im) hn
+      (by
+        simpa only [add_comm] using
+          AnalyticNumberTheory.Gamma.norm_Gamma_half_add_I_le_gammaResolvent ρ.im)
+      hn
 
 /-- Under individual RH for a primitive nonprincipal character with nonprincipal
 inverse, the full oscillating Gamma zero sum is bounded by the actual signed
@@ -50,8 +53,7 @@ theorem norm_gamma_oscillatingZeroSum_le_resolvent {m : ℕ} [NeZero m] (hm : 2 
       ∑' ρ : ℂ,
         (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
           AnalyticNumberTheory.Gamma.gammaResolventMajorant ρ.im := by
-  have hg :=
-    AnalyticNumberTheory.DirichletLFunction.summable_gammaResolvent_mass_RH hm hRH hp hne hinv
+  have hg := AnalyticNumberTheory.DirichletL.summable_gammaResolvent_mass_RH hm hRH hp hne hinv
   have hb := norm_gamma_oscillatingZeroTerm_le_resolvent hne hx
   have hs := hg.of_norm_bounded hb
   exact (norm_tsum_le_tsum_norm hs.norm).trans (hs.norm.tsum_le_tsum hb hg)

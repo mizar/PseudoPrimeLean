@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.Gamma.RationalResolventApproximation
+public import Mathlib.Data.Rat.Cast.Order
 public import PseudoPrime.Analysis.SignedFiniteErrorBounds
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring

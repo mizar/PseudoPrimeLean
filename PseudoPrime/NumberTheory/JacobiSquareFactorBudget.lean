@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.NumberTheory.JacobiCharacterArithmetic
-public import PseudoPrime.AnalyticNumberTheory.Arithmetic.SquareFactorPrimeBudget
+public import PseudoPrime.NumberTheory.SquareFactorPrimeBudget
 
 /-! # Conductor and exclusion budgets retaining the Jacobi square factor -/
 
@@ -59,8 +59,8 @@ theorem JacobiCharacterArithmeticData.log_conductor_square_le {n : ℕ} {hn : Od
   have hlog := bridge.log_discr_le_y_add_log_four
   dsimp only [JacobiCharacterArithmeticData.y] at hlog
   have he :=
-    AnalyticNumberTheory.Arithmetic.log_square_factor_decomposition bridge.squarefreePart_pos.ne'
-      bridge.squareFactor_pos.ne' bridge.squarefreePart_sq_mul
+    log_square_factor_decomposition bridge.squarefreePart_pos.ne' bridge.squareFactor_pos.ne'
+      bridge.squarefreePart_sq_mul
   linarith only [hlog, he]
 
 /-- For nonnegative ramified and unramified half-rates a,b and finite
@@ -82,9 +82,8 @@ theorem JacobiCharacterArithmeticData.primeCost_le_conductor_square {n : ℕ} {h
     (∑ p ∈ n.primeFactors, F p) ≤
       b * Real.log n + (a - b) * Real.log bridge.squarefreePart + ∑ p ∈ T, e p := by
   apply
-    AnalyticNumberTheory.Arithmetic.sum_prime_cost_le_square_budget_add_excess
-      bridge.squarefreePart_pos.ne' bridge.squareFactor_pos.ne' bridge.squarefreePart_sq_mul F ha hb
-      T e he
+    sum_prime_cost_le_square_budget_add_excess bridge.squarefreePart_pos.ne'
+      bridge.squareFactor_pos.ne' bridge.squarefreePart_sq_mul F ha hb T e he
   · intro p hp hd
     have hpr := (Nat.mem_primeFactors_of_ne_zero hn.pos.ne').mp hp
     exact hR p hp ((bridge.prime_dvd_conductor_iff hpr.1 hpr.2).mpr hd)

@@ -13,7 +13,7 @@ import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt1423toMillion
 import PseudoPrime.Analysis.LogTaylorBounds
 public import PseudoPrime.Analysis.LogPowerTailIntegral
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevBoundary43
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.EulerDerivatives
+import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.EulerDerivatives
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.TruncatedEulerCertificates3
 
 /-! # Centered Abel bound for the section 132 auxiliary Euler tail -/
@@ -280,8 +280,7 @@ private theorem aux_density_boundary :
 private theorem aux_density_summable :
     Summable (fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * quarterAuxDensity656 n) := by
   have hm :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5)
-      (by norm_num only)
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5) (by norm_num only)
   let A : ℝ := 3.305751637
   let B : ℝ := 6.19661190
   let T : ℝ := 119 / 10

@@ -10,7 +10,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineGammaFourier
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineGammaFourier
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineGammaTail
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineGammaTail
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorLogDeriv
+import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorLogDeriv
 import PseudoPrime.AnalyticNumberTheory.Gamma.DigammaVerticalCorrection
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -123,7 +123,7 @@ theorem refined_gamma_logDeriv_re (t : ℝ) :
       Complex.ofReal_im, zero_mul, Complex.neg_re, Complex.natCast_re] at hr
     linarith only [hr, Nat.cast_nonneg (α := ℝ) m]
   change (logDeriv Complex.Gammaℝ s).re = _
-  rw [AnalyticNumberTheory.DirichletLFunction.logDeriv_Gammaℝ_of_half_ne_neg_nat hhalf, hs]
+  rw [AnalyticNumberTheory.DirichletL.logDeriv_Gammaℝ_of_half_ne_neg_nat hhalf, hs]
   simp only [Complex.add_re, Complex.div_ofNat_re, Complex.neg_re, Complex.log_ofReal_re]
   linarith only [refined_digamma_increment_eq t]
 

@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReflectedEulerSums
 public import PseudoPrime.LLS.PaperStatements.GammaSignedConductorRemainder
 public import PseudoPrime.AnalyticNumberTheory.General.WeightedDirichletIntegrals
 public import PseudoPrime.Analysis.IntegralSeries
@@ -122,9 +123,9 @@ theorem norm_gamma_reflected_euler_integral_le {q : ℕ} (χ : DirichletCharacte
               gammaSignedLeftWeight x t))‖ ≤
       1 / (x * Real.sqrt x) := by
   rw [gamma_reflected_euler_integral_eq_series χ hx]
-  exact Analysis.norm_twisted_reflectedEuler_tsum_le χ hx
+  exact AnalyticNumberTheory.Arithmetic.norm_twisted_reflectedEuler_tsum_le χ hx
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For a positive level and any real height, the negative ordinary logarithmic
 derivative on the reflected line equals its absolutely convergent Mangoldt Euler
 series. Specialize the Dirichlet-series identity at real part 17/16. This supplies

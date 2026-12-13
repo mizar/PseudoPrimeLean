@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PaperStatements.MellinKernelBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveFunctionalEquation
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveFunctionalEquation
 public import PseudoPrime.LLS.RiemannExplicitFormula
 
 /-!
@@ -69,7 +69,7 @@ noncomputable def kernelZeroTerm (K : MellinKernel) {q : ℕ} [NeZero q] (χ : D
   (MeromorphicOn.divisor (DirichletCharacter.completedLFunction χ) Set.univ ρ : ℂ) *
     K.function (Complex.I * ρ.im)
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Under GRH, for a primitive character with χ ≠ 1 and χ⁻¹ ≠ 1, assume C > 0
 and the bound `norm (K.function (i t)) ≤ C / (1 + t²)` for all real t.
 The norm of each divisor-weighted kernel value is at most `C Dρ / normSq ρ`.
@@ -112,7 +112,7 @@ theorem summable_kernelZeroTerm (K : MellinKernel) {q : ℕ} [NeZero q] (hq : 2 
     {χ : DirichletCharacter ℂ q} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) : Summable (K.kernelZeroTerm χ) := by
   obtain ⟨C, hC, hb⟩ := exists_vertical_decay_bound K
-  have hs := AnalyticNumberTheory.DirichletLFunction.summable_divisor_div_normSq hq hGRH hp hne hinv
+  have hs := AnalyticNumberTheory.DirichletL.summable_divisor_div_normSq hq hGRH hp hne hinv
   exact (hs.mul_left C).of_norm_bounded (norm_kernelZeroTerm_le K hGRH hp hne hinv hC hb)
 
 /-- Under GRH, let q ≥ 2 and let χ be primitive with χ ≠ 1 and χ⁻¹ ≠ 1.
@@ -129,13 +129,13 @@ theorem tsum_norm_kernelZeroTerm_le (K : MellinKernel) {q : ℕ} [NeZero q] (hq 
         ∑' ρ : ℂ,
           (MeromorphicOn.divisor (DirichletCharacter.completedLFunction χ) Set.univ ρ : ℝ) /
             Complex.normSq ρ := by
-  have hs := AnalyticNumberTheory.DirichletLFunction.summable_divisor_div_normSq hq hGRH hp hne hinv
+  have hs := AnalyticNumberTheory.DirichletL.summable_divisor_div_normSq hq hGRH hp hne hinv
   have ht :=
     Summable.tsum_le_tsum (norm_kernelZeroTerm_le K hGRH hp hne hinv hC hb)
       (summable_kernelZeroTerm K hq hGRH hp hne hinv).norm (hs.mul_left C)
   simpa only [tsum_mul_left] using ht
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Under GRH, for q ≥ 2 and a primitive χ with χ ≠ 1 and χ⁻¹ ≠ 1, a positive
 imaginary-axis decay constant C gives absolute kernel zero mass at most
 `2 C abs (primitiveBRe χ)`. Apply the divisor-mass comparison and rewrite the

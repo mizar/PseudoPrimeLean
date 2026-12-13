@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.GammaEulerTailErrorBounds
-public import PseudoPrime.Analysis.GammaSmallPrimeCosts
+public import PseudoPrime.AnalyticNumberTheory.Gamma.SmallPrimeCosts
 
 /-! # Rational certification of the Gamma Euler tail error at cutoff 50000 -/
 
@@ -178,8 +178,9 @@ theorem gammaEulerTailError_abs_le_50000 (hRH : RiemannHypothesis) :
 2500 of its finite center at cutoff 50000. The exact mass identity and
 certified error reduce the remaining numerical obligation to finite quantities. -/
 theorem gammaEulerMass_bounds_50000 (hRH : RiemannHypothesis) :
-    gammaEulerMassCenter 50000 - 1 / 2500 ≤ (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) ∧
-      (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) ≤
+    gammaEulerMassCenter 50000 - 1 / 2500 ≤
+        (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) ∧
+      (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) ≤
         gammaEulerMassCenter 50000 + 1 / 2500 := by
   have hm := gammaEulerMass_eq_center_add_error hRH (by norm_num only : (1 : ℝ) ≤ 50000)
   have he := abs_le.mp (gammaEulerTailError_abs_le_50000 hRH)

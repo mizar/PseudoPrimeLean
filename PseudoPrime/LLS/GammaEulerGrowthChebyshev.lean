@@ -10,7 +10,7 @@ public import PseudoPrime.LLS.RiemannWeightedErrorBounds
 public import PseudoPrime.LLS.ChebyshevQuarterError
 public import PseudoPrime.LLS.RiemannOneSidedCheckpoint
 public import PseudoPrime.Analysis.LogTaylorBounds
-public import PseudoPrime.Analysis.GammaEulerPositiveLowerBound
+public import PseudoPrime.AnalyticNumberTheory.Gamma.EulerPositiveLowerBound
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.LogWeightedDifferences
 
 /-! # Analytic Chebyshev blocks and growing positive Euler prefixes -/
@@ -33,8 +33,9 @@ Claim: the prefix through 2a gains at least 39/500. Keep the positive Euler
 lower bound and the analytic psi increment. Role: replace finite block certificates. -/
 theorem gamma_euler_prefix_doubling_gain (hRH : RiemannHypothesis) {a : ℕ} (ha : 100000 ≤ a)
     (hb : 2 * a ≤ 90000000) {C : ℝ}
-    (hC : C ≤ ∑ k ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight k) :
-    C + 39 / 500 ≤ ∑ k ∈ Finset.Ioc 0 (2 * a), Analysis.gammaResolventMangoldtWeight k := by
+    (hC : C ≤ ∑ k ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) :
+    C + 39 / 500 ≤
+      ∑ k ∈ Finset.Ioc 0 (2 * a), AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k := by
   have haR : (100000 : ℝ) ≤ a := by exact_mod_cast ha
   have hbR : (2 : ℝ) * a ≤ 90000000 := by exact_mod_cast hb
   have hap := psi_bounds_of_100000_le hRH haR
@@ -51,7 +52,8 @@ theorem gamma_euler_prefix_doubling_gain (hRH : RiemannHypothesis) {a : ℕ} (ha
       _ = ((2 : ℝ) * a) ^ ((-21 / 20 : ℝ) + 1) := (Real.rpow_add (by linarith only [haR]) _ _).symm
       _ = _ := by norm_num only
   have hg :=
-    Analysis.gamma_euler_prefix_lower_growth (show a ≤ 2 * a by nlinarith only [Nat.zero_le a]) hC
+    AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_growth
+      (show a ≤ 2 * a by nlinarith only [Nat.zero_le a]) hC
   norm_num only [Nat.cast_mul, Nat.cast_ofNat, neg_div] at hg
   have hm :=
     mul_le_mul_of_nonneg_left hd
@@ -70,10 +72,13 @@ theorem gamma_euler_prefix_doubling_gain (hRH : RiemannHypothesis) {a : ℕ} (ha
 cutoff a*2^k<=90000000. Claim: the credit grows by (39/500)k. Induct on k
 using the uniform doubling lemma. Role: avoid enumerating prime powers or blocks. -/
 theorem gamma_euler_prefix_lower_doublings (hRH : RiemannHypothesis) {a : ℕ} (ha : 100000 ≤ a)
-    {C : ℝ} (hC : C ≤ ∑ n ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight n) (k : ℕ) :
+    {C : ℝ}
+    (hC : C ≤ ∑ n ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n)
+    (k : ℕ) :
     a * 2 ^ k ≤ 90000000 →
       C + (39 / 500 : ℝ) * k ≤
-        ∑ n ∈ Finset.Ioc 0 (a * 2 ^ k), Analysis.gammaResolventMangoldtWeight n := by
+        ∑ n ∈ Finset.Ioc 0 (a * 2 ^ k),
+          AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n := by
   induction k with
   | zero =>
     intro _
@@ -100,26 +105,30 @@ theorem gamma_euler_prefix_lower_doublings (hRH : RiemannHypothesis) {a : ℕ} (
 32003/5000. Apply nine symbolic doublings to the existing analytic seed and
 use prefix monotonicity. Role: provide a stronger actual credit for witness bounds. -/
 theorem gamma_prefix51200000_lower_halfline (hRH : RiemannHypothesis) {b : ℝ} (hb : 51200000 ≤ b) :
-    (32003 / 5000 : ℝ) ≤ ∑ n ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight n := by
+    (32003 / 5000 : ℝ) ≤
+      ∑ n ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n := by
   have hs := gamma_prefix50000_lower_asymmetric hRH (by norm_num only : (50000 : ℝ) ≤ 100000)
   have hsN :
     (28493 / 5000 : ℝ) ≤
-      ∑ n ∈ Finset.Ioc 0 (100000 : ℕ), Analysis.gammaResolventMangoldtWeight n := by
+      ∑ n ∈ Finset.Ioc 0 (100000 : ℕ),
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n := by
     simpa only [Nat.floor_ofNat] using hs
   have hg :=
     gamma_euler_prefix_lower_doublings hRH (by norm_num only : (100000 : ℕ) ≤ 100000) hsN 9
       (by norm_num only : (100000 : ℕ) * 2 ^ 9 ≤ 90000000)
   change
     (28493 / 5000 : ℝ) + (39 / 500 : ℝ) * 9 ≤
-      ∑ n ∈ Finset.Ioc 0 (51200000 : ℕ), Analysis.gammaResolventMangoldtWeight n at hg
+      ∑ n ∈ Finset.Ioc 0 (51200000 : ℕ),
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n at hg
   have hc :
     ((32003 / 5000 : ℚ) : ℝ) ≤
-      ∑ n ∈ Finset.Ioc 0 (51200000 : ℕ), Analysis.gammaResolventMangoldtWeight n := by
+      ∑ n ∈ Finset.Ioc 0 (51200000 : ℕ),
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n := by
     norm_num only [Rat.cast_div, Rat.cast_ofNat]
     linarith only [hg]
   have hf := Nat.floor_mono hb
   norm_num only [Nat.floor_ofNat] at hf
-  have h := Analysis.gamma_euler_prefix_lower_mono hf hc
+  have h := AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_mono hf hc
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h
   exact h
 
@@ -172,9 +181,9 @@ monotonicity of psi, the uniform short block and the positive Euler weight.
 Role: supply reusable growth below the large-scale doubling entrance. -/
 theorem gammaEulerPrefix_growth_doubling_RH (hRH : RiemannHypothesis) {a b : ℕ} {C : ℝ}
     (ha : 900 ≤ a) (hratio : (2 : ℝ) * a ≤ b)
-    (hC : C ≤ ∑ j ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight j) :
+    (hC : C ≤ ∑ j ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j) :
     C + ((a : ℝ) / 8) * (b : ℝ) ^ (-21 / 20 : ℝ) ≤
-      ∑ j ∈ Finset.Ioc 0 b, Analysis.gammaResolventMangoldtWeight j := by
+      ∑ j ∈ Finset.Ioc 0 b, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j := by
   have haR : (900 : ℝ) ≤ a := by exact_mod_cast ha
   have habR : (a : ℝ) ≤ b := by linarith only [haR, hratio]
   have hab : a ≤ b := by exact_mod_cast habR
@@ -185,7 +194,7 @@ theorem gammaEulerPrefix_growth_doubling_RH (hRH : RiemannHypothesis) {a b : ℕ
     mul_le_mul_of_nonneg_left hd
       (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 1 / 2)
         (Real.rpow_nonneg (Nat.cast_nonneg b) (-21 / 20 : ℝ)))
-  have hg := Analysis.gamma_euler_prefix_lower_growth hab hC
+  have hg := AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_growth hab hC
   nlinarith only [hp, hg]
 
 end PseudoPrime.LLS
@@ -198,9 +207,9 @@ monotonicity of psi, the uniform short block and the positive Euler weight.
 Role: supply reusable growth below the large-scale doubling entrance. -/
 theorem gamma_euler_prefix_growth_5_4_RH (hRH : RiemannHypothesis) {a b : ℕ} {C : ℝ}
     (ha : 10000 ≤ a) (hratio : (5 / 4 : ℝ) * a ≤ b)
-    (hC : C ≤ ∑ j ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight j) :
+    (hC : C ≤ ∑ j ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j) :
     C + (3 * (a : ℝ) / 200) * (b : ℝ) ^ (-21 / 20 : ℝ) ≤
-      ∑ j ∈ Finset.Ioc 0 b, Analysis.gammaResolventMangoldtWeight j := by
+      ∑ j ∈ Finset.Ioc 0 b, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j := by
   have haR : (10000 : ℝ) ≤ a := by exact_mod_cast ha
   have habR : (a : ℝ) ≤ b := by linarith only [haR, hratio]
   have hab : a ≤ b := by exact_mod_cast habR
@@ -211,7 +220,7 @@ theorem gamma_euler_prefix_growth_5_4_RH (hRH : RiemannHypothesis) {a b : ℕ} {
     mul_le_mul_of_nonneg_left hd
       (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 1 / 2)
         (Real.rpow_nonneg (Nat.cast_nonneg b) (-21 / 20 : ℝ)))
-  have hg := Analysis.gamma_euler_prefix_lower_growth hab hC
+  have hg := AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_growth hab hC
   nlinarith only [hp, hg]
 
 end PseudoPrime.LLS
@@ -224,15 +233,15 @@ Euler credit. Retain the endpoint weight in the actual prefix growth theorem.
 Role: handle short blocks below the fixed large-scale doubling entrance. -/
 theorem gammaEulerPrefix_growth_asymmetric_RH (hRH : RiemannHypothesis) {a b : ℕ} {s t C : ℝ}
     (hab : a ≤ b) (hs : 1 < s) (hsb : s < b) (ha : (1 : ℝ) < a) (hat : (a : ℝ) < t)
-    (hC : C ≤ ∑ j ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight j) :
+    (hC : C ≤ ∑ j ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j) :
     C + (1 / 2 : ℝ) * (b : ℝ) ^ (-21 / 20 : ℝ) * psiAsymmetricBlockLower a b s t ≤
-      ∑ j ∈ Finset.Ioc 0 b, Analysis.gammaResolventMangoldtWeight j := by
+      ∑ j ∈ Finset.Ioc 0 b, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j := by
   have hd := psi_sub_psi_ge_asymmetric_rh_bound hRH hs hsb ha hat
   have hm :=
     mul_le_mul_of_nonneg_left hd
       (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 1 / 2)
         (Real.rpow_nonneg (Nat.cast_nonneg b) (-21 / 20 : ℝ)))
-  have hg := Analysis.gamma_euler_prefix_lower_growth hab hC
+  have hg := AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_growth hab hC
   linarith only [hm, hg]
 
 /-- Claim: the asymmetric block with endpoints 50000 and 62500 and
@@ -264,8 +273,12 @@ theorem psi_asymmetric_block_50000_62500_lower :
 62500 gains at least 1/40. Use the certified asymmetric mass and a rational
 lower bound on the endpoint power. Role: improve usable small-cutoff credits. -/
 theorem gamma_euler_prefix_50000_62500_gain (hRH : RiemannHypothesis) {C : ℝ}
-    (hC : C ≤ ∑ j ∈ Finset.Ioc 0 (50000 : ℕ), Analysis.gammaResolventMangoldtWeight j) :
-    C + 1 / 40 ≤ ∑ j ∈ Finset.Ioc 0 (62500 : ℕ), Analysis.gammaResolventMangoldtWeight j := by
+    (hC :
+      C ≤
+        ∑ j ∈ Finset.Ioc 0 (50000 : ℕ), AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j) :
+    C + 1 / 40 ≤
+      ∑ j ∈ Finset.Ioc 0 (62500 : ℕ),
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j := by
   have hd :=
     psi_sub_psi_ge_asymmetric_rh_bound hRH (by norm_num only : (1 : ℝ) < 60000)
       (by norm_num only : (60000 : ℝ) < 62500) (by norm_num only : (1 : ℝ) < 50000)
@@ -289,7 +302,9 @@ theorem gamma_euler_prefix_50000_62500_gain (hRH : RiemannHypothesis) {C : ℝ}
     mul_le_mul_of_nonneg_left hp
       (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 1 / 2)
         (Real.rpow_nonneg (by norm_num only : (0 : ℝ) ≤ 62500) (-21 / 20 : ℝ)))
-  have hg := Analysis.gamma_euler_prefix_lower_growth (by norm_num only : (50000 : ℕ) ≤ 62500) hC
+  have hg :=
+    AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_growth
+      (by norm_num only : (50000 : ℕ) ≤ 62500) hC
   norm_num only [Nat.cast_ofNat, neg_div] at hg hm hr
   nlinarith only [hg, hm, hr]
 
@@ -297,21 +312,24 @@ theorem gamma_euler_prefix_50000_62500_gain (hRH : RiemannHypothesis) {C : ℝ}
 Add the analytic short-block gain to the existing initial bound and use
 positive-prefix monotonicity. Role: strengthen credits at admissible small cutoffs. -/
 theorem gamma_prefix62500_lower_asymmetric (hRH : RiemannHypothesis) {b : ℝ} (hb : 62500 ≤ b) :
-    (14309 / 2500 : ℝ) ≤ ∑ j ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight j := by
+    (14309 / 2500 : ℝ) ≤
+      ∑ j ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j := by
   have hs := gamma_prefix50000_lower_asymmetric hRH (le_refl (50000 : ℝ))
   have hsN :
     (28493 / 5000 : ℝ) ≤
-      ∑ j ∈ Finset.Ioc 0 (50000 : ℕ), Analysis.gammaResolventMangoldtWeight j := by
+      ∑ j ∈ Finset.Ioc 0 (50000 : ℕ),
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j := by
     simpa only [Nat.floor_ofNat] using hs
   have hg := gamma_euler_prefix_50000_62500_gain hRH hsN
   have hc :
     ((14309 / 2500 : ℚ) : ℝ) ≤
-      ∑ j ∈ Finset.Ioc 0 (62500 : ℕ), Analysis.gammaResolventMangoldtWeight j := by
+      ∑ j ∈ Finset.Ioc 0 (62500 : ℕ),
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight j := by
     norm_num only [Rat.cast_div, Rat.cast_ofNat]
     linarith only [hg]
   have hf := Nat.floor_mono hb
   norm_num only [Nat.floor_ofNat] at hf
-  have h := Analysis.gamma_euler_prefix_lower_mono hf hc
+  have h := AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_mono hf hc
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h
   exact h
 
@@ -325,9 +343,9 @@ Euler endpoint weight and the psi block mass. Role: remove a fixed upper
 cutoff from analytic prefix growth. -/
 theorem gamma_euler_prefix_doubling_gain_of_power_lower (hRH : RiemannHypothesis) {a : ℕ}
     (ha : 100000 ≤ a) {r C : ℝ} (hr : r ≤ ((2 : ℝ) * a) ^ (-1 / 20 : ℝ))
-    (hC : C ≤ ∑ k ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight k) :
+    (hC : C ≤ ∑ k ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) :
     C + (39 / 200 : ℝ) * r ≤
-      ∑ k ∈ Finset.Ioc 0 (2 * a), Analysis.gammaResolventMangoldtWeight k := by
+      ∑ k ∈ Finset.Ioc 0 (2 * a), AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k := by
   have haR : (100000 : ℝ) ≤ a := by exact_mod_cast ha
   have hap := psi_bounds_of_100000_le hRH haR
   have hbp := psi_bounds_of_100000_le hRH (show (100000 : ℝ) ≤ (2 : ℝ) * a by linarith only [haR])
@@ -339,7 +357,8 @@ theorem gamma_euler_prefix_doubling_gain_of_power_lower (hRH : RiemannHypothesis
       _ = ((2 : ℝ) * a) ^ ((-21 / 20 : ℝ) + 1) := (Real.rpow_add (by linarith only [haR]) _ _).symm
       _ = _ := by norm_num only
   have hg :=
-    Analysis.gamma_euler_prefix_lower_growth (show a ≤ 2 * a by nlinarith only [Nat.zero_le a]) hC
+    AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_growth
+      (show a ≤ 2 * a by nlinarith only [Nat.zero_le a]) hC
   norm_num only [Nat.cast_mul, Nat.cast_ofNat, neg_div] at hg
   have hm :=
     mul_le_mul_of_nonneg_left hd
@@ -360,10 +379,12 @@ Induct over blocks and use antitonicity of the endpoint power. Role: keep
 the final scale dependence instead of rounding it at a fixed cutoff. -/
 theorem gammaEulerPrefix_doublings_power_RH (hRH : RiemannHypothesis) {a B : ℕ} (ha : 100000 ≤ a)
     {r C : ℝ} (hr : r ≤ (B : ℝ) ^ (-1 / 20 : ℝ))
-    (hC : C ≤ ∑ n ∈ Finset.Ioc 0 a, Analysis.gammaResolventMangoldtWeight n) (k : ℕ) :
+    (hC : C ≤ ∑ n ∈ Finset.Ioc 0 a, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n)
+    (k : ℕ) :
     a * 2 ^ k ≤ B →
       C + (39 / 200 : ℝ) * r * k ≤
-        ∑ n ∈ Finset.Ioc 0 (a * 2 ^ k), Analysis.gammaResolventMangoldtWeight n := by
+        ∑ n ∈ Finset.Ioc 0 (a * 2 ^ k),
+          AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n := by
   induction k with
   | zero =>
     intro _
@@ -397,7 +418,8 @@ theorem gammaEulerPrefix_doublings_power_RH (hRH : RiemannHypothesis) {a B : ℕ
 39/100, then use prefix monotonicity. Role: a stronger analytic witness credit. -/
 theorem gamma_prefix102400000_lower_halfline (hRH : RiemannHypothesis) {b : ℝ}
     (hb : 102400000 ≤ b) :
-    (64591 / 10000 : ℝ) ≤ ∑ n ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight n := by
+    (64591 / 10000 : ℝ) ≤
+      ∑ n ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n := by
   have hp :=
     Real.rpow_le_rpow_of_nonpos (by norm_num only : (0 : ℝ) < 102400000)
       (by norm_num only : (102400000 : ℝ) ≤ (100 / 39 : ℝ) ^ (20 : ℕ))
@@ -408,7 +430,8 @@ theorem gamma_prefix102400000_lower_halfline (hRH : RiemannHypothesis) {b : ℝ}
   have hs := gamma_prefix50000_lower_asymmetric hRH (by norm_num only : (50000 : ℝ) ≤ 100000)
   have hsN :
     (28493 / 5000 : ℝ) ≤
-      ∑ n ∈ Finset.Ioc 0 (100000 : ℕ), Analysis.gammaResolventMangoldtWeight n := by
+      ∑ n ∈ Finset.Ioc 0 (100000 : ℕ),
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n := by
     simpa only [Nat.floor_ofNat] using hs
   have hg :=
     gammaEulerPrefix_doublings_power_RH hRH (by norm_num only : (100000 : ℕ) ≤ 100000)
@@ -416,15 +439,17 @@ theorem gamma_prefix102400000_lower_halfline (hRH : RiemannHypothesis) {b : ℝ}
       10 (by norm_num only : (100000 : ℕ) * 2 ^ 10 ≤ 102400000)
   change
     (28493 / 5000 : ℝ) + (39 / 200 : ℝ) * (39 / 100) * 10 ≤
-      ∑ n ∈ Finset.Ioc 0 (102400000 : ℕ), Analysis.gammaResolventMangoldtWeight n at hg
+      ∑ n ∈ Finset.Ioc 0 (102400000 : ℕ),
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n at hg
   have hc :
     ((64591 / 10000 : ℚ) : ℝ) ≤
-      ∑ n ∈ Finset.Ioc 0 (102400000 : ℕ), Analysis.gammaResolventMangoldtWeight n := by
+      ∑ n ∈ Finset.Ioc 0 (102400000 : ℕ),
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n := by
     norm_num only [Rat.cast_div, Rat.cast_ofNat]
     linarith only [hg]
   have hf := Nat.floor_mono hb
   norm_num only [Nat.floor_ofNat] at hf
-  have h := Analysis.gamma_euler_prefix_lower_mono hf hc
+  have h := AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_mono hf hc
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h
   exact h
 

@@ -7,9 +7,9 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.GaussianSurplusData
-public import PseudoPrime.Analysis.GaussianSignedEulerSeries
-public import PseudoPrime.Analysis.GammaFiniteEulerIntervals
-import PseudoPrime.Analysis.GammaEulerSeed100
+public import PseudoPrime.Analysis.GaussianMangoldtWeight
+public import PseudoPrime.AnalyticNumberTheory.Gamma.FiniteEulerIntervals
+import PseudoPrime.AnalyticNumberTheory.Gamma.EulerSeed100
 
 /-! # Actual finite Gaussian-minus-Gamma surplus -/
 
@@ -19,33 +19,34 @@ namespace PseudoPrime.LLS
 
 /-- All existing seed rows have separately checked integer power certificates. -/
 private theorem gaussianSurplus_all_checks :
-    Analysis.smallSeedRows.Forall (fun r ↦ gaussianSurplusNatCheck r.index = true) := by
-  norm_num only [Analysis.smallSeedRows, Analysis.smallSeedRow, Analysis.GammaFiniteEulerRow.index,
-    Nat.reducePow, List.forall_cons, gaussianSurplus_check_2, gaussianSurplus_check_4,
-    gaussianSurplus_check_8, gaussianSurplus_check_16, gaussianSurplus_check_32,
-    gaussianSurplus_check_64, gaussianSurplus_check_3, gaussianSurplus_check_9,
-    gaussianSurplus_check_27, gaussianSurplus_check_81, gaussianSurplus_check_5,
-    gaussianSurplus_check_25, gaussianSurplus_check_7, gaussianSurplus_check_49,
-    gaussianSurplus_check_11, gaussianSurplus_check_13, gaussianSurplus_check_17,
-    gaussianSurplus_check_19, gaussianSurplus_check_23, gaussianSurplus_check_29,
-    gaussianSurplus_check_31, gaussianSurplus_check_37, gaussianSurplus_check_41,
-    gaussianSurplus_check_43, gaussianSurplus_check_47, gaussianSurplus_check_53,
-    gaussianSurplus_check_59, gaussianSurplus_check_61, gaussianSurplus_check_67,
-    gaussianSurplus_check_71, gaussianSurplus_check_73, gaussianSurplus_check_79,
-    gaussianSurplus_check_83, gaussianSurplus_check_89, gaussianSurplus_check_97, and_self,
-    true_and]
+    AnalyticNumberTheory.Gamma.smallSeedRows.Forall
+      (fun r ↦ gaussianSurplusNatCheck r.index = true) := by
+  norm_num only [AnalyticNumberTheory.Gamma.smallSeedRows, AnalyticNumberTheory.Gamma.smallSeedRow,
+    Analysis.GammaFiniteEulerRow.index, Nat.reducePow, List.forall_cons, gaussianSurplus_check_2,
+    gaussianSurplus_check_4, gaussianSurplus_check_8, gaussianSurplus_check_16,
+    gaussianSurplus_check_32, gaussianSurplus_check_64, gaussianSurplus_check_3,
+    gaussianSurplus_check_9, gaussianSurplus_check_27, gaussianSurplus_check_81,
+    gaussianSurplus_check_5, gaussianSurplus_check_25, gaussianSurplus_check_7,
+    gaussianSurplus_check_49, gaussianSurplus_check_11, gaussianSurplus_check_13,
+    gaussianSurplus_check_17, gaussianSurplus_check_19, gaussianSurplus_check_23,
+    gaussianSurplus_check_29, gaussianSurplus_check_31, gaussianSurplus_check_37,
+    gaussianSurplus_check_41, gaussianSurplus_check_43, gaussianSurplus_check_47,
+    gaussianSurplus_check_53, gaussianSurplus_check_59, gaussianSurplus_check_61,
+    gaussianSurplus_check_67, gaussianSurplus_check_71, gaussianSurplus_check_73,
+    gaussianSurplus_check_79, gaussianSurplus_check_83, gaussianSurplus_check_89,
+    gaussianSurplus_check_97, and_self, true_and]
   exact True.intro
 
 /-- Every signed rational Euler lower bound is nonnegative, and the total Mangoldt allowance
 is at least 0.73. These checks involve only the small rational endpoint payload. -/
 private theorem gaussianSurplus_rational_checks :
-    Analysis.smallSeedRows.Forall
+    AnalyticNumberTheory.Gamma.smallSeedRows.Forall
         (fun r ↦
           0 ≤
             Analysis.finiteSignedEulerLower gaussianSurplusCoefficients
               (gaussianSurplusRatios r.index)) ∧
       (73 / 100 : ℚ) ≤
-        (Analysis.smallSeedRows.map
+        (AnalyticNumberTheory.Gamma.smallSeedRows.map
             (fun r ↦
               r.logLower *
                 Analysis.finiteSignedEulerLower gaussianSurplusCoefficients
@@ -73,9 +74,10 @@ The identity holds for every natural index, including zero. -/
 theorem gaussianSurplus_mangoldt_eq (n : ℕ) :
     Analysis.finiteSignedMangoldtWeight gaussianSurplusCoefficients n =
       Analysis.gaussianResolventMangoldtWeight n -
-        (17 / 20 : ℝ) * Analysis.gammaResolventMangoldtWeight n := by
+        (17 / 20 : ℝ) * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n := by
   rw [Analysis.finiteSignedMangoldtWeight, gaussianSurplus_euler_eq,
-    Analysis.gaussianResolventMangoldtWeight, Analysis.gammaResolventMangoldtWeight]
+    Analysis.gaussianResolventMangoldtWeight,
+    AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight]
   ring
 
 /-- The exact surplus is nonnegative at every input. Positive inputs use the existing
@@ -87,12 +89,13 @@ theorem gaussianSurplus_nonneg (n : ℕ) :
   · rw [Analysis.finiteSignedMangoldtWeight, gaussianSurplus_euler_eq]
     exact
       mul_nonneg (ArithmeticFunction.vonMangoldt_nonneg (n := n))
-        (Analysis.gaussianGamma_weight_difference_nonneg (Nat.one_le_cast.mpr hn))
+        (AnalyticNumberTheory.Gamma.gaussianGamma_weight_difference_nonneg (Nat.one_le_cast.mpr hn))
 
 /-- A checked existing seed row yields its actual Mangoldt surplus lower bound.
 Only the power intervals are new: the logarithm certificate and prime-power identity are reused. -/
 private theorem gaussianSurplus_row_lower (r : Analysis.GammaFiniteEulerRow) (hp : r.prime.Prime)
-    (hc : r.check = true) (hpow : gaussianSurplusNatCheck r.index = true)
+    (hc : AnalyticNumberTheory.Gamma.rowCheck r = true)
+    (hpow : gaussianSurplusNatCheck r.index = true)
     (hlo :
       0 ≤
         Analysis.finiteSignedEulerLower gaussianSurplusCoefficients
@@ -124,16 +127,17 @@ theorem gaussianSurplus_prefix100 :
   have h :=
     Analysis.nonnegative_weight_prefix_le_of_rows
       (Analysis.finiteSignedMangoldtWeight gaussianSurplusCoefficients) gaussianSurplus_nonneg
-      Analysis.smallSeedRows Analysis.GammaFiniteEulerRow.index
+      AnalyticNumberTheory.Gamma.smallSeedRows Analysis.GammaFiniteEulerRow.index
       (fun r ↦
         r.logLower *
           Analysis.finiteSignedEulerLower gaussianSurplusCoefficients
             (gaussianSurplusRatios r.index))
-      Analysis.small_seed_distinct
-      (fun r hr ↦ List.forall_iff_forall_mem.mp Analysis.small_seed_members r hr)
+      AnalyticNumberTheory.Gamma.small_seed_distinct
+      (fun r hr ↦ List.forall_iff_forall_mem.mp AnalyticNumberTheory.Gamma.small_seed_members r hr)
       (fun r hr ↦
-        gaussianSurplus_row_lower r (List.forall_iff_forall_mem.mp Analysis.small_seed_primes r hr)
-          (List.forall_iff_forall_mem.mp Analysis.small_seed_rows_check r hr)
+        gaussianSurplus_row_lower r
+          (List.forall_iff_forall_mem.mp AnalyticNumberTheory.Gamma.small_seed_primes r hr)
+          (List.forall_iff_forall_mem.mp AnalyticNumberTheory.Gamma.small_seed_rows_check r hr)
           (List.forall_iff_forall_mem.mp gaussianSurplus_all_checks r hr)
           (List.forall_iff_forall_mem.mp gaussianSurplus_rational_checks.1 r hr))
   have hs := (Rat.cast_le (K := ℝ)).mpr gaussianSurplus_rational_checks.2

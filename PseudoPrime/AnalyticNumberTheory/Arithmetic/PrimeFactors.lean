@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ConductorPrimeFactors
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.ConductorPrimeFactors
 
 /-!
 # Distinct prime factors and their logarithmic weight
@@ -130,7 +130,7 @@ This replaces the weighted support of the complementary level by one logarithmic
 theorem primeFactorLogSum_quotient_le_log {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) :
     primeFactorLogSum (q / χ.conductor) ≤ Real.log (q / χ.conductor : ℕ) := by
   have hsum := primeFactorLogSum_le_card_mul_log_two (n := q / χ.conductor)
-  have hcard := DirichletLFunction.quotient_primeFactors_card_le_log χ
+  have hcard := DirichletL.quotient_primeFactors_card_le_log χ
   have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
   calc
     primeFactorLogSum (q / χ.conductor) ≤ ((q / χ.conductor).primeFactors.card : ℝ) * Real.log 2 :=

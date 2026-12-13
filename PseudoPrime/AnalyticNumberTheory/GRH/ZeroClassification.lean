@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.GRH.TrivialZeroExistence
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveFunctionalEquation
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveFunctionalEquation
 
 /-! # Unconditional classification of primitive nonprincipal Dirichlet
 L-function zeros outside the closed critical strip -/
@@ -24,11 +24,10 @@ theorem gammaFactor_eq_zero_of_LFunction_zero_re_nonpos {N : ℕ} [NeZero N]
     (hs : s.re ≤ 0) : χ.gammaFactor s = 0 := by
   by_contra hΓ
   have he :=
-    DirichletLFunction.L_eq_completed_div_gammaFactor χ s
-      (Or.inr (DirichletLFunction.character_level_ne_one_of_ne_one hne))
+    DirichletL.L_eq_completed_div_gammaFactor χ s
+      (Or.inr (DirichletL.character_level_ne_one_of_ne_one hne))
   have hc : χ.completedLFunction s = 0 := (div_eq_zero_iff.mp (he.symm.trans hz)).resolve_right hΓ
-  exact
-    (not_lt_of_ge hs) (DirichletLFunction.completedLFunction_zero_re_pos hp (inv_ne_one.mpr hne) hc)
+  exact (not_lt_of_ge hs) (DirichletL.completedLFunction_zero_re_pos hp (inv_ne_one.mpr hne) hc)
 
 /-- Every gamma-forced point of a nonprincipal character lies in its prescribed
 integer-valued trivial-zero set, embedded into the complex numbers. Split
@@ -36,7 +35,7 @@ parity and use the exact zeros of GammaR; no primitivity is required. -/
 theorem mem_trivialZeros_of_gammaFactor_eq_zero {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
     (hne : χ ≠ 1) {s : ℂ} (hΓ : χ.gammaFactor s = 0) :
     s ∈ (Int.cast : ℤ → ℂ) '' dirichletTrivialZeros χ := by
-  have hN := DirichletLFunction.character_level_ne_one_of_ne_one hne
+  have hN := DirichletL.character_level_ne_one_of_ne_one hne
   rcases χ.even_or_odd with he | ho
   · rw [he.gammaFactor_def, Complex.Gammaℝ_eq_zero_iff] at hΓ
     obtain ⟨n, rfl⟩ := hΓ

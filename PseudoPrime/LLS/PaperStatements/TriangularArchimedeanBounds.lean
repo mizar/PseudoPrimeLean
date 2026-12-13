@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PaperStatements.TriangularFiniteZeroMass
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorCentralBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorCentralBounds
 
 /-! # Uniform alpha-18 triangular archimedean remainder
 
@@ -29,7 +29,7 @@ theorem triangular_gamma_central_log_bound {q : ℕ} (χ : DirichletCharacter �
   by_cases ht : 1 ≤ |s.im|
   · have hsr : |s.re| ≤ 2 := by
       rw [hs]; norm_num only
-    have hb := AnalyticNumberTheory.DirichletLFunction.norm_logDeriv_gammaFactor_le_log χ hsr ht
+    have hb := AnalyticNumberTheory.DirichletL.norm_logDeriv_gammaFactor_le_log χ hsr ht
     have hnlog : ‖Complex.log (Real.pi : ℂ)‖ ≤ 3 := by
       rw [← Complex.ofReal_log Real.pi_pos.le, Complex.norm_real, Real.norm_eq_abs,
         abs_of_nonneg (Real.log_nonneg (by linarith only [Real.pi_gt_three] : 1 ≤ Real.pi))]
@@ -37,7 +37,7 @@ theorem triangular_gamma_central_log_bound {q : ℕ} (χ : DirichletCharacter �
       linarith only [hp, Real.pi_lt_four]
     linarith only [hb, hnlog, Real.pi_lt_four,
       AnalyticNumberTheory.Gamma.digammaLogErrorBound_le_eight]
-  · have hb := AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_central_linear χ hs
+  · have hb := AnalyticNumberTheory.DirichletL.gammaLogDeriv_central_linear χ hs
     have ht1 : |s.im| ≤ 1 := (lt_of_not_ge ht).le
     linarith only [hb, ht1, hlog]
 

@@ -20,8 +20,7 @@ to the progression error at `y`, with the totient of the ambient modulus. -/
 @[expose]
 public noncomputable def primitiveDivisorError (q : ℕ) (y : ℝ) : ℝ :=
   (∑ d ∈ q.divisors.erase 1,
-      ∑ χ ∈ DirichletLFunction.LogFreeDensity.primitiveCharacters d,
-        ‖Arithmetic.characterMangoldtSum y χ‖) /
+      ∑ χ ∈ LogFreeDensity.primitiveCharacters d, ‖Arithmetic.characterMangoldtSum y χ‖) /
     (q.totient : ℝ)
 
 /-- For each primitive character choose a common endpoint from `[1,X]` that
@@ -48,9 +47,7 @@ totient mass of the ambient multiples costs at most `4 * (1 + log Q)`. -/
 public theorem larsen_divisor_mean :
     ∀ᶠ X : ℕ in Filter.atTop,
       let T := larsenPageCutoff (X : ℝ)
-      let E :=
-        DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-          (1 - (1 / 65536 : ℝ) / Real.log T)
+      let E := LogFreeDensity.exceptionalConductorsAtHeight T T (1 - (1 / 65536 : ℝ) / Real.log T)
       ∀ {Q : ℕ} (S : Finset ℕ),
         (Q : ℝ) ≤ (X : ℝ) ^ (2 / 5 : ℝ) →
           (∀ q ∈ S, 0 < q ∧ q ≤ Q ∧ ∀ e ∈ E, ¬e ∣ q) →
@@ -63,7 +60,7 @@ public theorem larsen_divisor_mean :
   intro X ⟨hL, hX⟩ T E Q S hQ hS y hy
   classical
   let D := (Finset.Icc 2 Q).filter (fun d ↦ ∃ q ∈ S, d ∣ q)
-  let P := DirichletLFunction.LogFreeDensity.primitiveCharacters
+  let P := LogFreeDensity.primitiveCharacters
   choose z hz using exists_endpoint_majorant (Nat.one_le_cast.mpr hX) y hy
   let F d := ∑ χ ∈ P d, ‖Arithmetic.characterMangoldtSum (z d χ) χ‖
   have hD (d : ℕ) (hd : d ∈ D) : 1 < d ∧ d ≤ Q ∧ ∀ e ∈ E, ¬e ∣ d := by
@@ -159,9 +156,7 @@ error explicitly and controls the nonprincipal and missing Euler-factor contribu
 public theorem larsen_progression_mean :
     ∀ᶠ X : ℕ in Filter.atTop,
       let T := larsenPageCutoff (X : ℝ)
-      let E :=
-        DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-          (1 - (1 / 65536 : ℝ) / Real.log T)
+      let E := LogFreeDensity.exceptionalConductorsAtHeight T T (1 - (1 / 65536 : ℝ) / Real.log T)
       ∀ {Q : ℕ} (S : Finset ℕ),
         (Q : ℝ) ≤ (X : ℝ) ^ (2 / 5 : ℝ) →
           (∀ q ∈ S, 0 < q ∧ q ≤ Q ∧ ∀ e ∈ E, ¬e ∣ q) →
@@ -231,9 +226,7 @@ corrections are displayed separately. Endpoints and reduced residues may vary by
 public theorem larsen_theta_relative_mean :
     ∀ᶠ X : ℕ in Filter.atTop,
       let T := larsenPageCutoff (X : ℝ)
-      let E :=
-        DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-          (1 - (1 / 65536 : ℝ) / Real.log T)
+      let E := LogFreeDensity.exceptionalConductorsAtHeight T T (1 - (1 / 65536 : ℝ) / Real.log T)
       ∀ {Q : ℕ} (S : Finset ℕ),
         (Q : ℝ) ≤ (X : ℝ) ^ (2 / 5 : ℝ) →
           (∀ q ∈ S, 0 < q ∧ q ≤ Q ∧ ∀ e ∈ E, ¬e ∣ q) →

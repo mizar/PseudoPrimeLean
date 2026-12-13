@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.General.TriangularMellinContour
 public import PseudoPrime.AnalyticNumberTheory.General.TriangularResolventInversion
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.NonnegativeStripLimits
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.NonnegativeStripLimits
 
 /-! # Central-line inversion for triangular resolvents -/
 
@@ -91,7 +91,7 @@ theorem integral_triangular_resolvent_vertical_eq {α : ℂ} (hα : α.re < 0) {
     simp only [div_eq_mul_inv, one_mul]
     ring_nf
   exact
-    RectangleGeometry.vertical_integral_eq_of_strip_decay hf hc hd
+    Rectangles.vertical_integral_eq_of_strip_decay hf hc hd
       (div_nonneg (mul_nonneg hC.le (Real.exp_pos _).le) hδ.le) hb hi
 
 /-- For positive parameter and argument and a pole with negative real part,

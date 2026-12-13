@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.TwoPoleSignedSharpBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.TwoPoleGammaSignedConstant
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.TwoPoleGammaSignedConstant
 public import PseudoPrime.LLS.PaperStatements.TwoPoleConstantBounds
 
 /-! # Signed Gamma caps in parameterized two-pole witness bounds -/
@@ -34,7 +34,7 @@ applying the primitive estimate; this supplies the witness comparison. -/
 theorem gamma_primitive_re_le_twoPoleConstant_ambient {q A : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (hne : χ ≠ 1) (hqA : q ≤ A)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x C : ℝ} (hx : 2 ≤ x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C) :
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C) :
     (∑' n : ℕ, PaperStatements.gammaMellinKernel.summand χ.primitiveCharacter x n).re ≤
       twoPoleConstantUpper A C x := by
   let : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
@@ -58,7 +58,7 @@ the prime-factor cost for negative witnesses. -/
 theorem gammaPrimitive_local_twoPoleAmbient_GRH {q A : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hquad : χ.IsQuadratic) (hne : χ ≠ 1) (hqA : q ≤ A)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x C : ℝ} (hx : 4 ≤ x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C) :
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C) :
     (∑' n : ℕ, PaperStatements.gammaMellinKernel.summand χ.primitiveCharacter x n).re +
         gammaQuadraticLocalCorrection χ x ≤
       twoPoleConstantUpper A C x +
@@ -207,7 +207,7 @@ interface. -/
 theorem prime_trivial_false_of_twoPoleConstantGap {q A : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hne : χ ≠ 1) (hqA : q ≤ A) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     {x C : ℝ} (hx : 2 ≤ x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (hgap : 0 < twoPoleConstantGap A C x) :
     ¬(∀ p : ℕ, p.Prime → (p : ℝ) ≤ (99 / 40 : ℝ) * x → χ p = 1) := by
   intro ht
@@ -229,7 +229,7 @@ primitive upper bound with the ramp comparison; this prepares negative witnesses
 theorem unit_prime_trivial_false_of_twoPoleConstantGap {q A : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (hquad : χ.IsQuadratic) (hne : χ ≠ 1) (hqA : q ≤ A)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x C : ℝ} (hx : 4 ≤ x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (hgap :
       (q.primeFactors.card : ℝ) * Real.log ((99 / 40 : ℝ) * x) / Real.sqrt x <
         twoPoleConstantGap A C x) :
@@ -249,7 +249,7 @@ prime and use quadraticity to exclude zero and one; this is the negative-witness
 theorem exists_prime_neg_one_of_twoPoleConstantGap {q A : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hquad : χ.IsQuadratic) (hne : χ ≠ 1) (hqA : q ≤ A)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x C : ℝ} (hx : 4 ≤ x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (hgap :
       (q.primeFactors.card : ℝ) * Real.log ((99 / 40 : ℝ) * x) / Real.sqrt x <
         twoPoleConstantGap A C x) :
@@ -298,7 +298,7 @@ theorem exists_odd_prime_ne_one_le_twoPoleConstant_even {q A : ℕ} [NeZero q]
     have ht := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
     linarith only [hroot, hlog, ht, hL]
   have hc :=
-    AnalyticNumberTheory.DirichletLFunction.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
+    AnalyticNumberTheory.DirichletL.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
       ((NumberTheory.primitiveCharacter_even_iff χ).mpr heven)
   have hsep :=
     twoPoleConstantGap_affine_margin hL (c := 271 / 20) (C := 112 / 25) (by norm_num only)

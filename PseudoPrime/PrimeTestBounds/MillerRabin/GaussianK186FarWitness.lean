@@ -24,7 +24,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPairEuler
 import all PseudoPrime.PrimeTestBounds.MillerRabin.UniformPairEuler
 import all PseudoPrime.LLS.PaperStatements.ShiftedPoleArithmetic
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterLogIntegral
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ShortIntervalPsiGRH
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.ShortIntervalPsiGRH
 import Mathlib.Algebra.BigOperators.Module
 import Mathlib.Order.Interval.Set.Union
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186AbelSquare
@@ -927,19 +927,19 @@ theorem relative_phase_mass_ge_count (K : HighGaussianKernel) {q : ℕ} [NeZero 
     (hlo : Real.pi / 2 ≤ |Real.log t| * A) (hhi : |Real.log t| * B ≤ Real.pi + Real.pi / 2)
     (hμ : ∀ v : ℝ, A < |v| → |v| ≤ B → μ ≤ (K.massExtension (Complex.I * (v : ℂ))).re) :
     μ *
-        (AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hne (1 / 2) B -
-          AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hne (1 / 2) A) ≤
+        (AnalyticNumberTheory.DirichletL.completedZeroCount χ hne (1 / 2) B -
+          AnalyticNumberTheory.DirichletL.completedZeroCount χ hne (1 / 2) A) ≤
       ∑' ρ, (relativePhaseBand t).indicator (fun z ↦ ‖K.zeroTerm χ X z‖) ρ := by
   classical
   let Z (T : ℝ) :=
-    AnalyticNumberTheory.DirichletLFunction.completedZerosInRectangle χ hne
+    AnalyticNumberTheory.DirichletL.completedZerosInRectangle χ hne
       (((1 / 2 : ℝ) : ℂ) - T * Complex.I) ((1 : ℂ) + T * Complex.I)
   let m (ρ : ℂ) := (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ : ℝ)
   let f := (relativePhaseBand t).indicator (fun z ↦ ‖K.zeroTerm χ X z‖)
   have hmem {T : ℝ} (hT : 0 ≤ T) (ρ : ℂ) :
     ρ ∈ Z T ↔
       1 / 2 ≤ ρ.re ∧ ρ.re ≤ 1 ∧ |ρ.im| ≤ T ∧ DirichletCharacter.completedLFunction χ ρ = 0 := by
-    rw [AnalyticNumberTheory.DirichletLFunction.mem_completedZeroCountRegion_iff
+    rw [AnalyticNumberTheory.DirichletL.mem_completedZeroCountRegion_iff
         (by norm_num only : (1 / 2 : ℝ) ≤ 1) hT]
     constructor
     · rintro ⟨h₁, h₂, h₃, h₄, h₅⟩
@@ -953,8 +953,8 @@ theorem relative_phase_mass_ge_count (K : HighGaussianKernel) {q : ℕ} [NeZero 
     exact (hmem hB ρ).mpr ⟨h₁, h₂, hi.trans hAB, hz⟩
   have hdiff :
     (∑ ρ ∈ Z B \ Z A, m ρ) =
-      AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hne (1 / 2) B -
-        AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hne (1 / 2) A := by
+      AnalyticNumberTheory.DirichletL.completedZeroCount χ hne (1 / 2) B -
+        AnalyticNumberTheory.DirichletL.completedZeroCount χ hne (1 / 2) A := by
     change _ = (∑ ρ ∈ Z B, m ρ) - ∑ ρ ∈ Z A, m ρ
     exact eq_sub_of_add_eq (Finset.sum_sdiff hsub)
   rw [← hdiff, Finset.mul_sum]
@@ -969,7 +969,7 @@ theorem relative_phase_mass_ge_count (K : HighGaussianKernel) {q : ℕ} [NeZero 
         (mul_le_mul_of_nonneg_left hi (abs_nonneg _)).trans hhi⟩
     change _ ≤ (relativePhaseBand t).indicator _ ρ
     rw [Set.indicator_of_mem hb, high_gaussian_zero_term_norm K hne hX,
-      AnalyticNumberTheory.DirichletLFunction.completed_divisor_eq_orderNat hne, Int.cast_natCast]
+      AnalyticNumberTheory.DirichletL.completed_divisor_eq_orderNat hne, Int.cast_natCast]
     rw [mul_comm μ]
     exact mul_le_mul_of_nonneg_left (hμ ρ.im hIA hi) (Nat.cast_nonneg _)
   · change 0 ≤ (relativePhaseBand t).indicator _ ρ
@@ -1009,8 +1009,8 @@ theorem k186_witness_of_ordinate_band (hg : AnalyticNumberTheory.GRH.Generalized
 restricted to the completed zero ledgers starting at real part one half. -/
 noncomputable def phaseBandCount {m : ℕ} [NeZero m] (χ : DirichletCharacter ℂ m) (hne : χ ≠ 1)
     (A B : ℝ) : ℝ :=
-  AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hne (1 / 2) B -
-    AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hne (1 / 2) A
+  AnalyticNumberTheory.DirichletL.completedZeroCount χ hne (1 / 2) B -
+    AnalyticNumberTheory.DirichletL.completedZeroCount χ hne (1 / 2) A
 
 /-- A lower bound on the three ordinary rectangular count differences,
 together with a pointwise kernel floor in their height band, suffices for
@@ -1157,7 +1157,7 @@ theorem high_second_harmonic_centered_le (K : HighGaussianKernel) {q : ℕ} [NeZ
     phaseDouble (K.zeroTerm χ X ρ) =
       ((analyticOrderNatAt χ.completedLFunction ρ : ℝ) : ℂ) * b ρ := by
     rw [high_gaussian_zero_second_eq K hne hX,
-      AnalyticNumberTheory.DirichletLFunction.completed_divisor_eq_orderNat hne, Int.cast_natCast,
+      AnalyticNumberTheory.DirichletL.completed_divisor_eq_orderNat hne, Int.cast_natCast,
       secondKernel_eq_phaseDouble]
     push_cast
     exact mul_assoc _ _ _
@@ -1278,8 +1278,7 @@ theorem high_second_interval_credit_nonpos (K : HighGaussianKernel) {q : ℕ} [N
     rfl
   have hz (ρ : ℂ) : ‖K.zeroTerm χ X ρ‖ = m ρ * ‖a ρ‖ := by
     rw [high_gaussian_zero_term_norm K hne hX,
-      AnalyticNumberTheory.DirichletLFunction.completed_divisor_eq_orderNat hne, Int.cast_natCast,
-      hm]
+      AnalyticNumberTheory.DirichletL.completed_divisor_eq_orderNat hne, Int.cast_natCast, hm]
   apply sub_nonpos.mpr
   apply Real.le_sqrt_of_sq_le
   simpa only [hz, mul_assoc, Q, hm] using ht
@@ -2109,9 +2108,9 @@ noncomputable def k186PairMangoldt {u v w : ℕ} (a : DirichletCharacter ℂ u)
 
 /-- Sum the three explicit GRH bounds for primitive pair-character prefixes. -/
 noncomputable def k186PairBound (u v w N : ℕ) : ℝ :=
-  AnalyticNumberTheory.DirichletLFunction.characterMangoldtBudget u N +
-    AnalyticNumberTheory.DirichletLFunction.characterMangoldtBudget v N +
-    AnalyticNumberTheory.DirichletLFunction.characterMangoldtBudget w N
+  AnalyticNumberTheory.DirichletL.characterMangoldtBudget u N +
+    AnalyticNumberTheory.DirichletL.characterMangoldtBudget v N +
+    AnalyticNumberTheory.DirichletL.characterMangoldtBudget w N
 
 /-- Under GRH the three primitive, nonprincipal pair characters give a
 two-sided envelope at any checkpoint from 2^24 onward. -/
@@ -2120,12 +2119,9 @@ theorem k186_pair_abs_le_GRH {u v w N : ℕ} [NeZero u] [NeZero v] [NeZero w]
     {b : DirichletCharacter ℂ v} {d : DirichletCharacter ℂ w} (ha : 2 ≤ u ∧ a.IsPrimitive ∧ a ≠ 1)
     (hb : 2 ≤ v ∧ b.IsPrimitive ∧ b ≠ 1) (hd : 2 ≤ w ∧ d.IsPrimitive ∧ d ≠ 1)
     (hN : (2 : ℝ) ^ 24 ≤ N) : |k186PairMangoldt a b d N| ≤ k186PairBound u v w N := by
-  have h₁ :=
-    AnalyticNumberTheory.DirichletLFunction.characterMangoldt_le_budget ha.1 hg ha.2.1 ha.2.2 hN
-  have h₂ :=
-    AnalyticNumberTheory.DirichletLFunction.characterMangoldt_le_budget hb.1 hg hb.2.1 hb.2.2 hN
-  have h₃ :=
-    AnalyticNumberTheory.DirichletLFunction.characterMangoldt_le_budget hd.1 hg hd.2.1 hd.2.2 hN
+  have h₁ := AnalyticNumberTheory.DirichletL.characterMangoldt_le_budget ha.1 hg ha.2.1 ha.2.2 hN
+  have h₂ := AnalyticNumberTheory.DirichletL.characterMangoldt_le_budget hb.1 hg hb.2.1 hb.2.2 hN
+  have h₃ := AnalyticNumberTheory.DirichletL.characterMangoldt_le_budget hd.1 hg hd.2.1 hd.2.2 hN
   unfold k186PairMangoldt k186PairBound
   exact
     (Complex.abs_re_le_norm _).trans
@@ -3957,9 +3953,9 @@ theorem k186_pair_window_bound_eq {n m p q r : ℕ} [Fact p.Prime] [Fact q.Prime
   have hq₀ : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
   have hr₀ : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hr.ne_zero
   simp only [k186PairBound, k186PairWindowBound,
-    AnalyticNumberTheory.DirichletLFunction.characterMangoldt_budget_of_log_le hpq,
-    AnalyticNumberTheory.DirichletLFunction.characterMangoldt_budget_of_log_le hpr,
-    AnalyticNumberTheory.DirichletLFunction.characterMangoldt_budget_of_log_le hqr]
+    AnalyticNumberTheory.DirichletL.characterMangoldt_budget_of_log_le hpq,
+    AnalyticNumberTheory.DirichletL.characterMangoldt_budget_of_log_le hpr,
+    AnalyticNumberTheory.DirichletL.characterMangoldt_budget_of_log_le hqr]
   rw [hprod]
   simp only [Nat.cast_mul, Real.log_mul (mul_ne_zero hp₀ hq₀) hr₀, Real.log_mul hp₀ hq₀,
     Real.log_mul hp₀ hr₀, Real.log_mul hq₀ hr₀]

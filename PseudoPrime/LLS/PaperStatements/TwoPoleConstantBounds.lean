@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.TwoPoleSignedSharpBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.TwoPoleGammaSignedConstant
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.TwoPoleGammaSignedConstant
 
 /-! # Signed Gamma caps in parameterized two-pole witness bounds -/
 
@@ -21,14 +21,13 @@ transfers signed Gamma bounds to oscillating zero sums. -/
 theorem norm_gammaZeroSum_twoPole_bound_GRH {m : ℕ} [NeZero m] (hm : 2 ≤ m)
     {χ : DirichletCharacter ℂ m} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {x : ℝ} (hx : 0 < x) {C : ℝ}
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ ≤ C) (A B : Finset ℕ) :
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ ≤ C) (A B : Finset ℕ) :
     ‖∑' ρ : ℂ, gammaMellinKernel.oscillatingZeroTerm χ x ρ‖ ≤
       Real.log m / 2 + C -
-        (∑ n ∈ A, AnalyticNumberTheory.DirichletLFunction.realPairedEulerTerm χ (5 / 4) n) -
+        (∑ n ∈ A, AnalyticNumberTheory.DirichletL.realPairedEulerTerm χ (5 / 4) n) -
         (3 / 4 : ℝ) *
           (∑ n ∈ B,
-            Real.log n *
-              AnalyticNumberTheory.DirichletLFunction.realPairedEulerTerm χ (11 / 4) n) := by
+            Real.log n * AnalyticNumberTheory.DirichletL.realPairedEulerTerm χ (11 / 4) n) := by
   have hs := MellinKernel.summable_oscillatingZeroTerm gammaMellinKernel hm hGRH hp hne hinv hx
   have hn := norm_tsum_le_tsum_norm hs.norm
   have he (ρ : ℂ) :=
@@ -37,8 +36,8 @@ theorem norm_gammaZeroSum_twoPole_bound_GRH {m : ℕ} [NeZero m] (hm : 2 ≤ m)
   rw [tsum_congr he] at hn
   exact
     hn.trans
-      (AnalyticNumberTheory.DirichletLFunction.gamma_zeroMass_le_twoPole_of_RH hm (hGRH m χ hp) hp
-          hne hinv hC A B).2
+      (AnalyticNumberTheory.DirichletL.gamma_zeroMass_le_twoPole_of_RH hm (hGRH m χ hp) hp hne hinv
+          hC A B).2
 
 /-- For a primitive nonprincipal character of conductor at most the ambient level, bound the
 real smoothed sum using a scalar Gamma cap. Combine the zero-sum norm with the conductor-free
@@ -47,14 +46,13 @@ theorem gamma_primitive_sum_re_le_twoPole_constant {q m : ℕ} [NeZero m] (hq : 
     (hm : 3 ≤ m) (hmq : m ≤ q) {χ : DirichletCharacter ℂ m}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive)
     (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {x : ℝ} (hx : 2 ≤ x) {C : ℝ}
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ ≤ C) (A B : Finset ℕ) :
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ ≤ C) (A B : Finset ℕ) :
     (∑' n : ℕ, gammaMellinKernel.summand χ x n).re ≤
       Real.log m / 2 + C -
-          (∑ n ∈ A, AnalyticNumberTheory.DirichletLFunction.realPairedEulerTerm χ (5 / 4) n) -
+          (∑ n ∈ A, AnalyticNumberTheory.DirichletL.realPairedEulerTerm χ (5 / 4) n) -
           (3 / 4 : ℝ) *
             (∑ n ∈ B,
-              Real.log n *
-                AnalyticNumberTheory.DirichletLFunction.realPairedEulerTerm χ (11 / 4) n) +
+              Real.log n * AnalyticNumberTheory.DirichletL.realPairedEulerTerm χ (11 / 4) n) +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by
   have hz :=

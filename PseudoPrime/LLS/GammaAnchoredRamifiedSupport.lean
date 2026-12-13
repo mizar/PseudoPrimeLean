@@ -6,10 +6,10 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaEulerAnchor160
+public import PseudoPrime.AnalyticNumberTheory.Gamma.EulerAnchor160
 
 public import PseudoPrime.LLS.GammaRamifiedDualParameterBounds
-public import PseudoPrime.Analysis.GammaDyadicAnchorBounds
+public import PseudoPrime.AnalyticNumberTheory.Gamma.DyadicAnchorBounds
 
 /-! # Anchored reciprocal envelopes shrink the signed ramified support -/
 
@@ -27,9 +27,11 @@ noncomputable def gammaAnchoredThetaCutoff (a B θ x : ℝ) : ℝ :=
 Claim: every prime above the anchored cutoff has cost below theta/sqrt(x).
 Use the envelope and the one-power count bound. Role: shrink finite support. -/
 theorem gamma_ramified_cost_lt_anchored_theta {p : ℕ} (hp : 1 < p) {a B θ x : ℝ} (hθ : 1 < θ)
-    (hx : 1 ≤ x) (hEuler : ∀ p : ℝ, 1 < p → a ≤ p → Analysis.gammaPrimeEulerCost p ≤ B / (p - 1))
+    (hx : 1 ≤ x)
+    (hEuler :
+      ∀ p : ℝ, 1 < p → a ≤ p → AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ B / (p - 1))
     (hpbig : gammaAnchoredThetaCutoff a B θ x < p) :
-    Analysis.gammaRamifiedCombinedCost p x < gammaRamifiedThetaParameter θ x := by
+    AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost p x < gammaRamifiedThetaParameter θ x := by
   have hx0 := zero_lt_one.trans_le hx
   have hs := Real.sqrt_pos.mpr hx0
   have hpR : (1 : ℝ) < p := by exact_mod_cast hp
@@ -52,7 +54,8 @@ theorem gamma_ramified_cost_lt_anchored_theta {p : ℕ} (hp : 1 < p) {a B θ x :
   have hr := gamma_ramp_count_le_one_of_square_above hp hx hcut
   have hb := add_lt_add_of_lt_of_le (he.trans_lt hd) (div_le_div_of_nonneg_right hr hs.le)
   have heq : (θ - 1) / Real.sqrt x + 1 / Real.sqrt x = θ / Real.sqrt x := by ring
-  simpa only [Analysis.gammaRamifiedCombinedCost, gammaRamifiedThetaParameter, heq] using hb
+  simpa only [AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost, gammaRamifiedThetaParameter,
+    heq] using hb
 
 end PseudoPrime.LLS
 
@@ -62,7 +65,9 @@ namespace PseudoPrime.LLS
 zero beyond the cutoff. Compare signed and count-based costs.
 Role: remove every unsupported prime from the actual dual sum. -/
 theorem gamma_anchored_signed_excess_eq_zero {p : ℕ} (hp : 1 < p) {a B θ x : ℝ} (hθ : 1 < θ)
-    (hx : 1 ≤ x) (hEuler : ∀ p : ℝ, 1 < p → a ≤ p → Analysis.gammaPrimeEulerCost p ≤ B / (p - 1))
+    (hx : 1 ≤ x)
+    (hEuler :
+      ∀ p : ℝ, 1 < p → a ≤ p → AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ B / (p - 1))
     (hpbig : gammaAnchoredThetaCutoff a B θ x < p) :
     max (gammaRamifiedSignedCombinedCost p x - gammaRamifiedThetaParameter θ x) 0 = 0 := by
   apply max_eq_right
@@ -76,7 +81,8 @@ Claim: its signed excess is bounded by the sum over odd primes through K.
 Use exact tail vanishing and nonnegative summands. Role: reuse compact supports. -/
 theorem gamma_anchored_signed_excess_le_certificate (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime ∧ 3 ≤ p)
     {a B θ x K : ℝ} (hθ : 1 < θ) (hx : 1 ≤ x)
-    (hEuler : ∀ p : ℝ, 1 < p → a ≤ p → Analysis.gammaPrimeEulerCost p ≤ B / (p - 1))
+    (hEuler :
+      ∀ p : ℝ, 1 < p → a ≤ p → AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ B / (p - 1))
     (hcap : gammaAnchoredThetaCutoff a B θ x ≤ K) :
     (∑ p ∈ S,
         Real.log p *

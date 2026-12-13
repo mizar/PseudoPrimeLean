@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.Analysis.GaussianResolventCertificate
+public import PseudoPrime.Analysis.ListSumBounds
 public import PseudoPrime.Analysis.GaussianGammaNormCurvature
 public import PseudoPrime.Analysis.SecondDerivativeInterpolation
 public import PseudoPrime.Analysis.ScaledResolventDerivatives
@@ -20,28 +21,6 @@ of (1+t²)g(t) by 434. The bound applies on the whole real line.
 @[expose] public section
 
 namespace PseudoPrime.Analysis
-
-/-- Differentiate a finite list sum termwise. List induction preserves repeated
-indices and supplies the derivative sums used by the fixed rational certificate. -/
-private theorem hasDerivAt_list_sum {ι : Type} (l : List ι) (f f' : ι → ℝ → ℝ) (t : ℝ)
-    (h : ∀ i ∈ l, HasDerivAt (f i) (f' i t) t) :
-    HasDerivAt (fun x ↦ (l.map (fun i ↦ f i x)).sum) (l.map (fun i ↦ f' i t)).sum t := by
-  induction l with
-  | nil => simpa only [List.map_nil, List.sum_nil] using hasDerivAt_const t (0 : ℝ)
-  | cons i l ih =>
-    have hi := h i (List.mem_cons_self)
-    have hl := ih (fun j hj ↦ h j (List.mem_cons_of_mem i hj))
-    simpa only [List.map_cons, List.sum_cons] using hi.fun_add hl
-
-/-- The absolute value of a list sum is at most the sum of absolute values.
-List induction lets signed resolvent weights contribute only through their magnitudes. -/
-private theorem abs_list_sum_le {ι : Type} (l : List ι) (f : ι → ℝ) :
-    |(l.map f).sum| ≤ (l.map (fun i ↦ |f i|)).sum := by
-  induction l with
-  | nil => norm_num only [List.map_nil, List.sum_nil, abs_zero, le_refl]
-  | cons i l ih =>
-    simp only [List.map_cons, List.sum_cons]
-    exact (abs_add_le (f i) (l.map f).sum).trans (add_le_add_right ih |f i|)
 
 /-- The signed Gaussian resolvent multiplied by 1+t². Scaling exposes a uniform
 curvature bound and preserves the sign of the difference from the Gamma norm. -/

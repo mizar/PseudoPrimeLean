@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 import PseudoPrime.AnalyticNumberTheory.Gamma.GammaNodeRationalCertificate
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorLogDeriv
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorLogDeriv
 public import PseudoPrime.AnalyticNumberTheory.Gamma.RationalResolventApproximation
 public import PseudoPrime.Analysis.SignedFiniteErrorBounds
 public import Mathlib.Tactic.NormNum
@@ -28,7 +28,7 @@ theorem re_logDeriv_Gammaℝ_of_pos {σ : ℝ} (hσ : 0 < σ) :
   have hh : 0 < (((σ : ℂ) / 2).re) := by
     simpa only [← Complex.ofReal_ofNat, ← Complex.ofReal_div, Complex.ofReal_re] using
       (div_pos hσ (by norm_num only : (0 : ℝ) < 2))
-  rw [DirichletLFunction.logDeriv_Gammaℝ_of_half_ne_neg_nat (not_neg_nat_of_re_pos hh)]
+  rw [DirichletL.logDeriv_Gammaℝ_of_half_ne_neg_nat (not_neg_nat_of_re_pos hh)]
   norm_num only [Complex.add_re, Complex.div_re, show (2 : ℂ).re = (2 : ℝ) from rfl,
     show (2 : ℂ).im = (0 : ℝ) from rfl, Complex.normSq_ofNat, mul_zero, add_zero, Complex.neg_re,
     Complex.log_re, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]

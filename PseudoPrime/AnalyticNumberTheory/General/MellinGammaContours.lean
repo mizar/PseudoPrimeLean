@@ -11,7 +11,7 @@ public import PseudoPrime.AnalyticNumberTheory.General.ArchimedeanGammaGrowth
 public import PseudoPrime.AnalyticNumberTheory.General.HorizontalMellinDecay
 public import PseudoPrime.AnalyticNumberTheory.General.MellinVerticalIntegrals
 public import PseudoPrime.AnalyticNumberTheory.General.MellinTestAnalytic
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.BoundaryLimits
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.BoundaryLimits
 
 /-!
 # Mellin-weighted gamma contours
@@ -33,9 +33,8 @@ theorem mellin_archimedeanGamma_finite_contour {d : ℕ} (κ : Fin d → ℂ) (h
     (g : ℝ → ℂ) (hc : HasCompactSupport g) (hg : Continuous g) {z w : ℂ} (hz : 0 < z.re)
     (hre : z.re < w.re) (him : z.im < w.im)
     (hop :
-      ∀ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w,
-        s ∈ RectangleGeometry.rectangleOpenBox z w) :
-    RectangleGeometry.rectangleBoundaryIntegral
+      ∀ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w, s ∈ Rectangles.rectangleOpenBox z w) :
+    Rectangles.rectangleBoundaryIntegral
         (fun s ↦ logDeriv (archimedeanGammaFactor κ) s * mellin (logarithmicTestWeight g) s) z w =
       ∑ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w,
         2 * Real.pi * Complex.I *
@@ -52,8 +51,7 @@ theorem gammaMellin_finite_vertical_difference {d : ℕ} (κ : Fin d → ℂ) (h
     (g : ℝ → ℂ) (hc : HasCompactSupport g) (hg : Continuous g) {z w : ℂ} (hz : 0 < z.re)
     (hre : z.re < w.re) (him : z.im < w.im)
     (hop :
-      ∀ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w,
-        s ∈ RectangleGeometry.rectangleOpenBox z w) :
+      ∀ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w, s ∈ Rectangles.rectangleOpenBox z w) :
     Complex.I *
           (∫ T in z.im..w.im,
             logDeriv (archimedeanGammaFactor κ) ((w.re : ℂ) + T * Complex.I) *
@@ -73,7 +71,7 @@ theorem gammaMellin_finite_vertical_difference {d : ℕ} (κ : Fin d → ℂ) (h
           logDeriv (archimedeanGammaFactor κ) ((σ : ℂ) + w.im * Complex.I) *
             mellin (logarithmicTestWeight g) ((σ : ℂ) + w.im * Complex.I)) := by
   rw [← mellin_archimedeanGamma_finite_contour κ hk g hc hg hz hre him hop]
-  simp only [RectangleGeometry.rectangleBoundaryIntegral, smul_eq_mul]
+  simp only [Rectangles.rectangleBoundaryIntegral, smul_eq_mul]
   ring
 
 /-- For nonnegative-real shifts and a continuous compactly supported test, the
@@ -82,7 +80,7 @@ The gamma pole ledger is empty there. This is the finite residue-free case for L
 theorem archimedeanGamma_mellin_contour_zero {d : ℕ} (κ : Fin d → ℂ) (hk : ∀ j, 0 ≤ (κ j).re)
     (g : ℝ → ℂ) (hc : HasCompactSupport g) (hg : Continuous g) {z w : ℂ} (hz : 0 < z.re)
     (hre : z.re < w.re) (him : z.im < w.im) :
-    RectangleGeometry.rectangleBoundaryIntegral
+    Rectangles.rectangleBoundaryIntegral
         (fun s ↦ logDeriv (archimedeanGammaFactor κ) s * mellin (logarithmicTestWeight g) s) z w =
       0 := by
   exact
@@ -132,7 +130,7 @@ theorem gammaMellin_vertical_eq_of_nonneg {d : ℕ} (κ : Fin d → ℂ) (hk : �
     logDeriv (archimedeanGammaFactor κ) s * mellin (logarithmicTestWeight g) s
   have hz :
     ∀ n,
-      RectangleGeometry.rectangleBoundaryIntegral f ((a : ℂ) + B n * Complex.I)
+      Rectangles.rectangleBoundaryIntegral f ((a : ℂ) + B n * Complex.I)
           ((b : ℂ) + U n * Complex.I) =
         0 := by
     intro n
@@ -147,11 +145,11 @@ theorem gammaMellin_vertical_eq_of_nonneg {d : ℕ} (κ : Fin d → ℂ) (hk : �
   have hbdy :
     Filter.Tendsto
       (fun n ↦
-        RectangleGeometry.rectangleBoundaryIntegral f ((a : ℂ) + B n * Complex.I)
+        Rectangles.rectangleBoundaryIntegral f ((a : ℂ) + B n * Complex.I)
           ((b : ℂ) + U n * Complex.I))
       Filter.atTop (nhds 0) :=
     Filter.Tendsto.congr (fun n ↦ (hz n).symm) tendsto_const_nhds
-  have hv := RectangleGeometry.tendsto_vertical_sub_of_boundary f a b U B 0 hupper hlower hbdy
+  have hv := Rectangles.tendsto_vertical_sub_of_boundary f a b U B 0 hupper hlower hbdy
   have hi :=
     ((MeasureTheory.intervalIntegral_tendsto_integral hib hB hU).const_mul Complex.I).sub
       ((MeasureTheory.intervalIntegral_tendsto_integral hia hB hU).const_mul Complex.I)

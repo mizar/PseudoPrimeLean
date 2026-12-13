@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineFormulaLimits
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSignedGammaTail
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.SmoothExplicitFormula
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.SmoothExplicitFormula
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineFormulaLimits
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineMellinLimits
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplinePairArithmetic
@@ -59,8 +59,8 @@ theorem spline_dirichlet_explicit_formula {q : ℕ} [NeZero q] (hq : 2 ≤ q)
         (1 / (2 * Real.pi) : ℝ) • AnalyticNumberTheory.RiemannXi.zetaGammaPair (g n) (1 / 2) := by
     rw [dirichlet_mellin_zeros_eq_all]
     exact
-      AnalyticNumberTheory.DirichletLFunction.dirichlet_smooth_explicit_formula hq hEven hp hne hinv
-        (g n) (fun x ↦ congrArg Complex.ofReal (spline_smooth_even he n x))
+      AnalyticNumberTheory.DirichletL.dirichlet_smooth_explicit_formula hq hEven hp hne hinv (g n)
+        (fun x ↦ congrArg Complex.ofReal (spline_smooth_even he n x))
         ((spline_smooth_compact hsupp n).comp_left Complex.ofReal_zero)
         (Complex.ofRealCLM.contDiff.comp (spline_smooth_contDiff hi n))
   have hl :=
@@ -84,7 +84,7 @@ theorem spline_dirichlet_zero_fourier {q : ℕ} [NeZero q] {χ : DirichletCharac
     (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ) (hp : χ.IsPrimitive)
     (hinv : χ⁻¹ ≠ 1) {f : ℝ → ℝ} (he : Function.Even f) :
     splineDirichletMellinZeros χ f =
-      ((∑' ρ : AnalyticNumberTheory.DirichletLFunction.CompletedZero χ,
+      ((∑' ρ : AnalyticNumberTheory.DirichletL.CompletedZero χ,
             (analyticOrderNatAt χ.completedLFunction (ρ : ℂ) : ℝ) *
               (splineAngularFourier f (ρ : ℂ).im).re :
           ℝ) :
@@ -93,8 +93,7 @@ theorem spline_dirichlet_zero_fourier {q : ℕ} [NeZero q] {χ : DirichletCharac
   rw [Complex.ofReal_tsum]
   apply tsum_congr
   intro ρ
-  have hr :=
-    AnalyticNumberTheory.DirichletLFunction.completed_zero_re_eq_half_of_RH hRH hp hinv ρ.property
+  have hr := AnalyticNumberTheory.DirichletL.completed_zero_re_eq_half_of_RH hRH hp hinv ρ.property
   have hCoord : ((ρ : ℂ)) = ((1 / 2 : ℝ) : ℂ) + Complex.I * (ρ : ℂ).im := by
     apply Complex.ext
     · simp only [hr, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,

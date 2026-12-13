@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleTripleMass
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaPrincipalEulerBudget
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaPrincipalEulerBudget
 
 /-! # Gamma estimates at the refined sixth-pole point -/
 
@@ -36,7 +36,7 @@ sign. This is the zeroth-order term of the refined Gamma correction. -/
 theorem refined_gamma_even_point_lt {q : ℕ} {χ : DirichletCharacter ℂ q} (he : χ.Even) :
     (logDeriv χ.gammaFactor (((1 / 2 : ℝ) + 27 / 25 : ℝ) : ℂ)).re < -(943 / 1000 : ℝ) := by
   have h :=
-    AnalyticNumberTheory.DirichletLFunction.re_gammaFactor_even he (σ := (1 / 2 : ℝ) + 27 / 25)
+    AnalyticNumberTheory.DirichletL.re_gammaFactor_even he (σ := (1 / 2 : ℝ) + 27 / 25)
       (by norm_num only)
   have hc : (((1 / 2 : ℝ) + 27 / 25) / 2 : ℝ) = 79 / 100 := by norm_num only
   rw [hc] at h

@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaEulerAnchoredBounds
+public import PseudoPrime.AnalyticNumberTheory.Gamma.EulerAnchoredBounds
 
 public import PseudoPrime.LLS.GammaSignedReciprocalBounds
 
@@ -33,7 +33,7 @@ theorem gamma_ramified_signed_excess_eq_zero_of_anchor20 {p : ℕ} (hp : 1 < p) 
   have hpp : (71 / 25 : ℝ) * Real.sqrt x < p := by linarith only [hbig]
   have hs := (sq_lt_sq₀ (mul_nonneg (by norm_num only) ht0.le) (zero_lt_one.trans hpR).le).mpr hpp
   have hcut : (99 / 40 : ℝ) * x < (p : ℝ) ^ 2 := by nlinarith only [hs, Real.sq_sqrt hx0.le, hx]
-  have he := Analysis.gamma_prime_euler_cost_le_of_twenty_le hp20
+  have he := AnalyticNumberTheory.Gamma.gamma_prime_euler_cost_le_of_twenty_le hp20
   have hc :=
     gamma_ramp_count_le_one_of_square_above hp (show (1 : ℝ) ≤ x by linarith only [hx]) hcut
   have hd : (71 / 100 : ℝ) / ((p : ℝ) - 1) < 1 / (4 * Real.sqrt x) := by
@@ -44,8 +44,10 @@ theorem gamma_ramified_signed_excess_eq_zero_of_anchor20 {p : ℕ} (hp : 1 < p) 
     rw [← div_div (1 : ℝ) 4 (Real.sqrt x), ← add_div]
     norm_num only
     rw [div_div]
-  have hh : Analysis.gammaRamifiedCombinedCost p x < gammaRamifiedDualParameter x := by
-    simpa only [Analysis.gammaRamifiedCombinedCost, gammaRamifiedDualParameter, heq] using hb
+  have hh :
+    AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost p x < gammaRamifiedDualParameter x := by
+    simpa only [AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost, gammaRamifiedDualParameter,
+      heq] using hb
   exact max_eq_right (sub_nonpos.mpr ((gamma_ramified_signed_cost_le_combined hp hx0).trans hh.le))
 
 end PseudoPrime.LLS

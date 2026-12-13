@@ -988,12 +988,6 @@ theorem thirty_two_mul_le_exp_gap_401_over_billion {z : ℝ} (hz : 53000000 ≤ 
     _ ≤ Real.exp x0 * Real.exp (x - x0) := by simpa only [add_comm] using hright
     _ = Real.exp x := hexp.symm
 
-/-- The earlier 20-billion form is retained as a direct corollary of the
-stronger 2-billion exponential absorption bound. -/
-theorem mul_32_le_exp_gap_1000000_of_ge_20000000000 {z : ℝ} (hz : 20000000000 ≤ z) :
-    32 * z ≤ Real.exp (z * (1 / 1000000 : ℝ)) :=
-  thirty_two_mul_le_exp_gap_million_of_two_billion (le_trans (by norm_num only) hz)
-
 /-- The prime-count and product-size budgets at scale 74/40 supply a smooth
 cutoff with MR exponent 1850004/1000000 and product coefficient 999997/1000000. -/
 theorem explicit_smooth_scale_74_40_gap {L : ℝ} (hL : 10 ^ 20 ≤ L) (hz : 10 ^ 11 ≤ Real.log L) :

@@ -6,9 +6,9 @@ Authors: Mizar
 
 module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186SecondPole
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PoissonZeroSum
+import PseudoPrime.AnalyticNumberTheory.DirichletL.PoissonZeroSum
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedVariableGapBounds
+import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedVariableGapBounds
 
 /-! # Completed logarithmic derivatives at a K186 second-harmonic pole -/
 
@@ -29,8 +29,8 @@ private theorem k186_logDeriv_continuous {q : ℕ} [NeZero q] {χ : DirichletCha
   have hF := (DirichletCharacter.differentiable_completedLFunction hne).analyticAt s
   have hF₀ : χ.completedLFunction s ≠ 0 := fun h ↦
     hs.ne'
-      (AnalyticNumberTheory.DirichletLFunction.completed_zero_re_eq_half_of_RH hRH hp
-        (inv_ne_one.mpr hne) h)
+      (AnalyticNumberTheory.DirichletL.completed_zero_re_eq_half_of_RH hRH hp (inv_ne_one.mpr hne)
+        h)
   have hl : ContinuousAt (logDeriv χ.completedLFunction) s := by
     unfold logDeriv
     exact (hF.deriv.div hF hF₀).continuousAt
@@ -87,7 +87,7 @@ uniformly over nonprincipal characters, by the right-half-plane Euler and Gamma 
 private theorem anchor_logDeriv_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hne : χ ≠ 1) :
     ‖logDeriv χ.completedLFunction (((3 / 2 : ℝ) : ℂ))‖ ≤ 20 := by
   have h :=
-    AnalyticNumberTheory.DirichletLFunction.completedLogDeriv_right_gap_log hne (σ := 3 / 2)
+    AnalyticNumberTheory.DirichletL.completedLogDeriv_right_gap_log hne (σ := 3 / 2)
       (by norm_num only) (by norm_num only) 0
   simp only [Complex.ofReal_zero, mul_zero, add_zero, abs_zero] at h
   have hl := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 4 by norm_num only)
@@ -118,10 +118,9 @@ private theorem re_conductor_logDeriv_lower :
   have hinv := inv_ne_one.mpr hne
   have hsum (u : ℂ) (hu' : 1 / 2 < u.re) :
     (∑' ρ : ℂ, P u ρ) = (logDeriv χ.completedLFunction u).re + Real.log q / 2 :=
-    AnalyticNumberTheory.DirichletLFunction.completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv
-      hu'
+    AnalyticNumberTheory.DirichletL.completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv hu'
   have hS (u : ℂ) (hu' : 1 / 2 < u.re) : Summable (P u) :=
-    AnalyticNumberTheory.DirichletLFunction.summable_completed_poisson_terms hq hRH hp hne hinv hu'
+    AnalyticNumberTheory.DirichletL.summable_completed_poisson_terms hq hRH hp hne hinv hu'
   have hcomp : (1 / 9 : ℝ) * (∑' ρ, P t ρ) ≤ ∑' ρ, P s ρ := by
     rw [← tsum_mul_left]
     refine ((hS t htHalf).mul_left _).tsum_le_tsum (fun ρ ↦ ?_) (hS s hhalf)
@@ -129,12 +128,10 @@ private theorem re_conductor_logDeriv_lower :
     · simp only [P, D, hD, Int.cast_zero, zero_mul, mul_zero, le_refl]
     · have hd : 0 ≤ D ρ := by
         dsimp only [D]
-        rw [AnalyticNumberTheory.DirichletLFunction.completed_divisor_eq_orderNat hne,
-          Int.cast_natCast]
+        rw [AnalyticNumberTheory.DirichletL.completed_divisor_eq_orderNat hne, Int.cast_natCast]
         exact Nat.cast_nonneg _
-      have hz := AnalyticNumberTheory.DirichletLFunction.completed_zero_of_divisor_ne_zero hne hD
-      have hre :=
-        AnalyticNumberTheory.DirichletLFunction.completed_zero_re_eq_half_of_RH hRH hp hinv hz
+      have hz := AnalyticNumberTheory.DirichletL.completed_zero_of_divisor_ne_zero hne hD
+      have hre := AnalyticNumberTheory.DirichletL.completed_zero_re_eq_half_of_RH hRH hp hinv hz
       calc
         _ = D ρ * ((1 / 9) * (1 / Complex.normSq (t - ρ))) := by
           simp only [P, t, Complex.ofReal_re, (show (3 / 2 : ℝ) - 1 / 2 = 1 by norm_num only)]
@@ -200,20 +197,18 @@ private theorem completed_logDeriv_rect_le {q : ℕ} [NeZero q] {χ : DirichletC
   have hs' : 1 / 2 < s.re := by linarith only [hs]
   have ht' : 1 / 2 < t.re := by norm_num only [t, Complex.ofReal_re]
   have hP : Summable P :=
-    AnalyticNumberTheory.DirichletLFunction.summable_completed_poisson_terms hq hRH hp hne hinv ht'
+    AnalyticNumberTheory.DirichletL.summable_completed_poisson_terms hq hRH hp hne hinv ht'
   have hsum : (∑' ρ, P ρ) = (logDeriv χ.completedLFunction t).re + Real.log q / 2 :=
-    AnalyticNumberTheory.DirichletLFunction.completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv
-      ht'
+    AnalyticNumberTheory.DirichletL.completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv ht'
   have hterm (ρ : ℂ) : ‖f ρ‖ ≤ 14 * P ρ := by
     by_cases hD : D ρ = 0
     · simp only [f, P, hD, Int.cast_zero, zero_mul, norm_zero, mul_zero, le_refl]
     have hρ :=
-      AnalyticNumberTheory.DirichletLFunction.completed_zero_re_eq_half_of_RH hRH hp hinv
-        (AnalyticNumberTheory.DirichletLFunction.completed_zero_of_divisor_ne_zero hne hD)
+      AnalyticNumberTheory.DirichletL.completed_zero_re_eq_half_of_RH hRH hp hinv
+        (AnalyticNumberTheory.DirichletL.completed_zero_of_divisor_ne_zero hne hD)
     have hm : 0 ≤ (D ρ : ℝ) := by
       dsimp only [D]
-      rw [AnalyticNumberTheory.DirichletLFunction.completed_divisor_eq_orderNat hne,
-        Int.cast_natCast]
+      rw [AnalyticNumberTheory.DirichletL.completed_divisor_eq_orderNat hne, Int.cast_natCast]
       exact Nat.cast_nonneg _
     dsimp only [f, P]
     rw [norm_mul, Complex.norm_intCast, abs_of_nonneg hm]
@@ -228,8 +223,8 @@ private theorem completed_logDeriv_rect_le {q : ℕ} [NeZero q] {χ : DirichletC
   have hdiff :
     ‖logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction t‖ ≤
       14 * (20 + Real.log q / 2) := by
-    rw [AnalyticNumberTheory.DirichletLFunction.completedLogDeriv_resolvent_eq_RH hq hRH hp hne hinv
-        hs' ht']
+    rw [AnalyticNumberTheory.DirichletL.completedLogDeriv_resolvent_eq_RH hq hRH hp hne hinv hs'
+        ht']
     refine (norm_tsum_le_tsum_norm hf).trans ((hf.tsum_le_tsum hterm (hP.mul_left 14)).trans ?_)
     rw [tsum_mul_left, hsum]
     linarith only [(Complex.re_le_norm (logDeriv χ.completedLFunction t)).trans hbase]

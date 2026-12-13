@@ -9,7 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineSmoothing
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineSmoothing
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineSignedFourier
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedZeroDeriv
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedZeroDeriv
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CenteredHadamard
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -113,7 +113,7 @@ theorem spline_weighted_critical_mellin_tendsto {ι : Type*} (γ w : ι → ℝ)
 /-- The completed Dirichlet zero sum for a real Mellin test. -/
 noncomputable def splineDirichletMellinZeros {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (f : ℝ → ℝ) : ℂ :=
-  ∑' ρ : AnalyticNumberTheory.DirichletLFunction.CompletedZero χ,
+  ∑' ρ : AnalyticNumberTheory.DirichletL.CompletedZero χ,
     (analyticOrderNatAt χ.completedLFunction (ρ : ℂ) : ℂ) *
       mellin (AnalyticNumberTheory.General.logarithmicTestWeight (fun x ↦ (f x : ℂ))) ρ
 
@@ -126,14 +126,14 @@ theorem spline_dirichlet_zero_tendsto {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : 
     (hC : ∀ x, |f x| ≤ C) (hK : ∀ t, ‖splineAngularFourier f t‖ ≤ K / (1 / 4 + t ^ 2)) :
     Filter.Tendsto (fun n : ℕ ↦ splineDirichletMellinZeros χ (splineSmooth f n)) Filter.atTop
       (nhds (splineDirichletMellinZeros χ f)) := by
-  let Z := AnalyticNumberTheory.DirichletLFunction.CompletedZero χ
+  let Z := AnalyticNumberTheory.DirichletL.CompletedZero χ
   let γ (ρ : Z) := (ρ : ℂ).im
   let w (ρ : Z) : ℝ := analyticOrderNatAt χ.completedLFunction (ρ : ℂ)
   have hr (ρ : Z) : (ρ : ℂ).re = 1 / 2 :=
-    AnalyticNumberTheory.DirichletLFunction.completed_zero_re_eq_half_of_RH hRH hp hinv ρ.property
+    AnalyticNumberTheory.DirichletL.completed_zero_re_eq_half_of_RH hRH hp hinv ρ.property
   have hs : Summable (fun ρ : Z ↦ w ρ / (1 / 4 + (γ ρ) ^ 2)) := by
     refine
-      (AnalyticNumberTheory.DirichletLFunction.summable_zero_invSquare_RH hq hRH hp hne hinv
+      (AnalyticNumberTheory.DirichletL.summable_zero_invSquare_RH hq hRH hp hne hinv
             (show (1 : ℝ) ≤ 1 from le_rfl)).congr
         ?_
     intro ρ

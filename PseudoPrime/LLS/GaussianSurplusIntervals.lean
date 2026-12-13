@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.Analysis.FiniteSignedEulerIntervals
-public import PseudoPrime.Analysis.GaussianGammaWeightComparison
+public import PseudoPrime.AnalyticNumberTheory.Gamma.GaussianGammaWeightComparison
 
 /-! # Integer power intervals for the finite Gaussian surplus -/
 
@@ -32,9 +32,9 @@ Expand both finite lists and use exact coefficient arithmetic. -/
 theorem gaussianSurplus_euler_eq (m : ℝ) :
     Analysis.finiteSignedEulerWeight gaussianSurplusCoefficients m =
       Analysis.gaussianResolventEulerWeight m -
-        (17 / 20 : ℝ) * Analysis.gammaResolventEulerWeight m := by
+        (17 / 20 : ℝ) * AnalyticNumberTheory.Gamma.gammaResolventEulerWeight m := by
   norm_num only [Analysis.finiteSignedEulerWeight, gaussianSurplusCoefficients,
-    Analysis.gaussianResolventEulerWeight, Analysis.gammaResolventEulerWeight,
+    Analysis.gaussianResolventEulerWeight, AnalyticNumberTheory.Gamma.gammaResolventEulerWeight,
     Analysis.gaussianResolventCoefficients, AnalyticNumberTheory.Gamma.gammaResolventCoefficients,
     List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Rat.cast_div, Rat.cast_ofNat,
     Rat.cast_neg]

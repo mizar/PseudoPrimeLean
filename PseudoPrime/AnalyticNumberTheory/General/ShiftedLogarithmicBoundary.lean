@@ -9,7 +9,7 @@ module
 public import PseudoPrime.AnalyticNumberTheory.General.ShiftedLogarithmicResidues
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.VerticalLimits
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.VerticalLimits
 
 /-!
 # Horizontal bounds and limits for shifted logarithmic Perron kernels.

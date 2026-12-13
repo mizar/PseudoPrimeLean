@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.Analysis.SmallSubgroupLogarithmicBudget
-public import PseudoPrime.NumberTheory.PrimeCountPowerLower
+public import PseudoPrime.Analysis.EventualPowerComparison
 
 /-! # Logarithmic budgets for smooth products at the Heilbronn cutoff -/
 
@@ -68,10 +68,10 @@ theorem eventually_cutoff_le_prime_mul_floor_power :
         ∀ k : ℕ, k ^ 15 ≤ 32768 * p ^ 28 → 256 * k ≤ p * Nat.floor ((p : ℝ) ^ (217 / 250 : ℝ)))
       Filter.atTop := by
   have h₁ :=
-    NumberTheory.eventually_const_mul_rpow_le_rpow (C := 512) (b := (13 / 15 : ℝ)) (A :=
-      (1301 / 1500 : ℝ)) (by norm_num only)
+    eventually_const_mul_rpow_le_rpow (C := 512) (b := (13 / 15 : ℝ)) (A := (1301 / 1500 : ℝ))
+      (by norm_num only)
   have h₂ :=
-    NumberTheory.eventually_rpow_le_nat_floor_rpow (b := (1301 / 1500 : ℝ)) (A := (217 / 250 : ℝ))
+    eventually_rpow_le_nat_floor_rpow (b := (1301 / 1500 : ℝ)) (A := (217 / 250 : ℝ))
       (by norm_num only) (by norm_num only)
   filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually h₁,
     (tendsto_natCast_atTop_atTop (R := ℝ)).eventually h₂, Filter.eventually_gt_atTop (0 : ℕ)] with p

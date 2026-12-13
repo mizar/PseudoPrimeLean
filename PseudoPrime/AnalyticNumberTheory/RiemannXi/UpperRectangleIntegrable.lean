@@ -33,7 +33,7 @@ and top are zero-free by RH and the good-height hypothesis, while the two
 vertical lines lie outside the critical strip. -/
 theorem upper_rectangle_logDeriv_integrable (hRH : RiemannHypothesis) {t : ℝ}
     (hgood : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 ≤ ρ.re → ρ.im ≠ t) :
-    RectangleGeometry.RectangleBoundaryIntegrable (logDeriv riemannXi) ((-(1 / 2 : ℝ) : ℝ) : ℂ)
+    Rectangles.RectangleBoundaryIntegrable (logDeriv riemannXi) ((-(1 / 2 : ℝ) : ℝ) : ℂ)
       (((3 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) := by
   have hb :=
     logDeriv_integrable_line (fun x : ℝ ↦ (x : ℂ)) Complex.continuous_ofReal
@@ -98,7 +98,7 @@ right-half top-edge imaginary integral. Edge integrability permits taking
 real and imaginary parts and splitting the upper integral at `1/2`. -/
 theorem upper_rectangle_logDeriv_im (hRH : RiemannHypothesis) {t : ℝ}
     (hgood : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 ≤ ρ.re → ρ.im ≠ t) :
-    (RectangleGeometry.rectangleBoundaryIntegral (logDeriv riemannXi) ((-(1 / 2 : ℝ) : ℝ) : ℂ)
+    (Rectangles.rectangleBoundaryIntegral (logDeriv riemannXi) ((-(1 / 2 : ℝ) : ℝ) : ℂ)
           (((3 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).im =
       2 *
         ((∫ y in (0 : ℝ)..t, (logDeriv riemannXi (((3 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)).re) -
@@ -135,7 +135,7 @@ theorem upper_rectangle_logDeriv_im (hRH : RiemannHypothesis) {t : ℝ}
     intervalIntegral.integral_add_adjacent_intervals (htop.mono_set hs1) (htop.mono_set hs2)
   have href := logDeriv_upper_horizontal_reflect t
   have hv := logDeriv_upper_vertical_reflect t
-  unfold RectangleGeometry.rectangleBoundaryIntegral
+  unfold Rectangles.rectangleBoundaryIntegral
   simp only [Complex.ofReal_re, Complex.ofReal_im, Complex.add_re, Complex.add_im, Complex.mul_re,
     Complex.mul_im, Complex.I_re, Complex.I_im, mul_zero, sub_zero, add_zero, mul_one, zero_add,
     Complex.ofReal_zero, zero_mul, smul_eq_mul, Complex.sub_im, Complex.add_im]

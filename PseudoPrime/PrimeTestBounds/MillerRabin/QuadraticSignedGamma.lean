@@ -6,9 +6,10 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.AnalyticNumberTheory.Gamma.SignedEulerSeries
 public import PseudoPrime.LLS.PaperStatements.GammaReflectedResolventComparison
 public import PseudoPrime.AnalyticNumberTheory.Gamma.EvenResolventCertificate
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaSignedEulerIdentity
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaSignedEulerIdentity
 public import Mathlib.Tactic.LinearCombination
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleEuler
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleMain
@@ -38,7 +39,7 @@ theorem even_gamma_sum_signed_le {m : ℕ} [NeZero m] (hm : 20000 ≤ m) (χ : D
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 2 ≤ x) :
     (∑' k : ℕ, LLS.PaperStatements.gammaMellinKernel.summand χ x k).re ≤
       (11783423 / 25000000 : ℝ) * Real.log m - 159 / 100 +
-        (∑' k : ℕ, -(χ k).re * Analysis.gammaResolventMangoldtWeight k) +
+        (∑' k : ℕ, -(χ k).re * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         ((7 / 6 : ℝ) * Real.log m + 4) / Real.sqrt x +
         (35 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
         1 / (x * Real.sqrt x) := by
@@ -48,7 +49,7 @@ theorem even_gamma_sum_signed_le {m : ℕ} [NeZero m] (hm : 20000 ≤ m) (χ : D
     LLS.PaperStatements.gamma_sum_le_reflected_resolvent hm hm3 (le_refl m) hGRH hp hne
       (inv_ne_one.mpr hne) hx
   have hmass :=
-    AnalyticNumberTheory.DirichletLFunction.gammaMass_eq_signedEuler_RH hm2 (hGRH m χ hp) hp hne
+    AnalyticNumberTheory.DirichletL.gammaMass_eq_signedEuler_RH hm2 (hGRH m χ hp) hp hne
       (inv_ne_one.mpr hne)
   have hcost := even_gamma_cost_le χ he
   change
@@ -74,9 +75,9 @@ theorem three_even_gamma_signed_le {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r
         (∑' k : ℕ, LLS.PaperStatements.gammaMellinKernel.summand b x k).re +
         (∑' k : ℕ, LLS.PaperStatements.gammaMellinKernel.summand c x k).re ≤
       2 * (11783423 / 25000000 : ℝ) * L - 477 / 100 +
-        ((∑' k : ℕ, -(a k).re * Analysis.gammaResolventMangoldtWeight k) +
-          (∑' k : ℕ, -(b k).re * Analysis.gammaResolventMangoldtWeight k) +
-          (∑' k : ℕ, -(c k).re * Analysis.gammaResolventMangoldtWeight k)) +
+        ((∑' k : ℕ, -(a k).re * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
+          (∑' k : ℕ, -(b k).re * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
+          (∑' k : ℕ, -(c k).re * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)) +
         ((7 / 3 : ℝ) * L + 12) / Real.sqrt x +
         (105 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
         3 / (x * Real.sqrt x) := by
@@ -103,21 +104,21 @@ theorem three_even_gamma_coupled_le {p q r : ℕ} [NeZero p] [NeZero q] [NeZero 
         (∑' k : ℕ, LLS.PaperStatements.gammaMellinKernel.summand b x k).re +
         (∑' k : ℕ, LLS.PaperStatements.gammaMellinKernel.summand c x k).re ≤
       2 * (11783423 / 25000000 : ℝ) * L - 477 / 100 +
-        ((∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-          4 * ∑ k ∈ s, Analysis.gammaResolventMangoldtWeight k) +
+        ((∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+          4 * ∑ k ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         ((7 / 3 : ℝ) * L + 12) / Real.sqrt x +
         (105 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
         3 / (x * Real.sqrt x) := by
   have hu :=
     three_even_gamma_signed_le a b c hp hq hr ha hb hc hna hnb hnc hea heb hec hGRH hx hlogs
   have hsA :=
-    Analysis.summable_gamma_signed_euler (fun k ↦ (a k).re)
+    AnalyticNumberTheory.Gamma.summable_gamma_signed_euler (fun k ↦ (a k).re)
       (fun k ↦ (Complex.abs_re_le_norm (a k)).trans (a.norm_le_one k))
   have hsB :=
-    Analysis.summable_gamma_signed_euler (fun k ↦ (b k).re)
+    AnalyticNumberTheory.Gamma.summable_gamma_signed_euler (fun k ↦ (b k).re)
       (fun k ↦ (Complex.abs_re_le_norm (b k)).trans (b.norm_le_one k))
   have hsC :=
-    Analysis.summable_gamma_signed_euler (fun k ↦ (c k).re)
+    AnalyticNumberTheory.Gamma.summable_gamma_signed_euler (fun k ↦ (c k).re)
       (fun k ↦ (Complex.abs_re_le_norm (c k)).trans (c.norm_le_one k))
   have hE := gamma_three_prime_one_prefix_le a b c s hS ht hA hB hC
   rw [(hsA.add hsB).tsum_add hsC, hsA.tsum_add hsB] at hE
@@ -143,8 +144,8 @@ theorem three_even_gamma_gap_le {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
       (∑' k : ℕ, Real.exp (-(k : ℝ) / x) * ArithmeticFunction.vonMangoldt k / Real.sqrt x) +
             2 * (11783423 / 25000000 : ℝ) * L -
           477 / 100 +
-        ((∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-          4 * ∑ k ∈ s, Analysis.gammaResolventMangoldtWeight k) +
+        ((∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+          4 * ∑ k ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         ((7 / 3 : ℝ) * L + 12) / Real.sqrt x +
         (105 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
         3 / (x * Real.sqrt x) := by

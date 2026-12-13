@@ -37,7 +37,7 @@ public theorem larsen_bv_exception_eventually :
     ∀ᶠ X : ℝ in Filter.atTop,
       let T := larsenPageCutoff X
       let σ := 1 - (1 / 65536 : ℝ) / Real.log T
-      let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T σ
+      let E := LogFreeDensity.exceptionalConductorsAtHeight T T σ
       2 ≤ T ∧
         ∀ P S : Finset ℕ,
           (∀ p ∈ P, p.Prime) →
@@ -76,8 +76,8 @@ public theorem larsen_bv_zero_re_lt {X : ℝ} {m : ℕ} (hT : 2 ≤ larsenPageCu
     (havoid :
       ∀
         e ∈
-          DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight (larsenPageCutoff X)
-            (larsenPageCutoff X) (1 - (1 / 65536 : ℝ) / Real.log (larsenPageCutoff X)),
+          LogFreeDensity.exceptionalConductorsAtHeight (larsenPageCutoff X) (larsenPageCutoff X)
+            (1 - (1 / 65536 : ℝ) / Real.log (larsenPageCutoff X)),
         ¬e ∣ m)
     {q : Fin (larsenPageCutoff X)} {χ : DirichletCharacter ℂ (q.val + 1)} (hp : χ.IsPrimitive)
     (hn : χ ≠ 1) (hd : q.val + 1 ∣ m) {ρ : ℂ} (hz : χ.completedLFunction ρ = 0)
@@ -91,8 +91,7 @@ public theorem larsen_bv_zero_re_lt {X : ℝ} {m : ℕ} (hT : 2 ≤ larsenPageCu
       (div_le_div_of_nonneg_left (by norm_num only : (0 : ℝ) ≤ 1 / 65536) (Real.log_pos ht) hlog) 1
   exact
     lt_of_not_ge fun hre ↦
-      havoid _
-        (DirichletLFunction.LogFreeDensity.mem_exceptional_at_height hp hn hz (hs.trans hre) hh) hd
+      havoid _ (LogFreeDensity.mem_exceptional_at_height hp hn hz (hs.trans hre) hh) hd
 
 /-- At `X > 1`, express the power at the edge of the zero-free strip as
 `X` times the exponential saving in the square root of its logarithm. -/
@@ -117,8 +116,8 @@ public theorem larsen_bv_zero_power_le {X y : ℝ} {m : ℕ} (hX : 1 ≤ Real.lo
     (havoid :
       ∀
         e ∈
-          DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight (larsenPageCutoff X)
-            (larsenPageCutoff X) (1 - (1 / 65536 : ℝ) / Real.log (larsenPageCutoff X)),
+          LogFreeDensity.exceptionalConductorsAtHeight (larsenPageCutoff X) (larsenPageCutoff X)
+            (1 - (1 / 65536 : ℝ) / Real.log (larsenPageCutoff X)),
         ¬e ∣ m)
     {q : Fin (larsenPageCutoff X)} {χ : DirichletCharacter ℂ (q.val + 1)} (hp : χ.IsPrimitive)
     (hn : χ ≠ 1) (hd : q.val + 1 ∣ m) {ρ : ℂ} (hz : χ.completedLFunction ρ = 0)

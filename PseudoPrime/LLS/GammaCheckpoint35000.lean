@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaEulerGridRatios
+public import PseudoPrime.Analysis.SequentialNodeLookup
 public import PseudoPrime.LLS.RiemannOneSidedLogCap
 public import PseudoPrime.LLS.GammaSmallCheckpointBounds
 
@@ -29,13 +29,15 @@ def checkpoint35000Ratios (a : ℚ) : ℚ × ℚ :=
 /-- Claim: all ten power intervals at cutoff 35000 pass the common ratio checker.
 Proof: exact twentieth-power kernel arithmetic. Role: certify the numerical node input. -/
 theorem checkpoint35000_node_check :
-    Analysis.gammaFiniteEulerRatioCheck 35000 checkpoint35000Ratios = true := by decide +kernel
+    AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck 35000 checkpoint35000Ratios = true := by
+  decide +kernel
 
 /-- Claim: the rational Euler weight, signed slope and main tail satisfy three caps.
 Proof: signed endpoint selection and kernel rational arithmetic.
 Role: retain both negative products in the analytic boundary estimate. -/
 theorem checkpoint35000_scalar_checks :
-    (9797 / 1000000000 : ℚ) ≤ Analysis.gammaFiniteEulerLower checkpoint35000Ratios ∧
+    (9797 / 1000000000 : ℚ) ≤
+        AnalyticNumberTheory.Gamma.gammaFiniteEulerLower checkpoint35000Ratios ∧
       gammaFiniteWeightedUpper gammaSlopeRationalCoefficient checkpoint35000Ratios ≤
         (-10375 / 1000000000 : ℚ) ∧
       gammaFiniteWeightedUpper (gammaTailRationalCoefficient 35000) checkpoint35000Ratios ≤
@@ -71,8 +73,9 @@ theorem checkpoint35000_smoothed33800_upper (hRH : RiemannHypothesis) :
 Proof: transfer the rational node lower bound to the real weight.
 Role: supply the first nonnegative factor in the boundary comparison. -/
 theorem checkpoint35000_weight_lower :
-    (9797 / 1000000000 : ℝ) ≤ Analysis.gammaResolventEulerWeight 35000 := by
-  have h := (Analysis.gamma_finite_ratio_check_euler_bounds checkpoint35000_node_check).1
+    (9797 / 1000000000 : ℝ) ≤ AnalyticNumberTheory.Gamma.gammaResolventEulerWeight 35000 := by
+  have h :=
+    (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_euler_bounds checkpoint35000_node_check).1
   have hc := (Rat.cast_le (K := ℝ)).mpr checkpoint35000_scalar_checks.1
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h hc
   linarith only [hc, h]
@@ -154,7 +157,9 @@ theorem checkpoint35000_error_upper : gammaEulerTailErrorBudget 35000 ≤ (1 / 2
   have h :=
     gammaEulerTailErrorBudget_le_envelope (by norm_num only : (1 : ℝ) ≤ 35000) hr hlog
       (fun a ↦ ((checkpoint35000Ratios a).2 : ℝ))
-      (fun ab hab ↦ (Analysis.gamma_finite_ratio_check_sound checkpoint35000_node_check ab hab).2)
+      (fun ab hab ↦
+        (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_sound checkpoint35000_node_check ab
+            hab).2)
   have hc : gammaEulerTailErrorBudget 35000 ≤ (checkpoint35000Error : ℝ) := by
     norm_num only [checkpoint35000Error, gammaEulerErrorEnvelope, Rat.cast_list_sum, List.map_map,
       Function.comp_def, Rat.cast_mul, Rat.cast_abs, Rat.cast_add, Rat.cast_div, Rat.cast_pow,
@@ -168,7 +173,8 @@ theorem checkpoint35000_error_upper : gammaEulerTailErrorBudget 35000 ≤ (1 / 2
 Transport the seed through the certified signed boundary and absolute error at 35000.
 This is the input to the Gaussian prefix comparison for the log240 MR branch. -/
 theorem gamma_prefix35000_lower (hRH : RiemannHypothesis) {b : ℝ} (hb : 35000 ≤ b) :
-    (11147 / 2000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (11147 / 2000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     gamma_prefix_lower_of_checkpoint_error (E := 1 / 2000) (U := 6711 / 1000) hRH
       (by norm_num only : (3 : ℝ) ≤ 35000) hb

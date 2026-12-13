@@ -156,7 +156,7 @@ theorem xi_reference_logDeriv_bound :
   rw [hΓeq] at hG
   have hZ : ‖logDeriv riemannZeta s‖ ≤ M := by
     have hb :=
-      DirichletLFunction.norm_logDeriv_L_le_mangoldt_tsum (1 : DirichletCharacter ℂ 1)
+      DirichletL.norm_logDeriv_L_le_mangoldt_tsum (1 : DirichletCharacter ℂ 1)
         (show (1 : ℝ) < 3 by norm_num only) t
     simpa only [s, M, DirichletCharacter.LFunction_modOne_eq, neg_div, norm_neg, logDeriv_apply,
       mul_comm] using hb

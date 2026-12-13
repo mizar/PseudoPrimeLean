@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.General.GoodHeight
 public import PseudoPrime.AnalyticNumberTheory.General.WeightedLogarithmicResidues
-public import PseudoPrime.AnalyticNumberTheory.RectangleGeometry.LocalResidueAssembly
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.LocalResidueAssembly
 public import PseudoPrime.Analysis.FiniteSumExhaustion
 
 /-!
@@ -100,12 +100,12 @@ Finite analytic orders give local square residue certificates, and rectangle
 assembly sums them. This is the finite stage before taking contour limits. -/
 theorem weighted_entire_finite_contour {F W : ℂ → ℂ} (hF : Differentiable ℂ F) (h0 : F 0 ≠ 0)
     (hW : Differentiable ℂ W) {z w : ℂ} (hre : z.re < w.re) (him : z.im < w.im)
-    (hopen : ∀ ρ ∈ entireZerosInRectangle hF h0 z w, ρ ∈ RectangleGeometry.rectangleOpenBox z w) :
-    RectangleGeometry.rectangleBoundaryIntegral (fun s ↦ -logDeriv F s * W s) z w =
+    (hopen : ∀ ρ ∈ entireZerosInRectangle hF h0 z w, ρ ∈ Rectangles.rectangleOpenBox z w) :
+    Rectangles.rectangleBoundaryIntegral (fun s ↦ -logDeriv F s * W s) z w =
       ∑ ρ ∈ entireZerosInRectangle hF h0 z w,
         2 * Real.pi * Complex.I * (-(analyticOrderNatAt F ρ : ℂ) * W ρ) := by
   apply
-    RectangleGeometry.boundaryIntegral_eq_sum_residues _ _ _ hre him
+    Rectangles.boundaryIntegral_eq_sum_residues _ _ _ hre him
       (fun ρ hρ ↦ (mem_entireZerosInRectangle hF h0 z w ρ).mp hρ |>.1) hopen
   · intro s hs hn
     have hf : F s ≠ 0 := fun hz ↦ hn ((mem_entireZerosInRectangle hF h0 z w s).mpr ⟨hs, hz⟩)
@@ -134,11 +134,11 @@ theorem tendsto_weighted_entire_boundary {F W : ℂ → ℂ} (hF : Differentiabl
             entireZerosInRectangle hF h0 (((-1 : ℝ) : ℂ) + B n * Complex.I)
               (((2 : ℝ) : ℂ) + U n * Complex.I) →
           ρ ∈
-            RectangleGeometry.rectangleOpenBox (((-1 : ℝ) : ℂ) + B n * Complex.I)
+            Rectangles.rectangleOpenBox (((-1 : ℝ) : ℂ) + B n * Complex.I)
               (((2 : ℝ) : ℂ) + U n * Complex.I)) :
     Filter.Tendsto
       (fun n ↦
-        RectangleGeometry.rectangleBoundaryIntegral (fun s ↦ -logDeriv F s * W s)
+        Rectangles.rectangleBoundaryIntegral (fun s ↦ -logDeriv F s * W s)
           (((-1 : ℝ) : ℂ) + B n * Complex.I) (((2 : ℝ) : ℂ) + U n * Complex.I))
       Filter.atTop
       (nhds (-(2 * Real.pi * Complex.I) * ∑' ρ : ℂ, (analyticOrderNatAt F ρ : ℂ) * W ρ)) := by
@@ -171,7 +171,7 @@ theorem entireZerosInRectangle_subset_open {F : ℂ → ℂ} (hF : Differentiabl
         entireZerosInRectangle hF h0 (((-1 : ℝ) : ℂ) + B * Complex.I)
           (((2 : ℝ) : ℂ) + U * Complex.I),
       ρ ∈
-        RectangleGeometry.rectangleOpenBox (((-1 : ℝ) : ℂ) + B * Complex.I)
+        Rectangles.rectangleOpenBox (((-1 : ℝ) : ℂ) + B * Complex.I)
           (((2 : ℝ) : ℂ) + U * Complex.I) := by
   intro ρ hρ
   obtain ⟨hr, hz⟩ := (mem_entireZerosInRectangle hF h0 _ _ ρ).mp hρ
@@ -184,7 +184,7 @@ theorem entireZerosInRectangle_subset_open {F : ℂ → ℂ} (hF : Differentiabl
     rw [Rectangle.rectangleClosedBox, Complex.mem_reProdIm] at hr
     simpa only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re, Complex.I_re,
       Complex.I_im, mul_one, mul_zero, zero_add, add_zero, Set.uIcc_of_le horder.le] using hr.2
-  rw [RectangleGeometry.rectangleOpenBox, Complex.mem_reProdIm]
+  rw [Rectangles.rectangleOpenBox, Complex.mem_reProdIm]
   simp only [Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_re,
     Complex.mul_im, Complex.I_re, Complex.I_im, mul_zero, mul_one, sub_zero, add_zero, zero_add]
   rw [min_eq_left (by norm_num only : (-1 : ℝ) ≤ 2), max_eq_right (by norm_num only : (-1 : ℝ) ≤ 2),

@@ -22,9 +22,8 @@ theorem eventually_cutoff_28_15_le_prime_floor {beta : ℝ} (hbeta : (13 / 15 : 
       Filter.atTop := by
   obtain ⟨d, hd, hdb⟩ := exists_between hbeta
   have hd0 : 0 ≤ d := (lt_trans (by norm_num only : (0 : ℝ) < 13 / 15) hd).le
-  have h₁ :=
-    NumberTheory.eventually_const_mul_rpow_le_rpow (C := 512) (b := (13 / 15 : ℝ)) (A := d) hd
-  have h₂ := NumberTheory.eventually_rpow_le_nat_floor_rpow hd0 hdb
+  have h₁ := eventually_const_mul_rpow_le_rpow (C := 512) (b := (13 / 15 : ℝ)) (A := d) hd
+  have h₂ := eventually_rpow_le_nat_floor_rpow hd0 hdb
   filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually h₁,
     (tendsto_natCast_atTop_atTop (R := ℝ)).eventually h₂, Filter.eventually_gt_atTop (0 : ℕ)] with p
     h₁p h₂p hp

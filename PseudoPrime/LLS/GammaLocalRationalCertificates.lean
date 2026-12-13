@@ -9,7 +9,7 @@ module
 public import PseudoPrime.LLS.GammaSignedRampCellBounds
 public import PseudoPrime.Analysis.GammaExpRationalBounds
 public import PseudoPrime.LLS.GammaRationalRampCertificates
-public import PseudoPrime.Analysis.GammaPrimeEulerIntervals
+public import PseudoPrime.AnalyticNumberTheory.Gamma.PrimeEulerIntervals
 
 /-! # Rational signed local prefixes with certified natural cutoffs -/
 

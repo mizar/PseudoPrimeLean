@@ -9,7 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianLaplaceMoment
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianLaplaceMoment
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorLogDeriv
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorLogDeriv
 import PseudoPrime.AnalyticNumberTheory.Gamma.EulerLogSeries
 import PseudoPrime.AnalyticNumberTheory.Gamma.ResolventSeries
 import Mathlib.Algebra.Polynomial.Taylor
@@ -452,7 +452,7 @@ theorem gamma_logDeriv_shift_four {s : ℂ} (hs : -4 < s.re) (h0 : s ≠ 0) (h2 
     apply hhalf (n + 1)
     rw [Nat.cast_succ]
     linear_combination h
-  rw [AnalyticNumberTheory.DirichletLFunction.logDeriv_Gammaℝ_of_half_ne_neg_nat hhalf]
+  rw [AnalyticNumberTheory.DirichletL.logDeriv_Gammaℝ_of_half_ne_neg_nat hhalf]
   have e₀ := Complex.digamma_apply_add_one (s / 2) hhalf
   have e₁ := Complex.digamma_apply_add_one (s / 2 + 1) hshift
   have harg : s / 2 + 1 + 1 = s / 2 + 2 := by ring

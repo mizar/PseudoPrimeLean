@@ -50,7 +50,7 @@ theorem zero_mem_upper_rectangle_interior (hRH : RiemannHypothesis) {t : ℝ} (h
         Rectangle.rectangleClosedBox ((-(1 / 2 : ℝ) : ℝ) : ℂ)
           (((3 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)) :
     ρ ∈
-      RectangleGeometry.rectangleOpenBox ((-(1 / 2 : ℝ) : ℝ) : ℂ)
+      Rectangles.rectangleOpenBox ((-(1 / 2 : ℝ) : ℝ) : ℂ)
         (((3 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) := by
   have hr0 := riemannXi_zero_re_nonneg hz
   have hr1 := riemannXi_zero_re_le_one hz
@@ -64,7 +64,7 @@ theorem zero_mem_upper_rectangle_interior (hRH : RiemannHypothesis) {t : ℝ} (h
     rcases hclosed.2 with h | h
     · exact h
     · constructor <;> linarith only [h.1, h.2, ht]
-  simp only [RectangleGeometry.rectangleOpenBox, Complex.mem_reProdIm, Complex.ofReal_re,
+  simp only [Rectangles.rectangleOpenBox, Complex.mem_reProdIm, Complex.ofReal_re,
     Complex.ofReal_im, Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.I_re,
     Complex.I_im, mul_zero, sub_zero, add_zero, mul_one, zero_add,
     min_eq_left (by norm_num only : -(1 / 2 : ℝ) ≤ 3 / 2),
@@ -98,7 +98,7 @@ theorem upper_rectangle_zeros_eq (hRH : RiemannHypothesis) {t : ℝ} (ht : 0 < t
   constructor
   · rintro ⟨hbox, hz⟩
     have hi := zero_mem_upper_rectangle_interior hRH ht hgood hz hbox
-    simp only [RectangleGeometry.rectangleOpenBox, Complex.mem_reProdIm, Complex.ofReal_re,
+    simp only [Rectangles.rectangleOpenBox, Complex.mem_reProdIm, Complex.ofReal_re,
       Complex.ofReal_im, Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
       Complex.I_re, Complex.I_im, mul_zero, sub_zero, add_zero, mul_one, zero_add,
       min_eq_left ht.le, max_eq_right ht.le, Set.mem_Ioo] at hi
@@ -123,7 +123,7 @@ weighted positive zeta zero count. The finite residue theorem applies to
 the interior ledger, and xi multiplicities equal zeta multiplicities. -/
 theorem upper_rectangle_logDeriv_count (hRH : RiemannHypothesis) {t : ℝ} (ht : 0 < t)
     (hgood : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 ≤ ρ.re → ρ.im ≠ t) :
-    RectangleGeometry.rectangleBoundaryIntegral (logDeriv riemannXi) ((-(1 / 2 : ℝ) : ℝ) : ℂ)
+    Rectangles.rectangleBoundaryIntegral (logDeriv riemannXi) ((-(1 / 2 : ℝ) : ℝ) : ℂ)
         (((3 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) =
       2 * Real.pi * Complex.I * (RiemannZeta.positiveZeroCount t : ℂ) := by
   have h0 : riemannXi 0 ≠ 0 := by
@@ -141,7 +141,7 @@ theorem upper_rectangle_logDeriv_count (hRH : RiemannHypothesis) {t : ℝ} (ht :
         General.entireZerosInRectangle differentiable_riemannXi h0 ((-(1 / 2 : ℝ) : ℝ) : ℂ)
           (((3 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I),
       ρ ∈
-        RectangleGeometry.rectangleOpenBox ((-(1 / 2 : ℝ) : ℝ) : ℂ)
+        Rectangles.rectangleOpenBox ((-(1 / 2 : ℝ) : ℝ) : ℂ)
           (((3 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) := by
     intro ρ hρ
     obtain ⟨hbox, hz⟩ := (General.mem_entireZerosInRectangle _ _ _ _ _).mp hρ

@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleCharacters
-public import PseudoPrime.Analysis.GammaSignedEulerSeries
+public import PseudoPrime.AnalyticNumberTheory.Gamma.SignedEulerSeries
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterFullTriviality
 
 /-! # Coupled three-character Gamma Euler prefix estimate -/
@@ -25,21 +25,25 @@ theorem gamma_three_euler_prefix_le (s : Finset ℕ) (a b c : ℕ → ℝ) (ha :
     (hb : ∀ n, |b n| ≤ 1) (hc : ∀ n, |c n| ≤ 1) (ht : ∀ n ∉ s, -1 ≤ a n + b n + c n)
     (hp : ∀ n ∈ s, a n + b n + c n = 3) :
     (∑' n,
-        ((-a n * Analysis.gammaResolventMangoldtWeight n +
-            -b n * Analysis.gammaResolventMangoldtWeight n) +
-          -c n * Analysis.gammaResolventMangoldtWeight n)) ≤
-      (∑' n, Analysis.gammaResolventMangoldtWeight n) -
-        4 * ∑ n ∈ s, Analysis.gammaResolventMangoldtWeight n := by
+        ((-a n * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n +
+            -b n * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) +
+          -c n * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n)) ≤
+      (∑' n, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) -
+        4 * ∑ n ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n := by
   apply
-    coupled_euler_prefix_bound s _ _ Analysis.summable_gammaResolventMangoldtWeight
-      (((Analysis.summable_gamma_signed_euler a ha).add
-            (Analysis.summable_gamma_signed_euler b hb)).add
-        (Analysis.summable_gamma_signed_euler c hc))
+    coupled_euler_prefix_bound s _ _
+      AnalyticNumberTheory.Gamma.summable_gammaResolventMangoldtWeight
+      (((AnalyticNumberTheory.Gamma.summable_gamma_signed_euler a ha).add
+            (AnalyticNumberTheory.Gamma.summable_gamma_signed_euler b hb)).add
+        (AnalyticNumberTheory.Gamma.summable_gamma_signed_euler c hc))
   · intro n hn
-    have h := mul_le_mul_of_nonneg_right (ht n hn) (Analysis.gammaResolventMangoldtWeight_nonneg n)
+    have h :=
+      mul_le_mul_of_nonneg_right (ht n hn)
+        (AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight_nonneg n)
     linarith only [h]
   · intro n hn
-    have h := congrArg (fun t : ℝ ↦ t * Analysis.gammaResolventMangoldtWeight n) (hp n hn)
+    have h :=
+      congrArg (fun t : ℝ ↦ t * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) (hp n hn)
     linarith only [h]
 
 /-- Three actual Dirichlet characters, possibly at different levels, satisfy
@@ -51,11 +55,11 @@ theorem gamma_three_character_prefix_le {p q r : ℕ} (a : DirichletCharacter �
     (ht : ∀ n ∉ s, -1 ≤ (a n).re + (b n).re + (c n).re)
     (hp : ∀ n ∈ s, (a n).re + (b n).re + (c n).re = 3) :
     (∑' n : ℕ,
-        ((-(a n).re * Analysis.gammaResolventMangoldtWeight n +
-            -(b n).re * Analysis.gammaResolventMangoldtWeight n) +
-          -(c n).re * Analysis.gammaResolventMangoldtWeight n)) ≤
-      (∑' n : ℕ, Analysis.gammaResolventMangoldtWeight n) -
-        4 * ∑ n ∈ s, Analysis.gammaResolventMangoldtWeight n :=
+        ((-(a n).re * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n +
+            -(b n).re * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) +
+          -(c n).re * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n)) ≤
+      (∑' n : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) -
+        4 * ∑ n ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n :=
   gamma_three_euler_prefix_le s (fun n ↦ (a n).re) (fun n ↦ (b n).re) (fun n ↦ (c n).re)
     (fun n ↦ (Complex.abs_re_le_norm (a n)).trans (a.norm_le_one n))
     (fun n ↦ (Complex.abs_re_le_norm (b n)).trans (b.norm_le_one n))
@@ -75,13 +79,13 @@ theorem gamma_pair_character_prefix_le (p q r : ℕ) [NeZero p] [NeZero q] [NeZe
           3) :
     (∑' n : ℕ,
         ((-(NumberTheory.complexJacobiNumeratorCharacter (p * q) hpq n).re *
-              Analysis.gammaResolventMangoldtWeight n +
+              AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n +
             -(NumberTheory.complexJacobiNumeratorCharacter (p * r) hpr n).re *
-              Analysis.gammaResolventMangoldtWeight n) +
+              AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) +
           -(NumberTheory.complexJacobiNumeratorCharacter (q * r) hqr n).re *
-            Analysis.gammaResolventMangoldtWeight n)) ≤
-      (∑' n : ℕ, Analysis.gammaResolventMangoldtWeight n) -
-        4 * ∑ n ∈ s, Analysis.gammaResolventMangoldtWeight n := by
+            AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n)) ≤
+      (∑' n : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) -
+        4 * ∑ n ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n := by
   apply gamma_three_character_prefix_le _ _ _ s _ hp
   intro n _
   simpa only [Int.cast_natCast] using pair_character_sum_ge_neg_one (n : ℤ) p q r hpq hpr hqr
@@ -92,11 +96,11 @@ mass. The weighted Mangoldt identity ignores zero Mangoldt terms. This supplies
 the finite prefix contribution without assumptions on irrelevant integer values. -/
 theorem gamma_euler_prefix_eq_of_prime_one {q : ℕ} (χ : DirichletCharacter ℂ q) {x : ℝ}
     (ht : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ x → χ p = 1) (s : Finset ℕ) (hs : ∀ n ∈ s, (n : ℝ) ≤ x) :
-    (∑ n ∈ s, (χ n).re * Analysis.gammaResolventMangoldtWeight n) =
-      ∑ n ∈ s, Analysis.gammaResolventMangoldtWeight n := by
-  simpa only [Analysis.gammaResolventMangoldtWeight, mul_assoc] using
+    (∑ n ∈ s, (χ n).re * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) =
+      ∑ n ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n := by
+  simpa only [AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight, mul_assoc] using
     AnalyticNumberTheory.Arithmetic.weighted_sum_re_eq_of_full_prime_trivial χ ht s hs
-      (fun n ↦ Analysis.gammaResolventEulerWeight (n : ℝ))
+      (fun n ↦ AnalyticNumberTheory.Gamma.gammaResolventEulerWeight (n : ℝ))
 
 /-- For three characters at independent levels, triviality at every prime
 through a cutoff determines each finite Gamma Euler prefix. If their real-part
@@ -109,21 +113,24 @@ theorem gamma_three_prime_one_prefix_le {p q r : ℕ} (a : DirichletCharacter �
     (ha : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ x → a l = 1) (hb : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ x → b l = 1)
     (hc : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ x → c l = 1) :
     (∑' n : ℕ,
-        ((-(a n).re * Analysis.gammaResolventMangoldtWeight n +
-            -(b n).re * Analysis.gammaResolventMangoldtWeight n) +
-          -(c n).re * Analysis.gammaResolventMangoldtWeight n)) ≤
-      (∑' n : ℕ, Analysis.gammaResolventMangoldtWeight n) -
-        4 * ∑ n ∈ s, Analysis.gammaResolventMangoldtWeight n := by
+        ((-(a n).re * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n +
+            -(b n).re * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) +
+          -(c n).re * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n)) ≤
+      (∑' n : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) -
+        4 * ∑ n ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n := by
   apply
-    coupled_euler_prefix_sum_bound s _ _ Analysis.summable_gammaResolventMangoldtWeight
-      (((Analysis.summable_gamma_signed_euler (fun n ↦ (a n).re)
+    coupled_euler_prefix_sum_bound s _ _
+      AnalyticNumberTheory.Gamma.summable_gammaResolventMangoldtWeight
+      (((AnalyticNumberTheory.Gamma.summable_gamma_signed_euler (fun n ↦ (a n).re)
                 (fun n ↦ (Complex.abs_re_le_norm (a n)).trans (a.norm_le_one n))).add
-            (Analysis.summable_gamma_signed_euler (fun n ↦ (b n).re)
+            (AnalyticNumberTheory.Gamma.summable_gamma_signed_euler (fun n ↦ (b n).re)
               (fun n ↦ (Complex.abs_re_le_norm (b n)).trans (b.norm_le_one n)))).add
-        (Analysis.summable_gamma_signed_euler (fun n ↦ (c n).re)
+        (AnalyticNumberTheory.Gamma.summable_gamma_signed_euler (fun n ↦ (c n).re)
           (fun n ↦ (Complex.abs_re_le_norm (c n)).trans (c.norm_le_one n))))
   · intro n hn
-    have h := mul_le_mul_of_nonneg_right (ht n hn) (Analysis.gammaResolventMangoldtWeight_nonneg n)
+    have h :=
+      mul_le_mul_of_nonneg_right (ht n hn)
+        (AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight_nonneg n)
     linarith only [h]
   · have hA := gamma_euler_prefix_eq_of_prime_one a ha s hs
     have hB := gamma_euler_prefix_eq_of_prime_one b hb s hs

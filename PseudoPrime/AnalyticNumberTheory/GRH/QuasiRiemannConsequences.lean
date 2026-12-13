@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
 public import PseudoPrime.AnalyticNumberTheory.GRH.QuasiRiemannHypothesis
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveZeroTransfer
+import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveZeroTransfer
 
 /-! # RH and GRH imply the corresponding quasi-Riemann hypotheses -/
 
@@ -41,8 +41,7 @@ theorem dirichletQuasiRH_of_GRH (hGRH : GeneralizedRiemannHypothesis) :
     have hs1 : s ≠ 1 := fun h ↦ hpole ⟨rfl, h⟩
     have hzeta := quasiRiemannHypothesis_of_RH hGRH.riemann s hs
     have hprod :=
-      DirichletLFunction.LFactorProduct_ne_zero_of_re_pos (N := q) (1 : DirichletCharacter ℂ 1)
-        hspos
+      DirichletL.LFactorProduct_ne_zero_of_re_pos (N := q) (1 : DirichletCharacter ℂ 1) hspos
     have heuler :=
       DirichletCharacter.LFunction_changeLevel (one_dvd q) (1 : DirichletCharacter ℂ 1) (s := s)
         (Or.inr hs1)
@@ -51,7 +50,7 @@ theorem dirichletQuasiRH_of_GRH (hGRH : GeneralizedRiemannHypothesis) :
     exact mul_ne_zero hzeta hprod
   · intro hz
     let : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
-    have hpz := (DirichletLFunction.L_zero_iff_primitive_of_re_pos hχ hspos).mp hz
+    have hpz := (DirichletL.L_zero_iff_primitive_of_re_pos hχ hspos).mp hz
     have hh :=
       hGRH.zero_re_eq_half χ.conductor χ.primitiveCharacter χ.primitiveCharacter_isPrimitive s hpz
         hspos

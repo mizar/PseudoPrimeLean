@@ -9,7 +9,7 @@ module
 public import PseudoPrime.LLS.PaperStatements.GammaConductorFreeAdaptiveBounds
 public import PseudoPrime.LLS.GammaResolventCharacterComparison
 public import PseudoPrime.LLS.PaperStatements.GammaResolventCharacterComparison
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaPrincipalEulerBudget
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaPrincipalEulerBudget
 
 /-! # Conductor-retaining character bounds from principal Euler positivity -/
 
@@ -31,8 +31,8 @@ theorem gamma_primitive_sum_re_le_principal_euler {q m : ℕ} [NeZero m] (hq : 2
         43 * x ^ (-9 / 16 : ℝ) := by
   have hm2 : 2 ≤ m := le_trans (by norm_num only) hm
   have hz :=
-    AnalyticNumberTheory.DirichletLFunction.gammaMass_lt_principalUniform_RH hm2 (hGRH m χ hp)
-      hGRH.riemann hp hne hinv
+    AnalyticNumberTheory.DirichletL.gammaMass_lt_principalUniform_RH hm2 (hGRH m χ hp) hGRH.riemann
+      hp hne hinv
   have hn :=
     norm_gamma_oscillatingZeroSum_le_resolvent hm2 (hGRH m χ hp) hp hne hinv
       (lt_of_lt_of_le (by norm_num only : (0 : ℝ) < 2) hx)

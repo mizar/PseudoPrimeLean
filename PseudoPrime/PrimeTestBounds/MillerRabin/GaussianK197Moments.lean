@@ -11,7 +11,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197ReflectionBox
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterEulerError570
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt1423toMillion
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedAbelInterval
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.EulerDerivatives
+import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.EulerDerivatives
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevBoundary43
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
@@ -224,8 +224,8 @@ private theorem shifted_mangoldt_summable (x : ℝ) (j : ℕ) :
   have h :=
     summable_sum (s := Finset.range (j + 1))
       (fun k _ ↦
-        (AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5)
-              (by norm_num only) k).mul_left
+        (AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5) (by norm_num only)
+              k).mul_left
           (c k))
   apply h.congr
   intro n

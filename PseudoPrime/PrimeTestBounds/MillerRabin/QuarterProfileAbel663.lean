@@ -14,7 +14,7 @@ import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedAbelInterval
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt1423toMillion
 import PseudoPrime.Analysis.LogTaylorBounds
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevBoundary43
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.EulerDerivatives
+import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.EulerDerivatives
 
 /-! # Signed Abel integral for the section 137 Euler profile -/
 
@@ -91,8 +91,7 @@ private theorem profile_main {x : ℝ} (hx : 1 ≤ x) :
 theorem quarter_profile_summable_663 :
     Summable (fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * quarterDensity663 n) := by
   have hm :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5)
-      (by norm_num only)
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5) (by norm_num only)
   let A := profileCoeff 2
   let B := profileCoeff 1
   let C := profileCoeff 0

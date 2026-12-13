@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PaperStatements.TriangularConductorFormula
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedLogarithmicBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedLogarithmicBounds
 public import PseudoPrime.Analysis.TriangularFixedLineDecay
 
 /-! # Logarithmic reflected and gamma integral bounds for the alpha-18 kernel
@@ -57,7 +57,7 @@ theorem triangular18_reflectedIntegral_norm_le {q : ℕ} [NeZero q] {χ : Dirich
       (284 * B) * (∫ t : ℝ, (Real.log (4 + |t|) + 1) / (1 + t ^ 2)) := by
   apply norm_logWeighted_product_integral_le (by norm_num only : (0 : ℝ) ≤ 284) _ hK
   intro t
-  have hb := AnalyticNumberTheory.DirichletLFunction.completedLogDeriv_17_16_log_bound hinv (-t)
+  have hb := AnalyticNumberTheory.DirichletL.completedLogDeriv_17_16_log_bound hinv (-t)
   simp only [Complex.ofReal_neg, mul_neg, abs_neg, ← sub_eq_add_neg] at hb
   have hL : 0 ≤ Real.log (4 + |t|) := Real.log_nonneg (by linarith only [abs_nonneg t])
   linarith only [hb, hL]
@@ -82,7 +82,7 @@ theorem triangular18_gammaIntegral_norm_le {q : ℕ} (χ : DirichletCharacter �
       Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero, Complex.div_ofNat_re,
       Complex.one_re]
     norm_num only
-  have hb := AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_17_16_log_bound χ hr
+  have hb := AnalyticNumberTheory.DirichletL.gammaLogDeriv_17_16_log_bound χ hr
   simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re, Complex.I_im,
     Complex.ofReal_re, one_mul, zero_mul, zero_add, Complex.div_ofNat_im, Complex.one_im, zero_div,
     add_zero] at hb

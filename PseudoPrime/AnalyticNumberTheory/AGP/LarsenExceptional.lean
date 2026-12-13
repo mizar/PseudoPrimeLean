@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.AGP.LarsenPrimeSupply
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FamilySingleException
+public import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.FamilySingleException
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-! # Selecting the exceptional prime in the Larsen progression family -/
@@ -24,8 +24,8 @@ public theorem larsen_exception_selection_eventually {c : ℝ} (hc : 0 < c) :
     ∀ᶠ T : ℕ in Filter.atTop,
       ∀ H : ℕ,
         let σ := 1 - c / Real.log T
-        let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T H σ
-        (DirichletLFunction.LogFreeDensity.occurrenceLedger T σ H).card ≤ 1 →
+        let E := LogFreeDensity.exceptionalConductorsAtHeight T H σ
+        (LogFreeDensity.occurrenceLedger T σ H).card ≤ 1 →
           ∀ P S : Finset ℕ,
             (∀ p ∈ P, p.Prime) →
               (∀ p ∈ S, p.Prime) →
@@ -40,7 +40,7 @@ public theorem larsen_exception_selection_eventually {c : ℝ} (hc : 0 < c) :
                           ∀ m : ℕ,
                             m ∣ 4 * (S.erase j).prod id * Q.prod id * d → ∀ e ∈ E, ¬e ∣ m := by
   refine
-    ((DirichletLFunction.LogFreeDensity.eventually_exceptional_gt hc 0 8).and
+    ((LogFreeDensity.eventually_exceptional_gt hc 0 8).and
           (Filter.eventually_ge_atTop (1 : ℕ))).mono
       ?_
   intro T ⟨hlarge, hT⟩ H σ E hledger P S hP hS
@@ -48,13 +48,10 @@ public theorem larsen_exception_selection_eventually {c : ℝ} (hc : 0 < c) :
   by_cases hE : E.Nonempty
   · obtain ⟨e, he⟩ := hE
     have hσ : σ ≤ 1 := sub_le_self _ (div_nonneg hc.le (Real.log_nonneg (Nat.one_le_cast.mpr hT)))
-    obtain ⟨q, χ, ρ, hqe, hn, hp, hz, hre, hh⟩ :=
-      DirichletLFunction.LogFreeDensity.exceptional_at_height_zero hσ he
-    have ⟨hquad, hreal⟩ :=
-      DirichletLFunction.LogFreeDensity.single_occurrence_is_quadratic hn hp hz hre hh hledger
-    have hm : q.val + 1 ∈ DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T 0 σ :=
-      DirichletLFunction.LogFreeDensity.mem_exceptional_at_height hp hn hz hre
-        (by rw [hreal, abs_zero, Nat.cast_zero])
+    obtain ⟨q, χ, ρ, hqe, hn, hp, hz, hre, hh⟩ := LogFreeDensity.exceptional_at_height_zero hσ he
+    have ⟨hquad, hreal⟩ := LogFreeDensity.single_occurrence_is_quadratic hn hp hz hre hh hledger
+    have hm : q.val + 1 ∈ LogFreeDensity.exceptionalConductorsAtHeight T 0 σ :=
+      LogFreeDensity.mem_exceptional_at_height hp hn hz hre (by rw [hreal, abs_zero, Nat.cast_zero])
     obtain ⟨j, hj, hj₂, hjq, hslope⟩ := larsen_slopes_avoid_conductor hquad hp (hlarge _ hm) hP hS
     have hje : j ∣ e := hqe ▸ hjq
     have havoid (Q : Finset ℕ) (hQ : Q ⊆ P) (hjQ : j ∉ Q) (d : ℕ) (hd : d ∣ Q.prod id) :
@@ -76,7 +73,7 @@ removes the exceptional conductor from every divisor of a retained slope. -/
 public theorem larsen_real_exception_eventually :
     ∀ᶠ T : ℕ in Filter.atTop,
       let σ := 1 - (1 / 256 : ℝ) / Real.log T
-      let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T 0 σ
+      let E := LogFreeDensity.exceptionalConductorsAtHeight T 0 σ
       ∀ P S : Finset ℕ,
         (∀ p ∈ P, p.Prime) →
           (∀ p ∈ S, p.Prime) →
@@ -91,7 +88,7 @@ public theorem larsen_real_exception_eventually :
                       ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d → ∀ e ∈ E, ¬e ∣ m := by
   exact
     ((larsen_exception_selection_eventually (c := 1 / 256) (by norm_num only)).and
-          DirichletLFunction.LogFreeDensity.real_ledger_le_one).mono
+          LogFreeDensity.real_ledger_le_one).mono
       fun _ h ↦ h.1 0 h.2
 
 /-- In the box of width and half-height `1 / (256 log T)` at one,
@@ -103,8 +100,8 @@ public theorem larsen_near_exception_eventually :
       let σ := 1 - (1 / 256 : ℝ) / Real.log T
       let δ := (1 / 256 : ℝ) / Real.log T
       let E :=
-        ((DirichletLFunction.LogFreeDensity.occurrenceLedger T σ 1).filter
-              (fun o ↦ |(DirichletLFunction.LogFreeDensity.occurrenceValue o).im| ≤ δ)).image
+        ((LogFreeDensity.occurrenceLedger T σ 1).filter
+              (fun o ↦ |(LogFreeDensity.occurrenceValue o).im| ≤ δ)).image
           (fun o ↦ o.1.val + 1)
       ∀ P S : Finset ℕ,
         (∀ p ∈ P, p.Prime) →
@@ -118,10 +115,7 @@ public theorem larsen_near_exception_eventually :
                   ∀ d : ℕ,
                     d ∣ Q.prod id →
                       ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d → ∀ e ∈ E, ¬e ∣ m := by
-  refine
-    (larsen_real_exception_eventually.and
-          DirichletLFunction.LogFreeDensity.near_ledger_eq_real).mono
-      ?_
+  refine (larsen_real_exception_eventually.and LogFreeDensity.near_ledger_eq_real).mono ?_
   intro T ⟨hreal, hnear⟩
   dsimp only at hnear ⊢
   rw [hnear]
@@ -134,7 +128,7 @@ of the retained slopes. -/
 public theorem larsen_page_exception_eventually :
     ∀ᶠ T : ℕ in Filter.atTop,
       let σ := 1 - (1 / 65536 : ℝ) / Real.log T
-      let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T σ
+      let E := LogFreeDensity.exceptionalConductorsAtHeight T T σ
       ∀ P S : Finset ℕ,
         (∀ p ∈ P, p.Prime) →
           (∀ p ∈ S, p.Prime) →
@@ -149,7 +143,7 @@ public theorem larsen_page_exception_eventually :
                       ∀ m : ℕ, m ∣ 4 * (S.erase j).prod id * Q.prod id * d → ∀ e ∈ E, ¬e ∣ m := by
   exact
     ((larsen_exception_selection_eventually (c := 1 / 65536) (by norm_num only)).and
-          DirichletLFunction.LogFreeDensity.page_ledger_le_one).mono
+          LogFreeDensity.page_ledger_le_one).mono
       fun T h ↦ h.1 T h.2
 
 /-- Fix the Larsen conductor and height cutoff `2 U dmax` using the two
@@ -165,7 +159,7 @@ public theorem larsen_page_at_sieve_cutoff :
               let dmax := 4 * (S.prod id) * (P.prod id) ^ 2
               let T := 2 * U * dmax
               let σ := 1 - (1 / 65536 : ℝ) / Real.log T
-              let E := DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T σ
+              let E := LogFreeDensity.exceptionalConductorsAtHeight T T σ
               ∃ j,
                 j.Prime ∧
                   (E = ∅ → j = 2) ∧

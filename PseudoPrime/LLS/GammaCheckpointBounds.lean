@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.GammaEulerSeedBoundaryBounds
-public import PseudoPrime.Analysis.GammaFiniteEulerBlockCombination
+public import PseudoPrime.AnalyticNumberTheory.Gamma.FiniteEulerBlockCombination
 
 /-! # Euler-prefix half-line bounds from an arbitrary certified checkpoint -/
 
@@ -21,14 +21,14 @@ use nonnegative prefix monotonicity. Role: replace the fixed cutoff 89100 by any
 theorem gamma_prefix_lower_of_checkpoint (hRH : RiemannHypothesis) {a b : ℝ} {U : ℚ}
     (ha : 50000 ≤ a) (hab : a ≤ b) (hU : gammaEulerBoundaryTail a ≤ (U : ℝ)) :
     ((61423 / 5000 - U : ℚ) : ℝ) ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have hp := gamma_euler_prefix_lower_of_tail_upper hRH ha hU
   have hcast :
     ((61423 / 5000 - U : ℚ) : ℝ) ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
     norm_num only [Rat.cast_sub, Rat.cast_div, Rat.cast_ofNat]
     exact hp
-  exact Analysis.gamma_euler_prefix_lower_mono (Nat.floor_mono hab) hcast
+  exact AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_mono (Nat.floor_mono hab) hcast
 
 /-- Input: a checked boundary-tail checkpoint and a dual-budget upper bound D.
 Claim: the factor-free joint budget has the displayed bound for every later cutoff b.

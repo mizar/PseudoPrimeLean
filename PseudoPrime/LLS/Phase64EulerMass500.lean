@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaEulerGridRatios
+public import PseudoPrime.Analysis.SequentialNodeLookup
 public import PseudoPrime.LLS.FiniteSignedEulerMassBounds
 public import PseudoPrime.Analysis.Phase64EulerPrefixBounds
 

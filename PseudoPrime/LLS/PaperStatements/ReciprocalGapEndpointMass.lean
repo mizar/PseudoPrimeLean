@@ -6,9 +6,9 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedEndpointDifference
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedEndpointDifference
 public import PseudoPrime.LLS.PaperStatements.ReciprocalGapCoupledBudgets
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.TwoPoleEndpointMass
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.TwoPoleEndpointMass
 
 /-! # Variable-gap character sums controlled by one endpoint zero mass -/
 
@@ -25,7 +25,7 @@ noncomputable def reciprocalGapEndpointMassBudget (h : ℝ) (q : ℕ) (x M : ℝ
       ((reciprocalGapLogQuotient h x + 2) / (1 + 2 * h)) * M) /
     Real.sqrt x
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal GRH data at q>=2,h>0,x>=1, a cap M on the absolute
 Hadamard constant bounds the exact joint pole-left value. Apply the weighted endpoint
 Poisson difference to the inverse character, identify its endpoint with the same
@@ -35,7 +35,7 @@ theorem reciprocalGap_pole_left_le_endpoint_mass {h : ℝ} (hh : 0 < h) {q : ℕ
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive)
     (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {x M : ℝ} (hx : 1 ≤ x) (hM : |primitiveBRe χ| ≤ M) :
     reciprocalGapPoleLeftValue h χ x ≤ reciprocalGapEndpointMassBudget h q x M := by
-  have hi := AnalyticNumberTheory.DirichletLFunction.character_isPrimitive_inv hp
+  have hi := AnalyticNumberTheory.DirichletL.character_isPrimitive_inv hp
   have hni : χ⁻¹⁻¹ ≠ 1 := by simpa only [inv_inv] using hne
   have hw :=
     completedLogDeriv_weight_bound_RH hq (hGRH q χ⁻¹ hi) hi hinv hni hh (x ^ (-h))
@@ -76,7 +76,7 @@ theorem reciprocalGap_remainder_re_le_endpoint_mass {h : ℝ} (hh : 0 < h) {q : 
     (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive)
     (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {x M : ℝ} (hx : 1 ≤ x)
-    (hM : |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤ M) :
+    (hM : |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ M) :
     (reciprocalGapCompletedRemainder h hh χ x).re ≤
       reciprocalGapEndpointMassBudget h q x M + reciprocalGapSignedGammaBudget h x := by
   have hR := reciprocalGap_remainder_re_le_pole_left_value hh hp hne hinv hx
@@ -85,7 +85,7 @@ theorem reciprocalGap_remainder_re_le_endpoint_mass {h : ℝ} (hh : 0 < h) {q : 
       (add_le_add (reciprocalGap_pole_left_le_endpoint_mass hh hq hGRH hp hne hinv hx hM)
         (le_refl _))
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Under primitive nonprincipal GRH data, q>=2,h>0,x>=1 and mass cap M, the real
 finite character sum is at most 2M plus the joint endpoint-mass and signed Gamma
 budgets. Compare the actual two-pole zero sum at Poisson width one half and combine

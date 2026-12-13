@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PaperStatements.TriangularExplicitZeroTail
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ShiftedPoissonHeightMajorants
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.ShiftedPoissonHeightMajorants
 
 /-!
 # Shifted rational certificates for the triangular low-height zero test
@@ -81,9 +81,7 @@ theorem triangular18_low_zero_lower_of_majorant_GRH {q : ℕ} [NeZero q] (hq : 2
     (hg :
       ∀ u,
         triangular18_negativeLowHeightTest x u ≤
-          ∑ i ∈ S,
-            w i *
-              AnalyticNumberTheory.DirichletLFunction.shiftedPoissonHeightKernel (r i) (t i) u) :
+          ∑ i ∈ S, w i * AnalyticNumberTheory.DirichletL.shiftedPoissonHeightKernel (r i) (t i) u) :
     let K := triangularMellinKernel (by norm_num only : (0 : ℝ) < 18);
     -((∑ i ∈ S, w i) * (Real.log q / 2) +
           (∑ i ∈ S, w i * (logDeriv χ.gammaFactor ((((1 + r i : ℝ) : ℂ) + t i * Complex.I))).re) +
@@ -97,8 +95,8 @@ theorem triangular18_low_zero_lower_of_majorant_GRH {q : ℕ} [NeZero q] (hq : 2
   have hpoint (ρ : ℂ) := triangular18_negativeLowHeightTest_divisor_eq χ x ρ
   have hs := hsre.congr (fun ρ ↦ (hpoint ρ).symm)
   have hb :=
-    AnalyticNumberTheory.DirichletLFunction.heightSum_le_poissonBudget_RH hq (hGRH q χ hp) hp hne
-      hinv S r t w hr (triangular18_negativeLowHeightTest x) hg hs
+    AnalyticNumberTheory.DirichletL.heightSum_le_poissonBudget_RH hq (hGRH q χ hp) hp hne hinv S r t
+      w hr (triangular18_negativeLowHeightTest x) hg hs
   rw [tsum_congr hpoint, tsum_neg, ← Complex.re_tsum hsLo] at hb
   change -_ ≤ (∑' ρ : ℂ, Lo ρ).re
   linarith only [hb]

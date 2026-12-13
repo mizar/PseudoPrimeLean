@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.AGP.HalfScaleThetaSupply
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.FamilyUniformHalfScale
+public import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.FamilyUniformHalfScale
 
 /-! # Polynomial-height theta supply with an explicit scalar budget -/
 
@@ -16,7 +16,7 @@ public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
 open Classical in
-open DirichletLFunction in
+open DirichletL in
 /-- A positive tolerance fixes a polynomial exponent, height threshold, and principal
 threshold before the modulus and residue. Avoiding the exceptional conductors now supplies
 the half-scale hypothesis unconditionally; only the displayed scalar budget and endpoint
@@ -57,7 +57,7 @@ theorem exists_uniform_halfScale_theta_threshold :
                                 (1 / 32 : ℝ) * x * Real.log (5 / 4) →
                               x / (2 * (q.totient : ℝ)) ≤ thetaInProgressionReal x q a := by
   intro ε hε
-  obtain ⟨b, hb, R₀, hR₀, hhalf⟩ := DirichletLFunction.LogFreeDensity.exists_uniformHalf ε hε
+  obtain ⟨b, hb, R₀, hR₀, hhalf⟩ := LogFreeDensity.exists_uniformHalf ε hε
   obtain ⟨X, hX, htheta⟩ := exists_uniform_half_scale_theta_threshold
   refine ⟨b, hb, R₀, X, hR₀, hX, ?_⟩
   intro H hH hR q a inst ha hq hsqrt havoid x hx hLx hbudget

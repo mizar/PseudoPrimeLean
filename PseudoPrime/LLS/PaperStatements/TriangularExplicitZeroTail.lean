@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.NumberTheory.ResidueSubgroup
 public import PseudoPrime.LLS.PaperStatements.TriangularSignedZeroInteriorComparison
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PoissonNumericalBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PoissonNumericalBounds
 
 /-!
 # Explicit alpha-18 zero tails and compact-height witness comparison
@@ -21,7 +21,7 @@ in positive scale, and retain only the low-height zero aggregate in the witness 
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For a primitive nonprincipal character under individual RH and a completed zero
 at height at least one, the alpha-18 kernel term has norm at most eight times its
 Poisson term at three halves. Use critical-line location and the height-square bound.
@@ -64,7 +64,7 @@ theorem triangular18_zero_norm_le_poisson_of_height_RH {q : ℕ} [NeZero q]
     rw [norm_mul, Complex.norm_intCast, abs_of_nonneg hn, he]
     exact (mul_le_mul_of_nonneg_left hk hn).trans_eq (by ring)
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal RH data, nonprincipal inverse and every positive
 scale, the alpha-18 oscillating zero series restricted to heights at least one has norm
 at most 4 log q+96. Dominate by eight Poisson terms and use the numerical centered

@@ -9,6 +9,7 @@ module
 public import PseudoPrime.Analysis.PhaseResolvent64Tail
 public import PseudoPrime.Analysis.RationalHorner
 public import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-! # An exact exponential certificate for all spectral heights at least five -/
 

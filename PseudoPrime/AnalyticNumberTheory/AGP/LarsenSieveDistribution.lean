@@ -66,9 +66,7 @@ progression moduli and for the base modulus `A`, all outside the exceptional set
 public theorem larsen_affine_prime_self_mean :
     ∀ᶠ X : ℕ in Filter.atTop,
       let T := larsenPageCutoff (X : ℝ)
-      let E :=
-        DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-          (1 - (1 / 65536 : ℝ) / Real.log T)
+      let E := LogFreeDensity.exceptionalConductorsAtHeight T T (1 - (1 / 65536 : ℝ) / Real.log T)
       ∀ {A B L U Q : ℕ} (D : Finset ℕ),
         0 < A →
           L ≤ U →
@@ -321,8 +319,7 @@ public theorem larsen_affine_prime_at_length (n : ℕ) :
           (X : ℝ) ≤ Y * Real.exp ((1 / 16777216 : ℝ) * Real.sqrt (Real.log Y)) →
             let T := larsenPageCutoff (X : ℝ)
             let E :=
-              DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
-                (1 - (1 / 65536 : ℝ) / Real.log T)
+              LogFreeDensity.exceptionalConductorsAtHeight T T (1 - (1 / 65536 : ℝ) / Real.log T)
             ∀ {A B L U Q : ℕ} (D : Finset ℕ),
               0 < A →
                 L ≤ U →
@@ -408,7 +405,7 @@ public theorem larsen_affine_prime_sieve_interval (n : ℕ) {s C : ℝ} (hs : 2 
                 let X := 2 * Y * H
                 let T := larsenPageCutoff (X : ℝ)
                 let E :=
-                  DirichletLFunction.LogFreeDensity.exceptionalConductorsAtHeight T T
+                  LogFreeDensity.exceptionalConductorsAtHeight T T
                     (1 - (1 / 65536 : ℝ) / Real.log T)
                 ∀ {A B Q : ℕ} (D : Finset ℕ),
                   0 < A →

@@ -10,7 +10,7 @@ public import PseudoPrime.AnalyticNumberTheory.RiemannXi.MellinGammaPair
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineSignedFourier
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineSignedFourier
 import PseudoPrime.Analysis.ExplicitLogSqrtAbsorption
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorVerticalGrowth
+import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorVerticalGrowth
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-! # Fourier integrability of the spline Gamma pair -/
@@ -101,8 +101,8 @@ private theorem gamma_half_weight_bound :
             (3 * A) * Real.sqrt (1 + |t|) := by
   let χ : DirichletCharacter ℂ 1 := 1
   obtain ⟨A, hA, hb⟩ :=
-    AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_vertical_log χ (σ := 1 / 2)
-      (by norm_num only) (by norm_num only)
+    AnalyticNumberTheory.DirichletL.gammaLogDeriv_vertical_log χ (σ := 1 / 2) (by norm_num only)
+      (by norm_num only)
   have hEq : χ.gammaFactor = Complex.Gammaℝ := by
     exact funext DirichletCharacter.even_one.gammaFactor_def
   rw [hEq] at hb
@@ -157,7 +157,7 @@ theorem spline_gamma_pair_re {f : ℝ → ℝ} (he : Function.Even f)
     funext z
     simp only [χ, DirichletCharacter.gammaFactor, DirichletCharacter.even_one, ite_true]
   have hG :=
-    AnalyticNumberTheory.DirichletLFunction.continuous_gammaLogDeriv_vertical χ (σ := 1 / 2)
+    AnalyticNumberTheory.DirichletL.continuous_gammaLogDeriv_vertical χ (σ := 1 / 2)
       (by norm_num only)
   rw [hEq] at hG
   obtain ⟨A, hA, hB⟩ := gamma_half_weight_bound

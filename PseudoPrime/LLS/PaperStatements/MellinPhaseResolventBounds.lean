@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.FiniteSignedResolvent
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.FiniteSignedResolvent
 public import PseudoPrime.LLS.PaperStatements.GammaSignedConductorRemainder
 
 /-! # Phase-sensitive Mellin zero bounds with paired Euler savings -/
@@ -48,8 +48,8 @@ theorem negRe_zeroSum_le_resolvent_GRH (K : MellinKernel) {q : ℕ} [NeZero q] (
           Analysis.finiteSignedResolvent l ρ.im := by
   have hs := summable_oscillatingZeroTerm K hq hGRH hp hne hinv hx
   have hr :=
-    AnalyticNumberTheory.DirichletLFunction.summable_finiteSignedResolvent_terms hq (hGRH q χ hp) hp
-      hne hinv l ha
+    AnalyticNumberTheory.DirichletL.summable_finiteSignedResolvent_terms hq (hGRH q χ hp) hp hne
+      hinv l ha
   have hAn : AnalyticOnNhd ℂ χ.completedLFunction Set.univ := fun z _ ↦
     (DirichletCharacter.differentiable_completedLFunction hne).analyticAt z
   have hn (ρ : ℂ) : 0 ≤ (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) := by
@@ -77,15 +77,15 @@ theorem neg_re_oscillatingZeroSum_le_prefix_tail (K : MellinKernel) {q : ℕ} [N
         -(K.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t)).re ≤
           Analysis.finiteSignedResolvent l t) :
     -(∑' ρ : ℂ, K.oscillatingZeroTerm χ x ρ).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ l B -
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ l B -
         Analysis.pairedWeightTail (Analysis.finiteSignedMangoldtWeight l) (fun n ↦ (χ n).re) B := by
   have h :=
     negRe_zeroSum_le_resolvent_GRH K hq hGRH hp hne hinv hx l
       (fun ab hab ↦ lt_trans (by norm_num only : (0 : ℚ) < 1 / 2) (ha ab hab)) hphase
   exact
     h.trans_eq
-      (AnalyticNumberTheory.DirichletLFunction.signedResolvent_mass_prefix_tail_RH hq (hGRH q χ hp)
-        hp hne hinv l ha B)
+      (AnalyticNumberTheory.DirichletL.signedResolvent_mass_prefix_tail_RH hq (hGRH q χ hp) hp hne
+        hinv l ha B)
 
 /-- Input: the phase-majorant hypotheses and nonnegative common Mangoldt weights.
 Claim: the prefix budget bounds the negative real zero sum.
@@ -101,14 +101,14 @@ theorem neg_re_oscillatingZeroSum_le_prefix (K : MellinKernel) {q : ℕ} [NeZero
         -(K.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t)).re ≤
           Analysis.finiteSignedResolvent l t) :
     -(∑' ρ : ℂ, K.oscillatingZeroTerm χ x ρ).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ l B := by
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ l B := by
   have h :=
     negRe_zeroSum_le_resolvent_GRH K hq hGRH hp hne hinv hx l
       (fun ab hab ↦ lt_trans (by norm_num only : (0 : ℚ) < 1 / 2) (ha ab hab)) hphase
   exact
     h.trans
-      (AnalyticNumberTheory.DirichletLFunction.signedResolvent_mass_le_prefix_RH hq (hGRH q χ hp) hp
-        hne hinv l ha hW B)
+      (AnalyticNumberTheory.DirichletL.signedResolvent_mass_le_prefix_RH hq (hGRH q χ hp) hp hne
+        hinv l ha hW B)
 
 end PseudoPrime.LLS.PaperStatements.MellinKernel
 
@@ -130,7 +130,7 @@ theorem gamma_primitive_sum_re_le_phase_prefix_tail {q m : ℕ} [NeZero m] (hq :
         -(gammaMellinKernel.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t)).re ≤
           Analysis.finiteSignedResolvent l t) :
     (∑' k : ℕ, gammaMellinKernel.summand χ x k).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ l B -
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ l B -
           Analysis.pairedWeightTail (Analysis.finiteSignedMangoldtWeight l) (fun n ↦ (χ n).re) B +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
         Analysis.gammaNegativeConductorTerm (Real.log m) x +
@@ -158,7 +158,7 @@ theorem gamma_primitive_sum_re_le_phase_prefix {q m : ℕ} [NeZero m] (hq : 2000
         -(gammaMellinKernel.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t)).re ≤
           Analysis.finiteSignedResolvent l t) :
     (∑' k : ℕ, gammaMellinKernel.summand χ x k).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ l B +
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ l B +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by
   have hr := re_gamma_primitive_remainder_le_conductor_free hq hm hmq hp hne hinv hGRH hx

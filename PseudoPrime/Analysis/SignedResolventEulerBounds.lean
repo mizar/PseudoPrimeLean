@@ -6,7 +6,12 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaPairedEulerMass
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Algebra.BigOperators.Ring.List
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Tactic.Ring
 
 /-! # Signed finite resolvents and exact paired Euler tails -/
 
@@ -68,10 +73,6 @@ theorem signed_weight_prefix_le {ι : Type*} (w c : ι → ℝ) (hw : Summable w
   rw [he] at h
   linarith only [h]
 
-end PseudoPrime.Analysis
-
-namespace PseudoPrime.Analysis
-
 /-- Input: a finite list of rational nodes and signed coefficients,
 and a real ordinate.
 Output: the sum of c*a/(a^2+t^2). No positivity or distinctness is imposed here.
@@ -101,15 +102,6 @@ theorem mul_finiteSignedResolvent (l : List (ℚ × ℚ)) (d t : ℝ) :
   apply List.map_congr_left
   intro ab _
   ring
-
-/-- Input: every node exceeds one half. Claim: the common Mangoldt series is summable.
-Proof: reuse absolute convergence at each node. Role: justify signed Euler manipulations. -/
-theorem summable_finiteSignedMangoldtWeight (l : List (ℚ × ℚ)) (hl : ∀ ab ∈ l, (1 / 2 : ℚ) < ab.1) :
-    Summable (finiteSignedMangoldtWeight l) := by exact summable_gamma_euler_list l hl
-
-end PseudoPrime.Analysis
-
-namespace PseudoPrime.Analysis
 
 /-- Input: a real weight, a real multiplier and a finite prefix.
 Output: the paired infinite total minus its prefix; convergence is asserted separately.

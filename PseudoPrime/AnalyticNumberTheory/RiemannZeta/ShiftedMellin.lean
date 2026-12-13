@@ -9,8 +9,8 @@ module
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.LogDerivZeta
 public import PseudoPrime.AnalyticNumberTheory.Gamma.ShiftedPoleMellin
 public import PseudoPrime.AnalyticNumberTheory.Gamma.EulerLogSeries
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ShiftedContourLimits
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ShiftedLogMellinInversion
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.ShiftedContourLimits
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.ShiftedLogMellinInversion
 public import PseudoPrime.AnalyticNumberTheory.General.LogarithmicShiftIntegral
 
 /-!
@@ -227,10 +227,10 @@ theorem shifted_logarithmicWeightedSum_eq_residues (hRH : RiemannHypothesis) {σ
   let V := fun y : ℝ ↦ logDeriv riemannZeta (σ : ℂ) * K y
   have hU : MeasureTheory.Integrable U := by
     have h :=
-      DirichletLFunction.integrable_shiftedLog_vertical (1 : DirichletCharacter ℂ 1)
-        (zero_lt_one.trans hx) hσ.le hτ
-    simpa only [U, DirichletLFunction.shiftedLogContourKernel,
-      DirichletCharacter.LFunction_modOne_eq, logDeriv_apply, neg_div] using h
+      DirichletL.integrable_shiftedLog_vertical (1 : DirichletCharacter ℂ 1) (zero_lt_one.trans hx)
+        hσ.le hτ
+    simpa only [U, DirichletL.shiftedLogContourKernel, DirichletCharacter.LFunction_modOne_eq,
+      logDeriv_apply, neg_div] using h
   obtain ⟨hK, hKI⟩ := General.logarithmicMellin_integrable_and_integral hτ hx
   have hV : MeasureTheory.Integrable V := hK.const_mul (logDeriv riemannZeta (σ : ℂ))
   have hVI :
@@ -252,7 +252,7 @@ theorem shifted_logarithmicWeightedSum_eq_residues (hRH : RiemannHypothesis) {σ
   simp_rw [he] at hM
   rw [MeasureTheory.integral_add hU hV, smul_add, hVI] at hM
   have hA :=
-    DirichletLFunction.shifted_logarithmic_sum_eq_integral (1 : DirichletCharacter ℂ 1)
+    DirichletL.shifted_logarithmic_sum_eq_integral (1 : DirichletCharacter ℂ 1)
       (zero_lt_one.trans hx) hσ.le hτ
   have hcoef :
     (fun n : ℕ ↦
@@ -265,8 +265,8 @@ theorem shifted_logarithmicWeightedSum_eq_residues (hRH : RiemannHypothesis) {σ
     General.logarithmicWeightedSum
         (General.shiftedLSeriesCoefficient (fun n ↦ (ArithmeticFunction.vonMangoldt n : ℂ)) σ) x =
       (2 * Real.pi)⁻¹ • (∫ y : ℝ, U y) := by
-    simpa only [U, DirichletLFunction.shiftedLogContourKernel,
-      DirichletCharacter.LFunction_modOne_eq, logDeriv_apply, neg_div] using hA
+    simpa only [U, DirichletL.shiftedLogContourKernel, DirichletCharacter.LFunction_modOne_eq,
+      logDeriv_apply, neg_div] using hA
   linear_combination hA' + hM
 
 /-- The main part of the shifted zeta formula, combining the residue at one with

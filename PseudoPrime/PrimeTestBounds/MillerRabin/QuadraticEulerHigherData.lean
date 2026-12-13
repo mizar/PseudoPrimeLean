@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaFiniteEulerIntervals
+public import PseudoPrime.AnalyticNumberTheory.Gamma.FiniteEulerIntervals
 
 /-! # Separate higher-prime-power payload through 50000 -/
 

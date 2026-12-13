@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PaperStatements.ReciprocalGapGammaBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedVariableGapBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedVariableGapBounds
 
 /-! # Explicit pole-distance budgets for adjustable reciprocal left contours -/
 
@@ -111,7 +111,7 @@ theorem reciprocalGap_leftIntegral_norm_le {h : ℝ} (hh : 0 < h) {q : ℕ} [NeZ
   have hb (t : ℝ) : ‖F t‖ ≤ (B * U * x ^ a) * H t := by
     have hL : 0 ≤ Real.log (4 + |t|) := Real.log_nonneg (by linarith only [abs_nonneg t])
     have hd :=
-      AnalyticNumberTheory.DirichletLFunction.completedLogDeriv_left_gap_log hp hne hinv he
+      AnalyticNumberTheory.DirichletL.completedLogDeriv_left_gap_log hp hne hinv he
         (by linarith only [heu] : e ≤ 1) t
     have hnlog : ‖Complex.log (q : ℂ)‖ = Real.log q := by
       rw [← Complex.natCast_log, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hlog]

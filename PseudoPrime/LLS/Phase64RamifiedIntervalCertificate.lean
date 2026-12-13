@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaEulerGridRatios
+public import PseudoPrime.Analysis.SequentialNodeLookup
 public import PseudoPrime.Analysis.PrimeLocalIntervalBounds
 public import PseudoPrime.LLS.Phase64RamifiedTailBounds
 public import PseudoPrime.Analysis.LogTaylorBounds

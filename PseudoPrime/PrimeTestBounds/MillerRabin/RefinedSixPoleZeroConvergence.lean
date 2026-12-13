@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleMass
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaResolventZeroMass
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaResolventZeroMass
 
 /-! # Convergence of the refined sixth-pole zero mass -/
 
@@ -46,8 +46,8 @@ theorem refined_six_pole_zero_summable {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ :
   have hn (ρ : ℂ) : (0 : ℝ) ≤ (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) := by
     exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hAn ρ
   have hs :=
-    AnalyticNumberTheory.DirichletLFunction.summable_completed_resolvent_terms hq hRH hp hne hinv
-      (a := 27 / 25) (by norm_num only)
+    AnalyticNumberTheory.DirichletL.summable_completed_resolvent_terms hq hRH hp hne hinv (a :=
+      27 / 25) (by norm_num only)
   apply hs.of_nonneg_of_le
   · intro ρ
     exact mul_nonneg (hn ρ) (norm_nonneg _)

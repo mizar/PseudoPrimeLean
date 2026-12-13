@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ExplicitFiberFermat
 public import PseudoPrime.NumberTheory.Heilbronn.ExplicitFiberFermatBounds
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FermatQuotientAsymptoticTransfer
 public import PseudoPrime.Analysis.RationalPowerThreshold
@@ -348,7 +349,8 @@ theorem exists_primeWitness_explicitFiber_10_19_53m {n : ℕ} (hn : 1 < n) (ho :
   intro p hp hp2 hpLarge
   let : Fact p.Prime := ⟨hp⟩
   obtain ⟨q, hq, hb, hpow⟩ :=
-    NumberTheory.Heilbronn.exists_prime_pow_ne_one_19000007986_d10 (hp.odd_of_ne_two hp2) hpLarge
+    AnalyticNumberTheory.Arithmetic.exists_prime_pow_ne_one_19000007986_d10 (hp.odd_of_ne_two hp2)
+      hpLarge
   exact ⟨q, hq.pos, hb, hpow⟩
 
 /-- Above N(76598623), the least prime MR witness of every odd

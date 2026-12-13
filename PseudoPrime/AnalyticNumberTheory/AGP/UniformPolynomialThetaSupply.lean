@@ -55,9 +55,7 @@ abbrev PolynomialThetaSupply (b : ℕ) (R₀ X : ℝ) : Prop :=
             q ≤ H + 1 →
             (q : ℝ) ≤ Real.sqrt ((H + 1 : ℕ) : ℝ) →
             (∀
-              e ∈
-                DirichletLFunction.LogFreeDensity.exceptionalExceptFour (H + 1)
-                  (1 - 1 / Real.log ((H + 1 : ℕ) : ℝ)),
+              e ∈ LogFreeDensity.exceptionalExceptFour (H + 1) (1 - 1 / Real.log ((H + 1 : ℕ) : ℝ)),
               ¬e ∣ q) →
             ∀ x : ℝ,
               X ≤ x →
@@ -68,8 +66,7 @@ abbrev PolynomialThetaSupply (b : ℕ) (R₀ X : ℝ) : Prop :=
 theta supply. From time `2^64`, both the principal lower bound and the
 scalar error budget hold at the required eighth-root cutoff. -/
 theorem polynomialTheta_of_uniformHalf {b : ℕ} {R₀ : ℝ} (hb : 1 ≤ b) (hR₀ : 4 ≤ R₀)
-    (hhalf :
-      DirichletLFunction.LogFreeDensity.UniformHalfScaleBudget (Real.log (5 / 4) / 512) b R₀) :
+    (hhalf : LogFreeDensity.UniformHalfScaleBudget (Real.log (5 / 4) / 512) b R₀) :
     PolynomialThetaSupply b R₀ ((2 : ℝ) ^ 64) := by
   classical
   intro H hH hR q a inst ha hq hsqrt havoid x hx hpow
@@ -96,8 +93,7 @@ theorem exists_uniform_polynomial_theta_supply :
     ∃ b : ℕ, 1 ≤ b ∧ ∃ R₀ X : ℝ, 4 ≤ R₀ ∧ 4 ≤ X ∧ PolynomialThetaSupply b R₀ X := by
   have hε : 0 < Real.log (5 / 4) / 512 :=
     div_pos (Real.log_pos (by norm_num only)) (by norm_num only)
-  obtain ⟨b, hb, R₀, hR₀, hhalf⟩ :=
-    DirichletLFunction.LogFreeDensity.exists_uniformHalf (Real.log (5 / 4) / 512) hε
+  obtain ⟨b, hb, R₀, hR₀, hhalf⟩ := LogFreeDensity.exists_uniformHalf (Real.log (5 / 4) / 512) hε
   exact
     ⟨b, hb, R₀, (2 : ℝ) ^ 64, hR₀, by norm_num only, polynomialTheta_of_uniformHalf hb hR₀ hhalf⟩
 

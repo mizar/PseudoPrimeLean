@@ -6,12 +6,12 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaEulerPositiveBounds
+public import PseudoPrime.AnalyticNumberTheory.Gamma.EulerPositiveBounds
 
 public import PseudoPrime.Analysis.FiniteSupportSumBounds
 
 public import PseudoPrime.LLS.GammaActualRamifiedBudget
-public import PseudoPrime.Analysis.GammaLargePrimeCosts
+public import PseudoPrime.AnalyticNumberTheory.Gamma.LargePrimeCosts
 
 /-! # Finite support of the variable ramified dual excess -/
 
@@ -48,14 +48,14 @@ cutoff. The reciprocal Euler bound contributes less than 1/(4 sqrt x)
 and the actual ramp count contributes at most 1/sqrt x. -/
 theorem gamma_ramified_cost_lt_variable_dual {p : ℕ} (hp : 1 < p) {x : ℝ} (hx : 1 ≤ x)
     (hpbig : 1 + (79977719 / 6250000 : ℝ) * Real.sqrt x < p) :
-    Analysis.gammaRamifiedCombinedCost p x < gammaRamifiedDualParameter x := by
+    AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost p x < gammaRamifiedDualParameter x := by
   have hx0 : 0 < x := zero_lt_one.trans_le hx
   have ht0 := Real.sqrt_pos.mpr hx0
   have hpR : (1 : ℝ) < p := by exact_mod_cast hp
   have hpp : (79977719 / 6250000 : ℝ) * Real.sqrt x < p := by linarith only [hpbig]
   have hs := (sq_lt_sq₀ (mul_nonneg (by norm_num only) ht0.le) (zero_lt_one.trans hpR).le).mpr hpp
   have hcut : (99 / 40 : ℝ) * x < (p : ℝ) ^ 2 := by nlinarith only [hs, Real.sq_sqrt hx0.le, hx]
-  have he := Analysis.gamma_prime_euler_cost_le_positive_reciprocal hpR
+  have he := AnalyticNumberTheory.Gamma.gamma_prime_euler_cost_le_positive_reciprocal hpR
   have hr := gamma_ramp_count_le_one_of_square_above hp hx hcut
   have hd : (79977719 / 25000000 : ℝ) / ((p : ℝ) - 1) < 1 / (4 * Real.sqrt x) := by
     apply (div_lt_div_iff₀ (sub_pos.mpr hpR) (mul_pos (by norm_num only) ht0)).mpr
@@ -65,7 +65,8 @@ theorem gamma_ramified_cost_lt_variable_dual {p : ℕ} (hp : 1 < p) {x : ℝ} (h
     rw [← div_div (1 : ℝ) 4 (Real.sqrt x), ← add_div]
     norm_num only
     rw [div_div]
-  simpa only [Analysis.gammaRamifiedCombinedCost, gammaRamifiedDualParameter, heq] using hbound
+  simpa only [AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost, gammaRamifiedDualParameter,
+    heq] using hbound
 
 /-- Beyond 1+4 B_+ sqrt x, the positive part of the variable dual excess
 is exactly zero. The strict combined-cost bound makes the subtraction
@@ -73,7 +74,9 @@ negative. This justifies replacing the infinite prime tail by a finite
 sum in numerical certificates at any positive scale x>=1. -/
 theorem gamma_ramified_variable_dual_excess_eq_zero {p : ℕ} (hp : 1 < p) {x : ℝ} (hx : 1 ≤ x)
     (hpbig : 1 + (79977719 / 6250000 : ℝ) * Real.sqrt x < p) :
-    max (Analysis.gammaRamifiedCombinedCost p x - gammaRamifiedDualParameter x) 0 = 0 := by
+    max (AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost p x - gammaRamifiedDualParameter x)
+        0 =
+      0 := by
   exact max_eq_right (sub_nonpos.mpr (gamma_ramified_cost_lt_variable_dual hp hx hpbig).le)
 
 /-- The variable dual parameter is nonnegative at every real scale.
@@ -98,12 +101,20 @@ theorem gamma_ramified_variable_excess_le_finite (R : Finset ℕ) (hR : ∀ p �
     {x : ℝ} (hx : 1 ≤ x) :
     (∑ p ∈ R,
         Real.log p *
-          max (Analysis.gammaRamifiedCombinedCost p x - gammaRamifiedDualParameter x) 0) ≤
+          max
+            (AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost p x -
+              gammaRamifiedDualParameter x)
+            0) ≤
       ∑ p ∈ gammaRamifiedDualPrimeSet x,
         Real.log p *
-          max (Analysis.gammaRamifiedCombinedCost p x - gammaRamifiedDualParameter x) 0 := by
+          max
+            (AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost p x -
+              gammaRamifiedDualParameter x)
+            0 := by
   let F : ℕ → ℝ := fun p ↦
-    Real.log p * max (Analysis.gammaRamifiedCombinedCost p x - gammaRamifiedDualParameter x) 0
+    Real.log p *
+      max (AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost p x - gammaRamifiedDualParameter x)
+        0
   have hz (p : ℕ) (hp : p ∈ R) (hnot : p ∉ gammaRamifiedDualPrimeSet x) : F p = 0 := by
     have hpdata := hR p hp
     have hfloor : ⌊1 + (79977719 / 6250000 : ℝ) * Real.sqrt x⌋₊ < p := by
@@ -135,11 +146,14 @@ removes dependence of the numerical excess bound on the input factors. -/
 theorem gamma_actual_odd_ramified_cost_le_finite_dual {n f : ℕ} (hn : Odd n) (R : Finset ℕ)
     (hR : R ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f) (hχ : ∀ p ∈ R, χ p = 0)
     (K : ℕ → Finset ℕ) {x : ℝ} (hx : 1 ≤ x) :
-    (∑ p ∈ R, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+    (∑ p ∈ R, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       gammaRamifiedDualParameter x * Real.log n +
         ∑ p ∈ gammaRamifiedDualPrimeSet x,
           Real.log p *
-            max (Analysis.gammaRamifiedCombinedCost p x - gammaRamifiedDualParameter x) 0 := by
+            max
+              (AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost p x -
+                gammaRamifiedDualParameter x)
+              0 := by
   have hr :=
     gamma_actual_ramified_cost_le_input_dual hn.pos R hR χ hχ K (zero_lt_one.trans_le hx)
       (gamma_ramified_dual_parameter_nonneg x)
@@ -206,7 +220,7 @@ This gives the precise factor-independent numerical interface at x>=1. -/
 theorem gamma_odd_signed_cost_le_finite_dual {n f : ℕ} (hn : Odd n) (R : Finset ℕ)
     (hR : R ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f) (hχ : ∀ p ∈ R, χ p = 0)
     (K : ℕ → Finset ℕ) {x : ℝ} (hx : 1 ≤ x) :
-    (∑ p ∈ R, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+    (∑ p ∈ R, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       gammaRamifiedDualParameter x * Real.log n +
         ∑ p ∈ gammaRamifiedDualPrimeSet x,
           Real.log p *

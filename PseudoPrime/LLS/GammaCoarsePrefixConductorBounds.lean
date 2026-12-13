@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.LLS.ExponentialRampSummation
 public import PseudoPrime.LLS.GammaCertifiedArithmeticBudget
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaRamifiedPrefixCap
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaRamifiedPrefixCap
 
 /-! # Actual Jacobi conductor comparison using the finite prefix cap -/
 
@@ -26,18 +26,18 @@ theorem gamma_jacobi_all_local_cost_le_prefix_cap {n : ℕ} {hn : Odd n} {hns : 
     (hlarge : 10 ^ 100 ≤ n) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ n.primeFactors,
-          Analysis.gammaActualPrimeLocalCost bridge.character p
-            (AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p
+            (AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b p)
             (Analysis.gammaRefinedScale (Real.log n))) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2
-          (AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b 2)
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2
+          (AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b 2)
           (Analysis.gammaRefinedScale (Real.log n)) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (3 / 4 : ℝ) +
-        (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) +
+        (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
         (n.primeFactors.card : ℝ) *
           (Real.log ((99 / 40 : ℝ) * Analysis.gammaRefinedScale (Real.log n)) /
             Real.sqrt (Analysis.gammaRefinedScale (Real.log n))) := by
-  let K := AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b
+  let K := AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b
   let S := n.primeFactors.filter (fun p : ℕ ↦ bridge.character p = -1)
   let R := n.primeFactors.filter (fun p : ℕ ↦ bridge.character p = 0)
   have hL := Analysis.gamma_refined_log_range_of_decimal hlarge
@@ -48,7 +48,7 @@ theorem gamma_jacobi_all_local_cost_le_prefix_cap {n : ℕ} {hn : Odd n} {hns : 
     gamma_jacobi_refined_input_square_dyadic_cost_le bridge S (Finset.filter_subset _ _)
       (fun p hp ↦ (Finset.mem_filter.mp hp).2) K (K 2) hlarge
   have hr :=
-    AnalyticNumberTheory.DirichletLFunction.gammaRamified_cost_le_cap bridge.character hb hx R
+    AnalyticNumberTheory.DirichletL.gammaRamified_cost_le_cap bridge.character hb hx R
       (fun p hp ↦
         ⟨Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1, (Finset.mem_filter.mp hp).2⟩)
   have hc :=
@@ -56,13 +56,13 @@ theorem gamma_jacobi_all_local_cost_le_prefix_cap {n : ℕ} {hn : Odd n} {hns : 
       (zero_lt_one.trans_le hx)
   change
     (∑ p ∈ n.primeFactors,
-        Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
           (Analysis.gammaRefinedScale (Real.log n))) ≤
       (∑ p ∈ S,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale (Real.log n))) +
         ∑ p ∈ R,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale (Real.log n)) at hc
   have hcard : (R.card : ℝ) ≤ (n.primeFactors.card : ℝ) :=
     Nat.cast_le.mpr (Finset.card_le_card (Finset.filter_subset _ _))
@@ -84,7 +84,8 @@ theorem gamma_jacobi_integer_prefix_local_budget_cap {n : ℕ} {hn : Odd n} {hns
     (hlarge : 10 ^ 100 ≤ n) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         ((∑ m ∈ Finset.Ioc 0 ⌊b⌋₊,
-            (1 - (bridge.character m).re) * Analysis.gammaResolventMangoldtWeight m) +
+            (1 - (bridge.character m).re) *
+              AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
           ∑ p ∈ (4 * n).primeFactors,
             Real.log p *
               ((∑' k : ℕ,
@@ -92,13 +93,13 @@ theorem gamma_jacobi_integer_prefix_local_budget_cap {n : ℕ} {hn : Odd n} {hns
                     ((p : ℝ) ^ (k + 1) / Analysis.gammaRefinedScale (Real.log n)) (k + 1)) /
                 Real.sqrt (Analysis.gammaRefinedScale (Real.log n)))) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (3 / 4 : ℝ) +
-        (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) +
+        (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
         (n.primeFactors.card : ℝ) *
           (Real.log ((99 / 40 : ℝ) * Analysis.gammaRefinedScale (Real.log n)) /
             Real.sqrt (Analysis.gammaRefinedScale (Real.log n))) := by
-  let K := AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b
+  let K := AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b
   have he :=
-    AnalyticNumberTheory.DirichletLFunction.gammaPrefix_add_ramp_eq_cost bridge.character
+    AnalyticNumberTheory.DirichletL.gammaPrefix_add_ramp_eq_cost bridge.character
       (Nat.mul_pos (by norm_num only) hn.pos) hb hone (Analysis.gammaRefinedScale (Real.log n))
   rw [he, gamma_ambient_four_factor_sum_eq hn]
   simpa only [add_assoc] using
@@ -123,8 +124,8 @@ theorem gammaJacobi_noNeg_massRamp_prefixCap_RH {n : ℕ} {hn : Odd n} {hns : ¬
                 Analysis.exponentialRampLocalCorrection (bridge.character p)
                   ((p : ℝ) ^ (k + 1) / Analysis.gammaRefinedScale (Real.log n)) (k + 1)) /
               Real.sqrt (Analysis.gammaRefinedScale (Real.log n)))) ≤
-      (-159 / 100 : ℝ) + (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) -
-          (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) +
+      (-159 / 100 : ℝ) + (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+          (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
         (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) +
         (3 / 4 : ℝ) +
         (n.primeFactors.card : ℝ) *
@@ -134,7 +135,7 @@ theorem gammaJacobi_noNeg_massRamp_prefixCap_RH {n : ℕ} {hn : Odd n} {hns : ¬
     (gamma_jacobi_modulus_eq_discriminant bridge).symm ▸ bridge.discriminant_pos
   let : NeZero (NumberTheory.complexQuadraticCharacter n hn).conductor := ⟨hf.ne'⟩
   have hz :=
-    AnalyticNumberTheory.DirichletLFunction.gammaMass_le_signedPrefix_RH
+    AnalyticNumberTheory.DirichletL.gammaMass_le_signedPrefix_RH
       (le_trans (by norm_num only : (2 : ℕ) ≤ 3) (gamma_jacobi_modulus_ge_three bridge)) hRH
       bridge.character_primitive bridge.character_ne_one
       (by
@@ -155,8 +156,8 @@ ramp allowance replaces the precise local dual. The Gamma correction is
 already certified. Use alongside the sharper dual budget, retaining both routes. -/
 noncomputable def gammaCoarseArithmeticBudget (L b w : ℝ) : ℝ :=
   let x := Analysis.gammaRefinedScale L
-  (-159 / 100 : ℝ) + (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) -
-      (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) +
+  (-159 / 100 : ℝ) + (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+      (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
     (11783423 / 25000000 : ℝ) * (L + Real.log 4) +
     (3 / 4 : ℝ) +
     w * (Real.log ((99 / 40 : ℝ) * x) / Real.sqrt x) +

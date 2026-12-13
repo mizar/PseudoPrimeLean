@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.General.ExponentialPoleIntegral
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogarithmicEndpoints
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.LogarithmicEndpoints
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ShiftedMellin
 
 /-!
@@ -176,7 +176,7 @@ theorem tendsto_zetaMainPrimitive_atTop (a : ℝ) (ha : 0 < a) :
         General.exponentialPolePrimitive a (σ - 1) - a * Real.log (riemannZeta (σ : ℂ)).re -
           (logDeriv riemannZeta (σ : ℂ)).re)
       Filter.atTop (nhds (a * Real.eulerMascheroniConstant))
-  have hζ := DirichletLFunction.tendsto_LFunction_real_atTop (1 : DirichletCharacter ℂ 1)
+  have hζ := DirichletL.tendsto_LFunction_real_atTop (1 : DirichletCharacter ℂ 1)
   rw [DirichletCharacter.LFunction_modOne_eq] at hζ
   have hlog :=
     (Real.continuousAt_log (show (1 : ℝ) ≠ 0 from one_ne_zero)).tendsto.comp
@@ -185,7 +185,7 @@ theorem tendsto_zetaMainPrimitive_atTop (a : ℝ) (ha : 0 < a) :
     Filter.Tendsto (fun σ : ℝ ↦ Real.log (riemannZeta (σ : ℂ)).re) Filter.atTop
       (nhds (Real.log (1 : ℂ).re)) at hlog
   simp only [Complex.one_re, Real.log_one] at hlog
-  have hD := DirichletLFunction.tendsto_logDeriv_L_real_atTop (1 : DirichletCharacter ℂ 1)
+  have hD := DirichletL.tendsto_logDeriv_L_real_atTop (1 : DirichletCharacter ℂ 1)
   rw [DirichletCharacter.LFunction_modOne_eq] at hD
   have hDr := Complex.continuous_re.continuousAt.tendsto.comp hD
   have hP :=

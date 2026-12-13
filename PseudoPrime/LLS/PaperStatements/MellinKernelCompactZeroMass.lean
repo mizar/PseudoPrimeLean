@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PaperStatements.MellinKernelZeroMass
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedZeroHeightTests
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedZeroHeightTests
 public import Mathlib.Topology.UrysohnsLemma
 
 /-!
@@ -53,7 +53,7 @@ theorem norm_kernelZeroTerm_eq_order_mul (K : MellinKernel) {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hne : χ ≠ 1) (ρ : ℂ) :
     ‖K.kernelZeroTerm χ ρ‖ =
       (analyticOrderNatAt χ.completedLFunction ρ : ℝ) * ‖K.function (Complex.I * ρ.im)‖ := by
-  rw [kernelZeroTerm, AnalyticNumberTheory.DirichletLFunction.completed_divisor_eq_orderNat hne,
+  rw [kernelZeroTerm, AnalyticNumberTheory.DirichletL.completed_divisor_eq_orderNat hne,
     Int.cast_natCast, norm_mul, norm_natCast]
 
 /-- For a nonprincipal character and any cutoff height, the truncated absolute
@@ -63,7 +63,7 @@ continuous-test zero-distribution estimate to the LLS zero ledger. -/
 theorem truncated_zeroNorm_tsum_eq_subtype (K : MellinKernel) {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hne : χ ≠ 1) (T : ℝ) :
     (∑' ρ : ℂ, if |ρ.im| < T then ‖K.kernelZeroTerm χ ρ‖ else 0) =
-      ∑' ρ : AnalyticNumberTheory.DirichletLFunction.CompletedZero χ,
+      ∑' ρ : AnalyticNumberTheory.DirichletL.CompletedZero χ,
         if |(ρ : ℂ).im| < T then
           (analyticOrderNatAt χ.completedLFunction (ρ : ℂ) : ℝ) *
             ‖K.function (Complex.I * (ρ : ℂ).im)‖
@@ -81,7 +81,7 @@ theorem truncated_zeroNorm_tsum_eq_subtype (K : MellinKernel) {q : ℕ} [NeZero 
     rw [analyticOrderNatAt, analyticOrderAt_eq_zero.mpr (Or.inr hn), ENat.toNat_zero]
   exact hρ (by simp only [ho, Nat.cast_zero, zero_mul, ite_self])
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For an admissible kernel, positive height cutoff and positive error, sufficiently
 large moduli bound the truncated absolute zero sum by (kernel mass+error)*log(q),
 uniformly over primitive nonprincipal characters under individual RH. Choose a

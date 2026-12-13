@@ -14,7 +14,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineGammaFourier
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplinePairArithmetic
 import all PseudoPrime.PrimeTestBounds.MillerRabin.AppendixCCompactKernel
 import all PseudoPrime.PrimeTestBounds.MillerRabin.AppendixCPrimeSum
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorVerticalGrowth
+import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorVerticalGrowth
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -34,18 +34,18 @@ private theorem pair_form_zero_limit {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : D
           (nhds (splineAngularFourier g t))) :
     Filter.Tendsto (fun n ↦ splineDirichletMellinZeros χ (f n)) Filter.atTop
       (nhds (splineDirichletMellinZeros χ g)) := by
-  let Z := AnalyticNumberTheory.DirichletLFunction.CompletedZero χ
+  let Z := AnalyticNumberTheory.DirichletL.CompletedZero χ
   let γ (ρ : Z) := (ρ : ℂ).im
   let w (ρ : Z) : ℝ := analyticOrderNatAt χ.completedLFunction (ρ : ℂ)
   have hinv := inv_ne_one.mpr hne
   have hs : Summable (fun ρ : Z ↦ w ρ / (1 / 4 + (γ ρ) ^ 2)) := by
     refine
-      (AnalyticNumberTheory.DirichletLFunction.summable_zero_invSquare_RH hq hRH hp hne hinv
+      (AnalyticNumberTheory.DirichletL.summable_zero_invSquare_RH hq hRH hp hne hinv
             (show (1 : ℝ) ≤ 1 from le_rfl)).congr
         ?_
     intro ρ
     have hr :=
-      AnalyticNumberTheory.DirichletLFunction.completed_zero_re_eq_half_of_RH hRH hp hinv ρ.property
+      AnalyticNumberTheory.DirichletL.completed_zero_re_eq_half_of_RH hRH hp hinv ρ.property
     have hb : ‖(ρ : ℂ) - ((1 : ℝ) : ℂ)‖ ^ 2 = 1 / 4 + (γ ρ) ^ 2 := by
       rw [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im, hr]
       simp only [Complex.ofReal_re, Complex.ofReal_im, sub_zero, γ]
@@ -94,7 +94,7 @@ private theorem pair_form_gamma_limit {f : ℕ → ℝ → ℝ} {g : ℝ → ℝ
   let χ : DirichletCharacter ℂ 1 := 1
   have heq : χ.gammaFactor = Complex.Gammaℝ := funext DirichletCharacter.even_one.gammaFactor_def
   have hc :=
-    AnalyticNumberTheory.DirichletLFunction.continuous_gammaLogDeriv_vertical χ (σ := 1 / 2)
+    AnalyticNumberTheory.DirichletL.continuous_gammaLogDeriv_vertical χ (σ := 1 / 2)
       (by norm_num only)
   rw [heq] at hc
   obtain ⟨A, hA, hb⟩ := gamma_half_weight_bound

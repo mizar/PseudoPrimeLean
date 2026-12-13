@@ -9,9 +9,9 @@ module
 public import PseudoPrime.LLS.PaperStatements.RationalPoleFiniteJacobi
 public import PseudoPrime.LLS.PaperStatements.RationalPoleCertificates
 public import PseudoPrime.NumberTheory.MarkedPrimeFactorLogMean
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.TwoPoleGammaZeroMass
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorMonotonicity
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrincipalEulerDifferences
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.TwoPoleGammaZeroMass
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorMonotonicity
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrincipalEulerDifferences
 
 /-! # Scalar local and Euler budgets for the fourth-pole finite criterion -/
 
@@ -104,8 +104,8 @@ derivative at most two, using the existing common prefix allowance. -/
 theorem fourPole_gammaFactor_le_two {q : ℕ} (χ : DirichletCharacter ℂ q) {σ : ℝ} (hl : 1 ≤ σ)
     (hu : σ ≤ 2) : |(logDeriv χ.gammaFactor (σ : ℂ)).re| ≤ 2 := by
   have h :=
-    AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_re_le_prefix χ hl
-      (hu.trans (by norm_num only)) (R := 1 / 2) le_rfl (by linarith only [hl]) 0
+    AnalyticNumberTheory.DirichletL.gammaLogDeriv_re_le_prefix χ hl (hu.trans (by norm_num only))
+      (R := 1 / 2) le_rfl (by linarith only [hl]) 0
   norm_num only [AnalyticNumberTheory.Gamma.gammaPrefixAllowance, Finset.sum_range_zero, sub_zero,
     max_def, ite_true] at h
   exact h.trans (by norm_num only)
@@ -116,8 +116,8 @@ theorem fourPole_principalEuler_le_nine {σ : ℝ} (hl : 13 / 9 ≤ σ) (hu : σ
     |(logDeriv (1 : DirichletCharacter ℂ 1).LFunction (σ : ℂ)).re| ≤ 9 := by
   have hp : 0 < σ - 1 := by linarith only [hl]
   have h :=
-    AnalyticNumberTheory.DirichletLFunction.norm_L_logDeriv_le_four_div_gap
-      (1 : DirichletCharacter ℂ 1) hp (by linarith only [hu]) 0
+    AnalyticNumberTheory.DirichletL.norm_L_logDeriv_le_four_div_gap (1 : DirichletCharacter ℂ 1) hp
+      (by linarith only [hu]) 0
   simp only [Complex.ofReal_zero, zero_mul, add_zero, show 1 + (σ - 1) = σ by ring] at h
   apply ((Complex.abs_re_le_norm _).trans h).trans
   apply (div_le_iff₀ hp).mpr
@@ -129,13 +129,13 @@ private theorem fourPole_negPrincipal_le_four :
     -(logDeriv (1 : DirichletCharacter ℂ 1).LFunction ((1 / 2 + poleFourAlpha : ℝ) : ℂ)).re ≤
       4 := by
   have h :=
-    AnalyticNumberTheory.DirichletLFunction.neg_re_principal_logDeriv_antitone (s := 5 / 4) (t :=
+    AnalyticNumberTheory.DirichletL.neg_re_principal_logDeriv_antitone (s := 5 / 4) (t :=
       1 / 2 + poleFourAlpha) (by norm_num only) (by norm_num only [poleFourAlpha])
   exact
     h.trans
       ((neg_le_abs _).trans
         ((Complex.abs_re_le_norm _).trans
-          AnalyticNumberTheory.DirichletLFunction.principal_logDeriv_5_4_le_four))
+          AnalyticNumberTheory.DirichletL.principal_logDeriv_5_4_le_four))
 
 /-- The principal Euler logarithmic derivative changes by at most twice the
 ratio of the node spacing to the gap from 5/4. -/
@@ -144,13 +144,13 @@ private theorem fourPole_principal_diff_le :
         (logDeriv (1 : DirichletCharacter ℂ 1).LFunction ((1 / 2 + poleFourAlpha : ℝ) : ℂ)).re ≤
       (2 * (2487 / 125000) / (131 / 650) : ℝ) := by
   have h :=
-    AnalyticNumberTheory.DirichletLFunction.re_principal_logDeriv_sub_le (s := 5 / 4) (σ :=
+    AnalyticNumberTheory.DirichletL.re_principal_logDeriv_sub_le (s := 5 / 4) (σ :=
       1 / 2 + poleFourAlpha) (τ := 1 / 2 + poleFourBeta) (by norm_num only)
       (by norm_num only [poleFourAlpha]) (by norm_num only [poleFourAlpha, poleFourBeta])
   have h₀ :=
     (neg_le_abs _).trans
       ((Complex.abs_re_le_norm _).trans
-        AnalyticNumberTheory.DirichletLFunction.principal_logDeriv_5_4_le_four)
+        AnalyticNumberTheory.DirichletL.principal_logDeriv_5_4_le_four)
   refine h.trans ((mul_le_mul_of_nonneg_left h₀ ?_).trans ?_)
   · norm_num only [poleFourAlpha, poleFourBeta]
   · norm_num only [poleFourAlpha, poleFourBeta]
@@ -164,8 +164,8 @@ theorem fourPole_emptyEulerBudget_le_eight {q : ℕ} (χ : DirichletCharacter �
     fourPole_gammaFactor_le_two χ (σ := 1 / 2 + poleFourAlpha) (by norm_num only [poleFourAlpha])
       (by norm_num only [poleFourAlpha])
   have hg :=
-    AnalyticNumberTheory.DirichletLFunction.re_gammaLogDeriv_mono χ (s := 1 / 2 + poleFourAlpha)
-      (t := 1 / 2 + poleFourBeta) (by norm_num only [poleFourAlpha])
+    AnalyticNumberTheory.DirichletL.re_gammaLogDeriv_mono χ (s := 1 / 2 + poleFourAlpha) (t :=
+      1 / 2 + poleFourBeta) (by norm_num only [poleFourAlpha])
       (by norm_num only [poleFourAlpha, poleFourBeta])
   have hU : 0 ≤ poleFourUpperWeight - poleFourLowerWeight := by
     norm_num only [poleFourUpperWeight, poleFourLowerWeight, poleFourAlpha, poleFourBeta]

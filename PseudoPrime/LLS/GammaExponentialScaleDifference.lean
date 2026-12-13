@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.Analysis.PrimeExponentialMoments
 
-public import PseudoPrime.Analysis.GammaSignedEulerTail
+public import PseudoPrime.AnalyticNumberTheory.Gamma.SignedEulerTail
 public import PseudoPrime.LLS.GammaWindowRowBounds
 public import PseudoPrime.Analysis.GaussianGammaCutoffCurvature
 

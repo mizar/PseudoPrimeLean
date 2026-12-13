@@ -6,15 +6,15 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogOriginValues
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.LogOriginValues
 
 public import PseudoPrime.LLS.PaperStatements.PaperStatements
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveFunctionalEquation
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.TrivialZeroMultiplicity
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.TrivialZeroSeriesLimit
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogResidueLedger
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GenericLogResidues
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PrimitiveGenericHorizontalEdge
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveFunctionalEquation
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.TrivialZeroMultiplicity
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.TrivialZeroSeriesLimit
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.LogResidueLedger
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GenericLogResidues
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveGenericHorizontalEdge
 
 /-! Level-scaled xi endpoint identities for the general-character LLS explicit formulas. -/
 
@@ -30,7 +30,7 @@ theorem primitiveCharacter_ne_one_of_three_le {q : ℕ} [NeZero q] {χ : Dirichl
   have he : q = 1 := hp.symm.trans (h ▸ DirichletCharacter.conductor_one)
   exact (Nat.not_le_of_lt (of_decide_eq_true rfl : 1 < 3)) (he ▸ hq)
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For a primitive nonprincipal character of nonzero modulus, the level-scaled
 xi logarithmic derivative at zero equals the completed L-function logarithmic derivative
 plus `log q / 2`. Differentiate the product; nonvanishing of both factors justifies
@@ -51,7 +51,7 @@ theorem logDeriv_xi_zero_eq {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
   simp only [zero_div, Complex.cpow_zero, one_mul, div_one]
   ring
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Under GRH, the real logarithmic derivative of the paper's xi at zero is
 the negative absolute Hadamard constant. The level normalization cancels the half-log term. -/
 theorem re_logDeriv_xi_zero_eq_neg_abs_BRe {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
@@ -66,7 +66,7 @@ theorem re_logDeriv_xi_zero_eq_neg_abs_BRe {q : ℕ} [NeZero q] {χ : DirichletC
     Complex.add_re, Complex.ofReal_re, hB]
   ring
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For a primitive character of level at least three under GRH, the real
 logarithmic derivative of its inverse character's level-scaled xi at zero is
 `-|primitiveBRe χ|`. Apply the xi endpoint identity to the primitive inverse character
@@ -78,7 +78,7 @@ theorem re_logDeriv_xi_inv_zero_eq_neg_abs_BRe {q : ℕ} [NeZero q] {χ : Dirich
     (logDeriv (PaperStatements.xi χ⁻¹) 0).re = -|primitiveBRe χ| :=
   Eq.trans
     (re_logDeriv_xi_zero_eq_neg_abs_BRe hq
-      (AnalyticNumberTheory.DirichletLFunction.character_isPrimitive_inv hp) hGRH)
+      (AnalyticNumberTheory.DirichletL.character_isPrimitive_inv hp) hGRH)
     (congrArg (fun b : ℝ ↦ -|b|)
       (primitiveBRe_inv_eq (primitiveCharacter_ne_one_of_three_le hq hp)))
 
@@ -100,7 +100,7 @@ theorem real_log_formula_of_complex {S D : ℂ} {b x c : ℝ} (hD : D.re = -b)
     Complex.re_ofNat, Complex.im_ofNat, mul_zero, zero_mul, sub_zero, hD]
   ring
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For a primitive level at least three under GRH, the complex part of Lemma 2.2
 implies its real-part consequence. The two theta values are the real parts of the
 complex errors and need no separate contour estimate. -/
@@ -163,7 +163,7 @@ theorem real_reciprocal_formula_of_complex {S D E : ℂ} {b x c : ℝ} (hx : 1 <
     nlinarith only [hr]
   rw [← hreal, inv_mul_cancel_left₀ hc.ne']
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For a primitive level at least three under GRH, the complex part of Lemma 2.3
 implies its real inverse-factor consequence. The endpoint identities apply to both
 the character and its inverse; the denominator is strictly positive for `x > 1`. -/
@@ -194,7 +194,7 @@ theorem characterReciprocalWeightedSum_real_of_complex {q : ℕ} [NeZero q]
   congr 1
   ring
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- After subtracting the origin residue and the exact trivial-zero ledger,
 the logarithmic residue sum has norm at most `2*sqrt x*|Re B|` under GRH.
 Both Mellin points lie in the rectangle; its remaining gamma-regular zeros
@@ -245,7 +245,7 @@ theorem norm_log_residue_sum_sub_trivial_le {q : ℕ} [NeZero q] (hq : 2 ≤ q)
   rw [hid]
   exact hb
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For a fixed expanding left edge, a height-independent exact trivial sum
 passes through the generic contour limit. Under GRH and `x > 1`, the weighted
 sum minus the left integral and origin residue retains the completed-zero norm bound. -/
@@ -286,7 +286,7 @@ theorem norm_logWeighted_contour_error_GRH {q : ℕ} [NeZero q] (hq : 2 ≤ q)
   rw [hT k] at hb
   exact hb
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- An exact convergent family of trivial-zero sums yields the full complex
 logarithmic formula error bound under GRH. The fixed-height limit is followed
 by the expanding-left-edge limit, whose integral vanishes for `x > 1`. -/
@@ -328,7 +328,7 @@ theorem norm_logWeightedSum_sub_origin_sub_trivial_le {q : ℕ} [NeZero q] (hq :
   filter_upwards [Filter.eventually_ge_atTop 1] with m hm
   exact norm_logWeighted_contour_error_GRH hq hGRH hp hne hinv hx m hm (T m) (hT m hm)
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For an even primitive nonprincipal character under GRH, the complete
 logarithmic sum with its origin and even correction series removed has the
 sharp nontrivial-zero norm bound. Both contour limits retain the exact series. -/
@@ -368,7 +368,7 @@ theorem norm_even_logWeighted_series_error_GRH {q : ℕ} [NeZero q] (hq : 2 ≤ 
       (tendsto_evenLogTrivial_rectangle_GRH hq hGRH hp hne hinv he hx (fun _ => 0))
   simpa only [sub_neg_eq_add] using hb
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- The odd primitive-character logarithmic formula keeps the entire odd
 correction series. Height and left-edge limits transfer the finite completed
 zero bound to the full weighted sum under GRH and `x > 1`. -/
@@ -436,7 +436,7 @@ theorem exists_complex_theta_mul_of_norm_le {y : ℂ} {c : ℝ} (h : ‖y‖ ≤
       exact (div_le_one hcp).mpr h
     · exact (div_mul_cancel₀ y (Complex.ofReal_ne_zero.mpr hc)).symm
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- The exact logarithmic formula error relative to the paper's level-scaled
 xi and full parity correction is bounded by `2*(sqrt x+1)*|Re B|` under GRH.
 The trivial-zero limits and origin derivative estimate preserve both complex terms. -/
@@ -500,7 +500,7 @@ theorem norm_characterLogWeightedSum_error_le {q : ℕ} [NeZero q] (hq : 3 ≤ q
     _ ≤ 2 * Real.sqrt x * |primitiveBRe χ| + 2 * |primitiveBRe χ| := add_le_add hb hd
     _ = 2 * (Real.sqrt x + 1) * |primitiveBRe χ| := by ring
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Under GRH, a primitive character of level at least three satisfies the full
 complex logarithmic formula of Lemma 2.2 for `x > 1`. The norm estimate supplies
 two bounded theta coefficients without adding analytic assumptions. -/
@@ -523,7 +523,7 @@ theorem characterLogWeightedSum_complex_formula {q : ℕ} [NeZero q] (hq : 3 ≤
     Complex.ofReal_one] at he ⊢
   linear_combination he
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For a primitive nonprincipal character of level at least two under GRH,
 `x > 0`, and a rectangle containing the Mellin points zero and one, subtract both
 endpoint residues and the exact nonzero trivial-zero ledger from the reciprocal residue
@@ -578,7 +578,7 @@ theorem norm_reciprocal_residue_sum_sub_trivial_le {q : ℕ} [NeZero q] (hq : 2 
   rw [hid]
   exact hb
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For a primitive nonprincipal character of level at least two under GRH,
 `x > 1`, and left-edge index `m ≥ 1`, assume the nonzero trivial-zero sum is the same
 complex value `T` at every height. The reciprocal weighted sum minus the normalized left
@@ -627,7 +627,7 @@ theorem norm_reciprocalWeighted_contour_error_GRH {q : ℕ} [NeZero q] (hq : 2 �
   rw [hT k] at hb
   exact hb
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For a primitive nonprincipal character of level at least two under GRH and
 `x > 1`, assume exact height-independent trivial-zero sums `T m` for every `m ≥ 1`
 and convergence `T m → L`. After subtracting the residues at zero and one and `L`,
@@ -675,7 +675,7 @@ theorem norm_reciprocalSum_sub_origin_sub_trivial_le {q : ℕ} [NeZero q] (hq : 
   filter_upwards [Filter.eventually_ge_atTop 1] with m hm
   exact norm_reciprocalWeighted_contour_error_GRH hq hGRH hp hne hinv hx m hm (T m) (hT m hm)
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For an even primitive nonprincipal character of level at least two under
 GRH and `x > 1`, subtract the reciprocal residues at zero and one and add the positive
 even trivial-zero correction series to the reciprocal weighted sum. Its norm is at most
@@ -724,7 +724,7 @@ theorem norm_even_reciprocalSum_sub_origin_add_series_le {q : ℕ} [NeZero q] (h
       (tendsto_evenRecipTrivial_rect_GRH hq hGRH hp hne hinv he hx (fun _ => 0))
   simpa only [sub_neg_eq_add] using hb
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- The odd primitive-character reciprocal formula keeps the entire odd
 correction series. Height and left-edge limits transfer the finite completed
 zero bound to the full weighted sum under GRH and `x > 1`. -/
@@ -769,7 +769,7 @@ theorem norm_odd_reciprocalSum_sub_origin_add_series_le {q : ℕ} [NeZero q] (hq
       (tendsto_oddRecipTrivial_rect_GRH hq hGRH hp hne hinv ho hx (fun _ => 0))
   simpa only [sub_neg_eq_add] using hb
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For an even primitive nonprincipal character and `x > 0`, the reciprocal
 residue at zero equals
 `(1/x) * (logDeriv χ.completedLFunction 0 + (log pi + γ)/2 + log x + 1)`.
@@ -790,7 +790,7 @@ theorem reciprocal_residue_zero_even_eq {q : ℕ} [NeZero q] {χ : DirichletChar
     Complex.ofReal_ofNat]
   ring
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For a nonprincipal character of nonzero modulus, the ordinary logarithmic
 derivative at one equals the completed one minus the explicit parity-dependent gamma
 logarithmic derivative. Nonvanishing at one permits the logarithmic-derivative identity;
@@ -824,7 +824,7 @@ theorem logDeriv_LFunction_one_eq {q : ℕ} [NeZero q] {χ : DirichletCharacter 
     simp only [Complex.ofReal_neg, Complex.ofReal_sub, Complex.ofReal_div, Complex.ofReal_ofNat]
     ring
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- The reciprocal formula error relative to the paper's two xi endpoints
 and complete parity correction is bounded by `2*|Re B|/sqrt x` under GRH.
 The endpoint functional equation and exact trivial-zero series fix its constants. -/
@@ -844,7 +844,7 @@ theorem norm_characterReciprocalWeightedSum_error_le {q : ℕ} [NeZero q] (hq : 
   have hq2 : 2 ≤ q := (of_decide_eq_true rfl : 2 ≤ 3).trans hq
   have hxi := logDeriv_xi_zero_eq hp hne
   have hxii :=
-    logDeriv_xi_zero_eq (AnalyticNumberTheory.DirichletLFunction.character_isPrimitive_inv hp) hinv
+    logDeriv_xi_zero_eq (AnalyticNumberTheory.DirichletL.character_isPrimitive_inv hp) hinv
   have hFE := completedLogDeriv_functionalEq_zero hp hne hinv
   have hlq : Complex.log (q : ℂ) = (Real.log (q : ℝ) : ℂ) :=
     (Complex.ofReal_log (Nat.cast_nonneg q)).symm
@@ -925,7 +925,7 @@ theorem norm_characterReciprocalWeightedSum_error_le {q : ℕ} [NeZero q] (hq : 
     rw [hid]
     exact hb
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Under GRH, a primitive character of level at least three satisfies the
 complex reciprocal formula of Lemma 2.3 for `x > 1`. The full zero-ledger
 estimate supplies a coefficient of norm at most one. -/

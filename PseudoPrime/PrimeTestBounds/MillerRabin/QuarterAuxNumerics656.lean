@@ -9,7 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxEuler656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxEuler656
 import PseudoPrime.Analysis.LogTaylorBounds
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.EulerDerivatives
+import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.EulerDerivatives
 
 /-! # Rational exponential bounds for the section 132 auxiliary polynomial -/
 
@@ -270,8 +270,7 @@ private theorem aux_quad_summable (a b c : ℝ) :
         ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (8 / 5 : ℝ) *
           (a * Real.log n ^ 2 + b * Real.log n + c)) := by
   have hm :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5)
-      (by norm_num only)
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5) (by norm_num only)
   apply (((hm 2).mul_left a).add ((hm 1).mul_left b)).add ((hm 0).mul_left c) |>.congr
   intro n
   ring

@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.GammaPrefixFine
-import PseudoPrime.Analysis.GammaEulerSeed100
+import PseudoPrime.AnalyticNumberTheory.Gamma.EulerSeed100
 
 /-! # Checked seed logarithmic moments and transported actual prefixes -/
 
@@ -24,7 +24,7 @@ private def seedRowLogMoment (r : Analysis.GammaFiniteEulerRow) : ℚ :=
 its rational logarithmic moment is below the actual Mangoldt logarithmic moment.
 Square the certified logarithm inequality and evaluate Mangoldt at the positive prime power. -/
 private theorem seed_row_log_moment (r : Analysis.GammaFiniteEulerRow) (hp : r.prime.Prime)
-    (hc : r.check = true) (hlo : 0 ≤ r.logLower) :
+    (hc : AnalyticNumberTheory.Gamma.rowCheck r = true) (hlo : 0 ≤ r.logLower) :
     (seedRowLogMoment r : ℝ) ≤ ArithmeticFunction.vonMangoldt r.index * Real.log (r.index : ℝ) := by
   have hh := Bool.and_eq_true_iff.mp hc
   have hlog := (Analysis.rationalLogIntervalCheck_sound (Bool.and_eq_true_iff.mp hh.1).2).1
@@ -42,8 +42,9 @@ private theorem seed_row_log_moment (r : Analysis.GammaFiniteEulerRow) (hp : r.p
 /-- The existing 35 rows have exact rational logarithmic moment 342.3144832843.
 Kernel arithmetic also checks all logarithm lower endpoints are nonnegative. -/
 private theorem seed_log_moment_check :
-    (Analysis.smallSeedRows.map seedRowLogMoment).sum = (3423144832843 / 10000000000 : ℚ) ∧
-      Analysis.smallSeedRows.Forall (fun r ↦ 0 ≤ r.logLower) := by
+    (AnalyticNumberTheory.Gamma.smallSeedRows.map seedRowLogMoment).sum =
+        (3423144832843 / 10000000000 : ℚ) ∧
+      AnalyticNumberTheory.Gamma.smallSeedRows.Forall (fun r ↦ 0 ≤ r.logLower) := by
   decide +kernel
 
 /-- The existing distinct seed rows bound the actual full logarithmic moment below.
@@ -55,15 +56,18 @@ theorem seed_log_moment_lower :
   have hl :=
     List.sum_le_sum
       (fun (r : Analysis.GammaFiniteEulerRow) hr ↦
-        seed_row_log_moment r (List.forall_iff_forall_mem.mp Analysis.small_seed_primes r hr)
-          (List.forall_iff_forall_mem.mp Analysis.small_seed_rows_check r hr)
+        seed_row_log_moment r
+          (List.forall_iff_forall_mem.mp AnalyticNumberTheory.Gamma.small_seed_primes r hr)
+          (List.forall_iff_forall_mem.mp AnalyticNumberTheory.Gamma.small_seed_rows_check r hr)
           (List.forall_iff_forall_mem.mp seed_log_moment_check.2 r hr))
   have hs :
-    (Analysis.smallSeedRows.map Analysis.GammaFiniteEulerRow.index).toFinset ⊆
+    (AnalyticNumberTheory.Gamma.smallSeedRows.map Analysis.GammaFiniteEulerRow.index).toFinset ⊆
       Finset.Ioc 0 100 := by
     intro m hm
     obtain ⟨r, hr, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hm)
-    exact Finset.mem_Ioc.mpr (List.forall_iff_forall_mem.mp Analysis.small_seed_members r hr)
+    exact
+      Finset.mem_Ioc.mpr
+        (List.forall_iff_forall_mem.mp AnalyticNumberTheory.Gamma.small_seed_members r hr)
   have ht :=
     Finset.sum_le_sum_of_subset_of_nonneg hs (f := fun m ↦
       ArithmeticFunction.vonMangoldt m * Real.log (m : ℝ))
@@ -71,9 +75,9 @@ theorem seed_log_moment_lower :
         mul_nonneg (ArithmeticFunction.vonMangoldt_nonneg (n := m))
           (Real.log_nonneg
             (by exact_mod_cast Nat.succ_le_of_lt (Finset.mem_Ioc.mp hm).1 : (1 : ℝ) ≤ m)))
-  rw [List.sum_toFinset _ Analysis.small_seed_distinct, List.map_map] at ht
+  rw [List.sum_toFinset _ AnalyticNumberTheory.Gamma.small_seed_distinct, List.map_map] at ht
   have hcast :
-    (((Analysis.smallSeedRows.map seedRowLogMoment).sum : ℚ) : ℝ) =
+    (((AnalyticNumberTheory.Gamma.smallSeedRows.map seedRowLogMoment).sum : ℚ) : ℝ) =
       (3423144832843 / 10000000000 : ℝ) := by
     rw [seed_log_moment_check.1]
     norm_num only [Rat.cast_div, Rat.cast_ofNat]
@@ -129,7 +133,7 @@ theorem prefix_at_seed_boundary (hRH : RiemannHypothesis) {A b B E : ℝ}
     (hA : A ≤ gammaEulerBoundaryTail 100) (hb : 1 ≤ b) (hB : gammaEulerBoundaryTail b ≤ B)
     (hE : gammaEulerTailErrorBudget b ≤ E) :
     15877 / 5000 + A - B - (93 / 1250 + E) ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   exact
     gamma_euler_prefix_lower_of_transport_bounds hRH (by norm_num only) hb recovered_seed_prefix hA
       hB (add_le_add recovered_seed_error hE)
@@ -139,13 +143,14 @@ Apply the parameterized transport theorem while retaining the existing target in
 theorem moment_prefix_at (hRH : RiemannHypothesis) {b B E : ℝ} (hb : 1 ≤ b)
     (hB : gammaEulerBoundaryTail b ≤ B) (hE : gammaEulerTailErrorBudget b ≤ E) :
     15877 / 5000 + 925833 / 100000 - B - (93 / 1250 + E) ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   exact prefix_at_seed_boundary hRH moment_seed_boundary hb hB hE
 
 /-- Under RH, every actual Gamma prefix beyond this cutoff has the displayed credit.
 Use the moment-derived seed boundary, unchanged target certificate and prefix monotonicity. -/
 theorem gamma_prefix1000_moment (hRH : RiemannHypothesis) {b : ℝ} (hb : 1000 ≤ b) :
-    (42501 / 10000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (42501 / 10000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     moment_prefix_at hRH (by norm_num only : (1 : ℝ) ≤ 1000) (recovered_boundary1000 hRH)
       recovered_error1000
@@ -159,7 +164,8 @@ theorem gamma_prefix1000_moment (hRH : RiemannHypothesis) {b : ℝ} (hb : 1000 �
 /-- Under RH, every actual Gamma prefix beyond this cutoff has the displayed credit.
 Use the moment-derived seed boundary, unchanged target certificate and prefix monotonicity. -/
 theorem gamma_prefix35000_moment (hRH : RiemannHypothesis) {b : ℝ} (hb : 35000 ≤ b) :
-    (28301 / 5000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (28301 / 5000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     moment_prefix_at hRH (by norm_num only : (1 : ℝ) ≤ 35000) (fine_boundary35000 hRH)
       checkpoint35000_error_upper
@@ -173,7 +179,8 @@ theorem gamma_prefix35000_moment (hRH : RiemannHypothesis) {b : ℝ} (hb : 35000
 /-- Under RH, every actual Gamma prefix beyond this cutoff has the displayed credit.
 Use the moment-derived seed boundary, unchanged target certificate and prefix monotonicity. -/
 theorem gamma_prefix50000_moment (hRH : RiemannHypothesis) {b : ℝ} (hb : 50000 ≤ b) :
-    (57827 / 10000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (57827 / 10000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     moment_prefix_at hRH (by norm_num only : (1 : ℝ) ≤ 50000) (fine_boundary50000 hRH)
       gamma_tail_error_budget_le

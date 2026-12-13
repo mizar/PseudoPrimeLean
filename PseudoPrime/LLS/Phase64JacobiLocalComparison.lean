@@ -11,7 +11,7 @@ public import PseudoPrime.LLS.PaperStatements.GammaPhaseFirstCellBounds
 public import PseudoPrime.LLS.GammaResolventCharacterComparison
 public import PseudoPrime.LLS.PaperStatements.GammaResolventCharacterComparison
 public import PseudoPrime.LLS.GammaNoNegativeRampSupport
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.FiniteSignedPrimeIndexedPrefix
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.FiniteSignedPrimeIndexedPrefix
 public import PseudoPrime.Analysis.Phase64FirstCellLocalBounds
 
 /-! # Actual first-cell Jacobi comparison with signed local costs -/
@@ -26,19 +26,18 @@ actual ambient prime local costs, plus the proved pole and left remainder allowa
 Role: retain all arithmetic local losses in the first-cell witness comparison. -/
 noncomputable def phase64JacobiLocalBudget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (q : ℕ) (x b : ℝ) : ℝ :=
-  AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget bridge.character
+  AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget bridge.character
         Analysis.phaseResolvent64Coefficients (Finset.Ioc 0 ⌊b⌋₊) -
       (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊,
         (1 - (bridge.character k).re) *
           Analysis.finiteSignedMangoldtWeight Analysis.phaseResolvent64Coefficients k) +
     (∑ p ∈ (4 * n).primeFactors,
       Analysis.finiteSignedActualPrimeLocalCost Analysis.phaseResolvent64Coefficients
-        bridge.character p (AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b p)
-        x) +
+        bridge.character p (AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b p) x) +
     ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
     43 * x ^ (-9 / 16 : ℝ)
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Under GRH and the certified level cell, absence of negative odd-prime Jacobi
 witnesses through `L^2` forces the actual ramp-minus-principal quantity below the
 signed local budget. Combine the proved phase majorant, ambient ramp reduction,

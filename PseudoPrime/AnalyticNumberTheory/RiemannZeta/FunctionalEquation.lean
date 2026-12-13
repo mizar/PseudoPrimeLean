@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LogDerivConjugation
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
-import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorLogDeriv
+import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorLogDeriv
 
 /-! # Functional equation for the zeta factor -/
 
@@ -29,12 +29,12 @@ theorem backlundChi_logDeriv {s : ℂ} (hs : s.im ≠ 0) :
     logDeriv backlundChi s = -logDeriv Complex.Gammaℝ (1 - s) - logDeriv Complex.Gammaℝ s := by
   have ht : (1 - s).im ≠ 0 := by
     simpa only [Complex.sub_im, Complex.one_im, zero_sub, neg_ne_zero] using hs
-  have hp := AnalyticNumberTheory.DirichletLFunction.half_ne_neg_nat_of_im_ne_zero hs
-  have hq := AnalyticNumberTheory.DirichletLFunction.half_ne_neg_nat_of_im_ne_zero ht
-  have hd := AnalyticNumberTheory.DirichletLFunction.differentiableAt_Gammaℝ_of_nonpole hp
-  have he := AnalyticNumberTheory.DirichletLFunction.differentiableAt_Gammaℝ_of_nonpole hq
-  have hn := AnalyticNumberTheory.DirichletLFunction.Gammaℝ_ne_zero_of_half_ne_neg_nat hp
-  have hm := AnalyticNumberTheory.DirichletLFunction.Gammaℝ_ne_zero_of_half_ne_neg_nat hq
+  have hp := AnalyticNumberTheory.DirichletL.half_ne_neg_nat_of_im_ne_zero hs
+  have hq := AnalyticNumberTheory.DirichletL.half_ne_neg_nat_of_im_ne_zero ht
+  have hd := AnalyticNumberTheory.DirichletL.differentiableAt_Gammaℝ_of_nonpole hp
+  have he := AnalyticNumberTheory.DirichletL.differentiableAt_Gammaℝ_of_nonpole hq
+  have hn := AnalyticNumberTheory.DirichletL.Gammaℝ_ne_zero_of_half_ne_neg_nat hp
+  have hm := AnalyticNumberTheory.DirichletL.Gammaℝ_ne_zero_of_half_ne_neg_nat hq
   have hg : DifferentiableAt ℂ (fun z : ℂ => 1 - z) s := differentiableAt_id.const_sub 1
   have hf : DifferentiableAt ℂ (fun z : ℂ => Complex.Gammaℝ (1 - z)) s := he.comp s hg
   have hc :
@@ -63,8 +63,8 @@ theorem zeta_backlund_functional_eq {s : ℂ} (hs : s.im ≠ 0) :
     intro h
     apply ht
     rw [h, Complex.zero_im]
-  have hq := AnalyticNumberTheory.DirichletLFunction.half_ne_neg_nat_of_im_ne_zero ht
-  have hg := AnalyticNumberTheory.DirichletLFunction.Gammaℝ_ne_zero_of_half_ne_neg_nat hq
+  have hq := AnalyticNumberTheory.DirichletL.half_ne_neg_nat_of_im_ne_zero ht
+  have hg := AnalyticNumberTheory.DirichletL.Gammaℝ_ne_zero_of_half_ne_neg_nat hq
   rw [riemannZeta_def_of_ne_zero hs0, riemannZeta_def_of_ne_zero ht0, completedRiemannZeta_one_sub]
   dsimp only [backlundChi]
   rw [mul_comm, div_mul_div_cancel₀ hg]
@@ -81,12 +81,12 @@ theorem zeta_backlund_logDeriv {s : ℂ} (hs : s.im ≠ 0) (hz : riemannZeta s �
     intro he
     apply ht
     rw [he, Complex.one_im]
-  have hp := AnalyticNumberTheory.DirichletLFunction.half_ne_neg_nat_of_im_ne_zero hs
-  have hq := AnalyticNumberTheory.DirichletLFunction.half_ne_neg_nat_of_im_ne_zero ht
-  have hd := AnalyticNumberTheory.DirichletLFunction.differentiableAt_Gammaℝ_of_nonpole hp
-  have he := AnalyticNumberTheory.DirichletLFunction.differentiableAt_Gammaℝ_of_nonpole hq
-  have hn := AnalyticNumberTheory.DirichletLFunction.Gammaℝ_ne_zero_of_half_ne_neg_nat hp
-  have hm := AnalyticNumberTheory.DirichletLFunction.Gammaℝ_ne_zero_of_half_ne_neg_nat hq
+  have hp := AnalyticNumberTheory.DirichletL.half_ne_neg_nat_of_im_ne_zero hs
+  have hq := AnalyticNumberTheory.DirichletL.half_ne_neg_nat_of_im_ne_zero ht
+  have hd := AnalyticNumberTheory.DirichletL.differentiableAt_Gammaℝ_of_nonpole hp
+  have he := AnalyticNumberTheory.DirichletL.differentiableAt_Gammaℝ_of_nonpole hq
+  have hn := AnalyticNumberTheory.DirichletL.Gammaℝ_ne_zero_of_half_ne_neg_nat hp
+  have hm := AnalyticNumberTheory.DirichletL.Gammaℝ_ne_zero_of_half_ne_neg_nat hq
   have hχ : backlundChi s ≠ 0 := div_ne_zero hm hn
   have hg : DifferentiableAt ℂ (fun z : ℂ => 1 - z) s := differentiableAt_id.const_sub 1
   have hχd : DifferentiableAt ℂ backlundChi s := by

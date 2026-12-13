@@ -6,8 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaEulerGridRatios
-public import PseudoPrime.Analysis.GammaFiniteEulerIntervals
+public import PseudoPrime.AnalyticNumberTheory.Gamma.EulerGridRatios
+public import PseudoPrime.AnalyticNumberTheory.Gamma.FiniteEulerIntervals
 public import PseudoPrime.LLS.GammaEulerErrorEnvelopes
 public import PseudoPrime.LLS.GammaEulerTailErrorCertificate
 public import PseudoPrime.LLS.GammaEulerSeed100Bounds
@@ -21,12 +21,13 @@ namespace PseudoPrime.LLS
 /-- Definition: ten millionth-grid node intervals at cutoff 100.
 Output: compact rational power data. Role: verify the seed error without numerical oracles. -/
 def errorSeed100Ratios : ℚ → ℚ × ℚ :=
-  Analysis.smallSeedRatios [7943, 5011, 2511, 1000, 251, 39, 2, 0, 0, 0]
+  AnalyticNumberTheory.Gamma.smallSeedRatios [7943, 5011, 2511, 1000, 251, 39, 2, 0, 0, 0]
 
 /-- Claim: all ten seed node intervals pass the twentieth-power check.
 Proof: kernel arithmetic reduction. Role: justify the real node upper endpoints. -/
 theorem error_seed100_ratio_check :
-    Analysis.gammaFiniteEulerRatioCheck 100 errorSeed100Ratios = true := by decide +kernel
+    AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck 100 errorSeed100Ratios = true := by
+  decide +kernel
 
 /-- Claim: the certified logarithm interval at 100 ends below 4606/1000.
 Proof: kernel Taylor arithmetic. Role: supply the logarithm input to the generic envelope. -/
@@ -61,7 +62,9 @@ theorem gammaEulerTailErrorBudget_le_seed100 : gammaEulerTailErrorBudget 100 ≤
   have h :=
     gammaEulerTailErrorBudget_le_envelope (by norm_num only : (1 : ℝ) ≤ 100) hr hl
       (fun a ↦ ((errorSeed100Ratios a).2 : ℝ))
-      (fun ab hab ↦ (Analysis.gamma_finite_ratio_check_sound error_seed100_ratio_check ab hab).2)
+      (fun ab hab ↦
+        (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_sound error_seed100_ratio_check ab
+            hab).2)
   have hc : gammaEulerTailErrorBudget 100 ≤ (errorSeed100Budget : ℝ) := by
     norm_num only [errorSeed100Budget, gammaEulerErrorEnvelope, Rat.cast_list_sum, List.map_map,
       Function.comp_def, Rat.cast_mul, Rat.cast_abs, Rat.cast_add, Rat.cast_div, Rat.cast_pow,
@@ -87,7 +90,7 @@ Role: retain only boundary obligations in the analytic prefix lower bound. -/
 theorem gamma_euler_prefix_lower_from_seed100_error (hRH : RiemannHypothesis) {b A B : ℝ}
     (hb : 50000 ≤ b) (hA : A ≤ gammaEulerBoundaryTail 100) (hB : gammaEulerBoundaryTail b ≤ B) :
     (317 / 100 : ℝ) + A - B - 377 / 5000 ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   exact
     gamma_euler_prefix_lower_from_seed100 hRH (by linarith only [hb]) hA hB
       (gammaEulerTailErrorBudget_seed100_add_le hb)

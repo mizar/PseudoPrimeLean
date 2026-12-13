@@ -23,10 +23,10 @@ theorem scalar_theta_budget_decay :
           4 * (Real.log 4 + 4) * ((Real.log 2 + Real.log x) / x ^ (3 / 4 : ℝ)) +
           18 * Real.log (5 / 4) * (1 / x ^ (3 / 8 : ℝ)))
       Filter.atTop (nhds 0) := by
-  have h2 := DirichletLFunction.tendsto_log_pow_div_rpow (by norm_num only : (0 : ℝ) < 7 / 8) 2
-  have h1 := DirichletLFunction.tendsto_log_pow_div_rpow (by norm_num only : (0 : ℝ) < 3 / 4) 1
-  have h0 := DirichletLFunction.tendsto_log_pow_div_rpow (by norm_num only : (0 : ℝ) < 3 / 4) 0
-  have hlast := DirichletLFunction.tendsto_log_pow_div_rpow (by norm_num only : (0 : ℝ) < 3 / 8) 0
+  have h2 := DirichletL.tendsto_log_pow_div_rpow (by norm_num only : (0 : ℝ) < 7 / 8) 2
+  have h1 := DirichletL.tendsto_log_pow_div_rpow (by norm_num only : (0 : ℝ) < 3 / 4) 1
+  have h0 := DirichletL.tendsto_log_pow_div_rpow (by norm_num only : (0 : ℝ) < 3 / 4) 0
+  have hlast := DirichletL.tendsto_log_pow_div_rpow (by norm_num only : (0 : ℝ) < 3 / 8) 0
   simp only [pow_one] at h1
   simp only [pow_zero] at h0 hlast
   have hm := (h0.const_mul (Real.log 2)).add h1

@@ -8,12 +8,12 @@ module
 
 public import PseudoPrime.LLS.LogHalfRemainderBudget
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogHalfExplicitFormula
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.LogHalfExplicitFormula
 public import PseudoPrime.LLS.DirectHadamardConductorBounds
 public import PseudoPrime.LLS.PaperStatements.DirectHadamardConductorBounds
 public import PseudoPrime.LLS.SignedHalfPowerWitnessBounds
 public import PseudoPrime.LLS.PaperStatements.SignedHalfPowerWitnessBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.SignedHalfZeroRemainderBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.SignedHalfZeroRemainderBounds
 
 /-! # Explicit remainder and actual zero-phase witness criterion -/
 
@@ -28,10 +28,10 @@ theorem log_half_signed_phase_upper {N : ℕ} [NeZero N] (hN : 3 ≤ N) {χ : Di
     (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {X : ℝ} (hX : 4 ≤ X) :
     (AnalyticNumberTheory.Arithmetic.characterLogWeightedSum X χ -
           AnalyticNumberTheory.Arithmetic.characterLogWeightedSum (X / 2) χ).re ≤
-      Real.sqrt X * AnalyticNumberTheory.DirichletLFunction.logarithmicHalfPhase χ (Real.log X) +
+      Real.sqrt X * AnalyticNumberTheory.DirichletL.logarithmicHalfPhase χ (Real.log X) +
         (4 / 5 : ℝ) * Real.log N +
         5 := by
-  rw [AnalyticNumberTheory.DirichletLFunction.logWeighted_half_phaseFormula_GRH
+  rw [AnalyticNumberTheory.DirichletL.logWeighted_half_phaseFormula_GRH
       (le_trans (by decide : 2 ≤ 3) hN) hGRH hp hne hinv (show 2 < X by linarith only [hX])]
   have hr := logarithmicHalfRemainder_re_le hN hGRH hp hne hinv hX
   linarith only [hr]
@@ -44,7 +44,7 @@ theorem exists_prime_ne_one_of_half_phase_gap {N m : ℕ} [NeZero N] (hN : 3 ≤
     (hRH : RiemannHypothesis) (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) (hm : m ≠ 0)
     {X : ℝ} (hX : 200 ≤ X)
     (hgap :
-      Real.sqrt X * AnalyticNumberTheory.DirichletLFunction.logarithmicHalfPhase χ (Real.log X) +
+      Real.sqrt X * AnalyticNumberTheory.DirichletL.logarithmicHalfPhase χ (Real.log X) +
           (4 / 5 : ℝ) * Real.log N +
           5 +
           ((1 / 2 : ℝ) + 36 * Real.log 2) * Real.sqrt X +
@@ -64,8 +64,7 @@ def HalfZeroPhasePowerWindow {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N
     ∃ X : ℝ,
       θ * (C * L ^ a) ≤ X ∧
         X ≤ C * L ^ a ∧
-        AnalyticNumberTheory.DirichletLFunction.logarithmicHalfPhase χ (Real.log X) ≤
-          C₁ * L ^ (1 - δ) + C₂
+        AnalyticNumberTheory.DirichletL.logarithmicHalfPhase χ (Real.log X) ≤ C₁ * L ^ (1 - δ) + C₂
 
 /-- For a primitive nonprincipal character under GRH and RH, log(N)≤L and
 E(m)≤CₘL, the actual phase-window input and explicit power budget give a prime
@@ -102,7 +101,7 @@ theorem exists_neOnePrime_le_of_half_phase_power_window {N m : ℕ} [NeZero N] (
         (Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 2)))
   have hrem : (4 / 5 : ℝ) * Real.log N + 5 ≤ (29 / 5 : ℝ) * L := by linarith only [hlog, hL]
   have hg :
-    Real.sqrt X * AnalyticNumberTheory.DirichletLFunction.logarithmicHalfPhase χ (Real.log X) +
+    Real.sqrt X * AnalyticNumberTheory.DirichletL.logarithmicHalfPhase χ (Real.log X) +
         (4 / 5 : ℝ) * Real.log N +
         5 +
         ((1 / 2 : ℝ) + 36 * Real.log 2) * Real.sqrt X +

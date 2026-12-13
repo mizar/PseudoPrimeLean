@@ -9,7 +9,7 @@ module
 public import PseudoPrime.LLS.Extensions.QNeOneCorrections
 public import PseudoPrime.LLS.WeightedComparison
 public import PseudoPrime.LLS.PrimitiveReciprocalWeightedBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.EvenLogWeightedUpper
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.EvenLogWeightedUpper
 
 /-!
 # Weighted defects and even-character comparison for the QNeOne branches
@@ -37,12 +37,12 @@ theorem weightedComparisonCore_even_of_grh {q : ℕ} (χ : DirichletCharacter �
     (hdS : weightedLogDefect χ.primitiveCharacter X ≤ dS)
     (hdR : weightedReciprocalDefect χ.primitiveCharacter X ≤ dR) :
     LLSWeightedComparisonCore χ.primitiveCharacter X
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| dS dR
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| dS dR
       (Analysis.primitiveLogEvenMainError X) := by
   have hp := AnalyticNumberTheory.Arithmetic.primitiveCharacter_ne_one χ hne
   have hf : 2 ≤ χ.conductor := by
     have h0 := NeZero.pos χ.conductor
-    have h1 := AnalyticNumberTheory.DirichletLFunction.character_level_ne_one_of_ne_one hp
+    have h1 := AnalyticNumberTheory.DirichletL.character_level_ne_one_of_ne_one hp
     exact Nat.succ_le_iff.mpr (Nat.lt_of_le_of_ne h0 (Ne.symm h1))
   have hi : χ.primitiveCharacter⁻¹ ≠ 1 := inv_ne_one.mpr hp
   refine ⟨hdS, hdR, ?_, ?_⟩
@@ -51,7 +51,7 @@ theorem weightedComparisonCore_even_of_grh {q : ℕ} (χ : DirichletCharacter �
     rw [Real.log_div (by exact_mod_cast NeZero.ne χ.conductor) Real.pi_ne_zero]
     linarith only [h]
   · have h :=
-      AnalyticNumberTheory.DirichletLFunction.logWeighted_upper_even_GRH hf hGRH
+      AnalyticNumberTheory.DirichletL.logWeighted_upper_even_GRH hf hGRH
         (DirichletCharacter.primitiveCharacter_isPrimitive χ) hp hi heven hX
     rwa [Real.log_div (by exact_mod_cast NeZero.ne χ.conductor) Real.pi_ne_zero]
 
@@ -133,8 +133,8 @@ theorem weightedComparisonCore_even_zero {q : ℕ} (χ : DirichletCharacter ℂ 
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hX : 64 ≤ X)
     (hodd : OddPrimeTrivial χ X) (h2 : χ.primitiveCharacter 2 = 0) :
     LLSWeightedComparisonCore χ.primitiveCharacter X
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter|
-      ((Real.log X) ^ 2 / 2) (Real.log 2) (Analysis.primitiveLogEvenMainError X) := by
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| ((Real.log X) ^ 2 / 2)
+      (Real.log 2) (Analysis.primitiveLogEvenMainError X) := by
   have hx : 2 ≤ X := le_trans (by norm_num only) hX
   exact
     weightedComparisonCore_even_of_grh χ hne heven hGRH hX
@@ -149,8 +149,8 @@ theorem weightedComparisonCore_even_one {q : ℕ} (χ : DirichletCharacter ℂ q
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hX : 64 ≤ X)
     (hodd : OddPrimeTrivial χ X) (h2 : χ.primitiveCharacter 2 = 1) :
     LLSWeightedComparisonCore χ.primitiveCharacter X
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter|
-      ((Real.log X) ^ 2 / 2) 0 (Analysis.primitiveLogEvenMainError X) := by
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| ((Real.log X) ^ 2 / 2) 0
+      (Analysis.primitiveLogEvenMainError X) := by
   have hx : 2 ≤ X := le_trans (by norm_num only) hX
   exact
     weightedComparisonCore_even_of_grh χ hne heven hGRH hX
@@ -165,7 +165,7 @@ theorem weightedComparisonCore_even_neg_one {q : ℕ} (χ : DirichletCharacter �
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hX : 64 ≤ X)
     (hodd : OddPrimeTrivial χ X) (h2 : χ.primitiveCharacter 2 = -1) :
     LLSWeightedComparisonCore χ.primitiveCharacter X
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter|
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter|
       ((Real.log X) ^ 2 / 2 + Real.log 2 * (Real.log X - Real.log 2)) ((4 / 3) * Real.log 2)
       (Analysis.primitiveLogEvenMainError X) := by
   exact

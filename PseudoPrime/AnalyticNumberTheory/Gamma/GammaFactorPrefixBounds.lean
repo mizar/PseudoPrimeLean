@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.Gamma.DigammaPrefixBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorNumericalBounds
 
 /-! # Finite-prefix Gamma-factor allowances
 

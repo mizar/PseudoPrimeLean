@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 import PseudoPrime.AnalyticNumberTheory.Gamma.DigammaRationalCertificate
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorPrefixBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorPrefixBounds
 public import PseudoPrime.Analysis.PrecisePiLogBound
 public import PseudoPrime.AnalyticNumberTheory.Gamma.RationalResolventApproximation
 public import PseudoPrime.Analysis.SignedFiniteErrorBounds

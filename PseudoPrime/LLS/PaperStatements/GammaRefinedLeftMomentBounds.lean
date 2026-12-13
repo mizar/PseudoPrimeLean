@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PaperStatements.GammaLeftMomentBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.CompletedLogDerivativeRefinedBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedLogDerivativeRefinedBounds
 
 /-! # Refined completed-derivative allowance for the Gamma left integral
 
@@ -18,7 +18,7 @@ The fixed-line constant is twenty-eight; existing moment envelopes are retained.
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Input: positive scale and primitive nonprincipal data with nonprincipal inverse.
 Claim: the actual left integral or its integrand uses the refined constant twenty-eight.
 Proof: combine the reflected derivative estimate with certified Gamma moment envelopes.

@@ -31,7 +31,7 @@ theorem eventually_small_moduli_theta :
                   a.Coprime q →
                   (∀ e ∈ E, ¬e ∣ q) → x / (2 * (q.totient : ℝ)) ≤ thetaInProgressionReal x q a := by
   obtain ⟨b, _, R₀, X, _, _, hθ⟩ := exists_uniform_polynomial_theta_supply
-  obtain ⟨_, _, _, _, hc⟩ := DirichletLFunction.LogFreeDensity.exists_exceptFourCap
+  obtain ⟨_, _, _, _, hc⟩ := LogFreeDensity.exists_exceptFourCap
   obtain ⟨D, hD⟩ := hc 1 zero_lt_one
   refine ⟨D, fun N => ?_⟩
   let H := max (max 3 (N ^ 2)) ⌈max R₀ (Real.exp 2)⌉₊
@@ -113,7 +113,7 @@ theorem polynomial_small_moduli_theta :
                       (∀ e ∈ E, ¬e ∣ q) →
                       x / (2 * (q.totient : ℝ)) ≤ thetaInProgressionReal x q a := by
   obtain ⟨b, hb, R₀, X, _, _, hθ⟩ := exists_uniform_polynomial_theta_supply
-  obtain ⟨_, _, _, _, hc⟩ := DirichletLFunction.LogFreeDensity.exists_exceptFourCap
+  obtain ⟨_, _, _, _, hc⟩ := LogFreeDensity.exists_exceptFourCap
   obtain ⟨D, hD⟩ := hc 1 zero_lt_one
   refine ⟨b, D, hb, ?_⟩
   filter_upwards [Filter.eventually_ge_atTop (4 : ℕ),

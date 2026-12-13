@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import Mathlib.NumberTheory.DirichletCharacter.Bounds
 public import PseudoPrime.Analysis.FiniteSignedPrimeProgression
 
 /-! # Character corrections with signed prime-power progression costs -/

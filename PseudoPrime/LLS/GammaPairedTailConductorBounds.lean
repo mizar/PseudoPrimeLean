@@ -6,8 +6,9 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.AnalyticNumberTheory.Gamma.PairedEulerMass
 public import PseudoPrime.LLS.ExponentialRampSummation
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaPairedEulerIdentity
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaPairedEulerIdentity
 public import PseudoPrime.LLS.GammaResolventCharacterComparison
 public import PseudoPrime.LLS.PaperStatements.GammaResolventCharacterComparison
 
@@ -37,20 +38,20 @@ theorem gammaJacobi_massRamp_pairedTail_dual_RH {n : ℕ} {hn : Odd n} {hns : ¬
                 Analysis.exponentialRampLocalCorrection (bridge.character p)
                   ((p : ℝ) ^ (k + 1) / Analysis.gammaRefinedScale (Real.log n)) (k + 1)) /
               Real.sqrt (Analysis.gammaRefinedScale (Real.log n)))) +
-        Analysis.gammaPairedEulerTail bridge.character (Finset.Ioc 0 ⌊b⌋₊) ≤
+        AnalyticNumberTheory.Gamma.gammaPairedEulerTail bridge.character (Finset.Ioc 0 ⌊b⌋₊) ≤
       (AnalyticNumberTheory.Gamma.gammaResolventCoefficients.map
                 (fun ab ↦
                   (ab.2 : ℝ) *
                     (logDeriv bridge.character.gammaFactor
                         (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
-            (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) -
-          2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) +
+            (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+          2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
         (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) +
         (3 / 4 : ℝ) +
         gammaRefinedSignedDualBudget (Real.log n) := by
   have hq := le_trans (by norm_num only : (2 : ℕ) ≤ 3) (gamma_jacobi_modulus_ge_three bridge)
   have hz :=
-    AnalyticNumberTheory.DirichletLFunction.gammaMass_add_tail_eq_prefix_RH hq hRH
+    AnalyticNumberTheory.DirichletL.gammaMass_add_tail_eq_prefix_RH hq hRH
       bridge.character_primitive bridge.character_ne_one
       (by
         rw [bridge.character_quadratic.inv]; exact bridge.character_ne_one)
@@ -78,7 +79,7 @@ theorem gammaJacobi_noNeg_arithPairedTail_GRH {n : ℕ} {hn : Odd n} {hns : ¬Is
           (∑' k : ℕ,
               PaperStatements.gammaMellinKernel.summand (1 : DirichletCharacter ℂ 1)
                 (Analysis.gammaRefinedScale (Real.log n)) k).re +
-        Analysis.gammaPairedEulerTail bridge.character (Finset.Ioc 0 ⌊b⌋₊) ≤
+        AnalyticNumberTheory.Gamma.gammaPairedEulerTail bridge.character (Finset.Ioc 0 ⌊b⌋₊) ≤
       gammaRefinedArithmeticBudget (Real.log n) b := by
   dsimp only [gammaRefinedArithmeticBudget]
   have hx : 2 ≤ Analysis.gammaRefinedScale (Real.log n) :=
@@ -145,11 +146,11 @@ theorem gammaJacobi_noNeg_arithSquareGain_GRH {n : ℕ} {hn : Odd n} {hns : ¬Is
           (∑' k : ℕ,
               PaperStatements.gammaMellinKernel.summand (1 : DirichletCharacter ℂ 1)
                 (Analysis.gammaRefinedScale (Real.log n)) k).re +
-        (∑ m ∈ C, Analysis.gammaResolventMangoldtWeight m) ≤
+        (∑ m ∈ C, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) ≤
       gammaRefinedArithmeticBudget (Real.log n) b := by
   have ht :=
-    Analysis.gammaPairedEulerTail_ge_square_sum bridge.character bridge.character_quadratic
-      (Finset.Ioc 0 ⌊b⌋₊) C hBC hC
+    AnalyticNumberTheory.Gamma.gammaPairedEulerTail_ge_square_sum bridge.character
+      bridge.character_quadratic (Finset.Ioc 0 ⌊b⌋₊) C hBC hC
   have ha := gammaJacobi_noNeg_arithPairedTail_GRH bridge hGRH hlarge hb hbX hno
   exact (add_le_add_right ht _).trans ha
 
@@ -170,7 +171,7 @@ theorem exists_oddPrime_negJacobi_refinedSquare_GRH {n : ℕ} {hn : Odd n} {hns 
             (∑' k : ℕ,
                 PaperStatements.gammaMellinKernel.summand (1 : DirichletCharacter ℂ 1)
                   (Analysis.gammaRefinedScale (Real.log n)) k).re +
-          (∑ m ∈ C, Analysis.gammaResolventMangoldtWeight m)) :
+          (∑ m ∈ C, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m)) :
     ∃ p : ℕ,
       p.Prime ∧
         Odd p ∧

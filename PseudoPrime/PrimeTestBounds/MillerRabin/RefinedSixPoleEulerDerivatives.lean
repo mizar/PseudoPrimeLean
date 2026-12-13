@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleSignedPoisson
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.EulerDerivatives
+public import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.EulerDerivatives
 
 /-! # Euler derivatives at the refined sixth-pole point -/
 
@@ -28,7 +28,7 @@ theorem refined_six_pole_euler_deriv {q : ℕ} [NeZero q] (χ : DirichletCharact
               (fun k : ℕ ↦ χ (k : ZMod q) * (ArithmeticFunction.vonMangoldt k : ℂ)))
             (79 / 50)) := by
   exact
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.iteratedDeriv_euler χ
+    AnalyticNumberTheory.LogFreeDensity.iteratedDeriv_euler χ
       (by norm_num only [Complex.div_re, Complex.re_ofNat, Complex.im_ofNat, Complex.normSq_ofNat])
       n
 
@@ -56,14 +56,11 @@ signed character sums and finite-prefix comparisons. -/
 theorem refined_six_euler_weight_summable :
     Summable (fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n) := by
   have h0 :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 79 / 50)
-      (by norm_num only) 0
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 79 / 50) (by norm_num only) 0
   have h1 :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 79 / 50)
-      (by norm_num only) 1
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 79 / 50) (by norm_num only) 1
   have h2 :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 79 / 50)
-      (by norm_num only) 2
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 79 / 50) (by norm_num only) 2
   have hs :=
     (((h0.mul_left 3).add (h1.mul_left (81 / 25))).add (h2.mul_left (729 / 625))).mul_left
       (1 / 8 : ℝ)

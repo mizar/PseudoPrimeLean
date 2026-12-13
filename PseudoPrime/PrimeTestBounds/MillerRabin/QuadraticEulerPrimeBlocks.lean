@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.GammaFiniteEulerIntervals
+public import PseudoPrime.AnalyticNumberTheory.Gamma.FiniteEulerIntervals
 
 /-! # Prime-only Euler-center support through 50000
 

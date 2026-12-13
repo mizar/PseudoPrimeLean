@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.Analysis.FiniteSignedPhaseTransport
 public import PseudoPrime.LLS.PaperStatements.MellinPhaseResolventBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.LogarithmicPhaseZeroMass
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.LogarithmicPhaseZeroMass
 
 /-! # Actual character bounds transported from a logarithmic-scale anchor -/
 
@@ -47,7 +47,7 @@ theorem gammaSum_phasePrefixTail_GRH {q m : ℕ} [NeZero m] (hq : 20000 ≤ q) (
         -(Complex.Gamma ((1 / 2 : ℂ) + Complex.I * t) * (y : ℂ) ^ (Complex.I * t)).re ≤
           Analysis.finiteSignedResolvent l t) :
     (∑' k : ℕ, gammaMellinKernel.summand χ x k).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ
             (Analysis.logarithmicPhaseExtension l δ) B -
           Analysis.pairedWeightTail
             (Analysis.finiteSignedMangoldtWeight (Analysis.logarithmicPhaseExtension l δ))
@@ -74,7 +74,7 @@ theorem gammaPrimitiveSum_re_le_logarithmic_phase_prefix {q m : ℕ} [NeZero m] 
         -(Complex.Gamma ((1 / 2 : ℂ) + Complex.I * t) * (y : ℂ) ^ (Complex.I * t)).re ≤
           Analysis.finiteSignedResolvent l t) :
     (∑' k : ℕ, gammaMellinKernel.summand χ x k).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ
           (Analysis.logarithmicPhaseExtension l δ) B +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by
@@ -105,7 +105,7 @@ theorem gamma_primitive_sum_re_le_anchor_prefix {q m : ℕ} [NeZero m] (hq : 200
         -(Complex.Gamma ((1 / 2 : ℂ) + Complex.I * t) * (y : ℂ) ^ (Complex.I * t)).re ≤
           Analysis.finiteSignedResolvent l t) :
     (∑' k : ℕ, gammaMellinKernel.summand χ x k).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ l B +
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ l B +
         (δ : ℝ) * (Real.log m + 76 / 5) +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by
@@ -122,14 +122,14 @@ theorem gamma_primitive_sum_re_le_anchor_prefix {q m : ℕ} [NeZero m] (hq : 200
           (Analysis.logarithmicPhaseExtension_admissible hl δ ab hab))
       (gamma_majorant_at_log_distance (by linarith only [hx]) hy l δ hd hyphase)
   have hmz :=
-    AnalyticNumberTheory.DirichletLFunction.logPhaseExtension_mass_le_RH hm2 (hGRH m χ hp) hp hne
-      hinv l hpos hd0
+    AnalyticNumberTheory.DirichletL.logPhaseExtension_mass_le_RH hm2 (hGRH m χ hp) hp hne hinv l
+      hpos hd0
   have hb :=
-    AnalyticNumberTheory.DirichletLFunction.signedResolvent_mass_le_prefix_RH hm2 (hGRH m χ hp) hp
-      hne hinv l hl (Analysis.finiteSignedMangoldtWeight_nonneg l hW) B
+    AnalyticNumberTheory.DirichletL.signedResolvent_mass_le_prefix_RH hm2 (hGRH m χ hp) hp hne hinv
+      l hl (Analysis.finiteSignedMangoldtWeight_nonneg l hW) B
   have hr := re_gamma_primitive_remainder_le_conductor_free hq hm hmq hp hne hinv hGRH hx
   simp only [Complex.add_re] at hr
-  dsimp only [AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget]
+  dsimp only [AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget]
   linarith only [hz, hmz, hb, hr]
 
 end PseudoPrime.LLS.PaperStatements

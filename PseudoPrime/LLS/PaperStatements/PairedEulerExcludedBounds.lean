@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.LLS.PaperStatements.TwoPoleGammaCharacterBounds
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.QuadraticExcludedBudget
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PairedEulerExcludedBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.PairedEulerExcludedBounds
 
 /-! # Paired Euler savings with a combined quadratic exclusion budget -/
 
@@ -16,7 +16,7 @@ public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.PairedEulerExc
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open AnalyticNumberTheory.DirichletLFunction AnalyticNumberTheory.Arithmetic in
+open AnalyticNumberTheory.DirichletL AnalyticNumberTheory.Arithmetic in
 /-- For primitive nonprincipal quadratic GRH data of modulus at least eight, prime
 triviality gives a Gamma arithmetic upper bound with one combined exclusion cost.
 Use the retained-prefix comparison and the same-modulus explicit remainder.

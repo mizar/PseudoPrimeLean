@@ -2651,6 +2651,23 @@ private theorem grid_cell_tail_zero (t : ℚ) {i : ℕ} (hi : 848 ≤ i) : gridC
   have hc : (54 : ℚ) ≤ 1 + (i : ℚ) / 16 := by linarith only [hiq]
   simp only [gridCellTaylor, ite_eq_left hc, Prod.mk_zero_zero]
 
+/-- For a bounded multiplier and two successive approximations to a cell sum,
+the triangle inequality combines the three absolute errors into the Taylor cell tolerance. -/
+private theorem grid_cell_product_error {P Q S T U : ℂ} (hP : ‖P‖ ≤ 1) (hPQ : ‖P - Q‖ ≤ 4 / 10 ^ 48)
+    (hST : ‖S - T‖ ≤ 1700001 * (3 / 10 ^ 48))
+    (hTU : ‖T - U‖ ≤ 8 * ((1 / 10 ^ 42 + 1 / 10 ^ 49) * 2)) (hU : ‖U‖ ≤ 1700000 * 2) :
+    ‖P * S - Q * U‖ < 35 / 10 ^ 42 := by
+  have hid : P * S - Q * U = P * (S - T) + P * (T - U) + (P - Q) * U := by ring
+  rw [hid]
+  have htri :=
+    (norm_add_le (P * (S - T) + P * (T - U)) ((P - Q) * U)).trans
+      (add_le_add (norm_add_le (P * (S - T)) (P * (T - U))) le_rfl)
+  simp only [norm_mul] at htri
+  have h1 := mul_le_mul hP hST (norm_nonneg _) (by norm_num only : (0 : ℝ) ≤ 1)
+  have h2 := mul_le_mul hP hTU (norm_nonneg _) (by norm_num only : (0 : ℝ) ≤ 1)
+  have h3 := mul_le_mul hPQ hU (norm_nonneg _) (by norm_num only : (0 : ℝ) ≤ 4 / 10 ^ 48)
+  nlinarith only [htri, h1, h2, h3]
+
 /-- The calculated rational cell value has the uniform cell error bound. -/
 private theorem grid_cell_taylor_error (t : ℚ) (ht : |t| ≤ 100) (i : ℕ) (hi : i < 944) :
     ‖thetaMellinExplicitCell (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) 8 200
@@ -2843,16 +2860,8 @@ private theorem grid_cell_taylor_error (t : ℚ) (ht : |t| ≤ 100) (i : ℕ) (h
     ‖thetaMellinExplicitCell s 8 200 (criticalQuadratureGrid i) (criticalQuadratureGrid (i + 1)) -
           Q * U‖ <
       _
-  have hid : P * S - Q * U = P * (S - T) + P * (T - U) + (P - Q) * U := by ring
-  rw [hcell, hid]
-  have htri :=
-    (norm_add_le (P * (S - T) + P * (T - U)) ((P - Q) * U)).trans
-      (add_le_add (norm_add_le (P * (S - T)) (P * (T - U))) le_rfl)
-  simp only [norm_mul] at htri
-  have h1 := mul_le_mul hP hST (norm_nonneg _) (by norm_num only : (0 : ℝ) ≤ 1)
-  have h2 := mul_le_mul hP hTU (norm_nonneg _) (by norm_num only : (0 : ℝ) ≤ 1)
-  have h3 := mul_le_mul hPQ hU (norm_nonneg _) (by norm_num only : (0 : ℝ) ≤ 4 / 10 ^ 48)
-  nlinarith only [htri, h1, h2, h3]
+  rw [hcell]
+  exact grid_cell_product_error hP hPQ hST hTU hU
 
 /-- The cell approximation with each Gaussian-weight product rounded to a
 fixed grid before summation. The large-node cutoff avoids all tail work. -/

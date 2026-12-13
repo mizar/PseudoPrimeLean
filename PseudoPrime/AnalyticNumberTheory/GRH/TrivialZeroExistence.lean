@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.Basic
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.Basic
 public import PseudoPrime.AnalyticNumberTheory.GRH.TrivialZeros
 
 /-! # Existence of the prescribed trivial zeros, independently of GRH -/
@@ -22,8 +22,7 @@ theorem dirichlet_even_trivial_zero_exists {N : ℕ} [NeZero N] (χ : DirichletC
     (hne : χ ≠ 1) (he : χ.Even) (n : ℕ) : χ.LFunction (-2 * (n : ℂ)) = 0 := by
   cases n with
   | zero =>
-    simpa only [Nat.cast_zero, mul_zero] using
-      DirichletLFunction.dirichletLFunction_zero_of_even hne he
+    simpa only [Nat.cast_zero, mul_zero] using DirichletL.dirichletLFunction_zero_of_even hne he
   | succ n => simpa only [Nat.cast_succ, neg_mul] using he.LFunction_neg_two_mul_nat_add_one n
 
 /-- An odd character vanishes at every negative odd integer. Neither
@@ -38,7 +37,7 @@ zero. Primitivity and GRH are unnecessary. Split the parity definition and
 apply the preceding existence theorems; this validates the excluded set. -/
 theorem LFunction_eq_zero_of_mem_trivialZeros {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
     (hne : χ ≠ 1) {z : ℤ} (hz : z ∈ dirichletTrivialZeros χ) : χ.LFunction (z : ℂ) = 0 := by
-  have hN := DirichletLFunction.character_level_ne_one_of_ne_one hne
+  have hN := DirichletL.character_level_ne_one_of_ne_one hne
   simp only [dirichletTrivialZeros, ite_eq_right hN] at hz
   by_cases ho : χ.Odd
   · rw [ite_eq_left ho] at hz

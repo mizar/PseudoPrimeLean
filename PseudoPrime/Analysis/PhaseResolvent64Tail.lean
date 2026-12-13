@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.Analysis.FiniteResolventPolynomial
 public import PseudoPrime.Analysis.PhaseResolventCandidate64
-public import PseudoPrime.Analysis.GammaResolventTail
+public import PseudoPrime.Analysis.GammaCriticalLineTail
 
 /-! # A certified unbounded spectral tail for the rounded phase candidate -/
 

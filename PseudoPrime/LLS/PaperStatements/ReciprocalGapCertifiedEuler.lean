@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.Euler16CertifiedBounds
 public import PseudoPrime.LLS.PaperStatements.ReciprocalGapTwoShiftBounds
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ReciprocalGapCertifiedEuler
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.ReciprocalGapCertifiedEuler
 
 /-! # Certified scalar Euler caps in a fixed two-shift witness criterion -/
 

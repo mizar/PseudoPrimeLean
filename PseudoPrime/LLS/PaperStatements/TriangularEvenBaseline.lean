@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.Gamma.RealDigammaTrapezoid
-public import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.GammaFactorLogDeriv
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorLogDeriv
 
 /-! # Even-character baseline for the triangular Gamma comparison -/
 
@@ -68,7 +68,7 @@ theorem gamma_central_even_baseline_lt {q : ℕ} (χ : DirichletCharacter ℂ q)
     rw [hz]
     norm_num only [Complex.ofReal_re]
   have he :=
-    AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_even_eq_digamma hχ (s := 1 / 2)
+    AnalyticNumberTheory.DirichletL.gammaLogDeriv_even_eq_digamma hχ (s := 1 / 2)
       (fun n ↦ AnalyticNumberTheory.Gamma.not_neg_nat_of_re_pos hp n)
   rw [he, hz, ← Complex.ofReal_log Real.pi_pos.le]
   simp only [Complex.add_re, Complex.div_ofNat_re, Complex.neg_re, Complex.ofReal_re]

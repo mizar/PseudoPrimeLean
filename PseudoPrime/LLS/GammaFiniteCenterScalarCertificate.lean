@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.GammaFiniteCenterArithmeticBounds
-public import PseudoPrime.Analysis.GammaFiniteEulerIntervals
+public import PseudoPrime.AnalyticNumberTheory.Gamma.FiniteEulerIntervals
 
 /-! # Certified signed scalar inputs for the Euler mass center at cutoff 50000 -/
 
@@ -33,7 +33,7 @@ def gammaFiniteWeightedUpper (w : ℚ × ℚ → ℚ) (r : ℚ → ℚ × ℚ) :
 sum between its signed rational endpoints for every rational coefficient
 function. Sum the node interval bounds and commute rational casts. -/
 theorem gamma_finite_weighted_bounds {m : ℚ} {r : ℚ → ℚ × ℚ}
-    (hc : Analysis.gammaFiniteEulerRatioCheck m r = true) (w : ℚ × ℚ → ℚ) :
+    (hc : AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck m r = true) (w : ℚ × ℚ → ℚ) :
     (gammaFiniteWeightedLower w r : ℝ) ≤
         (AnalyticNumberTheory.Gamma.gammaResolventCoefficients.map
             (fun ab ↦ (w ab : ℝ) * (m : ℝ) ^ (-(1 / 2 + (ab.1 : ℝ))))).sum ∧
@@ -44,14 +44,14 @@ theorem gamma_finite_weighted_bounds {m : ℚ} {r : ℚ → ℚ × ℚ}
     List.sum_le_sum
       (fun (ab : ℚ × ℚ) hab ↦
         (Analysis.signed_rational_node_bounds (b := w ab)
-            (Analysis.gamma_finite_ratio_check_sound hc ab hab).1
-            (Analysis.gamma_finite_ratio_check_sound hc ab hab).2).1)
+            (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_sound hc ab hab).1
+            (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_sound hc ab hab).2).1)
   have hu :=
     List.sum_le_sum
       (fun (ab : ℚ × ℚ) hab ↦
         (Analysis.signed_rational_node_bounds (b := w ab)
-            (Analysis.gamma_finite_ratio_check_sound hc ab hab).1
-            (Analysis.gamma_finite_ratio_check_sound hc ab hab).2).2)
+            (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_sound hc ab hab).1
+            (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_sound hc ab hab).2).2)
   norm_num only [gammaFiniteWeightedLower, gammaFiniteWeightedUpper, Rat.cast_list_sum,
     List.map_map, Function.comp_def]
   exact ⟨hl, hu⟩
@@ -129,13 +129,15 @@ def gammaCenterCutoffRatios (a : ℚ) : ℚ × ℚ :=
 finite ratio checker. Kernel arithmetic proves positivity, exponent
 identities and both twentieth-power inequalities for all fixed nodes. -/
 theorem gamma_center_cutoff_ratio_check :
-    Analysis.gammaFiniteEulerRatioCheck 50000 gammaCenterCutoffRatios = true := by decide +kernel
+    AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck 50000 gammaCenterCutoffRatios = true := by
+  decide +kernel
 
 /-- The rational weight lower bound and signed slope and main
 upper bounds satisfy the displayed scalar allowances. Kernel finite
 arithmetic retains coefficient signs and certifies all three comparisons. -/
 theorem gamma_center_cutoff_rational_checks :
-    (6716 / 1000000000 : ℚ) ≤ Analysis.gammaFiniteEulerLower gammaCenterCutoffRatios ∧
+    (6716 / 1000000000 : ℚ) ≤
+        AnalyticNumberTheory.Gamma.gammaFiniteEulerLower gammaCenterCutoffRatios ∧
       gammaFiniteWeightedUpper gammaSlopeRationalCoefficient gammaCenterCutoffRatios ≤
         (-7106 / 1000000000 : ℚ) ∧
       gammaFiniteWeightedUpper (gammaTailRationalCoefficient 50000) gammaCenterCutoffRatios ≤
@@ -145,8 +147,10 @@ theorem gamma_center_cutoff_rational_checks :
 /-- The actual Euler weight at 50000 is at least 6716 over one
 billion. Connect the real ratio-check bounds to the rational scalar check. -/
 theorem gamma_center_cutoff_weight_lower :
-    (6716 / 1000000000 : ℝ) ≤ Analysis.gammaResolventEulerWeight 50000 := by
-  have hb := (Analysis.gamma_finite_ratio_check_euler_bounds gamma_center_cutoff_ratio_check).1
+    (6716 / 1000000000 : ℝ) ≤ AnalyticNumberTheory.Gamma.gammaResolventEulerWeight 50000 := by
+  have hb :=
+    (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_euler_bounds
+        gamma_center_cutoff_ratio_check).1
   have hc := (Rat.cast_le (K := ℝ)).mpr gamma_center_cutoff_rational_checks.1
   norm_num only [Rat.cast_ofNat, Rat.cast_div] at hb hc
   linarith only [hc, hb]
@@ -180,9 +184,10 @@ inputs are proved here or in the arithmetic/error modules; only the
 finite prefix upper certificate remains as an explicit input. -/
 theorem gamma_mass_le_twelve_half_of_prefix_upper (hRH : RiemannHypothesis)
     (hU :
-      (∑ m ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight m) ≤
+      (∑ m ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊,
+          AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) ≤
         (59 / 10 : ℝ)) :
-    (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) ≤ (25 / 2 : ℝ) := by
+    (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) ≤ (25 / 2 : ℝ) := by
   exact
     gamma_mass_le_twelve_half_of_cutoff_inputs hRH hU gamma_center_cutoff_weight_lower
       gamma_center_cutoff_slope_upper gamma_center_cutoff_main_upper
