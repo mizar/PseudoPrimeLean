@@ -8,7 +8,9 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197Comparison
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197Euler
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPowerGain663
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPowerGain663
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterBridgePowers663
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197Power340
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197Profile
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt1423toMillion
@@ -547,6 +549,48 @@ private theorem retained_comparison_of_gain {p q k : ℕ} [NeZero p] [NeZero q] 
   dsimp only at h ⊢
   linarith only [h, hcredit, hcost']
 
+/-- For 340 ≤ r < B, every retained index at least B² stays above the cutoff.
+Transfer the certified credit at 340 and insert it in the Gaussian comparison.
+This handles all five larger integer cutoffs with the same support argument. -/
+theorem retained_comparison_of_suffix {B : ℕ} {C : ℝ} {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
+    {a : DirichletCharacter ℂ p} {b : DirichletCharacter ℂ q} {c : DirichletCharacter ℂ k}
+    (ha : a.IsPrimitive ∧ a ≠ 1 ∧ a⁻¹ = a ∧ a.Even) (hb : b.IsPrimitive ∧ b ≠ 1 ∧ b⁻¹ = b ∧ b.Even)
+    (hc : c.IsPrimitive ∧ c ≠ 1 ∧ c⁻¹ = c ∧ c.Even) (hp : 2 ≤ p) (hq : 2 ≤ q) (hk : 2 ≤ k)
+    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {r t : ℝ}
+    (hr : r ∈ Set.Ico 340 (B : ℝ)) (hL : Real.log p + Real.log q + Real.log k = 4 * t)
+    (ht : ∀ n : ℕ, (a n).re + (b n).re + (c n).re ∈ Set.Icc (-1) 3)
+    (hpa : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → a n = 1)
+    (hpb : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → b n = 1)
+    (hpc : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → c n = 1)
+    (hcredit :
+      C ≤
+        ∑ n ∈ (fixedPowers663.erase (337 ^ 2)).filter (fun n ↦ B ^ 2 ≤ n),
+          4 * (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) ((340 : ℝ) ^ 2) n).re) :
+    let x := r ^ 2
+    let W := fun n ↦ (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) x n).re
+    let R := (quarterKernel656.transform x⁻¹).re
+    let T :=
+      (∫ z in Set.Ioi x, gaussianDensity197 z) - (Chebyshev.psi x - x) * gaussianDensity197 x +
+        gaussianAbelError197 x
+    4 * (∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, W n) - (∑' n, W n) + C +
+        (gaussianShiftedForward197 a r + gaussianShiftedForward197 b r +
+          gaussianShiftedForward197 c r) +
+        (15.0472769 - 4 * T) ≤
+      (3 / 4 + gaussianAuxMix197 quarterConductorProfile663) * t + 4 * t * R +
+          3 * (centralGammaPair656 (1 : DirichletCharacter ℂ 1) x).re -
+        (quarterMainEuler656 a x + quarterMainEuler656 b x + quarterMainEuler656 c x) := by
+  let K := (fixedPowers663.erase (337 ^ 2)).filter (fun n ↦ B ^ 2 ≤ n)
+  have hcut (n : ℕ) (hn : n ∈ K) : r ^ 2 < (n : ℝ) := by
+    have hN : (B : ℝ) ^ 2 ≤ n := by exact_mod_cast (Finset.mem_filter.mp hn).2
+    have hr₀ : 0 ≤ r := (by norm_num only : (0 : ℝ) ≤ 340).trans hr.1
+    exact (pow_lt_pow_left₀ hr.2 hr₀ (by decide : (2 : ℕ) ≠ 0)).trans_le hN
+  exact
+    retained_comparison_of_gain ha hb hc hp hq hk hG
+      ((by norm_num only : (336.8 : ℝ) ≤ 340).trans hr.1) K (fun _ hn ↦ (Finset.mem_filter.mp hn).1)
+      hcut hL ht hpa hpb hpc
+      (bridge_power_transfer (by norm_num only) hr.1 hcut
+        (fun _ hn ↦ retained_log_support (by norm_num only) (Finset.mem_filter.mp hn).1) hcredit)
+
 private theorem erased_comparison_of_gain {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
     {a : DirichletCharacter ℂ p} {b : DirichletCharacter ℂ q} {c : DirichletCharacter ℂ k}
     (ha : a.IsPrimitive ∧ a ≠ 1 ∧ a⁻¹ = a ∧ a.Even) (hb : b.IsPrimitive ∧ b ≠ 1 ∧ b⁻¹ = b ∧ b.Even)
@@ -845,16 +889,10 @@ private theorem retained_gain_from340 {r : ℝ} (hr : r ∈ Set.Icc 340 342.9) :
     (0.14908 : ℝ) ≤
       ∑ n ∈ fixedPowers663.erase (337 ^ 2),
         4 * (ArithmeticFunction.vonMangoldt n * quarterWeight656 (r ^ 2) n) := by
-  refine gaussian_power_gain_340.trans (Finset.sum_le_sum fun n hn ↦ ?_)
-  have hcut := (erased_support ⟨(by norm_num only : (332.15 : ℝ) ≤ 340).trans hr.1, hr.2⟩ hn).1
-  have hlog := (erased_support (r := 340) ⟨by norm_num only, by norm_num only⟩ hn).2
-  have hp := Nat.cast_pos.mp ((sq_nonneg r).trans_lt hcut)
-  rw [quarter_summand_656 (by norm_num only) hp hlog, mul_comm (quarterWeight656 _ _)]
   exact
-    mul_le_mul_of_nonneg_left
-      (mul_le_mul_of_nonneg_left (weight_radius_mono (by norm_num only) hr.1 hcut.le hlog)
-        ArithmeticFunction.vonMangoldt_nonneg)
-      (by norm_num only)
+    bridge_power_transfer (by norm_num only) hr.1
+      (fun _ hn ↦ (erased_support ⟨(by norm_num only : (332.15 : ℝ) ≤ 340).trans hr.1, hr.2⟩ hn).1)
+      (fun _ hn ↦ retained_log_support (by norm_num only) hn) gaussian_power_gain_340
 
 private theorem retained_without343_cut {r : ℝ} (hr : r ∈ Set.Icc 340 346.1) {n : ℕ}
     (hn : n ∈ (fixedPowers663.erase (337 ^ 2)).erase (7 ^ 6)) : r ^ 2 < (n : ℝ) := by
@@ -870,16 +908,10 @@ private theorem retained_gain_without343 {r : ℝ} (hr : r ∈ Set.Icc 340 346.1
     (0.147 : ℝ) ≤
       ∑ n ∈ (fixedPowers663.erase (337 ^ 2)).erase (7 ^ 6),
         4 * (ArithmeticFunction.vonMangoldt n * quarterWeight656 (r ^ 2) n) := by
-  refine gaussian_power_gain_340_without343.trans (Finset.sum_le_sum fun n hn ↦ ?_)
-  have hcut := retained_without343_cut hr hn
-  have hlog := retained_log_support (r := 340) (by norm_num only) (Finset.mem_of_mem_erase hn)
-  have hp := Nat.cast_pos.mp ((sq_nonneg r).trans_lt hcut)
-  rw [quarter_summand_656 (by norm_num only) hp hlog, mul_comm (quarterWeight656 _ _)]
   exact
-    mul_le_mul_of_nonneg_left
-      (mul_le_mul_of_nonneg_left (weight_radius_mono (by norm_num only) hr.1 hcut.le hlog)
-        ArithmeticFunction.vonMangoldt_nonneg)
-      (by norm_num only)
+    bridge_power_transfer (by norm_num only) hr.1 (fun _ hn ↦ retained_without343_cut hr hn)
+      (fun _ hn ↦ retained_log_support (by norm_num only) (Finset.mem_of_mem_erase hn))
+      gaussian_power_gain_340_without343
 
 /-- Between radii 340 and 346.1, the retained K197 powers strictly above
 the tested cutoff contribute 0.147 to the comparison. -/

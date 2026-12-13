@@ -221,13 +221,6 @@ theorem triangle_higher_bound_300 (s : Finset (ℕ × ℕ)) (x : ℕ × ℕ → 
           (fun q h => ⟨(hn q h).1, (hn q h).2.trans (by decide)⟩)).trans
       (by norm_num only)
 
-/-- Restrict the higher-power bound to the section 86 integer window. -/
-theorem triangle_higher_bound_576 (s : Finset (ℕ × ℕ)) (x : ℕ × ℕ → ℝ) (hp : ∀ q ∈ s, 2 ≤ q.1)
-    (hk : ∀ q ∈ s, 3 ≤ q.2) (hn : ∀ q ∈ s, 82369 < q.1 ^ q.2 ∧ q.1 ^ q.2 ≤ 12960000) :
-    (∑ q ∈ s, Real.log q.1 * (shiftedTriangle (5 / 2) (x q) / Real.sqrt (q.1 ^ q.2 : ℕ))) ≤
-      17 / 10 := by
-  exact triangle_higher_bound_300 s x hp hk (fun q h => ⟨(hn q h).1, (hn q h).2.trans (by decide)⟩)
-
 /-- Through radius 300 the square sieve in the enclosing base interval costs at most 3.29. -/
 private theorem triangle_square_sum_300 (s : Finset ℕ)
     (hs : s ⊆ (Finset.Ioc 287 3750).filter Nat.Prime) : ∑ p ∈ s, Real.log p / p ≤ 329 / 100 := by
@@ -343,17 +336,6 @@ theorem triangle_nonprime_bound_300 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 300) 
       (fun q h => triangle_power_window_300 hl hu (hc q h) (hd q h))
   linarith only [h2, h3]
 
-/-- Restrict the prime-power bound through radius 300 to section 86. -/
-theorem triangle_nonprime_bound_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) (s : Finset ℕ)
-    (u : Finset (ℕ × ℕ)) (x : ℕ → ℝ) (y : ℕ × ℕ → ℝ) (hp : ∀ p ∈ s, p.Prime)
-    (ha : ∀ p ∈ s, r ^ 2 < (p : ℝ) ^ 2) (hb : ∀ p ∈ s, (p : ℝ) ^ 2 ≤ Real.exp 5 * r ^ 2)
-    (hq : ∀ q ∈ u, 2 ≤ q.1) (hk : ∀ q ∈ u, 3 ≤ q.2) (hc : ∀ q ∈ u, r ^ 2 < (q.1 ^ q.2 : ℕ))
-    (hd : ∀ q ∈ u, ((q.1 ^ q.2 : ℕ) : ℝ) ≤ Real.exp 5 * r ^ 2) :
-    (∑ p ∈ s, Real.log p * (shiftedTriangle (5 / 2) (x p) / Real.sqrt ((p : ℝ) ^ 2))) +
-        (∑ q ∈ u, Real.log q.1 * (shiftedTriangle (5 / 2) (y q) / Real.sqrt (q.1 ^ q.2 : ℕ))) <
-      5 := by
-  exact triangle_nonprime_bound_300 hl (hu.trans (by norm_num only)) s u x y hp ha hb hq hk hc hd
-
 /-- Every nonprime index with nonzero Mangoldt coefficient is a prime power
 with exponent at least two. Its coefficient is the logarithm of the prime base. -/
 private theorem nonprime_power_rep {n : ℕ} (hn : ¬n.Prime)
@@ -434,14 +416,6 @@ theorem triangle_mangoldt_nonprime_300 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 30
   apply Finset.sum_congr rfl
   intro q hq
   simp only [(ht q hq).2, Nat.cast_pow]
-
-/-- Restrict the prime-power bound through radius 300 to section 86. -/
-theorem triangle_mangoldt_nonprime_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) (s : Finset ℕ)
-    (hn : ∀ n ∈ s, ¬n.Prime) (x : ℕ → ℝ) (ha : ∀ n ∈ s, r ^ 2 < n)
-    (hb : ∀ n ∈ s, (n : ℝ) ≤ Real.exp 5 * r ^ 2) :
-    (∑ n ∈ s, ArithmeticFunction.vonMangoldt n * (shiftedTriangle (5 / 2) (x n) / Real.sqrt n)) <
-      5 := by
-  exact triangle_mangoldt_nonprime_300 hl (hu.trans (by norm_num only)) s hn x ha hb
 
 /-- On the radii 287 through 316 radius interval, the prime base of every square in the
 wide triangle belongs to the fixed range from 288 through 3913. -/
@@ -553,49 +527,6 @@ theorem triangle_mangoldt_nonprime_316 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 31
   apply Finset.sum_congr rfl
   intro q hq
   simp only [(ht q hq).2, Nat.cast_pow]
-
-/-- On the radii 287 through 313 radius interval, the prime base of every square in the
-wide triangle belongs to the fixed range from 288 through 3913. -/
-theorem triangle_square_base_313 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 313) {p : ℕ} (hp : p.Prime)
-    (hlo : r ^ 2 < (p : ℝ) ^ 2) (hhi : (p : ℝ) ^ 2 ≤ Real.exp 5 * r ^ 2) :
-    p ∈ (Finset.Ioc 287 3913).filter Nat.Prime := by
-  exact triangle_square_base_316 hl (hu.trans (by norm_num only)) hp hlo hhi
-
-/-- The square part of the wide triangle is bounded by a fixed sum over
-prime bases, uniformly in the radius and in the triangle coordinates. -/
-theorem triangle_square_majorant_313 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 313) (s : Finset ℕ)
-    (x : ℕ → ℝ) (hp : ∀ p ∈ s, p.Prime) (hlo : ∀ p ∈ s, r ^ 2 < (p : ℝ) ^ 2)
-    (hhi : ∀ p ∈ s, (p : ℝ) ^ 2 ≤ Real.exp 5 * r ^ 2) :
-    (∑ p ∈ s, Real.log p * (shiftedTriangle (5 / 2) (x p) / Real.sqrt ((p : ℝ) ^ 2))) ≤
-      ∑ p ∈ (Finset.Ioc 287 3913).filter Nat.Prime, Real.log p / p := by
-  exact triangle_square_majorant_316 hl (hu.trans (by norm_num only)) s x hp hlo hhi
-
-/-- For radii 287 through 313 every power in the real triangle window belongs to the
-integer interval used by the higher-power certificate. -/
-theorem triangle_power_window_313 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 313) {n : ℕ} (ha : r ^ 2 < n)
-    (hb : (n : ℝ) ≤ Real.exp 5 * r ^ 2) : 82369 < n ∧ n ≤ 15307657 := by
-  exact triangle_power_window_316 hl (hu.trans (by norm_num only)) ha hb
-
-/-- Throughout radii 287 through 313 the sum of the square and higher-power contributions
-is strictly below five for any sets of eligible bases and exponents. -/
-theorem triangle_nonprime_bound_313 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 313) (s : Finset ℕ)
-    (u : Finset (ℕ × ℕ)) (x : ℕ → ℝ) (y : ℕ × ℕ → ℝ) (hp : ∀ p ∈ s, p.Prime)
-    (ha : ∀ p ∈ s, r ^ 2 < (p : ℝ) ^ 2) (hb : ∀ p ∈ s, (p : ℝ) ^ 2 ≤ Real.exp 5 * r ^ 2)
-    (hq : ∀ q ∈ u, 2 ≤ q.1) (hk : ∀ q ∈ u, 3 ≤ q.2) (hc : ∀ q ∈ u, r ^ 2 < (q.1 ^ q.2 : ℕ))
-    (hd : ∀ q ∈ u, ((q.1 ^ q.2 : ℕ) : ℝ) ≤ Real.exp 5 * r ^ 2) :
-    (∑ p ∈ s, Real.log p * (shiftedTriangle (5 / 2) (x p) / Real.sqrt ((p : ℝ) ^ 2))) +
-        (∑ q ∈ u, Real.log q.1 * (shiftedTriangle (5 / 2) (y q) / Real.sqrt (q.1 ^ q.2 : ℕ))) <
-      5 := by
-  exact triangle_nonprime_bound_316 hl (hu.trans (by norm_num only)) s u x y hp ha hb hq hk hc hd
-
-/-- Under the radii 287 through 313 radius limits the nonprime part of any finite
-triangle-weighted Mangoldt sum supported in the window is strictly below five. -/
-theorem triangle_mangoldt_nonprime_313 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 313) (s : Finset ℕ)
-    (hn : ∀ n ∈ s, ¬n.Prime) (x : ℕ → ℝ) (ha : ∀ n ∈ s, r ^ 2 < n)
-    (hb : ∀ n ∈ s, (n : ℝ) ≤ Real.exp 5 * r ^ 2) :
-    (∑ n ∈ s, ArithmeticFunction.vonMangoldt n * (shiftedTriangle (5 / 2) (x n) / Real.sqrt n)) <
-      5 := by
-  exact triangle_mangoldt_nonprime_316 hl (hu.trans (by norm_num only)) s hn x ha hb
 
 /-- The upper edge of the translated window through radius 322 lies
 below the integer ceiling used for the extra power check. -/

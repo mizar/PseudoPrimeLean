@@ -7,69 +7,13 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197PowerBounds
-import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197PowerBounds
-import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197Power340
-import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPowerNumerics656
-import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPowerGain663
+import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197Power340
 
 /-! # A retained power comparison below radius 370 -/
 
 public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
-
-private def powersAbove370 : Finset ℕ :=
-  (fixedPowers663.erase (337 ^ 2)).filter (fun n ↦ 370 ^ 2 ≤ n)
-
-private def rowsAbove370 : Finset PowerRow656 :=
-  powers340.toFinset.filter (fun a ↦ 370 ^ 2 ≤ a.p ^ a.k)
-
-private theorem rows_above370_image : rowsAbove370.image (fun a ↦ a.p ^ a.k) = powersAbove370 := by
-  decide +kernel
-
-private theorem rows_above370_credit : (∑ a ∈ rowsAbove370, a.credit) = 114896295 := by
-  decide +kernel
-
-private theorem power_gain_above370_at340 :
-    (0.11489 : ℝ) ≤
-      ∑ n ∈ powersAbove370,
-        4 * (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) ((340 : ℝ) ^ 2) n).re := by
-  have hL :=
-    (Analysis.rationalLogIntervalCheck_sound (N := 340) (j := 8) (n := 27) (lo :=
-        5828945614 / 1000000000) (hi := 5828945626 / 1000000000) (by decide +kernel)).1
-  simp only [Rat.cast_ofNat] at hL
-  have hmem (a : PowerRow656) (ha : a ∈ rowsAbove370) := (Finset.mem_filter.mp ha).1
-  have h :=
-    Finset.sum_le_sum (s := rowsAbove370)
-      (fun a ha ↦
-        PowerRow656.sound a (by norm_num only : (0 : ℝ) < (340 : ℕ)) hL
-          (powers340_valid a (List.mem_toFinset.mp (hmem a ha))))
-  rw [← Finset.sum_div, ← Nat.cast_sum, rows_above370_credit, Nat.cast_ofNat] at h
-  have hinj := Finset.injOn_of_card_image_eq powers340_card
-  rw [← rows_above370_image,
-    Finset.sum_image (fun _ ha _ hb hab ↦ hinj (hmem _ ha) (hmem _ hb) hab)]
-  exact (by norm_num only : (0.11489 : ℝ) ≤ 114896295 / 1000000000).trans h
-
-private theorem power_above_cutoff {r : ℝ} (hr : r ∈ Set.Ico 340 370) {n : ℕ}
-    (hn : n ∈ powersAbove370) : r ^ 2 < (n : ℝ) := by
-  have hN : (370 : ℝ) ^ 2 ≤ n := by exact_mod_cast (Finset.mem_filter.mp hn).2
-  have hr₀ : 0 ≤ r := (by norm_num only : (0 : ℝ) ≤ 340).trans hr.1
-  exact (pow_lt_pow_left₀ hr.2 hr₀ (by decide : (2 : ℕ) ≠ 0)).trans_le hN
-
-private theorem power_gain_below370 {r : ℝ} (hr : r ∈ Set.Ico 340 370) :
-    (0.11489 : ℝ) ≤
-      ∑ n ∈ powersAbove370,
-        4 * (ArithmeticFunction.vonMangoldt n * quarterWeight656 (r ^ 2) n) := by
-  refine power_gain_above370_at340.trans (Finset.sum_le_sum fun n hn ↦ ?_)
-  have hcut := power_above_cutoff hr hn
-  have hlog := retained_log_support (r := 340) (by norm_num only) (Finset.mem_filter.mp hn).1
-  have hp := Nat.cast_pos.mp ((sq_nonneg r).trans_lt hcut)
-  rw [quarter_summand_656 (by norm_num only) hp hlog, mul_comm (quarterWeight656 _ _)]
-  exact
-    mul_le_mul_of_nonneg_left
-      (mul_le_mul_of_nonneg_left (weight_radius_mono (by norm_num only) hr.1 hcut.le hlog)
-        ArithmeticFunction.vonMangoldt_nonneg)
-      (by norm_num only)
 
 /-- For radii from 340 up to but excluding 370, the retained K197 powers
 with index at least 370 squared contribute 0.11489 to the comparison. -/
@@ -97,9 +41,7 @@ theorem gaussian_comparison_below370 {p q k : ℕ} [NeZero p] [NeZero q] [NeZero
           3 * (centralGammaPair656 (1 : DirichletCharacter ℂ 1) x).re -
         (quarterMainEuler656 a x + quarterMainEuler656 b x + quarterMainEuler656 c x) := by
   exact
-    retained_comparison_of_gain ha hb hc hp hq hk hG
-      ((by norm_num only : (336.8 : ℝ) ≤ 340).trans hr.1) powersAbove370
-      (fun _ hn ↦ (Finset.mem_filter.mp hn).1) (fun _ hn ↦ power_above_cutoff hr hn) hL ht hpa hpb
-      hpc (power_gain_below370 hr)
+    retained_comparison_of_suffix (B := 370) ha hb hc hp hq hk hG hr hL ht hpa hpb hpc
+      power_gain_above370_at340
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

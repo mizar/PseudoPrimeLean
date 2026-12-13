@@ -437,8 +437,9 @@ theorem gaussian_k137_first_principal_lb {L : ℝ} (hL : L ∈ Set.Icc 663 (1327
       0.02926417 < gaussian_k137_principal (K := fixedPowers663) y := by
   intro y h
   have hy := k137_first_radius_mem hL
-  have hb : y ∈ Set.Icc 328 332 := ⟨(by norm_num only : (328 : ℝ) ≤ 663 / 2).trans hy.1, hy.2⟩
-  have hg := fixed_power_gain_wide_663 hb
+  have hg :=
+    fixed_power_gain_lt_337
+      ⟨(by norm_num only : (328 : ℝ) ≤ 663 / 2).trans hy.1, hy.2.trans_lt (by norm_num only)⟩
   simp only [gaussian_k137_principal, Finset.sum_empty, add_zero] at h ⊢
   linarith only [h, hg]
 
@@ -575,7 +576,7 @@ theorem gaussian_first_boundary_le {L : ℝ} (hL : L ∈ Set.Icc 663 (1327 / 2))
     dsimp only [y]
     linarith only [hL.2]
   have hψ :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_first
+    AnalyticNumberTheory.JointChebyshev.psi_gaussian_first
       ((by norm_num only : (109957 : ℝ) ≤ ((250074514713 / 250000000000 : ℝ) * 663 / 2) ^ 2).trans
         (pow_le_pow_left₀ (by norm_num only) hlo 2))
       ((pow_le_pow_left₀ ((by norm_num only : (0 : ℝ) ≤ 663 / 2).trans hy.1) hhi 2).trans
@@ -603,13 +604,15 @@ theorem gaussian_first_cell_abel_false {p q r : ℕ} [NeZero p] [NeZero q] [NeZe
   intro y hpa hpb hpc
   have hy := k137_first_radius_mem hL
   have hs (n : ℕ) (hn : n ∈ fixedPowers663) :=
-    fixed_power_support_wide_663 ⟨(by norm_num only : (325 : ℝ) ≤ 663 / 2).trans hy.1, hy.2⟩ hn
+    fixed_power_support_lt_337
+      ⟨(by norm_num only : (325 : ℝ) ≤ 663 / 2).trans hy.1, hy.2.trans_lt (by norm_num only)⟩ hn
   have hbnd := gaussian_first_boundary_le hL
   have habel := gaussian_first_integral_le hG.riemann ⟨hy.1, hy.2.trans (by norm_num only)⟩
   exact
     gaussian_k137_first_abel_impossible ha hb hc hp hq hr hG hL hlev ht fixedPowers663 hpa hpb hpc
       (fun n hn ↦ (hs n hn).1) (fun n hn ↦ (hs n hn).2.le) (fun _ hn ↦ fixed_power_base_663 hn)
-      (fixed_power_gain_wide_663 ⟨(by norm_num only : (328 : ℝ) ≤ 663 / 2).trans hy.1, hy.2⟩)
+      (fixed_power_gain_lt_337
+        ⟨(by norm_num only : (328 : ℝ) ≤ 663 / 2).trans hy.1, hy.2.trans_lt (by norm_num only)⟩)
       (by
         dsimp only [y] at hbnd habel ⊢; linarith only [hbnd, habel])
 

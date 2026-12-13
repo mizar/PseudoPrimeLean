@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMass656
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalTrivial656
-import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPowerNumerics656
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPowerTransfer
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaCentral656
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaEndpoints656
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxReflectTail656

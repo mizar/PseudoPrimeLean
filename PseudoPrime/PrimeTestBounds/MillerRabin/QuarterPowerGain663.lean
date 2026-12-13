@@ -6,9 +6,9 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPowerNumerics656
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPowerTransfer
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalTail663
-import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPowerNumerics656
+import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPowerTransfer
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPowerSupport656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterEulerTail663
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalWeights656
@@ -49,16 +49,6 @@ theorem fixed_power_support_lt_337 {r : ℝ} (hr : r ∈ Set.Ico 325 337) {n : �
       (pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 325) hr.1 2)
   exact ⟨hlo, (Real.log_le_log (div_pos hp (sq_pos_of_pos hr₀)) hd).trans_lt hm.2⟩
 
-/-- Recover the preceding support bound on the first Gaussian radius interval. -/
-theorem fixed_power_support_wide_663 {r : ℝ} (hr : r ∈ Set.Icc 325 332) {n : ℕ}
-    (hn : n ∈ fixedPowers663) : r ^ 2 < (n : ℝ) ∧ Real.log ((n : ℝ) / r ^ 2) < 21 / 8 := by
-  exact fixed_power_support_lt_337 ⟨hr.1, hr.2.trans_lt (by norm_num only)⟩ hn
-
-/-- The fixed power support estimate on the original quarter-square interval. -/
-theorem fixed_power_support_663 {r : ℝ} (hr : r ∈ Set.Icc 325 (663 / 2)) {n : ℕ}
-    (hn : n ∈ fixedPowers663) : r ^ 2 < (n : ℝ) ∧ Real.log ((n : ℝ) / r ^ 2) < 21 / 8 := by
-  exact fixed_power_support_wide_663 ⟨hr.1, hr.2.trans (by norm_num only)⟩ hn
-
 private theorem weight_radius_mono {a r n : ℝ} (ha : 0 < a) (har : a ≤ r) (hn : r ^ 2 ≤ n)
     (hcut : Real.log (n / a ^ 2) ≤ 21 / 8) :
     quarterWeight656 (a ^ 2) n ≤ quarterWeight656 (r ^ 2) n := by
@@ -77,44 +67,23 @@ private theorem weight_radius_mono {a r n : ℝ} (ha : 0 < a) (har : a ≤ r) (h
   · exact ⟨by linarith only [hcut, hlog], by linarith only [hl]⟩
   · linarith only [hlog]
 
-set_option maxRecDepth 8192 in
--- Reuse the validated rows and reduce only the filtered indices and integer credits.
+/-- At radius 325, the suffix above 332 squared lies in the support
+with 331 squared removed. Convert the principal summands to real weights. -/
 private theorem fixed_power_gain_at_325 :
     0.137116529 ≤
       ∑ n ∈ fixedPowers663,
         4 * (ArithmeticFunction.vonMangoldt n * quarterWeight656 (325 ^ 2) n) := by
-  let rows := powerRows325.toFinset.filter (fun a ↦ a.p ^ a.k ≠ 331 ^ 2)
-  have hL :=
-    (Analysis.rationalLogIntervalCheck_sound (N := 325) (j := 8) (n := 27) (lo :=
-        5783825180 / 1000000000) (hi := 5783825185 / 1000000000) (by decide +kernel)).1
-  simp only [Rat.cast_ofNat] at hL
   have h :=
-    Finset.sum_le_sum (s := rows)
-      (fun a ha ↦
-        PowerRow656.sound a (by norm_num only : (0 : ℝ) < (325 : ℕ)) hL
-          (power_rows_valid_325 a (Finset.mem_filter.mp ha).1))
-  rw [← Finset.sum_div, ← Nat.cast_sum] at h
-  have hc : (∑ a ∈ rows, a.credit) = 137116529 := by decide +kernel
-  rw [hc, Nat.cast_ofNat] at h
-  have hset : rows.image (fun a ↦ a.p ^ a.k) = fixedPowers663 := by decide +kernel
-  have hcard : (rows.image (fun a ↦ a.p ^ a.k)).card = rows.card := by decide +kernel
-  have hinj := Finset.injOn_of_card_image_eq hcard
-  have he (n : ℕ) (hn : n ∈ fixedPowers663) :
-    (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) (325 ^ 2) n).re =
-      ArithmeticFunction.vonMangoldt n * quarterWeight656 (325 ^ 2) n := by
-    have hs := fixed_power_support_663 (r := 325) ⟨le_rfl, by norm_num only⟩ hn
-    rw [quarter_summand_656 (by norm_num only) (Nat.cast_pos.mp ((sq_nonneg _).trans_lt hs.1))
-        hs.2.le,
-      mul_comm]
-  have hsum :
-    (∑ n ∈ fixedPowers663,
-        4 * (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) (325 ^ 2) n).re) =
-      ∑ a ∈ rows,
-        4 * (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) (325 ^ 2) (a.p ^ a.k)).re := by
-    rw [← hset, Finset.sum_image (fun _ ha _ hb hab ↦ hinj ha hb hab)]
-  norm_num only at h hsum he ⊢
-  rw [← hsum] at h
-  exact h.trans_eq (Finset.sum_congr rfl fun n hn ↦ congrArg (fun x : ℝ ↦ 4 * x) (he n hn))
+    shift325.bound true (K := fixedPowers663) (by decide) suffix325
+      (fun _ hn hc ↦
+        Finset.mem_erase.mpr ⟨ne_of_gt (lt_of_lt_of_le (by decide : 331 ^ 2 < 332 ^ 2) hc), hn⟩)
+  rw [Nat.cast_ofNat, Nat.cast_ofNat] at h
+  refine (le_trans (by norm_num only) h).trans_eq (Finset.sum_congr rfl ?_)
+  intro n hn
+  have hs := fixed_power_support_lt_337 (r := 325) ⟨le_rfl, by norm_num only⟩ hn
+  rw [quarter_summand_656 (by norm_num only) (Nat.cast_pos.mp ((sq_nonneg _).trans_lt hs.1))
+      hs.2.le,
+    mul_comm (quarterWeight656 _ _)]
 
 /-- The preceding verified power rows give a uniform lower bound after
 removing the square below the new right endpoint. -/
@@ -125,19 +94,12 @@ theorem fixed_power_gain_lt_337 {r : ℝ} (hr : r ∈ Set.Ico 328 337) :
   refine fixed_power_gain_at_325.trans (Finset.sum_le_sum fun n hn ↦ ?_)
   have ha : (325 : ℝ) ≤ r := by linarith only [hr.1]
   have hs := fixed_power_support_lt_337 ⟨ha, hr.2⟩ hn
-  have h₀ := fixed_power_support_663 (r := 325) ⟨le_rfl, by norm_num only⟩ hn
+  have h₀ := fixed_power_support_lt_337 (r := 325) ⟨le_rfl, by norm_num only⟩ hn
   exact
     mul_le_mul_of_nonneg_left
       (mul_le_mul_of_nonneg_left (weight_radius_mono (by norm_num only) ha hs.1.le h₀.2.le)
         ArithmeticFunction.vonMangoldt_nonneg)
       (by norm_num only)
-
-/-- The same recovered-power gain applies on the first Gaussian radius interval. -/
-theorem fixed_power_gain_wide_663 {r : ℝ} (hr : r ∈ Set.Icc 328 332) :
-    0.137116529 ≤
-      ∑ n ∈ fixedPowers663,
-        4 * (ArithmeticFunction.vonMangoldt n * quarterWeight656 (r ^ 2) n) := by
-  exact fixed_power_gain_lt_337 ⟨hr.1, hr.2.trans_lt (by norm_num only)⟩
 
 /-- The two remaining K137 scales use the same recovered powers and the same gain. -/
 public theorem k137_later_power_data {s L : ℝ} (hs : s ∈ Set.Icc 1 (1001 / 1000 : ℝ))
@@ -160,13 +122,6 @@ public theorem k137_later_power_data {s L : ℝ} (hs : s ∈ Set.Icc 1 (1001 / 1
   have h := fixed_power_support_lt_337 hwide hn
   exact ⟨h.1, h.2.le⟩
 
-/-- The fixed power gain on the original quarter-square interval. -/
-theorem fixed_power_gain_663 {r : ℝ} (hr : r ∈ Set.Icc 328 (663 / 2)) :
-    0.137116529 ≤
-      ∑ n ∈ fixedPowers663,
-        4 * (ArithmeticFunction.vonMangoldt n * quarterWeight656 (r ^ 2) n) := by
-  exact fixed_power_gain_wide_663 ⟨hr.1, hr.2.trans (by norm_num only)⟩
-
 /-- Prime agreement contradicts the fixed recovered-power credit once the
 signed Abel error is at most the radius-dependent budget. -/
 theorem quarter_agreement_false_663 {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
@@ -187,12 +142,13 @@ theorem quarter_agreement_false_663 {p q k : ℕ} [NeZero p] [NeZero q] [NeZero 
         0.055701529 + 0.0219746789 * (663 / 2 - r) + (if 1319 / 4 ≤ r then 0.004377 else 0)) :
     False := by
   have hs (n : ℕ) (hn : n ∈ fixedPowers663) :=
-    fixed_power_support_663 ⟨by linarith only [hr.1], hr.2⟩ hn
+    fixed_power_support_lt_337 ⟨by linarith only [hr.1], hr.2.trans_lt (by norm_num only)⟩ hn
   have h :=
     quarter_numeric_comparison_663 ha hb hc hp hq hk hG hr hL ht hpa hpb hpc fixedPowers663
       (fun n hn ↦ (hs n hn).1) (fun n hn ↦ (hs n hn).2.le) (fun _ hn ↦ fixed_power_base_663 hn)
   dsimp only at h
-  linarith only [h, fixed_power_gain_663 hr, hE]
+  have hg := fixed_power_gain_lt_337 ⟨hr.1, hr.2.trans_lt (by norm_num only)⟩
+  linarith only [h, hg, hE]
 
 private theorem summand_endpoint_le {x u : ℝ} (hx : 0 < x) (hxu : x ≤ u) {n : ℕ}
     (hn : u ≤ (n : ℝ)) :

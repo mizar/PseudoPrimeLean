@@ -107,12 +107,13 @@ theorem quarter_bridge_all_false {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
     ring_nf at hu hl hC' hP hnum hE hW
     linarith only [hu, hl, hC', hGm, hP, hshift, hz, haux, hm, hE, hW, hlogπ, hnum]
   have hsupport (n : ℕ) (hn : n ∈ fixedPowers663) :=
-    fixed_power_support_663 ⟨by linarith only [hr.1], hfull.2⟩ hn
+    fixed_power_support_lt_337 ⟨by linarith only [hr.1], hfull.2.trans_lt (by norm_num only)⟩ hn
   by_cases h₁ : r ≤ 329
   · exact
       compare fixedPowers663 (fun n hn ↦ (hsupport n hn).1) (fun n hn ↦ (hsupport n hn).2.le)
         (fun _ hn ↦ fixed_power_base_663 hn) (quarter_bridge_boundary_658 ⟨hr.1, h₁⟩)
-        (by rw [ite_eq_left h₁]) (fixed_power_gain_663 hfull) (by norm_num only)
+        (by rw [ite_eq_left h₁]) (fixed_power_gain_lt_337 ⟨hfull.1, h₁.trans_lt (by norm_num only)⟩)
+        (by norm_num only)
   by_cases h₂ : r ≤ 330
   · have hrow : r ∈ Set.Icc 329 330 := ⟨le_of_not_ge h₁, h₂⟩
     exact
