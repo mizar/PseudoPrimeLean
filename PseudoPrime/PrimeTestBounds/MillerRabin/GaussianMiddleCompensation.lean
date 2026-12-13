@@ -186,7 +186,7 @@ public theorem middle_comp_total_le (P : Polynomial ℚ) (N : ℕ) (hN : P.natDe
         simpa only [Rat.cast_add] using add_le_add hc.2 htail.2⟩
 
 /-- Integer affine rows supply both analytic charge bounds for a rational cell. -/
-public theorem MiddleIntRow.affine_charges_le (r : MiddleIntRow) (N : ℕ) (i w b : ℤ) (a d : ℚ)
+public theorem PolyRow.affine_charges_le (r : PolyRow) (N : ℕ) (i w b : ℤ) (a d : ℚ)
     (hr : 0 < r.den) (hb : 0 < b) (hl : 0 ≤ (i : ℚ) / b) (hh : 0 < (w : ℚ) / b) (ha : 0 ≤ a) :
     let l := (i : ℚ) / b
     let h := (w : ℚ) / b
@@ -261,16 +261,15 @@ public theorem middle_comp_on_nonneg {P : Polynomial ℚ} {N : ℕ} (hN : P.natD
 /-- Compute and round both charges on an integer grid with denominator `b`.
 The scale `S` is used independently for each outward rounding. -/
 @[expose]
-public def MiddleIntRow.compGridCharge (r : MiddleIntRow) (N : ℕ) (b : ℤ) (a d S l h : ℚ) : ℚ × ℚ :=
+public def PolyRow.compGridCharge (r : PolyRow) (N : ℕ) (b : ℤ) (a d S l h : ℚ) : ℚ × ℚ :=
   let row := r.affine N (l * b).num (h * b).num b
   let cost := row.compensationCharges N l h a d
   (⌈cost.1 * S⌉ / S, ⌈cost.2 * S⌉ / S)
 
 /-- On a positive integer grid, the rounded charge bounds can be accumulated
 by the same analytic partition lemma as individually supplied bounds. -/
-public theorem MiddleIntRow.comp_grid_bounds (r : MiddleIntRow) (N : ℕ) {b : ℤ} (hr : 0 < r.den)
-    (hb : 0 < b) {a d S : ℚ} (ha : 0 ≤ a) (hS : 0 < S) (ws : List ℕ) (hw : ∀ w ∈ ws, 0 < w)
-    (i : ℕ) :
+public theorem PolyRow.comp_grid_bounds (r : PolyRow) (N : ℕ) {b : ℤ} (hr : 0 < r.den) (hb : 0 < b)
+    {a d S : ℚ} (ha : 0 ≤ a) (hS : 0 < S) (ws : List ℕ) (hw : ∀ w ∈ ws, 0 < w) (i : ℕ) :
     middleCompBounds (r.poly N) N a d (r.compGridCharge N b a d S)
       (ws.map (fun w : ℕ ↦ ((w : ℤ) : ℚ) / b)) (((i : ℤ) : ℚ) / b) := by
   induction ws generalizing i with
@@ -288,7 +287,7 @@ public theorem MiddleIntRow.comp_grid_bounds (r : MiddleIntRow) (N : ℕ) {b : �
     have hround (q : ℚ) : (q : ℝ) ≤ ((⌈q * S⌉ / S : ℚ) : ℝ) :=
       Rat.cast_le.mpr ((le_div_iff₀ hS).mpr (Int.le_ceil (q * S)))
     refine ⟨?_, ?_⟩
-    · dsimp only [MiddleIntRow.compGridCharge]
+    · dsimp only [PolyRow.compGridCharge]
       rw [div_mul_cancel₀ _ hbq.ne', div_mul_cancel₀ _ hbq.ne']
       simp only [Rat.num_intCast]
       exact ⟨hc.1.trans (hround _), hc.2.trans (hround _)⟩
@@ -297,7 +296,7 @@ public theorem MiddleIntRow.comp_grid_bounds (r : MiddleIntRow) (N : ℕ) {b : �
 
 /-- A single pair of rational comparisons bounds the full analytic
 compensation integral and variation on a checked positive integer grid. -/
-public theorem MiddleIntRow.comp_grid_total_le (r : MiddleIntRow) (N : ℕ) {b : ℤ} (hr : 0 < r.den)
+public theorem PolyRow.comp_grid_total_le (r : PolyRow) (N : ℕ) {b : ℤ} (hr : 0 < r.den)
     (hb : 0 < b) {a d S I V : ℚ} (ha : 0 ≤ a) (hS : 0 < S) (ws : List ℕ) (hw : ∀ w ∈ ws, 0 < w) :
     let hs := ws.map (fun w : ℕ ↦ ((w : ℤ) : ℚ) / b)
     let total := middleCompTotal (r.compGridCharge N b a d S) hs 0

@@ -19,11 +19,11 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The translated integer profile and its common denominator have already
 been checked in the conductor certificate. -/
-private def shiftedRow : MiddleIntRow :=
+private def shiftedRow : PolyRow :=
   ⟨k186GammaDen, conductorRow⟩
 
 /-- The unshifted integer profile used to identify the reflected moment. -/
-private def baseRow : MiddleIntRow :=
+private def baseRow : PolyRow :=
   ⟨k186GammaDen, k186GridBase⟩
 
 /-- The common denominator is positive. -/
@@ -37,26 +37,16 @@ private theorem base_row_poly : baseRow.poly 83 = HighGaussianKernel.k186.ratPro
 private theorem shifted_row_poly :
     shiftedRow.poly 83 = (baseRow.poly 83).comp (Polynomial.X + Polynomial.C 58) := by
   rw [base_row_poly]
-  apply AddMonoidAlgebra.ext
-  apply Finsupp.ext
-  intro i
-  by_cases hi : i ≤ 83
-  · rw [shiftedRow.poly_coeff hi]
-    change (conductorRow[i]?.getD 0 : ℚ) / k186GammaDen = _
-    rw [conductor_entry i (Nat.lt_succ_of_le hi), mul_comm,
-      mul_div_cancel_right₀ _ (by decide +kernel)]
-  · have ht := Nat.lt_of_not_ge hi
-    have hd :
-      ((HighGaussianKernel.k186.ratProfile).comp (Polynomial.X + Polynomial.C 58)).natDegree ≤
-        83 := by
-      simpa only [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C, mul_one,
-        HighGaussianKernel.degree, show 2 * 40 + 3 = 83 by decide] using
-        high_rat_profile_degree .k186
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hd.trans_lt ht)]
-    exact Polynomial.ofFn_coeff_eq_zero_of_ge _ (Nat.succ_le_of_lt ht)
+  apply shiftedRow.poly_eq_of_coeff
+  · simpa only [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C, mul_one,
+      HighGaussianKernel.degree, show 2 * 40 + 3 = 83 by decide] using high_rat_profile_degree .k186
+  intro i hi
+  change (conductorRow[i]?.getD 0 : ℚ) / k186GammaDen = _
+  rw [conductor_entry i (Nat.lt_succ_of_le hi), mul_comm,
+    mul_div_cancel_right₀ _ (by decide +kernel)]
 
 /-- Compute the one shifted reflection moment by the integer recurrence. -/
-private def reflectionRow : MiddleIntRow :=
+private def reflectionRow : PolyRow :=
   (middleReflectionSource 83 (13 / 4) shiftedRow).moment 83 9 4
 
 /-- The computed moment agrees with the rational analytic reflected profile. -/

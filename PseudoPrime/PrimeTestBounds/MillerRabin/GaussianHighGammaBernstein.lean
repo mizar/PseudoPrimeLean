@@ -4,10 +4,16 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mizar
 -/
 
-import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighGammaCoefficients
-import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighProfileSign
+module
+
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighGammaCoefficients
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighProfileSign
+
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighGammaCoefficients
 
 /-! # Bernstein bounds for the high Gaussian gamma polynomial -/
+
+@[expose] public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 

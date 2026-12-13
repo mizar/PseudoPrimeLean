@@ -10,6 +10,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.LocalDecimalScale
 public import PseudoPrime.PrimeTestBounds.MillerRabin.LocalDivisorLogBounds
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianSeededTuned
 public import PseudoPrime.LLS.GammaSeedLogMoment
+public import PseudoPrime.PrimeTestBounds.MillerRabin.LeastRejectingPrime
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianBudgetBranches
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianBudgetFourThreshold
 

@@ -17,7 +17,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 set_option linter.style.longLine false in
 /-- Integer coefficients of the K186 Laplace polynomial of rate nine quarters. -/
-private def finiteMomentRow : MiddleIntRow :=
+private def finiteMomentRow : PolyRow :=
   ⟨baseRow.den * 9 ^ 84,
     #[4943081311959032209164487614994187290856096932864604473388400786281946332056920548803766009430851398822678408041868104131030366720365745479270873648651712876985712030838577209979189239315387723967535315830343640154269669034211209935585280000000000000000000,
       11121932951907822470620097133736921404426218098945360065123901769134379247128071234808473521219415647351026418094203234294818325120822927328359465709466353973217852069386798722453175788459622378926954460618273190347106755326975222355066880000000000000000000,
@@ -112,7 +112,7 @@ private theorem finite_moment_matches : baseRow.momentMatches 83 9 4 finiteMomen
 private theorem finite_moment_poly :
     finiteMomentRow.poly 83 = middleMomentPoly HighGaussianKernel.k186.ratProfile (9 / 4) 0 := by
   have h :=
-    MiddleIntRow.poly_of_momentMatches (p := baseRow) (m := finiteMomentRow) (by decide) (by decide)
+    PolyRow.poly_of_momentMatches (p := baseRow) (m := finiteMomentRow) (by decide) (by decide)
       (by decide +kernel) (by decide +kernel) (by decide +kernel) finite_moment_matches
   rw [base_row_poly] at h
   simpa only [Int.cast_ofNat] using h

@@ -87,12 +87,11 @@ theorem gaussianLow_raw_ge_iff {u D L : ℝ} (hu : 9 ≤ u) (hD : 0 ≤ D) (hL :
 theorem gaussianLowFamily_mono : Monotone gaussianLowFamily := by
   intro L K hLK
   exact
-    min_le_min (GaussianLowProfile.low.bound_mono hLK)
-      (min_le_min (GaussianLowProfile.middle.bound_mono hLK)
-        (GaussianLowProfile.upper.bound_mono hLK))
+    min_le_min (LowRow.low.bound_mono hLK)
+      (min_le_min (LowRow.middle.bound_mono hLK) (LowRow.upper.bound_mono hLK))
 
 /-- Ordered positive profile roots yield ordered cutoffs by squaring twice. -/
-theorem gaussianLow_bound_le {f g : GaussianLowProfile} {L : ℝ} (h : f.root L ≤ g.root L) :
+theorem gaussianLow_bound_le {f g : LowRow} {L : ℝ} (h : f.root L ≤ g.root L) :
     f.bound L ≤ g.bound L := by
   have hsq := (sq_le_sq₀ (f.root_pos L).le (g.root_pos L).le).mpr h
   have hsq2 := (sq_le_sq₀ (sq_nonneg (f.root L)) (sq_nonneg (g.root L))).mpr hsq
@@ -125,7 +124,7 @@ theorem gaussianLow_roots_after {u v D E L : ℝ} (hD : E ≤ D)
 /-- Before the low-to-middle switch, the low profile dominates the middle profile. -/
 theorem gaussianLow_low_middle_before {L : ℝ} (hL : 0 ≤ L)
     (h : L ≤ gaussianLowSwitch (19 / 2) (93 / 10)) :
-    GaussianLowProfile.low.bound L ≤ GaussianLowProfile.middle.bound L := by
+    LowRow.low.bound L ≤ LowRow.middle.bound L := by
   apply gaussianLow_bound_le
   change gaussianLowRoot (91 / 10) (93 / 10) L ≤ gaussianLowRoot (19 / 2) (163 / 20) L
   apply gaussianLow_roots_before (by norm_num only)
@@ -137,7 +136,7 @@ theorem gaussianLow_low_middle_before {L : ℝ} (hL : 0 ≤ L)
 /-- After the low-to-middle switch, the middle profile dominates the low profile. -/
 theorem gaussianLow_middle_low_after {L : ℝ} (hL : 0 ≤ L)
     (h : gaussianLowSwitch (19 / 2) (93 / 10) ≤ L) :
-    GaussianLowProfile.middle.bound L ≤ GaussianLowProfile.low.bound L := by
+    LowRow.middle.bound L ≤ LowRow.low.bound L := by
   apply gaussianLow_bound_le
   change gaussianLowRoot (19 / 2) (163 / 20) L ≤ gaussianLowRoot (91 / 10) (93 / 10) L
   apply gaussianLow_roots_after (by norm_num only)
@@ -149,7 +148,7 @@ theorem gaussianLow_middle_low_after {L : ℝ} (hL : 0 ≤ L)
 /-- Before the middle-to-upper switch, the middle profile dominates the upper profile. -/
 theorem gaussianLow_middle_upper_before {L : ℝ} (hL : 0 ≤ L)
     (h : L ≤ gaussianLowSwitch (49 / 5) (163 / 20)) :
-    GaussianLowProfile.middle.bound L ≤ GaussianLowProfile.upper.bound L := by
+    LowRow.middle.bound L ≤ LowRow.upper.bound L := by
   apply gaussianLow_bound_le
   change gaussianLowRoot (19 / 2) (163 / 20) L ≤ gaussianLowRoot (49 / 5) (813 / 100) L
   apply gaussianLow_roots_before (by norm_num only)
@@ -161,7 +160,7 @@ theorem gaussianLow_middle_upper_before {L : ℝ} (hL : 0 ≤ L)
 /-- After the middle-to-upper switch, the upper profile dominates the middle profile. -/
 theorem gaussianLow_upper_middle_after {L : ℝ} (hL : 0 ≤ L)
     (h : gaussianLowSwitch (49 / 5) (163 / 20) ≤ L) :
-    GaussianLowProfile.upper.bound L ≤ GaussianLowProfile.middle.bound L := by
+    LowRow.upper.bound L ≤ LowRow.middle.bound L := by
   apply gaussianLow_bound_le
   change gaussianLowRoot (49 / 5) (813 / 100) L ≤ gaussianLowRoot (19 / 2) (163 / 20) L
   apply gaussianLow_roots_after (by norm_num only)
@@ -174,10 +173,10 @@ theorem gaussianLow_upper_middle_after {L : ℝ} (hL : 0 ≤ L)
 No numerical root search or analytic hypothesis enters this identity. -/
 theorem gaussianLowFamily_selection {L : ℝ} (hL : 0 ≤ L) :
     gaussianLowFamily L =
-      if L ≤ gaussianLowSwitch (19 / 2) (93 / 10) then GaussianLowProfile.low.bound L
+      if L ≤ gaussianLowSwitch (19 / 2) (93 / 10) then LowRow.low.bound L
       else
-        if L ≤ gaussianLowSwitch (49 / 5) (163 / 20) then GaussianLowProfile.middle.bound L
-        else GaussianLowProfile.upper.bound L := by
+        if L ≤ gaussianLowSwitch (49 / 5) (163 / 20) then LowRow.middle.bound L
+        else LowRow.upper.bound L := by
   have horder : gaussianLowSwitch (19 / 2) (93 / 10) ≤ gaussianLowSwitch (49 / 5) (163 / 20) := by
     norm_num only [gaussianLowSwitch, gaussianMRRefinedD, gaussianMRRefinedBeta,
       gaussianMRRefinedMass, gaussianMRRefinedWidth, gaussian6FifthsIndex, gaussian6FifthsEndpoint,
@@ -202,7 +201,7 @@ theorem gaussianLowFamily_selection {L : ℝ} (hL : 0 ≤ L) :
 
 /-- Each profile changes from its floor to its raw root at its rational switch.
 Together with family selection this gives all five floor and profile boundaries. -/
-theorem gaussianLowProfile_floor_selection (f : GaussianLowProfile) {L : ℝ} (hL : 0 ≤ L) :
+theorem gaussianLowProfile_floor_selection (f : LowRow) {L : ℝ} (hL : 0 ≤ L) :
     f.root L =
       if L ≤ gaussianLowSwitch f.floor f.residual then f.floor
       else

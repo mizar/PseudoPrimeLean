@@ -17,7 +17,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 set_option linter.style.longLine false in
 /-- Cache the rational mass polynomial in a single integer denominator. -/
-private def massRow : MiddleIntRow :=
+private def massRow : PolyRow :=
   ⟨2191041716997145612569216482682525910493532830857154363037614509360376199512064000000000,
     #[821640643873929604713456181005947216435074811571432886139105441010141074817024000000000,
       2259511770653306412962004497766354845196455731821440436882539962777887955746816000000000,
@@ -101,7 +101,7 @@ public theorem k186_gap_mass_coeff (i : ℕ) :
 
 set_option linter.style.longLine false in
 /-- Cached coefficients of the corresponding right Euler Laplace moment. -/
-private def eulerNineRow : MiddleIntRow :=
+private def eulerNineRow : PolyRow :=
   ⟨16927525109787806098554169834822214992906855042052099399921468155750167427363442921912344262887954332688318464000000000,
     #[417061993095453987001883108390083317247425609326468394406123822026381485881055105974075386085880279852438781952000000000,
       932041662548601043467279180189629133184367550343784350138808049000952030447112697345952489594647646793229139968000000000,
@@ -148,7 +148,7 @@ private def eulerNineRow : MiddleIntRow :=
 
 set_option linter.style.longLine false in
 /-- Cached coefficients of the corresponding right Euler Laplace moment. -/
-private def eulerElevenRow : MiddleIntRow :=
+private def eulerElevenRow : PolyRow :=
   ⟨2916276525323200810329627138450441986866892197870872457203064911958660721550557184000000000,
     #[24937857978971761143546845016247915741822593438344611661845674764603987979845763072000000000,
       68579109442172343144753823794681768290012131955447682070075605602660966944575848448000000000,
@@ -196,7 +196,7 @@ private def eulerElevenRow : MiddleIntRow :=
       50210862141592463503813854121945195200764517806417747750000000000]⟩
 
 /-- Integer row for the derivative profile in the RH contribution. -/
-private def massRHRow : MiddleIntRow :=
+private def massRHRow : PolyRow :=
   ((massRow.scale 13 4).add 41 ((massRow.deriv 40).scale (-1) 1)).mulX2 41
 
 /-- The two extra powers arise from the square of the logarithmic weight. -/
@@ -208,8 +208,8 @@ private theorem mass_rh_poly :
   have hd : ((massRow.deriv 40).poly 41) = ((massRow.deriv 40).poly 40) :=
     (massRow.deriv 40).poly_eq_of_size_le (by decide +kernel) (by decide +kernel)
   unfold massRHRow
-  rw [MiddleIntRow.poly_mulX2, MiddleIntRow.poly_add _ _ _ (by decide +kernel) (by decide +kernel),
-    MiddleIntRow.poly_scale, MiddleIntRow.poly_scale, hd, MiddleIntRow.poly_deriv, mass_row_poly]
+  rw [PolyRow.poly_mulX2, PolyRow.poly_add _ _ _ (by decide +kernel) (by decide +kernel),
+    PolyRow.poly_scale, PolyRow.poly_scale, hd, PolyRow.poly_deriv, mass_row_poly]
   simp only [Int.cast_ofNat, Int.cast_neg, Int.cast_one, div_one, Polynomial.C_neg, Polynomial.C_1,
     neg_one_mul, sub_eq_add_neg]
 
@@ -225,9 +225,9 @@ public def k186EulerElevenCoeff (i : ℕ) : ℚ :=
 private theorem euler_nine_poly :
     eulerNineRow.poly 41 = middleMomentPoly (highGaussianMassPolynomial .k186) (9 / 4) 0 := by
   have h :=
-    MiddleIntRow.poly_of_momentMatches (N := 41) (a := 9) (b := 4) (p := massRow) (m :=
-      eulerNineRow) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)
+    PolyRow.poly_of_momentMatches (N := 41) (a := 9) (b := 4) (p := massRow) (m := eulerNineRow)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
   simpa only [mass_row_poly, Int.cast_ofNat] using h
 
 /-- The second cached Euler polynomial is certified by its integer recurrence. -/
@@ -237,7 +237,7 @@ private theorem euler_eleven_poly :
       middleMomentPoly (Polynomial.X ^ 2 * (Polynomial.C (13 / 4) * q - q.derivative)) (11 / 4)
         0 := by
   have h :=
-    MiddleIntRow.poly_of_momentMatches (N := 43) (a := 11) (b := 4) (p := massRHRow) (m :=
+    PolyRow.poly_of_momentMatches (N := 43) (a := 11) (b := 4) (p := massRHRow) (m :=
       eulerElevenRow) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
       (by decide +kernel) (by decide +kernel)
   simpa only [mass_rh_poly, Int.cast_ofNat] using h

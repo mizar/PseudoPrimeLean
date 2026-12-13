@@ -13,7 +13,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleIntTransform
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- One translated numerator test proves the signs of all derivatives on the tail. -/
-public theorem MiddleIntRow.tail_signs (r : MiddleIntRow) (N : ℕ) (b : ℤ) (hr : 0 < r.den)
+public theorem PolyRow.tail_signs (r : PolyRow) (N : ℕ) (b : ℤ) (hr : 0 < r.den)
     (hs : ∀ i : Fin (N + 1), 0 ≤ (gaussianAffineIntRow N b 1 r.num)[i.val]?.getD 0) (j : ℕ) {x : ℝ}
     (hx : (b : ℝ) ≤ x) :
     0 ≤ ((Polynomial.derivative^[j]) ((r.poly N).map (Rat.castHom ℝ))).eval x := by

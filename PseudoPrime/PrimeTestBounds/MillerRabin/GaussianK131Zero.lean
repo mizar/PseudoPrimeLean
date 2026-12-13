@@ -658,7 +658,7 @@ theorem k131_cosine_gamma_cancel {q : ℕ} [NeZero q] (χ : DirichletCharacter �
   have hg : χ.gammaFactor = (1 : DirichletCharacter ℂ 1).gammaFactor := by
     funext z
     rw [he.gammaFactor_def,
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def]
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def]
   have h := twoShift_level_one_forward k131MassKernel rfl (Real.exp_pos b)
   dsimp only at h
   have hk : k131MassKernel.function = k131MassFn := rfl
@@ -1487,7 +1487,7 @@ theorem k131_principal_forward_eq {q : ℕ} [NeZero q] (χ : DirichletCharacter 
   have hgamma : χ.gammaFactor = (1 : DirichletCharacter ℂ 1).gammaFactor := by
     funext z
     rw [he.gammaFactor_def,
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def]
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def]
   have h := congrArg Complex.re hr
   simp only [Complex.add_re, Complex.re_sum,
     MulChar.one_apply (isUnit_of_subsingleton (_ : ZMod 1)), mul_one, Complex.ofReal_re] at h
@@ -1542,7 +1542,7 @@ theorem k131_pole_difference {x p : ℝ} (hx : 1 ≤ x) (hlP : -9 / 16 < p) (huP
       (by norm_num only [a, b]) (ne_of_lt hlP) hxp
   have ht := LLS.PaperStatements.MellinKernel.tendsto_pole_horizontalIntegral K ha hl hu hx p
   have hlim :=
-    AnalyticNumberTheory.RectangleGeometry.tendsto_boundaryIntegral (K := F) (a := a) (b := b) T
+    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral (K := F) (a := a) (b := b) T
       (Filter.tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
       (by
         simpa only [F, T, neg_one_mul, Complex.ofReal_neg, neg_mul, sub_eq_add_neg, one_mul] using
@@ -1568,14 +1568,14 @@ theorem k131_pole_difference {x p : ℝ} (hx : 1 ≤ x) (hlP : -9 / 16 < p) (huP
       | exact pow_ne_zero _ hn
       | exact Complex.ofReal_mem_slitPlane.mpr hxp)
   have hz (n : ℕ) :
-    AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral F ((a : ℂ) - T n * Complex.I)
+    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral F ((a : ℂ) - T n * Complex.I)
         ((b : ℂ) + T n * Complex.I) =
       2 * Real.pi * Complex.I * H (p : ℂ) := by
     have htpos : 0 < T n := by
       dsimp only [T]; linarith only [Nat.cast_nonneg (α := ℝ) n]
     have ho :
       (p : ℂ) ∈
-        AnalyticNumberTheory.RectangleGeometry.rectangleOpenBox ((a : ℂ) - T n * Complex.I)
+        AnalyticNumberTheory.Rectangles.rectangleOpenBox ((a : ℂ) - T n * Complex.I)
           ((b : ℂ) + T n * Complex.I) := by
       change ((_ < _ ∧ _ < _) ∧ (_ < _ ∧ _ < _))
       simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
@@ -1584,7 +1584,7 @@ theorem k131_pole_difference {x p : ℝ} (hx : 1 ≤ x) (hlP : -9 / 16 < p) (huP
         max_eq_right ha, min_eq_left (neg_le_self htpos.le), max_eq_right (neg_le_self htpos.le)]
       exact ⟨⟨hlP, huP⟩, neg_lt_zero.mpr htpos, htpos⟩
     apply
-      AnalyticNumberTheory.RectangleGeometry.boundaryIntegral_simple_pole
+      AnalyticNumberTheory.Rectangles.boundaryIntegral_simple_pole
         (by
           simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
             Complex.I_re, Complex.I_im, Complex.ofReal_im, mul_zero]

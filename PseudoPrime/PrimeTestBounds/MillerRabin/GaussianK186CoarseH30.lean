@@ -68,7 +68,7 @@ private theorem coarse_derivative_coeff (i j k : ℕ) :
         ((coarseShift i).den : ℝ) := by
   rw [shifted_derivative_coeff, ← coarse_shift_poly, Polynomial.coeff_map]
   have hs : (coarseShift i).nums.size ≤ 83 + 1 := by
-    simp only [coarseShift, MiddleIntRow.shift, MiddleIntRow.affine, gaussianAffineRatioRow,
+    simp only [coarseShift, PolyRow.shift, PolyRow.affine, gaussianAffineRatioRow,
       gaussianAffineIntRow, Array.size_ofFn, le_refl]
   rw [(coarseShift i).poly_coeff_all 83 hs]
   simp only [Rat.coe_castHom, Rat.cast_div, Rat.cast_intCast, Int.cast_mul, Int.cast_natCast]

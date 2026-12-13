@@ -20,7 +20,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Apply the squared decay operator at rational rate `a/b`
 to an integer row, using only three adjacent coefficients for each output. -/
-private def twiceRow (r : MiddleIntRow) (N : ℕ) (a b : ℤ) : MiddleIntRow :=
+private def twiceRow (r : PolyRow) (N : ℕ) (a b : ℤ) : PolyRow :=
   ⟨r.den * b ^ 2,
     Array.ofFn fun i : Fin (N + 1) ↦
       a ^ 2 * r.num i.val - 2 * a * b * (i.val + 1 : ℕ) * r.num (i.val + 1) +
@@ -28,28 +28,28 @@ private def twiceRow (r : MiddleIntRow) (N : ℕ) (a b : ℤ) : MiddleIntRow :=
 
 /-- The constructed row meets the existing integer derivative check
 by construction, independent of the degree, rates and coefficient values. -/
-private theorem twice_row_matches (r : MiddleIntRow) (N : ℕ) (a b : ℤ) :
+private theorem twice_row_matches (r : PolyRow) (N : ℕ) (a b : ℤ) :
     r.secondMatches N a b (twiceRow r N a b) = true := by
   apply List.all_eq_true.mpr
   intro i hi
   have hlt := List.mem_range.mp hi
   apply decide_eq_true
-  simp only [twiceRow, MiddleIntRow.num, Array.getElem?_ofFn, dite_eq_left hlt, Option.getD_some]
+  simp only [twiceRow, PolyRow.num, Array.getElem?_ofFn, dite_eq_left hlt, Option.getD_some]
 
 /-- The integer curvature row represents the twice differentiated
 polynomial factor. -/
-private theorem twice_row_poly (r : MiddleIntRow) (N : ℕ) (a b : ℤ) (hr : r.den ≠ 0) (hb : b ≠ 0)
+private theorem twice_row_poly (r : PolyRow) (N : ℕ) (a b : ℤ) (hr : r.den ≠ 0) (hb : b ≠ 0)
     (hs : r.nums.size ≤ N + 1) :
     let d := (a : ℚ) / b
     (twiceRow r N a b).poly N =
       Polynomial.C (d ^ 2) * r.poly N - Polynomial.C (2 * d) * (r.poly N).derivative +
         (r.poly N).derivative.derivative := by
-  apply MiddleIntRow.poly_of_secondMatches hb hr (mul_ne_zero hr (pow_ne_zero _ hb)) hs
+  apply PolyRow.poly_of_secondMatches hb hr (mul_ne_zero hr (pow_ne_zero _ hb)) hs
   · exact (Array.size_ofFn).le
   · exact twice_row_matches r N a b
 
 /-- The full second Euler moment and its mass boundary term share a row. -/
-private def eulerLateRow : MiddleIntRow :=
+private def eulerLateRow : PolyRow :=
   (((massRow.mulX2 41).add 43 eulerElevenRow).scale 1 6)
 
 /-- The rational Euler boundary polynomial and the RH moment combine exactly. -/
@@ -59,8 +59,8 @@ private theorem euler_late_poly :
     eulerLateRow.poly 43 =
       Polynomial.C (1 / 6) * (Polynomial.X ^ 2 * q + middleMomentPoly Q (11 / 4) 0) := by
   dsimp only
-  rw [eulerLateRow, MiddleIntRow.poly_scale,
-    MiddleIntRow.poly_add _ _ _ (by decide +kernel) (by decide +kernel), MiddleIntRow.poly_mulX2,
+  rw [eulerLateRow, PolyRow.poly_scale,
+    PolyRow.poly_add _ _ _ (by decide +kernel) (by decide +kernel), PolyRow.poly_mulX2,
     mass_row_poly, euler_eleven_poly]
   simp only [Int.cast_one, Int.cast_ofNat]
 

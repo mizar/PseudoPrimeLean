@@ -16,68 +16,68 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Four floor/residual certificates reuse the fixed Gaussian mass and width.
 Low and bridge use the existing prefix; middle and upper use the moment prefix. -/
-inductive GaussianTunedProfile
+inductive TunedRow
   | low
   | bridge
   | middle
   | upper
   deriving DecidableEq
 
-namespace GaussianTunedProfile
+namespace TunedRow
 
 /-- The root floor fixes the rational anchor used for tail estimates. -/
-noncomputable def floor : GaussianTunedProfile → ℝ
+noncomputable def floor : TunedRow → ℝ
   | .low => 91 / 10
   | .bridge => 93 / 10
   | .middle => 237 / 25
   | .upper => 979 / 100
 
 /-- The residual allowance is the constant term of the large-index budget. -/
-noncomputable def residual : GaussianTunedProfile → ℝ
+noncomputable def residual : TunedRow → ℝ
   | .low => 929 / 100
   | .bridge => 87 / 10
   | .middle => 1629 / 200
   | .upper => 65 / 8
 
 /-- The resolvent prefix lower bound is passed to the actual comparison. -/
-noncomputable def prefixValue : GaussianTunedProfile → ℝ
+noncomputable def prefixValue : TunedRow → ℝ
   | .low => 901 / 250
   | .bridge => 901 / 250
   | .middle => 722517 / 200000
   | .upper => 722517 / 200000
 
 /-- The combined large-index tail cap is valid above the profile floor. -/
-noncomputable def tail : GaussianTunedProfile → ℝ
+noncomputable def tail : TunedRow → ℝ
   | .low => 333 / 1000
   | .bridge => 317 / 1000
   | .middle => 303 / 1000
   | .upper => 282 / 1000
 
 /-- The combined scaled index-four tail cap is valid above the profile floor. -/
-noncomputable def fourTail : GaussianTunedProfile → ℝ
+noncomputable def fourTail : TunedRow → ℝ
   | .low => 458 / 1000
   | .bridge => 435 / 1000
   | .middle => 417 / 1000
   | .upper => 417 / 1000
 
 /-- The floored quadratic root at logarithmic scale L. -/
-noncomputable def root (f : GaussianTunedProfile) (L : ℝ) : ℝ :=
+noncomputable def root (f : TunedRow) (L : ℝ) : ℝ :=
   gaussianLowRoot f.floor f.residual L
 
 /-- The square of the floored root is the comparison radius. -/
-noncomputable def radius (f : GaussianTunedProfile) (L : ℝ) : ℝ :=
+noncomputable def radius (f : TunedRow) (L : ℝ) : ℝ :=
   f.root L ^ 2
 
 /-- Six fifths of the squared radius bounds a rejecting prime. -/
-noncomputable def bound (f : GaussianTunedProfile) (L : ℝ) : ℝ :=
+noncomputable def bound (f : TunedRow) (L : ℝ) : ℝ :=
   (6 / 5 : ℝ) * f.radius L ^ 2
 
 /-- Every profile has floor at least 9.1 and positive residual. -/
-theorem signs (f : GaussianTunedProfile) : (91 / 10 : ℝ) ≤ f.floor ∧ 0 < f.residual := by
+theorem signs (f : TunedRow) : (91 / 10 : ℝ) ≤ f.floor ∧ 0 < f.residual := by
   cases f <;> norm_num only [floor, residual, and_self]
 
 /-- The floored root satisfies its quadratic large-index budget for nonnegative L. -/
-theorem budget (f : GaussianTunedProfile) {L : ℝ} (hL : 0 ≤ L) :
+theorem budget (f : TunedRow) {L : ℝ} (hL : 0 ≤ L) :
     gaussianConductorCoeff * L + gaussianMRRefinedBeta * f.root L + f.residual ≤
       gaussianMRRefinedD * f.radius L := by
   have hu : (9 : ℝ) ≤ f.floor := by cases f <;> norm_num only [floor]
@@ -86,7 +86,7 @@ theorem budget (f : GaussianTunedProfile) {L : ℝ} (hL : 0 ≤ L) :
 
 /-- Each positive rational radius and scale certificate bounds the combined
 large-index tail above the profile floor, without increasing the floor. -/
-theorem tail_bound (f : GaussianTunedProfile) {s : ℝ} (hs : f.floor ≤ s) :
+theorem tail_bound (f : TunedRow) {s : ℝ} (hs : f.floor ≤ s) :
     (473 / 10 : ℝ) * ((s ^ 2) ^ 2) ^ (-9 / 16 : ℝ) + (512 / 27 : ℝ) / (s ^ 2) ^ 2 ≤ f.tail := by
   have hp : 0 ≤ s := by
     have hu : (0 : ℝ) ≤ f.floor := by cases f <;> norm_num only [floor]
@@ -108,7 +108,7 @@ theorem tail_bound (f : GaussianTunedProfile) {s : ℝ} (hs : f.floor ≤ s) :
 
 /-- Each scaled radius uses its own rational scale and tail cap, retaining
 width k/s and scale 7559/10000 in the index-four comparison. -/
-theorem four_tail_bound (f : GaussianTunedProfile) {s : ℝ} (hs : f.floor ≤ s) :
+theorem four_tail_bound (f : TunedRow) {s : ℝ} (hs : f.floor ≤ s) :
     (473 / 10 : ℝ) * (((7559 / 10000 : ℝ) * s ^ 2) ^ 2) ^ (-9 / 16 : ℝ) +
         (512 / 27 : ℝ) / ((7559 / 10000 : ℝ) * s ^ 2) ^ 2 ≤
       f.fourTail := by
@@ -132,16 +132,16 @@ theorem four_tail_bound (f : GaussianTunedProfile) {s : ℝ} (hs : f.floor ≤ s
         (by norm_num only) hm (by norm_num only) (by norm_num only) (by norm_num only [fourTail])
 
 /-- The floored profile root is at least its floor for every L. -/
-theorem root_floor (f : GaussianTunedProfile) (L : ℝ) : f.floor ≤ f.root L :=
+theorem root_floor (f : TunedRow) (L : ℝ) : f.floor ≤ f.root L :=
   le_max_left _ _
 
 /-- The positive floor makes the profile root positive for every L. -/
-theorem root_pos (f : GaussianTunedProfile) (L : ℝ) : 0 < f.root L := by
+theorem root_pos (f : TunedRow) (L : ℝ) : 0 < f.root L := by
   have hu : (0 : ℝ) < f.floor := by cases f <;> norm_num only [floor]
   exact hu.trans_le (le_max_left _ _)
 
 /-- Every profile cutoff is monotone on the whole real logarithmic scale. -/
-theorem bound_mono (f : GaussianTunedProfile) : Monotone f.bound := by
+theorem bound_mono (f : TunedRow) : Monotone f.bound := by
   intro L K hLK
   have hs := gaussianLow_root_mono (u := f.floor) (D := f.residual) hLK
   have hp : 0 ≤ f.root L := by
@@ -152,13 +152,12 @@ theorem bound_mono (f : GaussianTunedProfile) : Monotone f.bound := by
   exact mul_le_mul_of_nonneg_left hsq2 (by norm_num only : (0 : ℝ) ≤ 6 / 5)
 
 /-- Every radius is at least the square of 9.1. -/
-theorem radius_floor (f : GaussianTunedProfile) (L : ℝ) : (91 / 10 : ℝ) ^ 2 ≤ f.radius L := by
+theorem radius_floor (f : TunedRow) (L : ℝ) : (91 / 10 : ℝ) ^ 2 ≤ f.radius L := by
   have hs := f.signs.1.trans (f.root_floor L)
   exact (sq_le_sq₀ (by norm_num only : (0 : ℝ) ≤ 91 / 10) (le_trans (by norm_num only) hs)).mpr hs
 
 /-- For L at least 63 the budget forces radius greater than 5L/8. -/
-theorem radius_linear (f : GaussianTunedProfile) {L : ℝ} (hL : 63 ≤ L) :
-    (5 / 8 : ℝ) * L < f.radius L := by
+theorem radius_linear (f : TunedRow) {L : ℝ} (hL : 63 ≤ L) : (5 / 8 : ℝ) * L < f.radius L := by
   have hG := f.budget (by linarith only [hL] : (0 : ℝ) ≤ L)
   have hp := mul_pos gaussianMRRefined_coefficients.2 (f.root_pos L)
   have hcoef : 0 < gaussianConductorCoeff - (5 / 8 : ℝ) * gaussianMRRefinedD := by
@@ -170,7 +169,7 @@ theorem radius_linear (f : GaussianTunedProfile) {L : ℝ} (hL : 63 ≤ L) :
   nlinarith only [hG, hp, hD, hm, hd]
 
 /-- Every profile bounds the actual scaled index-four residual below 204/5. -/
-theorem four_error (f : GaussianTunedProfile) {L s : ℝ} {q : ℕ} (hs : f.floor ≤ s)
+theorem four_error (f : TunedRow) {L s : ℝ} {q : ℕ} (hs : f.floor ≤ s)
     (hG :
       gaussianConductorCoeff * L + gaussianMRRefinedBeta * s + f.residual ≤
         gaussianMRRefinedD * s ^ 2)
@@ -204,7 +203,7 @@ theorem four_error (f : GaussianTunedProfile) {L s : ℝ} {q : ℕ} (hs : f.floo
   · exact hq
 
 /-- The scaled index-four main quadratic exceeds 204/5 above every profile floor. -/
-theorem four_margin (f : GaussianTunedProfile) {s : ℝ} (hs : f.floor ≤ s) :
+theorem four_margin (f : TunedRow) {s : ℝ} (hs : f.floor ≤ s) :
     (204 / 5 : ℝ) <
       ((7559 / 10000 : ℝ) * (10971611 / 5000000) - 2 * gaussianMRRefinedD) * s ^ 2 -
           (4 * ((7559 / 10000 : ℝ) * (81470555 / 100000000) * (2 / 5) + 1 / (10 * (2 / 5))) -
@@ -231,7 +230,7 @@ theorem four_margin (f : GaussianTunedProfile) {s : ℝ} (hs : f.floor ≤ s) :
 
 /-- All four profiles have a strict fixed large-index residual cap. Low and
 bridge use the coarse pole; middle and upper use the signed inverse pair. -/
-theorem large_cap (f : GaussianTunedProfile) {L s : ℝ} {q : ℕ} (hs : f.floor ≤ s)
+theorem large_cap (f : TunedRow) {L s : ℝ} {q : ℕ} (hs : f.floor ≤ s)
     (hG :
       gaussianConductorCoeff * L + gaussianMRRefinedBeta * s + f.residual ≤
         gaussianMRRefinedD * s ^ 2)
@@ -297,16 +296,15 @@ theorem large_cap (f : GaussianTunedProfile) {L s : ℝ} {q : ℕ} (hs : f.floor
         gaussianMRRefinedBeta, gaussianMRRefinedMass, gaussianMRRefinedWidth,
         gaussianConductorCoeff, gaussian6FifthsIndex, gaussian6FifthsEndpoint]
 
-end GaussianTunedProfile
+end TunedRow
 
 /-- The final Gaussian family is the minimum of all four certified cutoffs. -/
 noncomputable def gaussianTunedFamily (L : ℝ) : ℝ :=
-  min (GaussianTunedProfile.low.bound L)
-    (min (GaussianTunedProfile.bridge.bound L)
-      (min (GaussianTunedProfile.middle.bound L) (GaussianTunedProfile.upper.bound L)))
+  min (TunedRow.low.bound L)
+    (min (TunedRow.bridge.bound L) (min (TunedRow.middle.bound L) (TunedRow.upper.bound L)))
 
 /-- The two-profile early family uses only the existing 1000-term prefix. -/
 noncomputable def gaussianTunedEarlyFamily (L : ℝ) : ℝ :=
-  min (GaussianTunedProfile.low.bound L) (GaussianTunedProfile.bridge.bound L)
+  min (TunedRow.low.bound L) (TunedRow.bridge.bound L)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -204,23 +204,19 @@ private def k186GammaDen : ℕ :=
 
 /-- Rescaling the denominator and all numerators by the same nonzero factor
 preserves the polynomial. -/
-private theorem poly_eq_of_rescale (r s : MiddleIntRow) (N : ℕ) (f : ℤ) (hf : f ≠ 0)
+private theorem poly_eq_of_rescale (r s : PolyRow) (N : ℕ) (f : ℤ) (hf : f ≠ 0)
     (hd : s.den = r.den * f) (hn : s.nums = r.nums.map (fun z ↦ z * f)) : s.poly N = r.poly N := by
-  apply AddMonoidAlgebra.ext
-  apply Finsupp.ext
-  intro i
-  by_cases hi : i ≤ N
-  · have hnum : s.num i = r.num i * f := by
-      simp only [MiddleIntRow.num, hn, Array.getElem?_map]
-      cases r.nums[i]? <;>
-        simp only [Option.map_none, Option.map_some, Option.getD_none, Option.getD_some, zero_mul]
-    rw [s.poly_coeff hi, r.poly_coeff hi, hnum, hd]
-    simp only [Int.cast_mul, mul_div_mul_right _ _ (Int.cast_ne_zero.mpr hf : (f : ℚ) ≠ 0)]
-  · have hlt := Nat.succ_le_of_lt (Nat.lt_of_not_ge hi)
-    simp only [MiddleIntRow.poly, Polynomial.ofFn_coeff_eq_zero_of_ge _ hlt]
+  apply s.poly_eq_of_coeff (r.poly_degree_le N)
+  intro i hi
+  have hnum : s.num i = r.num i * f := by
+    simp only [PolyRow.num, hn, Array.getElem?_map]
+    cases r.nums[i]? <;>
+      simp only [Option.map_none, Option.map_some, Option.getD_none, Option.getD_some, zero_mul]
+  rw [r.poly_coeff hi, hnum, hd]
+  simp only [Int.cast_mul, mul_div_mul_right _ _ (Int.cast_ne_zero.mpr hf : (f : ℚ) ≠ 0)]
 
 /-- The stored base row at the scale used by downstream K186 certificates. -/
-private def k186BaseRow : MiddleIntRow :=
+private def k186BaseRow : PolyRow :=
   ⟨k186GammaDen, k186GridBase⟩
 
 /-- The factor from the stored scale to the generated profile scale. -/

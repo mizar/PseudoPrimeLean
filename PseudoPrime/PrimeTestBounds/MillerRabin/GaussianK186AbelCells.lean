@@ -66,8 +66,8 @@ public theorem abel_abs_cell_le (P : Polynomial ℝ) {s l u E : ℝ} (hs : 0 ≤
 
 /-- For integer endpoints the midpoint row uses denominator two.
 The verification reduces to the sum of absolute integer numerators. -/
-public theorem abel_int_cell_le (row : MiddleIntRow) (N : ℕ) {l u : ℤ} (hd : 0 < row.den)
-    (hlu : l < u) {s E : ℝ} (hs : 0 ≤ s) (hE : Real.exp (-s * (l : ℝ)) ≤ E) :
+public theorem abel_int_cell_le (row : PolyRow) (N : ℕ) {l u : ℤ} (hd : 0 < row.den) (hlu : l < u)
+    {s E : ℝ} (hs : 0 ≤ s) (hE : Real.exp (-s * (l : ℝ)) ≤ E) :
     let P := (row.poly N).map (Rat.castHom ℝ)
     let A := row.affine N (l + u) (u - l) 2
     (∫ t in (l : ℝ)..(u : ℝ), Real.exp (-s * t) * |P.eval t|) ≤
@@ -118,7 +118,7 @@ private theorem exp_neg_le_rational_pow {v : ℝ} {e : ℕ} (he : (e : ℝ) ≤ 
 
 /-- Cross-multiplication of the integer cell inequality supplies a genuine
 integral cap with no rational coefficient calculation in the receiver. -/
-public theorem abel_int_cell_of_check (row : MiddleIntRow) (N : ℕ) {l u cap : ℤ} {e : ℕ} {s : ℝ}
+public theorem abel_int_cell_of_check (row : PolyRow) (N : ℕ) {l u cap : ℤ} {e : ℕ} {s : ℝ}
     (hd : 0 < row.den) (hlu : l < u) (hs : 0 ≤ s) (he : (e : ℝ) ≤ s * (l : ℝ))
     (hc :
       let A := row.affine N (l + u) (u - l) 2

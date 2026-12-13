@@ -31,7 +31,7 @@ private theorem decay_deriv_translate (P : Polynomial ℝ) (r o : ℝ) :
 
 /-- A row representing a translated profile bounds the global second decay
 derivative by one integer curvature cap at the right endpoint. -/
-public theorem middle_row_curvature_le (A : MiddleIntRow) (N : ℕ) (rn rd p d : ℤ) (hA : 0 < A.den)
+public theorem middle_row_curvature_le (A : PolyRow) (N : ℕ) (rn rd p d : ℤ) (hA : 0 < A.den)
     (hrd : 0 < rd) (hp : 0 ≤ p) (hd : 0 < d) {P : Polynomial ℝ} {o t : ℝ} (ht : 0 ≤ t)
     (htu : t ≤ (p : ℝ) / d)
     (he : ∀ u : ℝ, ((A.poly N).map (Rat.castHom ℝ)).eval u = P.eval (u + o)) :
@@ -48,12 +48,12 @@ public theorem middle_row_curvature_le (A : MiddleIntRow) (N : ℕ) (rn rd p d :
 
 /-- Rational upper bound for the absolute second decay derivative on a cell. -/
 @[expose]
-public def middleCurvUpper (A : MiddleIntRow) (N : ℕ) (rn rd u v : ℤ) : ℚ :=
+public def middleCurvUpper (A : PolyRow) (N : ℕ) (rn rd u v : ℤ) : ℚ :=
   ((A.curvCap N rn rd u v : ℤ) : ℚ) / A.den
 
 /-- A curvature cap and a grid value at the left endpoint bound the signed
 curvature of one exponentially decaying profile. -/
-public theorem middle_row_decay_curv_le (A : MiddleIntRow) (N : ℕ) (rn rd u v : ℤ) (j : ℕ)
+public theorem middle_row_decay_curv_le (A : PolyRow) (N : ℕ) (rn rd u v : ℤ) (j : ℕ)
     (hA : 0 < A.den) (hrn : 0 ≤ rn) (hrd : 0 < rd) (hu : 0 ≤ u) (hv : 0 < v) {P : Polynomial ℝ}
     {o t l : ℝ} (ht : 0 ≤ t) (htu : t ≤ (u : ℝ) / v) (hlo : l ≤ t + o)
     (hj : (j : ℝ) / 80 = ((rn : ℝ) / rd) * l) (hden : 0 < middleTailExpDen j)

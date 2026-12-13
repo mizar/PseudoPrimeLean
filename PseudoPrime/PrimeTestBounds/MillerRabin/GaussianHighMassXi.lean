@@ -149,7 +149,7 @@ public theorem high_gaussian_even_mass_gamma (K : HighGaussianKernel) {q : ℕ}
   have hg : χ.gammaFactor = (1 : DirichletCharacter ℂ 1).gammaFactor := by
     funext z
     rw [he.gammaFactor_def,
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def]
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def]
   rw [hg]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

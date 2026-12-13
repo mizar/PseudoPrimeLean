@@ -51,7 +51,7 @@ theorem gaussianLowBound_lt_residual {u D E L : ℝ} (hu : 0 ≤ u) (hDE : D < E
 
 /-- Above scale 100 the old low root exceeds its floor, so the tuned residual improves it. -/
 theorem gaussianTunedLow_lt_low {L : ℝ} (hL : 100 ≤ L) :
-    GaussianTunedProfile.low.bound L < GaussianLowProfile.low.bound L := by
+    TunedRow.low.bound L < LowRow.low.bound L := by
   have h0 : (0 : ℝ) ≤ L := by linarith only [hL]
   have hswitch : gaussianLowSwitch (91 / 10) (93 / 10) < (100 : ℝ) := by
     norm_num only [gaussianLowSwitch, gaussianMRRefinedD, gaussianMRRefinedBeta,
@@ -72,7 +72,7 @@ theorem gaussianTunedLow_lt_low {L : ℝ} (hL : 100 ≤ L) :
     gaussianLowBound_lt_residual (by norm_num only : (0 : ℝ) ≤ 91 / 10)
       (by norm_num only : (929 / 100 : ℝ) < 93 / 10)
       (by
-        norm_num only [gaussianConductorCoeff, GaussianTunedProfile.residual]
+        norm_num only [gaussianConductorCoeff, TunedRow.residual]
         linarith only [h0])
       (hraw.trans_le (le_max_right _ _))
 
@@ -80,41 +80,57 @@ theorem gaussianTunedLow_lt_low {L : ℝ} (hL : 100 ≤ L) :
 theorem gaussianTunedFamily_mono : Monotone gaussianTunedFamily := by
   intro L K hLK
   exact
-    min_le_min (GaussianTunedProfile.low.bound_mono hLK)
-      (min_le_min (GaussianTunedProfile.bridge.bound_mono hLK)
-        (min_le_min (GaussianTunedProfile.middle.bound_mono hLK)
-          (GaussianTunedProfile.upper.bound_mono hLK)))
+    min_le_min (TunedRow.low.bound_mono hLK)
+      (min_le_min (TunedRow.bridge.bound_mono hLK)
+        (min_le_min (TunedRow.middle.bound_mono hLK) (TunedRow.upper.bound_mono hLK)))
 
 /-- The new middle profile lowers both the floor and residual of the current middle. -/
 theorem gaussianTunedMiddle_lt_middle {L : ℝ} (hL : 0 ≤ L) :
-    GaussianTunedProfile.middle.bound L < GaussianLowProfile.middle.bound L := by
+    TunedRow.middle.bound L < LowRow.middle.bound L := by
   exact
     gaussianLowBound_lt_params (by norm_num only : (0 : ℝ) ≤ 237 / 25)
       (by norm_num only : (0 : ℝ) ≤ 19 / 2) (by norm_num only : (237 / 25 : ℝ) < 19 / 2)
       (by norm_num only : (1629 / 200 : ℝ) < 163 / 20)
       (by
-        norm_num only [gaussianConductorCoeff, GaussianTunedProfile.residual]
+        norm_num only [gaussianConductorCoeff, TunedRow.residual]
         linarith only [hL])
 
 /-- The new upper profile lowers both the floor and residual of the current upper. -/
 theorem gaussianTunedUpper_lt_upper {L : ℝ} (hL : 0 ≤ L) :
-    GaussianTunedProfile.upper.bound L < GaussianLowProfile.upper.bound L := by
+    TunedRow.upper.bound L < LowRow.upper.bound L := by
   exact
     gaussianLowBound_lt_params (by norm_num only : (0 : ℝ) ≤ 979 / 100)
       (by norm_num only : (0 : ℝ) ≤ 49 / 5) (by norm_num only : (979 / 100 : ℝ) < 49 / 5)
       (by norm_num only : (65 / 8 : ℝ) < 813 / 100)
       (by
-        norm_num only [gaussianConductorCoeff, GaussianTunedProfile.residual]
+        norm_num only [gaussianConductorCoeff, TunedRow.residual]
         linarith only [hL])
 
 /-- The family is no larger than any one of its four certified components. -/
-theorem gaussianTunedFamily_le (f : GaussianTunedProfile) (L : ℝ) :
-    gaussianTunedFamily L ≤ f.bound L := by
+theorem gaussianTunedFamily_le (f : TunedRow) (L : ℝ) : gaussianTunedFamily L ≤ f.bound L := by
   cases f
   · exact min_le_left _ _
   · exact (min_le_right _ _).trans (min_le_left _ _)
   · exact (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
   · exact (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+
+/-- For nonnegative log scale, tuning weakly improves the three original cutoffs.
+The low floors coincide, so monotonicity in the residual suffices even before the
+first switch. The other two comparisons are strict. This covers the guard at 63. -/
+theorem gaussianTunedFamily_le_lowFamily {L : ℝ} (hL : 0 ≤ L) :
+    gaussianTunedFamily L ≤ gaussianLowFamily L := by
+  have hr : TunedRow.low.root L ≤ LowRow.low.root L :=
+    max_le_max (le_refl (91 / 10 : ℝ))
+      (Analysis.gaussianBudgetRoot_mono gaussianMRRefined_coefficients.1
+        (add_le_add_right (by norm_num only : (929 / 100 : ℝ) ≤ 93 / 10) _))
+  have hs := (sq_le_sq₀ (TunedRow.low.root_pos L).le (LowRow.low.root_pos L).le).mpr hr
+  have hb : TunedRow.low.bound L ≤ LowRow.low.bound L :=
+    mul_le_mul_of_nonneg_left ((sq_le_sq₀ (sq_nonneg _) (sq_nonneg _)).mpr hs)
+      (by norm_num only : (0 : ℝ) ≤ 6 / 5)
+  exact
+    le_min ((gaussianTunedFamily_le .low L).trans hb)
+      (le_min ((gaussianTunedFamily_le .middle L).trans (gaussianTunedMiddle_lt_middle hL).le)
+        ((gaussianTunedFamily_le .upper L).trans (gaussianTunedUpper_lt_upper hL).le))
 
 /-- On the entire half-line from scale 100, each current Gaussian candidate has a
 strictly better corresponding tuned candidate. Taking the minimum preserves strictness. -/

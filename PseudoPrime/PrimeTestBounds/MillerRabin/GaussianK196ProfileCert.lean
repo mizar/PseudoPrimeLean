@@ -19,7 +19,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighProfileGrid
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The shifted physical row certifies the same signs as the original rational checker. -/
-private theorem high_profile_check_of_row (K : HighGaussianKernel) (a : ℤ) (r : MiddleIntRow)
+private theorem high_profile_check_of_row (K : HighGaussianKernel) (a : ℤ) (r : PolyRow)
     (hD : 0 < r.den)
     (hp : r.poly (2 * K.degree + 3) = K.ratProfile.comp (Polynomial.X + Polynomial.C (a : ℚ)))
     (h : ∀ i ≤ 2 * K.degree + 3, 0 ≤ r.num i) : highIntProfileSignCheck K a = true := by
@@ -34,20 +34,19 @@ private theorem high_profile_check_of_row (K : HighGaussianKernel) (a : ℤ) (r 
     mul_nonneg (Nat.cast_nonneg _) (div_nonneg (Int.cast_nonneg (h i hi')) (Int.cast_pos.mpr hD).le)
 
 /-- Generate the integer profile and shift it using Horner substitution. -/
-private def integerShift (K : HighGaussianKernel) (a : ℤ) : MiddleIntRow :=
+private def integerShift (K : HighGaussianKernel) (a : ℤ) : PolyRow :=
   let row := highProfileIntRow K
   ⟨row.den, gaussianFastAffineRatio (2 * K.degree + 3) a 1 1 row.num⟩
 
 /-- The Horner shift agrees with the usual integer affine transform. -/
 private theorem integer_shift_eq (K : HighGaussianKernel) (a : ℤ) :
     integerShift K a = (highProfileIntRow K).shift (2 * K.degree + 3) a 1 := by
-  simp only [integerShift, MiddleIntRow.shift, MiddleIntRow.affine, gaussian_fast_ratio_eq, one_pow,
-    mul_one]
+  simp only [integerShift, PolyRow.shift, PolyRow.affine, gaussian_fast_ratio_eq, one_pow, mul_one]
 
 /-- The shifted row has one entry for each coefficient through the physical degree. -/
 private theorem integer_shift_size (K : HighGaussianKernel) (a : ℤ) :
     (integerShift K a).nums.size = 2 * K.degree + 4 := by
-  simp only [integer_shift_eq, MiddleIntRow.shift, MiddleIntRow.affine, gaussianAffineRatioRow,
+  simp only [integer_shift_eq, PolyRow.shift, PolyRow.affine, gaussianAffineRatioRow,
     gaussianAffineIntRow, Array.size_ofFn]
 
 /-- Nonnegative coefficients of the generated row certify the original profile check. -/
@@ -65,7 +64,7 @@ private theorem integer_shift_check (K : HighGaussianKernel) (a : ℤ)
       rw [integer_shift_size]
       exact Nat.lt_succ_of_le hi
     have hn := of_decide_eq_true (Array.all_eq_true.mp h i hlt)
-    simpa only [MiddleIntRow.num, Array.getElem?_eq_getElem hlt, Option.getD_some] using hn
+    simpa only [PolyRow.num, Array.getElem?_eq_getElem hlt, Option.getD_some] using hn
 
 /-- The K196 profile has nonnegative shifted coefficients at the H28 boundary 80. -/
 public theorem k196_profile_grid_check : highIntProfileSignCheck .k196 80 = true := by

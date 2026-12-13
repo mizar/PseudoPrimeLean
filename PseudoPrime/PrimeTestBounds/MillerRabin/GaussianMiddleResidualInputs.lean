@@ -14,8 +14,8 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- A forward moment computed from a profile that has already been shifted
 represents the unshifted moment evaluated in the same translated coordinates. -/
-public theorem middle_shifted_moment_poly (B S : MiddleIntRow) (N : ℕ) (n d : ℤ) (z : ℚ)
-    (hS : S.den ≠ 0) (hn : n ≠ 0) (hd : d ≠ 0) (hs : S.nums.size ≤ N + 1)
+public theorem middle_shifted_moment_poly (B S : PolyRow) (N : ℕ) (n d : ℤ) (z : ℚ) (hS : S.den ≠ 0)
+    (hn : n ≠ 0) (hd : d ≠ 0) (hs : S.nums.size ≤ N + 1)
     (he : S.poly N = (B.poly N).comp (Polynomial.X + Polynomial.C z)) :
     (S.moment N n d).poly N =
       (middleMomentPoly (B.poly N) ((n : ℚ) / d) 0).comp (Polynomial.X + Polynomial.C z) := by
@@ -25,22 +25,22 @@ public theorem middle_shifted_moment_poly (B S : MiddleIntRow) (N : ℕ) (n d : 
 
 /-- Build the source of the reflected moment after the common shift. -/
 @[expose]
-public def middleReflectionSource (N : ℕ) (σ : ℚ) (S : MiddleIntRow) : MiddleIntRow :=
+public def middleReflectionSource (N : ℕ) (σ : ℚ) (S : PolyRow) : PolyRow :=
   (S.scaleRat σ).add N (S.deriv N)
 
 /-- The reflected source is the shifted profile multiplied by the Euler
 exponent, plus its derivative. -/
-public theorem middle_reflection_source_poly (N : ℕ) (σ : ℚ) (S : MiddleIntRow) (hS : 0 < S.den)
+public theorem middle_reflection_source_poly (N : ℕ) (σ : ℚ) (S : PolyRow) (hS : 0 < S.den)
     (hs : S.nums.size ≤ N + 1) :
     (middleReflectionSource N σ S).poly N = Polynomial.C σ * S.poly N + (S.poly N).derivative := by
   have hd : (S.deriv N).den ≠ 0 := hS.ne'
-  rw [middleReflectionSource, MiddleIntRow.poly_add _ _ _ (S.scaleRat_pos hS σ).ne' hd,
-    MiddleIntRow.poly_scaleRat, MiddleIntRow.poly_deriv,
+  rw [middleReflectionSource, PolyRow.poly_add _ _ _ (S.scaleRat_pos hS σ).ne' hd,
+    PolyRow.poly_scaleRat, PolyRow.poly_deriv,
     S.poly_eq_of_size_le (hs.trans (Nat.le_succ (N + 1))) hs]
 
 /-- Compute the reflected moment directly from the shifted source. The
 offset (z) includes both the pole shift and the numerical coordinate origin. -/
-public theorem middle_shifted_reflection_poly (B S : MiddleIntRow) (N : ℕ) (n d : ℤ) (z : ℚ)
+public theorem middle_shifted_reflection_poly (B S : PolyRow) (N : ℕ) (n d : ℤ) (z : ℚ)
     (hS : 0 < S.den) (hn : n ≠ 0) (hd : d ≠ 0) (hs : S.nums.size ≤ N + 1)
     (he : S.poly N = (B.poly N).comp (Polynomial.X + Polynomial.C z)) :
     let σ := ((n : ℚ) / d) + 1
@@ -48,9 +48,9 @@ public theorem middle_shifted_reflection_poly (B S : MiddleIntRow) (N : ℕ) (n 
   intro σ
   have hden : 0 < (middleReflectionSource N σ S).den := mul_pos (S.scaleRat_pos hS σ) hS
   have hsize : (middleReflectionSource N σ S).nums.size ≤ N + 1 := by
-    simp only [middleReflectionSource, MiddleIntRow.add, Array.size_ofFn, le_refl]
-  rw [MiddleIntRow.poly_moment _ _ _ _ hden.ne' hn hsize, middle_reflection_source_poly N σ S hS hs,
-    he, middleReflectionPoly]
+    simp only [middleReflectionSource, PolyRow.add, Array.size_ofFn, le_refl]
+  rw [PolyRow.poly_moment _ _ _ _ hden.ne' hn hsize, middle_reflection_source_poly N σ S hS hs, he,
+    middleReflectionPoly]
   have hr : σ - 1 = (n : ℚ) / d := add_sub_cancel_right _ _
   rw [hr,
     middle_moment_translate (Polynomial.C σ * B.poly N + (B.poly N).derivative)
@@ -63,16 +63,15 @@ public theorem middle_shifted_reflection_poly (B S : MiddleIntRow) (N : ℕ) (n 
 /-- Construct both residual rows from one shifted physical profile.
 The integer rates are `n / d` for the forward moment and `m / d` for reflection. -/
 @[expose]
-public def middleInputRows (B : MiddleIntRow) (N o : ℕ) (n m d : ℤ) (p : ℚ) :
-    MiddleIntRow × MiddleIntRow :=
+public def middleInputRows (B : PolyRow) (N o : ℕ) (n m d : ℤ) (p : ℚ) : PolyRow × PolyRow :=
   let S := B.shift N (2 * (o : ℤ) + 7) 2
   let M := S.moment N n d
   let R := (middleReflectionSource N ((m : ℚ) / d + 1) S).moment N m d
   (middleEulerCostRow N ((m : ℚ) / d + 1 / 2) p S M R, middleConductorCostRow p S)
 
 /-- Both residual rows have positive common denominators at positive rates. -/
-public theorem middle_input_rows_pos (B : MiddleIntRow) (N o : ℕ) (n m d : ℤ) (p : ℚ)
-    (hB : 0 < B.den) (hn : 0 < n) (hm : 0 < m) :
+public theorem middle_input_rows_pos (B : PolyRow) (N o : ℕ) (n m d : ℤ) (p : ℚ) (hB : 0 < B.den)
+    (hn : 0 < n) (hm : 0 < m) :
     0 < (middleInputRows B N o n m d p).1.den ∧ 0 < (middleInputRows B N o n m d p).2.den := by
   let S := B.shift N (2 * (o : ℤ) + 7) 2
   have hS : 0 < S.den := mul_pos hB (pow_pos (by decide : (0 : ℤ) < 2) _)
@@ -91,8 +90,8 @@ private theorem middle_reflection_translate (P : Polynomial ℝ) (σ b o : ℝ) 
 
 /-- Evaluate both computed rows as the analytic rational profiles at the
 global coordinate. No coefficient identity is checked anew at an endpoint. -/
-public theorem middle_input_rows_eval (B : MiddleIntRow) (N o : ℕ) (n m d : ℤ) (p : ℚ)
-    (hB : 0 < B.den) (hn : 0 < n) (hm : 0 < m) (hd : d ≠ 0) (t : ℝ) :
+public theorem middle_input_rows_eval (B : PolyRow) (N o : ℕ) (n m d : ℤ) (p : ℚ) (hB : 0 < B.den)
+    (hn : 0 < n) (hm : 0 < m) (hd : d ≠ 0) (t : ℝ) :
     let P := (B.poly N).map (Rat.castHom ℝ)
     let Q := (middleMomentPoly (B.poly N) ((n : ℚ) / d) 0).map (Rat.castHom ℝ)
     let a := ((m : ℚ) / d + 1 / 2 : ℚ)
@@ -117,8 +116,8 @@ public theorem middle_input_rows_eval (B : MiddleIntRow) (N o : ℕ) (n m d : �
   have hM : 0 < M.den := mul_pos hS (pow_pos hn _)
   have hR : 0 < R.den := mul_pos (mul_pos (S.scaleRat_pos hS _) hS) (pow_pos hm _)
   have hs : S.nums.size ≤ N + 1 := by
-    simp only [S, MiddleIntRow.shift, MiddleIntRow.affine, gaussianAffineRatioRow,
-      gaussianAffineIntRow, Array.size_ofFn, le_refl]
+    simp only [S, PolyRow.shift, PolyRow.affine, gaussianAffineRatioRow, gaussianAffineIntRow,
+      Array.size_ofFn, le_refl]
   have he : S.poly N = (B.poly N).comp (Polynomial.X + Polynomial.C z) :=
     B.poly_shift N w 2 hB.ne' (by decide)
   have eB :
@@ -141,7 +140,7 @@ public theorem middle_input_rows_eval (B : MiddleIntRow) (N o : ℕ) (n m d : �
 
 /-- A shared row evaluated at the local rational offset supplies the
 upper polynomial value needed by an endpoint certificate. -/
-public theorem middle_input_endpoint_le (A : MiddleIntRow) (N : ℕ) (u v : ℤ) (hd : 0 < A.den)
+public theorem middle_input_endpoint_le (A : PolyRow) (N : ℕ) (u v : ℤ) (hd : 0 < A.den)
     (hv : 0 < v) {o : ℝ} {P : Polynomial ℝ}
     (he : ((A.poly N).map (Rat.castHom ℝ)).eval ((u : ℝ) / v) = P.eval ((u : ℝ) / v + o)) :
     P.eval ((u : ℝ) / v + o) ≤ ((A.evalInterval N u v).upper : ℝ) / A.den := by

@@ -19,7 +19,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 set_option linter.style.longLine false in
 /-- One integer row for the sum of the two profile endpoint losses. -/
-private def endpointRow : MiddleIntRow :=
+private def endpointRow : PolyRow :=
   ⟨9420117191571401219961745887372874872247320306683487889892411783697240283402386798602877047314176874206664819207175097571523383165974834638207777552315736706740966563663614218422312814260506336914128588031940423491322050393472061378665088161551044325796634744936529011202290057161422180755506389319680000000000000000000,
     #[1726203278173203903656673410043714487322374696865767274216499353426814680585929109018426907040996614050703790014686637304248112245985073009971761125241228842592957450833254543169810623765486235816067833239464886958424623615191322212633359093343300254079558927152901447555700768900763004091358235618086748160000000000000000000,
       3883958178290274623894088090366761645928167597438185826358033474501430049844716713552328883550653466616743289866023769727412694930460920608206685030972754765146701163083515050321956744129391223863196841673240181724216118624250803145394921709766513536499683414419069754112464579604899339622077961262711439360000000000000000000,
@@ -108,7 +108,7 @@ private def endpointRow : MiddleIntRow :=
 
 /-- Recombine the existing two Laplace moment certificates through integer
 scaling, differentiation, and addition before checking the common cache. -/
-private def endpointComputed : MiddleIntRow :=
+private def endpointComputed : PolyRow :=
   (((finiteMomentRow.scale 13 4).add 83 (finiteMomentRow.deriv 82)).scale 6 1).add 83
     (forwardMomentRow.scale 3 1)
 
@@ -128,14 +128,14 @@ private theorem endpoint_row_poly :
             middleMomentPoly B.derivative (9 / 4) 0) +
         Polynomial.C 3 * middleMomentPoly B (13 / 4) 0 := by
   dsimp only
-  rw [MiddleIntRow.poly_eq_of_matches (s := endpointComputed) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)]
+  rw [PolyRow.poly_eq_of_matches (s := endpointComputed) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)]
   have hd : ((finiteMomentRow.deriv 82).poly 83) = ((finiteMomentRow.deriv 82).poly 82) :=
     (finiteMomentRow.deriv 82).poly_eq_of_size_le (by decide +kernel) (by decide +kernel)
   unfold endpointComputed
-  rw [MiddleIntRow.poly_add _ _ _ (by decide +kernel) (by decide +kernel), MiddleIntRow.poly_scale,
-    MiddleIntRow.poly_scale, MiddleIntRow.poly_add _ _ _ (by decide +kernel) (by decide +kernel),
-    MiddleIntRow.poly_scale, hd, MiddleIntRow.poly_deriv, finite_moment_poly, forward_moment_poly,
+  rw [PolyRow.poly_add _ _ _ (by decide +kernel) (by decide +kernel), PolyRow.poly_scale,
+    PolyRow.poly_scale, PolyRow.poly_add _ _ _ (by decide +kernel) (by decide +kernel),
+    PolyRow.poly_scale, hd, PolyRow.poly_deriv, finite_moment_poly, forward_moment_poly,
     moment_deriv _ (by decide +kernel)]
   norm_num only [Int.cast_ofNat, Int.cast_one, div_one, HighGaussianKernel.pole]
 

@@ -21,7 +21,7 @@ private def abelNumerator (i : ℕ) : ℤ :=
     16 * (i + 1) * (i + 2) * baseRow.num (i + 2)
 
 /-- Cache the 84 integer numerators of the second Abel derivative. -/
-private def abelRow : MiddleIntRow :=
+private def abelRow : PolyRow :=
   ⟨16 * baseRow.den, Array.ofFn (fun i : Fin 84 ↦ abelNumerator i.val)⟩
 
 /-- The rational polynomial represented by the K186 Abel derivative row. -/
@@ -35,7 +35,7 @@ public theorem k186_abel_rat_eq :
       Polynomial.C ((9 / 4 : ℚ) ^ 2) * B - Polynomial.C (2 * (9 / 4 : ℚ)) * B.derivative +
         B.derivative.derivative := by
   have h :=
-    MiddleIntRow.poly_of_secondMatches (N := 83) (a := 9) (b := 4) (p := baseRow) (q := abelRow)
+    PolyRow.poly_of_secondMatches (N := 83) (a := 9) (b := 4) (p := baseRow) (q := abelRow)
       (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
       (by
         simp only [abelRow, Array.size_ofFn]; decide)

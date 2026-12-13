@@ -257,7 +257,7 @@ theorem gaussianLowFamily_lt_pointwise {L : ℝ} (hL : 100 ≤ L) :
 /-- The old middle profile has root below ten through L=126. Its floor is
 9.5 and the raw quadratic budget is strictly positive at ten and L=126. -/
 theorem gaussianLowMiddleOld_lt12000 {L : ℝ} (hL : 0 ≤ L) (hU : L ≤ 126) :
-    GaussianLowProfile.middleOld.bound L < (12000 : ℝ) := by
+    LowRow.middleOld.bound L < (12000 : ℝ) := by
   have hC : 0 ≤ gaussianConductorCoeff * L + 204 / 25 := by
     norm_num only [gaussianConductorCoeff]
     linarith only [hL]
@@ -273,12 +273,11 @@ theorem gaussianLowMiddleOld_lt12000 {L : ℝ} (hL : 0 ≤ L) (hU : L ≤ 126) :
   have hraw :=
     lowGaussian_root_lt gaussianMRRefined_coefficients.1 gaussianMRRefined_coefficients.2 hC hcoef
       hbudget
-  have hroot : GaussianLowProfile.middleOld.root L < (10 : ℝ) :=
-    max_lt (by norm_num only [GaussianLowProfile.floor]) hraw
-  have hp := GaussianLowProfile.root_pos .middleOld L
+  have hroot : LowRow.middleOld.root L < (10 : ℝ) := max_lt (by norm_num only [LowRow.floor]) hraw
+  have hp := LowRow.root_pos .middleOld L
   have hs := (sq_lt_sq₀ hp.le (by norm_num only : (0 : ℝ) ≤ 10)).mpr hroot
   have hs' := (sq_lt_sq₀ (sq_nonneg _) (by norm_num only : (0 : ℝ) ≤ 10 ^ 2)).mpr hs
-  change (6 / 5 : ℝ) * (GaussianLowProfile.middleOld.root L ^ 2) ^ 2 < 12000
+  change (6 / 5 : ℝ) * (LowRow.middleOld.root L ^ 2) ^ 2 < 12000
   nlinarith only [hs']
 
 /-- Through L=126 the old-prefix family lies below the current 12000 floor.
@@ -291,14 +290,14 @@ theorem gaussianLowOldFamily_lt12000 {L : ℝ} (hL : 100 ≤ L) (hU : L ≤ 126)
     have hw : 0 ≤ (13 / 20 : ℝ) * L + 99 / 5 := by linarith only [hL]
     have hc : (6 / 5 : ℝ) * ((13 / 20 : ℝ) * L + 99 / 5) ^ 2 < 12000 := by nlinarith only [h123, hL]
     exact (gaussianLowOldFamily_le_low L).trans_lt (ha.trans hc)
-  · have hm : gaussianLowOldFamily L ≤ GaussianLowProfile.middleOld.bound L :=
+  · have hm : gaussianLowOldFamily L ≤ LowRow.middleOld.bound L :=
       (min_le_right _ _).trans (min_le_left _ _)
     exact hm.trans_lt (gaussianLowMiddleOld_lt12000 (by linarith only [hL]) hU)
 
 /-- The fine upper profile strictly improves the current recovered Gaussian
 at every nonnegative scale: both its floor and its raw residual are smaller. -/
 theorem gaussianLowUpper_lt_recovered {L : ℝ} (hL : 0 ≤ L) :
-    GaussianLowProfile.upper.bound L < gaussianRecoveredBound L := by
+    LowRow.upper.bound L < gaussianRecoveredBound L := by
   have hC : 0 ≤ gaussianConductorCoeff * L + 813 / 100 := by
     norm_num only [gaussianConductorCoeff]
     linarith only [hL]
@@ -314,16 +313,15 @@ theorem gaussianLowUpper_lt_recovered {L : ℝ} (hL : 0 ≤ L) :
         (gaussianConductorCoeff * L + 813 / 100) <
       gaussianRecoveredRoot L :=
     hraw.trans_le (le_max_right _ _)
-  have hr : GaussianLowProfile.upper.root L < gaussianRecoveredRoot L := max_lt hfloor hraw'
-  have hs :=
-    (sq_lt_sq₀ (GaussianLowProfile.root_pos .upper L).le (gaussianRecovered_root_pos L).le).mpr hr
+  have hr : LowRow.upper.root L < gaussianRecoveredRoot L := max_lt hfloor hraw'
+  have hs := (sq_lt_sq₀ (LowRow.root_pos .upper L).le (gaussianRecovered_root_pos L).le).mpr hr
   have hs' := (sq_lt_sq₀ (sq_nonneg _) (sq_nonneg _)).mpr hs
   exact mul_lt_mul_of_pos_left hs' (by norm_num only : (0 : ℝ) < 6 / 5)
 
 /-- Through L=235 the fine upper profile remains below 35000. A rational
 root test at 653/50 controls its raw root and its smaller floor. -/
 theorem gaussianLowUpper_lt35000 {L : ℝ} (hL : 0 ≤ L) (hU : L ≤ 235) :
-    GaussianLowProfile.upper.bound L < (35000 : ℝ) := by
+    LowRow.upper.bound L < (35000 : ℝ) := by
   have hC : 0 ≤ gaussianConductorCoeff * L + 813 / 100 := by
     norm_num only [gaussianConductorCoeff]
     linarith only [hL]
@@ -339,12 +337,11 @@ theorem gaussianLowUpper_lt35000 {L : ℝ} (hL : 0 ≤ L) (hU : L ≤ 235) :
   have hraw :=
     lowGaussian_root_lt gaussianMRRefined_coefficients.1 gaussianMRRefined_coefficients.2 hC hcoef
       hbudget
-  have hroot : GaussianLowProfile.upper.root L < (653 / 50 : ℝ) :=
-    max_lt (by norm_num only [GaussianLowProfile.floor]) hraw
-  have hp := GaussianLowProfile.root_pos .upper L
+  have hroot : LowRow.upper.root L < (653 / 50 : ℝ) := max_lt (by norm_num only [LowRow.floor]) hraw
+  have hp := LowRow.root_pos .upper L
   have hs := (sq_lt_sq₀ hp.le (by norm_num only : (0 : ℝ) ≤ 653 / 50)).mpr hroot
   have hs' := (sq_lt_sq₀ (sq_nonneg _) (by norm_num only : (0 : ℝ) ≤ (653 / 50) ^ 2)).mpr hs
-  change (6 / 5 : ℝ) * (GaussianLowProfile.upper.root L ^ 2) ^ 2 < 35000
+  change (6 / 5 : ℝ) * (LowRow.upper.root L ^ 2) ^ 2 < 35000
   nlinarith only [hs']
 
 /-- The fine family strictly improves the current recovered Gaussian for
@@ -422,15 +419,15 @@ least (6/5)(9.1)^4 at every real scale. This removes inactive numerical guards. 
 theorem gaussianLowFamily_floor (L : ℝ) :
     (6 / 5 : ℝ) * (91 / 10 : ℝ) ^ 4 ≤ gaussianLowFamily L := by
   apply le_min
-  · have h := GaussianLowProfile.radius_floor .low L
-    change _ ≤ (6 / 5 : ℝ) * GaussianLowProfile.low.radius L ^ 2
+  · have h := LowRow.radius_floor .low L
+    change _ ≤ (6 / 5 : ℝ) * LowRow.low.radius L ^ 2
     nlinarith only [h]
   · apply le_min
-    · have h := GaussianLowProfile.radius_floor .middle L
-      change _ ≤ (6 / 5 : ℝ) * GaussianLowProfile.middle.radius L ^ 2
+    · have h := LowRow.radius_floor .middle L
+      change _ ≤ (6 / 5 : ℝ) * LowRow.middle.radius L ^ 2
       nlinarith only [h]
-    · have h := GaussianLowProfile.radius_floor .upper L
-      change _ ≤ (6 / 5 : ℝ) * GaussianLowProfile.upper.radius L ^ 2
+    · have h := LowRow.radius_floor .upper L
+      change _ ≤ (6 / 5 : ℝ) * LowRow.upper.radius L ^ 2
       nlinarith only [h]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

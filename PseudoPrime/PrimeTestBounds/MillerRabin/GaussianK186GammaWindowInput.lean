@@ -14,7 +14,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ReflectionCert
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The integer physical profile translated to the finite entrance. -/
-private def gammaWindowRow : MiddleIntRow :=
+private def gammaWindowRow : PolyRow :=
   baseRow.shift 83 35 1
 
 set_option linter.style.longLine false in
@@ -140,6 +140,6 @@ public theorem k186_window_coeff_eq {i : ℕ} (hi : i ≤ 83) :
       (k186WindowCoeff i : ℝ) / k186WindowDen := by
   rw [← gamma_window_row_eq, Polynomial.coeff_map, gammaWindowRow.poly_coeff hi]
   simp only [Rat.coe_castHom, Rat.cast_div, Rat.cast_intCast, k186WindowCoeff, k186WindowDen,
-    MiddleIntRow.num, gamma_window_nums_eq]
+    PolyRow.num, gamma_window_nums_eq]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

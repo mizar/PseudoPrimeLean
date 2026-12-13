@@ -15,9 +15,8 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Bound a complete exponential tail by the absolute coefficients of its
 translated integer row and any rational upper bound on the endpoint exponential. -/
-public theorem MiddleIntRow.abs_tail_le (r : MiddleIntRow) (N : ℕ) (a b : ℤ) (hr : r.den ≠ 0)
-    (hb : b ≠ 0) {s E : ℚ} (hs : 0 < s)
-    (hE : Real.exp (-(s : ℝ) * (((a : ℚ) / b : ℚ) : ℝ)) ≤ (E : ℝ)) :
+public theorem PolyRow.abs_tail_le (r : PolyRow) (N : ℕ) (a b : ℤ) (hr : r.den ≠ 0) (hb : b ≠ 0)
+    {s E : ℚ} (hs : 0 < s) (hE : Real.exp (-(s : ℝ) * (((a : ℚ) / b : ℚ) : ℝ)) ≤ (E : ℝ)) :
     let z := ((a : ℚ) / b : ℚ)
     let q := r.shift N a b
     (∫ t in Set.Ioi (z : ℝ), Real.exp (-(s : ℝ) * t) * |(r.poly N).eval₂ (Rat.castHom ℝ) t|) ≤

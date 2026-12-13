@@ -18,7 +18,7 @@ set_option linter.style.longLine false in
 /-- Integer coefficients of the forward Laplace polynomial. The common
 denominator is the profile denominator multiplied by the rate numerator
 to the power 84. -/
-private def forwardMomentRow : MiddleIntRow :=
+private def forwardMomentRow : PolyRow :=
   ⟨baseRow.den * 13 ^ 84,
     #[656992983827856149656506099039636248470120202458653584374080756496810931635701259582105632149091617810799388800567919101694633928503486136579377830921235163340151338048606368527876165899896933563504845377971475695287732361218147080065492451328000000000000000000000,
       2135227197440532486383644821878817807527890657990624149215762458614635527816029093641843304484547757885098013601845737080507560267636329943882977950494014280855491848657970697715597539174665034081390747478407296009685130173958978010212850466816000000000000000000000,
@@ -115,8 +115,8 @@ private theorem forward_moment_poly :
       middleMomentPoly HighGaussianKernel.k186.ratProfile (HighGaussianKernel.k186.pole + 1 / 2)
         0 := by
   have h :=
-    MiddleIntRow.poly_of_momentMatches (p := baseRow) (m := forwardMomentRow) (by decide)
-      (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) forward_moment_matches
+    PolyRow.poly_of_momentMatches (p := baseRow) (m := forwardMomentRow) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) forward_moment_matches
   rw [base_row_poly] at h
   have hs : HighGaussianKernel.k186.pole + 1 / 2 = (13 : ℚ) / 4 := by
     norm_num only [HighGaussianKernel.pole]

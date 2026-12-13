@@ -40,7 +40,7 @@ private theorem k186_high_lower_sound (a w low : ℤ) (hw : 0 < w)
           (Polynomial.C (w : ℚ) * Polynomial.X + Polynomial.C (a : ℚ)))
         83 j := by
     have hj := of_decide_eq_true (List.all_eq_true.mp h j.val (List.mem_range.mpr j.isLt))
-    rw [← hbase, MiddleIntRow.bernstein_num_eq]
+    rw [← hbase, PolyRow.bernstein_num_eq]
     have hden : 0 < (baseRow.affine 83 a w 1).den := by
       change 0 < baseRow.den * (1 : ℤ) ^ 83
       exact mul_pos (by decide +kernel) (pow_pos zero_lt_one _)

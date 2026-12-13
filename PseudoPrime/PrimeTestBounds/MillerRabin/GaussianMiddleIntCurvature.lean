@@ -15,14 +15,14 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- Compute an absolute curvature cap on `[0, p / d]` at the row's scale.
 The rate is `rn / rd` and the local coordinate has unit width. -/
 @[expose]
-public def MiddleIntRow.curvCap (r : MiddleIntRow) (N : ℕ) (rn rd p d : ℤ) : ℤ :=
+public def PolyRow.curvCap (r : PolyRow) (N : ℕ) (rn rd p d : ℤ) : ℤ :=
   let row :=
     Array.ofFn fun i : Fin (N + 1) ↦ (⟨r.num i.val, r.num i.val⟩ : Analysis.IntegerInterval)
   gaussianAbsHorner p d (List.ofFn fun i : Fin (N + 1) ↦ gaussianCurvRowTick rn rd 1 1 row i.val)
 
 /-- The integer cap bounds the local exponential-polynomial curvature
 throughout the real interval given by the rational right endpoint. -/
-public theorem MiddleIntRow.curv_cap_le (r : MiddleIntRow) (N : ℕ) (rn rd p d : ℤ) (hr : 0 < r.den)
+public theorem PolyRow.curv_cap_le (r : PolyRow) (N : ℕ) (rn rd p d : ℤ) (hr : 0 < r.den)
     (hrd : 0 < rd) (hp : 0 ≤ p) (hd : 0 < d) {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ (p : ℝ) / d) :
     |(gaussianLocalCurv ((r.poly N).map (Rat.castHom ℝ)) ((rn : ℝ) / rd) 1).eval t| ≤
       (r.curvCap N rn rd p d : ℝ) / r.den := by

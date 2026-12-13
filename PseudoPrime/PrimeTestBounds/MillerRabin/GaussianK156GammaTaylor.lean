@@ -683,7 +683,7 @@ private theorem input_coeff (k : ℕ) :
   · have hi : input[k]? = none :=
       Array.getElem?_eq_none ((by decide : input.size ≤ 52).trans (le_of_not_gt hk))
     have hb : BData.nums[k]? = none := Array.getElem?_eq_none (hsize.trans (le_of_not_gt hk))
-    simp only [hi, hb, MiddleIntRow.num, Option.getD_none, Int.cast_zero, zero_div, zero_mul]
+    simp only [hi, hb, PolyRow.num, Option.getD_none, Int.cast_zero, zero_div, zero_mul]
 
 /-- The concrete integer certificate gives the nonconstant coefficients
 of the degree-28 Taylor convolution of the K156 profile through degree 80. -/

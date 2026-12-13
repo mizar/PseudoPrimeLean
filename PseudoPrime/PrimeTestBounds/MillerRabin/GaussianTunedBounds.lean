@@ -10,6 +10,9 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.LocalDecimalScale
 public import PseudoPrime.PrimeTestBounds.MillerRabin.LocalDivisorLogBounds
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianTunedProfiles
 public import PseudoPrime.LLS.GammaSeedLogMoment
+public import PseudoPrime.PrimeTestBounds.MillerRabin.LeastRejectingPrime
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianRelativePrefixWitness
+public import PseudoPrime.LLS.GaussianRelativeFour
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianBudgetBranches
 
 /-! # Actual tuned Gaussian witnesses -/
@@ -19,7 +22,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianBudgetBranches
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Every profile cutoff exceeds the common floor needed to cover the 1000 prefix. -/
-theorem gaussianTuned_cutoff_floor (f : GaussianTunedProfile) (L : ℝ) :
+theorem gaussianTuned_cutoff_floor (f : TunedRow) (L : ℝ) :
     (6 / 5 : ℝ) * ((91 / 10) ^ 2) ^ 2 ≤ f.bound L := by
   have hr := f.radius_floor L
   have hs := (sq_le_sq₀ (by norm_num only : (0 : ℝ) ≤ (91 / 10) ^ 2) (sq_nonneg (f.root L))).mpr hr
@@ -27,7 +30,7 @@ theorem gaussianTuned_cutoff_floor (f : GaussianTunedProfile) (L : ℝ) :
 
 /-- Above logarithmic scale 63, each cutoff exceeds 15 L squared/32.
 The linear radius bound covers all local subgroup witness bounds. -/
-theorem gaussianTuned_bound_lower (f : GaussianTunedProfile) {L : ℝ} (hL : 63 ≤ L) :
+theorem gaussianTuned_bound_lower (f : TunedRow) {L : ℝ} (hL : 63 ≤ L) :
     (15 / 32 : ℝ) * L ^ 2 < f.bound L := by
   have hr := f.radius_linear hL
   have hpos : (0 : ℝ) ≤ (5 / 8) * L := by linarith only [hL]
@@ -37,22 +40,22 @@ theorem gaussianTuned_bound_lower (f : GaussianTunedProfile) {L : ℝ} (hL : 63 
 
 /-- The old prefix supports low and bridge; the actual moment prefix supports
 middle and upper. Each bound applies to the original finite resolvent sum. -/
-theorem gaussianTuned_prefix (f : GaussianTunedProfile)
+theorem gaussianTuned_prefix (f : TunedRow)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     f.prefixValue ≤ ∑ j ∈ Finset.Ioc 0 1000, Analysis.gaussianResolventMangoldtWeight j := by
   cases f
-  · simpa only [GaussianTunedProfile.prefixValue, Nat.floor_ofNat] using
+  · simpa only [TunedRow.prefixValue, Nat.floor_ofNat] using
       LLS.gaussian_prefix1000_recovered hGRH.riemann (le_refl (1000 : ℝ))
-  · simpa only [GaussianTunedProfile.prefixValue, Nat.floor_ofNat] using
+  · simpa only [TunedRow.prefixValue, Nat.floor_ofNat] using
       LLS.gaussian_prefix1000_recovered hGRH.riemann (le_refl (1000 : ℝ))
-  · simpa only [GaussianTunedProfile.prefixValue, Nat.floor_ofNat] using
+  · simpa only [TunedRow.prefixValue, Nat.floor_ofNat] using
       LLS.gaussian_prefix1000_moment hGRH.riemann (le_refl (1000 : ℝ))
-  · simpa only [GaussianTunedProfile.prefixValue, Nat.floor_ofNat] using
+  · simpa only [TunedRow.prefixValue, Nat.floor_ofNat] using
       LLS.gaussian_prefix1000_moment hGRH.riemann (le_refl (1000 : ℝ))
 
 /-- The generic large-index consumer, actual prefix and new profile budget
 yield a rejecting prime under the tuned cutoff for every sufficiently large index. -/
-theorem gaussianTuned_witness_large (f : GaussianTunedProfile) {n : ℕ} [NeZero n] (hnOdd : Odd n)
+theorem gaussianTuned_witness_large (f : TunedRow) {n : ℕ} [NeZero n] (hnOdd : Odd n)
     (hnlarge : 20000 ≤ n) (H : Subgroup (ZMod n)ˣ) (hi : gaussian6FifthsIndex ≤ (H.index : ℝ))
     (hHpass :
       ∀ z : ZMod n, PrimeTest.StrongMillerRabinPass n z → ∃ u : (ZMod n)ˣ, u ∈ H ∧ (u : ZMod n) = z)
@@ -76,7 +79,7 @@ theorem gaussianTuned_witness_large (f : GaussianTunedProfile) {n : ℕ} [NeZero
 2 log n has an actual rejecting prime below the tuned single-root cutoff. Scale the comparison
 radius by 7559/10000 while retaining width k/s. Both the strict residual and the main-term
 budgets use 204/5. -/
-theorem gaussianTuned_witness_four (f : GaussianTunedProfile) {n : ℕ} [NeZero n] (hnOdd : Odd n)
+theorem gaussianTuned_witness_four (f : TunedRow) {n : ℕ} [NeZero n] (hnOdd : Odd n)
     (hnlarge : 20000 ≤ n) (H : Subgroup (ZMod n)ˣ) (hi : H.index = 4)
     (hHpass :
       ∀ z : ZMod n, PrimeTest.StrongMillerRabinPass n z → ∃ u : (ZMod n)ˣ, u ∈ H ∧ (u : ZMod n) = z)
@@ -143,13 +146,13 @@ theorem gaussianTuned_witness_four (f : GaussianTunedProfile) {n : ℕ} [NeZero 
   norm_num only [gaussianConductorCoeff, gaussian6FifthsEndpoint,
     gaussianMRRefinedWidth] at hscalar hG herror hmargin
   rw [hs2] at hscalar
-  dsimp only [s, r, L, GaussianTunedProfile.radius] at hscalar hG herror hmargin
+  dsimp only [s, r, L, TunedRow.radius] at hscalar hG herror hmargin
   nlinarith only [hscalar, hG, herror, hmargin]
 
 /-- For log n>=63 and q squared<=10^9*n, the local subgroup cutoff fits
 the recovered-prefix single-root bound. Combine log q<=2 log n/3, the common profile floor and
 the quadratic lower bound; keep the ambient passing-residue containment upstream. -/
-theorem gaussianTuned_local (f : GaussianTunedProfile) {n q : ℕ} (hn : 0 < n) (hq : 0 < q)
+theorem gaussianTuned_local (f : TunedRow) {n q : ℕ} (hn : 0 < n) (hq : 0 < q)
     (hsize : q ^ 2 ≤ 10 ^ 9 * n) (hL : 63 ≤ Real.log n) :
     max (3000 : ℝ) (Real.log q ^ 2) ≤ f.bound (Real.log n) := by
   have hlog := local_log_le_of_square_le hn hq hsize
@@ -163,7 +166,7 @@ theorem gaussianTuned_local (f : GaussianTunedProfile) {n q : ℕ} (hn : 0 < n) 
 
 /-- Under GRH and log n at least 63, every odd composite has a rejecting prime
 under the profile cutoff. Reuse the shared large/local/uniform-triple classification. -/
-theorem exists_prime_gaussianTuned (f : GaussianTunedProfile) {n : ℕ} (ho : Odd n) (hc : ¬n.Prime)
+theorem exists_prime_gaussianTuned (f : TunedRow) {n : ℕ} (ho : Odd n) (hc : ¬n.Prime)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hL : 63 ≤ Real.log n) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -181,7 +184,7 @@ theorem exists_prime_gaussianTuned (f : GaussianTunedProfile) {n : ℕ} (ho : Od
 
 /-- Extract the least rejecting prime from the all-input actual witness and
 preserve the tuned profile cutoff without factorization assumptions. -/
-theorem exists_least_gaussianTuned (f : GaussianTunedProfile) {n : ℕ} (ho : Odd n) (hc : ¬n.Prime)
+theorem exists_least_gaussianTuned (f : TunedRow) {n : ℕ} (ho : Odd n) (hc : ¬n.Prime)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hL : 63 ≤ Real.log n) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -203,13 +206,13 @@ theorem exists_least_gaussianTunedFamily {n : ℕ} (ho : Odd n) (hc : ¬n.Prime)
         ∀ q : ℕ, q.Prime → ¬PrimeTest.StrongMillerRabinPass n (q : ZMod n) → p ≤ q := by
   obtain ⟨p, hp, hb, hr, hl⟩ := exists_least_gaussianTuned .low ho hc hGRH hL
   obtain ⟨q0, hq0, hqb0, hqr0⟩ := exists_prime_gaussianTuned .bridge ho hc hGRH hL
-  have h0 : (p : ℝ) ≤ GaussianTunedProfile.bridge.bound (Real.log n) :=
+  have h0 : (p : ℝ) ≤ TunedRow.bridge.bound (Real.log n) :=
     (Nat.cast_le.mpr (hl q0 hq0 hqr0)).trans hqb0
   obtain ⟨q1, hq1, hqb1, hqr1⟩ := exists_prime_gaussianTuned .middle ho hc hGRH hL
-  have h1 : (p : ℝ) ≤ GaussianTunedProfile.middle.bound (Real.log n) :=
+  have h1 : (p : ℝ) ≤ TunedRow.middle.bound (Real.log n) :=
     (Nat.cast_le.mpr (hl q1 hq1 hqr1)).trans hqb1
   obtain ⟨q2, hq2, hqb2, hqr2⟩ := exists_prime_gaussianTuned .upper ho hc hGRH hL
-  have h2 : (p : ℝ) ≤ GaussianTunedProfile.upper.bound (Real.log n) :=
+  have h2 : (p : ℝ) ≤ TunedRow.upper.bound (Real.log n) :=
     (Nat.cast_le.mpr (hl q2 hq2 hqr2)).trans hqb2
   exact ⟨p, hp, le_min hb (le_min h0 (le_min h1 h2)), hr, hl⟩
 
@@ -234,7 +237,7 @@ theorem exists_least_gaussianTunedEarlyFamily {n : ℕ} (ho : Odd n) (hc : ¬n.P
         ∀ q : ℕ, q.Prime → ¬PrimeTest.StrongMillerRabinPass n (q : ZMod n) → p ≤ q := by
   obtain ⟨p, hp, hb, hr, hl⟩ := exists_least_gaussianTuned .low ho hc hGRH hL
   obtain ⟨q0, hq0, hqb0, hqr0⟩ := exists_prime_gaussianTuned .bridge ho hc hGRH hL
-  have h0 : (p : ℝ) ≤ GaussianTunedProfile.bridge.bound (Real.log n) :=
+  have h0 : (p : ℝ) ≤ TunedRow.bridge.bound (Real.log n) :=
     (Nat.cast_le.mpr (hl q0 hq0 hqr0)).trans hqb0
   exact ⟨p, hp, le_min hb h0, hr, hl⟩
 

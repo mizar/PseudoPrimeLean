@@ -22,21 +22,21 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK186ReflectionCert
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Enclose one exact integer coefficient at the common high-range scale. -/
-private def curvTick (r : MiddleIntRow) (i : ℕ) : Analysis.IntegerInterval :=
+private def curvTick (r : PolyRow) (i : ℕ) : Analysis.IntegerInterval :=
   Analysis.roundedConstant k186GapExpScale (r.num i) r.den
 
 /-- Normalize a source row by Horner substitution at the dyadic scale. -/
-private def fastAffine (r : MiddleIntRow) (N : ℕ) (a w : ℤ) : MiddleIntRow :=
+private def fastAffine (r : PolyRow) (N : ℕ) (a w : ℤ) : PolyRow :=
   ⟨r.den * 32 ^ N, gaussianFastAffineRatio N a w 32 r.num⟩
 
 /-- The optimized row has the same numerator entries and denominator as
 the standard affine row. -/
-private theorem fast_affine_eq (r : MiddleIntRow) (N : ℕ) (a w : ℤ) :
+private theorem fast_affine_eq (r : PolyRow) (N : ℕ) (a w : ℤ) :
     fastAffine r N a w = r.affine N a w 32 := by
-  simp only [fastAffine, MiddleIntRow.affine, gaussian_fast_ratio_eq]
+  simp only [fastAffine, PolyRow.affine, gaussian_fast_ratio_eq]
 
 /-- A normalized coefficient enclosure represents the affine curvature polynomial. -/
-private theorem curv_tick_contains (r : MiddleIntRow) (N : ℕ) (a w : ℤ) (hd : 0 < r.den) (i : ℕ) :
+private theorem curv_tick_contains (r : PolyRow) (N : ℕ) (a w : ℤ) (hd : 0 < r.den) (i : ℕ) :
     let P :=
       (r.poly N).comp (Polynomial.C ((w : ℚ) / 32) * Polynomial.X + Polynomial.C ((a : ℚ) / 32))
     (P.map (Rat.castHom ℝ)).natDegree ≤ N ∧
@@ -54,7 +54,7 @@ private theorem curv_tick_contains (r : MiddleIntRow) (N : ℕ) (a w : ℤ) (hd 
       Analysis.roundedConstant_contains (p := (r.affine N a w 32).num i)
         (by decide +kernel : 0 < k186GapExpScale) hden
     have hs : (r.affine N a w 32).nums.size ≤ N + 1 := by
-      simp only [MiddleIntRow.affine, gaussianAffineRatioRow, gaussianAffineIntRow, Array.size_ofFn]
+      simp only [PolyRow.affine, gaussianAffineRatioRow, gaussianAffineIntRow, Array.size_ofFn]
       exact le_rfl
     have hc := (r.affine N a w 32).poly_coeff_all N hs i
     rw [r.poly_affine N a w 32 hd.ne' (by decide)] at hc
@@ -63,19 +63,19 @@ private theorem curv_tick_contains (r : MiddleIntRow) (N : ℕ) (a w : ℤ) (hd 
       Rat.cast_intCast] using h
 
 /-- At the two rates, the same physical source row is normalized at `a/32+5`. -/
-private def profileAffine (rate a w : ℤ) : MiddleIntRow :=
+private def profileAffine (rate a w : ℤ) : PolyRow :=
   fastAffine (twiceRow baseRow 83 rate 4) 83 (a + 160) w
 
 /-- The fixed endpoint polynomial uses the same physical offset. -/
-private def endpointAffine (a w : ℤ) : MiddleIntRow :=
+private def endpointAffine (a w : ℤ) : PolyRow :=
   fastAffine (twiceRow endpointRow 83 11 4) 83 (a + 160) w
 
 /-- The first Euler polynomial is normalized at the logarithmic cutoff itself. -/
-private def eulerNineAffine (a w : ℤ) : MiddleIntRow :=
+private def eulerNineAffine (a w : ℤ) : PolyRow :=
   fastAffine (twiceRow eulerNineRow 41 9 4) 41 a w
 
 /-- The second Euler polynomial uses the logarithmic cutoff and includes the boundary term. -/
-private def eulerElevenAffine (a w : ℤ) : MiddleIntRow :=
+private def eulerElevenAffine (a w : ℤ) : PolyRow :=
   fastAffine (twiceRow eulerLateRow 43 11 4) 43 a w
 
 /-- Scalar coefficient lookup for the normalized curvature of the physical profile. -/

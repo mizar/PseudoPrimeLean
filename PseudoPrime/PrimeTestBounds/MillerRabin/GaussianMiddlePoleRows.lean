@@ -13,7 +13,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleIntTransform
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The sum and indexed representations give the same rational polynomial. -/
-private theorem row_eq_profile (r : MiddleIntRow) (N : ℕ) :
+private theorem row_eq_profile (r : PolyRow) (N : ℕ) :
     r.poly N = gaussianIntProfile N r.den r.num := by
   apply AddMonoidAlgebra.ext
   apply Finsupp.ext
@@ -28,7 +28,7 @@ private theorem row_eq_profile (r : MiddleIntRow) (N : ℕ) :
 
 /-- Integer cross products identify the physical polynomial with the inverse
 transform of the rational squared kernel, without evaluating rational coefficients. -/
-public theorem MiddleIntRow.poly_eq_pole_profile (r p : MiddleIntRow) (N : ℕ) (hr : r.den ≠ 0)
+public theorem PolyRow.poly_eq_pole_profile (r p : PolyRow) (N : ℕ) (hr : r.den ≠ 0)
     (hp : p.den ≠ 0)
     (hc :
       ∀ i : Fin (N + 1),

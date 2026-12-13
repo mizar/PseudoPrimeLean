@@ -16,7 +16,7 @@ public import PseudoPrime.LLS.PaperStatements.GaussianCharacterZeroBounds
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 open PseudoPrime.LLS.PaperStatements in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Under GRH, identify each Gaussian kernel zero norm with its completed-zero mass term. -/
 theorem gaussian_kernel_zero_norm {m : ℕ} [NeZero m] {χ : DirichletCharacter ℂ m}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive)

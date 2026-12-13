@@ -18,7 +18,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleTailBudget
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Reuse the verified profile at the Gamma correction boundary. -/
-private def shiftedRow : MiddleIntRow :=
+private def shiftedRow : PolyRow :=
   ⟨k186GammaDen, k186GridShift⟩
 
 /-- Its common denominator is positive. -/
@@ -28,26 +28,16 @@ private theorem row_den_pos : 0 < shiftedRow.den := by decide +kernel
 private theorem shifted_row_poly :
     shiftedRow.poly 83 =
       HighGaussianKernel.k186.ratProfile.comp (Polynomial.X + Polynomial.C 65) := by
-  apply AddMonoidAlgebra.ext
-  apply Finsupp.ext
-  intro i
-  by_cases hi : i ≤ 83
-  · have h := k186_shifted_entry (Nat.lt_succ_of_le hi)
-    rw [shiftedRow.poly_coeff hi]
-    change (k186GridShift[i]?.getD 0 : ℚ) / k186GammaDen = _
-    rw [h, mul_comm, mul_div_cancel_right₀ _ (by decide +kernel)]
-  · have ht := Nat.lt_of_not_ge hi
-    have hd :
-      (HighGaussianKernel.k186.ratProfile.comp (Polynomial.X + Polynomial.C 65)).natDegree ≤
-        83 := by
-      simpa only [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C, mul_one,
-        HighGaussianKernel.degree, show 2 * 40 + 3 = 83 by decide] using
-        high_rat_profile_degree .k186
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hd.trans_lt ht)]
-    exact Polynomial.ofFn_coeff_eq_zero_of_ge _ (Nat.succ_le_of_lt ht)
+  apply shiftedRow.poly_eq_of_coeff
+  · simpa only [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C, mul_one,
+      HighGaussianKernel.degree, show 2 * 40 + 3 = 83 by decide] using high_rat_profile_degree .k186
+  intro i hi
+  change (k186GridShift[i]?.getD 0 : ℚ) / k186GammaDen = _
+  rw [k186_shifted_entry (Nat.lt_succ_of_le hi), mul_comm,
+    mul_div_cancel_right₀ _ (by decide +kernel)]
 
 /-- The geometric derivative weights are represented by one shifted moment. -/
-private def gammaRow : MiddleIntRow :=
+private def gammaRow : PolyRow :=
   shiftedRow.moment 83 7 4
 
 /-- Identify the computed integer moment with the real moment after casting. -/

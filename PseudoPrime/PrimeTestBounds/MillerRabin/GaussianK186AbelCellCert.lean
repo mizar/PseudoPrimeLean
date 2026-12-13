@@ -17,7 +17,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 set_option linter.style.longLine false in
 /-- The checked integer numerators of the second-order Abel polynomial.
 Its common denominator is sixteen times that of the physical profile. -/
-private def abelDRow : MiddleIntRow :=
+private def abelDRow : PolyRow :=
   ⟨baseRow.den * 16,
     #[0,
       34537516901470266988798224688557922109911812685568116388979448045434341481759679855203462725600191491781097691735532992913249016532880869215859250298880000000000000000000,
@@ -113,8 +113,8 @@ private theorem abel_d_row_poly :
         HighGaussianKernel.k186.realProfile.derivative.derivative := by
   have hm : baseRow.secondMatches 83 9 4 abelDRow = true := by decide +kernel
   have h :=
-    MiddleIntRow.poly_of_secondMatches (p := baseRow) (q := abelDRow) (by decide)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) hm
+    PolyRow.poly_of_secondMatches (p := baseRow) (q := abelDRow) (by decide) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) hm
   rw [base_row_poly] at h
   rw [h]
   simp only [Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C,

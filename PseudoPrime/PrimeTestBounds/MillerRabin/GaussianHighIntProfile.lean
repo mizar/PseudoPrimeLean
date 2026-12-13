@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighCompensation
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighKernelData
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleIntRow
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPolyRow
 
 /-! # Denominator-cleared integer profiles for the high Gaussian kernels -/
 
@@ -347,7 +347,7 @@ private theorem factorial_ratio_array_get (N k : ℕ) (hk : k ≤ N) :
 
 /-- Generate a denominator-cleared physical profile for either high Gaussian kernel.
 The compact coefficients and their convolution are computed entirely with integers. -/
-public def highProfileIntRow (K : HighGaussianKernel) : MiddleIntRow :=
+public def highProfileIntRow (K : HighGaussianKernel) : PolyRow :=
   let N := profileDegree K
   let C := squareRow K
   let F := (factorialRatioList N 1).toArray
@@ -364,26 +364,19 @@ private theorem profile_row_num (K : HighGaussianKernel) {k : ℕ} (hk : k ≤ p
   · have hj : profileDegree K - k < 2 * K.degree + 1 := by
       rw [profileDegree, square_to_profile_index K.degree k h]
       exact Nat.lt_succ_of_le (Nat.sub_le _ _)
-    simp only [highProfileIntRow, MiddleIntRow.num, Array.getElem?_ofFn, dite_eq_left hi,
+    simp only [highProfileIntRow, PolyRow.num, Array.getElem?_ofFn, dite_eq_left hi,
       Option.getD_some, ite_eq_left h, square_row_get K hj, factorial_ratio_array_get _ _ hk,
       profileNum]
-  · simp only [highProfileIntRow, MiddleIntRow.num, Array.getElem?_ofFn, dite_eq_left hi,
+  · simp only [highProfileIntRow, PolyRow.num, Array.getElem?_ofFn, dite_eq_left hi,
       Option.getD_some, ite_eq_right h, profileNum]
 
 /-- The generated row represents the original physical polynomial coefficient by coefficient. -/
 public theorem high_profile_int_poly (K : HighGaussianKernel) :
     (highProfileIntRow K).poly (2 * K.degree + 3) = K.ratProfile := by
-  change (highProfileIntRow K).poly (profileDegree K) = K.ratProfile
-  apply AddMonoidAlgebra.ext
-  apply Finsupp.ext
-  intro k
-  by_cases hk : k ≤ profileDegree K
-  · rw [MiddleIntRow.poly_coeff _ hk, profile_row_num K hk]
-    exact profile_num_eq K hk
-  · have hd := Nat.lt_of_not_ge hk
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt _,
-      Polynomial.coeff_eq_zero_of_natDegree_lt ((high_rat_profile_degree K).trans_lt hd)]
-    exact (Nat.le_of_lt_succ (Polynomial.ofFn_natDegree_lt (Nat.succ_pos _) _)).trans_lt hd
+  apply (highProfileIntRow K).poly_eq_of_coeff (high_rat_profile_degree K)
+  intro k hk
+  rw [profile_row_num K hk]
+  exact profile_num_eq K hk
 
 /-- The common denominator is positive for either high kernel. -/
 public theorem high_profile_int_den_pos (K : HighGaussianKernel) :

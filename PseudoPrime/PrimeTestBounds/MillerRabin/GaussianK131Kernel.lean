@@ -606,7 +606,7 @@ theorem k131_reflected_eq_dual {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ
       LLS.PaperStatements.MellinKernel.arithmetic_logDeriv_eq_completed_add_gamma hinv ht.le (W t)
     have hh : LSeries f (s t) = -logDeriv χ⁻¹.LFunction (s t) := by
       simpa only [f, Pi.mul_def, logDeriv, Pi.div_apply, neg_div] using
-        AnalyticNumberTheory.DirichletLFunction.LSeries_mangoldt_eq_neg_logDeriv χ⁻¹ ht
+        AnalyticNumberTheory.DirichletL.LSeries_mangoldt_eq_neg_logDeriv χ⁻¹ ht
     unfold F E G
     rw [hh]
     linear_combination hd
@@ -1346,7 +1346,7 @@ private theorem k131_gamma_parity {q : ℕ} (χ : DirichletCharacter ℂ q) :
     have hh : 0 < (s / 2).re := by
       rw [Complex.div_ofNat_re]
       exact div_pos hs (by norm_num only)
-    rw [AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_even_eq_digamma he
+    rw [AnalyticNumberTheory.DirichletL.gammaLogDeriv_even_eq_digamma he
         (fun n ↦ AnalyticNumberTheory.Gamma.not_neg_nat_of_re_pos hh n)]
     simp only [Complex.ofReal_zero, add_zero]
     ring

@@ -12,7 +12,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK156LowerCharge
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleResidualProfile
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleTailBudget
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianDirectMiddleRange
-import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleIntRow
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPolyRow
 
 /-! # The full K156 direct middle interval -/
 

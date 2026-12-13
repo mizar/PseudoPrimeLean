@@ -79,12 +79,12 @@ public theorem middle_gamma_int_coeff_eq (P : Polynomial ℚ) (b : ℕ → ℚ �
 
 /-- Construct the shared upper row with one integer convolution per output coefficient. -/
 @[expose]
-public def MiddleIntRow.gammaUpper (r w : MiddleIntRow) (N : ℕ) : MiddleIntRow :=
+public def PolyRow.gammaUpper (r w : PolyRow) (N : ℕ) : PolyRow :=
   ⟨r.den * w.den, Array.ofFn fun k : Fin (N + 1) ↦ middleGammaIntCoeff N r.num w.num k.val⟩
 
 /-- A weight row agreeing with the upper endpoints yields an integer representation
 of the entire upper polynomial, suitable for subsequent translation and evaluation. -/
-public theorem MiddleIntRow.gamma_upper_poly (r w : MiddleIntRow) (N : ℕ) (b : ℕ → ℚ × ℚ)
+public theorem PolyRow.gamma_upper_poly (r w : PolyRow) (N : ℕ) (b : ℕ → ℚ × ℚ)
     (hs : r.nums.size ≤ N + 1) (hw : ∀ j < N + 1, (b j).2 = (w.num j : ℚ) / w.den) :
     (r.gammaUpper w N).poly N = middleGammaUpperPoly (r.poly N) b := by
   have hP : (r.poly N).natDegree ≤ N :=
@@ -101,7 +101,7 @@ public theorem MiddleIntRow.gamma_upper_poly (r w : MiddleIntRow) (N : ℕ) (b :
 
 /-- Clear the denominators of the upper weight endpoints using the supplied scale. -/
 @[expose]
-public def middleGammaWeightRow (N D : ℕ) (b : ℕ → ℚ × ℚ) : MiddleIntRow :=
+public def middleGammaWeightRow (N D : ℕ) (b : ℕ → ℚ × ℚ) : PolyRow :=
   ⟨D,
     Array.ofFn fun j : Fin (N + 1) ↦
       let q := (b j.val).2
@@ -111,7 +111,7 @@ public def middleGammaWeightRow (N D : ℕ) (b : ℕ → ℚ × ℚ) : MiddleInt
 public theorem middle_gamma_weight_row_eq (N D : ℕ) (b : ℕ → ℚ × ℚ) (hD : D ≠ 0) (j : ℕ)
     (hj : j < N + 1) (hd : (b j).2.den ∣ D) :
     (b j).2 = ((middleGammaWeightRow N D b).num j : ℚ) / (middleGammaWeightRow N D b).den := by
-  simp only [middleGammaWeightRow, MiddleIntRow.num, Array.getElem?_ofFn, dite_eq_left hj,
+  simp only [middleGammaWeightRow, PolyRow.num, Array.getElem?_ofFn, dite_eq_left hj,
     Option.getD_some, Int.cast_mul, Int.cast_natCast]
   have hmul : ((D / (b j).2.den : ℕ) : ℚ) * ((b j).2.den : ℚ) = (D : ℚ) := by
     rw [← Nat.cast_mul, Nat.div_mul_cancel hd]

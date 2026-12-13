@@ -19,12 +19,12 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Pair a centered integer profile row with the rounded radius weights. -/
 @[expose]
-def middleGammaWidthDot (row : MiddleIntRow) (N : ℕ) (w : ℕ → ℤ) : ℤ :=
+def middleGammaWidthDot (row : PolyRow) (N : ℕ) (w : ℕ → ℤ) : ℤ :=
   ∑ k ∈ Finset.range (N + 1), |row.num k| * w k
 
 /-- The integer dot product encloses the rational width correction after
 division by the two positive row denominators. -/
-theorem middle_gamma_width_int_le (r : MiddleIntRow) (N : ℕ) (a b : ℤ) (hr : 0 < r.den) (hb : 0 < b)
+theorem middle_gamma_width_int_le (r : PolyRow) (N : ℕ) (a b : ℤ) (hr : 0 < r.den) (hb : 0 < b)
     (h : ℚ) (g : ℕ → ℚ × ℚ) (w : ℕ → ℤ) {D : ℤ} (hD : 0 < D)
     (hw : ∀ k ≤ N, middleGammaWidthWeight h g k ≤ (w k : ℚ) / D) (hw₀ : ∀ k ≤ N, 0 ≤ w k) :
     let s := r.shift N a b
@@ -52,8 +52,8 @@ theorem middle_gamma_width_int_le (r : MiddleIntRow) (N : ℕ) (a b : ℤ) (hr :
 
 /-- A checked integer comparison bounds the width budget by a prescribed
 rational cap. The kernel compares products of integers at this step. -/
-theorem middle_gamma_width_int_cap (r : MiddleIntRow) (N : ℕ) (a b : ℤ) (hr : 0 < r.den)
-    (hb : 0 < b) (h : ℚ) (g : ℕ → ℚ × ℚ) (w : ℕ → ℤ) {D u v : ℤ} (hD : 0 < D) (hv : 0 < v)
+theorem middle_gamma_width_int_cap (r : PolyRow) (N : ℕ) (a b : ℤ) (hr : 0 < r.den) (hb : 0 < b)
+    (h : ℚ) (g : ℕ → ℚ × ℚ) (w : ℕ → ℤ) {D u v : ℤ} (hD : 0 < D) (hv : 0 < v)
     (hw : ∀ k ≤ N, middleGammaWidthWeight h g k ≤ (w k : ℚ) / D) (hw₀ : ∀ k ≤ N, 0 ≤ w k)
     (hc : middleGammaWidthDot (r.shift N a b) N w * v ≤ u * ((r.shift N a b).den * D)) :
     middleGammaWidthBudget (r.poly N) ((a : ℚ) / b) h g ≤ (u : ℚ) / v := by

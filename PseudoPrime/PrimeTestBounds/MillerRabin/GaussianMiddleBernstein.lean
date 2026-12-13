@@ -17,7 +17,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Convert a power row to Bernstein form with common denominator `den * N!`. -/
 @[expose]
-public def MiddleIntRow.bernstein (r : MiddleIntRow) (N : ℕ) : MiddleIntRow :=
+public def PolyRow.bernstein (r : PolyRow) (N : ℕ) : PolyRow :=
   ⟨r.den * (N.factorial : ℤ),
     Array.ofFn fun j : Fin (N + 1) ↦
       ∑ k ∈ Finset.range (N + 1),
@@ -39,11 +39,11 @@ private theorem factorialRatio {N k : ℕ} (hk : k ≤ N) :
   ring
 
 /-- Read the `i`-th Bernstein coefficient of the source polynomial from its integer row. -/
-public theorem MiddleIntRow.bernstein_coeff (r : MiddleIntRow) {N i : ℕ} (hi : i ≤ N) :
+public theorem PolyRow.bernstein_coeff (r : PolyRow) {N i : ℕ} (hi : i ≤ N) :
     ((r.bernstein N).num i : ℚ) / (r.bernstein N).den =
       Analysis.bernsteinRatCoeff (r.poly N) N i := by
   have hi' := Nat.lt_succ_of_le hi
-  simp only [MiddleIntRow.bernstein, MiddleIntRow.num, Array.getElem?_ofFn, dite_eq_left hi',
+  simp only [PolyRow.bernstein, PolyRow.num, Array.getElem?_ofFn, dite_eq_left hi',
     Option.getD_some, Int.cast_sum, Int.cast_mul, Int.cast_natCast, Finset.sum_div,
     Analysis.bernsteinRatCoeff]
   apply Finset.sum_congr rfl
@@ -55,8 +55,8 @@ public theorem MiddleIntRow.bernstein_coeff (r : MiddleIntRow) {N i : ℕ} (hi :
 
 /-- The integer Bernstein row on an affine cell represents the exact coefficients
 of the source polynomial on the unit interval. -/
-public theorem MiddleIntRow.affine_bernstein_coeff (r : MiddleIntRow) {N i : ℕ} (a w b : ℤ)
-    (hi : i ≤ N) (hr : r.den ≠ 0) (hb : b ≠ 0) :
+public theorem PolyRow.affine_bernstein_coeff (r : PolyRow) {N i : ℕ} (a w b : ℤ) (hi : i ≤ N)
+    (hr : r.den ≠ 0) (hb : b ≠ 0) :
     let row := (r.affine N a w b).bernstein N
     (row.num i : ℚ) / row.den =
       Analysis.bernsteinRatCoeff
@@ -67,21 +67,21 @@ public theorem MiddleIntRow.affine_bernstein_coeff (r : MiddleIntRow) {N i : ℕ
 /-- The width times the mean absolute Bernstein coefficient, calculated with
 one integer sum and a shared denominator on the affine cell. -/
 @[expose]
-public def MiddleIntRow.absCellCharge (r : MiddleIntRow) (N : ℕ) (a w b : ℤ) : ℚ :=
+public def PolyRow.absCellCharge (r : PolyRow) (N : ℕ) (a w b : ℤ) : ℚ :=
   let row := (r.affine N a w b).bernstein N
   ((w : ℚ) / b) * ((∑ i ∈ Finset.range (N + 1), (row.num i).natAbs : ℕ) : ℚ) /
     ((row.den.natAbs : ℚ) * ((N : ℚ) + 1))
 
 /-- The absolute Bernstein charge is nonnegative for every nonnegative cell width. -/
-public theorem MiddleIntRow.abs_cell_nonneg (r : MiddleIntRow) (N : ℕ) (a w b : ℤ)
-    (hw : 0 ≤ (w : ℚ) / b) : 0 ≤ r.absCellCharge N a w b := by
+public theorem PolyRow.abs_cell_nonneg (r : PolyRow) (N : ℕ) (a w b : ℤ) (hw : 0 ≤ (w : ℚ) / b) :
+    0 ≤ r.absCellCharge N a w b := by
   exact
     div_nonneg (mul_nonneg hw (Nat.cast_nonneg _))
       (mul_nonneg (Nat.cast_nonneg _) (add_nonneg (Nat.cast_nonneg _) zero_le_one))
 
 /-- The integer cell charge controls the absolute integral with an exponential
 of either sign. The exponential is evaluated at the larger endpoint value. -/
-public theorem MiddleIntRow.exp_abs_cell_le (r : MiddleIntRow) (N : ℕ) (a w b : ℤ) (hr : r.den ≠ 0)
+public theorem PolyRow.exp_abs_cell_le (r : PolyRow) (N : ℕ) (a w b : ℤ) (hr : r.den ≠ 0)
     (hb : b ≠ 0) (hw : 0 < (w : ℚ) / b) (s : ℝ) :
     let l := ((a : ℚ) / b : ℚ)
     let d := ((w : ℚ) / b : ℚ)
@@ -123,21 +123,21 @@ public theorem MiddleIntRow.exp_abs_cell_le (r : MiddleIntRow) (N : ℕ) (a w b 
 
 /-- Read the clipped negative part of a Bernstein coefficient using its integer numerator. -/
 @[expose]
-public def MiddleIntRow.compensationCoeff (r : MiddleIntRow) (i : ℕ) : ℚ :=
+public def PolyRow.compensationCoeff (r : PolyRow) (i : ℕ) : ℚ :=
   (max 0 (-r.num i) : ℤ) / (r.den : ℚ)
 
 /-- A row with nonnegative denominator gives the exact clipped rational coefficient. -/
-public theorem MiddleIntRow.compensation_coeff (r : MiddleIntRow) {N i : ℕ} (hi : i ≤ N)
+public theorem PolyRow.compensation_coeff (r : PolyRow) {N i : ℕ} (hi : i ≤ N)
     (hd : 0 ≤ (r.bernstein N).den) :
     (r.bernstein N).compensationCoeff i = max 0 (-Analysis.bernsteinRatCoeff (r.poly N) N i) := by
   rw [← r.bernstein_coeff hi]
   have h : (0 : ℚ) ≤ ((r.bernstein N).den : ℚ) := by exact_mod_cast hd
-  simp only [MiddleIntRow.compensationCoeff, Int.cast_max, Int.cast_zero, Int.cast_neg,
+  simp only [PolyRow.compensationCoeff, Int.cast_max, Int.cast_zero, Int.cast_neg,
     ← max_div_div_right h, zero_div, neg_div]
 
 /-- For a positive-width cell, the clipped integer coefficients give a rational upper
 bound for the exponentially weighted main compensation integral. -/
-public theorem MiddleIntRow.compensation_main_le (r : MiddleIntRow) (N : ℕ) {l h s : ℚ} (hh : 0 < h)
+public theorem PolyRow.compensation_main_le (r : PolyRow) (N : ℕ) {l h s : ℚ} (hh : 0 < h)
     (hl : 0 ≤ l) (hs : 0 ≤ s) (hd : 0 ≤ (r.bernstein N).den) :
     (∫ v in (l : ℝ)..(l : ℝ) + (h : ℝ),
         Real.exp (-(s : ℝ) * v) *
@@ -153,7 +153,7 @@ public theorem MiddleIntRow.compensation_main_le (r : MiddleIntRow) (N : ℕ) {l
 
 /-- For a positive-width cell, the variation row gives a rational upper bound for
 the weighted absolute variation of the same compensation polynomial. -/
-public theorem MiddleIntRow.compensation_variation_le (r : MiddleIntRow) (N : ℕ) (d : ℚ) {l h s : ℚ}
+public theorem PolyRow.compensation_variation_le (r : PolyRow) (N : ℕ) (d : ℚ) {l h s : ℚ}
     (hh : 0 < h) (hl : 0 ≤ l) (hs : 0 ≤ s) (hd : 0 ≤ (r.bernstein N).den) :
     let C := Analysis.bernsteinCompensation (r.poly N) N
     let u := fun v : ℝ ↦ (v - (l : ℝ)) / (h : ℝ)
@@ -178,8 +178,8 @@ public theorem MiddleIntRow.compensation_variation_le (r : MiddleIntRow) (N : �
   simpa only [he] using Analysis.bernstein_variation_rat_cell_le (r.poly N) N d hh hl hs
 
 /-- Nonnegative Bernstein numerators give zero compensation everywhere on the cell. -/
-public theorem MiddleIntRow.compensation_eq_zero (r : MiddleIntRow) (N : ℕ)
-    (hd : 0 ≤ (r.bernstein N).den) (hn : ∀ i ≤ N, 0 ≤ (r.bernstein N).num i) :
+public theorem PolyRow.compensation_eq_zero (r : PolyRow) (N : ℕ) (hd : 0 ≤ (r.bernstein N).den)
+    (hn : ∀ i ≤ N, 0 ≤ (r.bernstein N).num i) :
     Analysis.bernsteinCompensation (r.poly N) N = 0 := by
   rw [Analysis.bernsteinCompensation]
   apply Finset.sum_eq_zero
@@ -193,7 +193,7 @@ public theorem MiddleIntRow.compensation_eq_zero (r : MiddleIntRow) (N : ℕ)
 
 /-- Compute both cell charges from a shared Bernstein row, skipping zero compensation. -/
 @[expose]
-public def MiddleIntRow.compensationCharges (r : MiddleIntRow) (N : ℕ) (l h a d : ℚ) : ℚ × ℚ :=
+public def PolyRow.compensationCharges (r : PolyRow) (N : ℕ) (l h a d : ℚ) : ℚ × ℚ :=
   let row := r.bernstein N
   if (List.range (N + 1)).all (fun i ↦ decide (0 ≤ row.num i)) then (0, 0)
   else
@@ -207,8 +207,8 @@ public def MiddleIntRow.compensationCharges (r : MiddleIntRow) (N : ℕ) (l h a 
 
 /-- The two computed charges bound the main integral and weighted absolute variation
 of the same clipped polynomial on the cell. -/
-public theorem MiddleIntRow.compensation_charges_le (r : MiddleIntRow) (N : ℕ) {l h a d : ℚ}
-    (hh : 0 < h) (hl : 0 ≤ l) (ha : 0 ≤ a) (hd : 0 ≤ (r.bernstein N).den) :
+public theorem PolyRow.compensation_charges_le (r : PolyRow) (N : ℕ) {l h a d : ℚ} (hh : 0 < h)
+    (hl : 0 ≤ l) (ha : 0 ≤ a) (hd : 0 ≤ (r.bernstein N).den) :
     let C := Analysis.bernsteinCompensation (r.poly N) N
     let u := fun v : ℝ ↦ (v - (l : ℝ)) / (h : ℝ)
     let charge := r.compensationCharges N l h a d
@@ -219,7 +219,7 @@ public theorem MiddleIntRow.compensation_charges_le (r : MiddleIntRow) (N : ℕ)
             |(d : ℝ) * C.eval (u v) - (h : ℝ)⁻¹ * C.derivative.eval (u v)|) ≤
         (charge.2 : ℝ) := by
   dsimp only
-  unfold MiddleIntRow.compensationCharges
+  unfold PolyRow.compensationCharges
   dsimp only
   by_cases hzero : ((List.range (N + 1)).all (fun i ↦ decide (0 ≤ (r.bernstein N).num i))) = true
   · rw [ite_eq_left hzero]
@@ -275,8 +275,8 @@ public theorem middle_sum_le_block_ticks {S : ℚ} (hS : 0 < S) (w n : ℕ) (f :
       (Int.cast_le.mpr (Finset.sum_le_sum fun j hj ↦ h j (Finset.mem_range.mp hj))) hS.le
 
 /-- Adjacent integer affine cells give the same compensation at their shared endpoint. -/
-public theorem MiddleIntRow.compensation_seam (r : MiddleIntRow) (N : ℕ) (a w v b : ℤ)
-    (hr : r.den ≠ 0) (hb : b ≠ 0) :
+public theorem PolyRow.compensation_seam (r : PolyRow) (N : ℕ) (a w v b : ℤ) (hr : r.den ≠ 0)
+    (hb : b ≠ 0) :
     (Analysis.bernsteinCompensation ((r.affine N a w b).poly N) N).eval 1 =
       (Analysis.bernsteinCompensation ((r.affine N (a + w) v b).poly N) N).eval 0 := by
   rw [r.poly_affine N a w b hr hb, r.poly_affine N (a + w) v b hr hb]
@@ -297,9 +297,8 @@ public theorem middle_integral_le_sum {n : ℕ} (x : ℕ → ℝ) (f : ℝ → �
 
 /-- Sum certified scalar charges over a partition with integer endpoints
 and a common denominator. Each cell's Bernstein transform is certified once. -/
-public theorem MiddleIntRow.exp_abs_partition_le (r : MiddleIntRow) (N m : ℕ) (p : ℕ → ℤ) (b : ℤ)
-    (s : ℝ) (C : ℕ → ℚ) (hr : r.den ≠ 0) (hb : b ≠ 0)
-    (hp : ∀ i < m, 0 < (((p (i + 1) - p i : ℤ) : ℚ) / b))
+public theorem PolyRow.exp_abs_partition_le (r : PolyRow) (N m : ℕ) (p : ℕ → ℤ) (b : ℤ) (s : ℝ)
+    (C : ℕ → ℚ) (hr : r.den ≠ 0) (hb : b ≠ 0) (hp : ∀ i < m, 0 < (((p (i + 1) - p i : ℤ) : ℚ) / b))
     (hC :
       ∀ i < m,
         Real.exp (max (s * (((p i : ℚ) / b : ℚ) : ℝ)) (s * (((p (i + 1) : ℚ) / b : ℚ) : ℝ))) *

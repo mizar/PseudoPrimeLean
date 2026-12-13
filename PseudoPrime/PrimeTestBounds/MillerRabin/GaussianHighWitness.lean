@@ -451,7 +451,7 @@ theorem high_gaussian_even_gamma {q : ℕ} [NeZero q] (χ : DirichletCharacter �
   have hg : χ.gammaFactor = (1 : DirichletCharacter ℂ 1).gammaFactor := by
     funext w
     rw [he.gammaFactor_def,
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def]
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def]
   rw [hg]
 
 /-- Subtracting the principal contour terms from those of an even

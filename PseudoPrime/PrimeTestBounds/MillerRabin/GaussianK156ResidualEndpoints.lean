@@ -16,7 +16,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleResidualProfile
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The two K156 rational profiles share the coefficient translation at 24. -/
-private def costRows : MiddleIntRow × MiddleIntRow :=
+private def costRows : PolyRow × PolyRow :=
   middleInputRows BData 51 24 59 39 20 middleK156Scale
 
 /-- Both K156 integer rows have positive common denominators. -/

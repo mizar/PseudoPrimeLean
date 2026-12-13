@@ -329,7 +329,7 @@ private theorem upper_den_dvd : ∀ j : Fin 52, (middleK156GammaRow j.val).2.den
   decide +kernel
 
 /-- The derivative sum's upper polynomial as a shared integer row. -/
-private def upperRow : MiddleIntRow :=
+private def upperRow : PolyRow :=
   BData.gammaUpper (middleGammaWeightRow 51 upperDen middleK156GammaRow) 51
 
 /-- The shared row represents the upper polynomial used by the contour bound. -/
@@ -354,7 +354,7 @@ private theorem upper_endpoint_contains (a b : ℤ) (hb : 0 < b) :
   exact ⟨h, h'⟩
 
 /-- Translate the shared derivative-sum row once to the left endpoint of the physical range. -/
-private def upperLocalRow : MiddleIntRow :=
+private def upperLocalRow : PolyRow :=
   upperRow.shift 51 55 2
 
 /-- The translated upper row supplies the curvature cap at any cell right endpoint. -/

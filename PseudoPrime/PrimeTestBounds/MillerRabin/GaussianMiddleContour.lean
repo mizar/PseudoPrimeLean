@@ -1280,7 +1280,7 @@ public theorem middle_gamma_reflect_logDeriv (Q : Polynomial ℚ) {N : ℕ}
       rw [he]
       norm_num only [Complex.sub_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
         Complex.div_ofNat_im, Complex.ofReal_im, zero_div, zero_mul, one_mul, sub_zero, β]
-    rw [AnalyticNumberTheory.DirichletLFunction.logDeriv_Gammaℝ_of_half_ne_neg_nat
+    rw [AnalyticNumberTheory.DirichletL.logDeriv_Gammaℝ_of_half_ne_neg_nat
         (AnalyticNumberTheory.Gamma.not_neg_nat_of_re_pos hp),
       he]
     dsimp only [B, e]

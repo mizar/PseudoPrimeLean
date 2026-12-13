@@ -33,11 +33,11 @@ private theorem gap_rescale_contains {d : ℤ} {I : Analysis.IntegerInterval} {y
       h.2.trans (Analysis.roundedConstant_contains hG hd).2⟩
 
 /-- Evaluate one integer row at a multiple of 1/32 and scale the result. -/
-private def gapEval (r : MiddleIntRow) (N : ℕ) (j : ℤ) : Analysis.IntegerInterval :=
+private def gapEval (r : PolyRow) (N : ℕ) (j : ℤ) : Analysis.IntegerInterval :=
   gapRescale r.den (r.evalInterval N j 32)
 
 /-- Interpret a directed Horner enclosure as the corresponding real evaluation. -/
-private theorem gap_eval_contains (r : MiddleIntRow) (N : ℕ) (j : ℤ) (hr : 0 < r.den) :
+private theorem gap_eval_contains (r : PolyRow) (N : ℕ) (j : ℤ) (hr : 0 < r.den) :
     (gapEval r N j).Contains k186GapExpScale
       (((r.poly N).map (Rat.castHom ℝ)).eval ((j : ℝ) / 32)) := by
   exact gap_rescale_contains hr (r.eval_interval_contains N j 32 hr (by decide))

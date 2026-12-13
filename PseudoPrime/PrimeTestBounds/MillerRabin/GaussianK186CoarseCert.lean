@@ -14,11 +14,11 @@ import Mathlib.Tactic.FinCases
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The existing normalized integer profile is translated once per cell. -/
-private def coarseShift (i : ℕ) : MiddleIntRow :=
+private def coarseShift (i : ℕ) : PolyRow :=
   baseRow.shift 83 (35 + 6 * (i : ℤ)) 1
 
 /-- Sum the negative coefficients of the requested derivative at width six. -/
-private def coarseCoeffSum (row : MiddleIntRow) (j : ℕ) : ℤ :=
+private def coarseCoeffSum (row : PolyRow) (j : ℕ) : ℤ :=
   ∑ k ∈ Finset.range 84, max 0 (-(row.num (k + j) * ((k + j).descFactorial j : ℤ))) * 6 ^ k
 
 /-- The integer exponent used to majorize the decaying exponential. -/

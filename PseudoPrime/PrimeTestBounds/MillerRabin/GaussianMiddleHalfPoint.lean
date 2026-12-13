@@ -45,8 +45,8 @@ public theorem middle_k141_half_point_lower :
     unfold middleK141Kernel
     rw [show (2 : ℚ) + 1 / 2 = (5 : ℤ) / (2 : ℤ) by decide +kernel,
       show (2 : ℚ) - 1 / 2 = (3 : ℤ) / (2 : ℤ) by decide +kernel,
-      MiddleIntRow.eval_eq_shift_head _ 14 5 2 (by decide) (by decide),
-      MiddleIntRow.eval_eq_shift_head _ 14 3 2 (by decide) (by decide)]
+      PolyRow.eval_eq_shift_head _ 14 5 2 (by decide) (by decide),
+      PolyRow.eval_eq_shift_head _ 14 3 2 (by decide) (by decide)]
     decide +kernel
   simpa only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_mul] using (Rat.cast_le (K := ℝ)).mpr hc
 
@@ -65,8 +65,8 @@ public theorem middle_k156_half_point_lower :
     unfold middleK156Kernel
     rw [show (49 / 20 : ℚ) + 1 / 2 = (59 : ℤ) / (20 : ℤ) by decide +kernel,
       show (49 / 20 : ℚ) - 1 / 2 = (39 : ℤ) / (20 : ℤ) by decide +kernel,
-      MiddleIntRow.eval_eq_shift_head _ 24 59 20 (by decide) (by decide),
-      MiddleIntRow.eval_eq_shift_head _ 24 39 20 (by decide) (by decide)]
+      PolyRow.eval_eq_shift_head _ 24 59 20 (by decide) (by decide),
+      PolyRow.eval_eq_shift_head _ 24 39 20 (by decide) (by decide)]
     decide +kernel
   simpa only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_mul] using (Rat.cast_le (K := ℝ)).mpr hc
 

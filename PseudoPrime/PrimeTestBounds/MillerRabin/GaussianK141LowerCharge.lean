@@ -18,7 +18,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleScale
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-private def row : MiddleIntRow :=
+private def row : PolyRow :=
   ⟨5481892436118615211817041920000000000000000000000000000000,
     #[0, 5481892436118615211817041920000000000000000000000000000000,
       -192237927448914514943117876990513585848320000000000000000000,
@@ -88,7 +88,7 @@ private theorem tail_mass_le :
     Int.cast_ofNat] using hM
 
 /- The physical K141 rational coefficient row. -/
-private def BData : MiddleIntRow :=
+private def BData : PolyRow :=
   ⟨4111419327088961408862781440000000000000000000000000000000,
     #[0, 0, 0, 685236554514826901477130240000000000000000000000000000000,
       -11500943049671037007837019631907099115520000000000000000000,
@@ -131,8 +131,8 @@ private theorem profile_second :
         P.derivative.derivative := by
   dsimp only [D, middleK141Profile]
   have h :=
-    MiddleIntRow.poly_of_secondMatches (N := 31) (a := 3) (b := 2) (p := BData) (q := row)
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
+    PolyRow.poly_of_secondMatches (N := 31) (a := 3) (b := 2) (p := BData) (q := row) (by decide)
+      (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
   have hm := congrArg (Polynomial.map (Rat.castHom ℝ)) h
   simpa only [Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C,
     ← Polynomial.derivative_map, Rat.coe_castHom, Rat.cast_mul, Rat.cast_pow, Rat.cast_div,
@@ -265,7 +265,7 @@ public theorem middle_k141_edge_le :
     Int.cast_ofNat] using hr
 
 /-- Cached rational translation of the K141 profile to the cutoff boundary. -/
-private def translated : MiddleIntRow :=
+private def translated : PolyRow :=
   ⟨8829205774994708066835865418197893120000000000000000000000000000000,
     #[149706981814674737442734580282145616995147847586755995208345733291274572,
       431433114367091455699344028896385748962224803330675065283420920064875576,
@@ -302,7 +302,7 @@ private def translated : MiddleIntRow :=
 
 /-- Check the cached translation once, before the weighted sum is evaluated. -/
 private theorem translated_ok : (BData.shift 31 7 2).poly 31 = translated.poly 31 := by
-  apply MiddleIntRow.poly_eq_of_matches (by decide +kernel) (by decide +kernel)
+  apply PolyRow.poly_eq_of_matches (by decide +kernel) (by decide +kernel)
   decide +kernel
 
 /-- The physical K141 principal zero series stays below its manuscript
@@ -471,7 +471,7 @@ public theorem middle_k141_tail_sign (j : ℕ) {t : ℝ} (ht : 20 ≤ t) :
       (by simpa only [Int.cast_ofNat] using ht)
 
 /-- The numerator row before squaring for the K141 contour kernel. -/
-private def poleData : MiddleIntRow :=
+private def poleData : PolyRow :=
   ⟨1000000000000,
     #[18625615630030854532, -74284131883121136289, 142893261953595074351, -173755161291173625846,
       147956062582679560233, -92581417258766358734, 43549705020716922112, -15503594983492148728,

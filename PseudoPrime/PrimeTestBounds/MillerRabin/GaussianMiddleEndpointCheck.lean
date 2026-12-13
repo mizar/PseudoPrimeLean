@@ -15,12 +15,12 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- A nonnegative upper endpoint for a row at a rational offset. -/
 @[expose]
-public def middleRowUpper (A : MiddleIntRow) (N : ℕ) (u v : ℤ) : ℚ :=
+public def middleRowUpper (A : PolyRow) (N : ℕ) (u v : ℤ) : ℚ :=
   (max 0 (A.evalInterval N u v).upper : ℤ) / (A.den : ℚ)
 
 /-- The outward integer Horner evaluation bounds its analytic polynomial. -/
-public theorem middle_row_upper_le (A : MiddleIntRow) (N : ℕ) (u v : ℤ) (hd : 0 < A.den)
-    (hv : 0 < v) {o : ℝ} {P : Polynomial ℝ}
+public theorem middle_row_upper_le (A : PolyRow) (N : ℕ) (u v : ℤ) (hd : 0 < A.den) (hv : 0 < v)
+    {o : ℝ} {P : Polynomial ℝ}
     (he : ((A.poly N).map (Rat.castHom ℝ)).eval ((u : ℝ) / v) = P.eval ((u : ℝ) / v + o)) :
     P.eval ((u : ℝ) / v + o) ≤ (middleRowUpper A N u v : ℝ) := by
   refine (middle_input_endpoint_le A N u v hd hv he).trans ?_

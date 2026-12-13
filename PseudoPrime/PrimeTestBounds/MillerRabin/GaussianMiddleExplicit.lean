@@ -97,17 +97,16 @@ public theorem middle_left_log_reflect {q : ℕ} [NeZero q] {χ : DirichletChara
     rw [Complex.sub_re, Complex.div_ofNat_re, Complex.one_re]
     linarith only [hs]
   have hpos := zero_lt_one.trans_le hr
-  have hn := AnalyticNumberTheory.DirichletLFunction.completed_ne_zero_of_one_le_re hne hr
+  have hn := AnalyticNumberTheory.DirichletL.completed_ne_zero_of_one_le_re hne hr
   have he :=
-    AnalyticNumberTheory.DirichletLFunction.completedLogDeriv_functionalEq hp hne (s := 1 / 2 - s)
+    AnalyticNumberTheory.DirichletL.completedLogDeriv_functionalEq hp hne (s := 1 / 2 - s)
       (show χ⁻¹.completedLFunction (1 / 2 - s) ≠ 0 from hinv.symm ▸ hn)
   have hz : (1 : ℂ) - (1 / 2 - s) = s + 1 / 2 := by ring
   rw [hz, hinv] at he
-  have hdiff := AnalyticNumberTheory.DirichletLFunction.analyticAt_gammaFactor_of_re_pos χ hpos
+  have hdiff := AnalyticNumberTheory.DirichletL.analyticAt_gammaFactor_of_re_pos χ hpos
   have h :=
-    AnalyticNumberTheory.DirichletLFunction.L_logDeriv_sub_gamma_of_regular hne hn
-      (AnalyticNumberTheory.DirichletLFunction.gammaFactor_ne_zero_of_re_pos χ hpos)
-      hdiff.differentiableAt
+    AnalyticNumberTheory.DirichletL.L_logDeriv_sub_gamma_of_regular hne hn
+      (AnalyticNumberTheory.DirichletL.gammaFactor_ne_zero_of_re_pos χ hpos) hdiff.differentiableAt
   have hg : χ.gammaFactor = Complex.Gammaℝ := funext heven.gammaFactor_def
   rw [hg] at h
   rw [he, h]
@@ -135,7 +134,7 @@ private theorem middle_left_gamma_integrable (W : ℝ → ℂ) (hW : Continuous 
       rw [he]
       simpa only [Complex.sub_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
         Complex.ofReal_im, zero_mul, mul_zero, sub_zero] using hb
-    rw [AnalyticNumberTheory.DirichletLFunction.logDeriv_Gammaℝ_of_half_ne_neg_nat
+    rw [AnalyticNumberTheory.DirichletL.logDeriv_Gammaℝ_of_half_ne_neg_nat
         (AnalyticNumberTheory.Gamma.not_neg_nat_of_re_pos hp),
       he]
     simp only [B, e, Complex.ofReal_div, Complex.ofReal_ofNat]

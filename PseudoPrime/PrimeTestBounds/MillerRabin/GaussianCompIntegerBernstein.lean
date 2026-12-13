@@ -45,15 +45,15 @@ private theorem falling_horner_eq (l i o : ℕ) (f : ℕ → ℤ) :
 /-- Compute the Bernstein numerator using the common scale
 given by the power row denominator times the degree factorial. -/
 @[expose]
-public def MiddleIntRow.bernsteinNum (row : MiddleIntRow) (n i : ℕ) : ℤ :=
+public def PolyRow.bernsteinNum (row : PolyRow) (n i : ℕ) : ℤ :=
   fallingHorner (min n i + 1) i 0 (fun k ↦ row.num k * ((n - k).factorial : ℤ))
 
 /-- Recover the binomial sum for the correctness proof of the integer transform. -/
-private theorem bernstein_num_sum (row : MiddleIntRow) (n i : ℕ) :
+private theorem bernstein_num_sum (row : PolyRow) (n i : ℕ) :
     row.bernsteinNum n i =
       ∑ k ∈ Finset.range (min n i + 1),
         row.num k * (Nat.fast_choose i k : ℤ) * (k.factorial : ℤ) * ((n - k).factorial : ℤ) := by
-  simp only [MiddleIntRow.bernsteinNum, falling_horner_eq, Nat.zero_add]
+  simp only [PolyRow.bernsteinNum, falling_horner_eq, Nat.zero_add]
   apply Finset.sum_congr rfl
   intro k _
   rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul, Nat.choose_eq_fast_choose]
@@ -87,7 +87,7 @@ private theorem bernstein_shared_den (q d : ℚ) (n i k : ℕ) (hk : k ≤ n) :
 
 /-- The integer numerator divided by the common scale is exactly the
 rational Bernstein coefficient of the verified power row. -/
-public theorem MiddleIntRow.bernstein_num_eq (row : MiddleIntRow) (n i : ℕ) :
+public theorem PolyRow.bernstein_num_eq (row : PolyRow) (n i : ℕ) :
     Analysis.bernsteinRatCoeff (row.poly n) n i =
       (row.bernsteinNum n i : ℚ) / ((row.den : ℚ) * (n.factorial : ℚ)) := by
   have hsub : Finset.range (min n i + 1) ⊆ Finset.range (n + 1) :=
@@ -109,7 +109,7 @@ public theorem MiddleIntRow.bernstein_num_eq (row : MiddleIntRow) (n i : ℕ) :
 
 /-- The clipped integer numerator scales to the clipped rational
 Bernstein coefficient when the row denominator is positive. -/
-public theorem MiddleIntRow.bernstein_clip_eq (row : MiddleIntRow) (n i : ℕ) (hd : 0 < row.den) :
+public theorem PolyRow.bernstein_clip_eq (row : PolyRow) (n i : ℕ) (hd : 0 < row.den) :
     max 0 (-Analysis.bernsteinRatCoeff (row.poly n) n i) =
       (max 0 (-row.bernsteinNum n i) : ℤ) / ((row.den : ℚ) * (n.factorial : ℚ)) := by
   have hp : 0 ≤ (row.den : ℚ) * (n.factorial : ℚ) :=

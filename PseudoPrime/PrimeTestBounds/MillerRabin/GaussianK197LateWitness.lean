@@ -126,8 +126,7 @@ theorem gaussian_k197_row144_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 991226) (B := 1007647) (E := 543) (a := 9956 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell144 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell144 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in compressed cell 145 has a prime
 rejecting base within the squared certified radius by the signed Chebyshev bound. -/
@@ -147,8 +146,7 @@ theorem gaussian_k197_row145_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 1007866) (B := 1041118) (E := 268) (a := 10039 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell145 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell145 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in compressed cell 146 has a prime
 rejecting base within the squared certified radius by the signed Chebyshev bound. -/
@@ -168,8 +166,7 @@ theorem gaussian_k197_row146_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 1041561) (B := 1058398) (E := 440) (a := 10205 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell146 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell146 hx hy) (by norm_num only)
 
 private theorem witness_part147_0 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
@@ -188,8 +185,7 @@ private theorem witness_part147_0 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       local_boundary_of_cell (A := 1058617) (B := 1074527) (E := 640) (a := 10288 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part147_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part147_0 hx hy) (by norm_num only)
   · have hr : (32092682933 / 31250000000 : ℝ) * Real.log n / 2 ∈ Set.Icc 1028 1046 :=
       ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
     exact ⟨fun _ hn ↦ retainedSquares148_above hr hn, retained_squares_gain148 hr⟩
@@ -211,8 +207,7 @@ private theorem witness_part147_1 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       local_boundary_of_cell (A := 1074526) (B := 1075592) (E := 571) (a := 10365 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part147_1 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part147_1 hx hy) (by norm_num only)
   · have hr : (32092682933 / 31250000000 : ℝ) * Real.log n / 2 ∈ Set.Icc 1028 1046 :=
       ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
     exact ⟨fun _ hn ↦ retainedSquares148_above hr hn, retained_squares_gain148 hr⟩
@@ -245,8 +240,7 @@ private theorem witness_part148_0 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       local_boundary_of_cell (A := 1075811) (B := 1089706) (E := 575) (a := 10372 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part148_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part148_0 hx hy) (by norm_num only)
   · have hr : (513535554317 / 500000000000 : ℝ) * Real.log n / 2 ∈ Set.Icc 1028 1046 :=
       ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
     exact ⟨fun _ hn ↦ retainedSquares148_above hr hn, retained_squares_gain148 hr⟩
@@ -268,8 +262,7 @@ private theorem witness_part148_1 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       local_boundary_of_cell (A := 1089705) (B := 1090778) (E := 669) (a := 10438 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part148_1 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part148_1 hx hy) (by norm_num only)
   · have hr : (513535554317 / 500000000000 : ℝ) * Real.log n / 2 ∈ Set.Icc 1028 1046 :=
       ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
     exact ⟨fun _ hn ↦ retainedSquares148_above hr hn, retained_squares_gain148 hr⟩
@@ -291,8 +284,7 @@ private theorem witness_part148_2 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       local_boundary_of_cell (A := 1090777) (B := 1091851) (E := 654) (a := 10444 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part148_2 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part148_2 hx hy) (by norm_num only)
   · have hr : (513535554317 / 500000000000 : ℝ) * Real.log n / 2 ∈ Set.Icc 1028 1046 :=
       ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
     exact ⟨fun _ hn ↦ retainedSquares148_above hr hn, retained_squares_gain148 hr⟩
@@ -314,8 +306,7 @@ private theorem witness_part148_3 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       local_boundary_of_cell (A := 1091850) (B := 1092924) (E := 475) (a := 10449 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part148_3 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part148_3 hx hy) (by norm_num only)
   · have hr : (513535554317 / 500000000000 : ℝ) * Real.log n / 2 ∈ Set.Icc 1028 1046 :=
       ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
     exact ⟨fun _ hn ↦ retainedSquares148_above hr hn, retained_squares_gain148 hr⟩
@@ -353,8 +344,7 @@ theorem gaussian_k197_row149_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 1093144) (B := 1110396) (E := 424) (a := 10455 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part149_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part149_0 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in compressed cell 150 has a prime
 rejecting base within the squared certified radius by the signed Chebyshev bound. -/
@@ -374,8 +364,7 @@ theorem gaussian_k197_row150_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 1110615) (B := 1128006) (E := 268) (a := 10538 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part150_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part150_0 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in compressed cell 151 has a prime
 rejecting base within the squared certified radius by the signed Chebyshev bound. -/
@@ -395,8 +384,7 @@ theorem gaussian_k197_row151_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 1128225) (B := 1145754) (E := 260) (a := 10621 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part151_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part151_0 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in compressed cell 152 has a prime
 rejecting base within the squared certified radius by the signed Chebyshev bound. -/
@@ -416,8 +404,7 @@ theorem gaussian_k197_row152_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 1145974) (B := 1163641) (E := 382) (a := 10705 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part152_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part152_0 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in compressed cell 153 has a prime
 rejecting base within the squared certified radius by the signed Chebyshev bound. -/
@@ -437,8 +424,7 @@ theorem gaussian_k197_row153_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 1163861) (B := 1199607) (E := 1) (a := 10788 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part153_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part153_0 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in compressed cell 154 has a prime
 rejecting base within the squared certified radius by the signed Chebyshev bound. -/
@@ -458,8 +444,7 @@ theorem gaussian_k197_row154_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 1200051) (B := 1218134) (E := 11) (a := 10954 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part154_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part154_0 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in compressed cell 155 has a prime
 rejecting base within the squared certified radius by the signed Chebyshev bound. -/
@@ -479,8 +464,7 @@ theorem gaussian_k197_row155_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 1218354) (B := 1236575) (E := 241) (a := 11037 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part155_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part155_0 hx hy) (by norm_num only)
 
 private theorem witness_part156_0 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
@@ -498,8 +482,7 @@ private theorem witness_part156_0 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       local_boundary_of_cell (A := 1236796) (B := 1245959) (E := 278) (a := 11121 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part156_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part156_0 hx hy) (by norm_num only)
 
 private theorem witness_part156_1 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
@@ -517,8 +500,7 @@ private theorem witness_part156_1 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       local_boundary_of_cell (A := 1245958) (B := 1255155) (E := 259) (a := 11162 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part156_1 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part156_1 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in compressed cell 156 has a prime
 rejecting base within the squared certified radius across both signed bounds. -/
@@ -549,8 +531,7 @@ theorem gaussian_k197_row157_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 1255376) (B := 1273874) (E := 157) (a := 11204 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part157_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part157_0 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in compressed cell 158 has a prime
 rejecting base within the squared certified radius by the signed Chebyshev bound. -/
@@ -570,8 +551,7 @@ theorem gaussian_k197_row158_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 1274095) (B := 1292731) (E := 1) (a := 11287 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part158_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part158_0 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in compressed cell 159 has a prime
 rejecting base within the squared certified radius by the signed Chebyshev bound. -/
@@ -591,8 +571,7 @@ theorem gaussian_k197_row159_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 1292952) (B := 1311727) (E := 82) (a := 11370 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part159_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part159_0 hx hy) (by norm_num only)
 
 private theorem witness_part160_0 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
@@ -610,8 +589,7 @@ private theorem witness_part160_0 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       local_boundary_of_cell (A := 1311948) (B := 1321389) (E := 214) (a := 11454 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part160_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part160_0 hx hy) (by norm_num only)
 
 private theorem witness_part160_1 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
@@ -629,8 +607,7 @@ private theorem witness_part160_1 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       local_boundary_of_cell (A := 1321388) (B := 1330862) (E := 126) (a := 11495 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part160_1 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part160_1 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in compressed cell 160 has a prime
 rejecting base within the squared certified radius across both signed bounds. -/
@@ -661,8 +638,7 @@ theorem gaussian_k197_row161_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 1331083) (B := 1340593) (E := 210) (a := 11537 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part161_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part161_0 hx hy) (by norm_num only)
 
 private theorem rescale_conductor_1165 {r s C : ℝ} (hs : 0 < s)
     (h : 4 * (r / 1.02) * (quarterKernel656.transform (r ^ 2)⁻¹).re ≤ C) :
@@ -690,8 +666,7 @@ private theorem witness_part162_0 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       local_boundary_of_cell (A := 1340702) (B := 1349649) (E := 273) (a := 11578 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part162_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part162_0 hx hy) (by norm_num only)
   · have hr : (205686623013 / 200000000000 : ℝ) * Real.log n / 2 ∈ Set.Icc 1157 1162.1 :=
       ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
     exact ⟨fun _ hn ↦ retainedPowers162_above hr hn, retained_powers_gain162 hr⟩
@@ -715,8 +690,7 @@ private theorem witness_part162_1 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       local_boundary_of_cell (A := 1349648) (B := 1350247) (E := 303) (a := 11617 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part162_1 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part162_1 hx hy) (by norm_num only)
   · have hr : (205686623013 / 200000000000 : ℝ) * Real.log n / 2 ∈ Set.Icc 1157 1162.1 :=
       ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
     exact ⟨fun _ hn ↦ retainedPowers162_above hr hn, retained_powers_gain162 hr⟩
@@ -748,8 +722,7 @@ private theorem witness_part163_0 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       local_boundary_of_cell (A := 1350356) (B := 1352748) (E := 283) (a := 11620 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part163_0 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part163_0 hx hy) (by norm_num only)
 
 private theorem witness_part163_1 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
@@ -767,8 +740,7 @@ private theorem witness_part163_1 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
       local_boundary_of_cell (A := 1352747) (B := 1355142) (E := 275) (a := 11630 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_part163_1 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_gaussian_part163_1 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in compressed cell 163 has a prime
 rejecting base within the squared certified radius across both signed bounds. -/

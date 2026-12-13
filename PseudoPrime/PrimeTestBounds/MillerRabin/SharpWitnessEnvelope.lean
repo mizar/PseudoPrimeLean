@@ -8,7 +8,8 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SharpGuards
 public import PseudoPrime.PrimeTestBounds.MillerRabin.EndpointFiniteEnvelope
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianLowFloorBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianTunedBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianTunedOrder
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianSeededSharpOrder
 public import PseudoPrime.PrimeTestBounds.MillerRabin.TriangularProfileBounds
 
@@ -148,7 +149,10 @@ theorem exists_least_sharpEnvelope {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n
       lowFinite_lower_of_candidates hn hb
         (fun f hL ↦ transfer (exists_prime_finitePrincipal f hn ho hc hGRH hL))
     refine ⟨p, hp, hr, sharp_lower_of_candidates (le_of_not_gt hN) hB ?_ ?_ ?_, hm⟩
-    · intro hL; exact transfer (exists_prime_gaussianLowFamily ho hc hGRH hL)
+    · intro hL
+      exact
+        (transfer (exists_prime_gaussianTunedFamily ho hc hGRH hL)).trans
+          (gaussianTunedFamily_le_lowFamily (Real.log_nonneg (Nat.one_le_cast.mpr hn.le)))
     · intro hL; exact transfer (exists_prime_seededSharpSelected ho hc hGRH hL)
     · intro i hL; exact transfer (exists_prime_triangularProfile _ hn ho hc hGRH hL)
 

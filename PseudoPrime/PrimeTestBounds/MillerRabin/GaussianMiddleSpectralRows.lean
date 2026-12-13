@@ -15,28 +15,27 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Absolute coefficient of the derivative of a rational profile row. -/
 @[expose]
-public def MiddleIntRow.spectralFullCoeff (r : MiddleIntRow) (j : ℕ) : ℚ :=
+public def PolyRow.spectralFullCoeff (r : PolyRow) (j : ℕ) : ℚ :=
   |(r.num (j + 1) : ℚ) * (j + 1 : ℕ)| / |(r.den : ℚ)|
 
 /-- Absolute reflected derivative coefficient of an already translated row. -/
 @[expose]
-public def MiddleIntRow.spectralCutCoeff (q : MiddleIntRow) (d : ℚ) (j : ℕ) : ℚ :=
+public def PolyRow.spectralCutCoeff (q : PolyRow) (d : ℚ) (j : ℕ) : ℚ :=
   |d * q.num j - (q.num (j + 1) : ℚ) * (j + 1 : ℕ)| / |(q.den : ℚ)|
 
 /-- The full coefficient formula recovers the derivative of the source row. -/
-private theorem spectral_full_coeff_eq (r : MiddleIntRow) (N : ℕ) (hs : r.nums.size ≤ N + 1)
-    (j : ℕ) :
+private theorem spectral_full_coeff_eq (r : PolyRow) (N : ℕ) (hs : r.nums.size ≤ N + 1) (j : ℕ) :
     |((r.poly N).map (Rat.castHom ℝ)).derivative.coeff j| = (r.spectralFullCoeff j : ℝ) := by
   have h : ((r.poly N).derivative.coeff j) = ((r.num (j + 1) : ℚ) / r.den) * (j + 1 : ℕ) := by
     rw [Polynomial.coeff_derivative, r.poly_coeff_all N hs]
     simp only [Nat.cast_add, Nat.cast_one]
   rw [Polynomial.derivative_map, Polynomial.coeff_map, h]
-  simp only [Rat.coe_castHom, MiddleIntRow.spectralFullCoeff, Rat.cast_abs, Rat.cast_mul,
-    Rat.cast_div, Rat.cast_natCast, abs_div, div_mul_eq_mul_div]
+  simp only [Rat.coe_castHom, PolyRow.spectralFullCoeff, Rat.cast_abs, Rat.cast_mul, Rat.cast_div,
+    Rat.cast_natCast, abs_div, div_mul_eq_mul_div]
 
 /-- The reflected derivative commutes with a translation, so the second
 coefficient row can be checked independently of the cutoff. -/
-private theorem spectral_cut_coeff_eq (r q : MiddleIntRow) (N : ℕ) {a b : ℤ} (hr : r.den ≠ 0)
+private theorem spectral_cut_coeff_eq (r q : PolyRow) (N : ℕ) {a b : ℤ} (hr : r.den ≠ 0)
     (hb : b ≠ 0) (hq : (r.shift N a b).poly N = q.poly N) (hs : q.nums.size ≤ N + 1) (d : ℚ)
     (j : ℕ) :
     let B := (r.poly N).map (Rat.castHom ℝ)
@@ -67,21 +66,21 @@ private theorem spectral_cut_coeff_eq (r q : MiddleIntRow) (N : ℕ) {a b : ℤ}
     simp only [Polynomial.map_C, Rat.coe_castHom]
   rw [hc, H, Polynomial.derivative_map, ← hd, ← Polynomial.map_mul, ← Polynomial.map_sub,
     Polynomial.coeff_map, hm]
-  simp only [Rat.coe_castHom, Rat.cast_div, abs_div, MiddleIntRow.spectralCutCoeff, Rat.cast_abs]
+  simp only [Rat.coe_castHom, Rat.cast_div, abs_div, PolyRow.spectralCutCoeff, Rat.cast_abs]
 
 /-- One rational contribution to the full spectral bound, using a cached
 translation and the common integer inverse-height weights. -/
 @[expose]
-public def MiddleIntRow.spectralCharge (r q : MiddleIntRow) (d κ E : ℚ) (j : ℕ) : ℚ :=
+public def PolyRow.spectralCharge (r q : PolyRow) (d κ E : ℚ) (j : ℕ) : ℚ :=
   (κ * r.spectralFullCoeff j + 4 * E * q.spectralCutCoeff d j) * (j.factorial : ℚ) *
     ((middleSpectralTicks j : ℚ) / (10 ^ 12 * 14 ^ j))
 
 /-- A checked translated row gives a scalar certificate for the middle
 principal spectrum at every positive cutoff under RH. -/
-public theorem middle_spectral_row_le (r q : MiddleIntRow) (N : ℕ) (hRH : RiemannHypothesis)
-    {a b : ℤ} {d κ E : ℚ} {X : ℝ} (hX : 0 < X) (hd : 0 < d) (hκ : 0 ≤ κ) (hb : b ≠ 0)
-    (hz : 0 < (a : ℚ) / b) (hr : r.den ≠ 0) (hs : r.nums.size ≤ N + 1) (ht : q.nums.size ≤ N + 1)
-    (hN : N < 52) (hq : (r.shift N a b).poly N = q.poly N) (h0 : r.num 0 = 0) (h1 : r.num 1 = 0)
+public theorem middle_spectral_row_le (r q : PolyRow) (N : ℕ) (hRH : RiemannHypothesis) {a b : ℤ}
+    {d κ E : ℚ} {X : ℝ} (hX : 0 < X) (hd : 0 < d) (hκ : 0 ≤ κ) (hb : b ≠ 0) (hz : 0 < (a : ℚ) / b)
+    (hr : r.den ≠ 0) (hs : r.nums.size ≤ N + 1) (ht : q.nums.size ≤ N + 1) (hN : N < 52)
+    (hq : (r.shift N a b).poly N = q.poly N) (h0 : r.num 0 = 0) (h1 : r.num 1 = 0)
     (hE : (κ : ℝ) * Real.exp (-((d : ℝ) + 1 / 2) * (((a : ℚ) / b : ℚ) : ℝ)) ≤ (E : ℝ)) :
     let B := (r.poly N).map (Rat.castHom ℝ)
     let z := (((a : ℚ) / b : ℚ) : ℝ)
@@ -110,8 +109,8 @@ public theorem middle_spectral_row_le (r q : MiddleIntRow) (N : ℕ) (hRH : Riem
   rw [Rat.cast_sum]
   apply Finset.sum_le_sum
   intro j _
-  simp only [MiddleIntRow.spectralCharge, Rat.cast_mul, Rat.cast_add, Rat.cast_ofNat,
-    Rat.cast_natCast, Rat.cast_div, Rat.cast_pow]
+  simp only [PolyRow.spectralCharge, Rat.cast_mul, Rat.cast_add, Rat.cast_ofNat, Rat.cast_natCast,
+    Rat.cast_div, Rat.cast_pow]
   refine
     mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (add_le_add le_rfl ?_) (Nat.cast_nonneg _))

@@ -44,7 +44,7 @@ theorem high_gamma_reflect_logDeriv (K : HighGaussianKernel) {z : ℝ} (hz : 0 �
       rw [he]
       norm_num only [Complex.sub_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
         Complex.div_ofNat_im, Complex.ofReal_im, zero_div, zero_mul, one_mul, sub_zero, b]
-    rw [AnalyticNumberTheory.DirichletLFunction.logDeriv_Gammaℝ_of_half_ne_neg_nat
+    rw [AnalyticNumberTheory.DirichletL.logDeriv_Gammaℝ_of_half_ne_neg_nat
         (AnalyticNumberTheory.Gamma.not_neg_nat_of_re_pos hp),
       he]
     dsimp only [B, e]
@@ -248,7 +248,7 @@ theorem high_common_contour_h33 (K : HighGaussianKernel) {q : ℕ} [NeZero q]
   intro a I J
   have h := high_common_contour_gamma K hp hn hi he (Real.exp_pos (z - 5))
   have hγ : (1 : DirichletCharacter ℂ 1).gammaFactor = Complex.Gammaℝ :=
-    funext AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def
+    funext AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def
   have hw (t : ℝ) :
     ((17 / 16 : ℝ) : ℂ) - Complex.I * t = 1 / 2 - (((-9 / 16 : ℝ) : ℂ) + Complex.I * t) := by
     push_cast

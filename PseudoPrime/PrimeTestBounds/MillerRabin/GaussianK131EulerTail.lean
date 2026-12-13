@@ -1823,7 +1823,7 @@ theorem k131_left_xi_eq_reflected {q : ℕ} [NeZero q] (χ : DirichletCharacter 
   have hγ : χ⁻¹.gammaFactor = ζ.gammaFactor := by
     funext z
     rw [hinv, he.gammaFactor_def,
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def]
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def]
   have hid (t : ℝ) : G t = F t + P (-1 / 2) t + P (1 / 2) t + E t := by
     have hw : w t = 1 / 2 - s t := by
       dsimp only [w, s]
@@ -1837,7 +1837,7 @@ theorem k131_left_xi_eq_reflected {q : ℕ} [NeZero q] (χ : DirichletCharacter 
         Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero]
     have hζ : LSeries f (w t) = -logDeriv riemannZeta (w t) := by
       simpa only [f, ζ, DirichletCharacter.LFunction_modOne_eq, Pi.mul_def, logDeriv, Pi.div_apply,
-        neg_div] using AnalyticNumberTheory.DirichletLFunction.LSeries_mangoldt_eq_neg_logDeriv ζ hp
+        neg_div] using AnalyticNumberTheory.DirichletL.LSeries_mangoldt_eq_neg_logDeriv ζ hp
     dsimp only [G, F, P, E]
     rw [harg, AnalyticNumberTheory.RiemannXi.logDeriv_one_sub,
       AnalyticNumberTheory.RiemannXi.logDeriv_eq_poles_gamma_zeta_of_re_gt_one hp, hγ, hζ]

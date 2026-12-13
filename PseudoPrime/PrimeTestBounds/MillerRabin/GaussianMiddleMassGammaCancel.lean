@@ -149,7 +149,7 @@ public theorem middle_mass_gamma_cancel (Q : Polynomial ℚ) (a : ℚ) {d₀ : �
   have hG : χ.gammaFactor = (1 : DirichletCharacter ℂ 1).gammaFactor := by
     funext z
     rw [he.gammaFactor_def,
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def]
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def]
   have hA := middle_xi_right_split Q a ha hd₀ hQ
   dsimp only at hc hz hA
   rw [hG] at hc

@@ -1027,8 +1027,7 @@ theorem gaussian_k197_cell18_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 114488) (B := 114574) (E := 137) (a := 8459 / 25)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell18 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell18 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple on compressed K197 cell 19 has
 a prime rejecting base within its squared certified radius. -/
@@ -1052,8 +1051,7 @@ theorem gaussian_k197_cell19_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 114576) (B := 114662) (E := 136) (a := 8459 / 25)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell19 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell19 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple on compressed K197 cell 20 has
 a prime rejecting base within its squared certified radius. -/
@@ -1077,8 +1075,7 @@ theorem gaussian_k197_cell20_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 114664) (B := 114835) (E := 111) (a := 8459 / 25)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell20 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell20 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple on compressed K197 cell 21 has
 a prime rejecting base within its squared certified radius. -/
@@ -1188,8 +1185,7 @@ theorem gaussian_k197_cell25_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 115458) (B := 115544) (E := 143) (a := 8459 / 25)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell25 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell25 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in this K197 range has a prime
 rejecting base within the squared certified radius. -/
@@ -1211,8 +1207,7 @@ theorem gaussian_k197_cell26_left_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 115543) (B := 115587) (E := 146) (a := 339916 / 1000)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell26 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell26 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in this K197 range has a prime
 rejecting base within the squared certified radius. -/
@@ -1234,9 +1229,7 @@ theorem gaussian_k197_cell26_right_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 115547) (B := 115587) (E := 141) (a := 339916 / 1000)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦
-          AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell26_right hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell26_right hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in this K197 range has a prime
 rejecting base within the squared certified radius. -/
@@ -1258,8 +1251,7 @@ theorem gaussian_k197_cell27_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 115586) (B := 115629) (E := 141) (a := 339916 / 1000)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell27 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell27 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple on K197 cell 28 has a prime
 rejecting base within the squared certified radius. -/
@@ -1281,8 +1273,7 @@ theorem gaussian_k197_cell28_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 115635) (B := 115721) (E := 145) (a := 339916 / 1000)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell28 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell28 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple on the left part of K197 cell 29
 has a prime rejecting base within the squared certified radius. -/
@@ -1306,8 +1297,7 @@ theorem gaussian_k197_cell29_left_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
   · exact
       local_boundary_of_cell (A := 115720) (B := 115764) (E := 151) (a := 340) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell29 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell29 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple on the right part of K197 cell 29
@@ -1332,9 +1322,7 @@ theorem gaussian_k197_cell29_right_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
   · exact
       local_boundary_of_cell (A := 115727) (B := 115764) (E := 145) (a := 340) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦
-          AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell29_right hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell29_right hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple on K197 cell 30 has a prime
@@ -1430,8 +1418,7 @@ theorem gaussian_k197_cell34_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
   · exact
       local_boundary_of_cell (A := 116692) (B := 116864) (E := 128) (a := 340) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell34 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell34 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple on K197 cell 35 has a prime
@@ -1455,8 +1442,7 @@ theorem gaussian_k197_cell35_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
   · exact
       local_boundary_of_cell (A := 116876) (B := 117220) (E := 126) (a := 340) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell35 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell35 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple on K197 cell 36 has a prime
@@ -1480,8 +1466,7 @@ theorem gaussian_k197_cell36_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
   · exact
       local_boundary_of_cell (A := 117232) (B := 117576) (E := 124) (a := 340) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell36 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell36 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 37 has a prime
@@ -1506,8 +1491,7 @@ theorem gaussian_k197_cell37_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
   · exact
       local_boundary_of_cell (A := 117589) (B := 117933) (E := 122) (a := 340) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell37 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell37 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 38 has a prime
@@ -1532,8 +1516,7 @@ theorem gaussian_k197_cell38_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
   · exact
       local_boundary_of_cell (A := 117946) (B := 118291) (E := 79) (a := 340) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell38 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell38 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 39 has a prime
@@ -1558,8 +1541,7 @@ theorem gaussian_k197_cell39_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
   · exact
       local_boundary_of_cell (A := 118303) (B := 118649) (E := 113) (a := 340) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell39 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell39 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 40 has a prime
@@ -1584,8 +1566,7 @@ theorem gaussian_k197_cell40_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
   · exact
       local_boundary_of_cell (A := 118661) (B := 119008) (E := 116) (a := 340) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell40 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell40 hx hy)
         (by norm_num only)
 
 /-- Under GRH, the left part of K197 cell 41 has a prime rejecting
@@ -1610,8 +1591,7 @@ theorem gaussian_k197_cell41_left_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
   · exact
       local_boundary_of_cell (A := 119020) (B := 119367) (E := 135) (a := 340) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell41 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell41 hx hy)
         (by norm_num only)
 
 /-- Under GRH, the right part of K197 cell 41 has a prime rejecting
@@ -1636,9 +1616,7 @@ theorem gaussian_k197_cell41_right_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
   · exact
       local_boundary_of_cell (A := 119039) (B := 119367) (E := 123) (a := 340) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦
-          AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell41_right hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell41_right hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in this K197 interval has a prime
@@ -1660,8 +1638,7 @@ theorem gaussian_k197_cell42_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 119379) (B := 119467) (E := 143) (a := 34549 / 100)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell42 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell42 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in this K197 interval has a prime
 rejecting base within the squared certified radius. -/
@@ -1682,8 +1659,7 @@ theorem gaussian_k197_cell43_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 119466) (B := 119510) (E := 167) (a := 34549 / 100)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell43 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell43 hx hy) (by norm_num only)
 
 /-- Under GRH, K197 cell 44 has a prime rejecting base within the squared
 certified radius for every uniform Korselt triple. -/
@@ -1703,8 +1679,7 @@ theorem gaussian_k197_cell44_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 119509) (B := 119553) (E := 177) (a := 3457 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell44 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell44 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in this K197 interval has a prime
 rejecting base within the squared certified radius. -/
@@ -1725,8 +1700,7 @@ theorem gaussian_k197_cell45_left_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 119559) (B := 119733) (E := 170) (a := 34549 / 100)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell45 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell45 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in this K197 interval has a prime
 rejecting base within the squared certified radius. -/
@@ -1747,9 +1721,7 @@ theorem gaussian_k197_cell45_right_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 119611) (B := 119733) (E := 164) (a := 34549 / 100)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦
-          AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell45_right hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell45_right hx hy) (by norm_num only)
 
 private theorem witness_below354 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {U s B a T P C : ℝ}
@@ -1837,8 +1809,7 @@ theorem gaussian_k197_cell46_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
   · exact
       local_boundary_of_cell (A := 119739) (B := 120087) (E := 130) (a := 346) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell46 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell46 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 47 has a prime
@@ -1858,8 +1829,7 @@ theorem gaussian_k197_cell47_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
   · exact
       local_boundary_of_cell (A := 120099) (B := 120448) (E := 122) (a := 346) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell47 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell47 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 48 has a prime
@@ -1880,8 +1850,7 @@ theorem gaussian_k197_cell48_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 120460) (B := 120635) (E := 155) (a := 34707 / 100)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell48 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell48 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 49 has a prime
 rejecting base within the squared certified radius. -/
@@ -1901,8 +1870,7 @@ theorem gaussian_k197_cell49_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 120634) (B := 120809) (E := 140) (a := 34707 / 100)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell49 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell49 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 50 has a prime
 rejecting base within the squared certified radius. -/
@@ -1922,8 +1890,7 @@ theorem gaussian_k197_cell50_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 120821) (B := 121171) (E := 112) (a := 34707 / 100)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell50 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell50 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 51 has a prime
 rejecting base within the squared certified radius. -/
@@ -1943,8 +1910,7 @@ theorem gaussian_k197_cell51_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 121170) (B := 121520) (E := 91) (a := 34707 / 100)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell51 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell51 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 52 has a prime
 rejecting base within the squared certified radius. -/
@@ -1964,8 +1930,7 @@ theorem gaussian_k197_cell52_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 121546) (B := 122247) (E := 68) (a := 34707 / 100)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell52 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell52 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 53 has a prime
 rejecting base within the squared certified radius. -/
@@ -1985,8 +1950,7 @@ theorem gaussian_k197_cell53_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 122272) (B := 122975) (E := 29) (a := 34707 / 100)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell53 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell53 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 54 has a prime
 rejecting base within the squared certified radius. -/
@@ -2006,8 +1970,7 @@ theorem gaussian_k197_cell54_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 123001) (B := 123706) (E := 67) (a := 34707 / 100)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell54 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell54 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 55 has a prime
 rejecting base within the squared certified radius. -/
@@ -2027,8 +1990,7 @@ theorem gaussian_k197_cell55_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 123732) (B := 124439) (E := 41) (a := 34707 / 100)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell55 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell55 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 56 has a prime
 rejecting base within the squared certified radius. -/
@@ -2048,8 +2010,7 @@ theorem gaussian_k197_cell56_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 124438) (B := 125147) (E := 34) (a := 34707 / 100)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell56 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell56 hx hy) (by norm_num only)
 
 private theorem witness_below370 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {U s B a T P C : ℝ}
@@ -2138,8 +2099,7 @@ theorem gaussian_k197_cell57_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 125200) (B := 126624) (E := 41) (a := 1769 / 5)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell57 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell57 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 58 has a prime
 rejecting base within the squared certified radius. -/
@@ -2159,8 +2119,7 @@ theorem gaussian_k197_cell58_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 126677) (B := 127392) (E := 92) (a := 1769 / 5)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell58 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell58 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 59 has a prime
 rejecting base within the squared certified radius. -/
@@ -2180,8 +2139,7 @@ theorem gaussian_k197_cell59_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 127418) (B := 128136) (E := 112) (a := 1769 / 5)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell59 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell59 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 60 has a prime
 rejecting base within the squared certified radius. -/
@@ -2201,8 +2159,7 @@ theorem gaussian_k197_cell60_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 128162) (B := 128882) (E := 75) (a := 1769 / 5)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell60 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell60 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 61 has a prime
 rejecting base within the squared certified radius. -/
@@ -2222,8 +2179,7 @@ theorem gaussian_k197_cell61_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 128908) (B := 130354) (E := 31) (a := 1769 / 5)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell61 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell61 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 62 has a prime
 rejecting base within the squared certified radius. -/
@@ -2243,8 +2199,7 @@ theorem gaussian_k197_cell62_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 130406) (B := 131861) (E := 46) (a := 1769 / 5)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell62 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell62 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 63 has a prime
 rejecting base within the squared certified radius. -/
@@ -2263,8 +2218,7 @@ theorem gaussian_k197_cell63_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
   · exact
       local_boundary_of_cell (A := 131913) (B := 133376) (E := 66) (a := 363) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell63 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell63 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 64 has a prime
@@ -2284,8 +2238,7 @@ theorem gaussian_k197_cell64_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
   · exact
       local_boundary_of_cell (A := 133429) (B := 134901) (E := 84) (a := 363) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell64 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell64 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 65 has a prime
@@ -2305,8 +2258,7 @@ theorem gaussian_k197_cell65_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
   · exact
       local_boundary_of_cell (A := 134953) (B := 136434) (E := 89) (a := 363) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell65 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell65 hx hy)
         (by norm_num only)
 
 private theorem witness_below395 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
@@ -2396,10 +2348,7 @@ theorem gaussian_k197_cell66_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 136486) (B := 137975) (E := 0) (a := 3693 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ by
-          simpa only [neg_zero] using
-            AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell66 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ by simpa only [neg_zero] using psi_k197_cell66 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 67 has a prime
 rejecting base within the squared certified radius. -/
@@ -2419,8 +2368,7 @@ theorem gaussian_k197_cell67_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 138028) (B := 139526) (E := 14) (a := 3693 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell67 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell67 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 68 has a prime
 rejecting base within the squared certified radius. -/
@@ -2440,10 +2388,7 @@ theorem gaussian_k197_cell68_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 139578) (B := 141084) (E := 0) (a := 3693 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ by
-          simpa only [neg_zero] using
-            AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell68 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ by simpa only [neg_zero] using psi_k197_cell68 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 69 has a prime
 rejecting base within the squared certified radius. -/
@@ -2463,10 +2408,7 @@ theorem gaussian_k197_cell69_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 141137) (B := 142652) (E := 0) (a := 3693 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ by
-          simpa only [neg_zero] using
-            AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell69 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ by simpa only [neg_zero] using psi_k197_cell69 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 70 has a prime
 rejecting base within the squared certified radius. -/
@@ -2486,8 +2428,7 @@ theorem gaussian_k197_cell70_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 142705) (B := 144228) (E := 39) (a := 3693 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell70 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell70 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 71 has a prime
 rejecting base within the squared certified radius. -/
@@ -2507,8 +2448,7 @@ theorem gaussian_k197_cell71_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 144281) (B := 145813) (E := 94) (a := 3693 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell71 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell71 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 72 has a prime
 rejecting base within the squared certified radius. -/
@@ -2528,8 +2468,7 @@ theorem gaussian_k197_cell72_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 145866) (B := 147407) (E := 50) (a := 3693 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell72 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell72 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 73 has a prime
 rejecting base within the squared certified radius. -/
@@ -2549,8 +2488,7 @@ theorem gaussian_k197_cell73_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 147459) (B := 149009) (E := 86) (a := 3693 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell73 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell73 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 74 has a prime
 rejecting base within the squared certified radius. -/
@@ -2570,8 +2508,7 @@ theorem gaussian_k197_cell74_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 149061) (B := 150620) (E := 24) (a := 3693 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell74 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell74 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 75 has a prime
 rejecting base within the squared certified radius. -/
@@ -2591,10 +2528,7 @@ theorem gaussian_k197_cell75_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 150619) (B := 152185) (E := 0) (a := 3693 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ by
-          simpa only [neg_zero] using
-            AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell75 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ by simpa only [neg_zero] using psi_k197_cell75 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 76 has a prime
 rejecting base within the squared certified radius. -/
@@ -2614,10 +2548,7 @@ theorem gaussian_k197_cell76_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 152292) (B := 155450) (E := 0) (a := 3693 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ by
-          simpa only [neg_zero] using
-            AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell76 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ by simpa only [neg_zero] using psi_k197_cell76 hx hy) (by norm_num only)
 
 private theorem witness_below426 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {U s B a T P C : ℝ}
@@ -2706,10 +2637,7 @@ theorem gaussian_k197_cell77_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 155556) (B := 158749) (E := 0) (a := 3943 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ by
-          simpa only [neg_zero] using
-            AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell77 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ by simpa only [neg_zero] using psi_k197_cell77 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 78 has a prime
 rejecting base within the squared certified radius. -/
@@ -2729,8 +2657,7 @@ theorem gaussian_k197_cell78_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 158856) (B := 162083) (E := 31) (a := 3943 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell78 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell78 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 79 has a prime
 rejecting base within the squared certified radius. -/
@@ -2750,8 +2677,7 @@ theorem gaussian_k197_cell79_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 162190) (B := 165452) (E := 94) (a := 3943 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell79 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell79 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 80 has a prime
 rejecting base within the squared certified radius. -/
@@ -2771,8 +2697,7 @@ theorem gaussian_k197_cell80_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 165559) (B := 167203) (E := 166) (a := 3943 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell80 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell80 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 81 has a prime
 rejecting base within the squared certified radius. -/
@@ -2792,8 +2717,7 @@ theorem gaussian_k197_cell81_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 167256) (B := 168909) (E := 213) (a := 4089 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell81 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell81 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 82 has a prime
 rejecting base within the squared certified radius. -/
@@ -2813,8 +2737,7 @@ theorem gaussian_k197_cell82_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 168962) (B := 170624) (E := 231) (a := 4089 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell82 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell82 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 83 has a prime
 rejecting base within the squared certified radius. -/
@@ -2834,8 +2757,7 @@ theorem gaussian_k197_cell83_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 170677) (B := 172347) (E := 179) (a := 4089 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell83 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell83 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 84 has a prime
 rejecting base within the squared certified radius. -/
@@ -2855,8 +2777,7 @@ theorem gaussian_k197_cell84_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 172346) (B := 174025) (E := 177) (a := 4089 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell84 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell84 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 85 has a prime
 rejecting base within the squared certified radius. -/
@@ -2876,8 +2797,7 @@ theorem gaussian_k197_cell85_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 174132) (B := 175820) (E := 262) (a := 4089 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell85 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell85 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 86 has a prime
 rejecting base within the squared certified radius. -/
@@ -2897,8 +2817,7 @@ theorem gaussian_k197_cell86_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 175872) (B := 177569) (E := 242) (a := 4089 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell86 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell86 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 87 has a prime
 rejecting base within the squared certified radius. -/
@@ -2918,8 +2837,7 @@ theorem gaussian_k197_cell87_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 177622) (B := 179327) (E := 209) (a := 4089 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell87 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell87 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 88 has a prime
 rejecting base within the squared certified radius. -/
@@ -2939,8 +2857,7 @@ theorem gaussian_k197_cell88_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 179326) (B := 181039) (E := 105) (a := 4089 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell88 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell88 hx hy) (by norm_num only)
 
 private theorem witness_below472 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {U s B a T P C : ℝ}
@@ -3029,8 +2946,7 @@ theorem gaussian_k197_cell89_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 181146) (B := 184598) (E := 190) (a := 4255 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell89 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell89 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 90 has a prime
 rejecting base within the squared certified radius. -/
@@ -3050,8 +2966,7 @@ theorem gaussian_k197_cell90_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 184705) (B := 188192) (E := 107) (a := 4255 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell90 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell90 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 91 has a prime
 rejecting base within the squared certified radius. -/
@@ -3071,8 +2986,7 @@ theorem gaussian_k197_cell91_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 188299) (B := 191820) (E := 77) (a := 4255 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell91 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell91 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 92 has a prime
 rejecting base within the squared certified radius. -/
@@ -3092,8 +3006,7 @@ theorem gaussian_k197_cell92_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 191927) (B := 195483) (E := 40) (a := 4255 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell92 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell92 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 93 has a prime
 rejecting base within the squared certified radius. -/
@@ -3113,8 +3026,7 @@ theorem gaussian_k197_cell93_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 195590) (B := 199180) (E := 39) (a := 4422 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell93 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell93 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 94 has a prime
 rejecting base within the squared certified radius. -/
@@ -3134,8 +3046,7 @@ theorem gaussian_k197_cell94_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 199287) (B := 202912) (E := 97) (a := 4422 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell94 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell94 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 95 has a prime
 rejecting base within the squared certified radius. -/
@@ -3155,8 +3066,7 @@ theorem gaussian_k197_cell95_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 203019) (B := 206679) (E := 144) (a := 4422 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell95 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell95 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 96 has a prime
 rejecting base within the squared certified radius. -/
@@ -3176,8 +3086,7 @@ theorem gaussian_k197_cell96_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 206786) (B := 210480) (E := 109) (a := 4422 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell96 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell96 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 97 has a prime
 rejecting base within the squared certified radius. -/
@@ -3197,10 +3106,7 @@ theorem gaussian_k197_cell97_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 210587) (B := 214316) (E := 0) (a := 4422 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ by
-          simpa only [neg_zero] using
-            AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell97 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ by simpa only [neg_zero] using psi_k197_cell97 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 98 has a prime
 rejecting base within the squared certified radius. -/
@@ -3220,8 +3126,7 @@ theorem gaussian_k197_cell98_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 214423) (B := 218186) (E := 105) (a := 4422 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell98 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell98 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 99 has a prime
 rejecting base within the squared certified radius. -/
@@ -3241,8 +3146,7 @@ theorem gaussian_k197_cell99_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : U
       local_boundary_of_cell (A := 218293) (B := 222091) (E := 141) (a := 4422 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell99 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell99 hx hy) (by norm_num only)
 
 private theorem witness_below522 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
     (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {U s B a T P C : ℝ}
@@ -3332,8 +3236,7 @@ theorem gaussian_k197_cell100_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
   · exact
       local_boundary_of_cell (A := 222198) (B := 229896) (E := 51) (a := 471) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell100 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell100 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 101 has a prime
@@ -3353,8 +3256,7 @@ theorem gaussian_k197_cell101_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
   · exact
       local_boundary_of_cell (A := 230112) (B := 234014) (E := 16) (a := 471) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell101 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell101 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 102 has a prime
@@ -3374,8 +3276,7 @@ theorem gaussian_k197_cell102_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
   · exact
       local_boundary_of_cell (A := 234121) (B := 238058) (E := 198) (a := 471) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell102 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell102 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 103 has a prime
@@ -3395,8 +3296,7 @@ theorem gaussian_k197_cell103_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
   · exact
       local_boundary_of_cell (A := 238164) (B := 246139) (E := 145) (a := 488) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell103 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell103 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 104 has a prime
@@ -3416,8 +3316,7 @@ theorem gaussian_k197_cell104_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
   · exact
       local_boundary_of_cell (A := 246355) (B := 254468) (E := 84) (a := 488) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell104 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell104 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 105 has a prime
@@ -3437,8 +3336,7 @@ theorem gaussian_k197_cell105_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
   · exact
       local_boundary_of_cell (A := 254684) (B := 262936) (E := 157) (a := 488) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell105 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell105 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 106 has a prime
@@ -3458,8 +3356,7 @@ theorem gaussian_k197_cell106_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
   · exact
       local_boundary_of_cell (A := 263152) (B := 271542) (E := 175) (a := 488) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell106 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell106 hx hy)
         (by norm_num only)
 
 private theorem sqrt_boundary_bound {r : ℝ} (hr : r ∈ Set.Ico 521 1000) :
@@ -3727,10 +3624,7 @@ theorem gaussian_k197_cell113_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 326302) (B := 345151) (E := 0) (a := 571) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ by
-          simpa only [neg_zero] using
-            AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell113 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ by simpa only [neg_zero] using psi_k197_cell113 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 114 has a prime
 rejecting base within the squared certified radius. -/
@@ -3749,8 +3643,7 @@ theorem gaussian_k197_cell114_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
   · exact
       local_boundary_of_cell (A := 345591) (B := 364994) (E := 13) (a := 571) (by norm_num only) hL
         (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
-        (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell114 hx hy)
+        (by norm_num only) (by norm_num only) (fun _ hx hy ↦ psi_k197_cell114 hx hy)
         (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple in K197 cell 115 has a prime
@@ -4544,8 +4437,7 @@ theorem gaussian_k197_cell133_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 673799) (B := 700957) (E := 379) (a := 8208 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell133 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell133 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple with logarithm in compressed cell 134 has
 a prime rejecting base within the squared certified radius by the signed boundary bound. -/
@@ -4565,8 +4457,7 @@ theorem gaussian_k197_cell134_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 701397) (B := 729110) (E := 271) (a := 8374 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell134 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell134 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple with logarithm in compressed cell 135 has
 a prime rejecting base within the squared certified radius by the signed boundary bound. -/
@@ -4586,8 +4477,7 @@ theorem gaussian_k197_cell135_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 729550) (B := 757816) (E := 412) (a := 8541 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell135 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell135 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple with logarithm in compressed cell 136 has
 a prime rejecting base within the squared certified radius by the signed boundary bound. -/
@@ -4607,8 +4497,7 @@ theorem gaussian_k197_cell136_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 758257) (B := 787078) (E := 396) (a := 8707 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell136 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell136 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple with logarithm in compressed cell 137 has
 a prime rejecting base within the squared certified radius by the signed boundary bound. -/
@@ -4628,8 +4517,7 @@ theorem gaussian_k197_cell137_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 787519) (B := 816893) (E := 103) (a := 8874 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell137 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell137 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple with logarithm in compressed cell 138 has
 a prime rejecting base within the squared certified radius by the signed boundary bound. -/
@@ -4649,8 +4537,7 @@ theorem gaussian_k197_cell138_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 817334) (B := 847262) (E := 154) (a := 9040 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell138 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell138 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple with logarithm in compressed cell 139 has
 a prime rejecting base within the squared certified radius by the signed boundary bound. -/
@@ -4670,8 +4557,7 @@ theorem gaussian_k197_cell139_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 847704) (B := 878186) (E := 139) (a := 9207 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell139 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell139 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple with logarithm in compressed cell 140 has
 a prime rejecting base within the squared certified radius by the signed boundary bound. -/
@@ -4691,8 +4577,7 @@ theorem gaussian_k197_cell140_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 878628) (B := 909664) (E := 119) (a := 9373 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell140 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell140 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple with logarithm in compressed cell 141 has
 a prime rejecting base within the squared certified radius by the signed boundary bound. -/
@@ -4712,10 +4597,7 @@ theorem gaussian_k197_cell141_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 910106) (B := 941696) (E := 0) (a := 9539 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ by
-          simpa only [neg_zero] using
-            AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell141 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ by simpa only [neg_zero] using psi_k197_cell141 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple with logarithm in compressed cell 142 has
 a prime rejecting base within the squared certified radius by the signed boundary bound. -/
@@ -4735,8 +4617,7 @@ theorem gaussian_k197_cell142_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 942138) (B := 974282) (E := 272) (a := 9706 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell142 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell142 hx hy) (by norm_num only)
 
 /-- Under GRH, a uniform Korselt triple with logarithm in compressed cell 143 has
 a prime rejecting base within the squared certified radius by the signed boundary bound. -/
@@ -4756,7 +4637,6 @@ theorem gaussian_k197_cell143_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
       local_boundary_of_cell (A := 974725) (B := 991007) (E := 483) (a := 9872 / 10)
         (by norm_num only) hL (by norm_num only) (by norm_num only) (by norm_num only)
         (by norm_num only) (by norm_num only) (by norm_num only)
-        (fun _ hx hy ↦ AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_gaussian_k197_cell143 hx hy)
-        (by norm_num only)
+        (fun _ hx hy ↦ psi_k197_cell143 hx hy) (by norm_num only)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

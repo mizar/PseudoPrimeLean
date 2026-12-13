@@ -187,22 +187,6 @@ theorem criterion_269999_to145000 {n : ℕ} (hn : 1 < n) (ho : Odd n)
   obtain ⟨p, hp, hb, hf⟩ := witness_269999_to145000 hn ho hc hGRH hU
   exact hf (hpass p hp hb)
 
-/-- The coefficient 0.269999 gives a rejecting prime throughout log n ≤ 75000. -/
-theorem witness_269999_to75000 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 75000) :
-    HasRejectingPrime n (max 2 (0.269999 * Real.log n ^ 2)) := by
-  exact witness_269999_to145000 hn ho hc hGRH (hU.trans (by norm_num only))
-
-/-- The coefficient 0.269999 characterizes odd primes through log 75000 under GRH. -/
-theorem criterion_269999_to75000 {n : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 75000) :
-    (∀ p : ℕ,
-        p.Prime →
-          (p : ℝ) ≤ max 2 (0.269999 * Real.log n ^ 2) →
-          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
-      n.Prime := by
-  exact criterion_269999_to145000 hn ho hGRH (hU.trans (by norm_num only))
-
 /-- The first K141 transition interval extends the coefficient 0.269999
 rejecting-prime bound through logarithm 179000. -/
 theorem witness_269999_to179000 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
@@ -294,22 +278,6 @@ theorem criterion_269999_to192250 {n : ℕ} (hn : 1 < n) (ho : Odd n)
   by_contra hc
   obtain ⟨p, hp, hb, hf⟩ := witness_269999_to192250 hn ho hc hGRH hU
   exact hf (hpass p hp hb)
-
-/-- Restrict the extended rejecting-prime bound to the original endpoint. -/
-theorem witness_269999_to189900 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 189900) :
-    HasRejectingPrime n (max 2 (0.269999 * Real.log n ^ 2)) :=
-  witness_269999_to192250 hn ho hc hGRH (hU.trans (by norm_num only))
-
-/-- Restrict the extended primality criterion to the original endpoint. -/
-theorem criterion_269999_to189900 {n : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 189900) :
-    (∀ p : ℕ,
-        p.Prime →
-          (p : ℝ) ≤ max 2 (0.269999 * Real.log n ^ 2) →
-          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
-      n.Prime :=
-  criterion_269999_to192250 hn ho hGRH (hU.trans (by norm_num only))
 
 /-- The short K141 transition cell extends the coefficient 0.269999
 rejecting-prime bound through logarithm 194400. -/
@@ -822,23 +790,5 @@ theorem criterion_2699999999_to245354 {n : ℕ} (hn : 1 < n) (ho : Odd n)
   by_contra hc
   obtain ⟨p, hp, hb, hf⟩ := witness_2699999999_to245354 hn ho hc hGRH hU
   exact hf (hpass p hp hb)
-
-/-- Under GRH, the extended K141 bound gives a rejecting prime with coefficient
-0.2699999999 for odd composites of logarithm at most 245300. -/
-theorem witness_2699999999_to245300 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 245300) :
-    HasRejectingPrime n (max 2 (0.2699999999 * Real.log n ^ 2)) := by
-  exact witness_2699999999_to245354 hn ho hc hGRH (hU.trans (by norm_num only))
-
-/-- Under GRH, the extended K141 criterion tests odd inputs greater than one
-with logarithm at most 245300 using coefficient 0.2699999999. -/
-theorem criterion_2699999999_to245300 {n : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hU : Real.log n ≤ 245300) :
-    (∀ p : ℕ,
-        p.Prime →
-          (p : ℝ) ≤ max 2 (0.2699999999 * Real.log n ^ 2) →
-          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
-      n.Prime := by
-  exact criterion_2699999999_to245354 hn ho hGRH (hU.trans (by norm_num only))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

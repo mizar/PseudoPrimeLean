@@ -19,7 +19,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Store the Taylor pole row over a common denominator. Each nonconstant numerator
 is obtained by multiplying the checked Taylor output by the complementary factors. -/
-private def poleRow : MiddleIntRow :=
+private def poleRow : PolyRow :=
   ⟨BData.den * 20 ^ 79 * (80 : ℕ).factorial,
     Array.ofFn fun i : Fin 81 ↦
       if i.val = 0 then 0
@@ -46,7 +46,7 @@ private theorem pole_num_eq (i : ℕ) (hi : i < 81) (hi₀ : i ≠ 0) :
     rw [hz, Nat.zero_mul] at hf
     exact Nat.factorial_ne_zero 80 hf.symm
   have h₂₀ : (20 : ℚ) ≠ 0 := by norm_num only
-  simp only [poleRow, MiddleIntRow.num, Array.getElem?_ofFn, dite_eq_left hi, Option.getD_some,
+  simp only [poleRow, PolyRow.num, Array.getElem?_ofFn, dite_eq_left hi, Option.getD_some,
     ite_eq_right hi₀, Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_natCast]
   rw [← hfq, ← hp, pow_add]
   let c : ℚ := 20 ^ (80 - i) * ((80 : ℕ).factorial / i.factorial : ℕ)
@@ -66,12 +66,12 @@ private theorem pole_row_poly : poleRow.poly 80 = middleK156SecondPole := by
       Polynomial.ofFn_coeff_eq_val_of_lt _ hi]
     by_cases hz : i = 0
     · subst i
-      simp only [poleRow, MiddleIntRow.num, Array.getElem?_ofFn,
+      simp only [poleRow, PolyRow.num, Array.getElem?_ofFn,
         dite_eq_left (show 0 < 81 from by decide), Option.getD_some, ite_true, Int.cast_zero,
         zero_div]
     · rw [ite_eq_right hz]
       exact pole_num_eq i hi hz
-  · simp only [MiddleIntRow.poly, middleK156SecondPole,
+  · simp only [PolyRow.poly, middleK156SecondPole,
       Polynomial.ofFn_coeff_eq_zero_of_ge _ (Nat.le_of_not_gt hi)]
 
 /-- The K156 Gamma upper polynomial with its Taylor pole subtracted.
@@ -89,18 +89,18 @@ public theorem middle_k156_gamma_net_eval (z : ℝ) :
 /-- Zero-padding the shorter upper row preserves the polynomial. -/
 private theorem upper_row_padded : upperRow.poly 80 = upperRow.poly 51 := by
   have hs : upperRow.nums.size ≤ 52 := by
-    simp only [upperRow, MiddleIntRow.gammaUpper, Array.size_ofFn, le_refl]
+    simp only [upperRow, PolyRow.gammaUpper, Array.size_ofFn, le_refl]
   ext i
   rw [upperRow.poly_coeff_all 80 (hs.trans (by decide)), upperRow.poly_coeff_all 51 hs]
 
 /-- Subtract the pole on the coefficient level using common denominators. -/
-private def netRow : MiddleIntRow :=
+private def netRow : PolyRow :=
   upperRow.add 80 (poleRow.scale (-1) 1)
 
 /-- The output of the integer subtraction is the net Gamma polynomial. -/
 private theorem net_row_poly : netRow.poly 80 = middleK156GammaNet := by
-  rw [netRow, MiddleIntRow.poly_add _ _ _ (by decide +kernel) (by decide +kernel), upper_row_padded,
-    upper_row_poly, MiddleIntRow.poly_scale, pole_row_poly]
+  rw [netRow, PolyRow.poly_add _ _ _ (by decide +kernel) (by decide +kernel), upper_row_padded,
+    upper_row_poly, PolyRow.poly_scale, pole_row_poly]
   simp only [middleK156GammaNet, Int.cast_neg, Int.cast_one, div_one, Polynomial.C_neg,
     Polynomial.C_1, neg_mul, one_mul, sub_eq_add_neg]
 
@@ -148,7 +148,7 @@ public theorem middle_k156_gamma_left_scaled :
   simpa only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow, neg_mul] using h
 
 /-- Translate the net row to the left endpoint of the K156 physical range. -/
-private def netLocalRow : MiddleIntRow :=
+private def netLocalRow : PolyRow :=
   netRow.shift 80 55 2
 
 /-- Bound net curvature after subtracting the second pole at the coefficient level. -/

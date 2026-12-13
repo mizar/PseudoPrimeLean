@@ -7,7 +7,8 @@ Authors: Mizar
 module
 
 public import PseudoPrime.NumberTheory.ResidueSubgroup
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianLowFloorBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMR35000WitnessBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMRRefinedNumerics
 
 /-! # Generic Gaussian witness branches -/
 
