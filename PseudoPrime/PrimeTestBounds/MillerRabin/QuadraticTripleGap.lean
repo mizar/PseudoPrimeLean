@@ -36,8 +36,8 @@ theorem gamma_pair_gap_of_all_pass {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero
       (∑' k : ℕ, Real.exp (-(k : ℝ) / x) * ArithmeticFunction.vonMangoldt k / Real.sqrt x) +
             2 * (11783423 / 25000000 : ℝ) * (Real.log n) -
           477 / 100 +
-        ((∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-          4 * ∑ k ∈ s, Analysis.gammaResolventMangoldtWeight k) +
+        ((∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+          4 * ∑ k ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         ((7 / 3 : ℝ) * (Real.log n) + 12) / Real.sqrt x +
         (105 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
         3 / (x * Real.sqrt x) := by
@@ -113,8 +113,8 @@ theorem gamma_pair_gap_of_cutoff_pass {n p q r : ℕ} [NeZero n] [NeZero p] [NeZ
       (∑' k : ℕ, Real.exp (-(k : ℝ) / x) * ArithmeticFunction.vonMangoldt k / Real.sqrt x) +
             2 * (11783423 / 25000000 : ℝ) * (Real.log n) -
           477 / 100 +
-        ((∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-          4 * ∑ k ∈ s, Analysis.gammaResolventMangoldtWeight k) +
+        ((∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+          4 * ∑ k ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         ((7 / 3 : ℝ) * (Real.log n) + 12) / Real.sqrt x +
         (105 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
         3 / (x * Real.sqrt x) := by
@@ -147,8 +147,8 @@ theorem exists_prime_reject_of_gamma_gap {n p q r : ℕ} [NeZero n] [NeZero p] [
       (∑' k : ℕ, Real.exp (-(k : ℝ) / x) * ArithmeticFunction.vonMangoldt k / Real.sqrt x) +
               2 * (11783423 / 25000000 : ℝ) * (Real.log n) -
             477 / 100 +
-          ((∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-            4 * ∑ k ∈ s, Analysis.gammaResolventMangoldtWeight k) +
+          ((∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+            4 * ∑ k ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
           ((7 / 3 : ℝ) * (Real.log n) + 12) / Real.sqrt x +
           (105 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
           3 / (x * Real.sqrt x) <

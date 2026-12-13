@@ -64,7 +64,7 @@ theorem reflected_ordinary_integrable_570 {q : ℕ} [NeZero q] (χ : DirichletCh
   dsimp only [F]
   rw [tsum_mul_right]
   change LSeries f _ * _ = _
-  rw [AnalyticNumberTheory.DirichletLFunction.LSeries_mangoldt_eq_neg_logDeriv χ
+  rw [AnalyticNumberTheory.DirichletL.LSeries_mangoldt_eq_neg_logDeriv χ
       (show (1 : ℝ) < ((((17 / 16 : ℝ) : ℂ) + Complex.I * (-t : ℝ))).re
         by
         simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
@@ -106,11 +106,10 @@ theorem reflected_arch_eq_gamma_570 {q : ℕ} [NeZero q] (χ : DirichletCharacte
     norm_num only
   have hp : 0 < z.re := zero_lt_one.trans_le hr
   have he :=
-    AnalyticNumberTheory.DirichletLFunction.L_logDeriv_sub_gamma_of_regular hne
-      (AnalyticNumberTheory.DirichletLFunction.completed_ne_zero_of_one_le_re hne hr)
-      (AnalyticNumberTheory.DirichletLFunction.gammaFactor_ne_zero_of_re_pos χ hp)
-      (AnalyticNumberTheory.DirichletLFunction.analyticAt_gammaFactor_of_re_pos χ
-          hp).differentiableAt
+    AnalyticNumberTheory.DirichletL.L_logDeriv_sub_gamma_of_regular hne
+      (AnalyticNumberTheory.DirichletL.completed_ne_zero_of_one_le_re hne hr)
+      (AnalyticNumberTheory.DirichletL.gammaFactor_ne_zero_of_re_pos χ hp)
+      (AnalyticNumberTheory.DirichletL.analyticAt_gammaFactor_of_re_pos χ hp).differentiableAt
   change (logDeriv χ.completedLFunction z - logDeriv χ.LFunction z) * _ = _
   rw [he]
   ring
@@ -224,8 +223,8 @@ theorem even_gamma_cost_eq_570 {p q : ℕ} [NeZero p] [NeZero q] (a : DirichletC
     (b : DirichletCharacter ℂ q) (ha : a⁻¹ ≠ 1) (hb : b⁻¹ ≠ 1) (hea : a.Even) (heb : b.Even)
     (x : ℝ) :
     reflectedArch570 a⁻¹ x + rightGamma570 a x = reflectedArch570 b⁻¹ x + rightGamma570 b x := by
-  have heA : a⁻¹.Even := AnalyticNumberTheory.DirichletLFunction.character_even_inv_iff.mpr hea
-  have heB : b⁻¹.Even := AnalyticNumberTheory.DirichletLFunction.character_even_inv_iff.mpr heb
+  have heA : a⁻¹.Even := AnalyticNumberTheory.DirichletL.character_even_inv_iff.mpr hea
+  have heB : b⁻¹.Even := AnalyticNumberTheory.DirichletL.character_even_inv_iff.mpr heb
   rw [reflected_arch_even_eq_570 a⁻¹ b⁻¹ ha hb heA heB x]
   unfold rightGamma570
   have hγ : a.gammaFactor = b.gammaFactor := by
@@ -408,8 +407,8 @@ theorem triple_explicit_upper_570 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero s]
     triple_contour_upper_570 hG hG.riemann a b c hP hQ hS pa pb pc na nb nc ia ib ic hl hu ht hA hB
       hC
   have hm :=
-    quarter_mass_radius_570 a b c hP hQ hS (hG p a pa) (hG q b pb) (hG s c pc) pa pb pc na nb nc ia
-      ib ic hl hu ht hA hB hC hlog hG.riemann ea eb ec
+    quarter_mass_radius_1000 a b c hP hQ hS (hG p a pa) (hG q b pb) (hG s c pc) pa pb pc na nb nc ia
+      ib ic hl (hu.trans (by norm_num only)) ht hA hB hC hlog hG.riemann ea eb ec
   have hb := congrArg Complex.re (even_gamma_cost_eq_570 b a ib ia eb ea x)
   have hc := congrArg Complex.re (even_gamma_cost_eq_570 c a ic ia ec ea x)
   have hw := (quarter_reflected_weight_570 hl hu).1

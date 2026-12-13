@@ -89,8 +89,8 @@ theorem mass_identity_primes_576 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
   apply
     mass_identity_primes_of_recovery a b c hP hQ hR hRA hRB hRC hpA hpB hpC hnA hnB hnC hiA hiB hiC
       s hS ht hA hB hC w hw hlog _ htail
-  linarith only [euler570_total_lower hRH, quarter_gamma_even_570 heA, quarter_gamma_even_570 heB,
-    quarter_gamma_even_570 heC]
+  linarith only [euler570_total_lower hRH, quarter_gamma_even_7346 heA, quarter_gamma_even_7346 heB,
+    quarter_gamma_even_7346 heC]
 
 /-- Euler mass at a prime above X where all three characters equal one, and zero elsewhere. -/
 noncomputable def identityWeight576 {p q r : ℕ} (a : DirichletCharacter ℂ p)
@@ -182,7 +182,7 @@ theorem mass_identity_series_576 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
   apply
     mass_identity_series_of_recovery a b c hP hQ hR hRA hRB hRC hpA hpB hpC hnA hnB hnC hiA hiB hiC
       s hS ht hA hB hC hlog _ htail
-  linarith only [euler570_total_lower hRH, quarter_gamma_even_570 heA, quarter_gamma_even_570 heB,
-    quarter_gamma_even_570 heC]
+  linarith only [euler570_total_lower hRH, quarter_gamma_even_7346 heA, quarter_gamma_even_7346 heB,
+    quarter_gamma_even_7346 heC]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -211,7 +211,7 @@ theorem quarter_cosine_gamma_cancel_644 {q : ℕ} [NeZero q] (χ : DirichletChar
   have hg : χ.gammaFactor = (1 : DirichletCharacter ℂ 1).gammaFactor := by
     funext z
     rw [he.gammaFactor_def,
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def]
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def]
   have h := twoShift_level_one_forward quarterSymmetricMellin644 rfl (Real.exp_pos b)
   dsimp only at h
   have hk : quarterSymmetricMellin644.function = quarterSymmetricKernel644 := rfl

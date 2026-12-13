@@ -179,7 +179,7 @@ theorem logDeriv_integral_570 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
       Complex.one_re]
     norm_num only
   dsimp only
-  rw [AnalyticNumberTheory.DirichletLFunction.LSeries_mangoldt_eq_neg_logDeriv χ hre]
+  rw [AnalyticNumberTheory.DirichletL.LSeries_mangoldt_eq_neg_logDeriv χ hre]
   simp only [logDeriv, Pi.div_apply, neg_div]
 
 /-- Real character signs and the inverse-scale Mellin transform form the reflected term. -/

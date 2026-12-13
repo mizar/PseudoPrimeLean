@@ -143,8 +143,7 @@ logarithmic Dirichlet series at exponent 38/25. -/
 theorem twoShiftReflected_summable (z : ℝ) :
     Summable (fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * twoShiftReflectedDensity z n) := by
   have hm :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25)
-      (by norm_num only)
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25) (by norm_num only)
   have hs :=
     summable_sum (s := Finset.range 6)
       (fun k _ ↦ (hm k).mul_left ((Nat.choose 5 k : ℝ) * z ^ (5 - k)))

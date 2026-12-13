@@ -50,7 +50,8 @@ theorem gammaPrefix100Radius_lower_seven_half {L : ℝ} (hL : 270 ≤ L) :
 index-100 Gamma budget strictly smaller than the normalized main term. -/
 theorem gammaPrefix100_signed_budget_gap {n : ℕ} [NeZero n] (hRH : RiemannHypothesis) {L C b : ℝ}
     (hlog : Real.log n = L) (hL : 240 ≤ L) (hD : 0 ≤ 591 / 50 - 2 * C)
-    (hprefix : C ≤ ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) :
+    (hprefix :
+      C ≤ ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) :
     gammaSignedPrefixMRBudget n n (gammaPrefix100Radius L C ^ 2) b <
       (91 / 100 : ℝ) * gammaPrefix100Radius L C - 1 - 14 / gammaPrefix100Radius L C := by
   let r : ℝ := gammaPrefix100Radius L C
@@ -117,7 +118,8 @@ positive root. The common cost decreases with the radius, while the normalized
 index-100 margin increases. -/
 theorem gammaPrefix100_signed_budget_gap_of_radius {n : ℕ} [NeZero n] (hRH : RiemannHypothesis)
     {L C b r : ℝ} (hlog : Real.log n = L) (hL : 240 ≤ L) (hD : 0 ≤ 591 / 50 - 2 * C)
-    (hprefix : C ≤ ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+    (hprefix :
+      C ≤ ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hr : gammaPrefix100Radius L C ≤ r) :
     gammaSignedPrefixMRBudget n n (r ^ 2) b < (91 / 100 : ℝ) * r - 1 - 14 / r := by
   let r0 : ℝ := gammaPrefix100Radius L C
@@ -243,7 +245,9 @@ theorem exists_prime_witness_gamma100_prefix1000_GRH {n : ℕ} [NeZero n] (hn : 
   have hprefix := LLS.gamma_prefix1000_lower_halfline hGRH.riemann (le_refl (1000 : ℝ))
   norm_num only [Nat.floor_ofNat] at hprefix
   have hprefix' :
-    (203 / 50 : ℝ) ≤ ∑ k ∈ Finset.Ioc 0 ⌊(1000 : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight k := by
+    (203 / 50 : ℝ) ≤
+      ∑ k ∈ Finset.Ioc 0 ⌊(1000 : ℝ)⌋₊,
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k := by
     norm_num only [Nat.floor_ofNat]
     exact hprefix
   have hgap :=
@@ -295,7 +299,8 @@ theorem exists_prime_witness_gamma100_prefix50000_GRH {n : ℕ} [NeZero n] (hn :
   norm_num only [Nat.floor_ofNat] at hprefix
   have hprefix' :
     (28493 / 5000 : ℝ) ≤
-      ∑ k ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight k := by
+      ∑ k ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊,
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k := by
     norm_num only [Nat.floor_ofNat]
     exact hprefix
   have hgap :=
@@ -358,7 +363,8 @@ theorem exists_prime_gamma100_clipped50000_GRH {n : ℕ} [NeZero n] (hn : 1 < n)
   norm_num only [Nat.floor_ofNat] at hprefix
   have hprefix' :
     (28493 / 5000 : ℝ) ≤
-      ∑ k ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight k := by
+      ∑ k ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊,
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k := by
     norm_num only [Nat.floor_ofNat]
     exact hprefix
   have hgap :=

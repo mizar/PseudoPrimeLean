@@ -24,8 +24,8 @@ Keep the actual even Gamma cost, total Euler mass and twice the prefix; replace
 only the contour tail by (35/2)x^(-9/16)+1/(x sqrt x). -/
 noncomputable def gammaReflectedMRBudget (n Q : ℕ) (x b : ℝ) : ℝ :=
   (11783423 / 25000000 : ℝ) * Real.log n + LLS.PaperStatements.gammaSignedGammaCost Complex.Gammaℝ +
-        (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-      2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+        (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+      2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
     ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
     (35 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
     1 / (x * Real.sqrt x)
@@ -101,15 +101,15 @@ The strict common-cost estimate supplies strictness even at a scalar gap root. -
 theorem gammaReflectedBudget_lt_common (hRH : RiemannHypothesis) (n Q : ℕ) (x b : ℝ) :
     gammaReflectedMRBudget n Q x b <
       (11783423 / 25000000 : ℝ) * Real.log n + 541 / 50 -
-          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
         (35 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
         1 / (x * Real.sqrt x) := by
   have h :=
     LLS.gamma_even_common_cost_lt_precise hRH
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even
   have hf : (1 : DirichletCharacter ℂ 1).gammaFactor = Complex.Gammaℝ :=
-    funext AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def
+    funext AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def
   rw [hf] at h
   dsimp only [gammaReflectedMRBudget]
   linarith only [h]

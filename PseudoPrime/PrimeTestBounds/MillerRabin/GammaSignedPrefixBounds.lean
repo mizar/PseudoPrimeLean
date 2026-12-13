@@ -45,8 +45,8 @@ full Euler mass and twice the prefix are retained, with the pole and left costs.
 The following theorem states the hypotheses needed to use this numerical quantity. -/
 noncomputable def gammaSignedPrefixMRBudget (n Q : ℕ) (x b : ℝ) : ℝ :=
   (11783423 / 25000000 : ℝ) * Real.log n + LLS.PaperStatements.gammaSignedGammaCost Complex.Gammaℝ +
-        (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-      2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+        (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+      2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
     ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
     43 * x ^ (-9 / 16 : ℝ)
 

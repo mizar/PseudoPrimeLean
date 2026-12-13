@@ -107,57 +107,9 @@ theorem exists_least_prime_witness_le_0282924 {n : ℕ} (ho : Odd n) (hcomp : ¬
       (Nat.cast_le.mpr (Nat.find_min' hex ⟨hp, hf⟩)).trans hb, fun r hr hfail ↦
       Nat.find_min' hex ⟨hr, hfail⟩⟩
 
-/-- Preserve the former coefficient-0.282976 statement for callers.
-The sharper all-input statement implies it by coefficient monotonicity. -/
-theorem exists_prime_witness_le_0282976 {n : ℕ} (ho : Odd n) (hcomp : ¬n.Prime)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hN : 10 ^ 9565217391305 ≤ n) :
-    ∃ p : ℕ,
-      p.Prime ∧
-        (p : ℝ) ≤ (282976 / 1000000 : ℝ) * (Real.log n) ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  obtain ⟨p, hp, hb, hfail⟩ := exists_prime_witness_le_0282924 ho hcomp hGRH hN
-  have hcoef : (282924 / 1000000 : ℝ) ≤ 282976 / 1000000 := by norm_num only
-  exact ⟨p, hp, hb.trans (mul_le_mul_of_nonneg_right hcoef (sq_nonneg (Real.log n))), hfail⟩
-
-/-- Preserve the former coefficient-0.282977 statement for callers.
-The sharper all-input statement implies it by coefficient monotonicity. -/
-theorem exists_prime_witness_le_0282977 {n : ℕ} (ho : Odd n) (hcomp : ¬n.Prime)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hN : 10 ^ 9565217391305 ≤ n) :
-    ∃ p : ℕ,
-      p.Prime ∧
-        (p : ℝ) ≤ (282977 / 1000000 : ℝ) * (Real.log n) ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  obtain ⟨p, hp, hb, hfail⟩ := exists_prime_witness_le_0282924 ho hcomp hGRH hN
-  have hcoef : (282924 / 1000000 : ℝ) ≤ 282977 / 1000000 := by norm_num only
-  exact ⟨p, hp, hb.trans (mul_le_mul_of_nonneg_right hcoef (sq_nonneg (Real.log n))), hfail⟩
-
-/-- Preserve the former coefficient-0.282982 theorem for downstream callers.
-The sharper all-input statement implies it by monotonicity of the coefficient. -/
-theorem exists_prime_witness_le_0282982 {n : ℕ} (ho : Odd n) (hcomp : ¬n.Prime)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hN : 10 ^ 9565217391305 ≤ n) :
-    ∃ p : ℕ,
-      p.Prime ∧
-        (p : ℝ) ≤ (282982 / 1000000 : ℝ) * (Real.log n) ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  obtain ⟨p, hp, hb, hfail⟩ := exists_prime_witness_le_0282924 ho hcomp hGRH hN
-  have hcoef : (282924 / 1000000 : ℝ) ≤ 282982 / 1000000 := by norm_num only
-  exact ⟨p, hp, hb.trans (mul_le_mul_of_nonneg_right hcoef (sq_nonneg (Real.log n))), hfail⟩
-
-/-- The coefficient-0.282924 theorem also implies the former coefficient-0.283
-bound. This keeps the existing public statement available to downstream callers. -/
-theorem exists_prime_witness_le_0283 {n : ℕ} (ho : Odd n) (hcomp : ¬n.Prime)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hN : 10 ^ 9565217391305 ≤ n) :
-    ∃ p : ℕ,
-      p.Prime ∧
-        (p : ℝ) ≤ (283 / 1000 : ℝ) * (Real.log n) ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  obtain ⟨p, hp, hb, hfail⟩ := exists_prime_witness_le_0282924 ho hcomp hGRH hN
-  have hcoef : (282924 / 1000000 : ℝ) ≤ 283 / 1000 := by norm_num only
-  exact ⟨p, hp, hb.trans (mul_le_mul_of_nonneg_right hcoef (sq_nonneg (Real.log n))), hfail⟩
-
 /-- Under GRH for odd n above the common decimal threshold,
 strong passage for every prime base through (283/1000)log(n)^2 is equivalent
-to primality. The composite direction uses the all-branch witness theorem;
+to primality. The composite direction uses the sharper coefficient 0.282924;
 the prime direction restricts the existing log-squared criterion. -/
 theorem prime_iff_pass_primes_0283_logSq_GRH {n : ℕ} (ho : Odd n)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hN : 10 ^ 9565217391305 ≤ n) :
@@ -169,8 +121,9 @@ theorem prime_iff_pass_primes_0283_logSq_GRH {n : ℕ} (ho : Odd n)
   constructor
   · intro hpass
     by_contra hcomp
-    obtain ⟨p, hp, hb, hf⟩ := exists_prime_witness_le_0283 ho hcomp hGRH hN
-    exact hf (hpass p hp hb)
+    obtain ⟨p, hp, hb, hf⟩ := exists_prime_witness_le_0282924 ho hcomp hGRH hN
+    have hcoef : (282924 / 1000000 : ℝ) ≤ 283 / 1000 := by norm_num only
+    exact hf (hpass p hp (hb.trans (mul_le_mul_of_nonneg_right hcoef (sq_nonneg _))))
   · intro hp p hprime hb
     have hL := log_ge_triangular_large_index_of_decimal hN
     have hnpos : 0 < (n : ℝ) := by exact_mod_cast Odd.pos ho

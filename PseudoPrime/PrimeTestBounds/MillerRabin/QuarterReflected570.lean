@@ -114,8 +114,7 @@ theorem reflected_prefix_lower_570 {z : ℝ} (hz : 0 ≤ z) :
 Dirichlet series at exponent 38/25. -/
 private theorem reflected_summable (j : ℕ) : Summable (reflectedMoment570 j) := by
   have h :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25)
-      (by norm_num only) j
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25) (by norm_num only) j
   apply h.congr
   intro n
   rw [reflectedMoment570, Real.rpow_neg (Nat.cast_nonneg n), div_eq_mul_inv]

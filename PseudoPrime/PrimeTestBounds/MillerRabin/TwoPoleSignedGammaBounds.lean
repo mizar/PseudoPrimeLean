@@ -40,7 +40,7 @@ theorem exists_prime_twoPoleConstantGap_GRH {n : ℕ} [NeZero n] (hn : 1 < n) (h
   apply
     LLS.prime_trivial_false_of_twoPoleConstantGap (LLS.pullbackCharacter χ')
       (LLS.pullbackCharacter_ne_one_of_ne_one χ' hχz) (le_refl n) hGRH hx
-      (AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant_le_signed _) hgap
+      (AnalyticNumberTheory.DirichletL.twoPoleGammaConstant_le_signed _) hgap
   intro p hp hb
   obtain ⟨u, hu, he⟩ := hHpass p (hpass p hp hb)
   rw [← he]

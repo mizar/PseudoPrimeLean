@@ -65,8 +65,7 @@ theorem sixth_pole_zero_series_identity {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ 
     exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hA ρ
   exact
     sixth_pole_weighted_identity ha hn
-      (AnalyticNumberTheory.DirichletLFunction.summable_completed_resolvent_terms hq hRH hp hne hinv
-        ha)
+      (AnalyticNumberTheory.DirichletL.summable_completed_resolvent_terms hq hRH hp hne hinv ha)
 
 /-- Under individual RH, eight times the actual refined-kernel zero mass is
 the linear combination of the Poisson zero series at `27/25` and its two

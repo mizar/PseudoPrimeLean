@@ -365,8 +365,7 @@ theorem three_shift_euler_summable :
         ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (38 / 25 : ℝ) *
           threeShiftEulerPoly (Real.log n)) := by
   have hm :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25)
-      (by norm_num only)
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25) (by norm_num only)
   have h :=
     (((hm 0).mul_left ((coeff117 0) - 5 * (coeff117 1) + 25 * (coeff117 2))).add
           ((hm 1).mul_left ((coeff117 1) - 10 * (coeff117 2)))).add

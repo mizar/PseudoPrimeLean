@@ -25,8 +25,8 @@ theorem uniformKorselt_reject_gamma {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Un
       (∑' k : ℕ, Real.exp (-(k : ℝ) / x) * ArithmeticFunction.vonMangoldt k / Real.sqrt x) +
               2 * (11783423 / 25000000 : ℝ) * Real.log n -
             477 / 100 +
-          ((∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-            4 * ∑ k ∈ s, Analysis.gammaResolventMangoldtWeight k) +
+          ((∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+            4 * ∑ k ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
           ((7 / 3 : ℝ) * Real.log n + 12) / Real.sqrt x +
           (105 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
           3 / (x * Real.sqrt x) <

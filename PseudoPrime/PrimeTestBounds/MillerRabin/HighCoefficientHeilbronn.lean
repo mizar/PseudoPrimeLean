@@ -33,7 +33,7 @@ theorem eventually_highCoeff_nonsquarefree :
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have hpow :=
     hL.eventually
-      (NumberTheory.eventually_const_mul_rpow_le_rpow (C := (16 / 7 : ℝ)) (b := (37 / 20 : ℝ)) (A :=
+      (Analysis.eventually_const_mul_rpow_le_rpow (C := (16 / 7 : ℝ)) (b := (37 / 20 : ℝ)) (A :=
         (2 : ℝ)) (by norm_num only))
   filter_upwards [eventually_exists_prime_witness_of_height_layers (A := (37 / 20 : ℝ))
       (by norm_num only),

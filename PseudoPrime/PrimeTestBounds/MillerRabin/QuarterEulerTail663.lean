@@ -76,8 +76,7 @@ private theorem q_summable :
         ArithmeticFunction.vonMangoldt n *
           ((n : ℝ) ^ (-(8 / 5) : ℝ) * quarterAuxProfile656 (Real.log n))) := by
   have hm :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5)
-      (by norm_num only)
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5) (by norm_num only)
   refine
     (((hm 2).mul_left ((11 / 10 : ℝ) ^ 2 / 8)).add ((hm 1).mul_left (3 * (11 / 10) / 8))).add
         ((hm 0).mul_left (3 / 8)) |>.congr

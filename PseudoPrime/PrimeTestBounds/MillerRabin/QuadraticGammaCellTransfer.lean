@@ -20,7 +20,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 the finite center certificate required by the middle-cell proof. -/
 theorem euler_mass_le_12372_of_center (hRH : RiemannHypothesis)
     (hc : LLS.gammaEulerMassCenter 50000 ≤ (30929 / 2500 : ℝ)) :
-    (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) ≤ (3093 / 250 : ℝ) := by
+    (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) ≤ (3093 / 250 : ℝ) := by
   have h := (LLS.gammaEulerMass_bounds_50000 hRH).2
   linarith only [h, hc]
 
@@ -31,8 +31,8 @@ comparison. This connects interval certificates to the witness criterion. -/
 theorem gamma_gap_of_numeric_bounds (s : Finset ℕ) (x L S U P : ℝ)
     (hS : S ≤ ∑ k ∈ s, Real.exp (-(k : ℝ) / x) * ArithmeticFunction.vonMangoldt k / Real.sqrt x)
     (hU : (∑' k : ℕ, Real.exp (-(k : ℝ) / x) * ArithmeticFunction.vonMangoldt k / Real.sqrt x) ≤ U)
-    (hP : P ≤ ∑ k ∈ s, Analysis.gammaResolventMangoldtWeight k)
-    (hE : (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) ≤ (3093 / 250 : ℝ))
+    (hP : P ≤ ∑ k ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
+    (hE : (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) ≤ (3093 / 250 : ℝ))
     (hnum :
       U + 2 * (11783423 / 25000000 : ℝ) * L - 477 / 100 + (3093 / 250 - 4 * P) +
           ((7 / 3 : ℝ) * L + 12) / Real.sqrt x +
@@ -42,8 +42,8 @@ theorem gamma_gap_of_numeric_bounds (s : Finset ℕ) (x L S U P : ℝ)
     (∑' k : ℕ, Real.exp (-(k : ℝ) / x) * ArithmeticFunction.vonMangoldt k / Real.sqrt x) +
             2 * (11783423 / 25000000 : ℝ) * L -
           477 / 100 +
-        ((∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-          4 * ∑ k ∈ s, Analysis.gammaResolventMangoldtWeight k) +
+        ((∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+          4 * ∑ k ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         ((7 / 3 : ℝ) * L + 12) / Real.sqrt x +
         (105 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
         3 / (x * Real.sqrt x) <

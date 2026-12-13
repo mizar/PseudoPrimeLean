@@ -197,8 +197,8 @@ theorem reflected_tail_cap_570 (hRH : RiemannHypothesis) (j : ℕ) (hj : j ≤ 5
     rw [show -(13 / 25 : ℝ) - 1 = -(38 / 25 : ℝ) by norm_num only, mul_assoc]
   have hs : Summable (fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * f n) := by
     apply
-      (AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25)
-          (by norm_num only) j).congr
+      (AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25) (by norm_num only)
+          j).congr
     intro n
     rw [hn, reflectedMoment570, Real.rpow_neg (Nat.cast_nonneg n), div_eq_mul_inv]
   have hd (t : ℝ) (ht : 2701 ≤ t) : DifferentiableAt ℝ f t := by

@@ -82,7 +82,7 @@ theorem triangle_prime_mass_576 (hRH : RiemannHypothesis) {r : ℝ} (hl : 287 �
     dsimp only [v]
     rw [two_mul, Real.exp_add, Real.exp_log hr, sq]
   have hn :=
-    triangle_mangoldt_nonprime_576 hl hu (s.filter (fun n => ¬n.Prime))
+    triangle_mangoldt_nonprime_316 hl (hu.trans (by norm_num only)) (s.filter (fun n => ¬n.Prime))
       (fun n h => (Finset.mem_filter.mp h).2) (fun n => Real.log n - v)
       (fun n h =>
         heq ▸

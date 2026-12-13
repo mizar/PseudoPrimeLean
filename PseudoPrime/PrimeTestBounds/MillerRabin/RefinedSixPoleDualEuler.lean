@@ -174,7 +174,7 @@ theorem refined_reflected_logDeriv_integral {q : ℕ} [NeZero q] (χ : Dirichlet
       Complex.one_re]
     norm_num only
   dsimp only
-  rw [AnalyticNumberTheory.DirichletLFunction.LSeries_mangoldt_eq_neg_logDeriv χ hre]
+  rw [AnalyticNumberTheory.DirichletL.LSeries_mangoldt_eq_neg_logDeriv χ hre]
   simp only [logDeriv, Pi.div_apply, neg_div]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

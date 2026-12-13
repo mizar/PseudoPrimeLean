@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.AppendixCPairKernel
 import PseudoPrime.Analysis.BernsteinIntegral
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

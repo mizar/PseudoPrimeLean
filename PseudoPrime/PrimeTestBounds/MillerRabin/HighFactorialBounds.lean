@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.HighFactorialTriple
+import PseudoPrime.NumberTheory.PrimeFactorPairClassification
 
 /-! # Factorial-coefficient bounds for all odd composites -/
 

@@ -135,9 +135,8 @@ private theorem xi_gamma_analytic (u : ℝ) (hu : 1 / 2 < u) :
     rw [Complex.ofReal_re]
     linarith only [hu]
   have ha :=
-    AnalyticNumberTheory.DirichletLFunction.analyticAt_gammaFactor_of_re_pos
-      (1 : DirichletCharacter ℂ 1) h
-  exact ha.deriv.div ha (AnalyticNumberTheory.DirichletLFunction.gammaFactor_ne_zero_of_re_pos _ h)
+    AnalyticNumberTheory.DirichletL.analyticAt_gammaFactor_of_re_pos (1 : DirichletCharacter ℂ 1) h
+  exact ha.deriv.div ha (AnalyticNumberTheory.DirichletL.gammaFactor_ne_zero_of_re_pos _ h)
 
 /-- The even Gamma term in the section 122 operator equals the xi mass
 correction, minus the two pole contributions, plus the universal Euler mass.

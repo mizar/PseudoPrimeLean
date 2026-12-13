@@ -84,8 +84,8 @@ theorem refined_six_pole_formula_euler {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ :
     have hs : 0 < ((((1 / 2 : ℝ) + u : ℝ) : ℂ)).re := by
       simp only [Complex.ofReal_re]
       linarith only [hu]
-    have h := AnalyticNumberTheory.DirichletLFunction.analyticAt_gammaFactor_of_re_pos χ hs
-    exact h.deriv.div h (AnalyticNumberTheory.DirichletLFunction.gammaFactor_ne_zero_of_re_pos χ hs)
+    have h := AnalyticNumberTheory.DirichletL.analyticAt_gammaFactor_of_re_pos χ hs
+    exact h.deriv.div h (AnalyticNumberTheory.DirichletL.gammaFactor_ne_zero_of_re_pos χ hs)
   have hg (u : ℝ) (hu : 1 / 2 < u) :
     AnalyticAt ℂ (logDeriv χ.LFunction) (((1 / 2 : ℝ) + u : ℝ) : ℂ) := by
     have ha := (χ.differentiable_LFunction hne).analyticAt (((1 / 2 : ℝ) + u : ℝ) : ℂ)

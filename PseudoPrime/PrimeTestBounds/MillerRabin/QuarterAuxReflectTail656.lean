@@ -209,8 +209,8 @@ theorem reflected_tail_cap_from_656 (hRH : RiemannHypothesis) {B : ℕ} (hB : 10
     rw [show -(3 / 5 : ℝ) - 1 = -(8 / 5 : ℝ) by norm_num only, mul_assoc]
   have hs : Summable (fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * f n) := by
     apply
-      (AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5)
-          (by norm_num only) j).congr
+      (AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5) (by norm_num only)
+          j).congr
     intro n
     rw [hn, auxReflectedMoment656, Real.rpow_neg (Nat.cast_nonneg n), div_eq_mul_inv]
   have hd (t : ℝ) (ht : (B : ℝ) ≤ t) : DifferentiableAt ℝ f t := by
@@ -245,8 +245,8 @@ theorem reflected_tail_cap_from_656 (hRH : RiemannHypothesis) {B : ℕ} (hB : 10
 
 private theorem moment_summable (j : ℕ) : Summable (auxReflectedMoment656 j) := by
   apply
-    (AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5)
-        (by norm_num only) j).congr
+    (AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5) (by norm_num only)
+        j).congr
   intro n
   rw [auxReflectedMoment656, Real.rpow_neg (Nat.cast_nonneg n), div_eq_mul_inv]
 

@@ -123,7 +123,7 @@ theorem twoShift_even_zeta_cancel {q : ℕ} [NeZero q] (χ : DirichletCharacter 
   have hg : χ.gammaFactor = (1 : DirichletCharacter ℂ 1).gammaFactor := by
     funext z
     rw [he.gammaFactor_def,
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def]
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def]
   rw [twoShift_zeta_forward hx, Complex.add_re]
   unfold contourNonEuler570 rightGamma570
   rw [hg]
@@ -1103,7 +1103,7 @@ theorem twoShift_reflected_gamma_cancel {q : ℕ} [NeZero q] (χ : DirichletChar
   have hg : χ.gammaFactor = (1 : DirichletCharacter ℂ 1).gammaFactor := by
     funext z
     rw [he.gammaFactor_def,
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def]
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def]
   have hw (t : ℝ) : w t = 1 / 2 - s t := by
     dsimp only [w, s]; push_cast; ring
   have hp (t : ℝ) : 1 < (w t).re := by
@@ -1460,7 +1460,7 @@ theorem twoShift_left_positive_pole {x : ℝ} (hx : 1 ≤ x) :
       (by norm_num only [a]) (by norm_num only [p, a] : a ≠ p) hxp
   have ht := LLS.PaperStatements.MellinKernel.tendsto_pole_horizontalIntegral K ha hl hu hx p
   have hlim :=
-    AnalyticNumberTheory.RectangleGeometry.tendsto_boundaryIntegral (K := F) (a := a) (b := 0) T
+    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral (K := F) (a := a) (b := 0) T
       (Filter.tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
       (by
         simpa only [F, T, neg_one_mul, Complex.ofReal_neg, neg_mul, sub_eq_add_neg, one_mul] using
@@ -1469,10 +1469,10 @@ theorem twoShift_left_positive_pole {x : ℝ} (hx : 1 ≤ x) :
       (by simpa only [F, mul_comm Complex.I, mul_assoc] using hia)
       (by simpa only [F, mul_comm Complex.I, mul_assoc] using hi0)
   have hz (n : ℕ) :
-    AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral F ((a : ℂ) - T n * Complex.I)
+    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral F ((a : ℂ) - T n * Complex.I)
         (((0 : ℝ) : ℂ) + T n * Complex.I) =
       0 := by
-    apply AnalyticNumberTheory.RectangleGeometry.boundaryIntegral_zero_of_holomorphic
+    apply AnalyticNumberTheory.Rectangles.boundaryIntegral_zero_of_holomorphic
     intro z hz
     have hr := hz.1
     change z.re ∈ Set.uIcc _ _ at hr
@@ -1549,7 +1549,7 @@ theorem twoShift_left_negative_pole {x : ℝ} (hx : 1 ≤ x) :
       (by norm_num only [a]) (by norm_num only [p, a] : a ≠ p) hxp
   have ht := LLS.PaperStatements.MellinKernel.tendsto_pole_horizontalIntegral K ha hl hu hx p
   have hlim :=
-    AnalyticNumberTheory.RectangleGeometry.tendsto_boundaryIntegral (K := F) (a := a) (b := 0) T
+    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral (K := F) (a := a) (b := 0) T
       (Filter.tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
       (by
         simpa only [F, T, neg_one_mul, Complex.ofReal_neg, neg_mul, sub_eq_add_neg, one_mul] using
@@ -1575,14 +1575,14 @@ theorem twoShift_left_negative_pole {x : ℝ} (hx : 1 ≤ x) :
       | exact pow_ne_zero _ hn
       | exact Complex.ofReal_mem_slitPlane.mpr hxp)
   have hz (n : ℕ) :
-    AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral F ((a : ℂ) - T n * Complex.I)
+    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral F ((a : ℂ) - T n * Complex.I)
         (((0 : ℝ) : ℂ) + T n * Complex.I) =
       2 * Real.pi * Complex.I * H (p : ℂ) := by
     have htpos : 0 < T n := by
       dsimp only [T]; linarith only [Nat.cast_nonneg (α := ℝ) n]
     have ho :
       (p : ℂ) ∈
-        AnalyticNumberTheory.RectangleGeometry.rectangleOpenBox ((a : ℂ) - T n * Complex.I)
+        AnalyticNumberTheory.Rectangles.rectangleOpenBox ((a : ℂ) - T n * Complex.I)
           (((0 : ℝ) : ℂ) + T n * Complex.I) := by
       change ((_ < _ ∧ _ < _) ∧ (_ < _ ∧ _ < _))
       simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
@@ -1591,7 +1591,7 @@ theorem twoShift_left_negative_pole {x : ℝ} (hx : 1 ≤ x) :
         max_eq_right ha, min_eq_left (neg_le_self htpos.le), max_eq_right (neg_le_self htpos.le)]
       exact ⟨⟨by norm_num only [a, p], by norm_num only [p]⟩, neg_lt_zero.mpr htpos, htpos⟩
     apply
-      AnalyticNumberTheory.RectangleGeometry.boundaryIntegral_simple_pole
+      AnalyticNumberTheory.Rectangles.boundaryIntegral_simple_pole
         (by
           simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
             Complex.I_re, Complex.I_im, Complex.ofReal_im, mul_zero]
@@ -2924,7 +2924,7 @@ theorem twoShift_even_contour_difference {q : ℕ} [NeZero q] (χ : DirichletCha
   have hg : χ.gammaFactor = (1 : DirichletCharacter ℂ 1).gammaFactor := by
     funext z
     rw [he.gammaFactor_def,
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def]
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def]
   have h := twoShift_level_one_forward twoShiftSymmetricMellin rfl (Real.exp_pos b)
   dsimp only at h
   have hk : twoShiftSymmetricMellin.function = twoShiftSymmetricKernel := rfl
@@ -2955,13 +2955,12 @@ theorem twoShift_left_log_difference {q : ℕ} [NeZero q] {χ : DirichletCharact
   have hg : χ.gammaFactor = (1 : DirichletCharacter ℂ 1).gammaFactor := by
     funext z
     rw [he.gammaFactor_def,
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def]
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def]
   have hL :=
-    AnalyticNumberTheory.DirichletLFunction.L_logDeriv_sub_gamma_of_regular hn
-      (AnalyticNumberTheory.DirichletLFunction.completed_ne_zero_of_one_le_re hn hr.le)
-      (AnalyticNumberTheory.DirichletLFunction.gammaFactor_ne_zero_of_re_pos χ
-        (zero_lt_one.trans hr))
-      (AnalyticNumberTheory.DirichletLFunction.analyticAt_gammaFactor_of_re_pos χ
+    AnalyticNumberTheory.DirichletL.L_logDeriv_sub_gamma_of_regular hn
+      (AnalyticNumberTheory.DirichletL.completed_ne_zero_of_one_le_re hn hr.le)
+      (AnalyticNumberTheory.DirichletL.gammaFactor_ne_zero_of_re_pos χ (zero_lt_one.trans hr))
+      (AnalyticNumberTheory.DirichletL.analyticAt_gammaFactor_of_re_pos χ
           (zero_lt_one.trans hr)).differentiableAt
   have hF := LLS.PaperStatements.triangular18_completed_left_reflection hp hn (inv_ne_one.mpr hn) t
   rw [hi] at hF
@@ -3251,7 +3250,7 @@ theorem twoShift_symmetric_pole_difference {x p : ℝ} (hx : 1 ≤ x) (hlP : -9 
       (by norm_num only [a, b]) (ne_of_lt hlP) hxp
   have ht := LLS.PaperStatements.MellinKernel.tendsto_pole_horizontalIntegral K ha hl hu hx p
   have hlim :=
-    AnalyticNumberTheory.RectangleGeometry.tendsto_boundaryIntegral (K := F) (a := a) (b := b) T
+    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral (K := F) (a := a) (b := b) T
       (Filter.tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
       (by
         simpa only [F, T, neg_one_mul, Complex.ofReal_neg, neg_mul, sub_eq_add_neg, one_mul] using
@@ -3275,14 +3274,14 @@ theorem twoShift_symmetric_pole_difference {x p : ℝ} (hx : 1 ≤ x) (hlP : -9 
       | exact pow_ne_zero _ hn
       | exact Complex.ofReal_mem_slitPlane.mpr hxp)
   have hz (n : ℕ) :
-    AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral F ((a : ℂ) - T n * Complex.I)
+    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral F ((a : ℂ) - T n * Complex.I)
         ((b : ℂ) + T n * Complex.I) =
       2 * Real.pi * Complex.I * H (p : ℂ) := by
     have htpos : 0 < T n := by
       dsimp only [T]; linarith only [Nat.cast_nonneg (α := ℝ) n]
     have ho :
       (p : ℂ) ∈
-        AnalyticNumberTheory.RectangleGeometry.rectangleOpenBox ((a : ℂ) - T n * Complex.I)
+        AnalyticNumberTheory.Rectangles.rectangleOpenBox ((a : ℂ) - T n * Complex.I)
           ((b : ℂ) + T n * Complex.I) := by
       change ((_ < _ ∧ _ < _) ∧ (_ < _ ∧ _ < _))
       simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
@@ -3291,7 +3290,7 @@ theorem twoShift_symmetric_pole_difference {x p : ℝ} (hx : 1 ≤ x) (hlP : -9 
         max_eq_right ha, min_eq_left (neg_le_self htpos.le), max_eq_right (neg_le_self htpos.le)]
       exact ⟨⟨hlP, huP⟩, neg_lt_zero.mpr htpos, htpos⟩
     apply
-      AnalyticNumberTheory.RectangleGeometry.boundaryIntegral_simple_pole
+      AnalyticNumberTheory.Rectangles.boundaryIntegral_simple_pole
         (by
           simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
             Complex.I_re, Complex.I_im, Complex.ofReal_im, mul_zero]

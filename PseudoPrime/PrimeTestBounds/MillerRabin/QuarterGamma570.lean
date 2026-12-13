@@ -119,7 +119,7 @@ minus eight times 0.7346. The signs determine the required sides of the derivati
 theorem quarter_gamma_even_7346 {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (he : χ.Even) :
     quarterGamma570 χ ≤ -8 * (7346 / 10000) := by
   have h0 :=
-    AnalyticNumberTheory.DirichletLFunction.re_gammaFactor_even he (σ := (1 / 2 : ℝ) + 51 / 50)
+    AnalyticNumberTheory.DirichletL.re_gammaFactor_even he (σ := (1 / 2 : ℝ) + 51 / 50)
       (by norm_num only)
   have h1 := gamma_even_deriv_identity he (u := (51 / 50 : ℝ)) (by norm_num only)
   have hc : (((1 / 2 : ℝ) + 51 / 50) / 2 : ℝ) = 19 / 25 := by norm_num only
@@ -132,11 +132,6 @@ theorem quarter_gamma_even_7346 {q : ℕ} [NeZero q] {χ : DirichletCharacter �
   dsimp only
   rw [h1, h2]
   linarith only [h0, hd, first570, second570, Analysis.log_pi_ge_2096_div_1831]
-
-/-- The sharper even-Gamma estimate implies the section 31 constant 0.7345. -/
-theorem quarter_gamma_even_570 {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (he : χ.Even) :
-    quarterGamma570 χ ≤ -8 * (7345 / 10000) := by
-  exact (quarter_gamma_even_7346 he).trans (by norm_num only)
 
 /-- The section 94 Euler lower bound and the three sharpened even-Gamma
 bounds supply the recovery constant used in the section 99 mass comparison. -/
@@ -174,7 +169,8 @@ theorem quarter_mass_even_570 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
   apply
     quarter_mass_gap_570 a b c hP hQ hR hRA hRB hRC hpA hpB hpC hnA hnB hnC hiA hiB hiC s hS ht hA
       hB hC hlog hRH _ htail
-  linarith only [quarter_gamma_even_570 heA, quarter_gamma_even_570 heB, quarter_gamma_even_570 heC]
+  linarith only [quarter_gamma_even_7346 heA, quarter_gamma_even_7346 heB,
+    quarter_gamma_even_7346 heC]
 
 /-- Up to radius 1000 the finite psi error bounds the mass of the three even
 characters by the explicit Euler tail. Squaring the radius stays within the
@@ -226,28 +222,5 @@ theorem quarter_mass_numeric_574 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
     quarter_mass_radius_1000 a b c hP hQ hR hRA hRB hRC hpA hpB hpC hnA hnB hnC hiA hiB hiC
       (by linarith only [hl] : 278 ≤ R) (by linarith only [hu]) ht hA hB hC hlog hRH heA heB heC
   linarith only [hm, radius_tail_numeric_574 hl hu]
-
-/-- For radii from 278 through 285, the section 31 mass estimate for three even characters
-uses the explicit positive tail at the squared radius. The prefix consists of all positive
-indices through that cutoff, so no external finite-set or tail estimate is required. -/
-theorem quarter_mass_radius_570 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r)
-    (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hRA : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis a)
-    (hRB : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis b)
-    (hRC : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis c) (hpA : a.IsPrimitive)
-    (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1) (hnC : c ≠ 1)
-    (hiA : a⁻¹ ≠ 1) (hiB : b⁻¹ ≠ 1) (hiC : c⁻¹ ≠ 1) {R : ℝ} (hl : 278 ≤ R) (hu : R ≤ 285)
-    (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ R ^ 2 → a l = 1)
-    (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ R ^ 2 → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ R ^ 2 → c l = 1)
-    (hlog : Real.log p + Real.log q + Real.log r ≤ 4 * R) (hRH : RiemannHypothesis) (heA : a.Even)
-    (heB : b.Even) (heC : c.Even) :
-    quarterMass570 a + quarterMass570 b + quarterMass570 c ≤
-      3 / 4 * R - 13386 / 1000 + 4 * positiveTail570 (R ^ 2) := by
-  exact
-    quarter_mass_radius_1000 a b c hP hQ hR hRA hRB hRC hpA hpB hpC hnA hnB hnC hiA hiB hiC hl
-      (hu.trans (by norm_num only)) ht hA hB hC hlog hRH heA heB heC
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

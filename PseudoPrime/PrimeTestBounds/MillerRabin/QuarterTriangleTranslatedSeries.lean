@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.AnalyticNumberTheory.Gamma.DigammaVerticalCorrection
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTriangleFourier
 
 /-! # Cosine-modulated digamma correction of the translated triangle -/

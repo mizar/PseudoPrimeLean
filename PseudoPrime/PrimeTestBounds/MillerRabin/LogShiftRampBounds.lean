@@ -42,7 +42,7 @@ theorem exists_prime_strong_witness_of_logShiftRampGap {n : ℕ} [NeZero n] (hn 
   apply
     LLS.not_primeTrivial_logShiftRampPrefix_GRH (LLS.pullbackCharacter χ')
       (LLS.pullbackCharacter_ne_one_of_ne_one χ' hχz) (le_refl n) hGRH hx hh hhx
-      (AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant_le_signed _) S hS hg hgap
+      (AnalyticNumberTheory.DirichletL.twoPoleGammaConstant_le_signed _) S hS hg hgap
   intro p hp hb
   obtain ⟨u, hu, he⟩ := hHpass p (hpass p hp hb)
   rw [← he]

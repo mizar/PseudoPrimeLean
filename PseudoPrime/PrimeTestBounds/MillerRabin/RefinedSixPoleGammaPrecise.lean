@@ -99,7 +99,7 @@ and derivative estimates. The numerical constant remains independent of the char
 theorem refined_gamma_even_precise {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (he : χ.Even) :
     sixGamma χ < -(98 / 25 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
   have hpoint :=
-    AnalyticNumberTheory.DirichletLFunction.re_gammaFactor_even he (σ := (1 / 2 : ℝ) + 27 / 25)
+    AnalyticNumberTheory.DirichletL.re_gammaFactor_even he (σ := (1 / 2 : ℝ) + 27 / 25)
       (by norm_num only)
   have hc : (((1 / 2 : ℝ) + 27 / 25) / 2 : ℝ) = 79 / 100 := by norm_num only
   rw [hc] at hpoint

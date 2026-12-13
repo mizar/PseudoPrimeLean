@@ -115,7 +115,7 @@ theorem triangle_even_gamma_integral {q : ℕ} {χ : DirichletCharacter ℂ q} (
       simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
         Complex.div_ofNat_im, Complex.ofReal_im, zero_div, zero_mul, mul_zero, sub_zero, add_zero]
       norm_num only [b]
-    rw [AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_even_eq_digamma hχ
+    rw [AnalyticNumberTheory.DirichletL.gammaLogDeriv_even_eq_digamma hχ
         (fun n => AnalyticNumberTheory.Gamma.not_neg_nat_of_re_pos hp n),
       hz, ← Complex.ofReal_log Real.pi_pos.le]
     simp only [Complex.add_re, Complex.div_ofNat_re, Complex.neg_re, Complex.ofReal_re]

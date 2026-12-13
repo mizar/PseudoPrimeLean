@@ -111,15 +111,4 @@ theorem window_weight_lower_600 {v x : ℝ} (hv : 0 ≤ v) (hx : 0 ≤ x) (hu : 
   unfold shiftedTriangle
   linarith only [h1, h2, congrArg (fun z : ℝ ↦ eulerLogPoly v * z) heq]
 
-/-- Restrict the exponential growth comparison to the section 86 window. -/
-theorem euler_poly_growth {v x : ℝ} (hv : 0 ≤ v) (hx : 0 ≤ x) (hu : v + x ≤ 49 / 3) :
-    eulerLogPoly v * Real.exp (x / 9) ≤ eulerLogPoly (v + x) := by
-  exact euler_poly_growth_600 hv hx (hu.trans (by norm_num only))
-
-/-- Restrict the triangular Euler comparison to the section 86 window. -/
-theorem window_weight_lower_576 {v x : ℝ} (hv : 0 ≤ v) (hx : 0 ≤ x) (hu : v + x ≤ 49 / 3) :
-    13 / 200 * eulerLogPoly v * shiftedTriangle (5 / 2) x ≤
-      Real.exp (-(51 / 50) * x) * eulerLogPoly (v + x) := by
-  exact window_weight_lower_600 hv hx (hu.trans (by norm_num only))
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

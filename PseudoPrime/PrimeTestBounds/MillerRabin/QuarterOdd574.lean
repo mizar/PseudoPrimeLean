@@ -405,17 +405,6 @@ theorem square_odd_lower_574 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
         (∑' k : ℕ, quarterKernel570.summand c X k).re := by
   exact square_odd_lower_584 a b c hl (hu.trans (by norm_num only)) S hs ht hA hB hC
 
-/-- Each selected odd power remains inside the support, where its principal
-weight increases from the left endpoint. Summation gives the same lower bound
-throughout the section 62 radius interval. -/
-theorem odd_gain_endpoint_574 {r : ℝ} (hl : 285 ≤ r) (hu : r ≤ 287) :
-    oddGain574 285 ≤ oddGain574 r := by exact odd_gain_endpoint_584 hl (hu.trans (by norm_num only))
-
-/-- On the entire section 62 interval the selected odd prime powers contribute
-more than 0.01077. Certify the left endpoint term by term, then use monotonicity. -/
-theorem odd_gain_lower_574 {r : ℝ} (hl : 285 ≤ r) (hu : r ≤ 287) :
-    1077 / 100000 < oddGain574 r := by exact odd_gain_lower_584 hl (hu.trans (by norm_num only))
-
 /-- On the radius interval from 285 to 288, prime triviality and the trace lower bound
 recover both the chosen squares and the odd prime powers above the prefix. -/
 theorem square_odd_lower_576 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
@@ -434,17 +423,6 @@ theorem square_odd_lower_576 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
         (∑' k : ℕ, quarterKernel570.summand b X k).re +
         (∑' k : ℕ, quarterKernel570.summand c X k).re := by
   exact square_odd_lower_584 a b c hl (hu.trans (by norm_num only)) S hs ht hA hB hC
-
-/-- Each selected odd power remains inside the support, where its principal
-weight increases from the left endpoint. Summation gives the same lower bound
-throughout the radius interval from 285 to 288. -/
-theorem odd_gain_endpoint_576 {r : ℝ} (hl : 285 ≤ r) (hu : r ≤ 288) :
-    oddGain574 285 ≤ oddGain574 r := by exact odd_gain_endpoint_584 hl (hu.trans (by norm_num only))
-
-/-- On the radius interval from 285 to 288 the selected odd prime powers contribute
-more than 0.01077. Certify the left endpoint term by term, then use monotonicity. -/
-theorem odd_gain_lower_576 {r : ℝ} (hl : 285 ≤ r) (hu : r ≤ 288) :
-    1077 / 100000 < oddGain574 r := by exact odd_gain_lower_584 hl (hu.trans (by norm_num only))
 
 /-- Sum the certified credits over the common set of prime-power indices. -/
 private theorem endpoint_rows_lower {R : ℕ} (hR : 0 < R) (data : List Row)

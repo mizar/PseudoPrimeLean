@@ -42,28 +42,6 @@ theorem triangle_window_gcd_of_large {R : ℝ} (hl : 287 ≤ R) {p b : ℕ} (hp 
   have hb0 : 0 < b := Nat.cast_pos.mp ((sq_pos_of_pos hpos).trans h₁)
   exact (hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt hb0 hbp)).symm
 
-/-- Every integer in the translated window is coprime to each prime above
-the fourth power of the radius in the radius interval from 287 to 313. -/
-theorem triangle_window_gcd_313 {R : ℝ} (hl : 287 ≤ R) (_hu : R ≤ 313) {p b : ℕ} (hp : p.Prime)
-    (hlarge : R ^ 4 < p)
-    (hb : b ∈ Finset.Ioc ⌊Real.exp (2 * Real.log R)⌋₊ ⌊Real.exp (2 * Real.log R + 5)⌋₊) :
-    (b : ℤ).gcd p = 1 := by exact triangle_window_gcd_of_large hl hp hlarge hb
-
-/-- Every integer in the translated window is coprime to each prime above
-the fourth power of the radius in the radius interval from 287 to 300. -/
-theorem triangle_window_gcd_300 {R : ℝ} (hl : 287 ≤ R) (hu : R ≤ 300) {p b : ℕ} (hp : p.Prime)
-    (hlarge : R ^ 4 < p)
-    (hb : b ∈ Finset.Ioc ⌊Real.exp (2 * Real.log R)⌋₊ ⌊Real.exp (2 * Real.log R + 5)⌋₊) :
-    (b : ℤ).gcd p = 1 := by
-  exact triangle_window_gcd_313 hl (hu.trans (by norm_num only)) hp hlarge hb
-
-/-- Restrict the wide-window result through radius 300 to section 86. -/
-theorem triangle_window_gcd {R : ℝ} (hl : 287 ≤ R) (hu : R ≤ 288) {p b : ℕ} (hp : p.Prime)
-    (hlarge : R ^ 4 < p)
-    (hb : b ∈ Finset.Ioc ⌊Real.exp (2 * Real.log R)⌋₊ ⌊Real.exp (2 * Real.log R + 5)⌋₊) :
-    (b : ℤ).gcd p = 1 := by
-  exact triangle_window_gcd_300 hl (hu.trans (by norm_num only)) hp hlarge hb
-
 /-- The normalized character sum in Mellin coordinates equals the signed
 window sum with the same shifted triangle weight as the principal lower bound. -/
 theorem triangle_signed_weight_sum {k : ℕ} (χ : DirichletCharacter ℂ k) (v : ℝ) :

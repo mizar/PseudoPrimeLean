@@ -28,7 +28,7 @@ theorem quarter_euler_deriv_570 {q : ℕ} [NeZero q] (χ : DirichletCharacter �
               (fun k : ℕ ↦ χ (k : ZMod q) * (ArithmeticFunction.vonMangoldt k : ℂ)))
             (38 / 25)) := by
   exact
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.iteratedDeriv_euler χ
+    AnalyticNumberTheory.LogFreeDensity.iteratedDeriv_euler χ
       (by norm_num only [Complex.div_re, Complex.re_ofNat, Complex.im_ofNat, Complex.normSq_ofNat])
       n
 
@@ -56,14 +56,11 @@ signed character sums and finite-prefix comparisons. -/
 theorem quarter_euler_weight_summable_570 :
     Summable (fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * quarterEulerWeight570 n) := by
   have h0 :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25)
-      (by norm_num only) 0
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25) (by norm_num only) 0
   have h1 :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25)
-      (by norm_num only) 1
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25) (by norm_num only) 1
   have h2 :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25)
-      (by norm_num only) 2
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25) (by norm_num only) 2
   have hs :=
     (((h0.mul_left 3).add (h1.mul_left (153 / 50))).add (h2.mul_left (2601 / 2500))).mul_left
       (1 / 8 : ℝ)
@@ -106,15 +103,15 @@ theorem quarter_log_term_summable_570 {q : ℕ} [NeZero q] (χ : DirichletCharac
         LSeries.term (LSeries.logMul^[j] (fun k : ℕ ↦ χ k * (ArithmeticFunction.vonMangoldt k : ℂ)))
           (38 / 25 : ℂ) n) := by
   apply
-    (AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25)
-        (by norm_num only) j).of_norm_bounded
+    (AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25) (by norm_num only)
+        j).of_norm_bounded
   intro n
   rcases eq_or_ne n 0 with rfl | hn
   · simp only [LSeries.term_zero, norm_zero, ArithmeticFunction.map_zero, zero_mul, zero_div,
       le_refl]
   · have h :=
-      AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.twisted_logTerm_bound χ j n (s :=
-        (38 / 25 : ℂ)) (Nat.pos_of_ne_zero hn)
+      AnalyticNumberTheory.LogFreeDensity.twisted_logTerm_bound χ j n (s := (38 / 25 : ℂ))
+        (Nat.pos_of_ne_zero hn)
     norm_num only [Complex.div_re, Complex.re_ofNat, Complex.im_ofNat, Complex.normSq_ofNat] at h
     exact h
 
@@ -238,8 +235,8 @@ theorem quarter_zero_euler_570 {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichl
     have hs : 0 < ((((1 / 2 : ℝ) + u : ℝ) : ℂ)).re := by
       simp only [Complex.ofReal_re]
       linarith only [hu]
-    have h := AnalyticNumberTheory.DirichletLFunction.analyticAt_gammaFactor_of_re_pos χ hs
-    exact h.deriv.div h (AnalyticNumberTheory.DirichletLFunction.gammaFactor_ne_zero_of_re_pos χ hs)
+    have h := AnalyticNumberTheory.DirichletL.analyticAt_gammaFactor_of_re_pos χ hs
+    exact h.deriv.div h (AnalyticNumberTheory.DirichletL.gammaFactor_ne_zero_of_re_pos χ hs)
   have hg (u : ℝ) (hu : 1 / 2 < u) :
     AnalyticAt ℂ (logDeriv χ.LFunction) (((1 / 2 : ℝ) + u : ℝ) : ℂ) := by
     have ha := (χ.differentiable_LFunction hne).analyticAt (((1 / 2 : ℝ) + u : ℝ) : ℂ)

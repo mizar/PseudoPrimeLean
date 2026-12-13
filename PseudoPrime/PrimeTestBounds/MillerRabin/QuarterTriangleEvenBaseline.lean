@@ -66,7 +66,7 @@ theorem triangle_even_baseline {q : ℕ} {χ : DirichletCharacter ℂ q} (hχ : 
   have hp : 0 < ((1 / 2 : ℂ) / 2).re := by
     rw [hhalf]
     norm_num only [Complex.div_ofNat_re, Complex.one_re]
-  rw [AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_even_eq_digamma hχ
+  rw [AnalyticNumberTheory.DirichletL.gammaLogDeriv_even_eq_digamma hχ
       (fun n => AnalyticNumberTheory.Gamma.not_neg_nat_of_re_pos hp n),
     hhalf, ← Complex.ofReal_log Real.pi_pos.le]
   simp only [Complex.add_re, Complex.div_ofNat_re, Complex.neg_re, Complex.ofReal_re,

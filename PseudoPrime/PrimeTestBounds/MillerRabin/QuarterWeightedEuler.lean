@@ -221,8 +221,7 @@ theorem weighted_euler_summable :
         ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (38 / 25 : ℝ) *
           weightedEulerPoly (11 / 25) (91 / 200) (Real.log n)) := by
   have hm :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25)
-      (by norm_num only)
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 38 / 25) (by norm_num only)
   have h :=
     (((hm 0).mul_left (c0 - 5 * c1 + 25 * c2)).add ((hm 1).mul_left (c1 - 10 * c2))).add
       ((hm 2).mul_left c2)

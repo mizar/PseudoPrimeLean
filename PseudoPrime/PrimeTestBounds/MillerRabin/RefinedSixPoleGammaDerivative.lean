@@ -125,7 +125,7 @@ theorem refined_gamma_even_deriv_lower {q : ℕ} {χ : DirichletCharacter ℂ q}
     filter_upwards [(isOpen_lt continuous_const (continuous_const.add continuous_id)).mem_nhds
         ha] with
       u hu
-    exact AnalyticNumberTheory.DirichletLFunction.re_gammaFactor_even he hu
+    exact AnalyticNumberTheory.DirichletL.re_gammaFactor_even he hu
   rw [heq.deriv_eq, hd''.deriv]
   have hl := refined_digamma_deriv_lower
   linarith only [hl]

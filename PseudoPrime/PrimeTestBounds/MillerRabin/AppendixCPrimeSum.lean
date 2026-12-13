@@ -12,6 +12,8 @@ public import Mathlib.NumberTheory.Chebyshev
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
 import PseudoPrime.LLS.DecimalLogBounds
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.AbelSummation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring

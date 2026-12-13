@@ -28,7 +28,7 @@ theorem even_gamma_integrand_eq_570 {q : ℕ} [NeZero q] (χ : DirichletCharacte
       (((Complex.digamma (((1 / 4 : ℝ) : ℂ) + Complex.I * (t / 2 : ℝ))).re - Real.log Real.pi : ℝ) :
           ℂ) *
         (quarterKernel570.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t)) := by
-  have heinv : χ⁻¹.Even := AnalyticNumberTheory.DirichletLFunction.character_even_inv_iff.mpr he
+  have heinv : χ⁻¹.Even := AnalyticNumberTheory.DirichletL.character_even_inv_iff.mpr he
   have hγ : χ⁻¹.gammaFactor = χ.gammaFactor := by
     funext z
     rw [heinv.gammaFactor_def, he.gammaFactor_def]

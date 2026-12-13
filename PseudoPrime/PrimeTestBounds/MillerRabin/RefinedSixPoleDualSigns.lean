@@ -702,7 +702,7 @@ theorem refined_reflected_ordinary_integrable {q : ℕ} [NeZero q] (χ : Dirichl
   dsimp only [F]
   rw [tsum_mul_right]
   change LSeries f _ * _ = _
-  rw [AnalyticNumberTheory.DirichletLFunction.LSeries_mangoldt_eq_neg_logDeriv χ
+  rw [AnalyticNumberTheory.DirichletL.LSeries_mangoldt_eq_neg_logDeriv χ
       (show (1 : ℝ) < ((((17 / 16 : ℝ) : ℂ) + Complex.I * (-t : ℝ))).re
         by
         simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
@@ -745,11 +745,10 @@ theorem refined_reflected_arch_eq_gamma {q : ℕ} [NeZero q] (χ : DirichletChar
     norm_num only
   have hp : 0 < z.re := zero_lt_one.trans_le hr
   have he :=
-    AnalyticNumberTheory.DirichletLFunction.L_logDeriv_sub_gamma_of_regular hne
-      (AnalyticNumberTheory.DirichletLFunction.completed_ne_zero_of_one_le_re hne hr)
-      (AnalyticNumberTheory.DirichletLFunction.gammaFactor_ne_zero_of_re_pos χ hp)
-      (AnalyticNumberTheory.DirichletLFunction.analyticAt_gammaFactor_of_re_pos χ
-          hp).differentiableAt
+    AnalyticNumberTheory.DirichletL.L_logDeriv_sub_gamma_of_regular hne
+      (AnalyticNumberTheory.DirichletL.completed_ne_zero_of_one_le_re hne hr)
+      (AnalyticNumberTheory.DirichletL.gammaFactor_ne_zero_of_re_pos χ hp)
+      (AnalyticNumberTheory.DirichletL.analyticAt_gammaFactor_of_re_pos χ hp).differentiableAt
   change (logDeriv χ.completedLFunction z - logDeriv χ.LFunction z) * _ = _
   rw [he]
   ring
@@ -864,8 +863,8 @@ theorem refined_even_gamma_cost_eq {p q : ℕ} [NeZero p] [NeZero q] (a : Dirich
     (x : ℝ) :
     refinedReflectedArchimedean a⁻¹ x + refinedRightGamma a x =
       refinedReflectedArchimedean b⁻¹ x + refinedRightGamma b x := by
-  have heA : a⁻¹.Even := AnalyticNumberTheory.DirichletLFunction.character_even_inv_iff.mpr hea
-  have heB : b⁻¹.Even := AnalyticNumberTheory.DirichletLFunction.character_even_inv_iff.mpr heb
+  have heA : a⁻¹.Even := AnalyticNumberTheory.DirichletL.character_even_inv_iff.mpr hea
+  have heB : b⁻¹.Even := AnalyticNumberTheory.DirichletL.character_even_inv_iff.mpr heb
   rw [refined_reflected_arch_even_eq a⁻¹ b⁻¹ ha hb heA heB x]
   unfold refinedRightGamma
   have hγ : a.gammaFactor = b.gammaFactor := by

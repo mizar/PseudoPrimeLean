@@ -92,17 +92,6 @@ theorem window_weight_lower_wide {v x : ℝ} (hv : 0 ≤ v) (hx : 0 ≤ x) (hu :
   unfold shiftedTriangle
   linarith only [h1, h2, congrArg (fun z : ℝ ↦ eulerLogPoly v * z) heq]
 
-/-- Restrict polynomial growth to logarithmic arguments at most 33/2. -/
-theorem euler_poly_growth_626 {v x : ℝ} (hv : 0 ≤ v) (hx : 0 ≤ x) (hu : v + x ≤ 33 / 2) :
-    eulerLogPoly v * Real.exp (x * (10 / 91)) ≤ eulerLogPoly (v + x) := by
-  exact euler_poly_growth_wide hv hx (hu.trans (by norm_num only))
-
-/-- Restrict the triangular Euler weight comparison to arguments at most 33/2. -/
-theorem window_weight_lower_626 {v x : ℝ} (hv : 0 ≤ v) (hx : 0 ≤ x) (hu : v + x ≤ 33 / 2) :
-    13 / 200 * eulerLogPoly v * shiftedTriangle (5 / 2) x ≤
-      Real.exp (-(51 / 50) * x) * eulerLogPoly (v + x) := by
-  exact window_weight_lower_wide hv hx (hu.trans (by norm_num only))
-
 /-- Across the radius interval [300, 316] the sixth-pole Euler weight dominates the
 shifted triangle divided by the square root, with a common radius-dependent coefficient. -/
 theorem prime_window_euler_316 {r : ℝ} (hl : 300 ≤ r) (hu : r ≤ 316) {p : ℕ} (hp : r ^ 2 ≤ p)
@@ -139,15 +128,6 @@ theorem prime_window_euler_316 {r : ℝ} (hl : 300 ≤ r) (hu : r ≤ 316) {p : 
   · rw [mul_right_comm _ (eulerLogPoly _) _, he]
     ring
 
-/-- Across the section 107 prime window the sixth-pole Euler weight dominates the
-shifted triangle divided by the square root, with a common radius-dependent coefficient. -/
-theorem prime_window_euler_626 {r : ℝ} (hl : 300 ≤ r) (hu : r ≤ 313) {p : ℕ} (hp : r ^ 2 ≤ p)
-    (hw : Real.log p - 2 * Real.log r ≤ 5) :
-    (13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ))) *
-        (shiftedTriangle (5 / 2) (Real.log p - 2 * Real.log r) / Real.sqrt p) ≤
-      quarterEulerWeight570 p := by
-  exact prime_window_euler_316 hl (hu.trans (by norm_num only)) hp hw
-
 /-- Summing the pointwise comparison with nonnegative logarithmic weights bounds
 the triangle mass of any finite subset of the window by its Euler contribution. -/
 theorem sum_window_euler_316 {r : ℝ} (hl : 300 ≤ r) (hu : r ≤ 316) (s : Finset ℕ)
@@ -163,16 +143,6 @@ theorem sum_window_euler_316 {r : ℝ} (hl : 300 ≤ r) (hu : r ≤ 316) (s : Fi
   exact
     mul_le_mul_of_nonneg_left (prime_window_euler_316 hl hu (hp p h) (hw p h))
       (Real.log_natCast_nonneg p)
-
-/-- Summing the pointwise comparison with nonnegative logarithmic weights bounds
-the triangle mass of any finite subset of the window by its Euler contribution. -/
-theorem sum_window_euler_626 {r : ℝ} (hl : 300 ≤ r) (hu : r ≤ 313) (s : Finset ℕ)
-    (hp : ∀ p ∈ s, r ^ 2 ≤ (p : ℝ)) (hw : ∀ p ∈ s, Real.log p - 2 * Real.log r ≤ 5) :
-    (13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ))) *
-        ∑ p ∈ s,
-          Real.log p * (shiftedTriangle (5 / 2) (Real.log p - 2 * Real.log r) / Real.sqrt p) ≤
-      ∑ p ∈ s, Real.log p * quarterEulerWeight570 p := by
-  exact sum_window_euler_316 hl (hu.trans (by norm_num only)) s hp hw
 
 /-- The fourfold window coefficient is bounded below by freezing the
 logarithmic polynomial at a left endpoint and the power at a right endpoint. -/
@@ -241,7 +211,7 @@ theorem window_euler_saving_626 {r : ℝ} (hl : 300 ≤ r) (hu : r ≤ 313) (s :
   have ha :=
     mul_le_mul_of_nonneg_left hm
       (show 0 ≤ 13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ)) by positivity)
-  have hb := ha.trans (sum_window_euler_626 hl hu s hp hw)
+  have hb := ha.trans (sum_window_euler_316 hl (hu.trans (by norm_num only)) s hp hw)
   linarith only [window_factor_gt_626 hl hu, hb]
 
 /-- Freeze the logarithmic polynomial at radius 313 and the negative power at radius 316

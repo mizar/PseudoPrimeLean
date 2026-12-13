@@ -222,7 +222,7 @@ theorem gamma_even_deriv_identity {q : ℕ} {χ : DirichletCharacter ℂ q} (he 
     filter_upwards [Ioi_mem_nhds hu] with v hv
     change (1 / 2 : ℝ) < v at hv
     have hv0 : (0 : ℝ) < 1 / 2 + v := by linarith only [hv]
-    exact AnalyticNumberTheory.DirichletLFunction.re_gammaFactor_even he hv0
+    exact AnalyticNumberTheory.DirichletL.re_gammaFactor_even he hv0
   rw [heq.deriv_eq, ht.deriv, hd]
   ring
 

@@ -49,7 +49,7 @@ theorem quarter_cosine_pole_diff (K : LLS.PaperStatements.MellinKernel) (hd : K.
       (by norm_num only [a, b]) (ne_of_lt hlP) hxp
   have ht := LLS.PaperStatements.MellinKernel.tendsto_pole_horizontalIntegral K ha hl hu hx p
   have hlim :=
-    AnalyticNumberTheory.RectangleGeometry.tendsto_boundaryIntegral (K := F) (a := a) (b := b) T
+    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral (K := F) (a := a) (b := b) T
       (Filter.tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
       (by
         simpa only [F, T, neg_one_mul, Complex.ofReal_neg, neg_mul, sub_eq_add_neg, one_mul] using
@@ -61,14 +61,14 @@ theorem quarter_cosine_pole_diff (K : LLS.PaperStatements.MellinKernel) (hd : K.
   have hH (z : ℂ) (hr : a ≤ z.re) (hs : z.re ≤ b) : AnalyticAt ℂ H z :=
     (hK z hr hs).mul (by fun_prop (disch := exact Complex.ofReal_mem_slitPlane.mpr hxp))
   have hz (n : ℕ) :
-    AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral F ((a : ℂ) - T n * Complex.I)
+    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral F ((a : ℂ) - T n * Complex.I)
         ((b : ℂ) + T n * Complex.I) =
       2 * Real.pi * Complex.I * H (p : ℂ) := by
     have htpos : 0 < T n := by
       dsimp only [T]; linarith only [Nat.cast_nonneg (α := ℝ) n]
     have ho :
       (p : ℂ) ∈
-        AnalyticNumberTheory.RectangleGeometry.rectangleOpenBox ((a : ℂ) - T n * Complex.I)
+        AnalyticNumberTheory.Rectangles.rectangleOpenBox ((a : ℂ) - T n * Complex.I)
           ((b : ℂ) + T n * Complex.I) := by
       change ((_ < _ ∧ _ < _) ∧ (_ < _ ∧ _ < _))
       simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
@@ -77,7 +77,7 @@ theorem quarter_cosine_pole_diff (K : LLS.PaperStatements.MellinKernel) (hd : K.
         max_eq_right ha, min_eq_left (neg_le_self htpos.le), max_eq_right (neg_le_self htpos.le)]
       exact ⟨⟨hlP, huP⟩, neg_lt_zero.mpr htpos, htpos⟩
     apply
-      AnalyticNumberTheory.RectangleGeometry.boundaryIntegral_simple_pole
+      AnalyticNumberTheory.Rectangles.boundaryIntegral_simple_pole
         (by
           simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
             Complex.I_re, Complex.I_im, Complex.ofReal_im, mul_zero]

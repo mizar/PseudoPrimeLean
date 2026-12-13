@@ -111,7 +111,7 @@ theorem even_gamma_integrand_eq_656 {q : ℕ} [NeZero q] (χ : DirichletCharacte
       (((Complex.digamma (((1 / 4 : ℝ) : ℂ) + Complex.I * (t / 2 : ℝ))).re - Real.log Real.pi : ℝ) :
           ℂ) *
         (quarterKernel656.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t)) := by
-  have heinv : χ⁻¹.Even := AnalyticNumberTheory.DirichletLFunction.character_even_inv_iff.mpr he
+  have heinv : χ⁻¹.Even := AnalyticNumberTheory.DirichletL.character_even_inv_iff.mpr he
   have hγ : χ⁻¹.gammaFactor = χ.gammaFactor := by
     funext z
     rw [heinv.gammaFactor_def, he.gammaFactor_def]
@@ -448,7 +448,7 @@ theorem quarter_level_gamma_split_656 {x : ℝ} (hx : 1 ≤ x) :
   rw [quarter_level_gamma_central_656 hx]
   exact
     quarter_gamma_first_split_656 (1 : DirichletCharacter ℂ 1)
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even (zero_lt_one.trans_le hx)
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even (zero_lt_one.trans_le hx)
 
 /-- The normalized resolvent integral of the shifted sixth-pole kernel is the
 exponential convolution of its inverse Mellin profile. This exact identity

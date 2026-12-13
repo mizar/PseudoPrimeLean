@@ -134,14 +134,11 @@ theorem euler656_error_high (hRH : RiemannHypothesis) {a b : ℝ} (ha : 1000000 
 theorem euler_density_summable_656 :
     Summable (fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * eulerDensity656 n) := by
   have h0 :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5)
-      (by norm_num only) 0
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5) (by norm_num only) 0
   have h1 :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5)
-      (by norm_num only) 1
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5) (by norm_num only) 1
   have h2 :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5)
-      (by norm_num only) 2
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 8 / 5) (by norm_num only) 2
   have hs :=
     (((h0.mul_left 3).add (h1.mul_left (33 / 10))).add (h2.mul_left (121 / 100))).mul_left
       (1 / 8 : ℝ)

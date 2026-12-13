@@ -44,8 +44,8 @@ theorem gamma_gap_of_cell_caps (s : Finset ℕ) (x L H R W S U P : ℝ) (hx : 0 
     (hRs : R ^ 2 ≤ x) (hH : 0 ≤ H) (hLH : L ≤ H) (hW : x ^ (-9 / 16 : ℝ) ≤ W)
     (hS : S ≤ ∑ k ∈ s, Real.exp (-(k : ℝ) / x) * ArithmeticFunction.vonMangoldt k / Real.sqrt x)
     (hU : (∑' k : ℕ, Real.exp (-(k : ℝ) / x) * ArithmeticFunction.vonMangoldt k / Real.sqrt x) ≤ U)
-    (hP : P ≤ ∑ k ∈ s, Analysis.gammaResolventMangoldtWeight k)
-    (hE : (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) ≤ (3093 / 250 : ℝ))
+    (hP : P ≤ ∑ k ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
+    (hE : (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) ≤ (3093 / 250 : ℝ))
     (hnum :
       U + 2 * (11783423 / 25000000 : ℝ) * H - 477 / 100 + (3093 / 250 - 4 * P) +
           ((7 / 3 : ℝ) * H + 12) / R +
@@ -55,8 +55,8 @@ theorem gamma_gap_of_cell_caps (s : Finset ℕ) (x L H R W S U P : ℝ) (hx : 0 
     (∑' k : ℕ, Real.exp (-(k : ℝ) / x) * ArithmeticFunction.vonMangoldt k / Real.sqrt x) +
             2 * (11783423 / 25000000 : ℝ) * L -
           477 / 100 +
-        ((∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-          4 * ∑ k ∈ s, Analysis.gammaResolventMangoldtWeight k) +
+        ((∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+          4 * ∑ k ∈ s, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         ((7 / 3 : ℝ) * L + 12) / Real.sqrt x +
         (105 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
         3 / (x * Real.sqrt x) <

@@ -16,13 +16,13 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.SharpNormalForm
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Across each tuned extension, both current sharp cutoffs reach the next prime. -/
-theorem finiteTuned_current_lower (f : Analysis.FinitePrimeProfile) {n : ℕ} (hn : 1 < n)
-    (hN : 3000 ≤ n) (hL : (f.logCap : ℝ) < Real.log n) (hU : Real.log n ≤ f.tunedCap) :
+theorem finiteTuned_current_lower (f : LLS.FinitePrimeProfile) {n : ℕ} (hn : 1 < n) (hN : 3000 ≤ n)
+    (hL : (f.logCap : ℝ) < Real.log n) (hU : Real.log n ≤ f.tunedCap) :
     (f.nextPrime : ℝ) ≤ sharpSelectedEnvelope n ∧ (f.nextPrime : ℝ) ≤ sharpPrimeEnvelope n := by
   have hb : (f.nextPrime : ℝ) ≤ sharpSelectedEnvelope n := by
     cases f
-    · norm_num only [Analysis.FinitePrimeProfile.logCap, Analysis.FinitePrimeProfile.tunedCap,
-        Rat.cast_div, Rat.cast_ofNat] at hL hU
+    · norm_num only [LLS.FinitePrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap, Rat.cast_div,
+        Rat.cast_ofNat] at hL hU
       rw [sharpSelected_eq_low hN (by linarith only [hU]), ← lowFinite_eq_selected hn]
       have he :=
         lowFinite_eq_profile .p29 hn hN
@@ -30,12 +30,12 @@ theorem finiteTuned_current_lower (f : Analysis.FinitePrimeProfile) {n : ℕ} (h
             norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hL])
           (by
-            norm_num only [Analysis.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
+            norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hU])
-      simpa only [Analysis.FinitePrimeProfile.bound, Analysis.FinitePrimeProfile.nextPrime,
+      simpa only [LLS.FinitePrimeProfile.bound, LLS.FinitePrimeProfile.nextPrime,
         Nat.cast_ofNat] using he.ge
-    · norm_num only [Analysis.FinitePrimeProfile.logCap, Analysis.FinitePrimeProfile.tunedCap,
-        Rat.cast_div, Rat.cast_ofNat] at hL hU
+    · norm_num only [LLS.FinitePrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap, Rat.cast_div,
+        Rat.cast_ofNat] at hL hU
       rw [sharpSelected_eq_low hN (by linarith only [hU]), ← lowFinite_eq_selected hn]
       have he :=
         lowFinite_eq_profile .p31 hn hN
@@ -43,12 +43,12 @@ theorem finiteTuned_current_lower (f : Analysis.FinitePrimeProfile) {n : ℕ} (h
             norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hL])
           (by
-            norm_num only [Analysis.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
+            norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hU])
-      simpa only [Analysis.FinitePrimeProfile.bound, Analysis.FinitePrimeProfile.nextPrime,
+      simpa only [LLS.FinitePrimeProfile.bound, LLS.FinitePrimeProfile.nextPrime,
         Nat.cast_ofNat] using he.ge
-    · norm_num only [Analysis.FinitePrimeProfile.logCap, Analysis.FinitePrimeProfile.tunedCap,
-        Rat.cast_div, Rat.cast_ofNat] at hL hU
+    · norm_num only [LLS.FinitePrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap, Rat.cast_div,
+        Rat.cast_ofNat] at hL hU
       rw [sharpSelected_eq_low hN (by linarith only [hU]), ← lowFinite_eq_selected hn]
       have he :=
         lowFinite_eq_profile .p37 hn hN
@@ -56,12 +56,12 @@ theorem finiteTuned_current_lower (f : Analysis.FinitePrimeProfile) {n : ℕ} (h
             norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hL])
           (by
-            norm_num only [Analysis.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
+            norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hU])
-      simpa only [Analysis.FinitePrimeProfile.bound, Analysis.FinitePrimeProfile.nextPrime,
+      simpa only [LLS.FinitePrimeProfile.bound, LLS.FinitePrimeProfile.nextPrime,
         Nat.cast_ofNat] using he.ge
-    · norm_num only [Analysis.FinitePrimeProfile.logCap, Analysis.FinitePrimeProfile.tunedCap,
-        Rat.cast_div, Rat.cast_ofNat] at hL hU
+    · norm_num only [LLS.FinitePrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap, Rat.cast_div,
+        Rat.cast_ofNat] at hL hU
       rw [sharpSelected_eq_low hN (by linarith only [hU]), ← lowFinite_eq_selected hn]
       have he :=
         lowFinite_eq_profile .p41 hn hN
@@ -69,12 +69,12 @@ theorem finiteTuned_current_lower (f : Analysis.FinitePrimeProfile) {n : ℕ} (h
             norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hL])
           (by
-            norm_num only [Analysis.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
+            norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hU])
-      simpa only [Analysis.FinitePrimeProfile.bound, Analysis.FinitePrimeProfile.nextPrime,
+      simpa only [LLS.FinitePrimeProfile.bound, LLS.FinitePrimeProfile.nextPrime,
         Nat.cast_ofNat] using he.ge
-    · norm_num only [Analysis.FinitePrimeProfile.logCap, Analysis.FinitePrimeProfile.tunedCap,
-        Rat.cast_div, Rat.cast_ofNat] at hL hU
+    · norm_num only [LLS.FinitePrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap, Rat.cast_div,
+        Rat.cast_ofNat] at hL hU
       rw [sharpSelected_eq_low hN (by linarith only [hU]), ← lowFinite_eq_selected hn]
       have he :=
         lowFinite_eq_profile .p43 hn hN
@@ -82,12 +82,12 @@ theorem finiteTuned_current_lower (f : Analysis.FinitePrimeProfile) {n : ℕ} (h
             norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hL])
           (by
-            norm_num only [Analysis.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
+            norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hU])
-      simpa only [Analysis.FinitePrimeProfile.bound, Analysis.FinitePrimeProfile.nextPrime,
+      simpa only [LLS.FinitePrimeProfile.bound, LLS.FinitePrimeProfile.nextPrime,
         Nat.cast_ofNat] using he.ge
-    · norm_num only [Analysis.FinitePrimeProfile.logCap, Analysis.FinitePrimeProfile.tunedCap,
-        Rat.cast_div, Rat.cast_ofNat] at hL hU
+    · norm_num only [LLS.FinitePrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap, Rat.cast_div,
+        Rat.cast_ofNat] at hL hU
       rw [sharpSelected_eq_low hN (by linarith only [hU]), ← lowFinite_eq_selected hn]
       have he :=
         lowFinite_eq_profile .p47 hn hN
@@ -95,12 +95,12 @@ theorem finiteTuned_current_lower (f : Analysis.FinitePrimeProfile) {n : ℕ} (h
             norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hL])
           (by
-            norm_num only [Analysis.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
+            norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hU])
-      simpa only [Analysis.FinitePrimeProfile.bound, Analysis.FinitePrimeProfile.nextPrime,
+      simpa only [LLS.FinitePrimeProfile.bound, LLS.FinitePrimeProfile.nextPrime,
         Nat.cast_ofNat] using he.ge
-    · norm_num only [Analysis.FinitePrimeProfile.logCap, Analysis.FinitePrimeProfile.tunedCap,
-        Rat.cast_div, Rat.cast_ofNat] at hL hU
+    · norm_num only [LLS.FinitePrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap, Rat.cast_div,
+        Rat.cast_ofNat] at hL hU
       rw [sharpSelected_eq_low hN (by linarith only [hU]), ← lowFinite_eq_selected hn]
       have he :=
         lowFinite_eq_profile .p53 hn hN
@@ -108,12 +108,12 @@ theorem finiteTuned_current_lower (f : Analysis.FinitePrimeProfile) {n : ℕ} (h
             norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hL])
           (by
-            norm_num only [Analysis.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
+            norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hU])
-      simpa only [Analysis.FinitePrimeProfile.bound, Analysis.FinitePrimeProfile.nextPrime,
+      simpa only [LLS.FinitePrimeProfile.bound, LLS.FinitePrimeProfile.nextPrime,
         Nat.cast_ofNat] using he.ge
-    · norm_num only [Analysis.FinitePrimeProfile.logCap, Analysis.FinitePrimeProfile.tunedCap,
-        Rat.cast_div, Rat.cast_ofNat] at hL hU
+    · norm_num only [LLS.FinitePrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap, Rat.cast_div,
+        Rat.cast_ofNat] at hL hU
       rw [sharpSelected_eq_low hN (by linarith only [hU]), ← lowFinite_eq_selected hn]
       have he :=
         lowFinite_eq_profile .p59 hn hN
@@ -121,12 +121,12 @@ theorem finiteTuned_current_lower (f : Analysis.FinitePrimeProfile) {n : ℕ} (h
             norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hL])
           (by
-            norm_num only [Analysis.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
+            norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hU])
-      simpa only [Analysis.FinitePrimeProfile.bound, Analysis.FinitePrimeProfile.nextPrime,
+      simpa only [LLS.FinitePrimeProfile.bound, LLS.FinitePrimeProfile.nextPrime,
         Nat.cast_ofNat] using he.ge
-    · norm_num only [Analysis.FinitePrimeProfile.logCap, Analysis.FinitePrimeProfile.tunedCap,
-        Rat.cast_div, Rat.cast_ofNat] at hL hU
+    · norm_num only [LLS.FinitePrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap, Rat.cast_div,
+        Rat.cast_ofNat] at hL hU
       rw [sharpSelected_eq_low hN (by linarith only [hU]), ← lowFinite_eq_selected hn]
       have he :=
         lowFinite_eq_profile .p61 hn hN
@@ -134,12 +134,12 @@ theorem finiteTuned_current_lower (f : Analysis.FinitePrimeProfile) {n : ℕ} (h
             norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hL])
           (by
-            norm_num only [Analysis.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
+            norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hU])
-      simpa only [Analysis.FinitePrimeProfile.bound, Analysis.FinitePrimeProfile.nextPrime,
+      simpa only [LLS.FinitePrimeProfile.bound, LLS.FinitePrimeProfile.nextPrime,
         Nat.cast_ofNat] using he.ge
-    · norm_num only [Analysis.FinitePrimeProfile.logCap, Analysis.FinitePrimeProfile.tunedCap,
-        Rat.cast_div, Rat.cast_ofNat] at hL hU
+    · norm_num only [LLS.FinitePrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap, Rat.cast_div,
+        Rat.cast_ofNat] at hL hU
       rw [sharpSelected_eq_low hN (by linarith only [hU]), ← lowFinite_eq_selected hn]
       have he :=
         lowFinite_eq_profile .p67 hn hN
@@ -147,12 +147,12 @@ theorem finiteTuned_current_lower (f : Analysis.FinitePrimeProfile) {n : ℕ} (h
             norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hL])
           (by
-            norm_num only [Analysis.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
+            norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hU])
-      simpa only [Analysis.FinitePrimeProfile.bound, Analysis.FinitePrimeProfile.nextPrime,
+      simpa only [LLS.FinitePrimeProfile.bound, LLS.FinitePrimeProfile.nextPrime,
         Nat.cast_ofNat] using he.ge
-    · norm_num only [Analysis.FinitePrimeProfile.logCap, Analysis.FinitePrimeProfile.tunedCap,
-        Rat.cast_div, Rat.cast_ofNat] at hL hU
+    · norm_num only [LLS.FinitePrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap, Rat.cast_div,
+        Rat.cast_ofNat] at hL hU
       rw [sharpSelected_eq_low hN (by linarith only [hU]), ← lowFinite_eq_selected hn]
       have he :=
         lowFinite_eq_profile .p71 hn hN
@@ -160,12 +160,12 @@ theorem finiteTuned_current_lower (f : Analysis.FinitePrimeProfile) {n : ℕ} (h
             norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hL])
           (by
-            norm_num only [Analysis.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
+            norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hU])
-      simpa only [Analysis.FinitePrimeProfile.bound, Analysis.FinitePrimeProfile.nextPrime,
+      simpa only [LLS.FinitePrimeProfile.bound, LLS.FinitePrimeProfile.nextPrime,
         Nat.cast_ofNat] using he.ge
-    · norm_num only [Analysis.FinitePrimeProfile.logCap, Analysis.FinitePrimeProfile.tunedCap,
-        Rat.cast_div, Rat.cast_ofNat] at hL hU
+    · norm_num only [LLS.FinitePrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap, Rat.cast_div,
+        Rat.cast_ofNat] at hL hU
       rw [sharpSelected_eq_low hN (by linarith only [hU]), ← lowFinite_eq_selected hn]
       have he :=
         lowFinite_eq_profile .p73 hn hN
@@ -173,12 +173,12 @@ theorem finiteTuned_current_lower (f : Analysis.FinitePrimeProfile) {n : ℕ} (h
             norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hL])
           (by
-            norm_num only [Analysis.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
+            norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
             linarith only [hU])
-      simpa only [Analysis.FinitePrimeProfile.bound, Analysis.FinitePrimeProfile.nextPrime,
+      simpa only [LLS.FinitePrimeProfile.bound, LLS.FinitePrimeProfile.nextPrime,
         Nat.cast_ofNat] using he.ge
-    · norm_num only [Analysis.FinitePrimeProfile.logCap, Analysis.FinitePrimeProfile.tunedCap,
-        Rat.cast_div, Rat.cast_ofNat] at hL hU
+    · norm_num only [LLS.FinitePrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap, Rat.cast_div,
+        Rat.cast_ofNat] at hL hU
       rw [sharpSelected_eq_low hN (by linarith only [hU]),
         lowFiniteSelected_eq_refined hn (by linarith only [hL]),
         refined_eq_pointwise_low hn (by linarith only [hL]) (by linarith only [hU])]
@@ -194,13 +194,12 @@ theorem finiteTuned_current_lower (f : Analysis.FinitePrimeProfile) {n : ℕ} (h
   exact prime_le_primeRound hq hb
 
 /-- Each of the thirteen tuned caps strictly improves both current sharp public cutoffs. -/
-theorem finiteTuned_strict (f : Analysis.FinitePrimeProfile) {n : ℕ} (hn : 1 < n) (hN : 3000 ≤ n)
+theorem finiteTuned_strict (f : LLS.FinitePrimeProfile) {n : ℕ} (hn : 1 < n) (hN : 3000 ≤ n)
     (hL : (f.logCap : ℝ) < Real.log n) (hU : Real.log n ≤ f.tunedCap) :
     (f.bound : ℝ) < sharpSelectedEnvelope n ∧ (f.bound : ℝ) < sharpPrimeEnvelope n := by
   have hq : (f.bound : ℝ) < f.nextPrime := by
     cases f <;>
-      norm_num only [Analysis.FinitePrimeProfile.bound, Analysis.FinitePrimeProfile.nextPrime,
-        Nat.cast_ofNat]
+      norm_num only [LLS.FinitePrimeProfile.bound, LLS.FinitePrimeProfile.nextPrime, Nat.cast_ofNat]
   have hc := finiteTuned_current_lower f hn hN hL hU
   exact ⟨hq.trans_le hc.1, hq.trans_le hc.2⟩
 

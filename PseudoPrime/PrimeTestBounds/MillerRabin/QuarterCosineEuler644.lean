@@ -300,8 +300,7 @@ theorem three_shift_euler_summable644 :
         ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (157 / 100 : ℝ) *
           threeShiftEulerPoly644 (Real.log n)) := by
   have hm :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.summable_mangoldt_log (σ := 157 / 100)
-      (by norm_num only)
+    AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 157 / 100) (by norm_num only)
   have h :=
     (((hm 0).mul_left ((coeff644 0) - 5 * (coeff644 1) + 25 * (coeff644 2))).add
           ((hm 1).mul_left ((coeff644 1) - 10 * (coeff644 2)))).add

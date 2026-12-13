@@ -665,7 +665,8 @@ theorem exists_prime_witness_of_gammaClippedPrefixGap {n : ℕ} [NeZero n] (hn :
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hQ : 20000 ≤ n) {L C r b : ℝ}
     (hlog : Real.log n = L) (hr : 1 ≤ r) (hx : 2 ≤ r ^ 2) (hb : 0 ≤ b)
     (hbX : b ≤ (99 / 40 : ℝ) * r ^ 2)
-    (hprefix : C ≤ ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+    (hprefix :
+      C ≤ ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hgap : 0 ≤ gammaClippedPrefixGap L C r) :
     ∃ p : ℕ,
       p.Prime ∧
@@ -731,7 +732,8 @@ parameterized clipped-log bound. -/
 theorem exists_prime_witness_le_gammaClippedPrefixBound {n : ℕ} (hn : 1 < n) (hnOdd : Odd n)
     (hnComposite : ¬n.Prime) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hL : 120 ≤ Real.log n) {b C : ℝ} (hb : 1000 ≤ b) (hD : 0 ≤ 143420077 / 11856000 - 2 * C)
-    (hprefix : C ≤ ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) :
+    (hprefix :
+      C ≤ ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) :
     ∃ p : ℕ,
       p.Prime ∧
         (p : ℝ) ≤ gammaClippedPrefixBound (Real.log n) b C ∧

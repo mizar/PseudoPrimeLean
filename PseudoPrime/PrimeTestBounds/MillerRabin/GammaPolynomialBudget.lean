@@ -25,14 +25,14 @@ theorem gammaSignedPrefixMRBudget_lt_precise_common_cost (hRH : RiemannHypothesi
     (x b : ℝ) :
     gammaSignedPrefixMRBudget n Q x b <
       (11783423 / 25000000 : ℝ) * Real.log n + 541 / 50 -
-          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by
   have h :=
     LLS.gamma_even_common_cost_lt_precise hRH
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even
   have hf : (1 : DirichletCharacter ℂ 1).gammaFactor = Complex.Gammaℝ :=
-    funext AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def
+    funext AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def
   rw [hf] at h
   dsimp only [gammaSignedPrefixMRBudget]
   linarith only [h]
@@ -43,7 +43,8 @@ actual ramp-principal gap. Use the common Gamma cost and signed principal
 upper bound. Role: connect arbitrary polynomial bounds to MR witnesses. -/
 theorem gamma_budget_gap_of_polynomial (hRH : RiemannHypothesis) {n : ℕ} {L x b C R u : ℝ}
     (hlogn : Real.log n ≤ L) (hx : 1 ≤ x)
-    (hprefix : C ≤ ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+    (hprefix :
+      C ≤ ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hroot : Real.sqrt x ≤ R) (hlog : Real.log ((101 / 40 : ℝ) * x) ≤ u)
     (hcoef : 0 ≤ (11783423 / 25000000 : ℝ) * L + 541 / 50 - 2 * C + 328051 / 197600)
     (hpoly :
@@ -75,16 +76,16 @@ Role: preserve prefix gain with an explicit constant for future finite-scale com
 theorem gammaSignedPrefixMRBudget_lt_principal_even (hRH : RiemannHypothesis) (n Q : ℕ) (x b : ℝ) :
     gammaSignedPrefixMRBudget n Q x b <
       (11783423 / 25000000 : ℝ) * Real.log n + 11 -
-          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by
   have hg :=
-    AnalyticNumberTheory.DirichletLFunction.gammaResolvent_gammaFactor_0_le
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even
+    AnalyticNumberTheory.DirichletL.gammaResolvent_gammaFactor_0_le
+      AnalyticNumberTheory.DirichletL.principal_modulus_one_even
   have hf : (1 : DirichletCharacter ℂ 1).gammaFactor = Complex.Gammaℝ :=
-    funext AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even.gammaFactor_def
+    funext AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def
   rw [hf] at hg
-  have he := AnalyticNumberTheory.DirichletLFunction.gammaResolvent_euler_lt_twelve_half hRH
+  have he := AnalyticNumberTheory.DirichletL.gammaResolvent_euler_lt_twelve_half hRH
   dsimp only [gammaSignedPrefixMRBudget, LLS.PaperStatements.gammaSignedGammaCost]
   linarith only [hg, he]
 

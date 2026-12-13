@@ -254,7 +254,7 @@ theorem lowPrimeTight_base_lower (f : LLS.PaperStatements.LowPrimeProfile) {n : 
     by_cases ht : Real.log n ≤ 553 / 50
     · rw [next_eq_low ht, lowPrime_eq_selected hn]
       simp only [lowPrimeSelected, ite_eq_right hsmall, ite_eq_left ht]
-      try split_ifs
+      split_ifs
       all_goals norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
     · rw [next_eq_fixed61 hn hN (lt_of_not_ge ht) (by linarith only [hU])]
       norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
@@ -264,7 +264,7 @@ theorem lowPrimeTight_base_lower (f : LLS.PaperStatements.LowPrimeProfile) {n : 
     · rw [next_eq_low ht, lowPrime_eq_selected hn]
       simp only [lowPrimeSelected, ite_eq_right hsmall,
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 401 / 50), ite_eq_left ht]
-      try split_ifs
+      split_ifs
       all_goals norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
     · rw [next_eq_fixed61 hn hN (lt_of_not_ge ht) (by linarith only [hU])]
       norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
@@ -275,7 +275,7 @@ theorem lowPrimeTight_base_lower (f : LLS.PaperStatements.LowPrimeProfile) {n : 
       simp only [lowPrimeSelected, ite_eq_right hsmall,
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 401 / 50),
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 413 / 50), ite_eq_left ht]
-      try split_ifs
+      split_ifs
       all_goals norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
     · rw [next_eq_fixed61 hn hN (lt_of_not_ge ht) (by linarith only [hU])]
       norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
@@ -287,7 +287,7 @@ theorem lowPrimeTight_base_lower (f : LLS.PaperStatements.LowPrimeProfile) {n : 
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 401 / 50),
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 413 / 50),
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 893 / 100), ite_eq_left ht]
-      try split_ifs
+      split_ifs
       all_goals norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
     · rw [next_eq_fixed61 hn hN (lt_of_not_ge ht) (by linarith only [hU])]
       norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
@@ -300,7 +300,7 @@ theorem lowPrimeTight_base_lower (f : LLS.PaperStatements.LowPrimeProfile) {n : 
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 413 / 50),
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 893 / 100),
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 933 / 100), ite_eq_left ht]
-      try split_ifs
+      split_ifs
       all_goals norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
     · rw [next_eq_fixed61 hn hN (lt_of_not_ge ht) (by linarith only [hU])]
       norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
@@ -314,7 +314,7 @@ theorem lowPrimeTight_base_lower (f : LLS.PaperStatements.LowPrimeProfile) {n : 
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 893 / 100),
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 933 / 100),
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 238 / 25), ite_eq_left ht]
-      try split_ifs
+      split_ifs
       all_goals norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
     · rw [next_eq_fixed61 hn hN (lt_of_not_ge ht) (by linarith only [hU])]
       norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
@@ -329,7 +329,7 @@ theorem lowPrimeTight_base_lower (f : LLS.PaperStatements.LowPrimeProfile) {n : 
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 933 / 100),
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 238 / 25),
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 989 / 100), ite_eq_left ht]
-      try split_ifs
+      split_ifs
       all_goals norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
     · rw [next_eq_fixed61 hn hN (lt_of_not_ge ht) (by linarith only [hU])]
       norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
@@ -345,7 +345,7 @@ theorem lowPrimeTight_base_lower (f : LLS.PaperStatements.LowPrimeProfile) {n : 
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 238 / 25),
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 989 / 100),
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 521 / 50), ite_eq_left ht]
-      try split_ifs
+      split_ifs
       all_goals norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
     · rw [next_eq_fixed61 hn hN (lt_of_not_ge ht) (by linarith only [hU])]
       norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
@@ -362,7 +362,7 @@ theorem lowPrimeTight_base_lower (f : LLS.PaperStatements.LowPrimeProfile) {n : 
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 989 / 100),
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 521 / 50),
         ite_eq_right (by linarith only [hL] : ¬Real.log n ≤ 109 / 10), ite_eq_left ht]
-      all_goals norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
+      norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
     · rw [next_eq_fixed61 hn hN (lt_of_not_ge ht) (by linarith only [hU])]
       norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
 

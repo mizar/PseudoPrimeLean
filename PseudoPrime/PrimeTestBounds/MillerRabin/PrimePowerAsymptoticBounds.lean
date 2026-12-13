@@ -45,7 +45,7 @@ theorem eventually_prime_witness_log_prime_pow {a : ℕ} (ha : 2 ≤ a) {A : ℝ
     hL.eventually
       (NumberTheory.eventually_rpow_le_primeCounting_floor (C := 2) (zero_lt_one.trans hb) hbA)
   have hfloor :=
-    hL.eventually (NumberTheory.eventually_rpow_le_nat_floor_rpow (b := 0) (by norm_num only) hAp)
+    hL.eventually (Analysis.eventually_rpow_le_nat_floor_rpow (b := 0) (by norm_num only) hAp)
   have hlogc := hL.eventually (Real.tendsto_log_atTop.eventually_ge_atTop (2 * c))
   filter_upwards [hM, hfloor, hlogc, hL.eventually hgap, hL.eventually_ge_atTop 2] with p hMp hf hcL
     hg hLp hp hp2

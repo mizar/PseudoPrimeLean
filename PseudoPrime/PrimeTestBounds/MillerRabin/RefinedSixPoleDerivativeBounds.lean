@@ -80,8 +80,7 @@ theorem poisson_deriv_zero_summable {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Di
     exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hA ρ
   exact
     poisson_deriv_summable ha hn
-      (AnalyticNumberTheory.DirichletLFunction.summable_completed_resolvent_terms hq hRH hp hne hinv
-        ha)
+      (AnalyticNumberTheory.DirichletL.summable_completed_resolvent_terms hq hRH hp hne hinv ha)
 
 /-- The second derivative series is summable at a positive anchor with nonnegative weights.
 The anchor sum supplies the majorant. -/
@@ -121,8 +120,7 @@ theorem poisson_second_zero_summable {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : D
     exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hA ρ
   exact
     poisson_second_summable ha hn
-      (AnalyticNumberTheory.DirichletLFunction.summable_completed_resolvent_terms hq hRH hp hne hinv
-        ha)
+      (AnalyticNumberTheory.DirichletL.summable_completed_resolvent_terms hq hRH hp hne hinv ha)
 
 /-- On the half-line above half a positive anchor, the first derivative of
 any Poisson resolvent is bounded by four times the inverse anchor denominator.

@@ -30,7 +30,7 @@ theorem prime_window_euler_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) {p : 
         (by decide +kernel)).2
   norm_num only [Rat.cast_ofNat, Rat.cast_div] at h288
   have ht :=
-    window_weight_lower_576 (v := 2 * Real.log r) (x := Real.log p - 2 * Real.log r)
+    window_weight_lower_600 (v := 2 * Real.log r) (x := Real.log p - 2 * Real.log r)
       (mul_nonneg (by norm_num only) (Real.log_nonneg (by linarith only [hl])))
       (sub_nonneg.mpr hlog) (by linarith only [hw, Real.log_le_log hr hu, h288])
   rw [show 2 * Real.log r + (Real.log p - 2 * Real.log r) = Real.log p by ring] at ht
@@ -148,11 +148,6 @@ theorem triangle_psi_error_313 {r : ℝ} (hl : 300 ≤ r) (hu : r ≤ 313) :
   have hv := (Real.log_le_log (show 0 < r by linarith only [hl]) hu).trans h
   have hs := pow_le_pow_left₀ (Real.log_nonneg (show 1 ≤ r by linarith only [hl])) hv 2
   linarith only [hl, hv, hs]
-
-/-- Restrict the estimate through radius 300 to section 86. -/
-theorem triangle_psi_error_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) :
-    41 / 120 * (Real.log r) ^ 2 + 739 / 720 * Real.log r + 10631 / 11520 < r / 16 := by
-  exact triangle_psi_error_300 hl (hu.trans (by norm_num only))
 
 /-- The total triangle mass, three character estimates and the prime-power loss
 in section 76 imply its linear lower bound for the identity prime mass. -/
@@ -288,23 +283,6 @@ theorem triangle_abs_variation_313 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 313) :
     triangle_abs_variation_of_bound
       (if h : r ≤ 300 then triangle_psi_error_300 hl h
       else triangle_psi_error_313 (le_of_not_ge h) hu)
-
-/-- The absolute variation of the two differentiable branches, weighted by the
-squared logarithm, costs less than one sixteenth of the radius for radii from 287 to 300. -/
-theorem triangle_abs_variation_300 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 300) :
-    ((∫ x in (0 : ℝ)..(5 / 2), (2 * Real.log r + x) ^ 2 * |2 / 5 - x / 5|) +
-          (∫ x in (5 / 2 : ℝ)..5, (2 * Real.log r + x) ^ 2 * |x / 5 - 7 / 5|)) /
-        24 <
-      r / 16 := by
-  exact triangle_abs_variation_313 hl (hu.trans (by norm_num only))
-
-/-- Restrict the estimate through radius 300 to section 86. -/
-theorem triangle_abs_variation_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) :
-    ((∫ x in (0 : ℝ)..(5 / 2), (2 * Real.log r + x) ^ 2 * |2 / 5 - x / 5|) +
-          (∫ x in (5 / 2 : ℝ)..5, (2 * Real.log r + x) ^ 2 * |x / 5 - 7 / 5|)) /
-        24 <
-      r / 16 := by
-  exact triangle_abs_variation_300 hl (hu.trans (by norm_num only))
 
 /-- On a logarithmic subinterval above 101, monotone substitution turns the
 centered Abel error into an integral bounded by the affine variation density. -/

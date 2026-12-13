@@ -24,8 +24,8 @@ public theorem bound_eight_to_306 : BoundOn (fun _ ↦ True) (9 / 50) 8 (153 / 5
   exact
     BoundOn.all_types
       ((semi_bound_eight_to_306.weaken (by norm_num only)).restrict le_rfl (by norm_num only))
-      square_bound_eight_to_306 half_log_prefix_306.1 half_log_prefix_306.2
-      uniform_bound_eight_to_306
+      (square_bound_eight_to_35.restrict le_rfl (by norm_num only)) half_log_prefix_306.1
+      half_log_prefix_306.2 uniform_bound_eight_to_306
 
 /-- On [8, 30.6] under GRH, the least rejecting prime for any odd
 composite is bounded by coefficient 0.18 times the squared logarithm. -/

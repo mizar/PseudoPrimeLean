@@ -87,15 +87,13 @@ theorem refined_poisson_eq_logDeriv {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Di
     simp only [Complex.ofReal_re]
     linarith only [ha]
   have h :=
-    AnalyticNumberTheory.DirichletLFunction.completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv
-      hs
+    AnalyticNumberTheory.DirichletL.completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv hs
   have hn : (1 / 2 : ℝ) + a - 1 / 2 = a := by ring
   simp only [Complex.ofReal_re, hn] at h
   unfold refinedPoissonZeroSum
   rw [tsum_congr
       (fun ρ ↦
-        AnalyticNumberTheory.DirichletLFunction.completed_resolventTerm_eq_poisson hRH hp hne hinv a
-          ρ)]
+        AnalyticNumberTheory.DirichletL.completed_resolventTerm_eq_poisson hRH hp hne hinv a ρ)]
   simpa only [Complex.ofReal_add] using h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

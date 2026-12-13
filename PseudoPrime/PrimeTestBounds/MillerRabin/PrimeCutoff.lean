@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.OddPrimeCutoff
-public import PseudoPrime.PrimeTestBounds.MillerRabin.EndpointEvenPolynomial
+public import PseudoPrime.PrimeTestBounds.MillerRabin.LeastRejectingPrime
 
 /-! # Prime rounding for arbitrary real witness cutoffs -/
 

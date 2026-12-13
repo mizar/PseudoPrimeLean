@@ -72,8 +72,7 @@ theorem hasDerivAt_completed_poisson_sum {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hA ρ
   exact
     hasDerivAt_poisson_sum ha hn
-      (AnalyticNumberTheory.DirichletLFunction.summable_completed_resolvent_terms hq hRH hp hne hinv
-        ha)
+      (AnalyticNumberTheory.DirichletL.summable_completed_resolvent_terms hq hRH hp hne hinv ha)
 
 /-- A summable anchor with nonnegative weights permits the second Poisson differentiation.
 The anchor sum supplies the majorant. -/
@@ -139,7 +138,6 @@ theorem hasDerivAt_completed_poisson_deriv_sum {q : ℕ} [NeZero q] (hq : 2 ≤ 
     exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hA ρ
   exact
     hasDerivAt_poisson_deriv_sum ha hn
-      (AnalyticNumberTheory.DirichletLFunction.summable_completed_resolvent_terms hq hRH hp hne hinv
-        ha)
+      (AnalyticNumberTheory.DirichletL.summable_completed_resolvent_terms hq hRH hp hne hinv ha)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
