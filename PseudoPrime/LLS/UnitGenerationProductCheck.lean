@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.UnitGenerationCheckCore
-public import PseudoPrime.LLS.DivisorMaskCheck
+public import PseudoPrime.NumberTheory.DivisorMaskCheck
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Nat.Bitwise
 
@@ -92,9 +92,10 @@ def unitGenerationCoverCheck (q cap depth code divisorCode : ℕ) : Bool :=
   let ds := unitGenerationDivisorRows divisorCode
   rows.all
       (fun pd ↦ unitGenerationPrimes.contains pd.1 && decide (¬pd.1 ∣ q) && decide (pd.1 ≤ cap)) &&
-    (divisorLevelsValid q ds &&
+    (NumberTheory.divisorLevelCheck q ds &&
       decide
-        (((unitGenerationProductMask q depth rows ||| divisorLevelMask ds) &&& divisorFullMask q) =
-          divisorFullMask q))
+        (((unitGenerationProductMask q depth rows ||| NumberTheory.badMaskDoubling ds) &&&
+            NumberTheory.fullMask q) =
+          NumberTheory.fullMask q))
 
 end PseudoPrime.LLS

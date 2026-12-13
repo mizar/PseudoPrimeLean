@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.UnitGenerationProductSoundness
-public import PseudoPrime.LLS.DivisorMaskSoundness
+public import PseudoPrime.NumberTheory.DivisorMaskSoundness
 
 /-! # Subgroup transfer for divisor-covered LLS generation certificates
 
@@ -38,8 +38,9 @@ theorem subgroup_eq_top_of_unitCoverage {q cap depth code divisorCode : ℕ} [Ne
   apply (Subgroup.eq_top_iff' H).mpr
   intro u
   have hbit :=
-    divisorCoverage_testBit hc.1 (of_decide_eq_true hc.2) (ZMod.val_lt (u : ZMod q))
-      (ZMod.val_coe_unit_coprime u)
+    NumberTheory.coverage_testBit (ZMod.val_lt (u : ZMod q))
+      (NumberTheory.badMaskDoubling_coprime hc.1 (ZMod.val_coe_unit_coprime u))
+      (of_decide_eq_true hc.2)
   exact
     mem_of_unitGenerationBit H (fun pd hpd ↦ unitGenerationRow_mem H hprime (hrows pd hpd)) u hbit
 
