@@ -191,7 +191,7 @@ theorem leastPassingCarmichael_230131_of_density :
                                     δ
                                 else 12 / 5 * (1 - σ)
                               open PseudoPrime.AnalyticNumberTheory in
-                                (((DirichletLFunction.LogFreeDensity.occurrenceLedger n σ J).filter
+                                (((LogFreeDensity.occurrenceLedger n σ J).filter
                                         (fun o ↦ o.1.val + 1 ∣ n)).card :
                                     ℝ) ≤
                                   K * ((n : ℝ) * J) ^ e) →
@@ -226,8 +226,7 @@ theorem leastPassingCarmichael_of_level_exponent :
                 ∀ σ : ℝ,
                   1 - 1 / A ≤ σ →
                     σ < 1 →
-                    (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ
-                                J).filter
+                    (((AnalyticNumberTheory.LogFreeDensity.occurrenceLedger n σ J).filter
                             (fun o ↦ o.1.val + 1 ∣ n)).card :
                         ℝ) ≤
                       K * ((n : ℝ) * J) ^ (A * (1 - σ))) →
@@ -251,9 +250,8 @@ theorem leastPassingCarmichael_of_level_exponent :
     intro n J hn hJ σ hσ hi
     rcases hi.lt_or_eq with hlt | rfl
     · exact h n J hn hJ σ (by linarith only [htA, hσ]) hlt
-    · simpa only [AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger_one,
-        Finset.filter_empty, Finset.card_empty, Nat.cast_zero, sub_self, mul_zero, Real.rpow_zero,
-        mul_one] using hK
+    · simpa only [AnalyticNumberTheory.LogFreeDensity.occurrenceLedger_one, Finset.filter_empty,
+        Finset.card_empty, Nat.cast_zero, sub_self, mul_zero, Real.rpow_zero, mul_one] using hK
   obtain ⟨D, hD⟩ :=
     AnalyticNumberTheory.AGP.eventually_theta_window_of_density hK hθ.le hlo hm hA₀.le
       (sub_pos.mpr hr) (le_of_eq (sub_sub_cancel 1 (A * θ)).symm) hs hc
@@ -273,8 +271,7 @@ theorem leastPassingCarmichael_of_asymptotic_density :
                 ∀ σ : ℝ,
                   1 - 1 / A ≤ σ →
                     σ < 1 →
-                    (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ
-                                J).filter
+                    (((AnalyticNumberTheory.LogFreeDensity.occurrenceLedger n σ J).filter
                             (fun o ↦ o.1.val + 1 ∣ n)).card :
                         ℝ) ≤
                       K * ((n : ℝ) * J) ^ (A * (1 - σ))) →
@@ -287,7 +284,7 @@ theorem leastPassingCarmichael_of_asymptotic_density :
   obtain ⟨A, hA, hw⟩ := leastPassingCarmichael_of_level_exponent
   refine ⟨A, hA, fun K N h => ?_⟩
   obtain ⟨D, hD, hc⟩ :=
-    AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.rectangle_density_of_large_product
+    AnalyticNumberTheory.LogFreeDensity.rectangle_density_of_large_product
       ((by norm_num only : (0 : ℝ) ≤ 12 / 5).trans hA.le) N h
   exact hw D hD hc
 
@@ -304,8 +301,7 @@ theorem leastPassingCarmichael_of_split_density (K : ℝ) (hK : 0 ≤ K) (N : �
                 7 / 12 ≤ σ →
                   σ < 1 →
                     let e := if σ ≤ 4 / 5 then 7 / 3 * (1 - σ) + 1 / 75 else 12 / 5 * (1 - σ)
-                    (((AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.occurrenceLedger n σ
-                                J).filter
+                    (((AnalyticNumberTheory.LogFreeDensity.occurrenceLedger n σ J).filter
                             (fun o ↦ o.1.val + 1 ∣ n)).card :
                         ℝ) ≤
                       K * ((n : ℝ) * J) ^ e) :
@@ -331,7 +327,7 @@ theorem leastPassingCarmichael_of_split_density (K : ℝ) (hK : 0 ≤ K) (N : �
   · linarith only [he, hs]
   · exact he
 
-open Classical in
+attribute [local instance low] Classical.propDecidable in
 /-- A split density bound summed over the nonprincipal characters modulo each positive
 integer implies the uniform coefficient 2.30131 for every finite set of positive bases.
 The positive lower edge permits replacing the original counts by the primitive ledger. -/
@@ -345,8 +341,7 @@ theorem leastPassingCarmichael_of_character_density (K : ℝ) (hK : 0 ≤ K) (N 
                 σ < 1 →
                   let e := if σ ≤ 4 / 5 then 7 / 3 * (1 - σ) + 1 / 75 else 12 / 5 * (1 - σ)
                   (∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ n)).erase 1,
-                      if hχ : χ ≠ 1 then
-                        AnalyticNumberTheory.DirichletLFunction.completedZeroCount χ hχ σ J
+                      if hχ : χ ≠ 1 then AnalyticNumberTheory.DirichletL.completedZeroCount χ hχ σ J
                       else 0) ≤
                     K * ((n : ℝ) * J) ^ e) :
     ∃ C > Real.exp (Real.exp 1),
@@ -358,7 +353,7 @@ theorem leastPassingCarmichael_of_character_density (K : ℝ) (hK : 0 ≤ K) (N 
   apply leastPassingCarmichael_of_split_density K hK N
   intro n J hn hJ hN σ hlo hhi
   let : NeZero n := ⟨hn.ne'⟩
-  rw [AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.ledger_card_eq_level_count (le_refl n)
+  rw [AnalyticNumberTheory.LogFreeDensity.ledger_card_eq_level_count (le_refl n)
       ((by norm_num only : (0 : ℝ) < 7 / 12).trans_le hlo) hhi.le]
   exact h n J hJ hN σ hlo hhi
 

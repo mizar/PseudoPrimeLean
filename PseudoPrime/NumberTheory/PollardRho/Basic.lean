@@ -19,7 +19,7 @@ proper divisor; failure to find one within the supplied trajectory carries no pr
 
 @[expose] public section
 
-namespace PseudoPrime.NumberTheory.Factorization.PollardRho
+namespace PseudoPrime.NumberTheory.PollardRho
 
 /-- The two explicit parameters of one Pollard rho trajectory. -/
 structure Params where
@@ -82,7 +82,7 @@ def findFactorMany (n : ℕ) : List Attempt → Option ℕ
 
 /-- Every value returned by the Floyd search is a proper divisor of the modulus. -/
 theorem search_sound {n c fuel : ℕ} {x y : ZMod n} {factor : ℕ}
-    (h : search n c fuel x y = some factor) : ProperFactor n factor := by
+    (h : search n c fuel x y = some factor) : Factorization.ProperFactor n factor := by
   induction fuel generalizing x y factor with
   | zero =>
     simp only [search] at h
@@ -134,7 +134,7 @@ theorem search_mono_fuel {n c fuel extra : ℕ} {x y : ZMod n} {factor : ℕ}
 
 /-- A successful bounded attempt always returns a proper factor. -/
 theorem findFactor_sound {n : ℕ} {params : Params} {fuel factor : ℕ}
-    (h : findFactor n params fuel = some factor) : ProperFactor n factor := by
+    (h : findFactor n params fuel = some factor) : Factorization.ProperFactor n factor := by
   by_cases hf : fuel = 0
   · simp only [findFactor, hf, ite_true] at h
     cases h
@@ -153,7 +153,7 @@ theorem findFactor_sound {n : ℕ} {params : Params} {fuel factor : ℕ}
 
 /-- Every factor returned by a finite retry schedule is a proper divisor. -/
 theorem findFactorMany_sound {n factor : ℕ} {attempts : List Attempt}
-    (h : findFactorMany n attempts = some factor) : ProperFactor n factor := by
+    (h : findFactorMany n attempts = some factor) : Factorization.ProperFactor n factor := by
   induction attempts with
   | nil =>
     simp only [findFactorMany] at h
@@ -180,4 +180,4 @@ theorem none_of_prime {n : ℕ} (hn : Nat.Prime n) (params : Params) (fuel : ℕ
     · exact False.elim ((Nat.ne_of_gt hd.1) hd1)
     · exact False.elim ((Nat.ne_of_lt hd.2.1) hdn)
 
-end PseudoPrime.NumberTheory.Factorization.PollardRho
+end PseudoPrime.NumberTheory.PollardRho

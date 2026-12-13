@@ -9,11 +9,11 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.RingTheory.Localization.Integral
-public import PseudoPrime.NumberTheory.Transcendental.Lindemann.Basic
+public import Mathlib.NumberTheory.Transcendental.Lindemann.Basic
 
 /-! # Hermite–Lindemann over the rationals and transcendence of real logarithms -/
 
-namespace PseudoPrime.Transcendence
+namespace PseudoPrime.NumberTheory.Lindemann
 
 /-- The exponential of a nonzero algebraic complex number is transcendental
 over the rationals. Apply Hermite–Lindemann over the integers and clear denominators. -/
@@ -66,4 +66,4 @@ every rational real cast. This excludes equality at a rational cutoff. -/
 public theorem log_nat_ne_rat {n : ℕ} (hn : 2 ≤ n) (q : ℚ) : Real.log (n : ℝ) ≠ (q : ℝ) :=
   (irrational_log_nat hn).ne_rat q
 
-end PseudoPrime.Transcendence
+end PseudoPrime.NumberTheory.Lindemann

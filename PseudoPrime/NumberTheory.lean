@@ -9,7 +9,6 @@ module
 public import PseudoPrime.NumberTheory.SignedPrimeProductCounting
 public import PseudoPrime.NumberTheory.SmallSignedResidue
 public import PseudoPrime.NumberTheory.SmallPrimeSubgroup
-
 public import PseudoPrime.NumberTheory.QuadraticCharacterKernel
 public import PseudoPrime.NumberTheory.CharacterUnitKernel
 public import PseudoPrime.NumberTheory.LSeriesConjugation
@@ -55,14 +54,14 @@ public import PseudoPrime.NumberTheory.Factorization
 public import PseudoPrime.NumberTheory.OddComposite
 public import PseudoPrime.NumberTheory.Factorization.Basic
 public import PseudoPrime.NumberTheory.Factorization.PrimeLeafPolicy
-public import PseudoPrime.NumberTheory.Factorization.PollardRho.FactorSupply
+public import PseudoPrime.NumberTheory.PollardRho.FactorSupply
 public import PseudoPrime.NumberTheory.Factorization.Partial
 public import PseudoPrime.NumberTheory.Factorization.PrimePowers
-public import PseudoPrime.NumberTheory.Factorization.PollardRho.Budget
-public import PseudoPrime.NumberTheory.Factorization.SmallInput
-public import PseudoPrime.NumberTheory.Factorization.PollardRho.Basic
-public import PseudoPrime.NumberTheory.Factorization.PollardRho.Orbit
-public import PseudoPrime.NumberTheory.Factorization.PollardRho.Search
+public import PseudoPrime.NumberTheory.PollardRho.Budget
+public import PseudoPrime.NumberTheory.Factorization.Bounded
+public import PseudoPrime.NumberTheory.PollardRho.Basic
+public import PseudoPrime.NumberTheory.PollardRho.Orbit
+public import PseudoPrime.NumberTheory.PollardRho.Search
 public import PseudoPrime.NumberTheory.JacobiCongruence
 public import PseudoPrime.NumberTheory.DirichletCharacter
 public import PseudoPrime.NumberTheory.DirichletCharacterSmallLevels
@@ -201,7 +200,13 @@ public import PseudoPrime.NumberTheory.QuadraticSignPatterns
 public import PseudoPrime.NumberTheory.CharacterTracePenalty
 public import PseudoPrime.NumberTheory.SmallIndexCharacters
 public import PseudoPrime.NumberTheory.SmallPrimeLogTail
-public import PseudoPrime.NumberTheory.Transcendental.Lindemann.RealLog
+public import PseudoPrime.NumberTheory.Lindemann.RealLog
+public import PseudoPrime.NumberTheory.Heilbronn.RefinedThirteenthEnergyBound
+public import PseudoPrime.NumberTheory.IndexedPrimeSupply
+public import PseudoPrime.NumberTheory.PrimeFilteredLookup
+public import PseudoPrime.NumberTheory.PrimeProductSelectedCounting
+public import PseudoPrime.NumberTheory.SortedBitMasks
+public import PseudoPrime.NumberTheory.UnitGenerationBalanced
 
 /-!
 # General number theory umbrella

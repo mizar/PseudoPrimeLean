@@ -256,7 +256,11 @@ theorem larsen_fourier_prod_decay (Q : Finset ℕ) (phase : ℕ → ℤ) {l : �
   have hcard : (Q.card : ℝ) ≤ 2 * (Q.filter (fun q ↦ ¬bad q)).card := by
     change 2 * (Q.filter bad).card ≤ Q.card at hhalf
     have hh := Finset.card_filter_add_card_filter_not (s := Q) bad
-    have hu : Q.card ≤ 2 * (Q.filter (fun q ↦ ¬bad q)).card := by omega
+    have hu : Q.card ≤ 2 * (Q.filter (fun q ↦ ¬bad q)).card := by
+      rw [two_mul, ← hh] at hhalf
+      have hle := Nat.le_of_add_le_add_left hhalf
+      rw [← hh, two_mul]
+      exact Nat.add_le_add_right hle _
     exact_mod_cast hu
   change ‖∏ q ∈ Q, F q‖ ≤ _
   rw [norm_prod, ← Finset.prod_filter_mul_prod_filter_not Q bad]

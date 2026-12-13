@@ -65,29 +65,28 @@ theorem bls5_coprime_remainder_odd_small_case : Odd (PrimeTest.BLS.bls5Remainder
 /-- The orbit of 2 under `x ↦ x² + 1` modulo 25 has Floyd gcds 1, 1, 25.
 Thus every fuel budget fails, including budgets beyond the degenerate third comparison. -/
 theorem rho_twentyFive_eq_none (fuel : ℕ) :
-    NumberTheory.Factorization.PollardRho.findFactor 25 ⟨2, 1⟩ fuel = none := by
+    NumberTheory.PollardRho.findFactor 25 ⟨2, 1⟩ fuel = none := by
   have h1 : (-21 : ZMod 25).val = 4 := by decide
   have h2 : (-458304 : ZMod 25).val = 21 := by decide
   have h3 : (-44127887745906175987125 : ZMod 25).val = 0 := by decide
   rcases fuel with _ | _ | _ | fuel
   all_goals
-    norm_num only [NumberTheory.Factorization.PollardRho.findFactor,
-      NumberTheory.Factorization.PollardRho.search, NumberTheory.Factorization.PollardRho.step, h1,
-      h2, h3, Nat.add_one_ne_zero, and_false, ite_eq_left, ite_eq_right]
+    norm_num only [NumberTheory.PollardRho.findFactor, NumberTheory.PollardRho.search,
+      NumberTheory.PollardRho.step, h1, h2, h3, Nat.add_one_ne_zero, and_false, ite_eq_left,
+      ite_eq_right]
 
 /-- The composite leaf 25 cannot be certified by this fixed recursive rho schedule. -/
 private theorem factor_twentyFive_eq_none (fuel : ℕ) :
     PrimeTest.BLS.primeFactorListFuel ⟨2, 1⟩ fuel 25 = none := by
   have hn : ¬Nat.Prime 25 := by decide
   cases fuel <;>
-    simp only [PrimeTest.BLS.primeFactorListFuel,
-      NumberTheory.Factorization.PollardRho.primeFactorListFuel]
+    simp only [PrimeTest.BLS.primeFactorListFuel, NumberTheory.PollardRho.primeFactorListFuel]
   all_goals norm_num only [hn, rho_twentyFive_eq_none, ite_eq_left, ite_eq_right]
 
 /-- A positive Pollard rho budget immediately detects the even factor of 50. -/
 private theorem findFactor_fifty_eq_some_two (fuel : ℕ) :
-    NumberTheory.Factorization.PollardRho.findFactor 50 ⟨2, 1⟩ (fuel + 1) = some 2 := by
-  unfold NumberTheory.Factorization.PollardRho.findFactor
+    NumberTheory.PollardRho.findFactor 50 ⟨2, 1⟩ (fuel + 1) = some 2 := by
+  unfold NumberTheory.PollardRho.findFactor
   rw [ite_eq_right (Nat.ne_of_gt (Nat.succ_pos fuel)), ite_eq_right (by decide : ¬50 ≤ 2),
     ite_eq_left (by decide : 50 % 2 = 0)]
 
@@ -97,12 +96,11 @@ private theorem factor_fifty_eq_none (fuel : ℕ) :
   have hn : ¬Nat.Prime 50 := by decide
   cases fuel with
   | zero =>
-    simp only [PrimeTest.BLS.primeFactorListFuel,
-      NumberTheory.Factorization.PollardRho.primeFactorListFuel, hn, ite_false]
+    simp only [PrimeTest.BLS.primeFactorListFuel, NumberTheory.PollardRho.primeFactorListFuel, hn,
+      ite_false]
   | succ fuel =>
-    simp only [PrimeTest.BLS.primeFactorListFuel,
-      NumberTheory.Factorization.PollardRho.primeFactorListFuel, hn, ite_false,
-      findFactor_fifty_eq_some_two fuel,
+    simp only [PrimeTest.BLS.primeFactorListFuel, NumberTheory.PollardRho.primeFactorListFuel, hn,
+      ite_false, findFactor_fifty_eq_some_two fuel,
       PrimeTest.BLS.primeFactorListFuel_of_prime (by decide : Nat.Prime 2),
       factor_twentyFive_eq_none, Nat.reduceDiv]
 
@@ -112,19 +110,17 @@ private theorem factor_hundred_eq_none (fuel : ℕ) :
   have hn : ¬Nat.Prime 100 := by decide
   cases fuel with
   | zero =>
-    simp only [PrimeTest.BLS.primeFactorListFuel,
-      NumberTheory.Factorization.PollardRho.primeFactorListFuel, hn, ite_false]
+    simp only [PrimeTest.BLS.primeFactorListFuel, NumberTheory.PollardRho.primeFactorListFuel, hn,
+      ite_false]
   | succ
     fuel =>
-    have hfind :
-      NumberTheory.Factorization.PollardRho.findFactor 100 ⟨2, 1⟩ (fuel + 1) = some 2 := by
-      unfold NumberTheory.Factorization.PollardRho.findFactor
+    have hfind : NumberTheory.PollardRho.findFactor 100 ⟨2, 1⟩ (fuel + 1) = some 2 := by
+      unfold NumberTheory.PollardRho.findFactor
       rw [ite_eq_right (Nat.ne_of_gt (Nat.succ_pos fuel)), ite_eq_right (by decide : ¬100 ≤ 2),
         ite_eq_left (by decide : 100 % 2 = 0)]
-    simp only [PrimeTest.BLS.primeFactorListFuel,
-      NumberTheory.Factorization.PollardRho.primeFactorListFuel, hn, ite_false, hfind,
-      PrimeTest.BLS.primeFactorListFuel_of_prime (by decide : Nat.Prime 2), factor_fifty_eq_none,
-      Nat.reduceDiv]
+    simp only [PrimeTest.BLS.primeFactorListFuel, NumberTheory.PollardRho.primeFactorListFuel, hn,
+      ite_false, hfind, PrimeTest.BLS.primeFactorListFuel_of_prime (by decide : Nat.Prime 2),
+      factor_fifty_eq_none, Nat.reduceDiv]
 
 /-- Even the prime input 101 never yields a BLS certificate for this schedule.
 The failure is independent of the candidate bases and split-depth budget. -/
@@ -232,17 +228,17 @@ theorem covered_factor_tree_builds_prime_certificate :
 
 /-- With six known composite, zero split depth cannot produce a complete prime-factor list.
 Unfold the complete supplier to isolate the unresolved right branch of the twelve regression. -/
-private theorem primeFactorListFuel_six_zero (params : NumberTheory.Factorization.PollardRho.Params)
+private theorem primeFactorListFuel_six_zero (params : NumberTheory.PollardRho.Params)
     (h6 : ¬Nat.Prime 6) : PrimeTest.BLS.primeFactorListFuel params 0 6 = none := by
-  simp only [PrimeTest.BLS.primeFactorListFuel,
-    NumberTheory.Factorization.PollardRho.primeFactorListFuel, h6, ite_false]
+  simp only [PrimeTest.BLS.primeFactorListFuel, NumberTheory.PollardRho.primeFactorListFuel, h6,
+    ite_false]
 
 /-- At depth one, complete factorization of twelve fails for any rho parameters.
 Its even split certifies two but leaves six at depth zero; this supplies the failed complete
 half of the retained-leaf regression. -/
-private theorem primeFactorListFuel_twelve_one
-    (params : NumberTheory.Factorization.PollardRho.Params) (h12 : ¬Nat.Prime 12) (h2 : Nat.Prime 2)
-    (h6 : ¬Nat.Prime 6) : PrimeTest.BLS.primeFactorListFuel params 1 12 = none := by
+private theorem primeFactorListFuel_twelve_one (params : NumberTheory.PollardRho.Params)
+    (h12 : ¬Nat.Prime 12) (h2 : Nat.Prime 2) (h6 : ¬Nat.Prime 6) :
+    PrimeTest.BLS.primeFactorListFuel params 1 12 = none := by
   rw [PrimeTest.BLS.primeFactorListFuel_even_eq_split (by decide : 2 < 12) h12
       (by decide : 12 % 2 = 0)]
   rw [PrimeTest.BLS.primeFactorListFuel_of_prime h2]
@@ -250,32 +246,27 @@ private theorem primeFactorListFuel_twelve_one
 
 /-- The exact leaf policy certifies two even at zero split depth, returning `[2]` and cofactor one.
 Unfold the prime branch for the retained-factor regression. -/
-private theorem partialPrimeFactorSupply_zero_prime
-    (params : NumberTheory.Factorization.PollardRho.Params) (h2 : Nat.Prime 2) :
-    PrimeTest.BLS.partialPrimeFactorSupply params 0 2 = ⟨[2], 1⟩ := by
+private theorem partialPrimeFactorSupply_zero_prime (params : NumberTheory.PollardRho.Params)
+    (h2 : Nat.Prime 2) : PrimeTest.BLS.partialPrimeFactorSupply params 0 2 = ⟨[2], 1⟩ := by
   simp only [PrimeTest.BLS.partialPrimeFactorSupply,
-    NumberTheory.Factorization.PollardRho.partialPrimeFactorSupply, PrimeTest.exactPrimeLeafPolicy,
-    h2, ite_true]
+    NumberTheory.PollardRho.partialPrimeFactorSupply, PrimeTest.exactPrimeLeafPolicy, h2, ite_true]
 
 /-- At zero split depth, the partial supplier preserves the composite six as its entire cofactor.
 Unfold the rejected-leaf branch; no certified factor is lost when a parent combines this result. -/
-private theorem partialPrimeFactorSupply_zero_composite
-    (params : NumberTheory.Factorization.PollardRho.Params) (h6 : ¬Nat.Prime 6) :
-    PrimeTest.BLS.partialPrimeFactorSupply params 0 6 = ⟨[], 6⟩ := by
+private theorem partialPrimeFactorSupply_zero_composite (params : NumberTheory.PollardRho.Params)
+    (h6 : ¬Nat.Prime 6) : PrimeTest.BLS.partialPrimeFactorSupply params 0 6 = ⟨[], 6⟩ := by
   simp only [PrimeTest.BLS.partialPrimeFactorSupply,
-    NumberTheory.Factorization.PollardRho.partialPrimeFactorSupply, PrimeTest.exactPrimeLeafPolicy,
-    h6, ite_false]
+    NumberTheory.PollardRho.partialPrimeFactorSupply, PrimeTest.exactPrimeLeafPolicy, h6, ite_false]
 
 /-- For any rho parameters, one even split of twelve retains factor two and cofactor six.
 Use the factor-two shortcut and the two zero-depth child evaluations to establish the partial
 half of the retained-leaf regression. -/
-private theorem partialPrimeFactorSupply_twelve_one
-    (params : NumberTheory.Factorization.PollardRho.Params) (h12 : ¬Nat.Prime 12) (h2 : Nat.Prime 2)
-    (h6 : ¬Nat.Prime 6) : PrimeTest.BLS.partialPrimeFactorSupply params 1 12 = ⟨[2], 6⟩ := by
-  rw [PrimeTest.BLS.partialPrimeFactorSupply,
-    NumberTheory.Factorization.PollardRho.partialPrimeFactorSupply, PrimeTest.exactPrimeLeafPolicy,
-    ite_eq_right h12,
-    NumberTheory.Factorization.PollardRho.findFactor_eq_some_two_of_even params (by decide : 0 < 1)
+private theorem partialPrimeFactorSupply_twelve_one (params : NumberTheory.PollardRho.Params)
+    (h12 : ¬Nat.Prime 12) (h2 : Nat.Prime 2) (h6 : ¬Nat.Prime 6) :
+    PrimeTest.BLS.partialPrimeFactorSupply params 1 12 = ⟨[2], 6⟩ := by
+  rw [PrimeTest.BLS.partialPrimeFactorSupply, NumberTheory.PollardRho.partialPrimeFactorSupply,
+    PrimeTest.exactPrimeLeafPolicy, ite_eq_right h12,
+    NumberTheory.PollardRho.findFactor_eq_some_two_of_even params (by decide : 0 < 1)
       (by decide : 2 < 12) (by decide : 12 % 2 = 0)]
   simp only [partialPrimeFactorSupply_zero_prime params h2,
     partialPrimeFactorSupply_zero_composite params h6, List.append_nil, Nat.one_mul]

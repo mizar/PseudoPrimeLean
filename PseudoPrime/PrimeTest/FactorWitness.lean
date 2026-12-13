@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTest.Result
-public import PseudoPrime.NumberTheory.Factorization.PollardRho.Basic
+public import PseudoPrime.NumberTheory.PollardRho.Basic
 
 /-! # Certified non-primality from a finite Pollard rho schedule -/
 
@@ -22,12 +22,11 @@ bounds needed by `Nat.not_prime_of_dvd_of_lt`; return that certified negative co
 If the schedule finds no factor, return `unknown`, including on invalid small inputs.
 The factor need not be prime; staged execution uses this adapter after probable-prime filtering.
 -/
-def decideMany (n : ℕ) (attempts : List NumberTheory.Factorization.PollardRho.Attempt) :
-    Decision n :=
-  match h : NumberTheory.Factorization.PollardRho.findFactorMany n attempts with
+def decideMany (n : ℕ) (attempts : List NumberTheory.PollardRho.Attempt) : Decision n :=
+  match h : NumberTheory.PollardRho.findFactorMany n attempts with
   | none => .unknown
   | some _ =>
-    let hd := NumberTheory.Factorization.PollardRho.findFactorMany_sound h
+    let hd := NumberTheory.PollardRho.findFactorMany_sound h
     .notPrime (Nat.not_prime_of_dvd_of_lt hd.2.2 hd.1 hd.2.1)
 
 end PseudoPrime.PrimeTest.FactorWitness

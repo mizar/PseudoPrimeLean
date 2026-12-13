@@ -118,15 +118,15 @@ theorem bounded_initial_bases_of_four_psi (B C : ℕ) {Y A₄ : ℝ} (hY : 1 < Y
           a = 1 ∨ a = 3 →
             |AnalyticNumberTheory.AGP.psiInProgression y 4 a - y / 2| ≤ A₄ * y / Real.log y) :
     let ε := Real.log (5 / 4) / 512
-    let A := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.familyDensityExponent
-    let C₀ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.familyDensityCoeff
-    let B₀ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleLeadingCoeff
-    let b := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleExponent A B₀ ε
-    let σ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleStrip A
-    let K := AnalyticNumberTheory.DirichletLFunction.localMultiplicityCoeff
+    let A := AnalyticNumberTheory.LogFreeDensity.familyDensityExponent
+    let C₀ := AnalyticNumberTheory.LogFreeDensity.familyDensityCoeff
+    let B₀ := AnalyticNumberTheory.LogFreeDensity.halfScaleLeadingCoeff
+    let b := AnalyticNumberTheory.LogFreeDensity.halfScaleExponent A B₀ ε
+    let σ := AnalyticNumberTheory.LogFreeDensity.halfScaleStrip A
+    let K := AnalyticNumberTheory.DirichletL.localMultiplicityCoeff
     let R :=
-      AnalyticNumberTheory.DirichletLFunction.remainderAbsorptionThreshold ((1 - σ) / 2)
-        AnalyticNumberTheory.DirichletLFunction.halfRemainderCoeff K K (ε / 3)
+      AnalyticNumberTheory.DirichletL.remainderAbsorptionThreshold ((1 - σ) / 2)
+        AnalyticNumberTheory.DirichletL.halfRemainderCoeff K K (ε / 3)
     let J := 8 * b
     let D := ⌈C₀ * Real.exp A⌉₊
     let X₀ :=
@@ -161,15 +161,15 @@ strong Miller–Rabin at every base through `B`. Its upper bound uses only
 the explicit narrow-theta and primorial-seed parameters. -/
 theorem bounded_initial_bases_at_four_cutoff (B C : ℕ) :
     let ε := Real.log (5 / 4) / 512
-    let A := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.familyDensityExponent
-    let C₀ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.familyDensityCoeff
-    let B₀ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleLeadingCoeff
-    let b := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleExponent A B₀ ε
-    let σ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleStrip A
-    let K := AnalyticNumberTheory.DirichletLFunction.localMultiplicityCoeff
+    let A := AnalyticNumberTheory.LogFreeDensity.familyDensityExponent
+    let C₀ := AnalyticNumberTheory.LogFreeDensity.familyDensityCoeff
+    let B₀ := AnalyticNumberTheory.LogFreeDensity.halfScaleLeadingCoeff
+    let b := AnalyticNumberTheory.LogFreeDensity.halfScaleExponent A B₀ ε
+    let σ := AnalyticNumberTheory.LogFreeDensity.halfScaleStrip A
+    let K := AnalyticNumberTheory.DirichletL.localMultiplicityCoeff
     let R :=
-      AnalyticNumberTheory.DirichletLFunction.remainderAbsorptionThreshold ((1 - σ) / 2)
-        AnalyticNumberTheory.DirichletLFunction.halfRemainderCoeff K K (ε / 3)
+      AnalyticNumberTheory.DirichletL.remainderAbsorptionThreshold ((1 - σ) / 2)
+        AnalyticNumberTheory.DirichletL.halfRemainderCoeff K K (ε / 3)
     let J := 8 * b
     let D := ⌈C₀ * Real.exp A⌉₊
     let X₀ :=
@@ -312,7 +312,12 @@ theorem bounded_initial_bases_reduced {B C x₀ J D Y₀ q : ℕ} {c₀ : ℝ}
     exact
       Finset.mem_range.mpr
         (Nat.lt_succ_of_le (Nat.le_of_dvd hLpos (Nat.dvd_of_mem_primeFactors hr)))
-  have hcard' : aux.L.primeFactors.card ≤ 4 * aux.L := hcard.trans (by omega)
+  have hcard' : aux.L.primeFactors.card ≤ 4 * aux.L :=
+    hcard.trans
+      (by
+        have htwo := Nat.add_le_add_left hLpos aux.L
+        rw [← two_mul] at htwo
+        exact htwo.trans (Nat.mul_le_mul_right _ (by decide : 2 ≤ 4)))
   have hpow : aux.L.primeFactors.card ^ 4 ≤ Y ^ 5 := by
     calc
       _ ≤ (4 * aux.L) ^ 4 := Nat.pow_le_pow_left hcard' 4
@@ -393,9 +398,19 @@ theorem bounded_primorial_reduced {B C J D X₀ u X T : ℕ} {c₀ : ℝ} (hc₀
     exact (by decide : ¬18000000 ^ 2 ≤ 1) (hHuge.trans (hX ▸ hsmall))
   have hXsq : X ^ 2 ≤ R := by
     rw [show X = N ^ J from hX, ← pow_mul]
-    exact Nat.pow_le_pow_right (Nat.zero_lt_one.trans hN) (by omega)
+    exact
+      Nat.pow_le_pow_right (Nat.zero_lt_one.trans hN)
+        (by
+          rw [Nat.mul_comm J]
+          exact (Nat.mul_le_mul_right J (by decide : 2 ≤ 3)).trans (Nat.le_succ _))
   have hRq : R + 1 ≤ X ^ 5 := by
-    have hh : R < N ^ (5 * J) := Nat.pow_lt_pow_right hN (by omega)
+    have hh : R < N ^ (5 * J) :=
+      Nat.pow_lt_pow_right hN
+        (by
+          rw [show 5 = 3 + 2 by decide, Nat.add_mul]
+          exact
+            Nat.add_lt_add_left
+              ((show 1 < J from hJ).trans_le (Nat.le_mul_of_pos_left J (by decide : 0 < 2))) _)
     have he : X ^ 5 = N ^ (5 * J) := by rw [show X = N ^ J from hX, ← pow_mul, Nat.mul_comm J 5]
     exact Nat.succ_le_of_lt (he ▸ hh)
   have hq : q ≤ aux.q := hqEq ▸ max_le hC hRq
@@ -445,15 +460,15 @@ the second count. Bound the progression modulus and the totient segment length
 using only the initial primorial and the two supplied cutoffs. -/
 theorem bounded_reduced_at_four_cutoff (B C : ℕ) :
     let ε := Real.log (5 / 4) / 512
-    let A := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.familyDensityExponent
-    let C₀ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.familyDensityCoeff
-    let B₀ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleLeadingCoeff
-    let b := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleExponent A B₀ ε
-    let σ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleStrip A
-    let K := AnalyticNumberTheory.DirichletLFunction.localMultiplicityCoeff
+    let A := AnalyticNumberTheory.LogFreeDensity.familyDensityExponent
+    let C₀ := AnalyticNumberTheory.LogFreeDensity.familyDensityCoeff
+    let B₀ := AnalyticNumberTheory.LogFreeDensity.halfScaleLeadingCoeff
+    let b := AnalyticNumberTheory.LogFreeDensity.halfScaleExponent A B₀ ε
+    let σ := AnalyticNumberTheory.LogFreeDensity.halfScaleStrip A
+    let K := AnalyticNumberTheory.DirichletL.localMultiplicityCoeff
     let R :=
-      AnalyticNumberTheory.DirichletLFunction.remainderAbsorptionThreshold ((1 - σ) / 2)
-        AnalyticNumberTheory.DirichletLFunction.halfRemainderCoeff K K (ε / 3)
+      AnalyticNumberTheory.DirichletL.remainderAbsorptionThreshold ((1 - σ) / 2)
+        AnalyticNumberTheory.DirichletL.halfRemainderCoeff K K (ε / 3)
     let J := 8 * b
     let D := ⌈C₀ * Real.exp A⌉₊
     let X₀ :=
@@ -632,21 +647,21 @@ estimate supplies a Carmichael witness within the displayed primorial bound. -/
 theorem bounded_initial_bases_at_integer_height (B C : ℕ) :
     let H : ℕ := (17252352 * 7680) ^ 2
     let g := 1 / (8 * AnalyticNumberTheory.AGP.conductorFourPoleScale ((H + 1 : ℕ) : ℝ))
-    let mass := AnalyticNumberTheory.DirichletLFunction.conductor4_mass_bound g
+    let mass := AnalyticNumberTheory.DirichletL.conductor4_mass_bound g
     let Y :=
       max 4
-        (AnalyticNumberTheory.DirichletLFunction.fixedHalfErrorCutoff (1 / (3 * 7680)) g mass
-          (2 * Real.log 2 * mass) AnalyticNumberTheory.DirichletLFunction.halfRemainderCoeff)
+        (AnalyticNumberTheory.DirichletL.fixedHalfErrorCutoff (1 / (3 * 7680)) g mass
+          (2 * Real.log 2 * mass) AnalyticNumberTheory.DirichletL.halfRemainderCoeff)
     let ε := Real.log (5 / 4) / 512
-    let A := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.familyDensityExponent
-    let C₀ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.familyDensityCoeff
-    let B₀ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleLeadingCoeff
-    let b := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleExponent A B₀ ε
-    let σ := AnalyticNumberTheory.DirichletLFunction.LogFreeDensity.halfScaleStrip A
-    let K := AnalyticNumberTheory.DirichletLFunction.localMultiplicityCoeff
+    let A := AnalyticNumberTheory.LogFreeDensity.familyDensityExponent
+    let C₀ := AnalyticNumberTheory.LogFreeDensity.familyDensityCoeff
+    let B₀ := AnalyticNumberTheory.LogFreeDensity.halfScaleLeadingCoeff
+    let b := AnalyticNumberTheory.LogFreeDensity.halfScaleExponent A B₀ ε
+    let σ := AnalyticNumberTheory.LogFreeDensity.halfScaleStrip A
+    let K := AnalyticNumberTheory.DirichletL.localMultiplicityCoeff
     let R :=
-      AnalyticNumberTheory.DirichletLFunction.remainderAbsorptionThreshold ((1 - σ) / 2)
-        AnalyticNumberTheory.DirichletLFunction.halfRemainderCoeff K K (ε / 3)
+      AnalyticNumberTheory.DirichletL.remainderAbsorptionThreshold ((1 - σ) / 2)
+        AnalyticNumberTheory.DirichletL.halfRemainderCoeff K K (ε / 3)
     let J := 8 * b
     let D := ⌈C₀ * Real.exp A⌉₊
     let X₀ := AnalyticNumberTheory.AGP.narrowThetaStart b (max R (max 4 Y)) ((2 : ℝ) ^ 64)

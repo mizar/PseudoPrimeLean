@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.NumberTheory.Factorization.PollardRho.Orbit
+public import PseudoPrime.NumberTheory.PollardRho.Orbit
 
 /-!
 # Pollard rho retry schedules and fuel accounting
@@ -17,7 +17,7 @@ the sum of the caller-provided fuel budgets.
 
 @[expose] public section
 
-namespace PseudoPrime.NumberTheory.Factorization.PollardRho
+namespace PseudoPrime.NumberTheory.PollardRho
 
 /-- The configured total round budget of a retry schedule. -/
 def fuelBudget : List Attempt → ℕ
@@ -134,4 +134,4 @@ theorem findFactorMany_some_of_mem (n : ℕ) (attempts : List Attempt)
       obtain ⟨factor, hfactor⟩ := htail
       exact ⟨factor, by simp only [findFactorMany, hhead, hfactor]⟩
 
-end PseudoPrime.NumberTheory.Factorization.PollardRho
+end PseudoPrime.NumberTheory.PollardRho

@@ -12,7 +12,7 @@ public import Mathlib.Data.Nat.Factorization.Defs
 
 @[expose] public section
 
-namespace PseudoPrime.NumberTheory.Factorization.SmallInput
+namespace PseudoPrime.NumberTheory.Factorization
 
 /-- Factor a positive input within the selected limit using repeated smallest factors.
 Return an ascending list with multiplicity; one has the empty factorization, zero has none.
@@ -24,17 +24,9 @@ def factorUpTo (limit n : ℕ) : Option (List ℕ) :=
 canonical ascending prime-factor list. This preserves the zero/one boundary distinction. -/
 theorem factorUpTo_eq_some_iff {limit n : ℕ} {factors : List ℕ} :
     factorUpTo limit n = some factors ↔ 0 < n ∧ n ≤ limit ∧ factors = n.primeFactorsList := by
-  unfold factorUpTo
-  split
-  · rename_i h
-    simp only [Option.some.injEq, h.1, h.2, true_and]
-    exact eq_comm
-  · rename_i h
-    constructor
-    · intro he
-      cases he
-    · intro he
-      exact False.elim (h ⟨he.1, he.2.1⟩)
+  simp only [factorUpTo, ite_eq_iff, Option.some.injEq, Ne.symm (Option.some_ne_none factors),
+    and_false, or_false, and_assoc]
+  rw [eq_comm (a := factors)]
 
 /-- Returned factors are prime, sorted and multiply to the original input.
 Their multiplicities equal Nat.factorization, allowing prime-power consumers to reuse them. -/
@@ -50,15 +42,6 @@ theorem factorUpTo_spec {limit n : ℕ} {factors : List ℕ} (h : factorUpTo lim
 /-- Factorization is unavailable exactly for zero or inputs above the limit. -/
 theorem factorUpTo_eq_none_iff {limit n : ℕ} :
     factorUpTo limit n = none ↔ ¬(0 < n ∧ n ≤ limit) := by
-  unfold factorUpTo
-  split
-  · rename_i h
-    constructor
-    · intro he
-      cases he
-    · intro he
-      exact False.elim (he h)
-  · rename_i h
-    exact ⟨fun _ ↦ h, fun _ ↦ rfl⟩
+  simp only [factorUpTo, ite_eq_right_iff, Option.some_ne_none, imp_false]
 
-end PseudoPrime.NumberTheory.Factorization.SmallInput
+end PseudoPrime.NumberTheory.Factorization

@@ -171,8 +171,7 @@ theorem bounded_initial_bases_min {B C x₀ : ℕ} {c₀ : ℝ}
       (ArithmeticFunction.carmichael_dvd_totient data.L)
   have hcap :
     totientProductCap data.L ≤ ⌊(ArithmeticFunction.carmichael data.L : ℝ) * Real.log data.L⌋₊ :=
-    Combinatorics.Additive.FiniteAbelianZeroSum.log_with_tail_le_floor_log _ _ _ data.hlambda hm
-      (Nat.totient_le _)
+    Combinatorics.AbelianZeroSum.log_with_tail_le_floor_log _ _ _ data.hlambda hm (Nat.totient_le _)
   have hsmall := (Nat.mul_le_mul_left (2 ^ Nat.primeCounting B) hcap).trans_lt hcount
   obtain ⟨U, hUP, hUcard, hcard, hcar, hpass⟩ :=
     totient_subset_of_prime_bases data.L data.hlambda B P data.k data.hcoprime
@@ -1013,7 +1012,9 @@ private theorem three_le_seed_exponent {L : ℕ} (hsq : Squarefree L) (hL : 6 < 
     have hle := Nat.le_of_dvd hpos hd
     have hlo := hpr.two_le
     simp only [Finset.mem_insert, Finset.mem_singleton]
-    omega
+    have hhi : p ≤ 3 := Nat.le_of_pred_lt (hle.trans_lt (Nat.lt_of_not_ge hn))
+    exact
+      (Nat.eq_or_lt_of_le hlo).elim (fun h ↦ Or.inl h.symm) (fun h ↦ Or.inr (Nat.le_antisymm hhi h))
   have hd := Finset.prod_dvd_prod_of_subset _ _ id hsub
   simp only [id_eq] at hd
   rw [Nat.prod_primeFactors_of_squarefree hsq] at hd
@@ -1509,7 +1510,8 @@ private theorem bounded_witness_of_signature_bases {C Y L k : ℕ} {Sg W P : Fin
     change P'.card + (P ∩ F').card = P.card at hpart
     change
       (P ∩ F').card + legendreSignatureCount Sg P' * (totientProductCap L - 1) < P.card at hsize
-    omega
+    rw [← hpart, Nat.add_comm P'.card] at hsize
+    exact Nat.lt_of_add_lt_add_left hsize
   let : NeZero L := ⟨(Nat.zero_lt_two.trans hL).ne'⟩
   let : NeZero (ArithmeticFunction.carmichael L) := ⟨((by decide : 0 < 3).trans_le hlam).ne'⟩
   obtain ⟨U, V, hUV, hV, hcard, hU₂, hcar, hpass⟩ :=
@@ -1732,7 +1734,8 @@ theorem bounded_witness_of_preaveraged_forbidden {C L X : ℕ} (W D : Finset ℕ
       obtain ⟨v, hv⟩ := hdiv
       change K.card ≤ _ at hK
       rw [hv] at hK ⊢
-      omega
+      rw [Nat.mul_add_div (by decide : 0 < 4), show 2 / 4 = 0 by decide, Nat.add_zero] at hK
+      exact Nat.mul_le_mul_left 4 hK
     have hP :=
       AnalyticNumberTheory.AGP.shiftedPrimePairs_card_lower D hX (Nat.zero_lt_of_lt hL) hLX hL4 hrec
         hd hθ
@@ -1897,7 +1900,7 @@ theorem bounded_bases_of_mixed_seed {J D Xθ L R Y s K : ℕ} (W : Finset ℕ) (
       _ ≤ (s : ℝ) * (60 * (s : ℝ))⁻¹ := by
         rw [Finset.sum_const, nsmul_eq_mul]
         exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hc) (inv_nonneg.mpr (by positivity))
-      _ = _ := by field_simp [ht.ne']
+      _ = _ := by rw [mul_inv_rev, mul_inv_cancel_left₀ ht.ne', one_div]
   obtain ⟨A, hA, hd, hθ⟩ :=
     AnalyticNumberTheory.AGP.proper_divisors_of_narrow_supply hsupply hY
       ((Nat.pow_le_pow_left (Nat.mul_le_mul_left 4 hLR) _).trans hpow) hsq hL4 rfl

@@ -988,7 +988,7 @@ theorem totient_subset_of_signature_bases (L : ℕ) [NeZero L]
     Finset.erase_eq_of_notMem (fun h => Finset.notMem_erase _ _ (hQ h))
   have hcap : totientProductCap L ≤ (Q.erase (k * L + 1)).card := by
     rw [hQerase]
-    omega
+    exact Nat.le_of_pred_lt hcard
   have hQP := hQ.trans hP'
   obtain ⟨U, hU, hU₂, hUcap, hcar, hUorder, hUprod⟩ :=
     carmichael_subset_totient L hlam Q k hkL hprimeQ (fun p hp => hcop p (hQP hp))
@@ -1103,7 +1103,7 @@ sign for every candidate prime congruent to three modulo four. -/
 theorem legendre_fixed_of_dvd_quotient {p ℓ d k : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime) (hℓ₂ : ℓ ≠ 2)
     (hmod : p % 4 = 3) (hdiv : ℓ ∣ k) (hform : p = d * k + 1) :
     @legendreSym p ⟨hp⟩ (ℓ : ℤ) = (-1 : ℤ) ^ (ℓ / 2) := by
-  have hp₂ : p ≠ 2 := by omega
+  have hp₂ : p ≠ 2 := fun h ↦ (by decide : ¬2 % 4 = 3) (h ▸ hmod)
   have hmodℓ : p % ℓ = 1 := by
     have hm : ℓ ∣ d * k := dvd_mul_of_dvd_right hdiv d
     rw [hform, Nat.add_mod, Nat.mod_eq_zero_of_dvd hm, zero_add, Nat.mod_mod,
@@ -1128,7 +1128,7 @@ theorem variablePrimeSignatureBases_card (B k : ℕ) :
   have h := Finset.card_filter_add_card_filter_not (s := Nat.primesLE B) (fun ℓ => ℓ ≠ 2 ∧ ℓ ∣ k)
   rw [Nat.primesLE_card_eq_primeCounting] at h
   unfold variablePrimeSignatureBases
-  omega
+  exact (Nat.sub_eq_of_eq_add (h.symm.trans (Nat.add_comm _ _))).symm
 
 /-- A common residue modulo eight fixes the sign at base two for odd candidate
 primes. Deleting that coordinate preserves the exact number of realized signatures. -/

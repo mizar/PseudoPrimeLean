@@ -35,7 +35,7 @@ theorem progression_chain_product (L : ℕ) [NeZero L] (hlam : 3 ≤ ArithmeticF
     ih =>
     have hcap : totientProductCap L ≤ P.card := by
       rw [Nat.succ_mul] at hcount
-      omega
+      exact (Nat.le_add_left _ _).trans hcount
     obtain ⟨U, hUP, hU₂, hUcap, hUmod⟩ :=
       progression_unitProd_totient L hlam P k hkL hcop hform
         (by simpa only [Finset.erase_eq_of_notMem hexcept] using hcap)
@@ -77,7 +77,8 @@ theorem progression_chain_product (L : ℕ) [NeZero L] (hlam : 3 ≤ ArithmeticF
         have hpart := Finset.card_sdiff_add_card_eq_card hUP
         change Q.card + U.card = P.card at hpart
         rw [Nat.succ_mul] at hcount
-        omega
+        rw [← hpart] at hcount
+        exact Nat.le_of_add_le_add_right ((Nat.add_le_add_left hUcap _).trans hcount)
       obtain ⟨V, hVQ, hV₂, hVmod, hCV, hVbound⟩ :=
         ih hr₀ (C / b) hdiv Q (fun h => hexcept (hQP h)) hQcard (fun p h => hcop p (hQP h))
           (fun p h => hprime p (hQP h)) (fun p h => hbound p (hQP h)) (fun p h => hform p (hQP h))
@@ -121,7 +122,7 @@ theorem chained_carmichael_of_signatures (L : ℕ) [NeZero L]
     exists_large_realized_signature_class W (r * totientProductCap L - 1)
       (fun p h => hprime p (hP' h)) (fun p h => havoid p (hP' h)) hsize
   have hQP := hQ.trans hP'
-  have hcard : r * totientProductCap L ≤ Q.card := by omega
+  have hcard : r * totientProductCap L ≤ Q.card := Nat.le_of_pred_lt hcount
   obtain ⟨U, hU, hU₂, hUmod, hCn, hn⟩ :=
     progression_chain_product L hlam k hkL Y r hr C hC Q (fun h => Finset.notMem_erase _ _ (hQ h))
       hcard (fun p h => hcop p (hQP h)) hprimeQ (fun p h => hbound p (hQP h))

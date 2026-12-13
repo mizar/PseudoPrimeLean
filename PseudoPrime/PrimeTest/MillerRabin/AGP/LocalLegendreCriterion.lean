@@ -110,7 +110,6 @@ theorem residual_power_eq_legendre_at_prime {n p b : ℕ} (hn : 1 < n) (hnOdd : 
   simpa only [Int.cast_natCast] using
     PrimeTest.pow_half_mul_odd_eq_legendre (a := (b : ℤ)) hb0 hkOdd
 
-open PseudoPrime.NumberTheory in
 /--
 Inputs: `n` is nonzero and squarefree, `b` is positive, and each prime divisor
 of `n` gives the same sign `σ` for the `d`-th power of `b` modulo that prime.
@@ -121,7 +120,7 @@ Content: for sign `1`, each prime divides `b^d - 1`; for sign `-1`, each prime
 divides `b^d + 1`. Squarefreeness lifts the corresponding divisibility to `n`.
 
 Proof: translate the prime-modulus equalities to vanishing casts, apply
-`dvd_of_squarefree_prime_dvd`, and translate the resulting divisibility back.
+`NumberTheory.dvd_of_squarefree_prime_dvd`, and translate the resulting divisibility back.
 
 Role: this is the primewise-to-global step that turns a common Legendre sign into
 the residual power equality used by the strong Miller–Rabin criterion.
@@ -134,7 +133,7 @@ theorem residual_power_eq_sign_of_squarefree {n b d : ℕ} {σ : ℤ} (hn : Squa
   · subst σ
     have hpowpos : 1 ≤ b ^ d := Nat.one_le_pow d b hb
     have hdiv : n ∣ b ^ d - 1 := by
-      apply dvd_of_squarefree_prime_dvd hn hn0
+      apply NumberTheory.dvd_of_squarefree_prime_dvd hn hn0
       intro p hp hpn
       have hlocalp := hlocal p hp hpn
       have hcast : ((b ^ d : ℕ) : ZMod p) = 1 := by
@@ -151,7 +150,7 @@ theorem residual_power_eq_sign_of_squarefree {n b d : ℕ} {σ : ℤ} (hn : Squa
     simpa only [Nat.cast_pow, Int.cast_one] using hglobal
   · subst σ
     have hdiv : n ∣ b ^ d + 1 := by
-      apply dvd_of_squarefree_prime_dvd hn hn0
+      apply NumberTheory.dvd_of_squarefree_prime_dvd hn hn0
       intro p hp hpn
       have hlocalp := hlocal p hp hpn
       have hzero : ((b ^ d + 1 : ℕ) : ZMod p) = 0 := by

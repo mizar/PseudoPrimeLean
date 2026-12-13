@@ -101,19 +101,6 @@ theorem classicalFirstNegOne_le_max_27_primeWitness {n : ℕ} (hn : Odd n)
     exact hle.trans (Nat.le_max_right 27 (primeNegOneWitness n hw))
 
 /--
-Combined pointwise pure `-1` comparison: the classical first-stop lies between the least prime
-witness and the maximum of that witness with the exceptional bound `27`.
--/
-theorem primeNegOneWitness_le_classicalFirstStop_le_max {n : ℕ} (hn : Odd n)
-    (hw : (primeNegOneWitnessSet n).Nonempty)
-    (hs : (FirstStopNegOneSet isClassicalCandidate n).Nonempty) :
-    primeNegOneWitness n hw ≤ firstStopNegOne isClassicalCandidate n hs ∧
-      firstStopNegOne isClassicalCandidate n hs ≤ max 27 (primeNegOneWitness n hw) := by
-  exact
-    ⟨primeNegOneWitness_le_classicalFirstStop hn hw hs,
-      classicalFirstNegOne_le_max_27_primeWitness hn hw hs⟩
-
-/--
 For a nonsquare input, a least `≠ 1` prime witness above `3` is not divisible by the input.
 Divisibility would force the input to equal that prime; the smaller-witness theorem would
 then produce a smaller prime witness, contradicting minimality.
@@ -268,34 +255,6 @@ theorem classicalNeOne_le_max15_witness {n : ℕ} (hnpos : 0 < n) (hn : Odd n) (
   · exact
       (classicalNeOne_le_witness_of_ne_three hn hns hw hs hp3).trans
         (Nat.le_max_right 15 (primeNeOneWitness n hw))
-
-/--
-For positive odd nonsquare n with nonempty prime-witness and classical stopping sets,
-the least prime witness <= classical factor-detecting first stop <= max 15 prime witness.
-Combine prime-factor extraction for the lower bound with the exceptional-witness upper bound.
-This pointwise comparison needs no unproved smaller-witness or analytic hypothesis.
--/
-theorem primeNeOneWitness_le_classicalFirstStop_le_max {n : ℕ} (hnpos : 0 < n) (hn : Odd n)
-    (hns : ¬IsSquare n) (hw : (primeNeOneWitnessSet n).Nonempty)
-    (hs : (FirstStopNeOneSet isClassicalCandidate n).Nonempty) :
-    primeNeOneWitness n hw ≤ firstStopNeOne isClassicalCandidate n hs ∧
-      firstStopNeOne isClassicalCandidate n hs ≤ max 15 (primeNeOneWitness n hw) := by
-  exact
-    ⟨primeNeOneWitness_le_classicalFirstStop hn hw hs,
-      classicalNeOne_le_max15_witness hnpos hn hns hw hs⟩
-
-/--
-Under positive odd nonsquare input and both nonemptiness hypotheses, restate the
-proved factor-detecting pointwise comparison with exceptional constant 15.
-Apply the preceding theorem directly; this compatibility entry has identical hypotheses
-and conclusion, with no additional smaller-witness assumption.
--/
-theorem neOneWitness_classicalStop_bounds {n : ℕ} (hnpos : 0 < n) (hn : Odd n) (hns : ¬IsSquare n)
-    (hw : (primeNeOneWitnessSet n).Nonempty)
-    (hs : (FirstStopNeOneSet isClassicalCandidate n).Nonempty) :
-    primeNeOneWitness n hw ≤ firstStopNeOne isClassicalCandidate n hs ∧
-      firstStopNeOne isClassicalCandidate n hs ≤ max 15 (primeNeOneWitness n hw) := by
-  exact primeNeOneWitness_le_classicalFirstStop_le_max hnpos hn hns hw hs
 
 /--
 Assumptions: `n` is odd, nonsquare, and `3 < n`; `hw` is nonemptiness of the neutral witness

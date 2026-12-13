@@ -48,7 +48,7 @@ theorem isCarmichael_finset_prime_product {S : Finset ℕ} {K : ℕ} (hprime : �
     intro p hp q hq hpq
     exact (Nat.coprime_iff_isRelPrime).mp ((Nat.coprime_primes (hprime p hp) (hprime q hq)).2 hpq)
   have hsq : Squarefree a := by
-    dsimp [a]
+    dsimp only [a]
     apply Finset.squarefree_prod_of_pairwise_isCoprime hpair
     intro p hp
     exact (hprime p hp).squarefree
@@ -57,9 +57,10 @@ theorem isCarmichael_finset_prime_product {S : Finset ℕ} {K : ℕ} (hprime : �
     exact lt_of_lt_of_le (by decide : 1 < 2) hcard
   obtain ⟨p, hp, q, hq, hpq⟩ := htwo
   have hprodPQ : p * q ≤ a := by
-    dsimp [a]
+    dsimp only [a]
     calc
-      p * q = ∏ r ∈ ({p, q} : Finset ℕ), r := by simp [hpq]
+      p * q = ∏ r ∈ ({p, q} : Finset ℕ), r := by
+        rw [Finset.prod_insert (Finset.notMem_singleton.mpr hpq), Finset.prod_singleton]
       _ ≤ ∏ r ∈ S, r :=
         Finset.prod_le_prod_of_subset_of_one_le
           (by
@@ -74,7 +75,7 @@ theorem isCarmichael_finset_prime_product {S : Finset ℕ} {K : ℕ} (hprime : �
             intro r hr hrnot
             exact Nat.le_trans (by decide : 1 ≤ 2) ((hprime r hr).two_le))
   have htwoa : 2 < a := by
-    dsimp [a] at hprodPQ ⊢
+    dsimp only [a] at hprodPQ ⊢
     exact
       lt_of_lt_of_le
         (lt_of_lt_of_le (by decide : 2 < 2 * 2)
@@ -84,13 +85,13 @@ theorem isCarmichael_finset_prime_product {S : Finset ℕ} {K : ℕ} (hprime : �
     intro ha
     have hpdiv : p ∣ a := by
       refine ⟨(∏ r ∈ S.erase p, r), ?_⟩
-      dsimp [a]
+      dsimp only [a]
       calc
         ∏ r ∈ S, r = (∏ r ∈ S.erase p, r) * p := (Finset.prod_erase_mul S (fun r : ℕ => r) hp).symm
         _ = p * (∏ r ∈ S.erase p, r) := Nat.mul_comm _ _
     have hqdiv : q ∣ a := by
       refine ⟨(∏ r ∈ S.erase q, r), ?_⟩
-      dsimp [a]
+      dsimp only [a]
       calc
         ∏ r ∈ S, r = (∏ r ∈ S.erase q, r) * q := (Finset.prod_erase_mul S (fun r : ℕ => r) hq).symm
         _ = q * (∏ r ∈ S.erase q, r) := Nat.mul_comm _ _
@@ -890,7 +891,6 @@ theorem mem_carmichaelSearch_iff {B n : ℕ} :
   obtain ⟨d, hd, rfl⟩ := Finset.mem_image.mp hm
   exact (Finset.mem_filter.mp hd).2.1
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a finite set of distinct primes `S`, a coprime pair `k,L`, and
 representations `p = d * k + 1` with `d ∣ L`; also the product of `S` is one
@@ -936,10 +936,9 @@ theorem carmichael_primeProduct_of_progression {S : Finset ℕ} (L k : ℕ) (hkL
   have horder : ∀ p ∈ S, p - 1 ∣ k * L := by
     intro p hp
     obtain ⟨d, hd, hform⟩ := hprogression p hp
-    exact predecessor_dvd_mul_of_eq_mul_add_one hform hd
+    exact NumberTheory.PrimeProducts.predecessor_dvd_mul_of_eq_mul_add_one hform hd
   exact ⟨isCarmichael_finset_prime_product hprime hcard horder hproductMod, horder, hproductMod⟩
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: the prime and divisibility conditions for a Carmichael product, and a
 common Legendre sign for each positive base across all selected primes.
@@ -965,11 +964,11 @@ theorem strongPass_all_of_finset_prime_product {S : Finset ℕ} {K : ℕ} (W : F
         ∃ σ : ℤ, (σ = 1 ∨ σ = -1) ∧ ∀ p ∈ S, ∀ (hp : Nat.Prime p), @legendreSym p ⟨hp⟩ b = σ) :
     ∀ b ∈ W, PrimeTest.StrongMillerRabinPass (∏ p ∈ S, p) (b : ZMod (∏ p ∈ S, p)) := by
   let a : ℕ := ∏ p ∈ S, p
-  have hoddProduct := odd_finset_product_of_mod_four_eq_three hpMod
+  have hoddProduct := NumberTheory.PrimeProducts.odd_finset_product_of_mod_four_eq_three hpMod
   have hCarm := isCarmichael_finset_prime_product hprime hcard horder hproductMod
   obtain ⟨ha2, _, hsq, _⟩ := (Nat.isCarmichael_iff_korselt.mp hCarm)
   have ha1 : 1 < a := by
-    dsimp [a]
+    dsimp only [a]
     exact lt_trans (by decide : 1 < 2) ha2
   have hzero : a ≠ 0 := by
     intro hz
@@ -977,19 +976,22 @@ theorem strongPass_all_of_finset_prime_product {S : Finset ℕ} {K : ℕ} (W : F
   have hmod' : ∀ r, Nat.Prime r → r ∣ a → r % 4 = 3 := by
     intro r hr hrdvd
     obtain ⟨p, hp, hEq⟩ :=
-      exists_eq_of_prime_dvd_finset_prime_product hprime hr (by simpa only [a] using hrdvd)
+      NumberTheory.PrimeProducts.exists_eq_of_prime_dvd_finset_prime_product hprime hr
+        (by simpa only [a] using hrdvd)
     rw [← hEq]
     exact hpMod p hp
   have hK' : ∀ r, Nat.Prime r → r ∣ a → r - 1 ∣ a - 1 := by
     intro r hr hrdvd
     obtain ⟨p, hp, hEq⟩ :=
-      exists_eq_of_prime_dvd_finset_prime_product hprime hr (by simpa only [a] using hrdvd)
+      NumberTheory.PrimeProducts.exists_eq_of_prime_dvd_finset_prime_product hprime hr
+        (by simpa only [a] using hrdvd)
     rw [← hEq]
     exact dvd_trans (horder p hp) (by simpa only [a] using hproductMod)
   have hbp' : ∀ b ∈ W, ∀ r, Nat.Prime r → r ∣ a → ¬r ∣ b := by
     intro b hb r hr hrdvd hrb
     obtain ⟨p, hp, hEq⟩ :=
-      exists_eq_of_prime_dvd_finset_prime_product hprime hr (by simpa only [a] using hrdvd)
+      NumberTheory.PrimeProducts.exists_eq_of_prime_dvd_finset_prime_product hprime hr
+        (by simpa only [a] using hrdvd)
     rw [← hEq] at hrb
     exact hbp b hb p hp hrb
   have hcommon' :
@@ -1000,7 +1002,8 @@ theorem strongPass_all_of_finset_prime_product {S : Finset ℕ} {K : ℕ} (W : F
     refine ⟨σ, hσ, ?_⟩
     intro r hr hrdvd
     obtain ⟨p, hp, hEq⟩ :=
-      exists_eq_of_prime_dvd_finset_prime_product hprime hr (by simpa only [a] using hrdvd)
+      NumberTheory.PrimeProducts.exists_eq_of_prime_dvd_finset_prime_product hprime hr
+        (by simpa only [a] using hrdvd)
     subst r
     exact hleg p hp (hprime p hp)
   change ∀ b ∈ W, PrimeTest.StrongMillerRabinPass a (b : ZMod a)

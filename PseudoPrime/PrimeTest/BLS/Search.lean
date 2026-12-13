@@ -20,9 +20,8 @@ namespace PseudoPrime.PrimeTest.BLS
 
 /-- Build a square-root certificate from retained factors when factor supply, witness search, and
 the verifier's size condition all succeed. The verifier is run before returning `some`. -/
-def findSquareCertificateFromRetainedSupply (n : ℕ)
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ) :
-    Option SquareCertificate :=
+def findSquareCertificateFromRetainedSupply (n : ℕ) (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) : Option SquareCertificate :=
   match retainingPartialFactorizationOfNMinusOne n params fuel with
   | none => none
   | some data =>
@@ -35,7 +34,7 @@ def findSquareCertificateFromRetainedSupply (n : ℕ)
 /-- Any certificate returned from retained factors is accepted by the BLS verifier and proves
 the embedded input prime. -/
 theorem prime_of_findSquareCertificateFromRetainedSupply {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
+    {params : NumberTheory.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
     {certificate : SquareCertificate}
     (h : findSquareCertificateFromRetainedSupply n params fuel bases = some certificate) :
     Nat.Prime certificate.n := by
@@ -64,7 +63,7 @@ theorem prime_of_findSquareCertificateFromRetainedSupply {n : ℕ}
 /-- Valid retained factors, a sufficient square-root bound, and a base-list witness for every
 factor key guarantee that the verified bounded certificate constructor succeeds. -/
 theorem exists_findSquareCertRetained_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
+    {params : NumberTheory.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
     {data : PartialFactorizationData}
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hbound : n < factorProduct data.factors ^ 2)
@@ -94,16 +93,13 @@ theorem exists_findSquareCertRetained_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
 
 /-- Retain prime factors of `n - 1` using an explicit tree whose total rho-round budget is the
 sum of its node allowances. -/
-def retainingPartialFactorizationOfNMinusOneByTree (n : ℕ)
-    (params : NumberTheory.Factorization.PollardRho.Params)
-    (tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree) :
-    Option PartialFactorizationData :=
+def retainingPartialFactorizationOfNMinusOneByTree (n : ℕ) (params : NumberTheory.PollardRho.Params)
+    (tree : NumberTheory.PollardRho.RhoBudgetTree) : Option PartialFactorizationData :=
   partialFactorizationDataOfSupply (partialPrimeFactorSupplyByTree params tree (n - 1))
 
 /-- Every partial factorization returned by the explicit-budget supplier passes the BLS checker. -/
-theorem retainingTreeFactorization_sound {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params}
-    {tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree} {data : PartialFactorizationData}
+theorem retainingTreeFactorization_sound {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {tree : NumberTheory.PollardRho.RhoBudgetTree} {data : PartialFactorizationData}
     (h : retainingPartialFactorizationOfNMinusOneByTree n params tree = some data) :
     ValidPartialFactorization n data := by
   apply partialFactorizationDataOfSupply_sound
@@ -112,10 +108,8 @@ theorem retainingTreeFactorization_sound {n : ℕ}
   · exact h
 
 /-- Construct and verify a square-root BLS certificate using only the supplied budget tree. -/
-def findSquareCertificateFromBudgetTree (n : ℕ)
-    (params : NumberTheory.Factorization.PollardRho.Params)
-    (tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree) (bases : List ℕ) :
-    Option SquareCertificate :=
+def findSquareCertificateFromBudgetTree (n : ℕ) (params : NumberTheory.PollardRho.Params)
+    (tree : NumberTheory.PollardRho.RhoBudgetTree) (bases : List ℕ) : Option SquareCertificate :=
   match retainingPartialFactorizationOfNMinusOneByTree n params tree with
   | none => none
   | some data =>
@@ -128,9 +122,8 @@ def findSquareCertificateFromBudgetTree (n : ℕ)
 /-- A certificate returned by the explicit-budget constructor is accepted and proves its input
 prime. -/
 theorem prime_of_findSquareCertificateFromBudgetTree {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params}
-    {tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree} {bases : List ℕ}
-    {certificate : SquareCertificate}
+    {params : NumberTheory.PollardRho.Params} {tree : NumberTheory.PollardRho.RhoBudgetTree}
+    {bases : List ℕ} {certificate : SquareCertificate}
     (h : findSquareCertificateFromBudgetTree n params tree bases = some certificate) :
     Nat.Prime certificate.n := by
   unfold findSquareCertificateFromBudgetTree at h
@@ -157,9 +150,8 @@ theorem prime_of_findSquareCertificateFromBudgetTree {n : ℕ}
 
 /-- Every certificate returned by the budget-tree constructor retains the constructor input. -/
 theorem certificate_n_eq_input_of_findSquareCertTree {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params}
-    {tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree} {bases : List ℕ}
-    {certificate : SquareCertificate}
+    {params : NumberTheory.PollardRho.Params} {tree : NumberTheory.PollardRho.RhoBudgetTree}
+    {bases : List ℕ} {certificate : SquareCertificate}
     (h : findSquareCertificateFromBudgetTree n params tree bases = some certificate) :
     certificate.n = n := by
   unfold findSquareCertificateFromBudgetTree at h
@@ -186,9 +178,8 @@ theorem certificate_n_eq_input_of_findSquareCertTree {n : ℕ}
 /-- A successful budget-tree search returns a certificate whose cube-root criterion has the
 branch-sensitive prime characterization. This carries the verified certificate result into the
 alternative BLS arithmetic interface. -/
-theorem prime_iff_cubeCriterion_tree_certificate {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params}
-    {tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree} {bases : List ℕ}
+theorem prime_iff_cubeCriterion_tree_certificate {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {tree : NumberTheory.PollardRho.RhoBudgetTree} {bases : List ℕ}
     {certificate : SquareCertificate}
     (h : findSquareCertificateFromBudgetTree n params tree bases = some certificate) :
     Nat.Prime certificate.n ↔
@@ -224,9 +215,8 @@ theorem prime_iff_cubeCriterion_tree_certificate {n : ℕ}
 
 /-- The budget-tree cube criterion characterizes the original input because every returned
 certificate stores that input unchanged. -/
-theorem prime_iff_cubeCriterion_tree_input {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params}
-    {tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree} {bases : List ℕ}
+theorem prime_iff_cubeCriterion_tree_input {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {tree : NumberTheory.PollardRho.RhoBudgetTree} {bases : List ℕ}
     {certificate : SquareCertificate}
     (h : findSquareCertificateFromBudgetTree n params tree bases = some certificate) :
     Nat.Prime n ↔
@@ -244,9 +234,8 @@ theorem prime_iff_cubeCriterion_tree_input {n : ℕ}
 /-- A successful complete factor-supply search also exposes the branch-sensitive cube criterion.
 The complete prime-power product is `n - 1`; for `n ≥ 5` this gives the cubic bound needed by
 the cube-root characterization. -/
-theorem prime_iff_cubeCriterion_search_certificate {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {factorFuel : ℕ} {bases : List ℕ}
-    {certificate : SquareCertificate} (hn5 : 5 ≤ n)
+theorem prime_iff_cubeCriterion_search_certificate {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {factorFuel : ℕ} {bases : List ℕ} {certificate : SquareCertificate} (hn5 : 5 ≤ n)
     (h : findSquareCertificate n params factorFuel bases = some certificate) :
     Nat.Prime certificate.n ↔
       cubeQuotient certificate.factorization.cofactor
@@ -291,9 +280,8 @@ theorem prime_iff_cubeCriterion_search_certificate {n : ℕ}
 
 /-- The complete factor-supply constructor's cube criterion is a characterization of its input,
 because its soundness theorem identifies the returned certificate's embedded number with `n`. -/
-theorem prime_iff_cubeCriterion_search_input {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {factorFuel : ℕ} {bases : List ℕ}
-    {certificate : SquareCertificate} (hn5 : 5 ≤ n)
+theorem prime_iff_cubeCriterion_search_input {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {factorFuel : ℕ} {bases : List ℕ} {certificate : SquareCertificate} (hn5 : 5 ≤ n)
     (h : findSquareCertificate n params factorFuel bases = some certificate) :
     Nat.Prime n ↔
       cubeQuotient certificate.factorization.cofactor
@@ -310,7 +298,7 @@ theorem prime_iff_cubeCriterion_search_input {n : ℕ}
 
 /-- A successful complete factor-supply search with positive cube quotient and a found
 discriminant square root certifies that the original input is composite. -/
-theorem not_prime_of_cubeRoot_search {n : ℕ} {params : NumberTheory.Factorization.PollardRho.Params}
+theorem not_prime_of_cubeRoot_search {n : ℕ} {params : NumberTheory.PollardRho.Params}
     {factorFuel : ℕ} {bases : List ℕ} {certificate : SquareCertificate} (hn5 : 5 ≤ n)
     (h : findSquareCertificate n params factorFuel bases = some certificate)
     (hquotient :
@@ -332,9 +320,8 @@ theorem not_prime_of_cubeRoot_search {n : ℕ} {params : NumberTheory.Factorizat
 
 /-- The budget-tree constructor has the same composite conclusion when its cube-root search
 finds a root and the corresponding quotient is positive. -/
-theorem not_prime_of_budget_tree_cube_square {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params}
-    {tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree} {bases : List ℕ}
+theorem not_prime_of_budget_tree_cube_square {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {tree : NumberTheory.PollardRho.RhoBudgetTree} {bases : List ℕ}
     {certificate : SquareCertificate}
     (h : findSquareCertificateFromBudgetTree n params tree bases = some certificate)
     (hquotient :
@@ -356,11 +343,10 @@ theorem not_prime_of_budget_tree_cube_square {n : ℕ}
 
 /-- Build a BLS certificate from one global rho-round allowance and a maximum split depth.
 The balanced allocator makes the internal-node fuel sum stay within the supplied allowance. -/
-def findSquareCertificateFromRoundBudget (n : ℕ)
-    (params : NumberTheory.Factorization.PollardRho.Params) (maxDepth roundBudget : ℕ)
-    (bases : List ℕ) : Option SquareCertificate :=
+def findSquareCertificateFromRoundBudget (n : ℕ) (params : NumberTheory.PollardRho.Params)
+    (maxDepth roundBudget : ℕ) (bases : List ℕ) : Option SquareCertificate :=
   findSquareCertificateFromBudgetTree n params
-    (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) bases
+    (NumberTheory.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) bases
 
 /-- Classify a BLS5 discriminant when the input decomposition and positive quotient are
 already established. A square root yields a composite proof; an absent root stays unknown. -/
@@ -442,9 +428,8 @@ theorem bls5DiscriminantResult_unknown_iff_none {n F R : ℕ} (hn : 1 < n) (hF :
 
 /-- Retained factor supply provides the decomposition and positive factor needed to turn a
 found BLS5 discriminant root into a proof-carrying composite result. -/
-theorem bls5Result_composite_of_retainedSupply {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ}
-    {data : PartialFactorizationData} (hn : 1 < n)
+theorem bls5Result_composite_of_retainedSupply {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {fuel : ℕ} {data : PartialFactorizationData} (hn : 1 < n)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hquotient : 0 < bls5Quotient data.cofactor (factorProduct data.factors)) {z : ℤ}
     (hroot : findBls5DiscriminantSquareRoot data.cofactor (factorProduct data.factors) = some z) :
@@ -485,8 +470,8 @@ theorem boundedCubeResult_prime_case {n : ℕ} (certificate : CubeCertificate) (
 
 /-- Search for cube-root data from retained factors of `n - 1` and finite witness bases.
 The unresolved cofactor is permitted, and only a checker-accepted certificate is returned. -/
-def findCubeCertificate (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params)
-    (factorFuel : ℕ) (bases : List ℕ) : Option CubeCertificate :=
+def findCubeCertificate (n : ℕ) (params : NumberTheory.PollardRho.Params) (factorFuel : ℕ)
+    (bases : List ℕ) : Option CubeCertificate :=
   match retainingPartialFactorizationOfNMinusOne n params factorFuel with
   | none => none
   | some data =>
@@ -497,9 +482,8 @@ def findCubeCertificate (n : ℕ) (params : NumberTheory.Factorization.PollardRh
       if checkCubeCertificate certificate then some certificate else none
 
 /-- A returned cube-root certificate matches the input and passes its checker. -/
-theorem findCubeCertificate_some_spec {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {factorFuel : ℕ} {bases : List ℕ}
-    {certificate : CubeCertificate}
+theorem findCubeCertificate_some_spec {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {factorFuel : ℕ} {bases : List ℕ} {certificate : CubeCertificate}
     (h : findCubeCertificate n params factorFuel bases = some certificate) :
     certificate.n = n ∧ checkCubeCertificate certificate = true := by
   unfold findCubeCertificate at h
@@ -520,7 +504,7 @@ theorem findCubeCertificate_some_spec {n : ℕ}
 /-- Retained factors, a cube bound, an accepting arithmetic branch, and a witness in the
 finite base list for each factor key guarantee that the bounded cube constructor succeeds. -/
 theorem exists_findCubeCertificate_of_coverage {n : ℕ} (hn : 1 < n)
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
+    {params : NumberTheory.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
     {data : PartialFactorizationData}
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hbound : n < factorProduct data.factors ^ 3)
@@ -555,13 +539,13 @@ theorem exists_findCubeCertificate_of_coverage {n : ℕ} (hn : 1 < n)
     simp only [findCubeCertificate, hdata, hwitnesses, hcheck, ite_true]
 
 /-- Reject out-of-range inputs first, then consume the bounded cube-root certificate search. -/
-def boundedCubeSearch (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params)
-    (factorFuel : ℕ) (bases : List ℕ) : BLSResult n :=
+def boundedCubeSearch (n : ℕ) (params : NumberTheory.PollardRho.Params) (factorFuel : ℕ)
+    (bases : List ℕ) : BLSResult n :=
   if hinput : 1 < n then boundedCubeResult n (findCubeCertificate n params factorFuel bases)
   else .invalidInput (Nat.not_lt.mp hinput)
 
 /-- A successful cube-root search returns a proof of primality for the original input. -/
-theorem boundedCubeSearch_prime_case {n : ℕ} (params : NumberTheory.Factorization.PollardRho.Params)
+theorem boundedCubeSearch_prime_case {n : ℕ} (params : NumberTheory.PollardRho.Params)
     (factorFuel : ℕ) (bases : List ℕ) {certificate : CubeCertificate} (hinput : 1 < n)
     (hcertificate : findCubeCertificate n params factorFuel bases = some certificate) :
     boundedCubeSearch n params factorFuel bases =
@@ -576,30 +560,30 @@ theorem boundedCubeSearch_prime_case {n : ℕ} (params : NumberTheory.Factorizat
       (findCubeCertificate_some_spec hcertificate).2
 
 /-- Certificate search failure carries no assertion about primality. -/
-theorem boundedCubeSearch_unknown_of_none {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (factorFuel : ℕ) (bases : List ℕ)
-    (hinput : 1 < n) (hnone : findCubeCertificate n params factorFuel bases = none) :
+theorem boundedCubeSearch_unknown_of_none {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (factorFuel : ℕ) (bases : List ℕ) (hinput : 1 < n)
+    (hnone : findCubeCertificate n params factorFuel bases = none) :
     boundedCubeSearch n params factorFuel bases = .unknown := by
   unfold boundedCubeSearch boundedCubeResult
   simp only [dite_eq_left hinput, hnone]
 
 /-- Out-of-range input is rejected before factor or witness search. -/
-theorem boundedCubeSearch_invalidInput {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (factorFuel : ℕ) (bases : List ℕ)
-    (hn : n ≤ 1) : boundedCubeSearch n params factorFuel bases = .invalidInput hn := by
+theorem boundedCubeSearch_invalidInput {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (factorFuel : ℕ) (bases : List ℕ) (hn : n ≤ 1) :
+    boundedCubeSearch n params factorFuel bases = .invalidInput hn := by
   unfold boundedCubeSearch
   rw [dite_eq_right (Nat.not_lt.mpr hn)]
 
 /-- Every result of the bounded cube-root search has the meaning stated by `BLSResult.sound`.
 The prime branch carries a checked certificate; the other branches retain their stated scope. -/
-theorem boundedCubeSearch_sound (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params)
-    (factorFuel : ℕ) (bases : List ℕ) : (boundedCubeSearch n params factorFuel bases).sound :=
+theorem boundedCubeSearch_sound (n : ℕ) (params : NumberTheory.PollardRho.Params) (factorFuel : ℕ)
+    (bases : List ℕ) : (boundedCubeSearch n params factorFuel bases).sound :=
   BLSResult.sound_proof (boundedCubeSearch n params factorFuel bases)
 
 /-- Under the explicit factor, arithmetic, and base-list coverage hypotheses, the bounded
 cube search reaches the proof-carrying prime branch for its original input. -/
 theorem exists_boundedCubeSearch_prime_of_coverage {n : ℕ} (hn : 1 < n)
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
+    {params : NumberTheory.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
     {data : PartialFactorizationData}
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hbound : n < factorProduct data.factors ^ 3)
@@ -656,15 +640,14 @@ def findBLS5CertificateFromSupply (n : ℕ) (supply : Option PartialFactorizatio
 
 /-- Attempt to assemble a BLS5 certificate from bounded `n - 1` factor supply and the supplied
 finite list of witness bases. Arithmetic or certificate-check failure returns `none`. -/
-def findBLS5Certificate (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params)
-    (factorFuel : ℕ) (bases : List ℕ) : Option BLS5Certificate :=
+def findBLS5Certificate (n : ℕ) (params : NumberTheory.PollardRho.Params) (factorFuel : ℕ)
+    (bases : List ℕ) : Option BLS5Certificate :=
   findBLS5CertificateFromSupply n (retainingPartialFactorizationOfNMinusOne n params factorFuel)
     bases
 
 /-- A returned BLS5 certificate embeds the requested input and passes its executable checker. -/
-theorem findBLS5Certificate_some_spec {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {factorFuel : ℕ} {bases : List ℕ}
-    {certificate : BLS5Certificate}
+theorem findBLS5Certificate_some_spec {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {factorFuel : ℕ} {bases : List ℕ} {certificate : BLS5Certificate}
     (h : findBLS5Certificate n params factorFuel bases = some certificate) :
     certificate.n = n ∧ checkBLS5Certificate certificate = true := by
   unfold findBLS5Certificate findBLS5CertificateFromSupply at h
@@ -683,9 +666,9 @@ theorem findBLS5Certificate_some_spec {n : ℕ}
       · simp only [reduceCtorEq] at h
 
 /-- A composite input cannot produce a BLS5 certificate accepted by the bounded search. -/
-theorem findBLS5Certificate_eq_none_of_not_prime {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    (hcomp : ¬Nat.Prime n) : findBLS5Certificate n params fuel bases = none := by
+theorem findBLS5Certificate_eq_none_of_not_prime {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) (hcomp : ¬Nat.Prime n) :
+    findBLS5Certificate n params fuel bases = none := by
   cases hcert : findBLS5Certificate n params fuel bases with
   | none => rfl
   | some certificate =>
@@ -696,9 +679,8 @@ theorem findBLS5Certificate_eq_none_of_not_prime {n : ℕ}
 /-- Any successful finite BLS5 certificate search satisfies the arithmetic
 criterion for the retained factor data actually returned by factor supply.
 This is the necessary direction of the search specification. -/
-theorem findBLS5Certificate_some_arithmetic {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
-    {data : PartialFactorizationData} {certificate : BLS5Certificate}
+theorem findBLS5Certificate_some_arithmetic {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {fuel : ℕ} {bases : List ℕ} {data : PartialFactorizationData} {certificate : BLS5Certificate}
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hcert : findBLS5Certificate n params fuel bases = some certificate) :
     bls5PassesArithmeticCriterion data.cofactor (factorProduct data.factors) = true := by
@@ -718,7 +700,7 @@ theorem findBLS5Certificate_some_arithmetic {n : ℕ}
 /-- Retained factors, the BLS5 arithmetic hypotheses, and a witness in the finite base list
 for each factor key guarantee that the bounded certificate constructor succeeds. -/
 theorem exists_findBLS5Certificate_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
+    {params : NumberTheory.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
     {data : PartialFactorizationData}
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hEven : Even (factorProduct data.factors))
@@ -763,7 +745,7 @@ theorem exists_findBLS5Certificate_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
 witness-base coverage, finite certificate discovery is equivalent to the
 executable arithmetic criterion for the retained cofactor. -/
 theorem findBLS5Certificate_iff_arithmetic_coverage {n : ℕ} (hn5 : 5 ≤ n)
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
+    {params : NumberTheory.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
     {data : PartialFactorizationData}
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hEven : Even (factorProduct data.factors))
@@ -788,7 +770,7 @@ divisor restriction required by the BLS5 arithmetic equivalence. Under the
 explicit parity, coprimality, and size hypotheses, arithmetic acceptance is
 equivalent to primality of the original input. -/
 theorem prime_iff_bls5Arithmetic_of_supply_coverage {n : ℕ} (hn5 : 5 ≤ n)
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
+    {params : NumberTheory.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
     {data : PartialFactorizationData}
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hEven : Even (factorProduct data.factors))
@@ -844,15 +826,14 @@ def bls5DiscriminantResultFromSupply (n : ℕ) (supply : Option PartialFactoriza
 
 /-- Recheck retained factor data for a positive BLS5 quotient. A square discriminant gives
 a composite result; missing data, a zero quotient, or a nonsquare leaves this search unknown. -/
-def bls5DiscriminantResultFromRetainedSupply (n : ℕ)
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) : BLSResult n :=
+def bls5DiscriminantResultFromRetainedSupply (n : ℕ) (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) : BLSResult n :=
   bls5DiscriminantResultFromSupply n (retainingPartialFactorizationOfNMinusOne n params fuel)
     (fun _ h ↦ retainingPartialFactorizationOfNMinusOne_sound h)
 
 /-- Retained factors and a found square discriminant reach the common composite result. -/
-theorem bls5RetainedResult_composite_of_some {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ}
-    {data : PartialFactorizationData} (hinput : 1 < n)
+theorem bls5RetainedResult_composite_of_some {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {fuel : ℕ} {data : PartialFactorizationData} (hinput : 1 < n)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hq : 0 < bls5Quotient data.cofactor (factorProduct data.factors)) {z : ℤ}
     (hroot : findBls5DiscriminantSquareRoot data.cofactor (factorProduct data.factors) = some z) :
@@ -874,8 +855,8 @@ theorem bls5RetainedResult_composite_of_some {n : ℕ}
       exact False.elim (hnot hq)
 
 /-- With no retained factor data, the discriminant search has no justified conclusion. -/
-theorem bls5RetainedResult_unknown_of_none {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ} (hinput : 1 < n)
+theorem bls5RetainedResult_unknown_of_none {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {fuel : ℕ} (hinput : 1 < n)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = none) :
     bls5DiscriminantResultFromRetainedSupply n params fuel = .unknown := by
   unfold bls5DiscriminantResultFromRetainedSupply bls5DiscriminantResultFromSupply
@@ -887,9 +868,8 @@ theorem bls5RetainedResult_unknown_of_none {n : ℕ}
     cases hsome
 
 /-- Retained factors with zero BLS5 quotient leave the discriminant classifier unknown. -/
-theorem bls5RetainedResult_unknown_of_zero {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ}
-    {data : PartialFactorizationData} (hinput : 1 < n)
+theorem bls5RetainedResult_unknown_of_zero {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {fuel : ℕ} {data : PartialFactorizationData} (hinput : 1 < n)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hzero : bls5Quotient data.cofactor (factorProduct data.factors) = 0) :
     bls5DiscriminantResultFromRetainedSupply n params fuel = .unknown := by
@@ -909,9 +889,8 @@ theorem bls5RetainedResult_unknown_of_zero {n : ℕ}
 
 /-- A positive quotient without an integer square root of the BLS5 discriminant
 also leaves the retained-factor classifier unknown. -/
-theorem bls5RetainedResult_unknown_of_root_none {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ}
-    {data : PartialFactorizationData} (hinput : 1 < n)
+theorem bls5RetainedResult_unknown_of_root_none {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {fuel : ℕ} {data : PartialFactorizationData} (hinput : 1 < n)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hq : 0 < bls5Quotient data.cofactor (factorProduct data.factors))
     (hroot : findBls5DiscriminantSquareRoot data.cofactor (factorProduct data.factors) = none) :
@@ -933,9 +912,8 @@ theorem bls5RetainedResult_unknown_of_root_none {n : ℕ}
 /-- Given retained factors and a positive BLS5 quotient, the fallback proves
 compositeness exactly when its finite discriminant square-root search succeeds.
 The retained decomposition supplies the arithmetic hypotheses of the classifier. -/
-theorem bls5RetainedResult_composite_iff_some {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ}
-    {data : PartialFactorizationData} (hinput : 1 < n)
+theorem bls5RetainedResult_composite_iff_some {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {fuel : ℕ} {data : PartialFactorizationData} (hinput : 1 < n)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hq : 0 < bls5Quotient data.cofactor (factorProduct data.factors)) :
     (∃ hcomp : ¬Nat.Prime n,
@@ -958,9 +936,8 @@ theorem bls5RetainedResult_composite_iff_some {n : ℕ}
 
 /-- Given retained factors and a positive BLS5 quotient, the fallback is
 unknown exactly when the finite discriminant square-root search fails. -/
-theorem bls5RetainedResult_unknown_iff_none {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ}
-    {data : PartialFactorizationData} (hinput : 1 < n)
+theorem bls5RetainedResult_unknown_iff_none {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {fuel : ℕ} {data : PartialFactorizationData} (hinput : 1 < n)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hq : 0 < bls5Quotient data.cofactor (factorProduct data.factors)) :
     bls5DiscriminantResultFromRetainedSupply n params fuel = .unknown ↔
@@ -982,13 +959,13 @@ theorem bls5RetainedResult_unknown_iff_none {n : ℕ}
 
 /-- Reject inputs at most one before constructing a bounded BLS5 certificate; valid inputs
 pass the certificate search result to the shared result type. -/
-def boundedBLS5Search (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params)
-    (factorFuel : ℕ) (bases : List ℕ) : BLSResult n :=
+def boundedBLS5Search (n : ℕ) (params : NumberTheory.PollardRho.Params) (factorFuel : ℕ)
+    (bases : List ℕ) : BLSResult n :=
   if hinput : 1 < n then boundedBLS5Result n (findBLS5Certificate n params factorFuel bases)
   else .invalidInput (Nat.not_lt.mp hinput)
 
 /-- A successful BLS5 factor-and-witness search returns its proof-carrying prime branch. -/
-theorem boundedBLS5Search_prime_case {n : ℕ} (params : NumberTheory.Factorization.PollardRho.Params)
+theorem boundedBLS5Search_prime_case {n : ℕ} (params : NumberTheory.PollardRho.Params)
     (factorFuel : ℕ) (bases : List ℕ) {certificate : BLS5Certificate} (hinput : 1 < n)
     (hcertificate : findBLS5Certificate n params factorFuel bases = some certificate) :
     boundedBLS5Search n params factorFuel bases =
@@ -1004,9 +981,8 @@ theorem boundedBLS5Search_prime_case {n : ℕ} (params : NumberTheory.Factorizat
 
 /-- For an in-range input, the bounded BLS5 result is prime exactly when its
 finite factor-and-witness search returns a checked certificate. -/
-theorem boundedBLS5Search_prime_iff_certificate {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    (hinput : 1 < n) :
+theorem boundedBLS5Search_prime_iff_certificate {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) (hinput : 1 < n) :
     (∃ hprime : Nat.Prime n, boundedBLS5Search n params fuel bases = .prime hprime) ↔
       ∃ certificate, findBLS5Certificate n params fuel bases = some certificate := by
   constructor
@@ -1026,7 +1002,7 @@ theorem boundedBLS5Search_prime_iff_certificate {n : ℕ}
 /-- Under explicit factor, arithmetic, and base-list coverage hypotheses, the bounded BLS5
 search reaches its proof-carrying prime branch for the original input. -/
 theorem exists_boundedBLS5Search_prime_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
+    {params : NumberTheory.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
     {data : PartialFactorizationData}
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hEven : Even (factorProduct data.factors))
@@ -1048,18 +1024,17 @@ theorem exists_boundedBLS5Search_prime_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
       ⟨certificate, hcert⟩
 
 /-- Exhausting the BLS5 certificate search returns `unknown`, with no compositeness claim. -/
-theorem boundedBLS5Search_unknown_of_none {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (factorFuel : ℕ) (bases : List ℕ)
-    (hinput : 1 < n) (hnone : findBLS5Certificate n params factorFuel bases = none) :
+theorem boundedBLS5Search_unknown_of_none {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (factorFuel : ℕ) (bases : List ℕ) (hinput : 1 < n)
+    (hnone : findBLS5Certificate n params factorFuel bases = none) :
     boundedBLS5Search n params factorFuel bases = .unknown := by
   unfold boundedBLS5Search boundedBLS5Result
   simp only [dite_eq_left hinput, hnone]
 
 /-- On an in-range input, `unknown` is exactly exhaustion of the finite BLS5
 certificate search. A returned certificate cannot enter the unknown branch. -/
-theorem boundedBLS5Search_unknown_iff_none {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    (hinput : 1 < n) :
+theorem boundedBLS5Search_unknown_iff_none {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) (hinput : 1 < n) :
     boundedBLS5Search n params fuel bases = .unknown ↔
       findBLS5Certificate n params fuel bases = none := by
   constructor
@@ -1074,22 +1049,22 @@ theorem boundedBLS5Search_unknown_iff_none {n : ℕ}
   · exact boundedBLS5Search_unknown_of_none params fuel bases hinput
 
 /-- An out-of-range input is rejected independently of factor fuel and witness bases. -/
-theorem boundedBLS5Search_invalidInput {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (factorFuel : ℕ) (bases : List ℕ)
-    (hn : n ≤ 1) : boundedBLS5Search n params factorFuel bases = .invalidInput hn := by
+theorem boundedBLS5Search_invalidInput {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (factorFuel : ℕ) (bases : List ℕ) (hn : n ≤ 1) :
+    boundedBLS5Search n params factorFuel bases = .invalidInput hn := by
   unfold boundedBLS5Search
   rw [dite_eq_right (Nat.not_lt.mpr hn)]
 
 /-- Every bounded BLS5 search result satisfies the shared result contract,
 including its prime, unknown, and invalid-input branches. -/
-theorem boundedBLS5Search_sound (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params)
-    (fuel : ℕ) (bases : List ℕ) : (boundedBLS5Search n params fuel bases).sound := by
+theorem boundedBLS5Search_sound (n : ℕ) (params : NumberTheory.PollardRho.Params) (fuel : ℕ)
+    (bases : List ℕ) : (boundedBLS5Search n params fuel bases).sound := by
   exact BLSResult.sound_proof (boundedBLS5Search n params fuel bases)
 
 /-- Search first for a checked BLS5 prime certificate, then use retained factors to detect
 a positive-quotient square discriminant. Exhaustion without either proof remains unknown. -/
-def boundedBLS5SearchWithComposite (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params)
-    (fuel : ℕ) (bases : List ℕ) : BLSResult n :=
+def boundedBLS5SearchWithComposite (n : ℕ) (params : NumberTheory.PollardRho.Params) (fuel : ℕ)
+    (bases : List ℕ) : BLSResult n :=
   if hinput : 1 < n then
     let supply := retainingPartialFactorizationOfNMinusOne n params fuel
     match findBLS5CertificateFromSupply n supply bases with
@@ -1100,8 +1075,8 @@ def boundedBLS5SearchWithComposite (n : ℕ) (params : NumberTheory.Factorizatio
   else .invalidInput (Nat.not_lt.mp hinput)
 
 /-- Sharing retained data preserves the original two-branch search result exactly. -/
-theorem boundedBLS5SearchWithComposite_eq (n : ℕ)
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ) :
+theorem boundedBLS5SearchWithComposite_eq (n : ℕ) (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) :
     boundedBLS5SearchWithComposite n params fuel bases =
       if hinput : 1 < n then
         match findBLS5Certificate n params fuel bases with
@@ -1111,9 +1086,8 @@ theorem boundedBLS5SearchWithComposite_eq (n : ℕ)
   rfl
 
 /-- A successful certificate keeps its prime result in the combined BLS5 search. -/
-theorem boundedBLS5SearchWithComposite_prime_case {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    {certificate : BLS5Certificate} (hinput : 1 < n)
+theorem boundedBLS5SearchWithComposite_prime_case {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) {certificate : BLS5Certificate} (hinput : 1 < n)
     (hcert : findBLS5Certificate n params fuel bases = some certificate) :
     boundedBLS5SearchWithComposite n params fuel bases =
       .prime
@@ -1126,9 +1100,9 @@ theorem boundedBLS5SearchWithComposite_prime_case {n : ℕ}
       (findBLS5Certificate_some_spec hcert).2
 
 /-- Certificate-search exhaustion invokes the retained-factor discriminant branch. -/
-theorem boundedBLS5SearchWithComposite_none_case {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    (hinput : 1 < n) (hnone : findBLS5Certificate n params fuel bases = none) :
+theorem boundedBLS5SearchWithComposite_none_case {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) (hinput : 1 < n)
+    (hnone : findBLS5Certificate n params fuel bases = none) :
     boundedBLS5SearchWithComposite n params fuel bases =
       bls5DiscriminantResultFromRetainedSupply n params fuel := by
   rw [boundedBLS5SearchWithComposite_eq]
@@ -1137,8 +1111,8 @@ theorem boundedBLS5SearchWithComposite_none_case {n : ℕ}
 /-- On a composite input, the combined BLS5 search has no prime-certificate branch;
 its result is the retained-factor discriminant classification for every base list. -/
 theorem boundedBLS5SearchWithComposite_of_not_prime {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    (hinput : 1 < n) (hcomp : ¬Nat.Prime n) :
+    (params : NumberTheory.PollardRho.Params) (fuel : ℕ) (bases : List ℕ) (hinput : 1 < n)
+    (hcomp : ¬Nat.Prime n) :
     boundedBLS5SearchWithComposite n params fuel bases =
       bls5DiscriminantResultFromRetainedSupply n params fuel := by
   exact
@@ -1148,7 +1122,7 @@ theorem boundedBLS5SearchWithComposite_of_not_prime {n : ℕ}
 /-- A retained decomposition with positive quotient and a found discriminant root makes the
 combined bounded search return a proof-carrying composite result. -/
 theorem boundedBLS5SearchWithComposite_composite_case {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
+    (params : NumberTheory.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
     {data : PartialFactorizationData} (hinput : 1 < n)
     (hnone : findBLS5Certificate n params fuel bases = none)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
@@ -1163,7 +1137,7 @@ theorem boundedBLS5SearchWithComposite_composite_case {n : ℕ}
 /-- A retained square discriminant proves that certificate search cannot succeed, so the
 combined BLS5 search reaches its composite branch without a separate failure hypothesis. -/
 theorem boundedBLS5SearchWithComposite_composite_of_root {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
+    (params : NumberTheory.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
     {data : PartialFactorizationData} (hinput : 1 < n)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hq : 0 < bls5Quotient data.cofactor (factorProduct data.factors)) {z : ℤ}
@@ -1177,9 +1151,9 @@ theorem boundedBLS5SearchWithComposite_composite_of_root {n : ℕ}
 
 /-- If bounded factor supply returns nothing, both certificate and discriminant searches
 remain inconclusive. -/
-theorem boundedBls5Composite_unknown_of_no_factor {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    (hinput : 1 < n) (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = none) :
+theorem boundedBls5Composite_unknown_of_no_factor {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) (hinput : 1 < n)
+    (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = none) :
     boundedBLS5SearchWithComposite n params fuel bases = .unknown := by
   have hcert : findBLS5Certificate n params fuel bases = none := by
     unfold findBLS5Certificate findBLS5CertificateFromSupply
@@ -1190,7 +1164,7 @@ theorem boundedBls5Composite_unknown_of_no_factor {n : ℕ}
 /-- After certificate exhaustion, retained factors with zero BLS5 quotient cannot
 justify either primality or the positive-quotient composite criterion. -/
 theorem boundedBLS5SearchWithComposite_unknown_of_zero {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
+    (params : NumberTheory.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
     {data : PartialFactorizationData} (hinput : 1 < n)
     (hcert : findBLS5Certificate n params fuel bases = none)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
@@ -1201,9 +1175,8 @@ theorem boundedBLS5SearchWithComposite_unknown_of_zero {n : ℕ}
 
 /-- After certificate exhaustion, a nonsquare BLS5 discriminant leaves the
 combined search unknown even when the retained quotient is positive. -/
-theorem boundedBls5Composite_unknown_of_root_none {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    {data : PartialFactorizationData} (hinput : 1 < n)
+theorem boundedBls5Composite_unknown_of_root_none {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) {data : PartialFactorizationData} (hinput : 1 < n)
     (hcert : findBLS5Certificate n params fuel bases = none)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hq : 0 < bls5Quotient data.cofactor (factorProduct data.factors))
@@ -1215,9 +1188,8 @@ theorem boundedBls5Composite_unknown_of_root_none {n : ℕ}
 /-- For an in-range input, the combined search is unknown exactly when certificate
 search is exhausted and retained-factor classification is also unknown. This
 characterizes the inconclusive branch of the public BLS5 result. -/
-theorem boundedBLS5SearchWithComposite_unknown_iff {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    (hinput : 1 < n) :
+theorem boundedBLS5SearchWithComposite_unknown_iff {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) (hinput : 1 < n) :
     boundedBLS5SearchWithComposite n params fuel bases = .unknown ↔
       findBLS5Certificate n params fuel bases = none ∧
         bls5DiscriminantResultFromRetainedSupply n params fuel = .unknown := by
@@ -1242,8 +1214,7 @@ theorem boundedBLS5SearchWithComposite_unknown_iff {n : ℕ}
 certificate search is exhausted and the retained-factor classifier proves
 compositeness. The theorem exposes both finite branches to later consumers. -/
 theorem boundedBLS5SearchWithComposite_composite_iff {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    (hinput : 1 < n) :
+    (params : NumberTheory.PollardRho.Params) (fuel : ℕ) (bases : List ℕ) (hinput : 1 < n) :
     (∃ hcomp : ¬Nat.Prime n,
         boundedBLS5SearchWithComposite n params fuel bases = .composite hcomp) ↔
       findBLS5Certificate n params fuel bases = none ∧
@@ -1269,9 +1240,8 @@ theorem boundedBLS5SearchWithComposite_composite_iff {n : ℕ}
 /-- With retained factors and a positive quotient, the combined BLS5 search
 returns a composite proof exactly when its finite discriminant-root search
 succeeds. The certificate branch cannot succeed on that composite input. -/
-theorem boundedBls5Composite_composite_iff_root {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    {data : PartialFactorizationData} (hinput : 1 < n)
+theorem boundedBls5Composite_composite_iff_root {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) {data : PartialFactorizationData} (hinput : 1 < n)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hq : 0 < bls5Quotient data.cofactor (factorProduct data.factors)) :
     (∃ hcomp : ¬Nat.Prime n,
@@ -1293,7 +1263,7 @@ theorem boundedBls5Composite_composite_iff_root {n : ℕ}
 combined BLS5 search remains unknown exactly when no discriminant root is
 found. Certificate search is impossible on this input by its soundness. -/
 theorem boundedBls5_unknown_iff_root_none_composite {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
+    (params : NumberTheory.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
     {data : PartialFactorizationData} (hinput : 1 < n) (hcomp : ¬Nat.Prime n)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hq : 0 < bls5Quotient data.cofactor (factorProduct data.factors)) :
@@ -1312,9 +1282,9 @@ theorem boundedBls5_unknown_iff_root_none_composite {n : ℕ}
 
 /-- On a composite input, a retained decomposition with zero BLS5 quotient
 forces the combined search to remain unknown for every witness-base list. -/
-theorem boundedBls5_unknown_of_composite_zero {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    {data : PartialFactorizationData} (hinput : 1 < n) (hcomp : ¬Nat.Prime n)
+theorem boundedBls5_unknown_of_composite_zero {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) {data : PartialFactorizationData} (hinput : 1 < n)
+    (hcomp : ¬Nat.Prime n)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hzero : bls5Quotient data.cofactor (factorProduct data.factors) = 0) :
     boundedBLS5SearchWithComposite n params fuel bases = .unknown := by
@@ -1324,9 +1294,9 @@ theorem boundedBls5_unknown_of_composite_zero {n : ℕ}
 
 /-- On a composite input, a positive quotient without a found discriminant
 root also leaves the combined search unknown for every witness-base list. -/
-theorem boundedBls5_unknown_of_composite_root_none {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    {data : PartialFactorizationData} (hinput : 1 < n) (hcomp : ¬Nat.Prime n)
+theorem boundedBls5_unknown_of_composite_root_none {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) {data : PartialFactorizationData} (hinput : 1 < n)
+    (hcomp : ¬Nat.Prime n)
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hq : 0 < bls5Quotient data.cofactor (factorProduct data.factors))
     (hroot : findBls5DiscriminantSquareRoot data.cofactor (factorProduct data.factors) = none) :
@@ -1336,8 +1306,8 @@ theorem boundedBls5_unknown_of_composite_root_none {n : ℕ}
 
 /-- The retained-factor discriminant classifier has only composite and unknown
 branches on an in-range input. It cannot manufacture a BLS5 prime certificate. -/
-theorem bls5RetainedResult_no_prime_branch {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (hinput : 1 < n) :
+theorem bls5RetainedResult_no_prime_branch {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (hinput : 1 < n) :
     ¬∃ hprime : Nat.Prime n,
         bls5DiscriminantResultFromRetainedSupply n params fuel = .prime hprime := by
   rintro ⟨hprime, hresult⟩
@@ -1353,9 +1323,8 @@ theorem bls5RetainedResult_no_prime_branch {n : ℕ}
 /-- For an in-range input, the combined BLS5 search returns a prime result
 exactly when the finite factor-and-witness search finds a checked certificate.
 The retained-factor fallback contributes only composite or unknown results. -/
-theorem boundedBls5Composite_prime_iff_certificate {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    (hinput : 1 < n) :
+theorem boundedBls5Composite_prime_iff_certificate {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) (hinput : 1 < n) :
     (∃ hprime : Nat.Prime n, boundedBLS5SearchWithComposite n params fuel bases = .prime hprime) ↔
       ∃ certificate, findBLS5Certificate n params fuel bases = some certificate := by
   constructor
@@ -1377,7 +1346,7 @@ theorem boundedBls5Composite_prime_iff_certificate {n : ℕ}
 BLS5 search reaches its proof-carrying prime branch exactly when its
 arithmetic criterion accepts the retained cofactor. -/
 theorem boundedBls5_prime_iff_arithmetic_coverage {n : ℕ} (hn5 : 5 ≤ n)
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
+    {params : NumberTheory.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
     {data : PartialFactorizationData}
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hEven : Even (factorProduct data.factors))
@@ -1403,7 +1372,7 @@ combined BLS5 search returns its prime branch exactly for prime inputs.
 The factor, parity, coprimality, and expanded-bound assumptions are stated
 explicitly; no claim is made about arbitrary finite search budgets. -/
 theorem boundedBLS5_prime_iff_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
+    {params : NumberTheory.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
     {data : PartialFactorizationData}
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hEven : Even (factorProduct data.factors))
@@ -1428,20 +1397,20 @@ theorem boundedBLS5_prime_iff_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
 
 /-- Inputs outside the primality domain are rejected before either bounded search. -/
 theorem boundedBLS5SearchWithComposite_invalidInput {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ)
-    (hn : n ≤ 1) : boundedBLS5SearchWithComposite n params fuel bases = .invalidInput hn := by
+    (params : NumberTheory.PollardRho.Params) (fuel : ℕ) (bases : List ℕ) (hn : n ≤ 1) :
+    boundedBLS5SearchWithComposite n params fuel bases = .invalidInput hn := by
   rw [boundedBLS5SearchWithComposite_eq]
   rw [dite_eq_right (Nat.not_lt.mpr hn)]
 
 /-- Every conclusive combined BLS5 result carries its claimed primality proof. -/
-theorem boundedBLS5SearchWithComposite_sound (n : ℕ)
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) (bases : List ℕ) :
-    (boundedBLS5SearchWithComposite n params fuel bases).sound := by exact BLSResult.sound_proof _
+theorem boundedBLS5SearchWithComposite_sound (n : ℕ) (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) (bases : List ℕ) : (boundedBLS5SearchWithComposite n params fuel bases).sound := by
+  exact BLSResult.sound_proof _
 
 /-- The existing retained-factor and finite-witness coverage also reaches the prime branch
 of the combined search; the composite fallback does not weaken certificate success. -/
 theorem exists_boundedBLS5_prime_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
+    {params : NumberTheory.PollardRho.Params} {fuel : ℕ} {bases : List ℕ}
     {data : PartialFactorizationData}
     (hdata : retainingPartialFactorizationOfNMinusOne n params fuel = some data)
     (hEven : Even (factorProduct data.factors))
@@ -1475,8 +1444,8 @@ theorem not_prime_of_proper_factor {n d : ℕ} (h : NumberTheory.Factorization.P
 /-- Run the BLS certificate search and a bounded rho factor search on the original input.
 The certificate branch proves primality, a discovered proper factor proves compositeness, and two
 failed searches return `unknown`; inputs 0 and 1 are reported separately. -/
-def boundedBLSResult (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params)
-    (tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ) :
+def boundedBLSResult (n : ℕ) (params : NumberTheory.PollardRho.Params)
+    (tree : NumberTheory.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ) :
     BLSResult n :=
   if hinput : 1 < n then
     match hcertificate : findSquareCertificateFromBudgetTree n params tree bases with
@@ -1485,18 +1454,16 @@ def boundedBLSResult (n : ℕ) (params : NumberTheory.Factorization.PollardRho.P
         (certificate_n_eq_input_of_findSquareCertTree hcertificate ▸
           prime_of_findSquareCertificateFromBudgetTree hcertificate)
     | none =>
-      match hfactor : NumberTheory.Factorization.PollardRho.findFactor n params factorFuel with
+      match hfactor : NumberTheory.PollardRho.findFactor n params factorFuel with
       | some _factor =>
-        .composite
-          (not_prime_of_proper_factor
-            (NumberTheory.Factorization.PollardRho.findFactor_sound hfactor))
+        .composite (not_prime_of_proper_factor (NumberTheory.PollardRho.findFactor_sound hfactor))
       | none => .unknown
   else .invalidInput (Nat.not_lt.mp hinput)
 
 /-- If the bounded certificate search succeeds, the result entry returns its proved prime branch.
 This exposes the constructive success branch independently of the later rho fallback. -/
-theorem boundedBLSResult_prime_case {n : ℕ} (params : NumberTheory.Factorization.PollardRho.Params)
-    (tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
+theorem boundedBLSResult_prime_case {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (tree : NumberTheory.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
     {certificate : SquareCertificate} (hinput : 1 < n)
     (hcert : findSquareCertificateFromBudgetTree n params tree bases = some certificate) :
     boundedBLSResult n params tree bases factorFuel =
@@ -1517,9 +1484,8 @@ theorem boundedBLSResult_prime_case {n : ℕ} (params : NumberTheory.Factorizati
 /-- A successful result entry exposes both its proved prime branch and the corresponding
 branch-sensitive cube criterion for the exact certificate found by the same budget-tree search. -/
 theorem boundedBLSResult_prime_case_with_cubeCriterion {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params)
-    (tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
-    {certificate : SquareCertificate} (hinput : 1 < n)
+    (params : NumberTheory.PollardRho.Params) (tree : NumberTheory.PollardRho.RhoBudgetTree)
+    (bases : List ℕ) (factorFuel : ℕ) {certificate : SquareCertificate} (hinput : 1 < n)
     (hcert : findSquareCertificateFromBudgetTree n params tree bases = some certificate) :
     boundedBLSResult n params tree bases factorFuel =
         .prime
@@ -1538,16 +1504,13 @@ theorem boundedBLSResult_prime_case_with_cubeCriterion {n : ℕ}
 
 /-- If certificate search fails but the bounded rho search finds a proper factor, the result entry
 returns its proved composite branch. Failure of the certificate search alone is not a rejection. -/
-theorem boundedBLSResult_composite_case {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params)
-    (tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
+theorem boundedBLSResult_composite_case {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (tree : NumberTheory.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
     (hinput : 1 < n) (hcertificate : findSquareCertificateFromBudgetTree n params tree bases = none)
-    {factor : ℕ}
-    (hfactor : NumberTheory.Factorization.PollardRho.findFactor n params factorFuel = some factor) :
+    {factor : ℕ} (hfactor : NumberTheory.PollardRho.findFactor n params factorFuel = some factor) :
     boundedBLSResult n params tree bases factorFuel =
       .composite
-        (not_prime_of_proper_factor
-          (NumberTheory.Factorization.PollardRho.findFactor_sound hfactor)) := by
+        (not_prime_of_proper_factor (NumberTheory.PollardRho.findFactor_sound hfactor)) := by
   simp only [boundedBLSResult, dite_eq_left hinput]
   split
   · case h_1 found hfound =>
@@ -1566,11 +1529,10 @@ theorem boundedBLSResult_composite_case {n : ℕ}
 
 /-- If neither bounded search finds a certificate or a proper factor, the result is `unknown`.
 In particular, failure of both finite searches does not assert compositeness. -/
-theorem boundedBLSResult_unknown_case {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params)
-    (tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
+theorem boundedBLSResult_unknown_case {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (tree : NumberTheory.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
     (hinput : 1 < n) (hcertificate : findSquareCertificateFromBudgetTree n params tree bases = none)
-    (hfactor : NumberTheory.Factorization.PollardRho.findFactor n params factorFuel = none) :
+    (hfactor : NumberTheory.PollardRho.findFactor n params factorFuel = none) :
     boundedBLSResult n params tree bases factorFuel = .unknown := by
   simp only [boundedBLSResult, dite_eq_left hinput]
   split
@@ -1585,25 +1547,23 @@ theorem boundedBLSResult_unknown_case {n : ℕ}
       · case h_2 hnoneFactor => rfl
 
 /-- Inputs at most one are classified as out of domain before either bounded search is run. -/
-theorem boundedBLSResult_invalidInput_case (n : ℕ)
-    (params : NumberTheory.Factorization.PollardRho.Params)
-    (tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
+theorem boundedBLSResult_invalidInput_case (n : ℕ) (params : NumberTheory.PollardRho.Params)
+    (tree : NumberTheory.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
     (hinput : n ≤ 1) : boundedBLSResult n params tree bases factorFuel = .invalidInput hinput := by
   have hnot : ¬1 < n := Nat.not_lt_of_le hinput
   simp only [boundedBLSResult, dite_eq_right hnot]
 
 /-- The budgeted BLS entry point always returns a result whose attached proposition is proved. -/
-theorem boundedBLSResult_sound (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params)
-    (tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ) :
+theorem boundedBLSResult_sound (n : ℕ) (params : NumberTheory.PollardRho.Params)
+    (tree : NumberTheory.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ) :
     (boundedBLSResult n params tree bases factorFuel).sound :=
   BLSResult.sound_proof (boundedBLSResult n params tree bases factorFuel)
 
 /-- For an input above one, the budget-tree BLS result has a prime branch exactly
 when its square-certificate search finds a verified certificate. The rho fallback
 cannot create a prime branch. -/
-theorem boundedBLSResult_prime_iff_certificate {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params)
-    (tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
+theorem boundedBLSResult_prime_iff_certificate {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (tree : NumberTheory.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
     (hinput : 1 < n) :
     (∃ hprime : Nat.Prime n, boundedBLSResult n params tree bases factorFuel = .prime hprime) ↔
       ∃ certificate,
@@ -1613,7 +1573,7 @@ theorem boundedBLSResult_prime_iff_certificate {n : ℕ}
     cases hcert : findSquareCertificateFromBudgetTree n params tree bases with
     | some certificate => exact ⟨certificate, rfl⟩
     | none =>
-      cases hfactor : NumberTheory.Factorization.PollardRho.findFactor n params factorFuel with
+      cases hfactor : NumberTheory.PollardRho.findFactor n params factorFuel with
       | some
         factor =>
         have hcomp :=
@@ -1627,12 +1587,12 @@ theorem boundedBLSResult_prime_iff_certificate {n : ℕ}
 
 /-- Above one, the budget-tree BLS result is unknown precisely when both the
 square-certificate search and the subsequent rho factor search fail. -/
-theorem boundedBLSResult_unknown_iff {n : ℕ} (params : NumberTheory.Factorization.PollardRho.Params)
-    (tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
+theorem boundedBLSResult_unknown_iff {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (tree : NumberTheory.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
     (hinput : 1 < n) :
     boundedBLSResult n params tree bases factorFuel = .unknown ↔
       findSquareCertificateFromBudgetTree n params tree bases = none ∧
-        NumberTheory.Factorization.PollardRho.findFactor n params factorFuel = none := by
+        NumberTheory.PollardRho.findFactor n params factorFuel = none := by
   constructor
   · intro hresult
     cases hcert : findSquareCertificateFromBudgetTree n params tree bases with
@@ -1642,7 +1602,7 @@ theorem boundedBLSResult_unknown_iff {n : ℕ} (params : NumberTheory.Factorizat
       cases hprime.symm.trans hresult
     | none =>
       refine ⟨rfl, ?_⟩
-      cases hfactor : NumberTheory.Factorization.PollardRho.findFactor n params factorFuel with
+      cases hfactor : NumberTheory.PollardRho.findFactor n params factorFuel with
       | some
         factor =>
         have hcomp :=
@@ -1654,14 +1614,12 @@ theorem boundedBLSResult_unknown_iff {n : ℕ} (params : NumberTheory.Factorizat
 
 /-- Above one, the budget-tree BLS result carries a compositeness proof
 precisely when certificate search fails and rho finds a proper factor. -/
-theorem boundedBLSResult_composite_iff {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params)
-    (tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
+theorem boundedBLSResult_composite_iff {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (tree : NumberTheory.PollardRho.RhoBudgetTree) (bases : List ℕ) (factorFuel : ℕ)
     (hinput : 1 < n) :
     (∃ hnot : ¬Nat.Prime n, boundedBLSResult n params tree bases factorFuel = .composite hnot) ↔
       findSquareCertificateFromBudgetTree n params tree bases = none ∧
-        ∃ factor,
-          NumberTheory.Factorization.PollardRho.findFactor n params factorFuel = some factor := by
+        ∃ factor, NumberTheory.PollardRho.findFactor n params factorFuel = some factor := by
   constructor
   · rintro ⟨hnot, hresult⟩
     cases hcert : findSquareCertificateFromBudgetTree n params tree bases with
@@ -1671,7 +1629,7 @@ theorem boundedBLSResult_composite_iff {n : ℕ}
       cases hprime.symm.trans hresult
     | none =>
       refine ⟨rfl, ?_⟩
-      cases hfactor : NumberTheory.Factorization.PollardRho.findFactor n params factorFuel with
+      cases hfactor : NumberTheory.PollardRho.findFactor n params factorFuel with
       | some factor => exact ⟨factor, rfl⟩
       | none =>
         have hunk := boundedBLSResult_unknown_case params tree bases factorFuel hinput hcert hfactor
@@ -1682,17 +1640,16 @@ theorem boundedBLSResult_composite_iff {n : ℕ}
 /-- The integer-budget BLS constructor returns only certificates accepted by the square verifier.
 -/
 theorem prime_of_findSquareCertificateFromRoundBudget {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {maxDepth roundBudget : ℕ}
-    {bases : List ℕ} {certificate : SquareCertificate}
+    {params : NumberTheory.PollardRho.Params} {maxDepth roundBudget : ℕ} {bases : List ℕ}
+    {certificate : SquareCertificate}
     (h :
       findSquareCertificateFromRoundBudget n params maxDepth roundBudget bases = some certificate) :
     Nat.Prime certificate.n := by exact prime_of_findSquareCertificateFromBudgetTree h
 
 /-- The practical global-round-budget constructor inherits the branch-sensitive cube-root
 characterization of every certificate it returns. -/
-theorem prime_iff_cubeCriterion_rounds_certificate {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {maxDepth roundBudget : ℕ}
-    {bases : List ℕ} {certificate : SquareCertificate}
+theorem prime_iff_cubeCriterion_rounds_certificate {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {maxDepth roundBudget : ℕ} {bases : List ℕ} {certificate : SquareCertificate}
     (h :
       findSquareCertificateFromRoundBudget n params maxDepth roundBudget bases = some certificate) :
     Nat.Prime certificate.n ↔
@@ -1708,9 +1665,8 @@ theorem prime_iff_cubeCriterion_rounds_certificate {n : ℕ}
 list for each factor key make the verified constructor succeed. Supply success is an explicit
 premise; the proof collects witnesses and invokes the factor and witness checker specifications. -/
 theorem exists_findSquareCertTree_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
-    {params : NumberTheory.Factorization.PollardRho.Params}
-    {tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree} {bases : List ℕ}
-    {data : PartialFactorizationData}
+    {params : NumberTheory.PollardRho.Params} {tree : NumberTheory.PollardRho.RhoBudgetTree}
+    {bases : List ℕ} {data : PartialFactorizationData}
     (hdata : retainingPartialFactorizationOfNMinusOneByTree n params tree = some data)
     (hbound : n < factorProduct data.factors ^ 2)
     (hcoverage : ∀ qe, qe ∈ data.factors → ∃ a, a ∈ bases ∧ IsBLSWitness n qe.1 a) :
@@ -1739,9 +1695,8 @@ theorem exists_findSquareCertTree_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
 the proof-carrying prime branch of the budget-tree BLS result. The fallback
 factor-search fuel can be arbitrary because the certificate branch succeeds. -/
 theorem exists_boundedBLSResult_prime_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
-    {params : NumberTheory.Factorization.PollardRho.Params}
-    {tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree} {bases : List ℕ}
-    {data : PartialFactorizationData}
+    {params : NumberTheory.PollardRho.Params} {tree : NumberTheory.PollardRho.RhoBudgetTree}
+    {bases : List ℕ} {data : PartialFactorizationData}
     (hdata : retainingPartialFactorizationOfNMinusOneByTree n params tree = some data)
     (hbound : n < factorProduct data.factors ^ 2)
     (hcoverage : ∀ qe, qe ∈ data.factors → ∃ a, a ∈ bases ∧ IsBLSWitness n qe.1 a)
@@ -1754,11 +1709,11 @@ theorem exists_boundedBLSResult_prime_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
 /-- A successful balanced supply, square-root bound, and witness coverage guarantee that the
 global-round-budget BLS constructor returns a verified certificate. -/
 theorem exists_findSquareCertRounds_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
-    {params : NumberTheory.Factorization.PollardRho.Params} {maxDepth roundBudget : ℕ}
-    {bases : List ℕ} {data : PartialFactorizationData}
+    {params : NumberTheory.PollardRho.Params} {maxDepth roundBudget : ℕ} {bases : List ℕ}
+    {data : PartialFactorizationData}
     (hdata :
       retainingPartialFactorizationOfNMinusOneByTree n params
-          (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) =
+          (NumberTheory.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) =
         some data)
     (hbound : n < factorProduct data.factors ^ 2)
     (hcoverage : ∀ qe, qe ∈ data.factors → ∃ a, a ∈ bases ∧ IsBLSWitness n qe.1 a) :
@@ -1770,11 +1725,11 @@ theorem exists_findSquareCertRounds_of_coverage {n : ℕ} (hn5 : 5 ≤ n)
 /-- Coverage for the balanced rho-budget search yields a certificate together with its complete
 branch-sensitive cube-root primality criterion. -/
 theorem exists_findSquareCertRounds_with_cube_criterion {n : ℕ} (hn5 : 5 ≤ n)
-    {params : NumberTheory.Factorization.PollardRho.Params} {maxDepth roundBudget : ℕ}
-    {bases : List ℕ} {data : PartialFactorizationData}
+    {params : NumberTheory.PollardRho.Params} {maxDepth roundBudget : ℕ} {bases : List ℕ}
+    {data : PartialFactorizationData}
     (hdata :
       retainingPartialFactorizationOfNMinusOneByTree n params
-          (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) =
+          (NumberTheory.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) =
         some data)
     (hbound : n < factorProduct data.factors ^ 2)
     (hcoverage : ∀ qe, qe ∈ data.factors → ∃ a, a ∈ bases ∧ IsBLSWitness n qe.1 a) :
@@ -1794,11 +1749,11 @@ theorem exists_findSquareCertRounds_with_cube_criterion {n : ℕ} (hn5 : 5 ≤ n
 /-- The round-budget Coverage interface characterizes the input `n` itself, since every
 certificate returned by the constructor embeds that same input. -/
 theorem exists_squareCertRounds_input_cubeCriterion {n : ℕ} (hn5 : 5 ≤ n)
-    {params : NumberTheory.Factorization.PollardRho.Params} {maxDepth roundBudget : ℕ}
-    {bases : List ℕ} {data : PartialFactorizationData}
+    {params : NumberTheory.PollardRho.Params} {maxDepth roundBudget : ℕ} {bases : List ℕ}
+    {data : PartialFactorizationData}
     (hdata :
       retainingPartialFactorizationOfNMinusOneByTree n params
-          (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) =
+          (NumberTheory.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) =
         some data)
     (hbound : n < factorProduct data.factors ^ 2)
     (hcoverage : ∀ qe, qe ∈ data.factors → ∃ a, a ∈ bases ∧ IsBLSWitness n qe.1 a) :
@@ -1837,40 +1792,35 @@ theorem exists_squareCertRounds_input_cubeCriterion {n : ℕ} (hn5 : 5 ≤ n)
 
 /-- Run the proof-carrying BLS result entry with a balanced rho budget tree.
 The global round budget is distributed by
-    `NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree`; the separate
+    `NumberTheory.PollardRho.balancedRhoBudgetTree`; the separate
 factor fuel applies only to the fallback search after certificate failure. -/
-def boundedBLSResultFromRoundBudget (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params)
+def boundedBLSResultFromRoundBudget (n : ℕ) (params : NumberTheory.PollardRho.Params)
     (maxDepth roundBudget : ℕ) (bases : List ℕ) (factorFuel : ℕ) : BLSResult n :=
-  boundedBLSResult n params
-    (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) bases
-    factorFuel
+  boundedBLSResult n params (NumberTheory.PollardRho.balancedRhoBudgetTree maxDepth roundBudget)
+    bases factorFuel
 
 /-- Inputs at most one are rejected before the balanced round-budget search. -/
 theorem boundedBLSResultFromRoundBudget_invalidInput (n : ℕ)
-    (params : NumberTheory.Factorization.PollardRho.Params) (maxDepth roundBudget : ℕ)
-    (bases : List ℕ) (factorFuel : ℕ) (hinput : n ≤ 1) :
+    (params : NumberTheory.PollardRho.Params) (maxDepth roundBudget : ℕ) (bases : List ℕ)
+    (factorFuel : ℕ) (hinput : n ≤ 1) :
     boundedBLSResultFromRoundBudget n params maxDepth roundBudget bases factorFuel =
       .invalidInput hinput := by
   exact
     boundedBLSResult_invalidInput_case n params
-      (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) bases
-      factorFuel hinput
+      (NumberTheory.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) bases factorFuel hinput
 
 /-- Every balanced round-budget result carries a proof of its reported branch. -/
-theorem boundedBLSResultFromRoundBudget_sound (n : ℕ)
-    (params : NumberTheory.Factorization.PollardRho.Params) (maxDepth roundBudget : ℕ)
-    (bases : List ℕ) (factorFuel : ℕ) :
+theorem boundedBLSResultFromRoundBudget_sound (n : ℕ) (params : NumberTheory.PollardRho.Params)
+    (maxDepth roundBudget : ℕ) (bases : List ℕ) (factorFuel : ℕ) :
     (boundedBLSResultFromRoundBudget n params maxDepth roundBudget bases factorFuel).sound := by
   exact
     boundedBLSResult_sound n params
-      (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) bases
-      factorFuel
+      (NumberTheory.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) bases factorFuel
 
 /-- The balanced-round-budget result has a prime branch exactly when its
 square-certificate constructor finds a verified certificate. -/
-theorem boundedRounds_prime_iff_certificate {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (maxDepth roundBudget : ℕ)
-    (bases : List ℕ) (factorFuel : ℕ) (hinput : 1 < n) :
+theorem boundedRounds_prime_iff_certificate {n : ℕ} (params : NumberTheory.PollardRho.Params)
+    (maxDepth roundBudget : ℕ) (bases : List ℕ) (factorFuel : ℕ) (hinput : 1 < n) :
     (∃ hprime : Nat.Prime n,
         boundedBLSResultFromRoundBudget n params maxDepth roundBudget bases factorFuel =
           .prime hprime) ↔
@@ -1879,47 +1829,43 @@ theorem boundedRounds_prime_iff_certificate {n : ℕ}
           some certificate := by
   exact
     boundedBLSResult_prime_iff_certificate params
-      (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) bases
-      factorFuel hinput
+      (NumberTheory.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) bases factorFuel hinput
 
 /-- The balanced-round-budget result is unknown exactly when both bounded
 certificate search and fallback rho factor search return `none`. -/
 theorem boundedBLSResultFromRoundBudget_unknown_iff {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (maxDepth roundBudget : ℕ)
-    (bases : List ℕ) (factorFuel : ℕ) (hinput : 1 < n) :
+    (params : NumberTheory.PollardRho.Params) (maxDepth roundBudget : ℕ) (bases : List ℕ)
+    (factorFuel : ℕ) (hinput : 1 < n) :
     boundedBLSResultFromRoundBudget n params maxDepth roundBudget bases factorFuel = .unknown ↔
       findSquareCertificateFromRoundBudget n params maxDepth roundBudget bases = none ∧
-        NumberTheory.Factorization.PollardRho.findFactor n params factorFuel = none := by
+        NumberTheory.PollardRho.findFactor n params factorFuel = none := by
   exact
     boundedBLSResult_unknown_iff params
-      (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) bases
-      factorFuel hinput
+      (NumberTheory.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) bases factorFuel hinput
 
 /-- The balanced-round-budget result is composite exactly when certificate
 search fails and fallback rho search finds a proper factor. -/
 theorem boundedBLSResultFromRoundBudget_composite_iff {n : ℕ}
-    (params : NumberTheory.Factorization.PollardRho.Params) (maxDepth roundBudget : ℕ)
-    (bases : List ℕ) (factorFuel : ℕ) (hinput : 1 < n) :
+    (params : NumberTheory.PollardRho.Params) (maxDepth roundBudget : ℕ) (bases : List ℕ)
+    (factorFuel : ℕ) (hinput : 1 < n) :
     (∃ hnot : ¬Nat.Prime n,
         boundedBLSResultFromRoundBudget n params maxDepth roundBudget bases factorFuel =
           .composite hnot) ↔
       findSquareCertificateFromRoundBudget n params maxDepth roundBudget bases = none ∧
-        ∃ factor,
-          NumberTheory.Factorization.PollardRho.findFactor n params factorFuel = some factor := by
+        ∃ factor, NumberTheory.PollardRho.findFactor n params factorFuel = some factor := by
   exact
     boundedBLSResult_composite_iff params
-      (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) bases
-      factorFuel hinput
+      (NumberTheory.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) bases factorFuel hinput
 
 /-- Retained factor supply, the square bound, and finite witness coverage make
 the balanced-round-budget result return its proof-carrying prime branch,
 independently of the fallback rho fuel. -/
 theorem exists_boundedBLS_prime_of_roundBudget_coverage {n : ℕ} (hn5 : 5 ≤ n)
-    {params : NumberTheory.Factorization.PollardRho.Params} {maxDepth roundBudget : ℕ}
-    {bases : List ℕ} {data : PartialFactorizationData}
+    {params : NumberTheory.PollardRho.Params} {maxDepth roundBudget : ℕ} {bases : List ℕ}
+    {data : PartialFactorizationData}
     (hdata :
       retainingPartialFactorizationOfNMinusOneByTree n params
-          (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) =
+          (NumberTheory.PollardRho.balancedRhoBudgetTree maxDepth roundBudget) =
         some data)
     (hbound : n < factorProduct data.factors ^ 2)
     (hcoverage : ∀ qe, qe ∈ data.factors → ∃ a, a ∈ bases ∧ IsBLSWitness n qe.1 a)

@@ -7,10 +7,10 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTest.FactorizationPolicy
-public import PseudoPrime.NumberTheory.Factorization.PollardRho.FactorSupply
+public import PseudoPrime.NumberTheory.PollardRho.FactorSupply
 public import PseudoPrime.NumberTheory.Factorization.PrimePowers
 public import PseudoPrime.PrimeTest.BLS.Basic
-public import PseudoPrime.NumberTheory.Factorization.PollardRho.Basic
+public import PseudoPrime.NumberTheory.PollardRho.Basic
 
 /-!
 # Pollard rho factor hints for BLS
@@ -24,23 +24,21 @@ divisor can be composite; BLS certificate construction must separately factor an
 namespace PseudoPrime.PrimeTest.BLS
 
 /-- Find a bounded nontrivial divisor of `n - 1` and return it with its complementary cofactor. -/
-def findNMinusOneFactor (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) :
+def findNMinusOneFactor (n : ℕ) (params : NumberTheory.PollardRho.Params) (fuel : ℕ) :
     Option (ℕ × ℕ) :=
-  (PseudoPrime.NumberTheory.Factorization.PollardRho.findFactor (n - 1) params fuel).map
+  (PseudoPrime.NumberTheory.PollardRho.findFactor (n - 1) params fuel).map
     (fun d => (d, (n - 1) / d))
 
 /-- A rho factor hint is a proper two-part decomposition of `n - 1`; neither part is claimed prime.
 The `none` case means that this one bounded rho schedule did not find a split. -/
-theorem findNMinusOneFactor_sound {n d r : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ}
+theorem findNMinusOneFactor_sound {n d r : ℕ} {params : NumberTheory.PollardRho.Params} {fuel : ℕ}
     (h : findNMinusOneFactor n params fuel = some (d, r)) : 1 < d ∧ 1 < r ∧ d * r = n - 1 := by
   unfold findNMinusOneFactor at h
-  cases hfind :
-    PseudoPrime.NumberTheory.Factorization.PollardRho.findFactor (n - 1) params fuel with
+  cases hfind : PseudoPrime.NumberTheory.PollardRho.findFactor (n - 1) params fuel with
   | none => simp only [hfind, Option.map_none, reduceCtorEq] at h
   | some factor =>
     simp only [hfind, Option.map_some] at h
-    have hp := PseudoPrime.NumberTheory.Factorization.PollardRho.findFactor_sound hfind
+    have hp := PseudoPrime.NumberTheory.PollardRho.findFactor_sound hfind
     change 1 < factor ∧ factor < n - 1 ∧ factor ∣ n - 1 at hp
     have heq : (factor, (n - 1) / factor) = (d, r) := Option.some.inj h
     rcases Prod.mk.inj heq with ⟨rfl, rfl⟩
@@ -59,17 +57,16 @@ theorem findNMinusOneFactor_sound {n d r : ℕ}
 /-- Turn a rho split into BLS partial factorization data when it already splits into
 two distinct primes. Composite split parts are left unclassified and yield `none`.
 The construction does not assert that the square-root bound holds. -/
-def partialFactorizationOfPrimeSplit (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params)
-    (fuel : ℕ) : Option PartialFactorizationData :=
+def partialFactorizationOfPrimeSplit (n : ℕ) (params : NumberTheory.PollardRho.Params) (fuel : ℕ) :
+    Option PartialFactorizationData :=
   match findNMinusOneFactor n params fuel with
   | none => none
   | some (d, r) => if Nat.Prime d ∧ Nat.Prime r ∧ d ≠ r then some ⟨[(d, 1), (r, 1)], 1⟩ else none
 
 /-- A prime split accepted by `partialFactorizationOfPrimeSplit` gives valid BLS factor data.
 This supplies a consumer for rho's factor hint without trusting a potentially composite factor. -/
-theorem partialFactorizationOfPrimeSplit_sound {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ}
-    {data : PartialFactorizationData}
+theorem partialFactorizationOfPrimeSplit_sound {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {fuel : ℕ} {data : PartialFactorizationData}
     (h : partialFactorizationOfPrimeSplit n params fuel = some data) :
     ValidPartialFactorization n data := by
   unfold partialFactorizationOfPrimeSplit at h
@@ -111,47 +108,44 @@ theorem partialFactorizationOfPrimeSplit_sound {n : ℕ}
 prime list or `none` if a required split fails. At depth `fuel + 1`, the current node receives
 `fuel + 1` rho rounds and each child receives depth `fuel`; this is not a global round budget.
 Prime inputs are accepted even at depth zero. The list supplies complete BLS factor data. -/
-abbrev primeFactorListFuel (params : NumberTheory.Factorization.PollardRho.Params) :
-    ℕ → ℕ → Option (List ℕ) :=
-  NumberTheory.Factorization.PollardRho.primeFactorListFuel exactPrimeLeafPolicy params
+abbrev primeFactorListFuel (params : NumberTheory.PollardRho.Params) : ℕ → ℕ → Option (List ℕ) :=
+  NumberTheory.PollardRho.primeFactorListFuel exactPrimeLeafPolicy params
 
 /-- On an even composite input above two, positive split depth factors by the immediate factor two
 branch. This exposes the exact recursive result without unfolding any rho trajectory. -/
-theorem primeFactorListFuel_even_eq_split {params : NumberTheory.Factorization.PollardRho.Params}
-    {fuel n : ℕ} (hn : 2 < n) (hprime : ¬Nat.Prime n) (heven : n % 2 = 0) :
+theorem primeFactorListFuel_even_eq_split {params : NumberTheory.PollardRho.Params} {fuel n : ℕ}
+    (hn : 2 < n) (hprime : ¬Nat.Prime n) (heven : n % 2 = 0) :
     primeFactorListFuel params (fuel + 1) n =
       (match primeFactorListFuel params fuel 2, primeFactorListFuel params fuel (n / 2) with
       | some left, some right => some (left ++ right)
       | _, _ => none) := by
-  exact NumberTheory.Factorization.PollardRho.primeFactorListFuel_even_eq_split hn hprime heven
+  exact NumberTheory.PollardRho.primeFactorListFuel_even_eq_split hn hprime heven
 
 /-- At zero split depth, success is exactly the prime input and its singleton factor list. -/
-theorem primeFactorListFuel_zero_iff {params : NumberTheory.Factorization.PollardRho.Params} {n : ℕ}
+theorem primeFactorListFuel_zero_iff {params : NumberTheory.PollardRho.Params} {n : ℕ}
     {factors : List ℕ} :
     primeFactorListFuel params 0 n = some factors ↔ Nat.Prime n ∧ factors = [n] := by
-  exact NumberTheory.Factorization.PollardRho.primeFactorListFuel_zero_iff
+  exact NumberTheory.PollardRho.primeFactorListFuel_zero_iff
 
 /-- A prime input is returned immediately at every split-depth bound. -/
-theorem primeFactorListFuel_of_prime {params : NumberTheory.Factorization.PollardRho.Params}
-    {fuel n : ℕ} (hn : Nat.Prime n) : primeFactorListFuel params fuel n = some [n] := by
-  exact NumberTheory.Factorization.PollardRho.primeFactorListFuel_of_accepts hn
+theorem primeFactorListFuel_of_prime {params : NumberTheory.PollardRho.Params} {fuel n : ℕ}
+    (hn : Nat.Prime n) : primeFactorListFuel params fuel n = some [n] := by
+  exact NumberTheory.PollardRho.primeFactorListFuel_of_accepts hn
 
 /-- A successful recursive rho factorization consists of primes whose product is the input. -/
-theorem primeFactorListFuel_sound {params : NumberTheory.Factorization.PollardRho.Params}
-    {fuel n : ℕ} {factors : List ℕ} (hn : 1 < n)
-    (h : primeFactorListFuel params fuel n = some factors) :
+theorem primeFactorListFuel_sound {params : NumberTheory.PollardRho.Params} {fuel n : ℕ}
+    {factors : List ℕ} (hn : 1 < n) (h : primeFactorListFuel params fuel n = some factors) :
     (∀ p, p ∈ factors → Nat.Prime p) ∧ factors.prod = n := by
-  exact NumberTheory.Factorization.PollardRho.primeFactorListFuel_sound hn h
+  exact NumberTheory.PollardRho.primeFactorListFuel_sound hn h
 
 /-- Apply recursive prime-leaf supply to `n - 1`, the integer factored by BLS. -/
-def nMinusOnePrimeFactors (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params)
-    (fuel : ℕ) : Option (List ℕ) :=
+def nMinusOnePrimeFactors (n : ℕ) (params : NumberTheory.PollardRho.Params) (fuel : ℕ) :
+    Option (List ℕ) :=
   primeFactorListFuel params fuel (n - 1)
 
 /-- Every returned `n - 1` factor is prime and the returned list multiplies to `n - 1`. -/
-theorem nMinusOnePrimeFactors_sound {n : ℕ} {params : NumberTheory.Factorization.PollardRho.Params}
-    {fuel : ℕ} {factors : List ℕ} (hn : 2 < n)
-    (h : nMinusOnePrimeFactors n params fuel = some factors) :
+theorem nMinusOnePrimeFactors_sound {n : ℕ} {params : NumberTheory.PollardRho.Params} {fuel : ℕ}
+    {factors : List ℕ} (hn : 2 < n) (h : nMinusOnePrimeFactors n params fuel = some factors) :
     (∀ p, p ∈ factors → Nat.Prime p) ∧ factors.prod = n - 1 := by
   apply primeFactorListFuel_sound (Nat.lt_sub_iff_add_lt.mpr hn) h
 
@@ -228,16 +222,15 @@ theorem exists_valid_partial_factorization_of_nMinusOne {n : ℕ} (hn : 2 < n) :
 
 /-- Convert a complete prime factor list of `n - 1` to BLS partial data, combining repetitions
 into prime exponents. The `none` case is exactly failure of the bounded recursive factor search. -/
-def partialFactorizationOfNMinusOne (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params)
-    (fuel : ℕ) : Option PartialFactorizationData :=
+def partialFactorizationOfNMinusOne (n : ℕ) (params : NumberTheory.PollardRho.Params) (fuel : ℕ) :
+    Option PartialFactorizationData :=
   match nMinusOnePrimeFactors n params fuel with
   | none => none
   | some factors => some ⟨NumberTheory.Factorization.aggregatePrimeFactorList factors, 1⟩
 
 /-- Successful complete factor supply produces valid BLS partial factorization data. -/
-theorem partialFactorizationOfNMinusOne_sound {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ}
-    {data : PartialFactorizationData} (hn : 2 < n)
+theorem partialFactorizationOfNMinusOne_sound {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {fuel : ℕ} {data : PartialFactorizationData} (hn : 2 < n)
     (h : partialFactorizationOfNMinusOne n params fuel = some data) :
     ValidPartialFactorization n data := by
   unfold partialFactorizationOfNMinusOne at h
@@ -279,9 +272,8 @@ theorem partialFactorizationOfNMinusOne_sound {n : ℕ}
 
 /-- Successful BLS factor supply here is complete: its prime-power product is exactly `n - 1`. -/
 theorem partialFactorizationOfNMinusOne_fullProduct {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ}
-    {data : PartialFactorizationData} (hn : 2 < n)
-    (h : partialFactorizationOfNMinusOne n params fuel = some data) :
+    {params : NumberTheory.PollardRho.Params} {fuel : ℕ} {data : PartialFactorizationData}
+    (hn : 2 < n) (h : partialFactorizationOfNMinusOne n params fuel = some data) :
     factorProduct data.factors = n - 1 := by
   unfold partialFactorizationOfNMinusOne at h
   cases hfactor : nMinusOnePrimeFactors n params fuel with
@@ -410,16 +402,16 @@ theorem findBLSWitnesses_range_isSome {n : ℕ} (hn : Nat.Prime n) (hn5 : 5 ≤ 
 
 /-- Attempt a complete bounded BLS certificate search from rho-supplied factors and bases.
 It returns `none` if factorization or any individual witness search exhausts its bound. -/
-def findSquareCertificate (n : ℕ) (params : NumberTheory.Factorization.PollardRho.Params)
-    (factorFuel : ℕ) (bases : List ℕ) : Option SquareCertificate := do
+def findSquareCertificate (n : ℕ) (params : NumberTheory.PollardRho.Params) (factorFuel : ℕ)
+    (bases : List ℕ) : Option SquareCertificate := do
   let data ← partialFactorizationOfNMinusOne n params factorFuel
   let witnesses ← findBLSWitnesses n data.factors bases
   pure ⟨n, data, witnesses⟩
 
 /-- A bounded square-certificate search succeeds exactly when factor supply succeeds and every
 factor key has a valid witness among the supplied bases. -/
-theorem findSquareCertificate_isSome_iff {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ} {bases : List ℕ} :
+theorem findSquareCertificate_isSome_iff {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {fuel : ℕ} {bases : List ℕ} :
     (findSquareCertificate n params fuel bases).isSome = true ↔
       ∃ data,
         partialFactorizationOfNMinusOne n params fuel = some data ∧
@@ -463,8 +455,7 @@ theorem findSquareCertificate_isSome_iff {n : ℕ}
 /-- On a prime input `n ≥ 5`, any successful `n - 1` factor supply can be completed by the
 exhaustive base list `List.range n` to a square-root BLS certificate. -/
 theorem exists_squareCertificate_of_factorSupply {n : ℕ} (hn : Nat.Prime n) (hn5 : 5 ≤ n)
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ)
-    {data : PartialFactorizationData}
+    (params : NumberTheory.PollardRho.Params) (fuel : ℕ) {data : PartialFactorizationData}
     (hdata : partialFactorizationOfNMinusOne n params fuel = some data) :
     ∃ certificate, findSquareCertificate n params fuel (List.range n) = some certificate := by
   have hn2 : 2 < n := Nat.lt_of_lt_of_le (by decide : 2 < 5) hn5
@@ -478,7 +469,7 @@ theorem exists_squareCertificate_of_factorSupply {n : ℕ} (hn : Nat.Prime n) (h
       hw]
 
 /-- Any bounded certificate search success carries valid factorization and witness data. -/
-theorem findSquareCertificate_sound {n : ℕ} {params : NumberTheory.Factorization.PollardRho.Params}
+theorem findSquareCertificate_sound {n : ℕ} {params : NumberTheory.PollardRho.Params}
     {factorFuel : ℕ} {bases : List ℕ} {certificate : SquareCertificate} (hn : 2 < n)
     (h : findSquareCertificate n params factorFuel bases = some certificate) :
     certificate.n = n ∧
@@ -510,9 +501,8 @@ theorem findSquareCertificate_sound {n : ℕ} {params : NumberTheory.Factorizati
 
 /-- A successful bounded search constructs a valid square-root BLS certificate and proves `n`
 prime, provided the input is in the certificate's accepted range. -/
-theorem prime_of_findSquareCertificate {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {factorFuel : ℕ} {bases : List ℕ}
-    {certificate : SquareCertificate} (hn5 : 5 ≤ n)
+theorem prime_of_findSquareCertificate {n : ℕ} {params : NumberTheory.PollardRho.Params}
+    {factorFuel : ℕ} {bases : List ℕ} {certificate : SquareCertificate} (hn5 : 5 ≤ n)
     (h : findSquareCertificate n params factorFuel bases = some certificate) : Nat.Prime n := by
   have hn2 : 2 < n := Nat.lt_of_lt_of_le (by decide : 2 < 5) hn5
   obtain ⟨hcn, hfull, hfactor, hwitnesses⟩ := findSquareCertificate_sound hn2 h

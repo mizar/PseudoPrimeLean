@@ -693,13 +693,13 @@ theorem unitProd_one_of_subgroup_cap {L m N : ℕ} [NeZero L] (H : Subgroup (ZMo
   obtain ⟨Q, hQ, hQcard⟩ := Finset.exists_subset_card_eq hlarge
   have hlen : subgroupProductCap m N ≤ Q.toList.length := by rw [Finset.length_toList, hQcard]
   obtain ⟨U, hU₀, hU, hsum⟩ :=
-    Combinatorics.Additive.FiniteAbelianZeroSum.exists_nonempty_labels_segment m N hm hmN hzero
-      hchars Q.toList (Finset.nodup_toList Q) (fun p => Additive.ofMul (f p)) hlen
+    Combinatorics.AbelianZeroSum.exists_nonempty_labels_segment m N hm hmN hzero hchars Q.toList
+      (Finset.nodup_toList Q) (fun p => Additive.ofMul (f p)) hlen
   have hUQ : U ⊆ Q := by
     intro p hp
     simpa only [Finset.toList_toFinset] using hU p hp
   have hUP := hUQ.trans hQ
-  have hprod := Combinatorics.Additive.FiniteAbelianZeroSum.prod_one_of_add_sum_zero U f hsum
+  have hprod := Combinatorics.AbelianZeroSum.prod_one_of_add_sum_zero U f hsum
   let g := (Units.coeHom (ZMod L)).comp H.subtype
   refine ⟨U, hUP, hU₀, (Finset.card_le_card hUQ).trans_eq hQcard, ?_⟩
   calc
@@ -779,7 +779,7 @@ theorem progression_unitProd_subgroup {L m N : ℕ} [NeZero L] (H : Subgroup (ZM
   by_contra hn
   have hU₁ : U.card = 1 := by
     have hp := Finset.card_pos.mpr hUn
-    omega
+    exact Nat.eq_of_le_of_lt_succ hp (Nat.lt_of_not_ge hn)
   obtain ⟨p, hp⟩ := Finset.card_eq_one.mp hU₁
   have hpU : p ∈ U := by
     rw [hp]; exact Finset.mem_singleton_self p
@@ -1287,7 +1287,7 @@ theorem exists_feasible_signature_class {ι : Type*} [DecidableEq ι] (P : Finse
   intro c hc
   have he := Finset.card_sdiff_add_card_inter (P.filter (fun p ↦ label p = c)) (F c)
   have hb := hn c hc
-  omega
+  exact he.symm.trans_le (Nat.add_le_add_right (Nat.le_pred_of_lt hb) _)
 
 /-- For a nonempty finite family of feasible classes with possibly different caps,
 one witness is bounded by every admissible cap-sized product in every class. -/

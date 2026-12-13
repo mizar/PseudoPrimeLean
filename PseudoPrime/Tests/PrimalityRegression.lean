@@ -17,8 +17,8 @@ public import PseudoPrime.PrimeTest.APRCL.CyclotomicRing
 public import PseudoPrime.PrimeTest.APRCL.JacobiSum
 public import PseudoPrime.PrimeTest.APRCL.PairCheck
 public import Mathlib.Tactic.NormNum
-public import PseudoPrime.PrimeTest.BLS.PrimalityRegression
-import all PseudoPrime.PrimeTest.BLS.PrimalityRegression
+public import PseudoPrime.Tests.PrimalityRegression.PrimalityRegression
+import all PseudoPrime.Tests.PrimalityRegression.BLSFactorSupply
 
 /-!
 # Factor-supply completeness boundaries
@@ -38,11 +38,11 @@ theorem rho_budget_tree_builds_prime_certificate :
       PrimeTest.BLS.findSquareCertificateFromRoundBudget 13 ⟨2, 1⟩ 2 9 (List.range 13) =
           some certificate ∧
         PrimeTest.BLS.partialPrimeFactorSupplyByTreeRounds ⟨2, 1⟩
-            (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree 2 9) 12 ≤
+            (NumberTheory.PollardRho.balancedRhoBudgetTree 2 9) 12 ≤
           9 := by
-  let tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree :=
+  let tree : NumberTheory.PollardRho.RhoBudgetTree :=
     .split 3 (.split 1 .leaf .leaf) (.split 1 .leaf .leaf)
-  have htree : NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree 2 9 = tree := by decide
+  have htree : NumberTheory.PollardRho.balancedRhoBudgetTree 2 9 = tree := by decide
   let data : PrimeTest.BLS.PartialFactorizationData := ⟨[(2, 2), (3, 1)], 1⟩
   have h12 : ¬Nat.Prime 12 := by decide
   have h2 : Nat.Prime 2 := by decide
@@ -51,12 +51,11 @@ theorem rho_budget_tree_builds_prime_certificate :
   have heven12 : 12 % 2 = 0 := by decide
   have heven6 : 6 % 2 = 0 := by decide
   have hsupply : PrimeTest.BLS.partialPrimeFactorSupplyByTree ⟨2, 1⟩ tree 12 = ⟨[2, 2, 3], 1⟩ := by
-    rw [PrimeTest.BLS.partialPrimeFactorSupplyByTree_even_split ⟨2, 1⟩ 2 _ _ (by decide) h12
-        heven12]
-    rw [PrimeTest.BLS.partialPrimeFactorSupplyByTree_of_prime ⟨2, 1⟩ _ h2]
-    rw [PrimeTest.BLS.partialPrimeFactorSupplyByTree_even_split ⟨2, 1⟩ 0 _ _ (by decide) h6 heven6]
-    rw [PrimeTest.BLS.partialPrimeFactorSupplyByTree_of_prime ⟨2, 1⟩ _ h2]
-    rw [PrimeTest.BLS.partialPrimeFactorSupplyByTree_of_prime ⟨2, 1⟩ _ h3]
+    rw [partialPrimeFactorSupplyByTree_even_split ⟨2, 1⟩ 2 _ _ (by decide) h12 heven12]
+    rw [partialPrimeFactorSupplyByTree_of_prime ⟨2, 1⟩ _ h2]
+    rw [partialPrimeFactorSupplyByTree_even_split ⟨2, 1⟩ 0 _ _ (by decide) h6 heven6]
+    rw [partialPrimeFactorSupplyByTree_of_prime ⟨2, 1⟩ _ h2]
+    rw [partialPrimeFactorSupplyByTree_of_prime ⟨2, 1⟩ _ h3]
     rfl
   have hdata :
     PrimeTest.BLS.retainingPartialFactorizationOfNMinusOneByTree 13 ⟨2, 1⟩ tree = some data := by
@@ -80,9 +79,7 @@ theorem rho_budget_tree_builds_prime_certificate :
     exact hcertificate
   · have hrounds := PrimeTest.BLS.partialFactorSupply_rounds_le_fuel ⟨2, 1⟩ tree 12
     rw [← htree] at hrounds
-    exact
-      Nat.le_trans hrounds
-        (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree_totalFuel_le 2 9)
+    exact Nat.le_trans hrounds (NumberTheory.PollardRho.balancedRhoBudgetTree_totalFuel_le 2 9)
 
 /-- The certificate found by the covered budget-tree example makes the proof-carrying bounded
 BLS entry return its prime branch for the original input 13. -/
@@ -92,7 +89,7 @@ theorem rho_budget_tree_bls_result_prime_branch :
         PrimeTest.BLS.findSquareCertificateFromRoundBudget 13 ⟨2, 1⟩ 2 9 (List.range 13) =
             some certificate ∧
           PrimeTest.BLS.boundedBLSResult 13 ⟨2, 1⟩
-              (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree 2 9) (List.range 13) 0 =
+              (NumberTheory.PollardRho.balancedRhoBudgetTree 2 9) (List.range 13) 0 =
             .prime hp := by
   obtain ⟨certificate, hcertificate, _⟩ := rho_budget_tree_builds_prime_certificate
   have hp13 : Nat.Prime 13 := by decide
@@ -100,8 +97,7 @@ theorem rho_budget_tree_bls_result_prime_branch :
   refine ⟨certificate, hp13, hcertificate, ?_⟩
   exact
     PrimeTest.BLS.boundedBLSResult_prime_case ⟨2, 1⟩
-      (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree 2 9) (List.range 13) 0 hinput
-      hcertificate
+      (NumberTheory.PollardRho.balancedRhoBudgetTree 2 9) (List.range 13) 0 hinput hcertificate
 
 /-- The global-round-budget result API also returns a proof-carrying prime
 branch for the explicit covered input 13. -/
@@ -124,8 +120,8 @@ theorem round_budget_result_composite_small :
   refine ⟨?_, 2, ?_⟩
   · decide
   · exact
-      NumberTheory.Factorization.PollardRho.findFactor_eq_some_two_of_even ⟨2, 1⟩ (by decide)
-        (by decide) (by decide)
+      NumberTheory.PollardRho.findFactor_eq_some_two_of_even ⟨2, 1⟩ (by decide) (by decide)
+        (by decide)
 
 /-- With no witness base and no fallback factor fuel, the same input remains
 unknown; finite search failure is not reported as compositeness. -/
@@ -144,7 +140,7 @@ theorem rhoTree_bls_prime_cube_criterion :
         PrimeTest.BLS.findSquareCertificateFromRoundBudget 13 ⟨2, 1⟩ 2 9 (List.range 13) =
             some certificate ∧
           PrimeTest.BLS.boundedBLSResult 13 ⟨2, 1⟩
-              (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree 2 9) (List.range 13) 0 =
+              (NumberTheory.PollardRho.balancedRhoBudgetTree 2 9) (List.range 13) 0 =
             .prime hp ∧
           (Nat.Prime 13 ↔
             PrimeTest.BLS.cubeQuotient certificate.factorization.cofactor
@@ -156,8 +152,8 @@ theorem rhoTree_bls_prime_cube_criterion :
   obtain ⟨certificate, hp, hcertificate, hresult⟩ := rho_budget_tree_bls_result_prime_branch
   have hcriterion :=
     (PrimeTest.BLS.boundedBLSResult_prime_case_with_cubeCriterion ⟨2, 1⟩
-        (NumberTheory.Factorization.PollardRho.balancedRhoBudgetTree 2 9) (List.range 13) 0
-        (by decide) hcertificate).2
+        (NumberTheory.PollardRho.balancedRhoBudgetTree 2 9) (List.range 13) 0 (by decide)
+        hcertificate).2
   have hnumber := PrimeTest.BLS.certificate_n_eq_input_of_findSquareCertTree hcertificate
   rw [hnumber] at hcriterion
   exact ⟨certificate, hp, hcertificate, hresult, hcriterion⟩
@@ -174,8 +170,8 @@ theorem rho_even_input_bls_result_composite_branch :
   have hfuel : 0 < 1 := by decide
   have hlarge : 2 < 4 := by decide
   have heven : 4 % 2 = 0 := by decide
-  have hfactor : NumberTheory.Factorization.PollardRho.findFactor 4 ⟨2, 1⟩ 1 = some 2 :=
-    NumberTheory.Factorization.PollardRho.findFactor_eq_some_two_of_even ⟨2, 1⟩ hfuel hlarge heven
+  have hfactor : NumberTheory.PollardRho.findFactor 4 ⟨2, 1⟩ 1 = some 2 :=
+    NumberTheory.PollardRho.findFactor_eq_some_two_of_even ⟨2, 1⟩ hfuel hlarge heven
   refine ⟨hcomposite, ?_⟩
   exact PrimeTest.BLS.boundedBLSResult_composite_case ⟨2, 1⟩ .leaf [] 1 hinput hcertificate hfactor
 

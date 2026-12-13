@@ -7,11 +7,11 @@ Authors: Mizar
 module
 
 public import PseudoPrime.NumberTheory.Factorization.Partial
-public import PseudoPrime.NumberTheory.Factorization.PollardRho.Budget
+public import PseudoPrime.NumberTheory.PollardRho.Budget
 public import PseudoPrime.PrimeTest.BLS.FactorSupply
 public import PseudoPrime.PrimeTest.BLS.Cube
 public import PseudoPrime.PrimeTest.BLS.Extended
-public import PseudoPrime.NumberTheory.Factorization.PollardRho.Search
+public import PseudoPrime.NumberTheory.PollardRho.Search
 
 /-!
 # Retained factor data for BLS
@@ -22,55 +22,48 @@ public import PseudoPrime.NumberTheory.Factorization.PollardRho.Search
 namespace PseudoPrime.PrimeTest.BLS
 
 /-- Recursively split with bounded rho attempts, retaining unresolved values in `remainder`. -/
-abbrev partialPrimeFactorSupply (params : NumberTheory.Factorization.PollardRho.Params) :
+abbrev partialPrimeFactorSupply (params : NumberTheory.PollardRho.Params) :
     ℕ → ℕ → NumberTheory.Factorization.PartialPrimeFactorSupply :=
-  NumberTheory.Factorization.PollardRho.partialPrimeFactorSupply exactPrimeLeafPolicy params
+  NumberTheory.PollardRho.partialPrimeFactorSupply exactPrimeLeafPolicy params
 
 /-- Every retained factor is prime, and the known factors times the residual cofactor equal the
 input. The identity remains valid when rho stops at any unresolved composite leaf. -/
-theorem partialPrimeFactorSupply_sound (params : NumberTheory.Factorization.PollardRho.Params)
-    (fuel : ℕ) :
+theorem partialPrimeFactorSupply_sound (params : NumberTheory.PollardRho.Params) (fuel : ℕ) :
     ∀ n : ℕ,
       (∀ p, p ∈ (partialPrimeFactorSupply params fuel n).factors → Nat.Prime p) ∧
         (partialPrimeFactorSupply params fuel n).factors.prod *
             (partialPrimeFactorSupply params fuel n).remainder =
           n := by
-  exact
-    NumberTheory.Factorization.PollardRho.partialPrimeFactorSupply_sound exactPrimeLeafPolicy params
-      fuel
+  exact NumberTheory.PollardRho.partialPrimeFactorSupply_sound exactPrimeLeafPolicy params fuel
 
 /-- Execute a partial factor supply according to an explicit whole-tree budget. -/
-abbrev partialPrimeFactorSupplyByTree (params : NumberTheory.Factorization.PollardRho.Params) :
-    NumberTheory.Factorization.PollardRho.RhoBudgetTree →
+abbrev partialPrimeFactorSupplyByTree (params : NumberTheory.PollardRho.Params) :
+    NumberTheory.PollardRho.RhoBudgetTree →
       ℕ → NumberTheory.Factorization.PartialPrimeFactorSupply :=
-  NumberTheory.Factorization.PollardRho.partialPrimeFactorSupplyByTree exactPrimeLeafPolicy params
+  NumberTheory.PollardRho.partialPrimeFactorSupplyByTree exactPrimeLeafPolicy params
 
 /-- A tree-guided supply retains only prime leaves and preserves the represented input exactly. -/
-theorem partialPrimeFactorSupplyByTree_sound (params : NumberTheory.Factorization.PollardRho.Params)
-    (tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree) :
+theorem partialPrimeFactorSupplyByTree_sound (params : NumberTheory.PollardRho.Params)
+    (tree : NumberTheory.PollardRho.RhoBudgetTree) :
     ∀ n : ℕ,
       (∀ p, p ∈ (partialPrimeFactorSupplyByTree params tree n).factors → Nat.Prime p) ∧
         (partialPrimeFactorSupplyByTree params tree n).factors.prod *
             (partialPrimeFactorSupplyByTree params tree n).remainder =
           n := by
   exact
-    NumberTheory.Factorization.PollardRho.partialPrimeFactorSupplyByTree_sound exactPrimeLeafPolicy
-      params tree
+    NumberTheory.PollardRho.partialPrimeFactorSupplyByTree_sound exactPrimeLeafPolicy params tree
 
 /-- Count actual Floyd rounds used by a tree-guided partial factor supply. -/
-abbrev partialPrimeFactorSupplyByTreeRounds
-    (params : NumberTheory.Factorization.PollardRho.Params) :
-    NumberTheory.Factorization.PollardRho.RhoBudgetTree → ℕ → ℕ :=
-  NumberTheory.Factorization.PollardRho.partialPrimeFactorSupplyByTreeRounds exactPrimeLeafPolicy
-    params
+abbrev partialPrimeFactorSupplyByTreeRounds (params : NumberTheory.PollardRho.Params) :
+    NumberTheory.PollardRho.RhoBudgetTree → ℕ → ℕ :=
+  NumberTheory.PollardRho.partialPrimeFactorSupplyByTreeRounds exactPrimeLeafPolicy params
 
 /-- Actual Floyd rounds at every reached node sum to no more than all allowances in the tree. -/
-theorem partialFactorSupply_rounds_le_fuel (params : NumberTheory.Factorization.PollardRho.Params)
-    (tree : NumberTheory.Factorization.PollardRho.RhoBudgetTree) (n : ℕ) :
+theorem partialFactorSupply_rounds_le_fuel (params : NumberTheory.PollardRho.Params)
+    (tree : NumberTheory.PollardRho.RhoBudgetTree) (n : ℕ) :
     partialPrimeFactorSupplyByTreeRounds params tree n ≤ tree.totalFuel := by
   exact
-    NumberTheory.Factorization.PollardRho.partialFactorSupply_rounds_le_fuel exactPrimeLeafPolicy
-      params tree n
+    NumberTheory.PollardRho.partialFactorSupply_rounds_le_fuel exactPrimeLeafPolicy params tree n
 
 /-- Convert retained prime leaves to BLS prime-power data when their product exceeds one.
 If no nontrivial certified part is known, return `none` instead of claiming a useful factorization.
@@ -130,15 +123,13 @@ theorem partialFactorizationDataOfSupply_sound
     exact ⟨hprimes q hqFactors, List.count_pos_iff.mpr hqFactors⟩
 
 /-- Retain the prime factors discovered for `n - 1`, together with their unresolved cofactor. -/
-def retainingPartialFactorizationOfNMinusOne (n : ℕ)
-    (params : NumberTheory.Factorization.PollardRho.Params) (fuel : ℕ) :
-    Option PartialFactorizationData :=
+def retainingPartialFactorizationOfNMinusOne (n : ℕ) (params : NumberTheory.PollardRho.Params)
+    (fuel : ℕ) : Option PartialFactorizationData :=
   partialFactorizationDataOfSupply (partialPrimeFactorSupply params fuel (n - 1))
 
 /-- Any returned retained factorization passes the BLS data checker. -/
 theorem retainingPartialFactorizationOfNMinusOne_sound {n : ℕ}
-    {params : NumberTheory.Factorization.PollardRho.Params} {fuel : ℕ}
-    {data : PartialFactorizationData}
+    {params : NumberTheory.PollardRho.Params} {fuel : ℕ} {data : PartialFactorizationData}
     (h : retainingPartialFactorizationOfNMinusOne n params fuel = some data) :
     ValidPartialFactorization n data := by
   apply partialFactorizationDataOfSupply_sound

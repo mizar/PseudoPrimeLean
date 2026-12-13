@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
-public import PseudoPrime.NumberTheory.Transcendental.Lindemann.RealLog
+public import PseudoPrime.NumberTheory.Lindemann.RealLog
 
 /-! # Strict Miller–Rabin witness bounds at rational coefficients -/
 
@@ -28,7 +28,7 @@ public theorem rat_log_sq_ne_nat {n : ℕ} (hn : 2 ≤ n) {c : ℚ} (hc : c ≠ 
         (by
           simpa only [q, Polynomial.coeff_sub, Polynomial.coeff_monomial_same, Polynomial.coeff_C,
             Nat.reduceEqDiff, ite_false, sub_zero, Polynomial.coeff_zero] using ht)
-  apply PseudoPrime.Transcendence.transcendental_log_nat hn
+  apply NumberTheory.Lindemann.transcendental_log_nat hn
   refine ⟨q, hq, ?_⟩
   simp only [q, map_sub, Polynomial.aeval_monomial, Polynomial.aeval_C]
   change (c : ℝ) * Real.log n ^ 2 - ((p : ℚ) : ℝ) = 0

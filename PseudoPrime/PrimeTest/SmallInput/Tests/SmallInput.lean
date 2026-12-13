@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.NumberTheory.Factorization.SmallInput
+public import PseudoPrime.NumberTheory.Factorization.Bounded
 public import PseudoPrime.PrimeTest.APRCL.Execution
 
 /-!
@@ -28,23 +28,21 @@ def run : IO Unit := do
     unless isPrimeUpTo 500 n == some (referencePrime n) do
       throw (IO.userError s!"primality mismatch: {n}")
     if n == 0 then
-      unless (NumberTheory.Factorization.SmallInput.factorUpTo 500 n).isNone do
+      unless (NumberTheory.Factorization.factorUpTo 500 n).isNone do
         throw (IO.userError "zero factorization accepted")
     else
-      let some factors := NumberTheory.Factorization.SmallInput.factorUpTo 500 n
+      let some factors := NumberTheory.Factorization.factorUpTo 500 n
         | throw (IO.userError s!"factorization missing: {n}")
       unless factors.prod == n && factors.all referencePrime do
         throw (IO.userError s!"invalid factorization: {n}")
-  unless NumberTheory.Factorization.SmallInput.factorUpTo 360 360 == some [2, 2, 2, 3, 3, 5] do
+  unless NumberTheory.Factorization.factorUpTo 360 360 == some [2, 2, 2, 3, 3, 5] do
     throw (IO.userError "multiplicity mismatch")
-  unless NumberTheory.Factorization.SmallInput.factorUpTo 1 1 == some [] do
+  unless NumberTheory.Factorization.factorUpTo 1 1 == some [] do
     throw (IO.userError "one boundary mismatch")
-  unless NumberTheory.Factorization.SmallInput.factorUpTo 49 49 == some [7, 7] do
+  unless NumberTheory.Factorization.factorUpTo 49 49 == some [7, 7] do
     throw (IO.userError "square boundary mismatch")
   for n in [501, 100000000000000000000000000000000000001] do
-    unless
-      (NumberTheory.Factorization.SmallInput.factorUpTo 500 n).isNone &&
-        (isPrimeUpTo 500 n).isNone do
+    unless (NumberTheory.Factorization.factorUpTo 500 n).isNone && (isPrimeUpTo 500 n).isNone do
       throw (IO.userError "input cap ignored")
   let limits : PseudoPrime.PrimeTest.APRCL.CertificateLimits := ⟨⟨32, 4, 16, 8⟩, 2, 1⟩
   for n in [2, 3, 5, 7, 13] do

@@ -8,8 +8,8 @@ module
 
 public import PseudoPrime.NumberTheory.Factorization.PrimeLeafPolicy
 public import PseudoPrime.NumberTheory.Factorization.Partial
-public import PseudoPrime.NumberTheory.Factorization.PollardRho.Budget
-public import PseudoPrime.NumberTheory.Factorization.PollardRho.Search
+public import PseudoPrime.NumberTheory.PollardRho.Budget
+public import PseudoPrime.NumberTheory.PollardRho.Search
 
 /-!
 # Bounded factor supply with caller-supplied leaf certification
@@ -19,15 +19,14 @@ Rho budgets count search rounds only; the cost of the certification policy is se
 
 @[expose] public section
 
-namespace PseudoPrime.NumberTheory.Factorization
-
-namespace PollardRho
+namespace PseudoPrime.NumberTheory.PollardRho
 
 /-- Recursively split a natural number with a bounded rho schedule, returning only prime leaves.
 The fuel bounds split depth. At a node with remaining depth `fuel + 1`, the rho attempt receives
 `fuel + 1` rounds and each child receives depth `fuel`. Policy acceptance stops immediately;
 an unsuccessful split or unresolved child returns `none`. -/
-def primeFactorListFuel (policy : PrimeLeafPolicy) (params : Params) : ℕ → ℕ → Option (List ℕ)
+def primeFactorListFuel (policy : Factorization.PrimeLeafPolicy) (params : Params) :
+    ℕ → ℕ → Option (List ℕ)
   | 0, n => if policy.accepts n then some [n] else none
   | fuel + 1, n =>
     if policy.accepts n then some [n]
@@ -43,8 +42,8 @@ termination_by fuel _ => fuel
 
 /-- On an even composite input above two, positive split depth factors by the immediate factor two
 branch. This exposes the exact recursive result without unfolding any rho trajectory. -/
-theorem primeFactorListFuel_even_eq_split {policy : PrimeLeafPolicy} {params : Params} {fuel n : ℕ}
-    (hn : 2 < n) (hprime : ¬policy.accepts n) (heven : n % 2 = 0) :
+theorem primeFactorListFuel_even_eq_split {policy : Factorization.PrimeLeafPolicy} {params : Params}
+    {fuel n : ℕ} (hn : 2 < n) (hprime : ¬policy.accepts n) (heven : n % 2 = 0) :
     primeFactorListFuel policy params (fuel + 1) n =
       (match primeFactorListFuel policy params fuel 2,
         primeFactorListFuel policy params fuel (n / 2) with
@@ -54,8 +53,8 @@ theorem primeFactorListFuel_even_eq_split {policy : PrimeLeafPolicy} {params : P
     findFactor_eq_some_two_of_even params (Nat.succ_pos fuel) hn heven]
 
 /-- At zero split depth, success is exactly policy acceptance and the singleton factor list. -/
-theorem primeFactorListFuel_zero_iff {policy : PrimeLeafPolicy} {params : Params} {n : ℕ}
-    {factors : List ℕ} :
+theorem primeFactorListFuel_zero_iff {policy : Factorization.PrimeLeafPolicy} {params : Params}
+    {n : ℕ} {factors : List ℕ} :
     primeFactorListFuel policy params 0 n = some factors ↔ policy.accepts n ∧ factors = [n] := by
   simp only [primeFactorListFuel]
   by_cases hn : policy.accepts n
@@ -72,15 +71,16 @@ theorem primeFactorListFuel_zero_iff {policy : PrimeLeafPolicy} {params : Params
     exact h.elim
 
 /-- An accepted input is returned immediately at every split-depth bound. -/
-theorem primeFactorListFuel_of_accepts {policy : PrimeLeafPolicy} {params : Params} {fuel n : ℕ}
-    (hn : policy.accepts n) : primeFactorListFuel policy params fuel n = some [n] := by
+theorem primeFactorListFuel_of_accepts {policy : Factorization.PrimeLeafPolicy} {params : Params}
+    {fuel n : ℕ} (hn : policy.accepts n) : primeFactorListFuel policy params fuel n = some [n] := by
   cases fuel with
   | zero => simp only [primeFactorListFuel, hn, ite_true]
   | succ fuel => simp only [primeFactorListFuel, hn, ite_true]
 
 /-- A successful recursive rho factorization consists of primes whose product is the input. -/
-theorem primeFactorListFuel_sound {policy : PrimeLeafPolicy} {params : Params} {fuel n : ℕ}
-    {factors : List ℕ} (hn : 1 < n) (h : primeFactorListFuel policy params fuel n = some factors) :
+theorem primeFactorListFuel_sound {policy : Factorization.PrimeLeafPolicy} {params : Params}
+    {fuel n : ℕ} {factors : List ℕ} (hn : 1 < n)
+    (h : primeFactorListFuel policy params fuel n = some factors) :
     (∀ p, p ∈ factors → Nat.Prime p) ∧ factors.prod = n := by
   induction fuel generalizing n factors with
   | zero =>
@@ -171,8 +171,8 @@ theorem primeFactorListFuel_sound {policy : PrimeLeafPolicy} {params : Params} {
 The first natural-number argument bounds split depth and supplies the local round allowance;
 each child uses one less. Accepted leaves contribute a factor and remainder one, while unresolved
 leaves contribute no factors and their original value to the remainder. -/
-def partialPrimeFactorSupply (policy : PrimeLeafPolicy) (params : Params) :
-    ℕ → ℕ → PartialPrimeFactorSupply
+def partialPrimeFactorSupply (policy : Factorization.PrimeLeafPolicy) (params : Params) :
+    ℕ → ℕ → Factorization.PartialPrimeFactorSupply
   | 0, n => if policy.accepts n then ⟨[n], 1⟩ else ⟨[], n⟩
   | fuel + 1, n =>
     if policy.accepts n then ⟨[n], 1⟩
@@ -187,7 +187,8 @@ termination_by fuel _ => fuel
 
 /-- Every retained factor is prime, and the known factors times the residual cofactor equal the
 input. The identity remains valid when rho stops at any unresolved composite leaf. -/
-theorem partialPrimeFactorSupply_sound (policy : PrimeLeafPolicy) (params : Params) (fuel : ℕ) :
+theorem partialPrimeFactorSupply_sound (policy : Factorization.PrimeLeafPolicy) (params : Params)
+    (fuel : ℕ) :
     ∀ n : ℕ,
       (∀ p, p ∈ (partialPrimeFactorSupply policy params fuel n).factors → Nat.Prime p) ∧
         (partialPrimeFactorSupply policy params fuel n).factors.prod *
@@ -253,8 +254,8 @@ theorem partialPrimeFactorSupply_sound (policy : PrimeLeafPolicy) (params : Para
 At a split, the node's fuel is used once and its two subtrees are assigned to the divisor and
 quotient. Accepted leaves are retained; unsuccessful searches preserve the input as an unresolved
 remainder. This separates the whole-tree round cap from the prime certification policy's cost. -/
-def partialPrimeFactorSupplyByTree (policy : PrimeLeafPolicy) (params : Params) :
-    RhoBudgetTree → ℕ → PartialPrimeFactorSupply
+def partialPrimeFactorSupplyByTree (policy : Factorization.PrimeLeafPolicy) (params : Params) :
+    RhoBudgetTree → ℕ → Factorization.PartialPrimeFactorSupply
   | .leaf, n => if policy.accepts n then ⟨[n], 1⟩ else ⟨[], n⟩
   | .split fuel left right, n =>
     if policy.accepts n then ⟨[n], 1⟩
@@ -267,8 +268,8 @@ def partialPrimeFactorSupplyByTree (policy : PrimeLeafPolicy) (params : Params) 
         ⟨leftSupply.factors ++ rightSupply.factors, leftSupply.remainder * rightSupply.remainder⟩
 
 /-- A tree-guided supply retains only prime leaves and preserves the represented input exactly. -/
-theorem partialPrimeFactorSupplyByTree_sound (policy : PrimeLeafPolicy) (params : Params)
-    (tree : RhoBudgetTree) :
+theorem partialPrimeFactorSupplyByTree_sound (policy : Factorization.PrimeLeafPolicy)
+    (params : Params) (tree : RhoBudgetTree) :
     ∀ n : ℕ,
       (∀ p, p ∈ (partialPrimeFactorSupplyByTree policy params tree n).factors → Nat.Prime p) ∧
         (partialPrimeFactorSupplyByTree policy params tree n).factors.prod *
@@ -331,8 +332,8 @@ theorem partialPrimeFactorSupplyByTree_sound (policy : PrimeLeafPolicy) (params 
             _ = n := hsplit
 
 /-- Count actual Floyd rounds used by a tree-guided partial factor supply. -/
-def partialPrimeFactorSupplyByTreeRounds (policy : PrimeLeafPolicy) (params : Params) :
-    RhoBudgetTree → ℕ → ℕ
+def partialPrimeFactorSupplyByTreeRounds (policy : Factorization.PrimeLeafPolicy)
+    (params : Params) : RhoBudgetTree → ℕ → ℕ
   | .leaf, _ => 0
   | .split fuel left right, n =>
     if policy.accepts n then 0
@@ -345,8 +346,8 @@ def partialPrimeFactorSupplyByTreeRounds (policy : PrimeLeafPolicy) (params : Pa
           partialPrimeFactorSupplyByTreeRounds policy params right (n / d)
 
 /-- Actual Floyd rounds at every reached node sum to no more than all allowances in the tree. -/
-theorem partialFactorSupply_rounds_le_fuel (policy : PrimeLeafPolicy) (params : Params)
-    (tree : RhoBudgetTree) (n : ℕ) :
+theorem partialFactorSupply_rounds_le_fuel (policy : Factorization.PrimeLeafPolicy)
+    (params : Params) (tree : RhoBudgetTree) (n : ℕ) :
     partialPrimeFactorSupplyByTreeRounds policy params tree n ≤ tree.totalFuel := by
   induction tree generalizing n with
   | leaf => exact Nat.zero_le _
@@ -372,6 +373,4 @@ theorem partialFactorSupply_rounds_le_fuel (policy : PrimeLeafPolicy) (params : 
           ite_eq_right hprime, hfind]
         exact Nat.add_le_add (Nat.add_le_add hused hleft) hright
 
-end PollardRho
-
-end PseudoPrime.NumberTheory.Factorization
+end PseudoPrime.NumberTheory.PollardRho

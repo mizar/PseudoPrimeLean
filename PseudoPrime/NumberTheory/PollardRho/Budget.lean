@@ -14,7 +14,7 @@ public import Mathlib.Data.Nat.Basic
 
 @[expose] public section
 
-namespace PseudoPrime.NumberTheory.Factorization.PollardRho
+namespace PseudoPrime.NumberTheory.PollardRho
 
 /-- An explicit binary budget tree assigns a separate rho allowance to every possible split.
 Leaves stop unresolved; internal nodes spend their own allowance once and pass the two subtrees to
@@ -59,4 +59,4 @@ theorem balancedRhoBudgetTree_totalFuel_le (depth budget : ℕ) :
         dsimp only [childBudget]
         simpa only [Nat.mul_succ, Nat.mul_zero, Nat.zero_add] using hdiv
 
-end PseudoPrime.NumberTheory.Factorization.PollardRho
+end PseudoPrime.NumberTheory.PollardRho

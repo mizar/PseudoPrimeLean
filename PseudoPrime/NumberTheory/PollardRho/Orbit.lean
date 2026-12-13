@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.NumberTheory.Factorization.PollardRho.Basic
+public import PseudoPrime.NumberTheory.PollardRho.Basic
 
 /-!
 # Pollard rho orbit specifications
@@ -17,7 +17,7 @@ Floyd round to consecutive orbit indices.
 
 @[expose] public section
 
-namespace PseudoPrime.NumberTheory.Factorization.PollardRho
+namespace PseudoPrime.NumberTheory.PollardRho
 
 /-- The `k`th value of the polynomial orbit starting at `seed`. -/
 def orbit (n c : ℕ) (seed : ZMod n) : ℕ → ZMod n
@@ -208,4 +208,4 @@ theorem findFactor_mono_fuel {n : ℕ} {params : Params} {fuel extra factor : �
           exact hf hpair.1
         simpa only [findFactor, ite_eq_right htotal, ite_eq_right hn, ite_eq_right he] using hsearch
 
-end PseudoPrime.NumberTheory.Factorization.PollardRho
+end PseudoPrime.NumberTheory.PollardRho
