@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Psi70Window
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.Psi70Window
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SquarePrincipalCore
 
 /-! # Finite-window estimates for the square principal deficit -/
@@ -30,7 +30,7 @@ theorem square_principal_of_psi70 {r : ℝ} (hr : 465 / 2 ≤ r) (hu : r ≤ 278
   intro X
   have h0 : 0 < r := (by norm_num only : (0 : ℝ) < 465 / 2).trans_le hr
   have hp :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi70_window (x := r ^ 2)
+    AnalyticNumberTheory.JointChebyshev.psi70_window (x := r ^ 2)
       (le_trans (by norm_num only : (51539 : ℝ) ≤ (465 / 2) ^ 2)
         (pow_le_pow_left₀ (by norm_num only) hr 2))
       ((pow_le_pow_left₀ h0.le hu 2).trans_lt (by norm_num only))
@@ -52,7 +52,7 @@ theorem square_principal_268_278 {r : ℝ} (hr : 268 ≤ r) (hu : r ≤ 278) (hR
   intro X
   have h0 : 0 < r := (by norm_num only : (0 : ℝ) < 268).trans_le hr
   have hp :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_third_window (x := r ^ 2)
+    AnalyticNumberTheory.JointChebyshev.psi_third_window (x := r ^ 2)
       (le_trans (by norm_num only : (71539 : ℝ) ≤ (268 : ℝ) ^ 2)
         (pow_le_pow_left₀ (by norm_num only) hr 2))
       ((pow_le_pow_left₀ h0.le hu 2).trans_lt (by norm_num only))

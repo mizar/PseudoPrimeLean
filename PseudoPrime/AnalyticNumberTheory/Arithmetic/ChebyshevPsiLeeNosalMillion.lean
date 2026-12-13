@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import Mathlib.NumberTheory.Chebyshev
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.PsiEnvelopeLow
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.PsiEnvelopeLow
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiSqrtLeeNosal1423
 
 /-! # Lee–Nosal psi bound through one million -/
@@ -22,7 +22,7 @@ theorem psi_lee_nosal_101_million {x : ℝ} (ha : 101 ≤ x) (hb : x ≤ 1000000
     |Chebyshev.psi x - x| ≤
       Real.sqrt x * (Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi)) := by
   by_cases h : x < 1423
-  · exact Cert.Chebyshev.Joint.psi_envelope_low ha h
+  · exact JointChebyshev.psi_envelope_low ha h
   · exact psi_lee_nosal_1423_million (le_of_not_gt h) hb
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

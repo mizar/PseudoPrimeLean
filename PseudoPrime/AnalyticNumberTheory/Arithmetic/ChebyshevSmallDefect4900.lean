@@ -9,7 +9,7 @@ module
 public import Mathlib.NumberTheory.Chebyshev
 import Mathlib.Analysis.Complex.ExponentialBounds
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevLcmBounds
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.SmallDefect.ChebyshevSmallPsiBounds
+import PseudoPrime.AnalyticNumberTheory.SmallDefect.ChebyshevSmallPsiBounds
 
 /-! # A small-range higher-prime-power bound through 4900 -/
 
@@ -41,7 +41,7 @@ theorem psi_sub_theta_le_8735 {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ 4900) :
     Chebyshev.psi x - Chebyshev.theta x ≤ (8735 / 100 : ℝ) := by
   have h := Chebyshev.psi_sub_theta_le_psi_add_psi_add_psi x
   linarith only [h, psi_square_root_le_6655_4900 hx0 hx,
-    psi_cube_root_le_1664 hx0 (hx.trans (by norm_num only)),
-    psi_fifth_root_le_416 hx0 (hx.trans (by norm_num only))]
+    SmallDefect.psi_cube_root_le_1664 hx0 (hx.trans (by norm_num only)),
+    SmallDefect.psi_fifth_root_le_416 hx0 (hx.trans (by norm_num only))]
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

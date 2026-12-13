@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import Mathlib.NumberTheory.Chebyshev
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighMillion
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighMillion
 
 /-! # Unconditional finite Lee–Nosal theta bound through one million -/
 
@@ -21,6 +21,6 @@ the three coefficient bands and their exact endpoints. -/
 theorem theta_lee_nosal_2657_million {x : ℝ} (hl : 2657 ≤ x) (hr : x ≤ 1000000) :
     |Chebyshev.theta x - x| / Real.sqrt x ≤
       Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) := by
-  exact Cert.Chebyshev.Joint.theta_million_of_segment Cert.Chebyshev.Joint.high_million hl hr
+  exact JointChebyshev.theta_million_of_segment JointChebyshev.high_million hl hr
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

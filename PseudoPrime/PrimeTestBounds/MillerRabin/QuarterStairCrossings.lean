@@ -11,8 +11,8 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightCert
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightCert
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightBounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairDrops
-import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.ExtendedSieve
-import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Scan
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.ExtendedSieve
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.Scan
 
 /-! # Prime crossings for the quarter staircase -/
 
@@ -66,8 +66,8 @@ private theorem quarter_margin_sound {p : ℕ} {s : ℤ} (h : quarterMarginTick 
   have ht :=
     div_lt_div_of_pos_right (Int.cast_lt.mpr h : (quarterMarginTick p : ℝ) < ((4 * s : ℤ) : ℝ)) hg
   have hscale : (quarterLogScale : ℝ) = 1000000000000 := by
-    norm_num only [quarterLogScale, AnalyticNumberTheory.Cert.Chebyshev.Joint.scale,
-      Int.cast_natCast, Nat.cast_ofNat]
+    norm_num only [quarterLogScale, AnalyticNumberTheory.JointChebyshev.scale, Int.cast_natCast,
+      Nat.cast_ofNat]
   have hnum : (643585473303900 : ℝ) / quarterLogScale = 643.5854733039 := by
     rw [hscale]
     norm_num only
@@ -121,7 +121,7 @@ private theorem quarter_scan_sound {flag : ℕ → Bool} {a k : ℕ} {s t : ℤ}
       exact hi.2 p (Nat.lt_of_le_of_ne hl (fun h ↦ hp (h ▸ hprime))) hh hprime
 
 private def quarterCrossBlock (a b : ℕ) (s : ℤ) : Option ℤ :=
-  let flag := AnalyticNumberTheory.Cert.Chebyshev.Joint.extendedPrimeFlag a b
+  let flag := AnalyticNumberTheory.JointChebyshev.extendedPrimeFlag a b
   quarterCrossScan flag (b - a) a s
 
 private theorem quarter_block_sound {a b : ℕ} {s t : ℤ} (ha : 1100 ≤ a) (hab : a ≤ b)
@@ -133,7 +133,7 @@ private theorem quarter_block_sound {a b : ℕ} {s t : ℤ} (ha : 1100 ≤ a) (h
   have h :=
     quarter_scan_sound ha (he.symm ▸ hb)
       (fun p hl hh ↦
-        AnalyticNumberTheory.Cert.Chebyshev.Joint.extended_prime_flag_iff hl (hh.trans_eq he)
+        AnalyticNumberTheory.JointChebyshev.extended_prime_flag_iff hl (hh.trans_eq he)
           ((hh.trans_eq he).le.trans (hb.trans (by decide : 1202610 ≤ 1600000))))
       hs hc
   rwa [he] at h
@@ -219,8 +219,8 @@ public theorem quarter_stair_final_prefix
       492.738393716373 ≤ ∑ m ∈ Finset.range 1202610 with m.minFac < 109893, quarterStairWeight m) :
     500.441494278694 ≤ ∑ m ∈ Finset.range 1202610 with m.minFac < 115289, quarterStairWeight m := by
   have hscale : (quarterLogScale : ℝ) = 1000000000000 := by
-    norm_num only [quarterLogScale, AnalyticNumberTheory.Cert.Chebyshev.Joint.scale,
-      Int.cast_natCast, Nat.cast_ofNat]
+    norm_num only [quarterLogScale, AnalyticNumberTheory.JointChebyshev.scale, Int.cast_natCast,
+      Nat.cast_ofNat]
   have hi : ((492738393716373 : ℤ) : ℝ) / quarterLogScale = 492.738393716373 := by
     rw [hscale, Int.cast_ofNat]
     norm_num only
@@ -245,8 +245,8 @@ public theorem quarter_stair_crossings
           (∑ m ∈ Finset.range 1202610 with (m.minFac : ℝ) ≤ (339.541 : ℝ) ^ 2,
             quarterStairWeight m)) := by
   have hscale : (quarterLogScale : ℝ) = 1000000000000 := by
-    norm_num only [quarterLogScale, AnalyticNumberTheory.Cert.Chebyshev.Joint.scale,
-      Int.cast_natCast, Nat.cast_ofNat]
+    norm_num only [quarterLogScale, AnalyticNumberTheory.JointChebyshev.scale, Int.cast_natCast,
+      Nat.cast_ofNat]
   have hi : ((492738393716373 : ℤ) : ℝ) / quarterLogScale = 492.738393716373 := by
     rw [hscale, Int.cast_ofNat]
     norm_num only
@@ -286,8 +286,8 @@ public theorem quarter_stair_bounds_of_bands {l u v : ℤ} (hl : 492537470908892
   have hinit := hsmall.lower_le
   have hmass := (quarter_mass_band_join (by decide) (by decide) hsmall hrest).le_upper
   have hscale : (quarterLogScale : ℝ) = 1000000000000 := by
-    norm_num only [quarterLogScale, AnalyticNumberTheory.Cert.Chebyshev.Joint.scale,
-      Int.cast_natCast, Nat.cast_ofNat]
+    norm_num only [quarterLogScale, AnalyticNumberTheory.JointChebyshev.scale, Int.cast_natCast,
+      Nat.cast_ofNat]
   rw [hscale, ← Finset.range_eq_Ico] at hinit hmass
   have h' : (492537470908892 : ℝ) ≤ l := by exact_mod_cast hl
   have h'' : ((u + v : ℤ) : ℝ) ≤ 655722273897600 := by exact_mod_cast hupper

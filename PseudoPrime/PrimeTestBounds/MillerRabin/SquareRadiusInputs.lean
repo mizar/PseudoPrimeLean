@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 import PseudoPrime.Analysis.LogTaylorBounds
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Psi70Window
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.Psi70Window
 import PseudoPrime.PrimeTestBounds.MillerRabin.GammaLowerCore
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaFirstNumerics
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareRadiusBoxes
@@ -22,7 +22,7 @@ public theorem square_psi70 {r : ℝ} (hl : 256 ≤ r) (hu : r ≤ 278) :
     r ^ 2 - (7 / 10 : ℝ) * r ≤ Chebyshev.psi (r ^ 2) := by
   have h0 : 0 ≤ r := (by norm_num only : (0 : ℝ) ≤ 256).trans hl
   have h :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi70_window
+    AnalyticNumberTheory.JointChebyshev.psi70_window
       ((by norm_num only : (51539 : ℝ) ≤ 256 ^ 2).trans (pow_le_pow_left₀ (by norm_num only) hl 2))
       ((pow_le_pow_left₀ h0 hu 2).trans_lt (by norm_num only))
   rwa [Real.sqrt_sq h0] at h
@@ -32,7 +32,7 @@ public theorem square_psi_third {r : ℝ} (hl : 26747 / 100 ≤ r) (hu : r ≤ 2
     r ^ 2 - (1 / 3 : ℝ) * r ≤ Chebyshev.psi (r ^ 2) := by
   have h0 : 0 ≤ r := (by norm_num only : (0 : ℝ) ≤ 26747 / 100).trans hl
   have h :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_third_window
+    AnalyticNumberTheory.JointChebyshev.psi_third_window
       ((by norm_num only : (71539 : ℝ) ≤ (26747 / 100) ^ 2).trans
         (pow_le_pow_left₀ (by norm_num only) hl 2))
       ((pow_le_pow_left₀ h0 hu 2).trans_lt (by norm_num only))

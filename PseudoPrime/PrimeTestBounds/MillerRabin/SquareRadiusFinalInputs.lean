@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Psi70Window
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.Psi70Window
 import PseudoPrime.PrimeTestBounds.MillerRabin.SquareGamma280
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareRadiusInputs
 
@@ -20,7 +20,7 @@ private theorem square_psi_third280 {r : ℝ} (hl : 2779 / 10 ≤ r) (hu : r ≤
     r ^ 2 - (1 / 3 : ℝ) * r ≤ Chebyshev.psi (r ^ 2) := by
   have h0 : 0 ≤ r := (by norm_num only : (0 : ℝ) ≤ 2779 / 10).trans hl
   have h :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_third_window
+    AnalyticNumberTheory.JointChebyshev.psi_third_window
       ((by norm_num only : (71539 : ℝ) ≤ (2779 / 10) ^ 2).trans
         (pow_le_pow_left₀ (by norm_num only) hl 2))
       ((pow_le_pow_left₀ h0 hu 2).trans_lt (by norm_num only))

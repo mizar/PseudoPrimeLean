@@ -15,8 +15,8 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.CompactPairBound
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightCert
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightBounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairDrops
-import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.ExtendedSieve
-import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Scan
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.ExtendedSieve
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.Scan
 
 /-! # The UKT quarter-square Miller–Rabin witness bound through 679.082 -/
 
@@ -29,8 +29,7 @@ private theorem quarter_extra_weight_upper {r : ℕ × ℕ} (h : r ∈ quarterEx
     quarterStairWeight r.1 ≤ (quarterExtraUpperTick r : ℝ) / quarterLogScale := by
   obtain ⟨m, p⟩ := r
   have h' := List.mem_filter.mp h
-  obtain ⟨_, _, hprime, i, _, he⟩ :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.mem_extended_powers.mp h'.1
+  obtain ⟨_, _, hprime, i, _, he⟩ := AnalyticNumberTheory.JointChebyshev.mem_extended_powers.mp h'.1
   have hm : 109893 ≤ m ∧ m < 1202610 := of_decide_eq_true h'.2
   have hwt : ArithmeticFunction.vonMangoldt m = Real.log p := by
     rw [← he, ArithmeticFunction.vonMangoldt_apply_pow (Nat.succ_ne_zero (i + 1)),
@@ -44,10 +43,10 @@ private theorem quarter_extra_has_power {m : ℕ} (hm : m ∈ Finset.Ico 109893 
   have h := Finset.mem_Ico.mp hm
   have hcap := h.2.le.trans (by decide : 1202610 ≤ 1600000)
   obtain ⟨p, k, hp, hk, hk', hprime, he⟩ :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.extended_composite_power hcap hc hpow
+    AnalyticNumberTheory.JointChebyshev.extended_composite_power hcap hc hpow
   have he' : p ^ ((k - 2) + 2) = m := by rwa [Nat.sub_add_cancel hk]
-  have hrow : (m, p) ∈ AnalyticNumberTheory.Cert.Chebyshev.Joint.extendedPowerEntries :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.mem_extended_powers.mpr
+  have hrow : (m, p) ∈ AnalyticNumberTheory.JointChebyshev.extendedPowerEntries :=
+    AnalyticNumberTheory.JointChebyshev.mem_extended_powers.mpr
       ⟨hcap, hp, hprime, k - 2, Nat.sub_lt_sub_right hk hk', he'⟩
   exact
     List.mem_toFinset.mpr
@@ -107,8 +106,8 @@ private theorem quarter_extra_mass_upper :
       (fun _ hr ↦ quarter_extra_weight_upper hr)
   rw [quarter_extra_upper_check] at h
   have ht : ((200922807766 : ℤ) : ℝ) / quarterLogScale = 0.200922807766 := by
-    norm_num only [quarterLogScale, AnalyticNumberTheory.Cert.Chebyshev.Joint.scale,
-      Int.cast_natCast, Int.cast_ofNat, Nat.cast_ofNat]
+    norm_num only [quarterLogScale, AnalyticNumberTheory.JointChebyshev.scale, Int.cast_natCast,
+      Int.cast_ofNat, Nat.cast_ofNat]
   rw [ht] at h
   exact quarter_extra_fold_upper.trans h
 
@@ -122,8 +121,8 @@ private theorem quarter_large_mass : QuarterMassBand 109893 1202610 0 1631848029
         quarter_moment_ticks_high
     rw [he] at hpr
     have hg : (quarterLogScale : ℝ) = 1000000000000 := by
-      norm_num only [quarterLogScale, AnalyticNumberTheory.Cert.Chebyshev.Joint.scale,
-        Int.cast_natCast, Nat.cast_ofNat]
+      norm_num only [quarterLogScale, AnalyticNumberTheory.JointChebyshev.scale, Int.cast_natCast,
+        Nat.cast_ofNat]
     have hm :
       (∑ m ∈ Finset.Ico 109893 1202610, quarterStairWeight m) =
         (∑ m ∈ Finset.Ico 109893 1202610, if m.Prime then quarterStairWeight m else 0) +

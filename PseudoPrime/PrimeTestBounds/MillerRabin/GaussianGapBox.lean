@@ -10,7 +10,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK137Cutoff
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianKernel137
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianFirstCutoff
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterBridgeBoundary663
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.PsiQuarterBridge
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.PsiQuarterBridge
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxSlope663
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterReflectBox663
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMass656

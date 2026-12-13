@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.PsiTenth574
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.PsiTenth574
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterInnerError570
 import PseudoPrime.Analysis.LogTaylorBounds
@@ -276,21 +276,6 @@ theorem quarter_principal_lower_574 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 287)
   dsimp only [X, S] at hc hdle hwhi ⊢
   linarith only [hi, hp, hc, hdle, hwhi]
 
-/-- On section 31 radii the omitted principal mass is strictly below 0.003. -/
-theorem quarter_missing_mass_lt_570 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 285) :
-    r * (∫ u in (0 : ℝ)..1 / r ^ 2, (quarterKernel570.transform u).re / Real.sqrt u) <
-      3 / 1000 := by
-  exact quarter_missing_mass_lt_574 hl (hu.trans (by norm_num only))
-
-/-- The two physical principal integrals contribute more than 0.717289 times
-the radius minus 0.012 on the section 31 interval. -/
-theorem quarter_integral_difference_570 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 285) :
-    let X := r ^ 2
-    717289 / 1000000 * r - 12 / 1000 <
-      4 * (∫ t in (1 : ℝ)..X, quarterWeight570 X t) -
-        ∫ t in (1 : ℝ)..X * Real.exp (14 / 5), quarterWeight570 X t := by
-  exact quarter_integral_difference_574 hl (hu.trans (by norm_num only))
-
 /-- The principal integrals and the actual psi cutoff term together exceed
 0.717289 times the radius minus 0.1311 for radii between 278 and 285. -/
 theorem quarter_integral_boundary_570 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 285) :
@@ -319,7 +304,7 @@ private theorem psi_boundary_tenth_574 {r : ℝ} (hl : 285 ≤ r) (hu : r ≤ 28
         r := by
   have hr : 0 < r := by linarith only [hl]
   have hp :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_tenth_window_574 (x := r ^ 2)
+    AnalyticNumberTheory.JointChebyshev.psi_tenth_window_574 (x := r ^ 2)
       ((by norm_num only : (81219 : ℝ) ≤ 285 ^ 2).trans (pow_le_pow_left₀ (by norm_num only) hl 2))
       ((pow_le_pow_left₀ hr.le hu 2).trans_lt (by norm_num only))
   rw [Real.sqrt_sq hr.le] at hp
@@ -402,7 +387,7 @@ theorem psi_boundary_positive_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) :
         r := by
   have hr : 0 < r := by linarith only [hl]
   have hp :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_ge_self_window_576
+    AnalyticNumberTheory.JointChebyshev.psi_ge_self_window_576
       ((by norm_num only : (82369 : ℝ) ≤ 287 ^ 2).trans (pow_le_pow_left₀ (by norm_num only) hl 2))
       ((pow_le_pow_left₀ hr.le hu 2).trans_lt (by norm_num only))
   have hw := quarter_unit_weight_570.1
@@ -539,7 +524,7 @@ theorem psi_boundary_lower_584 {r : ℝ} (hl : 288 ≤ r) (hu : r ≤ 292) :
         r := by
   have hr : 0 < r := by linarith only [hl]
   have hp :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_lower_window_584
+    AnalyticNumberTheory.JointChebyshev.psi_lower_window_584
       ((by norm_num only : (82369 : ℝ) ≤ 288 ^ 2).trans (pow_le_pow_left₀ (by norm_num only) hl 2))
       ((pow_le_pow_left₀ hr.le hu 2).trans_lt (by norm_num only))
   rw [Real.sqrt_sq hr.le] at hp

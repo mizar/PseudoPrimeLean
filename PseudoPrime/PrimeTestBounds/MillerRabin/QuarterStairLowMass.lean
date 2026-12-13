@@ -10,9 +10,9 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightCert
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightCert
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightBounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairDrops
-import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.ExtendedSieve
-import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.PowerLookup
-import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Scan
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.ExtendedSieve
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.PowerLookup
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.Scan
 
 /-! # Quarter staircase mass below the first prime crossing -/
 

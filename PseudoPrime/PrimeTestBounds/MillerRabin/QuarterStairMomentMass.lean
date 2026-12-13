@@ -10,7 +10,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairMomentCells
 public import Mathlib.Algebra.Order.Floor.Ring
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightCert
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineConvolution
-import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.ExtendedSieve
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.ExtendedSieve
 
 /-! # Prime moments and cell mass bounds for the quarter staircase -/
 
@@ -84,7 +84,7 @@ private theorem quarter_split_upper_eq (tick : ℕ → Analysis.IntegerInterval)
       Finset.sum_Ico_consecutive _ (Nat.le_add_right _ _) (Nat.add_le_add_left hw _)]
 
 private def quarterMomentWord (a b : ℕ) : ℕ :=
-  let flag := AnalyticNumberTheory.Cert.Chebyshev.Joint.extendedPrimeFlag a b
+  let flag := AnalyticNumberTheory.JointChebyshev.extendedPrimeFlag a b
   let n := b - a
   (quarterSplitTicks (fun m ↦ ⟨0, if flag m then momentPackedRow (2 ^ 128) (m - a) else 0⟩)
       (n.log2 - 7) a n).upper.toNat
@@ -97,7 +97,7 @@ private theorem quarter_moment_word_eq {a b : ℕ} (hab : a ≤ b) (hb : b ≤ 1
   rw [quarter_split_upper_eq, Nat.add_sub_of_le hab, Finset.sum_filter]
   have h :
     (∑ m ∈ Finset.Ico a b,
-        if AnalyticNumberTheory.Cert.Chebyshev.Joint.extendedPrimeFlag a b m then
+        if AnalyticNumberTheory.JointChebyshev.extendedPrimeFlag a b m then
           (momentPackedRow (2 ^ 128) (m - a) : ℤ)
         else 0) =
       ((∑ m ∈ Finset.Ico a b, if m.Prime then momentPackedRow (2 ^ 128) (m - a) else 0 : ℕ) :
@@ -106,7 +106,7 @@ private theorem quarter_moment_word_eq {a b : ℕ} (hab : a ≤ b) (hb : b ≤ 1
     apply Finset.sum_congr rfl
     intro m hm
     obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hm
-    simp only [AnalyticNumberTheory.Cert.Chebyshev.Joint.extended_prime_flag_iff hlo hhi
+    simp only [AnalyticNumberTheory.JointChebyshev.extended_prime_flag_iff hlo hhi
           (hhi.le.trans hb)]
     split <;> rfl
   rw [h]

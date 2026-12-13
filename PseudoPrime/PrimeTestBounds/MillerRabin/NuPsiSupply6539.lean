@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.NuPsiSupply3500
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.FirstHighPrefix
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.FirstHighPrefix
 
 /-! # Finite ψ supply below 6539 -/
 
@@ -19,7 +19,7 @@ public theorem psi81_before6539 {x : ℝ} (hl : 17 ≤ x) (hr : x < 6539) :
     x - (81 / 100 : ℝ) * Real.sqrt x ≤ Chebyshev.psi x := by
   rcases lt_or_ge x 3500 with hx | hx
   · exact psi81_before3500 hl hx
-  have hb := AnalyticNumberTheory.Cert.Chebyshev.Joint.first_high_prefix.2 x hx hr
+  have hb := AnalyticNumberTheory.JointChebyshev.first_high_prefix.2 x hx hr
   linarith only [(abs_le.mp hb.1).1, Real.sqrt_nonneg x]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

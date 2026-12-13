@@ -10,7 +10,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPrefix554
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformGap230First
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformAnalyticRadius
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformAnalyticWitness
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Psi81FirstHigh
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.Psi81FirstHigh
 
 /-! # Uniform Korselt coverage at coefficient 0.23 through logarithm 120 -/
 
@@ -34,7 +34,7 @@ public theorem uniform_bound_53_to_120 : BoundOn UniformKorseltTriple (23 / 100)
       _ ≤ r ^ 2 := pow_le_pow_left₀ (by norm_num only) hr25 2
   have htop : r ^ 2 < (6539 : ℝ) := (pow_le_pow_left₀ hr0 hr70 2).trans_lt (by norm_num only)
   have hpsi :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_81_lt_6539
+    AnalyticNumberTheory.JointChebyshev.psi_81_lt_6539
       ((by norm_num only : (17 : ℝ) ≤ 625).trans hx) htop
   rw [Real.sqrt_sq hr0] at hpsi
   have hgap := (show (0 : ℝ) < 1.59309 by norm_num only).trans (uniform_gap_230_first hr)

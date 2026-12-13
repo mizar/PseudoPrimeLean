@@ -6,12 +6,12 @@ Authors: Mizar
 
 module
 
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.FirstHighPrefix
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch11539
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch16539
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch21539
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch26539
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch6539
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.FirstHighPrefix
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch11539
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch16539
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch21539
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch26539
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch6539
 public import PseudoPrime.PrimeTestBounds.MillerRabin.NuPsiSupply11539
 
 /-! # Finite ψ supply below 21539 -/
@@ -24,12 +24,11 @@ public theorem psi81_before21539 {x : ℝ} (hl : 17 ≤ x) (hr : x < 21539) :
     x - (81 / 100 : ℝ) * Real.sqrt x ≤ Chebyshev.psi x := by
   rcases lt_or_ge x 11539 with hx | hx
   · exact psi81_before11539 hl hx
-  have h6539 := AnalyticNumberTheory.Cert.Chebyshev.Joint.first_high_prefix.1
-  have h11539 := (AnalyticNumberTheory.Cert.Chebyshev.Joint.batch6539 h6539).1
+  have h6539 := AnalyticNumberTheory.JointChebyshev.first_high_prefix.1
+  have h11539 := (AnalyticNumberTheory.JointChebyshev.batch6539 h6539).1
   have h₂ :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.segment_comp
-      AnalyticNumberTheory.Cert.Chebyshev.Joint.batch11539
-      AnalyticNumberTheory.Cert.Chebyshev.Joint.batch16539
+    AnalyticNumberTheory.JointChebyshev.segment_comp AnalyticNumberTheory.JointChebyshev.batch11539
+      AnalyticNumberTheory.JointChebyshev.batch16539
   have hlower := (abs_le.mp ((h₂ h11539).2 x hx hr).1).1
   linarith only [hlower, Real.sqrt_nonneg x]
 

@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Psi70Window
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.Psi70Window
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformCredit249Ext
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformGapScalar
 public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformRadiusBound
@@ -63,7 +63,7 @@ public theorem uniform_bound_513_to_5161 :
         (by norm_num only) (by norm_num only)
     · intro x hx
       exact
-        AnalyticNumberTheory.Cert.Chebyshev.Joint.psi70_window
+        AnalyticNumberTheory.JointChebyshev.psi70_window
           ((by norm_num only : (51539 : ℝ) ≤ (25598648597142779 / 100000000000000) ^ 2).trans hx.1)
           (hx.2.trans_lt (by norm_num only))
     · exact fun _ hr ↦ uniform_credit_249_ext hr

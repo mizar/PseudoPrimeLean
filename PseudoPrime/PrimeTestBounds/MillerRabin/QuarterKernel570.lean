@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleMass
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Psi70Window
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.Psi70Window
 import PseudoPrime.Analysis.NumericalLogBounds
 import PseudoPrime.Analysis.LogTaylorBounds
 
@@ -73,7 +73,7 @@ theorem quarter_psi_boundary_570 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 285) :
         r := by
   have hr : 0 < r := by linarith only [hl]
   have hp :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_third_window (x := r ^ 2)
+    AnalyticNumberTheory.JointChebyshev.psi_third_window (x := r ^ 2)
       ((by norm_num only : (71539 : ℝ) ≤ 278 ^ 2).trans (pow_le_pow_left₀ (by norm_num only) hl 2))
       ((pow_le_pow_left₀ hr.le hu 2).trans_lt (by norm_num only))
   rw [Real.sqrt_sq hr.le] at hp
@@ -190,7 +190,7 @@ theorem quarter_psi_boundary_574 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 287) :
         r := by
   have hr : 0 < r := by linarith only [hl]
   have hp :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_third_window_82539 (x := r ^ 2)
+    AnalyticNumberTheory.JointChebyshev.psi_third_window_82539 (x := r ^ 2)
       ((by norm_num only : (71539 : ℝ) ≤ 278 ^ 2).trans (pow_le_pow_left₀ (by norm_num only) hl 2))
       ((pow_le_pow_left₀ hr.le hu 2).trans_lt (by norm_num only))
   rw [Real.sqrt_sq hr.le] at hp

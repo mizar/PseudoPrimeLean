@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.MiddlePrefix
+public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.MiddlePrefix
 
 /-! # Finite ψ supply for the low radius intervals -/
 
@@ -17,8 +17,8 @@ for every real x in [17, 1423). -/
 public theorem psi81_abs_before1423 {x : ℝ} (hl : 17 ≤ x) (hr : x < 1423) :
     |Chebyshev.psi x - x| ≤ (81 / 100 : ℝ) * Real.sqrt x := by
   rcases lt_or_ge x 101 with hx | hx
-  · exact AnalyticNumberTheory.Cert.Chebyshev.Joint.low_prefix.2.2 x hl hx
-  · exact AnalyticNumberTheory.Cert.Chebyshev.Joint.middle_prefix.2 x hx hr
+  · exact AnalyticNumberTheory.JointChebyshev.low_prefix.2.2 x hl hx
+  · exact AnalyticNumberTheory.JointChebyshev.middle_prefix.2 x hx hr
 
 /-- The lower side of the low and middle certificate segments on [17, 1423). -/
 public theorem psi81_before1423 {x : ℝ} (hl : 17 ≤ x) (hr : x < 1423) :

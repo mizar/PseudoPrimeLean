@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterKernel656
-public import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.PsiQuarterBridge
+public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.PsiQuarterBridge
 
 /-! # Signed cutoff boundary for the quarter-square bridge -/
 
@@ -41,7 +41,7 @@ charge at most 0.096204 to the cutoff boundary. -/
 theorem quarter_bridge_boundary_658 {r : ℝ} (hr : r ∈ Set.Icc 328 329) :
     -0.096204 ≤ 4 * (Chebyshev.psi (r ^ 2) - r ^ 2) * quarterWeight656 (r ^ 2) (r ^ 2) := by
   have hψ :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_quarter_bridge_658 (x := r ^ 2)
+    AnalyticNumberTheory.JointChebyshev.psi_quarter_bridge_658 (x := r ^ 2)
       (by nlinarith only [hr.1]) (by nlinarith only [hr.1, hr.2])
   exact
     (by norm_num only : (-0.096204 : ℝ) ≤ -(4 * 84.645 * 0.09319732 / 328)).trans
@@ -52,7 +52,7 @@ charge at most 0.100726 to the cutoff boundary. -/
 theorem quarter_bridge_boundary_660 {r : ℝ} (hr : r ∈ Set.Icc 329 330) :
     -0.100726 ≤ 4 * (Chebyshev.psi (r ^ 2) - r ^ 2) * quarterWeight656 (r ^ 2) (r ^ 2) := by
   have hψ :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_quarter_bridge_660 (x := r ^ 2)
+    AnalyticNumberTheory.JointChebyshev.psi_quarter_bridge_660 (x := r ^ 2)
       (by nlinarith only [hr.1]) (by nlinarith only [hr.1, hr.2])
   exact
     (by norm_num only : (-0.100726 : ℝ) ≤ -(4 * 88.894 * 0.09319732 / 329)).trans
@@ -63,7 +63,7 @@ charge at most 0.058413 to the cutoff boundary. -/
 theorem quarter_bridge_boundary_663 {r : ℝ} (hr : r ∈ Set.Icc 330 (663 / 2)) :
     -0.058413 ≤ 4 * (Chebyshev.psi (r ^ 2) - r ^ 2) * quarterWeight656 (r ^ 2) (r ^ 2) := by
   have hψ :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_quarter_bridge_663 (x := r ^ 2)
+    AnalyticNumberTheory.JointChebyshev.psi_quarter_bridge_663 (x := r ^ 2)
       (by nlinarith only [hr.1]) (by nlinarith only [hr.1, hr.2])
   exact
     (by norm_num only : (-0.058413 : ℝ) ≤ -(4 * 51.708 * 0.09319732 / 330)).trans

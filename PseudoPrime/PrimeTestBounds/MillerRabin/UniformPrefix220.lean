@@ -11,8 +11,8 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.UniformAnalyticRadius
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformAnalyticWitness
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformGap230First
 import PseudoPrime.PrimeTestBounds.MillerRabin.UniformGap230Rest
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Psi81FirstHigh
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch6539
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.Psi81FirstHigh
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch6539
 
 /-! # Uniform Korselt coverage through logarithm 220 -/
 
@@ -23,10 +23,10 @@ Chebyshev bound needed up to the square of radius 106. -/
 private theorem psi80_lt_11539 {x : ℝ} (hl : 1423 ≤ x) (hu : x < 11539) :
     |Chebyshev.psi x - x| ≤ (4 / 5 : ℝ) * Real.sqrt x := by
   rcases lt_or_ge x 6539 with h | h
-  · exact AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_80_lt_6539 hl h
+  · exact AnalyticNumberTheory.JointChebyshev.psi_80_lt_6539 hl h
   have hh :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.batch6539
-      AnalyticNumberTheory.Cert.Chebyshev.Joint.first_high_prefix.1
+    AnalyticNumberTheory.JointChebyshev.batch6539
+      AnalyticNumberTheory.JointChebyshev.first_high_prefix.1
   exact
     (hh.2 x (by simpa only [Nat.cast_ofNat] using h) (by simpa only [Nat.cast_ofNat] using hu)).1
 

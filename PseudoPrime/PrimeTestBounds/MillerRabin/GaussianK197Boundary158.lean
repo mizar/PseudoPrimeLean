@@ -7,11 +7,11 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197Boundary157
-import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.LowerPsiWalk
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.LowerPsiWalk
 
 /-! # Signed Chebyshev bounds for compressed cell 158 -/
 
-namespace PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint
+namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 private def events1273874 : List (ℕ × ℕ × ℕ) :=
   ([1273879, 1273889, 1273891, 1273903, 1273907, 1273919, 1273933, 1273939, 1273957, 1273981,
@@ -19,15 +19,21 @@ private def events1273874 : List (ℕ × ℕ × ℕ) :=
     (fun v ↦ (v, v, 1))
 
 private theorem check_1273874 :
-    lowerPsiEvents (-1000000000000000) 1274095 1273874 1274226070078386405 events1273874 =
+    AnalyticNumberTheory.JointChebyshev.lowerPsiEvents (-1000000000000000) 1274095 1273874
+        1274226070078386405 events1273874 =
       true := by
   decide +kernel
 
 private theorem psi_ticks_1274095 :
-    (1274465050094015569 : ℝ) ≤ scale * Chebyshev.psi (1274095 : ℕ) := by
-  have h := lower_psi_events_exit events1273874 (by decide) psi_ticks_1273874 check_1273874
+    (1274465050094015569 : ℝ) ≤
+      AnalyticNumberTheory.JointChebyshev.scale * Chebyshev.psi (1274095 : ℕ) := by
+  have h :=
+    AnalyticNumberTheory.JointChebyshev.lower_psi_events_exit events1273874 (by decide)
+      psi_ticks_1273874 check_1273874
   have ht :
-    events1273874.foldl (fun total row ↦ total + (certifiedTicks row.2.1).1) 1274226070078386405 =
+    events1273874.foldl
+        (fun total row ↦ total + (AnalyticNumberTheory.JointChebyshev.certifiedTicks row.2.1).1)
+        1274226070078386405 =
       1274465050094015569 := by
     decide +kernel
   rw [ht] at h
@@ -76,20 +82,29 @@ private def events1274095 : List (ℕ × ℕ × ℕ) :=
       (fun v ↦ (v, v, 1))
 
 private theorem check_1274095 :
-    lowerPsiEvents (-1000000000000) 1279374 1274095 1274465050094015569 events1274095 = true := by
+    AnalyticNumberTheory.JointChebyshev.lowerPsiEvents (-1000000000000) 1279374 1274095
+        1274465050094015569 events1274095 =
+      true := by
   decide +kernel
 
 private theorem floor_1274095 {x : ℝ} (hx : 1274095 ≤ x) (hy : x ≤ 1279374) :
     -1 ≤ Chebyshev.psi x - x := by
-  have h := lower_psi_events_sound events1274095 psi_ticks_1274095 check_1274095 hx hy
-  norm_num only [scale, Int.cast_neg, Int.cast_ofNat] at h
+  have h :=
+    AnalyticNumberTheory.JointChebyshev.lower_psi_events_sound events1274095 psi_ticks_1274095
+      check_1274095 hx hy
+  norm_num only [AnalyticNumberTheory.JointChebyshev.scale, Int.cast_neg, Int.cast_ofNat] at h
   exact h
 
 private theorem psi_ticks_1279374 :
-    (1279505515993537784 : ℝ) ≤ scale * Chebyshev.psi (1279374 : ℕ) := by
-  have h := lower_psi_events_exit events1274095 (by decide) psi_ticks_1274095 check_1274095
+    (1279505515993537784 : ℝ) ≤
+      AnalyticNumberTheory.JointChebyshev.scale * Chebyshev.psi (1279374 : ℕ) := by
+  have h :=
+    AnalyticNumberTheory.JointChebyshev.lower_psi_events_exit events1274095 (by decide)
+      psi_ticks_1274095 check_1274095
   have ht :
-    events1274095.foldl (fun total row ↦ total + (certifiedTicks row.2.1).1) 1274465050094015569 =
+    events1274095.foldl
+        (fun total row ↦ total + (AnalyticNumberTheory.JointChebyshev.certifiedTicks row.2.1).1)
+        1274465050094015569 =
       1279505515993537784 := by
     decide +kernel
   rw [ht] at h
@@ -138,20 +153,29 @@ private def events1279374 : List (ℕ × ℕ × ℕ) :=
     (fun v ↦ (v, v, 1))
 
 private theorem check_1279374 :
-    lowerPsiEvents (-1000000000000) 1284874 1279374 1279505515993537784 events1279374 = true := by
+    AnalyticNumberTheory.JointChebyshev.lowerPsiEvents (-1000000000000) 1284874 1279374
+        1279505515993537784 events1279374 =
+      true := by
   decide +kernel
 
 private theorem floor_1279374 {x : ℝ} (hx : 1279374 ≤ x) (hy : x ≤ 1284874) :
     -1 ≤ Chebyshev.psi x - x := by
-  have h := lower_psi_events_sound events1279374 psi_ticks_1279374 check_1279374 hx hy
-  norm_num only [scale, Int.cast_neg, Int.cast_ofNat] at h
+  have h :=
+    AnalyticNumberTheory.JointChebyshev.lower_psi_events_sound events1279374 psi_ticks_1279374
+      check_1279374 hx hy
+  norm_num only [AnalyticNumberTheory.JointChebyshev.scale, Int.cast_neg, Int.cast_ofNat] at h
   exact h
 
 private theorem psi_ticks_1284874 :
-    (1284962352516211723 : ℝ) ≤ scale * Chebyshev.psi (1284874 : ℕ) := by
-  have h := lower_psi_events_exit events1279374 (by decide) psi_ticks_1279374 check_1279374
+    (1284962352516211723 : ℝ) ≤
+      AnalyticNumberTheory.JointChebyshev.scale * Chebyshev.psi (1284874 : ℕ) := by
+  have h :=
+    AnalyticNumberTheory.JointChebyshev.lower_psi_events_exit events1279374 (by decide)
+      psi_ticks_1279374 check_1279374
   have ht :
-    events1279374.foldl (fun total row ↦ total + (certifiedTicks row.2.1).1) 1279505515993537784 =
+    events1279374.foldl
+        (fun total row ↦ total + (AnalyticNumberTheory.JointChebyshev.certifiedTicks row.2.1).1)
+        1279505515993537784 =
       1284962352516211723 := by
     decide +kernel
   rw [ht] at h
@@ -202,20 +226,29 @@ private def events1284874 : List (ℕ × ℕ × ℕ) :=
     (fun v ↦ (v, v, 1))
 
 private theorem check_1284874 :
-    lowerPsiEvents (-1000000000000) 1290374 1284874 1284962352516211723 events1284874 = true := by
+    AnalyticNumberTheory.JointChebyshev.lowerPsiEvents (-1000000000000) 1290374 1284874
+        1284962352516211723 events1284874 =
+      true := by
   decide +kernel
 
 private theorem floor_1284874 {x : ℝ} (hx : 1284874 ≤ x) (hy : x ≤ 1290374) :
     -1 ≤ Chebyshev.psi x - x := by
-  have h := lower_psi_events_sound events1284874 psi_ticks_1284874 check_1284874 hx hy
-  norm_num only [scale, Int.cast_neg, Int.cast_ofNat] at h
+  have h :=
+    AnalyticNumberTheory.JointChebyshev.lower_psi_events_sound events1284874 psi_ticks_1284874
+      check_1284874 hx hy
+  norm_num only [AnalyticNumberTheory.JointChebyshev.scale, Int.cast_neg, Int.cast_ofNat] at h
   exact h
 
 private theorem psi_ticks_1290374 :
-    (1290688142169059490 : ℝ) ≤ scale * Chebyshev.psi (1290374 : ℕ) := by
-  have h := lower_psi_events_exit events1284874 (by decide) psi_ticks_1284874 check_1284874
+    (1290688142169059490 : ℝ) ≤
+      AnalyticNumberTheory.JointChebyshev.scale * Chebyshev.psi (1290374 : ℕ) := by
+  have h :=
+    AnalyticNumberTheory.JointChebyshev.lower_psi_events_exit events1284874 (by decide)
+      psi_ticks_1284874 check_1284874
   have ht :
-    events1284874.foldl (fun total row ↦ total + (certifiedTicks row.2.1).1) 1284962352516211723 =
+    events1284874.foldl
+        (fun total row ↦ total + (AnalyticNumberTheory.JointChebyshev.certifiedTicks row.2.1).1)
+        1284962352516211723 =
       1290688142169059490 := by
     decide +kernel
   rw [ht] at h
@@ -242,21 +275,30 @@ private def events1290374 : List (ℕ × ℕ × ℕ) :=
     (fun v ↦ (v, v, 1))
 
 private theorem check_1290374 :
-    lowerPsiEvents (-1000000000000) 1292731 1290374 1290688142169059490 events1290374 = true := by
+    AnalyticNumberTheory.JointChebyshev.lowerPsiEvents (-1000000000000) 1292731 1290374
+        1290688142169059490 events1290374 =
+      true := by
   decide +kernel
 
 private theorem floor_1290374 {x : ℝ} (hx : 1290374 ≤ x) (hy : x ≤ 1292731) :
     -1 ≤ Chebyshev.psi x - x := by
-  have h := lower_psi_events_sound events1290374 psi_ticks_1290374 check_1290374 hx hy
-  norm_num only [scale, Int.cast_neg, Int.cast_ofNat] at h
+  have h :=
+    AnalyticNumberTheory.JointChebyshev.lower_psi_events_sound events1290374 psi_ticks_1290374
+      check_1290374 hx hy
+  norm_num only [AnalyticNumberTheory.JointChebyshev.scale, Int.cast_neg, Int.cast_ofNat] at h
   exact h
 
 /-- The verified lower prefix at the end of compressed cell 158. -/
 public theorem psi_ticks_1292731 :
-    (1292953635085335079 : ℝ) ≤ scale * Chebyshev.psi (1292731 : ℕ) := by
-  have h := lower_psi_events_exit events1290374 (by decide) psi_ticks_1290374 check_1290374
+    (1292953635085335079 : ℝ) ≤
+      AnalyticNumberTheory.JointChebyshev.scale * Chebyshev.psi (1292731 : ℕ) := by
+  have h :=
+    AnalyticNumberTheory.JointChebyshev.lower_psi_events_exit events1290374 (by decide)
+      psi_ticks_1290374 check_1290374
   have ht :
-    events1290374.foldl (fun total row ↦ total + (certifiedTicks row.2.1).1) 1290688142169059490 =
+    events1290374.foldl
+        (fun total row ↦ total + (AnalyticNumberTheory.JointChebyshev.certifiedTicks row.2.1).1)
+        1290688142169059490 =
       1292953635085335079 := by
     decide +kernel
   rw [ht] at h
@@ -273,4 +315,4 @@ public theorem psi_gaussian_part158_0 {x : ℝ} (hl : 1274095 ≤ x) (hu : x ≤
   · exact floor_1284874 (le_of_not_ge h1284874) h1290374
   exact floor_1290374 (le_of_not_ge h1290374) hu
 
-end PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint
+end PseudoPrime.PrimeTestBounds.MillerRabin

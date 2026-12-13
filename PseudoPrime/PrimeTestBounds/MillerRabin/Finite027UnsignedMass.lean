@@ -8,7 +8,7 @@ module
 
 import PseudoPrime.Analysis.GammaExpRationalBounds
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReciprocalMangoldtIntervalRH
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.PrimeTicks
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.PrimeTicks
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientFinite027
 import all PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientFinite027
 import PseudoPrime.PrimeTestBounds.MillerRabin.Finite027CoarseErrors
@@ -25,18 +25,16 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 private def psiEightTick (m : ℕ) : ℕ :=
   if IsPrimePow m then
-    let grid := AnalyticNumberTheory.Cert.Chebyshev.Joint.gridTicks
-    (AnalyticNumberTheory.Cert.Chebyshev.Joint.primeTicks grid (grid 32) m.minFac).2
+    let grid := AnalyticNumberTheory.JointChebyshev.gridTicks
+    (AnalyticNumberTheory.JointChebyshev.primeTicks grid (grid 32) m.minFac).2
   else 0
 
 private theorem psi_eight_tick_sound (m : ℕ) :
-    (AnalyticNumberTheory.Cert.Chebyshev.Joint.scale : ℝ) * ArithmeticFunction.vonMangoldt m ≤
+    (AnalyticNumberTheory.JointChebyshev.scale : ℝ) * ArithmeticFunction.vonMangoldt m ≤
       (psiEightTick m : ℝ) := by
   by_cases hp : IsPrimePow m
   · rw [psiEightTick, ArithmeticFunction.vonMangoldt_apply, ite_eq_left hp, ite_eq_left hp]
-    exact
-      (AnalyticNumberTheory.Cert.Chebyshev.Joint.primeTicks_sound
-          (Nat.ne_of_gt (Nat.minFac_pos m))).2
+    exact (AnalyticNumberTheory.JointChebyshev.primeTicks_sound (Nat.ne_of_gt (Nat.minFac_pos m))).2
   · simp only [psiEightTick, ArithmeticFunction.vonMangoldt_apply, ite_eq_right hp, mul_zero,
       Nat.cast_zero, le_rfl]
 
@@ -54,7 +52,7 @@ private theorem psi_eight_block_check (j : Fin 10) : psiEightBlock j ≤ psiEigh
 
 private theorem psi_eight_tick_sum :
     (∑ i ∈ Finset.Ioc 0 2980, psiEightTick i) ≤
-      2994 * AnalyticNumberTheory.Cert.Chebyshev.Joint.scale := by
+      2994 * AnalyticNumberTheory.JointChebyshev.scale := by
   rw [← Finset.Ico_add_one_add_one_eq_Ioc, Finset.sum_Ico_eq_sum_range (f := psiEightTick)]
   change (∑ i ∈ Finset.range (298 * 10), psiEightTick (1 + i)) ≤ _
   rw [mean_groups_sum]
@@ -64,11 +62,11 @@ private theorem psi_eight_tick_sum :
   · decide +kernel
 
 private theorem psi_exp_eight_upper : Chebyshev.psi (Real.exp 8) ≤ 2994 := by
-  have hs : (0 : ℝ) < AnalyticNumberTheory.Cert.Chebyshev.Joint.scale := by
-    norm_num only [AnalyticNumberTheory.Cert.Chebyshev.Joint.scale, Nat.cast_pow, Nat.cast_ofNat]
+  have hs : (0 : ℝ) < AnalyticNumberTheory.JointChebyshev.scale := by
+    norm_num only [AnalyticNumberTheory.JointChebyshev.scale, Nat.cast_pow, Nat.cast_ofNat]
   have hbound :
     ((∑ i ∈ Finset.Ioc 0 2980, psiEightTick i : ℕ) : ℝ) ≤
-      2994 * AnalyticNumberTheory.Cert.Chebyshev.Joint.scale := by
+      2994 * AnalyticNumberTheory.JointChebyshev.scale := by
     exact_mod_cast psi_eight_tick_sum
   apply le_of_mul_le_mul_left _ hs
   rw [Chebyshev.psi_eq_sum_Icc, coarse_floor_exp_eight, ←

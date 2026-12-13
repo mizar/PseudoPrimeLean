@@ -7,39 +7,39 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197Boundary143
-import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.LowerPsiWalk
-import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK137Boundary
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.LowerPsiWalk
+import all PseudoPrime.PrimeTestBounds.MillerRabin.SignedPsiRows
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197Psi961539
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch991539
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighBatch996539
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch991539
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch996539
 
 /-! # Signed Chebyshev bound across one million for the next compressed cell -/
 
-namespace PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint
+namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-private def start986539 : Edge :=
+private def start986539 : AnalyticNumberTheory.JointChebyshev.Edge :=
   ⟨986539, 986240342261767815, 986247008254562085, 1095517575725254, 1095530504794266⟩
 
-private theorem start_986539_valid : Valid start986539 :=
+private theorem start_986539_valid : AnalyticNumberTheory.JointChebyshev.Valid start986539 :=
   seed_986539
 
-private def start991539 : Edge :=
+private def start991539 : AnalyticNumberTheory.JointChebyshev.Edge :=
   ⟨991539, 991140935656725200, 991147608655976359, 1095517575725254, 1095530504794266⟩
 
-private theorem start_991539_valid : Valid start991539 :=
-  (batch986539 start_986539_valid).1
+private theorem start_991539_valid : AnalyticNumberTheory.JointChebyshev.Valid start991539 :=
+  (AnalyticNumberTheory.JointChebyshev.batch986539 start_986539_valid).1
 
-private def start996539 : Edge :=
+private def start996539 : AnalyticNumberTheory.JointChebyshev.Edge :=
   ⟨996539, 996077836842586904, 996084532522276670, 1102422326452684, 1102435268224133⟩
 
-private theorem start_996539_valid : Valid start996539 :=
-  (batch991539 start_991539_valid).1
+private theorem start_996539_valid : AnalyticNumberTheory.JointChebyshev.Valid start996539 :=
+  (AnalyticNumberTheory.JointChebyshev.batch991539 start_991539_valid).1
 
-private def start1000000 : Edge :=
+private def start1000000 : AnalyticNumberTheory.JointChebyshev.Edge :=
   ⟨1000000, 999586518104918955, 999593238652839812, 1102422326452684, 1102435268224133⟩
 
-private theorem start_1000000_valid : Valid start1000000 :=
-  (batch996539 start_996539_valid).1
+private theorem start_1000000_valid : AnalyticNumberTheory.JointChebyshev.Valid start1000000 :=
+  (AnalyticNumberTheory.JointChebyshev.batch996539 start_996539_valid).1
 
 private theorem signed_144_986539 {x : ℝ} (hx : 986539 ≤ x) (hy : x ≤ 991539) :
     -543 ≤ Chebyshev.psi x - x := by
@@ -48,7 +48,7 @@ private theorem signed_144_986539 {x : ℝ} (hx : 986539 ≤ x) (hy : x ≤ 9915
     signed_row_of_walk (rs := [row]) (fallback := -1000000000000000) (a := 986539) (b := 991540)
       (k := 5001) (r := row) (by decide) start_986539_valid (by decide) (by decide) (by decide)
       (by decide +kernel) (by decide) (by decide) (by decide) hx hy
-  norm_num only [row, scale, Int.cast_neg, Int.cast_ofNat] at h
+  norm_num only [row, AnalyticNumberTheory.JointChebyshev.scale, Int.cast_neg, Int.cast_ofNat] at h
   exact h
 
 private theorem signed_144_991539 {x : ℝ} (hx : 991539 ≤ x) (hy : x ≤ 996539) :
@@ -58,7 +58,7 @@ private theorem signed_144_991539 {x : ℝ} (hx : 991539 ≤ x) (hy : x ≤ 9965
     signed_row_of_walk (rs := [row]) (fallback := -1000000000000000) (a := 991539) (b := 996540)
       (k := 5001) (r := row) (by decide) start_991539_valid (by decide) (by decide) (by decide)
       (by decide +kernel) (by decide) (by decide) (by decide) hx hy
-  norm_num only [row, scale, Int.cast_neg, Int.cast_ofNat] at h
+  norm_num only [row, AnalyticNumberTheory.JointChebyshev.scale, Int.cast_neg, Int.cast_ofNat] at h
   exact h
 
 private theorem signed_144_996539 {x : ℝ} (hx : 996539 ≤ x) (hy : x ≤ 1000000) :
@@ -68,7 +68,7 @@ private theorem signed_144_996539 {x : ℝ} (hx : 996539 ≤ x) (hy : x ≤ 1000
     signed_row_of_walk (rs := [row]) (fallback := -1000000000000000) (a := 996539) (b := 1000001)
       (k := 3462) (r := row) (by decide) start_996539_valid (by decide) (by decide) (by decide)
       (by decide +kernel) (by decide) (by decide) (by decide) hx hy
-  norm_num only [row, scale, Int.cast_neg, Int.cast_ofNat] at h
+  norm_num only [row, AnalyticNumberTheory.JointChebyshev.scale, Int.cast_neg, Int.cast_ofNat] at h
   exact h
 
 private def events144 : List (ℕ × ℕ × ℕ) :=
@@ -132,17 +132,22 @@ private def events144 : List (ℕ × ℕ × ℕ) :=
     (fun p ↦ (p, p, 1))
 
 private theorem events144_checked :
-    lowerPsiEvents (-543000000000000) 1007647 999999 999586518104918955 events144 = true := by
+    AnalyticNumberTheory.JointChebyshev.lowerPsiEvents (-543000000000000) 1007647 999999
+        999586518104918955 events144 =
+      true := by
   decide +kernel
 
 /-- The exit prefix from cell 144 seeds the next signed Chebyshev batch. -/
 public theorem psi_ticks_1007647 :
-    (1007408222747170606 : ℝ) ≤ scale * Chebyshev.psi (1007647 : ℕ) := by
+    (1007408222747170606 : ℝ) ≤
+      AnalyticNumberTheory.JointChebyshev.scale * Chebyshev.psi (1007647 : ℕ) := by
   have h :=
-    lower_psi_events_exit events144 (a := 999999) (ticks := 999586518104918955) (by decide)
-      start_1000000_valid.2.psiLo events144_checked
+    AnalyticNumberTheory.JointChebyshev.lower_psi_events_exit events144 (a := 999999) (ticks :=
+      999586518104918955) (by decide) start_1000000_valid.2.psiLo events144_checked
   have ht :
-    events144.foldl (fun total row ↦ total + (certifiedTicks row.2.1).1) 999586518104918955 =
+    events144.foldl
+        (fun total row ↦ total + (AnalyticNumberTheory.JointChebyshev.certifiedTicks row.2.1).1)
+        999586518104918955 =
       1007408222747170606 := by
     decide +kernel
   rw [ht] at h
@@ -151,15 +156,15 @@ public theorem psi_ticks_1007647 :
 private theorem signed_144_1000000 {x : ℝ} (hx : 1000000 ≤ x) (hy : x ≤ 1007647) :
     -543 ≤ Chebyshev.psi x - x := by
   have h :=
-    lower_psi_events_sound (floor := -543000000000000) (stop := 1007647) events144
-      start_1000000_valid.2.psiLo events144_checked
+    AnalyticNumberTheory.JointChebyshev.lower_psi_events_sound (floor := -543000000000000) (stop :=
+      1007647) events144 start_1000000_valid.2.psiLo events144_checked
       ((by norm_num only : (999999 : ℝ) ≤ 1000000).trans hx) hy
-  norm_num only [scale, Int.cast_neg, Int.cast_ofNat] at h
+  norm_num only [AnalyticNumberTheory.JointChebyshev.scale, Int.cast_neg, Int.cast_ofNat] at h
   exact h
 
 /-- Across the squared cutoffs of compressed cell 144, the one-sided prefix
 walk proves a lower bound for the signed Chebyshev error. -/
-public theorem psi_gaussian_k197_cell144 {x : ℝ} (hx : 991226 ≤ x) (hy : x ≤ 1007647) :
+public theorem psi_k197_cell144 {x : ℝ} (hx : 991226 ≤ x) (hy : x ≤ 1007647) :
     -543 ≤ Chebyshev.psi x - x := by
   by_cases h1 : x ≤ 991539
   · exact signed_144_986539 ((by norm_num only : (986539 : ℝ) ≤ 991226).trans hx) h1
@@ -169,4 +174,4 @@ public theorem psi_gaussian_k197_cell144 {x : ℝ} (hx : 991226 ≤ x) (hy : x �
   · exact signed_144_996539 (le_of_not_ge h2) h3
   exact signed_144_1000000 (le_of_not_ge h3) hy
 
-end PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint
+end PseudoPrime.PrimeTestBounds.MillerRabin

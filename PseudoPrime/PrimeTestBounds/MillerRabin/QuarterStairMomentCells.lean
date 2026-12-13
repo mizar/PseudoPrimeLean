@@ -11,7 +11,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightCert
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightCert
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightBounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairDrops
-import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Scan
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.Scan
 
 /-! # Polynomial bounds on the final logarithmic cells of the quarter staircase -/
 

@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import Mathlib.NumberTheory.Chebyshev
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighMillion
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighMillion
 
 /-! # The unconditional Chebyshev psi bound with coefficient 47/50 -/
 
@@ -21,6 +21,6 @@ coefficient `81 / 100` from 17 onward. -/
 theorem psi94_million {x : ℝ} (hx : 11 ≤ x) (hx' : x ≤ 1000000) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤ (47 / 50 : ℝ) := by
   apply (div_le_iff₀ (Real.sqrt_pos.2 (by linarith only [hx]))).2
-  exact Cert.Chebyshev.Joint.psi_94_of_segment Cert.Chebyshev.Joint.high_million hx hx'
+  exact JointChebyshev.psi_94_of_segment JointChebyshev.high_million hx hx'
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

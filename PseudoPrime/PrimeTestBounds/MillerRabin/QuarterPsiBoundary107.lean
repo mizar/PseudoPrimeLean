@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSignedBoundary570
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.PsiSection107
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.PsiSection107
 import PseudoPrime.Analysis.NumericalLogBounds
 
 /-! # Signed cutoff terms for the four comparisons of section 107 -/
@@ -34,7 +34,7 @@ theorem quarter_psi_boundary_304 {r : ℝ} (hl : 300 ≤ r) (hu : r ≤ 304) :
     4 * 0.09105 * (-89) / 300 ≤
       4 * quarterWeight570 (r ^ 2) (r ^ 2) * (Chebyshev.psi (r ^ 2) - r ^ 2) := by
   have hψ :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_section107_first
+    AnalyticNumberTheory.JointChebyshev.psi_section107_first
       ((by norm_num only : (90000 : ℝ) ≤ 300 ^ 2).trans (pow_le_pow_left₀ (by norm_num only) hl 2))
       ((pow_le_pow_left₀ (by linarith only [hl] : 0 ≤ r) hu 2).trans (by norm_num only))
   exact cutoff_boundary_neg_570 (by norm_num only) hl (by norm_num only) hψ
@@ -45,7 +45,7 @@ theorem quarter_psi_boundary_308 {r : ℝ} (hl : 304 ≤ r) (hu : r ≤ 308) :
     4 * 0.09105 * (-36) / 304 ≤
       4 * quarterWeight570 (r ^ 2) (r ^ 2) * (Chebyshev.psi (r ^ 2) - r ^ 2) := by
   have hψ :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_section107_second
+    AnalyticNumberTheory.JointChebyshev.psi_section107_second
       ((by norm_num only : (92416 : ℝ) ≤ 304 ^ 2).trans (pow_le_pow_left₀ (by norm_num only) hl 2))
       ((pow_le_pow_left₀ (by linarith only [hl] : 0 ≤ r) hu 2).trans (by norm_num only))
   exact cutoff_boundary_neg_570 (by norm_num only) hl (by norm_num only) hψ
@@ -56,7 +56,7 @@ theorem quarter_psi_boundary_312 {r : ℝ} (hl : 308 ≤ r) (hu : r ≤ 312) :
     4 * 0.09104 * 25 / 312 ≤
       4 * quarterWeight570 (r ^ 2) (r ^ 2) * (Chebyshev.psi (r ^ 2) - r ^ 2) := by
   have hψ :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_section107_third
+    AnalyticNumberTheory.JointChebyshev.psi_section107_third
       ((by norm_num only : (94864 : ℝ) ≤ 308 ^ 2).trans (pow_le_pow_left₀ (by norm_num only) hl 2))
       ((pow_le_pow_left₀ (by linarith only [hl] : 0 ≤ r) hu 2).trans (by norm_num only))
   exact cutoff_boundary_pos_570 (by linarith only [hl]) hu (by norm_num only) hψ
@@ -67,7 +67,7 @@ theorem quarter_psi_boundary_313 {r : ℝ} (hl : 312 ≤ r) (hu : r ≤ 313) :
     4 * 0.09104 * (79 / 10) / 313 ≤
       4 * quarterWeight570 (r ^ 2) (r ^ 2) * (Chebyshev.psi (r ^ 2) - r ^ 2) := by
   have hψ :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.psi_section107_last
+    AnalyticNumberTheory.JointChebyshev.psi_section107_last
       ((by norm_num only : (97344 : ℝ) ≤ 312 ^ 2).trans (pow_le_pow_left₀ (by norm_num only) hl 2))
       ((pow_le_pow_left₀ (by linarith only [hl] : 0 ≤ r) hu 2).trans (by norm_num only))
   exact cutoff_boundary_pos_570 (by linarith only [hl]) hu (by norm_num only) hψ

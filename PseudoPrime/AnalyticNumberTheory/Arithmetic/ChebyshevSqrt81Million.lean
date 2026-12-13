@@ -8,7 +8,7 @@ module
 
 public import Mathlib.NumberTheory.Chebyshev
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt1423toMillion
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighMillion
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighMillion
 
 /-! # Reduction of the coefficient-81/100 psi bound below one million -/
 
@@ -19,7 +19,7 @@ namespace PseudoPrime.AnalyticNumberTheory.Arithmetic
 private theorem psi81_initial {x : ℝ} (hx : 17 ≤ x) (hr : x < 101) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ) := by
   apply (div_le_iff₀ (Real.sqrt_pos.2 (by linarith only [hx]))).2
-  exact Cert.Chebyshev.Joint.low_prefix.2.2 x hx hr
+  exact JointChebyshev.low_prefix.2.2 x hx hr
 
 /-- Every real `x` in `[1423, 1000000]` satisfies the `81 / 100` normalized psi error bound.
 The existing unconditional `4 / 5` estimate is stronger on this interval. -/
@@ -67,6 +67,6 @@ Divide its absolute-error estimate by the positive square root of the input. -/
 theorem psi81_million {x : ℝ} (hx : 17 ≤ x) (hx' : x ≤ 1000000) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ) := by
   apply (div_le_iff₀ (Real.sqrt_pos.2 (by linarith only [hx]))).2
-  exact Cert.Chebyshev.Joint.psi_81_of_segment Cert.Chebyshev.Joint.high_million hx hx'
+  exact JointChebyshev.psi_81_of_segment JointChebyshev.high_million hx hx'
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

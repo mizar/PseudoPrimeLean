@@ -14,7 +14,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import PseudoPrime.AnalyticNumberTheory.AGP.DistributionErrorTransfer
 import PseudoPrime.AnalyticNumberTheory.AGP.ThirdDivisorCount
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.ThetaLeeNosal.Bound
+import PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.Bound
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ConductorPrimeFactors
 import PseudoPrime.AnalyticNumberTheory.DirichletLFunction.ShortIntervalPsiGRH
 
@@ -36,7 +36,7 @@ theorem theta_relative_error_at (hRH : RiemannHypothesis) {x : ℝ} (hx : 0 < x)
     linarith only [hl, h]
   have hθ :=
     (div_le_iff₀ (Real.sqrt_pos.mpr hx)).mp
-      (Cert.Chebyshev.ThetaLeeNosal.theta_lee_nosal_of_RH hRH hcut)
+      (ThetaLeeNosal.theta_lee_nosal_of_RH hRH hcut)
   have hlog : 0 ≤ Real.log L := Real.log_nonneg (le_trans (by norm_num only) hl)
   have hπ : (1 : ℝ) ≤ 8 * Real.pi := by linarith only [Real.pi_gt_three]
   have hquot : L * (L - Real.log L) / (8 * Real.pi) ≤ L ^ 2 := by

@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.NuPsiSupply2657
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Band3500
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.Band3500
 
 /-! # Finite ψ supply through the 3500 band -/
 
@@ -21,8 +21,8 @@ public theorem psi81_before3500 {x : ℝ} (hl : 17 ≤ x) (hr : x < 3500) :
   · exact psi81_before2657 hl hx
   have h : |Chebyshev.psi x - x| ≤ (4 / 5 : ℝ) * Real.sqrt x := by
     rcases lt_or_ge x 3100 with hy | hy
-    · exact (AnalyticNumberTheory.Cert.Chebyshev.Joint.prefix3100.2 x hx hy).1
-    · exact (AnalyticNumberTheory.Cert.Chebyshev.Joint.prefix3500.2 x hy hr).1
+    · exact (AnalyticNumberTheory.JointChebyshev.prefix3100.2 x hx hy).1
+    · exact (AnalyticNumberTheory.JointChebyshev.prefix3500.2 x hy hr).1
   linarith only [(abs_le.mp h).1, Real.sqrt_nonneg x]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

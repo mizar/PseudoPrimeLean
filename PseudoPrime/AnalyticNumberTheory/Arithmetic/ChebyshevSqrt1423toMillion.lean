@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import Mathlib.NumberTheory.Chebyshev
-import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.HighMillion
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighMillion
 
 /-! # Finite four-fifths square-root psi error through one million -/
 
@@ -20,7 +20,7 @@ at most four fifths of `sqrt x`. The joint certificate combines the low interval
 the closed million endpoint. -/
 theorem psi_four_fifths_1423_million {x : ℝ} (ha : 1423 ≤ x) (hb : x ≤ 1000000) :
     |Chebyshev.psi x - x| ≤ (4 / 5 : ℝ) * Real.sqrt x := by
-  exact Cert.Chebyshev.Joint.psi_four_fifths_of_segment Cert.Chebyshev.Joint.high_million ha hb
+  exact JointChebyshev.psi_four_fifths_of_segment JointChebyshev.high_million ha hb
 
 /-- For every real `x` from 1423 through 1000000, the normalized Chebyshev ψ error is at most
 `4 / 5`. Divide the existing unconditional square-root error bound by the positive square root. -/

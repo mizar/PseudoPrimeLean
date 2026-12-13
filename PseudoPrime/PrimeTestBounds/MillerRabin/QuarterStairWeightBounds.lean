@@ -7,9 +7,9 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStaircaseTest
-public import PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.ExtendedSieve
+public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.ExtendedSieve
 public import PseudoPrime.Analysis.IntegerIntervalComputed
-import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.PrimeTicks
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.PrimeTicks
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Data.Nat.Sqrt
 
@@ -24,10 +24,10 @@ every in-range prime power. Equality of their positive logarithms fixes
 the base, allowing the same lookup to control both weight and prefix. -/
 theorem quarter_mangoldt_base_eq {a b m : ℕ} (ha : a ≤ m) (hb : m < b) (hu : m ≤ 1600000)
     (hm : IsPrimePow m) :
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.extendedMangoldtBase a b m = m.minFac := by
-  have h := AnalyticNumberTheory.Cert.Chebyshev.Joint.extended_mangoldt_weight ha hb hu
+    AnalyticNumberTheory.JointChebyshev.extendedMangoldtBase a b m = m.minFac := by
+  have h := AnalyticNumberTheory.JointChebyshev.extended_mangoldt_weight ha hb hu
   have hpos := ArithmeticFunction.vonMangoldt_pos_iff.mpr hm
-  have hbase : 0 < AnalyticNumberTheory.Cert.Chebyshev.Joint.extendedMangoldtBase a b m := by
+  have hbase : 0 < AnalyticNumberTheory.JointChebyshev.extendedMangoldtBase a b m := by
     apply Nat.pos_of_ne_zero
     intro hz
     rw [hz, Nat.cast_zero, Real.log_zero] at h
@@ -138,19 +138,19 @@ theorem quarter_checked_root_eq (n : ℕ) : quarterCheckedRoot n = n.sqrt := by
 
 /-- Use the Chebyshev grid's common scale for all logarithm endpoints. -/
 def quarterLogScale : ℤ :=
-  AnalyticNumberTheory.Cert.Chebyshev.Joint.scale
+  AnalyticNumberTheory.JointChebyshev.scale
 
 /-- The logarithm grid uses a positive scale, so integer ticks preserve order. -/
 theorem quarter_log_scale_pos : 0 < quarterLogScale := by decide
 
 private def quarterGridLog (i : ℕ) : Analysis.IntegerInterval :=
-  let row := AnalyticNumberTheory.Cert.Chebyshev.Joint.gridTicks i
+  let row := AnalyticNumberTheory.JointChebyshev.gridTicks i
   ⟨row.1, row.2⟩
 
 private theorem quarter_grid_log_contains {i : ℕ} (hi : i < 33) :
     (quarterGridLog i).Contains quarterLogScale (Real.log ((32 + (i : ℝ)) / 32)) := by
   simpa only [quarterGridLog, quarterLogScale, Analysis.IntegerInterval.Contains,
-    Int.cast_natCast] using AnalyticNumberTheory.Cert.Chebyshev.Joint.gridTicks_sound hi
+    Int.cast_natCast] using AnalyticNumberTheory.JointChebyshev.gridTicks_sound hi
 
 private def quarticLogTick (r d : ℕ) : Analysis.IntegerInterval :=
   let x : ℤ := r
@@ -210,14 +210,14 @@ theorem quarter_log_ticks_sound {p : ℕ} (hp : p ≠ 0) :
   let r := 32 * p % q
   let d := j * q
   let z := (r : ℝ) / d
-  have ⟨hj, hj'⟩ := AnalyticNumberTheory.Cert.Chebyshev.Joint.grid_range hp
+  have ⟨hj, hj'⟩ := AnalyticNumberTheory.JointChebyshev.grid_range hp
   change 32 ≤ j at hj
   change j < 64 at hj'
   have hidx : j - 32 < 33 := (Nat.sub_lt_iff_lt_add hj).mpr (hj'.trans (by decide : 64 < 33 + 32))
   have hd : 0 < d := Nat.mul_pos ((by decide : 0 < 32).trans_le hj) (Nat.two_pow_pos _)
   have hz : 0 ≤ z := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
   have hp' : (p : ℝ) = 2 ^ k * ((32 + ((j - 32 : ℕ) : ℝ)) / 32) * (1 + z) :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.binary_product hj hd rfl
+    AnalyticNumberTheory.JointChebyshev.binary_product hj hd rfl
       (by simpa only [d, j, r, Nat.mul_comm q j] using Nat.div_add_mod (32 * p) q)
   have hbase : 0 < (32 + ((j - 32 : ℕ) : ℝ)) / 32 := by positivity
   have hone : 0 < 1 + z := by positivity

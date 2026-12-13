@@ -10,8 +10,8 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightBounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairWeightBounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairDrops
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStaircaseTest
-import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.ExtendedSieve
-import all PseudoPrime.AnalyticNumberTheory.Cert.Chebyshev.Joint.Scan
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.ExtendedSieve
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.Scan
 
 /-! # Integer enclosures for quarter staircase interpolation and weights -/
 
@@ -245,11 +245,10 @@ private theorem quarter_weight_ticks_log {p m : ℕ} (hp : p ≠ 0) (hm : m ≠ 
 /-- A row from the certified sieve encloses the actual Mangoldt-weighted
 staircase test at every index in the sieve's covered range. -/
 public theorem quarter_weight_ticks_sound {a b m : ℕ} (ha : a ≤ m) (hb : m < b) (hu : m ≤ 1600000) :
-    (quarterWeightTicks (AnalyticNumberTheory.Cert.Chebyshev.Joint.extendedMangoldtBase a b m)
-          m).Contains
+    (quarterWeightTicks (AnalyticNumberTheory.JointChebyshev.extendedMangoldtBase a b m) m).Contains
       quarterLogScale (quarterStairWeight m) := by
-  let p := AnalyticNumberTheory.Cert.Chebyshev.Joint.extendedMangoldtBase a b m
-  have hp := AnalyticNumberTheory.Cert.Chebyshev.Joint.extended_mangoldt_weight ha hb hu
+  let p := AnalyticNumberTheory.JointChebyshev.extendedMangoldtBase a b m
+  have hp := AnalyticNumberTheory.JointChebyshev.extended_mangoldt_weight ha hb hu
   change Real.log (p : ℝ) = ArithmeticFunction.vonMangoldt m at hp
   change (quarterWeightTicks p m).Contains quarterLogScale (quarterStairWeight m)
   rw [quarterStairWeight, ← hp]
@@ -321,7 +320,7 @@ private theorem quarter_split_ticks_sound (tick : ℕ → Analysis.IntegerInterv
 /-- Replay a contiguous sieve interval once. The predicate selects by base
 prime, so it can select all weights or just the terms of a prime prefix. -/
 public def quarterBlockTicks (keep : ℕ → Bool) (a b : ℕ) : Analysis.IntegerInterval :=
-  let base := AnalyticNumberTheory.Cert.Chebyshev.Joint.extendedMangoldtBase a b
+  let base := AnalyticNumberTheory.JointChebyshev.extendedMangoldtBase a b
   let n := b - a
   quarterSplitTicks (fun m ↦ if keep (base m) then quarterWeightTicks (base m) m else ⟨0, 0⟩)
     (n.log2 - 7) a n
@@ -332,7 +331,7 @@ private theorem quarter_zero_ticks :
 
 private theorem quarter_block_row {a b m : ℕ} (ha : a ≤ m) (hb : m < b) (hu : m ≤ 1600000)
     (keep : ℕ → Bool) :
-    let p := AnalyticNumberTheory.Cert.Chebyshev.Joint.extendedMangoldtBase a b m
+    let p := AnalyticNumberTheory.JointChebyshev.extendedMangoldtBase a b m
     (if keep p then quarterWeightTicks p m else ⟨0, 0⟩).Contains quarterLogScale
       (if keep m.minFac then quarterStairWeight m else 0) := by
   dsimp only
@@ -508,7 +507,7 @@ public theorem quarter_mass_band_join {a b c : ℕ} {l₀ u₀ l₁ u₁ : ℤ} 
 /-- Reuse the sieve's sparse list of nontrivial prime powers for the
 part of the initial prefix above its first crossing. -/
 private def quarterExtraEntries : List (ℕ × ℕ) :=
-  AnalyticNumberTheory.Cert.Chebyshev.Joint.extendedPowerEntries.filter
+  AnalyticNumberTheory.JointChebyshev.extendedPowerEntries.filter
     (fun r ↦ decide (109893 ≤ r.1 ∧ r.1 < 1202610))
 
 private def quarterExtraTick (r : ℕ × ℕ) : ℤ :=
@@ -520,7 +519,7 @@ private theorem quarter_extra_row {r : ℕ × ℕ} (h : r ∈ quarterExtraEntrie
   obtain ⟨m, p⟩ := r
   have h' := List.mem_filter.mp h
   obtain ⟨_, hp, hprime, i, _, he⟩ :=
-    AnalyticNumberTheory.Cert.Chebyshev.Joint.mem_extended_powers.mp h'.1
+    AnalyticNumberTheory.JointChebyshev.mem_extended_powers.mp h'.1
   have hm : 109893 ≤ m ∧ m < 1202610 := of_decide_eq_true h'.2
   have hd : p ∣ m := he ▸ dvd_pow_self p (Nat.succ_ne_zero (i + 1))
   have hf : m.minFac < 109893 :=
@@ -569,8 +568,8 @@ private theorem quarter_extra_lower :
     exact (quarter_extra_row hr).1
   rw [← Finset.sum_filter]
   have ht : ((200922807481 : ℤ) : ℝ) / quarterLogScale = 0.200922807481 := by
-    norm_num only [quarterLogScale, AnalyticNumberTheory.Cert.Chebyshev.Joint.scale,
-      Int.cast_natCast, Int.cast_ofNat, Nat.cast_ofNat]
+    norm_num only [quarterLogScale, AnalyticNumberTheory.JointChebyshev.scale, Int.cast_natCast,
+      Int.cast_ofNat, Nat.cast_ofNat]
   rw [ht] at hsum
   exact
     hsum.trans
