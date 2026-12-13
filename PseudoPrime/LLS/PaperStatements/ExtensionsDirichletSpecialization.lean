@@ -43,7 +43,7 @@ theorem characterLogLValue_formula_of_general (hformula : Extensions.lls_propL1_
     (hf : (Extensions.GeneralLFunction.ofDirichletCharacter χ).IsAdmissible)
     (hMass :
       (Extensions.GeneralLFunction.ofDirichletCharacter χ).zeroMass =
-        2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ|)
+        2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ|)
     {x : ℝ} (hx : 2 ≤ x) :
     ∃ θ₁ θ₂ : ℝ,
       |θ₁| ≤ 1 ∧
@@ -56,7 +56,7 @@ theorem characterLogLValue_formula_of_general (hformula : Extensions.lls_propL1_
                       else -Real.eulerMascheroniConstant) /
                       2) -
               (1 / Real.log x + 2 * θ₁ / (Real.sqrt x * (Real.log x) ^ 2)) *
-                |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| +
+                |AnalyticNumberTheory.DirichletL.primitiveBRe χ| +
             2 * θ₂ / (x * (Real.log x) ^ 2) := by
   have hne := primitiveCharacter_ne_one_of_three_le hq hp
   have hRHf := Extensions.GeneralLFunction.ofDirichletCharacter_riemannHypothesis χ hp hne hRH
@@ -89,7 +89,7 @@ theorem characterLogValue_of_admissible_RH (hformula : Extensions.lls_propL1_gen
                       else -Real.eulerMascheroniConstant) /
                       2) -
               (1 / Real.log x + 2 * θ₁ / (Real.sqrt x * (Real.log x) ^ 2)) *
-                |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| +
+                |AnalyticNumberTheory.DirichletL.primitiveBRe χ| +
             2 * θ₂ / (x * (Real.log x) ^ 2) := by
   have hne := primitiveCharacter_ne_one_of_three_le hq hp
   have hMass :=

@@ -22,8 +22,8 @@ conductor, local dual, pole and left-contour terms retain their original signs.
 This is the scalar budget to certify on the logarithmic scale interval. -/
 noncomputable def gammaCertifiedArithmeticBudget (L b : ℝ) : ℝ :=
   let x := Analysis.gammaRefinedScale L
-  (-159 / 100 : ℝ) + (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) -
-      2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) +
+  (-159 / 100 : ℝ) + (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+      2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
     (11783423 / 25000000 : ℝ) * (L + Real.log 4) +
     (3 / 4 : ℝ) +
     gammaRefinedSignedDualBudget L +
@@ -56,7 +56,7 @@ theorem exists_oddPrime_negJacobi_certSquare_GRH {n : ℕ} {hn : Odd n} {hns : �
             (∑' k : ℕ,
                 PaperStatements.gammaMellinKernel.summand (1 : DirichletCharacter ℂ 1)
                   (Analysis.gammaRefinedScale (Real.log n)) k).re +
-          (∑ m ∈ C, Analysis.gammaResolventMangoldtWeight m)) :
+          (∑ m ∈ C, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m)) :
     ∃ p : ℕ,
       p.Prime ∧
         Odd p ∧

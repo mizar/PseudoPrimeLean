@@ -46,8 +46,8 @@ theorem exists_uniform_reciprocalGap_central_gamma_bound :
                             (x : ℂ) ^ (Complex.I * t)))‖ ≤
                   C := by
   obtain ⟨A, hA, hbA⟩ :=
-    AnalyticNumberTheory.DirichletLFunction.uniform_gammaLogDeriv_vertical (σ := 1 / 2)
-      (by norm_num only) (by norm_num only)
+    AnalyticNumberTheory.DirichletL.uniform_gammaLogDeriv_vertical (σ := 1 / 2) (by norm_num only)
+      (by norm_num only)
   let H := fun t : ℝ ↦ (Real.log (4 + |t|) + 1) / (1 + t ^ 2)
   let D := (A * 4) * (∫ t : ℝ, H t)
   let d : ℂ := ((1 / (2 * Real.pi) : ℝ) : ℂ)

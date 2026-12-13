@@ -17,7 +17,8 @@ namespace PseudoPrime.LLS
 /-- The unchanged ten node intervals certify finer signed seed coefficients.
 Exact rational arithmetic retains cancellation for the actual boundary comparison. -/
 theorem fine_seed_scalar :
-    Analysis.gammaFiniteEulerUpper errorSeed100Ratios ≤ (5462337 / 1000000000 : ℚ) ∧
+    AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper errorSeed100Ratios ≤
+        (5462337 / 1000000000 : ℚ) ∧
       (-61382 / 10000000 : ℚ) ≤
         gammaFiniteWeightedLower gammaSlopeRationalCoefficient errorSeed100Ratios ∧
       (5164647 / 500000 : ℚ) ≤
@@ -41,8 +42,10 @@ theorem fine_seed_psi : Chebyshev.psi 100 ≤ (94046 / 1000 : ℝ) := by
 
 /-- The certified signed node intervals bound the actual seed Euler weight above.
 Transfer the rational scalar cap through the existing finite-ratio theorem. -/
-theorem fine_seed_weight : Analysis.gammaResolventEulerWeight 100 ≤ (5462337 / 1000000000 : ℝ) := by
-  have h := (Analysis.gamma_finite_ratio_check_euler_bounds error_seed100_ratio_check).2
+theorem fine_seed_weight :
+    AnalyticNumberTheory.Gamma.gammaResolventEulerWeight 100 ≤ (5462337 / 1000000000 : ℝ) := by
+  have h :=
+    (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_euler_bounds error_seed100_ratio_check).2
   have hr := (Rat.cast_le (K := ℝ)).mpr fine_seed_scalar.1
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h hr
   exact h.trans hr
@@ -233,7 +236,7 @@ This version accepts arbitrary target scalar caps while preserving the old trans
 theorem fine_prefix_at (hRH : RiemannHypothesis) {b B E : ℝ} (hb : 1 ≤ b)
     (hB : gammaEulerBoundaryTail b ≤ B) (hE : gammaEulerTailErrorBudget b ≤ E) :
     15877 / 5000 + 925391 / 100000 - B - (93 / 1250 + E) ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   exact
     gamma_euler_prefix_lower_of_transport_bounds hRH (by norm_num only) hb recovered_seed_prefix
       (fine_seed_boundary hRH) hB (add_le_add recovered_seed_error hE)
@@ -242,7 +245,8 @@ theorem fine_prefix_at (hRH : RiemannHypothesis) {b B E : ℝ} (hb : 1 ≤ b)
 Transport the finer seed through the unchanged checkpoint and use nonnegative prefix monotonicity.
 -/
 theorem gamma_prefix1000_fine (hRH : RiemannHypothesis) {b : ℝ} (hb : 1000 ≤ b) :
-    (42457 / 10000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (42457 / 10000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     fine_prefix_at hRH (by norm_num only : (1 : ℝ) ≤ 1000) (recovered_boundary1000 hRH)
       recovered_error1000
@@ -257,7 +261,8 @@ theorem gamma_prefix1000_fine (hRH : RiemannHypothesis) {b : ℝ} (hb : 1000 ≤
 Transport the finer seed through the unchanged checkpoint and use nonnegative prefix monotonicity.
 -/
 theorem gamma_prefix35000_fine (hRH : RiemannHypothesis) {b : ℝ} (hb : 35000 ≤ b) :
-    (28279 / 5000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (28279 / 5000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     fine_prefix_at hRH (by norm_num only : (1 : ℝ) ≤ 35000) (fine_boundary35000 hRH)
       checkpoint35000_error_upper
@@ -272,7 +277,8 @@ theorem gamma_prefix35000_fine (hRH : RiemannHypothesis) {b : ℝ} (hb : 35000 �
 Transport the finer seed through the unchanged checkpoint and use nonnegative prefix monotonicity.
 -/
 theorem gamma_prefix50000_fine (hRH : RiemannHypothesis) {b : ℝ} (hb : 50000 ≤ b) :
-    (144457 / 25000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (144457 / 25000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     fine_prefix_at hRH (by norm_num only : (1 : ℝ) ≤ 50000) (fine_boundary50000 hRH)
       gamma_tail_error_budget_le

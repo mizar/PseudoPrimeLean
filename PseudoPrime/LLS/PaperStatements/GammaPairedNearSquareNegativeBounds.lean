@@ -56,7 +56,7 @@ theorem gammaCharSum_paired_conductor_GRH {q : ℕ} [NeZero q] (hq : 20000 ≤ q
     linarith only [hlogq, hroot, hL]
   have hu :=
     gammaCharacterSum_re_le_conductor_free_prefix hq χ hne hGRH hx 32
-      Analysis.gammaResolvent_thirtyTwo_error_lt
+      AnalyticNumberTheory.Gamma.gammaResolvent_thirtyTwo_error_lt
   linarith only [hu, hleft, hpole]
 
 end PseudoPrime.LLS.PaperStatements

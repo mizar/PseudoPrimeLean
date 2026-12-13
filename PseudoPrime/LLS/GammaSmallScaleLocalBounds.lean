@@ -60,20 +60,21 @@ at most 139/150, hence below twice the conductor coefficient.
 Use signed Euler certificates for 3,5,7 and the large-prime Euler bound,
 then add the common 1/6 ramp allowance. No input enumeration is involved. -/
 theorem gamma_odd_prime_square_cost_le_small_scale {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) {x : ℝ}
-    (hx : 4096 ≤ x) : Analysis.gammaSquareCombinedCost p x ≤ (139 / 150 : ℝ) := by
-  have he : 2 * Analysis.gammaPrimeOddEulerCost p ≤ (19 / 25 : ℝ) := by
+    (hx : 4096 ≤ x) : AnalyticNumberTheory.Gamma.gammaSquareCombinedCost p x ≤ (139 / 150 : ℝ) := by
+  have he : 2 * AnalyticNumberTheory.Gamma.gammaPrimeOddEulerCost p ≤ (19 / 25 : ℝ) := by
     by_cases hlarge : 11 ≤ p
     · exact
-        (Analysis.gamma_large_prime_odd_cost_le (by exact_mod_cast hlarge)).trans (by norm_num only)
+        (AnalyticNumberTheory.Gamma.gamma_large_prime_odd_cost_le (by exact_mod_cast hlarge)).trans
+          (by norm_num only)
     · have hfinite : ∀ q ∈ Finset.range 11, q.Prime → 3 ≤ q → q ∈ ([3, 5, 7] : List ℕ) := by
         decide +kernel
       exact
-        Analysis.gamma_small_prime_odd_cost_le
+        AnalyticNumberTheory.Gamma.gamma_small_prime_odd_cost_le
           (hfinite p (Finset.mem_range.mpr (lt_of_not_ge hlarge)) hp hp3)
   have hr := gamma_odd_prime_log_ramp_le_sixth hp3 hx
   have hc :=
-    Analysis.gamma_square_combined_cost_le_log (lt_of_lt_of_le (by norm_num only : (1 : ℕ) < 3) hp3)
-      (by linarith only [hx] : (1 : ℝ) ≤ x)
+    AnalyticNumberTheory.Gamma.gamma_square_combined_cost_le_log
+      (lt_of_lt_of_le (by norm_num only : (1 : ℕ) < 3) hp3) (by linarith only [hx] : (1 : ℝ) ≤ x)
   linarith only [he, hr, hc]
 
 /-- For odd input prime factors with value minus one and any positive-power
@@ -83,10 +84,10 @@ This is the common input for both conductor-gap absorptions. -/
 theorem gamma_actual_square_sum_le_small_scale {n f : ℕ} (hn : Odd n) (S : Finset ℕ)
     (hS : S ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f) (hχ : ∀ p ∈ S, χ p = -1)
     (K : ℕ → Finset ℕ) {x : ℝ} (hx : 4096 ≤ x) :
-    (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+    (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       (∑ p ∈ S, Real.log p) * (2 * (11783423 / 25000000 : ℝ)) := by
   have hpoint :
-    (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+    (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       ∑ p ∈ S, Real.log p * (2 * (11783423 / 25000000 : ℝ)) := by
     apply Finset.sum_le_sum
     intro p hp
@@ -109,7 +110,7 @@ theorem gamma_actual_square_absorbed_small_scale {n d t f : ℕ} (hn : n = d * t
     (hS : S ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f) (hχ : ∀ p ∈ S, χ p = -1)
     (K : ℕ → Finset ℕ) {x : ℝ} (hx : 4096 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log f +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) := by
   have hs := gamma_actual_square_sum_le_small_scale hodd S hS χ hχ K hx
   have hg :=
@@ -127,7 +128,7 @@ theorem gamma_actual_odd_square_absorbed_small_scale {n t f : ℕ} (hn : n = f *
     (hf : 0 < f) (ht : 0 < t) (S : Finset ℕ) (hS : S ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f)
     (hχ : ∀ p ∈ S, χ p = -1) (K : ℕ → Finset ℕ) {x : ℝ} (hx : 4096 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log f +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       (11783423 / 25000000 : ℝ) * Real.log n := by
   have hs := gamma_actual_square_sum_le_small_scale hodd S hS χ hχ K hx
   have hg :=
@@ -173,13 +174,14 @@ cost minus M log four is at most 7/15. Add the certified 3/10 Euler difference
 to the improved 1/6 ramp bound. The full positive-power prefix is retained. -/
 theorem gamma_actual_dyadic_minus_one_cost_small_scale {f : ℕ} (χ : DirichletCharacter ℂ f)
     (hχ : χ 2 = -1) (K : Finset ℕ) {x : ℝ} (hx : 4096 ≤ x) :
-    Analysis.gammaActualPrimeLocalCost χ 2 K x - (11783423 / 25000000 : ℝ) * Real.log 4 ≤
+    AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K x -
+        (11783423 / 25000000 : ℝ) * Real.log 4 ≤
       (7 / 15 : ℝ) := by
-  have he := Analysis.gamma_neg_one_prime_correction_le_cost χ Nat.prime_two hχ K
+  have he := AnalyticNumberTheory.Gamma.gamma_neg_one_prime_correction_le_cost χ Nat.prime_two hχ K
   have hr := gamma_dyadic_minus_one_ramp_le_small_scale hx
   have hc := gamma_dyadic_weighted_euler_bounds.2
   norm_num only [Nat.cast_ofNat] at he
-  dsimp only [Analysis.gammaActualPrimeLocalCost]
+  dsimp only [AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost]
   rw [show χ ((2 : ℕ) : ZMod f) = -1 by simpa only [Nat.cast_ofNat] using hχ]
   norm_num only [Nat.cast_ofNat]
   linarith only [he, hr, hc]
@@ -221,12 +223,12 @@ positive-power prefix is at most 13/15. Add the certified full Euler cost
 old scale-20000 gate without asserting its sharper three-quarter constant. -/
 theorem gamma_actual_dyadic_zero_cost_small_scale {f : ℕ} (χ : DirichletCharacter ℂ f)
     (hχ : χ 2 = 0) (K : Finset ℕ) {x : ℝ} (hx : 4096 ≤ x) :
-    Analysis.gammaActualPrimeLocalCost χ 2 K x ≤ (13 / 15 : ℝ) := by
-  have he := Analysis.sum_gammaMangoldt_primePowers_le_cost Nat.prime_two K
+    AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K x ≤ (13 / 15 : ℝ) := by
+  have he := AnalyticNumberTheory.Gamma.sum_gammaMangoldt_primePowers_le_cost Nat.prime_two K
   have hr := gamma_dyadic_zero_ramp_le_small_scale hx
   have hc := gamma_dyadic_weighted_euler_bounds.1
   norm_num only [Nat.cast_ofNat] at he
-  dsimp only [Analysis.gammaActualPrimeLocalCost]
+  dsimp only [AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost]
   simp only [Nat.cast_ofNat, map_pow, hχ, zero_pow (Nat.succ_ne_zero _), Complex.zero_re, sub_zero,
     one_mul]
   linarith only [he, hr, hc]

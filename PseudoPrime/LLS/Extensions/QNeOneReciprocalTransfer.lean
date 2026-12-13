@@ -46,8 +46,8 @@ theorem evenLogWeighted_le_reciprocalUpper_of_mainError {N : ℕ} [NeZero N] (hN
     primitiveReciprocalRaw_even_le_of_mainError hN2 hGRH hp hne (inv_ne_one.mpr hne) heven hx1 hE
   have hl := re_characterReciprocalSum_ge_of_pointwise_lower ψ hR hd
   have hu :=
-    AnalyticNumberTheory.DirichletLFunction.logWeighted_upper_even_GRH hN2 hGRH hp hne
-      (inv_ne_one.mpr hne) heven hx
+    AnalyticNumberTheory.DirichletL.logWeighted_upper_even_GRH hN2 hGRH hp hne (inv_ne_one.mpr hne)
+      heven hx
   rw [Real.sqrt_sq hy0.le] at hr hu
   rw [Real.log_pow] at hl hu
   norm_num only [Nat.cast_ofNat] at hl hu
@@ -62,7 +62,7 @@ theorem evenLogWeighted_le_reciprocalUpper_of_mainError {N : ℕ} [NeZero N] (hN
           (div_le_one (sq_pos_of_pos hy0)).mpr (by nlinarith only [hy])
         linarith only [hv])
   have hb :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe ψ| ≤
+    |AnalyticNumberTheory.DirichletL.primitiveBRe ψ| ≤
       ((1 / 2) * (1 - 1 / y ^ 2) * f - 4 / 5 - (2 * Real.log y - (r + e + 4 / 5) - d)) /
         (1 - 1 / y) ^ 2 := by
     apply (le_div_iff₀ hden).mpr
@@ -216,7 +216,7 @@ theorem not_oddPrimeTrivial_reciprocal_errors_GRH {q : ℕ} [NeZero q] (χ : Dir
   have hprim := AnalyticNumberTheory.Arithmetic.primitiveCharacter_ne_one χ hne
   have hf : 2 ≤ χ.conductor := by
     have h0 := NeZero.pos χ.conductor
-    have h1 := AnalyticNumberTheory.DirichletLFunction.character_level_ne_one_of_ne_one hprim
+    have h1 := AnalyticNumberTheory.DirichletL.character_level_ne_one_of_ne_one hprim
     exact Nat.succ_le_iff.mpr (Nat.lt_of_le_of_ne h0 (Ne.symm h1))
   have hx := Analysis.sq_ge_64_of_ge_8 hy
   have hx2 : (2 : ℝ) ≤ y ^ 2 := le_trans (by norm_num only) hx

@@ -49,8 +49,7 @@ theorem norm_characterLogWeightedSum_le_ambient_explicit {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) [NeZero χ.conductor] (hq : 64 ≤ q) (hc : 3 ≤ χ.conductor)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 1 < x) :
     ‖AnalyticNumberTheory.Arithmetic.characterLogWeightedSum x χ‖ ≤
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| *
-          (2 * Real.sqrt x + 2) +
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| * (2 * Real.sqrt x + 2) +
         ((2 / 3 : ℝ) * Real.log ((q : ℝ) / Real.pi) + 4) * Real.log x +
         |Real.log ((χ.conductor : ℝ) / Real.pi) * Real.log x / 2 +
             logCorrection χ.primitiveCharacter x| +
@@ -109,7 +108,7 @@ This is the zero-mass substitution preceding equation (4.8). -/
 theorem primitive_zeroMass_logWeightedContribution_le {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (hq : 3 ≤ q) (hp : χ.IsPrimitive)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 10000 ≤ x) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| * (2 * Real.sqrt x + 2) ≤
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ| * (2 * Real.sqrt x + 2) ≤
       (Real.sqrt x + 19 / 6) *
         ((1 - 1 / x) * Real.log ((q : ℝ) / Real.pi) -
             2 * (AnalyticNumberTheory.Arithmetic.characterReciprocalWeightedSum x χ).re +
@@ -125,7 +124,7 @@ theorem primitive_zeroMass_logWeightedContribution_le {q : ℕ} [NeZero q]
   have hb := (le_div_iff₀ hd).mp (character_zeroMass_bounds χ hq hp hGRH hx1).2
   have hc :=
     mul_le_mul_of_nonneg_right (logarithmic_mass_coefficient_le hs)
-      (abs_nonneg (AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ))
+      (abs_nonneg (AnalyticNumberTheory.DirichletL.primitiveBRe χ))
   have hr :=
     mul_le_mul_of_nonneg_right hb
       (add_nonneg (Real.sqrt_nonneg x) (by norm_num only : (0 : ℝ) ≤ 19 / 6))
@@ -139,8 +138,7 @@ the primitive bound. This keeps the character sum needed for orthogonality. -/
 theorem primitiveZeroMass_logContribution_le_GRH {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     [NeZero χ.conductor] (hc : 3 ≤ χ.conductor)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 10000 ≤ x) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| *
-        (2 * Real.sqrt x + 2) ≤
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| * (2 * Real.sqrt x + 2) ≤
       (Real.sqrt x + 19 / 6) *
         ((1 - 1 / x) * Real.log ((χ.conductor : ℝ) / Real.pi) -
             2 * (AnalyticNumberTheory.Arithmetic.characterReciprocalWeightedSum x χ).re +

@@ -81,9 +81,10 @@ theorem gammaJacobi_actualSquare_dyadicCost_le {n : ℕ} {hn : Odd n} {hns : ¬I
     (K2 : Finset ℕ) {L : ℝ} (hL : 100 * Real.log 10 ≤ L) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ S,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale L)) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2 (Analysis.gammaRefinedScale L) ≤
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2
+          (Analysis.gammaRefinedScale L) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (3 / 4 : ℝ) := by
   have hf : 0 < (NumberTheory.complexQuadraticCharacter n hn).conductor :=
     (gamma_jacobi_modulus_eq_discriminant bridge).symm ▸ bridge.discriminant_pos
@@ -104,9 +105,9 @@ theorem gamma_jacobi_refined_input_square_dyadic_cost_le {n : ℕ} {hn : Odd n} 
     (K2 : Finset ℕ) (hlarge : 10 ^ 100 ≤ n) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ S,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale (Real.log n))) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2
           (Analysis.gammaRefinedScale (Real.log n)) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (3 / 4 : ℝ) := by
   exact
@@ -125,16 +126,21 @@ theorem gamma_jacobi_refined_actual_joint_local_cost_le {n : ℕ} {hn : Odd n} {
     (hL : 100 * Real.log 10 ≤ L) (hμ : 0 ≤ μ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ S,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale L)) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2 (Analysis.gammaRefinedScale L) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2
+          (Analysis.gammaRefinedScale L) +
         (∑ p ∈ R,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale L)) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (3 / 4 : ℝ) + μ * Real.log n +
         ∑ p ∈ R,
           Real.log p *
-            max (Analysis.gammaRamifiedCombinedCost p (Analysis.gammaRefinedScale L) - μ) 0 := by
+            max
+              (AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost p
+                  (Analysis.gammaRefinedScale L) -
+                μ)
+              0 := by
   have hs := gammaJacobi_actualSquare_dyadicCost_le bridge S hS hSχ K K2 hL
   have hr :=
     gamma_actual_ramified_cost_le_input_dual hn.pos R hR bridge.character hRχ K
@@ -152,17 +158,20 @@ theorem gamma_jacobi_refined_input_joint_local_cost_le {n : ℕ} {hn : Odd n} {h
     (hlarge : 10 ^ 100 ≤ n) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ S,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale (Real.log n))) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2
           (Analysis.gammaRefinedScale (Real.log n)) +
         (∑ p ∈ R,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale (Real.log n))) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (3 / 4 : ℝ) + μ * Real.log n +
         ∑ p ∈ R,
           Real.log p *
-            max (Analysis.gammaRamifiedCombinedCost p (Analysis.gammaRefinedScale (Real.log n)) - μ)
+            max
+              (AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost p
+                  (Analysis.gammaRefinedScale (Real.log n)) -
+                μ)
               0 := by
   exact
     gamma_jacobi_refined_actual_joint_local_cost_le bridge S R hS hR hSχ hRχ K K2
@@ -179,11 +188,12 @@ theorem gammaJacobi_jointLocal_finiteDual_le {n : ℕ} {hn : Odd n} {hns : ¬IsS
     (hL : 100 * Real.log 10 ≤ L) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ S,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale L)) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2 (Analysis.gammaRefinedScale L) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2
+          (Analysis.gammaRefinedScale L) +
         (∑ p ∈ R,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale L)) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (3 / 4 : ℝ) +
         gammaRamifiedDualParameter (Analysis.gammaRefinedScale L) * Real.log n +
@@ -205,15 +215,16 @@ The value-one branch is nonpositive, so discarding it is justified by
 the actual signed series theorem. This removes branch-set hypotheses. -/
 theorem gamma_actual_quadratic_local_sum_le_classified {n f : ℕ} (_hn : Odd n)
     (χ : DirichletCharacter ℂ f) (hq : χ.IsQuadratic) (K : ℕ → Finset ℕ) {x : ℝ} (hx : 0 < x) :
-    (∑ p ∈ n.primeFactors, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+    (∑ p ∈ n.primeFactors, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       (∑ p ∈ n.primeFactors.filter (fun p : ℕ ↦ χ p = -1),
-          Analysis.gammaActualPrimeLocalCost χ p (K p) x) +
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) +
         ∑ p ∈ n.primeFactors.filter (fun p : ℕ ↦ χ p = 0),
-          Analysis.gammaActualPrimeLocalCost χ p (K p) x := by
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x := by
   have hpoint (p : ℕ) (hp : p ∈ n.primeFactors) :
-    Analysis.gammaActualPrimeLocalCost χ p (K p) x ≤
-      (if χ p = -1 then Analysis.gammaActualPrimeLocalCost χ p (K p) x else 0) +
-        (if χ p = 0 then Analysis.gammaActualPrimeLocalCost χ p (K p) x else 0) := by
+    AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x ≤
+      (if χ p = -1 then AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x else 0) +
+        (if χ p = 0 then AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x
+        else 0) := by
     rcases hq p with h0 | h1 | hm
     · norm_num only [h0]
       simp only [ite_false, ite_true, zero_add, le_refl]
@@ -234,9 +245,9 @@ theorem gammaJacobi_allLocal_finiteDual_le {n : ℕ} {hn : Odd n} {hns : ¬IsSqu
     (K2 : Finset ℕ) (hlarge : 10 ^ 100 ≤ n) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ n.primeFactors,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale (Real.log n))) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2
           (Analysis.gammaRefinedScale (Real.log n)) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (3 / 4 : ℝ) +
         gammaRamifiedDualParameter (Analysis.gammaRefinedScale (Real.log n)) * Real.log n +
@@ -258,13 +269,13 @@ theorem gammaJacobi_allLocal_finiteDual_le {n : ℕ} {hn : Odd n} {hns : ¬IsSqu
       (by linarith only [Analysis.gamma_refined_scale_ge_twenty_thousand hL])
   change
     (∑ p ∈ n.primeFactors,
-        Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
           (Analysis.gammaRefinedScale (Real.log n))) ≤
       (∑ p ∈ S,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale (Real.log n))) +
         ∑ p ∈ R,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale (Real.log n)) at hc
   linarith only [hj, hc]
 

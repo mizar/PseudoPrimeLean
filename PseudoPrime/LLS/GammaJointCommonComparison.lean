@@ -59,7 +59,7 @@ theorem gamma_prime_trivial_false_of_joint_common {q Q : ℕ} [NeZero q] (hQ : 2
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x b C : ℝ} (hx : 2 ≤ x)
     (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x)
     (hCost :
-      (∑' n : ℕ, Analysis.gammaResolventMangoldtWeight n) +
+      (∑' n : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) +
           PaperStatements.gammaSignedGammaCost χ.primitiveCharacter.gammaFactor <
         C)
     (hgap : 0 ≤ gammaJointCommonSeparation Q χ b x C) :
@@ -82,7 +82,7 @@ theorem exists_prime_neg_one_of_joint_common {q Q : ℕ} [NeZero q] (hQ : 20000 
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x b C : ℝ} (hx : 2 ≤ x)
     (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x)
     (hCost :
-      (∑' n : ℕ, Analysis.gammaResolventMangoldtWeight n) +
+      (∑' n : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) +
           PaperStatements.gammaSignedGammaCost χ.primitiveCharacter.gammaFactor <
         C)
     (hgap : 0 ≤ gammaJointCommonSeparation Q χ b x C) :

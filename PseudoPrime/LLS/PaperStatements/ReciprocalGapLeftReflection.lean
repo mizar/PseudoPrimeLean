@@ -99,8 +99,8 @@ theorem reciprocalGap_completed_reflection {q : ℕ} [NeZero q] {χ : DirichletC
     rw [Complex.sub_re, Complex.div_ofNat_re, Complex.one_re]
     linarith only [hs]
   have he :=
-    AnalyticNumberTheory.DirichletLFunction.completedLogDeriv_functionalEq hp hne (s := 1 / 2 - s)
-      (AnalyticNumberTheory.DirichletLFunction.completed_ne_zero_of_one_le_re hinv hr)
+    AnalyticNumberTheory.DirichletL.completedLogDeriv_functionalEq hp hne (s := 1 / 2 - s)
+      (AnalyticNumberTheory.DirichletL.completed_ne_zero_of_one_le_re hinv hr)
   have hz : (1 : ℂ) - (1 / 2 - s) = s + 1 / 2 := by ring
   rw [hz] at he
   exact he

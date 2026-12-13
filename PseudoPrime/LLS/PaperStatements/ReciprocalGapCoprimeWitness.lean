@@ -26,7 +26,7 @@ noncomputable def reciprocalGapCoprimePoleBudget (h r : ℝ) (q : ℕ) (x M G : 
           AnalyticNumberTheory.Arithmetic.coprimePositiveMangoldtPrefix q B
             (fun n ↦ ((n : ℝ) ^ (1 + r))⁻¹)))
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal GRH data, positive h,r,x and coprime prime triviality,
 the first-pole residue is bounded by the coprime retained-prefix budget.
 Use horizontal Poisson comparison and the exact full-plus-coprime prefix identity.
@@ -41,11 +41,10 @@ theorem reciprocalGap_pole_re_le_coprime_prefix {h r x : ℝ} (hh : 0 < h) (hr :
     (MellinKernel.weightedResidue (reciprocalGapMellinKernel h hh)
           (fun z : ℂ ↦ χ.completedLFunction (z + 1 / 2)) x (-1 / 2)).re ≤
       reciprocalGapCoprimePoleBudget h r q x M G B := by
-  have hpi := AnalyticNumberTheory.DirichletLFunction.character_isPrimitive_inv hp
+  have hpi := AnalyticNumberTheory.DirichletL.character_isPrimitive_inv hp
   have hni : χ⁻¹⁻¹ ≠ 1 := by simpa only [inv_inv] using hne
   have hc := completedLogDeriv_prefix_bound_RH hq (hGRH q χ⁻¹ hpi) hpi hinv hni hr B hM hG
-  simp only [AnalyticNumberTheory.DirichletLFunction.character_inv_apply_eq_conj,
-    Complex.conj_re] at hc
+  simp only [AnalyticNumberTheory.DirichletL.character_inv_apply_eq_conj, Complex.conj_re] at hc
   have hpre :=
     AnalyticNumberTheory.Arithmetic.character_positive_prefix_eq_coprime χ B
       (fun n ↦ ((n : ℝ) ^ (1 + r))⁻¹) hB hsmall
@@ -88,7 +87,7 @@ theorem reciprocalGap_remainder_re_le_coprime_prefix {h r : ℝ} (hh : 0 < h) (h
   simp only [Complex.sub_re] at hΓ
   linarith only [hΓ, hP, hV]
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal GRH data and admissible positive kernel parameters,
 separation against a selected unit-supported principal sum gives a coprime prime
 where the character is not one. Retain the exact full-plus-coprime positive prefixes

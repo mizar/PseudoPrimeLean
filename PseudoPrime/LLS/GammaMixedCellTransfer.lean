@@ -44,10 +44,11 @@ theorem gamma_signed_excess_le_of_profile_certificate (c : GammaLocalCellData) (
       (C : ℝ) := by
   let R := (Finset.Icc 3 K).filter Nat.Prime
   let row := gammaProfileEnvelopeRow c
-  have hE : ∀ p ∈ R, Analysis.gammaPrimeEulerCost p ≤ ((row p).eulerUpper : ℝ) := by
+  have hE :
+    ∀ p ∈ R, AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ ((row p).eulerUpper : ℝ) := by
     intro p hp
     exact
-      Analysis.gamma_mixed_euler_upper_sound (Finset.mem_filter.mp hp).2
+      AnalyticNumberTheory.Gamma.gamma_mixed_euler_upper_sound (Finset.mem_filter.mp hp).2
         (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).1
   have hs :=
     gamma_envelope_prime_sum_upper R row c hc (fun p hp ↦ (Finset.mem_filter.mp hp).2)

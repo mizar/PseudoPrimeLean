@@ -37,8 +37,7 @@ theorem weightedComparisonCore_generic_of_grh {f : ℕ} [NeZero f] (hf2 : 2 ≤ 
     {ψ : DirichletCharacter ℂ f} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hprimitive : ψ.IsPrimitive) (hne : ψ ≠ 1) (hinv : ψ⁻¹ ≠ 1) {X dS dR : ℝ} (hX : 64 ≤ X)
     (hdS : weightedLogDefect ψ X ≤ dS) (hdR : weightedReciprocalDefect ψ X ≤ dR) :
-    LLSWeightedComparisonCore ψ X |AnalyticNumberTheory.DirichletLFunction.primitiveBRe ψ| dS dR
-      (-(11 / 4))
+    LLSWeightedComparisonCore ψ X |AnalyticNumberTheory.DirichletL.primitiveBRe ψ| dS dR (-(11 / 4))
     where
   logDefect_le := hdS
   reciprocalDefect_le := hdR
@@ -62,12 +61,11 @@ theorem weightedComparisonCore_of_trivialBelow {q : ℕ} [NeZero q] (χ : Dirich
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hX : 64 ≤ X)
     (htrivial : LLSCharacterTrivialBelow χ X) :
     LLSWeightedComparisonCore χ.primitiveCharacter X
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| 0 0
-      (-(11 / 4)) := by
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| 0 0 (-(11 / 4)) := by
   have hp := AnalyticNumberTheory.Arithmetic.primitiveCharacter_ne_one χ hne
   have hf : 2 ≤ χ.conductor := by
     have h0 := NeZero.pos χ.conductor
-    have h1 := AnalyticNumberTheory.DirichletLFunction.character_level_ne_one_of_ne_one hp
+    have h1 := AnalyticNumberTheory.DirichletL.character_level_ne_one_of_ne_one hp
     exact Nat.succ_le_iff.mpr (Nat.lt_of_le_of_ne h0 (Ne.symm h1))
   have ht := characterTrivialBelow_primitiveCharacter htrivial
   have hx : 0 < X := lt_of_lt_of_le (by norm_num only) hX

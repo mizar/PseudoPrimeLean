@@ -30,7 +30,8 @@ theorem gamma_transported_separation (hRH : RiemannHypothesis) {L : ℝ} (hL : 2
   have hcredit :
     gammaTransportedCredit L +
         (3 / 4 + ((5 / (4 * ((1589 / 2500 : ℝ) * (2591 / 10)))) * L + 377 / 100) + 7 / 60) / 2 ≤
-      ∑ k ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight k := by
+      ∑ k ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊,
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k := by
     dsimp only [gammaTransportedCredit]
     linarith only [hprefix]
   exact

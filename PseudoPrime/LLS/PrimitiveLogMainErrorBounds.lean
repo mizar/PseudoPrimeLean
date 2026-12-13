@@ -16,8 +16,8 @@ public import PseudoPrime.Analysis.PrimitiveReciprocalMainErrorBounds
 Pure numerical (character-free) content: the two "main error" functions appearing in the odd/even
 `s = 0` log-kernel residue closed forms
 (`PrimitiveLogResidueClosedForms.lean`,
-`DirichletLFunction.re_logMellinReg_deriv_zero_odd_GRH`,
-`DirichletLFunction.re_logEvenReg_deriv2_div2_GRH`) are
+`DirichletL.re_logMellinReg_deriv_zero_odd_GRH`,
+`DirichletL.re_logEvenReg_deriv2_div2_GRH`) are
 `≤ -11/4` once
 `x ≥ 64`. Mirrors `PrimitiveReciprocalMainErrorBounds.lean`'s odd/even numerical bounds, but odd
 and even are *not* proved by a shared argument here: odd's margin is tight (`≈ 0.02`) and needs a

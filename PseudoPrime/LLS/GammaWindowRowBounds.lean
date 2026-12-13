@@ -105,14 +105,15 @@ signed window numerator. Reuse the checked finite prefix and tail condition.
 Role: supply the window interface without generating new numerical data. -/
 theorem GammaLocalPrimeRow.window_bounds (r : GammaLocalPrimeRow) (c : GammaLocalCellData)
     (hcell : c.check = true) (hp : r.prime.Prime) (hc : r.check c = true) (θ : ℝ) :
-    Analysis.gammaPrimeEulerCost r.prime ≤ (r.eulerUpper : ℝ) ∧
+    AnalyticNumberTheory.Gamma.gammaPrimeEulerCost r.prime ≤ (r.eulerUpper : ℝ) ∧
       gammaRamifiedWindowNumerator r.prime c.lo c.hi θ ≤ (r.rampUpper : ℝ) - θ := by
   obtain ⟨hlo, hlohi, hslo, hrootlo, hshi, hroothi, htheta⟩ := c.check_sound hcell
   obtain ⟨hab, hnum⟩ := Bool.and_eq_true_iff.mp hc
   obtain ⟨hlog, hEuler⟩ := Bool.and_eq_true_iff.mp hab
   obtain ⟨he, hcut, hsize, hr, hcost, hex⟩ := of_decide_eq_true hnum
   have hE :=
-    (Analysis.gamma_prime_euler_interval_check_sound hEuler).2.trans ((Rat.cast_le (K := ℝ)).mpr he)
+    (AnalyticNumberTheory.Gamma.gamma_prime_euler_interval_check_sound hEuler).2.trans
+      ((Rat.cast_le (K := ℝ)).mpr he)
   norm_num only [Rat.cast_natCast] at hE
   have hcutR := (Rat.cast_le (K := ℝ)).mpr hcut
   norm_num only [Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow,

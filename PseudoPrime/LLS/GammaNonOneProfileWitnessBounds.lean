@@ -27,8 +27,8 @@ namespace PseudoPrime.LLS
 theorem exists_odd_prime_ne_one_of_gamma_prefix_profile {q : ℕ} [NeZero q] (hq : 20000 ≤ q)
     (χ : DirichletCharacter ℂ q) (hquad : χ.IsQuadratic) (hne : χ ≠ 1) (h2 : 2 ∣ q)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (prefixLen : ℕ) {C : ℝ}
-    (hC : Analysis.gammaResolventPrefixErrorSum prefixLen < C) {L : ℝ} (hL : 35000 ≤ L)
-    (hlogq : Real.log q ≤ L + 7 / 5)
+    (hC : AnalyticNumberTheory.Gamma.gammaResolventPrefixErrorSum prefixLen < C) {L : ℝ}
+    (hL : 35000 ≤ L) (hlogq : Real.log q ≤ L + 7 / 5)
     (hbudget :
       C + 64 / 9 + 21 / 10 + 17 / 10 + 2 * (693 / 100) + 3 / 20 + 1 / 100 +
           (11783423 / 25000000 : ℝ) * (7 / 5) ≤
@@ -94,8 +94,8 @@ theorem exists_odd_prime_ne_one_of_gamma_sixteen_log {q : ℕ} [NeZero q] (hq : 
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (4 / 5 : ℝ) * L ^ 2 ∧ χ p ≠ 1 := by
   exact
     exists_odd_prime_ne_one_of_gamma_prefix_profile hq χ hquad hne h2 hGRH 16
-      Analysis.gammaResolvent_sixteen_error_lt ((by norm_num only : (35000 : ℝ) ≤ 36090).trans hL)
-      hlogq (by linarith only [hL])
+      AnalyticNumberTheory.Gamma.gammaResolvent_sixteen_error_lt
+      ((by norm_num only : (35000 : ℝ) ≤ 36090).trans hL) hlogq (by linarith only [hL])
 
 /-- Under GRH for a nonprincipal quadratic character at even q≥20000,
  L≥36010 and log(q)≤L+7/5 yield an odd non-one prime at most (4/5)L².
@@ -108,7 +108,7 @@ theorem exists_odd_prime_ne_one_of_gamma_thirtyTwo_log {q : ℕ} [NeZero q] (hq 
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (4 / 5 : ℝ) * L ^ 2 ∧ χ p ≠ 1 := by
   exact
     exists_odd_prime_ne_one_of_gamma_prefix_profile hq χ hquad hne h2 hGRH 32
-      Analysis.gammaResolvent_thirtyTwo_error_lt ((by norm_num only : (35000 : ℝ) ≤ 36010).trans hL)
-      hlogq (by linarith only [hL])
+      AnalyticNumberTheory.Gamma.gammaResolvent_thirtyTwo_error_lt
+      ((by norm_num only : (35000 : ℝ) ≤ 36010).trans hL) hlogq (by linarith only [hL])
 
 end PseudoPrime.LLS

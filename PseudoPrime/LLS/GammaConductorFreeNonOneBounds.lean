@@ -28,7 +28,7 @@ theorem exists_oddPrime_neOne_conductorFree_GRH {q : ℕ} [NeZero q] (hq : 20000
     (χ : DirichletCharacter ℂ q) (hquad : χ.IsQuadratic) (hne : χ ≠ 1) (h2 : 2 ∣ q)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {L : ℝ} (hL : 30000 ≤ L)
     (hlogq : Real.log q ≤ L + 7 / 5) (prefixLen : ℕ) {C : ℝ}
-    (hC : Analysis.gammaResolventPrefixErrorSum prefixLen < C)
+    (hC : AnalyticNumberTheory.Gamma.gammaResolventPrefixErrorSum prefixLen < C)
     (hbudget : C + 1627 / 100 + (11783423 / 25000000 : ℝ) * (7 / 5) ≤ L / 795) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (4 / 5 : ℝ) * L ^ 2 ∧ χ p ≠ 1 := by
   let x := (32 / 99 : ℝ) * L ^ 2
@@ -85,19 +85,6 @@ theorem exists_odd_prime_ne_one_of_gamma_log_30000 {q : ℕ} [NeZero q] (hq : 20
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (4 / 5 : ℝ) * L ^ 2 ∧ χ p ≠ 1 := by
   exact
     exists_oddPrime_neOne_conductorFree_GRH hq χ hquad hne h2 hGRH hL hlogq 32
-      Analysis.gammaResolvent_thirtyTwo_error_lt (by linarith only [hL])
-
-/-- Under GRH, a nonprincipal quadratic character at even level q ≥ 20000
-has an odd prime with value different from one below (4/5)L² whenever
-L ≥ 30300 and log q ≤ L+7/5. Use the conductor-free adaptive character
-bound and certified common-scale errors; the strict main-term gap absorbs
-all constants on the full half-line. No numerical-gap hypothesis remains. -/
-theorem exists_odd_prime_ne_one_of_gamma_log_30300 {q : ℕ} [NeZero q] (hq : 20000 ≤ q)
-    (χ : DirichletCharacter ℂ q) (hquad : χ.IsQuadratic) (hne : χ ≠ 1) (h2 : 2 ∣ q)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {L : ℝ} (hL : 30300 ≤ L)
-    (hlogq : Real.log q ≤ L + 7 / 5) :
-    ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (4 / 5 : ℝ) * L ^ 2 ∧ χ p ≠ 1 := by
-  exact
-    exists_odd_prime_ne_one_of_gamma_log_30000 hq χ hquad hne h2 hGRH (by linarith only [hL]) hlogq
+      AnalyticNumberTheory.Gamma.gammaResolvent_thirtyTwo_error_lt (by linarith only [hL])
 
 end PseudoPrime.LLS

@@ -18,7 +18,7 @@ namespace PseudoPrime.LLS
 /-- Claim: the existing ten node intervals certify the weight, slope and main-tail allowances.
 Proof: exact rational kernel arithmetic. Role: retain signed cancellation at the seed cutoff. -/
 theorem gamma_seed100_boundary_scalar_checks :
-    Analysis.gammaFiniteEulerUpper errorSeed100Ratios ≤ (5463 / 1000000 : ℚ) ∧
+    AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper errorSeed100Ratios ≤ (5463 / 1000000 : ℚ) ∧
       (-6139 / 1000000 : ℚ) ≤
         gammaFiniteWeightedLower gammaSlopeRationalCoefficient errorSeed100Ratios ∧
       (10329 / 1000 : ℚ) ≤
@@ -54,8 +54,9 @@ theorem gamma_seed100_smoothed_upper (hRH : RiemannHypothesis) :
 Proof: combine the node check and signed rational upper bound.
 Role: control the seed's negative Chebyshev product. -/
 theorem gamma_seed100_weight_upper :
-    Analysis.gammaResolventEulerWeight 100 ≤ (5463 / 1000000 : ℝ) := by
-  have h := (Analysis.gamma_finite_ratio_check_euler_bounds error_seed100_ratio_check).2
+    AnalyticNumberTheory.Gamma.gammaResolventEulerWeight 100 ≤ (5463 / 1000000 : ℝ) := by
+  have h :=
+    (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_euler_bounds error_seed100_ratio_check).2
   have hr := (Rat.cast_le (K := ℝ)).mpr gamma_seed100_boundary_scalar_checks.1
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h hr
   exact h.trans hr
@@ -86,8 +87,8 @@ nonnegative smoothed sum with an upper bound, and main-tail lower bound.
 Claim: the signed scalar expression bounds the boundary tail below.
 Proof: compare the two products with their proper signs. Role: reuse lower-tail certificates. -/
 theorem gamma_euler_boundary_tail_lower {b h p g v M : ℝ}
-    (hh : Analysis.gammaResolventEulerWeight b ≤ h) (hh0 : 0 ≤ h) (hp : Chebyshev.psi b ≤ p)
-    (hg : g ≤ gammaEulerLogSlope b) (hg0 : g ≤ 0)
+    (hh : AnalyticNumberTheory.Gamma.gammaResolventEulerWeight b ≤ h) (hh0 : 0 ≤ h)
+    (hp : Chebyshev.psi b ≤ p) (hg : g ≤ gammaEulerLogSlope b) (hg0 : g ≤ 0)
     (hv0 : 0 ≤ AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum b)
     (hv : AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum b ≤ v)
     (hM : M ≤ gammaEulerTailMain b) : -h * p + g * v + M ≤ gammaEulerBoundaryTail b := by
@@ -125,7 +126,8 @@ Proof: combine the certified seed, seed tail and half-line error cap.
 Role: replace a large finite prefix certificate by one analytic tail upper bound. -/
 theorem gamma_euler_prefix_lower_of_tail_upper (hRH : RiemannHypothesis) {b B : ℝ} (hb : 50000 ≤ b)
     (hB : gammaEulerBoundaryTail b ≤ B) :
-    (61423 / 5000 : ℝ) - B ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (61423 / 5000 : ℝ) - B ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     gamma_euler_prefix_lower_from_seed100_error hRH hb (gamma_seed100_boundary_tail_lower hRH) hB
   linarith only [h]

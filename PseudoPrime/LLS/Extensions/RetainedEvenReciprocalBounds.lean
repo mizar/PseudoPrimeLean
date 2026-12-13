@@ -24,7 +24,7 @@ theorem primitiveReciprocalRaw_even_le_neg_179_div_200 {N : ℕ} [NeZero N] (hN2
     (hp : χ.IsPrimitive) (hne : χ ≠ 1) (heven : χ.Even) {x : ℝ} (hx : 64 ≤ x) :
     (AnalyticNumberTheory.Arithmetic.characterReciprocalWeightedSum x χ).re ≤
       (1 / 2) * (1 - 1 / x) * (Real.log N - Real.log Real.pi) - 179 / 200 -
-        (1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| := by
+        (1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| := by
   have hx1 : (1 : ℝ) < x := by linarith only [hx]
   have h :=
     primitiveReciprocalRaw_even_le_of_mainError hN2 hGRH hp hne (inv_ne_one.mpr hne) heven hx1

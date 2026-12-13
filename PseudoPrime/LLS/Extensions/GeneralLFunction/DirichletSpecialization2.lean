@@ -84,8 +84,8 @@ theorem ofDirichletCharacter_riemannHypothesis {q : ℕ} [NeZero q] (χ : Dirich
     (ofDirichletCharacter χ).RiemannHypothesis := by
   intro ρ
   exact
-    AnalyticNumberTheory.DirichletLFunction.completed_zero_re_eq_half_of_RH hRH hp
-      (inv_ne_one.mpr hne) ((ofDirichletCharacter_completed_eq_zero_iff χ ρ).mp ρ.property)
+    AnalyticNumberTheory.DirichletL.completed_zero_re_eq_half_of_RH hRH hp (inv_ne_one.mpr hne)
+      ((ofDirichletCharacter_completed_eq_zero_iff χ ρ).mp ρ.property)
 
 /-- The normalization factor is entire, since its complex-power base is nonzero.
 Differentiate the exponent and multiply by the constant parity factor.
@@ -152,7 +152,7 @@ theorem dirichlet_zeroMass_divisor_tsum {q : ℕ} [NeZero q] (χ : DirichletChar
     AnalyticNumberTheory.General.tsum_zeroMultiplicity_eq_divisor
       (DirichletCharacter.differentiable_completedLFunction hne)
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For a primitive nonprincipal character of modulus at least two under its individual RH,
 the degree-one zero mass equals `2 * |primitiveBRe χ|`. Convert the normalized mass to the
 completed function's divisor sum and apply the single-character mass identity.
@@ -160,8 +160,7 @@ This supplies the zero-mass substitution in Lemma 2.5 without RH for other chara
 theorem dirichlet_zeroMass_two_BRe_RH {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hq : 2 ≤ q)
     (hp : χ.IsPrimitive) (hne : χ ≠ 1)
     (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ) :
-    (ofDirichletCharacter χ).zeroMass =
-      2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| := by
+    (ofDirichletCharacter χ).zeroMass = 2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| := by
   rw [dirichlet_zeroMass_divisor_tsum χ hne]
   exact tsum_invNormSq_eq_abs_BRe_RH hq hRH hp hne (inv_ne_one.mpr hne)
 
@@ -171,8 +170,7 @@ Use the divisor-mass identity after normalization. This supplies the mass term f
 theorem dirichlet_zeroMass_two_BRe_GRH {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hq : 2 ≤ q)
     (hp : χ.IsPrimitive) (hne : χ ≠ 1)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
-    (ofDirichletCharacter χ).zeroMass =
-      2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| := by
+    (ofDirichletCharacter χ).zeroMass = 2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| := by
   exact dirichlet_zeroMass_two_BRe_RH χ hq hp hne (hGRH q χ hp)
 
 end PseudoPrime.LLS.Extensions.GeneralLFunction

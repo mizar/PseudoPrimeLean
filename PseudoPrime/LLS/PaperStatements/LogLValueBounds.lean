@@ -65,13 +65,13 @@ theorem characterLogLValue_bounds {q : ℕ} [NeZero q] (χ : DirichletCharacter 
     (hx : 2 ≤ x) :
     (characterLogLValueSum χ x).re + characterGammaLogTerm χ / Real.log x -
           (1 / Real.log x + 2 / (Real.sqrt x * (Real.log x) ^ 2)) *
-            |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| -
+            |AnalyticNumberTheory.DirichletL.primitiveBRe χ| -
           2 / (x * (Real.log x) ^ 2) ≤
         Real.log ‖χ.LFunction 1‖ ∧
       Real.log ‖χ.LFunction 1‖ ≤
         (characterLogLValueSum χ x).re + characterGammaLogTerm χ / Real.log x -
             (1 / Real.log x - 2 / (Real.sqrt x * (Real.log x) ^ 2)) *
-              |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| +
+              |AnalyticNumberTheory.DirichletL.primitiveBRe χ| +
           2 / (x * (Real.log x) ^ 2) := by
   obtain ⟨θ₁, θ₂, hθ₁, hθ₂, hformula⟩ :=
     (lls_lemma25_of_general_formula Extensions.lls_propL1_general_proof) q χ hq hp hRH x hx
@@ -94,7 +94,7 @@ theorem logLValue_le_unsigned {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
     Real.log ‖χ.LFunction 1‖ ≤
       logLValueSum x + characterGammaLogTerm χ / Real.log x -
           (1 / Real.log x - 2 / (Real.sqrt x * (Real.log x) ^ 2)) *
-            |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| +
+            |AnalyticNumberTheory.DirichletL.primitiveBRe χ| +
         2 / (x * (Real.log x) ^ 2) := by
   have h := (characterLogLValue_bounds χ hq hp hRH hx).2
   have hs := characterLogLValueSum_re_le χ (le_trans (by norm_num only : (1 : ℝ) ≤ 2) hx)
@@ -152,8 +152,8 @@ theorem character_zeroMass_bounds {q : ℕ} [NeZero q] (χ : DirichletCharacter 
               (AnalyticNumberTheory.Arithmetic.characterReciprocalWeightedSum x χ).re +
             reciprocalCorrection χ x) /
           (1 + 1 / Real.sqrt x) ^ 2 ≤
-        |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ∧
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤
+        |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ∧
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤
         (1 / 2 * (1 - 1 / x) * Real.log ((q : ℝ) / Real.pi) -
               (AnalyticNumberTheory.Arithmetic.characterReciprocalWeightedSum x χ).re +
             reciprocalCorrection χ x) /

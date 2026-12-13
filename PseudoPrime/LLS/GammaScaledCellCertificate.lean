@@ -21,7 +21,7 @@ Excess and dual bound local costs; ramp/principal/pole/leftError bound the four 
 LogX/logE and their indices certify logarithms; support bounds the relevant prime set.
 Invariant: scalarCheck, row checks and the allowance sum must be proved separately.
 Role: reuse one separation proof while changing the witness coefficient and starting scale. -/
-structure GammaScaledCellCertificate where
+structure ScaledGammaCell where
   scale : ℚ
   rootLoRatio : ℚ
   rootHiRatio : ℚ
@@ -41,13 +41,13 @@ structure GammaScaledCellCertificate where
 
 /-- Input: rational certificate data. Definition: the corresponding scale-parametric cell.
 Output: local scale/root data. Role: share the row and elementary-error checks. -/
-def GammaScaledCellCertificate.cell (c : GammaScaledCellCertificate) : GammaLocalCellData :=
+def ScaledGammaCell.cell (c : ScaledGammaCell) : GammaLocalCellData :=
   gammaScaledEnvelopeCell c.scale c.rootLoRatio c.rootHiRatio c.left c.right
 
 /-- Input: certificate data. Definition: all sign, root, support, logarithm, error,
 price and scalar-gap comparisons; row checks and their sum remain separate.
 Output: a Boolean numerical check. Role: keep analytic obligations explicit and executable. -/
-def GammaScaledCellCertificate.scalarCheck (c : GammaScaledCellCertificate) : Bool :=
+def ScaledGammaCell.scalarCheck (c : ScaledGammaCell) : Bool :=
   decide
     (0 < c.scale ∧
       10 ≤ c.left ∧
@@ -82,8 +82,8 @@ def GammaScaledCellCertificate.scalarCheck (c : GammaScaledCellCertificate) : Bo
 and L in the cell. Claim: the scale/prefix are admissible and the actual margin is at least 7/60.
 Proof: adaptive dual transfer, generic errors, transported prefix and scalar separation.
 Role: turn compact numerical cell certificates into the existing prime-witness criterion. -/
-theorem GammaScaledCellCertificate.separation (c : GammaScaledCellCertificate)
-    (hRH : RiemannHypothesis) (hc : c.scalarCheck = true)
+theorem ScaledGammaCell.separation (c : ScaledGammaCell) (hRH : RiemannHypothesis)
+    (hc : c.scalarCheck = true)
     (hrows :
       ∀ p ∈ (Finset.Icc 3 c.support).filter Nat.Prime,
         (gammaAdaptiveProfileRow c.cell p).envelopeCheck c.cell = true)

@@ -54,7 +54,7 @@ Retain g before comparing caps; this transfers window gains without new local da
 theorem gamma_joint_margin_gt_of_credited_polynomial {L x b C D g : ℝ} (hx : 1 ≤ x)
     (hcredit :
       C + (3 / 4 + D + 7 / 60 - g) / 2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : gammaScaleSignedDualBudget L x ≤ D)
     (hpoly : GammaPairedPolynomialCondition (L + 7 / 5) x C)
     (hgain :
@@ -137,7 +137,7 @@ theorem loweredPrimeAllowance_dual_cap (c : GammaLocalCellData) (rows : ℕ → 
     (hcheck : ∀ p ∈ S, (rows p).prime = p ∧ (rows p).envelopeCheck c = true)
     (he :
       ∀ p ∈ gammaAnchoredWindowPrimeSet c.hi,
-        Analysis.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ))
+        AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ))
     (hE : (∑ p ∈ S, loweredPrimeAllowance c rows lo root p) ≤ E) {L x : ℝ} (hL : 0 ≤ L)
     (hlox : (lo : ℝ) ≤ x) (hxhi : x ≤ (c.hi : ℝ)) :
     gammaScaleSignedDualBudget L x ≤ 5 / (4 * (root : ℝ)) * L + (E : ℝ) := by

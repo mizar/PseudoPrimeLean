@@ -35,7 +35,7 @@ theorem gammaCharacterSum_re_le_nearSquare_conductor {q : ℕ} [NeZero q] (hq : 
   have hpole := (nearSquare_gamma_dyadic_pole_budgets hL hlogq).2
   have hu :=
     gammaCharacterSum_re_le_conductor_free_prefix hq χ hne hGRH hx 32
-      Analysis.gammaResolvent_thirtyTwo_error_lt
+      AnalyticNumberTheory.Gamma.gammaResolvent_thirtyTwo_error_lt
   linarith only [hu, he.1, hpole]
 
 end PseudoPrime.LLS.PaperStatements

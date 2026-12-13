@@ -124,8 +124,8 @@ Combine its retained integer prefix, signed Chebyshev and logarithmic
 boundary terms, and explicit main integral. It uses only finite arithmetic
 quantities and real elementary functions, and is enclosed by the error budget. -/
 noncomputable def gammaEulerMassCenter (a : ℝ) : ℝ :=
-  (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m) -
-      Analysis.gammaResolventEulerWeight a * Chebyshev.psi a +
+  (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+      AnalyticNumberTheory.Gamma.gammaResolventEulerWeight a * Chebyshev.psi a +
     gammaEulerLogSlope a * AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum a +
     gammaEulerTailMain a
 
@@ -161,7 +161,7 @@ theorem gammaEulerTailError_sub_abs_le (hRH : RiemannHypothesis) {a b : ℝ} (ha
 the finite center plus the signed error. Use the exact mass identity and
 replace the derivative boundary by the proved explicit logarithmic slope. -/
 theorem gammaEulerMass_eq_center_add_error (hRH : RiemannHypothesis) {a : ℝ} (ha : 1 ≤ a) :
-    (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) =
+    (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) =
       gammaEulerMassCenter a + gammaEulerTailError a := by
   have h := gammaEulerMass_eq_prefix_boundary_main_error hRH ha
   rw [← gammaEulerLogSlope_eq_mul_deriv (zero_lt_one.trans_le ha)] at h
@@ -172,8 +172,8 @@ between its finite center minus and plus the explicit error allowance.
 The exact identity and absolute-error bound remove the infinite numerical obligation. -/
 theorem gammaEulerMass_bounds (hRH : RiemannHypothesis) {a : ℝ} (ha : 1 ≤ a) :
     gammaEulerMassCenter a - gammaEulerTailErrorBudget a ≤
-        (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) ∧
-      (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) ≤
+        (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) ∧
+      (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) ≤
         gammaEulerMassCenter a + gammaEulerTailErrorBudget a := by
   have hm := gammaEulerMass_eq_center_add_error hRH ha
   have he := abs_le.mp (gammaEulerTailError_abs_le_budget hRH ha)
@@ -184,7 +184,7 @@ upper bound for the actual infinite Euler mass under RH. The cutoff is
 at least one. This is the interface used by the scalar numerical certificates. -/
 theorem gammaEulerMass_le_of_finite_bounds (hRH : RiemannHypothesis) {a c e : ℝ} (ha : 1 ≤ a)
     (hc : gammaEulerMassCenter a ≤ c) (he : gammaEulerTailErrorBudget a ≤ e) :
-    (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) ≤ c + e := by
+    (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) ≤ c + e := by
   exact (gammaEulerMass_bounds hRH ha).2.trans (add_le_add hc he)
 
 end PseudoPrime.LLS

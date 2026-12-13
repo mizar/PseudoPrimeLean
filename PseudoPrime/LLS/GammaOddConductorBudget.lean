@@ -25,7 +25,8 @@ This abbreviation keeps the shared conductor accounting readable. -/
 noncomputable def gammaMinusOneActualLocalCost {f : ℕ} (χ : DirichletCharacter ℂ f) (p : ℕ)
     (K : Finset ℕ) (x : ℝ) : ℝ :=
   (∑ k ∈ K,
-      (1 - (χ (p ^ (2 * k + 1))).re) * Analysis.gammaResolventMangoldtWeight (p ^ (2 * k + 1))) +
+      (1 - (χ (p ^ (2 * k + 1))).re) *
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight (p ^ (2 * k + 1))) +
     Real.log p *
       ((∑' k : ℕ, Analysis.exponentialRampLocalCorrection (-1) ((p : ℝ) ^ (k + 1) / x) (k + 1)) /
         Real.sqrt x)
@@ -36,13 +37,15 @@ the certified small and large odd-prime bounds supply the numerical margin.
 This local fact is shared by both positive-power prefix interfaces. -/
 theorem gamma_odd_input_prime_square_allowance_le {n p : ℕ} (hn : Odd n) (hp : p ∈ n.primeFactors)
     {x : ℝ} (hx : 10000 ≤ x) :
-    Analysis.gammaSquareCombinedCost p x ≤ 2 * (11783423 / 25000000 : ℝ) := by
+    AnalyticNumberTheory.Gamma.gammaSquareCombinedCost p x ≤ 2 * (11783423 / 25000000 : ℝ) := by
   have hprime := Nat.prime_of_mem_primeFactors hp
   have hpne : p ≠ 2 := by
     intro he
     exact hn.not_two_dvd_nat (he ▸ Nat.dvd_of_mem_primeFactors hp)
   have hp3 : 3 ≤ p := Nat.succ_le_iff.mpr (lt_of_le_of_ne hprime.two_le (Ne.symm hpne))
-  exact (Analysis.gamma_odd_prime_square_cost_le hprime hp3 hx).trans (by norm_num only)
+  exact
+    (AnalyticNumberTheory.Gamma.gamma_odd_prime_square_cost_le hprime hp3 hx).trans
+      (by norm_num only)
 
 /-- The actual selected odd Euler and full ramp losses over odd input
 primes are at most 2M times their logarithmic weight. Sum the local cost
@@ -56,8 +59,8 @@ theorem gamma_odd_input_minus_one_local_cost_sum_le {n f : ℕ} (hn : Odd n) (S 
   have hpoint :=
     Finset.sum_le_sum
       (fun p hp ↦
-        (Analysis.gamma_minus_one_actual_prime_cost_le χ (Nat.prime_of_mem_primeFactors (hS hp))
-              (hχ p hp) (K p) (by linarith only [hx])).trans
+        (AnalyticNumberTheory.Gamma.gamma_minus_one_actual_prime_cost_le χ
+              (Nat.prime_of_mem_primeFactors (hS hp)) (hχ p hp) (K p) (by linarith only [hx])).trans
           (mul_le_mul_of_nonneg_left (gamma_odd_input_prime_square_allowance_le hn (hS hp) hx)
             (Real.log_nonneg (by exact_mod_cast (Nat.prime_of_mem_primeFactors (hS hp)).one_le))))
   change (∑ p ∈ S, gammaMinusOneActualLocalCost χ p (K p) x) ≤ _ at hpoint

@@ -129,9 +129,7 @@ theorem gaussian_noSmall_relative1000_GRH {q : ℕ} [NeZero q] (hq : 20000 ≤ q
     gaussian_level_one_sum_lower_relative hGRH.riemann hh hh1
       ((by norm_num only : (0 : ℝ) < 4).trans_le hx) hl
   have hm := mul_le_mul_of_nonneg_left hlo (Nat.cast_nonneg H.index)
-  have hhi :=
-    gaussian_principal_sum_le_conductor_bound_of_noSmallPrimes_constant_principal_prefix1000_gain hq
-      H hGRH hx hX hdiv hsmall
+  have hhi := gaussian_principal_le_of_prefix1000_gain hq H hGRH hx hX hdiv hsmall
   have he : Finset.Icc 1 ⌊lambda * x⌋₊ = Finset.Ioc 0 ⌊lambda * x⌋₊ := by
     ext n
     simp only [Finset.mem_Icc, Finset.mem_Ioc, Nat.succ_le_iff]

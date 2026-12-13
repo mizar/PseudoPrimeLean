@@ -49,7 +49,7 @@ theorem tendsto_nonneg_horizontal_of_le_one (K : MellinKernel) {b x : ℝ} (hb :
   simpa only [Complex.ofReal_one, Complex.one_cpow, mul_one, one_mul, mul_assoc, mul_comm,
     mul_left_comm] using h
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For a positive scale at most one, a nonnegative admissible strip and either signed
 height sequence, the Gamma horizontal integral tends to zero. The logarithmic Gamma
 bound and the unit-scale decay majorant remove the horizontal contour edges. -/
@@ -113,7 +113,7 @@ theorem tendsto_gamma_horizontalIntegral_of_le_one (K : MellinKernel) {N : ℕ}
   have h5 : 0 ≤ Real.log 5 := Real.log_nonneg (by norm_num only)
   nlinarith only [hg, hl, hn, hGa, abs_nonneg G, h5]
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For every positive scale, the Gamma horizontal integrals vanish on a nonnegative
 admissible strip. Split at scale one and combine the two established decay estimates.
 This is the horizontal limit required for inverse-scale Gamma line shifts. -/
@@ -131,7 +131,7 @@ theorem tendsto_gamma_horizontalIntegral_of_pos (K : MellinKernel) {N : ℕ}
   · exact tendsto_gamma_horizontalIntegral K χ hb hbK hb2 hx1 e he
   · exact tendsto_gamma_horizontalIntegral_of_le_one K χ hb hbK hb2 hx (lt_of_not_ge hx1).le e he
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For every positive scale and nonnegative admissible line below three halves, the
 Gamma integral equals its central-line integral. Absolute vertical integrability,
 holomorphy on the strip and vanishing horizontal edges justify Cauchy line shifting.
@@ -155,7 +155,7 @@ theorem gammaIntegral_eq_central_of_pos (K : MellinKernel) {N : ℕ} (χ : Diric
   have htop := tendsto_gamma_horizontalIntegral_of_pos K χ hb hbK hb2 hx 1 (Or.inl rfl)
   have hbot := tendsto_gamma_horizontalIntegral_of_pos K χ hb hbK hb2 hx (-1) (Or.inr rfl)
   have ht :=
-    AnalyticNumberTheory.RectangleGeometry.tendsto_boundaryIntegral (K := F) (a := 0) (b := b) T
+    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral (K := F) (a := 0) (b := b) T
       (Filter.tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
       (by
         simpa only [F, T, neg_one_mul, Complex.ofReal_neg, neg_mul, sub_eq_add_neg, one_mul] using
@@ -163,10 +163,10 @@ theorem gammaIntegral_eq_central_of_pos (K : MellinKernel) {N : ℕ} (χ : Diric
       (by simpa only [F, T, one_mul] using htop) (by simpa only [F, mul_comm] using hi0)
       (by simpa only [F, mul_comm] using hib)
   have hz (n : ℕ) :
-    AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral F ((0 : ℂ) - T n * Complex.I)
+    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral F ((0 : ℂ) - T n * Complex.I)
         ((b : ℂ) + T n * Complex.I) =
       0 := by
-    apply AnalyticNumberTheory.RectangleGeometry.boundaryIntegral_zero_of_holomorphic
+    apply AnalyticNumberTheory.Rectangles.boundaryIntegral_zero_of_holomorphic
     intro s hs
     have hsr : 0 ≤ s.re ∧ s.re ≤ b := by
       have hs' := hs.1

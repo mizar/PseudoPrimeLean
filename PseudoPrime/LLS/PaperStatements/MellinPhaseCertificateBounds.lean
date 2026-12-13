@@ -30,7 +30,7 @@ theorem negRe_zeroSum_le_prefix_nodeCheck_GRH (K : MellinKernel) {q : ℕ} [NeZe
         -(K.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t)).re ≤
           Analysis.finiteSignedResolvent l t) :
     -(∑' ρ : ℂ, K.oscillatingZeroTerm χ x ρ).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ l B := by
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ l B := by
   have h := Analysis.finiteSignedPhaseNodeCheck_sound l hc
   exact
     neg_re_oscillatingZeroSum_le_prefix K hq hGRH hp hne hinv hx l h.1
@@ -55,7 +55,7 @@ theorem gammaSum_phasePrefix_nodeCheck_GRH {q m : ℕ} [NeZero m] (hq : 20000 �
         -(gammaMellinKernel.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t)).re ≤
           Analysis.finiteSignedResolvent l t) :
     (∑' k : ℕ, gammaMellinKernel.summand χ x k).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ l B +
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ l B +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by
   have h := Analysis.finiteSignedPhaseNodeCheck_sound l hc

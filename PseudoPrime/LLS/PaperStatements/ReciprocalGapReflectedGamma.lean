@@ -14,7 +14,7 @@ public import PseudoPrime.LLS.PaperStatements.ReciprocalGapReflectedDigamma
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For any character, a fixed real parity shift between zero and one half expresses its
 Gamma logarithmic derivative through digamma at every point of positive real part.
 Split character parity and exclude Gamma poles using positivity.
@@ -149,7 +149,7 @@ theorem reciprocalGap_reflected_gammaFactor_integral {q : ℕ} (χ : DirichletCh
     reciprocalGap_reflected_digamma_integral hh hcl hcu hx hb, hf]
   ring
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal data with nonprincipal inverse, positive gap and x>=1,
 the actual reflected completed integral equals -x^(-1/2-h)/h times the inverse
 character's completed logarithmic derivative at 1+h. Split the integrable ordinary and

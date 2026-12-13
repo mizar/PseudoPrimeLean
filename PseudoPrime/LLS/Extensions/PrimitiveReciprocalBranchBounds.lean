@@ -42,7 +42,7 @@ theorem primitiveBRe_le_of_qneOne_one_branch {N : ℕ} [NeZero N] (χ : Dirichle
         k ∈ Finset.Icc 1 ⌊Real.log x / Real.log 2⌋₊ →
           p ∈ Finset.Ioc 0 ⌊x ^ ((1 : ℝ) / k)⌋₊ → p.Prime → Odd p → (χ.primitiveCharacter p = 1))
     (h2 : χ.primitiveCharacter 2 = 1) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| ≤
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| ≤
       ((1 / 2) * (1 - 1 / x) * (Real.log χ.conductor - Real.log Real.pi) - 4 / 5 -
           (Real.log x - 8 / 5 - Real.log 2)) /
         (1 - 1 / Real.sqrt x) ^ 2 := by
@@ -56,7 +56,7 @@ theorem primitiveBRe_le_of_qneOne_one_branch {N : ℕ} [NeZero N] (χ : Dirichle
       (show 2 ≤ χ.conductor
         by
         have hN1 : χ.conductor ≠ 1 :=
-          AnalyticNumberTheory.DirichletLFunction.character_level_ne_one_of_ne_one hprimne
+          AnalyticNumberTheory.DirichletL.character_level_ne_one_of_ne_one hprimne
         have hNpos : 0 < χ.conductor := NeZero.pos χ.conductor
         exact Nat.succ_le_iff.mpr (Nat.one_lt_iff_ne_zero_and_ne_one.mpr ⟨Nat.ne_of_gt hNpos, hN1⟩))
       hGRH hprimitive hprimne hinv heven hx
@@ -77,7 +77,7 @@ theorem primitiveBRe_le_of_qneOne_one_branch {N : ℕ} [NeZero N] (χ : Dirichle
   apply (le_div_iff₀ hden).2
   have hbd :
     (1 - 1 / Real.sqrt x) ^ 2 *
-        |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| ≤
+        |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| ≤
       (1 / 2) * (1 - 1 / x) * (Real.log χ.conductor - Real.log Real.pi) - 4 / 5 -
         (Real.log x - 8 / 5 - Real.log 2) := by
     linarith only [hraw, hlower, Real.log_pos one_lt_two]
@@ -96,7 +96,7 @@ theorem primitiveBRe_le_of_qneOne_zero_branch_even {N : ℕ} [NeZero N] (χ : Di
         k ∈ Finset.Icc 1 ⌊Real.log x / Real.log 2⌋₊ →
           p ∈ Finset.Ioc 0 ⌊x ^ ((1 : ℝ) / k)⌋₊ → p.Prime → Odd p → (χ.primitiveCharacter p = 1))
     (h2 : χ.primitiveCharacter 2 = 0) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| ≤
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| ≤
       ((1 / 2) * (1 - 1 / x) * (Real.log χ.conductor - Real.log Real.pi) - 4 / 5 -
           (Real.log x - 8 / 5 - Real.log 2)) /
         (1 - 1 / Real.sqrt x) ^ 2 := by
@@ -110,7 +110,7 @@ theorem primitiveBRe_le_of_qneOne_zero_branch_even {N : ℕ} [NeZero N] (χ : Di
       (show 2 ≤ χ.conductor
         by
         have hN1 : χ.conductor ≠ 1 :=
-          AnalyticNumberTheory.DirichletLFunction.character_level_ne_one_of_ne_one hprimne
+          AnalyticNumberTheory.DirichletL.character_level_ne_one_of_ne_one hprimne
         have hNpos : 0 < χ.conductor := NeZero.pos χ.conductor
         exact Nat.succ_le_iff.mpr (Nat.one_lt_iff_ne_zero_and_ne_one.mpr ⟨Nat.ne_of_gt hNpos, hN1⟩))
       hGRH hprimitive hprimne hinv heven hx
@@ -132,7 +132,7 @@ theorem primitiveBRe_le_of_qneOne_zero_branch_even {N : ℕ} [NeZero N] (χ : Di
   apply (le_div_iff₀ hden).2
   have hbd :
     (1 - 1 / Real.sqrt x) ^ 2 *
-        |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| ≤
+        |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| ≤
       (1 / 2) * (1 - 1 / x) * (Real.log χ.conductor - Real.log Real.pi) - 4 / 5 -
         (Real.log x - 8 / 5 - Real.log 2) := by
     linarith only [hraw, hlower]
@@ -158,7 +158,7 @@ theorem primitiveBRe_even_one_square_GRH {N : ℕ} [NeZero N] (χ : DirichletCha
           p ∈ Finset.Ioc 0 ⌊(y ^ 2) ^ ((1 : ℝ) / k)⌋₊ →
           p.Prime → Odd p → (χ.primitiveCharacter p = 1))
     (h2 : χ.primitiveCharacter 2 = 1) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| ≤
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| ≤
       (1 + 5 / (2 * y)) * (y / 2 - 2 * Real.log y + 1) := by
   have hypos : 0 < y := by linarith only [hy]
   have hy2 : 64 ≤ y ^ 2 := by nlinarith only [hy]
@@ -295,7 +295,7 @@ theorem primitiveBRe_even_zero_log4_GRH {N : ℕ} [NeZero N] (χ : DirichletChar
           p ∈ Finset.Ioc 0 ⌊(y ^ 2) ^ ((1 : ℝ) / k)⌋₊ →
           p.Prime → Odd p → (χ.primitiveCharacter p = 1))
     (h2 : χ.primitiveCharacter 2 = 0) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| ≤
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| ≤
       ((1 / 2) * (1 - 1 / y ^ 2) * (y + Real.log 4 - Real.log Real.pi) - 4 / 5 -
           (2 * Real.log y - 8 / 5 - Real.log 2)) /
         (1 - 1 / y) ^ 2 := by
@@ -347,7 +347,7 @@ theorem primitiveBRe_le_of_qneOne_neg_one_branch {N : ℕ} [NeZero N] (χ : Diri
         k ∈ Finset.Icc 1 ⌊Real.log x / Real.log 2⌋₊ →
           p ∈ Finset.Ioc 0 ⌊x ^ ((1 : ℝ) / k)⌋₊ → p.Prime → Odd p → (χ.primitiveCharacter p = 1))
     (h2 : χ.primitiveCharacter 2 = -1) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| ≤
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| ≤
       ((1 / 2) * (1 - 1 / x) * (Real.log χ.conductor - Real.log Real.pi) - 4 / 5 -
           (Real.log x - 8 / 5 - (4 / 3) * Real.log 2)) /
         (1 - 1 / Real.sqrt x) ^ 2 := by
@@ -361,7 +361,7 @@ theorem primitiveBRe_le_of_qneOne_neg_one_branch {N : ℕ} [NeZero N] (χ : Diri
       (show 2 ≤ χ.conductor
         by
         have hN1 : χ.conductor ≠ 1 :=
-          AnalyticNumberTheory.DirichletLFunction.character_level_ne_one_of_ne_one hprimne
+          AnalyticNumberTheory.DirichletL.character_level_ne_one_of_ne_one hprimne
         have hNpos : 0 < χ.conductor := NeZero.pos χ.conductor
         exact Nat.succ_le_iff.mpr (Nat.one_lt_iff_ne_zero_and_ne_one.mpr ⟨Nat.ne_of_gt hNpos, hN1⟩))
       hGRH hprimitive hprimne hinv heven hx
@@ -383,7 +383,7 @@ theorem primitiveBRe_le_of_qneOne_neg_one_branch {N : ℕ} [NeZero N] (χ : Diri
   apply (le_div_iff₀ hden).2
   have hbd :
     (1 - 1 / Real.sqrt x) ^ 2 *
-        |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| ≤
+        |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| ≤
       (1 / 2) * (1 - 1 / x) * (Real.log χ.conductor - Real.log Real.pi) - 4 / 5 -
         (Real.log x - 8 / 5 - (4 / 3) * Real.log 2) := by
     linarith only [hraw, hlower]
@@ -405,7 +405,7 @@ theorem primitiveBRe_even_negOne_square_GRH {N : ℕ} [NeZero N] (χ : Dirichlet
           p ∈ Finset.Ioc 0 ⌊(y ^ 2) ^ ((1 : ℝ) / k)⌋₊ →
           p.Prime → Odd p → (χ.primitiveCharacter p = 1))
     (h2 : χ.primitiveCharacter 2 = -1) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| ≤
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| ≤
       ((1 / 2) * (1 - 1 / y ^ 2) * (y - Real.log Real.pi) - 4 / 5 -
           (2 * Real.log y - 8 / 5 - (4 / 3) * Real.log 2)) /
         (1 - 1 / y) ^ 2 := by

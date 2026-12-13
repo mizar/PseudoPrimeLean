@@ -69,7 +69,7 @@ theorem exists_prime_neOne_reciprocalSaving_GRH {q : ℕ} [NeZero q] (χ : Diric
   have hN : 2 ≤ χ.conductor :=
     Nat.succ_le_iff.mpr
       (Nat.lt_of_le_of_ne (NeZero.pos χ.conductor)
-        (Ne.symm (AnalyticNumberTheory.DirichletLFunction.character_level_ne_one_of_ne_one hprim)))
+        (Ne.symm (AnalyticNumberTheory.DirichletL.character_level_ne_one_of_ne_one hprim)))
   have hL := Analysis.eight_lt_log_level hq
   have hy0 : 0 < y := by linarith only [hL, hy]
   have hx : (64 : ℝ) ≤ y ^ 2 := by nlinarith only [hL, hy]

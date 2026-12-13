@@ -38,7 +38,7 @@ theorem gammaPrimitiveSum_re_le_phase64_of_rounded_cover {ι : Type*} {q m : ℕ
             Analysis.roundedPhase64Gap G x (b i))
     (hcover : ∀ t : ℝ, |t| ≤ 5 → ∃ i ∈ S, t ∈ Set.Icc (a i : ℝ) (b i : ℝ)) :
     (∑' k : ℕ, gammaMellinKernel.summand χ x k).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ
           Analysis.phaseResolvent64Coefficients B +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by

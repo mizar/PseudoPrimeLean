@@ -27,7 +27,7 @@ theorem weightedComparisonCore_of_mainErrors {f : ℕ} [NeZero f] (hf2 : 2 ≤ f
     (hRo : Analysis.primitiveReciprocalOddMainError X ≤ -(1 / 4 : ℝ))
     (hRe : Analysis.primitiveReciprocalEvenMainError X ≤ -(1 / 4 : ℝ))
     (hdS : weightedLogDefect ψ X ≤ dS) (hdR : weightedReciprocalDefect ψ X ≤ dR) :
-    LLSWeightedComparisonCore ψ X |AnalyticNumberTheory.DirichletLFunction.primitiveBRe ψ| dS dR e
+    LLSWeightedComparisonCore ψ X |AnalyticNumberTheory.DirichletL.primitiveBRe ψ| dS dR e
     where
   logDefect_le := hdS
   reciprocalDefect_le := hdR
@@ -52,11 +52,11 @@ theorem weightedComparison_trivial_mainErrors_GRH {q : ℕ} [NeZero q] (χ : Dir
     (hRe : Analysis.primitiveReciprocalEvenMainError X ≤ -(1 / 4 : ℝ))
     (ht : LLSCharacterTrivialBelow χ X) :
     LLSWeightedComparisonCore χ.primitiveCharacter X
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| 0 0 e := by
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| 0 0 e := by
   have hp := AnalyticNumberTheory.Arithmetic.primitiveCharacter_ne_one χ hne
   have hf : 2 ≤ χ.conductor := by
     have h0 := NeZero.pos χ.conductor
-    have h1 := AnalyticNumberTheory.DirichletLFunction.character_level_ne_one_of_ne_one hp
+    have h1 := AnalyticNumberTheory.DirichletL.character_level_ne_one_of_ne_one hp
     exact Nat.succ_le_iff.mpr (Nat.lt_of_le_of_ne h0 (Ne.symm h1))
   have htrivial := characterTrivialBelow_primitiveCharacter ht
   have hx : 0 < X := zero_lt_one.trans hX

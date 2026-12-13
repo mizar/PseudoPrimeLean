@@ -135,7 +135,7 @@ theorem exists_prime_neg_one_of_principalLower_anchor128 {q A : ℕ} [NeZero q]
       P ≤
         2 * (exponentialRampMangoldtSum x / Real.sqrt x) -
           (∑' k : ℕ, PaperStatements.gammaMellinKernel.summand (1 : DirichletCharacter ℂ 1) x k).re)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (hgap :
       (q.primeFactors.card : ℝ) * Real.log ((99 / 40 : ℝ) * x) / Real.sqrt x <
         P - reflectedSplitUpper A C x + ((3643 / 1000 : ℝ) - 5 * b ^ (-1 / 4 : ℝ)) -
@@ -178,7 +178,7 @@ theorem exists_negOnePrime_le_quarterClipped_log_ambient {q A : ℕ} [NeZero q]
     clippedShiftPrincipalLower_le_actual hGRH.riemann (by linarith only [hx] : 1 ≤ r ^ 2)
       (div_pos hr0 (by norm_num only : (0 : ℝ) < 20)) (by linarith only [hr0])
   have hc :=
-    AnalyticNumberTheory.DirichletLFunction.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
+    AnalyticNumberTheory.DirichletL.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
       ((NumberTheory.primitiveCharacter_even_iff χ).mpr heven)
   have hcard :=
     AnalyticNumberTheory.Arithmetic.primeFactors_card_le_13_2_add_1_4_log

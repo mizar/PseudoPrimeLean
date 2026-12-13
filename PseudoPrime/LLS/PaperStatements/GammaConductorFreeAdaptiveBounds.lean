@@ -66,7 +66,8 @@ remainder. Prefix length and allowance remain parameters for later improvements.
 theorem gammaCharacterSum_re_le_conductor_free_prefix {q : ℕ} [NeZero q] (hq : 20000 ≤ q)
     (χ : DirichletCharacter ℂ q) (hne : χ ≠ 1)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 2 ≤ x)
-    (prefixLen : ℕ) {C : ℝ} (hC : Analysis.gammaResolventPrefixErrorSum prefixLen < C) :
+    (prefixLen : ℕ) {C : ℝ}
+    (hC : AnalyticNumberTheory.Gamma.gammaResolventPrefixErrorSum prefixLen < C) :
     let : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩;
     (∑' k : ℕ, gammaMellinKernel.summand χ.primitiveCharacter x k).re ≤
       (11783423 / 25000000 : ℝ) * Real.log χ.conductor + C +

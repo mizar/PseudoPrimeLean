@@ -40,7 +40,7 @@ theorem gamma_even_signed_cost_le_precise {q : ℕ} {χ : DirichletCharacter ℂ
           hab)
     norm_num only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] at ha
     have hh :=
-      AnalyticNumberTheory.DirichletLFunction.re_gammaFactor_even he
+      AnalyticNumberTheory.DirichletL.re_gammaFactor_even he
         (show (0 : ℝ) < 1 / 2 + (ab.1 : ℝ) by linarith only [ha])
     simpa only [Complex.ofReal_add, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat,
       Complex.ofReal_zero, add_zero] using congrArg (fun z : ℝ ↦ (ab.2 : ℝ) * z) hh
@@ -60,12 +60,12 @@ theorem gamma_resolvent_pole_sum_lt_precise :
 123901/10000. Combine xi zero-mass positivity with the precise poles and even
 Gamma cost. Role: strengthen the principal Euler budget without finite prime tables. -/
 theorem gamma_principal_euler_lt_precise (hRH : RiemannHypothesis) :
-    (∑' n : ℕ, Analysis.gammaResolventMangoldtWeight n) < (123901 / 10000 : ℝ) := by
+    (∑' n : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) <
+      (123901 / 10000 : ℝ) := by
   have he := AnalyticNumberTheory.RiemannXi.gammaResolvent_euler_le_poles_gamma hRH
   have hp := gamma_resolvent_pole_sum_lt_precise
   have hg :=
-    gamma_even_signed_cost_le_precise
-      AnalyticNumberTheory.DirichletLFunction.principal_modulus_one_even
+    gamma_even_signed_cost_le_precise AnalyticNumberTheory.DirichletL.principal_modulus_one_even
   linarith only [he, hp, hg]
 
 /-- Input: RH and any even character. Claim: principal Euler mass plus its signed
@@ -73,7 +73,7 @@ Gamma cost is less than 541/50. Keep the two signed contributions together.
 Role: replace fixed cost eleven by 10.82 in quadratic and MR comparisons. -/
 theorem gamma_even_common_cost_lt_precise {q : ℕ} {χ : DirichletCharacter ℂ q}
     (hRH : RiemannHypothesis) (heven : χ.Even) :
-    (∑' n : ℕ, Analysis.gammaResolventMangoldtWeight n) +
+    (∑' n : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) +
         PaperStatements.gammaSignedGammaCost χ.gammaFactor <
       (541 / 50 : ℝ) := by
   have he := gamma_principal_euler_lt_precise hRH
@@ -90,7 +90,7 @@ theorem gamma_primitive_sum_add_local_lt_common_cost {q Q : ℕ} [NeZero q] (hQ 
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x b : ℝ} (hx : 2 ≤ x)
     (hb : 1 ≤ b) (hone : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ b → Nat.Coprime p q → χ p = 1) {C : ℝ}
     (hCost :
-      (∑' n : ℕ, Analysis.gammaResolventMangoldtWeight n) +
+      (∑' n : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) +
           PaperStatements.gammaSignedGammaCost χ.primitiveCharacter.gammaFactor <
         C) :
     (∑' k : ℕ, PaperStatements.gammaMellinKernel.summand χ.primitiveCharacter x k).re +
@@ -103,14 +103,14 @@ theorem gamma_primitive_sum_add_local_lt_common_cost {q Q : ℕ} [NeZero q] (hQ 
   have hp := DirichletCharacter.primitiveCharacter_isPrimitive χ
   have hnp := AnalyticNumberTheory.Arithmetic.primitiveCharacter_ne_one χ hne
   have hz :=
-    AnalyticNumberTheory.DirichletLFunction.gammaMass_le_signedPrefix_RH
+    AnalyticNumberTheory.DirichletL.gammaMass_le_signedPrefix_RH
       (le_trans (by norm_num only : (2 : ℕ) ≤ 3) hm) (hGRH _ χ.primitiveCharacter hp) hp hnp
       (inv_ne_one.mpr hnp) (Finset.Ioc 0 ⌊b⌋₊)
   have hu :=
     PaperStatements.gammaPrimitiveSum_re_le_resolvent_conductor_free hQ hm (hmq.trans hqQ) hGRH hp
       hnp (inv_ne_one.mpr hnp) hx
   have he :=
-    AnalyticNumberTheory.DirichletLFunction.gammaPrefix_add_ramp_eq_cost χ.primitiveCharacter
+    AnalyticNumberTheory.DirichletL.gammaPrefix_add_ramp_eq_cost χ.primitiveCharacter
       (Nat.pos_of_ne_zero (NeZero.ne q)) hb
       (fun p hp hpb hcop ↦
         PaperStatements.primitiveCharacter_apply_one_of_apply_one χ (hone p hp hpb hcop))
@@ -149,7 +149,7 @@ theorem gamma_ramp_prime_trivial_false_of_common_cap {q Q : ℕ} [NeZero q] (hQ 
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x b C P : ℝ} (hx : 2 ≤ x)
     (hb : 1 ≤ b) (hbx : b ≤ (99 / 40 : ℝ) * x)
     (hCost :
-      (∑' n : ℕ, Analysis.gammaResolventMangoldtWeight n) +
+      (∑' n : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) +
           PaperStatements.gammaSignedGammaCost χ.primitiveCharacter.gammaFactor <
         C)
     (hP :

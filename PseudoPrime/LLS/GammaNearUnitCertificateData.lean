@@ -18,8 +18,7 @@ namespace PseudoPrime.LLS
 Definition: a scale-101/250 certificate with fixed rational root and pole/left bounds.
 Output: generic cell data, requiring separate scalar and row checks.
 Role: keep the shared constants outside the five small cell records. -/
-def gammaNearUnitCertificateData (a b C D R P ellX ellE : ℚ) (K jX : ℕ) :
-    GammaScaledCellCertificate :=
+def gammaNearUnitCertificateData (a b C D R P ellX ellE : ℚ) (K jX : ℕ) : ScaledGammaCell :=
   { scale := 101 / 250, rootLoRatio := 1589 / 2500, rootHiRatio := 63561 / 100000, left := a,
     right := b, excess := C, dual := D, ramp := R, principal := P, pole := 187 / 100,
     leftError := 27 / 200, logX := ellX, logE := ellE, support := K, logIndexX := jX,
@@ -28,7 +27,7 @@ def gammaNearUnitCertificateData (a b C D R P ellX ellE : ℚ) (K jX : ℕ) :
 /-- Input: one of five cell indices. Definition: consecutive cells covering [265,290].
 Output: rational certificate data; validity is proved separately.
 Role: provide a compact bridge without enumerating candidate input integers. -/
-def gammaNearUnitCertificate (i : Fin 5) : GammaScaledCellCertificate :=
+def gammaNearUnitCertificate (i : Fin 5) : ScaledGammaCell :=
   match i.val with
   | 0 =>
     gammaNearUnitCertificateData 265 266 (3775 / 1000) (2871 / 500) (2892 / 1000) (79 / 200)

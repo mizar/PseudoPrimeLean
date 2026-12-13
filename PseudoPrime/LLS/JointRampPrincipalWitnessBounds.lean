@@ -86,7 +86,7 @@ the general ramp comparison. This is the character input for improved MR rejecti
 theorem prime_trivial_false_of_jointRampPrincipal_prefix {q A : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (hne : χ ≠ 1) (hqA : q ≤ A)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x C g : ℝ} (hx : 2 ≤ x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (S : Finset ℕ) (hS : ∀ n ∈ S, (n : ℝ) ≤ (99 / 40 : ℝ) * x)
     (hg : g ≤ 2 * twoPoleEulerPrefixMass S) (hgap : 0 < jointRampPrincipalGap A (C - g) x) :
     ¬(∀ p : ℕ, p.Prime → (p : ℝ) ≤ (99 / 40 : ℝ) * x → χ p = 1) := by
@@ -121,7 +121,7 @@ Jacobi non-one argument. -/
 theorem exists_oddPrime_neOne_jointRampPrefix_GRH {q A : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hquad : χ.IsQuadratic) (hne : χ ≠ 1) (h2 : 2 ∣ q) (hqA : q ≤ A)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x C g : ℝ} (hx : 2 ≤ x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (S : Finset ℕ) (hS : ∀ n ∈ S, (n : ℝ) ≤ (99 / 40 : ℝ) * x) (hodd : ∀ n ∈ S, Odd n)
     (hg : g ≤ 2 * twoPoleEulerPrefixMass S)
     (hgap :
@@ -170,7 +170,7 @@ theorem exists_prime_negOne_jointRampConductor_GRH {q A : ℕ} [NeZero q] (χ : 
           AnalyticNumberTheory.Arithmetic.pairedEulerPrefixWeight (5 / 4) (11 / 4) (3 / 4) p ≤
             a * Real.log p + if p = 2 then d else 0)
     (hYcut : ∀ n ∈ Finset.Ioc 0 ⌊Y⌋₊, (n : ℝ) ≤ (99 / 40 : ℝ) * x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (hg : g ≤ twoPoleEulerPrefixMass (Finset.Ioc 0 ⌊Y⌋₊) - d)
     (hgap :
       (q.primeFactors.card : ℝ) * Real.log ((99 / 40 : ℝ) * x) / Real.sqrt x <

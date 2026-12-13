@@ -29,7 +29,7 @@ theorem exists_oddPrime_neOne_variablePrefix_GRH {q : ℕ} [NeZero q] (hq : 2000
     (χ : DirichletCharacter ℂ q) (hquad : χ.IsQuadratic) (hne : χ ≠ 1) (h2 : 2 ∣ q)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 1 ≤ x)
     (hcut : 1 ≤ (99 / 40 : ℝ) * x) (prefixLen : ℕ) {C : ℝ}
-    (hC : Analysis.gammaResolventPrefixErrorSum prefixLen < C)
+    (hC : AnalyticNumberTheory.Gamma.gammaResolventPrefixErrorSum prefixLen < C)
     (hgap :
       (∑' n : ℕ, PaperStatements.gammaMellinKernel.summand (1 : DirichletCharacter ℂ 1) x n).re +
           ((11783423 / 25000000 : ℝ) * Real.log χ.conductor + C + 64 / 9 +

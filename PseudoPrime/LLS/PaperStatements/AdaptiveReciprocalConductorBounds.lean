@@ -110,7 +110,7 @@ in the previously proved raw formula. This lowers the leading conductor coeffici
 theorem abs_primitiveBRe_le_adaptive_reciprocal {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     (hq : 3 ≤ q) (hp : χ.IsPrimitive)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤
       (1 / 2 : ℝ) * Real.log q + 2 * Real.log (Real.log q + 8) + 2 := by
   have hx : 64 ≤ (Real.log q + 8) ^ 2 := by nlinarith only [Real.log_natCast_nonneg q]
   exact

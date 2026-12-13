@@ -17,7 +17,7 @@ public import PseudoPrime.AnalyticNumberTheory.Arithmetic.LogLevelChange
 namespace PseudoPrime.LLS
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Under GRH, prime triviality up to x≥64, log(q)>8, and sqrt(x)≥log(q),
 the original-level logarithmic sum has a full-level upper bound with zero-mass
 constant 9/50 and reciprocal saving max(0,log(x)−32873/20800−primeFactorLogSum(q)).

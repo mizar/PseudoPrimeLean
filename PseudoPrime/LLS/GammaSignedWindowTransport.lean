@@ -87,7 +87,7 @@ mass transport and the denominator bound. Role: preserve local cancellation. -/
 theorem gamma_ramified_signed_cost_sub_theta_le_window {p : ℕ} (hp : 1 < p) {lo x hi θ : ℝ}
     (hlo : 0 < lo) (hlox : lo ≤ x) (hxhi : x ≤ hi) :
     gammaRamifiedSignedCombinedCost p x - gammaRamifiedThetaParameter θ x ≤
-      Analysis.gammaPrimeEulerCost p +
+      AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p +
         max (gammaRamifiedWindowNumerator p lo hi θ / Real.sqrt lo)
           (gammaRamifiedWindowNumerator p lo hi θ / Real.sqrt hi) := by
   have hm := gamma_ramified_ramp_mass_le_window hp hlo hlox hxhi
@@ -98,7 +98,9 @@ theorem gamma_ramified_signed_cost_sub_theta_le_window {p : ℕ} (hp : 1 < p) {l
     (div_le_div_of_nonneg_right hn (Real.sqrt_nonneg x)).trans
       (Analysis.signed_div_le_max_endpoints hlo hlox hxhi)
   change
-    Analysis.gammaPrimeEulerCost p + gammaRamifiedRampMass p x / Real.sqrt x - θ / Real.sqrt x ≤ _
+    AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p + gammaRamifiedRampMass p x / Real.sqrt x -
+        θ / Real.sqrt x ≤
+      _
   rw [add_sub_assoc, ← sub_div]
   exact add_le_add le_rfl hdiv
 
@@ -116,7 +118,7 @@ noncomputable def gammaRamifiedWindowExcessBound (lo hi e N : ℝ) : ℝ :=
 Claim: the positive local dual excess is bounded by the fixed row allowance.
 Use the signed cost transport and monotonicity. Role: certify a whole window. -/
 theorem gamma_ramified_excess_le_window_row {p : ℕ} (hp : 1 < p) {lo x hi θ e N : ℝ} (hlo : 0 < lo)
-    (hlox : lo ≤ x) (hxhi : x ≤ hi) (he : Analysis.gammaPrimeEulerCost p ≤ e)
+    (hlox : lo ≤ x) (hxhi : x ≤ hi) (he : AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ e)
     (hN : gammaRamifiedWindowNumerator p lo hi θ ≤ N) :
     max (gammaRamifiedSignedCombinedCost p x - gammaRamifiedThetaParameter θ x) 0 ≤
       gammaRamifiedWindowExcessBound lo hi e N := by
@@ -131,7 +133,7 @@ Claim: the weighted actual excess is bounded by the fixed row sum.
 Multiply by nonnegative log-prime weights and sum. Role: supply dual budgets. -/
 theorem gamma_ramified_window_excess_sum_le (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) {lo x hi θ : ℝ}
     (hlo : 0 < lo) (hlox : lo ≤ x) (hxhi : x ≤ hi) (e N : ℕ → ℝ)
-    (he : ∀ p ∈ S, Analysis.gammaPrimeEulerCost p ≤ e p)
+    (he : ∀ p ∈ S, AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ e p)
     (hN : ∀ p ∈ S, gammaRamifiedWindowNumerator p lo hi θ ≤ N p) :
     (∑ p ∈ S,
         Real.log p *

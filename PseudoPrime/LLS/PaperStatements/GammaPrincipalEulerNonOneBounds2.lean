@@ -25,7 +25,7 @@ theorem gammaCharacterSum_re_lt_common_euler_cost {q : ℕ} [NeZero q] (hq : 200
     (χ : DirichletCharacter ℂ q) (hne : χ ≠ 1)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x C : ℝ} (hx : 2 ≤ x)
     (hCost :
-      (∑' n : ℕ, Analysis.gammaResolventMangoldtWeight n) +
+      (∑' n : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) +
           gammaSignedGammaCost χ.primitiveCharacter.gammaFactor <
         C) :
     (∑' k : ℕ, gammaMellinKernel.summand χ.primitiveCharacter x k).re <
@@ -38,7 +38,7 @@ theorem gammaCharacterSum_re_lt_common_euler_cost {q : ℕ} [NeZero q] (hq : 200
   have hp := DirichletCharacter.primitiveCharacter_isPrimitive χ
   have hnp := AnalyticNumberTheory.Arithmetic.primitiveCharacter_ne_one χ hne
   have hz :=
-    AnalyticNumberTheory.DirichletLFunction.gammaMass_le_signedPrefix_RH
+    AnalyticNumberTheory.DirichletL.gammaMass_le_signedPrefix_RH
       (le_trans (by norm_num only : (2 : ℕ) ≤ 3) hm) (hGRH _ χ.primitiveCharacter hp) hp hnp
       (inv_ne_one.mpr hnp) ∅
   have hu :=

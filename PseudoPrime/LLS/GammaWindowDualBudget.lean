@@ -22,7 +22,8 @@ throughout the window. Restrict support, transport signed rows and compare
 dual parameters. Role: certify intervals without rebuilding local rows. -/
 theorem gamma_scale_signed_dual_budget_le_window_rows {L lo x hi E : ℝ} (hL : 0 ≤ L) (hlo : 1 ≤ lo)
     (hlox : lo ≤ x) (hxhi : x ≤ hi) (e N : ℕ → ℝ)
-    (he : ∀ p ∈ gammaAnchoredWindowPrimeSet hi, Analysis.gammaPrimeEulerCost p ≤ e p)
+    (he :
+      ∀ p ∈ gammaAnchoredWindowPrimeSet hi, AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ e p)
     (hN : ∀ p ∈ gammaAnchoredWindowPrimeSet hi, gammaRamifiedWindowNumerator p lo hi (5 / 4) ≤ N p)
     (hrows :
       (∑ p ∈ gammaAnchoredWindowPrimeSet hi,
@@ -41,7 +42,7 @@ theorem gamma_scale_signed_dual_budget_le_window_rows {L lo x hi E : ℝ} (hL : 
     gamma_anchored_signed_excess_le_certificate (gammaRamifiedDualPrimeSet x)
       (fun p hp ↦ ⟨(Finset.mem_filter.mp hp).2, (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).1⟩)
       (a := 160) (B := 13 / 25) (θ := 5 / 4) (by norm_num only) hx
-      (fun p hp ha ↦ Analysis.gamma_euler_anchor160_reciprocal hp ha) hcap
+      (fun p hp ha ↦ AnalyticNumberTheory.Gamma.gamma_euler_anchor160_reciprocal hp ha) hcap
   have hw :=
     gamma_ramified_window_excess_sum_le (gammaAnchoredWindowPrimeSet hi)
       (fun p hp ↦ (Finset.mem_filter.mp hp).2) hlo0 hlox hxhi e N he hN
@@ -77,7 +78,7 @@ theorem gammaSignedDual_checkedRows (c : GammaLocalCellData) (rows : ℕ → Gam
         E) :
     gammaScaleSignedDualBudget L x ≤ gammaRamifiedDualParameter c.lo * L + E := by
   have hb (p : ℕ) (hp : p ∈ gammaAnchoredWindowPrimeSet c.hi) :
-    Analysis.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ) ∧
+    AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ) ∧
       gammaRamifiedWindowNumerator p c.lo c.hi (5 / 4) ≤ ((rows p).rampUpper : ℝ) - 5 / 4 := by
     have hprime : (rows p).prime.Prime := (hcheck p hp).1.symm ▸ (Finset.mem_filter.mp hp).2
     have h := (rows p).window_bounds c hcell hprime (hcheck p hp).2 (5 / 4)

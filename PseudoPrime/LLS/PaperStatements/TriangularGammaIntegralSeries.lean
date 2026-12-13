@@ -16,7 +16,7 @@ public import PseudoPrime.LLS.PaperStatements.TriangularDigammaIntegralExchange
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For every Dirichlet character, choose the positive Gamma argument one quarter
 or three quarters and express its central logarithmic derivative through complex digamma.
 Split character parity and exclude poles using positive real parts. This supplies the

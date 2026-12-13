@@ -23,7 +23,7 @@ The weighted Mangoldt series is expressed using the pole, zero series and vertic
 
 namespace PseudoPrime.LLS.PaperStatements.MellinKernel
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For a nonprincipal character and a point with real part at least one, the weighted
 negative ordinary logarithmic derivative equals its completed counterpart plus the
 weighted gamma logarithmic derivative. All factors are nonzero in this half-plane.
@@ -45,7 +45,7 @@ theorem mellin_normalization_mul_two_pi :
   exact
     div_mul_cancel₀ _ (mul_ne_zero (by norm_num only) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal GRH data, scale at least one, and admissible lines enclosing
 the shifted zeros and kernel pole, the smoothed Mangoldt series equals the pole residue
 minus the oscillatory zero sum plus the normalized left completed integral and right gamma

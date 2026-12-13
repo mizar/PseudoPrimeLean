@@ -6,7 +6,6 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GammaSignedPrefixBounds
 public import PseudoPrime.LLS.GammaPrincipalPairedNegativeBounds
 public import PseudoPrime.LLS.PaperStatements.GammaPrincipalPairedNegativeBounds
 

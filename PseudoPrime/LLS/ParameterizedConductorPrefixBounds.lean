@@ -32,7 +32,7 @@ theorem gamma_primitive_local_le_of_prefix_GRH {q A : ℕ} [NeZero q] (χ : Diri
           AnalyticNumberTheory.Arithmetic.pairedEulerPrefixWeight (5 / 4) (11 / 4) (3 / 4) p ≤
             a * Real.log p + if p = 2 then d else 0)
     (hYcut : ∀ n ∈ Finset.Ioc 0 ⌊Y⌋₊, (n : ℝ) ≤ (99 / 40 : ℝ) * x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (ht : ∀ p : ℕ, p.Prime → ¬p ∣ q → (p : ℝ) ≤ (99 / 40 : ℝ) * x → χ p = 1) :
     (∑' n : ℕ, PaperStatements.gammaMellinKernel.summand χ.primitiveCharacter x n).re +
         gammaQuadraticLocalCorrection χ x ≤
@@ -76,7 +76,7 @@ theorem gamma_primitive_local_le_of_prefix_GRH {q A : ℕ} [NeZero q] (χ : Diri
       (by linarith only [hx] : 1 ≤ (99 / 40 : ℝ) * x) hscale
   have hlog :=
     Real.log_le_log (Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne q))) (Nat.cast_le.mpr hqA)
-  have hquot := AnalyticNumberTheory.DirichletLFunction.log_level_eq_conductor_add_quotient χ
+  have hquot := AnalyticNumberTheory.DirichletL.log_level_eq_conductor_add_quotient χ
   have hqa := congrArg (fun t : ℝ ↦ a * t) hquot
   rw [mul_add] at hqa
   dsimp only [twoPoleConstantUpper, signedTwoPoleUpper, twoPoleEulerPrefixMass] at *
@@ -97,7 +97,7 @@ theorem exists_prime_negOne_paramConductor_GRH {q A : ℕ} [NeZero q] (χ : Diri
           AnalyticNumberTheory.Arithmetic.pairedEulerPrefixWeight (5 / 4) (11 / 4) (3 / 4) p ≤
             a * Real.log p + if p = 2 then d else 0)
     (hYcut : ∀ n ∈ Finset.Ioc 0 ⌊Y⌋₊, (n : ℝ) ≤ (99 / 40 : ℝ) * x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (hg : g ≤ twoPoleEulerPrefixMass (Finset.Ioc 0 ⌊Y⌋₊) - d)
     (hgap :
       (q.primeFactors.card : ℝ) * Real.log ((99 / 40 : ℝ) * x) / Real.sqrt x <

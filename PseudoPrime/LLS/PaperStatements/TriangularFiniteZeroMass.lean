@@ -32,7 +32,7 @@ theorem triangular18_scale_one_arithmetic_norm_le {q : ℕ} [NeZero q] (χ : Dir
       K.function (((9 / 16 : ℝ) : ℂ) + Complex.I * t)
   have hb (t : ℝ) : ‖F t‖ ≤ (272 * 1000000000000 : ℝ) * (1 + t ^ 2)⁻¹ := by
     have ho :=
-      AnalyticNumberTheory.DirichletLFunction.norm_logDeriv_le_inv_gap χ
+      AnalyticNumberTheory.DirichletL.norm_logDeriv_le_inv_gap χ
         (by norm_num only : (1 : ℝ) < 17 / 16) t
     norm_num only at ho
     rw [mul_comm (t : ℂ) Complex.I] at ho

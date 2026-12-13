@@ -76,7 +76,7 @@ This connects the small-anchor analytic tail to the prime-witness consumer. -/
 theorem prime_trivial_false_of_anchoredEulerPrefix {q A : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hne : χ ≠ 1) (hqA : q ≤ A) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     {x C a b : ℝ} (hx : 2 ≤ x) (ha : 1 < a) (hab : a ≤ b) (hb : b ≤ (99 / 40 : ℝ) * x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (hgap : 0 < reflectedSplitGap A C x + 2 * anchoredTwoPolePrefixLower a b) :
     ¬(∀ p : ℕ, p.Prime → (p : ℝ) ≤ (99 / 40 : ℝ) * x → χ p = 1) := by
   have hg :=
@@ -106,7 +106,7 @@ theorem not_primeTrivial_anchoredVariable_GRH {q A : ℕ} [NeZero q] (χ : Diric
     (hne : χ ≠ 1) (hqA : q ≤ A) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     {x C a b h : ℝ} (hx : 2 ≤ x) (hh : 0 < h) (hhx : h ≤ x) (ha : 1 < a) (hab : a ≤ b)
     (hb : b ≤ (99 / 40 : ℝ) * x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (hgap :
       0 <
         variableRampPrincipalLower x h - reflectedSplitUpper A C x +

@@ -37,7 +37,7 @@ theorem gammaPrimitiveSum_re_le_symmetric_anchor_prefix {q m : ℕ} [NeZero m] (
                 Complex.exp (Complex.I * ((t * (Real.log x + d) : ℝ) : ℂ))).re ≤
           Analysis.finiteSignedResolvent l t) :
     (∑' k : ℕ, gammaMellinKernel.summand χ x k).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ l B +
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ l B +
         ((5 / 4 : ℚ) * d ^ 2 : ℝ) * (Real.log m + 76 / 5) +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by
@@ -58,14 +58,14 @@ theorem gammaPrimitiveSum_re_le_symmetric_anchor_prefix {q m : ℕ} [NeZero m] (
           Analysis.gammaHalf_phase_majorant_of_symmetric_anchors (by linarith only [hx]) l d hminus
             hplus t)
   have hmz :=
-    AnalyticNumberTheory.DirichletLFunction.logPhaseExtension_mass_le_RH hm2 (hGRH m χ hp) hp hne
-      hinv l hpos hd0
+    AnalyticNumberTheory.DirichletL.logPhaseExtension_mass_le_RH hm2 (hGRH m χ hp) hp hne hinv l
+      hpos hd0
   have hb :=
-    AnalyticNumberTheory.DirichletLFunction.signedResolvent_mass_le_prefix_RH hm2 (hGRH m χ hp) hp
-      hne hinv l hl (Analysis.finiteSignedMangoldtWeight_nonneg l hW) B
+    AnalyticNumberTheory.DirichletL.signedResolvent_mass_le_prefix_RH hm2 (hGRH m χ hp) hp hne hinv
+      l hl (Analysis.finiteSignedMangoldtWeight_nonneg l hW) B
   have hr := re_gamma_primitive_remainder_le_conductor_free hq hm hmq hp hne hinv hGRH hx
   simp only [Complex.add_re] at hr
-  dsimp only [AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget]
+  dsimp only [AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget]
   norm_num only [Rat.cast_mul, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat] at hmz ⊢
   linarith only [hz, hmz, hb, hr]
 

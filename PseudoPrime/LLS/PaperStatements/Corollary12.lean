@@ -6,8 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.LLS.PaperStatements.Corollary12AnalyticRoutes
-public import PseudoPrime.LLS.PaperStatements.Corollary12DivisorRoutes
+public import PseudoPrime.LLS.Corollary12.AnalyticRoutes.Corollary12AnalyticRoutes
+public import PseudoPrime.LLS.Corollary12.DivisorRoutes.Corollary12DivisorRoutes
 public import PseudoPrime.LLS.PaperStatements.ResidueRoutePartition
 public import PseudoPrime.LLS.PaperStatements.ResiduePrimeBounds
 public import PseudoPrime.NumberTheory.TotientPrimeCountBounds
@@ -24,8 +24,8 @@ with their separately verified route trees. -/
 private theorem reconstruction_routes_cover :
     (List.range 5696).all
         (fun i ↦
-          residueRoutePartitionCheck Corollary12AnalyticRoutes.routes
-            Corollary12DivisorRoutes.routes (4 + i)) =
+          residueRoutePartitionCheck Corollary12.AnalyticRoutes.routes
+            Corollary12.DivisorRoutes.routes (4 + i)) =
       true := by
   decide +kernel
 
@@ -41,8 +41,8 @@ private theorem leastPrime_of_lt_shared_lower {q : ℕ} [NeZero q] (hq : 4 ≤ q
     residueRoutePartitionCheck_of_all (lo := 4) (hi := 5700) reconstruction_routes_cover hq hu
   exact
     exists_least_residue_routePartition_GRH Corollary12PrimeCatalog.catalog_checked
-      Corollary12DirectCoverage.coreTree_checked Corollary12DivisorRoutes.routes_checked
-      Corollary12AnalyticRoutes.routes_checked hc (Nat.le_trans (Nat.le_of_lt hu) (by decide)) a
+      Corollary12.DirectCoverage.coreTree_checked Corollary12.DivisorRoutes.routes_checked
+      Corollary12.AnalyticRoutes.routes_checked hc (Nat.le_trans (Nat.le_of_lt hu) (by decide)) a
       hGRH
 
 /-- Under GRH, every unit residue at a modulus at least four has a least prime
@@ -61,7 +61,7 @@ theorem exists_least_prime_in_residue_le_totient_log_sq {q : ℕ} [NeZero q] (hq
     by_cases hshared : 5700 ≤ q
     · have hc : q.primeFactors.card ≤ 5 :=
         NumberTheory.primeFactors_card_le_five_of_lt_primorial_six (lt_of_le_of_lt hu (by decide))
-      exact Corollary12Reconstruction.leastPrime5 a hshared hu hc hGRH
+      exact Corollary12.Reconstruction.leastPrime5 a hshared hu hc hGRH
     · exact leastPrime_of_lt_shared_lower hq (Nat.lt_of_not_ge hshared) a hGRH
 
 end PseudoPrime.LLS.PaperStatements

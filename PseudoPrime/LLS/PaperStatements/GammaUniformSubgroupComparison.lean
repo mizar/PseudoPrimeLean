@@ -52,7 +52,7 @@ theorem gammaCharacterSum_re_le_uniform_thirtyTwo {q : ℕ} [NeZero q] (hq : 200
   have hlead := mul_le_mul_of_nonneg_left hlogf (by norm_num only : (0 : ℝ) ≤ 11783423 / 25000000)
   have hu :=
     gammaCharacterSum_re_le_variable_prefix_scale hq χ hne hGRH hx 32
-      Analysis.gammaResolvent_thirtyTwo_error_lt
+      AnalyticNumberTheory.Gamma.gammaResolvent_thirtyTwo_error_lt
   linarith only [hu, hpole, hleft, hlead]
 
 /-- Under GRH at q ≥ 20000 and log q ≥ 35000, the primitive average over

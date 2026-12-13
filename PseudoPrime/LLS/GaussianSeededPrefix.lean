@@ -21,16 +21,18 @@ namespace PseudoPrime.LLS
 is at least `704 / 125`. Transport the certified seed with the ordered
 error budget and use monotonicity. -/
 theorem gamma_prefix35000_seeded_strong (hRH : RiemannHypothesis) {b : ℝ} (hb : 35000 ≤ b) :
-    (704 / 125 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (704 / 125 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     gamma_prefix_lower_from_seed100 (b := 35000) (E := 3 / 40) hRH (by norm_num only)
       (sharp_seed_boundary hRH) (gamma_boundary35000_upper hRH) gammaEulerTailErrorBudget_le_seed100
   have hc :
     (704 / 125 : ℝ) ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊(35000 : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊(35000 : ℝ)⌋₊,
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
     linarith only [h]
   have hm :=
-    Analysis.gamma_euler_prefix_lower_mono (c := 704 / 125) (Nat.floor_mono hb)
+    AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_mono (c := 704 / 125) (Nat.floor_mono hb)
       (by
         norm_num only [Rat.cast_div, Rat.cast_ofNat]
         simpa only [Nat.floor_ofNat] using hc)
@@ -39,7 +41,8 @@ theorem gamma_prefix35000_seeded_strong (hRH : RiemannHypothesis) {b : ℝ} (hb 
 
 /-- The weaker prefix bound at cutoff 35000 follows from the strengthened estimate. -/
 theorem gamma_prefix35000_seeded (hRH : RiemannHypothesis) {b : ℝ} (hb : 35000 ≤ b) :
-    (11263 / 2000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m :=
+    (11263 / 2000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m :=
   (show (11263 / 2000 : ℝ) ≤ 704 / 125 by norm_num only).trans
     (gamma_prefix35000_seeded_strong hRH hb)
 
@@ -65,16 +68,18 @@ theorem gaussian_prefix35000_seeded (hRH : RiemannHypothesis) {b : ℝ} (hb : 35
 is at least `5757 / 1000`. Transport the certified seed with the ordered
 error budget and use monotonicity. -/
 theorem gamma_prefix50000_seeded_strong (hRH : RiemannHypothesis) {b : ℝ} (hb : 50000 ≤ b) :
-    (5757 / 1000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (5757 / 1000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     gamma_prefix_lower_from_seed100 (b := 50000) (E := 3 / 40) hRH (by norm_num only)
       (sharp_seed_boundary hRH) (boundary50000_refined hRH) gammaEulerTailErrorBudget_le_seed100
   have hc :
     (5757 / 1000 : ℝ) ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊,
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
     linarith only [h]
   have hm :=
-    Analysis.gamma_euler_prefix_lower_mono (c := 5757 / 1000) (Nat.floor_mono hb)
+    AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_mono (c := 5757 / 1000) (Nat.floor_mono hb)
       (by
         norm_num only [Rat.cast_div, Rat.cast_ofNat]
         simpa only [Nat.floor_ofNat] using hc)
@@ -83,7 +88,8 @@ theorem gamma_prefix50000_seeded_strong (hRH : RiemannHypothesis) {b : ℝ} (hb 
 
 /-- The weaker prefix bound at cutoff 50000 follows from the strengthened estimate. -/
 theorem gamma_prefix50000_seeded (hRH : RiemannHypothesis) {b : ℝ} (hb : 50000 ≤ b) :
-    (28783 / 5000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m :=
+    (28783 / 5000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m :=
   (show (28783 / 5000 : ℝ) ≤ 5757 / 1000 by norm_num only).trans
     (gamma_prefix50000_seeded_strong hRH hb)
 

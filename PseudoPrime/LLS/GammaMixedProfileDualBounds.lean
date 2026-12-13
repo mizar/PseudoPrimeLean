@@ -61,10 +61,11 @@ theorem gamma_profile_excess_le_300_310 {x : ℝ} (hxlo : 36000 ≤ x) (hxhi : x
     norm_num only [c, gammaProfileEnvelopeCell, Rat.cast_mul, Rat.cast_div, Rat.cast_pow,
       Rat.cast_ofNat]
     exact hxhi
-  have hE : ∀ p ∈ R, Analysis.gammaPrimeEulerCost p ≤ ((row p).eulerUpper : ℝ) := by
+  have hE :
+    ∀ p ∈ R, AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ ((row p).eulerUpper : ℝ) := by
     intro p hp
     exact
-      Analysis.gamma_mixed_euler_upper_sound (Finset.mem_filter.mp hp).2
+      AnalyticNumberTheory.Gamma.gamma_mixed_euler_upper_sound (Finset.mem_filter.mp hp).2
         (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).1
   have hs :=
     gamma_envelope_prime_sum_upper R row c gamma_profile_cell_300_310_check

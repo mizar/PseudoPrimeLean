@@ -35,11 +35,10 @@ theorem negative_primitive_prime_mem_quotientFactors {q p : ℕ} [NeZero q]
   have hcop := (ZMod.isUnit_iff_coprime p χ.conductor).mp hu
   have hnd := hpprime.coprime_iff_not_dvd.mp hcop
   have hdiv := (Nat.mem_primeFactors.mp hp).2.1
-  rw [← AnalyticNumberTheory.DirichletLFunction.conductor_mul_quotient χ] at hdiv
+  rw [← AnalyticNumberTheory.DirichletL.conductor_mul_quotient χ] at hdiv
   have hquot := (hpprime.dvd_mul.mp hdiv).resolve_left hnd
   exact
-    Nat.mem_primeFactors.mpr
-      ⟨hpprime, hquot, (AnalyticNumberTheory.DirichletLFunction.quotient_pos χ).ne'⟩
+    Nat.mem_primeFactors.mpr ⟨hpprime, hquot, (AnalyticNumberTheory.DirichletL.quotient_pos χ).ne'⟩
 
 /-- The log weight of level primes with negative primitive value is at most
 log(q/conductor). Embed their finite support into the quotient prime factors.
@@ -63,7 +62,7 @@ theorem sum_log_negPrimitive_le_log_quotient {q : ℕ} [NeZero q] (χ : Dirichle
       exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_le
     _ ≤ _ :=
       AnalyticNumberTheory.Arithmetic.sum_log_primeFactors_le_log
-        (AnalyticNumberTheory.DirichletLFunction.quotient_pos χ).ne'
+        (AnalyticNumberTheory.DirichletL.quotient_pos χ).ne'
 
 /-- The signed quadratic local correction sums log-weighted prime-power terms over
 all prime factors of the original level, normalized by sqrt(x).
@@ -114,7 +113,7 @@ theorem gammaQuadraticLocalCorrection_absorb_conductor {q : ℕ} [NeZero q]
       M * Real.log q + (q.primeFactors.card : ℝ) * Real.log ((99 / 40 : ℝ) * x) / Real.sqrt x := by
   have hs := Real.sqrt_pos.mpr hx
   have hquot0 : 0 ≤ Real.log (q / χ.conductor : ℕ) :=
-    Real.log_nonneg (by exact_mod_cast (AnalyticNumberTheory.DirichletLFunction.quotient_pos χ))
+    Real.log_nonneg (by exact_mod_cast (AnalyticNumberTheory.DirichletL.quotient_pos χ))
   have hmul := mul_le_mul_of_nonneg_left hM hquot0
   have hcost :
     Real.log (q / χ.conductor : ℕ) / Real.sqrt x ≤ M * Real.log (q / χ.conductor : ℕ) := by
@@ -134,7 +133,7 @@ theorem gammaQuadraticLocalCorrection_absorb_conductor {q : ℕ} [NeZero q]
             M * Real.log (q / χ.conductor : ℕ)) :=
       add_le_add (le_refl _) (add_le_add (le_refl _) hcost)
     _ = _ := by
-      rw [AnalyticNumberTheory.DirichletLFunction.log_level_eq_conductor_add_quotient χ]
+      rw [AnalyticNumberTheory.DirichletL.log_level_eq_conductor_add_quotient χ]
       ring
 
 end PseudoPrime.LLS

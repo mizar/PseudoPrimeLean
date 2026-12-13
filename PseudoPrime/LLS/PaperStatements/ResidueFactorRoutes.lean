@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.LLS.PaperStatements.Corollary12Reconstruction
+public import PseudoPrime.LLS.Corollary12.Reconstruction.Corollary12Reconstruction
 public import PseudoPrime.NumberTheory.CertificateTree
 public import PseudoPrime.NumberTheory.PrimeLookup
 
@@ -81,11 +81,11 @@ theorem leastPrime_of_smallResidueAnalyticCondition {q : ℕ} [NeZero q] (a : (Z
       IsLeast {n : ℕ | n.Prime ∧ (n : ZMod q) = (a : ZMod q)} p ∧
         (p : ℝ) ≤ ((q.totient : ℝ) * Real.log q) ^ 2 := by
   rcases hc with h1 | h2 | h3 | h4 | h5
-  · exact Corollary12Reconstruction.leastPrime1 a h1.1 hu h1.2 hGRH
-  · exact Corollary12Reconstruction.leastPrime2 a h2.1 hu h2.2 hGRH
-  · exact Corollary12Reconstruction.leastPrime3 a h3.1 hu h3.2 hGRH
-  · exact Corollary12Reconstruction.leastPrime4 a h4.1 hu h4.2 hGRH
-  · exact Corollary12Reconstruction.leastPrime5 a h5.1 hu h5.2 hGRH
+  · exact Corollary12.Reconstruction.leastPrime1 a h1.1 hu h1.2 hGRH
+  · exact Corollary12.Reconstruction.leastPrime2 a h2.1 hu h2.2 hGRH
+  · exact Corollary12.Reconstruction.leastPrime3 a h3.1 hu h3.2 hGRH
+  · exact Corollary12.Reconstruction.leastPrime4 a h4.1 hu h4.2 hGRH
+  · exact Corollary12.Reconstruction.leastPrime5 a h5.1 hu h5.2 hGRH
 
 /-- Lookup in a checked factor-route tree yields the GRH least-prime bound.
 Recover the queried modulus and its actual prime-count bound from the checked

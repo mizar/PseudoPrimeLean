@@ -25,7 +25,7 @@ theorem exists_oddPrime_neOne_logRatioPrefix_GRH {q : ℕ} [NeZero q] (hq : 2000
     (χ : DirichletCharacter ℂ q) (hquad : χ.IsQuadratic) (hne : χ ≠ 1) (h2 : 2 ∣ q)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {L : ℝ} (hL : 15000 ≤ L)
     (hlogL : Real.log L ≤ L / 2800) (hlogq : Real.log q ≤ L + 7 / 5) (prefixLen : ℕ) {C : ℝ}
-    (hC : Analysis.gammaResolventPrefixErrorSum prefixLen < C)
+    (hC : AnalyticNumberTheory.Gamma.gammaResolventPrefixErrorSum prefixLen < C)
     (hbudget : C + 1627 / 100 + (11783423 / 25000000 : ℝ) * (7 / 5) ≤ L / 795) :
     ∃ p : ℕ, p.Prime ∧ Odd p ∧ (p : ℝ) ≤ (4 / 5 : ℝ) * L ^ 2 ∧ χ p ≠ 1 := by
   let x := (32 / 99 : ℝ) * L ^ 2

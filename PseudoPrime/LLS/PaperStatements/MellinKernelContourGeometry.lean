@@ -21,7 +21,7 @@ the chosen left and right lines.
 
 namespace PseudoPrime.LLS.PaperStatements.MellinKernel
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal GRH data, no completed zero has ordinate equal to either
 signed good height. GRH gives real part one half, and horizontal nonvanishing excludes
 both candidate points. This prevents zeros on the horizontal contour edges. -/
@@ -76,22 +76,22 @@ residue formula's geometric hypothesis. -/
 theorem singularities_interior_goodHeight_GRH {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     {χ : DirichletCharacter ℂ q} (hGRH : GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive)
     (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) (n : ℕ) {a b : ℝ} (ha : a < -1 / 2) (hb : 1 / 2 < b) :
-    let T := DirichletLFunction.primitiveHorizontalHeightSeq hq hGRH hp hne hinv n
+    let T := DirichletL.primitiveHorizontalHeightSeq hq hGRH hp hne hinv n
     ∀
       s ∈
-        DirichletLFunction.completedKernelSingularities hp hne ((a : ℂ) - (T : ℂ) * Complex.I)
+        DirichletL.completedKernelSingularities hp hne ((a : ℂ) - (T : ℂ) * Complex.I)
           ((b : ℂ) + (T : ℂ) * Complex.I),
       s ∈
-        RectangleGeometry.rectangleOpenBox ((a : ℂ) - (T : ℂ) * Complex.I)
+        Rectangles.rectangleOpenBox ((a : ℂ) - (T : ℂ) * Complex.I)
           ((b : ℂ) + (T : ℂ) * Complex.I) := by
-  let T := DirichletLFunction.primitiveHorizontalHeightSeq hq hGRH hp hne hinv n
+  let T := DirichletL.primitiveHorizontalHeightSeq hq hGRH hp hne hinv n
   have ht : 0 < T :=
     zero_lt_one.trans_le
       ((le_add_of_nonneg_left (Nat.cast_nonneg n)).trans
-        (DirichletLFunction.primitiveHorizontalHeightSeq_ge hq hGRH hp hne hinv n))
+        (DirichletL.primitiveHorizontalHeightSeq_ge hq hGRH hp hne hinv n))
   dsimp only
   intro s hs
-  have hmem := DirichletLFunction.mem_completedKernelSingularities.mp hs
+  have hmem := DirichletL.mem_completedKernelSingularities.mp hs
   have hlr : ((a : ℂ) - (T : ℂ) * Complex.I).re = a := by
     simp only [Complex.sub_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im, Complex.I_re,
       Complex.I_im, mul_zero, zero_mul, sub_zero]
@@ -110,7 +110,7 @@ theorem singularities_interior_goodHeight_GRH {q : ℕ} [NeZero q] (hq : 2 ≤ q
       rw [he]
       norm_num only [Complex.neg_re, Complex.div_ofNat_re, Complex.one_re]
     · right
-      have hr := DirichletLFunction.completedLFunction_zero_re_eq_half hGRH hp hne hinv hz
+      have hr := DirichletL.completedLFunction_zero_re_eq_half hGRH hp hne hinv hz
       simp only [Complex.add_re, Complex.div_ofNat_re, Complex.one_re] at hr
       linarith only [hr]
   have hsi : s.im ≠ -T ∧ s.im ≠ T := by
@@ -124,7 +124,7 @@ theorem singularities_interior_goodHeight_GRH {q : ℕ} [NeZero q] (hq : 2 ≤ q
       simp only [Complex.add_im, Complex.div_ofNat_im, Complex.one_im, zero_div, add_zero] at hh
       exact ⟨hh.2, hh.1⟩
   apply
-    RectangleGeometry.mem_openBox_of_closed_of_ne_sides
+    Rectangles.mem_openBox_of_closed_of_ne_sides
       (by
         rw [hlr, hrr]; linarith only [ha, hb])
       (by

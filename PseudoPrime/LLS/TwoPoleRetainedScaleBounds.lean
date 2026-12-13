@@ -165,7 +165,7 @@ theorem exists_odd_prime_ne_one_le_twoPoleRetained_even {q A : ℕ} [NeZero q]
     dsimp only [r]
     linarith only [hlog, ht, hL]
   have hc :=
-    AnalyticNumberTheory.DirichletLFunction.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
+    AnalyticNumberTheory.DirichletL.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
       ((NumberTheory.primitiveCharacter_even_iff χ).mpr heven)
   have hsep :=
     twoPoleRetainedGap_affine_margin hL (c := 61 / 5) (C := 112 / 25) (by norm_num only)
@@ -188,7 +188,7 @@ theorem exists_prime_neg_one_of_twoPoleRetainedNumerator {q A : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (hquad : χ.IsQuadratic) (hne : χ ≠ 1) (hqA : q ≤ A)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {r K C : ℝ} (hr : 2 ≤ r)
     (hK : Real.log ((101 / 40 : ℝ) * r ^ 2) ≤ K)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (hN :
       (q.primeFactors.card : ℝ) * Real.log ((99 / 40 : ℝ) * r ^ 2) <
         twoPoleRetainedNumerator (Real.log A) C r K) :

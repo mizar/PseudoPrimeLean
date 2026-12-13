@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.TwoPoleConductorPrefixNegativeBounds
-public import PseudoPrime.PseudoSquare.Bounds.TwoPoleRetainedScaleNegOneBounds
 
 /-! # Negative Jacobi witnesses from conductor-cancelled Euler prefixes -/
 

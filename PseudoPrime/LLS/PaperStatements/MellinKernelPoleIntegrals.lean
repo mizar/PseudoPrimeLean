@@ -150,7 +150,7 @@ theorem poleIntegral_eq_central_of_neg (K : MellinKernel) {p b x : ℝ} (hp : p 
   have htop := tendsto_pole_horizontalIntegral K hb hl0 hbK hx p 1 (Or.inl rfl)
   have hbot := tendsto_pole_horizontalIntegral K hb hl0 hbK hx p (-1) (Or.inr rfl)
   have ht :=
-    AnalyticNumberTheory.RectangleGeometry.tendsto_boundaryIntegral (K := F) (a := 0) (b := b) T
+    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral (K := F) (a := 0) (b := b) T
       (Filter.tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
       (by
         simpa only [F, T, neg_one_mul, Complex.ofReal_neg, neg_mul, sub_eq_add_neg, one_mul] using
@@ -158,10 +158,10 @@ theorem poleIntegral_eq_central_of_neg (K : MellinKernel) {p b x : ℝ} (hp : p 
       (by simpa only [F, T, one_mul] using htop) (by simpa only [F, mul_comm, mul_assoc] using hi0)
       (by simpa only [F, mul_comm, mul_assoc] using hib)
   have hz (n : ℕ) :
-    AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral F ((0 : ℂ) - T n * Complex.I)
+    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral F ((0 : ℂ) - T n * Complex.I)
         ((b : ℂ) + T n * Complex.I) =
       0 := by
-    apply AnalyticNumberTheory.RectangleGeometry.boundaryIntegral_zero_of_holomorphic
+    apply AnalyticNumberTheory.Rectangles.boundaryIntegral_zero_of_holomorphic
     intro s hs
     have hsr : 0 ≤ s.re ∧ s.re ≤ b := by
       have hs' := hs.1
@@ -200,7 +200,7 @@ minus `2πi K(p)x^p`. Apply the finite logarithmic residue theorem to `F(s)=s-p`
 the kernel pole lies outside the rectangle and the linear zero has multiplicity one. -/
 theorem neg_pole_rectangleBoundaryIntegral_eq (K : MellinKernel) {p b T x : ℝ} (hp : 0 < p)
     (hpb : p < b) (hbK : b ≤ 1 / 2 + K.delta) (hT : 0 < T) (hx : 0 < x) :
-    RectangleGeometry.rectangleBoundaryIntegral
+    Rectangles.rectangleBoundaryIntegral
         (fun s : ℂ => -(1 / (s - (p : ℂ))) * (K.function s * (x : ℂ) ^ s)) (-(T : ℂ) * Complex.I)
         ((b : ℂ) + T * Complex.I) =
       -(2 * Real.pi * Complex.I * (K.function (p : ℂ) * (x : ℂ) ^ (p : ℂ))) := by
@@ -224,9 +224,9 @@ theorem neg_pole_rectangleBoundaryIntegral_eq (K : MellinKernel) {p b T x : ℝ}
     rw [hzre, hwre, hzim, hwim, Complex.ofReal_re, Complex.ofReal_im, Set.uIcc_of_le hb.le,
       Set.uIcc_of_le (neg_le_self hT.le)]
     exact ⟨⟨hp.le, hpb.le⟩, ⟨by linarith only [hT], hT.le⟩⟩
-  have ho : (p : ℂ) ∈ RectangleGeometry.rectangleOpenBox z w := by
+  have ho : (p : ℂ) ∈ Rectangles.rectangleOpenBox z w := by
     apply
-      RectangleGeometry.mem_openBox_of_closed_of_ne_sides
+      Rectangles.mem_openBox_of_closed_of_ne_sides
         (by
           rw [hzre, hwre]; exact hb)
         (by
@@ -313,7 +313,7 @@ theorem poleIntegral_eq_central_add_residue (K : MellinKernel) {p b x : ℝ} (hp
   have htop := (tendsto_pole_horizontalIntegral K hb hl0 hbK hx p 1 (Or.inl rfl)).neg
   have hbot := (tendsto_pole_horizontalIntegral K hb hl0 hbK hx p (-1) (Or.inr rfl)).neg
   have ht :=
-    AnalyticNumberTheory.RectangleGeometry.tendsto_boundaryIntegral (K := F) (a := 0) (b := b) T
+    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral (K := F) (a := 0) (b := b) T
       (Filter.tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
       (by
         simpa only [F, T, neg_one_mul, Complex.ofReal_neg, neg_mul, sub_eq_add_neg, one_mul,
@@ -324,7 +324,7 @@ theorem poleIntegral_eq_central_add_residue (K : MellinKernel) {p b x : ℝ} (hp
       (by simpa only [F, Pi.neg_def, neg_mul, mul_assoc, mul_comm Complex.I] using hi0)
       (by simpa only [F, Pi.neg_def, neg_mul, mul_assoc, mul_comm Complex.I] using hib)
   have hz (n : ℕ) :
-    AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral F ((0 : ℂ) - T n * Complex.I)
+    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral F ((0 : ℂ) - T n * Complex.I)
         ((b : ℂ) + T n * Complex.I) =
       -(2 * Real.pi * Complex.I * (K.function (p : ℂ) * (x : ℂ) ^ (p : ℂ))) := by
     simpa only [F, Complex.ofReal_zero, zero_sub, neg_mul] using

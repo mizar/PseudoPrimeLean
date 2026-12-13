@@ -33,7 +33,7 @@ theorem not_trivialBelow_finerPart2_small_GRH {q : ℕ} [NeZero q] (χ : Dirichl
   have hf : 2 ≤ χ.conductor :=
     Nat.succ_le_iff.mpr
       (Nat.lt_of_le_of_ne (NeZero.pos χ.conductor)
-        (Ne.symm (AnalyticNumberTheory.DirichletLFunction.character_level_ne_one_of_ne_one hnp)))
+        (Ne.symm (AnalyticNumberTheory.DirichletL.character_level_ne_one_of_ne_one hnp)))
   have hL : 0 < Real.log (q : ℝ) :=
     Real.log_pos (by exact_mod_cast (lt_of_lt_of_le (by norm_num only : (1 : ℕ) < 5) hq))
   have htlow := Analysis.finerPart2Root_ge_51571_div_10000 hL
@@ -75,7 +75,7 @@ theorem not_trivialBelow_finerPart2_small_GRH {q : ℕ} [NeZero q] (χ : Dirichl
       hLP
   have hb :=
     mul_nonneg (sq_nonneg (1 - 1 / Real.sqrt ((Analysis.finerPart2CutoffRoot (Real.log q)) ^ 2)))
-      (abs_nonneg (AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter))
+      (abs_nonneg (AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter))
   have hneg :=
     Analysis.finerPart2RecipGap_neg_of_le_log_500 hL
       (Real.log_le_log (by exact_mod_cast NeZero.pos q) (Nat.cast_le.mpr hQ))

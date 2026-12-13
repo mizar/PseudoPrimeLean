@@ -38,8 +38,8 @@ theorem abs_primitiveBRe_le_reciprocalHadamardCap_of_raw {q : ℕ} [NeZero q]
     (hraw :
       (AnalyticNumberTheory.Arithmetic.characterReciprocalWeightedSum x χ).re ≤
         (1 / 2) * (1 - 1 / x) * (Real.log q - Real.log Real.pi) - η -
-          (1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ|) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤ reciprocalHadamardCap q x η := by
+          (1 - 1 / Real.sqrt x) ^ 2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ|) :
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ reciprocalHadamardCap q x η := by
   have hn :=
     AnalyticNumberTheory.Arithmetic.norm_characterReciprocalWeightedSum_le χ
       (show 0 < x by linarith only [hx])
@@ -56,8 +56,7 @@ Apply the proved raw reciprocal formula; no new analytic assumption is introduce
 theorem abs_primitiveBRe_le_variable_reciprocal {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     (hq : 3 ≤ q) (hp : χ.IsPrimitive) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     {x : ℝ} (hx : 64 ≤ x) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤
-      reciprocalHadamardCap q x (1 / 4) := by
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ reciprocalHadamardCap q x (1 / 4) := by
   have hne := primitiveCharacter_ne_one_of_three_le hq hp
   exact
     abs_primitiveBRe_le_reciprocalHadamardCap_of_raw χ hx
@@ -70,8 +69,7 @@ Retain the certified 179/200 saving for the quadratic witness application. -/
 theorem abs_primitiveBRe_even_le_variable_reciprocal {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     (hq : 3 ≤ q) (hp : χ.IsPrimitive) (heven : χ.Even)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 64 ≤ x) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤
-      reciprocalHadamardCap q x (179 / 200) := by
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ reciprocalHadamardCap q x (179 / 200) := by
   have hne := primitiveCharacter_ne_one_of_three_le hq hp
   exact
     abs_primitiveBRe_le_reciprocalHadamardCap_of_raw χ hx
@@ -91,11 +89,10 @@ noncomputable def variableReciprocalNormCap (q : ℕ) (x η c : ℝ) : ℝ :=
 the combined norm coefficient is nonnegative. Use nonnegativity of the absolute
 value and log(q). This supplies the sign needed by the root extractor. -/
 theorem variableReciprocalNormCap_nonneg {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} {x η c : ℝ}
-    (hb : |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤ (11 / 18 : ℝ) * Real.log q + c)
-    (hv : |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤ reciprocalHadamardCap q x η) :
+    (hb : |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ (11 / 18 : ℝ) * Real.log q + c)
+    (hv : |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ reciprocalHadamardCap q x η) :
     0 ≤ variableReciprocalNormCap q x η c := by
-  have hm :=
-    (abs_nonneg (AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ)).trans (le_min hb hv)
+  have hm := (abs_nonneg (AnalyticNumberTheory.DirichletL.primitiveBRe χ)).trans (le_min hb hv)
   dsimp only [variableReciprocalNormCap]
   linarith only [hm, Real.log_natCast_nonneg q]
 
@@ -105,8 +102,8 @@ The reciprocal cutoff x is independent of the witness comparison cutoff t. -/
 theorem characterLogSum_norm_le_variable_reciprocal {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     (hq : 3 ≤ q) (hp : χ.IsPrimitive) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     {x η c t : ℝ} (ht : 100 ≤ t)
-    (hb : |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤ (11 / 18 : ℝ) * Real.log q + c)
-    (hv : |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤ reciprocalHadamardCap q x η) :
+    (hb : |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ (11 / 18 : ℝ) * Real.log q + c)
+    (hv : |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ reciprocalHadamardCap q x η) :
     ‖AnalyticNumberTheory.Arithmetic.characterLogWeightedSum t χ‖ ≤
       variableReciprocalNormCap q x η c * Real.sqrt t := by
   exact
@@ -119,8 +116,8 @@ Pass their nonnegative norm coefficient to the generic witness extractor. -/
 theorem exists_prime_neOne_variableRecip_GRH {q m : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hq : 3 ≤ q) (hp : χ.IsPrimitive) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hm : m ≠ 0) {x η c : ℝ}
-    (hb : |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤ (11 / 18 : ℝ) * Real.log q + c)
-    (hv : |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤ reciprocalHadamardCap q x η) :
+    (hb : |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ (11 / 18 : ℝ) * Real.log q + c)
+    (hv : |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ reciprocalHadamardCap q x η) :
     ∃ p : ℕ,
       p.Prime ∧
         (p : ℝ) ≤

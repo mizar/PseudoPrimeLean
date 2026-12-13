@@ -107,8 +107,7 @@ noncomputable def phase64RamifiedJacobiBudget {n : ℕ} {hn : Odd n} {hns : ¬Is
     (427 / 500 : ℝ) +
     (∑ p ∈ n.primeFactors.filter (fun p : ℕ ↦ bridge.character p = 0),
       Analysis.finiteSignedActualPrimeLocalCost Analysis.phaseResolvent64Coefficients
-        bridge.character p (AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b p)
-        x) +
+        bridge.character p (AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b p) x) +
     ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
     43 * x ^ (-9 / 16 : ℝ)
 
@@ -120,12 +119,12 @@ theorem phase64_jacobi_local_budget_le_ramified {n : ℕ} {hn : Odd n} {hns : ¬
     (b : ℝ) : phase64JacobiLocalBudget bridge q x b ≤ phase64RamifiedJacobiBudget bridge q x b := by
   have hs :=
     phase64_jacobi_all_local_cost_le_ramified bridge
-      (AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b) hx
+      (AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b) hx
   have hm :=
     congrArg (fun z : ℝ ↦ z * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor)
       Analysis.phase64_coefficient_mass
   dsimp only [phase64JacobiLocalBudget, phase64RamifiedJacobiBudget,
-    AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget]
+    AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget]
   nlinarith only [hs, hm]
 
 /-- Under GRH and the certified first-cell hypotheses, a strict gap for the

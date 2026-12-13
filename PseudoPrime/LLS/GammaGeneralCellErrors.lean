@@ -83,7 +83,7 @@ theorem gamma_separation_le_of_scalar_caps {a L x b r R P E Z D C : ℝ} (hL : a
     (hP : (Real.sqrt x / 8 + (1839 / 1000 : ℝ) * (2 * Real.log x + 3) + 21 / 10) / Real.sqrt x ≤ P)
     (hE : ((7 / 6 : ℝ) * (L + 7 / 5) + 4) / Real.sqrt x ≤ E) (hZ : 43 * x ^ (-9 / 16 : ℝ) ≤ Z)
     (hD : gammaScaleSignedDualBudget L x ≤ D)
-    (hC : C ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m)
+    (hC : C ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m)
     (hmono : 0 ≤ (83125234337 / 100000000000 : ℝ) * r - 11783423 / 25000000)
     (hgap :
       7 / 60 ≤

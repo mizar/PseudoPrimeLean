@@ -19,7 +19,7 @@ public import PseudoPrime.Analysis.NumericalLogBounds
 namespace PseudoPrime.LLS
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Under GRH, a nonprincipal primitive associate of conductor at least two,
 and prime triviality up to x≥64, its zero mass satisfies the full-level raw bound
 with saving max(0,log(x)−32873/20800−primeFactorLogSum(q)).
@@ -47,7 +47,7 @@ theorem primitiveZeroMass_le_refined_fullLevel_raw {q : ℕ} [NeZero q] (χ : Di
   linarith only [hraw, hlower, habsorb]
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Under GRH and prime triviality up to x≥64, assume log(q)>8 and sqrt(x)≥log(q).
 The primitive zero mass is at most log(q)/2+9/50 minus the refined reciprocal saving.
 Absorb the denominator in the full-level raw bound using log(pi)≥57/50.

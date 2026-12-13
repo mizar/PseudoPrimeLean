@@ -74,7 +74,7 @@ theorem gamma_joint_prefix_le_signed_cell_budget {n : ℕ} (hn : Odd n) (hns : �
     (hxhi : x ≤ hi) :
     gammaJointPrefixLocalBudget (NumberTheory.complexQuadraticCharacter n hn) b x ≤
       (11783423 / 25000000 : ℝ) * (L + 7 / 5) + 3 / 4 + gammaSignedCellDualBudget L lo hi -
-          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         7 / 60 := by
   have hj := gammaJointPrefix_factorFree_smallScale (b := b) hn hns hlog (hlo.trans hlox)
   have hd :=

@@ -72,9 +72,9 @@ negative logarithmic slope, smoothed arithmetic value and tail main give
 an upper bound for the actual finite center. Keep the signed products
 and compare their factors using the stated nonnegativity conditions. -/
 theorem gamma_center_le_of_interval_inputs {a U h p g A M : ℝ}
-    (hU : (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m) ≤ U)
-    (hh : h ≤ Analysis.gammaResolventEulerWeight a) (hh0 : 0 ≤ h) (hp : p ≤ Chebyshev.psi a)
-    (hp0 : 0 ≤ p) (hg : gammaEulerLogSlope a ≤ g) (hg0 : g ≤ 0)
+    (hU : (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) ≤ U)
+    (hh : h ≤ AnalyticNumberTheory.Gamma.gammaResolventEulerWeight a) (hh0 : 0 ≤ h)
+    (hp : p ≤ Chebyshev.psi a) (hp0 : 0 ≤ p) (hg : gammaEulerLogSlope a ≤ g) (hg0 : g ≤ 0)
     (hA : A ≤ AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum a) (hA0 : 0 ≤ A)
     (hM : gammaEulerTailMain a ≤ M) : gammaEulerMassCenter a ≤ U - h * p + g * A + M := by
   have hhR := hh0.trans hh
@@ -91,11 +91,13 @@ and tail-main bounds. The Chebyshev and smoothed lower bounds and the
 infinite error allowance are already proved, so they are not extra inputs. -/
 theorem gamma_mass_le_twelve_half_of_cutoff_inputs (hRH : RiemannHypothesis)
     (hU :
-      (∑ m ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight m) ≤ (59 / 10 : ℝ))
-    (hh : (6716 / 1000000000 : ℝ) ≤ Analysis.gammaResolventEulerWeight 50000)
+      (∑ m ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊,
+          AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) ≤
+        (59 / 10 : ℝ))
+    (hh : (6716 / 1000000000 : ℝ) ≤ AnalyticNumberTheory.Gamma.gammaResolventEulerWeight 50000)
     (hg : gammaEulerLogSlope 50000 ≤ (-7106 / 1000000000 : ℝ))
     (hM : gammaEulerTailMain 50000 ≤ (7257 / 1000 : ℝ)) :
-    (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) ≤ (25 / 2 : ℝ) := by
+    (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) ≤ (25 / 2 : ℝ) := by
   have hc :=
     gamma_center_le_of_interval_inputs hU hh (by norm_num only : (0 : ℝ) ≤ 6716 / 1000000000)
       (gamma_psi_cutoff_lower hRH) (by norm_num only : (0 : ℝ) ≤ 47000) hg

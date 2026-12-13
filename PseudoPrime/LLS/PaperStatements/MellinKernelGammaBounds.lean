@@ -22,7 +22,7 @@ modulus and positive scale. Kernel decay makes the logarithmic growth majorant i
 
 namespace PseudoPrime.LLS.PaperStatements.MellinKernel
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For any Mellin kernel there is a positive constant bounding the normalized central-line
 gamma integral for every character, modulus and positive scale. The two parity factors
 have a common logarithmic bound; kernel decay supplies an integrable inverse-square
@@ -82,7 +82,7 @@ theorem exists_norm_central_gammaIntegral_le (K : MellinKernel) :
       (mul_le_mul_of_nonneg_left (hi.trans (le_max_left D 0)) (norm_nonneg d)).trans
         (le_add_of_nonneg_left zero_le_one)
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For a nonnegative horizontal interval in the kernel strip below real part three halves,
 the weighted gamma logarithmic derivative has vanishing horizontal integrals at signed
 heights `n+1`. The universal logarithmic strip bound becomes a logarithm divided by the
@@ -147,7 +147,7 @@ theorem tendsto_gamma_horizontalIntegral (K : MellinKernel) {N : ℕ} (χ : Diri
   have h5 : 0 ≤ Real.log 5 := Real.log_nonneg (by norm_num only)
   nlinarith only [hg, hl, hn, hGa, abs_nonneg G, h5]
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For any character, scale at least one and nonnegative admissible line below three halves,
 the gamma Mellin integral equals its central-line integral. The gamma factor and kernel are
 regular throughout the intervening strip, so Cauchy gives zero finite boundaries.
@@ -172,7 +172,7 @@ theorem gammaIntegral_eq_central (K : MellinKernel) {N : ℕ} (χ : DirichletCha
   have htop := tendsto_gamma_horizontalIntegral K χ hb hbK hb2 hx 1 (Or.inl rfl)
   have hbot := tendsto_gamma_horizontalIntegral K χ hb hbK hb2 hx (-1) (Or.inr rfl)
   have ht :=
-    AnalyticNumberTheory.RectangleGeometry.tendsto_boundaryIntegral (K := F) (a := 0) (b := b) T
+    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral (K := F) (a := 0) (b := b) T
       (Filter.tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
       (by
         simpa only [F, T, neg_one_mul, Complex.ofReal_neg, neg_mul, sub_eq_add_neg, one_mul] using
@@ -180,10 +180,10 @@ theorem gammaIntegral_eq_central (K : MellinKernel) {N : ℕ} (χ : DirichletCha
       (by simpa only [F, T, one_mul] using htop) (by simpa only [F, mul_comm] using hi0)
       (by simpa only [F, mul_comm] using hib)
   have hz (n : ℕ) :
-    AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral F ((0 : ℂ) - T n * Complex.I)
+    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral F ((0 : ℂ) - T n * Complex.I)
         ((b : ℂ) + T n * Complex.I) =
       0 := by
-    apply AnalyticNumberTheory.RectangleGeometry.boundaryIntegral_zero_of_holomorphic
+    apply AnalyticNumberTheory.Rectangles.boundaryIntegral_zero_of_holomorphic
     intro s hs
     have hsr : 0 ≤ s.re ∧ s.re ≤ b := by
       have hs' := hs.1

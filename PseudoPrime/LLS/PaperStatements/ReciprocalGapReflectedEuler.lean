@@ -122,7 +122,7 @@ theorem reflected_LSeries_integral {f : ℕ → ℂ} {h c x : ℝ} (hh : 0 < h) 
       (reflected_term_integral f hn hh hcl hcu hx).trans
         (reflected_coefficient f hn (zero_lt_one.trans_le hx))
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For any character, positive gap, line between the poles and scale at least one,
 the reflected ordinary logarithmic derivative integral equals -x^(-1/2-h)/h times
 its value at 1+h. Use the absolutely convergent Mangoldt series and exact term integration.

@@ -112,8 +112,7 @@ actual conductors inside a large squarefree-part bound. -/
 theorem abs_primitiveBRe_le_selected_envelope {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     (hq : 3 ≤ q) (hp : χ.IsPrimitive) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     {G : ℝ} (hG : 16 ≤ G) (hlog : Real.log q ≤ G) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤
-      (1 / 2 : ℝ) * G + 2 * Real.log G := by
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ (1 / 2 : ℝ) * G + 2 * Real.log G := by
   by_cases hL : 16 ≤ Real.log q
   · have hx : 64 ≤ (Real.log q / 2) ^ 2 := by nlinarith only [hL]
     have h :=

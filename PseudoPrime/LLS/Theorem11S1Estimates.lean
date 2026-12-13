@@ -31,7 +31,7 @@ theorem llsPart1PrimitiveWeightedUpperAt_of_grh_generic {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) [NeZero χ.conductor] (hq : 3000 ≤ q) (hne : χ ≠ 1)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     LLSPart1PrimitiveWeightedUpperAt χ
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| := by
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| := by
   have hprimitive : χ.primitiveCharacter.IsPrimitive :=
     DirichletCharacter.primitiveCharacter_isPrimitive χ
   have hprimne : χ.primitiveCharacter ≠ 1 := by
@@ -46,7 +46,7 @@ theorem llsPart1PrimitiveWeightedUpperAt_of_grh_generic {q : ℕ} [NeZero q]
     exact inv_eq_one.mp hinvone
   have hN2 : 2 ≤ χ.conductor := by
     have hN1 : χ.conductor ≠ 1 :=
-      AnalyticNumberTheory.DirichletLFunction.character_level_ne_one_of_ne_one hprimne
+      AnalyticNumberTheory.DirichletL.character_level_ne_one_of_ne_one hprimne
     have hNpos : 0 < χ.conductor := NeZero.pos χ.conductor
     exact Nat.succ_le_iff.mpr (Nat.lt_of_le_of_ne hNpos (Ne.symm hN1))
   have hy : (8 : ℝ) < llsTheorem11S1RadiusRoot q := eight_lt_llsTheorem11S1RadiusRoot hq
@@ -74,7 +74,7 @@ theorem part1PrimitiveReciprocalRaw_of_GRH {q : ℕ} [NeZero q] (χ : DirichletC
     [NeZero χ.conductor] (hq : 3000 ≤ q) (hne : χ ≠ 1)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
     LLSPart1PrimitiveReciprocalExplicitFormulaRawAt χ
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| := by
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| := by
   have hprimitive : χ.primitiveCharacter.IsPrimitive :=
     DirichletCharacter.primitiveCharacter_isPrimitive χ
   have hprimne : χ.primitiveCharacter ≠ 1 := by
@@ -97,7 +97,7 @@ theorem part1PrimitiveReciprocalRaw_of_GRH {q : ℕ} [NeZero q] (χ : DirichletC
       (show 2 ≤ χ.conductor
         by
         have hN1 : χ.conductor ≠ 1 :=
-          AnalyticNumberTheory.DirichletLFunction.character_level_ne_one_of_ne_one hprimne
+          AnalyticNumberTheory.DirichletL.character_level_ne_one_of_ne_one hprimne
         have hNpos : 0 < χ.conductor := NeZero.pos χ.conductor
         exact Nat.succ_le_iff.mpr (Nat.lt_of_le_of_ne hNpos (Ne.symm hN1)))
       hGRH hprimitive hprimne hinv hx64
@@ -111,11 +111,11 @@ theorem part1PrimitiveReciprocalRaw_of_GRH {q : ℕ} [NeZero q] (χ : DirichletC
   have hstep :=
     add_le_add_left hraw
       ((1 - 1 / llsTheorem11S1RadiusRoot q) ^ 2 *
-          |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+          |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
         1 / 4)
   have hcanon :
     (1 - 1 / llsTheorem11S1RadiusRoot q) ^ 2 *
-          |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+          |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
         1 / 4 +
         (AnalyticNumberTheory.Arithmetic.characterReciprocalWeightedSum
             (llsTheorem11S1RadiusRoot q ^ 2) χ.primitiveCharacter).re ≤
@@ -126,7 +126,7 @@ theorem part1PrimitiveReciprocalRaw_of_GRH {q : ℕ} [NeZero q] (χ : DirichletC
           (AnalyticNumberTheory.Arithmetic.characterReciprocalWeightedSum
                 (llsTheorem11S1RadiusRoot q ^ 2) χ.primitiveCharacter).re +
             ((1 - 1 / llsTheorem11S1RadiusRoot q) ^ 2 *
-                |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+                |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
               1 / 4) :=
         by ring
       _ ≤
@@ -134,9 +134,9 @@ theorem part1PrimitiveReciprocalRaw_of_GRH {q : ℕ} [NeZero q] (χ : DirichletC
                 (Real.log χ.conductor - Real.log Real.pi) -
               1 / 4 -
               (1 - 1 / llsTheorem11S1RadiusRoot q) ^ 2 *
-                |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+                |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
             ((1 - 1 / llsTheorem11S1RadiusRoot q) ^ 2 *
-                |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| +
+                |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| +
               1 / 4) :=
         hstep
       _ = _ := by ring
@@ -155,7 +155,7 @@ theorem part1ZeroMassFullLevelRaw_of_GRH {q : ℕ} [NeZero q] (χ : DirichletCha
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (h24 : LLSRiemannReciprocalLowerBound) (hsmall : llsTheorem11S1NoSmallPrime χ) :
     LLSPart1PrimitiveZeroMassFullLevelRawAt χ
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| := by
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| := by
   have hraw := part1PrimitiveReciprocalRaw_of_GRH χ hq hne hGRH
   unfold LLSPart1PrimitiveReciprocalExplicitFormulaRawAt at hraw
   have hlevelchange := part1ReciprocalLevelChange_of_riemann h24 χ hq hsmall
@@ -214,7 +214,7 @@ theorem part1ZeroMassFullLevelRaw_of_GRH {q : ℕ} [NeZero q] (χ : DirichletCha
     convert h using 1 <;> ring
   have hfinal :
     (1 - 1 / llsTheorem11S1RadiusRoot q) ^ 2 *
-        |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| ≤
+        |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| ≤
       (1 / 2) * (1 - 1 / llsTheorem11S1RadiusRoot q ^ 2) * (Real.log q - Real.log Real.pi) -
         llsAuxiliaryTerm q -
         1 / 4 :=
@@ -222,7 +222,7 @@ theorem part1ZeroMassFullLevelRaw_of_GRH {q : ℕ} [NeZero q] (χ : DirichletCha
   convert hfinal using 1
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /--
 The generic full-level logarithmic upper bound.  This combines the generic log weighted handoff,
 the generic reciprocal zero-mass raw bound, the exact primitive/level identity, and the generic
@@ -673,7 +673,7 @@ def Part1RawCoreQuotientLargeConductor : Prop :=
 
 /--
 The generic analytic estimates construct the restricted quotient raw core with the same
-`|PseudoPrime.AnalyticNumberTheory.DirichletLFunction.primitiveBRe|` witness.
+`|PseudoPrime.AnalyticNumberTheory.DirichletL.primitiveBRe|` witness.
 -/
 theorem part1RawCoreQuotientLargeConductor_of_GRH
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
@@ -681,16 +681,15 @@ theorem part1RawCoreQuotientLargeConductor_of_GRH
   intro q _ χ hq hne hsmall hconductor haux
   let _ : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
   refine
-    ⟨|AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter|, abs_nonneg _, ?_,
-      ?_, ?_⟩
+    ⟨|AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter|, abs_nonneg _, ?_, ?_, ?_⟩
   · exact llsPart1PrimitiveWeightedUpperAt_of_grh_generic χ hq hne hGRH
   · exact part1ReciprocalQuotient_of_riemann h24 χ hq hsmall
   · have hraw := part1PrimitiveReciprocalRaw_of_GRH χ hq hne hGRH
     have hlower := part1ReciprocalQuotient_of_riemann h24 χ hq hsmall
     exact
       part1ZeroMassRawQuotient_conductor_ge_four χ
-        |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| hq hconductor
-        hraw hlower haux
+        |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| hq hconductor hraw
+        hlower haux
 
 /--
 The simplified large-conductor core obtained from the raw core. This consumes

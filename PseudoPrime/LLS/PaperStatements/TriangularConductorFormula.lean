@@ -48,8 +48,8 @@ theorem triangular18_completed_left_reflection {q : ℕ} [NeZero q] {χ : Dirich
       Complex.ofReal_im, zero_mul, mul_zero, sub_zero]
     norm_num only
   have he :=
-    AnalyticNumberTheory.DirichletLFunction.completedLogDeriv_functionalEq hp hne
-      (AnalyticNumberTheory.DirichletLFunction.completed_ne_zero_of_one_le_re hinv hr)
+    AnalyticNumberTheory.DirichletL.completedLogDeriv_functionalEq hp hne
+      (AnalyticNumberTheory.DirichletL.completed_ne_zero_of_one_le_re hinv hr)
   have hs :
     (1 : ℂ) - (((17 / 16 : ℝ) : ℂ) - Complex.I * t) =
       (((-9 / 16 : ℝ) : ℂ) + Complex.I * t + 1 / 2) := by

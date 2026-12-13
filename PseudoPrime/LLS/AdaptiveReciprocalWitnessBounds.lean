@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.Analysis.AdaptiveReciprocalRadius
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.PointwiseReciprocalLowerBound
 public import PseudoPrime.LLS.AnalyticFinerPart2FromFive
 public import PseudoPrime.LLS.ReciprocalSavingPart1Root
 

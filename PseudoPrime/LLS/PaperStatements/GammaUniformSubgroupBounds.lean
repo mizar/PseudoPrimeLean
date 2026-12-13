@@ -44,8 +44,10 @@ theorem exists_prime_outside_le_gamma_four_fifths_log {q : ℕ} [NeZero q] (H : 
   have hc :=
     gamma_ramp_subgroup_comparison_uniform hq H hH hGRH
       ((by norm_num only : (35000 : ℝ) ≤ 46000).trans hL) hsmall
-  have hD := gamma_commonFactor_budget_of_log_ge hL
-  have he := gamma_uniform_error_budget hL
+  have hD :=
+    gamma_commonFactor_budget_of_log_ge_42875 ((by norm_num only : (42875 : ℝ) ≤ 46000).trans hL)
+  have he :=
+    gamma_uniform_error_budget_of_ge_45731 ((by norm_num only : (45731 : ℝ) ≤ 46000).trans hL)
   have hm := nonOne_main_term_gap (show 0 < Real.log q by linarith only [hL])
   linarith only [hc, hD, he, hm]
 

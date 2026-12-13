@@ -8,10 +8,8 @@ module
 
 public import PseudoPrime.NumberTheory.ResidueSubgroup
 public import PseudoPrime.LLS.PaperStatements.GammaUniformSmallScaleBounds
-public import PseudoPrime.LLS.GammaUniformRationalProfileBounds
 public import PseudoPrime.LLS.PaperStatements.GammaUniformRationalProfileBounds
-public import PseudoPrime.LLS.RefinedTheorem11S1Subgroup
-public import PseudoPrime.LLS.RefinedSmallRadiusBound
+import PseudoPrime.LLS.RationalWitnessProfiles
 
 /-! # Rational coefficient-0.796 witnesses from modulus 3000 -/
 
@@ -78,13 +76,28 @@ theorem gamma_profile_199_div_250_plus_216_middle {q : ℕ} [NeZero q] (H : Subg
     ring
   exact ⟨p, hp, hd, hout, he ▸ hb⟩
 
-end PseudoPrime.LLS.PaperStatements
-
-namespace PseudoPrime.LLS.PaperStatements
+/-- For 3000 ≤ q < 20000, the parity cutoff fits the small-modulus
+Gamma profile. Bound log q by 15 log 2 and log log q by log q minus one,
+so the parity root is between zero and eighty. -/
+private theorem parity_le_gamma_small {q : ℕ} (hq : 3000 ≤ q) (hsmall : q < 20000) :
+    (Real.log q + (42589 / 7000 : ℝ) * Real.log (Real.log q) + 77 / 25) ^ 2 ≤
+      (199 / 250 : ℝ) * (Real.log q + 216) ^ 2 := by
+  have hL := Analysis.eight_lt_log_level hq
+  have hq0 : (0 : ℝ) < q := Nat.cast_pos.mpr ((by decide : 0 < 3000).trans_le hq)
+  have hlog :=
+    Real.log_le_log hq0
+      (show (q : ℝ) ≤ 2 ^ 15 by exact_mod_cast hsmall.le.trans (by decide : 20000 ≤ 2 ^ 15))
+  rw [Real.log_pow, Nat.cast_ofNat] at hlog
+  have hhi : Real.log q ≤ 11 := by linarith only [hlog, Real.log_two_lt_d9]
+  have hz := Real.log_le_sub_one_of_pos (show 0 < Real.log q by linarith only [hL])
+  have hz0 := Real.log_nonneg (show 1 ≤ Real.log q by linarith only [hL])
+  refine le_trans (pow_le_pow_left₀ ?_ (show _ ≤ (80 : ℝ) by linarith only [hz, hhi]) 2) ?_
+  · linarith only [hL, hz0]
+  · nlinarith only [hL, sq_nonneg (Real.log q - 8)]
 
 /-- Under GRH, 3000 ≤ q < 20000 and H proper, a coprime outside prime
-exists through (199/250)(log q+216)². Apply refined Part 1, bound its radius
-by seventy and compare the squared cutoffs. This is the small modulus branch. -/
+exists through (199/250)(log q+216)². Apply the parity profile and compare
+its squared cutoff with the Gamma cutoff. This is the small modulus branch. -/
 theorem gamma_profile_199_div_250_plus_216_small {q : ℕ} [NeZero q] (H : Subgroup (ZMod q)ˣ)
     (hH : H ≠ ⊤) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hq : 3000 ≤ q)
     (hsmall : q < 20000) :
@@ -93,24 +106,10 @@ theorem gamma_profile_199_div_250_plus_216_small {q : ℕ} [NeZero q] (H : Subgr
         ¬p ∣ q ∧
         ¬NumberTheory.residueInSubgroup q H p ∧
         (p : ℝ) ≤ (199 / 250 : ℝ) * (Real.log q + 216) ^ 2 := by
-  obtain ⟨p, hp, hb⟩ := LLS.exists_prime_outside_subgroup_le_refinedRadius hq H hH hGRH
-  have hroot := LLS.refinedRadiusRoot_le_seventy_of_lt_20000 hq hsmall
-  have hL := Analysis.eight_lt_log_level hq
-  have hroot0 : 0 ≤ LLS.refinedRadiusRoot q := by
-    unfold LLS.refinedRadiusRoot
-    have hB : 0 ≤ LLS.refinedCorrectionTerm q := le_max_left _ _
-    linarith only [hL, hB]
-  have hbound : (LLS.refinedRadiusRoot q) ^ 2 ≤ (199 / 250 : ℝ) * (Real.log q + 216) ^ 2 := by
-    nlinarith only [hroot, hroot0, hL, sq_nonneg (Real.log q - 8)]
-  refine ⟨p, hp.1, hp.2.1, ?_, hb.trans hbound⟩
-  rintro ⟨u, hu, he⟩
-  obtain ⟨v, hv, hve⟩ := hp.2.2
-  have heq : v = u := Units.ext (hve.trans he.symm)
-  exact hv (heq ▸ hu)
-
-end PseudoPrime.LLS.PaperStatements
-
-namespace PseudoPrime.LLS.PaperStatements
+  obtain ⟨p, hp, hd, hb, hout⟩ := LLS.exists_prime_outside_preciseSaving_GRH hq H hH hGRH
+  exact
+    ⟨p, hp, hd, hout,
+      hb.trans ((LLS.preciseSaving_sq_le_parity hq).trans (parity_le_gamma_small hq hsmall))⟩
 
 /-- Under GRH, every q ≥ 3000 and proper unit subgroup H has a coprime
 outside prime through (199/250)(log q+216)². Split at modulus 20000 and

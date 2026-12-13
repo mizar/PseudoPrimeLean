@@ -47,7 +47,7 @@ theorem gamma_primitive_sum_re_le_phase64_of_compact {q m : ℕ} [NeZero m] (hq 
           -(Complex.Gamma ((1 / 2 : ℂ) + Complex.I * t) * (x : ℂ) ^ (Complex.I * t)).re ≤
             Analysis.finiteSignedResolvent Analysis.phaseResolvent64Coefficients t) :
     (∑' k : ℕ, gammaMellinKernel.summand χ x k).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ
           Analysis.phaseResolvent64Coefficients B +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by

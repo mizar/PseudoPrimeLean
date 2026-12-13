@@ -9,7 +9,7 @@ module
 public import PseudoPrime.LLS.ExponentialRampSummation
 public import PseudoPrime.NumberTheory.ResidueSubgroup
 public import PseudoPrime.LLS.PaperStatements.GammaSignedPrefixCharacterBounds
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GammaConductorFreeBounds
+public import PseudoPrime.LLS.PaperStatements.GammaConductorFreeSubgroupBounds
 public import PseudoPrime.PrimeTest.MillerRabin.SignSubgroupIndex
 
 /-! # Exact signed Euler-prefix budgets for Miller-Rabin witnesses -/
@@ -117,8 +117,10 @@ theorem gamma_primitive_average_re_le_even_prime_prefix {q Q : ℕ} [NeZero q] (
       (∑' k : ℕ, gammaMellinKernel.summand (1 : DirichletCharacter ℂ 1) x k).re +
         ((H.index : ℝ) - 1) *
           ((11783423 / 25000000 : ℝ) * Real.log q + gammaSignedGammaCost Complex.Gammaℝ +
-                (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-              2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+                (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+              2 *
+                (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊,
+                  AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
             ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
             43 * x ^ (-9 / 16 : ℝ)) := by
   let F := fun χ : NumberTheory.subgroupAnnihilator H ↦
@@ -133,8 +135,10 @@ theorem gamma_primitive_average_re_le_even_prime_prefix {q Q : ℕ} [NeZero q] (
       χ ≠ 1 →
         F χ ≤
           (11783423 / 25000000 : ℝ) * Real.log q + gammaSignedGammaCost Complex.Gammaℝ +
-                (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-              2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+                (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+              2 *
+                (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊,
+                  AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
             ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
             43 * x ^ (-9 / 16 : ℝ) := by
     intro χ hχ

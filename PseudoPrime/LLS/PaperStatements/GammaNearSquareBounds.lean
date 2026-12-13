@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GammaSignedPrefixBounds
+public import PseudoPrime.LLS.PaperStatements.GammaConductorFreeAdaptiveBounds
 public import PseudoPrime.LLS.PaperStatements.GammaNearSquareNumerics
 
 /-! # Coefficient 99/100 Miller-Rabin witnesses from logarithmic scale 1000 -/
@@ -33,7 +33,7 @@ theorem gamma_primitiveCharacter_sum_re_le_nearSquare {q : ℕ} [NeZero q] (hq :
   have he := nearSquare_gamma_error_budgets hL
   have hu :=
     gammaCharacterSum_re_le_conductor_free_prefix hq χ hne hGRH hx 32
-      Analysis.gammaResolvent_thirtyTwo_error_lt
+      AnalyticNumberTheory.Gamma.gammaResolvent_thirtyTwo_error_lt
   have hmq := Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne q)) χ.conductor_dvd_level
   have hf : (0 : ℝ) < χ.conductor := by exact_mod_cast Nat.pos_of_ne_zero χ.conductor_ne_zero
   have hmqR : (χ.conductor : ℝ) ≤ q := by exact_mod_cast hmq

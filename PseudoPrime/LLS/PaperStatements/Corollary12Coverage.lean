@@ -73,7 +73,7 @@ For each unit, extract its covered bit and prime witness and identify its residu
 using the injectivity of `ZMod.val`. The supplied cap is retained unchanged. -/
 theorem boundedPrimeResidueCoverageCheck_sound {q M : ℕ} [NeZero q] {ps : List ℕ}
     (hPrime : ∀ p ∈ ps, p.Prime) (h : boundedPrimeResidueCoverageCheck q M ps = true) :
-    NumberTheory.BoundedPrimeResidueCoverage q M := by
+    NumberTheory.PrimeResidueCover q M := by
   intro a
   have hr := unitResidueMask_testBit (ZMod.val_lt (a : ZMod q)) (ZMod.val_coe_unit_coprime a)
   have hb := NumberTheory.maskIncludes_testBit h hr
@@ -85,8 +85,8 @@ theorem boundedPrimeResidueCoverageCheck_sound {q M : ℕ} [NeZero q] {ps : List
 Minimize the supplied prime witness and convert its natural-number inequality to
 the real bound. This connects direct and transferred coverage to Corollary 1.2. -/
 theorem exists_leastResiduePrime_boundedCoverage {q M : ℕ} [NeZero q]
-    (h : NumberTheory.BoundedPrimeResidueCoverage q M)
-    (hM : (M : ℝ) ≤ ((q.totient : ℝ) * Real.log q) ^ 2) (a : (ZMod q)ˣ) :
+    (h : NumberTheory.PrimeResidueCover q M) (hM : (M : ℝ) ≤ ((q.totient : ℝ) * Real.log q) ^ 2)
+    (a : (ZMod q)ˣ) :
     ∃ p : ℕ,
       IsLeast {r : ℕ | r.Prime ∧ (r : ZMod q) = (a : ZMod q)} p ∧
         (p : ℝ) ≤ ((q.totient : ℝ) * Real.log q) ^ 2 := by
@@ -98,7 +98,7 @@ Lift target units and project the prime witnesses with the same integer cap `M`.
 The target condition `M ≤ residuePrimeCap q` supplies the real bound, so the source
 coverage and its primality proofs can be shared among several target moduli. -/
 theorem exists_leastResiduePrime_divisorCoverage {q m M : ℕ} [NeZero q] [NeZero m] (hq : 4 ≤ q)
-    (hd : q ∣ m) (h : NumberTheory.BoundedPrimeResidueCoverage m M) (hM : M ≤ residuePrimeCap q)
+    (hd : q ∣ m) (h : NumberTheory.PrimeResidueCover m M) (hM : M ≤ residuePrimeCap q)
     (a : (ZMod q)ˣ) :
     ∃ p : ℕ,
       IsLeast {r : ℕ | r.Prime ∧ (r : ZMod q) = (a : ZMod q)} p ∧

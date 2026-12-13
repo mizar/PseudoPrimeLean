@@ -18,7 +18,7 @@ The reflected constant twenty-eight is combined with moments three halves and on
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Input: primitive nonprincipal data, positive scale, and any real height.
 Claim: the actual left-line integrand uses the refined zeroth and first envelopes.
 Proof: reflect the completed derivative and keep the two Gamma moments separately.

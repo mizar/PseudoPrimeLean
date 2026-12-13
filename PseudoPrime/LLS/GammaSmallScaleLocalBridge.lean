@@ -27,8 +27,8 @@ theorem gamma_jacobi_square_dyadic_small_scale {n : ℕ} {hn : Odd n} {hns : ¬I
     (hS : S ⊆ n.primeFactors) (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ)
     (K2 : Finset ℕ) {x : ℝ} (hx : 4096 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2 x ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2 x ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (13 / 15 : ℝ) := by
   have hd := gamma_jacobi_modulus_squarefree_data bridge
   have hf : 0 < (NumberTheory.complexQuadraticCharacter n hn).conductor :=
@@ -44,7 +44,7 @@ theorem gamma_jacobi_square_dyadic_small_scale {n : ℕ} {hn : Odd n} {hns : ¬I
       gamma_actual_odd_square_absorbed_small_scale hnf hn hf bridge.squareFactor_odd.pos S hS
         bridge.character hχ K hx
     have ht :
-      Analysis.gammaActualPrimeLocalCost bridge.character 2 K2 x -
+      AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2 x -
           (11783423 / 25000000 : ℝ) * Real.log 4 ≤
         (13 / 15 : ℝ) := by
       rcases htwo with h2 | h2
@@ -78,9 +78,9 @@ theorem gamma_jacobi_joint_local_small_scale {n : ℕ} {hn : Odd n} {hns : ¬IsS
     (hRχ : ∀ p ∈ R, bridge.character p = 0) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x : ℝ}
     (hx : 4096 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2 x +
-        (∑ p ∈ R, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2 x +
+        (∑ p ∈ R, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (13 / 15 : ℝ) +
         gammaRamifiedDualParameter x * Real.log n +
         ∑ p ∈ gammaRamifiedDualPrimeSet x,
@@ -101,7 +101,7 @@ theorem gamma_jacobi_all_local_small_scale {n : ℕ} {hn : Odd n} {hns : ¬IsSqu
     (hx : 4096 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ (4 * n).primeFactors,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (13 / 15 : ℝ) +
         gammaRamifiedDualParameter x * Real.log n +
         ∑ p ∈ gammaRamifiedDualPrimeSet x,
@@ -117,9 +117,11 @@ theorem gamma_jacobi_all_local_small_scale {n : ℕ} {hn : Odd n} {hns : ¬IsSqu
     gamma_actual_quadratic_local_sum_le_classified hn bridge.character bridge.character_quadratic K
       (by linarith only [hx])
   change
-    (∑ p ∈ n.primeFactors, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
-      (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) +
-        ∑ p ∈ R, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x at hc
+    (∑ p ∈ n.primeFactors,
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
+      (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
+        ∑ p ∈ R,
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x at hc
   rw [gamma_ambient_four_factor_sum_eq hn]
   linarith only [hj, hc]
 
@@ -136,8 +138,8 @@ noncomputable def gammaSmallScaleArithmeticBudget (n q : ℕ) (x b : ℝ) : ℝ 
         (AnalyticNumberTheory.Gamma.gammaResolventCoefficients.map
             (fun ab ↦
               (ab.2 : ℝ) * (logDeriv Complex.Gammaℝ (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
-        (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-      2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+        (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+      2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
     ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
     43 * x ^ (-9 / 16 : ℝ)
 
@@ -163,7 +165,7 @@ theorem gamma_jacobi_no_negative_small_scale_comparison {n : ℕ} {hn : Odd n} {
       (fun p hp hodd hpb ↦ hno p hp hodd (hpb.trans hbX)) x
   have hu :=
     gamma_jacobi_all_local_small_scale bridge
-      (AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b) hx
+      (AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b) hx
   have hC :=
     Analysis.gammaNegativeConductorTerm_nonpos
       (Real.log_natCast_nonneg (NumberTheory.complexQuadraticCharacter n hn).conductor)

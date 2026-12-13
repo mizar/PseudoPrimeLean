@@ -23,18 +23,17 @@ The original Euler and local data are retained unchanged. -/
 noncomputable def logarithmicPhaseJacobiLocalBudget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (q : ℕ) (x b : ℝ)
     (l : List (ℚ × ℚ)) (δ : ℚ) : ℝ :=
-  AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget bridge.character l
-        (Finset.Ioc 0 ⌊b⌋₊) -
+  AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget bridge.character l (Finset.Ioc 0 ⌊b⌋₊) -
       (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊,
         (1 - (bridge.character k).re) * Analysis.finiteSignedMangoldtWeight l k) +
     (∑ p ∈ (4 * n).primeFactors,
       Analysis.finiteSignedActualPrimeLocalCost l bridge.character p
-        (AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b p) x) +
+        (AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b p) x) +
     (δ : ℝ) * (Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor + 76 / 5) +
     ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
     43 * x ^ (-9 / 16 : ℝ)
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Under GRH, admissible nonnegative anchor Euler weights and a proved
 anchor phase majorant, absence of negative odd-prime witnesses through 99*x/40
 forces ramp-minus-principal below the transported budget. Combine the transported

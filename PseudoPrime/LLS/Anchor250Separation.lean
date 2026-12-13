@@ -280,7 +280,7 @@ theorem prime_trivial_false_le_anchor250 {q A : ℕ} [NeZero q] (χ : DirichletC
     prime_trivial_false_of_anchor128_mass133 χ hne hqA hGRH hd.1
       (show 0 < r ^ 2 / 10 by exact div_pos hx0 (by norm_num only))
       (show r ^ 2 / 10 ≤ r ^ 2 by linarith only [hx0]) hd.2.1 (le_refl _)
-      (AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant_le_signed _)
+      (AnalyticNumberTheory.DirichletL.twoPoleGammaConstant_le_signed _)
       (anchor250_actual_gap_positive hL)
   intro ht
   apply hf

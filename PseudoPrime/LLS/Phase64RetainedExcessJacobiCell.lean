@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.Phase64RamifiedBounds
-public import PseudoPrime.LLS.Phase64LowerStartJacobiCell
+public import PseudoPrime.LLS.Phase64JacobiBounds
 
 /-! # A wider fixed-scale witness cell retaining the ramified aggregate saving -/
 

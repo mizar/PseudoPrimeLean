@@ -48,7 +48,7 @@ theorem gamma_left_integrand_bound_moments {q : ℕ} [NeZero q] {χ : DirichletC
   have hlog : 0 ≤ Real.log q := Real.log_nonneg hq1
   have hnlog : ‖Complex.log (q : ℂ)‖ = Real.log q := by
     rw [← Complex.natCast_log, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hlog]
-  have hd := AnalyticNumberTheory.DirichletLFunction.completedLogDeriv_neg_1_16_bound hp hne hinv t
+  have hd := AnalyticNumberTheory.DirichletL.completedLogDeriv_neg_1_16_bound hp hne hinv t
   rw [hnlog, ← he] at hd
   have h0 := Analysis.norm_Gamma_neg_one_sixteenth_le_zeroEnvelope hs
   have h1 := Analysis.norm_Gamma_neg_1_16_mul_height_le_envelope hs

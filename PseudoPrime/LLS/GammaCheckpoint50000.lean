@@ -35,7 +35,8 @@ theorem gamma_boundary50000_upper (hRH : RiemannHypothesis) :
 Proof: transport the seed to the checkpoint and use nonnegative prefix monotonicity.
 Role: replace the old prefix entrance 89100 when analysing smaller witness scales. -/
 theorem gamma_prefix50000_lower_halfline (hRH : RiemannHypothesis) {b : ℝ} (hb : 50000 ≤ b) :
-    (28423 / 5000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (28423 / 5000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have hp :=
     gamma_prefix_lower_of_checkpoint (U := 33 / 5) hRH (le_refl (50000 : ℝ)) hb
       (by

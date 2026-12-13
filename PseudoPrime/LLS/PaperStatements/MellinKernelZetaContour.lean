@@ -56,8 +56,8 @@ The concrete ledger automatically supplies closed membership and covers singular
 This prepares the finite principal contour for good-height exhaustion. -/
 theorem xiKernelFiniteContourIdentity (K : MellinKernel) {x : ℝ} (hx : 0 < x) {z w : ℂ}
     (hre : z.re < w.re) (him : z.im < w.im) (hregion : Rectangle.rectangleClosedBox z w ⊆ K.region)
-    (hopen : ∀ s ∈ xiKernelSingularities z w, s ∈ RectangleGeometry.rectangleOpenBox z w) :
-    RectangleGeometry.rectangleBoundaryIntegral
+    (hopen : ∀ s ∈ xiKernelSingularities z w, s ∈ Rectangles.rectangleOpenBox z w) :
+    Rectangles.rectangleBoundaryIntegral
         (fun s => -logDeriv riemannXi (s + 1 / 2) * (K.function s * (x : ℂ) ^ s)) z w =
       ∑ s ∈ xiKernelSingularities z w,
         2 * Real.pi * Complex.I * weightedResidue K (fun t : ℂ => riemannXi (t + 1 / 2)) x s := by

@@ -16,7 +16,6 @@ public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ConductorSquareFactorC
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open AnalyticNumberTheory.Arithmetic in
 /-- For an odd nonsquare bridge, nonnegative rates a,b and finite excesses,
 the untapered structural exclusion budget is at most its two-adic cost plus
 b log n+(a-b)log d and excesses. Charge conductor primes at rate a and the
@@ -28,32 +27,36 @@ theorem untaperedBudget_le_conductor_square_rates {n : ℕ} {hn : Odd n} {hns : 
     (hR :
       ∀ p ∈ n.primeFactors,
         p ∣ (NumberTheory.complexQuadraticCharacter n hn).conductor →
-          quadraticExcludedPrimeCost (NumberTheory.complexQuadraticCharacter n hn).conductor x
+          AnalyticNumberTheory.Arithmetic.quadraticExcludedPrimeCost
+              (NumberTheory.complexQuadraticCharacter n hn).conductor x
               (untaperedExcludedEndpointWeight x) p ≤
             a * Real.log p + if p ∈ T then e p else 0)
     (hE :
       ∀ p ∈ n.primeFactors,
         ¬p ∣ (NumberTheory.complexQuadraticCharacter n hn).conductor →
-          quadraticExcludedPrimeCost (NumberTheory.complexQuadraticCharacter n hn).conductor x
+          AnalyticNumberTheory.Arithmetic.quadraticExcludedPrimeCost
+              (NumberTheory.complexQuadraticCharacter n hn).conductor x
               (untaperedExcludedEndpointWeight x) p ≤
             2 * b * Real.log p + if p ∈ T then e p else 0) :
-    quadraticExcludedBudget (NumberTheory.complexQuadraticCharacter n hn).conductor (4 * n)
-        (Finset.Ioc 0 ⌊x⌋₊) (untaperedExcludedEndpointWeight x) ≤
-      quadraticExcludedPrimeCost (NumberTheory.complexQuadraticCharacter n hn).conductor x
+    AnalyticNumberTheory.Arithmetic.quadraticExcludedBudget
+        (NumberTheory.complexQuadraticCharacter n hn).conductor (4 * n) (Finset.Ioc 0 ⌊x⌋₊)
+        (untaperedExcludedEndpointWeight x) ≤
+      AnalyticNumberTheory.Arithmetic.quadraticExcludedPrimeCost
+          (NumberTheory.complexQuadraticCharacter n hn).conductor x
           (untaperedExcludedEndpointWeight x) 2 +
         b * Real.log n +
         (a - b) * Real.log bridge.squarefreePart +
         ∑ p ∈ T, e p := by
   have hcost :=
     bridge.primeCost_le_conductor_square
-      (quadraticExcludedPrimeCost (NumberTheory.complexQuadraticCharacter n hn).conductor x
+      (AnalyticNumberTheory.Arithmetic.quadraticExcludedPrimeCost
+        (NumberTheory.complexQuadraticCharacter n hn).conductor x
         (untaperedExcludedEndpointWeight x))
       ha hb T e he hR hE
-  rw [quadraticExcludedBudget_four_mul_eq_two_add hn _ hx _
+  rw [AnalyticNumberTheory.Arithmetic.quadraticExcludedBudget_four_mul_eq_two_add hn _ hx _
       (fun _ hm ↦ untaperedEndpointWeight_zero_of_not_primePow x hm)]
   linarith only [hcost]
 
-open AnalyticNumberTheory.Arithmetic in
 /-- The coupled untapered exclusion bound for an odd nonsquare bridge:
 the cost at two plus b log n+(a-b)log d and a finite excess sum. The real rates
 and excess weights are arbitrary in this definition; the bound theorem requires
@@ -61,8 +64,9 @@ nonnegative rates and certified local costs. Used in negative-witness separation
 noncomputable def conductorSquareUntaperedBudget {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n}
     (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (x a b : ℝ) (T : Finset ℕ)
     (e : ℕ → ℝ) : ℝ :=
-  quadraticExcludedPrimeCost (NumberTheory.complexQuadraticCharacter n hn).conductor x
-      (untaperedExcludedEndpointWeight x) 2 +
+  AnalyticNumberTheory.Arithmetic.quadraticExcludedPrimeCost
+      (NumberTheory.complexQuadraticCharacter n hn).conductor x (untaperedExcludedEndpointWeight x)
+      2 +
     b * Real.log n +
     (a - b) * Real.log bridge.squarefreePart +
     ∑ p ∈ T, e p
@@ -118,10 +122,9 @@ theorem equalEndpoint_square_factor_gain {n d s : ℕ} (hd : d ≠ 0) (hs : s �
     rw [Nat.cast_mul, Nat.cast_ofNat,
       Real.log_mul (by norm_num only : (4 : ℝ) ≠ 0) (Nat.cast_ne_zero.mpr hd)]
   rw [equalEndpoint_level_difference, h1, h2,
-    AnalyticNumberTheory.Arithmetic.log_square_factor_decomposition hd hs hdec]
+    NumberTheory.log_square_factor_decomposition hd hs hdec]
   ring
 
-open AnalyticNumberTheory.Arithmetic in
 /-- The gain in the complete retained-taper comparison is exactly
 2*(levelCoefficient+a-b)*log s. Compare the coupled 4d cost with the 4n
 comparison charging every input prime at rate a. The two-adic cost, finite
@@ -130,7 +133,8 @@ theorem conductorSquare_comparison_gain {n : ℕ} {hn : Odd n} {hns : ¬IsSquare
     (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (x a b : ℝ) (T : Finset ℕ)
     (e : ℕ → ℝ) :
     (oddEndpointTwoCostLimit (4 * n) x x 0 0 +
-            quadraticExcludedPrimeCost (NumberTheory.complexQuadraticCharacter n hn).conductor x
+            AnalyticNumberTheory.Arithmetic.quadraticExcludedPrimeCost
+              (NumberTheory.complexQuadraticCharacter n hn).conductor x
               (untaperedExcludedEndpointWeight x) 2 +
             a * Real.log n +
             ∑ p ∈ T, e p -
@@ -143,12 +147,11 @@ theorem conductorSquare_comparison_gain {n : ℕ} {hn : Odd n} {hns : ¬IsSquare
     equalEndpoint_square_factor_gain bridge.squarefreePart_pos.ne' bridge.squareFactor_pos.ne'
       bridge.squarefreePart_sq_mul x
   have hl :=
-    log_square_factor_decomposition bridge.squarefreePart_pos.ne' bridge.squareFactor_pos.ne'
-      bridge.squarefreePart_sq_mul
+    NumberTheory.log_square_factor_decomposition bridge.squarefreePart_pos.ne'
+      bridge.squareFactor_pos.ne' bridge.squarefreePart_sq_mul
   dsimp only [conductorSquareUntaperedBudget]
   linear_combination hg + (a - b) * hl
 
-open AnalyticNumberTheory.Arithmetic in
 /-- For x>1, a>=b and square factor s>1, the coupled comparison is strictly
 smaller than the 4n comparison with the same two-adic and excess costs at rate a.
 The exact gain is positive. This comparison does not claim domination of all
@@ -160,7 +163,8 @@ theorem conductorSquare_comparison_lt {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n
           conductorSquareUntaperedBudget bridge x a b T e -
         (excludedReciprocalCoefficient x / x) * Real.log 2 <
       oddEndpointTwoCostLimit (4 * n) x x 0 0 +
-          quadraticExcludedPrimeCost (NumberTheory.complexQuadraticCharacter n hn).conductor x
+          AnalyticNumberTheory.Arithmetic.quadraticExcludedPrimeCost
+            (NumberTheory.complexQuadraticCharacter n hn).conductor x
             (untaperedExcludedEndpointWeight x) 2 +
           a * Real.log n +
           ∑ p ∈ T, e p -
@@ -172,7 +176,6 @@ theorem conductorSquare_comparison_lt {n : ℕ} {hn : Odd n} {hns : ¬IsSquare n
     mul_pos (mul_pos (by norm_num only) (by linarith only [hk, hab])) hl
   linarith only [hg, hp]
 
-open AnalyticNumberTheory.Arithmetic in
 /-- If a>=b, the coupled untapered budget is at most the uniform rate-a
 input bound with the same cost at two and the same finite excesses. The exact
 logarithm decomposition and log s>=0 prove this without an analytic hypothesis.
@@ -181,13 +184,14 @@ theorem conductorSquareUntaperedBudget_le_uniform {n : ℕ} {hn : Odd n} {hns : 
     (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (x a b : ℝ) (hab : b ≤ a)
     (T : Finset ℕ) (e : ℕ → ℝ) :
     conductorSquareUntaperedBudget bridge x a b T e ≤
-      quadraticExcludedPrimeCost (NumberTheory.complexQuadraticCharacter n hn).conductor x
+      AnalyticNumberTheory.Arithmetic.quadraticExcludedPrimeCost
+          (NumberTheory.complexQuadraticCharacter n hn).conductor x
           (untaperedExcludedEndpointWeight x) 2 +
         a * Real.log n +
         ∑ p ∈ T, e p := by
   have hl :=
-    log_square_factor_decomposition bridge.squarefreePart_pos.ne' bridge.squareFactor_pos.ne'
-      bridge.squarefreePart_sq_mul
+    NumberTheory.log_square_factor_decomposition bridge.squarefreePart_pos.ne'
+      bridge.squareFactor_pos.ne' bridge.squarefreePart_sq_mul
   have hs : 0 ≤ Real.log bridge.squareFactor :=
     Real.log_nonneg (Nat.one_le_cast.mpr (Nat.succ_le_of_lt bridge.squareFactor_pos))
   have hm := mul_nonneg (sub_nonneg.mpr hab) hs

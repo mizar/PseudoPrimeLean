@@ -41,9 +41,10 @@ noncomputable def gammaJacobiActualBudget {n : ℕ} {hn : Odd n} {hns : ¬IsSqua
         (AnalyticNumberTheory.Gamma.gammaResolventCoefficients.map
             (fun ab ↦
               (ab.2 : ℝ) * (logDeriv Complex.Gammaℝ (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
-        (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-      2 * (∑ k ∈ B, Analysis.gammaResolventMangoldtWeight k) +
-    (∑ k ∈ B, (1 - (bridge.character k).re) * Analysis.gammaResolventMangoldtWeight k) +
+        (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+      2 * (∑ k ∈ B, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
+    (∑ k ∈ B,
+      (1 - (bridge.character k).re) * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
     gammaJacobiAmbientRamp bridge x +
     ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
     Analysis.gammaNegativeConductorTerm
@@ -73,7 +74,7 @@ theorem gamma_jacobi_no_negative_actual_comparison {n : ℕ} {hn : Odd n} {hns :
     PaperStatements.gammaSum_signedResolvent_conductor_GRH hq hm hmq hGRH bridge.character_primitive
       bridge.character_ne_one hinv hx
   have hz :=
-    AnalyticNumberTheory.DirichletLFunction.gammaMass_le_signedPrefix_RH
+    AnalyticNumberTheory.DirichletL.gammaMass_le_signedPrefix_RH
       (le_trans (by norm_num only : (2 : ℕ) ≤ 3) hm)
       (hGRH _ bridge.character bridge.character_primitive) bridge.character_primitive
       bridge.character_ne_one hinv B
@@ -164,13 +165,14 @@ theorem gammaJacobi_prefixRamp_eq_localCost {n : ℕ} {hn : Odd n} {hns : ¬IsSq
     (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) {b : ℝ} (hb : 1 ≤ b)
     (hno : ∀ p : ℕ, p.Prime → Odd p → (p : ℝ) ≤ b → jacobiSym n p ≠ -1) (x : ℝ) :
     (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊,
-          (1 - (bridge.character k).re) * Analysis.gammaResolventMangoldtWeight k) +
+          (1 - (bridge.character k).re) *
+            AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         gammaJacobiAmbientRamp bridge x =
       ∑ p ∈ (4 * n).primeFactors,
-        Analysis.gammaActualPrimeLocalCost bridge.character p
-          (AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b p) x := by
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p
+          (AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b p) x := by
   exact
-    AnalyticNumberTheory.DirichletLFunction.gammaPrefix_add_ramp_eq_cost bridge.character
+    AnalyticNumberTheory.DirichletL.gammaPrefix_add_ramp_eq_cost bridge.character
       (mul_pos (by norm_num only : (0 : ℕ) < 4) hn.pos) hb
       (gamma_jacobi_no_negative_prefix_prime_one bridge hno) x
 
@@ -186,8 +188,8 @@ theorem gamma_jacobi_no_negative_local_upper_comparison {n : ℕ} {hn : Odd n} {
     (hb : 1 ≤ b) (hbX : b ≤ (99 / 40 : ℝ) * x)
     (hU :
       (∑ p ∈ (4 * n).primeFactors,
-          Analysis.gammaActualPrimeLocalCost bridge.character p
-            (AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b p) x) ≤
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p
+            (AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b p) x) ≤
         U)
     (hno : ∀ p : ℕ, p.Prime → Odd p → (p : ℝ) ≤ (99 / 40 : ℝ) * x → jacobiSym n p ≠ -1) :
     2 * (exponentialRampMangoldtSum x / Real.sqrt x) -
@@ -196,8 +198,8 @@ theorem gamma_jacobi_no_negative_local_upper_comparison {n : ℕ} {hn : Odd n} {
             (AnalyticNumberTheory.Gamma.gammaResolventCoefficients.map
                 (fun ab ↦
                   (ab.2 : ℝ) * (logDeriv Complex.Gammaℝ (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
-            (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+            (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         U +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
         Analysis.gammaNegativeConductorTerm
@@ -222,8 +224,8 @@ theorem exists_odd_prime_negative_of_local_upper_gap {n : ℕ} {hn : Odd n} {hns
     (hb : 1 ≤ b) (hbX : b ≤ (99 / 40 : ℝ) * x)
     (hU :
       (∑ p ∈ (4 * n).primeFactors,
-          Analysis.gammaActualPrimeLocalCost bridge.character p
-            (AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b p) x) ≤
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p
+            (AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b p) x) ≤
         U)
     (hgap :
       (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
@@ -231,8 +233,9 @@ theorem exists_odd_prime_negative_of_local_upper_gap {n : ℕ} {hn : Odd n} {hns
                   (fun ab ↦
                     (ab.2 : ℝ) *
                       (logDeriv Complex.Gammaℝ (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
-              (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-            2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+              (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+            2 *
+              (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
           U +
           ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
           Analysis.gammaNegativeConductorTerm

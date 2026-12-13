@@ -19,9 +19,9 @@ namespace PseudoPrime.LLS
 Claim: node powers at b lie between the lower hi and upper lo endpoints.
 Proof: negative real-power monotonicity. Role: reuse endpoint certificates on whole cells. -/
 theorem gamma_node_power_bounds_on_cell {lo hi : ℚ} {rlo rhi : ℚ → ℚ × ℚ}
-    (hl : Analysis.gammaFiniteEulerRatioCheck lo rlo = true)
-    (hh : Analysis.gammaFiniteEulerRatioCheck hi rhi = true) {b : ℝ} (hlo : (lo : ℝ) ≤ b)
-    (hhi : b ≤ (hi : ℝ)) (ab : ℚ × ℚ)
+    (hl : AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck lo rlo = true)
+    (hh : AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck hi rhi = true) {b : ℝ}
+    (hlo : (lo : ℝ) ≤ b) (hhi : b ≤ (hi : ℝ)) (ab : ℚ × ℚ)
     (hab : ab ∈ AnalyticNumberTheory.Gamma.gammaResolventCoefficients) :
     ((rhi ab.1).1 : ℝ) ≤ b ^ (-(1 / 2 + (ab.1 : ℝ))) ∧
       b ^ (-(1 / 2 + (ab.1 : ℝ))) ≤ ((rlo ab.1).2 : ℝ) := by
@@ -30,8 +30,8 @@ theorem gamma_node_power_bounds_on_cell {lo hi : ℚ} {rlo rhi : ℚ → ℚ × 
   have hb0 := hlo0.trans_le hlo
   have he : -(1 / 2 + (ab.1 : ℝ)) ≤ 0 := by
     linarith only [gammaResolvent_real_exponents_gt_one ab hab]
-  have h1 := (Analysis.gamma_finite_ratio_check_sound hh ab hab).1
-  have h2 := (Analysis.gamma_finite_ratio_check_sound hl ab hab).2
+  have h1 := (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_sound hh ab hab).1
+  have h2 := (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_sound hl ab hab).2
   exact
     ⟨h1.trans (Real.rpow_le_rpow_of_nonpos hb0 hhi he),
       (Real.rpow_le_rpow_of_nonpos hlo0 hlo he).trans h2⟩
@@ -40,9 +40,9 @@ theorem gamma_node_power_bounds_on_cell {lo hi : ℚ} {rlo rhi : ℚ → ℚ × 
 Claim: the actual signed weighted sum lies between the endpoint-selected rational bounds.
 Proof: preserve coefficient signs before summing. Role: enclose slopes and main tails. -/
 theorem gamma_finite_weighted_bounds_on_cell {lo hi : ℚ} {rlo rhi : ℚ → ℚ × ℚ}
-    (hl : Analysis.gammaFiniteEulerRatioCheck lo rlo = true)
-    (hh : Analysis.gammaFiniteEulerRatioCheck hi rhi = true) {b : ℝ} (hlo : (lo : ℝ) ≤ b)
-    (hhi : b ≤ (hi : ℝ)) (w : ℚ × ℚ → ℚ) :
+    (hl : AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck lo rlo = true)
+    (hh : AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck hi rhi = true) {b : ℝ}
+    (hlo : (lo : ℝ) ≤ b) (hhi : b ≤ (hi : ℝ)) (w : ℚ × ℚ → ℚ) :
     (gammaFiniteWeightedLower w (fun a ↦ ((rhi a).1, (rlo a).2)) : ℝ) ≤
         (AnalyticNumberTheory.Gamma.gammaResolventCoefficients.map
             (fun ab ↦ (w ab : ℝ) * b ^ (-(1 / 2 + (ab.1 : ℝ))))).sum ∧
@@ -91,15 +91,15 @@ Claim: the Euler weight, slope and main tail have simultaneous uniform cell boun
 Proof: combine signed intervals and bound the outer cutoff by hi.
 Role: supply the three scalar inputs to the actual boundary-tail comparison. -/
 theorem gamma_boundary_scalar_bounds_on_cell {lo hi : ℚ} {rlo rhi : ℚ → ℚ × ℚ}
-    (hl : Analysis.gammaFiniteEulerRatioCheck lo rlo = true)
-    (hh : Analysis.gammaFiniteEulerRatioCheck hi rhi = true) {b : ℝ} (hlo : (lo : ℝ) ≤ b)
-    (hhi : b ≤ (hi : ℝ))
+    (hl : AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck lo rlo = true)
+    (hh : AnalyticNumberTheory.Gamma.gammaFiniteEulerRatioCheck hi rhi = true) {b : ℝ}
+    (hlo : (lo : ℝ) ≤ b) (hhi : b ≤ (hi : ℝ))
     (hM :
       0 ≤
         gammaFiniteWeightedUpper (gammaTailRationalCoefficient 1)
           (fun a ↦ ((rhi a).1, (rlo a).2))) :
-    (Analysis.gammaFiniteEulerLower (fun a ↦ ((rhi a).1, (rlo a).2)) : ℝ) ≤
-        Analysis.gammaResolventEulerWeight b ∧
+    (AnalyticNumberTheory.Gamma.gammaFiniteEulerLower (fun a ↦ ((rhi a).1, (rlo a).2)) : ℝ) ≤
+        AnalyticNumberTheory.Gamma.gammaResolventEulerWeight b ∧
       gammaEulerLogSlope b ≤
         (gammaFiniteWeightedUpper gammaSlopeRationalCoefficient (fun a ↦ ((rhi a).1, (rlo a).2)) :
           ℝ) ∧
@@ -110,7 +110,8 @@ theorem gamma_boundary_scalar_bounds_on_cell {lo hi : ℚ} {rlo rhi : ℚ → �
             ℝ) := by
   have hnode := fun ab hab ↦ gamma_node_power_bounds_on_cell hl hh hlo hhi ab hab
   have hweight :=
-    (Analysis.gamma_finite_euler_bounds (m := b) (fun a ↦ ((rhi a).1, (rlo a).2)) hnode).1
+    (AnalyticNumberTheory.Gamma.gamma_finite_euler_bounds (m := b) (fun a ↦ ((rhi a).1, (rlo a).2))
+        hnode).1
   have hslope :=
     (gamma_finite_weighted_bounds_on_cell hl hh hlo hhi gammaSlopeRationalCoefficient).2
   rw [← gamma_slope_eq_weighted] at hslope

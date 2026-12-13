@@ -25,7 +25,7 @@ theorem gamma_signed_excess_le_of_row_certificate (c : GammaLocalCellData) (K : 
     (hi : ∀ p ∈ (Finset.Icc 3 K).filter Nat.Prime, (row p).prime = p)
     (hE :
       ∀ p ∈ (Finset.Icc 3 K).filter Nat.Prime,
-        Analysis.gammaPrimeEulerCost p ≤ ((row p).eulerUpper : ℝ))
+        AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ ((row p).eulerUpper : ℝ))
     (hrows : ∀ p ∈ (Finset.Icc 3 K).filter Nat.Prime, (row p).envelopeCheck c = true)
     (hsum : (∑ p ∈ (Finset.Icc 3 K).filter Nat.Prime, (row p).allowance) ≤ C) {x : ℝ}
     (hlo : (c.lo : ℝ) ≤ x) (hhi : x ≤ (c.hi : ℝ)) :
@@ -134,10 +134,10 @@ theorem gamma_scaled_adaptive_dual_le (s rlo rhi a b C : ℚ) (K : ℕ) (hs : (0
     gamma_scaled_profile_geometry s rlo rhi a b hs ha hr hrsq hc hlo hhi
   have hE :
     ∀ p ∈ (Finset.Icc 3 K).filter Nat.Prime,
-      Analysis.gammaPrimeEulerCost p ≤ ((row p).eulerUpper : ℝ) := by
+      AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ ((row p).eulerUpper : ℝ) := by
     intro p hp
     exact
-      Analysis.gamma_adaptive_euler_upper_sound (Finset.mem_filter.mp hp).2
+      AnalyticNumberTheory.Gamma.gamma_adaptive_euler_upper_sound (Finset.mem_filter.mp hp).2
         (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).1
   have he :=
     gamma_signed_excess_le_of_row_certificate c K C row hc rfl hcap (fun p hp ↦ rfl) hE hrows hsum

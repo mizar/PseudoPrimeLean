@@ -29,7 +29,7 @@ theorem characterRecipSum_re_ge_of_recip_lower {q : ℕ} [NeZero q] (χ : Dirich
     linarith only [h, hR]
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Input: GRH, nonprincipal primitive associate, cutoff at least 64, and a reciprocal saving A.
 Claim: the raw zero-mass bound retains A without fixing a numerical reciprocal loss.
 Proof: apply the primitive formula and absorb the exact level-change correction.
@@ -52,7 +52,7 @@ theorem primitiveZeroMass_le_fullLevel_raw_of_saving {q : ℕ} [NeZero q] (χ : 
   linarith only [hraw, hR, habsorb]
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Input: the raw saving hypotheses, A nonnegative, log level above eight, and root above it.
 Claim: the zero mass is at most log(q)/2+9/50-A.
 Proof: use the generic scalar denominator absorption.

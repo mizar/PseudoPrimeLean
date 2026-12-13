@@ -6,11 +6,6 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.NumberTheory.ResidueSubgroup
-public import PseudoPrime.LLS.PaperStatements.GammaUniformSmallScaleBounds
-public import PseudoPrime.LLS.GammaUniformRationalProfileBounds
-public import PseudoPrime.LLS.PaperStatements.GammaUniformRationalProfileBounds
-public import PseudoPrime.LLS.RefinedTheorem11S1Subgroup
 public import PseudoPrime.LLS.PaperStatements.GammaUniformStarting3000
 
 /-! # Rational coefficient-0.796 witnesses from modulus 3000 -/

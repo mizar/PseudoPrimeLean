@@ -38,21 +38,21 @@ theorem norm_characterLogWeightedSum_le_explicit {q : ℕ} [NeZero q] {χ : Diri
     (hq : 3 ≤ q) (hp : χ.IsPrimitive) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     {x : ℝ} (hx : 1 < x) :
     ‖AnalyticNumberTheory.Arithmetic.characterLogWeightedSum x χ‖ ≤
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| * (2 * Real.sqrt x + 2) +
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ| * (2 * Real.sqrt x + 2) +
         ‖logDeriv (xi χ) 0‖ * Real.log x +
         |Real.log ((q : ℝ) / Real.pi) * Real.log x / 2 + logCorrection χ x| := by
   obtain ⟨θ₁, θ₂, hθ₁, hθ₂, he⟩ := characterLogWeightedSum_complex_formula hq hp hGRH hx
   rw [he]
   have hb := norm_two_theta_mul_add_le (Real.sqrt_nonneg x) hθ₁ hθ₂
   have hm :
-    ‖((|AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| : ℝ) : ℂ) *
+    ‖((|AnalyticNumberTheory.DirichletL.primitiveBRe χ| : ℝ) : ℂ) *
           (2 * θ₁ * (Real.sqrt x : ℂ) + 2 * θ₂)‖ ≤
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| * (2 * Real.sqrt x + 2) := by
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ| * (2 * Real.sqrt x + 2) := by
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_abs]
     exact mul_le_mul_of_nonneg_left hb (abs_nonneg _)
   have ht :=
     (norm_add_le
-          (((|AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| : ℝ) : ℂ) *
+          (((|AnalyticNumberTheory.DirichletL.primitiveBRe χ| : ℝ) : ℂ) *
               (2 * θ₁ * (Real.sqrt x : ℂ) + 2 * θ₂) -
             logDeriv (xi χ) 0 * (Real.log x : ℂ))
           ((Real.log ((q : ℝ) / Real.pi) * Real.log x / 2 + logCorrection χ x : ℝ) : ℂ)).trans
@@ -70,8 +70,7 @@ theorem characterLogSum_norm_le_primitive_explicit {q : ℕ} [NeZero q] (χ : Di
     [NeZero χ.conductor] (hq : 3 ≤ χ.conductor)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x : ℝ} (hx : 1 < x) :
     ‖AnalyticNumberTheory.Arithmetic.characterLogWeightedSum x χ‖ ≤
-      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter| *
-          (2 * Real.sqrt x + 2) +
+      |AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter| * (2 * Real.sqrt x + 2) +
         ‖logDeriv (xi χ.primitiveCharacter) 0‖ * Real.log x +
         |Real.log ((χ.conductor : ℝ) / Real.pi) * Real.log x / 2 +
             logCorrection χ.primitiveCharacter x| +

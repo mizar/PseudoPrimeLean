@@ -123,7 +123,7 @@ theorem exists_prime_negOne_retainedTwoPoleLog_GRH {q A : ℕ} [NeZero q] (χ : 
         χ p = -1 := by
   have hd := retainedScaleTwoPoleNegativeLogRoot_data hL
   have hc :=
-    AnalyticNumberTheory.DirichletLFunction.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
+    AnalyticNumberTheory.DirichletL.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
       ((NumberTheory.primitiveCharacter_even_iff χ).mpr heven)
   exact
     exists_prime_neg_one_of_twoPoleRetainedNumerator χ hquad hne hqA hGRH hd.1 hd.2.2 hc

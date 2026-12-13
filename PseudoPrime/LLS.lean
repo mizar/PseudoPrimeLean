@@ -429,6 +429,8 @@ public import PseudoPrime.LLS.GammaQuadraticUniformBounds
 public import PseudoPrime.LLS.PaperStatements.GammaSubgroupComparison
 public import PseudoPrime.LLS.PaperStatements.GammaUniformLocalBounds
 public import PseudoPrime.LLS.PaperStatements.GammaUniformSubgroupBounds
+public import PseudoPrime.LLS.GammaUniformRationalProfileBounds
+public import PseudoPrime.LLS.GammaUniformStarting3000
 public import PseudoPrime.LLS.GammaUniformWitnessBounds
 public import PseudoPrime.LLS.GammaUniformReducedStart
 public import PseudoPrime.LLS.GammaUniformTightStart
@@ -499,15 +501,15 @@ public import PseudoPrime.LLS.PaperStatements.ResiduePrimePowerIntervals
 public import PseudoPrime.LLS.PaperStatements.ResidueIntervalGeometry
 public import PseudoPrime.LLS.PaperStatements.ResidueIntervalNumerics
 public import PseudoPrime.LLS.PaperStatements.ResidueIntervalCertificates
-public import PseudoPrime.LLS.PaperStatements.Corollary12Reconstruction
+public import PseudoPrime.LLS.Corollary12.Reconstruction.Corollary12Reconstruction
 public import PseudoPrime.LLS.Corollary12PrimeCatalog
 public import PseudoPrime.LLS.Corollary12PrimeBitmap
 public import PseudoPrime.LLS.PaperStatements.ResidueCoverageTrees
 public import PseudoPrime.LLS.PaperStatements.ResidueFactorRoutes
 public import PseudoPrime.LLS.PaperStatements.ResidueRoutePartition
-public import PseudoPrime.LLS.PaperStatements.Corollary12DirectCoverage
-public import PseudoPrime.LLS.PaperStatements.Corollary12AnalyticRoutes
-public import PseudoPrime.LLS.PaperStatements.Corollary12DivisorRoutes
+public import PseudoPrime.LLS.Corollary12.DirectCoverage.Corollary12DirectCoverage
+public import PseudoPrime.LLS.Corollary12.AnalyticRoutes.Corollary12AnalyticRoutes
+public import PseudoPrime.LLS.Corollary12.DivisorRoutes.Corollary12DivisorRoutes
 public import PseudoPrime.LLS.PaperStatements.Corollary12
 public import PseudoPrime.LLS.PaperStatements.ResiduePrimeBounds
 public import PseudoPrime.LLS.PaperStatements.PrimitiveLogWeightedNormBounds
@@ -545,9 +547,7 @@ public import PseudoPrime.LLS.PrimitiveReciprocalWeightedBounds
 public import PseudoPrime.LLS.RefinedReciprocalZeroMass
 public import PseudoPrime.LLS.RefinedLogWeightedBounds
 public import PseudoPrime.LLS.RefinedTheorem11S1
-public import PseudoPrime.LLS.RefinedTheorem11S1Subgroup
 public import PseudoPrime.LLS.RefinedTheorem11S2
-public import PseudoPrime.LLS.RationalTheorem11S1Subgroup
 public import PseudoPrime.LLS.RationalTheorem11S2
 public import PseudoPrime.LLS.RetainedSavingTheorem11S1
 public import PseudoPrime.LLS.Part1FromThree
@@ -568,7 +568,6 @@ public import PseudoPrime.LLS.Phase64FiniteJacobiBudget
 public import PseudoPrime.LLS.Phase64ScalarJacobiBudget
 public import PseudoPrime.LLS.Phase64Scale1700JacobiBudget
 public import PseudoPrime.LLS.PrincipalHarmonicInterpolation
-public import PseudoPrime.LLS.Phase64LowerStartJacobiCell
 public import PseudoPrime.LLS.Phase64RetainedExcessJacobiCell
 public import PseudoPrime.LLS.Phase64EulerJacobiBudget
 public import PseudoPrime.LLS.Phase64TotalEulerJacobiBudget
@@ -625,7 +624,6 @@ public import PseudoPrime.LLS.Phase64NumericalJacobiBudget
 public import PseudoPrime.LLS.PrincipalRampEndpointBounds
 public import PseudoPrime.LLS.PrincipalExponentialTailBounds
 public import PseudoPrime.LLS.Phase64EndpointJacobiBudget
-public import PseudoPrime.LLS.Phase64CertifiedJacobiCell
 public import PseudoPrime.LLS.PaperStatements.LogarithmicPhaseCharacterBounds
 public import PseudoPrime.LLS.VariableRampPrincipalWitnessBounds
 public import PseudoPrime.LLS.ReflectedSplitWitnessBounds
@@ -641,12 +639,10 @@ public import PseudoPrime.LLS.PrincipalLowerWitnessBounds
 public import PseudoPrime.LLS.ClippedAffineWitnessBounds
 public import PseudoPrime.LLS.LogarithmicPhaseJacobiBounds
 public import PseudoPrime.LLS.Phase64TransportedNumericalBudget
-public import PseudoPrime.LLS.Phase64ExtendedJacobiCell
 public import PseudoPrime.LLS.PaperStatements.SymmetricPhaseCharacterBounds
 public import PseudoPrime.LLS.SymmetricPhaseJacobiBounds
 public import PseudoPrime.LLS.PaperStatements.LogIntervalPhaseCharacterBounds
 public import PseudoPrime.LLS.LogIntervalPhaseJacobiBounds
-public import PseudoPrime.LLS.Phase64SharpFixedJacobiCell
 public import PseudoPrime.LLS.UnconditionalGeneralValues
 public import PseudoPrime.LLS.GaussianPrefix1000Surplus
 public import PseudoPrime.LLS.PaperStatements.RationalPoleCommonScale
@@ -663,6 +659,14 @@ public import PseudoPrime.LLS.PaperStatements.BiquadraticCharacterTraces
 public import PseudoPrime.LLS.PreciseSavingScaleBounds
 public import PseudoPrime.LLS.PaperStatements.RationalPoleAbelEntrance
 public import PseudoPrime.LLS.PaperStatements.TriangularEvenBaseline
+public import PseudoPrime.LLS.GammaResolventBudgets
+public import PseudoPrime.LLS.PaperStatements.EndpointPointwiseMonotone
+public import PseudoPrime.LLS.PaperStatements.EndpointPointwiseSteps
+public import PseudoPrime.LLS.PaperStatements.GammaNearSquareBounds
+public import PseudoPrime.LLS.PaperStatements.GammaPairedNearSquareBounds
+public import PseudoPrime.LLS.PaperStatements.GammaPrincipalPairedBounds
+public import PseudoPrime.LLS.PaperStatements.TriangularJointGap
+public import PseudoPrime.LLS.PrecisePiConductorBounds
 
 /-! Public umbrella for the LLS theorem and its common numerical and analytic layers. -/
 

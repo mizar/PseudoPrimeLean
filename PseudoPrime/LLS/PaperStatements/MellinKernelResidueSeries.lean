@@ -21,7 +21,7 @@ Translation preserves zero multiplicities, matching its residues with the global
 
 namespace PseudoPrime.LLS.PaperStatements.MellinKernel
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal GRH data, each shifted residue away from the kernel pole
 is minus the corresponding oscillatory zero term. Translation identifies multiplicities;
 GRH identifies the shifted coordinate with the imaginary ordinate. Terms with zero divisor
@@ -53,7 +53,7 @@ theorem weightedResidue_eq_neg_oscillatingZeroTerm (K : MellinKernel) {q : ℕ} 
     rw [← he]
     ring
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- In a fixed rectangle with left edge below minus one half and right edge above one half,
 every shifted completed zero and the kernel pole eventually belongs to the good-height
 ledger. GRH fixes the real coordinates and heights tending to infinity cover each ordinate.
@@ -90,7 +90,7 @@ theorem eventually_mem_completedKernelSingularities {q : ℕ} [NeZero q] (hq : 2
   · rcases hsr with he | he <;> rw [he] <;> constructor <;> linarith only [ha, hb]
   · exact ⟨by linarith only [neg_abs_le s.im, hn], (le_abs_self s.im).trans hn.le⟩
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For a primitive nonprincipal character, the zero term at the origin vanishes.
 The completed function is nonzero there, hence its divisor is zero. This separates
 the kernel pole from the completed-zero contribution. -/
@@ -101,7 +101,7 @@ theorem oscillatingZeroTerm_zero (K : MellinKernel) {q : ℕ} [NeZero q] {χ : D
     exact completed_zero_ne_zero_of_primitive hp hne (completed_zero_of_divisor_ne_zero hne hd)
   simp only [oscillatingZeroTerm, kernelZeroTerm, hD, Int.cast_zero, zero_mul]
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Under primitive nonprincipal GRH data and positive scale, the whole-plane weighted
 residue family sums to the kernel-pole residue minus the oscillatory zero series.
 Translate the absolutely convergent zero family and add the single pole contribution.
@@ -131,7 +131,7 @@ theorem hasSum_completed_weightedResidue (K : MellinKernel) {q : ℕ} [NeZero q]
   · rw [ite_eq_right hs, zero_sub]
     exact weightedResidue_eq_neg_oscillatingZeroTerm K hGRH hp hne hinv x hs
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal GRH data, positive scale and fixed lines enclosing the
 shifted zeros and kernel pole, the finite residue sums along good heights tend to the
 pole residue minus the oscillatory zero tsum. Absolute convergence and eventual inclusion
@@ -167,7 +167,7 @@ theorem tendsto_completed_weightedResidueSum (K : MellinKernel) {q : ℕ} [NeZer
     apply hs
     simp only [R, weightedResidue, ite_eq_right hpole, ho, Nat.cast_zero, neg_zero, zero_mul]
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- In the admissible kernel strip, let the left line lie between minus three halves and
 minus one half and the right line between one half and three halves, and take scale at
 least one. Under primitive nonprincipal GRH data, the vertical integral difference times
@@ -191,7 +191,7 @@ theorem completed_contour_zero_identity (K : MellinKernel) {q : ℕ} [NeZero q] 
   apply tendsto_nhds_unique h1
   exact h2.congr (fun n => Finset.mul_sum _ _ _)
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Under the completed contour identity hypotheses, the difference of the right and left
 vertical integrals equals `2π` times the kernel-pole residue minus the oscillatory zero
 series. Cancel the nonzero factor `i` in the contour identity. This is the normalization

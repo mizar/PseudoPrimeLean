@@ -52,7 +52,7 @@ This generic interface permits independent improvement of the two analytic input
 theorem norm_characterLogWeightedSum_le_endpoint_caps {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hq : 3 ≤ q) (hp : χ.IsPrimitive)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x b d : ℝ} (hx : 100 ≤ x)
-    (hBcap : |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤ b)
+    (hBcap : |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ b)
     (hDcap : ‖logDeriv (xi χ) 0‖ ≤ d) :
     ‖AnalyticNumberTheory.Arithmetic.characterLogWeightedSum x χ‖ ≤
       ((11 / 5 : ℝ) * b + d / 2 + Real.log q / 4 + 7 / 2) * Real.sqrt x := by
@@ -67,7 +67,7 @@ theorem norm_characterLogWeightedSum_le_endpoint_caps {q : ℕ} [NeZero q]
   have hl := log_le_half_sqrt_of_ge_eightyOne ((by norm_num only : (81 : ℝ) ≤ 100).trans hx)
   have hq0 := Real.log_natCast_nonneg q
   have hnorm := norm_characterLogWeightedSum_le_explicit hq hp hGRH hx1
-  have hb0 := (abs_nonneg (AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ)).trans hBcap
+  have hb0 := (abs_nonneg (AnalyticNumberTheory.DirichletL.primitiveBRe χ)).trans hBcap
   have hd0 := (norm_nonneg (logDeriv (xi χ) 0)).trans hDcap
   have hb := mul_le_mul_of_nonneg_right hBcap (show 0 ≤ 2 * Real.sqrt x + 2 by linarith only [hs])
   have hd := mul_le_mul_of_nonneg_right hDcap hl0

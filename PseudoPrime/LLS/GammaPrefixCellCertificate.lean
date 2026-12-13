@@ -20,7 +20,7 @@ Definition: the original geometric, support, logarithmic and error checks,
 with the scalar separation using twice C.
 Output: a Boolean check. Role: allow analytic prefix improvements
 without changing old certificates. -/
-def GammaScaledCellCertificate.prefixScalarCheck (c : GammaScaledCellCertificate) (C : ℚ) : Bool :=
+def ScaledGammaCell.prefixScalarCheck (c : ScaledGammaCell) (C : ℚ) : Bool :=
   decide
     (0 < c.scale ∧
       10 ≤ c.left ∧
@@ -55,10 +55,12 @@ def GammaScaledCellCertificate.prefixScalarCheck (c : GammaScaledCellCertificate
 Claim: the scale is admissible and its actual separation is at least 7/60 throughout the cell.
 Proof: preserve the supplied prefix through the generic error and dual comparisons.
 Role: connect stronger prefix lemmas without fixing an RH-dependent constant in the checker. -/
-theorem GammaScaledCellCertificate.separation_of_prefix (c : GammaScaledCellCertificate) (C : ℚ)
+theorem ScaledGammaCell.separation_of_prefix (c : ScaledGammaCell) (C : ℚ)
     (hprefixBound :
       ∀ b : ℝ,
-        50000 ≤ b → (C : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m)
+        50000 ≤ b →
+          (C : ℝ) ≤
+            ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m)
     (hc : c.prefixScalarCheck C = true)
     (hrows :
       ∀ p ∈ (Finset.Icc 3 c.support).filter Nat.Prime,
@@ -137,8 +139,8 @@ theorem GammaScaledCellCertificate.separation_of_prefix (c : GammaScaledCellCert
 Claim: the actual margin is at least 7/60 throughout the cell.
 Proof: supply the asymmetric half-line prefix theorem to the generic transfer.
 Role: eliminate the prefix field when constructing improved witness-entrance certificates. -/
-theorem GammaScaledCellCertificate.separation_asymmetric (c : GammaScaledCellCertificate)
-    (hRH : RiemannHypothesis) (hc : c.prefixScalarCheck (28493 / 5000) = true)
+theorem ScaledGammaCell.separation_asymmetric (c : ScaledGammaCell) (hRH : RiemannHypothesis)
+    (hc : c.prefixScalarCheck (28493 / 5000) = true)
     (hrows :
       ∀ p ∈ (Finset.Icc 3 c.support).filter Nat.Prime,
         (gammaAdaptiveProfileRow c.cell p).envelopeCheck c.cell = true)

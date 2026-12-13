@@ -36,14 +36,14 @@ theorem tendsto_xi_boundaryIntegral (K : MellinKernel) {a b x : ℝ} (hab : a �
       -logDeriv AnalyticNumberTheory.RiemannXi.riemannXi (s + 1 / 2) * (K.function s * (x : ℂ) ^ s)
     Filter.Tendsto
       (fun n =>
-        AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral F
-          ((a : ℂ) - T n * Complex.I) ((b : ℂ) + T n * Complex.I))
+        AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral F ((a : ℂ) - T n * Complex.I)
+          ((b : ℂ) + T n * Complex.I))
       Filter.atTop
       (nhds
         (Complex.I *
           ((∫ t : ℝ, F ((b : ℂ) + t * Complex.I)) - (∫ t : ℝ, F ((a : ℂ) + t * Complex.I))))) := by
   apply
-    AnalyticNumberTheory.RectangleGeometry.tendsto_boundaryIntegral _
+    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral _
       AnalyticNumberTheory.RiemannZeta.tendsto_goodHeightSeq_atTop
   · have h := (tendsto_xi_horizontalIntegral K hab ha hb ha' hb' hx (-1) (Or.inr rfl)).neg
     simpa only [neg_one_mul, one_mul, Complex.ofReal_neg, neg_mul, sub_eq_add_neg, mul_assoc,
@@ -64,8 +64,7 @@ theorem xiKernelSingularities_interior_goodHeight (hRH : RiemannHypothesis) (n :
     (ha : a < -1 / 2) (hb : 1 / 2 < b) :
     let T := RiemannZeta.goodHeightSeq n
     ∀ s ∈ xiKernelSingularities ((a : ℂ) - T * Complex.I) ((b : ℂ) + T * Complex.I),
-      s ∈
-        RectangleGeometry.rectangleOpenBox ((a : ℂ) - T * Complex.I) ((b : ℂ) + T * Complex.I) := by
+      s ∈ Rectangles.rectangleOpenBox ((a : ℂ) - T * Complex.I) ((b : ℂ) + T * Complex.I) := by
   let T := RiemannZeta.goodHeightSeq n
   have ht : 0 < T := by
     have hh := (RiemannZeta.goodHeightSeq_mem n).1
@@ -107,7 +106,7 @@ theorem xiKernelSingularities_interior_goodHeight (hRH : RiemannHypothesis) (n :
       simp only [Complex.add_im, Complex.div_ofNat_im, Complex.one_im, zero_div, add_zero] at hh
       exact ⟨hh.2, hh.1⟩
   apply
-    RectangleGeometry.mem_openBox_of_closed_of_ne_sides
+    Rectangles.mem_openBox_of_closed_of_ne_sides
       (by
         rw [hlr, hrr]; linarith only [ha, hb])
       (by
@@ -131,7 +130,7 @@ theorem xiGoodHeightContourIdentity (K : MellinKernel) (hRH : RiemannHypothesis)
     (ha : -1 / 2 - K.delta < a) (hb : b ≤ 1 / 2 + K.delta) (haleft : a < -1 / 2)
     (hbright : 1 / 2 < b) (hx : 0 < x) :
     let T := RiemannZeta.goodHeightSeq n
-    RectangleGeometry.rectangleBoundaryIntegral
+    Rectangles.rectangleBoundaryIntegral
         (fun s => -logDeriv riemannXi (s + 1 / 2) * (K.function s * (x : ℂ) ^ s))
         ((a : ℂ) - T * Complex.I) ((b : ℂ) + T * Complex.I) =
       ∑ s ∈ xiKernelSingularities ((a : ℂ) - T * Complex.I) ((b : ℂ) + T * Complex.I),
@@ -176,7 +175,7 @@ theorem xiContourIdentity (K : MellinKernel) (hRH : RiemannHypothesis) {a b x : 
           (by linarith only [hbright]) hxp).const_mul
       (2 * (Real.pi : ℂ) * Complex.I)
   have heq (n : ℕ) :
-    RectangleGeometry.rectangleBoundaryIntegral
+    Rectangles.rectangleBoundaryIntegral
         (fun s => -logDeriv riemannXi (s + 1 / 2) * (K.function s * (x : ℂ) ^ s))
         ((a : ℂ) - RiemannZeta.goodHeightSeq n * Complex.I)
         ((b : ℂ) + RiemannZeta.goodHeightSeq n * Complex.I) =

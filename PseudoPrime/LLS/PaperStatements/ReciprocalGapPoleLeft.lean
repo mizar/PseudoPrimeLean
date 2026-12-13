@@ -23,7 +23,7 @@ theorem reciprocalGap_poleResidue_eq_endpoint {h : ℝ} (hh : 0 < h) {q : ℕ} [
         (fun z : ℂ ↦ χ.completedLFunction (z + 1 / 2)) x (-1 / 2) =
       ((1 / (h * Real.sqrt x) : ℝ) : ℂ) * (-logDeriv χ.completedLFunction 0) := by
   simp only [MellinKernel.weightedResidue, ite_true]
-  rw [AnalyticNumberTheory.DirichletLFunction.logDeriv_shifted_completed hne]
+  rw [AnalyticNumberTheory.DirichletL.logDeriv_shifted_completed hne]
   have he : (-1 / 2 : ℂ) + 1 / 2 = 0 := by ring
   rw [he]
   dsimp only [reciprocalGapMellinKernel]
@@ -46,7 +46,7 @@ theorem reciprocalGap_poleResidue_eq_endpoint {h : ℝ} (hh : 0 < h) {q : ℕ} [
   simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal data with nonprincipal inverse and positive gap and scale,
 the first-pole residue equals (log(q)+logDeriv(completed inverse L)(1))/(h*sqrt(x)).
 Apply the endpoint functional equation and right nonvanishing. No GRH is required. -/

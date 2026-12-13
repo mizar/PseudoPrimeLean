@@ -31,7 +31,7 @@ noncomputable def reciprocalGapEvenReciprocalMassCap (q : ℕ) (Y R : ℝ) : ℝ
   ((1 / 2) * (1 - 1 / Y) * (Real.log q - Real.log Real.pi) - 179 / 200 - R) /
     (1 - 1 / Real.sqrt Y) ^ 2
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 open AnalyticNumberTheory.Arithmetic in
 /-- For primitive nonprincipal GRH data at q>=2 and Y>=64, a reciprocal-sum lower
 bound R gives the endpoint-mass cap. Rearrange the existing raw reciprocal formula
@@ -50,7 +50,7 @@ theorem reciprocalGap_mass_le_reciprocal_cap {q : ℕ} [NeZero q] (hq : 2 ≤ q)
   apply (le_div_iff₀ hd).mpr
   linarith only [hr, hR]
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 open AnalyticNumberTheory.Arithmetic in
 /-- For primitive even nonprincipal GRH data at `q >= 2` and `Y >= 64`, a
 reciprocal-sum lower bound `R` gives the parity-refined endpoint-mass cap.

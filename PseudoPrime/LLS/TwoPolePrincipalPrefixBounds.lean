@@ -119,7 +119,7 @@ theorem exists_oddPrime_neOne_twoPoleEven_GRH {q A : ℕ} [NeZero q] (χ : Diric
   have hd := twoPolePrincipalPrefix_root_data hL
   have hx4 : 4 ≤ x := hd.2.1
   have hc :=
-    AnalyticNumberTheory.DirichletLFunction.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
+    AnalyticNumberTheory.DirichletL.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
       ((NumberTheory.primitiveCharacter_even_iff χ).mpr heven)
   have hm :=
     twoPolePrincipalPrefix_gap_gt_odd_allowance hL (C := 112 / 25 - 7 / 8) (by norm_num only)

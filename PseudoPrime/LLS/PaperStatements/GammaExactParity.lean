@@ -14,7 +14,7 @@ public import PseudoPrime.LLS.PaperStatements.GammaArchimedeanRealSeries
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Every complex Dirichlet character has central Gamma base exactly one
 quarter or three quarters. Even and odd parity give the respective alternatives,
 and positive real parts exclude the poles in the logarithmic derivative.

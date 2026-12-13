@@ -66,7 +66,7 @@ theorem prime_trivial_false_of_anchor128_mass133 {q A : ℕ} [NeZero q] (χ : Di
     (hne : χ ≠ 1) (hqA : q ≤ A) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     {x C b h : ℝ} (hx : 2 ≤ x) (hh : 0 < h) (hhx : h ≤ x) (hb : 128 ≤ b)
     (hcut : b ≤ (99 / 40 : ℝ) * x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (hgap :
       0 <
         (133 / 160 : ℝ) * Real.sqrt x - variableRampPrincipalErrorNumerator x h / Real.sqrt x -

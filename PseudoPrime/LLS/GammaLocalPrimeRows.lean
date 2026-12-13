@@ -81,9 +81,9 @@ all Taylor conditions and the rounded cost and excess endpoints.
 Primality and finite prime coverage remain separate arithmetic certificates. -/
 def GammaLocalPrimeRow.check (r : GammaLocalPrimeRow) (c : GammaLocalCellData) : Bool :=
   Analysis.rationalLogIntervalCheck r.prime r.logScale r.logTerms r.logLower r.logUpper &&
-    Analysis.gammaPrimeEulerIntervalCheck r.prime r.ratios &&
+    AnalyticNumberTheory.Gamma.gammaPrimeEulerIntervalCheck r.prime r.ratios &&
     decide
-      (Analysis.gammaPrimeEulerIntervalUpper r.ratios ≤ r.eulerUpper ∧
+      (AnalyticNumberTheory.Gamma.gammaPrimeEulerIntervalUpper r.ratios ≤ r.eulerUpper ∧
         (99 / 40 : ℚ) * c.hi ≤ (r.prime : ℚ) ^ (r.powers + 1) ∧
         (∀ k ∈ Finset.range r.powers,
           ((r.prime : ℚ) ^ (k + 1) / c.lo) / (r.expTerms + 1 : ℕ) ≤ 1 / 2) ∧
@@ -110,7 +110,8 @@ theorem GammaLocalPrimeRow.cost_le (r : GammaLocalPrimeRow) (c : GammaLocalCellD
   obtain ⟨hlog, hEuler⟩ := Bool.and_eq_true_iff.mp hab
   obtain ⟨he, hcut, hsize, hr, hcost, hex⟩ := of_decide_eq_true hnum
   have hE :=
-    (Analysis.gamma_prime_euler_interval_check_sound hEuler).2.trans ((Rat.cast_le (K := ℝ)).mpr he)
+    (AnalyticNumberTheory.Gamma.gamma_prime_euler_interval_check_sound hEuler).2.trans
+      ((Rat.cast_le (K := ℝ)).mpr he)
   norm_num only [Rat.cast_natCast] at hE
   have hcutR := (Rat.cast_le (K := ℝ)).mpr hcut
   norm_num only [Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow,

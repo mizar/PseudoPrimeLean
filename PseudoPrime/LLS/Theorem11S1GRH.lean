@@ -115,15 +115,14 @@ def LLSPart1PrimitiveFullLevelCoreBounds : Prop :=
           Part1ReciprocalLevelChangeLower χ ∧ LLSPart1PrimitiveZeroMassFullLevelRawAt χ b
 
 /-- The generic estimates construct the full-level core with witness
-`|PseudoPrime.AnalyticNumberTheory.DirichletLFunction.primitiveBRe|`. -/
+`|PseudoPrime.AnalyticNumberTheory.DirichletL.primitiveBRe|`. -/
 theorem part1PrimitiveFullLevelCore_of_GRH
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (h24 : LLSRiemannReciprocalLowerBound) : LLSPart1PrimitiveFullLevelCoreBounds := by
   intro q _ χ hq hne hsmall
   let _ : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
   refine
-    ⟨|AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ.primitiveCharacter|, abs_nonneg _, ?_,
-      ?_, ?_⟩
+    ⟨|AnalyticNumberTheory.DirichletL.primitiveBRe χ.primitiveCharacter|, abs_nonneg _, ?_, ?_, ?_⟩
   · exact llsPart1PrimitiveWeightedUpperAt_of_grh_generic χ hq hne hGRH
   · exact part1ReciprocalLevelChange_of_riemann h24 χ hq hsmall
   · exact part1ZeroMassFullLevelRaw_of_GRH χ hq hne hGRH h24 hsmall

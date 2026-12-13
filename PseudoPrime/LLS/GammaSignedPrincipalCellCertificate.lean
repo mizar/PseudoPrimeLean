@@ -50,7 +50,7 @@ theorem gamma_signed_principal_separation_of_scalar_caps {a L x b r R P E Z D C 
     (hP : (Real.sqrt x / 20 + (5517 / 4000 : ℝ) * Real.log x + 2469 / 800) / Real.sqrt x ≤ P)
     (hE : ((7 / 6 : ℝ) * (L + 7 / 5) + 4) / Real.sqrt x ≤ E) (hZ : 43 * x ^ (-9 / 16 : ℝ) ≤ Z)
     (hD : gammaScaleSignedDualBudget L x ≤ D)
-    (hC : C ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m)
+    (hC : C ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m)
     (hmono : 0 ≤ (83125234337 / 100000000000 : ℝ) * r - 11783423 / 25000000)
     (hgap :
       7 / 60 ≤
@@ -130,8 +130,7 @@ theorem gamma_cell_signed_principal_error_bounds (c : GammaLocalCellData) (ellX 
 /-- Definition: geometric, support, log, error and scalar-gap checks for a scale
 cell and supplied Euler prefix bound C, using the signed principal envelope.
 Role: keep numerical certificate data separate from the analytic proof. -/
-def GammaScaledCellCertificate.signedPrincipalPrefixCheck (c : GammaScaledCellCertificate) (C : ℚ) :
-    Bool :=
+def ScaledGammaCell.signedPrincipalPrefixCheck (c : ScaledGammaCell) (C : ℚ) : Bool :=
   decide
     (0 < c.scale ∧
       10 ≤ c.left ∧
@@ -165,11 +164,12 @@ def GammaScaledCellCertificate.signedPrincipalPrefixCheck (c : GammaScaledCellCe
 /-- Input: any prefix half-line lower bound, checked cell data and local row caps.
 Claim: scale admissibility and signed-principal margin at least 7/60 hold in
 the entire cell. Role: reuse the proof with different starting levels and constants. -/
-theorem GammaScaledCellCertificate.separation_of_signed_principal_prefix
-    (c : GammaScaledCellCertificate) (C : ℚ)
+theorem ScaledGammaCell.separation_of_signed_principal_prefix (c : ScaledGammaCell) (C : ℚ)
     (hprefixBound :
       ∀ b : ℝ,
-        50000 ≤ b → (C : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m)
+        50000 ≤ b →
+          (C : ℝ) ≤
+            ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m)
     (hc : c.signedPrincipalPrefixCheck C = true)
     (hrows :
       ∀ p ∈ (Finset.Icc 3 c.support).filter Nat.Prime,
@@ -248,9 +248,8 @@ theorem GammaScaledCellCertificate.separation_of_signed_principal_prefix
 /-- Under RH and the checked cell conditions, supply the existing asymmetric
 prefix lower bound 28493/5000. Claim: the signed-principal margin holds throughout
 the cell. Role: remove a separate prefix hypothesis without finite input checks. -/
-theorem GammaScaledCellCertificate.separation_signed_principal_asymmetric
-    (c : GammaScaledCellCertificate) (hRH : RiemannHypothesis)
-    (hc : c.signedPrincipalPrefixCheck (28493 / 5000) = true)
+theorem ScaledGammaCell.separation_signed_principal_asymmetric (c : ScaledGammaCell)
+    (hRH : RiemannHypothesis) (hc : c.signedPrincipalPrefixCheck (28493 / 5000) = true)
     (hrows :
       ∀ p ∈ (Finset.Icc 3 c.support).filter Nat.Prime,
         (gammaAdaptiveProfileRow c.cell p).envelopeCheck c.cell = true)

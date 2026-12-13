@@ -43,17 +43,17 @@ theorem gamma_prefix_lower_of_checkpoint_error (hRH : RiemannHypothesis) {a b : 
     (ha : 3 ≤ a) (hab : a ≤ b) (hU : gammaEulerBoundaryTail a ≤ (U : ℝ))
     (hE : gammaEulerTailErrorBudget a ≤ (E : ℝ)) :
     ((2457 / 200 - E - U : ℚ) : ℝ) ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have hp :=
     gamma_euler_prefix_lower_from_seed100 hRH (show (1 : ℝ) ≤ a by linarith only [ha])
       (gamma_seed100_boundary_tail_lower hRH) hU
       (gamma_error_seed100_add_le_of_checkpoint ha (le_refl a) hE)
   have hc :
     ((2457 / 200 - E - U : ℚ) : ℝ) ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
     norm_num only [Rat.cast_sub, Rat.cast_div, Rat.cast_ofNat]
     linarith only [hp]
-  exact Analysis.gamma_euler_prefix_lower_mono (Nat.floor_mono hab) hc
+  exact AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_mono (Nat.floor_mono hab) hc
 
 /-- Input: RH, 100 <= a <= b and a rational boundary-tail cap U at a.
 Claim: the full prefix at b is at least 1221/100-U.
@@ -62,16 +62,16 @@ Role: replace a >= 50000 by a >= 100 in checkpoint-based witness estimates. -/
 theorem gamma_prefix_lower_of_small_checkpoint (hRH : RiemannHypothesis) {a b : ℝ} {U : ℚ}
     (ha : 100 ≤ a) (hab : a ≤ b) (hU : gammaEulerBoundaryTail a ≤ (U : ℝ)) :
     ((1221 / 100 - U : ℚ) : ℝ) ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have hp :=
     gamma_euler_prefix_lower_from_seed100 hRH (show (1 : ℝ) ≤ a by linarith only [ha])
       (gamma_seed100_boundary_tail_lower hRH) hU (gamma_error_seed100_add_le_three_twentieths ha)
   have hc :
     ((1221 / 100 - U : ℚ) : ℝ) ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
     norm_num only [Rat.cast_sub, Rat.cast_div, Rat.cast_ofNat]
     linarith only [hp]
-  exact Analysis.gamma_euler_prefix_lower_mono (Nat.floor_mono hab) hc
+  exact AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_mono (Nat.floor_mono hab) hc
 
 /-- Input: scale L,x, dual cap D and rational prefix lower bound C.
 Definition: the existing checkpoint margin with its tail parameter replaced so the prefix is C.
@@ -84,7 +84,8 @@ Claim: the corresponding scalar margin bounds the actual separation below.
 Proof: substitute the two bounds in the factor-free expression.
 Role: connect arbitrary proved prefix estimates without an RH assumption on this algebraic step. -/
 theorem gamma_prefix_separation_le_of_prefix {b L x D : ℝ} {C : ℚ}
-    (hC : (C : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m)
+    (hC :
+      (C : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m)
     (hD : gammaScaleSignedDualBudget L x ≤ D) :
     gammaPrefixSeparation L x D C ≤ gammaFactorFreeSeparation L b x := by
   unfold gammaPrefixSeparation gammaCheckpointSeparation gammaFactorFreeSeparation

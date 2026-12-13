@@ -6,7 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.LLS.RationalTheorem11S1Subgroup
+public import PseudoPrime.LLS.RefinedTheorem11S1
+public import PseudoPrime.LLS.Theorem11S1Subgroup
 public import PseudoPrime.Analysis.RetainedSavingPart1Separation
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.FinerLLSConstants
 
@@ -45,8 +46,6 @@ theorem log_sq_root_le_level_ratio {q : ℕ} (hq : 3000 ≤ q) {y : ℝ} (hy : R
   simp only [div_eq_mul_inv] at hh ⊢
   nlinarith only [hh]
 
-open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
 /-- Under GRH and prime triviality through y² with y ≥ log q and q ≥ 3000,
 the full-level weighted sum has the refined upper bound with A*(q).
 Use the arbitrary-cutoff estimate and monotonicity of the saving before
@@ -55,7 +54,7 @@ theorem characterLogWeightedSum_re_le_refined_root {q : ℕ} [NeZero q] (χ : Di
     [NeZero χ.conductor] (hq : 3000 ≤ q) (hN : 2 ≤ χ.conductor) (hne : χ.primitiveCharacter ≠ 1)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {y : ℝ} (hy : Real.log q ≤ y)
     (htrivial : ∀ p : ℕ, p.Prime → ¬p ∣ q → (p : ℝ) ≤ y ^ 2 → χ p = 1) :
-    (characterLogWeightedSum (y ^ 2) χ).re ≤
+    (AnalyticNumberTheory.Arithmetic.characterLogWeightedSum (y ^ 2) χ).re ≤
       (2 * y + 2 + Real.log (y ^ 2)) * (Real.log q / 2 + 9 / 50 - refinedAuxiliaryTerm q) +
           (1 / 2 : ℝ) * (Real.log q - Real.log Real.pi) * Real.log (y ^ 2) -
         11 / 4 := by
@@ -73,7 +72,9 @@ theorem characterLogWeightedSum_re_le_refined_root {q : ℕ} [NeZero q] (χ : Di
     rw [Real.log_pow]
     exact mul_le_mul_of_nonneg_left (Real.log_le_log (by linarith only [hL]) hy) (by norm_num only)
   have hA :
-    refinedAuxiliaryTerm q ≤ max 0 (Real.log (y ^ 2) - 32873 / 20800 - primeFactorLogSum q) :=
+    refinedAuxiliaryTerm q ≤
+      max 0
+        (Real.log (y ^ 2) - 32873 / 20800 - AnalyticNumberTheory.Arithmetic.primeFactorLogSum q) :=
     max_le_max (le_refl _) (by linarith only [hlog])
   have hc : 0 ≤ 2 * y + 2 + Real.log (y ^ 2) :=
     add_nonneg (add_nonneg (mul_nonneg (by norm_num only) hy0.le) (by norm_num only))

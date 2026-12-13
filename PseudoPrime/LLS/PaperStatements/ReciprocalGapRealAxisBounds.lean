@@ -21,7 +21,7 @@ This preserves conductor and Gamma savings when replacing the exact character va
 noncomputable def reciprocalGapRealAxisBudget (h : ℝ) (q : ℕ) (x M G : ℝ) : ℝ :=
   x ^ (-1 / 2 - h) / h * (M - Real.log q - G)
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For positive gap and scale, nonzero modulus and nonprincipal inverse character,
 an upper bound M for the untwisted Euler series and lower Gamma bound G imply that
 the signed real-axis left value is at most the explicit scalar budget.

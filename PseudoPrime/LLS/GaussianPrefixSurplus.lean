@@ -19,7 +19,7 @@ namespace PseudoPrime.LLS
 The difference sum and the Gamma sum use exactly the same finite cutoff.
 Only their separately certified contributions are added. -/
 theorem gaussian_prefix_add_surplus {b P : ℝ} (hb : 100 ≤ b)
-    (hP : P ≤ ∑ n ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight n) :
+    (hP : P ≤ ∑ n ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n) :
     (17 / 20 : ℝ) * P + 73 / 100 ≤
       ∑ n ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gaussianResolventMangoldtWeight n := by
   have hs := gaussian_surplus_prefix_bound hb

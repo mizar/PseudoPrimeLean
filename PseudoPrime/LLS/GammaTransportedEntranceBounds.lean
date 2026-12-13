@@ -149,9 +149,10 @@ theorem gamma_transported_actual_dual_cap {L x : ℝ} (hL : 0 ≤ L)
   have hsub := gamma_transported_support_subset
   have hc := fun p hp ↦ gamma_transported_row_check p (hsub hp)
   have he (p : ℕ) (hp : p ∈ gammaAnchoredWindowPrimeSet gammaTransportedOldCell.hi) :
-    Analysis.gammaPrimeEulerCost p ≤ ((gammaTransportedRow p).eulerUpper : ℝ) := by
+    AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤
+      ((gammaTransportedRow p).eulerUpper : ℝ) := by
     exact
-      Analysis.gamma_adaptive_euler_upper_sound (Finset.mem_filter.mp hp).2
+      AnalyticNumberTheory.Gamma.gamma_adaptive_euler_upper_sound (Finset.mem_filter.mp hp).2
         (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).1
   exact
     gammaSignedDual_loweredRows_baseRatio gammaTransportedOldCell gammaTransportedRow hg.1 hL hg.2.1

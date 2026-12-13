@@ -20,7 +20,7 @@ This separates analytic comparison from how arithmetic prefix savings are certif
 noncomputable def reciprocalGapScalarPoleBudget (h r : ℝ) (q : ℕ) (x M G K : ℝ) : ℝ :=
   (1 / (h * Real.sqrt x)) * ((1 + r) * Real.log q + (1 + 2 * r) * (G + M - K))
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal GRH data and h,r,x>0, a lower bound K on any
 finite positive character prefix bounds the pole by the scalar-prefix budget.
 Compare at 1+r, weaken by the prefix lower certificate and evaluate the pole exactly.
@@ -34,11 +34,10 @@ theorem reciprocalGap_pole_re_le_scalar_prefix {h r x : ℝ} (hh : 0 < h) (hr : 
     (MellinKernel.weightedResidue (reciprocalGapMellinKernel h hh)
           (fun z : ℂ ↦ χ.completedLFunction (z + 1 / 2)) x (-1 / 2)).re ≤
       reciprocalGapScalarPoleBudget h r q x M G K := by
-  have hpi := AnalyticNumberTheory.DirichletLFunction.character_isPrimitive_inv hp
+  have hpi := AnalyticNumberTheory.DirichletL.character_isPrimitive_inv hp
   have hni : χ⁻¹⁻¹ ≠ 1 := by simpa only [inv_inv] using hne
   have hc := completedLogDeriv_prefix_bound_RH hq (hGRH q χ⁻¹ hpi) hpi hinv hni hr B hM hG
-  simp only [AnalyticNumberTheory.DirichletLFunction.character_inv_apply_eq_conj,
-    Complex.conj_re] at hc
+  simp only [AnalyticNumberTheory.DirichletL.character_inv_apply_eq_conj, Complex.conj_re] at hc
   have hsub :=
     mul_le_mul_of_nonneg_left (sub_le_sub_left hK (G + M))
       (show 0 ≤ 1 + 2 * r by linarith only [hr])
@@ -75,7 +74,7 @@ theorem reciprocalGap_remainder_re_le_scalar_prefix {h r : ℝ} (hh : 0 < h) (hr
   simp only [Complex.sub_re] at hΓ
   linarith only [hΓ, hP, hV]
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal GRH data and admissible h,r,c,x, two arbitrary lower
 bounds for positive character prefixes and certified Euler/Gamma inputs bound the real
 character sum. Weaken each positive prefix with the correct subtraction sign. -/

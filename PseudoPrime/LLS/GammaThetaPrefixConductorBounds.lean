@@ -39,11 +39,12 @@ theorem gammaJacobi_jointLocal_thetaDual_le {n : ℕ} {hn : Odd n} {hns : ¬IsSq
     (hL : 100 * Real.log 10 ≤ L) {θ : ℝ} (hθ : 1 < θ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ S,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale L)) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2 (Analysis.gammaRefinedScale L) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2
+          (Analysis.gammaRefinedScale L) +
         (∑ p ∈ R,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale L)) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (3 / 4 : ℝ) +
         gammaRamifiedThetaParameter θ (Analysis.gammaRefinedScale L) * Real.log n +
@@ -68,9 +69,9 @@ theorem gammaJacobi_allLocal_thetaDual_le {n : ℕ} {hn : Odd n} {hns : ¬IsSqua
     (K2 : Finset ℕ) (hlarge : 10 ^ 100 ≤ n) {θ : ℝ} (hθ : 1 < θ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ n.primeFactors,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale (Real.log n))) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2
           (Analysis.gammaRefinedScale (Real.log n)) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (3 / 4 : ℝ) +
         gammaRamifiedThetaParameter θ (Analysis.gammaRefinedScale (Real.log n)) * Real.log n +
@@ -92,13 +93,13 @@ theorem gammaJacobi_allLocal_thetaDual_le {n : ℕ} {hn : Odd n} {hns : ¬IsSqua
       (by linarith only [Analysis.gamma_refined_scale_ge_twenty_thousand hL])
   change
     (∑ p ∈ n.primeFactors,
-        Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
           (Analysis.gammaRefinedScale (Real.log n))) ≤
       (∑ p ∈ S,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale (Real.log n))) +
         ∑ p ∈ R,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p)
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p)
             (Analysis.gammaRefinedScale (Real.log n)) at hc
   linarith only [hj, hc]
 
@@ -112,7 +113,8 @@ theorem gamma_jacobi_integer_prefix_local_budget_theta {n : ℕ} {hn : Odd n} {h
     (hlarge : 10 ^ 100 ≤ n) {θ : ℝ} (hθ : 1 < θ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         ((∑ m ∈ Finset.Ioc 0 ⌊b⌋₊,
-            (1 - (bridge.character m).re) * Analysis.gammaResolventMangoldtWeight m) +
+            (1 - (bridge.character m).re) *
+              AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
           ∑ p ∈ (4 * n).primeFactors,
             Real.log p *
               ((∑' k : ℕ,
@@ -127,9 +129,9 @@ theorem gamma_jacobi_integer_prefix_local_budget_theta {n : ℕ} {hn : Odd n} {h
               (gammaRamifiedSignedCombinedCost p (Analysis.gammaRefinedScale (Real.log n)) -
                 gammaRamifiedThetaParameter θ (Analysis.gammaRefinedScale (Real.log n)))
               0 := by
-  let K := AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b
+  let K := AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b
   have he :=
-    AnalyticNumberTheory.DirichletLFunction.gammaPrefix_add_ramp_eq_cost bridge.character
+    AnalyticNumberTheory.DirichletL.gammaPrefix_add_ramp_eq_cost bridge.character
       (Nat.mul_pos (by norm_num only) hn.pos) hb hone (Analysis.gammaRefinedScale (Real.log n))
   rw [he, gamma_ambient_four_factor_sum_eq hn]
   simpa only [add_assoc] using gammaJacobi_allLocal_thetaDual_le bridge K (K 2) hlarge hθ
@@ -144,7 +146,8 @@ theorem gammaJacobi_noNeg_integerThetaBudget {n : ℕ} {hn : Odd n} {hns : ¬IsS
     {θ : ℝ} (hθ : 1 < θ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         ((∑ m ∈ Finset.Ioc 0 ⌊b⌋₊,
-            (1 - (bridge.character m).re) * Analysis.gammaResolventMangoldtWeight m) +
+            (1 - (bridge.character m).re) *
+              AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
           ∑ p ∈ (4 * n).primeFactors,
             Real.log p *
               ((∑' k : ℕ,
@@ -187,8 +190,8 @@ theorem gammaJacobi_massAmbient_thetaDual_RH {n : ℕ} {hn : Odd n} {hns : ¬IsS
                   (ab.2 : ℝ) *
                     (logDeriv bridge.character.gammaFactor
                         (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
-            (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) -
-          2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) +
+            (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+          2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
         (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) +
         (3 / 4 : ℝ) +
         gammaRefinedThetaDualBudget θ (Real.log n) := by
@@ -199,8 +202,8 @@ theorem gammaJacobi_massAmbient_thetaDual_RH {n : ℕ} {hn : Odd n} {hns : ¬IsS
     (Nat.succ_le_iff.mpr bridge.squarefreePart_gt_one).trans
       (Nat.le_of_dvd hf (gamma_jacobi_modulus_squarefree_data bridge).1)
   have hz :=
-    AnalyticNumberTheory.DirichletLFunction.gammaMass_le_signedPrefix_RH hq hRH
-      bridge.character_primitive bridge.character_ne_one
+    AnalyticNumberTheory.DirichletL.gammaMass_le_signedPrefix_RH hq hRH bridge.character_primitive
+      bridge.character_ne_one
       (by
         rw [bridge.character_quadratic.inv]; exact bridge.character_ne_one)
       (Finset.Ioc 0 ⌊b⌋₊)
@@ -231,8 +234,8 @@ theorem gammaJacobi_noNeg_massRamp_thetaDual_RH {n : ℕ} {hn : Odd n} {hns : ¬
                   (ab.2 : ℝ) *
                     (logDeriv bridge.character.gammaFactor
                         (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
-            (∑' m : ℕ, Analysis.gammaResolventMangoldtWeight m) -
-          2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) +
+            (∑' m : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+          2 * (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) +
         (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) +
         (3 / 4 : ℝ) +
         gammaRefinedThetaDualBudget θ (Real.log n) := by

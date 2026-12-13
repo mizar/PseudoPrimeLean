@@ -142,7 +142,7 @@ theorem reciprocalGap_poleResidue_norm {h : ℝ} (hh : 0 < h) {q : ℕ} [NeZero 
           (fun z : ℂ ↦ χ.completedLFunction (z + 1 / 2)) x (-1 / 2)‖ =
       ‖logDeriv χ.completedLFunction 0‖ / (h * Real.sqrt x) := by
   simp only [MellinKernel.weightedResidue, ite_true]
-  rw [AnalyticNumberTheory.DirichletLFunction.logDeriv_shifted_completed hne]
+  rw [AnalyticNumberTheory.DirichletL.logDeriv_shifted_completed hne]
   have he : (-1 / 2 : ℂ) + 1 / 2 = 0 := by ring
   rw [he, norm_mul, norm_neg, norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hx]
   norm_num only [Complex.div_ofNat_re, Complex.neg_re, Complex.one_re]

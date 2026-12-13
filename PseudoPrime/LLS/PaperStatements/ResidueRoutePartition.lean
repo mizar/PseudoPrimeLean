@@ -32,8 +32,7 @@ theorem exists_least_residue_routePartition_GRH {primes : BinaryTree ℕ}
     (hp : NumberTheory.primeTreeChecked primes) {core divisorRoutes : BinaryTree (ℕ × ℕ)}
     {factorRoutes : BinaryTree (ℕ × List ℕ)}
     (hcore :
-      NumberTheory.certificateTreeForall (fun e ↦ NumberTheory.BoundedPrimeResidueCoverage e.1 e.2)
-        core)
+      NumberTheory.certificateTreeForall (fun e ↦ NumberTheory.PrimeResidueCover e.1 e.2) core)
     (hdiv :
       NumberTheory.certificateTreeAllCheck (residueDivisorRouteCheck core) divisorRoutes = true)
     (hfac :

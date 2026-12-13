@@ -29,7 +29,7 @@ This recovers the stored integer cap for the downstream divisor routes. -/
 theorem bitmapResidueCoverageEntryCheck_bounded {bits : ℕ}
     (hp : ∀ p, bits.testBit p = true → p.Prime) {e : (ℕ × ℕ) × List (ℕ × ℕ)}
     (hc : bitmapResidueCoverageEntryCheck bits e = true) :
-    NumberTheory.BoundedPrimeResidueCoverage e.1.1 e.1.2 := by
+    NumberTheory.PrimeResidueCover e.1.1 e.1.2 := by
   rw [bitmapResidueCoverageEntryCheck, Bool.and_eq_true] at hc
   let : NeZero e.1.1 := ⟨Nat.ne_of_gt (of_decide_eq_true hc.1)⟩
   exact NumberTheory.bitmapCoverageCheck_bounded hp hc.2
@@ -40,11 +40,9 @@ the modulus and retrieves its bounded coverage proposition. This interface is
 independent of the finite checker and retains the cap needed by divisor transfers. -/
 theorem boundedPrimeResidueCoverage_of_tree_lookup {t : BinaryTree (ℕ × ℕ)} {q : ℕ} [NeZero q]
     {e : ℕ × ℕ}
-    (ht :
-      NumberTheory.certificateTreeForall (fun e ↦ NumberTheory.BoundedPrimeResidueCoverage e.1 e.2)
-        t)
+    (ht : NumberTheory.certificateTreeForall (fun e ↦ NumberTheory.PrimeResidueCover e.1 e.2) t)
     (hl : NumberTheory.certificateTreeLookup Prod.fst t q = some e) :
-    NumberTheory.BoundedPrimeResidueCoverage q e.2 := by
+    NumberTheory.PrimeResidueCover q e.2 := by
   obtain ⟨he, hc⟩ := NumberTheory.certificateTreeForall_lookup ht hl
   exact he ▸ hc
 
@@ -63,8 +61,7 @@ the checked target cap implies the squared totient-log bound.
 The shared prime and coverage proofs require no GRH for this finite step. -/
 theorem exists_least_prime_in_residue_le_of_route_lookup {core routes : BinaryTree (ℕ × ℕ)}
     (hcore :
-      NumberTheory.certificateTreeForall (fun e ↦ NumberTheory.BoundedPrimeResidueCoverage e.1 e.2)
-        core)
+      NumberTheory.certificateTreeForall (fun e ↦ NumberTheory.PrimeResidueCover e.1 e.2) core)
     (hroutes : NumberTheory.certificateTreeAllCheck (residueDivisorRouteCheck core) routes = true)
     {q : ℕ} [NeZero q] {e : ℕ × ℕ}
     (hl : NumberTheory.certificateTreeLookup Prod.fst routes q = some e) (a : (ZMod q)ˣ) :

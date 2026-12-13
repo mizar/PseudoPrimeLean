@@ -56,8 +56,8 @@ theorem gamma_primitive_reflected_cap {q Q : ℕ} [NeZero q] (hQ : 20000 ≤ Q) 
     let : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩;
     (∑' k : ℕ, gammaMellinKernel.summand χ.primitiveCharacter x k).re ≤
       (11783423 / 25000000 : ℝ) * Real.log q + A +
-            (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+            (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
         (35 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
         1 / (x * Real.sqrt x) := by
@@ -67,7 +67,7 @@ theorem gamma_primitive_reflected_cap {q Q : ℕ} [NeZero q] (hQ : 20000 ≤ Q) 
   have hp := DirichletCharacter.primitiveCharacter_isPrimitive χ
   have hnp := AnalyticNumberTheory.Arithmetic.primitiveCharacter_ne_one χ hne
   have hz :=
-    AnalyticNumberTheory.DirichletLFunction.gammaMass_le_signedPrefix_RH
+    AnalyticNumberTheory.DirichletL.gammaMass_le_signedPrefix_RH
       (le_trans (by norm_num only : (2 : ℕ) ≤ 3) hm) (hGRH _ χ.primitiveCharacter hp) hp hnp
       (inv_ne_one.mpr hnp) (Finset.Ioc 0 ⌊b⌋₊)
   have he :=
@@ -94,8 +94,8 @@ theorem gamma_even_reflected_prefix {q Q : ℕ} [NeZero q] (hQ : 20000 ≤ Q) (h
     let : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩;
     (∑' k : ℕ, gammaMellinKernel.summand χ.primitiveCharacter x k).re ≤
       (11783423 / 25000000 : ℝ) * Real.log q + gammaSignedGammaCost Complex.Gammaℝ +
-            (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+            (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
         (35 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
         1 / (x * Real.sqrt x) := by
@@ -117,8 +117,10 @@ theorem gamma_even_reflected_average {q Q : ℕ} [NeZero q] (hQ : 20000 ≤ Q) (
       (∑' k : ℕ, gammaMellinKernel.summand (1 : DirichletCharacter ℂ 1) x k).re +
         ((H.index : ℝ) - 1) *
           ((11783423 / 25000000 : ℝ) * Real.log q + gammaSignedGammaCost Complex.Gammaℝ +
-                (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-              2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+                (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+              2 *
+                (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊,
+                  AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
             ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
             (35 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
             1 / (x * Real.sqrt x)) := by
@@ -134,8 +136,10 @@ theorem gamma_even_reflected_average {q Q : ℕ} [NeZero q] (hQ : 20000 ≤ Q) (
       χ ≠ 1 →
         F χ ≤
           (11783423 / 25000000 : ℝ) * Real.log q + gammaSignedGammaCost Complex.Gammaℝ +
-                (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-              2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+                (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+              2 *
+                (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊,
+                  AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
             ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
             (35 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +
             1 / (x * Real.sqrt x) := by

@@ -48,7 +48,7 @@ theorem exists_prime_neOne_untwistedGap_GRH {h c : ℝ} (hh : 0 < h) {q : ℕ} [
         (fun n ↦ ((n : ℝ) ^ (1 / 2 + c))⁻¹) hB hs
     simpa only [div_eq_mul_inv] using he
   have hg :=
-    AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_re_le_8_5 χ (σ := 1 / 2 + c)
+    AnalyticNumberTheory.DirichletL.gammaLogDeriv_re_le_8_5 χ (σ := 1 / 2 + c)
       (by linarith only [hc]) (by linarith only [hcu])
   have hγ := (abs_le.mp hg).2
   rw [Complex.ofReal_add] at hγ

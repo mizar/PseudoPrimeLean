@@ -51,7 +51,7 @@ The two cutoff branches separately control the Euler tail and ramp count.
 This gives a strict tail bound without weakening the retained signed terms. -/
 theorem gamma_ramified_cost_lt_theta_dual {p : ℕ} (hp : 1 < p) {θ x : ℝ} (hθ : 1 < θ) (hx : 1 ≤ x)
     (hpbig : gammaRamifiedThetaCutoff θ x < p) :
-    Analysis.gammaRamifiedCombinedCost p x < gammaRamifiedThetaParameter θ x := by
+    AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost p x < gammaRamifiedThetaParameter θ x := by
   have hx0 := zero_lt_one.trans_le hx
   have ht0 := Real.sqrt_pos.mpr hx0
   have hpR : (1 : ℝ) < p := by exact_mod_cast hp
@@ -64,7 +64,7 @@ theorem gamma_ramified_cost_lt_theta_dual {p : ℕ} (hp : 1 < p) {θ x : ℝ} (h
       (sq_lt_sq₀ (Real.sqrt_nonneg ((99 / 40 : ℝ) * x)) (zero_lt_one.trans hpR).le).mpr hsqrt
     rw [Real.sq_sqrt (mul_nonneg (by norm_num only) hx0.le)] at hs
     exact hs
-  have he := Analysis.gamma_prime_euler_cost_le_positive_reciprocal hpR
+  have he := AnalyticNumberTheory.Gamma.gamma_prime_euler_cost_le_positive_reciprocal hpR
   have hr := gamma_ramp_count_le_one_of_square_above hp hx hcut
   have hlin : (79977719 / 25000000 : ℝ) * Real.sqrt x / (θ - 1) < (p : ℝ) - 1 := by
     linarith only [hbig]
@@ -74,7 +74,8 @@ theorem gamma_ramified_cost_lt_theta_dual {p : ℕ} (hp : 1 < p) {θ x : ℝ} (h
     nlinarith only [hprod]
   have hbound := add_lt_add_of_lt_of_le (he.trans_lt hd) (div_le_div_of_nonneg_right hr ht0.le)
   have heq : (θ - 1) / Real.sqrt x + 1 / Real.sqrt x = θ / Real.sqrt x := by ring
-  simpa only [Analysis.gammaRamifiedCombinedCost, gammaRamifiedThetaParameter, heq] using hbound
+  simpa only [AnalyticNumberTheory.Gamma.gammaRamifiedCombinedCost, gammaRamifiedThetaParameter,
+    heq] using hbound
 
 /-- Beyond the adjustable cutoff the signed positive dual excess is zero.
 Bound the signed allowance by the count allowance and use the strict tail
@@ -128,7 +129,7 @@ This connects the parameterized support to actual character arithmetic. -/
 theorem gamma_odd_signed_cost_le_theta_dual {n f : ℕ} (hn : Odd n) (R : Finset ℕ)
     (hR : R ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f) (hχ : ∀ p ∈ R, χ p = 0)
     (K : ℕ → Finset ℕ) {θ x : ℝ} (hθ : 1 < θ) (hx : 1 ≤ x) :
-    (∑ p ∈ R, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+    (∑ p ∈ R, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       gammaRamifiedThetaParameter θ x * Real.log n +
         ∑ p ∈ gammaRamifiedThetaPrimeSet θ x,
           Real.log p *

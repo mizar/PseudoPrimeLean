@@ -123,7 +123,7 @@ theorem primitive_finitePrincipal_ne_one {q : ℕ} [NeZero q] (χ : DirichletCha
     2 * Real.log y - Analysis.pointwiseReciprocalLoss y + dR ≤
       (1 / 2 : ℝ) * (1 - 1 / y ^ 2) * (Real.log q - Real.log Real.pi) - 1961 / 2000 +
           (2 * Real.log y + 103 / 80) / y ^ 2 -
-        (1 - 1 / y) ^ 2 * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| := by
+        (1 - 1 / y) ^ 2 * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| := by
     nlinarith only [hRecLower, hRaw]
   have hpi0 : Real.pi < (31416 / 10000 : ℝ) := by
     calc
@@ -141,14 +141,13 @@ theorem primitive_finitePrincipal_ne_one {q : ℕ} [NeZero q] (χ : DirichletCha
     rw [Real.log_pow]
     nlinarith only [hpi2, hgamma, hz]
   have hLog :=
-    AnalyticNumberTheory.DirichletLFunction.logSum_even_exact (x := y ^ 2) hq hGRH hp hne hinv heven
-      hx
+    AnalyticNumberTheory.DirichletL.logSum_even_exact (x := y ^ 2) hq hGRH hp hne hinv heven hx
   rw [Real.sqrt_sq (by linarith only [hy] : 0 ≤ y), Real.log_pow] at hLog
   have hLogId := logWeightedSum_re_eq_of_full_prime_trivial χ (sq_nonneg y) ht
   rw [hLogId] at hLog
   have hupper :
     AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum (y ^ 2) ≤
-      (2 * y + 2 + 2 * Real.log y) * |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| +
+      (2 * y + 2 + 2 * Real.log y) * |AnalyticNumberTheory.DirichletL.primitiveBRe χ| +
           (Real.log q - Real.log Real.pi) * Real.log y +
           103 / 250 -
         (23 / 40) * Real.log y -
@@ -156,7 +155,7 @@ theorem primitive_finitePrincipal_ne_one {q : ℕ} [NeZero q] (χ : DirichletCha
     nlinarith only [hLog, hMain]
   have hgap :=
     finitePrincipalGap_nonpos hy hz hrec hupper hS (L := Real.log q) (P := Real.log Real.pi) (y :=
-      y) (z := Real.log y) (B := |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ|) (S :=
+      y) (z := Real.log y) (B := |AnalyticNumberTheory.DirichletL.primitiveBRe χ|) (S :=
       AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum (y ^ 2))
   have hgapPi :=
     finitePrincipalGap_mono_pi (L := Real.log q) (P := (2096 / 1831 : ℝ)) (Q := Real.log Real.pi)

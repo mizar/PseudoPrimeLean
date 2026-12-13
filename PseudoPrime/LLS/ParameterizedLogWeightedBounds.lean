@@ -14,7 +14,7 @@ public import PseudoPrime.LLS.PrimitiveLogWeightedBounds
 
 namespace PseudoPrime.LLS
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For positive x and a primitive nonprincipal character under GRH,
 bounds by e for both parity main errors give the origin-residue estimate.
 Combine the exact closed forms with the completed logarithmic derivative bound.
@@ -37,7 +37,7 @@ theorem primitiveLogOrigin_le_of_mainErrors {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
     unfold Analysis.primitiveLogOddMainError at ho
     linarith only [hD, ho]
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For positive x and rectangles containing zero and one, the two
 parity main-error bounds by e control the complete logarithmic residue ledger.
 Add the origin bound to the finite zero contribution. This supplies the
@@ -59,7 +59,7 @@ theorem primitiveLogLedger_le_of_mainErrors {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
   nlinarith only [hzero, hrest]
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For x greater than one and A at least two, bounds by e for both
 parity main errors give the weighted-sum estimate with its left edge retained.
 Pass the parameterized finite-ledger inequality through the common-height
@@ -83,7 +83,7 @@ theorem characterLogSum_sub_left_le_of_mainErrors_GRH {N : ℕ} [NeZero N] (hN2 
   have hev :
     ∀ᶠ k : ℕ in Filter.atTop,
       ((-Complex.I / (2 * (Real.pi : ℂ))) *
-            AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral
+            AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral
               (dirichletLogContourKernel x χ)
               (primitiveHeightSeqLowerCorner hN2 hGRH hprimitive hne hinv A k)
               (primitiveHeightSeqUpperCorner hN2 hGRH hprimitive hne hinv k)).re ≤
@@ -121,7 +121,7 @@ theorem characterLogSum_sub_left_le_of_mainErrors_GRH {N : ℕ} [NeZero N] (hN2 
 /-! Generic logarithmic raw bound obtained by removing the left edge. -/
 
 open PseudoPrime.AnalyticNumberTheory.Arithmetic in
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For x greater than one and both parity main errors at most e,
 a primitive nonprincipal character under GRH satisfies the displayed sum bound.
 Remove the left edge by its existing limit as A tends to infinity.

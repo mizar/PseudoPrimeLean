@@ -116,26 +116,30 @@ namespace PseudoPrime.LLS
 Proof: combine the existing small-prime certificates with the large-prime bound.
 Role: isolate the scale-independent Euler contribution. -/
 theorem gamma_odd_euler_cost_uniform {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) :
-    2 * Analysis.gammaPrimeOddEulerCost p ≤ (19 / 25 : ℝ) := by
+    2 * AnalyticNumberTheory.Gamma.gammaPrimeOddEulerCost p ≤ (19 / 25 : ℝ) := by
   by_cases hl : 11 ≤ p
-  · exact (Analysis.gamma_large_prime_odd_cost_le (by exact_mod_cast hl)).trans (by norm_num only)
+  · exact
+      (AnalyticNumberTheory.Gamma.gamma_large_prime_odd_cost_le (by exact_mod_cast hl)).trans
+        (by norm_num only)
   · have hf : ∀ q ∈ Finset.range 11, q.Prime → 3 ≤ q → q ∈ ([3, 5, 7] : List ℕ) := by decide +kernel
     exact
-      Analysis.gamma_small_prime_odd_cost_le (hf p (Finset.mem_range.mpr (lt_of_not_ge hl)) hp hp3)
+      AnalyticNumberTheory.Gamma.gamma_small_prime_odd_cost_le
+        (hf p (Finset.mem_range.mpr (lt_of_not_ge hl)) hp hp3)
 
 /-- Input: an odd prime and x>=1936. Claim: the combined square cost is at most twice mu.
 Proof: use exact counts below 2401 and logarithmic bounds above it.
 Role: absorb square-part losses on the lower scale half-line. -/
 theorem gamma_odd_square_cost_1936 {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) {x : ℝ} (hx : 1936 ≤ x) :
-    Analysis.gammaSquareCombinedCost p x ≤ 2 * (11783423 / 25000000 : ℝ) := by
+    AnalyticNumberTheory.Gamma.gammaSquareCombinedCost p x ≤ 2 * (11783423 / 25000000 : ℝ) := by
   have he := gamma_odd_euler_cost_uniform hp hp3
   by_cases hX : x ≤ 2401
   · have hr := gamma_odd_ramp_small1936 hp3 hx hX
-    dsimp only [Analysis.gammaSquareCombinedCost]
+    dsimp only [AnalyticNumberTheory.Gamma.gammaSquareCombinedCost]
     linarith only [he, hr]
   · have hr := gamma_odd_ramp_large1936 hp3 (le_of_lt (lt_of_not_ge hX))
     have hc :=
-      Analysis.gamma_square_combined_cost_le_log hp.one_lt (show (1 : ℝ) ≤ x by linarith only [hx])
+      AnalyticNumberTheory.Gamma.gamma_square_combined_cost_le_log hp.one_lt
+        (show (1 : ℝ) ≤ x by linarith only [hx])
     linarith only [he, hr, hc]
 
 /-- Input: x>=1936. Claim: the cutoff logarithm with and without the endpoint unit
@@ -220,13 +224,14 @@ Proof: add the signed Euler certificate and the new ramp bound.
 Role: discharge the minus-one field of the local certificate. -/
 theorem gamma_dyadic_minus_cost_1936 {f : ℕ} (χ : DirichletCharacter ℂ f) (hχ : χ 2 = -1)
     (K : Finset ℕ) {x : ℝ} (hx : 1936 ≤ x) :
-    Analysis.gammaActualPrimeLocalCost χ 2 K x - (11783423 / 25000000 : ℝ) * Real.log 4 ≤
+    AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K x -
+        (11783423 / 25000000 : ℝ) * Real.log 4 ≤
       (11 / 20 : ℝ) := by
-  have he := Analysis.gamma_neg_one_prime_correction_le_cost χ Nat.prime_two hχ K
+  have he := AnalyticNumberTheory.Gamma.gamma_neg_one_prime_correction_le_cost χ Nat.prime_two hχ K
   have hr := gamma_dyadic_minus_ramp_1936 hx
   have hc := gamma_dyadic_weighted_euler_bounds.2
   norm_num only [Nat.cast_ofNat] at he
-  dsimp only [Analysis.gammaActualPrimeLocalCost]
+  dsimp only [AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost]
   rw [show χ ((2 : ℕ) : ZMod f) = -1 by simpa only [Nat.cast_ofNat] using hχ]
   norm_num only [Nat.cast_ofNat]
   linarith only [he, hr, hc]
@@ -237,12 +242,12 @@ Proof: combine the complete Euler cost and the zero-branch ramp estimate.
 Role: discharge the ramified dyadic field without a finite prefix table. -/
 theorem gamma_dyadic_zero_cost_1936 {f : ℕ} (χ : DirichletCharacter ℂ f) (hχ : χ 2 = 0)
     (K : Finset ℕ) {x : ℝ} (hx : 1936 ≤ x) :
-    Analysis.gammaActualPrimeLocalCost χ 2 K x ≤ (4393 / 5000 : ℝ) := by
-  have he := Analysis.sum_gammaMangoldt_primePowers_le_cost Nat.prime_two K
+    AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K x ≤ (4393 / 5000 : ℝ) := by
+  have he := AnalyticNumberTheory.Gamma.sum_gammaMangoldt_primePowers_le_cost Nat.prime_two K
   have hr := gamma_dyadic_zero_ramp_1936 hx
   have hc := gamma_dyadic_weighted_euler_bounds.1
   norm_num only [Nat.cast_ofNat] at he
-  dsimp only [Analysis.gammaActualPrimeLocalCost]
+  dsimp only [AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost]
   simp only [Nat.cast_ofNat, map_pow, hχ, zero_pow (Nat.succ_ne_zero _), Complex.zero_re, sub_zero,
     one_mul]
   linarith only [he, hr, hc]

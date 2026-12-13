@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GammaSharpEnvelope
+public import PseudoPrime.LLS.PaperStatements.EndpointFourStep
 
 /-! # Continuous correction comparisons -/
 

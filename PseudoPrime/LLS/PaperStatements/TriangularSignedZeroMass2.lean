@@ -20,7 +20,7 @@ Only the two gamma integrals remain in addition to the conductor.
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For a nonprincipal character, the alpha-18 completed right integral equals
 the negative scale-one arithmetic sum plus the gamma integral. Split the regular
 logarithmic derivative and integrate its two integrable components.
@@ -75,10 +75,9 @@ theorem triangular18_right_one_arithmetic_gamma {q : ℕ} [NeZero q] {χ : Diric
     have hp : 0 < s.re := zero_lt_one.trans_le hr
     have hd :=
       L_logDeriv_sub_gamma_of_regular hne
-        (AnalyticNumberTheory.DirichletLFunction.completed_ne_zero_of_one_le_re hne hr)
-        (AnalyticNumberTheory.DirichletLFunction.gammaFactor_ne_zero_of_re_pos χ hp)
-        (AnalyticNumberTheory.DirichletLFunction.analyticAt_gammaFactor_of_re_pos χ
-            hp).differentiableAt
+        (AnalyticNumberTheory.DirichletL.completed_ne_zero_of_one_le_re hne hr)
+        (AnalyticNumberTheory.DirichletL.gammaFactor_ne_zero_of_re_pos χ hp)
+        (AnalyticNumberTheory.DirichletL.analyticAt_gammaFactor_of_re_pos χ hp).differentiableAt
     dsimp only [A, G]
     change logDeriv χ.completedLFunction s * _ = _
     rw [hd]

@@ -34,8 +34,9 @@ Proof: combine the analytic Euler input with the certified signed ramp prefix.
 Role: avoid per-prime real-power data for large primes with a common analytic envelope. -/
 theorem GammaLocalPrimeRow.cost_le_of_euler_bound (r : GammaLocalPrimeRow) (c : GammaLocalCellData)
     (hcell : c.check = true) (hp : r.prime.Prime) (hc : r.envelopeCheck c = true)
-    (hE : Analysis.gammaPrimeEulerCost r.prime ≤ (r.eulerUpper : ℝ)) {x : ℝ} (hlox : (c.lo : ℝ) ≤ x)
-    (hxhi : x ≤ (c.hi : ℝ)) : gammaRamifiedSignedCombinedCost r.prime x ≤ (r.costUpper : ℝ) := by
+    (hE : AnalyticNumberTheory.Gamma.gammaPrimeEulerCost r.prime ≤ (r.eulerUpper : ℝ)) {x : ℝ}
+    (hlox : (c.lo : ℝ) ≤ x) (hxhi : x ≤ (c.hi : ℝ)) :
+    gammaRamifiedSignedCombinedCost r.prime x ≤ (r.costUpper : ℝ) := by
   obtain ⟨hlo, hlohi, hslo, hrootlo, hshi, hroothi, htheta⟩ := c.check_sound hcell
   obtain ⟨hlog, hnum⟩ := Bool.and_eq_true_iff.mp hc
   obtain ⟨hcut, hsize, hr, hcost, hex⟩ := of_decide_eq_true hnum
@@ -61,8 +62,9 @@ Proof: retain the lower price and use the certified logarithm upper endpoint.
 Role: supply uniform prime contributions for mixed analytic and finite certificates. -/
 theorem GammaLocalPrimeRow.weighted_excess_le_of_euler_bound (r : GammaLocalPrimeRow)
     (c : GammaLocalCellData) (hcell : c.check = true) (hp : r.prime.Prime)
-    (hc : r.envelopeCheck c = true) (hE : Analysis.gammaPrimeEulerCost r.prime ≤ (r.eulerUpper : ℝ))
-    {x : ℝ} (hlox : (c.lo : ℝ) ≤ x) (hxhi : x ≤ (c.hi : ℝ)) :
+    (hc : r.envelopeCheck c = true)
+    (hE : AnalyticNumberTheory.Gamma.gammaPrimeEulerCost r.prime ≤ (r.eulerUpper : ℝ)) {x : ℝ}
+    (hlox : (c.lo : ℝ) ≤ x) (hxhi : x ≤ (c.hi : ℝ)) :
     Real.log r.prime *
         max (gammaRamifiedSignedCombinedCost r.prime x - gammaRamifiedThetaParameter c.theta x) 0 ≤
       (r.allowance : ℝ) := by
@@ -93,8 +95,8 @@ Role: connect compact mixed certificates to the factor-independent dual budget. 
 theorem gamma_envelope_prime_sum_upper (R : Finset ℕ) (r : ℕ → GammaLocalPrimeRow)
     (c : GammaLocalCellData) (hcell : c.check = true) (hp : ∀ p ∈ R, p.Prime)
     (hi : ∀ p ∈ R, (r p).prime = p) (hc : ∀ p ∈ R, (r p).envelopeCheck c = true)
-    (hE : ∀ p ∈ R, Analysis.gammaPrimeEulerCost p ≤ ((r p).eulerUpper : ℝ)) {x : ℝ}
-    (hlox : (c.lo : ℝ) ≤ x) (hxhi : x ≤ (c.hi : ℝ)) :
+    (hE : ∀ p ∈ R, AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ ((r p).eulerUpper : ℝ))
+    {x : ℝ} (hlox : (c.lo : ℝ) ≤ x) (hxhi : x ≤ (c.hi : ℝ)) :
     (∑ p ∈ R,
         Real.log p *
           max (gammaRamifiedSignedCombinedCost p x - gammaRamifiedThetaParameter c.theta x) 0) ≤
@@ -103,7 +105,7 @@ theorem gamma_envelope_prime_sum_upper (R : Finset ℕ) (r : ℕ → GammaLocalP
   apply Finset.sum_le_sum
   intro p hpr
   have hp' : (r p).prime.Prime := (hi p hpr).symm ▸ hp p hpr
-  have he' : Analysis.gammaPrimeEulerCost (r p).prime ≤ ((r p).eulerUpper : ℝ) :=
+  have he' : AnalyticNumberTheory.Gamma.gammaPrimeEulerCost (r p).prime ≤ ((r p).eulerUpper : ℝ) :=
     (hi p hpr).symm ▸ hE p hpr
   have h := (r p).weighted_excess_le_of_euler_bound c hcell hp' (hc p hpr) he' hlox hxhi
   simpa only [hi p hpr] using h

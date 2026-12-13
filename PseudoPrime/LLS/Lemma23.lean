@@ -456,7 +456,7 @@ def LLSPart1PrimitiveZeroMassSimplification : Prop :=
 theorem llsPart1PrimitiveZeroMassSimplification : LLSPart1PrimitiveZeroMassSimplification := by
   intro q _ χ b hq _ hraw
   have hy : (8 : ℝ) ≤ llsTheorem11S1RadiusRoot q := (eight_lt_llsTheorem11S1RadiusRoot hq).le
-  have hconductor := AnalyticNumberTheory.DirichletLFunction.log_conductor_le_log_level χ
+  have hconductor := AnalyticNumberTheory.DirichletL.log_conductor_le_log_level χ
   have hlevel : Real.log q ≤ llsTheorem11S1RadiusRoot q :=
     le_add_of_nonneg_right (llsCorrectionTerm_nonneg q)
   have hlogPi : (1 : ℝ) ≤ Real.log Real.pi := by
@@ -464,12 +464,11 @@ theorem llsPart1PrimitiveZeroMassSimplification : LLSPart1PrimitiveZeroMassSimpl
       Real.strictMonoOn_log (by norm_num only [Set.mem_Ioi]) Real.pi_pos Real.pi_gt_three
     linarith only [hlogThreePi, Real.log_three_gt_d9]
   have hlogConductor : 0 ≤ Real.log χ.conductor :=
-    Real.log_nonneg (by exact_mod_cast AnalyticNumberTheory.DirichletLFunction.conductor_pos χ)
+    Real.log_nonneg (by exact_mod_cast AnalyticNumberTheory.DirichletL.conductor_pos χ)
   have hproduct :
     (1 - 1 / llsTheorem11S1RadiusRoot q)⁻¹ ^ 2 * (Real.log ((χ.conductor : ℝ) / Real.pi) / 2) ≤
       Real.log χ.conductor / 2 + 13 / 20 := by
-    rw [Real.log_div
-        (by exact_mod_cast (AnalyticNumberTheory.DirichletLFunction.conductor_pos χ).ne')
+    rw [Real.log_div (by exact_mod_cast (AnalyticNumberTheory.DirichletL.conductor_pos χ).ne')
         Real.pi_ne_zero]
     by_cases hdiff : 0 ≤ Real.log χ.conductor - Real.log Real.pi
     · exact
@@ -491,7 +490,7 @@ theorem part1ZeroMass_simplify_quotient {q : ℕ} [NeZero q] (χ : DirichletChar
     (hq : 3000 ≤ q) (_hb : 0 ≤ b) (hraw : LLSPart1PrimitiveZeroMassRawUpperWithQuotientAt χ b) :
     LLSPart1PrimitiveZeroMassUpperWithQuotientAt χ b := by
   have hy : (8 : ℝ) ≤ llsTheorem11S1RadiusRoot q := (eight_lt_llsTheorem11S1RadiusRoot hq).le
-  have hconductor := AnalyticNumberTheory.DirichletLFunction.log_conductor_le_log_level χ
+  have hconductor := AnalyticNumberTheory.DirichletL.log_conductor_le_log_level χ
   have hlevel : Real.log q ≤ llsTheorem11S1RadiusRoot q :=
     le_add_of_nonneg_right (llsCorrectionTerm_nonneg q)
   have hlogPi : (1 : ℝ) ≤ Real.log Real.pi := by
@@ -499,12 +498,11 @@ theorem part1ZeroMass_simplify_quotient {q : ℕ} [NeZero q] (χ : DirichletChar
       Real.strictMonoOn_log (by norm_num only [Set.mem_Ioi]) Real.pi_pos Real.pi_gt_three
     linarith only [hlogThreePi, Real.log_three_gt_d9]
   have hlogConductor : 0 ≤ Real.log χ.conductor :=
-    Real.log_nonneg (by exact_mod_cast AnalyticNumberTheory.DirichletLFunction.conductor_pos χ)
+    Real.log_nonneg (by exact_mod_cast AnalyticNumberTheory.DirichletL.conductor_pos χ)
   have hproduct :
     (1 - 1 / llsTheorem11S1RadiusRoot q)⁻¹ ^ 2 * (Real.log ((χ.conductor : ℝ) / Real.pi) / 2) ≤
       Real.log χ.conductor / 2 + 13 / 20 := by
-    rw [Real.log_div
-        (by exact_mod_cast (AnalyticNumberTheory.DirichletLFunction.conductor_pos χ).ne')
+    rw [Real.log_div (by exact_mod_cast (AnalyticNumberTheory.DirichletL.conductor_pos χ).ne')
         Real.pi_ne_zero]
     by_cases hdiff : 0 ≤ Real.log χ.conductor - Real.log Real.pi
     · exact

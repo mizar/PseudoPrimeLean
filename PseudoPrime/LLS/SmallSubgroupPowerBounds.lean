@@ -39,7 +39,7 @@ theorem eventually_prime_outside_logPower_cardRpow {beta A : ℝ} (hbeta : 0 < b
   have hL : Filter.Tendsto (fun q : ℕ ↦ Real.log q) Filter.atTop Filter.atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have hfloor :=
-    hL.eventually (NumberTheory.eventually_rpow_le_nat_floor_rpow (b := 0) (by norm_num only) hAp)
+    hL.eventually (Analysis.eventually_rpow_le_nat_floor_rpow (b := 0) (by norm_num only) hAp)
   have hlogc := hL.eventually (Real.tendsto_log_atTop.eventually_ge_atTop (2 * c))
   filter_upwards [NumberTheory.eventually_log_power_le_card_coprime_primes hb hbA, hfloor, hlogc,
     hL.eventually hgap, hL.eventually_ge_atTop 2, Filter.eventually_gt_atTop (0 : ℕ)] with q hMp hf

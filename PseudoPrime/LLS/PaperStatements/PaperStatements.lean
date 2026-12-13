@@ -183,7 +183,7 @@ def lls_lemma22 : Prop :=
                 ‖θ₁‖ ≤ 1 ∧
                   ‖θ₂‖ ≤ 1 ∧
                   AnalyticNumberTheory.Arithmetic.characterLogWeightedSum x χ =
-                    ((|AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| : ℝ) : ℂ) *
+                    ((|AnalyticNumberTheory.DirichletL.primitiveBRe χ| : ℝ) : ℂ) *
                           (2 * θ₁ * (Real.sqrt x : ℂ) + 2 * θ₂) -
                         logDeriv (xi χ) 0 * (Real.log x : ℂ) +
                       ((Real.log ((q : ℝ) / Real.pi) * Real.log x / 2 + logCorrection χ x : ℝ) :
@@ -192,7 +192,7 @@ def lls_lemma22 : Prop :=
                 |θ₁| ≤ 1 ∧
                   |θ₂| ≤ 1 ∧
                   (AnalyticNumberTheory.Arithmetic.characterLogWeightedSum x χ).re =
-                    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| *
+                    |AnalyticNumberTheory.DirichletL.primitiveBRe χ| *
                         (2 * θ₁ * Real.sqrt x + 2 * θ₂ + Real.log x) +
                       Real.log ((q : ℝ) / Real.pi) * Real.log x / 2 +
                       logCorrection χ x)
@@ -211,7 +211,7 @@ def lls_lemma23 : Prop :=
                 ‖θ‖ ≤ 1 ∧
                   -logDeriv (xi χ⁻¹) 0 - (1 / (x : ℂ)) * logDeriv (xi χ) 0 +
                       2 * θ / (Real.sqrt x : ℂ) *
-                        ((|AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| : ℝ) : ℂ) =
+                        ((|AnalyticNumberTheory.DirichletL.primitiveBRe χ| : ℝ) : ℂ) =
                     ((1 / 2 * (1 - 1 / x) * Real.log ((q : ℝ) / Real.pi) +
                             reciprocalCorrection χ x :
                           ℝ) :
@@ -219,7 +219,7 @@ def lls_lemma23 : Prop :=
                       AnalyticNumberTheory.Arithmetic.characterReciprocalWeightedSum x χ) ∧
               (∃ θ : ℝ,
                 |θ| ≤ 1 ∧
-                  |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| =
+                  |AnalyticNumberTheory.DirichletL.primitiveBRe χ| =
                     (1 + 2 * θ / Real.sqrt x + 1 / x)⁻¹ *
                       (1 / 2 * (1 - 1 / x) * Real.log ((q : ℝ) / Real.pi) -
                           (AnalyticNumberTheory.Arithmetic.characterReciprocalWeightedSum x χ).re +
@@ -260,7 +260,7 @@ def lls_lemma25 : Prop :=
                             else -Real.eulerMascheroniConstant) /
                             2) -
                     (1 / Real.log x + 2 * θ₁ / (Real.sqrt x * (Real.log x) ^ 2)) *
-                      |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| +
+                      |AnalyticNumberTheory.DirichletL.primitiveBRe χ| +
                   2 * θ₂ / (x * (Real.log x) ^ 2)
 
 /-- Lemma 2.6 (`lem6`): under RH and `x ≥ e`, the logarithmic zeta sum

@@ -77,7 +77,7 @@ theorem exists_prime_neOne_exactFactor_GRH {q : ℕ} [NeZero q] (χ : DirichletC
   have hN : 2 ≤ χ.conductor :=
     Nat.succ_le_iff.mpr
       (Nat.lt_of_le_of_ne (NeZero.pos χ.conductor)
-        (Ne.symm (AnalyticNumberTheory.DirichletLFunction.character_level_ne_one_of_ne_one hprim)))
+        (Ne.symm (AnalyticNumberTheory.DirichletL.character_level_ne_one_of_ne_one hprim)))
   have hu := characterLogWeightedSum_re_le_refined_root χ hq hN hprim hGRH hy htrivial
   have hl := characterLogWeightedSum_re_ge_exact_factor_root χ hq hGRH hy htrivial
   have hP : (57 / 50 : ℝ) ≤ Real.log Real.pi := by

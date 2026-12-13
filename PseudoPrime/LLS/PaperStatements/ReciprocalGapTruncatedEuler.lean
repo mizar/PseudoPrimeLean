@@ -33,7 +33,7 @@ noncomputable def reciprocalGapTruncatedSeparation (h r c : ℝ) (q : ℕ) (x : 
         (reciprocalGapEvenGammaLower (1 + h)) +
       reciprocalGapSignedGammaBudget h x)
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For any character, positive horizontal gap and cutoff at least three, the ordinary
 logarithmic derivative on Re(s)=1+r has norm at most the explicit truncated Euler ratio.
 Dominate the twisted Mangoldt series uniformly in height, then apply the finite-prefix cap.

@@ -19,7 +19,7 @@ Kernel decay makes the reflected logarithmic majorant integrable.
 
 namespace PseudoPrime.LLS.PaperStatements.MellinKernel
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For a fixed allowed left line between minus three halves and minus one half, a
 positive constant bounds the normalized completed integral by (log N + 1) times x^a.
 It works for every primitive nonprincipal character with nonprincipal inverse and every

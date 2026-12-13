@@ -178,8 +178,7 @@ theorem prime_trivial_false_le_clippedAffine {q A : ℕ} [NeZero q] (χ : Dirich
   apply
     prime_trivial_false_of_principalLower_prefix χ hne hqA hGRH hd.1
       (clippedShiftPrincipalLower_le_actual hGRH.riemann (by linarith only [hd.1]) hh hhx)
-      (AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant_le_signed _) (Finset.Ioc 0 ⌊b⌋₊)
-      _ hg hp
+      (AnalyticNumberTheory.DirichletL.twoPoleGammaConstant_le_signed _) (Finset.Ioc 0 ⌊b⌋₊) _ hg hp
   intro k hk
   exact
     (Nat.cast_le.mpr (Finset.mem_Ioc.mp hk).2).trans

@@ -30,7 +30,7 @@ theorem triangular_kernelZeroTerm_eq_ofReal_norm {a : ℝ} (ha : 0 < a) {q : ℕ
       ((‖(triangularMellinKernel ha).kernelZeroTerm χ ρ‖ : ℝ) : ℂ) := by
   rw [MellinKernel.norm_kernelZeroTerm_eq_order_mul _ hne]
   rw [MellinKernel.kernelZeroTerm,
-    AnalyticNumberTheory.DirichletLFunction.completed_divisor_eq_orderNat hne, Int.cast_natCast]
+    AnalyticNumberTheory.DirichletL.completed_divisor_eq_orderNat hne, Int.cast_natCast]
   change
     (analyticOrderNatAt χ.completedLFunction ρ : ℂ) *
         Analysis.triangularMellinFunction a (Complex.I * ρ.im) =

@@ -164,10 +164,10 @@ of the principal-character contour before the infinite zero sum is taken. -/
 theorem xiFiniteContourIdentity (K : MellinKernel) {x : ℝ} (hx : 0 < x) {z w : ℂ}
     (hre : z.re < w.re) (him : z.im < w.im) (hregion : Rectangle.rectangleClosedBox z w ⊆ K.region)
     (S : Finset ℂ) (hclosed : ∀ s ∈ S, s ∈ Rectangle.rectangleClosedBox z w)
-    (hopen : ∀ s ∈ S, s ∈ RectangleGeometry.rectangleOpenBox z w)
+    (hopen : ∀ s ∈ S, s ∈ Rectangles.rectangleOpenBox z w)
     (hcover :
       ∀ s ∈ Rectangle.rectangleClosedBox z w, s = -1 / 2 ∨ riemannXi (s + 1 / 2) = 0 → s ∈ S) :
-    RectangleGeometry.rectangleBoundaryIntegral
+    Rectangles.rectangleBoundaryIntegral
         (fun s => -logDeriv riemannXi (s + 1 / 2) * (K.function s * (x : ℂ) ^ s)) z w =
       ∑ s ∈ S,
         2 * Real.pi * Complex.I * weightedResidue K (fun t : ℂ => riemannXi (t + 1 / 2)) x s := by

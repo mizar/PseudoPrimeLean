@@ -41,8 +41,7 @@ This bypasses the loss from bounding the real term by the endpoint norm. -/
 theorem abs_primitiveBRe_le_direct_reciprocal {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     (hq : 3 ≤ q) (hp : χ.IsPrimitive)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤
-      (11 / 18 : ℝ) * Real.log q + 29 / 10 := by
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ (11 / 18 : ℝ) * Real.log q + 29 / 10 := by
   have hne := primitiveCharacter_ne_one_of_three_le hq hp
   have hr :=
     LLS.primitiveReciprocalRaw (le_trans (by norm_num only : 2 ≤ 3) hq) hGRH hp hne
@@ -64,8 +63,7 @@ and the same principal arithmetic cap. This is the sharper positive-input quadra
 theorem abs_primitiveBRe_even_le_direct_reciprocal {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     (hq : 3 ≤ q) (hp : χ.IsPrimitive) (heven : χ.Even)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
-    |AnalyticNumberTheory.DirichletLFunction.primitiveBRe χ| ≤
-      (11 / 18 : ℝ) * Real.log q + 21 / 10 := by
+    |AnalyticNumberTheory.DirichletL.primitiveBRe χ| ≤ (11 / 18 : ℝ) * Real.log q + 21 / 10 := by
   have hne := primitiveCharacter_ne_one_of_three_le hq hp
   have hr :=
     Extensions.primitiveReciprocalRaw_even_le_neg_179_div_200

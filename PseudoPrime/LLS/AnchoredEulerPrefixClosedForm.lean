@@ -112,7 +112,7 @@ theorem prime_trivial_false_of_closedAnchoredEulerPrefix {q A : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (hne : χ ≠ 1) (hqA : q ≤ A)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x C a b h : ℝ} (hx : 2 ≤ x)
     (hh : 0 < h) (hhx : h ≤ x) (ha : 1 < a) (hab : a ≤ b) (hb : b ≤ (99 / 40 : ℝ) * x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (hgap :
       0 <
         variableRampPrincipalLower x h - reflectedSplitUpper A C x +

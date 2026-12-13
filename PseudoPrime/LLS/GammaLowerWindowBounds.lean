@@ -27,7 +27,7 @@ theorem gammaSignedDual_loweredRows (c : GammaLocalCellData) (rows : ℕ → Gam
       ∀ p ∈ gammaAnchoredWindowPrimeSet c.hi, (rows p).prime = p ∧ (rows p).envelopeCheck c = true)
     (he :
       ∀ p ∈ gammaAnchoredWindowPrimeSet c.hi,
-        Analysis.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ))
+        AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ))
     (hrows :
       (∑ p ∈ gammaAnchoredWindowPrimeSet c.hi,
           Real.log p *
@@ -65,7 +65,7 @@ theorem gammaSignedDual_loweredRows_three (c : GammaLocalCellData) (rows : ℕ �
       ∀ p ∈ gammaAnchoredWindowPrimeSet c.hi, (rows p).prime = p ∧ (rows p).envelopeCheck c = true)
     (he :
       ∀ p ∈ gammaAnchoredWindowPrimeSet c.hi,
-        Analysis.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ))
+        AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ))
     (hrows :
       (∑ p ∈ gammaAnchoredWindowPrimeSet c.hi,
           Real.log p *
@@ -103,7 +103,7 @@ theorem gammaSignedDual_loweredRows_baseRatio (c : GammaLocalCellData)
       ∀ p ∈ gammaAnchoredWindowPrimeSet c.hi, (rows p).prime = p ∧ (rows p).envelopeCheck c = true)
     (he :
       ∀ p ∈ gammaAnchoredWindowPrimeSet c.hi,
-        Analysis.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ))
+        AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ ((rows p).eulerUpper : ℝ))
     (hrows :
       (∑ p ∈ gammaAnchoredWindowPrimeSet c.hi,
           Real.log p *

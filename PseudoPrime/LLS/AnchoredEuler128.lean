@@ -163,7 +163,7 @@ theorem prime_trivial_false_of_certified_anchor128 {q A : ℕ} [NeZero q] (χ : 
     (hne : χ ≠ 1) (hqA : q ≤ A) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     {x C b h : ℝ} (hx : 2 ≤ x) (hh : 0 < h) (hhx : h ≤ x) (hb : 128 ≤ b)
     (hcut : b ≤ (99 / 40 : ℝ) * x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (hgap :
       0 <
         variableRampPrincipalLower x h - reflectedSplitUpper A C x +

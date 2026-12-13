@@ -127,12 +127,12 @@ Combine the signed Euler certificate 6851/10000 with the uniform ramp
 certificate 649/10000. This completes the numerical ramified dyadic budget
 required in the even-conductor branch. -/
 theorem gamma_dyadic_ramified_actual_cost_le (K : Finset ℕ) {x : ℝ} (hx : 20000 ≤ x) :
-    (∑ k ∈ K, Analysis.gammaResolventMangoldtWeight (2 ^ (k + 1))) +
+    (∑ k ∈ K, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight (2 ^ (k + 1))) +
         Real.log 2 *
           ((∑' k : ℕ, Analysis.exponentialRampLocalCorrection 0 ((2 : ℝ) ^ (k + 1) / x) (k + 1)) /
             Real.sqrt x) ≤
       (3 / 4 : ℝ) := by
-  have he := Analysis.sum_gammaMangoldt_primePowers_le_cost Nat.prime_two K
+  have he := AnalyticNumberTheory.Gamma.sum_gammaMangoldt_primePowers_le_cost Nat.prime_two K
   have hc := gamma_dyadic_weighted_euler_bounds.1
   have hr := gamma_dyadic_ramified_actual_ramp_le hx
   norm_num only [Nat.cast_ofNat] at he
@@ -143,7 +143,7 @@ ramified dyadic cost is at most three quarters. The proved scale lower
 bound removes the independent scale condition from the numerical budget. -/
 theorem gamma_refined_dyadic_ramified_actual_cost_le (K : Finset ℕ) {L : ℝ}
     (hL : 100 * Real.log 10 ≤ L) :
-    (∑ k ∈ K, Analysis.gammaResolventMangoldtWeight (2 ^ (k + 1))) +
+    (∑ k ∈ K, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight (2 ^ (k + 1))) +
         Real.log 2 *
           ((∑' k : ℕ,
               Analysis.exponentialRampLocalCorrection 0
@@ -169,7 +169,9 @@ the ramified local value and every positive power, connecting the numerical
 certificate to the actual even-conductor character branch. -/
 theorem gamma_even_modulus_actual_dyadic_cost_le {f : ℕ} (χ : DirichletCharacter ℂ f) (hf : Even f)
     (K : Finset ℕ) {x : ℝ} (hx : 20000 ≤ x) :
-    (∑ k ∈ K, (1 - (χ (2 ^ (k + 1))).re) * Analysis.gammaResolventMangoldtWeight (2 ^ (k + 1))) +
+    (∑ k ∈ K,
+          (1 - (χ (2 ^ (k + 1))).re) *
+            AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight (2 ^ (k + 1))) +
         Real.log 2 *
           ((∑' k : ℕ,
               Analysis.exponentialRampLocalCorrection (χ 2) ((2 : ℝ) ^ (k + 1) / x) (k + 1)) /
@@ -186,7 +188,9 @@ Use the proved scale lower bound and the actual character cost theorem.
 This is the even-conductor interface for the refined witness comparison. -/
 theorem gamma_refined_even_modulus_dyadic_cost_le {f : ℕ} (χ : DirichletCharacter ℂ f) (hf : Even f)
     (K : Finset ℕ) {L : ℝ} (hL : 100 * Real.log 10 ≤ L) :
-    (∑ k ∈ K, (1 - (χ (2 ^ (k + 1))).re) * Analysis.gammaResolventMangoldtWeight (2 ^ (k + 1))) +
+    (∑ k ∈ K,
+          (1 - (χ (2 ^ (k + 1))).re) *
+            AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight (2 ^ (k + 1))) +
         Real.log 2 *
           ((∑' k : ℕ,
               Analysis.exponentialRampLocalCorrection (χ 2)

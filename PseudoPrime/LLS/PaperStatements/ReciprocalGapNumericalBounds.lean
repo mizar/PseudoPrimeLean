@@ -60,7 +60,7 @@ theorem reciprocalGap_central_gamma_norm_le_numeric {h : ℝ} (hh : 0 < h) {q : 
               Complex.ofReal_re, Complex.ofReal_im, zero_mul, mul_zero, sub_zero,
               Complex.div_ofNat_re, Complex.one_re, zero_add]
           have hg :=
-            AnalyticNumberTheory.DirichletLFunction.gammaLogDeriv_strip_log χ (le_of_eq hr.symm)
+            AnalyticNumberTheory.DirichletL.gammaLogDeriv_strip_log χ (le_of_eq hr.symm)
               (by
                 rw [hr]; norm_num only)
           have hL : 0 ≤ Real.log (4 + |t|) := Real.log_nonneg (by linarith only [abs_nonneg t])

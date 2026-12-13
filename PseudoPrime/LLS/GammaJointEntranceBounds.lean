@@ -42,8 +42,8 @@ private theorem gamma_joint_entrance_dual_cap {L x : ℝ} (hL : 0 ≤ L)
     (hlo : (gammaJointEntranceLo : ℝ) ≤ x) (hhi : x ≤ (gammaTransportedOldCell.hi : ℝ)) :
     gammaScaleSignedDualBudget L x ≤ (5 / (4 * ((1589 / 2500 : ℝ) * 255))) * L + 769 / 200 := by
   have he (p : ℕ) (hp : p ∈ gammaAnchoredWindowPrimeSet gammaTransportedOldCell.hi) :
-    Analysis.gammaPrimeEulerCost p ≤ ((gammaTransportedRow p).eulerUpper : ℝ) :=
-    Analysis.gamma_adaptive_euler_upper_sound (Finset.mem_filter.mp hp).2
+    AnalyticNumberTheory.Gamma.gammaPrimeEulerCost p ≤ ((gammaTransportedRow p).eulerUpper : ℝ) :=
+    AnalyticNumberTheory.Gamma.gamma_adaptive_euler_upper_sound (Finset.mem_filter.mp hp).2
       (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).1
   have hsum :
     (∑ p ∈ (Finset.Icc 3 350).filter Nat.Prime,
@@ -146,7 +146,8 @@ theorem gamma_joint_entrance_separation (hRH : RiemannHypothesis) {L : ℝ} (hL 
   have hc :
     gammaJointEntranceCredit L +
         (3 / 4 + ((5 / (4 * ((1589 / 2500 : ℝ) * 255))) * L + 769 / 200) + 7 / 60 - 1 / 3) / 2 ≤
-      ∑ k ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight k := by
+      ∑ k ∈ Finset.Ioc 0 ⌊(50000 : ℝ)⌋₊,
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k := by
     dsimp only [gammaJointEntranceCredit]
     linarith only [hp]
   exact

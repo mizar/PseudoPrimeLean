@@ -36,7 +36,7 @@ theorem gammaSum_phase64_rationalNodes_GRH {ι : Type*} {q m : ℕ} [NeZero m] (
               (Analysis.rationalPhase64NodeLower G n t (v t) (ε t) : ℝ))
     (hcover : ∀ t : ℝ, |t| ≤ 5 → ∃ i ∈ S, t ∈ Set.Icc (a i : ℝ) (b i : ℝ)) :
     (∑' k : ℕ, gammaMellinKernel.summand χ x k).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ
           Analysis.phaseResolvent64Coefficients B +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by

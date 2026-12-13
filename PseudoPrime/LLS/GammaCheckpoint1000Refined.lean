@@ -54,7 +54,9 @@ theorem checkpoint1000_error_upper : gammaEulerTailErrorBudget 1000 ≤ (9 / 100
   have h :=
     gammaEulerTailErrorBudget_le_envelope (by norm_num only : (1 : ℝ) ≤ 1000) hr hlog
       (fun a ↦ ((checkpoint1000Ratios a).2 : ℝ))
-      (fun ab hab ↦ (Analysis.gamma_finite_ratio_check_sound checkpoint1000_node_check ab hab).2)
+      (fun ab hab ↦
+        (AnalyticNumberTheory.Gamma.gamma_finite_ratio_check_sound checkpoint1000_node_check ab
+            hab).2)
   have hc : gammaEulerTailErrorBudget 1000 ≤ (checkpoint1000Error : ℝ) := by
     norm_num only [checkpoint1000Error, gammaEulerErrorEnvelope, Rat.cast_list_sum, List.map_map,
       Function.comp_def, Rat.cast_mul, Rat.cast_abs, Rat.cast_add, Rat.cast_div, Rat.cast_pow,
@@ -68,7 +70,8 @@ theorem checkpoint1000_error_upper : gammaEulerTailErrorBudget 1000 ≤ (9 / 100
 Transport the seed through the certified signed boundary and absolute error at 1000.
 This supplies credit 413/100 to the clipped Gamma witness comparison. -/
 theorem gamma_prefix1000_refined (hRH : RiemannHypothesis) {b : ℝ} (hb : 1000 ≤ b) :
-    (413 / 100 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (413 / 100 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     gamma_prefix_lower_of_checkpoint_error (E := 9 / 1000) (U := 4073 / 500) hRH
       (by norm_num only : (3 : ℝ) ≤ 1000) hb

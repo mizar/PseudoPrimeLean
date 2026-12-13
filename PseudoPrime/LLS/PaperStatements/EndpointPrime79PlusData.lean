@@ -6,8 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.EndpointPrime79
-import PseudoPrime.Analysis.EndpointFiniteData
+public import PseudoPrime.LLS.EndpointPrime79
+import PseudoPrime.LLS.EndpointFiniteData
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimitiveComparison
 public import PseudoPrime.Analysis.PointwiseReciprocalLowerBound
 
@@ -20,31 +20,30 @@ namespace PseudoPrime.LLS.PaperStatements
 /-- The old thirty prime powers together with 79 and 81 form the new payload.
 The finite set removes repetitions; the checked cardinality below is exactly 32. -/
 private def prime79PlusAtoms : Finset ℕ :=
-  insert 79 (insert 81 Analysis.FinitePrimeProfile.p73.atoms)
+  insert 79 (insert 81 FinitePrimeProfile.p73.atoms)
 
 /-- Add the single new prime base 79 to the existing logarithm-certificate support. -/
 private def prime79PlusPrimes : Finset ℕ :=
-  insert 79 Analysis.finitePrincipalPrimes
+  insert 79 finitePrincipalPrimes
 
 /-- The prime-log lower endpoint extends the old data only at the new prime 79. -/
 private def prime79PlusPrimeLogLo (p : ℕ) : ℚ :=
-  if p = 79 then 4369444 / 1000000 else Analysis.principalLogLo p
+  if p = 79 then 4369444 / 1000000 else principalLogLo p
 
 /-- The prime-log upper endpoint extends the old data only at the new prime 79. -/
 private def prime79PlusPrimeLogHi (p : ℕ) : ℚ :=
-  if p = 79 then 4369451 / 1000000 else Analysis.principalLogHi p
+  if p = 79 then 4369451 / 1000000 else principalLogHi p
 
 /-- The selected prime-power exponent corrects the old default specifically at 81 = 3^4.
 The new atom 79 retains the existing prime exponent one. -/
 private def prime79PlusAtomExp (m : ℕ) : ℕ :=
-  if m = 81 then 4 else Analysis.principalAtomExp m
+  if m = 81 then 4 else principalAtomExp m
 
 /-- The new support contains 32 distinct atoms, and both added atoms were absent before.
 These kernel checks also verify the explicitly required decomposition 81 = 3^4. -/
 private theorem prime79Plus_atom_count :
     prime79PlusAtoms.card = 32 ∧
-      79 ∉ Analysis.FinitePrimeProfile.p73.atoms ∧
-      81 ∉ Analysis.FinitePrimeProfile.p73.atoms ∧ (81 : ℕ) = 3 ^ 4 := by
+      79 ∉ FinitePrimeProfile.p73.atoms ∧ 81 ∉ FinitePrimeProfile.p73.atoms ∧ (81 : ℕ) = 3 ^ 4 := by
   decide +kernel
 
 /-- A single Taylor-eight certificate encloses log 79 at scale six. -/
@@ -65,9 +64,9 @@ private theorem prime79Plus_prime_log_bounds {p : ℕ} (hp : p ∈ prime79PlusPr
   · subst p
     simpa only [prime79PlusPrimeLogLo, prime79PlusPrimeLogHi, ite_true, Rat.cast_div,
       Rat.cast_ofNat, Nat.cast_ofNat] using prime79Plus_log79
-  · have hm : p ∈ Analysis.finitePrincipalPrimes := (Finset.mem_insert.mp hp).resolve_left h79
+  · have hm : p ∈ finitePrincipalPrimes := (Finset.mem_insert.mp hp).resolve_left h79
     simpa only [prime79PlusPrimeLogLo, prime79PlusPrimeLogHi, ite_eq_right h79] using
-      Analysis.principalLog_bounds hm
+      principalLog_bounds hm
 
 /-- The rational radius for the fixed rejecting-prime cutoff 79. -/
 def prime79PlusRadius : ℚ :=
@@ -97,7 +96,7 @@ def prime79PlusCap : ℚ :=
 theorem prime79Plus_log_bounds :
     (prime79PlusLogLo : ℝ) ≤ Real.log (prime79PlusRadius : ℝ) ∧
       Real.log (prime79PlusRadius : ℝ) ≤ (prime79PlusLogHi : ℝ) := by
-  exact Analysis.prime79_log_bounds
+  exact prime79_log_bounds
 
 /-- The unchanged radius exceeds two and its square precedes the next prime 83. -/
 theorem prime79Plus_radius_bounds :
@@ -173,7 +172,7 @@ private theorem prime79Plus_rec_sum :
     have hmxR : (m : ℝ) ≤ (prime79PlusRadius : ℝ) ^ 2 := by
       simpa only [Rat.cast_natCast, Rat.cast_pow] using (Rat.cast_le (K := ℝ)).mpr hmx
     have ht :=
-      Analysis.finitePrincipal_rec_atom hprime hk (sq_pos_of_pos hy)
+      AnalyticNumberTheory.Arithmetic.finitePrincipal_rec_atom hprime hk (sq_pos_of_pos hy)
         (by simpa only [← Nat.cast_pow, ← heq] using hmxR) (prime79Plus_prime_log_bounds hpm).1
     simpa only [← Nat.cast_pow, ← heq] using ht
   apply hp.trans
@@ -204,8 +203,9 @@ private theorem prime79Plus_log_sum :
       simpa only [Rat.cast_zero, Rat.cast_sub, Rat.cast_mul, Rat.cast_ofNat, Rat.cast_natCast] using
         (Rat.cast_le (K := ℝ)).mpr hw
     have ht :=
-      Analysis.finitePrincipal_log_atom hprime hk hy (prime79Plus_prime_log_bounds hpm).1
-        (prime79Plus_prime_log_bounds hpm).2 prime79Plus_log_bounds.1 hwR
+      AnalyticNumberTheory.Arithmetic.finitePrincipal_log_atom hprime hk hy
+        (prime79Plus_prime_log_bounds hpm).1 (prime79Plus_prime_log_bounds hpm).2
+        prime79Plus_log_bounds.1 hwR
     simpa only [← heq] using ht
   apply hp.trans
   apply Finset.sum_le_sum_of_subset_of_nonneg (prime79Plus_atoms_subset)

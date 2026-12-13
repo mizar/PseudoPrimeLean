@@ -121,7 +121,7 @@ theorem logMangoldt_le_evenCoprime_of_prime_trivial_GRH {q : ℕ} [NeZero q]
   have hp := AnalyticNumberTheory.Arithmetic.primitiveCharacter_ne_one χ hne
   have hf : 2 ≤ χ.conductor := by
     have h0 := NeZero.pos χ.conductor
-    have h1 := AnalyticNumberTheory.DirichletLFunction.character_level_ne_one_of_ne_one hp
+    have h1 := AnalyticNumberTheory.DirichletL.character_level_ne_one_of_ne_one hp
     exact Nat.succ_le_iff.mpr (Nat.lt_of_le_of_ne h0 (Ne.symm h1))
   have hR :
     Real.log (y ^ 2) -

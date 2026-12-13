@@ -19,7 +19,7 @@ namespace PseudoPrime.LLS
 the explicit main tail. Output: the non-prefix part of the Euler mass center.
 Role: cancel the infinite Euler mass between two finite cutoffs. -/
 noncomputable def gammaEulerBoundaryTail (a : ℝ) : ℝ :=
-  -Analysis.gammaResolventEulerWeight a * Chebyshev.psi a +
+  -AnalyticNumberTheory.Gamma.gammaResolventEulerWeight a * Chebyshev.psi a +
     gammaEulerLogSlope a * AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum a +
     gammaEulerTailMain a
 
@@ -28,8 +28,8 @@ the difference of signed boundary tails and errors. Proof: subtract the two mass
 Role: avoid a large finite prefix or an independently certified infinite Euler mass. -/
 theorem gamma_euler_prefix_transport_identity (hRH : RiemannHypothesis) {a b : ℝ} (ha : 1 ≤ a)
     (hb : 1 ≤ b) :
-    (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) -
-        (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m) =
+    (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+        (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) =
       gammaEulerBoundaryTail a - gammaEulerBoundaryTail b + gammaEulerTailError a -
         gammaEulerTailError b := by
   have h1 := gammaEulerMass_eq_center_add_error hRH ha
@@ -44,8 +44,8 @@ theorem gamma_euler_prefix_transport_lower (hRH : RiemannHypothesis) {a b : ℝ}
     (hb : 1 ≤ b) :
     gammaEulerBoundaryTail a - gammaEulerBoundaryTail b - gammaEulerTailErrorBudget a -
         gammaEulerTailErrorBudget b ≤
-      (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) -
-        (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m) := by
+      (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+        (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) := by
   have hi := gamma_euler_prefix_transport_identity hRH ha hb
   have he1 := abs_le.mp (gammaEulerTailError_abs_le_budget hRH ha)
   have he2 := abs_le.mp (gammaEulerTailError_abs_le_budget hRH hb)
@@ -58,8 +58,8 @@ theorem gamma_prefix_transport_ordered (hRH : RiemannHypothesis) {a b : ℝ} (ha
     (hab : a ≤ b) :
     gammaEulerBoundaryTail a - gammaEulerBoundaryTail b -
         (gammaEulerTailErrorBudget a - gammaEulerTailErrorBudget b) ≤
-      (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m) -
-        (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m) := by
+      (∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) -
+        (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) := by
   have hi := gamma_euler_prefix_transport_identity hRH ha (ha.trans hab)
   have he := (abs_le.mp (gammaEulerTailError_sub_abs_le hRH ha hab)).1
   linarith only [hi, he]
@@ -69,10 +69,11 @@ Claim: c+A-B-E bounds the target prefix below. Proof: combine the transport ineq
 Role: expose compact scalar certificate obligations instead of listing the large prefix. -/
 theorem gamma_euler_prefix_lower_of_transport_bounds (hRH : RiemannHypothesis) {a b c A B E : ℝ}
     (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (hc : c ≤ ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m)
+    (hc : c ≤ ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m)
     (hA : A ≤ gammaEulerBoundaryTail a) (hB : gammaEulerBoundaryTail b ≤ B)
     (hE : gammaEulerTailErrorBudget a + gammaEulerTailErrorBudget b ≤ E) :
-    c + A - B - E ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    c + A - B - E ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h := gamma_euler_prefix_transport_lower hRH ha hb
   linarith only [h, hc, hA, hB, hE]
 
@@ -81,8 +82,8 @@ a nonpositive upper slope, and an upper main tail. Claim: the resulting signed e
 bounds the boundary tail above. Proof: preserve both negative products.
 Role: use analytic arithmetic bounds at the large target cutoff. -/
 theorem gamma_euler_boundary_tail_upper {b w ψ s v M : ℝ} (hw0 : 0 ≤ w)
-    (hw : w ≤ Analysis.gammaResolventEulerWeight b) (hψ0 : 0 ≤ ψ) (hψ : ψ ≤ Chebyshev.psi b)
-    (hs : gammaEulerLogSlope b ≤ s) (hs0 : s ≤ 0) (hv0 : 0 ≤ v)
+    (hw : w ≤ AnalyticNumberTheory.Gamma.gammaResolventEulerWeight b) (hψ0 : 0 ≤ ψ)
+    (hψ : ψ ≤ Chebyshev.psi b) (hs : gammaEulerLogSlope b ≤ s) (hs0 : s ≤ 0) (hv0 : 0 ≤ v)
     (hv : v ≤ AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum b)
     (hM : gammaEulerTailMain b ≤ M) : gammaEulerBoundaryTail b ≤ -w * ψ + s * v + M := by
   have hp := mul_le_mul hw hψ hψ0 (hw0.trans hw)
@@ -97,7 +98,7 @@ Proof: substitute the proved prefix lower bound before multiplying by negative t
 Role: connect small-prefix transport to the established witness separation. -/
 theorem gamma_factor_free_budget_le_of_transport_RH (hRH : RiemannHypothesis)
     {a b c A B E L x D : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (hc : c ≤ ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m)
+    (hc : c ≤ ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m)
     (hA : A ≤ gammaEulerBoundaryTail a) (hB : gammaEulerBoundaryTail b ≤ B)
     (hE : gammaEulerTailErrorBudget a + gammaEulerTailErrorBudget b ≤ E)
     (hD : gammaScaleSignedDualBudget L x ≤ D) :
@@ -113,7 +114,8 @@ Proof: compose the actual-to-factor-free comparison with prefix transport.
 Role: replace a large prefix payload in the witness comparison by small-cutoff data. -/
 theorem gamma_joint_prefix_le_of_prefix_transport (hRH : RiemannHypothesis) {n : ℕ} (hn : Odd n)
     (hns : ¬IsSquare n) {a b c A B E L x D : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hlog : Real.log n ≤ L)
-    (hx : 4096 ≤ x) (hc : c ≤ ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, Analysis.gammaResolventMangoldtWeight m)
+    (hx : 4096 ≤ x)
+    (hc : c ≤ ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m)
     (hA : A ≤ gammaEulerBoundaryTail a) (hB : gammaEulerBoundaryTail b ≤ B)
     (hE : gammaEulerTailErrorBudget a + gammaEulerTailErrorBudget b ≤ E)
     (hD : gammaScaleSignedDualBudget L x ≤ D) :

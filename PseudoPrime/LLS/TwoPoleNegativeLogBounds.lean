@@ -125,7 +125,7 @@ theorem twoPole_prime_count_ambient {q A : ℕ} (hq : 0 < q) (hqA : q ≤ A) (hL
     rw [Real.log_pow] at h
     norm_num only [Nat.cast_ofNat] at h
     have hlq : Real.log q ≤ 15 := by linarith only [h, twoPole_log_hundred_le_nineteen_fourths]
-    have hc := AnalyticNumberTheory.DirichletLFunction.card_primeFactors_le_log_div_log_two hq
+    have hc := AnalyticNumberTheory.DirichletL.card_primeFactors_le_log_div_log_two hq
     have h2 : 1 / 2 ≤ Real.log 2 := by linarith only [Real.log_two_gt_d9]
     have hh := (le_div_iff₀ (by linarith only [h2] : 0 < Real.log 2)).mp hc
     have hn : 0 ≤ (q.primeFactors.card : ℝ) := Nat.cast_nonneg _

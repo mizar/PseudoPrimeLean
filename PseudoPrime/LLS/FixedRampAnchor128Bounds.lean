@@ -42,7 +42,7 @@ theorem exists_prime_negOne_fixedRamp_prefix_GRH {q A : ℕ} [NeZero q] (χ : Di
           AnalyticNumberTheory.Arithmetic.pairedEulerPrefixWeight (5 / 4) (11 / 4) (3 / 4) p ≤
             a * Real.log p + if p = 2 then d else 0)
     (hYcut : ∀ n ∈ Finset.Ioc 0 ⌊Y⌋₊, (n : ℝ) ≤ (99 / 40 : ℝ) * x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (hg : g ≤ twoPoleEulerPrefixMass (Finset.Ioc 0 ⌊Y⌋₊) - d)
     (hgap :
       (q.primeFactors.card : ℝ) * Real.log ((99 / 40 : ℝ) * x) / Real.sqrt x <
@@ -79,7 +79,7 @@ theorem exists_prime_neg_one_of_fixedAnchor128_mass133 {q A : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (hquad : χ.IsQuadratic) (hne : χ ≠ 1) (hqA : q ≤ A)
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x C b : ℝ} (hx : 25 ≤ x)
     (hb : 128 ≤ b) (hcut : b ≤ (99 / 40 : ℝ) * x)
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ.primitiveCharacter ≤ C)
     (hgap :
       (q.primeFactors.card : ℝ) * Real.log ((99 / 40 : ℝ) * x) / Real.sqrt x <
         (133 / 160 : ℝ) * Real.sqrt x - jointRampPrincipalErrorNumerator x / Real.sqrt x -
@@ -324,7 +324,7 @@ theorem exists_prime_neg_one_le_fixedAnchor_log_ambient {q A : ℕ} [NeZero q]
   have hd := fixedAnchorNegativeRoot_data hL
   have hx : 25 ≤ r ^ 2 := by nlinarith only [hd.1, sq_nonneg (r - 320)]
   have hc :=
-    AnalyticNumberTheory.DirichletLFunction.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
+    AnalyticNumberTheory.DirichletL.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
       ((NumberTheory.primitiveCharacter_even_iff χ).mpr heven)
   have hcard :=
     AnalyticNumberTheory.Arithmetic.primeFactors_card_le_5_2_add_3_8_log

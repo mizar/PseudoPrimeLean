@@ -40,7 +40,7 @@ theorem triangular18_completedLeft_scaled_sharp {q : ℕ} [NeZero q] {χ : Diric
     mul_nonneg (add_nonneg (norm_nonneg _) (by norm_num only)) (Real.rpow_nonneg hx.le _)
   have hF (t : ℝ) : ‖F t‖ ≤ A * (Real.log (4 + |t|) + 1) := by
     have hr := triangular18_completed_left_reflection hp hne hinv t
-    have hi := AnalyticNumberTheory.DirichletLFunction.completedLogDeriv_17_16_log_bound hinv (-t)
+    have hi := AnalyticNumberTheory.DirichletL.completedLogDeriv_17_16_log_bound hinv (-t)
     simp only [Complex.ofReal_neg, mul_neg, abs_neg, ← sub_eq_add_neg] at hi
     have hb :=
       norm_add_le (Complex.log (q : ℂ))

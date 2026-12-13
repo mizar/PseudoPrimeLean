@@ -16,7 +16,7 @@ public import PseudoPrime.LLS.LogarithmicPhaseJacobiBounds
 
 namespace PseudoPrime.LLS
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Under GRH, odd-nonsquare Jacobi data, admissible nonnegative Euler
 weights and two endpoint spectral bounds, absence of witnesses forces the actual
 ramp-minus-principal value below the original local budget with

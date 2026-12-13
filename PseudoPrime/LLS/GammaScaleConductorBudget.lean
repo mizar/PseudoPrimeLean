@@ -24,8 +24,8 @@ theorem gamma_actual_square_dyadic_cost_le_of_scale {n d m f : ℕ} (hn : n = d 
     (hS : S ⊆ n.primeFactors) (hχ : ∀ p ∈ S, χ p = -1) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x : ℝ}
     (hx : 20000 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log f +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) +
-        Analysis.gammaActualPrimeLocalCost χ 2 K2 x ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K2 x ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + 3 / 4 := by
   rcases hbranch with ⟨rfl, h2⟩ | he
   · have h :=

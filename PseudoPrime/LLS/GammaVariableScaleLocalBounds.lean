@@ -69,20 +69,22 @@ theorem gamma_odd_prime_log_ramp_le_variable {p : ℕ} (hp : 3 ≤ p) {x : ℝ} 
 most twice the variable conductor coefficient. Retain the existing odd Euler
 certificates and variable ramp. Role: enable absorption at arbitrary scales. -/
 theorem gamma_odd_prime_square_cost_le_variable {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) {x : ℝ}
-    (hx : 1 ≤ x) : Analysis.gammaSquareCombinedCost p x ≤ 2 * gammaVariableSquareMass x := by
-  have he : 2 * Analysis.gammaPrimeOddEulerCost p ≤ (19 / 25 : ℝ) := by
+    (hx : 1 ≤ x) :
+    AnalyticNumberTheory.Gamma.gammaSquareCombinedCost p x ≤ 2 * gammaVariableSquareMass x := by
+  have he : 2 * AnalyticNumberTheory.Gamma.gammaPrimeOddEulerCost p ≤ (19 / 25 : ℝ) := by
     by_cases hlarge : 11 ≤ p
     · exact
-        (Analysis.gamma_large_prime_odd_cost_le (by exact_mod_cast hlarge)).trans (by norm_num only)
+        (AnalyticNumberTheory.Gamma.gamma_large_prime_odd_cost_le (by exact_mod_cast hlarge)).trans
+          (by norm_num only)
     · have hfinite : ∀ q ∈ Finset.range 11, q.Prime → 3 ≤ q → q ∈ ([3, 5, 7] : List ℕ) := by
         decide +kernel
       exact
-        Analysis.gamma_small_prime_odd_cost_le
+        AnalyticNumberTheory.Gamma.gamma_small_prime_odd_cost_le
           (hfinite p (Finset.mem_range.mpr (lt_of_not_ge hlarge)) hp hp3)
   have hr := gamma_odd_prime_log_ramp_le_variable hp3 hx
   have hc :=
-    Analysis.gamma_square_combined_cost_le_log (lt_of_lt_of_le (by norm_num only : (1 : ℕ) < 3) hp3)
-      hx
+    AnalyticNumberTheory.Gamma.gamma_square_combined_cost_le_log
+      (lt_of_lt_of_le (by norm_num only : (1 : ℕ) < 3) hp3) hx
   have hm : (19 / 25 + gammaVariableRampAllowance x) / 2 ≤ gammaVariableSquareMass x :=
     le_max_right _ _
   linarith only [he, hr, hc, hm]
@@ -93,10 +95,10 @@ times their logarithmic weight. Role: supply both conductor absorptions. -/
 theorem gamma_actual_square_sum_le_variable {n f : ℕ} (hn : Odd n) (S : Finset ℕ)
     (hS : S ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f) (hχ : ∀ p ∈ S, χ p = -1)
     (K : ℕ → Finset ℕ) {x : ℝ} (hx : 1 ≤ x) :
-    (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+    (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       (∑ p ∈ S, Real.log p) * (2 * gammaVariableSquareMass x) := by
   have hpoint :
-    (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+    (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       ∑ p ∈ S, Real.log p * (2 * gammaVariableSquareMass x) := by
     apply Finset.sum_le_sum
     intro p hp
@@ -119,7 +121,7 @@ theorem gamma_actual_square_absorbed_variable {n d t f : ℕ} (hn : n = d * t ^ 
     (hS : S ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f) (hχ : ∀ p ∈ S, χ p = -1)
     (K : ℕ → Finset ℕ) {x : ℝ} (hx : 1 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log f +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       gammaVariableSquareMass x * Real.log (4 * (n : ℝ)) := by
   have hs := gamma_actual_square_sum_le_variable hodd S hS χ hχ K hx
   have hg :=
@@ -141,7 +143,7 @@ theorem gamma_actual_odd_square_absorbed_variable {n t f : ℕ} (hn : n = f * t 
     (hf : 0 < f) (ht : 0 < t) (S : Finset ℕ) (hS : S ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f)
     (hχ : ∀ p ∈ S, χ p = -1) (K : ℕ → Finset ℕ) {x : ℝ} (hx : 1 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log f +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       gammaVariableSquareMass x * Real.log n := by
   have hs := gamma_actual_square_sum_le_variable hodd S hS χ hχ K hx
   have hg :=
@@ -187,13 +189,14 @@ Claim: after subtracting the kernel mass times log four, the actual cost is
 at most 3/10 plus the ramp allowance. Role: support odd-conductor absorption. -/
 theorem gamma_actual_dyadic_minus_one_cost_variable {f : ℕ} (χ : DirichletCharacter ℂ f)
     (hχ : χ 2 = -1) (K : Finset ℕ) {x : ℝ} (hx : 1 ≤ x) :
-    Analysis.gammaActualPrimeLocalCost χ 2 K x - (11783423 / 25000000 : ℝ) * Real.log 4 ≤
+    AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K x -
+        (11783423 / 25000000 : ℝ) * Real.log 4 ≤
       3 / 10 + gammaVariableRampAllowance x := by
-  have he := Analysis.gamma_neg_one_prime_correction_le_cost χ Nat.prime_two hχ K
+  have he := AnalyticNumberTheory.Gamma.gamma_neg_one_prime_correction_le_cost χ Nat.prime_two hχ K
   have hr := gamma_dyadic_minus_one_ramp_le_variable hx
   have hc := gamma_dyadic_weighted_euler_bounds.2
   norm_num only [Nat.cast_ofNat] at he
-  dsimp only [Analysis.gammaActualPrimeLocalCost]
+  dsimp only [AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost]
   rw [show χ ((2 : ℕ) : ZMod f) = -1 by simpa only [Nat.cast_ofNat] using hχ]
   norm_num only [Nat.cast_ofNat]
   linarith only [he, hr, hc]
@@ -234,12 +237,13 @@ Proof: add the certified Euler bound to the ramp error.
 Role: supply the even-conductor branch at arbitrary scales. -/
 theorem gamma_actual_dyadic_zero_cost_variable {f : ℕ} (χ : DirichletCharacter ℂ f) (hχ : χ 2 = 0)
     (K : Finset ℕ) {x : ℝ} (hx : 1 ≤ x) :
-    Analysis.gammaActualPrimeLocalCost χ 2 K x ≤ gammaVariableDyadicAllowance x := by
-  have he := Analysis.sum_gammaMangoldt_primePowers_le_cost Nat.prime_two K
+    AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K x ≤
+      gammaVariableDyadicAllowance x := by
+  have he := AnalyticNumberTheory.Gamma.sum_gammaMangoldt_primePowers_le_cost Nat.prime_two K
   have hr := gamma_dyadic_zero_ramp_le_variable hx
   have hc := gamma_dyadic_weighted_euler_bounds.1
   norm_num only [Nat.cast_ofNat] at he
-  dsimp only [Analysis.gammaActualPrimeLocalCost, gammaVariableDyadicAllowance]
+  dsimp only [AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost, gammaVariableDyadicAllowance]
   simp only [Nat.cast_ofNat, map_pow, hχ, zero_pow (Nat.succ_ne_zero _), Complex.zero_re, sub_zero,
     one_mul]
   linarith only [he, hr, hc]

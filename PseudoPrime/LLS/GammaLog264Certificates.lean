@@ -18,12 +18,12 @@ namespace PseudoPrime.LLS
 /-- Input: endpoints and rational cell allowances.
 Definition: reuse the nearly-unit scale with left-error cap 17/125.
 Output: prefix-aware certificate data. Role: cover the interval from 264 to 265. -/
-def gammaLog264Cell (a b C D R P ellX ellE : ℚ) : GammaScaledCellCertificate :=
+def gammaLog264Cell (a b C D R P ellX ellE : ℚ) : ScaledGammaCell :=
   { gammaNearUnitCertificateData a b C D R P ellX ellE 480 15 with leftError := 17 / 125 }
 
 /-- Input: one of three indices. Definition: adjacent cells covering [264,265].
 Output: compact rational data. Role: avoid enumerating the arithmetic input n. -/
-def gammaLog264Certificate (i : Fin 3) : GammaScaledCellCertificate :=
+def gammaLog264Certificate (i : Fin 3) : ScaledGammaCell :=
   match i.val with
   | 0 =>
     gammaLog264Cell 264 (1057 / 4) (3767 / 1000) (5734 / 1000) (2890 / 1000) (396 / 1000)

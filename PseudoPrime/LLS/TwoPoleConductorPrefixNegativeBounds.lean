@@ -130,7 +130,7 @@ theorem exists_prime_negOne_conductorPrefixLog_GRH {q A : ℕ} [NeZero q] (χ : 
   have hd := conductorPrefixNegativeLogRoot_data hL
   have hx : 25 ≤ r ^ 2 := by nlinarith only [hd.1, sq_nonneg (r - 5)]
   have hc :=
-    AnalyticNumberTheory.DirichletLFunction.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
+    AnalyticNumberTheory.DirichletL.twoPoleGamma_le_112_25_of_even χ.primitiveCharacter
       ((NumberTheory.primitiveCharacter_even_iff χ).mpr heven)
   have hn :=
     conductorPrefixNegative_numerator_dominates_cost (Nat.pos_of_ne_zero (NeZero.ne q)) hqA hL

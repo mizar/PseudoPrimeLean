@@ -72,7 +72,7 @@ theorem gammaCharacterSum_re_le_conductor_free_uniform {q : ℕ} [NeZero q] (hq 
       (show Real.log q ≤ Real.log q + 2 by linarith only)
   have hu :=
     gammaCharacterSum_re_le_conductor_free_prefix hq χ hne hGRH hx 32
-      Analysis.gammaResolvent_thirtyTwo_error_lt
+      AnalyticNumberTheory.Gamma.gammaResolvent_thirtyTwo_error_lt
   have hmq := Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne q)) χ.conductor_dvd_level
   have hf : (0 : ℝ) < χ.conductor := by exact_mod_cast Nat.pos_of_ne_zero χ.conductor_ne_zero
   have hmqR : (χ.conductor : ℝ) ≤ q := by exact_mod_cast hmq

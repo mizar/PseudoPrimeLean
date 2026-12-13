@@ -26,11 +26,10 @@ theorem coprime_level_prime_mem_quotientFactors {q p : ℕ} [NeZero q] (χ : Dir
     p ∈ (q / χ.conductor).primeFactors := by
   have hprime := Nat.prime_of_mem_primeFactors hp
   have hd := (Nat.mem_primeFactors.mp hp).2.1
-  rw [← AnalyticNumberTheory.DirichletLFunction.conductor_mul_quotient χ] at hd
+  rw [← AnalyticNumberTheory.DirichletL.conductor_mul_quotient χ] at hd
   have hquot := (hprime.dvd_mul.mp hd).resolve_left (hprime.coprime_iff_not_dvd.mp hc)
   exact
-    Nat.mem_primeFactors.mpr
-      ⟨hprime, hquot, (AnalyticNumberTheory.DirichletLFunction.quotient_pos χ).ne'⟩
+    Nat.mem_primeFactors.mpr ⟨hprime, hquot, (AnalyticNumberTheory.DirichletL.quotient_pos χ).ne'⟩
 
 /-- For a character of nonzero level, the sum of logarithms of level primes coprime to the
 conductor is at most the logarithm of the conductor quotient. Include these primes among the
@@ -50,7 +49,7 @@ theorem sum_log_unramified_level_primes_le_log_quotient {q : ℕ} [NeZero q]
           (fun p hp _ ↦
             Real.log_nonneg (Nat.one_le_cast.mpr (Nat.prime_of_mem_primeFactors hp).one_le))).trans
       (AnalyticNumberTheory.Arithmetic.sum_log_primeFactors_le_log
-        (AnalyticNumberTheory.DirichletLFunction.quotient_pos χ).ne')
+        (AnalyticNumberTheory.DirichletL.quotient_pos χ).ne')
 
 /-- For nonnegative a and d, suppose each prime weight is at most a log p with the additional
 allowance d only at two. Then the sum over unramified level primes is at most a times the

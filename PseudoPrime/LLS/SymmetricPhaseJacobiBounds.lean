@@ -16,7 +16,7 @@ public import PseudoPrime.LLS.LogarithmicPhaseJacobiBounds
 
 namespace PseudoPrime.LLS
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Under GRH, actual odd-nonsquare Jacobi data and two symmetric logarithmic
 anchor bounds, absence of negative witnesses forces the ramp-minus-principal value
 below the old local budget with delta=5*d^2/4. Retain the original prime-power

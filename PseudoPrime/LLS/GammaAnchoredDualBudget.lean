@@ -29,7 +29,8 @@ theorem gammaSignedDual_le_anchorSupport {L x : ℝ} (hx : 1 ≤ x) :
     gamma_anchored_signed_excess_le_certificate (gammaRamifiedDualPrimeSet x)
       (fun p hp ↦ ⟨(Finset.mem_filter.mp hp).2, (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).1⟩)
       (a := 160) (B := 13 / 25) (θ := 5 / 4) (by norm_num only) hx
-      (fun p hp ha ↦ Analysis.gamma_euler_anchor160_reciprocal hp ha) (gamma_anchor160_cutoff_le hx)
+      (fun p hp ha ↦ AnalyticNumberTheory.Gamma.gamma_euler_anchor160_reciprocal hp ha)
+      (gamma_anchor160_cutoff_le hx)
   rw [gamma_ramified_theta_parameter_five_fourths] at h
   exact add_le_add le_rfl h
 

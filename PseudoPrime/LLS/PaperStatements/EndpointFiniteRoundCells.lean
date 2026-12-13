@@ -26,7 +26,7 @@ inductive FiniteRoundCell
 namespace FiniteRoundCell
 
 /-- The new finite principal profile associated to the cell. -/
-def profile : FiniteRoundCell → Analysis.FinitePrimeProfile
+def profile : FiniteRoundCell → FinitePrimeProfile
   | .p61 => .p61
   | .p67 => .p67
   | .p71 => .p71
@@ -73,8 +73,8 @@ theorem finiteRound_log_bounds (c : FiniteRoundCell) :
 theorem finiteRound_radius_bounds (c : FiniteRoundCell) :
     (8 : ℝ) < c.radius ∧ (c.profile.nextPrime : ℝ) < (c.radius : ℝ) ^ 2 := by
   cases c <;>
-    norm_num only [FiniteRoundCell.radius, FiniteRoundCell.profile,
-      Analysis.FinitePrimeProfile.nextPrime, Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat, and_self]
+    norm_num only [FiniteRoundCell.radius, FiniteRoundCell.profile, FinitePrimeProfile.nextPrime,
+      Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat, and_self]
 
 /-- At the test radii, the current gap quadratic increases in its nonnegative log argument. -/
 theorem finiteRound_coefficients (c : FiniteRoundCell) :

@@ -26,11 +26,10 @@ theorem gamma_primitive_sum_re_le_twoPole_signed {q m : ℕ} [NeZero m] (hq : 20
     (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {x : ℝ} (hx : 2 ≤ x) (A B : Finset ℕ) :
     (∑' n : ℕ, gammaMellinKernel.summand χ x n).re ≤
       Real.log m / 2 + 419 / 50 -
-          (∑ n ∈ A, AnalyticNumberTheory.DirichletLFunction.realPairedEulerTerm χ (5 / 4) n) -
+          (∑ n ∈ A, AnalyticNumberTheory.DirichletL.realPairedEulerTerm χ (5 / 4) n) -
           (3 / 4 : ℝ) *
             (∑ n ∈ B,
-              Real.log n *
-                AnalyticNumberTheory.DirichletLFunction.realPairedEulerTerm χ (11 / 4) n) +
+              Real.log n * AnalyticNumberTheory.DirichletL.realPairedEulerTerm χ (11 / 4) n) +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by
   have hz :=

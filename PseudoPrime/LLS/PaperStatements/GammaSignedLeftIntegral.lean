@@ -131,7 +131,7 @@ theorem integrable_gammaSignedLeftIntegrand {q : ℕ} [NeZero q] {χ : Dirichlet
     h.congr
       (Filter.Eventually.of_forall (fun t ↦ (gammaSignedLeftIntegrand_eq_original χ x t).symm))
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- Reflect the completed derivative before taking norms: the actual left integrand
 equals the conductor coefficient plus the inverse character's right-line derivative,
 times the common Gamma weight. This identity holds at every real height. -/
@@ -165,7 +165,7 @@ theorem integrable_gammaSignedLeftRemainder {q : ℕ} [NeZero q] {χ : Dirichlet
     (integrable_gammaSignedLeftIntegrand hp hne hinv hx).sub
       ((integrable_gammaSignedLeftWeight hx).const_mul (Complex.log (q : ℂ)))
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- After subtracting the exact conductor component, the pointwise envelope uses
 constant twenty-eight and no log q. Reflect before taking norms, then combine the
 two certified Gamma moment envelopes. -/

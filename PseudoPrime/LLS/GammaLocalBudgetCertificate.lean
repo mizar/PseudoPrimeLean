@@ -30,17 +30,19 @@ structure GammaLocalBudgetCertificate (x δ : ℝ) : Prop where
         3 ≤ p →
         ∀ K : Finset ℕ,
           χ p = -1 →
-            Analysis.gammaActualPrimeLocalCost χ p K x ≤
+            AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p K x ≤
               Real.log p * (2 * (11783423 / 25000000 : ℝ))
   /-- Every minus-one dyadic prefix fits the reserved log-four budget plus delta. -/
   dyadic_minus_cost :
     ∀ {f : ℕ} (χ : DirichletCharacter ℂ f) (K : Finset ℕ),
       χ 2 = -1 →
-        Analysis.gammaActualPrimeLocalCost χ 2 K x - (11783423 / 25000000 : ℝ) * Real.log 4 ≤ δ
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K x -
+            (11783423 / 25000000 : ℝ) * Real.log 4 ≤
+          δ
   /-- Every zero-valued dyadic prefix fits delta. -/
   dyadic_zero_cost :
     ∀ {f : ℕ} (χ : DirichletCharacter ℂ f) (K : Finset ℕ),
-      χ 2 = 0 → Analysis.gammaActualPrimeLocalCost χ 2 K x ≤ δ
+      χ 2 = 0 → AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K x ≤ δ
 
 /-- Input: an odd input, selected minus-one prime factors and a local certificate.
 Claim: their actual local losses are bounded by twice the conductor coefficient times log weight.
@@ -48,10 +50,10 @@ Proof: sum the certified pointwise comparisons. Role: avoid a fixed analytic sca
 theorem gamma_actual_square_sum_of_local_certificate {n f : ℕ} (hn : Odd n) (S : Finset ℕ)
     (hS : S ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f) (hχ : ∀ p ∈ S, χ p = -1)
     (K : ℕ → Finset ℕ) {x δ : ℝ} (cert : GammaLocalBudgetCertificate x δ) :
-    (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+    (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       (∑ p ∈ S, Real.log p) * (2 * (11783423 / 25000000 : ℝ)) := by
   have hpoint :
-    (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+    (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       ∑ p ∈ S, Real.log p * (2 * (11783423 / 25000000 : ℝ)) := by
     apply Finset.sum_le_sum
     intro p hp
@@ -69,7 +71,7 @@ theorem gamma_actual_odd_square_of_local_certificate {n t f : ℕ} (hn : n = f *
     (hf : 0 < f) (ht : 0 < t) (S : Finset ℕ) (hS : S ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f)
     (hχ : ∀ p ∈ S, χ p = -1) (K : ℕ → Finset ℕ) {x δ : ℝ} (cert : GammaLocalBudgetCertificate x δ) :
     (11783423 / 25000000 : ℝ) * Real.log f +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       (11783423 / 25000000 : ℝ) * Real.log n := by
   have hs := gamma_actual_square_sum_of_local_certificate hodd S hS χ hχ K cert
   have hg :=
@@ -89,7 +91,7 @@ theorem gamma_actual_square_of_local_certificate {n d t f : ℕ} (hn : n = d * t
     (hS : S ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f) (hχ : ∀ p ∈ S, χ p = -1)
     (K : ℕ → Finset ℕ) {x δ : ℝ} (cert : GammaLocalBudgetCertificate x δ) :
     (11783423 / 25000000 : ℝ) * Real.log f +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) := by
   have hs := gamma_actual_square_sum_of_local_certificate hodd S hS χ hχ K cert
   have hg :=
@@ -106,7 +108,9 @@ Proof: use nonpositivity in the one branch and the certificate otherwise.
 Role: combine dyadic losses without introducing an artificial scale threshold. -/
 theorem gamma_dyadic_adjusted_of_local_certificate {f : ℕ} (χ : DirichletCharacter ℂ f)
     (K : Finset ℕ) {x δ : ℝ} (cert : GammaLocalBudgetCertificate x δ) (hχ2 : χ 2 = 1 ∨ χ 2 = -1) :
-    Analysis.gammaActualPrimeLocalCost χ 2 K x - (11783423 / 25000000 : ℝ) * Real.log 4 ≤ δ := by
+    AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K x -
+        (11783423 / 25000000 : ℝ) * Real.log 4 ≤
+      δ := by
   rcases hχ2 with h2 | h2
   · have hc :=
       gamma_actual_one_prime_cost_nonpos χ Nat.prime_two (by simpa only [Nat.cast_ofNat] using h2) K
@@ -125,8 +129,8 @@ theorem gamma_odd_square_dyadic_of_local_certificate {n t f : ℕ} (hn : n = f *
     (hχ : ∀ p ∈ S, χ p = -1) (hχ2 : χ 2 = 1 ∨ χ 2 = -1) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x δ : ℝ}
     (cert : GammaLocalBudgetCertificate x δ) :
     (11783423 / 25000000 : ℝ) * Real.log f +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) +
-        Analysis.gammaActualPrimeLocalCost χ 2 K2 x ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K2 x ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + δ := by
   have hs := gamma_actual_odd_square_of_local_certificate hn hodd hf ht S hS χ hχ K cert
   have hd := gamma_dyadic_adjusted_of_local_certificate χ K2 cert hχ2
@@ -143,8 +147,8 @@ theorem gamma_actual_square_dyadic_of_local_certificate {n d t f : ℕ} (hn : n 
     (hχ2 : χ 2 = 0) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x δ : ℝ}
     (cert : GammaLocalBudgetCertificate x δ) :
     (11783423 / 25000000 : ℝ) * Real.log f +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) +
-        Analysis.gammaActualPrimeLocalCost χ 2 K2 x ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K2 x ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + δ := by
   have hs := gamma_actual_square_of_local_certificate hn hodd hd ht hf hdf hfd S hS χ hχ K cert
   have ht := cert.dyadic_zero_cost χ K2 hχ2

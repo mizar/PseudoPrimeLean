@@ -24,8 +24,8 @@ theorem gamma_jacobi_square_dyadic_of_local_certificate {n : ℕ} {hn : Odd n} {
     (hS : S ⊆ n.primeFactors) (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ)
     (K2 : Finset ℕ) {x δ : ℝ} (cert : GammaLocalBudgetCertificate x δ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2 x ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2 x ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + δ := by
   have hd := gamma_jacobi_modulus_squarefree_data bridge
   have hf : 0 < (NumberTheory.complexQuadraticCharacter n hn).conductor :=
@@ -55,9 +55,9 @@ theorem gamma_jacobi_joint_local_of_certificate {n : ℕ} {hn : Odd n} {hns : ¬
     (hRχ : ∀ p ∈ R, bridge.character p = 0) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x δ : ℝ}
     (cert : GammaLocalBudgetCertificate x δ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2 x +
-        (∑ p ∈ R, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2 x +
+        (∑ p ∈ R, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + δ +
         gammaRamifiedDualParameter x * Real.log n +
         ∑ p ∈ gammaRamifiedDualPrimeSet x,
@@ -76,7 +76,7 @@ theorem gamma_jacobi_all_local_of_certificate {n : ℕ} {hn : Odd n} {hns : ¬Is
     (cert : GammaLocalBudgetCertificate x δ) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
         (∑ p ∈ (4 * n).primeFactors,
-          Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + δ +
         gammaRamifiedDualParameter x * Real.log n +
         ∑ p ∈ gammaRamifiedDualPrimeSet x,
@@ -92,9 +92,11 @@ theorem gamma_jacobi_all_local_of_certificate {n : ℕ} {hn : Odd n} {hns : ¬Is
     gamma_actual_quadratic_local_sum_le_classified hn bridge.character bridge.character_quadratic K
       (zero_lt_one.trans_le cert.scale_ge_one)
   change
-    (∑ p ∈ n.primeFactors, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
-      (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) +
-        ∑ p ∈ R, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x at hc
+    (∑ p ∈ n.primeFactors,
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
+      (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
+        ∑ p ∈ R,
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x at hc
   rw [gamma_ambient_four_factor_sum_eq hn]
   linarith only [hj, hc]
 
@@ -107,7 +109,7 @@ theorem gamma_joint_prefix_le_of_local_certificate {n : ℕ} (hn : Odd n) (hns :
     gammaJointPrefixLocalBudget (NumberTheory.complexQuadraticCharacter n hn) b x ≤
       gammaFactorFreeJointBudget L b x + δ - 3 / 4 := by
   obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData hn.pos hn hns
-  let K := AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b
+  let K := AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b
   have hl := gamma_jacobi_all_local_of_certificate bridge K cert
   have he : bridge.character = (NumberTheory.complexQuadraticCharacter n hn).primitiveCharacter :=
     bridge.character_eq

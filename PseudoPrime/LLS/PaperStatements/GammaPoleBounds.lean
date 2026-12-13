@@ -30,8 +30,8 @@ theorem gamma_poleResidue_norm {m : ℕ} [NeZero m] {χ : DirichletCharacter ℂ
       ‖logDeriv χ.completedLFunction 0‖ / Real.sqrt x := by
   have he : (-1 / 2 : ℂ) + 1 / 2 = 0 := by ring
   simp only [MellinKernel.weightedResidue, ite_true]
-  rw [AnalyticNumberTheory.DirichletLFunction.logDeriv_shifted_completed hne, he, norm_mul,
-    norm_neg, norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hx]
+  rw [AnalyticNumberTheory.DirichletL.logDeriv_shifted_completed hne, he, norm_mul, norm_neg,
+    norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hx]
   have hr : gammaMellinKernel.regularized (-1 / 2) = 1 := by
     change Complex.Gamma (-1 / 2 + 1 / 2 + 1) = 1
     rw [show (-1 / 2 : ℂ) + 1 / 2 + 1 = 1 by ring, Complex.Gamma_one]

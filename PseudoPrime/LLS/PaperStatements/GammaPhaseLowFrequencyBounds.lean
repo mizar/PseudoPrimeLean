@@ -32,7 +32,7 @@ theorem gammaSum_phase64_Euler256_low_GRH {q m : ℕ} [NeZero m] (hq : 20000 ≤
               (1 / 25000 : ℝ) ≤
             Analysis.finiteSignedResolvent Analysis.phaseResolvent64Coefficients t) :
     (∑' k : ℕ, gammaMellinKernel.summand χ x k).re ≤
-      AnalyticNumberTheory.DirichletLFunction.finiteSignedPrefixBudget χ
+      AnalyticNumberTheory.DirichletL.finiteSignedPrefixBudget χ
           Analysis.phaseResolvent64Coefficients B +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by

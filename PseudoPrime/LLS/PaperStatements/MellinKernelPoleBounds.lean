@@ -73,7 +73,7 @@ end PseudoPrime.LLS.PaperStatements
 
 namespace PseudoPrime.LLS.PaperStatements.MellinKernel
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For a general kernel and primitive nonprincipal GRH data with modulus at least eight,
 the kernel-pole residue has norm at most C log q / sqrt x for scales at least one. The
 positive constant depends only on the kernel. Bound the completed endpoint norm by its xi
@@ -128,7 +128,7 @@ theorem exists_completedResidue_log_sqrt_GRH (K : MellinKernel) :
         (div_nonneg hlog (Real.sqrt_nonneg x))
     _ = _ := by ring
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For a general kernel, primitive nonprincipal GRH data of conductor m between three
 and an ambient modulus q at least 20000 have kernel-pole residue norm at most
 C log q / sqrt x for x at least one. The positive constant depends only on the kernel.

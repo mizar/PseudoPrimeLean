@@ -22,7 +22,7 @@ When both vertical lines are integrable, the rectangle boundaries converge to th
 
 namespace PseudoPrime.LLS.PaperStatements.MellinKernel
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- For primitive nonprincipal GRH data and a positive scale at least one, the completed
 weighted rectangle boundaries along good heights converge to the difference of vertical
 integrals. The horizontal interval lies in the kernel strip and the fixed completed strip;
@@ -48,14 +48,14 @@ theorem tendsto_completed_boundaryIntegral (K : MellinKernel) {q : ℕ} [NeZero 
     let F := fun s : ℂ => -logDeriv χ.completedLFunction (s + 1 / 2) * (K.function s * (x : ℂ) ^ s)
     Filter.Tendsto
       (fun n =>
-        AnalyticNumberTheory.RectangleGeometry.rectangleBoundaryIntegral F
-          ((a : ℂ) - T n * Complex.I) ((b : ℂ) + T n * Complex.I))
+        AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral F ((a : ℂ) - T n * Complex.I)
+          ((b : ℂ) + T n * Complex.I))
       Filter.atTop
       (nhds
         (Complex.I *
           ((∫ t : ℝ, F ((b : ℂ) + t * Complex.I)) - (∫ t : ℝ, F ((a : ℂ) + t * Complex.I))))) := by
   apply
-    AnalyticNumberTheory.RectangleGeometry.tendsto_boundaryIntegral _
+    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral _
       (tendsto_horizontalHeightSeq_GRH hq hGRH hp hne hinv)
   · have h :=
       (tendsto_completed_horizontalIntegral K hq hGRH hp hne hinv hab ha hb ha' hb' hx (-1)
@@ -69,7 +69,7 @@ theorem tendsto_completed_boundaryIntegral (K : MellinKernel) {q : ℕ} [NeZero 
   · exact hleft
   · exact hright
 
-open AnalyticNumberTheory.DirichletLFunction in
+open AnalyticNumberTheory.DirichletL in
 /-- Under primitive nonprincipal GRH data and a positive scale at least one, the weighted
 finite residue sum along good heights converges to the difference of vertical integrals
 multiplied by `i`. Choose ordered lines in the kernel strip, with the left line between

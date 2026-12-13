@@ -69,7 +69,7 @@ theorem gamma_joint_prefix_le_small_signed_support {n : ℕ} (hn : Odd n) (hns :
               ∑ p ∈ gammaSignedSupportPrimeSet x,
                 Real.log p *
                   max (gammaRamifiedSignedCombinedCost p x - gammaRamifiedDualParameter x) 0) -
-          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         7 / 60 := by
   have h := gammaJointPrefix_factorFree_smallScale (b := b) hn hns hlog hx
   rw [gammaFactorFreeJointBudget,

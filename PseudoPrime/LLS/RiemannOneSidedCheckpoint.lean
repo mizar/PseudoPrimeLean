@@ -119,7 +119,8 @@ theorem boundary50000_refined (hRH : RiemannHypothesis) :
 Proof: transport the refined boundary checkpoint and use nonnegative prefix monotonicity.
 Role: improve the old prefix constant by 7/500 at every later cutoff. -/
 theorem gamma_prefix50000_lower_asymmetric (hRH : RiemannHypothesis) {b : ℝ} (hb : 50000 ≤ b) :
-    (28493 / 5000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (28493 / 5000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have hp :=
     gamma_prefix_lower_of_checkpoint (U := 3293 / 500) hRH (le_refl (50000 : ℝ)) hb
       (by

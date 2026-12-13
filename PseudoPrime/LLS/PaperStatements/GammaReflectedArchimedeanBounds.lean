@@ -16,7 +16,7 @@ public import PseudoPrime.LLS.PaperStatements.TwoPoleConstantBounds
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open PseudoPrime.AnalyticNumberTheory.DirichletLFunction in
+open PseudoPrime.AnalyticNumberTheory.DirichletL in
 /-- For nonprincipal positive-level data, completed minus ordinary logarithmic
 derivatives on the reflected line have norm at most 11+abs t. Identify the difference
 with the gamma-factor derivative and use its certified bound. This removes the
@@ -159,14 +159,13 @@ theorem gammaPrimitiveSum_re_le_twoPole_reflected_split {q m : ℕ} [NeZero m] (
     (hm : 3 ≤ m) (hmq : m ≤ q) {χ : DirichletCharacter ℂ m}
     (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive)
     (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {x : ℝ} (hx : 2 ≤ x) {C : ℝ}
-    (hC : AnalyticNumberTheory.DirichletLFunction.twoPoleGammaConstant χ ≤ C) (A B : Finset ℕ) :
+    (hC : AnalyticNumberTheory.DirichletL.twoPoleGammaConstant χ ≤ C) (A B : Finset ℕ) :
     (∑' n : ℕ, gammaMellinKernel.summand χ x n).re ≤
       Real.log m / 2 + C -
-          (∑ n ∈ A, AnalyticNumberTheory.DirichletLFunction.realPairedEulerTerm χ (5 / 4) n) -
+          (∑ n ∈ A, AnalyticNumberTheory.DirichletL.realPairedEulerTerm χ (5 / 4) n) -
           (3 / 4 : ℝ) *
             (∑ n ∈ B,
-              Real.log n *
-                AnalyticNumberTheory.DirichletLFunction.realPairedEulerTerm χ (11 / 4) n) +
+              Real.log n * AnalyticNumberTheory.DirichletL.realPairedEulerTerm χ (11 / 4) n) +
         ((7 / 6 : ℝ) * Real.log q + 4) / Real.sqrt x +
         Analysis.gammaNegativeConductorTerm (Real.log m) x +
         (35 / 2 : ℝ) * x ^ (-9 / 16 : ℝ) +

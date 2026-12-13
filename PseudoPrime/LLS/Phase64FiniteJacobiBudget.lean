@@ -46,7 +46,7 @@ theorem phase64_ramified_budget_le_finite {n : ℕ} {hn : Odd n} {hns : ¬IsSqua
     phase64_actual_ramified_cost_le_finite_dual hn
       (n.primeFactors.filter (fun p : ℕ ↦ bridge.character p = 0)) (Finset.filter_subset _ _)
       bridge.character (fun p hp ↦ (Finset.mem_filter.mp hp).2)
-      (AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b) hlo hhi
+      (AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b) hlo hhi
   have he : bridge.character.gammaFactor = Complex.Gammaℝ :=
     funext (fun z ↦ bridge.character_even.gammaFactor_def z)
   dsimp only [phase64RamifiedJacobiBudget, phase64FiniteJacobiBudget]

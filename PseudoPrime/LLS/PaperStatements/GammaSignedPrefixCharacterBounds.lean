@@ -35,8 +35,8 @@ weight minus twice its finite prefix. The theorem below supplies the character
 triviality assumptions needed to remove the prefix correction. -/
 noncomputable def gammaSignedPrefixBudget (q : ℕ) (b : ℝ) : ℝ :=
   (11783423 / 25000000 : ℝ) * Real.log q + gammaSignedParityUpper +
-      (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-    2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+      (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+    2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
 
 /-- Every Dirichlet Gamma factor is one of the two parity functions,
 so its signed resolvent contribution is at most their exact maximum.
@@ -71,11 +71,13 @@ each remaining index is a prime power, whose character value is one.
 This removes all prefix losses without dropping the signed common weight. -/
 theorem gamma_character_prefix_loss_eq_zero_of_prime_one {q : ℕ} (χ : DirichletCharacter ℂ q)
     {b : ℝ} (hb : 0 ≤ b) (hsmall : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ b → χ p = 1) :
-    (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, (1 - (χ k).re) * Analysis.gammaResolventMangoldtWeight k) = 0 := by
+    (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊,
+        (1 - (χ k).re) * AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) =
+      0 := by
   apply Finset.sum_eq_zero
   intro k hk
   by_cases hΛ : ArithmeticFunction.vonMangoldt k = 0
-  · simp only [Analysis.gammaResolventMangoldtWeight, hΛ, zero_mul, mul_zero]
+  · simp only [AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight, hΛ, zero_mul, mul_zero]
   · obtain ⟨p, r, hp, hr, rfl⟩ :=
       (isPrimePow_nat_iff (n := k)).mp (ArithmeticFunction.vonMangoldt_ne_zero_iff.mp hΛ)
     have hpb : (p : ℝ) ≤ b :=
@@ -95,8 +97,8 @@ theorem gammaCharacterSum_re_le_signed_prefix_gamma_cap {q Q : ℕ} [NeZero q] (
     let : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩;
     (∑' k : ℕ, gammaMellinKernel.summand χ.primitiveCharacter x k).re ≤
       (11783423 / 25000000 : ℝ) * Real.log q + A +
-            (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+            (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by
   let : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
@@ -105,7 +107,7 @@ theorem gammaCharacterSum_re_le_signed_prefix_gamma_cap {q Q : ℕ} [NeZero q] (
   have hp := DirichletCharacter.primitiveCharacter_isPrimitive χ
   have hnp := AnalyticNumberTheory.Arithmetic.primitiveCharacter_ne_one χ hne
   have hz :=
-    AnalyticNumberTheory.DirichletLFunction.gammaMass_le_signedPrefix_RH
+    AnalyticNumberTheory.DirichletL.gammaMass_le_signedPrefix_RH
       (le_trans (by norm_num only : (2 : ℕ) ≤ 3) hm) (hGRH _ χ.primitiveCharacter hp) hp hnp
       (inv_ne_one.mpr hnp) (Finset.Ioc 0 ⌊b⌋₊)
   have he :=
@@ -165,8 +167,8 @@ theorem gammaCharacterSum_re_le_even_signed_prime_prefix {q Q : ℕ} [NeZero q] 
     let : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩;
     (∑' k : ℕ, gammaMellinKernel.summand χ.primitiveCharacter x k).re ≤
       (11783423 / 25000000 : ℝ) * Real.log q + gammaSignedGammaCost Complex.Gammaℝ +
-            (∑' k : ℕ, Analysis.gammaResolventMangoldtWeight k) -
-          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k) +
+            (∑' k : ℕ, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) -
+          2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k) +
         ((7 / 6 : ℝ) * Real.log Q + 4) / Real.sqrt x +
         43 * x ^ (-9 / 16 : ℝ) := by
   have hp := (NumberTheory.primitiveCharacter_even_iff χ).mpr heven

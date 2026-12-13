@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.LLS.PaperStatements.EndpointFiniteProfiles
-public import PseudoPrime.Analysis.EndpointFiniteSums
+public import PseudoPrime.LLS.EndpointFiniteSums
 public import PseudoPrime.PrimeTestBounds.MillerRabin.EndpointLowPrime
 
 /-! # Actual Miller–Rabin prime witnesses from finite principal certificates -/
@@ -36,30 +36,30 @@ theorem exists_prime_of_finitePrincipal_gap {n : ℕ} (hn : 1 < n) (ho : Odd n) 
   exact ⟨p, hp, hb, fun h ↦ hv (hpass p h)⟩
 
 /-- No prime lies strictly between a finite profile cutoff and its next prime. -/
-theorem finitePrincipal_no_between (f : Analysis.FinitePrimeProfile) :
+theorem finitePrincipal_no_between (f : LLS.FinitePrimeProfile) :
     ∀ k ∈ Finset.Ioo f.bound f.nextPrime, ¬Nat.Prime k := by cases f <;> decide +kernel
 
 /-- A prime below a profile's next prime is at most its fixed cutoff. -/
-theorem finitePrincipal_round (f : Analysis.FinitePrimeProfile) {p : ℕ} (hp : p.Prime)
+theorem finitePrincipal_round (f : LLS.FinitePrimeProfile) {p : ℕ} (hp : p.Prime)
     (hq : p < f.nextPrime) : p ≤ f.bound := by
   by_contra hb
   exact finitePrincipal_no_between f p (Finset.mem_Ioo.mpr ⟨Nat.lt_of_not_ge hb, hq⟩) hp
 
 /-- Each of thirteen finite-principal profiles gives an actual rejecting prime through its cap. -/
-theorem exists_prime_finitePrincipal (f : Analysis.FinitePrimeProfile) {n : ℕ} (hn : 1 < n)
-    (ho : Odd n) (hc : ¬n.Prime) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+theorem exists_prime_finitePrincipal (f : LLS.FinitePrimeProfile) {n : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hc : ¬n.Prime) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hL : Real.log n ≤ f.logCap) :
     ∃ p : ℕ, p.Prime ∧ (p : ℝ) ≤ f.bound ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
   obtain ⟨p, hp, hb, hr⟩ :=
-    exists_prime_of_finitePrincipal_gap hn ho hc hGRH (Analysis.finitePrincipal_radius_bounds f).1
-      f.deltaR f.deltaS (Analysis.finitePrincipal_reciprocal f)
-      (Analysis.finitePrincipal_smoothed f) (LLS.PaperStatements.finitePrincipal_profile_gap f hL)
-  have hq : (p : ℝ) < f.nextPrime := hb.trans_lt (Analysis.finitePrincipal_radius_bounds f).2
+    exists_prime_of_finitePrincipal_gap hn ho hc hGRH (LLS.finitePrincipal_radius_bounds f).1
+      f.deltaR f.deltaS (LLS.finitePrincipal_reciprocal f) (LLS.finitePrincipal_smoothed f)
+      (LLS.PaperStatements.finitePrincipal_profile_gap f hL)
+  have hq : (p : ℝ) < f.nextPrime := hb.trans_lt (LLS.finitePrincipal_radius_bounds f).2
   exact ⟨p, hp, Nat.cast_le.mpr (finitePrincipal_round f hp (by exact_mod_cast hq)), hr⟩
 
 /-- The least rejecting prime also satisfies each of the thirteen strengthened fixed cutoffs. -/
-theorem exists_least_finitePrincipal (f : Analysis.FinitePrimeProfile) {n : ℕ} (hn : 1 < n)
-    (ho : Odd n) (hc : ¬n.Prime) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+theorem exists_least_finitePrincipal (f : LLS.FinitePrimeProfile) {n : ℕ} (hn : 1 < n) (ho : Odd n)
+    (hc : ¬n.Prime) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hL : Real.log n ≤ f.logCap) :
     ∃ p : ℕ,
       p.Prime ∧

@@ -291,11 +291,9 @@ theorem gaussianAverage_const_prefix50000_signed_GRH {q : ℕ} [NeZero q] (hq : 
 
 /-- Transfer the 1000 Gaussian prefix gain through the constant-principal
 annihilator average when the cutoff reaches 1000. -/
-theorem
-  gaussian_principal_sum_le_conductor_bound_of_noSmallPrimes_constant_principal_prefix1000_gain
-    {q : ℕ} [NeZero q] (hq : 20000 ≤ q) (H : Subgroup (ZMod q)ˣ)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {x X : ℝ} (hx : 4 ≤ x)
-    (hX : 1000 ≤ X) (hdiv : ∀ p : ℕ, p.Prime → p ∣ q → ⌊X⌋₊ < p)
+theorem gaussian_principal_le_of_prefix1000_gain {q : ℕ} [NeZero q] (hq : 20000 ≤ q)
+    (H : Subgroup (ZMod q)ˣ) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
+    {x X : ℝ} (hx : 4 ≤ x) (hX : 1000 ≤ X) (hdiv : ∀ p : ℕ, p.Prime → p ∣ q → ⌊X⌋₊ < p)
     (hsmall : ∀ p : ℕ, p.Prime → ¬p ∣ q → (p : ℝ) ≤ X → NumberTheory.residueInSubgroup q H p) :
     (H.index : ℝ) *
         ∑ n ∈ Finset.Icc 1 ⌊X⌋₊,

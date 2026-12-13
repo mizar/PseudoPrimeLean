@@ -21,7 +21,7 @@ estimate used in both conductor parity branches. -/
 theorem gamma_actual_odd_input_square_sum_le {n f : ℕ} (hn : Odd n) (S : Finset ℕ)
     (hS : S ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f) (hχ : ∀ p ∈ S, χ p = -1)
     (K : ℕ → Finset ℕ) {x : ℝ} (hx : 10000 ≤ x) :
-    (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+    (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       (∑ p ∈ S, Real.log p) * (2 * (11783423 / 25000000 : ℝ)) := by
   have hpoint :=
     Finset.sum_le_sum
@@ -40,7 +40,7 @@ theorem gamma_actual_odd_conductor_square_cost_absorbed {n f m : ℕ} (hn : n = 
     (χ : DirichletCharacter ℂ f) (hχ : ∀ p ∈ S, χ p = -1) (K : ℕ → Finset ℕ) {x : ℝ}
     (hx : 10000 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log f +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       (11783423 / 25000000 : ℝ) * Real.log n := by
   have hpoint := gamma_actual_odd_input_square_sum_le hodd S hS χ hχ K hx
   have hgap :=
@@ -59,7 +59,7 @@ theorem gamma_actual_square_cost_absorbed_by_gap {n d m f : ℕ} (hn : n = d * m
     (hS : S ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f) (hχ : ∀ p ∈ S, χ p = -1)
     (K : ℕ → Finset ℕ) {x : ℝ} (hx : 10000 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log f +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) := by
   have hpoint := gamma_actual_odd_input_square_sum_le hodd S hS χ hχ K hx
   have hgap :=
@@ -79,8 +79,8 @@ theorem gamma_actual_odd_conductor_square_dyadic_cost_le {n f m : ℕ} (hn : n =
     (χ : DirichletCharacter ℂ f) (hχ : ∀ p ∈ S, χ p = -1) (hχ2 : χ 2 = 1 ∨ χ 2 = -1)
     (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x : ℝ} (hx : 10000 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log f +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) +
-        Analysis.gammaActualPrimeLocalCost χ 2 K2 x ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K2 x ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (12 / 25 : ℝ) := by
   have hs := gamma_actual_odd_conductor_square_cost_absorbed hn hodd hf hm S hS χ hχ K hx
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (hn ▸ Nat.mul_pos hf (pow_pos hm 2)).ne'
@@ -104,14 +104,14 @@ theorem gamma_actual_even_square_dyadic_cost_le {n d m f : ℕ} (hn : n = d * m 
     (S : Finset ℕ) (hS : S ⊆ n.primeFactors) (χ : DirichletCharacter ℂ f) (hχ : ∀ p ∈ S, χ p = -1)
     (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {x : ℝ} (hx : 20000 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log f +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) x) +
-        Analysis.gammaActualPrimeLocalCost χ 2 K2 x ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p) x) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K2 x ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (3 / 4 : ℝ) := by
   have hs :=
     gamma_actual_square_cost_absorbed_by_gap hn hodd hd hm hf hdf hfd S hS χ hχ K
       (by linarith only [hx])
   have ht := gamma_even_modulus_actual_dyadic_cost_le χ heven K2 hx
-  change Analysis.gammaActualPrimeLocalCost χ 2 K2 x ≤ (3 / 4 : ℝ) at ht
+  change AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K2 x ≤ (3 / 4 : ℝ) at ht
   linarith only [hs, ht]
 
 /-- At the prescribed refined scale, the odd and even conductor branches
@@ -124,8 +124,10 @@ theorem gamma_refined_actual_square_dyadic_cost_le {n d m f : ℕ} (hn : n = d *
     (hS : S ⊆ n.primeFactors) (hχ : ∀ p ∈ S, χ p = -1) (K : ℕ → Finset ℕ) (K2 : Finset ℕ) {L : ℝ}
     (hL : 100 * Real.log 10 ≤ L) :
     (11783423 / 25000000 : ℝ) * Real.log f +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost χ p (K p) (Analysis.gammaRefinedScale L)) +
-        Analysis.gammaActualPrimeLocalCost χ 2 K2 (Analysis.gammaRefinedScale L) ≤
+        (∑ p ∈ S,
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ p (K p)
+            (Analysis.gammaRefinedScale L)) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost χ 2 K2 (Analysis.gammaRefinedScale L) ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + (3 / 4 : ℝ) := by
   have hx := Analysis.gamma_refined_scale_ge_twenty_thousand hL
   rcases hbranch with ⟨rfl, h2⟩ | he

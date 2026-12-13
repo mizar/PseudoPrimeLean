@@ -74,7 +74,7 @@ quadratic witness and finite-maximum interface without new finite tables. -/
 theorem gamma_retained_margin_gt_of_polynomial {L x b C D : ℝ} (hx : 1 ≤ x)
     (hcredit :
       C + (3 / 4 + D + 7 / 60) / 2 ≤
-        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+        ∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
     (hdual : gammaScaleSignedDualBudget L x ≤ D)
     (hpoly : GammaPairedPolynomialCondition (L + 7 / 5) x C) :
     7 / 60 < gammaSignedPrincipalFactorFreeSeparation L b x + 9 / 50 := by

@@ -92,16 +92,18 @@ theorem sharp_target_boundary (hRH : RiemannHypothesis) :
 is at least `4239 / 1000`. Transport the certified seed with the ordered
 error budget and use monotonicity. -/
 theorem gamma_prefix1000_sharp_strong (hRH : RiemannHypothesis) {b : ℝ} (hb : 1000 ≤ b) :
-    (4239 / 1000 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+    (4239 / 1000 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
   have h :=
     gamma_prefix_lower_from_seed100 (b := 1000) (E := 3 / 40) hRH (by norm_num only)
       (sharp_seed_boundary hRH) (sharp_target_boundary hRH) gammaEulerTailErrorBudget_le_seed100
   have hc :
     (4239 / 1000 : ℝ) ≤
-      ∑ m ∈ Finset.Ioc 0 ⌊(1000 : ℝ)⌋₊, Analysis.gammaResolventMangoldtWeight m := by
+      ∑ m ∈ Finset.Ioc 0 ⌊(1000 : ℝ)⌋₊,
+        AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m := by
     linarith only [h]
   have hm :=
-    Analysis.gamma_euler_prefix_lower_mono (c := 4239 / 1000) (Nat.floor_mono hb)
+    AnalyticNumberTheory.Gamma.gamma_euler_prefix_lower_mono (c := 4239 / 1000) (Nat.floor_mono hb)
       (by
         norm_num only [Rat.cast_div, Rat.cast_ofNat]
         simpa only [Nat.floor_ofNat] using hc)
@@ -110,7 +112,8 @@ theorem gamma_prefix1000_sharp_strong (hRH : RiemannHypothesis) {b : ℝ} (hb : 
 
 /-- The weaker prefix bound at cutoff 1000 follows from the strengthened estimate. -/
 theorem gamma_prefix1000_sharp (hRH : RiemannHypothesis) {b : ℝ} (hb : 1000 ≤ b) :
-    (423 / 100 : ℝ) ≤ ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight m :=
+    (423 / 100 : ℝ) ≤
+      ∑ m ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m :=
   (show (423 / 100 : ℝ) ≤ 4239 / 1000 by norm_num only).trans (gamma_prefix1000_sharp_strong hRH hb)
 
 end PseudoPrime.LLS

@@ -27,8 +27,8 @@ theorem gamma_jacobi_square_dyadic_cost_le_of_scale {n : ℕ} {hn : Odd n} {hns 
     (hS : S ⊆ n.primeFactors) (hχ : ∀ p ∈ S, bridge.character p = -1) (K : ℕ → Finset ℕ)
     (K2 : Finset ℕ) {x : ℝ} (hx : 20000 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
-        (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2 x ≤
+        (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2 x ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + 3 / 4 := by
   have hf : 0 < (NumberTheory.complexQuadraticCharacter n hn).conductor :=
     (gamma_jacobi_modulus_eq_discriminant bridge).symm ▸ bridge.discriminant_pos
@@ -56,8 +56,9 @@ theorem gamma_jacobi_all_local_cost_le_scale_dual {n : ℕ} {hn : Odd n} {hns : 
     (bridge : NumberTheory.JacobiCharacterArithmeticData n hn hns) (K : ℕ → Finset ℕ)
     (K2 : Finset ℕ) {x : ℝ} (hx : 20000 ≤ x) :
     (11783423 / 25000000 : ℝ) * Real.log (NumberTheory.complexQuadraticCharacter n hn).conductor +
-        (∑ p ∈ n.primeFactors, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) +
-        Analysis.gammaActualPrimeLocalCost bridge.character 2 K2 x ≤
+        (∑ p ∈ n.primeFactors,
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character 2 K2 x ≤
       (11783423 / 25000000 : ℝ) * Real.log (4 * (n : ℝ)) + 3 / 4 +
         gammaScaleSignedDualBudget (Real.log n) x := by
   let S := n.primeFactors.filter (fun p : ℕ ↦ bridge.character p = -1)
@@ -72,9 +73,11 @@ theorem gamma_jacobi_all_local_cost_le_scale_dual {n : ℕ} {hn : Odd n} {hns : 
     gamma_actual_quadratic_local_sum_le_classified hn bridge.character bridge.character_quadratic K
       (show (0 : ℝ) < x by linarith only [hx])
   change
-    (∑ p ∈ n.primeFactors, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
-      (∑ p ∈ S, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x) +
-        ∑ p ∈ R, Analysis.gammaActualPrimeLocalCost bridge.character p (K p) x at hc
+    (∑ p ∈ n.primeFactors,
+        AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) ≤
+      (∑ p ∈ S, AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x) +
+        ∑ p ∈ R,
+          AnalyticNumberTheory.Gamma.gammaActualPrimeLocalCost bridge.character p (K p) x at hc
   dsimp only [gammaScaleSignedDualBudget]
   linarith only [hs, hr, hc]
 
@@ -84,7 +87,7 @@ Output: a joint upper budget with no input character or factorization argument.
 Role: expose a purely scalar target for uniform negative-witness estimates. -/
 noncomputable def gammaFactorFreeJointBudget (L b x : ℝ) : ℝ :=
   (11783423 / 25000000 : ℝ) * (L + 7 / 5) + 3 / 4 + gammaScaleSignedDualBudget L x -
-    2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, Analysis.gammaResolventMangoldtWeight k)
+    2 * (∑ k ∈ Finset.Ioc 0 ⌊b⌋₊, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight k)
 
 /-- Input: odd nonsquare n, log n <= L and x >= 20000; b is arbitrary.
 Claim: the actual original-character joint budget is below the factor-independent budget.
@@ -95,7 +98,7 @@ theorem gamma_joint_prefix_le_factor_free_budget {n : ℕ} (hn : Odd n) (hns : �
     gammaJointPrefixLocalBudget (NumberTheory.complexQuadraticCharacter n hn) b x ≤
       gammaFactorFreeJointBudget L b x := by
   obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData hn.pos hn hns
-  let K := AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b
+  let K := AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b
   have hl := gamma_jacobi_all_local_cost_le_scale_dual bridge K (K 2) hx
   have he : bridge.character = (NumberTheory.complexQuadraticCharacter n hn).primitiveCharacter :=
     bridge.character_eq
@@ -160,7 +163,7 @@ theorem gammaJointPrefix_factorFree_smallScale {n : ℕ} (hn : Odd n) (hns : ¬I
     gammaJointPrefixLocalBudget (NumberTheory.complexQuadraticCharacter n hn) b x ≤
       gammaFactorFreeJointBudget L b x + 7 / 60 := by
   obtain ⟨bridge⟩ := NumberTheory.exists_jacobiCharacterArithmeticData hn.pos hn hns
-  let K := AnalyticNumberTheory.DirichletLFunction.gammaPrefixPowerIndices b
+  let K := AnalyticNumberTheory.DirichletL.gammaPrefixPowerIndices b
   have hl := gamma_jacobi_all_local_small_scale bridge K hx
   have he : bridge.character = (NumberTheory.complexQuadraticCharacter n hn).primitiveCharacter :=
     bridge.character_eq

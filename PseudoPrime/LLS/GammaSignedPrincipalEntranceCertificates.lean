@@ -19,7 +19,7 @@ namespace PseudoPrime.LLS
 [261,262] and [262,264], reusing the scale 101/250 and the adaptive local bounds.
 Output: a checked-cell candidate. Role: bridge the improved analytic entrance
 without storing individual input witnesses or prime-power evaluations. -/
-def gammaSignedPrincipalEntranceCertificate (i : Fin 3) : GammaScaledCellCertificate :=
+def gammaSignedPrincipalEntranceCertificate (i : Fin 3) : ScaledGammaCell :=
   match i.val with
   | 0 =>
     {
