@@ -22,14 +22,6 @@ importing application-specific contour machinery.
 
 namespace PseudoPrime.AnalyticNumberTheory.General
 
-/-- If `f` is analytic at `c`, its divided slope `dslope f c` is analytic at `c` as well.
-The value at `c` is the derivative, so the apparent singularity in `(f z - f c)/(z - c)` is
-removed. The proof shifts the local power series; this supports iterated pole regularization. -/
-theorem AnalyticAt.dslope {f : ℂ → ℂ} {c : ℂ} (hf : AnalyticAt ℂ f c) :
-    AnalyticAt ℂ (dslope f c) c := by
-  obtain ⟨p, hp⟩ := hf
-  exact ⟨p.fslope, hp.dslope_fslope⟩
-
 /-- For `R > 0`, if `g` is complex differentiable on the closed disk and
 `(z - c) * f z = g z` on its boundary, the circle integral of `f` is `2πi * g c`.
 Nonvanishing of `z - c` on the circle identifies the integrand with the Cauchy kernel.
@@ -142,15 +134,6 @@ theorem exists_radius_circleIntegral_deriv {f g : ℂ → ℂ} {c : ℂ} (hg : A
     intro hzc
     rw [hzc, Metric.mem_sphere, dist_self] at hz
     exact hr.ne' hz.symm
-
-/--
-If `h` is analytic at `c`, three successive divided slopes at `c` remain analytic there.
-Applying the divided-slope analyticity lemma three times constructs the analytic remainder
-used in the cubic Laurent square adapter.
--/
-theorem analyticAt_dslope_dslope_dslope {h : ℂ → ℂ} {c : ℂ} (hh : AnalyticAt ℂ h c) :
-    AnalyticAt ℂ (dslope (dslope (dslope h c) c) c) c := by
-  exact AnalyticAt.dslope (AnalyticAt.dslope (AnalyticAt.dslope hh))
 
 /--
 For any function `h` and `z ≠ c`, the third divided slope is the remainder after subtracting

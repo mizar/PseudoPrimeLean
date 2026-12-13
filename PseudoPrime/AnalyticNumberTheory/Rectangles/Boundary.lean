@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import Mathlib.Analysis.Calculus.DSlope
 public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import PseudoPrime.AnalyticNumberTheory.Rectangle.Basic
@@ -2420,7 +2421,7 @@ theorem exists_radius_integral_residue {f h : ℂ → ℂ} {c : ℂ} (hh : Analy
       z ∈ Rectangle.rectangleClosedBox (centeredSquareLower c r) (centeredSquareUpper c r) :=
       Complex.mem_reProdIm.mpr ⟨hre, him⟩
     rcases eq_or_ne z c with rfl | hne
-    · exact (General.AnalyticAt.dslope hh).continuousAt
+    · exact (hh.dslope z).continuousAt
     · exact (continuousAt_dslope_of_ne hne).mpr (hganalytic z (hsquareSubsetRg hz)).continuousAt
   have hgint :
     RectangleBoundaryIntegrable (dslope h c) (centeredSquareLower c r)
@@ -2475,7 +2476,7 @@ theorem exists_radius_integral_residue {f h : ℂ → ℂ} {c : ℂ} (hh : Analy
       (Rectangle.rectangleClosedBox (centeredSquareLower c r) (centeredSquareUpper c r)) := by
     intro z hz
     rcases eq_or_ne z c with rfl | hne
-    · exact (General.AnalyticAt.dslope hh).differentiableAt.differentiableWithinAt
+    · exact (hh.dslope z).differentiableAt.differentiableWithinAt
     · exact
         ((differentiableAt_dslope_of_ne hne).mpr
             (hganalytic z (hsquareSubsetRg hz)).differentiableAt).differentiableWithinAt
@@ -2562,7 +2563,7 @@ theorem exists_radius_integral_deriv {f h : ℂ → ℂ} {c : ℂ} (hh : Analyti
       z ∈ Rectangle.rectangleClosedBox (centeredSquareLower c r) (centeredSquareUpper c r) :=
       Complex.mem_reProdIm.mpr ⟨hre, him⟩
     rcases eq_or_ne z c with rfl | hne
-    · exact (General.AnalyticAt.dslope (General.AnalyticAt.dslope hh)).continuousAt
+    · exact ((hh.dslope z).dslope z).continuousAt
     · exact
         (continuousAt_dslope_of_ne hne).mpr
           (((differentiableAt_dslope_of_ne hne).mpr
@@ -2620,9 +2621,7 @@ theorem exists_radius_integral_deriv {f h : ℂ → ℂ} {c : ℂ} (hh : Analyti
       (Rectangle.rectangleClosedBox (centeredSquareLower c r) (centeredSquareUpper c r)) := by
     intro z hz
     rcases eq_or_ne z c with rfl | hne
-    · exact
-        (General.AnalyticAt.dslope
-            (General.AnalyticAt.dslope hh)).differentiableAt.differentiableWithinAt
+    · exact ((hh.dslope z).dslope z).differentiableAt.differentiableWithinAt
     · exact
         ((differentiableAt_dslope_of_ne hne).mpr
             ((differentiableAt_dslope_of_ne hne).mpr
@@ -2712,7 +2711,7 @@ theorem exists_radius_integral_cubic {f h : ℂ → ℂ} {c : ℂ} (hh : Analyti
       z ∈ Rectangle.rectangleClosedBox (centeredSquareLower c r) (centeredSquareUpper c r) :=
       Complex.mem_reProdIm.mpr ⟨hre, him⟩
     rcases eq_or_ne z c with rfl | hne
-    · exact (General.analyticAt_dslope_dslope_dslope hh).continuousAt
+    · exact (((hh.dslope z).dslope z).dslope z).continuousAt
     · exact
         (continuousAt_dslope_of_ne hne).mpr
           (((differentiableAt_dslope_of_ne hne).mpr
@@ -2771,7 +2770,7 @@ theorem exists_radius_integral_cubic {f h : ℂ → ℂ} {c : ℂ} (hh : Analyti
       (Rectangle.rectangleClosedBox (centeredSquareLower c r) (centeredSquareUpper c r)) := by
     intro z hz
     rcases eq_or_ne z c with rfl | hne
-    · exact (General.analyticAt_dslope_dslope_dslope hh).differentiableAt.differentiableWithinAt
+    · exact (((hh.dslope z).dslope z).dslope z).differentiableAt.differentiableWithinAt
     · exact
         ((differentiableAt_dslope_of_ne hne).mpr
             ((differentiableAt_dslope_of_ne hne).mpr
