@@ -150,7 +150,7 @@ public theorem vaughanII_mean_exp {a : ℝ} (ha : 0 < a) :
     tendsto_natCast_atTop_atTop
   have hu := (Real.tendsto_sqrt_atTop.comp Real.tendsto_log_atTop).comp hcast
   refine
-    ((eventually_log6_exp (C := 21504) (by norm_num only) (half_pos ha)).and
+    ((eventually_log6_exp (C := 10752) (by norm_num only) (half_pos ha)).and
           ((hu.eventually_ge_atTop (12 * a)).and (Filter.eventually_ge_atTop (1 : ℕ)))).mono
       ?_
   intro X ⟨hlog, huX, hX⟩ S Q U V W hQ hW hWU hWV hWX hS y hy
@@ -176,7 +176,7 @@ public theorem vaughanII_mean_exp {a : ℝ} (ha : 0 < a) :
     obtain ⟨hl, hr⟩ := hy q hq χ hχ
     exact
       ⟨(Nat.le_floor_iff (zero_le_one.trans hl)).mpr (by simpa only [Nat.cast_one] using hl), hr⟩
-  have hB : 0 ≤ 16 * (X : ℝ) / P + 96 * (X : ℝ) ^ (11 / 12 : ℝ) :=
+  have hB : 0 ≤ 8 * (X : ℝ) / P + 48 * (X : ℝ) ^ (11 / 12 : ℝ) :=
     add_nonneg (div_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) (Nat.cast_nonneg _))
       (mul_nonneg (by norm_num only) (Real.rpow_nonneg (Nat.cast_nonneg _) _))
   have hMain :=
@@ -185,8 +185,8 @@ public theorem vaughanII_mean_exp {a : ℝ} (ha : 0 < a) :
   change _ ≤ (X : ℝ) * Real.exp (-(a / 2) * u)
   refine hMain.trans ((mul_le_mul_of_nonneg_right (typeII_log_bound hX hQX) hB).trans ?_)
   have hb :
-    16 * (X : ℝ) / P + 96 * (X : ℝ) ^ (11 / 12 : ℝ) ≤ 112 * ((X : ℝ) * Real.exp (-a * u)) := by
-    have hp : 16 * (X : ℝ) / P ≤ 16 * ((X : ℝ) * Real.exp (-a * u)) := by
+    8 * (X : ℝ) / P + 48 * (X : ℝ) ^ (11 / 12 : ℝ) ≤ 56 * ((X : ℝ) * Real.exp (-a * u)) := by
+    have hp : 8 * (X : ℝ) / P ≤ 8 * ((X : ℝ) * Real.exp (-a * u)) := by
       refine
         (div_le_div_of_nonneg_left (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
               (Real.exp_pos _) hP).trans_eq
@@ -196,14 +196,14 @@ public theorem vaughanII_mean_exp {a : ℝ} (ha : 0 < a) :
     exact
       (add_le_add hp
             (mul_le_mul_of_nonneg_left (power_saving_le_exp hx huX)
-              (by norm_num only : (0 : ℝ) ≤ 96))).trans_eq
+              (by norm_num only : (0 : ℝ) ≤ 48))).trans_eq
         (by ring)
   calc
-    _ ≤ (192 * (1 + Real.log (X : ℝ)) ^ 6) * (112 * ((X : ℝ) * Real.exp (-a * u))) :=
+    _ ≤ (192 * (1 + Real.log (X : ℝ)) ^ 6) * (56 * ((X : ℝ) * Real.exp (-a * u))) :=
       mul_le_mul_of_nonneg_left hb
         (mul_nonneg (by norm_num only)
           (pow_nonneg (add_nonneg zero_le_one (Real.log_natCast_nonneg _)) _))
-    _ = (21504 * (1 + Real.log (X : ℝ)) ^ 6) * ((X : ℝ) * Real.exp (-a * u)) := by ring
+    _ = (10752 * (1 + Real.log (X : ℝ)) ^ 6) * ((X : ℝ) * Real.exp (-a * u)) := by ring
     _ ≤ Real.exp ((a / 2) * u) * ((X : ℝ) * Real.exp (-a * u)) :=
       mul_le_mul_of_nonneg_right hlog (mul_nonneg (Nat.cast_nonneg _) (Real.exp_pos _).le)
     _ = (X : ℝ) * (Real.exp ((a / 2) * u) * Real.exp (-a * u)) := by ring

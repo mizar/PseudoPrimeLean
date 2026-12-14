@@ -130,7 +130,7 @@ theorem poly_grid_hybrid (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (hTup
                       ‖primeLogPowerPoly s r (1 + η) (fun p => χ (p : ZMod q.val))
                           (a + ((k : ℝ) + 1 / 2) * h)‖).card :
               ℝ)) ≤
-      (4096 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) *
+      (1024 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) *
         (((r + 1 : ℝ) * (2 : ℝ) ^ (2 * r + 1)) *
           ((3 / 2 : ℝ) * (Real.log 4 + 4) * Real.exp (-(η * Real.log N)))) := by
   let qset := (Finset.Ioc 1 (R ^ 2)).attach.filter fun q => q.val ≤ R
@@ -576,28 +576,24 @@ theorem highPrime_meshWindow (η D : ℝ) (Krequested Kmax nmax R Mmin : ℕ) (h
   have hd := hj.trans hwidth
   simpa only [abs_sub_comm] using hd
 
-/-- At the boundary scale `η log R = 1`, the explicit physical-window incidence
-gain cancels both mesh density and the hybrid logarithmic factor. The sampling loss
-is at most `32 C(nmax) exp(D Kmax)`, independent of `R` and the mesh density.
-Apply the inverse-radius bound and simplify using the boundary identity.
-This checks that the normalized high-prime route leaves no additional height-grid factor. -/
-theorem meshLoss_boundary_le (η D : ℝ) (Kmax nmax R M W : ℕ) (hη : 0 < η) (hM : 0 < M)
-    (hboundary : η * Real.log (R : ℝ) = 1)
+/-- When `η log R ≥ 1`, the physical window gain absorbs the mesh density
+and the hybrid logarithmic denominator. Divide the inverse-radius estimate
+by the scaled conductor logarithm to bound both boundary and larger scales. -/
+theorem mesh_samplingLoss_le (η D : ℝ) (Kmax nmax R M W : ℕ) (hM : 0 < M) (hR : 2 ≤ R)
+    (hscale : 1 ≤ η * Real.log (R : ℝ))
     (hgain :
       η * Real.exp (-(D * (Kmax : ℝ))) / (16 * primeLogVariation nmax) ≤ (2 * W + 1 : ℝ) / M) :
     2 * (M : ℝ) / ((2 * W + 1 : ℝ) * Real.log R) ≤
       32 * primeLogVariation nmax * Real.exp (D * (Kmax : ℝ)) := by
-  have hlogeq : Real.log (R : ℝ) = 1 / η :=
-    (eq_div_iff (ne_of_gt hη)).mpr (by simpa only [mul_comm] using hboundary)
-  have hlog : 0 < Real.log (R : ℝ) := by
-    rw [hlogeq]; exact div_pos zero_lt_one hη
+  have hlog : 0 < Real.log (R : ℝ) := Real.log_pos (by exact_mod_cast hR)
+  have hη := pos_of_mul_pos_left (zero_lt_one.trans_le hscale) hlog.le
   have hδ : 0 < η * Real.exp (-(D * (Kmax : ℝ))) / (16 * primeLogVariation nmax) :=
     div_pos (mul_pos hη (Real.exp_pos _)) (mul_pos (by norm_num only) (primeLogVariation_pos _))
   have hdensity := mesh_density_bound _ M W hδ hM hgain
   have hscaled :=
     mul_le_mul_of_nonneg_right hdensity (div_nonneg (by norm_num only : (0 : ℝ) ≤ 2) hlog.le)
   have hrhs :
-    (1 / (η * Real.exp (-(D * (Kmax : ℝ))) / (16 * primeLogVariation nmax))) * (2 / Real.log R) =
+    (1 / (η * Real.exp (-(D * (Kmax : ℝ))) / (16 * primeLogVariation nmax))) * (2 / Real.log R) ≤
       32 * primeLogVariation nmax * Real.exp (D * (Kmax : ℝ)) := by
     rw [one_div_div]
     calc
@@ -605,14 +601,16 @@ theorem meshLoss_boundary_le (η D : ℝ) (Kmax nmax R M W : ℕ) (hη : 0 < η)
         by
         rw [div_mul_div_comm]
         congr 1 <;> ring
-      _ = _ := by rw [hboundary, one_mul, Real.exp_neg, div_inv_eq_mul]
-  rw [hrhs] at hscaled
+      _ ≤ (32 * primeLogVariation nmax) / (1 * Real.exp (-(D * (Kmax : ℝ)))) :=
+        div_le_div_of_nonneg_left (mul_nonneg (by norm_num only) (primeLogVariation_pos _).le)
+          (mul_pos one_pos (Real.exp_pos _)) (mul_le_mul_of_nonneg_right hscale (Real.exp_nonneg _))
+      _ = _ := by rw [one_mul, Real.exp_neg, div_inv_eq_mul]
   calc
     _ = ((M : ℝ) / (2 * W + 1 : ℝ)) * (2 / Real.log R) := by
       rw [div_mul_div_comm]
       congr 1
       ring
-    _ ≤ _ := hscaled
+    _ ≤ _ := hscaled.trans hrhs
 
 /-- For a character with a normalized derivative signal, a positive rate at most one,
 and nonnegative detector exponent, retain half the signal in a finite Euler polynomial.
@@ -776,12 +774,9 @@ theorem nearOne_euler_min {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (
   let A : ℝ := η ^ (n + 1) / (n.factorial : ℝ)
   let signal : ℝ := Real.exp (-(eulerDetectorExponent * (K : ℝ)))
   let ε : ℝ := signal / (2 * A)
-  have hA : 0 < A := by
-    dsimp only [A]; positivity
-  have hsignal : 0 < signal := by
-    dsimp only [signal]; positivity
-  have hε : 0 < ε := by
-    dsimp only [ε]; positivity
+  have hA : 0 < A := div_pos (pow_pos hη _) (Nat.cast_pos.mpr (Nat.factorial_pos _))
+  have hsignal : 0 < signal := Real.exp_pos _
+  have hε : 0 < ε := div_pos hsignal (mul_pos two_pos hA)
   obtain ⟨cutoff, hcutoffGe, hExplicit⟩ :=
     exists_tailCutoff_ge (show 1 < 1 + η by linarith only [hη]) n cutoffMin hε
   have hcutoff : 1 ≤ cutoff := le_trans hcutoffMin hcutoffGe
@@ -823,7 +818,7 @@ theorem nearOne_euler_min {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (
       _ ≤ ε + ‖P‖ := add_le_add (le_of_lt herror) (le_of_eq hsignNorm)
   have hAε : A * ε = signal / 2 := by
     dsimp only [ε]
-    field_simp [ne_of_gt hA]
+    rw [div_mul_eq_div_div, mul_div_cancel₀ _ hA.ne']
   have hscaledTriangle := mul_le_mul_of_nonneg_left htriangle hA.le
   have hsignalLe := hdet
   have hfinite : signal / 2 ≤ A * ‖P‖ := by
@@ -879,7 +874,7 @@ theorem nearOne_euler_large {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     ⟨massConstA, massConstB, hmassConstA, hmassConstB, Kmin, C, K, m, n, cutoff, hKrequested',
       hKupper, hKupperFixed, hKmin, hCeq, hK, hn, hnm, hmK, hmCap, hcutoffMin, hcutoff, hExplicit,
       hfinite⟩ :=
-    nearOne_euler_min hq hχ hp hinv hη hηsmall Krequested hKrequested 1 (by norm_num) hcre hcim hρre
+    nearOne_euler_min hq hχ hp hinv hη hηsmall Krequested hKrequested 1 (by decide) hcre hcim hρre
       hzero hc hscale
   exact
     ⟨massConstA, massConstB, hmassConstA, hmassConstB, Kmin, C, K, m, n, cutoff, hKrequested',
@@ -1047,9 +1042,7 @@ theorem mangoldt_dyadic_sq {N r : ℕ} (hN : 2 ≤ N) {σ : ℝ} (hσ : 0 ≤ σ
     Finset.sum_le_card_nsmul (Finset.Ico N (2 * N))
       (fun k ↦ (ArithmeticFunction.vonMangoldt k * (Real.log k) ^ r / (k : ℝ) ^ σ) ^ 2) (C ^ 2)
       hpoint
-  have hcard : (Finset.Ico N (2 * N)).card = N := by
-    rw [Nat.card_Ico]
-    omega
+  have hcard : (Finset.Ico N (2 * N)).card = N := by rw [Nat.card_Ico, two_mul, Nat.add_sub_cancel]
   simpa only [nsmul_eq_mul, hcard] using hsum
 
 /--
@@ -1077,32 +1070,23 @@ theorem charCount_mangoldt (Qmax N r : ℕ) (hQ : 2 ≤ Qmax) (hN : Qmax * Qmax 
                           χ (n : ZMod q.val)))).card :
             ℝ)) *
         threshold ≤
-      (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) * (N : ℝ) *
-        ((Real.log (2 * N)) ^ (r + 1) / (N : ℝ) ^ σ) ^ 2 := by
+      (3 : ℝ) * (N : ℝ) * (N : ℝ) * ((Real.log (2 * N)) ^ (r + 1) / (N : ℝ) ^ σ) ^ 2 := by
   let a : ℕ → ℂ := fun n ↦
     ((ArithmeticFunction.vonMangoldt n * (Real.log n) ^ r / (n : ℝ) ^ σ : ℝ) : ℂ)
-  have hN2 : 2 ≤ N := by
-    have hQQ : 2 * 2 ≤ Qmax * Qmax := Nat.mul_le_mul hQ hQ
-    omega
+  have hN2 : 2 ≤ N :=
+    hQ.trans ((Nat.le_mul_of_pos_right Qmax (Nat.zero_lt_two.trans_le hQ)).trans hN)
   have hbase := charCount_dyadic Qmax N hQ hN a threshold
   have henergy := mangoldt_dyadic_sq (N := N) (r := r) hN2 hσ
   have hcoeff :
     ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 ≤
       (N : ℝ) * ((Real.log (2 * N)) ^ (r + 1) / (N : ℝ) ^ σ) ^ 2 := by
     simpa only [a, Complex.norm_real, Real.norm_eq_abs, sq_abs] using henergy
-  have hscale0 : 0 ≤ (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) := by
-    exact mul_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) (Nat.cast_nonneg _)
+  have hscale0 : 0 ≤ (3 : ℝ) * (N : ℝ) := by exact mul_nonneg (by norm_num only) (Nat.cast_nonneg _)
   calc
-    _ ≤ (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) * ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 := by
-      simpa only [a] using hbase
-    _ ≤
-        (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) *
-          ((N : ℝ) * ((Real.log (2 * N)) ^ (r + 1) / (N : ℝ) ^ σ) ^ 2) :=
+    _ ≤ (3 : ℝ) * (N : ℝ) * ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 := by simpa only [a] using hbase
+    _ ≤ (3 : ℝ) * (N : ℝ) * ((N : ℝ) * ((Real.log (2 * N)) ^ (r + 1) / (N : ℝ) ^ σ) ^ 2) :=
       mul_le_mul_of_nonneg_left hcoeff hscale0
-    _ =
-        (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) * (N : ℝ) *
-          ((Real.log (2 * N)) ^ (r + 1) / (N : ℝ) ^ σ) ^ 2 :=
-      by ring
+    _ = (3 : ℝ) * (N : ℝ) * (N : ℝ) * ((Real.log (2 * N)) ^ (r + 1) / (N : ℝ) ^ σ) ^ 2 := by ring
 
 /--
 Inputs: the dyadic scale assumptions, a derivative order, a complex point with nonnegative real
@@ -1131,13 +1115,11 @@ theorem charCount_euler (Qmax N r : ℕ) (hQ : 2 ≤ Qmax) (hN : Qmax * Qmax ≤
                           χ (n : ZMod q.val)))).card :
             ℝ)) *
         threshold ≤
-      (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) * (N : ℝ) *
-        ((Real.log (2 * N)) ^ (r + 1) / (N : ℝ) ^ s.re) ^ 2 := by
+      (3 : ℝ) * (N : ℝ) * (N : ℝ) * ((Real.log (2 * N)) ^ (r + 1) / (N : ℝ) ^ s.re) ^ 2 := by
   let a : ℕ → ℂ := fun n ↦
     LSeries.term (LSeries.logMul^[r] (fun j : ℕ ↦ (ArithmeticFunction.vonMangoldt j : ℂ))) s n
-  have hN2 : 2 ≤ N := by
-    have hQQ : 2 * 2 ≤ Qmax * Qmax := Nat.mul_le_mul hQ hQ
-    omega
+  have hN2 : 2 ≤ N :=
+    hQ.trans ((Nat.le_mul_of_pos_right Qmax (Nat.zero_lt_two.trans_le hQ)).trans hN)
   have hbase := charCount_dyadic Qmax N hQ hN a threshold
   have henergy := mangoldt_dyadic_sq (N := N) (r := r) hN2 hs
   have hnorm :
@@ -1158,19 +1140,12 @@ theorem charCount_euler (Qmax N r : ℕ) (hQ : 2 ≤ Qmax) (hN : Qmax * Qmax ≤
         intro n hn
         rw [hnorm n hn]
       _ ≤ _ := henergy
-  have hscale0 : 0 ≤ (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) := by
-    exact mul_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) (Nat.cast_nonneg _)
+  have hscale0 : 0 ≤ (3 : ℝ) * (N : ℝ) := by exact mul_nonneg (by norm_num only) (Nat.cast_nonneg _)
   calc
-    _ ≤ (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) * ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 := by
-      simpa only [a] using hbase
-    _ ≤
-        (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) *
-          ((N : ℝ) * ((Real.log (2 * N)) ^ (r + 1) / (N : ℝ) ^ s.re) ^ 2) :=
+    _ ≤ (3 : ℝ) * (N : ℝ) * ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 := by simpa only [a] using hbase
+    _ ≤ (3 : ℝ) * (N : ℝ) * ((N : ℝ) * ((Real.log (2 * N)) ^ (r + 1) / (N : ℝ) ^ s.re) ^ 2) :=
       mul_le_mul_of_nonneg_left hcoeff hscale0
-    _ =
-        (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) * (N : ℝ) *
-          ((Real.log (2 * N)) ^ (r + 1) / (N : ℝ) ^ s.re) ^ 2 :=
-      by ring
+    _ = (3 : ℝ) * (N : ℝ) * (N : ℝ) * ((Real.log (2 * N)) ^ (r + 1) / (N : ℝ) ^ s.re) ^ 2 := by ring
 
 /--
 Inputs: a Dirichlet character, a complex point, a derivative order, and a finite interval whose
@@ -1325,7 +1300,7 @@ theorem l2_minkowski_finite {ι κ : Type*} [Fintype ι] (s : Finset κ) (f : κ
     apply PiLp.ext
     intro i
     induction s using Finset.induction_on with
-    | empty => simp
+    | empty => simp only [Finset.sum_empty, PiLp.zero_apply]
     | @insert k s hk ih =>
       simp only [Finset.sum_insert hk, PiLp.add_apply, ih]
       simp only [v]
@@ -1396,7 +1371,7 @@ theorem exists_dyadic_large (J : ℕ) (f : ℕ → ℂ) (V : ℝ) (hJ : 0 < J) (
   have hconst : (∑ _j ∈ Finset.range J, Real.sqrt V / J) = Real.sqrt V := by
     simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
     have hJr : (J : ℝ) ≠ 0 := ne_of_gt (by exact_mod_cast hJ)
-    field_simp
+    exact mul_div_cancel₀ _ hJr
   linarith only [hsqrtle, hnorm, hsum, hconst]
 
 /--
@@ -1636,7 +1611,7 @@ theorem charBlocks_mul_bound (Qmax N J : ℕ) (hQ : 2 ≤ Qmax) (hN : Qmax * Qma
               ℝ)) *
           threshold) ≤
       ∑ j ∈ Finset.range J,
-        (21 / 2 : ℝ) * (Qmax : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
+        (3 : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
           ∑ n ∈ Finset.Ico (N * 2 ^ j) (N * 2 ^ (j + 1)), ‖a n‖ ^ 2 := by
   apply Finset.sum_le_sum
   intro j hj
@@ -1679,7 +1654,7 @@ theorem charSum_mul_bound (Qmax N J : ℕ) (hQ : 2 ≤ Qmax) (hN : Qmax * Qmax �
             ℝ)) *
         (V / (J : ℝ) ^ 2) ≤
       ∑ j ∈ Finset.range J,
-        (21 / 2 : ℝ) * (Qmax : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
+        (3 : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
           ∑ n ∈ Finset.Ico (N * 2 ^ j) (N * 2 ^ (j + 1)), ‖a n‖ ^ 2 := by
   have hcount := charFamily_blockCount Qmax J N a V hJ hV
   have hcountReal :
@@ -1755,7 +1730,7 @@ theorem eulerCount_dyadic (Qmax N J r : ℕ) (hQ : 2 ≤ Qmax) (hN : Qmax * Qmax
             ℝ)) *
         (V / (J : ℝ) ^ 2) ≤
       ∑ j ∈ Finset.range J,
-        (21 / 2 : ℝ) * (Qmax : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
+        (3 : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
           ((Real.log (2 * (N * 2 ^ j)) ^ (r + 1) / ((N * 2 ^ j : ℕ) : ℝ) ^ s.re) ^ 2) := by
   let a : ℕ → ℂ := fun n =>
     LSeries.term (LSeries.logMul^[r] (fun k : ℕ ↦ (ArithmeticFunction.vonMangoldt k : ℂ))) s n
@@ -1804,7 +1779,7 @@ theorem eulerCount_dyadic (Qmax N J r : ℕ) (hQ : 2 ≤ Qmax) (hN : Qmax * Qmax
       by rw [Finset.sum_mul]
     _ ≤
         ∑ j ∈ Finset.range J,
-          (21 / 2 : ℝ) * (Qmax : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
+          (3 : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
             ((Real.log (2 * (N * 2 ^ j)) ^ (r + 1) / ((N * 2 ^ j : ℕ) : ℝ) ^ s.re) ^ 2) :=
       by
       apply Finset.sum_le_sum
@@ -1853,7 +1828,7 @@ theorem eulerCount_weighted (Qmax N J r : ℕ) (hQ : 2 ≤ Qmax) (hN : Qmax * Qm
             ℝ)) *
         V ≤
       ∑ j ∈ Finset.range J,
-        ((21 / 2 : ℝ) * (Qmax : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
+        ((3 : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
             ((Real.log (2 * (N * 2 ^ j)) ^ (r + 1) / ((N * 2 ^ j : ℕ) : ℝ) ^ s.re) ^ 2) /
           (w j) ^ 2) := by
   let a : ℕ → ℂ := fun n =>
@@ -1902,7 +1877,7 @@ theorem eulerCount_weighted (Qmax N J r : ℕ) (hQ : 2 ≤ Qmax) (hN : Qmax * Qm
       by rw [Finset.sum_mul]
     _ ≤
         ∑ j ∈ Finset.range J,
-          ((21 / 2 : ℝ) * (Qmax : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
+          ((3 : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
               ((Real.log (2 * (N * 2 ^ j)) ^ (r + 1) / ((N * 2 ^ j : ℕ) : ℝ) ^ s.re) ^ 2) /
             (w j) ^ 2) :=
       by
@@ -1929,7 +1904,7 @@ theorem eulerCount_weighted (Qmax N J r : ℕ) (hQ : 2 ≤ Qmax) (hN : Qmax * Qm
                           a n * χ (n : ZMod q.val))).card :
                 ℝ)) *
             (V * (w j) ^ 2) ≤
-          (21 / 2 : ℝ) * (Qmax : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
+          (3 : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
             ((Real.log (2 * (N * 2 ^ j)) ^ (r + 1) / ((N * 2 ^ j : ℕ) : ℝ) ^ s.re) ^ 2) := by
         simpa only [a, ← hinterval, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using hblock
       have hw2 : 0 < (w j) ^ 2 := sq_pos_of_pos (hwpos j hj)
@@ -1959,32 +1934,23 @@ on the finite set. Outside the set, the same formula is still defined.
 
 Role: these normalized weights distribute the large-value threshold according to endpoint costs.
 -/
-noncomputable def normalizedSqrtWeights {ι : Type*} [DecidableEq ι] (s : Finset ι) (b : ι → ℝ) :
-    ι → ℝ := fun i => Real.sqrt (b i) / (∑ k ∈ s, Real.sqrt (b k))
+noncomputable def normalizedSqrtWeights {ι : Type*} (s : Finset ι) (b : ι → ℝ) : ι → ℝ := fun i =>
+  Real.sqrt (b i) / (∑ k ∈ s, Real.sqrt (b k))
 
 /-- Positive costs and a positive normalizing sum make every in-set weight positive. -/
-theorem sqrtWeights_pos {ι : Type*} [DecidableEq ι] (s : Finset ι) (b : ι → ℝ) (i : ι) (hi : i ∈ s)
+theorem sqrtWeights_pos {ι : Type*} (s : Finset ι) (b : ι → ℝ) (i : ι) (hi : i ∈ s)
     (hb : ∀ i ∈ s, 0 < b i) (hS : 0 < ∑ k ∈ s, Real.sqrt (b k)) :
     0 < normalizedSqrtWeights s b i := by
   unfold normalizedSqrtWeights
   exact div_pos (Real.sqrt_pos.2 (hb i hi)) hS
 
 /-- The normalized square-root weights sum to one on their finite index set. -/
-theorem sqrtWeights_sum_one {ι : Type*} [DecidableEq ι] (s : Finset ι) (b : ι → ℝ)
+theorem sqrtWeights_sum_one {ι : Type*} (s : Finset ι) (b : ι → ℝ)
     (hS : 0 < ∑ k ∈ s, Real.sqrt (b k)) : ∑ i ∈ s, normalizedSqrtWeights s b i = 1 := by
-  unfold normalizedSqrtWeights
-  let S := ∑ k ∈ s, Real.sqrt (b k)
-  have hSne : S ≠ 0 := ne_of_gt hS
-  calc
-    _ = (∑ i ∈ s, Real.sqrt (b i)) * S⁻¹ := by
-      simp only [div_eq_mul_inv]
-      rw [Finset.sum_mul]
-    _ = 1 := by
-      dsimp only [S]
-      field_simp
+  simp only [normalizedSqrtWeights, ← Finset.sum_div, div_self hS.ne']
 
 /--
-Inputs: a finite index set, a positive cost at each index, and a real multiplier.
+Inputs: a finite index set, nonnegative costs, and a real multiplier.
 
 Claim: normalizing the square roots of the costs gives an exact expression for the weighted cost
 sum, namely the multiplier times the square of the sum of square roots times the sum of costs.
@@ -1995,20 +1961,21 @@ out the common normalization.
 Role: provides an explicit weight choice for optimizing the endpoint sum in the preceding
 large-value estimate.
 -/
-theorem sqrtWeights_cost {ι : Type*} [DecidableEq ι] (s : Finset ι) (b : ι → ℝ) (K : ℝ)
-    (hb : ∀ i ∈ s, 0 < b i) (hS : 0 < ∑ i ∈ s, Real.sqrt (b i)) :
+theorem sqrtWeights_cost {ι : Type*} (s : Finset ι) (b : ι → ℝ) (K : ℝ) (hb : ∀ i ∈ s, 0 ≤ b i) :
     let S := ∑ i ∈ s, Real.sqrt (b i)
     let w := normalizedSqrtWeights s b
     (∑ i ∈ s, K * (b i) ^ 2 / (w i) ^ 2) = K * S ^ 2 * (∑ i ∈ s, b i) := by
   dsimp only
   let S := ∑ i ∈ s, Real.sqrt (b i)
   let w := fun i => Real.sqrt (b i) / S
-  have hS' : 0 < S := hS
   have hterm (i : ι) (hi : i ∈ s) : K * (b i) ^ 2 / (w i) ^ 2 = K * b i * S ^ 2 := by
-    dsimp only [w, normalizedSqrtWeights]
-    rw [div_pow, Real.sq_sqrt (le_of_lt (hb i hi))]
-    have hSne : S ≠ 0 := ne_of_gt hS'
-    field_simp
+    dsimp only [w]
+    rw [div_pow, Real.sq_sqrt (hb i hi)]
+    rcases (hb i hi).eq_or_lt with hz | hp
+    · rw [← hz, zero_pow (by decide : 2 ≠ 0), mul_zero, zero_div, zero_mul]
+    rw [div_div_eq_mul_div, sq (b i)]
+    apply (div_eq_iff hp.ne').mpr
+    ring
   calc
     _ = ∑ i ∈ s, K * b i * S ^ 2 := by
       apply Finset.sum_congr rfl
@@ -2026,7 +1993,7 @@ theorem sqrtWeights_cost {ι : Type*} [DecidableEq ι] (s : Finset ι) (b : ι �
 Inputs: a base point `N`, a derivative order, an exponent, and a dyadic index.
 
 Definition: the square root of the explicit endpoint coefficient after removing its common
-`(21/2) * Q` factor.
+`3` factor.
 
 Role: this positive quantity determines the normalized square-root allocation for the finite
 Euler-tail estimate.
@@ -2034,104 +2001,48 @@ Euler-tail estimate.
 noncomputable def endpointCostBase (N r : ℕ) (σ : ℝ) (j : ℕ) : ℝ :=
   ((N * 2 ^ j : ℕ) : ℝ) * (Real.log (2 * (N * 2 ^ j)) ^ (r + 1) / ((N * 2 ^ j : ℕ) : ℝ) ^ σ)
 
-/-- The endpoint cost base is positive whenever the initial scale is at least two. -/
-theorem endpointCostBase_pos (N r j : ℕ) (σ : ℝ) (hN : 2 ≤ N) : 0 < endpointCostBase N r σ j := by
-  unfold endpointCostBase
-  have hj : 1 ≤ 2 ^ j := Nat.one_le_pow j 2 (by decide)
-  have hM : 2 ≤ N * 2 ^ j := by
-    calc
-      2 ≤ N := hN
-      _ = N * 1 := by simp only [Nat.mul_one]
-      _ ≤ N * 2 ^ j := Nat.mul_le_mul_left N hj
-  have hMpos : (0 : ℝ) < (N * 2 ^ j : ℕ) := by
-    exact_mod_cast Nat.lt_of_lt_of_le (by decide : 0 < 2) hM
-  have hargNat : 1 < 2 * (N * 2 ^ j) := by
-    have hfour : 4 ≤ 2 * (N * 2 ^ j) := Nat.mul_le_mul_left 2 hM
-    exact lt_of_lt_of_le (by norm_num only) hfour
+/-- At any positive initial scale, the dyadic endpoint is at least one and
+its doubled value has positive logarithm. Hence every block has positive cost. -/
+theorem endpointCostBase_pos (N r j : ℕ) (σ : ℝ) (hN : 0 < N) : 0 < endpointCostBase N r σ j := by
+  have hM := Nat.mul_pos hN (Nat.two_pow_pos j)
+  have hMpos : (0 : ℝ) < (N * 2 ^ j : ℕ) := Nat.cast_pos.mpr hM
+  have hargNat : 1 < 2 * (N * 2 ^ j) := Nat.le_mul_of_pos_right 2 hM
   have harg : (1 : ℝ) < 2 * (N * 2 ^ j) := by exact_mod_cast hargNat
   have hlog : 0 < Real.log (2 * (N * 2 ^ j)) := Real.log_pos harg
   have hden : 0 < ((N * 2 ^ j : ℕ) : ℝ) ^ σ := Real.rpow_pos_of_pos hMpos σ
   exact mul_pos hMpos (div_pos (pow_pos hlog _) hden)
 
-/--
-Inputs: a modulus bound, a base point, a derivative order, an exponent, and a dyadic index.
-
-Claim: each endpoint coefficient in the Euler large-value estimate is the common factor
-`(21/2) * Q` times the square of `endpointCostBase`.
-
-Proof: unfold the endpoint cost and normalize the products and squares.
-
-Role: puts the weighted large-value estimate into the exact form optimized by
-`sqrtWeights_cost`.
--/
-theorem endpointCost_factor (Q N r j : ℕ) (σ : ℝ) :
-    (21 / 2 : ℝ) * (Q : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
-        ((Real.log (2 * (N * 2 ^ j)) ^ (r + 1) / ((N * 2 ^ j : ℕ) : ℝ) ^ σ) ^ 2) =
-      ((21 / 2 : ℝ) * (Q : ℝ)) * (endpointCostBase N r σ j) ^ 2 := by
-  unfold endpointCostBase
-  ring
-
-/-- The square-root endpoint weights sum to one on every nonempty dyadic range. -/
+/-- Allocate the finite Euler threshold in proportion to square roots of endpoint costs. -/
 noncomputable def endpointCostWeights (N r J : ℕ) (σ : ℝ) : ℕ → ℝ :=
   normalizedSqrtWeights (Finset.range J) (endpointCostBase N r σ)
 
-/-- Positive endpoint costs give positive normalized weights for each dyadic block. -/
-theorem endpointWeights_pos (N r J j : ℕ) (σ : ℝ) (hN : 2 ≤ N) (hj : j ∈ Finset.range J)
-    (hS : 0 < ∑ k ∈ Finset.range J, Real.sqrt (endpointCostBase N r σ k)) :
-    0 < endpointCostWeights N r J σ j := by
-  exact
-    sqrtWeights_pos (Finset.range J) (endpointCostBase N r σ) j hj
-      (fun k hk => endpointCostBase_pos N r k σ hN) hS
-
-/-- The normalized endpoint weights sum to one when the dyadic range is nonempty. -/
-theorem endpointWeights_sum (N r J : ℕ) (σ : ℝ)
-    (hS : 0 < ∑ k ∈ Finset.range J, Real.sqrt (endpointCostBase N r σ k)) :
-    ∑ j ∈ Finset.range J, endpointCostWeights N r J σ j = 1 := by
-  exact sqrtWeights_sum_one (Finset.range J) (endpointCostBase N r σ) hS
-
 /-- Positive initial scale and nonempty dyadic range provide a positive normalizing sum. -/
-theorem endpointRootSum_pos (N r J : ℕ) (σ : ℝ) (hN : 2 ≤ N) (hJ : 0 < J) :
+theorem endpointRootSum_pos (N r J : ℕ) (σ : ℝ) (hN : 0 < N) (hJ : 0 < J) :
     0 < ∑ j ∈ Finset.range J, Real.sqrt (endpointCostBase N r σ j) := by
   apply Finset.sum_pos
   · intro j hj
     exact Real.sqrt_pos.2 (endpointCostBase_pos N r j σ hN)
   · exact ⟨0, Finset.mem_range.mpr hJ⟩
 
-/--
-Inputs: a modulus bound, a dyadic range, a derivative order, an exponent, and an initial scale
-at least two, and a positive dyadic range.
-
-Claim: the explicit endpoint-cost sum divided by the squared normalized endpoint weights equals
-its optimized form, `(21/2) * Q` times the squared square-root sum times the cost sum.
-
-Proof: factor each endpoint coefficient as a square and apply
-`sqrtWeights_cost`.
-
-Role: gives the concrete optimized right-hand side for the weighted Euler large-value theorem.
--/
-theorem endpointWeighted_cost (Q N r J : ℕ) (σ : ℝ) (hN : 2 ≤ N) (hJ : 0 < J) :
+/-- For any dyadic range the weighted endpoint cost equals three times the
+squared sum of the square roots times the sum of the costs. Factor the blocks
+and apply the finite identity, which includes zero costs and empty ranges. -/
+theorem endpointWeighted_cost (N r J : ℕ) (σ : ℝ) :
     ∑ j ∈ Finset.range J,
-        ((21 / 2 : ℝ) * (Q : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
+        ((3 : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
             ((Real.log (2 * (N * 2 ^ j)) ^ (r + 1) / ((N * 2 ^ j : ℕ) : ℝ) ^ σ) ^ 2) /
           (endpointCostWeights N r J σ j) ^ 2) =
-      ((21 / 2 : ℝ) * (Q : ℝ)) * (∑ j ∈ Finset.range J, Real.sqrt (endpointCostBase N r σ j)) ^ 2 *
+      (3 : ℝ) * (∑ j ∈ Finset.range J, Real.sqrt (endpointCostBase N r σ j)) ^ 2 *
         (∑ j ∈ Finset.range J, endpointCostBase N r σ j) := by
-  have hS := endpointRootSum_pos N r J σ hN hJ
-  have hbase :=
-    sqrtWeights_cost (Finset.range J) (endpointCostBase N r σ) ((21 / 2 : ℝ) * (Q : ℝ))
-      (fun j hj => endpointCostBase_pos N r j σ hN) hS
-  have hfactor :
-    (∑ j ∈ Finset.range J,
-        ((21 / 2 : ℝ) * (Q : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
-            ((Real.log (2 * (N * 2 ^ j)) ^ (r + 1) / ((N * 2 ^ j : ℕ) : ℝ) ^ σ) ^ 2) /
-          (endpointCostWeights N r J σ j) ^ 2)) =
-      ∑ j ∈ Finset.range J,
-        ((21 / 2 : ℝ) * (Q : ℝ) * (endpointCostBase N r σ j) ^ 2 /
-          (endpointCostWeights N r J σ j) ^ 2) := by
-    apply Finset.sum_congr rfl
-    intro j hj
-    rw [endpointCost_factor]
-  simpa only [endpointCostWeights] using hfactor.trans hbase
+  have hnonneg (j : ℕ) (_ : j ∈ Finset.range J) : 0 ≤ endpointCostBase N r σ j := by
+    rcases Nat.eq_zero_or_pos N with h | h
+    · simp only [endpointCostBase, h, zero_mul, Nat.cast_zero, le_refl]
+    exact (endpointCostBase_pos N r j σ h).le
+  refine Eq.trans ?_ (sqrtWeights_cost (Finset.range J) (endpointCostBase N r σ) 3 hnonneg)
+  apply Finset.sum_congr rfl
+  intro j hj
+  unfold endpointCostWeights endpointCostBase
+  ring
 
 /--
 Inputs: a modulus cutoff, a dyadic tail range, a derivative order, and a complex point with
@@ -2160,33 +2071,26 @@ theorem eulerCount_sqrtWeight (Qmax N J r : ℕ) (hQ : 2 ≤ Qmax) (hN : Qmax * 
                           χ (n : ZMod q.val))).card :
             ℝ)) *
         V ≤
-      ((21 / 2 : ℝ) * (Qmax : ℝ)) *
-        (∑ j ∈ Finset.range J, Real.sqrt (endpointCostBase N r s.re j)) ^ 2 *
+      (3 : ℝ) * (∑ j ∈ Finset.range J, Real.sqrt (endpointCostBase N r s.re j)) ^ 2 *
         (∑ j ∈ Finset.range J, endpointCostBase N r s.re j) := by
-  have hone : 1 ≤ Qmax := le_trans (by decide) hQ
-  have hNbase : 2 ≤ N := by
-    calc
-      2 = 2 * 1 := by norm_num only
-      _ ≤ 2 * Qmax := Nat.mul_le_mul_left 2 hone
-      _ ≤ Qmax * Qmax := Nat.mul_le_mul_right Qmax hQ
-      _ ≤ N := hN
+  have hNbase : 0 < N :=
+    (Nat.mul_pos (Nat.zero_lt_two.trans_le hQ) (Nat.zero_lt_two.trans_le hQ)).trans_le hN
   have hS := endpointRootSum_pos N r J s.re hNbase hJ
   have hwpos : ∀ j ∈ Finset.range J, 0 < endpointCostWeights N r J s.re j := by
     intro j hj
-    exact endpointWeights_pos N r J j s.re hNbase hj hS
-  have hwSum := endpointWeights_sum N r J s.re hS
+    exact sqrtWeights_pos _ _ j hj (fun k _ => endpointCostBase_pos N r k s.re hNbase) hS
+  have hwSum := sqrtWeights_sum_one (Finset.range J) (endpointCostBase N r s.re) hS
   calc
     _ ≤
         ∑ j ∈ Finset.range J,
-          ((21 / 2 : ℝ) * (Qmax : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
+          ((3 : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) * ((N * 2 ^ j : ℕ) : ℝ) *
               ((Real.log (2 * (N * 2 ^ j)) ^ (r + 1) / ((N * 2 ^ j : ℕ) : ℝ) ^ s.re) ^ 2) /
             (endpointCostWeights N r J s.re j) ^ 2) :=
       eulerCount_weighted Qmax N J r hQ hN hs (endpointCostWeights N r J s.re) V hJ hV hwpos hwSum
     _ =
-        ((21 / 2 : ℝ) * (Qmax : ℝ)) *
-          (∑ j ∈ Finset.range J, Real.sqrt (endpointCostBase N r s.re j)) ^ 2 *
+        (3 : ℝ) * (∑ j ∈ Finset.range J, Real.sqrt (endpointCostBase N r s.re j)) ^ 2 *
           (∑ j ∈ Finset.range J, endpointCostBase N r s.re j) :=
-      endpointWeighted_cost Qmax N r J s.re hNbase hJ
+      endpointWeighted_cost N r J s.re
 
 /--
 Inputs: a sequence of complex coefficients, a derivative order, and an index.
@@ -2250,7 +2154,7 @@ theorem normSq_approx_lower {D P : ℂ} {n : ℕ} {R : ℝ} (hD : R ≤ ‖D‖)
   have hunit : ‖(-1 : ℂ) ^ n‖ = 1 := by simp only [norm_pow, norm_neg, norm_one, one_pow]
   rw [norm_mul, hunit, one_mul] at hP
   rw [Complex.normSq_eq_norm_sq]
-  apply (sq_le_sq₀ (div_nonneg hR (by norm_num)) (norm_nonneg P)).2
+  apply (sq_le_sq₀ (div_nonneg hR (by norm_num only)) (norm_nonneg P)).2
   exact hP
 
 /--
@@ -2355,15 +2259,13 @@ theorem zero_deriv_grid_bound {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ 
     ordinary_posDetector hq hχ hp hinv hη hηsmall Krequested hKrequested hcre hcim hρre hzero hc
       hscale
   let D : ℝ := η ^ (n + 1) / (n.factorial : ℝ)
-  have hD : 0 < D := by
-    dsimp only [D]; positivity
+  have hD : 0 < D := by exact div_pos (pow_pos hη _) (Nat.cast_pos.mpr (Nat.factorial_pos _))
   have hnormLower :
     Real.exp (-(eulerDetectorExponent * (K : ℝ))) / D ≤
       ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
           (((1 + η : ℝ) : ℂ) + Complex.I * (ρ.im : ℂ))‖ := by
     apply (div_le_iff₀ hD).2
     simpa only [D, mul_comm] using hnormalized
-  have hBpos : 0 < Real.exp (-(eulerDetectorExponent * (K : ℝ))) / (D * 2) := by positivity
   have hstrict :
     Real.exp (-(eulerDetectorExponent * (K : ℝ))) / (D * 2) <
       ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
@@ -2371,7 +2273,7 @@ theorem zero_deriv_grid_bound {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ 
     have hhalfEq :
       Real.exp (-(eulerDetectorExponent * (K : ℝ))) / (D * 2) =
         (Real.exp (-(eulerDetectorExponent * (K : ℝ))) / D) / 2 := by
-      field_simp
+      exact div_mul_eq_div_div _ _ _
     rw [hhalfEq]
     have hbasepos : 0 < Real.exp (-(eulerDetectorExponent * (K : ℝ))) / D :=
       div_pos (Real.exp_pos _) hD
@@ -2441,10 +2343,8 @@ theorem zero_grid_window {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (h
       hscale
   let D : ℝ := η ^ (n + 1) / (n.factorial : ℝ)
   let B : ℝ := Real.exp (-(eulerDetectorExponent * (K : ℝ))) / D
-  have hD : 0 < D := by
-    dsimp only [D]; positivity
-  have hB : 0 < B := by
-    dsimp only [B]; positivity
+  have hD : 0 < D := by exact div_pos (pow_pos hη _) (Nat.cast_pos.mpr (Nat.factorial_pos _))
+  have hB : 0 < B := by exact div_pos (Real.exp_pos _) hD
   have hlarge :
     B ≤
       ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
@@ -2469,7 +2369,7 @@ theorem zero_grid_window {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (h
   have hhalfEq :
     Real.exp (-(eulerDetectorExponent * (K : ℝ))) / (D * 2) =
       (Real.exp (-(eulerDetectorExponent * (K : ℝ))) / D) / 2 := by
-    field_simp
+    exact div_mul_eq_div_div _ _ _
   rw [← hhalfEq] at hresult
   simpa only [B, D] using hresult
 
@@ -2504,8 +2404,7 @@ theorem zero_mem_derivLarge {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
               m ≤ K * localMultiplicityCap ∧
               j ∈ Finset.Icc (-(T * M : ℤ)) (T * M : ℤ) ∧
               χ ∈
-                derivLargeSet q (by omega) n
-                  (((1 + η : ℝ) : ℂ) + Complex.I * (((j : ℝ) / (M : ℝ) : ℝ) : ℂ))
+                derivLargeSet q hq n (((1 + η : ℝ) : ℂ) + Complex.I * (((j : ℝ) / (M : ℝ) : ℝ) : ℂ))
                   (Real.exp (-(eulerDetectorExponent * (K : ℝ))) /
                     ((η ^ (n + 1) / (n.factorial : ℝ)) * 2)) := by
   obtain
@@ -2513,7 +2412,7 @@ theorem zero_mem_derivLarge {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
       hKupperFixed, hKmin, hCeq, hK, hn, hnm, hmK, hmCap, hj, hlarge⟩ :=
     zero_deriv_grid_bound hq hχ hp hinv hη hηsmall Krequested hKrequested hρre hzero hc hscale
       hheight
-  have hq1 : 1 < q := by omega
+  have hq1 : 1 < q := hq
   have hχmem : χ ∈ primitiveCharacters q := by
     simp only [primitiveCharacters, Finset.mem_filter, Finset.mem_univ, true_and]
     exact hp
@@ -2560,15 +2459,14 @@ theorem zero_grid_mem {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq :
             ∀ j : ℤ,
               |ρ.im - (j : ℝ) / M| ≤ (K + 1 : ℝ) / M →
                 χ ∈
-                  derivLargeSet q (by omega) n
-                    (((1 + η : ℝ) : ℂ) + Complex.I * (((j : ℝ) / M : ℝ) : ℂ))
+                  derivLargeSet q hq n (((1 + η : ℝ) : ℂ) + Complex.I * (((j : ℝ) / M : ℝ) : ℂ))
                     (Real.exp (-(eulerDetectorExponent * (K : ℝ))) /
                       ((η ^ (n + 1) / (n.factorial : ℝ)) * 2)) := by
   obtain
     ⟨massConstA, massConstB, hmassConstA, hmassConstB, Kmin, C, K, m, n, M, hKreq, hKupper,
       hKupperFixed, hKmin, hCeq, hK, hn, hnm, hmK, hmCap, hM, hwidth, hlarge⟩ :=
     zero_grid_window hq hχ hp hinv hη hηsmall Krequested hKrequested hρre hzero hc hscale
-  have hq1 : 1 < q := by omega
+  have hq1 : 1 < q := hq
   have hχmem : χ ∈ primitiveCharacters q := by
     simp only [primitiveCharacters, Finset.mem_filter, Finset.mem_univ, true_and]
     exact hp
@@ -2704,7 +2602,7 @@ theorem card_le_grid_fiber {α : Type*} (s : Finset α) (height : α → ℝ) (T
         ((Finset.Icc (-(T * M : ℤ)) (T * M : ℤ)).filter fun m =>
             heightGridIncidence height M a m = true).card :=
       Finset.card_pos.mpr ⟨m, Finset.mem_filter.mpr ⟨hm, hinc⟩⟩
-    omega
+    exact hpos
   simpa only [Nat.mul_one] using
     card_mul_le_card_mul s (Finset.Icc (-(T * M : ℤ)) (T * M : ℤ))
       (fun a m => heightGridIncidence height M a m) 1 B hcoverage hfiber
@@ -2745,16 +2643,20 @@ theorem window_incidence_ge {α : Type*} (s : Finset α) (height : α → ℝ) (
       apply Finset.mem_Icc.mpr
       constructor
       · calc
-          -(T * M : ℤ) - (K + 1 : ℤ) ≤ -(T * M : ℤ) - K := by omega
+          -(T * M : ℤ) - (K + 1 : ℤ) ≤ -(T * M : ℤ) - K := sub_le_sub_left (Int.le_add_one le_rfl) _
           _ ≤ m₀ - K := sub_le_sub_right hm₀'.1 K
           _ ≤ m := hmLocal.1
       · calc
           m ≤ m₀ + K := hmLocal.2
           _ ≤ (T * M : ℤ) + K := by simpa only [add_comm] using add_le_add_right hm₀'.2 (K : ℤ)
-          _ ≤ (T * M : ℤ) + (K + 1 : ℤ) := by omega
+          _ ≤ (T * M : ℤ) + (K + 1 : ℤ) := add_le_add_right (Int.le_add_one le_rfl) _
     have hmDistance : |(m₀ : ℝ) - m| ≤ K := by
       rw [abs_le]
-      constructor <;> exact_mod_cast (show _ from by omega)
+      have h : -(K : ℤ) ≤ m₀ - m ∧ m₀ - m ≤ K := by
+        constructor
+        · linarith only [hmLocal.2]
+        · linarith only [hmLocal.1]
+      exact_mod_cast h
     have hMreal : 0 < (M : ℝ) := by exact_mod_cast hM
     have hsecond : |(m₀ : ℝ) / M - (m : ℝ) / M| ≤ (K : ℝ) / M := by
       rw [← sub_div, abs_div, abs_of_pos hMreal]
@@ -2776,7 +2678,11 @@ theorem window_incidence_ge {α : Type*} (s : Finset α) (height : α → ℝ) (
   have hlocalCard : localGrid.card = 2 * K + 1 := by
     dsimp only [localGrid]
     rw [Int.card_Icc]
-    omega
+    rw [show m₀ + (K : ℤ) + 1 - (m₀ - K) = ((2 * K + 1 : ℕ) : ℤ)
+        by
+        push_cast
+        ring,
+      Int.toNat_natCast]
   rw [hlocalCard] at hcard
   exact hcard
 
@@ -3233,208 +3139,118 @@ theorem zeroWindow_log_bound {q : ℕ} [NeZero q] (hq : 2 ≤ q) (χ : Dirichlet
       _ ≤ localLogConstant * (1 + η * Real.log ((q : ℝ) * (|t| + 3))) :=
         rectMass_localLog_le hq hχ hprim hinv hη hη1 z w hbox)
 
-open Classical in
-/--
-Inputs: a fixed primitive character, its zero-occurrence height window, and a detector that assigns
-an order-dependent threshold to every occurrence.
-Claim: the window fiber is at most its local multiplicity bound times the number of derivative
-orders whose values exceed their assigned thresholds at the grid point.
-Proof: if the fiber is nonempty, detect one occurrence to activate one order; bound the whole
-fiber by the unconditional local multiplicity estimate. The empty case is immediate.
-Role: transfers multiplicity-preserving zero incidence to a sum of derivative large-value events.
--/
-theorem zeroWindow_detector {q : ℕ} [NeZero q] (hq : 2 ≤ q) (χ : DirichletCharacter ℂ q)
-    (hχ : χ ≠ 1) (hprim : χ.IsPrimitive) (hinv : χ⁻¹ ≠ 1) {σ η : ℝ} (R : ℕ → ℝ) (hσ1 : σ ≤ 1)
-    (hσeta : 1 - σ ≤ η) (hη : 0 < η) (hηsmall : η ≤ 1 / 1288) (T nmax M K : ℕ)
-    (hwindow : (K + 1 : ℝ) / M ≤ η)
+/-- The Boolean height-window incidence is true exactly when the physical
+height distance satisfies its window bound. Unfold the Boolean choice.
+This supplies the distance needed to activate a detector event in each fiber. -/
+theorem windowGrid_true_iff {α : Type*} (height : α → ℝ) (M W : ℕ) (x : α) (m : ℤ) :
+    windowGridIncidence height M W x m = true ↔ |height x - (m : ℝ) / M| ≤ (W + 1 : ℝ) / M := by
+  unfold windowGridIncidence
+  split
+  · rename_i h
+    exact iff_of_true rfl h
+  · rename_i h
+    exact iff_of_false (by decide) h
+
+/-- For a primitive nonprincipal character and a near-one occurrence window,
+bound each fiber by its local multiplicity majorant times the number of active order
+events at that grid point. A nonempty fiber supplies an active event through its detector.
+This applies to high-prime signals without requiring derivative large sets. -/
+theorem zeroWindow_order_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) (χ : DirichletCharacter ℂ q)
+    (hχ : χ ≠ 1) (hprim : χ.IsPrimitive) (hinv : χ⁻¹ ≠ 1) {σ η : ℝ} (hσ1 : σ ≤ 1)
+    (hσeta : 1 - σ ≤ η) (hη : 0 < η) (hηsmall : η ≤ 1 / 1288) (T nmax M W : ℕ)
+    (hwindow : (W + 1 : ℝ) / M ≤ η) (event : ℕ → ℤ → Prop) [∀ n, DecidablePred (event n)]
     (hdetector :
       ∀
         x ∈
           DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
             ((1 : ℂ) + (T : ℝ) * Complex.I),
-        ∃ n : ℕ,
-          n ≤ nmax ∧
-            ∀ j : ℤ,
-              |x.1.im - (j : ℝ) / M| ≤ (K + 1 : ℝ) / M →
-                R n ≤
-                  ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                      (((1 + η : ℝ) : ℂ) + Complex.I * (((j : ℝ) / M : ℝ) : ℂ))‖)
+        ∃ n ≤ nmax, ∀ j : ℤ, |x.1.im - (j : ℝ) / M| ≤ (W + 1 : ℝ) / M → event n j)
     (m : ℤ) :
     ((DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
               ((1 : ℂ) + (T : ℝ) * Complex.I)).filter
-          (fun x => windowGridIncidence (fun y => y.1.im) M K x m = true)).card ≤
+          (fun x ↦ windowGridIncidence (fun y ↦ y.1.im) M W x m = true)).card ≤
       Nat.ceil (localLogConstant * (1 + 8 * η * Real.log ((q : ℝ) * (|((m : ℝ) / M)| + 3)))) *
-        (∑ n ∈ Finset.range (nmax + 1),
-          if
-              R n ≤
-                ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                    (((1 + η : ℝ) : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ then
-            1
-          else 0) := by
+        (∑ n ∈ Finset.range (nmax + 1), if event n m then 1 else 0) := by
   classical
   let occ :=
     DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
       ((1 : ℂ) + (T : ℝ) * Complex.I)
-  let fiber := occ.filter fun x => windowGridIncidence (fun y => y.1.im) M K x m = true
+  let fiber := occ.filter fun x ↦ windowGridIncidence (fun y ↦ y.1.im) M W x m = true
   let weight := localLogConstant * (1 + 8 * η * Real.log ((q : ℝ) * (|((m : ℝ) / M)| + 3)))
-  have hηlocal : 0 < 8 * η := by positivity
-  have hηlocalSmall : 8 * η ≤ 1 / 2 := by nlinarith only [hηsmall]
-  have hwindowLocal : (K + 1 : ℝ) / M ≤ (8 * η) / 8 := by
-    simpa only [mul_div_cancel_left₀ η (by norm_num : (8 : ℝ) ≠ 0)] using hwindow
-  have hσlocal : 1 - σ ≤ (8 * η) / 8 := by nlinarith only [hσeta]
   have hlocal :=
-    zeroWindow_log_bound hq χ hχ hprim hinv hσ1 hσlocal hηlocal hηlocalSmall T M K hwindowLocal m
-  have hfiberReal : (fiber.card : ℝ) ≤ weight := by
+    zeroWindow_log_bound hq χ hχ hprim hinv hσ1 (show 1 - σ ≤ (8 * η) / 8 by nlinarith only [hσeta])
+      (mul_pos (by norm_num only) hη) (show 8 * η ≤ 1 / 2 by nlinarith only [hηsmall]) T M W
+      (show (W + 1 : ℝ) / M ≤ (8 * η) / 8 by nlinarith only [hwindow]) m
+  have hreal : (fiber.card : ℝ) ≤ weight := by
     simpa only [fiber, occ, weight, mul_assoc] using hlocal
-  have hfiberNat : fiber.card ≤ Nat.ceil weight := by
-    have hceil : (fiber.card : ℝ) ≤ (Nat.ceil weight : ℝ) := hfiberReal.trans (Nat.le_ceil weight)
-    exact_mod_cast hceil
-  change
-    fiber.card ≤
-      Nat.ceil weight *
-        (∑ n ∈ Finset.range (nmax + 1),
-          if
-              R n ≤
-                ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                    (((1 + η : ℝ) : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ then
-            1
-          else 0)
-  by_cases hpos : 0 < fiber.card
-  · obtain ⟨x, hx⟩ := Finset.card_pos.mp hpos
-    obtain ⟨n, hn, hgrid⟩ := hdetector x (Finset.mem_filter.mp hx).1
-    have hinc := (Finset.mem_filter.mp hx).2
-    unfold windowGridIncidence at hinc
-    split at hinc
-    · rename_i hdist
-      have hnmem : n ∈ Finset.range (nmax + 1) := by
-        simp only [Finset.mem_range]
-        omega
-      have hterm :
-        (if
-              R n ≤
-                ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                    (((1 + η : ℝ) : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ then
-            1
-          else 0) =
-          1 := by
-        simp only [hgrid m hdist, ↓reduceIte]
-      have hsum :
-        1 ≤
-          ∑ n ∈ Finset.range (nmax + 1),
-            if
-                R n ≤
-                  ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                      (((1 + η : ℝ) : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ then
-              1
-            else 0 := by
-        calc
-          1 =
-              if
-                  R n ≤
-                    ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                        (((1 + η : ℝ) : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ then
-                1
-              else 0 :=
-            hterm.symm
-          _ ≤ _ :=
-            Finset.single_le_sum (s := Finset.range (nmax + 1)) (f := fun k =>
-              if
-                  R k ≤
-                    ‖iteratedDeriv k (logDeriv (DirichletCharacter.LFunction χ))
-                        (((1 + η : ℝ) : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ then
-                1
-              else 0)
-              (fun k hk => by split_ifs <;> omega) hnmem
-      calc
-        fiber.card ≤ Nat.ceil weight := hfiberNat
-        _ ≤ Nat.ceil weight * _ := by simpa only [Nat.mul_one] using Nat.mul_le_mul_left _ hsum
-    · simp only [Bool.false_eq_true] at hinc
-  · have hcard : fiber.card = 0 := Nat.eq_zero_of_not_pos hpos
-    simp only [hcard, Nat.zero_le]
+  have hbound : fiber.card ≤ Nat.ceil weight := by exact_mod_cast hreal.trans (Nat.le_ceil weight)
+  apply card_orderEvents_le fiber (Nat.ceil weight) nmax (fun n ↦ event n m) hbound
+  intro hnonempty
+  obtain ⟨x, hx⟩ := hnonempty
+  obtain ⟨n, hn, hgrid⟩ := hdetector x (Finset.mem_filter.mp hx).1
+  have hdist := (windowGrid_true_iff (fun y ↦ y.1.im) M W x m).mp (Finset.mem_filter.mp hx).2
+  exact ⟨n, hn, hgrid m hdist⟩
 
-open Classical in
-/--
-Inputs: a primitive nonprincipal character, a bounded zero-occurrence window, a detector order
-bound, and a height mesh whose width is at most the near-one scale.
-Claim: the number of occurrences times the number of grid points in each occurrence window is at
-most the sum over the expanded grid of a local multiplicity weight times the derivative-order
-large-value count.
-Proof: each occurrence contributes at least `2*K+1` incidences; at each grid point, bound the
-fiber by the local multiplicity estimate and the detector-order count, then double-count incidences.
-Role: transfers multiplicity-preserving zero incidence to a weighted finite family of derivative
-large-value events.
--/
-theorem zeroWindow_order_sum {q : ℕ} [NeZero q] (hq : 2 ≤ q) (χ : DirichletCharacter ℂ q)
-    (hχ : χ ≠ 1) (hprim : χ.IsPrimitive) (hinv : χ⁻¹ ≠ 1) {σ η : ℝ} (R : ℕ → ℝ) (hσ1 : σ ≤ 1)
-    (hσeta : 1 - σ ≤ η) (hη : 0 < η) (hηsmall : η ≤ 1 / 1288) (T nmax M K : ℕ) (hM : 0 < M)
-    (hwindow : (K + 1 : ℝ) / M ≤ η)
+/-- For a character's multiplicity-indexed occurrences and a shared window
+detector, multiply the count by the grid-incidence gain and bound it by the weighted
+order-event sum over the expanded grid. Double-count incidences using the local fiber
+estimate. This retains multiplicities and every incident grid point. -/
+theorem occurrence_window_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) (χ : DirichletCharacter ℂ q)
+    (hχ : χ ≠ 1) (hprim : χ.IsPrimitive) (hinv : χ⁻¹ ≠ 1) {σ η : ℝ} (hσ1 : σ ≤ 1)
+    (hσeta : 1 - σ ≤ η) (hη : 0 < η) (hηsmall : η ≤ 1 / 1288) (T nmax M W : ℕ) (hM : 0 < M)
+    (hwindow : (W + 1 : ℝ) / M ≤ η) (event : ℕ → ℤ → Prop) [∀ n, DecidablePred (event n)]
     (hdetector :
       ∀
         x ∈
           DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
             ((1 : ℂ) + (T : ℝ) * Complex.I),
-        ∃ n : ℕ,
-          n ≤ nmax ∧
-            ∀ j : ℤ,
-              |x.1.im - (j : ℝ) / M| ≤ (K + 1 : ℝ) / M →
-                R n ≤
-                  ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                      (((1 + η : ℝ) : ℂ) + Complex.I * (((j : ℝ) / M : ℝ) : ℂ))‖) :
+        ∃ n ≤ nmax, ∀ j : ℤ, |x.1.im - (j : ℝ) / M| ≤ (W + 1 : ℝ) / M → event n j) :
     (DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
             ((1 : ℂ) + (T : ℝ) * Complex.I)).card *
-        (2 * K + 1) ≤
-      ∑ m ∈ Finset.Icc (-(T * M : ℤ) - (K + 1 : ℤ)) ((T * M : ℤ) + (K + 1 : ℤ)),
+        (2 * W + 1) ≤
+      ∑ m ∈ Finset.Icc (-(T * M : ℤ) - (W + 1 : ℤ)) ((T * M : ℤ) + (W + 1 : ℤ)),
         Nat.ceil (localLogConstant * (1 + 8 * η * Real.log ((q : ℝ) * (|((m : ℝ) / M)| + 3)))) *
-          (∑ n ∈ Finset.range (nmax + 1),
-            if
-                R n ≤
-                  ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                      (((1 + η : ℝ) : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ then
-              1
-            else 0) := by
+          (∑ n ∈ Finset.range (nmax + 1), if event n m then 1 else 0) := by
+  classical
   let occ :=
     DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
       ((1 : ℂ) + (T : ℝ) * Complex.I)
-  let height :
-    (Σ ρ : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ)) → ℝ := fun x =>
-    x.1.im
-  let grid := Finset.Icc (-(T * M : ℤ) - (K + 1 : ℤ)) ((T * M : ℤ) + (K + 1 : ℤ))
-  let incidence := fun x m => windowGridIncidence height M K x m
-  let fiberBound : ℤ → ℕ := fun m =>
+  let grid := Finset.Icc (-(T * M : ℤ) - (W + 1 : ℤ)) ((T * M : ℤ) + (W + 1 : ℤ))
+  let inc :
+    (Σ ρ : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ)) → ℤ → Bool :=
+    windowGridIncidence (fun x ↦ x.1.im) M W
+  let bound := fun m : ℤ ↦
     Nat.ceil (localLogConstant * (1 + 8 * η * Real.log ((q : ℝ) * (|((m : ℝ) / M)| + 3)))) *
-      (∑ n ∈ Finset.range (nmax + 1),
-        if
-            R n ≤
-              ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                  (((1 + η : ℝ) : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ then
-          1
-        else 0)
-  have hheight : ∀ x ∈ occ, -(T : ℝ) ≤ height x ∧ height x ≤ T := by
-    intro x hx
-    exact occurrence_height_mem χ hχ σ T hx
-  have hlower := window_incidence_ge occ height T M K hM hheight
-  have hupper : ∀ m ∈ grid, (occ.filter fun x => incidence x m = true).card ≤ fiberBound m := by
+      (∑ n ∈ Finset.range (nmax + 1), if event n m then 1 else 0)
+  have hlower :=
+    window_incidence_ge occ (fun x ↦ x.1.im) T M W hM (fun x hx ↦ occurrence_height_mem χ hχ σ T hx)
+  have hupper : ∀ m ∈ grid, (occ.filter fun x ↦ inc x m = true).card ≤ bound m := by
     intro m hm
-    simpa only [occ, height, incidence, fiberBound] using
-      zeroWindow_detector hq χ hχ hprim hinv R hσ1 hσeta hη hηsmall T nmax M K hwindow hdetector m
-  have hcount := card_mul_fiber_le occ grid incidence (2 * K + 1) fiberBound hlower hupper
-  simpa only [occ, grid, incidence, height, fiberBound] using hcount
+    exact
+      zeroWindow_order_le hq χ hχ hprim hinv hσ1 hσeta hη hηsmall T nmax M W hwindow event hdetector
+        m
+  exact card_mul_fiber_le occ grid inc (2 * W + 1) bound hlower hupper
 
-open Classical in
-/--
-Inputs: a shared detector on the primitive-family occurrence ledger and a height mesh of width at
-most the near-one scale.
-Claim: the family occurrence count times the window-incidence gain is bounded by a conductor,
-character, and grid sum of local multiplicity weights times derivative-order event counts.
-Proof: apply the fixed-character incidence estimate in each nonprincipal primitive branch, using
-ledger membership to obtain its detector, then sum the finite inequalities over conductors and
-characters.
-Role: aggregates the multiplicity-preserving incidence estimate at the family level before the
-global cutoff bounds its local weights.
--/
-theorem familyCount_derivSum (Q : ℕ) {σ η : ℝ} (R : ℕ → ℝ) (hσ1 : σ ≤ 1) (hσeta : 1 - σ ≤ η)
-    (hη : 0 < η) (hηsmall : η ≤ 1 / 1288) (T nmax M K : ℕ) (hM : 0 < M)
-    (hwindow : (K + 1 : ℝ) / M ≤ η)
+/-- A nonprincipal character at a positive successor modulus has modulus at
+least two. Modulus one has only the principal character.
+This recovers the modulus hypothesis inside finite conductor-family sums. -/
+theorem modulus_succ_ge_two (k : ℕ) (χ : DirichletCharacter ℂ (k + 1)) (hχ : χ ≠ 1) :
+    2 ≤ k + 1 := by
+  exact (Nat.two_le_iff _).mpr ⟨Nat.succ_ne_zero _, DirichletL.character_level_ne_one_of_ne_one hχ⟩
+
+section
+
+attribute [local instance low] Classical.propDecidable
+
+/-- For a primitive-family occurrence detector with arbitrary order events,
+bound the occurrence count times its window gain by the conductor-character-grid sum
+of local multiplicity weights times order-event counts. Inject each character's
+occurrences into the family ledger and sum the per-character incidence inequalities.
+This is the event-independent family interface for normalized high-prime counting. -/
+theorem family_window_le (Q : ℕ) {σ η : ℝ} (hσ1 : σ ≤ 1) (hσeta : 1 - σ ≤ η) (hη : 0 < η)
+    (hηsmall : η ≤ 1 / 1288) (T nmax M W : ℕ) (hM : 0 < M) (hwindow : (W + 1 : ℝ) / M ≤ η)
+    (event : (q : Fin Q) → DirichletCharacter ℂ (q.val + 1) → ℕ → ℤ → Prop)
+    [∀ q χ n, DecidablePred (event q χ n)]
     (hdetector :
       ∀
         {x :
@@ -3442,30 +3258,18 @@ theorem familyCount_derivSum (Q : ℕ) {σ η : ℝ} (R : ℕ → ℝ) (hσ1 : �
             Σ χ : DirichletCharacter ℂ (q.val + 1),
               Σ ρ : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ)},
         x ∈ occurrenceLedger Q σ T →
-          ∃ n : ℕ,
-            n ≤ nmax ∧
-              ∀ j : ℤ,
-                |x.2.2.1.im - (j : ℝ) / M| ≤ (K + 1 : ℝ) / M →
-                  R n ≤
-                    ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction x.2.1))
-                        (((1 + η : ℝ) : ℂ) + Complex.I * (((j : ℝ) / M : ℝ) : ℂ))‖) :
-    occurrenceNatCount Q σ T * (2 * K + 1 : ℝ) ≤
+          ∃ n ≤ nmax, ∀ j : ℤ, |x.2.2.1.im - (j : ℝ) / M| ≤ (W + 1 : ℝ) / M → event x.1 x.2.1 n j) :
+    occurrenceNatCount Q σ T * (2 * W + 1 : ℝ) ≤
       ∑ q : Fin Q,
         ∑ χ : DirichletCharacter ℂ (q.val + 1),
           if _hχ : χ ≠ 1 then
             if _hprim : χ.IsPrimitive then
-              ∑ m ∈ Finset.Icc (-(T * M : ℤ) - (K + 1 : ℤ)) ((T * M : ℤ) + (K + 1 : ℤ)),
+              ∑ m ∈ Finset.Icc (-(T * M : ℤ) - (W + 1 : ℤ)) ((T * M : ℤ) + (W + 1 : ℤ)),
                 (Nat.ceil
-                    (localLogConstant *
-                        (1 + 8 * η * Real.log (((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3))) :
-                      ℝ) *
-                  (∑ n ∈ Finset.range (nmax + 1),
-                    if
-                        R n ≤
-                          ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                              (((1 + η : ℝ) : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ then
-                      (1 : ℝ)
-                    else 0))
+                      (localLogConstant *
+                        (1 + 8 * η * Real.log (((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3)))) :
+                    ℝ) *
+                  (∑ n ∈ Finset.range (nmax + 1), if event q χ n m then (1 : ℝ) else 0)
             else 0
           else 0 := by
   unfold occurrenceNatCount
@@ -3478,52 +3282,155 @@ theorem familyCount_derivSum (Q : ℕ) {σ η : ℝ} (R : ℕ → ℝ) (hσ1 : �
   by_cases hχ : χ ≠ 1
   · by_cases hprim : χ.IsPrimitive
     · simp only [dite_eq_left hχ, dite_eq_left hprim]
-      have hmod : 2 ≤ q.val + 1 := by
-        by_contra hmod
-        have hqzero : q.val = 0 := by omega
-        have hqone : q.val + 1 = 1 := by omega
-        have hsub : Subsingleton (DirichletCharacter ℂ (q.val + 1)) := by
-          rw [hqone]
-          exact (inferInstance : Subsingleton (DirichletCharacter ℂ 1))
-        exact hχ (hsub.elim χ 1)
-      have hneZero : NeZero (q.val + 1) := ⟨Nat.ne_of_gt (by omega)⟩
-      have hinv : χ⁻¹ ≠ 1 := by
-        intro hinv
-        exact hχ (inv_eq_one.mp hinv)
-      have hdetectorChar :
+      have hq : NeZero (q.val + 1) := ⟨Nat.succ_ne_zero q.val⟩
+      have hcharDetector :
         ∀
           x ∈
             DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
               ((1 : ℂ) + (T : ℝ) * Complex.I),
-          ∃ n : ℕ,
-            n ≤ nmax ∧
-              ∀ j : ℤ,
-                |x.1.im - (j : ℝ) / M| ≤ (K + 1 : ℝ) / M →
-                  R n ≤
-                    ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                        (((1 + η : ℝ) : ℂ) + Complex.I * (((j : ℝ) / M : ℝ) : ℂ))‖ := by
+          ∃ n ≤ nmax, ∀ j : ℤ, |x.1.im - (j : ℝ) / M| ≤ (W + 1 : ℝ) / M → event q χ n j := by
         intro x hx
-        let event :
-          Σ q : Fin Q,
-            Σ χ : DirichletCharacter ℂ (q.val + 1),
-              Σ ρ : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ) :=
-          ⟨q, ⟨χ, x⟩⟩
-        have hxledger : event ∈ occurrenceLedger Q σ T := by
-          simp only [event, occurrenceLedger, Finset.mem_sigma, Finset.mem_univ, dite_eq_left hχ,
+        have hxledger :
+          (⟨q, ⟨χ, x⟩⟩ :
+              Σ q : Fin Q,
+                Σ χ : DirichletCharacter ℂ (q.val + 1),
+                  Σ ρ : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ)) ∈
+            occurrenceLedger Q σ T := by
+          simp only [occurrenceLedger, Finset.mem_sigma, Finset.mem_univ, dite_eq_left hχ,
             dite_eq_left hprim]
           exact ⟨trivial, trivial, hx⟩
-        obtain ⟨n, hn, hgrid⟩ := hdetector hxledger
-        refine ⟨n, hn, ?_⟩
-        intro j hj
-        simpa only [event] using hgrid j hj
+        exact hdetector hxledger
       have hchar :=
-        @zeroWindow_order_sum (q.val + 1) hneZero hmod χ hχ hprim hinv σ η R hσ1 hσeta hη hηsmall T
-          nmax M K hM hwindow hdetectorChar
+        @occurrence_window_le (q.val + 1) hq (modulus_succ_ge_two q.val χ hχ) χ hχ hprim
+          (fun h ↦ hχ (inv_eq_one.mp h)) σ η hσ1 hσeta hη hηsmall T nmax M W hM hwindow (event q χ)
+          _ hcharDetector
       exact_mod_cast hchar
     · simp only [dite_eq_left hχ, dite_eq_right hprim, zero_mul]
       exact le_rfl
   · simp only [dite_eq_right hχ, zero_mul]
     exact le_rfl
+
+/-- For a positive conductor cap and mesh density, a grid window of physical width at most
+one has local conductor-height logarithm at most twice the global logarithm.
+Bound the grid height by `T+1` and the local logarithm argument by the square of the
+global argument. This controls multiplicity weights at general scales. -/
+theorem expandedGrid_log_le {Q T M W : ℕ} (hM : 0 < M) (hwindow : (W + 1 : ℝ) / M ≤ 1) (q : Fin Q)
+    (m : ℤ) (hm : m ∈ Finset.Icc (-(T * M : ℤ) - (W + 1 : ℤ)) ((T * M : ℤ) + (W + 1 : ℤ))) :
+    Real.log (((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3)) ≤
+      2 * Real.log ((Q : ℝ) * ((T : ℝ) + 3)) := by
+  have hq : ((q.val + 1 : ℕ) : ℝ) ≤ (Q : ℝ) := Nat.cast_le.mpr (Nat.succ_le_of_lt q.isLt)
+  have hqpos : (0 : ℝ) < ((q.val + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos _)
+  have hQreal : 1 ≤ (Q : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt q.isLt)
+  have hT : 0 ≤ (T : ℝ) := Nat.cast_nonneg T
+  have hMreal : 0 < (M : ℝ) := Nat.cast_pos.mpr hM
+  have hmInt : |m| ≤ (T * M : ℤ) + (W + 1 : ℤ) :=
+    abs_le.mpr ⟨by linarith only [(Finset.mem_Icc.mp hm).1], (Finset.mem_Icc.mp hm).2⟩
+  have hmReal : |(m : ℝ)| ≤ (T : ℝ) * M + (W + 1 : ℝ) := by exact_mod_cast hmInt
+  have hheight : |(m : ℝ) / M| ≤ (T : ℝ) + 1 := by
+    rw [abs_div, abs_of_pos hMreal]
+    apply (div_le_iff₀ hMreal).mpr
+    have hwidth := (div_le_iff₀ hMreal).mp hwindow
+    nlinarith only [hmReal, hwidth]
+  have harg : ((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3) ≤ ((Q : ℝ) * ((T : ℝ) + 3)) ^ 2 := by
+    have hheight' : |((m : ℝ) / M)| + 3 ≤ ((T : ℝ) + 3) ^ 2 := by nlinarith only [hheight, hT]
+    have hQsq : (Q : ℝ) ≤ (Q : ℝ) ^ 2 := by nlinarith only [hQreal]
+    calc
+      _ ≤ (Q : ℝ) * (((T : ℝ) + 3) ^ 2) :=
+        mul_le_mul hq hheight' (by linarith only [abs_nonneg ((m : ℝ) / M)])
+          (by linarith only [hQreal])
+      _ ≤ (Q : ℝ) ^ 2 * (((T : ℝ) + 3) ^ 2) := mul_le_mul_of_nonneg_right hQsq (sq_nonneg _)
+      _ = _ := by ring
+  have hargpos :=
+    mul_pos hqpos (by linarith only [abs_nonneg ((m : ℝ) / M)] : 0 < |((m : ℝ) / M)| + 3)
+  have hlog := Real.log_le_log hargpos harg
+  simpa only [Real.log_pow, Nat.cast_ofNat] using hlog
+
+/-- For a small positive shift and a narrow grid window, the local multiplicity ceiling is
+bounded by one common ceiling linear in the scaled conductor-height logarithm.
+Apply the expanded-grid logarithm comparison and ceiling monotonicity.
+This preserves the scale dependence needed for general zero-density estimates. -/
+theorem gridLocalCeil_le {Q T M W : ℕ} {η : ℝ} (hη : 0 < η) (hηsmall : η ≤ 1 / 1288) (hM : 0 < M)
+    (hwindow : (W + 1 : ℝ) / M ≤ η / 8) (q : Fin Q) (m : ℤ)
+    (hm : m ∈ Finset.Icc (-(T * M : ℤ) - (W + 1 : ℤ)) ((T * M : ℤ) + (W + 1 : ℤ))) :
+    Nat.ceil
+        (localLogConstant *
+          (1 + 8 * η * Real.log (((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3)))) ≤
+      Nat.ceil (localLogConstant * (1 + 16 * η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)))) := by
+  have hwidth : (W + 1 : ℝ) / M ≤ 1 := by linarith only [hwindow, hηsmall]
+  have hlog := expandedGrid_log_le hM hwidth q m hm
+  apply Nat.ceil_mono
+  apply mul_le_mul_of_nonneg_left _ localLogConstant_pos.le
+  nlinarith only [hlog, hη]
+
+/-- The global logarithmic cutoff supplies an absolute ceiling on the local
+multiplicity weight. Both the derivative and prime signal bounds use this cap. -/
+theorem gridCeil_of_cutoff {Q T : ℕ} {η : ℝ}
+    (hglobal : η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)) ≤ 3) :
+    Nat.ceil (localLogConstant * (1 + 16 * η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)))) ≤
+      Nat.ceil (49 * localLogConstant) := by
+  apply Nat.ceil_mono
+  rw [mul_comm (49 : ℝ)]
+  exact mul_le_mul_of_nonneg_left (by linarith only [hglobal]) localLogConstant_pos.le
+
+/-- Given a multiplicity-preserving occurrence detector, bound zero count times window
+gain by any upper bound for the logarithmic weight times the family order-event sum.
+Use the existing incidence estimate and compare its local weights on the expanded grid.
+This replaces the fixed-scale restriction in the finite event-count interface. -/
+theorem scaleFamily_events_le (Q : ℕ) {C : ℕ} {σ η : ℝ} (hσ1 : σ ≤ 1) (hσeta : 1 - σ ≤ η)
+    (hη : 0 < η) (hηsmall : η ≤ 1 / 1288) (T nmax M W : ℕ) (hM : 0 < M)
+    (hwindow : (W + 1 : ℝ) / M ≤ η / 8)
+    (hcap : Nat.ceil (localLogConstant * (1 + 16 * η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)))) ≤ C)
+    (event : (q : Fin Q) → DirichletCharacter ℂ (q.val + 1) → ℕ → ℤ → Prop)
+    [∀ q χ n, DecidablePred (event q χ n)]
+    (hdetector :
+      ∀
+        {x :
+          Σ q : Fin Q,
+            Σ χ : DirichletCharacter ℂ (q.val + 1),
+              Σ ρ : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ)},
+        x ∈ occurrenceLedger Q σ T →
+          ∃ n ≤ nmax, ∀ j : ℤ, |x.2.2.1.im - (j : ℝ) / M| ≤ (W + 1 : ℝ) / M → event x.1 x.2.1 n j) :
+    occurrenceNatCount Q σ T * (2 * W + 1 : ℝ) ≤
+      (C : ℝ) *
+        (∑ q : Fin Q,
+          ∑ χ : DirichletCharacter ℂ (q.val + 1),
+            if _hχ : χ ≠ 1 then
+              if _hprim : χ.IsPrimitive then
+                ∑ m ∈ Finset.Icc (-(T * M : ℤ) - (W + 1 : ℤ)) ((T * M : ℤ) + (W + 1 : ℤ)),
+                  ∑ n ∈ Finset.range (nmax + 1), if event q χ n m then (1 : ℝ) else 0
+              else 0
+            else 0) := by
+  have hinc :=
+    family_window_le Q hσ1 hσeta hη hηsmall T nmax M W hM
+      (show (W + 1 : ℝ) / M ≤ η by nlinarith only [hwindow, hη]) event hdetector
+  apply hinc.trans
+  simp only [Finset.mul_sum, mul_dite, mul_zero]
+  apply Finset.sum_le_sum
+  intro q hqmem
+  apply Finset.sum_le_sum
+  intro χ hχmem
+  by_cases hχ : χ ≠ 1
+  · by_cases hprim : χ.IsPrimitive
+    · simp only [dite_eq_left hχ, dite_eq_left hprim]
+      apply Finset.sum_le_sum
+      intro m hm
+      have hc := gridLocalCeil_le hη hηsmall hM hwindow q m hm
+      have hcreal :
+        (Nat.ceil
+              (localLogConstant *
+                (1 + 8 * η * Real.log (((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3)))) :
+            ℝ) ≤
+          (C : ℝ) :=
+        Nat.cast_le.mpr (hc.trans hcap)
+      apply Finset.sum_le_sum
+      intro n hn
+      exact mul_le_mul_of_nonneg_right hcreal (by split <;> norm_num only)
+    · simp only [dite_eq_left hχ, dite_eq_right hprim]
+      exact le_rfl
+  · simp only [dite_eq_right hχ]
+    exact le_rfl
+
+end
 
 /--
 Inputs: a conductor cutoff and the local-scale, height-grid, and real-part hypotheses for the
@@ -3579,14 +3486,7 @@ theorem windowCount_log_sum (Q : ℕ) (η : ℝ) (hη : 0 < η) (hη1 : η ≤ 1
       by_cases hχ : χ ≠ 1
       · by_cases hprim : χ.IsPrimitive
         · simp only [dite_eq_left hχ, dite_eq_left hprim]
-          have hmod : 2 ≤ q.val + 1 := by
-            by_contra hmod
-            have hqzero : q.val = 0 := by omega
-            have hqone : q.val + 1 = 1 := by omega
-            have hsub : Subsingleton (DirichletCharacter ℂ (q.val + 1)) := by
-              rw [hqone]
-              exact (inferInstance : Subsingleton (DirichletCharacter ℂ 1))
-            exact hχ (hsub.elim χ 1)
+          have hmod := modulus_succ_ge_two q.val χ hχ
           have hinv : χ⁻¹ ≠ 1 := by
             intro hinv
             apply hχ
@@ -3775,7 +3675,7 @@ theorem derivCount_sieve_le (Qmax cutoff n : ℕ) (hQ : 0 < Qmax) (hcutoff : 1 �
           ((σ - 1) / 2) ≤
         R / 2) :
     derivLargeCount Qmax n s R * (R / 2) ^ 2 ≤
-      (2 * ((cutoff + 1 : ℕ) : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) *
+      (((cutoff + 1 : ℕ) : ℝ) + 2 * ((Qmax * Qmax : ℕ) : ℝ)) *
         ∑ k ∈ Finset.range (cutoff + 1),
           ‖LSeries.term (LSeries.logMul^[n] (fun j : ℕ => (ArithmeticFunction.vonMangoldt j : ℂ))) s
                 k‖ ^
@@ -3800,12 +3700,16 @@ theorem derivCount_sieve_le (Qmax cutoff n : ℕ) (hQ : 0 < Qmax) (hcutoff : 1 �
     unfold derivLargeCount
     exact_mod_cast hcount
   have hlargeCount :=
-    charCount_sieve_Ioc Qmax hQ (cutoff + 1) support (Finset.Subset.refl _) coeff ((R / 2) ^ 2)
+    charCount_sieve_Ioc Qmax hQ 0 (cutoff + 1) support
+      (fun k hk =>
+        Finset.mem_Ico.mpr
+          ⟨Nat.zero_le _, by
+            rw [Nat.zero_add]; exact Finset.mem_range.mp hk⟩)
+      coeff ((R / 2) ^ 2)
   have hcounts :
     (∑ q ∈ (Finset.Ioc 1 Qmax).attach, ((polyLargeSet q.val n cutoff s ((R / 2) ^ 2)).card : ℝ)) *
         ((R / 2) ^ 2) ≤
-      (2 * ((cutoff + 1 : ℕ) : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) *
-        ∑ k ∈ support, ‖coeff k‖ ^ 2 := by
+      (((cutoff + 1 : ℕ) : ℝ) + 2 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ k ∈ support, ‖coeff k‖ ^ 2 := by
     simpa only [polyLargeSet, support, coeff, Real.norm_eq_abs] using hlargeCount
   calc
     _ ≤
@@ -3879,7 +3783,7 @@ theorem derivCount_cutoff (Qmax n : ℕ) (hQ : 0 < Qmax) {σ : ℝ} (hσ : 1 < �
     ∃ cutoff : ℕ,
       1 ≤ cutoff ∧
         derivLargeCount Qmax n s R * (R / 2) ^ 2 ≤
-          (2 * ((cutoff + 1 : ℕ) : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) *
+          (((cutoff + 1 : ℕ) : ℝ) + 2 * ((Qmax * Qmax : ℕ) : ℝ)) *
             ∑ k ∈ Finset.range (cutoff + 1),
               ‖LSeries.term
                     (LSeries.logMul^[n] (fun j : ℕ => (ArithmeticFunction.vonMangoldt j : ℂ))) s
@@ -3929,20 +3833,19 @@ theorem uniform_nearOne_mesh {η : ℝ} (hη : 0 < η) (hηsmall : η ≤ 1 / 12
   let nmax : ℕ := Kmax * localMultiplicityCap
   let Mmin : ℕ := Nat.ceil (8 * (Kmax + 1 : ℝ) / η)
   let B : ℝ := Real.exp (-(eulerDetectorExponent * (Kmax : ℝ)))
-  have hB : 0 < B := by
-    dsimp only [B]; positivity
-  have hCapNonneg : 0 ≤ (localMultiplicityCap : ℝ) := by positivity
-  have hLog3 : 0 < Real.log (3 : ℝ) := Real.log_pos (by norm_num)
+  have hB : 0 < B := Real.exp_pos _
+  have hCapNonneg : 0 ≤ (localMultiplicityCap : ℝ) := Nat.cast_nonneg _
+  have hLog3 : 0 < Real.log (3 : ℝ) := Real.log_pos (by norm_num only)
   have hLogDen : 0 < Real.log (8 * ((localMultiplicityCap : ℝ) + 1)) :=
     Real.log_pos (by nlinarith only [hCapNonneg])
-  have hLog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num)
+  have hLog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num only)
   have hExponent : 0 < eulerDetectorExponent := by
     unfold eulerDetectorExponent genusDetectorExponent
     have hmul : 0 ≤ (localMultiplicityCap : ℝ) * Real.log 3 := mul_nonneg hCapNonneg hLog3.le
     nlinarith only [hmul, hLogDen, hLog2]
   have hσ : 1 < 1 + η := by linarith only [hη]
   have hσsmall : (1 + η) - 1 ≤ 1 := by
-    have hηone : η ≤ 1 := le_trans hηsmall (by norm_num)
+    have hηone : η ≤ 1 := le_trans hηsmall (by norm_num only)
     nlinarith only [hηone]
   obtain ⟨M, hMmin, hM, hmesh⟩ := exists_scaledMesh hσ nmax Kmax Mmin hB
   have hwidth : (Kmax + 1 : ℝ) / M ≤ η / 8 := by
@@ -3969,7 +3872,7 @@ theorem uniform_nearOne_mesh {η : ℝ} (hη : 0 < η) (hηsmall : η ≤ 1 / 12
   have hnmax : n ≤ nmax := by
     dsimp only [nmax]
     have hmul : m ≤ Kmax * localMultiplicityCap := hmCap.trans (Nat.mul_le_mul_right _ hKmax)
-    omega
+    exact (Nat.le_succ n).trans (hnm.le.trans hmul)
   have hηeq : 1 + η - 1 = η := by ring
   have hnorm :
     B ≤
@@ -3988,109 +3891,82 @@ theorem uniform_nearOne_mesh {η : ℝ} (hη : 0 < η) (hηsmall : η ≤ 1 / 12
   have hgrid := hmesh χ hχ (t := ρ.im) n hnmax hnorm j hj
   simpa only [hηeq] using hgrid
 
-/-
+/--
 Inputs: a global conductor-height cutoff, a nonnegative scale, and a finite modulus/height pair.
 Claim: the global logarithmic bound implies the corresponding bound at every modulus and height.
 Proof: bound each local conductor and height factor by the global factors, then use monotonicity of
 the logarithm and multiplication by a nonnegative scale.
 Role: converts the global cutoff hypothesis into the local hypothesis required by the detector.
 -/
-theorem eta_log_qheight_le {Q T : ℕ} (hQ : 0 < Q) {η : ℝ} (hη : 0 ≤ η)
+theorem eta_log_qheight_le {Q T : ℕ} {η : ℝ} (hη : 0 ≤ η)
     (hglobal : η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)) ≤ 3) (q : Fin Q) {t : ℝ} (ht : |t| ≤ T) :
     η * Real.log (((q.val + 1 : ℕ) : ℝ) * (|t| + 3)) ≤ 3 := by
-  have hqNat : q.val + 1 ≤ Q := by omega
+  have hqNat : q.val + 1 ≤ Q := q.isLt
   have hq : ((q.val + 1 : ℕ) : ℝ) ≤ (Q : ℝ) := by exact_mod_cast hqNat
-  have ht' : |t| + 3 ≤ (T : ℝ) + 3 := by
-    have htcast : (|t| : ℝ) ≤ (T : ℝ) := by exact_mod_cast ht
-    simpa only [add_comm] using add_le_add_right htcast 3
-  have harg : ((q.val + 1 : ℕ) : ℝ) * (|t| + 3) ≤ (Q : ℝ) * ((T : ℝ) + 3) := by
-    exact mul_le_mul hq ht' (by positivity) (by positivity)
-  have hlog := Real.log_le_log (by positivity) harg
+  have hheight : 0 < |t| + 3 := add_pos_of_nonneg_of_pos (abs_nonneg _) (by norm_num only)
+  have harg := mul_le_mul hq (add_le_add_left ht 3) hheight.le (Nat.cast_nonneg _)
+  have hlog := Real.log_le_log (mul_pos (Nat.cast_pos.mpr (Nat.succ_pos _)) hheight) harg
   exact (mul_le_mul_of_nonneg_left hlog hη).trans hglobal
 
-/--
-Inputs: a global conductor-height cutoff, a positive scale, a mesh-width bound, and a point in the
-expanded integer height grid.
-Claim: the local conductor-height logarithm at that grid point, multiplied by the scale, is at
-most six.
-Proof: the expanded grid gives `|m/M| ≤ T+1`; bound the local logarithm argument by the square of
-the global argument, then apply the cutoff hypothesis.
-Role: makes the local multiplicity weight uniformly bounded before summing derivative events.
--/
-theorem eta_log_expanded_le_6 {Q T M K : ℕ} {η : ℝ} (hQ : 0 < Q) (hη : 0 < η)
-    (hηsmall : η ≤ 1 / 1288) (hM : 0 < M) (hwindow : (K + 1 : ℝ) / M ≤ η / 8)
-    (hglobal : η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)) ≤ 3) (q : Fin Q) (m : ℤ)
-    (hm : m ∈ Finset.Icc (-(T * M : ℤ) - (K + 1 : ℤ)) ((T * M : ℤ) + (K + 1 : ℤ))) :
-    η * Real.log (((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3)) ≤ 6 := by
-  have hqNat : q.val + 1 ≤ Q := by omega
-  have hq : ((q.val + 1 : ℕ) : ℝ) ≤ (Q : ℝ) := by exact_mod_cast hqNat
-  have hmInt : |m| ≤ (T * M : ℤ) + (K + 1 : ℤ) := by
+/-- For a primitive-family zero occurrence in a near-one rectangle, recover the
+nonprincipal primitive character, nontrivial inverse, near-one zero, height bound,
+nonvanishing shifted center, and local conductor-height scale.
+Extract the occurrence and use the rectangle bounds and right-half-plane nonvanishing.
+This discharges the completed-zero detector hypotheses without losing multiplicity indices. -/
+theorem occurrence_detector {Q : ℕ} {σ η : ℝ} (hσ : σ ≤ 1) (hσeta : 1 - σ ≤ η) (hη : 0 < η) (T : ℕ)
+    (hglobal : η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)) ≤ 3)
+    {x :
+      Σ q : Fin Q,
+        Σ χ : DirichletCharacter ℂ (q.val + 1),
+          Σ ρ : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ)}
+    (hx : x ∈ occurrenceLedger Q σ T) :
+    2 ≤ x.1.val + 1 ∧
+      x.2.1 ≠ 1 ∧
+      x.2.1.IsPrimitive ∧
+      x.2.1⁻¹ ≠ 1 ∧
+      |x.2.2.1.re - 1| ≤ η ∧
+      |x.2.2.1.im| ≤ (T : ℝ) ∧
+      DirichletCharacter.completedLFunction x.2.1 x.2.2.1 = 0 ∧
+      DirichletCharacter.completedLFunction x.2.1
+          (((1 + η : ℝ) : ℂ) + (x.2.2.1.im : ℂ) * Complex.I) ≠
+        0 ∧
+      η * Real.log (((x.1.val + 1 : ℕ) : ℝ) * (|x.2.2.1.im| + 3)) ≤ 3 := by
+  obtain ⟨q, χ, ρ, i, hχ, hxEq, hprim, hρ⟩ := ledger_mem_extract hx
+  subst x
+  have hmod := modulus_succ_ge_two q.val χ hχ
+  have hneZero : NeZero (q.val + 1) := ⟨Nat.succ_ne_zero q.val⟩
+  have hbox := (DirichletL.mem_completedZerosInRectangle_iff.mp hρ).1
+  rw [DirichletL.completedRectangleBox, Rectangle.rectangleClosedBox, Complex.mem_reProdIm] at hbox
+  have hreBox : ρ.re ∈ Set.uIcc σ 1 := by
+    simpa only [Complex.sub_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
+      Complex.ofReal_im, zero_mul, sub_zero, mul_zero, Complex.add_re, Complex.one_re,
+      add_zero] using hbox.1
+  have hre : σ ≤ ρ.re ∧ ρ.re ≤ 1 := by simpa only [Set.uIcc_of_le hσ, Set.mem_Icc] using hreBox
+  have hρre : |ρ.re - 1| ≤ η := by
     rw [abs_le]
-    constructor <;> have hm' := Finset.mem_Icc.mp hm <;> omega
-  have hmReal : |(m : ℝ)| ≤ (T : ℝ) * M + (K + 1 : ℝ) := by exact_mod_cast hmInt
-  have hMreal : 0 < (M : ℝ) := by exact_mod_cast hM
-  have hratio : |(m : ℝ) / M| ≤ (T : ℝ) + (K + 1 : ℝ) / M := by
-    rw [abs_div, abs_of_pos hMreal]
-    apply (div_le_iff₀ hMreal).2
-    calc
-      |(m : ℝ)| ≤ (T : ℝ) * M + (K + 1 : ℝ) := hmReal
-      _ = ((T : ℝ) + (K + 1 : ℝ) / M) * M := by rw [add_mul, div_mul_cancel₀ _ hMreal.ne']
-  have hηle1 : η ≤ 1 := by nlinarith only [hηsmall]
-  have hratioT : |(m : ℝ) / M| ≤ (T : ℝ) + 1 := by
-    calc
-      |(m : ℝ) / M| ≤ (T : ℝ) + (K + 1 : ℝ) / M := hratio
-      _ ≤ (T : ℝ) + η / 8 := by simpa only [add_comm] using add_le_add_left hwindow (T : ℝ)
-      _ ≤ (T : ℝ) + 1 := by nlinarith only [hηle1]
-  have hheight : |(m : ℝ) / M| + 3 ≤ (T : ℝ) + 4 := by linarith only [hratioT]
-  have hT : (T : ℝ) + 4 ≤ ((T : ℝ) + 3) ^ 2 := by
-    have hTnonneg : 0 ≤ (T : ℝ) := by positivity
-    nlinarith only [hTnonneg]
-  have hQreal : 1 ≤ (Q : ℝ) := by exact_mod_cast (Nat.succ_le_of_lt hQ)
-  have hQsq : (Q : ℝ) ≤ (Q : ℝ) ^ 2 := by nlinarith only [hQreal]
-  have harg : ((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3) ≤ ((Q : ℝ) * ((T : ℝ) + 3)) ^ 2 := by
-    calc
-      _ ≤ (Q : ℝ) * ((T : ℝ) + 4) := mul_le_mul hq hheight (by positivity) (by positivity)
-      _ ≤ (Q : ℝ) * (((T : ℝ) + 3) ^ 2) := mul_le_mul_of_nonneg_left hT (by positivity)
-      _ ≤ (Q : ℝ) ^ 2 * (((T : ℝ) + 3) ^ 2) := mul_le_mul_of_nonneg_right hQsq (sq_nonneg _)
-      _ = ((Q : ℝ) * ((T : ℝ) + 3)) ^ 2 := by ring
-  have hargpos : 0 < ((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3) := by positivity
-  have hlog := Real.log_le_log hargpos harg
-  rw [Real.log_pow] at hlog
-  have hscaled := mul_le_mul_of_nonneg_left hlog (le_of_lt hη)
-  calc
-    η * Real.log (((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3)) ≤
-        η * (2 * Real.log ((Q : ℝ) * ((T : ℝ) + 3))) :=
-      hscaled
-    _ ≤ 6 := by nlinarith only [hglobal]
+    constructor <;> linarith only [hre.1, hre.2, hσeta]
+  have hxocc :
+    (⟨ρ, i⟩ : Σ z : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) z)) ∈
+      DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
+        ((1 : ℂ) + (T : ℝ) * Complex.I) := by
+    simp only [DirichletL.completedZeroMultiplicityOccurrences, Finset.mem_sigma]
+    exact ⟨hρ, Finset.mem_univ i⟩
+  have hheight : |ρ.im| ≤ (T : ℝ) := abs_le.mpr (occurrence_height_mem χ hχ σ T hxocc)
+  have hzero := (DirichletL.mem_completedZerosInRectangle_iff.mp hρ).2
+  have hcenter :
+    DirichletCharacter.completedLFunction χ (((1 + η : ℝ) : ℂ) + (ρ.im : ℂ) * Complex.I) ≠ 0 := by
+    apply @DirichletL.completed_ne_zero_of_one_le_re (q.val + 1) hneZero χ hχ
+    have hcre : ((((1 + η : ℝ) : ℂ) + (ρ.im : ℂ) * Complex.I).re) = 1 + η := by
+      simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im, Complex.I_re,
+        zero_mul, mul_zero, sub_zero, add_zero]
+    rw [hcre]
+    exact le_add_of_nonneg_right hη.le
+  have hscale := eta_log_qheight_le hη.le hglobal q hheight
+  exact
+    ⟨hmod, hχ, hprim, by
+      intro h; exact hχ (inv_eq_one.mp h), hρre, hheight, hzero, hcenter, hscale⟩
 
 /--
-Inputs: a global conductor-height cutoff and a point in the expanded integer height grid.
-Claim: the ceiling of the local multiplicity weight is bounded by the absolute integer
-`ceil (49 * localLogConstant)`.
-Proof: apply the expanded-grid logarithm bound, use positivity of the local constant, and
-monotonicity of `Nat.ceil`.
-Role: removes conductor- and height-dependent weights before the family derivative-event sum.
--/
-theorem localCeil_grid_bound {Q T M K : ℕ} {η : ℝ} (hQ : 0 < Q) (hη : 0 < η)
-    (hηsmall : η ≤ 1 / 1288) (hM : 0 < M) (hwindow : (K + 1 : ℝ) / M ≤ η / 8)
-    (hglobal : η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)) ≤ 3) (q : Fin Q) (m : ℤ)
-    (hm : m ∈ Finset.Icc (-(T * M : ℤ) - (K + 1 : ℤ)) ((T * M : ℤ) + (K + 1 : ℤ))) :
-    Nat.ceil
-        (localLogConstant *
-          (1 + 8 * η * Real.log (((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3)))) ≤
-      Nat.ceil (49 * localLogConstant) := by
-  have hlog := eta_log_expanded_le_6 hQ hη hηsmall hM hwindow hglobal q m hm
-  have hweight :
-    localLogConstant * (1 + 8 * η * Real.log (((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3))) ≤
-      49 * localLogConstant := by
-    have hC := localLogConstant_pos
-    calc
-      _ ≤ localLogConstant * 49 :=
-        mul_le_mul_of_nonneg_left (by nlinarith only [hlog]) (le_of_lt hC)
-      _ = 49 * localLogConstant := by ring
-  exact Nat.ceil_mono hweight
-
-/-
 Inputs: a primitive-family height ledger, a common near-one scale, a requested detector order, and
 a uniform conductor-height logarithm bound.
 Claim: one positive normalized threshold and one finite mesh work for every ledger occurrence; each
@@ -4125,69 +4001,26 @@ theorem uniform_family_mesh {Q : ℕ} {σ η : ℝ} (hσ : σ ≤ 1) (hσeta : 1
     uniform_nearOne_mesh hη hηsmall Krequested hKrequested
   refine ⟨Kmax, nmax, M, B, hB, hM, hwidth, ?_⟩
   intro x hx
-  obtain ⟨q, χ, ρ, i, hχ, hxEq, hprim, hρ⟩ := ledger_mem_extract hx
-  subst x
-  have hmod : 2 ≤ q.val + 1 := by
-    by_contra hmod
-    have hqzero : q.val = 0 := by omega
-    have hqone : q.val + 1 = 1 := by omega
-    have hsub : Subsingleton (DirichletCharacter ℂ (q.val + 1)) := by
-      rw [hqone]
-      exact (inferInstance : Subsingleton (DirichletCharacter ℂ 1))
-    exact hχ (hsub.elim χ 1)
-  have hQ : 0 < Q := Nat.zero_lt_of_lt q.isLt
-  have hneZero : NeZero (q.val + 1) := ⟨Nat.ne_of_gt (by omega)⟩
-  have hbox := (DirichletL.mem_completedZerosInRectangle_iff.mp hρ).1
-  rw [DirichletL.completedRectangleBox, Rectangle.rectangleClosedBox, Complex.mem_reProdIm] at hbox
-  have hreBox : ρ.re ∈ Set.uIcc σ 1 := by
-    simpa only [Complex.sub_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-      Complex.ofReal_im, zero_mul, sub_zero, mul_zero, Complex.add_re, Complex.one_re,
-      add_zero] using hbox.1
-  have hre : σ ≤ ρ.re ∧ ρ.re ≤ 1 := by
-    rcases Set.mem_uIcc.mp hreBox with hcase | hcase
-    · exact hcase
-    · exact ⟨le_trans hσ hcase.1, le_trans hcase.2 hσ⟩
-  have hρre : |ρ.re - 1| ≤ η := by
-    rw [abs_le]
-    constructor <;> linarith only [hre.1, hre.2, hσeta]
-  have hxocc :
-    (⟨ρ, i⟩ : Σ z : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) z)) ∈
-      DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
-        ((1 : ℂ) + (T : ℝ) * Complex.I) := by
-    simp only [DirichletL.completedZeroMultiplicityOccurrences, Finset.mem_sigma]
-    exact ⟨hρ, Finset.mem_univ i⟩
-  have hheight := occurrence_height_mem χ hχ σ T hxocc
-  have hheight' : |ρ.im| ≤ (T : ℝ) := by
-    apply abs_le.mpr
-    simpa only using hheight
-  have hzero := (DirichletL.mem_completedZerosInRectangle_iff.mp hρ).2
-  have hcenter :
-    DirichletCharacter.completedLFunction χ (((1 + η : ℝ) : ℂ) + Complex.I * (ρ.im : ℂ)) ≠ 0 := by
-    apply @DirichletL.completed_ne_zero_of_one_le_re (q.val + 1) hneZero χ hχ
-    have hreCenter : ((((1 + η : ℝ) : ℂ) + Complex.I * (ρ.im : ℂ)).re = 1 + η) := by
-      simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-        Complex.ofReal_im, zero_mul, sub_zero, mul_zero, add_zero]
-    rw [hreCenter]
-    linarith only [hη]
-  have hscaled := eta_log_qheight_le hQ hη.le hglobal q hheight'
+  obtain ⟨hmod, hχ, hprim, hinv, hρre, _, hzero, hcenter, hscaled⟩ :=
+    occurrence_detector hσ hσeta hη T hglobal hx
+  have hnz : NeZero (x.1.val + 1) := ⟨Nat.succ_ne_zero _⟩
+  rw [mul_comm _ Complex.I] at hcenter
   obtain ⟨n, hn, hgrid⟩ :=
-    @hdetector (q.val + 1) hneZero χ hmod hχ hprim
-      (by
-        intro hinv; exact hχ (inv_eq_one.mp hinv))
-      ρ hρre hzero hcenter hscaled
-  have hcoeff : 0 < η ^ (n + 1) / (n.factorial : ℝ) := by positivity
+    @hdetector (x.1.val + 1) hnz x.2.1 hmod hχ hprim hinv x.2.2.1 hρre hzero hcenter hscaled
+  have hcoeff : 0 < η ^ (n + 1) / (n.factorial : ℝ) :=
+    div_pos (pow_pos hη _) (Nat.cast_pos.mpr (Nat.factorial_pos _))
   refine ⟨n, hn, ?_⟩
   intro j hj
   have hlarge := hgrid j hj
-  apply (div_le_iff₀ (mul_pos (by norm_num) hcoeff)).2
+  apply (div_le_iff₀ (mul_pos (by norm_num only) hcoeff)).2
   have hprod :=
     mul_nonneg (le_of_lt hcoeff)
       (norm_nonneg
-        (iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
+        (iteratedDeriv n (logDeriv (DirichletCharacter.LFunction x.2.1))
           (((1 + η : ℝ) : ℂ) + Complex.I * (((j : ℝ) / M : ℝ) : ℂ))))
   nlinarith only [hlarge, hprod]
 
-/-
+/--
 Inputs: a zero occurrence in the primitive-family ledger and a uniform detector valid for every
 ledger entry.
 Claim: the occurrence's character belongs to one order-indexed derivative large set at every grid
@@ -4229,15 +4062,7 @@ theorem occurrence_derivLarge (Q T nmax M K : ℕ) {σ η B : ℝ}
                     (B / (2 * (η ^ (n + 1) / (n.factorial : ℝ)))) := by
   obtain ⟨q, χ, ρ, i, hχ, hxEq, hprim, hρ⟩ := ledger_mem_extract hx
   subst x
-  have hmod : 2 ≤ q.val + 1 := by
-    by_contra hmod
-    have hqzero : q.val = 0 := by omega
-    have hqone : q.val + 1 = 1 := by omega
-    have hsub : Subsingleton (DirichletCharacter ℂ (q.val + 1)) := by
-      rw [hqone]
-      exact (inferInstance : Subsingleton (DirichletCharacter ℂ 1))
-    exact hχ (hsub.elim χ 1)
-  have hq : 1 < q.val + 1 := by omega
+  have hq : 1 < q.val + 1 := modulus_succ_ge_two q.val χ hχ
   obtain ⟨n, hn, hgrid⟩ := hdetector hx
   have hχmem : χ ∈ primitiveCharacters (q.val + 1) := by
     simp only [primitiveCharacters, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -4252,7 +4077,7 @@ theorem occurrence_derivLarge (Q T nmax M K : ℕ) {σ η B : ℝ}
     simpa only [derivLargeSet, Finset.mem_filter] using And.intro hχmem hlarge
   exact hlargeSet
 
-/-
+/--
 Inputs: a global conductor-height cutoff, a near-one scale, and a requested minimum derivative
 order.
 Claim: one common mesh and threshold assign every ledger occurrence an order whose entire detector
@@ -4291,151 +4116,10 @@ theorem family_derivWindow {Q : ℕ} {σ η : ℝ} (hσ : σ ≤ 1) (hσeta : 1 
   intro x hx
   exact occurrence_derivLarge Q T nmax M Kmax hdetector hx
 
-open Classical in
-/--
-Inputs: a shared detector on the primitive-family occurrence ledger, a global conductor-height
-cutoff, and a height mesh whose width is at most `η/8`.
-Claim: the family zero-occurrence count times the window-incidence gain is bounded by an absolute
-local multiplicity factor times the sum of derivative-order large-value events over conductors,
-characters, and the expanded height grid.
-Proof: use the family incidence estimate, bound every expanded-grid local logarithmic weight by
-`ceil (49 * localLogConstant)`, and distribute that constant over the finite sums.
-Role: gives the finite zero-density-to-derivative-event inequality needed before the hybrid sieve.
--/
-theorem family_derivSum_bound (Q : ℕ) (hQ : 0 < Q) {σ η : ℝ} (R : ℕ → ℝ) (hσ1 : σ ≤ 1)
-    (hσeta : 1 - σ ≤ η) (hη : 0 < η) (hηsmall : η ≤ 1 / 1288) (T nmax M K : ℕ) (hM : 0 < M)
-    (hwindow : (K + 1 : ℝ) / M ≤ η / 8) (hglobal : η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)) ≤ 3)
-    (hdetector :
-      ∀
-        {x :
-          Σ q : Fin Q,
-            Σ χ : DirichletCharacter ℂ (q.val + 1),
-              Σ ρ : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ)},
-        x ∈ occurrenceLedger Q σ T →
-          ∃ n : ℕ,
-            n ≤ nmax ∧
-              ∀ j : ℤ,
-                |x.2.2.1.im - (j : ℝ) / M| ≤ (K + 1 : ℝ) / M →
-                  R n ≤
-                    ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction x.2.1))
-                        (((1 + η : ℝ) : ℂ) + Complex.I * (((j : ℝ) / M : ℝ) : ℂ))‖) :
-    occurrenceNatCount Q σ T * (2 * K + 1 : ℝ) ≤
-      (Nat.ceil (49 * localLogConstant) : ℝ) *
-        (∑ q : Fin Q,
-          ∑ χ : DirichletCharacter ℂ (q.val + 1),
-            if _hχ : χ ≠ 1 then
-              if _hprim : χ.IsPrimitive then
-                ∑ m ∈ Finset.Icc (-(T * M : ℤ) - (K + 1 : ℤ)) ((T * M : ℤ) + (K + 1 : ℤ)),
-                  ∑ n ∈ Finset.range (nmax + 1),
-                    if
-                        R n ≤
-                          ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                              (((1 + η : ℝ) : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ then
-                      (1 : ℝ)
-                    else 0
-              else 0
-            else 0) := by
-  have hinc :=
-    familyCount_derivSum Q R hσ1 hσeta hη hηsmall T nmax M K hM (by nlinarith only [hwindow, hη])
-      hdetector
-  let uniform : ℝ := (Nat.ceil (49 * localLogConstant) : ℝ)
-  calc
-    _ ≤
-        ∑ q : Fin Q,
-          ∑ χ : DirichletCharacter ℂ (q.val + 1),
-            if _hχ : χ ≠ 1 then
-              if _hprim : χ.IsPrimitive then
-                ∑ m ∈ Finset.Icc (-(T * M : ℤ) - (K + 1 : ℤ)) ((T * M : ℤ) + (K + 1 : ℤ)),
-                  (Nat.ceil
-                      (localLogConstant *
-                          (1 + 8 * η * Real.log (((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3))) :
-                        ℝ) *
-                    (∑ n ∈ Finset.range (nmax + 1),
-                      if
-                          R n ≤
-                            ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                                (((1 + η : ℝ) : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ then
-                        (1 : ℝ)
-                      else 0))
-              else 0
-            else 0 :=
-      hinc
-    _ ≤
-        ∑ q : Fin Q,
-          ∑ χ : DirichletCharacter ℂ (q.val + 1),
-            if _hχ : χ ≠ 1 then
-              if _hprim : χ.IsPrimitive then
-                ∑ m ∈ Finset.Icc (-(T * M : ℤ) - (K + 1 : ℤ)) ((T * M : ℤ) + (K + 1 : ℤ)),
-                  (uniform *
-                    (∑ n ∈ Finset.range (nmax + 1),
-                      if
-                          R n ≤
-                            ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                                (((1 + η : ℝ) : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ then
-                        (1 : ℝ)
-                      else 0))
-              else 0
-            else 0 :=
-      by
-      apply Finset.sum_le_sum
-      intro q hqmem
-      apply Finset.sum_le_sum
-      intro χ hχmem
-      by_cases hχ : χ ≠ 1
-      · by_cases hprim : χ.IsPrimitive
-        · simp only [dite_eq_left hχ, dite_eq_left hprim]
-          apply Finset.sum_le_sum
-          intro m hm
-          have hceil := localCeil_grid_bound hQ hη hηsmall hM hwindow hglobal q m hm
-          have hceilReal :
-            ((Nat.ceil
-                    (localLogConstant *
-                      (1 + 8 * η * Real.log (((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3)))) :
-                  ℕ) :
-                ℝ) ≤
-              uniform := by
-            change
-              ((Nat.ceil
-                      (localLogConstant *
-                        (1 + 8 * η * Real.log (((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3)))) :
-                    ℕ) :
-                  ℝ) ≤
-                (Nat.ceil (49 * localLogConstant) : ℝ)
-            exact_mod_cast hceil
-          have hcountNonneg :
-            0 ≤
-              ∑ n ∈ Finset.range (nmax + 1),
-                if
-                    R n ≤
-                      ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                          (((1 + η : ℝ) : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ then
-                  (1 : ℝ)
-                else 0 := by
-            positivity
-          exact mul_le_mul_of_nonneg_right hceilReal hcountNonneg
-        · simp only [dite_eq_left hχ, dite_eq_right hprim]
-          exact le_rfl
-      · simp only [dite_eq_right hχ]
-        exact le_rfl
-    _ =
-        uniform *
-          (∑ q : Fin Q,
-            ∑ χ : DirichletCharacter ℂ (q.val + 1),
-              if _hχ : χ ≠ 1 then
-                if _hprim : χ.IsPrimitive then
-                  ∑ m ∈ Finset.Icc (-(T * M : ℤ) - (K + 1 : ℤ)) ((T * M : ℤ) + (K + 1 : ℤ)),
-                    ∑ n ∈ Finset.range (nmax + 1),
-                      if
-                          R n ≤
-                            ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-                                (((1 + η : ℝ) : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ then
-                        (1 : ℝ)
-                      else 0
-                else 0
-              else 0) :=
-      by simp only [uniform, Finset.mul_sum, mul_dite, mul_zero]
+section
 
-open Classical in
+attribute [local instance low] Classical.propDecidable
+
 /--
 Inputs: a primitive character modulo `q`, a derivative order, a point, and a norm threshold.
 Claim: the event indicator for a nonprincipal primitive character is bounded by membership in
@@ -4467,7 +4151,6 @@ theorem derivEvent_indicator {q n : ℕ} [NeZero q] (hq : 1 < q) (s : ℂ) (R : 
   · simp only [dite_eq_right hχ1]
     split_ifs <;> norm_num only
 
-open Classical in
 /--
 Inputs: a modulus greater than one, a derivative order, a complex point, and a real threshold.
 Claim: the nonprincipal primitive-character event sum is bounded by the cardinality of the
@@ -4493,7 +4176,6 @@ theorem derivEvent_sum_card {q n : ℕ} [NeZero q] (hq : 1 < q) (s : ℂ) (R : �
       rw [Finset.sum_ite_mem_eq]
       exact_mod_cast (Finset.card_eq_sum_ones (derivLargeSet q hq n s R)).symm
 
-open Classical in
 /--
 Inputs: a positive cutoff and a real-valued function on natural-number moduli that vanishes at 1.
 Claim: summing the function over moduli `q.val + 1` for `q : Fin Q` equals its sum over `1 < q ≤ Q`.
@@ -4524,7 +4206,6 @@ theorem sum_fin_shift_Ioc {Q : ℕ} (hQ : 0 < Q) (f : ℕ → ℝ) (hf : f 1 = 0
   rw [hsum, Finset.Icc_eq_cons_Ioc (Nat.succ_le_iff.mpr hQ)]
   simp only [Finset.sum_cons, hf, zero_add]
 
-open Classical in
 /--
 Inputs: a positive modulus cutoff, a derivative order, a complex point, and a norm threshold.
 Claim: the sum of nonprincipal primitive derivative events over moduli `2` through `Q` is bounded
@@ -4616,7 +4297,6 @@ theorem derivEvent_family_le (Q n : ℕ) (hQ : 0 < Q) (s : ℂ) (R : ℕ → ℝ
       intro q hq
       simp only [countSum, dite_eq_left (Finset.mem_Ioc.mp q.property).1]
 
-open Classical in
 /--
 Inputs: a positive conductor cutoff, derivative-order and height-grid bounds, a grid width, a real
 part, and a large-value threshold.
@@ -4738,7 +4418,6 @@ theorem derivEvent_grid_le (Q nmax T M K : ℕ) (hQ : 0 < Q) (σ : ℝ) (R : ℕ
       intro m hm
       exact derivEvent_family_le Q n hQ (point m) R
 
-open Classical in
 /--
 Inputs: a shared detector for the primitive-family zero-occurrence ledger, a global conductor-height
 cutoff, and a mesh whose width is at most `η/8`.
@@ -4774,11 +4453,18 @@ theorem family_largeCount_le (Q : ℕ) (hQ : 0 < Q) {σ η : ℝ} (R : ℕ → �
               (R n)) := by
   classical
   have hbase :=
-    family_derivSum_bound Q hQ R hσ1 hσeta hη hηsmall T nmax M K hM hwindow hglobal hdetector
+    scaleFamily_events_le Q hσ1 hσeta hη hηsmall T nmax M K hM hwindow (gridCeil_of_cutoff hglobal)
+      (fun _ χ n j =>
+        R n ≤
+          ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
+              (((1 + η : ℝ) : ℂ) + Complex.I * (((j : ℝ) / M : ℝ) : ℂ))‖)
+      hdetector
   have hgrid := derivEvent_grid_le Q (nmax + 1) T M K hQ (1 + η) R
   calc
     _ ≤ _ := hbase
     _ ≤ _ := mul_le_mul_of_nonneg_left hgrid (Nat.cast_nonneg _)
+
+end
 
 /--
 Inputs: a positive conductor cutoff, a near-one scale, a requested detector order, a height bound,
@@ -4937,71 +4623,6 @@ theorem nearOne_highPrimeMesh (Krequested : ℕ) (hKrequested : 2 ≤ Krequested
   refine ⟨n, hn, ?_⟩
   intro j hj
   exact hmesh n hn K hKreq hKmax hKorder χ ρ.im hdet j hj
-
-/-- For a primitive-family zero occurrence in a near-one rectangle, recover the
-nonprincipal primitive character, nontrivial inverse, near-one zero, height bound,
-nonvanishing shifted center, and local conductor-height scale.
-Extract the occurrence and use the rectangle bounds and right-half-plane nonvanishing.
-This discharges the completed-zero detector hypotheses without losing multiplicity indices. -/
-theorem occurrence_detector {Q : ℕ} {σ η : ℝ} (hσ : σ ≤ 1) (hσeta : 1 - σ ≤ η) (hη : 0 < η) (T : ℕ)
-    (hglobal : η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)) ≤ 3)
-    {x :
-      Σ q : Fin Q,
-        Σ χ : DirichletCharacter ℂ (q.val + 1),
-          Σ ρ : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ)}
-    (hx : x ∈ occurrenceLedger Q σ T) :
-    2 ≤ x.1.val + 1 ∧
-      x.2.1 ≠ 1 ∧
-      x.2.1.IsPrimitive ∧
-      x.2.1⁻¹ ≠ 1 ∧
-      |x.2.2.1.re - 1| ≤ η ∧
-      |x.2.2.1.im| ≤ (T : ℝ) ∧
-      DirichletCharacter.completedLFunction x.2.1 x.2.2.1 = 0 ∧
-      DirichletCharacter.completedLFunction x.2.1
-          (((1 + η : ℝ) : ℂ) + (x.2.2.1.im : ℂ) * Complex.I) ≠
-        0 ∧
-      η * Real.log (((x.1.val + 1 : ℕ) : ℝ) * (|x.2.2.1.im| + 3)) ≤ 3 := by
-  obtain ⟨q, χ, ρ, i, hχ, hxEq, hprim, hρ⟩ := ledger_mem_extract hx
-  subst x
-  have hmod : 2 ≤ q.val + 1 := by
-    by_contra hmod
-    have hqle : q.val + 1 ≤ 1 := Nat.le_of_lt_succ (Nat.lt_of_not_ge hmod)
-    have hqone : q.val + 1 = 1 := Nat.le_antisymm hqle (Nat.succ_le_succ (Nat.zero_le q.val))
-    have hsub : Subsingleton (DirichletCharacter ℂ (q.val + 1)) := by
-      rw [hqone]
-      exact (inferInstance : Subsingleton (DirichletCharacter ℂ 1))
-    exact hχ (hsub.elim χ 1)
-  have hneZero : NeZero (q.val + 1) := ⟨Nat.succ_ne_zero q.val⟩
-  have hbox := (DirichletL.mem_completedZerosInRectangle_iff.mp hρ).1
-  rw [DirichletL.completedRectangleBox, Rectangle.rectangleClosedBox, Complex.mem_reProdIm] at hbox
-  have hreBox : ρ.re ∈ Set.uIcc σ 1 := by
-    simpa only [Complex.sub_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-      Complex.ofReal_im, zero_mul, sub_zero, mul_zero, Complex.add_re, Complex.one_re,
-      add_zero] using hbox.1
-  have hre : σ ≤ ρ.re ∧ ρ.re ≤ 1 := by simpa only [Set.uIcc_of_le hσ, Set.mem_Icc] using hreBox
-  have hρre : |ρ.re - 1| ≤ η := by
-    rw [abs_le]
-    constructor <;> linarith only [hre.1, hre.2, hσeta]
-  have hxocc :
-    (⟨ρ, i⟩ : Σ z : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) z)) ∈
-      DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
-        ((1 : ℂ) + (T : ℝ) * Complex.I) := by
-    simp only [DirichletL.completedZeroMultiplicityOccurrences, Finset.mem_sigma]
-    exact ⟨hρ, Finset.mem_univ i⟩
-  have hheight : |ρ.im| ≤ (T : ℝ) := abs_le.mpr (occurrence_height_mem χ hχ σ T hxocc)
-  have hzero := (DirichletL.mem_completedZerosInRectangle_iff.mp hρ).2
-  have hcenter :
-    DirichletCharacter.completedLFunction χ (((1 + η : ℝ) : ℂ) + (ρ.im : ℂ) * Complex.I) ≠ 0 := by
-    apply @DirichletL.completed_ne_zero_of_one_le_re (q.val + 1) hneZero χ hχ
-    have hcre : ((((1 + η : ℝ) : ℂ) + (ρ.im : ℂ) * Complex.I).re) = 1 + η := by
-      simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im, Complex.I_re,
-        zero_mul, mul_zero, sub_zero, add_zero]
-    rw [hcre]
-    exact le_add_of_nonneg_right hη.le
-  have hscale := eta_log_qheight_le (Nat.zero_lt_of_lt q.isLt) hη.le hglobal q hheight
-  exact
-    ⟨hmod, hχ, hprim, by
-      intro h; exact hχ (inv_eq_one.mp h), hρre, hheight, hzero, hcenter, hscale⟩
 
 /-- For any detector exponent, choose a natural requested order satisfying the
 low-prime, prime-power, and exponential margins. Take a natural number above the

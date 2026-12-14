@@ -88,9 +88,9 @@ public noncomputable def typeIIRectCost (D X : ℕ) (S T : Finset ℕ) (a c : �
   if 2 ^ i * 2 ^ j ≤ X then
     (2 + Real.log D) *
         Real.sqrt
-          (((2 * ((2 ^ (i + 1) : ℕ) : ℝ) + 3 * ((2 ^ (k + 1) * 2 ^ (k + 1) : ℕ) : ℝ)) *
+          (((((2 ^ (i + 1) : ℕ) : ℝ) + 2 * ((2 ^ (k + 1) * 2 ^ (k + 1) : ℕ) : ℝ)) *
               ∑ m ∈ dyadicPart S i, ‖a m‖ ^ 2) *
-            ((2 * ((2 ^ (j + 1) : ℕ) : ℝ) + 3 * ((2 ^ (k + 1) * 2 ^ (k + 1) : ℕ) : ℝ)) *
+            ((((2 ^ (j + 1) : ℕ) : ℝ) + 2 * ((2 ^ (k + 1) * 2 ^ (k + 1) : ℕ) : ℝ)) *
               ∑ n ∈ dyadicPart T j, ‖c n‖ ^ 2)) /
       ((2 ^ k : ℕ) : ℝ)
   else 0
@@ -278,8 +278,8 @@ public theorem vaughanII_cost_le {D X U V : ℕ} [NeZero D] (hU : 1 ≤ U) (k i 
         (fun m ↦ (Arithmetic.vaughanTypeII U m : ℂ)) k i j ≤
       (2 + Real.log D) *
           Real.sqrt
-            (((2 * (M : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ((Real.log 4 + 4) * M * Real.log M)) *
-              ((2 * (N : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ((N : ℝ) * (1 + Real.log U) ^ 3))) /
+            ((((M : ℝ) + 2 * ((R * R : ℕ) : ℝ)) * ((Real.log 4 + 4) * M * Real.log M)) *
+              (((N : ℝ) + 2 * ((R * R : ℕ) : ℝ)) * ((N : ℝ) * (1 + Real.log U) ^ 3))) /
         (2 ^ k : ℝ) := by
   intro M N R
   have hM :
@@ -321,9 +321,8 @@ public theorem vaughanII_cost_le {D X U V : ℕ} [NeZero D] (hU : 1 ≤ U) (k i 
     apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
     apply mul_le_mul_of_nonneg_left _ (add_nonneg (by norm_num only) (Real.log_natCast_nonneg _))
     apply Real.sqrt_le_sqrt
-    have hL (P : ℕ) : 0 ≤ 2 * (P : ℝ) + 3 * ((R * R : ℕ) : ℝ) :=
-      add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
-        (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+    have hL (P : ℕ) : 0 ≤ (P : ℝ) + 2 * ((R * R : ℕ) : ℝ) :=
+      add_nonneg (Nat.cast_nonneg P) (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
     exact
       mul_le_mul (mul_le_mul_of_nonneg_left hM (hL M)) (mul_le_mul_of_nonneg_left hN (hL N))
         (mul_nonneg (hL N) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))

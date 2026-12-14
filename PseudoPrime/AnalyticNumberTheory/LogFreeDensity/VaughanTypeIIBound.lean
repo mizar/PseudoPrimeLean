@@ -15,28 +15,26 @@ namespace PseudoPrime.AnalyticNumberTheory.LogFreeDensity
 /-- Expand the square of the large sieve factor and bound its three terms by
 the square of the sum of their separate upper bounds. -/
 private theorem rect_sqrt_le {M N R : ℝ} (hM : 0 ≤ M) (hN : 0 ≤ N) (hR : 0 ≤ R) :
-    Real.sqrt ((2 * M + 3 * R ^ 2) * M * ((2 * N + 3 * R ^ 2) * N)) ≤
-      2 * (M * N) + 3 * R * Real.sqrt (M * N * (M + N)) + 3 * R ^ 2 * Real.sqrt (M * N) := by
-  let a := 2 * (M * N)
-  let b := 3 * R * Real.sqrt (M * N * (M + N))
-  let c := 3 * R ^ 2 * Real.sqrt (M * N)
-  have ha : 0 ≤ a := mul_nonneg (by norm_num only) (mul_nonneg hM hN)
-  have hb : 0 ≤ b := mul_nonneg (mul_nonneg (by norm_num only) hR) (Real.sqrt_nonneg _)
+    Real.sqrt ((M + 2 * R ^ 2) * M * ((N + 2 * R ^ 2) * N)) ≤
+      M * N + R * Real.sqrt (2 * (M * N * (M + N))) + 2 * R ^ 2 * Real.sqrt (M * N) := by
+  let a := M * N
+  let b := R * Real.sqrt (2 * (M * N * (M + N)))
+  let c := 2 * R ^ 2 * Real.sqrt (M * N)
+  have ha : 0 ≤ a := mul_nonneg hM hN
+  have hb : 0 ≤ b := mul_nonneg hR (Real.sqrt_nonneg _)
   have hc : 0 ≤ c := mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg R)) (Real.sqrt_nonneg _)
-  have h := mul_nonneg (mul_nonneg (sq_nonneg R) (mul_nonneg hM hN)) (add_nonneg hM hN)
   apply Real.sqrt_le_iff.mpr ⟨add_nonneg (add_nonneg ha hb) hc, ?_⟩
-  have he : b ^ 2 = 9 * R ^ 2 * (M * N * (M + N)) := by
-    dsimp only [b]
-    rw [mul_pow, Real.sq_sqrt (mul_nonneg (mul_nonneg hM hN) (add_nonneg hM hN))]
-    ring
-  have hf : c ^ 2 = 9 * R ^ 4 * (M * N) := by
+  have he : b ^ 2 = R ^ 2 * (2 * (M * N * (M + N))) := by
+    unfold b
+    rw [mul_pow, Real.sq_sqrt (mul_nonneg zero_le_two (mul_nonneg ha (add_nonneg hM hN)))]
+  have hf : c ^ 2 = 4 * R ^ 4 * (M * N) := by
     dsimp only [c]
     rw [mul_pow, Real.sq_sqrt (mul_nonneg hM hN)]
     ring
-  have hg : (2 * M + 3 * R ^ 2) * M * ((2 * N + 3 * R ^ 2) * N) ≤ a ^ 2 + b ^ 2 + c ^ 2 := by
+  have hg : (M + 2 * R ^ 2) * M * ((N + 2 * R ^ 2) * N) ≤ a ^ 2 + b ^ 2 + c ^ 2 := by
     rw [he, hf]
-    dsimp only [a]
-    nlinarith only [h]
+    unfold a
+    exact le_of_eq (by ring)
   exact hg.trans (by nlinarith only [mul_nonneg ha hb, mul_nonneg ha hc, mul_nonneg hb hc])
 
 /-- Bound the normalized large sieve factor for a contributing rectangle.
@@ -44,8 +42,8 @@ The product constraint bounds `M * N`, the lower supports bound `M + N`, and
 the conductor range bounds `R` and its reciprocal. -/
 private theorem rect_quot_le {X M N R P Q W : ℝ} (hX : 0 ≤ X) (hP : 0 < P) (hPR : P ≤ R)
     (hRQ : R ≤ 2 * Q) (hW : 0 < W) (hWM : W ≤ M) (hWN : W ≤ N) (hMN : M * N ≤ 4 * X) :
-    Real.sqrt ((2 * M + 3 * R ^ 2) * M * ((2 * N + 3 * R ^ 2) * N)) / (R / 2) ≤
-      16 * X / P + 36 * X / Real.sqrt W + 24 * Q * Real.sqrt X := by
+    Real.sqrt ((M + 2 * R ^ 2) * M * ((N + 2 * R ^ 2) * N)) / (R / 2) ≤
+      8 * X / P + 16 * X / Real.sqrt W + 16 * Q * Real.sqrt X := by
   have hR := hP.trans_le hPR
   have hM := hW.le.trans hWM
   have hN := hW.le.trans hWN
@@ -53,12 +51,12 @@ private theorem rect_quot_le {X M N R P Q W : ℝ} (hX : 0 ≤ X) (hP : 0 < P) (
   have hh : M + N ≤ 8 * X / W := by
     apply (le_div_iff₀ hW).mpr
     nlinarith only [mul_le_mul_of_nonneg_right hWM hN, mul_le_mul_of_nonneg_right hWN hM, hMN]
-  have hcross : M * N * (M + N) ≤ (6 * X) ^ 2 / W := by
+  have hcross : 2 * (M * N * (M + N)) ≤ (8 * X) ^ 2 / W := by
     have hprod := mul_le_mul hMN hh (add_nonneg hM hN) (mul_nonneg (by norm_num only) hX)
     apply (le_div_iff₀ hW).mpr
     rw [mul_comm _ (8 * X / W), div_mul_eq_mul_div] at hprod
     nlinarith only [(le_div_iff₀ hW).mp hprod, sq_nonneg X]
-  have hs : Real.sqrt (M * N * (M + N)) ≤ 6 * X / Real.sqrt W := by
+  have hs : Real.sqrt (2 * (M * N * (M + N))) ≤ 8 * X / Real.sqrt W := by
     apply (Real.sqrt_le_sqrt hcross).trans_eq
     rw [Real.sqrt_div (sq_nonneg _), Real.sqrt_sq (mul_nonneg (by norm_num only) hX)]
   have ht : Real.sqrt (M * N) ≤ 2 * Real.sqrt X := by
@@ -68,24 +66,24 @@ private theorem rect_quot_le {X M N R P Q W : ℝ} (hX : 0 ≤ X) (hP : 0 < P) (
     rw [Real.sqrt_mul (by norm_num only : (0 : ℝ) ≤ 4), hfour]
   refine (div_le_div_of_nonneg_right (rect_sqrt_le hM hN hR.le) hR₂.le).trans ?_
   calc
-    _ = 4 * (M * N) / R + 6 * Real.sqrt (M * N * (M + N)) + 6 * R * Real.sqrt (M * N) := by
+    _ = 2 * (M * N) / R + 2 * Real.sqrt (2 * (M * N * (M + N))) + 4 * R * Real.sqrt (M * N) := by
       apply (div_eq_iff hR₂.ne').mpr
-      have hcancel : (4 * (M * N) / R) * (R / 2) = 2 * (M * N) := by
+      have hcancel : (2 * (M * N) / R) * (R / 2) = M * N := by
         rw [← mul_div_assoc, div_mul_cancel₀ _ hR.ne']
         ring
       rw [add_mul, add_mul, hcancel]
       ring
     _ ≤ _ := by
-      have h₁ : 4 * (M * N) / R ≤ 16 * X / P := by
+      have h₁ : 2 * (M * N) / R ≤ 8 * X / P := by
         refine
           (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hMN (by norm_num only))
                 hR.le).trans
             ?_
-        rw [show (4 : ℝ) * (4 * X) = 16 * X by ring]
+        rw [show (2 : ℝ) * (4 * X) = 8 * X by ring]
         exact div_le_div_of_nonneg_left (mul_nonneg (by norm_num only) hX) hP hPR
-      have h₂ := mul_le_mul_of_nonneg_left hs (by norm_num only : (0 : ℝ) ≤ 6)
+      have h₂ := mul_le_mul_of_nonneg_left hs zero_le_two
       have h₃ :=
-        mul_le_mul (mul_le_mul_of_nonneg_left hRQ (by norm_num only : (0 : ℝ) ≤ 6)) ht
+        mul_le_mul (mul_le_mul_of_nonneg_left hRQ (by norm_num only : (0 : ℝ) ≤ 4)) ht
           (Real.sqrt_nonneg _)
           ((mul_nonneg (by norm_num only) hR.le).trans
             (mul_le_mul_of_nonneg_left hRQ (by norm_num only)))
@@ -102,9 +100,9 @@ public noncomputable def typeIILogLoss (D X : ℕ) : ℝ :=
 separate them from the polynomial factor of the rectangular estimate. -/
 private theorem cost_product_le {X U M N R : ℕ} (hU : U ≤ X) (hM : (M : ℝ) ≤ 2 * (X : ℝ))
     (hM₀ : 0 < M) :
-    ((2 * (M : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ((Real.log 4 + 4) * M * Real.log M)) *
-        ((2 * (N : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ((N : ℝ) * (1 + Real.log U) ^ 3)) ≤
-      ((2 * (M : ℝ) + 3 * (R : ℝ) ^ 2) * M * ((2 * (N : ℝ) + 3 * (R : ℝ) ^ 2) * N)) *
+    (((M : ℝ) + 2 * ((R * R : ℕ) : ℝ)) * ((Real.log 4 + 4) * M * Real.log M)) *
+        (((N : ℝ) + 2 * ((R * R : ℕ) : ℝ)) * ((N : ℝ) * (1 + Real.log U) ^ 3)) ≤
+      (((M : ℝ) + 2 * (R : ℝ) ^ 2) * M * (((N : ℝ) + 2 * (R : ℝ) ^ 2) * N)) *
         ((Real.log 4 + 4) * Real.log (2 * (X : ℝ)) * (1 + Real.log X) ^ 3) := by
   have hm := Real.log_le_log (Nat.cast_pos.mpr hM₀) hM
   have hu := Real.log_natCast_nonneg U
@@ -122,7 +120,7 @@ private theorem cost_product_le {X U M N R : ℕ} (hU : U ≤ X) (hM : (M : ℝ)
   rw [Nat.cast_mul, pow_two]
   calc
     _ =
-        ((2 * (M : ℝ) + 3 * ((R : ℝ) * R)) * M * ((2 * (N : ℝ) + 3 * ((R : ℝ) * R)) * N)) *
+        (((M : ℝ) + 2 * ((R : ℝ) * R)) * M * (((N : ℝ) + 2 * ((R : ℝ) * R)) * N)) *
           ((Real.log 4 + 4) * Real.log M * (1 + Real.log U) ^ 3) :=
       by ring
     _ ≤ _ := by
@@ -134,12 +132,12 @@ private theorem cost_product_le {X U M N R : ℕ} (hU : U ≤ X) (hM : (M : ℝ)
       · exact
           mul_nonneg
             (mul_nonneg
-              (add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+              (add_nonneg (Nat.cast_nonneg _)
                 (mul_nonneg (by norm_num only)
                   (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))))
               (Nat.cast_nonneg _))
             (mul_nonneg
-              (add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+              (add_nonneg (Nat.cast_nonneg _)
                 (mul_nonneg (by norm_num only)
                   (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))))
               (Nat.cast_nonneg _))
@@ -155,7 +153,7 @@ private theorem vaughanII_uniform_cost {D X U V P Q W : ℕ} [NeZero D] (hP : 0 
         (fun d ↦ (ArithmeticFunction.vonMangoldt d : ℂ))
         (fun m ↦ (Arithmetic.vaughanTypeII U m : ℂ)) k i j ≤
       typeIILogLoss D X *
-        (16 * (X : ℝ) / P + 36 * (X : ℝ) / Real.sqrt W + 24 * (Q : ℝ) * Real.sqrt X) := by
+        (8 * (X : ℝ) / P + 16 * (X : ℝ) / Real.sqrt W + 16 * (Q : ℝ) * Real.sqrt X) := by
   obtain ⟨q, hq, hqk⟩ := Finset.mem_image.mp hk
   obtain ⟨m, hm, hmi⟩ := Finset.mem_image.mp hi
   obtain ⟨n, hn, hnj⟩ := Finset.mem_image.mp hj
@@ -203,7 +201,7 @@ private theorem vaughanII_uniform_cost {D X U V P Q W : ℕ} [NeZero D] (hP : 0 
       Real.sqrt_le_sqrt (cost_product_le (R := R) (N := N) hU hMX (Nat.pow_pos (by decide)))
     refine (vaughanII_cost_le (D := D) (X := X) (V := V) (hW.trans_le hWU) k i j).trans ?_
     refine (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hE hD₀) hR₀).trans ?_
-    let A := (2 * (M : ℝ) + 3 * (R : ℝ) ^ 2) * M * ((2 * (N : ℝ) + 3 * (R : ℝ) ^ 2) * N)
+    let A := ((M : ℝ) + 2 * (R : ℝ) ^ 2) * M * (((N : ℝ) + 2 * (R : ℝ) ^ 2) * N)
     change (2 + Real.log D) * Real.sqrt (A * L) / (2 : ℝ) ^ k ≤ _
     rw [← hR,
       Real.sqrt_mul' _
@@ -250,11 +248,11 @@ public theorem vaughanII_mean_bound {D X U V P Q W : ℕ} [NeZero D] (hD : 4 * (
                   ∑ m ∈ Finset.Ioc U (y q χ / d), (Arithmetic.vaughanTypeII U m : ℂ) * χ m‖) /
           (q.totient : ℝ)) ≤
       ((Q.log2 : ℝ) + 1) * ((X.log2 : ℝ) + 1) ^ 2 * typeIILogLoss D X *
-        (16 * (X : ℝ) / P + 36 * (X : ℝ) / Real.sqrt W + 24 * (Q : ℝ) * Real.sqrt X) := by
+        (8 * (X : ℝ) / P + 16 * (X : ℝ) / Real.sqrt W + 16 * (Q : ℝ) * Real.sqrt X) := by
   let K := S.image Nat.log2
   let I := (Finset.Ioc V X).image Nat.log2
   let J := (Finset.Ioc U X).image Nat.log2
-  let B := 16 * (X : ℝ) / P + 36 * (X : ℝ) / Real.sqrt W + 24 * (Q : ℝ) * Real.sqrt X
+  let B := 8 * (X : ℝ) / P + 16 * (X : ℝ) / Real.sqrt W + 16 * (Q : ℝ) * Real.sqrt X
   have hK : (K.card : ℝ) ≤ (Q.log2 : ℝ) + 1 := by
     exact_mod_cast
       dyadic_index_card_le S (fun q hq ↦ Finset.mem_Icc.mpr ⟨(hS q hq).1.le, (hS q hq).2.2⟩)
@@ -292,8 +290,8 @@ public theorem vaughanII_mean_bound {D X U V P Q W : ℕ} [NeZero D] (hD : 4 * (
 by a multiple of `X^(11/12)`, keeping the reciprocal lower conductor term explicit. -/
 private theorem typeII_shape_power {x P Q W : ℝ} (hx : 1 ≤ x) (hW : 0 < W)
     (hWX : x ^ (1 / 6 : ℝ) / 2 ≤ W) (hQX : Q ≤ x ^ (2 / 5 : ℝ)) :
-    16 * x / P + 36 * x / Real.sqrt W + 24 * Q * Real.sqrt x ≤
-      16 * x / P + 96 * x ^ (11 / 12 : ℝ) := by
+    8 * x / P + 16 * x / Real.sqrt W + 16 * Q * Real.sqrt x ≤
+      8 * x / P + 48 * x ^ (11 / 12 : ℝ) := by
   have hx₀ := zero_lt_one.trans_le hx
   have hs : x ^ (1 / 12 : ℝ) / 2 ≤ Real.sqrt W := by
     have h₁ := Real.sqrt_le_sqrt hWX
@@ -304,26 +302,26 @@ private theorem typeII_shape_power {x P Q W : ℝ} (hx : 1 ≤ x) (hW : 0 < W)
       (div_le_div_of_nonneg_left (Real.rpow_nonneg hx₀.le _) (Real.sqrt_pos.2 (by norm_num only))
             h₂).trans
         h₁
-  have hmid : 36 * x / Real.sqrt W ≤ 72 * x ^ (11 / 12 : ℝ) := by
+  have hmid : 16 * x / Real.sqrt W ≤ 32 * x ^ (11 / 12 : ℝ) := by
     apply (div_le_iff₀ (Real.sqrt_pos.2 hW)).mpr
     refine
       le_trans ?_
         (mul_le_mul_of_nonneg_left hs (mul_nonneg (by norm_num only) (Real.rpow_nonneg hx₀.le _)))
-    rw [← mul_div_assoc, mul_assoc (72 : ℝ), ← Real.rpow_add hx₀,
+    rw [← mul_div_assoc, mul_assoc (32 : ℝ), ← Real.rpow_add hx₀,
       show (11 / 12 : ℝ) + 1 / 12 = 1 by norm_num only, Real.rpow_one]
     ring_nf
     exact le_rfl
-  have htail : 24 * Q * Real.sqrt x ≤ 24 * x ^ (11 / 12 : ℝ) := by
+  have htail : 16 * Q * Real.sqrt x ≤ 16 * x ^ (11 / 12 : ℝ) := by
     rw [mul_assoc, Real.sqrt_eq_rpow]
     apply mul_le_mul_of_nonneg_left _ (by norm_num only)
     refine (mul_le_mul_of_nonneg_right hQX (Real.rpow_nonneg hx₀.le _)).trans ?_
     rw [← Real.rpow_add hx₀]
     exact Real.rpow_le_rpow_of_exponent_le hx (by norm_num only)
-  exact (add_le_add (add_le_add_right hmid (16 * x / P)) htail).trans_eq (by ring)
+  exact (add_le_add (add_le_add_right hmid (8 * x / P)) htail).trans_eq (by ring)
 
 /-- Quantify the Type II mean at the Larsen power cutoffs. If the conductor cap is
 at most `X^(2/5)` and both variable cutoffs are at least `X^(1/6)/2`, the mean is
-bounded by `16*X/P + 96*X^(11/12)` times the logarithmic and dyadic count factors.
+bounded by `8*X/P + 48*X^(11/12)` times the logarithmic and dyadic count factors.
 Here `P > 0` is the conductor lower bound. -/
 public theorem vaughanII_mean_power {D X U V P Q W : ℕ} [NeZero D] (hD : 4 * (X + 1) ^ 2 ≤ D)
     (hX : 1 ≤ X) (hP : 0 < P) (hW : 0 < W) (hWU : W ≤ U) (hWV : W ≤ V)
@@ -337,7 +335,7 @@ public theorem vaughanII_mean_power {D X U V P Q W : ℕ} [NeZero D] (hD : 4 * (
                   ∑ m ∈ Finset.Ioc U (y q χ / d), (Arithmetic.vaughanTypeII U m : ℂ) * χ m‖) /
           (q.totient : ℝ)) ≤
       ((Q.log2 : ℝ) + 1) * ((X.log2 : ℝ) + 1) ^ 2 * typeIILogLoss D X *
-        (16 * (X : ℝ) / P + 96 * (X : ℝ) ^ (11 / 12 : ℝ)) := by
+        (8 * (X : ℝ) / P + 48 * (X : ℝ) ^ (11 / 12 : ℝ)) := by
   refine (vaughanII_mean_bound hD hP hW hWU hWV S hS y hy).trans ?_
   apply mul_le_mul_of_nonneg_left
   · exact typeII_shape_power (Nat.one_le_cast.mpr hX) (Nat.cast_pos.mpr hW) hWX hQX

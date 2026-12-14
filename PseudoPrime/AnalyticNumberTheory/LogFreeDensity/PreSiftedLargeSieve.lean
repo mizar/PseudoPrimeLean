@@ -11,7 +11,7 @@ public import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.LargeSieve
 /-! # Pre-sifted large-sieve bounds
 
 This module connects the squarefree Ramanujan lower bound to the factor-free additive
-large-sieve estimate. The range-supported bound is the input for interval and hybrid versions.
+large-sieve estimate. The interval bound is used in the hybrid estimate.
 -/
 
 @[expose] public section
@@ -106,9 +106,8 @@ theorem preSifted_rational_le (Z : ℕ) (S : Finset ℕ) (a : ℕ → ℂ)
     apply Finset.sum_le_sum
     intro q hq
     have hq1 : 1 < q.val := (Finset.mem_Ioc.mp q.property).1
-    have hqpos : 0 < q.val := lt_trans Nat.zero_lt_one hq1
     have hqZ : q.val ≤ Z := (Finset.mem_Ioc.mp q.property).2
-    have hlower := preSifted_lower q.val Z hqpos hqZ hq1 S a hprime
+    have hlower := preSifted_lower q.val Z hqZ hq1 S a hprime
     calc
       Real.log ((Z : ℝ) / (q.val : ℝ)) / 2 * polyMeanSquare q.val hq1 S a ≤
           ∑ r ∈ (R q.val).attach, w q.val r.val :=
@@ -148,39 +147,11 @@ theorem preSifted_rational_le (Z : ℕ) (S : Finset ℕ) (a : ℕ → ℂ)
       mul_le_mul_of_nonneg_left hhalfBound (Nat.cast_nonneg 2)
 
 /--
-Inputs: a modulus cutoff `Z ≥ 2`, a coefficient set supported in `[0, N)`, and coefficients
-whose supported indices have no prime factor at most `Z`.
-
-Claim: the primitive-character mean squares for `1 < q ≤ Z`, weighted by `log (Z / q)`, are
-bounded by `(4N + 6Z²)` times the coefficient energy.
-
-Proof: sum the squarefree Ramanujan lower bound over moduli, reindex the resulting pair family,
-and apply the factor-free additive large sieve once.
-
-Role: provides the range-supported pre-sifted estimate used to construct its interval and hybrid
-versions.
--/
-theorem preSifted_range_le (Z : ℕ) (hZ : 2 ≤ Z) (N : ℕ) (S : Finset ℕ) (hSN : S ⊆ Finset.range N)
-    (a : ℕ → ℂ) (hprime : ∀ n ∈ S, ∀ p, Nat.Prime p → p ∣ n → Z < p) :
-    (∑ q ∈ (Finset.Ioc 1 Z).attach,
-        Real.log ((Z : ℝ) / (q.val : ℝ)) *
-          polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) S a) ≤
-      (4 * (N : ℝ) + 6 * (Z : ℝ) ^ 2) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
-  calc
-    _ ≤ 2 * rationalPolyEnergy (reducedRationalSet Z) S a := preSifted_rational_le Z S a hprime
-    _ ≤ 2 * ((2 * (N : ℝ) + 3 * ((Z * Z : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2) :=
-      mul_le_mul_of_nonneg_left (ratSet_energy_range (lt_of_lt_of_le Nat.zero_lt_two hZ) N S hSN a)
-        (Nat.cast_nonneg 2)
-    _ = _ := by
-      rw [Nat.cast_mul]
-      ring
-
-/--
 Inputs: a modulus cutoff `Z ≥ 2`, a finite coefficient support in `[M, M + N)`, and coefficients
 whose supported indices have no prime factor at most `Z`.
 
 Claim: the weighted primitive-character mean squares for `1 < q ≤ Z` are bounded by
-`(4N + 6Z²)` times the coefficient energy, independently of the interval's starting point.
+`(2N + 4Z²)` times the coefficient energy, independently of the interval's starting point.
 
 Proof: apply the support-independent Ramanujan comparison, then the additive mean-square estimate
 for interval support.
@@ -193,35 +164,14 @@ theorem preSifted_Ico_le (Z : ℕ) (hZ : 2 ≤ Z) (M N : ℕ) (S : Finset ℕ)
     (∑ q ∈ (Finset.Ioc 1 Z).attach,
         Real.log ((Z : ℝ) / (q.val : ℝ)) *
           polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) S a) ≤
-      (4 * (N : ℝ) + 6 * (Z : ℝ) ^ 2) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
+      (2 * (N : ℝ) + 4 * (Z : ℝ) ^ 2) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
   calc
     _ ≤ 2 * rationalPolyEnergy (reducedRationalSet Z) S a := preSifted_rational_le Z S a hprime
-    _ ≤ 2 * ((2 * (N : ℝ) + 3 * ((Z * Z : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2) :=
+    _ ≤ 2 * (((N : ℝ) + 2 * ((Z * Z : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2) :=
       mul_le_mul_of_nonneg_left (ratSet_energy_Ico (lt_of_lt_of_le Nat.zero_lt_two hZ) M N S hS a)
         (Nat.cast_nonneg 2)
     _ = _ := by
       rw [Nat.cast_mul]
       ring
-
-/--
-Inputs: the hypotheses of the range-supported pre-sifted estimate.
-
-Claim: that estimate follows from the interval-supported theorem by taking `M = 0`.
-
-Proof: rewrite `[0, N)` as `Finset.range N` and apply the interval-supported estimate.
-
-Role: checks that the interval formulation specializes to the existing range formulation.
--/
-theorem preSifted_range_bound (Z : ℕ) (hZ : 2 ≤ Z) (N : ℕ) (S : Finset ℕ) (hSN : S ⊆ Finset.range N)
-    (a : ℕ → ℂ) (hprime : ∀ n ∈ S, ∀ p, Nat.Prime p → p ∣ n → Z < p) :
-    (∑ q ∈ (Finset.Ioc 1 Z).attach,
-        Real.log ((Z : ℝ) / (q.val : ℝ)) *
-          polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) S a) ≤
-      (4 * (N : ℝ) + 6 * (Z : ℝ) ^ 2) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
-  apply preSifted_Ico_le Z hZ 0 N S ?_ a hprime
-  intro n hn
-  have hnN := Finset.mem_range.mp (hSN hn)
-  simp only [Finset.mem_Ico, Nat.zero_add]
-  exact ⟨Nat.zero_le n, hnN⟩
 
 end PseudoPrime.AnalyticNumberTheory.LogFreeDensity

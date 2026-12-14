@@ -14,180 +14,6 @@ public import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.EulerTailLargeSiev
 
 namespace PseudoPrime.AnalyticNumberTheory.LogFreeDensity
 
-/-- The Boolean height-window incidence is true exactly when the physical
-height distance satisfies its window bound. Unfold the Boolean choice.
-This supplies the distance needed to activate a detector event in each fiber. -/
-theorem windowGrid_true_iff {α : Type*} (height : α → ℝ) (M W : ℕ) (x : α) (m : ℤ) :
-    windowGridIncidence height M W x m = true ↔ |height x - (m : ℝ) / M| ≤ (W + 1 : ℝ) / M := by
-  unfold windowGridIncidence
-  split
-  · rename_i h
-    exact iff_of_true rfl h
-  · rename_i h
-    exact iff_of_false (by decide) h
-
-/-- For a primitive nonprincipal character and a near-one occurrence window,
-bound each fiber by its local multiplicity majorant times the number of active order
-events at that grid point. A nonempty fiber supplies an active event through its detector.
-This applies to high-prime signals without requiring derivative large sets. -/
-theorem zeroWindow_order_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) (χ : DirichletCharacter ℂ q)
-    (hχ : χ ≠ 1) (hprim : χ.IsPrimitive) (hinv : χ⁻¹ ≠ 1) {σ η : ℝ} (hσ1 : σ ≤ 1)
-    (hσeta : 1 - σ ≤ η) (hη : 0 < η) (hηsmall : η ≤ 1 / 1288) (T nmax M W : ℕ)
-    (hwindow : (W + 1 : ℝ) / M ≤ η) (event : ℕ → ℤ → Prop) [∀ n, DecidablePred (event n)]
-    (hdetector :
-      ∀
-        x ∈
-          DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
-            ((1 : ℂ) + (T : ℝ) * Complex.I),
-        ∃ n ≤ nmax, ∀ j : ℤ, |x.1.im - (j : ℝ) / M| ≤ (W + 1 : ℝ) / M → event n j)
-    (m : ℤ) :
-    ((DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
-              ((1 : ℂ) + (T : ℝ) * Complex.I)).filter
-          (fun x ↦ windowGridIncidence (fun y ↦ y.1.im) M W x m = true)).card ≤
-      Nat.ceil (localLogConstant * (1 + 8 * η * Real.log ((q : ℝ) * (|((m : ℝ) / M)| + 3)))) *
-        (∑ n ∈ Finset.range (nmax + 1), if event n m then 1 else 0) := by
-  classical
-  let occ :=
-    DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
-      ((1 : ℂ) + (T : ℝ) * Complex.I)
-  let fiber := occ.filter fun x ↦ windowGridIncidence (fun y ↦ y.1.im) M W x m = true
-  let weight := localLogConstant * (1 + 8 * η * Real.log ((q : ℝ) * (|((m : ℝ) / M)| + 3)))
-  have hlocal :=
-    zeroWindow_log_bound hq χ hχ hprim hinv hσ1 (show 1 - σ ≤ (8 * η) / 8 by nlinarith only [hσeta])
-      (mul_pos (by norm_num only) hη) (show 8 * η ≤ 1 / 2 by nlinarith only [hηsmall]) T M W
-      (show (W + 1 : ℝ) / M ≤ (8 * η) / 8 by nlinarith only [hwindow]) m
-  have hreal : (fiber.card : ℝ) ≤ weight := by
-    simpa only [fiber, occ, weight, mul_assoc] using hlocal
-  have hbound : fiber.card ≤ Nat.ceil weight := by exact_mod_cast hreal.trans (Nat.le_ceil weight)
-  apply card_orderEvents_le fiber (Nat.ceil weight) nmax (fun n ↦ event n m) hbound
-  intro hnonempty
-  obtain ⟨x, hx⟩ := hnonempty
-  obtain ⟨n, hn, hgrid⟩ := hdetector x (Finset.mem_filter.mp hx).1
-  have hdist := (windowGrid_true_iff (fun y ↦ y.1.im) M W x m).mp (Finset.mem_filter.mp hx).2
-  exact ⟨n, hn, hgrid m hdist⟩
-
-/-- For a character's multiplicity-indexed occurrences and a shared window
-detector, multiply the count by the grid-incidence gain and bound it by the weighted
-order-event sum over the expanded grid. Double-count incidences using the local fiber
-estimate. This retains multiplicities and every incident grid point. -/
-theorem occurrence_window_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) (χ : DirichletCharacter ℂ q)
-    (hχ : χ ≠ 1) (hprim : χ.IsPrimitive) (hinv : χ⁻¹ ≠ 1) {σ η : ℝ} (hσ1 : σ ≤ 1)
-    (hσeta : 1 - σ ≤ η) (hη : 0 < η) (hηsmall : η ≤ 1 / 1288) (T nmax M W : ℕ) (hM : 0 < M)
-    (hwindow : (W + 1 : ℝ) / M ≤ η) (event : ℕ → ℤ → Prop) [∀ n, DecidablePred (event n)]
-    (hdetector :
-      ∀
-        x ∈
-          DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
-            ((1 : ℂ) + (T : ℝ) * Complex.I),
-        ∃ n ≤ nmax, ∀ j : ℤ, |x.1.im - (j : ℝ) / M| ≤ (W + 1 : ℝ) / M → event n j) :
-    (DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
-            ((1 : ℂ) + (T : ℝ) * Complex.I)).card *
-        (2 * W + 1) ≤
-      ∑ m ∈ Finset.Icc (-(T * M : ℤ) - (W + 1 : ℤ)) ((T * M : ℤ) + (W + 1 : ℤ)),
-        Nat.ceil (localLogConstant * (1 + 8 * η * Real.log ((q : ℝ) * (|((m : ℝ) / M)| + 3)))) *
-          (∑ n ∈ Finset.range (nmax + 1), if event n m then 1 else 0) := by
-  classical
-  let occ :=
-    DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
-      ((1 : ℂ) + (T : ℝ) * Complex.I)
-  let grid := Finset.Icc (-(T * M : ℤ) - (W + 1 : ℤ)) ((T * M : ℤ) + (W + 1 : ℤ))
-  let inc :
-    (Σ ρ : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ)) → ℤ → Bool :=
-    windowGridIncidence (fun x ↦ x.1.im) M W
-  let bound := fun m : ℤ ↦
-    Nat.ceil (localLogConstant * (1 + 8 * η * Real.log ((q : ℝ) * (|((m : ℝ) / M)| + 3)))) *
-      (∑ n ∈ Finset.range (nmax + 1), if event n m then 1 else 0)
-  have hlower :=
-    window_incidence_ge occ (fun x ↦ x.1.im) T M W hM (fun x hx ↦ occurrence_height_mem χ hχ σ T hx)
-  have hupper : ∀ m ∈ grid, (occ.filter fun x ↦ inc x m = true).card ≤ bound m := by
-    intro m hm
-    exact
-      zeroWindow_order_le hq χ hχ hprim hinv hσ1 hσeta hη hηsmall T nmax M W hwindow event hdetector
-        m
-  exact card_mul_fiber_le occ grid inc (2 * W + 1) bound hlower hupper
-
-/-- A nonprincipal character at a positive successor modulus has modulus at
-least two. Modulus one has only the principal character.
-This recovers the modulus hypothesis inside finite conductor-family sums. -/
-theorem modulus_succ_ge_two (k : ℕ) (χ : DirichletCharacter ℂ (k + 1)) (hχ : χ ≠ 1) :
-    2 ≤ k + 1 := by
-  by_contra hmod
-  have hle : k + 1 ≤ 1 := Nat.le_of_lt_succ (Nat.lt_of_not_ge hmod)
-  have heq : k + 1 = 1 := Nat.le_antisymm hle (Nat.succ_le_succ (Nat.zero_le k))
-  have hsub : Subsingleton (DirichletCharacter ℂ (k + 1)) := by
-    rw [heq]
-    exact (inferInstance : Subsingleton (DirichletCharacter ℂ 1))
-  exact hχ (hsub.elim χ 1)
-
-open Classical in
-/-- For a primitive-family occurrence detector with arbitrary order events,
-bound the occurrence count times its window gain by the conductor-character-grid sum
-of local multiplicity weights times order-event counts. Inject each character's
-occurrences into the family ledger and sum the per-character incidence inequalities.
-This is the event-independent family interface for normalized high-prime counting. -/
-theorem family_window_le (Q : ℕ) {σ η : ℝ} (hσ1 : σ ≤ 1) (hσeta : 1 - σ ≤ η) (hη : 0 < η)
-    (hηsmall : η ≤ 1 / 1288) (T nmax M W : ℕ) (hM : 0 < M) (hwindow : (W + 1 : ℝ) / M ≤ η)
-    (event : (q : Fin Q) → DirichletCharacter ℂ (q.val + 1) → ℕ → ℤ → Prop)
-    [∀ q χ n, DecidablePred (event q χ n)]
-    (hdetector :
-      ∀
-        {x :
-          Σ q : Fin Q,
-            Σ χ : DirichletCharacter ℂ (q.val + 1),
-              Σ ρ : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ)},
-        x ∈ occurrenceLedger Q σ T →
-          ∃ n ≤ nmax, ∀ j : ℤ, |x.2.2.1.im - (j : ℝ) / M| ≤ (W + 1 : ℝ) / M → event x.1 x.2.1 n j) :
-    occurrenceNatCount Q σ T * (2 * W + 1 : ℝ) ≤
-      ∑ q : Fin Q,
-        ∑ χ : DirichletCharacter ℂ (q.val + 1),
-          if _hχ : χ ≠ 1 then
-            if _hprim : χ.IsPrimitive then
-              ∑ m ∈ Finset.Icc (-(T * M : ℤ) - (W + 1 : ℤ)) ((T * M : ℤ) + (W + 1 : ℤ)),
-                (Nat.ceil
-                      (localLogConstant *
-                        (1 + 8 * η * Real.log (((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3)))) :
-                    ℝ) *
-                  (∑ n ∈ Finset.range (nmax + 1), if event q χ n m then (1 : ℝ) else 0)
-            else 0
-          else 0 := by
-  unfold occurrenceNatCount
-  rw [Finset.sum_mul]
-  apply Finset.sum_le_sum
-  intro q hqmem
-  rw [Finset.sum_mul]
-  apply Finset.sum_le_sum
-  intro χ hχmem
-  by_cases hχ : χ ≠ 1
-  · by_cases hprim : χ.IsPrimitive
-    · simp only [dite_eq_left hχ, dite_eq_left hprim]
-      have hq : NeZero (q.val + 1) := ⟨Nat.succ_ne_zero q.val⟩
-      have hcharDetector :
-        ∀
-          x ∈
-            DirichletL.completedZeroMultiplicityOccurrences χ hχ ((σ : ℂ) - (T : ℝ) * Complex.I)
-              ((1 : ℂ) + (T : ℝ) * Complex.I),
-          ∃ n ≤ nmax, ∀ j : ℤ, |x.1.im - (j : ℝ) / M| ≤ (W + 1 : ℝ) / M → event q χ n j := by
-        intro x hx
-        have hxledger :
-          (⟨q, ⟨χ, x⟩⟩ :
-              Σ q : Fin Q,
-                Σ χ : DirichletCharacter ℂ (q.val + 1),
-                  Σ ρ : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ)) ∈
-            occurrenceLedger Q σ T := by
-          simp only [occurrenceLedger, Finset.mem_sigma, Finset.mem_univ, dite_eq_left hχ,
-            dite_eq_left hprim]
-          exact ⟨trivial, trivial, hx⟩
-        exact hdetector hxledger
-      have hchar :=
-        @occurrence_window_le (q.val + 1) hq (modulus_succ_ge_two q.val χ hχ) χ hχ hprim
-          (fun h ↦ hχ (inv_eq_one.mp h)) σ η hσ1 hσeta hη hηsmall T nmax M W hM hwindow (event q χ)
-          _ hcharDetector
-      exact_mod_cast hchar
-    · simp only [dite_eq_left hχ, dite_eq_right hprim, zero_mul]
-      exact le_rfl
-  · simp only [dite_eq_right hχ, zero_mul]
-    exact le_rfl
-
 /-- For a nonnegative normalization and threshold, an active norm event times
 the squared threshold is bounded by the squared-normalized energy.
 Square the event inequality; the inactive case is nonnegative.
@@ -209,7 +35,10 @@ theorem sum_normEvents_sq_le {α : Type*} (s : Finset α) (f : α → ℂ) (A B 
   rw [Finset.sum_mul, Finset.mul_sum]
   exact Finset.sum_le_sum (fun x hx ↦ normEvent_sq_le A B (f x) hA hB)
 
-open Classical in
+section
+
+attribute [local instance low] Classical.propDecidable
+
 /-- The nonprincipal primitive event sum is at most the same norm-event sum over
 all primitive characters. Expand the primitive filter and compare the principal branch.
 This passes the occurrence family to the primitive-character mean-square range. -/
@@ -233,7 +62,6 @@ theorem primitiveEvents_le (q : ℕ) (f : DirichletCharacter ℂ q → ℂ) (A B
     · simp only [dite_eq_right hχ, ite_eq_right hp]
       exact le_rfl
 
-open Classical in
 /-- For a modulus greater than one and a finite prime-log polynomial, its
 nonprincipal primitive event sum times the squared normalized threshold is bounded by
 the squared normalization times the primitive mean square. Combine event inclusion and
@@ -263,64 +91,6 @@ theorem primePoly_events_sq (q : ℕ) (hq : 1 < q) (s : Finset ℕ) (r : ℕ) (�
   exact
     hevent.trans
       (by simpa only [polyMeanSquare, primeLogPowerPoly, Complex.normSq_eq_norm_sq] using hmarkov)
-
-open Classical in
-/-- For an arbitrary occurrence detector and a globally bounded conductor-height
-scale, replace every local multiplicity weight by one absolute ceiling constant.
-Apply the family event incidence estimate and the expanded-grid local logarithm bound.
-This isolates normalized high-prime event counts from local zero multiplicity. -/
-theorem familyWindow_uniform (Q : ℕ) (hQ : 0 < Q) {σ η : ℝ} (hσ1 : σ ≤ 1) (hσeta : 1 - σ ≤ η)
-    (hη : 0 < η) (hηsmall : η ≤ 1 / 1288) (T nmax M W : ℕ) (hM : 0 < M)
-    (hwindow : (W + 1 : ℝ) / M ≤ η / 8) (hglobal : η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)) ≤ 3)
-    (event : (q : Fin Q) → DirichletCharacter ℂ (q.val + 1) → ℕ → ℤ → Prop)
-    [∀ q χ n, DecidablePred (event q χ n)]
-    (hdetector :
-      ∀
-        {x :
-          Σ q : Fin Q,
-            Σ χ : DirichletCharacter ℂ (q.val + 1),
-              Σ ρ : ℂ, Fin (analyticOrderNatAt (DirichletCharacter.completedLFunction χ) ρ)},
-        x ∈ occurrenceLedger Q σ T →
-          ∃ n ≤ nmax, ∀ j : ℤ, |x.2.2.1.im - (j : ℝ) / M| ≤ (W + 1 : ℝ) / M → event x.1 x.2.1 n j) :
-    occurrenceNatCount Q σ T * (2 * W + 1 : ℝ) ≤
-      (Nat.ceil (49 * localLogConstant) : ℝ) *
-        (∑ q : Fin Q,
-          ∑ χ : DirichletCharacter ℂ (q.val + 1),
-            if _hχ : χ ≠ 1 then
-              if _hprim : χ.IsPrimitive then
-                ∑ m ∈ Finset.Icc (-(T * M : ℤ) - (W + 1 : ℤ)) ((T * M : ℤ) + (W + 1 : ℤ)),
-                  ∑ n ∈ Finset.range (nmax + 1), if event q χ n m then (1 : ℝ) else 0
-              else 0
-            else 0) := by
-  have hinc :=
-    family_window_le Q hσ1 hσeta hη hηsmall T nmax M W hM
-      (show (W + 1 : ℝ) / M ≤ η by nlinarith only [hwindow, hη]) event hdetector
-  apply hinc.trans
-  simp only [Finset.mul_sum, mul_dite, mul_zero]
-  apply Finset.sum_le_sum
-  intro q hqmem
-  apply Finset.sum_le_sum
-  intro χ hχmem
-  by_cases hχ : χ ≠ 1
-  · by_cases hprim : χ.IsPrimitive
-    · simp only [dite_eq_left hχ, dite_eq_left hprim]
-      apply Finset.sum_le_sum
-      intro m hm
-      have hc := localCeil_grid_bound hQ hη hηsmall hM hwindow hglobal q m hm
-      have hcreal :
-        (Nat.ceil
-              (localLogConstant *
-                (1 + 8 * η * Real.log (((q.val + 1 : ℕ) : ℝ) * (|((m : ℝ) / M)| + 3)))) :
-            ℝ) ≤
-          (Nat.ceil (49 * localLogConstant) : ℝ) := by
-        exact_mod_cast hc
-      apply Finset.sum_le_sum
-      intro n hn
-      exact mul_le_mul_of_nonneg_right hcreal (by split <;> norm_num only)
-    · simp only [dite_eq_left hχ, dite_eq_right hprim]
-      exact le_rfl
-  · simp only [dite_eq_right hχ]
-    exact le_rfl
 
 /-- For a conductor-height family, common support, order range, and rational
 mesh, sum normalized high-prime large-value indicators over primitive nonprincipal
@@ -363,13 +133,14 @@ noncomputable def highPrimeGridEnergy (Q T nmax M W R cutoff : ℕ) (η : ℝ) :
                     Complex.exp ((-(((m : ℝ) / M) * Real.log p) : ℝ) * Complex.I))
       else 0
 
-/-- Given a shared high-prime window detector on the multiplicity ledger, bound
-the zero count times incidence gain by the absolute local constant times its event sum.
-Instantiate the generic family-event estimate and distribute the character filters.
-This connects actual high-prime signals to finite incidence counting. -/
-theorem familyWindow_high (Q : ℕ) (hQ : 0 < Q) {σ η : ℝ} (hσ1 : σ ≤ 1) (hσeta : 1 - σ ≤ η)
+/-- For an actual high-prime occurrence detector on a shared mesh, bound zero count times
+window gain by its high-prime event sum with a common logarithmic multiplicity weight.
+Instantiate the general event bound and distribute the primitive-character filters.
+This connects the common-support detector to normalized large-value counting. -/
+theorem scaleFamily_prime_le (Q : ℕ) {C : ℕ} {σ η : ℝ} (hσ1 : σ ≤ 1) (hσeta : 1 - σ ≤ η)
     (hη : 0 < η) (hηsmall : η ≤ 1 / 1288) (T nmax M W R cutoff : ℕ) (hM : 0 < M)
-    (hwindow : (W + 1 : ℝ) / M ≤ η / 8) (hglobal : η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)) ≤ 3)
+    (hwindow : (W + 1 : ℝ) / M ≤ η / 8)
+    (hcap : Nat.ceil (localLogConstant * (1 + 16 * η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)))) ≤ C)
     (B : ℝ)
     (hdetector :
       ∀
@@ -386,10 +157,10 @@ theorem familyWindow_high (Q : ℕ) (hQ : 0 < Q) {σ η : ℝ} (hσ1 : σ ≤ 1)
                     ‖primeLogPowerPoly (highPrimeEulerSupport R cutoff) n (1 + η)
                         (fun k ↦ x.2.1 (k : ZMod (x.1.val + 1))) ((j : ℝ) / M)‖) :
     occurrenceNatCount Q σ T * (2 * W + 1 : ℝ) ≤
-      (Nat.ceil (49 * localLogConstant) : ℝ) * highPrimeGridEvents Q T nmax M W R cutoff η B := by
+      (C : ℝ) * highPrimeGridEvents Q T nmax M W R cutoff η B := by
   classical
   have hinc :=
-    familyWindow_uniform Q hQ hσ1 hσeta hη hηsmall T nmax M W hM hwindow hglobal
+    scaleFamily_events_le Q hσ1 hσeta hη hηsmall T nmax M W hM hwindow hcap
       (fun q χ n j ↦
         B ≤
           (η ^ (n + 1) / (n.factorial : ℝ)) *
@@ -436,21 +207,17 @@ theorem highEvents_energy_le (Q T nmax M W R cutoff : ℕ) (η B : ℝ) (hη : 0
     apply le_of_eq
     apply Finset.sum_eq_zero
     intro χ hχmem
-    have hqle : q.val + 1 ≤ 1 := Nat.le_of_not_gt hq
-    have hqone : q.val + 1 = 1 := Nat.le_antisymm hqle (Nat.succ_le_succ (Nat.zero_le q.val))
-    have hsub : Subsingleton (DirichletCharacter ℂ (q.val + 1)) := by
-      rw [hqone]
-      exact (inferInstance : Subsingleton (DirichletCharacter ℂ 1))
-    have hχ : ¬χ ≠ 1 := fun h ↦ h (hsub.elim χ 1)
+    have hχ : ¬χ ≠ 1 := fun h ↦ hq (modulus_succ_ge_two q.val χ h)
     simp only [dite_eq_right hχ, zero_mul, Finset.sum_const_zero]
 
-/-- For the shared high-prime occurrence detector, multiply zero count and
-incidence gain by squared signal and bound them by the normalized family mean square
-times the local multiplicity constant. Combine incidence counting and finite Markov.
-This is the multiplicity-preserving finite zero-density inequality. -/
-theorem familyWindow_energy (Q : ℕ) (hQ : 0 < Q) {σ η : ℝ} (hσ1 : σ ≤ 1) (hσeta : 1 - σ ≤ η)
+/-- For nonnegative shift and signal threshold, a shared occurrence detector bounds zero
+count times window gain and squared signal by a logarithmically weighted normalized
+family mean square. Apply incidence counting and the finite Markov estimate.
+This supplies the general-scale multiplicity-preserving input to hybrid averaging. -/
+theorem scaleFamily_energy_le (Q : ℕ) {C : ℕ} {σ η : ℝ} (hσ1 : σ ≤ 1) (hσeta : 1 - σ ≤ η)
     (hη : 0 < η) (hηsmall : η ≤ 1 / 1288) (T nmax M W R cutoff : ℕ) (hM : 0 < M)
-    (hwindow : (W + 1 : ℝ) / M ≤ η / 8) (hglobal : η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)) ≤ 3)
+    (hwindow : (W + 1 : ℝ) / M ≤ η / 8)
+    (hcap : Nat.ceil (localLogConstant * (1 + 16 * η * Real.log ((Q : ℝ) * ((T : ℝ) + 3)))) ≤ C)
     (B : ℝ) (hB : 0 ≤ B)
     (hdetector :
       ∀
@@ -467,16 +234,17 @@ theorem familyWindow_energy (Q : ℕ) (hQ : 0 < Q) {σ η : ℝ} (hσ1 : σ ≤ 
                     ‖primeLogPowerPoly (highPrimeEulerSupport R cutoff) n (1 + η)
                         (fun k ↦ x.2.1 (k : ZMod (x.1.val + 1))) ((j : ℝ) / M)‖) :
     occurrenceNatCount Q σ T * (2 * W + 1 : ℝ) * B ^ 2 ≤
-      (Nat.ceil (49 * localLogConstant) : ℝ) * highPrimeGridEnergy Q T nmax M W R cutoff η := by
+      (C : ℝ) * highPrimeGridEnergy Q T nmax M W R cutoff η := by
   have hinc :=
     mul_le_mul_of_nonneg_right
-      (familyWindow_high Q hQ hσ1 hσeta hη hηsmall T nmax M W R cutoff hM hwindow hglobal B
-        hdetector)
+      (scaleFamily_prime_le Q hσ1 hσeta hη hηsmall T nmax M W R cutoff hM hwindow hcap B hdetector)
       (sq_nonneg B)
   have hmean :=
     mul_le_mul_of_nonneg_left (highEvents_energy_le Q T nmax M W R cutoff η B hη.le hB)
-      (Nat.cast_nonneg (Nat.ceil (49 * localLogConstant)))
+      (Nat.cast_nonneg C)
   nlinarith only [hinc, hmean]
+
+end
 
 /-- Choose absolute rate and scale thresholds and fixed order envelopes so that
 every admissible primitive-family occurrence count satisfies the normalized finite
@@ -526,8 +294,8 @@ theorem exists_occurrenceGrid :
     hdetector Q σ T η R Mmin hσ hσeta hη (hηbound.trans (min_le_left _ _)) hRbound hRscale hglobal
   refine ⟨cutoff, M, W, hcutoff, hcutpos, hMmin, hM, hwidth, hgain, hlog, ?_⟩
   exact
-    familyWindow_energy Q hQ hσ hσeta hη (hηbound.trans (min_le_right _ _)) T nmax M W R cutoff hM
-      hwidth hglobal (Real.exp (-(eulerDetectorExponent * (Kmax : ℝ))) / 16)
+    scaleFamily_energy_le Q hσ hσeta hη (hηbound.trans (min_le_right _ _)) T nmax M W R cutoff hM
+      hwidth (gridCeil_of_cutoff hglobal) (Real.exp (-(eulerDetectorExponent * (Kmax : ℝ))) / 16)
       (div_nonneg (Real.exp_pos _).le (by norm_num only)) hsignal
 
 /-- Reindex the first `Q` positive integers by `Fin Q`. The successor map is a
@@ -751,7 +519,7 @@ theorem highOrder_grid_bound (R cutoff nmax r T M W : ℕ) (hR : 2 ≤ R)
                 (((Real.log p : ℝ) ^ (r + 1) : ℂ) *
                     Complex.exp (-((Real.log p : ℝ) * (1 + η) : ℝ) : ℂ)) *
                   Complex.exp ((-(((m : ℝ) / M) * Real.log p) : ℝ) * Complex.I))) ≤
-      (4096 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) *
+      (1024 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) *
         (((r + 1 : ℝ) * (2 : ℝ) ^ (2 * r + 1)) *
           ((3 / 2 : ℝ) * (Real.log 4 + 4) * Real.exp (-(η * Real.log ((R ^ 6 : ℕ) : ℝ))))) := by
   have hgrid :=
@@ -789,7 +557,7 @@ theorem highEnergy_hybrid_le (R cutoff nmax T M W : ℕ) (hR : 2 ≤ R) (hT : T 
     (hlogX : η * Real.log ((cutoff : ℝ) + 1) ≤ c₁ * K)
     (hlarge : ((2 * nmax + 1 : ℕ) : ℝ) ≤ 6 * Real.log (R : ℝ)) :
     highPrimeGridEnergy R T nmax M W R cutoff η * ((1 / (M : ℝ)) / 2) ≤
-      (4096 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) *
+      (1024 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) *
         ∑ r ∈ Finset.range (nmax + 1),
           (((r + 1 : ℝ) * (2 : ℝ) ^ (2 * r + 1)) *
             ((3 / 2 : ℝ) * (Real.log 4 + 4) * Real.exp (-(η * Real.log ((R ^ 6 : ℕ) : ℝ))))) := by
@@ -875,33 +643,33 @@ theorem count_samplingLoss_le (N w B L S H M logR : ℝ) (hw : 0 < w) (hB : 0 < 
     N ≤ _ := hN
     _ = _ := by ring
 
-/-- At the boundary scale, a multiplicity-preserving detector mean-square lower
-bound implies an absolute count bound. Apply the actual hybrid family estimate,
-discard the decaying energy tail, and cancel mesh density and the logarithm using
-the physical incidence gain. This closes the fixed-envelope counting inequality. -/
-theorem highBoundary_count_le (N η D c₁ : ℝ) (Kmax nmax R cutoff T M W : ℕ) (hR : 2 ≤ R)
-    (hT : T ≤ R) (hM : 0 < M) (hη : 0 < η) (hηsmall : 2 * η ≤ 1)
-    (hwidth : ((W : ℝ) + 1) / M ≤ η / 8) (hboundary : η * Real.log (R : ℝ) = 1)
+/-- For an arbitrary nonnegative local multiplicity weight, a shared occurrence
+mean-square bound and physical window yield an explicit zero-count bound whenever
+the scaled conductor logarithm is at least one. Apply the normalized hybrid bound,
+discard its decaying tail, and absorb the mesh density using the physical gain.
+This leaves only order-dependent energy, variation, and exponential signal factors. -/
+theorem highScale_count_le (N η D c₁ L : ℝ) (Kmax nmax R cutoff T M W : ℕ) (hR : 2 ≤ R) (hT : T ≤ R)
+    (hM : 0 < M) (hη : 0 < η) (hηsmall : 2 * η ≤ 1) (hL : 0 ≤ L)
+    (hwidth : ((W : ℝ) + 1) / M ≤ η / 8) (hscale : 1 ≤ η * Real.log (R : ℝ))
     (hgain : η * Real.exp (-(D * (Kmax : ℝ))) / (16 * primeLogVariation nmax) ≤ (2 * W + 1 : ℝ) / M)
     (hlogX : η * Real.log ((cutoff : ℝ) + 1) ≤ c₁ * Kmax)
     (hlarge : ((2 * nmax + 1 : ℕ) : ℝ) ≤ 6 * Real.log (R : ℝ))
     (hcount :
       N * (2 * W + 1 : ℝ) * (Real.exp (-(D * Kmax)) / 16) ^ 2 ≤
-        (Nat.ceil (49 * localLogConstant) : ℝ) * highPrimeGridEnergy R T nmax M W R cutoff η) :
+        L * highPrimeGridEnergy R T nmax M W R cutoff η) :
     N ≤
-      ((Nat.ceil (49 * localLogConstant) : ℝ) *
-            (4096 * (1 + (c₁ * Kmax / 8) ^ 2 / 2) * highPrimeOrderBudget nmax) /
+      (L * (1024 * (1 + (c₁ * Kmax / 8) ^ 2 / 2) * highPrimeOrderBudget nmax) /
           (Real.exp (-(D * Kmax)) / 16) ^ 2) *
         (32 * primeLogVariation nmax * Real.exp (D * Kmax)) := by
   have hlog : 0 < Real.log (R : ℝ) := Real.log_pos (by exact_mod_cast hR)
-  have hH : 0 ≤ 4096 * (1 + (c₁ * Kmax / 8) ^ 2 / 2) * highPrimeOrderBudget nmax :=
+  have hH : 0 ≤ 1024 * (1 + (c₁ * Kmax / 8) ^ 2 / 2) * highPrimeOrderBudget nmax :=
     mul_nonneg
       (mul_nonneg (by norm_num only)
         (add_nonneg zero_le_one (div_nonneg (sq_nonneg _) (by norm_num only))))
       (orderBudget_nonneg nmax)
   have hhybrid :=
     highEnergy_hybrid_le R cutoff nmax T M W hR hT η c₁ Kmax hM hη hηsmall hwidth hlogX hlarge
-  have hfactor : 0 ≤ (4096 : ℝ) / Real.log R * (1 + (c₁ * Kmax / 8) ^ 2 / 2) :=
+  have hfactor : 0 ≤ (1024 : ℝ) / Real.log R * (1 + (c₁ * Kmax / 8) ^ 2 / 2) :=
     mul_nonneg (div_nonneg (by norm_num only) hlog.le)
       (add_nonneg zero_le_one (div_nonneg (sq_nonneg _) (by norm_num only)))
   have henergy :=
@@ -909,21 +677,20 @@ theorem highBoundary_count_le (N η D c₁ : ℝ) (Kmax nmax R cutoff T M W : �
       hfactor
   have hmean :
     highPrimeGridEnergy R T nmax M W R cutoff η * ((1 / (M : ℝ)) / 2) ≤
-      (4096 * (1 + (c₁ * Kmax / 8) ^ 2 / 2) * highPrimeOrderBudget nmax) / Real.log R := by
+      (1024 * (1 + (c₁ * Kmax / 8) ^ 2 / 2) * highPrimeOrderBudget nmax) / Real.log R := by
     convert hhybrid.trans henergy using 1
     ring
   have hraw :=
-    count_samplingLoss_le N (2 * W + 1) (Real.exp (-(D * Kmax)) / 16)
-      (Nat.ceil (49 * localLogConstant)) (highPrimeGridEnergy R T nmax M W R cutoff η)
-      (4096 * (1 + (c₁ * Kmax / 8) ^ 2 / 2) * highPrimeOrderBudget nmax) M (Real.log R)
+    count_samplingLoss_le N (2 * W + 1) (Real.exp (-(D * Kmax)) / 16) L
+      (highPrimeGridEnergy R T nmax M W R cutoff η)
+      (1024 * (1 + (c₁ * Kmax / 8) ^ 2 / 2) * highPrimeOrderBudget nmax) M (Real.log R)
       (add_pos_of_nonneg_of_pos (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) (Nat.cast_nonneg W))
         zero_lt_one)
-      (div_pos (Real.exp_pos _) (by norm_num only)) (Nat.cast_nonneg _) (Nat.cast_pos.mpr hM) hcount
-      hmean
+      (div_pos (Real.exp_pos _) (by norm_num only)) hL (Nat.cast_pos.mpr hM) hcount hmean
   exact
     hraw.trans
-      (mul_le_mul_of_nonneg_left (meshLoss_boundary_le η D Kmax nmax R M W hη hM hboundary hgain)
-        (div_nonneg (mul_nonneg (Nat.cast_nonneg _) hH) (sq_nonneg _)))
+      (mul_le_mul_of_nonneg_left (mesh_samplingLoss_le η D Kmax nmax R M W hM hR hscale hgain)
+        (div_nonneg (mul_nonneg hL hH) (sq_nonneg _)))
 
 /-- At the boundary scale and for heights at most the conductor cap, the global
 near-one detector budget is automatic once `R ≥ 3`. Compare the height product with
@@ -966,7 +733,7 @@ theorem exists_boundaryOcc :
     2 * ((localMultiplicityCap : ℝ) + D + Real.log (24 * (Real.log 4 + 4))) + 18 + Real.log 3
   let B :=
     ((Nat.ceil (49 * localLogConstant) : ℝ) *
-          (4096 * (1 + (c₁ * Kmax / 8) ^ 2 / 2) * highPrimeOrderBudget nmax) /
+          (1024 * (1 + (c₁ * Kmax / 8) ^ 2 / 2) * highPrimeOrderBudget nmax) /
         (Real.exp (-(D * Kmax)) / 16) ^ 2) *
       (32 * primeLogVariation nmax * Real.exp (D * Kmax))
   have hlogdiv : Filter.Tendsto (fun R : ℕ ↦ Real.log (R : ℝ)) Filter.atTop Filter.atTop :=
@@ -1005,9 +772,9 @@ theorem exists_boundaryOcc :
     have h := hηcap.trans (min_le_right _ _)
     linarith only [h]
   have hbound :=
-    highBoundary_count_le (occurrenceNatCount R σ T) η D c₁ Kmax nmax R cutoff T M W
-      ((by decide : 2 ≤ 3).trans hRthree) hT hM hη hηsmall hwidth hboundary hgain hlogX hlarge
-      hcount
+    highScale_count_le (occurrenceNatCount R σ T) η D c₁ (Nat.ceil (49 * localLogConstant)) Kmax
+      nmax R cutoff T M W ((by decide : 2 ≤ 3).trans hRthree) hT hM hη hηsmall (Nat.cast_nonneg _)
+      hwidth hboundary.ge hgain hlogX hlarge hcount
   exact hbound.trans (le_max_left _ _)
 
 /-- The existing primitive-family zero count satisfies the absolute boundary-strip

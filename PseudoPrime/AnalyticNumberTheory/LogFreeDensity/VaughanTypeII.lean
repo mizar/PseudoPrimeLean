@@ -13,37 +13,17 @@ public import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.LargeSieve
 
 namespace PseudoPrime.AnalyticNumberTheory.LogFreeDensity
 
-/-- The Ramanujan sum is one at modulus one by periodicity and its value at zero. -/
-private theorem ramanujan_at_one (n : ℕ) : ramanujanSum 1 n = 1 := by
-  have h := ramanujan_mod_shift 1 0 n
-  simpa only [mul_one, zero_add, ramanujanSum_zero, Nat.totient_one, Nat.cast_one] using h
-
 /-- Bound the primitive-character second moment with weights `q / φ(q)`.
 The coefficients are supported below `N` and the moduli in `Q` are at most `R`.
-Use the level sieve with one conductor per level and complementary modulus one. -/
+Use the weighted primitive-to-additive comparison and sum disjoint denominator layers. -/
 public theorem scaled_sieve (Q : Finset ℕ) (hQ : ∀ q ∈ Q, 1 < q) {R : ℕ} (hR : 0 < R)
     (hQR : ∀ q ∈ Q, q ≤ R) (N : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.range N) (a : ℕ → ℂ) :
     (∑ q ∈ Q.attach,
         (q.val : ℝ) / (q.val.totient : ℝ) * polyMeanSquare q.val (hQ q.val q.property) S a) ≤
-      (2 * (N : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
-  let F (h : ℕ) : Finset ℕ := {h}
-  have hmem (h q : ℕ) (hq : q ∈ F h) : q = h := Finset.mem_singleton.mp hq
-  have h :=
-    ramanujanLevels_sieve Q hQ F (fun _ _ ↦ 1) (fun h _ q hq ↦ (hmem h q hq).symm ▸ dvd_refl q)
-      (fun h _ q hq ↦ (Nat.mul_one q).trans (hmem h q hq))
-      (fun h hh q hq ↦ (hmem h q hq).symm ▸ hQ h hh) (fun _ _ _ _ ↦ Nat.zero_lt_one)
-      (fun _ _ q _ ↦ Nat.coprime_one_right q) R hR hQR N S hS a
-  refine (le_of_eq ?_).trans h
-  symm
-  apply Finset.sum_congr rfl
-  intro t _
-  let s : { q // q ∈ F t.val } := ⟨t.val, Finset.mem_singleton_self _⟩
-  refine (Finset.sum_eq_single s ?_ ?_).trans ?_
-  · intro i _ hi
-    exact (hi (Subtype.ext (hmem t.val i.val i.property))).elim
-  · exact fun hnot ↦ (hnot (Finset.mem_attach _ _)).elim
-  · dsimp only [s]
-    simp only [ramanujan_at_one, mul_one]
+      ((N : ℝ) + 2 * ((R * R : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
+  exact
+    (charFamily_scaled_le Q hQ S a).trans
+      ((reducedFamily_rat_le Q hQ R hQR S a).trans (ratSet_energy_range hR N S hS a))
 
 /-- Bound the square of the weighted mean of a product of two character sums
 over a rectangle. Cauchy–Schwarz separates the factors, and the weighted
@@ -55,8 +35,8 @@ public theorem rect_mean_sq (Q : Finset ℕ) (hQ : ∀ q ∈ Q, 1 < q) {R : ℕ}
           (q : ℝ) / (q.totient : ℝ) *
             ∑ χ ∈ primitiveCharacters q, ‖(∑ n ∈ S, a n * χ n) * (∑ m ∈ T, b m * χ m)‖) ^
         2 ≤
-      ((2 * (N : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2) *
-        ((2 * (M : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ∑ m ∈ T, ‖b m‖ ^ 2) := by
+      (((N : ℝ) + 2 * ((R * R : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2) *
+        (((M : ℝ) + 2 * ((R * R : ℕ) : ℝ)) * ∑ m ∈ T, ‖b m‖ ^ 2) := by
   classical
   let P := Q.attach.sigma (fun q ↦ primitiveCharacters q.val)
   let w (p : Σ q : { q // q ∈ Q }, DirichletCharacter ℂ q.val) :=
@@ -88,8 +68,7 @@ public theorem rect_mean_sq (Q : Finset ℕ) (hQ : ∀ q ∈ Q, 1 < q) {R : ℕ}
           mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
             (polyMeanSquare_nonneg (hQ q.val q.property) T b))
         (mul_nonneg
-          (add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
-            (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)))
+          (add_nonneg (Nat.cast_nonneg _) (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)))
           (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)))
 
 /-- Encode a positive integer by flooring its logarithm multiplied by `2 * (X + 1)`.

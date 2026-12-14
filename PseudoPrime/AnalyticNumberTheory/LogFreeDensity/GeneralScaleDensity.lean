@@ -65,7 +65,7 @@ and signal and order caps, collect the explicit hybrid zero-count upper bound.
 The factors are coefficient energy, squared inverse signal, and physical-window
 sampling loss. This separates numerical envelope estimates from actual zero counting. -/
 noncomputable def highPrimeCountBound (D c L : ℝ) (K n : ℕ) : ℝ :=
-  (L * (4096 * (1 + (c * K / 8) ^ 2 / 2) * highPrimeOrderBudget n) /
+  (L * (1024 * (1 + (c * K / 8) ^ 2 / 2) * highPrimeOrderBudget n) /
       (Real.exp (-(D * K)) / 16) ^ 2) *
     (32 * primeLogVariation n * Real.exp (D * K))
 
@@ -75,12 +75,12 @@ Insert the coefficient-energy bound, expand the variation constant, and combine
 inverse-signal exponentials. This exposes all order dependence for scale comparison. -/
 theorem highCountBound_le (D c L : ℝ) (K n : ℕ) (hL : 0 ≤ L) :
     highPrimeCountBound D c L K n ≤
-      603979776 * (Real.log 4 + 4) ^ 2 * L * (n + 1 : ℝ) ^ 3 * (1 + (c * K / 8) ^ 2 / 2) *
+      150994944 * (Real.log 4 + 4) ^ 2 * L * (n + 1 : ℝ) ^ 3 * (1 + (c * K / 8) ^ 2 / 2) *
         Real.exp (3 * D * K + Real.log 8 * n) := by
   have hH : 0 ≤ Real.log 4 + 4 := add_nonneg (Real.log_nonneg (by norm_num only)) (by norm_num only)
   have hfactor :
     0 ≤
-      L * (4096 * (1 + (c * K / 8) ^ 2 / 2)) / (Real.exp (-(D * K)) / 16) ^ 2 *
+      L * (1024 * (1 + (c * K / 8) ^ 2 / 2)) / (Real.exp (-(D * K)) / 16) ^ 2 *
         (32 * primeLogVariation n * Real.exp (D * K)) :=
     mul_nonneg
       (div_nonneg
@@ -103,14 +103,14 @@ theorem highCountBound_le (D c L : ℝ) (K n : ℕ) (hL : 0 ≤ L) :
   calc
     _ =
         highPrimeOrderBudget n *
-          (L * (4096 * (1 + (c * K / 8) ^ 2 / 2)) / (Real.exp (-(D * K)) / 16) ^ 2 *
+          (L * (1024 * (1 + (c * K / 8) ^ 2 / 2)) / (Real.exp (-(D * K)) / 16) ^ 2 *
             (32 * primeLogVariation n * Real.exp (D * K))) :=
       by
       dsimp only [highPrimeCountBound]
       ring
     _ ≤
         ((3 * (Real.log 4 + 4)) * (n + 1 : ℝ) ^ 2 * (4 : ℝ) ^ n) *
-          (L * (4096 * (1 + (c * K / 8) ^ 2 / 2)) / (Real.exp (-(D * K)) / 16) ^ 2 *
+          (L * (1024 * (1 + (c * K / 8) ^ 2 / 2)) / (Real.exp (-(D * K)) / 16) ^ 2 *
             (32 * primeLogVariation n * Real.exp (D * K))) :=
       hbound
     _ = _ := by
@@ -120,7 +120,7 @@ theorem highCountBound_le (D c L : ℝ) (K n : ℕ) (hL : 0 ≤ L) :
         simpa only [mul_assoc] using hsignal
       calc
         _ =
-            (1179648 * (Real.log 4 + 4) ^ 2 * L * (n + 1 : ℝ) ^ 3 * (1 + (c * K / 8) ^ 2 / 2)) *
+            (294912 * (Real.log 4 + 4) ^ 2 * L * (n + 1 : ℝ) ^ 3 * (1 + (c * K / 8) ^ 2 / 2)) *
               ((4 : ℝ) ^ n * (2 : ℝ) ^ (n + 1)) *
               ((1 / (Real.exp (-(D * K)) / 16) ^ 2) * Real.exp (D * K)) :=
           by ring
@@ -137,12 +137,12 @@ theorem highCountBound_exp_le (D c L b c₀ l x : ℝ) (N : ℕ) (hD : 0 ≤ D) 
     (hb : 0 ≤ b) (hc₀ : 0 ≤ c₀) (hl : 0 ≤ l) (hx : 1 ≤ x) (hN : (N : ℝ) ≤ b * x)
     (hcupper : c ≤ c₀ * x) (hLupper : L ≤ l * x) :
     highPrimeCountBound D c L N (4 * N) ≤
-      (603979776 * (Real.log 4 + 4) ^ 2 * l * (4 * b + 1) ^ 3 * (1 + (c₀ * b) ^ 2)) *
+      (150994944 * (Real.log 4 + 4) ^ 2 * l * (4 * b + 1) ^ 3 * (1 + (c₀ * b) ^ 2)) *
         Real.exp ((3 * D * b + 4 * Real.log 8 * b + 8) * x) := by
   have hxnonneg : 0 ≤ x := zero_le_one.trans hx
   have hNnonneg : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   have hlog8 : 0 ≤ Real.log 8 := Real.log_nonneg (by norm_num only)
-  have hH : 0 ≤ 603979776 * (Real.log 4 + 4) ^ 2 := mul_nonneg (by norm_num only) (sq_nonneg _)
+  have hH : 0 ≤ 150994944 * (Real.log 4 + 4) ^ 2 := mul_nonneg (by norm_num only) (sq_nonneg _)
   have hnp : (4 * N + 1 : ℕ) ≤ (4 * b + 1) * x := by
     push_cast
     linarith only [hN, hx]
@@ -184,13 +184,13 @@ theorem highCountBound_exp_le (D c L b c₀ l x : ℝ) (N : ℕ) (hD : 0 ≤ D) 
   have hx8 : x ^ 8 ≤ Real.exp (8 * x) := by
     have h := pow_le_pow_left₀ hxnonneg hxexp 8
     simpa only [← Real.exp_natCast_mul, Nat.cast_ofNat] using h
-  let C := 603979776 * (Real.log 4 + 4) ^ 2 * l * (4 * b + 1) ^ 3 * (1 + (c₀ * b) ^ 2)
+  let C := 150994944 * (Real.log 4 + 4) ^ 2 * l * (4 * b + 1) ^ 3 * (1 + (c₀ * b) ^ 2)
   have hC : 0 ≤ C :=
     mul_nonneg (mul_nonneg (mul_nonneg hH hl) (pow_nonneg (by linarith only [hb]) _))
       (add_nonneg zero_le_one (sq_nonneg _))
   calc
     _ ≤
-        603979776 * (Real.log 4 + 4) ^ 2 * L * ((4 * N : ℕ) + 1 : ℝ) ^ 3 *
+        150994944 * (Real.log 4 + 4) ^ 2 * L * ((4 * N : ℕ) + 1 : ℝ) ^ 3 *
           (1 + (c * N / 8) ^ 2 / 2) *
           Real.exp (3 * D * N + Real.log 8 * (4 * N : ℕ)) :=
       highCountBound_le D c L N (4 * N) hL
@@ -230,7 +230,7 @@ noncomputable def shiftCountCoeff (B : ℝ) : ℝ :=
   let H := Real.log (24 * (Real.log 4 + 4))
   let c := 2 * ((4 + D) * b + H) + 6 + Real.log 3
   let l := 49 * localLogConstant + 1
-  603979776 * (Real.log 4 + 4) ^ 2 * l * (4 * b + 1) ^ 3 * (1 + (c * b) ^ 2) + 1
+  150994944 * (Real.log 4 + 4) ^ 2 * l * (4 * b + 1) ^ 3 * (1 + (c * b) ^ 2) + 1
 
 /-- Exponent coefficient of the shifted zero count for detector order coefficient `B`. -/
 noncomputable def shiftCountExponent (B : ℝ) : ℝ :=
@@ -267,7 +267,7 @@ theorem shiftCount_at :
   let H := Real.log (24 * (Real.log 4 + 4))
   let c₀ := 2 * ((4 + D) * b + H) + 6 + Real.log 3
   let l := 49 * localLogConstant + 1
-  let C := 603979776 * (Real.log 4 + 4) ^ 2 * l * (4 * b + 1) ^ 3 * (1 + (c₀ * b) ^ 2)
+  let C := 150994944 * (Real.log 4 + 4) ^ 2 * l * (4 * b + 1) ^ 3 * (1 + (c₀ * b) ^ 2)
   let A := 3 * D * b + 4 * Real.log 8 * b + 8
   have hD : 0 ≤ D := Real.log_nonneg (by norm_num only)
   have hb : 0 ≤ b := mul_nonneg (by norm_num only) hB.le

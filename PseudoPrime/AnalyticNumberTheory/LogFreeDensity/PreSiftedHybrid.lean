@@ -975,19 +975,19 @@ theorem expWindow_width_le {n : ℕ} (hn : 0 < n) (x δ : ℝ) (hδ : 0 < δ) (h
       (mul_le_mul_of_nonneg_right hlo (mul_nonneg (by norm_num only) hδ.le))
 
 /--
-Inputs: a rounded interval length, an exponential width bound, and `Z ≥ 1`.
+Inputs: a rounded interval length, an exponential width bound, and `Z ≥ 2`.
 
 Claim: the pre-sifted large-sieve coefficient is bounded by the local expression
-`24δn + 14Z²`.
+`12δn + 14Z²`.
 
-Proof: absorb the two-unit rounding loss into `8Z²`, then apply the width estimate.
+Proof: absorb the two-unit rounding loss into `Z²`, then apply the width estimate.
 
 Role: converts the interval-supported large-sieve output into a coefficientwise bound suitable
 for integration over the logarithmic axis.
 -/
 theorem hybridInterval_le (N : ℕ) (W δ n Z : ℝ) (hround : (N : ℝ) ≤ W + 2) (hwidth : W ≤ 6 * δ * n)
-    (hZ : 1 ≤ Z) : 4 * (N : ℝ) + 6 * Z ^ 2 ≤ 24 * δ * n + 14 * Z ^ 2 := by
-  linarith only [hround, hwidth, one_le_pow₀ hZ (n := 2)]
+    (hZ : 2 ≤ Z) : 2 * (N : ℝ) + 4 * Z ^ 2 ≤ 12 * δ * n + 5 * Z ^ 2 := by
+  nlinarith only [hround, hwidth, hZ]
 
 /--
 Inputs: a modulus greater than one, a finite coefficient support, and a localization kernel.
@@ -1022,7 +1022,7 @@ Inputs: a finite positive support satisfying the pre-sifting condition, a positi
 `1/4`, and a logarithmic center.
 
 Claim: the weighted primitive-character mean square of the kernel-localized coefficients is
-bounded by the sum of their squared norms with local weights `24δn + 14Z²`.
+bounded by the sum of their squared norms with local weights `12δn + 14Z²`.
 
 Proof: filter to nonzero kernel values, place that support in the rounded exponential interval,
 apply the interval-supported pre-sifted large sieve, and bound its factor term by term.
@@ -1040,7 +1040,7 @@ theorem preSifted_filtered_le (Z : ℕ) (hZ : 2 ≤ Z) (δ : ℝ) (hδ : 0 < δ)
             (fun n => a n * (preSiftedHybridKernel δ (x - Real.log (n : ℝ)) : ℂ))) ≤
       ∑ n ∈ s,
         ‖a n * (preSiftedHybridKernel δ (x - Real.log (n : ℝ)) : ℂ)‖ ^ 2 *
-          (24 * δ * n + 14 * (Z : ℝ) ^ 2) := by
+          (12 * δ * n + 5 * (Z : ℝ) ^ 2) := by
   classical
   let Sx := s.filter fun n : ℕ => preSiftedHybridKernel δ (x - Real.log (n : ℝ)) ≠ 0
   let M := Nat.floor (Real.exp (x - δ))
@@ -1067,18 +1067,18 @@ theorem preSifted_filtered_le (Z : ℕ) (hZ : 2 ≤ Z) (δ : ℝ) (hδ : 0 < δ)
       hprimeSx
   calc
     _ ≤
-        (4 * (N : ℝ) + 6 * (Z : ℝ) ^ 2) *
+        (2 * (N : ℝ) + 4 * (Z : ℝ) ^ 2) *
           ∑ n ∈ Sx, ‖a n * (preSiftedHybridKernel δ (x - Real.log (n : ℝ)) : ℂ)‖ ^ 2 :=
       hlarge
     _ =
         ∑ n ∈ Sx,
           ‖a n * (preSiftedHybridKernel δ (x - Real.log (n : ℝ)) : ℂ)‖ ^ 2 *
-            (4 * (N : ℝ) + 6 * (Z : ℝ) ^ 2) :=
+            (2 * (N : ℝ) + 4 * (Z : ℝ) ^ 2) :=
       by rw [mul_comm, Finset.sum_mul]
     _ ≤
         ∑ n ∈ Sx,
           ‖a n * (preSiftedHybridKernel δ (x - Real.log (n : ℝ)) : ℂ)‖ ^ 2 *
-            (24 * δ * n + 14 * (Z : ℝ) ^ 2) :=
+            (12 * δ * n + 5 * (Z : ℝ) ^ 2) :=
       by
       apply Finset.sum_le_sum
       intro n hn
@@ -1087,12 +1087,12 @@ theorem preSifted_filtered_le (Z : ℕ) (hZ : 2 ≤ Z) (δ : ℝ) (hδ : 0 < δ)
       have hwidth := expWindow_width_le (hpos n hnS) x δ hδ hδ' hwindow
       have hfactor :=
         hybridInterval_le N (Real.exp (x + δ) - Real.exp (x - δ)) δ n Z hround hwidth
-          (Nat.one_le_cast.mpr ((Nat.le_of_succ_le hZ)))
+          (by exact_mod_cast hZ)
       exact mul_le_mul_of_nonneg_left hfactor (sq_nonneg _)
     _ =
         ∑ n ∈ s,
           ‖a n * (preSiftedHybridKernel δ (x - Real.log (n : ℝ)) : ℂ)‖ ^ 2 *
-            (24 * δ * n + 14 * (Z : ℝ) ^ 2) :=
+            (12 * δ * n + 5 * (Z : ℝ) ^ 2) :=
       by
       apply Finset.sum_subset (Finset.filter_subset _ _)
       intro n hn hnot
@@ -1119,7 +1119,7 @@ theorem preSifted_unfiltered (Z : ℕ) (hZ : 2 ≤ Z) (δ : ℝ) (hδ : 0 < δ) 
             (fun n => a n * (preSiftedHybridKernel δ (x - Real.log (n : ℝ)) : ℂ))) ≤
       ∑ n ∈ s,
         ‖a n * (preSiftedHybridKernel δ (x - Real.log (n : ℝ)) : ℂ)‖ ^ 2 *
-          (24 * δ * n + 14 * (Z : ℝ) ^ 2) := by
+          (12 * δ * n + 5 * (Z : ℝ) ^ 2) := by
   calc
     _ =
         ∑ q ∈ (Finset.Ioc 1 Z).attach,
@@ -1274,17 +1274,17 @@ theorem localizedBound_L1 (Z : ℕ) (δ : ℝ) (hδ : 0 < δ) (s : Finset ℕ) (
       (fun x : ℝ =>
         ∑ n ∈ s,
           ‖a n * (preSiftedHybridKernel δ (x - Real.log n) : ℂ)‖ ^ 2 *
-            (24 * δ * n + 14 * (Z : ℝ) ^ 2))
+            (12 * δ * n + 5 * (Z : ℝ) ^ 2))
       MeasureTheory.volume := by
   apply MeasureTheory.integrable_finsetSum
   intro n hn
-  exact (shiftKernel_normSq_L1 δ hδ (a n) (Real.log n)).mul_const (24 * δ * n + 14 * (Z : ℝ) ^ 2)
+  exact (shiftKernel_normSq_L1 δ hδ (a n) (Real.log n)).mul_const (12 * δ * n + 5 * (Z : ℝ) ^ 2)
 
 /--
 Inputs: a positive scale, an integer cutoff, a finite coefficient support, and coefficients.
 
 Claim: the integral of the pointwise coefficient bound is at most the energy with weight
-`24*n + 14*Z^2/δ`.
+`12*n + 5*Z^2/δ`.
 
 Proof: exchange the finite sum and integral, apply the translated-kernel integral bound termwise,
 and simplify the resulting scale factors.
@@ -1295,18 +1295,18 @@ theorem localizedBound_int_le (Z : ℕ) (δ : ℝ) (hδ : 0 < δ) (s : Finset �
     (∫ x : ℝ,
         ∑ n ∈ s,
           ‖a n * (preSiftedHybridKernel δ (x - Real.log n) : ℂ)‖ ^ 2 *
-            (24 * δ * n + 14 * (Z : ℝ) ^ 2) ∂MeasureTheory.volume) ≤
-      ∑ n ∈ s, ‖a n‖ ^ 2 * ((24 : ℝ) * n + 14 * (Z : ℝ) ^ 2 / δ) := by
+            (12 * δ * n + 5 * (Z : ℝ) ^ 2) ∂MeasureTheory.volume) ≤
+      ∑ n ∈ s, ‖a n‖ ^ 2 * ((12 : ℝ) * n + 5 * (Z : ℝ) ^ 2 / δ) := by
   rw [MeasureTheory.integral_finsetSum _
       (fun n hn =>
-        (shiftKernel_normSq_L1 δ hδ (a n) (Real.log n)).mul_const (24 * δ * n + 14 * (Z : ℝ) ^ 2))]
+        (shiftKernel_normSq_L1 δ hδ (a n) (Real.log n)).mul_const (12 * δ * n + 5 * (Z : ℝ) ^ 2))]
   simp_rw [MeasureTheory.integral_mul_const]
   calc
     (∑ n ∈ s,
           (∫ x : ℝ,
               ‖a n * (preSiftedHybridKernel δ (x - Real.log n) : ℂ)‖ ^ 2 ∂MeasureTheory.volume) *
-            (24 * δ * n + 14 * (Z : ℝ) ^ 2)) ≤
-        ∑ n ∈ s, (‖a n‖ ^ 2 * δ⁻¹) * (24 * δ * n + 14 * (Z : ℝ) ^ 2) :=
+            (12 * δ * n + 5 * (Z : ℝ) ^ 2)) ≤
+        ∑ n ∈ s, (‖a n‖ ^ 2 * δ⁻¹) * (12 * δ * n + 5 * (Z : ℝ) ^ 2) :=
       by
       apply Finset.sum_le_sum
       intro n hn
@@ -1314,21 +1314,21 @@ theorem localizedBound_int_le (Z : ℕ) (δ : ℝ) (hδ : 0 < δ) (s : Finset �
         mul_le_mul_of_nonneg_right (shiftKernel_normSq_le δ hδ (a n) (Real.log n))
           (add_nonneg (mul_nonneg (mul_nonneg (by norm_num only) hδ.le) (Nat.cast_nonneg n))
             (mul_nonneg (by norm_num only) (sq_nonneg _)))
-    _ = ∑ n ∈ s, ‖a n‖ ^ 2 * ((24 : ℝ) * n + 14 * (Z : ℝ) ^ 2 / δ) := by
+    _ = ∑ n ∈ s, ‖a n‖ ^ 2 * ((12 : ℝ) * n + 5 * (Z : ℝ) ^ 2 / δ) := by
       apply Finset.sum_congr rfl
       intro n hn
       rw [div_eq_mul_inv]
-      have hscale : δ⁻¹ * (24 * δ * (n : ℝ)) = 24 * n := by
+      have hscale : δ⁻¹ * (12 * δ * (n : ℝ)) = 12 * n := by
         calc
-          δ⁻¹ * (24 * δ * (n : ℝ)) = 24 * (δ⁻¹ * δ) * n := by ring
-          _ = 24 * n := by rw [inv_mul_cancel₀ (ne_of_gt hδ), mul_one]
+          δ⁻¹ * (12 * δ * (n : ℝ)) = 12 * (δ⁻¹ * δ) * n := by ring
+          _ = 12 * n := by rw [inv_mul_cancel₀ (ne_of_gt hδ), mul_one]
       calc
-        ‖a n‖ ^ 2 * δ⁻¹ * (24 * δ * n + 14 * (Z : ℝ) ^ 2) =
-            ‖a n‖ ^ 2 * δ⁻¹ * (24 * δ * n) + ‖a n‖ ^ 2 * δ⁻¹ * (14 * (Z : ℝ) ^ 2) :=
+        ‖a n‖ ^ 2 * δ⁻¹ * (12 * δ * n + 5 * (Z : ℝ) ^ 2) =
+            ‖a n‖ ^ 2 * δ⁻¹ * (12 * δ * n) + ‖a n‖ ^ 2 * δ⁻¹ * (5 * (Z : ℝ) ^ 2) :=
           by rw [mul_add]
-        _ = ‖a n‖ ^ 2 * (δ⁻¹ * (24 * δ * n)) + ‖a n‖ ^ 2 * (14 * (Z : ℝ) ^ 2 * δ⁻¹) := by ring
-        _ = ‖a n‖ ^ 2 * (24 * n) + ‖a n‖ ^ 2 * (14 * (Z : ℝ) ^ 2 * δ⁻¹) := by rw [hscale]
-        _ = ‖a n‖ ^ 2 * (24 * n + 14 * (Z : ℝ) ^ 2 * δ⁻¹) := by ring
+        _ = ‖a n‖ ^ 2 * (δ⁻¹ * (12 * δ * n)) + ‖a n‖ ^ 2 * (5 * (Z : ℝ) ^ 2 * δ⁻¹) := by ring
+        _ = ‖a n‖ ^ 2 * (12 * n) + ‖a n‖ ^ 2 * (5 * (Z : ℝ) ^ 2 * δ⁻¹) := by rw [hscale]
+        _ = ‖a n‖ ^ 2 * (12 * n + 5 * (Z : ℝ) ^ 2 * δ⁻¹) := by ring
 
 /--
 Claim: inside the height range selected by the kernel scale, the Dirichlet polynomial is
@@ -1574,7 +1574,7 @@ theorem localizedFamilyInt_le (Z : ℕ) (hZ : 2 ≤ Z) (δ : ℝ) (hδ : 0 < δ)
             polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) s
               (fun n =>
                 a n * (preSiftedHybridKernel δ (x - Real.log n) : ℂ)) ∂MeasureTheory.volume) ≤
-      ∑ n ∈ s, ‖a n‖ ^ 2 * ((24 : ℝ) * n + 14 * (Z : ℝ) ^ 2 / δ) := by
+      ∑ n ∈ s, ‖a n‖ ^ 2 * ((12 : ℝ) * n + 5 * (Z : ℝ) ^ 2 / δ) := by
   have hleft := localizedFamily_L1 Z s δ hδ a
   have hright := localizedBound_L1 Z δ hδ s a
   calc
@@ -1587,12 +1587,12 @@ theorem localizedFamilyInt_le (Z : ℕ) (hZ : 2 ≤ Z) (δ : ℝ) (hδ : 0 < δ)
         ∫ x : ℝ,
           ∑ n ∈ s,
             ‖a n * (preSiftedHybridKernel δ (x - Real.log n) : ℂ)‖ ^ 2 *
-              (24 * δ * n + 14 * (Z : ℝ) ^ 2) ∂MeasureTheory.volume :=
+              (12 * δ * n + 5 * (Z : ℝ) ^ 2) ∂MeasureTheory.volume :=
       by
       apply MeasureTheory.integral_mono_ae hleft hright
       exact
         Filter.Eventually.of_forall fun x => preSifted_unfiltered Z hZ δ hδ hδ' s hpos hprime x a
-    _ ≤ ∑ n ∈ s, ‖a n‖ ^ 2 * ((24 : ℝ) * n + 14 * (Z : ℝ) ^ 2 / δ) :=
+    _ ≤ ∑ n ∈ s, ‖a n‖ ^ 2 * ((12 : ℝ) * n + 5 * (Z : ℝ) ^ 2 / δ) :=
       localizedBound_int_le Z δ hδ s a
 
 /--
@@ -1767,7 +1767,7 @@ Inputs: a sieve cutoff, a height cutoff at least one, positive finite support, a
 whose prime factors on the support exceed the sieve cutoff.
 
 Claim: the logarithmically weighted primitive-character mean square over the height interval is
-bounded by `2048` times the coefficient energy with weight `n + Z^2*T`.
+bounded by `512` times the coefficient energy with weight `n + Z^2*T`.
 
 Proof: choose scale `δ = 1/(4T)`, apply the modulus-wise Fourier localization, then use the
 integrated pointwise pre-sieved estimate and absorb the fixed constants using `π < 4`.
@@ -1782,7 +1782,7 @@ theorem hybridFamily_interval (Z : ℕ) (hZ : 2 ≤ Z) (T : ℝ) (hT : 1 ≤ T) 
           ∫ t in (-T)..T,
             polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) s
               (fun n => a n * Complex.exp ((-(t * Real.log n) : ℝ) * Complex.I))) ≤
-      (2048 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (Z : ℝ) ^ 2 * T) := by
+      (512 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (Z : ℝ) ^ 2 * T) := by
   let δ : ℝ := 1 / (4 * T)
   have hTpos : 0 < T := lt_of_lt_of_le (by norm_num only) hT
   have hδ : 0 < δ := one_div_pos.mpr (mul_pos (by norm_num only) hTpos)
@@ -1871,35 +1871,35 @@ theorem hybridFamily_interval (Z : ℕ) (hZ : 2 ≤ Z) (T : ℝ) (hT : 1 ≤ T) 
                         a n *
                           (preSiftedHybridKernel δ (x - Real.log n) : ℂ)) ∂MeasureTheory.volume :=
           by rw [← localizedFamily_int Z s δ hδ a]
-    _ ≤ 8 * Real.pi * (∑ n ∈ s, ‖a n‖ ^ 2 * ((24 : ℝ) * n + 14 * (Z : ℝ) ^ 2 / δ)) :=
+    _ ≤ 8 * Real.pi * (∑ n ∈ s, ‖a n‖ ^ 2 * ((12 : ℝ) * n + 5 * (Z : ℝ) ^ 2 / δ)) :=
       mul_le_mul_of_nonneg_left hloc (mul_nonneg (by norm_num only) Real.pi_pos.le)
-    _ ≤ (2048 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (Z : ℝ) ^ 2 * T) := by
+    _ ≤ (512 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (Z : ℝ) ^ 2 * T) := by
       rw [Finset.mul_sum, Finset.mul_sum]
       apply Finset.sum_le_sum
       intro n hn
       have hnnonneg : 0 ≤ (n : ℝ) := Nat.cast_nonneg _
       have hzT : 0 ≤ (Z : ℝ) ^ 2 * T := mul_nonneg (sq_nonneg _) hTpos.le
       have hcoeff :
-        192 * Real.pi * n + 448 * Real.pi * (Z : ℝ) ^ 2 * T ≤ 2048 * (n + (Z : ℝ) ^ 2 * T) := by
-        have h1 : 192 * Real.pi ≤ 2048 := by nlinarith only [Real.pi_lt_four]
-        have h2 : 448 * Real.pi ≤ 2048 := by nlinarith only [Real.pi_lt_four]
+        96 * Real.pi * n + 160 * Real.pi * (Z : ℝ) ^ 2 * T ≤ 512 * (n + (Z : ℝ) ^ 2 * T) := by
+        have h1 : 96 * Real.pi ≤ 512 := by linarith only [Real.pi_lt_d2]
+        have h2 : 160 * Real.pi ≤ 512 := by linarith only [Real.pi_lt_d2]
         calc
-          192 * Real.pi * n + 448 * Real.pi * (Z : ℝ) ^ 2 * T =
-              192 * Real.pi * n + 448 * Real.pi * ((Z : ℝ) ^ 2 * T) :=
+          96 * Real.pi * n + 160 * Real.pi * (Z : ℝ) ^ 2 * T =
+              96 * Real.pi * n + 160 * Real.pi * ((Z : ℝ) ^ 2 * T) :=
             by ring
-          _ ≤ 2048 * n + 2048 * ((Z : ℝ) ^ 2 * T) :=
+          _ ≤ 512 * n + 512 * ((Z : ℝ) ^ 2 * T) :=
             add_le_add (mul_le_mul_of_nonneg_right h1 hnnonneg) (mul_le_mul_of_nonneg_right h2 hzT)
-          _ = 2048 * (n + (Z : ℝ) ^ 2 * T) := by ring
+          _ = 512 * (n + (Z : ℝ) ^ 2 * T) := by ring
       have henergy : 0 ≤ ‖a n‖ ^ 2 := sq_nonneg _
       calc
-        8 * Real.pi * (‖a n‖ ^ 2 * ((24 : ℝ) * n + 14 * (Z : ℝ) ^ 2 / δ)) =
-            ‖a n‖ ^ 2 * (192 * Real.pi * n + 112 * Real.pi * (Z : ℝ) ^ 2 / δ) :=
+        8 * Real.pi * (‖a n‖ ^ 2 * ((12 : ℝ) * n + 5 * (Z : ℝ) ^ 2 / δ)) =
+            ‖a n‖ ^ 2 * (96 * Real.pi * n + 40 * Real.pi * (Z : ℝ) ^ 2 / δ) :=
           by ring
-        _ = ‖a n‖ ^ 2 * (192 * Real.pi * n + 448 * Real.pi * (Z : ℝ) ^ 2 * T) := by
+        _ = ‖a n‖ ^ 2 * (96 * Real.pi * n + 160 * Real.pi * (Z : ℝ) ^ 2 * T) := by
           rw [div_eq_mul_inv, hδinv]
           ring
-        _ ≤ ‖a n‖ ^ 2 * (2048 * (n + (Z : ℝ) ^ 2 * T)) := mul_le_mul_of_nonneg_left hcoeff henergy
-        _ = 2048 * (‖a n‖ ^ 2 * (n + (Z : ℝ) ^ 2 * T)) := by ring
+        _ ≤ ‖a n‖ ^ 2 * (512 * (n + (Z : ℝ) ^ 2 * T)) := mul_le_mul_of_nonneg_left hcoeff henergy
+        _ = 512 * (‖a n‖ ^ 2 * (n + (Z : ℝ) ^ 2 * T)) := by ring
 
 /--
 Inputs: the parameters and hypotheses of
@@ -1921,7 +1921,7 @@ theorem hybridFamily_Icc (Z : ℕ) (hZ : 2 ≤ Z) (T : ℝ) (hT : 1 ≤ T) (s : 
             polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) s
               (fun n =>
                 a n * Complex.exp ((-(t * Real.log n) : ℝ) * Complex.I)) ∂MeasureTheory.volume) ≤
-      (2048 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (Z : ℝ) ^ 2 * T) := by
+      (512 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (Z : ℝ) ^ 2 * T) := by
   have hinterval : -T ≤ T := by linarith only [hT]
   have hset (q : { q // q ∈ Finset.Ioc 1 Z }) :
     (∫ t in Set.Icc (-T) T,
@@ -1948,7 +1948,7 @@ theorem hybridFamily_Icc (Z : ℕ) (hZ : 2 ≤ Z) (T : ℝ) (hT : 1 ≤ T) (s : 
       apply Finset.sum_congr rfl
       intro q hq
       rw [hset q]
-    _ ≤ (2048 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (Z : ℝ) ^ 2 * T) :=
+    _ ≤ (512 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (Z : ℝ) ^ 2 * T) :=
       hybridFamily_interval Z hZ T hT s hpos a hprime
 
 /--
@@ -1968,7 +1968,7 @@ theorem hybridFamily_Rsq (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (s : 
           polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) s
             (fun n =>
               a n * Complex.exp ((-(t * Real.log n) : ℝ) * Complex.I)) ∂MeasureTheory.volume) ≤
-      (2048 : ℝ) / Real.log R * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (R : ℝ) ^ 4 * T) := by
+      (512 : ℝ) / Real.log R * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (R : ℝ) ^ 4 * T) := by
   classical
   let qBig := (Finset.Ioc 1 (R ^ 2)).attach
   let qSmall := qBig.filter fun q => q.val ≤ R
@@ -2007,7 +2007,7 @@ theorem hybridFamily_Rsq (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (s : 
     exact Real.log_le_log hRpos hratio
   have hsumBound :
     Real.log R * (∑ q ∈ qSmall, G q) ≤
-      (2048 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (R : ℝ) ^ 4 * T) := by
+      (512 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (R : ℝ) ^ 4 * T) := by
     calc
       Real.log R * (∑ q ∈ qSmall, G q) = ∑ q ∈ qSmall, Real.log R * G q := by rw [Finset.mul_sum]
       _ ≤ ∑ q ∈ qSmall, Real.log ((R : ℝ) ^ 2 / q.val) * G q := by
@@ -2024,20 +2024,20 @@ theorem hybridFamily_Rsq (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (s : 
           apply (one_le_div hqpos).2
           exact_mod_cast (Finset.mem_Ioc.mp q.property).2
         · exact hGnonneg q hq
-      _ ≤ (2048 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (R : ℝ) ^ 4 * T) := by
+      _ ≤ (512 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (R : ℝ) ^ 4 * T) := by
         have hcastSq : ((R : ℝ) ^ 2) ^ 2 = (R : ℝ) ^ 4 := by ring
         simpa only [qBig, G, Nat.cast_pow, hcastSq] using hbig
   calc
     ∑ q ∈ qSmall, G q = (Real.log R * ∑ q ∈ qSmall, G q) / Real.log R := by
       rw [mul_div_cancel_left₀ _ (ne_of_gt hlogR)]
-    _ ≤ ((2048 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (R : ℝ) ^ 4 * T)) / Real.log R :=
+    _ ≤ ((512 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (R : ℝ) ^ 4 * T)) / Real.log R :=
       div_le_div_of_nonneg_right hsumBound hlogR.le
-    _ = (2048 : ℝ) / Real.log R * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (R : ℝ) ^ 4 * T) := by ring
+    _ = (512 : ℝ) / Real.log R * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (R : ℝ) ^ 4 * T) := by ring
 
 /--
 Inputs: a conductor scale R at least two, a height between 1 and 2R and arbitrary
 complex coefficients supported on primes at least R^6.
-Claim: the integrated mean square is at most 4096 / log R times the sum of
+Claim: the integrated mean square is at most 1024 / log R times the sum of
 p times the squared coefficient norm.
 Proof: apply the `Z = R^2` hybrid estimate, use primality to verify its roughness condition, and
 absorb `R^4 T` into each prime using the lower support bound.
@@ -2050,7 +2050,7 @@ theorem hybridPrimePoly_Rsq (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (h
           polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) s
             (fun p =>
               a p * Complex.exp ((-(t * Real.log p) : ℝ) * Complex.I)) ∂MeasureTheory.volume) ≤
-      (4096 : ℝ) / Real.log R * ∑ p ∈ s, ‖a p‖ ^ 2 * p := by
+      (1024 : ℝ) / Real.log R * ∑ p ∈ s, ‖a p‖ ^ 2 * p := by
   have hR2ltR6 : R ^ 2 < R ^ 6 := Nat.pow_lt_pow_right hR (by norm_num only)
   have hrough : ∀ p ∈ s, ∀ r, Nat.Prime r → r ∣ p → R ^ 2 < r := by
     intro p hp r hr hdiv
@@ -2065,7 +2065,7 @@ theorem hybridPrimePoly_Rsq (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (h
     rw [sq]
     exact hTupper.trans (mul_le_mul_of_nonneg_right hRreal (Nat.cast_nonneg R))
   refine hhybrid.trans ?_
-  rw [show (4096 : ℝ) / Real.log R = 2048 / Real.log R * 2 by ring, mul_assoc _ 2]
+  rw [show (1024 : ℝ) / Real.log R = 512 / Real.log R * 2 by ring, mul_assoc _ 2]
   apply mul_le_mul_of_nonneg_left _ (div_nonneg (by norm_num only) (Real.log_natCast_nonneg R))
   rw [Finset.mul_sum]
   apply Finset.sum_le_sum
@@ -2076,7 +2076,7 @@ theorem hybridPrimePoly_Rsq (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (h
 
 /--
 Inputs: natural endpoints, a cutoff R at least two with P₀ ≥ R^6, and 1 ≤ T ≤ 2R.
-Claim: the prime polynomial supported on `P₀ < p ≤ u` satisfies the `4096 / log R` hybrid
+Claim: the prime polynomial supported on `P₀ < p ≤ u` satisfies the `1024 / log R` hybrid
 mean-square bound.
 Proof: filter the finite interval by primality and apply the finite prime-support estimate.
 Role: exposes the interval-indexed form used for truncated prime sums in zero detection.
@@ -2090,7 +2090,7 @@ theorem hybridPrimeIoc_Rsq (R P₀ u : ℕ) (hR : 2 ≤ R) (hP₀ : R ^ 6 ≤ P�
             (fun p =>
               ((Real.log (p : ℝ) / (p : ℝ) : ℝ) : ℂ) *
                 Complex.exp ((-(t * Real.log p) : ℝ) * Complex.I)) ∂MeasureTheory.volume) ≤
-      (4096 : ℝ) / Real.log R *
+      (1024 : ℝ) / Real.log R *
         ∑ p ∈ (Finset.Ioc P₀ u).filter Nat.Prime, (Real.log (p : ℝ)) ^ 2 / (p : ℝ) := by
   let s := (Finset.Ioc P₀ u).filter Nat.Prime
   let a : ℕ → ℂ := fun p => ((Real.log (p : ℝ) / p : ℝ) : ℂ)
@@ -2123,7 +2123,7 @@ theorem hybridPrimeIoc_logSq (R P₀ u : ℕ) (hR : 2 ≤ R) (hP₀ : R ^ 6 ≤ 
             (fun p =>
               ((Real.log (p : ℝ) / (p : ℝ) : ℝ) : ℂ) *
                 Complex.exp ((-(t * Real.log p) : ℝ) * Complex.I)) ∂MeasureTheory.volume) ≤
-      (4096 : ℝ) / Real.log R * (Real.log 4 * Real.log u * (1 + Real.log u)) := by
+      (1024 : ℝ) / Real.log R * (Real.log 4 * Real.log u * (1 + Real.log u)) := by
   have hP : 1 ≤ P₀ := (Nat.one_le_pow 6 R (Nat.le_of_succ_le hR)).trans hP₀
   refine (hybridPrimeIoc_Rsq R P₀ u hR hP₀ T hT hTupper).trans ?_
   apply mul_le_mul_of_nonneg_left _ (div_nonneg (by norm_num only) (Real.log_natCast_nonneg R))

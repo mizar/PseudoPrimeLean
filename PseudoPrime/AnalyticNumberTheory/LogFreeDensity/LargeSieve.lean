@@ -431,7 +431,7 @@ theorem zmod_dft_parseval {q : ℕ} [NeZero q] (f : ZMod q → ℂ) :
         intro h
         have hv := congrArg (fun ψ : AddChar (ZMod q) ℂ => ψ 1) h
         simp only [AddChar.mulShift_apply, mul_one, one_apply] at hv
-        exact ht (ZMod.injective_stdAddChar (by simpa using hv))
+        exact ht (ZMod.injective_stdAddChar (hv.trans (AddChar.map_zero_eq_one _).symm))
       calc
         _ = 0 := AddChar.sum_eq_zero_of_ne_one hne
         _ = if t = 0 then (q : ℂ) else 0 := by simp only [ite_eq_right ht]
@@ -1984,7 +1984,8 @@ theorem ratFreq_separation {q r x y : ℕ} (hq : 0 < q) (hr : 0 < r) (hxy : x * 
   have hdiffZ : (x : ℤ) * r - (y : ℤ) * q ≠ 0 := sub_ne_zero.mpr hxyZ
   have hdiff : (1 : ℚ) ≤ |(x : ℚ) * r - (y : ℚ) * q| := by exact_mod_cast Int.one_le_abs hdiffZ
   have hmul : ((x : ℚ) / q - (y : ℚ) / r) * ((q : ℚ) * r) = (x : ℚ) * r - (y : ℚ) * q := by
-    field_simp [hq0, hr0]
+    rw [sub_mul, ← mul_assoc, div_mul_cancel₀ _ hq0, mul_comm (q : ℚ), ← mul_assoc,
+      div_mul_cancel₀ _ hr0]
   have hqr : 0 < (q : ℚ) * r := mul_pos (by exact_mod_cast hq) (by exact_mod_cast hr)
   have hprod : (1 : ℚ) ≤ |(x : ℚ) / q - (y : ℚ) / r| * ((q : ℚ) * r) := by
     calc
@@ -2038,19 +2039,11 @@ theorem ratFreq_circle_sep {q r x y : ℕ} (hq : 0 < q) (hr : 0 < r) (hx : 0 < x
     min |(x : ℚ) / q - (y : ℚ) / r| (1 - |(x : ℚ) / q - (y : ℚ) / r|) ≥ 1 / ((q : ℚ) * r) := by
   have hq0 : (q : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hq)
   have hr0 : (r : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hr)
-  have hcrossZ : (x : ℤ) * r ≠ (y : ℤ) * q := by exact_mod_cast hxy
-  have hdiffZ : (x : ℤ) * r - (y : ℤ) * q ≠ 0 := sub_ne_zero.mpr hcrossZ
-  have hdiff : (1 : ℚ) ≤ |(x : ℚ) * r - (y : ℚ) * q| := by exact_mod_cast Int.one_le_abs hdiffZ
   have hmul : ((x : ℚ) / q - (y : ℚ) / r) * ((q : ℚ) * r) = (x : ℚ) * r - (y : ℚ) * q := by
-    field_simp [hq0, hr0]
+    rw [sub_mul, ← mul_assoc, div_mul_cancel₀ _ hq0, mul_comm (q : ℚ), ← mul_assoc,
+      div_mul_cancel₀ _ hr0]
   have hqr : 0 < (q : ℚ) * r := mul_pos (by exact_mod_cast hq) (by exact_mod_cast hr)
-  have hdirect : 1 / ((q : ℚ) * r) ≤ |(x : ℚ) / q - (y : ℚ) / r| := by
-    have hprod : 1 ≤ |(x : ℚ) / q - (y : ℚ) / r| * ((q : ℚ) * r) := by
-      calc
-        _ ≤ |(x : ℚ) * r - (y : ℚ) * q| := hdiff
-        _ = |(x : ℚ) / q - (y : ℚ) / r| * ((q : ℚ) * r) := by rw [← abs_of_pos hqr, ← abs_mul, hmul]
-    rw [div_le_iff₀ hqr]
-    exact hprod
+  have hdirect := ratFreq_separation hq hr hxy
   have hqz : (0 : ℤ) < q := by exact_mod_cast hq
   have hrz : (0 : ℤ) < r := by exact_mod_cast hr
   have hxz : (0 : ℤ) < x := by exact_mod_cast hx
@@ -3414,9 +3407,8 @@ theorem stdAddChar_eq_rat {q : ℕ} [NeZero q] (x : ZMod q) (n : ℕ) :
   rw [stdAddChar_mul_nat, stdAddChar_exp_val]
   rw [rationalAddChar, ← Complex.exp_natCast_mul]
   congr 1
-  have hq : (q : ℂ) ≠ 0 := by exact_mod_cast (NeZero.ne q)
   push_cast
-  field_simp [hq]
+  ring
 
 /--
 Inputs: a nonzero modulus and two residues in its unit-frequency set.
@@ -4096,7 +4088,7 @@ theorem ramanujan_fourier_eq {q r : ℕ} [NeZero q] [NeZero r] (h : Nat.Coprime 
     _ = ∑ n ∈ S, a n * unitGaussSum χr n := by
       apply Finset.sum_congr rfl
       intro n hn
-      dsimp [χr]
+      dsimp only [χr]
       rw [unitGauss_primitive h χ hχ n]
     _ =
         ∑ n ∈ S,
@@ -5006,34 +4998,23 @@ theorem sin_pi_circle_bound {d : ℝ} (hd : |d| ≤ 1) :
     · have h' : d < 0 := lt_of_not_ge h
       rw [abs_of_neg h', show Real.pi * d = -(Real.pi * (-d)) by ring, Real.sin_neg, abs_neg]
   rw [hs]
-  by_cases hh : |d| ≤ 1 / 2
-  · rw [min_eq_left (by linarith only [hh] : |d| ≤ 1 - |d|)]
-    have hsin :=
-      Real.mul_abs_le_abs_sin (x := Real.pi * |d|)
-        (by
-          rw [abs_of_nonneg (mul_nonneg Real.pi_nonneg ha)]
-          nlinarith only [Real.pi_pos, hh])
-    have habs : |Real.pi * (|d|)| = Real.pi * |d| := abs_of_nonneg (mul_nonneg Real.pi_nonneg ha)
-    have hsimple : 2 / Real.pi * (Real.pi * |d|) = 2 * |d| := by field_simp [Real.pi_ne_zero]
-    rw [habs, hsimple] at hsin
-    exact hsin
-  · have hh' : 1 / 2 < |d| := lt_of_not_ge hh
-    have hb : 0 ≤ 1 - |d| := by linarith only [hd]
-    rw [min_eq_right (by linarith only [hh'] : 1 - |d| ≤ |d|)]
-    have hsin :=
-      Real.mul_abs_le_abs_sin (x := Real.pi * (1 - |d|))
-        (by
-          rw [abs_of_nonneg (mul_nonneg Real.pi_nonneg hb)]
-          nlinarith only [Real.pi_pos, hh', hb])
-    have heq : Real.sin (Real.pi * |d|) = Real.sin (Real.pi * (1 - |d|)) := by
-      rw [show Real.pi * |d| = Real.pi - Real.pi * (1 - |d|) by ring, Real.sin_pi_sub]
-    rw [heq]
-    have habs : |Real.pi * (1 - |d|)| = Real.pi * (1 - |d|) :=
-      abs_of_nonneg (mul_nonneg Real.pi_nonneg hb)
-    have hsimple : 2 / Real.pi * (Real.pi * (1 - |d|)) = 2 * (1 - |d|) := by
-      field_simp [Real.pi_ne_zero]
-    rw [habs, hsimple] at hsin
-    exact hsin
+  let t := min |d| (1 - |d|)
+  have ht : 0 ≤ t := le_min ha (sub_nonneg.mpr hd)
+  have ht' : t ≤ 1 / 2 := by
+    exact min_le_iff.mpr (or_iff_not_imp_left.mpr fun h => by linarith only [not_le.mp h])
+  have hsin : Real.sin (Real.pi * |d|) = Real.sin (Real.pi * t) := by
+    unfold t
+    rcases le_total |d| (1 - |d|) with h | h
+    · rw [min_eq_left h]
+    · rw [min_eq_right h, mul_sub, mul_one, Real.sin_pi_sub]
+  rw [hsin]
+  have hπ := abs_of_nonneg (mul_nonneg Real.pi_nonneg ht)
+  have h :=
+    Real.mul_abs_le_abs_sin (x := Real.pi * t)
+      (by
+        rw [hπ]; nlinarith only [ht', Real.pi_pos])
+  rw [hπ, ← mul_assoc, div_mul_cancel₀ _ Real.pi_ne_zero] at h
+  exact h
 
 /--
 Inputs: a real phase in `[-1, 1]` and a lower bound for its circular distance to an integer.
@@ -5136,39 +5117,6 @@ theorem overlap_fourier_shell (N L : ℕ) (S : Finset ℝ) (δ d : ℝ) (k : ℕ
   exact overlap_fourier_sep N L d (max δ ((k : ℝ) * δ)) hdabs hεpos hεsep
 
 /--
-Inputs: a base reduced frequency, a nonzero member of its signed-coordinate family, a shell index,
-and positive interval and taper lengths.
-
-Claim: the member's overlap Fourier kernel is bounded by the spacing and shell-radius envelope.
-
-Proof: use pairwise frequency separation from the origin, the centered-coordinate range, and the
-generic shell kernel estimate.
-
-Role: gives the off-diagonal kernel estimate for an individual reduced-frequency Gram row entry.
--/
-theorem coordShell_fourier {Q : ℕ} (f₀ : ReducedFreqIndex Q) (x : ℝ) (k : ℕ) (hQ : 0 < Q)
-    (hx : x ∈ signedReducedCoords (Q := Q) (reducedFreqCoord f₀)) (hx0 : x ≠ 0)
-    (hshell :
-      x ∈
-        signedDistanceShell (signedReducedCoords (Q := Q) (reducedFreqCoord f₀)) (1 / ((Q : ℝ) * Q))
-          k)
-    (N L : ℕ) :
-    ‖∑ n ∈ Finset.range (N + 2 * L - 1),
-          (triangleOverlapWeight N L n : ℂ) *
-            Complex.exp (Complex.I * ((2 * Real.pi * x : ℝ) : ℂ)) ^ n‖ ≤
-      ‖(L : ℂ)⁻¹‖ *
-        min ((N + L : ℕ) : ℝ) (1 / (2 * max (1 / ((Q : ℝ) * Q)) ((k : ℝ) * (1 / ((Q : ℝ) * Q))))) *
-        min (L : ℝ) (1 / (2 * max (1 / ((Q : ℝ) * Q)) ((k : ℝ) * (1 / ((Q : ℝ) * Q))))) := by
-  have hQR : 0 < (Q : ℝ) := by exact_mod_cast hQ
-  have hQsq : 0 < (Q : ℝ) * Q := mul_pos hQR hQR
-  have hδ : 0 < 1 / ((Q : ℝ) * Q) := div_pos (by norm_num only) hQsq
-  have hbase := signedCoords_ne_zero f₀ x hx hx0
-  have hcenter :=
-    signedCoords_bounds (reducedFreqCoord f₀) (reducedCoord_bounds f₀).1 (reducedCoord_bounds f₀).2
-      x hx
-  exact overlap_fourier_shell N L _ (1 / ((Q : ℝ) * Q)) x k hδ hcenter hbase hshell
-
-/--
 Inputs: a natural upper cutoff for positive integer indices.
 
 Claim: the sum of reciprocal squares over indices from one through the cutoff is at most two.
@@ -5225,228 +5173,73 @@ theorem sum_inv_sq_of_abs_sep {S : Finset ℝ} {δ : ℝ} (hδ : 0 < δ)
       refine (mul_le_mul_of_nonneg_left (sum_inv_sq_Ico_le_two m) h).trans_eq ?_
       ring
 
-/--
-Inputs: a finite shell cutoff, a positive scale `M`, and a nonnegative interval length `N`.
-
-Claim: the sum of the zero-shell contribution and the inverse-square tails is at most `N + 2M`.
-
-Proof: bound the zero shell by `N + M`, each positive shell by `M / (2 k^2)`, and apply the
-reciprocal-square estimate to the remaining finite sum.
-
-Role: evaluates the explicit radial envelope in the separated-frequency Gram-row estimate.
--/
-theorem radial_overlap_sum (m : ℕ) {M N : ℝ} (hM : 0 < M) (hN : 0 ≤ N) :
-    ∑ k ∈ Finset.range (m + 1),
-        2 * (M⁻¹ * min (N + M) (M / (2 * max 1 (k : ℝ))) * min M (M / (2 * max 1 (k : ℝ)))) ≤
-      N + 2 * M := by
-  let B : ℕ → ℝ := fun k =>
-    2 * (M⁻¹ * min (N + M) (M / (2 * max 1 (k : ℝ))) * min M (M / (2 * max 1 (k : ℝ))))
-  have hset : Finset.range (m + 1) = insert 0 (Finset.Ico 1 (m + 1)) := by
-    ext k
-    simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]
-    omega
-  have hzero : B 0 ≤ N + M := by
-    dsimp only [B]
-    simp only [Nat.cast_zero]
-    have hmax : max 1 (0 : ℝ) = 1 := max_eq_left (by norm_num only : (0 : ℝ) ≤ 1)
-    rw [hmax]
-    have hA0 : 0 ≤ min (N + M) (M / 2) :=
-      le_min (add_nonneg hN hM.le) (div_nonneg hM.le (by norm_num only))
-    have hB0 : 0 ≤ min M (M / 2) := le_min hM.le (div_nonneg hM.le (by norm_num only))
-    have hA : min (N + M) (M / 2) ≤ N + M := min_le_left _ _
-    have hB : min M (M / 2) ≤ M / 2 := min_le_right _ _
-    have hprod := mul_le_mul hA hB hB0 (add_nonneg hN hM.le)
-    calc
-      _ = (2 * M⁻¹) * (min (N + M) (M / 2) * min M (M / 2)) := by ring_nf
-      _ ≤ (2 * M⁻¹) * ((N + M) * (M / 2)) :=
-        mul_le_mul_of_nonneg_left hprod (mul_nonneg (by norm_num only) (inv_nonneg.mpr hM.le))
-      _ = N + M := by field_simp [ne_of_gt hM]
-  have htail : ∀ k ∈ Finset.Ico 1 (m + 1), B k ≤ M / (2 * (k : ℝ) ^ 2) := by
-    intro k hk
-    dsimp only [B]
-    have hkpos : 0 < k := (Finset.mem_Ico.mp hk).1
-    have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast Nat.succ_le_of_lt hkpos
-    have hmax : max 1 (k : ℝ) = k := max_eq_right hk1
-    rw [hmax]
-    have hkR : (k : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hkpos)
-    have hr : 0 < M / (2 * (k : ℝ)) :=
-      div_pos hM (mul_pos (by norm_num only) (by exact_mod_cast hkpos))
-    have hA0 : 0 ≤ min (N + M) (M / (2 * (k : ℝ))) := le_min (add_nonneg hN hM.le) hr.le
-    have hB0 : 0 ≤ min M (M / (2 * (k : ℝ))) := le_min hM.le hr.le
-    have hA : min (N + M) (M / (2 * (k : ℝ))) ≤ M / (2 * (k : ℝ)) := min_le_right _ _
-    have hB : min M (M / (2 * (k : ℝ))) ≤ M / (2 * (k : ℝ)) := min_le_right _ _
-    have hprod := mul_le_mul hA hB hB0 hr.le
-    calc
-      _ = (2 * M⁻¹) * (min (N + M) (M / (2 * (k : ℝ))) * min M (M / (2 * (k : ℝ)))) := by ring_nf
-      _ ≤ (2 * M⁻¹) * ((M / (2 * (k : ℝ))) * (M / (2 * (k : ℝ)))) :=
-        mul_le_mul_of_nonneg_left hprod (mul_nonneg (by norm_num only) (inv_nonneg.mpr hM.le))
-      _ = M / (2 * (k : ℝ) ^ 2) := by field_simp [ne_of_gt hM, hkR]
-  have hinterval : Finset.Ico 1 (m + 1) = Finset.Ioo 0 (m + 1) := by
-    ext k
-    simp only [Finset.mem_Ico, Finset.mem_Ioo]
-    omega
-  have hsum : ∑ k ∈ Finset.Ico 1 (m + 1), M / (2 * (k : ℝ) ^ 2) ≤ M := by
-    rw [hinterval]
-    calc
-      _ = (M / 2) * ∑ k ∈ Finset.Ioo 0 (m + 1), ((k : ℝ) ^ 2)⁻¹ := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro k hk
-        have hkpos : 0 < k := (Finset.mem_Ioo.mp hk).1
-        have hkR : (k : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hkpos)
-        field_simp [hkR]
-      _ ≤ (M / 2) * 2 := by
-        apply mul_le_mul_of_nonneg_left _ (div_nonneg hM.le (by norm_num only))
-        simpa only [Nat.cast_zero, zero_add, div_one] using (sum_Ioo_inv_sq_le (α := ℝ) 0 (m + 1))
-      _ = M := by ring
-  rw [hset,
-    Finset.sum_insert
-      (by
-        intro hz
-        simp only [Finset.mem_Ico] at hz
-        omega)]
-  change B 0 + ∑ k ∈ Finset.Ico 1 (m + 1), B k ≤ N + 2 * M
+/-- On the centered half-circle away from zero, the two geometric sums
+each contribute at most `1 / (2 |x|)`. This bounds an off-diagonal entry
+of the overlap kernel independently of the interval length. -/
+theorem overlap_inv_sq (N L : ℕ) {x : ℝ} (hx : |x| ≤ 1 / 2) (hne : x ≠ 0) :
+    ‖∑ n ∈ Finset.range (N + 2 * L - 1),
+          (triangleOverlapWeight N L n : ℂ) *
+            Complex.exp (Complex.I * ((2 * Real.pi * x : ℝ) : ℂ)) ^ n‖ ≤
+      ((L : ℝ)⁻¹ / 4) * (x ^ 2)⁻¹ := by
+  have hp := abs_pos.mpr hne
+  have hr := (div_pos one_pos (mul_pos two_pos hp)).le
+  have hc : |x| ≤ min |x| (1 - |x|) := le_min le_rfl (by linarith only [hx])
+  refine (overlap_fourier_sep N L x |x| (hx.trans (by norm_num only)) hp hc).trans ?_
   calc
-    _ ≤ (N + M) + ∑ k ∈ Finset.Ico 1 (m + 1), M / (2 * (k : ℝ) ^ 2) :=
-      add_le_add hzero (Finset.sum_le_sum htail)
-    _ ≤ (N + M) + M := add_le_add (le_refl _) hsum
-    _ = N + 2 * M := by ring
+    _ ≤ ‖(L : ℂ)⁻¹‖ * (1 / (2 * |x|)) * (1 / (2 * |x|)) :=
+      mul_le_mul (mul_le_mul_of_nonneg_left (min_le_right _ _) (norm_nonneg _)) (min_le_right _ _)
+        (le_min (Nat.cast_nonneg _) hr) (mul_nonneg (norm_nonneg _) hr)
+    _ = _ := by
+      rw [norm_inv, Complex.norm_natCast, mul_assoc, ← sq, div_pow, mul_pow, sq_abs]
+      ring
 
-/--
-Inputs: a positive cutoff, a base reduced frequency, and the interval and taper lengths.
-
-Claim: the sum of all off-diagonal overlap-kernel norms in the row is bounded by the finite sum of
-twice the radial shell envelopes.
-
-Proof: remove the base point, use reduced-frequency separation and the finite shell range, then
-apply the general shell-summation bound and the individual kernel estimate.
-
-Role: supplies the radial finite-sum estimate needed for the additive large-sieve Gram row.
--/
+/-- For reduced fractions with denominators at most `Q` and any taper length `L`,
+the off-diagonal row sum is at most `Q^4 / L`. Sum the inverse squares of the
+nonzero signed distances using their spacing `1 / Q²`. This includes the zero
+taper under Lean's convention for inversion at zero. -/
 theorem coordKernel_offdiag {Q : ℕ} (hQ : 0 < Q) (f₀ : ReducedFreqIndex Q) (N L : ℕ) :
     ∑ x ∈ (signedReducedCoords (Q := Q) (reducedFreqCoord f₀)).filter (fun x => x ≠ 0),
         ‖∑ n ∈ Finset.range (N + 2 * L - 1),
             (triangleOverlapWeight N L n : ℂ) *
               Complex.exp (Complex.I * ((2 * Real.pi * x : ℝ) : ℂ)) ^ n‖ ≤
-      ∑ k ∈ Finset.range (Q * Q + 1),
-        2 *
-          (‖(L : ℂ)⁻¹‖ *
-            min ((N + L : ℕ) : ℝ)
-              (1 / (2 * max (1 / ((Q : ℝ) * Q)) ((k : ℝ) * (1 / ((Q : ℝ) * Q))))) *
-            min (L : ℝ) (1 / (2 * max (1 / ((Q : ℝ) * Q)) ((k : ℝ) * (1 / ((Q : ℝ) * Q)))))) := by
-  classical
-  let α := reducedFreqCoord f₀
-  let T := signedReducedCoords (Q := Q) α
-  let S := T.filter (fun x => x ≠ 0)
+      (L : ℝ)⁻¹ * ((Q * Q : ℕ) : ℝ) ^ 2 := by
+  let T := (signedReducedCoords (Q := Q) (reducedFreqCoord f₀)).filter (fun x => x ≠ 0)
   let δ := 1 / ((Q : ℝ) * Q)
-  let K := Finset.range (Q * Q + 1)
-  have hα := reducedCoord_bounds f₀
-  have hQR : 0 < (Q : ℝ) := by exact_mod_cast hQ
-  have hQsq : 0 < (Q : ℝ) * Q := mul_pos hQR hQR
-  have hδ : 0 < δ := by
-    dsimp only [δ]
-    exact div_pos (by norm_num only) hQsq
-  have hsep : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → δ ≤ min |x - y| (1 - |x - y|) := by
-    intro x hx y hy hxy
-    have hxT := (Finset.mem_filter.mp hx).1
-    have hyT := (Finset.mem_filter.mp hy).1
-    exact signedCoords_sep α hα.1 hα.2 x y hxT hyT hxy
-  have hindex : ∀ x ∈ S, ⌊|x| / δ⌋₊ ∈ K := by
+  have hδ : 0 < δ := one_div_pos.mpr (mul_pos (Nat.cast_pos.mpr hQ) (Nat.cast_pos.mpr hQ))
+  obtain ⟨ha, hb⟩ := reducedCoord_bounds f₀
+  have hsep : ∀ x ∈ T, ∀ y ∈ T, x ≠ y → δ ≤ |x - y| := by
+    intro x hx y hy hne
+    exact
+      (signedCoords_sep _ ha hb x y (Finset.mem_filter.mp hx).1 (Finset.mem_filter.mp hy).1
+            hne).trans
+        (min_le_left _ _)
+  have hzero : ∀ x ∈ T, δ ≤ |x| := by
     intro x hx
-    have hxT := (Finset.mem_filter.mp hx).1
-    have hk := signedCoords_floor hQ α hα.1 hα.2 x hxT
-    exact Finset.mem_range.mpr (Nat.lt_succ_of_le hk)
-  let f : ℝ → ℝ := fun x =>
-    ‖∑ n ∈ Finset.range (N + 2 * L - 1),
-        (triangleOverlapWeight N L n : ℂ) *
-          Complex.exp (Complex.I * ((2 * Real.pi * x : ℝ) : ℂ)) ^ n‖
-  let B : ℕ → ℝ := fun k =>
-    ‖(L : ℂ)⁻¹‖ * min ((N + L : ℕ) : ℝ) (1 / (2 * max δ ((k : ℝ) * δ))) *
-      min (L : ℝ) (1 / (2 * max δ ((k : ℝ) * δ)))
-  have hB : ∀ k ∈ K, 0 ≤ B k := by
-    intro k hk
-    dsimp only [B]
-    have hr : 0 < max δ ((k : ℝ) * δ) := lt_of_lt_of_le hδ (le_max_left _ _)
-    have hinv : 0 ≤ 1 / (2 * max δ ((k : ℝ) * δ)) :=
-      le_of_lt (div_pos (by norm_num only) (mul_pos (by norm_num only) hr))
-    have hfirst : 0 ≤ min ((N + L : ℕ) : ℝ) (1 / (2 * max δ ((k : ℝ) * δ))) :=
-      le_min (Nat.cast_nonneg _) hinv
-    have hsecond : 0 ≤ min (L : ℝ) (1 / (2 * max δ ((k : ℝ) * δ))) :=
-      le_min (Nat.cast_nonneg _) hinv
-    exact mul_nonneg (mul_nonneg (norm_nonneg _) hfirst) hsecond
-  have hbound : ∀ k ∈ K, ∀ x ∈ signedDistanceShell S δ k, f x ≤ B k := by
-    intro k hk x hx
-    rcases Finset.mem_filter.mp hx with ⟨hxS, hshell⟩
-    have hxST : x ∈ T.filter (fun x => x ≠ 0) := by simpa only [S] using hxS
-    rcases Finset.mem_filter.mp hxST with ⟨hxT, hx0⟩
-    have hfull : x ∈ signedDistanceShell T δ k := by exact Finset.mem_filter.mpr ⟨hxT, hshell⟩
-    exact coordShell_fourier f₀ x k hQ hxT hx0 (by simpa only [T, α, δ] using hfull) N L
-  have hsum := sum_le_shell_bounds hδ hsep hindex f B hB hbound
-  simpa only [f, B, S, K, T, α, δ] using hsum
-
-/--
-Inputs: a positive denominator cutoff, a base reduced frequency, and an interval length `N`.
-
-Claim: with taper length `Q^2`, the off-diagonal overlap-kernel row is at most `N + 2 Q^2`.
-
-Proof: apply the finite-shell row estimate and evaluate its radial envelope using
-`radial_overlap_sum`.
-
-Role: provides the uniform Gram-row bound needed by the windowed additive large sieve.
--/
-theorem coordKernel_offdiagSq {Q : ℕ} (hQ : 0 < Q) (f₀ : ReducedFreqIndex Q) (N : ℕ) :
-    ∑ x ∈ (signedReducedCoords (Q := Q) (reducedFreqCoord f₀)).filter (fun x => x ≠ 0),
-        ‖∑ n ∈ Finset.range (N + 2 * (Q * Q) - 1),
-            (triangleOverlapWeight N (Q * Q) n : ℂ) *
-              Complex.exp (Complex.I * ((2 * Real.pi * x : ℝ) : ℂ)) ^ n‖ ≤
-      (N : ℝ) + 2 * ((Q * Q : ℕ) : ℝ) := by
-  classical
-  let m : ℕ := Q * Q
-  let M : ℝ := (m : ℝ)
-  let δ : ℝ := 1 / ((Q : ℝ) * Q)
-  have hMpos : 0 < M := by
-    dsimp only [M, m]
-    exact_mod_cast Nat.mul_pos hQ hQ
-  have hcast : M = (Q : ℝ) * Q := by
-    dsimp only [M, m]
-    simp only [Nat.cast_mul]
-  have hδeq : δ = 1 / M := by
-    dsimp only [δ]
-    rw [← hcast]
-  have hδpos : 0 < δ := by
-    rw [hδeq]; exact div_pos (by norm_num only) hMpos
-  have hnorm : ‖((Q : ℂ) * Q)⁻¹‖ = M⁻¹ := by
-    calc
-      ‖((Q : ℂ) * Q)⁻¹‖ = ((Q : ℝ) * Q)⁻¹ := by rw [norm_inv, norm_mul, Complex.norm_natCast]
-      _ = M⁻¹ := by rw [← hcast]
-  have hmax (k : ℕ) : max δ ((k : ℝ) * δ) = δ * max 1 (k : ℝ) := by
-    calc
-      max δ ((k : ℝ) * δ) = max (1 * δ) ((k : ℝ) * δ) := by rw [one_mul]
-      _ = max 1 (k : ℝ) * δ := (max_mul_of_nonneg 1 (k : ℝ) hδpos.le).symm
-      _ = δ * max 1 (k : ℝ) := by ring
-  have hrec (k : ℕ) : 1 / (2 * max δ ((k : ℝ) * δ)) = M / (2 * max 1 (k : ℝ)) := by
-    rw [hmax k, hδeq]
-    have hmaxpos : 0 < max 1 (k : ℝ) := lt_of_lt_of_le (by norm_num only) (le_max_left _ _)
-    field_simp [ne_of_gt hMpos, ne_of_gt hmaxpos]
+    obtain ⟨hm, hn⟩ := Finset.mem_filter.mp hx
+    exact (signedCoords_ne_zero f₀ x hm hn).trans (min_le_left _ _)
   calc
-    _ ≤
-        ∑ k ∈ Finset.range (m + 1),
-          2 *
-            (M⁻¹ * min ((N : ℝ) + M) (M / (2 * max 1 (k : ℝ))) * min M (M / (2 * max 1 (k : ℝ)))) :=
-      by
-      simpa only [hnorm, hrec, δ, Nat.cast_add, Nat.cast_mul, M, m] using
-        (coordKernel_offdiag hQ f₀ N m)
-    _ ≤ (N : ℝ) + 2 * M := radial_overlap_sum m hMpos (Nat.cast_nonneg N)
-    _ = (N : ℝ) + 2 * ((Q * Q : ℕ) : ℝ) := by simp only [M, m]
+    _ ≤ ∑ x ∈ T, ((L : ℝ)⁻¹ / 4) * (x ^ 2)⁻¹ := by
+      apply Finset.sum_le_sum
+      intro x hx
+      obtain ⟨hm, hn⟩ := Finset.mem_filter.mp hx
+      exact overlap_inv_sq N L (abs_le.mpr (signedCoords_bounds _ ha hb x hm)) hn
+    _ ≤ ((L : ℝ)⁻¹ / 4) * (4 / δ ^ 2) := by
+      rw [← Finset.mul_sum]
+      exact
+        mul_le_mul_of_nonneg_left (sum_inv_sq_of_abs_sep hδ hsep hzero)
+          (div_nonneg (inv_nonneg.mpr (Nat.cast_nonneg L)) (by norm_num only))
+    _ = _ := by
+      simp only [δ, one_div, inv_pow, div_inv_eq_mul, Nat.cast_mul]
+      ring
 
 /--
 Inputs: a positive denominator cutoff, a base reduced frequency, and an interval length `N`.
 
 Claim: the full row over signed reduced frequencies, including its diagonal entry, is at most
-`2N + 3Q^2` when the taper length is `Q^2`.
+`N + 2Q^2` when the taper length is `Q^2`.
 
 Proof: split off the zero coordinate, evaluate its overlap weight sum as `N + Q^2`, and apply the
-off-diagonal estimate `N + 2Q^2` to the remaining coordinates.
+off-diagonal estimate `Q^2` to the remaining coordinates.
 
 Role: gives the complete uniform Gram-row bound for the finite reduced-frequency family.
 -/
@@ -5455,7 +5248,7 @@ theorem coordKernel_rowSq {Q : ℕ} (hQ : 0 < Q) (f₀ : ReducedFreqIndex Q) (N 
         ‖∑ n ∈ Finset.range (N + 2 * (Q * Q) - 1),
             (triangleOverlapWeight N (Q * Q) n : ℂ) *
               Complex.exp (Complex.I * ((2 * Real.pi * x : ℝ) : ℂ)) ^ n‖ ≤
-      2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ) := by
+      (N : ℝ) + 2 * ((Q * Q : ℕ) : ℝ) := by
   classical
   let α := reducedFreqCoord f₀
   let T := signedReducedCoords (Q := Q) α
@@ -5508,18 +5301,20 @@ theorem coordKernel_rowSq {Q : ℕ} (hQ : 0 < Q) (f₀ : ReducedFreqIndex Q) (N 
     (∑ x ∈ T.filter (fun x => x ≠ 0), f x) + (∑ x ∈ T.filter (fun x => ¬x ≠ 0), f x) =
       ∑ x ∈ T, f x :=
     Finset.sum_filter_add_sum_filter_not T (fun x => x ≠ 0) f
-  have hOff : ∑ x ∈ T.filter (fun x => x ≠ 0), f x ≤ (N : ℝ) + 2 * M := by
-    simpa only [f, T, α, m, M] using (coordKernel_offdiagSq hQ f₀ N)
+  have hOff : ∑ x ∈ T.filter (fun x => x ≠ 0), f x ≤ M := by
+    have hM : M ≠ 0 := (Nat.cast_pos.mpr (Nat.mul_pos hQ hQ) : (0 : ℝ) < M).ne'
+    refine (coordKernel_offdiag hQ f₀ N m).trans_eq ?_
+    change M⁻¹ * M ^ 2 = M
+    rw [sq, inv_mul_cancel_left₀ hM]
   calc
     _ = (∑ x ∈ T.filter (fun x => x ≠ 0), f x) + f 0 := by rw [← hdecomp, hdiagSum]
-    _ ≤ ((N : ℝ) + 2 * M) + ((N : ℝ) + M) := add_le_add hOff (le_of_eq hdiag)
-    _ = 2 * (N : ℝ) + 3 * M := by ring
-    _ = 2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ) := by simp only [M, m]
+    _ ≤ M + ((N : ℝ) + M) := add_le_add hOff hdiag.le
+    _ = (N : ℝ) + 2 * M := by ring
 
 /--
 Inputs: a positive denominator cutoff, a base reduced frequency, and an interval length.
 
-Claim: the Gram row over all reduced rational frequencies through `Q` is at most `2N + 3Q²` for
+Claim: the Gram row over all reduced rational frequencies through `Q` is at most `N + 2Q²` for
 the triangle window of length `Q²`.
 
 Proof: reindex the rational vector Gram entries by their injective signed-coordinate image and
@@ -5534,7 +5329,7 @@ theorem windowGram_row_sq {Q : ℕ} (hQ : 0 < Q) (f₀ : ReducedFreqIndex Q) (N 
               (reducedFreqRat f₀))
             (windowFreqVector (Finset.range (N + 2 * (Q * Q) - 1)) (triangleOverlapWindow N (Q * Q))
               (reducedFreqRat f))‖ ≤
-      2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ) := by
+      (N : ℝ) + 2 * ((Q * Q : ℕ) : ℝ) := by
   classical
   let α := reducedFreqCoord f₀
   let U := reducedFreqIndexSet Q
@@ -5583,7 +5378,7 @@ noncomputable def reducedRationalSet (Q : ℕ) : Finset ℚ :=
 Inputs: a positive denominator cutoff, an interval length, and a frequency in the reduced
 rational set.
 
-Claim: the windowed Gram row over all reduced rational frequencies is at most `2N + 3Q²`.
+Claim: the windowed Gram row over all reduced rational frequencies is at most `N + 2Q²`.
 
 Proof: reindex the subtype sum by the injective rational-coordinate map and apply the signed-row
 bound.
@@ -5598,7 +5393,7 @@ theorem ratSet_gram_row_sq {Q : ℕ} (hQ : 0 < Q) (N : ℕ) :
                 (triangleOverlapWindow N (Q * Q)) α.val)
               (windowFreqVector (Finset.range (N + 2 * (Q * Q) - 1))
                 (triangleOverlapWindow N (Q * Q)) β.val)‖ ≤
-        2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ) := by
+        (N : ℝ) + 2 * ((Q * Q : ℕ) : ℝ) := by
   classical
   intro α
   let U := reducedFreqIndexSet Q
@@ -5636,7 +5431,7 @@ Inputs: a positive denominator cutoff, an interval length, a coefficient set ins
 part of the triangle window, and complex coefficients.
 
 Claim: the rational additive mean square over denominators at most `Q` is at most the row bound
-`2N + 3Q²` times the coefficient norm-square sum.
+`N + 2Q²` times the coefficient norm-square sum.
 
 Proof: represent the polynomial by triangle-window frequency vectors and apply the windowed
 Gram-row estimate.
@@ -5647,15 +5442,14 @@ theorem ratSet_energy_window {Q : ℕ} (hQ : 0 < Q) (N : ℕ) (S : Finset ℕ)
     (hST : S ⊆ Finset.range (N + 2 * (Q * Q) - 1))
     (hcentral : ∀ n ∈ S, Q * Q - 1 ≤ n ∧ n ≤ N + Q * Q - 1) (a : ℕ → ℂ) :
     rationalPolyEnergy (reducedRationalSet Q) S a ≤
-      (2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
-  have hR : 0 ≤ 2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ) :=
-    add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg N))
-      (mul_nonneg (by norm_num only) (Nat.cast_nonneg (Q * Q)))
+      ((N : ℝ) + 2 * ((Q * Q : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
+  have hR : 0 ≤ (N : ℝ) + 2 * ((Q * Q : ℕ) : ℝ) :=
+    add_nonneg (Nat.cast_nonneg N) (mul_nonneg (by norm_num only) (Nat.cast_nonneg (Q * Q)))
   exact
     ratEnergy_le_window (reducedRationalSet Q) S (Finset.range (N + 2 * (Q * Q) - 1)) hST
       (triangleOverlapWindow N (Q * Q))
       (fun n hn => (overlapWindow_eq_one (Nat.mul_pos hQ hQ) (hcentral n hn).1 (hcentral n hn).2).2)
-      a (2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ)) hR (ratSet_gram_row_sq hQ N)
+      a ((N : ℝ) + 2 * ((Q * Q : ℕ) : ℝ)) hR (ratSet_gram_row_sq hQ N)
 
 /--
 Inputs: a positive denominator cutoff, an interval length, a finite support inside `[0,N)`, and
@@ -5672,7 +5466,7 @@ Role: supplies the usual finite-support interface needed by the unconditional la
 theorem ratSet_energy_range {Q : ℕ} (hQ : 0 < Q) (N : ℕ) (S : Finset ℕ) (hSN : S ⊆ Finset.range N)
     (a : ℕ → ℂ) :
     rationalPolyEnergy (reducedRationalSet Q) S a ≤
-      (2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
+      ((N : ℝ) + 2 * ((Q * Q : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
   let c : ℕ := Q * Q
   let T : Finset ℕ := S.image (fun n => n + c)
   let b : ℕ → ℂ := fun m => a (m - c)
@@ -5689,9 +5483,9 @@ theorem ratSet_energy_range {Q : ℕ} (hQ : 0 < Q) (N : ℕ) (S : Finset ℕ) (h
   calc
     rationalPolyEnergy (reducedRationalSet Q) S a = rationalPolyEnergy (reducedRationalSet Q) T b :=
       (ratPolyEnergy_shift (reducedRationalSet Q) S a c).symm
-    _ ≤ (2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ)) * ∑ m ∈ T, ‖b m‖ ^ 2 :=
+    _ ≤ ((N : ℝ) + 2 * ((Q * Q : ℕ) : ℝ)) * ∑ m ∈ T, ‖b m‖ ^ 2 :=
       ratSet_energy_window hQ N T hTN hcentral b
-    _ = (2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by rw [sum_normSq_shift_eq]
+    _ = ((N : ℝ) + 2 * ((Q * Q : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by rw [sum_normSq_shift_eq]
 
 /--
 Inputs: a positive denominator cutoff, a finite coefficient support contained in the interval
@@ -5708,7 +5502,7 @@ Role: gives the support interval interface used by the pre-sifted hybrid large s
 theorem ratSet_energy_Ico {Q : ℕ} (hQ : 0 < Q) (M N : ℕ) (S : Finset ℕ)
     (hS : S ⊆ Finset.Ico M (M + N)) (a : ℕ → ℂ) :
     rationalPolyEnergy (reducedRationalSet Q) S a ≤
-      (2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
+      ((N : ℝ) + 2 * ((Q * Q : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
   let T : Finset ℕ := S.image (fun n => n - M)
   let b : ℕ → ℂ := fun m => a (m + M)
   have hTN : T ⊆ Finset.range N := by
@@ -5731,7 +5525,7 @@ theorem ratSet_energy_Ico {Q : ℕ} (hQ : 0 < Q) (M N : ℕ) (S : Finset ℕ)
   have hcoef : ∀ n ∈ S, b (n - M) = a n := by
     intro n hn
     have hnI := Finset.mem_Ico.mp (hS hn)
-    dsimp [b]
+    dsimp only [b]
     rw [Nat.sub_add_cancel hnI.1]
   have hmean :
     rationalPolyEnergy (reducedRationalSet Q) S a =
@@ -5766,11 +5560,62 @@ theorem ratSet_energy_Ico {Q : ℕ} (hQ : 0 < Q) (M N : ℕ) (S : Finset ℕ)
   calc
     rationalPolyEnergy (reducedRationalSet Q) S a = rationalPolyEnergy (reducedRationalSet Q) T b :=
       hmean
-    _ ≤ (2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ)) * ∑ m ∈ T, ‖b m‖ ^ 2 :=
-      ratSet_energy_range hQ N T hTN b
-    _ = (2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by rw [henergy]
+    _ ≤ ((N : ℝ) + 2 * ((Q * Q : ℕ) : ℝ)) * ∑ m ∈ T, ‖b m‖ ^ 2 := ratSet_energy_range hQ N T hTN b
+    _ = ((N : ℝ) + 2 * ((Q * Q : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by rw [henergy]
 
-set_option linter.style.haveILetI false
+/-- For moduli between two and `Qmax`, the reduced additive energies sum to
+at most the energy on the full set of fractions with denominator at most `Qmax`.
+Reduced denominators identify disjoint layers, so both the primitive and
+Ramanujan-weighted sieves can sum the layers without a cardinality factor. -/
+theorem reducedFamily_rat_le (Q : Finset ℕ) (hQ : ∀ q ∈ Q, 1 < q) (Qmax : ℕ)
+    (hQmax : ∀ q ∈ Q, q ≤ Qmax) (S : Finset ℕ) (a : ℕ → ℂ) :
+    (∑ q ∈ Q.attach, reducedPolyEnergy q.val (hQ q.val q.property) S a) ≤
+      rationalPolyEnergy (reducedRationalSet Qmax) S a := by
+  classical
+  let F : { q // q ∈ Q } → Finset ℚ := fun q => by
+    let _ : NeZero q.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hQ q.val q.property))⟩
+    exact (reducedFrequencies q.val).image (fun x => (x.val : ℚ) / q.val)
+  have hdisj : Set.PairwiseDisjoint (Q.attach : Set { q // q ∈ Q }) F := by
+    intro q hq r hr hne
+    let _ : NeZero q.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hQ q.val q.property))⟩
+    let _ : NeZero r.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hQ r.val r.property))⟩
+    change Disjoint ((reducedFrequencies q.val).image _) ((reducedFrequencies r.val).image _)
+    apply Finset.disjoint_left.mpr
+    intro α hαq hαr
+    rcases Finset.mem_image.mp hαq with ⟨x, hx, hαx⟩
+    rcases Finset.mem_image.mp hαr with ⟨y, hy, hαy⟩
+    have hden :=
+      (reducedFreq_eq_iff x (Finset.mem_filter.mp hx).2 y (Finset.mem_filter.mp hy).2).mp
+        (hαx.trans hαy.symm)
+    exact hne (Subtype.ext hden.1)
+  have hEq :
+    (∑ q ∈ Q.attach, reducedPolyEnergy q.val (hQ q.val q.property) S a) =
+      ∑ q ∈ Q.attach, rationalPolyEnergy (F q) S a := by
+    apply Finset.sum_congr rfl
+    intro q hq
+    let _ : NeZero q.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hQ q.val q.property))⟩
+    exact reducedEnergy_eq_rat (hQ q.val q.property) S a
+  have hsubset : Q.attach.biUnion F ⊆ reducedRationalSet Qmax := by
+    intro α hα
+    rcases Finset.mem_biUnion.mp hα with ⟨q, hq, hα⟩
+    let _ : NeZero q.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hQ q.val q.property))⟩
+    change α ∈ (reducedFrequencies q.val).image _ at hα
+    rcases Finset.mem_image.mp hα with ⟨x, hx, rfl⟩
+    have hcop := unit_val_coprime x (Finset.mem_filter.mp hx).2
+    let f : ReducedFreqIndex Qmax :=
+      ⟨⟨⟨q.val, Nat.lt_succ_of_le (hQmax q.val q.property)⟩, hQ q.val q.property⟩,
+        ⟨⟨x.val, ZMod.val_lt x⟩, hcop⟩⟩
+    exact Finset.mem_image.mpr ⟨f, Finset.mem_univ _, rfl⟩
+  calc
+    _ = rationalPolyEnergy (Q.attach.biUnion F) S a := by
+      rw [hEq]
+      unfold rationalPolyEnergy
+      rw [Finset.sum_biUnion hdisj]
+    _ ≤ rationalPolyEnergy (reducedRationalSet Qmax) S a := by
+      unfold rationalPolyEnergy
+      apply Finset.sum_le_sum_of_subset_of_nonneg hsubset
+      intro α hα hnot
+      exact Complex.normSq_nonneg _
 
 /--
 Inputs: a finite family of product levels, a finite divisor family and complementary-modulus
@@ -5801,33 +5646,6 @@ theorem ramanujanLevels_rat (H : Finset ℕ) (hH : ∀ h, h ∈ H → 1 < h) (Q 
                     ⟨Nat.ne_of_gt (hr h.val h.property q.val q.property)⟩)) ≤
       rationalPolyEnergy (reducedRationalSet Qmax) S a := by
   classical
-  let F : { h // h ∈ H } → Finset ℚ := fun h => by
-    letI : NeZero h.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hH h.val h.property))⟩
-    exact (reducedFrequencies h.val).image (fun x => (x.val : ℚ) / h.val)
-  have hdisj : Set.PairwiseDisjoint (H.attach : Set { h // h ∈ H }) F := by
-    intro h₁ hh₁ h₂ hh₂ hne
-    letI : NeZero h₁.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hH h₁.val h₁.property))⟩
-    letI : NeZero h₂.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hH h₂.val h₂.property))⟩
-    change Disjoint ((reducedFrequencies h₁.val).image _) ((reducedFrequencies h₂.val).image _)
-    apply Finset.disjoint_left.mpr
-    intro α hα₁ hα₂
-    rcases Finset.mem_image.mp hα₁ with ⟨x, hx, hαx⟩
-    rcases Finset.mem_image.mp hα₂ with ⟨y, hy, hαy⟩
-    have hxunit : IsUnit x := (Finset.mem_filter.mp hx).2
-    have hyunit : IsUnit y := (Finset.mem_filter.mp hy).2
-    have hxcast : IsUnit ((x.val : ℕ) : ZMod h₁.val) := by
-      rw [ZMod.natCast_zmod_val]
-      exact hxunit
-    have hycast : IsUnit ((y.val : ℕ) : ZMod h₂.val) := by
-      rw [ZMod.natCast_zmod_val]
-      exact hyunit
-    have hxcop : Nat.Coprime x.val h₁.val := (ZMod.isUnit_iff_coprime x.val h₁.val).mp hxcast
-    have hycop : Nat.Coprime y.val h₂.val := (ZMod.isUnit_iff_coprime y.val h₂.val).mp hycast
-    have hfrac : (x.val : ℚ) / h₁.val = (y.val : ℚ) / h₂.val := hαx.trans hαy.symm
-    have hden :=
-      (reducedRat_unique (Nat.zero_lt_of_lt (hH h₁.val h₁.property))
-          (Nat.zero_lt_of_lt (hH h₂.val h₂.property)) hxcop hycop hfrac).1
-    exact hne (Subtype.ext hden)
   have hmean :
     (∑ h ∈ H.attach,
         ∑ q ∈ (Q h.val).attach,
@@ -5840,54 +5658,19 @@ theorem ramanujanLevels_rat (H : Finset ℕ) (hH : ∀ h, h ∈ H → 1 < h) (Q 
       ∑ h ∈ H.attach, reducedPolyEnergy h.val (hH h.val h.property) S a := by
     apply Finset.sum_le_sum
     intro h hh
-    letI : NeZero h.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hH h.val h.property))⟩
+    let _ : NeZero h.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hH h.val h.property))⟩
     exact
       ramanujanFamily_norm (hH h.val h.property) (Q h.val) (r h.val) (hQ h.val h.property)
         (hprod h.val h.property) (hq h.val h.property) (hr h.val h.property) (hcop h.val h.property)
         S a
-  have hEq :
-    (∑ h ∈ H.attach, reducedPolyEnergy h.val (hH h.val h.property) S a) =
-      ∑ h ∈ H.attach, rationalPolyEnergy (F h) S a := by
-    apply Finset.sum_congr rfl
-    intro h hh
-    letI : NeZero h.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hH h.val h.property))⟩
-    exact reducedEnergy_eq_rat (hH h.val h.property) S a
-  have hsubset : H.attach.biUnion F ⊆ reducedRationalSet Qmax := by
-    intro α hα
-    rcases Finset.mem_biUnion.mp hα with ⟨h, hh, hα⟩
-    letI : NeZero h.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hH h.val h.property))⟩
-    change α ∈ (reducedFrequencies h.val).image _ at hα
-    rcases Finset.mem_image.mp hα with ⟨x, hx, rfl⟩
-    have hxunit : IsUnit x := (Finset.mem_filter.mp hx).2
-    have hxcast : IsUnit ((x.val : ℕ) : ZMod h.val) := by
-      rw [ZMod.natCast_zmod_val]
-      exact hxunit
-    have hcop : Nat.Coprime x.val h.val := (ZMod.isUnit_iff_coprime x.val h.val).mp hxcast
-    have hhmax := hHmax h.val h.property
-    let f : ReducedFreqIndex Qmax :=
-      ⟨⟨⟨h.val, Nat.lt_succ_of_le hhmax⟩, by simpa using hH h.val h.property⟩,
-        ⟨⟨x.val, ZMod.val_lt x⟩, hcop⟩⟩
-    apply Finset.mem_image.mpr
-    refine ⟨f, Finset.mem_univ _, ?_⟩
-    dsimp [reducedFreqRat, f]
-  calc
-    _ ≤ ∑ h ∈ H.attach, reducedPolyEnergy h.val (hH h.val h.property) S a := hmean
-    _ = rationalPolyEnergy (H.attach.biUnion F) S a := by
-      rw [hEq]
-      unfold rationalPolyEnergy
-      rw [Finset.sum_biUnion hdisj]
-    _ ≤ rationalPolyEnergy (reducedRationalSet Qmax) S a := by
-      unfold rationalPolyEnergy
-      apply Finset.sum_le_sum_of_subset_of_nonneg hsubset
-      intro α hα hnot
-      exact Complex.normSq_nonneg _
+  exact hmean.trans (reducedFamily_rat_le H hH Qmax hHmax S a)
 
 /--
 Inputs: the fixed-product family parameters, a modulus cutoff, and a coefficient support in
 `range N`.
 
 Claim: the normalized Ramanujan-primitive mean squares are bounded by the additive large-sieve
-majorant `(2N + 3 Qmax²)` times the coefficient energy.
+majorant `(N + 2 Qmax²)` times the coefficient energy.
 
 Proof: use the support-independent rational-frequency comparison, then apply the range version of
 the additive large sieve.
@@ -5908,14 +5691,12 @@ theorem ramanujanLevels_sieve (H : Finset ℕ) (hH : ∀ h, h ∈ H → 1 < h) (
                 a n *
                   @ramanujanSum (r h.val q.val) n
                     ⟨Nat.ne_of_gt (hr h.val h.property q.val q.property)⟩)) ≤
-      (2 * (N : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
+      ((N : ℝ) + 2 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
   calc
     _ ≤ rationalPolyEnergy (reducedRationalSet Qmax) S a :=
       ramanujanLevels_rat H hH Q r hQ hprod hq hr hcop Qmax hHmax S a
-    _ ≤ (2 * (N : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 :=
+    _ ≤ ((N : ℝ) + 2 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 :=
       ratSet_energy_range hQmaxPos N S hSN a
-
-set_option linter.style.haveILetI true
 
 /-!
 The next lemma records the finite reindexing from pairs to product levels. For a fixed product
@@ -6158,11 +5939,11 @@ theorem ramanujanPairs_sieve (P : Finset (ℕ × ℕ)) (hPq : ∀ p, p ∈ P →
         (p.val.1 : ℝ) / (Nat.totient (p.val.1 * p.val.2) : ℝ) *
           polyMeanSquare p.val.1 (hPq p.val p.property) S
             (fun n => a n * @ramanujanSum p.val.2 n ⟨Nat.ne_of_gt (hPr p.val p.property)⟩)) ≤
-      (2 * (N : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
+      ((N : ℝ) + 2 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
   calc
     _ ≤ rationalPolyEnergy (reducedRationalSet Qmax) S a :=
       ramanujanPairs_rat P hPq hPr hPcop Qmax hPmax S a
-    _ ≤ (2 * (N : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 :=
+    _ ≤ ((N : ℝ) + 2 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 :=
       ratSet_energy_range hQmaxPos N S hSN a
 
 /--
@@ -6362,7 +6143,6 @@ theorem coprime_of_factors_gt {n r Z : ℕ} (hr : 0 < r) (hrZ : r ≤ Z)
   have hprle : p ≤ r := Nat.le_of_dvd hr hpr
   exact Nat.not_le_of_gt hpZ (le_trans hprle hrZ)
 
-open PseudoPrime.AnalyticNumberTheory.Arithmetic in
 /--
 Inputs: `q ≤ Z`, a finite coefficient support whose prime divisors exceed `Z`, and the
 primitive-character mean square modulo `q`.
@@ -6376,7 +6156,7 @@ Proof: on the support, each squarefree Ramanujan weight is constant with squared
 Role: supplies the arithmetic `log (Z/q)` gain needed to pass from the pair-family estimate to a
 pre-sifted large-sieve bound.
 -/
-theorem preSifted_lower (q Z : ℕ) (hq : 0 < q) (hZ : q ≤ Z) (hq1 : 1 < q) (S : Finset ℕ) (a : ℕ → ℂ)
+theorem preSifted_lower (q Z : ℕ) (hZ : q ≤ Z) (hq1 : 1 < q) (S : Finset ℕ) (a : ℕ → ℂ)
     (hprime : ∀ n ∈ S, ∀ p, Nat.Prime p → p ∣ n → Z < p) :
     Real.log ((Z : ℝ) / (q : ℝ)) / 2 * polyMeanSquare q hq1 S a ≤
       ∑
@@ -6390,7 +6170,8 @@ theorem preSifted_lower (q Z : ℕ) (hq : 0 < q) (hZ : q ≤ Z) (hq1 : 1 < q) (S
                 @ramanujanSum r.val n ⟨Nat.ne_of_gt ((Finset.mem_filter.mp r.property).2.1)⟩) := by
   classical
   let R := (Finset.range (Z / q + 1)).filter (fun r : ℕ => 0 < r ∧ Squarefree r ∧ Nat.Coprime r q)
-  have hrecip := log_ratio_le_squarefree_coprime_inv_totient Z q hq hZ
+  have hq := Nat.zero_lt_of_lt hq1
+  have hrecip := Arithmetic.log_ratio_le_squarefree_coprime_inv_totient Z q hq hZ
   have hMnonneg : 0 ≤ polyMeanSquare q hq1 S a := polyMeanSquare_nonneg hq1 S a
   have hsumAttach :
     (∑ r ∈ R.attach, 1 / (Nat.totient r.val : ℝ)) = ∑ r ∈ R, 1 / (Nat.totient r : ℝ) :=
@@ -6427,13 +6208,10 @@ theorem preSifted_lower (q Z : ℕ) (hq : 0 < q) (hZ : q ≤ Z) (hq1 : 1 < q) (S
         have hrMean :=
           @charEnergy_ramanujan q r.val hrNe hq1 S a hrpos hrsq
             (fun n hn => coprime_of_factors_gt hrpos hrZ (hprime n hn))
-        have hphiQ : 0 < Nat.totient q := Nat.totient_pos.mpr hq
-        have hphiR : 0 < Nat.totient r.val := Nat.totient_pos.mpr hrpos
         rw [hrMean]
         rw [show (Nat.totient (q * r.val) : ℝ) = (Nat.totient q : ℝ) * (Nat.totient r.val : ℝ) by
             exact_mod_cast Nat.totient_mul hqr]
-        field_simp [ne_of_gt (show (Nat.totient q : ℝ) > 0 by exact_mod_cast hphiQ),
-          ne_of_gt (show (Nat.totient r.val : ℝ) > 0 by exact_mod_cast hphiR)]
+        rw [div_mul_eq_div_div, ← mul_one_div]
       _ = _ := by
         calc
           (∑ r ∈ R.attach,
@@ -6598,182 +6376,34 @@ theorem charPoly_parseval {q : ℕ} [NeZero q] (S : Finset ℕ) (a : ℕ → ℂ
       rw [htrans χ]
     _ = (Nat.totient q : ℂ) * ∑ x ∈ U, star (f x) * f x := character_parseval U hS f
 
-/-
-Inputs: a modulus `q ≤ Q` greater than one, and a polynomial supported on a finite set.
-
-Claim: the reduced additive mean square for modulus `q` is bounded by the common mean square
-over all reduced rational frequencies with denominator at most `Q`.
-
-Proof: identify each unit residue modulo `q` with its reduced rational frequency, embed that
-frequency in the common denominator-bounded set, and use nonnegativity of every squared norm.
-
-Role: provides the finite-family interface needed to combine the fixed-modulus character estimate
-with the cross-modulus additive large sieve.
--/
-theorem reducedEnergy_rat_le {Q q : ℕ} [NeZero q] (hq : 1 < q) (hqQ : q ≤ Q) (S : Finset ℕ)
-    (a : ℕ → ℂ) : reducedPolyEnergy q hq S a ≤ rationalPolyEnergy (reducedRationalSet Q) S a := by
-  rw [reducedEnergy_eq_rat hq S a]
-  unfold rationalPolyEnergy
-  apply Finset.sum_le_sum_of_subset_of_nonneg
-  · intro α hα
-    rcases Finset.mem_image.mp hα with ⟨x, hx, rfl⟩
-    have hxunit : IsUnit x := by
-      change x ∈ Finset.univ.filter (fun y : ZMod q => IsUnit y) at hx
-      exact (Finset.mem_filter.mp hx).2
-    have hcast : IsUnit ((x.val : ℕ) : ZMod q) := by
-      rw [ZMod.natCast_zmod_val]
-      exact hxunit
-    have hcop : x.val.Coprime q := (ZMod.isUnit_iff_coprime x.val q).mp hcast
-    let f : ReducedFreqIndex Q :=
-      ⟨⟨⟨q, by omega⟩, by simpa using hq⟩, ⟨⟨x.val, ZMod.val_lt x⟩, hcop⟩⟩
-    apply Finset.mem_image.mpr
-    refine ⟨f, Finset.mem_univ _, ?_⟩
-    rfl
-  · intro α hα hnot
-    exact Complex.normSq_nonneg _
-
-/--
-Inputs: a finite family of moduli greater than one and at most `Qmax`, a finite polynomial support
-inside `[0,N)`, and complex coefficients.
-
-Claim: the sum of primitive-character polynomial mean squares over the modulus family is at most
-the family cardinality times `(2N + 3 Qmax²)` times the coefficient norm-square sum.
-
-Proof: apply the fixed-modulus character-to-additive estimate, embed every reduced frequency into
-the common denominator-bounded set, then use the finite additive large-sieve bound.
-
-Role: supplies an explicit cross-modulus mean-square estimate for later zero detection.
--/
-theorem charFamily_sieve_card (Q : Finset ℕ) (hQ : ∀ q ∈ Q, 1 < q) (Qmax : ℕ) (hQpos : 0 < Qmax)
-    (hQmax : ∀ q ∈ Q, q ≤ Qmax) (N : ℕ) (S : Finset ℕ) (hSN : S ⊆ Finset.range N) (a : ℕ → ℂ) :
-    (∑ q ∈ Q.attach, polyMeanSquare q.val (hQ q.val q.property) S a) ≤
-      (Q.card : ℝ) * (2 * (N : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
-  have hcommon := charFamily_le_add Q hQ S a
-  have hstep :
-    (∑ q ∈ Q.attach, reducedPolyEnergy q.val (hQ q.val q.property) S a) ≤
-      (Q.card : ℝ) * rationalPolyEnergy (reducedRationalSet Qmax) S a := by
-    calc
-      _ ≤ ∑ q ∈ Q.attach, rationalPolyEnergy (reducedRationalSet Qmax) S a := by
-        apply Finset.sum_le_sum
-        intro q hq
-        have hqbig : 1 < q.val := hQ q.val q.property
-        exact
-          @reducedEnergy_rat_le Qmax q.val ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one hqbig)⟩ hqbig
-            (hQmax q.val q.property) S a
-      _ = _ := by simp only [Finset.sum_const, Finset.card_attach, nsmul_eq_mul]
-  have hlarge := ratSet_energy_range hQpos N S hSN a
-  calc
-    _ ≤ ∑ q ∈ Q.attach, reducedPolyEnergy q.val (hQ q.val q.property) S a := hcommon
-    _ ≤ (Q.card : ℝ) * rationalPolyEnergy (reducedRationalSet Qmax) S a := hstep
-    _ ≤ (Q.card : ℝ) * ((2 * (N : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2) := by
-      exact mul_le_mul_of_nonneg_left hlarge (by positivity)
-    _ = _ := by ring
-
-set_option linter.style.haveILetI false
-
-/--
-Inputs: a finite family of moduli greater than one and at most `Qmax`, a finite polynomial
-support inside `[0,N)`, and complex coefficients.
-
-Claim: the sum of primitive-character polynomial mean squares over the family is at most
-`(2N + 3 Qmax²)` times the coefficient norm-square sum, with no factor for the number of moduli.
-
-Proof: reindex each modulus' reduced additive frequencies by reduced rational fractions. Distinct
-moduli give disjoint fraction sets, so their union is counted once before applying the common
-additive large-sieve estimate.
-
-Role: removes the extraneous modulus-count factor from the family mean-square bound.
--/
+/-- For moduli up to `Qmax` and coefficients in any interval of length `N`,
+the primitive character energy is at most `N + 2 Qmax²` times the coefficient
+energy. Sum the disjoint rational layers before applying the interval estimate. -/
 theorem charFamily_sieve (Q : Finset ℕ) (hQ : ∀ q ∈ Q, 1 < q) (Qmax : ℕ) (hQpos : 0 < Qmax)
-    (hQmax : ∀ q ∈ Q, q ≤ Qmax) (N : ℕ) (S : Finset ℕ) (hSN : S ⊆ Finset.range N) (a : ℕ → ℂ) :
+    (hQmax : ∀ q ∈ Q, q ≤ Qmax) (M N : ℕ) (S : Finset ℕ) (hSN : S ⊆ Finset.Ico M (M + N))
+    (a : ℕ → ℂ) :
     (∑ q ∈ Q.attach, polyMeanSquare q.val (hQ q.val q.property) S a) ≤
-      (2 * (N : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
-  classical
-  let F : { q // q ∈ Q } → Finset ℚ := fun q => by
-    letI : NeZero q.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hQ q.val q.property))⟩
-    exact (reducedFrequencies q.val).image (fun x => (x.val : ℚ) / q.val)
-  have hdisj : Set.PairwiseDisjoint (Q.attach : Set { q // q ∈ Q }) F := by
-    intro q hq r hr hne
-    letI : NeZero q.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hQ q.val q.property))⟩
-    letI : NeZero r.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hQ r.val r.property))⟩
-    change Disjoint ((reducedFrequencies q.val).image _) ((reducedFrequencies r.val).image _)
-    apply Finset.disjoint_left.mpr
-    intro α hαq hαr
-    rcases Finset.mem_image.mp hαq with ⟨x, hx, hαx⟩
-    rcases Finset.mem_image.mp hαr with ⟨y, hy, hαy⟩
-    have hxunit : IsUnit x := (Finset.mem_filter.mp hx).2
-    have hyunit : IsUnit y := (Finset.mem_filter.mp hy).2
-    have hxcast : IsUnit ((x.val : ℕ) : ZMod q.val) := by
-      rw [ZMod.natCast_zmod_val]
-      exact hxunit
-    have hycast : IsUnit ((y.val : ℕ) : ZMod r.val) := by
-      rw [ZMod.natCast_zmod_val]
-      exact hyunit
-    have hxcop : Nat.Coprime x.val q.val := (ZMod.isUnit_iff_coprime x.val q.val).mp hxcast
-    have hycop : Nat.Coprime y.val r.val := (ZMod.isUnit_iff_coprime y.val r.val).mp hycast
-    have hfrac : (x.val : ℚ) / q.val = (y.val : ℚ) / r.val := hαx.trans hαy.symm
-    have hden :=
-      (reducedRat_unique (Nat.zero_lt_of_lt (hQ q.val q.property))
-          (Nat.zero_lt_of_lt (hQ r.val r.property)) hxcop hycop hfrac).1
-    exact hne (Subtype.ext hden)
-  have hmean := charFamily_le_add Q hQ S a
-  have hEq :
-    (∑ q ∈ Q.attach, reducedPolyEnergy q.val (hQ q.val q.property) S a) =
-      ∑ q ∈ Q.attach, rationalPolyEnergy (F q) S a := by
-    apply Finset.sum_congr rfl
-    intro q hq
-    letI : NeZero q.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hQ q.val q.property))⟩
-    exact reducedEnergy_eq_rat (hQ q.val q.property) S a
-  have hsubset : Q.attach.biUnion F ⊆ reducedRationalSet Qmax := by
-    intro α hα
-    rcases Finset.mem_biUnion.mp hα with ⟨q, hq, hα⟩
-    letI : NeZero q.val := ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one (hQ q.val q.property))⟩
-    change α ∈ (reducedFrequencies q.val).image _ at hα
-    rcases Finset.mem_image.mp hα with ⟨x, hx, rfl⟩
-    have hxunit : IsUnit x := (Finset.mem_filter.mp hx).2
-    have hxcast : IsUnit ((x.val : ℕ) : ZMod q.val) := by
-      rw [ZMod.natCast_zmod_val]
-      exact hxunit
-    have hcop : Nat.Coprime x.val q.val := (ZMod.isUnit_iff_coprime x.val q.val).mp hxcast
-    have hqmax := hQmax q.val q.property
-    let f : ReducedFreqIndex Qmax :=
-      ⟨⟨⟨q.val, Nat.lt_succ_of_le hqmax⟩, by simpa using hQ q.val q.property⟩,
-        ⟨⟨x.val, ZMod.val_lt x⟩, hcop⟩⟩
-    apply Finset.mem_image.mpr
-    refine ⟨f, Finset.mem_univ _, ?_⟩
-    dsimp [reducedFreqRat, f]
-  calc
-    _ ≤ ∑ q ∈ Q.attach, reducedPolyEnergy q.val (hQ q.val q.property) S a := hmean
-    _ = rationalPolyEnergy (Q.attach.biUnion F) S a := by
-      rw [hEq]
-      unfold rationalPolyEnergy
-      rw [Finset.sum_biUnion hdisj]
-    _ ≤ rationalPolyEnergy (reducedRationalSet Qmax) S a := by
-      unfold rationalPolyEnergy
-      apply Finset.sum_le_sum_of_subset_of_nonneg hsubset
-      intro α hα hnot
-      exact Complex.normSq_nonneg _
-    _ ≤ (2 * (N : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 :=
-      ratSet_energy_range hQpos N S hSN a
-
-set_option linter.style.haveILetI true
+      ((N : ℝ) + 2 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
+  exact
+    (charFamily_le_add Q hQ S a).trans
+      ((reducedFamily_rat_le Q hQ Qmax hQmax S a).trans (ratSet_energy_Ico hQpos M N S hSN a))
 
 /--
-Inputs: a positive modulus cutoff, a finite Dirichlet polynomial supported in `[0,N)`, and its
+Inputs: a positive modulus cutoff, a finite Dirichlet polynomial supported in `[M,M+N)`, and its
 complex coefficients.
 
 Claim: summing the polynomial mean square over primitive characters of all moduli
-`1 < q ≤ Qmax` is at most `(2N + 3 Qmax²)` times the coefficient norm-square sum.
+`1 < q ≤ Qmax` is at most `(N + 2 Qmax²)` times the coefficient norm-square sum.
 
 Proof: specialize the family estimate without a modulus-count factor to `Finset.Ioc 1 Qmax`.
 
 Role: supplies the all-moduli form of the stronger cross-modulus large-sieve bound.
 -/
-theorem charFamily_sieve_Ioc (Qmax : ℕ) (hQmax : 0 < Qmax) (N : ℕ) (S : Finset ℕ)
-    (hSN : S ⊆ Finset.range N) (a : ℕ → ℂ) :
+theorem charFamily_sieve_Ioc (Qmax : ℕ) (hQmax : 0 < Qmax) (M N : ℕ) (S : Finset ℕ)
+    (hSN : S ⊆ Finset.Ico M (M + N)) (a : ℕ → ℂ) :
     (∑ q ∈ (Finset.Ioc 1 Qmax).attach,
         polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) S a) ≤
-      (2 * (N : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
+      ((N : ℝ) + 2 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
   exact
     charFamily_sieve (Finset.Ioc 1 Qmax)
       (by
@@ -6783,7 +6413,43 @@ theorem charFamily_sieve_Ioc (Qmax : ℕ) (hQmax : 0 < Qmax) (N : ℕ) (S : Fins
       (by
         intro q hq
         exact (Finset.mem_Ioc.mp hq).2)
-      N S hSN a
+      M N S hSN a
+
+/-- Over moduli from two through `Qmax`, the count above any real squared
+threshold times that threshold is at most the total primitive character energy.
+Sum the pointwise threshold comparison before choosing a support interval. -/
+theorem charCount_le_energy (Qmax : ℕ) (S : Finset ℕ) (a : ℕ → ℂ) (threshold : ℝ) :
+    (∑ q ∈ (Finset.Ioc 1 Qmax).attach,
+          (((primitiveCharacters q.val).filter
+                (fun χ => threshold ≤ Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val)))).card :
+            ℝ)) *
+        threshold ≤
+      ∑ q ∈ (Finset.Ioc 1 Qmax).attach,
+        polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) S a := by
+  rw [Finset.sum_mul]
+  apply Finset.sum_le_sum
+  intro q hq
+  let P := primitiveCharacters q.val
+  let V := P.filter (fun χ => threshold ≤ Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val)))
+  have hconstant : (V.card : ℝ) * threshold = ∑ _χ ∈ V, threshold := by
+    simp only [Finset.sum_const, nsmul_eq_mul]
+  have hselected :
+    (∑ χ ∈ V, threshold) ≤ ∑ χ ∈ V, Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val)) := by
+    apply Finset.sum_le_sum
+    intro χ hχ
+    exact (Finset.mem_filter.mp hχ).2
+  have hsubset :
+    (∑ χ ∈ V, Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val))) ≤
+      ∑ χ ∈ P, Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val)) := by
+    apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+    intro χ hχ hχP
+    exact Complex.normSq_nonneg _
+  calc
+    _ = (V.card : ℝ) * threshold := by rfl
+    _ = ∑ _χ ∈ V, threshold := hconstant
+    _ ≤ ∑ χ ∈ V, Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val)) := hselected
+    _ ≤ ∑ χ ∈ P, Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val)) := hsubset
+    _ = polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) S a := by rfl
 
 /--
 Inputs: a real threshold, a finite modulus range, a finite polynomial support, and its
@@ -6799,133 +6465,30 @@ cross-modulus additive large-sieve estimate.
 Role: converts a mean-square estimate into a count of characters with large polynomial values,
 the counting form needed by a zero-detection argument.
 -/
-theorem charCount_sieve_Ioc (Qmax : ℕ) (hQmax : 0 < Qmax) (N : ℕ) (S : Finset ℕ)
-    (hSN : S ⊆ Finset.range N) (a : ℕ → ℂ) (threshold : ℝ) :
+theorem charCount_sieve_Ioc (Qmax : ℕ) (hQmax : 0 < Qmax) (M N : ℕ) (S : Finset ℕ)
+    (hSN : S ⊆ Finset.Ico M (M + N)) (a : ℕ → ℂ) (threshold : ℝ) :
     (∑ q ∈ (Finset.Ioc 1 Qmax).attach,
           (((primitiveCharacters q.val).filter
                 (fun χ => threshold ≤ Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val)))).card :
             ℝ)) *
         threshold ≤
-      (2 * (N : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
-  let U : Finset ℕ := Finset.Ioc 1 Qmax
-  have hmarkov :
-    (∑ q ∈ U.attach,
-          (((primitiveCharacters q.val).filter
-                (fun χ => threshold ≤ Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val)))).card :
-            ℝ)) *
-        threshold ≤
-      ∑ q ∈ U.attach,
-        polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) S a := by
-    rw [Finset.sum_mul]
-    apply Finset.sum_le_sum
-    intro q hq
-    let P := primitiveCharacters q.val
-    let V := P.filter (fun χ => threshold ≤ Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val)))
-    have hconstant : (V.card : ℝ) * threshold = ∑ _χ ∈ V, threshold := by
-      simp only [Finset.sum_const, nsmul_eq_mul]
-    have hselected :
-      (∑ χ ∈ V, threshold) ≤ ∑ χ ∈ V, Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val)) := by
-      apply Finset.sum_le_sum
-      intro χ hχ
-      exact (Finset.mem_filter.mp hχ).2
-    have hsubset :
-      (∑ χ ∈ V, Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val))) ≤
-        ∑ χ ∈ P, Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val)) := by
-      apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-      intro χ hχ hχP
-      exact Complex.normSq_nonneg _
-    calc
-      _ = (V.card : ℝ) * threshold := by rfl
-      _ = ∑ _χ ∈ V, threshold := hconstant
-      _ ≤ ∑ χ ∈ V, Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val)) := hselected
-      _ ≤ ∑ χ ∈ P, Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val)) := hsubset
-      _ = polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) S a := by rfl
-  calc
-    _ =
-        (∑ q ∈ U.attach,
-            (((primitiveCharacters q.val).filter
-                  (fun χ => threshold ≤ Complex.normSq (∑ n ∈ S, a n * χ (n : ZMod q.val)))).card :
-              ℝ)) *
-          threshold :=
-      by rw [Finset.sum_mul]
-    _ ≤ _ := hmarkov
-    _ ≤ _ := by
-      dsimp only [U]
-      exact charFamily_sieve_Ioc Qmax hQmax N S hSN a
+      ((N : ℝ) + 2 * ((Qmax * Qmax : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
+  exact (charCount_le_energy Qmax S a threshold).trans (charFamily_sieve_Ioc Qmax hQmax M N S hSN a)
 
-/--
-Inputs: `Qmax ≥ 2`, a dyadic interval `[N, 2N)`, and arbitrary complex coefficients.
-
-Claim: when `Qmax² ≤ N`, the primitive-character mean square over all moduli up to `Qmax` is
-bounded by `10.5 * Qmax * N` times the coefficient norm-square sum on that interval.
-
-Proof: specialize the finite additive large sieve to support in `[N, 2N)`, then simplify its
-length and modulus factors using the two scale hypotheses.
-
-Role: gives the interval estimate used to average the differentiated Euler-series tail.
--/
+/-- On `[N,2N)`, when `Qmax² ≤ N`, the length-dependent sieve costs at most
+`3N`. This keeps the dyadic estimate independent of the modulus cutoff. -/
 theorem charFamily_dyadic (Qmax N : ℕ) (hQ : 2 ≤ Qmax) (hN : Qmax * Qmax ≤ N) (a : ℕ → ℂ) :
     (∑ q ∈ (Finset.Ioc 1 Qmax).attach,
         polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1)
           (Finset.Ico N (2 * N)) a) ≤
-      (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) * ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 := by
-  have hsupport : Finset.Ico N (2 * N) ⊆ Finset.range (2 * N) := by
-    intro n hn
-    exact Finset.mem_range.mpr (Finset.mem_Ico.mp hn).2
-  have hQpos : 0 < Qmax := lt_of_lt_of_le (by norm_num only) hQ
-  have hbase := charFamily_sieve_Ioc Qmax hQpos (2 * N) (Finset.Ico N (2 * N)) hsupport a
-  have hQreal : (2 : ℝ) ≤ (Qmax : ℝ) := by exact_mod_cast hQ
-  have hQreal1 : (1 : ℝ) ≤ (Qmax : ℝ) := le_trans (by norm_num only) hQreal
-  have hN' : (Qmax : ℝ) * (Qmax : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
-  have hwindow : 2 * ((2 * N : ℕ) : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ) ≤ 7 * (N : ℝ) := by
-    rw [Nat.cast_mul, Nat.cast_mul]
-    calc
-      _ = 4 * (N : ℝ) + 3 * ((Qmax : ℝ) * (Qmax : ℝ)) := by ring
-      _ ≤ 4 * (N : ℝ) + 3 * (N : ℝ) :=
-        add_le_add (le_of_eq rfl)
-          (mul_le_mul_of_nonneg_left hN' (show (0 : ℝ) ≤ 3 by norm_num only))
-      _ = 7 * (N : ℝ) := by ring
-  have hsum : 0 ≤ ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 := by
-    apply Finset.sum_nonneg
-    intro n hn
-    exact sq_nonneg ‖a n‖
-  have hNnonneg : 0 ≤ (N : ℝ) := Nat.cast_nonneg _
-  have hQnonneg : 0 ≤ (Qmax : ℝ) := Nat.cast_nonneg _
-  have hfactor :
-    2 * ((2 * N : ℕ) : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ) ≤ (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) := by
-    calc
-      _ ≤ 7 * (N : ℝ) := hwindow
-      _ ≤ 7 * (Qmax : ℝ) * (N : ℝ) := by
-        calc
-          _ = (7 * 1) * (N : ℝ) := by ring
-          _ ≤ (7 * (Qmax : ℝ)) * (N : ℝ) :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hQreal1 (by norm_num only))
-              hNnonneg
-      _ ≤ (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) := by
-        exact
-          mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_right (by norm_num only : (7 : ℝ) ≤ 21 / 2) hQnonneg) hNnonneg
-  calc
-    _ ≤
-        (2 * ((2 * N : ℕ) : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) *
-          ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 :=
-      hbase
-    _ ≤ (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) * ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 :=
-      mul_le_mul_of_nonneg_right hfactor hsum
+      3 * (N : ℝ) * ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 := by
+  have hS : Finset.Ico N (2 * N) ⊆ Finset.Ico N (N + N) := by rw [two_mul]
+  refine (charFamily_sieve_Ioc Qmax (Nat.zero_lt_two.trans_le hQ) N N _ hS a).trans ?_
+  apply mul_le_mul_of_nonneg_right _ (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+  linarith only [(Nat.cast_le.mpr hN : ((Qmax * Qmax : ℕ) : ℝ) ≤ N)]
 
-/--
-Inputs: the hypotheses of `charFamily_dyadic`, a coefficient
-sequence, and a real threshold.
-
-Claim: the number of primitive characters whose dyadic polynomial has squared norm at least the
-threshold, multiplied by the threshold, is bounded by the dyadic large-sieve factor times the
-coefficient norm-square sum.
-
-Proof: specialize the existing large-value estimate to `[N, 2N)`, then compare the scale factors
-using `Qmax² ≤ N`.
-
-Role: bounds the number of characters with a large derivative-series block at any fixed height.
--/
+/-- For the dyadic sieve with `Qmax² ≤ N`, multiply the character count by
+its threshold and apply the `3N` energy bound used for Euler blocks. -/
 theorem charCount_dyadic (Qmax N : ℕ) (hQ : 2 ≤ Qmax) (hN : Qmax * Qmax ≤ N) (a : ℕ → ℂ)
     (threshold : ℝ) :
     (∑ q ∈ (Finset.Ioc 1 Qmax).attach,
@@ -6935,50 +6498,7 @@ theorem charCount_dyadic (Qmax N : ℕ) (hQ : 2 ≤ Qmax) (hN : Qmax * Qmax ≤ 
                     Complex.normSq (∑ n ∈ Finset.Ico N (2 * N), a n * χ (n : ZMod q.val)))).card :
             ℝ)) *
         threshold ≤
-      (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) * ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 := by
-  have hsupport : Finset.Ico N (2 * N) ⊆ Finset.range (2 * N) := by
-    intro n hn
-    exact Finset.mem_range.mpr (Finset.mem_Ico.mp hn).2
-  have hbase :=
-    charCount_sieve_Ioc Qmax (Nat.lt_of_lt_of_le (by norm_num only) hQ) (2 * N)
-      (Finset.Ico N (2 * N)) hsupport a threshold
-  have hQreal : (2 : ℝ) ≤ (Qmax : ℝ) := by exact_mod_cast hQ
-  have hQreal1 : (1 : ℝ) ≤ (Qmax : ℝ) := le_trans (by norm_num only) hQreal
-  have hN' : (Qmax : ℝ) * (Qmax : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
-  have hwindow : 2 * ((2 * N : ℕ) : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ) ≤ 7 * (N : ℝ) := by
-    rw [Nat.cast_mul, Nat.cast_mul]
-    calc
-      _ = 4 * (N : ℝ) + 3 * ((Qmax : ℝ) * (Qmax : ℝ)) := by ring
-      _ ≤ 4 * (N : ℝ) + 3 * (N : ℝ) :=
-        add_le_add (le_of_eq rfl)
-          (mul_le_mul_of_nonneg_left hN' (show (0 : ℝ) ≤ 3 by norm_num only))
-      _ = 7 * (N : ℝ) := by ring
-  have hsum : 0 ≤ ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 := by
-    apply Finset.sum_nonneg
-    intro n hn
-    exact sq_nonneg ‖a n‖
-  have hNnonneg : 0 ≤ (N : ℝ) := Nat.cast_nonneg _
-  have hQnonneg : 0 ≤ (Qmax : ℝ) := Nat.cast_nonneg _
-  have hfactor :
-    2 * ((2 * N : ℕ) : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ) ≤ (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) := by
-    calc
-      _ ≤ 7 * (N : ℝ) := hwindow
-      _ ≤ 7 * (Qmax : ℝ) * (N : ℝ) := by
-        calc
-          _ = (7 * 1) * (N : ℝ) := by ring
-          _ ≤ (7 * (Qmax : ℝ)) * (N : ℝ) :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hQreal1 (by norm_num only))
-              hNnonneg
-      _ ≤ (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) := by
-        exact
-          mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_right (by norm_num only : (7 : ℝ) ≤ 21 / 2) hQnonneg) hNnonneg
-  calc
-    _ ≤
-        (2 * ((2 * N : ℕ) : ℝ) + 3 * ((Qmax * Qmax : ℕ) : ℝ)) *
-          ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 :=
-      hbase
-    _ ≤ (21 / 2 : ℝ) * (Qmax : ℝ) * (N : ℝ) * ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 :=
-      mul_le_mul_of_nonneg_right hfactor hsum
+      3 * (N : ℝ) * ∑ n ∈ Finset.Ico N (2 * N), ‖a n‖ ^ 2 := by
+  exact (charCount_le_energy Qmax _ a threshold).trans (charFamily_dyadic Qmax N hQ hN a)
 
 end PseudoPrime.AnalyticNumberTheory.LogFreeDensity

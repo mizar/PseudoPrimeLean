@@ -132,16 +132,16 @@ public theorem maximal_rect_mean {D X R M N : ℕ} [NeZero D] (hD : 4 * (X + 1) 
                 ∑ n ∈ T, (if m * n ≤ y q χ then (1 : ℂ) else 0) * ((a m * χ m) * (c n * χ n))‖) ≤
       (2 + Real.log D) *
         Real.sqrt
-          (((2 * (M : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ∑ m ∈ S, ‖a m‖ ^ 2) *
-            ((2 * (N : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ∑ n ∈ T, ‖c n‖ ^ 2)) := by
+          ((((M : ℝ) + 2 * ((R * R : ℕ) : ℝ)) * ∑ m ∈ S, ‖a m‖ ^ 2) *
+            (((N : ℝ) + 2 * ((R * R : ℕ) : ℝ)) * ∑ n ∈ T, ‖c n‖ ^ 2)) := by
   let A (b : ZMod D) (m : ℕ) := a m * ZMod.stdAddChar ((logCutoffIndex X m : ZMod D) * b)
   let B (b : ZMod D) (n : ℕ) := c n * ZMod.stdAddChar ((logCutoffIndex X n : ZMod D) * b)
   let P (b : ZMod D) (q : ℕ) (χ : DirichletCharacter ℂ q) :=
     (∑ m ∈ S, A b m * χ m) * (∑ n ∈ T, B b n * χ n)
   let w (q : ℕ) : ℝ := (q : ℝ) / q.totient
   let E :=
-    (((2 * (M : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ∑ m ∈ S, ‖a m‖ ^ 2) *
-      ((2 * (N : ℝ) + 3 * ((R * R : ℕ) : ℝ)) * ∑ n ∈ T, ‖c n‖ ^ 2))
+    ((((M : ℝ) + 2 * ((R * R : ℕ) : ℝ)) * ∑ m ∈ S, ‖a m‖ ^ 2) *
+      (((N : ℝ) + 2 * ((R * R : ℕ) : ℝ)) * ∑ n ∈ T, ‖c n‖ ^ 2))
   have hw (q : ℕ) : 0 ≤ w q := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
   have hphase (k : ZMod D) : ‖ZMod.stdAddChar k‖ = 1 := Circle.norm_coe _
   have hnorm (b : ZMod D) (m : ℕ) : ‖A b m‖ = ‖a m‖ := by

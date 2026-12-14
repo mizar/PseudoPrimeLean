@@ -17,8 +17,8 @@ public import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.LargeSieve
 namespace PseudoPrime.AnalyticNumberTheory.LogFreeDensity
 
 /-- On a subset of the positive prefix, a Graham coefficient square sum
-bounds the number of primitive characters whose twisted polynomial reaches a given
-squared threshold. The twist may vary with the index and has norm at most `M`. -/
+bounds the threshold times the number of primitive characters whose twisted polynomial reaches
+a given squared threshold. The twist may vary with the index and has norm at most `M`. -/
 theorem graham_char_count_le {U V X Q : ℕ} (hQ : 0 < Q) (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X)
     (a : ℕ → ℂ) (M B threshold : ℝ) (ha : ∀ n ∈ S, ‖a n‖ ≤ M)
     (hB :
@@ -33,12 +33,16 @@ theorem graham_char_count_le {U V X Q : ℕ} (hQ : 0 < Q) (S : Finset ℕ) (hS :
                     Complex.normSq (∑ n ∈ S, (a n * (w n : ℂ)) * χ (n : ZMod q.val)))).card :
             ℝ)) *
         threshold ≤
-      (2 * ((X + 1 : ℕ) : ℝ) + 3 * ((Q * Q : ℕ) : ℝ)) * (M ^ 2 * B) := by
+      ((X : ℝ) + 2 * ((Q * Q : ℕ) : ℝ)) * (M ^ 2 * B) := by
   intro w
-  have hs : S ⊆ Finset.range (X + 1) := fun n hn ↦
-    Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.mem_Ioc.mp (hS hn)).2)
-  apply (charCount_sieve_Ioc Q hQ (X + 1) S hs (fun n ↦ a n * (w n : ℂ)) threshold).trans
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  have hs : S ⊆ Finset.Ico 1 (1 + X) := by
+    intro n hn
+    obtain ⟨hl, hu⟩ := Finset.mem_Ioc.mp (hS hn)
+    exact Finset.mem_Ico.mpr ⟨hl, Nat.add_comm X 1 ▸ Nat.lt_succ_of_le hu⟩
+  apply (charCount_sieve_Ioc Q hQ 1 X S hs (fun n ↦ a n * (w n : ℂ)) threshold).trans
+  apply
+    mul_le_mul_of_nonneg_left _
+      (add_nonneg (Nat.cast_nonneg X) (mul_nonneg zero_le_two (Nat.cast_nonneg _)))
   calc
     _ ≤ ∑ n ∈ S, M ^ 2 * (w n) ^ 2 := by
       apply Finset.sum_le_sum
@@ -80,7 +84,7 @@ theorem eventually_graham_char_count {ε : ℝ} (hε : 0 < ε) (K : ℝ) :
                                                     (a n * (w n : ℂ)) * χ (n : ZMod q.val)))).card :
                                         ℝ)) *
                                     threshold ≤
-                                  (2 * ((X + 1 : ℕ) : ℝ) + 3 * ((Q * Q : ℕ) : ℝ)) *
+                                  ((X : ℝ) + 2 * ((Q * Q : ℕ) : ℝ)) *
                                     (M ^ 2 *
                                       (((7000 + 4 * Real.log 4 + 3200 / Real.log 2) * K + 4) *
                                         (X / L))) := by

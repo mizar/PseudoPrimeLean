@@ -1763,12 +1763,12 @@ theorem primeGrid_energy_le (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (h
                 (((Real.log p : ℝ) ^ (r + 1) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)) *
                   Complex.exp
                     ((-((a + ((k : ℝ) + 1 / 2) * h) * Real.log p : ℝ) : ℝ) * Complex.I))) ≤
-      (4096 : ℝ) / Real.log R *
+      (1024 : ℝ) / Real.log R *
           ∑ p ∈ s,
             ‖((Real.log p : ℝ) ^ (r + 1) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)‖ ^ 2 *
               p +
         (h ^ 2 / 2) *
-          ((4096 : ℝ) / Real.log R *
+          ((1024 : ℝ) / Real.log R *
             ∑ p ∈ s,
               ‖((Real.log p : ℝ) ^ (r + 2) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)‖ ^
                   2 *
@@ -1847,7 +1847,7 @@ theorem primeGrid_cutoff_le (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (h
                 (((Real.log p : ℝ) ^ (r + 1) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)) *
                   Complex.exp
                     ((-((a + ((k : ℝ) + 1 / 2) * h) * Real.log p : ℝ) : ℝ) * Complex.I))) ≤
-      (4096 : ℝ) / Real.log R * (1 + (h ^ 2 / 2) * (Real.log X) ^ 2) *
+      (1024 : ℝ) / Real.log R * (1 + (h ^ 2 / 2) * (Real.log X) ^ 2) *
         ∑ p ∈ s,
           ‖((Real.log p : ℝ) ^ (r + 1) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)‖ ^ 2 *
             p := by
@@ -1858,16 +1858,16 @@ theorem primeGrid_cutoff_le (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (h
     ((Real.log p : ℝ) ^ (r + 2) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)
   have hgrid := primeGrid_energy_le R hR T hT hTupper r σ s hprime hlower a h n hh ha hb
   have henergy := primeEnergy_next_le s r σ X hprime hupper
-  have hC : 0 ≤ (4096 : ℝ) / Real.log R := div_nonneg (by norm_num only) (Real.log_natCast_nonneg R)
+  have hC : 0 ≤ (1024 : ℝ) / Real.log R := div_nonneg (by norm_num only) (Real.log_natCast_nonneg R)
   have hh2 := div_nonneg (sq_nonneg h) zero_le_two
   calc
     _ ≤
-        (4096 : ℝ) / Real.log R * ∑ p ∈ s, ‖A p‖ ^ 2 * p +
-          (h ^ 2 / 2) * ((4096 : ℝ) / Real.log R * ∑ p ∈ s, ‖B p‖ ^ 2 * p) :=
+        (1024 : ℝ) / Real.log R * ∑ p ∈ s, ‖A p‖ ^ 2 * p +
+          (h ^ 2 / 2) * ((1024 : ℝ) / Real.log R * ∑ p ∈ s, ‖B p‖ ^ 2 * p) :=
       by simpa only [A, B] using hgrid
     _ ≤
-        (4096 : ℝ) / Real.log R * ∑ p ∈ s, ‖A p‖ ^ 2 * p +
-          (h ^ 2 / 2) * ((4096 : ℝ) / Real.log R * ((Real.log X) ^ 2 * ∑ p ∈ s, ‖A p‖ ^ 2 * p)) :=
+        (1024 : ℝ) / Real.log R * ∑ p ∈ s, ‖A p‖ ^ 2 * p +
+          (h ^ 2 / 2) * ((1024 : ℝ) / Real.log R * ((Real.log X) ^ 2 * ∑ p ∈ s, ‖A p‖ ^ 2 * p)) :=
       by
       apply add_le_add le_rfl
       exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left henergy hC) hh2
@@ -1905,13 +1905,13 @@ theorem primeGrid_order_le (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (hT
                 (((Real.log p : ℝ) ^ (r + 1) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)) *
                   Complex.exp
                     ((-((a + ((k : ℝ) + 1 / 2) * h) * Real.log p : ℝ) : ℝ) * Complex.I))) ≤
-      (4096 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) *
+      (1024 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) *
         ∑ p ∈ s,
           ‖((Real.log p : ℝ) ^ (r + 1) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)‖ ^ 2 *
             p := by
   have hgrid := primeGrid_cutoff_le R hR T hT hTupper r σ s hprime hlower X hupper a h n hh ha hb
   have hfactor := mesh_loss_order_le η c₁ h K X hh.le hhη hlogX
-  have hC : 0 ≤ (4096 : ℝ) / Real.log R := div_nonneg (by norm_num only) (Real.log_natCast_nonneg R)
+  have hC : 0 ≤ (1024 : ℝ) / Real.log R := div_nonneg (by norm_num only) (Real.log_natCast_nonneg R)
   have henergy :
     0 ≤
       ∑ p ∈ s,
@@ -2130,7 +2130,7 @@ theorem primeGrid_scaledOrder (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) 
                     Complex.exp (-((Real.log p : ℝ) * (1 + η) : ℝ) : ℂ)) *
                   Complex.exp
                     ((-((a + ((k : ℝ) + 1 / 2) * h) * Real.log p : ℝ) : ℝ) * Complex.I))) ≤
-      (4096 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) *
+      (1024 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) *
         (((r + 1 : ℝ) * (2 : ℝ) ^ (2 * r + 1)) *
           ((3 / 2 : ℝ) * (Real.log 4 + 4) * Real.exp (-(η * Real.log N)))) := by
   have hgrid :=
@@ -2140,7 +2140,7 @@ theorem primeGrid_scaledOrder (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) 
   simp only [Complex.ofReal_pow] at henergy
   have hA : 0 ≤ (η ^ (r + 1) / (r.factorial : ℝ)) ^ 2 := sq_nonneg _
   have hscaled := mul_le_mul_of_nonneg_left hgrid hA
-  have hC : 0 ≤ (4096 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) :=
+  have hC : 0 ≤ (1024 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) :=
     mul_nonneg
       (div_nonneg (by norm_num only)
         (Real.log_nonneg (by exact_mod_cast ((by norm_num only : 1 ≤ 2).trans hR))))
@@ -2274,7 +2274,7 @@ theorem highPrimeGrid_scaled (R cutoff nmax r : ℕ) (hR : 2 ≤ R) (T : ℝ) (h
                     Complex.exp (-((Real.log p : ℝ) * (1 + η) : ℝ) : ℂ)) *
                   Complex.exp
                     ((-((a + ((k : ℝ) + 1 / 2) * h) * Real.log p : ℝ) : ℝ) * Complex.I))) ≤
-      (4096 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) *
+      (1024 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) *
         (((r + 1 : ℝ) * (2 : ℝ) ^ (2 * r + 1)) *
           ((3 / 2 : ℝ) * (Real.log 4 + 4) * Real.exp (-(η * Real.log ((R ^ 6 : ℕ) : ℝ))))) := by
   have hRone : 1 ≤ R := (by norm_num only : 1 ≤ 2).trans hR
