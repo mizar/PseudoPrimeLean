@@ -594,6 +594,7 @@ public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.WeightedExplicitBound
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroFreeAllHeights
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroFreeLogSquared
 public import PseudoPrime.AnalyticNumberTheory.PrimeSums.Mertens
+public import PseudoPrime.AnalyticNumberTheory.PrimeSums.PrimeLogEnergy
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.ShiftedPoissonEulerBounds
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.ShiftedPoissonHeightMajorants
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.LLSExcludedCharacterDefect
