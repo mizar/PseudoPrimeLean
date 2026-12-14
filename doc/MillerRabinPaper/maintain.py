@@ -42,7 +42,7 @@ def generated_files():
     low_range = bounds.pop("LowRange")
     names = [
         "DirichletLZerosOnLine",
-        "DirichletLZerosOnLine.riemann",
+        "riemann_of_zeros_on_line",
         "IsStrongMillerRabinProbablePrime",
         *declarations_to_print,
     ]

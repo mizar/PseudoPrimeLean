@@ -33,7 +33,7 @@ Riemann hypothesis. The classification of zeta zeros with `s.re ≤ 0` and
 nonvanishing for `1 ≤ s.re` put every nontrivial zeta zero in the open strip.
 The Dirichlet L-function for the character modulo one equals `riemannZeta`,
 so the hypothesis places each such zero on the critical line. -/
-theorem DirichletLZerosOnLine.riemann (h : DirichletLZerosOnLine) : RiemannHypothesis := by
+theorem riemann_of_zeros_on_line (h : DirichletLZerosOnLine) : RiemannHypothesis := by
   intro s hz ht _
   exact
     h 1 1 s (lt_of_not_ge fun hs ↦ ht ((riemannZeta_eq_zero_iff_of_re_nonpos hs).mp hz))

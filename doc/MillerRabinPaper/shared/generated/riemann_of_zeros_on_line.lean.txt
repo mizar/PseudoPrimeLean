@@ -1,4 +1,4 @@
-theorem DirichletLZerosOnLine.riemann (h : DirichletLZerosOnLine) : RiemannHypothesis := by
+theorem riemann_of_zeros_on_line (h : DirichletLZerosOnLine) : RiemannHypothesis := by
   intro s hz ht _
   exact
     h 1 1 s (lt_of_not_ge fun hs ↦ ht ((riemannZeta_eq_zero_iff_of_re_nonpos hs).mp hz))
