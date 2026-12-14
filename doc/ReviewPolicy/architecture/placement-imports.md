@@ -16,7 +16,7 @@
 
 `public import` を通常の `import` に変えても、そのモジュールの直接・推移依存や再ビルドの必要性が自動的になくなるわけではない。再公開の削減とimport経路の除去は別々に確認する。既存APIの変更が必要な場合は [APIと互換性](api-compatibility.md) に従う。
 
-識別子 `PLACE-07`：PseudoPrimeが直接利用できる外部LeanライブラリはMathlibに限る。lean-fmtの利用はコード整形に限り、定義・定理・証明・認証の依存先にしない。Mathlibとlean-fmtが自身のために取り込む推移依存は、それぞれのパッケージを通じて利用する。PseudoPrimeからそれらを直接追加したりimportしたりしない。
+識別子 `PLACE-07`：PseudoPrimeが直接利用できる外部LeanライブラリはMathlibとOAIに限る。lean-fmtはコード整形にのみ使い、定義・定理・証明・認証の依存先にしない。これらのパッケージが取り込む他の推移依存を、PseudoPrimeの直接依存に追加したり、Leanソースから直接importしたりしない。
 
 レビューではLakeの直接依存と変更したLeanソースのimportを確認する。任意のビルド対象や検証スクリプトを通じた外部Leanライブラリの利用にも同じ規則を適用する。
 
