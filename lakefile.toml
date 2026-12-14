@@ -15,6 +15,12 @@ scope = "leanprover-community"
 rev = "v4.37.0-rc2"
 
 [[require]]
+name = "OAI"
+git = "https://github.com/mizar/openai-math"
+rev = "abc_erh"
+subDir = "lean"
+
+[[require]]
 name = "lean-fmt"
 git = "https://github.com/mizar/lean-fmt"
 rev = "dev/v4.37.0-rc2"
