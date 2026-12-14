@@ -33,7 +33,7 @@ theorem BoundOn.all_types {c a b : ℚ} (semi : BoundOn SemiFactors c a b)
 logarithmic interval `[a, b]`. Each field certifies its named factor class
 under GRH. The separate fields allow interval composition before dispatching
 on the factorization of an odd composite. -/
-structure FactorBounds (c a b : ℚ) : Prop where
+structure ByFactor (c a b : ℚ) : Prop where
   /-- The bound for squarefree products of two primes. -/
   semi : BoundOn SemiFactors c a b
   /-- The bound for composites divisible by a prime square. -/
@@ -47,22 +47,20 @@ structure FactorBounds (c a b : ℚ) : Prop where
 
 /-- Join two intervals of the same coefficient for each factor class separately.
 The right interval must start at or before the left interval ends. -/
-theorem FactorBounds.join {c a b d e : ℚ} (left : FactorBounds c a b) (right : FactorBounds c d e)
-    (overlap : d ≤ b) : FactorBounds c a e :=
+theorem ByFactor.join {c a b d e : ℚ} (left : ByFactor c a b) (right : ByFactor c d e)
+    (overlap : d ≤ b) : ByFactor c a e :=
   ⟨left.semi.join right.semi overlap, left.square.join right.square overlap,
     left.four.join right.four overlap, left.three.join right.three overlap,
     left.uniform.join right.uniform overlap⟩
 
 /-- Increase the coefficient from `c` to `d` for every factor class on the same interval. -/
-theorem FactorBounds.weaken {c d a b : ℚ} (h : FactorBounds c a b) (hcd : c ≤ d) :
-    FactorBounds d a b :=
+theorem ByFactor.weaken {c d a b : ℚ} (h : ByFactor c a b) (hcd : c ≤ d) : ByFactor d a b :=
   ⟨h.semi.weaken hcd, h.square.weaken hcd, h.four.weaken hcd, h.three.weaken hcd,
     h.uniform.weaken hcd⟩
 
 /-- Dispatch on the factorization of an odd composite once all five classes
 have a bound on the full target interval at the target coefficient. -/
-theorem FactorBounds.all_types {c a b : ℚ} (h : FactorBounds c a b) :
-    BoundOn (fun _ ↦ True) c a b :=
+theorem ByFactor.all_types {c a b : ℚ} (h : ByFactor c a b) : BoundOn (fun _ ↦ True) c a b :=
   BoundOn.all_types h.semi h.square h.four h.three h.uniform
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

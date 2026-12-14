@@ -22,7 +22,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Keep the five factor-class certificates through this cutoff for
 interval composition at this coefficient. -/
-public theorem factor_bounds_to_55611 : FactorBounds (2499 / 10000) 8 (55611 / 100) := by
+public theorem factor_bounds_to_55611 : ByFactor (2499 / 10000) 8 (55611 / 100) := by
   have h :=
     (nonukt_rh245.weaken (by norm_num only : (49 / 200 : ℚ) ≤ 2499 / 10000)).restrict
       (by norm_num only : (342 : ℚ) ≤ 513) (by norm_num only : (55611 / 100 : ℚ) ≤ 663)
@@ -35,8 +35,8 @@ public theorem factor_bounds_to_55611 : FactorBounds (2499 / 10000) 8 (55611 / 1
   have hu := (uniform_square_5433.weaken hcoef).join uniform_square_55611 (by norm_num only)
   exact
     (factor_bounds_to_513.weaken (by norm_num only : (249 / 1000 : ℚ) ≤ 2499 / 10000)).join
-      (FactorBounds.mk (h.on_subclass fun _ ↦ SemiFactors.not_uniform)
-        (h.on_subclass fun _ ↦ SquareFactor.not_uniform) hh.1 hh.2 hu)
+      (ByFactor.mk (h.on_subclass not_uniform_of_semiFactors)
+        (h.on_subclass not_uniform_of_squareFactor) hh.1 hh.2 hu)
       le_rfl
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

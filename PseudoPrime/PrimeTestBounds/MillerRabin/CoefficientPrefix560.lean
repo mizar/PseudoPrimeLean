@@ -33,10 +33,10 @@ public theorem bound_eight_to_560 : BoundOn (fun _ ↦ True) (4999 / 20000) 8 56
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
   exact
-    FactorBounds.all_types <|
+    ByFactor.all_types <|
       (factor_bounds_to_55611.weaken (by norm_num only : (2499 / 10000 : ℚ) ≤ 4999 / 20000)).join
-        (FactorBounds.mk (h.on_subclass fun _ ↦ SemiFactors.not_uniform)
-          (h.on_subclass fun _ ↦ SquareFactor.not_uniform) hh.1 hh.2 (uniform_square_560))
+        (ByFactor.mk (h.on_subclass not_uniform_of_semiFactors)
+          (h.on_subclass not_uniform_of_squareFactor) hh.1 hh.2 (uniform_square_560))
         (by norm_num only)
 
 /-- Under GRH, the least prime rejecting an odd composite with log in

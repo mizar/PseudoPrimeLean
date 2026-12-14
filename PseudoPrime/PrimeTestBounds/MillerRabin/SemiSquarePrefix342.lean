@@ -28,13 +28,13 @@ private theorem nonuniform_35_to_342 {P : ℕ → Prop} (hp : ∀ n, P n → ¬U
 public theorem semi_bound_eight_to_342 : BoundOn SemiFactors (6 / 25) 8 342 := by
   exact
     (semi_bound_eight_to_466.weaken (by norm_num only)).join
-      (nonuniform_35_to_342 (fun _ ↦ SemiFactors.not_uniform)) (by norm_num only)
+      (nonuniform_35_to_342 not_uniform_of_semiFactors) (by norm_num only)
 
 /-- The square-factor coefficient 0.24 on [8, 342] uses the fixed cutoff 89
 through log 35, followed by NU7. -/
 public theorem square_bound_eight_to_342 : BoundOn SquareFactor (6 / 25) 8 342 := by
   exact
     (square_bound_eight_to_35.weaken (by norm_num only)).join
-      (nonuniform_35_to_342 (fun _ ↦ SquareFactor.not_uniform)) le_rfl
+      (nonuniform_35_to_342 not_uniform_of_squareFactor) le_rfl
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

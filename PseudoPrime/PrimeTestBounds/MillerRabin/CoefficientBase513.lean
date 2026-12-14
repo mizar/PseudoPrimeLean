@@ -18,9 +18,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Keep the five factor-class certificates through this cutoff for
 interval composition at this coefficient. -/
-public theorem factor_bounds_to_513 : FactorBounds (249 / 1000) 8 513 := by
+public theorem factor_bounds_to_513 : ByFactor (249 / 1000) 8 513 := by
   exact
-    FactorBounds.mk semi_bound_eight_to_513 square_bound_eight_to_513 half_log_prefix_513.1
+    ByFactor.mk semi_bound_eight_to_513 square_bound_eight_to_513 half_log_prefix_513.1
       half_log_prefix_513.2 uniform_bound_eight_to_513
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

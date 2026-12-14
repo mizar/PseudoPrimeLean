@@ -35,7 +35,7 @@ private theorem band_n235 : BoundOn (fun n ↦ ¬UniformKorseltTriple n) (47 / 2
 
 /-- Under GRH, certify each factor class on `[8, 280]` at coefficient `47 / 200`
 for composition with the subsequent interval. -/
-private theorem factor_bounds_to_280 : FactorBounds (47 / 200) 8 280 := by
+private theorem factor_bounds_to_280 : ByFactor (47 / 200) 8 280 := by
   have h := band_n235
   have hh :=
     half_log_shift16 (c := 47 / 200) (u := 220) (v := 280)
@@ -45,10 +45,9 @@ private theorem factor_bounds_to_280 : FactorBounds (47 / 200) 8 280 := by
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
   exact
-    FactorBounds.mk
-      ((semi_bound_eight_to_220).join (h.on_subclass fun _ ↦ SemiFactors.not_uniform)
-        (by norm_num only))
-      ((square_bound_eight_to_220).join (h.on_subclass fun _ ↦ SquareFactor.not_uniform)
+    ByFactor.mk
+      ((semi_bound_eight_to_220).join (h.on_subclass not_uniform_of_semiFactors) (by norm_num only))
+      ((square_bound_eight_to_220).join (h.on_subclass not_uniform_of_squareFactor)
         (by norm_num only))
       ((half_log_prefix_220.1).join hh.1 le_rfl) ((half_log_prefix_220.2).join hh.2 le_rfl)
       (uniform_bound_eight_to_220.join uniform_analytic_235 (by norm_num only))
@@ -71,11 +70,10 @@ public theorem bound_eight_to_283 : BoundOn (fun _ ↦ True) (47 / 200) 8 283 :=
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
   exact
-    FactorBounds.all_types <|
+    ByFactor.all_types <|
       factor_bounds_to_280.join
-        (FactorBounds.mk (band_n235e.on_subclass fun _ ↦ SemiFactors.not_uniform)
-          (band_n235e.on_subclass fun _ ↦ SquareFactor.not_uniform) hh.1 hh.2
-          (uniform_bound_280_to_283))
+        (ByFactor.mk (band_n235e.on_subclass not_uniform_of_semiFactors)
+          (band_n235e.on_subclass not_uniform_of_squareFactor) hh.1 hh.2 (uniform_bound_280_to_283))
         le_rfl
 
 /-- Under GRH, the least prime rejecting an odd composite with log in

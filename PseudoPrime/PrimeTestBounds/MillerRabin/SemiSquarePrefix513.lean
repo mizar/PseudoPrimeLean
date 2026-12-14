@@ -34,11 +34,11 @@ private theorem nonuniform_466_to_513 {P : ℕ → Prop} (hp : ∀ n, P n → ¬
 public theorem semi_bound_eight_to_513 : BoundOn SemiFactors (249 / 1000) 8 513 := by
   exact
     (semi_bound_eight_to_466.weaken (by norm_num only)).join
-      (nonuniform_466_to_513 (fun _ ↦ SemiFactors.not_uniform)) (by norm_num only)
+      (nonuniform_466_to_513 not_uniform_of_semiFactors) (by norm_num only)
 
 /-- The adopted square-factor coefficient holds from log 8 through 513 under GRH. -/
 public theorem square_bound_eight_to_513 : BoundOn SquareFactor (249 / 1000) 8 513 := by
-  have h := nonuniform_466_to_513 (fun _ ↦ SquareFactor.not_uniform)
+  have h := nonuniform_466_to_513 not_uniform_of_squareFactor
   exact
     (square_bound_eight_to_55.weaken (by norm_num only)).join
       (h.restrict (show (233 / 5 : ℚ) ≤ 55 by norm_num only) le_rfl) le_rfl

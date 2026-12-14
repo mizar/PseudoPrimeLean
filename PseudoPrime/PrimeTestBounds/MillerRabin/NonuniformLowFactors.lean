@@ -13,7 +13,8 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.CompositeFactorPartition
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- A distinct-prime semiprime has two prime factors and so cannot be uniform. -/
-public theorem SemiFactors.not_uniform {n : ℕ} (hs : SemiFactors n) : ¬UniformKorseltTriple n := by
+public theorem not_uniform_of_semiFactors (n : ℕ) (hs : SemiFactors n) :
+    ¬UniformKorseltTriple n := by
   obtain ⟨p, q, hp, hq, hpq, hprod⟩ := hs
   have hcard : n.primeFactors.card = 2 := by
     rw [hprod, Nat.primeFactors_mul hp.ne_zero hq.ne_zero, hp.primeFactors, hq.primeFactors]
@@ -24,7 +25,7 @@ public theorem SemiFactors.not_uniform {n : ℕ} (hs : SemiFactors n) : ¬Unifor
   norm_num only at ha
 
 /-- An input with a prime-square divisor cannot be a squarefree uniform triple. -/
-public theorem SquareFactor.not_uniform {n : ℕ} (hs : SquareFactor n) :
+public theorem not_uniform_of_squareFactor (n : ℕ) (hs : SquareFactor n) :
     ¬UniformKorseltTriple n := by
   obtain ⟨p, hp, hd⟩ := hs
   intro h

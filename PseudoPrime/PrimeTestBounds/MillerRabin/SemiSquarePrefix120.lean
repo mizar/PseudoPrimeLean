@@ -32,12 +32,12 @@ intervals. Under GRH it gives coefficient 0.23 through log 120. -/
 public theorem semi_bound_eight_to_120 : BoundOn SemiFactors (23 / 100) 8 120 := by
   exact
     (semi_bound_eight_to_466.weaken (by norm_num only)).join
-      (nonuniform_466_to_120 (fun _ ↦ SemiFactors.not_uniform)) (by norm_num only)
+      (nonuniform_466_to_120 not_uniform_of_semiFactors) (by norm_num only)
 
 /-- The square-factor prefix keeps the fixed witness through log 55 before
 joining the nonuniform intervals at coefficient 0.23. -/
 public theorem square_bound_eight_to_120 : BoundOn SquareFactor (23 / 100) 8 120 := by
-  have h := nonuniform_466_to_120 (fun _ ↦ SquareFactor.not_uniform)
+  have h := nonuniform_466_to_120 not_uniform_of_squareFactor
   exact
     (square_bound_eight_to_55.weaken (by norm_num only)).join
       (h.restrict (show (233 / 5 : ℚ) ≤ 55 by norm_num only) le_rfl) le_rfl

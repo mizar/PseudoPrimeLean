@@ -43,7 +43,7 @@ private theorem band_n225 : BoundOn (fun n ↦ ¬UniformKorseltTriple n) (9 / 40
 
 /-- Under GRH, certify each factor class on `[8, 130]` at coefficient `9 / 40`
 for composition with the subsequent interval. -/
-private theorem factor_bounds_to_130 : FactorBounds (9 / 40) 8 130 := by
+private theorem factor_bounds_to_130 : ByFactor (9 / 40) 8 130 := by
   have hcoef : (21 / 100 : ℚ) ≤ 9 / 40 := by norm_num only
   have h := band_b225.join band_n225 le_rfl
   have hh :=
@@ -54,11 +54,11 @@ private theorem factor_bounds_to_130 : FactorBounds (9 / 40) 8 130 := by
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
   exact
-    FactorBounds.mk
-      ((semi_bound_eight_to_466.weaken hcoef).join (h.on_subclass fun _ ↦ SemiFactors.not_uniform)
+    ByFactor.mk
+      ((semi_bound_eight_to_466.weaken hcoef).join (h.on_subclass not_uniform_of_semiFactors)
         (by norm_num only))
-      ((square_bound_eight_to_466.weaken hcoef).join
-        (h.on_subclass fun _ ↦ SquareFactor.not_uniform) le_rfl)
+      ((square_bound_eight_to_466.weaken hcoef).join (h.on_subclass not_uniform_of_squareFactor)
+        le_rfl)
       ((half_log_prefix_466.1.weaken hcoef).join hh.1 le_rfl)
       ((half_log_prefix_466.2.weaken hcoef).join hh.2 le_rfl) uniform_prefix_225
 
@@ -80,10 +80,10 @@ public theorem bound_eight_to_138 : BoundOn (fun _ ↦ True) (9 / 40) 8 138 := b
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
   exact
-    FactorBounds.all_types <|
+    ByFactor.all_types <|
       factor_bounds_to_130.join
-        (FactorBounds.mk (band_n225e.on_subclass fun _ ↦ SemiFactors.not_uniform)
-          (band_n225e.on_subclass fun _ ↦ SquareFactor.not_uniform) hh.1 hh.2
+        (ByFactor.mk (band_n225e.on_subclass not_uniform_of_semiFactors)
+          (band_n225e.on_subclass not_uniform_of_squareFactor) hh.1 hh.2
           (uniform_bound_130_to_140.restrict le_rfl (by norm_num only)))
         le_rfl
 

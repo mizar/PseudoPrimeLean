@@ -32,7 +32,7 @@ private theorem band_n23p : BoundOn (fun n ↦ ¬UniformKorseltTriple n) (23 / 1
 
 /-- Under GRH, certify each factor class on `[8, 190]` at coefficient `23 / 100`
 for composition with the subsequent interval. -/
-private theorem factor_bounds_to_190 : FactorBounds (23 / 100) 8 190 := by
+private theorem factor_bounds_to_190 : ByFactor (23 / 100) 8 190 := by
   have h := band_n23p
   have hh :=
     half_log_shift16 (c := 23 / 100) (u := 120) (v := 190)
@@ -42,9 +42,8 @@ private theorem factor_bounds_to_190 : FactorBounds (23 / 100) 8 190 := by
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
   exact
-    FactorBounds.mk
-      ((semi_bound_eight_to_120).join (h.on_subclass fun _ ↦ SemiFactors.not_uniform) le_rfl)
-      ((square_bound_eight_to_120).join (h.on_subclass fun _ ↦ SquareFactor.not_uniform) le_rfl)
+    ByFactor.mk ((semi_bound_eight_to_120).join (h.on_subclass not_uniform_of_semiFactors) le_rfl)
+      ((square_bound_eight_to_120).join (h.on_subclass not_uniform_of_squareFactor) le_rfl)
       ((half_log_prefix_120.1).join hh.1 le_rfl) ((half_log_prefix_120.2).join hh.2 le_rfl)
       (uniform_bound_eight_to_238.restrict le_rfl (by norm_num only))
 
@@ -66,10 +65,10 @@ public theorem bound_eight_to_197 : BoundOn (fun _ ↦ True) (23 / 100) 8 197 :=
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
   exact
-    FactorBounds.all_types <|
+    ByFactor.all_types <|
       factor_bounds_to_190.join
-        (FactorBounds.mk (band_n23e.on_subclass fun _ ↦ SemiFactors.not_uniform)
-          (band_n23e.on_subclass fun _ ↦ SquareFactor.not_uniform) hh.1 hh.2
+        (ByFactor.mk (band_n23e.on_subclass not_uniform_of_semiFactors)
+          (band_n23e.on_subclass not_uniform_of_squareFactor) hh.1 hh.2
           (uniform_bound_eight_to_238.restrict (by norm_num only) (by norm_num only)))
         le_rfl
 

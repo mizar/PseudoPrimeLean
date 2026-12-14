@@ -28,12 +28,12 @@ private theorem nonuniform_120_to_220 {P : ℕ → Prop} (hp : ∀ n, P n → ¬
 public theorem semi_bound_eight_to_220 : BoundOn SemiFactors (47 / 200) 8 220 := by
   exact
     (semi_bound_eight_to_120.weaken (by norm_num only)).join
-      (nonuniform_120_to_220 (fun _ ↦ SemiFactors.not_uniform)) le_rfl
+      (nonuniform_120_to_220 not_uniform_of_semiFactors) le_rfl
 
 /-- Under GRH, odd composites with a square factor satisfy coefficient 0.235 on [8, 220]. -/
 public theorem square_bound_eight_to_220 : BoundOn SquareFactor (47 / 200) 8 220 := by
   exact
     (square_bound_eight_to_120.weaken (by norm_num only)).join
-      (nonuniform_120_to_220 (fun _ ↦ SquareFactor.not_uniform)) le_rfl
+      (nonuniform_120_to_220 not_uniform_of_squareFactor) le_rfl
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

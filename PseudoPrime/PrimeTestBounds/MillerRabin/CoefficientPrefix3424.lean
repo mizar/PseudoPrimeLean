@@ -23,9 +23,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Keep the five factor-class certificates through this cutoff for
 interval composition at this coefficient. -/
-private theorem factor_bounds_to_342 : FactorBounds (6 / 25) 8 342 := by
+private theorem factor_bounds_to_342 : ByFactor (6 / 25) 8 342 := by
   exact
-    FactorBounds.mk semi_bound_eight_to_342 square_bound_eight_to_342 half_log_prefix_342.1
+    ByFactor.mk semi_bound_eight_to_342 square_bound_eight_to_342 half_log_prefix_342.1
       half_log_prefix_342.2 uniform_bound_eight_to_342
 
 /-- Under GRH, odd composites with log in [8, 342.4] have a prime
@@ -42,10 +42,10 @@ public theorem bound_eight_to_3424 : BoundOn (fun _ ↦ True) (6 / 25) 8 (1712 /
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
   exact
-    FactorBounds.all_types <|
+    ByFactor.all_types <|
       factor_bounds_to_342.join
-        (FactorBounds.mk (h.on_subclass fun _ ↦ SemiFactors.not_uniform)
-          (h.on_subclass fun _ ↦ SquareFactor.not_uniform) hh.1 hh.2 (uniform_bound_342_to_3424))
+        (ByFactor.mk (h.on_subclass not_uniform_of_semiFactors)
+          (h.on_subclass not_uniform_of_squareFactor) hh.1 hh.2 (uniform_bound_342_to_3424))
         le_rfl
 
 /-- Under GRH, the least prime rejecting an odd composite with log in
