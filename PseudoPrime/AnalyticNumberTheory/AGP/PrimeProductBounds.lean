@@ -20,43 +20,6 @@ Primorial, fixed-factor product, and explicit scale estimates.
 namespace PseudoPrime.AnalyticNumberTheory.AGP
 
 /--
-Inputs: the seed data and cutoff condition used by the original arithmetic
-completion interface.
-
-Claim: the tail product has the same modulus-four properties and size bounds
-as `seed_modulus_arithmetic_of_N_le_x`.
-
-Content: the cutoff is at most `x`, so the supplied condition `N ≤ cutoff`
-implies the bound `N ≤ x` required by the generalized result.
-
-Role: this preserves the existing interface for constructions that place the
-entire initial modulus below the Proposition 1.5 cutoff.
--/
-theorem seed_auxiliary_modulus_arithmetic_bounds {x N T k : ℕ} {S : Finset ℕ} {L : ℕ} (hx : 2 ≤ x)
-    (hNpos : 0 < N) (hNcut : N ≤ reliableProp15DivisorCutoff x) (hk : 0 < k) (hkpow : k ^ 5 ≤ x ^ 3)
-    (hScard : S.card = T + 1) (hTpower : (T + 1) ^ 4 ≤ x)
-    (hS :
-      ∀ p ∈ S, Nat.Prime p ∧ p ≤ x ∧ ∃ d, d ∣ N ∧ d ≤ reliableProp15DivisorCutoff x ∧ p = d * k + 1)
-    (hL : L = (S.filter (fun p => 60 * S.card < p)).prod id) (hLsq : Squarefree L)
-    (hLprimeFactors : L.primeFactors = S.filter (fun p => 60 * S.card < p))
-    (hLreciprocal : (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ))
-    (hLlambda : ArithmeticFunction.carmichael L ∣ k * N)
-    (hprimeCount : 2 * Nat.primeCounting (60 * S.card) ≤ S.card) :
-    Nat.Coprime L 4 ∧
-      L.primeFactors.card ^ 4 ≤ x ∧
-      (∀ r, r ∣ L → Nat.Prime r → r ≤ x) ∧
-      2 < L ∧
-      3 ≤ ArithmeticFunction.carmichael L ∧
-      ReliableProp15ModFourInput L x ∧
-      L ≤ x ^ (T + 1) ∧ ArithmeticFunction.carmichael L ≤ x ^ 2 := by
-  have hxone : 1 ≤ x := le_trans (by norm_num only : 1 ≤ 2) hx
-  have hNleX : N ≤ x := le_trans hNcut (reliableProp15DivisorCutoff_le_self hxone)
-  exact
-    seed_modulus_arithmetic_of_N_le_x hx hNpos hNleX hk hkpow hScard hTpower hS hL hLsq
-      hLprimeFactors hLreciprocal hLlambda hprimeCount
-
-open PseudoPrime.NumberTheory.PrimeProducts in
-/--
 Inputs: a natural cutoff `z`.
 
 Claim: the prime product `N_z` lies below the divisor cutoff for `N_z ^ 5`.
@@ -70,10 +33,12 @@ Role: this gives a canonical prime-supply parameter for the full-divisor
 initial-count bridge.
 -/
 theorem primeProductLE_le_divisorCutoff_fifth_power (z : ℕ) :
-    (primeSetLE z).prod id ≤ reliableProp15DivisorCutoff ((primeSetLE z).prod id ^ 5) := by
-  exact le_reliableProp15DivisorCutoff_fifth_power ((primeSetLE z).prod id) (primeProductLE_pos z)
+    (NumberTheory.PrimeProducts.primeSetLE z).prod id ≤
+      reliableProp15DivisorCutoff ((NumberTheory.PrimeProducts.primeSetLE z).prod id ^ 5) := by
+  exact
+    le_reliableProp15DivisorCutoff_fifth_power ((NumberTheory.PrimeProducts.primeSetLE z).prod id)
+      (NumberTheory.PrimeProducts.primeProductLE_pos z)
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Purpose: enumerate products of exactly `s` distinct primes at most `z`.
 
@@ -87,10 +52,8 @@ are at most `z ^ s`.
 Role: this is the fixed-prime-factor divisor family used in reliable §2.
 -/
 def fixedPrimeFactorProducts (z s : ℕ) : Finset ℕ :=
-  (primeSetLE z).powersetCard s |>.image (fun U ↦ U.prod id)
+  (NumberTheory.PrimeProducts.primeSetLE z).powersetCard s |>.image (fun U ↦ U.prod id)
 
-open PseudoPrime.NumberTheory.PrimeProducts in
-open PseudoPrime.NumberTheory in
 /--
 Inputs: a prime cutoff `z` and a factor count `s`.
 
@@ -98,23 +61,16 @@ Claim: `fixedPrimeFactorProducts z s` has exactly `choose (π(z), s)` elements.
 
 Content: distinct subsets give distinct products by unique factorization.
 
-Proof: use injectivity of finite products of distinct primes and the
-cardinality formula for `powersetCard`.
+Proof: specialize the prime-set product count and identify the size of the prime set.
 
 Role: this is the binomial divisor count in the first reliable §2 construction.
 -/
 theorem fixedPrimeFactorProducts_card (z s : ℕ) :
     (fixedPrimeFactorProducts z s).card = Nat.choose (Nat.primeCounting z) s := by
-  classical
-  rw [fixedPrimeFactorProducts, Finset.card_image_of_injOn]
-  · rw [Finset.card_powersetCard, primeSetLE_card]
-  · intro U hU V hV hUV
-    apply prime_finset_product_injective
-    · intro p hp
-      exact (Finset.mem_filter.mp ((Finset.mem_powersetCard.mp hU).1 hp)).2
-    · intro p hp
-      exact (Finset.mem_filter.mp ((Finset.mem_powersetCard.mp hV).1 hp)).2
-    · exact hUV
+  rw [← NumberTheory.PrimeProducts.primeSetLE_card]
+  exact
+    NumberTheory.PrimeProducts.fixedPrimeFactorProductsOf_card _ s
+      (fun _ hp => (Finset.mem_filter.mp hp).2)
 
 /--
 Inputs: a prime cutoff `z` and a factor count `s`.
@@ -137,7 +93,6 @@ theorem fixedPrimeFactorProducts_card_lower_bound (z s : ℕ) :
   rw [fixedPrimeFactorProducts_card]
   exact Nat.pow_le_choose (α := ℝ) s (Nat.primeCounting z)
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a seed-size lower bound `(T + 1) / 2 ≤ P.card` and a factor size
 `s` with `4 * s ≤ T + 1`.
@@ -153,14 +108,18 @@ stage's divisor count.
 theorem fixedPrimeProducts_card_lower_of_seed_count (P : Finset ℕ) (T s : ℕ)
     (hprime : ∀ p ∈ P, Nat.Prime p) (hFactorCount : (T + 1) / 2 ≤ P.card) (hs : 0 < s)
     (hscale : 4 * s ≤ T + 1) :
-    ((T : ℝ) / (4 * (s : ℝ))) ^ s ≤ ((fixedPrimeFactorProductsOf P s).card : ℝ) := by
+    ((T : ℝ) / (4 * (s : ℝ))) ^ s ≤
+      ((NumberTheory.PrimeProducts.fixedPrimeFactorProductsOf P s).card : ℝ) := by
   have hsmall : 2 * s ≤ P.card := by
-    clear * - hFactorCount hscale
-    omega
-  have hTtoP := fixedFactorRatio_le_of_seedFactorCount P T s hFactorCount hs hscale
-  exact le_trans hTtoP (fixedProducts_card_lower_two_mul P s hprime hs hsmall)
+    apply le_trans _ hFactorCount
+    rw [Nat.le_div_iff_mul_le (by decide : 0 < 2)]
+    exact (show 2 * s * 2 = 4 * s by ring).trans_le hscale
+  have hTtoP :=
+    NumberTheory.PrimeProducts.fixedFactorRatio_le_of_seedFactorCount P T s hFactorCount hs hscale
+  exact
+    le_trans hTtoP
+      (NumberTheory.PrimeProducts.fixedProducts_card_lower_two_mul P s hprime hs hsmall)
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a nonzero squarefree modulus `L`, a finite subset of its prime
 factors, and a bound for each selected prime.
@@ -178,7 +137,8 @@ modulus-four application of Proposition 1.5.
 -/
 theorem fixedProducts_subset_restrictedDivisors {L y s B : ℕ} {P : Finset ℕ} (hL : L ≠ 0)
     (hSquarefree : Squarefree L) (hP : P ⊆ L.primeFactors) (hPbound : ∀ p ∈ P, p ≤ B)
-    (hcut : B ^ s ≤ y) {d : ℕ} (hd : d ∈ fixedPrimeFactorProductsOf P s) :
+    (hcut : B ^ s ≤ y) {d : ℕ}
+    (hd : d ∈ NumberTheory.PrimeProducts.fixedPrimeFactorProductsOf P s) :
     d ∈ restrictedDivisors L y := by
   classical
   obtain ⟨U, hU, rfl⟩ := Finset.mem_image.mp hd
@@ -199,7 +159,6 @@ theorem fixedProducts_subset_restrictedDivisors {L y s B : ℕ} {P : Finset ℕ}
       _ = B ^ s := by rw [hU'.2]
       _ ≤ y := hcut
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a nonzero squarefree modulus, a finite subset of its prime factors,
 and a common bound for the selected primes.
@@ -217,14 +176,16 @@ theorem restrictedDivisors_ge_subset_products {L y s B : ℕ} {P : Finset ℕ} (
     (hSquarefree : Squarefree L) (hP : P ⊆ L.primeFactors) (hPprime : ∀ p ∈ P, Nat.Prime p)
     (hPbound : ∀ p ∈ P, p ≤ B) (hcut : B ^ s ≤ y) :
     (((P.card + 1 - s : ℕ) : ℝ) ^ s) / (s.factorial : ℝ) ≤ ((restrictedDivisors L y).card : ℝ) := by
-  have hcard : (fixedPrimeFactorProductsOf P s).card ≤ (restrictedDivisors L y).card := by
+  have hcard :
+    (NumberTheory.PrimeProducts.fixedPrimeFactorProductsOf P s).card ≤
+      (restrictedDivisors L y).card := by
     apply Finset.card_le_card
     intro d hd
     exact fixedProducts_subset_restrictedDivisors hL hSquarefree hP hPbound hcut hd
   have hlower :
     (((P.card + 1 - s : ℕ) : ℝ) ^ s) / (s.factorial : ℝ) ≤
-      ((fixedPrimeFactorProductsOf P s).card : ℝ) :=
-    fixedPrimeFactorProductsOf_card_lower_bound P s hPprime
+      ((NumberTheory.PrimeProducts.fixedPrimeFactorProductsOf P s).card : ℝ) :=
+    NumberTheory.PrimeProducts.fixedPrimeFactorProductsOf_card_lower_bound P s hPprime
   exact le_trans hlower (Nat.cast_le.mpr hcard)
 
 /--
@@ -281,7 +242,6 @@ theorem fixedPrimeFactorProducts_le_primePower {z s d : ℕ} (hd : d ∈ fixedPr
       exact Nat.lt_succ_iff.mp (Finset.mem_range.mp hpRange)
     _ = z ^ s := by rw [hU'.2]
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a cutoff `z`, a factor count `s`, and a divisor cutoff containing the
 primorial `∏_{p ≤ z} p`.
@@ -298,21 +258,20 @@ then use divisibility of products over subsets.
 Role: this embeds the binomial family into the divisor count of Proposition 1.5.
 -/
 theorem fixedProducts_subset_primorial_divisors {z s x : ℕ}
-    (hcut : (primeSetLE z).prod id ≤ reliableProp15DivisorCutoff x) :
+    (hcut : (NumberTheory.PrimeProducts.primeSetLE z).prod id ≤ reliableProp15DivisorCutoff x) :
     fixedPrimeFactorProducts z s ⊆
-      restrictedDivisors ((primeSetLE z).prod id) (reliableProp15DivisorCutoff x) := by
+      restrictedDivisors ((NumberTheory.PrimeProducts.primeSetLE z).prod id)
+        (reliableProp15DivisorCutoff x) := by
   classical
   intro d hd
   obtain ⟨U, hU, rfl⟩ := Finset.mem_image.mp hd
   have hU' := Finset.mem_powersetCard.mp hU
-  have hdiv : U.prod id ∣ (primeSetLE z).prod id :=
-    Finset.prod_dvd_prod_of_subset U (primeSetLE z) id hU'.1
-  have hNpos : 0 < (primeSetLE z).prod id := primeProductLE_pos z
-  have hprodle : U.prod id ≤ (primeSetLE z).prod id := Nat.le_of_dvd hNpos hdiv
-  exact
-    (mem_restrictedDivisors (Nat.ne_of_gt (primeProductLE_pos z))).mpr ⟨hdiv, le_trans hprodle hcut⟩
+  have hdiv : U.prod id ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id :=
+    Finset.prod_dvd_prod_of_subset U (NumberTheory.PrimeProducts.primeSetLE z) id hU'.1
+  have hNpos : 0 < (NumberTheory.PrimeProducts.primeSetLE z).prod id :=
+    NumberTheory.PrimeProducts.primeProductLE_pos z
+  exact (mem_restrictedDivisors hNpos.ne').mpr ⟨hdiv, (Nat.le_of_dvd hNpos hdiv).trans hcut⟩
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a prime cutoff `z`, a factor count `s`, and a Proposition 1.5 cutoff
 that contains the primorial.
@@ -330,20 +289,13 @@ Role: this is the discrete fixed-factor-count input needed for the original
 reliable §2 parameter choice.
 -/
 theorem choose_le_restricted_card_of_prime_products {z s x : ℕ}
-    (hcut : (primeSetLE z).prod id ≤ reliableProp15DivisorCutoff x) :
+    (hcut : (NumberTheory.PrimeProducts.primeSetLE z).prod id ≤ reliableProp15DivisorCutoff x) :
     Nat.choose (Nat.primeCounting z) s ≤
-      (restrictedDivisors ((primeSetLE z).prod id) (reliableProp15DivisorCutoff x)).card := by
-  have hsubset :
-    fixedPrimeFactorProducts z s ⊆
-      restrictedDivisors ((primeSetLE z).prod id) (reliableProp15DivisorCutoff x) :=
-    fixedProducts_subset_primorial_divisors hcut
-  calc
-    Nat.choose (Nat.primeCounting z) s = (fixedPrimeFactorProducts z s).card :=
-      (fixedPrimeFactorProducts_card z s).symm
-    _ ≤ (restrictedDivisors ((primeSetLE z).prod id) (reliableProp15DivisorCutoff x)).card :=
-      Finset.card_le_card hsubset
+      (restrictedDivisors ((NumberTheory.PrimeProducts.primeSetLE z).prod id)
+          (reliableProp15DivisorCutoff x)).card := by
+  rw [← fixedPrimeFactorProducts_card]
+  exact Finset.card_le_card (fixedProducts_subset_primorial_divisors hcut)
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a natural cutoff `z`.
 
@@ -359,15 +311,16 @@ Role: this sharper product estimate is the direct size input for choosing the
 initial modulus below the divisor cutoff.
 -/
 theorem primeProductLE_bound_by_count (z : ℕ) :
-    (primeSetLE z).prod id ≤ z ^ Nat.primeCounting z := by
+    (NumberTheory.PrimeProducts.primeSetLE z).prod id ≤ z ^ Nat.primeCounting z := by
   calc
-    (primeSetLE z).prod id ≤ z ^ (primeSetLE z).card := by
+    (NumberTheory.PrimeProducts.primeSetLE z).prod id ≤
+        z ^ (NumberTheory.PrimeProducts.primeSetLE z).card :=
+      by
       apply Finset.prod_le_pow_card
       intro p hp
       exact Nat.le_of_lt_succ (Finset.mem_range.mp (Finset.mem_filter.mp hp).1)
-    _ = z ^ Nat.primeCounting z := by rw [primeSetLE_card]
+    _ = z ^ Nat.primeCounting z := by rw [NumberTheory.PrimeProducts.primeSetLE_card]
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a positive natural cutoff `z`.
 
@@ -381,19 +334,12 @@ then compare cardinalities and exponents.
 Role: this coarse estimate supplies an elementary size bound for the initial
 auxiliary modulus.
 -/
-theorem primeProductLE_bound {z : ℕ} (hz : 0 < z) : (primeSetLE z).prod id ≤ z ^ (z + 1) := by
-  calc
-    (primeSetLE z).prod id ≤ z ^ (primeSetLE z).card := by
-      apply Finset.prod_le_pow_card
-      intro p hp
-      exact Nat.le_of_lt_succ (Finset.mem_range.mp (Finset.mem_filter.mp hp).1)
-    _ ≤ z ^ (z + 1) :=
-      Nat.pow_le_pow_right hz
-        (calc
-          (primeSetLE z).card ≤ (Finset.range (z + 1)).card := Finset.card_filter_le _ _
-          _ = z + 1 := Finset.card_range (z + 1))
+theorem primeProductLE_bound {z : ℕ} (hz : 0 < z) :
+    (NumberTheory.PrimeProducts.primeSetLE z).prod id ≤ z ^ (z + 1) := by
+  refine (primeProductLE_bound_by_count z).trans (Nat.pow_le_pow_right hz ?_)
+  rw [← NumberTheory.PrimeProducts.primeSetLE_card]
+  exact (Finset.card_filter_le _ _).trans_eq (Finset.card_range (z + 1))
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a cutoff `z` with `2 ≤ z`.
 
@@ -411,20 +357,15 @@ Role: this bounds the denominator in the initial divisor-count coefficient
 when the prime-supply parameter is the fifth power of the initial modulus.
 -/
 theorem log_primeProductLE_fifth_power_le {z : ℕ} (hz : 2 ≤ z) :
-    Real.log ((((primeSetLE z).prod id : ℕ) ^ 5 : ℕ) : ℝ) ≤
+    Real.log ((((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5 : ℕ) : ℝ) ≤
       5 * ((z + 1 : ℕ) : ℝ) * Real.log (z : ℝ) := by
-  have hprod := primeProductLE_bound (Nat.lt_of_lt_of_le Nat.zero_lt_two hz)
-  have hprodR : (((primeSetLE z).prod id : ℕ) : ℝ) ≤ ((z ^ (z + 1) : ℕ) : ℝ) := by
-    exact_mod_cast hprod
-  have hlogR : Real.log (((primeSetLE z).prod id : ℕ) : ℝ) ≤ Real.log ((z ^ (z + 1) : ℕ) : ℝ) :=
-    Real.log_le_log (by exact_mod_cast primeProductLE_pos z) hprodR
-  have hlog :
-    Real.log (((primeSetLE z).prod id : ℕ) : ℝ) ≤ ((z + 1 : ℕ) : ℝ) * Real.log (z : ℝ) := by
-    rw [Nat.cast_pow, Real.log_pow] at hlogR
-    exact hlogR
-  rw [Nat.cast_pow, Real.log_pow]
-  have hlog5 := mul_le_mul_of_nonneg_left hlog (by norm_num only : (0 : ℝ) ≤ 5)
-  linear_combination hlog5
+  have hlog :=
+    Real.log_le_log
+      (Nat.cast_pos.mpr (NumberTheory.PrimeProducts.primeProductLE_pos z) : (0 : ℝ) < _)
+      (Nat.cast_le.mpr (primeProductLE_bound (Nat.zero_lt_two.trans_le hz)))
+  rw [Nat.cast_pow, Real.log_pow] at hlog
+  rw [Nat.cast_pow, Real.log_pow, Nat.cast_ofNat, mul_assoc]
+  exact mul_le_mul_of_nonneg_left hlog (by norm_num only)
 
 /--
 Inputs: a natural number `m` with `10 ≤ m`.
@@ -483,11 +424,8 @@ theorem primeCounting_two_pow_lower {m : ℕ} (hm : 10 ≤ m) : 3 * m ≤ Nat.pr
     rw [Nat.cast_pow, Real.log_pow, Nat.cast_ofNat]
   have hlogplus : Real.log (((2 ^ m + 1 : ℕ) : ℝ)) ≤ (m + 1) * Real.log (2 : ℝ) := by
     have harg : (2 ^ m + 1 : ℕ) ≤ 2 ^ (m + 1) := by
-      have hnat : 2 ^ m + 1 ≤ 2 ^ m + 2 ^ m := by
-        have h1 : 1 ≤ 2 ^ m := by omega
-        omega
-      rw [pow_succ]
-      nlinarith only [hnat]
+      rw [pow_succ, mul_two]
+      exact Nat.add_le_add_left (Nat.one_le_pow _ _ Nat.zero_lt_two) _
     have hpos : (0 : ℝ) < ((2 ^ m + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.zero_lt_succ (2 ^ m)
     have hlogarg : Real.log (((2 ^ m + 1 : ℕ) : ℝ)) ≤ Real.log ((2 ^ (m + 1) : ℕ) : ℝ) :=
       Real.log_le_log hpos (by exact_mod_cast harg)
@@ -501,7 +439,7 @@ theorem primeCounting_two_pow_lower {m : ℕ} (hm : 10 ≤ m) : 3 * m ≤ Nat.pr
       ((2 ^ m : ℕ) : ℝ) * Real.log 2 - Real.log ((2 ^ m + 1 : ℕ) : ℝ) := by
     nlinarith only [hmul, hlogplus]
   have hden : 0 < (m : ℝ) * Real.log 2 := by
-    exact mul_pos (by exact_mod_cast (by omega : 0 < m)) hlog2
+    exact mul_pos (Nat.cast_pos.mpr ((by decide : 0 < 10).trans_le hm)) hlog2
   have hpiReal : (3 * (m : ℝ)) ≤ (Nat.primeCounting (2 ^ m) : ℝ) := by
     rw [hlogpow] at hpi
     have hquot :
@@ -528,41 +466,16 @@ Role: this supplies the growth parameter for the initial divisor count.
 -/
 theorem exists_polynomial_threshold {c₀ : ℝ} (hc₀ : 0 < c₀) (T : ℝ) (x₀ : ℕ) :
     ∃ m : ℕ, 10 ≤ m ∧ x₀ ≤ m ∧ T < c₀ * (m : ℝ) ^ 4 / (10 * Real.log 2) := by
-  have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
-  let R : ℝ := max 10 (max (x₀ : ℝ) (10 * T * Real.log 2 / c₀))
-  obtain ⟨m, hm⟩ := exists_nat_gt (R + 1)
-  have hmR : R + 1 < (m : ℝ) := by exact_mod_cast hm
-  have hm10 : 10 ≤ m := by
-    have hR : 10 ≤ R := le_max_left 10 _
-    exact_mod_cast (le_of_lt (by linarith only [hmR, hR] : (10 : ℝ) < (m : ℝ)))
-  have hmX : x₀ ≤ m := by
-    have hRx : (x₀ : ℝ) ≤ R := le_trans (le_max_left _ _) (le_max_right 10 _)
-    exact_mod_cast (le_of_lt (by linarith only [hmR, hRx] : (x₀ : ℝ) < (m : ℝ)))
-  have hmR' : 10 * T * Real.log 2 / c₀ < (m : ℝ) := by
-    have hR' : 10 * T * Real.log 2 / c₀ ≤ R :=
-      le_trans (le_max_right (x₀ : ℝ) _) (le_max_right (10 : ℝ) _)
-    linarith only [hmR, hR']
-  have hmreal : (10 : ℝ) ≤ m := by exact_mod_cast hm10
-  have hmle2 : (m : ℝ) ≤ (m : ℝ) ^ 2 := by nlinarith only [hmreal]
-  have h1le2 : (1 : ℝ) ≤ (m : ℝ) ^ 2 := by nlinarith only [hmreal]
-  have hm2le4 : (m : ℝ) ^ 2 ≤ (m : ℝ) ^ 4 := by
-    calc
-      (m : ℝ) ^ 2 = 1 * (m : ℝ) ^ 2 := by ring
-      _ ≤ (m : ℝ) ^ 2 * (m : ℝ) ^ 2 := mul_le_mul_of_nonneg_right h1le2 (sq_nonneg (m : ℝ))
-      _ = (m : ℝ) ^ 4 := by ring
-  have hmpow : (m : ℝ) ≤ (m : ℝ) ^ 4 := le_trans hmle2 hm2le4
-  have hlin : 10 * T * Real.log 2 < c₀ * (m : ℝ) := by
-    have h := (div_lt_iff₀ hc₀).1 hmR'
-    simpa only [mul_comm] using h
-  have hpow : 10 * T * Real.log 2 < c₀ * (m : ℝ) ^ 4 := by
-    calc
-      10 * T * Real.log 2 < c₀ * (m : ℝ) := hlin
-      _ ≤ c₀ * (m : ℝ) ^ 4 := mul_le_mul_of_nonneg_left hmpow (le_of_lt hc₀)
-  refine ⟨m, hm10, hmX, ?_⟩
-  apply (lt_div_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 10) hlog2)).2
-  nlinarith only [hpow]
+  have hlog : 0 < 10 * Real.log 2 := mul_pos (by norm_num only) (Real.log_pos (by norm_num only))
+  obtain ⟨m, hm⟩ := exists_nat_gt (max ((max 10 x₀ : ℕ) : ℝ) (T * (10 * Real.log 2) / c₀))
+  have hmin : max 10 x₀ ≤ m := Nat.cast_le.mp (le_of_lt (lt_of_le_of_lt (le_max_left _ _) hm))
+  refine ⟨m, (le_max_left _ _).trans hmin, (le_max_right _ _).trans hmin, (lt_div_iff₀ hlog).2 ?_⟩
+  have h := (div_lt_iff₀' hc₀).mp (lt_of_le_of_lt (le_max_right _ _) hm)
+  exact
+    h.trans_le
+      (mul_le_mul_of_nonneg_left (by exact_mod_cast (Nat.le_self_pow (by decide : (4 : ℕ) ≠ 0) m))
+        hc₀.le)
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a natural cutoff `z`.
 
@@ -577,16 +490,151 @@ Role: this shows that the initial modulus grows beyond any prescribed lower
 cutoff as `z` increases.
 -/
 theorem primeProductLE_ge_two_pow_primeCounting (z : ℕ) :
-    2 ^ Nat.primeCounting z ≤ (primeSetLE z).prod id := by
+    2 ^ Nat.primeCounting z ≤ (NumberTheory.PrimeProducts.primeSetLE z).prod id := by
   have hprod :=
-    Finset.prod_le_prod (s := primeSetLE z) (f := fun _ : ℕ => 2) (g := id)
+    Finset.prod_le_prod (s := NumberTheory.PrimeProducts.primeSetLE z) (f := fun _ : ℕ => 2) (g :=
+      id)
       (by
         intro p hp
         exact (Finset.mem_filter.mp hp).2.two_le)
-  rw [Finset.prod_const, primeSetLE_card] at hprod
+  rw [Finset.prod_const, NumberTheory.PrimeProducts.primeSetLE_card] at hprod
   exact hprod
 
-open PseudoPrime.NumberTheory.PrimeProducts in
+/--
+Inputs: a primorial cutoff `z ≥ 2` and a natural exponent `J`.
+
+Claim: the logarithm of the `J`th power of the fifth power of the primorial up to `z` is
+at most `5 J (z + 1) log z`.
+
+Proof: multiply the existing fifth-power primorial logarithm bound by the nonnegative
+coefficient `J`, then rewrite the logarithm of a natural power.
+
+Role: provides the logarithmic estimate for the full-divisor seed modulus `q = N^(5J)`.
+-/
+theorem log_primorial_fifth_power_pow_le {z J : ℕ} (hz : 2 ≤ z) :
+    Real.log (((((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) ^ J : ℕ) : ℝ) ≤
+      5 * (J : ℝ) * ((z + 1 : ℕ) : ℝ) * Real.log (z : ℝ) := by
+  rw [Nat.cast_pow, Real.log_pow]
+  refine
+    (mul_le_mul_of_nonneg_left (log_primeProductLE_fifth_power_le hz) (Nat.cast_nonneg J)).trans_eq
+      ?_
+  ring
+
+/--
+Inputs: a seed exponent `u ≥ 1` and a natural power `J`.
+
+Claim: for the primorial cutoff `z = 2 ^ u`, the logarithm of its fifth-power `J`th power
+is at most `10 J 2 ^ u u log 2`.
+
+Proof: apply the general primorial estimate, use `2 ^ u + 1 ≤ 2 * 2 ^ u`, and evaluate
+`log (2 ^ u)`.
+
+Role: gives the explicit logarithmic upper bound for the seed modulus in the P2 comparison.
+-/
+theorem log_primorial_fifth_power_pow_two_le {u J : ℕ} (hu : 1 ≤ u) :
+    Real.log (((((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J : ℕ) : ℝ) ≤
+      10 * (J : ℝ) * ((2 ^ u : ℕ) : ℝ) * (u : ℝ) * Real.log (2 : ℝ) := by
+  have hz : 2 ≤ 2 ^ u := Nat.le_self_pow (Nat.ne_of_gt hu) 2
+  have hs : 2 ^ u + 1 ≤ 2 * 2 ^ u := by
+    rw [two_mul]
+    exact Nat.add_le_add_left (Nat.one_le_pow _ _ Nat.zero_lt_two) _
+  have hlog : 0 < Real.log ((2 ^ u : ℕ) : ℝ) :=
+    Real.log_pos (by exact_mod_cast (show 1 < 2 ^ u from hz))
+  refine (log_primorial_fifth_power_pow_le (J := J) hz).trans ?_
+  have hle :=
+    mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hs)
+      (show (0 : ℝ) ≤ 5 * J from mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+  refine (mul_le_mul_of_nonneg_right hle hlog.le).trans_eq ?_
+  rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Real.log_pow]
+  ring
+
+/-- For `m ≥ 10`, the number of squarefree divisor choices at `2 ^ m` dominates
+the cube of the cutoff by the explicit prime count. -/
+theorem cube_le_dyadic_divisor_count {m : ℕ} (hm : 10 ≤ m) :
+    (2 ^ m) ^ 3 ≤ 2 ^ Nat.primeCounting (2 ^ m) := by
+  rw [← pow_mul, Nat.mul_comm m]
+  exact Nat.pow_le_pow_right Nat.zero_lt_two (primeCounting_two_pow_lower hm)
+
+/-- At a dyadic cutoff of exponent at least ten the primorial is at least the
+cube of the cutoff. Each prime contributes a factor of at least two. -/
+theorem cube_le_dyadic_primorial {m z : ℕ} (hm : 10 ≤ m) (hz : z = 2 ^ m) :
+    z ^ 3 ≤ (NumberTheory.PrimeProducts.primeSetLE z).prod id := by
+  subst z
+  exact (cube_le_dyadic_divisor_count hm).trans (primeProductLE_ge_two_pow_primeCounting _)
+
+/-- A positive logarithm bounded by `D * z` and at least `z ^ 3` choices give
+a count of at least `c * z ^ 2 / D`. Cancel the common positive cutoff. -/
+private theorem cubic_count_ratio {c z L D B : ℝ} (hc : 0 < c) (hz : 0 < z) (hl : 0 < L)
+    (hu : L ≤ D * z) (hb : z ^ 3 ≤ B) : c * z ^ 2 / D ≤ c / L * B := by
+  have h := div_le_div_of_nonneg_left hc.le hl hu
+  refine le_trans ?_ (mul_le_mul h hb (pow_nonneg hz.le 3) (div_pos hc hl).le)
+  rw [div_mul_eq_mul_div, pow_succ z 2, ← mul_assoc, mul_div_mul_right _ _ hz.ne']
+
+/-- For `m ≥ 10`, positive `c₀` and positive `J`, the modulus-one coefficient
+at the primorial raised to `5J`, multiplied by the full divisor count, is at
+least `c₀ * 2^(2m) / (10 J m log 2)`. The logarithm costs one power of the
+cutoff while the divisor count supplies three. Used for both P2 seed estimates. -/
+theorem primeProductLE_count_lower_of_two_pow {c₀ : ℝ} (hc₀ : 0 < c₀) {m J : ℕ} (hm : 10 ≤ m)
+    (hJ : 0 < J) :
+    c₀ * ((2 ^ m : ℕ) : ℝ) ^ 2 / (10 * (J : ℝ) * (m : ℝ) * Real.log 2) ≤
+      reliableProp15Coefficient c₀ 1
+          ((((NumberTheory.PrimeProducts.primeSetLE (2 ^ m)).prod id : ℕ) ^ 5) ^ J) *
+        ((2 ^ Nat.primeCounting (2 ^ m) : ℕ) : ℝ) := by
+  let z := 2 ^ m
+  let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+  have hmpos := (by decide : 0 < 10).trans_le hm
+  have hz : 1 < z := Nat.one_lt_pow hmpos.ne' Nat.one_lt_two
+  have hN : 1 < N :=
+    hz.trans_le
+      ((Nat.le_self_pow (by decide : (3 : ℕ) ≠ 0) z).trans (cube_le_dyadic_primorial hm rfl))
+  have hx := Nat.one_lt_pow hJ.ne' (Nat.one_lt_pow (by decide : (5 : ℕ) ≠ 0) hN)
+  simp only [reliableProp15Coefficient, Nat.totient_one, Nat.cast_one, one_mul]
+  refine
+    cubic_count_ratio hc₀ (Nat.cast_pos.mpr (Nat.zero_lt_of_lt hz))
+      (Real.log_pos (by exact_mod_cast hx)) ?_ (by exact_mod_cast cube_le_dyadic_divisor_count hm)
+  exact (log_primorial_fifth_power_pow_two_le (J := J) hmpos).trans_eq (by ring)
+
+/-- The floor used in seed selection is strictly below the full divisor count
+estimate. Its argument is positive and half the lower bound at exponent `J`. -/
+theorem primorial_floor_lt_count {c₀ : ℝ} (hc₀ : 0 < c₀) {m J : ℕ} (hm : 10 ≤ m) (hJ : 0 < J) :
+    (⌊c₀ * (2 ^ m : ℝ) ^ 2 / (20 * (J : ℝ) * (m : ℝ) * Real.log 2)⌋₊ : ℝ) <
+      reliableProp15Coefficient c₀ 1
+          (((NumberTheory.PrimeProducts.primeSetLE (2 ^ m)).prod id ^ 5) ^ J) *
+        ((2 ^ Nat.primeCounting (2 ^ m) : ℕ) : ℝ) := by
+  have hmpos := (by decide : 0 < 10).trans_le hm
+  have hden : 0 < 10 * (J : ℝ) * (m : ℝ) * Real.log 2 :=
+    mul_pos (mul_pos (mul_pos (by norm_num only) (Nat.cast_pos.mpr hJ)) (Nat.cast_pos.mpr hmpos))
+      (Real.log_pos one_lt_two)
+  have hn := mul_pos hc₀ (sq_pos_of_pos (pow_pos (by norm_num only : (0 : ℝ) < 2) m))
+  have hd : 10 * (J : ℝ) * (m : ℝ) * Real.log 2 < 20 * (J : ℝ) * (m : ℝ) * Real.log 2 := by
+    linarith only [hden]
+  have h := primeProductLE_count_lower_of_two_pow hc₀ hm hJ
+  rw [Nat.cast_pow, Nat.cast_ofNat] at h
+  exact
+    (Nat.floor_le (div_pos hn (hden.trans hd)).le).trans_lt
+      ((div_lt_div_of_pos_left hn hden hd).trans_le h)
+
+/-- For a dyadic cutoff with exponent at least ten, the polynomial growth
+threshold fits below the divisor count estimate at power one. -/
+private theorem polynomial_le_dyadic_count {c₀ : ℝ} (hc₀ : 0 < c₀) {m : ℕ} (hm : 10 ≤ m) :
+    c₀ * (m : ℝ) ^ 4 / (10 * Real.log 2) ≤
+      reliableProp15Coefficient c₀ 1 ((NumberTheory.PrimeProducts.primeSetLE (2 ^ m)).prod id ^ 5) *
+        ((2 ^ Nat.primeCounting (2 ^ m) : ℕ) : ℝ) := by
+  have hmpos := (by decide : 0 < 10).trans_le hm
+  have hc := primeProductLE_count_lower_of_two_pow hc₀ hm (Nat.zero_lt_one)
+  rw [Nat.cast_one, mul_one, pow_one] at hc
+  have hpow : (m : ℝ) ^ 5 ≤ ((2 ^ m : ℕ) : ℝ) ^ 2 := by
+    have h :=
+      (Nat.pow_le_pow_right hmpos (by decide : 5 ≤ 3 * 2)).trans
+        ((pow_mul m 3 2).trans_le (Nat.pow_le_pow_left (powTwo_ge_cube hm) 2))
+    exact_mod_cast h
+  refine le_trans ?_ hc
+  rw [mul_right_comm (10 : ℝ) (m : ℝ), div_mul_eq_div_div _ _ (m : ℝ),
+    le_div_iff₀ (Nat.cast_pos.mpr hmpos), div_mul_eq_mul_div, mul_assoc, ← pow_succ]
+  exact
+    div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hpow hc₀.le)
+      (mul_nonneg (by norm_num only) (Real.log_nonneg one_le_two))
+
 /--
 Inputs: a positive initial-count coefficient and a natural threshold.
 
@@ -605,452 +653,44 @@ simultaneously attainable, assuming the uniform Proposition 1.5 count.
 theorem exists_primeProductLE_initial_count {c₀ : ℝ} (hc₀ : 0 < c₀) (T x₀ : ℕ) :
     ∃ z : ℕ,
       2 ≤ z ∧
-        x₀ ≤ ((primeSetLE z).prod id : ℕ) ^ 5 ∧
+        x₀ ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5 ∧
         (T : ℝ) <
-          reliableProp15Coefficient c₀ 1 (((primeSetLE z).prod id : ℕ) ^ 5) *
+          reliableProp15Coefficient c₀ 1
+              (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) *
             ((2 ^ Nat.primeCounting z : ℕ) : ℝ) := by
-  obtain ⟨m, hm, hmx₀, hpoly⟩ := exists_polynomial_threshold hc₀ (T : ℝ) x₀
-  let z : ℕ := 2 ^ m
-  let N : ℕ := (primeSetLE z).prod id
-  let x : ℕ := N ^ 5
-  have hz : 2 ≤ z := by
-    dsimp [z]
-    calc
-      2 = 2 ^ 1 := by norm_num only
-      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by omega) (by omega)
-  have hNpos : 0 < N := by
-    dsimp [N]
-    exact primeProductLE_pos z
-  have hdata := primeProductLE_data z
-  have htwo : 2 ∈ primeSetLE z := by
-    unfold primeSetLE
-    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), Nat.prime_two⟩
-  have htwoN : 2 ∈ N.primeFactors := by
-    change 2 ∈ ((primeSetLE z).prod id).primeFactors
-    rw [hdata.2]
-    exact htwo
-  have hNdiv : 2 ∣ N := Nat.dvd_of_mem_primeFactors htwoN
-  have hNge : 2 ≤ N := Nat.le_of_dvd hNpos hNdiv
-  have hNpow : N ≤ x := by
-    dsimp [x]
-    exact Nat.le_self_pow (by norm_num only : 5 ≠ 0) N
-  have hpi := primeCounting_two_pow_lower hm
-  have hmle3 : m ≤ m ^ 3 := by
-    have hm1 : 1 ≤ m := by omega
-    calc
-      m = m * 1 := by omega
-      _ ≤ m * m := Nat.mul_le_mul_left m hm1
-      _ = m ^ 2 := by ring
-      _ ≤ m ^ 2 * m := by simpa only [Nat.mul_one] using Nat.mul_le_mul_left (m ^ 2) hm1
-      _ = m ^ 3 := by ring
-  have hcube := powTwo_ge_cube hm
-  have hmleZ : m ≤ z := by
-    dsimp [z]
-    exact le_trans hmle3 hcube
-  have hpiLower : m ≤ Nat.primeCounting z := by
-    dsimp [z]
-    exact le_trans (by omega : m ≤ 3 * m) hpi
-  have hpowLower : 2 ^ m ≤ 2 ^ Nat.primeCounting z := Nat.pow_le_pow_right (by omega) hpiLower
-  have hNlower : 2 ^ Nat.primeCounting z ≤ N := by
-    dsimp [N]
-    exact primeProductLE_ge_two_pow_primeCounting z
-  have hx₀ : x₀ ≤ x := by
-    calc
-      x₀ ≤ m := hmx₀
-      _ ≤ z := hmleZ
-      _ ≤ N := le_trans hpowLower hNlower
-      _ ≤ x := hNpow
-  have hxlarge : 1 < x := lt_of_lt_of_le (by omega : 1 < N) hNpow
-  have hlogxpos : 0 < Real.log (x : ℝ) := Real.log_pos (by exact_mod_cast hxlarge)
-  have hlogx := log_primeProductLE_fifth_power_le hz
-  have hlogz : Real.log (z : ℝ) = (m : ℝ) * Real.log 2 := by
-    dsimp [z]
-    rw [Nat.cast_pow, Real.log_pow, Nat.cast_ofNat]
-  have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
-  let D : ℝ := 5 * ((z + 1 : ℕ) : ℝ) * (m : ℝ) * Real.log 2
-  have hDpos : 0 < D := by
-    dsimp [D]
-    exact
-      mul_pos
-        (mul_pos
-          (mul_pos (by norm_num only : (0 : ℝ) < 5) (by exact_mod_cast (by omega : 0 < z + 1)))
-          (by exact_mod_cast (by omega : 0 < m)))
-        hlog2
-  have hlogxD : Real.log (x : ℝ) ≤ D := by
-    have hlogx' : Real.log (x : ℝ) ≤ 5 * ((z + 1 : ℕ) : ℝ) * ((m : ℝ) * Real.log 2) := by
-      simpa only [N, x, hlogz] using hlogx
-    dsimp [D]
-    nlinarith only [hlogx']
-  have hcoefeq : reliableProp15Coefficient c₀ 1 x = c₀ / Real.log (x : ℝ) := by
-    simp only [reliableProp15Coefficient, Nat.totient_one, Nat.cast_one, one_mul]
-  have hcoeflow : c₀ / D ≤ reliableProp15Coefficient c₀ 1 x := by
-    rw [hcoefeq]
-    apply (div_le_div_iff₀ hDpos hlogxpos).2
-    have hmul := mul_le_mul_of_nonneg_left hlogxD (le_of_lt hc₀)
-    nlinarith only [hmul]
-  have hpowNat : 2 ^ (3 * m) ≤ 2 ^ Nat.primeCounting z :=
-    Nat.pow_le_pow_right (by omega)
-      (by
-        dsimp [z]; exact hpi)
-  have hpowR : ((2 ^ (3 * m) : ℕ) : ℝ) ≤ ((2 ^ Nat.primeCounting z : ℕ) : ℝ) := by
-    exact_mod_cast hpowNat
-  have hcoefpos : 0 < reliableProp15Coefficient c₀ 1 x := by
-    rw [hcoefeq]
-    exact div_pos hc₀ hlogxpos
-  have hscaled :
-    c₀ / D * ((2 ^ (3 * m) : ℕ) : ℝ) ≤
-      reliableProp15Coefficient c₀ 1 x * ((2 ^ Nat.primeCounting z : ℕ) : ℝ) := by
-    calc
-      c₀ / D * ((2 ^ (3 * m) : ℕ) : ℝ) ≤
-          reliableProp15Coefficient c₀ 1 x * ((2 ^ (3 * m) : ℕ) : ℝ) :=
-        mul_le_mul_of_nonneg_right hcoeflow (by exact_mod_cast Nat.zero_le _)
-      _ ≤ reliableProp15Coefficient c₀ 1 x * ((2 ^ Nat.primeCounting z : ℕ) : ℝ) :=
-        mul_le_mul_of_nonneg_left hpowR (le_of_lt hcoefpos)
-  have hmle3 : m ≤ m ^ 3 := by
-    have hm1 : 1 ≤ m := by omega
-    calc
-      m = m * 1 := by omega
-      _ ≤ m * m := Nat.mul_le_mul_left m hm1
-      _ = m ^ 2 := by ring
-      _ ≤ m ^ 2 * m := by simpa only [Nat.mul_one] using Nat.mul_le_mul_left (m ^ 2) hm1
-      _ = m ^ 3 := by ring
-  have hm2le3 : m ^ 2 ≤ m ^ 3 := by
-    have hm1 : 1 ≤ m := by omega
-    calc
-      m ^ 2 = m ^ 2 * 1 := by omega
-      _ ≤ m ^ 2 * m := by simpa only [Nat.mul_one] using Nat.mul_le_mul_left (m ^ 2) hm1
-      _ = m ^ 3 := by ring
-  have hmpow5 : m ^ 5 ≤ z ^ 2 := by
-    calc
-      m ^ 5 = m ^ 2 * m ^ 3 := by ring
-      _ ≤ m ^ 3 * m ^ 3 := Nat.mul_le_mul_right (m ^ 3) hm2le3
-      _ ≤ z * z := Nat.mul_le_mul hcube hcube
-      _ = z ^ 2 := by ring
-  have hprod : z * m ^ 5 ≤ z ^ 3 := by
-    calc
-      z * m ^ 5 ≤ z * z ^ 2 := Nat.mul_le_mul_left z hmpow5
-      _ = z ^ 3 := by ring
-  have hpow3 : 2 ^ (3 * m) = z ^ 3 := by
-    dsimp [z]
-    rw [Nat.mul_comm 3 m, pow_mul]
-  have hprodR : (z : ℝ) * (m : ℝ) ^ 5 ≤ ((2 ^ (3 * m) : ℕ) : ℝ) := by
-    rw [hpow3]
-    exact_mod_cast hprod
-  have hzadd : ((z + 1 : ℕ) : ℝ) ≤ 2 * z := by exact_mod_cast (by omega : z + 1 ≤ 2 * z)
-  have hmnonneg : (0 : ℝ) ≤ (m : ℝ) := by exact_mod_cast Nat.zero_le m
-  have hDupper : D ≤ 10 * (z : ℝ) * m * Real.log 2 := by
-    dsimp [D]
-    have hmul :=
-      mul_le_mul_of_nonneg_right hzadd
-        (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 5) (mul_nonneg hmnonneg (le_of_lt hlog2)))
-    nlinarith only [hmul]
-  have hcross : c₀ * (m : ℝ) ^ 4 * D ≤ c₀ * ((2 ^ (3 * m) : ℕ) : ℝ) * (10 * Real.log 2) := by
-    have hm4nonneg : 0 ≤ (m : ℝ) ^ 4 := by
-      calc
-        0 ≤ ((m : ℝ) ^ 2) ^ 2 := sq_nonneg ((m : ℝ) ^ 2)
-        _ = (m : ℝ) ^ 4 := by ring
-    calc
-      c₀ * (m : ℝ) ^ 4 * D ≤ c₀ * (m : ℝ) ^ 4 * (10 * z * m * Real.log 2) := by
-        exact mul_le_mul_of_nonneg_left hDupper (mul_nonneg (le_of_lt hc₀) hm4nonneg)
-      _ = c₀ * ((z : ℝ) * (m : ℝ) ^ 5) * (10 * Real.log 2) := by ring
-      _ ≤ c₀ * ((2 ^ (3 * m) : ℕ) : ℝ) * (10 * Real.log 2) := by
-        exact
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hprodR (le_of_lt hc₀))
-            (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 10) (le_of_lt hlog2))
-  have hratio' : c₀ * (m : ℝ) ^ 4 / (10 * Real.log 2) ≤ (c₀ * ((2 ^ (3 * m) : ℕ) : ℝ)) / D := by
-    apply (div_le_div_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 10) hlog2) hDpos).2
-    exact hcross
-  have hratio : c₀ * (m : ℝ) ^ 4 / (10 * Real.log 2) ≤ c₀ / D * ((2 ^ (3 * m) : ℕ) : ℝ) := by
-    simpa only [div_mul_eq_mul_div] using hratio'
-  refine ⟨z, hz, ?_, ?_⟩
-  · exact hx₀
-  · exact lt_of_lt_of_le hpoly (le_trans hratio hscaled)
+  obtain ⟨m, hm, hmx, ht⟩ := exists_polynomial_threshold hc₀ T x₀
+  have hz : 2 ≤ 2 ^ m := Nat.le_self_pow ((by decide : 0 < 10).trans_le hm).ne' 2
+  refine ⟨2 ^ m, hz, ?_, ht.trans_le (polynomial_le_dyadic_count hc₀ hm)⟩
+  have hzm := (Nat.le_self_pow (by decide : (3 : ℕ) ≠ 0) m).trans (powTwo_ge_cube hm)
+  have hzN :=
+    (Nat.le_self_pow (by decide : (3 : ℕ) ≠ 0) (2 ^ m)).trans (cube_le_dyadic_primorial hm rfl)
+  exact hmx.trans (hzm.trans (hzN.trans (Nat.le_self_pow (by decide : (5 : ℕ) ≠ 0) _)))
 
-open PseudoPrime.NumberTheory.PrimeProducts in
-/--
-Inputs: a positive Proposition 1.5 coefficient and an integer `m ≥ 10`.
+/-- If `a * m ≥ 4` and the cutoff dominates the cube of the positive exponent,
+the quadratic seed scale is at least `4 * z * m`. -/
+private theorem quadratic_scale_lower {a z m : ℝ} (ha : 0 < a) (hm : 0 < m) (hz : m ^ 3 ≤ z)
+    (h4 : 4 ≤ a * m) : 4 * z * m ≤ a * z ^ 2 / m := by
+  have h₁ := mul_le_mul_of_nonneg_right h4 (sq_nonneg m)
+  have h₂ := mul_le_mul_of_nonneg_left hz ha.le
+  have h₃ : 4 * m ^ 2 ≤ a * z := by linarith only [h₁, h₂]
+  rw [le_div_iff₀ hm]
+  exact
+    (show 4 * z * m * m = 4 * m ^ 2 * z by ring).trans_le
+      ((mul_le_mul_of_nonneg_right h₃ ((pow_pos hm 3).le.trans hz)).trans_eq (by ring))
 
-Claim: for the primorial through `2 ^ m`, the modulus-one divisor-count
-lower bound is at least `c₀ * 2^(2m) / (10 * m * log 2)`.
+/-- A scale below the square of a positive cutoff leaves its rounded successor
+at most that square. Raise to power four and enlarge the exponent to fifteen. -/
+private theorem seed_floor_power {z : ℕ} {A : ℝ} (hz : 0 < z) (hA : 0 ≤ A) (hu : A < (z : ℝ) ^ 2) :
+    (⌊A⌋₊ + 1) ^ 4 ≤ z ^ 15 := by
+  have ht : ⌊A⌋₊ < z ^ 2 := (Nat.floor_lt hA).mpr (by exact_mod_cast hu)
+  exact
+    (Nat.pow_le_pow_left (Nat.succ_le_of_lt ht) 4).trans
+      ((pow_mul z 2 4).symm.trans_le (Nat.pow_le_pow_right hz (by decide : 2 * 4 ≤ 15)))
 
-Proof: Chebyshev gives at least `3 * m` primes through `2 ^ m`, so the
-primorial and divisor count dominate the corresponding cubic powers. The
-primorial logarithm is at most `10 * 2^m * m * log 2`. Keeping the full cubic
-lower bound, rather than reducing it using `m^3 ≤ 2^m`, gives the stated
-stronger estimate.
-
-Role: this explicit growth estimate lets the initial seed size be chosen as a
-polynomial factor larger than the primorial cutoff, for the later P2 estimate.
--/
-theorem primeProductLE_count_lower_bound_of_two_pow {c₀ : ℝ} (hc₀ : 0 < c₀) {m : ℕ} (hm : 10 ≤ m) :
-    c₀ * ((2 ^ m : ℕ) : ℝ) ^ 2 / (10 * (m : ℝ) * Real.log 2) ≤
-      reliableProp15Coefficient c₀ 1 (((primeSetLE (2 ^ m)).prod id : ℕ) ^ 5) *
-        ((2 ^ Nat.primeCounting (2 ^ m) : ℕ) : ℝ) := by
-  let z : ℕ := 2 ^ m
-  let N : ℕ := (primeSetLE z).prod id
-  let x : ℕ := N ^ 5
-  have hz : 2 ≤ z := by
-    dsimp [z]
-    exact le_trans (by norm_num only : 2 ≤ 2) (Nat.le_self_pow (by omega : m ≠ 0) 2)
-  have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
-  have hlogz : Real.log (z : ℝ) = (m : ℝ) * Real.log 2 := by
-    dsimp [z]
-    rw [Nat.cast_pow, Real.log_pow, Nat.cast_ofNat]
-  have hlogx0 := log_primeProductLE_fifth_power_le hz
-  have hlogx : Real.log (x : ℝ) ≤ 10 * (z : ℝ) * (m : ℝ) * Real.log 2 := by
-    have hzadd : ((z + 1 : ℕ) : ℝ) ≤ 2 * (z : ℝ) := by exact_mod_cast (by omega : z + 1 ≤ 2 * z)
-    have hmnonneg : (0 : ℝ) ≤ (m : ℝ) := by exact_mod_cast Nat.zero_le m
-    have hmul := mul_le_mul_of_nonneg_right hzadd (mul_nonneg hmnonneg (le_of_lt hlog2))
-    have hmul5 := mul_le_mul_of_nonneg_left hmul (by norm_num only : (0 : ℝ) ≤ 5)
-    have hlogx0' : Real.log (x : ℝ) ≤ 5 * ((z + 1 : ℕ) : ℝ) * ((m : ℝ) * Real.log 2) := by
-      simpa only [N, x, hlogz] using hlogx0
-    nlinarith only [hlogx0', hmul5]
-  have hpi := primeCounting_two_pow_lower hm
-  have hpow3 : 2 ^ (3 * m) = z ^ 3 := by
-    dsimp [z]
-    rw [Nat.mul_comm 3 m, pow_mul]
-  have hcountNat : z ^ 3 ≤ 2 ^ Nat.primeCounting z := by
-    rw [← hpow3]
-    exact Nat.pow_le_pow_right (by omega) hpi
-  have hNlower : z ^ 3 ≤ N := by
-    calc
-      z ^ 3 ≤ 2 ^ Nat.primeCounting z := hcountNat
-      _ ≤ N := by
-        dsimp [N]
-        exact primeProductLE_ge_two_pow_primeCounting z
-  have hzlepow : z ≤ z ^ 3 := Nat.le_self_pow (by norm_num only : 3 ≠ 0) z
-  have hNgt : 1 < N := by
-    have hzgt : 1 < z := by omega
-    exact lt_of_lt_of_le hzgt (le_trans hzlepow hNlower)
-  have hxgt : 1 < x := by
-    dsimp [x]
-    exact lt_of_lt_of_le hNgt (Nat.le_self_pow (by norm_num only : 5 ≠ 0) N)
-  have hlogxpos : 0 < Real.log (x : ℝ) := Real.log_pos (by exact_mod_cast hxgt)
-  have hcoefeq : reliableProp15Coefficient c₀ 1 x = c₀ / Real.log (x : ℝ) := by
-    simp only [reliableProp15Coefficient, Nat.totient_one, Nat.cast_one, one_mul]
-  have hcoefpos : 0 < reliableProp15Coefficient c₀ 1 x := by
-    rw [hcoefeq]
-    exact div_pos hc₀ hlogxpos
-  have hdenpos : 0 < 10 * (z : ℝ) * (m : ℝ) * Real.log 2 := by
-    exact
-      mul_pos
-        (mul_pos (mul_pos (by norm_num only : (0 : ℝ) < 10) (by exact_mod_cast (by omega : 0 < z)))
-          (by exact_mod_cast (by omega : 0 < m)))
-        hlog2
-  have hcoeflower :
-    c₀ / (10 * (z : ℝ) * (m : ℝ) * Real.log 2) ≤ reliableProp15Coefficient c₀ 1 x := by
-    rw [hcoefeq]
-    apply (div_le_div_iff₀ hdenpos hlogxpos).2
-    have hmul := mul_le_mul_of_nonneg_left hlogx (le_of_lt hc₀)
-    nlinarith only [hmul]
-  have hcountR : (z : ℝ) ^ 3 ≤ ((2 ^ Nat.primeCounting z : ℕ) : ℝ) := by exact_mod_cast hcountNat
-  have hcoefcount :
-    c₀ / (10 * (z : ℝ) * (m : ℝ) * Real.log 2) * (z : ℝ) ^ 3 ≤
-      reliableProp15Coefficient c₀ 1 x * ((2 ^ Nat.primeCounting z : ℕ) : ℝ) := by
-    calc
-      c₀ / (10 * (z : ℝ) * (m : ℝ) * Real.log 2) * (z : ℝ) ^ 3 ≤
-          reliableProp15Coefficient c₀ 1 x * (z : ℝ) ^ 3 :=
-        mul_le_mul_of_nonneg_right hcoeflower (by positivity)
-      _ ≤ reliableProp15Coefficient c₀ 1 x * ((2 ^ Nat.primeCounting z : ℕ) : ℝ) :=
-        mul_le_mul_of_nonneg_left hcountR (le_of_lt hcoefpos)
-  have hdenM : 0 < 10 * (m : ℝ) * Real.log 2 :=
-    mul_pos (mul_pos (by norm_num only : (0 : ℝ) < 10) (by exact_mod_cast (by omega : 0 < m))) hlog2
-  have hratio :
-    c₀ * (z : ℝ) ^ 2 / (10 * (m : ℝ) * Real.log 2) ≤
-      c₀ / (10 * (z : ℝ) * (m : ℝ) * Real.log 2) * (z : ℝ) ^ 3 := by
-    rw [div_mul_eq_mul_div]
-    apply (div_le_div_iff₀ hdenM hdenpos).2
-    nlinarith only
-  simpa only [z, N, x] using le_trans hratio hcoefcount
-
-/--
-Inputs: a positive count coefficient, an exponent `m ≥ 10`, and a positive
-primorial power `J`.
-
-Claim: the reliable initial count at the prime bound `N^(5J)`, where
-`N = ∏_{p ≤ 2^m} p`, is at least `c₀ * 2^(2m) / (10 J m log 2)` times
-`2^π(2^m)`.
-
-Proof: apply the exponent-one estimate with coefficient `c₀ / J`; the logarithm
-of `N^(5J)` is `J` times the logarithm of `N^5`, so the coefficients agree.
-
-Role: matches the initial seed count to the same primorial power used by the
-full-divisor P2 scale.
--/
-theorem primeProductLE_count_lower_of_two_pow {c₀ : ℝ} (hc₀ : 0 < c₀) {m J : ℕ} (hm : 10 ≤ m)
-    (hJ : 0 < J) :
-    c₀ * ((2 ^ m : ℕ) : ℝ) ^ 2 / (10 * (J : ℝ) * (m : ℝ) * Real.log 2) ≤
-      reliableProp15Coefficient c₀ 1
-          ((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ m)).prod id : ℕ) ^ 5) ^ J) *
-        ((2 ^ Nat.primeCounting (2 ^ m) : ℕ) : ℝ) := by
-  have hJr : (0 : ℝ) < (J : ℝ) := by exact_mod_cast hJ
-  have hscaled :=
-    primeProductLE_count_lower_bound_of_two_pow (c₀ := c₀ / (J : ℝ)) (div_pos hc₀ hJr) hm
-  let N : ℕ := (PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ m)).prod id
-  have hNgt : 1 < N := by
-    have hpi := primeCounting_two_pow_lower hm
-    have hpow : 2 ^ (3 * m) ≤ N := by
-      calc
-        2 ^ (3 * m) ≤ 2 ^ Nat.primeCounting (2 ^ m) := Nat.pow_le_pow_right (by omega : 1 ≤ 2) hpi
-        _ ≤ N := by
-          dsimp only [N]
-          exact primeProductLE_ge_two_pow_primeCounting _
-    have hm10 : 1 < 2 ^ m := by
-      have htwo : 2 ≤ 2 ^ m := Nat.le_self_pow (by omega : m ≠ 0) 2
-      omega
-    have hpowle : 2 ^ m ≤ 2 ^ (3 * m) := by
-      apply Nat.pow_le_pow_right (by omega : 1 ≤ 2)
-      omega
-    exact lt_of_lt_of_le hm10 (le_trans hpowle hpow)
-  have hlog : 0 < Real.log (((N ^ 5 : ℕ) : ℝ)) := by
-    apply Real.log_pos
-    exact_mod_cast (Nat.one_lt_pow (by norm_num only : 5 ≠ 0) hNgt)
-  have hcoef :
-    reliableProp15Coefficient c₀ 1 ((N ^ 5) ^ J) =
-      reliableProp15Coefficient (c₀ / (J : ℝ)) 1 (N ^ 5) := by
-    unfold reliableProp15Coefficient
-    simp only [Nat.totient_one, Nat.cast_one, one_mul]
-    rw [Nat.cast_pow, Real.log_pow]
-    push_cast
-    field_simp
-  calc
-    c₀ * ((2 ^ m : ℕ) : ℝ) ^ 2 / (10 * (J : ℝ) * (m : ℝ) * Real.log 2) =
-        (c₀ / (J : ℝ)) * ((2 ^ m : ℕ) : ℝ) ^ 2 / (10 * (m : ℝ) * Real.log 2) :=
-      by field_simp
-    _ ≤
-        reliableProp15Coefficient (c₀ / (J : ℝ)) 1 (N ^ 5) *
-          ((2 ^ Nat.primeCounting (2 ^ m) : ℕ) : ℝ) :=
-      by simpa only [N] using hscaled
-    _ = reliableProp15Coefficient c₀ 1 ((N ^ 5) ^ J) * ((2 ^ Nat.primeCounting (2 ^ m) : ℕ) : ℝ) :=
-      by rw [hcoef]
-
-/--
-Inputs: a positive real scale `a`, a minimum threshold `M`, and a minimum
-cutoff parameter `x₀`.
-
-Claim: for some `m ≥ 10` and `z = 2 ^ m`, the seed size
-`T = floor (a * z * m^2)` is at least `M`, satisfies `4 * z * m ≤ T + 1`,
-and obeys `(T + 1)^4 ≤ z^15`.
-
-Proof: choose `m` above the finitely many thresholds imposed by `a`, `M`, and
-`x₀`. The estimate `m^3 ≤ 2^m` controls both the floor lower bound and the
-fourth-power size condition.
-
-Role: this supplies a seed size proportional to `z * m^2` while the later
-fixed-factor size can be `z * m`, linking the first-stage and P2 scales.
--/
-theorem exists_primeProductLE_seed_scale {a : ℝ} (ha : 0 < a) (M x₀ : ℕ) :
-    ∃ m z T : ℕ,
-      10 ≤ m ∧
-        x₀ ≤ m ∧
-        z = 2 ^ m ∧
-        T = Nat.floor (a * (z : ℝ) * (m : ℝ) ^ 2) ∧
-        M ≤ T ∧ 4 * z * m ≤ T + 1 ∧ (T + 1) ^ 4 ≤ z ^ 15 := by
-  let r1 : ℝ := max (((M : ℝ) + 1) / a) (max (4 / a) a)
-  let r2 : ℝ := max (x₀ : ℝ) r1
-  let R : ℝ := max 10 r2
-  have hR10 : (10 : ℝ) ≤ R := le_max_left 10 r2
-  have hRx₀ : (x₀ : ℝ) ≤ R := le_trans (le_max_left _ _) (le_max_right 10 r2)
-  have hRM : ((M : ℝ) + 1) / a ≤ R := by
-    dsimp [R, r2, r1]
-    exact le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))
-  have hR4 : 4 / a ≤ R := by
-    dsimp [R, r2, r1]
-    exact
-      le_trans (le_max_left _ _)
-        (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
-  have hRa : a ≤ R := by
-    dsimp [R, r2, r1]
-    exact
-      le_trans (le_max_right _ _)
-        (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
-  obtain ⟨m, hm⟩ := exists_nat_gt (R + 1)
-  have hmR : R + 1 < (m : ℝ) := by exact_mod_cast hm
-  have hmgt : R < (m : ℝ) := by linarith only [hmR]
-  have hm10 : 10 ≤ m := by
-    have h : (10 : ℝ) < (m : ℝ) := lt_of_le_of_lt hR10 hmgt
-    exact_mod_cast (le_of_lt h)
-  have hmx₀ : x₀ ≤ m := by
-    have h : (x₀ : ℝ) < (m : ℝ) := lt_of_le_of_lt hRx₀ hmgt
-    exact_mod_cast (le_of_lt h)
-  have hMam : (M : ℝ) + 1 < a * (m : ℝ) := by
-    have hlt : ((M : ℝ) + 1) / a < (m : ℝ) := lt_of_le_of_lt hRM hmgt
-    simpa only [mul_comm] using (div_lt_iff₀ ha).1 hlt
-  have h4m : (4 : ℝ) < a * (m : ℝ) := by
-    have hlt : 4 / a < (m : ℝ) := lt_of_le_of_lt hR4 hmgt
-    simpa only [mul_comm] using (div_lt_iff₀ ha).1 hlt
-  have ham : a < (m : ℝ) := lt_of_le_of_lt hRa hmgt
-  let z : ℕ := 2 ^ m
-  let T : ℕ := Nat.floor (a * (z : ℝ) * (m : ℝ) ^ 2)
-  have hcube := powTwo_ge_cube hm10
-  have hz : 2 ≤ z := by
-    dsimp [z]
-    exact le_trans (by norm_num only : 2 ≤ 2) (Nat.le_self_pow (by omega : m ≠ 0) 2)
-  have hcubeR : (m : ℝ) ^ 3 ≤ (z : ℝ) := by
-    dsimp [z]
-    exact_mod_cast hcube
-  have hmle5 : (m : ℝ) ≤ (m : ℝ) ^ 5 := by
-    exact_mod_cast (Nat.le_self_pow (by norm_num only : 5 ≠ 0) m)
-  have hmul1 := mul_le_mul_of_nonneg_right hcubeR (sq_nonneg (m : ℝ))
-  have hmul2 := mul_le_mul_of_nonneg_left hmul1 (le_of_lt ha)
-  have hMle5 : a * (m : ℝ) ≤ a * (m : ℝ) ^ 5 := mul_le_mul_of_nonneg_left hmle5 (le_of_lt ha)
-  have hAlower : (M : ℝ) + 1 < a * (z : ℝ) * (m : ℝ) ^ 2 := by
-    calc
-      (M : ℝ) + 1 < a * (m : ℝ) := hMam
-      _ ≤ a * (m : ℝ) ^ 5 := hMle5
-      _ ≤ a * (z : ℝ) * (m : ℝ) ^ 2 := by nlinarith only [hmul2]
-  have hApos : 0 ≤ a * (z : ℝ) * (m : ℝ) ^ 2 := by positivity
-  have hMreal : (M : ℝ) ≤ a * (z : ℝ) * (m : ℝ) ^ 2 := by linarith only [hAlower]
-  have hMfloor : M ≤ T := by
-    apply (Nat.le_floor_iff hApos).2
-    exact_mod_cast hMreal
-  have hzRpos : 0 < (z : ℝ) := by exact_mod_cast (by omega : 0 < z)
-  have hmRpos : 0 < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
-  have hscaleReal : (4 : ℝ) * (z : ℝ) * (m : ℝ) < a * (z : ℝ) * (m : ℝ) ^ 2 := by
-    have hmul := mul_lt_mul_of_pos_right h4m (mul_pos hzRpos hmRpos)
-    nlinarith only [hmul]
-  have hfloorlt := Nat.lt_floor_add_one (a * (z : ℝ) * (m : ℝ) ^ 2)
-  have hscale : 4 * z * m ≤ T + 1 := by
-    have hlt : (4 : ℝ) * (z : ℝ) * (m : ℝ) < (T : ℝ) + 1 := by
-      simpa only [T, Nat.cast_add, Nat.cast_one] using lt_trans hscaleReal hfloorlt
-    exact_mod_cast (le_of_lt hlt)
-  have hamsmall : a * (m : ℝ) ^ 2 < (z : ℝ) := by
-    calc
-      a * (m : ℝ) ^ 2 < (m : ℝ) ^ 3 := by
-        exact (mul_lt_mul_of_pos_right ham (sq_pos_of_pos hmRpos)).trans_eq (by ring)
-      _ ≤ (z : ℝ) := hcubeR
-  have hAsmall : a * (z : ℝ) * (m : ℝ) ^ 2 < (z : ℝ) ^ 2 := by
-    calc
-      a * (z : ℝ) * (m : ℝ) ^ 2 = (z : ℝ) * (a * (m : ℝ) ^ 2) := by ring
-      _ < (z : ℝ) * (z : ℝ) := mul_lt_mul_of_pos_left hamsmall hzRpos
-      _ = (z : ℝ) ^ 2 := by ring
-  have hfloorSmall : T < z ^ 2 := by
-    apply (Nat.floor_lt hApos).2
-    exact_mod_cast hAsmall
-  have hTplus : T + 1 ≤ z ^ 2 := by omega
-  have hTpower : (T + 1) ^ 4 ≤ z ^ 15 := by
-    calc
-      (T + 1) ^ 4 ≤ (z ^ 2) ^ 4 := Nat.pow_le_pow_left hTplus 4
-      _ = z ^ 8 := by rw [← pow_mul]
-      _ ≤ z ^ 15 := Nat.pow_le_pow_right (by omega) (by norm_num only)
-  exact ⟨m, z, T, hm10, hmx₀, rfl, rfl, hMfloor, hscale, hTpower⟩
-
-/-
-Inputs: a positive real scale `a`, a minimum seed size `M`, and a minimum
-cutoff parameter `x₀`.
-
-Claim: for some `m ≥ 10` and `z = 2 ^ m`, the seed size
-`T = floor (a * z^2 / m)` exceeds `M`, satisfies `4 * z * m ≤ T + 1`,
-and obeys `(T + 1)^4 ≤ z^15`.
-
-Proof: use `m^3 ≤ 2^m` to show `m ≤ z`, so `z^2 / m ≥ m`. The same cubic
-estimate makes the seed scale dominate `z * m`, while `a < m` bounds `T`
-by `z^2`, leaving room in the fourth-power constraint.
-
-Role: this stronger seed scale retains the full cubic lower bound for the
-primorial divisor count and improves the base of the later fixed-size product
-count.
--/
+/-- For positive `a`, choose an exponent at least ten and at least `x₀`.
+With `z = 2 ^ m`, the floor of `a * z ^ 2 / m` reaches the prescribed minimum
+and satisfies both size constraints. Take `m > a` for the strict upper bound
+and `a * m ≥ 4` for the lower bound used in the seed construction. -/
 theorem exists_primeProductLE_quadratic_seed_scale {a : ℝ} (ha : 0 < a) (M x₀ : ℕ) :
     ∃ m z T : ℕ,
       10 ≤ m ∧
@@ -1058,141 +698,48 @@ theorem exists_primeProductLE_quadratic_seed_scale {a : ℝ} (ha : 0 < a) (M x�
         z = 2 ^ m ∧
         T = Nat.floor (a * (z : ℝ) ^ 2 / (m : ℝ)) ∧
         M ≤ T ∧ 4 * z * m ≤ T + 1 ∧ (T + 1) ^ 4 ≤ z ^ 15 := by
-  let r1 : ℝ := max (((M : ℝ) + 1) / a) (max (4 / a) a)
-  let r2 : ℝ := max (x₀ : ℝ) r1
-  let R : ℝ := max 10 r2
-  have hR10 : (10 : ℝ) ≤ R := le_max_left 10 r2
-  have hRx₀ : (x₀ : ℝ) ≤ R := le_trans (le_max_left _ _) (le_max_right 10 r2)
-  have hRM : ((M : ℝ) + 1) / a ≤ R := by
-    dsimp [R, r2, r1]
-    exact le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))
-  have hR4 : 4 / a ≤ R := by
-    dsimp [R, r2, r1]
-    exact
-      le_trans (le_max_left _ _)
-        (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
-  have hRa : a ≤ R := by
-    dsimp [R, r2, r1]
-    exact
-      le_trans (le_max_right _ _)
-        (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
-  obtain ⟨m, hm⟩ := exists_nat_gt (R + 1)
-  have hmR : R + 1 < (m : ℝ) := by exact_mod_cast hm
-  have hmgt : R < (m : ℝ) := by linarith only [hmR]
-  have hm10 : 10 ≤ m := by
-    have h : (10 : ℝ) < (m : ℝ) := lt_of_le_of_lt hR10 hmgt
-    exact_mod_cast (le_of_lt h)
-  have hmx₀ : x₀ ≤ m := by
-    have h : (x₀ : ℝ) < (m : ℝ) := lt_of_le_of_lt hRx₀ hmgt
-    exact_mod_cast (le_of_lt h)
-  have hMam : (M : ℝ) + 1 < a * (m : ℝ) := by
-    have hlt : ((M : ℝ) + 1) / a < (m : ℝ) := lt_of_le_of_lt hRM hmgt
-    simpa only [mul_comm] using (div_lt_iff₀ ha).1 hlt
-  have h4m : (4 : ℝ) < a * (m : ℝ) := by
-    have hlt : 4 / a < (m : ℝ) := lt_of_le_of_lt hR4 hmgt
-    simpa only [mul_comm] using (div_lt_iff₀ ha).1 hlt
-  have ham : a < (m : ℝ) := lt_of_le_of_lt hRa hmgt
+  let u := max 10 (max M x₀)
+  obtain ⟨m, hm⟩ := exists_nat_gt (max (u : ℝ) (max a (4 / a)))
+  have hum : u ≤ m := Nat.cast_le.mp (le_of_lt (lt_of_le_of_lt (le_max_left _ _) hm))
+  have hm10 : 10 ≤ m := (le_max_left _ _).trans hum
+  have hmin := (le_max_right _ _).trans hum
+  have hmax := lt_of_le_of_lt (le_max_right _ _) hm
+  have ham := lt_of_le_of_lt (le_max_left _ _) hmax
+  have h4 := (div_lt_iff₀' ha).mp (lt_of_le_of_lt (le_max_right _ _) hmax)
   let z : ℕ := 2 ^ m
-  let T : ℕ := Nat.floor (a * (z : ℝ) ^ 2 / (m : ℝ))
-  have hcube := powTwo_ge_cube hm10
-  have hz : 2 ≤ z := by
-    dsimp [z]
-    exact le_trans (by norm_num only : 2 ≤ 2) (Nat.le_self_pow (by omega : m ≠ 0) 2)
-  have hcubeR : (m : ℝ) ^ 3 ≤ (z : ℝ) := by
-    dsimp [z]
-    exact_mod_cast hcube
-  have hzRpos : 0 < (z : ℝ) := by exact_mod_cast (by omega : 0 < z)
-  have hmRpos : 0 < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
-  have hmleZ : (m : ℝ) ≤ (z : ℝ) := by
-    exact_mod_cast
-      (le_trans (Nat.le_self_pow (by norm_num only : 3 ≠ 0) m) (by simpa only [z] using hcube))
-  have hbase : (m : ℝ) ≤ (z : ℝ) ^ 2 / (m : ℝ) := by
-    rw [le_div_iff₀ hmRpos]
-    have h1 := mul_le_mul_of_nonneg_left hmleZ (le_of_lt hmRpos)
-    have h2 := mul_le_mul_of_nonneg_right hmleZ (le_of_lt hzRpos)
-    simpa only [pow_two] using le_trans h1 h2
-  have hApos : 0 ≤ a * (z : ℝ) ^ 2 / (m : ℝ) :=
-    div_nonneg (mul_nonneg (le_of_lt ha) (sq_nonneg (z : ℝ))) (le_of_lt hmRpos)
-  have hAlower : (M : ℝ) + 1 < a * (z : ℝ) ^ 2 / (m : ℝ) := by
-    calc
-      (M : ℝ) + 1 < a * (m : ℝ) := hMam
-      _ ≤ a * ((z : ℝ) ^ 2 / (m : ℝ)) := mul_le_mul_of_nonneg_left hbase (le_of_lt ha)
-      _ = a * (z : ℝ) ^ 2 / (m : ℝ) := by ring
-  have hMfloor : M ≤ T := by
-    apply (Nat.le_floor_iff hApos).2
-    exact_mod_cast (by linarith only [hAlower] : (M : ℝ) ≤ a * (z : ℝ) ^ 2 / (m : ℝ))
-  have hscaleReal : (4 : ℝ) * (z : ℝ) * (m : ℝ) < a * (z : ℝ) ^ 2 / (m : ℝ) := by
-    rw [lt_div_iff₀ hmRpos]
-    have hscaled : 4 * (m : ℝ) ^ 2 < a * (z : ℝ) := by
-      have hmul := mul_lt_mul_of_pos_right h4m (sq_pos_of_pos hmRpos)
-      have hlow := mul_le_mul_of_nonneg_left hcubeR (le_of_lt ha)
-      nlinarith only [hmul, hlow]
-    have hmulZ := mul_lt_mul_of_pos_right hscaled hzRpos
-    calc
-      4 * (z : ℝ) * (m : ℝ) * (m : ℝ) = 4 * (m : ℝ) ^ 2 * (z : ℝ) := by ring
-      _ < a * (z : ℝ) * (z : ℝ) := hmulZ
-      _ = a * (z : ℝ) ^ 2 := by ring
-  have hfloorlt := Nat.lt_floor_add_one (a * (z : ℝ) ^ 2 / (m : ℝ))
-  have hscale : 4 * z * m ≤ T + 1 := by
-    have hlt : (4 : ℝ) * (z : ℝ) * (m : ℝ) < (T : ℝ) + 1 := by
-      simpa only [T, Nat.cast_add, Nat.cast_one] using lt_trans hscaleReal hfloorlt
-    exact_mod_cast (le_of_lt hlt)
-  have hAupper : a * (z : ℝ) ^ 2 / (m : ℝ) ≤ (z : ℝ) ^ 2 := by
-    rw [div_le_iff₀ hmRpos]
-    simpa only [mul_comm] using mul_le_mul_of_nonneg_right (le_of_lt ham) (sq_nonneg (z : ℝ))
-  have hTle : (T : ℝ) ≤ (z : ℝ) ^ 2 := le_trans (Nat.floor_le hApos) hAupper
-  have hzge2R : 2 ≤ (z : ℝ) := by exact_mod_cast hz
-  have hzsq : 0 ≤ (z : ℝ) ^ 2 := sq_nonneg (z : ℝ)
-  have htwoZsq := mul_le_mul_of_nonneg_left hzge2R hzsq
-  have hTplusR : (T : ℝ) + 1 ≤ (z : ℝ) ^ 3 := by
-    have hzsqge1 : 1 ≤ (z : ℝ) ^ 2 := by nlinarith only [hzge2R, sq_nonneg ((z : ℝ) - 2)]
-    have hzpow : 2 * (z : ℝ) ^ 2 ≤ (z : ℝ) ^ 3 := by nlinarith only [htwoZsq]
-    nlinarith only [hTle, hzsqge1, hzpow]
-  have hTplus : T + 1 ≤ z ^ 3 := by exact_mod_cast hTplusR
-  have hTpower : (T + 1) ^ 4 ≤ z ^ 15 := by
-    calc
-      (T + 1) ^ 4 ≤ (z ^ 3) ^ 4 := Nat.pow_le_pow_left hTplus 4
-      _ = z ^ 12 := by rw [← pow_mul]
-      _ ≤ z ^ 15 := Nat.pow_le_pow_right (by omega) (by norm_num only)
-  exact ⟨m, z, T, hm10, hmx₀, rfl, rfl, hMfloor, hscale, hTpower⟩
+  let A := a * (z : ℝ) ^ 2 / (m : ℝ)
+  have hmr := ha.trans ham
+  have hz : 0 < z := Nat.pow_pos Nat.zero_lt_two
+  have hl : 4 * z * m ≤ ⌊A⌋₊ :=
+    Nat.le_floor
+      (by
+        rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_ofNat]
+        exact quadratic_scale_lower ha hmr (by exact_mod_cast powTwo_ge_cube hm10) h4.le)
+  have hs := sq_pos_of_pos (Nat.cast_pos.mpr hz : (0 : ℝ) < _)
+  have hu : A < (z : ℝ) ^ 2 :=
+    (div_lt_iff₀ hmr).mpr ((mul_lt_mul_of_pos_right ham hs).trans_eq (mul_comm _ _))
+  have hmT := (Nat.le_mul_of_pos_left m (Nat.mul_pos (by decide : 0 < 4) hz)).trans hl
+  exact
+    ⟨m, z, ⌊A⌋₊, hm10, (le_max_right _ _).trans hmin, rfl, rfl,
+      (le_max_left _ _).trans (hmin.trans hmT), hl.trans (Nat.le_succ _),
+      seed_floor_power hz (div_pos (mul_pos ha hs) hmr).le hu⟩
 
 /-- The explicit threshold 4 times 4^(4R) guarantees that the number of primes
 through Rn is at most n/2. It sets the scale for the reciprocal-prime seed tail. -/
 def primeTailCountThresholdFor (R : ℕ) (_hR : 0 < R) : ℕ :=
   4 * 4 ^ (4 * R)
 
-/-- Beyond the threshold for a positive multiplier, the excluded primes number
-at most half the seed size. Apply the explicit Chebyshev bound at the defining cutoff. -/
-theorem primeCounting_le_half_from_threshold {R n : ℕ} {hR : 0 < R}
-    (hn : primeTailCountThresholdFor R hR ≤ n) : 2 * Nat.primeCounting (R * n) ≤ n :=
-  primeCounting_half_at hR hn
-
 /-- The explicit cutoff for the reciprocal-prime tail with multiplier 60. -/
 def primeTailCountThreshold : ℕ :=
   primeTailCountThresholdFor 60 (by decide)
-
-/-- Beyond the multiplier-60 cutoff, primes through 60n occupy at most half the seed size. -/
-theorem primeCounting_bound_of_primeTailCountThreshold {n : ℕ} (hn : primeTailCountThreshold ≤ n) :
-    2 * Nat.primeCounting (60 * n) ≤ n :=
-  primeCounting_le_half_from_threshold (hR := by decide) hn
 
 /-- The explicit cutoff for the reciprocal-prime tail with multiplier 120. -/
 def primeTailCountThreshold120 : ℕ :=
   primeTailCountThresholdFor 120 (by decide)
 
-/-- Beyond the multiplier-120 cutoff, primes through 120n occupy at most half the seed size. -/
-theorem primeCounting_le_half_from_threshold120 {n : ℕ} (hn : primeTailCountThreshold120 ≤ n) :
-    2 * Nat.primeCounting (120 * n) ≤ n :=
-  primeCounting_le_half_from_threshold (hR := by decide) hn
-
 /-- The explicit cutoff for the reciprocal-prime tail with multiplier 1024. -/
 def primeTailCountThreshold1024 : ℕ :=
   primeTailCountThresholdFor 1024 (by decide)
-
-/-- Beyond the multiplier-1024 cutoff, primes through 1024n occupy at most half the seed size. -/
-theorem primeCounting_le_half_from_threshold1024 {n : ℕ} (hn : primeTailCountThreshold1024 ≤ n) :
-    2 * Nat.primeCounting (1024 * n) ≤ n :=
-  primeCounting_le_half_from_threshold (hR := by decide) hn
 
 /-- The explicit strong-tail cutoff supplies the lower bound two used by the seed floor. -/
 theorem primeTailCountThreshold1024_ge_two : 2 ≤ primeTailCountThreshold1024 := by

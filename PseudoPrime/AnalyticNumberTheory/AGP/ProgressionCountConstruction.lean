@@ -72,7 +72,6 @@ theorem p2_seed_output_ratio_ge_of_linear_threshold {c₀ : ℝ} {m z T : ℕ} (
     simpa only [Nat.cast_mul] using hseed
   simpa only [Nat.cast_mul] using le_trans hratioBase hseed'
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: the seed-start and final Proposition 1.5 thresholds.
 
@@ -129,28 +128,18 @@ theorem progression_auxiliary_data_exists (c₀ : ℝ) (xSeed x₀ : ℕ) :
     have hbaseZm : mBase ≤ z * m :=
       le_trans hbaseToSeed (by simpa only [one_mul] using Nat.mul_le_mul_right m hzge1)
     exact le_trans hWBase hbaseZm
-  have hTupper : T + 1 ≤ z ^ 3 :=
-    p2_seed_count_succ_le_cube_of_parameter_bound hc₀
-      (Nat.le_trans (by norm_num only : 1 ≤ 10) hm10) hz hcubeSeed hparamSeed hTdef
+  have hTupper : T + 1 ≤ z ^ 3 := by
+    apply
+      p2_full_divisor_seed_count_succ_le_cube hc₀ Nat.zero_lt_one
+        (le_trans (by decide : 1 ≤ 10) hm10) hz hcubeSeed hparamSeed
+    simpa only [Nat.cast_one, mul_one] using hTdef
   rcases hdata with
     ⟨k, S, L, hk, hkpow, _, hScard, hS, _, _, _, _, _, _, _, _, hfactor, hL, hlambda, hProp15Input,
       hLbound, hLambdaBound, hFactorCount, hLsize, hseedRatio⟩
-  let N : ℕ := (primeSetLE z).prod id
-  have hpi : 3 * m ≤ Nat.primeCounting z := by
-    simpa only [hz] using primeCounting_two_pow_lower hm10
-  have hNlower : z ^ 3 ≤ N := by
-    calc
-      z ^ 3 = (2 ^ m) ^ 3 := by rw [hz]
-      _ = 2 ^ (m * 3) := by rw [← pow_mul]
-      _ = 2 ^ (3 * m) := by rw [Nat.mul_comm]
-      _ ≤ 2 ^ Nat.primeCounting z := Nat.pow_le_pow_right (by norm_num only : 0 < 2) hpi
-      _ ≤ N := by
-        dsimp [N]
-        exact primeProductLE_ge_two_pow_primeCounting z
+  let N : ℕ := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+  have hNlower : z ^ 3 ≤ N := cube_le_dyadic_primorial hm10 hz
   have hzpos : 0 < z := Nat.lt_of_lt_of_le (by norm_num only : 0 < 10) (le_trans hm10 hmlez)
-  have hNupper : N ≤ z ^ (z + 1) := by
-    dsimp [N]
-    exact primeProductLE_bound hzpos
+  have hNupper : N ≤ z ^ (z + 1) := primeProductLE_bound hzpos
   have hzleN : z ≤ N := le_trans (Nat.le_self_pow (by norm_num only : 3 ≠ 0) z) hNlower
   have hNleN5 : N ≤ N ^ 5 := Nat.le_self_pow (by norm_num only : 5 ≠ 0) N
   have hbasecut : max C (W.sup id) ≤ N ^ 5 :=
@@ -170,7 +159,7 @@ theorem progression_auxiliary_data_exists (c₀ : ℝ) (xSeed x₀ : ℕ) :
   have hSthreshold1024 : primeTailCountThreshold1024 ≤ S.card := by
     rw [hScard]
     exact le_trans hT1024 (Nat.le_succ T)
-  have hprimeCount1024 := primeCounting_le_half_from_threshold1024 hSthreshold1024
+  have hprimeCount1024 := primeCounting_half_at (by decide : 0 < 1024) hSthreshold1024
   have hSprime : ∀ p ∈ S, Nat.Prime p := fun p hp => (hS p hp).1
   have hSseed : ∀ p ∈ S, ∃ d, d ∣ N ∧ p = d * k + 1 := by
     intro p hp
@@ -196,9 +185,9 @@ theorem progression_auxiliary_data_exists (c₀ : ℝ) (xSeed x₀ : ℕ) :
   rcases hStrongSeedData with ⟨hSqStrong, hpfStrong, hrecipStrong, hlambdaDivStrong, hcardStrong⟩
   have hStrongArithmetic :=
     seed_modulus_arithmetic_cutoff 1024 (by norm_num only : 60 ≤ 1024)
-      (le_trans hNge2 (Nat.le_self_pow (by norm_num only : 5 ≠ 0) N)) (primeProductLE_pos z) hNleN5
-      hk hkpow hScard hTpowX hS hL1024 hSqStrong hpfStrong hrecipStrong hlambdaDivStrong
-      hprimeCount1024
+      (le_trans hNge2 (Nat.le_self_pow (by norm_num only : 5 ≠ 0) N))
+      (NumberTheory.PrimeProducts.primeProductLE_pos z) hNleN5 hk hkpow hScard hTpowX hS hL1024
+      hSqStrong hpfStrong hrecipStrong hlambdaDivStrong hprimeCount1024
   rcases hStrongArithmetic with
     ⟨_, _, hfactorStrong, hLStrong, hlambdaStrong, hProp15Strong, hLboundStrong, hLambdaBoundStrong⟩
   have hFactorCountStrong : (T + 1) / 2 ≤ L1024.primeFactors.card := by
@@ -320,21 +309,22 @@ theorem progression_count_data_exists_with_loss_margin (c₂ beta : ℝ) (D : �
   have hA : 0 < (2 ^ D : ℝ) := by exact_mod_cast Nat.pow_pos (by norm_num only : 0 < 2)
   let c₁ : ℝ := min c₂ (beta / (32 * (2 ^ D : ℝ)))
   have hc₁ : 0 < c₁ := by
-    dsimp [c₁]
+    dsimp only [c₁]
     exact lt_min hc₂ (div_pos hbeta (mul_pos (by norm_num only : (0 : ℝ) < 32) hA))
   have hc₁le : c₁ ≤ c₂ := by
-    dsimp [c₁]
+    dsimp only [c₁]
     exact min_le_left _ _
   have hscaled : 16 * (2 ^ D : ℝ) * c₁ ≤ beta / 2 := by
-    dsimp [c₁]
+    dsimp only [c₁]
     calc
       16 * (2 ^ D : ℝ) * min c₂ (beta / (32 * (2 ^ D : ℝ))) ≤
           16 * (2 ^ D : ℝ) * (beta / (32 * (2 ^ D : ℝ))) :=
         mul_le_mul_of_nonneg_left (min_le_right _ _)
           (le_of_lt (mul_pos (by norm_num only : (0 : ℝ) < 16) hA))
       _ = beta / 2 := by
-        field_simp [ne_of_gt hA]
-        norm_num only
+        rw [← mul_div_assoc, mul_comm _ beta,
+          show (32 : ℝ) * 2 ^ D = 2 * (16 * (2 : ℝ) ^ D) by ring,
+          mul_div_mul_right _ _ (mul_pos (by norm_num only : (0 : ℝ) < 16) hA).ne']
   have hhalf : beta / 2 < beta := by nlinarith only [hbeta]
   refine ⟨c₁, hc₁, hc₁le, lt_of_le_of_lt hscaled hhalf, ?_⟩
   exact countData_of_smaller_coefficient c₁ c₂ hc₁ hc₁le xSeed x₀ hseed hcount

@@ -6,7 +6,6 @@ Authors: Mizar
 
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import PseudoPrime.AnalyticNumberTheory.AGP.ProgressionAuxiliaryData
 
 /-! # P2SeedScale
@@ -27,37 +26,6 @@ theorem powTwo_dominates_square {A : ℝ} {u : ℕ} (hu : 10 ≤ u) (hA : A ≤ 
     _ ≤ (u : ℝ) * (u : ℝ) ^ 2 := mul_le_mul_of_nonneg_right hA (sq_nonneg _)
     _ = (u : ℝ) ^ 3 := by rw [← pow_succ']
     _ ≤ _ := hcube
-
-/--
-Inputs: a real coefficient `A`.
-
-Claim: some natural number `u ≥ 10` satisfies `A * u ^ 2 ≤ 2 ^ u`.
-
-Proof: the quotient `exp (u * log 2) / u ^ 2` tends to infinity; convert its eventual lower
-bound back to natural powers.
-
-Role: provides the explicit growth margin used to choose the primorial seed scale.
--/
-theorem exists_nat_pow_two_dominates_square (A : ℝ) :
-    ∃ u : ℕ, 10 ≤ u ∧ A * (u : ℝ) ^ 2 ≤ (2 : ℝ) ^ u := by
-  have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
-  have hlim := (tendsto_exp_mul_div_rpow_atTop 2 (Real.log 2) hlog).comp tendsto_natCast_atTop_atTop
-  have htarget : ∀ᶠ x : ℝ in Filter.atTop, A ≤ x := Filter.eventually_atTop.2 ⟨A, fun _ hx => hx⟩
-  have hevent : ∀ᶠ u : ℕ in Filter.atTop, A ≤ Real.exp (Real.log 2 * (u : ℝ)) / (u : ℝ) ^ (2 : ℝ) :=
-    hlim.eventually htarget
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.1 hevent
-  let u := max N 10
-  have huN : N ≤ u := le_max_left _ _
-  have hu10 : 10 ≤ u := le_max_right _ _
-  have hratio := hN u huN
-  refine ⟨u, hu10, ?_⟩
-  have hpow : Real.exp (Real.log 2 * (u : ℝ)) = (2 : ℝ) ^ u := by
-    rw [← Real.rpow_natCast]
-    rw [Real.rpow_def_of_pos (by norm_num only : (0 : ℝ) < 2)]
-  have hden : (u : ℝ) ^ (2 : ℝ) = (u : ℝ) ^ 2 := Real.rpow_natCast _ _
-  rw [hpow, hden] at hratio
-  apply (le_div_iff₀ (sq_pos_of_pos (by exact_mod_cast (by omega : 0 < u)))).1
-  exact hratio
 
 /--
 Inputs: a real coefficient `A` and a natural lower cutoff `U`.
@@ -104,74 +72,6 @@ theorem p2_floor_parameter_bounds {c₀ : ℝ} {J u z T : ℕ} (hc₀ : 0 < c₀
   constructor
   · exact Nat.lt_floor_add_one _
   · exact add_le_add_left (Nat.floor_le harg) 1
-
-/--
-Inputs: a primorial cutoff `z ≥ 2` and a natural exponent `J`.
-
-Claim: the logarithm of the `J`th power of the fifth power of the primorial up to `z` is
-at most `5 J (z + 1) log z`.
-
-Proof: multiply the existing fifth-power primorial logarithm bound by the nonnegative
-coefficient `J`, then rewrite the logarithm of a natural power.
-
-Role: provides the logarithmic estimate for the full-divisor seed modulus `q = N^(5J)`.
--/
-theorem log_primorial_fifth_power_pow_le {z J : ℕ} (hz : 2 ≤ z) :
-    Real.log
-        (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) ^ J : ℕ) : ℝ) ≤
-      5 * (J : ℝ) * ((z + 1 : ℕ) : ℝ) * Real.log (z : ℝ) := by
-  let N : ℕ := (PseudoPrime.NumberTheory.PrimeProducts.primeSetLE z).prod id
-  have hbase := log_primeProductLE_fifth_power_le hz
-  have hJ : (0 : ℝ) ≤ (J : ℝ) := Nat.cast_nonneg J
-  have hmul := mul_le_mul_of_nonneg_left hbase hJ
-  change Real.log (((N ^ 5) ^ J : ℕ) : ℝ) ≤ _
-  rw [Nat.cast_pow, Real.log_pow, Nat.cast_pow, Real.log_pow]
-  calc
-    (J : ℝ) * (5 * Real.log (N : ℝ)) ≤ (J : ℝ) * (5 * ((z + 1 : ℕ) : ℝ) * Real.log (z : ℝ)) := by
-      simpa only [N, Nat.cast_pow, Real.log_pow, Nat.cast_mul, Nat.cast_ofNat] using hmul
-    _ = 5 * (J : ℝ) * ((z + 1 : ℕ) : ℝ) * Real.log (z : ℝ) := by ring
-
-/--
-Inputs: a seed exponent `u ≥ 1` and a natural power `J`.
-
-Claim: for the primorial cutoff `z = 2 ^ u`, the logarithm of its fifth-power `J`th power
-is at most `10 J 2 ^ u u log 2`.
-
-Proof: apply the general primorial estimate, use `2 ^ u + 1 ≤ 2 * 2 ^ u`, and evaluate
-`log (2 ^ u)`.
-
-Role: gives the explicit logarithmic upper bound for the seed modulus in the P2 comparison.
--/
-theorem log_primorial_fifth_power_pow_two_le {u J : ℕ} (hu : 1 ≤ u) :
-    Real.log
-        (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J : ℕ) :
-          ℝ) ≤
-      10 * (J : ℝ) * ((2 ^ u : ℕ) : ℝ) * (u : ℝ) * Real.log (2 : ℝ) := by
-  have hz : 2 ≤ 2 ^ u := Nat.pow_le_pow_right (by omega : 1 ≤ 2) hu
-  have hbase := log_primorial_fifth_power_pow_le (J := J) hz
-  have hzR2 : (2 : ℝ) ≤ ((2 ^ u : ℕ) : ℝ) := by exact_mod_cast hz
-  have hlogzpos : 0 < Real.log ((2 ^ u : ℕ) : ℝ) := Real.log_pos (by linarith only [hzR2])
-  have hzp : ((2 ^ u : ℕ) : ℝ) + 1 ≤ 2 * ((2 ^ u : ℕ) : ℝ) := by nlinarith only [hzR2]
-  have hlogz : Real.log ((2 ^ u : ℕ) : ℝ) = (u : ℝ) * Real.log (2 : ℝ) := by
-    rw [Nat.cast_pow, Real.log_pow]
-    norm_num only [Nat.cast_ofNat]
-  have hmul : 5 * (J : ℝ) * ((2 ^ u + 1 : ℕ) : ℝ) ≤ 10 * (J : ℝ) * ((2 ^ u : ℕ) : ℝ) := by
-    have hJ : 0 ≤ (J : ℝ) := Nat.cast_nonneg J
-    have hplus : ((2 ^ u + 1 : ℕ) : ℝ) ≤ 2 * ((2 ^ u : ℕ) : ℝ) := by
-      simpa only [Nat.cast_add, Nat.cast_one] using hzp
-    nlinarith only [hplus, hJ]
-  have hfinal := mul_le_mul_of_nonneg_right hmul (le_of_lt hlogzpos)
-  calc
-    Real.log
-          (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J :
-              ℕ) :
-            ℝ) ≤
-        5 * (J : ℝ) * ((2 ^ u + 1 : ℕ) : ℝ) * Real.log ((2 ^ u : ℕ) : ℝ) :=
-      by simpa only [mul_assoc, mul_left_comm, mul_comm] using hbase
-    _ ≤ 10 * (J : ℝ) * ((2 ^ u : ℕ) : ℝ) * ((u : ℝ) * Real.log (2 : ℝ)) := by
-      rw [← hlogz]
-      exact hfinal
-    _ = 10 * (J : ℝ) * ((2 ^ u : ℕ) : ℝ) * (u : ℝ) * Real.log (2 : ℝ) := by ring
 
 /-- An integer starting exponent for the P2 floor count. The two ceilings enforce
 the count growth and the cutoff parameter for every exponent above this threshold. -/
@@ -304,7 +204,7 @@ theorem p2_full_divisor_seed_count_succ_le_cube {c₀ : ℝ} {J u z T : ℕ} (hc
     T + 1 ≤ z ^ 3 := by
   have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
   have hJR : (1 : ℝ) ≤ (J : ℝ) := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (ne_of_gt hJ))
-  have huR : 0 < (u : ℝ) := by exact_mod_cast (by omega : 0 < u)
+  have huR : 0 < (u : ℝ) := Nat.cast_pos.mpr hu
   have hzR : 0 < (z : ℝ) := by
     rw [hz]
     exact_mod_cast Nat.pow_pos (by norm_num only : 0 < 2)
@@ -341,7 +241,7 @@ theorem p2_full_divisor_seed_count_succ_le_cube {c₀ : ℝ} {J u z T : ℕ} (hc
     rw [Nat.floor_lt (le_of_lt hargpos)]
     exact harg
   rw [hT]
-  omega
+  exact hfloor
 
 /-- Starting exponent that enforces the logarithmic gap and the minimum count `H`. -/
 noncomputable def p2LogMarginStart (c₀ D H : ℝ) (J U : ℕ) : ℕ :=
@@ -368,9 +268,7 @@ theorem powTwo_seed_log_margin_at {c₀ D H : ℝ} {J : ℕ} (hc₀ : 0 < c₀) 
       H ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
       D *
           Real.log
-            (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J :
-                ℕ) :
-              ℝ) <
+            (((((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J : ℕ) : ℝ) <
         (Nat.floor
               (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 : ℕ) :
                   ℝ) /
@@ -432,9 +330,7 @@ theorem powTwo_seed_log_margin_at {c₀ D H : ℝ} {J : ℕ} (hc₀ : 0 < c₀) 
   calc
     D *
           Real.log
-            (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J :
-                ℕ) :
-              ℝ) ≤
+            (((((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J : ℕ) : ℝ) ≤
         10 * D * (J : ℝ) * ((2 ^ u : ℕ) : ℝ) * (u : ℝ) * Real.log 2 :=
       by simpa only [mul_assoc, mul_left_comm, mul_comm] using hlogscaled
     _ <
@@ -468,10 +364,7 @@ theorem exists_powTwo_seed_log_margin {c₀ D H : ℝ} {J : ℕ} (hc₀ : 0 < c�
         H ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
         D *
             Real.log
-              (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^
-                    J :
-                  ℕ) :
-                ℝ) <
+              (((((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J : ℕ) : ℝ) <
           (Nat.floor
                 (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 :
                       ℕ) :
@@ -500,10 +393,7 @@ theorem exists_p2_seed_log_multiple_below_floor_half {c₀ D H : ℝ} {J : ℕ} 
         H ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
         D *
             Real.log
-              (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^
-                    J :
-                  ℕ) :
-                ℝ) <
+              (((((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J : ℕ) : ℝ) <
           (Nat.floor
                 (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 :
                       ℕ) :
@@ -671,18 +561,15 @@ at any required minimum scale.
 theorem p2_seed_q_six_loggap_at {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J) (U₀ : ℕ)
     (hU₀ : 10 ≤ U₀) (H : ℕ) {u : ℕ} (hu : p2LogGapStart c₀ J w U₀ H ≤ u) :
     U₀ ≤ u ∧
-      2 ≤ ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
+      2 ≤ ((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
       Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ≤
-        ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
+        ((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
       H ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
       2 ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
       Real.log (40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) / c₀) +
           6 *
             Real.log
-              (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^
-                    J :
-                  ℕ) :
-                ℝ) <
+              (((((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J : ℕ) : ℝ) <
         (Nat.floor
               (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 : ℕ) :
                   ℝ) /
@@ -705,7 +592,7 @@ theorem p2_seed_q_six_loggap_at {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ 
     linarith only [hratio]
   obtain ⟨huU, hparam, hthresholdMax, hDlog⟩ := powTwo_seed_log_margin_at hc₀ hD hJ U₀ hU₀ hu
   have hu10 : 10 ≤ u := le_trans hU₀ huU
-  let N : ℕ := (PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id
+  let N : ℕ := (NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id
   let q : ℕ := (N ^ 5) ^ J
   let t : ℕ := Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1
   have hthreshold : H ≤ t := by
@@ -714,14 +601,11 @@ theorem p2_seed_q_six_loggap_at {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ 
   have htTwo : 2 ≤ t := by
     change 2 ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1
     exact_mod_cast le_trans (le_max_right _ _) hthresholdMax
-  have hcount := primeCounting_two_pow_lower hu10
-  have hNlower : 2 ^ (3 * u) ≤ N := by
-    calc
-      2 ^ (3 * u) ≤ 2 ^ Nat.primeCounting (2 ^ u) := Nat.pow_le_pow_right (by omega : 1 ≤ 2) hcount
-      _ ≤ N := by
-        dsimp only [N]
-        exact primeProductLE_ge_two_pow_primeCounting _
-  have hNge2 : 2 ≤ N := le_trans (Nat.le_self_pow (by omega : 3 * u ≠ 0) 2) hNlower
+  have huOne : 1 ≤ u := le_trans (by decide : 1 ≤ 10) hu10
+  have hNlower : (2 ^ u) ^ 3 ≤ N := cube_le_dyadic_primorial hu10 rfl
+  have hNge2 : 2 ≤ N :=
+    (Nat.le_self_pow (Nat.ne_of_gt huOne) 2).trans
+      ((Nat.le_self_pow (by decide : 3 ≠ 0) _).trans hNlower)
   have hNpos : 0 < N := lt_of_lt_of_le (by norm_num only : 0 < 2) hNge2
   have hqNat : 2 ≤ q := by
     dsimp only [q]
@@ -730,18 +614,11 @@ theorem p2_seed_q_six_loggap_at {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ 
       _ ≤ N ^ 5 := Nat.le_self_pow (by norm_num only : 5 ≠ 0) N
       _ ≤ (N ^ 5) ^ J := Nat.le_self_pow (Nat.ne_of_gt hJ) (N ^ 5)
   have hcube := powTwo_ge_cube hu10
-  have hTupper :=
-    p2_full_divisor_seed_count_succ_le_cube hc₀ hJ (by omega : 1 ≤ u) rfl hcube hparam rfl
+  have hTupper := p2_full_divisor_seed_count_succ_le_cube hc₀ hJ huOne rfl hcube hparam rfl
   have hTupper' :
     Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ≤ (2 ^ u) ^ 3 := by
     simpa only [Nat.cast_pow, Nat.cast_ofNat] using hTupper
-  have hpow3 : 2 ^ (3 * u) = (2 ^ u) ^ 3 := by rw [Nat.mul_comm 3 u, pow_mul]
-  have htN : Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ≤ N := by
-    calc
-      Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ≤ (2 ^ u) ^ 3 :=
-        hTupper'
-      _ ≤ N := by
-        rw [← hpow3]; exact hNlower
+  have htN : t ≤ N := hTupper'.trans hNlower
   have hNq : N ≤ q := by
     dsimp only [q]
     calc
@@ -775,194 +652,6 @@ theorem p2_seed_q_six_loggap_at {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ 
   have hfinal := lt_of_le_of_lt hlogbound hDlog'
   simpa only [C] using hfinal
 
-/--
-Inputs: a positive scale `c₀`, a positive exponent `J`, a factor count `w`, and a lower
-cutoff `U₀ ≥ 10`.
-
-Claim: at some `u ≥ U₀`, the coefficient logarithm plus `6 log q` lies below the
-half-exponential floor margin, for `q` equal to the primorial seed power; its floor count is
-at least two.
-
-Proof: choose a logarithmic multiplier that absorbs the fixed coefficient and sixth power,
-apply the lower-cutoff seed log comparison, and use `q ≥ 2` to absorb its constant.
-
-Role: supplies the logarithmic hypothesis needed to absorb the `q ^ 6` P2 left-side bound
-at any required minimum scale.
--/
-theorem exists_p2_seed_q_six_loggap_from {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J) (U₀ : ℕ)
-    (hU₀ : 10 ≤ U₀) (H : ℕ := primeTailCountThreshold1024) :
-    ∃ u : ℕ,
-      U₀ ≤ u ∧
-        2 ≤ ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
-        Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ≤
-          ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
-        H ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
-        2 ≤ Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
-        Real.log (40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) / c₀) +
-            6 *
-              Real.log
-                (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^
-                      J :
-                    ℕ) :
-                  ℝ) <
-          (Nat.floor
-                (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 :
-                      ℕ) :
-                    ℝ) /
-                  2) :
-              ℝ) *
-            Real.log 2 := by
-  exact ⟨_, p2_seed_q_six_loggap_at (w := w) hc₀ hJ U₀ hU₀ H le_rfl⟩
-
-/--
-Inputs: a positive scale `c₀` and a positive natural exponent `J`.
-
-Claim: at some `u ≥ 10`, the coefficient logarithm plus `6 log q` lies below the
-half-exponential floor margin, for `q` equal to the primorial seed power.
-
-Proof: specialize the lower-cutoff result to `U₀ = 10` and discard its additional floor
-count lower bound.
-
-Role: keeps the standard P2 logarithmic-gap interface.
--/
-theorem exists_p2_seed_q_six_loggap {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J) :
-    ∃ u : ℕ,
-      10 ≤ u ∧
-        2 ≤ ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
-        Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ≤
-          ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
-        PseudoPrime.AnalyticNumberTheory.AGP.primeTailCountThreshold1024 ≤
-          Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
-        Real.log (40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) / c₀) +
-            6 *
-              Real.log
-                (((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^
-                      J :
-                    ℕ) :
-                  ℝ) <
-          (Nat.floor
-                (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 :
-                      ℕ) :
-                    ℝ) /
-                  2) :
-              ℝ) *
-            Real.log 2 := by
-  obtain ⟨u, hu, hq, htq, hthreshold, _, hlog⟩ :=
-    exists_p2_seed_q_six_loggap_from hc₀ hJ 10 (by norm_num only)
-  exact ⟨u, hu, hq, htq, hthreshold, hlog⟩
-
-/--
-Inputs: positive `c₀` and a positive natural exponent `J`.
-
-Claim: for some `u ≥ 10`, the sixth-power polynomial majorant in `q` is strictly below
-`c₀ * 2 ^ floor(t / 2)` for the primorial seed power.
-
-Proof: apply the logarithmic margin from `exists_p2_seed_q_six_loggap` and exponentiate.
-
-Role: supplies the right-side numerical bound for the P2 concentration comparison.
--/
-theorem exists_p2_seed_q_six_absorption {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J) :
-    ∃ u : ℕ,
-      10 ≤ u ∧
-        2 ≤ ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
-        Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ≤
-          ((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id ^ 5) ^ J ∧
-        PseudoPrime.AnalyticNumberTheory.AGP.primeTailCountThreshold1024 ≤
-          Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
-        40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) *
-            ((((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J :
-                ℝ) ^
-              6 <
-          c₀ *
-            (2 : ℝ) ^
-              (Nat.floor
-                (((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 :
-                      ℕ) :
-                    ℝ) /
-                  2)) := by
-  obtain ⟨u, hu10, hq, htq, hthreshold, hlog⟩ := exists_p2_seed_q_six_loggap (w := w) hc₀ hJ
-  let N : ℕ := (PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id
-  let q : ℕ := (N ^ 5) ^ J
-  let t : ℕ := Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1
-  have hqR : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast (show 2 ≤ q by simpa only [N, q] using hq)
-  have hAbs :=
-    p2_q_six_absorbed_by_exp (q := (q : ℝ)) (J := J) (w := w) (n := Nat.floor ((t : ℝ) / 2)) hc₀ hqR
-      hJ (by simpa only [N, q, t] using hlog)
-  refine ⟨u, hu10, hq, htq, hthreshold, ?_⟩
-  simpa only [Nat.cast_pow, N, q, t] using hAbs
-
-/--
-Inputs: positive `c₀`, a positive natural exponent `J`, and a natural factor count `w`.
-
-Claim: for some `u ≥ 10`, the seed parameters `q` and `t` satisfy the boxed P2 concentration
-inequality.
-
-Proof: bound its left side by `40 J (2 ^ w + 1) q ^ 6`, then use the half-exponential
-absorption theorem for the same seed scale.
-
-Role: closes the numerical P2 concentration gate for the full-divisor seed construction.
--/
-theorem exists_p2_full_divisor_concentration_bound {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J) :
-    ∃ u q t : ℕ,
-      10 ≤ u ∧
-        q = (((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J ∧
-        t = Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
-        PseudoPrime.AnalyticNumberTheory.AGP.primeTailCountThreshold1024 ≤ t ∧
-        2 * Nat.primeCounting (1024 * t) ≤ t ∧
-        ((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) : ℕ) : ℝ) <
-          PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
-            ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) ∧
-        10 * (J : ℝ) * ((t : ℝ) + 3) * Real.log (q : ℝ) *
-            ((2 : ℝ) ^ w * (q : ℝ) ^ 2 * (t : ℝ) * Real.log (q : ℝ) + (q : ℝ)) <
-          c₀ * (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2)) := by
-  obtain ⟨u, hu10, hqNat, htq, hthreshold, hAbs⟩ := exists_p2_seed_q_six_absorption (w := w) hc₀ hJ
-  let N : ℕ := (PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id
-  let q : ℕ := (N ^ 5) ^ J
-  let t : ℕ := Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1
-  have hleft := p2_concentration_log_left_le_q_six (q := q) (t := t) (J := J) (w := w) hqNat htq
-  refine ⟨u, q, t, hu10, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rfl
-  · rfl
-  · simpa only [t] using
-      (show
-        PseudoPrime.AnalyticNumberTheory.AGP.primeTailCountThreshold1024 ≤
-          Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1
-        by exact_mod_cast hthreshold)
-  · exact
-      PseudoPrime.AnalyticNumberTheory.AGP.primeCounting_le_half_from_threshold1024
-        (by simpa only [t] using hthreshold)
-  · have hseedCount :=
-      PseudoPrime.AnalyticNumberTheory.AGP.primeProductLE_count_lower_of_two_pow hc₀ hu10 hJ
-    have hApos : 0 < c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2) := by positivity
-    have hfloor :
-      (Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) : ℝ) ≤
-        c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2) :=
-      Nat.floor_le (le_of_lt hApos)
-    have hdouble :
-      2 * (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) ≤
-        PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
-          ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) := by
-      calc
-        2 * (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) =
-            c₀ * (2 ^ u : ℝ) ^ 2 / (10 * (J : ℝ) * (u : ℝ) * Real.log 2) :=
-          by
-          field_simp
-          norm_num only
-        _ ≤
-            PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
-              ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) :=
-          by simpa only [q, N, Nat.cast_pow, Nat.cast_ofNat] using hseedCount
-    have hAstrict :
-      c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2) <
-        2 * (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) := by
-      nlinarith only [hApos]
-    exact lt_of_le_of_lt hfloor (lt_of_lt_of_le hAstrict hdouble)
-  have hAbs' :
-    40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) * (q : ℝ) ^ 6 < c₀ * (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2)) := by
-    simpa only [Nat.cast_pow, N, q, t] using hAbs
-  have hcombine := lt_of_le_of_lt hleft hAbs'
-  simpa only [Nat.cast_add, Nat.cast_ofNat, mul_assoc] using hcombine
-
 /-- Starting exponent for the P2 concentration and prime-tail conditions with
 prescribed lower bound `q₀`. The tail threshold depends only on `R`. -/
 noncomputable def p2ConcentrationStart (c₀ : ℝ) (J w q₀ R : ℕ) (hR : 0 < R) : ℕ :=
@@ -987,13 +676,12 @@ theorem p2_concentration_at {c₀ : ℝ} {J w R : ℕ} (hc₀ : 0 < c₀) (hJ : 
       10 ≤ u ∧
         q₀ ≤ q ∧
         q₀ ≤ u ∧
-        q = (((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J ∧
+        q = (((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J ∧
         t = Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
         primeTailCountThresholdFor R hR ≤ t ∧
         2 * Nat.primeCounting (R * t) ≤ t ∧
         ((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) : ℕ) : ℝ) <
-          PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
-            ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) ∧
+          reliableProp15Coefficient c₀ 1 q * ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) ∧
         10 * (J : ℝ) * ((t : ℝ) + 3) * Real.log (q : ℝ) *
             ((2 : ℝ) ^ w * (q : ℝ) ^ 2 * (t : ℝ) * Real.log (q : ℝ) + (q : ℝ)) <
           c₀ * (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2)) := by
@@ -1001,25 +689,15 @@ theorem p2_concentration_at {c₀ : ℝ} {J w R : ℕ} (hc₀ : 0 < c₀) (hJ : 
   obtain ⟨huU₀, hqNat, htq, hthreshold, _, hlog⟩ :=
     p2_seed_q_six_loggap_at (w := w) hc₀ hJ U₀ (le_max_left _ _) (primeTailCountThresholdFor R hR)
       hu
-  have hu10 : 10 ≤ u :=
-    le_trans
-      (by
-        dsimp only [U₀]; omega)
-      huU₀
-  let N : ℕ := (PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id
+  have hu10 : 10 ≤ u := le_trans (le_max_left _ _) huU₀
+  let N : ℕ := (NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id
   let q : ℕ := (N ^ 5) ^ J
   let t : ℕ := Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1
   have hqNat' : 2 ≤ q := by simpa only [N, q] using hqNat
   have hcube := powTwo_ge_cube hu10
   have huCube : u ≤ u ^ 3 := Nat.le_self_pow (by norm_num only : 3 ≠ 0) u
   have huTwo : u ≤ 2 ^ u := le_trans huCube hcube
-  have hNlower : 2 ^ (3 * u) ≤ N := by
-    calc
-      2 ^ (3 * u) ≤ 2 ^ Nat.primeCounting (2 ^ u) :=
-        Nat.pow_le_pow_right (by omega : 1 ≤ 2) (primeCounting_two_pow_lower hu10)
-      _ ≤ N := by
-        dsimp only [N]
-        exact PseudoPrime.AnalyticNumberTheory.AGP.primeProductLE_ge_two_pow_primeCounting _
+  have hNlower : (2 ^ u) ^ 3 ≤ N := cube_le_dyadic_primorial hu10 rfl
   have hNq : N ≤ q := by
     dsimp only [q]
     calc
@@ -1030,51 +708,14 @@ theorem p2_concentration_at {c₀ : ℝ} {J w R : ℕ} (hc₀ : 0 < c₀) (hJ : 
       dsimp only [U₀]; exact le_max_right _ _
     exact le_trans hU₀q huU₀
   have hq₀ : q₀ ≤ q := by
-    have huN : u ≤ N := by
-      have hpow : 2 ^ u ≤ 2 ^ (3 * u) := Nat.pow_le_pow_right (by omega : 1 ≤ 2) (by omega)
-      exact le_trans huTwo (le_trans hpow hNlower)
+    have huN : u ≤ N := by exact huTwo.trans ((Nat.le_self_pow (by decide : 3 ≠ 0) _).trans hNlower)
     exact le_trans hq₀u (le_trans huN hNq)
   have hqR : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hqNat'
   have hAbs :=
-    PseudoPrime.AnalyticNumberTheory.AGP.p2_q_six_absorbed_by_exp (q := (q : ℝ)) (J := J) (w := w)
-      (n := Nat.floor ((t : ℝ) / 2)) hc₀ hqR hJ (by simpa only [N, q, t] using hlog)
-  have hleft :=
-    PseudoPrime.AnalyticNumberTheory.AGP.p2_concentration_log_left_le_q_six (q := q) (t := t) (J :=
-      J) (w := w) hqNat' htq
-  have hseedCount :=
-    PseudoPrime.AnalyticNumberTheory.AGP.primeProductLE_count_lower_of_two_pow hc₀ hu10 hJ
-  have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
-  have hJpos : 0 < (J : ℝ) := by exact_mod_cast hJ
-  have huPos : 0 < (u : ℝ) := by exact_mod_cast (by omega : 0 < u)
-  have hzPos : 0 < (2 ^ u : ℝ) := by exact_mod_cast Nat.pow_pos (by norm_num only : 0 < 2)
-  have hApos : 0 < c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2) :=
-    div_pos (mul_pos hc₀ (sq_pos_of_pos hzPos))
-      (mul_pos (mul_pos (mul_pos (by norm_num only : (0 : ℝ) < 20) hJpos) huPos) hlog2)
-  have hfloor :
-    (Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) : ℝ) ≤
-      c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2) :=
-    Nat.floor_le (le_of_lt hApos)
-  have hdouble :
-    2 * (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) ≤
-      PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
-        ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) := by
-    calc
-      2 * (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) =
-          c₀ * (2 ^ u : ℝ) ^ 2 / (10 * (J : ℝ) * (u : ℝ) * Real.log 2) :=
-        by ring
-      _ ≤
-          PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
-            ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) :=
-        by simpa only [q, N, Nat.cast_pow, Nat.cast_ofNat] using hseedCount
-  have hAstrict :
-    c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2) <
-      2 * (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) := by
-    nlinarith only [hApos]
-  have hseed :
-    (Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) : ℝ) <
-      PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
-        ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) :=
-    lt_of_le_of_lt hfloor (lt_of_lt_of_le hAstrict hdouble)
+    p2_q_six_absorbed_by_exp (q := (q : ℝ)) (J := J) (w := w) (n := Nat.floor ((t : ℝ) / 2)) hc₀ hqR
+      hJ (by simpa only [N, q, t] using hlog)
+  have hleft := p2_concentration_log_left_le_q_six (q := q) (t := t) (J := J) (w := w) hqNat' htq
+  have hseed := primorial_floor_lt_count hc₀ hu10 hJ
   have hAbs' :
     40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) * (q : ℝ) ^ 6 < c₀ * (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2)) := by
     simpa only [Nat.cast_pow, N, q, t] using hAbs
@@ -1087,7 +728,7 @@ theorem p2_concentration_at {c₀ : ℝ} {J w R : ℕ} (hc₀ : 0 < c₀) (hJ : 
         primeTailCountThresholdFor R hR ≤
           Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1
         by exact_mod_cast hthreshold)
-  · exact primeCounting_le_half_from_threshold (by simpa only [t] using hthreshold)
+  · exact primeCounting_half_at hR hthreshold
   · simpa only [Nat.cast_add, Nat.cast_ofNat, mul_assoc] using hcombine
 
 /--
@@ -1109,13 +750,12 @@ theorem exists_p2_full_divisor_concentration_bound_above {c₀ : ℝ} {J w R : �
       10 ≤ u ∧
         q₀ ≤ q ∧
         q₀ ≤ u ∧
-        q = (((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J ∧
+        q = (((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J ∧
         t = Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
         primeTailCountThresholdFor R hR ≤ t ∧
         2 * Nat.primeCounting (R * t) ≤ t ∧
         ((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) : ℕ) : ℝ) <
-          PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
-            ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) ∧
+          reliableProp15Coefficient c₀ 1 q * ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) ∧
         10 * (J : ℝ) * ((t : ℝ) + 3) * Real.log (q : ℝ) *
             ((2 : ℝ) ^ w * (q : ℝ) ^ 2 * (t : ℝ) * Real.log (q : ℝ) + (q : ℝ)) <
           c₀ * (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2)) := by
@@ -1123,47 +763,10 @@ theorem exists_p2_full_divisor_concentration_bound_above {c₀ : ℝ} {J w R : �
   exact ⟨_, q, t, h⟩
 
 /--
-Inputs: a positive seed coefficient, a positive exponent, and a factor-count
-parameter for the P2 concentration bound.
-
-Claim: the selected primorial scale satisfies all existing P2 and cutoff
-conditions, together with the stronger initial-count margin
-`c₀ z^2 / (10 J u log 2) ≤ coefficient * 2^π(z)`.
-
-Proof: retain `exists_p2_full_divisor_concentration_bound` and expose the
-prime-product estimate already used in its seed-count proof.
-
-Role: provides enough strict margin to account for both exceptional-factor
-removal and exclusion of the divisor `1` in the initial seed average.
--/
-theorem exists_powTwo_seed_concentration {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < J) :
-    ∃ u q t : ℕ,
-      10 ≤ u ∧
-        q = (((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J ∧
-        t = Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
-        PseudoPrime.AnalyticNumberTheory.AGP.primeTailCountThreshold1024 ≤ t ∧
-        2 * Nat.primeCounting (1024 * t) ≤ t ∧
-        ((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) : ℕ) : ℝ) <
-          PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
-            ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) ∧
-        c₀ * (2 ^ u : ℝ) ^ 2 / (10 * (J : ℝ) * (u : ℝ) * Real.log 2) ≤
-          PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
-            ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) ∧
-        10 * (J : ℝ) * ((t : ℝ) + 3) * Real.log (q : ℝ) *
-            ((2 : ℝ) ^ w * (q : ℝ) ^ 2 * (t : ℝ) * Real.log (q : ℝ) + (q : ℝ)) <
-          c₀ * (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2)) := by
-  obtain ⟨u, q, t, hu, hq, ht, hthreshold, htail, hseed, hbox⟩ :=
-    exists_p2_full_divisor_concentration_bound hc₀ hJ
-  have hmargin :=
-    PseudoPrime.AnalyticNumberTheory.AGP.primeProductLE_count_lower_of_two_pow hc₀ hu hJ
-  refine ⟨u, q, t, hu, hq, ht, hthreshold, htail, hseed, ?_, hbox⟩
-  simpa only [hq, Nat.cast_pow, Nat.cast_ofNat] using hmargin
-
-/--
 Inputs: a positive seed coefficient, a positive exponent, a factor-count parameter, and a lower
 bound required for the primorial seed modulus.
 
-Claim: one scale meets the lower-bound, cutoff-1024, initial-count-margin, and full-divisor P2
+Claim: one scale meets the lower-bound, cutoff-`R`, initial-count-margin, and full-divisor P2
 concentration conditions simultaneously.
 
 Proof: apply the lower-bounded concentration theorem, then expose the primorial count estimate
@@ -1178,23 +781,20 @@ theorem exists_powTwo_seed_concentration_above {c₀ : ℝ} {J w R : ℕ} (hc₀
       10 ≤ u ∧
         q₀ ≤ q ∧
         q₀ ≤ u ∧
-        q = (((PseudoPrime.NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J ∧
+        q = (((NumberTheory.PrimeProducts.primeSetLE (2 ^ u)).prod id : ℕ) ^ 5) ^ J ∧
         t = Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1 ∧
         primeTailCountThresholdFor R hR ≤ t ∧
         2 * Nat.primeCounting (R * t) ≤ t ∧
         ((Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) : ℕ) : ℝ) <
-          PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
-            ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) ∧
+          reliableProp15Coefficient c₀ 1 q * ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) ∧
         c₀ * (2 ^ u : ℝ) ^ 2 / (10 * (J : ℝ) * (u : ℝ) * Real.log 2) ≤
-          PseudoPrime.AnalyticNumberTheory.AGP.reliableProp15Coefficient c₀ 1 q *
-            ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) ∧
+          reliableProp15Coefficient c₀ 1 q * ((2 ^ Nat.primeCounting (2 ^ u) : ℕ) : ℝ) ∧
         10 * (J : ℝ) * ((t : ℝ) + 3) * Real.log (q : ℝ) *
             ((2 : ℝ) ^ w * (q : ℝ) ^ 2 * (t : ℝ) * Real.log (q : ℝ) + (q : ℝ)) <
           c₀ * (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2)) := by
   obtain ⟨u, q, t, hu, hq₀, hq₀u, hq, ht, hthreshold, htail, hseed, hbox⟩ :=
     exists_p2_full_divisor_concentration_bound_above hc₀ hJ q₀ hR
-  have hmargin :=
-    PseudoPrime.AnalyticNumberTheory.AGP.primeProductLE_count_lower_of_two_pow hc₀ hu hJ
+  have hmargin := primeProductLE_count_lower_of_two_pow hc₀ hu hJ
   refine ⟨u, q, t, hu, hq₀, hq₀u, hq, ht, hthreshold, htail, hseed, ?_, hbox⟩
   simpa only [hq, Nat.cast_pow, Nat.cast_ofNat] using hmargin
 
@@ -1856,53 +1456,6 @@ theorem p2_seed_ratio_lower_bound_of_cubic_scale {c₀ : ℝ} {m z : ℕ} (hc₀
       ring
     _ ≤ (c₀ * (z : ℝ)) * (160 * Real.log 2) := mul_le_mul_of_nonneg_right hcz (le_of_lt hden1)
     _ = c₀ * (z : ℝ) * (160 * Real.log 2) := by ring
-
-/--
-Inputs: the seed parameter formula, a cubic lower bound `m ^ 3 ≤ z`, and a strict bound on
-`c₀` relative to `m`.
-
-Claim: the seed count satisfies `T + 1 ≤ z ^ 3`.
-
-Content: the parameter bound makes the real number inside the floor strictly less than
-`z ^ 3`; `Nat.floor_lt` then gives the required natural-number inequality.
-
-Role: this supplies the size hypothesis for `p2_fixed_factor_seed_scale_comparison`.
--/
-theorem p2_seed_count_succ_le_cube_of_parameter_bound {c₀ : ℝ} {m z T : ℕ} (hc₀ : 0 < c₀)
-    (hm : 1 ≤ m) (hz : z = 2 ^ m) (hcubic : m ^ 3 ≤ z) (hparam : c₀ < 20 * Real.log 2 * (m : ℝ) ^ 4)
-    (hT : T = Nat.floor (c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2))) : T + 1 ≤ z ^ 3 := by
-  have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
-  have hmpos : 0 < (m : ℝ) := by exact_mod_cast (lt_of_lt_of_le (by norm_num only : 0 < 1) hm)
-  have hzR : 0 < (z : ℝ) := by
-    rw [hz]
-    exact_mod_cast (Nat.pow_pos (by norm_num only : 0 < 2))
-  have hden : 0 < 20 * (m : ℝ) * Real.log 2 :=
-    mul_pos (mul_pos (by norm_num only : (0 : ℝ) < 20) hmpos) hlog2
-  have harg : c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2) < ((z ^ 3 : ℕ) : ℝ) := by
-    have hparam' : c₀ / (20 * (m : ℝ) * Real.log 2) < (m : ℝ) ^ 3 := by
-      apply (div_lt_iff₀ hden).2
-      calc
-        c₀ < 20 * Real.log 2 * (m : ℝ) ^ 4 := hparam
-        _ = (m : ℝ) ^ 3 * (20 * (m : ℝ) * Real.log 2) := by ring
-    have hcubicR : (m : ℝ) ^ 3 ≤ (z : ℝ) := by exact_mod_cast hcubic
-    have hmul : (c₀ / (20 * (m : ℝ) * Real.log 2)) * (z : ℝ) ^ 2 < (m : ℝ) ^ 3 * (z : ℝ) ^ 2 :=
-      mul_lt_mul_of_pos_right hparam' (sq_pos_of_pos hzR)
-    calc
-      c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2) =
-          (c₀ / (20 * (m : ℝ) * Real.log 2)) * (z : ℝ) ^ 2 :=
-        by ring
-      _ < (m : ℝ) ^ 3 * (z : ℝ) ^ 2 := hmul
-      _ ≤ (z : ℝ) ^ 3 := by
-        calc
-          (m : ℝ) ^ 3 * (z : ℝ) ^ 2 ≤ (z : ℝ) * (z : ℝ) ^ 2 :=
-            mul_le_mul_of_nonneg_right hcubicR (sq_nonneg (z : ℝ))
-          _ = (z : ℝ) ^ 3 := by ring
-      _ = ((z ^ 3 : ℕ) : ℝ) := by rw [Nat.cast_pow]
-  have hfloor : Nat.floor (c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2)) < z ^ 3 := by
-    rw [Nat.floor_lt (le_of_lt (div_pos (mul_pos hc₀ (sq_pos_of_pos hzR)) hden))]
-    exact harg
-  rw [hT]
-  omega
 
 /--
 Inputs: a positive coefficient, a finite positive-base set `W`, and fixed cutoffs `x₀` and `C`.

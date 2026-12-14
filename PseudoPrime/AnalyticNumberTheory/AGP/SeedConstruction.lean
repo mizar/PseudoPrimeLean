@@ -70,7 +70,7 @@ theorem exists_seed_modulus_of_initial_threshold (c₀ : ℝ) (x₀ x N T : ℕ)
     rcases hS p (hSsmall_sub hp) with ⟨_, _, _, d, hd, _, heq⟩
     exact ⟨d, hd, heq⟩
   have hSpos : 0 < Ssmall.card := lt_of_le_of_lt (Nat.zero_le _) hSsmallSize
-  have hprimeCount := primeCounting_bound_of_primeTailCountThreshold (Nat.le_of_lt hSsmallSize)
+  have hprimeCount := primeCounting_half_at (by decide : 0 < 60) (Nat.le_of_lt hSsmallSize)
   obtain ⟨hLsq, hLprimeFactors, hLreciprocal, hLlambda, hLcard⟩ :=
     seed_prime_tail_auxiliary_modulus_data Ssmall k N hprime hseed hSpos hprimeCount
   refine
@@ -132,7 +132,7 @@ theorem exists_seed_modulus_of_initial_threshold120 (c₀ : ℝ) (x₀ x N T : �
     rcases hS p (hSsmall_sub hp) with ⟨_, _, _, d, hd, _, heq⟩
     exact ⟨d, hd, heq⟩
   have hSpos : 0 < Ssmall.card := lt_of_le_of_lt (Nat.zero_le _) hSsmallSize
-  have hprimeCount := primeCounting_le_half_from_threshold120 (Nat.le_of_lt hSsmallSize)
+  have hprimeCount := primeCounting_half_at (by decide : 0 < 120) (Nat.le_of_lt hSsmallSize)
   obtain ⟨hLsq, hLprimeFactors, hLreciprocal, hLlambda, hLcard⟩ :=
     seed_prime_tail_auxiliary_modulus_data_of_cutoff Ssmall k N 120 (by norm_num only) hprime hseed
       hSpos hprimeCount
@@ -197,7 +197,7 @@ theorem exists_seed_modulus_prop15_input120 (c₀ : ℝ) (x₀ x N T : ℕ)
     ⟨k, S, L, hk, hkpow, hSsize, hScard, hS, hL, hLsq, hLprimeFactors, hLreciprocal, hLlambda,
       hLcard⟩ :=
     exists_seed_modulus_of_initial_threshold120 c₀ x₀ x N T hT hcount hx hN hSquarefree hlower
-  have hprimeCount := primeCounting_le_half_from_threshold120 (Nat.le_of_lt hSsize)
+  have hprimeCount := primeCounting_half_at (by decide : 0 < 120) (Nat.le_of_lt hSsize)
   have hxTwo : 2 ≤ x := le_trans hcount.1 hx
   have hLreciprocalC : (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (120 : ℝ)⁻¹ := by
     simpa only [one_div, Nat.cast_ofNat] using hLreciprocal
@@ -208,7 +208,6 @@ theorem exists_seed_modulus_prop15_input120 (c₀ : ℝ) (x₀ x N T : ℕ)
     ⟨k, S, L, hk, hkpow, hSsize, hScard, hS, hL, hLsq, hLprimeFactors, hLreciprocal, hLlambda,
       hLcard, harithmetic⟩
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a uniform modulus-one count, a seed threshold `T`, and a choice of
 `z` and `s` whose primorial fits below the Proposition 1.5 cutoff.
@@ -229,7 +228,7 @@ arithmetic stage of reliable §2.
 -/
 theorem exists_seed_modulus_of_fixedFactorCount (c₀ : ℝ) (hc₀ : 0 < c₀) (x₀ x z s T : ℕ)
     (hT : primeTailCountThreshold ≤ T) (hcount : ReliableProp15UniformCount c₀ 1 1 x₀) (hx : x₀ ≤ x)
-    (hcut : (primeSetLE z).prod id ≤ reliableProp15DivisorCutoff x)
+    (hcut : (NumberTheory.PrimeProducts.primeSetLE z).prod id ≤ reliableProp15DivisorCutoff x)
     (hlower :
       (T : ℝ) <
         reliableProp15Coefficient c₀ 1 x *
@@ -242,12 +241,14 @@ theorem exists_seed_modulus_of_fixedFactorCount (c₀ : ℝ) (hc₀ : 0 < c₀) 
         (∀ p ∈ S,
           Nat.Prime p ∧
             p ≤ x ∧
-            ∃ d, d ∣ (primeSetLE z).prod id ∧ d ≤ reliableProp15DivisorCutoff x ∧ p = d * k + 1) ∧
+            ∃ d,
+              d ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
+                d ≤ reliableProp15DivisorCutoff x ∧ p = d * k + 1) ∧
         L = (S.filter (fun p => 60 * S.card < p)).prod id ∧
         Squarefree L ∧
         L.primeFactors = S.filter (fun p => 60 * S.card < p) ∧
         (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ) ∧
-        ArithmeticFunction.carmichael L ∣ k * (primeSetLE z).prod id ∧
+        ArithmeticFunction.carmichael L ∣ k * (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
         S.card ≤ 2 * (S.filter (fun p => 60 * S.card < p)).card := by
   have hxnat : 1 < x := by exact lt_of_lt_of_le (by norm_num only : 1 < 2) (le_trans hcount.1 hx)
   have hxreal : (1 : ℝ) < (x : ℝ) := by exact_mod_cast hxnat
@@ -260,7 +261,9 @@ theorem exists_seed_modulus_of_fixedFactorCount (c₀ : ℝ) (hc₀ : 0 < c₀) 
   have hdivcard := choose_le_restricted_card_of_prime_products (s := s) hcut
   have hdivcardR :
     ((Nat.choose (Nat.primeCounting z) s : ℕ) : ℝ) ≤
-      ((restrictedDivisors ((primeSetLE z).prod id) (reliableProp15DivisorCutoff x)).card : ℝ) := by
+      ((restrictedDivisors ((NumberTheory.PrimeProducts.primeSetLE z).prod id)
+            (reliableProp15DivisorCutoff x)).card :
+        ℝ) := by
     exact Nat.cast_le.mpr hdivcard
   have hbinomial :
     ((((Nat.primeCounting z + 1 - s : ℕ) ^ s : ℕ) : ℝ) / (s.factorial : ℝ)) ≤
@@ -268,15 +271,18 @@ theorem exists_seed_modulus_of_fixedFactorCount (c₀ : ℝ) (hc₀ : 0 < c₀) 
     simpa only [Nat.cast_pow] using Nat.pow_le_choose (α := ℝ) s (Nat.primeCounting z)
   have hchooseLE :
     ((((Nat.primeCounting z + 1 - s : ℕ) ^ s : ℕ) : ℝ) / (s.factorial : ℝ)) ≤
-      ((restrictedDivisors ((primeSetLE z).prod id) (reliableProp15DivisorCutoff x)).card : ℝ) :=
+      ((restrictedDivisors ((NumberTheory.PrimeProducts.primeSetLE z).prod id)
+            (reliableProp15DivisorCutoff x)).card :
+        ℝ) :=
     le_trans hbinomial hdivcardR
   have hscaled := mul_le_mul_of_nonneg_left hchooseLE (le_of_lt hcoef)
   have hlower' := lt_of_lt_of_le hlower hscaled
-  have hNpos := primeProductLE_pos z
-  have hNdata := primeProductLE_data z
+  have hNpos := NumberTheory.PrimeProducts.primeProductLE_pos z
+  have hNdata := NumberTheory.PrimeProducts.primeProductLE_data z
   exact
-    exists_seed_modulus_of_initial_threshold c₀ x₀ x ((primeSetLE z).prod id) T hT hcount hx
-      (Nat.ne_of_gt hNpos) hNdata.1 hlower'
+    exists_seed_modulus_of_initial_threshold c₀ x₀ x
+      ((NumberTheory.PrimeProducts.primeSetLE z).prod id) T hT hcount hx (Nat.ne_of_gt hNpos)
+      hNdata.1 hlower'
 
 /--
 Inputs: the uniform modulus-1 count, a squarefree nonzero modulus `N`, and a
@@ -404,7 +410,6 @@ theorem initialCount_lower_full_threshold (c₀ : ℝ) (x N T : ℕ) (hN : N ≠
   rw [restrictedDivisors_card_eq_two_pow hN hSquarefree hcutoff]
   exact hlower
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: the modulus-1 uniform count, a cutoff `z`, and bounds placing the
 product of primes at most `z` below the divisor cutoff with enough divisors.
@@ -423,7 +428,7 @@ Role: this is the finite arithmetic bridge from the proposed initial modulus
 -/
 theorem exists_seed_auxiliary_modulus_of_primeProductLE (c₀ : ℝ) (x₀ x z : ℕ)
     (hcount : ReliableProp15UniformCount c₀ 1 1 x₀) (hx : x₀ ≤ x)
-    (hcut : (primeSetLE z).prod id ≤ reliableProp15DivisorCutoff x)
+    (hcut : (NumberTheory.PrimeProducts.primeSetLE z).prod id ≤ reliableProp15DivisorCutoff x)
     (hlower :
       (primeTailCountThreshold : ℝ) <
         reliableProp15Coefficient c₀ 1 x * ((2 ^ Nat.primeCounting z : ℕ) : ℝ)) :
@@ -434,28 +439,30 @@ theorem exists_seed_auxiliary_modulus_of_primeProductLE (c₀ : ℝ) (x₀ x z :
         (∀ p ∈ S,
           Nat.Prime p ∧
             p ≤ x ∧
-            ∃ d, d ∣ (primeSetLE z).prod id ∧ d ≤ reliableProp15DivisorCutoff x ∧ p = d * k + 1) ∧
+            ∃ d,
+              d ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
+                d ≤ reliableProp15DivisorCutoff x ∧ p = d * k + 1) ∧
         L = (S.filter (fun p => 60 * S.card < p)).prod id ∧
         Squarefree L ∧
         L.primeFactors = S.filter (fun p => 60 * S.card < p) ∧
         (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ) ∧
-        ArithmeticFunction.carmichael L ∣ k * (primeSetLE z).prod id ∧
+        ArithmeticFunction.carmichael L ∣ k * (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
         S.card ≤ 2 * (S.filter (fun p => 60 * S.card < p)).card := by
-  let N : ℕ := (primeSetLE z).prod id
-  have hData := primeProductLE_data z
-  have hN : N ≠ 0 := Nat.ne_of_gt (primeProductLE_pos z)
+  let N : ℕ := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+  have hData := NumberTheory.PrimeProducts.primeProductLE_data z
+  have hN : N ≠ 0 := Nat.ne_of_gt (NumberTheory.PrimeProducts.primeProductLE_pos z)
   have hFullLower :
     (primeTailCountThreshold : ℝ) <
       reliableProp15Coefficient c₀ 1 x * ((2 ^ N.primeFactors.card : ℕ) : ℝ) := by
-    rw [primeProductLE_primeFactors_card]
+    rw [NumberTheory.PrimeProducts.primeProductLE_primeFactors_card]
     exact hlower
   have hRestrictedLower :=
-    initialCount_lower_of_full_divisors c₀ x ((primeSetLE z).prod id) hN hData.1 hcut hFullLower
+    initialCount_lower_of_full_divisors c₀ x ((NumberTheory.PrimeProducts.primeSetLE z).prod id) hN
+      hData.1 hcut hFullLower
   exact
-    exists_seed_modulus_of_initialCount c₀ x₀ x ((primeSetLE z).prod id) hcount hx hN hData.1
-      hRestrictedLower
+    exists_seed_modulus_of_initialCount c₀ x₀ x ((NumberTheory.PrimeProducts.primeSetLE z).prod id)
+      hcount hx hN hData.1 hRestrictedLower
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: the modulus-1 uniform count, a prime-product cutoff `z`, a divisor
 cutoff bound, and a count threshold at least `primeTailCountThreshold`.
@@ -474,7 +481,7 @@ modulus-1 application of Proposition 1.5.
 -/
 theorem exists_seed_modulus_of_primorial_threshold (c₀ : ℝ) (x₀ x z T : ℕ)
     (hcount : ReliableProp15UniformCount c₀ 1 1 x₀) (hx : x₀ ≤ x)
-    (hcut : (primeSetLE z).prod id ≤ reliableProp15DivisorCutoff x)
+    (hcut : (NumberTheory.PrimeProducts.primeSetLE z).prod id ≤ reliableProp15DivisorCutoff x)
     (hT : primeTailCountThreshold ≤ T)
     (hlower : (T : ℝ) < reliableProp15Coefficient c₀ 1 x * ((2 ^ Nat.primeCounting z : ℕ) : ℝ)) :
     ∃ (k : ℕ) (S : Finset ℕ) (L : ℕ),
@@ -485,28 +492,31 @@ theorem exists_seed_modulus_of_primorial_threshold (c₀ : ℝ) (x₀ x z T : �
         (∀ p ∈ S,
           Nat.Prime p ∧
             p ≤ x ∧
-            ∃ d, d ∣ (primeSetLE z).prod id ∧ d ≤ reliableProp15DivisorCutoff x ∧ p = d * k + 1) ∧
+            ∃ d,
+              d ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
+                d ≤ reliableProp15DivisorCutoff x ∧ p = d * k + 1) ∧
         L = (S.filter (fun p => 60 * S.card < p)).prod id ∧
         Squarefree L ∧
         L.primeFactors = S.filter (fun p => 60 * S.card < p) ∧
         (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ) ∧
-        ArithmeticFunction.carmichael L ∣ k * (primeSetLE z).prod id ∧
+        ArithmeticFunction.carmichael L ∣ k * (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
         S.card ≤ 2 * (S.filter (fun p => 60 * S.card < p)).card := by
-  have hData := primeProductLE_data z
-  have hN : (primeSetLE z).prod id ≠ 0 := Nat.ne_of_gt (primeProductLE_pos z)
+  have hData := NumberTheory.PrimeProducts.primeProductLE_data z
+  have hN : (NumberTheory.PrimeProducts.primeSetLE z).prod id ≠ 0 :=
+    Nat.ne_of_gt (NumberTheory.PrimeProducts.primeProductLE_pos z)
   have hFullLower :
     (T : ℝ) <
       reliableProp15Coefficient c₀ 1 x *
-        ((2 ^ ((primeSetLE z).prod id).primeFactors.card : ℕ) : ℝ) := by
-    rw [primeProductLE_primeFactors_card]
+        ((2 ^ ((NumberTheory.PrimeProducts.primeSetLE z).prod id).primeFactors.card : ℕ) : ℝ) := by
+    rw [NumberTheory.PrimeProducts.primeProductLE_primeFactors_card]
     exact hlower
   have hRestrictedLower :=
-    initialCount_lower_full_threshold c₀ x ((primeSetLE z).prod id) T hN hData.1 hcut hFullLower
+    initialCount_lower_full_threshold c₀ x ((NumberTheory.PrimeProducts.primeSetLE z).prod id) T hN
+      hData.1 hcut hFullLower
   exact
-    exists_seed_modulus_of_initial_threshold c₀ x₀ x ((primeSetLE z).prod id) T hT hcount hx hN
-      hData.1 hRestrictedLower
+    exists_seed_modulus_of_initial_threshold c₀ x₀ x
+      ((NumberTheory.PrimeProducts.primeSetLE z).prod id) T hT hcount hx hN hData.1 hRestrictedLower
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a uniform modulus-one count, a prime-product modulus, an exact seed
 size threshold, and a cutoff multiplier `C > 4` with its prime-count bound.
@@ -522,7 +532,7 @@ full-divisor AGP route without changing the established cutoff-60 API.
 -/
 theorem exists_seed_modulus_primorial_cutoff (c₀ : ℝ) (x₀ x z T C : ℕ) (hC : 4 < C)
     (hcount : ReliableProp15UniformCount c₀ 1 1 x₀) (hx : x₀ ≤ x)
-    (hcut : (primeSetLE z).prod id ≤ reliableProp15DivisorCutoff x)
+    (hcut : (NumberTheory.PrimeProducts.primeSetLE z).prod id ≤ reliableProp15DivisorCutoff x)
     (hT : primeTailCountThreshold ≤ T) (hprimeCount : 2 * Nat.primeCounting (C * (T + 1)) ≤ T + 1)
     (hlower : (T : ℝ) < reliableProp15Coefficient c₀ 1 x * ((2 ^ Nat.primeCounting z : ℕ) : ℝ)) :
     ∃ (k : ℕ) (S : Finset ℕ) (L : ℕ),
@@ -533,19 +543,21 @@ theorem exists_seed_modulus_primorial_cutoff (c₀ : ℝ) (x₀ x z T C : ℕ) (
         (∀ p ∈ S,
           Nat.Prime p ∧
             p ≤ x ∧
-            ∃ d, d ∣ (primeSetLE z).prod id ∧ d ≤ reliableProp15DivisorCutoff x ∧ p = d * k + 1) ∧
+            ∃ d,
+              d ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
+                d ≤ reliableProp15DivisorCutoff x ∧ p = d * k + 1) ∧
         L = (S.filter (fun p => C * S.card < p)).prod id ∧
         Squarefree L ∧
         L.primeFactors = S.filter (fun p => C * S.card < p) ∧
         (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ ∧
-        ArithmeticFunction.carmichael L ∣ k * (primeSetLE z).prod id ∧
+        ArithmeticFunction.carmichael L ∣ k * (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
         S.card ≤ 2 * (S.filter (fun p => C * S.card < p)).card := by
-  let N : ℕ := (primeSetLE z).prod id
-  have hData := primeProductLE_data z
-  have hN : N ≠ 0 := Nat.ne_of_gt (primeProductLE_pos z)
+  let N : ℕ := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+  have hData := NumberTheory.PrimeProducts.primeProductLE_data z
+  have hN : N ≠ 0 := Nat.ne_of_gt (NumberTheory.PrimeProducts.primeProductLE_pos z)
   have hFullLower :
     (T : ℝ) < reliableProp15Coefficient c₀ 1 x * ((2 ^ N.primeFactors.card : ℕ) : ℝ) := by
-    rw [primeProductLE_primeFactors_card]
+    rw [NumberTheory.PrimeProducts.primeProductLE_primeFactors_card]
     exact hlower
   have hRestrictedLower := initialCount_lower_full_threshold c₀ x N T hN hData.1 hcut hFullLower
   obtain ⟨k, hk, hkpow, Sall, hSallsize, hSall⟩ :=
@@ -570,8 +582,8 @@ theorem exists_seed_modulus_primorial_cutoff (c₀ : ℝ) (x₀ x z T C : ℕ) (
     rw [hScard]
     exact hprimeCount
   obtain ⟨hLsq, hLprimeFactors, hLreciprocal, hLlambda, hLcard⟩ :=
-    seed_prime_tail_auxiliary_modulus_data_of_cutoff S k N C (by omega) hprime hseed hSpos
-      hprimeCountS
+    seed_prime_tail_auxiliary_modulus_data_of_cutoff S k N C ((by decide : 0 < 4).trans hC) hprime
+      hseed hSpos hprimeCountS
   have hseedWithBound :
     ∀ p ∈ S,
       Nat.Prime p ∧ p ≤ x ∧ ∃ d, d ∣ N ∧ d ≤ reliableProp15DivisorCutoff x ∧ p = d * k + 1 := by
@@ -582,7 +594,6 @@ theorem exists_seed_modulus_primorial_cutoff (c₀ : ℝ) (x₀ x z T C : ℕ) (
     ⟨k, S, (S.filter (fun p => C * S.card < p)).prod id, hk, hkpow, hSsize, hScard, hseedWithBound,
       rfl, hLsq, hLprimeFactors, hLreciprocal, hLlambda, hLcard⟩
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a positive coefficient, a threshold for the uniform modulus-one
 Proposition 1.5 count, and its lower cutoff `x₀`.
@@ -596,7 +607,7 @@ Content: the explicit Chebyshev estimate for `2 ^ m` gives a count of order
 and gives a stronger base for the fixed-factor size `s = z * m`.
 
 Proof: select the stronger scale with `exists_primeProductLE_quadratic_seed_scale`, use
-`primeProductLE_count_lower_bound_of_two_pow` for the strict count bound, and
+`primorial_floor_lt_count` for the strict count bound, and
 apply the thresholded seed construction at `x = N^5`.
 
 Role: this connects the explicit first-stage parameter scale to the seed
@@ -617,33 +628,43 @@ theorem exists_seed_modulus_primorial_scale {c₀ : ℝ} (hc₀ : 0 < c₀) (x�
           ∃ S : Finset ℕ,
             ∃ L : ℕ,
               0 < k ∧
-                k ^ 5 ≤ (((primeSetLE z).prod id : ℕ) ^ 5) ^ 3 ∧
+                k ^ 5 ≤ (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) ^ 3 ∧
                 primeTailCountThreshold < S.card ∧
                 S.card = T + 1 ∧
                 (∀ p ∈ S,
                   Nat.Prime p ∧
-                    p ≤ ((primeSetLE z).prod id : ℕ) ^ 5 ∧
+                    p ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5 ∧
                     ∃ d,
-                      d ∣ (primeSetLE z).prod id ∧
-                        d ≤ reliableProp15DivisorCutoff (((primeSetLE z).prod id : ℕ) ^ 5) ∧
+                      d ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
+                        d ≤
+                          reliableProp15DivisorCutoff
+                            (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) ∧
                         p = d * k + 1) ∧
                 L = (S.filter (fun p => 60 * S.card < p)).prod id ∧
                 Squarefree L ∧
                 L.primeFactors = S.filter (fun p => 60 * S.card < p) ∧
                 (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ) ∧
-                ArithmeticFunction.carmichael L ∣ k * (primeSetLE z).prod id ∧
+                ArithmeticFunction.carmichael L ∣
+                  k * (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
                 S.card ≤ 2 * (S.filter (fun p => 60 * S.card < p)).card ∧
                 Nat.Coprime L 4 ∧
-                L.primeFactors.card ^ 4 ≤ ((primeSetLE z).prod id : ℕ) ^ 5 ∧
-                (∀ r, r ∣ L → Nat.Prime r → r ≤ ((primeSetLE z).prod id : ℕ) ^ 5) ∧
+                L.primeFactors.card ^ 4 ≤
+                  ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5 ∧
+                (∀ r,
+                  r ∣ L →
+                    Nat.Prime r → r ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) ∧
                 2 < L ∧
                 3 ≤ ArithmeticFunction.carmichael L ∧
-                ReliableProp15ModFourInput L (((primeSetLE z).prod id : ℕ) ^ 5) ∧
-                L ≤ (((primeSetLE z).prod id : ℕ) ^ 5) ^ (T + 1) ∧
-                ArithmeticFunction.carmichael L ≤ (((primeSetLE z).prod id : ℕ) ^ 5) ^ 2 ∧
+                ReliableProp15ModFourInput L
+                  (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) ∧
+                L ≤ (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) ^ (T + 1) ∧
+                ArithmeticFunction.carmichael L ≤
+                  (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) ^ 2 ∧
                 (T + 1) / 2 ≤ L.primeFactors.card ∧
                 ((T : ℝ) / (4 * ((z * m : ℕ) : ℝ))) ^ (z * m) ≤
-                  ((fixedPrimeFactorProductsOf L.primeFactors (z * m)).card : ℝ) ∧
+                  ((NumberTheory.PrimeProducts.fixedPrimeFactorProductsOf L.primeFactors
+                        (z * m)).card :
+                    ℝ) ∧
                 ((c₀ * (z : ℝ) ^ 2 / (40 * (m : ℝ) * Real.log 2)) / (4 * ((z * m : ℕ) : ℝ))) ≤
                   (T : ℝ) / (4 * ((z * m : ℕ) : ℝ)) := by
   have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
@@ -654,76 +675,34 @@ theorem exists_seed_modulus_primorial_scale {c₀ : ℝ} (hc₀ : 0 < c₀) (x�
       (max primeTailCountThreshold primeTailCountThreshold1024) x₀
   have hT60 : primeTailCountThreshold ≤ T := le_trans (le_max_left _ _) hT
   have hT1024 : primeTailCountThreshold1024 ≤ T := le_trans (le_max_right _ _) hT
-  have hden10 : 0 < 10 * Real.log 2 := mul_pos (by norm_num only : (0 : ℝ) < 10) hlog2
-  have hden20 : 0 < 20 * Real.log 2 := hden
-  have hconst : c₀ / (20 * Real.log 2) < c₀ / (10 * Real.log 2) := by
-    apply (div_lt_div_iff₀ hden20 hden10).2
-    nlinarith only [hc₀, hlog2]
   have hzpos : 0 < z := by
     rw [hz]
     exact Nat.pow_pos (by norm_num only)
   have hmpos : 0 < m := Nat.lt_of_lt_of_le (by norm_num only : 0 < 10) hm
-  have hscalePos : 0 < (z : ℝ) ^ 2 / (m : ℝ) :=
-    div_pos (sq_pos_of_pos (by exact_mod_cast hzpos)) (by exact_mod_cast hmpos)
-  have hTarg : 0 ≤ c₀ / (20 * Real.log 2) * (z : ℝ) ^ 2 / (m : ℝ) :=
-    div_nonneg (mul_nonneg (le_of_lt ha) (sq_nonneg (z : ℝ))) (le_of_lt (by exact_mod_cast hmpos))
-  have hTle : (T : ℝ) ≤ c₀ / (20 * Real.log 2) * (z : ℝ) ^ 2 / (m : ℝ) := by
-    rw [hTdef]
-    exact_mod_cast Nat.floor_le hTarg
-  have hstrict : (T : ℝ) < c₀ * (z : ℝ) ^ 2 / (10 * (m : ℝ) * Real.log 2) := by
-    calc
-      (T : ℝ) ≤ c₀ / (20 * Real.log 2) * (z : ℝ) ^ 2 / (m : ℝ) := hTle
-      _ = c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2) := by ring
-      _ < c₀ * (z : ℝ) ^ 2 / (10 * (m : ℝ) * Real.log 2) := by
-        calc
-          c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2) =
-              c₀ / (20 * Real.log 2) * ((z : ℝ) ^ 2 / (m : ℝ)) :=
-            by ring
-          _ < c₀ / (10 * Real.log 2) * ((z : ℝ) ^ 2 / (m : ℝ)) :=
-            mul_lt_mul_of_pos_right hconst hscalePos
-          _ = c₀ * (z : ℝ) ^ 2 / (10 * (m : ℝ) * Real.log 2) := by ring
-  have hcountLower := primeProductLE_count_lower_bound_of_two_pow hc₀ hm
-  have hcountLower' :
-    c₀ * (z : ℝ) ^ 2 / (10 * (m : ℝ) * Real.log 2) ≤
-      reliableProp15Coefficient c₀ 1 (((primeSetLE z).prod id : ℕ) ^ 5) *
-        ((2 ^ Nat.primeCounting z : ℕ) : ℝ) := by
-    simpa only [hz, div_eq_mul_inv] using hcountLower
   have hTdef' : T = Nat.floor (c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2)) := by
     rw [hTdef]
     congr 1
     ring
   have hcountStrict :
     (T : ℝ) <
-      reliableProp15Coefficient c₀ 1 (((primeSetLE z).prod id : ℕ) ^ 5) *
-        ((2 ^ Nat.primeCounting z : ℕ) : ℝ) :=
-    lt_of_lt_of_le hstrict hcountLower'
+      reliableProp15Coefficient c₀ 1 (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) *
+        ((2 ^ Nat.primeCounting z : ℕ) : ℝ) := by
+    rw [hTdef', hz]
+    simpa only [Nat.cast_one, mul_one, pow_one, Nat.cast_pow, Nat.cast_ofNat] using
+      primorial_floor_lt_count hc₀ hm Nat.zero_lt_one
   have hpowTwo := powTwo_ge_cube hm
   have hmleZ : m ≤ z := by
     have hmleCube : m ≤ m ^ 3 := Nat.le_self_pow (by norm_num only : 3 ≠ 0) m
     exact le_trans hmleCube (by simpa only [hz] using hpowTwo)
-  let N : ℕ := (primeSetLE z).prod id
-  have hpi : 3 * m ≤ Nat.primeCounting z := by
-    simpa only [hz] using (primeCounting_two_pow_lower hm)
-  have hNlower : z ^ 3 ≤ N := by
-    calc
-      z ^ 3 = (2 ^ m) ^ 3 := by rw [hz]
-      _ = 2 ^ (m * 3) := by rw [← pow_mul]
-      _ = 2 ^ (3 * m) := by rw [Nat.mul_comm]
-      _ ≤ 2 ^ Nat.primeCounting z := by exact Nat.pow_le_pow_right (by norm_num only : 0 < 2) hpi
-      _ ≤ N := by
-        dsimp [N]
-        exact primeProductLE_ge_two_pow_primeCounting z
-  have hNpos : 0 < N := primeProductLE_pos z
+  let N : ℕ := (NumberTheory.PrimeProducts.primeSetLE z).prod id
+  have hNlower : z ^ 3 ≤ N := cube_le_dyadic_primorial hm hz
+  have hNpos : 0 < N := NumberTheory.PrimeProducts.primeProductLE_pos z
   have hNleX : N ≤ N ^ 5 := Nat.le_self_pow (by norm_num only : 5 ≠ 0) N
   have hx₀ : x₀ ≤ N ^ 5 := by
     have hzleCube : z ≤ z ^ 3 := Nat.le_self_pow (by norm_num only : 3 ≠ 0) z
     exact le_trans hmx₀ (le_trans hmleZ (le_trans hzleCube (le_trans hNlower hNleX)))
   have hNfiveLower : z ^ 15 ≤ N ^ 5 := by
-    have hpowEq : z ^ 15 = (z ^ 3) ^ 5 := by
-      calc
-        z ^ 15 = z ^ (3 * 5) := by norm_num only
-        _ = (z ^ 3) ^ 5 := by rw [pow_mul]
-    rw [hpowEq]
+    rw [show 15 = 3 * 5 by decide, pow_mul]
     exact Nat.pow_le_pow_left hNlower 5
   have hTpowX : (T + 1) ^ 4 ≤ N ^ 5 := le_trans hTpow hNfiveLower
   have hcut := primeProductLE_le_divisorCutoff_fifth_power z
@@ -737,7 +716,7 @@ theorem exists_seed_modulus_primorial_scale {c₀ : ℝ} (hc₀ : 0 < c₀) (x�
     exact Nat.le_self_pow (Nat.ne_of_gt hmpos) 2
   have hzleCube : z ≤ z ^ 3 := Nat.le_self_pow (by norm_num only : 3 ≠ 0) z
   have hxTwo : 2 ≤ N ^ 5 := le_trans hzge2 (le_trans hzleCube (le_trans hNlower hNleX))
-  have hprimeCount := primeCounting_bound_of_primeTailCountThreshold (Nat.le_of_lt hSsize)
+  have hprimeCount := primeCounting_half_at (by decide : 0 < 60) (Nat.le_of_lt hSsize)
   obtain
     ⟨hLcoprimeFour, hFactorPower, hFactorBound, hLlower, hLambdaLower, hProp15Input, hLbound,
       hLambdaBound⟩ :=
@@ -755,43 +734,15 @@ theorem exists_seed_modulus_primorial_scale {c₀ : ℝ} (hc₀ : 0 < c₀) (x�
   have hfixed :=
     fixedPrimeProducts_card_lower_of_seed_count L.primeFactors T (z * m) hprimeFactor hFactorCount
       hs hscaleS
-  have hzm : 20 ≤ z * m := Nat.mul_le_mul hzge2 hm
-  have h80 : 80 ≤ 4 * z * m := by
-    calc
-      80 = 4 * 20 := by norm_num only
-      _ ≤ 4 * (z * m) := Nat.mul_le_mul_left 4 hzm
-      _ = 4 * z * m := by rw [Nat.mul_assoc]
-  have hT79 : 79 ≤ T := by omega
-  have hden0 : 0 < 20 * (m : ℝ) * Real.log 2 :=
-    mul_pos (mul_pos (by norm_num only : (0 : ℝ) < 20) (by exact_mod_cast Nat.zero_lt_of_lt hm))
-      hlog2
-  have hApos : 0 ≤ c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2) :=
-    div_nonneg (mul_nonneg (le_of_lt hc₀) (sq_nonneg (z : ℝ))) (le_of_lt hden0)
-  have hfloorle : (T : ℝ) ≤ c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2) := by
-    rw [hTdef']
-    exact_mod_cast Nat.floor_le hApos
-  have hT79R : (79 : ℝ) ≤ (T : ℝ) := by exact_mod_cast hT79
-  have hAhigh : 2 ≤ c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2) :=
-    le_trans (by norm_num only : (2 : ℝ) ≤ 79) (le_trans hT79R hfloorle)
+  have hTtwo := primeTailCountThreshold1024_ge_two.trans hT1024
+  have ht : (2 : ℝ) ≤ T := by exact_mod_cast hTtwo
   have hfloorlt : c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2) < (T : ℝ) + 1 := by
-    simpa only [hTdef', Nat.cast_add, Nat.cast_one] using
-      Nat.lt_floor_add_one (c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2))
-  have hAless : c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2) - 1 < (T : ℝ) := by
-    linarith only [hfloorlt]
-  have hAhalf :
-    (c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2)) / 2 ≤
-      c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2) - 1 := by
-    linarith only [hAhigh]
+    rw [hTdef']
+    exact Nat.lt_floor_add_one _
   have hhalf : c₀ * (z : ℝ) ^ 2 / (40 * (m : ℝ) * Real.log 2) ≤ (T : ℝ) := by
-    have hhalfLT : c₀ * (z : ℝ) ^ 2 / (40 * (m : ℝ) * Real.log 2) < (T : ℝ) := by
-      calc
-        c₀ * (z : ℝ) ^ 2 / (40 * (m : ℝ) * Real.log 2) =
-            (c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2)) / 2 :=
-          by ring
-        _ ≤ c₀ * (z : ℝ) ^ 2 / (20 * (m : ℝ) * Real.log 2) - 1 := hAhalf
-        _ < (T : ℝ) := hAless
-    exact le_of_lt hhalfLT
-  have hden : 0 < 4 * ((z * m : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < 4 * (z * m))
+    rw [show 40 * (m : ℝ) * Real.log 2 = 20 * (m : ℝ) * Real.log 2 * 2 by ring, div_mul_eq_div_div]
+    linarith only [ht, hfloorlt]
+  have hden : 0 < 4 * ((z * m : ℕ) : ℝ) := mul_pos (by norm_num only) (Nat.cast_pos.mpr hs)
   have hratio := div_le_div_of_nonneg_right hhalf (le_of_lt hden)
   exact
     ⟨m, z, T, hm, hmx₀, hz, hTdef', hT60, hT1024, hscale, hTpow, k, S, L, hk, hkpow, hSsize, hScard,
@@ -799,7 +750,6 @@ theorem exists_seed_modulus_primorial_scale {c₀ : ℝ} (hc₀ : 0 < c₀) (x�
       hFactorBound, hLlower, hLambdaLower, hProp15Input, hLbound, hLambdaBound, hFactorCount,
       hfixed, hratio⟩
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a positive coefficient and the uniform modulus-1 instance of reliable,
 Proposition 1.5.
@@ -821,31 +771,34 @@ theorem exists_seed_auxiliary_modulus_of_uniform_count (c₀ : ℝ) (hc₀ : 0 <
     (hcount : ReliableProp15UniformCount c₀ 1 1 x₀) :
     ∃ (z : ℕ),
       2 ≤ z ∧
-        x₀ ≤ ((primeSetLE z).prod id : ℕ) ^ 5 ∧
+        x₀ ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5 ∧
         ∃ (k : ℕ) (S : Finset ℕ) (L : ℕ),
           0 < k ∧
-            k ^ 5 ≤ (((primeSetLE z).prod id : ℕ) ^ 5) ^ 3 ∧
+            k ^ 5 ≤ (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) ^ 3 ∧
             primeTailCountThreshold < S.card ∧
             (∀ p ∈ S,
               Nat.Prime p ∧
-                p ≤ ((primeSetLE z).prod id : ℕ) ^ 5 ∧
+                p ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5 ∧
                 ∃ d,
-                  d ∣ (primeSetLE z).prod id ∧
-                    d ≤ reliableProp15DivisorCutoff ((primeSetLE z).prod id ^ 5) ∧ p = d * k + 1) ∧
+                  d ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
+                    d ≤
+                      reliableProp15DivisorCutoff
+                        ((NumberTheory.PrimeProducts.primeSetLE z).prod id ^ 5) ∧
+                    p = d * k + 1) ∧
             L = (S.filter (fun p => 60 * S.card < p)).prod id ∧
             Squarefree L ∧
             L.primeFactors = S.filter (fun p => 60 * S.card < p) ∧
             (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ) ∧
-            ArithmeticFunction.carmichael L ∣ k * (primeSetLE z).prod id ∧
+            ArithmeticFunction.carmichael L ∣
+              k * (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
             S.card ≤ 2 * (S.filter (fun p => 60 * S.card < p)).card := by
   obtain ⟨z, hz, hx₀, hlower⟩ := exists_primeProductLE_initial_count hc₀ primeTailCountThreshold x₀
   have hcut := primeProductLE_le_divisorCutoff_fifth_power z
   refine ⟨z, hz, hx₀, ?_⟩
   exact
-    exists_seed_auxiliary_modulus_of_primeProductLE c₀ x₀ ((primeSetLE z).prod id ^ 5) z hcount hx₀
-      hcut hlower
+    exists_seed_auxiliary_modulus_of_primeProductLE c₀ x₀
+      ((NumberTheory.PrimeProducts.primeSetLE z).prod id ^ 5) z hcount hx₀ hcut hlower
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a positive coefficient, a uniform modulus-1 count, and a seed-size
 threshold `T` at least as large as `primeTailCountThreshold`.
@@ -868,56 +821,66 @@ theorem exists_seed_modulus_uniform_threshold (c₀ : ℝ) (hc₀ : 0 < c₀) (x
     (hT : primeTailCountThreshold ≤ T) (hcount : ReliableProp15UniformCount c₀ 1 1 x₀) :
     ∃ (z : ℕ),
       2 ≤ z ∧
-        x₀ ≤ ((primeSetLE z).prod id : ℕ) ^ 5 ∧
+        x₀ ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5 ∧
         ∃ (k : ℕ) (S : Finset ℕ) (L : ℕ),
           0 < k ∧
-            k ^ 5 ≤ (((primeSetLE z).prod id : ℕ) ^ 5) ^ 3 ∧
+            k ^ 5 ≤ (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) ^ 3 ∧
             primeTailCountThreshold < S.card ∧
             S.card = T + 1 ∧
             (∀ p ∈ S,
               Nat.Prime p ∧
-                p ≤ ((primeSetLE z).prod id : ℕ) ^ 5 ∧
+                p ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5 ∧
                 ∃ d,
-                  d ∣ (primeSetLE z).prod id ∧
-                    d ≤ reliableProp15DivisorCutoff ((primeSetLE z).prod id ^ 5) ∧ p = d * k + 1) ∧
+                  d ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
+                    d ≤
+                      reliableProp15DivisorCutoff
+                        ((NumberTheory.PrimeProducts.primeSetLE z).prod id ^ 5) ∧
+                    p = d * k + 1) ∧
             L = (S.filter (fun p => 60 * S.card < p)).prod id ∧
             Squarefree L ∧
             Nat.Coprime L 4 ∧
             L.primeFactors = S.filter (fun p => 60 * S.card < p) ∧
-            L.primeFactors.card ^ 4 ≤ ((primeSetLE z).prod id : ℕ) ^ 5 ∧
-            (∀ r, r ∣ L → Nat.Prime r → r ≤ ((primeSetLE z).prod id : ℕ) ^ 5) ∧
+            L.primeFactors.card ^ 4 ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5 ∧
+            (∀ r,
+              r ∣ L →
+                Nat.Prime r → r ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) ∧
             (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ) ∧
-            ArithmeticFunction.carmichael L ∣ k * (primeSetLE z).prod id ∧
+            ArithmeticFunction.carmichael L ∣
+              k * (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
             S.card ≤ 2 * (S.filter (fun p => 60 * S.card < p)).card ∧
             2 < L ∧
             3 ≤ ArithmeticFunction.carmichael L ∧
-            ReliableProp15ModFourInput L (((primeSetLE z).prod id : ℕ) ^ 5) ∧
-            L ≤ (((primeSetLE z).prod id : ℕ) ^ 5) ^ (T + 1) ∧
-            ArithmeticFunction.carmichael L ≤ (((primeSetLE z).prod id : ℕ) ^ 5) ^ 2 := by
+            ReliableProp15ModFourInput L
+              (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) ∧
+            L ≤ (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) ^ (T + 1) ∧
+            ArithmeticFunction.carmichael L ≤
+              (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5) ^ 2 := by
   let xBase : ℕ := max x₀ ((T + 1) ^ 4)
   obtain ⟨z, hz, hxBase, hlower⟩ := exists_primeProductLE_initial_count hc₀ T xBase
-  have hx₀ : x₀ ≤ ((primeSetLE z).prod id : ℕ) ^ 5 := le_trans (le_max_left x₀ ((T + 1) ^ 4)) hxBase
-  have hTpower : (T + 1) ^ 4 ≤ ((primeSetLE z).prod id : ℕ) ^ 5 :=
+  have hx₀ : x₀ ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5 :=
+    le_trans (le_max_left x₀ ((T + 1) ^ 4)) hxBase
+  have hTpower : (T + 1) ^ 4 ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5 :=
     le_trans (le_max_right x₀ ((T + 1) ^ 4)) hxBase
   have hcut := primeProductLE_le_divisorCutoff_fifth_power z
   obtain
     ⟨k, S, L, hk, hkpow, hSsize, hScard, hS, hL, hLsq, hLprimeFactors, hLreciprocal, hLlambda,
       hLcard⟩ :=
-    exists_seed_modulus_of_primorial_threshold c₀ x₀ ((primeSetLE z).prod id ^ 5) z T hcount hx₀
-      hcut hT hlower
-  have hprimeCount := primeCounting_bound_of_primeTailCountThreshold (Nat.le_of_lt hSsize)
-  have hxTwo : 2 ≤ ((primeSetLE z).prod id : ℕ) ^ 5 := le_trans hcount.1 hx₀
+    exists_seed_modulus_of_primorial_threshold c₀ x₀
+      ((NumberTheory.PrimeProducts.primeSetLE z).prod id ^ 5) z T hcount hx₀ hcut hT hlower
+  have hprimeCount := primeCounting_half_at (by decide : 0 < 60) (Nat.le_of_lt hSsize)
+  have hxTwo : 2 ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 5 :=
+    le_trans hcount.1 hx₀
   obtain
     ⟨hLcoprimeFour, hFactorPower, hFactorBound, hLlower, hLambdaLower, hProp15Input, hLbound,
       hLambdaBound⟩ :=
-    seed_auxiliary_modulus_arithmetic_bounds hxTwo (primeProductLE_pos z) hcut hk hkpow hScard
+    seed_modulus_arithmetic_of_N_le_x hxTwo (NumberTheory.PrimeProducts.primeProductLE_pos z)
+      (hcut.trans (reliableProp15DivisorCutoff_le_self (Nat.le_of_lt hxTwo))) hk hkpow hScard
       hTpower hS hL hLsq hLprimeFactors hLreciprocal hLlambda hprimeCount
   exact
     ⟨z, hz, hx₀, k, S, L, hk, hkpow, hSsize, hScard, hS, hL, hLsq, hLcoprimeFour, hLprimeFactors,
       hFactorPower, hFactorBound, hLreciprocal, hLlambda, hLcard, hLlower, hLambdaLower,
       hProp15Input, hLbound, hLambdaBound⟩
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a positive coefficient, a modulus-one uniform count, and an exact seed
 size above the reciprocal-tail threshold.
@@ -937,38 +900,46 @@ theorem exists_seed_modulus_uniform_sqrt (c₀ : ℝ) (hc₀ : 0 < c₀) (x₀ T
     (hT : primeTailCountThreshold ≤ T) (hcount : ReliableProp15UniformCount c₀ 1 1 x₀) :
     ∃ z : ℕ,
       2 ≤ z ∧
-        x₀ ≤ ((primeSetLE z).prod id : ℕ) ^ 2 ∧
-        (T + 1) ^ 4 ≤ ((primeSetLE z).prod id : ℕ) ^ 2 ∧
+        x₀ ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 2 ∧
+        (T + 1) ^ 4 ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 2 ∧
         ∃ (k : ℕ) (S : Finset ℕ) (L : ℕ),
           0 < k ∧
-            k ^ 5 ≤ (((primeSetLE z).prod id : ℕ) ^ 2) ^ 3 ∧
+            k ^ 5 ≤ (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 2) ^ 3 ∧
             primeTailCountThreshold < S.card ∧
             S.card = T + 1 ∧
             (∀ p ∈ S,
               Nat.Prime p ∧
-                p ≤ ((primeSetLE z).prod id : ℕ) ^ 2 ∧
+                p ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 2 ∧
                 ∃ d,
-                  d ∣ (primeSetLE z).prod id ∧
-                    d ≤ reliableProp15DivisorCutoff (((primeSetLE z).prod id : ℕ) ^ 2) ∧
+                  d ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
+                    d ≤
+                      reliableProp15DivisorCutoff
+                        (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 2) ∧
                     p = d * k + 1) ∧
             L = (S.filter (fun p => 60 * S.card < p)).prod id ∧
             Squarefree L ∧
             L.primeFactors = S.filter (fun p => 60 * S.card < p) ∧
             Nat.Coprime L 4 ∧
-            L.primeFactors.card ^ 4 ≤ (((primeSetLE z).prod id : ℕ) ^ 2) ∧
-            (∀ r, r ∣ L → Nat.Prime r → r ≤ ((primeSetLE z).prod id : ℕ) ^ 2) ∧
+            L.primeFactors.card ^ 4 ≤
+              (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 2) ∧
+            (∀ r,
+              r ∣ L →
+                Nat.Prime r → r ≤ ((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 2) ∧
             (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ) ∧
-            ArithmeticFunction.carmichael L ∣ k * (primeSetLE z).prod id ∧
+            ArithmeticFunction.carmichael L ∣
+              k * (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
             S.card ≤ 2 * (S.filter (fun p => 60 * S.card < p)).card ∧
             (T + 1) / 2 ≤ L.primeFactors.card ∧
             2 < L ∧
             3 ≤ ArithmeticFunction.carmichael L ∧
-            ReliableProp15ModFourInput L (((primeSetLE z).prod id : ℕ) ^ 2) ∧
-            L ≤ (((primeSetLE z).prod id : ℕ) ^ 2) ^ (T + 1) ∧
-            ArithmeticFunction.carmichael L ≤ (((primeSetLE z).prod id : ℕ) ^ 2) ^ 2 := by
+            ReliableProp15ModFourInput L
+              (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 2) ∧
+            L ≤ (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 2) ^ (T + 1) ∧
+            ArithmeticFunction.carmichael L ≤
+              (((NumberTheory.PrimeProducts.primeSetLE z).prod id : ℕ) ^ 2) ^ 2 := by
   let xBase : ℕ := max (x₀ ^ 5) ((T + 1) ^ 10)
   obtain ⟨z, hz, hbase, hlower⟩ := exists_primeProductLE_initial_count hc₀ (2 * T) xBase
-  let N : ℕ := (primeSetLE z).prod id
+  let N : ℕ := (NumberTheory.PrimeProducts.primeSetLE z).prod id
   have hbaseLeft : x₀ ^ 5 ≤ N ^ 5 := le_trans (le_max_left _ _) hbase
   have hx₀N : x₀ ≤ N := (Nat.pow_le_pow_iff_left (by norm_num only : 5 ≠ 0)).mp hbaseLeft
   have hbaseRight : (T + 1) ^ 10 ≤ N ^ 5 := le_trans (le_max_right _ _) hbase
@@ -980,14 +951,14 @@ theorem exists_seed_modulus_uniform_sqrt (c₀ : ℝ) (hc₀ : 0 < c₀) (x₀ T
     calc
       (T + 1) ^ 4 = ((T + 1) ^ 2) ^ 2 := by ring
       _ ≤ N ^ 2 := Nat.pow_le_pow_left hTbase 2
-  have hNpos : 0 < N := primeProductLE_pos z
+  have hNpos : 0 < N := NumberTheory.PrimeProducts.primeProductLE_pos z
   have hNge2 : 2 ≤ N := by
-    have htwo : 2 ∈ primeSetLE z := by
-      unfold primeSetLE
+    have htwo : 2 ∈ NumberTheory.PrimeProducts.primeSetLE z := by
+      unfold NumberTheory.PrimeProducts.primeSetLE
       exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hz), Nat.prime_two⟩
     have htwoFactor : 2 ∈ N.primeFactors := by
       dsimp only [N]
-      rw [(primeProductLE_data z).2]
+      rw [(NumberTheory.PrimeProducts.primeProductLE_data z).2]
       exact htwo
     exact Nat.le_of_dvd hNpos (Nat.dvd_of_mem_primeFactors htwoFactor)
   have hNle : 1 ≤ N := le_trans (by norm_num only : 1 ≤ 2) hNge2
@@ -1047,15 +1018,15 @@ theorem exists_seed_modulus_uniform_sqrt (c₀ : ℝ) (hc₀ : 0 < c₀) (x₀ T
   have hlowerFactors :
     (T : ℝ) <
       reliableProp15Coefficient c₀ 1 (N ^ 2) * ((((2 ^ N.primeFactors.card : ℕ) : ℝ) / 2)) := by
-    rw [primeProductLE_primeFactors_card z]
+    rw [NumberTheory.PrimeProducts.primeProductLE_primeFactors_card z]
     exact hlowerNew
   have hseed :=
     exists_seed_modulus_of_sqrt_divisors c₀ hc₀ x₀ (N ^ 2) N T hT hcount hx₀ (Nat.ne_of_gt hNpos)
-      (primeProductLE_data z).1 hcut hlowerFactors
+      (NumberTheory.PrimeProducts.primeProductLE_data z).1 hcut hlowerFactors
   rcases hseed with
     ⟨k, S, L, hk, hkpow, hSsize, hScard, hS, hL, hLsq, hLprimeFactors, hLreciprocal, hLlambda,
       hLcard⟩
-  have hprimeCount := primeCounting_bound_of_primeTailCountThreshold (Nat.le_of_lt hSsize)
+  have hprimeCount := primeCounting_half_at (by decide : 0 < 60) (Nat.le_of_lt hSsize)
   have hxTwo : 2 ≤ N ^ 2 := le_trans hcount.1 hx₀
   have hNleX : N ≤ N ^ 2 := Nat.le_self_pow (by norm_num only : 2 ≠ 0) N
   obtain
@@ -1093,7 +1064,6 @@ theorem auxiliary_modulus_primeFactors_card_lower_bound {T : ℕ} {S : Finset �
   rw [← hScard]
   exact Nat.div_le_of_le_mul hLcard
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a modulus-one uniform count, a seed threshold, and a fixed-factor
 divisor lower bound together with the fourth-power budget.
@@ -1113,7 +1083,8 @@ divisor count in reliable §2.
 -/
 theorem exists_seed_modulus_fixedFactors_threshold (c₀ : ℝ) (hc₀ : 0 < c₀) (x₀ x z s T : ℕ)
     (hT : primeTailCountThreshold ≤ T) (hcount : ReliableProp15UniformCount c₀ 1 1 x₀) (hx : x₀ ≤ x)
-    (hcut : (primeSetLE z).prod id ≤ reliableProp15DivisorCutoff x) (hTpower : (T + 1) ^ 4 ≤ x)
+    (hcut : (NumberTheory.PrimeProducts.primeSetLE z).prod id ≤ reliableProp15DivisorCutoff x)
+    (hTpower : (T + 1) ^ 4 ≤ x)
     (hlower :
       (T : ℝ) <
         reliableProp15Coefficient c₀ 1 x *
@@ -1126,7 +1097,9 @@ theorem exists_seed_modulus_fixedFactors_threshold (c₀ : ℝ) (hc₀ : 0 < c�
         (∀ p ∈ S,
           Nat.Prime p ∧
             p ≤ x ∧
-            ∃ d, d ∣ (primeSetLE z).prod id ∧ d ≤ reliableProp15DivisorCutoff x ∧ p = d * k + 1) ∧
+            ∃ d,
+              d ∣ (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
+                d ≤ reliableProp15DivisorCutoff x ∧ p = d * k + 1) ∧
         L = (S.filter (fun p => 60 * S.card < p)).prod id ∧
         Squarefree L ∧
         Nat.Coprime L 4 ∧
@@ -1134,7 +1107,7 @@ theorem exists_seed_modulus_fixedFactors_threshold (c₀ : ℝ) (hc₀ : 0 < c�
         L.primeFactors.card ^ 4 ≤ x ∧
         (∀ r, r ∣ L → Nat.Prime r → r ≤ x) ∧
         (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ) ∧
-        ArithmeticFunction.carmichael L ∣ k * (primeSetLE z).prod id ∧
+        ArithmeticFunction.carmichael L ∣ k * (NumberTheory.PrimeProducts.primeSetLE z).prod id ∧
         S.card ≤ 2 * (S.filter (fun p => 60 * S.card < p)).card ∧
         (T + 1) / 2 ≤ L.primeFactors.card ∧
         2 < L ∧
@@ -1145,12 +1118,13 @@ theorem exists_seed_modulus_fixedFactors_threshold (c₀ : ℝ) (hc₀ : 0 < c�
     ⟨k, S, L, hk, hkpow, hSsize, hScard, hS, hL, hLsq, hLprimeFactors, hLreciprocal, hLlambda,
       hLcard⟩ :=
     exists_seed_modulus_of_fixedFactorCount c₀ hc₀ x₀ x z s T hT hcount hx hcut hlower
-  have hprimeCount := primeCounting_bound_of_primeTailCountThreshold (Nat.le_of_lt hSsize)
+  have hprimeCount := primeCounting_half_at (by decide : 0 < 60) (Nat.le_of_lt hSsize)
   have hxTwo : 2 ≤ x := le_trans hcount.1 hx
   obtain
     ⟨hLcoprimeFour, hFactorPower, hFactorBound, hLlower, hLambdaLower, hProp15Input, hLbound,
       hLambdaBound⟩ :=
-    seed_auxiliary_modulus_arithmetic_bounds hxTwo (primeProductLE_pos z) hcut hk hkpow hScard
+    seed_modulus_arithmetic_of_N_le_x hxTwo (NumberTheory.PrimeProducts.primeProductLE_pos z)
+      (hcut.trans (reliableProp15DivisorCutoff_le_self (Nat.le_of_lt hxTwo))) hk hkpow hScard
       hTpower hS hL hLsq hLprimeFactors hLreciprocal hLlambda hprimeCount
   exact
     ⟨k, S, L, hk, hkpow, hSsize, hScard, hS, hL, hLsq, hLcoprimeFour, hLprimeFactors, hFactorPower,
