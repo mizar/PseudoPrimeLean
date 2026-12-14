@@ -37,13 +37,13 @@ noncomputable def heckeLatticeL {N : ℕ} [NeZero N] (w : Fin N × Fin N → ℂ
 
 /-- The lattice L-function of the given Hecke character, normalized by the
 six units of the third cyclotomic integer ring. -/
-noncomputable def HeckeCharacter.LFunction (χ : HeckeCharacter) (s : ℂ) : ℂ :=
-  heckeLatticeL χ.coefficients s / 6
+noncomputable def heckeLFunction (χ : HeckeCharacter) (s : ℂ) : ℂ :=
+  heckeLatticeL (heckeCoefficients χ) s / 6
 
 /-- The seven-eighths nonvanishing assertion for the concrete Hecke lattice
 L-function, with the principal-character point `s = 1` excluded. This is the
 proposition stated in the HeckeSevenEighths comparator challenge. -/
 def HeckeLQuasiRiemannHypothesis : Prop :=
-  HeckeQuasiRiemannHypothesis HeckeCharacter.LFunction
+  HeckeQuasiRiemannHypothesis heckeLFunction
 
 end PseudoPrime.AnalyticNumberTheory.GRH

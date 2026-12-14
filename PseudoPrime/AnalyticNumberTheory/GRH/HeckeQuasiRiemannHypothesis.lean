@@ -52,14 +52,13 @@ noncomputable def heckeCoordinate (x y : ℤ) : HeckeIntegerRing :=
   (x : HeckeIntegerRing) + (y : HeckeIntegerRing) * heckeOmega
 
 /-- Evaluate the residue character of `χ` at an algebraic integer. -/
-noncomputable def HeckeCharacter.elementCoeff (χ : HeckeCharacter) (z : HeckeIntegerRing) : ℂ :=
+noncomputable def heckeElementCoeff (χ : HeckeCharacter) (z : HeckeIntegerRing) : ℂ :=
   χ.residue (Ideal.Quotient.mk χ.modulus z)
 
 /-- The periodic coefficient on the square of residue coordinates used by
 the lattice construction of the L-function. -/
-noncomputable def HeckeCharacter.coefficients (χ : HeckeCharacter)
-    (a : Fin χ.period × Fin χ.period) : ℂ :=
-  χ.elementCoeff (heckeCoordinate a.1 a.2)
+noncomputable def heckeCoefficients (χ : HeckeCharacter) (a : Fin χ.period × Fin χ.period) : ℂ :=
+  heckeElementCoeff χ (heckeCoordinate a.1 a.2)
 
 /-- For a specified continuation of the L-function of this Hecke family,
 assert nonvanishing on `7/8 < s.re` away from the principal-character pole.
