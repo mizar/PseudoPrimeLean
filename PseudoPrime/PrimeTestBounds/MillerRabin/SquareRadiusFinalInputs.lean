@@ -36,7 +36,7 @@ public theorem PowerBox.bound_final {a b L P Q V τ : ℝ} (h : PowerBox a b L P
       squareCellBudgetWithCredit τ b (1 / 3) (301 / 10000) (k * z ^ 5)
           (k * quarterMomentPolynomial z) (quarterEulerClosedUpper L Q V) (235 / 100000) ≤
         (3117 / 400) * (27 / 25) ^ 5) :
-    UniformRadiusBound τ a b :=
+    RadiusOn τ a b :=
   h.credit_bound (by linarith only [ha]) le_rfl le_rfl (by linarith only [ha]) hb (by norm_num only)
     (by linarith only [hb]) hτ (by norm_num only)
     (fun _ hr ↦ square_psi_third280 (ha.trans hr.1) (hr.2.trans hb))

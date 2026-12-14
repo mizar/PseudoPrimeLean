@@ -46,7 +46,7 @@ public theorem square_radius_of_credit {a b τ η g R H J β : ℝ} (ha : 465 / 
         quarterReflectedScale r ≤ R ∧
           quarterMomentScale r ≤ H ∧ quarterEulerClosedTailCap (r ^ 2) ≤ J)
     (hc : squareCellBudgetWithCredit τ b η g R H J β ≤ (3117 / 400) * (27 / 25) ^ 5) :
-    UniformRadiusBound τ a b := by
+    RadiusOn τ a b := by
   intro n hn ho hu hg r hr hL
   have hrlo := ha.trans hr.1
   have hr0 : 0 < r := (by norm_num only : (0 : ℝ) < 465 / 2).trans_le hrlo
@@ -101,8 +101,7 @@ public theorem square_radius_of_budget {a b τ η g R H J : ℝ} (ha : 465 / 2 �
       ∀ r ∈ Set.Icc a b,
         quarterReflectedScale r ≤ R ∧
           quarterMomentScale r ≤ H ∧ quarterEulerClosedTailCap (r ^ 2) ≤ J)
-    (hc : squareCellBudget τ b η g R H J ≤ (3117 / 400) * (27 / 25) ^ 5) :
-    UniformRadiusBound τ a b := by
+    (hc : squareCellBudget τ b η g R H J ≤ (3117 / 400) * (27 / 25) ^ 5) : RadiusOn τ a b := by
   apply
     square_radius_of_credit ha (hb.trans (by norm_num only)) (β := 236 / 100000) (by norm_num only)
       (by linarith only [hb]) hτ hη hψ hΓ hcap

@@ -110,7 +110,7 @@ public theorem PowerBox.bound {a u L P Q V b c τ η g : ℝ} (h : PowerBox a u 
       squareCellBudget τ b η g (k * z ^ 5) (k * quarterMomentPolynomial z)
           (quarterEulerClosedUpper L Q V) ≤
         (3117 / 400) * (27 / 25) ^ 5) :
-    UniformRadiusBound τ c b :=
+    RadiusOn τ c b :=
   square_radius_of_budget hl hb hτ hη hψ hΓ (fun _ hr ↦ h.costs ha ⟨hc.trans hr.1, hr.2.trans hcu⟩)
     hbudget
 
@@ -127,7 +127,7 @@ public theorem PowerBox.credit_bound {a u L P Q V b c τ η g β : ℝ} (h : Pow
       squareCellBudgetWithCredit τ b η g (k * z ^ 5) (k * quarterMomentPolynomial z)
           (quarterEulerClosedUpper L Q V) β ≤
         (3117 / 400) * (27 / 25) ^ 5) :
-    UniformRadiusBound τ c b :=
+    RadiusOn τ c b :=
   square_radius_of_credit hl hb hβ0 hβ hτ hη hψ hΓ
     (fun _ hr ↦ h.costs ha ⟨hc.trans hr.1, hr.2.trans hcu⟩) hbudget
 

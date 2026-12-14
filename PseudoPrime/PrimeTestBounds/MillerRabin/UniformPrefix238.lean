@@ -20,11 +20,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The checked scalar gap and finite Chebyshev provider give this radius cell. -/
 private theorem cell_1 :
-    UniformRadiusBound (8340576562283 / 4000000000000) (2541790707355741 / 100000000000000)
+    RadiusOn (8340576562283 / 4000000000000) (2541790707355741 / 100000000000000)
       (6977934866420007 / 100000000000000) := by
-  apply
-    UniformRadiusBound.of_gap (η := 81 / 100) (by norm_num only) (by norm_num only)
-      (by norm_num only)
+  apply RadiusOn.of_gap (η := 81 / 100) (by norm_num only) (by norm_num only) (by norm_num only)
   · intro x hx
     exact
       psi81_before6539
@@ -40,11 +38,9 @@ private theorem cell_1 :
 
 /-- The checked scalar gap and finite Chebyshev provider give this radius cell. -/
 private theorem cell_2 :
-    UniformRadiusBound (8340576562283 / 4000000000000) (6977934866420007 / 100000000000000)
+    RadiusOn (8340576562283 / 4000000000000) (6977934866420007 / 100000000000000)
       (459800347297607 / 5000000000000) := by
-  apply
-    UniformRadiusBound.of_gap (η := 80 / 100) (by norm_num only) (by norm_num only)
-      (by norm_num only)
+  apply RadiusOn.of_gap (η := 80 / 100) (by norm_num only) (by norm_num only) (by norm_num only)
   · intro x hx
     have hψ :=
       psi80_before16539
@@ -56,11 +52,9 @@ private theorem cell_2 :
 
 /-- The checked scalar gap and finite Chebyshev provider give this radius cell. -/
 private theorem cell_3 :
-    UniformRadiusBound (8340576562283 / 4000000000000) (459800347297607 / 5000000000000)
+    RadiusOn (8340576562283 / 4000000000000) (459800347297607 / 5000000000000)
       (5152521492859103 / 50000000000000) := by
-  apply
-    UniformRadiusBound.of_gap (η := 80 / 100) (by norm_num only) (by norm_num only)
-      (by norm_num only)
+  apply RadiusOn.of_gap (η := 80 / 100) (by norm_num only) (by norm_num only) (by norm_num only)
   · intro x hx
     have hψ :=
       psi80_before16539
@@ -72,10 +66,10 @@ private theorem cell_3 :
 
 /-- The checked scalar gap and finite Chebyshev provider give this radius cell. -/
 private theorem cell_4 :
-    UniformRadiusBound (8340576562283 / 4000000000000) (5152521492859103 / 50000000000000)
+    RadiusOn (8340576562283 / 4000000000000) (5152521492859103 / 50000000000000)
       (11414079025484273 / 100000000000000) := by
   apply
-    UniformRadiusBound.of_credit (η := 80 / 100) (C := (240531 / 1000000)) (by norm_num only)
+    RadiusOn.of_credit (η := 80 / 100) (C := (240531 / 1000000)) (by norm_num only)
       (by norm_num only) (by norm_num only)
   · intro x hx
     have hψ :=
@@ -91,10 +85,9 @@ private theorem cell_4 :
 /-- Convert the contiguous radius cells into their certified logarithmic interval. -/
 private theorem analytic_bound : BoundOn UniformKorseltTriple (23 / 100) 53 238 := by
   exact
-    UniformRadiusBound.to_bound
-      (UniformRadiusBound.join
-        (UniformRadiusBound.join (UniformRadiusBound.join cell_1 cell_2 le_rfl) cell_3 le_rfl)
-        cell_4 le_rfl)
+    RadiusOn.to_bound
+      (RadiusOn.join (RadiusOn.join (RadiusOn.join cell_1 cell_2 le_rfl) cell_3 le_rfl) cell_4
+        le_rfl)
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only [Rat.cast_ofNat])
       (by norm_num only) (by norm_num only) (by norm_num only)
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])

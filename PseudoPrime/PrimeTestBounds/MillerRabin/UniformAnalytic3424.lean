@@ -56,10 +56,10 @@ contributions give the uniform bound from log 342 to log 342.4. -/
 public theorem uniform_bound_342_to_3424 :
     BoundOn UniformKorseltTriple (6 / 25) 342 (1712 / 5) := by
   have cell :
-    UniformRadiusBound (51031036307983 / 25000000000000) (8377254920318469 / 50000000000000)
+    RadiusOn (51031036307983 / 25000000000000) (8377254920318469 / 50000000000000)
       (4193526439644801 / 25000000000000) := by
     apply
-      UniformRadiusBound.of_credit (η := 4 / 5) (C := 17048769 / 100000000) (by norm_num only)
+      RadiusOn.of_credit (η := 4 / 5) (C := 17048769 / 100000000) (by norm_num only)
         (by norm_num only) (by norm_num only)
     · intro x hx
       exact

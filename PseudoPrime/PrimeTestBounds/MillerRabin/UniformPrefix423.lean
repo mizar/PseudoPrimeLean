@@ -20,11 +20,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The checked scalar gap and finite Chebyshev provider give this radius cell. -/
 private theorem cell_1 :
-    UniformRadiusBound (202030508910443 / 100000000000000) (1262185604417987 / 50000000000000)
+    RadiusOn (202030508910443 / 100000000000000) (1262185604417987 / 50000000000000)
       (11730901499884823 / 100000000000000) := by
-  apply
-    UniformRadiusBound.of_gap (η := 81 / 100) (by norm_num only) (by norm_num only)
-      (by norm_num only)
+  apply RadiusOn.of_gap (η := 81 / 100) (by norm_num only) (by norm_num only) (by norm_num only)
   · intro x hx
     rcases lt_or_ge x 3500 with h | h
     · exact
@@ -37,11 +35,9 @@ private theorem cell_1 :
 
 /-- The checked scalar gap and finite Chebyshev provider give this radius cell. -/
 private theorem cell_2 :
-    UniformRadiusBound (202030508910443 / 100000000000000) (11730901499884823 / 100000000000000)
+    RadiusOn (202030508910443 / 100000000000000) (11730901499884823 / 100000000000000)
       (510442707669039 / 3125000000000) := by
-  apply
-    UniformRadiusBound.of_gap (η := 80 / 100) (by norm_num only) (by norm_num only)
-      (by norm_num only)
+  apply RadiusOn.of_gap (η := 80 / 100) (by norm_num only) (by norm_num only) (by norm_num only)
   · intro x hx
     have hψ :=
       psi80_before46539
@@ -53,11 +49,11 @@ private theorem cell_2 :
 
 /-- The checked scalar gap and finite Chebyshev provider give this radius cell. -/
 private theorem cell_3 :
-    UniformRadiusBound (202030508910443 / 100000000000000) (510442707669039 / 3125000000000)
+    RadiusOn (202030508910443 / 100000000000000) (510442707669039 / 3125000000000)
       (20937431790933673 / 100000000000000) := by
   apply
-    UniformRadiusBound.of_credit (η := 80 / 100) (C := (33393 / 250000)) (by norm_num only)
-      (by norm_num only) (by norm_num only)
+    RadiusOn.of_credit (η := 80 / 100) (C := (33393 / 250000)) (by norm_num only) (by norm_num only)
+      (by norm_num only)
   · intro x hx
     have hψ :=
       psi80_before46539
@@ -72,8 +68,7 @@ private theorem cell_3 :
 /-- Convert the contiguous radius cells into their certified logarithmic interval. -/
 private theorem analytic_bound : BoundOn UniformKorseltTriple (49 / 200) 51 423 := by
   exact
-    UniformRadiusBound.to_bound
-      (UniformRadiusBound.join (UniformRadiusBound.join cell_1 cell_2 le_rfl) cell_3 le_rfl)
+    RadiusOn.to_bound (RadiusOn.join (RadiusOn.join cell_1 cell_2 le_rfl) cell_3 le_rfl)
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only [Rat.cast_ofNat])
       (by norm_num only) (by norm_num only) (by norm_num only)
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])

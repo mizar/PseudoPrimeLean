@@ -17,7 +17,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- Under GRH a uniform Korselt triple has a prime witness below r² when
 its logarithm is at most τr and r lies in the closed cell. -/
 @[expose]
-public def UniformRadiusBound (τ a b : ℝ) : Prop :=
+public def RadiusOn (τ a b : ℝ) : Prop :=
   ∀ {n : ℕ},
     1 < n →
       Odd n →
@@ -36,9 +36,9 @@ private theorem psi_at_radius {r a b η : ℝ} (ha : 25 ≤ a) (hr : r ∈ Set.I
   linarith only [h]
 
 /-- A positive base gap certifies a radius cell with no correction required. -/
-public theorem UniformRadiusBound.of_gap {a b η τ : ℝ} (ha : 25 ≤ a) (hη : 0 ≤ η) (hτ : 0 ≤ τ)
+public theorem RadiusOn.of_gap {a b η τ : ℝ} (ha : 25 ≤ a) (hη : 0 ≤ η) (hτ : 0 ≤ τ)
     (hψ : ∀ x ∈ Set.Icc (a ^ 2) (b ^ 2), x - η * Real.sqrt x ≤ Chebyshev.psi x)
-    (hgap : ∀ r ∈ Set.Icc a b, 0 < uniformAnalyticGap η τ r) : UniformRadiusBound τ a b := by
+    (hgap : ∀ r ∈ Set.Icc a b, 0 < uniformAnalyticGap η τ r) : RadiusOn τ a b := by
   intro n hn ho hu hg r hr hL
   have hr25 := ha.trans hr.1
   have hr1 := (by norm_num only : (1 : ℝ) ≤ 25).trans hr25
@@ -48,14 +48,14 @@ public theorem UniformRadiusBound.of_gap {a b η τ : ℝ} (ha : 25 ≤ a) (hη 
 
 /-- A positive gap after a certified credit from the first Gamma pole and
 31-term reflected prefix also gives a radius cell. -/
-public theorem UniformRadiusBound.of_credit {a b η τ C : ℝ} (ha : 25 ≤ a) (hη : 0 ≤ η) (hτ : 0 ≤ τ)
+public theorem RadiusOn.of_credit {a b η τ C : ℝ} (ha : 25 ≤ a) (hη : 0 ≤ η) (hτ : 0 ≤ τ)
     (hψ : ∀ x ∈ Set.Icc (a ^ 2) (b ^ 2), x - η * Real.sqrt x ≤ Chebyshev.psi x)
     (hcredit :
       ∀ r ∈ Set.Icc a b,
         C ≤
           3 * quarterGammaFirstCorrection (Real.log (r ^ 2) + 21 / 8) +
             4 * ∑ n ∈ Finset.Ioc 0 31, refinedDualWeight (r ^ 2) n)
-    (hgap : ∀ r ∈ Set.Icc a b, 0 ≤ uniformAnalyticGap η τ r + C) : UniformRadiusBound τ a b := by
+    (hgap : ∀ r ∈ Set.Icc a b, 0 ≤ uniformAnalyticGap η τ r + C) : RadiusOn τ a b := by
   intro n hn ho hu hg r hr hL
   have hr25 := ha.trans hr.1
   have hr1 := (by norm_num only : (1 : ℝ) ≤ 25).trans hr25
@@ -68,8 +68,8 @@ public theorem UniformRadiusBound.of_credit {a b η τ C : ℝ} (ha : 25 ≤ a) 
       ht (hcredit r hr) (hgap r hr)
 
 /-- Adjacent radius cells with a common conductor slope cover their union. -/
-public theorem UniformRadiusBound.join {τ a b c d : ℝ} (h₁ : UniformRadiusBound τ a b)
-    (h₂ : UniformRadiusBound τ c d) (hcb : c ≤ b) : UniformRadiusBound τ a d := by
+public theorem RadiusOn.join {τ a b c d : ℝ} (h₁ : RadiusOn τ a b) (h₂ : RadiusOn τ c d)
+    (hcb : c ≤ b) : RadiusOn τ a d := by
   intro n hn ho hu hg r hr hL
   by_cases hb : r ≤ b
   · exact h₁ hn ho hu hg ⟨hr.1, hb⟩ hL
@@ -77,11 +77,10 @@ public theorem UniformRadiusBound.join {τ a b c d : ℝ} (h₁ : UniformRadiusB
 
 /-- Squared endpoint comparisons enclose √c log n in the radius cell.
 The same comparison at the reciprocal slope controls the conductor term. -/
-public theorem UniformRadiusBound.to_bound {c a b : ℚ} {τ lo hi : ℝ}
-    (h : UniformRadiusBound τ lo hi) (hc : 0 ≤ (c : ℝ)) (ha : 0 ≤ (a : ℝ)) (hτ : 0 ≤ τ)
-    (hlo : 0 ≤ lo) (hhi : 0 ≤ hi) (hl : lo ^ 2 ≤ (c : ℝ) * (a : ℝ) ^ 2)
-    (hu : (c : ℝ) * (b : ℝ) ^ 2 ≤ hi ^ 2) (ht : 1 ≤ (c : ℝ) * τ ^ 2) :
-    BoundOn UniformKorseltTriple c a b := by
+public theorem RadiusOn.to_bound {c a b : ℚ} {τ lo hi : ℝ} (h : RadiusOn τ lo hi) (hc : 0 ≤ (c : ℝ))
+    (ha : 0 ≤ (a : ℝ)) (hτ : 0 ≤ τ) (hlo : 0 ≤ lo) (hhi : 0 ≤ hi)
+    (hl : lo ^ 2 ≤ (c : ℝ) * (a : ℝ) ^ 2) (hu : (c : ℝ) * (b : ℝ) ^ 2 ≤ hi ^ 2)
+    (ht : 1 ≤ (c : ℝ) * τ ^ 2) : BoundOn UniformKorseltTriple c a b := by
   intro n hn ho _ hu' hg hL hU
   have hr := radius_mem_Icc hc ha hlo hhi ⟨hL, hU⟩ hl hu
   have hw := h hn ho hu' hg hr (log_le_mul_radius hc hτ (ha.trans hL) ht)

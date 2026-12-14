@@ -54,11 +54,9 @@ private theorem right_gap :
 The Chebyshev estimate covers the squared radii, and concavity covers the whole band. -/
 public theorem uniform_bound_130_to_140 : BoundOn UniformKorseltTriple (9 / 40) 130 140 := by
   have cell :
-    UniformRadiusBound (52704627669473 / 25000000000000) (6166441437328339 / 100000000000000)
+    RadiusOn (52704627669473 / 25000000000000) (6166441437328339 / 100000000000000)
       (6640783086353597 / 100000000000000) := by
-    apply
-      UniformRadiusBound.of_gap (η := 81 / 100) (by norm_num only) (by norm_num only)
-        (by norm_num only)
+    apply RadiusOn.of_gap (η := 81 / 100) (by norm_num only) (by norm_num only) (by norm_num only)
     · intro x hx
       exact
         psi81_before6539

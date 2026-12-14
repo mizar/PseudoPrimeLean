@@ -19,12 +19,12 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 `2499 / 10000` from log 556.1 through log 558.7 under GRH. -/
 public theorem uniform_square_5587 :
     BoundOn UniformKorseltTriple (2499 / 10000) (5561 / 10) (5587 / 10) := by
-  have joined_2 : UniformRadiusBound (50000000 / 24994999) (2779 / 10) 279 :=
-    UniformRadiusBound.join square_final_2499_cell1 square_final_2499_cell2 le_rfl
-  have joined_3 : UniformRadiusBound (50000000 / 24994999) (2779 / 10) (1396 / 5) :=
-    UniformRadiusBound.join joined_2 square_final_2499_cell3 le_rfl
-  have joined_4 : UniformRadiusBound (50000000 / 24994999) (2779 / 10) (2793 / 10) :=
-    UniformRadiusBound.join joined_3 square_final_2499_cell4 le_rfl
+  have joined_2 : RadiusOn (50000000 / 24994999) (2779 / 10) 279 :=
+    RadiusOn.join square_final_2499_cell1 square_final_2499_cell2 le_rfl
+  have joined_3 : RadiusOn (50000000 / 24994999) (2779 / 10) (1396 / 5) :=
+    RadiusOn.join joined_2 square_final_2499_cell3 le_rfl
+  have joined_4 : RadiusOn (50000000 / 24994999) (2779 / 10) (2793 / 10) :=
+    RadiusOn.join joined_3 square_final_2499_cell4 le_rfl
   have h :=
     joined_4.to_bound (c := (624749975010001 / 2500000000000000)) (a := 5561 / 10) (b :=
       (5587 / 10)) (by norm_num only [Rat.cast_div, Rat.cast_ofNat])

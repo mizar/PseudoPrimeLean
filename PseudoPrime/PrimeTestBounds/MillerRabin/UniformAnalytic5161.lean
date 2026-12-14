@@ -56,10 +56,10 @@ contributions give the uniform bound from log 513 to log 516.1. -/
 public theorem uniform_bound_513_to_5161 :
     BoundOn UniformKorseltTriple (249 / 1000) 513 (5161 / 10) := by
   have cell :
-    UniformRadiusBound (200401204014051 / 100000000000000) (25598648597142779 / 100000000000000)
+    RadiusOn (200401204014051 / 100000000000000) (25598648597142779 / 100000000000000)
       (12876669143260613 / 50000000000000) := by
     apply
-      UniformRadiusBound.of_credit (η := 7 / 10) (C := 11331064 / 100000000) (by norm_num only)
+      RadiusOn.of_credit (η := 7 / 10) (C := 11331064 / 100000000) (by norm_num only)
         (by norm_num only) (by norm_num only)
     · intro x hx
       exact

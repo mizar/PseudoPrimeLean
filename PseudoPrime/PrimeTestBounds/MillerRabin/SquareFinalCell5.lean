@@ -42,7 +42,7 @@ private theorem radius_box :
 
 /-- The checked budget in this radius box for the conductor slope of coefficient 0.24995. -/
 public theorem square_final_24995_cell5 :
-    UniformRadiusBound (100000000 / 49994999) (2793 / 10) (2797 / 10) := by
+    RadiusOn (100000000 / 49994999) (2793 / 10) (2797 / 10) := by
   apply radius_box.bound_final (by norm_num only) (by norm_num only) (by norm_num only)
   norm_num only [squareCellBudgetWithCredit, squareCellBudget, quarterMomentPolynomial,
     quarterEulerClosedUpper, quarterMomentClosedUpper, Analysis.logPowerTailPoly]

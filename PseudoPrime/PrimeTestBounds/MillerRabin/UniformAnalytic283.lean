@@ -55,11 +55,11 @@ private theorem right_gap :
 contributions give the uniform bound from log 280 to log 283. -/
 public theorem uniform_bound_280_to_283 : BoundOn UniformKorseltTriple (47 / 200) 280 283 := by
   have cell :
-    UniformRadiusBound (206284249251759 / 100000000000000) (13573503600765721 / 100000000000000)
+    RadiusOn (206284249251759 / 100000000000000) (13573503600765721 / 100000000000000)
       (3429733499122053 / 25000000000000) := by
     apply
-      UniformRadiusBound.of_credit (η := 4 / 5) (C := 321459 / 1562500) (by norm_num only)
-        (by norm_num only) (by norm_num only)
+      RadiusOn.of_credit (η := 4 / 5) (C := 321459 / 1562500) (by norm_num only) (by norm_num only)
+        (by norm_num only)
     · intro x hx
       exact
         psi80_before21539

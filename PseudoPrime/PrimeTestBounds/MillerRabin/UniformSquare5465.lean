@@ -69,8 +69,7 @@ private theorem box_1 :
     exact h
 
 /-- The rational budget at radius 272.5 supplies all witnesses in this box. -/
-private theorem cell_1 :
-    UniformRadiusBound (200200300500877 / 100000000000000) (2713 / 10) (545 / 2) := by
+private theorem cell_1 : RadiusOn (200200300500877 / 100000000000000) (2713 / 10) (545 / 2) := by
   apply
     box_1.bound (η := 1 / 3) (g := 77 / 2500) (by norm_num only) (by norm_num only)
       (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
@@ -112,8 +111,7 @@ private theorem box_2 :
     exact h
 
 /-- The rational budget at radius 273 supplies all witnesses in this box. -/
-private theorem cell_2 :
-    UniformRadiusBound (200200300500877 / 100000000000000) (545 / 2) (273) := by
+private theorem cell_2 : RadiusOn (200200300500877 / 100000000000000) (545 / 2) (273) := by
   apply
     box_2.bound (η := 1 / 3) (g := 77 / 2500) (by norm_num only) (by norm_num only)
       (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only) (by norm_num only)
@@ -132,8 +130,8 @@ private theorem cell_2 :
 to log 546.5. Squared endpoint checks cover the entire conductor band. -/
 public theorem uniform_square_5465 :
     BoundOn UniformKorseltTriple (2495 / 10000) (5433 / 10) (1093 / 2) := by
-  have cell : UniformRadiusBound (200200300500877 / 100000000000000) (2713 / 10) (273) :=
-    UniformRadiusBound.join cell_1 cell_2 le_rfl
+  have cell : RadiusOn (200200300500877 / 100000000000000) (2713 / 10) (273) :=
+    RadiusOn.join cell_1 cell_2 le_rfl
   exact
     cell.to_bound (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by norm_num only)
