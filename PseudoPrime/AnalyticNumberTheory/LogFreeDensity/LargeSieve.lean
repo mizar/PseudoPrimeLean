@@ -1156,6 +1156,15 @@ Role: squaring this amplitude recovers the overlap weight in the Fourier Gram ke
 noncomputable def triangleOverlapWindow (N L n : ℕ) : ℝ :=
   Real.sqrt (triangleOverlapWeight N L n)
 
+/-- For a positive taper, the last central index lies strictly inside the support.
+Adding one to the index reduces the claim to strict growth of the right endpoint.
+This places both individual coefficients and shifted sets in the extended range. -/
+private theorem central_lt_support {N L n : ℕ} (hL : 0 < L) (hn : n ≤ N + L - 1) :
+    n < N + 2 * L - 1 := by
+  have h := Nat.lt_of_le_of_lt hn (Nat.sub_lt (Nat.add_pos_right N hL) Nat.zero_lt_one)
+  rw [Nat.lt_sub_iff_add_lt, two_mul, ← Nat.add_assoc]
+  exact Nat.add_lt_add_of_lt_of_le h hL
+
 /--
 Inputs: a positive taper length and an index in the central coefficient interval.
 
@@ -1167,14 +1176,18 @@ Role: ensures that the extended frequency vectors reproduce the original polynom
 -/
 theorem overlapWindow_eq_one {N L n : ℕ} (hL : 0 < L) (hnlo : L - 1 ≤ n) (hnhi : n ≤ N + L - 1) :
     triangleOverlapWeight N L n = 1 ∧ triangleOverlapWindow N L n = 1 := by
-  have hncond : n < N + 2 * L - 1 := by omega
+  have hncond := central_lt_support hL hnhi
   have hLcast : (L : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hL
   have hfilter :
     (Finset.range L).filter (fun j => L ≤ n + j + 1 ∧ n + j + 1 < N + 2 * L) = Finset.range L := by
     apply Finset.filter_eq_self.mpr
     intro j hj
     have hjL : j < L := Finset.mem_range.mp hj
-    constructor <;> omega
+    have hn := Nat.lt_of_le_of_lt hnhi (Nat.sub_lt (Nat.add_pos_right N hL) Nat.zero_lt_one)
+    rw [Nat.add_assoc, two_mul, ← Nat.add_assoc N]
+    exact
+      ⟨(Nat.sub_le_iff_le_add.mp hnlo).trans (Nat.add_le_add_left (Nat.le_add_left 1 j) n),
+        Nat.add_lt_add_of_lt_of_le hn hjL⟩
   constructor
   · rw [triangleOverlapWeight, ite_eq_left hncond, hfilter, Finset.card_range]
     exact div_self hLcast
@@ -1314,54 +1327,35 @@ Inputs: an interval length, a taper length, and a complex ratio.
 
 Claim: the overlap-pair Fourier sum factors into two finite geometric sums.
 
-Proof: reindex each valid pair by its translated interval coordinate, then separate the two
-coordinates in the product of finite sums.
+Proof: for each taper index the admissible indices form a translated interval. Sum over
+that interval and reverse the taper indices to get the second geometric sum.
 
 Role: gives the explicit Fourier kernel needed to bound the extended Gram rows.
 -/
 theorem overlap_pair_sum_prod (N L : ℕ) (z : ℂ) :
     ∑ n ∈ Finset.range (N + 2 * L - 1),
         ∑ j ∈ Finset.range L, (if L ≤ n + j + 1 ∧ n + j + 1 < N + 2 * L then z ^ n else 0) =
-      (∑ i ∈ Finset.range (N + L), z ^ i) * ∑ j ∈ Finset.range L, z ^ (L - 1 - j) := by
-  classical
-  rw [Finset.sum_comm]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
+      (∑ i ∈ Finset.range (N + L), z ^ i) * ∑ j ∈ Finset.range L, z ^ j := by
+  rw [Finset.sum_comm, ← Finset.sum_range_reflect (fun j => z ^ j) L, Finset.mul_sum]
+  refine Finset.sum_congr rfl ?_
   intro j hj
-  rw [← Finset.sum_filter]
-  rw [Finset.sum_mul (Finset.range (N + L)) (fun i => z ^ i) (z ^ (L - 1 - j))]
-  refine
-    Finset.sum_bij' (i := fun n _ => n + j + 1 - L) (j := fun i _ => i + (L - 1 - j)) ?_ ?_ ?_ ?_ ?_
-  · intro n hn
-    simp only [Finset.mem_filter, Finset.mem_range] at hn
-    have hsplit := Nat.sub_add_cancel hn.2.1
-    simp only [Finset.mem_range]
-    omega
-  · intro i hi
-    have hjlt : j < L := Finset.mem_range.mp hj
-    simp only [Finset.mem_range] at hi
-    simp only [Finset.mem_filter, Finset.mem_range]
-    omega
-  · intro n hn
-    simp only [Finset.mem_filter, Finset.mem_range] at hn
-    have hsplit := Nat.sub_add_cancel hn.2.1
-    have hjlt : j < L := Finset.mem_range.mp hj
-    have hjle : j ≤ L - 1 := by omega
-    have hshift := Nat.sub_add_cancel hjle
-    omega
-  · intro i hi
-    have hjlt : j < L := Finset.mem_range.mp hj
-    have hilt : i < N + L := Finset.mem_range.mp hi
-    omega
-  · intro n hn
-    simp only [Finset.mem_filter, Finset.mem_range] at hn
-    have hsplit := Nat.sub_add_cancel hn.2.1
-    have hjlt : j < L := Finset.mem_range.mp hj
-    have hjle : j ≤ L - 1 := by omega
-    have hshift := Nat.sub_add_cancel hjle
-    rw [← pow_add]
-    congr 1
-    omega
+  let d := L - 1 - j
+  have hd : d + (j + 1) = L := by
+    rw [show d = L - (j + 1) by rw [Nat.add_comm j, ← Nat.sub_sub]]
+    exact Nat.sub_add_cancel (Finset.mem_range.mp hj)
+  have hset :
+    (Finset.range (N + 2 * L - 1)).filter (fun n => L ≤ n + j + 1 ∧ n + j + 1 < N + 2 * L) =
+      Finset.Ico d (N + L + d) := by
+    ext n
+    rw [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico, Nat.add_assoc n j, ←
+      Nat.add_le_add_iff_right (n := j + 1) (m := d), ←
+      Nat.add_lt_add_iff_right (k := j + 1) (n := n) (m := N + L + d), Nat.add_assoc (N + L) d, hd,
+      two_mul, ← Nat.add_assoc N]
+    exact
+      and_iff_right_of_imp fun h =>
+        Nat.lt_sub_iff_add_lt.mpr ((Nat.add_le_add_left (Nat.le_add_left 1 j) n).trans_lt h.2)
+  rw [← Finset.sum_filter, hset, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun i _ => by rw [Nat.add_comm d, pow_add]
 
 /--
 Inputs: an interval length, a taper length, and a complex ratio.
@@ -1374,9 +1368,8 @@ Role: expresses the concrete window Gram kernel in a form suitable for frequency
 -/
 theorem overlap_fourier_prod (N L : ℕ) (z : ℂ) :
     ∑ n ∈ Finset.range (N + 2 * L - 1), (triangleOverlapWeight N L n : ℂ) * z ^ n =
-      (L : ℂ)⁻¹ * (∑ i ∈ Finset.range (N + L), z ^ i) * ∑ j ∈ Finset.range L, z ^ (L - 1 - j) := by
-  rw [overlap_fourier_pairs, overlap_pair_sum_prod]
-  ring
+      (L : ℂ)⁻¹ * (∑ i ∈ Finset.range (N + L), z ^ i) * ∑ j ∈ Finset.range L, z ^ j := by
+  rw [overlap_fourier_pairs, overlap_pair_sum_prod, mul_assoc]
 
 /--
 Inputs: a coefficient interval length, a positive taper length, and the finite extension interval.
@@ -1401,8 +1394,8 @@ theorem overlapWeight_sum_eq (N L : ℕ) (hL : 0 < L) :
       simp only [one_pow, mul_one]
     _ = ((N + L : ℕ) : ℂ) := by
       rw [overlap_fourier_prod]
-      simp only [one_pow, Finset.sum_const, nsmul_eq_mul, Finset.card_range]
-      field_simp [Nat.cast_ne_zero.mpr (Nat.ne_of_gt hL)]
+      simp only [one_pow, Finset.sum_const, nsmul_eq_mul, Finset.card_range, mul_one]
+      rw [mul_comm (↑L : ℂ)⁻¹, mul_assoc, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr hL.ne'), mul_one]
     _ = (N : ℂ) + (L : ℂ) := by rw [Nat.cast_add]
 
 /--
@@ -3294,36 +3287,6 @@ theorem reducedFreq_signedSep {q r Q : ℕ} [NeZero q] [NeZero r] (hq : 1 < q) (
   exact hsepR'
 
 /--
-Inputs: a complex ratio and a natural taper length.
-
-Claim: reversing the exponents in a finite geometric sum leaves the sum unchanged.
-
-Proof: reindex the interval by the involution `j ↦ L - 1 - j`.
-
-Role: transfers the geometric-sum norm bound to the reversed factor in the overlap kernel.
--/
-theorem geom_sum_reverse {z : ℂ} (L : ℕ) :
-    ∑ j ∈ Finset.range L, z ^ (L - 1 - j) = ∑ i ∈ Finset.range L, z ^ i := by
-  classical
-  refine Finset.sum_bij' (i := fun j _ => L - 1 - j) (j := fun i _ => L - 1 - i) ?_ ?_ ?_ ?_ ?_
-  · intro j hj
-    have hjlt : j < L := Finset.mem_range.mp hj
-    simp only [Finset.mem_range]
-    omega
-  · intro i hi
-    have hilt : i < L := Finset.mem_range.mp hi
-    simp only [Finset.mem_range]
-    omega
-  · intro j hj
-    have hjlt : j < L := Finset.mem_range.mp hj
-    omega
-  · intro i hi
-    have hilt : i < L := Finset.mem_range.mp hi
-    omega
-  · intro j hj
-    rfl
-
-/--
 Inputs: a complex number on the unit circle, distinct from one, and a natural interval length.
 
 Claim: the geometric exponential sum over that interval has norm at most twice the reciprocal
@@ -3380,20 +3343,6 @@ theorem geom_sum_norm_le_min {z : ℂ} (hz : ‖z‖ = 1) (hneq : z ≠ 1) (N : 
   · exact geom_sum_norm_le hz hneq N
 
 /--
-Inputs: a unit-circle ratio distinct from one and a natural taper length.
-
-Claim: the reversed geometric sum has the same length-and-decay bound as the forward sum.
-
-Proof: reindex its terms in reverse order and apply `geom_sum_norm_le_min`.
-
-Role: bounds the second geometric factor in the overlap Fourier kernel.
--/
-theorem rev_geom_norm_le_min {z : ℂ} (hz : ‖z‖ = 1) (hneq : z ≠ 1) (L : ℕ) :
-    ‖∑ j ∈ Finset.range L, z ^ (L - 1 - j)‖ ≤ min (L : ℝ) (2 / ‖1 - z‖) := by
-  rw [geom_sum_reverse]
-  exact geom_sum_norm_le_min hz hneq L
-
-/--
 Inputs: an interval length, taper length, and unit-circle ratio distinct from one.
 
 Claim: the overlap Fourier kernel is bounded by the product of the two geometric-sum envelopes,
@@ -3407,20 +3356,11 @@ Role: is the pointwise off-diagonal estimate used in summing separated-frequency
 theorem overlap_fourier_bound (N L : ℕ) (z : ℂ) (hz : ‖z‖ = 1) (hneq : z ≠ 1) :
     ‖∑ n ∈ Finset.range (N + 2 * L - 1), (triangleOverlapWeight N L n : ℂ) * z ^ n‖ ≤
       ‖(L : ℂ)⁻¹‖ * min ((N + L : ℕ) : ℝ) (2 / ‖1 - z‖) * min (L : ℝ) (2 / ‖1 - z‖) := by
-  rw [overlap_fourier_prod]
-  rw [norm_mul, norm_mul]
+  rw [overlap_fourier_prod, norm_mul, norm_mul]
   have hfirst := geom_sum_norm_le_min hz hneq (N + L)
-  have hsecond := rev_geom_norm_le_min hz hneq L
-  have hminNonneg : 0 ≤ min ((N + L : ℕ) : ℝ) (2 / ‖1 - z‖) := le_trans (norm_nonneg _) hfirst
-  calc
-    ‖(L : ℂ)⁻¹‖ * ‖∑ i ∈ Finset.range (N + L), z ^ i‖ * ‖∑ j ∈ Finset.range L, z ^ (L - 1 - j)‖ ≤
-        (‖(L : ℂ)⁻¹‖ * min ((N + L : ℕ) : ℝ) (2 / ‖1 - z‖)) *
-          ‖∑ j ∈ Finset.range L, z ^ (L - 1 - j)‖ :=
-      by
-      exact
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hfirst (norm_nonneg _))
-          (norm_nonneg _)
-    _ ≤ _ := mul_le_mul_of_nonneg_left hsecond (mul_nonneg (norm_nonneg _) hminNonneg)
+  exact
+    mul_le_mul (mul_le_mul_of_nonneg_left hfirst (norm_nonneg _)) (geom_sum_norm_le_min hz hneq L)
+      (norm_nonneg _) (mul_nonneg (norm_nonneg _) ((norm_nonneg _).trans hfirst))
 
 /--
 Inputs: a nonzero natural modulus and a residue in its `ZMod` ring.
@@ -5157,22 +5097,12 @@ theorem overlap_fourier_sep (N L : ℕ) (d ε : ℝ) (hd : |d| ≤ 1) (hε : 0 <
   have hscale : 2 / ‖1 - z‖ ≤ 1 / (2 * ε) := by
     apply (div_le_div_iff₀ hden (mul_pos (by norm_num only : (0 : ℝ) < 2) hε)).2
     nlinarith only [hphase]
-  have hfirst := geom_sum_norm_le_min hz hzne (N + L)
-  have hsecond := rev_geom_norm_le_min hz hzne L
-  have hfirst' := min_le_min_left ((N + L : ℕ) : ℝ) hscale
-  have hsecond' := min_le_min_left (L : ℝ) hscale
-  have hfirstNonneg : 0 ≤ min ((N + L : ℕ) : ℝ) (2 / ‖1 - z‖) := le_trans (norm_nonneg _) hfirst
-  calc
-    _ ≤ ‖(L : ℂ)⁻¹‖ * min ((N + L : ℕ) : ℝ) (2 / ‖1 - z‖) * min (L : ℝ) (2 / ‖1 - z‖) :=
-      overlap_fourier_bound N L z hz hzne
-    _ ≤ _ := by
-      calc
-        _ ≤ (‖(L : ℂ)⁻¹‖ * min ((N + L : ℕ) : ℝ) (1 / (2 * ε))) * min (L : ℝ) (2 / ‖1 - z‖) :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hfirst' (norm_nonneg _))
-            (le_trans (norm_nonneg _) hsecond)
-        _ ≤ _ :=
-          mul_le_mul_of_nonneg_left hsecond'
-            (mul_nonneg (norm_nonneg _) (le_trans hfirstNonneg hfirst'))
+  refine (overlap_fourier_bound N L z hz hzne).trans ?_
+  have hnonneg := div_nonneg (zero_le_two : (0 : ℝ) ≤ 2) (norm_nonneg (1 - z))
+  exact
+    mul_le_mul (mul_le_mul_of_nonneg_left (min_le_min_left _ hscale) (norm_nonneg _))
+      (min_le_min_left _ hscale) (le_min (Nat.cast_nonneg _) hnonneg)
+      (mul_nonneg (norm_nonneg _) (le_min (Nat.cast_nonneg _) (hnonneg.trans hscale)))
 
 /--
 Inputs: a signed coordinate in a positive-width distance shell, with a separate circular-distance
@@ -5252,8 +5182,8 @@ Role: bounds the total contribution of the nonzero frequency shells by an absolu
 theorem sum_inv_sq_Ico_le_two (n : ℕ) : ∑ k ∈ Finset.Ico 1 (n + 1), ((k : ℝ) ^ 2)⁻¹ ≤ 2 := by
   have hset : Finset.Ico 1 (n + 1) = Finset.Ioo 0 (n + 1) := by
     ext k
-    simp only [Finset.mem_Ico, Finset.mem_Ioo]
-    omega
+    rw [Finset.mem_Ico, Finset.mem_Ioo]
+    rfl
   rw [hset]
   simpa only [Nat.cast_zero, zero_add, div_one] using (sum_Ioo_inv_sq_le (α := ℝ) 0 (n + 1))
 
@@ -5269,7 +5199,7 @@ theorem sum_inv_sq_of_abs_sep {S : Finset ℝ} {δ : ℝ} (hδ : 0 < δ)
   have hindex (x : ℝ) (hx : x ∈ S) : ⌊|x| / δ⌋₊ ∈ Finset.Ico 1 (m + 1) := by
     have hlo : 1 ≤ |x| / δ := by
       rw [le_div_iff₀ hδ, one_mul]; exact hzero x hx
-    refine Finset.mem_Ico.mpr ⟨(Nat.le_floor_iff (by positivity)).mpr ?_, Nat.lt_succ_of_le ?_⟩
+    refine Finset.mem_Ico.mpr ⟨Nat.le_floor ?_, Nat.lt_succ_of_le ?_⟩
     · exact_mod_cast hlo
     · exact Finset.le_sup (f := id) (Finset.mem_image_of_mem _ hx : ⌊|x| / δ⌋₊ ∈ D)
   have hbound (k : ℕ) (hk : k ∈ Finset.Ico 1 (m + 1)) (x : ℝ) (hx : x ∈ signedDistanceShell S δ k) :
@@ -5279,20 +5209,20 @@ theorem sum_inv_sq_of_abs_sep {S : Finset ℝ} {δ : ℝ} (hδ : 0 < δ)
     rw [sq_abs, mul_pow] at h
     calc
       _ ≤ (δ ^ 2 * (k : ℝ) ^ 2)⁻¹ :=
-        inv_anti₀ (by positivity)
+        inv_anti₀ (mul_pos (sq_pos_of_pos hδ) (sq_pos_of_pos hk'))
           (by
             rw [mul_comm]; exact h)
       _ = B k := mul_inv _ _
   calc
     _ ≤ ∑ k ∈ Finset.Ico 1 (m + 1), 2 * B k :=
       sum_le_shell_bounds_of_abs_sep hδ hsep hindex _ B
-        (fun _ _ ↦ by
-          dsimp only [B]; positivity)
+        (fun k _ => mul_nonneg (inv_nonneg.mpr (sq_nonneg δ)) (inv_nonneg.mpr (sq_nonneg (k : ℝ))))
         hbound
     _ = (2 * (δ ^ 2)⁻¹) * ∑ k ∈ Finset.Ico 1 (m + 1), ((k : ℝ) ^ 2)⁻¹ := by
       simp only [B, Finset.mul_sum, mul_assoc]
     _ ≤ _ := by
-      refine (mul_le_mul_of_nonneg_left (sum_inv_sq_Ico_le_two m) (by positivity)).trans_eq ?_
+      have h := mul_nonneg zero_le_two (inv_nonneg.mpr (sq_nonneg δ))
+      refine (mul_le_mul_of_nonneg_left (sum_inv_sq_Ico_le_two m) h).trans_eq ?_
       ring
 
 /--
@@ -5746,37 +5676,21 @@ theorem ratSet_energy_range {Q : ℕ} (hQ : 0 < Q) (N : ℕ) (S : Finset ℕ) (h
   let c : ℕ := Q * Q
   let T : Finset ℕ := S.image (fun n => n + c)
   let b : ℕ → ℂ := fun m => a (m - c)
-  have hc : 0 < c := by
-    dsimp [c]
-    exact Nat.mul_pos hQ hQ
-  have hTN : T ⊆ Finset.range (N + 2 * (Q * Q) - 1) := by
-    intro m hm
-    rcases Finset.mem_image.mp hm with ⟨n, hn, rfl⟩
-    have hnN : n < N := Finset.mem_range.mp (hSN hn)
-    dsimp [T, c]
-    simp only [Finset.mem_range]
-    have hcc : c < 2 * c := by
-      calc
-        c < c + c := Nat.lt_add_of_pos_right hc
-        _ = 2 * c := (two_mul c).symm
-    have hbound : N + c ≤ N + 2 * c - 1 := Nat.le_sub_one_of_lt (Nat.add_lt_add_left hcc N)
-    exact lt_of_lt_of_le (Nat.add_lt_add_right hnN c) (by simpa [c] using hbound)
+  have hc : 0 < c := Nat.mul_pos hQ hQ
   have hcentral : ∀ m ∈ T, Q * Q - 1 ≤ m ∧ m ≤ N + Q * Q - 1 := by
     intro m hm
     rcases Finset.mem_image.mp hm with ⟨n, hn, rfl⟩
     have hnN : n < N := Finset.mem_range.mp (hSN hn)
-    dsimp [T, c]
     constructor
     · exact le_trans (Nat.sub_le _ _) (Nat.le_add_left _ _)
     · exact Nat.le_sub_one_of_lt (Nat.add_lt_add_right hnN (Q * Q))
+  have hTN : T ⊆ Finset.range (N + 2 * (Q * Q) - 1) := fun m hm =>
+    Finset.mem_range.mpr (central_lt_support hc (hcentral m hm).2)
   calc
     rationalPolyEnergy (reducedRationalSet Q) S a = rationalPolyEnergy (reducedRationalSet Q) T b :=
-      by
-      dsimp [T, b]
-      exact (ratPolyEnergy_shift (reducedRationalSet Q) S a c).symm
-    _ ≤ (2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ)) * ∑ m ∈ T, ‖b m‖ ^ 2 := by
-      dsimp [T, b]
-      exact ratSet_energy_window hQ N T hTN hcentral (fun m => a (m - c))
+      (ratPolyEnergy_shift (reducedRationalSet Q) S a c).symm
+    _ ≤ (2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ)) * ∑ m ∈ T, ‖b m‖ ^ 2 :=
+      ratSet_energy_window hQ N T hTN hcentral b
     _ = (2 * (N : ℝ) + 3 * ((Q * Q : ℕ) : ℝ)) * ∑ n ∈ S, ‖a n‖ ^ 2 := by rw [sum_normSq_shift_eq]
 
 /--
@@ -6286,124 +6200,17 @@ theorem reducedPhase_distance {q r Q : ℕ} [NeZero q] [NeZero r] (hq : 1 < q) (
   let d : ℝ := (x.val : ℝ) / q - (y.val : ℝ) / r
   have hd : |d| ≤ 1 := by
     apply abs_le.mpr
-    constructor <;> dsimp [d] <;> linarith only [hxposR, hyposR, hxltR, hyltR]
+    constructor <;> dsimp only [d] <;> linarith only [hxposR, hyposR, hxltR, hyltR]
   have hsepQ := reducedFreq_sep hq hr hqQ hrQ x hx y hy hfrac
   have hsep : 1 / ((Q : ℝ) * Q) ≤ min |d| (1 - |d|) := by
-    dsimp [d]
+    dsimp only [d]
     simpa only [Rat.cast_div, Rat.cast_mul, Rat.cast_one, Rat.cast_abs, Rat.cast_min, Rat.cast_sub,
       Rat.cast_natCast] using (Rat.cast_le (K := ℝ)).2 hsepQ
   have h := exp_dist_circle_bound hd hsep
   calc
     4 / ((Q : ℝ) * Q) = 4 * (1 / ((Q : ℝ) * Q)) := by ring
     _ ≤ ‖1 - Complex.exp (Complex.I * ((2 * Real.pi * d : ℝ) : ℂ))‖ := h
-    _ = _ := by dsimp [d]
-
-/--
-Inputs: two reduced unit frequencies, a positive lower bound for their circular distance, and
-the interval and taper lengths.
-
-Claim: their overlap kernel is bounded in terms of that actual distance lower bound.
-
-Proof: the canonical representatives lie in the unit interval, so their difference has absolute
-value at most one; apply the distance-sensitive phase-kernel estimate.
-
-Role: preserves the decay by frequency shell needed for the large-sieve Gram row sum.
--/
-theorem reducedOverlap_sep {q r : ℕ} [NeZero q] [NeZero r] (hq : 1 < q) (hr : 1 < r) (x : ZMod q)
-    (hx : IsUnit x) (y : ZMod r) (hy : IsUnit y) (ε : ℝ) (hε : 0 < ε)
-    (hsep : ε ≤ min |(x.val : ℝ) / q - (y.val : ℝ) / r| (1 - |(x.val : ℝ) / q - (y.val : ℝ) / r|))
-    (N L : ℕ) :
-    ‖∑ n ∈ Finset.range (N + 2 * L - 1),
-          (triangleOverlapWeight N L n : ℂ) *
-            Complex.exp
-                (Complex.I * ((2 * Real.pi * ((x.val : ℝ) / q - (y.val : ℝ) / r) : ℝ) : ℂ)) ^
-              n‖ ≤
-      ‖(L : ℂ)⁻¹‖ * min ((N + L : ℕ) : ℝ) (1 / (2 * ε)) * min (L : ℝ) (1 / (2 * ε)) := by
-  let d : ℝ := (x.val : ℝ) / q - (y.val : ℝ) / r
-  have hxpos := unit_val_bounds hq x hx
-  have hypos := unit_val_bounds hr y hy
-  have hqpos : 0 < (q : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hq)
-  have hrpos : 0 < (r : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hr)
-  have hxlower : 0 ≤ (x.val : ℝ) / q := div_nonneg (by exact_mod_cast hxpos.1.le) hqpos.le
-  have hxupper : (x.val : ℝ) / q ≤ 1 := (div_le_one hqpos).2 (by exact_mod_cast hxpos.2.le)
-  have hylower : 0 ≤ (y.val : ℝ) / r := div_nonneg (by exact_mod_cast hypos.1.le) hrpos.le
-  have hyupper : (y.val : ℝ) / r ≤ 1 := (div_le_one hrpos).2 (by exact_mod_cast hypos.2.le)
-  have hd : |d| ≤ 1 := by
-    dsimp only [d]
-    rw [abs_le]
-    constructor <;> linarith only [hxlower, hxupper, hylower, hyupper]
-  have hsep' : ε ≤ min |d| (1 - |d|) := by simpa only [d] using hsep
-  simpa only [d] using overlap_fourier_sep N L d ε hd hε hsep'
-
-/--
-Inputs: distinct reduced unit frequencies with denominators at most `Q`, an interval length, and
-a taper length.
-
-Claim: their overlap Fourier kernel is bounded by the two geometric envelopes with phase distance
-replaced by the common lower bound `4 / Q^2`.
-
-Proof: use circular frequency separation to bound the phase denominator, then apply the overlap
-kernel estimate and monotonicity of each minimum.
-
-Role: gives a denominator-only off-diagonal bound for the tapered Gram matrix.
--/
-theorem reducedOverlap_bound {q r Q : ℕ} [NeZero q] [NeZero r] (hq : 1 < q) (hr : 1 < r)
-    (hqQ : q ≤ Q) (hrQ : r ≤ Q) (x : ZMod q) (hx : IsUnit x) (y : ZMod r) (hy : IsUnit y)
-    (hfrac : (x.val : ℚ) / q ≠ (y.val : ℚ) / r) (N L : ℕ) :
-    ‖∑ n ∈ Finset.range (N + 2 * L - 1),
-          (triangleOverlapWeight N L n : ℂ) *
-            Complex.exp
-                (Complex.I * ((2 * Real.pi * ((x.val : ℝ) / q - (y.val : ℝ) / r) : ℝ) : ℂ)) ^
-              n‖ ≤
-      ‖(L : ℂ)⁻¹‖ * min ((N + L : ℕ) : ℝ) (((Q : ℝ) * Q) / 2) *
-        min (L : ℝ) (((Q : ℝ) * Q) / 2) := by
-  classical
-  let z : ℂ :=
-    Complex.exp (Complex.I * ((2 * Real.pi * ((x.val : ℝ) / q - (y.val : ℝ) / r) : ℝ) : ℂ))
-  have hQpos : 0 < (Q : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hq).trans_le hqQ
-  have hphase := reducedPhase_distance hq hr hqQ hrQ x hx y hy hfrac
-  have hden : 0 < ‖1 - z‖ := by
-    have hpos : 0 < 4 / ((Q : ℝ) * Q) := div_pos (by norm_num only) (mul_pos hQpos hQpos)
-    have h := lt_of_lt_of_le hpos hphase
-    simpa only [z] using h
-  have hz : ‖z‖ = 1 := by
-    dsimp only [z]
-    exact Complex.norm_exp_I_mul_ofReal _
-  have hzne : z ≠ 1 := by
-    intro heq
-    have hz0 : ‖1 - z‖ = 0 := by rw [heq, sub_self, norm_zero]
-    exact (ne_of_gt hden) hz0
-  have hmul : 4 ≤ ((Q : ℝ) * Q) * ‖1 - z‖ := by
-    calc
-      4 = ((Q : ℝ) * Q) * (4 / ((Q : ℝ) * Q)) := by field_simp [ne_of_gt (mul_pos hQpos hQpos)]
-      _ ≤ ((Q : ℝ) * Q) * ‖1 - z‖ := mul_le_mul_of_nonneg_left hphase (mul_nonneg hQpos.le hQpos.le)
-  have hscale : 2 / ‖1 - z‖ ≤ ((Q : ℝ) * Q) / 2 := by
-    apply (div_le_div_iff₀ hden (by norm_num only : (0 : ℝ) < 2)).2
-    nlinarith only [hmul]
-  have hfirst := geom_sum_norm_le_min hz hzne (N + L)
-  have hsecond := rev_geom_norm_le_min hz hzne L
-  have hfirst' := min_le_min_left ((N + L : ℕ) : ℝ) hscale
-  have hsecond' := min_le_min_left (L : ℝ) hscale
-  have hfirstNonneg : 0 ≤ min ((N + L : ℕ) : ℝ) (2 / ‖1 - z‖) := le_trans (norm_nonneg _) hfirst
-  have hsecondNonneg : 0 ≤ min (L : ℝ) (2 / ‖1 - z‖) := le_trans (norm_nonneg _) hsecond
-  have hfirstBound :
-    min ((N + L : ℕ) : ℝ) (2 / ‖1 - z‖) ≤ min ((N + L : ℕ) : ℝ) (((Q : ℝ) * Q) / 2) := hfirst'
-  have hsecondBound : min (L : ℝ) (2 / ‖1 - z‖) ≤ min (L : ℝ) (((Q : ℝ) * Q) / 2) := hsecond'
-  have hkernel := overlap_fourier_bound N L z hz hzne
-  calc
-    ‖∑ n ∈ Finset.range (N + 2 * L - 1), (triangleOverlapWeight N L n : ℂ) * z ^ n‖ ≤
-        ‖(L : ℂ)⁻¹‖ * min ((N + L : ℕ) : ℝ) (2 / ‖1 - z‖) * min (L : ℝ) (2 / ‖1 - z‖) :=
-      hkernel
-    _ ≤ ‖(L : ℂ)⁻¹‖ * min ((N + L : ℕ) : ℝ) (((Q : ℝ) * Q) / 2) * min (L : ℝ) (((Q : ℝ) * Q) / 2) :=
-      by
-      calc
-        _ ≤ (‖(L : ℂ)⁻¹‖ * min ((N + L : ℕ) : ℝ) (((Q : ℝ) * Q) / 2)) * min (L : ℝ) (2 / ‖1 - z‖) :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hfirstBound (norm_nonneg _))
-            hsecondNonneg
-        _ ≤ _ :=
-          mul_le_mul_of_nonneg_left hsecondBound
-            (mul_nonneg (norm_nonneg _) (le_trans hfirstNonneg hfirstBound))
-    _ = _ := by rfl
+    _ = _ := rfl
 
 /--
 Inputs: two distinct reduced unit frequencies with denominators at most `Q`, and a finite
@@ -6433,21 +6240,17 @@ theorem reducedGeom_bound {q r Q : ℕ} [NeZero q] [NeZero r] (hq : 1 < q) (hr :
     have h := lt_of_lt_of_le hpos hphase
     simpa only [z] using h
   have hz : ‖z‖ = 1 := by
-    dsimp [z]
+    dsimp only [z]
     exact Complex.norm_exp_I_mul_ofReal _
   have hzne : z ≠ 1 := by
     intro heq
     have hz0 : ‖1 - z‖ = 0 := by rw [heq, sub_self, norm_zero]
     exact (ne_of_gt hden) hz0
   have hgeom := geom_sum_norm_le hz hzne N
-  have hmul : 4 ≤ ((Q : ℝ) * Q) * ‖1 - z‖ := by
-    calc
-      4 = ((Q : ℝ) * Q) * (4 / ((Q : ℝ) * Q)) := by field_simp [ne_of_gt (mul_pos hQpos hQpos)]
-      _ ≤ ((Q : ℝ) * Q) * ‖1 - z‖ := mul_le_mul_of_nonneg_left hphase (mul_nonneg hQpos.le hQpos.le)
-  have hscale : 2 / ‖1 - z‖ ≤ ((Q : ℝ) * Q) / 2 := by
-    apply (div_le_div_iff₀ hden (by norm_num only : (0 : ℝ) < 2)).2
-    nlinarith only [hmul]
-  simpa only [z] using le_trans hgeom hscale
+  have hmul := (div_le_iff₀ (mul_pos hQpos hQpos)).mp hphase
+  refine hgeom.trans ((div_le_div_iff₀ hden zero_lt_two).mpr ?_)
+  rw [mul_comm ((Q : ℝ) * Q), show (2 : ℝ) * 2 = 4 by norm_num only]
+  exact hmul
 
 /--
 Inputs: two distinct reduced unit frequencies with denominators at most `Q`, and a finite
