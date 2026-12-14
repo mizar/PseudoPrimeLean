@@ -123,24 +123,19 @@ theorem eventually_least_positivePowerKernel {a : ℕ} (ha : 0 < a) {τ A : ℝ}
       (Nat.cast_le.mpr (Nat.find_min' hex ⟨hr, hf⟩)).trans hb, fun s hs hfail ↦
       Nat.find_min' hex ⟨hs, hfail⟩⟩
 
-/-- For fixed 0<tau<1 and A>1/(1-tau), every sufficiently large odd n>1
-with a prime divisor p satisfying gcd(p-1,n-1)<=p^tau has least prime MR
-witness at most log(n)^A. Specialize the positive-power theorem to a=1.
-Squarefreeness is unrestricted, so this also covers the stated squarefree family. -/
-theorem eventually_least_prime_smallKernel {τ A : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
-    (hA : 1 / (1 - τ) < A) :
-    ∀ᶠ n : ℕ in Filter.atTop,
-      1 < n →
-        Odd n →
-        (∃ p : ℕ, p.Prime ∧ p ∣ n ∧ (((p - 1).gcd (n - 1) : ℕ) : ℝ) ≤ (p : ℝ) ^ τ) →
-        ∃ r : ℕ,
-          r.Prime ∧
-            ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) ∧
-            (r : ℝ) ≤ (Real.log n) ^ A ∧
-            ∀ s : ℕ, s.Prime → ¬PrimeTest.StrongMillerRabinPass n (s : ZMod n) → r ≤ s := by
-  simpa only [pow_one] using
-    eventually_least_positivePowerKernel (a := 1) (by norm_num only) hτ0
-      (by simpa only [Nat.cast_one] using hτ1) (by simpa only [Nat.cast_one] using hA)
+/-- For positive power `a` and `τ < a / 2`, choose an exponent strictly between
+`a / (a - τ)` and two. Clearing the positive denominator shows that this interval
+is nonempty. The same choice works for affine cofactors by taking `a = 1`. -/
+theorem exists_kernel_exponent {a : ℕ} (ha : 0 < a) {τ : ℝ} (hτhalf : τ < (a : ℝ) / 2) :
+    τ < a ∧ ∃ A : ℝ, 0 < A ∧ (a : ℝ) / (a - τ) < A ∧ A < 2 := by
+  have haR : (0 : ℝ) < a := Nat.cast_pos.mpr ha
+  have hτa : τ < (a : ℝ) := by linarith only [haR, hτhalf]
+  have hd : 0 < (a : ℝ) - τ := sub_pos.mpr hτa
+  have hb : (a : ℝ) / ((a : ℝ) - τ) < 2 := by
+    apply (div_lt_iff₀ hd).mpr
+    linarith only [hτhalf]
+  obtain ⟨A, hA, hA2⟩ := exists_between hb
+  exact ⟨hτa, A, (div_pos haR hd).trans hA, hA, hA2⟩
 
 /-- If a is positive and 0<tau<a/2, choose a fixed exponent A<2 for the
 exact-small-kernel family. The least prime MR witness is eventually bounded
@@ -159,13 +154,7 @@ theorem exists_subquadratic_positivePowerKernel {a : ℕ} (ha : 0 < a) {τ : ℝ
                 ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) ∧
                 (r : ℝ) ≤ (Real.log n) ^ A ∧
                 ∀ s : ℕ, s.Prime → ¬PrimeTest.StrongMillerRabinPass n (s : ZMod n) → r ≤ s := by
-  have haR : (0 : ℝ) < a := Nat.cast_pos.mpr ha
-  have hτa : τ < (a : ℝ) := by linarith only [haR, hτhalf]
-  have hd : 0 < (a : ℝ) - τ := sub_pos.mpr hτa
-  have hb : (a : ℝ) / ((a : ℝ) - τ) < 2 := by
-    apply (div_lt_iff₀ hd).mpr
-    linarith only [hτhalf]
-  obtain ⟨A, hA, hA2⟩ := exists_between hb
-  exact ⟨A, (div_pos haR hd).trans hA, hA2, eventually_least_positivePowerKernel ha hτ hτa hA⟩
+  obtain ⟨hτa, A, hpos, hA, hA2⟩ := exists_kernel_exponent ha hτhalf
+  exact ⟨A, hpos, hA2, eventually_least_positivePowerKernel ha hτ hτa hA⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

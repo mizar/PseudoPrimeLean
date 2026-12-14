@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.NumberTheory.AffineProductFermatKernel
-public import PseudoPrime.PrimeTestBounds.MillerRabin.ProductKernelAsymptoticBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.PositivePowerFermatKernelBounds
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FiniteKernelBaseBounds
 
 /-! # Unconditional MR bounds on affine cofactor progressions -/
@@ -25,17 +25,26 @@ def SmallAffineCofactor (n : ℕ) (τ : ℝ) : Prop :=
 /-- A small positive affine offset gives a prime divisor with local kernel
 at most p^tau. Apply the exact affine gcd identity and cast its bound.
 Neither the multiplier nor cofactor primality is restricted. -/
-theorem SmallAffineCofactor.small_kernel {n : ℕ} {τ : ℝ} (h : SmallAffineCofactor n τ) :
+theorem small_kernel_of_smallAffine {n : ℕ} {τ : ℝ} (h : SmallAffineCofactor n τ) :
     ∃ p : ℕ, p.Prime ∧ p ∣ n ∧ (((p - 1).gcd (n - 1) : ℕ) : ℝ) ≤ (p : ℝ) ^ τ := by
   obtain ⟨p, k, r, hp, rfl, hr, hb⟩ := h
   exact
     ⟨p, hp, dvd_mul_right _ _,
       (Nat.cast_le.mpr (NumberTheory.gcd_predecessor_affine_product_le hp.pos hr)).trans hb⟩
 
+/-- SmallCofactorOrGap n tau means n=pm with p prime and either a cofactor
+1<m≤p^tau or a positive gap m-p≤p^tau. The parameter tau is real.
+This explicit arithmetic family supplies a small ambient Fermat kernel;
+neither primality of m nor squarefreeness of n is required. -/
+def SmallCofactorOrGap (n : ℕ) (τ : ℝ) : Prop :=
+  ∃ p m : ℕ,
+    p.Prime ∧
+      n = p * m ∧ ((1 < m ∧ (m : ℝ) ≤ (p : ℝ) ^ τ) ∨ (p < m ∧ ((m - p : ℕ) : ℝ) ≤ (p : ℝ) ^ τ))
+
 /-- The previous small-cofactor or small-gap family is included in the
 affine family. Choose multiplier zero or one and offset m-1 or m-p.
 This verifies that the new arithmetic condition extends the old one. -/
-theorem SmallCofactorOrGap.smallAffineCofactor {n : ℕ} {τ : ℝ} (h : SmallCofactorOrGap n τ) :
+theorem smallAffine_of_cofactor_or_gap {n : ℕ} {τ : ℝ} (h : SmallCofactorOrGap n τ) :
     SmallAffineCofactor n τ := by
   obtain ⟨p, m, hp, rfl, hs | hg⟩ := h
   · refine ⟨p, 0, m - 1, hp, ?_, Nat.sub_pos_of_lt hs.1, ?_⟩
@@ -61,9 +70,11 @@ theorem eventually_least_prime_smallAffine {τ A : ℝ} (hτ0 : 0 < τ) (hτ1 : 
             ¬PrimeTest.StrongMillerRabinPass n (q : ZMod n) ∧
             (q : ℝ) ≤ (Real.log n) ^ A ∧
             ∀ r : ℕ, r.Prime → ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) → q ≤ r := by
-  apply (eventually_least_prime_smallKernel hτ0 hτ1 hA).mono
+  apply
+    (eventually_least_positivePowerKernel (a := 1) (by decide) hτ0
+        (by simpa only [Nat.cast_one] using hτ1) (by simpa only [Nat.cast_one] using hA)).mono
   intro n h hn ho hf
-  exact h hn ho hf.small_kernel
+  exact h hn ho (by simpa only [pow_one] using small_kernel_of_smallAffine hf)
 
 /-- If A<2, the same affine-family bound is eventually strictly below
 log(n)^2. Keep the least witness and compare real exponents at log(n)>1.
@@ -130,15 +141,10 @@ theorem exists_subquadratic_smallAffine {τ : ℝ} (hτ0 : 0 < τ) (hτhalf : τ
                 (q : ℝ) ≤ (Real.log n) ^ A ∧
                 (q : ℝ) < (Real.log n) ^ 2 ∧
                 ∀ r : ℕ, r.Prime → ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) → q ≤ r := by
-  have hτ1 : τ < 1 := lt_trans hτhalf (by norm_num only)
-  have hd : 0 < 1 - τ := sub_pos.mpr hτ1
-  have hb : 1 / (1 - τ) < (2 : ℝ) := by
-    apply (div_lt_iff₀ hd).mpr
-    linarith only [hτhalf]
-  obtain ⟨A, hA, hA2⟩ := exists_between hb
-  exact
-    ⟨A, (div_pos zero_lt_one hd).trans hA, hA2,
-      eventually_least_prime_smallAffine_strict hτ0 hτ1 hA hA2⟩
+  obtain ⟨hτ1, A, hpos, hA, hA2⟩ :=
+    exists_kernel_exponent (a := 1) (by decide) (by simpa only [Nat.cast_one] using hτhalf)
+  rw [Nat.cast_one] at hτ1 hA
+  exact ⟨A, hpos, hA2, eventually_least_prime_smallAffine_strict hτ0 hτ1 hA hA2⟩
 
 /-- For every prime p>3 and every natural k, the least prime MR witness
 of p(k(p-1)+3) is two. The local kernel divides two, and 2^2-1=3<p.
