@@ -6,44 +6,21 @@ Authors: Mizar
 
 module
 
-public import Mathlib.NumberTheory.LSeries.DirichletContinuation
-public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import Mathlib.NumberTheory.LSeries.Nonvanishing
+public import Mathlib.Data.Nat.MaxPowDiv
+public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-! # Miller–Rabin primality criterion challenges
 
-This file states four GRH-conditional primality criteria for Lake's comparator. They use the
+This file states four primality criteria for Lake's comparator. They use the
 base-nine logarithmic cutoff, the Gaussian-corrected cutoff, the quadratic cutoff with
 coefficient `0.27006127589021`, and the quarter-square cutoff for `log n ≤ 679.09025`.
-The definitions fix the open-critical-strip form of GRH and the strong Miller–Rabin test
-used in every statement. The comparator checks the statements against the library-backed
-solution.
+The comparator checks each criterion against the solution using the strong test below.
 -/
 
 @[expose] public section
 
 namespace ComparatorChallenges.PrimeMillerRabinWitness
-
-/-- The open-critical-strip formulation of the generalized Riemann hypothesis
-for Dirichlet L-functions. For every nonzero modulus `N` and every Dirichlet
-character `χ` modulo `N`, any zero of `χ.LFunction` with `0 < s.re < 1` has
-real part `1 / 2`. This formulation supports specialization to modulus one. -/
-def DirichletLZerosOnLine : Prop :=
-  ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ),
-    0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2
-
-/-- The open-critical-strip hypothesis for Dirichlet L-functions implies the
-Riemann hypothesis. The classification of zeta zeros with `s.re ≤ 0` and
-nonvanishing for `1 ≤ s.re` put every nontrivial zeta zero in the open strip.
-The Dirichlet L-function for the character modulo one equals `riemannZeta`,
-so the hypothesis places each such zero on the critical line. -/
-theorem riemann_of_zeros_on_line (h : DirichletLZerosOnLine) : RiemannHypothesis := by
-  intro s hz ht _
-  exact
-    h 1 1 s (lt_of_not_ge fun hs ↦ ht ((riemannZeta_eq_zero_iff_of_re_nonpos hs).mp hz))
-      (lt_of_not_ge fun hs ↦ riemannZeta_ne_zero_of_one_le_re hs hz)
-      (DirichletCharacter.LFunction_modOne_eq.symm ▸ hz)
 
 /-- The strong Miller–Rabin probable-prime condition for a natural input `n` and base `a`.
 With `(s, d) = Nat.maxPowDvdDiv 2 (n - 1)`, it asserts that `a^d = 1` in `ZMod n`, or that
@@ -53,24 +30,21 @@ def IsStrongMillerRabinProbablePrime (n a : ℕ) : Prop :=
   let (s, d) := Nat.maxPowDvdDiv 2 (n - 1)
   (a : ZMod n) ^ d = 1 ∨ ∃ j : ℕ, j < s ∧ (a : ZMod n) ^ (2 ^ j * d) = -1
 
-/-- Under GRH, an odd natural number `n > 1` is prime if and only if it passes the strong
-Miller–Rabin test for every prime base at most `2 * (logb 9 n)^2`. This states the challenge
-for the base-nine logarithmic cutoff; its proof is supplied by the comparator solution. -/
-theorem prime_millerRabin_log_nine_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
-    (ho : Odd n) :
+/-- An odd natural number `n > 1` is prime if and only if it passes the strong
+Miller–Rabin test for every prime base at most `2 * (logb 9 n)^2`. The comparator checks this
+base-nine cutoff against the solution. -/
+theorem prime_millerRabin_log_nine_criterion {n : ℕ} (hn : 1 < n) (ho : Odd n) :
     (∀ p : ℕ,
         p.Prime → (p : ℝ) ≤ (2 * ((Real.logb 9 n) ^ 2)) → IsStrongMillerRabinProbablePrime n p) ↔
       n.Prime := by
   sorry
 
-/-- Assume GRH in the form `DirichletLZerosOnLine`. An odd natural number
-`n > 1` is prime exactly when it passes the strong Miller–Rabin test for every
-prime base at most `max 2 (max (L^2 / 4) ((9090 / 33659) * L^2 -
+/-- An odd natural number `n > 1` is prime exactly when it passes the strong Miller–Rabin test
+for every prime base at most `max 2 (max (L^2 / 4) ((9090 / 33659) * L^2 -
 (53 / 4) * L * exp (-(L / 11000)^2)))`, where `L = log n`.
 The library proof joins the uniform Korselt triple ranges before combining
 them with the nonuniform and small-input bounds. -/
-theorem prime_millerRabin_027007_gaussian_criterion (hG : DirichletLZerosOnLine) {n : ℕ}
-    (hn : 1 < n) (ho : Odd n) :
+theorem prime_millerRabin_027007_gaussian_criterion {n : ℕ} (hn : 1 < n) (ho : Odd n) :
     (∀ p : ℕ,
         p.Prime →
           (p : ℝ) ≤
@@ -82,12 +56,11 @@ theorem prime_millerRabin_027007_gaussian_criterion (hG : DirichletLZerosOnLine)
       n.Prime := by
   sorry
 
-/-- Under open-critical-strip GRH, an odd natural number `n > 1` is prime exactly
+/-- An odd natural number `n > 1` is prime exactly
 when it passes the strong Miller–Rabin test for every prime base up to
 `max 2 (0.27006127589021 * (log n)^2)`. The solution combines the refined
 global witness with the quarter-square bound for small inputs. -/
-theorem prime_millerRabin_027006127589021_criterion (hG : DirichletLZerosOnLine) {n : ℕ}
-    (hn : 1 < n) (ho : Odd n) :
+theorem prime_millerRabin_027006127589021_criterion {n : ℕ} (hn : 1 < n) (ho : Odd n) :
     (∀ p : ℕ,
         p.Prime →
           (p : ℝ) ≤ max 2 (0.27006127589021 * Real.log n ^ 2) →
@@ -95,10 +68,10 @@ theorem prime_millerRabin_027006127589021_criterion (hG : DirichletLZerosOnLine)
       n.Prime := by
   sorry
 
-/-- Under open-critical-strip GRH, an odd input greater than one with
+/-- An odd input greater than one with
 logarithm at most 679.09025 is prime exactly when it passes the strong test
 for every prime base through the quarter-square cutoff or two. -/
-theorem prime_millerRabin_025_L67909025_criterion (hG : DirichletLZerosOnLine) {n : ℕ} (hn : 1 < n)
+theorem prime_millerRabin_025_L67909025_criterion {n : ℕ} (hn : 1 < n)
     (hln : Real.log n ≤ 679.09025) (ho : Odd n) :
     (∀ p : ℕ,
         p.Prime →

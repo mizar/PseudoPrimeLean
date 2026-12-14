@@ -5,9 +5,11 @@ with `bwrap` available. Each criterion and its solution repeat the same declarat
 separate modules. The comparator checks them in separate environments; the solution does not
 import the criterion. The criterion's `sorry` declarations are comparison placeholders.
 
-The allowed axioms are `propext`, `Quot.sound`, and `Classical.choice`. GRH is an explicit
-assumption in the statement, not an allowed axiom. The configuration contains no definition
-holes: the definitions used in the statement are part of the fixed challenge.
+The allowed axioms are `propext`, `Quot.sound`, and `Classical.choice`.
+The witness and Lee–Nosal statements require no RH or GRH argument. Only the solution
+modules import OAI. They use `OAI.NumberTheory.GRH.generalized_riemann_hypothesis` with
+`oai_grh_iff_grh` for the witnesses and
+`OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis` for the Lee–Nosal bounds.
 
 ## GRH formulations
 
@@ -15,7 +17,7 @@ The [criterion](GRH/GRHCriterion.lean) states four equivalences using the defini
 [Statements.lean](https://github.com/leanprover-community/riemann-hypothesis/blob/main/src/Statements.lean).
 The zeta zero statement is equivalent to ordinary RH. Right-half-plane nonvanishing, open-strip
 zeros on the critical line for all characters, and the corresponding primitive-character statement
-are each equivalent to the witness challenges' GRH. Both modules include the modulus-one
+are each equivalent to GRH for primitive characters. Both modules include the modulus-one
 equivalence and the deduction of RH from GRH. The [solution](GRH/GRHSolution.lean) proves the
 four comparison targets using the library's GRH equivalences.
 
@@ -25,31 +27,25 @@ lake comparator --config=ComparatorChallenges/GRH/GRHCriterion.json
 
 ## Witness and Chebyshev challenges
 
-The stronger base-nine logarithm criterion has a separate challenge and solution:
+Compare the four prime-base Miller–Rabin criteria with
 
 ```sh
 lake comparator --config=ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.json
 ```
 
-Its solution uses the base-nine and three-tenths rejecting-prime bounds and the four-ninths
-prime acceptance result. The [slides](PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.md) display both criteria and GRH.
-Each challenge and solution pair has its own namespace and repeats the GRH definitions locally.
-Import `ComparatorChallenges` to use all completed solution modules together.
+The [slides](PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.md) show the base-nine
+and 0.27006127589021 criteria. Import `ComparatorChallenges` to use all completed solutions.
 
-The two GRH-conditional odd-prime quadratic witness bounds use the same arrangement. Run both
-comparisons together with:
+Compare both odd-prime quadratic witness bounds with
 
 ```sh
 lake comparator --config=ComparatorChallenges/PrimeQuadraticWitness/PrimeQuadraticWitnessCriterion.json
 ```
 
-The solution applies `exists_prime_ne_one_witness_of_grh` in `PseudoSquare/Bounds/PointwiseWitness.lean`
-and `exists_negOneWitness_le_refined_elementary` in `PseudoSquare/Bounds/RefinedElementaryBounds.lean`.
-The first bound concerns a Jacobi symbol different from one for positive odd nonsquares; the second
-concerns a symbol equal to negative one for odd nonsquares at least three. Both use the same explicit
-GRH assumption and permitted axioms as the Miller–Rabin challenge.
-The [quadratic witness slides](PrimeQuadraticWitness/PrimeQuadraticWitnessCriterion.md) show the statements and the
-GRH definition used by the solution.
+For every odd nonsquare, the solution applies `exists_ne_one_witness_of_odd` and
+`exists_neg_one_witness_of_odd` to obtain odd primes with Jacobi symbol different from one
+and equal to negative one, respectively. The
+[quadratic witness slides](PrimeQuadraticWitness/PrimeQuadraticWitnessCriterion.md) give both bounds.
 
 The extended LLS S1 subgroup bound and S2 nonprincipal-character bound are compared with:
 
@@ -59,26 +55,26 @@ lake comparator --config=ComparatorChallenges/LLSWitness/LLSWitnessCriterion.jso
 
 The S1 statement fixes the original correction term and starts at modulus three. The S2 statement
 starts at modulus five, allows character value zero, and does not require the witness to be coprime
-to the modulus. The [LLS slides](LLSWitness/LLSWitnessCriterion.md) display both statements and GRH.
+to the modulus. The [LLS slides](LLSWitness/LLSWitnessCriterion.md) display both statements.
 
 The Chebyshev ψ and θ challenges are split by the status of their solutions. Compare the
-completed ψ bounds and lower-endpoint counterexamples with:
+completed ψ and θ bounds and lower-endpoint counterexamples with
 
 ```sh
 lake comparator --config=ComparatorChallenges/Chebyshev/ChebyshevCriterion.json
 ```
 
-The solution applies `psi_lee_nosal_of_RH` from
-`PseudoPrime/AnalyticNumberTheory/RiemannZeta/ChebyshevPsiSign100RH.lean`.
-The θ statement and other open challenges have separate criterion and solution files and
-a separate comparison configuration:
+The completed statements `psi_lee_nosal` and `theta_lee_nosal` hold for real `x ≥ 101` and
+`x ≥ 2657`, respectively. The solution supplies RH to the library theorems
+`psi_lee_nosal_of_RH` and `theta_lee_nosal_of_RH`.
+
+Compare the open challenges separately with
 
 ```sh
 lake comparator --config=ComparatorChallenges/Chebyshev/ChebyshevOpenCriterion.json
 ```
 
-The Lee–Nosal θ bound assumes RH and holds for real `x ≥ 2657`; its solution remains `sorry`.
-The same challenge also states the unconditional ψ error bound `4 / 5` on
+The open challenge states the unconditional ψ error bound `4 / 5` on
 `[1423, 36076580711678]` and a strict counterexample at `36076580711678.75`.
 Their solution proofs remain `sorry`. The bound on `[1423, 1000000]` is stated separately
 and proved using the existing finite certificate.

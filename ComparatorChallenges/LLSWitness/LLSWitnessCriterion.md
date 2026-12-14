@@ -4,7 +4,7 @@ theme: default
 size: 16:9
 math: mathjax
 paginate: false
-title: "LLS prime witnesses under GRH"
+title: "LLS prime witnesses"
 description: "Extended LLS subgroup and nonprincipal-character bounds."
 style: |
   section {
@@ -36,14 +36,8 @@ style: |
   .short-label { display: flex; align-items: baseline; gap: 20px; margin-bottom: 3px; }
   .short-label p { font-size: 16px; }
   .short-math { font-size: 23px; }
-  .left { position: absolute; left: 38px; top: 256px; width: 470px; }
-  .right { position: absolute; left: 544px; top: 256px; width: 698px; }
-  .divider { position: absolute; left: 520px; top: 256px; width: 1px; height: 400px; background: #dbe4e8; }
-  .grh-math { margin-top: 15px; font-size: 21px; }
-  .notation { margin-top: 12px; font-size: 14px; line-height: 1.3; color: #435969; }
-  .trivial { margin-top: 11px; font-size: 18px; }
-  .modulus-one { margin-top: 12px; font-size: 15px; color: #435969; }
-  .full-math { margin-top: 8px; font-size: 17px; }
+  .theorem { position: absolute; left: 38px; right: 38px; top: 256px; }
+  .full-math { margin-top: 12px; font-size: 18px; }
   .bound-note { margin-top: 10px; font-size: 14px; line-height: 1.3; color: #435969; }
   .foot {
     position: absolute; left: 38px; right: 38px; bottom: 22px;
@@ -52,7 +46,7 @@ style: |
     font-size: 13px; color: #597080;
   }
   .foot code { font-size: 12px; background: none; padding: 0; color: #597080; }
-  .proof-note { font-size: 14px; color: #435969; }
+  .proof-note { margin-top: 10px; font-size: 15px; line-height: 1.4; color: #435969; }
 ---
 
 <div class="topline"></div>
@@ -69,7 +63,7 @@ style: |
 
 ## Abbreviated form
 
-Assume GRH, $q \ge 3$ and $H < (\mathbb Z/q\mathbb Z)^\times$.
+Let $q \ge 3$ and $H < (\mathbb Z/q\mathbb Z)^\times$.
 
 </div>
 <div class="short-math">
@@ -81,55 +75,7 @@ $$
 </div>
 </div>
 
-<div class="divider"></div>
-<div class="left">
-
-## GRH — definition
-
-<div class="grh-math">
-
-$$
-\boxed{
-\begin{gathered}
-\mathrm{GRH} :\Longleftrightarrow\\[3pt]
-\forall q\in\mathbb Z_{\ge 1},\quad
-\forall\chi\in\mathcal X_{\mathrm{prim}}(q),\quad
-\forall z\in\mathbb C,\\[3pt]
-\bigl(L(z,\chi)=0 \land z\notin T_\chi\bigr)
-\Longrightarrow\mathrm{Re}(z)=\frac12.
-\end{gathered}
-}
-$$
-
-</div>
-<div class="notation">
-
-$\mathcal X_{\mathrm{prim}}(q)$: primitive complex Dirichlet characters modulo $q$.<br>
-$L(z,\chi)$: Mathlib's complex-valued Dirichlet $L$-function, defined at every $z$.
-At the pole $z=1$ for the trivial character, it has a formal complex value;
-the GRH statement above does not exclude that point.
-
-</div>
-<div class="trivial">
-
-$$
-T_\chi:=
-\begin{cases}
-\lbrace -2,-4,-6,\ldots\rbrace, & q=1,\\[2pt]
-\lbrace 0,-2,-4,\ldots\rbrace, & q > 1,\quad \chi(-1)=1,\\[2pt]
-\lbrace -1,-3,-5,\ldots\rbrace, & q > 1,\quad \chi(-1)=-1.
-\end{cases}
-$$
-
-</div>
-<div class="modulus-one">
-
-For $q=1$, $L(z,\chi)=\zeta(z)$; thus GRH includes RH.
-
-</div>
-</div>
-
-<div class="right">
+<div class="theorem">
 
 ## Full witness bound
 
@@ -138,11 +84,9 @@ For $q=1$, $L(z,\chi)=\zeta(z)$; thus GRH includes RH.
 $$
 \boxed{
 \begin{gathered}
-\mathrm{GRH} \Longrightarrow
 \forall q\in\mathbb Z_{\ge 3},\quad
 \forall H < (\mathbb Z/q\mathbb Z)^\times,\\[3pt]
-\exists p\in\mathbb P,\quad p\nmid q,\quad [p]_q\notin H,\\[3pt]
-p \le (\ln q+B(q))^2.\\[8pt]
+\exists p\in\mathbb P,\quad p\nmid q,\quad [p]_q\notin H,\quad p \le (\ln q+B(q))^2.\\[8pt]
 A(q)=\max\left(0,2\ln\ln q-\frac85-
 \sum_{\substack{r\mid q\\r\in\mathbb P}}\frac{\ln r}{r-1}\right),\\[5pt]
 B(q)=\max\left(0,2\ln\ln q+3+
@@ -155,9 +99,7 @@ $$
 
 <div class="bound-note">
 
-$\mathbb P$ denotes the primes, and $\ln$ the natural logarithm.
-$H < (\mathbb Z/q\mathbb Z)^\times$ means that $H$ is a proper subgroup.
-The abbreviated bound uses $B(q)$ defined above.
+$\mathbb P$ denotes the primes, and $\ln$ the natural logarithm. $H < (\mathbb Z/q\mathbb Z)^\times$ means that $H$ is a proper subgroup.
 
 </div>
 
@@ -165,8 +107,8 @@ The abbreviated bound uses $B(q)$ defined above.
 
 `ComparatorChallenges.LLSWitness.lls_subgroup_witness_bound`
 
-The proof uses `llsTheorem11S1_from_three_of_grh` in
-[`Part1FromThree.lean`](../../PseudoPrime/LLS/Part1FromThree.lean).
+The proof uses `llsTheorem11S1_from_three_of_grh` in [`Part1FromThree.lean`](../../PseudoPrime/LLS/Part1FromThree.lean).
+OAI’s `generalized_riemann_hypothesis` supplies GRH.
 
 </div>
 
@@ -194,7 +136,7 @@ $\omega(q)$ counts distinct prime factors; $[p]_q$ is the unit residue of $p$ be
 
 ## Abbreviated form
 
-Assume GRH, $q \ge 5$, and $\chi \ne 1$.
+Let $q \ge 5$ and $\chi \ne 1$.
 
 </div>
 <div class="short-math">
@@ -206,55 +148,7 @@ $$
 </div>
 </div>
 
-<div class="divider"></div>
-<div class="left">
-
-## GRH — definition
-
-<div class="grh-math">
-
-$$
-\boxed{
-\begin{gathered}
-\mathrm{GRH} :\Longleftrightarrow\\[3pt]
-\forall q\in\mathbb Z_{\ge 1},\quad
-\forall\chi\in\mathcal X_{\mathrm{prim}}(q),\quad
-\forall z\in\mathbb C,\\[3pt]
-\bigl(L(z,\chi)=0 \land z\notin T_\chi\bigr)
-\Longrightarrow\mathrm{Re}(z)=\frac12.
-\end{gathered}
-}
-$$
-
-</div>
-<div class="notation">
-
-$\mathcal X_{\mathrm{prim}}(q)$: primitive complex Dirichlet characters modulo $q$.<br>
-$L(z,\chi)$: Mathlib's complex-valued Dirichlet $L$-function, defined at every $z$.
-At the pole $z=1$ for the trivial character, it has a formal complex value;
-the GRH statement above does not exclude that point.
-
-</div>
-<div class="trivial">
-
-$$
-T_\chi:=
-\begin{cases}
-\lbrace -2,-4,-6,\ldots\rbrace, & q=1,\\[2pt]
-\lbrace 0,-2,-4,\ldots\rbrace, & q > 1,\quad \chi(-1)=1,\\[2pt]
-\lbrace -1,-3,-5,\ldots\rbrace, & q > 1,\quad \chi(-1)=-1.
-\end{cases}
-$$
-
-</div>
-<div class="modulus-one">
-
-For $q=1$, $L(z,\chi)=\zeta(z)$; thus GRH includes RH.
-
-</div>
-</div>
-
-<div class="right">
+<div class="theorem">
 
 ## Full witness bound
 
@@ -263,7 +157,6 @@ For $q=1$, $L(z,\chi)=\zeta(z)$; thus GRH includes RH.
 $$
 \boxed{
 \begin{gathered}
-\mathrm{GRH} \Longrightarrow
 \forall q\in\mathbb Z_{\ge 5},\\[5pt]
 \forall\chi\in\mathrm{DirChar}_{\mathbb C}(q),\quad
 \chi\ne1 \Longrightarrow\\[8pt]
@@ -286,8 +179,8 @@ $\chi \ne 1$ means that $\chi$ is nonprincipal. The character need not be primit
 
 `ComparatorChallenges.LLSWitness.lls_character_witness_bound`
 
-The proof uses `exists_prime_not_one_le_log_sq_from_five` in
-[`CharacterPart2FromFive.lean`](../../PseudoPrime/LLS/CharacterPart2FromFive.lean).
+The proof uses `exists_prime_not_one_le_log_sq_from_five` in [`CharacterPart2FromFive.lean`](../../PseudoPrime/LLS/CharacterPart2FromFive.lean).
+OAI’s `generalized_riemann_hypothesis` supplies GRH.
 
 </div>
 

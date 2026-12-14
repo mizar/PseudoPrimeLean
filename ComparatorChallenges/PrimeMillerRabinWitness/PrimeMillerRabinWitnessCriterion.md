@@ -4,7 +4,7 @@ theme: default
 size: 16:9
 math: mathjax
 paginate: false
-title: "Miller–Rabin under GRH: base-nine and 0.27006127589021 criteria"
+title: "Miller–Rabin: base-nine and 0.27006127589021 criteria"
 description: "Abbreviated and fully expanded forms of the prime-base Miller–Rabin criterion."
 style: |
   section {
@@ -36,16 +36,11 @@ style: |
   .short-label { display: flex; align-items: baseline; gap: 20px; margin-bottom: 3px; }
   .short-label p { font-size: 16px; }
   .short-math { font-size: 23px; }
-  .left { position: absolute; left: 38px; top: 256px; width: 470px; }
-  .right { position: absolute; left: 544px; top: 256px; width: 698px; }
-  .divider { position: absolute; left: 520px; top: 256px; width: 1px; height: 400px; background: #dbe4e8; }
-  .grh-math { margin-top: 15px; font-size: 21px; }
-  .notation { margin-top: 12px; font-size: 14px; line-height: 1.3; color: #435969; }
-  .modulus-one { margin-top: 12px; font-size: 15px; color: #435969; }
-  .modulus-one p + p { margin-top: 8px; }
-  .full-math { margin-top: 15px; font-size: 21px; }
+  .theorem { position: absolute; left: 38px; right: 38px; top: 256px; }
+  .full-math { margin-top: 12px; font-size: 24px; }
+  .decomp-note, .proof-note { width: 100%; box-sizing: border-box; }
   .decomp-note { margin-top: 14px; font-size: 14px; line-height: 1.3; color: #435969; }
-  .proof-note { font-size: 14px; color: #435969; }
+  .proof-note { margin-top: 10px; font-size: 15px; line-height: 1.4; color: #435969; }
   .foot {
     position: absolute; left: 38px; right: 38px; bottom: 22px;
     padding-top: 10px; border-top: 1px solid #dbe4e8;
@@ -59,7 +54,7 @@ style: |
 <div class="heading">
 <div class="eyebrow">PSEUDOPRIME · PRIME-BASE PRIMALITY CRITERION</div>
 
-# Miller–Rabin under GRH: $p\le\frac{2}{(\ln 9)^2}(\ln n)^2$
+# Miller–Rabin: $p\le\frac{2}{(\ln 9)^2}(\ln n)^2$
 
 <div class="subtitle">Comparator solution using the library proof</div>
 </div>
@@ -69,7 +64,7 @@ style: |
 
 ## Abbreviated form
 
-Assume GRH; let $n > 1$ be an odd integer.
+Let $n > 1$ be an odd integer.
 
 </div>
 <div class="short-math">
@@ -83,43 +78,7 @@ $$
 </div>
 </div>
 
-<div class="divider"></div>
-<div class="left">
-
-## GRH — DirichletLZerosOnLine
-
-<div class="grh-math">
-
-$$
-\boxed{
-\begin{gathered}
-\mathrm{GRH} :\Longleftrightarrow\\[3pt]
-\forall N\in\mathbb N_{>0},\quad
-\forall\chi\in\mathcal X(N),\quad
-\forall z\in\mathbb C,\\[3pt]
-\bigl(0 < \mathrm{Re}(z) < 1 \land L(z,\chi)=0\bigr)
-\Longrightarrow\mathrm{Re}(z)=\frac12.
-\end{gathered}
-}
-$$
-
-</div>
-<div class="notation">
-
-$\mathcal X(N)$ consists of all complex Dirichlet characters modulo $N$.<br>
-$L(z,\chi)$ denotes Mathlib's `DirichletCharacter.LFunction χ z`.
-
-</div>
-<div class="modulus-one">
-
-For $N=1$, $L(z,\chi)=\zeta(z)$, and the open-strip hypothesis implies RH.
-
-GRH stands for the generalized Riemann hypothesis, and RH stands for the Riemann hypothesis.
-
-</div>
-</div>
-
-<div class="right">
+<div class="theorem">
 
 ## Proven theorem — canonical decomposition
 
@@ -128,7 +87,7 @@ GRH stands for the generalized Riemann hypothesis, and RH stands for the Riemann
 $$
 \boxed{
 \begin{gathered}
-\mathrm{GRH},\quad n\in\mathbb Z_{\ge0},\quad n > 1,\quad n\equiv1\pmod2,\\[4pt]
+n\in\mathbb Z_{\ge0},\quad n > 1,\quad n\equiv1\pmod2,\\[4pt]
 (s,d):=\mathrm{Nat.maxPowDvdDiv}(2,n-1)
 \Longrightarrow\\[4pt]
 \left[
@@ -153,8 +112,7 @@ $$
 
 <div class="decomp-note">
 
-The theorem uses `Nat.maxPowDvdDiv` to choose the canonical decomposition
-$n-1=2^s d$ with $d$ odd.
+The theorem uses `Nat.maxPowDvdDiv` to choose the canonical decomposition $n-1=2^s d$ with $d$ odd.
 
 </div>
 
@@ -162,8 +120,8 @@ $n-1=2^s d$ with $d$ odd.
 
 `ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_log_nine_criterion`
 
-The proof uses `prime_millerRabin_log_nine_criterion` in
-[`LogNineBridge.lean`](../../PseudoPrime/PrimeTestBounds/MillerRabin/LogNineBridge.lean).
+The proof uses `prime_millerRabin_log_nine_criterion` in [`LogNineBridge.lean`](../../PseudoPrime/PrimeTestBounds/MillerRabin/LogNineBridge.lean).
+OAI’s `generalized_riemann_hypothesis` supplies GRH.
 
 </div>
 
@@ -181,7 +139,7 @@ $\mathbb P$: primes. $\ln$: natural logarithm. The odd-part decomposition unique
 <div class="heading">
 <div class="eyebrow">PSEUDOPRIME · PRIME-BASE PRIMALITY CRITERION</div>
 
-# Miller–Rabin under GRH: $p\le\max\left(2, 0.27006127589021(\ln n)^2\right)$
+# Miller–Rabin: $p\le\max\left(2, 0.27006127589021(\ln n)^2\right)$
 
 <div class="subtitle">Comparator solution using the library proof</div>
 </div>
@@ -191,7 +149,7 @@ $\mathbb P$: primes. $\ln$: natural logarithm. The odd-part decomposition unique
 
 ## Abbreviated form
 
-Assume GRH; let $n > 1$ be an odd integer.
+Let $n > 1$ be an odd integer.
 
 </div>
 <div class="short-math">
@@ -205,43 +163,7 @@ $$
 </div>
 </div>
 
-<div class="divider"></div>
-<div class="left">
-
-## GRH — DirichletLZerosOnLine
-
-<div class="grh-math">
-
-$$
-\boxed{
-\begin{gathered}
-\mathrm{GRH} :\Longleftrightarrow\\[3pt]
-\forall N\in\mathbb N_{>0},\quad
-\forall\chi\in\mathcal X(N),\quad
-\forall z\in\mathbb C,\\[3pt]
-\bigl(0 < \mathrm{Re}(z) < 1 \land L(z,\chi)=0\bigr)
-\Longrightarrow\mathrm{Re}(z)=\frac12.
-\end{gathered}
-}
-$$
-
-</div>
-<div class="notation">
-
-$\mathcal X(N)$ consists of all complex Dirichlet characters modulo $N$.<br>
-$L(z,\chi)$ denotes Mathlib's `DirichletCharacter.LFunction χ z`.
-
-</div>
-<div class="modulus-one">
-
-For $N=1$, $L(z,\chi)=\zeta(z)$, and the open-strip hypothesis implies RH.
-
-GRH stands for the generalized Riemann hypothesis, and RH stands for the Riemann hypothesis.
-
-</div>
-</div>
-
-<div class="right">
+<div class="theorem">
 
 ## Proven theorem — canonical decomposition
 
@@ -250,7 +172,7 @@ GRH stands for the generalized Riemann hypothesis, and RH stands for the Riemann
 $$
 \boxed{
 \begin{gathered}
-\mathrm{GRH},\quad n\in\mathbb Z_{\ge0},\quad n > 1,\quad n\equiv1\pmod2,\\[4pt]
+n\in\mathbb Z_{\ge0},\quad n > 1,\quad n\equiv1\pmod2,\\[4pt]
 (s,d):=\mathrm{Nat.maxPowDvdDiv}(2,n-1)
 \Longrightarrow\\[4pt]
 \left[
@@ -275,8 +197,7 @@ $$
 
 <div class="decomp-note">
 
-The theorem uses `Nat.maxPowDvdDiv` to choose the canonical decomposition
-$n-1=2^s d$ with $d$ odd.
+The theorem uses `Nat.maxPowDvdDiv` to choose the canonical decomposition $n-1=2^s d$ with $d$ odd.
 
 </div>
 
@@ -284,8 +205,8 @@ $n-1=2^s d$ with $d$ odd.
 
 `ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027006127589021_criterion`
 
-The proof uses `refined_prime_criterion_27006127589021` in
-[`RefinedGapClosure.lean`](../../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedGapClosure.lean).
+The proof uses `refined_prime_criterion_27006127589021` in [`RefinedGapClosure.lean`](../../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedGapClosure.lean).
+OAI’s `generalized_riemann_hypothesis` supplies GRH.
 
 </div>
 

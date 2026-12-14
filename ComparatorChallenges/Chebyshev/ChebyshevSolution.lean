@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+import OAI.NumberTheory.ExtendedRiemannHypothesis.Main
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevThetaLeeNosal
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt1423toMillion
@@ -13,34 +14,36 @@ import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevCounterexamples
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt81Million
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt94Million
 public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-! Completed comparator solutions for challenges on the Chebyshev ψ and θ functions.
 
-The declarations include both conditional and unconditional bounds.
+OAI supplies the Riemann hypothesis for the two Lee–Nosal estimates.
 -/
 
 @[expose] public section
 
 namespace ComparatorChallenges.Chebyshev
 
-/-- Under the Riemann hypothesis, every real `x ≥ 101` satisfies the Lee–Nosal bound
+/-- Every real `x ≥ 101` satisfies the Lee–Nosal bound
 `|ψ(x) - x| / √x ≤ log x * (log x - log (log x)) / (8π)`.
 The library theorem proves the bound using internally certified zero estimates.
 See Lee and Nosal, https://arxiv.org/abs/2312.05628. -/
-theorem psi_lee_nosal_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x) :
+theorem psi_lee_nosal {x : ℝ} (hx : 101 ≤ x) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤
       Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) :=
-  PseudoPrime.AnalyticNumberTheory.Arithmetic.psi_lee_nosal_of_RH hRH hx
+  PseudoPrime.AnalyticNumberTheory.Arithmetic.psi_lee_nosal_of_RH
+    OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis hx
 
-/-- Under the Riemann hypothesis, every real `x ≥ 2657` satisfies the Lee–Nosal bound
+/-- Every real `x ≥ 2657` satisfies the Lee–Nosal bound
 `|θ(x) - x| / √x ≤ log x * (log x - log (log x)) / (8π)`.
 Apply the two-sided theta estimate obtained from the lower theta and upper psi bounds.
 See Lee and Nosal, https://arxiv.org/abs/2312.05628. -/
-theorem theta_lee_nosal_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 2657 ≤ x) :
+theorem theta_lee_nosal {x : ℝ} (hx : 2657 ≤ x) :
     |Chebyshev.theta x - x| / Real.sqrt x ≤
-      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) := by
-  exact PseudoPrime.AnalyticNumberTheory.Arithmetic.theta_lee_nosal_of_RH hRH hx
+      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) :=
+  PseudoPrime.AnalyticNumberTheory.Arithmetic.theta_lee_nosal_of_RH
+    OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis hx
 
 /-- For every real `x` with `1423 ≤ x ≤ 1000000`, the normalized Chebyshev ψ error is at most
 `4 / 5`. Divide the existing unconditional square-root error bound by the positive square root. -/
