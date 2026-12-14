@@ -134,8 +134,8 @@ private theorem refined_nonneg_cosine_cut {S : ℝ} (hS : 155 / 10 ^ 8 ≤ S)
     (∫ x in min 0 (b k)..min 0 (b (k + 1)), q k x) +
       ∫ x in max 0 (b k)..max 0 (b (k + 1)), q k x * Real.cos (x * t)
   have hB₀ : b 0 ≤ 0 := by
-    change S - (50 + 155 / 10 ^ 8) + ((0 : ℕ) : ℝ) / 10240 ≤ 0
-    simp only [Nat.cast_zero, zero_div, add_zero]
+    dsimp only [b]
+    rw [refined_pos_node_zero]
     exact sub_nonpos.mpr hR
   have hb : b 512000 = S - 155 / 10 ^ 8 := refined_pos_node_origin S
   have hb₀ : 0 ≤ b 512000 := by
@@ -151,7 +151,7 @@ private theorem refined_nonneg_cosine_cut {S : ℝ} (hS : 155 / 10 ^ 8 ≤ S)
       (fun j _ ↦ (refined_pos_ref_continuous S (578559 - j)).2)
       (fun _ hj _ hx ↦ hasDerivAt_refined_pos_grid_model S hj hx)
       (fun j _ x _ ↦ hasDerivAt_refined_pos_ref_slope S (578559 - j) x)
-      (fun _ hj ↦ refined_pos_grid_slope_join S hj)
+      (fun _ hj ↦ refined_pos_grid_slope_join S (hj.trans (by decide)))
   obtain ⟨hs, hq⟩ := refined_pos_ref_continuous S 66559
   have hO :=
     AnalyticNumberTheory.General.cosine_integral_twice (a := b 512000) (b := S) (t := t) (f := f)
@@ -177,7 +177,9 @@ private theorem refined_nonneg_cosine_cut {S : ℝ} (hS : 155 / 10 ^ 8 ≤ S)
   change _ = _ at hC
   rw [hC]
   dsimp only [c, d]
-  rw [Finset.sum_add_distrib, ← refined_tail_ref_slope_join S, pos_origin_join S]
+  have hjoin := refined_pos_grid_slope_join S (k := 511999) (by decide)
+  simp only [Nat.reduceAdd, Nat.reduceSub] at hjoin
+  rw [Finset.sum_add_distrib, ← refined_tail_ref_slope_join S, hjoin]
   ring
 
 /-- The absolute tail slope at a displaced endpoint accounts for the
@@ -223,10 +225,7 @@ private theorem refined_cosine_sq_le_cut_budget {S : ℝ} (hS : 155 / 10 ^ 8 ≤
   have hcontrols := refined_boundary_controls_certified
   have hG := continuous_refined_appendix_remainder hcontrols
   have hf : Continuous f := hG.comp' (continuous_const.sub continuous_id')
-  have ha : S ≤ a 0 := by
-    have h : refinedNegNode 66559 0 ≤ 0 := by norm_num [refinedNegNode]
-    dsimp only [a]
-    linarith only [h]
+  have ha : S ≤ a 0 := le_sub_iff_add_le.mpr (add_le_of_nonpos_right refined_neg_origin_mem.1)
   have hp : b 512000 ≤ S := by
     change refinedPosNode S 512000 ≤ S
     rw [refined_pos_node_origin S]
@@ -249,9 +248,7 @@ private theorem refined_cosine_sq_le_cut_budget {S : ℝ} (hS : 155 / 10 ^ 8 ≤
   have hj :=
     intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
       (hc.intervalIntegrable 0 (a 0)) (hc.intervalIntegrable (a 0) (a 66559))
-  have hend : a 66559 = S + 13 / 2 - 155 / 10 ^ 8 := by
-    norm_num [a, refinedNegNode]
-    ring
+  have hend : a 66559 = S + 13 / 2 - 155 / 10 ^ 8 := refined_neg_support_end S
   have hz : f (a 66559) = 0 := by
     dsimp only [f]
     rw [hend, show S - (S + 13 / 2 - 155 / 10 ^ 8) = 155 / 10 ^ 8 - 13 / 2 by ring,

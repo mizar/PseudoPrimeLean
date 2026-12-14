@@ -22,6 +22,11 @@ support endpoint before reflection. -/
 noncomputable def refinedPosNode (S : ℝ) (k : ℕ) : ℝ :=
   S - (50 + 155 / 10 ^ 8) + k / 10240
 
+/-- The initial node is the reflection of the right support endpoint.
+The zero grid offset vanishes, giving the lower limit of the full cells. -/
+theorem refined_pos_node_zero (S : ℝ) : refinedPosNode S 0 = S - (50 + 155 / 10 ^ 8) := by
+  rw [refinedPosNode, Nat.cast_zero, zero_div, add_zero]
+
 /-- The last full positive grid node lies at the translated origin. -/
 theorem refined_pos_node_origin (S : ℝ) : refinedPosNode S 512000 = S - 155 / 10 ^ 8 := by
   unfold refinedPosNode
@@ -41,15 +46,26 @@ theorem refined_pos_grid_coord (S x : ℝ) {k : ℕ} (hk : k ≤ 578559) :
     refinedPosRefCoord S (578559 - k) x = 1 - 10240 * (x - refinedPosNode S k) := by
   unfold refinedPosRefCoord refinedPosNode
   rw [Nat.cast_sub hk]
-  norm_num
+  rw [Nat.cast_ofNat]
   ring
 
 /-- The reflected grid is uniformly spaced. -/
-private theorem refined_pos_grid_next (S : ℝ) (k : ℕ) :
+theorem refined_pos_grid_next (S : ℝ) (k : ℕ) :
     refinedPosNode S (k + 1) = refinedPosNode S k + 1 / 10240 := by
   unfold refinedPosNode
   rw [Nat.cast_add, Nat.cast_one]
   ring
+
+/-- Inside any reflected cell with a valid index the coordinate lies strictly
+between zero and one. This follows from the grid spacing and applies also to
+the truncated cell at the origin. -/
+theorem refined_pos_coord_mem (S : ℝ) {k : ℕ} (hk : k ≤ 578559) {x : ℝ}
+    (hx : x ∈ Set.Ioo (refinedPosNode S k) (refinedPosNode S (k + 1))) :
+    refinedPosRefCoord S (578559 - k) x ∈ Set.Ioo (0 : ℝ) 1 := by
+  rw [refined_pos_grid_coord S x hk]
+  have hr := hx.2
+  rw [refined_pos_grid_next] at hr
+  exact ⟨by linarith only [hr], by linarith only [hx.1]⟩
 
 /-- The nonnegative portion's full cell model differentiates the actual
 remainder on each open reflected grid interval. -/
@@ -61,28 +77,25 @@ theorem hasDerivAt_refined_pos_grid_model (S : ℝ) {k : ℕ} (hk : k < 512000) 
     have hr := hx.2.trans_le (refined_pos_node_mono S (Nat.succ_le_of_lt hk))
     rw [refined_pos_node_origin S] at hr
     linarith only [hr]
-  have hj : 578559 - k < 578560 := by omega
-  apply hasDerivAt_refined_pos_ref_model hj hu
-  · rw [refined_pos_grid_coord S x (by omega : k ≤ 578559)]
-    have hr := hx.2
-    rw [refined_pos_grid_next] at hr
-    linarith only [hr]
-  · rw [refined_pos_grid_coord S x (by omega : k ≤ 578559)]
-    linarith only [hx.1]
+  have hj : 578559 - k < 578560 := Nat.lt_succ_of_le (Nat.sub_le _ _)
+  have ht := refined_pos_coord_mem S (hk.le.trans (by decide)) hx
+  exact hasDerivAt_refined_pos_ref_model hj hu ht.1 ht.2
 
-/-- Internal positive grid boundaries have no slope jump. -/
-theorem refined_pos_grid_slope_join (S : ℝ) {k : ℕ} (hk : k < 511999) :
+/-- Two adjacent reflected slope models agree at their shared node. The local
+coordinates are zero and one, including the join with the short origin cell. -/
+theorem refined_pos_grid_slope_join (S : ℝ) {k : ℕ} (hk : k < 578559) :
     refinedPosRefSlope S (578559 - k) (refinedPosNode S (k + 1)) =
       refinedPosRefSlope S (578559 - (k + 1)) (refinedPosNode S (k + 1)) := by
   let j := 578559 - (k + 1)
   have he : 578559 - k = j + 1 := by
-    dsimp only [j]; omega
+    dsimp only [j]
+    rw [← Nat.sub_sub, Nat.sub_add_cancel (Nat.sub_pos_of_lt hk)]
   have h₀ : refinedPosRefCoord S (578559 - k) (refinedPosNode S (k + 1)) = 0 := by
-    rw [refined_pos_grid_coord S _ (by omega : k ≤ 578559), refined_pos_grid_next]
+    rw [refined_pos_grid_coord S _ hk.le, refined_pos_grid_next]
     ring
   have h₁ : refinedPosRefCoord S j (refinedPosNode S (k + 1)) = 1 := by
     dsimp only [j]
-    rw [refined_pos_grid_coord S _ (by omega : k + 1 ≤ 578559)]
+    rw [refined_pos_grid_coord S _ hk]
     ring
   unfold refinedPosRefSlope
   rw [h₀, he, h₁]
@@ -128,7 +141,7 @@ theorem refined_pos_cosine_parts (S t : ℝ)
       0 := by
     apply Finset.sum_eq_zero
     intro k hk
-    have h := refined_pos_grid_slope_join S (Finset.mem_range.mp hk)
+    have h := refined_pos_grid_slope_join S ((Finset.mem_range.mp hk).trans (by decide))
     change d k (a (k + 1)) = d (k + 1) (a (k + 1)) at h
     rw [h, sub_self, zero_mul]
   rw [hjumps, add_zero] at he

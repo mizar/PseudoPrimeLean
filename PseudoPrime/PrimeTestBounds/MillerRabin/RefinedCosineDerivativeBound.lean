@@ -107,9 +107,7 @@ theorem refined_cosine_sq_le_support_budget {S : ℝ} (hS : 50 + 155 / 10 ^ 8 �
   let b := refinedPosNode S
   let L (k : ℕ) := refinedNegRefSlope S (66558 - k) (refinedAppendixDivisions (66558 - k) - 1) (a k)
   let R (k : ℕ) := refinedNegRefSlope S (66558 - k) 0 (a (k + 1))
-  have hend : a 66559 = S + 13 / 2 - 155 / 10 ^ 8 := by
-    norm_num [a, refinedNegNode]
-    ring
+  have hend : a 66559 = S + 13 / 2 - 155 / 10 ^ 8 := refined_neg_support_end S
   rw [← hend, ← abs_of_nonneg (sq_nonneg t), ← abs_mul]
   have he := refined_reflected_cosine_parts hS t hcontrols
   dsimp only at he
@@ -117,15 +115,14 @@ theorem refined_cosine_sq_le_support_budget {S : ℝ} (hS : 50 + 155 / 10 ^ 8 �
     |t ^ 2 * (∫ x in (0 : ℝ)..a 66559, refinedAppendixRemainder (S - x) * Real.cos (x * t))| ≤ _
   rw [he]
   have hb : 0 ≤ b 0 := by
-    norm_num [b, refinedPosNode]; linarith only [hS]
+    dsimp only [b]
+    rw [refined_pos_node_zero]
+    exact sub_nonneg.mpr hS
   have hp : b 512000 ≤ S := by
     change refinedPosNode S 512000 ≤ S
     rw [refined_pos_node_origin S]
-    exact sub_le_self _ (by positivity)
-  have hn : S ≤ a 0 := by
-    have h : refinedNegNode 66559 0 ≤ 0 := by norm_num [refinedNegNode]
-    dsimp only [a]
-    linarith only [h]
+    exact sub_le_self _ (by norm_num only)
+  have hn : S ≤ a 0 := le_sub_iff_add_le.mpr (add_le_of_nonpos_right refined_neg_origin_mem.1)
   have hJ :=
     (Finset.abs_sum_le_sum_abs (fun k ↦ (R k - L (k + 1)) * Real.cos (a (k + 1) * t))
           (Finset.range 66558)).trans

@@ -42,8 +42,8 @@ theorem refined_tail_ref_models (S : ℝ) :
     fun_prop
   · intro x hx
     apply hasDerivAt_refined_reflected_exp
-    norm_num [refinedPosNode] at hx
-    linarith only [hx]
+    rw [refined_pos_node_zero] at hx
+    exact lt_sub_comm.mp hx
 
 /-- There is no slope jump where the exponential interval meets the
 first reflected convolution cell. -/
@@ -55,34 +55,22 @@ theorem refined_tail_ref_slope_join (S : ℝ) :
   rw [refinedPosRefSlope, h, refined_positive_slope_support]
   rfl
 
+/-- The short interval at zero lies in the next reflected cell because
+the translation is smaller than the grid spacing. This controls both the slope
+and the Bernstein curvature on that interval. -/
+theorem refined_origin_pos_coord (S : ℝ) {x : ℝ} (hx : x ∈ Set.Ioo (S - 155 / 10 ^ 8) S) :
+    refinedPosRefCoord S 66559 x ∈ Set.Ioo (0 : ℝ) 1 := by
+  apply refined_pos_coord_mem S (k := 512000) (by decide)
+  rw [refined_pos_grid_next S 512000, refined_pos_node_origin]
+  exact ⟨hx.1, by linarith only [hx.2]⟩
+
 /-- The positive piece of the cell straddling zero uses the convolution
 and exponential slope model. -/
 theorem hasDerivAt_refined_origin_pos_model (S : ℝ) {x : ℝ}
     (hx : x ∈ Set.Ioo (S - 155 / 10 ^ 8) S) :
     HasDerivAt (fun y ↦ refinedAppendixRemainder (S - y)) (refinedPosRefSlope S 66559 x) x := by
-  have hl := hx.1
-  have hr := hx.2
-  apply hasDerivAt_refined_pos_ref_model (by decide) (sub_pos.mpr hr)
-  · unfold refinedPosRefCoord
-    norm_num
-    linarith only [hr]
-  · unfold refinedPosRefCoord
-    norm_num
-    linarith only [hl]
-
-private theorem pos_origin_join (S : ℝ) :
-    refinedPosRefSlope S 66560 (refinedPosNode S 512000) =
-      refinedPosRefSlope S 66559 (refinedPosNode S 512000) := by
-  have h₀ := refined_pos_grid_coord S (refinedPosNode S 512000) (k := 511999) (by decide)
-  have h₁ := refined_pos_grid_coord S (refinedPosNode S 512000) (k := 512000) (by decide)
-  have e₀ : refinedPosRefCoord S 66560 (refinedPosNode S 512000) = 0 := by
-    rw [← show 578559 - 511999 = 66560 by decide, h₀]
-    unfold refinedPosNode
-    norm_num
-  have e₁ : refinedPosRefCoord S 66559 (refinedPosNode S 512000) = 1 := by
-    simpa only [Nat.reduceSub, sub_self, mul_zero, sub_zero] using h₁
-  rw [refinedPosRefSlope, refinedPosRefSlope, e₀, e₁]
-  exact (refined_positive_slope_adjacent 66559 S _).symm
+  have ht := refined_origin_pos_coord S hx
+  exact hasDerivAt_refined_pos_ref_model (by decide) (sub_pos.mpr hx.2) ht.1 ht.2
 
 /-- The cosine identity on [0,S] includes the exponential tail, the
 full positive grid and the positive part of the origin cell. Only its
@@ -106,11 +94,13 @@ theorem refined_nonneg_cosine_parts {S : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ S) (t 
   have hf : Continuous f :=
     (continuous_refined_appendix_remainder hcontrols).comp' (continuous_const.sub continuous_id')
   have ha : 0 ≤ a 0 := by
-    norm_num [a, refinedPosNode]
-    linarith only [hS]
+    dsimp only [a]
+    rw [refined_pos_node_zero]
+    exact sub_nonneg.mpr hS
   have he : a 512000 = S - 155 / 10 ^ 8 := refined_pos_node_origin S
   have hb : a 512000 ≤ S := by
-    rw [he]; exact sub_le_self _ (by positivity)
+    rw [he]
+    exact sub_le_self _ (by norm_num only)
   obtain ⟨hs, hq, hd, hdf⟩ := refined_tail_ref_models S
   have hT :=
     AnalyticNumberTheory.General.cosine_integral_twice (a := 0) (b := a 0) (t := t) (f := f) (d :=
@@ -142,8 +132,10 @@ theorem refined_nonneg_cosine_parts {S : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ S) (t 
   dsimp only at hC
   rw [hC, hO]
   dsimp only [a, f]
+  have hj := refined_pos_grid_slope_join S (k := 511999) (by decide)
+  simp only [Nat.reduceAdd, Nat.reduceSub] at hj
   simp only [zero_mul, Real.sin_zero, Real.cos_zero, mul_zero, sub_zero, mul_one,
-    refined_tail_ref_slope_join, Nat.reduceSub, pos_origin_join]
+    refined_tail_ref_slope_join, Nat.reduceSub, hj]
   ring
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

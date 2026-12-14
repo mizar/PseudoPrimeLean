@@ -110,54 +110,13 @@ theorem hasDerivAt_refined_reflected_pos_cell {S x : ℝ} {j : ℕ} (hj : j < 57
   dsimp only [A]
   ring
 
-/-- Inside a positive reflected cell, the derivative of the residual slope
-is the scaled Bernstein curvature minus the exponential correction. -/
-theorem hasDerivAt_refined_reflected_pos_slope {S x : ℝ} {j : ℕ} (hj : j < 578560) (hx : 0 < S - x)
-    (hlo : 0 < 10240 * (S - x - 155 / 10 ^ 8 + 13 / 2) - j)
-    (hhi : 10240 * (S - x - 155 / 10 ^ 8 + 13 / 2) - j < 1) :
-    let t := 10240 * (S - x - 155 / 10 ^ 8 + 13 / 2) - j
-    let (a, b, c, d) := refinedSplineControls j
-    HasDerivAt (deriv (fun y ↦ refinedAppendixRemainder (S - y)))
-      ((10240 : ℝ) ^ 2 / (6 * 10240 * (10 ^ 15) ^ 2) * cubicBernsteinCurvature a b c d t +
-        (-refinedAppendixJump / 4) * Real.exp ((x - S) / 2))
-      x := by
-  let t (y : ℝ) := 10240 * (S - y - 155 / 10 ^ 8 + 13 / 2) - j
-  let N : ℝ := 6 * 10240 * (10 ^ 15) ^ 2
-  rcases he : refinedSplineControls j with ⟨a, b, c, d⟩
-  have ht : HasDerivAt t (-10240) x := by
-    have h := ((hasDerivAt_id' x).const_sub S).sub_const (155 / 10 ^ 8)
-    convert ((h.add_const (13 / 2)).const_mul 10240).sub_const (j : ℝ) using 1
-    ring
-  have hC := ((hasDerivAt_cubicBernsteinSlope a b c d (t x)).comp x ht).const_mul (-(10240 : ℝ) / N)
-  have hE := (((hasDerivAt_id' x).sub_const S).div_const 2).exp.const_mul (-refinedAppendixJump / 2)
-  have hd :
-    HasDerivAt
-      (fun y ↦
-        (-(10240 : ℝ) / N) * cubicBernsteinSlope a b c d (t y) +
-          (-refinedAppendixJump / 2) * Real.exp ((y - S) / 2))
-      ((10240 : ℝ) ^ 2 / N * cubicBernsteinCurvature a b c d (t x) +
-        (-refinedAppendixJump / 4) * Real.exp ((x - S) / 2))
-      x := by
-    convert hC.add hE using 1
-    · funext y
-      rw [Pi.add_apply, Function.comp_apply]
-    · ring
-  apply hd.congr_of_eventuallyEq
-  have hc : Continuous t := by
-    dsimp only [t]; fun_prop
-  have hs : Continuous (fun y : ℝ ↦ S - y) := continuous_const.sub continuous_id'
-  filter_upwards [(isOpen_lt continuous_const hs).mem_nhds hx,
-    (isOpen_lt continuous_const hc).mem_nhds hlo, (isOpen_lt hc continuous_const).mem_nhds hhi] with
-    y hy hyl hyr
-  have h := hasDerivAt_refined_reflected_pos_cell hj hy hyl hyr
-  rw [he] at h
-  exact h.deriv
-
 /-- The largest possible convolution index is twice the largest interior
 sample index. Higher coefficients have an empty summation range. -/
 theorem refined_conv_right_zero {k : ℕ} (hk : 578556 < k) : refinedSplineConvCoeff k = 0 := by
   unfold refinedSplineConvCoeff
-  rw [Finset.Icc_eq_empty_of_lt (by omega), Finset.sum_empty]
+  have hlt : min k 289278 < k - 289278 :=
+    lt_of_le_of_lt (min_le_right _ _) (Nat.lt_sub_of_add_lt hk)
+  rw [Finset.Icc_eq_empty_of_lt hlt, Finset.sum_empty]
 
 /-- The last difference of one convolution cell equals the first
 difference of the following cell. -/
@@ -264,5 +223,21 @@ theorem hasDerivAt_refined_pos_ref_model {S x : ℝ} {j : ℕ} (hj : j < 578560)
   have h := hasDerivAt_refined_reflected_pos_cell hj hx h₀ h₁
   rcases he : refinedSplineControls j with ⟨a, b, c, d⟩
   simpa only [refinedPosRefSlope, refinedPositiveSlope, refinedPosRefCoord, he] using h
+
+/-- Inside a positive reflected cell, the derivative of the residual slope
+is the scaled Bernstein curvature minus the exponential correction. -/
+theorem hasDerivAt_refined_reflected_pos_slope {S x : ℝ} {j : ℕ} (hj : j < 578560) (hx : 0 < S - x)
+    (hlo : 0 < refinedPosRefCoord S j x) (hhi : refinedPosRefCoord S j x < 1) :
+    HasDerivAt (deriv (fun y ↦ refinedAppendixRemainder (S - y))) (refinedPosRefCurvature S j x)
+      x := by
+  apply (hasDerivAt_refined_pos_ref_slope S j x).congr_of_eventuallyEq
+  have hc : Continuous (refinedPosRefCoord S j) := by
+    unfold refinedPosRefCoord
+    fun_prop
+  have hs : Continuous (fun y : ℝ ↦ S - y) := continuous_const.sub continuous_id'
+  filter_upwards [(isOpen_lt continuous_const hs).mem_nhds hx,
+    (isOpen_lt continuous_const hc).mem_nhds hlo, (isOpen_lt hc continuous_const).mem_nhds hhi] with
+    y hy hyl hyr
+  exact (hasDerivAt_refined_pos_ref_model hj hy hyl hyr).deriv
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
