@@ -596,86 +596,8 @@ theorem intervalIntegrable_kernels_vertical {x : ℝ} (hx : 0 < x) {z w : ℂ} {
       (differentiableAt_logKernel hx (hregular t ht).1 (hregular t ht).2.1
           (hregular t ht).2.2).continuousAt
 
-/-- For `x > 0`, both kernels are interval-integrable on a horizontal segment
-in an assigned singular cell, provided its height differs from the assigned
-point's height and the parent cell lies in the outer rectangle. -/
-theorem CellAssignment.horizontal_integrable {x : ℝ} (hx : 0 < x) {z w : ℂ} {cells : Finset (ℂ × ℂ)}
-    (assignment : CellAssignment z w cells) {parent : ℂ × ℂ}
-    (hparent : parent ∈ riemannZetaSingularCells z w cells)
-    (hparentSubset :
-      Rectangle.rectangleClosedBox parent.1 parent.2 ⊆ Rectangle.rectangleClosedBox z w)
-    {c a b : ℝ} (ha : a ∈ Set.uIcc parent.1.re parent.2.re)
-    (hb : b ∈ Set.uIcc parent.1.re parent.2.re) (hc : c ∈ Set.uIcc parent.1.im parent.2.im)
-    (havoid : (assignment.pointOfCell parent).im ≠ c) :
-    IntervalIntegrable (fun t : ℝ ↦ riemannZetaReciprocalContourKernel x (t + c * Complex.I))
-        MeasureTheory.volume a b ∧
-      IntervalIntegrable (fun t : ℝ ↦ riemannZetaLogContourKernel x (t + c * Complex.I))
-        MeasureTheory.volume a b := by
-  have hregular (t : ℝ) (ht : t ∈ Set.uIcc a b) :
-    (t : ℂ) + c * Complex.I ∈ RiemannZeta.riemannZetaRegularSet := by
-    apply assignment.mem_regular_of_parent_ne hparent hparentSubset
-    · exact
-        ⟨by
-          simpa only [Set.mem_preimage, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
-            Complex.I_re, mul_zero, Complex.ofReal_im, Complex.I_im, mul_one, sub_self,
-            add_zero] using Set.uIcc_subset_uIcc ha hb ht,
-          by
-          simpa only [Set.mem_preimage, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
-            Complex.ofReal_re, Complex.I_im, mul_one, Complex.I_re, mul_zero, add_zero,
-            zero_add] using hc⟩
-    · intro heq
-      apply havoid
-      have him := congrArg Complex.im heq
-      simpa only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
-        Complex.I_im, mul_one, Complex.I_re, mul_zero, add_zero, zero_add] using him.symm
-  constructor <;> apply Rectangles.intervalIntegrable_horizontal_cont <;> intro t ht
-  · exact
-      (differentiableAt_reciprocalKernel hx (hregular t ht).1 (hregular t ht).2.1
-          (hregular t ht).2.2).continuousAt
-  · exact
-      (differentiableAt_logKernel hx (hregular t ht).1 (hregular t ht).2.1
-          (hregular t ht).2.2).continuousAt
-
-/-- Both kernels are integrable on a vertical parent-cell segment away from the assigned point. -/
-theorem CellAssignment.intervalIntegrable_vertical {x : ℝ} (hx : 0 < x) {z w : ℂ}
-    {cells : Finset (ℂ × ℂ)} (assignment : CellAssignment z w cells) {parent : ℂ × ℂ}
-    (hparent : parent ∈ riemannZetaSingularCells z w cells)
-    (hparentSubset :
-      Rectangle.rectangleClosedBox parent.1 parent.2 ⊆ Rectangle.rectangleClosedBox z w)
-    {c a b : ℝ} (hc : c ∈ Set.uIcc parent.1.re parent.2.re)
-    (ha : a ∈ Set.uIcc parent.1.im parent.2.im) (hb : b ∈ Set.uIcc parent.1.im parent.2.im)
-    (havoid : (assignment.pointOfCell parent).re ≠ c) :
-    IntervalIntegrable (fun t : ℝ ↦ riemannZetaReciprocalContourKernel x (c + t * Complex.I))
-        MeasureTheory.volume a b ∧
-      IntervalIntegrable (fun t : ℝ ↦ riemannZetaLogContourKernel x (c + t * Complex.I))
-        MeasureTheory.volume a b := by
-  have hregular (t : ℝ) (ht : t ∈ Set.uIcc a b) :
-    (c : ℂ) + t * Complex.I ∈ riemannZetaRegularSet := by
-    apply assignment.mem_regular_of_parent_ne hparent hparentSubset
-    · exact
-        ⟨by
-          simpa only [Set.mem_preimage, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
-            Complex.I_re, mul_zero, Complex.ofReal_im, Complex.I_im, mul_one, sub_self,
-            add_zero] using hc,
-          by
-          simpa only [Set.mem_preimage, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
-            Complex.ofReal_re, Complex.I_im, mul_one, Complex.I_re, mul_zero, add_zero,
-            zero_add] using Set.uIcc_subset_uIcc ha hb ht⟩
-    · intro heq
-      apply havoid
-      have hre := congrArg Complex.re heq
-      simpa only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
-        Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero] using hre.symm
-  constructor <;> apply Rectangles.intervalIntegrable_vertical_cont <;> intro t ht
-  · exact
-      (differentiableAt_reciprocalKernel hx (hregular t ht).1 (hregular t ht).2.1
-          (hregular t ht).2.2).continuousAt
-  · exact
-      (differentiableAt_logKernel hx (hregular t ht).1 (hregular t ht).2.1
-          (hregular t ht).2.2).continuousAt
-
 /-- Finite parent-cell coordinates avoiding the assigned point integrate both contour kernels. -/
-theorem CellAssignment.kernel_integrable {x : ℝ} (hx : 0 < x) {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+theorem assigned_kernel_integrable {x : ℝ} (hx : 0 < x) {z w : ℂ} {cells : Finset (ℂ × ℂ)}
     (assignment : CellAssignment z w cells) {parent : ℂ × ℂ}
     (hparent : parent ∈ riemannZetaSingularCells z w cells)
     (hparentSubset :
@@ -687,29 +609,26 @@ theorem CellAssignment.kernel_integrable {x : ℝ} (hx : 0 < x) {z w : ℂ} {cel
     (hyavoid : ∀ c ∈ ycoordinates, (assignment.pointOfCell parent).im ≠ c) :
     Rectangles.GridLineIntegrable (riemannZetaReciprocalContourKernel x) xcoordinates ycoordinates ∧
       Rectangles.GridLineIntegrable (riemannZetaLogContourKernel x) xcoordinates ycoordinates := by
+  have regular (s : ℂ) (hs : s ∈ Rectangle.rectangleClosedBox parent.1 parent.2)
+    (h : s ∉ riemannZetaSingularitiesInRectangle z w) : s ∈ riemannZetaRegularSet :=
+    mem_zetaRegularSet_of_not_mem_singularities (hparentSubset hs) h
   constructor
-  · constructor
-    · intro c hc a ha b hb
-      exact
-        (CellAssignment.horizontal_integrable hx assignment hparent hparentSubset (hxmem a ha)
-            (hxmem b hb) (hymem c hc) (hyavoid c hc)).1
-    · intro c hc a ha b hb
-      exact
-        (CellAssignment.intervalIntegrable_vertical hx assignment hparent hparentSubset (hxmem c hc)
-            (hymem a ha) (hymem b hb) (hxavoid c hc)).1
-  · constructor
-    · intro c hc a ha b hb
-      exact
-        (CellAssignment.horizontal_integrable hx assignment hparent hparentSubset (hxmem a ha)
-            (hxmem b hb) (hymem c hc) (hyavoid c hc)).2
-    · intro c hc a ha b hb
-      exact
-        (CellAssignment.intervalIntegrable_vertical hx assignment hparent hparentSubset (hxmem c hc)
-            (hymem a ha) (hymem b hb) (hxavoid c hc)).2
+  · refine
+      assignment.kernel_integrable _ hparent ?_ xcoordinates ycoordinates hxmem hymem hxavoid
+        hyavoid
+    intro s hs h
+    obtain ⟨h0, h1, hz⟩ := regular s hs h
+    exact differentiableAt_reciprocalKernel hx h0 h1 hz
+  · refine
+      assignment.kernel_integrable _ hparent ?_ xcoordinates ycoordinates hxmem hymem hxavoid
+        hyavoid
+    intro s hs h
+    obtain ⟨h0, h1, hz⟩ := regular s hs h
+    exact differentiableAt_logKernel hx h0 h1 hz
 
 /-- A cell-contained centered square supplies both local `3 × 3` grid certificates. -/
-theorem CellAssignment.centeredGrid_integrable {x : ℝ} (hx : 0 < x) {z w : ℂ}
-    {cells : Finset (ℂ × ℂ)} (assignment : CellAssignment z w cells) {parent : ℂ × ℂ}
+theorem assigned_centeredGrid_integrable {x : ℝ} (hx : 0 < x) {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+    (assignment : CellAssignment z w cells) {parent : ℂ × ℂ}
     (hparent : parent ∈ riemannZetaSingularCells z w cells)
     (hparentSubset :
       Rectangle.rectangleClosedBox parent.1 parent.2 ⊆ Rectangle.rectangleClosedBox z w)
@@ -749,7 +668,7 @@ theorem CellAssignment.centeredGrid_integrable {x : ℝ} (hx : 0 < x) {z w : ℂ
     · exact Set.mem_uIcc_of_le (hcuts.2.2.2.1.trans hcuts.2.2.2.2.1).le hcuts.2.2.2.2.2.le
     · exact Set.right_mem_uIcc
   have edges :=
-    CellAssignment.kernel_integrable hx assignment hparent hparentSubset xs ys hxmem hymem havoid.1
+    assigned_kernel_integrable hx assignment hparent hparentSubset xs ys hxmem hymem havoid.1
       havoid.2
   have hxcuts : ∀ u ∈ [a.re, b.re], u ∈ xs := by
     intro u hu
@@ -1069,7 +988,8 @@ Coordinate avoidance makes both zeta kernels integrable on every finite grid-coo
 or repeated geometry declarations are used here.
 -/
 theorem grid_kernelCoordinateIntegrable {x : ℝ} (hx : 0 < x) {z w : ℂ}
-    (grid : Rectangles.StrictGridCuts z w) (havoid : (GridLedgerAvoidsCoordinates grid)) :
+    (grid : Rectangles.StrictGridCuts z w)
+    (havoid : grid.LedgerAvoidsCoords (riemannZetaSingularitiesInRectangle z w)) :
     Rectangles.GridLineIntegrable (riemannZetaReciprocalContourKernel x)
         (z.re :: grid.xcuts ++ [w.re]) (z.im :: grid.ycuts ++ [w.im]) ∧
       Rectangles.GridLineIntegrable (riemannZetaLogContourKernel x) (z.re :: grid.xcuts ++ [w.re])
@@ -1100,7 +1020,8 @@ theorem grid_kernelCoordinateIntegrable {x : ℝ} (hx : 0 < x) {z w : ℂ}
 
 /-- Coordinate avoidance supplies both recursive zeta-kernel grid certificates. -/
 theorem grid_kernelSubdivisionIntegrable {x : ℝ} (hx : 0 < x) {z w : ℂ}
-    (grid : Rectangles.StrictGridCuts z w) (havoid : (GridLedgerAvoidsCoordinates grid)) :
+    (grid : Rectangles.StrictGridCuts z w)
+    (havoid : grid.LedgerAvoidsCoords (riemannZetaSingularitiesInRectangle z w)) :
     Rectangles.RectangleGridSubdivisionIntegrable (riemannZetaReciprocalContourKernel x) z w
         grid.xcuts grid.ycuts ∧
       Rectangles.RectangleGridSubdivisionIntegrable (riemannZetaLogContourKernel x) z w grid.xcuts
@@ -1157,8 +1078,9 @@ theorem zetaGeneratedGridSubdivisionIntegrable {x : ℝ} (hx : 0 < x) {z w : ℂ
   let grid := riemannZetaGeneratedStrictGridCuts z w hre him hregular
   apply grid_kernelSubdivisionIntegrable hx grid
   exact
-    (grid_avoidsCoords_of_boundaryRegular grid) hregular
-      (zetaGeneratedStrictGridCuts_avoidsCuts hre him hregular)
+    grid.avoidsCoords_of_open (fun _ hs ↦ singularity_mem_openBox hregular hs)
+      (Rectangles.generatedStrictGridCuts_avoidsCuts (riemannZetaSingularitiesInRectangle z w) z w
+        hre him fun _ hs ↦ singularity_mem_openBox hregular hs)
 
 /--
 Build the grid certificate from strictly increasing cuts lying between ordered endpoints.
@@ -1211,7 +1133,7 @@ noncomputable def zetaGridBoundaryCertificateOfStrictGridCuts (x : ℝ) (z w : �
       hreciprocal hlog geometry
 
 /-- A certified reciprocal singular-cell sum equals the uniformly indexed circle ledger. -/
-theorem CellBoundary.sum_reciprocal_eq_circleLedger {x : ℝ} {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+theorem singular_reciprocal_eq_circleLedger {x : ℝ} {z w : ℂ} {cells : Finset (ℂ × ℂ)}
     {certificate : PuncturedContour x z w} (geometry : CellBoundary x z w cells certificate) :
     (∑ cell ∈ riemannZetaSingularCells z w cells,
         Rectangles.rectangleBoundaryIntegral (riemannZetaReciprocalContourKernel x) cell.1 cell.2) =
@@ -1227,11 +1149,11 @@ theorem CellBoundary.sum_reciprocal_eq_circleLedger {x : ℝ} {z w : ℂ} {cells
       intro cell hcell
       exact geometry.reciprocal_boundary_eq_circle cell hcell
     _ = _ :=
-      geometry.assignment.sum_pointOfCell fun s ↦
+      sum_assigned_points geometry.assignment fun s ↦
         ∮ u in C(s, certificate.radius), riemannZetaReciprocalContourKernel x u
 
 /-- A certified logarithmic singular-cell sum equals the uniformly indexed circle ledger. -/
-theorem CellBoundary.sum_log_eq_circleLedger {x : ℝ} {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+theorem singular_log_eq_circleLedger {x : ℝ} {z w : ℂ} {cells : Finset (ℂ × ℂ)}
     {certificate : PuncturedContour x z w} (geometry : CellBoundary x z w cells certificate) :
     (∑ cell ∈ riemannZetaSingularCells z w cells,
         Rectangles.rectangleBoundaryIntegral (riemannZetaLogContourKernel x) cell.1 cell.2) =
@@ -1247,24 +1169,26 @@ theorem CellBoundary.sum_log_eq_circleLedger {x : ℝ} {z w : ℂ} {cells : Fins
       intro cell hcell
       exact geometry.log_boundary_eq_circle cell hcell
     _ = _ :=
-      geometry.assignment.sum_pointOfCell fun s ↦
+      sum_assigned_points geometry.assignment fun s ↦
         ∮ u in C(s, certificate.radius), riemannZetaLogContourKernel x u
 
 /-- A certified reciprocal singular-cell sum equals the existing local-circle ledger. -/
-theorem CellBoundary.sum_reciprocal_eq_ledger {x : ℝ} {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+theorem singular_reciprocal_eq_localLedger {x : ℝ} {z w : ℂ} {cells : Finset (ℂ × ℂ)}
     {certificate : PuncturedContour x z w} (geometry : CellBoundary x z w cells certificate) :
     (∑ cell ∈ riemannZetaSingularCells z w cells,
         Rectangles.rectangleBoundaryIntegral (riemannZetaReciprocalContourKernel x) cell.1 cell.2) =
       riemannZetaReciprocalLocalCircleLedger x z w certificate := by
-  exact geometry.sum_reciprocal_eq_circleLedger.trans (reciprocalCircleLedger_eq_local certificate)
+  exact
+    (singular_reciprocal_eq_circleLedger geometry).trans
+      (reciprocalCircleLedger_eq_local certificate)
 
 /-- A certified logarithmic singular-cell sum equals the existing local-circle ledger. -/
-theorem CellBoundary.sum_log_eq_localCircleLedger {x : ℝ} {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+theorem singular_log_eq_localLedger {x : ℝ} {z w : ℂ} {cells : Finset (ℂ × ℂ)}
     {certificate : PuncturedContour x z w} (geometry : CellBoundary x z w cells certificate) :
     (∑ cell ∈ riemannZetaSingularCells z w cells,
         Rectangles.rectangleBoundaryIntegral (riemannZetaLogContourKernel x) cell.1 cell.2) =
       riemannZetaLogLocalCircleLedger x z w certificate := by
-  exact geometry.sum_log_eq_circleLedger.trans (logCircleLedger_eq_local certificate)
+  exact (singular_log_eq_circleLedger geometry).trans (logCircleLedger_eq_local certificate)
 
 /-- The remaining geometric boundary decomposition for the reciprocal kernel. -/
 def RiemannZetaReciprocalBoundaryDecomposition (x : ℝ) (z w : ℂ)
@@ -1611,7 +1535,7 @@ Finite interior separation first gives a common positive cell margin.  The bound
 constructor then shrinks all analytic and geometric radii below that margin, while retaining every
 local circle formula needed by the residue ledger.
 -/
-theorem InteriorSeparation.exists_punctured_cells {x : ℝ} (hx : 0 < x) {z w : ℂ}
+theorem exists_punctured_cells_of_interior {x : ℝ} (hx : 0 < x) {z w : ℂ}
     (hregular : RiemannZetaRectangleBoundaryIsRegular z w) {cells : Finset (ℂ × ℂ)}
     (interior : InteriorSeparation z w cells) :
     Nonempty
@@ -1619,7 +1543,7 @@ theorem InteriorSeparation.exists_punctured_cells {x : ℝ} (hx : 0 < x) {z w : 
         ∀ cell ∈ riemannZetaSingularCells z w cells,
           Metric.closedBall (interior.toAssignment.pointOfCell cell) certificate.radius ⊆
             Rectangles.rectangleOpenBox cell.1 cell.2 } := by
-  obtain ⟨ε, hε, hcells⟩ := interior.exists_radius_all
+  obtain ⟨ε, hε, hcells⟩ := Rectangles.interior_exists_radius_all interior
   obtain ⟨certificate, hradius⟩ := exists_zetaPuncturedContourCertificate_le hx hregular hε
   refine ⟨⟨certificate, ?_⟩⟩
   intro cell hcell y hy
@@ -1641,7 +1565,7 @@ theorem exists_generatedPuncturedContour_cells {x : ℝ} (hx : 0 < x) {z w : ℂ
   let cells := (Rectangles.rectangleGridCells z w grid.xcuts grid.ycuts).toFinset
   let interior : InteriorSeparation z w cells :=
     riemannZetaGeneratedGridInteriorSeparation hre him hregular
-  exact InteriorSeparation.exists_punctured_cells hx hregular interior
+  exact exists_punctured_cells_of_interior hx hregular interior
 
 /--
 For the generated grid, only the two cell-to-circle identities remain to build the boundary data.
@@ -1815,8 +1739,8 @@ The ball containment supplies strict cuts, finite coordinate integrability, and 
 the inner open rectangle.  Assignment uniqueness makes all eight surrounding cells regular, so the
 preceding Cauchy--Goursat contraction theorem applies without further local hypotheses.
 -/
-theorem CellAssignment.boundary_eq_centeredSquare {x : ℝ} (hx : 0 < x) {z w : ℂ}
-    {cells : Finset (ℂ × ℂ)} (assignment : CellAssignment z w cells) {parent : ℂ × ℂ}
+theorem assigned_boundary_eq_centeredSquare {x : ℝ} (hx : 0 < x) {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+    (assignment : CellAssignment z w cells) {parent : ℂ × ℂ}
     (hparent : parent ∈ riemannZetaSingularCells z w cells)
     (hparentSubset :
       Rectangle.rectangleClosedBox parent.1 parent.2 ⊆ Rectangle.rectangleClosedBox z w)
@@ -1835,19 +1759,19 @@ theorem CellAssignment.boundary_eq_centeredSquare {x : ℝ} (hx : 0 < x) {z w : 
   let b := Rectangles.centeredSquareUpper c r
   have hcuts := Rectangles.centeredSquare_cuts_inside hre him hr hball
   have hintegrable :=
-    CellAssignment.centeredGrid_integrable hx assignment hparent hparentSubset hre him hr hball
+    assigned_centeredGrid_integrable hx assignment hparent hparentSubset hre him hr hball
   have hnodup :=
     Rectangles.threeByThreeGrid_nodup hcuts.1 hcuts.2.1 hcuts.2.2.1 hcuts.2.2.2.1 hcuts.2.2.2.2.1
       hcuts.2.2.2.2.2
   apply kernels_boundary_eq_innerRectangle hx hintegrable.1 hintegrable.2 hnodup
   exact
-    assignment.surrounding_regular_3x3 hparent hparentSubset hcuts.1 hcuts.2.1 hcuts.2.2.1
+    surrounding_regular_3x3 assignment hparent hparentSubset hcuts.1 hcuts.2.1 hcuts.2.2.1
       hcuts.2.2.2.1 hcuts.2.2.2.2.1 hcuts.2.2.2.2.2
       (Rectangles.center_mem_centeredSquare_openBox c hr)
 
 /-- Both local kernel integrals are invariant between nested circles in one singular cell. -/
-theorem CellAssignment.circleIntegrals_eq_of_le {x : ℝ} (hx : 0 < x) {z w : ℂ}
-    {cells : Finset (ℂ × ℂ)} (assignment : CellAssignment z w cells) {parent : ℂ × ℂ}
+theorem assigned_circleIntegrals_eq_of_le {x : ℝ} (hx : 0 < x) {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+    (assignment : CellAssignment z w cells) {parent : ℂ × ℂ}
     (hparent : parent ∈ riemannZetaSingularCells z w cells)
     (hparentSubset :
       Rectangle.rectangleClosedBox parent.1 parent.2 ⊆ Rectangle.rectangleClosedBox z w)
@@ -1861,10 +1785,10 @@ theorem CellAssignment.circleIntegrals_eq_of_le {x : ℝ} (hx : 0 < x) {z w : �
         ∮ u in C(assignment.pointOfCell parent, r), riemannZetaLogContourKernel x u := by
   constructor
   · exact
-      assignment.circleIntegral_eq_of_le hparent hparentSubset hr hrR hball
+      assigned_circleIntegral_eq_of_le assignment hparent hparentSubset hr hrR hball
         (differentiableOn_reciprocalKernel hx)
   · exact
-      assignment.circleIntegral_eq_of_le hparent hparentSubset hr hrR hball
+      assigned_circleIntegral_eq_of_le assignment hparent hparentSubset hr hrR hball
         (differentiableOn_logKernel hx)
 
 /--
@@ -1874,7 +1798,7 @@ The parent boundary first contracts to the centered square.  The supplied identi
 square by the circle of coordinate radius `R`, and annulus invariance then shrinks this circle to
 the target radius `r`.  Thus the only remaining analytic input is the same-radius comparison.
 -/
-theorem CellAssignment.boundary_eq_circle_of_square {x : ℝ} (hx : 0 < x) {z w : ℂ}
+theorem assigned_boundary_eq_circle_of_square {x : ℝ} (hx : 0 < x) {z w : ℂ}
     {cells : Finset (ℂ × ℂ)} (assignment : CellAssignment z w cells) {parent : ℂ × ℂ}
     (hparent : parent ∈ riemannZetaSingularCells z w cells)
     (hparentSubset :
@@ -1900,9 +1824,8 @@ theorem CellAssignment.boundary_eq_circle_of_square {x : ℝ} (hx : 0 < x) {z w 
         ∮ u in C(assignment.pointOfCell parent, r), riemannZetaLogContourKernel x u := by
   have hR : 0 < R := hr.trans_le hrR
   have hsquare :=
-    CellAssignment.boundary_eq_centeredSquare hx assignment hparent hparentSubset hre him hR hball
-  have hcircle :=
-    CellAssignment.circleIntegrals_eq_of_le hx assignment hparent hparentSubset hr hrR hball
+    assigned_boundary_eq_centeredSquare hx assignment hparent hparentSubset hre him hR hball
+  have hcircle := assigned_circleIntegrals_eq_of_le hx assignment hparent hparentSubset hr hrR hball
   exact
     ⟨hsquare.1.trans (hsquareReciprocal.trans hcircle.1),
       hsquare.2.trans (hsquareLog.trans hcircle.2)⟩
@@ -1916,9 +1839,8 @@ case the certificate already carries matching circle and square formulas at the 
 their composition (`.trans .symm`) supplies `boundary_eq_circle_of_square`'s same-radius
 hypothesis directly, with `r = R = certificate.radius`.
 -/
-theorem CellAssignment.kernels_boundary_eq_circle {x : ℝ} (hx : 0 < x) {z w : ℂ}
-    {cells : Finset (ℂ × ℂ)} (assignment : CellAssignment z w cells)
-    (certificate : PuncturedContour x z w)
+theorem assigned_kernels_boundary_eq_circle {x : ℝ} (hx : 0 < x) {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+    (assignment : CellAssignment z w cells) (certificate : PuncturedContour x z w)
     (hcellsSubset :
       ∀ cell ∈ cells, Rectangle.rectangleClosedBox cell.1 cell.2 ⊆ Rectangle.rectangleClosedBox z w)
     (hballs :
@@ -1957,8 +1879,8 @@ theorem CellAssignment.kernels_boundary_eq_circle {x : ℝ} (hx : 0 < x) {z w : 
       rw [h0]
       exact certificate.square_mellin_integrals.2.2.2.trans certificate.mellin_integrals.2.2.2.symm
     exact
-      CellAssignment.boundary_eq_circle_of_square hx assignment hcell hparentSubset horder.1
-        horder.2 certificate.radius_pos le_rfl hball hsq hsl
+      assigned_boundary_eq_circle_of_square hx assignment hcell hparentSubset horder.1 horder.2
+        certificate.radius_pos le_rfl hball hsq hsl
   · have hsq :
       Rectangles.rectangleBoundaryIntegral (riemannZetaReciprocalContourKernel x)
           (Rectangles.centeredSquareLower (assignment.pointOfCell cell) certificate.radius)
@@ -1976,8 +1898,8 @@ theorem CellAssignment.kernels_boundary_eq_circle {x : ℝ} (hx : 0 < x) {z w : 
       rw [h1]
       exact certificate.square_mellin_integrals.2.1.trans certificate.mellin_integrals.2.1.symm
     exact
-      CellAssignment.boundary_eq_circle_of_square hx assignment hcell hparentSubset horder.1
-        horder.2 certificate.radius_pos le_rfl hball hsq hsl
+      assigned_boundary_eq_circle_of_square hx assignment hcell hparentSubset horder.1 horder.2
+        certificate.radius_pos le_rfl hball hsq hsl
   · have hρmem := mem_riemannZetaZerosInAnyRectangle_iff.mpr ⟨hpointMem.1, hzero⟩
     have hsq :=
       (certificate.square_zero_integrals _ hρmem).1.trans
@@ -1986,41 +1908,40 @@ theorem CellAssignment.kernels_boundary_eq_circle {x : ℝ} (hx : 0 < x) {z w : 
       (certificate.square_zero_integrals _ hρmem).2.trans
         (certificate.zero_integrals _ hρmem).2.symm
     exact
-      CellAssignment.boundary_eq_circle_of_square hx assignment hcell hparentSubset horder.1
-        horder.2 certificate.radius_pos le_rfl hball hsq hsl
+      assigned_boundary_eq_circle_of_square hx assignment hcell hparentSubset horder.1 horder.2
+        certificate.radius_pos le_rfl hball hsq hsl
 
 /-- Every certified cell has zero reciprocal-kernel boundary integral. -/
-theorem RegularCellLedger.reciprocal_integral_zero {x : ℝ} (hx : 0 < x) {z w : ℂ}
+theorem regular_reciprocal_integral_zero {x : ℝ} (hx : 0 < x) {z w : ℂ}
     (ledger : RegularCellLedger z w) {cell : ℂ × ℂ} (hcell : cell ∈ ledger.cells) :
     Rectangles.rectangleBoundaryIntegral (riemannZetaReciprocalContourKernel x) cell.1 cell.2 =
       0 := by
-  exact reciprocal_boundary_eq_zero hx (ledger.cell_isRegular hcell)
+  exact reciprocal_boundary_eq_zero hx (ledger_cell_isRegular ledger hcell)
 
 /-- Every certified cell has zero logarithmic-kernel boundary integral. -/
-theorem RegularCellLedger.log_integral_zero {x : ℝ} (hx : 0 < x) {z w : ℂ}
-    (ledger : RegularCellLedger z w) {cell : ℂ × ℂ} (hcell : cell ∈ ledger.cells) :
+theorem regular_log_integral_zero {x : ℝ} (hx : 0 < x) {z w : ℂ} (ledger : RegularCellLedger z w)
+    {cell : ℂ × ℂ} (hcell : cell ∈ ledger.cells) :
     Rectangles.rectangleBoundaryIntegral (riemannZetaLogContourKernel x) cell.1 cell.2 = 0 := by
-  exact llsRectangleBoundaryIntegral_log_eq_zero hx (ledger.cell_isRegular hcell)
+  exact llsRectangleBoundaryIntegral_log_eq_zero hx (ledger_cell_isRegular ledger hcell)
 
 /-- The sum of reciprocal-kernel boundary integrals over a regular-cell ledger is zero. -/
-theorem RegularCellLedger.sum_reciprocal_eq_zero {x : ℝ} (hx : 0 < x) {z w : ℂ}
+theorem regular_sum_reciprocal_eq_zero {x : ℝ} (hx : 0 < x) {z w : ℂ}
     (ledger : RegularCellLedger z w) :
     (∑ cell ∈ ledger.cells,
         Rectangles.rectangleBoundaryIntegral (riemannZetaReciprocalContourKernel x) cell.1 cell.2) =
       0 := by
   apply Finset.sum_eq_zero
   intro cell hcell
-  exact RegularCellLedger.reciprocal_integral_zero hx ledger hcell
+  exact regular_reciprocal_integral_zero hx ledger hcell
 
 /-- The sum of logarithmic-kernel boundary integrals over a regular-cell ledger is zero. -/
-theorem RegularCellLedger.sum_log_eq_zero {x : ℝ} (hx : 0 < x) {z w : ℂ}
-    (ledger : RegularCellLedger z w) :
+theorem regular_sum_log_eq_zero {x : ℝ} (hx : 0 < x) {z w : ℂ} (ledger : RegularCellLedger z w) :
     (∑ cell ∈ ledger.cells,
         Rectangles.rectangleBoundaryIntegral (riemannZetaLogContourKernel x) cell.1 cell.2) =
       0 := by
   apply Finset.sum_eq_zero
   intro cell hcell
-  exact RegularCellLedger.log_integral_zero hx ledger hcell
+  exact regular_log_integral_zero hx ledger hcell
 
 /-- After filtering a finite cell family, only singular cells contribute to the reciprocal sum. -/
 theorem sum_reciprocal_cells_eq_singular {x : ℝ} (hx : 0 < x) {z w : ℂ} (cells : Finset (ℂ × ℂ))
@@ -2033,7 +1954,7 @@ theorem sum_reciprocal_cells_eq_singular {x : ℝ} (hx : 0 < x) {z w : ℂ} (cel
         Rectangles.rectangleBoundaryIntegral (riemannZetaReciprocalContourKernel x) cell.1
           cell.2 := by
   let ledger := riemannZetaRegularCellLedgerOfCells z w cells hsubset
-  have hzero := RegularCellLedger.sum_reciprocal_eq_zero hx ledger
+  have hzero := regular_sum_reciprocal_eq_zero hx ledger
   have hpartition :=
     sum_regularCells_add_sum_singularCells z w cells
       (fun cell ↦
@@ -2055,7 +1976,7 @@ theorem sum_log_cell_integrals_eq_sum_singularCells {x : ℝ} (hx : 0 < x) {z w 
       ∑ cell ∈ riemannZetaSingularCells z w cells,
         Rectangles.rectangleBoundaryIntegral (riemannZetaLogContourKernel x) cell.1 cell.2 := by
   let ledger := riemannZetaRegularCellLedgerOfCells z w cells hsubset
-  have hzero := RegularCellLedger.sum_log_eq_zero hx ledger
+  have hzero := regular_sum_log_eq_zero hx ledger
   have hpartition :=
     sum_regularCells_add_sum_singularCells z w cells
       (fun cell ↦
@@ -2073,7 +1994,7 @@ For each kernel, the outer boundary first becomes the sum over all cells.  The r
 vanishes by Cauchy--Goursat, leaving only singular cells, and the stored local geometry replaces
 their boundaries by the existing local-circle ledger.
 -/
-theorem GridBoundary.boundaryDecomposition {x : ℝ} (hx : 0 < x) {z w : ℂ}
+theorem boundaryDecomposition_of_grid {x : ℝ} (hx : 0 < x) {z w : ℂ}
     {certificate : PuncturedContour x z w} (grid : GridBoundary x z w certificate) :
     RiemannZetaBoundaryDecomposition x z w certificate := by
   constructor
@@ -2089,7 +2010,7 @@ theorem GridBoundary.boundaryDecomposition {x : ℝ} (hx : 0 < x) {z w : ℂ}
             Rectangles.rectangleBoundaryIntegral (riemannZetaReciprocalContourKernel x) cell.1
               cell.2 :=
         sum_reciprocal_cells_eq_singular hx grid.cells grid.cell_subset
-      _ = _ := grid.singular_geometry.sum_reciprocal_eq_ledger
+      _ = _ := singular_reciprocal_eq_localLedger grid.singular_geometry
   · unfold RiemannZetaLogBoundaryDecomposition
     calc
       _ =
@@ -2100,14 +2021,14 @@ theorem GridBoundary.boundaryDecomposition {x : ℝ} (hx : 0 < x) {z w : ℂ}
           ∑ cell ∈ riemannZetaSingularCells z w grid.cells,
             Rectangles.rectangleBoundaryIntegral (riemannZetaLogContourKernel x) cell.1 cell.2 :=
         sum_log_cell_integrals_eq_sum_singularCells hx grid.cells grid.cell_subset
-      _ = _ := grid.singular_geometry.sum_log_eq_localCircleLedger
+      _ = _ := singular_log_eq_localLedger grid.singular_geometry
 
 /-- A finite grid certificate implies both finite Riemann-zeta contour identities. -/
-theorem GridBoundary.finiteContourIdentities {x : ℝ} (hx : 0 < x) {z w : ℂ}
+theorem finiteContourIdentities_of_grid {x : ℝ} (hx : 0 < x) {z w : ℂ}
     {certificate : PuncturedContour x z w} (grid : GridBoundary x z w certificate) :
     RiemannZetaReciprocalFiniteContourIdentity x z w ∧
       RiemannZetaLogFiniteContourIdentity x z w := by
-  exact contourIdentities_of_boundaryDecomp certificate (grid.boundaryDecomposition hx)
+  exact contourIdentities_of_boundaryDecomp certificate (boundaryDecomposition_of_grid hx grid)
 
 /-- For positive `x`, an ordered rectangle with regular boundary admits a
 finite-grid boundary certificate. Generate separating cuts and a cell-contained
@@ -2138,11 +2059,11 @@ theorem exists_zetaGeneratedGridBoundaryCertificate {x : ℝ} (hx : 0 < x) {z w 
     ⟨certificate,
       ⟨riemannZetaGeneratedGridBoundaryCertificate hx hre him hregular certificate
           (fun cell hcell ↦
-            (CellAssignment.kernels_boundary_eq_circle hx interior.toAssignment certificate
-                hcellsSubset hballs hcellOrder hcell).1)
+            (assigned_kernels_boundary_eq_circle hx interior.toAssignment certificate hcellsSubset
+                hballs hcellOrder hcell).1)
           (fun cell hcell ↦
-            (CellAssignment.kernels_boundary_eq_circle hx interior.toAssignment certificate
-                hcellsSubset hballs hcellOrder hcell).2)⟩⟩
+            (assigned_kernels_boundary_eq_circle hx interior.toAssignment certificate hcellsSubset
+                hballs hcellOrder hcell).2)⟩⟩
 
 /--
 For positive `x`, an ordered rectangle with regular boundary satisfies both
@@ -2158,7 +2079,7 @@ theorem zetaFiniteContourIdentities_of_regular {x : ℝ} (hx : 0 < x) {z w : ℂ
     RiemannZetaReciprocalFiniteContourIdentity x z w ∧
       RiemannZetaLogFiniteContourIdentity x z w := by
   obtain ⟨certificate, ⟨grid⟩⟩ := exists_zetaGeneratedGridBoundaryCertificate hx hre him hregular
-  exact grid.finiteContourIdentities hx
+  exact finiteContourIdentities_of_grid hx grid
 
 /-- The logarithmically weighted von Mangoldt sum equals a vertical-line integral
 of the logarithmic zeta contour kernel. Apply Mellin inversion to each weight,

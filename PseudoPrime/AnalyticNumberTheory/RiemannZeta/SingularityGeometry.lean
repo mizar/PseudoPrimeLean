@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCounting
-public import PseudoPrime.AnalyticNumberTheory.Rectangles.Boundary
+public import PseudoPrime.AnalyticNumberTheory.Rectangles.GridCellShrink
 
 /-!
 # Singularity geometry for Riemann-zeta contour rectangles
@@ -283,50 +283,8 @@ singular cells from representing the same point, and `point_covered` ensures tha
 singularity occurs.  Thus the singular cells and the finite singularity ledger are in bijection,
 without committing the geometric layer to a particular construction of the grid.
 -/
-structure CellAssignment (z w : ℂ) (cells : Finset (ℂ × ℂ)) where
-  pointOfCell : ℂ × ℂ → ℂ
-  point_mem_ledger :
-    ∀ cell ∈ riemannZetaSingularCells z w cells,
-      pointOfCell cell ∈ riemannZetaSingularitiesInRectangle z w
-  point_mem_cell :
-    ∀ cell ∈ riemannZetaSingularCells z w cells,
-      pointOfCell cell ∈ Rectangle.rectangleClosedBox cell.1 cell.2
-  point_unique :
-    ∀ cell ∈ riemannZetaSingularCells z w cells,
-      ∀ s ∈ riemannZetaSingularitiesInRectangle z w,
-        s ∈ Rectangle.rectangleClosedBox cell.1 cell.2 → s = pointOfCell cell
-  distinct_points :
-    ∀ cell ∈ riemannZetaSingularCells z w cells,
-      ∀ other ∈ riemannZetaSingularCells z w cells,
-        pointOfCell cell = pointOfCell other → cell = other
-  point_covered :
-    ∀ s ∈ riemannZetaSingularitiesInRectangle z w,
-      ∃ cell ∈ riemannZetaSingularCells z w cells, pointOfCell cell = s
-
-/--
-Geometric separation conditions making grid cells and singularities correspond bijectively.
-
-`cell_point_unique` says that one cell contains at most one catalogued singularity.
-`point_cell_unique` says that one catalogued singularity belongs to at most one listed cell; this
-excludes placement on shared grid edges.  `point_covered` places every catalogued singularity in a
-listed cell.  These three conditions construct `CellAssignment` canonically via
-finite-choice-independent unique witnesses.
--/
-structure GridSeparation (z w : ℂ) (cells : Finset (ℂ × ℂ)) where
-  cell_point_unique :
-    ∀ cell ∈ cells,
-      ∀ s ∈ riemannZetaSingularitiesInRectangle z w,
-        s ∈ Rectangle.rectangleClosedBox cell.1 cell.2 →
-          ∀ t ∈ riemannZetaSingularitiesInRectangle z w,
-            t ∈ Rectangle.rectangleClosedBox cell.1 cell.2 → s = t
-  point_cell_unique :
-    ∀ s ∈ riemannZetaSingularitiesInRectangle z w,
-      ∀ cell ∈ cells,
-        s ∈ Rectangle.rectangleClosedBox cell.1 cell.2 →
-          ∀ other ∈ cells, s ∈ Rectangle.rectangleClosedBox other.1 other.2 → cell = other
-  point_covered :
-    ∀ s ∈ riemannZetaSingularitiesInRectangle z w,
-      ∃ cell ∈ cells, s ∈ Rectangle.rectangleClosedBox cell.1 cell.2
+noncomputable abbrev CellAssignment (z w : ℂ) (cells : Finset (ℂ × ℂ)) :=
+  Rectangles.CellAssignment (riemannZetaSingularitiesInRectangle z w) cells
 
 /--
 Interior geometric conditions sufficient for grid/singularity separation.
@@ -336,86 +294,8 @@ required to lie in its open rectangle, expressing avoidance of all grid edges.  
 open rectangles are disjoint, and every ledger point is covered.  These conditions isolate the
 two geometric tasks for a concrete grid: separating points and choosing cuts away from them.
 -/
-structure InteriorSeparation (z w : ℂ) (cells : Finset (ℂ × ℂ)) where
-  cell_point_unique :
-    ∀ cell ∈ cells,
-      ∀ s ∈ riemannZetaSingularitiesInRectangle z w,
-        s ∈ Rectangle.rectangleClosedBox cell.1 cell.2 →
-          ∀ t ∈ riemannZetaSingularitiesInRectangle z w,
-            t ∈ Rectangle.rectangleClosedBox cell.1 cell.2 → s = t
-  point_mem_open :
-    ∀ s ∈ riemannZetaSingularitiesInRectangle z w,
-      ∀ cell ∈ cells,
-        s ∈ Rectangle.rectangleClosedBox cell.1 cell.2 →
-          s ∈ Rectangles.rectangleOpenBox cell.1 cell.2
-  open_disjoint :
-    ∀ cell ∈ cells,
-      ∀ other ∈ cells,
-        cell ≠ other →
-          Disjoint (Rectangles.rectangleOpenBox cell.1 cell.2)
-            (Rectangles.rectangleOpenBox other.1 other.2)
-  point_covered :
-    ∀ s ∈ riemannZetaSingularitiesInRectangle z w,
-      ∃ cell ∈ cells, s ∈ Rectangle.rectangleClosedBox cell.1 cell.2
-
-/-- An interior-separation certificate gives the abstract grid/singularity separation
-certificate. A shared ledger point would lie in both cell interiors, contradicting their
-disjointness unless the cells agree; the other two invariants are inherited directly.
-This connects concrete grid geometry to the unique assignment construction. -/
-theorem InteriorSeparation.toSeparation {z w : ℂ} {cells : Finset (ℂ × ℂ)}
-    (interior : InteriorSeparation z w cells) : GridSeparation z w cells := by
-  refine ⟨interior.cell_point_unique, ?_, interior.point_covered⟩
-  intro s hs cell hcell hscell other hother hsother
-  by_contra hne
-  exact
-    Set.disjoint_left.mp (interior.open_disjoint cell hcell other hother hne)
-      (interior.point_mem_open s hs cell hcell hscell)
-      (interior.point_mem_open s hs other hother hsother)
-
-/-- Given the three grid/singularity separation invariants, select a ledger point in each
-singular cell and package the resulting assignment. Unique points per cell, unique cells
-per point, and coverage certify the bijection; choices on nonsingular cells are unconstrained.
-This supplies the local centers and sum reindexing used in contour residue assembly. -/
-noncomputable def GridSeparation.toAssignment {z w : ℂ} {cells : Finset (ℂ × ℂ)}
-    (separation : GridSeparation z w cells) : CellAssignment z w cells := by
-  classical
-  let pointOfCell : ℂ × ℂ → ℂ := fun cell ↦
-    Classical.epsilon fun s ↦
-      s ∈ riemannZetaSingularitiesInRectangle z w ∧ s ∈ Rectangle.rectangleClosedBox cell.1 cell.2
-  have point_spec (cell : ℂ × ℂ) (hcell : RiemannZetaCellContainsSingularity z w cell) :
-    pointOfCell cell ∈ riemannZetaSingularitiesInRectangle z w ∧
-      pointOfCell cell ∈ Rectangle.rectangleClosedBox cell.1 cell.2 := by
-    exact Classical.epsilon_spec hcell
-  refine ⟨pointOfCell, ?_, ?_, ?_, ?_, ?_⟩
-  · intro cell hcell
-    exact (point_spec cell (mem_riemannZetaSingularCells_iff.mp hcell).2).1
-  · intro cell hcell
-    exact (point_spec cell (mem_riemannZetaSingularCells_iff.mp hcell).2).2
-  · intro cell hcell s hs hscell
-    have hcell' := mem_riemannZetaSingularCells_iff.mp hcell
-    exact
-      separation.cell_point_unique cell hcell'.1 s hs hscell (pointOfCell cell)
-        (point_spec cell hcell'.2).1 (point_spec cell hcell'.2).2
-  · intro cell hcell other hother heq
-    have hcell' := mem_riemannZetaSingularCells_iff.mp hcell
-    have hother' := mem_riemannZetaSingularCells_iff.mp hother
-    exact
-      separation.point_cell_unique (pointOfCell cell) (point_spec cell hcell'.2).1 cell hcell'.1
-        (point_spec cell hcell'.2).2 other hother'.1 (heq ▸ (point_spec other hother'.2).2)
-  · intro s hs
-    obtain ⟨cell, hcell, hscell⟩ := separation.point_covered s hs
-    have hcontains : RiemannZetaCellContainsSingularity z w cell := ⟨s, hs, hscell⟩
-    refine ⟨cell, mem_riemannZetaSingularCells_iff.mpr ⟨hcell, hcontains⟩, ?_⟩
-    exact
-      (separation.cell_point_unique cell hcell s hs hscell (pointOfCell cell)
-          (point_spec cell hcontains).1 (point_spec cell hcontains).2).symm
-
-/-- Convert an interior grid-separation certificate to a singular-cell assignment by first
-deriving abstract separation and then selecting its unique ledger points.
-This is the entry point from cut geometry to the contour's local residue centers. -/
-noncomputable def InteriorSeparation.toAssignment {z w : ℂ} {cells : Finset (ℂ × ℂ)}
-    (interior : InteriorSeparation z w cells) : CellAssignment z w cells :=
-  interior.toSeparation.toAssignment
+noncomputable abbrev InteriorSeparation (z w : ℂ) (cells : Finset (ℂ × ℂ)) :=
+  Rectangles.InteriorSeparation (riemannZetaSingularitiesInRectangle z w) cells
 
 /--
 A subrectangle of a singular cell is regular when it excludes the cell's assigned singularity.
@@ -424,7 +304,7 @@ Every catalogued singularity in the parent cell equals its assigned point.  Henc
 the parent and exclusion of that one point make the subrectangle disjoint from the entire finite
 singularity ledger.  The standard ledger-disjointness criterion then supplies kernel regularity.
 -/
-theorem CellAssignment.subcell_isRegular {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+theorem assigned_subcell_isRegular {z w : ℂ} {cells : Finset (ℂ × ℂ)}
     (assignment : CellAssignment z w cells) {parent child : ℂ × ℂ}
     (hparent : parent ∈ riemannZetaSingularCells z w cells)
     (hparentSubset :
@@ -433,15 +313,12 @@ theorem CellAssignment.subcell_isRegular {z w : ℂ} {cells : Finset (ℂ × ℂ
       Rectangle.rectangleClosedBox child.1 child.2 ⊆ Rectangle.rectangleClosedBox parent.1 parent.2)
     (hexclude : assignment.pointOfCell parent ∉ Rectangle.rectangleClosedBox child.1 child.2) :
     RiemannZetaRectangleIsRegular child.1 child.2 := by
-  apply rectangleRegular_of_disjoint_ledger
-  · exact hchildSubset.trans hparentSubset
-  · apply Set.disjoint_left.mpr
-    intro s hschild hsledger
-    have heq := assignment.point_unique parent hparent s hsledger (hchildSubset hschild)
-    exact hexclude (heq ▸ hschild)
+  exact
+    rectangleRegular_of_disjoint_ledger (hchildSubset.trans hparentSubset)
+      (assignment.subcell_disjoint hparent hchildSubset hexclude)
 
 /-- A point of a singular parent cell is kernel-regular unless it is the assigned singularity. -/
-theorem CellAssignment.mem_regular_of_parent_ne {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+theorem mem_regular_of_parent_ne {z w : ℂ} {cells : Finset (ℂ × ℂ)}
     (assignment : CellAssignment z w cells) {parent : ℂ × ℂ}
     (hparent : parent ∈ riemannZetaSingularCells z w cells)
     (hparentSubset :
@@ -459,7 +336,7 @@ def RiemannZetaRectangleBoundaryIsRegular (z w : ℂ) : Prop :=
   Rectangles.rectangleClosedBoxBoundary z w ⊆ riemannZetaRegularSet
 
 /-- Every noncentral cell of a strict `3 × 3` puncture grid is kernel-regular. -/
-theorem CellAssignment.noncentral_isRegular_3x3 {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+theorem noncentral_isRegular_3x3 {z w : ℂ} {cells : Finset (ℂ × ℂ)}
     (assignment : CellAssignment z w cells) {parent : ℂ × ℂ}
     (hparent : parent ∈ riemannZetaSingularCells z w cells)
     (hparentSubset :
@@ -484,11 +361,11 @@ theorem CellAssignment.noncentral_isRegular_3x3 {z w : ℂ} {cells : Finset (ℂ
   have hchildSubset :
     Rectangle.rectangleClosedBox child.1 child.2 ⊆ Rectangle.rectangleClosedBox parent.1 parent.2 :=
     Rectangles.rectangleGridCells_closedBox_subset hxcuts hycuts child hchild
-  apply assignment.subcell_isRegular hparent hparentSubset hchildSubset
+  apply assigned_subcell_isRegular assignment hparent hparentSubset hchildSubset
   exact Rectangles.not_mem_noncentral_3x3Cell hzare habre hbwre hzaim habim hbwim hpoint hchild hne
 
 /-- The noncentral-cell regularity theorem in the finite-set form used by contour contraction. -/
-theorem CellAssignment.surrounding_regular_3x3 {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+theorem surrounding_regular_3x3 {z w : ℂ} {cells : Finset (ℂ × ℂ)}
     (assignment : CellAssignment z w cells) {parent : ℂ × ℂ}
     (hparent : parent ∈ riemannZetaSingularCells z w cells)
     (hparentSubset :
@@ -500,46 +377,14 @@ theorem CellAssignment.surrounding_regular_3x3 {z w : ℂ} {cells : Finset (ℂ 
       child ≠ (a, b) → RiemannZetaRectangleIsRegular child.1 child.2 := by
   intro child hchild hne
   apply
-    assignment.noncentral_isRegular_3x3 hparent hparentSubset hzare habre hbwre hzaim habim hbwim
+    noncentral_isRegular_3x3 assignment hparent hparentSubset hzare habre hbwre hzaim habim hbwim
       hpoint
   · simpa only [List.mem_toFinset] using hchild
   · exact hne
 
-/-- Interior separation places each assigned singularity in its cell's open rectangle. -/
-theorem InteriorSeparation.assigned_mem_open {z w : ℂ} {cells : Finset (ℂ × ℂ)}
-    (interior : InteriorSeparation z w cells) {cell : ℂ × ℂ}
-    (hcell : cell ∈ riemannZetaSingularCells z w cells) :
-    interior.toAssignment.pointOfCell cell ∈ Rectangles.rectangleOpenBox cell.1 cell.2 := by
-  apply interior.point_mem_open
-  · exact interior.toAssignment.point_mem_ledger cell hcell
-  · exact (mem_riemannZetaSingularCells_iff.mp hcell).1
-  · exact interior.toAssignment.point_mem_cell cell hcell
-
-/-- Every assigned singularity has a positive closed ball contained in its open cell. -/
-theorem InteriorSeparation.exists_point_ball {z w : ℂ} {cells : Finset (ℂ × ℂ)}
-    (interior : InteriorSeparation z w cells) {cell : ℂ × ℂ}
-    (hcell : cell ∈ riemannZetaSingularCells z w cells) :
-    ∃ ε : ℝ,
-      0 < ε ∧
-        Metric.closedBall (interior.toAssignment.pointOfCell cell) ε ⊆
-          Rectangles.rectangleOpenBox cell.1 cell.2 := by
-  exact Rectangles.exists_closedBall_subset_openBox (interior.assigned_mem_open hcell)
-
-/-- All assigned singularities admit one common positive radius contained in their open cells. -/
-theorem InteriorSeparation.exists_radius_all {z w : ℂ} {cells : Finset (ℂ × ℂ)}
-    (interior : InteriorSeparation z w cells) :
-    ∃ ε : ℝ,
-      0 < ε ∧
-        ∀ cell ∈ riemannZetaSingularCells z w cells,
-          Metric.closedBall (interior.toAssignment.pointOfCell cell) ε ⊆
-            Rectangles.rectangleOpenBox cell.1 cell.2 := by
-  apply Rectangles.finset_exists_common_ball
-  intro cell hcell
-  exact interior.exists_point_ball hcell
-
 /-- A singular-cell sum can be reindexed by the finite enclosing singularity ledger. -/
-theorem CellAssignment.sum_pointOfCell {M : Type*} [AddCommMonoid M] {z w : ℂ}
-    {cells : Finset (ℂ × ℂ)} (assignment : CellAssignment z w cells) (value : ℂ → M) :
+theorem sum_assigned_points {M : Type*} [AddCommMonoid M] {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+    (assignment : CellAssignment z w cells) (value : ℂ → M) :
     (∑ cell ∈ riemannZetaSingularCells z w cells, value (assignment.pointOfCell cell)) =
       ∑ s ∈ riemannZetaSingularitiesInRectangle z w, value s := by
   apply Finset.sum_bij (fun cell _ ↦ assignment.pointOfCell cell)
@@ -554,7 +399,7 @@ theorem CellAssignment.sum_pointOfCell {M : Type*} [AddCommMonoid M] {z w : ℂ}
     rfl
 
 /-- Every cell in a regular-cell ledger is a regular zeta-kernel rectangle. -/
-theorem RegularCellLedger.cell_isRegular {z w : ℂ} (ledger : RegularCellLedger z w) {cell : ℂ × ℂ}
+theorem ledger_cell_isRegular {z w : ℂ} (ledger : RegularCellLedger z w) {cell : ℂ × ℂ}
     (hcell : cell ∈ ledger.cells) : RiemannZetaRectangleIsRegular cell.1 cell.2 := by
   exact
     rectangleRegular_of_disjoint_ledger (ledger.cell_subset cell hcell)
@@ -686,7 +531,7 @@ theorem zetaPuncturedRectangle_subset_regularSet {z w : ℂ} {ε : ℝ} (hε : 0
     exact exclude (Or.inr (Or.inr hszeta))
 
 /-- A kernel regular off the assigned point has equal integrals on nested local circles. -/
-theorem CellAssignment.circleIntegral_eq_of_le {z w : ℂ} {cells : Finset (ℂ × ℂ)}
+theorem assigned_circleIntegral_eq_of_le {z w : ℂ} {cells : Finset (ℂ × ℂ)}
     (assignment : CellAssignment z w cells) {parent : ℂ × ℂ}
     (hparent : parent ∈ riemannZetaSingularCells z w cells)
     (hparentSubset :
@@ -701,7 +546,7 @@ theorem CellAssignment.circleIntegral_eq_of_le {z w : ℂ} {cells : Finset (ℂ 
   let c := assignment.pointOfCell parent
   have hregular {s : ℂ} (hs : s ∈ Metric.closedBall c R) (hne : s ≠ c) :
     s ∈ riemannZetaRegularSet := by
-    apply assignment.mem_regular_of_parent_ne hparent hparentSubset
+    apply mem_regular_of_parent_ne assignment hparent hparentSubset
     · exact Rectangles.openBox_subset_closedBox _ _ (hball hs)
     · exact hne
   have hcontinuous : ContinuousOn f (Metric.closedBall c R \ Metric.ball c r) := by
