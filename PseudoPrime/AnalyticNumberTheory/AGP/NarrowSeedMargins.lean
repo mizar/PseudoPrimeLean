@@ -20,8 +20,7 @@ namespace PseudoPrime.AnalyticNumberTheory.AGP
 large seed primes at scale X. Removing exceptional factors costs at most D in the
 divisor-count exponent. Both the product and its totient are bounded by R^s. -/
 theorem exact_seed_of_narrow_margin {J D Xθ z X s : ℕ} (hJ : 1 ≤ J)
-    (hsupply : NarrowThetaSupply J D Xθ) (hz : 2 ≤ z) (hs : 0 < s) (hπ : D < Nat.primeCounting z)
-    (hX : Xθ ≤ X) :
+    (hsupply : NarrowThetaSupply J D Xθ) (hz : 2 ≤ z) (hπ : D < Nat.primeCounting z) (hX : Xθ ≤ X) :
     let N := (NumberTheory.PrimeProducts.primeSetLE z).prod id
     let R := N * X ^ 3
     N ^ J ≤ X →
@@ -51,7 +50,7 @@ theorem exact_seed_of_narrow_margin {J D Xθ z X s : ℕ} (hJ : 1 ≤ J)
     exceptional_free_nontrivial_card_lower N E D (Nat.primeCounting z - D) hN hsq hE
       (primorial_seed_source_count_of_prime_count_lower z D hπ).2
   have hc : 2 ^ (Nat.primeCounting z - D) - 1 ≤ A.card := Nat.sub_le_iff_le_add.mpr ha
-  apply exact_seed_of_direct_theta hs A hN hXpos hR
+  apply exact_seed_of_direct_theta A hN hXpos hR
   · intro d ho
     obtain ⟨hr, h₁⟩ := Finset.mem_filter.mp ho
     exact ⟨Nat.zero_lt_one.trans h₁, ((mem_restrictedDivisors hf.1.ne_zero).mp hr).1.trans hf.2.2.1⟩
@@ -136,7 +135,7 @@ theorem seed_divisors_of_narrow_margins {J D Xθ z X Y s : ℕ} (hJ : 1 ≤ J)
                       (progressionCoprimeResidue d 4 3 hd4) := by
   intro N R hY hpow hNX hm
   obtain ⟨P, hc, hp, hsq, hf, hLR, hφ, hlam, hrec⟩ :=
-    exact_seed_of_narrow_margin hJ hsupply hz hs hπ hX hNX hm
+    exact_seed_of_narrow_margin hJ hsupply hz hπ hX hNX hm
   let L := P.prod id
   have hL := Nat.pos_of_ne_zero hsq.ne_zero
   obtain ⟨r, hr⟩ := Finset.card_pos.mp (hc ▸ hs)

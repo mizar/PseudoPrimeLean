@@ -119,7 +119,7 @@ theorem p2_floor_count_at {c₀ K : ℝ} {J : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < 
   have hparam : c₀ < 20 * Real.log 2 * (u : ℝ) ^ 4 :=
     lt_of_lt_of_le hparamSmall (mul_le_mul_of_nonneg_left hu4 (le_of_lt hdenU))
   have hpow : (2 : ℝ) ^ u = ((2 ^ u : ℕ) : ℝ) := by norm_num only [Nat.cast_pow, Nat.cast_ofNat]
-  have hzR : 0 < (2 ^ u : ℝ) := by positivity
+  have hzR : 0 < (2 ^ u : ℝ) := pow_pos two_pos u
   have hhalf : A / 2 * (u : ℝ) ^ 2 < (2 ^ u : ℝ) := by
     have hsquare : 0 ≤ (u : ℝ) ^ 2 := sq_nonneg _
     nlinarith only [hgrowth, hsquare, hzR]
@@ -132,13 +132,15 @@ theorem p2_floor_count_at {c₀ K : ℝ} {J : ℕ} (hc₀ : 0 < c₀) (hJ : 0 < 
       (K * (2 ^ u : ℝ) * (u : ℝ)) * (20 * (J : ℝ) * (u : ℝ) * Real.log 2) =
           c₀ * (2 ^ u : ℝ) * (A / 2 * (u : ℝ) ^ 2) :=
         by
-        dsimp only [A]
-        field_simp
+        rw [show c₀ * (2 ^ u : ℝ) * (A / 2 * (u : ℝ) ^ 2) = c₀ * A * (2 ^ u : ℝ) * (u : ℝ) ^ 2 / 2
+            by ring,
+          show c₀ * A = 40 * (J : ℝ) * K * Real.log 2 from mul_div_cancel₀ _ hc₀.ne']
         ring
       _ < c₀ * (2 ^ u : ℝ) * (2 ^ u : ℝ) := mul_lt_mul_of_pos_left hhalf (mul_pos hc₀ hzR)
       _ = c₀ * (2 ^ u : ℝ) ^ 2 := by ring
   have hfloor :=
-    p2_floor_parameter_bounds (J := J) (u := u) (z := 2 ^ u) hc₀ hJ (by omega) (by positivity) rfl
+    p2_floor_parameter_bounds (J := J) (u := u) (z := 2 ^ u) hc₀ hJ
+      (lt_of_lt_of_le (by decide : 0 < 10) hu10) (Nat.pow_pos Nat.zero_lt_two) rfl
   rw [← hpow] at hfloor
   refine ⟨hU₀u, hparam, ?_⟩
   exact lt_trans hlinear hfloor.1
@@ -279,15 +281,14 @@ theorem powTwo_seed_log_margin_at {c₀ D H : ℝ} {J : ℕ} (hc₀ : 0 < c₀) 
   have hDJ : 0 ≤ D * (J : ℝ) := mul_nonneg (le_of_lt hD) (Nat.cast_nonneg J)
   have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
   let K : ℝ := max (40 * D * (J : ℝ) + 1) H
-  have hK : 0 < K := by
-    dsimp only [K]
-    positivity
+  have hK : 0 < K :=
+    lt_of_lt_of_le (add_pos (mul_pos (mul_pos (by norm_num only) hD) hJr) one_pos) (le_max_left _ _)
   obtain ⟨huU, hparam, hlinear⟩ := p2_floor_count_at hc₀ hJ hK U₀ hU₀ hu
   have hu10 : 10 ≤ u := le_trans hU₀ huU
   have hpow : (2 : ℝ) ^ u = ((2 ^ u : ℕ) : ℝ) := by norm_num only [Nat.cast_pow, Nat.cast_ofNat]
   have huR : (10 : ℝ) ≤ (u : ℝ) := by exact_mod_cast hu10
   have hzbig : (1024 : ℝ) ≤ (2 : ℝ) ^ u := by
-    have hnat : 2 ^ 10 ≤ 2 ^ u := Nat.pow_le_pow_right (by omega : 1 ≤ 2) hu10
+    have hnat : 2 ^ 10 ≤ 2 ^ u := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hu10
     exact_mod_cast hnat
   have hzu : (10240 : ℝ) ≤ (2 : ℝ) ^ u * (u : ℝ) := by nlinarith only [hzbig, huR]
   have hgap : 10 * D * (J : ℝ) * (2 : ℝ) ^ u * (u : ℝ) + 1 < K * (2 : ℝ) ^ u * (u : ℝ) / 2 := by
@@ -309,21 +310,21 @@ theorem powTwo_seed_log_margin_at {c₀ D H : ℝ} {J : ℕ} (hc₀ : 0 < c₀) 
     have hKzu : H ≤ K * (2 : ℝ) ^ u * (u : ℝ) := by
       calc
         H = H * 1 := by ring
-        _ ≤ K * ((2 : ℝ) ^ u * (u : ℝ)) := by
-          exact mul_le_mul hHK hzuone (by positivity) (by positivity)
+        _ ≤ K * ((2 : ℝ) ^ u * (u : ℝ)) := by exact mul_le_mul hHK hzuone zero_le_one hK.le
         _ = K * (2 : ℝ) ^ u * (u : ℝ) := by ring
     exact_mod_cast le_of_lt (lt_of_le_of_lt hKzu ht')
   let t : ℕ := Nat.floor (c₀ * (2 ^ u : ℝ) ^ 2 / (20 * (J : ℝ) * (u : ℝ) * Real.log 2)) + 1
   have hfloorHalf : (t : ℝ) / 2 - 1 < (Nat.floor ((t : ℝ) / 2) : ℝ) := by
     have hh := Nat.lt_floor_add_one ((t : ℝ) / 2)
-    linarith
+    exact sub_lt_iff_lt_add.mpr hh
   have hsmall : 10 * D * (J : ℝ) * (2 : ℝ) ^ u * (u : ℝ) + 1 < (t : ℝ) / 2 := by
     have hhalf := div_lt_div_of_pos_right ht' (by norm_num only : (0 : ℝ) < 2)
     dsimp only [t]
     nlinarith only [hgap, hhalf]
   have hltfloor : 10 * D * (J : ℝ) * (2 : ℝ) ^ u * (u : ℝ) < (Nat.floor ((t : ℝ) / 2) : ℝ) := by
     linarith only [hsmall, hfloorHalf]
-  have hlog := log_primorial_fifth_power_pow_two_le (u := u) (J := J) (by omega)
+  have hlog :=
+    log_primorial_fifth_power_pow_two_le (u := u) (J := J) (le_trans (by decide : 1 ≤ 10) hu10)
   refine ⟨huU, hparam, hthreshold, ?_⟩
   have hmul := mul_lt_mul_of_pos_right hltfloor hlog2
   have hlogscaled := mul_le_mul_of_nonneg_left hlog (le_of_lt hD)
@@ -528,9 +529,7 @@ theorem p2_q_six_absorbed_by_exp {c₀ q : ℝ} {J w n : ℕ} (hc₀ : 0 < c₀)
     simpa only [C] using hlog
   have hexp := Real.exp_lt_exp.mpr hloglt
   rw [Real.exp_log hprodpos, Real.exp_log (pow_pos (by norm_num only : (0 : ℝ) < 2) n)] at hexp
-  have hCeq : c₀ * C = 40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) := by
-    dsimp only [C]
-    field_simp
+  have hCeq : c₀ * C = 40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) := by exact mul_div_cancel₀ _ hc₀.ne'
   calc
     40 * (J : ℝ) * ((2 : ℝ) ^ w + 1) * q ^ 6 = c₀ * (C * q ^ 6) := by
       rw [← hCeq]
@@ -634,7 +633,8 @@ theorem p2_seed_q_six_loggap_at {c₀ : ℝ} {J w : ℕ} (hc₀ : 0 < c₀) (hJ 
     have habs0 := abs_nonneg (Real.log C)
     have hmul := mul_le_mul_of_nonneg_left hlogqlo habs0
     calc
-      |Real.log C| = (|Real.log C| * Real.log 2) / Real.log 2 := by field_simp
+      |Real.log C| = (|Real.log C| * Real.log 2) / Real.log 2 :=
+        (mul_div_cancel_right₀ _ hlog2.ne').symm
       _ ≤ (|Real.log C| * Real.log (q : ℝ)) / Real.log 2 :=
         div_le_div_of_nonneg_right hmul (le_of_lt hlog2)
       _ = |Real.log C| / Real.log 2 * Real.log (q : ℝ) := by ring
@@ -814,7 +814,7 @@ theorem pow_le_reliableProp15DivisorCutoff_fifth_power {q s : ℕ} (hq : 0 < q) 
     q ^ s ≤ reliableProp15DivisorCutoff (q ^ (5 * s)) := by
   have hqpow : 0 < q ^ s := Nat.pow_pos hq
   have hcut := le_reliableProp15DivisorCutoff_fifth_power (q ^ s) hqpow
-  have hexp : q ^ (5 * s) = (q ^ s) ^ 5 := by rw [show 5 * s = s * 5 by omega, Nat.pow_mul]
+  have hexp : q ^ (5 * s) = (q ^ s) ^ 5 := by rw [Nat.mul_comm 5 s, Nat.pow_mul]
   rw [hexp]
   exact hcut
 
@@ -841,7 +841,7 @@ theorem p2_full_divisor_coefficient_bound_of_boxed {B M c₀ x : ℝ} {q t J h :
     (hhalf : Nat.floor ((t : ℝ) / 2) ≤ h) : B < c₀ * (2 : ℝ) ^ h / (2 * Real.log x) := by
   have hlogx : 0 < Real.log x := Real.log_pos hx
   have hpow : (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2)) ≤ 2 ^ h := by
-    exact_mod_cast (Nat.pow_le_pow_right (by omega : 1 ≤ 2) hhalf)
+    exact_mod_cast (Nat.pow_le_pow_right (by decide : 1 ≤ 2) hhalf)
   apply (lt_div_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 2) hlogx)).2
   calc
     B * (2 * Real.log x) = (2 * Real.log x) * B := by ring
@@ -868,7 +868,7 @@ Role: supplies the `hlower` field for the new full-divisor auxiliary-data
 construction once the seed estimates are available.
 -/
 theorem p2_full_divisor_hlower_of_boxed {W : Finset ℕ} {L q X t J : ℕ} {c₀ : ℝ} (hc₀ : 0 < c₀)
-    (hq : 2 ≤ q) (hx : 2 ≤ X ^ 5) (hL : 0 < L) (hSquarefree : Squarefree L) (hLbound : L ≤ X ^ 2)
+    (hx : 2 ≤ X ^ 5) (hL : 0 < L) (hSquarefree : Squarefree L) (hLbound : L ≤ X ^ 2)
     (hfloor :
       (Nat.floor ((ArithmeticFunction.carmichael L : ℝ) * Real.log (L : ℝ)) : ℝ) ≤
         (q : ℝ) ^ 2 * (t : ℝ) * Real.log (q : ℝ))
@@ -893,14 +893,12 @@ theorem p2_full_divisor_hlower_of_boxed {W : Finset ℕ} {L q X t J : ℕ} {c₀
         (show (q : ℝ) ≤ (q : ℝ) from le_rfl)
   have hXpos : 0 < X := by
     by_contra hX
-    have hXzero : X = 0 := Nat.eq_zero_of_not_pos hX
-    subst X
-    norm_num at hx
-  have hxNat : 1 < X ^ 5 := by omega
+    rw [Nat.eq_zero_of_not_pos hX, zero_pow (by decide : 5 ≠ 0)] at hx
+    exact Nat.not_succ_le_zero _ hx
+  have hxNat : 1 < X ^ 5 := hx
   have hxReal : (1 : ℝ) < ((X ^ 5 : ℕ) : ℝ) := by exact_mod_cast hxNat
   have hnumeric :=
-    p2_full_divisor_coefficient_bound_of_boxed hc₀ hxReal
-      (by positivity : 0 ≤ (2 : ℝ) ^ W.card * (q : ℝ) ^ 2 * (t : ℝ) * Real.log (q : ℝ) + (q : ℝ))
+    p2_full_divisor_coefficient_bound_of_boxed hc₀ hxReal ((Nat.cast_nonneg _).trans hBmajorant)
       hBmajorant hscale hbox hhalf
   have hLne : L ≠ 0 := Nat.ne_of_gt hL
   have hfull :=
@@ -973,13 +971,14 @@ theorem full_divisor_scale_log_bound {q L X t J : ℕ} (hq : 2 ≤ q) (hL : 0 < 
   have hbase : 4 * q * L ≤ q ^ (t + 3) := by
     have hinner : q * L ≤ q * q ^ t := Nat.mul_le_mul_left q hLbound
     have hprod := Nat.mul_le_mul hfour hinner
-    have hexp : t + 3 = 2 + 1 + t := by omega
+    have hexp : t + 3 = 2 + 1 + t := by ring
     rw [hexp, pow_add, pow_add]
     norm_num only [pow_one]
     calc
       4 * q * L ≤ q ^ 2 * (q * q ^ t) := by simpa only [Nat.mul_assoc] using hprod
       _ = q ^ 2 * q * q ^ t := by rw [Nat.mul_assoc]
-  have hbasePos : 0 < 4 * q * L := Nat.mul_pos (Nat.mul_pos (by norm_num only) (by omega)) hL
+  have hbasePos : 0 < 4 * q * L :=
+    Nat.mul_pos (Nat.mul_pos (by norm_num only) (Nat.zero_lt_two.trans_le hq)) hL
   have hlogbase : Real.log ((4 * q * L : ℕ) : ℝ) ≤ ((t + 3 : ℕ) : ℝ) * Real.log (q : ℝ) := by
     calc
       Real.log ((4 * q * L : ℕ) : ℝ) ≤ Real.log ((q ^ (t + 3) : ℕ) : ℝ) := by
@@ -991,7 +990,7 @@ theorem full_divisor_scale_log_bound {q L X t J : ℕ} (hq : 2 ≤ q) (hL : 0 < 
     calc
       ((4 * q * L) ^ J) ^ 5 = (4 * q * L) ^ (J * 5) := by rw [Nat.pow_mul]
       _ = (4 * q * L) ^ (5 * J) := by
-        congr 1; omega
+        congr 1; ring
   have hlogx : Real.log ((X ^ 5 : ℕ) : ℝ) = (5 * (J : ℝ)) * Real.log ((4 * q * L : ℕ) : ℝ) := by
     rw [hxpow, Nat.cast_pow, Real.log_pow, Nat.cast_mul, Nat.cast_ofNat]
   rw [hlogx]
@@ -1008,88 +1007,17 @@ theorem full_divisor_scale_log_bound {q L X t J : ℕ} (hq : 2 ≤ q) (hL : 0 < 
       norm_num only [Nat.cast_add, Nat.cast_ofNat]
       ring
 
-/--
-Inputs: a finite base set, a squarefree tail modulus `L`, seed parameters
-`q,t`, and the tail estimates from the first-stage construction, including
-the exact seed size and the surviving tail cardinality.
-
-Claim: these data construct `AGPProgressionAuxiliaryData` using the full
-restricted-divisor set at the scale `X = (4 * q * L) ^ J`.
-
-Proof: obtain `L ≤ X ^ 2` and the range bound for prime factors from
-`fullDivisorScale_arithmetic_bounds`; derive the tail factor-count bound,
-floor and logarithmic majorants, then apply
-`p2_full_divisor_hlower_of_boxed`.
-
-Role: this is the separate full-divisor auxiliary-data constructor for the
-large-scale AGP route.
--/
-noncomputable def progressionAuxiliaryData_of_full_divisor_seed {W S : Finset ℕ}
-    {C x₀ L q X t J : ℕ} {c₀ : ℝ} (hc₀ : 0 < c₀) (hq : 2 ≤ q) (hL : 2 < L) (ht : 0 < t) (hJ : 0 < J)
-    (hX : X = (4 * q * L) ^ J) (hLargeEnough : x₀ ≤ X ^ 5)
-    (hProp15Input : ReliableProp15ModFourInput L (X ^ 5))
-    (hReciprocal1024 : (∑ r ∈ L.primeFactors, (r : ℝ)⁻¹) ≤ (1 / 1024 : ℝ))
-    (hCq : max C (W.sup id) ≤ q) (hfactor : ∀ r, r ∣ L → Nat.Prime r → r ≤ q)
-    (hlambda : 3 ≤ ArithmeticFunction.carmichael L) (hScard : S.card = t)
-    (hLprimeFactors : L.primeFactors = S.filter (fun p => C * S.card < p))
-    (hTailCard : S.card ≤ 2 * (S.filter (fun p => C * S.card < p)).card) (hLbound : L ≤ q ^ t)
-    (hLambdaBound : ArithmeticFunction.carmichael L ≤ q ^ 2)
-    (hbox :
-      10 * (J : ℝ) * ((t : ℝ) + 3) * Real.log (q : ℝ) *
-          ((2 : ℝ) ^ W.card * (q : ℝ) ^ 2 * (t : ℝ) * Real.log (q : ℝ) + (q : ℝ)) <
-        c₀ * (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2))) :
-    AGPProgressionAuxiliaryData W C c₀ x₀ := by
-  have hLpos : 0 < L := lt_trans (by norm_num only : 0 < 2) hL
-  have hXbounds := fullDivisorScale_arithmetic_bounds q L J (by omega : 0 < q) hLpos hJ
-  have hXpos : 0 < X := by
-    rw [hX]; positivity
-  have hx : 2 ≤ X ^ 5 := by
-    calc
-      2 ≤ q := hq
-      _ ≤ X := by
-        rw [hX]; exact hXbounds.1
-      _ ≤ X ^ 5 := Nat.le_self_pow (by norm_num only : 5 ≠ 0) X
-  have hfloor := p2_full_divisor_floor_term_bound hq (by omega : 1 < L) ht hLbound hLambdaBound
-  have hscale := full_divisor_scale_log_bound hq hLpos hLbound hX
-  have hhalf := seed_tail_prime_factor_floor_half hScard hLprimeFactors hTailCard
-  have hlower :=
-    p2_full_divisor_hlower_of_boxed hc₀ hq hx hLpos hProp15Input.1
-      (by simpa only [hX] using hXbounds.2.1) hfloor hscale hbox hhalf
-  exact
-    { L := L
-      q := q
-      x := X ^ 5
-      hL := hL
-      hLargeEnough := hLargeEnough
-      hProp15Input := hProp15Input
-      hReciprocal := hReciprocal1024
-      hCq := hCq
-      hfactor := hfactor
-      hlambda := hlambda
-      hlower := hlower }
-
-/--
-Inputs: a finite base set, a squarefree tail modulus, a prime-factor cutoff `R`,
-and the P2 scale and count bounds.
-
-Claim: these data construct `AGPProgressionAuxiliaryData W C c₀ x₀`, while the
-tail modulus is formed using the independent threshold `R * S.card`.
-
-Proof: use the same full-divisor scale estimates as
-`progressionAuxiliaryData_of_full_divisor_seed`; only the tail cardinality
-estimate depends on `R`.
-
-Role: decouples the finite-base bound in the output interface from the fixed
-cutoff used to make the reciprocal prime-factor sum small.
--/
-noncomputable def auxiliaryData_of_full_divisor_seed_with_cutoff {W S : Finset ℕ}
+/-- Given the full divisor scale, a reciprocal bound with denominator `R`, and
+at least `⌊t/2⌋` prime factors of `L`, construct the second progression input.
+The boxed estimate controls the logarithmic term and the factor count supplies
+the divisor lower bound, independently of how the primes were selected. -/
+noncomputable def auxiliaryData_of_full_divisor_seed_with_cutoff {W : Finset ℕ}
     {C R x₀ L q X t J : ℕ} {c₀ : ℝ} (hc₀ : 0 < c₀) (hq : 2 ≤ q) (hL : 2 < L) (ht : 0 < t)
     (hJ : 0 < J) (hX : X = (4 * q * L) ^ J) (hLargeEnough : x₀ ≤ X ^ 5)
     (hProp15Input : ReliableProp15ModFourInput L (X ^ 5))
     (hReciprocal : (∑ r ∈ L.primeFactors, (r : ℝ)⁻¹) ≤ (1 / (R : ℝ))) (hCq : max C (W.sup id) ≤ q)
     (hfactor : ∀ r, r ∣ L → Nat.Prime r → r ≤ q) (hlambda : 3 ≤ ArithmeticFunction.carmichael L)
-    (hScard : S.card = t) (hLprimeFactors : L.primeFactors = S.filter (fun p => R * S.card < p))
-    (hTailCard : S.card ≤ 2 * (S.filter (fun p => R * S.card < p)).card) (hLbound : L ≤ q ^ t)
+    (hhalf : Nat.floor ((t : ℝ) / 2) ≤ L.primeFactors.card) (hLbound : L ≤ q ^ t)
     (hLambdaBound : ArithmeticFunction.carmichael L ≤ q ^ 2)
     (hbox :
       10 * (J : ℝ) * ((t : ℝ) + 3) * Real.log (q : ℝ) *
@@ -1097,20 +1025,18 @@ noncomputable def auxiliaryData_of_full_divisor_seed_with_cutoff {W S : Finset �
         c₀ * (2 : ℝ) ^ (Nat.floor ((t : ℝ) / 2))) :
     AGPProgressionAuxiliaryData W C c₀ x₀ R := by
   have hLpos : 0 < L := lt_trans (by norm_num only : 0 < 2) hL
-  have hXbounds := fullDivisorScale_arithmetic_bounds q L J (by omega : 0 < q) hLpos hJ
-  have hXpos : 0 < X := by
-    rw [hX]; positivity
+  have hXbounds := fullDivisorScale_arithmetic_bounds q L J (Nat.zero_lt_two.trans_le hq) hLpos hJ
   have hx : 2 ≤ X ^ 5 := by
     calc
       2 ≤ q := hq
       _ ≤ X := by
         rw [hX]; exact hXbounds.1
       _ ≤ X ^ 5 := Nat.le_self_pow (by norm_num only : 5 ≠ 0) X
-  have hfloor := p2_full_divisor_floor_term_bound hq (by omega : 1 < L) ht hLbound hLambdaBound
+  have hfloor :=
+    p2_full_divisor_floor_term_bound hq (lt_trans (by decide : 1 < 2) hL) ht hLbound hLambdaBound
   have hscale := full_divisor_scale_log_bound hq hLpos hLbound hX
-  have hhalf := seed_tail_prime_factor_floor_half hScard hLprimeFactors hTailCard
   have hlower :=
-    p2_full_divisor_hlower_of_boxed hc₀ hq hx hLpos hProp15Input.1
+    p2_full_divisor_hlower_of_boxed hc₀ hx hLpos hProp15Input.1
       (by simpa only [hX] using hXbounds.2.1) hfloor hscale hbox hhalf
   exact
     { L := L
@@ -1149,13 +1075,8 @@ noncomputable def auxiliaryData_of_fifth_power_factors {W : Finset ℕ} {C x₀ 
           ℝ) <
         reliableProp15Coefficient c₀ 4 (q ^ (5 * s)) * ((T : ℝ) / (4 * (s : ℝ))) ^ s) :
     AGPProgressionAuxiliaryData W C c₀ x₀ := by
-  let x : ℕ := q ^ (5 * s)
-  have hx : 2 ≤ x := by
-    dsimp [x]
-    exact le_trans hq (Nat.le_self_pow (by omega) q)
-  have hcut : q ^ s ≤ reliableProp15DivisorCutoff x := by
-    dsimp [x]
-    exact pow_le_reliableProp15DivisorCutoff_fifth_power (by omega)
+  have hx : 2 ≤ q ^ (5 * s) := hq.trans (Nat.le_self_pow (Nat.mul_pos (by decide : 0 < 5) hs).ne' q)
+  have hcut := pow_le_reliableProp15DivisorCutoff_fifth_power (s := s) (Nat.zero_lt_two.trans_le hq)
   exact
     auxiliaryData_of_seed_factor_count_lower_bound hc₀ hx hL hLargeEnough hProp15Input
       hReciprocal1024 hCq hfactor hlambda hcut hFactorCount hs hscale hlower
@@ -1206,20 +1127,47 @@ theorem p2_factor_lower_of_fifth_power_cutoff {c₀ : ℝ} {q s T : ℕ} {b : �
 bounded by `2^(10*z*m)`. This estimates the main size factor in the P2 comparison. -/
 private theorem fifth_power_seed_size {m z N : ℕ} (hz : z = 2 ^ m) (hzge10 : 10 ≤ z)
     (hNupper : N ≤ z ^ (z + 1)) : N ^ 5 ≤ 2 ^ (10 * z * m) := by
-  have hNfive : N ^ 5 ≤ z ^ (10 * z) := by
-    have hexp : 5 * (z + 1) ≤ 10 * z := by omega
-    calc
-      N ^ 5 ≤ (z ^ (z + 1)) ^ 5 := Nat.pow_le_pow_left hNupper 5
-      _ = z ^ (5 * (z + 1)) := by rw [show 5 * (z + 1) = (z + 1) * 5 by omega, ← pow_mul]
-      _ ≤ z ^ (10 * z) := Nat.pow_le_pow_right (by omega) hexp
+  have hzpos := lt_of_lt_of_le (by decide : 0 < 10) hzge10
   calc
-    N ^ 5 ≤ z ^ (10 * z) := hNfive
-    _ = (z ^ 10) ^ z := by rw [pow_mul]
-    _ = ((2 ^ m) ^ 10) ^ (2 ^ m) := by rw [hz]
-    _ = (2 ^ (m * 10)) ^ (2 ^ m) := (pow_mul 2 m 10).symm ▸ rfl
-    _ = 2 ^ ((m * 10) * (2 ^ m)) := (pow_mul 2 (m * 10) (2 ^ m)).symm
-    _ = 2 ^ (10 * z * m) := by
-      rw [hz]; congr 1; ring
+    N ^ 5 ≤ (z ^ (z + 1)) ^ 5 := Nat.pow_le_pow_left hNupper 5
+    _ ≤ z ^ (10 * z) := by
+      rw [← pow_mul]
+      exact Nat.pow_le_pow_right hzpos (by linarith only [hzge10])
+    _ = 2 ^ (10 * z * m) := by rw [Nat.mul_comm (10 * z), pow_mul 2 m, ← hz]
+
+/-- Bound the cost of the second progression by a single power of the seed scale.
+For `A ≥ 10`, the numerator costs at most `A^42`, the denominator at most `A^12`,
+and clearing the coefficient costs one more factor of `A`. Thus `A^64` suffices. -/
+private theorem seed_cost_lt {A b x t s z : ℝ} (ha : 10 ≤ A) (hb : b ≤ A) (hx : x ≤ A ^ 10)
+    (ht : t ≤ A ^ 10) (hs : s ≤ A) (hz : z ≤ A) (hx1 : 1 < x) (ht0 : 0 ≤ t) (hs0 : 0 < s)
+    (hz0 : 0 < z) : (b * x ^ 2 * t * Real.log x + x) * (10 * s * Real.log x) * z < A ^ 64 := by
+  have ha1 : 1 < A := lt_of_lt_of_le (by norm_num only) ha
+  have ha0 := zero_lt_one.trans ha1
+  have hl := Real.log_pos hx1
+  have hl' := (Real.log_le_self (zero_lt_one.trans hx1).le).trans hx
+  have hsq := pow_le_pow_left₀ (zero_lt_one.trans hx1).le hx 2
+  have hbt :=
+    mul_le_mul (mul_le_mul hb hsq (sq_nonneg _) ha0.le) ht ht0 (mul_nonneg ha0.le (sq_nonneg _))
+  have hn : b * x ^ 2 * t * Real.log x + x ≤ A ^ 42 := by
+    calc
+      _ ≤ A * (A ^ 10) ^ 2 * A ^ 10 * A ^ 10 + A ^ 10 :=
+        add_le_add
+          (mul_le_mul hbt hl' hl.le
+            (mul_nonneg (mul_nonneg ha0.le (sq_nonneg _)) (pow_nonneg ha0.le _)))
+          hx
+      _ = A ^ 41 + A ^ 10 := by ring
+      _ ≤ A ^ 41 + A ^ 41 := add_le_add_right (pow_le_pow_right₀ ha1.le (by decide : 10 ≤ 41)) _
+      _ ≤ A ^ 42 := by
+        rw [← two_mul, pow_succ A 41, mul_comm _ A]
+        exact mul_le_mul_of_nonneg_right (le_trans (by norm_num only) ha) (pow_nonneg ha0.le _)
+  have hd := mul_le_mul (mul_le_mul ha hs hs0.le ha0.le) hl' hl.le (mul_self_nonneg A)
+  have hd0 := mul_pos (mul_pos (by norm_num only : (0 : ℝ) < 10) hs0) hl
+  calc
+    _ ≤ A ^ 42 * (A * A * A ^ 10) * A :=
+      mul_le_mul (mul_le_mul hn hd hd0.le (pow_nonneg ha0.le _)) hz hz0.le
+        (mul_nonneg (pow_nonneg ha0.le _) (mul_nonneg (mul_self_nonneg A) (pow_nonneg ha0.le _)))
+    _ = A ^ 55 := by ring
+    _ < A ^ 64 := pow_lt_pow_right₀ ha1 (by decide : 55 < 64)
 
 /--
 Inputs: a seed scale `z = 2 ^ m`, bounds on the primorial size and seed count,
@@ -1244,191 +1192,46 @@ theorem p2_fixed_factor_seed_scale_comparison {m z T N w : ℕ} {c₀ : ℝ} (hm
   have hzge10 : 10 ≤ z := by
     rw [hz]
     exact Nat.le_trans hm (Nat.le_trans (Nat.le_self_pow (by norm_num only : 3 ≠ 0) m) hcube)
-  have hNfiveTwo := fifth_power_seed_size hz hzge10 hNupper
-  have hzpos : 0 < z := by omega
-  have hNge2 : 2 ≤ N := by
-    calc
-      2 ≤ z := by omega
-      _ ≤ z ^ 3 := Nat.le_self_pow (by norm_num only : 3 ≠ 0) z
-      _ ≤ N := hNlower
-  have hNleNfive : N ≤ N ^ 5 := Nat.le_self_pow (by norm_num only : 5 ≠ 0) N
-  have hxge2 : 2 ≤ N ^ 5 := le_trans hNge2 hNleNfive
-  have hlogxpos : 0 < Real.log ((N ^ 5 : ℕ) : ℝ) :=
-    Real.log_pos (by exact_mod_cast (show 1 < N ^ 5 by omega))
-  let s : ℕ := z * m
-  have hspos : 0 < s := by
-    dsimp [s]
-    exact Nat.mul_pos hzpos (Nat.lt_of_lt_of_le (by omega) hm)
-  have hmleS : m ≤ s := by
-    dsimp [s]
-    have hmul := Nat.mul_le_mul_left m (show 1 ≤ z by omega)
-    calc
-      m = m * 1 := by rw [Nat.mul_one]
-      _ ≤ m * z := hmul
-      _ = z * m := Nat.mul_comm m z
-  have hNexp : N ^ 5 ≤ 2 ^ (10 * s) := by simpa only [s, Nat.mul_assoc] using hNfiveTwo
-  have hTexp : T + 1 ≤ 2 ^ (3 * s) := by
-    calc
-      T + 1 ≤ z ^ 3 := hTupper
-      _ = 2 ^ (m * 3) := by
-        rw [hz]; exact (pow_mul 2 m 3).symm
-      _ ≤ 2 ^ (3 * s) := by
-        apply Nat.pow_le_pow_right (by norm_num only : 0 < 2)
-        have hmul := Nat.mul_le_mul_left 3 hmleS
-        simpa only [s, Nat.mul_comm m 3] using hmul
-  have hlogxleX : Real.log ((N ^ 5 : ℕ) : ℝ) ≤ (N ^ 5 : ℕ) :=
-    Real.log_le_self (by exact_mod_cast Nat.zero_le (N ^ 5))
-  have hsge10 : 10 ≤ s := by
-    dsimp [s]
-    exact Nat.le_trans (by norm_num only : 10 ≤ 10 * 10) (Nat.mul_le_mul hzge10 hm)
-  have hslePow : s ≤ 2 ^ s := Nat.le_of_lt (Nat.lt_two_pow_self (n := s))
-  have h10lePow : 10 ≤ 2 ^ s := by
-    calc
-      10 ≤ 2 ^ 4 := by norm_num only
-      _ ≤ 2 ^ s := Nat.pow_le_pow_right (by norm_num only : 0 < 2) (by omega)
-  have h10sPow : 10 * s ≤ 2 ^ (2 * s) := by
-    calc
-      10 * s ≤ 2 ^ s * s := Nat.mul_le_mul_right s h10lePow
-      _ ≤ 2 ^ s * 2 ^ s := Nat.mul_le_mul_left (2 ^ s) hslePow
-      _ = 2 ^ (s + s) := by rw [← pow_add]
-      _ = 2 ^ (2 * s) := by
-        congr 1; omega
-  have hwS : w ≤ s := by simpa only [s] using hw
-  have hWexp : (2 ^ w : ℝ) ≤ 2 ^ s := by
-    exact_mod_cast (Nat.pow_le_pow_right (by norm_num only : 0 < 2) hwS)
-  have hNexpR : (N ^ 5 : ℝ) ≤ 2 ^ (10 * s) := by exact_mod_cast hNexp
-  have hNexpSq : (N ^ 5 : ℝ) ^ 2 ≤ 2 ^ (20 * s) := by
-    have hmul := mul_le_mul hNexpR hNexpR (by positivity) (by positivity)
-    calc
-      (N ^ 5 : ℝ) ^ 2 ≤ 2 ^ (10 * s) * 2 ^ (10 * s) := by simpa only [pow_two] using hmul
-      _ = 2 ^ (20 * s) := by rw [show 20 * s = 10 * s + 10 * s by omega, ← pow_add]
-  have hTexpR : ((T + 1 : ℕ) : ℝ) ≤ 2 ^ (3 * s) := by
-    have hcast : ((T + 1 : ℕ) : ℝ) ≤ (2 ^ (3 * s) : ℕ) := Nat.cast_le.mpr hTexp
-    simpa only [Nat.cast_pow, Nat.cast_ofNat] using hcast
-  have hNexpCast : ((N ^ 5 : ℕ) : ℝ) ≤ 2 ^ (10 * s) := by simpa only [Nat.cast_pow] using hNexpR
-  have hlogxexp : Real.log ((N ^ 5 : ℕ) : ℝ) ≤ 2 ^ (10 * s) := le_trans hlogxleX hNexpCast
-  have h10sPowR : 10 * (s : ℝ) ≤ 2 ^ (2 * s) := by exact_mod_cast h10sPow
-  have hdenUpper : 10 * (s : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ) ≤ 2 ^ (12 * s) := by
-    calc
-      10 * (s : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ) ≤ 10 * (s : ℝ) * 2 ^ (10 * s) :=
-        mul_le_mul_of_nonneg_left hlogxexp (by positivity)
-      _ ≤ 2 ^ (2 * s) * 2 ^ (10 * s) := mul_le_mul_of_nonneg_right h10sPowR (by positivity)
-      _ = 2 ^ (12 * s) := by rw [show 12 * s = 2 * s + 10 * s by omega, ← pow_add]
-  have hzlePowS : z ≤ 2 ^ s := by
-    rw [hz]
-    exact Nat.pow_le_pow_right (by norm_num only : 0 < 2) hmleS
-  have hc₀overZ : 1 / (z : ℝ) ≤ c₀ := by
-    apply (div_le_iff₀ (by exact_mod_cast hzpos)).2
-    simpa only [one_mul] using hcscale
-  have hdenPos : 0 < 10 * ((z * m : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ) := by
-    exact mul_pos (mul_pos (by norm_num only : (0 : ℝ) < 10) (by exact_mod_cast hspos)) hlogxpos
-  have hdenUpper' : 10 * ((z * m : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ) ≤ 2 ^ (12 * s) := by
-    simpa only [s] using hdenUpper
-  have hdenTimesZ : (10 * ((z * m : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ)) * z ≤ 2 ^ (13 * s) := by
-    calc
-      (10 * ((z * m : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ)) * z ≤ 2 ^ (12 * s) * z :=
-        mul_le_mul_of_nonneg_right hdenUpper' (by positivity)
-      _ ≤ 2 ^ (12 * s) * 2 ^ s :=
-        mul_le_mul_of_nonneg_left (by exact_mod_cast hzlePowS) (by positivity)
-      _ = 2 ^ (13 * s) := by rw [show 13 * s = 12 * s + s by omega, ← pow_add]
-  have hdenScaled : 2 ^ (13 * s) ≤ (c₀ * 2 ^ (13 * s)) * z := by
-    calc
-      2 ^ (13 * s) = 1 * 2 ^ (13 * s) := by ring
-      _ ≤ (c₀ * z) * 2 ^ (13 * s) := mul_le_mul_of_nonneg_right hcscale (by positivity)
-      _ = (c₀ * 2 ^ (13 * s)) * z := by ring
-  have hdenCross : 10 * ((z * m : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ) ≤ c₀ * 2 ^ (13 * s) := by
-    apply (le_of_mul_le_mul_right (le_trans hdenTimesZ hdenScaled))
-    exact_mod_cast hzpos
-  have hcoefficient :
-    1 / (2 ^ (13 * s) : ℝ) ≤ c₀ / (10 * ((z * m : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ)) := by
-    apply (div_le_div_iff₀ (by positivity) hdenPos).2
-    simpa only [one_mul] using hdenCross
-  have hratioS : 2 ^ 64 ≤ (T : ℝ) / (4 * (s : ℝ)) := by simpa only [s] using hratio
-  have hbasePow : (2 : ℝ) ^ (64 * s) ≤ ((T : ℝ) / (4 * (s : ℝ))) ^ s := by
-    calc
-      (2 : ℝ) ^ (64 * s) = ((2 : ℝ) ^ 64) ^ s := pow_mul (2 : ℝ) 64 s
-      _ ≤ ((T : ℝ) / (4 * (s : ℝ))) ^ s := pow_le_pow_left₀ (by positivity) hratioS s
-  have hreciprocalPower' : (2 : ℝ) ^ (50 * s) ≤ 2 ^ (64 * s) / 2 ^ (13 * s) := by
-    apply (le_div_iff₀ (by positivity)).2
-    calc
-      (2 : ℝ) ^ (50 * s) * 2 ^ (13 * s) = 2 ^ (63 * s) := by
-        rw [← pow_add, show 50 * s + 13 * s = 63 * s by omega]
-      _ ≤ 2 ^ (64 * s) := by
-        exact_mod_cast (Nat.pow_le_pow_right (by norm_num only : 0 < 2) (by omega))
-  have hreciprocalPower : (2 : ℝ) ^ (50 * s) ≤ 1 / (2 ^ (13 * s) : ℝ) * 2 ^ (64 * s) := by
-    calc
-      (2 : ℝ) ^ (50 * s) ≤ 2 ^ (64 * s) / 2 ^ (13 * s) := hreciprocalPower'
-      _ = 1 / (2 ^ (13 * s) : ℝ) * 2 ^ (64 * s) := by
-        rw [div_eq_mul_inv, one_div]; ring
-  have hc₀pos : 0 < c₀ := lt_of_lt_of_le (by positivity) hc₀overZ
-  have hcoefficientPos : 0 < c₀ / (10 * ((z * m : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ)) :=
-    div_pos hc₀pos hdenPos
-  have hlargeFactor :
-    (2 : ℝ) ^ (50 * s) ≤
-      c₀ / (10 * ((z * m : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ)) *
-        ((T : ℝ) / (4 * ((z * m : ℕ) : ℝ))) ^ (z * m) := by
-    have hproduct := mul_le_mul_of_nonneg_left hbasePow (le_of_lt hcoefficientPos)
-    have hproduct' :=
-      mul_le_mul_of_nonneg_right hcoefficient (by positivity : 0 ≤ (2 : ℝ) ^ (64 * s))
-    calc
-      (2 : ℝ) ^ (50 * s) ≤ 1 / (2 ^ (13 * s) : ℝ) * 2 ^ (64 * s) := hreciprocalPower
-      _ ≤ c₀ / (10 * ((z * m : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ)) * 2 ^ (64 * s) := hproduct'
-      _ ≤
-          c₀ / (10 * ((z * m : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ)) *
-            ((T : ℝ) / (4 * ((z * m : ℕ) : ℝ))) ^ (z * m) :=
-        by exact hproduct
-  have hpow34 :
-    (2 : ℝ) ^ w * (N ^ 5 : ℝ) ^ 2 * ((T + 1 : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ) ≤
-      (2 : ℝ) ^ (34 * s) := by
-    have hAB := mul_le_mul hWexp hNexpSq (by positivity) (by positivity)
-    have hABC := mul_le_mul hAB hTexpR (by positivity) (by positivity)
-    have hABCD := mul_le_mul hABC hlogxexp (by positivity) (by positivity)
-    calc
-      (2 : ℝ) ^ w * (N ^ 5 : ℝ) ^ 2 * ((T + 1 : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ) ≤
-          (2 : ℝ) ^ s * 2 ^ (20 * s) * 2 ^ (3 * s) * 2 ^ (10 * s) :=
-        hABCD
-      _ = 2 ^ (34 * s) := by
-        calc
-          (2 : ℝ) ^ s * 2 ^ (20 * s) * 2 ^ (3 * s) * 2 ^ (10 * s) =
-              2 ^ (s + 20 * s + 3 * s + 10 * s) :=
-            by rw [← pow_add, ← pow_add, ← pow_add]
-          _ = 2 ^ (34 * s) := by
-            congr 1; omega
-  have hNexp34 : (N ^ 5 : ℕ) ≤ 2 ^ (34 * s) := by
-    have hpow : 2 ^ (10 * s) ≤ 2 ^ (34 * s) :=
-      Nat.pow_le_pow_right (by norm_num only : 0 < 2) (by omega)
-    exact le_trans hNexp (by exact hpow)
-  have hNexp34R : ((N ^ 5 : ℕ) : ℝ) ≤ 2 ^ (34 * s) := by exact_mod_cast hNexp34
-  have hsumUpper :
-    (2 : ℝ) ^ w * (N ^ 5 : ℕ) ^ 2 * ((T + 1 : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ) + (N ^ 5 : ℕ) ≤
-      (2 : ℝ) ^ (35 * s) := by
-    have hsum := add_le_add hpow34 hNexp34R
-    have hsum' :
-      (2 : ℝ) ^ w * (N ^ 5 : ℕ) ^ 2 * ((T + 1 : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ) + (N ^ 5 : ℕ) ≤
-        2 ^ (34 * s) + 2 ^ (34 * s) := by
-      simpa only [Nat.cast_pow] using hsum
-    have hdouble : (2 : ℝ) ^ (34 * s) + 2 ^ (34 * s) ≤ (2 : ℝ) ^ (35 * s) := by
-      calc
-        (2 : ℝ) ^ (34 * s) + 2 ^ (34 * s) = 2 ^ (34 * s + 1) := by
-          calc
-            (2 : ℝ) ^ (34 * s) + 2 ^ (34 * s) = (2 : ℝ) ^ (34 * s) * (2 : ℝ) := by ring
-            _ = 2 ^ (34 * s + 1) := by rw [pow_succ]
-        _ ≤ 2 ^ (35 * s) := by
-          exact_mod_cast (Nat.pow_le_pow_right (by norm_num only : 0 < 2) (by omega))
-    exact le_trans hsum' hdouble
-  have hstrictPower : (2 : ℝ) ^ (35 * s) < (2 : ℝ) ^ (50 * s) := by
-    exact_mod_cast (Nat.pow_lt_pow_right (by norm_num only : 1 < 2) (by omega))
+  let s := z * m
+  let A : ℝ := 2 ^ s
+  let x : ℝ := ((N ^ 5 : ℕ) : ℝ)
+  have hms : m ≤ s := Nat.le_mul_of_pos_left m (Nat.two_pow_pos m |>.trans_eq hz.symm)
+  have hs0 : 0 < s := lt_of_lt_of_le (by decide : 0 < 10) (hm.trans hms)
+  have hs : (s : ℝ) ≤ A := by
+    unfold A
+    exact_mod_cast (Nat.lt_two_pow_self (n := s)).le
+  have ha : 10 ≤ A := le_trans (by exact_mod_cast hm.trans hms : (10 : ℝ) ≤ s) hs
+  have hzA : (z : ℝ) ≤ A := by
+    unfold A
+    exact_mod_cast hz.le.trans (Nat.pow_le_pow_right (by decide : 0 < 2) hms)
+  have hwA : (2 : ℝ) ^ w ≤ A := pow_le_pow_right₀ (by norm_num only : (1 : ℝ) ≤ 2) hw
+  have hx : x ≤ A ^ 10 := by
+    unfold A x
+    rw [← pow_mul, Nat.mul_comm s, show 10 * s = 10 * z * m by rw [mul_assoc]]
+    exact_mod_cast fifth_power_seed_size hz hzge10 hNupper
+  have hN : z ≤ N := (Nat.le_self_pow (by decide : 3 ≠ 0) z).trans hNlower
+  have h5 := Nat.le_self_pow (by decide : 5 ≠ 0) N
+  have hx1 : 1 < x := by
+    unfold x
+    exact_mod_cast lt_of_lt_of_le (by decide : 1 < 10) ((hzge10.trans hN).trans h5)
+  have ht : ((T + 1 : ℕ) : ℝ) ≤ x := by
+    unfold x
+    exact_mod_cast (hTupper.trans hNlower).trans h5
+  have hsR : (0 : ℝ) < s := Nat.cast_pos.mpr hs0
+  have hzR : (0 : ℝ) < z := Nat.cast_pos.mpr ((by decide : 0 < 10).trans_le hzge10)
+  have hd := mul_pos (mul_pos (by norm_num only : (0 : ℝ) < 10) hsR) (Real.log_pos hx1)
+  rw [div_mul_eq_mul_div, lt_div_iff₀ hd]
+  apply (mul_lt_mul_iff_left₀ hzR).mp
+  let r := (T : ℝ) / (4 * (s : ℝ))
   calc
-    (2 ^ w : ℝ) * (N ^ 5 : ℕ) ^ 2 * ((T + 1 : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ) + (N ^ 5 : ℕ) ≤
-        (2 : ℝ) ^ (35 * s) :=
-      hsumUpper
-    _ < (2 : ℝ) ^ (50 * s) := hstrictPower
-    _ ≤
-        c₀ / (10 * ((z * m : ℕ) : ℝ) * Real.log ((N ^ 5 : ℕ) : ℝ)) *
-          ((T : ℝ) / (4 * ((z * m : ℕ) : ℝ))) ^ (z * m) :=
-      hlargeFactor
+    _ < A ^ 64 := seed_cost_lt ha hwA hx (ht.trans hx) hs hzA hx1 (Nat.cast_nonneg _) hsR hzR
+    _ = ((2 : ℝ) ^ 64) ^ s := by rw [← pow_mul, Nat.mul_comm, pow_mul]
+    _ ≤ r ^ s := pow_le_pow_left₀ (pow_nonneg two_pos.le _) hratio s
+    _ ≤ c₀ * z * r ^ s :=
+      le_mul_of_one_le_left (pow_nonneg ((pow_nonneg two_pos.le _).trans hratio) _) hcscale
+    _ = c₀ * r ^ s * z := by ring
 
-/-
+/--
 Inputs: a positive scale `c₀`, an integer `m ≥ 1`, and `m^3 ≤ z`.
 
 Claim: the explicit lower seed scale `c₀ z / (160 m^2 log 2)` is at least

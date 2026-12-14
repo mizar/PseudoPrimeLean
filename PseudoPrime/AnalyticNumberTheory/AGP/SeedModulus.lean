@@ -128,7 +128,6 @@ theorem seed_lcm_eq_iff_new_pred_dvd {S T : Finset ℕ} (hST : S ⊆ T) (N : ℕ
       · exact h p (Finset.mem_sdiff.mpr ⟨hT, hS⟩)
     · exact Nat.lcm_dvd (hsmall.trans (Nat.dvd_lcm_left _ _)) (Nat.dvd_lcm_right _ _)
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a finite set `S` of primes, a multiplier `K`, and a modulus `N`, such
 that every `p ∈ S` has the form `d * K + 1` for some `d ∣ N`.
@@ -150,7 +149,7 @@ theorem carmichael_prod_dvd_of_divisor_form_seed (S : Finset ℕ) (K N : ℕ)
   apply carmichael_prod_dvd_of_prime_predecessors_dvd S (K * N) hprime
   intro p hp
   obtain ⟨d, hd, hform⟩ := hseed p hp
-  exact predecessor_dvd_mul_of_eq_mul_add_one hform hd
+  exact NumberTheory.PrimeProducts.predecessor_dvd_mul_of_eq_mul_add_one hform hd
 
 /--
 Inputs: a finite set `P` of natural numbers, a positive lower bound `T`, and
@@ -205,190 +204,42 @@ theorem tail_filter_large_card_and_reciprocal_bound (S : Finset ℕ) (T : ℕ) (
   let P := S.filter (fun p => T < p)
   have hpart : (S.filter (fun p => p ≤ T)).card + P.card = S.card := by
     simpa only [P, not_le] using (Finset.card_filter_add_card_filter_not (s := S) (fun p => p ≤ T))
-  have hsmall' : (S.filter (fun p => p ≤ T)).card ≤ P.card := by omega
-  have hcard : S.card ≤ 2 * P.card := by omega
+  rw [two_mul, ← hpart] at hsmall
+  have hsmall' := Nat.le_of_add_le_add_left hsmall
+  have hcard : S.card ≤ 2 * P.card := by
+    rw [← hpart, two_mul]
+    exact Nat.add_le_add_right hsmall' _
   have hsubset : P ⊆ S := Finset.filter_subset _ _
   refine ⟨hcard, Finset.card_mono hsubset, ?_⟩
   apply reciprocal_sum_le_card_div_of_lower_bound P T hT
   intro p hp
   exact Nat.le_of_lt ((Finset.mem_filter.mp hp).2)
 
-/--
-Inputs: a finite set `S` of natural numbers, a positive cutoff `T`, with at
-most half its elements at most `T` and `60 * S.card ≤ T`.
-
-Claim: the reciprocal sum over the elements greater than `T` is at most
-`1 / 60`.
-
-Content: this gives the reciprocal-sum threshold required by reliable,
-Proposition 1.5 from a cardinality bound on the selected set.
-
-Proof: use the large-tail estimate and compare the tail cardinality with
-`S.card`.
-
-Role: this packages the finite part of the reciprocal-sum condition for the
-initial seed-prime construction.
--/
-theorem tail_filter_reciprocal_sum_le_one_sixtieth (S : Finset ℕ) (T : ℕ) (hT : 0 < T)
-    (hsmall : 2 * (S.filter (fun p => p ≤ T)).card ≤ S.card) (hscale : 60 * S.card ≤ T) :
-    (∑ p ∈ S.filter (fun p => T < p), (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ) := by
-  have hbound := tail_filter_large_card_and_reciprocal_bound S T hT hsmall
-  rcases hbound with ⟨_, hsubsetCard, hsum⟩
-  have hnat : 60 * (S.filter (fun p => T < p)).card ≤ T :=
-    Nat.le_trans (Nat.mul_le_mul_left 60 hsubsetCard) hscale
-  have hreal : (60 : ℝ) * ((S.filter (fun p => T < p)).card : ℝ) ≤ T := by exact_mod_cast hnat
-  apply le_trans hsum
-  rw [div_le_iff₀ (by exact_mod_cast hT)]
+/-- If each value on a finite set is at least C times the cardinality, the reciprocal
+sum is at most 1 / C for positive C. The empty sum is zero. Otherwise sum the common
+upper bound and cancel the cardinality. This applies to primes and their predecessors. -/
+theorem sum_inv_le_inv_of_card {α : Type*} (P : Finset α) (f : α → ℝ) {C : ℝ} (hC : 0 < C)
+    (h : ∀ p ∈ P, C * P.card ≤ f p) : (∑ p ∈ P, (f p)⁻¹) ≤ C⁻¹ := by
+  rcases P.eq_empty_or_nonempty with rfl | hp
+  · rw [Finset.sum_empty]
+    exact inv_nonneg.mpr hC.le
+  have hcard : 0 < (P.card : ℝ) := Nat.cast_pos.mpr (Finset.card_pos.mpr hp)
   calc
-    ((S.filter (fun p => T < p)).card : ℝ) =
-        (1 / 60 : ℝ) * (60 * ((S.filter (fun p => T < p)).card : ℝ)) :=
-      by field_simp
-    _ ≤ (1 / 60 : ℝ) * T := mul_le_mul_of_nonneg_left hreal (by norm_num only)
+    _ ≤ ∑ _p ∈ P, (C * P.card)⁻¹ :=
+      Finset.sum_le_sum fun p hmem => inv_anti₀ (mul_pos hC hcard) (h p hmem)
+    _ = C⁻¹ := by
+      rw [Finset.sum_const, nsmul_eq_mul, mul_inv, mul_left_comm, mul_inv_cancel₀ hcard.ne',
+        mul_one]
 
-/--
-Inputs: a finite set `S` of natural numbers, a positive cutoff `T`, and a
-bound showing that at most half of `S` is at most `T`; let `C` be a positive
-cutoff multiplier with `C * S.card ≤ T`.
-
-Claim: the reciprocal sum over elements of `S` greater than `T` is at most
-`1 / C`.
-
-Content: this gives a parameterized version of the reciprocal-tail estimate.
-
-Proof: bound the tail sum by its cardinality divided by `T`, then use the
-tail cardinality bound and the cutoff scale.
-
-Role: this allows the seed construction to trade a larger cutoff for a smaller
-reciprocal sum.
--/
-theorem tail_filter_reciprocal_sum_le_inverse_cutoff (S : Finset ℕ) (T C : ℕ) (hT : 0 < T)
-    (hC : 0 < C) (hsmall : 2 * (S.filter (fun p => p ≤ T)).card ≤ S.card)
+/-- For positive C and T at least C times the size of S, the sum of reciprocals
+above T is at most 1 / C. Compare the filtered cardinality with that of S.
+No counting estimate is required for this part of the seed selection. -/
+theorem tail_filter_reciprocal_sum_le_inverse_cutoff (S : Finset ℕ) (T C : ℕ) (hC : 0 < C)
     (hscale : C * S.card ≤ T) : (∑ p ∈ S.filter (fun p => T < p), (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹ := by
-  have hbound := tail_filter_large_card_and_reciprocal_bound S T hT hsmall
-  rcases hbound with ⟨_, hsubsetCard, hsum⟩
-  have hnat : C * (S.filter (fun p => T < p)).card ≤ T :=
-    Nat.le_trans (Nat.mul_le_mul_left C hsubsetCard) hscale
-  have hreal : (C : ℝ) * ((S.filter (fun p => T < p)).card : ℝ) ≤ T := by exact_mod_cast hnat
-  apply le_trans hsum
-  rw [div_le_iff₀ (by exact_mod_cast hT)]
-  calc
-    ((S.filter (fun p => T < p)).card : ℝ) =
-        (C : ℝ)⁻¹ * ((C : ℝ) * (S.filter (fun p => T < p)).card) :=
-      by field_simp
-    _ ≤ (C : ℝ)⁻¹ * T := mul_le_mul_of_nonneg_left hreal (inv_nonneg.mpr (by exact_mod_cast hC.le))
-
-/--
-Inputs: a sufficiently large natural number `n`.
-
-Claim: at most half of the integers up to `60 * n` are prime, in the precise
-form `2 * Nat.primeCounting (60 * n) ≤ n`.
-
-Content: this is a consequence of Chebyshev's asymptotic upper bound for the
-prime-counting function and supplies the cutoff estimate for a large finite
-set of seed primes.
-
-Proof: apply `Chebyshev.eventually_primeCounting_le` at `60 * n`, then use the
-growth of `log (60 * n)` to absorb its fixed coefficient.
-
-Role: this provides the analytic input for selecting a large seed-prime tail
-with reciprocal sum at most `1 / 60`.
--/
-theorem eventually_primeCounting_sixty_mul_le_half :
-    ∀ᶠ n : ℕ in Filter.atTop, 2 * Nat.primeCounting (60 * n) ≤ n := by
-  have hcast : Filter.Tendsto (fun n : ℕ => (n : ℝ)) Filter.atTop Filter.atTop :=
-    tendsto_natCast_atTop_atTop
-  have hscale : Filter.Tendsto (fun n : ℕ => (60 : ℝ) * n) Filter.atTop Filter.atTop :=
-    Filter.Tendsto.const_mul_atTop (by norm_num only) hcast
-  have hcount :=
-    hscale.eventually (Chebyshev.eventually_primeCounting_le (by norm_num only : (0 : ℝ) < 1))
-  have hlog : ∀ᶠ n : ℕ in Filter.atTop, 120 * (Real.log 4 + 1) ≤ Real.log ((60 : ℝ) * n) :=
-    (Real.tendsto_log_atTop.comp hscale).eventually_ge_atTop _
-  filter_upwards [hcount, hlog] with n hcount hlog
-  have hfloor : Nat.floor ((60 : ℝ) * (n : ℝ)) = 60 * n := by
-    calc
-      Nat.floor ((60 : ℝ) * (n : ℝ)) = Nat.floor ((60 * n : ℕ) : ℝ) := by
-        congr 1
-        norm_num only [Nat.cast_mul, Nat.cast_ofNat]
-      _ = 60 * n := Nat.floor_natCast _
-  have hcount' :
-    (Nat.primeCounting (60 * n) : ℝ) ≤
-      (Real.log 4 + 1) * ((60 : ℝ) * n) / Real.log ((60 : ℝ) * n) := by
-    rw [← hfloor]
-    exact hcount
-  have hC : 0 < Real.log 4 + 1 :=
-    add_pos_of_pos_of_nonneg (Real.log_pos (by norm_num only)) (by norm_num only)
-  have hden : 0 < Real.log ((60 : ℝ) * n) := lt_of_lt_of_le (mul_pos (by norm_num only) hC) hlog
-  have hpiHalf : (Nat.primeCounting (60 * n) : ℝ) ≤ (n : ℝ) / 2 := by
-    calc
-      _ ≤ (Real.log 4 + 1) * ((60 : ℝ) * n) / Real.log ((60 : ℝ) * n) := hcount'
-      _ ≤ (n : ℝ) / 2 := by
-        rw [div_le_iff₀ hden]
-        calc
-          (Real.log 4 + 1) * ((60 : ℝ) * n) = ((n : ℝ) / 2) * (120 * (Real.log 4 + 1)) := by ring
-          _ ≤ ((n : ℝ) / 2) * Real.log ((60 : ℝ) * n) :=
-            mul_le_mul_of_nonneg_left hlog (by positivity)
-  have hpi : (2 : ℝ) * (Nat.primeCounting (60 * n) : ℝ) ≤ n := by
-    calc
-      _ ≤ (2 : ℝ) * ((n : ℝ) / 2) := mul_le_mul_of_nonneg_left hpiHalf (by norm_num only)
-      _ = n := by ring
-  exact_mod_cast hpi
-
-/--
-Inputs: a positive natural cutoff multiplier `C`.
-
-Claim: for all sufficiently large `n`, at most half of the integers up to
-`C * n` are prime, in the form `2 * Nat.primeCounting (C * n) ≤ n`.
-
-Content: this is the Chebyshev estimate with an arbitrary fixed linear scale.
-
-Proof: apply the prime-counting upper bound at `C * n` and use the growth of
-`log (C * n)` to absorb its coefficient.
-
-Role: this supplies the eventual count estimate for reciprocal-tail cutoffs
-other than sixty.
--/
-theorem eventually_primeCounting_mul_le_half (C : ℕ) (hC : 0 < C) :
-    ∀ᶠ n : ℕ in Filter.atTop, 2 * Nat.primeCounting (C * n) ≤ n := by
-  have hcast : Filter.Tendsto (fun n : ℕ => (n : ℝ)) Filter.atTop Filter.atTop :=
-    tendsto_natCast_atTop_atTop
-  have hscale : Filter.Tendsto (fun n : ℕ => (C : ℝ) * n) Filter.atTop Filter.atTop :=
-    Filter.Tendsto.const_mul_atTop (by exact_mod_cast hC) hcast
-  have hcount :=
-    hscale.eventually (Chebyshev.eventually_primeCounting_le (by norm_num only : (0 : ℝ) < 1))
-  have hlog : ∀ᶠ n : ℕ in Filter.atTop, 2 * (C : ℝ) * (Real.log 4 + 1) ≤ Real.log ((C : ℝ) * n) :=
-    (Real.tendsto_log_atTop.comp hscale).eventually_ge_atTop _
-  filter_upwards [hcount, hlog] with n hcount hlog
-  have hfloor : Nat.floor ((C : ℝ) * (n : ℝ)) = C * n := by
-    calc
-      Nat.floor ((C : ℝ) * (n : ℝ)) = Nat.floor ((C * n : ℕ) : ℝ) := by
-        congr 1
-        norm_num only [Nat.cast_mul]
-      _ = C * n := Nat.floor_natCast _
-  have hcount' :
-    (Nat.primeCounting (C * n) : ℝ) ≤
-      (Real.log 4 + 1) * ((C : ℝ) * n) / Real.log ((C : ℝ) * n) := by
-    rw [← hfloor]
-    exact hcount
-  have hlog4 : 0 < Real.log 4 + 1 :=
-    add_pos_of_pos_of_nonneg (Real.log_pos (by norm_num only)) (by norm_num only)
-  have hden : 0 < Real.log ((C : ℝ) * n) :=
-    lt_of_lt_of_le (mul_pos (mul_pos (by norm_num only : (0 : ℝ) < 2) (by exact_mod_cast hC)) hlog4)
-      hlog
-  have hpiHalf : (Nat.primeCounting (C * n) : ℝ) ≤ (n : ℝ) / 2 := by
-    calc
-      _ ≤ (Real.log 4 + 1) * ((C : ℝ) * n) / Real.log ((C : ℝ) * n) := hcount'
-      _ ≤ (n : ℝ) / 2 := by
-        rw [div_le_iff₀ hden]
-        calc
-          (Real.log 4 + 1) * ((C : ℝ) * n) = ((n : ℝ) / 2) * (2 * (C : ℝ) * (Real.log 4 + 1)) := by
-            ring
-          _ ≤ ((n : ℝ) / 2) * Real.log ((C : ℝ) * n) :=
-            mul_le_mul_of_nonneg_left hlog (by positivity)
-  have hpi : (2 : ℝ) * (Nat.primeCounting (C * n) : ℝ) ≤ n := by
-    calc
-      _ ≤ (2 : ℝ) * ((n : ℝ) / 2) := mul_le_mul_of_nonneg_left hpiHalf (by norm_num only)
-      _ = n := by ring
-  exact_mod_cast hpi
+  refine sum_inv_le_inv_of_card _ (fun p : ℕ => (p : ℝ)) (Nat.cast_pos.mpr hC) ?_
+  intro p hp
+  have h := Nat.mul_le_mul_left C (Finset.card_filter_le S (fun q => T < q))
+  exact_mod_cast h.trans (hscale.trans (Finset.mem_filter.mp hp).2.le)
 
 /--
 Inputs: a finite set `S` of primes and a natural cutoff `T`.
@@ -412,36 +263,6 @@ theorem prime_filter_card_le_primeCounting (S : Finset ℕ) (T : ℕ) (hprime : 
     exact ⟨hp.2, hprime p hp.1⟩
   rw [← Nat.primesLE_card_eq_primeCounting]
   exact Finset.card_mono hsubset
-
-/--
-Inputs: a nonempty finite set `S` of primes whose cardinality satisfies
-`2 * Nat.primeCounting (60 * S.card) ≤ S.card`.
-
-Claim: the elements of `S` greater than `60 * S.card` comprise at least half
-of `S`, and their reciprocal sum is at most `1 / 60`.
-
-Content: the prime-counting hypothesis follows for sufficiently large `S.card`
-from `eventually_primeCounting_sixty_mul_le_half`.
-
-Proof: bound the small part by `Nat.primeCounting`, then apply the tail
-selection theorem at cutoff `60 * S.card`.
-
-Role: this packages the reciprocal-sum and cardinality conditions needed for
-the large-prime subset in reliable §2.
--/
-theorem prime_tail_reciprocal_sum_le_one_sixtieth (S : Finset ℕ) (hprime : ∀ p ∈ S, Nat.Prime p)
-    (hS : 0 < S.card) (hcard : 2 * Nat.primeCounting (60 * S.card) ≤ S.card) :
-    let T := 60 * S.card
-    S.card ≤ 2 * (S.filter (fun p => T < p)).card ∧
-      (∑ p ∈ S.filter (fun p => T < p), (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ) := by
-  let T := 60 * S.card
-  have hT : 0 < T := Nat.mul_pos (by decide) hS
-  have hsmallCount := prime_filter_card_le_primeCounting S T hprime
-  have hsmall : 2 * (S.filter (fun p => p ≤ T)).card ≤ S.card :=
-    Nat.le_trans (Nat.mul_le_mul_left 2 hsmallCount) hcard
-  have htail := tail_filter_large_card_and_reciprocal_bound S T hT hsmall
-  have hreciprocal := tail_filter_reciprocal_sum_le_one_sixtieth S T hT hsmall (by rfl)
-  exact ⟨htail.1, hreciprocal⟩
 
 /--
 Inputs: a nonempty finite set of primes, a positive cutoff multiplier `C`, and
@@ -469,52 +290,7 @@ theorem prime_tail_reciprocal_sum_le_inverse_cutoff (S : Finset ℕ) (C : ℕ) (
   have hsmall : 2 * (S.filter (fun p => p ≤ T)).card ≤ S.card :=
     Nat.le_trans (Nat.mul_le_mul_left 2 hsmallCount) hcount
   have htail := tail_filter_large_card_and_reciprocal_bound S T hT hsmall
-  have hreciprocal := tail_filter_reciprocal_sum_le_inverse_cutoff S T C hT hC hsmall (by rfl)
-  exact ⟨htail.1, hreciprocal⟩
-
-open PseudoPrime.NumberTheory.PrimeProducts in
-/--
-Inputs: a nonempty finite set `S` of primes, a common multiplier `K`, and a
-modulus `N`, with each seed prime `p = d * K + 1` for some `d ∣ N`; assume
-`S` also satisfies the prime-counting threshold for its cardinality.
-
-Claim: the product of the seed primes above `60 * S.card` is squarefree, has
-the selected primes as its prime factors, has reciprocal-prime sum at most
-`1 / 60`, and has Carmichael value dividing `K * N`.
-
-Content: this combines the finite reciprocal-sum selection with the initial
-progression shape in reliable §2.
-
-Proof: restrict the prime and divisor-form hypotheses to the large tail, then
-apply the squarefree-product and Carmichael-product formulas.
-
-Role: this provides the main arithmetic fields of the auxiliary modulus; the
-remaining construction must bound its factor count and meet the P2 threshold.
--/
-theorem seed_prime_tail_auxiliary_modulus_data (S : Finset ℕ) (K N : ℕ)
-    (hprime : ∀ p ∈ S, Nat.Prime p) (hseed : ∀ p ∈ S, ∃ d, d ∣ N ∧ p = d * K + 1) (hS : 0 < S.card)
-    (hcount : 2 * Nat.primeCounting (60 * S.card) ≤ S.card) :
-    let P := S.filter (fun p => 60 * S.card < p)
-    let L := P.prod id
-    Squarefree L ∧
-      L.primeFactors = P ∧
-      (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ) ∧
-      ArithmeticFunction.carmichael L ∣ K * N ∧ S.card ≤ 2 * P.card := by
-  classical
-  let P := S.filter (fun p => 60 * S.card < p)
-  let L := P.prod id
-  have hprimeP : ∀ p ∈ P, Nat.Prime p := by
-    intro p hp
-    exact hprime p (Finset.mem_filter.mp hp).1
-  have hseedP : ∀ p ∈ P, ∃ d, d ∣ N ∧ p = d * K + 1 := by
-    intro p hp
-    exact hseed p (Finset.mem_filter.mp hp).1
-  have htail := prime_tail_reciprocal_sum_le_one_sixtieth S hprime hS hcount
-  have hproduct := squarefree_prime_product_primeFactors P hprimeP
-  have hlambda := carmichael_prod_dvd_of_divisor_form_seed P K N hprimeP hseedP
-  refine ⟨hproduct.1, hproduct.2, ?_, hlambda, htail.1⟩
-  rw [hproduct.2]
-  exact htail.2
+  exact ⟨htail.1, tail_filter_reciprocal_sum_le_inverse_cutoff S T C hC le_rfl⟩
 
 /--
 Inputs: an exact seed-set size, the prime-factor description of its cutoff
@@ -536,12 +312,10 @@ theorem seed_tail_prime_factor_floor_half {S : Finset ℕ} {L t C : ℕ} (hScard
     rw [← hScard, hLprimeFactors]
     exact hTailCard
   have hNatReal : (t : ℝ) ≤ 2 * (L.primeFactors.card : ℝ) := by exact_mod_cast hNat
-  have hReal : (t : ℝ) / 2 ≤ (L.primeFactors.card : ℝ) := by nlinarith only [hNatReal]
-  have hfloor : (Nat.floor ((t : ℝ) / 2) : ℝ) ≤ (L.primeFactors.card : ℝ) :=
-    le_trans (Nat.floor_le (by positivity)) hReal
-  exact_mod_cast hfloor
+  apply Nat.floor_le_of_le
+  rw [div_le_iff₀ zero_lt_two, mul_comm]
+  exact hNatReal
 
-open PseudoPrime.NumberTheory.PrimeProducts in
 /--
 Inputs: a nonempty finite set of seed primes in the divisor form, a positive
 cutoff multiplier `C`, and the prime-counting estimate at `C * S.card`.
@@ -578,310 +352,46 @@ theorem seed_prime_tail_auxiliary_modulus_data_of_cutoff (S : Finset ℕ) (K N C
     intro p hp
     exact hseed p (Finset.mem_filter.mp hp).1
   have htail := prime_tail_reciprocal_sum_le_inverse_cutoff S C hC hprime hS hcount
-  have hproduct := squarefree_prime_product_primeFactors P hprimeP
+  have hproduct := NumberTheory.PrimeProducts.squarefree_prime_product_primeFactors P hprimeP
   have hlambda := carmichael_prod_dvd_of_divisor_form_seed P K N hprimeP hseedP
   refine ⟨hproduct.1, hproduct.2, ?_, hlambda, htail.1⟩
   rw [hproduct.2]
   exact htail.2
 
-/--
-Inputs: a nonempty finite set of primes satisfying the prime-counting cutoff.
-
-Claim: the product of the primes above the cutoff is greater than `2`, and its
-Carmichael function is at least `3`.
-
-Content: the tail has at least half the seed primes; any selected tail prime
-has predecessor dividing the Carmichael function of the prime product.
-
-Proof: derive tail nonemptiness from the cardinality estimate, then use the
-finite-product Carmichael formula and the selected prime predecessor.
-
-Role: this supplies the lower-bound fields required by the P2 construction.
--/
-theorem seed_prime_tail_p2_lower_bounds (S : Finset ℕ) (hprime : ∀ p ∈ S, Nat.Prime p)
-    (hS : 0 < S.card) (hcount : 2 * Nat.primeCounting (60 * S.card) ≤ S.card) :
-    let P := S.filter (fun p => 60 * S.card < p)
-    let L := P.prod id
-    2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L := by
-  classical
-  let P := S.filter (fun p => 60 * S.card < p)
-  let L := P.prod id
-  have htail := prime_tail_reciprocal_sum_le_one_sixtieth S hprime hS hcount
-  have hcard : S.card ≤ 2 * P.card := by
-    dsimp [P]
-    exact htail.1
-  have hSone : 1 ≤ S.card := Nat.succ_le_of_lt hS
-  have h60 : 60 ≤ 60 * S.card := by simpa only [Nat.mul_one] using Nat.mul_le_mul_left 60 hSone
-  have hPpos : 0 < P.card := by
-    by_contra hP
-    have hPzero : P.card = 0 := Nat.eq_zero_of_not_pos hP
-    rw [hPzero, Nat.mul_zero] at hcard
-    exact (Nat.not_le_of_gt hS) hcard
-  obtain ⟨p, hp⟩ := Finset.card_pos.mp hPpos
-  have hpS : p ∈ S := (Finset.mem_filter.mp hp).1
-  have hpcut : 60 * S.card < p := (Finset.mem_filter.mp hp).2
-  have hPprime : ∀ q ∈ P, Nat.Prime q := by
-    intro q hq
-    exact hprime q (Finset.mem_filter.mp hq).1
-  have hpprime : Nat.Prime p := hprime p hpS
-  have hpgt60 : 60 < p := lt_of_le_of_lt h60 hpcut
-  have hpgt2 : 2 < p := lt_trans (by norm_num only : 2 < 60) hpgt60
-  have hLpos : 0 < L := by
-    dsimp [L]
-    apply Finset.prod_pos
-    intro q hq
-    exact Nat.Prime.pos (hPprime q hq)
-  have hpdiv : p ∣ L := by
-    dsimp [L]
-    exact Finset.dvd_prod_of_mem id hp
-  have hPpairwise : Set.Pairwise P (Nat.Coprime.onFun id) := by
-    intro q hq r hr hqr
-    change Nat.Coprime q r
-    rw [Nat.Prime.coprime_iff_not_dvd (hPprime q hq)]
-    intro hqr'
-    exact hqr ((Nat.prime_dvd_prime_iff_eq (hPprime q hq) (hPprime r hr)).mp hqr')
-  have hCarmichaelPos : 0 < ArithmeticFunction.carmichael L := by
-    dsimp [L]
-    rw [ArithmeticFunction.carmichael_finsetProd hPpairwise]
-    apply Nat.pos_of_ne_zero
-    apply (Finset.lcm_ne_zero_iff).2
-    intro q hq
-    have hqprime := hPprime q hq
-    have hqcut : 60 * S.card < q := (Finset.mem_filter.mp hq).2
-    have hqgt60 : 60 < q := lt_of_le_of_lt h60 hqcut
-    have hqgt2 : 2 < q := lt_trans (by norm_num only : 2 < 60) hqgt60
-    have hqgt1 : 1 < q := lt_trans (by norm_num only : 1 < 2) hqgt2
-    simpa only [Function.comp_apply, id_eq, ArithmeticFunction.carmichael_of_prime hqprime] using
-      (Nat.ne_of_gt (Nat.sub_pos_of_lt hqgt1))
-  have hprevdiv : p - 1 ∣ ArithmeticFunction.carmichael L := by
-    dsimp [L]
-    exact prime_predecessor_dvd_carmichael_prime_product P p hp hPprime
-  have h4p : 4 ≤ p := le_of_lt (lt_trans (by norm_num only : 4 < 60) hpgt60)
-  have hprev3 : 3 ≤ p - 1 := by
-    have hsub := Nat.sub_le_sub_right h4p 1
-    norm_num only at hsub
-    exact hsub
-  change 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L
+/-- A nonempty product of primes at least four is coprime to four, exceeds two,
+and has Carmichael exponent at least three. A single factor bounds the product
+and its predecessor divides the exponent. This gives both lower bounds for P2. -/
+theorem primeProduct_lower (P : Finset ℕ) (hne : P.Nonempty) (hp : ∀ p ∈ P, Nat.Prime p)
+    (hcut : ∀ p ∈ P, 4 ≤ p) :
+    Nat.Coprime (P.prod id) 4 ∧ 2 < P.prod id ∧ 3 ≤ ArithmeticFunction.carmichael (P.prod id) := by
+  have hlarge (p : ℕ) (h : p ∈ P) : 2 < p := (show 2 < 4 by decide).trans_le (hcut p h)
+  have hodd : Nat.Coprime (P.prod id) 2 :=
+    Nat.Coprime.prod_left fun p h =>
+      Nat.coprime_two_right.mpr ((hp p h).odd_of_ne_two (hlarge p h).ne')
+  obtain ⟨p, h⟩ := hne
+  have hprod : 0 < P.prod id := Finset.prod_pos fun q hq => (hp q hq).pos
+  have hpos : 0 < ArithmeticFunction.carmichael (P.prod id) := by
+    rw [carmichael_prod_eq_lcm_pred P hp]
+    exact
+      Nat.pos_of_ne_zero
+        (Finset.lcm_ne_zero_iff.mpr fun q hq => (Nat.sub_pos_of_lt (hp q hq).one_lt).ne')
   exact
-    ⟨lt_of_lt_of_le hpgt2 (Nat.le_of_dvd hLpos hpdiv),
-      le_trans hprev3 (Nat.le_of_dvd hCarmichaelPos hprevdiv)⟩
+    ⟨hodd.pow_right 2, (hlarge p h).trans_le (Nat.le_of_dvd hprod (Finset.dvd_prod_of_mem id h)),
+      (Nat.sub_le_sub_right (hcut p h) 1).trans
+        (Nat.le_of_dvd hpos (prime_predecessor_dvd_carmichael_prime_product P p h hp))⟩
 
-/--
-Inputs: a nonempty finite set of primes, a cutoff multiplier `C > 4`, and the
-prime-counting estimate at `C * S.card`.
-
-Claim: the product of seed primes above that cutoff exceeds `2`, and its
-Carmichael function is at least `3`.
-
-Proof: use the tail cardinality bound to select a prime, then apply the
-prime-product Carmichael formula to its predecessor.
-
-Role: this supplies the P2 lower-bound fields for arbitrary cutoff scales.
--/
-theorem seed_prime_tail_p2_lower_bounds_of_cutoff (S : Finset ℕ) (C : ℕ) (hC : 4 < C)
-    (hprime : ∀ p ∈ S, Nat.Prime p) (hS : 0 < S.card)
-    (hcount : 2 * Nat.primeCounting (C * S.card) ≤ S.card) :
-    let P := S.filter (fun p => C * S.card < p)
-    let L := P.prod id
-    2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L := by
-  classical
-  let P := S.filter (fun p => C * S.card < p)
-  let L := P.prod id
-  have hCpos : 0 < C := lt_trans (by norm_num only : 0 < 4) hC
-  have htail := prime_tail_reciprocal_sum_le_inverse_cutoff S C hCpos hprime hS hcount
-  have hcard : S.card ≤ 2 * P.card := by
-    dsimp [P]
-    exact htail.1
-  have hCscale : C ≤ C * S.card := by
-    simpa only [Nat.mul_one] using Nat.mul_le_mul_left C (Nat.succ_le_of_lt hS)
-  have hPpos : 0 < P.card := by
-    by_contra hP
-    have hPzero : P.card = 0 := Nat.eq_zero_of_not_pos hP
-    rw [hPzero, Nat.mul_zero] at hcard
-    exact (Nat.not_le_of_gt hS) hcard
-  obtain ⟨p, hp⟩ := Finset.card_pos.mp hPpos
-  have hpS : p ∈ S := (Finset.mem_filter.mp hp).1
-  have hpcut : C * S.card < p := (Finset.mem_filter.mp hp).2
-  have hPprime : ∀ q ∈ P, Nat.Prime q := by
-    intro q hq
-    exact hprime q (Finset.mem_filter.mp hq).1
-  have hpprime : Nat.Prime p := hprime p hpS
-  have hpgtC : C < p := lt_of_le_of_lt hCscale hpcut
-  have htwoC : 2 < C := lt_trans (by norm_num only : 2 < 4) hC
-  have hpgt2 : 2 < p := lt_trans htwoC hpgtC
-  have hLpos : 0 < L := by
-    dsimp [L]
-    apply Finset.prod_pos
-    intro q hq
-    exact Nat.Prime.pos (hPprime q hq)
-  have hpdiv : p ∣ L := by
-    dsimp [L]
-    exact Finset.dvd_prod_of_mem id hp
-  have hPpairwise : Set.Pairwise P (Nat.Coprime.onFun id) := by
-    intro q hq r hr hqr
-    change Nat.Coprime q r
-    rw [Nat.Prime.coprime_iff_not_dvd (hPprime q hq)]
-    intro hqr'
-    exact hqr ((Nat.prime_dvd_prime_iff_eq (hPprime q hq) (hPprime r hr)).mp hqr')
-  have hCarmichaelPos : 0 < ArithmeticFunction.carmichael L := by
-    dsimp [L]
-    rw [ArithmeticFunction.carmichael_finsetProd hPpairwise]
-    apply Nat.pos_of_ne_zero
-    apply (Finset.lcm_ne_zero_iff).2
-    intro q hq
-    have hqprime := hPprime q hq
-    have hqcut : C * S.card < q := (Finset.mem_filter.mp hq).2
-    have hqgtC : C < q := lt_of_le_of_lt hCscale hqcut
-    have honeC : 1 < C := lt_trans (by norm_num only : 1 < 4) hC
-    have hqgt1 : 1 < q := lt_trans honeC hqgtC
-    simpa only [Function.comp_apply, id_eq, ArithmeticFunction.carmichael_of_prime hqprime] using
-      (Nat.ne_of_gt (Nat.sub_pos_of_lt hqgt1))
-  have hprevdiv : p - 1 ∣ ArithmeticFunction.carmichael L := by
-    dsimp [L]
-    exact prime_predecessor_dvd_carmichael_prime_product P p hp hPprime
-  have h4p : 4 ≤ p := le_of_lt (lt_trans hC hpgtC)
-  have hprev3 : 3 ≤ p - 1 := by
-    have hsub := Nat.sub_le_sub_right h4p 1
-    norm_num only at hsub
-    exact hsub
-  change 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L
-  exact
-    ⟨lt_of_lt_of_le hpgt2 (Nat.le_of_dvd hLpos hpdiv),
-      le_trans hprev3 (Nat.le_of_dvd hCarmichaelPos hprevdiv)⟩
-
-/--
-Inputs: a seed set with exactly `T + 1` primes, its large-prime tail product,
-the Carmichael divisibility relation, and bounds `N ≤ x` and `(T + 1)^4 ≤ x`.
-
-Claim: the tail product satisfies the arithmetic side conditions for the
-modulus-four application of Proposition 1.5, with explicit bounds on its size
-and Carmichael value.
-
-Content: the tail primes are odd and exceed the seed cutoff, their factor count
-is at most the seed size, and the Carmichael value divides `k * N`. The bounds
-`k ≤ x` and `N ≤ x` control the Carmichael value by `x^2`.
-
-Proof: combine the finite tail lemmas, the Carmichael lower-bound lemma, and
-the bounds `k ≤ x` and `N ≤ x`.
-
-Role: this common arithmetic completion is shared by fixed-factor and
-all-divisor seed constructions.
--/
-theorem seed_modulus_arithmetic_of_N_le_x {x N T k : ℕ} {S : Finset ℕ} {L : ℕ} (hx : 2 ≤ x)
-    (hNpos : 0 < N) (hNleX : N ≤ x) (hk : 0 < k) (hkpow : k ^ 5 ≤ x ^ 3) (hScard : S.card = T + 1)
-    (hTpower : (T + 1) ^ 4 ≤ x)
-    (hS :
-      ∀ p ∈ S, Nat.Prime p ∧ p ≤ x ∧ ∃ d, d ∣ N ∧ d ≤ reliableProp15DivisorCutoff x ∧ p = d * k + 1)
-    (hL : L = (S.filter (fun p => 60 * S.card < p)).prod id) (hLsq : Squarefree L)
-    (hLprimeFactors : L.primeFactors = S.filter (fun p => 60 * S.card < p))
-    (hLreciprocal : (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ))
-    (hLlambda : ArithmeticFunction.carmichael L ∣ k * N)
-    (hprimeCount : 2 * Nat.primeCounting (60 * S.card) ≤ S.card) :
-    Nat.Coprime L 4 ∧
-      L.primeFactors.card ^ 4 ≤ x ∧
-      (∀ r, r ∣ L → Nat.Prime r → r ≤ x) ∧
-      2 < L ∧
-      3 ≤ ArithmeticFunction.carmichael L ∧
-      ReliableProp15ModFourInput L x ∧
-      L ≤ x ^ (T + 1) ∧ ArithmeticFunction.carmichael L ≤ x ^ 2 := by
-  have hFilterSubset : S.filter (fun p => 60 * S.card < p) ⊆ S := by
-    intro p hp
-    exact (Finset.mem_filter.mp hp).1
-  have hFactorCard : L.primeFactors.card ≤ S.card := by
-    rw [hLprimeFactors]
-    exact Finset.card_le_card hFilterSubset
-  have hFactorPower : L.primeFactors.card ^ 4 ≤ x := by
-    calc
-      L.primeFactors.card ^ 4 ≤ S.card ^ 4 := Nat.pow_le_pow_left hFactorCard 4
-      _ = (T + 1) ^ 4 := by rw [hScard]
-      _ ≤ x := hTpower
-  have hLpos : 0 < L := by
-    rw [hL]
-    apply Finset.prod_pos
-    intro p hp
-    exact Nat.Prime.pos (hS p (Finset.mem_filter.mp hp).1).1
-  have hLcoprimeTwo : Nat.Coprime L 2 := by
-    rw [hL]
-    apply Nat.Coprime.prod_left
-    intro p hp
-    have hprime := (hS p (Finset.mem_filter.mp hp).1).1
-    have hSpos : 0 < S.card := by
-      rw [hScard]; exact Nat.succ_pos T
-    have hSone : 1 ≤ S.card := Nat.succ_le_iff.mpr hSpos
-    have hsixty : 60 ≤ 60 * S.card := by simpa only [Nat.mul_one] using Nat.mul_le_mul_left 60 hSone
-    have hcut := (Finset.mem_filter.mp hp).2
-    have hpgt2 : 2 < p := by
-      have htwo60 : 2 < 60 := by norm_num only
-      exact lt_trans htwo60 (lt_of_le_of_lt hsixty hcut)
-    rw [Nat.coprime_two_right]
-    exact Nat.Prime.odd_of_ne_two hprime (ne_of_gt hpgt2)
-  have hLcoprimeFour : Nat.Coprime L 4 := by
-    simpa only [show (4 : ℕ) = 2 ^ 2 by norm_num only] using (Nat.Coprime.pow_right 2 hLcoprimeTwo)
-  have hFactorBound : ∀ r, r ∣ L → Nat.Prime r → r ≤ x := by
-    intro r hr hprime
-    have hmem : r ∈ L.primeFactors := Nat.mem_primeFactors.mpr ⟨hprime, hr, Nat.ne_of_gt hLpos⟩
-    rw [hLprimeFactors] at hmem
-    exact (hS r (Finset.mem_filter.mp hmem).1).2.1
-  have hSpos : 0 < S.card := by
-    rw [hScard]; exact Nat.succ_pos T
-  have hP2 := seed_prime_tail_p2_lower_bounds S (fun p hp => (hS p hp).1) hSpos hprimeCount
-  change
-    2 < (S.filter (fun p => 60 * S.card < p)).prod id ∧
-      3 ≤ ArithmeticFunction.carmichael ((S.filter (fun p => 60 * S.card < p)).prod id) at hP2
-  rw [← hL] at hP2
-  have hProp15Input : ReliableProp15ModFourInput L x :=
-    ⟨hLsq, hLcoprimeFour, hFactorPower, hLreciprocal⟩
-  have hxone : 1 ≤ x := le_trans (by norm_num only : 1 ≤ 2) hx
-  have hTailCardLe : (S.filter (fun p => 60 * S.card < p)).card ≤ S.card :=
-    Finset.card_le_card hFilterSubset
-  have hLbound : L ≤ x ^ (T + 1) := by
-    calc
-      L = (S.filter (fun p => 60 * S.card < p)).prod id := hL
-      _ ≤ x ^ (S.filter (fun p => 60 * S.card < p)).card := by
-        apply Finset.prod_le_pow_card
-        intro p hp
-        exact (hS p (Finset.mem_filter.mp hp).1).2.1
-      _ ≤ x ^ S.card := Nat.pow_le_pow_right hxone hTailCardLe
-      _ = x ^ (T + 1) := by rw [hScard]
-  have hx3le5 : x ^ 3 ≤ x ^ 5 := Nat.pow_le_pow_right hxone (by norm_num only : 3 ≤ 5)
-  have hkX5 : k ^ 5 ≤ x ^ 5 := le_trans hkpow hx3le5
-  have hkX : k ≤ x := (Nat.pow_le_pow_iff_left (by norm_num only : 5 ≠ 0)).mp hkX5
-  have hkN : k * N ≤ x ^ 2 := by
-    calc
-      k * N ≤ x * x := Nat.mul_le_mul hkX hNleX
-      _ = x ^ 2 := by rw [pow_two]
-  have hLambdaBound : ArithmeticFunction.carmichael L ≤ x ^ 2 :=
-    le_trans (Nat.le_of_dvd (Nat.mul_pos hk hNpos) hLlambda) hkN
-  exact
-    ⟨hLcoprimeFour, hFactorPower, hFactorBound, hP2.1, hP2.2, hProp15Input, hLbound, hLambdaBound⟩
-
-/--
-Inputs: seed data with cutoff multiplier `C ≥ 60`, the reciprocal-sum bound
-`1 / C`, and the size bounds used for the modulus-four application.
-
-Claim: the tail product satisfies `ReliableProp15ModFourInput` together with
-the P2, factor-size, and Carmichael bounds.
-
-Content: the stronger reciprocal-sum estimate implies reliable's fixed
-`1 / 60` condition while the larger cutoff preserves oddness and the P2
-lower bound.
-
-Proof: repeat the finite arithmetic completion at cutoff `C`, and weaken the
-reciprocal-sum field using `60 ≤ C`.
-
-Role: this converts the improved seed-tail output into the arithmetic input
-required by Proposition 1.5.
--/
+/-- Suppose L is squarefree and its prime factors are the elements of a seed set S
+above C times its size, with C at least sixty. Assume at least half remain, S has
+T + 1 elements bounded by x, and the stated power and divisibility bounds hold.
+Then L satisfies the modulus-four input, with the displayed bounds on the factors,
+product and Carmichael exponent. Recover the product from squarefreeness and use
+the selected cardinality directly for the lower bounds in the progression step. -/
 theorem seed_modulus_arithmetic_cutoff (C : ℕ) (hC60 : 60 ≤ C) {x N T k : ℕ} {S : Finset ℕ} {L : ℕ}
     (hx : 2 ≤ x) (hNpos : 0 < N) (hNleX : N ≤ x) (hk : 0 < k) (hkpow : k ^ 5 ≤ x ^ 3)
-    (hScard : S.card = T + 1) (hTpower : (T + 1) ^ 4 ≤ x)
-    (hS :
-      ∀ p ∈ S, Nat.Prime p ∧ p ≤ x ∧ ∃ d, d ∣ N ∧ d ≤ reliableProp15DivisorCutoff x ∧ p = d * k + 1)
-    (hL : L = (S.filter (fun p => C * S.card < p)).prod id) (hLsq : Squarefree L)
-    (hLprimeFactors : L.primeFactors = S.filter (fun p => C * S.card < p))
-    (hLreciprocal : (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (C : ℝ)⁻¹)
+    (hScard : S.card = T + 1) (hTpower : (T + 1) ^ 4 ≤ x) (hS : ∀ p ∈ S, p ≤ x)
+    (hLsq : Squarefree L) (hLprimeFactors : L.primeFactors = S.filter (fun p => C * S.card < p))
     (hLlambda : ArithmeticFunction.carmichael L ∣ k * N)
-    (hprimeCount : 2 * Nat.primeCounting (C * S.card) ≤ S.card) :
+    (hTail : S.card ≤ 2 * (S.filter (fun p => C * S.card < p)).card) :
     Nat.Coprime L 4 ∧
       L.primeFactors.card ^ 4 ≤ x ∧
       (∀ r, r ∣ L → Nat.Prime r → r ≤ x) ∧
@@ -889,73 +399,36 @@ theorem seed_modulus_arithmetic_cutoff (C : ℕ) (hC60 : 60 ≤ C) {x N T k : �
       3 ≤ ArithmeticFunction.carmichael L ∧
       ReliableProp15ModFourInput L x ∧
       L ≤ x ^ (T + 1) ∧ ArithmeticFunction.carmichael L ≤ x ^ 2 := by
-  have hC4 : 4 < C := lt_of_lt_of_le (by norm_num only : 4 < 60) hC60
-  have hFilterSubset : S.filter (fun p => C * S.card < p) ⊆ S := by
-    intro p hp
-    exact (Finset.mem_filter.mp hp).1
-  have hFactorCard : L.primeFactors.card ≤ S.card := by
+  have hSpos : 0 < S.card := hScard.symm ▸ Nat.succ_pos T
+  have hsub : L.primeFactors ⊆ S := hLprimeFactors.symm ▸ Finset.filter_subset _ _
+  have hcard := Finset.card_le_card hsub
+  have hne : L.primeFactors.Nonempty := by
     rw [hLprimeFactors]
-    exact Finset.card_le_card hFilterSubset
-  have hFactorPower : L.primeFactors.card ^ 4 ≤ x := by
-    calc
-      L.primeFactors.card ^ 4 ≤ S.card ^ 4 := Nat.pow_le_pow_left hFactorCard 4
-      _ = (T + 1) ^ 4 := by rw [hScard]
-      _ ≤ x := hTpower
-  have hLpos : 0 < L := by
-    rw [hL]
-    apply Finset.prod_pos
+    exact Finset.card_pos.mp (Nat.pos_of_mul_pos_left (hSpos.trans_le hTail))
+  have hlarge : ∀ p ∈ L.primeFactors, 4 ≤ p := by
     intro p hp
-    exact Nat.Prime.pos (hS p (Finset.mem_filter.mp hp).1).1
-  have hLcoprimeTwo : Nat.Coprime L 2 := by
-    rw [hL]
-    apply Nat.Coprime.prod_left
-    intro p hp
-    have hprime := (hS p (Finset.mem_filter.mp hp).1).1
-    have hSpos : 0 < S.card := by
-      rw [hScard]; exact Nat.succ_pos T
-    have hSone : 1 ≤ S.card := Nat.succ_le_iff.mpr hSpos
-    have hCscale : C ≤ C * S.card := by simpa only [Nat.mul_one] using Nat.mul_le_mul_left C hSone
-    have hcut := (Finset.mem_filter.mp hp).2
-    have hpgt2 : 2 < p :=
-      lt_trans (lt_trans (by norm_num only : 2 < 4) hC4) (lt_of_le_of_lt hCscale hcut)
-    rw [Nat.coprime_two_right]
-    exact Nat.Prime.odd_of_ne_two hprime (ne_of_gt hpgt2)
-  have hLcoprimeFour : Nat.Coprime L 4 := by
-    simpa only [show (4 : ℕ) = 2 ^ 2 by norm_num only] using (Nat.Coprime.pow_right 2 hLcoprimeTwo)
-  have hFactorBound : ∀ r, r ∣ L → Nat.Prime r → r ≤ x := by
-    intro r hr hprime
-    have hmem : r ∈ L.primeFactors := Nat.mem_primeFactors.mpr ⟨hprime, hr, Nat.ne_of_gt hLpos⟩
-    rw [hLprimeFactors] at hmem
-    exact (hS r (Finset.mem_filter.mp hmem).1).2.1
-  have hSpos : 0 < S.card := by
-    rw [hScard]; exact Nat.succ_pos T
-  have hP2 :=
-    seed_prime_tail_p2_lower_bounds_of_cutoff S C hC4 (fun p hp => (hS p hp).1) hSpos hprimeCount
-  change
-    2 < (S.filter (fun p => C * S.card < p)).prod id ∧
-      3 ≤ ArithmeticFunction.carmichael ((S.filter (fun p => C * S.card < p)).prod id) at hP2
-  rw [← hL] at hP2
-  have hCreciprocal : (C : ℝ)⁻¹ ≤ (1 / 60 : ℝ) := by
-    rw [one_div]
-    have hCposReal : (0 : ℝ) < C := by
-      exact_mod_cast (lt_of_lt_of_le (by norm_num only : 0 < 60) hC60)
-    exact (inv_le_inv₀ hCposReal (by norm_num only)).2 (by exact_mod_cast hC60)
-  have hLreciprocal60 : (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ) :=
-    le_trans hLreciprocal hCreciprocal
-  have hProp15Input : ReliableProp15ModFourInput L x :=
-    ⟨hLsq, hLcoprimeFour, hFactorPower, hLreciprocal60⟩
-  have hxone : 1 ≤ x := le_trans (by norm_num only : 1 ≤ 2) hx
-  have hTailCardLe : (S.filter (fun p => C * S.card < p)).card ≤ S.card :=
-    Finset.card_le_card hFilterSubset
+    rw [hLprimeFactors] at hp
+    exact
+      (show 4 ≤ 60 by decide).trans
+        (hC60.trans ((Nat.le_mul_of_pos_right C hSpos).trans (Finset.mem_filter.mp hp).2.le))
+  have hp :=
+    primeProduct_lower L.primeFactors hne (fun _ h => Nat.prime_of_mem_primeFactors h) hlarge
+  have hprod : L.primeFactors.prod id = L := Nat.prod_primeFactors_of_squarefree hLsq
+  rw [hprod] at hp
+  have hFactorPower := (Nat.pow_le_pow_left (hcard.trans_eq hScard) 4).trans hTpower
+  have hFactorBound : ∀ r, r ∣ L → Nat.Prime r → r ≤ x := fun r hd hr =>
+    hS r (hsub (Nat.mem_primeFactors.mpr ⟨hr, hd, hLsq.ne_zero⟩))
+  have hrec : (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (1 / 60 : ℝ) := by
+    rw [hLprimeFactors, one_div]
+    exact_mod_cast
+      tail_filter_reciprocal_sum_le_inverse_cutoff S (C * S.card) 60 (by decide)
+        (Nat.mul_le_mul_right _ hC60)
+  have hProp15Input : ReliableProp15ModFourInput L x := ⟨hLsq, hp.1, hFactorPower, hrec⟩
+  have hxone := Nat.le_of_succ_le hx
   have hLbound : L ≤ x ^ (T + 1) := by
-    calc
-      L = (S.filter (fun p => C * S.card < p)).prod id := hL
-      _ ≤ x ^ (S.filter (fun p => C * S.card < p)).card := by
-        apply Finset.prod_le_pow_card
-        intro p hp
-        exact (hS p (Finset.mem_filter.mp hp).1).2.1
-      _ ≤ x ^ S.card := Nat.pow_le_pow_right hxone hTailCardLe
-      _ = x ^ (T + 1) := by rw [hScard]
+    have hb : L.primeFactors.prod id ≤ x ^ L.primeFactors.card :=
+      Finset.prod_le_pow_card L.primeFactors id x (fun p h => hS p (hsub h))
+    exact hprod.symm.le.trans (hb.trans (Nat.pow_le_pow_right hxone (hcard.trans_eq hScard)))
   have hx3le5 : x ^ 3 ≤ x ^ 5 := Nat.pow_le_pow_right hxone (by norm_num only : 3 ≤ 5)
   have hkX5 : k ^ 5 ≤ x ^ 5 := le_trans hkpow hx3le5
   have hkX : k ≤ x := (Nat.pow_le_pow_iff_left (by norm_num only : 5 ≠ 0)).mp hkX5
@@ -965,8 +438,7 @@ theorem seed_modulus_arithmetic_cutoff (C : ℕ) (hC60 : 60 ≤ C) {x N T k : �
       _ = x ^ 2 := by rw [pow_two]
   have hLambdaBound : ArithmeticFunction.carmichael L ≤ x ^ 2 :=
     le_trans (Nat.le_of_dvd (Nat.mul_pos hk hNpos) hLlambda) hkN
-  exact
-    ⟨hLcoprimeFour, hFactorPower, hFactorBound, hP2.1, hP2.2, hProp15Input, hLbound, hLambdaBound⟩
+  exact ⟨hp.1, hFactorPower, hFactorBound, hp.2.1, hp.2.2, hProp15Input, hLbound, hLambdaBound⟩
 
 /-- A prime set of size at least `s + π(c*s)` contains exactly `s`
 primes above `c*s`. The small-prime count covers every excluded element. -/
@@ -978,7 +450,10 @@ theorem exists_seed_subset_exact (S : Finset ℕ) (c s : ℕ) (hprime : ∀ p �
   have hpart : (S.filter (fun p => p ≤ c * s)).card + A.card = S.card := by
     simpa only [A, not_le] using
       (Finset.card_filter_add_card_filter_not (s := S) (fun p => p ≤ c * s))
-  have hs : s ≤ A.card := by omega
+  have hs : s ≤ A.card := by
+    apply Nat.le_of_add_le_add_left (a := (S.filter (fun p => p ≤ c * s)).card)
+    rw [hpart, Nat.add_comm]
+    exact (Nat.add_le_add_left hsmall s).trans hcount
   obtain ⟨P, hPA, hcard⟩ := Finset.exists_subset_card_eq hs
   exact
     ⟨P, hPA.trans (Finset.filter_subset _ _), hcard, fun p hp => (Finset.mem_filter.mp (hPA hp)).2⟩
@@ -987,8 +462,8 @@ theorem exists_seed_subset_exact (S : Finset ℕ) (c s : ℕ) (hprime : ∀ p �
 divisors, both reciprocal sums at most `1/c`, and Carmichael function
 dividing the common predecessor multiple `M`. A bound `M ≤ R` also gives
 the product and totient bounds `(R+1)^s` and `R^s`. -/
-theorem exists_exact_seed_modulus (S : Finset ℕ) (c s M R : ℕ) (hc : 0 < c) (hs : 0 < s)
-    (hM : 0 < M) (hMR : M ≤ R) (hprime : ∀ p ∈ S, p.Prime) (hprev : ∀ p ∈ S, p - 1 ∣ M)
+theorem exists_exact_seed_modulus (S : Finset ℕ) (c s M R : ℕ) (hc : 0 < c) (hM : 0 < M)
+    (hMR : M ≤ R) (hprime : ∀ p ∈ S, p.Prime) (hprev : ∀ p ∈ S, p - 1 ∣ M)
     (hcount : s + Nat.primeCounting (c * s) ≤ S.card) :
     ∃ P : Finset ℕ,
       P ⊆ S ∧
@@ -1008,23 +483,12 @@ theorem exists_exact_seed_modulus (S : Finset ℕ) (c s M R : ℕ) (hc : 0 < c) 
   have hdata := NumberTheory.PrimeProducts.squarefree_prime_product_primeFactors P hp
   have hprevR (p : ℕ) (hp : p ∈ P) : p - 1 ≤ R := (Nat.le_of_dvd hM (hprev p (hPS hp))).trans hMR
   have hlam := carmichael_prod_dvd_of_prime_predecessors_dvd P M hp (fun p hp => hprev p (hPS hp))
-  have hcR : (0 : ℝ) < c := Nat.cast_pos.mpr hc
-  have hsR : (0 : ℝ) < s := Nat.cast_pos.mpr hs
-  have hcs : (0 : ℝ) < (c : ℝ) * s := mul_pos hcR hsR
   have hshift : (∑ p ∈ P, ((p : ℝ) - 1)⁻¹) ≤ (c : ℝ)⁻¹ := by
-    calc
-      _ ≤ ∑ _p ∈ P, ((c : ℝ) * s)⁻¹ := by
-        apply Finset.sum_le_sum
-        intro p hp
-        have hle : c * s ≤ p - 1 := by
-          have := hcut p hp; omega
-        have hleR : (c : ℝ) * s ≤ (p : ℝ) - 1 := by
-          have hcast : ((c * s : ℕ) : ℝ) ≤ ((p - 1 : ℕ) : ℝ) := Nat.cast_le.mpr hle
-          rwa [Nat.cast_mul, Nat.cast_sub (hprime p (hPS hp)).one_lt.le, Nat.cast_one] at hcast
-        exact inv_anti₀ hcs hleR
-      _ = _ := by
-        rw [Finset.sum_const, nsmul_eq_mul, hcard]
-        field_simp [hcR.ne', hsR.ne']
+    refine sum_inv_le_inv_of_card P (fun p => (p : ℝ) - 1) (Nat.cast_pos.mpr hc) ?_
+    intro p hpP
+    have hle := Nat.le_sub_one_of_lt (hcut p hpP)
+    rw [hcard, ← Nat.cast_mul, ← Nat.cast_one (R := ℝ), ← Nat.cast_sub (hp p hpP).one_lt.le]
+    exact Nat.cast_le.mpr hle
   have hrec : (∑ p ∈ P, (p : ℝ)⁻¹) ≤ (c : ℝ)⁻¹ := by
     apply le_trans _ hshift
     apply Finset.sum_le_sum
@@ -1100,5 +564,11 @@ theorem primeCounting_half_at {R n : ℕ} (hR : 0 < R) (hn : 4 * 4 ^ (4 * R) ≤
     linarith only [htheta]
   have hb : 2 * (Nat.primeCounting (R * n) : ℝ) ≤ n := by linarith only [h, ht, hsmall]
   exact_mod_cast hb
+
+/-- For a fixed positive multiplier C, the prime count through C n is eventually
+at most half of n. Use the explicit seed threshold in the asymptotic constructions. -/
+theorem eventually_primeCounting_mul_le_half (C : ℕ) (hC : 0 < C) :
+    ∀ᶠ n : ℕ in Filter.atTop, 2 * Nat.primeCounting (C * n) ≤ n :=
+  (Filter.eventually_ge_atTop _).mono fun _ h => primeCounting_half_at hC h
 
 end PseudoPrime.AnalyticNumberTheory.AGP

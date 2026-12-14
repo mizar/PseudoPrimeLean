@@ -295,7 +295,7 @@ theorem exists_primes_of_exact_seed (S E : Finset ℕ) {s M R X q T : ℕ} (hs :
                 Nat.Prime p ∧
                   p ≤ X ^ 5 ∧ p % 4 = 3 ∧ ∃ d, d ∣ L ∧ q < d ∧ d ≤ X ^ 2 ∧ p = d * k + 1 := by
   obtain ⟨S', hsub, hcard, hcut, hsq, hfac, _, hrec, _, hlam, hlamR, hLR, hφ⟩ :=
-    exists_exact_seed_modulus S 60 s M R (by decide) hs hM hMR hprime hprev hcount
+    exists_exact_seed_modulus S 60 s M R (by decide) hM hMR hprime hprev hcount
   let L := S'.prod id
   have hL : 0 < L := Nat.pos_of_ne_zero hsq.ne_zero
   have hω : L.primeFactors.card = s := by rw [hfac, hcard]

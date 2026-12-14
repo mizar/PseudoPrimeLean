@@ -3904,7 +3904,7 @@ theorem eventually_eighths_sieve_subexp {ε : ℝ} (hε : 0 < ε) :
 allowance gives a squarefree seed with exactly s prime factors above c s.
 The common quotient bounds the Carmichael exponent through divisibility by k N. -/
 theorem exact_seed_of_strict_mass {α X : ℝ} (hX : 1 < X) (D : Finset ℕ) {K N c s : ℕ} (hc : 0 < c)
-    (hs : 0 < s) (hN : 0 < N) (hD : ∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α) (hdN : ∀ d ∈ D, d ∣ N)
+    (hN : 0 < N) (hD : ∀ d ∈ D, 0 < d ∧ (d : ℝ) ≤ X ^ α) (hdN : ∀ d ∈ D, d ∣ N)
     (hK : X ^ (1 - α) ≤ (K : ℝ))
     (hmass :
       K * (s + Nat.primeCounting (c * s)) <
@@ -3921,7 +3921,7 @@ theorem exact_seed_of_strict_mass {α X : ℝ} (hX : 1 < X) (D : Finset ℕ) {K 
     rw [he, Nat.add_sub_cancel, Nat.mul_comm d k]
     exact Nat.mul_dvd_mul_left k (hdN d hd)
   obtain ⟨P, hPS, hPc, hcut, hsq, hfac, _, _, _, hlam, _⟩ :=
-    exists_exact_seed_modulus S c s (k * N) (k * N) hc hs (Nat.mul_pos hk hN) (le_refl _)
+    exists_exact_seed_modulus S c s (k * N) (k * N) hc (Nat.mul_pos hk hN) (le_refl _)
       (fun p hp => (hS p hp).1) hprev hcard.le
   refine ⟨k, P.prod id, hk, hkK, hsq, congrArg Finset.card hfac |>.trans hPc, hlam, ?_⟩
   rw [hfac]
@@ -4020,7 +4020,7 @@ theorem eventually_exact_seed_of_good_theta {a c ρ α : ℝ} (ha : 0 < a) (hac 
   have hsize : s + Nat.primeCounting (60 * s) ≤ 64 * s := by linarith only [hπ, hs]
   exact
     exact_seed_of_strict_mass (Real.one_lt_exp_iff.mpr (mul_pos hρ (Nat.cast_pos.mpr hz))) G
-      (by decide : 0 < 60) hs hN hD (fun d h => (hd d h).1) (Nat.le_ceil u)
+      (by decide : 0 < 60) hN hD (fun d h => (hd d h).1) (Nat.le_ceil u)
       ((Nat.mul_le_mul_left _ hsize).trans_lt (hmass G G (Finset.Subset.refl _) hcard hD ht))
 
 /-- After halving the rounded seed size and deleting D factors, its nontrivial

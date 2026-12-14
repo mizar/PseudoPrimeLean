@@ -169,7 +169,6 @@ theorem progression_auxiliary_data_exists (c₀ : ℝ) (xSeed x₀ : ℕ) :
   have hStrongSeedData :=
     seed_prime_tail_auxiliary_modulus_data_of_cutoff S k N 1024 (by norm_num only) hSprime hSseed
       hSpos hprimeCount1024
-  have hL1024 : L1024 = (S.filter (fun p => 1024 * S.card < p)).prod id := rfl
   have hzge2 : 2 ≤ z := le_trans (by norm_num only : 2 ≤ 10) (le_trans hm10 hmlez)
   have hNge2 : 2 ≤ N :=
     le_trans hzge2 (le_trans (Nat.le_self_pow (by norm_num only : 3 ≠ 0) z) hNlower)
@@ -186,20 +185,15 @@ theorem progression_auxiliary_data_exists (c₀ : ℝ) (xSeed x₀ : ℕ) :
   have hStrongArithmetic :=
     seed_modulus_arithmetic_cutoff 1024 (by norm_num only : 60 ≤ 1024)
       (le_trans hNge2 (Nat.le_self_pow (by norm_num only : 5 ≠ 0) N))
-      (NumberTheory.PrimeProducts.primeProductLE_pos z) hNleN5 hk hkpow hScard hTpowX hS hL1024
-      hSqStrong hpfStrong hrecipStrong hlambdaDivStrong hprimeCount1024
+      (NumberTheory.PrimeProducts.primeProductLE_pos z) hNleN5 hk hkpow hScard hTpowX
+      (fun p h => (hS p h).2.1) hSqStrong hpfStrong hlambdaDivStrong hcardStrong
   rcases hStrongArithmetic with
     ⟨_, _, hfactorStrong, hLStrong, hlambdaStrong, hProp15Strong, hLboundStrong, hLambdaBoundStrong⟩
   have hFactorCountStrong : (T + 1) / 2 ≤ L1024.primeFactors.card := by
     rw [hpfStrong, ← hScard]
     exact Nat.div_le_of_le_mul hcardStrong
   have hrecipStrongL : (∑ r ∈ L1024.primeFactors, (r : ℝ)⁻¹) ≤ (1 / 1024 : ℝ) := by
-    have hdivEq : ((1024 : ℕ) : ℝ)⁻¹ = (1 / 1024 : ℝ) := by norm_num only
-    have hsumStrongFilter :
-      (∑ p ∈ S.filter (fun p => 1024 * S.card < p), (p : ℝ)⁻¹) ≤ ((1024 : ℕ) : ℝ)⁻¹ := by
-      simpa only [hpfStrong] using hrecipStrong
-    rw [hL1024, hpfStrong]
-    exact le_trans hsumStrongFilter (le_of_eq hdivEq)
+    simpa only [one_div, Nat.cast_ofNat] using hrecipStrong
   exact
     progressionAuxiliaryData_of_p2_seed_scale hc₀ hm10 hz hNlower hNupper hTupper hWSeed hcscaleSeed
       hratio hLargeEnough hrecipStrongL hLStrong hProp15Strong hbasecut hfactorStrong hlambdaStrong

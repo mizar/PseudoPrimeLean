@@ -345,7 +345,9 @@ theorem full_divisor_data_with_lambda {c₀ : ℝ} {J R : ℕ} (hc₀ : 0 < c₀
   have hXpos : 0 < X := lt_of_lt_of_le hNpos hNleX
   have hqpos : 0 < q := Nat.pow_pos hXpos
   have hqTwo : 2 ≤ q := by
-    have hNtwo : 2 ≤ N := le_trans (Nat.le_self_pow (by omega : 3 * u ≠ 0) 2) hNlower
+    have hu : 0 < u := lt_of_lt_of_le (by decide : 0 < 10) hu10
+    have hNtwo : 2 ≤ N :=
+      le_trans (Nat.le_self_pow (Nat.mul_pos (by decide : 0 < 3) hu).ne' 2) hNlower
     calc
       2 ≤ X := le_trans hNtwo hNleX
       _ ≤ X ^ 5 := Nat.le_self_pow (by norm_num only : 5 ≠ 0) X
@@ -365,18 +367,6 @@ theorem full_divisor_data_with_lambda {c₀ : ℝ} {J R : ℕ} (hc₀ : 0 < c₀
       (T + 1) ^ 4 ≤ X ^ 4 := Nat.pow_le_pow_left hTleX 4
       _ ≤ X ^ 5 := Nat.pow_le_pow_right hXpos (by norm_num only : 4 ≤ 5)
       _ = q := rfl
-  have hSArithmetic :
-    ∀ p ∈ S,
-      Nat.Prime p ∧ p ≤ q ∧ ∃ d, d ∣ N ∧ d ≤ reliableProp15DivisorCutoff q ∧ p = d * k + 1 := by
-    intro p hp
-    rcases hS p hp with ⟨hpPrime, hpBound, d, hdN, hpEq⟩
-    refine ⟨hpPrime, hpBound, d, hdN, ?_, hpEq⟩
-    calc
-      d ≤ N := Nat.le_of_dvd hNpos hdN
-      _ ≤ X := hNleX
-      _ ≤ reliableProp15DivisorCutoff q := by
-        rw [show q = X ^ 5 by rfl, prop15Cutoff_fifthPower_eq_square X hXpos]
-        exact Nat.le_self_pow (by norm_num only : 2 ≠ 0) X
   have hkParts := Finset.mem_filter.mp hk
   have hkInterval := Finset.mem_Icc.mp hkParts.1
   have hkpos : 0 < k := lt_of_lt_of_le (by norm_num only : 0 < 1) hkInterval.1
@@ -384,14 +374,10 @@ theorem full_divisor_data_with_lambda {c₀ : ℝ} {J R : ℕ} (hc₀ : 0 < c₀
     calc
       k ^ 5 ≤ (X ^ 3) ^ 5 := Nat.pow_le_pow_left hkInterval.2 5
       _ = X ^ (3 * 5) := (Nat.pow_mul X 3 5).symm
-      _ = X ^ (5 * 3) := congrArg (fun n : ℕ ↦ X ^ n) (by omega)
+      _ = X ^ (5 * 3) := rfl
       _ = (X ^ 5) ^ 3 := Nat.pow_mul X 5 3
       _ = q ^ 3 := rfl
   have hNleq : N ≤ q := le_trans hNleX (Nat.le_self_pow (by norm_num only : 5 ≠ 0) X)
-  have hcountTail' : 2 * Nat.primeCounting (R * S.card) ≤ S.card := by
-    simpa only [hScard] using hcountTail
-  have hReciprocal' : (∑ p ∈ L.primeFactors, (p : ℝ)⁻¹) ≤ (R : ℝ)⁻¹ := by
-    simpa only [one_div, Nat.cast_ofNat] using hReciprocal
   have hTailArithmetic :
     Nat.Coprime L 4 ∧
       L.primeFactors.card ^ 4 ≤ q ∧
@@ -400,7 +386,7 @@ theorem full_divisor_data_with_lambda {c₀ : ℝ} {J R : ℕ} (hc₀ : 0 < c₀
       3 ≤ ArithmeticFunction.carmichael L ∧
       ReliableProp15ModFourInput L q ∧ L ≤ q ^ (T + 1) ∧ ArithmeticFunction.carmichael L ≤ q ^ 2 :=
     @seed_modulus_arithmetic_cutoff R hR q N T k S L hqTwo hNpos hNleq hkpos hkpow hScard hTpower
-      hSArithmetic hL hSquarefree hLprimeFactors hReciprocal' hCarmichaelDiv hcountTail'
+      (fun p h => (hS p h).2.1) hSquarefree hLprimeFactors hCarmichaelDiv hTailCard
   rcases hTailArithmetic with
     ⟨_hCoprimeFour, _hFactorCount, hFactorBound, hLlarge', hCarmichaelLower', hProp15Input, hLBound,
       hCarmichaelUpper⟩
@@ -426,8 +412,9 @@ theorem full_divisor_data_with_lambda {c₀ : ℝ} {J R : ℕ} (hc₀ : 0 < c₀
     reliableProp15ModFourInput_mono hProp15Input hqleY5
   let aux : AGPProgressionAuxiliaryData W C c₀ X₀ R :=
     auxiliaryData_of_full_divisor_seed_with_cutoff (R := R) hc₀ hqTwo hLlarge' (Nat.succ_pos T)
-      hJpos rfl hYlarge hProp15InputY hReciprocal hCW hFactorBound hCarmichaelLower' hScard
-      hLprimeFactors hTailCard hLBound hCarmichaelUpper hbox
+      hJpos rfl hYlarge hProp15InputY hReciprocal hCW hFactorBound hCarmichaelLower'
+      (seed_tail_prime_factor_floor_half hScard hLprimeFactors hTailCard) hLBound hCarmichaelUpper
+      hbox
   have hSharp : ArithmeticFunction.carmichael L ≤ N ^ (3 * J + 1) := by
     calc
       _ ≤ k * N := Nat.le_of_dvd (Nat.mul_pos hkpos hNpos) hCarmichaelDiv

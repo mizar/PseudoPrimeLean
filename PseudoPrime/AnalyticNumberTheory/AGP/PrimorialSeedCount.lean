@@ -759,8 +759,12 @@ theorem exists_seed_tail_modulus_of_small_supply {R : ℕ} (hR : 4 < R) (N J D�
   obtain ⟨hSquarefreeL, hPrimeFactorsL, hReciprocalL, hCarmichaelL, hTailCard⟩ :=
     seed_prime_tail_auxiliary_modulus_data_of_cutoff S k N R (lt_trans (by decide : 0 < 4) hR)
       hprime hseed hSpos hcount
-  have hP2 := seed_prime_tail_p2_lower_bounds_of_cutoff S R hR hprime hSpos hcount
-  have hP2' : 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L := by simpa only [L, Ptail] using hP2
+  have hne : Ptail.Nonempty :=
+    Finset.card_pos.mp (Nat.pos_of_mul_pos_left (hSpos.trans_le hTailCard))
+  have hP2' : 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L :=
+    (primeProduct_lower Ptail hne (fun p h => hprime p (Finset.mem_filter.mp h).1)
+        (fun _ h =>
+          hR.le.trans ((Nat.le_mul_of_pos_right R hSpos).trans (Finset.mem_filter.mp h).2.le))).2
   have hSdata : ∀ p ∈ S, Nat.Prime p ∧ p ≤ X ^ 5 ∧ ∃ d, d ∣ N ∧ p = d * k + 1 := by
     intro p hp
     rcases hP p (hSsub hp) with ⟨hprimeP, hboundP, _, d, hdD, hEq⟩
@@ -787,7 +791,7 @@ theorem exists_seed_tail_modulus_of_small_supply {R : ℕ} (hR : 4 < R) (N J D�
     rw [hPrimeFactorsL] at hmem
     exact (hSdata r (Finset.mem_filter.mp hmem).1).2.1
   have hNleX : N ≤ X := by
-    have hpow : N ^ 1 ≤ N ^ J := Nat.pow_le_pow_right hN (by omega)
+    have hpow : N ^ 1 ≤ N ^ J := Nat.pow_le_pow_right hN hJ
     exact le_trans (by simpa only [Nat.pow_one] using hpow) hNJ
   have hkX : k ≤ X ^ 3 := (mem_positiveCoprimeParameters.mp hk).2.1
   have hkn : k * N ≤ (X ^ 5) ^ 2 := by
@@ -795,7 +799,7 @@ theorem exists_seed_tail_modulus_of_small_supply {R : ℕ} (hR : 4 < R) (N J D�
       k * N ≤ X ^ 3 * X := Nat.mul_le_mul hkX hNleX
       _ ≤ X ^ 5 * X ^ 5 := by
         exact
-          Nat.mul_le_mul (Nat.pow_le_pow_right (by omega) (by norm_num only))
+          Nat.mul_le_mul (Nat.pow_le_pow_right (hN.trans_le hNleX) (by norm_num only))
             (Nat.le_self_pow (by norm_num only) X)
       _ = (X ^ 5) ^ 2 := by rw [pow_two]
   have hkpos : 0 < k := Nat.succ_le_iff.mp (mem_positiveCoprimeParameters.mp hk).1
@@ -1006,7 +1010,7 @@ theorem seed_primes_of_direct_theta {N X T : ℕ} (D : Finset ℕ) (hN : 0 < N) 
 
 /-- The direct first-stage margin selects exactly s seed primes above 60s. Their
 product is at most R^s and their predecessor lcm divides a common integer at most R. -/
-theorem exact_seed_of_direct_theta {N X s : ℕ} (hs : 0 < s) (D : Finset ℕ) (hN : 0 < N) (hX : 0 < X)
+theorem exact_seed_of_direct_theta {N X s : ℕ} (D : Finset ℕ) (hN : 0 < N) (hX : 0 < X)
     (hR : 1 < N * X ^ 3) (hd : ∀ d ∈ D, 0 < d ∧ d ∣ N)
     (hθ :
       ∀ d ∈ D,
@@ -1028,9 +1032,9 @@ theorem exact_seed_of_direct_theta {N X s : ℕ} (hs : 0 < s) (D : Finset ℕ) (
             ArithmeticFunction.carmichael L ≤ R ∧ (∑ p ∈ P, ((p : ℝ) - 1)⁻¹) ≤ 1 / 60 := by
   dsimp only
   obtain ⟨M, hM, hMR, S, hn, hS⟩ := seed_primes_of_direct_theta D hN hX hR hd hθ hcount
-  have hcard : s + Nat.primeCounting (60 * s) ≤ S.card := by omega
+  have hcard : s + Nat.primeCounting (60 * s) ≤ S.card := Nat.le_of_pred_lt hn
   obtain ⟨P, hPS, hsize, hcut, hsq, hf, _, _, hshift, _, hlam, _, hφ⟩ :=
-    exists_exact_seed_modulus S 60 s M (N * X ^ 3) (by decide) hs hM hMR (fun p ho ↦ (hS p ho).1)
+    exists_exact_seed_modulus S 60 s M (N * X ^ 3) (by decide) hM hMR (fun p ho ↦ (hS p ho).1)
       (fun p ho ↦ (hS p ho).2.2) hcard
   have hbound := Finset.prod_le_pow_card P id (N * X ^ 3) (fun p ho ↦ (hS p (hPS ho)).2.1)
   rw [hsize] at hbound
