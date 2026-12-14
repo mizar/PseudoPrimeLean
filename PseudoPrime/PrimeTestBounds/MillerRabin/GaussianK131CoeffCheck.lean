@@ -1926,7 +1926,7 @@ private theorem coeff_secondary_from_main (k : ℕ) :
 /-- The two coefficient checks for the remaining K131 curvature signs.
 The normalized power coefficients must admit rational upper bounds whose
 Bernstein transform passes the selected certificate row. -/
-def K131CoeffCheck (i : Fin 5) (a b : ℝ) (P : Polynomial ℝ) : Prop :=
+def K131Cert (i : Fin 5) (a b : ℝ) (P : Polynomial ℝ) : Prop :=
   ∃ A : Fin (k131BernsteinDegree i + 1) → ℚ,
     (∀ j, (P.comp (Polynomial.C a + Polynomial.C (b - a) * Polynomial.X)).coeff j.val ≤ (A j : ℝ)) ∧
       ∀ k,
@@ -1944,8 +1944,8 @@ def K131BernsteinCheck (i : Fin 5) (a b : ℝ) (P : Polynomial ℝ) : Prop :=
       (k131BernsteinUpper i k : ℝ)
 
 /-- Componentwise power upper bounds also certify the direct Bernstein comparison. -/
-theorem K131CoeffCheck.toBernstein {i : Fin 5} {a b : ℝ} {P : Polynomial ℝ}
-    (h : K131CoeffCheck i a b P) : K131BernsteinCheck i a b P := by
+theorem K131Cert.toBernstein {i : Fin 5} {a b : ℝ} {P : Polynomial ℝ} (h : K131Cert i a b P) :
+    K131BernsteinCheck i a b P := by
   obtain ⟨A, hA, hcheck⟩ := h
   intro k
   apply (bernstein_transform_mono hA k).trans
@@ -1985,7 +1985,7 @@ private theorem k131_dominant_check_of_rational
             dominantCoeffUpper j.val * ((k.val.choose j.val : ℚ) / ((19 : ℕ).choose j.val : ℚ))) ≤
           k131BernsteinUpper 0 k) :
     K131BernsteinCheck 0 0 3 k131DominantCheckPoly := by
-  apply K131CoeffCheck.toBernstein
+  apply K131Cert.toBernstein
   refine ⟨fun j ↦ dominantCoeffUpper j.val, ?_, hc⟩
   intro j
   rw [sub_zero]
@@ -2128,7 +2128,7 @@ theorem k131_coeff_check_of_power {i : Fin 5} {a b : ℝ} {P : Polynomial ℝ}
         (∑ j : Fin (k131BernsteinDegree i + 1),
             A j * ((k.val.choose j.val : ℚ) / ((k131BernsteinDegree i).choose j.val : ℚ))) ≤
           k131BernsteinUpper i k) :
-    K131CoeffCheck i a b P := by
+    K131Cert i a b P := by
   refine ⟨A, fun k ↦ ?_, hB⟩
   rw [coeff_affine_variable (Nat.lt_succ_of_le hd)]
   exact hA k
