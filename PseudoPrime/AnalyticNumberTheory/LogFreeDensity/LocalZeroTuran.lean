@@ -102,11 +102,7 @@ theorem exists_logDerivLocal {F : ℂ → ℂ} (hFglobal : AnalyticOnNhd ℂ F S
     have hA : AnalyticOnNhd ℂ A Set.univ := fun w _ => analyticAt_id.sub analyticAt_const
     have hbase : analyticOrderAt A (u + 1) ≠ ⊤ := by
       have hAat : AnalyticAt ℂ A (u + 1) := hA (u + 1) trivial
-      have hAnz : A (u + 1) ≠ 0 := by
-        dsimp [A]
-        have heq : (u + 1 : ℂ) - u = 1 := by ring
-        rw [heq]
-        norm_num only
+      have hAnz : A (u + 1) ≠ 0 := by exact (add_sub_cancel_left u (1 : ℂ)).trans_ne one_ne_zero
       rw [hAat.analyticOrderAt_eq_zero.mpr hAnz]
       exact ENat.natCast_ne_top 0
     have horder (w : ℂ) : analyticOrderAt A w ≠ ⊤ :=
@@ -232,7 +228,7 @@ theorem exists_localLogIter {F : ℂ → ℂ} (hFglobal : AnalyticOnNhd ℂ F Se
     apply
       Filter.Eventually.filter_mono
         ((codiscreteWithin_le_codiscrete_inf_principal U).trans inf_le_right)
-    simp
+    exact Filter.eventually_principal.mpr fun _ hx => hx
   have hsfun : (fun z : ℂ => ∑ᶠ u, m u * (z - u)⁻¹) = ∑ u ∈ s, fun w : ℂ => m u * (w - u)⁻¹ := by
     funext z
     rw [finsum_eq_sum_of_support_subset _ (s := s)]
@@ -802,8 +798,7 @@ theorem iterDeriv_center_le {c : ℂ} {R C : ℝ} {f : ℂ → ℂ} (n : ℕ) (h
   have hderiv : iteratedDeriv n F c = iteratedDeriv n f c := by
     have hF : F = fun z => -f c + f z := by
       funext z
-      dsimp [F]
-      ring
+      exact sub_eq_neg_add (f z) (f c)
     rw [hF]
     exact iteratedDeriv_const_add hn (-f c)
   rw [← hderiv]
@@ -962,6 +957,68 @@ theorem exists_completedTuran {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
   · intro u hu
     simpa only [F] using hdomain u hu
 
+/-- An entire function has finite divisor support on a ball. Taking that support
+directly gives the same nodes for all power sums, independently of the exponent. -/
+private theorem ball_divisor_nodes {F : ℂ → ℂ} (hf : AnalyticOnNhd ℂ F Set.univ) (c : ℂ) (r : ℝ) :
+    ∃ s : Finset ℂ,
+      (∀ v, v ∈ s ↔ MeromorphicOn.divisor F (Metric.ball c r) v ≠ 0) ∧
+        ∀ v ∈ s, v ∈ Metric.ball c r ∧ MeromorphicOn.divisor F (Metric.ball c r) v ≠ 0 := by
+  have h : AnalyticOnNhd ℂ F (Metric.closedBall c r) := fun z _ => hf z trivial
+  have hs := h.meromorphicOn.divisor_ball_support_finite
+  refine ⟨hs.toFinset, fun _ => hs.mem_toFinset, ?_⟩
+  intro v hv
+  have hd := hs.mem_toFinset.mp hv
+  exact ⟨(MeromorphicOn.divisor F (Metric.ball c r)).supportWithinDomain hd, hd⟩
+
+/-- A nonzero center value excludes the center from the divisor of an analytic
+function on a positive-radius ball. This makes all reciprocal nodes well defined. -/
+private theorem divisor_center_ne {F : ℂ → ℂ} {c v : ℂ} {r : ℝ}
+    (hf : AnalyticOnNhd ℂ F (Metric.ball c r)) (hr : 0 < r) (hc : F c ≠ 0)
+    (hv : MeromorphicOn.divisor F (Metric.ball c r) v ≠ 0) : c ≠ v := by
+  rintro rfl
+  apply hv
+  rw [MeromorphicOn.AnalyticOnNhd.divisor_apply hf (Metric.mem_ball_self hr),
+    analyticOrderAt_eq_zero.mpr (Or.inr hc)]
+  rfl
+
+/-- A divisor node at distance at most R from a regular, nonzero center
+has reciprocal norm at least 1/R. Use this before taking powers. -/
+private theorem divisor_inv_le {F : ℂ → ℂ} {c v : ℂ} {r R : ℝ}
+    (hf : AnalyticOnNhd ℂ F (Metric.ball c r)) (hr : 0 < r) (hc : F c ≠ 0)
+    (hv : MeromorphicOn.divisor F (Metric.ball c r) v ≠ 0) (hd : ‖c - v‖ ≤ R) :
+    1 / R ≤ ‖(c - v)⁻¹‖ := by
+  have hp := norm_pos_iff.mpr (sub_ne_zero.mpr (divisor_center_ne hf hr hc hv))
+  rw [norm_inv]
+  simpa only [one_div] using one_div_le_one_div_of_le hp hd
+
+/-- A finite set containing a positive integer weight, with all weights
+nonnegative, contributes at least one in norm to the complex numerator. -/
+private theorem one_le_weight_norm {s : Finset ℂ} {d : ℂ → ℤ} {u : ℂ} (hd : ∀ v ∈ s, 0 ≤ d v)
+    (hu : u ∈ s) (hp : 0 < d u) : (1 : ℝ) ≤ ‖∑ v ∈ s, (d v : ℂ)‖ := by
+  have h : 1 ≤ ∑ v ∈ s, d v := (Int.add_one_le_of_lt hp).trans (Finset.single_le_sum hd hu)
+  rw [← Int.cast_sum, Complex.norm_intCast, abs_of_nonneg (Int.cast_nonneg (zero_le_one.trans h))]
+  exact_mod_cast h
+
+/-- For integer weights supported on s, summing any weighted function
+over s gives its finite-support sum, since all other summands vanish. -/
+private theorem weight_sum_eq {s : Finset ℂ} {d : ℂ → ℤ} (hs : ∀ v, v ∈ s ↔ d v ≠ 0) (f : ℂ → ℂ) :
+    (∑ v ∈ s, (d v : ℂ) * f v) = ∑ᶠ v, (d v : ℂ) * f v := by
+  symm
+  apply finsum_eq_sum_of_support_subset _ (s := s)
+  intro v hv
+  exact (hs v).mpr fun h => hv (by simp only [h, Int.cast_zero, zero_mul])
+
+/-- Nonnegative integer weights can be read as natural multiplicities.
+Convert a weighted node sum back to the divisor sum for any exponent. -/
+private theorem multiplicity_sum_eq {s : Finset ℂ} {d : ℂ → ℤ} (hs : ∀ v, v ∈ s ↔ d v ≠ 0)
+    (hd : ∀ v ∈ s, 0 ≤ d v) (f : ℂ → ℂ) :
+    (∑ v ∈ s, ((d v).toNat : ℂ) * f v) = ∑ᶠ v, (d v : ℂ) * f v := by
+  rw [← weight_sum_eq hs]
+  apply Finset.sum_congr rfl
+  intro v hv
+  have h : ((d v).toNat : ℂ) = (d v : ℂ) := by exact_mod_cast Int.toNat_of_nonneg (hd v hv)
+  rw [h]
+
 /--
 Inputs: a globally analytic function, a nonzero center, and a zero in its local divisor support.
 Claim: some reciprocal power sum over the complete local divisor support has a lower bound scaled
@@ -990,87 +1047,27 @@ theorem exists_scaledPowerSum {F : ℂ → ℂ} (hFglobal : AnalyticOnNhd ℂ F 
   have hFanalytic : AnalyticOnNhd ℂ F U := by
     intro z hz
     exact hFglobal z trivial
-  have hFclosed : AnalyticOnNhd ℂ F (Metric.closedBall c |R|) := by
-    intro z hz
-    exact hFglobal z trivial
-  have hfiniteD : d.support.Finite := hFclosed.meromorphicOn.divisor_ball_support_finite
-  have hfiniteM : m.support.Finite := by
-    apply hfiniteD.subset
-    intro u hu
-    simp only [Function.mem_support] at hu ⊢
-    exact Int.cast_ne_zero.mp hu
-  let s := hfiniteM.toFinset
-  have hsupportToDivisor : ∀ u ∈ s, d u ≠ 0 := by
-    intro u hu
-    have hmu : m u ≠ 0 := by
-      have hmem := (Set.Finite.mem_toFinset hfiniteM).mp hu
-      simpa only [Function.mem_support] using hmem
-    intro hzero
-    apply hmu
-    simp only [m, hzero, Int.cast_zero]
-  have hspos : 0 < s.card := by
-    apply Finset.card_pos.mpr
-    rcases hzeros with ⟨u, hu⟩
-    refine ⟨u, ?_⟩
-    have hdu : d u ≠ 0 := hu
-    have hmu : m u ≠ 0 := by
-      intro hm
-      exact hdu (Int.cast_eq_zero.mp hm)
-    exact (Set.Finite.mem_toFinset hfiniteM).mpr (by simpa only [Function.mem_support] using hmu)
-  have hsum (f : ℂ → ℂ) : (∑ u ∈ s, m u * f u) = ∑ᶠ u, m u * f u := by
-    symm
-    apply finsum_eq_sum_of_support_subset _ (s := s)
-    intro u hu
-    simp only [Function.mem_support] at hu ⊢
-    have hmu : m u ≠ 0 := by
-      intro hm
-      apply hu
-      simp only [hm, zero_mul]
-    exact (Set.Finite.mem_toFinset hfiniteM).mpr (by simpa only [Function.mem_support] using hmu)
+  obtain ⟨s, hs, hdomain⟩ := ball_divisor_nodes hFglobal c |R|
+  obtain ⟨u₀, hu⟩ := hzeros
+  have hu₀ := (hs u₀).mpr hu
+  have hspos : 0 < s.card := Finset.card_pos.mpr ⟨u₀, hu₀⟩
+  have hsum (f : ℂ → ℂ) : (∑ u ∈ s, m u * f u) = ∑ᶠ u, m u * f u := weight_sum_eq hs f
   have hnonneg : ∀ u ∈ s, 0 ≤ d u := by
     intro u _
     exact MeromorphicOn.AnalyticOnNhd.divisor_nonneg hFanalytic u
-  obtain ⟨u₀, hu₀⟩ := Finset.card_pos.mp hspos
-  have hdupos : 0 < d u₀ := by
-    exact lt_of_le_of_ne (hnonneg u₀ hu₀) (Ne.symm (hsupportToDivisor u₀ hu₀))
-  have hmassInt : 1 ≤ ∑ u ∈ s, d u := by
-    have hsingle : d u₀ ≤ ∑ u ∈ s, d u := by
-      apply Finset.single_le_sum
-      · intro u hu
-        exact hnonneg u hu
-      · exact hu₀
-    omega
-  have hsumCast : (∑ u ∈ s, (d u : ℂ)) = ((∑ u ∈ s, d u : ℤ) : ℂ) := by
-    push_cast
-    rfl
-  have hmass : (1 : ℝ) ≤ ‖∑ u ∈ s, (d u : ℂ)‖ := by
-    rw [hsumCast, Complex.norm_intCast]
-    rw [abs_of_nonneg (by exact_mod_cast (show 0 ≤ ∑ u ∈ s, d u by omega))]
-    exact_mod_cast hmassInt
-  have hcenterNe : ∀ u ∈ s, c ≠ u := by
-    intro u hu heq
-    subst u
-    have hdivzero : d c = 0 := by
-      rw [show d c = MeromorphicOn.divisor F U c from rfl,
-        MeromorphicOn.AnalyticOnNhd.divisor_apply hFanalytic
-          (Metric.mem_ball.mpr
-            (by
-              simp only [dist_self]; exact hR)),
-        analyticOrderAt_eq_zero.mpr (Or.inr hc)]
-      rfl
-    have hdivNe : d c ≠ 0 := hsupportToDivisor c hu
-    exact hdivNe hdivzero
+  have hmass :=
+    one_le_weight_norm hnonneg hu₀ (lt_of_le_of_ne (hnonneg u₀ hu₀) (Ne.symm ((hs u₀).mp hu₀)))
   have hdistance : ∀ u ∈ s, 0 < ‖c - u‖ ∧ ‖c - u‖ ≤ |R| := by
     intro u hu
-    have hduNe : d u ≠ 0 := hsupportToDivisor u hu
-    have huU : u ∈ U := (MeromorphicOn.divisor F U).supportWithinDomain hduNe
+    have huU : u ∈ U := (hdomain u hu).1
     have huBall : dist u c < |R| := Metric.mem_ball.mp huU
     rw [dist_eq_norm] at huBall
     constructor
-    · exact norm_pos_iff.mpr (sub_ne_zero.mpr (hcenterNe u hu))
+    · exact norm_pos_iff.mpr (sub_ne_zero.mpr (divisor_center_ne hFanalytic hR hc ((hs u).mp hu)))
     · exact le_of_lt (by simpa only [norm_sub_rev] using huBall)
   obtain ⟨l, hl, hbound⟩ := weightedInvSum_finset s c m M hspos |R| hR hdistance
-  have hden : 0 < 2 ^ (M + 2 * s.card) * |R| ^ (M + 1 + l) := by positivity
+  have hden : 0 < 2 ^ (M + 2 * s.card) * |R| ^ (M + 1 + l) :=
+    mul_pos (pow_pos zero_lt_two _) (pow_pos hR _)
   have hscaled :
     1 / (2 ^ (M + 2 * s.card) * |R| ^ (M + 1 + l)) ≤ ‖∑ u ∈ s, m u * (c - u)⁻¹ ^ (M + 1 + l)‖ := by
     have hnum : (1 : ℝ) ≤ ‖∑ u ∈ s, m u‖ := by simpa only [m] using hmass
@@ -1080,20 +1077,7 @@ theorem exists_scaledPowerSum {F : ℂ → ℂ} (hFglobal : AnalyticOnNhd ℂ F 
     1 / (2 ^ (M + 2 * s.card) * |R| ^ (M + 1 + l)) ≤ ‖∑ᶠ u, m u * (c - u)⁻¹ ^ (M + 1 + l)‖ := by
     rw [← hsum]
     exact hscaled
-  refine ⟨s, l, hl, ?_, hspos, ?_, ?_⟩
-  · intro u
-    simpa only [s, Set.Finite.mem_toFinset, Function.mem_support, m, d, U] using
-      (Int.cast_ne_zero :
-        ((MeromorphicOn.divisor F U u : ℤ) : ℂ) ≠ 0 ↔ MeromorphicOn.divisor F U u ≠ 0)
-  · intro u hu
-    have huSupport : u ∈ m.support :=
-      (Set.Finite.mem_toFinset hfiniteM).mp (by simpa only [s] using hu)
-    have hmu : m u ≠ 0 := by simpa only [Function.mem_support] using huSupport
-    have hdu : d u ≠ 0 := by
-      intro hzero
-      exact hmu (by simp only [m, hzero, Int.cast_zero])
-    exact ⟨(MeromorphicOn.divisor F U).supportWithinDomain hdu, hdu⟩
-  · simpa only [m, d, U] using hscaled'
+  exact ⟨s, l, hl, hs, hspos, hdomain, hscaled'⟩
 
 /--
 Inputs: a globally analytic function, a nonzero value at the center, and a zero in the local disk.
@@ -1130,10 +1114,9 @@ theorem exists_maxPowerSum {F : ℂ → ℂ} (hFglobal : AnalyticOnNhd ℂ F Set
   classical
   let U := Metric.ball c |R|
   let d : ℂ → ℤ := MeromorphicOn.divisor F U
-  let weight : ℂ → ℂ := fun v => (d v : ℂ)
   let multiplicity : ℂ → ℕ := fun v => (d v).toNat
   let node : ℂ → ℂ := fun v => (c - v)⁻¹
-  obtain ⟨s, _, _, hs, hspos, hdomain, _⟩ := exists_scaledPowerSum hFglobal hR hc hzeros 0
+  obtain ⟨s, hs, hdomain⟩ := ball_divisor_nodes hFglobal c |R|
   have hFanalytic : AnalyticOnNhd ℂ F U := by
     intro z hz
     exact hFglobal z trivial
@@ -1144,71 +1127,26 @@ theorem exists_maxPowerSum {F : ℂ → ℂ} (hFglobal : AnalyticOnNhd ℂ F Set
     intro v hv
     exact (hs v).mp hv
   have hpositiveMass : 0 < ∑ v ∈ s, multiplicity v := by
-    obtain ⟨v₀, hv₀⟩ := Finset.card_pos.mp hspos
+    obtain ⟨v₀, hv⟩ := hzeros
+    have hv₀ := (hs v₀).mpr hv
     have hdivpos : 0 < d v₀ := lt_of_le_of_ne (hnonneg v₀ hv₀) (Ne.symm (hdivnonzero v₀ hv₀))
     have hmultpos : 0 < multiplicity v₀ := by
       dsimp only [multiplicity]
       have hcast := Int.toNat_of_nonneg (le_of_lt hdivpos)
       exact_mod_cast hcast.symm ▸ hdivpos
-    have hsingle : multiplicity v₀ ≤ ∑ v ∈ s, multiplicity v := by
-      apply Finset.single_le_sum
-      · intro v hv
-        exact Nat.zero_le _
-      · exact hv₀
-    omega
-  have hmultCast : ∀ v ∈ s, (multiplicity v : ℂ) = weight v := by
-    intro v hv
-    dsimp only [multiplicity, weight]
-    exact_mod_cast Int.toNat_of_nonneg (hnonneg v hv)
-  have hcenterNe : ∀ v ∈ s, c ≠ v := by
-    intro v hv heq
-    subst v
-    have hdivzero : d c = 0 := by
-      rw [show d c = MeromorphicOn.divisor F U c from rfl,
-        MeromorphicOn.AnalyticOnNhd.divisor_apply hFanalytic
-          (Metric.mem_ball.mpr
-            (by
-              simp only [dist_self]; exact hR)),
-        analyticOrderAt_eq_zero.mpr (Or.inr hc)]
-      rfl
-    exact (hdivnonzero c hv) hdivzero
-  have hsum (k : ℕ) :
-    (∑ v ∈ s, weight v * node v ^ (k + 1)) = ∑ᶠ v, weight v * node v ^ (k + 1) := by
-    symm
-    apply finsum_eq_sum_of_support_subset _ (s := s)
-    intro v hv
-    simp only [Function.mem_support] at hv ⊢
-    have hweight : weight v ≠ 0 := by
-      intro hzero
-      apply hv
-      simp only [hzero, zero_mul]
-    exact (hs v).mpr (Int.cast_ne_zero.mp hweight)
+    exact hmultpos.trans_le (Finset.single_le_sum (fun _ _ => Nat.zero_le _) hv₀)
   obtain ⟨u, hu, huMult, hmax, k, hk, hbound⟩ :=
     weightedMax_powerSum s multiplicity node hpositiveMass
-  have hsumWeighted :
-    (∑ v ∈ s, (multiplicity v : ℂ) * node v ^ (k + 1)) = ∑ v ∈ s, weight v * node v ^ (k + 1) := by
-    apply Finset.sum_congr rfl
-    intro v hv
-    rw [hmultCast v hv]
-  rw [hsumWeighted, hsum] at hbound
-  have hdomain' : ∀ v ∈ s, v ∈ U ∧ d v ≠ 0 := by
-    intro v hv
-    simpa only [U, d] using (hdomain v hv)
-  have hmax' :
-    ∀ v ∈ s,
-      0 < (MeromorphicOn.divisor F (Metric.ball c |R|) v).toNat → ‖(c - v)⁻¹‖ ≤ ‖(c - u)⁻¹‖ := by
-    intro v hv hmult
-    exact hmax v hv (by simpa only [multiplicity, U, d] using hmult)
+  have heq :
+    (∑ v ∈ s, (multiplicity v : ℂ) * node v ^ (k + 1)) = ∑ᶠ v, (d v : ℂ) * node v ^ (k + 1) :=
+    multiplicity_sum_eq hs hnonneg (fun v => node v ^ (k + 1))
+  rw [heq] at hbound
   have hdist : ‖c - u‖ < |R| := by
     have h := Metric.mem_ball.mp (by simpa only [U] using (hdomain u hu).1)
     rw [dist_eq_norm] at h
     simpa only [norm_sub_rev] using h
-  have hnormpos : 0 < ‖c - u‖ := norm_pos_iff.mpr (sub_ne_zero.mpr (hcenterNe u hu))
-  have hrad : 1 / |R| ≤ ‖(c - u)⁻¹‖ := by
-    rw [norm_inv]
-    simpa only [one_div] using (inv_le_inv₀ hR hnormpos).2 hdist.le
-  refine ⟨s, hs, u, hu, hmax', hrad, k, hk, hdomain', ?_⟩
-  simpa only [U, d, node, multiplicity] using hbound
+  have hrad := divisor_inv_le hFanalytic hR hc ((hs u).mp hu) hdist.le
+  exact ⟨s, hs, u, hu, hmax, hrad, k, hk, hdomain, hbound⟩
 
 /--
 Inputs: a globally analytic function, a nonzero center value, and a specified zero in the local
@@ -1286,36 +1224,15 @@ theorem exists_nearPowerSum {F : ℂ → ℂ} (hFglobal : AnalyticOnNhd ℂ F Se
             ‖∑ᶠ v,
                 ((MeromorphicOn.divisor F (Metric.ball c |80 * η|) v : ℤ) : ℂ) *
                   (c - v)⁻¹ ^ (k + 1)‖ := by
-  have hR : 0 < |80 * η| := by
-    rw [abs_of_pos (mul_pos (by norm_num) hη)]
-    positivity
+  have hR : 0 < |80 * η| := abs_pos.mpr (mul_pos (by norm_num only) hη).ne'
   obtain ⟨s, _, _, u, hu, _, hρmax, _, k, hk, hbound⟩ := exists_maxSum_of_mem hFglobal hR hc ρ hρ
   have hFanalytic : AnalyticOnNhd ℂ F (Metric.ball c |80 * η|) := by
     intro z hz
     exact hFglobal z trivial
-  have hρnonneg : 0 ≤ MeromorphicOn.divisor F (Metric.ball c |80 * η|) ρ :=
-    MeromorphicOn.AnalyticOnNhd.divisor_nonneg hFanalytic ρ
-  have hρpos : 0 < MeromorphicOn.divisor F (Metric.ball c |80 * η|) ρ :=
-    lt_of_le_of_ne hρnonneg (Ne.symm hρ)
-  have hρneq : c - ρ ≠ 0 := by
-    intro heq
-    have hdivzero : MeromorphicOn.divisor F (Metric.ball c |80 * η|) c = 0 := by
-      rw [MeromorphicOn.AnalyticOnNhd.divisor_apply hFanalytic
-          (Metric.mem_ball.mpr
-            (by
-              simp only [dist_self]; positivity)),
-        analyticOrderAt_eq_zero.mpr (Or.inr hc)]
-      rfl
-    have hρeq : ρ = c := (sub_eq_zero.mp heq).symm
-    subst ρ
-    exact hρ hdivzero
-  have hρnormpos : 0 < ‖c - ρ‖ := norm_pos_iff.mpr hρneq
-  have hρinv : 1 / (3 * η) ≤ ‖(c - ρ)⁻¹‖ := by
-    rw [norm_inv]
-    simpa only [one_div] using one_div_le_one_div_of_le hρnormpos hclose
+  have hρinv := divisor_inv_le hFanalytic hR hc hρ hclose
   have huinv : 1 / (3 * η) ≤ ‖(c - u)⁻¹‖ := le_trans hρinv hρmax
   have hpow : (1 / (3 * η)) ^ (k + 1) ≤ ‖(c - u)⁻¹‖ ^ (k + 1) :=
-    pow_le_pow_left₀ (by positivity) huinv _
+    pow_le_pow_left₀ (div_nonneg zero_le_one (mul_nonneg (by norm_num only) hη.le)) huinv _
   have htotal : 0 < ∑ v ∈ s, (MeromorphicOn.divisor F (Metric.ball c |80 * η|) v).toNat :=
     Nat.zero_lt_of_lt (Finset.mem_range.mp hk)
   have htotalReal :
@@ -1325,7 +1242,7 @@ theorem exists_nearPowerSum {F : ℂ → ℂ} (hFglobal : AnalyticOnNhd ℂ F Se
     0 <
       1 /
         (4 * ((∑ v ∈ s, (MeromorphicOn.divisor F (Metric.ball c |80 * η|) v).toNat : ℕ) : ℝ)) := by
-    positivity
+    exact div_pos zero_lt_one (mul_pos (by norm_num only) htotalReal)
   refine ⟨s, u, hu, k, hk, ?_⟩
   calc
     _ ≤
@@ -1368,13 +1285,11 @@ theorem exists_nearPowerBlock {F : ℂ → ℂ} (hFglobal : AnalyticOnNhd ℂ F 
                   ((MeromorphicOn.divisor F (Metric.ball c |80 * η|) v : ℤ) : ℂ) *
                     (c - v)⁻¹ ^ (K * (k + 1))‖ := by
   classical
-  have hR : 0 < |80 * η| := by
-    rw [abs_of_pos (mul_pos (by norm_num) hη)]
-    positivity
-  obtain ⟨s, hs, hρmem, _⟩ := exists_maxSum_of_mem hFglobal hR hc ρ hρ
+  have hR : 0 < |80 * η| := abs_pos.mpr (mul_pos (by norm_num only) hη).ne'
+  obtain ⟨s, hs, hdomain⟩ := ball_divisor_nodes hFglobal c |80 * η|
+  have hρmem := (hs ρ).mpr hρ
   let U := Metric.ball c |80 * η|
   let d : ℂ → ℤ := MeromorphicOn.divisor F U
-  let weight : ℂ → ℂ := fun v => (d v : ℂ)
   let multiplicity : ℂ → ℕ := fun v => (d v).toNat
   let node : ℂ → ℂ := fun v => (c - v)⁻¹
   have hFanalytic : AnalyticOnNhd ℂ F U := by
@@ -1392,60 +1307,17 @@ theorem exists_nearPowerBlock {F : ℂ → ℂ} (hFglobal : AnalyticOnNhd ℂ F 
   have hmass : 0 < ∑ v ∈ s, multiplicity v := by
     have hsingle : multiplicity ρ ≤ ∑ v ∈ s, multiplicity v :=
       Finset.single_le_sum (fun v hv => Nat.zero_le _) hρmem
-    omega
-  have hmultCast : ∀ v ∈ s, (multiplicity v : ℂ) = weight v := by
-    intro v hv
-    dsimp only [multiplicity, weight, d]
-    exact_mod_cast Int.toNat_of_nonneg (hnonneg v hv)
-  have hρneq : c - ρ ≠ 0 := by
-    intro heq
-    have hdivzero : d c = 0 := by
-      rw [show d c = MeromorphicOn.divisor F U c from rfl,
-        MeromorphicOn.AnalyticOnNhd.divisor_apply hFanalytic
-          (Metric.mem_ball.mpr
-            (by
-              simp only [dist_self]; positivity)),
-        analyticOrderAt_eq_zero.mpr (Or.inr hc)]
-      rfl
-    have hρeq : ρ = c := (sub_eq_zero.mp heq).symm
-    subst ρ
-    exact hρ hdivzero
-  have hρnormpos : 0 < ‖c - ρ‖ := norm_pos_iff.mpr hρneq
-  have hρinv : 1 / (3 * η) ≤ ‖node ρ‖ := by
-    dsimp only [node]
-    rw [norm_inv]
-    simpa only [one_div] using one_div_le_one_div_of_le hρnormpos hclose
+    exact hρmult.trans_le hsingle
+  have hρinv := divisor_inv_le hFanalytic hR hc hρ hclose
   obtain ⟨k, hk, hKlow, hKhigh, hbound⟩ :=
     fixedBlock_ge_near s multiplicity node hmass (le_refl _) ρ hρmem hρmult K (1 / (3 * η))
-      (by positivity) hρinv
-  have hsum (p : ℕ) : (∑ v ∈ s, weight v * node v ^ p) = ∑ᶠ v, weight v * node v ^ p := by
-    symm
-    apply finsum_eq_sum_of_support_subset _ (s := s)
-    intro v hv
-    simp only [Function.mem_support] at hv ⊢
-    have hweight : weight v ≠ 0 := by
-      intro hzero
-      apply hv
-      simp only [hzero, zero_mul]
-    exact (hs v).mpr (Int.cast_ne_zero.mp hweight)
-  have hsumWeighted (p : ℕ) :
-    (∑ v ∈ s, (multiplicity v : ℂ) * node v ^ p) = ∑ v ∈ s, weight v * node v ^ p := by
-    apply Finset.sum_congr rfl
-    intro v hv
-    rw [hmultCast v hv]
-  rw [hsumWeighted, hsum] at hbound
-  have hdomain' : ∀ v ∈ s, v ∈ U ∧ d v ≠ 0 := by
-    intro v hv
-    constructor
-    · have hvSupport : v ∈ (MeromorphicOn.divisor F U).support := by exact (hs v).mp hv
-      exact (MeromorphicOn.divisor F U).supportWithinDomain hvSupport
-    · exact (hs v).mp hv
-  refine ⟨s, ?_, hρmem, ?_, k, hk, hKlow, hKhigh, ?_⟩
-  · intro v
-    simpa only [U, d] using hs v
-  · intro v hv
-    simpa only [U, d] using hdomain' v hv
-  · simpa only [U, d, weight, node] using hbound
+      (div_pos zero_lt_one (mul_pos (by norm_num only) hη)) hρinv
+  have heq :
+    (∑ v ∈ s, (multiplicity v : ℂ) * node v ^ (K * (k + 1))) =
+      ∑ᶠ v, (d v : ℂ) * node v ^ (K * (k + 1)) :=
+    multiplicity_sum_eq hs hnonneg (fun v => node v ^ (K * (k + 1)))
+  rw [heq] at hbound
+  exact ⟨s, hs, hρmem, hdomain, k, hk, hKlow, hKhigh, hbound⟩
 
 /--
 Inputs: a primitive completed-function local zero, a rectangle containing the local divisor
@@ -1591,11 +1463,10 @@ theorem exists_powerBlockIter {F : ℂ → ℂ} (hFglobal : AnalyticOnNhd ℂ F 
   obtain ⟨s, hs, hρmem, hdomain, k, hk, hKlow, hKhigh, hbound⟩ :=
     exists_nearPowerBlock hFglobal hη hc ρ hρ hclose K
   let n := K * (k + 1) - 1
-  have hnplus : n + 1 = K * (k + 1) := by
-    dsimp only [n]
-    omega
+  have hnplus : n + 1 = K * (k + 1) := by exact Nat.sub_add_cancel (Nat.mul_pos hK (Nat.succ_pos k))
   obtain ⟨g, hg, hgn, hcenter⟩ :=
-    exists_entireCenter hFglobal z₀ hz₀ (R := 80 * η) (by positivity) hc n
+    exists_entireCenter hFglobal z₀ hz₀ (R := 80 * η)
+      (abs_pos.mpr (mul_pos (by norm_num only) hη).ne') hc n
   have hbound' :
     (1 / (4 * ((∑ v ∈ s, (MeromorphicOn.divisor F (Metric.ball c |80 * η|) v).toNat : ℕ) : ℝ))) *
         (1 / (3 * η)) ^ (n + 1) ≤
@@ -1605,10 +1476,8 @@ theorem exists_powerBlockIter {F : ℂ → ℂ} (hFglobal : AnalyticOnNhd ℂ F 
     rw [hnplus]
     exact hbound
   refine ⟨s, hs, hρmem, hdomain, n, ?_, ?_, hbound', g, hg, hgn, hcenter⟩
-  · dsimp only [n]
-    omega
-  · dsimp only [n]
-    omega
+  · exact hKlow.trans_eq hnplus.symm
+  · exact hnplus.trans_le hKhigh
 
 /--
 Inputs: a nontrivial completed Dirichlet `L` function, a counted near zero, and an upper bound for
@@ -1678,15 +1547,14 @@ theorem completed_block_iter {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q
   obtain ⟨s, hs, hρmem, hdomain, k, hk, hKlow, hKhigh, hbound⟩ :=
     completed_fixedBlock χ hχ hη hc ρ hρ hclose K z w hbox C hcount
   let n := K * (k + 1) - 1
-  have hnplus : n + 1 = K * (k + 1) := by
-    dsimp only [n]
-    omega
+  have hnplus : n + 1 = K * (k + 1) := by exact Nat.sub_add_cancel (Nat.mul_pos hK (Nat.succ_pos k))
   have h1nz : DirichletCharacter.completedLFunction χ 1 ≠ 0 :=
     DirichletL.completed_one_ne_zero_of_ne_one hχ
   have hFglobal : AnalyticOnNhd ℂ (DirichletCharacter.completedLFunction χ) Set.univ := fun u _ =>
     (DirichletCharacter.differentiable_completedLFunction hχ).analyticAt u
   obtain ⟨g, hg, hgn, hcenter⟩ :=
-    exists_entireCenter hFglobal 1 h1nz (R := 80 * η) (by positivity) hc n
+    exists_entireCenter hFglobal 1 h1nz (R := 80 * η)
+      (abs_pos.mpr (mul_pos (by norm_num only) hη).ne') hc n
   have hbound' :
     (1 /
           (4 *
@@ -1705,10 +1573,8 @@ theorem completed_block_iter {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q
     rw [hnplus]
     exact hbound
   refine ⟨s, hs, hρmem, hdomain, n, ?_, ?_, hbound', g, hg, hgn, hcenter⟩
-  · dsimp only [n]
-    omega
-  · dsimp only [n]
-    omega
+  · exact hKlow.trans_eq hnplus.symm
+  · exact hnplus.trans_le hKhigh
 
 /--
 Inputs: an entire function, a nonzero center, and a zero in a disk of radius at most `1`.
@@ -2238,7 +2104,7 @@ theorem entire_near_deriv_ge {F : ℂ → ℂ} (hFglobal : AnalyticOnNhd ℂ F S
                   remainder k) ≤
                 ‖iteratedDeriv k (logDeriv F) c‖ := by
   obtain ⟨s, u, hu, k, hk, hsumLower⟩ := exists_nearPowerSum hFglobal hη hc ρ hρ hclose
-  have hRpos : 0 < 80 * η := mul_pos (by norm_num) hη
+  have hRpos : 0 < 80 * η := mul_pos (by norm_num only) hη
   have hRabs : 0 < |80 * η| := abs_pos.mpr (ne_of_gt hRpos)
   obtain ⟨g, hg, hgn, hcenter⟩ := exists_entireCenter hFglobal z₀ hz₀ (R := 80 * η) hRabs hc k
   let U := Metric.ball c |80 * η|
@@ -2509,22 +2375,7 @@ theorem entire_turan_deriv_ge {F : ℂ → ℂ} (hFglobal : AnalyticOnNhd ℂ F 
   have hdupos : 0 < d u := by
     have hduNonzero := (hdomain u hu).2
     exact lt_of_le_of_ne (hnonneg u hu) (Ne.symm hduNonzero)
-  have hsum : 1 ≤ ∑ v ∈ s, d v := by
-    have hsingle : d u ≤ ∑ v ∈ s, d v := by
-      apply Finset.single_le_sum
-      · intro v hv
-        exact hnonneg v hv
-      · exact hu
-    omega
-  have hnumCast : (∑ v ∈ s, (d v : ℂ)) = ((∑ v ∈ s, d v : ℤ) : ℂ) := by
-    push_cast
-    rfl
-  have hnumNorm : ‖∑ v ∈ s, (d v : ℂ)‖ = ((∑ v ∈ s, d v : ℤ) : ℝ) := by
-    rw [hnumCast, Complex.norm_intCast,
-      abs_of_nonneg (by exact_mod_cast (show 0 ≤ ∑ v ∈ s, d v by omega))]
-  have hnum : (1 : ℝ) ≤ ‖∑ v ∈ s, (d v : ℂ)‖ := by
-    rw [hnumNorm]
-    exact_mod_cast hsum
+  have hnum := one_le_weight_norm hnonneg hu hdupos
   have hden : 0 < ∑ k ∈ Finset.range s.card, (Nat.choose (k + M) k : ℝ) * 2 ^ k :=
     PseudoPrime.AnalyticNumberTheory.LogFreeDensity.turan_factor_pos s.card M hspos
   have hsumLower :
