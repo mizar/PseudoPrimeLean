@@ -958,11 +958,11 @@ theorem count_localPowerBlock {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichle
   have hρre : |ρ.re - 1| ≤ 1 - σ := by
     apply abs_le.mpr
     constructor <;> linarith only [hσρ, hρ1]
-  obtain ⟨Cblock, hblockCount, hblock, _hblockCap⟩ :=
-    localBlock_nearOne hq hχ hp hinv hηpos hηsmall hcreNear hcim hρre hzero hc K
+  obtain ⟨Cblock, hblockCount, _, _, _, blocks, _⟩ :=
+    localBlock_nearOne hq hχ hp hinv hηpos hηsmall hcreNear hcim hρre hzero hc
   exact
     ⟨ρ, hσρ, hρ1, himLower, himUpper, hzero, c, R, hRdef, hR, hRle, hcre, hcim, hc, hdata,
-      ⟨C, hC, hscaled⟩, ⟨Cblock, hblockCount, hblock⟩⟩
+      ⟨C, hC, hscaled⟩, ⟨Cblock, hblockCount, blocks K⟩⟩
 
 /-
 Inputs: a nonprincipal Dirichlet character, a point in the Euler half-plane, and a derivative order.

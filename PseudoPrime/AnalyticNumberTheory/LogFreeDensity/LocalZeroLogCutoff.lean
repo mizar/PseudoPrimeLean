@@ -156,29 +156,21 @@ theorem remoteMoment_log_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletC
     (hk : remoteTailLogCutoff q η t N Kmin ≤ k) :
     ‖remoteInverseMoment χ c η k‖ ≤ (1 / (8 * N)) * (1 / (3 * η)) ^ k := by
   classical
-  have hcenter : c = ((1 + η : ℝ) : ℂ) + Complex.I * t := by
-    apply Complex.ext
-    · simpa only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-        Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero] using hcre
-    · simpa only [Complex.add_im, Complex.ofReal_re, Complex.mul_im, Complex.I_re, Complex.I_im,
-        Complex.ofReal_im, zero_mul, zero_add, one_mul] using hcim
+  obtain ⟨hcenter, hremote⟩ := remote_center_geometry hη hcre hcim
   let S : Set ℂ := {v | 80 * η ≤ ‖c - v‖}
-  have hremote : ∀ v ∈ S, 8 * η ≤ ‖(((1 + η : ℝ) : ℂ) + Complex.I * t) - v‖ := by
-    intro v hv
-    rw [← hcenter]
-    exact (by linarith only [hη] : 8 * η ≤ 80 * η).trans hv
   have htail := genusRemote_logCutoff hq hχ hp hinv S hη hη1 t hN Kmin k hk hremote
   simpa only [remoteInverseMoment, hcenter, S, Set.mem_ofPred_eq] using htail
 
 /-- For an actual near-one zero and a small positive scale, choose the local
-multiplicity cap and logarithmic remote cutoff, then select a common power order.
+multiplicity cap and logarithmic remote cutoff for any requested minimum order.
+The cutoff is at least two even when the requested order is zero or one.
 The local contribution survives the remote tail with an explicit positive lower
-bound. Reuse the rectangle cap, select a new local block, and apply the reverse
-triangle inequality. This removes the earlier linear remote-cutoff cost. -/
+bound. Select the block at the logarithmic cutoff using the same cap that
+bounds local mass, then apply the reverse triangle inequality. -/
 theorem localRemote_logCutoff {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 2 ≤ q)
     (hχ : χ ≠ 1) (hp : χ.IsPrimitive) (hinv : χ⁻¹ ≠ 1) {η : ℝ} (hη : 0 < η) (hηsmall : η ≤ 1 / 1288)
-    (Kmin : ℕ) (hKmin : 2 ≤ Kmin) {c ρ : ℂ} (hcre : c.re = 1 + η) (hcim : c.im = ρ.im)
-    (hρre : |ρ.re - 1| ≤ η) (hzero : DirichletCharacter.completedLFunction χ ρ = 0)
+    (Kmin : ℕ) {c ρ : ℂ} (hcre : c.re = 1 + η) (hcim : c.im = ρ.im) (hρre : |ρ.re - 1| ≤ η)
+    (hzero : DirichletCharacter.completedLFunction χ ρ = 0)
     (hc : DirichletCharacter.completedLFunction χ c ≠ 0) :
     ∃ C K m : ℕ,
       C = Nat.ceil (localLogConstant * (1 + 644 * η * Real.log ((q : ℝ) * (|ρ.im| + 3)))) ∧
@@ -189,14 +181,10 @@ theorem localRemote_logCutoff {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ 
         m ≤ K * C ∧
         (1 / (8 * ((C : ℝ) + 1))) * (1 / (3 * η)) ^ m ≤
           ‖localInverseMoment χ hχ c η m + remoteInverseMoment χ c η m‖ := by
-  obtain ⟨_, _, _, _, C, _, _, _, _, _, hmass, _, _, hCeq⟩ :=
-    localBlock_remoteSame hq hχ hp hinv hη hηsmall Kmin hKmin hcre hcim hρre hzero hc
+  obtain ⟨C, _, hmass, _, _, blocks, hCeq⟩ :=
+    localBlock_nearOne hq hχ hp hinv hη hηsmall hcre hcim hρre hzero hc
   let K := remoteTailLogCutoff q η ρ.im ((C : ℝ) + 1) Kmin
-  obtain ⟨C', _, hblock, hC'eq⟩ :=
-    localBlock_nearOne hq hχ hp hinv hη hηsmall hcre hcim hρre hzero hc K
-  have hCC : C' = C := hC'eq.trans hCeq.symm
-  rw [hCC] at hblock
-  obtain ⟨hmasspos, m, hmK, hmKC, hlocal⟩ := localBlock_support χ hχ K C hblock
+  obtain ⟨hmasspos, m, hmK, hmKC, hlocal⟩ := localBlock_support χ hχ K C (blocks K)
   let M :=
     ∑ v ∈ (completedSupport_fin χ hχ c (80 * η)).toFinset,
       (MeromorphicOn.divisor χ.completedLFunction (Metric.ball c |80 * η|) v).toNat
@@ -268,38 +256,6 @@ theorem completed_iter_norm {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletC
   rw [hAnorm]
   rfl
 
-/-- For a nonzero scale and any real signal coefficient, factorial normalization
-turns the reciprocal scale into `3^(-m)`. Cancel the positive natural factorial and
-the nonzero scale. This computes the completed detector signal exactly. -/
-theorem normalized_invSignal (η a : ℝ) (n m : ℕ) (hη : η ≠ 0) :
-    (η ^ m / (n.factorial : ℝ)) * (a * (1 / (3 * η)) ^ m * (n.factorial : ℝ)) =
-      a * (1 / 3 : ℝ) ^ m := by
-  have hF : (n.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-  have hscale : η * (1 / (3 * η)) = (1 / 3 : ℝ) := by
-    calc
-      _ = (η * η⁻¹) * (1 / 3 : ℝ) := by
-        simp only [div_eq_mul_inv, mul_inv_rev]
-        ring
-      _ = _ := by rw [mul_inv_cancel₀ hη, one_mul]
-  calc
-    _ = a * (η * (1 / (3 * η))) ^ m * ((n.factorial : ℝ) / n.factorial) := by
-      rw [mul_pow]
-      ring
-    _ = _ := by rw [hscale, div_self hF, mul_one]
-
-/-- For a nonprincipal completed L-function nonzero at a center right of one,
-within and ordinary iterated derivatives of its logarithmic derivative agree.
-Use analyticity at the center and the open half-plane. This exposes ordinary
-iterates to the downstream Euler-series detector interface. -/
-theorem completed_within_eq {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) {c : ℂ}
-    (hcre : 1 < c.re) (hc : χ.completedLFunction c ≠ 0) (n : ℕ) :
-    iteratedDerivWithin n (fun z : ℂ ↦ logDeriv χ.completedLFunction z) {z : ℂ | 1 < z.re} c =
-      iteratedDeriv n (fun z : ℂ ↦ logDeriv χ.completedLFunction z) c := by
-  have hU : IsOpen {z : ℂ | 1 < z.re} := isOpen_lt continuous_const Complex.continuous_re
-  have hF := (DirichletCharacter.differentiable_completedLFunction hχ).analyticAt c
-  have hlog : AnalyticAt ℂ (fun z : ℂ ↦ logDeriv χ.completedLFunction z) c := hF.deriv.div hF hc
-  exact iteratedDerivWithin_eq_iteratedDeriv hU.uniqueDiffOn hlog.contDiffAt hcre
-
 /-- For an actual near-one zero, retain its scale-dependent local multiplicity cap
 and select the explicit logarithmic remote cutoff. A positive ordinary iterate of
 the completed logarithmic derivative has normalized signal at least
@@ -308,8 +264,8 @@ factorial identity. No bounded scaled conductor-height hypothesis is required;
 the remaining fixed-multiple block cost is recorded in the order range. -/
 theorem completed_logCutoff {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 2 ≤ q)
     (hχ : χ ≠ 1) (hp : χ.IsPrimitive) (hinv : χ⁻¹ ≠ 1) {η : ℝ} (hη : 0 < η) (hηsmall : η ≤ 1 / 1288)
-    (Kmin : ℕ) (hKmin : 2 ≤ Kmin) {c ρ : ℂ} (hcre : c.re = 1 + η) (hcim : c.im = ρ.im)
-    (hρre : |ρ.re - 1| ≤ η) (hzero : χ.completedLFunction ρ = 0) (hc : χ.completedLFunction c ≠ 0) :
+    (Kmin : ℕ) {c ρ : ℂ} (hcre : c.re = 1 + η) (hcim : c.im = ρ.im) (hρre : |ρ.re - 1| ≤ η)
+    (hzero : χ.completedLFunction ρ = 0) (hc : χ.completedLFunction c ≠ 0) :
     ∃ C K m n : ℕ,
       C = Nat.ceil (localLogConstant * (1 + 644 * η * Real.log ((q : ℝ) * (|ρ.im| + 3)))) ∧
         K = remoteTailLogCutoff q η ρ.im ((C : ℝ) + 1) Kmin ∧
@@ -323,7 +279,7 @@ theorem completed_logCutoff {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
           (η ^ (n + 1) / (n.factorial : ℝ)) *
             ‖iteratedDeriv n (fun z : ℂ ↦ logDeriv χ.completedLFunction z) c‖ := by
   obtain ⟨C, K, m, hC, hK, hKmin', hKtwo, hmK, hmKC, hmoment⟩ :=
-    localRemote_logCutoff hq hχ hp hinv hη hηsmall Kmin hKmin hcre hcim hρre hzero hc
+    localRemote_logCutoff hq hχ hp hinv hη hηsmall Kmin hcre hcim hρre hzero hc
   have hmTwo : 2 ≤ m := hKtwo.trans hmK
   let n := m - 1
   have hn : 0 < n := Nat.sub_pos_of_lt (lt_of_lt_of_le (by decide : 1 < 2) hmTwo)
@@ -436,9 +392,8 @@ theorem ordinary_logCutoff :
   let H := Real.log (4 * |ρ.im| + 4) + 1
   let J := Nat.ceil (Real.log (max (48 * ((C₀ : ℝ) + 1) * η * G * H) 1) / Real.log (8 / 3 : ℝ))
   let Kmin := max (J + 2) Krequested
-  have hKmin : 2 ≤ Kmin := (Nat.le_add_left 2 J).trans (le_max_left _ _)
   obtain ⟨C, K, m, n, hC, hK, hKmin', _, hn, hnm, hmK, hmKC, hcompleted⟩ :=
-    completed_logCutoff hq hχ hp hinv hη hηsmall Kmin hKmin hcre hcim hρre hzero hc
+    completed_logCutoff hq hχ hp hinv hη hηsmall Kmin hcre hcim hρre hzero hc
   have hCC : C = C₀ := hC
   rw [hCC] at hK hmKC hcompleted
   have hJn : J ≤ n := by

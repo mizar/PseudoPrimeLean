@@ -30,9 +30,8 @@ theorem exists_cappedMoment {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
       (1 / (8 * (160 : ℝ) ^ N)) * (1 / (3 * η)) ^ (3 * N + 1 + j) ≤
         ‖localInverseMoment χ hχ c η (3 * N + 1 + j)‖ := by
   classical
-  obtain ⟨_, _, _, _, C, _, _, _, _, _, hmass, hblock, _, hCeq⟩ :=
-    localBlock_remoteSame hq hχ hp hinv hη hηsmall 2 (le_refl 2) hcre hcim hρre hzero hc
-  obtain ⟨s, hs, hρs, _⟩ := hblock
+  obtain ⟨C, _, hmass, hρdiv, hdist, _, hCeq⟩ :=
+    localBlock_nearOne hq hχ hp hinv hη hηsmall hcre hcim hρre hzero hc
   let S := (completedSupport_fin χ hχ c (80 * η)).toFinset
   let d := MeromorphicOn.divisor χ.completedLFunction (Metric.ball c |80 * η|)
   let mult := fun v : ℂ ↦ (d v).toNat
@@ -40,7 +39,6 @@ theorem exists_cappedMoment {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
   have hF : AnalyticOnNhd ℂ χ.completedLFunction (Metric.ball c |80 * η|) := fun v hv ↦
     (DirichletCharacter.differentiable_completedLFunction hχ).analyticAt v
   have hnonneg : ∀ v, 0 ≤ d v := fun v ↦ MeromorphicOn.AnalyticOnNhd.divisor_nonneg hF v
-  have hρdiv : d ρ ≠ 0 := (hs ρ).mp hρs
   have hρS : ρ ∈ S := (Set.Finite.mem_toFinset _).mpr hρdiv
   have hρpos : 0 < d ρ := lt_of_le_of_ne (hnonneg ρ) (Ne.symm hρdiv)
   have hmult : 0 < mult ρ := by
@@ -55,17 +53,10 @@ theorem exists_cappedMoment {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     apply hc
     rw [sub_eq_zero.mp heq]
     exact hzero
-  have hreal : |c.re - ρ.re| ≤ 2 * η := by
-    rw [hcre]
-    obtain ⟨hlo, hhi⟩ := abs_le.mp hρre
-    exact abs_le.mpr ⟨by linarith only [hhi, hη], by linarith only [hlo, hη]⟩
-  have hdist : ‖c - ρ‖ ≤ 3 * η := by
-    have h := Complex.norm_le_abs_re_add_abs_im (c - ρ)
-    rw [Complex.sub_re, Complex.sub_im, hcim, sub_self, abs_zero, add_zero] at h
-    exact h.trans (hreal.trans (by linarith only [hη]))
   have hnear : 1 / (3 * η) ≤ ‖node ρ‖ := by
     rw [show node ρ = (c - ρ)⁻¹ by rfl, norm_inv]
-    simpa only [one_div] using one_div_le_one_div_of_le (norm_pos_iff.mpr hρneq) hdist
+    have hclose : ‖c - ρ‖ ≤ 3 * η := by linarith only [hdist, hη]
+    simpa only [one_div] using one_div_le_one_div_of_le (norm_pos_iff.mpr hρneq) hclose
   obtain ⟨j, hj, hbound⟩ :=
     weighted_tripleCap S mult node N hcap' ρ hρS hmult (1 / (3 * η))
       (one_div_pos.mpr (mul_pos (by norm_num only) hη)) hnear
@@ -179,12 +170,7 @@ theorem remoteMoment_cap_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletC
   classical
   have hcRight : 1 < c.re := by
     rw [hcre]; linarith only [hη]
-  have hcenter : c = ((1 + η : ℝ) : ℂ) + Complex.I * t := by
-    apply Complex.ext
-    · simpa only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-        Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero] using hcre
-    · simpa only [Complex.add_im, Complex.ofReal_re, Complex.mul_im, Complex.I_re, Complex.I_im,
-        Complex.ofReal_im, zero_mul, zero_add, one_mul] using hcim
+  have hcenter := (remote_center_geometry hη hcre hcim).1
   obtain ⟨A, B, hA, hB, _, _, hglobal⟩ := exists_genusMassBound hq hχ hp hinv hη hηsmall t
   let M :=
     (1 / η) *
