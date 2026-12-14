@@ -20,9 +20,9 @@ private theorem index_log_le : Real.log (310 : ℝ) ≤ (573657230 / 100000000) 
         (573657230 / 100000000)) (by decide +kernel)).2
 
 /-- The checked local correction covers the small-index band [280, 283]. -/
-public theorem interior_n235e_anchors : IndexAnchorOn 310 (12119 / 25000) 280 283 := by
+public theorem interior_n235e_anchors : IndexOn 310 (12119 / 25000) 280 283 := by
   exact
-    IndexAnchorOn.of_check (b := 84833 / 625) (δ := 367491 / 50000) (ε := 1 / 1000000) (k := 7)
+    IndexOn.of_check (b := 84833 / 625) (δ := 367491 / 50000) (ε := 1 / 1000000) (k := 7)
       (by norm_num only) (by norm_num only) (by norm_num only) index_log_le (by norm_num only)
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])

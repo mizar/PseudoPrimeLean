@@ -22,25 +22,25 @@ private theorem log_index_le : Real.log (33000 : ℝ) ≤ 1040426285 / 100000000
   simpa only [Rat.cast_div, Rat.cast_ofNat] using h
 
 /-- The anchor on [68, 107.16] certifies the local shift at the left radius. -/
-private theorem anchor_1 : IndexAnchorOn 33000 (49899 / 100000) 68 (2679 / 25) := by
+private theorem anchor_1 : IndexOn 33000 (49899 / 100000) 68 (2679 / 25) := by
   exact
-    IndexAnchorOn.of_check (b := (848283 / 25000)) (δ := (265519 / 50000)) (ε := 1 / 1000000) (k :=
-      5) (by norm_num only) (by norm_num only) (by norm_num only) log_index_le (by norm_num only)
+    IndexOn.of_check (b := (848283 / 25000)) (δ := (265519 / 50000)) (ε := 1 / 1000000) (k := 5)
+      (by norm_num only) (by norm_num only) (by norm_num only) log_index_le (by norm_num only)
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by decide +kernel)
 
 /-- The anchor on [107.16, 513] certifies the local shift at the left radius. -/
-private theorem anchor_2 : IndexAnchorOn 33000 (49899 / 100000) (2679 / 25) 513 := by
+private theorem anchor_2 : IndexOn 33000 (49899 / 100000) (2679 / 25) 513 := by
   exact
-    IndexAnchorOn.of_check (b := (133679421 / 2500000)) (δ := (297193 / 50000)) (ε := 1 / 1000000)
-      (k := 6) (by norm_num only) (by norm_num only) (by norm_num only) log_index_le
-      (by norm_num only) (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+    IndexOn.of_check (b := (133679421 / 2500000)) (δ := (297193 / 50000)) (ε := 1 / 1000000) (k :=
+      6) (by norm_num only) (by norm_num only) (by norm_num only) log_index_le (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by decide +kernel)
 
 /-- Join the checked small-index anchors across their shared endpoints. -/
-public theorem nu6_anchor : IndexAnchorOn 33000 (49899 / 100000) 68 513 := by
+public theorem nu6_anchor : IndexOn 33000 (49899 / 100000) 68 513 := by
   have h1 := anchor_1
   exact h1.join anchor_2 le_rfl
 

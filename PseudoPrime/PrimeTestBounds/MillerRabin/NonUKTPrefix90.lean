@@ -20,8 +20,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- A single interval uses the local anchors below the Fermat index threshold
 and the width-five comparison above it. -/
-private theorem width5_band {J : ℕ} {l u : ℚ}
-    (hsmall : IndexAnchorOn J (5863 / 12500) (l : ℝ) (u : ℝ))
+private theorem width5_band {J : ℕ} {l u : ℚ} (hsmall : IndexOn J (5863 / 12500) (l : ℝ) (u : ℝ))
     (hlarge :
       ∀ {n : ℕ} [NeZero n],
         1 < n →

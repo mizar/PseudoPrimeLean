@@ -20,25 +20,25 @@ private theorem index_log_le : Real.log (280 : ℝ) ≤ (563478961 / 100000000) 
         (563478961 / 100000000)) (by decide +kernel)).2
 
 /-- The local correction on the log interval `[46.6, 51.73]`. -/
-private theorem anchor_1 : IndexAnchorOn 280 (1449 / 3125) (233 / 5) (5173 / 100) := by
+private theorem anchor_1 : IndexOn 280 (1449 / 3125) (233 / 5) (5173 / 100) := by
   exact
-    IndexAnchorOn.of_check (b := (337617 / 15625)) (δ := (14677 / 3125)) (ε := 1 / 1000000) (k := 5)
+    IndexOn.of_check (b := (337617 / 15625)) (δ := (14677 / 3125)) (ε := 1 / 1000000) (k := 5)
       (by norm_num only) (by norm_num only) (by norm_num only) index_log_le (by norm_num only)
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by decide +kernel)
 
 /-- The local correction on the log interval `[51.73, 55]`. -/
-private theorem anchor_2 : IndexAnchorOn 280 (1449 / 3125) (5173 / 100) 55 := by
+private theorem anchor_2 : IndexOn 280 (1449 / 3125) (5173 / 100) 55 := by
   exact
-    IndexAnchorOn.of_check (b := (7495677 / 312500)) (δ := (24193 / 5000)) (ε := 1 / 1000000) (k :=
-      5) (by norm_num only) (by norm_num only) (by norm_num only) index_log_le (by norm_num only)
+    IndexOn.of_check (b := (7495677 / 312500)) (δ := (24193 / 5000)) (ε := 1 / 1000000) (k := 5)
+      (by norm_num only) (by norm_num only) (by norm_num only) index_log_le (by norm_num only)
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by decide +kernel)
 
 /-- The checked local corrections cover the complete small-index band. -/
-public theorem interior_b215_anchors : IndexAnchorOn 280 (1449 / 3125) (233 / 5) 55 :=
+public theorem interior_b215_anchors : IndexOn 280 (1449 / 3125) (233 / 5) 55 :=
   (anchor_1.join anchor_2 le_rfl)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

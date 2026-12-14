@@ -29,7 +29,7 @@ public theorem nu1_witness_to_68 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.P
             decide +kernel)).2
     simpa only [Rat.cast_pow, Rat.cast_div, Rat.cast_ofNat] using h
   have he : (23979 / 50000 : ℝ) * 68 = 407643 / 12500 := by norm_num only
-  have hanchor : IndexAnchorOn 1850 (23979 / 50000) (233 / 5) 68 :=
+  have hanchor : IndexOn 1850 (23979 / 50000) (233 / 5) 68 :=
     nu1_anchor_low.restrict le_rfl (by norm_num only)
   apply
     exists_reject_on_psi_interval (J := 1850) (s := 23979 / 50000) (η := 81 / 100)

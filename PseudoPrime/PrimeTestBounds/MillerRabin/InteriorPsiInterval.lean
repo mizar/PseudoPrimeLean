@@ -20,10 +20,10 @@ together certify a nonuniform witness throughout a logarithmic interval. -/
 public theorem exists_reject_on_psi_interval {J : ℕ} {s u v c η : ℝ} (hJ : 1 ≤ J) (hs : 0 < s)
     (hu0 : 0 < u) (hc₀ : s ^ 2 ≤ c) (hX : 17 ≤ (s * u) ^ 2) (hlog : Real.log ((s * v) ^ 2) ≤ 16)
     (hψ : ∀ t ∈ Set.Icc (17 : ℝ) ((s * v) ^ 2), t - η * Real.sqrt t ≤ Chebyshev.psi t)
-    (hgap : ∀ r ∈ Set.Icc (s * u) (s * v), 0 < interiorPsiGap η s J r)
-    (hanchor : IndexAnchorOn J s u v) {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
-    (hu : ¬UniformKorseltTriple n) (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hL : u ≤ Real.log n) (hU : Real.log n ≤ v) : HasRejectingPrime n (c * Real.log n ^ 2) := by
+    (hgap : ∀ r ∈ Set.Icc (s * u) (s * v), 0 < interiorPsiGap η s J r) (hanchor : IndexOn J s u v)
+    {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime) (hu : ¬UniformKorseltTriple n)
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hL : u ≤ Real.log n)
+    (hU : Real.log n ≤ v) : HasRejectingPrime n (c * Real.log n ^ 2) := by
   let : NeZero n := ⟨Nat.ne_zero_of_lt (Nat.zero_lt_of_lt hn)⟩
   have hlo := mul_le_mul_of_nonneg_left hL hs.le
   have hhi := mul_le_mul_of_nonneg_left hU hs.le

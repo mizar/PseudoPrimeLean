@@ -46,13 +46,13 @@ private theorem rh24_gap_pos {r : ℝ} (ha : (342923 / 2500) ≤ r) (hb : r ≤ 
       htl (by norm_num only) hza.1 hzb (by norm_num only) (by norm_num only) hbase ha hb
 
 /-- The checked local shift covers the part below the index threshold. -/
-private theorem rh24_anchor : IndexAnchorOn 2400 (48989 / 100000) 280 (1712 / 5) := by
+private theorem rh24_anchor : IndexOn 2400 (48989 / 100000) 280 (1712 / 5) := by
   have hlog : Real.log (2400 : ℝ) ≤ 778322402 / 100000000 := by
     simpa only [Rat.cast_div, Rat.cast_ofNat] using
       (Analysis.rationalLogIntervalCheck_sound (N := 2400) (j := 12) (n := 48) (lo := 0) (hi :=
           778322402 / 100000000) (by decide +kernel)).2
   exact
-    IndexAnchorOn.of_check (b := 342923 / 2500) (δ := 736667 / 100000) (ε := 1 / 1000000) (k := 7)
+    IndexOn.of_check (b := 342923 / 2500) (δ := 736667 / 100000) (ε := 1 / 1000000) (k := 7)
       (by norm_num only) (by norm_num only) (by norm_num only) hlog (by norm_num only)
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])

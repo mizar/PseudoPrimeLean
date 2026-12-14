@@ -18,10 +18,10 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 witness throughout a logarithmic interval. The proof uses no finite ψ input. -/
 public theorem exists_reject_on_rh_interval {J : ℕ} {s u v c : ℝ} (hJ : 1 ≤ J) (hs : 0 < s)
     (hc₀ : s ^ 2 ≤ c) (hX : 4 ≤ s * u) (hlog : Real.log ((s * v) ^ 2) ≤ 16)
-    (hgap : ∀ r ∈ Set.Icc (s * u) (s * v), 0 < interiorRhGap s J r)
-    (hanchor : IndexAnchorOn J s u v) {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
-    (hu : ¬UniformKorseltTriple n) (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hL : u ≤ Real.log n) (hU : Real.log n ≤ v) : HasRejectingPrime n (c * Real.log n ^ 2) := by
+    (hgap : ∀ r ∈ Set.Icc (s * u) (s * v), 0 < interiorRhGap s J r) (hanchor : IndexOn J s u v)
+    {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime) (hu : ¬UniformKorseltTriple n)
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hL : u ≤ Real.log n)
+    (hU : Real.log n ≤ v) : HasRejectingPrime n (c * Real.log n ^ 2) := by
   let : NeZero n := ⟨Nat.ne_zero_of_lt (Nat.zero_lt_of_lt hn)⟩
   have hlo := mul_le_mul_of_nonneg_left hL hs.le
   have hhi := mul_le_mul_of_nonneg_left hU hs.le

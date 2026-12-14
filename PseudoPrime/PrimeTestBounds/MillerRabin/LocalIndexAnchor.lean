@@ -77,7 +77,7 @@ public theorem exists_reject_of_index_interval {n J : ℕ} [NeZero n] (hn : 1 < 
 most J implies a prime witness below (s log n)². This is the small-index
 branch of one local interval. -/
 @[expose]
-public def IndexAnchorOn (J : ℕ) (s u v : ℝ) : Prop :=
+public def IndexOn (J : ℕ) (s u v : ℝ) : Prop :=
   ∀ n : ℕ,
     1 < n →
       Odd n →
@@ -94,10 +94,10 @@ public def IndexAnchorOn (J : ℕ) (s u v : ℝ) : Prop :=
 
 /-- A checked local correction with positive margin certifies an anchor on
 [u, v]. The other conditions are endpoint inequalities and the log J bound. -/
-public theorem IndexAnchorOn.of_check {J : ℕ} {s u v : ℝ} {b δ ε : ℚ} {k : ℕ} {j : ℝ} (hJ : 1 ≤ J)
+public theorem IndexOn.of_check {J : ℕ} {s u v : ℝ} {b δ ε : ℚ} {k : ℕ} {j : ℝ} (hJ : 1 ≤ J)
     (hs : 0 ≤ s) (hhalf : s ≤ 1 / 2) (hj : Real.log J ≤ j) (hcube : 3 * j ≤ u) (hb : 8 ≤ (b : ℝ))
     (hbu : (b : ℝ) = s * u) (hbudget : (1 / 2 - s) * v + j / 2 ≤ (δ : ℝ)) (hε : 0 < ε)
-    (hcheck : localCorrectionCheck b (δ + ε) k = true) : IndexAnchorOn J s u v := by
+    (hcheck : localCorrectionCheck b (δ + ε) k = true) : IndexOn J s u v := by
   intro n hn ho hc hu hg hL hU hzero hi
   have h := localCorrectionCheck_sound hcheck
   rw [Rat.cast_add] at h
@@ -107,16 +107,16 @@ public theorem IndexAnchorOn.of_check {J : ℕ} {s u v : ℝ} {b δ ε : ℚ} {k
 
 /-- Two certified anchors whose intervals overlap cover the union between
 their outer endpoints. The index threshold and radius multiplier agree. -/
-public theorem IndexAnchorOn.join {J : ℕ} {s a b c d : ℝ} (h₁ : IndexAnchorOn J s a b)
-    (h₂ : IndexAnchorOn J s c d) (hcb : c ≤ b) : IndexAnchorOn J s a d := by
+public theorem IndexOn.join {J : ℕ} {s a b c d : ℝ} (h₁ : IndexOn J s a b) (h₂ : IndexOn J s c d)
+    (hcb : c ≤ b) : IndexOn J s a d := by
   intro n hn ho hc hu hg hL hU hzero hi
   by_cases h : Real.log n ≤ b
   · exact h₁ n hn ho hc hu hg hL h hi
   · exact h₂ n hn ho hc hu hg (hcb.trans (le_of_not_ge h)) hU hi
 
 /-- Restrict a local anchor certificate to a closed subinterval. -/
-public theorem IndexAnchorOn.restrict {J : ℕ} {s a b c d : ℝ} (h : IndexAnchorOn J s a b)
-    (ha : a ≤ c) (hb : d ≤ b) : IndexAnchorOn J s c d := by
+public theorem IndexOn.restrict {J : ℕ} {s a b c d : ℝ} (h : IndexOn J s a b) (ha : a ≤ c)
+    (hb : d ≤ b) : IndexOn J s c d := by
   intro n hn ho hc hu hg hL hU hzero hi
   exact h n hn ho hc hu hg (ha.trans hL) (hU.trans hb) hi
 

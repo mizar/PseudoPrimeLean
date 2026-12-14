@@ -20,25 +20,25 @@ private theorem index_log_le : Real.log (242 : ℝ) ≤ (548893773 / 100000000) 
         (548893773 / 100000000)) (by decide +kernel)).2
 
 /-- The local correction on the log interval `[190, 195]`. -/
-private theorem anchor_1 : IndexAnchorOn 242 (23979 / 50000) (190) (195) := by
+private theorem anchor_1 : IndexOn 242 (23979 / 50000) (190) (195) := by
   exact
-    IndexAnchorOn.of_check (b := (455601 / 5000)) (δ := (33639 / 5000)) (ε := 1 / 1000000) (k := 7)
+    IndexOn.of_check (b := (455601 / 5000)) (δ := (33639 / 5000)) (ε := 1 / 1000000) (k := 7)
       (by norm_num only) (by norm_num only) (by norm_num only) index_log_le (by norm_num only)
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by decide +kernel)
 
 /-- The local correction on the log interval `[195, 197]`. -/
-private theorem anchor_2 : IndexAnchorOn 242 (23979 / 50000) (195) 197 := by
+private theorem anchor_2 : IndexOn 242 (23979 / 50000) (195) 197 := by
   exact
-    IndexAnchorOn.of_check (b := (935181 / 10000)) (δ := (676739 / 100000)) (ε := 1 / 1000000) (k :=
-      7) (by norm_num only) (by norm_num only) (by norm_num only) index_log_le (by norm_num only)
+    IndexOn.of_check (b := (935181 / 10000)) (δ := (676739 / 100000)) (ε := 1 / 1000000) (k := 7)
+      (by norm_num only) (by norm_num only) (by norm_num only) index_log_le (by norm_num only)
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by decide +kernel)
 
 /-- The checked local corrections cover the complete small-index band. -/
-public theorem interior_n23e_anchors : IndexAnchorOn 242 (23979 / 50000) (190) 197 :=
+public theorem interior_n23e_anchors : IndexOn 242 (23979 / 50000) (190) 197 :=
   (anchor_1.join anchor_2 le_rfl)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

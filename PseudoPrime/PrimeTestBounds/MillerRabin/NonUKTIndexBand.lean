@@ -21,7 +21,7 @@ public theorem BoundOn.on_subclass {P T : ℕ → Prop} {c l u : ℚ} (h : Bound
 /-- Local anchors and a large-index bound for the same closed band give
 a coefficient bound for every odd nonuniform composite in that band. -/
 public theorem BoundOn.nonukt_of_index {J : ℕ} {c l u : ℚ} {s : ℝ} (hs : s ^ 2 ≤ (c : ℝ))
-    (hsmall : IndexAnchorOn J s (l : ℝ) (u : ℝ))
+    (hsmall : IndexOn J s (l : ℝ) (u : ℝ))
     (hlarge :
       ∀ {n : ℕ} [NeZero n],
         1 < n →

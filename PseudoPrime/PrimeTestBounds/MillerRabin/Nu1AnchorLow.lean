@@ -22,70 +22,70 @@ public theorem nu1_log_index_le : Real.log (1850 : ℝ) ≤ 752294093 / 10000000
   simpa only [Rat.cast_div, Rat.cast_ofNat] using h
 
 /-- The anchor on [46.6, 48.03] certifies the local shift at the left radius. -/
-private theorem anchor_1 : IndexAnchorOn 1850 (23979 / 50000) (233 / 5) (4803 / 100) := by
+private theorem anchor_1 : IndexOn 1850 (23979 / 50000) (233 / 5) (4803 / 100) := by
   exact
-    IndexAnchorOn.of_check (b := (5587107 / 250000)) (δ := (118563 / 25000)) (ε := 1 / 1000000)
-      (k := 4) (by norm_num only) (by norm_num only) (by norm_num only) nu1_log_index_le
-      (by norm_num only) (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+    IndexOn.of_check (b := (5587107 / 250000)) (δ := (118563 / 25000)) (ε := 1 / 1000000) (k := 4)
+      (by norm_num only) (by norm_num only) (by norm_num only) nu1_log_index_le (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by decide +kernel)
 
 /-- The anchor on [48.03, 50.04] certifies the local shift at the left radius. -/
-private theorem anchor_2 : IndexAnchorOn 1850 (23979 / 50000) (4803 / 100) (1251 / 25) := by
+private theorem anchor_2 : IndexOn 1850 (23979 / 50000) (4803 / 100) (1251 / 25) := by
   exact
-    IndexAnchorOn.of_check (b := (115171137 / 5000000)) (δ := (11959 / 2500)) (ε := 1 / 1000000)
-      (k := 5) (by norm_num only) (by norm_num only) (by norm_num only) nu1_log_index_le
-      (by norm_num only) (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+    IndexOn.of_check (b := (115171137 / 5000000)) (δ := (11959 / 2500)) (ε := 1 / 1000000) (k := 5)
+      (by norm_num only) (by norm_num only) (by norm_num only) nu1_log_index_le (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by decide +kernel)
 
 /-- The anchor on [50.04, 52.77] certifies the local shift at the left radius. -/
-private theorem anchor_3 : IndexAnchorOn 1850 (23979 / 50000) (1251 / 25) (5277 / 100) := by
+private theorem anchor_3 : IndexOn 1850 (23979 / 50000) (1251 / 25) (5277 / 100) := by
   exact
-    IndexAnchorOn.of_check (b := (29997729 / 1250000)) (δ := (60491 / 12500)) (ε := 1 / 1000000)
-      (k := 5) (by norm_num only) (by norm_num only) (by norm_num only) nu1_log_index_le
-      (by norm_num only) (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+    IndexOn.of_check (b := (29997729 / 1250000)) (δ := (60491 / 12500)) (ε := 1 / 1000000) (k := 5)
+      (by norm_num only) (by norm_num only) (by norm_num only) nu1_log_index_le (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by decide +kernel)
 
 /-- The anchor on [52.77, 56.3] certifies the local shift at the left radius. -/
-private theorem anchor_4 : IndexAnchorOn 1850 (23979 / 50000) (5277 / 100) (563 / 10) := by
+private theorem anchor_4 : IndexOn 1850 (23979 / 50000) (5277 / 100) (563 / 10) := by
   exact
-    IndexAnchorOn.of_check (b := (126537183 / 5000000)) (δ := (245569 / 50000)) (ε := 1 / 1000000)
-      (k := 5) (by norm_num only) (by norm_num only) (by norm_num only) nu1_log_index_le
-      (by norm_num only) (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
-      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
-      (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by decide +kernel)
-
-/-- The anchor on [56.3, 60.6] certifies the local shift at the left radius. -/
-private theorem anchor_5 : IndexAnchorOn 1850 (23979 / 50000) (563 / 10) (303 / 5) := by
-  exact
-    IndexAnchorOn.of_check (b := (13500177 / 500000)) (δ := (19997 / 4000)) (ε := 1 / 1000000) (k :=
+    IndexOn.of_check (b := (126537183 / 5000000)) (δ := (245569 / 50000)) (ε := 1 / 1000000) (k :=
       5) (by norm_num only) (by norm_num only) (by norm_num only) nu1_log_index_le
       (by norm_num only) (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by decide +kernel)
 
-/-- The anchor on [60.6, 65.5] certifies the local shift at the left radius. -/
-private theorem anchor_6 : IndexAnchorOn 1850 (23979 / 50000) (303 / 5) (131 / 2) := by
+/-- The anchor on [56.3, 60.6] certifies the local shift at the left radius. -/
+private theorem anchor_5 : IndexOn 1850 (23979 / 50000) (563 / 10) (303 / 5) := by
   exact
-    IndexAnchorOn.of_check (b := (7265637 / 250000)) (δ := (254961 / 50000)) (ε := 1 / 1000000)
-      (k := 5) (by norm_num only) (by norm_num only) (by norm_num only) nu1_log_index_le
-      (by norm_num only) (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+    IndexOn.of_check (b := (13500177 / 500000)) (δ := (19997 / 4000)) (ε := 1 / 1000000) (k := 5)
+      (by norm_num only) (by norm_num only) (by norm_num only) nu1_log_index_le (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by decide +kernel)
+
+/-- The anchor on [60.6, 65.5] certifies the local shift at the left radius. -/
+private theorem anchor_6 : IndexOn 1850 (23979 / 50000) (303 / 5) (131 / 2) := by
+  exact
+    IndexOn.of_check (b := (7265637 / 250000)) (δ := (254961 / 50000)) (ε := 1 / 1000000) (k := 5)
+      (by norm_num only) (by norm_num only) (by norm_num only) nu1_log_index_le (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by decide +kernel)
 
 /-- The anchor on [65.5, 70.68] certifies the local shift at the left radius. -/
-private theorem anchor_7 : IndexAnchorOn 1850 (23979 / 50000) (131 / 2) (1767 / 25) := by
+private theorem anchor_7 : IndexOn 1850 (23979 / 50000) (131 / 2) (1767 / 25) := by
   exact
-    IndexAnchorOn.of_check (b := (3141249 / 100000)) (δ := (104101 / 20000)) (ε := 1 / 1000000)
-      (k := 5) (by norm_num only) (by norm_num only) (by norm_num only) nu1_log_index_le
-      (by norm_num only) (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
+    IndexOn.of_check (b := (3141249 / 100000)) (δ := (104101 / 20000)) (ε := 1 / 1000000) (k := 5)
+      (by norm_num only) (by norm_num only) (by norm_num only) nu1_log_index_le (by norm_num only)
+      (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat])
       (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (by norm_num only) (by decide +kernel)
 
 /-- Join the checked small-index anchors across their shared endpoints. -/
-public theorem nu1_anchor_low : IndexAnchorOn 1850 (23979 / 50000) (233 / 5) (1767 / 25) := by
+public theorem nu1_anchor_low : IndexOn 1850 (23979 / 50000) (233 / 5) (1767 / 25) := by
   have h1 := anchor_1
   have h2 := h1.join anchor_2 le_rfl
   have h3 := h2.join anchor_3 le_rfl
