@@ -142,38 +142,6 @@ theorem completedLogDeriv_smallShift_at {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
       dsimp only [A]
       nlinarith only [h, hm, hLnonneg]
 
-/-- For each fixed shift `0 < r ≤ 1`, the completed logarithmic derivative is bounded by the
-Euler term `4 / r` plus a logarithmic-height gamma term, uniformly in the modulus and character.
-The gamma constant may depend on `r`; a constant uniform in the shift is needed for log-free use. -/
-theorem completedLogDeriv_smallShift_bound {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
-    ∃ A : ℝ,
-      0 < A ∧
-        ∀ {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q),
-          χ ≠ 1 →
-            ∀ t : ℝ,
-              ‖logDeriv χ.completedLFunction (((1 + r : ℝ) : ℂ) + Complex.I * t)‖ ≤
-                4 / r + A * (Real.log (4 + |t|) + 1) := by
-  exact ⟨109, by norm_num only, completedLogDeriv_smallShift_at hr hr1⟩
-
-/-- For shifts at most one half, the completed logarithmic derivative has a bound whose
-constant is uniform in the shift, modulus, and nonprincipal character. Combine the uniform
-gamma estimate on `3/4 ≤ Re(s) ≤ 3/2` with the Euler bound for the ordinary logarithmic
-derivative. This gives the shift-uniform input needed for a local multiplicity estimate. -/
-theorem uniform_completedLogDeriv_smallShift :
-    ∃ A : ℝ,
-      0 < A ∧
-        ∀ {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q),
-          χ ≠ 1 →
-            ∀ {r : ℝ},
-              0 < r →
-                r ≤ 1 / 2 →
-                ∀ t : ℝ,
-                  ‖logDeriv χ.completedLFunction (((1 + r : ℝ) : ℂ) + Complex.I * t)‖ ≤
-                    4 / r + A * (Real.log (4 + |t|) + 1) := by
-  refine ⟨109, by norm_num only, ?_⟩
-  intro q inst χ hχ r hr hr1 t
-  exact completedLogDeriv_smallShift_at hr (hr1.trans (by norm_num only)) χ hχ t
-
 /-- The real divisor-weighted Poisson sum centered at 1+r+it, with horizontal
 distance r+1/2 from the critical line. It is defined with total real arithmetic
 for all r and t; convergence and positivity follow under the later RH hypotheses.

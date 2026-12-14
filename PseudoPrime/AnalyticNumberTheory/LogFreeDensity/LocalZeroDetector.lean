@@ -816,7 +816,9 @@ theorem exists_localScaledCap {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichle
       _ = η / 4 := by
         dsimp only [η]
         ring
-  obtain ⟨C, hC, hcount⟩ := exists_rectLocalLog hq hχ hp hinv hηpos hηle z w hboxCenter
+  let C := localLogConstant
+  have hC : 0 < C := localLogConstant_pos
+  have hcount := rectMass_localLog_le hq hχ hp hinv hηpos hηle z w hboxCenter
   have hcard := localSupport_card_le χ hχ c R z w hbox
   have hqreal : 1 ≤ (q : ℝ) := by
     have hq' : 1 ≤ q := Nat.le_trans (by decide : 1 ≤ 2) hq
