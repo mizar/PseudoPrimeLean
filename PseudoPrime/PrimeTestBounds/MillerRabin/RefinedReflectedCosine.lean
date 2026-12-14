@@ -22,16 +22,17 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 theorem hasDerivAt_refined_origin_neg_model (S : ℝ) {x : ℝ}
     (hx : x ∈ Set.Ioo S (S - refinedNegNode 66559 0)) :
     HasDerivAt (fun y ↦ refinedAppendixRemainder (S - y)) (refinedNegRefSlope S 66559 0 x) x := by
-  have hl := hx.1
-  have hr := hx.2
-  have hk : 0 < refinedAppendixDivisions 66559 := by
-    rw [refined_origin_divisions]; decide
-  apply hasDerivAt_refined_neg_slope (by decide) hk (sub_neg.mpr hl)
-  · norm_num [refinedNegNode] at hr
-    norm_num [refined_origin_divisions]
-    linarith only [hr]
-  · norm_num [refined_origin_divisions]
-    linarith only [hl]
+  have hleft : S - (refinedNegNode 66559 0 + refinedNegWidth 66559) ≤ S :=
+    sub_le_self S refined_neg_origin_mem.2
+  exact
+    hasDerivAt_refined_neg_full_model (by decide) (refined_divisions_pos 66559) S (sub_neg.mpr hx.1)
+      ⟨hleft.trans_lt hx.1, hx.2⟩
+
+/-- Reflection sends the left support endpoint to the right end of the
+cosine integral. Evaluate the first node and collect the translation. -/
+theorem refined_neg_support_end (S : ℝ) : S - refinedNegNode 0 0 = S + 13 / 2 - 155 / 10 ^ 8 := by
+  rw [refined_neg_node_zero]
+  ring
 
 private theorem left_support_zero (hc : Continuous refinedAppendixRemainder) :
     refinedAppendixRemainder (155 / 10 ^ 8 - 13 / 2) = 0 := by
@@ -72,12 +73,7 @@ theorem refined_reflected_cosine_parts {S : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ S) 
   let f (x : ℝ) := refinedAppendixRemainder (S - x)
   have hf : Continuous f :=
     (continuous_refined_appendix_remainder hcontrols).comp' (continuous_const.sub continuous_id')
-  have ha : S ≤ a 0 := by
-    dsimp only [a]
-    have h : refinedNegNode 66559 0 ≤ 0 := by
-      unfold refinedNegNode
-      norm_num
-    linarith only [h]
+  have ha : S ≤ a 0 := le_sub_iff_add_le.mpr (add_le_of_nonpos_right refined_neg_origin_mem.1)
   obtain ⟨hs, hq, hd⟩ := refined_neg_ref_models S 66559 0
   have hO :=
     AnalyticNumberTheory.General.cosine_integral_twice (a := S) (b := a 0) (t := t) (f := f) (d :=
@@ -98,9 +94,8 @@ theorem refined_reflected_cosine_parts {S : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ S) 
       (hc.intervalIntegrable 0 (a 0)) (hc.intervalIntegrable (a 0) (a 66559))
   have hz : refinedAppendixRemainder (S - a 66559) = 0 := by
     have h : S - a 66559 = 155 / 10 ^ 8 - 13 / 2 := by
-      dsimp only [a]
-      unfold refinedNegNode
-      norm_num
+      change S - (S - refinedNegNode 0 0) = _
+      rw [sub_sub_cancel, refined_neg_node_zero]
     rw [h, left_support_zero (continuous_refined_appendix_remainder hcontrols)]
   change t ^ 2 * (∫ x in (0 : ℝ)..a 66559, f x * Real.cos (x * t)) = _
   rw [← hj, ← hi, mul_add, mul_add, hO]

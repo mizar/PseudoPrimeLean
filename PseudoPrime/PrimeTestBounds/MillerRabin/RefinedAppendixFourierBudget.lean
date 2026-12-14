@@ -41,11 +41,8 @@ theorem refined_derivative_budget_decomp (S : ℝ) :
   rw [← h]
   simp only [refinedRefDerivativeBudget, refinedNegParentBudget, Finset.sum_add_distrib,
     refinedNegParentCurv]
-  have hsplit (j : ℕ) : refinedAppendixDivisions j - 1 + 1 = refinedAppendixDivisions j := by
-    have hj : 0 < refinedAppendixDivisions j := by
-      unfold refinedAppendixDivisions
-      split <;> decide
-    omega
+  have hsplit (j : ℕ) : refinedAppendixDivisions j - 1 + 1 = refinedAppendixDivisions j :=
+    Nat.sub_add_cancel (refined_divisions_pos j)
   simp only [hsplit, Nat.sub_zero]
   ring
 
@@ -76,7 +73,7 @@ theorem refined_fourier_budget_of_cell_bounds (S : ℝ)
   rw [refined_derivative_budget_decomp]
   unfold refinedRefMassBudget
   have hpos := refined_pos_model_budget_le S
-  have hneg := refined_neg_model_budget_le S hn
+  have hneg := (refined_neg_model_budget_le S).trans hn
   have ho := refined_origin_models_jump_lt S hcontrols
   obtain ⟨hJpos, hJbound⟩ := refined_appendix_jump_bounds hcontrols
   rw [abs_of_pos hJpos] at hpos ⊢
@@ -106,7 +103,7 @@ theorem refined_pos_cost_forward :
   have hk' := Finset.mem_range.mp hk
   unfold f
   congr 1
-  omega
+  exact Nat.add_sub_assoc (show k ≤ 511999 from Nat.le_of_lt_succ hk') 66560
 
 /-- An integer bound for the full positive cells and the certified
 origin controls imply the real curvature allowance of 1.623. -/

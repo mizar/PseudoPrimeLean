@@ -149,31 +149,22 @@ theorem refined_neg_ref_models (S : ℝ) (j k : ℕ) :
   simp only [refinedClipCurvature, refinedNegRefCoord, cubicBernsteinCurvature]
   fun_prop
 
-/-- For any complete negative subcell, the continuous slope model is
-the derivative of the reflected remainder on the open interval. -/
-theorem hasDerivAt_refined_neg_full_model {j k : ℕ} (hj : j < 66559)
-    (hk : k < refinedAppendixDivisions j) (S : ℝ) {x : ℝ}
+/-- Inside any subcell on the negative side of the reflected argument,
+the continuous slope model differentiates the remainder. The common endpoint
+formula also covers the negative part of a cell crossing zero. -/
+theorem hasDerivAt_refined_neg_full_model {j k : ℕ} (hj : j < 578560)
+    (hk : k < refinedAppendixDivisions j) (S : ℝ) {x : ℝ} (hu : S - x < 0)
     (hx : x ∈ Set.Ioo (S - (refinedNegNode j k + refinedNegWidth j)) (S - refinedNegNode j k)) :
     HasDerivAt (fun y ↦ refinedAppendixRemainder (S - y)) (refinedNegRefSlope S j k x) x := by
   let n := refinedAppendixDivisions j
-  have hn : (0 : ℝ) < n := by exact_mod_cast (Nat.zero_lt_of_lt hk)
-  have hs :
-    refinedNegNode j k + refinedNegWidth j =
-      155 / 10 ^ 8 - 13 / 2 + ((j : ℝ) + ((k : ℝ) + 1) / n) / 10240 := by
-    dsimp only [refinedNegNode, refinedNegWidth, n]
-    field_simp [show (refinedAppendixDivisions j : ℝ) ≠ 0 from hn.ne']; ring
-  have hlo : refinedNegNode j k < S - x := by linarith only [hx.2]
+  have hlo := lt_sub_comm.mp hx.2
   have hhi : S - x < refinedNegNode j k + refinedNegWidth j := by linarith only [hx.1]
-  rw [hs] at hhi
-  have hkR : (k : ℝ) + 1 ≤ n := by exact_mod_cast Nat.succ_le_of_lt hk
-  have hjR : (j : ℝ) ≤ 66558 := by exact_mod_cast (show j ≤ 66558 by omega)
-  have hfrac := (div_le_one hn).mpr hkR
-  have hu : S - x < 0 := by linarith only [hhi, hfrac, hjR]
+  rw [← refined_neg_node_succ, refinedNegNode, Nat.cast_add, Nat.cast_one] at hhi
   have hl : (k : ℝ) / n < 10240 * (S - x - 155 / 10 ^ 8 + 13 / 2) - j := by
     dsimp only [refinedNegNode] at hlo
     linarith only [hlo]
   have hr : 10240 * (S - x - 155 / 10 ^ 8 + 13 / 2) - j < ((k : ℝ) + 1) / n := by
     linarith only [hhi]
-  exact hasDerivAt_refined_neg_slope (show j < 578560 by omega) hk hu hl hr
+  exact hasDerivAt_refined_neg_slope hj hk hu hl hr
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

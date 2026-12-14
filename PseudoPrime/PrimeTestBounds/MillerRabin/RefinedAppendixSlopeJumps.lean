@@ -27,12 +27,10 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 subcell of the same parent. -/
 theorem refined_neg_coord_at_node (S : ℝ) (j i k : ℕ) :
     refinedNegRefCoord S j k (S - refinedNegNode j i) = (i : ℝ) - k := by
-  have hn : (refinedAppendixDivisions j : ℝ) ≠ 0 := by
-    apply Nat.cast_ne_zero.mpr
-    unfold refinedAppendixDivisions
-    split <;> decide
-  unfold refinedNegRefCoord refinedNegNode
-  field_simp [hn]; ring
+  have hn : (refinedAppendixDivisions j : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (refined_divisions_pos j).ne'
+  rw [refinedNegRefCoord, sub_sub_cancel, refinedNegNode]
+  linear_combination div_mul_cancel₀ (i : ℝ) hn
 
 /-- Evaluate the slope model at the two physical endpoints of a subcell. -/
 theorem refined_neg_ref_slope_at_nodes (S : ℝ) (j k : ℕ) :
@@ -61,13 +59,11 @@ theorem refined_neg_parent_jumps_eq (S : ℝ) (j : ℕ) :
   have hk' := Finset.mem_range.mp hk
   let i := m - 1 - k
   have hi : i + 1 = m - k := by
-    dsimp only [i]; omega
-  have hi' : i = m - (k + 1) := by
-    dsimp only [i]; omega
+    dsimp only [i]
+    rw [Nat.sub_right_comm, Nat.sub_add_cancel (Nat.sub_pos_of_lt hk')]
+  have hi' : i = m - (k + 1) := by rw [← Nat.sub_sub, Nat.sub_right_comm]
   have ha : refinedNegRefNode S j (k + 1) = S - refinedNegNode j (i + 1) := by
-    unfold refinedNegRefNode
-    rw [show refinedAppendixDivisions j - (k + 1) = i + 1 by
-        dsimp only [i, m] at *; omega]
+    rw [refinedNegRefNode, hi, ← Nat.sub_sub, Nat.sub_right_comm]
   dsimp only [F]
   rw [ha, ← hi, ← hi', (refined_neg_ref_slope_at_nodes S j (i + 1)).1,
     (refined_neg_ref_slope_at_nodes S j i).2, abs_sub_comm]
@@ -84,12 +80,8 @@ noncomputable def refinedNegJumpSum : ℝ :=
 private theorem neg_end_at_next_node (S : ℝ) (j : ℕ) :
     refinedNegRefSlope S j (refinedAppendixDivisions j - 1) (S - refinedNegNode (j + 1) 0) =
       refinedNegSlope j (refinedAppendixDivisions j - 1) 1 := by
-  have hn : refinedAppendixDivisions j - 1 + 1 = refinedAppendixDivisions j := by
-    unfold refinedAppendixDivisions
-    split <;> decide
-  have h := refined_neg_ref_parent_join S j
-  simp only [refinedNegRefNode, Nat.sub_self, Nat.sub_zero] at h
-  rw [h]
+  have hn := Nat.sub_add_cancel (show 1 ≤ refinedAppendixDivisions j from refined_divisions_pos j)
+  rw [← refined_neg_parent_succ]
   simpa only [hn] using (refined_neg_ref_slope_at_nodes S j (refinedAppendixDivisions j - 1)).2
 
 /-- The external support slope and all negative-side model jumps are
@@ -135,11 +127,12 @@ theorem refined_neg_grid_jumps_eq (S : ℝ) :
     have hk' := Finset.mem_range.mp hk
     let j := 66558 - 1 - k
     have h₁ : 66558 - k = j + 1 := by
-      dsimp only [j]; omega
-    have h₂ : 66558 - (k + 1) = j := by
-      dsimp only [j]; omega
+      dsimp only [j]
+      rw [Nat.sub_right_comm, Nat.sub_add_cancel (Nat.sub_pos_of_lt hk')]
+    have h₂ : 66558 - (k + 1) = j := by rw [← Nat.sub_sub, Nat.sub_right_comm]
     have h₃ : 66559 - (k + 1) = j + 1 := by
-      dsimp only [j]; omega
+      rw [Nat.succ_sub_succ_eq_sub]
+      exact h₁
     dsimp only [R, L, a]
     rw [h₁, h₂, h₃, (refined_neg_ref_slope_at_nodes S (j + 1) 0).1, neg_end_at_next_node]
     exact abs_sub_comm _ _
@@ -174,17 +167,18 @@ theorem refined_origin_slope_jump_lt (S : ℝ)
       1896 / 1000 := by
   let e : ℝ := 155 / 10 ^ 8
   let t := refinedOriginCoord
-  have ht₀ : 0 ≤ t := by norm_num [t, refinedOriginCoord]
-  have ht₁ : t ≤ 1 := by norm_num [t, refinedOriginCoord]
+  have ht₀ : 0 ≤ t := by norm_num only [t, refinedOriginCoord]
+  have ht₁ : t ≤ 1 := by norm_num only [t, refinedOriginCoord]
   have h := integral_refined_spline_cell (by decide : 66559 < 578560) ht₀ ht₁
-  have hx : (((66559 : ℕ) : ℝ) + t) / 10240 - 13 / 2 = -e := by norm_num [t, e, refinedOriginCoord]
+  have hx : (((66559 : ℕ) : ℝ) + t) / 10240 - 13 / 2 = -e := by
+    norm_num only [t, e, refinedOriginCoord, Nat.cast_ofNat]
   rw [hcontrols, hx] at h
   dsimp only at h
   rw [refinedPositiveSlope, refinedClipSlope, refinedClipControls, hcontrols, sub_self, zero_div,
     Real.exp_zero, mul_one, refinedAppendixJump, refinedSplineTranslatedKernel, zero_sub]
   rw [h]
-  norm_num [cubicBernsteinSlope, cubicBernstein, splineLowerControl, cubicBlossom, min_def,
-    refinedOriginCoord, t]
+  norm_num only [cubicBernsteinSlope, cubicBernstein, splineLowerControl, cubicBlossom, min_def,
+    refinedOriginCoord, t, Int.cast_ofNat, ite_false]
 
 /-- At the reflected origin, the two local models give exactly the
 pair of slopes in the boundary certificate. -/
@@ -196,10 +190,12 @@ theorem refined_origin_models_jump_lt (S : ℝ)
     |refinedPosRefSlope S 66559 S - refinedNegRefSlope S 66559 0 S| < 1896 / 1000 := by
   have hp : refinedPosRefCoord S 66559 S = refinedOriginCoord := by
     unfold refinedPosRefCoord refinedOriginCoord
-    norm_num
+    rw [sub_self, Nat.cast_ofNat]
+    ring
   have hn : refinedNegRefCoord S 66559 0 S = refinedOriginCoord := by
-    unfold refinedNegRefCoord refinedOriginCoord
-    norm_num [refined_origin_divisions]
+    rw [refinedNegRefCoord, refined_origin_divisions, Nat.cast_one, one_mul, Nat.cast_zero,
+      sub_zero]
+    exact hp
   unfold refinedPosRefSlope refinedNegRefSlope
   rw [hp, hn]
   simpa only [refinedNegSlope, refined_origin_divisions, Nat.cast_one, Nat.cast_zero, zero_div,

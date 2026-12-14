@@ -20,12 +20,6 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 noncomputable def refinedNegRefNode (S : ℝ) (j k : ℕ) : ℝ :=
   S - refinedNegNode j (refinedAppendixDivisions j - k)
 
-private theorem refined_divisions_ne (j : ℕ) : (refinedAppendixDivisions j : ℝ) ≠ 0 := by
-  have hn : 0 < refinedAppendixDivisions j := by
-    unfold refinedAppendixDivisions
-    split <;> decide
-  exact Nat.cast_ne_zero.mpr hn.ne'
-
 /-- Reflection and reversal together preserve the ordering of subcell nodes. -/
 theorem refined_neg_ref_node_mono (S : ℝ) (j : ℕ) : Monotone (refinedNegRefNode S j) := by
   intro i k hik
@@ -45,15 +39,13 @@ theorem refined_neg_ref_node_step (S : ℝ) {j k : ℕ} (hk : k < refinedAppendi
       refinedNegRefNode S j (k + 1) = S - refinedNegNode j i := by
   let i := refinedAppendixDivisions j - k - 1
   have h₀ : refinedAppendixDivisions j - k = i + 1 := by
-    dsimp only [i]; omega
-  have h₁ : refinedAppendixDivisions j - (k + 1) = i := by
-    dsimp only [i]; omega
+    exact (Nat.sub_add_cancel (Nat.sub_pos_of_lt hk)).symm
+  have h₁ : refinedAppendixDivisions j - (k + 1) = i := by exact (Nat.sub_sub _ _ _).symm
   change _ = S - (refinedNegNode j i + refinedNegWidth j) ∧ _ = S - refinedNegNode j i
   unfold refinedNegRefNode
   rw [h₀, h₁]
-  refine ⟨?_, rfl⟩
-  simp only [refinedNegNode, refinedNegWidth, Nat.cast_add, Nat.cast_one]
-  field_simp [refined_divisions_ne j]; ring
+  rw [refined_neg_node_succ]
+  exact ⟨rfl, rfl⟩
 
 /-- Consecutive reflected parents join, with the smaller original
 parent following the larger original parent. -/
@@ -61,8 +53,7 @@ theorem refined_neg_ref_parent_join (S : ℝ) (j : ℕ) :
     refinedNegRefNode S (j + 1) (refinedAppendixDivisions (j + 1)) = refinedNegRefNode S j 0 := by
   unfold refinedNegRefNode
   rw [Nat.sub_self, Nat.sub_zero]
-  simp only [refinedNegNode, Nat.cast_add, Nat.cast_one, Nat.cast_zero, zero_div, add_zero,
-    div_self (refined_divisions_ne j)]
+  rw [refined_neg_parent_succ]
 
 /-- The twice-integrated cosine identity over a negative parent cell.
 The explicit interior terms record the slope jumps of its subcells. -/
@@ -95,10 +86,16 @@ theorem refined_neg_parent_cosine_parts (S t : ℝ) {j n : ℕ} (hj : j < 66559)
     change x ∈ Set.Ioo (min (a k) (a (k + 1))) (max (a k) (a (k + 1))) at hx
     rw [min_eq_left hle, max_eq_right hle] at hx
     obtain ⟨h₀, h₁⟩ := refined_neg_ref_node_step S hk'
-    have hi : refinedAppendixDivisions j - k - 1 = n - k := by omega
+    have hi : refinedAppendixDivisions j - k - 1 = n - k := by
+      rw [Nat.sub_right_comm, ← hn, Nat.add_sub_cancel]
     rw [hi] at h₀ h₁
     rw [h₀, h₁] at hx
-    exact hasDerivAt_refined_neg_full_model hj (by omega) S hx
+    have hi' : n - k < refinedAppendixDivisions j := hn ▸ Nat.lt_succ_of_le (Nat.sub_le n k)
+    have hneg := refined_neg_end_nonpos hj hi'
+    rw [refined_neg_node_succ] at hneg
+    exact
+      hasDerivAt_refined_neg_full_model (hj.trans (by decide : 66559 < 578560)) hi' S
+        (by linarith only [hx.1, hneg]) hx
   · intro k _ x _
     exact (refined_neg_ref_models S j (n - k)).2.2 x
   · intro k _
@@ -112,11 +109,6 @@ noncomputable def refinedNegParentError (S t : ℝ) (j : ℕ) : ℝ :=
   let q (k : ℕ) := refinedNegRefCurvature S j (n - k)
   (∑ k ∈ Finset.range n, (d k (a (k + 1)) - d (k + 1) (a (k + 1))) * Real.cos (a (k + 1) * t)) -
     ∑ k ∈ Finset.range (n + 1), ∫ x in a k..a (k + 1), q k x * Real.cos (x * t)
-
-private theorem divisions_pred_succ (j : ℕ) :
-    refinedAppendixDivisions j - 1 + 1 = refinedAppendixDivisions j := by
-  unfold refinedAppendixDivisions
-  split <;> decide
 
 /-- The negative parents are summed in reflected order. Interior values
 telescope, leaving only slopes from consecutive parent endpoints. -/
@@ -149,18 +141,18 @@ theorem refined_neg_grid_cosine_parts (S t : ℝ) (hf : Continuous refinedAppend
     have hk' := Finset.mem_range.mp hk
     let j := 66558 - k
     let n := refinedAppendixDivisions j - 1
-    have hj : j < 66559 := by
-      dsimp only [j]; omega
-    have hn : n + 1 = refinedAppendixDivisions j := divisions_pred_succ j
+    have hj : j < 66559 := Nat.lt_succ_of_le (Nat.sub_le _ _)
+    have hn : n + 1 = refinedAppendixDivisions j := Nat.sub_add_cancel (refined_divisions_pos j)
     have hl : refinedNegRefNode S j 0 = a k := by
       rw [← refined_neg_ref_parent_join S j, refinedNegRefNode, Nat.sub_self]
       have he : j + 1 = 66559 - k := by
-        dsimp only [j]; omega
+        dsimp only [j]
+        rw [show 66558 = (66559 : ℕ) - 1 by decide, Nat.sub_right_comm,
+          Nat.sub_add_cancel (Nat.sub_pos_of_lt hk')]
       rw [he]
     have hr : refinedNegRefNode S j (n + 1) = a (k + 1) := by
       rw [hn, refinedNegRefNode, Nat.sub_self]
-      have he : j = 66559 - (k + 1) := by
-        dsimp only [j]; omega
+      have he : j = 66559 - (k + 1) := by rw [← Nat.sub_sub, Nat.sub_right_comm]
       rw [he]
     have h := refined_neg_parent_cosine_parts S t hj hn hf
     dsimp only at h

@@ -64,7 +64,7 @@ theorem refined_clip_physical_curvature_le (j : ℕ) (a b s : ℝ) {w : ℝ} (hw
   rcases he : refinedClipControls j a b with ⟨p, q, r, t⟩
   simp only [refinedClipCurvature, he]
   have h := cubic_physical_curvature_le p q r t s ((6 * 10240 * (10 ^ 15) ^ 2 : ℝ)⁻¹) hw
-  rw [abs_of_nonneg (by positivity)] at h
+  rw [abs_of_nonneg (by norm_num only : 0 ≤ (6 * 10240 * (10 ^ 15) ^ 2 : ℝ)⁻¹)] at h
   convert h using 1
   · apply intervalIntegral.integral_congr
     intro x _
@@ -85,7 +85,7 @@ theorem refined_clip_physical_mass_le (j : ℕ) (a b s : ℝ) {w : ℝ} (hw : 0 
       (splineLowerControl (cubicBlossom p q r t a a b))
       (splineLowerControl (cubicBlossom p q r t a b b))
       (splineLowerControl (cubicBlossom p q r t b b b)) s ((6 * 10240 * (10 ^ 15) ^ 2 : ℝ)⁻¹) hw
-  rw [abs_of_nonneg (by positivity)] at h
+  rw [abs_of_nonneg (by norm_num only : 0 ≤ (6 * 10240 * (10 ^ 15) ^ 2 : ℝ)⁻¹)] at h
   convert h using 1
   · apply intervalIntegral.integral_congr
     intro x _
@@ -128,6 +128,66 @@ noncomputable def refinedNegMassCost (j k : ℕ) : ℝ :=
   let c := refinedClipControls j (k / n) ((k + 1) / n)
   refinedNegWidth j / (6 * 10240 * (10 ^ 15) ^ 2) * ((|c.1| + |c.2.1| + |c.2.2.1| + |c.2.2.2|) / 4)
 
+/-- Every parent has either one or 128 subcells, so its division count
+can be cancelled in the local coordinate. -/
+theorem refined_divisions_pos (j : ℕ) : 0 < refinedAppendixDivisions j := by
+  unfold refinedAppendixDivisions
+  split <;> decide
+
+/-- Positive subdivision counts give strictly positive physical widths. -/
+theorem refined_neg_width_pos (j : ℕ) : 0 < refinedNegWidth j :=
+  one_div_pos.mpr (mul_pos (by norm_num only) (Nat.cast_pos.mpr (refined_divisions_pos j)))
+
+/-- A subcell ends exactly one physical width after its initial node.
+Expand the cast of the successor to align adjacent integral limits. -/
+theorem refined_neg_node_succ (j k : ℕ) :
+    refinedNegNode j (k + 1) = refinedNegNode j k + refinedNegWidth j := by
+  simp only [refinedNegNode, refinedNegWidth, Nat.cast_add, Nat.cast_one, div_eq_mul_inv,
+    mul_inv_rev]
+  ring
+
+/-- The node after the final subcell is the first node of the next parent.
+Cancel the positive division count to join the parent intervals. -/
+theorem refined_neg_parent_succ (j : ℕ) :
+    refinedNegNode j (refinedAppendixDivisions j) = refinedNegNode (j + 1) 0 := by
+  have hn : (0 : ℝ) < refinedAppendixDivisions j := Nat.cast_pos.mpr (refined_divisions_pos j)
+  simp only [refinedNegNode, Nat.cast_add, Nat.cast_one, Nat.cast_zero, zero_div, add_zero,
+    div_self hn.ne']
+
+/-- Zero lies in the unreflected subcell with parent index 66559.
+Its single subdivision fixes both endpoint inequalities for truncated integrals. -/
+theorem refined_neg_origin_mem :
+    refinedNegNode 66559 0 ≤ 0 ∧ 0 ≤ refinedNegNode 66559 0 + refinedNegWidth 66559 := by
+  constructor <;>
+    norm_num only [refinedNegNode, refinedNegWidth, refined_origin_divisions, Nat.cast_ofNat,
+      Nat.cast_zero, Nat.cast_one, zero_div, add_zero]
+
+/-- The first unreflected node is the translated left support endpoint.
+Both zero indices cancel independently of the subdivision count. -/
+theorem refined_neg_node_zero : refinedNegNode 0 0 = 155 / 10 ^ 8 - 13 / 2 := by
+  rw [refinedNegNode, Nat.cast_zero, zero_div, add_zero, zero_div, add_zero]
+
+/-- Every subcell before the origin parent ends on the negative side.
+Bound its fractional offset by one and use the maximal parent index. -/
+theorem refined_neg_end_nonpos {j k : ℕ} (hj : j < 66559) (hk : k < refinedAppendixDivisions j) :
+    refinedNegNode j (k + 1) ≤ 0 := by
+  have hn : (0 : ℝ) < refinedAppendixDivisions j := Nat.cast_pos.mpr (refined_divisions_pos j)
+  have hfrac := (div_le_one hn).mpr (Nat.cast_le.mpr (Nat.succ_le_of_lt hk))
+  have hjR : (j : ℝ) ≤ 66558 := by exact_mod_cast Nat.le_of_lt_succ hj
+  unfold refinedNegNode
+  linarith only [hfrac, hjR]
+
+/-- The normalized distance from a subcell node equals its local Bernstein
+coordinate. Expand the physical width and cancel the subdivision count.
+This change of variables applies to both mass and curvature integrals. -/
+theorem refined_neg_coord (j k : ℕ) (v : ℝ) :
+    (refinedAppendixDivisions j : ℝ) * (10240 * (v - 155 / 10 ^ 8 + 13 / 2) - j) - k =
+      (v - refinedNegNode j k) / refinedNegWidth j := by
+  have hn : (refinedAppendixDivisions j : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (refined_divisions_pos j).ne'
+  rw [refinedNegNode, refinedNegWidth, one_div, div_inv_eq_mul]
+  linear_combination div_mul_cancel₀ (k : ℝ) hn
+
 /-- Any initial segment of a negative subcell, including the one
 cut off at zero, obeys the full subcell's clipped mass allowance. -/
 theorem refined_neg_subcell_mass_le {j k : ℕ} (hj : j < 578560)
@@ -140,12 +200,11 @@ theorem refined_neg_subcell_mass_le {j k : ℕ} (hj : j < 578560)
   let e : ℝ := 155 / 10 ^ 8
   let a := (k : ℝ) / n
   let b := ((k : ℝ) + 1) / n
-  have hn : (0 : ℝ) < n := by exact_mod_cast (Nat.zero_lt_of_lt hk)
-  have hw : 0 < w := by
-    dsimp only [w, refinedNegWidth]; positivity
+  have hw := refined_neg_width_pos j
   have hs : s + w = e - 13 / 2 + ((j : ℝ) + b) / 10240 := by
-    dsimp only [s, w, refinedNegNode, refinedNegWidth, n, b, e]
-    field_simp; ring
+    dsimp only [s, w]
+    rw [← refined_neg_node_succ]
+    simp only [refinedNegNode, Nat.cast_add, Nat.cast_one, e, b, n]
   let g (v : ℝ) := |refinedSplineClipSubcell j a b ((v - s) / w)|
   have heq (v : ℝ) (hv : v ∈ Set.Ioo s u) : |refinedAppendixEnvelope v| = g v := by
     let z := 10240 * (v - e + 13 / 2) - j
@@ -166,10 +225,7 @@ theorem refined_neg_subcell_mass_le {j k : ℕ} (hj : j < 578560)
       refined_spline_clip_kernel_on_subcell (fine := refinedGainCells.toFinset) hj (n := n) rfl hk
         hL hR (hx ▸ hv')
     rw [hx] at h
-    have ht : (n : ℝ) * z - k = (v - s) / w := by
-      dsimp only [z, s, w, a, n, e, refinedNegNode, refinedNegWidth]
-      field_simp [show (refinedAppendixDivisions j : ℝ) ≠ 0 from hn.ne']
-      ring
+    have ht : (n : ℝ) * z - k = (v - s) / w := refined_neg_coord j k v
     rw [ht] at h
     rw [refinedAppendixEnvelope]
     exact congrArg abs h
@@ -182,22 +238,6 @@ theorem refined_neg_subcell_mass_le {j k : ℕ} (hj : j < 578560)
   exact
     intervalIntegral.integral_mono_interval le_rfl h₀ h₁
       (Filter.Eventually.of_forall fun v ↦ abs_nonneg _) (hg.intervalIntegrable _ _)
-
-private theorem refined_divisions_pos (j : ℕ) : 0 < refinedAppendixDivisions j := by
-  unfold refinedAppendixDivisions
-  split <;> decide
-
-private theorem refined_neg_node_succ (j k : ℕ) :
-    refinedNegNode j (k + 1) = refinedNegNode j k + refinedNegWidth j := by
-  have hn : (0 : ℝ) < refinedAppendixDivisions j := Nat.cast_pos.mpr (refined_divisions_pos j)
-  simp only [refinedNegNode, refinedNegWidth, Nat.cast_add, Nat.cast_one]
-  field_simp [hn.ne']; ring
-
-private theorem refined_neg_parent_succ (j : ℕ) :
-    refinedNegNode j (refinedAppendixDivisions j) = refinedNegNode (j + 1) 0 := by
-  have hn : (0 : ℝ) < refinedAppendixDivisions j := Nat.cast_pos.mpr (refined_divisions_pos j)
-  simp only [refinedNegNode, Nat.cast_add, Nat.cast_one, Nat.cast_zero, zero_div, add_zero,
-    div_self hn.ne']
 
 private theorem refined_neg_remainder_mass_le {j k : ℕ} (hj : j < 578560)
     (hk : k < refinedAppendixDivisions j) {u : ℝ} (h₀ : refinedNegNode j k ≤ u)
@@ -226,12 +266,9 @@ theorem refined_neg_remainder_mass_total_le
         refinedNegMassCost 66559 0 := by
   let F (v : ℝ) := |refinedAppendixRemainder v|
   have hc : Continuous F := (continuous_refined_appendix_remainder hcontrols).abs
-  have hstart : refinedNegNode 0 0 = 155 / 10 ^ 8 - 13 / 2 := by norm_num [refinedNegNode]
-  have hlast : refinedNegNode 66559 0 ≤ 0 := by norm_num [refinedNegNode]
-  have hhi : 0 ≤ refinedNegNode 66559 0 + refinedNegWidth 66559 := by
-    norm_num [refinedNegNode, refinedNegWidth, refined_origin_divisions]
+  obtain ⟨hlast, hhi⟩ := refined_neg_origin_mem
   change (∫ v in 155 / 10 ^ 8 - 13 / 2..(0 : ℝ), F v) ≤ _
-  rw [← hstart, ←
+  rw [← refined_neg_node_zero, ←
     intervalIntegral.integral_add_adjacent_intervals
       (hc.intervalIntegrable (refinedNegNode 0 0) (refinedNegNode 66559 0))
       (hc.intervalIntegrable (refinedNegNode 66559 0) 0)]
@@ -248,19 +285,10 @@ theorem refined_neg_remainder_mass_total_le
     apply Finset.sum_le_sum
     intro k hk
     have hk' := Finset.mem_range.mp hk
-    have hn : (0 : ℝ) < refinedAppendixDivisions j := Nat.cast_pos.mpr (refined_divisions_pos j)
-    have hkR : ((k + 1 : ℕ) : ℝ) ≤ refinedAppendixDivisions j := by
-      exact_mod_cast Nat.succ_le_of_lt hk'
-    have hjR : (j : ℝ) ≤ 66558 := by exact_mod_cast (show j ≤ 66558 by omega)
-    have hfrac := (div_le_one hn).mpr hkR
-    have hneg : refinedNegNode j (k + 1) ≤ 0 := by
-      dsimp only [refinedNegNode]
-      linarith only [hfrac, hjR]
-    have hwidth : 0 ≤ refinedNegWidth j := by
-      unfold refinedNegWidth; positivity
-    apply refined_neg_remainder_mass_le (by omega : j < 578560) hk' _ _ hneg
+    have hneg := refined_neg_end_nonpos hj' hk'
+    apply refined_neg_remainder_mass_le (hj'.trans (by decide : 66559 < 578560)) hk' _ _ hneg
     · rw [refined_neg_node_succ]
-      exact le_add_of_nonneg_right hwidth
+      exact le_add_of_nonneg_right (refined_neg_width_pos j).le
     · rw [refined_neg_node_succ]
   · exact
       refined_neg_remainder_mass_le (by decide)
