@@ -188,8 +188,8 @@ private theorem checked173056 :
 end
 
 /-- Join the checked windows between digits 66560 and 87040. -/
-private theorem match66560 (h : RefinedInputMatch computedSampleWord 66560 304696347018533) :
-    RefinedInputMatch computedSampleWord 87040 112091521845897 := by
+private theorem match66560 (h : WordHead computedSampleWord 66560 304696347018533) :
+    WordHead computedSampleWord 87040 112091521845897 := by
   have h70656 := h.advance (stop := 70656) (by decide) (by decide) (by decide) checked66560
   have h74752 := h70656.advance (stop := 74752) (by decide) (by decide) (by decide) checked70656
   have h78848 := h74752.advance (stop := 78848) (by decide) (by decide) (by decide) checked74752
@@ -197,8 +197,8 @@ private theorem match66560 (h : RefinedInputMatch computedSampleWord 66560 30469
   exact h82944.advance (stop := 87040) (by decide) (by decide) (by decide) checked82944
 
 /-- Join the checked windows between digits 87040 and 107520. -/
-private theorem match87040 (h : RefinedInputMatch computedSampleWord 87040 112091521845897) :
-    RefinedInputMatch computedSampleWord 107520 41236166408522 := by
+private theorem match87040 (h : WordHead computedSampleWord 87040 112091521845897) :
+    WordHead computedSampleWord 107520 41236166408522 := by
   have h91136 := h.advance (stop := 91136) (by decide) (by decide) (by decide) checked87040
   have h95232 := h91136.advance (stop := 95232) (by decide) (by decide) (by decide) checked91136
   have h99328 := h95232.advance (stop := 99328) (by decide) (by decide) (by decide) checked95232
@@ -206,8 +206,8 @@ private theorem match87040 (h : RefinedInputMatch computedSampleWord 87040 11209
   exact h103424.advance (stop := 107520) (by decide) (by decide) (by decide) checked103424
 
 /-- Join the checked windows between digits 107520 and 128000. -/
-private theorem match107520 (h : RefinedInputMatch computedSampleWord 107520 41236166408522) :
-    RefinedInputMatch computedSampleWord 128000 15169937851378 := by
+private theorem match107520 (h : WordHead computedSampleWord 107520 41236166408522) :
+    WordHead computedSampleWord 128000 15169937851378 := by
   have h111616 := h.advance (stop := 111616) (by decide) (by decide) (by decide) checked107520
   have h115712 := h111616.advance (stop := 115712) (by decide) (by decide) (by decide) checked111616
   have h119808 := h115712.advance (stop := 119808) (by decide) (by decide) (by decide) checked115712
@@ -215,8 +215,8 @@ private theorem match107520 (h : RefinedInputMatch computedSampleWord 107520 412
   exact h123904.advance (stop := 128000) (by decide) (by decide) (by decide) checked123904
 
 /-- Join the checked windows between digits 128000 and 148480. -/
-private theorem match128000 (h : RefinedInputMatch computedSampleWord 128000 15169937851378) :
-    RefinedInputMatch computedSampleWord 148480 5580708258247 := by
+private theorem match128000 (h : WordHead computedSampleWord 128000 15169937851378) :
+    WordHead computedSampleWord 148480 5580708258247 := by
   have h132096 := h.advance (stop := 132096) (by decide) (by decide) (by decide) checked128000
   have h136192 := h132096.advance (stop := 136192) (by decide) (by decide) (by decide) checked132096
   have h140288 := h136192.advance (stop := 140288) (by decide) (by decide) (by decide) checked136192
@@ -224,8 +224,8 @@ private theorem match128000 (h : RefinedInputMatch computedSampleWord 128000 151
   exact h144384.advance (stop := 148480) (by decide) (by decide) (by decide) checked144384
 
 /-- Join the checked windows between digits 148480 and 168960. -/
-private theorem match148480 (h : RefinedInputMatch computedSampleWord 148480 5580708258247) :
-    RefinedInputMatch computedSampleWord 168960 2053027834976 := by
+private theorem match148480 (h : WordHead computedSampleWord 148480 5580708258247) :
+    WordHead computedSampleWord 168960 2053027834976 := by
   have h152576 := h.advance (stop := 152576) (by decide) (by decide) (by decide) checked148480
   have h156672 := h152576.advance (stop := 156672) (by decide) (by decide) (by decide) checked152576
   have h160768 := h156672.advance (stop := 160768) (by decide) (by decide) (by decide) checked156672
@@ -233,14 +233,14 @@ private theorem match148480 (h : RefinedInputMatch computedSampleWord 148480 558
   exact h164864.advance (stop := 168960) (by decide) (by decide) (by decide) checked164864
 
 /-- Join the checked windows between digits 168960 and 177152. -/
-private theorem match168960 (h : RefinedInputMatch computedSampleWord 168960 2053027834976) :
-    RefinedInputMatch computedSampleWord 177152 1376185712735 := by
+private theorem match168960 (h : WordHead computedSampleWord 168960 2053027834976) :
+    WordHead computedSampleWord 177152 1376185712735 := by
   have h173056 := h.advance (stop := 173056) (by decide) (by decide) (by decide) checked168960
   exact h173056.advance (stop := 177152) (by decide) (by decide) (by decide) checked173056
 
 /-- Extend the matching prefix through every decay window in the first half. -/
-theorem refined_decay_match_first (h : RefinedInputMatch computedSampleWord 66560 304696347018533) :
-    RefinedInputMatch computedSampleWord 177152 1376185712735 := by
+theorem refined_decay_match_first (h : WordHead computedSampleWord 66560 304696347018533) :
+    WordHead computedSampleWord 177152 1376185712735 := by
   have h87040 := match66560 h
   have h107520 := match87040 h87040
   have h128000 := match107520 h107520

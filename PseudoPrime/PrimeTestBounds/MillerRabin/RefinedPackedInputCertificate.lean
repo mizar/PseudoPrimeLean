@@ -93,9 +93,9 @@ private theorem checked_cubic_prefix :
     computedSampleWord % (2 ^ 128) ^ 66560 = Cubic.cubicWord := by decide +kernel
 
 /-- Every prefix digit before the last one agrees, and the final decay sample is fixed. -/
-private theorem before_last : RefinedInputMatch computedSampleWord 289278 5767095838 := by
+private theorem before_last : WordHead computedSampleWord 289278 5767095838 := by
   have hc := (refined_input_low_digits (by decide)).trans Cubic.cubic_interval_full
-  have matchCubic : RefinedInputMatch computedSampleWord 66560 304696347018533 :=
+  have matchCubic : WordHead computedSampleWord 66560 304696347018533 :=
     ⟨hc.trans checked_cubic_prefix.symm, refined_spline_bridge⟩
   exact refined_decay_match_second (refined_decay_match_first matchCubic)
 

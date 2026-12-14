@@ -38,7 +38,7 @@ theorem refined_input_prefix_join {a b start len : ℕ}
 
 /-- A checked prefix of a candidate convolution word. The low `start` digits agree
 with the binary spline input, and `seed` is the next spline sample for the recurrence. -/
-structure RefinedInputMatch (word start : ℕ) (seed : ℤ) : Prop where
+structure WordHead (word start : ℕ) (seed : ℤ) : Prop where
   /-- Agreement with the binary spline input through the first `start` digits. -/
   residue : refinedBinaryInput % (2 ^ 128) ^ start = word % (2 ^ 128) ^ start
   /-- The next sample supplies the starting value of the next block. -/
@@ -46,11 +46,10 @@ structure RefinedInputMatch (word start : ℕ) (seed : ℤ) : Prop where
 
 /-- Extend agreement to `stop` using the checked recurrence values for the next window.
 The last value returned by the recurrence supplies the seed for the following block. -/
-theorem RefinedInputMatch.advance {word start len stop : ℕ} {seed next : ℤ}
-    (h : RefinedInputMatch word start seed) (hstop : start + len = stop)
-    (hstart : 66561 ≤ start + 1) (hend : stop + 1 < 289280)
+theorem WordHead.advance {word start len stop : ℕ} {seed next : ℤ} (h : WordHead word start seed)
+    (hstop : start + len = stop) (hstart : 66561 ≤ start + 1) (hend : stop + 1 < 289280)
     (hcheck : refinedPackDecay len seed = (refinedDigitWindow word start len, next)) :
-    RefinedInputMatch word stop next := by
+    WordHead word stop next := by
   subst stop
   have hpack := refined_pack_decay_eq hstart hend
   rw [h.sample] at hpack
