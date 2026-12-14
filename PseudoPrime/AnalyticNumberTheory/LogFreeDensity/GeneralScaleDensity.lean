@@ -351,8 +351,8 @@ theorem shiftCount_at :
           (by exact_mod_cast ((by norm_num only : 1 ≤ 4).trans hN)))
   have hraw :=
     highScale_count_le (occurrenceNatCount R σ T) η D (c₀ * S) L N (4 * N) R cutoff T M W
-      ((by norm_num only : 2 ≤ 3).trans hRthree) hT hM hη (by linarith only [hηdet])
-      (mul_nonneg hc₀ hSnonneg) hL hwidth hS hgain hsupport hlarge hcount
+      ((by norm_num only : 2 ≤ 3).trans hRthree) hT hM hη (by linarith only [hηdet]) hL hwidth hS
+      hgain hsupport hlarge hcount
   have henvelope :=
     highCountBound_exp_le D (c₀ * S) L b c₀ l S N hD (mul_nonneg hc₀ hSnonneg) hL hb hc₀ hl hS
       hNlinear (le_refl _) hLlinear

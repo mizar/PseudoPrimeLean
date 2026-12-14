@@ -740,8 +740,8 @@ theorem highOrder_grid_bound (R cutoff nmax r T M W : ℕ) (hR : 2 ≤ R)
     (hb :
       -((T * M + W + 1 : ℕ) + (1 / 2 : ℝ)) / M + (2 * (T * M + W + 1) + 1 : ℕ) * (1 / (M : ℝ)) ≤
         (T : ℝ) + 1)
-    (η c₁ : ℝ) (K : ℕ) (hM : 0 < M) (hη : 0 < η) (hηsmall : 2 * η ≤ 1) (hc₁ : 0 ≤ c₁)
-    (hhη : 1 / (M : ℝ) ≤ η / 8) (hlogX : η * Real.log ((cutoff : ℝ) + 1) ≤ c₁ * K) (hr : r ≤ nmax)
+    (η c₁ : ℝ) (K : ℕ) (hM : 0 < M) (hη : 0 < η) (hηsmall : 2 * η ≤ 1) (hhη : 1 / (M : ℝ) ≤ η / 8)
+    (hlogX : η * Real.log ((cutoff : ℝ) + 1) ≤ c₁ * K) (hr : r ≤ nmax)
     (hlarge : ((2 * nmax + 1 : ℕ) : ℝ) ≤ 6 * Real.log (R : ℝ)) :
     (η ^ (r + 1) / (r.factorial : ℝ)) ^ 2 * ((1 / (M : ℝ)) / 2) *
         (∑ q ∈ (Finset.Ioc 1 R).attach,
@@ -758,7 +758,7 @@ theorem highOrder_grid_bound (R cutoff nmax r T M W : ℕ) (hR : 2 ≤ R)
     highPrimeGrid_scaled R cutoff nmax r hR ((T : ℝ) + 1)
       (le_add_of_nonneg_left (Nat.cast_nonneg T)) hTupper (-((T * M + W + 1 : ℕ) + (1 / 2 : ℝ)) / M)
       (1 / M) (2 * (T * M + W + 1) + 1) (one_div_pos.mpr (Nat.cast_pos.mpr hM)) ha hb η c₁ K hη
-      hηsmall hc₁ hhη hlogX hr hlarge
+      hηsmall hhη hlogX hr hlarge
   rw [conductorSum_filtered R
       (fun q hq ↦
         ∑ m ∈ Finset.Icc (-(T * M : ℤ) - (W + 1 : ℤ)) ((T * M : ℤ) + (W + 1 : ℤ)),
@@ -785,8 +785,8 @@ grid mean square after multiplying by half the mesh step. Apply the fixed-order
 hybrid estimate and sum over the shared order envelope. This supplies the upper
 bound paired with the multiplicity-preserving zero-incidence lower bound. -/
 theorem highEnergy_hybrid_le (R cutoff nmax T M W : ℕ) (hR : 2 ≤ R) (hT : T ≤ R) (η c₁ : ℝ) (K : ℕ)
-    (hM : 0 < M) (hη : 0 < η) (hηsmall : 2 * η ≤ 1) (hc₁ : 0 ≤ c₁)
-    (hwidth : ((W : ℝ) + 1) / M ≤ η / 8) (hlogX : η * Real.log ((cutoff : ℝ) + 1) ≤ c₁ * K)
+    (hM : 0 < M) (hη : 0 < η) (hηsmall : 2 * η ≤ 1) (hwidth : ((W : ℝ) + 1) / M ≤ η / 8)
+    (hlogX : η * Real.log ((cutoff : ℝ) + 1) ≤ c₁ * K)
     (hlarge : ((2 * nmax + 1 : ℕ) : ℝ) ≤ 6 * Real.log (R : ℝ)) :
     highPrimeGridEnergy R T nmax M W R cutoff η * ((1 / (M : ℝ)) / 2) ≤
       (4096 : ℝ) / Real.log R * (1 + (c₁ * K / 8) ^ 2 / 2) *
@@ -804,7 +804,7 @@ theorem highEnergy_hybrid_le (R cutoff nmax T M W : ℕ) (hR : 2 ≤ R) (hT : T 
   intro r hr
   have hrle := Nat.le_of_lt_succ (Finset.mem_range.mp hr)
   have hbound :=
-    highOrder_grid_bound R cutoff nmax r T M W hR hTupper ha hb η c₁ K hM hη hηsmall hc₁ hstep hlogX
+    highOrder_grid_bound R cutoff nmax r T M W hR hTupper ha hb η c₁ K hM hη hηsmall hstep hlogX
       hrle hlarge
   calc
     _ =
@@ -880,7 +880,7 @@ bound implies an absolute count bound. Apply the actual hybrid family estimate,
 discard the decaying energy tail, and cancel mesh density and the logarithm using
 the physical incidence gain. This closes the fixed-envelope counting inequality. -/
 theorem highBoundary_count_le (N η D c₁ : ℝ) (Kmax nmax R cutoff T M W : ℕ) (hR : 2 ≤ R)
-    (hT : T ≤ R) (hM : 0 < M) (hη : 0 < η) (hηsmall : 2 * η ≤ 1) (hc₁ : 0 ≤ c₁)
+    (hT : T ≤ R) (hM : 0 < M) (hη : 0 < η) (hηsmall : 2 * η ≤ 1)
     (hwidth : ((W : ℝ) + 1) / M ≤ η / 8) (hboundary : η * Real.log (R : ℝ) = 1)
     (hgain : η * Real.exp (-(D * (Kmax : ℝ))) / (16 * primeLogVariation nmax) ≤ (2 * W + 1 : ℝ) / M)
     (hlogX : η * Real.log ((cutoff : ℝ) + 1) ≤ c₁ * Kmax)
@@ -900,7 +900,7 @@ theorem highBoundary_count_le (N η D c₁ : ℝ) (Kmax nmax R cutoff T M W : �
         (add_nonneg zero_le_one (div_nonneg (sq_nonneg _) (by norm_num only))))
       (orderBudget_nonneg nmax)
   have hhybrid :=
-    highEnergy_hybrid_le R cutoff nmax T M W hR hT η c₁ Kmax hM hη hηsmall hc₁ hwidth hlogX hlarge
+    highEnergy_hybrid_le R cutoff nmax T M W hR hT η c₁ Kmax hM hη hηsmall hwidth hlogX hlarge
   have hfactor : 0 ≤ (4096 : ℝ) / Real.log R * (1 + (c₁ * Kmax / 8) ^ 2 / 2) :=
     mul_nonneg (div_nonneg (by norm_num only) hlog.le)
       (add_nonneg zero_le_one (div_nonneg (sq_nonneg _) (by norm_num only)))
@@ -969,13 +969,6 @@ theorem exists_boundaryOcc :
           (4096 * (1 + (c₁ * Kmax / 8) ^ 2 / 2) * highPrimeOrderBudget nmax) /
         (Real.exp (-(D * Kmax)) / 16) ^ 2) *
       (32 * primeLogVariation nmax * Real.exp (D * Kmax))
-  have hc₁ : 0 ≤ c₁ := by
-    have hlog4 : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num only)
-    have hL : 0 ≤ Real.log (24 * (Real.log 4 + 4)) := Real.log_nonneg (by nlinarith only [hlog4])
-    have hlog3 : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num only)
-    dsimp only [c₁, D]
-    linarith only [hL, hlog3, eulerExponent_nonneg,
-      (Nat.cast_nonneg localMultiplicityCap : (0 : ℝ) ≤ localMultiplicityCap)]
   have hlogdiv : Filter.Tendsto (fun R : ℕ ↦ Real.log (R : ℝ)) Filter.atTop Filter.atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   obtain ⟨R₂, hR₂⟩ :=
@@ -1013,7 +1006,7 @@ theorem exists_boundaryOcc :
     linarith only [h]
   have hbound :=
     highBoundary_count_le (occurrenceNatCount R σ T) η D c₁ Kmax nmax R cutoff T M W
-      ((by decide : 2 ≤ 3).trans hRthree) hT hM hη hηsmall hc₁ hwidth hboundary hgain hlogX hlarge
+      ((by decide : 2 ≤ 3).trans hRthree) hT hM hη hηsmall hwidth hboundary hgain hlogX hlarge
       hcount
   exact hbound.trans (le_max_left _ _)
 

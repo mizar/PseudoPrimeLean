@@ -144,7 +144,7 @@ theorem nonprime_pow_ge_two {n : ℕ} (hpow : IsPrimePow n) (hn : ¬Nat.Prime n)
     apply hn
     rw [← hnk]
     simpa only [pow_one] using hp
-  have hk2 : 2 ≤ k := by omega
+  have hk2 : 2 ≤ k := Nat.lt_of_le_of_ne hk (Ne.symm hkne)
   exact ⟨p, k, hp, hk2, hnk⟩
 
 /--
@@ -220,15 +220,13 @@ theorem nonprimePow_eq_image (N : ℕ) :
   · intro hn
     rcases Finset.mem_filter.mp hn with ⟨hnrange, hnprops⟩
     rcases hnprops with ⟨hnpow, hnprime⟩
-    have hnle : n ≤ N := by
-      simp only [Finset.mem_range] at hnrange
-      omega
+    have hnle : n ≤ N := Nat.le_of_lt_succ (Finset.mem_range.mp hnrange)
     obtain ⟨p, k, hp, hk, hpow⟩ := nonprime_pow_ge_two hnpow hnprime
     have hpk : p ^ k ≤ N := by
       calc
         p ^ k = n := hpow
         _ ≤ N := hnle
-    have hpPow : p ≤ p ^ k := Nat.le_self_pow (by omega : k ≠ 0) p
+    have hpPow : p ≤ p ^ k := Nat.le_self_pow (Nat.ne_of_gt (Nat.le_of_succ_le hk)) p
     have hpN : p < N + 1 := Nat.lt_succ_of_le (le_trans hpPow hpk)
     have hkPow : k < 2 ^ k := Nat.lt_two_pow_self
     have hbase : 2 ^ k ≤ p ^ k := Nat.pow_le_pow_left hp.two_le k
@@ -246,17 +244,14 @@ theorem nonprimePow_eq_image (N : ℕ) :
     rcases Finset.mem_filter.mp hp with ⟨hprod, hprops⟩
     rcases Finset.mem_product.mp hprod with ⟨hpRange, hkRange⟩
     rcases hprops with ⟨hprime, hk, hbound⟩
-    have hpow : IsPrimePow (p ^ k) := (isPrimePow_nat_iff (p ^ k)).mpr ⟨p, k, hprime, by omega, rfl⟩
+    have hkpos : 0 < k := Nat.le_of_succ_le hk
+    have hpow : IsPrimePow (p ^ k) := (isPrimePow_nat_iff (p ^ k)).mpr ⟨p, k, hprime, hkpos, rfl⟩
     have hnotprime : ¬Nat.Prime (p ^ k) := by
       intro hprimepow
-      have hkpos : 0 < k := by omega
-      have hdiv : p ∣ p ^ k := dvd_pow_self p hkpos.ne'
-      have hlt : p < p ^ k := by
-        calc
-          p = p ^ 1 := by simp only [pow_one]
-          _ < p ^ k := Nat.pow_lt_pow_right hprime.one_lt (by omega)
-      have heq : p ^ k = p := (hprimepow.dvd_iff_eq hprime.ne_one).mp hdiv
-      omega
+      have heq := (Nat.prime_dvd_prime_iff_eq hprime hprimepow).mp (dvd_pow_self p hkpos.ne')
+      have hlt : p ^ 1 < p ^ k := Nat.pow_lt_pow_right hprime.one_lt hk
+      rw [pow_one] at hlt
+      exact hlt.ne heq
     have hpowN : IsPrimePow n := by
       rw [← hnpow]
       exact hpow
@@ -393,7 +388,7 @@ theorem scaledPower_exp_bound {η σ : ℝ} (hη : 0 ≤ η) (hσ : 1 ≤ σ) (m
       _ = (4 * η) ^ m * ((L / 4) ^ m / (m.factorial : ℝ)) := by
         rw [mul_pow]
         ring
-  have hTaylor := Real.pow_div_factorial_le_exp (L / 4) (by positivity) m
+  have hTaylor := Real.pow_div_factorial_le_exp (L / 4) (div_nonneg hL (by norm_num only)) m
   have hcoeff : 0 ≤ (4 * η) ^ m := pow_nonneg (mul_nonneg (by norm_num only) hη) m
   have hTaylor' := mul_le_mul_of_nonneg_left hTaylor hcoeff
   have hTaylor'' := mul_le_mul_of_nonneg_right hTaylor' (Real.exp_pos (-σ * L)).le
@@ -434,8 +429,9 @@ theorem scaledPower_succ_le {η σ : ℝ} (hη : 0 ≤ η) (hσ : 1 ≤ σ) (n k
       (n + 1 : ℝ) *
         ((η ^ (n + 1) / ((n + 1).factorial : ℝ)) * ((k : ℝ) * Real.log p) ^ (n + 1) *
           Real.exp (-σ * ((k : ℝ) * Real.log p))) := by
-    rw [hfac]
-    field_simp
+    have hn : (n + 1 : ℝ) ≠ 0 := (add_pos_of_nonneg_of_pos (Nat.cast_nonneg n) zero_lt_one).ne'
+    rw [hfac, mul_comm (n + 1 : ℝ) (n.factorial : ℝ), div_mul_eq_div_div]
+    rw [← mul_assoc (n + 1 : ℝ), ← mul_assoc (n + 1 : ℝ), mul_div_cancel₀ _ hn]
   have hmnonneg : 0 ≤ (n + 1 : ℝ) := by exact_mod_cast (Nat.zero_le (n + 1))
   calc
     _ =
@@ -511,7 +507,7 @@ theorem twistedPower_scaled {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
               (fun j : ℕ ↦ χ (j : ZMod N) * (ArithmeticFunction.vonMangoldt j : ℂ)))
             s (p ^ k)‖ ≤
       (n + 1 : ℝ) * (4 * η) ^ (n + 1) * Real.exp (-(3 / 4 : ℝ) * ((k : ℝ) * Real.log p)) := by
-  have hkpos : k ≠ 0 := by omega
+  have hkpos : k ≠ 0 := (Nat.ne_of_gt (Nat.le_of_succ_le hk))
   have hΛ : ArithmeticFunction.vonMangoldt (p ^ k) = Real.log p := by
     rw [ArithmeticFunction.vonMangoldt_apply_pow hkpos,
       ArithmeticFunction.vonMangoldt_apply_prime hp]
@@ -613,10 +609,9 @@ theorem sum_geomTail_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (S : Finset ℕ)
   have hgeom := hasSum_geometric_of_lt_one hr0 hr1
   have hinj : Set.InjOn (fun k : ℕ => k - 2) (↑S) := by
     intro a ha b hb hab
-    have ha2 := hS a ha
-    have hb2 := hS b hb
-    change a - 2 = b - 2 at hab
-    omega
+    exact
+      (Nat.sub_add_cancel (hS a ha)).symm.trans
+        ((congrArg (· + 2) hab).trans (Nat.sub_add_cancel (hS b hb)))
   have himage := Finset.sum_image (s := S) (g := fun k : ℕ => k - 2) (f := fun j : ℕ => r ^ j) hinj
   have htail : (∑ j ∈ S.image (fun k : ℕ => k - 2), r ^ j) ≤ ∑' j : ℕ, r ^ j :=
     hsum.sum_le_tsum (S.image (fun k : ℕ => k - 2))
@@ -625,11 +620,7 @@ theorem sum_geomTail_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (S : Finset ℕ)
         exact pow_nonneg hr0 j)
   have hpow : ∀ k ∈ S, r ^ k = r ^ 2 * r ^ (k - 2) := by
     intro k hk
-    have hk2 := hS k hk
-    calc
-      r ^ k = r ^ (2 + (k - 2)) := by
-        congr 1; omega
-      _ = r ^ 2 * r ^ (k - 2) := by rw [pow_add]
+    rw [← pow_add, Nat.add_sub_of_le (hS k hk)]
   calc
     _ = ∑ k ∈ S, r ^ 2 * r ^ (k - 2) := by
       apply Finset.sum_congr rfl
@@ -1006,7 +997,7 @@ theorem powerTail_le_detector {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ 
       Real.exp (-(D * (K : ℝ))) / 4 := by
   have hrem := mangoldt_prime_error χ hη hσ n s hσs cutoff
   have hCexp : primePowerEulerBound ≤ Real.exp ((n + 1 : ℕ) : ℝ) := primePower_exp_bound (n + 1) hm
-  have hn : 1 ≤ n + 1 := by omega
+  have hn : 1 ≤ n + 1 := Nat.succ_pos n
   have hscale := detector_power_bound hD hη hηratio hn hKm hCexp
   have hCmajor :
     (1 - Real.exp (-(3 / 4 : ℝ) * Real.log 2))⁻¹ * ∑' j : ℕ, (((j : ℝ) ^ (3 / 2 : ℝ))⁻¹) ≤
@@ -1104,14 +1095,14 @@ Proof: factor each prime term into its exponential-series weight and its scaled 
 then apply the finite mass estimate.
 Role: controls the low-prime part before transferring detector signal to the pre-sifted support.
 -/
-theorem lowPrime_log_bound (P n : ℕ) (hP : 2 ≤ P) {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) :
+theorem lowPrime_log_bound (P n : ℕ) {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) :
     (∑ p ∈ (Finset.range (P + 1)).filter Nat.Prime,
         (η ^ (n + 1) / (n.factorial : ℝ)) * (Real.log p) ^ (n + 1) / (p : ℝ) ^ (1 + η)) ≤
       4 * ((η * Real.log P) ^ n / (n.factorial : ℝ)) := by
   let S := (Finset.range (P + 1)).filter Nat.Prime
   let mass : ℕ → ℝ := fun p => η * (ArithmeticFunction.vonMangoldt p / (p : ℝ) ^ (1 + η))
   let C : ℝ := (η * Real.log P) ^ n / (n.factorial : ℝ)
-  have hlogP : 0 ≤ Real.log P := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ P))
+  have hlogP := Real.log_natCast_nonneg P
   have hC : 0 ≤ C := by
     dsimp only [C]
     exact div_nonneg (pow_nonneg (mul_nonneg hη.le hlogP) _) (Nat.cast_nonneg _)
@@ -1188,12 +1179,12 @@ Claim: the normalized low-prime sum is at most `4 c^n exp(n)`.
 Proof: apply the finite mass bound and `Real.pow_div_factorial_le_exp` to the factorial quotient.
 Role: makes the low-prime loss exponentially small when `c` is chosen below `exp(-1)`.
 -/
-theorem lowPrime_log_exp_le (P n : ℕ) (hP : 2 ≤ P) {η c : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) (hc : 0 ≤ c)
+theorem lowPrime_log_exp_le (P n : ℕ) {η c : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) (hc : 0 ≤ c)
     (hscale : η * Real.log P ≤ c * (n : ℝ)) :
     (∑ p ∈ (Finset.range (P + 1)).filter Nat.Prime,
         (η ^ (n + 1) / (n.factorial : ℝ)) * (Real.log p) ^ (n + 1) / (p : ℝ) ^ (1 + η)) ≤
       4 * (c ^ n * Real.exp (n : ℝ)) := by
-  have hlogP : 0 ≤ Real.log P := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ P))
+  have hlogP := Real.log_natCast_nonneg P
   have hx : 0 ≤ η * Real.log P := mul_nonneg hη.le hlogP
   have hpow : (η * Real.log P) ^ n ≤ (c * (n : ℝ)) ^ n := pow_le_pow_left₀ hx hscale n
   have hdiv : (η * Real.log P) ^ n / (n.factorial : ℝ) ≤ (c * (n : ℝ)) ^ n / (n.factorial : ℝ) :=
@@ -1207,8 +1198,8 @@ theorem lowPrime_log_exp_le (P n : ℕ) (hP : 2 ≤ P) {η c : ℝ} (hη : 0 < �
       _ ≤ (c * (n : ℝ)) ^ n / (n.factorial : ℝ) := hdiv
       _ = c ^ n * ((n : ℝ) ^ n / (n.factorial : ℝ)) := hfactor
       _ ≤ _ := mul_le_mul_of_nonneg_left hseries (pow_nonneg hc n)
-  have hlow := lowPrime_log_bound P n hP hη hη1
-  exact le_trans hlow (mul_le_mul_of_nonneg_left hcoeff (by norm_num))
+  have hlow := lowPrime_log_bound P n hη hη1
+  exact le_trans hlow (mul_le_mul_of_nonneg_left hcoeff (by norm_num only))
 
 /--
 Inputs: a requested detector order, a derivative order, and the exponential detector constant.
@@ -1242,13 +1233,13 @@ Claim: the normalized low-prime coefficient sum is at most one eighth of the det
 Proof: convert `c^n exp(n)` to `(c exp(1))^n` and apply the supplied exponent margin.
 Role: reserves positive signal for primes above the pre-sifting cutoff.
 -/
-theorem lowPrime_detector_le (P n K : ℕ) (hP : 2 ≤ P) {η c D : ℝ} (hη : 0 < η) (hη1 : η ≤ 1)
-    (hc : 0 ≤ c) (hmargin : D * (K : ℝ) + 5 ≤ (D + 5) * (n : ℝ))
-    (hscale : η * Real.log P ≤ c * (n : ℝ)) (hcexp : c * Real.exp 1 ≤ Real.exp (-(D + 5))) :
+theorem lowPrime_detector_le (P n K : ℕ) {η c D : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) (hc : 0 ≤ c)
+    (hmargin : D * (K : ℝ) + 5 ≤ (D + 5) * (n : ℝ)) (hscale : η * Real.log P ≤ c * (n : ℝ))
+    (hcexp : c * Real.exp 1 ≤ Real.exp (-(D + 5))) :
     (∑ p ∈ (Finset.range (P + 1)).filter Nat.Prime,
         (η ^ (n + 1) / (n.factorial : ℝ)) * (Real.log p) ^ (n + 1) / (p : ℝ) ^ (1 + η)) ≤
       Real.exp (-(D * (K : ℝ))) / 8 := by
-  have hlow := lowPrime_log_exp_le P n hP hη hη1 hc hscale
+  have hlow := lowPrime_log_exp_le P n hη hη1 hc hscale
   have hcexp_nonneg : 0 ≤ c * Real.exp 1 := mul_nonneg hc (Real.exp_nonneg _)
   have hpower : (c * Real.exp 1) ^ n ≤ Real.exp (-((D + 5) * (n : ℝ))) := by
     calc
@@ -1263,32 +1254,24 @@ theorem lowPrime_detector_le (P n K : ℕ) (hP : 2 ≤ P) {η c D : ℝ} (hη : 
   have hlow' : 4 * (c ^ n * Real.exp (n : ℝ)) ≤ 4 * Real.exp (-(D * (K : ℝ)) - 5) := by
     calc
       _ = 4 * (c * Real.exp 1) ^ n := by rw [hproduct]
-      _ ≤ 4 * Real.exp (-((D + 5) * (n : ℝ))) := mul_le_mul_of_nonneg_left hpower (by norm_num)
+      _ ≤ 4 * Real.exp (-((D + 5) * (n : ℝ))) := mul_le_mul_of_nonneg_left hpower (by norm_num only)
       _ ≤ _ := by
         apply mul_le_mul_of_nonneg_left
         · exact Real.exp_le_exp.mpr (by nlinarith only [hmargin])
-        · norm_num
-  have hexp1 : (2 : ℝ) ≤ Real.exp 1 := by
-    calc
-      (2 : ℝ) = 1 + 1 := by norm_num
-      _ ≤ Real.exp 1 := Real.add_one_le_exp 1
-  have hexp5 : 32 ≤ Real.exp 5 := by
-    have hpow : (2 : ℝ) ^ 5 ≤ Real.exp 1 ^ 5 := pow_le_pow_left₀ (by norm_num) hexp1 5
-    have hexp : Real.exp 1 ^ 5 = Real.exp 5 := by
-      rw [show (5 : ℝ) = (5 : ℝ) * (1 : ℝ) by ring, ← Real.exp_natCast_mul]
-      norm_num
-    rw [hexp] at hpow
-    norm_num at hpow ⊢
-    exact hpow
+        · norm_num only
   have hinv : Real.exp (-5) ≤ (1 / 32 : ℝ) := by
-    rw [Real.exp_neg]
-    simpa only [one_div] using one_div_le_one_div_of_le (by norm_num) hexp5
+    have hpow := pow_le_pow_left₀ zero_le_two Real.exp_one_gt_two.le 5
+    rw [Real.exp_one_pow] at hpow
+    norm_num only [Nat.cast_ofNat] at hpow
+    rw [Real.exp_neg, ← one_div]
+    exact one_div_le_one_div_of_le (by norm_num only) hpow
   calc
     _ ≤ 4 * Real.exp (-(D * (K : ℝ)) - 5) := le_trans hlow hlow'
     _ = 4 * Real.exp (-(D * (K : ℝ))) * Real.exp (-5) := by
       rw [show -(D * (K : ℝ)) - 5 = -(D * (K : ℝ)) + (-5) by ring, Real.exp_add]
       ring
-    _ ≤ 4 * Real.exp (-(D * (K : ℝ))) * (1 / 32) := mul_le_mul_of_nonneg_left hinv (by positivity)
+    _ ≤ 4 * Real.exp (-(D * (K : ℝ))) * (1 / 32) :=
+      mul_le_mul_of_nonneg_left hinv (mul_nonneg (by norm_num only) (Real.exp_nonneg _))
     _ = Real.exp (-(D * (K : ℝ))) / 8 := by ring
 
 /--
@@ -1300,10 +1283,10 @@ Proof: apply the triangle inequality, bound each differentiated Euler term by it
 weight, and use the low-prime coefficient estimate.
 Role: removes the low-prime part from the positive finite-prime detector before hybrid averaging.
 -/
-theorem lowPrime_twisted_le {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (P n K : ℕ) (hP : 2 ≤ P)
-    {η c D : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) (hc : 0 ≤ c)
-    (hmargin : D * (K : ℝ) + 5 ≤ (D + 5) * (n : ℝ)) (hscale : η * Real.log P ≤ c * (n : ℝ))
-    (hcexp : c * Real.exp 1 ≤ Real.exp (-(D + 5))) (s : ℂ) (hs : s.re = 1 + η) :
+theorem lowPrime_twisted_le {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (P n K : ℕ) {η c D : ℝ}
+    (hη : 0 < η) (hη1 : η ≤ 1) (hc : 0 ≤ c) (hmargin : D * (K : ℝ) + 5 ≤ (D + 5) * (n : ℝ))
+    (hscale : η * Real.log P ≤ c * (n : ℝ)) (hcexp : c * Real.exp 1 ≤ Real.exp (-(D + 5))) (s : ℂ)
+    (hs : s.re = 1 + η) :
     (η ^ (n + 1) / (n.factorial : ℝ)) *
         ‖∑ p ∈ (Finset.range (P + 1)).filter Nat.Prime,
             LSeries.term
@@ -1350,7 +1333,7 @@ theorem lowPrime_twisted_le {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
         apply Finset.sum_le_sum
         intro p hp
         simpa only [A, f] using hterm p hp
-  have hlow := lowPrime_detector_le P n K hP hη hη1 hc hmargin hscale hcexp
+  have hlow := lowPrime_detector_le P n K hη hη1 hc hmargin hscale hcexp
   calc
     _ ≤ _ := by simpa only [S] using hsum
     _ ≤ _ := hlow
@@ -1365,7 +1348,7 @@ apply the triangle inequality to remove it from the complete prime sum.
 Role: gives a positive input supported above the cutoff required by the hybrid large sieve.
 -/
 theorem highPrime_ge_removed {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (P cutoff n K : ℕ)
-    (hP : 2 ≤ P) (hPcut : P ≤ cutoff) {η c D : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) (hc : 0 ≤ c)
+    (hPcut : P ≤ cutoff) {η c D : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) (hc : 0 ≤ c)
     (hmargin : D * (K : ℝ) + 5 ≤ (D + 5) * (n : ℝ)) (hscale : η * Real.log P ≤ c * (n : ℝ))
     (hcexp : c * Real.exp 1 ≤ Real.exp (-(D + 5))) (s : ℂ) (hs : s.re = 1 + η)
     (hfull :
@@ -1396,13 +1379,8 @@ theorem highPrime_ge_removed {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N
   let high : ℂ := ∑ p ∈ H, f p
   have hLow : L = T.filter (fun p => p ≤ P) := by
     ext p
-    simp only [L, T, Finset.mem_filter, Finset.mem_range]
-    constructor
-    · rintro ⟨hp, hprime⟩
-      have hpP : p ≤ P := by omega
-      exact ⟨⟨by omega, hprime⟩, hpP⟩
-    · rintro ⟨⟨hp, hprime⟩, hpP⟩
-      exact ⟨by omega, hprime⟩
+    simp only [L, T, Finset.mem_filter, Finset.mem_range, Nat.lt_succ_iff]
+    exact ⟨fun h => ⟨⟨h.1.trans hPcut, h.2⟩, h.1⟩, fun h => ⟨h.2, h.1.2⟩⟩
   have hdecomp : F = low + high := by
     dsimp only [F, low, high, H]
     rw [hLow]
@@ -1411,7 +1389,7 @@ theorem highPrime_ge_removed {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N
   have hA : 0 ≤ A := by
     dsimp only [A]
     exact div_nonneg (pow_nonneg hη.le _) (Nat.cast_nonneg _)
-  have hlow := lowPrime_twisted_le χ P n K hP hη hη1 hc hmargin hscale hcexp s hs
+  have hlow := lowPrime_twisted_le χ P n K hη hη1 hc hmargin hscale hcexp s hs
   have hlow' : A * ‖low‖ ≤ Real.exp (-(D * (K : ℝ))) / 8 := by simpa only [A, low, L, f] using hlow
   have hfull' : (Real.exp (-(D * (K : ℝ))) / 2) / 2 ≤ A * ‖F‖ := by
     have hrewrite : Real.exp (-(D * (K : ℝ))) / 4 = (Real.exp (-(D * (K : ℝ))) / 2) / 2 := by ring
@@ -1439,8 +1417,8 @@ the scaled Mangoldt estimate.
 Role: provides the pointwise high-prime input for the pre-sifted hybrid mean-square bound.
 -/
 theorem highPrime_ge_detector {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (P cutoff n K : ℕ)
-    (hP : 2 ≤ P) (hPcut : P ≤ cutoff) {η D c : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) (hD : 0 ≤ D)
-    (hc : 0 ≤ c) (hKorder : K ≤ n + 1) (hmargin : D * (K : ℝ) + 5 ≤ (D + 5) * (n : ℝ))
+    (hPcut : P ≤ cutoff) {η D c : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) (hD : 0 ≤ D) (hc : 0 ≤ c)
+    (hKorder : K ≤ n + 1) (hmargin : D * (K : ℝ) + 5 ≤ (D + 5) * (n : ℝ))
     (hscale : η * Real.log P ≤ c * (n : ℝ)) (hcexp : c * Real.exp 1 ≤ Real.exp (-(D + 5)))
     (hηratio : 4 * η ≤ Real.exp (-(D + 5))) (hm : Nat.ceil (Real.log primePowerEulerBound) ≤ n + 1)
     (s : ℂ) (hs : s.re = 1 + η)
@@ -1462,7 +1440,7 @@ theorem highPrime_ge_detector {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ 
   have hprime :=
     primeSum_ge_detector (σ := 1 + η) χ hη.le (by linarith only [hη]) hD n K cutoff hKorder hηratio
       hm s hs hfull
-  exact highPrime_ge_removed χ P cutoff n K hP hPcut hη hη1 hc hmargin hscale hcexp s hs hprime
+  exact highPrime_ge_removed χ P cutoff n K hPcut hη hη1 hc hmargin hscale hcexp s hs hprime
 
 /-- A finite prime polynomial with logarithmic coefficient power `r + 1` is differentiable in
 height, and its derivative is `-I` times the polynomial with coefficient power `r + 2`. The proof
@@ -1508,8 +1486,6 @@ theorem hasDerivAt_primeSum {s : Finset ℕ} (r : ℕ) (σ t : ℝ) (χ : ℕ �
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro p hp
-  have hn : r + 2 = (r + 1) + 1 := by omega
-  rw [hn]
   simp only [Complex.ofReal_neg]
   have hphase :
     Complex.I * (-(Real.log p : ℝ) : ℂ) * (t : ℂ) = ((-(t * Real.log p) : ℝ) : ℂ) * Complex.I := by
@@ -1674,84 +1650,6 @@ theorem continuous_polyEnergy {q : ℕ} (hq : 1 < q) (s : Finset ℕ) (a : ℕ �
   rw [hEq]
   exact hsum
 
-/--
-Inputs: a conductor parameter `R`, a height interval with `1 ≤ T ≤ 2R`, a derivative order, a
-real part `σ`, and a finite prime set supported above `R^6`.
-Claim: the prime polynomial with coefficient `log(p)^(r+1) * exp(-σ log p)` has mean square at
-most `4096 / log R` times its coefficient energy weighted by `p`.
-Proof: apply the general pre-sifted hybrid estimate at `Z = R^2`; the support condition makes
-every prime factor exceed `Z`, and `R^4 T ≤ p` absorbs the height term.
-Role: supplies the higher-derivative prime-polynomial estimate needed to separate prime terms from
-higher prime powers in the zero-detection polynomial.
--/
-theorem primePoly_preSifted (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (hTupper : T ≤ 2 * R) (r : ℕ)
-    (σ : ℝ) (s : Finset ℕ) (hprime : ∀ p ∈ s, Nat.Prime p) (hlower : ∀ p ∈ s, R ^ 6 ≤ p) :
-    (∑ q ∈ ((Finset.Ioc 1 (R ^ 2)).attach.filter fun q => q.val ≤ R),
-        ∫ t in Set.Icc (-T) T,
-          polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) s
-            (fun p =>
-              (((Real.log p : ℝ) ^ (r + 1) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)) *
-                Complex.exp ((-(t * Real.log p) : ℝ) * Complex.I)) ∂MeasureTheory.volume) ≤
-      (4096 : ℝ) / Real.log R *
-        ∑ p ∈ s,
-          ‖((Real.log p : ℝ) ^ (r + 1) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)‖ ^ 2 *
-            p := by
-  classical
-  let a : ℕ → ℂ := fun p =>
-    ((Real.log p : ℝ) ^ (r + 1) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)
-  have hRgt : 1 < R := by omega
-  have hR2ltR6 : R ^ 2 < R ^ 6 := Nat.pow_lt_pow_right hRgt (by omega : 2 < 6)
-  have hrough : ∀ p ∈ s, ∀ v, Nat.Prime v → v ∣ p → R ^ 2 < v := by
-    intro p hp v hv hdiv
-    rcases (Nat.dvd_prime (hprime p hp)).mp hdiv with hvone | hvp
-    · subst v
-      exact False.elim (Nat.not_prime_one hv)
-    · subst v
-      exact lt_of_lt_of_le hR2ltR6 (hlower p hp)
-  have hpos : ∀ p ∈ s, 0 < p := by
-    intro p hp
-    exact (hprime p hp).pos
-  have hhybrid := hybridFamily_Rsq R hR T hT s hpos a hrough
-  have hRreal : (2 : ℝ) ≤ R := by exact_mod_cast hR
-  have hR4T : (R : ℝ) ^ 4 * T ≤ (R : ℝ) ^ 6 := by
-    calc
-      (R : ℝ) ^ 4 * T ≤ (R : ℝ) ^ 4 * (2 * R) := mul_le_mul_of_nonneg_left hTupper (by positivity)
-      _ = 2 * (R : ℝ) ^ 5 := by ring
-      _ ≤ R * (R : ℝ) ^ 5 := mul_le_mul_of_nonneg_right hRreal (by positivity)
-      _ = (R : ℝ) ^ 6 := by ring
-  have henergy : ∀ p ∈ s, ‖a p‖ ^ 2 * ((p : ℝ) + (R : ℝ) ^ 4 * T) ≤ 2 * ‖a p‖ ^ 2 * p := by
-    intro p hp
-    have hplarge : (R : ℝ) ^ 6 ≤ p := by exact_mod_cast hlower p hp
-    have hR4Tp : (R : ℝ) ^ 4 * T ≤ p := le_trans hR4T hplarge
-    have hsum : (p : ℝ) + (R : ℝ) ^ 4 * T ≤ 2 * p := by linarith only [hR4Tp]
-    calc
-      _ ≤ ‖a p‖ ^ 2 * (2 * p) := mul_le_mul_of_nonneg_left hsum (sq_nonneg ‖a p‖)
-      _ = 2 * ‖a p‖ ^ 2 * p := by ring
-  have henergySum :
-    (∑ p ∈ s, ‖a p‖ ^ 2 * ((p : ℝ) + (R : ℝ) ^ 4 * T)) ≤ 2 * ∑ p ∈ s, ‖a p‖ ^ 2 * p := by
-    calc
-      _ ≤ ∑ p ∈ s, 2 * ‖a p‖ ^ 2 * p := by
-        apply Finset.sum_le_sum
-        intro p hp
-        exact henergy p hp
-      _ = _ := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro p hp
-        ring
-  change
-    (∑ q ∈ ((Finset.Ioc 1 (R ^ 2)).attach.filter fun q => q.val ≤ R),
-        ∫ t in Set.Icc (-T) T,
-          polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) s
-            (fun p =>
-              a p * Complex.exp ((-(t * Real.log p) : ℝ) * Complex.I)) ∂MeasureTheory.volume) ≤
-      (4096 : ℝ) / Real.log R * ∑ p ∈ s, ‖a p‖ ^ 2 * p
-  calc
-    _ ≤ (2048 : ℝ) / Real.log R * ∑ p ∈ s, ‖a p‖ ^ 2 * ((p : ℝ) + (R : ℝ) ^ 4 * T) := hhybrid
-    _ ≤ (2048 : ℝ) / Real.log R * (2 * ∑ p ∈ s, ‖a p‖ ^ 2 * p) :=
-      mul_le_mul_of_nonneg_left henergySum (by positivity)
-    _ = (4096 : ℝ) / Real.log R * ∑ p ∈ s, ‖a p‖ ^ 2 * p := by ring
-
 /-- Sum the finite prime-log mesh estimate over a finite family of moduli and enlarge each
 subinterval integral to a common height interval. Nonnegativity and continuity justify the
 interval comparison for both the polynomial and its derivative. This prepares the family sum for
@@ -1848,7 +1746,7 @@ theorem primeFamily_grid_le (α : Type) (Q : Finset α) (qmod : α → { q : ℕ
         PseudoPrime.Analysis.intervalIntegral_le_integral_Icc_of_nonneg ha hEnd hb hAnonneg hAcont
       have hB :=
         PseudoPrime.Analysis.intervalIntegral_le_integral_Icc_of_nonneg ha hEnd hb hBnonneg hBcont
-      exact add_le_add hA (mul_le_mul_of_nonneg_left hB (by positivity))
+      exact add_le_add hA (mul_le_mul_of_nonneg_left hB (div_nonneg (sq_nonneg h) zero_le_two))
     _ = _ := by simp only [Finset.sum_add_distrib, Finset.mul_sum, A, B]
 
 /-- Combine the finite-family mesh estimate with the pre-sifted hybrid bounds at derivative
@@ -1881,39 +1779,14 @@ theorem primeGrid_energy_le (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (h
     ⟨q.val, (Finset.mem_Ioc.mp q.property).1⟩
   have hgrid :=
     primeFamily_grid_le (α := { q : ℕ // q ∈ Finset.Ioc 1 (R ^ 2) }) Q qmod s r σ a h T n hh ha hb
-  have hhybrid := primePoly_preSifted R hR T hT hTupper r σ s hprime hlower
-  have hhybridNext := primePoly_preSifted R hR T hT hTupper (r + 1) σ s hprime hlower
-  calc
-    _ ≤
-        (∑ q ∈ Q,
-            ∫ t in Set.Icc (-T) T,
-              polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) s
-                (fun p =>
-                  (((Real.log p : ℝ) ^ (r + 1) : ℂ) *
-                      Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)) *
-                    Complex.exp ((-(t * Real.log p) : ℝ) * Complex.I)) ∂MeasureTheory.volume) +
-          (h ^ 2 / 2) *
-            (∑ q ∈ Q,
-              ∫ t in Set.Icc (-T) T,
-                polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) s
-                  (fun p =>
-                    (((Real.log p : ℝ) ^ (r + 2) : ℂ) *
-                        Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)) *
-                      Complex.exp ((-(t * Real.log p) : ℝ) * Complex.I)) ∂MeasureTheory.volume) :=
-      by simpa only [qmod] using hgrid
-    _ ≤
-        (4096 : ℝ) / Real.log R *
-            ∑ p ∈ s,
-              ‖((Real.log p : ℝ) ^ (r + 1) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)‖ ^
-                  2 *
-                p +
-          (h ^ 2 / 2) *
-            ((4096 : ℝ) / Real.log R *
-              ∑ p ∈ s,
-                ‖((Real.log p : ℝ) ^ (r + 2) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)‖ ^
-                    2 *
-                  p) :=
-      by exact add_le_add hhybrid (mul_le_mul_of_nonneg_left hhybridNext (by positivity))
+  let coeff (m p : ℕ) : ℂ :=
+    ((Real.log p : ℝ) ^ m : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)
+  have hhybrid := hybridPrimePoly_Rsq R hR T hT hTupper s hprime hlower
+  exact
+    hgrid.trans
+      (add_le_add (hhybrid (coeff (r + 1)))
+        (mul_le_mul_of_nonneg_left (hhybrid (coeff (r + 2)))
+          (div_nonneg (sq_nonneg h) zero_le_two)))
 
 /-- If the prime support is bounded by `X`, the order-`r + 1` coefficient energy is at most
 `(log X)^2` times the order-`r` energy. This records the precise support dependence needed to
@@ -1937,9 +1810,7 @@ theorem primeEnergy_next_le (s : Finset ℕ) (r : ℕ) (σ : ℝ) (X : ℕ) (hpr
     push_cast
     ring
   have hpoint (p : ℕ) (hp : p ∈ s) : ‖B p‖ ^ 2 * p ≤ (Real.log X) ^ 2 * (‖A p‖ ^ 2 * p) := by
-    have hp2 : 2 ≤ p := (hprime p hp).two_le
-    have hp1 : 1 ≤ p := by omega
-    have hlog0 : 0 ≤ Real.log p := Real.log_nonneg (by exact_mod_cast hp1)
+    have hlog0 := Real.log_natCast_nonneg p
     have hlogX : Real.log p ≤ Real.log X :=
       Real.log_le_log (by exact_mod_cast (hprime p hp).pos) (by exact_mod_cast hupper p hp)
     have hnorm : ‖B p‖ = Real.log p * ‖A p‖ := by
@@ -1987,10 +1858,8 @@ theorem primeGrid_cutoff_le (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (h
     ((Real.log p : ℝ) ^ (r + 2) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)
   have hgrid := primeGrid_energy_le R hR T hT hTupper r σ s hprime hlower a h n hh ha hb
   have henergy := primeEnergy_next_le s r σ X hprime hupper
-  have hC : 0 ≤ (4096 : ℝ) / Real.log R := by
-    have hRgt : 1 < R := by omega
-    positivity
-  have hh2 : 0 ≤ h ^ 2 / 2 := by positivity
+  have hC : 0 ≤ (4096 : ℝ) / Real.log R := div_nonneg (by norm_num only) (Real.log_natCast_nonneg R)
+  have hh2 := div_nonneg (sq_nonneg h) zero_le_two
   calc
     _ ≤
         (4096 : ℝ) / Real.log R * ∑ p ∈ s, ‖A p‖ ^ 2 * p +
@@ -2004,31 +1873,20 @@ theorem primeGrid_cutoff_le (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (h
       exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left henergy hC) hh2
     _ = _ := by ring
 
-/-- If the height mesh is at most `η / 8` and the prime cutoff satisfies
-`log X ≤ c₁ K / η`, the derivative-energy loss is bounded by a quadratic polynomial in `K`.
-This is the scale needed to absorb the mesh loss into the exponential factor in the zero-density
-estimate. -/
-theorem mesh_loss_order_le (η c₁ h : ℝ) (K X : ℕ) (hη : 0 < η) (hc₁ : 0 ≤ c₁) (hh : 0 ≤ h)
-    (hhη : h ≤ η / 8) (hX : 1 ≤ X) (hlogX : Real.log X ≤ c₁ * K / η) :
+/-- Given a nonnegative mesh h at most η / 8 and a scaled logarithmic cutoff
+η log X ≤ c₁ K, the derivative loss is at most 1 + (c₁ K / 8)² / 2.
+Compare the products before squaring to avoid dividing by η in the grid estimate. -/
+theorem mesh_loss_order_le (η c₁ h : ℝ) (K X : ℕ) (hh : 0 ≤ h) (hhη : h ≤ η / 8)
+    (hlogX : η * Real.log X ≤ c₁ * K) :
     1 + (h ^ 2 / 2) * (Real.log X) ^ 2 ≤ 1 + (c₁ * K / 8) ^ 2 / 2 := by
-  have hlog0 : 0 ≤ Real.log X := Real.log_nonneg (by exact_mod_cast hX)
-  have hscale : h * Real.log X ≤ c₁ * K / 8 := by
-    calc
-      h * Real.log X ≤ (η / 8) * Real.log X := mul_le_mul_of_nonneg_right hhη hlog0
-      _ ≤ (η / 8) * (c₁ * K / η) := mul_le_mul_of_nonneg_left hlogX (by positivity)
-      _ = c₁ * K / 8 := by field_simp [ne_of_gt hη]
-  have hsq : (h * Real.log X) ^ 2 ≤ (c₁ * K / 8) ^ 2 :=
-    (sq_le_sq₀ (mul_nonneg hh hlog0)
-          (div_nonneg (mul_nonneg hc₁ (Nat.cast_nonneg _)) (by norm_num))).2
-      hscale
-  have hfactor : (h ^ 2 / 2) * (Real.log X) ^ 2 = (h * Real.log X) ^ 2 / 2 := by ring
-  rw [hfactor]
-  have hdiv : (h * Real.log X) ^ 2 / 2 ≤ (c₁ * K / 8) ^ 2 / 2 :=
-    div_le_div_of_nonneg_right hsq (by norm_num)
-  calc
-    1 + (h * Real.log X) ^ 2 / 2 = (h * Real.log X) ^ 2 / 2 + 1 := by ring
-    _ ≤ (c₁ * K / 8) ^ 2 / 2 + 1 := add_le_add_left hdiv 1
-    _ = 1 + (c₁ * K / 8) ^ 2 / 2 := by ring
+  have hlog := Real.log_natCast_nonneg X
+  have hscale := mul_le_mul_of_nonneg_right hhη hlog
+  rw [div_mul_eq_mul_div] at hscale
+  have hbound := hscale.trans (div_le_div_of_nonneg_right hlogX (by norm_num only))
+  rw [div_mul_eq_mul_div, ← mul_pow]
+  exact
+    add_le_add le_rfl
+      (div_le_div_of_nonneg_right (pow_le_pow_left₀ (mul_nonneg hh hlog) hbound 2) zero_le_two)
 
 /-- For a prime-supported hybrid grid with `η log X ≤ c₁ K` and mesh width at most
 `η / 8`, replace the support-dependent derivative loss by a quadratic polynomial
@@ -2037,8 +1895,8 @@ coefficient energy. This consumes the logarithmic cutoff supplied by the zero de
 theorem primeGrid_order_le (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (hTupper : T ≤ 2 * R) (r : ℕ)
     (σ : ℝ) (s : Finset ℕ) (hprime : ∀ p ∈ s, Nat.Prime p) (hlower : ∀ p ∈ s, R ^ 6 ≤ p) (X : ℕ)
     (hupper : ∀ p ∈ s, p ≤ X) (a h : ℝ) (n : ℕ) (hh : 0 < h) (ha : -T ≤ a)
-    (hb : a + (n : ℝ) * h ≤ T) (η c₁ : ℝ) (K : ℕ) (hη : 0 < η) (hc₁ : 0 ≤ c₁) (hhη : h ≤ η / 8)
-    (hX : 1 ≤ X) (hlogX : η * Real.log X ≤ c₁ * K) :
+    (hb : a + (n : ℝ) * h ≤ T) (η c₁ : ℝ) (K : ℕ) (hhη : h ≤ η / 8)
+    (hlogX : η * Real.log X ≤ c₁ * K) :
     (h / 2) *
         (∑ q ∈ ((Finset.Ioc 1 (R ^ 2)).attach.filter fun q => q.val ≤ R),
           ∑ k ∈ Finset.range n,
@@ -2052,11 +1910,8 @@ theorem primeGrid_order_le (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (hT
           ‖((Real.log p : ℝ) ^ (r + 1) : ℂ) * Complex.exp (-((Real.log p : ℝ) * σ : ℝ) : ℂ)‖ ^ 2 *
             p := by
   have hgrid := primeGrid_cutoff_le R hR T hT hTupper r σ s hprime hlower X hupper a h n hh ha hb
-  have hlog : Real.log X ≤ c₁ * K / η := (le_div_iff₀ hη).mpr (by simpa only [mul_comm] using hlogX)
-  have hfactor := mesh_loss_order_le η c₁ h K X hη hc₁ hh.le hhη hX hlog
-  have hC : 0 ≤ (4096 : ℝ) / Real.log R :=
-    div_nonneg (by norm_num only)
-      (Real.log_nonneg (by exact_mod_cast ((by norm_num only : 1 ≤ 2).trans hR)))
+  have hfactor := mesh_loss_order_le η c₁ h K X hh.le hhη hlogX
+  have hC : 0 ≤ (4096 : ℝ) / Real.log R := div_nonneg (by norm_num only) (Real.log_natCast_nonneg R)
   have henergy :
     0 ≤
       ∑ p ∈ s,
@@ -2263,8 +2118,8 @@ This supplies the mean-square side of the normalized zero-incidence estimate. -/
 theorem primeGrid_scaledOrder (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (hTupper : T ≤ 2 * R)
     (r : ℕ) (s : Finset ℕ) (hprime : ∀ p ∈ s, Nat.Prime p) (hlower : ∀ p ∈ s, R ^ 6 ≤ p) (X : ℕ)
     (hupper : ∀ p ∈ s, p ≤ X) (a h : ℝ) (n : ℕ) (hh : 0 < h) (ha : -T ≤ a)
-    (hb : a + (n : ℝ) * h ≤ T) (η c₁ : ℝ) (K : ℕ) (hη : 0 < η) (hc₁ : 0 ≤ c₁) (hhη : h ≤ η / 8)
-    (hX : 1 ≤ X) (hlogX : η * Real.log X ≤ c₁ * K) (N : ℕ) (hN : 1 ≤ N) (hηsmall : 2 * η ≤ 1)
+    (hb : a + (n : ℝ) * h ≤ T) (η c₁ : ℝ) (K : ℕ) (hη : 0 < η) (hhη : h ≤ η / 8)
+    (hlogX : η * Real.log X ≤ c₁ * K) (N : ℕ) (hN : 1 ≤ N) (hηsmall : 2 * η ≤ 1)
     (hmoment : ((2 * r + 1 : ℕ) : ℝ) ≤ (1 + 2 * η) * Real.log N) (habove : ∀ p ∈ s, N < p) :
     (η ^ (r + 1) / (r.factorial : ℝ)) ^ 2 * (h / 2) *
         (∑ q ∈ ((Finset.Ioc 1 (R ^ 2)).attach.filter fun q => q.val ≤ R),
@@ -2279,8 +2134,8 @@ theorem primeGrid_scaledOrder (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) 
         (((r + 1 : ℝ) * (2 : ℝ) ^ (2 * r + 1)) *
           ((3 / 2 : ℝ) * (Real.log 4 + 4) * Real.exp (-(η * Real.log N)))) := by
   have hgrid :=
-    primeGrid_order_le R hR T hT hTupper r (1 + η) s hprime hlower X hupper a h n hh ha hb η c₁ K hη
-      hc₁ hhη hX hlogX
+    primeGrid_order_le R hR T hT hTupper r (1 + η) s hprime hlower X hupper a h n hh ha hb η c₁ K
+      hhη hlogX
   have henergy := primeEnergy_exp_le η r N s hη hηsmall hN hmoment hprime habove
   simp only [Complex.ofReal_pow] at henergy
   have hA : 0 ≤ (η ^ (r + 1) / (r.factorial : ℝ)) ^ 2 := sq_nonneg _
@@ -2321,7 +2176,7 @@ primes above `R^6`. Derive the removal margins from the requested order and appl
 the established low-prime and prime-power estimates.
 This transfers a common finite support to the high-prime hybrid interface. -/
 theorem highPrime_orderSignal {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (η D : ℝ)
-    (Krequested R n K cutoff : ℕ) (hη : 0 < η) (hηsmall : η ≤ 1) (hD : 0 ≤ D) (hR : 2 ≤ R)
+    (Krequested R n K cutoff : ℕ) (hη : 0 < η) (hηsmall : η ≤ 1) (hD : 0 ≤ D)
     (hKrequested : Krequested ≤ K) (hKorder : K ≤ n + 1) (hcutoff : R ^ 6 ≤ cutoff)
     (hDrequested : D + 5 ≤ 5 * ((Krequested - 1 : ℕ) : ℝ)) (hRscale : η * Real.log (R : ℝ) ≤ 3)
     (hRorder : 18 ≤ Real.exp (-(D + 6)) * ((Krequested - 1 : ℕ) : ℝ))
@@ -2344,8 +2199,7 @@ theorem highPrime_orderSignal {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
               s p‖ := by
   have hn : Krequested - 1 ≤ n := Nat.sub_le_iff_le_add.mpr (hKrequested.trans hKorder)
   exact
-    highPrime_ge_detector χ (R ^ 6) cutoff n K (hR.trans (Nat.le_self_pow (by decide) R)) hcutoff hη
-      hηsmall hD (Real.exp_pos _).le hKorder
+    highPrime_ge_detector χ (R ^ 6) cutoff n K hcutoff hη hηsmall hD (Real.exp_pos _).le hKorder
       (detector_order_margin Krequested n K D hD hDrequested hn hKorder)
       (order_R_pow_six_log η D Krequested n R hn hRscale hRorder) (lowPrime_exp_budget D) hηratio
       (hm.trans (hKrequested.trans hKorder)) s hs hfull
@@ -2408,8 +2262,8 @@ This is the common-support mean-square interface for the zero-incidence count. -
 theorem highPrimeGrid_scaled (R cutoff nmax r : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T)
     (hTupper : T ≤ 2 * R) (a h : ℝ) (gridSize : ℕ) (hh : 0 < h) (ha : -T ≤ a)
     (hb : a + (gridSize : ℝ) * h ≤ T) (η c₁ : ℝ) (K : ℕ) (hη : 0 < η) (hηsmall : 2 * η ≤ 1)
-    (hc₁ : 0 ≤ c₁) (hhη : h ≤ η / 8) (hlogX : η * Real.log ((cutoff : ℝ) + 1) ≤ c₁ * K)
-    (hr : r ≤ nmax) (hlarge : ((2 * nmax + 1 : ℕ) : ℝ) ≤ 6 * Real.log (R : ℝ)) :
+    (hhη : h ≤ η / 8) (hlogX : η * Real.log ((cutoff : ℝ) + 1) ≤ c₁ * K) (hr : r ≤ nmax)
+    (hlarge : ((2 * nmax + 1 : ℕ) : ℝ) ≤ 6 * Real.log (R : ℝ)) :
     (η ^ (r + 1) / (r.factorial : ℝ)) ^ 2 * (h / 2) *
         (∑ q ∈ ((Finset.Ioc 1 (R ^ 2)).attach.filter fun q ↦ q.val ≤ R),
           ∑ k ∈ Finset.range gridSize,
@@ -2431,8 +2285,8 @@ theorem highPrimeGrid_scaled (R cutoff nmax r : ℕ) (hR : 2 ≤ R) (T : ℝ) (h
     primeGrid_scaledOrder R hR T hT hTupper r (highPrimeEulerSupport R cutoff)
       (fun p hp ↦ (mem_highPrimeSupport.mp hp).2.1) (fun p hp ↦ (mem_highPrimeSupport.mp hp).2.2.le)
       (cutoff + 1) (fun p hp ↦ (mem_highPrimeSupport.mp hp).1.trans (Nat.le_succ cutoff)) a h
-      gridSize hh ha hb η c₁ K hη hc₁ hhη (Nat.succ_pos cutoff) hlog (R ^ 6)
-      (Nat.one_le_pow 6 R hRone) hηsmall hmoment (fun p hp ↦ (mem_highPrimeSupport.mp hp).2.2)
+      gridSize hh ha hb η c₁ K hη hhη hlog (R ^ 6) (Nat.one_le_pow 6 R hRone) hηsmall hmoment
+      (fun p hp ↦ (mem_highPrimeSupport.mp hp).2.2)
 
 /-- For a positive rate at most one and prime support above a decreasing-range
 cutoff, bound the factorial-normalized logarithmic moment by the Chernoff tail.

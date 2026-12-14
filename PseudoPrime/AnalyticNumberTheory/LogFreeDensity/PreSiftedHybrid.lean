@@ -9,7 +9,7 @@ module
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import Mathlib.Analysis.Calculus.BumpFunction.Normed
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-public import Mathlib.NumberTheory.Chebyshev
+public import PseudoPrime.AnalyticNumberTheory.PrimeSums.PrimeLogEnergy
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import PseudoPrime.Analysis.ComplexExponentialBounds
 public import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.PreSiftedLargeSieve
@@ -154,8 +154,7 @@ theorem fourierPhase_sub_one (x ξ : ℝ) :
     exact le_rfl
   have h := PseudoPrime.Analysis.norm_exp_sub_one_le_of_re_nonpos hz
   have hcoef : |(-2 : ℝ) * Real.pi| = 2 * Real.pi := by
-    rw [abs_mul, abs_of_neg (by norm_num), abs_of_pos Real.pi_pos]
-    norm_num
+    rw [abs_mul, abs_neg, abs_of_pos zero_lt_two, abs_of_pos Real.pi_pos]
   have hscalar : ‖((-2 * Real.pi * x * ξ : ℝ) : ℂ)‖ = 2 * Real.pi * |ξ| * |x| := by
     rw [Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_mul, hcoef]
     ring
@@ -228,32 +227,14 @@ theorem unitFourier_sub_le (ξ : ℝ) :
     rw [ContinuousLinearMap.integral_comp_comm _ hreal]
     rw [integral_unitWindow]
     rfl
-  have hphaseNorm (x : ℝ) : ‖phase x‖ ≤ 1 := by
-    dsimp [phase]
-    have hre : ((((-2 * Real.pi * x * ξ : ℝ) : ℂ) * Complex.I).re) = 0 := by
-      rw [Complex.mul_re]
-      simp only [Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero,
-        zero_mul, sub_zero]
-    rw [Complex.norm_exp, hre]
-    norm_num only [Real.exp_zero]
+  have hphaseNorm (x : ℝ) : ‖phase x‖ ≤ 1 := (Complex.norm_exp_ofReal_mul_I _).le
   have hphaseCont : Continuous phase := by
-    dsimp [phase]
+    dsimp only [phase]
     fun_prop
   have hmul :
     MeasureTheory.Integrable (fun x : ℝ => phase x * hybridUnitWindowC x) MeasureTheory.volume :=
     hcomplex.bdd_mul hphaseCont.aestronglyMeasurable (Filter.Eventually.of_forall hphaseNorm)
-  have hdiff :
-    MeasureTheory.Integrable (fun x : ℝ => (phase x - 1) * hybridUnitWindowC x)
-      MeasureTheory.volume := by
-    have hsub :
-      MeasureTheory.Integrable (fun x : ℝ => phase x * hybridUnitWindowC x - hybridUnitWindowC x)
-        MeasureTheory.volume :=
-      hmul.sub hcomplex
-    apply hsub.congr
-    filter_upwards [] with x
-    simp only [sub_mul, one_mul]
-  have hC : 0 ≤ 2 * Real.pi * |ξ| :=
-    mul_nonneg (mul_nonneg (by norm_num) Real.pi_pos.le) (abs_nonneg ξ)
+  have hC := mul_nonneg Real.two_pi_pos.le (abs_nonneg ξ)
   have hpoint (x : ℝ) :
     ‖(phase x - 1) * hybridUnitWindowC x‖ ≤ (2 * Real.pi * |ξ|) * hybridUnitWindow x := by
     by_cases hx : 1 ≤ |x|
@@ -269,24 +250,8 @@ theorem unitFourier_sub_le (ξ : ℝ) :
           rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hφ]
         _ ≤ (2 * Real.pi * |ξ| * |x|) * hybridUnitWindow x :=
           mul_le_mul_of_nonneg_right (fourierPhase_sub_one x ξ) hφ
-        _ ≤ (2 * Real.pi * |ξ|) * hybridUnitWindow x := by
-          calc
-            _ ≤ ((2 * Real.pi * |ξ|) * 1) * hybridUnitWindow x :=
-              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hxlt.le hC) hφ
-            _ = (2 * Real.pi * |ξ|) * hybridUnitWindow x := by rw [mul_one]
-        _ = (2 * Real.pi * |ξ|) * hybridUnitWindow x := by ring
-  have hnorm :
-    ‖∫ x : ℝ, (phase x - 1) * hybridUnitWindowC x ∂MeasureTheory.volume‖ ≤ 2 * Real.pi * |ξ| := by
-    calc
-      ‖∫ x : ℝ, (phase x - 1) * hybridUnitWindowC x ∂MeasureTheory.volume‖ ≤
-          ∫ x : ℝ, ‖(phase x - 1) * hybridUnitWindowC x‖ ∂MeasureTheory.volume :=
-        MeasureTheory.norm_integral_le_integral_norm _
-      _ ≤ ∫ x : ℝ, (2 * Real.pi * |ξ|) * hybridUnitWindow x ∂MeasureTheory.volume :=
-        MeasureTheory.integral_mono_ae hdiff.norm (hreal.const_mul (2 * Real.pi * |ξ|))
-          (Filter.Eventually.of_forall hpoint)
-      _ = 2 * Real.pi * |ξ| := by
-        rw [MeasureTheory.integral_const_mul, integral_unitWindow]
-        simp only [mul_one]
+        _ ≤ (2 * Real.pi * |ξ|) * hybridUnitWindow x :=
+          mul_le_mul_of_nonneg_right (mul_le_of_le_one_right hC hxlt.le) hφ
   have hrepr :
     (FourierTransform.fourier hybridUnitSchwartz : ℝ → ℂ) ξ - 1 =
       ∫ x : ℝ, (phase x - 1) * hybridUnitWindowC x ∂MeasureTheory.volume := by
@@ -300,7 +265,7 @@ theorem unitFourier_sub_le (ξ : ℝ) :
         congr 1
         apply MeasureTheory.integral_congr_ae
         filter_upwards [] with x
-        dsimp [phase]
+        dsimp only [phase]
         congr 2
         push_cast
         ring
@@ -309,9 +274,13 @@ theorem unitFourier_sub_le (ξ : ℝ) :
       _ = ∫ x : ℝ, (phase x - 1) * hybridUnitWindowC x ∂MeasureTheory.volume := by
         congr 1
         funext x
-        ring
+        rw [sub_mul, one_mul]
   rw [hrepr]
-  exact hnorm
+  refine
+    (MeasureTheory.norm_integral_le_of_norm_le (hreal.const_mul (2 * Real.pi * |ξ|))
+          (Filter.Eventually.of_forall hpoint)).trans_eq
+      ?_
+  rw [MeasureTheory.integral_const_mul, integral_unitWindow, mul_one]
 
 /--
 Claim: the unit-window Fourier transform has norm at least `1/2` when its phase error is at most
@@ -324,34 +293,9 @@ Role: supplies the nonvanishing Fourier factor needed in the height localization
 -/
 theorem unitFourier_ge_half {ξ : ℝ} (hξ : 2 * Real.pi * |ξ| ≤ 1 / 4) :
     (1 / 2 : ℝ) ≤ ‖(FourierTransform.fourier hybridUnitSchwartz : ℝ → ℂ) ξ‖ := by
-  have hdev := unitFourier_sub_le ξ
-  have hdev' : ‖(FourierTransform.fourier hybridUnitSchwartz : ℝ → ℂ) ξ - 1‖ ≤ 1 / 4 :=
-    hdev.trans hξ
-  have hrev :
-    ‖(1 : ℂ) - (FourierTransform.fourier hybridUnitSchwartz : ℝ → ℂ) ξ‖ =
-      ‖(FourierTransform.fourier hybridUnitSchwartz : ℝ → ℂ) ξ - 1‖ := by
-    rw [show
-        (1 : ℂ) - (FourierTransform.fourier hybridUnitSchwartz : ℝ → ℂ) ξ =
-          -((FourierTransform.fourier hybridUnitSchwartz : ℝ → ℂ) ξ - 1)
-        by ring]
-    rw [norm_neg]
-  have htri :
-    ‖(1 : ℂ)‖ ≤
-      ‖(1 : ℂ) - (FourierTransform.fourier hybridUnitSchwartz : ℝ → ℂ) ξ‖ +
-        ‖(FourierTransform.fourier hybridUnitSchwartz : ℝ → ℂ) ξ‖ := by
-    calc
-      ‖(1 : ℂ)‖ =
-          ‖((1 : ℂ) - (FourierTransform.fourier hybridUnitSchwartz : ℝ → ℂ) ξ) +
-              (FourierTransform.fourier hybridUnitSchwartz : ℝ → ℂ) ξ‖ :=
-        by
-        congr 1
-        ring
-      _ ≤
-          ‖(1 : ℂ) - (FourierTransform.fourier hybridUnitSchwartz : ℝ → ℂ) ξ‖ +
-            ‖(FourierTransform.fourier hybridUnitSchwartz : ℝ → ℂ) ξ‖ :=
-        norm_add_le _ _
-  rw [norm_one, hrev] at htri
-  linarith only [htri, hdev']
+  have h := norm_sub_norm_le (1 : ℂ) ((FourierTransform.fourier hybridUnitSchwartz : ℝ → ℂ) ξ)
+  rw [norm_one, norm_sub_rev] at h
+  linarith only [h.trans ((unitFourier_sub_le ξ).trans hξ)]
 
 /--
 Claim: the normalized hybrid window is bounded above by one.
@@ -484,22 +428,6 @@ theorem shiftSchwartz_fourier (f : SchwartzMap ℝ ℂ) (a ξ : ℝ) :
     Function.comp_apply] using hξ
 
 /--
-Claim: evaluation commutes with a finite sum of scalar multiples of Schwartz maps.
-
-Proof: induct on the finite index set and use the pointwise addition and scalar-action formulas.
-
-Role: converts the finite Schwartz sum into the pointwise localized Dirichlet polynomial.
--/
-theorem coe_sum_smul_schwartz {ι : Type} (s : Finset ι) (c : ι → ℂ) (F : ι → SchwartzMap ℝ ℂ)
-    (x : ℝ) : (∑ i ∈ s, c i • F i : SchwartzMap ℝ ℂ) x = ∑ i ∈ s, c i • (F i : ℝ → ℂ) x := by
-  classical
-    induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    rw [add_apply, smul_apply, ih]
-
-/--
 Claim: the Fourier transform of a finite sum of translated Schwartz maps is the sum of their
 Fourier phases.
 
@@ -521,7 +449,7 @@ theorem shiftSum_fourier {ι : Type} (s : Finset ι) (c : ι → ℂ) (a : ι �
     rw [map_sum]
     simp only [map_smul]
   have hpoint := congrArg (fun g : SchwartzMap ℝ ℂ => (g : ℝ → ℂ) ξ) hmap
-  rw [coe_sum_smul_schwartz] at hpoint
+  simp only [sum_apply, smul_apply] at hpoint
   calc
     (FourierTransform.fourier (∑ i ∈ s, c i • hybridShiftSchwartz f (a i)) : ℝ → ℂ) ξ =
         ∑ i ∈ s, c i • (FourierTransform.fourier (hybridShiftSchwartz f (a i)) : ℝ → ℂ) ξ :=
@@ -601,7 +529,7 @@ theorem localizedFourier_at_t (δ : ℝ) (hδ : 0 < δ) (s : Finset ℕ) (c : �
   intro n hn
   congr 1
   have hphase : -2 * Real.pi * Real.log n * (t / (2 * Real.pi)) = -(t * Real.log n) := by
-    field_simp [Real.pi_ne_zero]
+    rw [neg_mul, neg_mul, neg_mul, mul_right_comm, mul_div_cancel₀ _ Real.two_pi_pos.ne']
   convert congrArg (fun r : ℝ => Complex.exp ((r : ℂ) * Complex.I)) hphase using 1; push_cast; ring
 
 /--
@@ -669,8 +597,7 @@ theorem coe_localizedSum (δ : ℝ) (hδ : 0 < δ) (s : Finset ℕ) (c : ℕ →
     (hybridLocalizedSum δ hδ s c : ℝ → ℂ) = fun x =>
       ∑ n ∈ s, c n * (preSiftedHybridKernel δ (x - Real.log n) : ℂ) := by
   funext x
-  rw [hybridLocalizedSum, coe_sum_smul_schwartz]
-  simp only [smul_eq_mul]
+  simp only [hybridLocalizedSum, sum_apply, smul_apply, smul_eq_mul]
   apply Finset.sum_congr rfl
   intro n hn
   congr 1
@@ -737,7 +664,7 @@ theorem kernelFourier_scaled (δ : ℝ) (hδ : 0 < δ) (ξ : ℝ) :
           rw [hcCast, Complex.real_smul, Complex.real_smul, he]
           ring
         convert hp using 1
-        dsimp [f]
+        dsimp only [f]
         congr 2
         push_cast
         rfl
@@ -751,7 +678,7 @@ theorem kernelFourier_scaled (δ : ℝ) (hδ : 0 < δ) (ξ : ℝ) :
       symm
       have hu := unitFourier_integral (δ * ξ)
       convert hu using 1
-      dsimp [f]
+      dsimp only [f]
       push_cast
       rfl
 
@@ -782,14 +709,10 @@ Role: gives the uniform Fourier lower bound needed to recover the height integra
 theorem kernelFourier_at_t_ge (δ : ℝ) (hδ : 0 < δ) {t : ℝ} (ht : δ * |t| ≤ 1 / 4) :
     1 / 2 ≤
       ‖(FourierTransform.fourier (hybridKernelSchwartz δ hδ) : ℝ → ℂ) (t / (2 * Real.pi))‖ := by
-  have hπ : 0 < 2 * Real.pi := by positivity
-  have hfreq : 2 * Real.pi * |δ * (t / (2 * Real.pi))| = δ * |t| := by
-    rw [abs_mul, abs_div, abs_of_pos hδ, abs_of_pos hπ]
-    field_simp
-  exact
-    kernelFourier_ge_half δ hδ
-      (by
-        rw [hfreq]; exact ht)
+  apply kernelFourier_ge_half
+  rw [abs_mul, abs_div, abs_of_pos hδ, abs_of_pos Real.two_pi_pos, mul_left_comm,
+    mul_div_cancel₀ _ Real.two_pi_pos.ne']
+  exact ht
 
 /--
 Claim: the dilated hybrid kernel is integrable for positive scale.
@@ -940,7 +863,6 @@ theorem floorExp_window_le (x δ : ℝ) (hδ : 0 < δ) :
   let lo := Nat.floor (Real.exp (x - δ))
   let hi := Nat.floor (Real.exp (x + δ)) + 1
   have hlohi : lo ≤ hi := by
-    dsimp [lo, hi]
     exact Nat.le_succ_of_le (Nat.floor_mono (Real.exp_le_exp.mpr (by linarith only [hδ])))
   have hcast : ((hi - lo : ℕ) : ℝ) = (hi : ℝ) - (lo : ℝ) := Nat.cast_sub hlohi
   have hupper : (Nat.floor (Real.exp (x + δ)) : ℝ) ≤ Real.exp (x + δ) :=
@@ -949,7 +871,7 @@ theorem floorExp_window_le (x δ : ℝ) (hδ : 0 < δ) :
     Nat.lt_floor_add_one (Real.exp (x - δ))
   change ((hi - lo : ℕ) : ℝ) ≤ _
   rw [hcast]
-  dsimp [hi, lo]
+  dsimp only [hi, lo]
   push_cast
   linarith only [hupper, hlower]
 
@@ -1017,14 +939,14 @@ Role: gives a uniform bound for the local interval length in terms of each suppo
 -/
 theorem exp_two_sub_one_le (δ : ℝ) (hδ : 0 < δ) (hδ' : δ ≤ 1 / 4) :
     Real.exp (2 * δ) - 1 ≤ 6 * δ := by
-  have hu : 0 ≤ 2 * δ := by positivity
+  have hu : 0 ≤ 2 * δ := mul_nonneg zero_le_two hδ.le
   have hu' : 2 * δ < 2 := by linarith only [hδ']
   have hExp := Real.exp_le_two_add_div_two_sub hu hu'
   have hden : 0 < 2 - 2 * δ := by linarith only [hδ']
   have hratio : (2 + 2 * δ) / (2 - 2 * δ) ≤ 1 + 6 * δ := by
     rw [div_le_iff₀ hden]
     have hlin : 0 ≤ 2 - 3 * δ := by linarith only [hδ']
-    nlinarith [mul_nonneg hδ.le hlin]
+    linarith only [mul_nonneg hδ.le hlin]
   calc
     Real.exp (2 * δ) - 1 ≤ (2 + 2 * δ) / (2 - 2 * δ) - 1 := sub_le_sub_right hExp 1
     _ ≤ 6 * δ := by linarith only [hratio]
@@ -1046,24 +968,11 @@ theorem expWindow_width_le {n : ℕ} (hn : 0 < n) (x δ : ℝ) (hδ : 0 < δ) (h
   have hnR : 0 < (n : ℝ) := by exact_mod_cast hn
   have hlo : Real.exp (x - δ) ≤ (n : ℝ) := (Real.exp_lt_exp.mpr hlog).le.trans_eq (Real.exp_log hnR)
   have hfactor := exp_two_sub_one_le δ hδ hδ'
-  have hfactor_nonneg : 0 ≤ Real.exp (2 * δ) - 1 := by
-    apply sub_nonneg.mpr
-    have hu : 0 ≤ 2 * δ := by positivity
-    linarith only [Real.add_one_le_exp (2 * δ), hu]
-  have hbase : 0 ≤ Real.exp (x - δ) := (Real.exp_pos _).le
-  have hwidth :
-    Real.exp (x + δ) - Real.exp (x - δ) = Real.exp (x - δ) * (Real.exp (2 * δ) - 1) := by
-    calc
-      Real.exp (x + δ) - Real.exp (x - δ) = Real.exp ((x - δ) + 2 * δ) - Real.exp (x - δ) := by
-        congr 1
-        ring_nf
-      _ = Real.exp (x - δ) * Real.exp (2 * δ) - Real.exp (x - δ) := by rw [Real.exp_add]
-      _ = _ := by ring
-  calc
-    Real.exp (x + δ) - Real.exp (x - δ) = Real.exp (x - δ) * (Real.exp (2 * δ) - 1) := hwidth
-    _ ≤ Real.exp (x - δ) * (6 * δ) := mul_le_mul_of_nonneg_left hfactor hbase
-    _ ≤ (n : ℝ) * (6 * δ) := mul_le_mul_of_nonneg_right hlo (by positivity)
-    _ = 6 * δ * n := by ring
+  have hwidth : x + δ = x - δ + 2 * δ := by ring
+  rw [hwidth, Real.exp_add, ← mul_sub_one, mul_comm (6 * δ)]
+  exact
+    (mul_le_mul_of_nonneg_left hfactor (Real.exp_nonneg _)).trans
+      (mul_le_mul_of_nonneg_right hlo (mul_nonneg (by norm_num only) hδ.le))
 
 /--
 Inputs: a rounded interval length, an exponential width bound, and `Z ≥ 1`.
@@ -1078,8 +987,7 @@ for integration over the logarithmic axis.
 -/
 theorem hybridInterval_le (N : ℕ) (W δ n Z : ℝ) (hround : (N : ℝ) ≤ W + 2) (hwidth : W ≤ 6 * δ * n)
     (hZ : 1 ≤ Z) : 4 * (N : ℝ) + 6 * Z ^ 2 ≤ 24 * δ * n + 14 * Z ^ 2 := by
-  have hZsq : 1 ≤ Z ^ 2 := by nlinarith [sq_nonneg (Z - 1)]
-  nlinarith only [hround, hwidth, hZsq]
+  linarith only [hround, hwidth, one_le_pow₀ hZ (n := 2)]
 
 /--
 Inputs: a modulus greater than one, a finite coefficient support, and a localization kernel.
@@ -1138,27 +1046,17 @@ theorem preSifted_filtered_le (Z : ℕ) (hZ : 2 ≤ Z) (δ : ℝ) (hδ : 0 < δ)
   let M := Nat.floor (Real.exp (x - δ))
   let H := Nat.floor (Real.exp (x + δ)) + 1
   let N := H - M
-  have hfloor : M ≤ Nat.floor (Real.exp (x + δ)) := by
-    dsimp [M]
-    apply Nat.floor_mono
-    exact Real.exp_le_exp.mpr (by linarith only [hδ])
-  have hMH : M ≤ H := by
-    dsimp [H]
-    exact hfloor.trans (Nat.le_succ _)
-  have hMN : M + N = H := by
-    dsimp [N]
-    exact Nat.add_sub_of_le hMH
+  have hMH : M ≤ H :=
+    Nat.le_succ_of_le (Nat.floor_mono (Real.exp_le_exp.mpr (by linarith only [hδ])))
+  have hMN : M + N = H := Nat.add_sub_of_le hMH
   have hSx : Sx ⊆ Finset.Ico M (M + N) := by
     intro n hn
     have hnS : n ∈ s := (Finset.mem_filter.mp hn).1
     have hk : preSiftedHybridKernel δ (x - Real.log (n : ℝ)) ≠ 0 := (Finset.mem_filter.mp hn).2
     have hwindow := kernel_ne_zero_abs_lt δ (x - Real.log (n : ℝ)) hδ hk
     have hplace := nat_mem_floor_exp_Ico (hpos n hnS) x δ hwindow
-    rw [Finset.mem_Ico]
-    constructor
-    · simpa only [M] using hplace.1
-    · rw [hMN]
-      exact hplace.2
+    rw [Finset.mem_Ico, hMN]
+    exact hplace
   have hprimeSx : ∀ n ∈ Sx, ∀ p, Nat.Prime p → p ∣ n → Z < p := by
     intro n hn p hp hpn
     exact hprime n (Finset.mem_filter.mp hn).1 p hp hpn
@@ -1189,16 +1087,18 @@ theorem preSifted_filtered_le (Z : ℕ) (hZ : 2 ≤ Z) (δ : ℝ) (hδ : 0 < δ)
       have hwidth := expWindow_width_le (hpos n hnS) x δ hδ hδ' hwindow
       have hfactor :=
         hybridInterval_le N (Real.exp (x + δ) - Real.exp (x - δ)) δ n Z hround hwidth
-          (by exact_mod_cast (show 1 ≤ Z by omega))
+          (Nat.one_le_cast.mpr ((Nat.le_of_succ_le hZ)))
       exact mul_le_mul_of_nonneg_left hfactor (sq_nonneg _)
-    _ ≤
+    _ =
         ∑ n ∈ s,
           ‖a n * (preSiftedHybridKernel δ (x - Real.log (n : ℝ)) : ℂ)‖ ^ 2 *
             (24 * δ * n + 14 * (Z : ℝ) ^ 2) :=
       by
-      apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      apply Finset.sum_subset (Finset.filter_subset _ _)
       intro n hn hnot
-      positivity
+      have hz : preSiftedHybridKernel δ (x - Real.log n) = 0 :=
+        Classical.byContradiction fun h => hnot (Finset.mem_filter.mpr ⟨hn, h⟩)
+      rw [hz, Complex.ofReal_zero, mul_zero, norm_zero, zero_pow two_ne_zero, zero_mul]
 
 /--
 Inputs: the hypotheses of `preSifted_filtered_le`.
@@ -1411,7 +1311,9 @@ theorem localizedBound_int_le (Z : ℕ) (δ : ℝ) (hδ : 0 < δ) (s : Finset �
       apply Finset.sum_le_sum
       intro n hn
       exact
-        mul_le_mul_of_nonneg_right (shiftKernel_normSq_le δ hδ (a n) (Real.log n)) (by positivity)
+        mul_le_mul_of_nonneg_right (shiftKernel_normSq_le δ hδ (a n) (Real.log n))
+          (add_nonneg (mul_nonneg (mul_nonneg (by norm_num only) hδ.le) (Nat.cast_nonneg n))
+            (mul_nonneg (by norm_num only) (sq_nonneg _)))
     _ = ∑ n ∈ s, ‖a n‖ ^ 2 * ((24 : ℝ) * n + 14 * (Z : ℝ) ^ 2 / δ) := by
       apply Finset.sum_congr rfl
       intro n hn
@@ -1443,33 +1345,11 @@ theorem polyNormSq_fourier_le (δ : ℝ) (hδ : 0 < δ) (s : Finset ℕ) (c : �
         ‖(FourierTransform.fourier (hybridLocalizedSum δ hδ s c) : ℝ → ℂ) (t / (2 * Real.pi))‖ ^
           2 := by
   have hk := kernelFourier_at_t_ge δ hδ ht
-  have hfactor := localizedFourier_at_t δ hδ s c t
-  have hnorm :
-    ‖(FourierTransform.fourier (hybridLocalizedSum δ hδ s c) : ℝ → ℂ) (t / (2 * Real.pi))‖ =
-      ‖(FourierTransform.fourier (hybridKernelSchwartz δ hδ) : ℝ → ℂ) (t / (2 * Real.pi))‖ *
-        ‖hybridDirichletPoly s c t‖ := by
-    rw [hfactor, norm_mul]
-  have hmul := mul_le_mul_of_nonneg_right hk (norm_nonneg (hybridDirichletPoly s c t))
-  have hle :
-    ‖hybridDirichletPoly s c t‖ ≤
-      2 *
-        (‖(FourierTransform.fourier (hybridKernelSchwartz δ hδ) : ℝ → ℂ) (t / (2 * Real.pi))‖ *
-          ‖hybridDirichletPoly s c t‖) := by
-    nlinarith [hmul]
-  rw [hnorm]
-  calc
-    ‖hybridDirichletPoly s c t‖ ^ 2 ≤
-        (2 *
-            (‖(FourierTransform.fourier (hybridKernelSchwartz δ hδ) : ℝ → ℂ) (t / (2 * Real.pi))‖ *
-              ‖hybridDirichletPoly s c t‖)) ^
-          2 :=
-      (sq_le_sq₀ (norm_nonneg _) (by positivity)).2 hle
-    _ =
-        4 *
-          (‖(FourierTransform.fourier (hybridKernelSchwartz δ hδ) : ℝ → ℂ) (t / (2 * Real.pi))‖ *
-              ‖hybridDirichletPoly s c t‖) ^
-            2 :=
-      by ring
+  rw [localizedFourier_at_t, norm_mul]
+  have h := mul_le_mul_of_nonneg_right hk (norm_nonneg (hybridDirichletPoly s c t))
+  rw [one_div, inv_mul_le_iff₀ zero_lt_two] at h
+  simpa only [mul_pow, show (2 : ℝ) ^ 2 = 4 by norm_num only] using
+    pow_le_pow_left₀ (norm_nonneg _) h 2
 
 /--
 Inputs: a positive window scale, a height cutoff, and a finite Dirichlet polynomial.
@@ -1558,7 +1438,7 @@ theorem fourierInt_frequency (T : ℝ) (F : SchwartzMap ℝ ℂ) :
         (fun ξ : ℝ => ‖(FourierTransform.fourier F : ℝ → ℂ) ξ‖ ^ 2) (t / (2 * Real.pi))) =
       _
   rw [intervalIntegral.integral_comp_div (f := fun ξ : ℝ =>
-      ‖(FourierTransform.fourier F : ℝ → ℂ) ξ‖ ^ 2) (by positivity)]
+      ‖(FourierTransform.fourier F : ℝ → ℂ) ξ‖ ^ 2) Real.two_pi_pos.ne']
   simp only [smul_eq_mul, neg_div]
 
 /--
@@ -1752,7 +1632,7 @@ theorem polyInt_eight_pi_le (δ T : ℝ) (hδ : 0 < δ) (hT : 0 ≤ T) (hδT : �
   let F := hybridLocalizedSum δ hδ s c
   have hheight := polyInt_fourier_le δ T hδ hT hδT s c
   have hfreq := fourierInt_frequency T F
-  have hπ : 0 < 2 * Real.pi := by positivity
+  have hπ := Real.two_pi_pos
   have hab : -(T / (2 * Real.pi)) ≤ T / (2 * Real.pi) := neg_le_self (div_nonneg hT (le_of_lt hπ))
   have hfreq_le := fourierInt_le_full (-(T / (2 * Real.pi))) (T / (2 * Real.pi)) hab F
   calc
@@ -1766,9 +1646,7 @@ theorem polyInt_eight_pi_le (δ T : ℝ) (hδ : 0 < δ) (hT : 0 ≤ T) (hδT : �
               ‖(FourierTransform.fourier F : ℝ → ℂ) ξ‖ ^ 2)) :=
       by rw [hfreq]
     _ ≤ 4 * (2 * Real.pi * (∫ ξ : ℝ, ‖(FourierTransform.fourier F : ℝ → ℂ) ξ‖ ^ 2)) := by
-      exact
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hfreq_le (by positivity))
-          (by positivity)
+      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hfreq_le hπ.le) (by norm_num only)
     _ = 8 * Real.pi * (∫ x : ℝ, ‖F x‖ ^ 2) := by
       rw [SchwartzMap.integral_norm_sq_fourier]
       ring
@@ -1907,15 +1785,9 @@ theorem hybridFamily_interval (Z : ℕ) (hZ : 2 ≤ Z) (T : ℝ) (hT : 1 ≤ T) 
       (2048 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (Z : ℝ) ^ 2 * T) := by
   let δ : ℝ := 1 / (4 * T)
   have hTpos : 0 < T := lt_of_lt_of_le (by norm_num only) hT
-  have hδ : 0 < δ := by
-    dsimp only [δ]
-    exact one_div_pos.mpr (by positivity)
+  have hδ : 0 < δ := one_div_pos.mpr (mul_pos (by norm_num only) hTpos)
   have hδT : δ * T = 1 / 4 := by
-    dsimp only [δ]
-    rw [one_div]
-    calc
-      (4 * T)⁻¹ * T = ((4 * T)⁻¹ * (4 * T)) * (1 / 4) := by ring
-      _ = 1 / 4 := by rw [inv_mul_cancel₀ (by positivity), one_mul]
+    rw [show δ = 1 / 4 / T from div_mul_eq_div_div .., div_mul_cancel₀ _ hTpos.ne']
   have hδle : δ ≤ 1 / 4 := by
     calc
       δ = δ * 1 := by rw [mul_one]
@@ -2000,12 +1872,12 @@ theorem hybridFamily_interval (Z : ℕ) (hZ : 2 ≤ Z) (T : ℝ) (hT : 1 ≤ T) 
                           (preSiftedHybridKernel δ (x - Real.log n) : ℂ)) ∂MeasureTheory.volume :=
           by rw [← localizedFamily_int Z s δ hδ a]
     _ ≤ 8 * Real.pi * (∑ n ∈ s, ‖a n‖ ^ 2 * ((24 : ℝ) * n + 14 * (Z : ℝ) ^ 2 / δ)) :=
-      mul_le_mul_of_nonneg_left hloc (by positivity)
+      mul_le_mul_of_nonneg_left hloc (mul_nonneg (by norm_num only) Real.pi_pos.le)
     _ ≤ (2048 : ℝ) * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (Z : ℝ) ^ 2 * T) := by
       rw [Finset.mul_sum, Finset.mul_sum]
       apply Finset.sum_le_sum
       intro n hn
-      have hnnonneg : 0 ≤ (n : ℝ) := by positivity
+      have hnnonneg : 0 ≤ (n : ℝ) := Nat.cast_nonneg _
       have hzT : 0 ≤ (Z : ℝ) ^ 2 * T := mul_nonneg (sq_nonneg _) hTpos.le
       have hcoeff :
         192 * Real.pi * n + 448 * Real.pi * (Z : ℝ) ^ 2 * T ≤ 2048 * (n + (Z : ℝ) ^ 2 * T) := by
@@ -2104,9 +1976,9 @@ theorem hybridFamily_Rsq (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (s : 
     ∫ t in Set.Icc (-T) T,
       polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) s
         (fun n => a n * Complex.exp ((-(t * Real.log n) : ℝ) * Complex.I)) ∂MeasureTheory.volume
-  have hR2 : 2 ≤ R ^ 2 := by nlinarith only [hR]
+  have hR2 := hR.trans (Nat.le_self_pow two_ne_zero R)
   have hbig := hybridFamily_Icc (R ^ 2) hR2 T hT s hpos a hprime
-  have hRpos : (0 : ℝ) < R := by exact_mod_cast (by omega : 0 < R)
+  have hRpos : (0 : ℝ) < R := Nat.cast_pos.mpr (Nat.lt_trans Nat.zero_lt_one hR)
   have hlogR : 0 < Real.log R := by
     apply Real.log_pos
     exact_mod_cast hR
@@ -2163,96 +2035,47 @@ theorem hybridFamily_Rsq (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (s : 
     _ = (2048 : ℝ) / Real.log R * ∑ n ∈ s, ‖a n‖ ^ 2 * ((n : ℝ) + (R : ℝ) ^ 4 * T) := by ring
 
 /--
-Inputs: a conductor parameter `R`, a height interval with `1 ≤ T ≤ 2R`, and a finite set of
-primes all at least `R^6`.
-Claim: the corresponding logarithmically weighted prime Dirichlet polynomial has mean square at
-most `4096 / log R` times the prime sum of `(log p)^2 / p`.
+Inputs: a conductor scale R at least two, a height between 1 and 2R and arbitrary
+complex coefficients supported on primes at least R^6.
+Claim: the integrated mean square is at most 4096 / log R times the sum of
+p times the squared coefficient norm.
 Proof: apply the `Z = R^2` hybrid estimate, use primality to verify its roughness condition, and
 absorb `R^4 T` into each prime using the lower support bound.
 Role: supplies the prime-polynomial form required by the zero-density argument.
 -/
 theorem hybridPrimePoly_Rsq (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (hTupper : T ≤ 2 * R)
-    (s : Finset ℕ) (hprime : ∀ p ∈ s, Nat.Prime p) (hlower : ∀ p ∈ s, R ^ 6 ≤ p) :
-    (∑ q ∈ ((Finset.Ioc 1 (R ^ 2)).attach.filter fun q => q.val ≤ R),
-        ∫ t in Set.Icc (-T) T,
-          polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) s
-            (fun p =>
-              ((Real.log (p : ℝ) / (p : ℝ) : ℝ) : ℂ) *
-                Complex.exp ((-(t * Real.log p) : ℝ) * Complex.I)) ∂MeasureTheory.volume) ≤
-      (4096 : ℝ) / Real.log R * ∑ p ∈ s, (Real.log (p : ℝ)) ^ 2 / (p : ℝ) := by
-  classical
-  let a : ℕ → ℂ := fun p => ((Real.log (p : ℝ) / (p : ℝ) : ℝ) : ℂ)
-  have hRgt : 1 < R := by omega
-  have hR2ltR6 : R ^ 2 < R ^ 6 := Nat.pow_lt_pow_right hRgt (by omega : 2 < 6)
-  have hrough : ∀ p ∈ s, ∀ r, Nat.Prime r → r ∣ p → R ^ 2 < r := by
-    intro p hp r hr hdiv
-    rcases (Nat.dvd_prime (hprime p hp)).mp hdiv with hrone | hrp
-    · subst r
-      exact False.elim (Nat.not_prime_one hr)
-    · subst r
-      exact lt_of_lt_of_le hR2ltR6 (hlower p hp)
-  have hpos : ∀ p ∈ s, 0 < p := by
-    intro p hp
-    exact (hprime p hp).pos
-  have hhybrid := hybridFamily_Rsq R hR T hT s hpos a hrough
-  have hRreal : (2 : ℝ) ≤ R := by exact_mod_cast hR
-  have hR4T : (R : ℝ) ^ 4 * T ≤ (R : ℝ) ^ 6 := by
-    calc
-      (R : ℝ) ^ 4 * T ≤ (R : ℝ) ^ 4 * (2 * R) := mul_le_mul_of_nonneg_left hTupper (by positivity)
-      _ = 2 * (R : ℝ) ^ 5 := by ring
-      _ ≤ R * (R : ℝ) ^ 5 := mul_le_mul_of_nonneg_right hRreal (by positivity)
-      _ = (R : ℝ) ^ 6 := by ring
-  have henergy :
-    ∀ p ∈ s, ‖a p‖ ^ 2 * ((p : ℝ) + (R : ℝ) ^ 4 * T) ≤ 2 * (Real.log (p : ℝ)) ^ 2 / (p : ℝ) := by
-    intro p hp
-    have hpReal : (0 : ℝ) < p := by exact_mod_cast (hprime p hp).pos
-    have hplarge : (R : ℝ) ^ 6 ≤ p := by exact_mod_cast hlower p hp
-    have hR4Tp : (R : ℝ) ^ 4 * T ≤ p := le_trans hR4T hplarge
-    have hsum : (p : ℝ) + (R : ℝ) ^ 4 * T ≤ 2 * p := by linarith only [hR4Tp]
-    have hnorm : ‖a p‖ ^ 2 = (Real.log (p : ℝ) / p) ^ 2 := by
-      simp only [a, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-    rw [hnorm]
-    calc
-      (Real.log (p : ℝ) / p) ^ 2 * ((p : ℝ) + (R : ℝ) ^ 4 * T) ≤
-          (Real.log (p : ℝ) / p) ^ 2 * (2 * p) :=
-        mul_le_mul_of_nonneg_left hsum (sq_nonneg _)
-      _ = 2 * (Real.log (p : ℝ)) ^ 2 / p := by
-        rw [div_pow]
-        calc
-          (Real.log (p : ℝ)) ^ 2 / p ^ 2 * (2 * p) = (Real.log (p : ℝ)) ^ 2 * (2 * p) / p ^ 2 := by
-            rw [div_mul_eq_mul_div]
-          _ = (p : ℝ) * (2 * (Real.log (p : ℝ)) ^ 2) / ((p : ℝ) * p) := by ring
-          _ = 2 * (Real.log (p : ℝ)) ^ 2 / p := mul_div_mul_left _ _ (ne_of_gt hpReal)
-  have henergySum :
-    (∑ p ∈ s, ‖a p‖ ^ 2 * ((p : ℝ) + (R : ℝ) ^ 4 * T)) ≤
-      2 * ∑ p ∈ s, (Real.log (p : ℝ)) ^ 2 / (p : ℝ) := by
-    calc
-      _ ≤ ∑ p ∈ s, 2 * (Real.log (p : ℝ)) ^ 2 / (p : ℝ) := by
-        apply Finset.sum_le_sum
-        intro p hp
-        exact henergy p hp
-      _ = 2 * ∑ p ∈ s, (Real.log (p : ℝ)) ^ 2 / (p : ℝ) := by
-        calc
-          _ = ∑ p ∈ s, 2 * ((Real.log (p : ℝ)) ^ 2 / (p : ℝ)) := by
-            apply Finset.sum_congr rfl
-            intro p hp
-            ring
-          _ = _ := by rw [Finset.mul_sum]
-  change
+    (s : Finset ℕ) (hprime : ∀ p ∈ s, Nat.Prime p) (hlower : ∀ p ∈ s, R ^ 6 ≤ p) (a : ℕ → ℂ) :
     (∑ q ∈ ((Finset.Ioc 1 (R ^ 2)).attach.filter fun q => q.val ≤ R),
         ∫ t in Set.Icc (-T) T,
           polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1) s
             (fun p =>
               a p * Complex.exp ((-(t * Real.log p) : ℝ) * Complex.I)) ∂MeasureTheory.volume) ≤
-      _
-  calc
-    _ ≤ (2048 : ℝ) / Real.log R * ∑ p ∈ s, ‖a p‖ ^ 2 * ((p : ℝ) + (R : ℝ) ^ 4 * T) := hhybrid
-    _ ≤ (2048 : ℝ) / Real.log R * (2 * ∑ p ∈ s, (Real.log (p : ℝ)) ^ 2 / (p : ℝ)) :=
-      mul_le_mul_of_nonneg_left henergySum (by positivity)
-    _ = (4096 : ℝ) / Real.log R * ∑ p ∈ s, (Real.log (p : ℝ)) ^ 2 / (p : ℝ) := by ring
+      (4096 : ℝ) / Real.log R * ∑ p ∈ s, ‖a p‖ ^ 2 * p := by
+  have hR2ltR6 : R ^ 2 < R ^ 6 := Nat.pow_lt_pow_right hR (by norm_num only)
+  have hrough : ∀ p ∈ s, ∀ r, Nat.Prime r → r ∣ p → R ^ 2 < r := by
+    intro p hp r hr hdiv
+    rw [(Nat.prime_dvd_prime_iff_eq hr (hprime p hp)).mp hdiv]
+    exact hR2ltR6.trans_le (hlower p hp)
+  have hpos : ∀ p ∈ s, 0 < p := fun p hp => (hprime p hp).pos
+  have hhybrid := hybridFamily_Rsq R hR T hT s hpos a hrough
+  have hRreal : (2 : ℝ) ≤ R := by exact_mod_cast hR
+  have hR4T : (R : ℝ) ^ 4 * T ≤ (R : ℝ) ^ 6 := by
+    rw [show 6 = 4 + 2 from rfl, pow_add]
+    apply mul_le_mul_of_nonneg_left _ (pow_nonneg (Nat.cast_nonneg R) 4)
+    rw [sq]
+    exact hTupper.trans (mul_le_mul_of_nonneg_right hRreal (Nat.cast_nonneg R))
+  refine hhybrid.trans ?_
+  rw [show (4096 : ℝ) / Real.log R = 2048 / Real.log R * 2 by ring, mul_assoc _ 2]
+  apply mul_le_mul_of_nonneg_left _ (div_nonneg (by norm_num only) (Real.log_natCast_nonneg R))
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro p hp
+  have hle : (R : ℝ) ^ 4 * T ≤ p := hR4T.trans (by exact_mod_cast hlower p hp)
+  rw [mul_left_comm 2, two_mul (p : ℝ)]
+  exact mul_le_mul_of_nonneg_left (add_le_add le_rfl hle) (sq_nonneg _)
 
 /--
-Inputs: integers `P₀ < u`, a cutoff `R` with `R^6 ≤ P₀`, and `1 ≤ T ≤ 2R`.
+Inputs: natural endpoints, a cutoff R at least two with P₀ ≥ R^6, and 1 ≤ T ≤ 2R.
 Claim: the prime polynomial supported on `P₀ < p ≤ u` satisfies the `4096 / log R` hybrid
 mean-square bound.
 Proof: filter the finite interval by primality and apply the finite prime-support estimate.
@@ -2269,211 +2092,30 @@ theorem hybridPrimeIoc_Rsq (R P₀ u : ℕ) (hR : 2 ≤ R) (hP₀ : R ^ 6 ≤ P�
                 Complex.exp ((-(t * Real.log p) : ℝ) * Complex.I)) ∂MeasureTheory.volume) ≤
       (4096 : ℝ) / Real.log R *
         ∑ p ∈ (Finset.Ioc P₀ u).filter Nat.Prime, (Real.log (p : ℝ)) ^ 2 / (p : ℝ) := by
-  classical
-  apply hybridPrimePoly_Rsq R hR T hT hTupper ((Finset.Ioc P₀ u).filter Nat.Prime)
-  · intro p hp
-    exact (Finset.mem_filter.mp hp).2
-  · intro p hp
-    exact le_trans hP₀ (Finset.mem_Ioc.mp (Finset.mem_filter.mp hp).1).1.le
+  let s := (Finset.Ioc P₀ u).filter Nat.Prime
+  let a : ℕ → ℂ := fun p => ((Real.log (p : ℝ) / p : ℝ) : ℂ)
+  have hp : ∀ p ∈ s, Nat.Prime p := fun p h => (Finset.mem_filter.mp h).2
+  have hlo : ∀ p ∈ s, R ^ 6 ≤ p := fun p h =>
+    hP₀.trans (Finset.mem_Ioc.mp (Finset.mem_filter.mp h).1).1.le
+  refine (hybridPrimePoly_Rsq R hR T hT hTupper s hp hlo a).trans_eq ?_
+  congr 1
+  apply Finset.sum_congr rfl
+  intro p h
+  have hpos : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hp p h).ne_zero
+  simp only [a, Complex.norm_real, Real.norm_eq_abs, sq_abs, div_pow]
+  rw [sq (p : ℝ), ← div_div, div_mul_cancel₀ _ hpos]
 
 /--
-Inputs: a natural upper endpoint for a finite prime sum.
-Claim: the reciprocal logarithmic prime sum equals its Abel transform against Chebyshev's theta
-function.
-Proof: apply finite Abel summation with the reciprocal weight and identify each partial prime-log
-sum with `Chebyshev.theta`.
-Role: supplies the analytic identity used to derive the prime-weight energy bound for the hybrid
-zero-density estimate.
--/
-theorem primeLogSum_abel (n : ℕ) (hn : 1 ≤ n) :
-    (∑ k ∈ Finset.Ioc 1 n, if Nat.Prime k then Real.log (k : ℝ) / k else 0) =
-      Chebyshev.theta n / n + ∫ t in Set.Ioc (1 : ℝ) n, (t ^ 2)⁻¹ * Chebyshev.theta t := by
-  let c : ℕ → ℝ := fun k => if Nat.Prime k then Real.log k else 0
-  let f : ℝ → ℝ := fun x => x⁻¹
-  have hdiff : ∀ t ∈ Set.Icc (1 : ℝ) n, DifferentiableAt ℝ f t := by
-    intro t ht
-    have ht0 : t ≠ 0 := ne_of_gt (lt_of_lt_of_le zero_lt_one ht.1)
-    exact ((hasDerivAt_id t).inv ht0).differentiableAt
-  have hsqcont : ContinuousOn (fun t : ℝ => (t ^ 2)⁻¹) (Set.Icc (1 : ℝ) n) := by
-    apply ContinuousOn.inv₀ (continuousOn_id.pow 2)
-    intro t ht
-    have ht0 : t ≠ 0 := ne_of_gt (lt_of_lt_of_le zero_lt_one ht.1)
-    exact pow_ne_zero 2 ht0
-  have hderivcont : ContinuousOn (deriv f) (Set.Icc (1 : ℝ) n) := by
-    change ContinuousOn (fun t : ℝ => deriv (fun x : ℝ => x⁻¹) t) _
-    convert hsqcont.neg using 1
-    ext t
-    simp only [deriv_inv, Pi.neg_apply]
-  have hint : MeasureTheory.IntegrableOn (deriv f) (Set.Icc (1 : ℝ) n) :=
-    ContinuousOn.integrableOn_compact isCompact_Icc hderivcont
-  have habel :=
-    sum_mul_eq_sub_sub_integral_mul (c := c) (a := (1 : ℝ)) (b := n) (by norm_num only)
-      (by exact_mod_cast hn) hdiff hint
-  have hcSum (x : ℝ) : (∑ k ∈ Finset.Icc 0 ⌊x⌋₊, c k) = Chebyshev.theta x := by
-    dsimp only [c]
-    rw [Chebyshev.theta_eq_sum_primesLE, Nat.primesLE_eq_filter_Icc_zero]
-    simp only [Finset.sum_filter]
-  have hthetaOne : Chebyshev.theta (1 : ℝ) = 0 :=
-    Chebyshev.theta_eq_zero_of_le_one (by norm_num only)
-  have hsumN : (∑ k ∈ Finset.Icc 0 n, c k) = Chebyshev.theta n := by
-    simpa only [Nat.floor_natCast] using hcSum (n : ℝ)
-  have hsumOne : (∑ k ∈ Finset.Icc 0 1, c k) = 0 := by
-    simpa only [Nat.floor_natCast, Nat.floor_one, hthetaOne] using hcSum (1 : ℝ)
-  have hleft :
-    (∑ k ∈ Finset.Ioc 1 n, if Nat.Prime k then Real.log (k : ℝ) / k else 0) =
-      ∑ k ∈ Finset.Ioc 1 n, f k * c k := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    by_cases hprime : Nat.Prime k
-    · dsimp only [f, c]
-      rw [ite_eq_left hprime, ite_eq_left hprime]
-      ring_nf
-    · dsimp only [f, c]
-      rw [ite_eq_right hprime, ite_eq_right hprime]
-      simp only [mul_zero]
-  have hintegral :
-    (∫ t in Set.Ioc (1 : ℝ) n, deriv f t * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, c k) =
-      ∫ t in Set.Ioc (1 : ℝ) n, deriv f t * Chebyshev.theta t := by
-    apply MeasureTheory.integral_congr_ae
-    filter_upwards with t
-    exact congrArg (fun y : ℝ => deriv f t * y) (hcSum t)
-  have hkernel :
-    (∫ t in Set.Ioc (1 : ℝ) n, deriv f t * Chebyshev.theta t) =
-      -(∫ t in Set.Ioc (1 : ℝ) n, (t ^ 2)⁻¹ * Chebyshev.theta t) := by
-    have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-    calc
-      _ = ∫ t in (1 : ℝ)..n, deriv f t * Chebyshev.theta t :=
-        (intervalIntegral.integral_of_le hn').symm
-      _ = ∫ t in (1 : ℝ)..n, -((t ^ 2)⁻¹ * Chebyshev.theta t) := by
-        apply intervalIntegral.integral_congr
-        intro t ht
-        change deriv (fun x : ℝ => x⁻¹) t * Chebyshev.theta t = _
-        rw [deriv_inv]
-        ring
-      _ = -(∫ t in (1 : ℝ)..n, (t ^ 2)⁻¹ * Chebyshev.theta t) := intervalIntegral.integral_neg
-      _ = -(∫ t in Set.Ioc (1 : ℝ) n, (t ^ 2)⁻¹ * Chebyshev.theta t) := by
-        rw [intervalIntegral.integral_of_le hn']
-  norm_num only [Nat.floor_natCast, Nat.floor_one] at habel
-  rw [← hleft, hsumN, hsumOne] at habel
-  rw [hintegral] at habel
-  rw [hkernel] at habel
-  convert habel using 1
-  ring
-
-/--
-Inputs: a natural upper endpoint at least two.
-Claim: the finite sum of prime logarithms divided by their primes is bounded by Chebyshev's
-constant times `1 + log n`.
-Proof: apply the Abel identity, Chebyshev's pointwise bound, and the integral of `1 / t`.
-Role: supplies the first-order estimate used to bound the prime logarithmic energy in the hybrid
-large-sieve specialization.
--/
-theorem primeLogSum_le (n : ℕ) (hn : 2 ≤ n) :
-    (∑ k ∈ Finset.Ioc 1 n, if Nat.Prime k then Real.log (k : ℝ) / k else 0) ≤
-      Real.log 4 * (1 + Real.log n) := by
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega)
-  have hnpos : (0 : ℝ) < n := lt_of_lt_of_le (by norm_num only) hn1
-  have hthetaInt : IntervalIntegrable Chebyshev.theta MeasureTheory.volume (1 : ℝ) n :=
-    Chebyshev.theta_mono.intervalIntegrable
-  have hpointNonzero (t : ℝ) (ht : t ∈ Set.uIcc (1 : ℝ) n) : t ≠ 0 := by
-    rw [Set.uIcc_of_le hn1] at ht
-    exact ne_of_gt (lt_of_lt_of_le zero_lt_one ht.1)
-  have hkernelCont : ContinuousOn (fun t : ℝ => (t ^ 2)⁻¹) (Set.uIcc (1 : ℝ) n) := by
-    apply ContinuousOn.inv₀ (continuousOn_id.pow 2)
-    intro t ht
-    exact pow_ne_zero 2 (hpointNonzero t ht)
-  have hinvCont : ContinuousOn (fun t : ℝ => t⁻¹) (Set.uIcc (1 : ℝ) n) := by
-    apply ContinuousOn.inv₀ continuousOn_id
-    exact hpointNonzero
-  have hleftInt :
-    IntervalIntegrable (fun t : ℝ => (t ^ 2)⁻¹ * Chebyshev.theta t) MeasureTheory.volume 1 n :=
-    hthetaInt.continuousOn_mul hkernelCont
-  have hrightInt : IntervalIntegrable (fun t : ℝ => Real.log 4 * t⁻¹) MeasureTheory.volume 1 n :=
-    (continuousOn_const.mul hinvCont).intervalIntegrable
-  have hpointwise : ∀ t ∈ Set.Icc (1 : ℝ) n, (t ^ 2)⁻¹ * Chebyshev.theta t ≤ Real.log 4 * t⁻¹ := by
-    intro t ht
-    have htpos : 0 < t := lt_of_lt_of_le zero_lt_one ht.1
-    have htheta := Chebyshev.theta_le_log4_mul_x (le_of_lt htpos)
-    have hkernel : 0 ≤ (t ^ 2)⁻¹ := inv_nonneg.mpr (sq_nonneg t)
-    calc
-      (t ^ 2)⁻¹ * Chebyshev.theta t ≤ (t ^ 2)⁻¹ * (Real.log 4 * t) :=
-        mul_le_mul_of_nonneg_left htheta hkernel
-      _ = Real.log 4 * t⁻¹ := by field_simp [ne_of_gt htpos]
-  have hintegral := intervalIntegral.integral_mono_on hn1 hleftInt hrightInt hpointwise
-  have hintegral' :
-    (∫ t in (1 : ℝ)..n, (t ^ 2)⁻¹ * Chebyshev.theta t) ≤ Real.log 4 * Real.log n := by
-    calc
-      (∫ t in (1 : ℝ)..n, (t ^ 2)⁻¹ * Chebyshev.theta t) ≤ ∫ t in (1 : ℝ)..n, Real.log 4 * t⁻¹ :=
-        hintegral
-      _ = Real.log 4 * Real.log n := by
-        rw [intervalIntegral.integral_const_mul, integral_inv_of_pos (by norm_num only) hnpos]
-        simp only [div_one]
-  have hthetaN := Chebyshev.theta_le_log4_mul_x (show (0 : ℝ) ≤ n by positivity)
-  have hfirst : Chebyshev.theta n / n ≤ Real.log 4 := by
-    apply (div_le_iff₀ hnpos).2
-    simpa only [mul_comm] using hthetaN
-  have habel := primeLogSum_abel n (by omega)
-  rw [← intervalIntegral.integral_of_le hn1] at habel
-  calc
-    _ = Chebyshev.theta n / n + ∫ t in (1 : ℝ)..n, (t ^ 2)⁻¹ * Chebyshev.theta t := habel
-    _ ≤ Real.log 4 + Real.log 4 * Real.log n := add_le_add hfirst hintegral'
-    _ = Real.log 4 * (1 + Real.log n) := by ring
-
-/--
-Inputs: a natural upper endpoint at least two.
-Claim: the finite sum of squared prime logarithms divided by their primes is bounded by
-`log 4 * log n * (1 + log n)`.
-Proof: bound one factor of each squared logarithm by `log n` and apply the reciprocal-logarithm
-sum estimate.
-Role: supplies the coefficient-energy bound needed by the prime-supported hybrid estimate.
--/
-theorem primeLogSqSum_le (n : ℕ) (hn : 2 ≤ n) :
-    (∑ k ∈ Finset.Ioc 1 n, if Nat.Prime k then Real.log (k : ℝ) ^ 2 / k else 0) ≤
-      Real.log 4 * Real.log n * (1 + Real.log n) := by
-  have hn1 : 1 ≤ n := by omega
-  have hlogn : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg (by exact_mod_cast hn1)
-  have hpoint (k : ℕ) (hk : k ∈ Finset.Ioc 1 n) :
-    (if Nat.Prime k then Real.log (k : ℝ) ^ 2 / k else 0) ≤
-      Real.log n * (if Nat.Prime k then Real.log (k : ℝ) / k else 0) := by
-    by_cases hprime : Nat.Prime k
-    · have hk1 : 1 ≤ k := by
-        have hkin : 1 < k := (Finset.mem_Ioc.mp hk).1
-        omega
-      have hkpos : (0 : ℝ) < k := by exact_mod_cast hprime.pos
-      have hklog : 0 ≤ Real.log (k : ℝ) := Real.log_nonneg (by exact_mod_cast hk1)
-      have hlogle : Real.log (k : ℝ) ≤ Real.log n :=
-        Real.log_le_log hkpos (by exact_mod_cast (Finset.mem_Ioc.mp hk).2)
-      have hsq : Real.log (k : ℝ) ^ 2 ≤ Real.log n * Real.log (k : ℝ) := by
-        nlinarith only [hlogle, hklog]
-      rw [ite_eq_left hprime, ite_eq_left hprime]
-      calc
-        Real.log (k : ℝ) ^ 2 / k ≤ (Real.log n * Real.log (k : ℝ)) / k :=
-          div_le_div_of_nonneg_right hsq (le_of_lt hkpos)
-        _ = Real.log n * (Real.log (k : ℝ) / k) := by ring
-    · rw [ite_eq_right hprime, ite_eq_right hprime]
-      simp only [mul_zero, le_refl]
-  calc
-    _ ≤ ∑ k ∈ Finset.Ioc 1 n, Real.log n * (if Nat.Prime k then Real.log (k : ℝ) / k else 0) := by
-      apply Finset.sum_le_sum
-      intro k hk
-      exact hpoint k hk
-    _ = Real.log n * (∑ k ∈ Finset.Ioc 1 n, if Nat.Prime k then Real.log (k : ℝ) / k else 0) := by
-      rw [Finset.mul_sum]
-    _ ≤ Real.log n * (Real.log 4 * (1 + Real.log n)) :=
-      mul_le_mul_of_nonneg_left (primeLogSum_le n hn) hlogn
-    _ = Real.log 4 * Real.log n * (1 + Real.log n) := by ring
-
-/--
-Inputs: the hybrid range parameters, a prime interval with lower endpoint at least `R ^ 6`, and
-the condition that the interval is nonempty.
+Inputs: a modulus scale R at least two, a lower endpoint at least R ^ 6, an arbitrary
+upper endpoint u and a height between 1 and 2R. Empty intervals are allowed.
 Claim: the interval hybrid mean square is bounded using only the logarithmic size of its upper
 endpoint.
 Proof: extend the prime energy sum to all primes up to `u`, then apply the finite prime
 log-square estimate.
 Role: supplies the logarithmic-energy form needed when the hybrid estimate enters zero detection.
 -/
-theorem hybridPrimeIoc_logSq (R P₀ u : ℕ) (hR : 2 ≤ R) (hP₀ : R ^ 6 ≤ P₀) (hP₀u : P₀ ≤ u) (T : ℝ)
-    (hT : 1 ≤ T) (hTupper : T ≤ 2 * R) :
+theorem hybridPrimeIoc_logSq (R P₀ u : ℕ) (hR : 2 ≤ R) (hP₀ : R ^ 6 ≤ P₀) (T : ℝ) (hT : 1 ≤ T)
+    (hTupper : T ≤ 2 * R) :
     (∑ q ∈ ((Finset.Ioc 1 (R ^ 2)).attach.filter fun q => q.val ≤ R),
         ∫ t in Set.Icc (-T) T,
           polyMeanSquare q.val (show 1 < q.val from (Finset.mem_Ioc.mp q.property).1)
@@ -2482,48 +2124,13 @@ theorem hybridPrimeIoc_logSq (R P₀ u : ℕ) (hR : 2 ≤ R) (hP₀ : R ^ 6 ≤ 
               ((Real.log (p : ℝ) / (p : ℝ) : ℝ) : ℂ) *
                 Complex.exp ((-(t * Real.log p) : ℝ) * Complex.I)) ∂MeasureTheory.volume) ≤
       (4096 : ℝ) / Real.log R * (Real.log 4 * Real.log u * (1 + Real.log u)) := by
-  have hRpos : 0 < R := by omega
-  have hRpow : 2 ≤ R ^ 6 := by
-    calc
-      2 ≤ R := hR
-      _ ≤ R ^ 6 := Nat.le_self_pow (by norm_num only) R
-  have hu : 2 ≤ u := le_trans hRpow (le_trans hP₀ hP₀u)
-  have hP₀pos : 0 < P₀ := lt_of_lt_of_le (Nat.pow_pos hRpos) hP₀
-  have hP₀one : 1 ≤ P₀ := by omega
-  let s := (Finset.Ioc P₀ u).filter Nat.Prime
-  let t := Finset.Ioc 1 u
-  let w : ℕ → ℝ := fun p => if Nat.Prime p then Real.log (p : ℝ) ^ 2 / p else 0
-  have hsubset : s ⊆ t := by
-    intro p hp
-    have hpI := (Finset.mem_filter.mp hp).1
-    rcases Finset.mem_Ioc.mp hpI with ⟨hpP₀, hpu⟩
-    exact Finset.mem_Ioc.mpr ⟨by omega, hpu⟩
-  have hsumS : (∑ p ∈ s, (Real.log (p : ℝ)) ^ 2 / p) = ∑ p ∈ s, w p := by
-    apply Finset.sum_congr rfl
-    intro p hp
-    have hprime := (Finset.mem_filter.mp hp).2
-    change Real.log (p : ℝ) ^ 2 / p = if Nat.Prime p then Real.log (p : ℝ) ^ 2 / p else 0
-    rw [ite_eq_left hprime]
-  have hsumSubset : (∑ p ∈ s, w p) ≤ ∑ p ∈ t, w p := by
-    apply Finset.sum_le_sum_of_subset_of_nonneg hsubset
-    intro p hp _
-    by_cases hprime : Nat.Prime p
-    · change 0 ≤ if Nat.Prime p then Real.log (p : ℝ) ^ 2 / p else 0
-      rw [ite_eq_left hprime]
-      exact div_nonneg (sq_nonneg _) (Nat.cast_nonneg _)
-    · change 0 ≤ if Nat.Prime p then Real.log (p : ℝ) ^ 2 / p else 0
-      rw [ite_eq_right hprime]
-  have henergy := primeLogSqSum_le u hu
-  have hcoefficient : 0 ≤ (4096 : ℝ) / Real.log R := by
-    apply div_nonneg (by norm_num only)
-    exact (Real.log_pos (by exact_mod_cast (show 1 < R by omega))).le
-  have hhybrid := hybridPrimeIoc_Rsq R P₀ u hR hP₀ T hT hTupper
-  calc
-    _ ≤ (4096 : ℝ) / Real.log R * ∑ p ∈ s, (Real.log (p : ℝ)) ^ 2 / p := hhybrid
-    _ ≤ (4096 : ℝ) / Real.log R * ∑ p ∈ t, w p := by
-      rw [hsumS]
-      exact mul_le_mul_of_nonneg_left hsumSubset hcoefficient
-    _ ≤ (4096 : ℝ) / Real.log R * (Real.log 4 * Real.log u * (1 + Real.log u)) :=
-      mul_le_mul_of_nonneg_left henergy hcoefficient
+  have hP : 1 ≤ P₀ := (Nat.one_le_pow 6 R (Nat.le_of_succ_le hR)).trans hP₀
+  refine (hybridPrimeIoc_Rsq R P₀ u hR hP₀ T hT hTupper).trans ?_
+  apply mul_le_mul_of_nonneg_left _ (div_nonneg (by norm_num only) (Real.log_natCast_nonneg R))
+  refine le_trans ?_ (PrimeSums.primeLogSqSum_le u)
+  exact
+    Finset.sum_le_sum_of_subset_of_nonneg
+      (Finset.filter_subset_filter Nat.Prime (Finset.Ioc_subset_Ioc_left hP))
+      (fun p _ _ => div_nonneg (sq_nonneg _) (Nat.cast_nonneg p))
 
 end PseudoPrime.AnalyticNumberTheory.LogFreeDensity

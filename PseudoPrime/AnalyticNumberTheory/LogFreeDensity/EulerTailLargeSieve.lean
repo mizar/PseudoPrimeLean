@@ -117,8 +117,8 @@ Role: connects the zero-window large-value events to the hybrid mean-square esti
 theorem poly_grid_hybrid (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (hTupper : T ≤ 2 * R) (r : ℕ)
     (s : Finset ℕ) (hprime : ∀ p ∈ s, Nat.Prime p) (hlower : ∀ p ∈ s, R ^ 6 ≤ p) (X : ℕ)
     (hupper : ∀ p ∈ s, p ≤ X) (a h : ℝ) (n : ℕ) (hh : 0 < h) (ha : -T ≤ a)
-    (hb : a + (n : ℝ) * h ≤ T) (η c₁ : ℝ) (K : ℕ) (hη : 0 < η) (hc₁ : 0 ≤ c₁) (hhη : h ≤ η / 8)
-    (hX : 1 ≤ X) (hlogX : η * Real.log X ≤ c₁ * K) (N : ℕ) (hN : 1 ≤ N) (hηsmall : 2 * η ≤ 1)
+    (hb : a + (n : ℝ) * h ≤ T) (η c₁ : ℝ) (K : ℕ) (hη : 0 < η) (hhη : h ≤ η / 8)
+    (hlogX : η * Real.log X ≤ c₁ * K) (N : ℕ) (hN : 1 ≤ N) (hηsmall : 2 * η ≤ 1)
     (hmoment : ((2 * r + 1 : ℕ) : ℝ) ≤ (1 + 2 * η) * Real.log N) (habove : ∀ p ∈ s, N < p) (B : ℝ)
     (hB : 0 ≤ B) :
     B ^ 2 * (h / 2) *
@@ -200,11 +200,11 @@ theorem poly_grid_hybrid (R : ℕ) (hR : 2 ≤ R) (T : ℝ) (hT : 1 ≤ T) (hTup
         simpa only [A, mul_comm] using hpoint
       _ = A ^ 2 * E := by simp only [E, Finset.mul_sum]
   have hgrid :=
-    primeGrid_scaledOrder R hR T hT hTupper r s hprime hlower X hupper a h n hh ha hb η c₁ K hη hc₁
-      hhη hX hlogX N hN hηsmall hmoment habove
+    primeGrid_scaledOrder R hR T hT hTupper r s hprime hlower X hupper a h n hh ha hb η c₁ K hη hhη
+      hlogX N hN hηsmall hmoment habove
   calc
     B ^ 2 * (h / 2) * C = (h / 2) * (B ^ 2 * C) := by ring
-    _ ≤ (h / 2) * (A ^ 2 * E) := mul_le_mul_of_nonneg_left hcount (by positivity)
+    _ ≤ (h / 2) * (A ^ 2 * E) := mul_le_mul_of_nonneg_left hcount (div_nonneg hh.le zero_le_two)
     _ = A ^ 2 * (h / 2) * E := by ring
     _ ≤ _ := by simpa only [A, E, qset] using hgrid
 
@@ -397,7 +397,7 @@ theorem highPrime_cutoff (η D : ℝ) (Krequested Kmax nmax R : ℕ) (hη : 0 < 
   refine ⟨cutoff, hcutoff, hpos, hlog, ?_⟩
   intro n hn K hKreq hKmax hKorder q hq χ s hs hdet
   exact
-    highPrime_orderSignal χ η D Krequested R n K cutoff hη hηsmall hD hR hKreq hKorder hcutoff
+    highPrime_orderSignal χ η D Krequested R n K cutoff hη hηsmall hD hKreq hKorder hcutoff
       hDrequested hRscale hRorder hηratio hm hs (hsignal n hn K hKmax χ hs hdet)
 
 /-- Under the shared detector and scale budgets, obtain one high-prime support
@@ -950,142 +950,16 @@ theorem highPrime_logCutoff {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
   obtain ⟨K, n, cutoff, hKrequested', hK, hn, hKorder, hncap, hcutoffGe, hcutoff, hlog, hfinite⟩ :=
     nearOne_eulerCutoff hq hχ hp hinv hη hηsmall Krequested (R ^ 6) hKrequested hcutmin hcre hcim
       hρre hzero hc hzeroScale
-  have hnorder : Krequested - 1 ≤ n := Nat.sub_le_iff_le_add.mpr (hKrequested'.trans hKorder)
-  have hmargin := detector_order_margin Krequested n K D hD hDrequested hnorder hKorder
-  have hceil : Nat.ceil (Real.log primePowerEulerBound) ≤ n + 1 := by
-    calc
-      _ ≤ Krequested := hm
-      _ ≤ K := hKrequested'
-      _ ≤ n + 1 := hKorder
-  let c₀ : ℝ := Real.exp (-(D + 6))
-  have hc₀ : 0 ≤ c₀ := by
-    dsimp only [c₀]; exact (Real.exp_pos _).le
-  have hnreal : ((Krequested - 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast hnorder
-  have hRscale' : η * Real.log (R : ℝ) * 6 ≤ c₀ * (n : ℝ) := by
-    calc
-      η * Real.log (R : ℝ) * 6 ≤ 3 * 6 := mul_le_mul_of_nonneg_right hRscale (by norm_num only)
-      _ = 18 := by norm_num only
-      _ ≤ c₀ * ((Krequested - 1 : ℕ) : ℝ) := by simpa only [c₀] using hRorder
-      _ ≤ c₀ * (n : ℝ) := mul_le_mul_of_nonneg_left hnreal hc₀
-  have hscale : η * Real.log ((R ^ 6 : ℕ) : ℝ) ≤ c₀ * (n : ℝ) := by
-    rw [Nat.cast_pow, Real.log_pow]
-    calc
-      η * (6 * Real.log (R : ℝ)) = 6 * (η * Real.log (R : ℝ)) := by ring
-      _ ≤ 6 * 3 := mul_le_mul_of_nonneg_left hRscale (by norm_num only)
-      _ = 18 := by norm_num only
-      _ ≤ c₀ * (n : ℝ) := by
-        calc
-          18 ≤ c₀ * ((Krequested - 1 : ℕ) : ℝ) := by simpa only [c₀] using hRorder
-          _ ≤ c₀ * (n : ℝ) := mul_le_mul_of_nonneg_left hnreal hc₀
-  have hη1 : η ≤ 1 := le_trans hηsmall (by norm_num only)
-  have hcexp : c₀ * Real.exp 1 ≤ Real.exp (-(D + 5)) := by
-    dsimp only [c₀]
-    have hexp : Real.exp (-(D + 6)) * Real.exp 1 = Real.exp (-(D + 5)) := by
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    exact le_of_eq hexp
-  have hfinite' := hfinite
-  rw [← hDdet] at hfinite'
+  have hη1 := hηsmall.trans (by norm_num only : (1 : ℝ) / 1288 ≤ 1)
+  rw [← hDdet] at hfinite
   have hprime :=
-    highPrime_ge_detector χ (R ^ 6) cutoff n K
-      (by
-        calc
-          2 ≤ R := hR
-          _ ≤ R ^ 6 := Nat.le_self_pow (by decide) R)
-      hcutoffGe hη hη1 hD hc₀ hKorder hmargin hscale hcexp hηratio hceil c hcre hfinite'
+    highPrime_orderSignal χ η D Krequested R n K cutoff hη hη1 hD hKrequested' hKorder hcutoffGe
+      hDrequested hRscale hRorder hηratio hm hcre hfinite
   rw [← hDdet] at hlog
   have hlogUniform :=
     cutoff_log_order_le η D K n R cutoff localMultiplicityCap ((by norm_num only : 1 ≤ 2).trans hK)
       ((Nat.le_succ n).trans hncap) hη1 hRscale hlog
   exact ⟨K, n, cutoff, hKrequested', hKorder, hncap, hcutoffGe, hlogUniform, hprime⟩
-
-/--
-Inputs: a primitive nonprincipal character, a nearby completed-function zero, a requested
-detector order, and explicit order and scale budgets for the cutoff `R^6`.
-Claim: the finite differentiated Euler detector yields a positive prime sum supported above
-`R^6`, with at least one eighth of the exponential detector signal.
-Proof: choose the Euler cutoff above `R^6`, derive the detector-order margin and logarithmic
-scale, then remove the low primes and prime powers using the established remainder bounds.
-Role: connects near-one zero detection to a positive prime polynomial at the scale needed by
-the pre-sifted hybrid estimate.
--/
-theorem highPrime_signal {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hq : 2 ≤ q) (hχ : χ ≠ 1)
-    (hp : χ.IsPrimitive) (hinv : χ⁻¹ ≠ 1) {η D : ℝ} (hDdet : D = eulerDetectorExponent) (hη : 0 < η)
-    (hηsmall : η ≤ 1 / 1288) (hD : 0 ≤ D) (Krequested R : ℕ) (hKrequested : 2 ≤ Krequested)
-    (hR : 2 ≤ R) (hDrequested : D + 5 ≤ 5 * ((Krequested - 1 : ℕ) : ℝ))
-    (hRscale : η * Real.log (R : ℝ) ≤ 3)
-    (hRorder : 18 ≤ Real.exp (-(D + 6)) * ((Krequested - 1 : ℕ) : ℝ))
-    (hηratio : 4 * η ≤ Real.exp (-(D + 5)))
-    (hm : Nat.ceil (Real.log primePowerEulerBound) ≤ Krequested) {c ρ : ℂ} (hcre : c.re = 1 + η)
-    (hcim : c.im = ρ.im) (hρre : |ρ.re - 1| ≤ η)
-    (hzero : DirichletCharacter.completedLFunction χ ρ = 0)
-    (hc : DirichletCharacter.completedLFunction χ c ≠ 0)
-    (hzeroScale : η * Real.log ((q : ℝ) * (|ρ.im| + 3)) ≤ 3) :
-    ∃ K n cutoff : ℕ,
-      Krequested ≤ K ∧
-        K ≤ n + 1 ∧
-        R ^ 6 ≤ cutoff ∧
-        Real.exp (-(D * (K : ℝ))) / 8 ≤
-          (η ^ (n + 1) / (n.factorial : ℝ)) *
-            ‖∑ p ∈ ((Finset.range (cutoff + 1)).filter Nat.Prime).filter (fun p => ¬p ≤ R ^ 6),
-                LSeries.term
-                  (LSeries.logMul^[n]
-                    (fun j : ℕ ↦ χ (j : ZMod q) * (ArithmeticFunction.vonMangoldt j : ℂ)))
-                  c p‖ := by
-  have hcutmin : 1 ≤ R ^ 6 := by exact Nat.one_le_pow 6 R (by omega)
-  obtain
-    ⟨massA, massB, hmassA, hmassB, Kmin, C, K, m, n, cutoff, hKrequested', hKupper, hKfixed, hKmin,
-      hCeq, hK, hn, hnm, hmK, hmCap, hcutoffGe, hcutoff, hExplicit, hfinite⟩ :=
-    nearOne_euler_min hq hχ hp hinv hη hηsmall Krequested hKrequested (R ^ 6) hcutmin hcre hcim hρre
-      hzero hc hzeroScale
-  have hnorder : Krequested - 1 ≤ n := by omega
-  have hKorder : K ≤ n + 1 := by omega
-  have hmargin := detector_order_margin Krequested n K D hD hDrequested hnorder hKorder
-  have hceil : Nat.ceil (Real.log primePowerEulerBound) ≤ n + 1 := by
-    calc
-      _ ≤ Krequested := hm
-      _ ≤ K := hKrequested'
-      _ ≤ m := hmK
-      _ = n + 1 := hnm.symm
-  let c₀ : ℝ := Real.exp (-(D + 6))
-  have hc₀ : 0 ≤ c₀ := by
-    dsimp only [c₀]; positivity
-  have hnreal : ((Krequested - 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast hnorder
-  have hRscale' : η * Real.log (R : ℝ) * 6 ≤ c₀ * (n : ℝ) := by
-    calc
-      η * Real.log (R : ℝ) * 6 ≤ 3 * 6 := mul_le_mul_of_nonneg_right hRscale (by norm_num)
-      _ = 18 := by norm_num
-      _ ≤ c₀ * ((Krequested - 1 : ℕ) : ℝ) := by simpa only [c₀] using hRorder
-      _ ≤ c₀ * (n : ℝ) := mul_le_mul_of_nonneg_left hnreal hc₀
-  have hscale : η * Real.log ((R ^ 6 : ℕ) : ℝ) ≤ c₀ * (n : ℝ) := by
-    rw [Nat.cast_pow, Real.log_pow]
-    calc
-      η * (6 * Real.log (R : ℝ)) = 6 * (η * Real.log (R : ℝ)) := by ring
-      _ ≤ 6 * 3 := mul_le_mul_of_nonneg_left hRscale (by norm_num)
-      _ = 18 := by norm_num
-      _ ≤ c₀ * (n : ℝ) := by
-        calc
-          18 ≤ c₀ * ((Krequested - 1 : ℕ) : ℝ) := by simpa only [c₀] using hRorder
-          _ ≤ c₀ * (n : ℝ) := mul_le_mul_of_nonneg_left hnreal hc₀
-  have hη1 : η ≤ 1 := le_trans hηsmall (by norm_num)
-  have hcexp : c₀ * Real.exp 1 ≤ Real.exp (-(D + 5)) := by
-    dsimp only [c₀]
-    have hexp : Real.exp (-(D + 6)) * Real.exp 1 = Real.exp (-(D + 5)) := by
-      rw [← Real.exp_add]
-      congr 1
-      ring_nf
-    exact le_of_eq hexp
-  have hfinite' := hfinite
-  rw [← hDdet] at hfinite'
-  have hprime :=
-    highPrime_ge_detector χ (R ^ 6) cutoff n K
-      (by
-        calc
-          2 ≤ R := hR
-          _ ≤ R ^ 6 := Nat.le_self_pow (by decide) R)
-      hcutoffGe hη hη1 hD hc₀ hKorder hmargin hscale hcexp hηratio hceil c hcre hfinite'
-  exact ⟨K, n, cutoff, hKrequested', hKorder, hcutoffGe, hprime⟩
 
 /--
 Inputs: a dyadic interval `[N, 2N)`, a derivative order, and an exponent `σ ≥ 0`.

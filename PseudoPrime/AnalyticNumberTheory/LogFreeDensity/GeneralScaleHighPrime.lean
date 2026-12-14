@@ -69,8 +69,7 @@ theorem exists_highCutoff (η D : ℝ) (Krequested Kmax nmax R : ℕ) (hη : 0 <
     norm_num only [Nat.cast_ofNat]
     nlinarith only [hRbudget, hnreal, Real.exp_pos (-(D + 6))]
   exact
-    highPrime_ge_detector χ (R ^ 6) cutoff n K (hR.trans (Nat.le_self_pow (by decide) R)) hcutoff hη
-      hηsmall hD (Real.exp_pos _).le hKorder
+    highPrime_ge_detector χ (R ^ 6) cutoff n K hcutoff hη hηsmall hD (Real.exp_pos _).le hKorder
       (detector_order_margin Krequested n K D hD hDrequested hnmin hKorder) hscale
       (lowPrime_exp_budget D) hηratio (hm.trans (hKreq.trans hKorder)) s hs
       (hsignal n hn K hKmax χ hs hdet)

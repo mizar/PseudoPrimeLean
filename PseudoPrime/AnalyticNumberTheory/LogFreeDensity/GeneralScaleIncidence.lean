@@ -384,7 +384,7 @@ the scaled conductor logarithm is at least one. Apply the normalized hybrid boun
 discard its decaying tail, and absorb the mesh density using the physical gain.
 This leaves only order-dependent energy, variation, and exponential signal factors. -/
 theorem highScale_count_le (N η D c₁ L : ℝ) (Kmax nmax R cutoff T M W : ℕ) (hR : 2 ≤ R) (hT : T ≤ R)
-    (hM : 0 < M) (hη : 0 < η) (hηsmall : 2 * η ≤ 1) (hc₁ : 0 ≤ c₁) (hL : 0 ≤ L)
+    (hM : 0 < M) (hη : 0 < η) (hηsmall : 2 * η ≤ 1) (hL : 0 ≤ L)
     (hwidth : ((W : ℝ) + 1) / M ≤ η / 8) (hscale : 1 ≤ η * Real.log (R : ℝ))
     (hgain : η * Real.exp (-(D * (Kmax : ℝ))) / (16 * primeLogVariation nmax) ≤ (2 * W + 1 : ℝ) / M)
     (hlogX : η * Real.log ((cutoff : ℝ) + 1) ≤ c₁ * Kmax)
@@ -403,7 +403,7 @@ theorem highScale_count_le (N η D c₁ L : ℝ) (Kmax nmax R cutoff T M W : ℕ
         (add_nonneg zero_le_one (div_nonneg (sq_nonneg _) (by norm_num only))))
       (orderBudget_nonneg nmax)
   have hhybrid :=
-    highEnergy_hybrid_le R cutoff nmax T M W hR hT η c₁ Kmax hM hη hηsmall hc₁ hwidth hlogX hlarge
+    highEnergy_hybrid_le R cutoff nmax T M W hR hT η c₁ Kmax hM hη hηsmall hwidth hlogX hlarge
   have hfactor : 0 ≤ (4096 : ℝ) / Real.log R * (1 + (c₁ * Kmax / 8) ^ 2 / 2) :=
     mul_nonneg (div_nonneg (by norm_num only) hlog.le)
       (add_nonneg zero_le_one (div_nonneg (sq_nonneg _) (by norm_num only)))
