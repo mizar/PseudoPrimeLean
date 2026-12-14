@@ -5757,7 +5757,7 @@ theorem logFourier_slope_separation (t v : ℝ) {a b : ℝ} (ha : a ∈ Set.Icc 
       _ = _ := by simp only [inv_mul_cancel₀ ha₀.ne', inv_mul_cancel₀ hb₀.ne', mul_one]
   rw [he, abs_div, abs_mul, abs_of_pos (mul_pos ha₀ hb₀)]
   apply div_le_div_of_nonneg_left (mul_nonneg (abs_nonneg _) (abs_nonneg _)) (mul_pos ha₀ hb₀)
-  exact (mul_le_mul ha.2 hb.2 hb₀.le (by positivity)).trans_eq (by ring)
+  exact (mul_le_mul ha.2 hb.2 hb₀.le zero_le_two).trans_eq (by ring)
 
 /-- Any two points where the slope has magnitude at most ε lie within
 distance 8ε/|t|. This is the width bound for the near-stationary part. -/
@@ -5855,12 +5855,33 @@ theorem hasDerivAt_inv_logFourierSlope {t v x : ℝ} (hx : 0 < x)
       (by filter_upwards [lt_mem_nhds hx] with y hy using (hasDerivAt_logFourierPhase t v hy).deriv)
   exact h.inv hn
 
-/-- The integral of the reciprocal-slope derivative in absolute value is
-bounded by twice the reciprocal of the lower bound on the slope magnitude. -/
+/-- A continuous nonzero function on the interval between two points has
+the same sign at both endpoints. Its endpoint magnitudes plus its signed
+increment are therefore bounded by twice the uniform bound. -/
+private theorem endpoint_increment_le {f : ℝ → ℝ} {a b M : ℝ} (hc : ContinuousOn f (Set.uIcc a b))
+    (hn : ∀ x ∈ Set.uIcc a b, f x ≠ 0) (ha : |f a| ≤ M) (hb : |f b| ≤ M) :
+    |f a| + |f b| + (f b - f a) ≤ 2 * M := by
+  have hzero : (0 : ℝ) ∉ Set.uIcc (f a) (f b) := by
+    intro hz
+    obtain ⟨x, hx, he⟩ := intermediate_value_uIcc hc hz
+    exact hn x hx he
+  rcases le_total 0 (f a) with h | h
+  · have h' := le_of_not_ge fun h' ↦ hzero (Set.mem_uIcc.mpr (Or.inr ⟨h', h⟩))
+    rw [abs_of_nonneg h, abs_of_nonneg h']
+    linarith only [le_abs_self (f b), hb]
+  · have h' := le_of_not_ge fun h' ↦ hzero (Set.mem_uIcc.mpr (Or.inl ⟨h, h'⟩))
+    rw [abs_of_nonpos h, abs_of_nonpos h']
+    linarith only [neg_abs_le (f a), ha]
+
+/-- On a positive interval with slope magnitude at least ε, the two
+reciprocal endpoint magnitudes and the integral of the absolute derivative
+together cost at most 2/ε. The signed reciprocal never crosses zero. -/
 theorem logFourier_inv_slope_integral_le {t v a b ε : ℝ} (hε : 0 < ε)
     (hx : ∀ x ∈ Set.uIcc a b, 0 < x)
     (hs : ∀ x ∈ Set.uIcc a b, ε ≤ |deriv (logFourierPhase t v) x|) :
-    (∫ x in a..b, |t| / x ^ 2 / deriv (logFourierPhase t v) x ^ 2) ≤ 2 / ε := by
+    1 / |deriv (logFourierPhase t v) a| + 1 / |deriv (logFourierPhase t v) b| +
+        (∫ x in a..b, |t| / x ^ 2 / deriv (logFourierPhase t v) x ^ 2) ≤
+      2 / ε := by
   let s := if 0 ≤ t then (-1 : ℝ) else 1
   let g (x : ℝ) := (deriv (logFourierPhase t v) x)⁻¹
   let H (x : ℝ) := |t| / x ^ 2 / deriv (logFourierPhase t v) x ^ 2
@@ -5882,21 +5903,24 @@ theorem logFourier_inv_slope_integral_le {t v a b ε : ℝ} (hε : 0 < ε)
     exact
       ((continuousAt_const.div (continuousAt_id.pow 2) (pow_ne_zero _ (hx x h).ne')).div
           (hsl.continuousAt.pow 2) (pow_ne_zero _ (hn x h))).continuousWithinAt
-  change (∫ x in a..b, H x) ≤ _
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt he hc.intervalIntegrable]
-  have hg (x : ℝ) (h : x ∈ Set.uIcc a b) : |s * g x| ≤ 1 / ε := by
-    have hsign : |s| = 1 := by
-      dsimp only [s]
-      split
-      · rw [abs_neg, abs_one]
-      · exact abs_one
-    simp only [abs_mul, hsign, one_mul, g, abs_inv]
-    rw [← one_div]
+  have hsign : |s| = 1 := by
+    dsimp only [s]
+    split
+    · rw [abs_neg, abs_one]
+    · exact abs_one
+  have hg (x : ℝ) : |s * g x| = 1 / |deriv (logFourierPhase t v) x| := by
+    rw [abs_mul, hsign, one_mul, one_div, abs_inv]
+  have hb (x : ℝ) (h : x ∈ Set.uIcc a b) : |s * g x| ≤ 1 / ε := by
+    rw [hg]
     exact div_le_div_of_nonneg_left zero_le_one hε (hs x h)
-  have ha := hg a Set.left_mem_uIcc
-  have hb := hg b Set.right_mem_uIcc
-  rw [show (2 : ℝ) = 1 + 1 by ring, add_div]
-  linarith only [le_abs_self (s * g b), neg_abs_le (s * g a), ha, hb]
+  have hs : s ≠ 0 := abs_pos.mp (hsign.symm ▸ zero_lt_one)
+  have hne (x : ℝ) (h : x ∈ Set.uIcc a b) : s * g x ≠ 0 := mul_ne_zero hs (inv_ne_zero (hn x h))
+  rw [← hg, ← hg, intervalIntegral.integral_eq_sub_of_hasDerivAt he hc.intervalIntegrable]
+  exact
+    (endpoint_increment_le (f := fun x ↦ s * g x)
+          (fun x h ↦ (he x h).continuousAt.continuousWithinAt) hne (hb a Set.left_mem_uIcc)
+          (hb b Set.right_mem_uIcc)).trans_eq
+      (by ring)
 
 /-- The derivative of the integration-by-parts amplitude consists of a weight
 derivative term and a reciprocal-slope derivative term. -/
@@ -5921,7 +5945,7 @@ theorem logFourier_far_bound {t v a b ε C D : ℝ} (hab : a ≤ b) (hε : 0 < �
     (hw' : ContinuousOn w' (Set.Icc a b)) (hC : 0 ≤ C) (hamp : ∀ x ∈ Set.Icc a b, ‖w x‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc a b, ‖w' x‖ ≤ D) :
     ‖∫ x in a..b, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
-      (4 * C + D * (b - a)) / ε := by
+      (2 * C + D * (b - a)) / ε := by
   rw [← Set.uIcc_of_le hab] at hx hs hw hw' hamp hder
   let p := deriv (logFourierPhase t v)
   let H (x : ℝ) := |t| / x ^ 2 / p x ^ 2
@@ -5960,8 +5984,10 @@ theorem logFourier_far_bound {t v a b ε C D : ℝ} (hab : a ≤ b) (hε : 0 < �
           (div_le_div_of_nonneg_left ((norm_nonneg _).trans (hder x h)) hε (hs x h))
     · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_div, abs_neg, abs_div,
         abs_of_nonneg (sq_nonneg (p x)), abs_of_nonneg (sq_nonneg x)]
-      exact mul_le_mul_of_nonneg_right (hamp x h) (by positivity)
-  have hI : (∫ x in a..b, ‖z' x‖) ≤ D / ε * (b - a) + C * (2 / ε) := by
+      exact
+        mul_le_mul_of_nonneg_right (hamp x h)
+          (div_nonneg (div_nonneg (abs_nonneg t) (sq_nonneg x)) (sq_nonneg _))
+  have hI : (∫ x in a..b, ‖z' x‖) ≤ D / ε * (b - a) + C * (∫ x in a..b, H x) := by
     have h :=
       intervalIntegral.integral_mono_on (μ := MeasureTheory.volume) hab hz.norm.intervalIntegrable
         (continuousOn_const.add (hH.const_mul C)).intervalIntegrable
@@ -5969,55 +5995,54 @@ theorem logFourier_far_bound {t v a b ε C D : ℝ} (hab : a ≤ b) (hε : 0 < �
     simp only [Pi.add_apply] at h
     rw [intervalIntegral.integral_add intervalIntegrable_const (hH.const_mul C).intervalIntegrable,
       intervalIntegral.integral_const, smul_eq_mul, intervalIntegral.integral_const_mul] at h
-    exact
-      h.trans
-        (add_le_add (le_of_eq (mul_comm _ _))
-          (mul_le_mul_of_nonneg_left (logFourier_inv_slope_integral_le hε hx hs) hC))
-  have hend (x : ℝ) (h : x ∈ Set.uIcc a b) : ‖w x‖ / |p x| ≤ C / ε :=
-    (div_le_div_of_nonneg_right (hamp x h) (abs_nonneg _)).trans
-      (div_le_div_of_nonneg_left hC hε (hs x h))
+    exact h.trans_eq (by rw [mul_comm (b - a)])
+  have hend (x : ℝ) (h : x ∈ Set.uIcc a b) : ‖w x‖ / |p x| ≤ C / |p x| :=
+    div_le_div_of_nonneg_right (hamp x h) (abs_nonneg _)
   refine
     (logFourier_far_integral_le hab hx hn w z'
           (fun x h ↦ hasDerivAt_logFourierAmplitude (hx x h) (hn x h) (hw x h))
           (hz.mul he).intervalIntegrable (hc.mul he).intervalIntegrable).trans
       ?_
+  have hcost : 1 / |p a| + 1 / |p b| + (∫ x in a..b, H x) ≤ 2 / ε :=
+    logFourier_inv_slope_integral_le hε hx hs
+  refine
+    (add_le_add (add_le_add (hend b Set.right_mem_uIcc) (hend a Set.left_mem_uIcc)) hI).trans ?_
   calc
-    _ ≤ C / ε + C / ε + (D / ε * (b - a) + C * (2 / ε)) :=
-      add_le_add (add_le_add (hend b Set.right_mem_uIcc) (hend a Set.left_mem_uIcc)) hI
+    _ = D / ε * (b - a) + C * (1 / |p a| + 1 / |p b| + (∫ x in a..b, H x)) := by ring
+    _ ≤ D / ε * (b - a) + C * (2 / ε) := add_le_add le_rfl (mul_le_mul_of_nonneg_left hcost hC)
     _ = _ := by ring
 
 /-- A nonempty sublevel set on a compact interval supplies the two cut points
 for splitting an integral into a central piece and two outer pieces. -/
-private theorem sublevel_outer_intervals {f : ℝ → ℝ} {ε : ℝ} (hf : ContinuousOn f (Set.Icc 1 2))
-    (h : (Set.Icc (1 : ℝ) 2 ∩ f ⁻¹' Set.Iic ε).Nonempty) :
+private theorem sublevel_outer_intervals {f : ℝ → ℝ} {a b ε : ℝ} (hf : ContinuousOn f (Set.Icc a b))
+    (h : (Set.Icc a b ∩ f ⁻¹' Set.Iic ε).Nonempty) :
     ∃ c d,
-      c ∈ Set.Icc (1 : ℝ) 2 ∧
-        d ∈ Set.Icc (1 : ℝ) 2 ∧
+      c ∈ Set.Icc a b ∧
+        d ∈ Set.Icc a b ∧
         c ≤ d ∧
         f c ≤ ε ∧
-        f d ≤ ε ∧ (1 < c → ∀ x ∈ Set.Icc 1 c, ε ≤ f x) ∧ (d < 2 → ∀ x ∈ Set.Icc d 2, ε ≤ f x) := by
-  let S := Set.Icc (1 : ℝ) 2 ∩ f ⁻¹' Set.Iic ε
+        f d ≤ ε ∧ (a < c → ∀ x ∈ Set.Icc a c, ε ≤ f x) ∧ (d < b → ∀ x ∈ Set.Icc d b, ε ≤ f x) := by
+  let S := Set.Icc a b ∩ f ⁻¹' Set.Iic ε
   have hc : IsCompact S :=
     isCompact_Icc.of_isClosed_subset (hf.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic)
       Set.inter_subset_left
   have hmin := hc.sInf_mem h
   have hmax := hc.sSup_mem h
+  have hab := hmin.1.1.trans hmin.1.2
   refine ⟨sInf S, sSup S, hmin.1, hmax.1, le_csSup hc.bddAbove hmin, hmin.2, hmax.2, ?_, ?_⟩
   · intro hl x hx
     by_contra! hbad
-    have ha : ε < f 1 :=
-      lt_of_not_ge fun h₁ ↦ (not_le_of_gt hl) (csInf_le hc.bddBelow ⟨⟨le_rfl, by norm_num⟩, h₁⟩)
-    have hsub : Set.Icc 1 x ⊆ Set.Icc (1 : ℝ) 2 := fun y hy ↦
-      ⟨hy.1, hy.2.trans (hx.2.trans hmin.1.2)⟩
+    have ha : ε < f a :=
+      lt_of_not_ge fun h₁ ↦ (not_le_of_gt hl) (csInf_le hc.bddBelow ⟨⟨le_rfl, hab⟩, h₁⟩)
+    have hsub : Set.Icc a x ⊆ Set.Icc a b := fun y hy ↦ ⟨hy.1, hy.2.trans (hx.2.trans hmin.1.2)⟩
     obtain ⟨y, hy, hey⟩ := intermediate_value_Icc' hx.1 (hf.mono hsub) ⟨hbad.le, ha.le⟩
     have hylt := lt_of_le_of_ne hy.2 (fun he ↦ (ne_of_lt hbad) (he ▸ hey))
     exact (not_lt_of_ge (csInf_le hc.bddBelow ⟨hsub hy, hey.le⟩)) (hylt.trans_le hx.2)
   · intro hr x hx
     by_contra! hbad
-    have hb : ε < f 2 :=
-      lt_of_not_ge fun h₂ ↦ (not_le_of_gt hr) (le_csSup hc.bddAbove ⟨⟨by norm_num, le_rfl⟩, h₂⟩)
-    have hsub : Set.Icc x 2 ⊆ Set.Icc (1 : ℝ) 2 := fun y hy ↦
-      ⟨hmax.1.1.trans (hx.1.trans hy.1), hy.2⟩
+    have hb : ε < f b :=
+      lt_of_not_ge fun h₂ ↦ (not_le_of_gt hr) (le_csSup hc.bddAbove ⟨⟨hab, le_rfl⟩, h₂⟩)
+    have hsub : Set.Icc x b ⊆ Set.Icc a b := fun y hy ↦ ⟨hmax.1.1.trans (hx.1.trans hy.1), hy.2⟩
     obtain ⟨y, hy, hey⟩ := intermediate_value_Icc hx.2 (hf.mono hsub) ⟨hbad.le, hb.le⟩
     have hylt := lt_of_le_of_ne hy.1 (fun he ↦ (ne_of_lt hbad) (he.symm ▸ hey))
     exact (not_lt_of_ge (le_csSup hc.bddAbove ⟨hsub hy, hey.le⟩)) (hx.1.trans_lt hylt)
@@ -6029,7 +6054,7 @@ theorem logFourier_integral_split_bound {t v ε C D : ℝ} (ht : t ≠ 0) (hε :
     (hC : 0 ≤ C) (hD : 0 ≤ D) (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
-      2 * ((4 * C + D) / ε) + C * (8 * ε / |t|) := by
+      (4 * C + D) / ε + C * (8 * ε / |t|) := by
   let f (x : ℝ) := |deriv (logFourierPhase t v) x|
   let g (x : ℝ) := w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)
   have hp (x : ℝ) (hx : x ∈ Set.Icc (1 : ℝ) 2) : 0 < x := zero_lt_one.trans_le hx.1
@@ -6044,20 +6069,18 @@ theorem logFourier_integral_split_bound {t v ε C D : ℝ} (ht : t ≠ 0) (hε :
   have hg : ContinuousOn g (Set.Icc 1 2) := fun x hx ↦
     ((hw x hx).mul (hasDerivAt_logFourierExp t v (hp x hx))).continuousAt.continuousWithinAt
   have hfar {a b : ℝ} (ha : 1 ≤ a) (hb : b ≤ 2) (hab : a ≤ b)
-    (hs : a < b → ∀ x ∈ Set.Icc a b, ε ≤ f x) : ‖∫ x in a..b, g x‖ ≤ (4 * C + D) / ε := by
+    (hs : a < b → ∀ x ∈ Set.Icc a b, ε ≤ f x) : ‖∫ x in a..b, g x‖ ≤ (2 * C + D * (b - a)) / ε := by
     obtain he | hl := hab.eq_or_lt
     · subst b
       rw [intervalIntegral.integral_same, norm_zero]
-      positivity
+      exact
+        div_nonneg (add_nonneg (mul_nonneg zero_le_two hC) (mul_nonneg hD (sub_nonneg.mpr le_rfl)))
+          hε.le
     · have hsub : Set.Icc a b ⊆ Set.Icc (1 : ℝ) 2 := fun x hx ↦ ⟨ha.trans hx.1, hx.2.trans hb⟩
-      refine
-        (logFourier_far_bound hab hε (fun x hx ↦ hp x (hsub hx)) (hs hl) w w'
-              (fun x hx ↦ hw x (hsub hx)) (hw'.mono hsub) hC (fun x hx ↦ hamp x (hsub hx))
-              (fun x hx ↦ hder x (hsub hx))).trans
-          ?_
-      apply div_le_div_of_nonneg_right _ hε.le
-      have hd := mul_le_mul_of_nonneg_left (show b - a ≤ 1 by linarith only [ha, hb]) hD
-      linarith only [hd]
+      exact
+        logFourier_far_bound hab hε (fun x hx ↦ hp x (hsub hx)) (hs hl) w w'
+          (fun x hx ↦ hw x (hsub hx)) (hw'.mono hsub) hC (fun x hx ↦ hamp x (hsub hx))
+          (fun x hx ↦ hder x (hsub hx))
   by_cases hs : (Set.Icc (1 : ℝ) 2 ∩ f ⁻¹' Set.Iic ε).Nonempty
   · obtain ⟨c, d, hc, hd, hcd, hfc, hfd, hleft, hright⟩ := sublevel_outer_intervals hf hs
     have hi {a b : ℝ} (ha : 1 ≤ a) (hb : b ≤ 2) (hab : a ≤ b) :
@@ -6080,11 +6103,15 @@ theorem logFourier_integral_split_bound {t v ε C D : ℝ} (ht : t ≠ 0) (hε :
       (norm_add_le _ _).trans
         (add_le_add ((norm_add_le _ _).trans (add_le_add (hfar le_rfl hc.2 hc.1 hleft) hmid))
           (hfar hd.1 le_rfl hd.2 hright))
-    exact he.trans_eq (by ring)
-  · apply (hfar le_rfl le_rfl (by norm_num) (fun _ x hx ↦ ?_)).trans
-    · have h₀ : 0 ≤ (4 * C + D) / ε := by positivity
-      have h₁ : 0 ≤ C * (8 * ε / |t|) := by positivity
-      linarith only [h₀, h₁]
+    apply he.trans
+    have hlen : 2 * C + D * (c - 1) + (2 * C + D * (2 - d)) ≤ 4 * C + D := by
+      linarith only [mul_le_mul_of_nonneg_left hcd hD]
+    rw [add_right_comm, ← add_div]
+    exact add_le_add (div_le_div_of_nonneg_right hlen hε.le) le_rfl
+  · apply (hfar le_rfl le_rfl one_le_two (fun _ x hx ↦ ?_)).trans
+    · apply le_add_of_le_of_nonneg
+      · exact div_le_div_of_nonneg_right (by linarith only [hC]) hε.le
+      · exact mul_nonneg hC (div_nonneg (mul_nonneg (by norm_num only) hε.le) (abs_nonneg _))
     · exact le_of_not_ge (fun h ↦ hs ⟨x, hx, h⟩)
 
 /-- Choosing the slope threshold as the square root of the absolute height
@@ -6094,7 +6121,7 @@ theorem logFourier_integral_sqrt_bound {t v C D : ℝ} (ht : t ≠ 0) (w w' : �
     (hC : 0 ≤ C) (hD : 0 ≤ D) (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
-      (16 * C + 2 * D) / Real.sqrt |t| := by
+      (12 * C + D) / Real.sqrt |t| := by
   have hp := Real.sqrt_pos.2 (abs_pos.mpr ht)
   have he : 8 * Real.sqrt |t| / |t| = 8 / Real.sqrt |t| := by
     apply (div_eq_div_iff (abs_pos.mpr ht).ne' hp.ne').2
@@ -6124,8 +6151,8 @@ theorem scaled_phase_fourier_integral (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Icc 
   rw [hybrid_fourier_exp]
   change (∫ x : ℝ, g x) = _
   rw [hs, ← MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero hz', mul_assoc,
-    intervalIntegral.integral_of_le (show (1 : ℝ) ≤ 2 by norm_num), ←
-    MeasureTheory.integral_Icc_eq_integral_Ioc, ← MeasureTheory.integral_const_mul p]
+    intervalIntegral.integral_of_le one_le_two, ← MeasureTheory.integral_Icc_eq_integral_Ioc, ←
+    MeasureTheory.integral_const_mul p]
   apply congrArg ((L : ℂ) * ·)
   apply MeasureTheory.setIntegral_congr_fun measurableSet_Icc
   intro y hy
@@ -6161,7 +6188,7 @@ theorem scaled_phase_fourier_sqrt_le (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Icc (
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
-    ‖(FourierTransform.fourier f : ℝ → ℂ) ξ‖ ≤ L * ((16 * C + 2 * D) / Real.sqrt |t|) := by
+    ‖(FourierTransform.fourier f : ℝ → ℂ) ξ‖ ≤ L * ((12 * C + D) / Real.sqrt |t|) := by
   rw [scaled_phase_fourier_integral w hz hL t ξ f hf]
   simp only [norm_mul, Complex.norm_real, Real.norm_of_nonneg hL.le, Complex.norm_exp,
     Complex.mul_re, Complex.ofReal_im, Complex.I_re, mul_zero, zero_mul, sub_zero, Real.exp_zero,
@@ -6180,8 +6207,12 @@ theorem scaled_weighted_fourier_sqrt_le {q r M : ℕ} [NeZero q] (hr : r ∣ q) 
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) (U : Finset ℤ) (hU : ∀ k ∈ U, k ≠ 0 ∧ k.natAbs ≤ M) :
     (∑ k ∈ U, ‖(FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q)‖ * (r.gcd (k : ZMod q).val : ℝ)) ≤
-      (L * ((16 * C + 2 * D) / Real.sqrt |t|)) * (2 * (M * r.divisors.card) : ℕ) := by
-  refine signed_weighted_fourier_sum_le hr f U hU (by positivity) fun k _ ↦ ?_
+      (L * ((12 * C + D) / Real.sqrt |t|)) * (2 * (M * r.divisors.card) : ℕ) := by
+  refine
+    signed_weighted_fourier_sum_le hr f U hU
+      (mul_nonneg hL.le
+        (div_nonneg (add_nonneg (mul_nonneg (by norm_num only) hC) hD) (Real.sqrt_nonneg _)))
+      fun k _ ↦ ?_
   exact scaled_phase_fourier_sqrt_le w hz hL ht ((k : ℝ) / q) f hf w' hw hw' hC hD hamp hder
 
 /-- Combine the amplitude estimate at small height differences with square-root
@@ -6193,7 +6224,7 @@ theorem scaled_phase_fourier_height_le (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Icc
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
-    ‖(FourierTransform.fourier f : ℝ → ℂ) ξ‖ ≤ L * ((16 * C + 2 * D) / Real.sqrt (max 1 |t|)) := by
+    ‖(FourierTransform.fourier f : ℝ → ℂ) ξ‖ ≤ L * ((12 * C + D) / Real.sqrt (max 1 |t|)) := by
   by_cases ht : |t| ≤ 1
   · rw [max_eq_left ht, Real.sqrt_one, div_one, scaled_phase_fourier_integral w hz hL t ξ f hf]
     simp only [norm_mul, Complex.norm_real, Real.norm_of_nonneg hL.le, Complex.norm_exp,
@@ -6207,7 +6238,7 @@ theorem scaled_phase_fourier_height_le (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Icc
           simp only [norm_mul, Complex.norm_exp, Complex.mul_re, Complex.ofReal_im, Complex.I_re,
             mul_zero, zero_mul, sub_zero, Real.exp_zero, mul_one]
           have hm := Set.uIoc_subset_uIcc hy
-          rw [Set.uIcc_of_le (show (1 : ℝ) ≤ 2 by norm_num)] at hm
+          rw [Set.uIcc_of_le (one_le_two : (1 : ℝ) ≤ 2)] at hm
           exact hamp y hm)
     rw [show (2 : ℝ) - 1 = 1 by ring, abs_one, mul_one] at hi
     exact hi.trans (by linarith only [hC, hD])
@@ -6241,7 +6272,7 @@ theorem cgl_logFourier_same_sign_le {t v C D : ℝ} (hsgn : 0 ≤ t * v)
     (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x) (hw' : ContinuousOn w' (Set.Icc 1 2))
     (hC : 0 ≤ C) (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
-      (4 * C + D) / (|t| / 2 + |2 * Real.pi * v|) := by
+      (2 * C + D) / (|t| / 2 + |2 * Real.pi * v|) := by
   simpa only [show (2 : ℝ) - 1 = 1 by norm_num only, mul_one] using
     logFourier_far_bound (by norm_num only : (1 : ℝ) ≤ 2) hpos
       (fun _ hx ↦ zero_lt_one.trans_le hx.1) (fun _ hx ↦ cgl_logFourier_same_sign_slope hx hsgn) w
@@ -6257,7 +6288,7 @@ theorem cgl_scaled_fourier_same_sign_le (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Ic
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖Complex.ofReal (w x ^ 2)‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖(FourierTransform.fourier f : ℝ → ℂ) ξ‖ ≤
-      L * ((4 * C + D) / (|t| / 2 + |2 * Real.pi * (L * ξ)|)) := by
+      L * ((2 * C + D) / (|t| / 2 + |2 * Real.pi * (L * ξ)|)) := by
   have hs : 0 ≤ t * (L * ξ) := by
     rw [mul_left_comm]
     exact mul_nonneg hL.le hsgn
@@ -6437,7 +6468,7 @@ theorem cgl_stationary_outer_le {t v y a b δ C D : ℝ} (hy : y ∈ Set.Icc (1 
     (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x) (hw' : ContinuousOn w' (Set.Icc 1 2))
     (hC : 0 ≤ C) (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖∫ x in a..b, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
-      (4 * C + D * (b - a)) / (|t| * δ / 4) := by
+      (2 * C + D * (b - a)) / (|t| * δ / 4) := by
   have hsub : Set.Icc a b ⊆ Set.Icc (1 : ℝ) 2 := fun _ hx ↦ ⟨ha.trans hx.1, hx.2.trans hb⟩
   have hgrad (x : ℝ) (hx : x ∈ Set.Icc a b) : |t| * δ / 4 ≤ |deriv (logFourierPhase t v) x| := by
     have h := logFourier_slope_separation t v hy (hsub hx)
@@ -6459,7 +6490,7 @@ theorem cgl_stationary_neighborhood_le {t v y δ C D : ℝ} (h₁ : 1 ≤ y - δ
     (hC : 0 ≤ C) (hD : 0 ≤ D) (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     let F (x : ℝ) := w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)
-    ‖(∫ x in (1 : ℝ)..2, F x) - (∫ x in (y - δ)..(y + δ), F x)‖ ≤ (8 * C + D) / (|t| * δ / 4) := by
+    ‖(∫ x in (1 : ℝ)..2, F x) - (∫ x in (y - δ)..(y + δ), F x)‖ ≤ (4 * C + D) / (|t| * δ / 4) := by
   intro F
   have hy : y ∈ Set.Icc (1 : ℝ) 2 := ⟨by linarith only [h₁, hδ], by linarith only [h₂, hδ]⟩
   have hl :=
@@ -6489,7 +6520,8 @@ theorem cgl_stationary_neighborhood_le {t v y δ C D : ℝ} (h₁ : 1 ≤ y - δ
     add_sub_cancel_right]
   refine (norm_add_le _ _).trans ((add_le_add hl hr).trans ?_)
   rw [← add_div]
-  apply div_le_div_of_nonneg_right _ (by positivity)
+  apply
+    div_le_div_of_nonneg_right _ (div_nonneg (mul_nonneg (abs_nonneg t) hδ.le) (by norm_num only))
   have hlen : y - δ - 1 + (2 - (y + δ)) ≤ 1 := by linarith only [hδ]
   nlinarith only [mul_le_mul_of_nonneg_left hlen hD]
 
@@ -6506,7 +6538,7 @@ theorem cgl_stationary_quadratic_le {t v δ C D : ℝ} (h : t * v < 0) (hδ : 0 
       ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) -
             (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
               (∫ u in (-δ)..δ, w (y + y * u) * Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ)))‖ ≤
-        (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) := by
+        (4 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) := by
   intro y p h₁ h₂
   obtain ⟨hy, hsy, _⟩ := cgl_phase_stationary_value h
   change 0 < y at hy
@@ -6616,7 +6648,7 @@ theorem cgl_stationary_fresnel_le {t v δ C D : ℝ} (h : t * v < 0) (hδ : 0 < 
       ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) -
             (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) *
               (w y * ∫ u in (-δ)..δ, Complex.exp (Complex.I * (t * (u ^ 2 / 2) : ℝ)))‖ ≤
-        (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) +
+        (4 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) +
           y * (2 * D * y * δ ^ 2) := by
   intro y p h₁ h₂
   have hy : 0 < y := (cgl_phase_stationary_value h).1
@@ -6990,7 +7022,7 @@ theorem cgl_stationary_main_term_le {t v δ C D : ℝ} (h : t * v < 0) (hδ : 0 
       y + y * δ ≤ 2 →
       ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) -
             (y : ℂ) * Complex.exp ((p : ℂ) * Complex.I) * (w y * G)‖ ≤
-        (8 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) + y * (2 * D * y * δ ^ 2) +
+        (4 * C + D) / (|t| * (y * δ) / 4) + y * (4 * C * |t| * δ ^ 4) + y * (2 * D * y * δ ^ 2) +
           y * C * (4 * |t|⁻¹ * δ⁻¹) := by
   intro y p G h₁ h₂
   have hy : 0 < y := (cgl_phase_stationary_value h).1
@@ -7055,7 +7087,7 @@ theorem cgl_stationary_distance_le {t v y a b δ C D : ℝ} (hsy : -(2 * Real.pi
     (hw : ∀ x ∈ Set.Icc 1 2, HasDerivAt w (w' x) x) (hw' : ContinuousOn w' (Set.Icc 1 2))
     (hC : 0 ≤ C) (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖∫ x in a..b, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
-      (4 * C + D * (b - a)) / (|2 * Real.pi * v| * δ / 2) := by
+      (2 * C + D * (b - a)) / (|2 * Real.pi * v| * δ / 2) := by
   have hsub : Set.Icc a b ⊆ Set.Icc (1 : ℝ) 2 := fun _ hx ↦ ⟨ha.trans hx.1, hx.2.trans hb⟩
   have hx₀ (x : ℝ) (hx : x ∈ Set.Icc a b) : 0 < x := zero_lt_one.trans_le (hsub hx).1
   have hgrad (x : ℝ) (hx : x ∈ Set.Icc a b) :
@@ -7082,7 +7114,7 @@ theorem cgl_stationary_edge_distance_le {t v y δ C D : ℝ} (hsy : -(2 * Real.p
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
-      4 * D * δ ^ 2 + (4 * C + D) / (|2 * Real.pi * v| * δ / 2) := by
+      4 * D * δ ^ 2 + (2 * C + D) / (|2 * Real.pi * v| * δ / 2) := by
   let F (x : ℝ) := w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)
   have hcont : ContinuousOn F (Set.Icc 1 2) := by
     intro x hx
@@ -7176,7 +7208,7 @@ theorem cgl_stationary_endpoint_le {t v y δ C D : ℝ} (hy : y ∈ Set.Icc (1 :
     (hC : 0 ≤ C) (hD : 0 ≤ D) (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C)
     (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
-      4 * D * δ ^ 2 + (4 * C + D) / (|t| * δ / 4) := by
+      4 * D * δ ^ 2 + (2 * C + D) / (|t| * δ / 4) := by
   have hy₀ : 0 < y := zero_lt_one.trans_le hy.1
   have hs' := hs
   rw [(hasDerivAt_logFourierPhase t v hy₀).deriv] at hs'
@@ -7206,16 +7238,17 @@ theorem cgl_stationary_edge_height_le {t v y δ C D : ℝ} (hsy : -(2 * Real.pi 
     (hw' : ContinuousOn w' (Set.Icc 1 2)) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (hamp : ∀ x ∈ Set.Icc 1 2, ‖w x‖ ≤ C) (hder : ∀ x ∈ Set.Icc 1 2, ‖w' x‖ ≤ D) :
     ‖∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)‖ ≤
-      4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|t| * δ / 3) := by
+      4 * D * (2 * δ) ^ 2 + (2 * C + D) / (|t| * δ / 3) := by
   have ht : |t| = |2 * Real.pi * v| * y := by rw [← hsy, abs_mul, abs_neg, abs_of_pos hy]
   have hs : 0 < |2 * Real.pi * v| :=
     abs_pos.mpr (mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) hv)
   have hp : 0 < |t| * δ / 3 := by
-    rw [ht]; positivity
-  have hnum : 0 ≤ 4 * C + D := by positivity
+    rw [ht]
+    exact div_pos (mul_pos (mul_pos hs hy) hδ) (by norm_num only)
+  have hnum : 0 ≤ 2 * C + D := add_nonneg (mul_nonneg zero_le_two hC) hD
   by_cases hnear : y ≤ 3
   · refine
-      (cgl_stationary_edge_distance_le hsy hv (by positivity : 0 < 2 * δ) (by linarith only [hδ₄])
+      (cgl_stationary_edge_distance_le hsy hv (mul_pos zero_lt_two hδ) (by linarith only [hδ₄])
             hedge w w' h₁ h₂ hw hw' hC hD hamp hder).trans
         ?_
     apply add_le_add le_rfl (div_le_div_of_nonneg_left hnum hp ?_)
@@ -7227,33 +7260,35 @@ theorem cgl_stationary_edge_height_le {t v y δ C D : ℝ} (hsy : -(2 * Real.pi 
       exact (by linarith only [hx.2, lt_of_not_ge hnear] : y / 3 ≤ -(x - y)).trans (neg_le_abs _)
     have hf :=
       cgl_stationary_distance_le hsy hv (by norm_num only : (1 : ℝ) ≤ 2) le_rfl le_rfl
-        (by positivity : 0 < y / 3) hfar w w' hw hw' hC hamp hder
+        (div_pos hy (by norm_num only)) hfar w w' hw hw' hC hamp hder
     rw [show (2 : ℝ) - 1 = 1 by norm_num only, mul_one] at hf
     refine hf.trans ((div_le_div_of_nonneg_left hnum hp ?_).trans ?_)
     · rw [ht]
       have hh :=
         mul_le_mul_of_nonneg_left (show δ ≤ 1 / 2 by linarith only [hδ₄]) (mul_nonneg hs.le hy.le)
       nlinarith only [hh]
-    · exact le_add_of_nonneg_left (by positivity)
+    · exact le_add_of_nonneg_left (mul_nonneg (mul_nonneg (by norm_num only) hD) (sq_nonneg _))
 
 /-- On the stationary band, bound the local approximation error uniformly in the
 center `y` using `1 ≤ y` and `y ≤ 2`. The parameter `s` is the absolute height. -/
 theorem cgl_stationary_error_inside_le {s δ C D y : ℝ} (hs : 0 < s) (hδ : 0 < δ) (hC : 0 ≤ C)
     (hD : 0 ≤ D) (hy₁ : 1 ≤ y) (hy₂ : y ≤ 2) :
-    (8 * C + D) / (s * (y * δ) / 4) + y * (4 * C * s * δ ^ 4) + y * (2 * D * y * δ ^ 2) +
+    (4 * C + D) / (s * (y * δ) / 4) + y * (4 * C * s * δ ^ 4) + y * (2 * D * y * δ ^ 2) +
         y * C * (4 * s⁻¹ * δ⁻¹) ≤
-      (40 * C + 4 * D) / (s * δ) + 8 * C * s * δ ^ 4 + 8 * D * δ ^ 2 := by
+      (24 * C + 4 * D) / (s * δ) + 8 * C * s * δ ^ 4 + 8 * D * δ ^ 2 := by
   have hy : 0 ≤ y := (zero_le_one : (0 : ℝ) ≤ 1).trans hy₁
-  have h₁ : (8 * C + D) / (s * (y * δ) / 4) ≤ 4 * (8 * C + D) / (s * δ) := by
+  have h₁ : (4 * C + D) / (s * (y * δ) / 4) ≤ 4 * (4 * C + D) / (s * δ) := by
     have hden : s * δ / 4 ≤ s * (y * δ) / 4 := by
       gcongr
       exact (one_mul δ).symm.le.trans (mul_le_mul_of_nonneg_right hy₁ hδ.le)
     calc
-      _ ≤ (8 * C + D) / (s * δ / 4) :=
-        div_le_div_of_nonneg_left (by positivity) (by positivity) hden
-      _ = _ := by rw [div_div_eq_mul_div, mul_comm (8 * C + D)]
+      _ ≤ (4 * C + D) / (s * δ / 4) :=
+        div_le_div_of_nonneg_left (add_nonneg (mul_nonneg (by norm_num only) hC) hD)
+          (div_pos (mul_pos hs hδ) (by norm_num only)) hden
+      _ = _ := by rw [div_div_eq_mul_div, mul_comm (4 * C + D)]
   have h₂ : y * (4 * C * s * δ ^ 4) ≤ 2 * (4 * C * s * δ ^ 4) :=
-    mul_le_mul_of_nonneg_right hy₂ (by positivity)
+    mul_le_mul_of_nonneg_right hy₂
+      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) hC) hs.le) (pow_nonneg hδ.le _))
   have h₃ : y * (2 * D * y * δ ^ 2) ≤ 2 * (2 * D * 2 * δ ^ 2) := by gcongr
   have h₄ : y * C * (4 * s⁻¹ * δ⁻¹) ≤ 8 * C / (s * δ) := by
     calc
@@ -7263,26 +7298,6 @@ theorem cgl_stationary_error_inside_le {s δ C D y : ℝ} (hs : 0 < s) (hδ : 0 
   refine (add_le_add (add_le_add (add_le_add h₁ h₂) h₃) h₄).trans_eq ?_
   simp only [div_eq_mul_inv]
   ring
-
-/-- For a height written as `H ^ 5`, a local width of `(H ^ 2)⁻¹` reduces
-the interior error to at most `(48 * C + 12 * D) / H ^ 3` when `H ≥ 1`. -/
-theorem cgl_stationary_error_power_le {H C D : ℝ} (hH : 1 ≤ H) (hD : 0 ≤ D) :
-    (40 * C + 4 * D) / (H ^ 5 * (H ^ 2)⁻¹) + 8 * C * H ^ 5 * ((H ^ 2)⁻¹) ^ 4 +
-        8 * D * ((H ^ 2)⁻¹) ^ 2 ≤
-      (48 * C + 12 * D) / H ^ 3 := by
-  have hp : 0 < H := zero_lt_one.trans_le hH
-  have hpow : H ^ 3 ≤ H ^ 4 := by
-    calc
-      _ ≤ H ^ 3 * H := le_mul_of_one_le_right (pow_nonneg hp.le _) hH
-      _ = _ := (pow_succ H 3).symm
-  have h := div_le_div_of_nonneg_left (by positivity : 0 ≤ 8 * D) (pow_pos hp 3) hpow
-  calc
-    _ = (48 * C + 4 * D) / H ^ 3 + 8 * D / H ^ 4 := by
-      field_simp [hp.ne']
-      ring
-    _ ≤ (48 * C + 4 * D) / H ^ 3 + 8 * D / H ^ 3 := add_le_add le_rfl h
-    _ = _ := by
-      rw [← add_div]; ring
 
 /-- Approximate every opposite-sign phase by the interior stationary main
 term, set to zero outside the interior band. The bound includes both endpoint regimes. -/
@@ -7297,10 +7312,10 @@ theorem cgl_stationary_band_main_le {t v δ C D : ℝ} (h : t * v < 0) (hδ : 0 
       if 1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ then
         (y : ℂ) * Complex.exp ((logFourierPhase t v y : ℂ) * Complex.I) * (w y * G)
       else 0
-    let A := (40 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
+    let A := (24 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
     let B :=
-      min (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2))
-        (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|t| * δ / 3))
+      min (4 * D * (2 * δ) ^ 2 + (2 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2))
+        (4 * D * (2 * δ) ^ 2 + (2 * C + D) / (|t| * δ / 3))
     ‖(∫ x in (1 : ℝ)..2, w x * Complex.exp ((logFourierPhase t v x : ℂ) * Complex.I)) - M‖ ≤
       if 1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ then A else B := by
   intro y G M A B
@@ -7328,7 +7343,7 @@ theorem cgl_stationary_band_main_le {t v δ C D : ℝ} (h : t * v < 0) (hδ : 0 
     have hv := right_ne_zero_of_mul h.ne
     exact
       le_min
-        (cgl_stationary_edge_distance_le hsy hv (by positivity : 0 < 2 * δ) (by linarith only [hδ₄])
+        (cgl_stationary_edge_distance_le hsy hv (mul_pos zero_lt_two hδ) (by linarith only [hδ₄])
           hedge w w' h₁ h₂ hw hw' hC hD hamp hder)
         (cgl_stationary_edge_height_le hsy hv hy hδ hδ₄ hedge w w' h₁ h₂ hw hw' hC hD hamp hder)
 
@@ -7349,14 +7364,14 @@ theorem cgl_scaled_fourier_main_le (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Icc (1 
       if t * ξ < 0 ∧ (1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ) then
         (y : ℂ) * Complex.exp ((logFourierPhase t v y : ℂ) * Complex.I) * ((w y ^ 2 : ℝ) * G)
       else 0
-    let A := (40 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
+    let A := (24 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
     let B :=
-      min (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2))
-        (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|t| * δ / 3))
+      min (4 * D * (2 * δ) ^ 2 + (2 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2))
+        (4 * D * (2 * δ) ^ 2 + (2 * C + D) / (|t| * δ / 3))
     let P := (L : ℂ) * Complex.exp ((-(t * Real.log L) : ℝ) * Complex.I)
     ‖(FourierTransform.fourier f : ℝ → ℂ) ξ - P * M‖ ≤
       if t * ξ < 0 then L * (if 1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ then A else B)
-      else L * ((4 * C + D) / (|t| / 2 + |2 * Real.pi * v|)) := by
+      else L * ((2 * C + D) / (|t| / 2 + |2 * Real.pi * v|)) := by
   intro v y G M A B P
   by_cases hs : t * ξ < 0
   · have htv : t * v < 0 := by
@@ -7478,13 +7493,13 @@ theorem cgl_poisson_sum_main_le {q : ℕ} [NeZero q] (w : ℝ → ℝ)
     let v (k : ℤ) := L * ξ k
     let y (k : ℤ) := -t / (2 * Real.pi * v k)
     let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
-    let A := (40 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
+    let A := (24 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
     let B (k : ℤ) :=
-      min (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v k| * (2 * δ) / 2))
-        (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|t| * δ / 3))
+      min (4 * D * (2 * δ) ^ 2 + (2 * C + D) / (|2 * Real.pi * v k| * (2 * δ) / 2))
+        (4 * D * (2 * δ) ^ 2 + (2 * C + D) / (|t| * δ / 3))
     let E (k : ℤ) :=
       if t * ξ k < 0 then L * (if 1 + 2 * δ ≤ y k ∧ y k ≤ 2 - 2 * δ then A else B k)
-      else L * ((4 * C + D) / (|t| / 2 + |2 * Real.pi * v k|))
+      else L * ((2 * C + D) / (|t| / 2 + |2 * Real.pi * v k|))
     let R :=
       V.filter
         (fun k ↦
@@ -7620,13 +7635,13 @@ theorem cgl_poisson_dirichlet_norm_le {q : ℕ} [NeZero q] (w : ℝ → ℝ)
     let v (k : ℤ) := L * ξ k
     let y (k : ℤ) := -t / (2 * Real.pi * v k)
     let G := ((Real.pi : ℂ) / (-(Complex.I * (t : ℂ)) / 2)) ^ (1 / 2 : ℂ)
-    let A := (40 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
+    let A := (24 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
     let B (k : ℤ) :=
-      min (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v k| * (2 * δ) / 2))
-        (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|t| * δ / 3))
+      min (4 * D * (2 * δ) ^ 2 + (2 * C + D) / (|2 * Real.pi * v k| * (2 * δ) / 2))
+        (4 * D * (2 * δ) ^ 2 + (2 * C + D) / (|t| * δ / 3))
     let E (k : ℤ) :=
       if t * ξ k < 0 then L * (if 1 + 2 * δ ≤ y k ∧ y k ≤ 2 - 2 * δ then A else B k)
-      else L * ((4 * C + D) / (|t| / 2 + |2 * Real.pi * v k|))
+      else L * ((2 * C + D) / (|t| / 2 + |2 * Real.pi * v k|))
     let lo := (q : ℝ) * |t| / (2 * Real.pi * L * (2 - 2 * δ))
     let hi := (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * δ))
     let S :=
@@ -7655,19 +7670,20 @@ theorem cgl_poisson_dirichlet_norm_le {q : ℕ} [NeZero q] (w : ℝ → ℝ)
 frequency-dependent estimate available when it is smaller. The height must be nonzero. -/
 theorem cgl_poisson_error_height_le {L t ξ v y δ C D : ℝ} (hL : 0 ≤ L) (ht : t ≠ 0) (hδ : 0 < δ)
     (hδ₄ : δ ≤ 1 / 4) (hC : 0 ≤ C) (hD : 0 ≤ D) :
-    let A := (40 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
+    let A := (24 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 8 * D * δ ^ 2
     let B :=
-      min (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2))
-        (4 * D * (2 * δ) ^ 2 + (4 * C + D) / (|t| * δ / 3))
+      min (4 * D * (2 * δ) ^ 2 + (2 * C + D) / (|2 * Real.pi * v| * (2 * δ) / 2))
+        (4 * D * (2 * δ) ^ 2 + (2 * C + D) / (|t| * δ / 3))
     let E :=
       if t * ξ < 0 then L * (if 1 + 2 * δ ≤ y ∧ y ≤ 2 - 2 * δ then A else B)
-      else L * ((4 * C + D) / (|t| / 2 + |2 * Real.pi * v|))
-    E ≤ L * ((40 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 16 * D * δ ^ 2) := by
+      else L * ((2 * C + D) / (|t| / 2 + |2 * Real.pi * v|))
+    E ≤ L * ((24 * C + 4 * D) / (|t| * δ) + 8 * C * |t| * δ ^ 4 + 16 * D * δ ^ 2) := by
   intro A B E
   have hp : 0 < |t| * δ := mul_pos (abs_pos.mpr ht) hδ
-  have hnum : 0 ≤ 4 * C + D := by positivity
-  have hterm : 0 ≤ 8 * C * |t| * δ ^ 4 := by positivity
-  have hquad : 0 ≤ 16 * D * δ ^ 2 := by positivity
+  have hnum := add_nonneg (mul_nonneg zero_le_two hC) hD
+  have hterm : 0 ≤ 8 * C * |t| * δ ^ 4 :=
+    mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) hC) (abs_nonneg t)) (pow_nonneg hδ.le _)
+  have hquad : 0 ≤ 16 * D * δ ^ 2 := mul_nonneg (mul_nonneg (by norm_num only) hD) (sq_nonneg δ)
   dsimp only [E]
   split_ifs
   · apply mul_le_mul_of_nonneg_left _ hL
@@ -7676,7 +7692,7 @@ theorem cgl_poisson_error_height_le {L t ξ v y δ C D : ℝ} (hL : 0 ≤ L) (ht
   · apply mul_le_mul_of_nonneg_left _ hL
     refine (min_le_right _ _).trans ?_
     rw [div_div_eq_mul_div]
-    have h : (4 * C + D) * 3 / (|t| * δ) ≤ (40 * C + 4 * D) / (|t| * δ) :=
+    have h : (2 * C + D) * 3 / (|t| * δ) ≤ (24 * C + 4 * D) / (|t| * δ) :=
       div_le_div_of_nonneg_right (by linarith only [hC, hD]) hp.le
     nlinarith only [h, hterm]
   · apply mul_le_mul_of_nonneg_left _ hL
@@ -7685,28 +7701,23 @@ theorem cgl_poisson_error_height_le {L t ξ v y δ C D : ℝ} (hL : 0 ≤ L) (ht
       linarith only [h, abs_nonneg t, abs_nonneg (2 * Real.pi * v)]
     have h :=
       (div_le_div_of_nonneg_left hnum hp hden).trans
-        (div_le_div_of_nonneg_right (by linarith only [hC, hD] : 4 * C + D ≤ 40 * C + 4 * D) hp.le)
+        (div_le_div_of_nonneg_right (by linarith only [hC, hD] : 2 * C + D ≤ 24 * C + 4 * D) hp.le)
     linarith only [h, hterm, hquad]
 
-/-- At height `H ^ 5`, the width `(H ^ 2)⁻¹` controls the error envelope
-for all frequency regimes by a constant times `H⁻³`. -/
-theorem cgl_poisson_error_power_le {H C D : ℝ} (hH : 1 ≤ H) (hD : 0 ≤ D) :
-    (40 * C + 4 * D) / (H ^ 5 * (H ^ 2)⁻¹) + 8 * C * H ^ 5 * ((H ^ 2)⁻¹) ^ 4 +
-        16 * D * ((H ^ 2)⁻¹) ^ 2 ≤
-      (48 * C + 20 * D) / H ^ 3 := by
-  have hp : 0 < H := zero_lt_one.trans_le hH
-  have hpow : H ^ 3 ≤ H ^ 4 := by
-    calc
-      _ ≤ H ^ 3 * H := le_mul_of_one_le_right (pow_nonneg hp.le _) hH
-      _ = _ := (pow_succ H 3).symm
-  have h := div_le_div_of_nonneg_left (by positivity : 0 ≤ 16 * D) (pow_pos hp 3) hpow
-  calc
-    _ = (48 * C + 4 * D) / H ^ 3 + 16 * D / H ^ 4 := by
-      field_simp [hp.ne']
-      ring
-    _ ≤ (48 * C + 4 * D) / H ^ 3 + 16 * D / H ^ 3 := add_le_add le_rfl h
-    _ = _ := by
-      rw [← add_div]; ring
+/-- With height H^5 and width H^(-2), the reciprocal and quartic terms
+scale as H^(-3). The nonnegative quadratic coefficient E can cover either
+the interior or the boundary since H^(-4) is smaller for H at least one. -/
+theorem cgl_poisson_error_power_le {H C D E : ℝ} (hH : 1 ≤ H) (hE : 0 ≤ E) :
+    (24 * C + 4 * D) / (H ^ 5 * (H ^ 2)⁻¹) + 8 * C * H ^ 5 * ((H ^ 2)⁻¹) ^ 4 + E * ((H ^ 2)⁻¹) ^ 2 ≤
+      (32 * C + 4 * D + E) / H ^ 3 := by
+  have hp := zero_lt_one.trans_le hH
+  have h₃ : H ^ 5 * (H ^ 2)⁻¹ = H ^ 3 := by rw [← pow_sub₀ H hp.ne' (by decide : 2 ≤ 5)]
+  have h₄ : H ^ 5 * ((H ^ 2)⁻¹) ^ 4 = (H ^ 3)⁻¹ := by
+    rw [inv_pow, ← pow_mul, ← inv_inv (H ^ 5), ← mul_inv_rev, ←
+      pow_sub₀ H hp.ne' (by decide : 5 ≤ 2 * 4)]
+  have h := div_le_div_of_nonneg_left hE (pow_pos hp 3) (pow_le_pow_right₀ hH (by decide : 3 ≤ 4))
+  rw [h₃, mul_assoc (8 * C), h₄, inv_pow, ← pow_mul, ← div_eq_mul_inv E]
+  exact (add_le_add le_rfl h).trans_eq (by ring)
 
 /-- For fifth-root height at least two, the power choice of local width
 lies in the admissible stationary-band range. -/
@@ -7736,19 +7747,19 @@ theorem cgl_poisson_width_bounds (t : ℝ) :
         rw [← Real.rpow_natCast_mul zero_le_two]
         norm_num only [Nat.cast_ofNat, show (5 : ℝ) * (1 / 5) = 1 by norm_num only, Real.rpow_one]
       _ ≤ _ :=
-        Real.rpow_le_rpow (by positivity)
+        Real.rpow_le_rpow (pow_nonneg zero_le_two _)
           (by simpa only [show (2 : ℝ) ^ (5 : ℕ) = 32 by norm_num only] using le_max_left 32 |t|)
-          (by positivity)
+          (by norm_num only)
   exact cgl_poisson_power_width h
 
 /-- For height at least 32, the adaptive width gives a power-saving envelope
 with denominator equal to the absolute height raised to the power three fifths. -/
 theorem cgl_poisson_width_error_le {t C D : ℝ} (ht : 32 ≤ |t|) (hD : 0 ≤ D) :
-    (40 * C + 4 * D) / (|t| * cgl_poisson_width t) + 8 * C * |t| * cgl_poisson_width t ^ 4 +
+    (24 * C + 4 * D) / (|t| * cgl_poisson_width t) + 8 * C * |t| * cgl_poisson_width t ^ 4 +
         16 * D * cgl_poisson_width t ^ 2 ≤
-      (48 * C + 20 * D) / |t| ^ (3 / 5 : ℝ) := by
+      (32 * C + 20 * D) / |t| ^ (3 / 5 : ℝ) := by
   let H := |t| ^ (1 / 5 : ℝ)
-  have hH : 1 ≤ H := Real.one_le_rpow (by linarith only [ht]) (by positivity)
+  have hH : 1 ≤ H := Real.one_le_rpow (by linarith only [ht]) (by norm_num only)
   have hpow (n : ℕ) : H ^ n = |t| ^ ((1 / 5 : ℝ) * n) := by
     dsimp only [H]
     rw [← Real.rpow_natCast, ← Real.rpow_mul (abs_nonneg t)]
@@ -7761,10 +7772,14 @@ theorem cgl_poisson_width_error_le {t C D : ℝ} (ht : 32 ≤ |t|) (hD : 0 ≤ D
     norm_num only
   rw [cgl_poisson_width, max_eq_right ht]
   change
-    (40 * C + 4 * D) / (|t| * (H ^ 2)⁻¹) + 8 * C * |t| * ((H ^ 2)⁻¹) ^ 4 +
+    (24 * C + 4 * D) / (|t| * (H ^ 2)⁻¹) + 8 * C * |t| * ((H ^ 2)⁻¹) ^ 4 +
         16 * D * ((H ^ 2)⁻¹) ^ 2 ≤
       _
-  simpa only [h₅, h₃] using cgl_poisson_error_power_le (C := C) hH hD
+  have h :=
+    cgl_poisson_error_power_le (C := C) (D := D) hH
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 16) hD)
+  rw [h₅, h₃] at h
+  exact h.trans_eq (by ring)
 
 /-- Bound the energy of a kernel from pointwise nonnegative main and error bounds.
 The two arrays are kept separate in the Euclidean norm by Cauchy–Schwarz. -/
@@ -8082,9 +8097,9 @@ theorem cgl_poisson_dirichlet_energy {q : ℕ} [NeZero q] {ι : Type*} [Fintype 
       (∑ k ∈ V, ‖a i j k‖) *
         (L *
           (if 32 ≤ |d i j| then
-            (40 * C + 4 * D) / (|d i j| * δ i j) + 8 * C * |d i j| * (δ i j) ^ 4 +
+            (24 * C + 4 * D) / (|d i j| * δ i j) + 8 * C * |d i j| * (δ i j) ^ 4 +
               16 * D * (δ i j) ^ 2
-          else (16 * C + 2 * D) / Real.sqrt (max 1 |d i j|)))
+          else (12 * C + D) / Real.sqrt (max 1 |d i j|)))
     (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
       (Real.sqrt (∑ i, ∑ j, P i j ^ 2) + Real.sqrt (∑ i, ∑ j, F i j ^ 2)) ^ 2 := by
   intro d a ξ y lo hi S J P F
@@ -8141,7 +8156,7 @@ theorem scaled_poisson_height_energy {q M : ℕ} [NeZero q] (hq : Squarefree q) 
         ∑ i,
           ∑ j,
             (d i j : ℝ) *
-              ((L * (16 * C + 2 * D) * (2 * (M * (q / d i j).divisors.card) : ℕ)) ^ 2 /
+              ((L * (12 * C + D) * (2 * (M * (q / d i j).divisors.card) : ℕ)) ^ 2 /
                 max 1 |t i - t j|) := by
   intro d A
   refine (squarefree_poisson_block_energy hq χ f U).trans ?_
@@ -8149,7 +8164,7 @@ theorem scaled_poisson_height_energy {q M : ℕ} [NeZero q] (hq : Squarefree q) 
   refine
     Finset.sum_le_sum fun i _ ↦
       Finset.sum_le_sum fun j _ ↦ mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg (d i j))
-  let B := L * ((16 * C + 2 * D) / Real.sqrt (max 1 |t i - t j|))
+  let B := L * ((12 * C + D) / Real.sqrt (max 1 |t i - t j|))
   have h :=
     signed_weighted_fourier_sum_le (Nat.div_dvd_of_dvd (χ i * (χ j)⁻¹).conductor_dvd_level) (f i j)
       U hU
@@ -8370,9 +8385,9 @@ theorem scaled_poisson_separated_energy {q M : ℕ} [NeZero q] (hq : Squarefree 
     let N : ℤ := ⌈R / u + 1⌉
     let H := (1 + u⁻¹) * ∑ k ∈ Finset.Icc (-N) N, (max 1 |(k : ℝ)|)⁻¹
     (∑ i, ∑ j, ‖A i j‖ ^ 2) ≤
-      (Fintype.card ι : ℝ) * H * (L * (16 * C + 2 * D) * (2 * (M * q.divisors.card) : ℕ)) ^ 2 := by
+      (Fintype.card ι : ℝ) * H * (L * (12 * C + D) * (2 * (M * q.divisors.card) : ℕ)) ^ 2 := by
   intro A N H
-  let K := L * (16 * C + 2 * D)
+  let K := L * (12 * C + D)
   let B (d : ℕ) := (d : ℝ) * (K * (2 * (M * (q / d).divisors.card) : ℕ)) ^ 2
   have hh : 0 ≤ H := by
     dsimp only [H]; positivity
@@ -9578,10 +9593,10 @@ theorem cgl_poisson_residual_clipped {q : ℕ} [NeZero q] {ι : Type*} [Fintype 
                 if (χ i * (χ j)⁻¹).conductor ∣ q / g then
                   weight i j * ((q.divisors.card : ℝ) * block l b i j g)
                 else 0
-    let K₀ := L * (48 * C + 20 * D)
+    let K₀ := L * (32 * C + 20 * D)
     let H₀ := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
     let B₀ := (Fintype.card ι : ℝ) * H₀ * (K₀ * (2 * (⌈X⌉₊ * q.divisors.card) : ℕ)) ^ 2
-    let K₁ := L * (16 * C + 2 * D)
+    let K₁ := L * (12 * C + D)
     let B₁ := (Fintype.card ι : ℝ) * H₀ * (K₁ * (2 * (⌈X⌉₊ * q.divisors.card) : ℕ)) ^ 2
     let g (i j : ι) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
@@ -9619,8 +9634,8 @@ theorem cgl_poisson_residual_clipped {q : ℕ} [NeZero q] {ι : Type*} [Fintype 
     let M :=
       ((q : ℝ)⁻¹ * Real.sqrt ρ.conductor) * (2 * (⌈X⌉₊ * (q / ρ.conductor).divisors.card) : ℕ)
     let B :=
-      if 32 ≤ |d i j| then (48 * C + 20 * D) / |d i j| ^ (3 / 5 : ℝ)
-      else (16 * C + 2 * D) / Real.sqrt (max 1 |d i j|)
+      if 32 ≤ |d i j| then (32 * C + 20 * D) / |d i j| ^ (3 / 5 : ℝ)
+      else (12 * C + D) / Real.sqrt (max 1 |d i j|)
     M * (L * B)
   let F₀ := ∑ i, ∑ j, if 32 ≤ |d i j| then 0 else F i j ^ 2
   let H := Real.sqrt (∑ i, ∑ j, P i j ^ 2) + Real.sqrt (∑ i, ∑ j, F i j ^ 2)
@@ -9650,9 +9665,9 @@ theorem cgl_poisson_residual_clipped {q : ℕ} [NeZero q] {ι : Type*} [Fintype 
     let B :=
       L *
         (if 32 ≤ |d i j| then
-          (40 * C + 4 * D) / (|d i j| * δ i j) + 8 * C * |d i j| * (δ i j) ^ 4 +
+          (24 * C + 4 * D) / (|d i j| * δ i j) + 8 * C * |d i j| * (δ i j) ^ 4 +
             16 * D * (δ i j) ^ 2
-        else (16 * C + 2 * D) / Real.sqrt (max 1 |d i j|))
+        else (12 * C + D) / Real.sqrt (max 1 |d i j|))
     have hδpos := hδ i j
     have hB : 0 ≤ B := by
       dsimp only [B]
@@ -9764,10 +9779,10 @@ theorem cgl_poisson_dirichlet_residual {q : ℕ} [NeZero q] {ι : Type*} [Fintyp
                 if (χ i * (χ j)⁻¹).conductor ∣ q / g then
                   weight i j * ((q.divisors.card : ℝ) * block l b i j g)
                 else 0
-    let K₀ := L * (48 * C + 20 * D)
+    let K₀ := L * (32 * C + 20 * D)
     let H₀ := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
     let B₀ := (Fintype.card ι : ℝ) * H₀ * (K₀ * (2 * (⌈X⌉₊ * q.divisors.card) : ℕ)) ^ 2
-    let K₁ := L * (16 * C + 2 * D)
+    let K₁ := L * (12 * C + D)
     let B₁ := (Fintype.card ι : ℝ) * H₀ * (K₁ * (2 * (⌈X⌉₊ * q.divisors.card) : ℕ)) ^ 2
     let g (i j : ι) (r : ZMod q) (k : ℤ) :=
       ((q : ℝ)⁻¹ : ℝ) •
@@ -9807,8 +9822,7 @@ theorem scaled_poisson_residual_energy {q : ℕ} [NeZero q] (hq : Squarefree q) 
     let J (i j : ι) :=
       dirichletCorrelation S (fun n ↦ (w (n / L) : ℂ)) (χ i, t i) (χ j, t j) - K i j
     let H := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
-    let F :=
-      (Fintype.card ι : ℝ) * H * (L * (16 * C + 2 * D) * (2 * (⌈X⌉₊ * q.divisors.card) : ℕ)) ^ 2
+    let F := (Fintype.card ι : ℝ) * H * (L * (12 * C + D) * (2 * (⌈X⌉₊ * q.divisors.card) : ℕ)) ^ 2
     (∀ i j a, ‖∑' k, if k ∈ intFrequencyBlock X then 0 else g i j a k‖ ≤ E) →
       (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤ (Real.sqrt F + (Fintype.card ι : ℝ) * ((q : ℝ) * E)) ^ 2 := by
   intro g K J H F ht
@@ -9903,7 +9917,7 @@ theorem exists_scaled_poisson_residual_bound {q : ℕ} [NeZero q] (hq : Squarefr
               let H := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
               let F :=
                 (Fintype.card ι : ℝ) * H *
-                  (L * (16 * C + 2 * D) * (2 * (⌈X⌉₊ * q.divisors.card) : ℕ)) ^ 2
+                  (L * (12 * C + D) * (2 * (⌈X⌉₊ * q.divisors.card) : ℕ)) ^ 2
               let T :=
                 ((L * P) * ((q : ℝ) / (2 * Real.pi * L)) ^ (m + 2) * (X ^ m)⁻¹) *
                   ∑' k : ℤ, (|(k : ℝ)| ^ 2)⁻¹
@@ -10056,8 +10070,9 @@ theorem exists_poisson_tail_at_scale (w : ℝ → ℝ) (hw : ContDiff ℝ (↑(�
   rw [mul_pow]
   ring
 
-/-- At the scaled cutoff, bound the exact nonzero Poisson energy by a finite
-term linear in the cutoff radius and a tail suppressed by the amplification. -/
+/-- At the scaled cutoff, bound the exact nonzero Poisson energy by the square
+of a nonnegative radius. Combine the finite block and amplified tail once so
+both the cubic Gram estimate and the Schur estimate can use the radius. -/
 theorem exists_scaled_poisson_cutoff_bound {q : ℕ} [NeZero q] (hq : Squarefree q) {ι : Type*}
     [Fintype ι] (χ : ι → DirichletCharacter ℂ q) (t : ι → ℝ) {u R : ℝ} (hu : 0 < u) (hR : 0 ≤ R)
     (hwindow : ∀ i j, |t j - t i| ≤ R) (hsep : ∀ i j, χ i = χ j → i ≠ j → u ≤ |t i - t j|)
@@ -10085,10 +10100,9 @@ theorem exists_scaled_poisson_cutoff_bound {q : ℕ} [NeZero q] (hq : Squarefree
               let N : ℝ := Fintype.card ι
               let H := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
               let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + ((m + 2 : ℕ) : ℝ))
-              let B := L * (16 * C + 2 * D) * (2 * (q.divisors.card : ℝ))
-              (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤
-                (2 * (Real.sqrt (N * H) * B) * max 1 (A * Q) + N * ((L * P) * (Q ^ 2 / A ^ m))) ^
-                  2 := by
+              let B := L * (12 * C + D) * (2 * (q.divisors.card : ℝ))
+              let Z := 2 * (Real.sqrt (N * H) * B) * max 1 (A * Q) + N * ((L * P) * (Q ^ 2 / A ^ m))
+              0 ≤ Z ∧ (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤ Z ^ 2 := by
   classical
   obtain ⟨P, hP, ht⟩ := exists_poisson_tail_at_scale w hws hz m
   have hpair (i j : ι) : |t i - t j| ≤ R := (abs_sub_comm _ _).trans_le (hwindow i j)
@@ -10096,14 +10110,17 @@ theorem exists_scaled_poisson_cutoff_bound {q : ℕ} [NeZero q] (hq : Squarefree
   let f (i j : ι) := (data i j).choose
   have hf (i j : ι) := (data i j).choose_spec.1
   refine ⟨f, P, hP, hf, ?_⟩
-  intro A hA K J N H Q B
+  intro A hA K J N H Q B Z
   let X := max 1 (A * Q)
-  have hQ : 0 ≤ Q := by
-    dsimp only [Q]; positivity
+  have hQ : 0 ≤ Q :=
+    mul_nonneg (div_nonneg (Nat.cast_nonneg _) (mul_pos (mul_pos zero_lt_two Real.pi_pos) hL).le)
+      (add_nonneg hR (Nat.cast_nonneg _))
   obtain ⟨hX, _, _⟩ := poisson_cutoff_scaling hA hQ m
   let E := ((q : ℝ)⁻¹ * (L * P)) * (Q ^ (m + 2) * (X ^ m)⁻¹)
-  have hE : 0 ≤ E := by
-    dsimp only [E]; positivity
+  have hLP := mul_nonneg hL.le hP
+  have hE : 0 ≤ E :=
+    mul_nonneg (mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) hLP)
+      (mul_nonneg (pow_nonneg hQ _) (inv_nonneg.mpr (pow_nonneg hX.le _)))
   have h :=
     scaled_poisson_residual_energy hq χ t hu hR hwindow hsep w hz hL hX hE S hi f hf w' hw hw' hC hD
       hamp hder (fun i j a ↦ (data i j).choose_spec.2 hX a)
@@ -10114,15 +10131,26 @@ theorem exists_scaled_poisson_cutoff_bound {q : ℕ} [NeZero q] (hq : Squarefree
         dsimp only [E]
         ring
       _ = _ := by rw [mul_inv_cancel₀ hq₀, one_mul]
-  have hb : L * (16 * C + 2 * D) * (2 * (⌈X⌉₊ * q.divisors.card) : ℕ) = B * (⌈X⌉₊ : ℝ) := by
+  have hb : L * (12 * C + D) * (2 * (⌈X⌉₊ * q.divisors.card) : ℕ) = B * (⌈X⌉₊ : ℝ) := by
     dsimp only [B]
     simp only [Nat.cast_mul, Nat.cast_ofNat]
     ring
   rw [he, hb] at h
-  refine h.trans (poisson_energy_choose_cutoff hA hQ (Nat.cast_nonneg _) ?_ ?_ (by positivity) m)
+  have hB : 0 ≤ B :=
+    mul_nonneg (mul_nonneg hL.le (add_nonneg (mul_nonneg (by norm_num only) hC) hD))
+      (mul_nonneg zero_le_two (Nat.cast_nonneg _))
+  constructor
+  · exact
+      add_nonneg
+        (mul_nonneg (mul_nonneg zero_le_two (mul_nonneg (Real.sqrt_nonneg _) hB))
+          (zero_le_one.trans (le_max_left _ _)))
+        (mul_nonneg (Nat.cast_nonneg _)
+          (mul_nonneg hLP (div_nonneg (sq_nonneg _) (pow_nonneg hA.le _))))
   · have hl := Real.log_nonneg (show (1 : ℝ) ≤ R / u + 2 by linarith only [div_nonneg hR hu.le])
-    positivity
-  · positivity
+    have hH : 0 ≤ H :=
+      mul_nonneg (add_nonneg zero_le_one (inv_nonneg.mpr hu.le))
+        (add_nonneg (by norm_num only) (mul_nonneg zero_le_two hl))
+    exact h.trans (poisson_energy_choose_cutoff hA hQ (Nat.cast_nonneg _) hH hB hLP m)
 
 /-- Supply the nonzero-kernel energy as the square of a norm bound. Its two
 mixed cycle contributions then enter with powers two and three of that bound. -/
@@ -10170,7 +10198,7 @@ theorem exists_scaled_gram_cutoff_bound {q : ℕ} [NeZero q] (hq : Squarefree q)
               let N : ℝ := W.card
               let H := (1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))
               let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + ((m + 2 : ℕ) : ℝ))
-              let B := L * (16 * C + 2 * D) * (2 * (q.divisors.card : ℝ))
+              let B := L * (12 * C + D) * (2 * (q.divisors.card : ℝ))
               let Z := 2 * (Real.sqrt (N * H) * B) * max 1 (A * Q) + N * ((L * P) * (Q ^ 2 / A ^ m))
               ∀ {G E₀ E₁ F : ℝ},
                 0 ≤ G →
@@ -10192,25 +10220,9 @@ theorem exists_scaled_gram_cutoff_bound {q : ℕ} [NeZero q] (hq : Squarefree q)
   intro A hA ws K J N H Q B Z G E₀ E₁ F hG hF hrow hcol h₀ h₁ hbudget i
   have hs (j k : W) : dirichletCorrelation S ws j.val k.val = K j k + J j k :=
     (add_sub_cancel _ _).symm
-  have hZ : 0 ≤ Z := by
-    have hb : 0 ≤ B :=
-      mul_nonneg
-        (mul_nonneg hL.le
-          (add_nonneg (mul_nonneg (by norm_num : 0 ≤ (16 : ℝ)) hC) (mul_nonneg zero_le_two hD)))
-        (mul_nonneg zero_le_two (Nat.cast_nonneg _))
-    exact
-      add_nonneg
-        (mul_nonneg (mul_nonneg zero_le_two (mul_nonneg (Real.sqrt_nonneg _) hb))
-          (zero_le_one.trans (le_max_left _ _)))
-        (mul_nonneg (Nat.cast_nonneg _)
-          (mul_nonneg (mul_nonneg hL.le hP) (div_nonneg (sq_nonneg _) (pow_nonneg hA.le _))))
-  refine dirichlet_eigenvalue_le_of_norm_bound S W ws K J hs hG hF hZ hrow hcol ?_ hbudget h₀ h₁ i
-  have he := henergy hA
-  let Z' (n : ℕ) :=
-    2 * (Real.sqrt ((n : ℝ) * H) * B) * max 1 (A * Q) + (n : ℝ) * ((L * P) * (Q ^ 2 / A ^ m))
-  change (∑ i, ∑ j, ‖J i j‖ ^ 2) ≤ Z' (Fintype.card ↥W) ^ 2 at he
-  rw [Fintype.card_coe] at he
-  exact he
+  obtain ⟨hZ, he⟩ := henergy hA
+  rw [Fintype.card_coe] at hZ he
+  exact dirichlet_eigenvalue_le_of_norm_bound S W ws K J hs hG hF hZ hrow hcol he hbudget h₀ h₁ i
 
 /-- Bound a cycle with two copies of a row-controlled kernel by the entry
 bound of its third kernel. The estimate applies with the diagonal triples removed. -/
@@ -10466,7 +10478,7 @@ theorem exists_scaled_gram_schur_bound {q : ℕ} [NeZero q] (hq : Squarefree q)
               let N : ℝ := Fintype.card ↥W
               let H := (1 + (1 : ℝ)⁻¹) * (3 + 2 * Real.log (R / 1 + 2))
               let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + ((m + 2 : ℕ) : ℝ))
-              let B := L * (16 * C + 2 * D) * (2 * (q.divisors.card : ℝ))
+              let B := L * (12 * C + D) * (2 * (q.divisors.card : ℝ))
               let Z := 2 * (Real.sqrt (N * H) * B) * max 1 (A * Q) + N * ((L * P) * (Q ^ 2 / A ^ m))
               ∀ i : W,
                 (Matrix.isHermitian_mul_conjTranspose_self
@@ -10490,19 +10502,9 @@ theorem exists_scaled_gram_schur_bound {q : ℕ} [NeZero q] (hq : Squarefree q)
   let J : Matrix W W ℂ := fun j k ↦ dirichletCorrelation S ws j.val k.val - K j k
   have hs (j k : W) : dirichletCorrelation S ws j.val k.val = K j k + J j k :=
     (add_sub_cancel _ _).symm
-  have hb : 0 ≤ B :=
-    mul_nonneg
-      (mul_nonneg hL.le
-        (add_nonneg (mul_nonneg (by norm_num : 0 ≤ (16 : ℝ)) hC) (mul_nonneg zero_le_two hD)))
-      (mul_nonneg zero_le_two (Nat.cast_nonneg _))
-  have hZ : 0 ≤ Z :=
-    add_nonneg
-      (mul_nonneg (mul_nonneg zero_le_two (mul_nonneg (Real.sqrt_nonneg _) hb))
-        (zero_le_one.trans (le_max_left _ _)))
-      (mul_nonneg (Nat.cast_nonneg _)
-        (mul_nonneg (mul_nonneg hL.le hP) (div_nonneg (sq_nonneg _) (pow_nonneg hA.le _))))
+  obtain ⟨hZ, he⟩ := henergy hA
   obtain ⟨hrow, hcol⟩ := hsums χ t hsep hL f hf
-  exact dirichlet_eigenvalues_schur_le S W ws K J hs hZ hrow hcol (henergy hA) i
+  exact dirichlet_eigenvalues_schur_le S W ws K J hs hZ hrow hcol he i
 
 /-- The inner product of a finite complex vector with itself is its squared norm. -/
 private theorem dot_star_self_eq_energy {ι : Type*} [Fintype ι] (v : ι → ℂ) :
@@ -10630,7 +10632,7 @@ theorem exists_scaled_poisson_count_bound {q : ℕ} [NeZero q] (hq : Squarefree 
                   let ws (n : ℕ) := (w (n / L) : ℂ)
                   let H := 2 * (3 + 2 * Real.log (R + 2))
                   let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + ((m + 2 : ℕ) : ℝ))
-                  let B := L * (16 * C + 2 * D) * (2 * (q.divisors.card : ℝ))
+                  let B := L * (12 * C + D) * (2 * (q.divisors.card : ℝ))
                   let α := 2 * Real.sqrt H * B * max 1 (A * Q)
                   let β := (L * P) * (Q ^ 2 / A ^ m)
                   let E := ∑ n ∈ S, ‖a n‖ ^ 2
@@ -10719,7 +10721,7 @@ theorem exists_scaled_poisson_count_explicit {q : ℕ} [NeZero q] (hq : Squarefr
                 let ws (n : ℕ) := (w (n / L) : ℂ)
                 let H := 2 * (3 + 2 * Real.log (R + 2))
                 let Q := ((q : ℝ) / (2 * Real.pi * L)) * (R + ((m + 2 : ℕ) : ℝ))
-                let B := L * (16 * C + 2 * D) * (2 * (q.divisors.card : ℝ))
+                let B := L * (12 * C + D) * (2 * (q.divisors.card : ℝ))
                 let E := ∑ n ∈ S, ‖a n‖ ^ 2
                 let A := (max 1 (2 * ((L * P) * Q ^ 2) * E / V ^ 2)) ^ (1 / (m : ℝ))
                 let α := 2 * Real.sqrt H * B * max 1 (A * Q)
