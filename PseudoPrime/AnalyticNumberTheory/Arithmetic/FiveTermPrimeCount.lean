@@ -23,17 +23,22 @@ This supplies a stronger product-counting density without a prime table. -/
 theorem four_fifths_le_primeCounting_mul_log {B : ℕ} (hB : 256 ≤ B) :
     (4 / 5 : ℝ) * B ≤ (B.primeCounting : ℝ) * Real.log B := by
   have hBR : (256 : ℝ) ≤ B := by exact_mod_cast hB
-  have hBp : (0 : ℝ) < B := by linarith only [hBR]
-  have ht := Real.log_le_sub_one_of_pos (div_pos hBp (by norm_num only : (0 : ℝ) < 256))
-  rw [Real.log_div hBp.ne' (by norm_num only : (256 : ℝ) ≠ 0),
-    show (256 : ℝ) = 2 ^ (8 : ℕ) by norm_num only, Real.log_pow] at ht
+  have ht := fiveTerm_tangent_lower (show (0 : ℝ) < B by linarith only [hBR]) 8
   norm_num only [Nat.cast_ofNat] at ht
-  have hs : (9 / 10 : ℝ) ≤ chebyshevSlope := by linarith only [chebyshevSlope_bounds.1]
-  have hm := mul_le_mul_of_nonneg_right hs (Nat.cast_nonneg B : (0 : ℝ) ≤ B)
   have hp := psi_lower_fiveTerm (show (30 : ℝ) ≤ B by linarith only [hBR])
-  have hcount := Chebyshev.psi_le_primeCounting_mul_log B
-  have hlog : Real.log 2 ≤ (7 / 10 : ℝ) := by linarith only [Real.log_two_lt_d9]
-  nlinarith only [ht, hm, hp, hcount, hlog, hBR]
+  exact le_trans (by linarith only [ht, hp, hBR]) (Chebyshev.psi_le_primeCounting_mul_log B)
+
+/-- For `y ≥ 256` after rounding down, the floor retains at least half of `y`.
+Monotonicity of the logarithm lets us use the real endpoint in the count bound. -/
+private theorem primeCount_floor_log {y : ℝ} (hy : 256 ≤ ⌊y⌋₊) :
+    2 / 5 * y ≤ (⌊y⌋₊.primeCounting : ℝ) * Real.log y := by
+  have hf := le_trans (by decide : 1 ≤ 256) hy
+  have h1 : (1 : ℝ) ≤ ⌊y⌋₊ := by exact_mod_cast hf
+  have hpos := zero_lt_one.trans_le h1
+  have hy0 := zero_le_one.trans ((Nat.one_le_floor_iff y).mp hf)
+  have hlog := Real.log_le_log hpos (Nat.floor_le hy0)
+  have hm := mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg ⌊y⌋₊.primeCounting)
+  linarith only [four_fifths_le_primeCounting_mul_log hy, hm, Nat.lt_floor_add_one y, h1]
 
 /-- If `0 < A ≤ 1900001/1000000`, `L > 1`, the cutoff is at least 256,
 and `L^(A-b) ≥ (9501/1000) log L`, then `pi(floor(L^A)) ≥ 2 L^b`.
@@ -45,22 +50,13 @@ theorem two_mul_rpow_le_primeCount_of_exp_gap {L A b : ℝ} (hL : 1 < L) (hA : 0
   have hLp : 0 < L := zero_lt_one.trans hL
   have hz : 0 < Real.log L := Real.log_pos hL
   have hpow : 0 ≤ L ^ b := Real.rpow_nonneg hLp.le b
-  have hB1 : (1 : ℝ) ≤ Nat.floor (L ^ A) := by exact_mod_cast (le_trans (by decide : 1 ≤ 256) hB)
-  have hf := Nat.lt_floor_add_one (L ^ A)
-  have hhalf : L ^ A ≤ 2 * (Nat.floor (L ^ A) : ℝ) := by linarith only [hf, hB1]
-  have hlogB :=
-    Real.log_le_log (lt_of_lt_of_le zero_lt_one hB1) (Nat.floor_le (Real.rpow_nonneg hLp.le A))
-  rw [Real.log_rpow hLp A] at hlogB
-  have hpi := four_fifths_le_primeCounting_mul_log (B := Nat.floor (L ^ A)) hB
-  have hm :=
-    mul_le_mul_of_nonneg_left hlogB
-      (Nat.cast_nonneg ((Nat.floor (L ^ A)).primeCounting) : (0 : ℝ) ≤ _)
+  have hpi := primeCount_floor_log hB
+  rw [Real.log_rpow hLp A] at hpi
   have hg := mul_le_mul_of_nonneg_right hgap hpow
   rw [← Real.rpow_add hLp, sub_add_cancel] at hg
-  have hr : 4000 * A ≤ 800 * (9501 / 1000 : ℝ) := by nlinarith only [hA2]
-  have hmargin : 0 ≤ (4 / 5 : ℝ) * (9501 / 1000) / 2 - 2 * A := by nlinarith only [hr]
-  have hs := mul_nonneg hmargin (mul_nonneg hpow hz.le)
+  have hm : 2 * A ≤ (2 / 5 : ℝ) * (9501 / 1000) := by linarith only [hA2]
+  have hs := mul_le_mul_of_nonneg_right hm (mul_nonneg hpow hz.le)
   apply (mul_le_mul_iff_left₀ (mul_pos hA hz)).mp
-  nlinarith only [hpi, hm, hhalf, hg, hs]
+  linarith only [hpi, hg, hs]
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic
