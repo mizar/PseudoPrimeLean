@@ -66,8 +66,7 @@ theorem dirichletRiemannHypothesis_one_iff :
 /-- The challenge's generalized Riemann hypothesis implies the Riemann hypothesis. Apply GRH
 to the primitive trivial character modulo one and use the modulus-one equivalence. This provides
 the ordinary hypothesis to results that need only the Riemann zeta function. -/
-theorem GeneralizedRiemannHypothesis.riemann (h : GeneralizedRiemannHypothesis) :
-    RiemannHypothesis := by
+theorem riemann_of_grh (h : GeneralizedRiemannHypothesis) : RiemannHypothesis := by
   have hDirichlet : DirichletRiemannHypothesis 1 :=
     h 1 1 DirichletCharacter.isPrimitive_one_level_one
   exact dirichletRiemannHypothesis_one_iff.mp hDirichlet

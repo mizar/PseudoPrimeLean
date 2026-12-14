@@ -396,9 +396,9 @@ Lean の定義名
 RH & \texttt{Riemann\allowbreak{}Hypothesis} & Mathlib の RH \\
 \end{longtable}
 
-全指標から原始指標への制限には \lean|DirichletLZerosOnLine.primitive| を使う。\hyperlink{proof:grh-open-strip-zero-transfer}{誘導指標の零点を原始指標へ移す段階}では、非主指標に \lean|DirichletL.L_zero_iff_primitive_of_re_pos| を使う。主指標は \lean|GeneralizedRiemannHypothesis.zeros_on_line| の中で \lean|DirichletCharacter.LFunction_changeLevel| により法1へ移す。
+全指標から原始指標への制限には \lean|primitive_zeros_of_all_zeros| を使う。\hyperlink{proof:grh-open-strip-zero-transfer}{誘導指標の零点を原始指標へ移す段階}では、非主指標に \lean|DirichletL.L_zero_iff_primitive_of_re_pos| を使う。主指標は \lean|zeros_on_line_of_grh| の中で \lean|DirichletCharacter.LFunction_changeLevel| により法1へ移す。
 
-\hyperlink{proof:grh-strip-boundary-classification}{臨界帯の外と境界の零点を分類する段階}は、非主指標では \lean|PrimitiveDirichletLZerosOnLine.nonprincipal|、法1では \lean|PrimitiveDirichletLZerosOnLine.zeta| に対応する。\hyperlink{proof:grh-right-half-reflection}{反射で \(\mathcal A\) から \(\mathcal P\) を得る段階}は \lean|DirichletLNonvanishingRightOfHalf.primitive| であり、逆指標と法1の枝を持つ。\hyperlink{proof:grh-right-half-nonvanishing}{右半平面の非消滅}を与える \lean|GeneralizedRiemannHypothesis.nonvanishing_right| は、境界以右に \lean|DirichletCharacter.LFunction_ne_zero_of_one_le_re| を使う。法1への特殊化は \lean|GeneralizedRiemannHypothesis.riemann| で行う。\cite{G3,G4,G4T}
+\hyperlink{proof:grh-strip-boundary-classification}{臨界帯の外と境界の零点を分類する段階}は、非主指標では \lean|dirichletRH_of_primitive_zeros|、法1では \lean|zeta_zeros_of_primitive_zeros| に対応する。\hyperlink{proof:grh-right-half-reflection}{反射で \(\mathcal A\) から \(\mathcal P\) を得る段階}は \lean|primitive_zeros_of_nonvanishing| であり、逆指標と法1の枝を持つ。\hyperlink{proof:grh-right-half-nonvanishing}{右半平面の非消滅}を与える \lean|nonvanishing_right_of_grh| は、境界以右に \lean|DirichletCharacter.LFunction_ne_zero_of_one_le_re| を使う。法1への特殊化は \lean|GeneralizedRiemannHypothesis.riemann| で行う。\cite{G3,G4,G4T}
 
 以下のコードで \lean|[NeZero q]| は法 \(q\) が0でない条件を渡す。\lean|χ = 1| は主指標との等号であり、\(s=1\) や指標の1での値とは別である。自明零点の式に出る \lean|(n : ℂ)| は自然数を複素数へ移す型変換である。ゼータ関数は紙上の \(s=1\) では極を持つが、Lean の \lean|riemannZeta| は全域関数であり、そこでの値が非零であることを \lean|riemannZeta_one_ne_zero| が示す。\cite{G5}
 

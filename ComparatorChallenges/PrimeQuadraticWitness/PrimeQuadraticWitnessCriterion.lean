@@ -63,8 +63,7 @@ theorem dirichletRiemannHypothesis_one_iff :
   · intro h s hs ht
     exact h s hs ht (fun he => riemannZeta_one_ne_zero (he ▸ hs))
 
-theorem GeneralizedRiemannHypothesis.riemann (h : GeneralizedRiemannHypothesis) :
-    RiemannHypothesis := by
+theorem riemann_of_grh (h : GeneralizedRiemannHypothesis) : RiemannHypothesis := by
   have hDirichlet : DirichletRiemannHypothesis 1 :=
     h 1 1 DirichletCharacter.isPrimitive_one_level_one
   exact dirichletRiemannHypothesis_one_iff.mp hDirichlet

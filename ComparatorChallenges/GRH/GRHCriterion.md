@@ -148,6 +148,6 @@ For the primitive open-strip formulation, the proof can also derive RH directly 
 
 <div class="proof-note">
 
-Lean proofs `dirichletRiemannHypothesis_one_iff` and `GeneralizedRiemannHypothesis.riemann` in [GRHSolution.lean](GRHSolution.lean), and `PrimitiveDirichletLZerosOnLine.zeta` in [EquivalentForms.lean](../../PseudoPrime/AnalyticNumberTheory/GRH/EquivalentForms.lean).
+Lean proofs `dirichletRiemannHypothesis_one_iff` and `riemann_of_grh` in [GRHSolution.lean](GRHSolution.lean), and `zeta_zeros_of_primitive_zeros` in [EquivalentForms.lean](../../PseudoPrime/AnalyticNumberTheory/GRH/EquivalentForms.lean).
 
 </div>
