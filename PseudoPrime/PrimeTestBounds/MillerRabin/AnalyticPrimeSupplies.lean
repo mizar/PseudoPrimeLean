@@ -62,7 +62,7 @@ theorem rhSupplyCheck_sound (hRH : RiemannHypothesis) {b M v j n : ℕ} {lo hi :
 /-- Parameters for an RH prime supply at the square cutoff `root²`. The fields record the
 required prime count, reciprocal relative width, binary logarithm scale and rational logarithm
 upper endpoint. These data are checked once and reused for different product degrees. -/
-structure AnalyticPrimeSupply where
+structure RHPrimes where
   /-- Square root of the prime cutoff. -/
   root : ℕ
   /-- Required lower bound on the number of primes. -/
@@ -76,13 +76,12 @@ structure AnalyticPrimeSupply where
 
 /-- Check a supply using 32 Taylor terms and zero as a lower logarithm endpoint. The checker
 also verifies the upper endpoint and all hypotheses required by the prime-count bound. -/
-def AnalyticPrimeSupply.check (c : AnalyticPrimeSupply) : Bool :=
+def RHPrimes.check (c : RHPrimes) : Bool :=
   rhSupplyCheck c.root c.count c.width c.scale 32 0 c.upper
 
 /-- Under RH, a checked supply yields its stated lower bound on the number of primes. This
 specializes the general rational checker to the fixed Taylor length used by the supply table. -/
-theorem AnalyticPrimeSupply.sound (hRH : RiemannHypothesis) (c : AnalyticPrimeSupply)
-    (h : c.check = true) : c.count ≤ (c.root ^ 2).primeCounting := by
-  exact rhSupplyCheck_sound hRH h
+theorem RHPrimes.sound (hRH : RiemannHypothesis) (c : RHPrimes) (h : c.check = true) :
+    c.count ≤ (c.root ^ 2).primeCounting := by exact rhSupplyCheck_sound hRH h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

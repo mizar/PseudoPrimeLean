@@ -20,7 +20,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- Under RH, at least 189 primes are at most 1600. The first entry of the analytic supply
 table provides the count independently of the repeated-product degree. -/
 theorem prime_count_1600_ge_189 (hRH : RiemannHypothesis) : 189 ≤ (1600 : ℕ).primeCounting := by
-  have hc : (⟨40, 189, 16, 11, 737777 / 100000⟩ : AnalyticPrimeSupply) ∈ analyticSupplies01 := by
+  have hc : (⟨40, 189, 16, 11, 737777 / 100000⟩ : RHPrimes) ∈ analyticSupplies01 := by
     simp only [analyticSupplies01, List.mem_cons, true_or]
   have h := analyticSupplies01_sound hRH _ hc
   norm_num only at h
