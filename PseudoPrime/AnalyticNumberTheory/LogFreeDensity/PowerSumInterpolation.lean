@@ -709,7 +709,7 @@ theorem invPowerSum_3_eta (ρ : ℕ → ℂ) (s : ℂ) (n M : ℕ) (hn : 0 < n) 
     ∃ l ∈ Finset.range n,
       (n : ℝ) / (2 ^ (M + 2 * n) * (3 * η) ^ (M + 1 + l)) ≤
         ‖∑ j ∈ Finset.range n, ((s - ρ j)⁻¹) ^ (M + 1 + l)‖ := by
-  exact invPowerSum_disk ρ s n M hn (3 * η) (by positivity) hρ
+  exact invPowerSum_disk ρ s n M hn (3 * η) (mul_pos (by norm_num only) hη) hρ
 
 /--
 Inputs: a finite set of complex numbers, a power, and a uniform upper bound for their norms.
@@ -773,133 +773,75 @@ theorem tail_power_margin (n m M l : ℕ) {η Rtail : ℝ} (hη : 0 < η) (hRtai
     (hscale : 3 * η * Rtail ≤ 1)
     (hbase : 2 * (m : ℝ) * (3 * η * Rtail) ^ (M + 1) ≤ (n : ℝ) / 2 ^ (M + 2 * n)) :
     2 * ((m : ℝ) * Rtail ^ (M + 1 + l)) ≤ (n : ℝ) / (2 ^ (M + 2 * n) * (3 * η) ^ (M + 1 + l)) := by
-  have hb0 : 0 ≤ 3 * η * Rtail := by positivity
-  have hp := pow_le_pow_of_le_one hb0 hscale (Nat.le_add_right (M + 1) l)
-  have hpower : 2 * (m : ℝ) * (3 * η * Rtail) ^ (M + 1 + l) ≤ (n : ℝ) / 2 ^ (M + 2 * n) := by
-    calc
-      2 * (m : ℝ) * (3 * η * Rtail) ^ (M + 1 + l) ≤ 2 * (m : ℝ) * (3 * η * Rtail) ^ (M + 1) :=
-        mul_le_mul_of_nonneg_left hp (by positivity)
-      _ ≤ (n : ℝ) / 2 ^ (M + 2 * n) := hbase
-  rw [le_div_iff₀ (by positivity)]
-  calc
-    (2 * ((m : ℝ) * Rtail ^ (M + 1 + l))) * (2 ^ (M + 2 * n) * (3 * η) ^ (M + 1 + l)) =
-        (2 * (m : ℝ) * (3 * η * Rtail) ^ (M + 1 + l)) * 2 ^ (M + 2 * n) :=
-      by
-      rw [mul_pow]; ring
-    _ ≤ ((n : ℝ) / 2 ^ (M + 2 * n)) * 2 ^ (M + 2 * n) :=
-      mul_le_mul_of_nonneg_right hpower (by positivity)
-    _ = (n : ℝ) := by rw [div_mul_cancel₀ _ (by positivity)]
+  have hpos : 0 < 3 * η := mul_pos (by norm_num only) hη
+  have hp := pow_le_pow_of_le_one (mul_nonneg hpos.le hRtail) hscale (Nat.le_add_right (M + 1) l)
+  rw [div_mul_eq_div_div, le_div_iff₀ (pow_pos hpos _)]
+  refine
+    le_trans ?_
+      ((mul_le_mul_of_nonneg_left hp
+            (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) (Nat.cast_nonneg m))).trans
+        hbase)
+  rw [mul_pow]
+  exact le_of_eq (by ring)
+
+/-- Clearing the positive dyadic denominator makes the tail geometric in the starting
+order M. This equivalence also covers an empty remote family or a zero ratio. -/
+private theorem tail_margin_iff (m n M : ℕ) (r : ℝ) :
+    2 * (m : ℝ) * r ^ (M + 1) ≤ (n : ℝ) / 2 ^ (M + 2 * n) ↔
+      (2 * r * m) * (2 * r) ^ M * 2 ^ (2 * n) ≤ (n : ℝ) := by
+  rw [le_div_iff₀ (pow_pos (by norm_num only : (0 : ℝ) < 2) _), pow_add 2, mul_pow, pow_succ]
+  ring_nf
 
 /--
 Inputs: a positive local multiplicity count and a nonnegative tail ratio strictly below one half.
 Claim: some starting exponent makes the first tail term at most the local Turán lower bound.
-Proof: the geometric sequence with ratio twice the tail ratio tends to zero; choose an exponent
-where it is smaller than the explicit threshold determined by the local count and block length.
+Proof: after clearing the denominator, the entire left side tends to zero with ratio twice
+the tail ratio. Choose an exponent where it is smaller than the positive local count.
 Role: removes the free initial-margin premise from the geometric-tail zero detector.
 -/
 theorem exists_tail_margin (m n : ℕ) (hn : 0 < n) {r : ℝ} (hr0 : 0 ≤ r) (hr : r < 1 / 2) :
     ∃ M : ℕ, 2 * (m : ℝ) * r ^ (M + 1) ≤ (n : ℝ) / 2 ^ (M + 2 * n) := by
-  let A : ℝ := 2 * (m : ℝ) * r + 1
-  let B : ℝ := 2 ^ (2 * n)
-  have hlim : Filter.Tendsto (fun M : ℕ => (2 * r) ^ M) Filter.atTop (nhds 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity) (by linarith only [hr])
-  have hε : 0 < (n : ℝ) / (A * B) := by
-    dsimp [A, B]
-    positivity
-  obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.1 hlim) ((n : ℝ) / (A * B)) hε
-  refine ⟨N, ?_⟩
-  have hdist := hN N le_rfl
-  rw [Real.dist_eq, sub_zero] at hdist
-  have hp : 0 ≤ (2 * r) ^ N := by positivity
-  rw [abs_of_nonneg hp] at hdist
-  have hABpos : 0 < A * B := by positivity
-  have hprod : (2 * r) ^ N * (A * B) < n := (lt_div_iff₀ hABpos).mp hdist
-  have hfactor :
-    2 * (m : ℝ) * r ^ (N + 1) * 2 ^ (N + 2 * n) =
-      (2 * (m : ℝ) * r) * (2 * r) ^ N * 2 ^ (2 * n) := by
-    rw [pow_add]
-    ring
-  have hcoef : 2 * (m : ℝ) * r ≤ A := by
-    dsimp [A]
-    linarith only [mul_nonneg (Nat.cast_nonneg m) hr0]
-  rw [le_div_iff₀ (by positivity : (0 : ℝ) < 2 ^ (N + 2 * n))]
-  rw [hfactor]
-  calc
-    (2 * (m : ℝ) * r) * (2 * r) ^ N * 2 ^ (2 * n) =
-        (2 * (m : ℝ) * r) * ((2 * r) ^ N * 2 ^ (2 * n)) :=
-      by ring
-    _ ≤ A * ((2 * r) ^ N * 2 ^ (2 * n)) := mul_le_mul_of_nonneg_right hcoef (by positivity)
-    _ = (2 * r) ^ N * (A * B) := by
-      dsimp [B]; ring
-    _ ≤ n := le_of_lt hprod
+  have h :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) hr0)
+      (by linarith only [hr])
+  have hlim := (h.const_mul (2 * r * m)).mul_const ((2 : ℝ) ^ (2 * n))
+  rw [mul_zero, zero_mul] at hlim
+  obtain ⟨M, hM⟩ := (hlim.eventually_lt_const (Nat.cast_pos.mpr hn : (0 : ℝ) < n)).exists
+  exact ⟨M, (tail_margin_iff m n M r).mpr hM.le⟩
+
+/-- The inequality 2m ≤ 2^m absorbs the number of remote terms after m halvings.
+The resulting half is available even for an empty family. -/
+private theorem half_pow_mass (m : ℕ) : (m : ℝ) * (1 / 2 : ℝ) ^ m ≤ 1 / 2 := by
+  have h : 2 * (m : ℝ) ≤ (2 : ℝ) ^ m := by exact_mod_cast Nat.mul_le_pow (by decide : (2 : ℕ) ≠ 1) m
+  rw [one_div, inv_pow, mul_inv_le_iff₀ (pow_pos (by norm_num only : (0 : ℝ) < 2) _)]
+  linarith only [h]
 
 /--
 Inputs: the number of remote terms and a positive local block length.
 Claim: for remote-to-near ratio `3/8`, the initial tail margin holds at the explicit exponent
 `4 * (m + 2 * n)`.
-Proof: use `(3/4)^4 ≤ 1/2`, cancel the height-block factor, and bound `m / 2^m` by one.
+Proof: use `(3/4)^4 ≤ 1/2`, cancel the height-block factor, and bound `m / 2^m` by one half.
 Role: makes the starting exponent in the separated-zero detector linear in the local and remote
 term counts.
 -/
 theorem tail_base_margin_3_8 (m n : ℕ) (hn : 0 < n) :
     2 * (m : ℝ) * (3 / 8 : ℝ) ^ (4 * (m + 2 * n) + 1) ≤
       (n : ℝ) / 2 ^ (4 * (m + 2 * n) + 2 * n) := by
-  let a : ℕ := m + 2 * n
-  have hstep : (3 / 4 : ℝ) ^ 4 ≤ 1 / 2 := by norm_num only
-  have hgeom : (3 / 4 : ℝ) ^ (4 * a) ≤ (1 / 2 : ℝ) ^ a := by
-    rw [pow_mul]
-    exact pow_le_pow_left₀ (by norm_num only) hstep _
-  have hcancel : (1 / 2 : ℝ) ^ (2 * n) * 2 ^ (2 * n) = 1 := by
-    rw [← mul_pow]
-    norm_num only [one_pow]
-  have hgeom' : (3 / 4 : ℝ) ^ (4 * (m + 2 * n)) * 2 ^ (2 * n) ≤ (1 / 2 : ℝ) ^ m := by
-    have hgeom'' : (3 / 4 : ℝ) ^ (4 * (m + 2 * n)) ≤ (1 / 2 : ℝ) ^ (m + 2 * n) := by
-      change (3 / 4 : ℝ) ^ (4 * a) ≤ (1 / 2 : ℝ) ^ a
-      exact hgeom
-    calc
-      _ ≤ (1 / 2 : ℝ) ^ (m + 2 * n) * 2 ^ (2 * n) :=
-        mul_le_mul_of_nonneg_right hgeom'' (by positivity)
-      _ = (1 / 2 : ℝ) ^ m * ((1 / 2 : ℝ) ^ (2 * n) * 2 ^ (2 * n)) := by
-        rw [pow_add]; ring
-      _ = _ := by rw [hcancel, mul_one]
-  let M : ℕ := 4 * (m + 2 * n)
-  have hpowid : (3 / 8 : ℝ) ^ (M + 1) * 2 ^ M = (3 / 8 : ℝ) * (3 / 4 : ℝ) ^ M := by
-    rw [pow_succ]
-    calc
-      ((3 / 8 : ℝ) ^ M * (3 / 8 : ℝ)) * 2 ^ M = ((3 / 8 : ℝ) ^ M * 2 ^ M) * (3 / 8 : ℝ) := by ring
-      _ = ((3 / 8 : ℝ) * 2) ^ M * (3 / 8 : ℝ) := by rw [← mul_pow]
-      _ = (3 / 4 : ℝ) ^ M * (3 / 8 : ℝ) := by norm_num only
-      _ = _ := by ring
-  have hdenpow : (2 : ℝ) ^ (M + 2 * n) = 2 ^ M * 2 ^ (2 * n) := by rw [pow_add]
-  have hprod : (2 * (m : ℝ) * (3 / 8 : ℝ) ^ (M + 1)) * 2 ^ (M + 2 * n) ≤ n := by
-    rw [hdenpow]
-    calc
-      2 * (m : ℝ) * (3 / 8 : ℝ) ^ (M + 1) * (2 ^ M * 2 ^ (2 * n)) =
-          2 * (m : ℝ) * ((3 / 8 : ℝ) ^ (M + 1) * 2 ^ M) * 2 ^ (2 * n) :=
-        by ring
-      _ = 2 * (m : ℝ) * ((3 / 8 : ℝ) * (3 / 4 : ℝ) ^ M) * 2 ^ (2 * n) := by rw [hpowid]
-      _ = (3 / 4 : ℝ) * (m : ℝ) * ((3 / 4 : ℝ) ^ (4 * (m + 2 * n)) * 2 ^ (2 * n)) := by
-        dsimp only [M]
-        ring
-      _ ≤ (3 / 4 : ℝ) * (m : ℝ) * (1 / 2 : ℝ) ^ m :=
-        mul_le_mul_of_nonneg_left hgeom' (by positivity)
-      _ ≤ (m : ℝ) * (1 / 2 : ℝ) ^ m := by
-        have hmnonneg : 0 ≤ (m : ℝ) := Nat.cast_nonneg _
-        have hmul : (3 / 4 : ℝ) * (m : ℝ) ≤ (m : ℝ) := by nlinarith only [hmnonneg]
-        exact mul_le_mul_of_nonneg_right hmul (pow_nonneg (by norm_num only) _)
-      _ ≤ 1 := by
-        have hnat : 2 * m ≤ 2 ^ m := Nat.mul_le_pow (by decide) m
-        have hmle : m ≤ 2 ^ m := by omega
-        have hpow : (2 : ℝ) ^ m * (1 / 2 : ℝ) ^ m = 1 := by
-          rw [← mul_pow]
-          norm_num only [one_pow]
-        calc
-          (m : ℝ) * (1 / 2 : ℝ) ^ m ≤ (2 : ℝ) ^ m * (1 / 2 : ℝ) ^ m :=
-            mul_le_mul_of_nonneg_right (by exact_mod_cast hmle) (pow_nonneg (by norm_num only) _)
-          _ = 1 := hpow
-      _ ≤ (n : ℝ) := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt hn))
-  have hdiv := (le_div_iff₀ (by positivity : (0 : ℝ) < 2 ^ (M + 2 * n))).2 hprod
-  simpa only [M] using hdiv
+  rw [tail_margin_iff, show (2 : ℝ) * (3 / 8) = 3 / 4 by norm_num only, pow_mul]
+  have hp :=
+    pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ (3 / 4) ^ 4)
+      (by norm_num only : (3 / 4 : ℝ) ^ 4 ≤ 1 / 2) (m + 2 * n)
+  have hm := mul_le_of_le_one_left (Nat.cast_nonneg m) (by norm_num only : (3 / 4 : ℝ) ≤ 1)
+  refine
+    (mul_le_mul_of_nonneg_right
+          (mul_le_mul hm hp (pow_nonneg (by norm_num only) _) (Nat.cast_nonneg m))
+          (pow_nonneg (by norm_num only : (0 : ℝ) ≤ 2) _)).trans
+      ?_
+  rw [pow_add, ← mul_assoc, mul_assoc _ ((1 / 2 : ℝ) ^ (2 * n)), ← mul_pow,
+    one_div_mul_cancel (by norm_num only : (2 : ℝ) ≠ 0), one_pow, mul_one]
+  exact
+    (half_pow_mass m).trans
+      ((by norm_num only : (1 / 2 : ℝ) ≤ 1).trans (by exact_mod_cast (Nat.succ_le_of_lt hn)))
 
 /--
 Inputs: the local and tail data from the preceding split estimate,
@@ -958,43 +900,12 @@ theorem invSum_tail_ratio (ρ τ : ℕ → ℂ) (s : ℂ) (n m : ℕ) (hn : 0 < 
         ((n : ℝ) / (2 ^ (M + 2 * n) * (3 * η) ^ (M + 1 + l))) / 2 ≤
           ‖(∑ j ∈ Finset.range n, ((s - ρ j)⁻¹) ^ (M + 1 + l)) +
               ∑ j ∈ Finset.range m, ((s - τ j)⁻¹) ^ (M + 1 + l)‖ := by
-  have hratio0 : 0 ≤ 3 * η * Rtail := by positivity
-  obtain ⟨M, hbase⟩ := exists_tail_margin m n hn hratio0 (by linarith only [hscale])
-  obtain ⟨l, hl, hbound⟩ :=
-    invSum_geometric_tail ρ τ s n m M hn hη Rtail hRtail hρ hτ
-      (le_of_lt (lt_trans hscale (by norm_num only : (1 / 2 : ℝ) < 1))) hbase
-  exact ⟨M, l, hl, hbound⟩
-
-/--
-Inputs: local zeros within `3η` and a finite remote family whose points are at distance at least
-`8η` from the center.
-Claim: some starting exponent and a subsequent block exponent give a positive combined reciprocal
-power-sum lower bound.
-Proof: the remote inverse distances are at most `1/(8η)`, so their ratio to the local scale `3η`
-is `3/8 < 1/2`; apply the automatic exponent-selection theorem.
-Role: turns an annular zero separation into the finite-tail zero-detection interface.
--/
-theorem invSum_remote_disk (ρ τ : ℕ → ℂ) (s : ℂ) (n m : ℕ) (hn : 0 < n) {η : ℝ} (hη : 0 < η)
-    (hρ : ∀ j < n, 0 < ‖s - ρ j‖ ∧ ‖s - ρ j‖ ≤ 3 * η) (hτ : ∀ j < m, 8 * η ≤ ‖s - τ j‖) :
-    ∃ M : ℕ,
-      ∃ l ∈ Finset.range n,
-        ((n : ℝ) / (2 ^ (M + 2 * n) * (3 * η) ^ (M + 1 + l))) / 2 ≤
-          ‖(∑ j ∈ Finset.range n, ((s - ρ j)⁻¹) ^ (M + 1 + l)) +
-              ∑ j ∈ Finset.range m, ((s - τ j)⁻¹) ^ (M + 1 + l)‖ := by
-  let Rtail : ℝ := (8 * η)⁻¹
-  have hRtail : 0 ≤ Rtail := by
-    dsimp [Rtail]; positivity
-  have hτbound : ∀ j < m, ‖(s - τ j)⁻¹‖ ≤ Rtail := by
-    intro j hj
-    rw [norm_inv]
-    dsimp [Rtail]
-    simpa only [one_div] using one_div_le_one_div_of_le (by positivity : (0 : ℝ) < 8 * η) (hτ j hj)
-  have hscale : 3 * η * Rtail < 1 / 2 := by
-    dsimp [Rtail]
-    have heq : 3 * η * (8 * η)⁻¹ = 3 / 8 := by field_simp [ne_of_gt hη]
-    rw [heq]
-    norm_num only
-  exact invSum_tail_ratio ρ τ s n m hn hη Rtail hRtail hρ hτbound hscale
+  have hratio0 := mul_nonneg (mul_pos (by norm_num only : (0 : ℝ) < 3) hη).le hRtail
+  obtain ⟨M, hbase⟩ := exists_tail_margin m n hn hratio0 hscale
+  exact
+    ⟨M,
+      invSum_geometric_tail ρ τ s n m M hn hη Rtail hRtail hρ hτ
+        (hscale.le.trans (by norm_num only)) hbase⟩
 
 /--
 Inputs: local zeros in the `3η` disk and a finite remote family at distance at least `8η`.
@@ -1010,163 +921,56 @@ theorem invSum_remote_fixed (ρ τ : ℕ → ℂ) (s : ℂ) (n m : ℕ) (hn : 0 
         ‖(∑ j ∈ Finset.range n, ((s - ρ j)⁻¹) ^ (4 * (m + 2 * n) + 1 + l)) +
             ∑ j ∈ Finset.range m, ((s - τ j)⁻¹) ^ (4 * (m + 2 * n) + 1 + l)‖ := by
   let M : ℕ := 4 * (m + 2 * n)
-  let Rtail : ℝ := (8 * η)⁻¹
-  have hRtail : 0 ≤ Rtail := by
-    dsimp only [Rtail]
-    positivity
-  have hτbound : ∀ j < m, ‖(s - τ j)⁻¹‖ ≤ Rtail := by
+  have h8 : 0 < 8 * η := mul_pos (by norm_num only) hη
+  have hτbound : ∀ j < m, ‖(s - τ j)⁻¹‖ ≤ (8 * η)⁻¹ := by
     intro j hj
     rw [norm_inv]
-    dsimp only [Rtail]
-    simpa only [one_div] using one_div_le_one_div_of_le (by positivity : (0 : ℝ) < 8 * η) (hτ j hj)
-  have hscale : 3 * η * Rtail ≤ 1 := by
-    dsimp only [Rtail]
-    have heq : 3 * η * (8 * η)⁻¹ = (3 / 8 : ℝ) := by field_simp [ne_of_gt hη]
-    rw [heq]
+    exact inv_anti₀ h8 (hτ j hj)
+  have heq : 3 * η * (8 * η)⁻¹ = 3 / 8 := by rw [← div_eq_mul_inv, mul_div_mul_right _ _ hη.ne']
+  apply invSum_geometric_tail ρ τ s n m M hn hη _ (inv_nonneg.mpr h8.le) hρ hτbound
+  · rw [heq]
     norm_num only
-  have hbase : 2 * (m : ℝ) * (3 * η * Rtail) ^ (M + 1) ≤ (n : ℝ) / 2 ^ (M + 2 * n) := by
-    dsimp only [Rtail, M]
-    have heq : 3 * η * (8 * η)⁻¹ = (3 / 8 : ℝ) := by field_simp [ne_of_gt hη]
-    rw [heq]
+  · rw [heq]
     exact tail_base_margin_3_8 m n hn
-  obtain ⟨l, hl, hbound⟩ :=
-    invSum_geometric_tail ρ τ s n m M hn hη Rtail hRtail hρ hτbound hscale hbase
-  refine ⟨l, hl, ?_⟩
-  simpa only [M] using hbound
 
-/--
-Inputs: a distinguished zero within `5η/4` of the center and a remote zero at distance at least
-`8η`.
-Claim: the remote reciprocal norm is at most `5/32` times the distinguished reciprocal norm.
-Proof: invert the two distance bounds and compare the resulting rational factors.
-Role: quantifies the separation available when a local disk is centered at `1 + η + it` and the
-distinguished zero lies within `η/4` of `1 + it`.
--/
-theorem remoteInv_le_5_32 (s ρ τ : ℂ) {η : ℝ} (hη : 0 < η) (hnear0 : 0 < ‖s - ρ‖)
-    (hnear : ‖s - ρ‖ ≤ 5 * η / 4) (hremote : 8 * η ≤ ‖s - τ‖) :
-    ‖(s - τ)⁻¹‖ ≤ (5 / 32 : ℝ) * ‖(s - ρ)⁻¹‖ := by
-  rw [norm_inv, norm_inv]
-  have hremote' : 1 / ‖s - τ‖ ≤ 1 / (8 * η) := one_div_le_one_div_of_le (by positivity) hremote
-  have hnear' : 1 / (5 * η / 4) ≤ 1 / ‖s - ρ‖ := one_div_le_one_div_of_le (by positivity) hnear
-  have hbound : 1 / ‖s - τ‖ ≤ (5 / 32 : ℝ) * (1 / ‖s - ρ‖) := by
-    calc
-      1 / ‖s - τ‖ ≤ 1 / (8 * η) := hremote'
-      _ = (5 / 32 : ℝ) * (1 / (5 * η / 4)) := by
-        field_simp; ring
-      _ ≤ (5 / 32 : ℝ) * (1 / ‖s - ρ‖) := mul_le_mul_of_nonneg_left hnear' (by norm_num only)
-  simpa only [one_div] using hbound
+/-- Given a near node at positive distance at most r times the remote distance,
+the remote reciprocal norm is at most r times the near reciprocal norm.
+The distance comparison excludes zero at the remote node and permits clearing both
+denominators in the pointwise estimate used for finite tails. -/
+theorem remoteInv_le_ratio (s ρ τ : ℂ) {r : ℝ} (hnear : 0 < ‖s - ρ‖) (h : ‖s - ρ‖ ≤ r * ‖s - τ‖) :
+    ‖(s - τ)⁻¹‖ ≤ r * ‖(s - ρ)⁻¹‖ := by
+  have ht : 0 < ‖s - τ‖ :=
+    lt_of_le_of_ne (norm_nonneg _)
+      (fun heq ↦ by
+        rw [← heq, mul_zero] at h
+        exact hnear.not_ge h)
+  rw [norm_inv, norm_inv, inv_le_iff_one_le_mul₀ ht, mul_right_comm, ← div_eq_mul_inv,
+    one_le_div hnear]
+  exact h
 
-/--
-Inputs: a distinguished zero within `5η/4` of the center and a finite family at distance at least
-`8η`.
-Claim: each reciprocal power sum over the remote family is bounded by its cardinality times the
-`k`th power of `5/32` times the distinguished reciprocal norm.
-Proof: apply the pointwise reciprocal separation and the finite power-sum norm bound.
-Role: supplies the finite remote-error term for the maximal-node zero detector.
--/
-theorem remotePowers_near_le (s ρ : ℂ) (τ : ℕ → ℂ) (m k : ℕ) {η : ℝ} (hη : 0 < η)
-    (hnear0 : 0 < ‖s - ρ‖) (hnear : ‖s - ρ‖ ≤ 5 * η / 4) (hremote : ∀ j < m, 8 * η ≤ ‖s - τ j‖) :
-    ‖∑ j ∈ Finset.range m, ((s - τ j)⁻¹) ^ k‖ ≤ (m : ℝ) * ((5 / 32 : ℝ) * ‖(s - ρ)⁻¹‖) ^ k := by
-  have hbound :=
-    norm_pow_sum_le_card (Finset.range m) (fun j => (s - τ j)⁻¹) k (r := (5 / 32 : ℝ) * ‖(s - ρ)⁻¹‖)
-      (by
-        intro j hj
-        exact remoteInv_le_5_32 s ρ (τ j) hη hnear0 hnear (hremote j (Finset.mem_range.mp hj)))
-  simpa only [Finset.card_range] using hbound
+/-- If each of m remote distances dominates the positive near distance after scaling
+by r, the sum of reciprocal powers of order k is bounded by m times the scaled
+near reciprocal norm to that power. Apply the pointwise ratio before summing.
+This handles both the small and large exclusion disks. -/
+theorem remotePowers_le_ratio (s ρ : ℂ) (τ : ℕ → ℂ) (m k : ℕ) {r : ℝ} (hnear : 0 < ‖s - ρ‖)
+    (h : ∀ j < m, ‖s - ρ‖ ≤ r * ‖s - τ j‖) :
+    ‖∑ j ∈ Finset.range m, ((s - τ j)⁻¹) ^ k‖ ≤ (m : ℝ) * (r * ‖(s - ρ)⁻¹‖) ^ k := by
+  simpa only [Finset.card_range] using
+    norm_pow_sum_le_card (Finset.range m) (fun j ↦ (s - τ j)⁻¹) k
+      (fun j hj ↦ remoteInv_le_ratio s ρ (τ j) hnear (h j (Finset.mem_range.mp hj)))
 
-/--
-Inputs: a distinguished zero within `5η/4` of the center and a remote zero at distance at least
-`80η`.
-Claim: the remote reciprocal norm is at most `1/64` times the distinguished reciprocal norm.
-Proof: invert the distance bounds and compare the resulting rational factors.
-Role: provides enough separation for the maximum-node power-sum lower bound with base `1/50`.
--/
-theorem remoteInv_le_div_64 (s ρ τ : ℂ) {η : ℝ} (hη : 0 < η) (hnear0 : 0 < ‖s - ρ‖)
-    (hnear : ‖s - ρ‖ ≤ 5 * η / 4) (hremote : 80 * η ≤ ‖s - τ‖) :
-    ‖(s - τ)⁻¹‖ ≤ (1 / 64 : ℝ) * ‖(s - ρ)⁻¹‖ := by
-  rw [norm_inv, norm_inv]
-  have hremote' : 1 / ‖s - τ‖ ≤ 1 / (80 * η) := one_div_le_one_div_of_le (by positivity) hremote
-  have hnear' : 1 / (5 * η / 4) ≤ 1 / ‖s - ρ‖ := one_div_le_one_div_of_le (by positivity) hnear
-  have hbound : 1 / ‖s - τ‖ ≤ (1 / 64 : ℝ) * (1 / ‖s - ρ‖) := by
-    calc
-      1 / ‖s - τ‖ ≤ 1 / (80 * η) := hremote'
-      _ = (1 / 64 : ℝ) * (1 / (5 * η / 4)) := by
-        field_simp; ring
-      _ ≤ (1 / 64 : ℝ) * (1 / ‖s - ρ‖) := mul_le_mul_of_nonneg_left hnear' (by norm_num only)
-  simpa only [one_div] using hbound
-
-/--
-Inputs: a distinguished zero within `5η/4` of the center and a finite family at distance at least
-`80η`.
-Claim: the remote reciprocal power sum of order `k` is bounded by the family size times the
-`k`th power of `1/64` times the distinguished reciprocal norm.
-Proof: apply the pointwise separation bound and the finite power-sum norm estimate.
-Role: controls the tail after applying the maximum-node theorem to a larger local disk.
--/
-theorem remotePowers_80eta_le (s ρ : ℂ) (τ : ℕ → ℂ) (m k : ℕ) {η : ℝ} (hη : 0 < η)
-    (hnear0 : 0 < ‖s - ρ‖) (hnear : ‖s - ρ‖ ≤ 5 * η / 4) (hremote : ∀ j < m, 80 * η ≤ ‖s - τ j‖) :
-    ‖∑ j ∈ Finset.range m, ((s - τ j)⁻¹) ^ k‖ ≤ (m : ℝ) * ((1 / 64 : ℝ) * ‖(s - ρ)⁻¹‖) ^ k := by
-  have hbound :=
-    norm_pow_sum_le_card (Finset.range m) (fun j => (s - τ j)⁻¹) k (r := (1 / 64 : ℝ) * ‖(s - ρ)⁻¹‖)
-      (by
-        intro j hj
-        exact remoteInv_le_div_64 s ρ (τ j) hη hnear0 hnear (hremote j (Finset.mem_range.mp hj)))
-  simpa only [Finset.card_range] using hbound
-
-/--
-Inputs: a positive block length `n` and an exponent `k ≥ n`.
-Claim: the Kolesnik–Straus coefficient for the choice `M = n` is at least `50⁻ᵏ`.
-Proof: use `exp 1 < 3` to bound the coefficient base below by `1/24`, then compare powers.
-Role: converts the Kolesnik–Straus estimate into the coarser exponential threshold used by the
-zero detector.
--/
-theorem ks_coeff_equal_bound (n k : ℕ) (hn : 0 < n) (hk : n ≤ k) :
-    ((n : ℝ) / (4 * Real.exp 1 * ((n : ℝ) + n))) ^ n ≥ (1 / (50 : ℝ)) ^ k := by
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  have he : Real.exp 1 < 3 := Real.exp_one_lt_three
-  have hbaseeq : (n : ℝ) / (4 * Real.exp 1 * ((n : ℝ) + n)) = 1 / (8 * Real.exp 1) := by
-    field_simp
-    ring
-  have h24 : (1 / (24 : ℝ)) < 1 / (8 * Real.exp 1) := by
-    apply one_div_lt_one_div_of_lt
-    · positivity
-    · nlinarith only [he]
-  have hbase : (1 / (50 : ℝ)) ≤ (n : ℝ) / (4 * Real.exp 1 * ((n : ℝ) + n)) := by
-    rw [hbaseeq]
-    have h50 : (1 / (50 : ℝ)) < 1 / 24 := by norm_num only
-    exact le_trans h50.le h24.le
-  have hpow : (1 / (50 : ℝ)) ^ k ≤ (1 / (50 : ℝ)) ^ n :=
-    pow_le_pow_of_le_one (by norm_num only) (by norm_num only) hk
-  exact le_trans hpow (pow_le_pow_left₀ (by norm_num only) hbase n)
-
-/--
-Inputs: a positive block length `n` and an exponent `k ≥ n` in the Kolesnik--Straus block with
-initial offset `3n`.
-
-Claim: the coefficient `(n / (4e(4n)))^n` is at least `50⁻ᵏ`.
-
-Proof: use `exp 1 < 3` to bound the coefficient base below by `1/48`, then compare powers.
-
-Role: matches the exponent range beginning at `3n + 1` to the `1/50` finite-tail margin.
--/
-theorem ks_coeff_triple_bound (n k : ℕ) (hn : 0 < n) (hk : n ≤ k) :
-    ((n : ℝ) / (4 * Real.exp 1 * ((n : ℝ) + 3 * n))) ^ n ≥ (1 / (50 : ℝ)) ^ k := by
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  have he : Real.exp 1 < 3 := Real.exp_one_lt_three
-  have hbaseeq : (n : ℝ) / (4 * Real.exp 1 * ((n : ℝ) + 3 * n)) = 1 / (16 * Real.exp 1) := by
-    field_simp
-    ring
-  have h48e : (1 / (48 : ℝ)) < 1 / (16 * Real.exp 1) := by
-    apply one_div_lt_one_div_of_lt
-    · positivity
-    · nlinarith only [he]
-  have hbase : (1 / (50 : ℝ)) ≤ (n : ℝ) / (4 * Real.exp 1 * ((n : ℝ) + 3 * n)) := by
-    rw [hbaseeq]
-    have h50 : (1 / (50 : ℝ)) < 1 / 48 := by norm_num only
-    exact le_trans h50.le h48e.le
-  have hpow : (1 / (50 : ℝ)) ^ k ≤ (1 / (50 : ℝ)) ^ n :=
-    pow_le_pow_of_le_one (by norm_num only) (by norm_num only) hk
-  exact le_trans hpow (pow_le_pow_left₀ (by norm_num only) hbase n)
+/-- For a positive block length n, an offset t between zero and 3n, and k ≥ n,
+the Kolesnik–Straus coefficient is at least 50⁻ᵏ. The denominator is bounded by
+48n using exp 1 < 3. This gives a common scale for comparison with finite tails. -/
+theorem ks_coeff_lower {n k : ℕ} {t : ℝ} (hn : 0 < n) (hk : n ≤ k) (ht : 0 ≤ t) (htn : t ≤ 3 * n) :
+    ((n : ℝ) / (4 * Real.exp 1 * ((n : ℝ) + t))) ^ n ≥ (1 / (50 : ℝ)) ^ k := by
+  have h : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hs := add_pos_of_pos_of_nonneg h ht
+  refine
+    (pow_le_pow_of_le_one (by norm_num only : (0 : ℝ) ≤ 1 / 50) (by norm_num only) hk).trans
+      (pow_le_pow_left₀ (by norm_num only) ?_ n)
+  rw [div_le_div_iff₀ (by norm_num only) (mul_pos (mul_pos (by norm_num only) (Real.exp_pos _)) hs)]
+  linarith only [mul_lt_mul_of_pos_right Real.exp_one_lt_three hs, htn, h]
 
 /--
 Inputs: `m` remote nodes and an exponent at least three times `m`.
@@ -1180,34 +984,14 @@ half of a Kolesnik--Straus main term with base `1/50`.
 -/
 theorem remote_ratio_le_half (m k : ℕ) (hk : 3 * m ≤ k) :
     (m : ℝ) * ((50 : ℝ) / 64) ^ k ≤ 1 / 2 := by
-  have htwo : 2 * m ≤ 2 ^ m := Nat.mul_le_pow (by decide) m
-  have htwoR : 2 * (m : ℝ) ≤ (2 : ℝ) ^ m := by exact_mod_cast htwo
-  have hden : (0 : ℝ) < (2 : ℝ) ^ m := by positivity
-  have hratio : (50 : ℝ) / 64 = 25 / 32 := by norm_num only
-  have hthird : (25 / 32 : ℝ) ^ 3 ≤ 1 / 2 := by norm_num only
-  have hkdecomp : k = 3 * m + (k - 3 * m) := by omega
-  have hthree : ((25 : ℝ) / 32) ^ (3 * m) ≤ (1 / 2 : ℝ) ^ m := by
-    have heq : ((25 : ℝ) / 32) ^ (3 * m) = (((25 : ℝ) / 32) ^ 3) ^ m := by rw [pow_mul]
-    rw [heq]
-    exact pow_le_pow_left₀ (by positivity) hthird m
-  have htail : ((25 : ℝ) / 32) ^ (k - 3 * m) ≤ 1 :=
-    pow_le_one₀ (by norm_num only) (by norm_num only)
-  have hpow : ((50 : ℝ) / 64) ^ k ≤ (1 / 2 : ℝ) ^ m := by
-    rw [hkdecomp, hratio, pow_add]
-    calc
-      ((25 : ℝ) / 32) ^ (3 * m) * ((25 : ℝ) / 32) ^ (k - 3 * m) ≤ (1 / 2 : ℝ) ^ m * 1 :=
-        mul_le_mul hthree htail (by positivity) (by positivity)
-      _ = (1 / 2 : ℝ) ^ m := mul_one _
-  have hratio_final : (m : ℝ) * (1 / 2 : ℝ) ^ m ≤ 1 / 2 := by
-    rw [show (1 / 2 : ℝ) ^ m = 1 / (2 : ℝ) ^ m by
-        rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num only, inv_pow, one_div]]
-    calc
-      (m : ℝ) * (1 / (2 : ℝ) ^ m) = (m : ℝ) / (2 : ℝ) ^ m := by ring
-      _ ≤ 1 / 2 := (div_le_iff₀ hden).2 (by nlinarith only [htwoR])
-  exact le_trans (mul_le_mul_of_nonneg_left hpow (Nat.cast_nonneg _)) hratio_final
+  have hp := pow_le_pow_of_le_one (by norm_num only : (0 : ℝ) ≤ 50 / 64) (by norm_num only) hk
+  rw [pow_mul] at hp
+  have h :=
+    hp.trans (pow_le_pow_left₀ (by norm_num only) (by norm_num only : (50 / 64 : ℝ) ^ 3 ≤ 1 / 2) m)
+  exact (mul_le_mul_of_nonneg_left h (Nat.cast_nonneg m)).trans (half_pow_mass m)
 
 /--
-Inputs: a near node, `m` remote nodes at distance at least `80η`, and an exponent `k ≥ 7m`.
+Inputs: a near node, `m` remote nodes at distance at least `80η`, and an exponent `k ≥ 3m`.
 
 Claim: the norm of the remote reciprocal-power sum is at most half the Kolesnik--Straus lower
 scale `(‖(s - ρ)⁻¹‖ / 50)^k`.
@@ -1216,24 +1000,17 @@ Proof: combine the pointwise remote-tail estimate with the explicit ratio bound.
 
 Role: supplies the finite tail margin required by the positive zero-detection argument.
 -/
-theorem remotePowers_half_ks (s ρ : ℂ) (τ : ℕ → ℂ) (m k : ℕ) {η : ℝ} (hη : 0 < η)
-    (hnear0 : 0 < ‖s - ρ‖) (hnear : ‖s - ρ‖ ≤ 5 * η / 4) (hremote : ∀ j < m, 80 * η ≤ ‖s - τ j‖)
-    (hk : 3 * m ≤ k) :
+theorem remotePowers_half_ks (s ρ : ℂ) (τ : ℕ → ℂ) (m k : ℕ) {η : ℝ} (hnear0 : 0 < ‖s - ρ‖)
+    (hnear : ‖s - ρ‖ ≤ 5 * η / 4) (hremote : ∀ j < m, 80 * η ≤ ‖s - τ j‖) (hk : 3 * m ≤ k) :
     ‖∑ j ∈ Finset.range m, ((s - τ j)⁻¹) ^ k‖ ≤ (1 / 2 : ℝ) * ((1 / 50 : ℝ) * ‖(s - ρ)⁻¹‖) ^ k := by
-  have htail := remotePowers_80eta_le s ρ τ m k hη hnear0 hnear hremote
+  have htail :=
+    remotePowers_le_ratio s ρ τ m k (r := 1 / 64) hnear0
+      (fun j hj ↦ by linarith only [hnear, hremote j hj])
   have hratio := remote_ratio_le_half m k hk
-  have hconst : (1 / 50 : ℝ) ^ k * (25 / 32 : ℝ) ^ k = (1 / 64 : ℝ) ^ k := by
-    rw [← mul_pow]
-    have hbase : (1 / 50 : ℝ) * (25 / 32 : ℝ) = 1 / 64 := by
-      field_simp
-      ring
-    rw [hbase]
   have hscale :
     (m : ℝ) * ((1 / 64 : ℝ) * ‖(s - ρ)⁻¹‖) ^ k =
       ((m : ℝ) * ((50 : ℝ) / 64) ^ k) * ((1 / 50 : ℝ) * ‖(s - ρ)⁻¹‖) ^ k := by
-    rw [mul_pow, mul_pow, ← hconst]
-    rw [show (50 : ℝ) / 64 = 25 / 32 by norm_num only]
-    ring
+    rw [mul_assoc, ← mul_pow, ← mul_assoc, show (50 : ℝ) / 64 * (1 / 50) = 1 / 64 by norm_num only]
   calc
     _ ≤ (m : ℝ) * ((1 / 64 : ℝ) * ‖(s - ρ)⁻¹‖) ^ k := htail
     _ ≤ (1 / 2 : ℝ) * ((1 / 50 : ℝ) * ‖(s - ρ)⁻¹‖) ^ k := by
@@ -1272,13 +1049,13 @@ Proof: apply the explicit finite-tail estimate and the reverse-triangle combinat
 Role: gives the finite-zero version of the positive detection margin once the maximum-node bound
 is supplied.
 -/
-theorem add_remote_ge_half_ks (s ρ main : ℂ) (τ : ℕ → ℂ) (m k : ℕ) {η : ℝ} (hη : 0 < η)
-    (hnear0 : 0 < ‖s - ρ‖) (hnear : ‖s - ρ‖ ≤ 5 * η / 4) (hremote : ∀ j < m, 80 * η ≤ ‖s - τ j‖)
-    (hk : 3 * m ≤ k) (hmain : ((1 / 50 : ℝ) * ‖(s - ρ)⁻¹‖) ^ k ≤ ‖main‖) :
+theorem add_remote_ge_half_ks (s ρ main : ℂ) (τ : ℕ → ℂ) (m k : ℕ) {η : ℝ} (hnear0 : 0 < ‖s - ρ‖)
+    (hnear : ‖s - ρ‖ ≤ 5 * η / 4) (hremote : ∀ j < m, 80 * η ≤ ‖s - τ j‖) (hk : 3 * m ≤ k)
+    (hmain : ((1 / 50 : ℝ) * ‖(s - ρ)⁻¹‖) ^ k ≤ ‖main‖) :
     (1 / 2 : ℝ) * ((1 / 50 : ℝ) * ‖(s - ρ)⁻¹‖) ^ k ≤
       ‖main + ∑ j ∈ Finset.range m, ((s - τ j)⁻¹) ^ k‖ := by
   apply norm_add_ge_half main _ _ hmain
-  exact remotePowers_half_ks s ρ τ m k hη hnear0 hnear hremote hk
+  exact remotePowers_half_ks s ρ τ m k hnear0 hnear hremote hk
 
 /--
 Inputs: nonnegative weights, a summable weighted inverse-square mass, and a uniform bound on the
@@ -1390,6 +1167,34 @@ private theorem comp_monic_leadCoeff (p : Polynomial ℝ) (hp : p.Monic) {a b : 
       ((b - a) / 2) ^ p.natDegree
   rw [hleading, hp.leadingCoeff, one_mul]
 
+/-- On the unit interval centred at zero, a positive uniform bound on the absolute
+value controls the leading coefficient. Normalize by the bound to apply the Chebyshev
+inequality, then undo the normalization. This also works in degree zero. -/
+private theorem leadCoeff_bound {p : Polynomial ℝ} {c : ℝ} (hc : 0 < c)
+    (h : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |p.eval x| ≤ c) :
+    p.leadingCoeff ≤ c * 2 ^ (p.natDegree - 1) := by
+  let q := Polynomial.C c⁻¹ * p
+  have hdeg : q.degree ≤ p.natDegree := by
+    refine Polynomial.degree_le_natDegree.trans ?_
+    rw [show q.natDegree = p.natDegree from Polynomial.natDegree_C_mul (inv_ne_zero hc.ne')]
+  have hb (x : ℝ) (hx : x ∈ Set.Icc (-1 : ℝ) 1) : |q.eval x| ≤ 1 := by
+    rw [show q.eval x = c⁻¹ * p.eval x from Polynomial.eval_C_mul, abs_mul,
+      abs_of_pos (inv_pos.mpr hc), inv_mul_le_iff₀ hc, mul_one]
+    exact h x hx
+  have hq := Polynomial.Chebyshev.leadingCoeff_le_of_forall_abs_le_one hdeg hb
+  dsimp only [q] at hq
+  rwa [Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C, inv_mul_le_iff₀ hc] at hq
+
+/-- For a < b the affine rescaling of any u in [-1,1] lies in [a,b].
+Multiplying the two endpoint inequalities by the positive half-length gives
+the domain needed for the rescaled polynomial estimate. -/
+private theorem affine_mem_interval {a b u : ℝ} (hab : a < b) (hu : u ∈ Set.Icc (-1 : ℝ) 1) :
+    (b - a) / 2 * u + (a + b) / 2 ∈ Set.Icc a b := by
+  have h := (sub_pos.mpr hab).le
+  constructor
+  · linarith only [mul_le_mul_of_nonneg_left hu.1 h]
+  · linarith only [mul_le_mul_of_nonneg_left hu.2 h]
+
 /--
 Inputs: a monic real polynomial and endpoints of a nondegenerate interval.
 
@@ -1403,96 +1208,20 @@ Role: supplies the interval extremal estimate for the second-main-theorem power-
 -/
 private theorem monic_interval_large {p : Polynomial ℝ} (hp : p.Monic) {a b : ℝ} (hab : a < b) :
     ∃ x ∈ Set.Icc a b, ((b - a) / 2) ^ p.natDegree / (2 : ℝ) ^ (p.natDegree - 1) ≤ |p.eval x| := by
-  let n := p.natDegree
-  let r : ℝ := (b - a) / 2
-  let c₀ : ℝ := (a + b) / 2
-  let f : ℝ → ℝ := fun x ↦ |p.eval x|
-  have hr : 0 < r := by
-    dsimp [r]; linarith only [hab]
-  have hdPos : 0 < (2 : ℝ) ^ (n - 1) := pow_pos (by norm_num only) _
-  let target : ℝ := r ^ n / (2 : ℝ) ^ (n - 1)
-  have htPos : 0 < target := div_pos (pow_pos hr _) hdPos
-  have hfcont : Continuous f := by
-    dsimp [f]
-    simpa only [Function.comp_def, Polynomial.eval₂_id] using
-      continuous_abs.comp (Polynomial.continuous_eval₂ p (RingHom.id ℝ))
-  obtain ⟨xm, hxm, hmax⟩ := isCompact_Icc.exists_isMaxOn ⟨a, le_rfl, hab.le⟩ hfcont.continuousOn
-  let S : ℝ := f xm
-  by_contra hnot
-  have hSlt : S < target := by
-    dsimp [S, f] at hnot ⊢
-    by_contra h
-    exact hnot ⟨xm, hxm, le_of_not_gt h⟩
-  let c : ℝ := (S + target) / 2
-  have hSc : S < c := by
-    dsimp [c]; linarith only [hSlt]
-  have hct : c < target := by
-    dsimp [c]; linarith only [hSlt]
-  have hSnonneg : 0 ≤ S := abs_nonneg (p.eval xm)
-  have hc : 0 < c := by
-    dsimp [c]; linarith only [hSnonneg, htPos]
-  have hcne : c ≠ 0 := ne_of_gt hc
-  let q : Polynomial ℝ := Polynomial.C r * Polynomial.X + Polynomial.C c₀
-  let Q : Polynomial ℝ := Polynomial.C c⁻¹ * p.comp q
-  have hqeval (u : ℝ) : q.eval u = r * u + c₀ := by
-    simp only [q, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
-  have hleft : c₀ - r = a := by
-    dsimp [c₀, r]; ring
-  have hright : c₀ + r = b := by
-    dsimp [c₀, r]; ring
-  have hqmem {u : ℝ} (hu : u ∈ Set.Icc (-1) 1) : q.eval u ∈ Set.Icc a b := by
-    rw [hqeval]
-    have hmulLo : -r ≤ r * u := by
-      calc
-        -r = r * (-1) := by ring
-        _ ≤ r * u := mul_le_mul_of_nonneg_left hu.1 hr.le
-    have hmulHi : r * u ≤ r := by
-      calc
-        r * u ≤ r * 1 := mul_le_mul_of_nonneg_left hu.2 hr.le
-        _ = r := mul_one _
-    constructor
-    · rw [← hleft]
-      linarith only [hmulLo]
-    · rw [← hright]
-      linarith only [hmulHi]
-  have hbound {u : ℝ} (hu : u ∈ Set.Icc (-1) 1) : |Q.eval u| ≤ 1 := by
-    have hmaxu : |p.eval (q.eval u)| ≤ S := hmax (hqmem hu)
-    rw [show Q.eval u = c⁻¹ * p.eval (q.eval u) by
-        simp only [Q, Polynomial.eval_C_mul, Polynomial.eval_comp]]
-    rw [abs_mul, abs_of_nonneg (inv_nonneg.mpr hc.le)]
-    calc
-      c⁻¹ * |p.eval (q.eval u)| ≤ c⁻¹ * S := mul_le_mul_of_nonneg_left hmaxu (inv_nonneg.mpr hc.le)
-      _ ≤ 1 := by simpa only [div_eq_mul_inv, mul_comm] using (div_le_one hc).2 (le_of_lt hSc)
-  have hnQ : Q.natDegree = n := by
-    dsimp [Q, n]
-    rw [Polynomial.natDegree_C_mul (inv_ne_zero hcne), (comp_affine_deg_coeff p hab).1]
-  have hleadQ : Q.leadingCoeff = c⁻¹ * r ^ n := by
-    dsimp [Q]
-    rw [Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C, (comp_affine_deg_coeff p hab).2,
-      hp.leadingCoeff]
-    dsimp [n, r]
-    ring
-  have hcoeffQ : Q.coeff n = c⁻¹ * r ^ n := by
-    calc
-      Q.coeff n = Q.coeff Q.natDegree := congrArg (Q.coeff) hnQ.symm
-      _ = Q.leadingCoeff := Polynomial.coeff_natDegree
-      _ = c⁻¹ * r ^ n := hleadQ
-  have hQdeg : Q.degree ≤ n := by
-    rw [← hnQ]
-    exact Polynomial.degree_le_natDegree
-  have hQbound : ∀ u ∈ Set.Icc (-1) 1, |Q.eval u| ≤ 1 := by
-    intro u hu
-    exact hbound hu
-  have hcoeffBound := Polynomial.Chebyshev.coeff_le_of_forall_abs_le_one hQdeg hQbound
-  rw [hcoeffQ] at hcoeffBound
-  have hcd : c * (2 : ℝ) ^ (n - 1) < r ^ n := (lt_div_iff₀ hdPos).mp hct
-  have hstrict : (2 : ℝ) ^ (n - 1) < c⁻¹ * r ^ n := by
-    have hDc : (2 : ℝ) ^ (n - 1) * c < r ^ n := by simpa only [mul_comm] using hcd
-    have hdiv : (2 : ℝ) ^ (n - 1) < r ^ n / c := (lt_div_iff₀ hc).2 hDc
-    simpa only [div_eq_mul_inv, mul_comm] using hdiv
-  exact (not_lt_of_ge hcoeffBound hstrict)
+  obtain ⟨x, hx, hmax⟩ :=
+    isCompact_Icc.exists_isMaxOn ⟨a, le_rfl, hab.le⟩ p.continuous.abs.continuousOn
+  refine ⟨x, hx, le_of_not_gt (fun hlt ↦ ?_)⟩
+  obtain ⟨c, hxc, hc⟩ := exists_between hlt
+  let q := Polynomial.C ((b - a) / 2) * Polynomial.X + Polynomial.C ((a + b) / 2)
+  have hb (u : ℝ) (hu : u ∈ Set.Icc (-1 : ℝ) 1) : |(p.comp q).eval u| ≤ c := by
+    rw [Polynomial.eval_comp]
+    refine le_trans (hmax ?_) hxc.le
+    simpa only [q, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_X] using affine_mem_interval hab hu
+  have h := leadCoeff_bound ((abs_nonneg _).trans_lt hxc) hb
+  rw [comp_monic_leadCoeff p hp hab, (comp_affine_deg_coeff p hab).1] at h
+  exact hc.not_ge ((div_le_iff₀ (pow_pos (by norm_num only : (0 : ℝ) < 2) _)).mpr h)
 
-open Polynomial in
 /--
 Inputs: a finite family of complex nodes and a nondegenerate real interval.
 
@@ -1679,7 +1408,6 @@ theorem circle_quotient_bound {n : ℕ} (z : Fin n → ℂ) (hz : ∀ i, ‖z i�
   intro t ht w hw
   exact norm_div_le_of_bounds (hP r hr w hw) hB hδ (hQ t ht w hw)
 
-open Complex in
 /--
 Inputs: a complex polynomial, a circle, and a point strictly inside the circle.
 
@@ -1700,7 +1428,6 @@ theorem circle_poly_resolvent {p : Polynomial ℂ} {c w : ℂ} {R : ℝ} (hw : w
       p.differentiable.continuous.continuousOn (fun _ _ ↦ p.differentiableAt)
   simpa only [smul_eq_mul] using hformula
 
-open Complex in
 /--
 Inputs: a complex polynomial, a circle center, and a nonnegative radius.
 
@@ -1791,14 +1518,9 @@ theorem radius_order_product {n M : ℕ} (z : Fin n → ℂ) (hn : 0 < n) :
         r ^ M * |∏ i ∈ Finset.univ, (r - ‖z i‖)| := by
   let a : ℝ := (M : ℝ) / ((M : ℝ) + n)
   have hnR : 0 < (n : ℝ) := by exact_mod_cast hn
-  have hden : 0 < (M : ℝ) + n := by positivity
-  have ha : 0 ≤ a := by
-    dsimp [a]
-    exact div_nonneg (by positivity) hden.le
-  have hab : a < 1 := by
-    dsimp [a]
-    rw [div_lt_one hden]
-    linarith only [hnR]
+  have hden : 0 < (M : ℝ) + n := add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) hnR
+  have ha : 0 ≤ a := div_nonneg (Nat.cast_nonneg _) hden.le
+  have hab : a < 1 := (div_lt_one hden).mpr (lt_add_of_pos_right _ hnR)
   obtain ⟨r, hr, hbound⟩ := radius_scaled_product (m := M) z ha hab
   refine ⟨r, ?_, ?_⟩
   · simpa only [a] using hr
@@ -1830,7 +1552,9 @@ theorem circle_order_product {n M : ℕ} (z : Fin n → ℂ) (hn : 0 < n) :
     simpa only [hw] using abs_norm_sub_norm_le w (z i)
   have hprod : (∏ i ∈ Finset.univ, |r - ‖z i‖|) ≤ ∏ i ∈ Finset.univ, ‖w - z i‖ :=
     Finset.prod_le_prod₀ (fun i hi ↦ abs_nonneg _) hgap
-  have hrnonneg : 0 ≤ r := le_trans (div_nonneg (by positivity) (by positivity)) hr.1
+  have hrnonneg : 0 ≤ r :=
+    le_trans (div_nonneg (Nat.cast_nonneg _) (add_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))
+      hr.1
   calc
     ((M : ℝ) / ((M : ℝ) + n)) ^ M *
           ((((1 - (M : ℝ) / ((M : ℝ) + n)) / 2) ^ n) / (2 : ℝ) ^ (n - 1)) ≤
@@ -2005,7 +1729,6 @@ theorem coeff_sum_le_geom {p : Polynomial ℂ} {r B : ℝ} (hr : 1 / 2 ≤ r) (h
       exact hcoeff k hk
     _ = _ := by rw [← Finset.mul_sum]
 
-open Polynomial in
 /--
 Inputs: a finite family of complex nodes and a nondegenerate real interval.
 
@@ -2087,7 +1810,7 @@ theorem exists_lagrange_poly {n : ℕ} (x y : Fin n → ℂ) (hx : Function.Inje
     rw [Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨hik.symm, Finset.mem_univ _⟩)]
     · exact mul_zero _
     · exact sub_self _
-  · simp
+  · exact fun h ↦ (h (Finset.mem_univ k)).elim
 
 /--
 Inputs: complex nodes and weights, a polynomial whose degree is below a prescribed cutoff, and
@@ -2420,16 +2143,15 @@ theorem norm_esymm_bound {n : ℕ} (z : Fin n → ℂ)
         have hjlt : j < k := Finset.mem_range.mp hj
         have hjle : j ≤ k := Nat.le_of_lt hjlt
         have hih := ih j hjlt (le_trans hjle hk)
-        have hpower : 0 < k - j := by omega
-        have hpowerle : k - j ≤ n := by omega
+        have hpower : 0 < k - j := Nat.sub_pos_of_lt hjlt
+        have hpowerle : k - j ≤ n := (Nat.sub_le _ _).trans hk
         have hpsj := hps (k - j) hpower hpowerle
         calc
           _ = ‖(Finset.univ.val.map z).esymm j‖ * ‖∑ i : Fin n, z i ^ (k - j)‖ := by
             simp only [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul]
           _ ≤ (1 / 2 : ℝ) ^ j * (1 / 2 : ℝ) ^ (k - j) :=
             mul_le_mul hih hpsj (norm_nonneg _) (pow_nonneg (by norm_num only) _)
-          _ = _ := by
-            rw [← pow_add]; congr 1; omega
+          _ = _ := by rw [← pow_add, Nat.add_sub_of_le hjle]
       have hsum :
         ∑ j ∈ Finset.range k,
             ‖(-1 : ℂ) ^ j * (Finset.univ.val.map z).esymm j * (∑ i : Fin n, z i ^ (k - j))‖ ≤
@@ -2451,27 +2173,13 @@ remainder.
 Role: provides the strict tail bound in the contradiction argument for a maximal node.
 -/
 theorem sum_half_pow_lt_one (n : ℕ) : (∑ j ∈ Finset.range n, (1 / 2 : ℝ) ^ (j + 1)) < 1 := by
-  let a : ℝ := 1 / 2
-  have hneq : a ≠ 1 := by
-    dsimp [a]
-    norm_num only
-  have hgeom := geom_sum_eq hneq (n + 1)
-  have hsplit := Finset.sum_range_succ' (fun j : ℕ => a ^ j) n
-  rw [hgeom] at hsplit
-  simp only [pow_zero] at hsplit
-  have hrewrite : ((a ^ (n + 1) - 1) / (a - 1)) - 1 = 1 - 2 * a ^ (n + 1) := by
-    dsimp [a]
-    ring
-  have hpow : 0 < a ^ (n + 1) :=
-    pow_pos
-      (by
-        dsimp [a]; norm_num only)
-      _
-  have hval : (∑ j ∈ Finset.range n, a ^ (j + 1)) = 1 - 2 * a ^ (n + 1) := by
-    linarith only [hsplit, hrewrite]
-  change (∑ j ∈ Finset.range n, a ^ (j + 1)) < 1
-  rw [hval]
-  linarith only [hpow]
+  rw [show
+      (∑ j ∈ Finset.range n, (1 / 2 : ℝ) ^ (j + 1)) =
+        (∑ j ∈ Finset.range n, (1 / 2 : ℝ) ^ j) * (1 / 2)
+      by simp only [Finset.sum_mul, pow_succ],
+    geom_sum_eq (by norm_num only : (1 / 2 : ℝ) ≠ 1)]
+  rw [show ((1 / 2 : ℝ) ^ n - 1) / (1 / 2 - 1) * (1 / 2) = 1 - (1 / 2 : ℝ) ^ n by ring]
+  exact sub_lt_self _ (pow_pos (by norm_num only) _)
 
 /--
 Inputs: a finite family of complex nodes with a selected node of norm one.
@@ -2806,9 +2514,7 @@ theorem powerSum_ge_of_one {n : ℕ} (z : Fin n → ℂ) (i : Fin n) (hi : z i =
     by_contra hge
     exact hnot ⟨k, hk, le_of_not_gt hge⟩
   let B : ℝ := 1 / (4 * (n : ℝ))
-  have hBpos : 0 < B := by
-    dsimp only [B]
-    positivity
+  have hBpos : 0 < B := one_div_pos.mpr (mul_pos (by norm_num only) (Nat.cast_pos.mpr hn))
   have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt hn)
   have hfactor : (n : ℝ) * B = 1 / 4 := by
     dsimp only [B]
@@ -3025,7 +2731,7 @@ theorem weightedMax_powerSum {α : Type*} (s : Finset α) (multiplicity : α →
   have hxmultiplicity : 0 < multiplicity x.1 := by
     have hxinner : x.2 ∈ Finset.range (multiplicity x.1) := (Finset.mem_sigma.mp hx).2
     have hxlt := Finset.mem_range.mp hxinner
-    omega
+    exact Nat.zero_lt_of_lt hxlt
   have hmax' : ∀ j ∈ s, 0 < multiplicity j → ‖z j‖ ≤ ‖z x.1‖ := by
     intro j hj hjmult
     have hy : (⟨j, 0⟩ : Σ i : α, ℕ) ∈ occurrences := by
@@ -3080,7 +2786,7 @@ theorem weightedBlock_ge_near {α : Type*} (s : Finset α) (multiplicity : α �
   have hnearK : r ^ K ≤ ‖z ρ‖ ^ K := pow_le_pow_left₀ hr.le hnear _
   have hnodeK := hmax ρ hρmem hρmult
   have hri : r ^ K ≤ ‖z i‖ ^ K := hnearK.trans hnodeK
-  have hriPow := pow_le_pow_left₀ (by positivity : 0 ≤ r ^ K) hri (k + 1)
+  have hriPow := pow_le_pow_left₀ (pow_nonneg hr.le K) hri (k + 1)
   have hriExp : r ^ (K * (k + 1)) ≤ ‖z i‖ ^ (K * (k + 1)) := by simpa only [← pow_mul] using hriPow
   have hN : 0 < ((∑ i ∈ s, multiplicity i : ℕ) : ℝ) := by exact_mod_cast htotal
   have hfactor : 0 ≤ 1 / (4 * ((∑ i ∈ s, multiplicity i : ℕ) : ℝ)) :=
