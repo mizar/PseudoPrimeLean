@@ -197,7 +197,7 @@ structure ShortProductCert (D k B : ℕ) (S : Finset ℕ) : Prop where
 /-- A certified progression product is Carmichael and passes every positive
 integer base through `B`. Coprimality supplies the common exponent, and
 prime-base sign agreement extends to all the required bases. -/
-theorem ShortProductCert.passes {D k B : ℕ} {S : Finset ℕ} (hcop : Nat.Coprime k D)
+theorem passes_of_shortProductCert {D k B : ℕ} {S : Finset ℕ} (hcop : Nat.Coprime k D)
     (h : ShortProductCert D k B S) :
     let n := ∏ p ∈ S, p
     Nat.IsCarmichael n ∧ ∀ a : ℕ, 0 < a → a ≤ B → StrongMillerRabinPass n (a : ZMod n) := by
@@ -248,7 +248,7 @@ theorem short_interval_products {D k B : ℕ} {X U : ℝ} (hcop : Nat.Coprime k 
       ?_⟩
   intro n hn
   obtain ⟨S, hS, rfl⟩ := Finset.mem_image.mp hn
-  exact ⟨(hwindow S hS).1, (hwindow S hS).2, (hcert S hS).passes hcop⟩
+  exact ⟨(hwindow S hS).1, (hwindow S hS).2, passes_of_shortProductCert hcop (hcert S hS)⟩
 
 /-- Overlapping consecutive parameter windows cover every point above the
 first left endpoint once their right endpoints are cofinal. -/
