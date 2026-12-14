@@ -4420,9 +4420,9 @@ theorem k186_euler_log_error_ge_tail {L X : ℝ} {N : ℕ} {σ : ℝ} (hX : 1 < 
     (N : ℝ) ^ (1 - σ) / (σ - 1) ≤ k186EulerLogError L X N σ := by
   classical
   let C := k186InertSuffixBound (fun k ↦ Real.log X * k186InertCountBound L X k) N
-  have hne : PairEulerKind.split ≠ PairEulerKind.inert := PairEulerKind.noConfusion
+  have hne : PairKind.split ≠ PairKind.inert := PairKind.noConfusion
   have h :=
-    pair_inert_sum_le_of_log_mass (fun _ ↦ PairEulerKind.split) hX N hσ C
+    pair_inert_sum_le_of_log_mass (fun _ ↦ PairKind.split) hX N hσ C
       (fun j hj ↦ by
         simpa only [hne, and_false, Finset.filter_false, Finset.sum_empty] using hC j hj)
   simp only [hne, and_false, Finset.filter_false, Finset.sum_empty] at h

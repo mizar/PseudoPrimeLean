@@ -116,21 +116,21 @@ public theorem pair_euler_coeff_eq_one (localCoeff : ℕ → ℕ → ℚ) (n : �
     pairEulerCoeff localCoeff n = 1 := by exact Finset.prod_eq_one h
 
 /-- Classify local factors by their denominator in the fourth power. -/
-public inductive PairEulerKind
+public inductive PairKind
   | split
   | inert
   | ramifiedSplit
   | ramifiedInert
 
 /-- Return the degree-`k` coefficient of the local fourth-root factor. -/
-public def PairEulerKind.coeff : PairEulerKind → ℕ → ℚ
+public def PairKind.coeff : PairKind → ℕ → ℚ
   | .split, _ => 1
   | .inert, k => if 2 ∣ k then eulerBinomial (1 / 2) (k / 2) else 0
   | .ramifiedSplit, k => eulerBinomial (1 / 2) k
   | .ramifiedInert, k => if 2 ∣ k then eulerBinomial (1 / 4) (k / 2) else 0
 
 /-- Every coefficient assembled from the four local factor types lies in the unit interval. -/
-public theorem pair_euler_global_mem (kind : ℕ → PairEulerKind) (n : ℕ) :
+public theorem pair_euler_global_mem (kind : ℕ → PairKind) (n : ℕ) :
     pairEulerCoeff (fun p ↦ (kind p).coeff) n ∈ Set.Icc 0 1 := by
   apply pair_euler_coeff_mem
   intro p _
@@ -141,7 +141,7 @@ public theorem pair_euler_global_mem (kind : ℕ → PairEulerKind) (n : ℕ) :
   · exact euler_even_binomial_mem (by constructor <;> norm_num only) _
 
 /-- If every prime factor is split, the assembled coefficient equals one. -/
-public theorem pair_euler_global_eq_one (kind : ℕ → PairEulerKind) (n : ℕ)
+public theorem pair_euler_global_eq_one (kind : ℕ → PairKind) (n : ℕ)
     (h : ∀ p ∈ n.primeFactors, kind p = .split) :
     pairEulerCoeff (fun p ↦ (kind p).coeff) n = 1 := by
   apply pair_euler_coeff_eq_one
@@ -151,7 +151,7 @@ public theorem pair_euler_global_eq_one (kind : ℕ → PairEulerKind) (n : ℕ)
 
 /-- Choose the local Euler factor from the three pair-character values.
 With a vanishing pair value, a remaining value of one gives the split ramified factor. -/
-public noncomputable def pairEulerKind (a b c : ℂ) : PairEulerKind := by
+public noncomputable def pairEulerKind (a b c : ℂ) : PairKind := by
   classical
     exact
     if a = 1 ∧ b = 1 ∧ c = 1 then .split
@@ -246,7 +246,7 @@ public theorem pair_euler_coeff_mul (localCoeff : ℕ → ℕ → ℚ) {m n : �
       zero_add]
 
 /-- The coefficient bound gives absolute Dirichlet convergence for `1 < Re s`. -/
-public theorem pair_euler_series_summable (kind : ℕ → PairEulerKind) {s : ℂ} (hs : 1 < s.re) :
+public theorem pair_euler_series_summable (kind : ℕ → PairKind) {s : ℂ} (hs : 1 < s.re) :
     LSeriesSummable (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) s := by
   apply LSeriesSummable_of_bounded_of_one_lt_re (m := 1) _ hs
   intro n _
@@ -255,13 +255,13 @@ public theorem pair_euler_series_summable (kind : ℕ → PairEulerKind) {s : �
   exact_mod_cast h.2
 
 /-- At a prime power the assembled coefficient is exactly the local one. -/
-public theorem pair_euler_coeff_prime_pow (kind : ℕ → PairEulerKind) {p : ℕ} (hp : p.Prime)
-    (k : ℕ) : pairEulerCoeff (fun l ↦ (kind l).coeff) (p ^ k) = (kind p).coeff k := by
+public theorem pair_euler_coeff_prime_pow (kind : ℕ → PairKind) {p : ℕ} (hp : p.Prime) (k : ℕ) :
+    pairEulerCoeff (fun l ↦ (kind l).coeff) (p ^ k) = (kind p).coeff k := by
   by_cases hk : k = 0
   · subst k
     cases kind p <;>
-      simp only [pow_zero, pairEulerCoeff, Nat.primeFactors_one, Finset.prod_empty,
-        PairEulerKind.coeff, dvd_zero, ite_true, Nat.zero_div, eulerBinomial]
+      simp only [pow_zero, pairEulerCoeff, Nat.primeFactors_one, Finset.prod_empty, PairKind.coeff,
+        dvd_zero, ite_true, Nat.zero_div, eulerBinomial]
   · rw [pairEulerCoeff, Nat.primeFactors_prime_pow hk hp, Finset.prod_singleton,
       hp.factorization_pow, Finsupp.single_eq_same]
 
@@ -290,10 +290,10 @@ private theorem pair_window_cofactor {X : ℝ} {m p k : ℕ} (hm : 0 < m) (hX : 
 /-- If primes through a nonnegative cutoff are split, a prime divisor above it
 determines the whole coefficient up to the square of the cutoff. Only its
 degree-one term contributes, since the coprime cofactor is entirely split. -/
-public theorem pair_euler_coeff_of_large_prime (kind : ℕ → PairEulerKind) {X : ℝ} {m p : ℕ}
-    (hX : 0 ≤ X) (hm : 0 < m) (hmX : (m : ℝ) ≤ X ^ 2)
-    (hs : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → kind l = .split) (hp : p.Prime) (hd : p ∣ m)
-    (hXp : X < (p : ℝ)) : pairEulerCoeff (fun l ↦ (kind l).coeff) m = (kind p).coeff 1 := by
+public theorem pair_euler_coeff_of_large_prime (kind : ℕ → PairKind) {X : ℝ} {m p : ℕ} (hX : 0 ≤ X)
+    (hm : 0 < m) (hmX : (m : ℝ) ≤ X ^ 2) (hs : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → kind l = .split)
+    (hp : p.Prime) (hd : p ∣ m) (hXp : X < (p : ℝ)) :
+    pairEulerCoeff (fun l ↦ (kind l).coeff) m = (kind p).coeff 1 := by
   obtain ⟨k, he⟩ := hd
   obtain ⟨hk, hkX, hc⟩ := pair_window_cofactor hm hX hmX hp hXp he
   have hcoef :=
@@ -306,7 +306,7 @@ public theorem pair_euler_coeff_of_large_prime (kind : ℕ → PairEulerKind) {X
 /-- When every relevant prime is unramified and small primes split, the
 coefficient below the squared cutoff is zero precisely at multiples of an
 inert prime above the cutoff. Otherwise all prime factors contribute one. -/
-public theorem pair_euler_window_coeff (kind : ℕ → PairEulerKind) {X : ℝ} {m : ℕ} (hX : 0 ≤ X)
+public theorem pair_euler_window_coeff (kind : ℕ → PairKind) {X : ℝ} {m : ℕ} (hX : 0 ≤ X)
     (hm : 0 < m) (hmX : (m : ℝ) ≤ X ^ 2) (hs : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → kind l = .split)
     (hu : ∀ l : ℕ, l.Prime → l ∣ m → kind l = .split ∨ kind l = .inert) :
     pairEulerCoeff (fun l ↦ (kind l).coeff) m =
@@ -329,7 +329,7 @@ public theorem pair_euler_window_coeff (kind : ℕ → PairEulerKind) {X : ℝ} 
 
 /-- For a finite interval below the squared cutoff, the weighted loss from
 unit coefficients is exactly the sum over multiples of large inert primes. -/
-public theorem pair_euler_window_deficit (kind : ℕ → PairEulerKind) {X : ℝ} {N : ℕ} (hX : 0 ≤ X)
+public theorem pair_euler_window_deficit (kind : ℕ → PairKind) {X : ℝ} {N : ℕ} (hX : 0 ≤ X)
     (hN : (N : ℝ) ≤ X ^ 2) (w : ℕ → ℝ) (hs : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → kind l = .split)
     (hu : ∀ l : ℕ, l.Prime → l ≤ N → kind l = .split ∨ kind l = .inert) :
     (∑ m ∈ Finset.Icc 1 N, (1 - (pairEulerCoeff (fun l ↦ (kind l).coeff) m : ℝ)) * w m) =
@@ -352,7 +352,7 @@ public theorem pair_euler_window_deficit (kind : ℕ → PairEulerKind) {X : ℝ
 
 /-- Below the squared cutoff, regroup the inert multiples by their unique
 prime divisor above the cutoff and then by the positive cofactor. -/
-public theorem pair_euler_sum_by_inert_prime (kind : ℕ → PairEulerKind) {X : ℝ} {N : ℕ} (hX : 0 ≤ X)
+public theorem pair_euler_sum_by_inert_prime (kind : ℕ → PairKind) {X : ℝ} {N : ℕ} (hX : 0 ≤ X)
     (hN : (N : ℝ) ≤ X ^ 2) (w : ℕ → ℝ) : by
     classical
       exact
@@ -416,7 +416,7 @@ public theorem pair_euler_sum_by_inert_prime (kind : ℕ → PairEulerKind) {X :
 
 /-- For Dirichlet weights the finite inert contribution factors into an
 inverse power of each inert prime and a partial zeta sum over its cofactors. -/
-public theorem pair_euler_inert_rpow_sum (kind : ℕ → PairEulerKind) {X : ℝ} {N : ℕ} (hX : 0 ≤ X)
+public theorem pair_euler_inert_rpow_sum (kind : ℕ → PairKind) {X : ℝ} {N : ℕ} (hX : 0 ≤ X)
     (hN : (N : ℝ) ≤ X ^ 2) (σ : ℝ) : by
     classical
       exact
@@ -518,8 +518,8 @@ private theorem pair_inert_weight_nonneg (N : ℕ) (σ : ℝ) (i : ℕ) : 0 ≤ 
 /-- A cumulative upper bound for the number of inert primes gives an upper
 bound for the weighted sum by finite summation by parts. The input `C j`
 bounds the count of inert primes in `(X, j]`. -/
-public theorem pair_inert_sum_le_of_count (kind : ℕ → PairEulerKind) (X : ℝ) (N : ℕ) {σ : ℝ}
-    (hσ : 0 ≤ σ) (C : ℕ → ℝ)
+public theorem pair_inert_sum_le_of_count (kind : ℕ → PairKind) (X : ℝ) (N : ℕ) {σ : ℝ} (hσ : 0 ≤ σ)
+    (C : ℕ → ℝ)
     (hC :
       ∀ j ≤ N, by
         classical
@@ -553,7 +553,7 @@ public noncomputable def pairInertLogWeight (N : ℕ) (σ X : ℝ) (i : ℕ) : �
 
 /-- Logarithmically weighted inert counts bound the cofactor sum by
 partial summation after dividing each multiplier by its own logarithm. -/
-public theorem pair_inert_sum_le_of_log_mass (kind : ℕ → PairEulerKind) {X : ℝ} (hX : 1 < X) (N : ℕ)
+public theorem pair_inert_sum_le_of_log_mass (kind : ℕ → PairKind) {X : ℝ} (hX : 1 < X) (N : ℕ)
     {σ : ℝ} (hσ : 0 ≤ σ) (C : ℕ → ℝ)
     (hC :
       ∀ j ≤ N, by
@@ -593,7 +593,7 @@ public theorem pair_inert_sum_le_of_log_mass (kind : ℕ → PairEulerKind) {X :
 
 /-- In the absolute-convergence half-plane the assembled series is the product
 of the local prime-power series in order of finite prime sets. -/
-public theorem pair_euler_series_has_prod (kind : ℕ → PairEulerKind) {s : ℂ} (hs : 1 < s.re) :
+public theorem pair_euler_series_has_prod (kind : ℕ → PairKind) {s : ℂ} (hs : 1 < s.re) :
     HasProd (fun p : Nat.Primes ↦ ∑' k : ℕ, ((kind p.val).coeff k : ℂ) / (p.val : ℂ) ^ (k * s))
       (LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) s) := by
   let a := fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)
@@ -626,7 +626,7 @@ public theorem pair_euler_series_has_prod (kind : ℕ → PairEulerKind) {s : �
       (by simp only [Complex.natCast_arg, mul_zero, Real.pi_pos.le])]
 
 /-- The value of the Dirichlet series equals its convergent Euler product. -/
-public theorem pair_euler_series_tprod (kind : ℕ → PairEulerKind) {s : ℂ} (hs : 1 < s.re) :
+public theorem pair_euler_series_tprod (kind : ℕ → PairKind) {s : ℂ} (hs : 1 < s.re) :
     LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) s =
       ∏' p : Nat.Primes, ∑' k : ℕ, ((kind p.val).coeff k : ℂ) / (p.val : ℂ) ^ (k * s) :=
   (pair_euler_series_has_prod kind hs).tprod_eq.symm
@@ -658,7 +658,7 @@ public theorem euler_even_binomial_has_sum (a : ℚ) {x : ℂ} (hx : ‖x‖ < 1
     rw [ite_eq_right hn, Rat.cast_zero, zero_mul]
 
 /-- The fourth power of each local series is the reciprocal of its Euler denominator. -/
-public theorem pair_euler_local_fourth (kind : PairEulerKind) {x : ℂ} (hx : ‖x‖ < 1) :
+public theorem pair_euler_local_fourth (kind : PairKind) {x : ℂ} (hx : ‖x‖ < 1) :
     (∑' k : ℕ, (kind.coeff k : ℂ) * x ^ k) ^ 4 =
       match kind with
       | .split => 1 / (1 - x) ^ 4
@@ -670,16 +670,16 @@ public theorem pair_euler_local_fourth (kind : PairEulerKind) {x : ℂ} (hx : �
   cases kind
   · have he := (euler_binomial_has_sum 1 hx).tsum_eq
     simp only [euler_binomial_one, Rat.cast_one, one_mul, Complex.cpow_one] at he
-    simp only [PairEulerKind.coeff, Rat.cast_one, one_mul, he, div_pow, one_pow]
-  · rw [show (∑' k : ℕ, (PairEulerKind.inert.coeff k : ℂ) * x ^ k) = _ from
+    simp only [PairKind.coeff, Rat.cast_one, one_mul, he, div_pow, one_pow]
+  · rw [show (∑' k : ℕ, (PairKind.inert.coeff k : ℂ) * x ^ k) = _ from
         (euler_even_binomial_has_sum (1 / 2) hx).tsum_eq,
       h]
     norm_num only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat, Nat.cast_ofNat, Complex.cpow_two]
-  · rw [show (∑' k : ℕ, (PairEulerKind.ramifiedSplit.coeff k : ℂ) * x ^ k) = _ from
+  · rw [show (∑' k : ℕ, (PairKind.ramifiedSplit.coeff k : ℂ) * x ^ k) = _ from
         (euler_binomial_has_sum (1 / 2) hx).tsum_eq,
       h]
     norm_num only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat, Nat.cast_ofNat, Complex.cpow_two]
-  · rw [show (∑' k : ℕ, (PairEulerKind.ramifiedInert.coeff k : ℂ) * x ^ k) = _ from
+  · rw [show (∑' k : ℕ, (PairKind.ramifiedInert.coeff k : ℂ) * x ^ k) = _ from
         (euler_even_binomial_has_sum (1 / 4) hx).tsum_eq,
       h]
     norm_num only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat, Nat.cast_ofNat, Complex.cpow_one]
@@ -709,7 +709,7 @@ public theorem pair_euler_ramified_fourth (b c : ℂ) {x : ℂ} (hx : ‖x‖ < 
 
 /-- A local fourth-power identity at every prime lifts to the product of
 zeta and the three Dirichlet L-series in the absolute-convergence half-plane. -/
-public theorem pair_euler_series_fourth_of_local (kind : ℕ → PairEulerKind) {u v w : ℕ}
+public theorem pair_euler_series_fourth_of_local (kind : ℕ → PairKind) {u v w : ℕ}
     (a : DirichletCharacter ℂ u) (b : DirichletCharacter ℂ v) (c : DirichletCharacter ℂ w) {s : ℂ}
     (hs : 1 < s.re)
     (hlocal :
@@ -846,7 +846,7 @@ public theorem pair_jacobi_series_ne_zero {p q r : ℕ} [NeZero p] [NeZero q] [N
 
 /-- The bounded local coefficients give a holomorphic Dirichlet series on
 the open half-plane `Re s > 1`, with no additional hypotheses on the factor types. -/
-public theorem pair_euler_series_analytic (kind : ℕ → PairEulerKind) :
+public theorem pair_euler_series_analytic (kind : ℕ → PairKind) :
     AnalyticOnNhd ℂ (LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)))
       {s : ℂ | 1 < s.re} := by
   let a := fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)
@@ -1404,7 +1404,7 @@ public theorem pair_jacobi_scaled_norm_limit {p q r : ℕ} [NeZero p] [NeZero q]
 
 /-- At real arguments greater than one the series takes nonnegative real values,
 since every prime-product coefficient and every real power weight is nonnegative. -/
-public theorem pair_euler_series_real_nonneg (kind : ℕ → PairEulerKind) {σ : ℝ} (hσ : 1 < σ) :
+public theorem pair_euler_series_real_nonneg (kind : ℕ → PairKind) {σ : ℝ} (hσ : 1 < σ) :
     let F := LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) (σ : ℂ)
     F.im = 0 ∧ 0 ≤ F.re := by
   let a := fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)
@@ -1437,7 +1437,7 @@ public theorem pair_euler_series_real_nonneg (kind : ℕ → PairEulerKind) {σ 
 
 /-- A local factor at a real exponent above one has norm at least one.
 For a split prime it is the full geometric factor at that prime. -/
-private theorem pair_euler_real_local (kind : PairEulerKind) (p : Nat.Primes) {σ : ℝ} (hσ : 1 < σ) :
+private theorem pair_euler_real_local (kind : PairKind) (p : Nat.Primes) {σ : ℝ} (hσ : 1 < σ) :
     let F := ∑' k : ℕ, (kind.coeff k : ℂ) / (p.val : ℂ) ^ (k * (σ : ℂ))
     1 ≤ ‖F‖ ∧ (kind = .split → ‖F‖ = (1 - (p.val : ℝ) ^ (-σ))⁻¹) := by
   intro F
@@ -1471,16 +1471,15 @@ private theorem pair_euler_real_local (kind : PairEulerKind) (p : Nat.Primes) {�
   constructor
   · have h := hs.sum_le_tsum ({0} : Finset ℕ) (fun k _ ↦ mul_nonneg (hc k).1 (pow_nonneg hx₀ k))
     have hz : kind.coeff 0 = 1 := by
-      cases kind <;>
-        norm_num only [PairEulerKind.coeff, dvd_zero, ite_true, Nat.zero_div, eulerBinomial]
+      cases kind <;> norm_num only [PairKind.coeff, dvd_zero, ite_true, Nat.zero_div, eulerBinomial]
     simpa only [Finset.sum_singleton, hz, Rat.cast_one, pow_zero, mul_one] using h
   · rintro rfl
-    simp only [PairEulerKind.coeff, Rat.cast_one, one_mul, x]
+    simp only [PairKind.coeff, Rat.cast_one, one_mul, x]
     exact tsum_geometric_of_lt_one hx₀ hx₁
 
 /-- The real value of the fourth-root series dominates the finite Euler product
 on any set of split primes. Omitted local factors have norm at least one. -/
-public theorem pair_euler_split_product_le (kind : ℕ → PairEulerKind) (P : Finset Nat.Primes)
+public theorem pair_euler_split_product_le (kind : ℕ → PairKind) (P : Finset Nat.Primes)
     (hP : ∀ p ∈ P, kind p.val = .split) {σ : ℝ} (hσ : 1 < σ) :
     ∏ p ∈ P, (1 - (p.val : ℝ) ^ (-σ))⁻¹ ≤
       (LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) (σ : ℂ)).re := by
@@ -1869,7 +1868,7 @@ public theorem pair_jacobi_local_error {p q r : ℕ} [NeZero p] [NeZero q] [NeZe
 
 /-- Nonnegative coefficient deficits imply that the complex zeta difference is
 bounded by the real difference on the same vertical line. -/
-public theorem pair_euler_zeta_deficit_le (kind : ℕ → PairEulerKind) {s : ℂ} (hs : 1 < s.re) :
+public theorem pair_euler_zeta_deficit_le (kind : ℕ → PairKind) {s : ℂ} (hs : 1 < s.re) :
     let a := fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)
     ‖riemannZeta s - LSeries a s‖ ≤ (riemannZeta (s.re : ℂ)).re - (LSeries a (s.re : ℂ)).re := by
   intro a
@@ -2611,7 +2610,7 @@ public theorem pair_branch_at_one_ge_product
 
 /-- When the coefficients through `N` are one, the difference from zeta is
 bounded by its absolute tail throughout the half-plane `Re s > 1`. -/
-public theorem pair_euler_zeta_tail (kind : ℕ → PairEulerKind) {s : ℂ} (hs : 1 < s.re) {N : ℕ}
+public theorem pair_euler_zeta_tail (kind : ℕ → PairKind) {s : ℂ} (hs : 1 < s.re) {N : ℕ}
     (hprefix : ∀ n ≤ N, pairEulerCoeff (fun p ↦ (kind p).coeff) n = 1) :
     ‖LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) s - riemannZeta s‖ ≤
       ∑' n : ℕ, if N < n then ((n : ℝ) ^ s.re)⁻¹ else 0 := by
@@ -2649,7 +2648,7 @@ public theorem pair_euler_zeta_tail (kind : ℕ → PairEulerKind) {s : ℂ} (hs
 
 /-- The norm of a Dirichlet term in the difference from zeta is the coefficient
 deficit times the inverse real power of the index. -/
-private theorem pair_euler_deficit_term (kind : ℕ → PairEulerKind) (s : ℂ) {m : ℕ} (hm : m ≠ 0) :
+private theorem pair_euler_deficit_term (kind : ℕ → PairKind) (s : ℂ) {m : ℕ} (hm : m ≠ 0) :
     ‖LSeries.term (1 - fun j ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) j : ℂ)) s m‖ =
       (1 - (pairEulerCoeff (fun p ↦ (kind p).coeff) m : ℝ)) * ((m : ℝ) ^ s.re)⁻¹ := by
   have h : (pairEulerCoeff (fun p ↦ (kind p).coeff) m : ℝ) ≤ 1 := by
@@ -2660,7 +2659,7 @@ private theorem pair_euler_deficit_term (kind : ℕ → PairEulerKind) (s : ℂ)
 
 /-- Bound the zeta difference by the actual coefficient deficit through `N`
 and the full absolute tail past `N`. -/
-public theorem pair_euler_zeta_prefix (kind : ℕ → PairEulerKind) {s : ℂ} (hs : 1 < s.re) (N : ℕ) :
+public theorem pair_euler_zeta_prefix (kind : ℕ → PairKind) {s : ℂ} (hs : 1 < s.re) (N : ℕ) :
     ‖riemannZeta s - LSeries (fun n ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) n : ℂ)) s‖ ≤
       (∑ m ∈ Finset.Icc 1 N,
           (1 - (pairEulerCoeff (fun p ↦ (kind p).coeff) m : ℝ)) * ((m : ℝ) ^ s.re)⁻¹) +
@@ -2816,7 +2815,7 @@ public theorem zeta_norm_le_one_add_pole {s : ℂ} (hs : 1 < s.re) :
 /-- In any unramified integer window, the coefficient deficit is
 supported on multiples of inert primes beyond the cutoff. This upper
 bound allows an integer to have several such prime factors. -/
-public theorem pair_euler_prefix_deficit_le (kind : ℕ → PairEulerKind) (X : ℝ) (N : ℕ) (w : ℕ → ℝ)
+public theorem pair_euler_prefix_deficit_le (kind : ℕ → PairKind) (X : ℝ) (N : ℕ) (w : ℕ → ℝ)
     (hsmall : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → kind p = .split)
     (hunram : ∀ p : ℕ, p.Prime → p ≤ N → kind p = .split ∨ kind p = .inert) (hw : ∀ m, 0 ≤ w m) : by
     classical
@@ -2850,12 +2849,12 @@ public theorem pair_euler_prefix_deficit_le (kind : ℕ → PairEulerKind) (X : 
         · exact
             (hunram p hprime ((Nat.le_of_dvd hm₀ hd).trans hmN)).resolve_right
               (fun hi ↦ he ⟨p, hprime, hd, lt_of_not_ge hpx, hi⟩)
-      rw [hs, PairEulerKind.coeff]
+      rw [hs, PairKind.coeff]
     rw [hc, Rat.cast_one, sub_self, zero_mul]
 
 /-- The union of multiples can be bounded by summing over inert primes,
 even when the sets of multiples overlap. -/
-private theorem inert_multiples_sum_le (kind : ℕ → PairEulerKind) (X : ℝ) (N : ℕ) (w : ℕ → ℝ)
+private theorem inert_multiples_sum_le (kind : ℕ → PairKind) (X : ℝ) (N : ℕ) (w : ℕ → ℝ)
     (hw : ∀ m, 0 ≤ w m) : by
     classical
       exact
@@ -2910,7 +2909,7 @@ private theorem inert_multiples_sum_le (kind : ℕ → PairEulerKind) (X : ℝ) 
 /-- The zeta error on an arbitrary unramified window is bounded by
 the inverse Dirichlet weights of integers with a large inert divisor,
 plus the usual integral tail. -/
-public theorem pair_euler_zeta_unram_window (kind : ℕ → PairEulerKind) (X : ℝ) {N : ℕ} (hN : 0 < N)
+public theorem pair_euler_zeta_unram_window (kind : ℕ → PairKind) (X : ℝ) {N : ℕ} (hN : 0 < N)
     {s : ℂ} (hs : 1 < s.re) (hsmall : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → kind p = .split)
     (hunram : ∀ p : ℕ, p.Prime → p ≤ N → kind p = .split ∨ kind p = .inert) : by
     classical
@@ -2937,7 +2936,7 @@ public theorem pair_euler_zeta_unram_window (kind : ℕ → PairEulerKind) (X : 
 /-- In the squared cutoff window, only multiples of large inert primes
 contribute to the finite part of the zeta error. The remaining absolute
 tail is bounded by its integral in the half-plane of convergence. -/
-public theorem pair_euler_zeta_window (kind : ℕ → PairEulerKind) {X : ℝ} {N : ℕ} (hX : 0 ≤ X)
+public theorem pair_euler_zeta_window (kind : ℕ → PairKind) {X : ℝ} {N : ℕ} (hX : 0 ≤ X)
     (hN₀ : 0 < N) (hN : (N : ℝ) ≤ X ^ 2) (hsplit : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → kind l = .split)
     (hu : ∀ l : ℕ, l.Prime → l ≤ N → kind l = .split ∨ kind l = .inert) {s : ℂ} (hs : 1 < s.re) :
     ‖riemannZeta s - LSeries (fun m ↦ (pairEulerCoeff (fun p ↦ (kind p).coeff) m : ℂ)) s‖ ≤
