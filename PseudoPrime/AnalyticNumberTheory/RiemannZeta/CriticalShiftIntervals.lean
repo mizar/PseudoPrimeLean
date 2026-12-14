@@ -80,7 +80,7 @@ theorem CriticalTermWitness.phase_contains (w : CriticalTermWitness) (G e : ℤ)
 /-- A certified left-endpoint term and a certified unit shift phase yield a rectangle for the
 same base at the shifted endpoint. The shift identity and outward-rounded multiplication prove
 the result; the unit phase depends on the displacement rather than the left endpoint. -/
-theorem CriticalTermWitness.shift_contains (w : CriticalTermWitness) (G e : ℤ)
+theorem criticalTerm_shift_contains (w : CriticalTermWitness) (G e : ℤ)
     (L : Analysis.IntegerInterval × Analysis.IntegerInterval) (T P : Analysis.IntegerInterval)
     (t h : ℝ) (hG : 0 < G) (hh : T.Contains G h) (hpi : P.Contains G Real.pi)
     (he : (1 / 2 ^ 120 : ℝ) ≤ (e : ℝ) / G)

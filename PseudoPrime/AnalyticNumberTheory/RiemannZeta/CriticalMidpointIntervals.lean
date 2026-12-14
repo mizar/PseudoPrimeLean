@@ -66,7 +66,7 @@ theorem midpoint_shift_contains (G : ℤ) (A R : Analysis.IntegerInterval × Ana
 /-- A checked phase witness and a midpoint enclosure certify both endpoint terms at once.
 The phase witness is checked once for the displacement and can be reused across every
 midpoint with the same displacement. -/
-theorem CriticalTermWitness.midpoint_contains (w : CriticalTermWitness) (G e : ℤ)
+theorem criticalTerm_midpoint_contains (w : CriticalTermWitness) (G e : ℤ)
     (A : Analysis.IntegerInterval × Analysis.IntegerInterval) (T P : Analysis.IntegerInterval)
     (c h : ℝ) (hG : 0 < G) (hh : T.Contains G h) (hpi : P.Contains G Real.pi)
     (he : (1 / 2 ^ 120 : ℝ) ≤ (e : ℝ) / G)
