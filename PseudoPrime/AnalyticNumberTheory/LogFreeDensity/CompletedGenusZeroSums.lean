@@ -3,6 +3,7 @@ Copyright (c) 2026 Mizar. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mizar
 -/
+
 module
 
 public import Mathlib.Analysis.Complex.JensenFormula
@@ -94,7 +95,8 @@ theorem genusTerm_deriv_norm {U : Set ℂ} (hU : IsOpen U) {n : ℕ} (hn : 0 < n
       (D : ℝ) * (n.factorial : ℝ) * ‖(z - ρ)⁻¹‖ ^ (n + 1) := by
   rw [genusTerm_deriv_iter hU hn D ρ z hz]
   simp only [norm_mul, norm_pow, norm_neg, norm_one, norm_natCast]
-  rw [show (-1 - (n : ℕ) : ℤ) = -(n + 1 : ℕ) by omega]
+  rw [show (-1 - (n : ℕ) : ℤ) = -(n + 1 : ℕ) by
+      rw [Nat.cast_add, Nat.cast_one, neg_add_rev, sub_eq_add_neg]]
   rw [zpow_neg, norm_inv, zpow_natCast, norm_pow, norm_inv, ← inv_pow]
   rw [Complex.norm_intCast]
   simp only [one_pow, one_mul]
@@ -137,7 +139,8 @@ theorem invPow_invSq_majorant {n : ℕ} (hn : 1 ≤ n) {a b δ ε R : ℝ} (hδ 
   have hpow : a⁻¹ ^ (n + 1) ≤ ((1 + R / δ) * b⁻¹) ^ (n + 1) :=
     pow_le_pow_left₀ (inv_nonneg.mpr ha.le) hbase (n + 1)
   rw [mul_pow] at hpow
-  have hexp : n + 1 = 2 + (n - 1) := by omega
+  have hexp : n + 1 = 2 + (n - 1) := by
+    rw [add_comm 2, show (2 : ℕ) = 1 + 1 from rfl, ← Nat.add_assoc, Nat.sub_add_cancel hn]
   have hsplit : b⁻¹ ^ (n + 1) = b⁻¹ ^ 2 * b⁻¹ ^ (n - 1) := by rw [← pow_add, hexp]
   have hbinv : b⁻¹ ≤ ε⁻¹ := by simpa only [one_div] using one_div_le_one_div_of_le hε hεb
   have hbinvPow : b⁻¹ ^ (n - 1) ≤ ε⁻¹ ^ (n - 1) :=
@@ -153,12 +156,64 @@ theorem invPow_invSq_majorant {n : ℕ} (hn : 1 ≤ n) {a b δ ε R : ℝ} (hδ 
       · exact pow_nonneg hC _
     _ = _ := by ring
 
+/-- Taking real parts of the expansion centered at `-1` gives a summable real
+kernel with the same integer multiplicities, used for square mass and rectangles. -/
+private theorem shifted_genus_sum {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hχ : χ ≠ 1) (hp : χ.IsPrimitive) (hinv : χ⁻¹ ≠ 1) {s : ℂ} (hs : 1 < s.re) :
+    HasSum
+      (fun ρ : ℂ =>
+        (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
+          ((1 / (s - ρ)).re + (1 / (1 + ρ)).re))
+      (logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction (-1)).re := by
+  rw [DirichletL.completedLogDeriv_genus_eq_neg_one hq hp hχ hinv hs]
+  have h := DirichletL.summable_completed_genus_neg_one hq hp hχ hinv hs
+  simpa only [← Complex.ofReal_intCast, Complex.re_ofReal_mul, Complex.add_re] using
+    Complex.hasSum_re h.hasSum
+
+/-- The shifted reciprocal contributes nonnegative real part at every zero with
+positive real part, by the formula for the real part of an inverse. -/
+private theorem shifted_re_nonneg {ρ : ℂ} (hρ : 0 < ρ.re) : 0 ≤ (1 / (1 + ρ)).re := by
+  rw [one_div, Complex.inv_re, Complex.add_re, Complex.one_re]
+  exact div_nonneg (add_nonneg zero_le_one hρ.le) (Complex.normSq_nonneg _)
+
+/-- For a zero left of the line at one, the real part of the first reciprocal dominates
+the squared inverse distance times the horizontal gap to the strip. -/
+private theorem inv_sq_gap {s ρ : ℂ} (hρ : ρ.re < 1) :
+    (s.re - 1) * ‖(s - ρ)⁻¹‖ ^ 2 ≤ (1 / (s - ρ)).re := by
+  rw [← Complex.normSq_eq_norm_sq, Complex.normSq_inv, ← div_eq_mul_inv, one_div, Complex.inv_re]
+  apply div_le_div_of_nonneg_right _ (Complex.normSq_nonneg _)
+  rw [Complex.sub_re]
+  exact sub_le_sub_left hρ.le _
+
+/-- For each divisor coefficient the square mass is nonnegative and bounded by
+the scaled shifted kernel. Off the support both sides are zero. On the support
+the completed zero lies in the open strip. -/
+private theorem shifted_genus_point {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1)
+    (hp : χ.IsPrimitive) (hinv : χ⁻¹ ≠ 1) {s : ℂ} (hs : 1 < s.re) (ρ : ℂ) :
+    let d : ℝ := MeromorphicOn.divisor χ.completedLFunction Set.univ ρ
+    0 ≤ d * ‖(s - ρ)⁻¹‖ ^ 2 ∧
+      d * ‖(s - ρ)⁻¹‖ ^ 2 ≤ (s.re - 1)⁻¹ * (d * ((1 / (s - ρ)).re + (1 / (1 + ρ)).re)) := by
+  intro d
+  have hF : AnalyticOnNhd ℂ χ.completedLFunction Set.univ := fun u _ =>
+    (DirichletCharacter.differentiable_completedLFunction hχ).analyticAt u
+  have hd : 0 ≤ d := by
+    dsimp only [d]
+    exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hF ρ
+  refine ⟨mul_nonneg hd (sq_nonneg _), ?_⟩
+  by_cases hD : MeromorphicOn.divisor χ.completedLFunction Set.univ ρ = 0
+  · simp only [d, hD, Int.cast_zero, zero_mul, mul_zero, le_refl]
+  have hz := DirichletL.completed_zero_of_divisor_ne_zero hχ hD
+  have hmain := inv_sq_gap (s := s) (DirichletL.completedLFunction_zero_re_lt_one hχ hz)
+  have hplus := shifted_re_nonneg (DirichletL.completedLFunction_zero_re_pos hp hinv hz)
+  rw [inv_mul_eq_div, le_div_iff₀ (sub_pos.mpr hs), mul_assoc, mul_comm _ (s.re - 1)]
+  exact mul_le_mul_of_nonneg_left (hmain.trans (le_add_of_nonneg_right hplus)) hd
+
 /--
 Inputs: a primitive nonprincipal completed Dirichlet `L`-function and a point to the right of
 the line `Re s = 1`.
 Claim: the zero multiplicities weighted by squared inverse distances to `s` have finite sum.
 Proof: dominate each inverse-square term by the nonnegative real part of the completed genus
-kernel, using `Re ρ < 1` for every completed zero, and use summability of the genus expansion.
+kernel centered at -1, using `Re ρ < 1` for every completed zero, then use its summability.
 Role: supplies the square-summability hypothesis for infinite remote-tail power-sum estimates.
 -/
 theorem summable_genusInvSq {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
@@ -166,105 +221,29 @@ theorem summable_genusInvSq {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletC
     Summable
       (fun ρ : ℂ =>
         (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) * ‖(s - ρ)⁻¹‖ ^ 2) := by
-  let F : ℂ → ℂ := χ.completedLFunction
-  let D : ℂ → ℤ := MeromorphicOn.divisor F Set.univ
-  let cterm : ℂ → ℂ := fun ρ => (D ρ : ℂ) * (1 / (s - ρ) + 1 / ρ)
-  let rterm : ℂ → ℝ := fun ρ => (cterm ρ).re
-  have hseries : Summable cterm := by
-    simpa only [cterm, D, F] using DirichletL.summable_completed_genus_terms_right hq hp hχ hinv hs
-  have hrseries : Summable rterm := by
-    apply Summable.of_norm_bounded hseries.norm
-    intro ρ
-    exact Complex.abs_re_le_norm (cterm ρ)
-  have hF : AnalyticOnNhd ℂ F Set.univ := by
-    have hdiff := DirichletCharacter.differentiable_completedLFunction hχ
-    intro u hu
-    exact hdiff.analyticAt u
-  have hDnonneg (ρ : ℂ) : 0 ≤ (D ρ : ℝ) := by
-    exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hF ρ
-  have hcast (ρ : ℂ) : (D ρ : ℂ) = ((D ρ : ℝ) : ℂ) := by
-    push_cast
-    ring
-  have hterm (ρ : ℂ) : rterm ρ = (D ρ : ℝ) * ((1 / (s - ρ)).re + (1 / ρ).re) := by
-    dsimp [rterm, cterm]
-    rw [hcast, Complex.re_ofReal_mul, Complex.add_re]
-  have hnonneg (ρ : ℂ) : 0 ≤ rterm ρ := by
-    by_cases hD : D ρ = 0
-    · simp only [rterm, cterm, D, hD, Int.cast_zero, zero_mul, Complex.zero_re, le_refl]
-    · have hz := DirichletL.completed_zero_of_divisor_ne_zero hχ hD
-      have hrepos := DirichletL.completedLFunction_zero_re_pos hp hinv hz
-      have hrelt := DirichletL.completedLFunction_zero_re_lt_one hχ hz
-      rw [hterm]
-      apply mul_nonneg (hDnonneg ρ)
-      apply add_nonneg
-      · rw [one_div, Complex.inv_re]
-        apply div_nonneg
-        · rw [Complex.sub_re]
-          linarith only [hs, hrelt]
-        · exact Complex.normSq_nonneg _
-      · rw [one_div, Complex.inv_re]
-        exact div_nonneg hrepos.le (Complex.normSq_nonneg _)
-  have hshift : 0 < s.re - 1 := by linarith only [hs]
-  have hpoint (ρ : ℂ) : (D ρ : ℝ) * ‖(s - ρ)⁻¹‖ ^ 2 ≤ rterm ρ / (s.re - 1) := by
-    by_cases hD : D ρ = 0
-    · rw [hterm, hD]
-      simp only [Int.cast_zero, zero_mul, zero_div, le_refl]
-    · have hz := DirichletL.completed_zero_of_divisor_ne_zero hχ hD
-      have hrelt := DirichletL.completedLFunction_zero_re_lt_one hχ hz
-      have hreal : s.re - 1 ≤ (s - ρ).re := by
-        rw [Complex.sub_re]
-        linarith only [hrelt]
-      have hdiff : 0 < (s - ρ).re := lt_of_lt_of_le hshift hreal
-      have hneq : s - ρ ≠ 0 := by
-        intro heq
-        have hre : (s - ρ).re = 0 := by
-          rw [heq]; exact Complex.zero_re
-        linarith only [hdiff, hre]
-      have hnormsq : 0 < Complex.normSq (s - ρ) := by
-        rw [Complex.normSq_eq_norm_sq]
-        exact sq_pos_of_pos (norm_pos_iff.mpr hneq)
-      have hinvsq : ‖(s - ρ)⁻¹‖ ^ 2 = (Complex.normSq (s - ρ))⁻¹ := by
-        rw [← Complex.normSq_eq_norm_sq, Complex.normSq_inv]
-      have hkernel : ‖(s - ρ)⁻¹‖ ^ 2 ≤ ((1 / (s - ρ)).re) / (s.re - 1) := by
-        rw [hinvsq]
-        conv_rhs => rw [one_div, Complex.inv_re]
-        have hscaled : (s.re - 1) / Complex.normSq (s - ρ) ≤ (s - ρ).re / Complex.normSq (s - ρ) :=
-          div_le_div_of_nonneg_right hreal hnormsq.le
-        calc
-          (Complex.normSq (s - ρ))⁻¹ = ((s.re - 1) / Complex.normSq (s - ρ)) / (s.re - 1) := by
-            field_simp [ne_of_gt hshift, ne_of_gt hnormsq]
-          _ ≤ ((s - ρ).re / Complex.normSq (s - ρ)) / (s.re - 1) :=
-            div_le_div_of_nonneg_right hscaled hshift.le
-      have hkernelNonneg : 0 ≤ (1 / (s - ρ)).re := by
-        rw [one_div, Complex.inv_re]
-        exact div_nonneg (le_of_lt hdiff) (Complex.normSq_nonneg _)
-      have hDpos := hDnonneg ρ
-      calc
-        (D ρ : ℝ) * ‖(s - ρ)⁻¹‖ ^ 2 ≤ ((D ρ : ℝ) * ((1 / (s - ρ)).re)) / (s.re - 1) := by
-          calc
-            (D ρ : ℝ) * ‖(s - ρ)⁻¹‖ ^ 2 ≤ (D ρ : ℝ) * (((1 / (s - ρ)).re) / (s.re - 1)) :=
-              mul_le_mul_of_nonneg_left hkernel hDpos
-            _ = _ := by rw [mul_div_assoc]
-        _ ≤ ((D ρ : ℝ) * ((1 / (s - ρ)).re + (1 / ρ).re)) / (s.re - 1) := by
-          apply div_le_div_of_nonneg_right
-          · apply mul_le_mul_of_nonneg_left
-            · exact
-                le_add_of_nonneg_right
-                  (by
-                    rw [one_div, Complex.inv_re]
-                    exact
-                      div_nonneg (DirichletL.completedLFunction_zero_re_pos hp hinv hz).le
-                        (Complex.normSq_nonneg _))
-            · exact hDpos
-          · exact hshift.le
-        _ = rterm ρ / (s.re - 1) := by rw [hterm]
-  have hscaled : Summable (fun ρ : ℂ => (s.re - 1)⁻¹ * rterm ρ) := hrseries.mul_left _
-  apply Summable.of_norm_bounded hscaled
-  intro ρ
-  rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hDnonneg ρ) (sq_nonneg _))]
-  have h := hpoint ρ
-  rw [div_eq_mul_inv] at h
-  simpa only [mul_comm] using h
+  have h := shifted_genus_point hχ hp hinv hs
+  exact
+    Summable.of_nonneg_of_le (fun ρ => (h ρ).1) (fun ρ => (h ρ).2)
+      ((shifted_genus_sum hq hχ hp hinv hs).summable.mul_left _)
+
+/--
+Inputs: a primitive nonprincipal completed Dirichlet `L`-function and a point to the right of
+`Re s = 1`.
+Claim: the total inverse-square zero mass is bounded by the real genus sum centered at `-1`,
+divided by the horizontal distance to the zero-free half-plane.
+Proof: dominate each inverse-square term by its nonnegative genus-kernel real part and sum the
+pointwise inequalities.
+Role: gives a quantitative square-mass input for absorbing remote zeros in the positive detector.
+-/
+theorem genusInvSq_right_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hχ : χ ≠ 1) (hp : χ.IsPrimitive) (hinv : χ⁻¹ ≠ 1) {s : ℂ} (hs : 1 < s.re) :
+    ∑' ρ : ℂ, (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) * ‖(s - ρ)⁻¹‖ ^ 2 ≤
+      (s.re - 1)⁻¹ * (logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction (-1)).re := by
+  have hsum := summable_genusInvSq hq hχ hp hinv hs
+  have h := (shifted_genus_sum hq hχ hp hinv hs).mul_left (s.re - 1)⁻¹
+  exact
+    (hsum.tsum_le_tsum (fun ρ => (shifted_genus_point hχ hp hinv hs ρ).2) h.summable).trans_eq
+      h.tsum_eq
 
 /--
 Inputs: a primitive nonprincipal completed Dirichlet `L`-function, a point to the right of
@@ -309,7 +288,7 @@ theorem genusDeriv_localSum {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletC
     have hε : 0 < ε := sub_pos.mpr hs₀
     let C : ℝ := (n.factorial : ℝ) * (1 + R₀ / δ) ^ (n + 1) * ε⁻¹ ^ (n - 1)
     have hC : 0 ≤ C := by
-      dsimp [C]
+      dsimp only [C]
       have hbase : 0 ≤ 1 + R₀ / δ := add_nonneg (by norm_num only) (div_nonneg hR₀ hδ.le)
       apply mul_nonneg
       · apply mul_nonneg
@@ -380,7 +359,7 @@ theorem genusDeriv_localSum {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletC
           apply mul_le_mul_of_nonneg_left hpower
           exact mul_nonneg hDreal (Nat.cast_nonneg _)
         _ = C * ((D ρ : ℝ) * ‖(s₀ - ρ)⁻¹‖ ^ 2) := by
-          dsimp [C]
+          dsimp only [C]
           rw [norm_inv]
           ring
   · refine ⟨fun _ : ℂ => (0 : ℝ), summable_zero, ?_⟩
@@ -456,8 +435,7 @@ theorem hasDerivAt_genusSum {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletC
         rw [hval]
         simp only [one_div]
       · dsimp only [g', D]
-        field_simp [hden]
-        simp only [id_eq]
+        rw [id_eq, neg_div, one_div, ← inv_pow, mul_neg, neg_mul]
   have hbound (ρ z : ℂ) (hz : z ∈ U) : ‖g' ρ z‖ ≤ 4 * ((D ρ : ℝ) * ‖(s - ρ)⁻¹‖ ^ 2) := by
     by_cases hD : D ρ = 0
     · simp only [g', D, hD, Int.cast_zero, zero_mul, neg_zero, norm_zero, mul_zero, le_refl]
@@ -843,7 +821,7 @@ theorem localTail_remoteSum {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
           (MeromorphicOn.divisor χ.completedLFunction U).supportWithinDomain hsupport
         have hnorm : ‖c - v‖ < 80 * η := by
           have hball' := Metric.mem_ball.mp hball
-          rw [dist_eq_norm, abs_of_pos (mul_pos (by norm_num) hη)] at hball'
+          rw [dist_eq_norm, abs_of_pos (mul_pos (by norm_num only) hη)] at hball'
           simpa only [norm_sub_rev] using hball'
         exact (not_lt_of_ge hremote hnorm)
       have hmemCompl : v ∈ Sc := by
@@ -861,7 +839,7 @@ theorem localTail_remoteSum {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
           zero_mul]
       · have hball : v ∈ U := by
           apply Metric.mem_ball.mpr
-          rw [dist_eq_norm, norm_sub_rev, abs_of_pos (mul_pos (by norm_num) hη)]
+          rw [dist_eq_norm, norm_sub_rev, abs_of_pos (mul_pos (by norm_num only) hη)]
           exact lt_of_not_ge hremote
         have hlocalzero : Dlocal v = 0 := by
           by_contra hne
@@ -931,117 +909,6 @@ theorem genusSubset_mass_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletC
       exact mul_nonneg (hDnonneg ρ) (sq_nonneg _)
   have hmass := hbase.tsum_le_tsum hpoint hsum
   simpa only [w, z, D] using hmass
-
-/--
-Inputs: a primitive nonprincipal completed Dirichlet `L`-function and a point to the right of
-`Re s = 1`.
-Claim: the total inverse-square zero mass is bounded by the real genus sum centered at `-1`,
-divided by the horizontal distance to the zero-free half-plane.
-Proof: dominate each inverse-square term by its nonnegative genus-kernel real part and sum the
-pointwise inequalities.
-Role: gives a quantitative square-mass input for absorbing remote zeros in the positive detector.
--/
-theorem genusInvSq_right_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hχ : χ ≠ 1) (hp : χ.IsPrimitive) (hinv : χ⁻¹ ≠ 1) {s : ℂ} (hs : 1 < s.re) :
-    ∑' ρ : ℂ, (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) * ‖(s - ρ)⁻¹‖ ^ 2 ≤
-      (s.re - 1)⁻¹ * (logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction (-1)).re := by
-  let F : ℂ → ℂ := χ.completedLFunction
-  let D : ℂ → ℤ := MeromorphicOn.divisor F Set.univ
-  let cterm : ℂ → ℂ := fun ρ => (D ρ : ℂ) * (1 / (s - ρ) + 1 / (1 + ρ))
-  let rterm : ℂ → ℝ := fun ρ => (cterm ρ).re
-  have hsum := summable_genusInvSq hq hχ hp hinv hs
-  have hseries : Summable cterm := by
-    simpa only [cterm, D, F] using DirichletL.summable_completed_genus_neg_one hq hp hχ hinv hs
-  have hrseries : Summable rterm := by
-    apply Summable.of_norm_bounded hseries.norm
-    intro ρ
-    exact Complex.abs_re_le_norm (cterm ρ)
-  have hF : AnalyticOnNhd ℂ F Set.univ := by
-    have hdiff := DirichletCharacter.differentiable_completedLFunction hχ
-    intro u hu
-    exact hdiff.analyticAt u
-  have hDnonneg (ρ : ℂ) : 0 ≤ (D ρ : ℝ) := by
-    exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hF ρ
-  have hcast (ρ : ℂ) : (D ρ : ℂ) = ((D ρ : ℝ) : ℂ) := by
-    push_cast
-    ring
-  have hterm (ρ : ℂ) : rterm ρ = (D ρ : ℝ) * ((1 / (s - ρ)).re + (1 / (1 + ρ)).re) := by
-    dsimp [rterm, cterm]
-    rw [hcast, Complex.re_ofReal_mul, Complex.add_re]
-  have hpoint (ρ : ℂ) : (D ρ : ℝ) * ‖(s - ρ)⁻¹‖ ^ 2 ≤ (s.re - 1)⁻¹ * rterm ρ := by
-    by_cases hD : D ρ = 0
-    · rw [hterm, hD]
-      simp only [Int.cast_zero, zero_mul, mul_zero]
-      exact le_rfl
-    · have hz := DirichletL.completed_zero_of_divisor_ne_zero hχ hD
-      have hrelt := DirichletL.completedLFunction_zero_re_lt_one hχ hz
-      have hshift : 0 < s.re - 1 := by linarith only [hs]
-      have hreal : s.re - 1 ≤ (s - ρ).re := by
-        rw [Complex.sub_re]
-        linarith only [hrelt]
-      have hdiff : 0 < (s - ρ).re := lt_of_lt_of_le (by linarith only [hs]) hreal
-      have hneq : s - ρ ≠ 0 := by
-        intro heq
-        have hre : (s - ρ).re = 0 := by
-          rw [heq]; exact Complex.zero_re
-        linarith only [hdiff, hre]
-      have hnormsq : 0 < Complex.normSq (s - ρ) := by
-        rw [Complex.normSq_eq_norm_sq]
-        exact sq_pos_of_pos (norm_pos_iff.mpr hneq)
-      have hinvsq : ‖(s - ρ)⁻¹‖ ^ 2 = (Complex.normSq (s - ρ))⁻¹ := by
-        rw [← Complex.normSq_eq_norm_sq, Complex.normSq_inv]
-      have hkernel : ‖(s - ρ)⁻¹‖ ^ 2 ≤ ((1 / (s - ρ)).re) / (s.re - 1) := by
-        rw [hinvsq]
-        conv_rhs => rw [one_div, Complex.inv_re]
-        have hscaled : (s.re - 1) / Complex.normSq (s - ρ) ≤ (s - ρ).re / Complex.normSq (s - ρ) :=
-          div_le_div_of_nonneg_right hreal hnormsq.le
-        calc
-          (Complex.normSq (s - ρ))⁻¹ = ((s.re - 1) / Complex.normSq (s - ρ)) / (s.re - 1) := by
-            field_simp [ne_of_gt hshift]
-          _ ≤ ((s - ρ).re / Complex.normSq (s - ρ)) / (s.re - 1) :=
-            div_le_div_of_nonneg_right hscaled hshift.le
-      have hkernelNonneg : 0 ≤ (1 / (s - ρ)).re := by
-        rw [one_div, Complex.inv_re]
-        exact div_nonneg (le_of_lt hdiff) (Complex.normSq_nonneg _)
-      have hDpos := hDnonneg ρ
-      have hρpos := DirichletL.completedLFunction_zero_re_pos hp hinv hz
-      have h1ρpos : 0 < (1 + ρ).re := by
-        rw [Complex.add_re, Complex.one_re]
-        linarith only [hρpos]
-      have htermBound :
-        (D ρ : ℝ) * ‖(s - ρ)⁻¹‖ ^ 2 ≤
-          ((D ρ : ℝ) * ((1 / (s - ρ)).re + (1 / (1 + ρ)).re)) / (s.re - 1) := by
-        calc
-          (D ρ : ℝ) * ‖(s - ρ)⁻¹‖ ^ 2 ≤ (D ρ : ℝ) * (((1 / (s - ρ)).re) / (s.re - 1)) :=
-            mul_le_mul_of_nonneg_left hkernel hDpos
-          _ = ((D ρ : ℝ) * ((1 / (s - ρ)).re)) / (s.re - 1) := by rw [mul_div_assoc]
-          _ ≤ ((D ρ : ℝ) * ((1 / (s - ρ)).re + (1 / (1 + ρ)).re)) / (s.re - 1) :=
-            div_le_div_of_nonneg_right
-              (mul_le_mul_of_nonneg_left
-                (le_add_of_nonneg_right
-                  (by
-                    rw [one_div, Complex.inv_re]
-                    exact div_nonneg h1ρpos.le (Complex.normSq_nonneg _)))
-                hDpos)
-              hshift.le
-      have hden : 0 < s.re - 1 := by linarith only [hs]
-      calc
-        (D ρ : ℝ) * ‖(s - ρ)⁻¹‖ ^ 2 ≤
-            ((D ρ : ℝ) * ((1 / (s - ρ)).re + (1 / (1 + ρ)).re)) / (s.re - 1) :=
-          htermBound
-        _ = (s.re - 1)⁻¹ * rterm ρ := by
-          rw [hterm]; ring
-  have hscaled : Summable (fun ρ : ℂ => (s.re - 1)⁻¹ * rterm ρ) := hrseries.mul_left _
-  have htotal := hsum.tsum_le_tsum hpoint hscaled
-  have hglobal :
-    (logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction (-1)).re =
-      ∑' ρ : ℂ, rterm ρ := by
-    rw [DirichletL.completedLogDeriv_genus_eq_neg_one hq hp hχ hinv hs, Complex.re_tsum hseries]
-  calc
-    _ ≤ ∑' ρ : ℂ, (s.re - 1)⁻¹ * rterm ρ := htotal
-    _ = (s.re - 1)⁻¹ * ∑' ρ : ℂ, rterm ρ := by rw [tsum_mul_left]
-    _ = (s.re - 1)⁻¹ * (logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction (-1)).re :=
-      by rw [hglobal]
 
 /-! The fixed constants below make the inverse-square mass estimate uniform in the
 conductor, character, and height. -/
@@ -1219,7 +1086,7 @@ private theorem reciprocalPow_uniform {δ D : ℝ} {w s ρ : ℂ} {k : ℕ} (hδ
   have hsmall : ‖(w - ρ)⁻¹‖ ≤ 2 / δ := by
     calc
       ‖(w - ρ)⁻¹‖ ≤ 2 * ‖(s - ρ)⁻¹‖ := hinv
-      _ ≤ 2 * (1 / δ) := mul_le_mul_of_nonneg_left hsInv (by norm_num)
+      _ ≤ 2 * (1 / δ) := mul_le_mul_of_nonneg_left hsInv zero_le_two
       _ = 2 / δ := by ring
   have hpow : ‖(w - ρ)⁻¹‖ ^ k ≤ (2 / δ) ^ (k - 2) * ‖(w - ρ)⁻¹‖ ^ 2 := by
     rw [← Nat.sub_add_cancel hk, pow_add]
@@ -1233,7 +1100,7 @@ private theorem reciprocalPow_uniform {δ D : ℝ} {w s ρ : ℂ} {k : ℕ} (hδ
       mul_le_mul_of_nonneg_left hpow hD
     _ ≤ D * ((2 / δ) ^ (k - 2) * (4 * ‖(s - ρ)⁻¹‖ ^ 2)) := by
       apply mul_le_mul_of_nonneg_left
-      · exact mul_le_mul_of_nonneg_left hsq (pow_nonneg (by positivity) _)
+      · exact mul_le_mul_of_nonneg_left hsq (pow_nonneg (div_nonneg zero_le_two hδ.le) _)
       · exact hD
     _ = _ := by ring
 
@@ -1283,15 +1150,15 @@ theorem remoteSum_norm_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCha
       exact hDnonneg ρ
     · simp only [w, hρ, ite_false]
       exact le_rfl
+  have hpos : 0 < 8 * η := mul_pos (by norm_num only) hη
   have hz (ρ : ℂ) : ‖z ρ‖ ≤ (8 * η)⁻¹ := by
     by_cases hρ : ρ ∈ S
     · simp only [z, hρ, ite_true]
       rw [norm_inv]
-      have hpos : 0 < 8 * η := by positivity
       simpa only [one_div] using one_div_le_one_div_of_le hpos (hremote ρ hρ)
     · simp only [z, hρ, ite_false]
       simp only [norm_zero]
-      positivity
+      exact (inv_pos.mpr hpos).le
   have hbase : Summable (fun ρ : ℂ => w ρ * ‖z ρ‖ ^ 2) := by
     apply Summable.of_norm_bounded hsum.norm
     intro ρ
@@ -1304,90 +1171,37 @@ theorem remoteSum_norm_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCha
   rcases hbound with ⟨hpower, hbound⟩
   exact ⟨by simpa only [w, z, D] using hpower, by simpa only [w, z, D] using hbound⟩
 
-/--
-Inputs: positive `η` and `N`, a natural order `k`, and a bound on a nonnegative square mass.
-Claim: the square-mass tail at distance `8η` is at most half of the near-zero scale
-`(1 / (4N)) * (1 / (3η))^(k + 1)`.
-Proof: compare the two inverse powers by multiplying through their positive denominators.
-Role: gives the exact numerical absorption step for the remote completed-zero contribution.
--/
-private theorem remoteScalar_succ_le {η N S : ℝ} {k : ℕ} (hη : 0 < η) (hN : 0 < N)
-    (hsmall : 8 * N * S * (3 * η) ^ (k + 1) ≤ (8 * η) ^ (k - 2)) :
-    S * (1 / (8 * η)) ^ (k - 2) ≤ (1 / (8 * N)) * (1 / (3 * η)) ^ (k + 1) := by
-  have hleft : S * (1 / (8 * η)) ^ (k - 2) = S / (8 * η) ^ (k - 2) := by
-    rw [one_div_pow]
-    ring
-  have hright : (1 / (8 * N)) * (1 / (3 * η)) ^ (k + 1) = 1 / ((8 * N) * (3 * η) ^ (k + 1)) := by
-    rw [one_div_pow, one_div_mul_one_div]
-  rw [hleft, hright]
-  have hdenLeft : 0 < (8 * η) ^ (k - 2) := pow_pos (mul_pos (by norm_num only) hη) _
-  have hdenRight : 0 < (8 * N) * (3 * η) ^ (k + 1) :=
+/-- With positive scales, clear the two denominators for any comparison exponent
+`j`. This includes both the matched and successor powers of the near-zero signal. -/
+private theorem remote_scalar_le {η N S : ℝ} {i j : ℕ} (hη : 0 < η) (hN : 0 < N)
+    (hsmall : 8 * N * S * (3 * η) ^ j ≤ (8 * η) ^ i) :
+    (8 * η)⁻¹ ^ i * S ≤ 1 / (8 * N) * (1 / (3 * η)) ^ j := by
+  have hl := pow_pos (mul_pos (by norm_num only : (0 : ℝ) < 8) hη) i
+  have hr : 0 < 8 * N * (3 * η) ^ j :=
     mul_pos (mul_pos (by norm_num only) hN) (pow_pos (mul_pos (by norm_num only) hη) _)
-  have hsmall' : S * (8 * N * (3 * η) ^ (k + 1)) ≤ 1 * (8 * η) ^ (k - 2) := by
-    convert hsmall using 1 <;> ring
-  exact (div_le_div_iff₀ hdenLeft hdenRight).2 hsmall'
+  rw [inv_pow, inv_mul_eq_div, one_div_pow, one_div_mul_one_div, div_le_div_iff₀ hl hr, one_mul, ←
+    mul_assoc, mul_comm S]
+  exact hsmall
 
-/--
-Inputs: positive `η` and a fixed real coefficient multiplying the geometric ratio `3 / 8`.
-Claim: beyond some natural order `K`, the remote-tail absorption inequality holds at every order
-`k ≥ K`.
-Proof: powers of `3 / 8` tend to zero; rewrite the desired inequality as a constant multiple of
-that geometric power times the positive scale `(8η)^(k - 2)`.
-Role: chooses the derivative order needed to absorb the remote inverse-square mass.
--/
-private theorem exists_remoteSuccK {η N S : ℝ} (hη : 0 < η) :
-    ∃ K : ℕ, 2 ≤ K ∧ ∀ k : ℕ, K ≤ k → 8 * N * S * (3 * η) ^ (k + 1) ≤ (8 * η) ^ (k - 2) := by
-  let A : ℝ := 216 * N * S * η ^ 3
-  have hpow : Filter.Tendsto (fun n : ℕ => ((3 : ℝ) / 8) ^ n) Filter.atTop (nhds 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-  have hlim : Filter.Tendsto (fun n : ℕ => A * ((3 : ℝ) / 8) ^ n) Filter.atTop (nhds 0) := by
-    simpa only [mul_zero] using hpow.const_mul A
-  have hev := hlim.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1))
-  rcases Filter.eventually_atTop.mp hev with ⟨m₀, hm₀⟩
-  refine ⟨m₀ + 2, by omega, ?_⟩
-  intro k hk
-  let m : ℕ := k - 2
-  have hm : A * ((3 : ℝ) / 8) ^ m < 1 := by
-    apply hm₀
-    dsimp only [m]
-    omega
-  have heq : 8 * N * S * (3 * η) ^ (k + 1) = A * (((3 : ℝ) / 8) ^ m * (8 * η) ^ m) := by
-    have hkp : k + 1 = m + 3 := by
-      dsimp only [m]; omega
-    rw [hkp, pow_add, ← mul_pow]
-    have hmul : ((3 : ℝ) / 8) * (8 * η) = 3 * η := by ring
-    rw [hmul]
-    dsimp only [A]
-    ring
-  have hη8 : 0 < (8 : ℝ) * η := mul_pos (by norm_num) hη
-  calc
-    8 * N * S * (3 * η) ^ (k + 1) = _ := heq
-    _ = (A * ((3 : ℝ) / 8) ^ m) * (8 * η) ^ m := by ring
-    _ ≤ 1 * (8 * η) ^ m := mul_le_mul_of_nonneg_right hm.le (pow_nonneg hη8.le m)
-    _ = (8 * η) ^ (k - 2) := by ring
+/-- The tail condition descends from a mass upper bound by monotonicity
+in the mass. The orders of the two powers can be chosen independently. -/
+private theorem remote_mass_mono {η N S M : ℝ} {i j : ℕ} (hη : 0 < η) (hN : 0 < N) (hm : S ≤ M)
+    (h : 8 * N * M * (3 * η) ^ j ≤ (8 * η) ^ i) : 8 * N * S * (3 * η) ^ j ≤ (8 * η) ^ i := by
+  exact
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hm (mul_nonneg (by norm_num only) hN.le))
+          (pow_nonneg (mul_nonneg (by norm_num only) hη.le) _)).trans
+      h
 
-/--
-Inputs: positive `η`, a positive near-signal scale, and an order satisfying the geometric tail
-condition with matching inverse-power exponents.
-Claim: the remote reciprocal-power sum is bounded by the near-signal scale at the same power.
-Proof: rewrite both sides as quotients and apply the stated cross-multiplied inequality.
-Role: aligns the remote estimate with the exponent `n + 1` in the completed logarithmic derivative.
--/
-private theorem remoteScalar_same_le {η N S : ℝ} {k : ℕ} (hη : 0 < η) (hN : 0 < N)
-    (hsmall : 8 * N * S * (3 * η) ^ k ≤ (8 * η) ^ (k - 2)) :
-    S * (1 / (8 * η)) ^ (k - 2) ≤ (1 / (8 * N)) * (1 / (3 * η)) ^ k := by
-  have hleft : S * (1 / (8 * η)) ^ (k - 2) = S / (8 * η) ^ (k - 2) := by
-    rw [one_div_pow]
-    ring
-  have hright : (1 / (8 * N)) * (1 / (3 * η)) ^ k = 1 / ((8 * N) * (3 * η) ^ k) := by
-    rw [one_div_pow, one_div_mul_one_div]
-  rw [hleft, hright]
-  have hdenLeft : 0 < (8 * η) ^ (k - 2) := pow_pos (mul_pos (by norm_num only) hη) _
-  have hdenRight : 0 < (8 * N) * (3 * η) ^ k :=
-    mul_pos (mul_pos (by norm_num only) hN) (pow_pos (mul_pos (by norm_num only) hη) _)
-  have hsmall' : S * (8 * N * (3 * η) ^ k) ≤ 1 * (8 * η) ^ (k - 2) := by
-    convert hsmall using 1 <;> ring
-  exact (div_le_div_iff₀ hdenLeft hdenRight).2 hsmall'
+/-- Once the order exceeds the ceiling of the positive part of the coefficient,
+Bernoulli's inequality places it below the reciprocal geometric power. -/
+private theorem remote_geometric {A : ℝ} {m : ℕ} (hm : Nat.ceil (max A 0) < m) :
+    A * ((3 : ℝ) / 8) ^ m < 1 := by
+  have ha := ((le_max_left A 0).trans (Nat.le_ceil _)).trans_lt (Nat.cast_lt.mpr hm)
+  have h := Real.mul_add_one_le_add_one_pow (by norm_num only : (0 : ℝ) ≤ 5 / 3) m
+  rw [show (5 : ℝ) / 3 + 1 = 8 / 3 by norm_num only] at h
+  rw [show (3 : ℝ) / 8 = (8 / 3 : ℝ)⁻¹ by rw [inv_div], inv_pow,
+    mul_inv_lt_iff₀ (pow_pos (by norm_num only) _), one_mul]
+  exact lt_of_lt_of_le (by linarith only [ha, Nat.cast_nonneg (α := ℝ) m]) h
 
 /--
 Inputs: positive `η` and a fixed real coefficient multiplying the geometric ratio `3 / 8`.
@@ -1403,71 +1217,29 @@ private theorem exists_remoteSameK {η N S : ℝ} (hη : 0 < η) (Kmin : ℕ) (h
         K ≤ max (Nat.ceil (max (72 * N * S * η ^ 2) 0) + 3) Kmin ∧
         2 ≤ K ∧ ∀ k : ℕ, K ≤ k → 8 * N * S * (3 * η) ^ k ≤ (8 * η) ^ (k - 2) := by
   let A : ℝ := 72 * N * S * η ^ 2
-  let Apos : ℝ := max A 0
-  let M : ℕ := Nat.ceil Apos + 1
-  let K : ℕ := max (Nat.ceil Apos + 3) Kmin
-  have hApos : 0 ≤ Apos := le_max_right _ _
-  have hAle : A ≤ Apos := le_max_left _ _
-  have hAposceil : Apos ≤ (Nat.ceil Apos : ℝ) := Nat.le_ceil Apos
-  have hceil_lt : (Nat.ceil Apos : ℝ) < (Nat.ceil Apos + 1 : ℕ) := by
-    exact_mod_cast Nat.lt_succ_self (Nat.ceil Apos)
-  have hA_lt_M : A < (M : ℝ) := by
-    dsimp only [M]
-    exact lt_of_le_of_lt (hAle.trans hAposceil) hceil_lt
-  have hMleK : M + 2 ≤ K := by
-    dsimp only [M, K]; omega
-  have hKupper : K ≤ max (Nat.ceil (max (72 * N * S * η ^ 2) 0) + 3) Kmin := by
-    dsimp only [K, Apos, A]
-    simp only [max_comm]
-    exact le_rfl
-  refine ⟨K, le_max_right _ _, hKupper, le_trans hKmin (le_max_right _ _), ?_⟩
+  let K := max (Nat.ceil (max A 0) + 3) Kmin
+  have hk₂ : 2 ≤ K := hKmin.trans (le_max_right _ _)
+  refine ⟨K, le_max_right _ _, le_rfl, hk₂, ?_⟩
   intro k hk
-  have hkbase : M + 2 ≤ k := le_trans hMleK hk
-  let m : ℕ := k - 2
-  have hmM : M ≤ m := by
-    dsimp only [m]; omega
-  have hceil_lt_m : Nat.ceil Apos < m := by
-    dsimp only [M] at hmM; omega
-  have hceil_lt_mR : (Nat.ceil Apos : ℝ) < (m : ℝ) := by exact_mod_cast hceil_lt_m
-  have hmA : A < (m : ℝ) := lt_of_le_of_lt (hAle.trans hAposceil) hceil_lt_mR
-  have hgeo := Real.mul_add_one_le_add_one_pow (a := (5 : ℝ) / 3) (by positivity) m
-  have hbase : (5 : ℝ) / 3 + 1 = 8 / 3 := by norm_num
-  rw [hbase] at hgeo
-  have hgeo' : 1 + (5 : ℝ) / 3 * m ≤ (8 / 3 : ℝ) ^ m := by simpa only [add_comm] using hgeo
-  have hden : 0 < 1 + (5 : ℝ) / 3 * m := by positivity
-  have hpow : ((3 : ℝ) / 8) ^ m ≤ 1 / (1 + (5 : ℝ) / 3 * m) := by
-    apply (le_div_iff₀ hden).2
-    calc
-      (3 / 8 : ℝ) ^ m * (1 + 5 / 3 * m) ≤ (3 / 8 : ℝ) ^ m * (8 / 3 : ℝ) ^ m :=
-        mul_le_mul_of_nonneg_left hgeo' (pow_nonneg (by positivity) m)
-      _ = 1 := by
-        rw [← mul_pow]; norm_num
-  have hmnonneg : 0 ≤ (m : ℝ) := by exact_mod_cast (Nat.zero_le m)
-  have hnum : Apos < 1 + (5 : ℝ) / 3 * m := by
-    have hAposltm : Apos < (m : ℝ) := lt_of_le_of_lt hAposceil hceil_lt_mR
-    nlinarith only [hAposltm, hmnonneg]
-  have hsmallpos : Apos * ((3 : ℝ) / 8) ^ m < 1 := by
-    calc
-      Apos * ((3 : ℝ) / 8) ^ m ≤ Apos * (1 / (1 + (5 : ℝ) / 3 * m)) :=
-        mul_le_mul_of_nonneg_left hpow hApos
-      _ = Apos / (1 + (5 : ℝ) / 3 * m) := by simp only [div_eq_mul_inv, one_mul]
-      _ < 1 := (div_lt_one hden).2 hnum
-  have hm : A * ((3 : ℝ) / 8) ^ m < 1 :=
-    lt_of_le_of_lt (mul_le_mul_of_nonneg_right hAle (pow_nonneg (by positivity) m)) hsmallpos
-  have heq : 8 * N * S * (3 * η) ^ k = A * (((3 : ℝ) / 8) ^ m * (8 * η) ^ m) := by
-    have hkp : k = m + 2 := by
-      dsimp only [m]; omega
-    rw [hkp, pow_add, ← mul_pow]
-    have hmul : ((3 : ℝ) / 8) * (8 * η) = 3 * η := by ring
-    rw [hmul]
+  have hstart : Nat.ceil (max A 0) + 1 + 2 ≤ k := le_trans (le_max_left _ _) hk
+  have hm := remote_geometric (Nat.lt_of_succ_le (Nat.le_sub_of_add_le hstart))
+  have heq : 8 * N * S * (3 * η) ^ k = A * ((3 : ℝ) / 8) ^ (k - 2) * (8 * η) ^ (k - 2) := by
+    rw [mul_assoc A, ← mul_pow, show (3 : ℝ) / 8 * (8 * η) = 3 * η by ring]
+    conv_lhs => rw [← Nat.sub_add_cancel (hk₂.trans hk), pow_add]
     dsimp only [A]
     ring
-  have hη8 : 0 < (8 : ℝ) * η := mul_pos (by norm_num) hη
-  calc
-    8 * N * S * (3 * η) ^ k = _ := heq
-    _ = (A * ((3 : ℝ) / 8) ^ m) * (8 * η) ^ m := by ring
-    _ ≤ 1 * (8 * η) ^ m := mul_le_mul_of_nonneg_right hm.le (pow_nonneg hη8.le m)
-    _ = (8 * η) ^ (k - 2) := by ring
+  rw [heq]
+  exact mul_le_of_le_one_left (pow_nonneg (mul_nonneg (by norm_num only) hη.le) _) hm.le
+
+/-- Absorb the extra factor `3 * η` into the mass to obtain the successor-order
+tail estimate from the same-order estimate with minimum order two. -/
+private theorem exists_remoteSuccK {η N S : ℝ} (hη : 0 < η) :
+    ∃ K : ℕ, 2 ≤ K ∧ ∀ k : ℕ, K ≤ k → 8 * N * S * (3 * η) ^ (k + 1) ≤ (8 * η) ^ (k - 2) := by
+  obtain ⟨K, hK, _, _, h⟩ := exists_remoteSameK (N := N) (S := S * (3 * η)) hη 2 le_rfl
+  refine ⟨K, hK, ?_⟩
+  intro k hk
+  rw [pow_succ, ← mul_assoc, mul_right_comm _ _ (3 * η), mul_assoc (8 * N)]
+  exact h k hk
 
 /--
 Inputs: a primitive completed Dirichlet `L`-function, a remote set of zeros, and a square-mass
@@ -1494,15 +1266,7 @@ theorem remoteSum_succ_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCha
             (if ρ ∈ S then (s - ρ)⁻¹ else 0) ^ k‖ ≤
       (1 / (8 * N)) * (1 / (3 * η)) ^ (k + 1) := by
   have htail := remoteSum_norm_le hq hχ hp hinv S hs hη hremote k hk
-  have habsorb := remoteScalar_succ_le hη hN hsmall
-  calc
-    _ ≤
-        (8 * η)⁻¹ ^ (k - 2) *
-          ∑' ρ : ℂ,
-            (if ρ ∈ S then (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) else 0) *
-              ‖if ρ ∈ S then (s - ρ)⁻¹ else 0‖ ^ 2 :=
-      htail.2
-    _ ≤ (1 / (8 * N)) * (1 / (3 * η)) ^ (k + 1) := by simpa only [one_div, mul_comm] using habsorb
+  exact htail.2.trans (remote_scalar_le hη hN hsmall)
 
 /--
 Inputs: a remote set of zeros, a positive inverse-square mass bound, and a matching-exponent
@@ -1529,15 +1293,7 @@ theorem remoteSum_same_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCha
             (if ρ ∈ S then (s - ρ)⁻¹ else 0) ^ k‖ ≤
       (1 / (8 * N)) * (1 / (3 * η)) ^ k := by
   have htail := remoteSum_norm_le hq hχ hp hinv S hs hη hremote k hk
-  have habsorb := remoteScalar_same_le hη hN hsmall
-  calc
-    _ ≤
-        (8 * η)⁻¹ ^ (k - 2) *
-          ∑' ρ : ℂ,
-            (if ρ ∈ S then (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) else 0) *
-              ‖if ρ ∈ S then (s - ρ)⁻¹ else 0‖ ^ 2 :=
-      htail.2
-    _ ≤ (1 / (8 * N)) * (1 / (3 * η)) ^ k := by simpa only [one_div, mul_comm] using habsorb
+  exact htail.2.trans (remote_scalar_le hη hN hsmall)
 
 /--
 Inputs: a remote set of completed zeros and an upper bound for its inverse-square mass.
@@ -1564,20 +1320,7 @@ theorem exists_remoteSuccSum {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichlet
                 (if ρ ∈ S then (s - ρ)⁻¹ else 0) ^ k‖ ≤
           (1 / (8 * N)) * (1 / (3 * η)) ^ (k + 1) := by
   obtain ⟨k, hk, hsmallM⟩ := exists_remoteSuccK (η := η) (N := N) (S := M) hη
-  have hη3 : 0 ≤ (3 * η) ^ (k + 1) := by positivity
-  have hsmall :
-    8 * N *
-        (∑' ρ : ℂ,
-          (if ρ ∈ S then (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) else 0) *
-            ‖if ρ ∈ S then (s - ρ)⁻¹ else 0‖ ^ 2) *
-        (3 * η) ^ (k + 1) ≤
-      (8 * η) ^ (k - 2) := by
-    calc
-      _ ≤ (8 * N * M) * (3 * η) ^ (k + 1) := by
-        apply mul_le_mul_of_nonneg_right _ hη3
-        exact mul_le_mul_of_nonneg_left hMass (by positivity)
-      _ = 8 * N * M * (3 * η) ^ (k + 1) := by ring
-      _ ≤ (8 * η) ^ (k - 2) := hsmallM k le_rfl
+  have hsmall := remote_mass_mono hη hN hMass (hsmallM k le_rfl)
   exact ⟨k, hk, remoteSum_succ_le hq hχ hp hinv S hs hη hN hremote k hk hsmall⟩
 
 /--
@@ -1654,20 +1397,7 @@ theorem exists_uniformSuccSum {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichle
   refine ⟨A, B, hA, hB, K, hKmin', hK, ?_⟩
   intro k hk
   have hk₀ : K₀ ≤ k := le_trans (le_max_left _ _) hk
-  have hsmall :
-    8 * N *
-        (∑' ρ : ℂ,
-          (if ρ ∈ S then (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) else 0) *
-            ‖if ρ ∈ S then (s - ρ)⁻¹ else 0‖ ^ 2) *
-        (3 * η) ^ (k + 1) ≤
-      (8 * η) ^ (k - 2) := by
-    have hη3 : 0 ≤ (3 * η) ^ (k + 1) := by positivity
-    calc
-      _ ≤ (8 * N * M) * (3 * η) ^ (k + 1) := by
-        apply mul_le_mul_of_nonneg_right _ hη3
-        exact mul_le_mul_of_nonneg_left hMass (by positivity)
-      _ = 8 * N * M * (3 * η) ^ (k + 1) := by ring
-      _ ≤ (8 * η) ^ (k - 2) := hsmallM k hk₀
+  have hsmall := remote_mass_mono hη hN hMass (hsmallM k hk₀)
   have htail := remoteSum_succ_le hq hχ hp hinv S hs hη hN hremote' k (le_trans hK hk) hsmall
   simpa only [s] using htail
 
@@ -1721,20 +1451,7 @@ theorem exists_uniformSameSum {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichle
     simpa only [hAeq, hBeq, uniformRemoteCutoff, remoteCutoffFromMass, M] using hKupper
   refine ⟨A, B, hA, hB, K, hKmin', hKupper', hK, ?_⟩
   intro k hk
-  have hsmall :
-    8 * N *
-        (∑' ρ : ℂ,
-          (if ρ ∈ S then (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) else 0) *
-            ‖if ρ ∈ S then (s - ρ)⁻¹ else 0‖ ^ 2) *
-        (3 * η) ^ k ≤
-      (8 * η) ^ (k - 2) := by
-    have hηk : 0 ≤ (3 * η) ^ k := by positivity
-    calc
-      _ ≤ (8 * N * M) * (3 * η) ^ k := by
-        apply mul_le_mul_of_nonneg_right _ hηk
-        exact mul_le_mul_of_nonneg_left hMass (by positivity)
-      _ = 8 * N * M * (3 * η) ^ k := by ring
-      _ ≤ (8 * η) ^ (k - 2) := hsmallM k hk
+  have hsmall := remote_mass_mono hη hN hMass (hsmallM k hk)
   have htail := remoteSum_same_le hq hχ hp hinv S hs hη hN hremote' k (le_trans hK hk) hsmall
   simpa only [s] using htail
 
@@ -1756,54 +1473,18 @@ theorem rectMass_genus_negOne {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichle
   let F : ℂ → ℂ := χ.completedLFunction
   let s : ℂ := (1 + η) + (t : ℂ) * Complex.I
   let D : ℂ → ℤ := MeromorphicOn.divisor F Set.univ
-  let cterm : ℂ → ℂ := fun ρ => (D ρ : ℂ) * (1 / (s - ρ) + 1 / (1 + ρ))
-  let rterm : ℂ → ℝ := fun ρ => (cterm ρ).re
+  let rterm : ℂ → ℝ := fun ρ => (D ρ : ℝ) * ((1 / (s - ρ)).re + (1 / (1 + ρ)).re)
   have hs : 1 < s.re := by
-    dsimp [s]
-    simp only [Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im,
-      mul_zero, mul_one, sub_zero]
-    linarith only [hη]
-  have hseries : Summable cterm := by
-    simpa only [cterm, D, F, s] using (DirichletL.summable_completed_genus_neg_one hq hp hχ hinv hs)
-  have hrseries : Summable rterm := by
-    apply Summable.of_norm_bounded hseries.norm
-    intro ρ
-    exact Complex.abs_re_le_norm (cterm ρ)
-  have hF : AnalyticOnNhd ℂ F Set.univ := by
-    have hdiff := DirichletCharacter.differentiable_completedLFunction hχ
-    intro u hu
-    exact hdiff.analyticAt u
-  have hDnonneg (ρ : ℂ) : 0 ≤ (D ρ : ℝ) := by
-    exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hF ρ
-  have hcast (ρ : ℂ) : (D ρ : ℂ) = ((D ρ : ℝ) : ℂ) := by
-    push_cast
-    ring
-  have hterm (ρ : ℂ) : rterm ρ = (D ρ : ℝ) * ((1 / (s - ρ)).re + (1 / (1 + ρ)).re) := by
-    dsimp [rterm, cterm]
-    rw [hcast, Complex.re_ofReal_mul, Complex.add_re]
+    simp only [s, Complex.add_re, Complex.one_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
+      Complex.I_im, Complex.ofReal_im, mul_zero, mul_one, sub_zero, add_zero]
+    exact lt_add_of_pos_right _ hη
+  have hsum := shifted_genus_sum hq hχ hp hinv hs
   have hnonneg (ρ : ℂ) : 0 ≤ rterm ρ := by
-    by_cases hD : D ρ = 0
-    · simp only [rterm, cterm, D, hD, Int.cast_zero, zero_mul, Complex.zero_re, le_refl]
-    · have hz := DirichletL.completed_zero_of_divisor_ne_zero hχ hD
-      have hrepos := DirichletL.completedLFunction_zero_re_pos hp hinv hz
-      have hrelt := DirichletL.completedLFunction_zero_re_lt_one hχ hz
-      rw [hterm]
-      apply mul_nonneg (hDnonneg ρ)
-      apply add_nonneg
-      · rw [one_div, Complex.inv_re]
-        apply div_nonneg
-        · dsimp [s]
-          simp only [Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-            Complex.ofReal_im, mul_one, mul_zero, sub_zero]
-          linarith only [hη, hrelt]
-        · exact Complex.normSq_nonneg _
-      · rw [one_div, Complex.inv_re]
-        have hplus : 0 ≤ (1 + ρ).re := by
-          simp only [Complex.add_re, Complex.one_re]
-          linarith only [hrepos]
-        exact div_nonneg hplus (Complex.normSq_nonneg _)
-  have hglobal : (logDeriv F s - logDeriv F (-1)).re = ∑' ρ, rterm ρ := by
-    rw [DirichletL.completedLogDeriv_genus_eq_neg_one hq hp hχ hinv hs, Complex.re_tsum hseries]
+    have h := shifted_genus_point hχ hp hinv hs ρ
+    exact nonneg_of_mul_nonneg_right (h.1.trans h.2) (inv_pos.mpr (sub_pos.mpr hs))
+  have hglobal : (logDeriv F s - logDeriv F (-1)).re = ∑' ρ, rterm ρ := hsum.tsum_eq.symm
+  have hF : AnalyticOnNhd ℂ F Set.univ := fun u _ =>
+    (DirichletCharacter.differentiable_completedLFunction hχ).analyticAt u
   let S := DirichletL.completedZerosInRectangle χ hχ z w
   have hpoint (ρ : ℂ) (hρ : ρ ∈ S) : (analyticOrderNatAt F ρ : ℝ) ≤ 2 * η * rterm ρ := by
     have hmem := DirichletL.mem_completedZerosInRectangle_iff.mp hρ
@@ -1822,38 +1503,13 @@ theorem rectMass_genus_negOne {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichle
       · rfl
       · rfl
     have hm : 0 ≤ (analyticOrderNatAt F ρ : ℝ) := Nat.cast_nonneg _
-    have hd : (D ρ : ℝ) = (analyticOrderNatAt F ρ : ℝ) := by
-      rw [horder]
-      push_cast
-      rfl
-    rw [hterm, hd]
-    have hkernel : 0 ≤ (1 / (1 + ρ)).re := by
-      rw [one_div, Complex.inv_re]
-      have hplus : 0 ≤ (1 + ρ).re := by
-        simp only [Complex.add_re, Complex.one_re]
-        linarith only [hpos]
-      exact div_nonneg hplus (Complex.normSq_nonneg _)
-    have hmain :
-      (analyticOrderNatAt F ρ : ℝ) ≤ 2 * η * ((analyticOrderNatAt F ρ : ℝ) * (1 / (s - ρ)).re) := by
-      have hden : 0 < 2 * η := mul_pos (by norm_num only : (0 : ℝ) < 2) hη
-      have hmul := mul_le_mul_of_nonneg_left hk hm
-      have hdiv :
-        (analyticOrderNatAt F ρ : ℝ) / (2 * η) ≤
-          (analyticOrderNatAt F ρ : ℝ) * (1 / (s - ρ)).re := by
-        convert hmul using 1; ring
-      calc
-        (analyticOrderNatAt F ρ : ℝ) = ((analyticOrderNatAt F ρ : ℝ) / (2 * η)) * (2 * η) := by
-          rw [div_mul_cancel₀ _ hden.ne']
-        _ ≤ ((analyticOrderNatAt F ρ : ℝ) * (1 / (s - ρ)).re) * (2 * η) :=
-          mul_le_mul_of_nonneg_right hdiv hden.le
-        _ = _ := by ring
-    calc
-      (analyticOrderNatAt F ρ : ℝ) ≤ 2 * η * ((analyticOrderNatAt F ρ : ℝ) * (1 / (s - ρ)).re) :=
-        hmain
-      _ ≤ 2 * η * ((analyticOrderNatAt F ρ : ℝ) * ((1 / (s - ρ)).re + (1 / (1 + ρ)).re)) := by
-        apply mul_le_mul_of_nonneg_left
-        · exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hkernel) hm
-        · exact mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) hη.le
+    have hd : (D ρ : ℝ) = (analyticOrderNatAt F ρ : ℝ) := by rw [horder, Int.cast_natCast]
+    dsimp only [rterm]
+    rw [hd]
+    have hden : 0 < 2 * η := mul_pos zero_lt_two hη
+    have hl := hk.trans (le_add_of_nonneg_right (shifted_re_nonneg hpos))
+    rw [← div_le_iff₀' hden, ← mul_one_div]
+    exact mul_le_mul_of_nonneg_left hl hm
   have hcount : (∑ ρ ∈ S, (analyticOrderNatAt F ρ : ℝ)) ≤ 2 * η * ∑' ρ, rterm ρ := by
     calc
       (∑ ρ ∈ S, (analyticOrderNatAt F ρ : ℝ)) ≤ ∑ ρ ∈ S, 2 * η * rterm ρ := by
@@ -1863,7 +1519,7 @@ theorem rectMass_genus_negOne {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichle
       _ = 2 * η * ∑ ρ ∈ S, rterm ρ := by rw [Finset.mul_sum]
       _ ≤ 2 * η * ∑' ρ, rterm ρ := by
         apply mul_le_mul_of_nonneg_left
-        · exact hrseries.sum_le_tsum S (fun ρ _ => hnonneg ρ)
+        · exact hsum.summable.sum_le_tsum S (fun ρ _ => hnonneg ρ)
         · exact mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) hη.le
   unfold DirichletL.completedMultiplicityCount
   simpa only [S, F, s] using hcount.trans_eq (by rw [hglobal])
@@ -1889,16 +1545,14 @@ theorem localSupport_logBound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
   let w : ℂ := ⟨c.re + r, c.im + r⟩
   let C : ℂ := 2 + Complex.I * c.im
   have hδpos : 0 < δ := by
-    dsimp [δ]
+    dsimp only [δ]
     linarith only [hσlt]
   have hδle : δ ≤ 1 / 30 := by
-    dsimp [δ]
+    dsimp only [δ]
     linarith only [hσ]
-  have hrpos : 0 < r := by
-    dsimp [r]
-    positivity
+  have hrpos : 0 < r := mul_pos (by norm_num only) hδpos
   have hrle : r ≤ 2 / 15 := by
-    dsimp [r]
+    dsimp only [r]
     nlinarith only [hδle]
   have hscale : 0 < 4 * (1 - σ) := by nlinarith only [hσlt]
   have habs : |4 * (1 - σ)| = 4 * (1 - σ) := abs_of_pos hscale
@@ -1927,22 +1581,18 @@ theorem localSupport_logBound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
     ∀ x ∈ Set.uIcc z.re w.re,
       ∀ y ∈ Set.uIcc z.im w.im, (x - C.re) ^ 2 + (y - C.im) ^ 2 ≤ |(4 / 3 : ℝ)| ^ 2 := by
     intro x hx y hy
-    have horderX : z.re ≤ w.re := by
-      dsimp [z, w, r]
-      linarith only [hrpos]
-    have horderY : z.im ≤ w.im := by
-      dsimp [z, w, r]
-      linarith only [hrpos]
+    have horderX : z.re ≤ w.re := (sub_le_self _ hrpos.le).trans (le_add_of_nonneg_right hrpos.le)
+    have horderY : z.im ≤ w.im := (sub_le_self _ hrpos.le).trans (le_add_of_nonneg_right hrpos.le)
     have hx' : c.re - r ≤ x ∧ x ≤ c.re + r := by
       simpa only [Set.uIcc_of_le horderX, Set.mem_Icc, z, w] using hx
     have hy' : c.im - r ≤ y ∧ y ≤ c.im + r := by
       simpa only [Set.uIcc_of_le horderY, Set.mem_Icc, z, w] using hy
     have hxlow : -(11 / 10 : ℝ) ≤ x - 2 := by
-      dsimp [r] at hx'
+      dsimp only [r] at hx'
       rw [hcre] at hx'
       nlinarith only [hx'.1, hδle]
     have hxhigh : x - 2 ≤ 0 := by
-      dsimp [r] at hx'
+      dsimp only [r] at hx'
       rw [hcre] at hx'
       nlinarith only [hx'.2, hδle]
     have hylo : -(1 / 6 : ℝ) ≤ y - c.im := by nlinarith only [hy'.1, hrle]
@@ -1996,7 +1646,7 @@ theorem localSupport_logBound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
     Real.log (max (1 : ℝ) (2 * (q : ℝ) * (‖C‖ + 3 / 2)) / ‖DirichletCharacter.LFunction χ C‖) ≤
       Real.log (2 * max (1 : ℝ) (2 * (q : ℝ) * (‖C‖ + 3 / 2))) := by
     apply Real.log_le_log
-    · positivity
+    · exact div_pos (zero_lt_one.trans_le (le_max_left _ _)) hnormpos
     · apply (div_le_iff₀ hnormpos).2
       have hm :
         max (1 : ℝ) (2 * (q : ℝ) * (‖C‖ + 3 / 2)) ≤
