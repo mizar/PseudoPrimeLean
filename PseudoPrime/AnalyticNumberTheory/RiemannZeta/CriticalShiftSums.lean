@@ -31,6 +31,13 @@ theorem zip_members {α β : Type} (xs : List α) (ys : List β) (a : α) (b : �
       · have hm := ih ys h
         exact ⟨List.mem_cons_of_mem _ hm.1, List.mem_cons_of_mem _ hm.2⟩
 
+/-- Multiply the left endpoint rectangle by the phase rectangle of the shift at scale `G`
+with error parameter `e`. The shift sum and its containment proofs use the same rounded
+product for each pair, with the base supplied by the first witness. -/
+def criticalShiftBox (G e : ℤ) (p : CriticalTermWitness × CriticalTermWitness) :
+    Analysis.IntegerInterval × Analysis.IntegerInterval :=
+  Analysis.roundedComplexProduct G (criticalTermResult p.1 G e) (criticalPhaseResult p.2 G e)
+
 /-- Traverse pairs of left-endpoint term witnesses and shared shift-phase witnesses, multiply
 their rectangles, and sum the results. The empty list gives the exact zero rectangle; no list
 value is retrieved by index. This operation supplies shifted odd-sum certificate blocks. -/
@@ -38,9 +45,7 @@ def criticalShiftSum (G e : ℤ) :
     List (CriticalTermWitness × CriticalTermWitness) →
       Analysis.IntegerInterval × Analysis.IntegerInterval
   | [] => (⟨0, 0⟩, ⟨0, 0⟩)
-  | p :: ps =>
-    dyadicBoxAdd (Analysis.roundedComplexProduct G (p.1.result G e) (p.2.phaseResult G e))
-      (criticalShiftSum G e ps)
+  | p :: ps => dyadicBoxAdd (criticalShiftBox G e p) (criticalShiftSum G e ps)
 
 /-- If each traversed pair's product rectangle contains the designated power term, their
 computed sum contains the sum of these terms. Induction combines the head and tail enclosures;
@@ -49,9 +54,7 @@ theorem criticalShiftSum_contains (G e : ℤ) (s : ℂ)
     (data : List (CriticalTermWitness × CriticalTermWitness))
     (h :
       ∀ p ∈ data,
-        Analysis.complexIntervalContains
-          (Analysis.roundedComplexProduct G (p.1.result G e) (p.2.phaseResult G e)).1
-          (Analysis.roundedComplexProduct G (p.1.result G e) (p.2.phaseResult G e)).2 G
+        Analysis.complexIntervalContains (criticalShiftBox G e p).1 (criticalShiftBox G e p).2 G
           (dyadicPowerTerm s p.1.log.base)) :
     Analysis.complexIntervalContains (criticalShiftSum G e data).1 (criticalShiftSum G e data).2 G
       ((data.map fun p ↦ dyadicPowerTerm s p.1.log.base).sum) := by

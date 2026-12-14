@@ -36,7 +36,7 @@ theorem criticalTermSum_oddRange (G e : ℤ) (s : ℂ) (data : List CriticalTerm
     (hb : data.map (fun w ↦ w.log.base) = (List.range b).map (fun k ↦ 2 * (a + k) + 1))
     (h :
       ∀ w ∈ data,
-        Analysis.complexIntervalContains (w.result G e).1 (w.result G e).2 G
+        Analysis.complexIntervalContains (criticalTermResult w G e).1 (criticalTermResult w G e).2 G
           (dyadicPowerTerm s w.log.base)) :
     Analysis.complexIntervalContains (criticalTermSum G e data).1 (criticalTermSum G e data).2 G
       (∑ k ∈ Finset.range b, dyadicPowerTerm s (2 * (a + k) + 1)) := by

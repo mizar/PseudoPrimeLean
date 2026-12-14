@@ -33,7 +33,7 @@ theorem dyadicPowerTerm_shift (n : ℕ) (t h : ℝ) (hn : 0 < n) :
 
 /-- Compute the unit-phase rectangle encoded by a critical-term witness. Unlike the full term
 rectangle, this output has no amplitude factor and can be reused at every common height shift. -/
-def CriticalTermWitness.phaseResult (w : CriticalTermWitness) (G e : ℤ) :
+def criticalPhaseResult (w : CriticalTermWitness) (G e : ℤ) :
     Analysis.IntegerInterval × Analysis.IntegerInterval :=
   Analysis.quarterComputedResult (Analysis.roundedConstant G w.center (4 * G)) G e w.radius
     w.residue
@@ -41,12 +41,12 @@ def CriticalTermWitness.phaseResult (w : CriticalTermWitness) (G e : ℤ) :
 /-- A checked phase witness and a shared certified logarithm enclose the unit phase at height
 `t`. Its integer center provides the rational Taylor center, and the quarter-turn checker
 handles the exact rotation. No square-root or reciprocal amplitude certificate is required. -/
-theorem CriticalTermWitness.phase_contains (w : CriticalTermWitness) (G e : ℤ)
+theorem criticalPhaseResult_contains (w : CriticalTermWitness) (G e : ℤ)
     (T P : Analysis.IntegerInterval) (t : ℝ) (hG : 0 < G) (ht : T.Contains G t)
     (hpi : P.Contains G Real.pi) (he : (1 / 2 ^ 120 : ℝ) ≤ (e : ℝ) / G)
     (hlog : (w.log.lower : ℝ) ≤ Real.log w.log.base ∧ Real.log w.log.base ≤ (w.log.upper : ℝ))
-    (hw : w.check G T P = true) :
-    Analysis.complexIntervalContains (w.phaseResult G e).1 (w.phaseResult G e).2 G
+    (hw : criticalTermCheck w G T P = true) :
+    Analysis.complexIntervalContains (criticalPhaseResult w G e).1 (criticalPhaseResult w G e).2 G
       (Complex.exp (((-t * Real.log w.log.base : ℝ) : ℂ) * Complex.I)) := by
   have ⟨_hn, hc1, hc2, hll, hlu, hj, hlo, hup⟩ := of_decide_eq_true hw
   have hl := w.log.interval_contains G w.logBox hG hlog hll hlu
@@ -85,17 +85,18 @@ theorem criticalTerm_shift_contains (w : CriticalTermWitness) (G e : ℤ)
     (t h : ℝ) (hG : 0 < G) (hh : T.Contains G h) (hpi : P.Contains G Real.pi)
     (he : (1 / 2 ^ 120 : ℝ) ≤ (e : ℝ) / G)
     (hlog : (w.log.lower : ℝ) ≤ Real.log w.log.base ∧ Real.log w.log.base ≤ (w.log.upper : ℝ))
-    (hw : w.check G T P = true)
+    (hw : criticalTermCheck w G T P = true)
     (hleft :
       Analysis.complexIntervalContains L.1 L.2 G
         (dyadicPowerTerm ((((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)) w.log.base)) :
-    Analysis.complexIntervalContains (Analysis.roundedComplexProduct G L (w.phaseResult G e)).1
-      (Analysis.roundedComplexProduct G L (w.phaseResult G e)).2 G
+    Analysis.complexIntervalContains
+      (Analysis.roundedComplexProduct G L (criticalPhaseResult w G e)).1
+      (Analysis.roundedComplexProduct G L (criticalPhaseResult w G e)).2 G
       (dyadicPowerTerm ((((1 / 2 : ℝ) : ℂ) + ((t + h : ℝ) : ℂ) * Complex.I)) w.log.base) := by
   have hn := (of_decide_eq_true hw).1
   rw [dyadicPowerTerm_shift _ _ _ hn]
   exact
     Analysis.roundedComplexProduct_contains hG hleft
-      (w.phase_contains G e T P h hG hh hpi he hlog hw)
+      (criticalPhaseResult_contains w G e T P h hG hh hpi he hlog hw)
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

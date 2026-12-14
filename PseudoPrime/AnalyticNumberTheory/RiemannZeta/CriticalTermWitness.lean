@@ -37,8 +37,7 @@ structure CriticalTermWitness where
 /-- Check integer and rational phase conditions for one term at the common scale and height
 interval. The independent amplitude and logarithm checks are shared separately among endpoints.
 No list lookup or unverified transcendental evaluation is used. -/
-def CriticalTermWitness.check (w : CriticalTermWitness) (G : ℤ) (T P : Analysis.IntegerInterval) :
-    Bool :=
+def criticalTermCheck (w : CriticalTermWitness) (G : ℤ) (T P : Analysis.IntegerInterval) : Bool :=
   decide
     (0 < w.log.base ∧
       -G ≤ w.center ∧
@@ -54,7 +53,7 @@ def CriticalTermWitness.check (w : CriticalTermWitness) (G : ℤ) (T P : Analysi
 /-- Compute the fixed-point rectangle for a term witness using its amplitude and quarter-turn
 phase data. This is the proposed output consumed by finite-sum certificates after the witness
 and shared logarithm have been verified. -/
-def CriticalTermWitness.result (w : CriticalTermWitness) (G e : ℤ) :
+def criticalTermResult (w : CriticalTermWitness) (G e : ℤ) :
     Analysis.IntegerInterval × Analysis.IntegerInterval :=
   criticalTermBox G w.amp.inverse
     (Analysis.quarterComputedResult (Analysis.roundedConstant G w.center (4 * G)) G e w.radius
@@ -63,12 +62,12 @@ def CriticalTermWitness.result (w : CriticalTermWitness) (G e : ℤ) :
 /-- A checked witness and independently certified logarithm and amplitude enclose the actual
 critical-line power term. The common height and pi intervals and the Taylor error parameter
 are supplied once by the endpoint. The phase side conditions come from the finite checker. -/
-theorem CriticalTermWitness.sound (w : CriticalTermWitness) (G e : ℤ)
-    (T P : Analysis.IntegerInterval) (t : ℝ) (hG : 0 < G) (ht : T.Contains G t)
-    (hpi : P.Contains G Real.pi) (he : (1 / 2 ^ 120 : ℝ) ≤ (e : ℝ) / G)
+theorem criticalTermCheck_sound (w : CriticalTermWitness) (G e : ℤ) (T P : Analysis.IntegerInterval)
+    (t : ℝ) (hG : 0 < G) (ht : T.Contains G t) (hpi : P.Contains G Real.pi)
+    (he : (1 / 2 ^ 120 : ℝ) ≤ (e : ℝ) / G)
     (hlog : (w.log.lower : ℝ) ≤ Real.log w.log.base ∧ Real.log w.log.base ≤ (w.log.upper : ℝ))
-    (ha : w.amp.check G w.log.base = true) (hw : w.check G T P = true) :
-    Analysis.complexIntervalContains (w.result G e).1 (w.result G e).2 G
+    (ha : w.amp.check G w.log.base = true) (hw : criticalTermCheck w G T P = true) :
+    Analysis.complexIntervalContains (criticalTermResult w G e).1 (criticalTermResult w G e).2 G
       (dyadicPowerTerm ((((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)) w.log.base) := by
   have ⟨hn, hc1, hc2, hll, hlu, hj, hlo, hup⟩ := of_decide_eq_true hw
   have hl := w.log.interval_contains G w.logBox hG hlog hll hlu
@@ -80,7 +79,7 @@ theorem CriticalTermWitness.sound (w : CriticalTermWitness) (G e : ℤ)
 base, and the result does not use indexed access to list values. -/
 def criticalTermFamilyCheck (data : List CriticalTermWitness) (G : ℤ)
     (T P : Analysis.IntegerInterval) : Bool :=
-  data.all (fun w ↦ w.check G T P)
+  data.all (fun w ↦ criticalTermCheck w G T P)
 
 /-- Each member of a successfully checked block encloses its critical-line term when its shared
 logarithm and amplitude are certified. Membership extracts the local Boolean check; the
@@ -91,8 +90,8 @@ theorem criticalTermFamilyCheck_sound (data : List CriticalTermWitness) (G e : �
     (hdata : criticalTermFamilyCheck data G T P = true) {w : CriticalTermWitness} (hw : w ∈ data)
     (hlog : (w.log.lower : ℝ) ≤ Real.log w.log.base ∧ Real.log w.log.base ≤ (w.log.upper : ℝ))
     (ha : w.amp.check G w.log.base = true) :
-    Analysis.complexIntervalContains (w.result G e).1 (w.result G e).2 G
+    Analysis.complexIntervalContains (criticalTermResult w G e).1 (criticalTermResult w G e).2 G
       (dyadicPowerTerm ((((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)) w.log.base) := by
-  exact w.sound G e T P t hG ht hpi he hlog ha ((List.all_eq_true.mp hdata) w hw)
+  exact criticalTermCheck_sound w G e T P t hG ht hpi he hlog ha ((List.all_eq_true.mp hdata) w hw)
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

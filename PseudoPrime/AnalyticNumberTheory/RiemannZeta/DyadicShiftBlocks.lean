@@ -38,9 +38,7 @@ theorem criticalShiftSum_oddRange (G e : ℤ) (s : ℂ)
     (hb : data.map (fun p ↦ p.1.log.base) = (List.range b).map (fun k ↦ 2 * (a + k) + 1))
     (h :
       ∀ p ∈ data,
-        Analysis.complexIntervalContains
-          (Analysis.roundedComplexProduct G (p.1.result G e) (p.2.phaseResult G e)).1
-          (Analysis.roundedComplexProduct G (p.1.result G e) (p.2.phaseResult G e)).2 G
+        Analysis.complexIntervalContains (criticalShiftBox G e p).1 (criticalShiftBox G e p).2 G
           (dyadicPowerTerm s p.1.log.base)) :
     Analysis.complexIntervalContains (criticalShiftSum G e data).1 (criticalShiftSum G e data).2 G
       (∑ k ∈ Finset.range b, dyadicPowerTerm s (2 * (a + k) + 1)) := by

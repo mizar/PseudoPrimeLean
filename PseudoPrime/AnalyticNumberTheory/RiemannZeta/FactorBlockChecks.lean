@@ -23,11 +23,11 @@ inductive BoxTree where
 
 /-- Select a rectangle by consuming one direction per branch. A path ending at a branch or
 continuing beyond a leaf returns `none`; no list element is selected by a numeric index. -/
-def BoxTree.lookup :
+def boxTreeLookup :
     BoxTree → List Bool → Option (Analysis.IntegerInterval × Analysis.IntegerInterval)
   | .leaf box, [] => some box
-  | .node left _, false :: path => left.lookup path
-  | .node _ right, true :: path => right.lookup path
+  | .node left _, false :: path => boxTreeLookup left path
+  | .node _ right, true :: path => boxTreeLookup right path
   | _, _ => none
 
 /-- Produce `depth` binary directions, most significant bit first, for a natural key.
@@ -42,7 +42,7 @@ the actual tree. The function does not construct or re-evaluate earlier factor r
 def oddBoxTreeFamily (tree : BoxTree) (depth : ℕ)
     (fallback : Analysis.IntegerInterval × Analysis.IntegerInterval) (n : ℕ) :
     Analysis.IntegerInterval × Analysis.IntegerInterval :=
-  (tree.lookup (boxTreeBits depth (n / 2))).getD fallback
+  (boxTreeLookup tree (boxTreeBits depth (n / 2))).getD fallback
 
 /-- Check the rounded product equalities for a supplied block of factor triples.
 The scale and rectangle family are shared inputs; the list is traversed directly, and no

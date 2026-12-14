@@ -71,11 +71,11 @@ theorem criticalTerm_midpoint_contains (w : CriticalTermWitness) (G e : ℤ)
     (c h : ℝ) (hG : 0 < G) (hh : T.Contains G h) (hpi : P.Contains G Real.pi)
     (he : (1 / 2 ^ 120 : ℝ) ≤ (e : ℝ) / G)
     (hlog : (w.log.lower : ℝ) ≤ Real.log w.log.base ∧ Real.log w.log.base ≤ (w.log.upper : ℝ))
-    (hw : w.check G T P = true)
+    (hw : criticalTermCheck w G T P = true)
     (hmid :
       Analysis.complexIntervalContains A.1 A.2 G
         (dyadicPowerTerm ((((1 / 2 : ℝ) : ℂ) + (c : ℂ) * Complex.I)) w.log.base)) :
-    let R := w.phaseResult G e
+    let R := criticalPhaseResult w G e
     Analysis.complexIntervalContains (Analysis.roundedComplexProduct G A (R.1, R.2.neg)).1
         (Analysis.roundedComplexProduct G A (R.1, R.2.neg)).2 G
         (dyadicPowerTerm ((((1 / 2 : ℝ) : ℂ) + ((c - h : ℝ) : ℂ) * Complex.I)) w.log.base) ∧
@@ -83,7 +83,7 @@ theorem criticalTerm_midpoint_contains (w : CriticalTermWitness) (G e : ℤ)
         (Analysis.roundedComplexProduct G A R).2 G
         (dyadicPowerTerm ((((1 / 2 : ℝ) : ℂ) + ((c + h : ℝ) : ℂ) * Complex.I)) w.log.base) := by
   exact
-    midpoint_shift_contains G A (w.phaseResult G e) w.log.base c h hG (of_decide_eq_true hw).1 hmid
-      (w.phase_contains G e T P h hG hh hpi he hlog hw)
+    midpoint_shift_contains G A (criticalPhaseResult w G e) w.log.base c h hG
+      (of_decide_eq_true hw).1 hmid (criticalPhaseResult_contains w G e T P h hG hh hpi he hlog hw)
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

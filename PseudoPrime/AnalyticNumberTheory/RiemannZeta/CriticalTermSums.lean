@@ -20,7 +20,7 @@ without indexing the list, and supplies partial sums for endpoint certificates. 
 def criticalTermSum (G e : ℤ) :
     List CriticalTermWitness → Analysis.IntegerInterval × Analysis.IntegerInterval
   | [] => (⟨0, 0⟩, ⟨0, 0⟩)
-  | w :: ws => dyadicBoxAdd (w.result G e) (criticalTermSum G e ws)
+  | w :: ws => dyadicBoxAdd (criticalTermResult w G e) (criticalTermSum G e ws)
 
 /-- If every witness rectangle in a finite list contains its corresponding complex power, the
 computed rectangle contains the sum of those powers. Induction adds the head enclosure to the
@@ -29,7 +29,7 @@ to assemble block sums without retrieving list values by index. -/
 theorem criticalTermSum_contains (G e : ℤ) (s : ℂ) (data : List CriticalTermWitness)
     (h :
       ∀ w ∈ data,
-        Analysis.complexIntervalContains (w.result G e).1 (w.result G e).2 G
+        Analysis.complexIntervalContains (criticalTermResult w G e).1 (criticalTermResult w G e).2 G
           (dyadicPowerTerm s w.log.base)) :
     Analysis.complexIntervalContains (criticalTermSum G e data).1 (criticalTermSum G e data).2 G
       ((data.map fun w ↦ dyadicPowerTerm s w.log.base).sum) := by
