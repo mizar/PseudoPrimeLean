@@ -13,13 +13,10 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 public import Mathlib.Analysis.Calculus.IteratedDeriv.WithinZpow
 public import Mathlib.Analysis.Complex.Liouville
 public import Mathlib.Analysis.Analytic.IsolatedZeros
-public import Mathlib.Analysis.PSeries
 public import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn
 public import Mathlib.NumberTheory.LSeries.Dirichlet
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
-public import Mathlib.NumberTheory.LSeries.Nonvanishing
-public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
-public import PseudoPrime.AnalyticNumberTheory.DirichletL.ConductorPrimeFactors
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.RightHalfPlane
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorVerticalGrowth
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.CenteredHadamard
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.HadamardLimit
@@ -98,19 +95,16 @@ theorem exists_heightPowerSum (s : Finset ℂ) (a : ℂ → ℂ) (M : ℕ) (hs :
     constructor
     · exact norm_pos_iff.mpr (sub_ne_zero.mpr (hne ρ hρ))
     · exact heightWindow_dist_le hη.le (hrealLower ρ hρ) (hrealUpper ρ hρ) (himag ρ hρ)
+  have hr : 0 < 3 * η := mul_pos (by norm_num only) hη
   obtain ⟨l, hl, hpower⟩ :=
-    weightedInvSum_finset s (((1 + η : ℝ) : ℂ) + (t : ℂ) * Complex.I) a M hs (3 * η) (by positivity)
-      hzeros
+    weightedInvSum_finset s (((1 + η : ℝ) : ℂ) + (t : ℂ) * Complex.I) a M hs (3 * η) hr hzeros
   have hden : 0 < 2 ^ (M + 2 * s.card) * (3 * η) ^ (M + 1 + l) :=
-    mul_pos (by positivity) (pow_pos (by positivity) _)
-  have hratio : 0 < ‖∑ ρ ∈ s, a ρ‖ / (2 ^ (M + 2 * s.card) * (3 * η) ^ (M + 1 + l)) :=
-    div_pos hmass hden
-  refine ⟨l, hl, hratio, ?_⟩
-  exact hpower
+    mul_pos (pow_pos (by norm_num only) _) (pow_pos hr _)
+  exact ⟨l, hl, div_pos hmass hden, hpower⟩
 
 /--
 Inputs: a globally analytic function, a nonzero value at the height-window center, and a
-nonempty divisor support contained in the stated real and imaginary window.
+divisor support meeting the stated real and imaginary window.
 Claim: the divisor multiplicities produce a positive weighted reciprocal power-sum lower bound.
 Proof: restrict the divisor to its finite support, use nonnegative integer multiplicities to show
 that their sum has norm at least one, and apply the finite height-window estimate.
@@ -162,611 +156,42 @@ theorem exists_divisorWindow {F : ℂ → ℂ} (hF : AnalyticOnNhd ℂ F Set.uni
       ⟨ρ,
         Finset.mem_filter.mpr
           ⟨(Set.Finite.mem_toFinset hfinite).mpr hρ, hrealLower, hrealUpper, himag⟩⟩
-  have hnonneg : ∀ ρ ∈ s, 0 ≤ d ρ := by
-    intro ρ _
-    exact MeromorphicOn.AnalyticOnNhd.divisor_nonneg (fun z _ => hF z trivial) ρ
-  obtain ⟨ρ₀, hρ₀⟩ := Finset.card_pos.mp hspos
-  have hpositive : 0 < d ρ₀ := by
-    have hnonzero : d ρ₀ ≠ 0 := (Set.Finite.mem_toFinset hfinite).mp (Finset.mem_filter.mp hρ₀).1
-    change d ρ₀ ≠ 0 at hnonzero
-    exact lt_of_le_of_ne (hnonneg ρ₀ hρ₀) (Ne.symm hnonzero)
-  have hsum : 1 ≤ ∑ ρ ∈ s, d ρ := by
-    have hsingle : d ρ₀ ≤ ∑ ρ ∈ s, d ρ := by
-      apply Finset.single_le_sum
-      · intro ρ hρ
-        exact hnonneg ρ hρ
-      · exact hρ₀
-    omega
-  have hsumcast : (∑ ρ ∈ s, (d ρ : ℂ)) = ((∑ ρ ∈ s, d ρ : ℤ) : ℂ) := by
-    push_cast
-    rfl
-  have hsumPos : (0 : ℤ) < ∑ ρ ∈ s, d ρ := by omega
+  have hpos (ρ : ℂ) (hρ : ρ ∈ s) : 0 < d ρ := by
+    have hn := MeromorphicOn.AnalyticOnNhd.divisor_nonneg (fun z _ ↦ hF z trivial) ρ (U := U)
+    exact
+      lt_of_le_of_ne hn (Ne.symm ((Set.Finite.mem_toFinset hfinite).mp (Finset.mem_filter.mp hρ).1))
   have hmass : 0 < ‖∑ ρ ∈ s, (d ρ : ℂ)‖ := by
-    rw [hsumcast, Complex.norm_intCast]
-    have hreal : (0 : ℝ) < (∑ ρ ∈ s, d ρ : ℤ) := by exact_mod_cast hsumPos
-    rw [abs_of_pos hreal]
-    exact_mod_cast hsumPos
+    rw [← Int.cast_sum, norm_pos_iff, Int.cast_ne_zero]
+    exact (Finset.sum_pos hpos (Finset.card_pos.mp hspos)).ne'
   have hcenterNe : ∀ ρ ∈ s, c ≠ ρ := by
     intro ρ hρ heq
     subst ρ
-    have hdivzero : d c = 0 := by
-      rw [show d c = MeromorphicOn.divisor F U c from rfl,
-        MeromorphicOn.AnalyticOnNhd.divisor_apply (fun z _ => hF z trivial)
-          (Metric.mem_ball.mpr
-            (by
-              simp only [dist_self]; exact mul_pos (by norm_num) hη)),
-        analyticOrderAt_eq_zero.mpr (Or.inr (by simpa only [c] using hcenter))]
-      rfl
-    have hdivne : d c ≠ 0 := (Set.Finite.mem_toFinset hfinite).mp (Finset.mem_filter.mp hρ).1
-    change d c ≠ 0 at hdivne
-    exact hdivne hdivzero
-  have hdistance : ∀ ρ ∈ s, 0 < ‖c - ρ‖ ∧ ‖c - ρ‖ ≤ 3 * η := by
-    intro ρ hρ
-    have hdivne : d ρ ≠ 0 := (Set.Finite.mem_toFinset hfinite).mp (Finset.mem_filter.mp hρ).1
-    have hρU : ρ ∈ U := (MeromorphicOn.divisor F U).supportWithinDomain hdivne
-    have hmem : dist ρ c < 3 * η := Metric.mem_ball.mp hρU
-    rw [dist_eq_norm] at hmem
-    have hsub : c - ρ ≠ 0 := by
-      intro heq
-      exact hcenterNe ρ hρ (sub_eq_zero.mp heq)
-    constructor
-    · exact norm_pos_iff.mpr hsub
-    · exact le_of_lt (by simpa only [norm_sub_rev] using hmem)
-  have hresult :=
-    weightedInvSum_finset s c (fun ρ => (d ρ : ℂ)) M hspos (3 * η) (mul_pos (by norm_num) hη)
-      hdistance
-  rcases hresult with ⟨l, hl, hbound⟩
-  have hden : 0 < 2 ^ (M + 2 * s.card) * (3 * η) ^ (M + 1 + l) := by positivity
-  have hpositiveRatio : 0 < ‖∑ ρ ∈ s, (d ρ : ℂ)‖ / (2 ^ (M + 2 * s.card) * (3 * η) ^ (M + 1 + l)) :=
-    div_pos hmass hden
-  refine ⟨s, l, hl, hpositiveRatio, ?_⟩
-  simpa only [d, U, c] using hbound
-
-/--
-Inputs: a sufficiently small positive real number `x`.
-Claim: The norm of `ζ(1+x) - 1/x` is bounded by a constant independent of `x`.
-Proof: Use local boundedness near `s = 1` of `ζ(s) - 1/(s-1)` and place `s = 1+x` in that
-neighborhood.
-Role: estimates the pole term when bounding Dirichlet series with real part near `1`.
--/
-theorem exists_zetaPole_bound :
-    ∃ C ε : ℝ,
-      0 ≤ C ∧
-        0 < ε ∧
-        ε ≤ 1 ∧
-        ∀ x : ℝ, 0 < x → x < ε → ‖riemannZeta (1 + (x : ℂ)) - 1 / ((1 + (x : ℂ)) - 1)‖ ≤ C := by
-  have hO := isBigO_riemannZeta_sub_one_div (F := ℂ)
-  obtain ⟨c, hc⟩ := hO.bound
-  have hc' := hc.mono (fun s hs => by simpa only [norm_one, mul_one] using hs)
-  obtain ⟨ε₀, hε₀pos, hbound⟩ := Metric.eventually_nhds_iff.mp hc'
-  let C : ℝ := max c 0
-  let ε : ℝ := min ε₀ 1
-  refine ⟨C, ε, ?_, ?_, min_le_right _ _, ?_⟩
-  · exact le_max_right c 0
-  · exact lt_min hε₀pos zero_lt_one
-  intro x hxpos hxlt
-  have hdist : dist (1 + (x : ℂ)) (1 : ℂ) < ε₀ := by
-    rw [dist_eq_norm]
-    have hsub : (1 + (x : ℂ)) - 1 = (x : ℂ) := by ring
-    rw [hsub, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hxpos]
-    exact lt_of_lt_of_le hxlt (min_le_left _ _)
-  have hb := hbound hdist
-  change ‖riemannZeta (1 + (x : ℂ)) - 1 / ((1 + (x : ℂ)) - 1)‖ ≤ c at hb
-  dsimp only [C]
-  exact le_trans hb (le_max_left c 0)
-
-/--
-Inputs: positive `x` within the radius of the local remainder bound.
-Claim: There are a constant `C` and a radius such that `‖ζ(1+x)‖ ≤ (C+1)/x`.
-Proof: Separate the pole `1/x` from the bounded remainder and use `x ≤ 1` and `C ≥ 0`.
-Role: bounds Dirichlet `L`-series near real part `1`.
--/
-theorem exists_zeta_one_bound :
-    ∃ C ε : ℝ,
-      0 ≤ C ∧
-        0 < ε ∧ ε ≤ 1 ∧ ∀ x : ℝ, 0 < x → x < ε → ‖riemannZeta (1 + (x : ℂ))‖ ≤ (C + 1) / x := by
-  obtain ⟨C, ε, hC, hε, hεle, hbound⟩ := exists_zetaPole_bound
-  refine ⟨C, ε, hC, hε, hεle, ?_⟩
-  intro x hx hxε
-  have hrem := hbound x hx hxε
-  have hden : ((1 + (x : ℂ)) - 1) = (x : ℂ) := by ring
-  have hsplit :
-    riemannZeta (1 + (x : ℂ)) = (riemannZeta (1 + (x : ℂ)) - (x : ℂ)⁻¹) + (x : ℂ)⁻¹ := by ring
-  have hrem' : ‖riemannZeta (1 + (x : ℂ)) - (x : ℂ)⁻¹‖ ≤ C := by
-    simpa only [hden, one_div] using hrem
-  have hinv : ‖(x : ℂ)⁻¹‖ = 1 / x := by
-    rw [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hx, one_div]
-  have hxle : x ≤ 1 := le_trans hxε.le hεle
-  have hCx : C * x ≤ C := by
-    calc
-      C * x ≤ C * 1 := mul_le_mul_of_nonneg_left hxle hC
-      _ = C := by ring
-  have hxinverse : 1 / x * x = 1 := by field_simp [ne_of_gt hx]
-  rw [hsplit]
-  calc
-    ‖(riemannZeta (1 + (x : ℂ)) - (x : ℂ)⁻¹) + (x : ℂ)⁻¹‖ ≤
-        ‖riemannZeta (1 + (x : ℂ)) - (x : ℂ)⁻¹‖ + ‖(x : ℂ)⁻¹‖ :=
-      norm_add_le _ _
-    _ ≤ C + ‖(x : ℂ)⁻¹‖ := add_le_add hrem' (le_of_eq rfl)
-    _ = C + 1 / x := by rw [hinv]
-    _ ≤ (C + 1) / x := by
-      apply (le_div_iff₀ hx).2
-      nlinarith only [hCx, hxinverse]
-
-/--
-Inputs: a real part `σ > 1` and any real height `t`.
-Claim: `‖ζ(σ+it)‖ ≤ ‖ζ(σ)‖`.
-Proof: expand both values as absolutely convergent Dirichlet series, bound the norm of the
-complex sum by the sum of term norms, and identify those norms with the positive real series.
-Role: transfers the real-axis pole estimate to a height-uniform bound in the half-plane
-`Re(s) > 1`.
--/
-theorem zeta_vertical_norm_le {σ t : ℝ} (hσ : 1 < σ) :
-    ‖riemannZeta ((σ : ℂ) + t * Complex.I)‖ ≤ ‖riemannZeta (σ : ℂ)‖ := by
-  let s : ℂ := (σ : ℂ) + t * Complex.I
-  let f : ℕ → ℂ := fun n => 1 / ((n + 1 : ℕ) : ℂ) ^ s
-  let g : ℕ → ℝ := fun n => 1 / (((n : ℝ) + 1) ^ σ)
-  have hsre : s.re = σ := by
-    dsimp only [s]
-    simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-      Complex.ofReal_im, mul_zero, zero_mul, sub_self, add_zero]
-  have hs : 1 < s.re := by
-    rw [hsre]; exact hσ
-  have hseries : Summable f := by
-    dsimp only [f]
-    have h := Complex.summable_one_div_nat_cpow.mpr hs
-    simpa only [Nat.cast_add, Nat.cast_one] using (summable_nat_add_iff 1).2 h
-  have hterm : ∀ n, ‖f n‖ = g n := by
-    intro n
-    dsimp only [f, g]
-    rw [norm_div, norm_one, Complex.norm_natCast_cpow_of_pos (Nat.succ_pos n)]
-    rw [hsre, Nat.cast_succ]
-  have hnormsum : Summable (fun n => ‖f n‖) := summable_norm_iff.mpr hseries
-  have hgsum : Summable g := by
-    apply hnormsum.congr
-    intro n
-    exact hterm n
-  have hzetas : riemannZeta s = ∑' n, f n := by
-    simpa only [f, Nat.cast_add, Nat.cast_one] using zeta_eq_tsum_one_div_nat_add_one_cpow hs
-  have hreal : riemannZeta (σ : ℂ) = Complex.ofReal (∑' n, g n) := by
-    rw [zeta_eq_tsum_one_div_nat_add_one_cpow (s := (σ : ℂ)) hσ]
-    calc
-      (∑' n : ℕ, 1 / ((n : ℂ) + 1) ^ (σ : ℂ)) = ∑' n, (g n : ℂ) := by
-        apply tsum_congr
-        intro n
-        dsimp only [g]
-        have hbase : (n : ℂ) + 1 = (((n : ℝ) + 1) : ℂ) := by rfl
-        have hpow : (((n : ℝ) + 1) : ℂ) ^ (σ : ℂ) = Complex.ofReal (((n : ℝ) + 1) ^ σ) := by
-          rw [← Complex.ofReal_one, ← Complex.ofReal_add,
-            Complex.ofReal_cpow (by positivity : 0 ≤ (n : ℝ) + 1)]
-        rw [hbase, hpow, Complex.ofReal_div, Complex.ofReal_one]
-      _ = Complex.ofReal (∑' n, g n) := (Complex.ofReal_tsum g).symm
-  have hgNonneg : 0 ≤ ∑' n, g n :=
-    tsum_nonneg
-      (fun n => by
-        dsimp only [g]
-        positivity)
-  have hrealnorm : ‖riemannZeta (σ : ℂ)‖ = ∑' n, g n := by
-    rw [hreal, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hgNonneg]
-  calc
-    ‖riemannZeta s‖ = ‖∑' n, f n‖ := by rw [hzetas]
-    _ ≤ ∑' n, ‖f n‖ := norm_tsum_le_tsum_norm hnormsum
-    _ = ∑' n, g n := tsum_congr hterm
-    _ = ‖riemannZeta (σ : ℂ)‖ := hrealnorm.symm
-
-/--
-Inputs: a positive modulus `N` and a complex argument with real part greater than one.
-Claim: the norm of the principal-character L-function is at most `N` times the norm of ζ.
-Proof: use the finite Euler-factor formula, bound each factor by two, and bound their product
-by `2 ^ ω(N) ≤ N`.
-Role: gives a conductor-dependent majorant for principal factors in the three-L-function
-product used to bound nonprincipal L-values.
--/
-theorem principal_le_q_zeta {N : ℕ} [NeZero N] {s : ℂ} (hs : 1 < s.re) :
-    ‖DirichletCharacter.LFunctionTrivChar N s‖ ≤ (N : ℝ) * ‖riemannZeta s‖ := by
-  have hsne : s ≠ 1 := by
-    intro heq
-    rw [heq, Complex.one_re] at hs
-    norm_num only at hs
-  rw [DirichletCharacter.LFunctionTrivChar_eq_mul_riemannZeta hsne, norm_mul]
-  have hfac : ‖∏ p ∈ N.primeFactors, (1 - (p : ℂ) ^ (-s))‖ ≤ (N : ℝ) := by
-    calc
-      ‖∏ p ∈ N.primeFactors, (1 - (p : ℂ) ^ (-s))‖ ≤ ∏ p ∈ N.primeFactors, ‖1 - (p : ℂ) ^ (-s)‖ :=
-        Finset.norm_prod_le _ _
-      _ ≤ ∏ p ∈ N.primeFactors, (2 : ℝ) :=
-        Finset.prod_le_prod₀ (fun p hp => norm_nonneg _)
-          (by
-            intro p hp
-            have hprime := Nat.mem_primeFactors.mp hp
-            have hpcast : (1 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hprime.1.one_le
-            have hpow : (p : ℝ) ^ (-s.re) ≤ 1 :=
-              Real.rpow_le_one_of_one_le_of_nonpos hpcast (by linarith only [hs])
-            have hnorm : ‖(p : ℂ) ^ (-s)‖ = (p : ℝ) ^ (-s.re) := by
-              rw [Complex.norm_natCast_cpow_of_pos hprime.1.pos]
-              simp only [Complex.neg_re]
-            calc
-              ‖1 - (p : ℂ) ^ (-s)‖ ≤ ‖(1 : ℂ)‖ + ‖(p : ℂ) ^ (-s)‖ := norm_sub_le _ _
-              _ = 1 + ‖(p : ℂ) ^ (-s)‖ := by simp only [norm_one]
-              _ ≤ 1 + 1 :=
-                add_le_add (le_of_eq rfl)
-                  (by
-                    rw [hnorm]; exact hpow)
-              _ = 2 := by norm_num only)
-      _ = (2 : ℝ) ^ N.primeFactors.card := by simp only [Finset.prod_const]
-      _ ≤ (N : ℝ) := by
-        exact_mod_cast
-          PseudoPrime.AnalyticNumberTheory.DirichletL.two_pow_card_primeFactors_le
-            (Nat.pos_of_ne_zero (NeZero.ne N))
-  exact mul_le_mul_of_nonneg_right hfac (norm_nonneg (riemannZeta s))
-
-/--
-Inputs: a positive modulus and a sufficiently small positive real `x`.
-Claim: the principal-character L-value at `1+x` is at most `N (C+1)/x` for fixed `C`.
-Proof: combine the Euler-factor bound with the local pole estimate for ζ.
-Role: supplies the horizontal principal factor in the three-L-function product estimate.
--/
-theorem exists_principalBound {N : ℕ} [NeZero N] :
-    ∃ C ε : ℝ,
-      0 ≤ C ∧
-        0 < ε ∧
-        ε ≤ 1 ∧
-        ∀ x : ℝ,
-          0 < x →
-            x < ε →
-            ‖DirichletCharacter.LFunctionTrivChar N (1 + (x : ℂ))‖ ≤ (N : ℝ) * ((C + 1) / x) := by
-  obtain ⟨C, ε, hC, hε, hεle, hζ⟩ := exists_zeta_one_bound
-  refine ⟨C, ε, hC, hε, hεle, ?_⟩
-  intro x hx hxε
-  have hupper :=
-    principal_le_q_zeta (N := N) (s := 1 + (x : ℂ))
-      (by simp only [Complex.add_re, Complex.one_re, Complex.ofReal_re, lt_add_iff_pos_right, hx])
-  exact le_trans hupper (mul_le_mul_of_nonneg_left (hζ x hx hxε) (Nat.cast_nonneg N))
-
-/--
-Inputs: a positive modulus, a sufficiently small positive `x`, and any height `t`.
-Claim: the principal-character L-value at `1+x+it` is at most `N(C+1)/x` uniformly in `t`.
-Proof: bound its finite Euler factors by `N`, compare ζ at height `t` with ζ on the real axis,
-and apply the local pole estimate.
-Role: controls both principal factors in the three-L-function product independently of height.
--/
-theorem exists_principalVert {N : ℕ} [NeZero N] :
-    ∃ C ε : ℝ,
-      0 ≤ C ∧
-        0 < ε ∧
-        ε ≤ 1 ∧
-        ∀ x t : ℝ,
-          0 < x →
-            x < ε →
-            ‖DirichletCharacter.LFunctionTrivChar N (1 + (x : ℂ) + t * Complex.I)‖ ≤
-              (N : ℝ) * ((C + 1) / x) := by
-  obtain ⟨C, ε, hC, hε, hεle, hzeta_bound⟩ := exists_zeta_one_bound
-  refine ⟨C, ε, hC, hε, hεle, ?_⟩
-  intro x t hx hxε
-  have hzeta := zeta_vertical_norm_le (σ := 1 + x) (t := t) (by linarith only [hx])
-  have hprincipal :=
-    principal_le_q_zeta (N := N) (s := 1 + (x : ℂ) + t * Complex.I)
-      (by
-        simp only [Complex.add_re, Complex.one_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-          Complex.I_im, Complex.ofReal_im, zero_mul, sub_self, mul_zero, add_zero,
-          lt_add_iff_pos_right, hx])
-  have hzeta' : ‖riemannZeta (1 + (x : ℂ) + t * Complex.I)‖ ≤ ‖riemannZeta ((1 + x : ℝ) : ℂ)‖ := by
-    simpa only [Complex.ofReal_add, Complex.ofReal_one] using hzeta
-  have hzeta_real : ‖riemannZeta ((1 + x : ℝ) : ℂ)‖ ≤ (C + 1) / x := by
-    simpa only [Complex.ofReal_add, Complex.ofReal_one, Complex.ofReal_ofNat] using
-      hzeta_bound x hx hxε
-  calc
-    ‖DirichletCharacter.LFunctionTrivChar N (1 + (x : ℂ) + t * Complex.I)‖ ≤
-        (N : ℝ) * ‖riemannZeta (1 + (x : ℂ) + t * Complex.I)‖ :=
-      hprincipal
-    _ ≤ (N : ℝ) * ‖riemannZeta ((1 + x : ℝ) : ℂ)‖ :=
-      mul_le_mul_of_nonneg_left hzeta' (Nat.cast_nonneg N)
-    _ ≤ (N : ℝ) * ((C + 1) / x) := mul_le_mul_of_nonneg_left hzeta_real (Nat.cast_nonneg N)
-
-/--
-Inputs: a Dirichlet character and a complex argument whose real part exceeds one.
-Claim: the L-value is bounded by the zeta value at the same real part, uniformly in height.
-Proof: compare the absolutely convergent Dirichlet series termwise with the positive real series.
-Role: bounds the final factor in the three-L-function product near the line `re s = 1`.
--/
-theorem LFunction_le_zetaReal {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {σ t : ℝ}
-    (hσ : 1 < σ) :
-    ‖DirichletCharacter.LFunction χ ((σ : ℂ) + t * Complex.I)‖ ≤ ‖riemannZeta (σ : ℂ)‖ := by
-  let s : ℂ := (σ : ℂ) + t * Complex.I
-  let f : ℕ → ℂ := fun n => (χ n : ℂ)
-  let g : ℕ → ℝ := fun n => if n = 0 then 0 else 1 / (n : ℝ) ^ σ
-  have hsre : s.re = σ := by
-    dsimp only [s]
-    simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-      Complex.ofReal_im, mul_zero, zero_mul, sub_self, add_zero]
-  have hs : 1 < s.re := by
-    rw [hsre]; exact hσ
-  have hσc : (σ : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (ne_of_gt (lt_trans (by norm_num only : (0 : ℝ) < 1) hσ))
-  have hseries : LSeriesSummable f s := by
-    dsimp only [f]
-    exact DirichletCharacter.LSeriesSummable_of_one_lt_re χ hs
-  have hnormsum : Summable (fun n => ‖LSeries.term f s n‖) := summable_norm_iff.mpr hseries
-  have hg : Summable g := by
-    have h' : Summable (fun n : ℕ => 1 / (n : ℝ) ^ σ) := Real.summable_one_div_nat_rpow.mpr hσ
-    exact
-      h'.congr fun n => by
-        by_cases hn : n = 0
-        · subst n
-          dsimp only [g]
-          rw [ite_eq_left rfl]
-          rw [Nat.cast_zero]
-          rw [Real.zero_rpow (ne_of_gt (by linarith only [hσ])), div_zero]
-        · change 1 / (n : ℝ) ^ σ = if n = 0 then 0 else 1 / (n : ℝ) ^ σ
-          rw [ite_eq_right hn]
-  have hterm : ∀ n, ‖LSeries.term f s n‖ ≤ g n := by
-    intro n
-    by_cases hn : n = 0
-    · subst n
-      rw [LSeries.term_def, ite_eq_left rfl]
-      dsimp only [g]
-      rw [ite_eq_left rfl]
-      rw [norm_zero]
-    · have hnpos : 0 < n := Nat.pos_of_ne_zero hn
-      rw [LSeries.term_of_ne_zero hn f s]
-      dsimp only [g]
-      rw [ite_eq_right hn]
-      rw [norm_div, Complex.norm_natCast_cpow_of_pos hnpos, hsre]
-      have hden : 0 ≤ (n : ℝ) ^ σ := le_of_lt (Real.rpow_pos_of_pos (by exact_mod_cast hnpos) σ)
-      exact (div_le_div_of_nonneg_right (χ.norm_le_one (n : ZMod N)) hden)
-  have hsum : (∑' n, ‖LSeries.term f s n‖) ≤ ∑' n, g n := hnormsum.tsum_le_tsum hterm hg
-  have hL : ‖DirichletCharacter.LFunction χ s‖ ≤ ∑' n, ‖LSeries.term f s n‖ := by
-    rw [show DirichletCharacter.LFunction χ s = LSeries f s by
-        simpa only [f] using (DirichletCharacter.LFunction_eq_LSeries χ hs)]
-    exact norm_tsum_le_tsum_norm hnormsum
-  have hζ : riemannZeta (σ : ℂ) = ∑' n : ℕ, 1 / (n : ℂ) ^ (σ : ℂ) :=
-    zeta_eq_tsum_one_div_nat_cpow (by simpa only [Complex.ofReal_re] using hσ)
-  have hζreal : ‖riemannZeta (σ : ℂ)‖ = ∑' n, g n := by
-    rw [hζ]
-    have hcomplex : (∑' n : ℕ, 1 / (n : ℂ) ^ (σ : ℂ)) = Complex.ofReal (∑' n, g n) := by
-      calc
-        (∑' n : ℕ, 1 / (n : ℂ) ^ (σ : ℂ)) = ∑' n, (g n : ℂ) := by
-          apply tsum_congr
-          intro n
-          by_cases hn : n = 0
-          · subst n
-            dsimp only [g]
-            rw [ite_eq_left rfl, Nat.cast_zero, Complex.zero_cpow hσc, div_zero]
-            rfl
-          · have hnpos : 0 < n := Nat.pos_of_ne_zero hn
-            have hnposR : 0 < (n : ℝ) := by exact_mod_cast hnpos
-            simp only [g, ite_eq_right hn]
-            have hpow : (((n : ℝ) : ℂ) ^ (σ : ℂ)) = Complex.ofReal ((n : ℝ) ^ σ) := by
-              rw [← Complex.ofReal_cpow (le_of_lt hnposR) σ]
-            rw [show (n : ℂ) = ((n : ℝ) : ℂ) by rfl, hpow, Complex.ofReal_div, Complex.ofReal_one]
-        _ = Complex.ofReal (∑' n, g n) := (Complex.ofReal_tsum g).symm
-    rw [hcomplex, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg
-        (tsum_nonneg fun n => by
-          dsimp only [g]
-          by_cases hn : n = 0
-          · rw [ite_eq_left hn]
-          · rw [ite_eq_right hn]
-            exact
-              le_of_lt
-                (one_div_pos.mpr
-                  (Real.rpow_pos_of_pos (by exact_mod_cast Nat.pos_of_ne_zero hn) σ)))]
-  calc
-    ‖DirichletCharacter.LFunction χ ((σ : ℂ) + t * Complex.I)‖ =
-        ‖DirichletCharacter.LFunction χ s‖ :=
-      rfl
-    _ ≤ ∑' n, ‖LSeries.term f s n‖ := hL
-    _ ≤ ∑' n, g n := hsum
-    _ = ‖riemannZeta (σ : ℂ)‖ := hζreal.symm
-
-/--
-Inputs: a Dirichlet character, a positive offset from one, and any height.
-Claim: the L-value is bounded below by `x / (2 N C)`, uniformly in the height.
-Proof: apply the three-L-function product inequality and bound both other factors by the local
-zeta estimate and absolute convergence.
-Role: supplies a height-uniform center-value lower bound for local zero counting.
--/
-theorem exists_LFunctionLower {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) :
-    ∃ C ε : ℝ,
-      0 < C ∧
-        0 < ε ∧
-        ε ≤ 1 ∧
-        ∀ x y : ℝ,
-          0 < x →
-            x < ε →
-            x / (2 * (N : ℝ) * C) ≤
-              ‖DirichletCharacter.LFunction χ (1 + (x : ℂ) + Complex.I * y)‖ := by
-  obtain ⟨C₀, ε₀, hC₀, hε₀, hε₀le, hζ⟩ := exists_zeta_one_bound
-  let C : ℝ := C₀ + 1
-  refine ⟨C, ε₀ / 2, ?_, ?_, ?_, ?_⟩
-  · dsimp only [C]
-    linarith only [hC₀]
-  · linarith only [hε₀]
-  · linarith only [hε₀le]
-  · intro x y hx hxε
-    have hxε₀ : x < ε₀ := by linarith only [hxε, hε₀]
-    have hζx : ‖riemannZeta (1 + (x : ℂ))‖ ≤ C / x := by simpa only [C] using hζ x hx hxε₀
-    let A : ℝ := ‖DirichletCharacter.LFunctionTrivChar N (1 + (x : ℂ))‖
-    let B : ℝ := ‖DirichletCharacter.LFunction χ (1 + (x : ℂ) + Complex.I * y)‖
-    let D : ℝ := ‖DirichletCharacter.LFunction (χ ^ 2) (1 + (x : ℂ) + 2 * Complex.I * y)‖
-    have hprincipal :=
-      principal_le_q_zeta (N := N) (s := 1 + (x : ℂ))
-        (by simp only [Complex.add_re, Complex.one_re, Complex.ofReal_re, lt_add_iff_pos_right, hx])
-    have hA : A ≤ (N : ℝ) * (C / x) := by
-      dsimp only [A]
-      calc
-        ‖DirichletCharacter.LFunctionTrivChar N (1 + (x : ℂ))‖ ≤
-            (N : ℝ) * ‖riemannZeta (1 + (x : ℂ))‖ :=
-          hprincipal
-        _ ≤ (N : ℝ) * (C / x) := mul_le_mul_of_nonneg_left hζx (Nat.cast_nonneg N)
-    have hthird :=
-      LFunction_le_zetaReal (χ := χ ^ 2) (σ := 1 + x) (t := 2 * y) (by linarith only [hx])
-    have hD : D ≤ C / x := by
-      dsimp only [D]
-      have harg : ((1 + x : ℝ) : ℂ) + (2 * y) * Complex.I = 1 + (x : ℂ) + 2 * Complex.I * y := by
-        push_cast
-        ring_nf
-      have hthird' :
-        ‖DirichletCharacter.LFunction (χ ^ 2) (((1 + x : ℝ) : ℂ) + (2 * y) * Complex.I)‖ ≤
-          ‖riemannZeta (1 + (x : ℂ))‖ := by
-        simpa only [Complex.ofReal_add, Complex.ofReal_one, Complex.ofReal_mul,
-          Complex.ofReal_ofNat] using hthird
-      rw [← harg]
-      exact le_trans hthird' hζx
-    have hB : 0 ≤ B := norm_nonneg _
-    have hA0 : 0 ≤ A := norm_nonneg _
-    have hD0 : 0 ≤ D := norm_nonneg _
-    have hProd := DirichletCharacter.norm_LFunction_product_ge_one (χ := χ) (x := x) hx y
-    have hproduct : 1 ≤ A ^ 3 * B ^ 4 * D := by
-      norm_num only [Complex.norm_mul, norm_pow] at hProd
-      simpa only [A, B, D] using hProd
-    have hN : 0 < (N : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
-    have hK : 0 < C := by
-      dsimp only [C]; linarith only [hC₀]
-    have hthreshold : 0 < x / (2 * (N : ℝ) * C) :=
-      div_pos hx (mul_pos (mul_pos (by norm_num only) hN) hK)
-    by_contra hnot
-    have hBlt : B < x / (2 * (N : ℝ) * C) := lt_of_not_ge hnot
-    have hA3 : A ^ 3 ≤ ((N : ℝ) * (C / x)) ^ 3 := pow_le_pow_left₀ hA0 hA 3
-    have hB4 : B ^ 4 < (x / (2 * (N : ℝ) * C)) ^ 4 := by
-      exact pow_lt_pow_left₀ hBlt hB (by norm_num only)
-    have hAB : A ^ 3 * B ^ 4 ≤ ((N : ℝ) * (C / x)) ^ 3 * (x / (2 * (N : ℝ) * C)) ^ 4 :=
-      mul_le_mul hA3 (le_of_lt hB4) (pow_nonneg hB 4)
-        (pow_nonneg (mul_nonneg (le_of_lt hN) (le_of_lt (div_pos hK hx))) 3)
-    have hABmax : 0 ≤ ((N : ℝ) * (C / x)) ^ 3 * (x / (2 * (N : ℝ) * C)) ^ 4 :=
-      mul_nonneg (pow_nonneg (mul_nonneg (le_of_lt hN) (le_of_lt (div_pos hK hx))) 3)
-        (pow_nonneg (le_of_lt hthreshold) 4)
-    have hupper :
-      A ^ 3 * B ^ 4 * D ≤ ((N : ℝ) * (C / x)) ^ 3 * (x / (2 * (N : ℝ) * C)) ^ 4 * (C / x) :=
-      mul_le_mul hAB hD hD0 hABmax
-    have hbound :
-      ((N : ℝ) * (C / x)) ^ 3 * (x / (2 * (N : ℝ) * C)) ^ 4 * (C / x) = 1 / (16 * (N : ℝ)) := by
-      field_simp [ne_of_gt hN, ne_of_gt hK, ne_of_gt hx]; ring
-    have hNone : 1 / (16 * (N : ℝ)) ≤ 1 / 16 := by
-      apply (div_le_div_iff₀ (mul_pos (by norm_num only) hN) (by norm_num only)).2
-      have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne N)
-      nlinarith only [hN1]
-    have hsmall : A ^ 3 * B ^ 4 * D ≤ 1 / 16 := by
-      rw [hbound] at hupper
-      exact le_trans hupper hNone
-    nlinarith only [hproduct, hsmall]
-
-/--
-Inputs: the reciprocal-square series over the natural numbers.
-Claim: Its sum is at most `2`.
-Proof: Separate the zeroth term and bound the rest using the integral estimate
-`sum_Ioo_inv_sq_le`.
-Role: gives a uniform bound for Dirichlet series at real part `2`.
--/
-private theorem tsum_inv_sq_le_two : (∑' n : ℕ, (1 : ℝ) / (n : ℝ) ^ 2) ≤ 2 := by
-  apply Real.tsum_le_of_sum_range_le (fun n => by positivity)
-  intro n
-  by_cases hn : n = 0
-  · subst n
-    simp only [Finset.range_zero, Finset.sum_empty]
-    norm_num only
-  · have hset : Finset.range n = insert 0 (Finset.Ioo 0 n) := by
-      ext i
-      simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ioo]
-      omega
-    have h0 : 0 ∉ Finset.Ioo 0 n := by
-      intro hi
-      exact Nat.lt_irrefl 0 (Finset.mem_Ioo.mp hi).1
-    rw [hset, Finset.sum_insert h0]
-    norm_num only [Nat.cast_zero, zero_pow, div_zero, one_div]
-    simpa only [one_div, Nat.cast_zero, zero_add, div_one] using (sum_Ioo_inv_sq_le (α := ℝ) 0 n)
-
-/--
-Inputs: a Dirichlet character `χ` and a complex number `s` with real part `2`.
-Claim: `‖L(s, χ)‖ ≤ 2`, uniformly in the character and imaginary part.
-Proof: Bound the absolutely convergent Dirichlet series termwise by the reciprocal-square series
-and use its sum bound.
-Role: makes the polynomial growth constant on the circle uniform for the local Jensen estimate.
--/
-theorem LFunction_norm_two_le {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {s : ℂ}
-    (hs : s.re = 2) : ‖DirichletCharacter.LFunction χ s‖ ≤ 2 := by
-  let f : ℕ → ℂ := fun n => (χ n : ℂ)
-  have hRe : 1 < s.re := by
-    rw [hs]; norm_num only
-  have hseries : LSeriesSummable f s := by
-    simpa only [f] using (DirichletCharacter.LSeriesSummable_of_one_lt_re χ hRe)
-  have hnorm : Summable (fun n : ℕ => ‖LSeries.term f s n‖) := summable_norm_iff.mpr hseries
-  have hpow : Summable (fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ 2) :=
-    Real.summable_one_div_nat_pow.mpr (by norm_num only)
-  have hterm : ∀ n, ‖LSeries.term f s n‖ ≤ (1 : ℝ) / (n : ℝ) ^ 2 := by
-    intro n
-    by_cases hn : n = 0
-    · subst n
-      rw [LSeries.term_def, ite_eq_left rfl, norm_zero]
-      norm_num only
-    · have hnpos : 0 < n := Nat.pos_of_ne_zero hn
-      rw [LSeries.term_of_ne_zero hn f s]
-      rw [norm_div, Complex.norm_natCast_cpow_of_pos hnpos, hs, Real.rpow_two]
-      have hχ := χ.norm_le_one (n : ZMod N)
-      have hden : 0 < (n : ℝ) ^ 2 := pow_pos (by exact_mod_cast hnpos) 2
-      apply (div_le_div_iff_of_pos_right hden).2
-      exact hχ
-  have hsumBound : (∑' n : ℕ, ‖LSeries.term f s n‖) ≤ ∑' n : ℕ, (1 : ℝ) / (n : ℝ) ^ 2 :=
-    hnorm.tsum_le_tsum hterm hpow
-  have hnormL : ‖LSeries f s‖ ≤ ∑' n : ℕ, ‖LSeries.term f s n‖ := norm_tsum_le_tsum_norm hnorm
-  calc
-    ‖DirichletCharacter.LFunction χ s‖ = ‖LSeries f s‖ := by
-      congr 1
-      simpa only [f] using (DirichletCharacter.LFunction_eq_LSeries χ hRe)
-    _ ≤ _ := hnormL
-    _ ≤ _ := hsumBound
-    _ ≤ 2 := tsum_inv_sq_le_two
+    apply (hpos c hρ).ne'
+    change MeromorphicOn.divisor F U c = 0
+    rw [MeromorphicOn.AnalyticOnNhd.divisor_apply (fun z _ ↦ hF z trivial)
+        (Metric.mem_ball_self (mul_pos (by norm_num only : (0 : ℝ) < 3) hη)),
+      analyticOrderAt_eq_zero.mpr (Or.inr hcenter)]
+    rfl
+  exact
+    ⟨s,
+      exists_heightPowerSum s (fun ρ ↦ (d ρ : ℂ)) M hspos hη
+        (fun _ h ↦ (Finset.mem_filter.mp h).2.1) (fun _ h ↦ (Finset.mem_filter.mp h).2.2.1)
+        (fun _ h ↦ (Finset.mem_filter.mp h).2.2.2) hcenterNe hmass⟩
 
 /--
 Inputs: a Dirichlet character `χ` and any height `y`.
 Claim: On the line with real part `2`, `‖L(2 + iy, χ)‖ ≥ 1/2` uniformly.
-Proof: Use the lower bound from the three-factor product for Dirichlet `L` functions and bound
-the other two factors at real part `2`.
+Proof: specialize the uniform lower bound to real part two.
 Role: supplies a denominator independent of the center value in the local Jensen estimate.
 -/
 theorem LFunction_two_norm_ge {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (y : ℝ) :
     (1 / 2 : ℝ) ≤ ‖DirichletCharacter.LFunction χ (2 + Complex.I * y)‖ := by
-  let z : ℂ := 2 + Complex.I * y
-  let w : ℂ := 2 + 2 * Complex.I * y
-  have hz : z.re = 2 := by
-    simp only [z, Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re,
-      Complex.ofReal_im, Complex.re_ofNat, zero_mul, mul_zero, sub_zero, add_zero]
-  have hw : w.re = 2 := by
-    simp only [w, Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re,
-      Complex.ofReal_im, Complex.re_ofNat, Complex.im_ofNat, zero_mul, mul_zero, sub_zero, add_zero]
-  have hA0 :=
-    LFunction_norm_two_le (N := N) (1 : DirichletCharacter ℂ N) (s := (2 : ℂ)) (Complex.re_ofNat 2)
-  have hC0 := LFunction_norm_two_le (χ := χ ^ 2) (s := w) hw
-  let A := ‖DirichletCharacter.LFunctionTrivChar N (2 : ℂ)‖
-  let B := ‖DirichletCharacter.LFunction χ z‖
-  let C := ‖DirichletCharacter.LFunction (χ ^ 2) w‖
-  have hProd :=
-    DirichletCharacter.norm_LFunction_product_ge_one (χ := χ) (x := 1) (by norm_num only) y
-  have hprod : 1 ≤ A ^ 3 * B ^ 4 * C := by
-    norm_num only [DirichletCharacter.LFunctionTrivChar, Complex.ofReal_one, Complex.norm_mul,
-      Complex.norm_pow] at hProd
-    simpa only [A, B, C] using hProd
-  have hA : A ≤ 2 := by simpa only [A, DirichletCharacter.LFunctionTrivChar] using hA0
-  have hC : C ≤ 2 := by simpa only [C, w] using hC0
-  have hB : 0 ≤ B := norm_nonneg _
-  have hupper : A ^ 3 * B ^ 4 * C ≤ 16 * B ^ 4 := by
-    calc
-      A ^ 3 * B ^ 4 * C ≤ 2 ^ 3 * B ^ 4 * 2 := by
-        apply mul_le_mul
-        · apply mul_le_mul_of_nonneg_right
-          · exact pow_le_pow_left₀ (norm_nonneg _) hA 3
-          · positivity
-        · exact hC
-        · positivity
-        · positivity
-      _ = 16 * B ^ 4 := by ring
-  have hB2 : (1 / 2 : ℝ) ^ 2 ≤ B ^ 2 := by
-    by_contra hn
-    have hlt : B ^ 2 < (1 / 2 : ℝ) ^ 2 := lt_of_not_ge hn
-    have hfour' := (sq_lt_sq₀ (sq_nonneg B) (sq_nonneg (1 / 2 : ℝ))).2 hlt
-    have hfour : B ^ 4 < (1 / 2 : ℝ) ^ 4 := by nlinarith only [hfour']
-    nlinarith only [hprod, hupper, hfour]
-  have hresult : (1 / 2 : ℝ) ≤ B := (sq_le_sq₀ (by norm_num only) hB).1 hB2
-  simpa only [B, z] using hresult
+  have hr : (2 + Complex.I * y).re = 2 := by
+    simp only [Complex.add_re, Complex.re_ofNat, Complex.mul_re, Complex.I_re, Complex.ofReal_im,
+      zero_mul, mul_zero, sub_zero, add_zero]
+  have h := DirichletL.LFunction_norm_lower χ ((by norm_num only : (1 : ℝ) < 2).trans_eq hr.symm)
+  rw [hr, show (2 : ℝ) - 1 = 1 by norm_num only] at h
+  exact h
 
 /--
 Inputs: a meromorphic function on a circle, a real bound `M ≥ 1` for its norm there, and the
@@ -840,13 +265,11 @@ theorem completedBall_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (h
               (Metric.closedBall c |r|) u) :
         ℝ) ≤
       Real.log
-          (max (1 : ℝ)
-              (PseudoPrime.AnalyticNumberTheory.DirichletL.completedLFunctionBallBound q
-                (‖c‖ + |R|)) /
+          (max (1 : ℝ) (DirichletL.completedLFunctionBallBound q (‖c‖ + |R|)) /
             ‖DirichletCharacter.completedLFunction χ c‖) /
         Real.log (R / r) := by
   let F : ℂ → ℂ := DirichletCharacter.completedLFunction χ
-  let B : ℝ := PseudoPrime.AnalyticNumberTheory.DirichletL.completedLFunctionBallBound q (‖c‖ + |R|)
+  let B : ℝ := DirichletL.completedLFunctionBallBound q (‖c‖ + |R|)
   have hboundary : ∀ z ∈ Metric.sphere c |R|, ‖F z‖ ≤ max (1 : ℝ) B := by
     intro z hz
     have hzdist : dist z c = |R| := Metric.mem_sphere.mp hz
@@ -858,7 +281,7 @@ theorem completedBall_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (h
         _ ≤ ‖z - c‖ + ‖c‖ := norm_add_le _ _
         _ = ‖c‖ + |R| := by
           rw [← hzdist]; ring
-    have hq1 : 1 < q := by omega
+    have hq1 : 1 < q := hq
     have hball :=
       DirichletL.norm_completed_le_completedBallBound hq1 hprimitive hχ hinv
         (add_nonneg (norm_nonneg c) (abs_nonneg R)) (z := z) (R := ‖c‖ + |R|) hznorm
@@ -907,7 +330,8 @@ theorem LFunctionLocal_le {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (
       change ‖DirichletCharacter.LFunction χ z‖ ≤ B
       calc
         _ ≤ 2 * (q : ℝ) * ‖z‖ := hbound
-        _ ≤ B := mul_le_mul_of_nonneg_left hznorm (by positivity)
+        _ ≤ B :=
+          mul_le_mul_of_nonneg_left hznorm (mul_nonneg (by norm_num only) (Nat.cast_nonneg q))
     exact hbound'.trans (le_max_right (1 : ℝ) B)
   have hdiff : AnalyticOnNhd ℂ F (Metric.closedBall c |R|) := by
     intro z hz
@@ -1006,13 +430,8 @@ theorem completed_twoLine_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q
   have hcenter := LFunction_two_norm_ge χ y
   have hcenter' : (1 / 2 : ℝ) ≤ ‖DirichletCharacter.LFunction χ c‖ := by
     simpa only [c] using hcenter
-  have hc : DirichletCharacter.LFunction χ c ≠ 0 := by
-    intro heq
-    have hzero : ‖DirichletCharacter.LFunction χ c‖ = 0 := by rw [heq, norm_zero]
-    have hpos : (0 : ℝ) < ‖DirichletCharacter.LFunction χ c‖ :=
-      lt_of_lt_of_le (by norm_num only) hcenter'
-    rw [hzero] at hpos
-    exact (lt_irrefl 0 hpos)
+  have hc : DirichletCharacter.LFunction χ c ≠ 0 :=
+    norm_pos_iff.mp ((by norm_num only : (0 : ℝ) < 1 / 2).trans_le hcenter')
   have hcre : c.re = 2 := by
     simp only [c, Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re,
       Complex.ofReal_im, Complex.re_ofNat, zero_mul, mul_zero, sub_zero, add_zero]
@@ -1020,7 +439,7 @@ theorem completed_twoLine_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q
     intro z hz
     have hdist : dist z c = (3 / 2 : ℝ) := by
       have h := Metric.mem_sphere.mp hz
-      simpa only [abs_of_pos (by norm_num : (0 : ℝ) < (3 / 2 : ℝ))] using h
+      simpa only [abs_of_pos (by norm_num only : (0 : ℝ) < (3 / 2 : ℝ))] using h
     have hnorm : ‖z - c‖ = 3 / 2 := by
       rw [← dist_eq_norm]
       exact hdist
@@ -1294,7 +713,7 @@ theorem eventually_forall_ne (s : Finset ℂ) (U : Set ℂ) :
   apply hw.2.2
   intro u hu hwu
   apply hws
-  simpa [hwu] using hu
+  exact hwu.symm ▸ hu
 
 /--
 Inputs: a finite set `s`, complex weights `m`, a set `U`, a derivative order `n`, and the
@@ -1325,8 +744,7 @@ theorem reciprocal_sum_iter (s : Finset ℂ) (m : ℂ → ℂ) (n : ℕ) (U : Se
   have hanalytic : AnalyticAt ℂ (fun w : ℂ => (w - u)⁻¹) z :=
     (analyticAt_id.sub analyticAt_const).inv hzu
   have hcontInv : ContDiffAt ℂ n (fun w : ℂ => (w - u)⁻¹) z := hanalytic.contDiffAt
-  rw [iteratedDeriv_const_mul (m u) hcontInv,
-    PseudoPrime.AnalyticNumberTheory.LogFreeDensity.iteratedDeriv_sub_inv]
+  rw [iteratedDeriv_const_mul (m u) hcontInv, iteratedDeriv_sub_inv]
 
 /--
 Inputs: a complex coefficient function with finite support, an open set `U`, and a derivative
@@ -1509,16 +927,13 @@ theorem exists_nonzeroCenter {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q
     exact hzero
   have hdist : 0 < dist c ρ := dist_pos.mpr hne
   let R : ℝ := 2 * dist c ρ
-  have hRpos : 0 < R := by
-    dsimp [R]
-    positivity
+  have hRpos : 0 < R := mul_pos (by norm_num only) hdist
   have hRle : R ≤ 1 := by
-    dsimp [R]
-    nlinarith only [hc.2]
+    dsimp only [R]
+    linarith only [hc.2]
   have hρ : ρ ∈ Metric.ball c R := by
     rw [Metric.mem_ball, dist_comm]
-    dsimp [R]
-    nlinarith only [hdist]
+    exact (lt_two_mul_self hdist)
   exact ⟨c, R, hRpos, hRle, hc.1, hρ⟩
 
 /--
@@ -1545,8 +960,7 @@ theorem exists_explicitCenter {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
           c.im = ρ.im ∧ DirichletCharacter.completedLFunction χ c ≠ 0 ∧ ρ ∈ Metric.ball c R := by
   let c : ℂ := (2 - σ : ℝ) + ρ.im * Complex.I
   let R : ℝ := 4 * (1 - σ)
-  have hρlt : ρ.re < 1 :=
-    PseudoPrime.AnalyticNumberTheory.DirichletL.completedLFunction_zero_re_lt_one hχ hzero
+  have hρlt : ρ.re < 1 := DirichletL.completedLFunction_zero_re_lt_one hχ hzero
   have hσlt : σ < 1 := lt_of_le_of_lt hρ hρlt
   have hRpos : 0 < R := by
     dsimp only [R]
@@ -1658,101 +1072,35 @@ theorem rectMass_jensen4_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     rectMass_jensen_le hq hχ z w c (r := 4 * (1 - σ)) (R := 8 * (1 - σ)) hinnerAbs hratio hc hcircle
       hcoord'
 
-/--
-Inputs: a nontrivial character, an explicit center with `1 - σ < ε`, and a rectangle inside
-the inner Jensen disk.
-Claim: the completed zero count has a bound depending only on the outer growth, conductor, and
-the local pole constant `C`, with the center-value denominator removed.
-Proof: use the three-L-function lower bound at `1 + (1 - σ) + it`, then compare logarithms in
-the explicit-center Jensen estimate.
-Role: provides a quantitative center estimate for the near-one local zero-density step.
--/
-theorem exists_rectMass_near {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1)
-    (hq : 1 < q) :
-    ∃ C ε : ℝ,
-      0 < C ∧
-        0 < ε ∧
-        ε ≤ 1 ∧
-        ∀ {σ : ℝ} {c : ℂ},
-          c.re = 2 - σ →
-            (13 / 14 : ℝ) ≤ σ →
-            σ < 1 →
-            1 - σ < ε →
-            ∀ z w : ℂ,
-              (∀ x ∈ Set.uIcc z.re w.re,
-                  ∀ y ∈ Set.uIcc z.im w.im, (x - c.re) ^ 2 + (y - c.im) ^ 2 ≤ (4 * (1 - σ)) ^ 2) →
-                DirichletL.completedMultiplicityCount χ hχ z w ≤
-                  Real.log
-                      (max (1 : ℝ) (2 * (q : ℝ) * (‖c‖ + |8 * (1 - σ)|)) *
-                        (2 * (q : ℝ) * C / (1 - σ))) /
-                    Real.log 2 := by
-  obtain ⟨C, ε, hC, hε, hεle, hLlower⟩ := exists_LFunctionLower (N := q) χ
-  refine ⟨C, ε, hC, hε, hεle, ?_⟩
-  intro σ c hcre hσ hσlt hnear z w hcoord
-  have hqpos : 0 < (q : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
-  let x : ℝ := 1 - σ
-  let M : ℝ := max (1 : ℝ) (2 * (q : ℝ) * (‖c‖ + |8 * (1 - σ)|))
-  let K : ℝ := 2 * (q : ℝ) * C / x
-  let B : ℝ := ‖DirichletCharacter.LFunction χ c‖
-  have hx : 0 < x := by
-    dsimp only [x]; linarith only [hσlt]
-  have hxε : x < ε := by
-    dsimp only [x]; exact hnear
-  have hcenter := hLlower x c.im hx hxε
-  have hcarg : c = 1 + (x : ℂ) + Complex.I * c.im := by
-    apply Complex.ext
-    · simp only [Complex.add_re, Complex.one_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-        Complex.I_im, Complex.ofReal_im, zero_mul]
-      rw [hcre]
-      dsimp only [x]
-      ring
-    · simp only [Complex.add_im, Complex.one_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re,
-        Complex.I_im, Complex.ofReal_re, mul_zero, add_zero]
-      ring
-  have hcenter' : x / (2 * (q : ℝ) * C) ≤ B := by
-    dsimp only [B]
-    rw [hcarg]
-    exact hcenter
-  have hB : 0 < B :=
-    lt_of_lt_of_le (div_pos hx (mul_pos (mul_pos (by norm_num only) hqpos) hC)) hcenter'
-  have hc : DirichletCharacter.LFunction χ c ≠ 0 := by
-    intro hz
-    have hzero : B = 0 := by
-      dsimp only [B]; rw [hz, norm_zero]
-    linarith only [hB, hzero]
+/-- For 13/14 ≤ σ < 1 and a nontrivial character modulo q > 1, bound the
+multiplicity in a rectangle inside the Jensen disk of radius 4(1-σ) centred at c
+with real part 2-σ. The reciprocal centre value costs at most (2-σ)/(1-σ)
+by the uniform L-function lower bound. This removes the neighbourhood cutoff
+from the near-one count. -/
+theorem rectMass_near_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (hq : 1 < q)
+    {σ : ℝ} {c : ℂ} (hcre : c.re = 2 - σ) (hσ : (13 / 14 : ℝ) ≤ σ) (hσlt : σ < 1) (z w : ℂ)
+    (hcoord :
+      ∀ x ∈ Set.uIcc z.re w.re,
+        ∀ y ∈ Set.uIcc z.im w.im, (x - c.re) ^ 2 + (y - c.im) ^ 2 ≤ (4 * (1 - σ)) ^ 2) :
+    DirichletL.completedMultiplicityCount χ hχ z w ≤
+      Real.log (max (1 : ℝ) (2 * (q : ℝ) * (‖c‖ + |8 * (1 - σ)|)) * ((2 - σ) / (1 - σ))) /
+        Real.log 2 := by
+  have hx := sub_pos.mpr hσlt
+  have hcenter := DirichletL.LFunction_norm_lower χ (s := c) (by linarith only [hcre, hσlt])
+  rw [hcre, show 2 - σ - 1 = 1 - σ by ring] at hcenter
+  have hpos := div_pos hx (by linarith only [hσlt] : 0 < 2 - σ)
+  have hb := hpos.trans_le hcenter
+  have hc := norm_pos_iff.mp hb
   have hJ := rectMass_jensen4_le χ hχ hq hcre hσ hσlt hc z w hcoord
-  have hM : 0 < M := by
-    dsimp only [M]
-    exact lt_of_lt_of_le (by norm_num only) (le_max_left _ _)
-  have hK : 0 < K := by
-    dsimp only [K, x]
-    exact div_pos (mul_pos (mul_pos (by norm_num only) hqpos) hC) (by linarith only [hσlt])
-  have hApos : 0 < 2 * (q : ℝ) * C := mul_pos (mul_pos (by norm_num only) hqpos) hC
-  have hKcenter : 1 ≤ K * B := by
-    have hmul : x ≤ B * (2 * (q : ℝ) * C) := (div_le_iff₀ hApos).1 hcenter'
-    dsimp only [K]
-    calc
-      1 = (x / (2 * (q : ℝ) * C)) * ((2 * (q : ℝ) * C) / x) := by
-        field_simp [ne_of_gt hx, ne_of_gt hApos]
-      _ ≤ B * ((2 * (q : ℝ) * C) / x) := mul_le_mul_of_nonneg_right hcenter' (le_of_lt hK)
-      _ = ((2 * (q : ℝ) * C) / x) * B := by ring
-  have hquot : M / B ≤ M * K := by
-    apply (div_le_iff₀ hB).2
-    calc
-      M = M * 1 := by ring
-      _ ≤ M * (K * B) := mul_le_mul_of_nonneg_left hKcenter (le_of_lt hM)
-      _ = (M * K) * B := by ring
-  have hlog : Real.log (M / B) ≤ Real.log (M * K) := Real.log_le_log (div_pos hM hB) hquot
-  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num only)
-  have hratio : (8 * (1 - σ)) / (4 * (1 - σ)) = 2 := by
-    dsimp only [x] at hx
-    field_simp [ne_of_gt hx]
-    ring
-  have hJ' : DirichletL.completedMultiplicityCount χ hχ z w ≤ Real.log (M / B) / Real.log 2 := by
-    simpa only [M, B, hratio] using hJ
-  have hfinal := div_le_div_of_nonneg_right hlog (le_of_lt hlog2)
-  dsimp only [M, K, x] at hfinal
-  exact le_trans hJ' hfinal
+  have hratio : 8 * (1 - σ) / (4 * (1 - σ)) = 2 := by
+    rw [mul_div_mul_right _ _ hx.ne']
+    norm_num only
+  rw [hratio] at hJ
+  refine hJ.trans (div_le_div_of_nonneg_right ?_ (Real.log_pos (by norm_num only : (1 : ℝ) < 2)).le)
+  have hm := zero_lt_one.trans_le (le_max_left (1 : ℝ) (2 * (q : ℝ) * (‖c‖ + |8 * (1 - σ)|)))
+  apply Real.log_le_log (div_pos hm hb)
+  rw [div_eq_mul_inv]
+  exact mul_le_mul_of_nonneg_left ((inv_anti₀ hpos hcenter).trans_eq (inv_div _ _)) hm.le
 
 /--
 Inputs: a center with `re c = 2 - σ`, `29/30 ≤ σ < 1`, a nonzero center value, and a
@@ -1974,7 +1322,7 @@ theorem localSupport_mass_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q
           rfl,
         horder u huS]
       have htoNat : ((analyticOrderNatAt F u : ℤ).toNat : ℤ) = (analyticOrderNatAt F u : ℤ) :=
-        Int.toNat_of_nonneg (by positivity)
+        Int.toNat_of_nonneg (Int.natCast_nonneg _)
       exact_mod_cast htoNat
     _ ≤ DirichletL.completedMultiplicityCount χ hχ z w := by
       unfold DirichletL.completedMultiplicityCount
@@ -2034,22 +1382,16 @@ theorem re_inv_near_one_ge {η : ℝ} (hη : 0 < η) {t : ℝ} {ρ : ℂ}
     (1 / ((1 + η) + (t : ℂ) * Complex.I - ρ)).re ≥ 1 / (2 * η) := by
   let z : ℂ := (1 + η) + (t : ℂ) * Complex.I - ρ
   have hzre' : z.re = 1 + η - ρ.re := by
-    dsimp [z]
-    simp only [Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im,
-      mul_one, mul_zero, sub_zero]
-    ring
+    simp only [z, Complex.sub_re, Complex.add_re, Complex.one_re, Complex.ofReal_re, Complex.mul_re,
+      Complex.I_re, Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero]
   have hzre : η ≤ z.re := by
     rw [hzre']; linarith only [hρ]
   have hηnorm : ‖(η : ℂ)‖ = η := by exact (RCLike.norm_ofReal η).trans (abs_of_pos hη)
   have hcenter : ‖(1 : ℂ) + (t : ℂ) * Complex.I - ρ‖ ≤ η / 4 := by
-    calc
-      ‖(1 : ℂ) + (t : ℂ) * Complex.I - ρ‖ = ‖-(ρ - ((1 : ℂ) + (t : ℂ) * Complex.I))‖ := by
-        congr 1
-        ring
-      _ = ‖ρ - ((1 : ℂ) + (t : ℂ) * Complex.I)‖ := norm_neg _
-      _ ≤ η / 4 := hclose
+    rw [norm_sub_rev]
+    exact hclose
   have hznorm : ‖z‖ ≤ (5 / 4 : ℝ) * η := by
-    dsimp [z]
+    dsimp only [z]
     calc
       ‖(1 + η) + (t : ℂ) * Complex.I - ρ‖ = ‖(η : ℂ) + ((1 : ℂ) + (t : ℂ) * Complex.I - ρ)‖ := by
         congr 1
@@ -2059,10 +1401,7 @@ theorem re_inv_near_one_ge {η : ℝ} (hη : 0 < η) {t : ℝ} {ρ : ℂ}
       _ = (5 / 4 : ℝ) * η := by ring
   have hzsq : Complex.normSq z ≤ ((5 / 4 : ℝ) * η) ^ 2 := by
     rw [Complex.normSq_eq_norm_sq]
-    apply sq_le_sq'
-    · have hnonneg := norm_nonneg z
-      nlinarith only [hnonneg, hη]
-    · exact hznorm
+    exact pow_le_pow_left₀ (norm_nonneg _) hznorm 2
   have hzpos : 0 < Complex.normSq z := by
     apply Complex.normSq_pos.mpr
     intro hz
@@ -2070,11 +1409,10 @@ theorem re_inv_near_one_ge {η : ℝ} (hη : 0 < η) {t : ℝ} {ρ : ℂ}
     exact (not_lt_of_ge hzre) hη
   rw [one_div, Complex.inv_re]
   apply (div_le_div_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 2) hη) hzpos).2
-  have hmul : η * (2 * η) ≤ z.re * (2 * η) := mul_le_mul_of_nonneg_right hzre (by positivity)
-  have hprod : ((5 / 4 : ℝ) * η) ^ 2 ≤ z.re * (2 * η) := by nlinarith only [hη, hmul]
-  calc
-    1 * Complex.normSq z ≤ ((5 / 4 : ℝ) * η) ^ 2 := by simpa only [one_mul] using hzsq
-    _ ≤ z.re * (2 * η) := hprod
+  have hmul := mul_le_mul_of_nonneg_right hzre (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) hη.le)
+  rw [one_mul]
+  exact
+    hzsq.trans ((by nlinarith only [sq_nonneg η] : ((5 / 4 : ℝ) * η) ^ 2 ≤ η * (2 * η)).trans hmul)
 
 /--
 Inputs: a nontrivial completed Dirichlet `L`-function, a zero within `η / 4` of `1 + it`, and
@@ -2113,10 +1451,9 @@ theorem rectMass_genus_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCha
   let cterm : ℂ → ℂ := fun ρ => (D ρ : ℂ) * (1 / (s - ρ) + 1 / ρ)
   let rterm : ℂ → ℝ := fun ρ => (cterm ρ).re
   have hs : 1 < s.re := by
-    dsimp [s]
-    simp only [Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im,
-      mul_zero, mul_one, sub_zero]
-    linarith only [hη]
+    simpa only [s, Complex.add_re, Complex.ofReal_re, Complex.one_re, Complex.mul_re, Complex.I_re,
+      Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero] using
+      (lt_add_of_pos_right (1 : ℝ) hη)
   have hseries : Summable cterm := by
     simpa only [cterm, D, F, s] using
       (DirichletL.summable_completed_genus_terms_right hq hp hχ hinv hs)
@@ -2134,7 +1471,7 @@ theorem rectMass_genus_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCha
     push_cast
     ring
   have hterm (ρ : ℂ) : rterm ρ = (D ρ : ℝ) * ((1 / (s - ρ)).re + (1 / ρ).re) := by
-    dsimp [rterm, cterm]
+    dsimp only [rterm, cterm]
     rw [hcast, Complex.re_ofReal_mul, Complex.add_re]
   have hnonneg (ρ : ℂ) : 0 ≤ rterm ρ := by
     by_cases hD : D ρ = 0
@@ -2147,10 +1484,7 @@ theorem rectMass_genus_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCha
       apply add_nonneg
       · rw [one_div, Complex.inv_re]
         apply div_nonneg
-        · dsimp [s]
-          simp only [Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-            Complex.ofReal_im, mul_one, mul_zero, sub_zero]
-          linarith only [hη, hrelt]
+        · exact sub_nonneg.mpr (hrelt.trans hs).le
         · exact Complex.normSq_nonneg _
       · rw [one_div, Complex.inv_re]
         exact div_nonneg hrepos.le (Complex.normSq_nonneg _)
@@ -2251,7 +1585,9 @@ theorem slab_mass_le_of_jensen_disk {q : ℕ} [NeZero q] {χ : DirichletCharacte
       Complex.norm_ofNat] using add_le_add_right hy (2 : ℝ)
   let M := max 1 (2 * (q : ℝ) * (2 + T + 3 / 2))
   have hmax : max 1 (2 * (q : ℝ) * (‖c‖ + 3 / 2)) ≤ M :=
-    max_le_max_left _ (mul_le_mul_of_nonneg_left (add_le_add_left hn _) (by positivity))
+    max_le_max_left _
+      (mul_le_mul_of_nonneg_left (add_le_add_left hn _)
+        (mul_nonneg (by norm_num only) (Nat.cast_nonneg q)))
   have hratio :=
     (div_le_div_of_nonneg_left (zero_le_one.trans (le_max_left 1 _))
           (by norm_num only : (0 : ℝ) < 1 / 2) hl).trans

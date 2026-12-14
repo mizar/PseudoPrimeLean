@@ -38,6 +38,7 @@ public import PseudoPrime.AnalyticNumberTheory.Gamma.SignedEulerTail
 public import PseudoPrime.AnalyticNumberTheory.Gamma.SignedResolventWeight
 public import PseudoPrime.AnalyticNumberTheory.Gamma.SmallPrimeCosts
 public import PseudoPrime.AnalyticNumberTheory.Gamma.SquareConductorGap
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.RightHalfPlane
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.DyadicEM8
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.DyadicEM8Intervals
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ReflectedEulerSums
@@ -213,6 +214,7 @@ public import PseudoPrime.AnalyticNumberTheory.DirichletL.ShiftedContourResidueL
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.EvenLogWeightedUpper
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedLFunctionConj
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.ConductorPrimeFactors
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.RightHalfPlane
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.ContourRegularity
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.DigammaBallBound
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.EvenZeroLocalFactor

@@ -76,11 +76,11 @@ theorem decomp_logDeriv_bound {N : ℕ} [NeZero N] (hN1 : 1 < N) {χ : Dirichlet
       ‖logDeriv g z - logDeriv g 0‖ ≤ 192 * ‖z‖ * A / R ^ 2 := hv
       _ ≤ 192 * ‖z‖ * |A| / R ^ 2 := by
         apply (div_le_div_iff_of_pos_right hden).2
-        exact mul_le_mul_of_nonneg_left hA (by positivity)
+        exact mul_le_mul_of_nonneg_left hA (mul_nonneg (by norm_num only) (norm_nonneg _))
       _ ≤ 192 * (R / 4) * |A| / R ^ 2 := by
         apply (div_le_div_iff_of_pos_right hden).2
         exact
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hzNorm (by positivity))
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hzNorm (by norm_num only))
             (abs_nonneg A)
       _ = C := rfl
   change ‖iteratedDeriv n (logDeriv g) 0‖ ≤ n.factorial * C / (R / 4) ^ n
@@ -116,35 +116,28 @@ theorem factor_logDeriv_iter {R : ℝ} {u : ℂ} (hu : u ∈ Metric.ball (0 : �
       rw [Metric.mem_ball, dist_zero_right] at hz
       exact hz
     have hδR : δ ≤ R := by
-      dsimp [δ]
+      dsimp only [δ]
       calc
-        min R ‖u‖ / 2 ≤ R / 2 := div_le_div_of_nonneg_right (min_le_left R ‖u‖) (by norm_num)
+        min R ‖u‖ / 2 ≤ R / 2 := div_le_div_of_nonneg_right (min_le_left R ‖u‖) (by norm_num only)
         _ ≤ R := by linarith only [hRpos]
     have hzclosed : z ∈ Metric.closedBall (0 : ℂ) R := by
       rw [Metric.mem_closedBall, dist_zero_right]
       exact hzNorm.le.trans hδR
     have hδu : δ ≤ ‖u‖ / 2 := by
-      dsimp [δ]
-      exact div_le_div_of_nonneg_right (min_le_right R ‖u‖) (by norm_num)
+      dsimp only [δ]
+      exact div_le_div_of_nonneg_right (min_le_right R ‖u‖) (by norm_num only)
     have hzu : z ≠ u := by
       intro h
       rw [h] at hzNorm
       linarith only [hzNorm, hδu, norm_nonneg u]
-    have hcfne := Complex.canonicalFactor_ne_zero hu hzclosed hzu
-    rw [Complex.canonicalFactor_apply] at hcfne
-    have hNne := (div_ne_zero_iff.mp hcfne).1
     have hden : (R : ℂ) ^ 2 - (starRingEnd ℂ u) * z = -(starRingEnd ℂ u) * (z - v) := by
-      dsimp [v]
-      field_simp [hstar]
-      ring
-    have hzv : z ≠ v := by
-      intro h
-      apply hNne
-      rw [hden, h]
-      simp only [sub_self, mul_zero]
+      dsimp only [v]
+      rw [neg_mul, mul_sub, mul_div_cancel₀ _ hstar, neg_sub]
     have hfirst : -(starRingEnd ℂ u) / ((R : ℂ) ^ 2 - (starRingEnd ℂ u) * z) = (z - v)⁻¹ := by
-      rw [hden]
-      field_simp [hstar, hzv]
+      rw [hden, ← one_div]
+      exact
+        (congrArg (fun a ↦ a / (-starRingEnd ℂ u * (z - v))) (mul_one _).symm).trans
+          (mul_div_mul_left _ _ (neg_ne_zero.mpr hstar))
     rw [General.logDeriv_canonicalFactor hu hzclosed hzu, hfirst]
     simp only [one_div]
   have hEq :
@@ -391,11 +384,10 @@ theorem divisor_iter_formula {F : ℂ → ℂ} (hF : Differentiable ℂ F) (h0 :
   · have hdiv : MeromorphicOn.divisor F (Metric.ball (0 : ℂ) R) u ≠ 0 := by
       intro hz
       apply hc
-      dsimp [c]
+      dsimp only [c]
       rw [hz]
       simp only [Int.cast_zero, neg_zero]
-    have hu0 :=
-      PseudoPrime.AnalyticNumberTheory.General.ne_of_mem_divisor_of_value_ne_zero hF hdiv h0
+    have hu0 := General.ne_of_mem_divisor_of_value_ne_zero hF hdiv h0
     have huball := (MeromorphicOn.divisor F (Metric.ball (0 : ℂ) R)).supportWithinDomain hdiv
     rw [factor_logDeriv_iter huball hu0 n]
 
@@ -612,9 +604,8 @@ theorem reflected_zpow_le {R : ℝ} {u : ℂ} (n : ℕ) (hR : 0 < R) (hu : ‖u�
     ‖((0 : ℂ) - (R : ℂ) ^ 2 / starRingEnd ℂ u) ^ (-1 - (n : ℤ) : ℤ)‖ ≤ (1 / R) ^ (n + 1) := by
   by_cases hu0 : u = 0
   · subst u
-    rw [show (-1 - (n : ℤ)) = Int.negSucc n by omega]
-    simp only [map_zero, div_zero, sub_zero, zpow_negSucc]
-    rw [zero_pow (Nat.succ_ne_zero n), inv_zero, norm_zero]
+    rw [zpow_neg_succ_inv_pow]
+    simp only [map_zero, div_zero, sub_zero, inv_zero, zero_pow (Nat.succ_ne_zero n), norm_zero]
     exact pow_nonneg (le_of_lt (one_div_pos.mpr hR)) _
   · rw [zpow_neg_succ_inv_pow, norm_pow]
     have huPos : 0 < ‖u‖ := norm_pos_iff.mpr hu0
@@ -755,14 +746,14 @@ theorem reflection_boundary {F : ℂ → ℂ} (hF : Differentiable ℂ F) (h0 : 
         apply Finset.sum_congr rfl
         intro u hu
         exact_mod_cast hopenClosed u hu
-      _ ≤ _ := PseudoPrime.AnalyticNumberTheory.General.sum_divisor_le_finsum hF 1 s
+      _ ≤ _ := General.sum_divisor_le_finsum hF 1 s
   have hbound' : ∀ z ∈ Metric.sphere (0 : ℂ) (2 * 1), ‖F z‖ ≤ M := by
     intro z hz
     apply hbound z
     simpa only [mul_one] using hz
   have hJensen :=
-    PseudoPrime.AnalyticNumberTheory.General.finsum_divisor_closedBall_le_of_sphere_bound hF h0
-      (R := 1) (M := M) (by norm_num only) hM hbound'
+    General.finsum_divisor_closedBall_le_of_sphere_bound hF h0 (R := 1) (M := M) (by norm_num only)
+      hM hbound'
   calc
     ‖∑ᶠ u : ℂ, m u * f u‖ ≤ ∑ u ∈ s, (d u : ℝ) := hsumBound
     _ ≤ Real.log (M / ‖F 0‖) / Real.log 2 := hsumOpen.trans hJensen
@@ -890,7 +881,7 @@ theorem localRemainder_le {F : ℂ → ℂ} (hF : Differentiable ℂ F) {g : ℂ
         hc'.symm
       _ = _ := by ac_rfl
   have hscale : (n.factorial : ℝ) * ‖∑ᶠ u : ℂ, m u * ref u‖ ≤ (n.factorial : ℝ) * E n := by
-    exact mul_le_mul_of_nonneg_left (hreflect n) (by positivity)
+    exact mul_le_mul_of_nonneg_left (hreflect n) (Nat.cast_nonneg _)
   have hfac : ‖a‖ = (n.factorial : ℝ) := by
     dsimp only [a]
     rw [norm_mul, norm_pow, norm_neg, norm_one, one_pow, Complex.norm_natCast, one_mul]
@@ -1006,9 +997,7 @@ theorem reflectionSum_le {N : ℕ} [NeZero N] (hN1 : 1 < N) {χ : DirichletChara
             ((0 : ℂ) - (R : ℂ) ^ 2 / starRingEnd ℂ u) ^ (-1 - (n : ℤ) : ℤ)‖ ≤
       (1 / R) ^ (n + 1) *
         (Real.log
-            (max 1
-                (PseudoPrime.AnalyticNumberTheory.DirichletL.completedLFunctionBallBound N
-                  (2 * R)) /
+            (max 1 (DirichletL.completedLFunctionBallBound N (2 * R)) /
               ‖DirichletCharacter.completedLFunction χ 0‖) /
           Real.log 2) := by
   let F := DirichletCharacter.completedLFunction χ
@@ -1091,17 +1080,13 @@ theorem reflectionSum_le {N : ℕ} [NeZero N] (hN1 : 1 < N) {χ : DirichletChara
   have hsumDcast : ((∑ u ∈ s, d u : ℤ) : ℝ) = ∑ u ∈ s, (d u : ℝ) := by
     push_cast
     ring
-  have hJensen :=
-    PseudoPrime.AnalyticNumberTheory.DirichletL.finsum_divisor_ball_completed_le hN1 hprimitive hne
-      hinv hR
+  have hJensen := DirichletL.finsum_divisor_ball_completed_le hN1 hprimitive hne hinv hR
   rw [← hsumDcast, hsumD] at hsumBound
   calc
     ‖∑ᶠ u : ℂ, m u * f u‖ ≤ (↑(∑ᶠ u : ℂ, d u) : ℝ) * (1 / R) ^ (n + 1) := hsumBound
     _ ≤
         (Real.log
-              (max 1
-                  (PseudoPrime.AnalyticNumberTheory.DirichletL.completedLFunctionBallBound N
-                    (2 * R)) /
+              (max 1 (DirichletL.completedLFunctionBallBound N (2 * R)) /
                 ‖DirichletCharacter.completedLFunction χ 0‖) /
             Real.log 2) *
           (1 / R) ^ (n + 1) :=
@@ -1235,9 +1220,7 @@ theorem directZeroSum_jensen {N : ℕ} [NeZero N] (hN1 : 1 < N) {χ : DirichletC
           (n.factorial : ℝ) -
         (1 / R) ^ (n + 1) *
           (Real.log
-              (max 1
-                  (PseudoPrime.AnalyticNumberTheory.DirichletL.completedLFunctionBallBound N
-                    (2 * R)) /
+              (max 1 (DirichletL.completedLFunctionBallBound N (2 * R)) /
                 ‖DirichletCharacter.completedLFunction χ 0‖) /
             Real.log 2) ≤
       ‖∑ᶠ u : ℂ,
@@ -1251,9 +1234,7 @@ theorem directZeroSum_jensen {N : ℕ} [NeZero N] (hN1 : 1 < N) {χ : DirichletC
     directZeroSum_ge hN1 hprimitive hne hinv hR D hzf n hn lower
       ((1 / R) ^ (n + 1) *
         (Real.log
-            (max 1
-                (PseudoPrime.AnalyticNumberTheory.DirichletL.completedLFunctionBallBound N
-                  (2 * R)) /
+            (max 1 (DirichletL.completedLFunctionBallBound N (2 * R)) /
               ‖DirichletCharacter.completedLFunction χ 0‖) /
           Real.log 2))
       hlower
@@ -1301,9 +1282,7 @@ theorem decomp_boundary_bound {F g : ℂ → ℂ} (hF : Differentiable ℂ F) (h
     have h0closed : (0 : ℂ) ∈ Metric.closedBall 0 R := by
       rw [Metric.mem_closedBall, dist_self]
       exact hRpos.le
-    have hosc :=
-      PseudoPrime.AnalyticNumberTheory.General.canonical_factor_log_oscillation_le hF h0 hRpos D hzf
-        hbound h0closed
+    have hosc := General.canonical_factor_log_oscillation_le hF h0 hRpos D hzf hbound h0closed
     dsimp only [A]
     linarith only [hosc]
   have hden : 0 < R ^ 2 := pow_pos hRpos 2
@@ -1313,14 +1292,12 @@ theorem decomp_boundary_bound {F g : ℂ → ℂ} (hF : Differentiable ℂ F) (h
     intro z hz
     have hzNorm : ‖z‖ ≤ R / 4 := by simpa only [Metric.mem_closedBall, dist_zero_right] using hz
     have hzHalf : ‖z‖ ≤ R / 2 := by linarith only [hzNorm, hR]
-    have hv :=
-      PseudoPrime.AnalyticNumberTheory.General.norm_centered_logDeriv_canonical_factor_le hF h0 hR D
-        hzf hbound hzHalf
+    have hv := General.norm_centered_logDeriv_canonical_factor_le hF h0 hR D hzf hbound hzHalf
     calc
       ‖logDeriv g z - logDeriv g 0‖ ≤ 192 * ‖z‖ * A / R ^ 2 := hv
       _ ≤ 192 * (R / 4) * A / R ^ 2 := by
         apply (div_le_div_iff_of_pos_right hden).2
-        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hzNorm (by positivity)) hA
+        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hzNorm (by norm_num only)) hA
   exact iterDeriv_center_le n hn hrpos hloganalytic hC
 
 /--
@@ -1487,7 +1464,9 @@ theorem scaledRemainder_bound {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletC
           rw [hnorm]; ring
     have hpoly : ‖F ρ‖ ≤ 2 * (q : ℝ) * (‖c‖ + R) := by
       dsimp only [F]
-      exact hL.trans (mul_le_mul_of_nonneg_left hsum (by positivity))
+      exact
+        hL.trans
+          (mul_le_mul_of_nonneg_left hsum (mul_nonneg (by norm_num only) (Nat.cast_nonneg q)))
     have hMpos : 0 < max 1 (2 * (q : ℝ) * (‖c‖ + R)) :=
       lt_of_lt_of_le (by norm_num only) (le_max_left _ _)
     calc
@@ -1517,7 +1496,9 @@ theorem scaledRemainder_bound {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletC
           rw [hscale]; ring
     have hpoly : ‖F z‖ ≤ 2 * (q : ℝ) * (‖c‖ + 2 * R) := by
       dsimp only [F]
-      exact hL.trans (mul_le_mul_of_nonneg_left hsum (by positivity))
+      exact
+        hL.trans
+          (mul_le_mul_of_nonneg_left hsum (mul_nonneg (by norm_num only) (Nat.cast_nonneg q)))
     calc
       ‖F z‖ ≤ 2 * (q : ℝ) * (‖c‖ + 2 * R) := hpoly
       _ ≤ M₂ := le_max_right _ _
@@ -1771,23 +1752,21 @@ theorem exists_scaledBlock {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletChar
   have hFglobal : AnalyticOnNhd ℂ F Set.univ := fun w _ => hF.analyticAt w
   have h1nz : F 1 ≠ 0 := hzf 1 norm_one
   have hρraw : z ∈ (MeromorphicOn.divisor F (Metric.ball (0 : ℂ) |(1 : ℝ)|)).support := by
-    simpa only [F] using scaledZero_in_support χ hχ hc hzf (lt_of_le_of_lt hz (by norm_num)) hzero
-  have hρ : z ∈ (MeromorphicOn.divisor F (Metric.ball (0 : ℂ) |(1 : ℝ)|)).support := by exact hρraw
+    simpa only [F] using
+      scaledZero_in_support χ hχ hc hzf (lt_of_le_of_lt hz (by norm_num only)) hzero
   have hclose : ‖(0 : ℂ) - z‖ ≤ 3 * (1 / 80 : ℝ) := by
     calc
       ‖(0 : ℂ) - z‖ = ‖z‖ := by simp only [zero_sub, norm_neg]
       _ ≤ 3 * (1 / 80 : ℝ) := by nlinarith only [hz]
-      _ = 3 * (1 / 80 : ℝ) := by ring
-  have hRdisk : |80 * (1 / 80 : ℝ)| = 1 := by norm_num
-  have hRdisk' : |80 * (1 / 80 : ℝ)| = |(1 : ℝ)| := by norm_num
+  have hRdisk' : |80 * (1 / 80 : ℝ)| = |(1 : ℝ)| := by
+    rw [show (80 : ℝ) * (1 / 80) = 1 by norm_num only]
   have hρ' : MeromorphicOn.divisor F (Metric.ball (0 : ℂ) |80 * (1 / 80 : ℝ)|) z ≠ 0 := by
-    have hρ' : z ∈ (MeromorphicOn.divisor F (Metric.ball (0 : ℂ) |80 * (1 / 80 : ℝ)|)).support := by
-      rw [hRdisk']
-      exact hρ
-    simpa only [Function.mem_support] using hρ'
+    rw [hRdisk']
+    exact Function.mem_support.mp hρraw
   obtain ⟨s, hs, hρmem, hdomain, n, hnK, hnMass, hsumLower, gLocal, hg, hgn, hdecomp⟩ :=
     exists_powerBlockIter hFglobal 1 h1nz (by norm_num only : (0 : ℝ) < 1 / 80)
-      (by simpa only [F, zero_mul, zero_add] using hc) z hρ' hclose K (by omega)
+      (by simpa only [F, zero_mul, zero_add] using hc) z hρ' hclose K
+      (lt_of_lt_of_le (by decide : 0 < 2) hK)
   let d : ℂ → ℤ := MeromorphicOn.divisor F (Metric.ball (0 : ℂ) |80 * (1 / 80 : ℝ)|)
   let m : ℂ → ℂ := fun v => (d v : ℂ)
   have hpower : (∑ᶠ v, m v * (0 - v) ^ (-1 - (n : ℕ) : ℤ)) = ∑ᶠ v, m v * (0 - v)⁻¹ ^ (n + 1) := by
@@ -1824,8 +1803,7 @@ theorem exists_scaledBlock {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletChar
     simp only [d, m] at hcenter''
     rw [hRdisk'] at hcenter''
     exact hcenter''
-  have hnpos : 0 < n := by omega
-  have hc' : DirichletCharacter.LFunction χ c ≠ 0 := hc
+  have hnpos : 0 < n := Nat.le_of_succ_le_succ (hK.trans hnK)
   have hrem := scaledRemainder_bound hq χ hχ hR hRle hcRe D hzf n 0 hnpos gLocal hcenter'
   have hsumLower' := hsumLower
   rw [hRdisk'] at hsumLower'
@@ -1857,7 +1835,7 @@ theorem exists_scaledBlock {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletChar
           (Real.log (max 1 (2 * (q : ℝ) * (‖c‖ + 2 * R)) / ‖DirichletCharacter.LFunction χ c‖) /
             Real.log 2) ≤
       ‖iteratedDeriv n (logDeriv F) 0‖ := by
-    have hbase : 1 / (3 * (1 / 80 : ℝ)) = (80 / 3 : ℝ) := by norm_num
+    have hbase : 1 / (3 * (1 / 80 : ℝ)) = (80 / 3 : ℝ) := by norm_num only
     have hderiv'' := hderiv
     rw [hbase] at hderiv''
     simp only [Nat.add_zero] at hderiv''
@@ -1913,7 +1891,8 @@ theorem exists_scaledDerivPos {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletC
   let d : ℂ → ℤ := MeromorphicOn.divisor F (Metric.ball (0 : ℂ) |(1 : ℝ)|)
   have hρraw : z ∈ d.support := by
     dsimp only [d]
-    simpa only [F] using scaledZero_in_support χ hχ hc hzf (lt_of_le_of_lt hz (by norm_num)) hzero
+    simpa only [F] using
+      scaledZero_in_support χ hχ hc hzf (lt_of_le_of_lt hz (by norm_num only)) hzero
   have hρdiv : d z ≠ 0 := Function.mem_support.mp hρraw
   have hρmem : z ∈ s := (hs z).mpr hρdiv
   have hρnonneg : 0 ≤ d z := by
@@ -1927,7 +1906,7 @@ theorem exists_scaledDerivPos {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletC
     have hρmult : 0 < (d z).toNat := by exact_mod_cast hcast.symm ▸ hρpos
     have hsingle : (d z).toNat ≤ ∑ v ∈ s, (d v).toNat :=
       Finset.single_le_sum (fun v hv => Nat.zero_le ((d v).toNat)) hρmem
-    omega
+    exact hρmult.trans_le hsingle
   have hnormL : 0 < ‖DirichletCharacter.LFunction χ c‖ := norm_pos_iff.mpr hc
   have hL :=
     DirichletL.norm_lFunction_le_two_mul hq hχ (by linarith only [hcRe] : (1 / 2 : ℝ) ≤ c.re)
@@ -1957,9 +1936,7 @@ theorem exists_scaledDerivPos {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletC
     apply Finset.ext
     intro v
     exact (hs' v).trans (hs v).symm
-  have hn : Kpos ≤ n := by
-    dsimp only [Kblock] at hnK
-    omega
+  have hn : Kpos ≤ n := Nat.le_of_succ_le_succ ((le_max_right 2 (Kpos + 1)).trans hnK)
   have hmargin := hKpos n hn
   have hmassEq :
     (∑ v ∈ s', (MeromorphicOn.divisor F (Metric.ball (0 : ℂ) |(1 : ℝ)|) v).toNat) = m := by
@@ -2066,7 +2043,9 @@ theorem scaledFactor_deriv_le {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletC
           rw [hscaled]; ring
     have hpoly : ‖F ρ‖ ≤ 2 * (q : ℝ) * (‖c‖ + R) := by
       dsimp only [F]
-      exact hL.trans (mul_le_mul_of_nonneg_left hρnorm (by positivity))
+      exact
+        hL.trans
+          (mul_le_mul_of_nonneg_left hρnorm (mul_nonneg (by norm_num only) (Nat.cast_nonneg q)))
     calc
       ‖F ρ‖ ≤ max (1 : ℝ) (2 * (q : ℝ) * (‖c‖ + R)) := le_trans hpoly (le_max_right _ _)
       _ = Real.exp M := by
@@ -2149,8 +2128,7 @@ theorem exists_scaledFactor {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletCha
         ((differentiable_id.mul_const (R : ℂ)).add_const c)
   have h0 : DirichletCharacter.LFunction χ (0 * (R : ℂ) + c) ≠ 0 := by
     simpa only [zero_mul, zero_add] using hc
-  obtain ⟨g, D⟩ :=
-    PseudoPrime.AnalyticNumberTheory.General.exists_ecanonicalDecomp_of_entire hF h0 1
+  obtain ⟨g, D⟩ := General.exists_ecanonicalDecomp_of_entire hF h0 1
   have hzf : ∀ ρ : ℂ, ‖ρ‖ = 1 → DirichletCharacter.LFunction χ (ρ * (R : ℂ) + c) ≠ 0 := by
     intro ρ hρ
     have hscale : ‖ρ * (R : ℂ)‖ = R := by
@@ -2232,7 +2210,7 @@ density argument.
 -/
 theorem count_scaledData {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1)
     {σ T : ℝ} (hσlower : (29 / 30 : ℝ) ≤ σ) (hσupper : σ ≤ 1) (hT : 0 ≤ T)
-    (hcount : 0 < PseudoPrime.AnalyticNumberTheory.DirichletL.completedZeroCount χ hχ σ T) :
+    (hcount : 0 < DirichletL.completedZeroCount χ hχ σ T) :
     ∃ ρ : ℂ,
       σ ≤ ρ.re ∧
         ρ.re ≤ 1 ∧
@@ -2286,104 +2264,42 @@ theorem count_scaledData {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletCharac
     ⟨ρ, hρσ, hρone, hρlower, hρupper, hzero, c, hcre, hcim, hcL, R, hRlo, hRhi, z, hz, hLzero, g,
       hD, hzf, hcircle, hrem⟩
 
-/--
-Inputs: a nontrivial character, `29/30 ≤ σ ≤ 1`, and a positive completed-zero count up to the
-given height.
-Claim: at the corresponding explicit center, the ordinary L-value has a lower bound when
-`1 - σ` is below the zeta-neighborhood constant `ε`.
-Content: use that the zero has real part less than 1 to obtain `1 - σ > 0`, then apply the existing
-uniform center-value estimate.
-Role: provides a lower bound for the center value used in the canonical-factor remainder.
--/
+/-- For a selected zero with σ ≥ 29/30 and height bounded by T, the centre
+with real part 2-σ and the same height has norm at most T+4/3. The zero lies
+strictly left of one, so the explicit lower bound (1-σ)/(2-σ) is positive.
+These estimates control the scaled canonical remainder for that same zero. -/
 theorem count_center_lower {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) {σ T : ℝ}
-    (hσlower : (29 / 30 : ℝ) ≤ σ) (hσupper : σ ≤ 1) (hT : 0 ≤ T)
-    (hcount : 0 < PseudoPrime.AnalyticNumberTheory.DirichletL.completedZeroCount χ hχ σ T) :
-    ∃ ρ : ℂ,
-      σ ≤ ρ.re ∧
-        ρ.re ≤ 1 ∧
-        -T ≤ ρ.im ∧
-        ρ.im ≤ T ∧
-        DirichletCharacter.completedLFunction χ ρ = 0 ∧
-        ∃ c : ℂ,
-          c.re = 2 - σ ∧
-            c.im = ρ.im ∧
-            ‖c‖ ≤ T + 4 / 3 ∧
-            ∃ C ε : ℝ,
-              0 < C ∧
-                0 < ε ∧
-                ε ≤ 1 ∧
-                ∀ (_ : 0 < 1 - σ),
-                  1 - σ < ε → (1 - σ) / (2 * (q : ℝ) * C) ≤ ‖DirichletCharacter.LFunction χ c‖ := by
-  obtain
-    ⟨ρ, hρσ, hρone, hρlower, hρupper, hzero, c, Rlocal, hRlocaldef, hRlocal, hRlocalle, hcre, hcim,
-      hccompleted, _⟩ :=
-    count_explicitSupport χ hχ (le_trans (by norm_num only : (3 / 4 : ℝ) ≤ 29 / 30) hσlower) hσupper
-      hT hcount
-  have hρlt :=
-    PseudoPrime.AnalyticNumberTheory.DirichletL.completedLFunction_zero_re_lt_one hχ hzero
-  have hσlt : σ < 1 := lt_of_le_of_lt hρσ hρlt
-  have hcReNonneg : 0 ≤ c.re := by
-    rw [hcre]
-    linarith only [hσupper]
-  have hcReTight : c.re ≤ 31 / 30 := by
-    rw [hcre]
-    linarith only [hσlower]
-  have hcimAbs : |c.im| ≤ T := by
-    rw [hcim]
-    exact abs_le.mpr ⟨hρlower, hρupper⟩
-  have hcNorm : ‖c‖ ≤ T + 4 / 3 := by
-    have hnorm := Complex.norm_le_abs_re_add_abs_im c
-    rw [abs_of_nonneg hcReNonneg] at hnorm
-    calc
-      ‖c‖ ≤ c.re + |c.im| := hnorm
-      _ ≤ 31 / 30 + T := add_le_add hcReTight hcimAbs
-      _ ≤ T + 4 / 3 := by nlinarith only
-  obtain ⟨C, ε, hC, hε, hεle, hbound⟩ := exists_LFunctionLower (N := q) χ
-  have hcenter : c = 1 + (((1 - σ : ℝ) : ℂ)) + Complex.I * ρ.im := by
-    apply Complex.ext
-    · simp only [Complex.add_re, Complex.one_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-        Complex.I_im, Complex.ofReal_im, zero_mul, mul_zero, sub_self, add_zero]
-      rw [hcre]
-      ring
-    · simp only [Complex.add_im, Complex.one_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re,
-        Complex.I_im, Complex.ofReal_re, mul_zero, one_mul, add_zero, zero_add]
-      exact hcim
-  refine ⟨ρ, hρσ, hρone, hρlower, hρupper, hzero, c, hcre, hcim, hcNorm, C, ε, hC, hε, hεle, ?_⟩
-  intro hx hxε
-  have hvalue := hbound (1 - σ) ρ.im hx hxε
-  rw [← hcenter] at hvalue
-  exact hvalue
+    {ρ c : ℂ} (hσlower : (29 / 30 : ℝ) ≤ σ) (hρσ : σ ≤ ρ.re) (hρlower : -T ≤ ρ.im)
+    (hρupper : ρ.im ≤ T) (hzero : χ.completedLFunction ρ = 0) (hcre : c.re = 2 - σ)
+    (hcim : c.im = ρ.im) :
+    ‖c‖ ≤ T + 4 / 3 ∧ 0 < (1 - σ) / (2 - σ) ∧ (1 - σ) / (2 - σ) ≤ ‖χ.LFunction c‖ := by
+  have hσlt := hρσ.trans_lt (DirichletL.completedLFunction_zero_re_lt_one hχ hzero)
+  have hc : 1 < c.re := by linarith only [hcre, hσlt]
+  have hb := DirichletL.LFunction_norm_lower χ hc
+  rw [hcre, show 2 - σ - 1 = 1 - σ by ring] at hb
+  refine ⟨?_, div_pos (sub_pos.mpr hσlt) (by linarith only [hσlt]), hb⟩
+  refine (Complex.norm_le_abs_re_add_abs_im c).trans ?_
+  rw [abs_of_pos (zero_lt_one.trans hc), hcim]
+  linarith only [hcre, hσlower, abs_le.mpr (And.intro hρlower hρupper)]
 
-/--
-Inputs: a scaled ordinary-L canonical decomposition, a center-value lower bound, and a size bound
-for the translated disk.
-Claim: the factor derivative remainder is bounded using only the conductor, height, and lower
-bound parameter.
-Proof: apply the boundary estimate, use monotonicity of `log` on both terms, then factor out the
-positive derivative coefficient.
-Role: supplies the quantitative analytic error needed by a local Turán argument.
--/
-theorem scaledFactor_lower_le {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletCharacter ℂ q)
-    (hχ : χ ≠ 1) {c : ℂ} {R : ℝ} (hR : 0 < R) {g : ℂ → ℂ}
-    (D :
-      Complex.ECanonicalDecomp (fun z : ℂ => DirichletCharacter.LFunction χ (z * (R : ℂ) + c)) g 1)
-    (hzf : ∀ ρ : ℂ, ‖ρ‖ = 1 → DirichletCharacter.LFunction χ (ρ * (R : ℂ) + c) ≠ 0)
-    (hcircle : ∀ ρ : ℂ, ‖ρ‖ = 1 → (1 / 2 : ℝ) ≤ (ρ * (R : ℂ) + c).re)
-    (hc : DirichletCharacter.LFunction χ c ≠ 0) {x T C : ℝ} (hx : 0 < x) (hT : 0 ≤ T) (hC : 0 < C)
-    (hsize : ‖c‖ + R ≤ T + 2) (hlower : x / (2 * (q : ℝ) * C) ≤ ‖DirichletCharacter.LFunction χ c‖)
-    (n : ℕ) (hn : 0 < n) :
-    ‖iteratedDeriv n (logDeriv g) 0‖ ≤
-      n.factorial *
-          (192 * (1 / 4) *
-              (Real.log (2 * (q : ℝ) * (T + 2)) - Real.log (x / (2 * (q : ℝ) * C)) + 1) /
-            1 ^ 2) /
+/-- Given a scaled derivative estimate using the actual centre norm, replace
+the centre value by any positive lower bound b and the disk size by T+2.
+Monotonicity of log and the nonnegative derivative factor give the uniform
+bound without constructing a second canonical decomposition. -/
+theorem scaledFactor_lower_le {q : ℕ} (hq : 1 < q) {c : ℂ} {R T b V E : ℝ} (hT : 0 ≤ T) (hb : 0 < b)
+    (hsize : ‖c‖ + R ≤ T + 2) (hlower : b ≤ V) (n : ℕ)
+    (hbase :
+      E ≤
+        (n.factorial : ℝ) *
+            (192 * (1 / 4) * (Real.log (max 1 (2 * (q : ℝ) * (‖c‖ + R))) - Real.log V + 1) /
+              1 ^ 2) /
+          (1 / 4) ^ n) :
+    E ≤
+      (n.factorial : ℝ) *
+          (192 * (1 / 4) * (Real.log (2 * (q : ℝ) * (T + 2)) - Real.log b + 1) / 1 ^ 2) /
         (1 / 4) ^ n := by
-  let A : ℝ :=
-    Real.log (max (1 : ℝ) (2 * (q : ℝ) * (‖c‖ + R))) - Real.log ‖DirichletCharacter.LFunction χ c‖ +
-      1
-  let B : ℝ := Real.log (2 * (q : ℝ) * (T + 2)) - Real.log (x / (2 * (q : ℝ) * C)) + 1
   have hqpos : 0 < (q : ℝ) := by exact_mod_cast (lt_trans (by norm_num only : 0 < 1) hq)
-  have hqone : 1 ≤ (q : ℝ) := by exact_mod_cast (show 1 ≤ q by omega)
+  have hqone : 1 ≤ (q : ℝ) := by exact_mod_cast hq.le
   have hTtwo : 2 ≤ T + 2 := by linarith only [hT]
   have hprod : 2 ≤ (q : ℝ) * (T + 2) := by
     calc
@@ -2392,55 +2308,33 @@ theorem scaledFactor_lower_le {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletC
   have hupper : max (1 : ℝ) (2 * (q : ℝ) * (‖c‖ + R)) ≤ 2 * (q : ℝ) * (T + 2) := by
     apply max_le
     · nlinarith only [hprod]
-    · exact mul_le_mul_of_nonneg_left hsize (by positivity)
+    · exact mul_le_mul_of_nonneg_left hsize (mul_nonneg (by norm_num only) (Nat.cast_nonneg q))
   have hlogupper :
     Real.log (max (1 : ℝ) (2 * (q : ℝ) * (‖c‖ + R))) ≤ Real.log (2 * (q : ℝ) * (T + 2)) := by
     apply Real.log_le_log
     · exact lt_of_lt_of_le (by norm_num only : (0 : ℝ) < 1) (le_max_left _ _)
     · exact hupper
-  have hlowerpos : 0 < x / (2 * (q : ℝ) * C) := by
-    apply div_pos hx
-    positivity
-  have hloglower :
-    Real.log (x / (2 * (q : ℝ) * C)) ≤ Real.log ‖DirichletCharacter.LFunction χ c‖ := by
-    apply Real.log_le_log hlowerpos hlower
-  have hAB : A ≤ B := by
-    dsimp only [A, B]
-    linarith only [hlogupper, hloglower]
-  let K : ℝ := n.factorial * (192 * (1 / 4) / 1 ^ 2) / (1 / 4) ^ n
-  have hK : 0 ≤ K := by
-    dsimp only [K]
-    positivity
-  have hbase := scaledFactor_deriv_le hq χ hχ hR D hzf hcircle hc n hn
-  have hbase' : ‖iteratedDeriv n (logDeriv g) 0‖ ≤ K * A := by
-    calc
-      ‖iteratedDeriv n (logDeriv g) 0‖ ≤ n.factorial * (192 * (1 / 4) * A / 1 ^ 2) / (1 / 4) ^ n :=
-        by simpa only [A] using hbase
-      _ = K * A := by
-        dsimp only [K]; ring
-  calc
-    ‖iteratedDeriv n (logDeriv g) 0‖ ≤ K * A := hbase'
-    _ ≤ K * B := mul_le_mul_of_nonneg_left hAB hK
-    _ =
-        n.factorial *
-            (192 * (1 / 4) *
-                (Real.log (2 * (q : ℝ) * (T + 2)) - Real.log (x / (2 * (q : ℝ) * C)) + 1) /
-              1 ^ 2) /
-          (1 / 4) ^ n :=
-      by
-      dsimp only [K, B]; ring
+  have hlog := add_le_add_left (sub_le_sub hlogupper (Real.log_le_log hb hlower)) 1
+  refine
+    hbase.trans
+      (div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left
+          (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hlog (by norm_num only))
+            (by norm_num only))
+          (Nat.cast_nonneg _))
+        (pow_nonneg (by norm_num only) _))
 
 /--
 Inputs: a positive completed-zero count with `29/30 ≤ σ ≤ 1` and conductor `q > 1`.
 Claim: the selected zero has a scaled ordinary-L canonical decomposition whose remainder is
-explicitly bounded whenever `1-σ` lies in the zeta neighborhood.
+bounded using the explicit lower bound (1-σ)/(2-σ) throughout this interval.
 Content: combine zero transfer, the polynomial right-half-plane bound, and the height-uniform
 center-value estimate.
 Role: provides the local analytic input for the unconditional log-free density argument.
 -/
 theorem count_scaledFactor {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1)
     {σ T : ℝ} (hσlower : (29 / 30 : ℝ) ≤ σ) (hσupper : σ ≤ 1) (hT : 0 ≤ T)
-    (hcount : 0 < PseudoPrime.AnalyticNumberTheory.DirichletL.completedZeroCount χ hχ σ T) :
+    (hcount : 0 < DirichletL.completedZeroCount χ hχ σ T) :
     ∃ ρ : ℂ,
       σ ≤ ρ.re ∧
         ρ.re ≤ 1 ∧
@@ -2462,53 +2356,31 @@ theorem count_scaledFactor {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletChar
                           (fun w : ℂ => DirichletCharacter.LFunction χ (w * (R : ℂ) + c)) g 1 ∧
                         (∀ w : ℂ, ‖w‖ = 1 → DirichletCharacter.LFunction χ (w * (R : ℂ) + c) ≠ 0) ∧
                         (∀ w : ℂ, ‖w‖ = 1 → (1 / 2 : ℝ) ≤ (w * (R : ℂ) + c).re) ∧
-                        ∃ C ε : ℝ,
-                          0 < C ∧
-                            0 < ε ∧
-                            ε ≤ 1 ∧
-                            ∀ (_ : 0 < 1 - σ),
-                              1 - σ < ε →
-                                ∀ n : ℕ,
-                                  0 < n →
-                                    ‖iteratedDeriv n (logDeriv g) 0‖ ≤
-                                      n.factorial *
-                                          (192 * (1 / 4) *
-                                              (Real.log (2 * (q : ℝ) * (T + 2)) -
-                                                  Real.log ((1 - σ) / (2 * (q : ℝ) * C)) +
-                                                1) /
-                                            1 ^ 2) /
-                                        (1 / 4) ^ n := by
+                        ∀ n : ℕ,
+                          0 < n →
+                            ‖iteratedDeriv n (logDeriv g) 0‖ ≤
+                              n.factorial *
+                                  (192 * (1 / 4) *
+                                      (Real.log (2 * (q : ℝ) * (T + 2)) -
+                                          Real.log ((1 - σ) / (2 - σ)) +
+                                        1) /
+                                    1 ^ 2) /
+                                (1 / 4) ^ n := by
   obtain
-    ⟨ρ, hρσ, hρone, hρlower, hρupper, hzero, c, hcre, hcim, hcNorm, C, ε, hC, hε, hεle,
-      hcenterLower⟩ :=
-    count_center_lower χ hχ hσlower hσupper hT hcount
-  have hcRe : 1 ≤ c.re := by
-    rw [hcre]
-    linarith only [hσupper]
-  have hcReOne : 1 ≤ c.re := by
-    rw [hcre]
-    linarith only [hσupper]
-  have hcCompleted : DirichletCharacter.completedLFunction χ c ≠ 0 :=
-    PseudoPrime.AnalyticNumberTheory.DirichletL.completed_ne_zero_of_one_le_re hχ hcReOne
-  have hcL : DirichletCharacter.LFunction χ c ≠ 0 := by
-    intro hcLzero
-    have hcRePos : 0 < c.re := lt_of_lt_of_le (by norm_num only) hcRe
-    exact hcCompleted ((DirichletL.completed_zero_iff_L_of_re_pos χ hcRePos).2 hcLzero)
-  obtain ⟨R, hRlo, hRhi, g, hD, hzf, hcircle, hrem⟩ := exists_scaledFactor hq χ hχ c hcL hcRe
-  obtain ⟨z, hz, hLzero⟩ :=
-    completed_to_scaled χ hσlower hσupper hρσ hρone hcre hcim
-      (lt_trans (by norm_num only : (1 / 15 : ℝ) < 1 / 8) hRlo) hzero
-  have hRpos : 0 < R := lt_trans (by norm_num only : (0 : ℝ) < 1 / 8) hRlo
+    ⟨ρ, hρσ, hρone, hρlower, hρupper, hzero, c, hcre, hcim, hcL, R, hRlo, hRhi, z, hz, hLzero, g,
+      hD, hzf, hcircle, hrem⟩ :=
+    count_scaledData hq χ hχ hσlower hσupper hT hcount
+  obtain ⟨hcNorm, hb, hcenterLower⟩ :=
+    count_center_lower χ hχ hσlower hρσ hρlower hρupper hzero hcre hcim
   have hsize : ‖c‖ + R ≤ T + 2 := by
     calc
       ‖c‖ + R ≤ T + 4 / 3 + R := add_le_add_left hcNorm R
       _ ≤ T + 2 := by linarith only [hRhi]
   refine
     ⟨ρ, hρσ, hρone, hρlower, hρupper, hzero, c, hcre, hcim, hcL, R, hRlo, hRhi, z, hz, hLzero, g,
-      hD, hzf, hcircle, C, ε, hC, hε, hεle, ?_⟩
-  intro hx hxε n hn
-  exact
-    scaledFactor_lower_le hq χ hχ hRpos hD hzf hcircle hcL hx hT hC hsize (hcenterLower hx hxε) n hn
+      hD, hzf, hcircle, ?_⟩
+  intro n hn
+  exact scaledFactor_lower_le hq hT hb hsize hcenterLower n (hrem n hn)
 
 /--
 Inputs: a differentiable complex-valued function and an affine map with slope `R`.
@@ -2646,8 +2518,7 @@ Role: connects completed zero counts to the large-value family estimate for loga
 -/
 theorem count_scaledTuran {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1)
     {σ T : ℝ} (hσlower : (29 / 30 : ℝ) ≤ σ) (hσupper : σ ≤ 1) (hT : 0 ≤ T)
-    (hcount : 0 < PseudoPrime.AnalyticNumberTheory.DirichletL.completedZeroCount χ hχ σ T) (M : ℕ)
-    (hM : 0 < M) :
+    (hcount : 0 < DirichletL.completedZeroCount χ hχ σ T) (M : ℕ) (hM : 0 < M) :
     ∃ (ρ c : ℂ) (R : ℝ) (z : ℂ) (s : Finset ℂ) (l : ℕ) (gLocal : ℂ → ℂ),
       σ ≤ ρ.re ∧
         ρ.re ≤ 1 ∧
@@ -2711,8 +2582,7 @@ theorem count_scaledTuran {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletChara
   have hRpos : 0 < R := lt_trans (by norm_num only : (0 : ℝ) < 1 / 8) hRlo
   obtain ⟨s, l, hl, gLocal, hs, hspos, hdomain, hg, hgn, hbound⟩ :=
     exists_scaledTuran hq χ hχ hRpos (le_of_lt hRhi) hcRe hcL hD hzf hz hLzero M hM
-  have hρlt :=
-    PseudoPrime.AnalyticNumberTheory.DirichletL.completedLFunction_zero_re_lt_one hχ hzero
+  have hρlt := DirichletL.completedLFunction_zero_re_lt_one hχ hzero
   have hσlt : σ < 1 := lt_of_le_of_lt hρσ hρlt
   have hcReGt : 1 < c.re := by
     rw [hcre]
@@ -2854,8 +2724,7 @@ theorem occurrence_turanBound {Q : ℕ} {σ : ℝ} {n : ℕ} (hσlower : (29 / 3
     @count_scaledTuran (q.val + 1) ⟨Nat.ne_of_gt (lt_trans Nat.zero_lt_one hmod)⟩ hmod χ hχ σ
       (n : ℝ) hσlower hσupper (by exact_mod_cast Nat.zero_le n) hcount M hM
   rcases hrest with ⟨hl, hspos, _, _, _, _, hbound, hscale⟩
-  have hρlt :=
-    PseudoPrime.AnalyticNumberTheory.DirichletL.completedLFunction_zero_re_lt_one hχ hzero
+  have hρlt := DirichletL.completedLFunction_zero_re_lt_one hχ hzero
   have hσlt : σ < 1 := lt_of_le_of_lt hρσ hρlt
   have hcReGt : 1 < c.re := by
     rw [hcre]
@@ -3044,7 +2913,7 @@ theorem singleTuran_negative (n : ℕ) {D A B : ℝ} (hD : 1 ≤ D) (hA : 1 ≤ 
   have hprod : 1 ≤ A * (4 : ℝ) ^ n := by
     simpa only [one_mul] using mul_le_mul hA hpow (by norm_num only) hApos
   have hinner : D⁻¹ - 48 * A * (4 : ℝ) ^ n - B ≤ -47 := by nlinarith only [hinv, hprod, hB]
-  have hfact : 0 < (n.factorial : ℝ) := by positivity
+  have hfact : 0 < (n.factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos _)
   nlinarith only [hinner, hfact]
 
 /--
@@ -3080,7 +2949,7 @@ theorem scaledTuran_negative {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletCh
       _ ≤ 2 * (q : ℝ) * (‖c‖ + R) := by
         apply mul_le_mul_of_nonneg_left
         · linarith only [hR]
-        · positivity
+        · exact mul_nonneg (by norm_num only) (Nat.cast_nonneg q)
       _ ≤ max 1 (2 * (q : ℝ) * (‖c‖ + R)) := le_max_right _ _
   have hlog1 :
     Real.log ‖DirichletCharacter.LFunction χ c‖ ≤ Real.log (max 1 (2 * (q : ℝ) * (‖c‖ + R))) :=
@@ -3096,7 +2965,7 @@ theorem scaledTuran_negative {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletCh
       _ ≤ 2 * (q : ℝ) * (‖c‖ + 2 * R) := by
         apply mul_le_mul_of_nonneg_left
         · linarith only [hR]
-        · positivity
+        · exact mul_nonneg (by norm_num only) (Nat.cast_nonneg q)
       _ ≤ max 1 (2 * (q : ℝ) * (‖c‖ + 2 * R)) := le_max_right _ _
   have hratio : 1 ≤ max 1 (2 * (q : ℝ) * (‖c‖ + 2 * R)) / ‖DirichletCharacter.LFunction χ c‖ := by
     rw [le_div_iff₀ hnormL]
@@ -3162,15 +3031,17 @@ theorem scaledBall_mass_le {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletChar
           rw [hscaled]; ring
     have hpoly : ‖F z‖ ≤ 2 * (q : ℝ) * (‖c‖ + 2 * R) := by
       dsimp only [F]
-      exact hL.trans (mul_le_mul_of_nonneg_left hnorm (by positivity))
+      exact
+        hL.trans
+          (mul_le_mul_of_nonneg_left hnorm (mul_nonneg (by norm_num only) (Nat.cast_nonneg q)))
     exact hpoly.trans (le_max_right _ _)
   have hbound' : ∀ z ∈ Metric.sphere (0 : ℂ) (2 * 1), ‖F z‖ ≤ U := by
     intro z hz
     apply hbound z
     simpa only [mul_one] using hz
   have hJensen :=
-    PseudoPrime.AnalyticNumberTheory.General.finsum_divisor_closedBall_le_of_sphere_bound hF h0
-      (R := 1) (M := U) (by norm_num only) hU hbound'
+    General.finsum_divisor_closedBall_le_of_sphere_bound hF h0 (R := 1) (M := U) (by norm_num only)
+      hU hbound'
   have hanalyticClosed : AnalyticOnNhd ℂ F (Metric.closedBall (0 : ℂ) 1) := fun z _ =>
     hF.analyticAt z
   have hanalyticOpen : AnalyticOnNhd ℂ F (Metric.ball (0 : ℂ) 1) := fun z _ => hF.analyticAt z
@@ -3201,7 +3072,7 @@ theorem scaledBall_mass_le {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletChar
       MeromorphicOn.AnalyticOnNhd.divisor_apply hanalyticClosed huClosed]
   have hcast : ((∑ᶠ u : ℂ, dOpen u : ℤ) : ℝ) = ∑ᶠ u : ℂ, (dOpen u : ℝ) :=
     (Int.castRingHom ℝ).toAddMonoidHom.map_finsum hfinite
-  have hclosed := PseudoPrime.AnalyticNumberTheory.General.sum_divisor_le_finsum hF 1 S
+  have hclosed := General.sum_divisor_le_finsum hF 1 S
   have hlogpos : 0 < ‖DirichletCharacter.LFunction χ c‖ := norm_pos_iff.mpr hc
   calc
     ((∑ᶠ u : ℂ, dOpen u : ℤ) : ℝ) = ∑ᶠ u : ℂ, (dOpen u : ℝ) := hcast
@@ -3340,7 +3211,7 @@ theorem exists_turanNegative {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletCh
       _ ≤ 2 * (q : ℝ) * (‖c‖ + R) := by
         apply mul_le_mul_of_nonneg_left
         · linarith only [hR]
-        · positivity
+        · exact mul_nonneg (by norm_num only) (Nat.cast_nonneg q)
       _ ≤ max 1 (2 * (q : ℝ) * (‖c‖ + R)) := le_max_right _ _
   have hA :
     1 ≤
@@ -3355,7 +3226,10 @@ theorem exists_turanNegative {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletCh
     rw [← hterm]
     exact
       Finset.single_le_sum
-        (fun k hk => show 0 ≤ (Nat.choose (k + M) k : ℝ) * (2 : ℝ) ^ k by positivity) hzeroMem
+        (fun k hk =>
+          show 0 ≤ (Nat.choose (k + M) k : ℝ) * (2 : ℝ) ^ k from
+            mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num only) _))
+        hzeroMem
   have hratio :
     ‖∑ v ∈ s, ((d v : ℤ) : ℂ)‖ / (∑ k ∈ Finset.range s.card, (Nat.choose (k + M) k : ℝ) * 2 ^ k) ≤
       Real.log (max 1 (2 * (q : ℝ) * (‖c‖ + 2 * R)) / ‖DirichletCharacter.LFunction χ c‖) /
@@ -3382,7 +3256,7 @@ theorem exists_turanNegative {q : ℕ} [NeZero q] (hq : 1 < q) (χ : DirichletCh
           Real.log 2 ≤
       -48 := by
     nlinarith only [hratio, hprod]
-  have hfact : (0 : ℝ) < ((M + l).factorial : ℝ) := by positivity
+  have hfact : (0 : ℝ) < ((M + l).factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos _)
   refine ⟨s, l, hl, ?_⟩
   nlinarith only [hinner, hfact]
 
