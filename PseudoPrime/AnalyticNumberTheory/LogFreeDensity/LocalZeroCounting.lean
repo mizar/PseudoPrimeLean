@@ -1454,13 +1454,11 @@ theorem rectMass_genus_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCha
     simpa only [s, Complex.add_re, Complex.ofReal_re, Complex.one_re, Complex.mul_re, Complex.I_re,
       Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero] using
       (lt_add_of_pos_right (1 : ℝ) hη)
-  have hseries : Summable cterm := by
-    simpa only [cterm, D, F, s] using
-      (DirichletL.summable_completed_genus_terms_right hq hp hχ hinv hs)
-  have hrseries : Summable rterm := by
-    apply Summable.of_norm_bounded hseries.norm
-    intro ρ
-    exact Complex.abs_re_le_norm (cterm ρ)
+  have hseries : HasSum rterm (logDeriv F s - logDeriv F 0).re :=
+    Complex.hasSum_re
+      (DirichletL.hasSum_completed_genus hq hp hχ hinv
+        (DirichletL.completed_ne_zero_of_one_le_re hχ hs.le))
+  have hrseries := hseries.summable
   have hF : AnalyticOnNhd ℂ F Set.univ := by
     have hdiff := DirichletCharacter.differentiable_completedLFunction hχ
     intro u hu
@@ -1488,8 +1486,7 @@ theorem rectMass_genus_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCha
         · exact Complex.normSq_nonneg _
       · rw [one_div, Complex.inv_re]
         exact div_nonneg hrepos.le (Complex.normSq_nonneg _)
-  have hglobal : (logDeriv F s - logDeriv F 0).re = ∑' ρ, rterm ρ := by
-    rw [DirichletL.completedLogDeriv_genus_eq_right hq hp hχ hinv hs, Complex.re_tsum hseries]
+  have hglobal := hseries.tsum_eq.symm
   let S := DirichletL.completedZerosInRectangle χ hχ z w
   have hpoint (ρ : ℂ) (hρ : ρ ∈ S) : (analyticOrderNatAt F ρ : ℝ) ≤ 2 * η * rterm ρ := by
     have hmem := DirichletL.mem_completedZerosInRectangle_iff.mp hρ

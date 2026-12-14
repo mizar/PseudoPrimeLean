@@ -13,64 +13,13 @@ public import PseudoPrime.AnalyticNumberTheory.Gamma.EulerLogSeries
 /-!
 # Completed Hadamard expansion on the zero-free half-plane
 
-The zero mass controls the genus-one series away from the critical line.
-Subtracting two expansions separates ordinary logarithmic derivatives into zero and gamma terms.
+The admissible growth bound gives the convergent resolvent series.
+Subtracting the completion factors separates the zero and gamma terms.
 -/
 
 @[expose] public section
 
 namespace PseudoPrime.LLS.Extensions.GeneralLFunction
-
-/-- For admissible RH data and Re s > 1/2, the completed genus-one series is absolutely summable.
-The explicit inverse-square majorant reduces convergence to the completed zero mass. -/
-theorem summable_genus_terms_of_admissible (f : GeneralLFunction) (hf : f.IsAdmissible)
-    (hRH : f.RiemannHypothesis) {s : ℂ} (hs : 1 / 2 < s.re) :
-    Summable (fun ρ : ℂ ↦ (analyticOrderNatAt f.completed ρ : ℂ) * (1 / (s - ρ) + 1 / ρ)) := by
-  have hsub :
-    Summable
-      (fun ρ : f.Zero ↦
-        (analyticOrderNatAt f.completed (ρ : ℂ) : ℂ) * (1 / (s - (ρ : ℂ)) + 1 / (ρ : ℂ))) := by
-    apply
-      Summable.of_norm_bounded
-        ((summable_zeroMassTerm_of_admissible f hf hRH).mul_left (‖s‖ * (1 + ‖s‖ / (s.re - 1 / 2))))
-    intro ρ
-    rw [norm_mul, norm_natCast]
-    have h :=
-      mul_le_mul_of_nonneg_left
-        (AnalyticNumberTheory.General.norm_genusTerm_le_inverseSquare (hRH ρ) hs)
-        (Nat.cast_nonneg (analyticOrderNatAt f.completed (ρ : ℂ)) : (0 : ℝ) ≤ _)
-    exact
-      h.trans_eq
-        (by
-          unfold zeroMassTerm; ring)
-  apply
-    (Subtype.val_injective.summable_iff (f := fun ρ : ℂ ↦
-          (analyticOrderNatAt f.completed ρ : ℂ) * (1 / (s - ρ) + 1 / ρ)) ?_).mp
-      hsub
-  intro ρ hρ
-  have hn : f.completed ρ ≠ 0 := fun hz ↦ hρ ⟨⟨ρ, hz⟩, rfl⟩
-  have ho : analyticOrderNatAt f.completed ρ = 0 := by
-    rw [analyticOrderNatAt, analyticOrderAt_eq_zero.mpr (Or.inr hn), ENat.toNat_zero]
-  change (analyticOrderNatAt f.completed ρ : ℂ) * _ = 0
-  rw [ho, Nat.cast_zero, zero_mul]
-
-/-- For admissible RH data, the centered completed logarithmic derivative has its genus-one
-Hadamard expansion throughout Re s > 1/2. Growth and mass convergence supply all hypotheses. -/
-theorem centered_logDeriv_completed_eq_genusSum (f : GeneralLFunction) (hf : f.IsAdmissible)
-    (hRH : f.RiemannHypothesis) {s : ℂ} (hs : 1 / 2 < s.re) :
-    logDeriv f.completed s - logDeriv f.completed 0 =
-      ∑' ρ : ℂ, (analyticOrderNatAt f.completed ρ : ℂ) * (1 / (s - ρ) + 1 / ρ) := by
-  have hF : Differentiable ℂ f.completed := hf.2.2.2.2.2.2.2.1
-  have h0 : f.completed 0 ≠ 0 :=
-    completed_ne_zero_of_re_ne_half hRH (by norm_num only [Complex.zero_re])
-  have hne : f.completed s ≠ 0 := completed_ne_zero_of_re_ne_half hRH hs.ne'
-  obtain ⟨C, hC, hg⟩ :=
-    AnalyticNumberTheory.General.exists_exp_bound_of_orderAtMostOne hF.continuous
-      hf.2.2.2.2.2.2.2.2.1 (show (1 : ℝ) < 3 / 2 by norm_num only)
-  exact
-    AnalyticNumberTheory.General.centered_logDeriv_eq_genusSum hF h0 hC
-      (show (0 : ℝ) ≤ 3 / 2 by norm_num only) (show (3 / 2 : ℝ) < 2 by norm_num only) hg hne
-      (summable_genus_terms_of_admissible f hf hRH hs)
 
 /-- For admissible RH data and two points to the right of the critical line, the difference
 of completed logarithmic derivatives is the convergent difference of zero resolvents.
@@ -79,16 +28,17 @@ theorem logDeriv_completed_sub_eq_zeroSeries (f : GeneralLFunction) (hf : f.IsAd
     (hRH : f.RiemannHypothesis) {s t : ℂ} (hs : 1 / 2 < s.re) (ht : 1 / 2 < t.re) :
     logDeriv f.completed s - logDeriv f.completed t =
       ∑' ρ : ℂ, (analyticOrderNatAt f.completed ρ : ℂ) * (1 / (s - ρ) - 1 / (t - ρ)) := by
-  have he :
-    logDeriv f.completed s - logDeriv f.completed t =
-      (logDeriv f.completed s - logDeriv f.completed 0) -
-        (logDeriv f.completed t - logDeriv f.completed 0) := by
-    ring
-  rw [he, centered_logDeriv_completed_eq_genusSum f hf hRH hs,
-    centered_logDeriv_completed_eq_genusSum f hf hRH ht, ←
-    (summable_genus_terms_of_admissible f hf hRH hs).tsum_sub
-      (summable_genus_terms_of_admissible f hf hRH ht)]
-  exact tsum_congr (fun ρ ↦ by ring)
+  have hF : Differentiable ℂ f.completed := hf.2.2.2.2.2.2.2.1
+  have h0 : f.completed 0 ≠ 0 :=
+    completed_ne_zero_of_re_ne_half hRH (by norm_num only [Complex.zero_re])
+  obtain ⟨C, hC, hg⟩ :=
+    AnalyticNumberTheory.General.exists_exp_bound_of_orderAtMostOne hF.continuous
+      hf.2.2.2.2.2.2.2.2.1 (show (1 : ℝ) < 3 / 2 by norm_num only)
+  exact
+    (AnalyticNumberTheory.General.hasSum_resolventDifference hF h0 hC
+        (show (0 : ℝ) ≤ 3 / 2 by norm_num only) (show (3 / 2 : ℝ) < 2 by norm_num only) hg
+        (completed_ne_zero_of_re_ne_half hRH hs.ne')
+        (completed_ne_zero_of_re_ne_half hRH ht.ne')).tsum_eq.symm
 
 /-- For admissible RH data and two points to the right of the critical line, the ordinary
 logarithmic derivative difference is the zero-resolvent sum minus the completion-factor difference.

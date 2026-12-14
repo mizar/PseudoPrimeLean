@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.General.EntireCanonicalFactors
+public import PseudoPrime.AnalyticNumberTheory.General.GenusConvergence
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -282,16 +283,16 @@ theorem tendsto_truncatedGenusSum {F : ℂ → ℂ} (hF : Differentiable ℂ F) 
   have ht := tendsto_tsum_of_dominated_convergence hsum.norm hab hb
   simpa only [← he] using ht
 
-/-- For entire F nonzero at zero and s, subquadratic exponential growth and
-absolute genus convergence imply the centered Hadamard logarithmic derivative identity.
-Choose zero-free radii, pass the finite sums to the full series, and let both
-canonical decomposition errors vanish. -/
-theorem centered_logDeriv_eq_genusSum {F : ℂ → ℂ} (hF : Differentiable ℂ F) (h0 : F 0 ≠ 0) {C r : ℝ}
+/-- For an entire function nonzero at zero and s, a subquadratic exponential
+growth bound gives absolute convergence and the centered logarithmic derivative.
+Use the regularized zero mass to pass from finite sums to the genus-one series
+along zero-free radii, where the canonical decomposition errors vanish. -/
+theorem hasSum_centered_genus {F : ℂ → ℂ} (hF : Differentiable ℂ F) (h0 : F 0 ≠ 0) {C r : ℝ}
     (hC : 0 < C) (hr0 : 0 ≤ r) (hr2 : r < 2) (hg : ∀ z : ℂ, ‖F z‖ ≤ Real.exp (C * (‖z‖ + 1) ^ r))
-    {s : ℂ} (hs : F s ≠ 0)
-    (hsum : Summable (fun ρ : ℂ ↦ (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) + 1 / ρ))) :
-    logDeriv F s - logDeriv F 0 =
-      ∑' ρ : ℂ, (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) + 1 / ρ) := by
+    {s : ℂ} (hs : F s ≠ 0) :
+    HasSum (fun ρ : ℂ ↦ (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) + 1 / ρ))
+      (logDeriv F s - logDeriv F 0) := by
+  have hsum := summable_genusTerms_of_entireGrowth hF h0 hC hr0 hr2 hg s
   choose R hlo hhi hfree using fun n : ℕ ↦ exists_zeroFree_sphere_radius_of_entire hF h0 (n + 2)
   have hR : Filter.Tendsto R Filter.atTop Filter.atTop := by
     apply Filter.tendsto_atTop_mono (fun n ↦ (hlo n).le)
@@ -316,6 +317,22 @@ theorem centered_logDeriv_eq_genusSum {F : ℂ → ℂ} (hF : Differentiable ℂ
           ∑' ρ : ℂ, (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) + 1 / ρ)‖ =
       0 :=
     tendsto_nhds_unique hnorm hn
-  exact sub_eq_zero.mp (norm_eq_zero.mp hz)
+  rw [sub_eq_zero.mp (norm_eq_zero.mp hz)]
+  exact hsum.hasSum
+
+/-- For an entire function of subquadratic exponential growth nonzero at zero,
+s and t, the weighted difference of reciprocal kernels sums to the difference
+of logarithmic derivatives. Subtract the convergent genus-one expansions
+before summing to cancel both center terms. -/
+theorem hasSum_resolventDifference {F : ℂ → ℂ} (hF : Differentiable ℂ F) (h0 : F 0 ≠ 0) {C r : ℝ}
+    (hC : 0 < C) (hr0 : 0 ≤ r) (hr2 : r < 2) (hg : ∀ z : ℂ, ‖F z‖ ≤ Real.exp (C * (‖z‖ + 1) ^ r))
+    {s t : ℂ} (hs : F s ≠ 0) (ht : F t ≠ 0) :
+    HasSum (fun ρ : ℂ ↦ (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) - 1 / (t - ρ)))
+      (logDeriv F s - logDeriv F t) := by
+  have h :=
+    (hasSum_centered_genus hF h0 hC hr0 hr2 hg hs).sub
+      (hasSum_centered_genus hF h0 hC hr0 hr2 hg ht)
+  rw [sub_sub_sub_cancel_right] at h
+  exact h.congr_fun fun ρ ↦ by rw [← mul_sub, add_sub_add_right_eq_sub]
 
 end PseudoPrime.AnalyticNumberTheory.General

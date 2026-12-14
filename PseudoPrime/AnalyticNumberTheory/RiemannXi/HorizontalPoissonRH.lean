@@ -58,10 +58,12 @@ theorem hasSum_logDeriv_poisson (hRH : RiemannHypothesis) {s : ℂ} (hs : 1 / 2 
           ((s.re - 1 / 2) / ((s.re - 1 / 2) ^ 2 + (s.im - ρ.im) ^ 2)))
       (logDeriv riemannXi s).re := by
   have h1 : (1 / 2 : ℝ) < (1 : ℂ).re := by norm_num only [Complex.one_re]
-  have hS := Complex.hasSum_re (summable_genus_terms_of_riemannHypothesis hRH hs).hasSum
-  have hO := Complex.hasSum_re (summable_genus_terms_of_riemannHypothesis hRH h1).hasSum
-  rw [← centered_logDeriv_eq_genusSum_RH hRH hs] at hS
-  rw [← centered_logDeriv_eq_genusSum_RH hRH h1] at hO
+  have hS :=
+    Complex.hasSum_re
+      (hasSum_xi_genus (s := s) (fun hz ↦ hs.ne' (xi_zero_re_eq_half_of_riemannHypothesis hRH hz)))
+  have hO :=
+    Complex.hasSum_re
+      (hasSum_xi_genus (s := 1) (fun hz ↦ h1.ne' (xi_zero_re_eq_half_of_riemannHypothesis hRH hz)))
   have hh := hS.sub (hO.mul_left (1 / 2 : ℝ))
   have he :
     (logDeriv riemannXi s - logDeriv riemannXi 0).re -

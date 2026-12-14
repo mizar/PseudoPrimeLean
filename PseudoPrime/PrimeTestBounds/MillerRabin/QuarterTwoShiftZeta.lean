@@ -705,7 +705,9 @@ theorem twoShift_xi_deriv_bound (hRH : RiemannHypothesis) {s : ℂ} (hs : 1 / 2 
     rw [Complex.ofReal_log (by positivity)]
     push_cast
     rfl
-  have he := AnalyticNumberTheory.RiemannXi.centered_logDeriv_eq_genusSum_RH hRH hs
+  have hne : AnalyticNumberTheory.RiemannXi.riemannXi s ≠ 0 := fun hz ↦
+    hs.ne' (AnalyticNumberTheory.RiemannXi.xi_zero_re_eq_half_of_riemannHypothesis hRH hz)
+  have he := (AnalyticNumberTheory.RiemannXi.hasSum_xi_genus hne).tsum_eq.symm
   have ht :=
     (norm_add_le (∑' ρ : ℂ, G ρ) (logDeriv AnalyticNumberTheory.RiemannXi.riemannXi 0)) |>.trans
       (add_le_add hz hc.le)

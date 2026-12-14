@@ -39,8 +39,8 @@ theorem twoPole_zeroSum_le_centered_endpoint {q : ℕ} [NeZero q] (hq : 2 ≤ q)
         norm_num only at hab ⊢; exact hab)
       hs
   have he :=
-    completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv (s := 1)
-      (by norm_num only [Complex.one_re])
+    (hasSum_completed_poisson hq hRH hp hne hinv (s := 1)
+        (by norm_num only [Complex.one_re])).tsum_eq
   have ht :
     (∑' ρ : ℂ,
         (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *

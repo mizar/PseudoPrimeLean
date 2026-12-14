@@ -152,56 +152,20 @@ theorem summable_inverse_square_mass_RH (hRH : RiemannHypothesis) :
         else 0) at h
   exact h.congr (fun ρ ↦ by rw [ite_eq_left ρ.property, Complex.normSq_eq_norm_sq])
 
-/-- Under RH and Re s > 1/2, the multiplicity-weighted xi genus-one series converges
-absolutely. Bound each term by the inverse-square zero mass, then extend from
-zeros to all complex points, where nonzero values have analytic order zero. -/
-theorem summable_genus_terms_of_riemannHypothesis (hRH : RiemannHypothesis) {s : ℂ}
-    (hs : 1 / 2 < s.re) :
-    Summable (fun ρ : ℂ ↦ (analyticOrderNatAt riemannXi ρ : ℂ) * (1 / (s - ρ) + 1 / ρ)) := by
-  have hsub :
-    Summable
-      (fun ρ : Zero ↦
-        (analyticOrderNatAt riemannXi (ρ : ℂ) : ℂ) * (1 / (s - (ρ : ℂ)) + 1 / (ρ : ℂ))) := by
-    apply
-      Summable.of_norm_bounded
-        ((summable_inverse_square_mass_RH hRH).mul_left (‖s‖ * (1 + ‖s‖ / (s.re - 1 / 2))))
-    intro ρ
-    rw [norm_mul, norm_natCast]
-    have h :=
-      mul_le_mul_of_nonneg_left
-        (General.norm_genusTerm_le_inverseSquare
-          (xi_zero_re_eq_half_of_riemannHypothesis hRH ρ.property) hs)
-        (Nat.cast_nonneg (analyticOrderNatAt riemannXi (ρ : ℂ)) : (0 : ℝ) ≤ _)
-    exact
-      h.trans_eq
-        (by
-          unfold riemannXiZeroMultiplicity; ring)
-  apply
-    (Subtype.val_injective.summable_iff (f := fun ρ : ℂ ↦
-          (analyticOrderNatAt riemannXi ρ : ℂ) * (1 / (s - ρ) + 1 / ρ)) ?_).mp
-      hsub
-  intro ρ hρ
-  have hn : riemannXi ρ ≠ 0 := fun hz ↦ hρ ⟨⟨ρ, hz⟩, rfl⟩
-  have ho : analyticOrderNatAt riemannXi ρ = 0 := by
-    rw [analyticOrderNatAt, analyticOrderAt_eq_zero.mpr (Or.inr hn), ENat.toNat_zero]
-  rw [ho, Nat.cast_zero, zero_mul]
-
-/-- Under RH and Re s > 1/2, the xi logarithmic derivative centered at zero equals
-the genus-one zero sum. The order-one bound and absolute convergence discharge
-the general entire Hadamard theorem; xi(0)=1/2 fixes the nonzero center. -/
-theorem centered_logDeriv_eq_genusSum_RH (hRH : RiemannHypothesis) {s : ℂ} (hs : 1 / 2 < s.re) :
-    logDeriv riemannXi s - logDeriv riemannXi 0 =
-      ∑' ρ : ℂ, (analyticOrderNatAt riemannXi ρ : ℂ) * (1 / (s - ρ) + 1 / ρ) := by
+/-- Wherever xi is nonzero its genus-one series sums to the difference
+of the logarithmic derivatives at the argument and zero. The order-one
+envelope and xi(0)=1/2 suffice for both convergence and the identity. -/
+theorem hasSum_xi_genus {s : ℂ} (hs : riemannXi s ≠ 0) :
+    HasSum (fun ρ : ℂ ↦ (analyticOrderNatAt riemannXi ρ : ℂ) * (1 / (s - ρ) + 1 / ρ))
+      (logDeriv riemannXi s - logDeriv riemannXi 0) := by
   have h0 : riemannXi 0 ≠ 0 := by
     rw [riemannXi_zero]; norm_num only
-  have hne : riemannXi s ≠ 0 := fun hz ↦ hs.ne' (xi_zero_re_eq_half_of_riemannHypothesis hRH hz)
   obtain ⟨C, hC, hg⟩ :=
     General.exists_exp_bound_of_orderAtMostOne differentiable_riemannXi.continuous
       hasOrderAtMostOne_riemannXi (show (1 : ℝ) < 3 / 2 by norm_num only)
   exact
-    General.centered_logDeriv_eq_genusSum differentiable_riemannXi h0 hC
-      (show (0 : ℝ) ≤ 3 / 2 by norm_num only) (show (3 / 2 : ℝ) < 2 by norm_num only) hg hne
-      (summable_genus_terms_of_riemannHypothesis hRH hs)
+    General.hasSum_centered_genus differentiable_riemannXi h0 hC
+      (show (0 : ℝ) ≤ 3 / 2 by norm_num only) (show (3 / 2 : ℝ) < 2 by norm_num only) hg hs
 
 /-- Under RH, subtracting xi logarithmic derivatives at two points with real part
 above one half gives the difference of their zero resolvents. Subtract the two
@@ -211,14 +175,15 @@ theorem logDeriv_sub_eq_zeroSeries_RH (hRH : RiemannHypothesis) {s t : ℂ} (hs 
     (ht : 1 / 2 < t.re) :
     logDeriv riemannXi s - logDeriv riemannXi t =
       ∑' ρ : ℂ, (analyticOrderNatAt riemannXi ρ : ℂ) * (1 / (s - ρ) - 1 / (t - ρ)) := by
-  have he :
-    logDeriv riemannXi s - logDeriv riemannXi t =
-      (logDeriv riemannXi s - logDeriv riemannXi 0) -
-        (logDeriv riemannXi t - logDeriv riemannXi 0) := by
-    ring
-  rw [he, centered_logDeriv_eq_genusSum_RH hRH hs, centered_logDeriv_eq_genusSum_RH hRH ht, ←
-    (summable_genus_terms_of_riemannHypothesis hRH hs).tsum_sub
-      (summable_genus_terms_of_riemannHypothesis hRH ht)]
-  exact tsum_congr (fun ρ ↦ by ring)
+  have h0 : riemannXi 0 ≠ 0 := by
+    rw [riemannXi_zero]; norm_num only
+  obtain ⟨C, hC, hg⟩ :=
+    General.exists_exp_bound_of_orderAtMostOne differentiable_riemannXi.continuous
+      hasOrderAtMostOne_riemannXi (show (1 : ℝ) < 3 / 2 by norm_num only)
+  exact
+    (General.hasSum_resolventDifference differentiable_riemannXi h0 hC
+        (show (0 : ℝ) ≤ 3 / 2 by norm_num only) (show (3 / 2 : ℝ) < 2 by norm_num only) hg
+        (fun hz ↦ hs.ne' (xi_zero_re_eq_half_of_riemannHypothesis hRH hz))
+        (fun hz ↦ ht.ne' (xi_zero_re_eq_half_of_riemannHypothesis hRH hz))).tsum_eq.symm
 
 end PseudoPrime.AnalyticNumberTheory.RiemannXi

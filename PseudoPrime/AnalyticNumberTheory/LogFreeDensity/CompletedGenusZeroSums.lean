@@ -24,7 +24,7 @@ public import PseudoPrime.AnalyticNumberTheory.DirichletL.ConductorPrimeFactors
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorVerticalGrowth
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.CenteredHadamard
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.HadamardLimit
-public import PseudoPrime.AnalyticNumberTheory.DirichletL.ShiftedPoissonEulerBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedZeroPole
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveFunctionalEquation
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveZeroTransfer
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.ZeroCounting
@@ -165,10 +165,8 @@ private theorem shifted_genus_sum {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Diri
         (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
           ((1 / (s - ρ)).re + (1 / (1 + ρ)).re))
       (logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction (-1)).re := by
-  rw [DirichletL.completedLogDeriv_genus_eq_neg_one hq hp hχ hinv hs]
-  have h := DirichletL.summable_completed_genus_neg_one hq hp hχ hinv hs
   simpa only [← Complex.ofReal_intCast, Complex.re_ofReal_mul, Complex.add_re] using
-    Complex.hasSum_re h.hasSum
+    Complex.hasSum_re (DirichletL.hasSum_genus_neg_one hq hp hχ hinv hs)
 
 /-- The shifted reciprocal contributes nonnegative real part at every zero with
 positive real part, by the formula for the real part of an inverse. -/
@@ -394,7 +392,7 @@ theorem hasDerivAt_genusSum {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletC
   have hUopen : IsOpen U := Metric.isOpen_ball
   have hUconvex : Convex ℝ U := convex_ball s δ
   have hbase : Summable (g · s) := by
-    simpa only [g, D] using DirichletL.summable_completed_genus_terms_right hq hp hχ hinv hs
+    exact DirichletL.summable_completed_genus_terms hq hp hχ hinv s
   have hmajor : Summable (fun ρ : ℂ => 4 * ((D ρ : ℝ) * ‖(s - ρ)⁻¹‖ ^ 2)) := by
     simpa only [mul_assoc] using (summable_genusInvSq hq hχ hp hinv hs).mul_left 4
   have hF : AnalyticOnNhd ℂ χ.completedLFunction Set.univ := by
@@ -521,8 +519,8 @@ theorem genusSum_deriv_iter {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletC
   let f : ℂ → ℂ → ℂ := fun ρ z => (D ρ : ℂ) * (1 / (z - ρ) + 1 / ρ)
   have hV : IsOpen V := isOpen_lt continuous_const Complex.continuous_re
   have hsV : s ∈ V := hs
-  have hsum (z : ℂ) (hz : z ∈ V) : Summable (fun ρ : ℂ => f ρ z) := by
-    simpa only [f, D] using DirichletL.summable_completed_genus_terms_right hq hp hχ hinv hz
+  have hsum (z : ℂ) (_ : z ∈ V) : Summable (fun ρ : ℂ => f ρ z) :=
+    DirichletL.summable_completed_genus_terms hq hp hχ hinv z
   have hloc (k : ℕ) (hk₁ : 1 ≤ k) (hkn : k ≤ n) :
     SummableLocallyUniformlyOn (fun ρ : ℂ => iteratedDerivWithin k (f ρ) V) V := by
     exact genusDeriv_localSum hq hχ hp hinv hs k (Nat.lt_of_lt_of_le Nat.zero_lt_one hk₁)
@@ -613,7 +611,9 @@ theorem logDeriv_deriv_genus {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichlet
       (fun z : ℂ =>
         ∑' ρ : ℂ, (MeromorphicOn.divisor F Set.univ ρ : ℂ) * (1 / (z - ρ) + 1 / ρ)) := by
     filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs] with z hz
-    exact DirichletL.completedLogDeriv_genus_eq_right hq hp hχ hinv hz
+    exact
+      (DirichletL.hasSum_completed_genus hq hp hχ hinv
+          (DirichletL.completed_ne_zero_of_one_le_re hχ (show 1 < z.re from hz).le)).tsum_eq.symm
   have hGenus' := hGenus.congr_of_eventuallyEq hEq
   have hderiv := hcentered.unique hGenus'
   simpa only [F] using hderiv
@@ -643,7 +643,9 @@ theorem logDeriv_iter_genus {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletC
       (fun z : ℂ => ∑' ρ : ℂ, (MeromorphicOn.divisor F Set.univ ρ : ℂ) * (1 / (z - ρ) + 1 / ρ))
       V := by
     intro z hz
-    exact DirichletL.completedLogDeriv_genus_eq_right hq hp hχ hinv hz
+    exact
+      (DirichletL.hasSum_completed_genus hq hp hχ hinv
+          (DirichletL.completed_ne_zero_of_one_le_re hχ (show 1 < z.re from hz).le)).tsum_eq.symm
   have hwithin := iteratedDerivWithin_congr (n := n) hEq
   have hcenterFun :
     (fun z : ℂ => logDeriv F z - logDeriv F 0) = fun z => -logDeriv F 0 + logDeriv F z := by
@@ -955,84 +957,15 @@ theorem exists_genusMassBound {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichle
   have hA : 0 < A := by
     dsimp only [A, genusMassShift]
     norm_num only
-  have hderiv :
-    ∀ {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q),
-      χ ≠ 1 →
-        ∀ {r : ℝ},
-          0 < r →
-            r ≤ 1 / 2 →
-            ∀ t : ℝ,
-              ‖logDeriv χ.completedLFunction (((1 + r : ℝ) : ℂ) + Complex.I * t)‖ ≤
-                4 / r + A * (Real.log (4 + |t|) + 1) := by
-    intro q inst χ hχ r hr hr1 t
-    dsimp only [A, genusMassShift]
-    exact DirichletL.completedLogDeriv_smallShift_at hr (hr1.trans (by norm_num only)) χ hχ t
   let B := genusMassCenter
   have hB : 0 < B := by
     dsimp only [B, genusMassCenter]
     norm_num only
-  have hbase :
-    ∀ {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q),
-      χ ≠ 1 →
-        ∀ t : ℝ,
-          ‖logDeriv χ.completedLFunction (((1 + 1 : ℝ) : ℂ) + Complex.I * t)‖ ≤
-            4 / 1 + B * (Real.log (4 + |t|) + 1) := by
-    intro q inst χ hχ t
-    dsimp only [B, genusMassCenter]
-    exact
-      DirichletL.completedLogDeriv_smallShift_at (r := 1) (by norm_num only) (by norm_num only) χ hχ
-        t
   let s : ℂ := ((1 + η : ℝ) : ℂ) + Complex.I * t
   have hsre : s.re = 1 + η := by
     simp only [s, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
       Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero]
-  have hnorm := hderiv χ hχ hη hη1 t
-  let u : ℂ := ((1 + 1 : ℝ) : ℂ) + Complex.I * (0 : ℝ)
-  have htwo : ‖logDeriv χ⁻¹.completedLFunction u‖ ≤ 4 + B * (Real.log 4 + 1) := by
-    have hh := hbase χ⁻¹ hinv 0
-    simpa only [u, abs_zero, div_one, add_zero] using hh
-  have huEq : u = (2 : ℂ) := by
-    dsimp only [u]
-    rw [Complex.ofReal_zero, mul_zero, add_zero]
-    rw [Complex.ofReal_add, Complex.ofReal_one]
-    norm_num only
-  have huRe : (1 : ℝ) ≤ u.re := by
-    rw [huEq]
-    change (1 : ℝ) ≤ 2
-    norm_num only
-  have hF2 : χ⁻¹.completedLFunction u ≠ 0 := DirichletL.completed_ne_zero_of_one_le_re hinv huRe
-  have hfe := DirichletL.completedLogDeriv_functionalEq hp hχ (s := u) hF2
-  have hone : (1 : ℂ) - u = -1 := by
-    rw [huEq]; norm_num only
-  rw [hone] at hfe
-  have hqreal : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast le_trans (by norm_num only : 1 ≤ 2) hq
-  have hlogq : 0 ≤ Real.log q := Real.log_nonneg hqreal
-  have hlognorm : ‖Complex.log (q : ℂ)‖ = Real.log q := by
-    rw [← Complex.natCast_log, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hlogq]
-  have hcenternorm :
-    ‖logDeriv χ.completedLFunction (-1)‖ ≤ Real.log q + 4 + B * (Real.log 4 + 1) := by
-    calc
-      ‖logDeriv χ.completedLFunction (-1)‖ = ‖-logDeriv χ.completedLFunction (-1)‖ := by
-        rw [norm_neg]
-      _ = ‖Complex.log (q : ℂ) + logDeriv χ⁻¹.completedLFunction u‖ := by rw [hfe]
-      _ ≤ ‖Complex.log (q : ℂ)‖ + ‖logDeriv χ⁻¹.completedLFunction u‖ := norm_add_le _ _
-      _ ≤ Real.log q + (4 + B * (Real.log 4 + 1)) := add_le_add hlognorm.le htwo
-      _ = _ := by ring
-  have hcenterre :
-    |(logDeriv χ.completedLFunction (-1)).re| ≤ Real.log q + 4 + B * (Real.log 4 + 1) :=
-    (Complex.abs_re_le_norm _).trans hcenternorm
-  have hnorm' : ‖logDeriv χ.completedLFunction s‖ ≤ 4 / η + A * (Real.log (4 + |t|) + 1) := by
-    simpa only [s] using hnorm
-  have hgenus :
-    (logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction (-1)).re ≤
-      4 / η + A * (Real.log (4 + |t|) + 1) + Real.log q + 4 + B * (Real.log 4 + 1) := by
-    rw [Complex.sub_re]
-    have hpoint : (logDeriv χ.completedLFunction s).re ≤ ‖logDeriv χ.completedLFunction s‖ :=
-      Complex.re_le_norm _
-    have hcenter :
-      -(logDeriv χ.completedLFunction (-1)).re ≤ |(logDeriv χ.completedLFunction (-1)).re| :=
-      neg_le_abs _
-    linarith only [hpoint, hcenter, hnorm', hcenterre]
+  have hgenus := DirichletL.shifted_genus_re_le hq hp hχ hinv hη (hη1.trans (by norm_num only)) t
   have hmass :=
     genusInvSq_right_le hq hχ hp hinv (s := s)
       (by
@@ -1044,7 +977,8 @@ theorem exists_genusMassBound {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichle
       (1 / η) * (logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction (-1)).re := by
     rw [hsre, show (1 + η : ℝ) - 1 = η by ring] at hmass
     convert hmass using 1; ring
-  simpa only [s] using hmass'.trans (mul_le_mul_of_nonneg_left hgenus hηinv)
+  simpa only [s, A, B, genusMassShift, genusMassCenter, add_assoc] using
+    hmass'.trans (mul_le_mul_of_nonneg_left hgenus hηinv)
 
 /--
 Inputs: two points `s` and `w`, a positive lower bound `δ` for the distance from `s` to `ρ`, a

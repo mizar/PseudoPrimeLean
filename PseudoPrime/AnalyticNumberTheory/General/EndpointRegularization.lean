@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.General.EntireHadamard
-public import PseudoPrime.AnalyticNumberTheory.General.GenusConvergence
 public import PseudoPrime.AnalyticNumberTheory.General.EntireOrder
 
 /-!
@@ -86,8 +85,7 @@ theorem neg_logDeriv_eq_genusSum_of_regularization {L F : ℂ → ℂ} (k : ℤ)
     exact mul_ne_zero (zpow_ne_zero k (mul_ne_zero hs (sub_ne_zero.mpr h1.symm))) hL
   exact
     neg_logDeriv_of_endpointRegularization k hreg hs h1 hL hd
-      (PseudoPrime.AnalyticNumberTheory.General.centered_logDeriv_eq_genusSum hF h0 hC hr0 hr2 hg
-        hFs (summable_genusTerms_of_entireGrowth hF h0 hC hr0 hr2 hg s))
+      (hasSum_centered_genus hF h0 hC hr0 hr2 hg hFs).tsum_eq.symm
 
 /-- For the same entire endpoint regularization, subtract logarithmic derivatives
 at two nonzero, nonunit points where L is differentiable and nonvanishing.
@@ -103,18 +101,18 @@ theorem neg_logDeriv_sub_eq_resolventSum {L F : ℂ → ℂ} (k : ℤ)
     -logDeriv L s + logDeriv L t =
       (k : ℂ) * ((1 / s + 1 / (s - 1)) - (1 / t + 1 / (t - 1))) -
         ∑' ρ : ℂ, (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) - 1 / (t - ρ)) := by
-  have hgs := summable_genusTerms_of_entireGrowth hF h0 hC hr0 hr2 hg s
-  have hgt := summable_genusTerms_of_entireGrowth hF h0 hC hr0 hr2 hg t
-  have he :
-    (∑' ρ : ℂ, (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) - 1 / (t - ρ))) =
-      (∑' ρ : ℂ, (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) + 1 / ρ)) -
-        (∑' ρ : ℂ, (analyticOrderNatAt F ρ : ℂ) * (1 / (t - ρ) + 1 / ρ)) := by
-    rw [← hgs.tsum_sub hgt]
-    exact tsum_congr (fun ρ ↦ by ring)
-  rw [he]
-  have hss := neg_logDeriv_eq_genusSum_of_regularization k hreg hF h0 hC hr0 hr2 hg hs hs1 hLs hds
-  have htt := neg_logDeriv_eq_genusSum_of_regularization k hreg hF h0 hC hr0 hr2 hg ht ht1 hLt hdt
-  linear_combination hss - htt
+  have hFs : F s ≠ 0 := by
+    rw [hreg s hs hs1]
+    exact mul_ne_zero (zpow_ne_zero k (mul_ne_zero hs (sub_ne_zero.mpr hs1.symm))) hLs
+  have hFt : F t ≠ 0 := by
+    rw [hreg t ht ht1]
+    exact mul_ne_zero (zpow_ne_zero k (mul_ne_zero ht (sub_ne_zero.mpr ht1.symm))) hLt
+  rw [(hasSum_resolventDifference hF h0 hC hr0 hr2 hg hFs hFt).tsum_eq,
+    logDeriv_eq_of_endpointRegularization k hreg hs hs1,
+    logDeriv_eq_of_endpointRegularization k hreg ht ht1,
+    logDeriv_endpointRegularization k hs hs1 hLs hds,
+    logDeriv_endpointRegularization k ht ht1 hLt hdt]
+  ring
 
 /-- An entire endpoint regularization of order at most one has the logarithmic
 zero expansion with integer endpoint terms. Its identity with (s(1-s))^k L(s)

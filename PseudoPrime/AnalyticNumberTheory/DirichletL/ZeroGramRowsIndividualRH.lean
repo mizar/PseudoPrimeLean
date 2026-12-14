@@ -66,13 +66,12 @@ theorem completed_gram_row_sum {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirichl
   have hs : 1 / 2 < ((((5 / 2 : ℝ) : ℂ) + T * Complex.I)).re := by
     rw [hr]
     norm_num only
-  have hm := summable_completed_poisson_terms hq hRH hp hne hinv hs
-  have he := completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv hs
-  rw [hr] at hm he
-  norm_num only at hm he
+  have hm := hasSum_completed_poisson hq hRH hp hne hinv hs
+  rw [hr] at hm
+  norm_num only at hm
   have ht := completed_gram_term_eq_poisson hRH hp hne hinv T
-  refine ⟨(hm.mul_left 2).congr (fun ρ ↦ (ht ρ).symm), ?_⟩
-  rw [tsum_congr ht, tsum_mul_left, he]
+  refine ⟨(hm.summable.mul_left 2).congr (fun ρ ↦ (ht ρ).symm), ?_⟩
+  rw [tsum_congr ht, tsum_mul_left, hm.tsum_eq]
   ring
 
 /-- Every finite actual Gram row is bounded by the full nonnegative completed-zero row.

@@ -53,9 +53,9 @@ theorem poissonSum_eq_logDeriv_re_RH {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : D
     (∑' ρ : CompletedZero χ, completedZeroPoissonWeight χ ρ) =
       (logDeriv χ.completedLFunction (((3 / 2 : ℝ) : ℂ))).re + Real.log q / 2 := by
   have h :=
-    completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv (s := (((3 / 2 : ℝ) : ℂ)))
-      (by
-        rw [Complex.ofReal_re]; norm_num only)
+    (hasSum_completed_poisson hq hRH hp hne hinv (s := (((3 / 2 : ℝ) : ℂ)))
+        (by
+          rw [Complex.ofReal_re]; norm_num only)).tsum_eq
   simp only [Complex.ofReal_re, show (3 / 2 : ℝ) - 1 / 2 = 1 by norm_num only,
     ← div_eq_mul_one_div] at h
   rw [tsum_congr (fun ρ => by rw [completed_divisor_eq_orderNat hne, Int.cast_natCast])] at h

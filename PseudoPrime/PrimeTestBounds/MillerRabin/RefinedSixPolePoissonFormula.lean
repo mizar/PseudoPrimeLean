@@ -86,8 +86,7 @@ theorem refined_poisson_eq_logDeriv {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Di
   have hs : (1 / 2 : ℝ) < (((1 / 2 + a : ℝ) : ℂ)).re := by
     simp only [Complex.ofReal_re]
     linarith only [ha]
-  have h :=
-    AnalyticNumberTheory.DirichletL.completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv hs
+  have h := (AnalyticNumberTheory.DirichletL.hasSum_completed_poisson hq hRH hp hne hinv hs).tsum_eq
   have hn : (1 / 2 : ℝ) + a - 1 / 2 = a := by ring
   simp only [Complex.ofReal_re, hn] at h
   unfold refinedPoissonZeroSum

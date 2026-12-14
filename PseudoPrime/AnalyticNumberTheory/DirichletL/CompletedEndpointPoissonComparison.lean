@@ -29,13 +29,9 @@ theorem completedLogDeriv_shift_bound_RH {q : ℕ} [NeZero q] (hq : 2 ≤ q)
   let P := fun (σ : ℝ) (ρ : ℂ) ↦
     (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
       ((σ - 1 / 2) / Complex.normSq ((σ : ℂ) - ρ))
-  have hs (σ : ℝ) (hσ : 1 / 2 < σ) : Summable (P σ) := by
-    simpa only [P, Complex.ofReal_re] using
-      summable_completed_poisson_terms hq hRH hp hne hinv (s := (σ : ℂ)) hσ
-  have he (σ : ℝ) (hσ : 1 / 2 < σ) :
-    (∑' ρ : ℂ, P σ ρ) = (logDeriv χ.completedLFunction (σ : ℂ)).re + Real.log q / 2 := by
-    simpa only [P, Complex.ofReal_re] using
-      completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv (s := (σ : ℂ)) hσ
+  have hs (σ : ℝ) (hσ : 1 / 2 < σ) :
+    HasSum (P σ) ((logDeriv χ.completedLFunction (σ : ℂ)).re + Real.log q / 2) :=
+    hasSum_completed_poisson hq hRH hp hne hinv (s := (σ : ℂ)) hσ
   have ha : AnalyticOnNhd ℂ χ.completedLFunction Set.univ := fun z _ ↦
     (DirichletCharacter.differentiable_completedLFunction hne).analyticAt z
   have hm (ρ : ℂ) : (0 : ℝ) ≤ MeromorphicOn.divisor χ.completedLFunction Set.univ ρ := by
@@ -62,8 +58,9 @@ theorem completedLogDeriv_shift_bound_RH {q : ℕ} [NeZero q] (hq : 2 ≤ q)
       exact (mul_le_mul_of_nonneg_left hk (hm ρ)).trans_eq (by ring)
   have hb : 1 / 2 < (1 : ℝ) + h := by linarith only [hh]
   have ht :=
-    Summable.tsum_le_tsum hterm (hs 1 (by norm_num only)) ((hs (1 + h) hb).mul_left (1 + 2 * h))
-  rw [tsum_mul_left, he 1 (by norm_num only), he (1 + h) hb] at ht
+    Summable.tsum_le_tsum hterm (hs 1 (by norm_num only)).summable
+      ((hs (1 + h) hb).summable.mul_left (1 + 2 * h))
+  rw [tsum_mul_left, (hs 1 (by norm_num only)).tsum_eq, (hs (1 + h) hb).tsum_eq] at ht
   simpa only [Complex.ofReal_one] using ht
 
 /-- Under primitive nonprincipal individual-RH data, positive shift r, Euler cap M,

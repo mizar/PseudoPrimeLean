@@ -35,9 +35,7 @@ theorem summable_regularizedHalfTerm {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : D
     Summable (regularizedLogHalfZeroTerm χ x) := by
   exact
     (summable_completedLogHalfTerm hq hp hne hinv hx).sub
-      ((summable_completed_genus_terms_right hq hp hne hinv (s := 2)
-            (by norm_num only [Complex.re_ofNat])).mul_left
-        (Real.log 2 : ℂ))
+      ((summable_completed_genus_terms hq hp hne hinv 2).mul_left (Real.log 2 : ℂ))
 
 /-- Under the primitive nonprincipal hypotheses and scale at least two, the
 regularized zero sum equals the original half-scale sum minus the genus correction.
@@ -48,13 +46,10 @@ theorem regularizedHalfTerm_tsum_eq {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Di
     (∑' ρ : ℂ, regularizedLogHalfZeroTerm χ x ρ) =
       (∑' ρ : ℂ, completedLogHalfZeroTerm χ x ρ) -
         (Real.log 2 : ℂ) * (logDeriv χ.completedLFunction 2 - logDeriv χ.completedLFunction 0) := by
-  unfold regularizedLogHalfZeroTerm
-  rw [(summable_completedLogHalfTerm hq hp hne hinv hx).tsum_sub
-      ((summable_completed_genus_terms_right hq hp hne hinv (s := 2)
-            (by norm_num only [Complex.re_ofNat])).mul_left
-        (Real.log 2 : ℂ)),
-    tsum_mul_left, ←
-    completedLogDeriv_genus_eq_right hq hp hne hinv (s := 2) (by norm_num only [Complex.re_ofNat])]
+  have h := hasSum_completed_genus hq hp hne hinv (completed_two_ne_zero χ hne)
+  exact
+    ((summable_completedLogHalfTerm hq hp hne hinv hx).hasSum.sub
+        (h.mul_left (Real.log 2 : ℂ))).tsum_eq
 
 /-- The fixed genus correction is bounded by `2 * log 2` times the total
 inverse-square zero mass. On the critical strip, `‖2 - ρ‖ ≥ ‖ρ‖`, so the
@@ -106,15 +101,13 @@ theorem halfGenusCorrection_le_mass {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Di
         (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hρ))
         (by
           rw [pow_two]; exact mul_le_mul_of_nonneg_right hnorm (norm_nonneg _))
-  have hf : Summable f :=
-    summable_completed_genus_terms_right hq hp hne hinv (s := 2)
-      (by norm_num only [Complex.re_ofNat])
+  have hgen := hasSum_completed_genus hq hp hne hinv (completed_two_ne_zero χ hne)
+  have hf : Summable f := hgen.summable
   have hw : Summable w := summable_invNormSq_unconditional hq hp hne hinv
   have hb := (norm_tsum_le_tsum_norm hf.norm).trans (hf.norm.tsum_le_tsum hpoint (hw.mul_left 2))
   rw [tsum_mul_left] at hb
   have hl := Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 2)
-  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hl,
-    completedLogDeriv_genus_eq_right hq hp hne hinv (s := 2) (by norm_num only [Complex.re_ofNat])]
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hl, ← hgen.tsum_eq]
   exact
     (mul_le_mul_of_nonneg_left (hb.trans (mul_le_mul_of_nonneg_left hM (by norm_num only)))
           hl).trans_eq

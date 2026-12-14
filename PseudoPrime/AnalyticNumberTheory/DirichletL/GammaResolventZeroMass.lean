@@ -82,7 +82,7 @@ theorem summable_completed_resolvent_terms {q : ℕ} [NeZero q] (hq : 2 ≤ q)
   have hs : 1 / 2 < ((((1 / 2 : ℝ) + a) : ℂ)).re := by
     simp only [Complex.add_re, Complex.ofReal_re]
     linarith only [ha]
-  have hpS := summable_completed_poisson_terms hq hRH hp hne hinv hs
+  have hpS := (hasSum_completed_poisson hq hRH hp hne hinv hs).summable
   have hn : 1 / 2 + a - 1 / 2 = a := by ring
   simp only [Complex.add_re, Complex.ofReal_re, hn] at hpS
   exact hpS.congr (fun ρ ↦ (completed_resolventTerm_eq_poisson hRH hp hne hinv a ρ).symm)

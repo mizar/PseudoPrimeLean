@@ -36,7 +36,7 @@ theorem poissonSum_centered_prefix_RH {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : 
   have hs : 1 / 2 < (σ : ℂ).re := by
     simp only [Complex.ofReal_re]
     linarith only [hσ]
-  have he := completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv hs
+  have he := (hasSum_completed_poisson hq hRH hp hne hinv hs).tsum_eq
   simp only [Complex.ofReal_re] at he
   have hd :=
     L_logDeriv_sub_gamma_of_regular hne (completed_ne_zero_of_one_le_re hne hσ)

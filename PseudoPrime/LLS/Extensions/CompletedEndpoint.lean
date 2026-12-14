@@ -32,29 +32,6 @@ theorem genus_one_term_eq_zeroMassTerm (f : GeneralLFunction) (hRH : f.RiemannHy
     Complex.ofReal_one]
   ring
 
-/-- Admissibility and RH imply absolute convergence of the genus-one series at one.
-The zero-mass series supplies convergence; the terms outside the zero subtype vanish. -/
-theorem summable_genus_one_terms_of_admissible (f : GeneralLFunction) (hf : f.IsAdmissible)
-    (hRH : f.RiemannHypothesis) :
-    Summable (fun ρ : ℂ ↦ (analyticOrderNatAt f.completed ρ : ℂ) * (1 / (1 - ρ) + 1 / ρ)) := by
-  have hs : Summable (fun ρ : f.Zero ↦ (f.zeroMassTerm ρ : ℂ)) :=
-    (Complex.hasSum_ofReal.mpr (summable_zeroMassTerm_of_admissible f hf hRH).hasSum).summable
-  have hsub :
-    Summable
-      (fun ρ : f.Zero ↦
-        (analyticOrderNatAt f.completed (ρ : ℂ) : ℂ) * (1 / (1 - (ρ : ℂ)) + 1 / (ρ : ℂ))) :=
-    hs.congr (fun ρ ↦ (genus_one_term_eq_zeroMassTerm f hRH ρ).symm)
-  apply
-    (Subtype.val_injective.summable_iff (f := fun ρ : ℂ ↦
-          (analyticOrderNatAt f.completed ρ : ℂ) * (1 / (1 - ρ) + 1 / ρ)) ?_).mp
-      hsub
-  intro ρ hρ
-  have hn : f.completed ρ ≠ 0 := fun hz ↦ hρ ⟨⟨ρ, hz⟩, rfl⟩
-  have ho : analyticOrderNatAt f.completed ρ = 0 := by
-    rw [analyticOrderNatAt, analyticOrderAt_eq_zero.mpr (Or.inr hn), ENat.toNat_zero]
-  change (analyticOrderNatAt f.completed ρ : ℂ) * _ = 0
-  rw [ho, Nat.cast_zero, zero_mul]
-
 /-- For an admissible RH function, the difference of completed logarithmic derivatives at
 one and zero is the zero mass. The entire Hadamard identity and absolute convergence
 justify replacing the full plane sum by the sum over actual completed zeros. -/
@@ -69,9 +46,10 @@ theorem centered_logDeriv_completed_one_eq_zeroMass (f : GeneralLFunction) (hf :
   obtain ⟨C, hC, hg⟩ :=
     AnalyticNumberTheory.General.exists_exp_bound_of_orderAtMostOne hF.continuous
       hf.2.2.2.2.2.2.2.2.1 (show (1 : ℝ) < 3 / 2 by norm_num only)
-  rw [AnalyticNumberTheory.General.centered_logDeriv_eq_genusSum hF h0 hC
-      (show (0 : ℝ) ≤ 3 / 2 by norm_num only) (show (3 / 2 : ℝ) < 2 by norm_num only) hg h1
-      (summable_genus_one_terms_of_admissible f hf hRH)]
+  rw [←
+    (AnalyticNumberTheory.General.hasSum_centered_genus hF h0 hC
+        (show (0 : ℝ) ≤ 3 / 2 by norm_num only) (show (3 / 2 : ℝ) < 2 by norm_num only) hg
+        h1).tsum_eq]
   have he :
     (∑' ρ : f.Zero,
         (analyticOrderNatAt f.completed (ρ : ℂ) : ℂ) * (1 / (1 - (ρ : ℂ)) + 1 / (ρ : ℂ))) =

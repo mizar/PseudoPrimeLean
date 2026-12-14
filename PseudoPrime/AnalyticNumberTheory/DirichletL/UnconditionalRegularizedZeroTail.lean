@@ -33,9 +33,7 @@ theorem tsum_norm_regularHalfTerm_tail_le {q : ℕ} [NeZero q] (hq : 2 ≤ q)
             else 0 := by
   have hreg := (summable_regularizedHalfTerm hq hp hne hinv hx).norm
   have hold := (summable_completedLogHalfTerm hq hp hne hinv hx).norm
-  have hgen :=
-    (summable_completed_genus_terms_right hq hp hne hinv (s := 2)
-        (by norm_num only [Complex.re_ofNat])).norm
+  have hgen := (summable_completed_genus_terms hq hp hne hinv 2).norm
   have hr := hreg.indicator {ρ : ℂ | R ≤ |ρ.im|}
   have ho := hold.indicator {ρ : ℂ | R ≤ |ρ.im|}
   have hg := hgen.indicator {ρ : ℂ | R ≤ |ρ.im|}

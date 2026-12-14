@@ -105,9 +105,9 @@ theorem completedLogDeriv_disk_variable {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ 
     linarith only [norm_add_le (logDeriv χ.LFunction t) (logDeriv χ.gammaFactor t), hm, hg]
   let D := MeromorphicOn.divisor χ.completedLFunction Set.univ
   let P := fun ρ : ℂ ↦ (D ρ : ℝ) * ((t.re - 1 / 2) / Complex.normSq (t - ρ))
-  have hP : Summable P := summable_completed_poisson_terms hq hRH hp hne hinv ht
-  have hsum : ∑' ρ : ℂ, P ρ = (logDeriv χ.completedLFunction t).re + Real.log q / 2 :=
-    completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv ht
+  have hpSum := hasSum_completed_poisson hq hRH hp hne hinv ht
+  have hP : Summable P := hpSum.summable
+  have hsum : ∑' ρ : ℂ, P ρ = (logDeriv χ.completedLFunction t).re + Real.log q / 2 := hpSum.tsum_eq
   let f := fun ρ : ℂ ↦ (D ρ : ℂ) * (1 / (s - ρ) - 1 / (t - ρ))
   have hterm (ρ : ℂ) : ‖f ρ‖ ≤ (12 * r) * P ρ := by
     by_cases hD : D ρ = 0
@@ -154,7 +154,10 @@ theorem completedLogDeriv_disk_variable {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ 
   have hdiff :
     ‖logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction t‖ ≤
       (12 * r) * (B + Real.log q / 2) := by
-    rw [completedLogDeriv_resolvent_eq_RH hq hRH hp hne hinv hs' ht]
+    rw [←
+      (hasSum_completed_resolvent hq hp hne hinv (s := s) (t := t)
+          (fun hz ↦ hs'.ne' (completed_zero_re_eq_half_of_RH hRH hp hinv hz))
+          (fun hz ↦ ht.ne' (completed_zero_re_eq_half_of_RH hRH hp hinv hz))).tsum_eq]
     apply (norm_tsum_le_tsum_norm hf).trans
     apply (hf.tsum_le_tsum hterm (hP.mul_left (12 * r))).trans
     rw [tsum_mul_left, hsum]

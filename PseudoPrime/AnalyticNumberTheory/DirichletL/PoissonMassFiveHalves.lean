@@ -51,7 +51,7 @@ theorem completed_poissonMass_lt_log {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : D
     logDeriv χ.completedLFunction s = logDeriv χ.LFunction s + logDeriv χ.gammaFactor s := by
     rw [he]
     ring
-  have hm := completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv hs
+  have hm := (hasSum_completed_poisson hq hRH hp hne hinv hs).tsum_eq
   rw [he'] at hm
   have hg := re_gammaLogDeriv_le_log χ hH
   have hl :=

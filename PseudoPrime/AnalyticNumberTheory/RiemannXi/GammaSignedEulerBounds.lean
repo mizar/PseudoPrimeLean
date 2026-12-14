@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CenteredHadamard
+public import PseudoPrime.AnalyticNumberTheory.RiemannXi.HorizontalPoissonRH
 public import PseudoPrime.AnalyticNumberTheory.Gamma.ResolventGridCertificate
 public import PseudoPrime.Analysis.ListInfiniteSum
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaSignedEulerIdentity
@@ -18,69 +18,17 @@ public import PseudoPrime.AnalyticNumberTheory.RiemannXi.LogDerivGammaFactor
 
 namespace PseudoPrime.AnalyticNumberTheory.RiemannXi
 
-/-- Input: a point on the critical line and a natural multiplicity.
-Claim: subtracting half the genus term at one leaves the real Poisson kernel.
-Proof: expand real inverses and cancel equal endpoint norm squares.
-Role: cancel reciprocal-zero terms without estimating their absolute values. -/
-theorem real_genus_centering (σ : ℝ) (ρ : ℂ) (k : ℕ) (hr : ρ.re = 1 / 2) :
-    ((k : ℂ) * (1 / ((σ : ℂ) - ρ) + 1 / ρ)).re -
-        (1 / 2 : ℝ) * ((k : ℂ) * (1 / (1 - ρ) + 1 / ρ)).re =
-      (k : ℝ) * ((σ - 1 / 2) / ((σ - 1 / 2) ^ 2 + ρ.im ^ 2)) := by
-  have h0 : Complex.normSq ρ = 1 / 4 + ρ.im ^ 2 := by
-    rw [Complex.normSq_apply, hr]
-    ring
-  have h1 : Complex.normSq (1 - ρ) = 1 / 4 + ρ.im ^ 2 := by
-    simp only [Complex.normSq_apply, Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im,
-      hr]
-    ring
-  have hs : Complex.normSq ((σ : ℂ) - ρ) = (σ - 1 / 2) ^ 2 + ρ.im ^ 2 := by
-    simp only [Complex.normSq_apply, Complex.sub_re, Complex.ofReal_re, Complex.sub_im,
-      Complex.ofReal_im, hr]
-    ring
-  simp only [one_div, Complex.mul_re, Complex.natCast_re, Complex.natCast_im, Complex.add_re,
-    Complex.inv_re, Complex.sub_re, Complex.ofReal_re, Complex.one_re, hr, zero_mul, sub_zero, h0,
-    h1, hs]
-  ring
-
-/-- Input: RH, a real argument and an arbitrary complex point.
-Claim: the centered genus difference equals the multiplicity-weighted Poisson term.
-Proof: use the critical line at zeros; elsewhere the analytic order is zero.
-Role: extend the term identity to the all-point convergent series. -/
-theorem real_genus_centering_all (hRH : RiemannHypothesis) (σ : ℝ) (ρ : ℂ) :
-    ((analyticOrderNatAt riemannXi ρ : ℂ) * (1 / ((σ : ℂ) - ρ) + 1 / ρ)).re -
-        (1 / 2 : ℝ) * ((analyticOrderNatAt riemannXi ρ : ℂ) * (1 / (1 - ρ) + 1 / ρ)).re =
-      (analyticOrderNatAt riemannXi ρ : ℝ) * ((σ - 1 / 2) / ((σ - 1 / 2) ^ 2 + ρ.im ^ 2)) := by
-  by_cases hz : riemannXi ρ = 0
-  · exact real_genus_centering σ ρ _ (xi_zero_re_eq_half_of_riemannHypothesis hRH hz)
-  · have ho : analyticOrderNatAt riemannXi ρ = 0 := by
-      rw [analyticOrderNatAt, analyticOrderAt_eq_zero.mpr (Or.inr hz), ENat.toNat_zero]
-    simp only [ho, Nat.cast_zero, zero_mul, Complex.zero_re, mul_zero, sub_zero]
-
 /-- Input: RH and a real argument strictly above one half.
 Claim: the real Poisson zero series sums to the real xi logarithmic derivative.
-Proof: subtract half the expansion at one and use the xi functional equation.
+Proof: specialize the horizontal Poisson identity at imaginary part zero.
 Role: preserve positivity in finite signed resolvent combinations. -/
 theorem hasSum_real_poisson (hRH : RiemannHypothesis) {σ : ℝ} (hσ : 1 / 2 < σ) :
     HasSum
       (fun ρ : ℂ ↦
         (analyticOrderNatAt riemannXi ρ : ℝ) * ((σ - 1 / 2) / ((σ - 1 / 2) ^ 2 + ρ.im ^ 2)))
       (logDeriv riemannXi (σ : ℂ)).re := by
-  have hs : (1 / 2 : ℝ) < (σ : ℂ).re := hσ
-  have h1 : (1 / 2 : ℝ) < (1 : ℂ).re := by norm_num only [Complex.one_re]
-  have hS := Complex.hasSum_re (summable_genus_terms_of_riemannHypothesis hRH hs).hasSum
-  have hO := Complex.hasSum_re (summable_genus_terms_of_riemannHypothesis hRH h1).hasSum
-  rw [← centered_logDeriv_eq_genusSum_RH hRH hs] at hS
-  rw [← centered_logDeriv_eq_genusSum_RH hRH h1] at hO
-  have hh := hS.sub (hO.mul_left (1 / 2 : ℝ))
-  have he :
-    (logDeriv riemannXi (σ : ℂ) - logDeriv riemannXi 0).re -
-        (1 / 2 : ℝ) * (logDeriv riemannXi 1 - logDeriv riemannXi 0).re =
-      (logDeriv riemannXi (σ : ℂ)).re := by
-    rw [logDeriv_riemannXi_one_eq_neg_zero]
-    simp only [Complex.sub_re, Complex.neg_re]
-    ring
-  rw [he] at hh
-  simpa only [real_genus_centering_all hRH] using hh
+  simpa only [Complex.ofReal_re, Complex.ofReal_im, zero_sub, neg_sq] using
+    hasSum_logDeriv_poisson hRH (s := (σ : ℂ)) hσ
 
 /-- Input: RH.
 Claim: the signed xi derivative combination is exactly the Gamma resolvent zero mass.

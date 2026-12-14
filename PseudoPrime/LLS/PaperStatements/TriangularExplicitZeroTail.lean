@@ -82,8 +82,8 @@ theorem triangular18_zeroTail_bound_RH {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ :
   let F := fun ρ : ℂ ↦ if 1 ≤ |ρ.im| then K.oscillatingZeroTerm χ x ρ else 0
   have hP : Summable P := by
     have h :=
-      summable_completed_poisson_terms hq hRH hp hne hinv (s := ((3 / 2 : ℝ) : ℂ))
-        (by norm_num only [Complex.ofReal_re])
+      (hasSum_completed_poisson hq hRH hp hne hinv (s := ((3 / 2 : ℝ) : ℂ))
+          (by norm_num only [Complex.ofReal_re])).summable
     norm_num only [Complex.ofReal_re] at h
     exact h
   have hP0 (ρ : ℂ) : 0 ≤ P ρ := by

@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.LogDerivGammaFactor
-import PseudoPrime.AnalyticNumberTheory.General.GenusConvergence
 import PseudoPrime.AnalyticNumberTheory.RiemannXi.CenteredHadamard
 import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorVerticalGrowth
 
@@ -20,18 +19,7 @@ zero is nonnegative. In the absolutely convergent Hadamard sum, the
 zero real parts lie in `[0, 1]`, so both reciprocal kernels are nonnegative. -/
 public theorem centered_logDeriv_nonneg_of_one_lt {s : ℂ} (hs : 1 < s.re) :
     0 ≤ (logDeriv riemannXi s - logDeriv riemannXi 0).re := by
-  have h0 : riemannXi 0 ≠ 0 := by
-    rw [riemannXi_zero]; norm_num only
-  obtain ⟨C, hC, hg⟩ :=
-    General.exists_exp_bound_of_orderAtMostOne differentiable_riemannXi.continuous
-      hasOrderAtMostOne_riemannXi (show (1 : ℝ) < 3 / 2 by norm_num only)
-  have hr₀ : (0 : ℝ) ≤ 3 / 2 := by norm_num only
-  have hr₂ : (3 / 2 : ℝ) < 2 := by norm_num only
-  have hsum :=
-    General.summable_genusTerms_of_entireGrowth differentiable_riemannXi h0 hC hr₀ hr₂ hg s
-  rw [General.centered_logDeriv_eq_genusSum differentiable_riemannXi h0 hC hr₀ hr₂ hg
-      (riemannXi_ne_zero_of_one_lt_re hs) hsum,
-    Complex.re_tsum hsum]
+  rw [← (Complex.hasSum_re (hasSum_xi_genus (riemannXi_ne_zero_of_one_lt_re hs))).tsum_eq]
   apply tsum_nonneg
   intro ρ
   by_cases hz : riemannXi ρ = 0

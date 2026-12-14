@@ -114,14 +114,14 @@ private theorem re_conductor_logDeriv_lower :
   have hhalf : 1 / 2 < s.re := by linarith only [hs]
   have htHalf : 1 / 2 < t.re := by norm_num only [t, Complex.ofReal_re]
   have hinv := inv_ne_one.mpr hne
-  have hsum (u : ℂ) (hu' : 1 / 2 < u.re) :
-    (∑' ρ : ℂ, P u ρ) = (logDeriv χ.completedLFunction u).re + Real.log q / 2 :=
-    AnalyticNumberTheory.DirichletL.completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv hu'
-  have hS (u : ℂ) (hu' : 1 / 2 < u.re) : Summable (P u) :=
-    AnalyticNumberTheory.DirichletL.summable_completed_poisson_terms hq hRH hp hne hinv hu'
+  have hpoisson (u : ℂ) (hu' : 1 / 2 < u.re) :
+    HasSum (P u) ((logDeriv χ.completedLFunction u).re + Real.log q / 2) :=
+    AnalyticNumberTheory.DirichletL.hasSum_completed_poisson hq hRH hp hne hinv hu'
   have hcomp : (1 / 9 : ℝ) * (∑' ρ, P t ρ) ≤ ∑' ρ, P s ρ := by
     rw [← tsum_mul_left]
-    refine ((hS t htHalf).mul_left _).tsum_le_tsum (fun ρ ↦ ?_) (hS s hhalf)
+    refine
+      ((hpoisson t htHalf).summable.mul_left _).tsum_le_tsum (fun ρ ↦ ?_)
+        (hpoisson s hhalf).summable
     by_cases hD : MeromorphicOn.divisor χ.completedLFunction Set.univ ρ = 0
     · simp only [P, D, hD, Int.cast_zero, zero_mul, mul_zero, le_refl]
     · have hd : 0 ≤ D ρ := by
@@ -135,7 +135,7 @@ private theorem re_conductor_logDeriv_lower :
           simp only [P, t, Complex.ofReal_re, (show (3 / 2 : ℝ) - 1 / 2 = 1 by norm_num only)]
           ring
         _ ≤ _ := mul_le_mul_of_nonneg_left (poisson_compare hs hu ht hre) hd
-  rw [hsum t htHalf, hsum s hhalf] at hcomp
+  rw [(hpoisson t htHalf).tsum_eq, (hpoisson s hhalf).tsum_eq] at hcomp
   have ha := anchor_logDeriv_le hne
   have hbase := abs_le.mp ((Complex.abs_re_le_norm _).trans ha)
   dsimp only [t] at hcomp
@@ -194,10 +194,9 @@ private theorem completed_logDeriv_rect_le {q : ℕ} [NeZero q] {χ : DirichletC
   have hinv := inv_ne_one.mpr hne
   have hs' : 1 / 2 < s.re := by linarith only [hs]
   have ht' : 1 / 2 < t.re := by norm_num only [t, Complex.ofReal_re]
-  have hP : Summable P :=
-    AnalyticNumberTheory.DirichletL.summable_completed_poisson_terms hq hRH hp hne hinv ht'
-  have hsum : (∑' ρ, P ρ) = (logDeriv χ.completedLFunction t).re + Real.log q / 2 :=
-    AnalyticNumberTheory.DirichletL.completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv ht'
+  have hpSum := AnalyticNumberTheory.DirichletL.hasSum_completed_poisson hq hRH hp hne hinv ht'
+  have hP : Summable P := hpSum.summable
+  have hsum : (∑' ρ, P ρ) = (logDeriv χ.completedLFunction t).re + Real.log q / 2 := hpSum.tsum_eq
   have hterm (ρ : ℂ) : ‖f ρ‖ ≤ 14 * P ρ := by
     by_cases hD : D ρ = 0
     · simp only [f, P, hD, Int.cast_zero, zero_mul, norm_zero, mul_zero, le_refl]
@@ -221,8 +220,11 @@ private theorem completed_logDeriv_rect_le {q : ℕ} [NeZero q] {χ : DirichletC
   have hdiff :
     ‖logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction t‖ ≤
       14 * (20 + Real.log q / 2) := by
-    rw [AnalyticNumberTheory.DirichletL.completedLogDeriv_resolvent_eq_RH hq hRH hp hne hinv hs'
-        ht']
+    have hneZ {z : ℂ} (hz : 1 / 2 < z.re) : χ.completedLFunction z ≠ 0 := fun h ↦
+      hz.ne' (AnalyticNumberTheory.DirichletL.completed_zero_re_eq_half_of_RH hRH hp hinv h)
+    rw [←
+      (AnalyticNumberTheory.DirichletL.hasSum_completed_resolvent hq hp hne hinv (hneZ hs')
+          (hneZ ht')).tsum_eq]
     refine (norm_tsum_le_tsum_norm hf).trans ((hf.tsum_le_tsum hterm (hP.mul_left 14)).trans ?_)
     rw [tsum_mul_left, hsum]
     linarith only [(Complex.re_le_norm (logDeriv χ.completedLFunction t)).trans hbase]

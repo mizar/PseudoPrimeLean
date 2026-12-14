@@ -64,11 +64,11 @@ theorem summable_shiftedPoisson_height_RH {q : ℕ} [NeZero q] (hq : 2 ≤ q)
         (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
           shiftedPoissonHeightKernel r t ρ.im) := by
   have hs :=
-    summable_completed_poisson_terms hq hRH hp hne hinv (s := (((1 + r : ℝ) : ℂ) + t * Complex.I))
-      (by
-        simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im,
-          Complex.I_re, Complex.I_im, zero_mul, mul_zero, sub_zero, add_zero]
-        linarith only [hr])
+    (hasSum_completed_poisson hq hRH hp hne hinv (s := (((1 + r : ℝ) : ℂ) + t * Complex.I))
+        (by
+          simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im,
+            Complex.I_re, Complex.I_im, zero_mul, mul_zero, sub_zero, add_zero]
+          linarith only [hr])).summable
   simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im, Complex.I_re,
     Complex.I_im, zero_mul, mul_zero, sub_zero, add_zero,
     show 1 + r - 1 / 2 = 1 / 2 + r by ring] at hs

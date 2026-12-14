@@ -99,10 +99,10 @@ theorem summable_completed_invSq_tail {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : 
     · exact mul_nonneg (div_nonneg (by norm_num only) hH0.le) (hp0 ρ)
   have hs : Summable P := by
     have h :=
-      summable_completed_poisson_terms hq hRH hp hne hinv (s := (((H + 1 / 2 : ℝ) : ℂ)))
-        (by
-          simp only [Complex.ofReal_re]
-          linarith only [hH])
+      (hasSum_completed_poisson hq hRH hp hne hinv (s := (((H + 1 / 2 : ℝ) : ℂ)))
+          (by
+            simp only [Complex.ofReal_re]
+            linarith only [hH])).summable
     simpa only [Complex.ofReal_re, add_sub_cancel_right] using h
   have ht : Summable T := Summable.of_nonneg_of_le ht0 hcmp (hs.mul_left (2 / H))
   exact ht
@@ -148,10 +148,10 @@ theorem completed_zero_invSq_tail_lt {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : D
     · exact mul_nonneg (div_nonneg (by norm_num only) hH0.le) (hp0 ρ)
   have hs : Summable P := by
     have h :=
-      summable_completed_poisson_terms hq hRH hp hne hinv (s := (((H + 1 / 2 : ℝ) : ℂ)))
-        (by
-          simp only [Complex.ofReal_re]
-          linarith only [hH])
+      (hasSum_completed_poisson hq hRH hp hne hinv (s := (((H + 1 / 2 : ℝ) : ℂ)))
+          (by
+            simp only [Complex.ofReal_re]
+            linarith only [hH])).summable
     simpa only [Complex.ofReal_re, add_sub_cancel_right] using h
   have ht : Summable T := Summable.of_nonneg_of_le ht0 hcmp (hs.mul_left (2 / H))
   have hsum := Summable.tsum_le_tsum hcmp ht (hs.mul_left (2 / H))
@@ -359,10 +359,10 @@ theorem completed_invNorm_dyadic_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Di
           (mul_nonneg (hd ρ) (div_nonneg hH₀.le (Complex.normSq_nonneg _)))
   have hs : Summable p := by
     have h :=
-      summable_completed_poisson_terms hq (hg q χ hp) hp hne hi (s := (((H + 1 / 2 : ℝ) : ℂ)))
-        (by
-          simp only [Complex.ofReal_re]
-          linarith only [hH])
+      (hasSum_completed_poisson hq (hg q χ hp) hp hne hi (s := (((H + 1 / 2 : ℝ) : ℂ)))
+          (by
+            simp only [Complex.ofReal_re]
+            linarith only [hH])).summable
     simpa only [Complex.ofReal_re, add_sub_cancel_right] using h
   have hf : Summable f :=
     Summable.of_nonneg_of_le
@@ -428,8 +428,8 @@ theorem completed_invNorm_low_two_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : D
           (mul_nonneg (hd₀ ρ) (div_nonneg (by norm_num only) (Complex.normSq_nonneg _)))
   have hs : Summable p := by
     have h :=
-      summable_completed_poisson_terms hq (hg q χ hp) hp hne hi (s := (((2 + 1 / 2 : ℝ) : ℂ)))
-        (by norm_num only [Complex.ofReal_re])
+      (hasSum_completed_poisson hq (hg q χ hp) hp hne hi (s := (((2 + 1 / 2 : ℝ) : ℂ)))
+          (by norm_num only [Complex.ofReal_re])).summable
     simpa only [Complex.ofReal_re, add_sub_cancel_right] using h
   have hf : Summable f :=
     Summable.of_nonneg_of_le

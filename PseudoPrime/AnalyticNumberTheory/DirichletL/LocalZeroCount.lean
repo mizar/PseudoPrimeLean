@@ -93,7 +93,7 @@ theorem uniform_localMultiplicity_bound_RH :
   have hs : 1 / 2 < (((3 / 2 : ℝ) : ℂ) + Complex.I * t).re := by
     rw [hr]
     norm_num only
-  have hps := summable_completed_poisson_terms hq hRH hp hne hinv hs
+  have hps := (hasSum_completed_poisson hq hRH hp hne hinv hs).summable
   rw [hr, show (3 / 2 : ℝ) - 1 / 2 = 1 by norm_num only] at hps
   have ha : AnalyticOnNhd ℂ χ.completedLFunction Set.univ := fun z _ ↦
     (DirichletCharacter.differentiable_completedLFunction hne).analyticAt z

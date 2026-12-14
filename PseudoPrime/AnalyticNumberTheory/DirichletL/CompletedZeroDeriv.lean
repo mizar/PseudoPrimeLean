@@ -79,7 +79,10 @@ theorem completedLogDeriv_sub_zeroSeries_RH {q : ℕ} [NeZero q] (hq : 2 ≤ q)
       ∑' ρ : CompletedZero χ,
         (analyticOrderNatAt χ.completedLFunction (ρ : ℂ) : ℂ) *
           (1 / (s - (ρ : ℂ)) - 1 / (t - (ρ : ℂ))) := by
-  rw [completedLogDeriv_resolvent_eq_RH hq hRH hp hne hinv hs ht]
+  rw [←
+    (hasSum_completed_resolvent hq hp hne hinv (s := s) (t := t)
+        (fun hz ↦ hs.ne' (completed_zero_re_eq_half_of_RH hRH hp hinv hz))
+        (fun hz ↦ ht.ne' (completed_zero_re_eq_half_of_RH hRH hp hinv hz))).tsum_eq]
   have he :
     ∀ ρ : ℂ,
       (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℂ) =

@@ -133,10 +133,7 @@ theorem logDeriv_sub_eq_near_add_far {F : ℂ → ℂ} (hF : Differentiable ℂ 
     logDeriv F s - logDeriv F t =
       (∑' ρ : ℂ, nearResolventDifferenceTerm F s t ρ) + ∑' ρ : ℂ, farResolventTerm F s t ρ := by
   classical
-  have hgs := summable_genusTerms_of_entireGrowth hF h0 hC hr0 hr2 hg s
-  have hgt := summable_genusTerms_of_entireGrowth hF h0 hC hr0 hr2 hg t
-  have hdiff : Summable (fun ρ : ℂ ↦ (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) - 1 / (t - ρ))) :=
-    (hgs.sub hgt).congr (fun ρ ↦ by ring)
+  have hdiff := hasSum_resolventDifference hF h0 hC hr0 hr2 hg hs ht
   have hpt :
     ∀ ρ : ℂ,
       (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) - 1 / (t - ρ)) =
@@ -147,22 +144,13 @@ theorem logDeriv_sub_eq_near_add_far {F : ℂ → ℂ} (hF : Differentiable ℂ 
         ite_eq_right (not_le.mpr hn), add_zero]
     · simp only [nearResolventDifferenceTerm, farResolventTerm, ite_eq_right hn,
         ite_eq_left (le_of_not_gt hn), zero_add]
-  have hnear : Summable (nearResolventDifferenceTerm F s t) :=
-    (hdiff.sub hfar).congr
-      (fun ρ ↦ by
-        rw [hpt]; ring)
-  have he :
-    logDeriv F s - logDeriv F t =
-      ∑' ρ : ℂ, (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) - 1 / (t - ρ)) := by
-    have hs' := centered_logDeriv_eq_genusSum hF h0 hC hr0 hr2 hg hs hgs
-    have ht' := centered_logDeriv_eq_genusSum hF h0 hC hr0 hr2 hg ht hgt
-    calc
-      _ = (logDeriv F s - logDeriv F 0) - (logDeriv F t - logDeriv F 0) := by ring
-      _ = _ := by
-        rw [hs', ht', ← hgs.tsum_sub hgt]
-        exact tsum_congr (fun ρ ↦ by ring)
-  rw [he, ← hnear.tsum_add hfar]
-  exact tsum_congr hpt
+  have hnear :
+    HasSum (nearResolventDifferenceTerm F s t)
+      (logDeriv F s - logDeriv F t - ∑' ρ, farResolventTerm F s t ρ) := by
+    apply (hdiff.sub hfar.hasSum).congr_fun
+    intro ρ
+    rw [hpt, add_sub_cancel_right]
+  exact (sub_eq_iff_eq_add.mp hnear.tsum_eq.symm)
 
 /-- For entire order-one completion data, its functional equation and right
 half-plane nonvanishing, subtracting the nearby resolvent differences from

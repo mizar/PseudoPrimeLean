@@ -34,7 +34,8 @@ theorem completed_zero_poles_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirich
       (logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction (-1)).re := by
   let D := MeromorphicOn.divisor χ.completedLFunction Set.univ
   let f : ℂ → ℂ := fun z ↦ (D z : ℂ) * (1 / (s - z) + 1 / (1 + z))
-  have hf : Summable f := summable_completed_genus_neg_one hq hp hne hinv hs
+  have hf : HasSum f (logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction (-1)) :=
+    hasSum_genus_neg_one hq hp hne hinv hs
   have hre (z : ℂ) : (f z).re = (D z : ℝ) * ((1 / (s - z)).re + (1 / (1 + z)).re) := by
     change ((D z : ℂ) * _).re = _
     rw [show (D z : ℂ) = ((D z : ℝ) : ℂ) from (Complex.ofReal_intCast _).symm,
@@ -58,9 +59,10 @@ theorem completed_zero_poles_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirich
     (analyticOrderNatAt χ.completedLFunction ρ : ℝ) * (1 / (s - ρ)).re ≤ (f ρ).re := by
     rw [hre, completed_divisor_eq_orderNat hne ρ, Int.cast_natCast]
     exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (hkern (hS ρ hρ)).2) (Nat.cast_nonneg _)
-  rw [completedLogDeriv_genus_eq_neg_one hq hp hne hinv hs, Complex.re_tsum hf]
+  rw [← (Complex.hasSum_re hf).tsum_eq]
   exact
-    (Finset.sum_le_sum hterm).trans ((Complex.reCLM.summable hf).sum_le_tsum S fun z _ ↦ hnonneg z)
+    (Finset.sum_le_sum hterm).trans
+      ((Complex.hasSum_re hf).summable.sum_le_tsum S fun z _ ↦ hnonneg z)
 
 /-- At the ordinate of a zero, the real reciprocal kernel is the reciprocal
 of the real-part gap. -/
@@ -108,7 +110,8 @@ theorem completed_neg_one_bound {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirich
     Complex.ofReal_ofNat, one_add_one_eq_two, div_one, abs_zero] at htwo
   have hfe := completedLogDeriv_functionalEq hp hne (s := 2) (completed_two_ne_zero (χ := χ⁻¹) hinv)
   norm_num only [show (1 : ℂ) - 2 = -1 by norm_num only] at hfe
-  have hlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
+  have hlog : 0 ≤ Real.log q :=
+    Real.log_nonneg (by exact_mod_cast Nat.le_trans (by decide : 1 ≤ 2) hq)
   have hnorm : ‖Complex.log (q : ℂ)‖ = Real.log q := by
     rw [← Complex.natCast_log, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hlog]
   calc
@@ -116,6 +119,20 @@ theorem completed_neg_one_bound {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Dirich
     _ = ‖Complex.log (q : ℂ) + logDeriv χ⁻¹.completedLFunction 2‖ := by rw [hfe]
     _ ≤ ‖Complex.log (q : ℂ)‖ + ‖logDeriv χ⁻¹.completedLFunction 2‖ := norm_add_le _ _
     _ ≤ _ := by linarith only [htwo, hnorm]
+
+/-- For primitive nonprincipal characters and shifts up to one, bound the real part
+of the genus sum centered at minus one. Apply the Euler bound at the shifted point
+and the functional equation at the center for both rectangle and inverse-square counts. -/
+theorem shifted_genus_re_le {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) (t : ℝ) :
+    (logDeriv χ.completedLFunction (((1 + η : ℝ) : ℂ) + Complex.I * t) -
+          logDeriv χ.completedLFunction (-1)).re ≤
+      4 / η + (109 * (Real.log (4 + |t|) + 1) + Real.log q + 4 + 109 * (Real.log 4 + 1)) := by
+  have hs := (Complex.re_le_norm _).trans (completedLogDeriv_smallShift_at hη hη1 χ hne t)
+  have hc :=
+    (neg_le_abs _).trans ((Complex.abs_re_le_norm _).trans (completed_neg_one_bound hq hp hne hinv))
+  rw [Complex.sub_re]
+  linarith only [hs, hc]
 
 /-- Transfer the multiplicity-weighted finite zero sum to the ordinary
 Dirichlet logarithmic derivative in the strip `1 < Re s ≤ 2`.

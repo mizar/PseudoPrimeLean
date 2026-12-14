@@ -60,67 +60,40 @@ theorem inverseTerm_eq_half_invSquare_RH {q : ℕ} [NeZero q] {χ : DirichletCha
     rw [one_div ρ, Complex.inv_re, hr]
     ring
 
-/-- Under individual RH, a primitive nonprincipal character of modulus at least two with
-nonprincipal inverse has a summable Poisson zero series at every Re s > 1/2.
-Subtract the convergent inverse-zero mass from the real genus-one series.
-This justifies finite-sum comparisons and integration of conductor-normalized zero masses. -/
-theorem summable_completed_poisson_terms {q : ℕ} [NeZero q] (hq : 2 ≤ q)
-    {χ : DirichletCharacter ℂ q} (hRH : GRH.DirichletRiemannHypothesis χ) (hp : χ.IsPrimitive)
-    (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {s : ℂ} (hs : 1 / 2 < s.re) :
-    Summable
-      (fun ρ : ℂ ↦
-        (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
-          ((s.re - 1 / 2) / Complex.normSq (s - ρ))) := by
-  have hz :=
-    ((summable_divisor_div_normSq_of_RH hq hRH hp hne hinv).mul_left (1 / 2 : ℝ)).congr
-      (fun ρ ↦ (inverseTerm_eq_half_invSquare_RH hRH hp hne hinv ρ).symm)
-  have hg := Complex.reCLM.summable (summable_completed_genus_terms hq hRH hp hne hinv hs)
-  apply (hg.sub hz).congr
-  intro ρ
-  rw [Complex.reCLM_apply, genusTerm_re_poisson_inverse_RH hRH hp hne hinv]
-  rw [mul_add, add_sub_cancel_right]
-
 /-- For modulus at least two, a primitive nonprincipal character with nonprincipal inverse
 and individual RH has Poisson zero mass at Re s > 1/2 equal to the real completed logarithmic
 derivative plus log q / 2. Take real parts of the convergent centered Hadamard identity,
 then cancel the inverse-zero mass using the functional-equation Hadamard constant.
 The identity isolates the conductor coefficient needed for sharp Mellin-kernel mass estimates. -/
-theorem completed_poissonSum_eq_logDeriv_re {q : ℕ} [NeZero q] (hq : 2 ≤ q)
-    {χ : DirichletCharacter ℂ q} (hRH : GRH.DirichletRiemannHypothesis χ) (hp : χ.IsPrimitive)
-    (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {s : ℂ} (hs : 1 / 2 < s.re) :
-    (∑' ρ : ℂ,
-        (MeromorphicOn.divisor (DirichletCharacter.completedLFunction χ) Set.univ ρ : ℝ) *
-          ((s.re - 1 / 2) / Complex.normSq (s - ρ))) =
-      (logDeriv (DirichletCharacter.completedLFunction χ) s).re + Real.log q / 2 := by
+theorem hasSum_completed_poisson {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
+    (hRH : GRH.DirichletRiemannHypothesis χ) (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1)
+    {s : ℂ} (hs : 1 / 2 < s.re) :
+    HasSum
+      (fun ρ : ℂ ↦
+        (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
+          ((s.re - 1 / 2) / Complex.normSq (s - ρ)))
+      ((logDeriv χ.completedLFunction s).re + Real.log q / 2) := by
   let D : ℂ → ℝ := fun ρ ↦
     (MeromorphicOn.divisor (DirichletCharacter.completedLFunction χ) Set.univ ρ : ℝ)
-  let P : ℂ → ℝ := fun ρ ↦ D ρ * ((s.re - 1 / 2) / Complex.normSq (s - ρ))
   let Z : ℂ → ℝ := fun ρ ↦ D ρ * (1 / ρ).re
   have hz : Summable Z :=
     ((summable_divisor_div_normSq_of_RH hq hRH hp hne hinv).mul_left (1 / 2 : ℝ)).congr
       (fun ρ ↦ (inverseTerm_eq_half_invSquare_RH hRH hp hne hinv ρ).symm)
-  have he :
-    ∀ ρ : ℂ,
-      Complex.reCLM
-          ((MeromorphicOn.divisor (DirichletCharacter.completedLFunction χ) Set.univ ρ : ℂ) *
-            (1 / (s - ρ) + 1 / ρ)) =
-        P ρ + Z ρ :=
-    fun ρ ↦ by
-    rw [Complex.reCLM_apply, genusTerm_re_poisson_inverse_RH hRH hp hne hinv]
-    change D ρ * (_ + _) = D ρ * _ + D ρ * _
-    exact mul_add _ _ _
-  have hps : Summable P := summable_completed_poisson_terms hq hRH hp hne hinv hs
-  have hi := congrArg Complex.reCLM (completedLogDeriv_genus_eq_RH hq hRH hp hne hinv hs)
-  rw [map_sub, Complex.reCLM.map_tsum (summable_completed_genus_terms hq hRH hp hne hinv hs),
-    tsum_congr he, hps.tsum_add hz] at hi
+  have hneS : χ.completedLFunction s ≠ 0 := fun h ↦
+    hs.ne' (completed_zero_re_eq_half_of_RH hRH hp hinv h)
+  have h := (Complex.hasSum_re (hasSum_completed_genus hq hp hne hinv hneS)).sub hz.hasSum
   have hb := primitiveBRe_eq_neg_zeroMass_of_RH hq hRH hp hne hinv
   rw [primitiveBRe, (hp : χ.conductor = q)] at hb
-  change (∑' ρ, P ρ) = _
-  change
-    (logDeriv (DirichletCharacter.completedLFunction χ) 0).re + (1 / 2) * Real.log q =
-      -(∑' ρ, Z ρ) at hb
-  simp only [Complex.reCLM_apply] at hi
-  linarith only [hi, hb]
+  change (logDeriv χ.completedLFunction 0).re + (1 / 2) * Real.log q = -(∑' ρ, Z ρ) at hb
+  have he :
+    (logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction 0).re - (∑' ρ, Z ρ) =
+      (logDeriv χ.completedLFunction s).re + Real.log q / 2 := by
+    rw [Complex.sub_re]
+    linarith only [hb]
+  rw [he] at h
+  apply h.congr_fun
+  intro ρ
+  rw [genusTerm_re_poisson_inverse_RH hRH hp hne hinv, mul_add, add_sub_cancel_right]
 
 /-- At every fixed real part in (1,2], the Poisson zero mass of a primitive nonprincipal
 character satisfying individual RH differs from log q / 2 by a logarithmic height bound.
@@ -152,7 +125,7 @@ theorem uniform_poissonError_log_bound_RH {σ : ℝ} (hσ : 1 < σ) (hσ' : σ �
   have hs : 1 / 2 < ((σ : ℂ) + Complex.I * t).re := by
     rw [hr]
     linarith only [hσ]
-  have he := completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv hs
+  have he := (hasSum_completed_poisson hq hRH hp hne hinv hs).tsum_eq
   rw [hr] at he
   rw [he, add_sub_cancel_right]
   exact (Complex.abs_re_le_norm _).trans (hb q χ hne t)

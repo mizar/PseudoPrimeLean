@@ -32,32 +32,13 @@ theorem two_re_logDeriv_eq_reflectedResolventSum {F : ℂ → ℂ} {ε : ℂ} (h
     {s : ℂ} (hs : F s ≠ 0) (ht : F (1 - star s) ≠ 0) :
     2 * (logDeriv F s).re =
       ∑' ρ : ℂ, ((analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) - 1 / (1 - star s - ρ))).re := by
-  have hgs := summable_genusTerms_of_entireGrowth hF h0 hC hr0 hr2 hg s
-  have hgt := summable_genusTerms_of_entireGrowth hF h0 hC hr0 hr2 hg (1 - star s)
-  have hd :
-    Summable (fun ρ : ℂ ↦ (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) - 1 / (1 - star s - ρ))) :=
-    (hgs.sub hgt).congr (fun ρ ↦ by ring)
-  have hs' := centered_logDeriv_eq_genusSum hF h0 hC hr0 hr2 hg hs hgs
-  have ht' := centered_logDeriv_eq_genusSum hF h0 hC hr0 hr2 hg ht hgt
-  have he :
-    logDeriv F s - logDeriv F (1 - star s) =
-      ∑' ρ : ℂ, (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) - 1 / (1 - star s - ρ)) := by
-    calc
-      _ = (logDeriv F s - logDeriv F 0) - (logDeriv F (1 - star s) - logDeriv F 0) := by ring
-      _ = _ := by
-        rw [hs', ht', ← hgs.tsum_sub hgt]
-        exact tsum_congr (fun ρ ↦ by ring)
+  have hd := hasSum_resolventDifference hF h0 hC hr0 hr2 hg hs ht
   have hre := logDeriv_eq_neg_conjugateReflection hε hfe (hF (1 - star s))
   have hr := congrArg Complex.re hre
   simp only [Complex.neg_re, Complex.star_def, Complex.conj_re] at hr
   change (logDeriv F s).re = -(logDeriv F (1 - star s)).re at hr
-  have hz := congrArg Complex.re he
-  rw [Complex.sub_re] at hz
-  have hm := Complex.reCLM.map_tsum hd
-  change
-    (∑' ρ : ℂ, (analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) - 1 / (1 - star s - ρ))).re =
-      ∑' ρ : ℂ, ((analyticOrderNatAt F ρ : ℂ) * (1 / (s - ρ) - 1 / (1 - star s - ρ))).re at hm
-  linarith only [hr, hz, hm]
+  rw [(Complex.hasSum_re hd).tsum_eq, Complex.sub_re]
+  linarith only [hr]
 
 /-- The real part of the resolvent on the vertical line Re s=a is the Poisson
 fraction (a-Re rho)/((a-Re rho)^2+(T-Im rho)^2). Expand the complex inverse

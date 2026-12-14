@@ -41,7 +41,7 @@ theorem euler_ratio_le_four_div_gap {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
     exact hr1
   have hp : (1 / 2 : ℝ) ≤ (2 : ℝ) ^ (-r) := by
     calc
-      (1 / 2 : ℝ) = (2 : ℝ) ^ (-1 : ℝ) := by norm_num [Real.rpow_neg, Real.rpow_one]
+      (1 / 2 : ℝ) = (2 : ℝ) ^ (-1 : ℝ) := by rw [Real.rpow_neg zero_le_two, Real.rpow_one, one_div]
       _ ≤ (2 : ℝ) ^ (-r) :=
         Real.rpow_le_rpow_of_exponent_le (by norm_num only) (by linarith only [hr1])
   have hden : 1 / (2 * r) ≤ 1 + (2 : ℝ) ^ (-r) / r := by
@@ -104,7 +104,7 @@ theorem completedLogDeriv_smallShift_at {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
   have hordinary : ‖logDeriv χ.LFunction s‖ ≤ 4 / r := by
     have h := norm_L_logDeriv_le_four_div_gap χ hr hr1 t
     have hsEq : s = (((1 + r : ℝ) : ℂ) + t * Complex.I) := by
-      dsimp [s]
+      dsimp only [s]
       rw [mul_comm (Complex.I : ℂ) (t : ℂ)]
     rw [hsEq]
     exact h
@@ -202,9 +202,9 @@ theorem shiftedPoisson_euler_ratio_RH {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : 
     rw [hs]; linarith only [hr]
   have hspos : 0 < s.re := zero_lt_one.trans_le hs1
   have he :=
-    completed_poissonSum_eq_logDeriv_re hq hRH hp hne hinv (s := s)
-      (by
-        rw [hs]; linarith only [hr])
+    (hasSum_completed_poisson hq hRH hp hne hinv (s := s)
+        (by
+          rw [hs]; linarith only [hr])).tsum_eq
   rw [hs, show 1 + r - 1 / 2 = 1 / 2 + r by ring] at he
   have hd :=
     L_logDeriv_sub_gamma_of_regular hne (completed_ne_zero_of_one_le_re hne hs1)
