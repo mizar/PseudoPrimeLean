@@ -22,7 +22,7 @@ def centerRows2750Upper : ℚ :=
   (17320100497 / 500000000000)
 
 /-- The checked block in its integer tick representation. -/
-private noncomputable def capTicks : List EulerTickRow :=
+private noncomputable def capTicks : List TickRow :=
   centerTicks2750Part0 ++ centerTicks2750Part1 ++ centerTicks2750Part2 ++ centerTicks2750Part3 ++
     centerTicks2750Part4 ++
     centerTicks2750Part5 ++

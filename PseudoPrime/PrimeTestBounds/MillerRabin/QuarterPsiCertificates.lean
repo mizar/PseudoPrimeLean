@@ -20,7 +20,7 @@ private theorem take_drop_append {α : Type} (rows : List α) (k : ℕ) (tail : 
   rw [← List.append_assoc, List.take_append_drop]
 
 /-- The portion of block 0 with keys in (0, 1399]. -/
-private noncomputable def psiRows0_0 : List EulerTickRow :=
+private noncomputable def psiRows0_0 : List TickRow :=
   centerTicks0Part0 ++ centerTicks0Part1 ++ centerTicks0Part2 ++ centerTicks0Part3 ++
     centerTicks0Part4 ++
     centerTicks0Part5 ++
@@ -46,7 +46,7 @@ private theorem psi_block0_rows : (psiBlock0.flatMap PsiLogSegment.rows) = cente
     centerRows0, psiRows0_0, List.append_assoc]
 
 /-- The portion of block 250 with keys in (1399, 3299]. -/
-private noncomputable def psiRows250_0 : List EulerTickRow :=
+private noncomputable def psiRows250_0 : List TickRow :=
   centerTicks250Part0 ++ centerTicks250Part1 ++ centerTicks250Part2 ++ centerTicks250Part3 ++
     centerTicks250Part4 ++
     centerTicks250Part5 ++
@@ -72,7 +72,7 @@ private theorem psi_block250_rows : (psiBlock250.flatMap PsiLogSegment.rows) = c
     centerRows250, psiRows250_0, List.append_assoc]
 
 /-- The portion of block 500 with keys in (3299, 5333]. -/
-private noncomputable def psiRows500_0 : List EulerTickRow :=
+private noncomputable def psiRows500_0 : List TickRow :=
   centerTicks500Part0 ++ centerTicks500Part1 ++ centerTicks500Part2 ++ centerTicks500Part3 ++
     centerTicks500Part4 ++
     centerTicks500Part5 ++
@@ -98,7 +98,7 @@ private theorem psi_block500_rows : (psiBlock500.flatMap PsiLogSegment.rows) = c
     centerRows500, psiRows500_0, List.append_assoc]
 
 /-- The portion of block 750 with keys in (5333, 7517]. -/
-private noncomputable def psiRows750_0 : List EulerTickRow :=
+private noncomputable def psiRows750_0 : List TickRow :=
   centerTicks750Part0 ++ centerTicks750Part1 ++ centerTicks750Part2 ++ centerTicks750Part3 ++
     centerTicks750Part4 ++
     centerTicks750Part5 ++
@@ -124,7 +124,7 @@ private theorem psi_block750_rows : (psiBlock750.flatMap PsiLogSegment.rows) = c
     centerRows750, psiRows750_0, List.append_assoc]
 
 /-- The portion of block 1000 with keys in (7517, 9721]. -/
-private noncomputable def psiRows1000_0 : List EulerTickRow :=
+private noncomputable def psiRows1000_0 : List TickRow :=
   centerTicks1000Part0 ++ centerTicks1000Part1 ++ centerTicks1000Part2 ++ centerTicks1000Part3 ++
     centerTicks1000Part4 ++
     centerTicks1000Part5 ++
@@ -151,7 +151,7 @@ private theorem psi_block1000_rows :
     centerRows1000, psiRows1000_0, List.append_assoc]
 
 /-- The portion of block 1250 with keys in (9721, 12071]. -/
-private noncomputable def psiRows1250_0 : List EulerTickRow :=
+private noncomputable def psiRows1250_0 : List TickRow :=
   centerTicks1250Part0 ++ centerTicks1250Part1 ++ centerTicks1250Part2 ++ centerTicks1250Part3 ++
     centerTicks1250Part4 ++
     centerTicks1250Part5 ++
@@ -178,7 +178,7 @@ private theorem psi_block1250_rows :
     centerRows1250, psiRows1250_0, List.append_assoc]
 
 /-- The portion of block 1500 with keys in (12071, 14437]. -/
-private noncomputable def psiRows1500_0 : List EulerTickRow :=
+private noncomputable def psiRows1500_0 : List TickRow :=
   centerTicks1500Part0 ++ centerTicks1500Part1 ++ centerTicks1500Part2 ++ centerTicks1500Part3 ++
     centerTicks1500Part4 ++
     centerTicks1500Part5 ++
@@ -205,7 +205,7 @@ private theorem psi_block1500_rows :
     centerRows1500, psiRows1500_0, List.append_assoc]
 
 /-- The portion of block 1750 with keys in (14437, 16787]. -/
-private noncomputable def psiRows1750_0 : List EulerTickRow :=
+private noncomputable def psiRows1750_0 : List TickRow :=
   centerTicks1750Part0 ++ centerTicks1750Part1 ++ centerTicks1750Part2 ++ centerTicks1750Part3 ++
     centerTicks1750Part4 ++
     centerTicks1750Part5 ++
@@ -232,7 +232,7 @@ private theorem psi_block1750_rows :
     centerRows1750, psiRows1750_0, List.append_assoc]
 
 /-- The portion of block 2000 with keys in (16787, 19273]. -/
-private noncomputable def psiRows2000_0 : List EulerTickRow :=
+private noncomputable def psiRows2000_0 : List TickRow :=
   centerTicks2000Part0 ++ centerTicks2000Part1 ++ centerTicks2000Part2 ++ centerTicks2000Part3 ++
     centerTicks2000Part4 ++
     centerTicks2000Part5 ++
@@ -259,7 +259,7 @@ private theorem psi_block2000_rows :
     centerRows2000, psiRows2000_0, List.append_assoc]
 
 /-- The portion of block 2250 with keys in (19273, 21683]. -/
-private noncomputable def psiRows2250_0 : List EulerTickRow :=
+private noncomputable def psiRows2250_0 : List TickRow :=
   centerTicks2250Part0 ++ centerTicks2250Part1 ++ centerTicks2250Part2 ++ centerTicks2250Part3 ++
     centerTicks2250Part4 ++
     centerTicks2250Part5 ++
@@ -286,7 +286,7 @@ private theorem psi_block2250_rows :
     centerRows2250, psiRows2250_0, List.append_assoc]
 
 /-- The portion of block 2500 with keys in (21683, 24103]. -/
-private noncomputable def psiRows2500_0 : List EulerTickRow :=
+private noncomputable def psiRows2500_0 : List TickRow :=
   centerTicks2500Part0 ++ centerTicks2500Part1 ++ centerTicks2500Part2 ++ centerTicks2500Part3 ++
     centerTicks2500Part4 ++
     centerTicks2500Part5 ++
@@ -313,7 +313,7 @@ private theorem psi_block2500_rows :
     centerRows2500, psiRows2500_0, List.append_assoc]
 
 /-- The portion of block 2750 with keys in (24103, 26701]. -/
-private noncomputable def psiRows2750_0 : List EulerTickRow :=
+private noncomputable def psiRows2750_0 : List TickRow :=
   centerTicks2750Part0 ++ centerTicks2750Part1 ++ centerTicks2750Part2 ++ centerTicks2750Part3 ++
     centerTicks2750Part4 ++
     centerTicks2750Part5 ++
@@ -340,7 +340,7 @@ private theorem psi_block2750_rows :
     centerRows2750, psiRows2750_0, List.append_assoc]
 
 /-- The portion of block 3000 with keys in (26701, 29221]. -/
-private noncomputable def psiRows3000_0 : List EulerTickRow :=
+private noncomputable def psiRows3000_0 : List TickRow :=
   centerTicks3000Part0 ++ centerTicks3000Part1 ++ centerTicks3000Part2 ++ centerTicks3000Part3 ++
     centerTicks3000Part4 ++
     centerTicks3000Part5 ++
@@ -367,7 +367,7 @@ private theorem psi_block3000_rows :
     centerRows3000, psiRows3000_0, List.append_assoc]
 
 /-- The portion of block 3250 with keys in (29221, 31883]. -/
-private noncomputable def psiRows3250_0 : List EulerTickRow :=
+private noncomputable def psiRows3250_0 : List TickRow :=
   centerTicks3250Part0 ++ centerTicks3250Part1 ++ centerTicks3250Part2 ++ centerTicks3250Part3 ++
     centerTicks3250Part4 ++
     centerTicks3250Part5 ++
@@ -394,7 +394,7 @@ private theorem psi_block3250_rows :
     centerRows3250, psiRows3250_0, List.append_assoc]
 
 /-- The portion of block 3500 with keys in (31883, 34361]. -/
-private noncomputable def psiRows3500_0 : List EulerTickRow :=
+private noncomputable def psiRows3500_0 : List TickRow :=
   centerTicks3500Part0 ++ centerTicks3500Part1 ++ centerTicks3500Part2 ++ centerTicks3500Part3 ++
     centerTicks3500Part4 ++
     centerTicks3500Part5 ++
@@ -421,7 +421,7 @@ private theorem psi_block3500_rows :
     centerRows3500, psiRows3500_0, List.append_assoc]
 
 /-- The portion of block 3750 with keys in (34361, 36973]. -/
-private noncomputable def psiRows3750_0 : List EulerTickRow :=
+private noncomputable def psiRows3750_0 : List TickRow :=
   centerTicks3750Part0 ++ centerTicks3750Part1 ++ centerTicks3750Part2 ++ centerTicks3750Part3 ++
     centerTicks3750Part4 ++
     centerTicks3750Part5 ++
@@ -448,7 +448,7 @@ private theorem psi_block3750_rows :
     centerRows3750, psiRows3750_0, List.append_assoc]
 
 /-- The portion of block 4000 with keys in (36973, 39631]. -/
-private noncomputable def psiRows4000_0 : List EulerTickRow :=
+private noncomputable def psiRows4000_0 : List TickRow :=
   centerTicks4000Part0 ++ centerTicks4000Part1 ++ centerTicks4000Part2 ++ centerTicks4000Part3 ++
     centerTicks4000Part4 ++
     centerTicks4000Part5 ++
@@ -475,7 +475,7 @@ private theorem psi_block4000_rows :
     centerRows4000, psiRows4000_0, List.append_assoc]
 
 /-- The portion of block 4250 with keys in (39631, 39760]. -/
-private noncomputable def psiRows4250_0 : List EulerTickRow :=
+private noncomputable def psiRows4250_0 : List TickRow :=
   centerTicks4250Part0.take 10
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -483,7 +483,7 @@ private theorem psiRows4250_0_check :
     psiSegmentCheck 39631 39760 psiRows4250_0 1058914648810813841 = true := by decide +kernel
 
 /-- The portion of block 4250 with keys in (39760, 40000]. -/
-private noncomputable def psiRows4250_1 : List EulerTickRow :=
+private noncomputable def psiRows4250_1 : List TickRow :=
   centerTicks4250Part0.drop 10 ++ centerTicks4250Part1.take 15
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -491,7 +491,7 @@ private theorem psiRows4250_1_check :
     psiSegmentCheck 39760 40000 psiRows4250_1 2648352271258783924 = true := by decide +kernel
 
 /-- The portion of block 4250 with keys in (40000, 40512]. -/
-private noncomputable def psiRows4250_2 : List EulerTickRow :=
+private noncomputable def psiRows4250_2 : List TickRow :=
   centerTicks4250Part1.drop 15 ++ centerTicks4250Part2 ++ centerTicks4250Part3.take 19
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -499,7 +499,7 @@ private theorem psiRows4250_2_check :
     psiSegmentCheck 40000 40512 psiRows4250_2 4665279826928482708 = true := by decide +kernel
 
 /-- The portion of block 4250 with keys in (40512, 41024]. -/
-private noncomputable def psiRows4250_3 : List EulerTickRow :=
+private noncomputable def psiRows4250_3 : List TickRow :=
   centerTicks4250Part3.drop 19 ++ centerTicks4250Part4 ++ centerTicks4250Part5 ++
     centerTicks4250Part6.take 6
 
@@ -508,7 +508,7 @@ private theorem psiRows4250_3_check :
     psiSegmentCheck 40512 41024 psiRows4250_3 4989462323916138922 = true := by decide +kernel
 
 /-- The portion of block 4250 with keys in (41024, 41536]. -/
-private noncomputable def psiRows4250_4 : List EulerTickRow :=
+private noncomputable def psiRows4250_4 : List TickRow :=
   centerTicks4250Part6.drop 6 ++ centerTicks4250Part7 ++ centerTicks4250Part8.take 15
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -516,7 +516,7 @@ private theorem psiRows4250_4_check :
     psiSegmentCheck 41024 41536 psiRows4250_4 5207688175498439078 = true := by decide +kernel
 
 /-- The portion of block 4250 with keys in (41536, 42048]. -/
-private noncomputable def psiRows4250_5 : List EulerTickRow :=
+private noncomputable def psiRows4250_5 : List TickRow :=
   centerTicks4250Part8.drop 15 ++ centerTicks4250Part9 ++ centerTicks4250Part10 ++
     centerTicks4250Part11.take 9
 
@@ -525,7 +525,7 @@ private theorem psiRows4250_5_check :
     psiSegmentCheck 41536 42048 psiRows4250_5 5745877895374321254 = true := by decide +kernel
 
 /-- The portion of block 4250 with keys in (42048, 42257]. -/
-private noncomputable def psiRows4250_6 : List EulerTickRow :=
+private noncomputable def psiRows4250_6 : List TickRow :=
   centerTicks4250Part11.drop 9 ++ centerTicks4250Part12
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -547,7 +547,7 @@ private theorem psi_block4250_rows :
     psiRows4250_4, psiRows4250_5, psiRows4250_6, List.append_assoc, take_drop_append]
 
 /-- The portion of block 4500 with keys in (42257, 42560]. -/
-private noncomputable def psiRows4500_0 : List EulerTickRow :=
+private noncomputable def psiRows4500_0 : List TickRow :=
   centerTicks4500Part0 ++ centerTicks4500Part1.take 12
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -555,7 +555,7 @@ private theorem psiRows4500_0_check :
     psiSegmentCheck 42257 42560 psiRows4500_0 3409635156086852657 = true := by decide +kernel
 
 /-- The portion of block 4500 with keys in (42560, 43072]. -/
-private noncomputable def psiRows4500_1 : List EulerTickRow :=
+private noncomputable def psiRows4500_1 : List TickRow :=
   centerTicks4500Part1.drop 12 ++ centerTicks4500Part2 ++ centerTicks4500Part3 ++
     centerTicks4500Part4.take 4
 
@@ -564,7 +564,7 @@ private theorem psiRows4500_1_check :
     psiSegmentCheck 42560 43072 psiRows4500_1 5545653290714286770 = true := by decide +kernel
 
 /-- The portion of block 4500 with keys in (43072, 43584]. -/
-private noncomputable def psiRows4500_2 : List EulerTickRow :=
+private noncomputable def psiRows4500_2 : List TickRow :=
   centerTicks4500Part4.drop 4 ++ centerTicks4500Part5 ++ centerTicks4500Part6.take 2
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -572,7 +572,7 @@ private theorem psiRows4500_2_check :
     psiSegmentCheck 43072 43584 psiRows4500_2 4057201554184763096 = true := by decide +kernel
 
 /-- The portion of block 4500 with keys in (43584, 44096]. -/
-private noncomputable def psiRows4500_3 : List EulerTickRow :=
+private noncomputable def psiRows4500_3 : List TickRow :=
   centerTicks4500Part6.drop 2 ++ centerTicks4500Part7 ++ centerTicks4500Part8.take 11
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -580,7 +580,7 @@ private theorem psiRows4500_3_check :
     psiSegmentCheck 43584 44096 psiRows4500_3 5237306951772557765 = true := by decide +kernel
 
 /-- The portion of block 4500 with keys in (44096, 44608]. -/
-private noncomputable def psiRows4500_4 : List EulerTickRow :=
+private noncomputable def psiRows4500_4 : List TickRow :=
   centerTicks4500Part8.drop 11 ++ centerTicks4500Part9 ++ centerTicks4500Part10.take 18
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -588,7 +588,7 @@ private theorem psiRows4500_4_check :
     psiSegmentCheck 44096 44608 psiRows4500_4 4975352738855312260 = true := by decide +kernel
 
 /-- The portion of block 4500 with keys in (44608, 44917]. -/
-private noncomputable def psiRows4500_5 : List EulerTickRow :=
+private noncomputable def psiRows4500_5 : List TickRow :=
   centerTicks4500Part10.drop 18 ++ centerTicks4500Part11 ++ centerTicks4500Part12
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -609,7 +609,7 @@ private theorem psi_block4500_rows :
     psiRows4500_4, psiRows4500_5, List.append_assoc, take_drop_append]
 
 /-- The portion of block 4750 with keys in (44917, 45120]. -/
-private noncomputable def psiRows4750_0 : List EulerTickRow :=
+private noncomputable def psiRows4750_0 : List TickRow :=
   centerTicks4750Part0.take 15
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -617,7 +617,7 @@ private theorem psiRows4750_0_check :
     psiSegmentCheck 44917 45120 psiRows4750_0 1607183654066321471 = true := by decide +kernel
 
 /-- The portion of block 4750 with keys in (45120, 45632]. -/
-private noncomputable def psiRows4750_1 : List EulerTickRow :=
+private noncomputable def psiRows4750_1 : List TickRow :=
   centerTicks4750Part0.drop 15 ++ centerTicks4750Part1 ++ centerTicks4750Part2 ++
     centerTicks4750Part3.take 2
 
@@ -626,7 +626,7 @@ private theorem psiRows4750_1_check :
     psiSegmentCheck 45120 45632 psiRows4750_1 5039587291428646624 = true := by decide +kernel
 
 /-- The portion of block 4750 with keys in (45632, 46144]. -/
-private noncomputable def psiRows4750_2 : List EulerTickRow :=
+private noncomputable def psiRows4750_2 : List TickRow :=
   centerTicks4750Part3.drop 2 ++ centerTicks4750Part4 ++ centerTicks4750Part5.take 6
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -634,7 +634,7 @@ private theorem psiRows4750_2_check :
     psiSegmentCheck 45632 46144 psiRows4750_2 4722919113217553777 = true := by decide +kernel
 
 /-- The portion of block 4750 with keys in (46144, 46656]. -/
-private noncomputable def psiRows4750_3 : List EulerTickRow :=
+private noncomputable def psiRows4750_3 : List TickRow :=
   centerTicks4750Part5.drop 6 ++ centerTicks4750Part6 ++ centerTicks4750Part7.take 14
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -642,7 +642,7 @@ private theorem psiRows4750_3_check :
     psiSegmentCheck 46144 46656 psiRows4750_3 5157663729090456107 = true := by decide +kernel
 
 /-- The portion of block 4750 with keys in (46656, 47168]. -/
-private noncomputable def psiRows4750_4 : List EulerTickRow :=
+private noncomputable def psiRows4750_4 : List TickRow :=
   centerTicks4750Part7.drop 14 ++ centerTicks4750Part8 ++ centerTicks4750Part9
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -650,7 +650,7 @@ private theorem psiRows4750_4_check :
     psiSegmentCheck 46656 47168 psiRows4750_4 4947766714412638010 = true := by decide +kernel
 
 /-- The portion of block 4750 with keys in (47168, 47680]. -/
-private noncomputable def psiRows4750_5 : List EulerTickRow :=
+private noncomputable def psiRows4750_5 : List TickRow :=
   centerTicks4750Part10 ++ centerTicks4750Part11 ++ centerTicks4750Part12.take 7
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -658,7 +658,7 @@ private theorem psiRows4750_5_check :
     psiSegmentCheck 47168 47680 psiRows4750_5 5060575259945864255 = true := by decide +kernel
 
 /-- The portion of block 4750 with keys in (47680, 47701]. -/
-private noncomputable def psiRows4750_6 : List EulerTickRow :=
+private noncomputable def psiRows4750_6 : List TickRow :=
   centerTicks4750Part12.drop 7
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -681,7 +681,7 @@ private theorem psi_block4750_rows :
     List.take_append_drop]
 
 /-- The portion of block 5000 with keys in (47701, 48192]. -/
-private noncomputable def psiRows5000_0 : List EulerTickRow :=
+private noncomputable def psiRows5000_0 : List TickRow :=
   centerTicks5000Part0 ++ centerTicks5000Part1 ++ centerTicks5000Part2.take 4
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -689,7 +689,7 @@ private theorem psiRows5000_0_check :
     psiSegmentCheck 47701 48192 psiRows5000_0 4742143828978979417 = true := by decide +kernel
 
 /-- The portion of block 5000 with keys in (48192, 48704]. -/
-private noncomputable def psiRows5000_1 : List EulerTickRow :=
+private noncomputable def psiRows5000_1 : List TickRow :=
   centerTicks5000Part2.drop 4 ++ centerTicks5000Part3 ++ centerTicks5000Part4.take 11
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -697,7 +697,7 @@ private theorem psiRows5000_1_check :
     psiSegmentCheck 48192 48704 psiRows5000_1 5070527624648988805 = true := by decide +kernel
 
 /-- The portion of block 5000 with keys in (48704, 49216]. -/
-private noncomputable def psiRows5000_2 : List EulerTickRow :=
+private noncomputable def psiRows5000_2 : List TickRow :=
   centerTicks5000Part4.drop 11 ++ centerTicks5000Part5 ++ centerTicks5000Part6 ++
     centerTicks5000Part7.take 3
 
@@ -706,7 +706,7 @@ private theorem psiRows5000_2_check :
     psiSegmentCheck 48704 49216 psiRows5000_2 5615476683282320130 = true := by decide +kernel
 
 /-- The portion of block 5000 with keys in (49216, 49728]. -/
-private noncomputable def psiRows5000_3 : List EulerTickRow :=
+private noncomputable def psiRows5000_3 : List TickRow :=
   centerTicks5000Part7.drop 3 ++ centerTicks5000Part8 ++ centerTicks5000Part9.take 9
 
 /-- Check the interval, grid and exact log total of this portion. -/
@@ -714,7 +714,7 @@ private theorem psiRows5000_3_check :
     psiSegmentCheck 49216 49728 psiRows5000_3 4972273786649221438 = true := by decide +kernel
 
 /-- The portion of block 5000 with keys in (49728, 50000]. -/
-private noncomputable def psiRows5000_4 : List EulerTickRow :=
+private noncomputable def psiRows5000_4 : List TickRow :=
   centerTicks5000Part9.drop 9 ++ centerTicks5000Part10
 
 /-- Check the interval, grid and exact log total of this portion. -/

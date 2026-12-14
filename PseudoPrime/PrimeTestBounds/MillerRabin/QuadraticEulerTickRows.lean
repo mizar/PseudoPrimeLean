@@ -183,7 +183,7 @@ private theorem tick_ratio_check {m : ℕ} (hm : 0 < m) (ticks : Fin 10 → ℕ)
 /-- Compact data for one prime-power row. The fields `p` and `k` encode the power,
 `j` normalizes the logarithm enclosed by `lo` and `hi`, and `ticks` gives one
 lower root tick per fixed node. The adjacent upper ticks are implicit. -/
-structure EulerTickRow where
+structure TickRow where
   p : ℕ
   k : ℕ
   j : ℕ
@@ -192,17 +192,17 @@ structure EulerTickRow where
   ticks : Fin 10 → ℕ
 
 /-- Decode the compact data for the existing Euler-center consumers. -/
-def EulerTickRow.toRow (r : EulerTickRow) : EulerCenterRow :=
+def TickRow.toRow (r : TickRow) : EulerCenterRow :=
   ⟨r.p, r.k, r.j, r.lo, r.hi, eulerTickRatios r.ticks⟩
 
 /-- Sum the integer products for the upper bounds on the Euler rows. -/
-def eulerTickUpperSum (rows : List EulerTickRow) : ℤ :=
+def eulerTickUpperSum (rows : List TickRow) : ℤ :=
   (rows.map fun r ↦ eulerLogTick r.hi * eulerTickUpper r.ticks).sum
 
 /-- Decode the integer sum to the existing rational sum when log ticks are exact. -/
-theorem euler_tick_upper_sum_decode (rows : List EulerTickRow)
+theorem euler_tick_upper_sum_decode (rows : List TickRow)
     (h : ∀ r ∈ rows, (r.hi.den : ℤ) ∣ 10000000000000000) :
-    ((rows.map EulerTickRow.toRow).map
+    ((rows.map TickRow.toRow).map
           (fun r ↦ r.hi * AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper r.ratios)).sum =
       (eulerTickUpperSum rows : ℚ) / (10000000000000000 * (100000000 * (eulerTickScale : ℚ))) := by
   simp only [eulerTickUpperSum, Int.cast_list_sum, List.map_map, Function.comp_def, div_eq_mul_inv]
@@ -221,12 +221,12 @@ theorem euler_tick_upper_sum_decode (rows : List EulerTickRow)
       ring
 
 /-- An integer cross-product comparison certifies the corresponding rational cap. -/
-theorem euler_tick_upper_sum_le (rows : List EulerTickRow) (cap : ℚ)
+theorem euler_tick_upper_sum_le (rows : List TickRow) (cap : ℚ)
     (hgrid : ∀ r ∈ rows, (r.hi.den : ℤ) ∣ 10000000000000000)
     (hcap :
       eulerTickUpperSum rows * (cap.den : ℤ) ≤
         cap.num * (10000000000000000 * (100000000 * (eulerTickScale : ℤ)))) :
-    ((rows.map EulerTickRow.toRow).map
+    ((rows.map TickRow.toRow).map
           (fun r ↦ r.hi * AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper r.ratios)).sum ≤
       cap := by
   rw [euler_tick_upper_sum_decode rows hgrid, ← cap.num_div_den]
@@ -237,16 +237,16 @@ theorem euler_tick_upper_sum_le (rows : List EulerTickRow) (cap : ℚ)
   exact_mod_cast hcap
 
 /-- Check that a block has exact log ticks and that its integer sum meets the cap. -/
-def eulerTickCapCheck (rows : List EulerTickRow) (cap : ℚ) : Bool :=
+def eulerTickCapCheck (rows : List TickRow) (cap : ℚ) : Bool :=
   (rows.all fun r ↦ decide ((r.hi.den : ℤ) ∣ 10000000000000000)) &&
     decide
       (eulerTickUpperSum rows * (cap.den : ℤ) ≤
         cap.num * (10000000000000000 * (100000000 * (eulerTickScale : ℤ))))
 
 /-- Transfer the combined integer block check to the decoded rational sum. -/
-theorem euler_tick_cap_sound {rows : List EulerTickRow} {cap : ℚ}
+theorem euler_tick_cap_sound {rows : List TickRow} {cap : ℚ}
     (h : eulerTickCapCheck rows cap = true) :
-    ((rows.map EulerTickRow.toRow).map
+    ((rows.map TickRow.toRow).map
           (fun r ↦ r.hi * AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper r.ratios)).sum ≤
       cap := by
   obtain ⟨hg, hc⟩ := Bool.and_eq_true_iff.mp h
@@ -255,7 +255,7 @@ theorem euler_tick_cap_sound {rows : List EulerTickRow} {cap : ℚ}
       (of_decide_eq_true hc)
 
 /-- Check the prime, logarithm and weight sign and compare roots over the integers. -/
-def eulerTickCheck (r : EulerTickRow) : Bool :=
+def eulerTickCheck (r : TickRow) : Bool :=
   @decide r.p.Prime (Nat.decidablePrime' r.p) &&
     decide
       (∀ i : Fin 10,
@@ -266,7 +266,7 @@ def eulerTickCheck (r : EulerTickRow) : Bool :=
     decide (0 ≤ eulerTickLower r.ticks)
 
 /-- A successful compact row check implies the existing rational row check. -/
-private theorem euler_tick_sound {r : EulerTickRow} (h : eulerTickCheck r = true) :
+private theorem euler_tick_sound {r : TickRow} (h : eulerTickCheck r = true) :
     eulerCenterRowCheck r.toRow = true := by
   obtain ⟨h, hn⟩ := Bool.and_eq_true_iff.mp h
   obtain ⟨h, hl⟩ := Bool.and_eq_true_iff.mp h
@@ -285,8 +285,8 @@ private theorem euler_tick_sound {r : EulerTickRow} (h : eulerTickCheck r = true
       ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨hp, hratio⟩, hl⟩, decide_eq_true hnon⟩
 
 /-- Decode a checked list without rerunning its rational root comparisons. -/
-theorem euler_tick_rows_sound {rows : List EulerTickRow} (h : rows.all eulerTickCheck = true) :
-    (rows.map EulerTickRow.toRow).all eulerCenterRowCheck = true := by
+theorem euler_tick_rows_sound {rows : List TickRow} (h : rows.all eulerTickCheck = true) :
+    (rows.map TickRow.toRow).all eulerCenterRowCheck = true := by
   rw [List.all_map]
   exact List.all_eq_true.mpr (fun r hr ↦ euler_tick_sound (List.all_eq_true.mp h r hr))
 

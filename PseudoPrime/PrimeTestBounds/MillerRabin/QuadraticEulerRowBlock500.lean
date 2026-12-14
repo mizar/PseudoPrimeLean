@@ -15,7 +15,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticEulerTickRows
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Store one group of lower root ticks for the fixed nodes. -/
-noncomputable def centerTicks500Part0 : List EulerTickRow :=
+noncomputable def centerTicks500Part0 : List TickRow :=
   [⟨3301, 0, 12, (81019807287338493 / 10000000000000000), (40509903673669247 / 5000000000000000),
       ![202032947294326733011952976, 89858185986731274732129891, 26653903336714589140934029,
         5272683627572754014005827, 463914616723260382271783, 18154314153421088647053,
@@ -102,7 +102,7 @@ private theorem center_ticks500_part0 : centerTicks500Part0.all eulerTickCheck =
   decide +kernel
 
 /-- Store one group of lower root ticks for the fixed nodes. -/
-noncomputable def centerTicks500Part1 : List EulerTickRow :=
+noncomputable def centerTicks500Part1 : List TickRow :=
   [⟨3461, 0, 12, (16298625681032001 / 2000000000000000), (40746564232580003 / 5000000000000000),
       ![192237593308475842942395950, 85097766341900338761328110, 25063280863713485591390000,
         4911312867450907259976408, 426026997384269263614430, 16358989797493941374195,
@@ -189,7 +189,7 @@ private theorem center_ticks500_part1 : centerTicks500Part1.all eulerTickCheck =
   decide +kernel
 
 /-- Store one group of lower root ticks for the fixed nodes. -/
-noncomputable def centerTicks500Part2 : List EulerTickRow :=
+noncomputable def centerTicks500Part2 : List TickRow :=
   [⟨3593, 0, 12, (327469711359767 / 40000000000000), (81867427899941751 / 10000000000000000),
       ![184828918341129688161395607, 81512497559875003707404576, 23872924119605921961959395,
         4643165610667093607593175, 398269463491501652720328, 15065866755275670024342,
@@ -276,7 +276,7 @@ private theorem center_ticks500_part2 : centerTicks500Part2.all eulerTickCheck =
   decide +kernel
 
 /-- Store one group of lower root ticks for the fixed nodes. -/
-noncomputable def centerTicks500Part3 : List EulerTickRow :=
+noncomputable def centerTicks500Part3 : List TickRow :=
   [⟨3739, 0, 12, (822657347185777 / 100000000000000), (82265734778577701 / 10000000000000000),
       ![177258374165982783968872481, 77863014763172738133144927, 22668244865289598523250130,
         4373879380932524913872535, 370715003211323666936080, 13801871404581914601209,
@@ -363,7 +363,7 @@ private theorem center_ticks500_part3 : centerTicks500Part3.all eulerTickCheck =
   decide +kernel
 
 /-- Store one group of lower root ticks for the fixed nodes. -/
-noncomputable def centerTicks500Part4 : List EulerTickRow :=
+noncomputable def centerTicks500Part4 : List TickRow :=
   [⟨3917, 0, 12, (661846506443719 / 80000000000000), (20682703341366219 / 2500000000000000),
       ![168810225446218503723106452, 73807992429742883492566594, 21338326547075685621456265,
         4079149690340287485435248, 340944407573003526905453, 12459543841797684799335,
@@ -450,7 +450,7 @@ private theorem center_ticks500_part4 : centerTicks500Part4.all eulerTickCheck =
   decide +kernel
 
 /-- Store one group of lower root ticks for the fixed nodes. -/
-noncomputable def centerTicks500Part5 : List EulerTickRow :=
+noncomputable def centerTicks500Part5 : List TickRow :=
   [⟨4079, 0, 12, (83136071361982147 / 10000000000000000), (20784017855495537 / 2500000000000000),
       ![161777682371048133939861936, 70447119316436297613749399, 20243247412915601269958508,
         3838569798775186861619560, 316959176927126835521039, 11396771692729760892416,
@@ -537,7 +537,7 @@ private theorem center_ticks500_part5 : centerTicks500Part5.all eulerTickCheck =
   decide +kernel
 
 /-- Store one group of lower root ticks for the fixed nodes. -/
-noncomputable def centerTicks500Part6 : List EulerTickRow :=
+noncomputable def centerTicks500Part6 : List TickRow :=
   [⟨4241, 0, 13, (835255436602887 / 100000000000000), (83525543726657739 / 10000000000000000),
       ![155295300671563350251959540, 67361459244540614985174649, 19243818218380116533977757,
         3620742096105301978989691, 295499744406202056085055, 10460918067056195414431,
@@ -624,7 +624,7 @@ private theorem center_ticks500_part6 : centerTicks500Part6.all eulerTickCheck =
   decide +kernel
 
 /-- Store one group of lower root ticks for the fixed nodes. -/
-noncomputable def centerTicks500Part7 : List EulerTickRow :=
+noncomputable def centerTicks500Part7 : List TickRow :=
   [⟨4421, 0, 13, (2098530297608319 / 250000000000000), (41970605984807331 / 5000000000000000),
       ![148663194016647111098512770, 64217206259752414625257631, 18231538992329331982778892,
         3401881861652008257785469, 274197236333196677194933, 9546734993400618574445,
@@ -711,7 +711,7 @@ private theorem center_ticks500_part7 : centerTicks500Part7.all eulerTickCheck =
   decide +kernel
 
 /-- Store one group of lower root ticks for the fixed nodes. -/
-noncomputable def centerTicks500Part8 : List EulerTickRow :=
+noncomputable def centerTicks500Part8 : List TickRow :=
   [⟨4583, 0, 13, (8430109081126737 / 1000000000000000), (42150545438165611 / 5000000000000000),
       ![143150427687828213019370873, 61613753133810657007092371, 17398234718298166999238380,
         3223110642226839346028141, 256998303788832948429165, 8820035112557261403161,
@@ -798,7 +798,7 @@ private theorem center_ticks500_part8 : centerTicks500Part8.all eulerTickCheck =
   decide +kernel
 
 /-- Store one group of lower root ticks for the fixed nodes. -/
-noncomputable def centerTicks500Part9 : List EulerTickRow :=
+noncomputable def centerTicks500Part9 : List TickRow :=
   [⟨4751, 0, 13, (677288831824561 / 80000000000000), (84661104043082901 / 10000000000000000),
       ![137840143973725346268378880, 59114934812993663631915237, 16602728285754272925930068,
         3053672474193262304824242, 240872347517271845420286, 8148411125620435223531,
@@ -885,7 +885,7 @@ private theorem center_ticks500_part9 : centerTicks500Part9.all eulerTickCheck =
   decide +kernel
 
 /-- Store one group of lower root ticks for the fixed nodes. -/
-noncomputable def centerTicks500Part10 : List EulerTickRow :=
+noncomputable def centerTicks500Part10 : List TickRow :=
   [⟨4933, 0, 13, (42518512989271749 / 5000000000000000), (85037026043545547 / 10000000000000000),
       ![132505324121604990149071486, 56613788382864911139910922, 15810862065950042584047579,
         2886245885443146333383383, 225112697531715624763103, 7501628379423470277425,
@@ -972,7 +972,7 @@ private theorem center_ticks500_part10 : centerTicks500Part10.all eulerTickCheck
   decide +kernel
 
 /-- Store one group of lower root ticks for the fixed nodes. -/
-noncomputable def centerTicks500Part11 : List EulerTickRow :=
+noncomputable def centerTicks500Part11 : List TickRow :=
   [⟨5077, 0, 13, (17064951623136167 / 2000000000000000), (21331189545170321 / 2500000000000000),
       ![128561958091734567621533700, 54771137693113562379346485, 15230378190353272622167802,
         2764325976739547895447146, 213750483550976489724337, 7041484708738689330261,
@@ -1059,7 +1059,7 @@ private theorem center_ticks500_part11 : centerTicks500Part11.all eulerTickCheck
   decide +kernel
 
 /-- Store one group of lower root ticks for the fixed nodes. -/
-noncomputable def centerTicks500Part12 : List EulerTickRow :=
+noncomputable def centerTicks500Part12 : List TickRow :=
   [⟨5261, 0, 13, (85680763983515153 / 10000000000000000), (21420191012128803 / 2500000000000000),
       ![123844944572382897227516623, 52574052311837059281905286, 14541566967302208673783416,
         2620580754855228716063316, 200482771190680532736808, 6511030594505019525132,
@@ -1117,7 +1117,7 @@ noncomputable def centerRows500 : List EulerCenterRow :=
         centerTicks500Part10 ++
         centerTicks500Part11 ++
         centerTicks500Part12).map
-    EulerTickRow.toRow
+    TickRow.toRow
 
 /-- Integer root comparisons and the row checks certify all decoded rows. -/
 theorem centerRows500_check : centerRows500.all eulerCenterRowCheck = true := by

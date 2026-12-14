@@ -14,21 +14,21 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticEulerTickRows
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Check the support interval and exact lower logarithm ticks for one row. -/
-def psiRowCheck (a b : ℕ) (r : EulerTickRow) : Bool :=
+def psiRowCheck (a b : ℕ) (r : TickRow) : Bool :=
   let m := r.p ^ (r.k + 1)
   decide (a < m ∧ m ≤ b ∧ (r.lo.den : ℤ) ∣ 10000000000000000)
 
 /-- Check a disjoint interval of the Euler table and its integer logarithm sum. -/
-def psiSegmentCheck (a b : ℕ) (rows : List EulerTickRow) (total : ℤ) : Bool :=
+def psiSegmentCheck (a b : ℕ) (rows : List TickRow) (total : ℤ) : Bool :=
   rows.all (psiRowCheck a b) && decide ((rows.map fun r ↦ eulerLogTick r.lo).sum = total)
 
 /-- A checked interval supplies key bounds and the exact rational logarithm sum. -/
-theorem psi_segment_sound {a b : ℕ} {rows : List EulerTickRow} {total : ℤ}
+theorem psi_segment_sound {a b : ℕ} {rows : List TickRow} {total : ℤ}
     (h : psiSegmentCheck a b rows total = true) :
-    (∀ r ∈ rows.map EulerTickRow.toRow, a < r.p ^ (r.k + 1) ∧ r.p ^ (r.k + 1) ≤ b) ∧
-      ((rows.map EulerTickRow.toRow).map (·.lo)).sum = (total : ℚ) / 10000000000000000 := by
+    (∀ r ∈ rows.map TickRow.toRow, a < r.p ^ (r.k + 1) ∧ r.p ^ (r.k + 1) ≤ b) ∧
+      ((rows.map TickRow.toRow).map (·.lo)).sum = (total : ℚ) / 10000000000000000 := by
   obtain ⟨hg, hs⟩ := Bool.and_eq_true_iff.mp h
-  have hr (r : EulerTickRow) (hm : r ∈ rows) :
+  have hr (r : TickRow) (hm : r ∈ rows) :
     a < r.p ^ (r.k + 1) ∧ r.p ^ (r.k + 1) ≤ b ∧ (r.lo.den : ℤ) ∣ 10000000000000000 :=
     of_decide_eq_true (List.all_eq_true.mp hg r hm)
   constructor
@@ -69,9 +69,9 @@ structure PsiLogSegment where
   sum_eq : (rows.map (·.lo)).sum = (total : ℚ) / 10000000000000000
 
 /-- Package a checked tick interval as a decoded logarithm segment. -/
-def psiLogSegment {a b : ℕ} {rows : List EulerTickRow} {total : ℤ}
+def psiLogSegment {a b : ℕ} {rows : List TickRow} {total : ℤ}
     (h : psiSegmentCheck a b rows total = true) : PsiLogSegment :=
-  ⟨rows.map EulerTickRow.toRow, a, b, total, (psi_segment_sound h).1, (psi_segment_sound h).2⟩
+  ⟨rows.map TickRow.toRow, a, b, total, (psi_segment_sound h).1, (psi_segment_sound h).2⟩
 
 /-- Add segment totals for the intervals wholly included at the cutoff. -/
 def psiSegmentPrefix (segments : List PsiLogSegment) (B : ℕ) : ℤ :=
