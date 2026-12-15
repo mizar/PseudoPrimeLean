@@ -90,7 +90,11 @@ theorem refined_residual_le_envelope {L R : ℝ} (hR : 522 ≤ R) (hLR : (261 / 
       (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) *
         (R ^ 2) ^ (-(27 / 25 : ℝ)) *
         ((21 / 8 : ℝ) + Real.log (R ^ 2)) ^ 5) := by
-    positivity
+    exact
+      mul_nonneg
+        (mul_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
+          (Real.rpow_nonneg (sq_nonneg R) _))
+        (pow_nonneg (add_nonneg (by norm_num only) hlog) _)
   have hL : L ≤ (500 / 261 : ℝ) * R := by linarith only [hLR]
   have hm :=
     mul_le_mul_of_nonneg_right (show 2 * L ≤ 2 * ((500 / 261 : ℝ) * R) by linarith only [hL]) hc

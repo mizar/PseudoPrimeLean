@@ -61,7 +61,7 @@ theorem refined_root_sqrt_cap {L K : ℝ} (hL : 1000 ≤ L) (hK : 0 ≤ K) (hK3 
     mul_le_mul_of_nonneg_right (show (57 / 100 : ℝ) ≤ (151 / 200 : ℝ) ^ 2 by norm_num only) hL0
   have hsq : refinedPaperRoot L K ^ 2 ≤ ((151 / 200 : ℝ) * Real.sqrt L) ^ 2 := by
     nlinarith only [hu, hm, hs]
-  exact (sq_le_sq₀ hr (by positivity)).mp hsq
+  exact (sq_le_sq₀ hr (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))).mp hsq
 
 /-- The inner scalar gap holds at the paper root for `L ≥ 1000` when the
 cutoff logarithm lies in `[0,27]`. The root bounds and a linear estimate for
@@ -74,7 +74,7 @@ theorem refined_root_inner_gap_small {L K y : ℝ} (hL : 1000 ≤ L) (hK : 0 ≤
         1600 := by
   have hL0 : 0 ≤ L := by linarith only [hL]
   have hs : Real.sqrt L ≤ (5 / 158 : ℝ) * L := by
-    apply (Real.sqrt_le_left (by positivity)).mpr
+    apply (Real.sqrt_le_left (mul_nonneg (by norm_num only) hL0)).mpr
     nlinarith only [hL, sq_nonneg (L - 1000)]
   have hr := refined_root_lower hL0 hK
   have ht :=
@@ -96,7 +96,7 @@ theorem refined_root_inner_gap_large {L K y : ℝ} (hL : 1000000 ≤ L) (hK : 0 
   have hL0 : 0 ≤ L := by linarith only [hL]
   have h1000 : 1000 ≤ L := by linarith only [hL]
   have hs : Real.sqrt L ≤ L / 1000 := by
-    apply (Real.sqrt_le_left (by positivity)).mpr
+    apply (Real.sqrt_le_left (div_nonneg hL0 (by norm_num only))).mpr
     nlinarith only [hL, sq_nonneg (L - 1000000)]
   have hr := refined_root_lower hL0 hK
   have ht :=
@@ -112,7 +112,7 @@ theorem refined_root_outer_gap {L K : ℝ} (hL : 10000000000 ≤ L) (hK : 0 ≤ 
   have hL0 : 0 ≤ L := by linarith only [hL]
   have h1000 : 1000 ≤ L := by linarith only [hL]
   have hs : Real.sqrt L ≤ L / 100000 := by
-    apply (Real.sqrt_le_left (by positivity)).mpr
+    apply (Real.sqrt_le_left (div_nonneg hL0 (by norm_num only))).mpr
     nlinarith only [hL, sq_nonneg (L - 10000000000)]
   have hr := refined_root_lower hL0 hK
   have ht :=

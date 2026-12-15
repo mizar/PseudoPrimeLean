@@ -1564,7 +1564,7 @@ theorem refined_18_upper_support_lower (hRH : RiemannHypothesis) {x : ℝ} (hx :
   rw [sub_div, mul_div_assoc (13 * (12 * Real.exp 9 - 48)), hp] at hd
   have heq : x * (4 * Real.exp 18 - 76) / Real.sqrt x = Real.sqrt x * (4 * Real.exp 18 - 76) := by
     nth_rw 1 [← Real.sq_sqrt hx.le]
-    field_simp [hs.ne']
+    rw [sq, mul_right_comm _ _ (_ - _), mul_div_cancel_right₀ _ hs.ne']
   simpa only [heq] using hd
 
 /-- At a positive cutoff, the finite width-24 principal sum dominates a
@@ -1691,7 +1691,7 @@ theorem refined_24_outer_index_gap {L K h : ℝ} (hL : 1000 ≤ L) (hK : 0 ≤ K
   have hcost := refined_large_index_cost hL hrlo hrhi hh
   rw [Real.sqrt_sq (refined_paper_root_positive L K).le] at hcost
   have hs : Real.sqrt L ≤ L / 100000 := by
-    apply (Real.sqrt_le_left (by positivity)).mpr
+    apply (Real.sqrt_le_left (div_nonneg hL0 (by norm_num only))).mpr
     nlinarith only [hbig, sq_nonneg (L - 10000000000)]
   have ht :=
     (refined_root_sqrt_cap hL hK hK3).trans

@@ -72,6 +72,22 @@ theorem spline_zeta_explicit_formula (hRH : RiemannHypothesis) {f : ℝ → ℝ}
       (hPair.const_smul (1 / (2 * Real.pi) : ℝ))
   exact tendsto_nhds_unique hl (hr.congr' (Filter.Eventually.of_forall fun n ↦ (hSmooth n).symm))
 
+/-- At one, the Mellin frequency is the negative imaginary pole frequency.
+Compare the two components and collect the factors of π for the spline
+correlation and the reflected appendix formula. -/
+theorem spline_mellin_frequency_one :
+    AnalyticNumberTheory.General.mellinFourierFrequency 1 =
+      -(Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ)) := by
+  apply Complex.ext
+  · simp only [AnalyticNumberTheory.General.mellinFourierFrequency_re, Complex.one_im, zero_div,
+      Complex.mul_re, Complex.I_re, Complex.ofReal_im, zero_mul, mul_zero, sub_zero, Complex.neg_re,
+      neg_zero]
+  · simp only [AnalyticNumberTheory.General.mellinFourierFrequency_im, Complex.one_re,
+      Complex.mul_im, Complex.I_re, Complex.ofReal_im, Complex.I_im, Complex.ofReal_re, zero_mul,
+      one_mul, zero_add, Complex.neg_im]
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    ring
+
 /-- Zeta's explicit formula for the correlation used by the signed upper bound. -/
 theorem refined_correlation_zeta_formula (hRH : RiemannHypothesis) {K : ℝ} (hK : 0 ≤ K)
     (hDecay : ∀ t : ℝ, ‖splineAngularFourier refinedSplineCorrelation t‖ ≤ K / (1 / 4 + t ^ 2)) :
@@ -96,18 +112,7 @@ theorem refined_correlation_zeta_formula (hRH : RiemannHypothesis) {K : ℝ} (hK
     spline_zeta_explicit_formula hRH he hc (hc.integrable_of_hasCompactSupport hcs) hcs hOut hBound
       hK hDecay
   have hEven (x : ℝ) : (f (-x) : ℂ) = f x := congrArg Complex.ofReal (he x)
-  have hFreq :
-    AnalyticNumberTheory.General.mellinFourierFrequency 1 =
-      -(Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ)) := by
-    apply Complex.ext
-    · simp only [AnalyticNumberTheory.General.mellinFourierFrequency_re, Complex.one_im, zero_div,
-        Complex.mul_re, Complex.I_re, Complex.ofReal_im, zero_mul, mul_zero, sub_zero,
-        Complex.neg_re, neg_zero]
-    · simp only [AnalyticNumberTheory.General.mellinFourierFrequency_im, Complex.one_re,
-        Complex.mul_im, Complex.I_re, Complex.ofReal_im, Complex.I_im, Complex.ofReal_re, zero_mul,
-        one_mul, zero_add, Complex.neg_im]
-      field_simp [Real.pi_ne_zero]
-      ring
+  have hFreq := spline_mellin_frequency_one
   have hEnd :
     mellin (AnalyticNumberTheory.General.logarithmicTestWeight (fun x ↦ (f x : ℂ))) 1 =
       AnalyticNumberTheory.General.fourierLaplace (fun x ↦ (f x : ℂ))
@@ -206,7 +211,7 @@ theorem refined_correlation_zeta_real (hRH : RiemannHypothesis) {K : ℝ} (hK : 
       Complex.ofReal_natCast]
   rw [hz] at h
   have hreal := congrArg Complex.re h
-  have h2 : (2 : ℂ) = ((2 : ℝ) : ℂ) := by norm_num
+  have h2 : (2 : ℂ) = ((2 : ℝ) : ℂ) := (Complex.ofReal_ofNat 2).symm
   simpa only [Complex.ofReal_re, Complex.sub_re, Complex.add_re, h2, Complex.mul_re,
     Complex.ofReal_im, zero_mul, sub_zero] using hreal
 

@@ -82,6 +82,24 @@ noncomputable def refinedGammaPoleIncrement (n : ℕ) (t : ℝ) : ℝ :=
   let a := 2 * (n : ℝ) + 1 / 2
   1 / a - a / (a ^ 2 + t ^ 2)
 
+/-- Rescaling the two denominators gives half the digamma summand at frequency `t / 2`. -/
+private theorem gamma_pole_half_correction (n : ℕ) (t : ℝ) :
+    refinedGammaPoleIncrement n t =
+      (1 / 2 : ℝ) *
+        ((t / 2) ^ 2 / ((1 / 4 + (n : ℝ)) * ((1 / 4 + (n : ℝ)) ^ 2 + (t / 2) ^ 2))) := by
+  have h : 0 < (1 / 4 : ℝ) + (n : ℝ) :=
+    add_pos_of_pos_of_nonneg (by norm_num only) (Nat.cast_nonneg _)
+  have h' : 0 < 2 * (n : ℝ) + 1 / 2 := by linarith only [h]
+  have hq : 0 < ((1 / 4 : ℝ) + (n : ℝ)) ^ 2 + (t / 2) ^ 2 :=
+    add_pos_of_pos_of_nonneg (sq_pos_of_pos h) (sq_nonneg _)
+  have hq' : 0 < (2 * (n : ℝ) + 1 / 2) ^ 2 + t ^ 2 :=
+    add_pos_of_pos_of_nonneg (sq_pos_of_pos h') (sq_nonneg _)
+  unfold refinedGammaPoleIncrement
+  dsimp only
+  rw [div_sub_div _ _ h'.ne' hq'.ne', ← mul_div_assoc,
+    div_eq_div_iff (mul_ne_zero h'.ne' hq'.ne') (mul_ne_zero h.ne' hq.ne')]
+  ring
+
 /-- The half-argument digamma increment is twice the sum of the resolvent increments. -/
 theorem refined_digamma_increment_eq (t : ℝ) :
     (Complex.digamma (((1 / 4 : ℝ) : ℂ) + Complex.I * (t / 2 : ℝ))).re -
@@ -92,16 +110,8 @@ theorem refined_digamma_increment_eq (t : ℝ) :
     ← tsum_mul_left]
   apply tsum_congr
   intro n
-  have h : 0 < (1 / 4 : ℝ) + (n : ℝ) :=
-    add_pos_of_pos_of_nonneg (by norm_num only) (Nat.cast_nonneg _)
-  have h' : 0 < 2 * (n : ℝ) + 1 / 2 := by linarith only [h]
-  have hq : 0 < ((1 / 4 : ℝ) + (n : ℝ)) ^ 2 + (t / 2) ^ 2 :=
-    add_pos_of_pos_of_nonneg (sq_pos_of_pos h) (sq_nonneg _)
-  have hq' : 0 < (2 * (n : ℝ) + 1 / 2) ^ 2 + t ^ 2 :=
-    add_pos_of_pos_of_nonneg (sq_pos_of_pos h') (sq_nonneg _)
-  unfold refinedGammaPoleIncrement
-  field_simp [h.ne', h'.ne', hq.ne', hq'.ne']
-  ring
+  rw [gamma_pole_half_correction, ← mul_assoc]
+  norm_num only [mul_one_div, div_self (two_ne_zero : (2 : ℝ) ≠ 0), one_mul]
 
 /-- Express the critical-line gamma logarithmic derivative
 as a real constant and a resolvent series. -/
@@ -180,21 +190,6 @@ theorem refined_gamma_pole_increment_integral (n : ℕ) (t : ℝ) :
       (exp_cos_integrable ha t),
     integral_exp_mul_Ioi (neg_neg_of_pos ha) 0, mul_zero, Real.exp_zero,
     refined_exp_cos_integral ha, neg_div_neg_eq]
-
-private theorem gamma_pole_half_correction (n : ℕ) (t : ℝ) :
-    refinedGammaPoleIncrement n t =
-      (1 / 2 : ℝ) *
-        ((t / 2) ^ 2 / ((1 / 4 + (n : ℝ)) * ((1 / 4 + (n : ℝ)) ^ 2 + (t / 2) ^ 2))) := by
-  have h : 0 < (1 / 4 : ℝ) + (n : ℝ) :=
-    add_pos_of_pos_of_nonneg (by norm_num only) (Nat.cast_nonneg _)
-  have h' : 0 < 2 * (n : ℝ) + 1 / 2 := by linarith only [h]
-  have hq : 0 < ((1 / 4 : ℝ) + (n : ℝ)) ^ 2 + (t / 2) ^ 2 :=
-    add_pos_of_pos_of_nonneg (sq_pos_of_pos h) (sq_nonneg _)
-  have hq' : 0 < (2 * (n : ℝ) + 1 / 2) ^ 2 + t ^ 2 :=
-    add_pos_of_pos_of_nonneg (sq_pos_of_pos h') (sq_nonneg _)
-  unfold refinedGammaPoleIncrement
-  field_simp [h.ne', h'.ne', hq.ne', hq'.ne']
-  ring
 
 /-- The pole increments form an absolutely summable series at each fixed frequency. -/
 theorem refined_gamma_pole_increment_summable (t : ℝ) :
@@ -277,7 +272,7 @@ theorem refined_one_sub_cos_le (v : ℝ) : 1 - Real.cos v ≤ 2 * Real.sqrt |v| 
 
 private theorem inverse_gamma_den_le {y : ℝ} (hy : 0 < y) :
     1 / (1 - Real.exp (-2 * y)) ≤ 1 + 1 / (2 * y) := by
-  have h2 : 0 < 2 * y := by positivity
+  have h2 : 0 < 2 * y := mul_pos two_pos hy
   have hd : 0 < 1 - Real.exp (-2 * y) :=
     sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith only [hy]))
   have he : (1 + 2 * y) * Real.exp (-2 * y) ≤ 1 := by
@@ -289,8 +284,7 @@ private theorem inverse_gamma_den_le {y : ℝ} (hy : 0 < y) :
       apply (le_div_iff₀ h2).2
       nlinarith only [he]
     _ = (1 + 1 / (2 * y)) * (1 - Real.exp (-2 * y)) := by
-      field_simp [hy.ne']
-      ring
+      rw [mul_div_right_comm, add_div, div_self h2.ne', add_comm (1 / _)]
 
 /-- A square-root factor makes the real gamma kernel integrable at the origin. -/
 theorem refined_gamma_kernel_sqrt_integrable :
@@ -319,8 +313,12 @@ theorem refined_gamma_kernel_sqrt_integrable :
   filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with y hy
   have hs := Real.sqrt_pos_of_pos hy
   have hquot : (1 + 1 / (2 * y)) * Real.sqrt y = Real.sqrt y + (1 / 2) * (Real.sqrt y)⁻¹ := by
-    field_simp [hy.ne', hs.ne']
-    nlinarith only [Real.sq_sqrt hy.le]
+    rw [add_mul, one_mul, ← div_div, div_mul_eq_mul_div]
+    congr 1
+    have h : (Real.sqrt y)⁻¹ * y = Real.sqrt y := by
+      nth_rw 2 [← Real.sq_sqrt hy.le]
+      rw [sq, inv_mul_cancel_left₀ hs.ne']
+    rw [div_eq_iff hy.ne', mul_assoc, h]
   rw [Real.norm_of_nonneg (mul_nonneg (refined_zeta_gamma_kernel_nonneg hy) (Real.sqrt_nonneg _))]
   calc
     _ ≤ Real.exp (-y / 2) * ((1 + 1 / (2 * y)) * Real.sqrt y) := by
@@ -464,6 +462,8 @@ theorem spline_gamma_pair_re_spatial {f : ℝ → ℝ} (he : Function.Even f) (h
   rw [spline_gamma_pair_re he hi hK hdecay,
     refined_gamma_logDeriv_integral he hi (Complex.continuous_ofReal.comp hc) hF
       (Complex.continuous_re.measurable.comp hCont.measurable) hm]
-  field_simp [Real.pi_ne_zero]
+  rw [← mul_assoc, mul_comm 2 Real.pi, ← mul_assoc, one_div, inv_mul_cancel₀ Real.pi_ne_zero,
+    one_mul]
+  ring
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

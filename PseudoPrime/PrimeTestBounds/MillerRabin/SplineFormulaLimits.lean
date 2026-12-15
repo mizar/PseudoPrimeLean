@@ -163,15 +163,7 @@ theorem spline_gamma_integral_tendsto {f : ℝ → ℝ} (he : Function.Even f) (
             (splineSmoothBump n).nonneg_normed (splineSmoothBump n).integral_normed t
         have hFourier : ‖splineAngularFourier (splineSmooth f n) t‖ ≤ K / (1 / 4 + t ^ 2) :=
           hb.trans (hF t)
-        calc
-          _ ≤ ((3 * A) * Real.sqrt (1 + |t|)) * (K / (1 / 4 + t ^ 2)) :=
-            mul_le_mul (hB t) hFourier (norm_nonneg _)
-              (mul_nonneg (by positivity) (Real.sqrt_nonneg _))
-          _ = (3 * A) * (Real.sqrt (1 + |t|) * (K / (1 / 4 + t ^ 2))) := by ring
-          _ ≤ _ := by
-            simpa only [mul_assoc] using
-              (mul_le_mul_of_nonneg_left (gamma_fourier_majorize hK t)
-                (show 0 ≤ 3 * A by positivity))
+        exact gamma_fourier_product_le hA hK (hB t) hFourier (norm_nonneg _)
   · exact
       Filter.Eventually.of_forall fun t ↦
         tendsto_const_nhds.mul (spline_smooth_mellin_tendsto he hc hi hR hC (s t))

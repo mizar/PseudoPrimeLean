@@ -641,8 +641,7 @@ theorem refined_subcell_clip_le {j i : ℕ} (hj : j < 66560) (hi : i < 128) {t :
       by ring,
     hcell]
   let q : ℝ := 6 * 10240 * (10 ^ 15) ^ 2
-  have hq : 0 < q := by
-    dsimp [q]; norm_num only
+  have hq : 0 < q := by norm_num only [q]
   have hclip (z : ℝ) : q * splineLowerControl (z / q) = splineLowerControl z := by
     rw [splineLowerControl, splineLowerControl, show -(z / q) / 3 = (-z / 3) / q by ring,
       min_div_div_right hq.le, mul_comm q, div_mul_cancel₀ _ hq.ne']
@@ -1084,10 +1083,9 @@ theorem refined_base_mass_add_gain :
     simp only [g, splineLowerControl]; fun_prop
   have hf : Continuous f := by
     dsimp only [f]; fun_prop
-  have h₀ : refinedConvKnot 0 = -13 / 2 := by norm_num only [refinedConvKnot, Nat.cast_zero]
-  have hz : refinedConvKnot 66560 = 0 := by norm_num only [refinedConvKnot, Nat.cast_ofNat]
+  obtain ⟨h₀, hz, hp₁⟩ := refinedConvKnot_endpoints
   have hp₀ : p 0 = 0 := hz
-  have hp₁ : p 512000 = 50 := by norm_num only [p, refinedConvKnot, Nat.reduceAdd, Nat.cast_ofNat]
+  change p 512000 = 50 at hp₁
   have hl :=
     intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume) (a :=
       refinedConvKnot) (n := 66560)
@@ -1145,7 +1143,7 @@ private theorem refined_tail_error_lt {S : ℝ} (hS : 80 ≤ S) :
     linarith only [Real.pi_gt_three]
   have hterm :=
     mul_le_mul_of_nonneg_left (show S - Real.log S ≤ S by linarith only [hlog])
-      (show 0 ≤ 1.371 * S by positivity)
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 1.371) h₀)
   have hdiv := div_le_div_of_nonneg_right hterm hπ.le
   have hprod := mul_le_mul_of_nonneg_right hcoeff (sq_nonneg S)
   rw [show 1.371 / (8 * Real.pi) * S ^ 2 = 1.371 * S * S / (8 * Real.pi) by ring] at hprod
@@ -1170,7 +1168,8 @@ theorem refined_spline_tail_witness {n : ℕ} {C d c N J P : ℝ} (hC : 0 < C) (
             P) :
     ∃ p : ℕ,
       p.Prime ∧ (p : ℝ) < c * Real.log n ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  have hd₀ : 0 < d := (show 0 ≤ 4 / (9 * C ^ 2) by positivity).trans_lt hd
+  have hd₀ : 0 < d :=
+    (div_nonneg (by norm_num only) (mul_nonneg (by norm_num only) (sq_nonneg C))).trans_lt hd
   have hS : 80 ≤ Real.log (d * Real.log n ^ 2) :=
     (le_max_left _ _).trans (spline_log_ge_entry hd₀ hL)
   have hmargin : N * (C - 2 / (3 * Real.sqrt d)) ≤ J - 2 * N / (3 * Real.sqrt d) := by

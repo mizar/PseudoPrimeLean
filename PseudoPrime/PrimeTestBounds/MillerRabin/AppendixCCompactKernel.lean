@@ -232,6 +232,11 @@ theorem pair_compact_kernel_abs_le {R : ℝ} (hR : 0 ≤ R) (x : ℝ) :
       ?_
   rw [← Finset.sum_mul, compact_kernel_choose_sum, mul_assoc]
 
+/-- Adding one to the natural index gives a positive real cutoff, so
+the agreement, regularity and majorant estimates also apply at index zero. -/
+private theorem compact_cutoff_pos (n : ℕ) : 0 < (n : ℝ) + 1 := by
+  exact add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) one_pos
+
 /-- The compact kernels converge pointwise, with eventual equality
 at each fixed spatial argument. -/
 theorem pair_compact_kernel_tendsto (x : ℝ) :
@@ -241,7 +246,7 @@ theorem pair_compact_kernel_tendsto (x : ℝ) :
   apply tendsto_const_nhds.congr'
   filter_upwards [Filter.eventually_ge_atTop N] with n hn
   exact
-    (pair_compact_kernel_agrees (by positivity)
+    (pair_compact_kernel_agrees (compact_cutoff_pos n).le
         (hN.trans ((Nat.cast_le.mpr hn).trans (le_add_of_nonneg_right zero_le_one)))).symm
 
 private noncomputable def compactKernelMajorant (x : ℝ) : ℝ :=
@@ -286,12 +291,11 @@ theorem pair_compact_fourier_tendsto (t : ℝ) :
     exact
       (hc.mul
           (Complex.continuous_ofReal.comp
-            (pair_compact_kernel_regular
-                (by positivity : (0 : ℝ) < (n : ℝ) + 1)).1)).aestronglyMeasurable
+            (pair_compact_kernel_regular (compact_cutoff_pos n)).1)).aestronglyMeasurable
   · exact
       Filter.Eventually.of_forall fun x ↦ by
         rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
-        exact compact_kernel_le_majorant (by positivity) x
+        exact compact_kernel_le_majorant (compact_cutoff_pos n).le x
   · exact
       Filter.Eventually.of_forall fun x ↦
         (Complex.continuous_ofReal.continuousAt.tendsto.comp
@@ -308,15 +312,15 @@ private theorem compact_kernel_product_tendsto {a b : ℝ → ℝ} (ha : Continu
     MeasureTheory.tendsto_integral_of_dominated_convergence
       (fun x ↦ (1024 * 25000 : ℝ) * compactKernelMajorant (a x)) (fun n ↦ ?_) (hi.const_mul _)
       (fun n ↦ ?_) ?_
-  · have h := (pair_compact_kernel_regular (by positivity : (0 : ℝ) < (n : ℝ) + 1)).1
+  · have h := (pair_compact_kernel_regular (compact_cutoff_pos n)).1
     exact ((h.comp ha).mul (h.comp hb)).aestronglyMeasurable
   · exact
       Filter.Eventually.of_forall fun x ↦ by
         simp only [Real.norm_eq_abs, abs_mul]
         rw [mul_comm ((1024 * 25000 : ℝ))]
-        have h₁ := compact_kernel_le_majorant (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1) (a x)
+        have h₁ := compact_kernel_le_majorant (compact_cutoff_pos n).le (a x)
         have h₂ :=
-          (compact_kernel_le_majorant (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1) (b x)).trans
+          (compact_kernel_le_majorant (compact_cutoff_pos n).le (b x)).trans
             (compact_kernel_majorant_le _)
         exact mul_le_mul h₁ h₂ (abs_nonneg _) ((abs_nonneg _).trans h₁)
   · exact
@@ -418,7 +422,7 @@ theorem pair_compact_tests_fourier_tendsto (S t : ℝ) :
       Filter.Tendsto
         (fun n : ℕ ↦ splineAngularFourier (splineSignedTest (pairCompactKernel ((n : ℝ) + 1)) S) t)
         Filter.atTop (nhds (splineAngularFourier (pairSignedTest S) t)) := by
-  have hi (n : ℕ) := (pair_compact_kernel_regular (by positivity : (0 : ℝ) < (n : ℝ) + 1)).2.1
+  have hi (n : ℕ) := (pair_compact_kernel_regular (compact_cutoff_pos n)).2.1
   have h := pair_compact_fourier_tendsto t
   constructor
   · have h' := Complex.continuous_ofReal.continuousAt.tendsto.comp (h.norm.pow 2)
@@ -445,7 +449,7 @@ private theorem compact_kernel_abs_decay {R : ℝ} (hR : 0 ≤ R) (x : ℝ) :
   · rw [abs_of_nonneg hx]
     exact pair_compact_kernel_abs_le hR x
   · rw [pair_compact_kernel_left hR hx, abs_zero]
-    positivity
+    exact mul_nonneg (by norm_num only) (Real.exp_pos _).le
 
 private theorem compact_product_decay {R : ℝ} (hR : 0 ≤ R) (v x y : ℝ) (hv : |v| ≤ |x| + |y|) :
     |pairCompactKernel R x * pairCompactKernel R y| ≤
@@ -453,7 +457,7 @@ private theorem compact_product_decay {R : ℝ} (hR : 0 ≤ R) (v x y : ℝ) (hv
   rw [abs_mul]
   refine
     (mul_le_mul (compact_kernel_abs_decay hR x) (compact_kernel_abs_decay hR y) (abs_nonneg _)
-          (by positivity)).trans
+          (mul_nonneg (by norm_num only) (Real.exp_pos _).le)).trans
       ?_
   rw [mul_mul_mul_comm, ← Real.exp_add, ← pow_two, mul_assoc, ← Real.exp_add]
   apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
@@ -505,7 +509,7 @@ theorem pair_compact_tests_decay {R : ℝ} (hR : 0 ≤ R) (S v : ℝ) :
       M * Real.exp (-(5 / 8 : ℝ) * |y|) ≤
         (M * Real.exp ((5 / 8 : ℝ) * |S|)) * Real.exp (-(5 / 8 : ℝ) * |v|) := by
       rw [mul_assoc M, ← Real.exp_add]
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply mul_le_mul_of_nonneg_left _ (by norm_num only [M])
       exact Real.exp_le_exp.mpr (by linarith only [hy])
     have h₁ : |v| ≤ |S| + |S + v| := by
       simpa only [abs_neg, show -S + (S + v) = v by ring] using abs_add_le (-S) (S + v)

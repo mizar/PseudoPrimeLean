@@ -149,7 +149,7 @@ private theorem refined_spline_cell_abs_le {i : ℕ} (hi : i < 289280) :
     rw [show t / 10240 + refinedKnot i = ((i : ℝ) + t) / 10240 - 13 / 4 by
         unfold refinedKnot; ring,
       refined_spline_linear_cell hi ht.1.le ht.2.le]
-    rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 10 ^ 15), div_eq_mul_inv]
+    rw [abs_div, abs_of_pos (by norm_num only : (0 : ℝ) < 10 ^ 15), div_eq_mul_inv]
   rw [hc] at h
   change (∫ u in refinedKnot i..refinedKnot (i + 1), f u) ≤ (|a| + |b|) / (2 * 10240 * 10 ^ 15)
   linarith only [h, integral_abs_affine_unit a b]
@@ -213,7 +213,7 @@ theorem refined_correlation_decay_of_bounds
   rw [mul_pow, sq_abs] at hV2
   rw [refined_correlation_frequency, Complex.norm_real, Real.norm_of_nonneg (sq_nonneg _)]
   change q ^ 2 ≤ _
-  apply (le_div_iff₀ (by positivity : (0 : ℝ) < 1 / 4 + t ^ 2)).mpr
+  apply (le_div_iff₀ (add_pos_of_pos_of_nonneg (by norm_num only) (sq_nonneg t))).mpr
   nlinarith only [hL2, hV2]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -75,66 +75,9 @@ theorem refined_psi_relative_exact (hRH : RiemannHypothesis) {h H t : ℝ} (hh :
     (1 - h / (2 - H)) * t - (231 / 2500 : ℝ) / h * Real.sqrt t - (231 / 2500 : ℝ) / h -
         Real.log (2 * Real.pi) ≤
       Chebyshev.psi t := by
-  have hh1 : h < 1 := by linarith only [hhH, hH]
-  have hd : 0 < 1 - h := sub_pos.mpr hh1
-  have hH2 : 0 < 2 - H := by linarith only [hH]
-  have hden : 0 < 1 - h / (2 - H) := by
-    have hh' : h / (2 - H) < 1 := (div_lt_one hH2).mpr (by linarith only [hhH, hH])
-    linarith only [hh']
-  let z : ℝ := (1 - h) * t
-  have hz0 : 0 ≤ z := mul_nonneg hd.le ht
-  have hzt : z ≤ t := by
-    dsimp only [z]
-    nlinarith only [mul_nonneg hh.le ht]
-  have hz' : 1 < z := hz
-  have hzt' : z < t := by
-    dsimp only [z] at hz' ⊢
-    nlinarith only [mul_pos hh (lt_trans zero_lt_one (hz'.trans_le hzt))]
-  have hp := refined_psi_log_secant_exact hRH hz' hzt'
-  have hlogeq : Real.log (t / z) = Real.log (1 / (1 - h)) := by
-    have ht0 : 0 < t := zero_lt_one.trans (hz'.trans_le hzt)
-    dsimp only [z]
-    congr 1
-    field_simp (disch :=
-      first
-      | exact hd.ne'
-      | exact ht0.ne'
-      | norm_num only)
-  rw [hlogeq] at hp
-  obtain ⟨hlow, hhigh⟩ := refined_log_window hh hhH hH
-  have hlog0 : 0 < Real.log (1 / (1 - h)) := hh.trans_le hlow
-  have hmain : (1 - h / (2 - H)) * t ≤ (t - z) / Real.log (1 / (1 - h)) := by
-    apply (le_div_iff₀ hlog0).mpr
-    have hmul := mul_le_mul_of_nonneg_left hhigh (mul_nonneg hden.le ht)
-    have hid : (1 - h / (2 - H)) * t * (h / (1 - h / (2 - H))) = t - z := by
-      dsimp only [z]
-      field_simp (disch :=
-        first
-        | exact hden.ne'
-        | norm_num only)
-      ring
-    exact hmul.trans_eq hid
-  have hs := Real.sqrt_le_sqrt hzt
-  have hnum :
-    (231 / 5000 : ℝ) * (Real.sqrt z + Real.sqrt t + 2) ≤ (231 / 2500 : ℝ) * (Real.sqrt t + 1) := by
-    linarith only [hs]
-  have hdiv := div_le_div_of_nonneg_right hnum hlog0.le
-  have hinv := one_div_le_one_div_of_le hh hlow
-  have hcost :=
-    mul_le_mul_of_nonneg_left hinv
-      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 231 / 2500)
-        (by linarith only [Real.sqrt_nonneg t] : 0 ≤ Real.sqrt t + 1))
-  have hcost' :
-    (231 / 5000 : ℝ) * (Real.sqrt z + Real.sqrt t + 2) / Real.log (1 / (1 - h)) ≤
-      (231 / 2500 : ℝ) / h * Real.sqrt t + (231 / 2500 : ℝ) / h := by
-    have hcost0 :
-      (231 / 2500 : ℝ) * (Real.sqrt t + 1) / Real.log (1 / (1 - h)) ≤
-        (231 / 2500 : ℝ) * (Real.sqrt t + 1) / h := by
-      simpa only [div_eq_mul_inv, one_div, one_mul] using hcost
-    have h := hdiv.trans hcost0
-    ring_nf at h ⊢
-    exact h
-  linarith only [hp, hmain, hcost']
+  exact
+    refined_relative_of_secant hh hhH hH ht hz (Real.log (2 * Real.pi))
+      (refined_psi_log_secant_exact hRH)
 
 /-- For `r ≥ 34`, specialize the exact relative bound to the window
 `h = (3/7)/sqrt r` and `H = 1/10`. This supplies the boundary term in the

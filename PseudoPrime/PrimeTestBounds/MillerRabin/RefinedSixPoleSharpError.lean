@@ -287,9 +287,6 @@ theorem refined_principal_sharp_error (hRH : RiemannHypothesis) {x y : ℝ} (hx 
   apply refined_principal_error_of_integral hx0 hy hyb
   have h := refined_sharp_integral_explicit hRH hx hy hyb
   convert h using 1
-  field_simp (disch :=
-    first
-    | exact hs
-    | norm_num only)
+  rw [add_mul, div_mul_cancel₀ _ hs, mul_right_comm]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

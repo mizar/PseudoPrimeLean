@@ -68,13 +68,21 @@ theorem refined_local_controls_eq {word square start count j : ℕ} (hj : start 
       (if i < 3 then 0 else refinedSplineConvCoeff (i - 3)) := by
     by_cases hi : i < 3
     · rw [ite_eq_left hi, ite_eq_left hi]
-    · rw [ite_eq_right hi, ite_eq_right hi, refined_coeff_window_get (by omega) hInput hSq,
-        show start - 3 + (i - 3 - (start - 3)) = i - 3 by omega]
+    · have hIndex : i - 3 - (start - 3) ≤ count + 3 := by
+        rw [Nat.sub_le_iff_le_add', Nat.sub_le_iff_le_add, Nat.add_right_comm, ← Nat.add_assoc]
+        exact
+          hRight.trans
+            (Nat.add_le_add_right
+              (hend.trans (Nat.add_le_add_right (Nat.sub_le_iff_le_add.mp le_rfl) count)) 3)
+      rw [ite_eq_right hi, ite_eq_right hi,
+        refined_coeff_window_get (Nat.lt_succ_of_le hIndex) hInput hSq,
+        Nat.add_sub_of_le (Nat.sub_le_sub_right (hj.trans hLeft) 3)]
   rw [refined_spline_controls_eq]
   unfold refinedLocalControls
   dsimp only
-  rw [hRead j le_rfl (by omega), hRead (j + 1) (by omega) (by omega),
-    hRead (j + 2) (by omega) (by omega), hRead (j + 3) (by omega) le_rfl]
+  have hStep (k : ℕ) (hk : k ≤ 3) := hRead (j + k) (Nat.le_add_right j k) (Nat.add_le_add_left hk j)
+  rw [hRead j le_rfl (Nat.le_add_right j 3), hStep 1 (by decide), hStep 2 (by decide),
+    hStep 3 le_rfl]
 
 /-- Once the input and square agree with the packed spline, the local
 coefficient window supplies the controls for a negative block and its final join. -/

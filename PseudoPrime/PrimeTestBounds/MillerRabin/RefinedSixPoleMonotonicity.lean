@@ -54,7 +54,9 @@ theorem refined_log_fifth_antitone {b p E : ℝ} (hE : 1 ≤ E) (hp : 0 ≤ p)
   have hs : 10 - p * (b + 2 * Real.log x) ≤ 0 := by linarith only [hbound, hm]
   exact
     mul_nonpos_of_nonneg_of_nonpos
-      (mul_nonneg (Real.rpow_nonneg (zero_le_one.trans (hE.trans hxE)) _) (by positivity)) hs
+      (mul_nonneg (Real.rpow_nonneg (zero_le_one.trans (hE.trans hxE)) _)
+        (Even.pow_nonneg (by decide : Even 4) _))
+      hs
 
 /-- For nonnegative `a` and `b`, the quotient `(a log x + b) / x` decreases for
 `x ≥ 522`. Combine the standard decrease of `log x / x` beyond `exp 1` with the
@@ -176,36 +178,39 @@ theorem refined_residual_antitone : AntitoneOn refinedResidualEnvelope (Set.Ici 
   have hs := one_div_le_one_div_of_le hsx hsqrt
   dsimp only [refinedResidualEnvelope, refinedPaperResidual]
   have hw := refined_unit_weight_nonneg
-  have hc' :=
-    mul_le_mul_of_nonneg_left hc
-      (show
-        (0 : ℝ) ≤ (1000 / 261) * ((27 / 25 : ℝ) ^ 5 / 120 * Real.exp (-((27 / 25 : ℝ) * (21 / 8))))
-        by positivity)
+  have hC : 0 ≤ (27 / 25 : ℝ) ^ 5 / 120 * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) :=
+    mul_nonneg (by norm_num only) (Real.exp_pos _).le
+  have h16 := mul_nonneg hC (by norm_num only : (0 : ℝ) ≤ 16)
+  have hc' := mul_le_mul_of_nonneg_left hc (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 1000 / 261) hC)
   have hd' :=
     mul_le_mul_of_nonneg_left hd
       (show
         (0 : ℝ) ≤
           ((27 / 25 : ℝ) ^ 5 / 120 * Real.exp (-((27 / 25 : ℝ) * (21 / 8)))) * 16 *
             ((50 / 29 : ℝ) ^ 2 + 50 / 79)
-        by positivity)
+        from mul_nonneg h16 (by norm_num only))
   have hp' :=
     mul_le_mul_of_nonneg_left hp
       (show
         (0 : ℝ) ≤
           ((27 / 25 : ℝ) ^ 5 / 120 * Real.exp (-((27 / 25 : ℝ) * (21 / 8)))) * 16 *
             ((25 / 2 : ℝ) ^ 5 * ((50 / 9 : ℝ) ^ 2 + 50 / 59))
-        by positivity)
+        from mul_nonneg h16 (by norm_num only))
   have hl' :=
     mul_le_mul_of_nonneg_left hl
-      (show (0 : ℝ) ≤ 5 * ((918330048 / 17682025 : ℝ) * Real.exp (-(21 / 16 : ℝ))) by positivity)
+      (show (0 : ℝ) ≤ 5 * ((918330048 / 17682025 : ℝ) * Real.exp (-(21 / 16 : ℝ))) from
+        mul_nonneg (by norm_num only) (mul_nonneg (by norm_num only) (Real.exp_pos _).le))
   have hld' :=
-    mul_le_mul_of_nonneg_left hld (show (0 : ℝ) ≤ 4 * |refinedWeightDeriv 1| by positivity)
+    mul_le_mul_of_nonneg_left hld
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4) (abs_nonneg (refinedWeightDeriv 1)))
   have hi' :=
     mul_le_mul_of_nonneg_left hi
-      (show (0 : ℝ) ≤ 4 * refinedWeight 1 * (1839 / 1000 : ℝ) by positivity)
+      (show (0 : ℝ) ≤ 4 * refinedWeight 1 * (1839 / 1000 : ℝ) from
+        mul_nonneg (mul_nonneg (by norm_num only) hw) (by norm_num only))
   have hs' :=
     mul_le_mul_of_nonneg_left hs
-      (show (0 : ℝ) ≤ 4 * refinedWeight 1 * ((231 / 2500 : ℝ) * (7 / 3)) by positivity)
+      (show (0 : ℝ) ≤ 4 * refinedWeight 1 * ((231 / 2500 : ℝ) * (7 / 3)) from
+        mul_nonneg (mul_nonneg (by norm_num only) hw) (by norm_num only))
   have he (z : ℝ) (hz : z ≠ 0) :
     4 * |refinedWeightDeriv 1| * ((231 / 5000 : ℝ) * z + (1839 / 1000 : ℝ) * (2 * Real.log z) + 2) /
         z =

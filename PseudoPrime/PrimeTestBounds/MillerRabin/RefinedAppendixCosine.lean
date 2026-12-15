@@ -119,7 +119,7 @@ theorem refined_angular_fourier_of_cos_bounds {S M D : ℝ} (hS : 0 ≤ S)
   obtain ⟨hm, hd⟩ := hCos t
   rw [refined_zeta_angular_cos_interval S t hS hcontrols, Complex.norm_real, Real.norm_eq_abs,
     abs_mul, abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 2)]
-  apply (le_div_iff₀ (by positivity : (0 : ℝ) < 1 / 4 + t ^ 2)).mpr
+  apply (le_div_iff₀ (add_pos_of_pos_of_nonneg (by norm_num only) (sq_nonneg t))).mpr
   linarith only [hm, hd, hbudget]
 
 end

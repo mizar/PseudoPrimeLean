@@ -728,6 +728,19 @@ theorem refined_mid_prime_upper_log51 {n p q r : ℕ} [NeZero p] [NeZero q] [NeZ
     refined_mid_prime_upper_past_support hGRH hn ho hu hprod hp hq hr hX (by linarith only [hS])
       hpass hF hpole
 
+/-- For positive scales, extract the exponential weight used in both middle-range bounds
+by taking the square root of `c * L ^ 2`. -/
+private theorem middle_exp_weight {c L : ℝ} (hc : 0 < c) (hL : 0 < L) (v : ℝ) :
+    2 * L / 3 * v = 2 / (3 * Real.sqrt c) * (v * Real.exp (Real.log (c * L ^ 2) / 2)) := by
+  let S := Real.log (c * L ^ 2)
+  have hx := mul_pos hc (sq_pos_of_pos hL)
+  have hexp : Real.exp (S / 2) = Real.sqrt c * L := by
+    rw [← Real.sqrt_sq hL.le, ← Real.sqrt_mul hc.le]
+    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hx, div_eq_mul_one_div]
+  rw [hexp, ← div_div, mul_left_comm v (Real.sqrt c), ← mul_assoc _ (Real.sqrt c),
+    div_mul_cancel₀ _ (Real.sqrt_pos.mpr hc).ne']
+  ring
+
 /-- For logarithmic cutoffs at least 28.251, the conductor correction is
 bounded by the main positive-part term and a translation allowance of 0.001. -/
 private theorem refined_mid_conductor_edge_sharp {L c : ℝ} (hL : 0 < L) (hc : 0.2699 ≤ c)
@@ -741,10 +754,6 @@ private theorem refined_mid_conductor_edge_sharp {L c : ℝ} (hL : 0 < L) (hc : 
   let D := max (50 + e - S) 0
   have hc₀ := (by norm_num only : (0 : ℝ) < 0.2699).trans_le hc
   have hr := Real.sqrt_pos.mpr hc₀
-  have hx := mul_pos hc₀ (sq_pos_of_pos hL)
-  have hexp : Real.exp (S / 2) = Real.sqrt c * L := by
-    rw [← Real.sqrt_sq hL.le, ← Real.sqrt_mul hc₀.le]
-    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hx, div_eq_mul_one_div]
   have he : Real.exp (e / 2) ≤ 1 + e :=
     (Real.exp_bound_div_one_sub_of_interval (by norm_num only [e]) (by norm_num only [e])).trans
       (by norm_num only [e])
@@ -786,8 +795,7 @@ private theorem refined_mid_conductor_edge_sharp {L c : ℝ} (hL : 0 < L) (hc : 
     _ ≤ (2 * L / 3) * |refinedSplineTranslatedKernel e S| :=
       mul_le_mul_of_nonneg_left (le_abs_self _) (by linarith only [hL])
     _ = (2 / (3 * Real.sqrt c)) * (|refinedSplineTranslatedKernel e S| * Real.exp (S / 2)) := by
-      rw [hexp]
-      field_simp [hr.ne']
+      exact middle_exp_weight hc₀ hL _
     _ ≤ (4.9298 / (3 * Real.sqrt c)) * (M + (23 * e + e ^ 2)) := by
       have h :=
         mul_le_mul_of_nonneg_left hF

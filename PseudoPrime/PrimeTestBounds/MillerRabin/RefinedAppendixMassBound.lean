@@ -35,8 +35,7 @@ theorem refined_reflected_mass_le {S N P : ℝ} (hS : 50 + 155 / 10 ^ 8 ≤ S)
   let p (u : ℝ) := |refinedSplineTranslatedKernel e u|
   let q (u : ℝ) := |refinedAppendixJump| * Real.exp (-u / 2)
   have hS₀ : 0 ≤ S := by linarith only [hS]
-  have hR₀ : 0 ≤ r := by
-    dsimp only [r, e]; positivity
+  have hR₀ : 0 ≤ r := by norm_num only [r, e]
   have hrS : r ≤ S := by
     dsimp only [r, e]; linarith only [hS]
   have hf : Continuous f := (continuous_refined_appendix_remainder hcontrols).abs

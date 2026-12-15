@@ -19,7 +19,7 @@ expression and use positivity of the exponential. -/
 theorem refined_unit_weight_nonneg : 0 ≤ refinedWeight 1 := by
   norm_num only [refinedWeight, refinedCoord, Real.log_one, Real.sqrt_one, mul_zero, sub_zero,
     mul_one]
-  positivity
+  exact div_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le) (by norm_num only)
 
 /-- The principal weight derivative at the unit cutoff is nonpositive. Evaluate its
 explicit expression and use positivity of the exponential. -/
@@ -105,12 +105,29 @@ theorem refined_unit_one_sided (hRH : RiemannHypothesis) {x h H : ℝ} (hx : 1 �
             (h / (2 - H) * x + (231 / 2500 : ℝ) / h * Real.sqrt x + (231 / 2500 : ℝ) / h +
               1839 / 1000) /
           Real.sqrt x := by
-    field_simp (disch :=
-      first
-      | exact hs.ne'
-      | norm_num only)
+    rw [sub_div, sub_div, neg_div, add_div, mul_right_comm _ (Real.sqrt x),
+      mul_div_cancel_right₀ _ hs.ne']
   rw [hr] at hdiv
   linarith only [hdiv]
+
+/-- For positive radius and a window with denominator D, separate the
+normalized cost into multiples of the square root and its reciprocal.
+The identity uses the inverse root times the radius in each cutoff estimate. -/
+theorem refined_window_cost {r : ℝ} (hr : 0 < r) (D : ℝ) :
+    let h := (3 / 7 : ℝ) / Real.sqrt r
+    (h / D * r ^ 2 + (231 / 2500 : ℝ) / h * r + (231 / 2500 : ℝ) / h) / r =
+      (D⁻¹ * (3 / 7) + (231 / 2500 : ℝ) * (7 / 3)) * Real.sqrt r +
+        (231 / 2500 : ℝ) * (7 / 3) / Real.sqrt r := by
+  have hs := Real.sqrt_pos.mpr hr
+  dsimp only
+  apply (div_eq_iff hr.ne').mpr
+  have hi : (Real.sqrt r)⁻¹ * r = Real.sqrt r := by
+    conv_lhs =>
+      rhs
+      rw [← Real.sq_sqrt hr.le, sq]
+    rw [inv_mul_cancel_left₀ hs.ne']
+  simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
+  linear_combination ((3 / 7 : ℝ) * D⁻¹ * r - 231 / 2500 * (7 / 3)) * hi
 
 /-- Under RH and `r ≥ 522`, the unit-cutoff principal sum at `r²` satisfies the
 explicit one-sided estimate at width `3/(7 sqrt r)` and maximum width `1/32`.
@@ -150,13 +167,8 @@ theorem refined_unit_paper_scale (hRH : RiemannHypothesis) {r : ℝ} (hr : 522 �
       ((32 / 63 : ℝ) * (3 / 7) + (231 / 2500 : ℝ) * (7 / 3)) * Real.sqrt r +
         (231 / 2500 : ℝ) * (7 / 3) / Real.sqrt r +
         (1839 / 1000 : ℝ) / r := by
-    field_simp (disch :=
-      first
-      | exact hs.ne'
-      | exact hr0.ne'
-      | norm_num only)
-    rw [Real.sq_sqrt hr0.le]
-    ring
+    rw [add_div, refined_window_cost hr0 (63 / 32)]
+    norm_num only
   have hmul :
     refinedWeight 1 *
           ((3 / 7 : ℝ) / Real.sqrt r / (63 / 32) * r ^ 2 +

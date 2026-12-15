@@ -95,13 +95,13 @@ theorem refined_euler_boundary_tendsto (hRH : RiemannHypothesis) :
       Filter.atTop (nhds 0) := by
     apply hs.congr'
     filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with t ht
-    field_simp [ht.ne']
+    rw [← mul_assoc, div_mul_cancel₀ _ ht.ne', mul_comm]
   have hp' :
     Filter.Tendsto (fun t : ℝ ↦ refinedEulerRealWeight t * Chebyshev.psi t) Filter.atTop
       (nhds 0) := by
     apply hp.congr'
     filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with t ht
-    field_simp [ht.ne']
+    rw [← mul_assoc, div_mul_cancel₀ _ ht.ne', mul_comm]
   simpa only [sub_zero] using hs'.sub hp'
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

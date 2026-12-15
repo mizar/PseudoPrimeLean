@@ -54,18 +54,7 @@ theorem refined_appendix_complex_formula (hRH : RiemannHypothesis) {S K : ℝ}
     spline_zeta_explicit_formula hRH hEven hc (hc.integrable_of_hasCompactSupport hcs) hcs hOut
       hBound hK hF
   have hEvenC (x : ℝ) : (f (-x) : ℂ) = f x := congrArg Complex.ofReal (hEven x)
-  have hFreq :
-    AnalyticNumberTheory.General.mellinFourierFrequency 1 =
-      -(Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ)) := by
-    apply Complex.ext
-    · simp only [AnalyticNumberTheory.General.mellinFourierFrequency_re, Complex.one_im, zero_div,
-        Complex.mul_re, Complex.I_re, Complex.ofReal_im, zero_mul, mul_zero, sub_zero,
-        Complex.neg_re, neg_zero]
-    · simp only [AnalyticNumberTheory.General.mellinFourierFrequency_im, Complex.one_re,
-        Complex.mul_im, Complex.I_re, Complex.ofReal_im, Complex.I_im, Complex.ofReal_re, zero_mul,
-        one_mul, zero_add, Complex.neg_im]
-      field_simp [Real.pi_ne_zero]
-      ring
+  have hFreq := spline_mellin_frequency_one
   simp only [splineZetaMellinZeros,
     AnalyticNumberTheory.General.mellin_logarithmicTestWeight_eq_fourierLaplace (fun x ↦ (f x : ℂ))
         hEvenC,

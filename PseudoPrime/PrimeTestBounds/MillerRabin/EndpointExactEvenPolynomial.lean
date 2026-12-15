@@ -29,8 +29,8 @@ theorem exists_prime_reject_le_sixty_one_exact_even {N : ℕ} [NeZero N] (hn : 1
   have hpNat : p ≤ 64 := by exact_mod_cast hp64
   have hp61 : p ≤ 61 := by
     by_contra hnot
-    have hlo : 62 ≤ p := by omega
-    interval_cases p <;> norm_num [Nat.Prime] at hp
+    have hlo : 62 ≤ p := Nat.lt_of_not_ge hnot
+    interval_cases p <;> exact (by decide : ¬Nat.Prime _) hp
   refine ⟨p, hp, hp61, hpow, hrest⟩
 
 /-- Transfer a non-one prime supplied by an even character to a rejecting base

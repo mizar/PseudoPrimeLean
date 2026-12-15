@@ -113,9 +113,11 @@ private theorem pair_form_gamma_limit {f : ℕ → ℝ → ℝ} {g : ℝ → ℝ
   · exact
       Filter.Eventually.of_forall fun t ↦ by
         rw [norm_mul]
-        refine (mul_le_mul (hb t) (hF n t) (norm_nonneg _) (by positivity)).trans ?_
-        simpa only [mul_assoc] using
-          (mul_le_mul_of_nonneg_left (gamma_fourier_majorize hK t) (by positivity : 0 ≤ 3 * A))
+        have h3A := mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) hA.le
+        refine
+          (mul_le_mul (hb t) (hF n t) (norm_nonneg _) (mul_nonneg h3A (Real.sqrt_nonneg _))).trans
+            ?_
+        simpa only [mul_assoc] using (mul_le_mul_of_nonneg_left (gamma_fourier_majorize hK t) h3A)
   · exact Filter.Eventually.of_forall fun t ↦ (ht t).const_mul (G t)
 
 private theorem pair_form_arith_limit {q : ℕ} (χ : DirichletCharacter ℂ q) {f : ℕ → ℝ → ℝ}
@@ -162,7 +164,7 @@ private theorem pair_form_arith_limit {q : ℕ} (χ : DirichletCharacter ℂ q) 
         refine
           (div_le_div_of_nonneg_right
                 (mul_le_mul haa ((hb n _).trans_eq (by rw [abs_of_nonneg hlog])) (abs_nonneg _)
-                  (by positivity))
+                  (mul_nonneg zero_lt_two.le hlog))
                 (Real.sqrt_nonneg _)).trans_eq
             ?_
         unfold logTailTerm
@@ -224,10 +226,6 @@ private theorem pair_formula_of_compact_limit {q : ℕ} [NeZero q] (hq : 2 ≤ q
       ((pair_form_gamma_limit he heg hi hK hF hTF).const_smul (1 / (2 * Real.pi) : ℝ))
   exact tendsto_nhds_unique hl (hr.congr' (Filter.Eventually.of_forall fun n ↦ (hCompact n).symm))
 
-private theorem pair_formula_weak_decay {c t : ℝ} (hc : 0 ≤ c) :
-    c / (1 + t ^ 2) ^ 2 ≤ c / (1 / 4 + t ^ 2) :=
-  div_le_div_of_nonneg_left hc (by positivity) (by nlinarith only [sq_nonneg t, sq_nonneg (t ^ 2)])
-
 /-- The primitive even character explicit formula holds for the two
 Appendix C tests. Compact compensated differences converge with a
 common spatial exponential bound and a common Fourier majorant. -/
@@ -241,8 +239,8 @@ theorem pair_dirichlet_explicit_formula {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ 
           (1 / (2 * Real.pi) : ℝ) •
             AnalyticNumberTheory.RiemannXi.zetaGammaPair (fun x ↦ (g x : ℂ)) (1 / 2) := by
   let R (n : ℕ) : ℝ := (n : ℝ) + 1
-  have hR (n : ℕ) : 0 < R n := by
-    unfold R; positivity
+  have hR (n : ℕ) : 0 < R n := compact_cutoff_pos n
+  have hM : 0 ≤ 16 * (1024 * 25000 : ℝ) ^ 2 := by norm_num only
   have hK : 0 ≤ (1024 * 25000 : ℝ) ^ 2 := sq_nonneg _
   intro g hg
   rcases (Set.mem_insert_iff.mp hg) with hg | hg
@@ -250,7 +248,7 @@ theorem pair_dirichlet_explicit_formula {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ 
     apply
       pair_formula_of_compact_limit hq hRH hEven hp hne
         (fun n ↦ pair_compact_signed_regular (hR n) S) (pair_signed_test_regular S).2.1
-        (show 0 ≤ (16 * (1024 * 25000 : ℝ) ^ 2) * Real.exp ((5 / 8 : ℝ) * |S|) by positivity) hK
+        (mul_nonneg hM (Real.exp_pos _).le) hK
     · exact fun n x ↦ (pair_compact_tests_decay (hR n).le S x).2
     · intro n t
       have h := (pair_compact_tests_fourier_le (hR n) S t).2
@@ -262,8 +260,7 @@ theorem pair_dirichlet_explicit_formula {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ 
     subst g
     apply
       pair_formula_of_compact_limit hq hRH hEven hp hne
-        (fun n ↦ pair_compact_correlation_regular (hR n)) pair_correlation_regular.2.1
-        (show 0 ≤ (16 * (1024 * 25000 : ℝ) ^ 2) by positivity) hK
+        (fun n ↦ pair_compact_correlation_regular (hR n)) pair_correlation_regular.2.1 hM hK
     · exact fun n x ↦ (pair_compact_tests_decay (hR n).le S x).1
     · intro n t
       have h := (pair_compact_tests_fourier_le (hR n) S t).1

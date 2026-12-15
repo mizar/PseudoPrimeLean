@@ -51,7 +51,8 @@ theorem refined_int_blossom_eq (a b c d n x y z : ℤ) (hn : 0 < n) :
   unfold ratCubicBlossom refinedIntBlossom
   dsimp only
   simp only [Int.cast_add, Int.cast_mul, Int.cast_sub]
-  field_simp [hnQ]
+  simp only [one_sub_div hnQ, div_mul_div_comm, ← add_div]
+  simp only [div_mul_eq_mul_div, ← add_div, pow_succ, pow_zero, one_mul]
 
 /-- Clear the factor of three introduced by the lower-envelope control. -/
 def refinedIntLower (v : ℤ) : ℤ :=
@@ -60,10 +61,13 @@ def refinedIntLower (v : ℤ) : ℤ :=
 private theorem refined_int_lower_eq (v n : ℤ) (hn : 0 < n) :
     ratLowerControl ((v : ℚ) / (n : ℚ) ^ 3) = (refinedIntLower v : ℚ) / (3 * (n : ℚ) ^ 3) := by
   have hnQ : 0 < (n : ℚ) := by exact_mod_cast hn
-  have h1 : (v : ℚ) / (n : ℚ) ^ 3 = (3 * (v : ℚ)) / (3 * (n : ℚ) ^ 3) := by field_simp [hnQ.ne']
-  have h2 : -((v : ℚ) / (n : ℚ) ^ 3) / 3 = (-(v : ℚ)) / (3 * (n : ℚ) ^ 3) := by field_simp [hnQ.ne']
+  have h1 : (v : ℚ) / (n : ℚ) ^ 3 = (3 * (v : ℚ)) / (3 * (n : ℚ) ^ 3) :=
+    (mul_div_mul_left _ _ (by norm_num only : (3 : ℚ) ≠ 0)).symm
+  have h2 : -((v : ℚ) / (n : ℚ) ^ 3) / 3 = (-(v : ℚ)) / (3 * (n : ℚ) ^ 3) := by
+    rw [← neg_div, div_div, mul_comm _ (3 : ℚ)]
+  have hD := mul_nonneg (by norm_num only : (0 : ℚ) ≤ 3) (pow_nonneg hnQ.le 3)
   unfold ratLowerControl refinedIntLower
-  rw [congrArg₂ min h1 h2, min_div_div_right (by positivity), Int.cast_min]
+  rw [congrArg₂ min h1 h2, min_div_div_right hD, Int.cast_min]
   simp only [Int.cast_mul, Int.cast_ofNat, Int.cast_neg]
 
 /-- An integer lower control divided by three times the cubic denominator is the
@@ -87,11 +91,21 @@ theorem refined_neg_scaled_arithmetic (n u v w z : ℚ) (hn : 0 < n) :
       ((|(w - v) - (v - u)| + |(z - w) - (w - v)|) / (6 * n ^ 2 * (10 ^ 15) ^ 2),
         (-(v - u) / (6 * n ^ 2 * (10 ^ 15) ^ 2), -(z - w) / (6 * n ^ 2 * (10 ^ 15) ^ 2)),
         (|u| + |v| + |w| + |z|) / (72 * 10240 ^ 2 * n ^ 4 * (10 ^ 15) ^ 2)) := by
-  have hD : 0 < 3 * n ^ 3 := by positivity
+  have hD : 0 < 3 * n ^ 3 := mul_pos (by norm_num only) (pow_pos hn _)
+  have hS : 0 < 6 * n ^ 2 * (10 ^ 15) ^ 2 :=
+    mul_pos (mul_pos (by norm_num only) (pow_pos hn _)) (by norm_num only)
+  have hs (x : ℚ) :
+    -(3 * n) / (6 * (10 ^ 15) ^ 2) * (x / (3 * n ^ 3)) = -x / (6 * n ^ 2 * (10 ^ 15) ^ 2) := by
+    rw [div_mul_div_comm]
+    apply (div_eq_div_iff (mul_ne_zero (by norm_num only) hD.ne') hS.ne').mpr
+    ring
   simp only [← sub_div, abs_div, abs_of_pos hD, ← add_div]
-  refine congrArg₂ Prod.mk ?_ (congrArg₂ Prod.mk (congrArg₂ Prod.mk ?_ ?_) ?_)
-  all_goals field_simp [hn.ne']
-  ring
+  refine congrArg₂ Prod.mk ?_ (congrArg₂ Prod.mk (congrArg₂ Prod.mk (hs _) (hs _)) ?_)
+  · rw [div_mul_eq_mul_div (1 : ℚ), div_div_eq_mul_div, div_mul_div_comm]
+    apply (div_eq_div_iff (mul_ne_zero (by norm_num only) hD.ne') hS.ne').mpr
+    ring
+  · rw [div_div, div_div, div_mul_div_comm]
+    ring
 
 /-- The clipped subcell controls before division by three times the cube of the split count. -/
 def refinedNegClipNumerators (controls : ℤ × ℤ × ℤ × ℤ) (n k : ℕ) : ℤ × ℤ × ℤ × ℤ :=
@@ -187,7 +201,7 @@ theorem refined_neg_common_numerators_eq (controls : ℤ × ℤ × ℤ × ℤ) (
         ((v.2.1.1 : ℚ) / refinedNegSlopeDen, (v.2.1.2 : ℚ) / refinedNegSlopeDen),
         (v.2.2 : ℚ) / refinedNegMassDen) := by
   have h := refined_neg_split_cases j
-  have hpos : 0 < refinedAppendixDivisions j := by omega
+  have hpos : 0 < refinedAppendixDivisions j := by rcases h with h₁ | h₁ <;> rw [h₁] <;> decide
   rw [refined_neg_int_numerators_eq controls j k hpos]
   unfold refinedNegCommonNumerators
   dsimp only
@@ -197,8 +211,7 @@ theorem refined_neg_common_numerators_eq (controls : ℤ × ℤ × ℤ × ℤ) (
 theorem refined_neg_jump_common (u v : ℤ) :
     |(u : ℚ) / refinedNegSlopeDen - (v : ℚ) / refinedNegSlopeDen| =
       (|u - v| : ℤ) / refinedNegSlopeDen := by
-  have h : 0 < refinedNegSlopeDen := by
-    unfold refinedNegSlopeDen; positivity
+  have h : 0 < refinedNegSlopeDen := by norm_num only [refinedNegSlopeDen]
   rw [← sub_div, abs_div, abs_of_pos h, Int.cast_abs, Int.cast_sub]
 
 /-- The curvature, endpoint slopes, and mass in a numerical certificate

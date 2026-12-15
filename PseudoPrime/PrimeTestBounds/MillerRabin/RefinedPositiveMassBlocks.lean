@@ -66,8 +66,9 @@ theorem refined_pos_mass_block_eq {word square : ℕ} (start count : ℕ)
   rw [sum_neg_int_cast_div]
   refine Finset.sum_congr rfl (fun k hk ↦ ?_)
   have h := Finset.mem_range.mp hk
-  have hi : start + k ≤ start + (count - 1) := by omega
-  have hn : count - 1 + 4 = count + 3 := by omega
+  have hi := Nat.add_le_add_left (Nat.le_sub_one_of_lt h) start
+  have hn : count - 1 + 4 = count + 3 := by
+    rw [show 4 = 1 + 3 by decide, ← Nat.add_assoc, Nat.sub_add_cancel (Nat.zero_lt_of_lt h)]
   have hc := refined_local_controls_eq (Nat.le_add_right start k) hi hInput hSq
   rw [hn] at hc
   rw [hc]

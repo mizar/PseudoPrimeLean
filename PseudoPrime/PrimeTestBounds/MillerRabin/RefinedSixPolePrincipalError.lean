@@ -132,11 +132,8 @@ theorem refined_principal_error_identity {x y : ℝ} (hx : 0 < x) (hy : 0 ≤ y)
   rw [refined_principal_double_abel hx hy hyb, refined_log_integral_split hx hy hyb]
   dsimp only [refinedPrincipalMain]
   have hs := (Real.sqrt_pos.mpr hx).ne'
-  field_simp (disch :=
-    first
-    | exact hs
-    | norm_num only)
-  rw [Real.sq_sqrt hx.le]
+  rw [sub_eq_iff_eq_add, div_eq_iff hs, add_mul, div_mul_cancel₀ _ hs, mul_right_comm (Real.sqrt x),
+    ← sq, Real.sq_sqrt hx.le]
   ring
 
 /-- Under RH, the principal error has an explicit integral allowance `6889/1350`

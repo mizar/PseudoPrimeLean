@@ -278,14 +278,17 @@ theorem pair_kernel_fourier_decay (t : ℝ) :
   simp only [norm_div, Complex.norm_ratCast, norm_pow]
   calc
     _ ≤ ∑ k ∈ Finset.range 9, |(pairKernelCoeff k : ℝ)| / (1 + t ^ 2) := by
-      refine Finset.sum_le_sum fun k _ ↦ div_le_div_of_nonneg_left (abs_nonneg _) (by positivity) ?_
+      refine
+        Finset.sum_le_sum fun k _ ↦
+          div_le_div_of_nonneg_left (abs_nonneg _) (add_pos_of_pos_of_nonneg one_pos (sq_nonneg _))
+            ?_
       have h2 : 1 + t ^ 2 ≤ ‖z‖ ^ 2 := by
         rw [hz]
         exact add_le_add (by norm_num only) le_rfl
       exact h2.trans (pow_le_pow_right₀ h1 (Nat.le_add_left 2 k))
     _ ≤ _ := by
       rw [← Finset.sum_div]
-      exact div_le_div_of_nonneg_right hcoeff.le (by positivity)
+      exact div_le_div_of_nonneg_right hcoeff.le (add_nonneg zero_le_one (sq_nonneg _))
 
 /-- Both spectra have the same integrable inverse-fourth-power
 majorant, with the sign of the modulated spectrum left unrestricted. -/

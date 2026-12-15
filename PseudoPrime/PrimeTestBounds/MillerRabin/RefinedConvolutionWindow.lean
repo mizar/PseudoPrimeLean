@@ -47,7 +47,8 @@ theorem refined_pack_cubic_piece_eq {start len piece : ℕ} (hEnd : start + len 
   apply congrArg (Nat.ofDigits (2 ^ 128))
   apply congrArg List.ofFn
   funext i
-  rw [boundary_piece_height_eq (Nat.succ_pos start) hEnd hFirst hLast (by omega) (by omega)]
+  rw [boundary_piece_height_eq (Nat.succ_pos start) hEnd hFirst hLast
+      (Nat.succ_le_succ (Nat.le_add_right start i.val)) (Nat.add_le_add_left i.isLt start)]
 
 /-- A certificate for the entire interval supplies the convolution input. -/
 theorem refined_binary_input_eq_interval : refinedBinaryInput = refinedPackInterval 0 289279 := by
@@ -67,10 +68,11 @@ theorem refined_digit_window_get (square start len i : ℕ) (hi : i < len) :
     refinedBinaryDigit (refinedDigitWindow square start len) i =
       refinedBinaryDigit square (start + i) := by
   simp only [refinedDigitWindow, refinedBinaryDigit, Nat.shiftRight_eq_div_pow, pow_mul]
-  rw [show len = i + (len - i) from by omega, pow_add]
+  rw [← Nat.add_sub_of_le hi.le, pow_add]
   rw [Nat.mod_mul_right_div_self]
   rw [Nat.mod_mod_of_dvd _
-      (show (2 ^ 128 : ℕ) ∣ (2 ^ 128) ^ (len - i) from dvd_pow_self _ (by omega))]
+      (show (2 ^ 128 : ℕ) ∣ (2 ^ 128) ^ (len - i) from
+        dvd_pow_self _ (Nat.ne_of_gt (Nat.sub_pos_of_lt hi)))]
   rw [Nat.div_div_eq_div_mul, ← pow_add]
 
 /-- Restore a signed coefficient from one digit and the two signed prefix values it needs. -/
@@ -144,7 +146,7 @@ theorem refined_prefix_from_word_eq {n : ℕ} (hn : n ≤ 289279) :
   rw [Nat.cast_sum]
   have hCast (i : ℕ) : (a i : ℤ) = refinedSplineSample (i + 1) + 2000000000000000 := by
     have h := (abs_le.mp (refined_spline_sample_coarse (i + 1))).1
-    exact Int.toNat_of_nonneg (by omega)
+    exact Int.toNat_of_nonneg (neg_le_iff_add_nonneg.mp h)
   simp only [hCast, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
     add_sub_cancel_right]
 
@@ -162,8 +164,8 @@ theorem refined_signed_window_from_input {start len i bits word : ℕ} (hi : i <
         (refinedPrefixFromWord word (j - 289278)) (refinedPrefixFromWord word (min j 289278 + 1)) =
       refinedSplineConvCoeff j := by
   refine refined_window_signed_of_values hi hj hBits ?_ ?_
-  · rw [refined_window_prefix_lookup (by omega), hWord]
-  · rw [refined_window_prefix_lookup (by omega), hWord]
+  · rw [refined_window_prefix_lookup (Nat.sub_le_iff_le_add.mpr hj.le), hWord]
+  · rw [refined_window_prefix_lookup (Nat.succ_le_succ (min_le_right _ _)), hWord]
 
 private theorem refined_input_digit {j : ℕ} (hj : j < 289279) :
     refinedBinaryDigit refinedBinaryInput j =
@@ -195,16 +197,16 @@ theorem refined_prefix_advance_eq {start len n bits : ℕ} {seed : ℤ} (hLen : 
     refinedAdvancePrefix bits seed n = refinedSignedPrefix (start + n) := by
   induction n with
   | zero => rw [refinedAdvancePrefix, Nat.add_zero, hSeed]
-  | succ n
-    ih =>
+  | succ n ih =>
+    have hn : n < len := hLen
+    have hj : start + n < 289279 := hEnd
     have hSample :
       (refinedBinaryDigit bits n : ℤ) = refinedSplineSample (start + n + 1) + 2000000000000000 := by
-      rw [← hBits, refined_digit_window_get _ _ _ _ (by omega), refined_input_digit (by omega)]
+      rw [← hBits, refined_digit_window_get _ _ _ _ hn, refined_input_digit hj]
       have h := (abs_le.mp (refined_spline_sample_coarse (start + n + 1))).1
-      exact Int.toNat_of_nonneg (by omega)
-    rw [refinedAdvancePrefix, ih (by omega) (by omega), hSample, ← Nat.add_assoc,
-      refined_signed_prefix_succ]
-    omega
+      exact Int.toNat_of_nonneg (neg_le_iff_add_nonneg.mp h)
+    rw [refinedAdvancePrefix, ih hn.le hj.le, hSample, ← Nat.add_assoc, refined_signed_prefix_succ]
+    rw [← add_assoc, add_sub_cancel_right]
 
 /-- Local input digits replace any table lookup within the certified interval. -/
 theorem refined_prefix_table_advance_eq {start len n bits : ℕ} {seed : ℤ} (hLen : n ≤ len)
@@ -213,6 +215,6 @@ theorem refined_prefix_table_advance_eq {start len n bits : ℕ} {seed : ℤ} (h
     (refinedSignedTable 289279)[start + n]?.getD 0 = refinedAdvancePrefix bits seed n := by
   rw [refined_signed_table_get le_rfl hEnd, Option.getD_some,
     refined_prefix_advance_eq hLen hEnd hBits]
-  rwa [refined_prefix_from_word_eq (by omega)] at hSeed
+  rwa [refined_prefix_from_word_eq ((Nat.le_add_right start n).trans hEnd)] at hSeed
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

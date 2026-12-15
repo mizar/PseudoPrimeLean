@@ -46,7 +46,27 @@ def refinedShiftedSample (i : Fin 289279) : ℕ :=
 the offset. -/
 theorem refined_shifted_sample_le (i : Fin 289279) : refinedShiftedSample i ≤ 4000000000000000 := by
   have h := (abs_le.mp (refined_spline_sample_coarse (i.val + 1))).2
-  exact Int.toNat_le.mpr (by omega)
+  exact Int.toNat_le.mpr (Int.add_le_add_right h 2000000000000000)
+
+/-- If the base exceeds the largest possible antidiagonal sum, the square has no carries.
+Each digit below 578557 is the corresponding polynomial coefficient. The degree bound and
+the shifted sample bound apply to both the decimal and the binary encoding. -/
+private theorem refined_shifted_digit {b : ℕ}
+    (hb : 578557 * (4000000000000000 * 4000000000000000) < b) (j : ℕ) (hj : j < 578557) :
+    (Nat.ofDigits b (List.ofFn refinedShiftedSample)) ^ 2 / b ^ j % b =
+      (Polynomial.ofFn 289279 refinedShiftedSample ^ 2).coeff j := by
+  let p := Polynomial.ofFn 289279 refinedShiftedSample
+  have hd : (p * p).natDegree < 578557 := by
+    have hp : p.natDegree < 289279 := Polynomial.ofFn_natDegree_lt (by decide) _
+    have hdeg : p.natDegree ≤ 289278 := Nat.le_of_lt_succ hp
+    exact Nat.lt_succ_of_le (Polynomial.natDegree_mul_le.trans (Nat.add_le_add hdeg hdeg))
+  have hc (i : ℕ) (hi : i < 578557) : (p * p).coeff i < b := by
+    have h :=
+      packed_mul_coeff_le refinedShiftedSample refinedShiftedSample refined_shifted_sample_le
+        refined_shifted_sample_le i
+    exact h.trans_lt ((Nat.mul_le_mul_right _ hi).trans_lt hb)
+  rw [pow_two, pow_two, packed_ofFn_eval]
+  exact packed_poly_mul_coeff (Nat.zero_lt_of_lt hb) p p hd hc hj
 
 /-- The concrete shifted sample vector can be squared without carrying
 between digits in base ten to the fortieth power. -/
@@ -54,21 +74,7 @@ theorem refined_shifted_pack_square :
     ∀ j < 578557,
       (Nat.ofDigits (10 ^ 40) (List.ofFn refinedShiftedSample)) ^ 2 / (10 ^ 40) ^ j % (10 ^ 40) =
         (Polynomial.ofFn 289279 refinedShiftedSample ^ 2).coeff j := by
-  let p := Polynomial.ofFn 289279 refinedShiftedSample
-  have hd : (p * p).natDegree < 578557 := by
-    have hp : p.natDegree < 289279 := Polynomial.ofFn_natDegree_lt (by decide) _
-    have h := Polynomial.natDegree_mul_le (p := p) (q := p)
-    omega
-  have hc (j : ℕ) (hj : j < 578557) : (p * p).coeff j < 10 ^ 40 := by
-    have h :=
-      packed_mul_coeff_le refinedShiftedSample refinedShiftedSample refined_shifted_sample_le
-        refined_shifted_sample_le j
-    have hh :=
-      Nat.mul_le_mul_right (4000000000000000 * 4000000000000000) (show j + 1 ≤ 578557 by omega)
-    exact h.trans_lt (hh.trans_lt (by decide))
-  intro j hj
-  rw [pow_two, pow_two, packed_ofFn_eval]
-  exact packed_poly_mul_coeff (by decide) p p hd hc hj
+  exact refined_shifted_digit (by decide)
 
 /-- The signed correction for the two offsets in each summand of the
 convolution coefficient. -/
@@ -93,10 +99,10 @@ theorem refined_conv_eq_packed {j : ℕ} (hj : j < 578557) :
     exact Finset.mem_range.mpr (Nat.lt_succ_of_le hi')
   have hpoly (i : ℕ) (hi : i ≤ 289278) :
     (p.coeff i : ℤ) = refinedSplineSample (i + 1) + 2000000000000000 := by
-    rw [Polynomial.ofFn_coeff_eq_val_of_lt _ (show i < 289279 by omega)]
+    rw [Polynomial.ofFn_coeff_eq_val_of_lt _ (Nat.lt_succ_of_le hi)]
     change ((refinedSplineSample (i + 1) + 2000000000000000).toNat : ℤ) = _
     have h := (abs_le.mp (refined_spline_sample_coarse (i + 1))).1
-    exact Int.toNat_of_nonneg (by omega)
+    exact Int.toNat_of_nonneg (neg_le_iff_add_nonneg.mp h)
   have hzero (i : ℕ) (hi : i ∈ Finset.range (j + 1)) (his : i ∉ s) :
     p.coeff i * p.coeff (j - i) = 0 := by
     have hi' := Finset.mem_range.mp hi
@@ -104,7 +110,12 @@ theorem refined_conv_eq_packed {j : ℕ} (hj : j < 578557) :
     · have hji : 289279 ≤ j - i := by
         change i ∉ Finset.Icc (j - 289278) (min j 289278) at his
         rw [Finset.mem_Icc] at his
-        omega
+        apply Nat.lt_of_not_ge
+        intro hsmall
+        exact
+          his
+            ⟨Nat.sub_le_iff_le_add'.mpr (Nat.sub_le_iff_le_add.mp hsmall),
+              le_min (Nat.le_of_lt_succ hi') (Nat.le_of_lt_succ h)⟩
       rw [Polynomial.ofFn_coeff_eq_zero_of_ge _ hji, mul_zero]
     · rw [Polynomial.ofFn_coeff_eq_zero_of_ge _ (Nat.le_of_not_gt h), zero_mul]
   rw [refined_shifted_pack_square j hj, pow_two, Polynomial.coeff_mul,
@@ -117,7 +128,7 @@ theorem refined_conv_eq_packed {j : ℕ} (hj : j < 578557) :
   intro i hi
   have ⟨hl, hr⟩ := Finset.mem_Icc.mp hi
   have hi' := hr.trans (min_le_right _ _)
-  have hji : j - i ≤ 289278 := by omega
+  have hji : j - i ≤ 289278 := Nat.sub_le_iff_le_add'.mpr (Nat.sub_le_iff_le_add.mp hl)
   rw [Nat.cast_mul, hpoly i hi', hpoly (j - i) hji]
   ring
 

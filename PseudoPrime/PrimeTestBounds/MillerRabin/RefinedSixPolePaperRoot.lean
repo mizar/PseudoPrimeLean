@@ -42,7 +42,9 @@ theorem refined_paper_root_equation {L K : ℝ} (hL : 0 ≤ L) (hK : 0 ≤ K) :
       (3 / (8 * (27 / 25 : ℝ) ^ 5)) * L + K + (53 / 500 : ℝ) * refinedPaperRoot L K := by
   have hd :
     0 ≤ (53 / 500 : ℝ) ^ 2 + 4 * (24439 / 50000 : ℝ) * ((3 / (8 * (27 / 25 : ℝ) ^ 5)) * L + K) := by
-    positivity
+    exact
+      add_nonneg (sq_nonneg _)
+        (mul_nonneg (by norm_num only) (add_nonneg (mul_nonneg (by norm_num only) hL) hK))
   have hs := Real.sq_sqrt hd
   dsimp only [refinedPaperRoot]
   norm_num only at hs ⊢
@@ -78,7 +80,7 @@ theorem refined_root_upper {L K : ℝ} (hL : 1000 ≤ L) (hK : 0 ≤ K) (hK3 : K
   have hz20 : (20 : ℝ) ≤ z := by nlinarith only [hzsq, hz0, hL]
   have hzcap : z ≤ L / 40 := by
     have h :=
-      (Real.sqrt_le_left (show (0 : ℝ) ≤ L / 40 by positivity)).mpr
+      (Real.sqrt_le_left (show (0 : ℝ) ≤ L / 40 from div_nonneg hL0 (by norm_num only))).mpr
         (show (57 / 100 : ℝ) * L ≤ (L / 40) ^ 2 by nlinarith only [hL, sq_nonneg (L - 1000)])
     exact h
   have he := refined_paper_root_equation hL0 hK

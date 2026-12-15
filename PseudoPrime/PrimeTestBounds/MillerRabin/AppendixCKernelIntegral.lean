@@ -10,7 +10,6 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.AppendixCPairKernel
 import PseudoPrime.Analysis.BernsteinIntegral
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
@@ -30,7 +29,7 @@ noncomputable def pairKernel (v : ℝ) : ℝ :=
 
 private theorem exp_moment_integral {r : ℝ} (hr : 0 < r) (k : ℕ) :
     (∫ v in Set.Ioi (0 : ℝ), v ^ k * Real.exp (-r * v)) = (k.factorial : ℝ) / r ^ (k + 1) := by
-  have hk : 0 < (k : ℝ) + 1 := by positivity
+  have hk : 0 < (k : ℝ) + 1 := add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) one_pos
   have h := Real.integral_rpow_mul_exp_neg_mul_Ioi hk hr
   rw [Real.Gamma_nat_eq_factorial] at h
   simp only [add_sub_cancel_right, Real.rpow_natCast, ← neg_mul] at h
@@ -55,6 +54,11 @@ private theorem pair_kernel_sq (v : ℝ) :
   unfold pairMassCoeff
   ring
 
+/-- Real factorial denominators in the pair integrals never vanish,
+including at index zero, because natural factorials are positive. -/
+private theorem pair_factorial_ne (k : ℕ) : (k.factorial : ℝ) ≠ 0 := by
+  exact Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
+
 private theorem pair_mass_term (i j : ℕ) :
     pairMassCoeff i j * ((i + j + 2).factorial / (7 / 2 : ℝ) ^ (i + j + 3)) =
       (pairKernelCoeff i : ℝ) * (pairKernelCoeff j : ℝ) * ((i + j + 2).choose (i + 1) : ℝ) /
@@ -67,7 +71,7 @@ private theorem pair_mass_term (i j : ℕ) :
   have hratio :
     ((i + j + 2).factorial : ℝ) / (((i + 1).factorial : ℝ) * ((j + 1).factorial : ℝ)) =
       ((i + j + 2).choose (i + 1) : ℝ) := by
-    apply (div_eq_iff (by positivity)).mpr
+    apply (div_eq_iff (mul_ne_zero (pair_factorial_ne _) (pair_factorial_ne _))).mpr
     rw [← mul_assoc, h]
   unfold pairMassCoeff
   rw [div_mul_div_comm, div_mul_div_comm, ← div_div, mul_div_assoc, hratio]
@@ -109,14 +113,16 @@ private theorem unit_beta_moment (m n : ℕ) :
   have hfact :=
     congrArg (fun k : ℕ ↦ (k : ℝ)) (Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right m n))
   simp only [Nat.cast_mul, Nat.add_sub_cancel_left] at hfact
-  apply (eq_div_iff (by positivity)).mpr
+  apply (eq_div_iff (pair_factorial_ne _)).mpr
   rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ, ← hfact]
   calc
     _ =
         ((m + n).choose m * (∫ x : ℝ in 0..1, x ^ m * (1 - x) ^ n)) * (((m + n : ℕ) : ℝ) + 1) *
           ((m.factorial : ℝ) * n.factorial) :=
       by ring
-    _ = _ := by rw [hchoose, one_div_mul_cancel (by positivity), one_mul]
+    _ = _ := by
+      rw [hchoose, one_div_mul_cancel (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) one_pos).ne',
+        one_mul]
 
 private theorem beta_moment (v : ℝ) (m n : ℕ) :
     (∫ x : ℝ in 0..v, x ^ m * (v - x) ^ n) =
@@ -139,8 +145,8 @@ private theorem pair_convolution_term (i j : ℕ) (v : ℝ) :
         (Real.exp (-(7 / 4 : ℝ) * v) * (v ^ (i + j + 3) / ((i + j + 3).factorial : ℝ))) := by
   rw [intervalIntegral.integral_const_mul, beta_moment,
     show i + 1 + (j + 1) + 1 = i + j + 3 by ring]
-  have hi : ((i + 1).factorial : ℝ) ≠ 0 := by positivity
-  have hj : ((j + 1).factorial : ℝ) ≠ 0 := by positivity
+  have hi : ((i + 1).factorial : ℝ) ≠ 0 := pair_factorial_ne _
+  have hj : ((j + 1).factorial : ℝ) ≠ 0 := pair_factorial_ne _
   unfold pairMassCoeff
   calc
     _ =
@@ -287,7 +293,7 @@ private theorem exp_tail_poly_sum {r : ℝ} (hr : r ≠ 0) (t : ℝ) (k : ℕ) :
         ((k + 1).factorial : ℝ) / r ^ (k + 1 + 1) := by
       rw [div_mul_div_comm, Nat.factorial_succ, Nat.cast_mul, pow_succ r (k + 1),
         mul_comm r (r ^ (k + 1))]
-    have hk : ((k + 1).factorial : ℝ) ≠ 0 := by positivity
+    have hk : ((k + 1).factorial : ℝ) ≠ 0 := pair_factorial_ne _
     have hlast :
       ((k + 1).factorial : ℝ) / r ^ (k + 1 + 1) * ((r * t) ^ (k + 1) / ((k + 1).factorial : ℝ)) =
         t ^ (k + 1) / r := by
@@ -347,7 +353,8 @@ private theorem pair_weighted_full :
   rw [pair_weighted_integral (le_refl 0)]
   simp only [pairKernelFull, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [exp_moment_integral (by norm_num only), ← mul_div_assoc, div_mul_cancel₀ _ (by positivity)]
+  rw [exp_moment_integral (by norm_num only), ← mul_div_assoc,
+    div_mul_cancel₀ _ (pair_factorial_ne _)]
 
 private theorem pair_weighted_tail :
     (∫ v in Set.Ioi (219 / 200 : ℝ), Real.exp (-(1 / 2 : ℝ) * v) * pairKernelDensity v) =
@@ -369,7 +376,7 @@ private theorem pair_weighted_tail :
       rw [← div_div]
       ring
     _ = _ := by
-      rw [div_mul_cancel₀ _ (by positivity), ← div_div]
+      rw [div_mul_cancel₀ _ (pair_factorial_ne _), ← div_div]
       ring
 
 /-- The certified product `N₁ C₁` equals the signed exponential moment of
@@ -438,7 +445,7 @@ private theorem normalized_exp_moment_deriv (k : ℕ) (v : ℝ) :
       (normalizedExpMoment k v - (7 / 4 : ℝ) * normalizedExpMoment (k + 1) v) v := by
   have he := (((hasDerivAt_id v).const_mul (-(7 / 4 : ℝ))).exp)
   have h := ((hasDerivAt_pow (k + 1) v).mul he).div_const (((k + 1).factorial : ℝ))
-  have hk : ((k + 1 : ℕ) : ℝ) ≠ 0 := by positivity
+  have hk : ((k + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _)
   convert h using 1
   · rfl
   · simp only [normalizedExpMoment, id_eq, mul_one, Nat.add_sub_cancel]
@@ -482,7 +489,7 @@ private theorem normalized_exp_moment_integral (k : ℕ) :
     exp_moment_integral (by norm_num only : (0 : ℝ) < 7 / 4)]
   rw [div_div, mul_comm ((7 / 4 : ℝ) ^ (k + 1))]
   simpa only [mul_one] using
-    mul_div_mul_left 1 ((7 / 4 : ℝ) ^ (k + 1)) (by positivity : (k.factorial : ℝ) ≠ 0)
+    mul_div_mul_left 1 ((7 / 4 : ℝ) ^ (k + 1)) (pair_factorial_ne _ : (k.factorial : ℝ) ≠ 0)
 
 private theorem pair_moment_abs_integral_le (offset : ℕ) :
     (∫ v in Set.Ioi (0 : ℝ), |pairMomentSum offset v|) ≤
@@ -506,7 +513,7 @@ private theorem pair_moment_abs_integral_le (offset : ℕ) :
         apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
         intro v hv
         have hn : 0 ≤ normalizedExpMoment (k.val + offset) v :=
-          div_nonneg (mul_nonneg (pow_nonneg hv.le _) (Real.exp_pos _).le) (by positivity)
+          div_nonneg (mul_nonneg (pow_nonneg hv.le _) (Real.exp_pos _).le) (Nat.cast_nonneg _)
         simp only [f, abs_mul, abs_of_nonneg hn]
       rw [he, MeasureTheory.integral_const_mul, normalized_exp_moment_integral, mul_one_div]
 
@@ -531,7 +538,7 @@ private theorem pair_endpoint_le : |pairKernelDensity (219 / 200)| ≤ (pairEndp
   simp only [pairEndpointBudget, Rat.cast_sum, Rat.cast_div, Rat.cast_mul, Rat.cast_abs,
     Rat.cast_pow, Rat.cast_ofNat, Rat.cast_natCast]
   refine Finset.sum_le_sum fun k _ ↦ ?_
-  have ht : 0 ≤ (219 / 200 : ℝ) ^ (k.val + 3) := by positivity
+  have ht : 0 ≤ (219 / 200 : ℝ) ^ (k.val + 3) := pow_nonneg (by norm_num only) _
   have he : Real.exp (-(7 / 4 : ℝ) * (219 / 200)) ≤ 1 := Real.exp_le_one_iff.mpr (by norm_num only)
   simp only [normalizedExpMoment, abs_mul, abs_div, abs_of_nonneg ht,
     abs_of_nonneg (Real.exp_pos _).le, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _)]
@@ -856,7 +863,8 @@ private theorem pair_exp_lower_205 : (680000000 : ℝ) ≤ Real.exp (41 / 2) := 
   have he : (271 / 100 : ℝ) ≤ Real.exp 1 := by linarith only [Real.exp_one_gt_d9]
   have hh : (3 / 2 : ℝ) ≤ Real.exp (1 / 2) := by linarith only [Real.add_one_le_exp (1 / 2 : ℝ)]
   have hp := pow_le_pow_left₀ (show (0 : ℝ) ≤ 271 / 100 by norm_num only) he 20
-  have hb := mul_le_mul hp hh (by positivity : (0 : ℝ) ≤ 3 / 2) (pow_nonneg (Real.exp_pos _).le _)
+  have hb :=
+    mul_le_mul hp hh (by norm_num only : (0 : ℝ) ≤ 3 / 2) (pow_nonneg (Real.exp_pos _).le _)
   refine (by norm_num only : (680000000 : ℝ) ≤ (271 / 100) ^ 20 * (3 / 2)).trans ?_
   rw [show (41 / 2 : ℝ) = 1 * ((20 : ℕ) : ℝ) + 1 / 2 by norm_num only, Real.exp_add, Real.exp_mul,
     Real.rpow_natCast]

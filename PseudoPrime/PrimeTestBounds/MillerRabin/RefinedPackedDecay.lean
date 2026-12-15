@@ -32,10 +32,11 @@ theorem refined_pack_decay_eq {start n : ℕ} (hStart : 66561 ≤ start + 1)
   | zero =>
     simp only [refinedPackDecay, refinedPackInterval, List.ofFn_zero, Nat.ofDigits_nil,
       Nat.add_zero]
-  | succ n
-    ih =>
-    have hNext := refined_spline_sample_decay hStart (by omega : start + 1 + 1 < 289280)
-    have hTail := ih (start := start + 1) (by omega) (by omega)
+  | succ n ih =>
+    rw [← Nat.add_assoc, Nat.add_right_comm start n 1] at hEnd
+    have hnextLt := (Nat.succ_le_succ (Nat.le_add_right (start + 1) n)).trans_lt hEnd
+    have hNext := refined_spline_sample_decay hStart hnextLt
+    have hTail := ih (start := start + 1) (Nat.le_succ_of_le hStart) hEnd
     rw [refinedPackDecay, ← hNext, hTail]
     rw [refinedPackInterval, refinedPackInterval, List.ofFn_succ, Nat.ofDigits_cons]
     simp only [Fin.val_zero, Fin.val_succ, Nat.add_zero, Nat.add_left_comm, Nat.add_comm]

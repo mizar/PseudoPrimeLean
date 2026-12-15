@@ -38,7 +38,9 @@ theorem refined_conv_window_reflect (j : ℕ) :
     change i ∈ Finset.Icc _ _ at hi
     change j - i ∈ Finset.Icc _ _
     rw [Finset.mem_Icc, le_min_iff] at hi ⊢
-    omega
+    exact
+      ⟨Nat.sub_le_sub_left hi.2.2 j, Nat.sub_le j i,
+        Nat.sub_le_iff_le_add'.mpr (Nat.sub_le_iff_le_add.mp hi.1)⟩
   have hinv (i : ℕ) (hi : i ∈ s) : j - (j - i) = i := by
     exact Nat.sub_sub_self ((Finset.mem_Icc.mp hi).2.trans (min_le_left _ _))
   exact Finset.sum_bij' (fun i _ ↦ j - i) (fun i _ ↦ j - i) hmem hmem hinv hinv (fun _ _ ↦ rfl)
@@ -49,7 +51,8 @@ theorem refined_pack_correction_prefix {j : ℕ} (hj : j < 578557) :
       2 * 2000000000000000 *
           (refinedSignedPrefix (min j 289278 + 1) - refinedSignedPrefix (j - 289278)) +
         (min j 289278 + 1 - (j - 289278) : ℕ) * (2000000000000000 : ℤ) ^ 2 := by
-  have hlo : j - 289278 ≤ min j 289278 + 1 := by omega
+  have hlo : j - 289278 ≤ min j 289278 + 1 :=
+    Nat.le_succ_of_le (le_min (Nat.sub_le j _) (Nat.sub_le_iff_le_add.mpr (Nat.le_of_lt_succ hj)))
   have hwindow :
     (∑ i ∈ Finset.Icc (j - 289278) (min j 289278), refinedSplineSample (i + 1)) =
       refinedSignedPrefix (min j 289278 + 1) - refinedSignedPrefix (j - 289278) := by
@@ -88,7 +91,7 @@ theorem refined_signed_table_get {n i : ℕ} (hn : n ≤ 289279) (hi : i ≤ n) 
     (refinedSignedTable n)[i]? = some (refinedSignedPrefix i) := by
   induction n generalizing i with
   | zero =>
-    have h : i = 0 := by omega
+    have h : i = 0 := Nat.eq_zero_of_le_zero hi
     subst i
     simp only [refinedSignedPrefix, Finset.sum_range_zero]; rfl
   | succ n ih =>
@@ -149,20 +152,8 @@ coefficient without carry. -/
 theorem refined_binary_pack_square {j : ℕ} (hj : j < 578557) :
     refinedBinaryDigit ((Nat.ofDigits (2 ^ 128) (List.ofFn refinedShiftedSample)) ^ 2) j =
       (Polynomial.ofFn 289279 refinedShiftedSample ^ 2).coeff j := by
-  let p := Polynomial.ofFn 289279 refinedShiftedSample
-  have hd : (p * p).natDegree < 578557 := by
-    have hp : p.natDegree < 289279 := Polynomial.ofFn_natDegree_lt (by decide) _
-    have h := Polynomial.natDegree_mul_le (p := p) (q := p)
-    omega
-  have hc (i : ℕ) (hi : i < 578557) : (p * p).coeff i < 2 ^ 128 := by
-    have h :=
-      packed_mul_coeff_le refinedShiftedSample refinedShiftedSample refined_shifted_sample_le
-        refined_shifted_sample_le i
-    have hh :=
-      Nat.mul_le_mul_right (4000000000000000 * 4000000000000000) (show i + 1 ≤ 578557 by omega)
-    exact h.trans_lt (hh.trans_lt (by decide))
-  rw [refined_binary_digit_eq, pow_two, pow_two, packed_ofFn_eval]
-  exact packed_poly_mul_coeff (by decide) p p hd hc hj
+  rw [refined_binary_digit_eq]
+  exact refined_shifted_digit (by decide) j hj
 
 /-- Split and pack the shifted samples in a binary base. -/
 def refinedBinaryInput : ℕ :=
@@ -195,8 +186,8 @@ theorem refined_binary_read_eq {j : ℕ} (hj : j < 578557) :
   unfold refinedBinaryRead
   dsimp only
   rw [refined_binary_input_eq, refined_binary_pack_square hj, refined_shifted_pack_square j hj,
-    refined_signed_table_get le_rfl (by omega : min j 289278 + 1 ≤ 289279),
-    refined_signed_table_get le_rfl (by omega : j - 289278 ≤ 289279), Option.getD_some,
-    Option.getD_some]
+    refined_signed_table_get le_rfl (Nat.succ_le_succ (min_le_right j 289278)),
+    refined_signed_table_get le_rfl (show j - 289278 ≤ 289279 from Nat.sub_le_iff_le_add.mpr hj.le),
+    Option.getD_some, Option.getD_some]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

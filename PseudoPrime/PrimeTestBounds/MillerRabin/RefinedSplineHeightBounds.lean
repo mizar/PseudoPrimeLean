@@ -30,11 +30,39 @@ private theorem refined_sample_piece_coordinate {i : ℕ} (hi : 0 < i) (hmax : i
     unfold refinedCubicPieceIndex
     rw [show refinedKnots.size = 521 by decide +kernel]
   rw [hs]
-  have hl : 256 * min ((i + 127) / 128 - 2) 517 + 1 ≤ 2 * i := by omega
-  have hr : 2 * i ≤ 256 * min ((i + 127) / 128 - 2) 517 + 769 := by omega
+  let q := (i + 127) / 128
+  let j := min (q - 2) 517
+  have hl : 256 * j + 1 ≤ 2 * i := by
+    rcases Nat.le_total 2 q with h | h
+    · have hq : q * 128 ≤ i + 127 := Nat.div_mul_le_self _ _
+      have hj : j + 2 ≤ q :=
+        (Nat.add_le_add_right (min_le_left _ _) 2).trans_eq (Nat.sub_add_cancel h)
+      linarith only [hq, hj]
+    · have hj : j = 0 :=
+        Nat.eq_zero_of_le_zero ((min_le_left _ _).trans (Nat.sub_eq_zero_of_le h).le)
+      rw [hj]
+      linarith only [hi]
+  have hr : 2 * i ≤ 256 * j + 769 := by
+    rcases le_total (q - 2) 517 with h | h
+    · have hj : j = q - 2 := min_eq_left h
+      have hq : q ≤ j + 2 := Nat.sub_le_iff_le_add.mp hj.ge
+      have hd : (i + 127) % 128 + 128 * q = i + 127 := Nat.mod_add_div _ _
+      linarith only [hq, hd, Nat.mod_lt (i + 127) (by decide : 0 < 128)]
+    · rw [show j = 517 from min_eq_right h]
+      linarith only [hmax]
   have hL : (256 : ℚ) * (min ((i + 127) / 128 - 2) 517 : ℕ) + 1 ≤ 2 * i := by exact_mod_cast hl
   have hR : (2 : ℚ) * i ≤ 256 * (min ((i + 127) / 128 - 2) 517 : ℕ) + 769 := by exact_mod_cast hr
   exact ⟨by linarith only [hL], by linarith only [hR]⟩
+
+/-- If the first `a` indices and the next `b` indices satisfy `P`, then every index
+below `a + b` does. Subtract the offset only in the second block. This joins the
+weighted and unweighted spline checks, including the shorter final block. -/
+private theorem extendControlCaps {P : ℕ → Prop} {a b : ℕ} (block : ∀ i : Fin b, P (a + i.val))
+    (prefixCaps : ∀ k, k < a → P k) (k : ℕ) (hk : k < a + b) : P k := by
+  rcases Nat.lt_or_ge k a with h | h
+  · exact prefixCaps k h
+  · have hi : k - a < b := Nat.sub_lt_left_of_lt_add h hk
+    exact Nat.add_sub_of_le h ▸ block ⟨k - a, hi⟩
 
 set_option maxRecDepth 4096 in
 private theorem controlCap0 : ∀ i : Fin 32, refinedControlCap (0 + i.val) := by decide +kernel
@@ -88,42 +116,25 @@ set_option maxRecDepth 4096 in
 private theorem controlCap512 : ∀ i : Fin 6, refinedControlCap (512 + i.val) := by decide +kernel
 
 private theorem allControlCaps (k : ℕ) (hk : k < 518) : refinedControlCap k := by
-  have hr :
-    (0 ≤ k ∧ k < 32) ∨
-      (32 ≤ k ∧ k < 64) ∨
-      (64 ≤ k ∧ k < 96) ∨
-      (96 ≤ k ∧ k < 128) ∨
-      (128 ≤ k ∧ k < 160) ∨
-      (160 ≤ k ∧ k < 192) ∨
-      (192 ≤ k ∧ k < 224) ∨
-      (224 ≤ k ∧ k < 256) ∨
-      (256 ≤ k ∧ k < 288) ∨
-      (288 ≤ k ∧ k < 320) ∨
-      (320 ≤ k ∧ k < 352) ∨
-      (352 ≤ k ∧ k < 384) ∨
-      (384 ≤ k ∧ k < 416) ∨
-      (416 ≤ k ∧ k < 448) ∨ (448 ≤ k ∧ k < 480) ∨ (480 ≤ k ∧ k < 512) ∨ (512 ≤ k ∧ k < 518) := by
-    omega
-  rcases hr with ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ |
-    ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ |
-    ⟨hl, hu⟩ | ⟨hl, hu⟩
-  · exact (show 0 + (k - 0) = k by omega) ▸ controlCap0 ⟨k - 0, by omega⟩
-  · exact (show 32 + (k - 32) = k by omega) ▸ controlCap32 ⟨k - 32, by omega⟩
-  · exact (show 64 + (k - 64) = k by omega) ▸ controlCap64 ⟨k - 64, by omega⟩
-  · exact (show 96 + (k - 96) = k by omega) ▸ controlCap96 ⟨k - 96, by omega⟩
-  · exact (show 128 + (k - 128) = k by omega) ▸ controlCap128 ⟨k - 128, by omega⟩
-  · exact (show 160 + (k - 160) = k by omega) ▸ controlCap160 ⟨k - 160, by omega⟩
-  · exact (show 192 + (k - 192) = k by omega) ▸ controlCap192 ⟨k - 192, by omega⟩
-  · exact (show 224 + (k - 224) = k by omega) ▸ controlCap224 ⟨k - 224, by omega⟩
-  · exact (show 256 + (k - 256) = k by omega) ▸ controlCap256 ⟨k - 256, by omega⟩
-  · exact (show 288 + (k - 288) = k by omega) ▸ controlCap288 ⟨k - 288, by omega⟩
-  · exact (show 320 + (k - 320) = k by omega) ▸ controlCap320 ⟨k - 320, by omega⟩
-  · exact (show 352 + (k - 352) = k by omega) ▸ controlCap352 ⟨k - 352, by omega⟩
-  · exact (show 384 + (k - 384) = k by omega) ▸ controlCap384 ⟨k - 384, by omega⟩
-  · exact (show 416 + (k - 416) = k by omega) ▸ controlCap416 ⟨k - 416, by omega⟩
-  · exact (show 448 + (k - 448) = k by omega) ▸ controlCap448 ⟨k - 448, by omega⟩
-  · exact (show 480 + (k - 480) = k by omega) ▸ controlCap480 ⟨k - 480, by omega⟩
-  · exact (show 512 + (k - 512) = k by omega) ▸ controlCap512 ⟨k - 512, by omega⟩
+  revert k
+  refine extendControlCaps controlCap512 ?_
+  refine extendControlCaps controlCap480 ?_
+  refine extendControlCaps controlCap448 ?_
+  refine extendControlCaps controlCap416 ?_
+  refine extendControlCaps controlCap384 ?_
+  refine extendControlCaps controlCap352 ?_
+  refine extendControlCaps controlCap320 ?_
+  refine extendControlCaps controlCap288 ?_
+  refine extendControlCaps controlCap256 ?_
+  refine extendControlCaps controlCap224 ?_
+  refine extendControlCaps controlCap192 ?_
+  refine extendControlCaps controlCap160 ?_
+  refine extendControlCaps controlCap128 ?_
+  refine extendControlCaps controlCap96 ?_
+  refine extendControlCaps controlCap64 ?_
+  refine extendControlCaps controlCap32 ?_
+  intro k hk
+  simpa only [Nat.zero_add] using controlCap0 ⟨k, hk⟩
 
 private theorem refined_cubic_sample_coarse {i : ℕ} (hi : 0 < i) (hmax : i ≤ 66560) :
     |refinedSplineSample i| ≤ 2000000000000000 := by

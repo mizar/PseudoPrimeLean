@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import Mathlib.Analysis.Fourier.Convolution
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-! # Angular Fourier transforms of autocorrelations and even convolution tests -/
@@ -29,7 +28,9 @@ theorem spline_angular_integral (f : ℝ → ℝ) (t : ℝ) :
   apply MeasureTheory.integral_congr_ae
   filter_upwards with x
   rw [smul_eq_mul,
-    show -2 * Real.pi * x * (t / (2 * Real.pi)) = -(x * t) by field_simp [Real.pi_ne_zero]]
+    show -2 * Real.pi * x * (t / (2 * Real.pi)) = -(x * t) by
+      rw [neg_mul, neg_mul, neg_mul, mul_comm (2 * Real.pi) x, mul_assoc,
+        mul_div_cancel₀ _ (mul_ne_zero two_ne_zero Real.pi_ne_zero)]]
 
 /-- Moving the real-space argument by `S` multiplies its angular Fourier
 transform by the phase at `S * t`. -/

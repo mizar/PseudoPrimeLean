@@ -153,22 +153,14 @@ theorem refined_log_window {h H : ℝ} (hh : 0 < h) (hhH : h ≤ H) (hH : H ≤ 
   have hl := Real.log_le_sub_one_of_pos hd
   have ht := Analysis.logTrapezoidError_nonneg (div_nonneg hh.le hd.le)
   have he : 1 + h / (1 - h) = 1 / (1 - h) := by
-    field_simp (disch :=
-      first
-      | exact hd.ne'
-      | norm_num only)
-    ring
+    rw [eq_div_iff hd.ne', add_mul, div_mul_cancel₀ _ hd.ne', one_mul, sub_add_cancel]
   rw [Analysis.logTrapezoidError, he] at ht
   rw [Real.log_div (by norm_num only : (1 : ℝ) ≠ 0) hd.ne', Real.log_one, zero_sub] at ht ⊢
   constructor
   · linarith only [hl]
   · have hab : h * (2 - h) / (2 * (1 - h)) ≤ h / (1 - h / (2 - H)) := by
       apply (div_le_div_iff₀ (mul_pos (by norm_num only) hd) hden).mpr
-      have heq : 1 - h / (2 - H) = (2 - H - h) / (2 - H) := by
-        field_simp (disch :=
-          first
-          | exact hH2.ne'
-          | norm_num only)
+      have heq : 1 - h / (2 - H) = (2 - H - h) / (2 - H) := by rw [sub_div, div_self hH2.ne']
       rw [heq, ← mul_div_assoc]
       apply (div_le_iff₀ hH2).mpr
       have hk := mul_nonneg (sq_nonneg h) (sub_nonneg.mpr hhH)
@@ -176,15 +168,78 @@ theorem refined_log_window {h H : ℝ} (hh : 0 < h) (hhH : h ≤ H) (hH : H ≤ 
     have hu : -Real.log (1 - h) ≤ h * (2 - h) / (2 * (1 - h)) := by
       rw [one_div, inv_inv] at ht
       have hr : ((1 / (1 - h) - (1 - h)) / 2) = h * (2 - h) / (2 * (1 - h)) := by
-        field_simp (disch :=
-          first
-          | exact hd.ne'
-          | norm_num only)
+        rw [eq_div_iff (mul_ne_zero two_ne_zero hd.ne'), ← mul_assoc, div_mul_cancel₀ _ two_ne_zero,
+          sub_mul, div_mul_cancel₀ _ hd.ne']
         ring
       rw [← hr]
       simp only [one_div] at ht ⊢
       linarith only [ht]
     exact hu.trans hab
+
+/-- For a relative window above one, pass from a logarithmic secant with
+constant loss C to the relative lower bound with the same loss. The logarithmic
+width controls the main term and the square-root error in both versions. -/
+theorem refined_relative_of_secant {h H t : ℝ} (hh : 0 < h) (hhH : h ≤ H) (hH : H ≤ 1 / 2)
+    (ht : 0 ≤ t) (hz : 1 < (1 - h) * t) (C : ℝ)
+    (secant :
+      ∀ {x y : ℝ},
+        1 < x →
+          x < y →
+          (y - x) / Real.log (y / x) -
+              ((231 / 5000 : ℝ) * (Real.sqrt x + Real.sqrt y + 2)) / Real.log (y / x) -
+              C ≤
+            Chebyshev.psi y) :
+    (1 - h / (2 - H)) * t - (231 / 2500 : ℝ) / h * Real.sqrt t - (231 / 2500 : ℝ) / h - C ≤
+      Chebyshev.psi t := by
+  have hH2 : 0 < 2 - H := by linarith only [hH]
+  have hden : 0 < 1 - h / (2 - H) := by
+    have hh' : h / (2 - H) < 1 := (div_lt_one hH2).mpr (by linarith only [hhH, hH])
+    linarith only [hh']
+  let z : ℝ := (1 - h) * t
+  have hzt : z ≤ t := by
+    dsimp only [z]
+    nlinarith only [mul_nonneg hh.le ht]
+  have hz' : 1 < z := hz
+  have hzt' : z < t := by
+    dsimp only [z] at hz' ⊢
+    nlinarith only [mul_pos hh (lt_trans zero_lt_one (hz'.trans_le hzt))]
+  have hp := secant hz' hzt'
+  have hlogeq : Real.log (t / z) = Real.log (1 / (1 - h)) := by
+    have ht0 : 0 < t := zero_lt_one.trans (hz'.trans_le hzt)
+    dsimp only [z]
+    rw [mul_comm (1 - h), ← div_div, div_self ht0.ne']
+  rw [hlogeq] at hp
+  obtain ⟨hlow, hhigh⟩ := refined_log_window hh hhH hH
+  have hlog0 : 0 < Real.log (1 / (1 - h)) := hh.trans_le hlow
+  have hmain : (1 - h / (2 - H)) * t ≤ (t - z) / Real.log (1 / (1 - h)) := by
+    apply (le_div_iff₀ hlog0).mpr
+    have hmul := mul_le_mul_of_nonneg_left hhigh (mul_nonneg hden.le ht)
+    have hid : (1 - h / (2 - H)) * t * (h / (1 - h / (2 - H))) = t - z := by
+      dsimp only [z]
+      rw [mul_right_comm, mul_div_cancel₀ _ hden.ne']
+      ring
+    exact hmul.trans_eq hid
+  have hs := Real.sqrt_le_sqrt hzt
+  have hnum :
+    (231 / 5000 : ℝ) * (Real.sqrt z + Real.sqrt t + 2) ≤ (231 / 2500 : ℝ) * (Real.sqrt t + 1) := by
+    linarith only [hs]
+  have hdiv := div_le_div_of_nonneg_right hnum hlog0.le
+  have hinv := one_div_le_one_div_of_le hh hlow
+  have hcost :=
+    mul_le_mul_of_nonneg_left hinv
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 231 / 2500)
+        (by linarith only [Real.sqrt_nonneg t] : 0 ≤ Real.sqrt t + 1))
+  have hcost' :
+    (231 / 5000 : ℝ) * (Real.sqrt z + Real.sqrt t + 2) / Real.log (1 / (1 - h)) ≤
+      (231 / 2500 : ℝ) / h * Real.sqrt t + (231 / 2500 : ℝ) / h := by
+    have hcost0 :
+      (231 / 2500 : ℝ) * (Real.sqrt t + 1) / Real.log (1 / (1 - h)) ≤
+        (231 / 2500 : ℝ) * (Real.sqrt t + 1) / h := by
+      simpa only [div_eq_mul_inv, one_div, one_mul] using hcost
+    have h := hdiv.trans hcost0
+    ring_nf at h ⊢
+    exact h
+  linarith only [hp, hmain, hcost']
 
 /-- Under RH, for `0 < h ≤ H ≤ 1/2` and nonnegative `t`, the Chebyshev function
 satisfies the sharp relative-width lower estimate with coefficient `231/2500`. Apply
@@ -194,68 +249,9 @@ theorem refined_psi_relative (hRH : RiemannHypothesis) {h H t : ℝ} (hh : 0 < h
     (1 - h / (2 - H)) * t - (231 / 2500 : ℝ) / h * Real.sqrt t - (231 / 2500 : ℝ) / h -
         1839 / 1000 ≤
       Chebyshev.psi t := by
-  have hh1 : h < 1 := by linarith only [hhH, hH]
-  have hd : 0 < 1 - h := sub_pos.mpr hh1
-  have hH2 : 0 < 2 - H := by linarith only [hH]
-  have hden : 0 < 1 - h / (2 - H) := by
-    have hh' : h / (2 - H) < 1 := (div_lt_one hH2).mpr (by linarith only [hhH, hH])
-    linarith only [hh']
-  have hhfrac : 0 ≤ h / (2 - H) := div_nonneg hh.le hH2.le
-  let z : ℝ := (1 - h) * t
-  have hz0 : 0 ≤ z := mul_nonneg hd.le ht
-  have hzt : z ≤ t := by
-    dsimp only [z]
-    nlinarith only [mul_nonneg hh.le ht]
+  let z := (1 - h) * t
   by_cases hz : 1 < z
-  · have hzt' : z < t := by
-      dsimp only [z] at hz ⊢
-      nlinarith only [mul_pos hh (lt_trans zero_lt_one (hz.trans_le hzt))]
-    have hp := refined_psi_log_secant hRH hz hzt'
-    have hlogeq : Real.log (t / z) = Real.log (1 / (1 - h)) := by
-      have ht0 : 0 < t := zero_lt_one.trans (hz.trans_le hzt)
-      dsimp only [z]
-      congr 1
-      field_simp (disch :=
-        first
-        | exact hd.ne'
-        | exact ht0.ne'
-        | norm_num only)
-    rw [hlogeq] at hp
-    obtain ⟨hlow, hhigh⟩ := refined_log_window hh hhH hH
-    have hlog0 : 0 < Real.log (1 / (1 - h)) := hh.trans_le hlow
-    have hmain : (1 - h / (2 - H)) * t ≤ (t - z) / Real.log (1 / (1 - h)) := by
-      apply (le_div_iff₀ hlog0).mpr
-      have hmul := mul_le_mul_of_nonneg_left hhigh (mul_nonneg hden.le ht)
-      have hid : (1 - h / (2 - H)) * t * (h / (1 - h / (2 - H))) = t - z := by
-        dsimp only [z]
-        field_simp (disch :=
-          first
-          | exact hden.ne'
-          | norm_num only)
-        ring
-      exact hmul.trans_eq hid
-    have hs := Real.sqrt_le_sqrt hzt
-    have hnum :
-      (231 / 5000 : ℝ) * (Real.sqrt z + Real.sqrt t + 2) ≤
-        (231 / 2500 : ℝ) * (Real.sqrt t + 1) := by
-      linarith only [hs]
-    have hdiv := div_le_div_of_nonneg_right hnum hlog0.le
-    have hinv := one_div_le_one_div_of_le hh hlow
-    have hcost :=
-      mul_le_mul_of_nonneg_left hinv
-        (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 231 / 2500)
-          (by linarith only [Real.sqrt_nonneg t] : 0 ≤ Real.sqrt t + 1))
-    have hcost' :
-      (231 / 5000 : ℝ) * (Real.sqrt z + Real.sqrt t + 2) / Real.log (1 / (1 - h)) ≤
-        (231 / 2500 : ℝ) / h * Real.sqrt t + (231 / 2500 : ℝ) / h := by
-      have hcost0 :
-        (231 / 2500 : ℝ) * (Real.sqrt t + 1) / Real.log (1 / (1 - h)) ≤
-          (231 / 2500 : ℝ) * (Real.sqrt t + 1) / h := by
-        simpa only [div_eq_mul_inv, one_div, one_mul] using hcost
-      have h := hdiv.trans hcost0
-      ring_nf at h ⊢
-      exact h
-    linarith only [hp, hmain, hcost']
+  · exact refined_relative_of_secant hh hhH hH ht hz (1839 / 1000) (refined_psi_log_secant hRH)
   · have hzsmall : z ≤ 1 := le_of_not_gt hz
     have htbound : t ≤ 2 := by
       have hs : (1 / 2 : ℝ) ≤ 1 - h := by linarith only [hhH, hH]
@@ -264,6 +260,7 @@ theorem refined_psi_relative (hRH : RiemannHypothesis) {h H t : ℝ} (hh : 0 < h
     have hcost : (231 / 1250 : ℝ) ≤ (231 / 2500 : ℝ) / h := by
       apply (le_div_iff₀ hh).mpr
       linarith only [hhH, hH]
+    have hhfrac := div_nonneg hh.le (show 0 ≤ 2 - H by linarith only [hH])
     have hm := mul_nonneg hhfrac ht
     have hc :=
       mul_nonneg (div_nonneg (by norm_num only : (0 : ℝ) ≤ 231 / 2500) hh.le) (Real.sqrt_nonneg t)

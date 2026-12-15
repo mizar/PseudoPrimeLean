@@ -46,27 +46,10 @@ theorem refined_digamma_first_precise : (234 / 100 : ℝ) < deriv digammaReal (7
 derivative at `79/100` from above. -/
 theorem refined_digamma_second_precise :
     deriv (deriv digammaReal) (79 / 100) < -(4583 / 1000 : ℝ) := by
-  have hu : (1 / 2 : ℝ) < 79 / 100 := by norm_num only
-  have hp : Summable (fun n : ℕ ↦ (((n : ℝ) + 1) ^ 2)⁻¹) := by
-    have h :=
-      (summable_nat_add_iff 1).mpr (Real.summable_nat_rpow_inv.mpr (by norm_num only : (1 : ℝ) < 2))
-    simpa only [Nat.cast_add, Nat.cast_one, Real.rpow_two] using h
-  have hpos (n : ℕ) : 0 ≤ 2 * ((79 / 100 : ℝ) + n)⁻¹ ^ 3 := by positivity
-  have hs : Summable (fun n : ℕ ↦ 2 * ((79 / 100 : ℝ) + n)⁻¹ ^ 3) := by
-    apply (hp.mul_left 16).of_norm_bounded
-    intro n
-    rw [Real.norm_eq_abs, abs_of_nonneg (hpos n), ← inv_pow]
-    exact inv_shift_cub_bound hu n
-  have hsum := hs.sum_le_tsum (Finset.range 16) (fun n _ ↦ hpos n)
-  have hd := (digammaReal_second_series hu).deriv
-  rw [show
-      (fun n : ℕ ↦ -2 * ((79 / 100 : ℝ) + n)⁻¹ ^ 3) =
-        (fun n : ℕ ↦ -(2 * ((79 / 100 : ℝ) + n)⁻¹ ^ 3))
-      from funext (fun n ↦ by ring),
-    tsum_neg] at hd
+  have hsum := refined_digamma_second_prefix 16
   norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.cast_ofNat, Nat.cast_zero,
     Nat.cast_one] at hsum
-  linarith only [hsum, hd]
+  linarith only [hsum]
 
 /-- The second even Gamma derivative inherits the improved real digamma bound. -/
 theorem refined_gamma_even_second_precise {q : ℕ} {χ : DirichletCharacter ℂ q} (he : χ.Even) :

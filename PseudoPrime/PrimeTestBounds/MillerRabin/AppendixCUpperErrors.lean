@@ -105,6 +105,15 @@ private theorem pair_gamma_weight_le (t : ℝ) : |pairGammaWeight t| ≤ 8 + |t|
       abs_sub_le (Complex.digamma u).re 0 (Real.log Real.pi)
   linarith only [ha, pair_digamma_abs_le t, hlog, abs_nonneg t]
 
+/-- Weaken quartic Fourier decay to the quadratic denominator used for the
+Gamma integral, the zero sum and the compact approximation. The comparison
+of denominators holds for all real frequencies, including zero. -/
+private theorem pair_formula_weak_decay {c t : ℝ} (hc : 0 ≤ c) :
+    c / (1 + t ^ 2) ^ 2 ≤ c / (1 / 4 + t ^ 2) := by
+  exact
+    div_le_div_of_nonneg_left hc (add_pos_of_pos_of_nonneg (by norm_num only) (sq_nonneg _))
+      (by nlinarith only [sq_nonneg t, sq_nonneg (t ^ 2)])
+
 /-- An even real test with quartic spectral decay has normalized Gamma
 correction at most five times its spectral coefficient. The bound
 integrates the affine majorant using the two Cauchy moments. -/
@@ -116,9 +125,7 @@ theorem pair_gamma_bound {f : ℝ → ℝ} (he : Function.Even f) (hi : MeasureT
   let F (t : ℝ) := (splineAngularFourier f t).re
   have hci : MeasureTheory.Integrable (fun x ↦ (f x : ℂ)) := Complex.ofRealCLM.integrable_comp hi
   have hweak (t : ℝ) : ‖splineAngularFourier f t‖ ≤ B / (1 / 4 + t ^ 2) :=
-    (hF t).trans
-      (div_le_div_of_nonneg_left hB (by positivity)
-        (by nlinarith only [sq_nonneg t, sq_nonneg (t ^ 2)]))
+    (hF t).trans (pair_formula_weak_decay hB)
   rw [spline_gamma_pair_re he hci hB hweak]
   let g (t : ℝ) := 8 * (1 / (1 + t ^ 2) ^ 2) + |t| / (1 + t ^ 2) ^ 2
   have hgi : MeasureTheory.Integrable g :=
@@ -136,7 +143,7 @@ theorem pair_gamma_bound {f : ℝ → ℝ} (he : Function.Even f) (hi : MeasureT
     rw [abs_mul]
     have h :=
       mul_le_mul (pair_gamma_weight_le t) ((Complex.abs_re_le_norm _).trans (hF t)) (abs_nonneg _)
-        (by positivity : (0 : ℝ) ≤ 8 + |t|)
+        (add_nonneg (by norm_num only) (abs_nonneg _) : (0 : ℝ) ≤ 8 + |t|)
     refine h.trans_eq ?_
     unfold g
     ring
@@ -152,7 +159,7 @@ theorem pair_gamma_bound {f : ℝ → ℝ} (he : Function.Even f) (hi : MeasureT
     rwa [MeasureTheory.integral_const_mul, hge] at hm
   change |(1 / Real.pi) * ∫ t : ℝ, pairGammaWeight t * F t| ≤ _
   rw [abs_mul, abs_of_nonneg (div_nonneg zero_le_one Real.pi_pos.le)]
-  refine (mul_le_mul_of_nonneg_left habs (by positivity)).trans ?_
+  refine (mul_le_mul_of_nonneg_left habs (one_div_nonneg.mpr Real.pi_pos.le)).trans ?_
   rw [one_div_mul_eq_div, div_le_iff₀ Real.pi_pos]
   calc
     _ ≤ B * (5 * Real.pi) := mul_le_mul_of_nonneg_left (by linarith only [Real.pi_gt_three]) hB
@@ -255,6 +262,12 @@ theorem pair_correlation_prime_bound :
   rw [tsum_mul_left]
   exact (mul_le_mul_of_nonneg_left log_tail_at_quarter hC).trans (by norm_num only [C])
 
+/-- The squared coefficient times the exponential is nonnegative at every
+shift. This permits multiplication in the pointwise and summed mirror bounds. -/
+private theorem mirror_coeff_nonneg (S : ℝ) :
+    0 ≤ (25000 : ℝ) ^ 2 * Real.exp (-(3 / 4 : ℝ) * S) := by
+  exact mul_nonneg (sq_nonneg _) (Real.exp_pos _).le
+
 private theorem pair_mirror_prime_term {S : ℝ} (hS : 0 ≤ S) (m : ℕ) :
     pairPrimeAbs (fun v ↦ pairKernelDensity (S + v)) m ≤
       ((25000 : ℝ) ^ 2 * Real.exp (-(3 / 4 : ℝ) * S)) *
@@ -289,7 +302,7 @@ private theorem pair_mirror_prime_term {S : ℝ} (hS : 0 ≤ S) (m : ℕ) :
       mul_div_assoc, pair_prime_exp_factor hp]
     ring
   rw [he, mul_assoc, add_mul]
-  apply mul_le_mul_of_nonneg_left _ (by positivity : 0 ≤ C)
+  apply mul_le_mul_of_nonneg_left _ (mirror_coeff_nonneg S : 0 ≤ C)
   apply add_le_add
   · unfold logTailTerm
     rw [show -(1 / 4 : ℝ) - 1 = -5 / 4 by norm_num only]
@@ -321,7 +334,7 @@ private theorem pair_mirror_scale {S : ℝ} (hS : 82 ≤ S) :
         ((hp.trans_eq he60).trans (Real.exp_le_exp.mpr (by norm_num only)))
   calc
     _ ≤ (25000 : ℝ) ^ 2 * Real.exp (-(3 / 4 : ℝ) * S) * (17 * (S + 31)) :=
-      mul_le_mul_of_nonneg_left (by linarith only [hS]) (by positivity)
+      mul_le_mul_of_nonneg_left (by linarith only [hS]) (mirror_coeff_nonneg S)
     _ = ((25000 : ℝ) ^ 2 * 17) * ((S + 31) / Real.exp (3 / 4 * S)) := by
       rw [neg_mul, Real.exp_neg]
       ring
@@ -338,7 +351,7 @@ theorem pair_mirror_prime_bound {S : ℝ} (hS : 82 ≤ S) :
       (∑' m : ℕ, pairPrimeAbs (fun v ↦ pairKernelDensity (S + v)) m) ≤ 1 := by
   let C : ℝ := (25000 : ℝ) ^ 2 * Real.exp (-(3 / 4 : ℝ) * S)
   have hS0 : 0 ≤ S := (by norm_num only : (0 : ℝ) ≤ 82).trans hS
-  have hC : 0 ≤ C := by positivity
+  have hC : 0 ≤ C := mirror_coeff_nonneg S
   have h1 := (log_tail_summable (by norm_num only : (0 : ℝ) < 1 / 4)).mul_left S
   have h2 := (log_tail_summable (by norm_num only : (0 : ℝ) < 1 / 8)).mul_left (8 : ℝ)
   have hs := (h1.add h2).mul_left C
@@ -558,9 +571,7 @@ theorem pair_dirichlet_zero_compare {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Di
   let B : ℝ := (25000 : ℝ) ^ 2
   have hweak {f : ℝ → ℝ} (hf : ∀ t, ‖splineAngularFourier f t‖ ≤ B / (1 + t ^ 2) ^ 2) :
     ∀ t, ‖splineAngularFourier f t‖ ≤ B / (1 / 4 + t ^ 2) := fun t ↦
-    (hf t).trans
-      (div_le_div_of_nonneg_left (sq_nonneg _) (by positivity)
-        (by nlinarith only [sq_nonneg t, sq_nonneg (t ^ 2)]))
+    (hf t).trans (pair_formula_weak_decay (sq_nonneg _))
   have hb₀ :=
     hweak (f := pairKernelCorrelation)
       (fun t ↦ by simpa only [B, div_pow] using (pair_test_fourier_decay S t).2)

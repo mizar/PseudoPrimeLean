@@ -120,9 +120,11 @@ theorem refined_residual_le_endpoint_bound {r u v s : ℝ} (hr : 1 ≤ r) (hs : 
   have hE20 := (Real.exp_pos (-(21 / 16 : ℝ))).le
   have hW : refinedWeight 1 ≤ (9 / 100 : ℝ) := (le_abs_self _).trans refined_weight_unit_lt.le
   have hD : |refinedWeightDeriv 1| ≤ (119 / 1000 : ℝ) := refined_deriv_unit_lt.le
-  have hF0 : 0 ≤ ((21 / 8 : ℝ) + 2 * Real.log r) ^ 5 := by positivity
+  have hbase : 0 ≤ (21 / 8 : ℝ) + 2 * Real.log r :=
+    add_nonneg (by norm_num only) (mul_nonneg zero_lt_two.le hl0)
+  have hF0 := pow_nonneg hbase 5
   have hF :=
-    pow_le_pow_left₀ (show (0 : ℝ) ≤ (21 / 8) + 2 * Real.log r by positivity)
+    pow_le_pow_left₀ hbase
       (show (21 / 8 : ℝ) + 2 * Real.log r ≤ 21 / 8 + 2 * u by linarith only [hlog]) 5
   have hEP := mul_le_mul hE hp hp0 (by norm_num only : (0 : ℝ) ≤ 588 / 10000)
   have hEP0 : 0 ≤ (588 / 10000 : ℝ) * v := mul_nonneg (by norm_num only) hv0
@@ -131,20 +133,21 @@ theorem refined_residual_le_endpoint_bound {r u v s : ℝ} (hr : 1 ≤ r) (hs : 
     0 ≤
       (25 / 2 : ℝ) ^ 5 * ((50 / 9 : ℝ) ^ 2 + 50 / 59) +
         ((21 / 8 : ℝ) + 2 * Real.log r) ^ 5 * ((50 / 29 : ℝ) ^ 2 + 50 / 79) := by
-    positivity
+    exact add_nonneg (by norm_num only) (mul_nonneg hF0 (by norm_num only))
   have hQ :=
     add_le_add_right
-      (mul_le_mul_of_nonneg_right hF (show (0 : ℝ) ≤ (50 / 29 : ℝ) ^ 2 + 50 / 79 by positivity))
+      (mul_le_mul_of_nonneg_right hF (show (0 : ℝ) ≤ (50 / 29 : ℝ) ^ 2 + 50 / 79 by norm_num only))
       ((25 / 2 : ℝ) ^ 5 * ((50 / 9 : ℝ) ^ 2 + 50 / 59))
   have hEPQ := mul_le_mul hEP hQ hQ0 hEP0
-  have hlin0 : 0 ≤ (1839 / 1000 : ℝ) * (2 * Real.log r + 21 / 8) + 2 := by positivity
+  have hlin0 : 0 ≤ (1839 / 1000 : ℝ) * (2 * Real.log r + 21 / 8) + 2 := by linarith only [hl0]
   have hlin :
     (1839 / 1000 : ℝ) * (2 * Real.log r + 21 / 8) + 2 ≤
       (1839 / 1000 : ℝ) * (2 * u + 21 / 8) + 2 := by
     linarith only [hlog]
   have hlinupper0 : 0 ≤ (1839 / 1000 : ℝ) * (2 * u + 21 / 8) + 2 := hlin0.trans hlin
   have hEE := mul_le_mul hlin hE2 hE20 hlinupper0
-  have hder0 : 0 ≤ (231 / 5000 : ℝ) * r + (1839 / 1000 : ℝ) * (2 * Real.log r) + 2 := by positivity
+  have hder0 : 0 ≤ (231 / 5000 : ℝ) * r + (1839 / 1000 : ℝ) * (2 * Real.log r) + 2 := by
+    linarith only [hl0, hr0]
   have hder :
     (231 / 5000 : ℝ) * r + (1839 / 1000 : ℝ) * (2 * Real.log r) + 2 ≤
       (231 / 5000 : ℝ) * r + (1839 / 1000 : ℝ) * (2 * u) + 2 := by
@@ -152,23 +155,29 @@ theorem refined_residual_le_endpoint_bound {r u v s : ℝ} (hr : 1 ≤ r) (hs : 
   have hDD := mul_le_mul hD hder hder0 (by norm_num only : (0 : ℝ) ≤ 119 / 1000)
   have hss := one_div_le_one_div_of_le hs hsqrt
   have hrest0 : 0 ≤ (231 / 2500 : ℝ) * (7 / 3) / Real.sqrt r + (1839 / 1000 : ℝ) / r := by
-    positivity
+    exact
+      add_nonneg (div_nonneg (by norm_num only) (Real.sqrt_nonneg _))
+        (div_nonneg (by norm_num only) hr0.le)
   have hrest :
     (231 / 2500 : ℝ) * (7 / 3) / Real.sqrt r + (1839 / 1000 : ℝ) / r ≤
       (231 / 2500 : ℝ) * (7 / 3) / s + (1839 / 1000 : ℝ) / r := by
     have hm :=
-      mul_le_mul_of_nonneg_left hss (show (0 : ℝ) ≤ (231 / 2500 : ℝ) * (7 / 3) by positivity)
+      mul_le_mul_of_nonneg_left hss (show (0 : ℝ) ≤ (231 / 2500 : ℝ) * (7 / 3) by norm_num only)
     simp only [div_eq_mul_inv, one_mul] at hm ⊢
     linarith only [hm]
   have hWW := mul_le_mul hW hrest hrest0 (by norm_num only : (0 : ℝ) ≤ 9 / 100)
   have hC :=
     mul_le_mul_of_nonneg_left hEPF
-      (show (0 : ℝ) ≤ 2 * (500 / 261 * r) * ((27 / 25 : ℝ) ^ 5 / 120) by positivity)
+      (show (0 : ℝ) ≤ 2 * (500 / 261 * r) * ((27 / 25 : ℝ) ^ 5 / 120) from
+        mul_nonneg (mul_nonneg zero_lt_two.le (mul_nonneg (by norm_num only) hr0.le))
+          (by norm_num only))
   have hT :=
-    mul_le_mul_of_nonneg_left hEPQ (show (0 : ℝ) ≤ ((27 / 25 : ℝ) ^ 5 / 120) * 16 by positivity)
+    mul_le_mul_of_nonneg_left hEPQ (show (0 : ℝ) ≤ ((27 / 25 : ℝ) ^ 5 / 120) * 16 by norm_num only)
   have hL :=
-    mul_le_mul_of_nonneg_left hEE (show (0 : ℝ) ≤ 5 * (918330048 / 17682025 : ℝ) / r by positivity)
-  have hD' := mul_le_mul_of_nonneg_left hDD (show (0 : ℝ) ≤ 4 / r by positivity)
+    mul_le_mul_of_nonneg_left hEE
+      (show (0 : ℝ) ≤ 5 * (918330048 / 17682025 : ℝ) / r from div_nonneg (by norm_num only) hr0.le)
+  have hD' :=
+    mul_le_mul_of_nonneg_left hDD (show (0 : ℝ) ≤ 4 / r from div_nonneg (by norm_num only) hr0.le)
   have hW' := mul_le_mul_of_nonneg_left hWW (show (0 : ℝ) ≤ 4 by norm_num only)
   dsimp only [refinedResidualEnvelope, refinedPaperResidual, refinedEndpointBound]
   rw [Real.log_pow]
@@ -290,7 +299,9 @@ theorem refined_piecewise_quarter_lower {L : ℝ} (hL : 1000 ≤ L) :
   rw [refined_piecewise_high hL, refinedPaperBound]
   have hL0 : 0 ≤ L := by linarith only [hL]
   have hroot := refined_root_lower hL0 (refined_allowance_range L).1
-  have hs := pow_le_pow_left₀ (show (0 : ℝ) ≤ (261 / 500 : ℝ) * L by positivity) hroot 2
+  have hs :=
+    pow_le_pow_left₀ (show (0 : ℝ) ≤ (261 / 500 : ℝ) * L from mul_nonneg (by norm_num only) hL0)
+      hroot 2
   have hid :
     (refinedPaperRoot L (refinedPaperAllowance L) ^ 2) ^ 2 =
       refinedPaperRoot L (refinedPaperAllowance L) ^ 4 := by
@@ -387,7 +398,9 @@ theorem refined_piecewise_radius_lower {L : ℝ} (hL : 1000 ≤ L) :
   rw [refined_piecewise_high hL, refinedPaperBound]
   have hL0 : 0 ≤ L := by linarith only [hL]
   have hroot := refined_root_lower hL0 (refined_allowance_range L).1
-  have hs := pow_le_pow_left₀ (show (0 : ℝ) ≤ (261 / 500 : ℝ) * L by positivity) hroot 2
+  have hs :=
+    pow_le_pow_left₀ (show (0 : ℝ) ≤ (261 / 500 : ℝ) * L from mul_nonneg (by norm_num only) hL0)
+      hroot 2
   simpa only [← pow_mul, Nat.reduceMul] using hs
 
 /-- Under GRH, a proper local subgroup at a divisor whose square is at most

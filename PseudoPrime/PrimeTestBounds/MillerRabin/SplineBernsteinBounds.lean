@@ -200,7 +200,7 @@ theorem cubic_physical_curvature_le (a b c d s A : ℝ) {w : ℝ} (hw : 0 < w) :
   rw [h]
   simp_rw [abs_mul, abs_div, abs_of_nonneg (sq_nonneg w)]
   rw [intervalIntegral.integral_const_mul, ← mul_assoc,
-    show w * (|A| / w ^ 2) = |A| / w by field_simp]
+    show w * (|A| / w ^ 2) = |A| / w by rw [sq, ← div_div, mul_div_cancel₀ _ hw.ne']]
   exact
     mul_le_mul_of_nonneg_left (cubic_curvature_abs_integral_le a b c d)
       (div_nonneg (abs_nonneg A) hw.le)
@@ -218,10 +218,10 @@ theorem refined_translated_cell_mass_le {j : ℕ} (hj : j < 578560) :
   let w : ℝ := 1 / 10240
   let A : ℝ := (6 * 10240 * (10 ^ 15) ^ 2)⁻¹
   rcases he : refinedSplineControls j with ⟨a, b, c, d⟩
-  have hw : 0 < w := by norm_num [w]
+  have hw : 0 < w := by norm_num only [w]
   change (∫ u in s..s + w, |refinedSplineTranslatedKernel (155 / 10 ^ 8) u|) ≤ _
   have h := cubic_physical_abs_integral_le a b c d s A hw
-  rw [abs_of_nonneg (by positivity : 0 ≤ A)] at h
+  rw [abs_of_nonneg (by norm_num only [A] : 0 ≤ A)] at h
   convert h using 1
   · apply intervalIntegral.integral_congr
     intro u hu
@@ -259,10 +259,9 @@ theorem refined_pos_envelope_mass_le :
   have hF : Continuous F := by
     unfold F refinedSplineTranslatedKernel
     exact (continuous_refined_self_convolution.comp (continuous_id.sub continuous_const)).abs
-  have h₀ : a 0 ≤ 0 := by norm_num [a, e]
-  have h₁ : a 512001 = 50 + e := by norm_num [a]
-  have hright : 0 ≤ 50 + e := by
-    dsimp only [e]; positivity
+  have h₀ : a 0 ≤ 0 := by norm_num only [a, e, Nat.cast_zero]
+  have h₁ : a 512001 = 50 + e := by norm_num only [a, Nat.cast_ofNat, e]
+  have hright : 0 ≤ 50 + e := by norm_num only [e]
   change (∫ u in (0 : ℝ)..50 + e, |refinedAppendixEnvelope u|) ≤ _
   have heq :
     (∫ u in (0 : ℝ)..50 + e, |refinedAppendixEnvelope u|) = ∫ u in (0 : ℝ)..50 + e, F u := by
@@ -280,13 +279,9 @@ theorem refined_pos_envelope_mass_le :
       512001) (fun k _ ↦ hF.intervalIntegrable (a k) (a (k + 1)))]
   apply Finset.sum_le_sum
   intro k hk
-  have hj : 66559 + k < 578560 := by
-    have hlt := Finset.mem_range.mp hk
-    omega
+  have hj : 66559 + k < 578560 := Nat.add_lt_add_left (Finset.mem_range.mp hk) 66559
   have hl : a k = e - 13 / 2 + ((66559 + k : ℕ) : ℝ) / 10240 := by
-    dsimp only [a]
-    rw [Nat.cast_add]
-    norm_num
+    simp only [a, Nat.cast_add, Nat.cast_ofNat]
     ring
   have hr : a (k + 1) = a k + 1 / 10240 := by
     dsimp only [a]

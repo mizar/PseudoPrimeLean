@@ -405,8 +405,7 @@ private theorem refined_appendix_negative_mass :
           Real.exp (-u / 2) * refinedAppendixUnshifted u
       rw [refined_appendix_coarse_eq hj hf ⟨hu.1.le, hu.2⟩]
   have hsum := intervalIntegral.sum_integral_adjacent_intervals hcell
-  have h₀ : refinedConvKnot 0 = -13 / 2 := by norm_num [refinedConvKnot]
-  have h₁ : refinedConvKnot 66560 = 0 := by norm_num [refinedConvKnot]
+  obtain ⟨h₀, h₁, _⟩ := refinedConvKnot_endpoints
   rw [h₀, h₁] at hsum
   exact
     ⟨h₀ ▸ h₁ ▸ IntervalIntegrable.trans_iterate hcell,
@@ -439,8 +438,8 @@ private theorem refined_appendix_positive_mass :
     dsimp only [f, g, refinedAppendixUnshifted]
     rw [refined_spline_clip_kernel_eq hus, refinedSplineTranslatedKernel, sub_zero]
   have hsum := intervalIntegral.sum_integral_adjacent_intervals hcell
-  have h₀ : knot 0 = 0 := by norm_num [knot, refinedConvKnot]
-  have h₁ : knot 512000 = 50 := by norm_num [knot, refinedConvKnot]
+  have h₀ : knot 0 = 0 := refinedConvKnot_endpoints.2.1
+  have h₁ : knot 512000 = 50 := refinedConvKnot_endpoints.2.2
   rw [h₀, h₁] at hsum
   refine
     ⟨h₀ ▸ h₁ ▸ IntervalIntegrable.trans_iterate hcell,

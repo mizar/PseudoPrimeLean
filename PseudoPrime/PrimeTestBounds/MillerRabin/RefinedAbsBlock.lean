@@ -66,7 +66,7 @@ theorem refined_abs_block_append (i m n : ℕ) (a : ℤ) :
   induction m generalizing i a with
   | zero => simp only [refinedAbsBlock, Nat.add_zero, zero_add]
   | succ m ih =>
-    rw [show m + 1 + n = (m + n) + 1 by omega, refinedAbsBlock, refinedAbsBlock]
+    rw [Nat.add_right_comm m 1 n, refinedAbsBlock, refinedAbsBlock]
     dsimp only
     rw [ih]
     simp only [Nat.add_right_comm i 1, add_assoc]

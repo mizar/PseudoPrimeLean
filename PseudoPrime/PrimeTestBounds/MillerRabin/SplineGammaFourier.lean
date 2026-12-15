@@ -112,8 +112,8 @@ private theorem gamma_half_weight_bound :
       Real.sqrt_le_sqrt (le_add_of_nonneg_right (abs_nonneg t) : (1 : ℝ) ≤ 1 + |t|)
   have h2 : Real.sqrt (4 + |t|) ≤ 2 * Real.sqrt (1 + |t|) := by
     have h := Real.sqrt_le_sqrt (show 4 + |t| ≤ 4 * (1 + |t|) by linarith only [abs_nonneg t])
-    rwa [Real.sqrt_mul (by norm_num only : (0 : ℝ) ≤ 4), show Real.sqrt 4 = 2 by norm_num] at h
-  have hp : 0 < 4 + |t| := by positivity
+    rwa [Real.sqrt_mul (by norm_num only : (0 : ℝ) ≤ 4), show Real.sqrt 4 = 2 by norm_num only] at h
+  have hp : 0 < 4 + |t| := add_pos_of_pos_of_nonneg (by norm_num only) (abs_nonneg _)
   have hL := PseudoPrime.Analysis.log_le_sqrt_of_pos hp
   nlinarith only [hA, h1, h2, hL,
     mul_nonneg hA.le
@@ -131,6 +131,18 @@ private theorem angular_fourier_im_zero {f : ℝ → ℝ} (he : Function.Even f)
   have h := congrArg Complex.im ((spline_angular_fourier_neg f t).symm.trans hEven)
   rw [Complex.conj_im] at h
   linarith only [h]
+
+/-- Combine the gamma and Fourier estimates into the integrable majorant for both the
+original and smoothed transforms. Nonnegativity of the second factor preserves the first bound. -/
+private theorem gamma_fourier_product_le {A K t u v : ℝ} (hA : 0 < A) (hK : 0 ≤ K)
+    (hu : u ≤ 3 * A * Real.sqrt (1 + |t|)) (hv : v ≤ K / (1 / 4 + t ^ 2)) (hv0 : 0 ≤ v) :
+    u * v ≤ 3 * A * (8 * K) * (1 + |t|) ^ (-(3 / 2) : ℝ) := by
+  have h3 := mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) hA.le
+  have h := mul_le_mul hu hv hv0 (mul_nonneg h3 (Real.sqrt_nonneg _))
+  rw [mul_assoc (3 * A)] at h
+  exact
+    h.trans
+      ((mul_le_mul_of_nonneg_left (gamma_fourier_majorize hK t) h3).trans_eq (mul_assoc _ _ _).symm)
 
 /-- The normalized Gamma pair has real part given by the product of the
 real Gamma logarithmic derivative and the real Fourier weight. -/
@@ -169,14 +181,7 @@ theorem spline_gamma_pair_re {f : ℝ → ℝ} (he : Function.Even f)
       Filter.Eventually.of_forall fun t ↦ by
         change ‖G t * F t‖ ≤ _
         rw [norm_mul]
-        calc
-          _ ≤ ((3 * A) * Real.sqrt (1 + |t|)) * (K / (1 / 4 + t ^ 2)) :=
-            mul_le_mul (hB t) (hF t) (norm_nonneg _) (by positivity)
-          _ = (3 * A) * (Real.sqrt (1 + |t|) * (K / (1 / 4 + t ^ 2))) := by ring
-          _ ≤ _ := by
-            simpa only [mul_assoc] using
-              (mul_le_mul_of_nonneg_left (gamma_fourier_majorize hK t)
-                (show 0 ≤ 3 * A by positivity))
+        exact gamma_fourier_product_le hA hK (hB t) (hF t) (norm_nonneg _)
   have hReal : (∫ t : ℝ, G t * F t).re = ∫ t : ℝ, (G t).re * (F t).re := by
     have h := integral_re hI
     simp only [RCLike.re_to_complex] at h
@@ -194,7 +199,7 @@ theorem spline_gamma_pair_re {f : ℝ → ℝ} (he : Function.Even f)
         (fun x ↦ (f x : ℂ)) hEven]
   change ((1 / (2 * Real.pi) : ℝ) • (2 * ∫ t : ℝ, G t * F t)).re = _
   simp only [Complex.real_smul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-    show (2 : ℂ).re = 2 by norm_num, show (2 : ℂ).im = 0 by norm_num, zero_mul, sub_zero, hReal]
+    ← Complex.ofReal_ofNat, zero_mul, sub_zero, hReal]
   ring
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

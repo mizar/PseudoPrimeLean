@@ -58,12 +58,11 @@ theorem integral_refined_spline_mul (u : ℝ) :
     apply Finset.sum_congr rfl
     intro j _
     have hl : 10240 * (t + 13 / 4) - i = 10240 * t - a i := by
-      dsimp [a]; ring
+      dsimp only [a]; ring
     have hr : 10240 * (u - t + 13 / 4) - j = b j - 10240 * t := by
-      dsimp [b]; ring
+      dsimp only [b]; ring
     rw [hl, hr]
-    dsimp [f, w]
-    ring
+    exact mul_mul_mul_comm _ _ _ _
   simp only [hf, MeasureTheory.integral_div]
   rw [MeasureTheory.integral_finsetSum _
       (fun i _ ↦ MeasureTheory.integrable_finsetSum _ (fun j _ ↦ hi i j))]
@@ -73,7 +72,7 @@ theorem integral_refined_spline_mul (u : ℝ) :
   have hterm (i j : ℕ) :
     (∫ t : ℝ, f i j t) = w i j * splineGridCubic (10240 * (u + 13 / 2) - i - j) / 10240 := by
     have hc : b j - a i = 10240 * (u + 13 / 2) - i - j := by
-      dsimp [a, b]; ring
+      dsimp only [a, b]; ring
     dsimp only [f]
     rw [MeasureTheory.integral_const_mul, integral_scaled_hat_mul (by norm_num only), hc,
       mul_div_assoc]

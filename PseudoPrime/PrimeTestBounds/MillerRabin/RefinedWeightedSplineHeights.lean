@@ -103,42 +103,25 @@ private theorem weightedControlCap512 : ∀ i : Fin 6, refinedWeightedControlCap
   decide +kernel
 
 private theorem allWeightedControlCaps (k : ℕ) (hk : k < 518) : refinedWeightedControlCap k := by
-  have hr :
-    (0 ≤ k ∧ k < 32) ∨
-      (32 ≤ k ∧ k < 64) ∨
-      (64 ≤ k ∧ k < 96) ∨
-      (96 ≤ k ∧ k < 128) ∨
-      (128 ≤ k ∧ k < 160) ∨
-      (160 ≤ k ∧ k < 192) ∨
-      (192 ≤ k ∧ k < 224) ∨
-      (224 ≤ k ∧ k < 256) ∨
-      (256 ≤ k ∧ k < 288) ∨
-      (288 ≤ k ∧ k < 320) ∨
-      (320 ≤ k ∧ k < 352) ∨
-      (352 ≤ k ∧ k < 384) ∨
-      (384 ≤ k ∧ k < 416) ∨
-      (416 ≤ k ∧ k < 448) ∨ (448 ≤ k ∧ k < 480) ∨ (480 ≤ k ∧ k < 512) ∨ (512 ≤ k ∧ k < 518) := by
-    omega
-  rcases hr with ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ |
-    ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ | ⟨hl, hu⟩ |
-    ⟨hl, hu⟩ | ⟨hl, hu⟩
-  · exact (show 0 + (k - 0) = k by omega) ▸ weightedControlCap0 ⟨k - 0, by omega⟩
-  · exact (show 32 + (k - 32) = k by omega) ▸ weightedControlCap32 ⟨k - 32, by omega⟩
-  · exact (show 64 + (k - 64) = k by omega) ▸ weightedControlCap64 ⟨k - 64, by omega⟩
-  · exact (show 96 + (k - 96) = k by omega) ▸ weightedControlCap96 ⟨k - 96, by omega⟩
-  · exact (show 128 + (k - 128) = k by omega) ▸ weightedControlCap128 ⟨k - 128, by omega⟩
-  · exact (show 160 + (k - 160) = k by omega) ▸ weightedControlCap160 ⟨k - 160, by omega⟩
-  · exact (show 192 + (k - 192) = k by omega) ▸ weightedControlCap192 ⟨k - 192, by omega⟩
-  · exact (show 224 + (k - 224) = k by omega) ▸ weightedControlCap224 ⟨k - 224, by omega⟩
-  · exact (show 256 + (k - 256) = k by omega) ▸ weightedControlCap256 ⟨k - 256, by omega⟩
-  · exact (show 288 + (k - 288) = k by omega) ▸ weightedControlCap288 ⟨k - 288, by omega⟩
-  · exact (show 320 + (k - 320) = k by omega) ▸ weightedControlCap320 ⟨k - 320, by omega⟩
-  · exact (show 352 + (k - 352) = k by omega) ▸ weightedControlCap352 ⟨k - 352, by omega⟩
-  · exact (show 384 + (k - 384) = k by omega) ▸ weightedControlCap384 ⟨k - 384, by omega⟩
-  · exact (show 416 + (k - 416) = k by omega) ▸ weightedControlCap416 ⟨k - 416, by omega⟩
-  · exact (show 448 + (k - 448) = k by omega) ▸ weightedControlCap448 ⟨k - 448, by omega⟩
-  · exact (show 480 + (k - 480) = k by omega) ▸ weightedControlCap480 ⟨k - 480, by omega⟩
-  · exact (show 512 + (k - 512) = k by omega) ▸ weightedControlCap512 ⟨k - 512, by omega⟩
+  revert k
+  refine extendControlCaps weightedControlCap512 ?_
+  refine extendControlCaps weightedControlCap480 ?_
+  refine extendControlCaps weightedControlCap448 ?_
+  refine extendControlCaps weightedControlCap416 ?_
+  refine extendControlCaps weightedControlCap384 ?_
+  refine extendControlCaps weightedControlCap352 ?_
+  refine extendControlCaps weightedControlCap320 ?_
+  refine extendControlCaps weightedControlCap288 ?_
+  refine extendControlCaps weightedControlCap256 ?_
+  refine extendControlCaps weightedControlCap224 ?_
+  refine extendControlCaps weightedControlCap192 ?_
+  refine extendControlCaps weightedControlCap160 ?_
+  refine extendControlCaps weightedControlCap128 ?_
+  refine extendControlCaps weightedControlCap96 ?_
+  refine extendControlCaps weightedControlCap64 ?_
+  refine extendControlCaps weightedControlCap32 ?_
+  intro k hk
+  simpa only [Nat.zero_add] using weightedControlCap0 ⟨k, hk⟩
 
 private theorem weighted_of_end_bound {u E H : ℝ} (hE₀ : 0 ≤ E) (hE₁ : E < 16) (hu : u ≤ E)
     (hH : |H| ≤ 2 * (1 - E / 16) ^ 16) : |H| * Real.exp u ≤ 2 := by
@@ -209,8 +192,9 @@ theorem refined_weighted_cubic_sample {i : ℕ} (hi : 0 < i) (hmax : i ≤ 66560
   refine
     weighted_of_end_bound (E := (E : ℝ)) (u := (i : ℝ) / 20480 - 13 / 8) (by exact_mod_cast hE₀)
       (by exact_mod_cast hE₁) hur ?_
-  rw [abs_div, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 10 ^ 15)]
-  apply (div_le_iff₀ (by positivity : (0 : ℝ) < 10 ^ 15)).mpr
+  have hscale : (0 : ℝ) < 10 ^ 15 := by norm_num only
+  rw [abs_div, abs_of_nonneg hscale.le]
+  apply (div_le_iff₀ hscale).mpr
   convert hreal using 1
   ring
 
@@ -273,7 +257,9 @@ The leading term decays at the exact exponential rate of the weight. -/
 theorem refined_decay_sample_exp_bound {i : ℕ} (hi : 66561 ≤ i) (hmax : i < 289280) :
     |(refinedSplineSample i : ℝ)| ≤
       304696347018533 * Real.exp (-((i : ℝ) - 66561) / 20480) + 10241 := by
-  rw [refinedSplineSample, ite_eq_right (by omega), ite_eq_right (by omega)]
+  have hz : ¬(i = 0 ∨ 289280 ≤ i) :=
+    not_or.mpr ⟨Nat.ne_of_gt (Nat.lt_of_lt_of_le (by decide : 0 < 66561) hi), Nat.not_le.mpr hmax⟩
+  rw [refinedSplineSample, ite_eq_right hz, ite_eq_right (Nat.not_le.mpr hi)]
   have h := decay_iterate_abs (i - 66561)
   simpa only [Nat.cast_sub hi, Nat.cast_ofNat] using h
 
@@ -330,7 +316,8 @@ theorem refined_weighted_sample (i : ℕ) :
   by_cases hc : i ≤ 66560
   · have hi : 0 < i := Nat.pos_of_ne_zero fun he ↦ hz (Or.inl he)
     exact (refined_weighted_cubic_sample hi hc).trans (by norm_num only)
-  · exact refined_weighted_decay_sample (by omega) (by omega)
+  · exact
+      refined_weighted_decay_sample (Nat.lt_of_not_ge hc) (Nat.lt_of_not_ge (fun h ↦ hz (Or.inr h)))
 
 /-- The checked weighted heights give the global Appendix A remainder bound
 once the boundary controls fix the jump. -/

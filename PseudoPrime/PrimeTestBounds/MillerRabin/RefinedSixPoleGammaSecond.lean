@@ -22,7 +22,7 @@ theorem inv_shift_sq_bound {u : ℝ} (hu : 1 / 2 < u) (n : ℕ) :
     (u + n)⁻¹ ^ 2 ≤ 4 * ((n : ℝ) + 1)⁻¹ ^ 2 := by
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hpos : (0 : ℝ) < u + n := by linarith only [hu, hn]
-  have hsmall : (0 : ℝ) < ((n : ℝ) + 1) / 2 := by positivity
+  have hsmall : (0 : ℝ) < ((n : ℝ) + 1) / 2 := half_pos (add_pos_of_nonneg_of_pos hn zero_lt_one)
   have hden : ((n : ℝ) + 1) / 2 ≤ u + n := by linarith only [hu, hn]
   have hi : (u + n)⁻¹ ≤ (((n : ℝ) + 1) / 2)⁻¹ := (inv_le_inv₀ hpos hsmall).mpr hden
   have hnon : 0 ≤ (u + n)⁻¹ := inv_nonneg.mpr hpos.le
@@ -174,33 +174,45 @@ theorem digammaReal_second_series {u : ℝ} (hu : 1 / 2 < u) :
     exact (digammaReal_hasDeriv hx).deriv
   exact (hasDerivAt_digamma_deriv_series hu).congr_of_eventuallyEq he
 
-/-- At `79/100`, the second real derivative of digamma is strictly below
-`-4573/1000`. The first eight nonnegative reciprocal-cube terms give an exact
-rational lower bound for the positive series. This bounds the final signed
-term in the sixth-pole Gamma operator. -/
-theorem refined_digamma_second_upper :
-    deriv (deriv digammaReal) (79 / 100) < -(4573 / 1000 : ℝ) := by
+/-- At 79/100, every finite prefix of the positive reciprocal cubes bounds
+the negative second derivative from above after negation. Compare the prefix
+with the summable series to obtain both numerical digamma estimates. -/
+theorem refined_digamma_second_prefix (N : ℕ) :
+    deriv (deriv digammaReal) (79 / 100) ≤
+      -(∑ n ∈ Finset.range N, 2 * ((79 / 100 : ℝ) + n)⁻¹ ^ 3) := by
   have hu : (1 / 2 : ℝ) < 79 / 100 := by norm_num only
   have hp : Summable (fun n : ℕ ↦ (((n : ℝ) + 1) ^ 2)⁻¹) := by
     have h :=
       (summable_nat_add_iff 1).mpr (Real.summable_nat_rpow_inv.mpr (by norm_num only : (1 : ℝ) < 2))
     simpa only [Nat.cast_add, Nat.cast_one, Real.rpow_two] using h
-  have hpos (n : ℕ) : 0 ≤ 2 * ((79 / 100 : ℝ) + n)⁻¹ ^ 3 := by positivity
+  have hpos (n : ℕ) : 0 ≤ 2 * ((79 / 100 : ℝ) + n)⁻¹ ^ 3 :=
+    mul_nonneg (by norm_num only)
+      (pow_nonneg (inv_nonneg.mpr (add_nonneg (by norm_num only) (Nat.cast_nonneg n))) _)
   have hs : Summable (fun n : ℕ ↦ 2 * ((79 / 100 : ℝ) + n)⁻¹ ^ 3) := by
     apply (hp.mul_left 16).of_norm_bounded
     intro n
     rw [Real.norm_eq_abs, abs_of_nonneg (hpos n), ← inv_pow]
     exact inv_shift_cub_bound hu n
-  have hsum := hs.sum_le_tsum (Finset.range 8) (fun n _ ↦ hpos n)
+  have hsum := hs.sum_le_tsum (Finset.range N) (fun n _ ↦ hpos n)
   have hd := (digammaReal_second_series hu).deriv
   rw [show
       (fun n : ℕ ↦ -2 * ((79 / 100 : ℝ) + n)⁻¹ ^ 3) =
         (fun n : ℕ ↦ -(2 * ((79 / 100 : ℝ) + n)⁻¹ ^ 3))
       from funext (fun n ↦ by ring),
     tsum_neg] at hd
+  rw [hd]
+  exact neg_le_neg hsum
+
+/-- At `79/100`, the second real derivative of digamma is strictly below
+`-4573/1000`. The first eight nonnegative reciprocal-cube terms give an exact
+rational lower bound for the positive series. This bounds the final signed
+term in the sixth-pole Gamma operator. -/
+theorem refined_digamma_second_upper :
+    deriv (deriv digammaReal) (79 / 100) < -(4573 / 1000 : ℝ) := by
+  have hsum := refined_digamma_second_prefix 8
   norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.cast_ofNat, Nat.cast_zero,
     Nat.cast_one] at hsum
-  linarith only [hsum, hd]
+  linarith only [hsum]
 
 /-- For an even character and distance above `1/2`, the first derivative of
 the shifted Gamma logarithmic derivative is one quarter of the derivative of

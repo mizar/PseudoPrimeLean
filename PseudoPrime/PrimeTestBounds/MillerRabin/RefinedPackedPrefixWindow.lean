@@ -43,7 +43,7 @@ private theorem refined_pack_interval_lt (start len : ℕ) :
     have h := (abs_le.mp (refined_spline_sample_coarse (start + i.val + 1))).2
     have hf : f i ≤ 4000000000000000 := by
       unfold f
-      exact Int.toNat_le.mpr (by omega)
+      exact Int.toNat_le.mpr (Int.add_le_add_right h 2000000000000000)
     exact hf.trans_lt (by decide)
   have h := Nat.ofDigits_lt_base_pow_length (by decide) hDigits
   simpa only [refinedPackInterval, f, List.length_ofFn] using h

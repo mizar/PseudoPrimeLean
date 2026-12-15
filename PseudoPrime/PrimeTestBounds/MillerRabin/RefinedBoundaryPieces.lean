@@ -47,11 +47,18 @@ public theorem boundary_piece_block_eq {k start len left right : ℕ} (hstart : 
   rw [integer_sum_map_range]
   refine Finset.sum_congr rfl (fun i hi ↦ ?_)
   have hil := Finset.mem_range.mp hi
+  have hleft : start + i + 1 ≤ start + len := Nat.add_le_add_left hil _
+  have hle : start + i ≤ k := Nat.le_of_succ_le_succ (hleft.trans hstart)
+  have hright : k + 2 - (start + len) ≤ k - (start + i) + 1 := by
+    apply (Nat.sub_le_sub_left hleft (k + 2)).trans
+    rw [Nat.succ_sub_succ_eq_sub, Nat.succ_sub hle]
   exact
     congrArg₂ (· * ·)
       (boundary_piece_height_eq (a := start + 1) (b := start + len) (Nat.succ_pos _)
-        (hstart.trans hk) hl hl' (by omega) (by omega))
-      (boundary_piece_height_eq (a := k + 2 - (start + len)) (b := k - start + 1) (by omega)
-        (Nat.add_le_add_right (Nat.sub_le ..) 1 |>.trans hk) hr hr' (by omega) (by omega))
+        (hstart.trans hk) hl hl' (Nat.succ_le_succ (Nat.le_add_right start i)) hleft)
+      (boundary_piece_height_eq (a := k + 2 - (start + len)) (b := k - start + 1)
+        (Nat.sub_pos_of_lt (Nat.lt_succ_of_le hstart))
+        (Nat.succ_le_succ (Nat.sub_le ..) |>.trans hk) hr hr' hright
+        (Nat.succ_le_succ (Nat.sub_le_sub_left (Nat.le_add_right start i) k)))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

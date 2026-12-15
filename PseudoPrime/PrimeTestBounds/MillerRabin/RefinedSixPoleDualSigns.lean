@@ -67,9 +67,16 @@ theorem refined_dual_weight_explicit {x : ℝ} (hx : 1 ≤ x) {n : ℕ} (hn : 1 
   have hu : 0 < ((n : ℝ) * x)⁻¹ := inv_pos.mpr hpos
   have hu1 : ((n : ℝ) * x)⁻¹ ≤ 1 := (inv_le_one₀ hpos).mpr hnx
   unfold refinedDualWeight
-  rw [refined_profile_explicit hu hu1, Real.log_inv, Real.log_mul (by positivity) (by positivity)]
+  rw [refined_profile_explicit hu hu1, Real.log_inv,
+    Real.log_mul (zero_lt_one.trans_le hn').ne' (zero_lt_one.trans_le hx).ne']
   congr 2
   ring
+
+/-- The rational prefactor and exponential of the reflected weight are
+nonnegative. This sign is common to the pointwise and series bounds. -/
+theorem reflected_coeff_nonneg :
+    0 ≤ ((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) := by
+  exact mul_nonneg (by norm_num only) (Real.exp_pos _).le
 
 /-- The explicit inverse-scale weight is bounded by the logarithmic majorant
 from the sixth-pole profile. The zero index is included, and the inequality
@@ -88,9 +95,9 @@ theorem refined_dual_weight_log_bound {x : ℝ} (hx : 1 ≤ x) (n : ℕ) :
     have hlogx : 0 ≤ Real.log x := Real.log_nonneg hx
     have hlogn : 0 ≤ Real.log n := Real.log_natCast_nonneg n
     have hbase : 0 ≤ (21 / 8 : ℝ) + Real.log x + Real.log n := by linarith only [hlogx, hlogn]
-    have hc : 0 ≤ ((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) := by
-      positivity
-    have hr : 0 ≤ (((n : ℝ) * x)⁻¹) ^ (27 / 25 : ℝ) := Real.rpow_nonneg (by positivity) _
+    have hc := reflected_coeff_nonneg
+    have hr : 0 ≤ (((n : ℝ) * x)⁻¹) ^ (27 / 25 : ℝ) :=
+      Real.rpow_nonneg (inv_nonneg.mpr (mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans hx))) _
     have hm :=
       div_le_div_of_nonneg_right (ArithmeticFunction.vonMangoldt_le_log (n := n))
         (Real.sqrt_nonneg n)
@@ -280,7 +287,7 @@ theorem refined_log_six_point_bound (n : ℕ) :
   by_cases hn : n = 0
   · subst n
     simp only [Nat.cast_zero, Real.log_zero, zero_pow (by decide : 6 ≠ 0), zero_mul]
-    positivity
+    norm_num only
   · have hnpos : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
     have hlog := Real.log_natCast_le_rpow_div n (show (0 : ℝ) < 79 / 300 by norm_num only)
     have hpow := pow_le_pow_left₀ (Real.log_natCast_nonneg n) hlog 6
@@ -410,7 +417,7 @@ theorem refined_log_six_tsum_bound :
       show (129 / 100 : ℝ)⁻¹ = 100 / 129 by norm_num only] at hb ⊢
     exact hb
   rw [tsum_mul_left] at ht
-  exact ht.trans (mul_le_mul_of_nonneg_left hb' (by positivity))
+  exact ht.trans (mul_le_mul_of_nonneg_left hb' (by norm_num only))
 
 /-- Bound the sixth logarithmic summand by a first logarithmic summand at
 exponent `59/50`, choosing the power `2/25` to improve the scalar budget. -/
@@ -470,7 +477,7 @@ theorem refined_log_six_tsum_improved :
       show (59 / 50 : ℝ)⁻¹ = 50 / 59 by norm_num only] at hb ⊢
     exact hb
   rw [tsum_mul_left] at ht
-  exact ht.trans (mul_le_mul_of_nonneg_left hb' (by positivity))
+  exact ht.trans (mul_le_mul_of_nonneg_left hb' (by norm_num only))
 
 /-- At a positive scale, every logarithmic power in the inverse-scale
 majorant is summable. The combined decay exponent is `79/50`. -/
@@ -537,11 +544,12 @@ theorem refined_reflected_log_split {x : ℝ} (hx : 1 ≤ x)
   refine refined_reflected_principal_split (lt_of_lt_of_le zero_lt_one hx) ?_ ?_ _ _ h1 h6 ?_ ?_ ?_
   · have hl := Real.log_nonneg hx
     linarith only [hl]
-  · positivity
+  · exact reflected_coeff_nonneg
   · intro n
     exact
       mul_nonneg (div_nonneg (Real.log_natCast_nonneg n) (Real.sqrt_nonneg n))
-        (Real.rpow_nonneg (by positivity) _)
+        (Real.rpow_nonneg (inv_nonneg.mpr (mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans hx)))
+          _)
   · intro n
     rfl
   · intro n
@@ -593,6 +601,16 @@ theorem refined_reflected_fixed_bound {x : ℝ} (hx : 1 ≤ x) :
   convert h using 1
   ring
 
+/-- At scales at least one the coefficient of both moment sums is
+nonnegative, so either upper bound can be substituted in the estimate. -/
+theorem refined_reflected_scale_nonneg {x : ℝ} (hx : 1 ≤ x) :
+    0 ≤
+      ((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) * 16 *
+        x ^ (-(27 / 25 : ℝ)) := by
+  exact
+    mul_nonneg (mul_nonneg reflected_coeff_nonneg (by norm_num only))
+      (Real.rpow_nonneg (zero_le_one.trans hx) _)
+
 /-- The principal reflected term has an explicit rational bound for the
 first scalar series, leaving only the sixth logarithmic moment to estimate. -/
 theorem refined_reflected_one_explicit {x : ℝ} (hx : 1 ≤ x) :
@@ -609,7 +627,7 @@ theorem refined_reflected_one_explicit {x : ℝ} (hx : 1 ≤ x) :
         (by
           have h := Real.log_nonneg hx; linarith only [h])
         _
-  · positivity
+  · exact refined_reflected_scale_nonneg hx
 
 /-- The principal reflected Euler term has a fully explicit rational-series
 majorant at scales at least one. The sixth-moment bound is deliberately coarse;
@@ -623,7 +641,7 @@ theorem refined_reflected_explicit_bound {x : ℝ} (hx : 1 ≤ x) :
   apply (refined_reflected_one_explicit hx).trans
   apply mul_le_mul_of_nonneg_left
   · exact add_le_add le_rfl refined_log_six_tsum_bound
-  · positivity
+  · exact refined_reflected_scale_nonneg hx
 
 /-- The principal reflected term with the improved sixth-moment bound.
 The estimate retains the exact scale dependence and requires no series assumptions. -/
@@ -636,7 +654,7 @@ theorem refined_reflected_improved_bound {x : ℝ} (hx : 1 ≤ x) :
   apply (refined_reflected_one_explicit hx).trans
   apply mul_le_mul_of_nonneg_left
   · exact add_le_add le_rfl refined_log_six_tsum_improved
-  · positivity
+  · exact refined_reflected_scale_nonneg hx
 
 /-- Three reflected Euler integrals satisfy the common principal bound when
 their character real parts sum to at least minus one at every index. -/

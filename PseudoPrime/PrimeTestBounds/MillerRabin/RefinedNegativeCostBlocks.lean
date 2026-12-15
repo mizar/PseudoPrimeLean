@@ -69,55 +69,38 @@ theorem refined_neg_int_block_eq (start count : ℕ) (controls : ℕ → ℤ × 
       (∑ j ∈ Finset.range count, refinedNegParentCostRat (start + j),
         ∑ j ∈ Finset.range count, refinedNegParentJumpRat (start + j),
         ∑ j ∈ Finset.range count, refinedNegParentMassRat (start + j)) := by
-  have hCost (j k : ℕ) (hj : start ≤ j) (he : j ≤ start + count) :
-      let v := refinedNegCommonNumerators (controls j) j k
-      (refinedNegCostRat j k, refinedNegSlopesRat j k, refinedNegMassRat j k) =
-      ((v.1 : ℚ) / refinedNegSlopeDen,
-        ((v.2.1.1 : ℚ) / refinedNegSlopeDen, (v.2.1.2 : ℚ) / refinedNegSlopeDen),
-        (v.2.2 : ℚ) / refinedNegMassDen) := by
-    rw [hControls j hj he]
-    exact refined_neg_common_cost_eq j k
-  have hCurv (j k : ℕ) (hj : start ≤ j) (he : j ≤ start + count) :
-    refinedNegCostRat j k =
-      ((refinedNegCommonNumerators (controls j) j k).1 : ℚ) / refinedNegSlopeDen :=
-    congrArg Prod.fst (hCost j k hj he)
-  have hLeft (j k : ℕ) (hj : start ≤ j) (he : j ≤ start + count) :
-    (refinedNegSlopesRat j k).1 =
-      ((refinedNegCommonNumerators (controls j) j k).2.1.1 : ℚ) / refinedNegSlopeDen :=
-    congrArg (fun v ↦ v.2.1.1) (hCost j k hj he)
-  have hRight (j k : ℕ) (hj : start ≤ j) (he : j ≤ start + count) :
-    (refinedNegSlopesRat j k).2 =
-      ((refinedNegCommonNumerators (controls j) j k).2.1.2 : ℚ) / refinedNegSlopeDen :=
-    congrArg (fun v ↦ v.2.1.2) (hCost j k hj he)
-  have hMass (j k : ℕ) (hj : start ≤ j) (he : j ≤ start + count) :
-    refinedNegMassRat j k =
-      ((refinedNegCommonNumerators (controls j) j k).2.2 : ℚ) / refinedNegMassDen :=
-    congrArg (fun v ↦ v.2.2) (hCost j k hj he)
+  have hCell (j : ℕ) (hj : j ∈ Finset.range count) :=
+    hControls (start + j) (Nat.le_add_right start j)
+      (Nat.add_le_add_left (Finset.mem_range.mp hj).le start)
   unfold refinedNegIntBlock
   dsimp only
   simp only [sum_neg_int_cast_div, Int.cast_add, add_div]
   refine congrArg₂ Prod.mk ?_ (congrArg₂ Prod.mk ?_ ?_)
   · refine Finset.sum_congr rfl (fun j hj ↦ ?_)
-    have h := Finset.mem_range.mp hj
-    unfold refinedNegParentCostRat
-    exact Finset.sum_congr rfl (fun k _ ↦ (hCurv (start + j) k (by omega) (by omega)).symm)
+    rw [hCell j hj, refinedNegParentCostRat]
+    exact
+      Finset.sum_congr rfl fun k _ ↦
+        congrArg Prod.fst (refined_neg_common_cost_eq (start + j) k).symm
   · refine Finset.sum_congr rfl (fun j hj ↦ ?_)
-    have h := Finset.mem_range.mp hj
-    unfold refinedNegParentJumpRat
+    have hNext :=
+      hControls (start + j + 1) (Nat.le_add_right start (j + 1))
+        (Nat.add_le_add_left (Finset.mem_range.mp hj) start)
+    rw [hCell j hj, hNext, refinedNegParentJumpRat]
+    have jump (a b c d : ℕ) :=
+      congrArg₂ (fun x y : ℚ ↦ |x - y|)
+        (congrArg (fun v ↦ v.2.1.2) (refined_neg_common_cost_eq a b).symm)
+        (congrArg (fun v ↦ v.2.1.1) (refined_neg_common_cost_eq c d).symm)
     refine congrArg₂ (· + ·) ?_ ?_
     · refine Finset.sum_congr rfl (fun k _ ↦ ?_)
       rw [← refined_neg_jump_common]
-      exact
-        congrArg₂ (fun x y : ℚ ↦ |x - y|) (hRight (start + j) k (by omega) (by omega)).symm
-          (hLeft (start + j) (k + 1) (by omega) (by omega)).symm
+      exact jump (start + j) k (start + j) (k + 1)
     · rw [← refined_neg_jump_common]
-      exact
-        congrArg₂ (fun x y : ℚ ↦ |x - y|) (hRight (start + j) _ (by omega) (by omega)).symm
-          (hLeft (start + j + 1) 0 (by omega) (by omega)).symm
+      exact jump (start + j) (refinedAppendixDivisions (start + j) - 1) (start + j + 1) 0
   · refine Finset.sum_congr rfl (fun j hj ↦ ?_)
-    have h := Finset.mem_range.mp hj
-    unfold refinedNegParentMassRat
-    exact Finset.sum_congr rfl (fun k _ ↦ (hMass (start + j) k (by omega) (by omega)).symm)
+    rw [hCell j hj, refinedNegParentMassRat]
+    exact
+      Finset.sum_congr rfl fun k _ ↦
+        congrArg (fun v ↦ v.2.2) (refined_neg_common_cost_eq (start + j) k).symm
 
 /-- The three rational budgets contributed by a contiguous range of complete negative parents. -/
 def refinedNegBudgetSums (start count : ℕ) : ℚ × ℚ × ℚ :=

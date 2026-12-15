@@ -92,7 +92,7 @@ theorem refined_variation_mangoldt_integrable (hRH : RiemannHypothesis) {a : ℝ
   have hV0 := refined_variation_nonneg ht3
   have hV := refined_variation_coarse ht3
   rw [Real.norm_of_nonneg (mul_nonneg hS0 hV0)]
-  have hm := mul_le_mul hS hV hV0 (by positivity : 0 ≤ 4 * t)
+  have hm := mul_le_mul hS hV hV0 (mul_nonneg (by norm_num only) ht0.le)
   have he : (4 * t) * (13 * t ^ (-(109 / 50 : ℝ))) = 52 * t ^ (-(59 / 50 : ℝ)) := by
     rw [show (-(59 / 50 : ℝ)) = -(109 / 50 : ℝ) + 1 by norm_num only, Real.rpow_add_one ht0.ne']
     ring

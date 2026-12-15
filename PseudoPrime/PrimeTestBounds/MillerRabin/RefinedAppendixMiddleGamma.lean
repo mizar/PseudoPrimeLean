@@ -49,7 +49,8 @@ private theorem appendix_gamma_kernel_quarter {y : ℝ} (hy : 0 < y) :
   have hd : 0 < 1 - x ^ 4 := sub_pos.mpr (pow_lt_one₀ hx₀.le hx₁ (by norm_num only))
   rw [splineGammaRemainderKernel, hx₅, hx₄, hinv, hx₂, div_mul_eq_mul_div]
   apply (div_le_iff₀ hd).mpr
-  have hx' : x ^ 5 * (x⁻¹ - 1) = x ^ 4 * (1 - x) := by field_simp [hx₀.ne']
+  have hx' : x ^ 5 * (x⁻¹ - 1) = x ^ 4 * (1 - x) := by
+    rw [pow_succ x 4, mul_assoc, mul_sub, mul_inv_cancel₀ hx₀.ne', mul_one]
   rw [hx']
   have hgeom : 4 * x ^ 2 ≤ 1 + x + x ^ 2 + x ^ 3 := by
     have h₁ := mul_nonneg hx₀.le (sub_nonneg.mpr hx₁.le)

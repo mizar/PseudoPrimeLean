@@ -127,7 +127,7 @@ theorem refined_correlation_fourier_pole :
           ℝ) :
         ℂ) := by
   have hscale : 2 * Real.pi * (1 / (4 * Real.pi)) = (1 / 2 : ℝ) := by
-    field_simp [Real.pi_ne_zero]
+    rw [← mul_div_assoc, mul_one, mul_div_mul_right _ _ Real.pi_ne_zero]
     norm_num only
   rw [← refined_correlation_exp_moment (1 / 2)]
   simp only [AnalyticNumberTheory.General.fourierLaplace_eq_weighted_fourier, Complex.mul_im,

@@ -45,13 +45,12 @@ theorem refined_appendix_tail_cutoff_gamma {L : ℝ} (hL : 10 ^ 25 ≤ L) :
   have hL0 : 0 < L := (by norm_num only : (0 : ℝ) < 10 ^ 25).trans_le hL
   have hX : 0 < 0.2700612758898217516112 * L ^ 2 := mul_pos (by norm_num only) (sq_pos_of_pos hL0)
   refine ⟨hX, ?_⟩
-  have hSq : (10 ^ 25 : ℝ) ^ 2 ≤ L ^ 2 := by
-    nlinarith only [mul_nonneg (sub_nonneg.mpr hL) (show 0 ≤ L + 10 ^ 25 by positivity)]
+  have hSq : (10 ^ 25 : ℝ) ^ 2 ≤ L ^ 2 := by exact pow_le_pow_left₀ (by norm_num only) hL 2
   have hLower : (2 : ℝ) ^ 164 ≤ 0.2700612758898217516112 * L ^ 2 := by
     calc
-      _ ≤ 0.2700612758898217516112 * (10 ^ 25 : ℝ) ^ 2 := by norm_num
+      _ ≤ 0.2700612758898217516112 * (10 ^ 25 : ℝ) ^ 2 := by norm_num only
       _ ≤ _ := mul_le_mul_of_nonneg_left hSq (by norm_num only)
-  have hLog := Real.log_le_log (show 0 < (2 : ℝ) ^ 164 by positivity) hLower
+  have hLog := Real.log_le_log (show 0 < (2 : ℝ) ^ 164 by norm_num only) hLower
   rw [Real.log_pow] at hLog
   have h2 := Real.log_two_gt_d9
   norm_num only [Nat.cast_ofNat, OfNat.ofNat] at hLog

@@ -44,8 +44,9 @@ theorem angular_fourier_convolution_norm_le {k f : ℝ → ℝ} (hk : MeasureThe
 noncomputable def splineSmoothBump (n : ℕ) : ContDiffBump (0 : ℝ) where
   rIn := (1 / ((n : ℝ) + 1)) / 2
   rOut := 1 / ((n : ℝ) + 1)
-  rIn_pos := by positivity
-  rIn_lt_rOut := half_lt_self (by positivity)
+  rIn_pos := half_pos (one_div_pos.mpr (add_pos_of_nonneg_of_pos (Nat.cast_nonneg n) zero_lt_one))
+  rIn_lt_rOut :=
+    half_lt_self (one_div_pos.mpr (add_pos_of_nonneg_of_pos (Nat.cast_nonneg n) zero_lt_one))
 
 /-- Smooth a real test by convolution with the centered normalized bump. -/
 noncomputable def splineSmooth (f : ℝ → ℝ) (n : ℕ) (x : ℝ) : ℝ :=
@@ -97,7 +98,9 @@ theorem spline_smooth_zero_outside {f : ℝ → ℝ} {R : ℝ} (hf : ∀ x, R < 
       by_cases hy : |y| < (splineSmoothBump n).rOut
       · have hr : (splineSmoothBump n).rOut ≤ 1 := by
           change 1 / ((n : ℝ) + 1) ≤ 1
-          exact (div_le_one (by positivity)).mpr (le_add_of_nonneg_left (Nat.cast_nonneg n))
+          exact
+            (div_le_one (add_pos_of_nonneg_of_pos (Nat.cast_nonneg n) zero_lt_one)).mpr
+              (le_add_of_nonneg_left (Nat.cast_nonneg n))
         have ht := norm_add_le (x - y) y
         simp only [Real.norm_eq_abs] at ht
         rw [sub_add_cancel] at ht

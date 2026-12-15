@@ -22,6 +22,13 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 noncomputable def refinedConvKnot (j : ℕ) : ℝ :=
   (j : ℝ) / 10240 - 13 / 2
 
+/-- The knots at indices 0, 66560 and 578560 are the left endpoint, origin and right
+endpoint of the convolution grid. Evaluating the affine coordinate gives the common
+limits for the base, tail and appendix mass integrals. -/
+theorem refinedConvKnot_endpoints :
+    refinedConvKnot 0 = -13 / 2 ∧ refinedConvKnot 66560 = 0 ∧ refinedConvKnot 578560 = 50 := by
+  norm_num only [refinedConvKnot, Nat.cast_zero, Nat.cast_ofNat, and_self]
+
 /-- The coarse cell contribution on the physical interval. On the negative
 side the control values are clipped before evaluating the Bernstein cubic. -/
 noncomputable def refinedBaseCell (clip : Bool) (j : ℕ) : ℝ :=
@@ -122,10 +129,9 @@ theorem refined_base_mass_lower :
   have hf : Continuous f := by
     dsimp only [f]; fun_prop
   let p (j : ℕ) := refinedConvKnot (66560 + j)
-  have h₀ : refinedConvKnot 0 = -13 / 2 := by norm_num only [refinedConvKnot, Nat.cast_zero]
-  have hz : refinedConvKnot 66560 = 0 := by norm_num only [refinedConvKnot, Nat.cast_ofNat]
+  obtain ⟨h₀, hz, hp₁⟩ := refinedConvKnot_endpoints
   have hp₀ : p 0 = 0 := hz
-  have hp₁ : p 512000 = 50 := by norm_num only [p, refinedConvKnot, Nat.reduceAdd, Nat.cast_ofNat]
+  change p 512000 = 50 at hp₁
   have hl :=
     intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume) (a :=
       refinedConvKnot) (n := 66560)

@@ -121,11 +121,8 @@ theorem refined_full_error_identity {x : ℝ} (hx : 0 < x) :
     intervalIntegral.integral_of_le (Real.exp_pos _).le, refined_second_main_full.2, ←
     refined_six_pole_half]
   have hs := (Real.sqrt_pos.mpr hx).ne'
-  field_simp (disch :=
-    first
-    | exact hs
-    | norm_num only)
-  rw [Real.sq_sqrt hx.le]
+  rw [sub_eq_iff_eq_add, div_eq_iff hs, add_mul, div_mul_cancel₀ _ hs, mul_right_comm (Real.sqrt x),
+    ← sq, Real.sq_sqrt hx.le]
   ring
 
 /-- Under RH and at scale at least one, the full principal series differs from its
@@ -144,9 +141,6 @@ theorem refined_full_sharp_error (hRH : RiemannHypothesis) {x : ℝ} (hx : 1 ≤
   apply (div_le_iff₀ hs).mpr
   have h := refined_sharp_integral_explicit hRH hx (Real.exp_pos (21 / 8 : ℝ)).le le_rfl
   convert h using 1
-  field_simp (disch :=
-    first
-    | exact hs.ne'
-    | norm_num only)
+  rw [add_mul, div_mul_cancel₀ _ hs.ne', mul_right_comm]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

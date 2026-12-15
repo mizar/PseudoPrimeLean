@@ -101,13 +101,19 @@ theorem refined_digamma_central_abs (t : ℝ) :
   have hb' := abs_le.mp hb
   constructor <;> linarith only [hl, hu, hb'.1, hb'.2, sq_nonneg t]
 
+/-- Subtracting consecutive Cauchy powers yields the second moment
+integrand. The denominator is positive even at height zero. -/
+private theorem cauchy_moment_sub (t : ℝ) :
+    t ^ 2 / (1 + t ^ 2) ^ 3 = 1 / (1 + t ^ 2) ^ 2 - 1 / (1 + t ^ 2) ^ 3 := by
+  have hn := (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg t)).ne'
+  rw [div_eq_iff (pow_ne_zero 3 hn), sub_mul, div_mul_cancel₀ _ (pow_ne_zero 3 hn), pow_succ _ 2, ←
+    mul_assoc, div_mul_cancel₀ _ (pow_ne_zero 2 hn)]
+  ring
+
 /-- The second moment of the normalized sixth-order Cauchy weight is `π/8`.
 Subtract the exact third Cauchy integral from the second. -/
 theorem refined_cauchy_second_moment : (∫ t : ℝ, t ^ 2 / (1 + t ^ 2) ^ 3) = Real.pi / 8 := by
-  have he (t : ℝ) : t ^ 2 / (1 + t ^ 2) ^ 3 = 1 / (1 + t ^ 2) ^ 2 - 1 / (1 + t ^ 2) ^ 3 := by
-    have hn : 1 + t ^ 2 ≠ 0 := ne_of_gt (by nlinarith only [sq_nonneg t])
-    field_simp
-    ring
+  have he := cauchy_moment_sub
   have h2 := Analysis.integrable_cauchy_power (by norm_num only : 1 ≤ 2)
   have h3 := Analysis.integrable_cauchy_power (by norm_num only : 1 ≤ 3)
   rw [MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall he),
@@ -115,18 +121,25 @@ theorem refined_cauchy_second_moment : (∫ t : ℝ, t ^ 2 / (1 + t ^ 2) ^ 3) = 
     Analysis.integral_cauchy_power_three]
   ring
 
+/-- Rescale the second moment integrand by the pole location. The two
+positive sums of squares allow cross multiplication at every real height.
+This identity gives both the integral and its integrability. -/
+private theorem refined_moment_scale (t : ℝ) :
+    t ^ 2 * ‖refinedSixPoleKernel.function (Complex.I * t)‖ =
+      (27 / 25 : ℝ) * (((25 / 27 : ℝ) * t) ^ 2 / (1 + ((25 / 27 : ℝ) * t) ^ 2) ^ 3) := by
+  have h1 : 0 < (27 / 25 : ℝ) ^ 2 + t ^ 2 :=
+    add_pos_of_pos_of_nonneg (by norm_num only) (sq_nonneg t)
+  have h2 := add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg ((25 / 27 : ℝ) * t))
+  rw [refined_six_pole_norm, ← mul_div_assoc, ← mul_div_assoc,
+    div_eq_div_iff (pow_ne_zero 3 h1.ne') (pow_ne_zero 3 h2.ne')]
+  ring
+
 /-- The second height moment of the actual normalized sixth-pole kernel is
 `π(27/25)^2/8`. Scale the normalized Cauchy moment by the pole location. -/
 theorem refined_six_pole_second_moment :
     (∫ t : ℝ, t ^ 2 * ‖refinedSixPoleKernel.function (Complex.I * t)‖) =
       Real.pi * (27 / 25 : ℝ) ^ 2 / 8 := by
-  have he (t : ℝ) :
-    t ^ 2 * ‖refinedSixPoleKernel.function (Complex.I * t)‖ =
-      (27 / 25 : ℝ) * (((25 / 27 : ℝ) * t) ^ 2 / (1 + ((25 / 27 : ℝ) * t) ^ 2) ^ 3) := by
-    rw [refined_six_pole_norm]
-    have h1 : (27 / 25 : ℝ) ^ 2 + t ^ 2 ≠ 0 := by positivity
-    have h2 : 1 + ((25 / 27 : ℝ) * t) ^ 2 ≠ 0 := by positivity
-    field_simp
+  have he := refined_moment_scale
   rw [MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall he),
     MeasureTheory.integral_const_mul,
     MeasureTheory.Measure.integral_comp_mul_left (fun t : ℝ ↦ t ^ 2 / (1 + t ^ 2) ^ 3)
@@ -146,10 +159,7 @@ theorem refined_six_pole_second_integrable :
     apply (h2.sub h3).congr
     apply Filter.Eventually.of_forall
     intro t
-    have h : 1 + t ^ 2 ≠ 0 := ne_of_gt (by nlinarith only [sq_nonneg t])
-    dsimp only [Pi.sub_apply]
-    field_simp
-    ring
+    exact (cauchy_moment_sub t).symm
   have hi :=
     ((MeasureTheory.integrable_comp_mul_left_iff (fun t : ℝ ↦ t ^ 2 / (1 + t ^ 2) ^ 3)
               (by norm_num only : (25 / 27 : ℝ) ≠ 0)).mpr
@@ -158,11 +168,7 @@ theorem refined_six_pole_second_integrable :
   apply hi.congr
   apply Filter.Eventually.of_forall
   intro t
-  dsimp only
-  rw [refined_six_pole_norm]
-  have h1 : (27 / 25 : ℝ) ^ 2 + t ^ 2 ≠ 0 := by positivity
-  have h2 : 1 + ((25 / 27 : ℝ) * t) ^ 2 ≠ 0 := by positivity
-  field_simp
+  exact (refined_moment_scale t).symm
 
 /-- For an even character, the sum of the reflected and right central
 Gamma integrands equals the real digamma factor times the complex kernel phase. -/
@@ -241,9 +247,8 @@ theorem refined_central_gamma_pair_bound {q : ℕ} [NeZero q] (χ : DirichletCha
   have hmass : (∫ t : ℝ, K t) = 3 * Real.pi / 8 := by
     have h := refined_six_pole_mass
     change (∫ t : ℝ, K t) / (2 * Real.pi) = 3 / 16 at h
-    have hp : Real.pi ≠ 0 := Real.pi_pos.ne'
-    field_simp at h
-    linarith only [h]
+    rw [(div_eq_iff (mul_pos zero_lt_two Real.pi_pos).ne').mp h]
+    ring
   change ‖refinedCentralGammaPair χ x‖ ≤ _
   rw [← refined_central_gamma_pair_eq χ he hx, ← mul_add, ← MeasureTheory.integral_add hi1 hi2]
   change ‖((1 / (2 * Real.pi) : ℝ) : ℂ) * ∫ t : ℝ, F t‖ ≤ _
@@ -259,7 +264,7 @@ theorem refined_central_gamma_pair_bound {q : ℕ} [NeZero q] (χ : DirichletCha
       MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul, hmass,
       refined_six_pole_second_moment]
   rw [he]
-  field_simp [Real.pi_pos.ne']
+  rw [one_div, inv_mul_eq_div, div_eq_iff (mul_pos zero_lt_two Real.pi_pos).ne']
   ring
 
 /-- For three even characters, the common central Gamma cost is strictly

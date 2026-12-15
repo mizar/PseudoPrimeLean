@@ -49,6 +49,12 @@ theorem refinedCoord_hasDerivAt {u : ℝ} (hu : 0 < u) :
   · rfl
   · ring
 
+/-- For nonzero x, a factor of degree n cancels n reciprocal powers.
+In the normalized second derivative each monomial retains three reciprocal powers. -/
+private theorem cancel_density_powers {x : ℝ} (hx : x ≠ 0) (n : ℕ) (a : ℝ) :
+    a * x ^ n * x⁻¹ ^ (n + 3) = a * x⁻¹ ^ 3 := by
+  rw [pow_add, ← mul_assoc, mul_assoc a, inv_pow, mul_inv_cancel₀ (pow_ne_zero n hx), mul_one]
+
 /-- The refined principal weight has its displayed derivative for positive arguments.
 Differentiate the coordinate, exponential and square root and normalize denominators. -/
 theorem refinedWeight_hasDerivAt {u : ℝ} (hu : 0 < u) :
@@ -62,13 +68,15 @@ theorem refinedWeight_hasDerivAt {u : ℝ} (hu : 0 < u) :
   · rfl
   · dsimp only [refinedWeightDeriv, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply]
     norm_num only [Nat.reduceSub, Nat.cast_ofNat]
-    field_simp (disch :=
-      first
-      | exact hu.ne'
-      | exact hs
-      | norm_num only)
-    rw [Real.sq_sqrt hu.le]
-    ring
+    generalize refinedCoord u = z
+    simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+    rw [← Real.sq_sqrt hu.le, Real.sqrt_sq (Real.sqrt_nonneg _)]
+    simp only [← inv_pow]
+    ring_nf
+    linear_combination
+      (z ^ 4 * Real.exp (-z) * (Real.sqrt u)⁻¹ ^ 3 * (9 / 200) -
+          z ^ 5 * Real.exp (-z) * (Real.sqrt u)⁻¹ ^ 3 * (9 / 1000)) *
+        mul_inv_cancel₀ hs
 
 /-- At positive arguments the derivative of the argument times the weight derivative
 is the second Abel density. Differentiate the explicit formula and simplify. -/
@@ -85,12 +93,17 @@ theorem refinedWeight_log_deriv {u : ℝ} (hu : 0 < u) :
   dsimp only [refinedSecondDensity, Pi.mul_apply, Pi.sub_apply, Pi.div_apply, Pi.pow_apply,
     Pi.neg_apply, id_eq]
   norm_num only [Nat.reduceSub, Nat.cast_ofNat, pow_one]
-  field_simp (disch :=
-    first
-    | exact hu.ne'
-    | exact hs
-    | norm_num only)
-  rw [Real.sq_sqrt hu.le]
+  generalize refinedCoord u = z
+  simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+  rw [← Real.sq_sqrt hu.le, Real.sqrt_sq (Real.sqrt_nonneg _)]
+  simp only [← inv_pow]
+  ring_nf
+  have h2 := cancel_density_powers hs 2
+  have h3 := cancel_density_powers hs 3
+  have h4 := cancel_density_powers hs 4
+  have h5 := cancel_density_powers hs 5
+  norm_num only [Nat.reduceAdd] at h2 h3 h4 h5
+  simp only [h2, h3, h4, h5]
   ring
 
 /-- On the positive support, the actual normalized kernel weight is the algebraic

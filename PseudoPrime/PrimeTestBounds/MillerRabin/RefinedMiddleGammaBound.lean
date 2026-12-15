@@ -81,7 +81,8 @@ private theorem spline_origin_difference {f : ℝ → ℝ} {K y : ℝ} (hK : 0 �
   apply (mul_le_mul_iff_left₀ Real.pi_pos).mp
   convert h using 1
   · ring
-  · field_simp [hy.ne']
+  · rw [← mul_div_assoc, eq_div_iff hy.ne']
+    ring
 
 /-- The symmetric difference of the translated correlation vanishes at
 least linearly at the origin, uniformly in the cutoff. -/
@@ -187,7 +188,7 @@ private theorem middle_gamma_first_band (S : ℝ)
         exact
           (mul_le_mul (gamma_kernel_inv hy₀ hy₁) (refined_mid_gamma_origin_diff hy₀ hFourier)
                 (abs_nonneg _) (inv_nonneg.mpr hy₀.le)).trans_eq
-            (by field_simp [hy₀.ne']))
+            (by rw [mul_comm (30 : ℝ), inv_mul_cancel_left₀ hy₀.ne']))
   refine ⟨hb.1, hb.2.trans_eq ?_⟩
   rw [MeasureTheory.setIntegral_const, Real.volume_real_Ioc, smul_eq_mul, sub_zero,
     max_eq_left (by norm_num only [a])]
@@ -473,10 +474,6 @@ theorem refined_mid_conductor_low_le {L c : ℝ} (hL : 0 < L) (hc : 0.2699 ≤ c
   let S := Real.log (c * L ^ 2)
   have hc₀ := (by norm_num only : (0 : ℝ) < 0.2699).trans_le hc
   have hr := Real.sqrt_pos.mpr hc₀
-  have hx := mul_pos hc₀ (sq_pos_of_pos hL)
-  have hexp : Real.exp (S / 2) = Real.sqrt c * L := by
-    rw [← Real.sqrt_sq hL.le, ← Real.sqrt_mul hc₀.le]
-    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hx, div_eq_mul_one_div]
   have hroot : (0.519 : ℝ) ≤ Real.sqrt c :=
     ((Real.le_sqrt (by norm_num only) (by norm_num only)).mpr
           (by norm_num only : (0.519 : ℝ) ^ 2 ≤ 0.2699)).trans
@@ -487,9 +484,7 @@ theorem refined_mid_conductor_low_le {L c : ℝ} (hL : 0 < L) (hc : 0.2699 ≤ c
   change (2 * L / 3) * F S ≤ _
   calc
     _ ≤ (2 * L / 3) * |F S| := mul_le_mul_of_nonneg_left (le_abs_self _) (by linarith only [hL])
-    _ = (2 / (3 * Real.sqrt c)) * (|F S| * Real.exp (S / 2)) := by
-      rw [hexp]
-      field_simp [hr.ne']
+    _ = (2 / (3 * Real.sqrt c)) * (|F S| * Real.exp (S / 2)) := by exact middle_exp_weight hc₀ hL _
     _ ≤ _ :=
       mul_le_mul hcoef (refined_low_kernel_weighted_le hS)
         (mul_nonneg (abs_nonneg _) (Real.exp_nonneg _)) (by norm_num only)
