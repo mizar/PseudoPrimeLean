@@ -51,13 +51,9 @@ theorem primeWitness_4_5_shift_29_log34971_GRH {n : ℕ} (hnOdd : Odd n) (hnComp
         (p : ℝ) ≤ (4 / 5 : ℝ) * (Real.log n + 29) ^ 2 ∧
         ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
   let : NeZero n := ⟨hnOdd.pos.ne'⟩
-  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hnOdd.pos
-  have hn : 1 < n := by
-    by_contra h
-    have hnle : n ≤ 1 := by omega
-    have hnR : (n : ℝ) ≤ 1 := by exact_mod_cast hnle
-    have hlog := Real.log_le_sub_one_of_pos hn0
-    linarith only [hlog, hL, hnR]
+  have hn : 1 < n :=
+    Nat.one_lt_cast.mp
+      ((Real.log_pos_iff (Nat.cast_nonneg n)).mp ((by norm_num only : (0 : ℝ) < 34971).trans_le hL))
   exact
     exists_prime_uniformUnitSubgroup hn hnOdd hnComposite
       (fun H hH ↦ LLS.PaperStatements.exists_prime_outside_4_5_shift_29_GRH H hH hGRH hL)
@@ -72,13 +68,9 @@ theorem primeWitness_4_5_shift_neg_2_log46330_GRH {n : ℕ} (hnOdd : Odd n) (hnC
         (p : ℝ) ≤ (4 / 5 : ℝ) * (Real.log n - 2) ^ 2 ∧
         ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
   let : NeZero n := ⟨hnOdd.pos.ne'⟩
-  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hnOdd.pos
-  have hn : 1 < n := by
-    by_contra h
-    have hnle : n ≤ 1 := by omega
-    have hnR : (n : ℝ) ≤ 1 := by exact_mod_cast hnle
-    have hlog := Real.log_le_sub_one_of_pos hn0
-    linarith only [hlog, hL, hnR]
+  have hn : 1 < n :=
+    Nat.one_lt_cast.mp
+      ((Real.log_pos_iff (Nat.cast_nonneg n)).mp ((by norm_num only : (0 : ℝ) < 46330).trans_le hL))
   exact
     exists_prime_uniformUnitSubgroup hn hnOdd hnComposite
       (fun H hH ↦ LLS.PaperStatements.exists_prime_outside_4_5_shift_neg_2_GRH H hH hGRH hL)
@@ -93,13 +85,9 @@ theorem primeWitness_4_5_sub_loglog_log50880_GRH {n : ℕ} (hnOdd : Odd n) (hnCo
         (p : ℝ) ≤ (4 / 5 : ℝ) * (Real.log n - Real.log (Real.log n)) ^ 2 ∧
         ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
   let : NeZero n := ⟨hnOdd.pos.ne'⟩
-  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hnOdd.pos
-  have hn : 1 < n := by
-    by_contra h
-    have hnle : n ≤ 1 := by omega
-    have hnR : (n : ℝ) ≤ 1 := by exact_mod_cast hnle
-    have hlog := Real.log_le_sub_one_of_pos hn0
-    linarith only [hlog, hL, hnR]
+  have hn : 1 < n :=
+    Nat.one_lt_cast.mp
+      ((Real.log_pos_iff (Nat.cast_nonneg n)).mp ((by norm_num only : (0 : ℝ) < 50880).trans_le hL))
   exact
     exists_prime_uniformUnitSubgroup hn hnOdd hnComposite
       (fun H hH ↦ LLS.PaperStatements.exists_prime_outside_4_5_sub_loglog_GRH H hH hGRH hL)

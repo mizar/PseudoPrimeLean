@@ -56,9 +56,8 @@ theorem weightedGroupGrid_le (p r : ℕ) (ps : List ℕ) (base : ℕ → ℕ) (h
       simp only [weightedGroupGrid, List.replicate_succ, List.cons_append]
       rw [weightedPrimeCount.eq_def]
       simp only [id_eq, dite_eq_left hp]
-      have hfit : p ≤ r + (k + 1) * p := by
-        rw [Nat.add_mul, Nat.one_mul]
-        omega
+      have hfit : p ≤ r + (k + 1) * p :=
+        (Nat.le_mul_of_pos_left p (Nat.succ_pos k)).trans (Nat.le_add_left _ _)
       rw [dite_eq_left hfit]
       have heq : r + (k + 1) * p - p = r + k * p := by
         rw [Nat.add_mul, Nat.one_mul, ← Nat.add_assoc, Nat.add_sub_cancel]

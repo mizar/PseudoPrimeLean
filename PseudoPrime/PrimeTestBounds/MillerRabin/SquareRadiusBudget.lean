@@ -61,10 +61,7 @@ public theorem square_radius_of_credit {a b τ η g R H J β : ℝ} (ha : 465 / 
   have hl := square_principal_of_psi_credit hrlo hcredit hg.riemann hη (hψ r hr)
   dsimp only at hl
   rw [mul_div_assoc, quarter_reflected_scale_eq hr0] at hl
-  have hscale : 0 ≤ quarterReflectedScale r := by
-    unfold quarterReflectedScale
-    have hz := Real.log_nonneg (by linarith only [hx] : 1 ≤ r ^ 2)
-    positivity
+  have hscale := quarter_scale_nonneg ((by norm_num only : (1 : ℝ) ≤ 625).trans hx)
   have hprod :=
     mul_le_mul
       (show 4 * r + 3 * Real.log (2 * Real.pi) ≤ 4 * b + 3 * (1839 / 1000) by
@@ -81,7 +78,7 @@ public theorem square_radius_of_credit {a b τ η g R H J β : ℝ} (ha : 465 / 
   have hz : 0 ≤ Real.log (r ^ 2) + 21 / 8 := by linarith only [hy]
   have hd : 0 ≤ quarterGammaDensity (Real.log (r ^ 2) + 21 / 8) := by
     rw [quarterGammaDensity, ite_eq_left hz]
-    positivity
+    exact mul_nonneg (mul_nonneg (by norm_num only) (pow_nonneg hz _)) (Real.exp_pos _).le
   have hgamma := hΓ r hr
   refine
     square_uniform_witness_280 hn ho hu hg hrlo (hr.2.trans hb) rfl hx hy (href.trans hH) ∅

@@ -241,12 +241,12 @@ theorem gammaClippedRampSum_lower (hRH : RiemannHypothesis) {r : ℝ} (hr : 1 �
       LLS.exponentialRampMangoldtSum (r ^ 2) / r := by
   have hx : 1 ≤ r ^ 2 := by nlinarith only [hr]
   have hr0 : 0 < r := by linarith only [hr]
-  have hx0 : 0 < r ^ 2 := by positivity
+  have hx0 : 0 < r ^ 2 := pow_pos hr0 _
   have hs : Real.sqrt (r ^ 2) = r := Real.sqrt_sq (by linarith only [hr])
   have hnorm := LLS.expRampMangoldt_div_sqrt_eq_main_add_error hx0
   rw [hs] at hnorm
   have hvar :=
-    gammaClippedError_variation_bound hRH hx (by positivity : 0 < r ^ 2 / 20)
+    gammaClippedError_variation_bound hRH hx (div_pos hx0 (by norm_num only))
       (by nlinarith only [hr] : r ^ 2 / 20 ≤ r ^ 2)
   rw [hs] at hvar
   have hraw := gammaClippedRawError_variation_eq hx
@@ -257,8 +257,9 @@ theorem gammaClippedRampSum_lower (hRH : RiemannHypothesis) {r : ℝ} (hr : 1 �
         (63 / 40 + 42 * (101 * (21 / 20) + Real.log (2 * Real.pi)) / 494 + 42 / 200) := by
     dsimp only [PseudoPrime.LLS.logShiftRampIncrement, PseudoPrime.LLS.logShiftRampEnvelope]
     rw [Real.sqrt_sq (by linarith only [hr])]
-    field_simp [pow_ne_zero 2 hr0.ne']
-    ring_nf
+    have hscale : (99 / 40 : ℝ) * r ^ 2 + r ^ 2 / 20 = 101 / 2 * (r ^ 2 / 20) := by ring
+    rw [hscale, ← mul_assoc, mul_div_cancel_right₀ _ (div_pos hx0 (by norm_num only)).ne']
+    ring
   have hc0 : 0 ≤ Real.log (2 * Real.pi) :=
     Real.log_nonneg (by nlinarith only [Real.pi_gt_three] : 1 ≤ 2 * Real.pi)
   have hc2 : Real.log (2 * Real.pi) ≤ 2 := by
@@ -300,12 +301,20 @@ theorem gammaClippedRampSum_lower (hRH : RiemannHypothesis) {r : ℝ} (hr : 1 �
             r) *
         r := by
     calc
-      _ = (LLS.exponentialRampMangoldtSum (r ^ 2) / r) * r := by field_simp [hr0.ne']
+      _ = (LLS.exponentialRampMangoldtSum (r ^ 2) / r) * r := (div_mul_cancel₀ _ hr0.ne').symm
       _ = _ := congrArg (fun z : ℝ ↦ z * r) hnorm
   apply (le_div_iff₀ hr0).2
   rw [hnormMul]
-  field_simp [hr0.ne']
+  rw [sub_mul, div_mul_cancel₀ _ hr0.ne', add_mul, div_mul_cancel₀ _ hr0.ne']
   nlinarith only [hmassR, hvariation]
+
+/-- Divide the quadratic error cap by a positive radius. Expanding the square lets
+the ramp and retained-prefix bounds use the same linear expression and remainder. -/
+theorem gamma_cap_div {r : ℝ} (hr : 0 < r) :
+    ((231 / 24700 : ℝ) * r ^ 2 + (7417297 / 3952000 : ℝ) * r + 27) / r =
+      (231 / 24700 : ℝ) * r + 7417297 / 3952000 + 27 / r := by
+  rw [add_div, add_div, sq, ← mul_assoc, mul_div_cancel_right₀ _ hr.ne',
+    mul_div_cancel_right₀ _ hr.ne']
 
 /-- Combine the new clipped-log ramp lower bound with the existing principal cap.
 This is the index-four margin used by the scalar Gamma branch. -/
@@ -327,11 +336,7 @@ theorem gammaClippedFourTRamp_lower (hRH : RiemannHypothesis) {r : ℝ} (hr : 1 
   have hcap := LLS.clippedShiftError_twentieth_width_cap hr0
   have hcapDiv := div_le_div_of_nonneg_right hcap hr0.le
   rw [add_div] at hcapDiv
-  have hcapEq :
-    ((231 / 24700 : ℝ) * r ^ 2 + (7417297 / 3952000 : ℝ) * r + 27) / r =
-      (231 / 24700 : ℝ) * r + 7417297 / 3952000 + 27 / r := by
-    field_simp (disch := exact hr0.ne')
-  rw [hcapEq] at hcapDiv
+  rw [gamma_cap_div hr0] at hcapDiv
   have herr :
     (LLS.clippedShiftPrincipalErrorNumerator (r ^ 2) (r ^ 2 / 20) +
           Real.log (2 * Real.pi) * Real.exp (-(1 / r ^ 2))) /
@@ -345,7 +350,7 @@ theorem gammaClippedFourTRamp_lower (hRH : RiemannHypothesis) {r : ℝ} (hr : 1 
     (133 / 160 - 231 / 24700 : ℝ) * r - 7417297 / 3952000 - 23 / r ≤
       LLS.clippedShiftPrincipalLower (r ^ 2) (r ^ 2 / 20) := by
     linarith only [hmass, herr]
-  have hh : 0 < r ^ 2 / 20 := by positivity
+  have hh : 0 < r ^ 2 / 20 := div_pos (pow_pos hr0 _) (by norm_num only)
   have hhx : r ^ 2 / 20 ≤ r ^ 2 := by nlinarith only [hr]
   have hactual := LLS.clippedShiftPrincipalLower_le_actual hRH hx hh hhx
   rw [hs] at hactual
@@ -364,7 +369,7 @@ theorem gammaClippedFourTRamp_lower (hRH : RiemannHypothesis) {r : ℝ} (hr : 1 
     norm_num only
   have hrecip : (2 * (13 : ℝ) + 23) / 3 = (49 / 3 : ℝ) := by norm_num only
   have hrecipDiv : (2 * (13 / r) + 23 / r) / 3 = 49 / (3 * r) := by
-    field_simp (disch := exact hr0.ne')
+    rw [div_mul_eq_div_div]
     ring
   change (87069 / 98800 : ℝ) * r - 15138157 / 11856000 - 49 / (3 * r) ≤ (4 * T - P) / 3
   nlinarith only [hT', hprincipalActual, hcoeff, hconst, hrecip, hrecipDiv]
@@ -466,7 +471,7 @@ theorem gammaClippedNormalizedMain_lower_index100 (hRH : RiemannHypothesis) {r k
     have heq :
       (k - 1) * ((91 / 100 : ℝ) * r - 1 - 14 / r) =
         (k - 1) * (91 / 100 : ℝ) * r - (k - 1) - 14 * (k - 1) * (1 / r) := by
-      field_simp
+      ring
     rw [heq]
     have hc3' : 14 * (k - 1) * (1 / r) ≥ ((k - 2) * 13 + 23) / r := by linarith only [hc3]
     have hA : 0 ≤ (((k - 2) * aT + aJ) - (k - 1) * (91 / 100 : ℝ)) * r :=
@@ -514,7 +519,7 @@ theorem exists_prime_witness_of_gamma_index100_gap {n : ℕ} [NeZero n] (hn : 1 
       (fun χ ↦ annihilator_even_of_containing_strong_passes hn hnOdd H hHpass χ) hx hb
       (fun p hp hpb ↦ hsmall p hp (hpb.trans hbX))
   have hramp :=
-    LLS.PaperStatements.gamma_ramp_subgroup_comparison H (by positivity : 0 < r ^ 2)
+    LLS.PaperStatements.gamma_ramp_subgroup_comparison H (zero_lt_two.trans_le hx)
       (fun p hp _ hpb ↦ hsmall p hp hpb)
   have hz := commonExpSum_zero_of_prime_passes hn hnOdd hpass (r ^ 2)
   rw [hz, zero_div, mul_zero, add_zero] at hramp
@@ -602,11 +607,13 @@ theorem gammaClippedPrefixGap_root_eq_zero {L C : ℝ} (hL : 120 ≤ L)
     linarith only [hmul, hD]
   have hA : 0 < A := by
     dsimp only [A]
-    positivity
+    exact
+      add_pos (mul_pos (by norm_num only) ((by norm_num only : (0 : ℝ) < 120).trans_le hL))
+        (by norm_num only)
   have hK : 0 < K := by norm_num only [K]
   have hdisc : 0 < disc := by
     dsimp only [disc]
-    positivity
+    exact add_pos (sq_pos_of_pos hB) (mul_pos (mul_pos (by norm_num only) hK) hA)
   have hs : (Real.sqrt disc) ^ 2 = disc := Real.sq_sqrt hdisc.le
   have hr : 0 < r := by
     dsimp only [r]
@@ -614,18 +621,34 @@ theorem gammaClippedPrefixGap_root_eq_zero {L C : ℝ} (hL : 120 ≤ L)
   have hrEq : gammaClippedPrefixRoot L C = r := by
     dsimp only [gammaClippedPrefixRoot, r, disc, b, A, K]
   have hquad : K * r ^ 2 - b * r - A = 0 := by
-    dsimp only [r]
-    have hK0 : K ≠ 0 := ne_of_gt hK
-    field_simp [hK0]
+    have he : 2 * K * r - b = Real.sqrt disc := by
+      dsimp only [r]
+      rw [mul_div_cancel₀ _ (mul_pos zero_lt_two hK).ne', add_sub_cancel_left]
+    rw [← he] at hs
     dsimp only [disc] at hs
-    nlinarith only [hs]
+    apply mul_left_cancel₀ (mul_pos (by norm_num only : (0 : ℝ) < 4) hK).ne'
+    linear_combination hs
   have hmul : gammaClippedPrefixGap L C r * r = 0 := by
     rw [gammaClippedPrefixGap]
     dsimp only [A, b, K] at hquad ⊢
-    field_simp
+    rw [sub_mul, div_mul_cancel₀ _ hr.ne']
     nlinarith only [hquad]
   rw [hrEq]
   exact (mul_eq_zero.mp hmul).resolve_right hr.ne'
+
+/-- For positive logarithmic scale, the gap increases strictly with the positive radius.
+Its linear term increases while the reciprocal deduction decreases. This compares
+the sign of the gap with the location of its root in both directions. -/
+private theorem gamma_gap_strictMono {L : ℝ} (hL : 0 < L) (C : ℝ) :
+    StrictMonoOn (gammaClippedPrefixGap L C) (Set.Ioi 0) := by
+  intro x hx y _ hxy
+  have hA :=
+    add_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 7 / 6) hL.le)
+      (by norm_num only : (0 : ℝ) ≤ 190 / 3)
+  have hrec := div_le_div_of_nonneg_left hA (Set.mem_Ioi.mp hx) hxy.le
+  have hlin := mul_lt_mul_of_pos_left hxy (by norm_num only : (0 : ℝ) < 87069 / 98800)
+  unfold gammaClippedPrefixGap
+  linarith only [hlin, hrec]
 
 /-- Every radius at least the parameterized positive root satisfies its scalar
 prefix condition. -/
@@ -634,28 +657,10 @@ theorem gammaClippedPrefixGap_nonneg_of_root_le {L C r : ℝ} (hL : 120 ≤ L)
     0 ≤ gammaClippedPrefixGap L C r := by
   let rho := gammaClippedPrefixRoot L C
   have hrho : 0 < rho := gammaClippedPrefixRoot_pos hL hD
-  have hr' : 0 < r := lt_of_lt_of_le hrho hr
-  have hL0 : 0 < L := by linarith only [hL]
-  have hA : 0 < (7 / 6 : ℝ) * L + 190 / 3 := by
-    apply add_pos
-    · exact mul_pos (by norm_num only) hL0
-    · norm_num only
-  have hK : 0 < (87069 / 98800 : ℝ) := by norm_num only
-  have hid :
-    gammaClippedPrefixGap L C r - gammaClippedPrefixGap L C rho =
-      ((87069 / 98800 : ℝ) + ((7 / 6 : ℝ) * L + 190 / 3) / (r * rho)) * (r - rho) := by
-    simp only [gammaClippedPrefixGap]
-    field_simp [hr'.ne', hrho.ne']
-    ring_nf
-  have hdiff : 0 ≤ ((87069 / 98800 : ℝ) + ((7 / 6 : ℝ) * L + 190 / 3) / (r * rho)) * (r - rho) := by
-    apply mul_nonneg
-    · exact add_nonneg hK.le (div_nonneg hA.le (mul_nonneg hr'.le hrho.le))
-    · exact sub_nonneg.mpr hr
-  have hroot : gammaClippedPrefixGap L C rho = 0 := by
-    dsimp only [rho]
-    exact gammaClippedPrefixGap_root_eq_zero hL hD
-  rw [hroot] at hid
-  linarith only [hid, hdiff]
+  have hmono := gamma_gap_strictMono ((by norm_num only : (0 : ℝ) < 120).trans_le hL) C
+  exact
+    (gammaClippedPrefixGap_root_eq_zero hL hD).symm.trans_le
+      (hmono.monotoneOn hrho (hrho.trans_le hr) hr)
 
 /-- Convert a nonnegative clipped-log scalar gap into an actual prime MR witness.
 The caller supplies the prefix credit and its cutoff condition; the proof uses the
@@ -702,7 +707,7 @@ theorem exists_prime_witness_of_gammaClippedPrefixGap {n : ℕ} [NeZero n] (hn :
   dsimp only [gammaClippedPrefixGap] at hscalar
   have hconstant : (15138157 / 11856000 : ℝ) + 541 / 50 = 143420077 / 11856000 := by norm_num only
   have hrecipSum : ((7 / 6 : ℝ) * L + 47) / r + 49 / (3 * r) = ((7 / 6 : ℝ) * L + 190 / 3) / r := by
-    field_simp (disch := exact hr0.ne')
+    rw [div_mul_eq_div_div]
     ring
   have hbelow :
     (11783423 / 25000000 : ℝ) * L + 541 / 50 - 2 * C + ((7 / 6 : ℝ) * L + 47) / r ≤
@@ -727,6 +732,16 @@ theorem exists_prime_witness_of_gammaClippedPrefixGap {n : ℕ} [NeZero n] (hn :
   exact
     exists_prime_signedPrefix_allInputs_GRH hn hnOdd hnComposite hn9 hGRH hQ hx hb hbX hbudgetGap'
 
+/-- A logarithm at least eleven puts a natural modulus above the threshold for the
+retained Euler prefix. Compare with the known upper bound on the logarithm of 46000. -/
+theorem gamma_prefix_modulus_ge {n : ℕ} (hL : 11 ≤ Real.log n) : 20000 ≤ n := by
+  have hn :=
+    (Real.log_pos_iff (Nat.cast_nonneg n)).mp ((by norm_num only : (0 : ℝ) < 11).trans_le hL)
+  have h :=
+    (Real.log_lt_log_iff (by norm_num only) (zero_lt_one.trans hn)).mp
+      (LLS.log_46000_lt_eleven.trans_le hL)
+  exact_mod_cast (show (20000 : ℝ) ≤ n from (by norm_num only : (20000 : ℝ) ≤ 46000).trans h.le)
+
 /-- A retained-prefix lower bound yields a prime rejecting base below the
 parameterized clipped-log bound. -/
 theorem exists_prime_witness_le_gammaClippedPrefixBound {n : ℕ} (hn : 1 < n) (hnOdd : Odd n)
@@ -741,15 +756,10 @@ theorem exists_prime_witness_le_gammaClippedPrefixBound {n : ℕ} (hn : 1 < n) (
   let : NeZero n := ⟨hnOdd.pos.ne'⟩
   let L : ℝ := Real.log n
   let r : ℝ := gammaClippedPrefixRadius L b C
-  have hQ : 20000 ≤ n := by
-    by_contra hQ
-    have hnR : (n : ℝ) ≤ 46000 := by exact_mod_cast (show n ≤ 46000 by omega)
-    have hnPos : 0 < n := by omega
-    have hn0 : (0 : ℝ) < n := by exact_mod_cast hnPos
-    have hlog := Real.log_le_log hn0 hnR
-    linarith only [hlog, LLS.log_46000_lt_eleven, hL]
-  have hn9 : n ≠ 9 := by omega
-  have harg : 0 ≤ (40 / 99 : ℝ) * b := by positivity
+  have hQ := gamma_prefix_modulus_ge ((by norm_num only : (11 : ℝ) ≤ 120).trans hL)
+  have hn9 : n ≠ 9 := ((by decide : 9 < 20000).trans_le hQ).ne'
+  have harg : 0 ≤ (40 / 99 : ℝ) * b :=
+    mul_nonneg (by norm_num only) ((by norm_num only : (0 : ℝ) ≤ 1000).trans hb)
   have hcut : 2 ≤ Real.sqrt ((40 / 99 : ℝ) * b) := by
     apply (Real.le_sqrt (by norm_num only) harg).mpr
     nlinarith only [hb]
@@ -887,31 +897,9 @@ quadratic root. -/
 theorem gammaClippedPrefixRoot_le_of_gap_nonneg {L C r : ℝ} (hL : 120 ≤ L)
     (hD : 0 ≤ 143420077 / 11856000 - 2 * C) (hr : 0 < r) (hgap : 0 ≤ gammaClippedPrefixGap L C r) :
     gammaClippedPrefixRoot L C ≤ r := by
-  by_contra hnot
-  have hlt : r < gammaClippedPrefixRoot L C := lt_of_not_ge hnot
-  let rho := gammaClippedPrefixRoot L C
-  have hrho : 0 < rho := gammaClippedPrefixRoot_pos hL hD
-  have hL0 : 0 < L := by linarith only [hL]
-  have hA : 0 < (7 / 6 : ℝ) * L + 190 / 3 := by
-    apply add_pos
-    · exact mul_pos (by norm_num only) hL0
-    · norm_num only
-  have hK : 0 < (87069 / 98800 : ℝ) := by norm_num only
-  have hid :
-    gammaClippedPrefixGap L C rho - gammaClippedPrefixGap L C r =
-      ((87069 / 98800 : ℝ) + ((7 / 6 : ℝ) * L + 190 / 3) / (r * rho)) * (rho - r) := by
-    simp only [gammaClippedPrefixGap]
-    field_simp [hr.ne', hrho.ne']
-    ring_nf
-  have hdiff : 0 < ((87069 / 98800 : ℝ) + ((7 / 6 : ℝ) * L + 190 / 3) / (r * rho)) * (rho - r) := by
-    apply mul_pos
-    · exact add_pos hK (div_pos hA (mul_pos hr hrho))
-    · exact sub_pos.mpr hlt
-  have hroot : gammaClippedPrefixGap L C rho = 0 := by
-    dsimp only [rho]
-    exact gammaClippedPrefixGap_root_eq_zero hL hD
-  rw [hroot] at hid
-  linarith only [hid, hdiff, hgap]
+  have hmono := gamma_gap_strictMono ((by norm_num only : (0 : ℝ) < 120).trans_le hL) C
+  apply (hmono.le_iff_le (gammaClippedPrefixRoot_pos hL hD) hr).mp
+  exact (gammaClippedPrefixGap_root_eq_zero hL hD).trans_le hgap
 
 /-- An affine test radius preserves a nonnegative scalar gap from its anchor when
 both its linear and reciprocal increment coefficients are nonnegative. -/
@@ -929,7 +917,7 @@ theorem gammaClippedPrefixGap_affine_nonneg {L L₀ C a t : ℝ} (hLL₀ : L₀ 
     ring
   have hr : 0 < r := by
     rw [hrEq]
-    positivity
+    exact add_pos_of_pos_of_nonneg hr0 (mul_nonneg ha hdelta)
   have hrExpr : 0 < a * L + t := by simpa only [r] using hr
   have hr0Expr : 0 < a * L₀ + t := by simpa only [r₀] using hr0
   have hid :
@@ -938,8 +926,8 @@ theorem gammaClippedPrefixGap_affine_nonneg {L L₀ C a t : ℝ} (hLL₀ : L₀ 
         (a * (190 / 3 : ℝ) - (7 / 6 : ℝ) * t) * (L - L₀) / (r * r₀) := by
     dsimp only [r, r₀]
     simp only [gammaClippedPrefixGap]
-    field_simp [hrExpr.ne', hr0Expr.ne']
-    ring_nf
+    rw [sub_sub_sub_comm, div_sub_div _ _ hrExpr.ne' hr0Expr.ne']
+    ring
   have hlinear := mul_nonneg hslope hdelta
   have hfrac : 0 ≤ (a * (190 / 3 : ℝ) - (7 / 6 : ℝ) * t) * (L - L₀) / (r * r₀) := by
     apply div_nonneg
@@ -960,7 +948,8 @@ theorem gammaClippedPrefixGap_neg_of_scale {L C c : ℝ} (hL : 0 < L)
     (hslope : (87069 / 98800 : ℝ) * c - 11783423 / 25000000 < 0) :
     gammaClippedPrefixGap L C (c * L) < 0 := by
   have hL0 : 0 < L := hL
-  have hA : 0 < (7 / 6 : ℝ) * L + 190 / 3 := by positivity
+  have hA : 0 < (7 / 6 : ℝ) * L + 190 / 3 :=
+    add_pos (mul_pos (by norm_num only) hL) (by norm_num only)
   have hr : 0 < c * L := mul_pos hc hL0
   have hslopeTerm : ((87069 / 98800 : ℝ) * c - 11783423 / 25000000) * L < 0 :=
     mul_neg_of_neg_of_pos hslope hL0
@@ -1010,7 +999,7 @@ theorem gammaClippedUpper_ge_sevenTenths_sq {L : ℝ} (hL : 300 ≤ L) :
   have hrad2Nonneg : 0 ≤ gammaClippedPrefixRadius L 50000 (28493 / 5000) := by
     dsimp only [gammaClippedPrefixRadius]
     exact le_trans (Real.sqrt_nonneg _) (le_max_left _ _)
-  have hcL : 0 ≤ c * L := by positivity
+  have hcL : 0 ≤ c * L := (mul_pos hc hLpos).le
   have hsq1 := (sq_le_sq₀ hcL hrad1Nonneg).mpr hrad1
   have hsq2 := (sq_le_sq₀ hcL hrad2Nonneg).mpr hrad2
   have hscale1 := mul_le_mul_of_nonneg_left hsq1 (by norm_num only : (0 : ℝ) ≤ 99 / 40)

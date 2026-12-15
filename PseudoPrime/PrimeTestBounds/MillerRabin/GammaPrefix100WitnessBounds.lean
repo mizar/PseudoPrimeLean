@@ -185,7 +185,6 @@ theorem gammaPrefix100_signed_budget_gap_of_radius {n : ℕ} [NeZero n] (hRH : R
       ((91 / 100 : ℝ) * r - ((7 / 6 : ℝ) * L + 61) / r) -
           ((91 / 100 : ℝ) * r0 - ((7 / 6 : ℝ) * L + 61) / r0) =
         (91 / 100 : ℝ) * (r - r0) + ((7 / 6 : ℝ) * L + 61) * (1 / r0 - 1 / r) := by
-      field_simp [hr0pos.ne', hrpos.ne']
       ring
     apply sub_nonneg.mp
     rw [hid]
@@ -221,13 +220,7 @@ theorem exists_prime_witness_gamma100_prefix1000_GRH {n : ℕ} [NeZero n] (hn : 
       p.Prime ∧
         (p : ℝ) ≤ max 1000 ((99 / 40 : ℝ) * gammaPrefix100Radius (Real.log n) (203 / 50) ^ 2) ∧
         ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  have hn0 : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-  have hQ : 20000 ≤ n := by
-    by_contra hnot
-    have hnlt : n < 46000 := by omega
-    have hnltR : (n : ℝ) < 46000 := by exact_mod_cast hnlt
-    have hlog := Real.log_lt_log (Nat.cast_pos.mpr hn0) hnltR
-    linarith only [hlog, LLS.log_46000_lt_eleven, hL]
+  have hQ := gamma_prefix_modulus_ge ((by norm_num only : (11 : ℝ) ≤ 240).trans hL)
   let r := gammaPrefix100Radius (Real.log n) (203 / 50)
   have hD : 0 ≤ (591 / 50 : ℝ) - 2 * (203 / 50) := by norm_num only
   have hL240 : 240 ≤ Real.log n := hL
@@ -272,15 +265,7 @@ theorem exists_prime_witness_gamma100_prefix50000_GRH {n : ℕ} [NeZero n] (hn :
       p.Prime ∧
         (p : ℝ) ≤ max 50000 ((99 / 40 : ℝ) * gammaPrefix100Radius (Real.log n) (28493 / 5000) ^ 2) ∧
         ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  have hn0 : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-  have hlog20000 : Real.log (20000 : ℝ) < 11 := by
-    exact (Real.log_lt_log (by norm_num only) (by norm_num only)).trans LLS.log_46000_lt_eleven
-  have hQ : 20000 ≤ n := by
-    by_contra hnot
-    have hnlt : n < 20000 := by omega
-    have hnltR : (n : ℝ) < 20000 := by exact_mod_cast hnlt
-    have hlog := Real.log_lt_log (Nat.cast_pos.mpr hn0) hnltR
-    linarith only [hlog, hlog20000, hL]
+  have hQ := gamma_prefix_modulus_ge ((by norm_num only : (11 : ℝ) ≤ 270).trans hL)
   let r := gammaPrefix100Radius (Real.log n) (28493 / 5000)
   have hD : 0 ≤ (591 / 50 : ℝ) - 2 * (28493 / 5000) := by norm_num only
   have hL240 : 240 ≤ Real.log n := by exact le_trans (by norm_num only : (240 : ℝ) ≤ 270) hL
@@ -325,13 +310,7 @@ theorem exists_prime_gamma100_clipped50000_GRH {n : ℕ} [NeZero n] (hn : 1 < n)
       p.Prime ∧
         (p : ℝ) ≤ max 50000 ((99 / 40 : ℝ) * gammaPrefix100Radius (Real.log n) (28493 / 5000) ^ 2) ∧
         ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  have hn0 : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-  have hQ : 20000 ≤ n := by
-    by_contra hnot
-    have hnlt : n < 46000 := by omega
-    have hnltR : (n : ℝ) < 46000 := by exact_mod_cast hnlt
-    have hlog := Real.log_lt_log (Nat.cast_pos.mpr hn0) hnltR
-    linarith only [hlog, LLS.log_46000_lt_eleven, hL]
+  have hQ := gamma_prefix_modulus_ge ((by norm_num only : (11 : ℝ) ≤ 240).trans hL)
   let r0 : ℝ := gammaPrefix100Radius (Real.log n) (28493 / 5000)
   let cutoff : ℝ := Real.sqrt ((2000000 : ℝ) / 99)
   let r : ℝ := max r0 cutoff

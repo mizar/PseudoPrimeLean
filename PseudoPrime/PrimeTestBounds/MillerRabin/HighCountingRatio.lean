@@ -43,9 +43,9 @@ theorem high_paired_ratio_lower {L b u σ : ℝ} {M k : ℕ} (hL : 1024 ≤ L)
   have hK : ((k : ℝ) + 1) * u < σ * L + u := by
     have hkk := (lt_div_iff₀ hu0).mp hk
     linarith only [hkk]
-  have hleft := mul_lt_mul_of_pos_left hK (show 0 < (7 / 6 : ℝ) * b by positivity)
+  have hleft := mul_lt_mul_of_pos_left hK (mul_pos (by norm_num only : (0 : ℝ) < 7 / 6) hb0)
   have hright := mul_lt_mul_of_pos_left hN (show (0 : ℝ) < 2 by norm_num only)
-  have hden : 0 < (k : ℝ) + 1 := by positivity
+  have hden : 0 < (k : ℝ) + 1 := add_pos_of_nonneg_of_pos (Nat.cast_nonneg k) zero_lt_one
   apply (lt_div_iff₀ hden).2
   have hv : (7 / 6 : ℝ) * b * ((k : ℝ) + 1) * u < (2 * ((M + 1 - k : ℕ) : ℝ)) * u := by
     nlinarith only [hleft, hstrong, hright]
@@ -116,7 +116,8 @@ theorem high_kernel_scalar_budget {L σ u k : ℝ} (hL : 0 < L) (hσ : (2 / 3 : 
   have hcancel : (σ * L / u) * u = σ * L := div_mul_cancel₀ _ hu.ne'
   have hmulbound : (u ^ 2 + (3 / 10 : ℝ) * u) / u < (3 / 10) * (σ * L) / u :=
     (div_lt_div_iff_of_pos_right hu).2 hbound
-  have huCancel : (u ^ 2 + (3 / 10 : ℝ) * u) / u = u + 3 / 10 := by field_simp
+  have huCancel : (u ^ 2 + (3 / 10 : ℝ) * u) / u = u + 3 / 10 := by
+    rw [sq, ← add_mul, mul_div_cancel_right₀ _ hu.ne']
   rw [huCancel] at hmulbound
   have hdiv : (3 / 10 : ℝ) * (σ * L) / u = (3 / 10) * (σ * L / u) := by ring
   rw [hdiv] at hmulbound

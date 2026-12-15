@@ -329,7 +329,9 @@ private theorem coarse_sqrt_bounds (m : ℕ) :
   · apply (sq_le_sq₀ (div_nonneg hr₀ (by norm_num only)) (Real.sqrt_nonneg _)).mp
     rw [Real.sq_sqrt hmR]
     nlinarith only [hlow]
-  · apply (sq_le_sq₀ (Real.sqrt_nonneg _) (div_nonneg (by positivity) (by norm_num only))).mp
+  · apply
+      (sq_le_sq₀ (Real.sqrt_nonneg _)
+          (div_nonneg (add_nonneg hr₀ zero_le_one) (by norm_num only))).mp
     rw [Real.sq_sqrt hmR]
     nlinarith only [hhigh]
 

@@ -38,9 +38,7 @@ theorem gaussianMR6_coefficient_lt_gamma100PrefixUpper {L : ℝ} (hL : 300 ≤ L
     (15123 / 25000 : ℝ) * L ^ 2 < gammaIndex100PrefixUpper L := by
   let c : ℝ := (11783423 / 25000000) / (91 / 100)
   have hLpos : 0 < L := by linarith only [hL]
-  have hcpos : 0 < c := by
-    dsimp only [c]
-    positivity
+  have hcpos : 0 < c := by norm_num only [c]
   have hcoef : 15123 / 25000 < (99 / 40 : ℝ) * c ^ 2 := by
     dsimp only [c]
     norm_num only

@@ -402,7 +402,8 @@ private theorem grid_staircase_fourier_sq_le (N : ℕ) {h : ℝ} (hh : 0 ≤ h) 
     rw [sq_abs, one_pow] at ht'
     have hF := pow_le_pow_left₀ (norm_nonneg _) (grid_staircase_fourier_width N hh c t) 2
     have hmul :=
-      mul_le_mul hF (by linarith only [ht'] : 1 / 4 + t ^ 2 ≤ 2) (by positivity) (sq_nonneg _)
+      mul_le_mul hF (by linarith only [ht'] : 1 / 4 + t ^ 2 ≤ 2)
+        (add_nonneg (by norm_num only) (sq_nonneg t)) (sq_nonneg _)
     have hnonneg : 0 ≤ (2 * A) ^ 2 := sq_nonneg _
     exact
       hmul.trans
@@ -430,10 +431,12 @@ theorem grid_correlation_fourier_decay {N : ℕ} {h : ℝ} (hh : 0 < h) {c : ℕ
   let A := ∑ i ∈ Finset.range N, |c i|
   let M := h * ∑ i ∈ Finset.range N, c i ^ 2
   have hm : 0 < M := mul_pos hh hc
-  refine ⟨2 * ((h * A) ^ 2 + (2 * A) ^ 2) / M, by positivity, fun t ↦ ?_⟩
+  refine
+    ⟨2 * ((h * A) ^ 2 + (2 * A) ^ 2) / M,
+      div_nonneg (mul_nonneg two_pos.le (add_nonneg (sq_nonneg _) (sq_nonneg _))) hm.le, fun t ↦ ?_⟩
   rw [grid_correlation_fourier hh, Complex.norm_real,
     Real.norm_of_nonneg (div_nonneg (sq_nonneg _) hm.le)]
-  apply (le_div_iff₀ (show 0 < 1 / 4 + t ^ 2 by positivity)).2
+  apply (le_div_iff₀ (add_pos_of_pos_of_nonneg (by norm_num only) (sq_nonneg t))).2
   rw [div_mul_eq_mul_div]
   exact div_le_div_of_nonneg_right (grid_staircase_fourier_sq_le N hh.le c t) hm.le
 

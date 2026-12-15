@@ -43,7 +43,8 @@ public theorem exists_reject_of_index_anchor {n J : ℕ} [NeZero n] (hn : 1 < n)
     have hlog := local_log_of_index (Nat.zero_lt_of_lt hn) hqpos hJ hsize hj
     obtain ⟨p, hp, hle, hf⟩ :=
       exists_prime_reject_of_local_shift hn ho hqn K hproper hpass hg hb hδ hlog
-    exact ⟨p, hp, hle.trans (pow_le_pow_left₀ (by positivity) (max_le hbr hshift) 2), hf⟩
+    have hb₀ := (by norm_num only : (0 : ℝ) ≤ 8).trans hb
+    exact ⟨p, hp, hle.trans (pow_le_pow_left₀ (le_max_of_le_left hb₀) (max_le hbr hshift) 2), hf⟩
   · exact False.elim (hu ht)
 
 /-- Fixed endpoint inequalities certify a small-index witness on an entire

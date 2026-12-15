@@ -60,10 +60,7 @@ theorem gammaReflectedGap_affine_nonneg {L L₀ a t : ℝ} (hLL₀ : L₀ ≤ L)
     gammaReflectedGap L r - gammaReflectedGap L₀ r₀ =
       ((86733 / 98800 : ℝ) * a - 11783423 / 25000000) * (L - L₀) +
         (a * (58129633 / 2223000 : ℝ) - (7 / 6 : ℝ) * t) * (L - L₀) / (r * r₀) := by
-    dsimp only [r, r₀]
-    simp only [gammaReflectedGap]
-    field_simp [hrExpr.ne', hr0Expr.ne']
-    ring_nf
+    exact gamma_affine_step hrExpr.ne' hr0Expr.ne' _ _ _ _ _
   have hlinear := mul_nonneg hslope hdelta
   have hfrac : 0 ≤ (a * (58129633 / 2223000 : ℝ) - (7 / 6 : ℝ) * t) * (L - L₀) / (r * r₀) := by
     apply div_nonneg
@@ -106,10 +103,7 @@ penalty decreases. This controls exact switching inequalities. -/
 theorem gammaReflectedGap_strictMono {L r t : ℝ} (hL : 100 ≤ L) (hr : 0 < r) (hrt : r < t) :
     gammaReflectedGap L r < gammaReflectedGap L t := by
   have hA : 0 ≤ (7 / 6 : ℝ) * L + 58129633 / 2223000 := by linarith only [hL]
-  have hd := div_le_div_of_nonneg_left hA hr hrt.le
-  have hm := mul_lt_mul_of_pos_left hrt (by norm_num only : (0 : ℝ) < 86733 / 98800)
-  dsimp only [gammaReflectedGap]
-  linarith only [hd, hm]
+  exact gamma_scalar_lt (by norm_num only) hA hr hrt _ _
 
 /-- The exact scale S2 where the reflected cutoff equals 35000. Solve
 the fixed-radius gap at sqrt(1400000/99); no decimal approximation

@@ -22,8 +22,9 @@ counting theorem with the exact local-kernel exponent. -/
 theorem small_kernel_power_parameters {a : ℕ} (ha : 2 ≤ a) {τ A : ℝ} (hτ : 0 < τ) (hτa : τ < a)
     (hA : (a : ℝ) / ((a : ℝ) - τ) < A) : 0 < τ / a ∧ τ / a < 1 ∧ 1 / (1 - τ / a) < A := by
   have ha0 : (0 : ℝ) < a := by exact_mod_cast (lt_of_lt_of_le (by decide : 0 < 2) ha)
-  have hd : 0 < (a : ℝ) - τ := sub_pos.mpr hτa
-  have he : (1 : ℝ) / (1 - τ / a) = (a : ℝ) / ((a : ℝ) - τ) := by field_simp [ha0.ne', hd.ne']
+  have he : (1 : ℝ) / (1 - τ / a) = (a : ℝ) / ((a : ℝ) - τ) := by
+    rw [show (1 : ℝ) - τ / a = (a - τ) / a by rw [sub_div, div_self ha0.ne'], div_div_eq_mul_div,
+      one_mul]
   exact ⟨div_pos hτ ha0, (div_lt_one ha0).mpr hτa, he ▸ hA⟩
 
 /-- Fix a≥2, 0<τ<a and A>a/(a-τ). For every sufficiently large odd prime p,
@@ -58,8 +59,7 @@ theorem eventually_prime_witness_log_small_fermat {a : ℕ} (ha : 2 ≤ a) {τ A
     rw [show Nat.card H = (p - 1).gcd (n - 1) from
         NumberTheory.card_local_fermat_kernel_prime_pow hn hp hp2 ha0 hdiv]
     rw [Nat.cast_pow, ← Real.rpow_natCast_mul (Nat.cast_nonneg p)]
-    have he : (a : ℝ) * (τ / a) = τ := by field_simp [show (a : ℝ) ≠ 0 by exact_mod_cast ha0.ne']
-    rw [he]
+    rw [mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr ha0.ne')]
     exact hcard
   obtain ⟨r, hr, _, hb, hout⟩ := hQ (p ^ a) (hpQ.trans hpq) H hH
   refine ⟨r, hr, hb, ?_⟩

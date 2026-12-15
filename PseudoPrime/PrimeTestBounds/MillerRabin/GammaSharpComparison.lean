@@ -80,7 +80,8 @@ theorem gammaSharpFourT_lower (hRH : RiemannHypothesis) {r : ℝ} (hr : 1 ≤ r)
     dsimp only [V, E, LLS.clippedShiftPrincipalErrorNumerator, LLS.logShiftRampIncrement,
       LLS.logShiftRampEnvelope]
     rw [hs]
-    field_simp [pow_ne_zero 2 hr0.ne']
+    have hscale : (99 / 40 : ℝ) * r ^ 2 + 2 / 25 * r ^ 2 = 511 / 16 * (2 / 25 * r ^ 2) := by ring
+    rw [hscale, ← mul_assoc _ (511 / 16 : ℝ), mul_div_cancel_right₀ _ hh.ne']
     ring
   have hcost :
     (2 * V + E) / 3 + atom ≤
@@ -92,7 +93,7 @@ theorem gammaSharpFourT_lower (hRH : RiemannHypothesis) {r : ℝ} (hr : 1 ≤ r)
   have hid :
     ((86733 / 98800 : ℝ) * r - 10148557 / 11856000 - (5754559 / 494000) / r) * r =
       (86733 / 98800 : ℝ) * r ^ 2 - (10148557 / 11856000 : ℝ) * r - 5754559 / 494000 := by
-    field_simp [hr0.ne']
+    rw [sub_mul, div_mul_cancel₀ _ hr0.ne', sub_mul, mul_assoc, ← sq]
   apply (mul_le_mul_iff_right₀ hr0).mp
   change r * _ ≤ r * ((4 * T - P) / 3)
   nlinarith only [hTr, hPr, hcost, hid]
@@ -120,133 +121,84 @@ The all-input witness theorem uses this single expression. -/
 noncomputable def gammaSharpBound (L : ℝ) : ℝ :=
   (99 / 40 : ℝ) * gammaSharpRoot L ^ 2
 
+/-- For positive coefficients the larger quadratic root is positive and
+annuls the linear gap with reciprocal penalty. Square the root identity
+before cancelling its nonzero denominator in the two Gamma comparisons. -/
+theorem gamma_scalar_root {K b A : ℝ} (hK : 0 < K) (hb : 0 < b) (hA : 0 < A) :
+    let r := (b + Real.sqrt (b ^ 2 + 4 * K * A)) / (2 * K)
+    0 < r ∧ K * r - b - A / r = 0 := by
+  intro r
+  have hk := mul_pos zero_lt_two hK
+  have hr : 0 < r := div_pos (add_pos_of_pos_of_nonneg hb (Real.sqrt_nonneg _)) hk
+  have he : 2 * K * r - b = Real.sqrt (b ^ 2 + 4 * K * A) := by
+    rw [show 2 * K * r = _ from mul_div_cancel₀ _ hk.ne', add_sub_cancel_left]
+  have hd : 0 ≤ b ^ 2 + 4 * K * A :=
+    add_nonneg (sq_nonneg _) (mul_nonneg (mul_nonneg (by norm_num only) hK.le) hA.le)
+  have hs : (2 * K * r - b) ^ 2 = b ^ 2 + 4 * K * A := by rw [he, Real.sq_sqrt hd]
+  refine ⟨hr, sub_eq_zero.mpr ((eq_div_iff hr.ne').mpr ?_)⟩
+  apply mul_left_cancel₀ (mul_ne_zero (by norm_num only : (4 : ℝ) ≠ 0) hK.ne')
+  linear_combination hs
+
+/-- On positive radii the linear gain increases strictly and the reciprocal
+cost decreases. This compares either Gamma gap with its value at the root. -/
+theorem gamma_scalar_lt {K A r t : ℝ} (hK : 0 < K) (hA : 0 ≤ A) (hr : 0 < r) (hrt : r < t)
+    (b c : ℝ) : K * r - b - c - A / r < K * t - b - c - A / t := by
+  linarith only [mul_lt_mul_of_pos_left hrt hK, div_le_div_of_nonneg_left hA hr hrt.le]
+
+/-- At two nonzero affine radii, split the change of a Gamma gap into the
+linear and reciprocal contributions. Combine the two fractions to expose
+the common increment used by both affine envelope estimates. -/
+theorem gamma_affine_step {L L₀ a t : ℝ} (hr : a * L + t ≠ 0) (hs : a * L₀ + t ≠ 0)
+    (K b c d C : ℝ) :
+    K * (a * L + t) - b * L - c - (d * L + C) / (a * L + t) -
+        (K * (a * L₀ + t) - b * L₀ - c - (d * L₀ + C) / (a * L₀ + t)) =
+      (K * a - b) * (L - L₀) + (a * C - d * t) * (L - L₀) / ((a * L + t) * (a * L₀ + t)) := by
+  rw [sub_sub_sub_comm, div_sub_div _ _ hr hs]
+  simp only [div_eq_mul_inv]
+  ring
+
 /-- For L>=100, the sharper root is positive.
 Its numerator has positive linear part and positive discriminant.
 The denominator is positive. -/
 theorem gammaSharpRoot_pos {L : ℝ} (hL : 100 ≤ L) : 0 < gammaSharpRoot L := by
-  have hD : (0 : ℝ) ≤ 38128717 / 11856000 := by norm_num only
-  have hL0 : 0 < L := by linarith only [hL]
-  have hB : 0 < (11783423 / 25000000 : ℝ) * L + (38128717 / 11856000) := by
-    have hmul := mul_pos (by norm_num only : (0 : ℝ) < 11783423 / 25000000) hL0
-    linarith only [hmul, hD]
-  have hA : 0 < (7 / 6 : ℝ) * L + 20475759 / 494000 := by
-    apply add_pos
-    · exact mul_pos (by norm_num only) hL0
-    · norm_num only
+  have hB : 0 < (11783423 / 25000000 : ℝ) * L + 38128717 / 11856000 := by linarith only [hL]
+  have hA : 0 < (7 / 6 : ℝ) * L + 20475759 / 494000 := by linarith only [hL]
   have hK : 0 < (86733 / 98800 : ℝ) := by norm_num only
-  have hdisc :
-    0 <
-      ((11783423 / 25000000 : ℝ) * L + (38128717 / 11856000)) ^ 2 +
-        4 * (86733 / 98800 : ℝ) * ((7 / 6 : ℝ) * L + 20475759 / 494000) := by
-    apply add_pos
-    · exact sq_pos_of_pos hB
-    · exact mul_pos (mul_pos (by norm_num only) hK) hA
-  dsimp only [gammaSharpRoot]
-  apply div_pos
-  · exact add_pos hB (Real.sqrt_pos.mpr hdisc)
-  · exact mul_pos (by norm_num only) hK
+  exact (gamma_scalar_root hK hB hA).1
 
 /-- For L>=100, the sharper root makes the scalar gap vanish.
 Square the discriminant identity, obtain the quadratic equation, and divide by the positive root. -/
 theorem gammaSharpGap_root_eq_zero {L : ℝ} (hL : 100 ≤ L) :
     gammaSharpGap L (gammaSharpRoot L) = 0 := by
-  have hD : (0 : ℝ) ≤ 38128717 / 11856000 := by norm_num only
-  let b : ℝ := (11783423 / 25000000 : ℝ) * L + (38128717 / 11856000)
-  let A : ℝ := (7 / 6 : ℝ) * L + 20475759 / 494000
-  let K : ℝ := 86733 / 98800
-  let disc : ℝ := b ^ 2 + 4 * K * A
-  let r : ℝ := (b + Real.sqrt disc) / (2 * K)
-  have hB : 0 < b := by
-    dsimp only [b]
-    have hL0 : 0 < L := by linarith only [hL]
-    have hmul := mul_pos (by norm_num only : (0 : ℝ) < 11783423 / 25000000) hL0
-    linarith only [hmul, hD]
-  have hA : 0 < A := by
-    dsimp only [A]
-    linarith only [hL]
-  have hK : 0 < K := by norm_num only [K]
-  have hdisc : 0 < disc := by
-    dsimp only [disc]
-    exact add_pos (sq_pos_of_pos hB) (mul_pos (mul_pos (by norm_num only) hK) hA)
-  have hs : (Real.sqrt disc) ^ 2 = disc := Real.sq_sqrt hdisc.le
-  have hr : 0 < r := by
-    dsimp only [r]
-    exact div_pos (add_pos hB (Real.sqrt_pos.mpr hdisc)) (mul_pos (by norm_num only) hK)
-  have hrEq : gammaSharpRoot L = r := by dsimp only [gammaSharpRoot, r, disc, b, A, K]
-  have hquad : K * r ^ 2 - b * r - A = 0 := by
-    dsimp only [r]
-    have hK0 : K ≠ 0 := ne_of_gt hK
-    field_simp [hK0]
-    dsimp only [disc] at hs
-    nlinarith only [hs]
-  have hmul : gammaSharpGap L r * r = 0 := by
-    rw [gammaSharpGap]
-    dsimp only [A, b, K] at hquad ⊢
-    field_simp [hr.ne']
-    nlinarith only [hquad]
-  rw [hrEq]
-  exact (mul_eq_zero.mp hmul).resolve_right hr.ne'
+  have hB : 0 < (11783423 / 25000000 : ℝ) * L + 38128717 / 11856000 := by linarith only [hL]
+  have hA : 0 < (7 / 6 : ℝ) * L + 20475759 / 494000 := by linarith only [hL]
+  have hK : 0 < (86733 / 98800 : ℝ) := by norm_num only
+  rw [gammaSharpGap, ← sub_add_eq_sub_sub _ _ (38128717 / 11856000 : ℝ)]
+  exact (gamma_scalar_root hK hB hA).2
 
 /-- For L>=100, any radius at least the sharper root has nonnegative gap.
-Factor the gap difference into nonnegative radius distance and positive slope. -/
+Compare with the zero at the root using strict increase on positive radii. -/
 theorem gammaSharpGap_nonneg_of_root_le {L r : ℝ} (hL : 100 ≤ L) (hr : gammaSharpRoot L ≤ r) :
     0 ≤ gammaSharpGap L r := by
-  let rho := gammaSharpRoot L
-  have hrho : 0 < rho := gammaSharpRoot_pos hL
-  have hr' : 0 < r := lt_of_lt_of_le hrho hr
-  have hL0 : 0 < L := by linarith only [hL]
-  have hA : 0 < (7 / 6 : ℝ) * L + 20475759 / 494000 := by
-    apply add_pos
-    · exact mul_pos (by norm_num only) hL0
-    · norm_num only
-  have hK : 0 < (86733 / 98800 : ℝ) := by norm_num only
-  have hid :
-    gammaSharpGap L r - gammaSharpGap L rho =
-      ((86733 / 98800 : ℝ) + ((7 / 6 : ℝ) * L + 20475759 / 494000) / (r * rho)) * (r - rho) := by
-    simp only [gammaSharpGap]
-    field_simp [hr'.ne', hrho.ne']
-    ring_nf
-  have hdiff :
-    0 ≤ ((86733 / 98800 : ℝ) + ((7 / 6 : ℝ) * L + 20475759 / 494000) / (r * rho)) * (r - rho) := by
-    apply mul_nonneg
-    · exact add_nonneg hK.le (div_nonneg hA.le (mul_nonneg hr'.le hrho.le))
-    · exact sub_nonneg.mpr hr
-  have hroot : gammaSharpGap L rho = 0 := by
-    dsimp only [rho]
-    exact gammaSharpGap_root_eq_zero hL
-  rw [hroot] at hid
-  linarith only [hid, hdiff]
+  have hA : 0 ≤ (7 / 6 : ℝ) * L + 20475759 / 494000 := by linarith only [hL]
+  rcases hr.eq_or_lt with he | hlt
+  · rw [← he, gammaSharpGap_root_eq_zero hL]
+  rw [← gammaSharpGap_root_eq_zero hL]
+  exact
+    (gamma_scalar_lt (by norm_num only : (0 : ℝ) < 86733 / 98800) hA (gammaSharpRoot_pos hL) hlt
+        (b := (11783423 / 25000000 : ℝ) * L) (c := 38128717 / 11856000)).le
 
 /-- For L>=100 and positive test radius, a nonnegative gap bounds the sharper root above.
 A radius below the root would give a strictly positive root-to-test gap difference. -/
 theorem gammaSharpRoot_le_of_gap_nonneg {L r : ℝ} (hL : 100 ≤ L) (hr : 0 < r)
     (hgap : 0 ≤ gammaSharpGap L r) : gammaSharpRoot L ≤ r := by
-  by_contra hnot
-  have hlt : r < gammaSharpRoot L := lt_of_not_ge hnot
-  let rho := gammaSharpRoot L
-  have hrho : 0 < rho := gammaSharpRoot_pos hL
-  have hL0 : 0 < L := by linarith only [hL]
-  have hA : 0 < (7 / 6 : ℝ) * L + 20475759 / 494000 := by
-    apply add_pos
-    · exact mul_pos (by norm_num only) hL0
-    · norm_num only
-  have hK : 0 < (86733 / 98800 : ℝ) := by norm_num only
-  have hid :
-    gammaSharpGap L rho - gammaSharpGap L r =
-      ((86733 / 98800 : ℝ) + ((7 / 6 : ℝ) * L + 20475759 / 494000) / (r * rho)) * (rho - r) := by
-    simp only [gammaSharpGap]
-    field_simp [hr.ne', hrho.ne']
-    ring_nf
-  have hdiff :
-    0 < ((86733 / 98800 : ℝ) + ((7 / 6 : ℝ) * L + 20475759 / 494000) / (r * rho)) * (rho - r) := by
-    apply mul_pos
-    · exact add_pos hK (div_pos hA (mul_pos hr hrho))
-    · exact sub_pos.mpr hlt
-  have hroot : gammaSharpGap L rho = 0 := by
-    dsimp only [rho]
-    exact gammaSharpGap_root_eq_zero hL
-  rw [hroot] at hid
-  linarith only [hid, hdiff, hgap]
+  have hA : 0 ≤ (7 / 6 : ℝ) * L + 20475759 / 494000 := by linarith only [hL]
+  apply le_of_not_gt
+  intro hlt
+  have h : gammaSharpGap L r < gammaSharpGap L (gammaSharpRoot L) :=
+    gamma_scalar_lt (by norm_num only) hA hr hlt _ _
+  rw [gammaSharpGap_root_eq_zero hL] at h
+  exact h.not_ge hgap
 
 /-- For L>=100, the sharper root is strictly greater than 60.
 Its gap at 60 is negative throughout the half-line, contradicting root<=60.
@@ -294,7 +246,7 @@ theorem exists_prime_gammaSharp {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pr
     calc
       _ ≤ 43 * (1 / ((5 / 3) * r)) := mul_le_mul_of_nonneg_left htail0 (by norm_num only)
       _ = _ := by
-        field_simp [hr0.ne']
+        rw [← div_div, ← mul_div_assoc]
         norm_num only
   have hpref := LLS.gamma_prefix1000_sharp hGRH.riemann (le_refl (1000 : ℝ))
   have hg : 0 ≤ gammaSharpGap (Real.log n) r := by rw [gammaSharpGap_root_eq_zero hL]

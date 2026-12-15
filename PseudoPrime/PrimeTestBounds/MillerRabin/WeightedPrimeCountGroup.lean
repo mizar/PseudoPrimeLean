@@ -45,16 +45,16 @@ theorem weightedPrimeCount_group_lower (p A m k : ℕ) (ps : List ℕ) (hp : 0 <
       change
         Nat.choose (m + 1 + (k + 1)) (k + 1) * weightedPrimeCount id ps A ≤
           weightedPrimeCount id (p :: (List.replicate m p ++ ps)) (A + (k + 1) * p)
-      have hf : p ≤ A + (k + 1) * p := by nlinarith only [hp]
+      have hf : p ≤ A + (k + 1) * p :=
+        (Nat.le_mul_of_pos_left p (Nat.succ_pos k)).trans (Nat.le_add_left _ _)
       have heq : A + (k + 1) * p - p = A + k * p := by
         rw [Nat.add_mul, Nat.one_mul, ← Nat.add_assoc, Nat.add_sub_cancel]
       have hchoose :
         Nat.choose (m + 1 + (k + 1)) (k + 1) =
           Nat.choose (m + (k + 1)) (k + 1) + Nat.choose ((m + 1) + k) k := by
-        rw [show m + 1 + (k + 1) = (m + (k + 1)) + 1 by omega, Nat.choose_succ_succ, Nat.add_comm]
-        congr 1
-        congr 1
-        omega
+        rw [Nat.add_right_comm m 1 (k + 1), Nat.choose_succ_succ, Nat.add_comm,
+          Nat.add_right_comm m 1 k]
+        rfl
       conv_rhs => rw [weightedPrimeCount.eq_def]
       dsimp only [id_eq]
       rw [dite_eq_left hp, dite_eq_left hf, heq, hchoose, Nat.add_mul]

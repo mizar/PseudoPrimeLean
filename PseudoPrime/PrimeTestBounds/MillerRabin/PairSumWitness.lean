@@ -28,13 +28,16 @@ private theorem pair_mod_four_of_valuation {p q : ℕ} (hp : p.Prime) (hq : q.Pr
     change 2 ^ 2 ∣ p - 1 ↔ 2 ^ 2 ∣ q - 1
     rw [multiplicity_dvd_iff_le hpn, multiplicity_dvd_iff_le hqn, ← Nat.padicValNat_def, ←
       Nat.padicValNat_def, hv]
+  have heq : p % 4 = 1 ↔ q % 4 = 1 := by
+    rw [← Nat.modEq_iff_dvd' hp.one_lt.le, ← Nat.modEq_iff_dvd' hq.one_lt.le] at he
+    exact (eq_comm.trans he).trans eq_comm
+  have hcases := Nat.odd_mod_four_iff.mp (Nat.odd_iff.mp hoq)
   have hmod : p % 4 = q % 4 := by
-    rw [Nat.odd_iff] at hop hoq
-    rw [Nat.dvd_iff_mod_eq_zero, Nat.dvd_iff_mod_eq_zero] at he
-    omega
+    by_cases h : q % 4 = 1
+    · exact (heq.mpr h).trans h.symm
+    have hp3 := (Nat.odd_mod_four_iff.mp (Nat.odd_iff.mp hop)).resolve_left (mt heq.mp h)
+    exact hp3.trans (hcases.resolve_left h).symm
   rw [Nat.mul_mod, hmod]
-  rw [Nat.odd_iff] at hoq
-  have hcases : q % 4 = 1 ∨ q % 4 = 3 := by omega
   rcases hcases with h | h <;> rw [h]
 
 /-- If a prime `ℓ ≡ 3 mod 4` divides `p + q` and does not divide `p`, then
@@ -56,7 +59,7 @@ private theorem jacobi_pair_sum_eq_neg_one {p q ℓ : ℕ} (hℓ : ℓ.Prime) (h
   change quadraticChar (ZMod ℓ) (((p * q : ℕ) : ℤ) : ZMod ℓ) = -1
   rw [hcast]
   change legendreSym ℓ (-((p : ℤ) ^ 2)) = -1
-  rw [legendreSym.at_neg (by omega),
+  rw [legendreSym.at_neg (ho.ne_two_of_dvd_nat dvd_rfl),
     legendreSym.sq_one' ℓ (by simpa only [Int.cast_natCast] using hpz), mul_one,
     ZMod.χ₄_nat_three_mod_four hm]
 
@@ -75,12 +78,8 @@ theorem pair_sum_prime_rejects {n p q ℓ : ℕ} (hn : 1 < n) (ho : Odd n) (hp :
   let : NeZero q := ⟨hq.ne_zero⟩
   let : Fact p.Prime := ⟨hp⟩
   let : Fact q.Prime := ⟨hq⟩
-  let : Fact (2 < p) :=
-    ⟨by
-      have h := hp.two_le; rw [Nat.odd_iff] at hop; omega⟩
-  let : Fact (2 < q) :=
-    ⟨by
-      have h := hq.two_le; rw [Nat.odd_iff] at hoq; omega⟩
+  let : Fact (2 < p) := ⟨hp.two_le.lt_of_ne (hop.ne_two_of_dvd_nat dvd_rfl).symm⟩
+  let : Fact (2 < q) := ⟨hq.two_le.lt_of_ne (hoq.ne_two_of_dvd_nat dvd_rfl).symm⟩
   have hcop : Nat.Coprime p q :=
     hp.coprime_iff_not_dvd.mpr (fun h ↦ hpq ((Nat.prime_dvd_prime_iff_eq hp hq).mp h))
   have hone :=

@@ -37,13 +37,13 @@ theorem highCoeff_semiprime_scalar {L u k : ℝ} (hL : 0 < L) (hu : 0 < u) (hu48
     nlinarith only [hd, hm, hL]
   have he' := (div_lt_div_iff_of_pos_right hu).2 he
   have heq : ((u ^ 2 + (29 / 25 : ℝ) * u) / 2) / u = u / 2 + 29 / 50 := by
-    field_simp
+    rw [div_right_comm, sq, ← add_mul, mul_div_cancel_right₀ _ hu.ne']
     ring
   rw [heq] at he'
   have hx :
     ((29 / 50 : ℝ) * ((66143 / 100000 : ℝ) * L) - (1571 / 200000 : ℝ) * L * u) / u =
       (29 / 50 : ℝ) * ((66143 / 100000 : ℝ) * L / u) - (1571 / 200000 : ℝ) * L := by
-    field_simp
+    rw [sub_div, mul_div_cancel_right₀ _ hu.ne', mul_div_assoc]
   rw [hx] at he'
   nlinarith only [hmul, hc, he']
 

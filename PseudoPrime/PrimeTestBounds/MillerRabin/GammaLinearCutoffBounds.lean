@@ -80,7 +80,7 @@ theorem gammaIndex100Radius_prefix50000 {L : ℝ} (hL : 330 ≤ L) :
   have hscaled := mul_le_mul_of_nonneg_right hsum ha2.le
   have hscale : (2 * A) / (2 * a) ≤ (A + Real.sqrt (A ^ 2 + 4 * a * S)) / (2 * a) :=
     (div_le_div_iff₀ ha2 ha2).2 (by nlinarith only [hscaled])
-  have heq : A / a = (2 * A) / (2 * a) := by field_simp [ha.ne']
+  have heq : A / a = (2 * A) / (2 * a) := (mul_div_mul_left _ _ two_ne_zero).symm
   have hradius : A / a ≤ gammaIndex100Radius L := by
     unfold gammaIndex100Radius
     rw [heq]
@@ -154,7 +154,7 @@ theorem exists_primeWitness_le_gammaIndex100_of_subgroup {n : ℕ} [NeZero n] (h
   have hconstant : 541 / 50 - 2 * (28493 / 5000 : ℝ) + 1 = 1057 / 2500 := by norm_num only
   have hrecip :
     ((7 / 6 : ℝ) * Real.log n + 47) / r + 14 / r = ((7 / 6 : ℝ) * Real.log n + 61) / r := by
-    field_simp [hr.ne']
+    rw [← add_div]
     ring
   have hendpoint :
     (11783423 / 25000000 : ℝ) * Real.log n + 541 / 50 - 2 * (28493 / 5000 : ℝ) +
@@ -347,12 +347,11 @@ theorem gamma_cutoff_1000_margin (L : ℝ) (hL : 100 ≤ L) :
             2 * (203 / 50) -
           ((7 / 6 : ℝ) * 100 + 70) / r0) +
         (742 / 25 : ℝ) * (L - 100) / (r * r0) := by
+    apply mul_right_cancel₀ hrpos.ne'
+    rw [mul_comm r r0, ← div_div, sub_mul, div_mul_cancel₀ _ hrpos.ne']
+    conv_rhs => rw [add_mul, div_mul_cancel₀ _ hrpos.ne']
     dsimp only [r, r0]
-    have hr' : (287 / 500 : ℝ) * L + 9 ≠ 0 := by
-      have hpos : 0 < (287 / 500 : ℝ) * L + 9 := by nlinarith only [hL]
-      exact ne_of_gt hpos
-    field_simp [hr']
-    ring_nf
+    ring
   have hbase :
     (133 / 160 - 231 / 24700 : ℝ) * r0 - (11783423 / 25000000 : ℝ) * 100 - 7417297 / 3952000 -
             541 / 50 +
@@ -371,7 +370,8 @@ theorem gamma_cutoff_1000_margin (L : ℝ) (hL : 100 ≤ L) :
   have hlinear :
     0 ≤ ((133 / 160 - 231 / 24700 : ℝ) * (287 / 500 : ℝ) - 11783423 / 25000000) * (L - 100) :=
     mul_nonneg hslope.le hdelta
-  have hreciprocal : 0 ≤ (742 / 25 : ℝ) * (L - 100) / (r * r0) := by positivity
+  have hreciprocal : 0 ≤ (742 / 25 : ℝ) * (L - 100) / (r * r0) :=
+    div_nonneg (mul_nonneg (by norm_num only) hdelta) (mul_pos hrpos hr0pos).le
   linarith only [hlinear, hreciprocal]
 
 /-- For `L ≥ 258`, the index-four signed-prefix budget with radius
@@ -448,6 +448,12 @@ theorem gamma_cutoff_index_four_margin {L : ℝ} (hL : 258 ≤ L) :
         (164 / 3) * r⁻¹
   exact htarget
 
+/-- The common tail factor for a radius with square x is 39 divided by that radius.
+Separate the two denominators before evaluating the numerical factor. -/
+private theorem gamma_tail_ratio (r : ℝ) : 43 * (1 / ((43 / 39 : ℝ) * r)) = 39 / r := by
+  rw [← mul_div_assoc, mul_one, div_mul_eq_div_div]
+  norm_num only
+
 /-- Under GRH, every odd composite above logarithmic scale 240 has a prime
 strong-Miller--Rabin rejecting base at most the displayed quadratic expression.
 The proof combines the signed MR budget, the 50000-term Euler prefix, and the
@@ -465,13 +471,8 @@ theorem exists_prime_gammaLinear_log240_GRH {n : ℕ} (hnOdd : Odd n) (hnComposi
   let d : ℝ := 9 / 2
   let r : ℝ := a * L + d
   let x : ℝ := r ^ 2
-  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hnOdd.pos
-  have hn : 1 < n := by
-    by_contra h
-    have hnle : n ≤ 1 := by omega
-    have hnR : (n : ℝ) ≤ 1 := by exact_mod_cast hnle
-    have hlog := Real.log_le_sub_one_of_pos hn0
-    linarith only [hlog, hL, hnR]
+  have hq := gamma_prefix_modulus_ge ((by norm_num only : (11 : ℝ) ≤ 240).trans hL)
+  have hn : 1 < n := (by decide : 1 < 20000).trans_le hq
   have hL' : 240 ≤ L := hL
   have hr : 142 ≤ r := by
     dsimp only [r, a, d, L]
@@ -483,12 +484,6 @@ theorem exists_prime_gammaLinear_log240_GRH {n : ℕ} (hnOdd : Odd n) (hnComposi
   have hsqrt : Real.sqrt x = r := by
     dsimp only [x]
     rw [Real.sqrt_sq hr0.le]
-  have hq : 20000 ≤ n := by
-    by_contra hq
-    have hnR : (n : ℝ) ≤ 46000 := by exact_mod_cast (show n ≤ 46000 by omega)
-    have hl := Real.log_le_log hn0 hnR
-    dsimp only [L] at hL'
-    linarith only [hl, LLS.log_46000_lt_eleven, hL']
   have hrCutoff : (711 / 5 : ℝ) ≤ r := by
     dsimp only [r, a, d, L]
     nlinarith only [hL']
@@ -507,9 +502,7 @@ theorem exists_prime_gammaLinear_log240_GRH {n : ℕ} (hnOdd : Odd n) (hnComposi
         43 * x ^ (-9 / 16 : ℝ) := by
     dsimp only [gammaSignedPrefixMRBudget, L]
     linarith only [hu, hprefix]
-  have hh : 0 < x / 20 := by
-    dsimp only [x]
-    positivity
+  have hh : 0 < x / 20 := div_pos (pow_pos hr0 2) (by norm_num only)
   have hhx : x / 20 ≤ x := by
     dsimp only [x]
     nlinarith only [hr]
@@ -524,11 +517,7 @@ theorem exists_prime_gammaLinear_log240_GRH {n : ℕ} (hnOdd : Odd n) (hnComposi
   have htail39 : 43 * x ^ (-9 / 16 : ℝ) ≤ 39 / r := by
     have hs := mul_le_mul_of_nonneg_left hpow (by norm_num only : (0 : ℝ) ≤ 43)
     rw [hsqrt] at hs
-    have heq : 43 * (1 / ((43 / 39 : ℝ) * r)) = 39 / r := by
-      field_simp (disch := exact hr0.ne')
-      norm_num only
-    rw [heq] at hs
-    exact hs
+    exact hs.trans_eq (gamma_tail_ratio r)
   have htail : 43 * x ^ (-9 / 16 : ℝ) ≤ 43 / r := by
     have hscale : (39 : ℝ) / r ≤ 43 / r := div_le_div_of_nonneg_right (by norm_num only) hr0.le
     exact htail39.trans hscale
@@ -603,11 +592,7 @@ theorem exists_prime_gammaLinear_log240_GRH {n : ℕ} (hnOdd : Odd n) (hnComposi
   have hcap := LLS.clippedShiftError_twentieth_width_cap hr0
   have hcapDiv := div_le_div_of_nonneg_right hcap hr0.le
   rw [add_div] at hcapDiv
-  have hcapEq :
-    ((231 / 24700 : ℝ) * r ^ 2 + (7417297 / 3952000 : ℝ) * r + 27) / r =
-      (231 / 24700 : ℝ) * r + 7417297 / 3952000 + 27 / r := by
-    field_simp (disch := exact hr0.ne')
-  rw [hcapEq] at hcapDiv
+  rw [gamma_cap_div hr0] at hcapDiv
   have herr :
     (LLS.clippedShiftPrincipalErrorNumerator x (x / 20) +
           Real.log (2 * Real.pi) * Real.exp (-(1 / x))) /
@@ -668,13 +653,8 @@ theorem exists_prime_gammaLinear_log210_GRH {n : ℕ} (hnOdd : Odd n) (hnComposi
   let d : ℝ := 9
   let r : ℝ := a * L + d
   let x : ℝ := r ^ 2
-  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hnOdd.pos
-  have hn : 1 < n := by
-    by_contra h
-    have hnle : n ≤ 1 := by omega
-    have hnR : (n : ℝ) ≤ 1 := by exact_mod_cast hnle
-    have hlog := Real.log_le_sub_one_of_pos hn0
-    linarith only [hlog, hL, hnR]
+  have hq := gamma_prefix_modulus_ge ((by norm_num only : (11 : ℝ) ≤ 210).trans hL)
+  have hn : 1 < n := (by decide : 1 < 20000).trans_le hq
   have hL' : 210 ≤ L := hL
   have hr : 125 ≤ r := by
     dsimp only [r, a, d, L]
@@ -686,12 +666,6 @@ theorem exists_prime_gammaLinear_log210_GRH {n : ℕ} (hnOdd : Odd n) (hnComposi
   have hsqrt : Real.sqrt x = r := by
     dsimp only [x]
     rw [Real.sqrt_sq hr0.le]
-  have hq : 20000 ≤ n := by
-    by_contra hq
-    have hnR : (n : ℝ) ≤ 46000 := by exact_mod_cast (show n ≤ 46000 by omega)
-    have hl := Real.log_le_log hn0 hnR
-    dsimp only [L] at hL'
-    linarith only [hl, LLS.log_46000_lt_eleven, hL']
   have hbX : (1000 : ℝ) ≤ (99 / 40 : ℝ) * x := by
     dsimp only [x]
     nlinarith only [hr, sq_nonneg (r - 125)]
@@ -707,9 +681,7 @@ theorem exists_prime_gammaLinear_log210_GRH {n : ℕ} (hnOdd : Odd n) (hnComposi
         43 * x ^ (-9 / 16 : ℝ) := by
     dsimp only [gammaSignedPrefixMRBudget, L]
     linarith only [hu, hprefix]
-  have hh : 0 < x / 20 := by
-    dsimp only [x]
-    positivity
+  have hh : 0 < x / 20 := div_pos (pow_pos hr0 2) (by norm_num only)
   have hhx : x / 20 ≤ x := by
     dsimp only [x]
     nlinarith only [hr]
@@ -724,11 +696,7 @@ theorem exists_prime_gammaLinear_log210_GRH {n : ℕ} (hnOdd : Odd n) (hnComposi
   have htail39 : 43 * x ^ (-9 / 16 : ℝ) ≤ 39 / r := by
     have hs := mul_le_mul_of_nonneg_left hpow (by norm_num only : (0 : ℝ) ≤ 43)
     rw [hsqrt] at hs
-    have heq : 43 * (1 / ((43 / 39 : ℝ) * r)) = 39 / r := by
-      field_simp (disch := exact hr0.ne')
-      norm_num only
-    rw [heq] at hs
-    exact hs
+    exact hs.trans_eq (gamma_tail_ratio r)
   have htail : 43 * x ^ (-9 / 16 : ℝ) ≤ 43 / r := by
     have hscale : (39 : ℝ) / r ≤ 43 / r := div_le_div_of_nonneg_right (by norm_num only) hr0.le
     exact htail39.trans hscale
@@ -741,18 +709,14 @@ theorem exists_prime_gammaLinear_log210_GRH {n : ℕ} (hnOdd : Odd n) (hnComposi
         (7 / 6 : ℝ) * (L / r) -
         70 / r := by
     have heq : ((7 / 6 : ℝ) * L + 70) / r = (7 / 6 : ℝ) * (L / r) + 70 / r := by
-      field_simp (disch := exact hr0.ne')
+      rw [add_div, mul_div_assoc]
     rw [heq] at hmargin0
     dsimp only [r, a, d] at hmargin0 ⊢
     linarith only [hmargin0]
   have hcap := LLS.clippedShiftError_twentieth_width_cap hr0
   have hcapDiv := div_le_div_of_nonneg_right hcap hr0.le
   rw [add_div] at hcapDiv
-  have hcapEq :
-    ((231 / 24700 : ℝ) * r ^ 2 + (7417297 / 3952000 : ℝ) * r + 27) / r =
-      (231 / 24700 : ℝ) * r + 7417297 / 3952000 + 27 / r := by
-    field_simp (disch := exact hr0.ne')
-  rw [hcapEq] at hcapDiv
+  rw [gamma_cap_div hr0] at hcapDiv
   have herr :
     (LLS.clippedShiftPrincipalErrorNumerator x (x / 20) +
           Real.log (2 * Real.pi) * Real.exp (-(1 / x))) /
@@ -832,24 +796,10 @@ theorem exists_prime_witness_le_gamma_index_four_log_258 {n : ℕ} (hnOdd : Odd 
   let d : ℝ := 24 / 5
   let r : ℝ := a * L + d
   let x : ℝ := r ^ 2
-  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hnOdd.pos
-  have hn : 1 < n := by
-    by_contra h
-    have hnle : n ≤ 1 := by omega
-    have hnR : (n : ℝ) ≤ 1 := by exact_mod_cast hnle
-    have hlog := Real.log_le_sub_one_of_pos hn0
-    linarith only [hlog, hL, hnR]
+  have hq := gamma_prefix_modulus_ge ((by norm_num only : (11 : ℝ) ≤ 258).trans hL)
+  have hn : 1 < n := (by decide : 1 < 20000).trans_le hq
   have hL' : 258 ≤ L := hL
-  have hq : 20000 ≤ n := by
-    by_contra hq
-    have hnR : (n : ℝ) ≤ 46000 := by exact_mod_cast (show n ≤ 46000 by omega)
-    have hl := Real.log_le_log hn0 hnR
-    dsimp only [L] at hL'
-    linarith only [hl, LLS.log_46000_lt_eleven, hL']
-  have hn9 : n ≠ 9 := by
-    intro h
-    subst n
-    norm_num only at hq
+  have hn9 : n ≠ 9 := ((by decide : 9 < 20000).trans_le hq).ne'
   have hr : (14283 / 100 : ℝ) ≤ r := by
     dsimp only [r, a, d, L]
     nlinarith only [hL]
@@ -904,11 +854,7 @@ theorem exists_prime_witness_le_gamma_index_four_log_258 {n : ℕ} (hnOdd : Odd 
   have hcap := LLS.clippedShiftError_twentieth_width_cap hrpos
   have hcapDiv := div_le_div_of_nonneg_right hcap hrpos.le
   rw [add_div] at hcapDiv
-  have hcapEq :
-    ((231 / 24700 : ℝ) * r ^ 2 + (7417297 / 3952000 : ℝ) * r + 27) / r =
-      (231 / 24700 : ℝ) * r + 7417297 / 3952000 + 27 / r := by
-    field_simp (disch := exact hrpos.ne')
-  rw [hcapEq] at hcapDiv
+  rw [gamma_cap_div hrpos] at hcapDiv
   have herr :
     (LLS.clippedShiftPrincipalErrorNumerator x (x / 20) +
           Real.log (2 * Real.pi) * Real.exp (-(1 / x))) /
@@ -923,9 +869,7 @@ theorem exists_prime_witness_le_gamma_index_four_log_258 {n : ℕ} (hnOdd : Odd 
     (133 / 160 - 231 / 24700 : ℝ) * r - 7417297 / 3952000 - 23 / r ≤
       LLS.clippedShiftPrincipalLower x (x / 20) := by
     linarith only [hmassPrincipal, herr]
-  have hh : 0 < x / 20 := by
-    dsimp only [x]
-    positivity
+  have hh : 0 < x / 20 := div_pos (pow_pos hrpos 2) (by norm_num only)
   have hhx : x / 20 ≤ x := by
     dsimp only [x]
     nlinarith only [hr]
@@ -948,11 +892,7 @@ theorem exists_prime_witness_le_gamma_index_four_log_258 {n : ℕ} (hnOdd : Odd 
   have htail39 : 43 * x ^ (-9 / 16 : ℝ) ≤ 39 / r := by
     have hs := mul_le_mul_of_nonneg_left hpow (by norm_num only : (0 : ℝ) ≤ 43)
     rw [hsqrt] at hs
-    have heq : 43 * (1 / ((43 / 39 : ℝ) * r)) = 39 / r := by
-      field_simp (disch := exact hrpos.ne')
-      norm_num only
-    rw [heq] at hs
-    exact hs
+    exact hs.trans_eq (gamma_tail_ratio r)
   have htail : 43 * x ^ (-9 / 16 : ℝ) ≤ 43 / r := by
     have hscale : (39 : ℝ) / r ≤ 43 / r := div_le_div_of_nonneg_right (by norm_num only) hrpos.le
     exact htail39.trans hscale
@@ -976,7 +916,7 @@ theorem exists_prime_witness_le_gamma_index_four_log_258 {n : ℕ} (hnOdd : Odd 
         3 := by
     dsimp only [x] at hTLower hactualLower
     rw [hsqrt]
-    have hdiv : 23 / (3 * r) = (23 / r) / 3 := by field_simp (disch := exact hrpos.ne')
+    have hdiv : 23 / (3 * r) = (23 / r) / 3 := by rw [mul_comm (3 : ℝ), div_mul_eq_div_div]
     rw [hdiv]
     nlinarith only [hTLower, hactualLower]
   have hgap :
@@ -986,8 +926,8 @@ theorem exists_prime_witness_le_gamma_index_four_log_258 {n : ℕ} (hnOdd : Odd 
               LLS.PaperStatements.gammaMellinKernel.summand (1 : DirichletCharacter ℂ 1) x k).re) /
         3 := by
     have hsum : 23 / (3 * r) + 4 / r + 43 / r = (164 / 3 : ℝ) / r := by
-      field_simp (disch := exact hrpos.ne')
-      ring
+      rw [div_mul_eq_div_div, ← add_div, ← add_div]
+      norm_num only
     have hpole : ((7 / 6 : ℝ) * L + 4) / r = (7 / 6 : ℝ) * (L / r) + 4 / r := by ring
     linarith only [hbudget, hfour, hmargin', htail, hsum, hpole]
   obtain ⟨p, hp, hpbound, hreject⟩ :=

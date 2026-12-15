@@ -42,132 +42,46 @@ noncomputable def gammaReflectedBound (L : ℝ) : ℝ :=
 /-- For L>=100, the reflected root is positive. Its positive linear
 numerator and nonnegative discriminant have a positive denominator. -/
 theorem gammaReflectedRoot_pos {L : ℝ} (hL : 100 ≤ L) : 0 < gammaReflectedRoot L := by
-  have hD : (0 : ℝ) ≤ 38128717 / 11856000 := by norm_num only
-  have hL0 : 0 < L := by linarith only [hL]
-  have hB : 0 < (11783423 / 25000000 : ℝ) * L + (38128717 / 11856000) := by
-    have hmul := mul_pos (by norm_num only : (0 : ℝ) < 11783423 / 25000000) hL0
-    linarith only [hmul, hD]
-  have hA : 0 < (7 / 6 : ℝ) * L + 58129633 / 2223000 := by
-    apply add_pos
-    · exact mul_pos (by norm_num only) hL0
-    · norm_num only
+  have hB : 0 < (11783423 / 25000000 : ℝ) * L + 38128717 / 11856000 := by linarith only [hL]
+  have hA : 0 < (7 / 6 : ℝ) * L + 58129633 / 2223000 := by linarith only [hL]
   have hK : 0 < (86733 / 98800 : ℝ) := by norm_num only
-  have hdisc :
-    0 <
-      ((11783423 / 25000000 : ℝ) * L + (38128717 / 11856000)) ^ 2 +
-        4 * (86733 / 98800 : ℝ) * ((7 / 6 : ℝ) * L + 58129633 / 2223000) := by
-    apply add_pos
-    · exact sq_pos_of_pos hB
-    · exact mul_pos (mul_pos (by norm_num only) hK) hA
-  dsimp only [gammaReflectedRoot]
-  apply div_pos
-  · exact add_pos hB (Real.sqrt_pos.mpr hdisc)
-  · exact mul_pos (by norm_num only) hK
+  exact (gamma_scalar_root hK hB hA).1
 
 /-- For L>=100, the reflected root makes the scalar gap zero. Square
 the discriminant identity and divide its exact quadratic equation by
 the positive root. No analytic tail bound is used in this step. -/
 theorem gammaReflectedGap_root_eq_zero {L : ℝ} (hL : 100 ≤ L) :
     gammaReflectedGap L (gammaReflectedRoot L) = 0 := by
-  have hD : (0 : ℝ) ≤ 38128717 / 11856000 := by norm_num only
-  let b : ℝ := (11783423 / 25000000 : ℝ) * L + (38128717 / 11856000)
-  let A : ℝ := (7 / 6 : ℝ) * L + 58129633 / 2223000
-  let K : ℝ := 86733 / 98800
-  let disc : ℝ := b ^ 2 + 4 * K * A
-  let r : ℝ := (b + Real.sqrt disc) / (2 * K)
-  have hB : 0 < b := by
-    dsimp only [b]
-    have hL0 : 0 < L := by linarith only [hL]
-    have hmul := mul_pos (by norm_num only : (0 : ℝ) < 11783423 / 25000000) hL0
-    linarith only [hmul, hD]
-  have hA : 0 < A := by
-    dsimp only [A]
-    linarith only [hL]
-  have hK : 0 < K := by norm_num only [K]
-  have hdisc : 0 < disc := by
-    dsimp only [disc]
-    exact add_pos (sq_pos_of_pos hB) (mul_pos (mul_pos (by norm_num only) hK) hA)
-  have hs : (Real.sqrt disc) ^ 2 = disc := Real.sq_sqrt hdisc.le
-  have hr : 0 < r := by
-    dsimp only [r]
-    exact div_pos (add_pos hB (Real.sqrt_pos.mpr hdisc)) (mul_pos (by norm_num only) hK)
-  have hrEq : gammaReflectedRoot L = r := by dsimp only [gammaReflectedRoot, r, disc, b, A, K]
-  have hquad : K * r ^ 2 - b * r - A = 0 := by
-    dsimp only [r]
-    have hK0 : K ≠ 0 := ne_of_gt hK
-    field_simp [hK0]
-    dsimp only [disc] at hs
-    nlinarith only [hs]
-  have hmul : gammaReflectedGap L r * r = 0 := by
-    rw [gammaReflectedGap]
-    dsimp only [A, b, K] at hquad ⊢
-    field_simp [hr.ne']
-    nlinarith only [hquad]
-  rw [hrEq]
-  exact (mul_eq_zero.mp hmul).resolve_right hr.ne'
+  have hB : 0 < (11783423 / 25000000 : ℝ) * L + 38128717 / 11856000 := by linarith only [hL]
+  have hA : 0 < (7 / 6 : ℝ) * L + 58129633 / 2223000 := by linarith only [hL]
+  have hK : 0 < (86733 / 98800 : ℝ) := by norm_num only
+  rw [gammaReflectedGap, ← sub_add_eq_sub_sub _ _ (38128717 / 11856000 : ℝ)]
+  exact (gamma_scalar_root hK hB hA).2
 
 /-- For L>=100, every radius above the reflected root has nonnegative
-gap. Factor the difference from its zero root into a nonnegative
-radius increment and a positive slope. -/
+gap. Compare with the zero at the root using strict increase on positive radii. -/
 theorem gammaReflectedGap_nonneg_of_root_le {L r : ℝ} (hL : 100 ≤ L)
     (hr : gammaReflectedRoot L ≤ r) : 0 ≤ gammaReflectedGap L r := by
-  let rho := gammaReflectedRoot L
-  have hrho : 0 < rho := gammaReflectedRoot_pos hL
-  have hr' : 0 < r := lt_of_lt_of_le hrho hr
-  have hL0 : 0 < L := by linarith only [hL]
-  have hA : 0 < (7 / 6 : ℝ) * L + 58129633 / 2223000 := by
-    apply add_pos
-    · exact mul_pos (by norm_num only) hL0
-    · norm_num only
-  have hK : 0 < (86733 / 98800 : ℝ) := by norm_num only
-  have hid :
-    gammaReflectedGap L r - gammaReflectedGap L rho =
-      ((86733 / 98800 : ℝ) + ((7 / 6 : ℝ) * L + 58129633 / 2223000) / (r * rho)) * (r - rho) := by
-    simp only [gammaReflectedGap]
-    field_simp [hr'.ne', hrho.ne']
-    ring_nf
-  have hdiff :
-    0 ≤ ((86733 / 98800 : ℝ) + ((7 / 6 : ℝ) * L + 58129633 / 2223000) / (r * rho)) * (r - rho) := by
-    apply mul_nonneg
-    · exact add_nonneg hK.le (div_nonneg hA.le (mul_nonneg hr'.le hrho.le))
-    · exact sub_nonneg.mpr hr
-  have hroot : gammaReflectedGap L rho = 0 := by
-    dsimp only [rho]
-    exact gammaReflectedGap_root_eq_zero hL
-  rw [hroot] at hid
-  linarith only [hid, hdiff]
+  have hA : 0 ≤ (7 / 6 : ℝ) * L + 58129633 / 2223000 := by linarith only [hL]
+  rcases hr.eq_or_lt with he | hlt
+  · rw [← he, gammaReflectedGap_root_eq_zero hL]
+  rw [← gammaReflectedGap_root_eq_zero hL]
+  exact
+    (gamma_scalar_lt (by norm_num only : (0 : ℝ) < 86733 / 98800) hA (gammaReflectedRoot_pos hL) hlt
+        (b := (11783423 / 25000000 : ℝ) * L) (c := 38128717 / 11856000)).le
 
 /-- For L>=100 and a positive test radius, a nonnegative reflected
 gap bounds the root above. A smaller test radius would give a strictly
 positive root-to-test gap difference and a contradiction. -/
 theorem gammaReflectedRoot_le_of_gap_nonneg {L r : ℝ} (hL : 100 ≤ L) (hr : 0 < r)
     (hgap : 0 ≤ gammaReflectedGap L r) : gammaReflectedRoot L ≤ r := by
-  by_contra hnot
-  have hlt : r < gammaReflectedRoot L := lt_of_not_ge hnot
-  let rho := gammaReflectedRoot L
-  have hrho : 0 < rho := gammaReflectedRoot_pos hL
-  have hL0 : 0 < L := by linarith only [hL]
-  have hA : 0 < (7 / 6 : ℝ) * L + 58129633 / 2223000 := by
-    apply add_pos
-    · exact mul_pos (by norm_num only) hL0
-    · norm_num only
-  have hK : 0 < (86733 / 98800 : ℝ) := by norm_num only
-  have hid :
-    gammaReflectedGap L rho - gammaReflectedGap L r =
-      ((86733 / 98800 : ℝ) + ((7 / 6 : ℝ) * L + 58129633 / 2223000) / (r * rho)) * (rho - r) := by
-    simp only [gammaReflectedGap]
-    field_simp [hr.ne', hrho.ne']
-    ring_nf
-  have hdiff :
-    0 < ((86733 / 98800 : ℝ) + ((7 / 6 : ℝ) * L + 58129633 / 2223000) / (r * rho)) * (rho - r) := by
-    apply mul_pos
-    · exact add_pos hK (div_pos hA (mul_pos hr hrho))
-    · exact sub_pos.mpr hlt
-  have hroot : gammaReflectedGap L rho = 0 := by
-    dsimp only [rho]
-    exact gammaReflectedGap_root_eq_zero hL
-  rw [hroot] at hid
-  linarith only [hid, hdiff, hgap]
+  have hA : 0 ≤ (7 / 6 : ℝ) * L + 58129633 / 2223000 := by linarith only [hL]
+  apply le_of_not_gt
+  intro hlt
+  have h : gammaReflectedGap L r < gammaReflectedGap L (gammaReflectedRoot L) :=
+    gamma_scalar_lt (by norm_num only) hA hr hlt _ _
+  rw [gammaReflectedGap_root_eq_zero hL] at h
+  exact h.not_ge hgap
 
 /-- For L>=100, the reflected root strictly exceeds sixty. The gap
 at sixty is negative on the whole half-line, so root monotonicity
@@ -215,7 +129,7 @@ theorem exists_prime_gammaReflected {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬
     calc
       _ ≤ (35 / 2) * (1 / ((5 / 3) * r)) := mul_le_mul_of_nonneg_left htail0 (by norm_num only)
       _ = _ := by
-        field_simp [hr0.ne']
+        rw [← div_div, ← mul_div_assoc]
         norm_num only
   have hsq : (3600 : ℝ) ≤ r ^ 2 := by nlinarith only [hr60]
   have hrecip :=

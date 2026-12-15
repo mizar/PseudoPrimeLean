@@ -73,13 +73,14 @@ theorem log_sq_lt_of_odd_prime {n : ℕ} (hnPrime : Nat.Prime n) (hnOdd : Odd n)
       rw [Real.log_exp, hsqrt]
       exact (div_lt_one (Real.exp_pos 1)).2 Real.exp_one_gt_two
     have hratio' : Real.log (n : ℝ) / Real.sqrt (n : ℝ) < 1 := lt_of_le_of_lt hratio hbase
-    have hsqrtpos : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 (by positivity)
+    have hnpos := (Real.exp_pos 2).trans_le hexp
+    have hsqrtpos := Real.sqrt_pos.2 hnpos
     have hloglt : Real.log (n : ℝ) < Real.sqrt (n : ℝ) := by
       rwa [div_lt_iff₀ hsqrtpos, one_mul] at hratio'
     have hlognonneg : 0 ≤ Real.log (n : ℝ) :=
       (Real.log_pos (by exact_mod_cast (Nat.lt_of_lt_of_le (by decide : 1 < 3) hn3))).le
     have hsquare := (sq_lt_sq₀ hlognonneg (Real.sqrt_nonneg (n : ℝ))).mpr hloglt
-    rw [Real.sq_sqrt (by positivity)] at hsquare
+    rw [Real.sq_sqrt (hnpos.le)] at hsquare
     exact hsquare
 
 /-- An odd prime has no prime witness at most `(log n)^2` that fails the canonical strong

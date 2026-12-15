@@ -91,7 +91,11 @@ theorem squareRootWeight_abel_280 {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 28
     exact (one_le_div (pow_pos h0 2)).mpr (pow_le_pow_left₀ h0.le ht.1 2)
   · dsimp only [f, squareRootWeight, refinedWeight, refinedCoord]
     rw [div_self (pow_ne_zero 2 h0.ne'), Real.log_one, mul_zero, sub_zero]
-    positivity
+    exact
+      div_nonneg
+        (div_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
+          (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _)))
+        h0.le
   · exact weight_end h0
 
 /-- On the support window the continued weight is exactly the actual
@@ -235,7 +239,7 @@ private theorem primitive_deriv {u : ℝ} (hu : 0 < u) :
     convert hd using 1
     · rfl
     dsimp only [id_eq, Nat.reduceSub, pow_one]
-    field_simp [hu.ne']
+    rw [sq, ← div_div, pow_one, mul_one, mul_left_comm, div_mul_cancel₀ _ hu.ne']
     ring
   have hp :=
     (((((hz.pow 5).add ((hz.pow 4).const_mul 5)).add ((hz.pow 3).const_mul 20)).add
@@ -248,7 +252,7 @@ private theorem primitive_deriv {u : ℝ} (hu : 0 < u) :
   dsimp only [refinedWeight, Pi.add_apply, Pi.pow_apply, Pi.neg_apply, Nat.reduceSub]
   rw [Real.sqrt_sq hu.le]
   push_cast
-  field_simp [hu.ne']
+  simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
 /-- Evaluate the normalized six-pole moment at both endpoints. The polynomial
@@ -283,7 +287,8 @@ theorem squareMoment_lower :
   rw [squareMoment_exact]
   simp only [momentPrimitive, neg_zero, Real.exp_zero, Real.exp_neg]
   apply (lt_of_mul_lt_mul_right (a := Real.exp (567 / 200)) ?_ (Real.exp_pos _).le)
-  field_simp [ne_of_gt (Real.exp_pos (567 / 200))]
+  rw [sub_mul, div_mul_eq_mul_div ((Real.exp _)⁻¹ * _), mul_assoc (Real.exp _)⁻¹,
+    mul_comm (_ + _) (Real.exp _), inv_mul_cancel_left₀ (Real.exp_pos _).ne']
   linarith only [he]
 
 /-- On the entire first extension interval the square-root sum exceeds 0.021.
@@ -300,8 +305,8 @@ theorem squareRecovery_sum_lower_280 {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤
   dsimp only at h
   rw [squareRootWeight_moment_eq h0, squareRootWeight, div_self (pow_ne_zero 2 h0.ne')] at h
   have hu : Real.sqrt r * (refinedWeight 1 / r) = refinedWeight 1 / Real.sqrt r := by
-    field_simp [h0.ne', hs0.ne']
-    nlinarith only [congrArg (fun z : ℝ ↦ refinedWeight 1 * z) (Real.sq_sqrt h0.le)]
+    rw [← mul_div_assoc, mul_comm (Real.sqrt r), div_eq_div_iff h0.ne' hs0.ne', mul_assoc, ← sq,
+      Real.sq_sqrt h0.le]
   rw [mul_assoc (2 * _), hu] at h
   have hc : (973 / 1000 : ℝ) ≤ 1 - 81 / 100 * (1 / (2 * Real.sqrt r)) := by
     have hi :=

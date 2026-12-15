@@ -74,7 +74,7 @@ theorem gammaPrefix100Radius_properties {L C : ℝ} (hL : 240 ≤ L) (hD : 0 ≤
   have hden : (2 * a : ℝ) ≠ 0 := ne_of_gt (mul_pos (by norm_num only) ha)
   have hnum : 2 * a * gammaPrefix100Radius L C = A + Real.sqrt (A ^ 2 + 4 * a * S) := by
     dsimp only [gammaPrefix100Radius, A, S, a]
-    field_simp [hden]
+    exact mul_div_cancel₀ _ hden
   have hroot : (2 * a * gammaPrefix100Radius L C - A) ^ 2 = A ^ 2 + 4 * a * S := by
     rw [hnum]
     nlinarith only [hs]
@@ -104,7 +104,8 @@ theorem gammaPrefix100Radius_budget_eq {L C : ℝ} (hL : 240 ≤ L) (hD : 0 ≤ 
   have hp := gammaPrefix100Radius_properties hL hD
   have hr := hp.1
   have hq := hp.2
-  field_simp [hr.ne']
+  apply sub_eq_zero.mpr
+  apply (eq_div_iff hr.ne').mpr
   nlinarith only [hq]
 
 /-- The retained-prefix radius grows at least as fast as `L / 2`. The
@@ -162,7 +163,7 @@ theorem gammaIndex100Radius_properties {L : ℝ} (hL : 330 ≤ L) :
   have hfac : (4 * a : ℝ) ≠ 0 := ne_of_gt (mul_pos (by norm_num only) ha)
   have hnum : 2 * a * gammaIndex100Radius L = A + Real.sqrt (A ^ 2 + 4 * a * S) := by
     dsimp only [gammaIndex100Radius, A, S, a]
-    field_simp [hden]
+    exact mul_div_cancel₀ _ hden
   have hroot : (2 * a * gammaIndex100Radius L - A) ^ 2 = A ^ 2 + 4 * a * S := by
     rw [hnum]
     nlinarith only [hs]
@@ -190,7 +191,8 @@ theorem gammaIndex100Radius_budget_eq {L : ℝ} (hL : 330 ≤ L) :
   have hp := gammaIndex100Radius_properties hL
   have hr := hp.1
   have hq := hp.2
-  field_simp [hr.ne']
+  apply sub_eq_zero.mpr
+  apply (eq_div_iff hr.ne').mpr
   nlinarith only [hq]
 
 /-- For `L ≥ 330`, the index-100 radius lies between `517L/1000` and
@@ -307,7 +309,7 @@ theorem gammaIndex100GaussianTripleRadius29_properties {L : ℝ} (hL : 200 ≤ L
   have hden : 2 * d ≠ 0 := ne_of_gt (mul_pos (by norm_num only) hd)
   have hnum : 2 * d * s = b + Real.sqrt (b ^ 2 + 4 * d * A) := by
     dsimp only [s]
-    field_simp [hden]
+    exact mul_div_cancel₀ _ hden
   have hroot : (2 * d * s - b) ^ 2 = b ^ 2 + 4 * d * A := by
     rw [hnum]
     nlinarith only [hsqrt]
@@ -326,7 +328,7 @@ theorem gammaIndex100GaussianTripleRadius29_properties {L : ℝ} (hL : 200 ≤ L
   constructor
   · change 0 < R
     rw [hR]
-    positivity
+    exact sq_pos_of_pos hspos
   · change d * R - b * Real.sqrt R - (161 / 600 : ℝ) * L - 29 = 0
     rw [hR, Real.sqrt_sq hspos.le]
     dsimp only [d, b, A] at hquad ⊢
@@ -1123,34 +1125,26 @@ theorem gammaIndex100GaussianTripleBudget {L R s : ℝ} (hL : 330 ≤ L) (hRlo :
     (hRhi : R ≤ (3 / 5 : ℝ) * L) (hs0 : 0 ≤ s) (hssq : s ^ 2 = R) :
     ((4 * (81470555 / 100000000 : ℝ) - 2129 / 2000) / 3) * R >
       (161 / 600 : ℝ) * L + (4 / 3 : ℝ) * ((81470555 / 100000000 : ℝ) / 3 + 3 / 10) * s + 35 := by
-  let d4 : ℝ := (4 * (81470555 / 100000000 : ℝ) - 2129 / 2000) / 3
-  let beta4 : ℝ := (4 / 3 : ℝ) * ((81470555 / 100000000 : ℝ) / 3 + 3 / 10)
-  have hLpos : 0 < L := by linarith only [hL]
   have hsUpper : s ≤ (31 / 720 : ℝ) * L := by
-    by_contra hnot
-    have hdiff : 0 < s - (31 / 720 : ℝ) * L := by linarith only [hnot]
-    have hsum : 0 < s + (31 / 720 : ℝ) * L := by positivity
-    have hsq : ((31 / 720 : ℝ) * L) ^ 2 < s ^ 2 := by nlinarith only [hdiff, hsum]
-    have hLsq : (3 / 5 : ℝ) * L ≤ ((31 / 720 : ℝ) * L) ^ 2 := by
-      nlinarith only [hL, sq_nonneg (L - 330)]
-    rw [hssq] at hsq
-    linarith only [hsq, hRhi, hLsq]
-  have hmargin :
-    d4 * (14 / 25 : ℝ) - (161 / 600 : ℝ) - beta4 * (31 / 720 : ℝ) - 35 / 330 =
-      4277877353 / 1782000000000 := by
-    norm_num [d4, beta4]
-  have hmarginpos : 0 < (4277877353 / 1782000000000 : ℝ) := by norm_num only
-  have h350 : (35 : ℝ) ≤ (35 / 330) * L := by nlinarith only [hL]
-  have hlinear :
-    (161 / 600 : ℝ) * L + beta4 * ((31 / 720 : ℝ) * L) + 35 < d4 * ((14 / 25 : ℝ) * L) := by
-    have hmarginL := mul_le_mul_of_nonneg_right (le_of_lt hmarginpos) hLpos.le
-    rw [← hmargin] at hmarginL
-    nlinarith only [hmarginL, h350, hL]
-  have hd4pos : 0 < d4 := by norm_num [d4]
-  have hbetapos : 0 ≤ beta4 := by norm_num [beta4]
-  have hRlo' := mul_le_mul_of_nonneg_left hRlo (le_of_lt hd4pos)
-  have hsUpper' := mul_le_mul_of_nonneg_left hsUpper hbetapos
-  nlinarith only [hlinear, hRlo', hsUpper']
+    have hsq : s ^ 2 ≤ ((31 / 720 : ℝ) * L) ^ 2 := by
+      rw [hssq]
+      exact hRhi.trans (by nlinarith only [hL, sq_nonneg (L - 330)])
+    exact (sq_le_sq₀ hs0 (mul_nonneg (by norm_num only) (by linarith only [hL]))).mp hsq
+  linarith only [hRlo, hsUpper, hL]
+
+/-- At positive scale s, expand the boundary error with width 1/(3s).
+Cancelling one power of s separates the two inverse powers in both budgets. -/
+private theorem gaussian_width_error {s : ℝ} (hs : 0 < s) (E : ℝ) :
+    1 / (10 * (1 / (3 * s))) + ((21 / (10 * (1 / (3 * s))) + 1839 / 1000) / s ^ 2) * E =
+      3 * s / 10 + 63 * E / (10 * s) + 1839 * E / (1000 * s ^ 2) := by
+  simp only [div_eq_mul_inv, mul_inv_rev, inv_inv, ← inv_pow]
+  linear_combination (63 / 10 * E * s⁻¹) * mul_inv_cancel₀ hs.ne'
+
+/-- When the radius is the square of a positive scale, its product with
+the inverse scale in the main term is linear in the scale. -/
+private theorem gaussian_root_term {s : ℝ} (hs : 0 < s) (a : ℝ) :
+    a / (9 * s) * s ^ 2 = (a / 9) * s := by
+  rw [← div_div, sq, ← mul_assoc, div_mul_cancel₀ _ hs.ne']
 
 /-- The actual relative Gaussian comparison is impossible at the scaled
 Gamma radius for an index-four subgroup whose conductor cost is at most `2L`.
@@ -1189,8 +1183,7 @@ theorem gammaIndex100GaussianTripleComparisonImpossible {L R s A I E C h : ℝ} 
     1 / (10 * h) + ((21 / (10 * h) + 1839 / 1000) / R) * E =
       3 * s / 10 + 63 * E / (10 * s) + 1839 * E / (1000 * R) := by
     rw [hh, ← hssq]
-    field_simp [hspos.ne']
-    ring
+    exact gaussian_width_error hspos E
   rw [hW] at hdiv
   have hC' : (161 / 1200 : ℝ) * C ≤ (161 / 600 : ℝ) * L := by
     have hscaled := mul_le_mul_of_nonneg_left hC (by norm_num only : (0 : ℝ) ≤ 161 / 1200)
@@ -1216,7 +1209,7 @@ theorem gammaIndex100GaussianTripleComparisonImpossible {L R s A I E C h : ℝ} 
           R =
         ((4 / 3 : ℝ) * (1 - h) * (81470555 / 100000000) - (2129 / 2000) / 3) * R := by
       rw [hh]
-      field_simp [hspos.ne']
+      simp only [div_eq_mul_inv, mul_inv_rev]
       ring
     rw [hleft]
     exact hscaled
@@ -1227,11 +1220,11 @@ theorem gammaIndex100GaussianTripleComparisonImpossible {L R s A I E C h : ℝ} 
     have hE1 : 63 * E / (10 * s) ≤ 63 * (2129 / 2000 : ℝ) / (10 * s) := by
       apply div_le_div_of_nonneg_right
       · exact mul_le_mul_of_nonneg_left hE (by norm_num only)
-      · positivity
+      · exact mul_nonneg (by norm_num only) hspos.le
     have hE2 : 1839 * E / (1000 * R) ≤ 1839 * (2129 / 2000 : ℝ) / (1000 * R) := by
       apply div_le_div_of_nonneg_right
       · exact mul_le_mul_of_nonneg_left hE (by norm_num only)
-      · positivity
+      · exact mul_nonneg (by norm_num only) hRpos.le
     have hcmp' := hmain.trans hdiv
     have herror' :
       (4 / 3 : ℝ) * (63 * (2129 / 2000 : ℝ) / (10 * s) + 1839 * (2129 / 2000 : ℝ) / (1000 * R)) +
@@ -1244,7 +1237,7 @@ theorem gammaIndex100GaussianTripleComparisonImpossible {L R s A I E C h : ℝ} 
       (4 * (81470555 / 100000000 : ℝ)) / (9 * s) * R =
         (4 * (81470555 / 100000000 : ℝ) / 9) * s := by
       rw [← hssq]
-      field_simp [hspos.ne']
+      exact gaussian_root_term hspos _
     have hbeta :
       (4 * (81470555 / 100000000 : ℝ) / 9) * s + (2 / 5 : ℝ) * s =
         (4 / 3 : ℝ) * ((81470555 / 100000000 : ℝ) / 3 + 3 / 10) * s := by
@@ -1293,8 +1286,7 @@ theorem gaussianTriple_comparison1000_false {L R s A I E C h : ℝ} (hL : 200 �
     1 / (10 * h) + ((21 / (10 * h) + 1839 / 1000) / R) * E =
       3 * s / 10 + 63 * E / (10 * s) + 1839 * E / (1000 * R) := by
     rw [hh, ← hssq]
-    field_simp [hspos.ne']
-    ring
+    exact gaussian_width_error hspos E
   rw [hW] at hdiv
   have hC' : (161 / 1200 : ℝ) * C ≤ (161 / 600 : ℝ) * L := by
     have hscaled := mul_le_mul_of_nonneg_left hC (by norm_num only : (0 : ℝ) ≤ 161 / 1200)
@@ -1320,23 +1312,23 @@ theorem gaussianTriple_comparison1000_false {L R s A I E C h : ℝ} (hL : 200 �
           R =
         ((4 / 3 : ℝ) * (1 - h) * (81470555 / 100000000) - (2129 / 2000) / 3) * R := by
       rw [hh]
-      field_simp [hspos.ne']
+      simp only [div_eq_mul_inv, mul_inv_rev]
       ring
     rw [hleft]
     exact hscaled
   have hE1 : 63 * E / (10 * s) ≤ 63 * (2129 / 2000 : ℝ) / (10 * s) := by
     apply div_le_div_of_nonneg_right
     · exact mul_le_mul_of_nonneg_left hE (by norm_num only)
-    · positivity
+    · exact mul_nonneg (by norm_num only) hspos.le
   have hE2 : 1839 * E / (1000 * R) ≤ 1839 * (2129 / 2000 : ℝ) / (1000 * R) := by
     apply div_le_div_of_nonneg_right
     · exact mul_le_mul_of_nonneg_left hE (by norm_num only)
-    · positivity
+    · exact mul_nonneg (by norm_num only) hRpos.le
   have hcombine := hmain.trans hdiv
   have hrootTerm :
     (4 * (81470555 / 100000000 : ℝ)) / (9 * s) * R = (4 * (81470555 / 100000000 : ℝ) / 9) * s := by
     rw [← hssq]
-    field_simp [hspos.ne']
+    exact gaussian_root_term hspos _
   have hbeta :
     (4 * (81470555 / 100000000 : ℝ) / 9) * s + (2 / 5 : ℝ) * s =
       (4 / 3 : ℝ) * ((81470555 / 100000000 : ℝ) / 3 + 3 / 10) * s := by
@@ -1410,7 +1402,8 @@ theorem exists_prime_gamma100_indexFour_GRH {n : ℕ} [NeZero n] (hnlarge : 2000
   have hsLower : 27 / 2 ≤ s := by nlinarith only [hssq, hR184, hspos]
   have hh : h = 1 / (3 * s) := by rfl
   have hhpos : 0 < h := by
-    rw [hh]; positivity
+    rw [hh]
+    exact one_div_pos.mpr (mul_pos (by norm_num only) hspos)
   have hh1 : h ≤ 1 / 2 := by
     rw [hh]
     apply one_div_le_one_div_of_le (by norm_num only)
@@ -1532,7 +1525,8 @@ theorem exists_prime_gaussianTriple29_indexFour_GRH {n : ℕ} [NeZero n] (hnOdd 
     dsimp only [s]; exact Real.sq_sqrt hRpos.le
   have hh : h = 1 / (3 * s) := by rfl
   have hhpos : 0 < h := by
-    rw [hh]; positivity
+    rw [hh]
+    exact one_div_pos.mpr (mul_pos (by norm_num only) hspos)
   have hh1 : h ≤ 1 / 2 := by
     rw [hh]
     apply one_div_le_one_div_of_le (by norm_num only)

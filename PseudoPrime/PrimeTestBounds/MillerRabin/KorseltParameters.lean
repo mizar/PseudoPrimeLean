@@ -214,9 +214,8 @@ private theorem korselt_quotient_residues {p u v w a b : ℕ} (hp : Odd p) (hu :
         (b.val * v.val) % 4 = (u.val * (p.val + a.val)) % 4 → a.val % 2 = 0 ∧ b.val = 3 := by
     decide +kernel
   have hodd (x : ℕ) (h : Odd x) : (f x).val % 2 = 1 := by
-    obtain ⟨k, hk⟩ := h
     change x % 4 % 2 = 1
-    omega
+    rw [Nat.mod_mod_of_dvd x (by decide : 2 ∣ 4), Nat.odd_iff.mp h]
   have hh :=
     check (f p) (f u) (f v) (f w) (f a) (f b) (hodd _ hp) (hodd _ hu) (hodd _ hv) (hodd _ hw)
       (by
@@ -231,9 +230,9 @@ private theorem korselt_quotient_residues {p u v w a b : ℕ} (hp : Odd p) (hu :
           _ = (b * v) % 4 := (Nat.mul_mod _ _ _).symm
           _ = (u * (p + a)) % 4 := congrArg (fun x => x % 4) hb
           _ = _ := by rw [Nat.mul_mod, Nat.add_mod p a, ← Nat.mul_mod, Nat.mod_mul_mod])
-  exact
-    ⟨by
-      have he := hh.1; change a % 4 % 2 = 0 at he; omega, hh.2⟩
+  have he : a % 4 % 2 = 0 := hh.1
+  rw [Nat.mod_mod_of_dvd a (by decide : 2 ∣ 4)] at he
+  exact ⟨Nat.dvd_of_mod_eq_zero he, hh.2⟩
 
 /-- The two Korselt quotients of an ordered uniform triple satisfy a even and b = 3 mod 4.
 Cancel the common power of two in the predecessor identities before reducing modulo four. -/
