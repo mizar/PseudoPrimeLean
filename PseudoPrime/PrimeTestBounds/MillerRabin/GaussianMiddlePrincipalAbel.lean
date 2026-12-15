@@ -171,7 +171,7 @@ public theorem middle_principal_t_mul_deriv (B : Polynomial ℝ) (c z d : ℝ) {
       middlePrincipalWeight (Polynomial.C d * B - B.derivative) c z d t := by
   rw [(middle_principal_weight_deriv B c z d ht).deriv, middlePrincipalWeight,
     Real.rpow_sub_one ht.ne']
-  field_simp (disch := exact ht.ne')
+  rw [mul_left_comm t c, ← mul_assoc t, mul_div_cancel₀ _ ht.ne']
 
 /-- Both upper boundary terms vanish if the source and its derivative vanish at zero. -/
 public theorem middle_principal_upper_jet (B : Polynomial ℝ) (c z d : ℝ) (hB : B.eval 0 = 0)

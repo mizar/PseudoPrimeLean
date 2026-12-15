@@ -198,7 +198,7 @@ private theorem local_eval (r : ℝ) (P : Polynomial ℝ) (a w : ℤ) {x : ℝ} 
   simp only [k186CurvLocal, Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_mul,
     Polynomial.eval_X, Polynomial.eval_C]
   congr 1
-  field_simp
+  rw [div_mul_eq_mul_div, mul_div_cancel₀ _ hn]
   ring
 
 /-- The two integer sums bound the actual curvature factors on the whole cell. -/

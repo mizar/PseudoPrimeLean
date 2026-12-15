@@ -349,16 +349,23 @@ private theorem profile_error_major (hRH : RiemannHypothesis) {t : ℝ} (ht : 14
     have hψ := AnalyticNumberTheory.Arithmetic.psi_four_fifths_1423_million ht h
     unfold finiteMajor
     linear_combination
-      (mul_le_mul hψ hS hS₀ (by positivity)) +
+      (mul_le_mul hψ hS hS₀ (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))) +
         (4 / 5) * (13.472 + 15.364 * (Real.log t - 23 / 2) + 3.299 * (Real.log t - 23 / 2) ^ 2) * he
   · have h' : t ∈ Set.Ioi (1000000 : ℝ) := lt_of_not_ge h
     rw [Set.indicator_of_mem h']
     have hψ := euler570_psi_high hRH h'.le
     have hF : 0 ≤ finiteMajor t := by
-      unfold finiteMajor; positivity
+      unfold finiteMajor
+      exact
+        mul_nonneg (by norm_num only)
+          (mul_nonneg (Real.rpow_nonneg ht₀.le _)
+            (add_nonneg (add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hlog))
+              (mul_nonneg (by norm_num only) (sq_nonneg _))))
     unfold highMajor
     linear_combination
-      (mul_le_mul hψ hS hS₀ (by positivity)) + hF +
+      (mul_le_mul hψ hS hS₀
+          (mul_nonneg (Real.sqrt_nonneg _) (div_nonneg (sq_nonneg _) (by norm_num only)))) +
+        hF +
         (Real.log t ^ 2 / 24) *
           (13.472 + 15.364 * (Real.log t - 23 / 2) + 3.299 * (Real.log t - 23 / 2) ^ 2) *
           he
@@ -473,7 +480,10 @@ theorem gaussian_profile_main_upper_197 {x : ℝ} (hx : 1 ≤ x) (hl : 23 / 2 �
   have hv : 0 ≤ v := sub_nonneg.mpr hl
   have h := profile_coeff_bounds_197
   have h₁ := mul_le_mul_of_nonneg_right h.2.1.2 (by linarith only [hv] : 0 ≤ v + 5 / 3)
-  have h₂ := mul_le_mul_of_nonneg_right h.2.2.2 (by positivity : 0 ≤ v ^ 2 + (10 / 3) * v + 50 / 9)
+  have h₂ :=
+    mul_le_mul_of_nonneg_right h.2.2.2
+      (show 0 ≤ v ^ 2 + (10 / 3) * v + 50 / 9 from
+        add_nonneg (add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num only) hv)) (by norm_num only))
   rw [he]
   exact
     mul_le_mul_of_nonneg_left (by linarith only [h.1.2, h₁, h₂])

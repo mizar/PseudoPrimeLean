@@ -56,7 +56,8 @@ public theorem high_compact_coord_norm {a : ℝ} (ha : 0 < a) (t : ℝ) :
     ‖highCompactCoord a t‖ = 1 := by
   have h : highCompactCoord a t = (-(a : ℂ) + Complex.I * t) / ((a : ℂ) + Complex.I * t) := by
     unfold highCompactCoord highPoleInv
-    field_simp [high_pole_ne ha t]
+    rw [eq_div_iff (high_pole_ne ha t), sub_mul, mul_assoc _ _⁻¹,
+      inv_mul_cancel₀ (high_pole_ne ha t)]
     ring
   rw [h, norm_div, div_eq_one_iff_eq (norm_ne_zero_iff.mpr (high_pole_ne ha t))]
   rw [Complex.norm_def, Complex.norm_def]
@@ -121,7 +122,8 @@ public theorem high_compact_quot_bounds (P : Polynomial ℂ) {a t M₀ M₁ : �
     mul_le_mul
       (mul_le_mul (mul_le_mul_of_nonneg_left hu (by norm_num only : (0 : ℝ) ≤ 2)) hu₂ (sq_nonneg _)
         (mul_nonneg (by norm_num only) (one_div_nonneg.mpr ht.le)))
-      hP (norm_nonneg _) (by positivity)
+      hP (norm_nonneg _)
+      (mul_nonneg (mul_nonneg two_pos.le (one_div_nonneg.mpr ht.le)) (sq_nonneg _))
   have hcoef : 0 ≤ 2 * a := mul_nonneg (by norm_num only) ha.le
   have hprod :=
     mul_le_mul hP' (mul_le_mul_of_nonneg_left hu₂ hcoef) (mul_nonneg hcoef (sq_nonneg ‖u‖)) hM₁
@@ -189,7 +191,7 @@ public theorem high_compact_quot_eq (K : KernelId) (t : ℝ) :
   have hc : (a : ℂ) = (K.pole : ℂ) := Complex.ofReal_ratCast _
   have hcoord : highCompactCoord a t = (w - 2 * (a : ℂ)) / w := by
     change 1 - (2 * (a : ℂ)) * w⁻¹ = _
-    field_simp [hw]
+    rw [sub_div, div_self hw, div_eq_mul_inv]
   simp only [highCompactQuot, highCompactPoly, KernelId.polynomial, Polynomial.eval_finsetSum,
     Polynomial.eval_monomial, Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul, Polynomial.eval₂_C,
     Polynomial.eval₂_pow, Polynomial.eval₂_X, Polynomial.eval₂_sub, Rat.coe_castHom, highPoleInv,
@@ -205,7 +207,7 @@ public theorem high_compact_quot_eq (K : KernelId) (t : ℝ) :
   rw [hcast, div_pow, hd, pow_add w ((K.degree - j) + j) 2, pow_add w (K.degree - j) j]
   simp only [Rat.cast_mul, Rat.cast_ofNat, hc]
   change w⁻¹ ^ 2 * _ = _
-  field_simp [hw]
+  rw [high_cancel_kernel_power hw, inv_pow, ← div_eq_inv_mul]
 
 /-- The high square kernel on the critical line, in its compact-quotient form. -/
 @[expose]

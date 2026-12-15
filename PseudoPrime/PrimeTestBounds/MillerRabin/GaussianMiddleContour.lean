@@ -48,7 +48,8 @@ public theorem middle_pole_contour_poly (Q : Polynomial ℚ) {N : ℕ} (hQ : 2 *
   · intro i hi hnot
     have hi3 : i < 3 := lt_of_not_ge (fun h ↦ hnot (Finset.mem_Ico.mpr ⟨h, Finset.mem_range.mp hi⟩))
     have hd := Polynomial.natDegree_pow_le (p := Q) (n := 2)
-    have he : (Q ^ 2).natDegree < N - i := by omega
+    have he : (Q ^ 2).natDegree < N - i :=
+      Nat.lt_sub_iff_add_lt.mpr ((Nat.add_lt_add_of_le_of_lt hd hi3).trans_le hQ)
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt he, Rat.cast_zero, zero_div, zero_mul]
 
 /-- After division by the square root, the shifted-pole factor gives the
@@ -696,7 +697,8 @@ private theorem middle_digamma_term_summable {A β ε : ℝ} (hβ : 0 < β) (he 
           (∫ t : ℝ,
             (1 / ((β + n : ℝ) : ℂ) - 1 / (((β + n : ℝ) : ℂ) + Complex.I * ((ε * t : ℝ) : ℂ) / 2)) *
               W t)) := by
-  have hp : 0 ≤ (1 / (2 * Real.pi) : ℝ) := by positivity
+  have hp : 0 ≤ (1 / (2 * Real.pi) : ℝ) :=
+    div_nonneg zero_le_one (mul_nonneg zero_le_two Real.pi_pos.le)
   have hb (f : ℝ → ℂ) :
     (1 / (2 * Real.pi)) * ‖∫ t : ℝ, f t‖ ≤ (∫ t : ℝ, ‖f t‖) / (2 * Real.pi) := by
     calc

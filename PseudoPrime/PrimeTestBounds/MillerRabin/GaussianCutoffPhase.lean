@@ -52,8 +52,7 @@ theorem gaussian_zero_credit_phase (hRH : RiemannHypothesis) {y : ℝ} (hy : 0 <
   have hnorm : Complex.normSq ρ = d := by
     simp only [Complex.normSq_apply, hr, d, g]
     ring
-  have hd : 0 < d := by
-    dsimp only [d]; positivity
+  have hd : 0 < d := add_pos_of_pos_of_nonneg (by norm_num only) (sq_nonneg _)
   have hz' : z = AnalyticNumberTheory.RiemannZeta.riemannZetaLogZeroContribution (y ^ 2) ρ := by
     simp only [z, AnalyticNumberTheory.RiemannZeta.nontrivialLogZeroTerm, hz, hre, and_self,
       ↓reduceIte]
@@ -68,7 +67,7 @@ theorem gaussian_zero_credit_phase (hRH : RiemannHypothesis) {y : ℝ} (hy : 0 <
     Complex.natCast_im, Complex.I_re, Complex.I_im, zero_mul, mul_zero, zero_add, add_zero,
     sub_zero, neg_zero, one_mul, hr, Complex.exp_re, Complex.exp_im, Real.exp_zero]
   dsimp only [θ, g]
-  field_simp [hd.ne']
+  rw [← add_div, ← mul_div_assoc, ← mul_div_mul_right (y * _) d hd.ne', ← add_div]
   ring
 
 /-- A cosine lower bound on the ordinate bracket gives a lower bound on
@@ -103,8 +102,7 @@ theorem gaussian_phase_credit_lower (hRH : RiemannHypothesis) {y a b c : ℝ} (h
       mul_le_mul (sub_le_sub_right hlow (1 / 4)) hcos hc (hq.trans (sub_le_sub_right hlow (1 / 4)))
     dsimp only [A, N, D]
     linarith only [h, hs, hlow]
-  have hD : 0 < D := by
-    dsimp only [D]; positivity
+  have hD : 0 < D := add_pos_of_pos_of_nonneg (by norm_num only) (sq_nonneg _)
   have hρ : ρ ≠ 1 := by
     intro he
     rw [he, Complex.one_re] at hr

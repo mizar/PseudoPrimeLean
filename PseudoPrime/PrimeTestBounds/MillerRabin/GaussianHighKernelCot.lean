@@ -30,14 +30,15 @@ public theorem high_gaussian_cot_circle {a θ : ℝ} (ha : a ≠ 0) (hθ : Real.
     calc
       _ = S ^ 2 + C ^ 2 := by linear_combination -S ^ 2 * Complex.I_sq
       _ = 1 := hunit
+  have hcancel : ((a : ℂ) * Complex.I / S) * (S * Complex.I) = -(a : ℂ) := by
+    rw [← mul_assoc, div_mul_cancel₀ _ hS, mul_assoc, ← sq, Complex.I_sq, mul_neg_one]
+  have hcos : ((a : ℂ) * Complex.I / S) * C = Complex.I * (a : ℂ) * (C / S) := by ring
   have hd :
     Complex.I * (a : ℂ) * (C / S) + (a : ℂ) = ((a : ℂ) * Complex.I / S) * (C - S * Complex.I) := by
-    field_simp [hS]
-    linear_combination S * Complex.I_sq
+    rw [mul_sub, hcancel, hcos, sub_neg_eq_add]
   have hn :
     Complex.I * (a : ℂ) * (C / S) - (a : ℂ) = ((a : ℂ) * Complex.I / S) * (C + S * Complex.I) := by
-    field_simp [hS]
-    linear_combination -S * Complex.I_sq
+    rw [mul_add, hcancel, hcos, sub_eq_add_neg]
   rw [Real.cot_eq_cos_div_sin, Complex.ofReal_mul, Complex.ofReal_div, ← mul_assoc, hd, hn]
   rw [mul_div_mul_left _ _ (div_ne_zero (mul_ne_zero hA Complex.I_ne_zero) hS)]
   have hden : C - S * Complex.I ≠ 0 := by
@@ -73,9 +74,11 @@ public theorem high_gaussian_cot_jacobian {a θ : ℝ} (ha : 0 < a) (hθ : Real.
     simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.I_re,
       Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, mul_zero, one_mul, sub_zero,
       zero_add, add_zero, Real.cot_eq_cos_div_sin]
-    field_simp [hθ]
-    linear_combination Real.sin_sq_add_cos_sq θ
+    rw [← sq a, ← sq (_ * _), mul_pow, div_pow, ← mul_div_assoc, add_div' _ _ _ (pow_ne_zero 2 hθ),
+      ← mul_add, Real.sin_sq_add_cos_sq, mul_one]
   rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, hs]
-  field_simp [hθ, ha.ne']
+  rw [div_pow, div_div_eq_mul_div, sq (Real.sin θ ^ 2), ← mul_assoc,
+    div_mul_cancel₀ _ (pow_ne_zero 2 hθ), show (a ^ 2) ^ 2 = a * a ^ 3 by ring,
+    mul_div_mul_left _ _ ha.ne']
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

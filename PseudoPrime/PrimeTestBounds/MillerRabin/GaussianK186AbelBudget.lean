@@ -663,10 +663,13 @@ private theorem abel_abs_le_interval_moment (P : Polynomial ℝ) {a b r : ℝ} (
       sq_nonneg (r * Real.exp (-(1 / 4 : ℝ) * v) - Real.exp (-(5 / 2 : ℝ) * v) * |P.eval v|)
     calc
       _ ≤ (r ^ 2 * F v + G v) / (2 * r) := by
-        apply (le_div_iff₀ (show 0 < 2 * r by positivity)).mpr
+        apply (le_div_iff₀ (mul_pos zero_lt_two hr)).mpr
         rw [← h₁, ← h₂, ← h₃]
         nlinarith only [hs]
-      _ = _ := by field_simp [hr.ne']
+      _ = _ := by
+        rw [add_div, div_mul_eq_div_div _ 2 r, div_right_comm, sq, mul_assoc r r (F v),
+          mul_div_cancel_left₀ _ hr.ne']
+        ring
   have hI :=
     intervalIntegral.integral_mono_on (μ := MeasureTheory.volume) hab (hleft.intervalIntegrable a b)
       (((hF.const_mul _).add (hG.const_mul _)).intervalIntegrable a b) (fun v _ ↦ hp v)
@@ -707,8 +710,8 @@ theorem abel_abs_le_square_moment (P : Polynomial ℝ) {a b r M : ℝ} (ha : 0 �
   exact
     hI.trans
       (by
-        have hf' := mul_le_mul_of_nonneg_left hf (show 0 ≤ r / 2 by positivity)
-        have hg' := mul_le_mul_of_nonneg_left hg (show 0 ≤ 1 / (2 * r) by positivity)
+        have hf' := mul_le_mul_of_nonneg_left hf (div_nonneg hr.le zero_lt_two.le)
+        have hg' := mul_le_mul_of_nonneg_left hg (one_div_nonneg.mpr (mul_pos zero_lt_two hr).le)
         rw [show (r / 2) * (2 * F a) = r * F a by ring] at hf'
         exact (add_le_add hf' hg').trans_eq (by rw [one_div_mul_eq_div]))
 

@@ -89,7 +89,7 @@ theorem k186_conductor_quadratic_le {c L : ℝ} (hc : 0.245 ≤ c) (hL : 2 * 10 
   have hc₀ : 0 ≤ c := (by norm_num only : (0 : ℝ) ≤ 0.245).trans hc
   have hs : gaussianK186FarScale / (21 / 20) ≤ Real.sqrt c := by
     refine (le_trans ?_ (Real.sqrt_le_sqrt hc))
-    apply (sq_le_sq₀ (by positivity) (Real.sqrt_nonneg _)).mp
+    apply (sq_le_sq₀ (div_nonneg hρ.le (by norm_num only)) (Real.sqrt_nonneg _)).mp
     rw [Real.sq_sqrt (by norm_num only : (0 : ℝ) ≤ 0.245)]
     norm_num only [gaussianK186FarScale]
   have hy : L / (21 / 20) ≤ y := by
@@ -111,7 +111,7 @@ theorem k186_conductor_quadratic_le {c L : ℝ} (hc : 0.245 ≤ c) (hL : 2 * 10 
   have hh' : (L / y) * 200 ≤ (210 : ℝ) := by linarith only [hratio]
   refine le_trans (le_of_eq ?_) (hh.trans hh')
   dsimp only [z]
-  field_simp [hy₀.ne']
+  rw [← mul_assoc (L / y), ← mul_assoc (L / y), mul_left_comm (L / y) 2, div_mul_cancel₀ _ hy₀.ne']
 
 /-- At the revised quadratic cutoffs the entire K186 base loss is bounded
 by 137 once the common contour, reflected term and conductor estimates

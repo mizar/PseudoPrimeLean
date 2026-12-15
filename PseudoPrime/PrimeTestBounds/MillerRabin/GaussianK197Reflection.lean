@@ -130,7 +130,7 @@ theorem gaussian_joint_reflection_lower_197 {r : ℝ} (hr : 0 < r) (α : ℕ →
   have hb :=
     mul_le_mul_of_nonpos_left h
       (show -((11 / 10 : ℝ) ^ 5 / 120 * r ^ (-(11 / 5) : ℝ)) ≤ 0 from
-        neg_nonpos.mpr (by positivity))
+        neg_nonpos.mpr (mul_nonneg (by norm_num only) (Real.rpow_nonneg hr.le _)))
   dsimp only [f, g, A] at hb
   linear_combination hb
 

@@ -108,7 +108,7 @@ theorem gaussian_moment_error_197 (hRH : RiemannHypothesis) {x t : ℝ} (hx : 1 
   rw [(gaussian_moment_deriv_197 hp j).deriv, abs_mul, abs_mul, abs_of_nonneg hc]
   have h :=
     mul_le_mul hψ (mul_le_mul_of_nonneg_right hab hc) (mul_nonneg (abs_nonneg _) hc)
-      (mul_nonneg (Real.sqrt_nonneg t) (by positivity))
+      (mul_nonneg (Real.sqrt_nonneg t) (div_nonneg (sq_nonneg _) (by norm_num only)))
   linear_combination h + (Real.log t ^ 2 / 24) * ((j : ℝ) * v ^ (j - 1) + (8 / 5) * v ^ j) * he
 
 /-- A shifted logarithmic power remains integrable on the tail. -/

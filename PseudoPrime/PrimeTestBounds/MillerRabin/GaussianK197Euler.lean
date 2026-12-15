@@ -170,7 +170,11 @@ theorem gaussian_profile_nonneg_197 {r u : ℝ} (hr : 332.15 ≤ r) (hu : 0 ≤ 
     have hf : 0 ≤ quarterForward663 r u := by
       have h := sub_nonneg.mpr hb
       unfold quarterForward663
-      positivity
+      have hr₀ : 0 ≤ r := (by norm_num only : (0 : ℝ) ≤ 332.15).trans hr
+      refine
+        div_nonneg (mul_nonneg (mul_nonneg ?_ (Real.exp_pos _).le) (pow_nonneg h _))
+          (by norm_num only)
+      exact mul_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le) (Real.rpow_nonneg hr₀ _)
     exact add_nonneg (profile_high hr (le_of_not_ge h₆)) hf
   · rw [ite_eq_right hb, add_zero]
     exact profile_high hr ((by norm_num only : (2.57 : ℝ) ≤ 21 / 8).trans (le_of_not_ge hb))
@@ -301,7 +305,7 @@ theorem gaussian_euler_retained_signed_197 {r T : ℝ} (hr : 332.15 ≤ r) (a : 
         filter_upwards [Filter.eventually_ge_atTop (K.sup id)] with N hN
         have hKS : K ⊆ Finset.Ioc ⌊r ^ 2⌋₊ N := fun n hn ↦
           Finset.mem_Ioc.mpr
-            ⟨Nat.floor_lt (by positivity) |>.mpr (hK n hn), (Finset.le_sup (f := id) hn).trans hN⟩
+            ⟨Nat.floor_lt (sq_nonneg r) |>.mpr (hK n hn), (Finset.le_sup (f := id) hn).trans hN⟩
         rw [Finset.mul_sum, ←
           Finset.sum_filter_add_sum_filter_not (s := Finset.Ioc ⌊r ^ 2⌋₊ N) (p := fun n ↦ n ∈ K)]
         rw [show (Finset.Ioc ⌊r ^ 2⌋₊ N).filter (fun n ↦ n ∈ K) = K

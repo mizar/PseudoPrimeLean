@@ -40,7 +40,7 @@ public theorem high_principal_full_moment (K : KernelId) {s : ℂ} (hs : 0 < s.r
   intro j _
   simp only [f, c, n, MeasureTheory.integral_const_mul, (Analysis.cpow_log_moment _ hs).2,
     Complex.ofReal_div, Complex.ofReal_ratCast, Complex.ofReal_natCast]
-  field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)]
+  rw [← mul_div_assoc, div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))]
 
 /-- The shifted full principal moment is the square kernel multiplied by the exponential
 of five times its pole. The condition is the half-plane of absolute Mellin convergence. -/

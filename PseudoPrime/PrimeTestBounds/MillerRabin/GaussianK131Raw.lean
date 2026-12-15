@@ -10,44 +10,12 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Forward
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Kernel
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleConductors
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Forward
-import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131PsiBounds
 
 /-! # The raw K131 comparison beyond the affine bridge -/
 
 public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
-
-/-- Lee--Nosal bounds the lower principal boundary at every radius
-whose square is at least 101. -/
-theorem k131_raw_boundary_lower (hRH : RiemannHypothesis) {y : ℝ} (hy : 0 < y)
-    (hx : (101 : ℝ) ≤ y ^ 2) :
-    k131PrincipalError gaussianK131RhCoeff y ≤
-      4 * (gaussianK131UnitWeight / y) * (Chebyshev.psi (y ^ 2) - y ^ 2) := by
-  have h := AnalyticNumberTheory.Arithmetic.psi_lee_nosal_of_RH hRH hx
-  rw [Real.sqrt_sq hy.le, Real.log_pow] at h
-  norm_num only [Nat.cast_ofNat] at h
-  let N := (2 * Real.log y) * (2 * Real.log y - Real.log (2 * Real.log y))
-  change |Chebyshev.psi (y ^ 2) - y ^ 2| / y ≤ N / (8 * Real.pi) at h
-  have hN : 0 ≤ N := by
-    have hw := (div_nonneg (abs_nonneg _) hy.le).trans h
-    simpa only [zero_mul] using (le_div_iff₀ (mul_pos (by norm_num only) Real.pi_pos)).mp hw
-  have hp : (314159 / 100000 : ℝ) ≤ Real.pi := by linarith only [Real.pi_gt_d20]
-  have hb :=
-    h.trans
-      (div_le_div_of_nonneg_left hN (by norm_num only)
-        (mul_le_mul_of_nonneg_left hp (by norm_num only)))
-  have hlow : -(N / (8 * (314159 / 100000 : ℝ))) ≤ (Chebyshev.psi (y ^ 2) - y ^ 2) / y := by
-    have h₁ := div_le_div_of_nonneg_right (neg_abs_le (Chebyshev.psi (y ^ 2) - y ^ 2)) hy.le
-    rw [neg_div] at h₁
-    exact (neg_le_neg hb).trans h₁
-  have hm :=
-    mul_le_mul_of_nonneg_left hlow (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4) unit_weight_nonneg)
-  unfold k131PrincipalError gaussianK131RhCoeff
-  change -(gaussianK131UnitWeight / (2 * (314159 / 100000))) * N ≤ _
-  refine (le_of_eq ?_).trans (hm.trans_eq ?_)
-  · ring
-  · ring
 
 /-- The three-character trace dominates the raw principal combination at
 any positive radius, using only prime triviality on the tested prefix. -/

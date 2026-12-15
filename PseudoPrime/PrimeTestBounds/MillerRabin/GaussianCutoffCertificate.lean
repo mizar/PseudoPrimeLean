@@ -57,7 +57,13 @@ theorem gaussian_cutoff_of_mul_cert {m d u v Q : ℕ} (T : ℕ → ℕ) (hd : 0 
     (u : ℝ) ^ 2 * 33659 * m * S + 53 * 33659 * (v : ℝ) ^ 2 * d * Q ≤
       36360 * (v : ℝ) ^ 2 * m * S := by
     exact_mod_cast hcmp
-  field_simp [hdp.ne', hvp.ne', hmp.ne', hS.ne']
+  rw [div_pow, div_div, div_div_eq_mul_div, ← mul_div_assoc, div_mul_eq_mul_div, le_sub_iff_add_le,
+    div_div,
+    div_add_div _ _ (mul_ne_zero (pow_ne_zero 2 hvp.ne') (by norm_num only))
+      (mul_ne_zero hS.ne' hmp.ne')]
+  apply
+    (div_le_div_iff₀ (mul_pos (mul_pos (pow_pos hvp 2) (by norm_num only)) (mul_pos hS hmp))
+        (by norm_num only)).mpr
   nlinarith only [hc]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

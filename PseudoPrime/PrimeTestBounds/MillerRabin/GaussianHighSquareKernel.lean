@@ -405,7 +405,8 @@ public theorem k186_square_inverse_le {u : ℝ} (hu : 0 < u) :
   simp only [norm_pow]
   apply (mul_le_mul_of_nonneg_left hs (one_div_nonneg.mpr hpi.le)).trans
   rw [MeasureTheory.integral_const_mul, he]
-  field_simp [Real.pi_ne_zero]
+  rw [mul_left_comm, ← div_div, ← mul_div_assoc, mul_comm (3 : ℝ), ← mul_assoc,
+    div_mul_cancel₀ _ Real.pi_ne_zero]
   norm_num only
 
 /-- At a positive cutoff, the ramified-square part for the inverse profile

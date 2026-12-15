@@ -15,6 +15,12 @@ import Mathlib.Tactic
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
+/-- Cancel the common pole power in one term of the high kernel for nonzero `w`.
+The circle and compact coordinates both retain the two extra powers in the denominator. -/
+public theorem high_cancel_kernel_power {w : ℂ} (hw : w ≠ 0) (c p : ℂ) (m j : ℕ) :
+    c * w ^ m * p / (w ^ m * w ^ j * w ^ 2) = c * (p / w ^ j) / w ^ 2 := by
+  rw [← div_div, mul_comm c, mul_assoc, mul_div_mul_left _ _ (pow_ne_zero m hw), mul_div_assoc]
+
 /-- The pole components reassembled in the manuscript's square form.
 The identity applies away from the common pole of the two expressions. -/
 public theorem high_gaussian_kernel_sum (K : KernelId) {z : ℂ} (hz : z + (K.pole : ℂ) ≠ 0) :
@@ -46,7 +52,8 @@ public theorem high_gaussian_kernel_sum (K : KernelId) {z : ℂ} (hz : z + (K.po
       (K.normalization : ℂ) * Complex.exp (5 * z) *
           ((((K.polynomial ^ 2).coeff j : ℚ) : ℂ) * w ^ j) /
         (w ^ (K.logPower j + 1) * w ^ j)
-  field_simp [show w ≠ 0 from hz]
+  rw [← mul_assoc _ _ (w ^ j), mul_div_mul_right _ _ (pow_ne_zero j (show w ≠ 0 from hz)),
+    mul_right_comm]
 
 /-- On the imaginary axis the modulation has unit norm. The absolute
 mass integrand is the squared polynomial norm divided by the pole norm. -/

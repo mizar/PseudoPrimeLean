@@ -43,6 +43,22 @@ private theorem complex_moment_reflect_twice (P : Polynomial ℝ) (d b : ℝ) (�
   rw [he, complex_moment_reflect C d b ρ hs, complex_moment_reflect P d b ρ hs]
   ring
 
+/-- For a nonzero zero parameter, clear the squared denominator after the two
+boundary terms cancel. This gives the centered contribution for both profiles. -/
+private theorem centered_moment_cancel {ρ : ℂ} (hρ : ρ ≠ 0) (m A B X Y E : ℂ) :
+    -m / ρ ^ 2 * (4 * (A - ρ * B + ρ ^ 2 * X) - E * (ρ ^ 2 * Y) - 4 * A) =
+      m * (E * Y - 4 * X + 4 * B / ρ) := by
+  rw [div_mul_eq_mul_div, div_eq_iff (pow_ne_zero 2 hρ), mul_assoc m, add_mul, sq ρ, ←
+    mul_assoc (_ / ρ) ρ, div_mul_cancel₀ _ hρ]
+  ring
+
+/-- Move the simple pole inside the reflected moment difference using the nonzero
+zero parameter. Both principal profiles use this rearrangement. -/
+private theorem reflected_moment_quotient {ρ : ℂ} (hρ : ρ ≠ 0) (A B X : ℂ) :
+    A - 4 * X + 4 * B / ρ = A + 4 * ((B - ρ * X) / ρ) := by
+  rw [sub_div, mul_div_cancel_left₀ _ hρ]
+  ring
+
 /-- Cancel the reflected derivatives in the finite principal zero coefficient
 for any profile whose value and first derivative vanish at the support endpoint. -/
 public theorem principal_zero_coeff_cancel (B : Polynomial ℝ) {d b : ℝ} (hd : 0 < d) (hb : 0 < b)
@@ -72,8 +88,7 @@ public theorem principal_zero_coeff_cancel (B : Polynomial ℝ) {d b : ℝ} (hd 
   dsimp only [F, W] at h1
   rw [h1]
   dsimp only [s]
-  field_simp (disch := exact hρ)
-  ring
+  exact centered_moment_cancel hρ _ _ _ _ _ _
 
 /-- The normalized centered contribution of a nontrivial zero, evaluated with
 two moments of the original profile and its cutoff value. -/
@@ -104,8 +119,7 @@ public theorem principal_cancelled_first (B : Polynomial ℝ) (d b X : ℝ) {ρ 
   dsimp only [C, s] at h ⊢
   rw [h]
   congr 3
-  field_simp (disch := exact hρ)
-  ring
+  exact reflected_moment_quotient hρ _ _ _
 
 /-- For a profile vanishing to second order at zero, the centered principal
 series sums the cancelled contributions. -/
@@ -156,8 +170,7 @@ public theorem high_principal_coeff_cancel (K : KernelId) {ρ : ℂ}
   rw [complex_moment_reflect_twice B d 5 ρ hs, complex_moment_reflect_twice B d 0 ρ hs]
   simp only [show B.eval 0 = 0 from hB.1, hC, Complex.ofReal_zero, mul_zero, sub_zero, zero_add]
   dsimp only [s, B, d]
-  field_simp [hρ]
-  ring
+  exact centered_moment_cancel hρ _ _ _ _ _ _
 
 /-- The centered coefficient in the form of H24 uses a first-derivative moment
 at the middle endpoint and the full moment at the upper endpoint. -/
@@ -180,7 +193,6 @@ public theorem high_principal_coeff_first (K : KernelId) {ρ : ℂ} (hz : rieman
       (B.eval 5 : ℝ) - ρ * complexLogPolyMoment B 5 s at h
   rw [h, high_principal_coeff_cancel K hz hρ]
   dsimp only [s, B, d]
-  field_simp [hρ]
-  ring
+  rw [reflected_moment_quotient hρ, mul_div_assoc]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

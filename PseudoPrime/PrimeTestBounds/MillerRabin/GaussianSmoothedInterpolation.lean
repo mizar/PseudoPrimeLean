@@ -75,9 +75,12 @@ theorem gaussian_log_error_upper {a b s M C : ℝ} (hs : s ∈ Set.Icc a b) (hM 
   have hu : 0 ≤ u := div_nonneg (sub_nonneg.mpr hs.2) hden.le
   have hv : 0 ≤ v := div_nonneg (sub_nonneg.mpr hs.1) hden.le
   have huv : u + v = 1 := by
-    dsimp only [u, v]; field_simp [hden.ne']; ring
+    rw [show u + v = (b - s + (s - a)) / (b - a) from (add_div _ _ _).symm, sub_add_sub_cancel,
+      div_self hden.ne']
   have huv' : u * a + v * b = s := by
-    dsimp only [u, v]; field_simp [hden.ne']; ring
+    dsimp only [u, v]
+    rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, div_eq_iff hden.ne']
+    ring
   have hconv :=
     (smoothed_log_convex.subset (Set.subset_univ _) (convex_Icc a b)).add
       (exp_corrected_convex (a := a) hM)
@@ -87,9 +90,7 @@ theorem gaussian_log_error_upper {a b s M C : ℝ} (hs : s ∈ Set.Icc a b) (hM 
   have hCa := mul_le_mul_of_nonneg_left ha hu
   have hCb := mul_le_mul_of_nonneg_left hb hv
   have hq : u * a ^ 2 + v * b ^ 2 - s ^ 2 = (s - a) * (b - s) := by
-    dsimp only [u, v]
-    field_simp [hden.ne']
-    ring
+    linear_combination (a + b) * huv' - a * b * huv
   have hq' : (s - a) * (b - s) ≤ (b - a) ^ 2 / 4 := by nlinarith only [sq_nonneg (2 * s - a - b)]
   nlinarith only [h, hCa, hCb, mul_le_mul_of_nonneg_left hq' (by linarith only [hM₀] : 0 ≤ M / 2),
     congrArg (fun w : ℝ ↦ M / 2 * w) hq, congrArg (fun w : ℝ ↦ C * w) huv,

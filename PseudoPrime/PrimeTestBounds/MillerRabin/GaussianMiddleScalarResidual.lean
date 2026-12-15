@@ -33,7 +33,9 @@ public theorem direct_middle_reflected {L x a b κ v : ℝ}
     rw [hx, mul_comm gaussianDirectScale L, mul_div_cancel_right₀ _ hρ]
   rw [hL, show -a * (x + b) = -(a - 1 / 2) * x + (-a * b) - x / 2 by ring, Real.exp_sub,
     Real.exp_add]
-  field_simp [ne_of_gt (Real.exp_pos (x / 2))]
+  rw [← mul_div_assoc κ, ← mul_div_assoc (2 : ℝ), div_mul_div_comm,
+    mul_right_comm (2 : ℝ) (Real.exp _), mul_div_mul_right _ _ (Real.exp_pos _).ne']
+  ring
 
 /-- Rewrite the linear conductor cost in the exponential coordinate of the
 direct cutoff. The same factor is shared by both middle kernels. -/
@@ -41,7 +43,7 @@ public theorem direct_middle_conductor {L x : ℝ} (hx : Real.exp (x / 2) = gaus
     3 / 8 * L = (3 / 8 / gaussianDirectScale) * Real.exp (x / 2) := by
   have hρ : gaussianDirectScale ≠ 0 := by norm_num only [gaussianDirectScale]
   rw [hx]
-  field_simp [hρ]
+  rw [← mul_assoc, div_mul_cancel₀ _ hρ]
 
 /-- At the direct cutoff an inequality forced by passage bounds the scalar
 residual from above. The conductor is absorbed into the slope and a separate

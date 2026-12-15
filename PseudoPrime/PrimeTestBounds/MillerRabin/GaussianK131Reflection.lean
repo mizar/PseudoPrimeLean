@@ -112,7 +112,10 @@ private theorem reflected_moment_curvature (h x : ℝ) (hx : 47 / 2 ≤ 2 * x - 
   apply Finset.sum_nonneg
   intro j _
   rw [Polynomial.mul_comp, Polynomial.C_comp, curvature_scale]
-  apply mul_nonneg (by positivity)
+  apply
+    mul_nonneg
+      (div_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+        (pow_nonneg (by norm_num only) _))
   rw [Polynomial.iterate_derivative_eq_sum, Polynomial.sum_comp, curvature_sum]
   apply Finset.sum_nonneg
   intro n hn
@@ -133,8 +136,7 @@ private theorem reflection_offset_le (j : Fin 2) : reflectionOffsets j ≤ 9 / 2
   · exact le_rfl
 
 private theorem reflect_factor_nonpos (j : Fin 2) : reflectFactor j ≤ 0 := by
-  have hA : (0 : ℝ) ≤ gaussianK131Amplitude := by
-    rw [k131_amplitude_eq]; positivity
+  have hA := k131_amplitude_pos.le
   have hν : 0 ≤ reflectionWeights j := by
     fin_cases j
     · change 0 ≤ (973 / 5000 : ℝ) - 1831 / 10000 * Real.exp (-(27 / 16) * (1 / 10))

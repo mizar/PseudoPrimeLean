@@ -101,7 +101,12 @@ private theorem k131_scaled_profile (j : Fin 9) {u : ℝ} (hu : 0 < u) (hlog : R
   rw [hpow, div_pow]
   dsimp only [k131PoleScale]
   rw [show -((9 / 4 - Real.log u) / (16 / 27 : ℝ)) = -(27 / 16 : ℝ) * (9 / 4 - Real.log u) by ring]
-  field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (2 * j.val + 3))]
+  have hf : (((2 * j.val + 3).factorial : ℕ) : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+  have hp := pow_ne_zero (2 * j.val + 3) (by norm_num only : (16 / 27 : ℝ) ≠ 0)
+  rw [mul_assoc _ _ (_ / _), ← mul_div_assoc, ← mul_assoc _ (_ / _) (Real.exp _),
+    mul_div_cancel₀ _ hp, mul_assoc _ _ (_ / _), mul_div_cancel₀ _ hf]
+  ring
 
 /-- Mellin inversion of the nine-pole combination gives exactly the
 profile used by the principal Euler lower bound. -/
@@ -786,7 +791,9 @@ theorem k131_dual_mangoldt_tail {x : ℝ} {n : ℕ} (hx : 1 ≤ x) (hz : 16 ≤ 
             (pow_nonneg ((by norm_num only : (0 : ℝ) ≤ 16).trans hz) _))
   have hA : 0 ≤ (gaussianK131Amplitude : ℝ) := Rat.cast_nonneg.mpr (by decide +kernel)
   have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+    exact
+      mul_nonneg (mul_nonneg (mul_nonneg hA (Real.exp_pos _).le) hB)
+        (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
   have hlog := ArithmeticFunction.vonMangoldt_le_log.trans (k131_tail_log_le hpos)
   calc
     _ ≤ ArithmeticFunction.vonMangoldt n * (C * (n : ℝ) ^ (-(373 / 240 : ℝ))) :=
@@ -847,7 +854,10 @@ theorem k131_reflect_tail_budget {N : ℕ} (hN : 0 < N) (hlog : 14 ≤ Real.log 
     Real.exp_le_exp.mpr
       (show Real.log (N : ℝ) * -(811 / 1680 : ℝ) ≤ 14 * -(811 / 1680 : ℝ) by linarith only [hlog])
   have hu := h.trans (div_le_div_of_nonneg_right he (by norm_num only))
-  refine (mul_le_mul_of_nonneg_left hu (by positivity)).trans_lt ?_
+  refine (mul_le_mul_of_nonneg_left hu ?_).trans_lt ?_
+  · exact
+      mul_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
+        (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
   convert k131_reflect_tail_constant using 1
   have hsum : -(19 / 30 : ℝ) * 14 + -1 + 14 * -(811 / 1680 : ℝ) = -(133 / 8) := by norm_num only
   rw [← hsum, Real.exp_add, Real.exp_add]
@@ -862,7 +872,7 @@ theorem k131_reflect_two_gt : (1 / 3 : ℝ) < 3 * Real.log 2 * (2 : ℝ) ^ (-(35
   have hp : (1 / 6 : ℝ) < (2 : ℝ) ^ (-(5 / 2 : ℝ)) := by
     rw [show (-(5 / 2 : ℝ)) = -(2 + 1 / 2) by norm_num only, Real.rpow_neg (by norm_num only),
       Real.rpow_add (by norm_num only), Real.rpow_ofNat, ← Real.sqrt_eq_rpow, inv_eq_one_div]
-    rw [lt_div_iff₀ (by positivity)]
+    rw [lt_div_iff₀ (mul_pos (pow_pos zero_lt_two _) (Real.sqrt_pos.mpr zero_lt_two))]
     nlinarith only [hs]
   have hpow :=
     Real.rpow_le_rpow_of_exponent_le (by norm_num only : (1 : ℝ) ≤ 2)
@@ -912,12 +922,13 @@ theorem k131_reflected_main_nonneg {x : ℝ} {N : ℕ} (hx : 1 ≤ x) (hz : 16 �
       exact
         mul_nonneg ArithmeticFunction.vonMangoldt_nonneg
           (mul_nonneg
-            (mul_nonneg (mul_nonneg hA (Real.exp_pos _).le) (Real.rpow_nonneg (by positivity) _))
+            (mul_nonneg (mul_nonneg hA (Real.exp_pos _).le)
+              (Real.rpow_nonneg (Nat.cast_nonneg _) _))
             (k131_inverse_nonneg (add_nonneg hz₀ (Real.log_nonneg hn))))
   have hmain : B * (1 / 3) ≤ f 2 := by
     have hlog₂ := Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 2)
     have hb := (k131_inverse_shift_bounds hz hlog₂).1
-    have hp : 0 ≤ (2 : ℝ) ^ (-(35 / 16 : ℝ)) := by positivity
+    have hp : 0 ≤ (2 : ℝ) ^ (-(35 / 16 : ℝ)) := Real.rpow_nonneg zero_lt_two.le _
     have h :=
       mul_le_mul_of_nonneg_left hb
         (show
@@ -925,7 +936,9 @@ theorem k131_reflected_main_nonneg {x : ℝ} {N : ℕ} (hx : 1 ≤ x) (hz : 16 �
             3 * Real.log 2 *
               ((gaussianK131Amplitude : ℝ) * Real.exp (-(27 / 16 : ℝ) * z) *
                 (2 : ℝ) ^ (-(35 / 16 : ℝ)))
-          by positivity)
+          from
+          mul_nonneg (mul_nonneg (by norm_num only) hlog₂)
+            (mul_nonneg (mul_nonneg hA (Real.exp_pos _).le) hp))
     dsimp only [f, w]
     rw [h₂, ArithmeticFunction.vonMangoldt_apply_prime Nat.prime_two, Nat.cast_ofNat,
       k131_dual_profile_eq hx (by norm_num only)]
@@ -1181,7 +1194,10 @@ private theorem k131_left_weight_shift {x : ℝ} (hx : 0 < x) (u t : ℝ) :
       push_cast
       ring,
     Complex.exp_add, Complex.exp_sub]
-  field_simp [Complex.exp_ne_zero]
+  rw [mul_left_comm (Complex.exp (↑(9 / 16 * u : ℝ))) (k131MellinFn s),
+    mul_left_comm (Complex.exp (↑(9 / 16 * u : ℝ))) (Complex.exp ((Real.log x : ℂ) * s)),
+    mul_div_cancel₀ _ (Complex.exp_ne_zero _)]
+  ring
 
 private theorem k131_left_weight_continuous {x : ℝ} (hx : 0 < x) :
     Continuous (k131LeftWeight x) := by
@@ -1978,20 +1994,32 @@ private theorem k131_gamma_higher_summable {j : ℕ} (hj : 0 < j) :
   have h₂ := k131_inv_pow_summable (by norm_num only : (0 : ℝ) < 35 / 32) hj
   exact ((h₁.mul_left ((-1 : ℝ) ^ j)).add h₂).neg
 
+/-- A positive shift stays positive after adding a natural index.
+This gives the denominator signs for the Gamma series and resolvents. -/
+private theorem k131_shift_pos (n : ℕ) {x : ℝ} (hx : 0 < x) : 0 < x + n := by
+  exact add_pos_of_pos_of_nonneg hx (Nat.cast_nonneg n)
+
+/-- Every reciprocal power of a positively shifted natural index is nonnegative
+since the base is positive. This controls omitted terms in the Gamma series. -/
+private theorem k131_shift_inv_nonneg (n j : ℕ) {x : ℝ} (hx : 0 < x) : 0 ≤ 1 / (x + n) ^ j := by
+  exact one_div_nonneg.mpr (pow_nonneg (k131_shift_pos n hx).le _)
+
 /-- Even Gamma coefficients are bounded above by any finite prefix:
 every omitted term is nonpositive. -/
 theorem k131_gamma_even_prefix {j : ℕ} (hj : 0 < j) (he : Even j) (N : ℕ) :
     k131GammaHigher j ≤
       (∑ n ∈ Finset.range N, -(1 / ((13 / 32 : ℝ) + n) ^ (j + 1) + 1 / (35 / 32 + n) ^ (j + 1))) /
         2 ^ (j + 1) := by
-  apply div_le_div_of_nonneg_right _ (by positivity)
+  apply div_le_div_of_nonneg_right _ (pow_nonneg zero_lt_two.le _)
   have hs := k131_gamma_higher_summable hj
   have hsign : (-1 : ℝ) ^ j = 1 := he.neg_one_pow
   have h :=
     hs.neg.sum_le_tsum (Finset.range N)
       (fun n _ ↦ by
         simp only [hsign, one_mul, neg_neg]
-        positivity)
+        exact
+          add_nonneg (k131_shift_inv_nonneg n _ (by norm_num only))
+            (k131_shift_inv_nonneg n _ (by norm_num only)))
   simpa only [hsign, one_mul, neg_neg, Finset.sum_neg_distrib, tsum_neg] using neg_le_neg h
 
 private theorem k131_pow_series_tail {N j : ℕ} (hN : 0 < N) (hj : 0 < j) :
@@ -2027,7 +2055,7 @@ theorem k131_gamma_odd_prefix {j N : ℕ} (hj : 0 < j) (ho : Odd j) (hN : 0 < N)
           (N : ℝ) ^ (-(j : ℝ)) / j) /
         2 ^ (j + 1) := by
   unfold k131GammaHigher
-  apply div_le_div_of_nonneg_right _ (by positivity)
+  apply div_le_div_of_nonneg_right _ (pow_nonneg zero_lt_two.le _)
   let f := fun n : ℕ ↦
     -(((-1 : ℝ) ^ j) * (1 / (13 / 32 + n) ^ (j + 1)) + 1 / (35 / 32 + n) ^ (j + 1))
   have hs : Summable f := k131_gamma_higher_summable hj
@@ -2048,7 +2076,7 @@ theorem k131_gamma_odd_prefix {j N : ℕ} (hj : 0 < j) (ho : Odd j) (hN : 0 < N)
   have hm : (0 : ℝ) < m := Nat.cast_pos.mpr (Nat.add_pos_right _ (Nat.succ_pos _))
   rw [he]
   refine
-    (sub_le_self _ (by positivity)).trans
+    (sub_le_self _ (k131_shift_inv_nonneg _ _ (by norm_num only))).trans
       (div_le_div_of_nonneg_left (by norm_num only) (pow_pos hm _) (pow_le_pow_left₀ hm.le ?_ _))
   exact le_add_of_nonneg_left (by norm_num only)
 
@@ -2151,7 +2179,8 @@ private theorem k131_gamma_shift_row {m k : ℕ} (G : ℕ → ℝ) :
   intro j hj hsub
   have hj' := Finset.mem_range.mp hj
   have hk := Nat.le_of_not_gt (fun h ↦ hsub (Finset.mem_range.mpr h))
-  have hz : m - j < k := by omega
+  have hz : m - j < k :=
+    (Nat.sub_lt_iff_lt_add (Nat.le_of_lt_succ hj')).mpr (Nat.sub_le_iff_le_add'.mp hk)
   rw [Nat.choose_eq_zero_of_lt hz, Nat.cast_zero, mul_zero, zero_mul]
 
 private theorem k131_gamma_monomial_shift {m : ℕ} (hm : m + 1 ≤ 20) (G : ℕ → ℝ) (t : ℝ) :
@@ -2429,9 +2458,9 @@ private theorem k131_tail_poly_zero {a : ℝ} (ha : a ≠ 0) (j : ℕ) :
     h =>
     rw [Analysis.logPowerTailPoly, zero_pow (Nat.succ_ne_zero j), zero_div, zero_add, h,
       Nat.factorial_succ, Nat.cast_mul, pow_succ]
-    field_simp [ha]
-    rw [pow_succ, pow_succ]
-    ring
+    apply (eq_div_iff (pow_ne_zero _ ha)).mpr
+    rw [← pow_succ, pow_succ' a (j + 1), mul_mul_mul_comm, div_mul_cancel₀ _ ha,
+      div_mul_cancel₀ _ (pow_ne_zero _ ha)]
 
 private theorem k131_resolvent_corr_summable {A b : ℝ} (hb : 0 < b) (W : ℝ → ℂ) (hc : Continuous W)
     (hW : ∀ t : ℝ, ‖W t‖ ≤ A / (1 + t ^ 2)) :
@@ -2446,9 +2475,10 @@ private theorem k131_resolvent_corr_summable {A b : ℝ} (hb : 0 < b) (W : ℝ �
   apply Summable.of_norm
   refine hs.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun n ↦ ?_)
   change ‖((1 / (2 * Real.pi) : ℝ) : ℂ) * (∫ t : ℝ, F n t)‖ ≤ (∫ t : ℝ, ‖F n t‖) / (2 * Real.pi)
-  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity), one_div,
+  have hpi := mul_pos (show (0 : ℝ) < 2 from zero_lt_two) Real.pi_pos
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (one_div_pos.mpr hpi), one_div,
     inv_mul_eq_div]
-  exact div_le_div_of_nonneg_right (MeasureTheory.norm_integral_le_integral_norm _) (by positivity)
+  exact div_le_div_of_nonneg_right (MeasureTheory.norm_integral_le_integral_norm _) hpi.le
 
 /-- The even central Gamma correction, after substituting the finite
 polynomial moments, is an absolutely convergent real series. -/
@@ -2464,7 +2494,7 @@ theorem k131_central_corr_summable {x : ℝ} (hx : 0 < x) (hz : 0 ≤ 9 / 4 + Re
     k131_resolvent_corr_summable (by norm_num only : (0 : ℝ) < 1 / 4) (k131CentralWeight x)
       (k131_central_weight_cont hx) hC
   refine (Complex.reCLM.summable h).congr (fun n ↦ ?_)
-  have hr := k131_central_resolvent_diff hx (show 0 < (1 / 4 : ℝ) + n by positivity)
+  have hr := k131_central_resolvent_diff hx (k131_shift_pos n (by norm_num only : (0 : ℝ) < 1 / 4))
   simp only [mul_div_assoc] at hr
   change (_ : ℂ).re = _
   rw [hr]
@@ -2493,10 +2523,7 @@ theorem k131_reflect_corr_summable {x : ℝ} (hx : 0 < x) (hz : 0 ≤ 9 / 4 + Re
       (fun t : ℝ ↦ (1 / (b : ℂ) - 1 / ((b : ℂ) + Complex.I * ((t : ℂ) / 2))) * W t)
       MeasureTheory.volume
   simp only [W, neg_neg, Complex.ofReal_neg, neg_div, mul_neg, ← sub_eq_add_neg] at hsubst
-  have hr :=
-    k131_left_resolvent_diff hx
-      (show 0 < b by
-        dsimp only [b]; positivity)
+  have hr := k131_left_resolvent_diff hx (show 0 < b from k131_shift_pos n (by norm_num only))
   rw [show (9 / 32 - b : ℝ) = -(1 / 4 + n) by
       dsimp only [b]; ring] at hr
   change
@@ -2626,8 +2653,9 @@ theorem k131_gamma_high_series (z : ℝ) :
             ((j + 1).factorial : ℝ) *
             (-((-1 : ℝ) ^ (j + 1) * (1 / (13 / 32 + n) ^ (j + 2)) + 1 / (35 / 32 + n) ^ (j + 2)) /
               2 ^ (j + 2)) := by
-    rw [(k131_moment_power_form (show (13 / 32 : ℝ) + n ≠ 0 by positivity) z).1,
-      (k131_moment_power_form (show (35 / 32 : ℝ) + n ≠ 0 by positivity) z).2, k131_moment_split,
+    have h₁ := k131_shift_pos n (by norm_num only : (0 : ℝ) < 13 / 32)
+    have h₂ := k131_shift_pos n (by norm_num only : (0 : ℝ) < 35 / 32)
+    rw [(k131_moment_power_form h₁.ne' z).1, (k131_moment_power_form h₂.ne' z).2, k131_moment_split,
       k131_moment_split, add_sub_cancel_left, add_sub_cancel_left]
     simp only [← Finset.sum_add_distrib, Finset.mul_sum, k131_power_pair]
   rw [tsum_congr he]
@@ -2755,7 +2783,7 @@ theorem k131_even_gamma_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) 
   have htail :
     (∑' n : ℕ, C (n + 1)) ≤ ∑' n : ℕ, A * (B / (5 / 4 + n) - k131UncutMoment (13 / 32 + n) z) := by
     refine Summable.tsum_le_tsum (fun n ↦ ?_) ((summable_nat_add_iff 1).mpr hC) (hcs.mul_left A)
-    have hn : 0 < (13 / 32 : ℝ) + n := by positivity
+    have hn : 0 < (13 / 32 : ℝ) + n := k131_shift_pos n (by norm_num only)
     have h := k131_uncut_le_central hn hz₀
     dsimp only [C]
     rw [Nat.cast_add, Nat.cast_one, show (1 / 4 : ℝ) + ((n : ℝ) + 1) = 5 / 4 + n by ring,
@@ -2897,9 +2925,9 @@ theorem k131_gamma_first_radius {y : ℝ} (hy : 1 ≤ y) :
     congr 1
     dsimp only [z]
     ring
-  have hy₂ : 2 * y ≠ 0 := mul_ne_zero (by norm_num only) hy₀.ne'
   rw [mul_sub, sub_div, mul_assoc A, ← mul_assoc (Real.exp (-(27 / 16 : ℝ) * z)), h₁, h₂]
-  field_simp [hy₀.ne', hy₂]
+  rw [div_mul_eq_mul_div, ← mul_div_assoc, div_div, mul_comm y (2 : ℝ), ← mul_assoc A, ←
+    mul_assoc A]
 
 /-- The three Gamma profile savings absorb the logarithmic boundary
 cost in the principal lower comparison, leaving at most 2L times the profile. -/
@@ -2912,7 +2940,10 @@ theorem k131_conductor_absorb {y L : ℝ} (hy : 1 ≤ y) :
     have hz : 0 ≤ 9 / 4 + 2 * Real.log y := by linarith only [Real.log_nonneg hy]
     have hA : 0 ≤ (gaussianK131Amplitude : ℝ) := Rat.cast_nonneg.mpr (by decide +kernel)
     have hB := k131_inverse_nonneg hz
-    positivity
+    exact
+      mul_nonneg
+        (mul_nonneg (mul_nonneg hA (Real.exp_pos _).le) (Real.rpow_nonneg (zero_le_one.trans hy) _))
+        hB
   have hc : 3 * Real.log (2 * Real.pi) ≤ 6 := by linarith only [Analysis.log_two_mul_pi_lt]
   nlinarith only [mul_le_mul_of_nonneg_right hc hR]
 
@@ -2934,7 +2965,10 @@ private theorem k131_pole_scaled (i : Fin 9) (s : ℂ) :
   have h₂ : (2 : ℂ) * (8 / 27) = 16 / 27 := by norm_num only
   have h₉ : (2 : ℂ) * (9 / 8) = 9 / 4 := by norm_num only
   rw [h₂, h₉]
-  field_simp [pow_ne_zero _ (by norm_num only : (16 / 27 : ℂ) ≠ 0)]
+  have hc : (16 / 27 : ℂ) ≠ 0 := by norm_num only
+  rw [mul_assoc (16 / 27 : ℂ) _ (_ ^ _), mul_div_mul_left _ _ hc, mul_assoc _ _ (_ / _), ←
+    mul_div_assoc, mul_div_mul_left _ _ (pow_ne_zero _ hc)]
+  ring
 
 private theorem k131_num_sum (s : ℂ) :
     (∑ i : Fin 9,
@@ -2966,7 +3000,7 @@ theorem k131_mellin_closed (s : ℂ) (hs : s + 27 / 16 ≠ 0) :
     rw [← pow_add, Nat.sub_add_cancel hm]
   change _ / d ^ (2 * i.val + 4) = _ * d ^ (20 - (2 * i.val + 4)) / d ^ 20
   rw [hpow]
-  field_simp [pow_ne_zero _ hd]
+  rw [mul_comm (d ^ (20 - (2 * i.val + 4))), mul_div_mul_right _ _ (pow_ne_zero _ hd)]
 
 /-- The modulus of K131 on the central line is a nonnegative rational
 weight, given by the squared numerator modulus over the tenth power
@@ -3033,7 +3067,7 @@ private theorem k131_mass_denominator (s : ℂ) (hs : (27 / 16 : ℂ) ^ 2 - s ^ 
   have hp : d ^ 10 = d ^ (10 - i.val) * d ^ i.val := by rw [← pow_add, he]
   change _ / d ^ (10 - i.val) = _ * d ^ i.val / d ^ 10
   rw [hp]
-  field_simp [pow_ne_zero _ hd]
+  rw [mul_div_mul_right _ _ (pow_ne_zero _ hd)]
 
 /-- The partial-fraction kernel agrees with the absolute K131 weight
 at each real ordinate, including ordinate zero. -/
@@ -3044,7 +3078,8 @@ theorem k131_mass_central (t : ℝ) :
     push_cast
     rw [mul_pow, Complex.I_sq]
     ring
-  have hp : 0 < t ^ 2 + (27 / 16 : ℝ) ^ 2 := by positivity
+  have hp : 0 < t ^ 2 + (27 / 16 : ℝ) ^ 2 :=
+    add_pos_of_nonneg_of_pos (sq_nonneg _) (by norm_num only)
   have hd : (27 / 16 : ℂ) ^ 2 - (Complex.I * (t : ℂ)) ^ 2 ≠ 0 := by
     rw [hden]
     exact Complex.ofReal_ne_zero.mpr hp.ne'
@@ -3119,7 +3154,8 @@ theorem k131_mass_decay :
       Nat.le_sub_of_add_le
         (by simpa only [Nat.add_comm 1] using (Nat.succ_le_of_lt i.isLt).trans (by decide : 9 ≤ 10))
     rw [norm_div, norm_pow]
-    apply div_le_div_of_nonneg_left (norm_nonneg _) (by positivity)
+    apply
+      div_le_div_of_nonneg_left (norm_nonneg _) (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _))
     exact hd.trans (by simpa only [pow_one] using pow_le_pow_right₀ hd₁ hm)
   unfold k131MassFn
   rw [norm_mul]
@@ -3132,7 +3168,9 @@ theorem k131_mass_decay :
       exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum (fun i _ ↦ hterm i)) (norm_nonneg _)
     _ ≤ _ := by
       rw [← mul_div_assoc]
-      exact div_le_div_of_nonneg_right (le_add_of_nonneg_right zero_le_one) (by positivity)
+      exact
+        div_le_div_of_nonneg_right (le_add_of_nonneg_right zero_le_one)
+          (add_nonneg zero_le_one (sq_nonneg _))
 
 /-- The K131 mass kernel is integrable on every vertical line within
 the closed contour strip. -/
@@ -3169,7 +3207,9 @@ theorem k131_mass_line_int {c : ℝ} (hl : -(3 / 4 : ℝ) ≤ c) (hu : c ≤ 3 /
         rw [hre]; exact hu)
   refine hd.trans ?_
   rw [Complex.sq_norm, Complex.normSq_apply, hre, him, ← div_eq_mul_inv]
-  exact div_le_div_of_nonneg_left hC.le (by positivity) (by nlinarith only [sq_nonneg c])
+  exact
+    div_le_div_of_nonneg_left hC.le (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _))
+      (by nlinarith only [sq_nonneg c])
 
 private noncomputable def k131MassHalf (a : ℝ) (j : ℕ) (u : ℝ) : ℂ :=
   (u : ℂ) ^ (a : ℂ) • Analysis.mellinLogPowerWeight j u
@@ -3270,6 +3310,16 @@ private theorem k131_symmetric_init {a : ℝ} {s : ℂ} (hl : -a < s.re) (hu : s
     simp only [smul_eq_mul, div_eq_mul_inv, mul_comm]
   · simp only [smul_eq_mul, mul_add, ← mul_div_assoc, inv_mul_cancel₀ hk]
 
+/-- For nonzero pole factors, distributing their sum cancels one factor
+in each reciprocal term of the symmetric Mellin recurrence. -/
+private theorem k131_pole_step {p q : ℂ} (hp : p ≠ 0) (hq : q ≠ 0) (m n : ℕ) :
+    (p + q) * (1 / (p ^ (m + 1) * q ^ (n + 1))) =
+      1 / (p ^ m * q ^ (n + 1)) + 1 / (p ^ (m + 1) * q ^ n) := by
+  rw [add_mul, ← mul_div_assoc, ← mul_div_assoc]
+  congr 1
+  · rw [pow_succ' p, mul_assoc, mul_div_mul_left _ _ hp]
+  · rw [pow_succ q, ← mul_assoc, mul_comm q 1, mul_div_mul_right _ _ hq]
+
 /-- The symmetric profile transforms to the sum of the two reciprocal
 products for every positive total degree on the strip between the poles. -/
 theorem k131_symmetric_profile_mellin {a : ℝ} {s : ℂ} (hl : -a < s.re) (hu : s.re < a) (m n : ℕ)
@@ -3306,9 +3356,11 @@ theorem k131_symmetric_profile_mellin {a : ℝ} {s : ℂ} (hl : -a < s.re) (hu :
       rw [k131SymmetricProfile]
       push_cast
       simp only [smul_eq_mul, div_eq_mul_inv, mul_comm]
-    · simp only [smul_eq_mul, pow_succ]
-      field_simp [hp, hm₀, Complex.ofReal_ne_zero.mpr ha.ne']
-      ring
+    · have hc : 2 * (a : ℂ) ≠ 0 := mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr ha.ne')
+      apply mul_left_cancel₀ hc
+      rw [smul_eq_mul, mul_inv_cancel_left₀ hc, show 2 * (a : ℂ) = (a + s) + (a - s) by ring,
+        mul_add, k131_pole_step hp hm₀, k131_pole_step hp hm₀]
+      ac_rfl
 
 private theorem k131_mellin_finsum {ι : Type*} (I : Finset ι) (F : ι → ℝ → ℂ) (V : ι → ℂ) (s : ℂ)
     (h : ∀ i ∈ I, HasMellin (F i) s (V i)) :
@@ -3641,7 +3693,7 @@ theorem k131_mass_axis_cap {t : ℝ} (ht : 6 ≤ |t|) :
       Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hd₀.le, he, pow_succ, ← div_div]
     exact
       div_le_div_of_nonneg_right
-        (div_le_div_of_nonneg_left (abs_nonneg _) (by positivity)
+        (div_le_div_of_nonneg_left (abs_nonneg _) (pow_pos (by norm_num only) _)
           (pow_le_pow_left₀ (by norm_num only) hd _))
         hd₀.le
   unfold k131MassFn
@@ -3659,7 +3711,8 @@ theorem k131_mass_axis_cap {t : ℝ} (ht : 6 ≤ |t|) :
     _ ≤ _ := by
       rw [div_div]
       exact
-        div_le_div_of_nonneg_left zero_le_one (by positivity)
+        div_le_div_of_nonneg_left zero_le_one
+          (mul_pos (by norm_num only) (add_pos_of_nonneg_of_pos (sq_nonneg _) (by norm_num only)))
           (mul_le_mul_of_nonneg_left
             (by
               dsimp only [d]; linarith only)

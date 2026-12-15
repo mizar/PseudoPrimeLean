@@ -667,13 +667,7 @@ private theorem endpoint_edge_term (y : ℝ) (hy : 1000 ≤ y) :
   rw [h, Real.rpow_neg hy₀.le, ← Nat.cast_ofNat (R := ℝ) (n := 5), Real.rpow_natCast]
   have hi : (y ^ (5 : ℕ))⁻¹ ≤ ((1000 : ℝ) ^ (5 : ℕ))⁻¹ :=
     inv_anti₀ (by norm_num only) (pow_le_pow_left₀ (by norm_num only) hy _)
-  have he :=
-    mul_le_mul hi endpoint_edge_loss_upper
-      (by
-        unfold gaussianK131EdgeLoss
-        rw [k131_amplitude_eq]
-        positivity)
-      (by norm_num only)
+  have he := mul_le_mul hi endpoint_edge_loss_upper k131_edge_loss_pos.le (by norm_num only)
   linarith only [he]
 
 /-- The reciprocal-radius and fifth-power terms at the left endpoint

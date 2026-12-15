@@ -97,8 +97,7 @@ private theorem log_pole_trivial_bound (hRH : RiemannHypothesis) {x : ℝ} (hx :
       (fun k : ℕ ↦ (1 : ℝ) / (4 * ((k : ℝ) + 1) ^ 2)) = fun k : ℕ ↦
         (1 / 4 : ℝ) * (1 / ((k : ℝ) + 1) ^ 2) := by
       funext k
-      have hk : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-      field_simp [hk.ne']
+      rw [← div_div, mul_one_div]
     rw [h, tsum_mul_left, Analysis.tsum_shifted_basel_eq]
     ring
   linarith only [he, hZ', ht, AnalyticNumberTheory.RiemannZeta.logTrivialSeries_le_pi_sq_div_24 hx]

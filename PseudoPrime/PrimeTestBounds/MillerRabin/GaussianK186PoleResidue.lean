@@ -171,7 +171,8 @@ private theorem norm_resolvent_diff_le {s ρ : ℂ} (hs : 1 / 3 ≤ s.re - 1 / 2
     rw [norm_sub_rev t s] at h
     linarith only [h, hsl, hdist]
   have he : 1 / (s - ρ) - 1 / (t - ρ) = (t - s) / ((s - ρ) * (t - ρ)) := by
-    field_simp [hs₀, ht₀]
+    rw [div_sub_div _ _ hs₀ ht₀]
+    congr 1
     ring
   rw [he, norm_div, norm_mul, norm_sub_rev t s, Complex.normSq_eq_norm_sq, mul_one_div]
   have hp : 0 < ‖t - ρ‖ := norm_pos_iff.mpr ht₀

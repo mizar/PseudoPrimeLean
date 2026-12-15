@@ -48,9 +48,8 @@ private theorem middle_balanced_profile_log (a : ℚ) (ha : 2 ≤ (a : ℝ)) (m 
       (-Real.log u)] at h
   have hr := Complex.ofReal_injective (by simpa only [← Complex.ofReal_mul, abs_neg] using h)
   have hp : Real.pi ≠ 0 := Real.pi_ne_zero
-  field_simp (disch := exact hp) at hr
-  simp only [neg_mul]
-  linarith only [hr]
+  rw [← div_div, mul_assoc Real.pi, ← mul_assoc _ Real.pi, div_mul_cancel₀ _ hp] at hr
+  exact (mul_left_cancel₀ (by norm_num only : (1 / 2 : ℝ) ≠ 0) hr).symm
 
 /-- At a positive argument the mass profile is half the common exponential
 times the rational Fourier polynomial. -/

@@ -29,7 +29,9 @@ private theorem euler_psi_rh (hRH : RiemannHypothesis) {t : ℝ} (ht : 101 ≤ t
     _ ≤ Real.log t ^ 2 / (8 * Real.pi) * Real.sqrt t :=
       h.trans
         (mul_le_mul_of_nonneg_right
-          (div_le_div_of_nonneg_right (by simpa only [pow_two] using hn) (by positivity)) hs.le)
+          (div_le_div_of_nonneg_right (by simpa only [pow_two] using hn)
+            ((by norm_num only : (0 : ℝ) ≤ 24).trans hπ))
+          hs.le)
     _ ≤ _ := by
       rw [mul_comm, ← mul_div_assoc]
       exact div_le_div_of_nonneg_left (mul_nonneg hs.le (sq_nonneg _)) (by norm_num only) hπ

@@ -93,7 +93,8 @@ public theorem gaussian_six_pole_resolvent_norm {ρ : ℂ} (hre : ρ.re = 1 / 2)
     rw [pow_two, norm_mul]
     exact mul_le_mul hs hρ hg.le (norm_nonneg _)
   have hmain : (z : ℂ) ^ 5 / s - (z : ℂ) ^ 5 / ρ = (z : ℂ) ^ 5 * (ρ - s) / (s * ρ) := by
-    field_simp [norm_pos_iff.mp (hg.trans_le hs), norm_pos_iff.mp (hg.trans_le hρ)]
+    rw [div_sub_div _ _ (norm_pos_iff.mp (hg.trans_le hs)) (norm_pos_iff.mp (hg.trans_le hρ)),
+      mul_sub, mul_comm s]
   have h₁ : ‖(z : ℂ) ^ 5 / s - (z : ℂ) ^ 5 / ρ‖ ≤ z ^ 5 / g ^ 2 := by
     rw [hmain, hdiff, norm_div, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg hz0]

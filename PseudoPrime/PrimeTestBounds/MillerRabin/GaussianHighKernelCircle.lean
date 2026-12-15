@@ -37,7 +37,7 @@ public theorem high_gaussian_circle_factor (K : KernelId) {w : ℂ} (hw : w ≠ 
   rw [div_pow,
     show w ^ (K.degree + 2) = w ^ (K.degree - j) * w ^ j * w ^ 2 by
       rw [← pow_add w (K.degree - j) j, Nat.sub_add_cancel hj', pow_add]]
-  field_simp [hw]
+  exact high_cancel_kernel_power hw _ _ _ _
 
 /-- The ratio of the two conjugate-length shifts on the vertical line has
 unit norm. This is the circle variable used in the Gram integral. -/

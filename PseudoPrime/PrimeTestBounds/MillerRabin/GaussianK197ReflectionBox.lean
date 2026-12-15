@@ -261,7 +261,8 @@ theorem gaussian_joint_moment_lower_197 {l u : ℚ} {r : ℝ} (hr : 1 ≤ r) (hl
           (show 0 ≤ (↑(max 0 (jointShiftUpper197 l u j)) : ℝ) by
             exact_mod_cast (le_max_left 0 (jointShiftUpper197 l u j))))
   have hc : -4 * ((11 / 10 : ℝ) ^ 5 / 120 * r ^ (-(11 / 5) : ℝ)) ≤ 0 :=
-    mul_nonpos_of_nonpos_of_nonneg (by norm_num only) (by positivity)
+    mul_nonpos_of_nonpos_of_nonneg (by norm_num only)
+      (mul_nonneg (by norm_num only) (Real.rpow_nonneg (zero_le_one.trans hr) _))
   exact (mul_le_mul_of_nonpos_left h hc).trans hb
 
 /-- The constant coefficient of the translated box also bounds the

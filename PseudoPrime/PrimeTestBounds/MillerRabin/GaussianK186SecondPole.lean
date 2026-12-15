@@ -178,7 +178,7 @@ private theorem exists_zero_of_deriv_close {f f' : ℂ → ℂ} {c b : ℂ} {r :
       exact ((hasDerivAt_id z).sub ((hd z hz).div_const b)).hasDerivWithinAt
     · intro z hz
       change ‖1 - f' z / b‖ ≤ (k : ℝ)
-      rw [show 1 - f' z / b = (b - f' z) / b by field_simp [hb], norm_div, norm_sub_rev]
+      rw [show 1 - f' z / b = (b - f' z) / b by rw [sub_div, div_self hb], norm_div, norm_sub_rev]
       exact (div_le_iff₀ hnorm).mpr (hclose z hz)
   have hmap : Set.MapsTo T B B := by
     intro z hz
@@ -294,6 +294,15 @@ private theorem k186TickRoot :
   rw [hcoef] at h
   linarith only [h, hb]
 
+/-- A nonzero power u in the scale cancels the denominator of the
+corresponding monomial. Keeping the coefficients abstract avoids unfolding
+the tick table when factoring the reflected numerator. -/
+private theorem tick_scale_cancel {u : ℂ} (hu : u ≠ 0) (a d x p : ℂ) :
+    a / d * x * p = x * u / d * (a * (p / u)) := by
+  rw [mul_comm x u, mul_div_assoc, mul_assoc u, mul_left_comm u, mul_left_comm u,
+    mul_div_cancel₀ _ hu]
+  ring
+
 /-- In the nonzero shifted coordinate, factor the compact numerator into its leading power
 and the integer coefficient polynomial evaluated at the ratio of the shifted factors. -/
 private theorem tick_eval_factor {x : ℂ} (hx : x ≠ 0) :
@@ -310,7 +319,7 @@ private theorem tick_eval_factor {x : ℂ} (hx : x ≠ 0) :
   have hsub : 40 - j + j = 40 := Nat.sub_add_cancel (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
   have hp : x ^ 40 = x ^ (40 - j) * x ^ j := by rw [← pow_add, hsub]
   rw [div_pow, hp]
-  field_simp [hx, pow_ne_zero _ hx]
+  exact tick_scale_cancel (pow_ne_zero j hx) _ _ _ _
 
 /-- Move from the ratio coordinate back to the reflected argument of the phase kernel. -/
 private noncomputable def poleCoordinate (w : ℂ) : ℂ :=
@@ -352,7 +361,8 @@ private theorem poleCoordinateBounds (w : ℂ) (hw : ‖w - toComplexGQ cGQ‖ �
     have h :
       poleCoordinate w - poleCoordinate c = ((11 / 2 : ℂ) * (c - w)) / ((w - 1) * (c - 1)) := by
       unfold poleCoordinate
-      field_simp [hw', hc']
+      rw [add_sub_add_left_eq_sub, div_sub_div _ _ hw' hc']
+      congr 1
       ring
     rw [h, norm_div, norm_mul, norm_mul, norm_sub_rev c w]
     have hn : ‖(11 / 2 : ℂ)‖ = 11 / 2 := by rw [norm_div, Complex.norm_ofNat, Complex.norm_ofNat]
@@ -392,6 +402,15 @@ private theorem poleCoordinateBounds (w : ℂ) (hw : ‖w - toComplexGQ cGQ‖ �
     ⟨sub_ne_zero.mp hw', by linarith only [hRe.1, hrlo], by linarith only [hRe.2, hrhi], by
       linarith only [hIm.1, hilo], by linarith only [hIm.2, hihi]⟩
 
+/-- At a ratio other than one, subtracting twice the pole location and
+dividing by the reflected coordinate recovers the ratio. This identifies
+the argument of the polynomial and its derivative at the reflected pole. -/
+private theorem reflected_tick_ratio {w : ℂ} (hw : w - 1 ≠ 0) :
+    (-(11 / 2) / (w - 1) - 2 * (11 / 4)) / (-(11 / 2) / (w - 1)) = w := by
+  rw [div_eq_iff (div_ne_zero (by norm_num only) hw), ← mul_div_assoc w, eq_div_iff hw, sub_mul,
+    div_mul_cancel₀ _ hw]
+  ring
+
 /-- A root in the ratio coordinate gives a zero of the reflected numerator after the change
 of variable. -/
 private theorem tickReflection {w : ℂ} (hw : w ≠ 1) (hz : tickPolynomial.eval w = 0) :
@@ -402,13 +421,12 @@ private theorem tickReflection {w : ℂ} (hw : w ≠ 1) (hz : tickPolynomial.eva
     ring
   have hx : -poleCoordinate w + 11 / 4 ≠ 0 := by
     rw [h]
-    exact div_ne_zero (by norm_num) hw'
+    exact div_ne_zero (by norm_num only) hw'
   rw [tick_eval_factor hx]
   have he :
     ((-poleCoordinate w + 11 / 4) - 2 * (11 / 4 : ℂ)) / (-poleCoordinate w + 11 / 4) = w := by
     rw [h]
-    field_simp [hw']
-    ring
+    exact reflected_tick_ratio hw'
   rw [he, hz, mul_zero]
 
 /-- The rational reciprocal maps to the complex inverse. -/
@@ -442,7 +460,8 @@ private theorem reciprocalNear {w : ℂ} (hw : ‖w - toComplexGQ cGQ‖ ≤ 1 /
   refine ⟨hw', ?_⟩
   rw [reciprocalGQ_cast]
   change ‖w⁻¹ - c⁻¹‖ ≤ _
-  have h : w⁻¹ - c⁻¹ = (c - w) / (w * c) := by field_simp [hw', hc']
+  have h : w⁻¹ - c⁻¹ = (c - w) / (w * c) := by
+    rw [← one_div, ← one_div, div_sub_div _ _ hw' hc', one_mul, mul_one]
   rw [h, norm_div, norm_mul, norm_sub_rev c w]
   have hprod : 1 ≤ ‖w‖ * ‖c‖ := by
     simpa only [one_mul] using mul_le_mul hwl.le hcl.le (by norm_num only) (norm_nonneg w)
@@ -456,7 +475,7 @@ private theorem tickOpposite {w : ℂ} (h0 : w ≠ 0) (h1 : w ≠ 1) (hz : tickP
   have h1' : w - 1 ≠ 0 := sub_ne_zero.mpr h1
   have he : poleCoordinate w + 11 / 4 = (11 / 2) * w / (w - 1) := by
     unfold poleCoordinate
-    field_simp [h1']
+    rw [eq_div_iff h1', add_mul, add_mul, div_mul_cancel₀ _ h1']
     ring
   have hx : poleCoordinate w + 11 / 4 ≠ 0 := by
     rw [he]
@@ -465,7 +484,8 @@ private theorem tickOpposite {w : ℂ} (h0 : w ≠ 0) (h1 : w ≠ 1) (hz : tickP
   have hf :
     ((poleCoordinate w + 11 / 4) - 2 * (11 / 4 : ℂ)) / (poleCoordinate w + 11 / 4) = w⁻¹ := by
     rw [he]
-    field_simp [h0, h1']
+    rw [div_eq_iff (div_ne_zero (mul_ne_zero (by norm_num only) h0) h1'), ← mul_div_assoc w⁻¹,
+      mul_comm _ w, inv_mul_cancel_left₀ h0, eq_div_iff h1', sub_mul, div_mul_cancel₀ _ h1']
     ring
   rw [hf]
   have hsum : ((((coefficientTicks .k186).sum : ℤ) : ℂ)) ≠ 0 := by
@@ -495,8 +515,7 @@ private theorem tick_reflected_simple {w : ℂ} (h1 : w ≠ 1) (hz : tickPolynom
   have hr : ratio z = w := by
     unfold ratio
     rw [hx']
-    field_simp [h1']
-    ring
+    exact reflected_tick_ratio h1'
   have hxD : HasDerivAt x (-1) z := by
     simpa only [x, Pi.neg_apply, id_eq] using (hasDerivAt_id z).neg.add_const (11 / 4)
   have hratio : HasDerivAt ratio (-(11 / 2 : ℂ) / x z ^ 2) z := by

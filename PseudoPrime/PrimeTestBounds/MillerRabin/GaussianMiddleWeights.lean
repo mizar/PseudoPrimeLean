@@ -129,12 +129,17 @@ private theorem weight_block3 (i : Fin 13) :
     spectralWeightTicks (39 + i) ≤ middleSpectralTicks (39 + i) :=
   (by decide +kernel : ∀ j : Fin 13, spectralWeightTicks (39 + j) ≤ middleSpectralTicks (39 + j)) i
 
+/-- The decimal scale times the geometric factor is nonnegative for every row.
+The two positive bases preserve order when dividing the spectral tick bounds. -/
+public theorem middle_tick_scale_nonneg (j : ℕ) : (0 : ℝ) ≤ 10 ^ 12 * 14 ^ j := by
+  exact mul_nonneg (by norm_num only) (pow_nonneg (by norm_num only) _)
+
 /-- The verified table bounds the real inverse-height weight on every degree
 used by either middle kernel. -/
 public theorem middle_spectral_weight_le {j : ℕ} (hj : j < 52) :
     middleSpectralWeight middleZeroLower j ≤ (middleSpectralTicks j : ℝ) / (10 ^ 12 * 14 ^ j) := by
   apply (spectral_weight_ticks_le j).trans
-  apply div_le_div_of_nonneg_right _ (by positivity)
+  apply div_le_div_of_nonneg_right _ (middle_tick_scale_nonneg j)
   apply Nat.cast_le.mpr
   by_cases h0 : j < 13
   · exact weight_block0 ⟨j, h0⟩
@@ -172,7 +177,7 @@ public theorem middle_spectral_sum_le_ticks (P : Polynomial ℝ) (b : ℝ) {N : 
         A j * (j.factorial : ℝ) * ((middleSpectralTicks j : ℝ) / (10 ^ 12 * 14 ^ j)) := by
   rw [middle_spectral_weighted_mass]
   have hpos (j : ℕ) : 0 ≤ (middleSpectralTicks j : ℝ) / (10 ^ 12 * 14 ^ j) := by
-    exact div_nonneg (Nat.cast_nonneg _) (by positivity)
+    exact div_nonneg (Nat.cast_nonneg _) (middle_tick_scale_nonneg j)
   refine
     (Finset.sum_le_sum (fun j hj ↦ ?_)).trans
       (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr (Nat.succ_le_succ hN))

@@ -114,7 +114,7 @@ public theorem middle_spectral_row_le (r q : PolyRow) (N : ℕ) (hRH : RiemannHy
   refine
     mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (add_le_add le_rfl ?_) (Nat.cast_nonneg _))
-      (div_nonneg (Nat.cast_nonneg _) (by positivity))
+      (div_nonneg (Nat.cast_nonneg _) (middle_tick_scale_nonneg j))
   have hn : 0 ≤ (q.spectralCutCoeff d j : ℝ) :=
     Rat.cast_nonneg.mpr (div_nonneg (abs_nonneg _) (abs_nonneg _))
   rw [mul_assoc (4 : ℝ)]

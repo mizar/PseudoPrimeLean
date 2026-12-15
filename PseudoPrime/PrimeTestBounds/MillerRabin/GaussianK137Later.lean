@@ -55,7 +55,10 @@ private theorem gaussian_principal_gamma_lower (hRH : RiemannHypothesis) {y B G 
     have hlog := Real.log_nonneg hx
     unfold quarterWeight656
     simp only [Real.sqrt_one, one_div, inv_one, one_mul, Real.log_inv, sub_neg_eq_add]
-    positivity
+    have hv :=
+      mul_nonneg (by norm_num only : (0 : ℝ) ≤ 11 / 10)
+        (add_nonneg (by norm_num only : (0 : ℝ) ≤ 21 / 8) hlog)
+    exact div_nonneg (mul_nonneg (pow_nonneg hv _) (Real.exp_pos _).le) (by norm_num only)
   have hcoeff : (100 / 31 - 1.7875 + 3 * Real.log (2 * Real.pi) - 6.48 : ℝ) ≤ 0.6 := by
     linarith only [Analysis.log_two_mul_pi_lt]
   have hend :=
@@ -194,7 +197,11 @@ private theorem k137_later_pair_false {p q r : ℕ} [NeZero p] [NeZero q] [NeZer
           have hz :=
             add_nonneg (add_nonneg (by norm_num only : (0 : ℝ) ≤ 21 / 8) (Real.log_nonneg hx))
               (Real.log_natCast_nonneg n)
-          positivity)
+          refine
+            mul_nonneg (mul_nonneg ?_ (Real.rpow_nonneg (sq_nonneg y) _))
+              (mul_nonneg ArithmeticFunction.vonMangoldt_nonneg
+                (div_nonneg (pow_nonneg hz _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)))
+          exact div_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le) (by norm_num only))
   have hmain := k137_principal_lower hG.riemann hy hB
   have hcond := quarter_main_conductor_box_663 hy₁
   rw [ite_eq_left ((by norm_num only : (1319 / 4 : ℝ) ≤ 663 / 2).trans hy.1)] at hcond

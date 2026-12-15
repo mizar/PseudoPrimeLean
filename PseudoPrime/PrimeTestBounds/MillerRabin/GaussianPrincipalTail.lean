@@ -116,7 +116,7 @@ private theorem principal_edge_cancel_le (w : ℂ) {t : ℝ} (ht : t ≠ 0) :
     apply ht
     rw [← him, h, Complex.zero_im]
   have cancel (b : ℂ) (hb : b + z ≠ 0) : w / (-z) + w / (b + z) = -(w * b) / (z * (b + z)) := by
-    field_simp [hz, hb]
+    rw [div_neg, ← neg_div, div_add_div _ _ hz hb]
     ring
   have he : w / (-z) + w / (1 / 2 + z) = -(w / 2) / (z * (1 / 2 + z)) := by
     simpa only [mul_one_div] using cancel (1 / 2) hn

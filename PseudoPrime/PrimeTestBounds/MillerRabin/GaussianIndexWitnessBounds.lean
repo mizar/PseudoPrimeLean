@@ -282,7 +282,8 @@ theorem gaussian6_5_primeWitness_index_four_GRH {n : ℕ} [NeZero n] (hnOdd : Od
   have hspos : 0 < gaussian6FifthsRoot (Real.log n) := gaussian6FifthsRoot_pos hL
   have hsbound : 17 ≤ gaussian6FifthsRoot (Real.log n) := by
     nlinarith only [hrootSq, hrbound, hspos]
-  have hwidth : 0 < 1 / (3 * gaussian6FifthsRoot (Real.log n)) := by positivity
+  have hwidth : 0 < 1 / (3 * gaussian6FifthsRoot (Real.log n)) :=
+    one_div_pos.mpr (mul_pos (by norm_num only) hspos)
   have hwidth1 : 1 / (3 * gaussian6FifthsRoot (Real.log n)) ≤ 1 / 2 := by
     apply one_div_le_one_div_of_le (by norm_num only)
     nlinarith only [hsbound]
@@ -340,7 +341,8 @@ theorem exists_prime_gaussian18_indexFour_GRH {n : ℕ} [NeZero n] (hnOdd : Odd 
     exact gaussian18Radius_lower_455_over_2 hL
   have hspos : 0 < gaussian18Root (Real.log n) := gaussian18Root_pos hL
   have hsbound : 15 ≤ gaussian18Root (Real.log n) := gaussian18Root_lower_15 hL
-  have hwidth : 0 < 1 / (3 * gaussian18Root (Real.log n)) := by positivity
+  have hwidth : 0 < 1 / (3 * gaussian18Root (Real.log n)) :=
+    one_div_pos.mpr (mul_pos (by norm_num only) hspos)
   have hwidth1 : 1 / (3 * gaussian18Root (Real.log n)) ≤ 1 / 2 := by
     apply one_div_le_one_div_of_le (by norm_num only)
     nlinarith only [hsbound]

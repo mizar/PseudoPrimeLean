@@ -165,13 +165,10 @@ theorem gaussian6_budget240 {L : ℝ} (hL : 240 ≤ L) :
       7 * e * d / (6 * c) + a / s + v / r := by
     dsimp only [a, v]
     have hc : c ≠ 0 := by norm_num only [c, gaussian6FifthsConductor]
-    field_simp (disch :=
-      first
-      | exact hs0.ne'
-      | exact hr0.ne'
-      | exact hc
-      | norm_num only)
-    linear_combination -70000 * e * s * hroot - 70000 * e * b * heq
+    have hLsolve : L = (d * r - b * s - 6) / c := (eq_div_iff hc).mpr (by linarith only [hroot])
+    rw [hLsolve, ← heq]
+    simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+    linear_combination (7 * e / 6 * c⁻¹) * (d * (s * s⁻¹ + 1) - b * s⁻¹) * (mul_inv_cancel₀ hs0.ne')
   have ha : 0 ≤ a := by
     norm_num only [a, g, e, b, c, gaussian6FifthsIndex, gaussian6FifthsEndpoint,
       gaussian6FifthsBeta, gaussian6FifthsMass, gaussian6FifthsConductor]

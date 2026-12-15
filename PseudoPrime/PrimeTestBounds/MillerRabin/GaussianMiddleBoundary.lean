@@ -200,7 +200,8 @@ public theorem middle_signed_boundary_0503 (hRH : RiemannHypothesis) {s W w κ v
         apply div_le_div_of_nonneg_right _ (by linarith only [hπ])
         nlinarith only [mul_le_mul_of_nonneg_left hlogs hs₀.le]
       _ ≤ ((109 / 125) * s ^ 2) / (201 / 8) :=
-        div_le_div_of_nonneg_left (by positivity) (by norm_num only) hπ
+        div_le_div_of_nonneg_left (mul_nonneg (by norm_num only) (sq_nonneg s)) (by norm_num only)
+          hπ
       _ = _ := by ring
   · have hprod := mul_le_mul hκ hv hv0 (by norm_num only : (0 : ℝ) ≤ 7 / 1000)
     norm_num only at hprod ⊢
@@ -231,7 +232,8 @@ public theorem middle_signed_boundary_04999 (hRH : RiemannHypothesis) {s W w κ 
         apply div_le_div_of_nonneg_right _ (by linarith only [hπ])
         nlinarith only [mul_le_mul_of_nonneg_left hlogs hs₀.le]
       _ ≤ ((2169 / 2500) * s ^ 2) / (201 / 8) :=
-        div_le_div_of_nonneg_left (by positivity) (by norm_num only) hπ
+        div_le_div_of_nonneg_left (mul_nonneg (by norm_num only) (sq_nonneg s)) (by norm_num only)
+          hπ
       _ = _ := by ring
   · have hprod := mul_le_mul hκ hv hv0 (by norm_num only : (0 : ℝ) ≤ 7 / 1000)
     norm_num only at hprod ⊢

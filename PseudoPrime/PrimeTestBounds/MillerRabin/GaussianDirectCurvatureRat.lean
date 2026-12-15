@@ -12,7 +12,6 @@ import PseudoPrime.Analysis.BernsteinIntegral
 import Mathlib.Data.List.Forall2
 public import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
 
 /-! # Shared rational coefficients for the Gaussian curvature checks -/
 
@@ -575,17 +574,11 @@ public theorem gaussian_curv_row_tick_le {G rn rd wn wd : ℤ} (hG : 0 < G) (hrd
       ((j : ℤ) + 1) * ((j : ℤ) + 1 + 1) * wd ^ 2) hG (pow_pos hrd 2) (mul_pos hrd hwn)
       (pow_pos hwn 2) (h j) (h (j + 1)) (h (j + 2))
   rw [gaussian_local_curv_coeff]
-  have hr : (rd : ℝ) ≠ 0 := (Int.cast_pos.mpr hrd : (0 : ℝ) < rd).ne'
-  have hw : (wn : ℝ) ≠ 0 := (Int.cast_pos.mpr hwn : (0 : ℝ) < wn).ne'
-  have hd : (wd : ℝ) ≠ 0 := (Int.cast_pos.mpr hwd : (0 : ℝ) < wd).ne'
   convert ht using 2
   · simp only [Int.cast_mul, Int.cast_pow, Int.cast_add, Int.cast_natCast, Int.cast_neg,
       Int.cast_ofNat, Int.cast_one, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
-    field_simp (disch :=
-      first
-      | exact hr
-      | exact hw
-      | exact hd)
+    apply mul_right_cancel₀ (Int.cast_ne_zero.mpr hwd.ne' : (wd : ℝ) ≠ 0)
+    simp only [div_eq_mul_inv, mul_inv_rev, inv_inv, ← inv_pow]
     ring
   · rfl
 

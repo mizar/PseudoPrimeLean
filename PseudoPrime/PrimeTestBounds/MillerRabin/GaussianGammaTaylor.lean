@@ -32,7 +32,8 @@ theorem gamma_beta_moment (i j : ℕ) {z : ℝ} (hz : 0 < z) :
     dsimp only [G]
     rw [show 1 - v / z = (z - v) / z by rw [sub_div, div_self hz.ne']]
     rw [div_pow, div_pow, pow_add]
-    field_simp [hc, hz.ne', pow_ne_zero i hz.ne', pow_ne_zero j hz.ne']
+    rw [mul_assoc c, ← mul_assoc, div_mul_cancel₀ _ hc, mul_mul_mul_comm,
+      mul_div_cancel₀ _ (pow_ne_zero i hz.ne'), mul_div_cancel₀ _ (pow_ne_zero j hz.ne')]
   simp only [hscale, intervalIntegral.integral_const_mul, hG, pow_succ]
   ring
 
@@ -98,14 +99,15 @@ private theorem gamma_taylor_factorial (i j : ℕ) (c w : ℚ) :
     have hn := Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right i j)
     rw [Nat.add_sub_cancel_left] at hn
     exact_mod_cast hn
-  have h₁ : (((i + j).choose i : ℕ) : ℚ) ≠ 0 :=
-    (Nat.cast_pos.mpr (Nat.choose_pos (Nat.le_add_right i j))).ne'
-  have h₂ : (j.factorial : ℚ) ≠ 0 := (Nat.cast_pos.mpr (Nat.factorial_pos j)).ne'
-  have h₃ : 0 < ((i + j : ℕ) : ℚ) + 1 := add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one
   rw [Nat.factorial_succ, Nat.cast_mul, ← h]
-  simp only [Nat.cast_add, Nat.cast_one] at h₃ ⊢
   have h₄ : (i.factorial : ℚ) ≠ 0 := (Nat.cast_pos.mpr (Nat.factorial_pos i)).ne'
-  field_simp [h₁, h₂, h₃.ne', h₄]
+  rw [Nat.cast_add (i + j) 1, Nat.cast_one, div_mul_eq_mul_div, div_div, div_div, ← mul_assoc w, ←
+    mul_assoc (↑j.factorial : ℚ),
+    show
+      (↑(i + j : ℕ) + 1 : ℚ) * (↑((i + j).choose i) * ↑i.factorial * ↑j.factorial) =
+        (↑j.factorial * ↑((i + j).choose i) * (↑(i + j : ℕ) + 1)) * ↑i.factorial
+      by ring,
+    mul_div_mul_right _ _ h₄]
 
 /-- In factorial-scaled coefficients the Taylor moment is a convolution
 with a geometric row of length `m+1`. -/

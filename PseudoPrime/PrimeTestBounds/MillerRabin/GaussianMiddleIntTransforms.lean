@@ -227,11 +227,22 @@ public theorem PolyRow.poly_of_secondMatches {N : ℕ} {a b : ℤ} {p q : PolyRo
       Int.cast_ofNat, Nat.cast_add, Nat.cast_ofNat, Nat.cast_one] at hr
     rw [q.poly_coeff_all N ht, p.poly_coeff_all N hs, p.poly_coeff_all N hs, p.poly_coeff_all N hs]
     dsimp only [d]
-    field_simp (disch :=
-      first
-      | exact Int.cast_ne_zero.mpr hb
-      | exact Int.cast_ne_zero.mpr hp
-      | exact Int.cast_ne_zero.mpr hq)
+    have hb' : (b : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hb
+    have hb₂ := pow_ne_zero 2 hb'
+    conv_rhs =>
+      lhs
+      lhs
+      rw [div_pow, div_mul_div_comm]
+    conv_rhs =>
+      lhs
+      rhs
+      rw [← mul_div_assoc, div_mul_eq_mul_div _ _ ((i : ℚ) + 1), div_mul_div_comm, ←
+        mul_div_mul_left _ _ hb', ← mul_assoc (b : ℚ) (b : ℚ), ← sq]
+    conv_rhs =>
+      rhs
+      rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← mul_div_mul_left _ _ hb₂]
+    rw [← sub_div, ← add_div,
+      div_eq_div_iff (Int.cast_ne_zero.mpr hq) (mul_ne_zero hb₂ (Int.cast_ne_zero.mpr hp))]
     norm_num only [Nat.cast_add, Nat.cast_one, Nat.cast_ofNat] at hr ⊢
     linear_combination hr
   · have hN (r : PolyRow) : (r.poly N).natDegree ≤ N :=
@@ -269,11 +280,10 @@ public theorem PolyRow.poly_of_momentMatches {N : ℕ} {a b : ℤ} {p m : PolyRo
     have hr := congrArg (fun x : ℤ => (x : ℚ)) he
     simp only [Int.cast_mul, Int.cast_sub, Int.cast_natCast] at hr
     rw [m.poly_coeff hi, m.poly_coeff_all N hs, p.poly_coeff hi]
-    field_simp (disch :=
-      first
-      | exact hb'
-      | exact hp'
-      | exact hm')
+    conv_lhs =>
+      rhs
+      rw [div_mul_eq_mul_div, ← mul_div_mul_left _ _ hb']
+    rw [div_mul_div_comm, ← sub_div, div_eq_div_iff (mul_ne_zero hb' hm') hp']
     linear_combination hr
   · have hN (r : PolyRow) : (r.poly N).natDegree ≤ N :=
       Nat.le_of_lt_succ (Polynomial.ofFn_natDegree_lt (Nat.succ_pos N) _)

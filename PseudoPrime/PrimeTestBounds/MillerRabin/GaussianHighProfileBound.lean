@@ -30,7 +30,7 @@ theorem high_gaussian_profile_abs_le (K : KernelId) {z : ℝ} (hz : 0 ≤ z) :
   unfold highGaussianSquare at h
   rw [hm] at h
   convert h using 1
-  field_simp [Real.pi_ne_zero]
+  rw [← div_div, ← mul_div_assoc, mul_comm (3 : ℝ), ← mul_assoc, div_mul_cancel₀ _ Real.pi_ne_zero]
   ring
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

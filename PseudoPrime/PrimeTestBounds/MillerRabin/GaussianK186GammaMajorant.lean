@@ -18,6 +18,19 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
+/-- At a nonnegative pole distance, the first reciprocal power and its
+integral remainder are nonnegative. This gives the lower endpoint sign
+for both rational Gamma pole bounds at prefix index zero. -/
+private theorem k186_pole_lower_nonneg {d : ℚ} (hd : 0 ≤ d) (j : ℕ) :
+    0 ≤ (gammaPolePowerBounds d j 0).1 := by
+  simp only [gammaPolePowerBounds, Finset.sum_range_one, Nat.cast_zero, mul_zero, add_zero,
+    zero_add, mul_one]
+  exact
+    add_nonneg (one_div_nonneg.mpr (pow_nonneg hd _))
+      (one_div_nonneg.mpr
+        (mul_nonneg (mul_nonneg zero_lt_two.le (add_nonneg (Nat.cast_nonneg _) zero_le_one))
+          (pow_nonneg (add_nonneg hd zero_lt_two.le) _)))
+
 /-- One forward pole and its integral tail give a geometric upper bound.
 This avoids generating a separate high-precision inverse-power grid for each order. -/
 theorem k186_gamma_coeff_geometric (j : ℕ) : highGammaCoeff .k186 j ≤ 2 * (4 / 7 : ℝ) ^ j := by
@@ -36,25 +49,12 @@ theorem k186_gamma_coeff_geometric (j : ℕ) : highGammaCoeff .k186 j ≤ 2 * (4
     have hh : highGammaCoeff .k186 (j + 1) ≤ ((-min (p * F.1) (p * F.2) - R.1 : ℚ) : ℝ) := by
       convert h using 2
       norm_num only [highGammaHigherBounds, KernelId.pole, F, R, p]
-    have hf : 0 ≤ F.1 := by
-      dsimp only [F, gammaPolePowerBounds]
-      apply add_nonneg
-      · exact Finset.sum_nonneg fun _ _ ↦ one_div_nonneg.mpr (pow_nonneg (by positivity) _)
-      · positivity
-    have hF : 0 ≤ F.2 := by
-      dsimp only [F, gammaPolePowerBounds]
-      apply add_nonneg
-      · exact Finset.sum_nonneg fun _ _ ↦ one_div_nonneg.mpr (pow_nonneg (by positivity) _)
-      · positivity
-    have hR : 0 ≤ R.1 := by
-      dsimp only [R, gammaPolePowerBounds]
-      apply add_nonneg
-      · exact Finset.sum_nonneg fun _ _ ↦ one_div_nonneg.mpr (pow_nonneg (by positivity) _)
-      · positivity
+    have hf : 0 ≤ F.1 := k186_pole_lower_nonneg (by norm_num only) j
+    have hR : 0 ≤ R.1 := k186_pole_lower_nonneg (by norm_num only) j
+    have hb := gamma_pole_power_bounds_cast (d := 7 / 4) (by norm_num only) j 0
+    have hle : F.1 ≤ F.2 := (Rat.cast_le (K := ℝ)).mp (hb.1.trans hb.2)
+    have hF := hf.trans hle
     have hmin : -(F.2) ≤ min (p * F.1) (p * F.2) := by
-      have hle : F.1 ≤ F.2 := by
-        have hb := gamma_pole_power_bounds_cast (d := 7 / 4) (by norm_num only) j 0
-        exact (Rat.cast_le (K := ℝ)).mp (hb.1.trans hb.2)
       have hp : -1 ≤ p := by
         have hab : |p| = 1 := by simp only [p, abs_pow, abs_neg, abs_one, one_pow]
         exact (abs_le.mp hab.le).1
@@ -123,7 +123,7 @@ theorem k186_gamma_geometric_translate (o : ℝ) :
   have hv : (4 / 7 : ℝ) ^ j = 1 / (7 / 4 : ℝ) ^ j := by
     rw [← one_div_pow, show 1 / (7 / 4 : ℝ) = 4 / 7 by norm_num only]
   rw [← hd, hv, pow_succ]
-  field_simp [pow_ne_zero j (by norm_num only : (7 / 4 : ℝ) ≠ 0)]
+  rw [div_mul_eq_div_div]
   ring
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

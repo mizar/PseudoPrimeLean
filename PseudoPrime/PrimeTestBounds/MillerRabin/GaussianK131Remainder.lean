@@ -36,7 +36,7 @@ private theorem principal_error_deriv (c : ℝ) {y : ℝ} (hy : 1 < y) :
   convert h using 1
   · rfl
   · simp only [principalSlope, Pi.sub_apply]
-    field_simp [yp.ne', (Real.log_pos hy).ne']
+    rw [mul_sub (2 * Real.log y), mul_div_cancel₀ _ hp.ne', div_eq_mul_inv]
     ring
 
 private theorem principal_slope_deriv (c : ℝ) {y : ℝ} (hy : 1 < y) :
@@ -51,7 +51,7 @@ private theorem principal_slope_deriv (c : ℝ) {y : ℝ} (hy : 1 < y) :
   convert hA.mul hB using 1
   · rfl
   · simp only [id_eq, l, Pi.sub_apply, Pi.div_apply]
-    field_simp [yp.ne', (Real.log_pos hy).ne']
+    simp only [div_eq_mul_inv, ← inv_pow]
     ring
 
 /-- After multiplying by the radius squared, the curvature of the signed

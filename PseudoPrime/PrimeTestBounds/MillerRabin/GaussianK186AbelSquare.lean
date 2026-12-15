@@ -59,14 +59,12 @@ theorem k186_abel_square_ratio :
   intro i hi
   have hi' : i ≤ 166 := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
   have hp : i + 1 + (166 - i) = 167 := by rw [Nat.add_right_comm, Nat.add_sub_of_le hi']
-  have hd : (k186AbelDen : ℝ) ≠ 0 := Int.cast_ne_zero.mpr k186_abel_den_pos.ne'
   rw [← k186_abel_poly_map, ← Polynomial.map_pow, Polynomial.coeff_map, Rat.coe_castHom,
     k186_abel_sq_coeff, ← hp, pow_add]
   push_cast only [Rat.cast_div, Rat.cast_intCast, Rat.cast_pow, Int.cast_mul, Int.cast_natCast,
     Int.cast_pow, Int.cast_ofNat]
-  field_simp
-  simp only [pow_add, pow_one]
-  ring
+  rw [div_mul_div_comm, pow_add 5 (i + 1), pow_add 5 i 1, ← mul_assoc _ _ (5 ^ (166 - i)),
+    mul_div_mul_right _ _ (pow_ne_zero _ (by norm_num only : (5 : ℝ) ≠ 0))]
 
 /-- The common-denominator integer comparison implies the analytic moment cap. -/
 theorem k186_abel_square_le_of_int (h : 50 * k186AbelMomentNum ≤ 11 * k186AbelDen ^ 2 * 5 ^ 167) :

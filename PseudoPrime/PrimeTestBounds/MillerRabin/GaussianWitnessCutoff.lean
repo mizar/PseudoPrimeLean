@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -78,29 +77,38 @@ theorem gaussianCutoff_eq_quadratic {L : ℝ} (hL : 663 ≤ L) :
     nlinarith only [pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 663) hL 2]
   rw [gaussianWitnessCutoff, max_eq_right hq, max_eq_right (htwo.trans hq)]
 
+/-- Above the threshold, cancel one positive logarithm from the Gaussian deficit
+to express the cutoff ratio used in both cell estimates and strict comparisons. -/
+private theorem gaussianCutoff_ratio_eq {L : ℝ} (hL : 663 ≤ L) :
+    gaussianWitnessCutoff L / L ^ 2 =
+      9090 / 33659 - 53 / 4 * (Real.exp (-(L / 11000) ^ 2) / L) := by
+  have hpos : 0 < L := (by norm_num only : (0 : ℝ) < 663).trans_le hL
+  rw [gaussianCutoff_eq_quadratic hL, sub_div, mul_div_cancel_right₀ _ (pow_ne_zero 2 hpos.ne'),
+    sq L, mul_right_comm _ L, mul_div_mul_right _ _ hpos.ne', mul_div_assoc]
+
+/-- The normalized cutoff is strictly increasing from 663 onward. In the Gaussian
+deficit the exponential stays positive while the reciprocal decreases strictly.
+This also yields the weak comparison used to certify whole cells. -/
+theorem gaussianCutoff_ratio_strict :
+    StrictMonoOn (fun L : ℝ ↦ gaussianWitnessCutoff L / L ^ 2) (Set.Ici 663) := by
+  intro a ha b hb hab
+  have ha₀ : 0 < a := (by norm_num only : (0 : ℝ) < 663).trans_le ha
+  change gaussianWitnessCutoff a / a ^ 2 < gaussianWitnessCutoff b / b ^ 2
+  rw [gaussianCutoff_ratio_eq ha, gaussianCutoff_ratio_eq hb]
+  have he :=
+    Real.exp_le_exp.mpr
+      (neg_le_neg
+        (pow_le_pow_left₀ (div_nonneg ha₀.le (by norm_num only))
+          (div_le_div_of_nonneg_right hab.le (by norm_num only : (0 : ℝ) ≤ 11000)) 2))
+  have hd := div_lt_div_of_pos_left (Real.exp_pos (-(b / 11000) ^ 2)) ha₀ hab
+  have h := hd.trans_le (div_le_div_of_nonneg_right he ha₀.le)
+  linarith only [h]
+
 /-- Beyond log 663 the cutoff divided by the squared logarithm increases.
 The Gaussian deficit decreases because both the exponential and reciprocal decrease. -/
 theorem gaussianCutoff_ratio_mono :
     MonotoneOn (fun L : ℝ ↦ gaussianWitnessCutoff L / L ^ 2) (Set.Ici 663) := by
-  intro a ha b hb hab
-  have ha' : (663 : ℝ) ≤ a := ha
-  have hb' : (663 : ℝ) ≤ b := hb
-  have ap : 0 < a := by linarith only [ha']
-  have hratio (L : ℝ) (hl : 663 ≤ L) (hp : 0 < L) :
-    gaussianWitnessCutoff L / L ^ 2 =
-      9090 / 33659 - (53 / 4) * (Real.exp (-(L / 11000) ^ 2) / L) := by
-    rw [gaussianCutoff_eq_quadratic hl]
-    field_simp [hp.ne']
-  change gaussianWitnessCutoff a / a ^ 2 ≤ gaussianWitnessCutoff b / b ^ 2
-  rw [hratio a ha' ap, hratio b hb' (ap.trans_le hab)]
-  have he : Real.exp (-(b / 11000) ^ 2) ≤ Real.exp (-(a / 11000) ^ 2) :=
-    Real.exp_le_exp.mpr
-      (neg_le_neg
-        (pow_le_pow_left₀ (div_nonneg ap.le (by norm_num only))
-          (div_le_div_of_nonneg_right hab (by norm_num only)) 2))
-  have hd := div_le_div_of_nonneg_left (Real.exp_pos (-(b / 11000) ^ 2)).le ap hab
-  have h := hd.trans (div_le_div_of_nonneg_right he ap.le)
-  linarith only [h]
+  exact gaussianCutoff_ratio_strict.monotoneOn
 
 /-- A rational upper bound for the exponential at the left endpoint of a
 Gaussian cell certifies the fixed squared cutoff throughout the cell.
@@ -114,10 +122,8 @@ theorem gaussianCell_cutoff_le {a L c scale E : ℝ} (ha : 663 ≤ a) (hL : a �
     div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left he (by norm_num only : (0 : ℝ) ≤ 53 / 4))
       ap.le
   have h1 : c ≤ gaussianWitnessCutoff a / a ^ 2 := by
-    rw [gaussianCutoff_eq_quadratic ha]
-    have h := hc.trans (sub_le_sub_left he' (9090 / 33659))
-    convert h using 1
-    field_simp [ap.ne']
+    rw [gaussianCutoff_ratio_eq ha, ← mul_div_assoc]
+    exact hc.trans (sub_le_sub_left he' (9090 / 33659))
   have h2 := h1.trans (gaussianCutoff_ratio_mono ha (ha.trans hL) hL)
   have h3 := (le_div_iff₀ (sq_pos_of_pos lp)).1 h2
   nlinarith only [h3, mul_le_mul_of_nonneg_right hs (sq_nonneg L)]

@@ -36,7 +36,7 @@ theorem gammaSharpRoot_lower_affine {L : ℝ} (hL : 100 ≤ L) :
       (86733 / 98800 : ℝ) * y ^ 2 - ((11783423 / 25000000 : ℝ) * L + 38128717 / 11856000) * y -
         ((7 / 6 : ℝ) * L + 20475759 / 494000) := by
     dsimp only [gammaSharpGap]
-    field_simp [hy.ne']
+    rw [sub_mul, div_mul_cancel₀ _ hy.ne']
     ring
   by_contra hn
   have hg := gammaSharpGap_nonneg_of_root_le hL (le_of_not_gt hn)
@@ -90,7 +90,7 @@ theorem gammaReflectedRoot_lower_affine {L : ℝ} (hL : 100 ≤ L) :
       (86733 / 98800 : ℝ) * y ^ 2 - ((11783423 / 25000000 : ℝ) * L + 38128717 / 11856000) * y -
         ((7 / 6 : ℝ) * L + 58129633 / 2223000) := by
     dsimp only [gammaReflectedGap]
-    field_simp [hy.ne']
+    rw [sub_mul, div_mul_cancel₀ _ hy.ne']
     ring
   by_contra hn
   have hg := gammaReflectedGap_nonneg_of_root_le hL (le_of_not_gt hn)

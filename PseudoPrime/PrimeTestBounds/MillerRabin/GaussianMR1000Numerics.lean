@@ -182,34 +182,7 @@ theorem gaussianBudget_pole_bound {L r s D : ℝ} (hr : 0 < r) (hreq : r = s ^ 2
       7 * gaussian6FifthsEndpoint * gaussianMRRefinedD / (6 * gaussianConductorCoeff) -
           (7 * gaussian6FifthsEndpoint * gaussianMRRefinedBeta / (6 * gaussianConductorCoeff)) / s +
         (gaussian6FifthsEndpoint * (4 - 7 * D / (6 * gaussianConductorCoeff))) / s ^ 2 := by
-  have hs : s ≠ 0 := by
-    intro h
-    rw [h, zero_pow (by norm_num only)] at hreq
-    exact hr.ne' hreq
-  have hmul :=
-    mul_le_mul_of_nonneg_left hG
-      (by norm_num only [gaussian6FifthsEndpoint, gaussianConductorCoeff] :
-        (0 : ℝ) ≤ 7 * gaussian6FifthsEndpoint / (6 * gaussianConductorCoeff))
-  have hcne : gaussianConductorCoeff ≠ 0 := by norm_num only [gaussianConductorCoeff]
-  have hid :
-    (7 * gaussian6FifthsEndpoint * gaussianMRRefinedD / (6 * gaussianConductorCoeff) -
-            (7 * gaussian6FifthsEndpoint * gaussianMRRefinedBeta / (6 * gaussianConductorCoeff)) /
-              s +
-          (gaussian6FifthsEndpoint * (4 - 7 * D / (6 * gaussianConductorCoeff))) / s ^ 2) *
-        r =
-      (7 * gaussian6FifthsEndpoint / (6 * gaussianConductorCoeff)) *
-          (gaussianMRRefinedD * r - gaussianMRRefinedBeta * s - D) +
-        4 * gaussian6FifthsEndpoint := by
-    rw [hreq]
-    field_simp [hs, hcne]
-    ring
-  have hl :
-    (gaussian6FifthsEndpoint * (((7 / 6 : ℝ) * L + 4) / r)) * r =
-      gaussian6FifthsEndpoint * ((7 / 6 : ℝ) * L + 4) := by
-    field_simp [hr.ne']
-  apply (mul_le_mul_iff_right₀ hr).mp
-  norm_num only [gaussian6FifthsEndpoint, gaussianConductorCoeff] at hmul hid hl ⊢
-  nlinarith only [hmul, hid, hl]
+  exact gaussian_pole_le_of_budget hr hreq hG
 
 /-- The coefficient of 1/s after eliminating the pole with the large-index
 budget. The parameter eta is the normalized subgroup-index ratio. -/
@@ -289,15 +262,7 @@ theorem gaussian1000_error_cap {L eta eps D : ℝ} {q : ℕ} (hL : 0 ≤ L) (hq 
   have hrpos : 0 < r := by linarith only [hr100]
   have hreq : r = s ^ 2 := rfl
   have hpole := gaussianBudget_pole_bound hrpos hreq (gaussian1000_large_budget hL)
-  have hqmul :=
-    mul_le_mul_of_nonneg_left hq
-      (by norm_num only [gaussian6FifthsEndpoint] : (0 : ℝ) ≤ gaussian6FifthsEndpoint * (7 / 6))
-  have hqPole :
-    gaussian6FifthsEndpoint * (((7 / 6 : ℝ) * Real.log q + 4) / r) ≤
-      gaussian6FifthsEndpoint * (((7 / 6 : ℝ) * L + 4) / r) := by
-    apply (mul_le_mul_iff_right₀ hrpos).mp
-    field_simp [hrpos.ne']
-    linarith only [hqmul]
+  have hqPole := gaussian_pole_mono hrpos hq
   have htail := LLS.gaussian_tail_of_radius_ge_100 hr100
   have hinverse := inverse_pair_le_anchor (by norm_num only : (0 : ℝ) < 10) hs0 h1 h2
   have hid :

@@ -79,7 +79,7 @@ theorem log_power_poly_curvature (p : ℝ) (P : Polynomial ℝ) {y : ℝ} (hy : 
   rw [(log_power_poly_second p P hy).deriv]
   unfold logPowerPoly
   rw [Real.rpow_sub hy, Real.rpow_ofNat]
-  field_simp [hy.ne']
+  rw [← mul_assoc, mul_div_cancel₀ _ (pow_ne_zero 2 hy.ne')]
 
 /-- A finite sum of logarithmic power terms, plus a twice differentiable
 remainder, is concave when its normalized curvature sum is nonpositive.

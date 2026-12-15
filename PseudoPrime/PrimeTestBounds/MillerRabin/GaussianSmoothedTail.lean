@@ -270,8 +270,10 @@ private theorem tail_sqrt_moment_eq {X : ℝ} (hX : 0 < X) :
     apply intervalIntegral.integral_congr
     intro t ht
     dsimp only [P]
-    field_simp [(Real.sqrt_pos.mpr (hdom ht)).ne']
-    rw [Real.sq_sqrt (hdom ht).le]
+    rw [← mul_assoc, ← div_div, div_mul_eq_mul_div]
+    congr 1
+    rw [div_eq_iff (Real.sqrt_pos.mpr (hdom ht)).ne', div_mul_eq_mul_div, one_mul,
+      div_mul_eq_mul_div, ← sq, Real.sq_sqrt (hdom ht).le]
   have hf :
     (∫ t in X..B, (1 / (2 * Real.sqrt t) / 2) * W t) = (∫ t in X..B, W t / Real.sqrt t) / 4 := by
     rw [← intervalIntegral.integral_div]
@@ -315,7 +317,11 @@ theorem gaussian_tail_sqrt_moment_le {y : ℝ} (hy : 0 < y) :
             ((div_le_iff₀ hx).mpr (ht.2.trans_eq (mul_comm _ _)))
         have hv := sub_nonneg.mpr hlog
         have hn : 0 ≤ W t := by
-          dsimp only [W, quarterWeight656]; positivity
+          exact
+            mul_nonneg (one_div_nonneg.mpr (Real.sqrt_nonneg _))
+              (div_nonneg
+                (mul_nonneg (pow_nonneg (mul_nonneg (by norm_num only) hv) _) (Real.exp_pos _).le)
+                (by norm_num only))
         exact div_le_div_of_nonneg_left hn hy (hlow t ht))
   have hs := quarter_scale_integral_656 hx hx hb le_rfl
   rw [div_self hx.ne', mul_div_cancel_left₀ _ hx.ne'] at hs
@@ -331,7 +337,8 @@ theorem gaussian_tail_sqrt_moment_le {y : ℝ} (hy : 0 < y) :
         ((137 / 105 : ℝ) * ((quarterKernel656.transform 1).re / y) +
           (quarterKernel656.transform 1).re / y / 2) =
       (137 / 105 + 1 / 2 : ℝ) * (quarterKernel656.transform 1).re := by
-    field_simp [hy.ne']
+    rw [mul_add, mul_left_comm y, mul_div_cancel₀ _ hy.ne', ← mul_div_assoc,
+      mul_div_cancel₀ _ hy.ne', add_mul, one_div, inv_mul_eq_div]
   rw [hfactor] at h
   linarith only [h, hmono, quarter_tail_mass_upper_663, quarter_unit_weight_656.2]
 

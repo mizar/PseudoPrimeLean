@@ -69,7 +69,9 @@ private theorem second_mass_angle (K : KernelId) :
       _ = _ := by
         dsimp only [a, F]
         rw [hj, Real.cot_eq_cos_div_sin]
-        field_simp [hsin, ha.ne']
+        rw [mul_pow, div_pow, mul_assoc _ (_ / _), div_mul_div_cancel₀ (pow_ne_zero 2 hsin),
+          pow_succ _ 2, ← mul_div_assoc ((K.pole : ℝ) ^ 2),
+          mul_div_mul_left _ _ (pow_ne_zero 2 ha.ne')]
   have hd (θ : ℝ) (hθ : θ ∈ Set.Ioo 0 Real.pi) :=
     (high_gaussian_cot_deriv a (hs θ hθ).ne').hasDerivWithinAt (s := Set.Ioo 0 Real.pi)
   have hi :=

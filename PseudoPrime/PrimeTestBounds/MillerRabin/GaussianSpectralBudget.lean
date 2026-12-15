@@ -344,7 +344,7 @@ public theorem gaussian_spectral_coeff_norm {γ : ℝ} (hγ : γ ≠ 0) :
     simp only [Finset.mul_sum, Finset.sum_div, pow_add, pow_one]
     apply Finset.sum_congr rfl
     intro j _
-    field_simp [ht.ne']
+    rw [← div_div, ← mul_div_assoc, ← mul_div_assoc, div_div, ← sq]
   rw [hT]
   have hCa : C ≤ (747750760233171678801217976482971 / 1000000000000000000000000000000000000 : ℝ) :=
     gaussian_spectral_prefactor_le
@@ -377,9 +377,13 @@ private theorem spectral_cancellation {z : ℂ} (hs : z + 11 / 10 ≠ 0) (hρ : 
   norm_num only [Fin.sum_univ_succ, Fin.sum_univ_zero, kernelMomentCoeff, spectralCoeff,
     Matrix.cons_val_zero, Matrix.cons_val_succ, Fin.val_zero, Fin.val_succ, Nat.reduceAdd,
     Rat.cast_neg, Rat.cast_mul, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat, add_zero]
-  field_simp [hs, hρ]
-  rw [he]
-  ring
+  rw [eq_div_iff hρ, sub_mul, div_mul_cancel₀ _ hρ, he]
+  simp only [div_eq_mul_inv, ← inv_pow]
+  linear_combination
+    -(4084101 / 32768 + 972405 / 4096 * s⁻¹ + 46305 / 128 * s⁻¹ ^ 2 + 6615 / 16 * s⁻¹ ^ 3 +
+          315 * s⁻¹ ^ 4 +
+          120 * s⁻¹ ^ 5) *
+      (mul_inv_cancel₀ hs)
 
 /-- The lower-window moment of the shared six-pole kernel, evaluated by
 the exponential-polynomial antiderivative at the cutoff. -/

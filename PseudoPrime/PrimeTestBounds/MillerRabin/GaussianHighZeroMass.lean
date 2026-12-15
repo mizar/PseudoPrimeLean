@@ -115,7 +115,13 @@ public theorem secondKernel_eq_reflect (K : KernelId) {z : ℂ} (hplus : z + (K.
       from norm_sq_polynomial_reflect (Rat.castHom ℂ) K.pole _ z,
     hu, mul_pow, hd, he, mul_comm 2 (K.degree + 2), mul_comm 3 (K.degree + 2), pow_mul, pow_mul]
   simp only [Rat.coe_castHom]
-  field_simp [hn, hpos, hneg, hplus, hminus]
+  have hu₀ := pow_ne_zero (K.degree + 2) hplus
+  have hv₀ := pow_ne_zero (K.degree + 2) hminus
+  rw [div_eq_iff (div_ne_zero (mul_ne_zero hn (mul_ne_zero hpos hneg)) (mul_ne_zero hu₀ hv₀)),
+    div_pow, div_mul_div_comm,
+    div_eq_div_iff (pow_ne_zero 2 (pow_ne_zero 2 hu₀))
+      (mul_ne_zero (mul_ne_zero (pow_ne_zero 3 hu₀) hneg) (mul_ne_zero hu₀ hv₀))]
+  ring
 
 /-- At a zero of the reflected polynomial, with the other polynomial and
 shifted factors nonzero, the doubled phase kernel diverges in norm along the

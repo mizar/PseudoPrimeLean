@@ -679,7 +679,7 @@ private theorem input_coeff (k : ℕ) :
     simp only [List.all_eq_true, beq_iff_eq, List.mem_range] at h
     rw [h k hk]
     simp only [Int.cast_mul, Int.cast_pow, Int.cast_natCast, Int.cast_ofNat]
-    field_simp [pow_ne_zero k (by norm_num only : (20 : ℚ) ≠ 0)]
+    rw [mul_div_mul_right _ _ (pow_ne_zero k (by norm_num only : (20 : ℚ) ≠ 0)), div_mul_eq_mul_div]
   · have hi : input[k]? = none :=
       Array.getElem?_eq_none ((by decide : input.size ≤ 52).trans (le_of_not_gt hk))
     have hb : BData.nums[k]? = none := Array.getElem?_eq_none (hsize.trans (le_of_not_gt hk))
@@ -788,7 +788,8 @@ private theorem profile_cap {v : ℝ} (hv : 0 ≤ v) (hv' : v ≤ 135 / 4) :
     dsimp only [S]
     have hp : (4 : ℝ) ^ 51 = 4 ^ k * 4 ^ (51 - k) := by rw [← pow_add, Nat.add_sub_of_le h₅₁]
     rw [div_pow, hp]
-    field_simp [hD.ne', pow_ne_zero _ (by norm_num only : (4 : ℝ) ≠ 0)]
+    rw [div_mul_div_comm, ← mul_assoc _ _ ((4 : ℝ) ^ (51 - k)),
+      mul_div_mul_right _ _ (pow_ne_zero _ (by norm_num only : (4 : ℝ) ≠ 0))]
   · rw [← Finset.sum_div]
     exact (div_le_iff₀ hS).mpr hcheck
 

@@ -1409,7 +1409,8 @@ private theorem moment_rat_step_term (c : ℕ → ℚ) {a : ℚ} (ha : a ≠ 0) 
   have hj : k + (j + 1) = k + 1 + j := (Nat.add_assoc k j 1).symm.trans (Nat.add_right_comm k j 1)
   simp only [momentWeight, ite_true, hj, Nat.descFactorial_succ, Nat.add_sub_cancel, pow_succ,
     Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-  field_simp [ha]
+  rw [← div_div, ← mul_div_right_comm, div_eq_iff ha, mul_assoc, mul_left_comm _ _ a,
+    div_mul_cancel₀ _ ha, mul_div_assoc, mul_assoc, mul_comm]
 
 /-- A supported moment coefficient depends only on the next coefficient. -/
 private theorem moment_rat_step (c : ℕ → ℚ) {a : ℚ} (ha : a ≠ 0) (hz : ∀ n, 20 ≤ n → c n = 0)

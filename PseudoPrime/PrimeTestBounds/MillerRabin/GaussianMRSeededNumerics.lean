@@ -233,36 +233,7 @@ theorem gaussianSeeded_pole_bound {f : Bool} {L r s : ℝ} (hr : 0 < r) (hreq : 
         (gaussian6FifthsEndpoint *
             (4 - 7 * gaussianSeededConstant f / (6 * gaussianConductorCoeff))) /
           s ^ 2 := by
-  have hs : s ≠ 0 := by
-    intro h
-    rw [h, zero_pow (by norm_num only)] at hreq
-    exact hr.ne' hreq
-  have hmul :=
-    mul_le_mul_of_nonneg_left hG
-      (by norm_num only [gaussian6FifthsEndpoint, gaussianConductorCoeff] :
-        (0 : ℝ) ≤ 7 * gaussian6FifthsEndpoint / (6 * gaussianConductorCoeff))
-  have hcne : gaussianConductorCoeff ≠ 0 := by norm_num only [gaussianConductorCoeff]
-  have hid :
-    (7 * gaussian6FifthsEndpoint * gaussianMRRefinedD / (6 * gaussianConductorCoeff) -
-            (7 * gaussian6FifthsEndpoint * gaussianMRRefinedBeta / (6 * gaussianConductorCoeff)) /
-              s +
-          (gaussian6FifthsEndpoint *
-              (4 - 7 * gaussianSeededConstant f / (6 * gaussianConductorCoeff))) /
-            s ^ 2) *
-        r =
-      (7 * gaussian6FifthsEndpoint / (6 * gaussianConductorCoeff)) *
-          (gaussianMRRefinedD * r - gaussianMRRefinedBeta * s - gaussianSeededConstant f) +
-        4 * gaussian6FifthsEndpoint := by
-    rw [hreq]
-    field_simp [hs, hcne]
-    ring
-  have hl :
-    (gaussian6FifthsEndpoint * (((7 / 6 : ℝ) * L + 4) / r)) * r =
-      gaussian6FifthsEndpoint * ((7 / 6 : ℝ) * L + 4) := by
-    field_simp [hr.ne']
-  apply (mul_le_mul_iff_right₀ hr).mp
-  norm_num only [gaussian6FifthsEndpoint, gaussianConductorCoeff] at hmul hid hl ⊢
-  nlinarith only [hmul, hid, hl]
+  exact gaussian_pole_le_of_budget hr hreq hG
 
 /-- For L>=63 and index m>=10^9, the normalized large-index error is strictly below D.
 Use the clipped budget for the pole, the common tail caps, and the paired inverse
@@ -289,15 +260,7 @@ theorem gaussianSeeded_residual {f : Bool} {L m : ℝ} {q : ℕ} (hL : 63 ≤ L)
   have hreq : r = s ^ 2 := rfl
   have hG := gaussianSeeded_equation_le f (by linarith only [hL] : (0 : ℝ) ≤ L)
   have hpole := gaussianSeeded_pole_bound hrpos hreq hG
-  have hqmul :=
-    mul_le_mul_of_nonneg_left hq
-      (by norm_num only [gaussian6FifthsEndpoint] : (0 : ℝ) ≤ gaussian6FifthsEndpoint * (7 / 6))
-  have hqPole :
-    gaussian6FifthsEndpoint * (((7 / 6 : ℝ) * Real.log q + 4) / r) ≤
-      gaussian6FifthsEndpoint * (((7 / 6 : ℝ) * L + 4) / r) := by
-    apply (mul_le_mul_iff_right₀ hrpos).mp
-    field_simp [hrpos.ne']
-    linarith only [hqmul]
+  have hqPole := gaussian_pole_mono hrpos hq
   have htail := gaussian6_tail240 hr170
   have hcoef := gaussianMRRefined_index_coeffs hm
   have hmain0 :

@@ -79,7 +79,9 @@ public theorem gaussian_six_pole_zero_coord {X t : ℝ} (hX : 0 < X) (ht : 0 < t
     simp only [p, Complex.ofReal_mul, Complex.ofReal_pow]
     ring
   rw [hright, hr, hC, mul_left_comm c (Real.sqrt t : ℂ), hr]
-  field_simp [(Real.sqrt_pos.2 ht).ne', ht.ne']
+  rw [← mul_div_assoc, mul_assoc (1 / _), mul_left_comm _ (Real.sqrt t), ← mul_assoc, one_div,
+    inv_mul_cancel₀ (Real.sqrt_pos.2 ht).ne', one_mul]
+  ring
 
 /-- Transform the physical zero integral on a positive interval to the
 reversed logarithmic coordinate. -/

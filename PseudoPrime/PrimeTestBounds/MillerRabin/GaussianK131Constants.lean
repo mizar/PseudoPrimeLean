@@ -108,17 +108,26 @@ noncomputable def gaussianK131EdgeLoss : ℝ :=
   (5 / 3 : ℝ) * ((gaussianK131Amplitude : ℝ) * Real.exp (-(27 / 16 : ℝ) * (9 / 4))) *
     |(19 / 16 : ℝ) * gaussianK131Inverse (9 / 4) - gaussianK131InversePoly.derivative.eval (9 / 4)|
 
+/-- The explicit rational amplitude is positive. This fixes the sign of
+the principal loss, the recovery terms and the two reflection factors. -/
+private theorem k131_amplitude_pos : 0 < (gaussianK131Amplitude : ℝ) := by
+  rw [k131_amplitude_eq]
+  norm_num only [Rat.cast_div, Rat.cast_ofNat]
+
+/-- The inverse weight and derivative at the edge give a nonzero slope
+difference. The resulting positive loss controls curvature and the endpoint. -/
+private theorem k131_edge_loss_pos : 0 < gaussianK131EdgeLoss := by
+  unfold gaussianK131EdgeLoss
+  rw [inverse_at_edge, inverse_derivative_at_edge]
+  exact
+    mul_pos (mul_pos (by norm_num only) (mul_pos k131_amplitude_pos (Real.exp_pos _)))
+      (abs_pos.mpr (by norm_num only))
+
 /-- The K131 inverse fifth-power loss supplies a strictly negative
 normalized curvature term at every positive radius. -/
 theorem gaussian_k131_edge_curvature_lt {y : ℝ} (hy : 0 < y) :
     logPowerPoly (-(5 : ℝ)) (logPowerCurvature 5 (Polynomial.C (-gaussianK131EdgeLoss))) y < 0 := by
-  have h : 0 < gaussianK131EdgeLoss := by
-    unfold gaussianK131EdgeLoss
-    rw [k131_amplitude_eq, inverse_at_edge, inverse_derivative_at_edge]
-    apply mul_pos
-    · positivity
-    · apply abs_pos.mpr
-      norm_num only
+  have h := k131_edge_loss_pos
   simp only [logPowerPoly, logPowerCurvature, Polynomial.derivative_C, Polynomial.derivative_zero,
     mul_zero, sub_zero, add_zero, Polynomial.eval_mul, Polynomial.eval_C]
   exact
@@ -137,11 +146,17 @@ using its rational lower bound for pi. -/
 noncomputable def gaussianK131RhCoeff : ℝ :=
   gaussianK131UnitWeight / (2 * (314159 / 100000 : ℝ))
 
+/-- The inverse weight at the edge is positive. Together with the amplitude
+this bounds the principal coefficient and recovery variation from below. -/
+private theorem unit_weight_nonneg : 0 ≤ gaussianK131UnitWeight := by
+  rw [gaussianK131UnitWeight, inverse_at_edge]
+  exact mul_nonneg (mul_nonneg k131_amplitude_pos.le (Real.exp_pos _).le) (by norm_num only)
+
 /-- The fixed K131 principal coefficient satisfies the curvature budget. -/
 theorem gaussian_k131_rh_coeff_mem : gaussianK131RhCoeff ∈ Set.Icc 0 (7 / 480) := by
-  rw [gaussianK131RhCoeff, gaussianK131UnitWeight, k131_amplitude_eq, inverse_at_edge]
-  have hp := Real.exp_pos (-(27 / 16 : ℝ) * (9 / 4))
-  refine ⟨by positivity, ?_⟩
+  rw [gaussianK131RhCoeff]
+  refine ⟨div_nonneg unit_weight_nonneg (by norm_num only), ?_⟩
+  rw [gaussianK131UnitWeight, k131_amplitude_eq, inverse_at_edge]
   have hx : (0 : ℝ) ≤ (27 / 16) * (9 / 4) := by norm_num only
   have ht := Real.sum_le_exp_of_nonneg hx 13
   norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial, Nat.cast_ofNat,
@@ -194,15 +209,10 @@ noncomputable def gaussianK131RecoveryVariation : ℝ :=
 /-- The square-recovery variation is nonnegative, using the nonnegative
 inverse Mellin polynomial on the moment support. -/
 theorem gaussian_k131_recovery_nonneg : 0 ≤ gaussianK131RecoveryVariation := by
-  have hw : 0 ≤ gaussianK131UnitWeight := by
-    dsimp only [gaussianK131UnitWeight]
-    rw [k131_amplitude_eq, inverse_at_edge]
-    positivity
   unfold gaussianK131RecoveryVariation
-  rw [k131_amplitude_eq]
   exact
-    add_nonneg (mul_nonneg (by norm_num only) hw)
-      (mul_nonneg (mul_nonneg (by positivity) (Real.exp_pos _).le) (moment_nonneg _))
+    add_nonneg (mul_nonneg (by norm_num only) unit_weight_nonneg)
+      (mul_nonneg (mul_nonneg k131_amplitude_pos.le (Real.exp_pos _).le) (moment_nonneg _))
 
 /-- The bundle's actual finite square-recovery term has nonpositive
 normalized curvature throughout the affine bridge. -/

@@ -284,17 +284,11 @@ theorem gaussianMRRefined_budget {L : ℝ} (hL : 300 ≤ L) :
       7 * e * d / (6 * c) + a / s + v / r := by
     dsimp only [a, v]
     have hc : c ≠ 0 := by norm_num only [c, gaussianConductorCoeff]
-    have hk : gaussianMRRefinedWidth ≠ 0 := by norm_num only [gaussianMRRefinedWidth]
     have hLsolve : L = (d * r - b * s - 28 / 5) / c :=
       (eq_div_iff hc).mpr (by linarith only [hroot])
     rw [hLsolve, ← heq]
-    field_simp (disch :=
-      first
-      | exact hs0.ne'
-      | exact hc
-      | exact hk
-      | norm_num only)
-    ring
+    simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+    linear_combination (7 * e / 6 * c⁻¹) * (d * (s * s⁻¹ + 1) - b * s⁻¹) * (mul_inv_cancel₀ hs0.ne')
   have ha : 0 ≤ a := by
     norm_num only [a, g, e, b, c, gaussian6FifthsIndex, gaussian6FifthsEndpoint,
       gaussianMRRefinedBeta, gaussianMRRefinedMass, gaussianMRRefinedWidth, gaussianMRRefinedWidth,

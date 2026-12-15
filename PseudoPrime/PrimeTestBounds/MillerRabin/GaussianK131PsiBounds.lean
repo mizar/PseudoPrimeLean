@@ -156,14 +156,16 @@ private theorem recovery_weight_eq {y t : ℝ} (hy : 0 < y) (ht : 0 < t) :
   have hf : Real.exp (-(27 / 16 : ℝ) * v) = Real.exp (-(19 / 16 : ℝ) * v - 9 / 8) * (t / y) := by
     have hg : -(19 / 16 : ℝ) * v - 9 / 8 = -(27 / 16 : ℝ) * v + ((1 / 2) * v - 9 / 8) := by ring
     rw [hg, Real.exp_add, he]
-    field_simp [hy.ne', ht.ne']
+    rw [mul_assoc, div_mul_div_cancel₀ ht.ne', div_self hy.ne', mul_one]
   change
     (4 * (gaussianK131Amplitude : ℝ) / t) * Real.exp (-(27 / 16 : ℝ) * v) * gaussianK131Inverse v =
       (4 * (gaussianK131Amplitude : ℝ) / y * Real.exp (-(9 / 8 : ℝ))) *
         (Real.exp (-(19 / 16 : ℝ) * v) * gaussianK131Inverse v)
   rw [hf, Real.exp_sub]
   rw [Real.exp_neg, div_eq_mul_inv]
-  field_simp [hy.ne', ht.ne']
+  rw [mul_assoc _ t⁻¹, mul_left_comm t⁻¹, ← mul_div_assoc, inv_mul_cancel₀ ht.ne']
+  simp only [div_eq_mul_inv]
+  ring
 
 private theorem recovery_coord_deriv {y t : ℝ} (hy : 0 < y) (ht : 0 < t) :
     HasDerivAt (recoveryCoord y) (-(2 / t)) t := by
@@ -171,7 +173,7 @@ private theorem recovery_coord_deriv {y t : ℝ} (hy : 0 < y) (ht : 0 < t) :
   have h := ((hd.const_mul (2 : ℝ)).const_sub (9 / 4 : ℝ))
   convert h using 1
   · rfl
-  · field_simp [hy.ne', ht.ne']
+  · rw [inv_div, div_mul_eq_mul_div, mul_one_div, div_self hy.ne', one_div, div_eq_mul_inv]
 
 private theorem recovery_coord_left {y : ℝ} (hy : 0 < y) : recoveryCoord y y = 9 / 4 := by
   simp only [recoveryCoord, div_self hy.ne', Real.log_one, mul_zero, sub_zero]
@@ -347,12 +349,6 @@ private theorem recovery_slope_nonpos {y t : ℝ} (hy : 0 < y)
         (sub_nonneg.mpr (recovery_profile_slope (recovery_coord_mem hy ht))))
       (neg_nonpos.mpr (div_nonneg (by norm_num only) (hy.le.trans ht.1)))
 
-private theorem unit_weight_nonneg : 0 ≤ gaussianK131UnitWeight := by
-  have h := gaussian_k131_rh_coeff_mem.1
-  unfold gaussianK131RhCoeff at h
-  have hd : (0 : ℝ) < 2 * (314159 / 100000) := by norm_num only
-  simpa only [zero_mul] using (le_div_iff₀ hd).mp h
-
 /-- The specific K131 weight satisfies the finite Abel lower bound.
 Only its two explicit integrals remain in the lower bound. -/
 theorem k131_recovery_weighted_sum {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
@@ -450,10 +446,11 @@ theorem k131_square_recovery_lower {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ
   refine le_trans ?_ h
   apply le_of_eq
   rw [gaussianK131RecoveryVariation]
-  field_simp [(Real.sqrt_pos.mpr hy).ne', hy.ne']
-  ring_nf
-  rw [Real.sq_sqrt hy.le]
-  ring
+  have hs : Real.sqrt y * y⁻¹ = (Real.sqrt y)⁻¹ := by
+    rw [← div_eq_mul_inv, div_eq_iff hy.ne', ← Real.sq_sqrt hy.le,
+      Real.sqrt_sq (Real.sqrt_nonneg _), sq, inv_mul_cancel_left₀ (Real.sqrt_pos.mpr hy).ne']
+  simp only [div_eq_mul_inv]
+  linear_combination 2 * (81 / 100) * 4 * gaussianK131UnitWeight * hs
 
 /-- The normalized principal Chebyshev boundary is bounded below by the
 actual principal RH term in the scalar K131 gap. -/

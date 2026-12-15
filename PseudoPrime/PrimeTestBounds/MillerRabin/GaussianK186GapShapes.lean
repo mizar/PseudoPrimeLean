@@ -128,7 +128,9 @@ theorem k186_gap_curv_le_of_polys {a b x m₁ m₂ : ℝ} (hx : x ∈ Set.Icc a 
   have hb₂ := neg_weighted_le (by norm_num only : (0 : ℝ) ≤ 11 / 4) hx.1 h₂
   have hP :
     0 ≤ Real.exp (-(1 / 2 : ℝ) * x) * ((1 / 2 : ℝ) ^ 2 * (78548 * Real.exp (-(5 / 2)))) := by
-    positivity
+    exact
+      mul_nonneg (Real.exp_pos _).le
+        (mul_nonneg (sq_nonneg _) (mul_nonneg (by norm_num only) (Real.exp_pos _).le))
   simp only [gaussianMidResidualCurv, gaussianDecaySum, k186GapRates, k186GapProfiles,
     Fin.sum_univ_succ, Fin.sum_univ_zero, Matrix.cons_val_zero, Matrix.cons_val_succ]
   simp only [gaussian_decay_deriv_twice, Polynomial.derivative_C, Polynomial.derivative_C_mul,

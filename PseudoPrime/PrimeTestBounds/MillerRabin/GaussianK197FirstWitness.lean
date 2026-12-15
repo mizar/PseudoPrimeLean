@@ -111,7 +111,8 @@ private theorem early_pair_false {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
   have hpos := gaussian_k197_reflect_credit ⟨hr₃, hr.2.trans (by norm_num only)⟩
   let R := (quarterKernel656.transform (r ^ 2)⁻¹).re
   have hcond : 4 * t * R ≤ C := by
-    have hR : 0 ≤ R := quarterKernel656.mellin_nonneg _ (by positivity)
+    have hR : 0 ≤ R := quarterKernel656.mellin_nonneg _
+      (inv_pos.mpr ((by norm_num only : (0 : ℝ) < 103684).trans_le hB))
     exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ht₀
       (by norm_num only : (0 : ℝ) ≤ 4)) hR).trans hcond_bound
   dsimp only at h hmain htail

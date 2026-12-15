@@ -32,11 +32,15 @@ private theorem SlopeCap.mul {P Q : Polynomial ℝ} {x c d : ℝ} (hP : SlopeCap
   · rw [Polynomial.eval_mul]
     exact mul_nonneg hP.value_nonneg hQ.value_nonneg
   · rw [Polynomial.derivative_mul, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_mul]
-    positivity [hP.value_nonneg, hQ.value_nonneg, hP.slope_nonneg, hQ.slope_nonneg]
+    exact
+      add_nonneg (mul_nonneg hP.slope_nonneg hQ.value_nonneg)
+        (mul_nonneg hP.value_nonneg hQ.slope_nonneg)
   · simp only [Polynomial.derivative_mul, Polynomial.derivative_add, Polynomial.eval_add,
       Polynomial.eval_mul]
-    positivity [hP.value_nonneg, hQ.value_nonneg, hP.slope_nonneg, hQ.slope_nonneg,
-      hP.second_nonneg, hQ.second_nonneg]
+    have hm := mul_nonneg hP.slope_nonneg hQ.slope_nonneg
+    exact
+      add_nonneg (add_nonneg (mul_nonneg hP.second_nonneg hQ.value_nonneg) hm)
+        (add_nonneg hm (mul_nonneg hP.value_nonneg hQ.second_nonneg))
   · simp only [Polynomial.derivative_mul, Polynomial.eval_add, Polynomial.eval_mul]
     nlinarith only [h₁, h₂]
 
@@ -227,7 +231,10 @@ private theorem higher_moment_curvature {x h : ℝ} (hx : 141 / 10 ≤ x) (hh : 
   intro j _
   rw [Polynomial.mul_comp, Polynomial.C_comp, ← mul_assoc, mul_comm (Polynomial.X ^ k), mul_assoc,
     curvature_scale]
-  apply mul_nonneg (by positivity)
+  apply
+    mul_nonneg
+      (div_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+        (pow_nonneg (by norm_num only) _))
   have he :
     (Polynomial.derivative^[j]) (gammaMainPoly gaussianK131InversePoly) =
       gammaMainPoly ((Polynomial.derivative^[j]) gaussianK131InversePoly) := by

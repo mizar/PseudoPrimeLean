@@ -13,7 +13,6 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPrincipalHeadCert
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianCenteredTail
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPrincipalMoments
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
 
 /-! # Exact rational parts of the Gaussian midpoint evaluation -/
 
@@ -171,17 +170,10 @@ private theorem horner_fraction_step_value (q : ℚ) (z a : GaussRat) (hz : z.de
     Nat.cast_mul, zero_add, Analysis.RatComplex.mk.injEq]
   constructor
   · conv_rhs => rw [← q.num_div_den]
-    field_simp (disch :=
-      first
-      | exact hz'
-      | exact ha'
-      | exact hq')
-    ring
-  · field_simp (disch :=
-      first
-      | exact hz'
-      | exact ha'
-      | exact hq')
+    rw [add_div, mul_div_mul_right _ _ hq', mul_assoc (q.num : ℚ),
+      mul_comm ((z.den : ℚ) * a.den) (q.den : ℚ), mul_div_mul_right _ _ (mul_ne_zero hz' ha'),
+      sub_div, div_mul_div_comm, div_mul_div_comm, add_comm]
+  · rw [mul_div_mul_right _ _ hq', add_div, div_mul_div_comm, div_mul_div_comm]
 
 /-- The argument's common denominator is the product of two nonzero denominators. -/
 private theorem horner_fraction_den (z : Analysis.RatComplex) : (hornerFraction z).den ≠ 0 :=

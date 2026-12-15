@@ -75,7 +75,14 @@ private theorem normalized_square (p V T C : ℚ) (d : ℕ) (hV : V ≠ 0) (hT :
     norm_num only
     ring
   rw [hp]
-  field_simp [hV, hT]
+  rw [mul_pow V, div_mul_div_comm, mul_right_comm _ (V ^ 2), ← mul_assoc (4 * T),
+    mul_right_comm (4 * T) (V ^ 2), mul_div_mul_right _ _ (pow_ne_zero 2 hV)]
+  apply
+    (div_eq_div_iff
+        (mul_ne_zero (mul_ne_zero (by norm_num only) hT)
+          (by exact pow_ne_zero _ (pow_ne_zero _ two_ne_zero)))
+        (mul_ne_zero hT
+          (mul_ne_zero (by norm_num only) (pow_ne_zero _ (pow_ne_zero _ two_ne_zero))))).mpr
   ring
 
 /-- The integer convolution gives the normalized rational square coefficient. -/

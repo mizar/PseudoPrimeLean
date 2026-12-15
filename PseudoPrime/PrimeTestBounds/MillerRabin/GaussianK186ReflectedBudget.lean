@@ -37,7 +37,7 @@ theorem decay_monomial_le {b u : ℝ} (hb : 0 < b) (hu : 0 ≤ u) (i : ℕ) :
   have he : (i : ℝ) * (u / v - 1) = b * u - i := by
     have hn : (i : ℝ) ≠ 0 := (Nat.cast_pos.mpr hi : (0 : ℝ) < i).ne'
     dsimp only [v]
-    field_simp [hb.ne', hn]
+    rw [mul_sub, mul_one, div_div_eq_mul_div, mul_div_cancel₀ _ hn, mul_comm u]
   rw [he] at hlog
   have hh := Real.exp_le_exp.mpr hlog
   rw [Real.exp_natCast_mul, Real.exp_log huq, div_pow] at hh

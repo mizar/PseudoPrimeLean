@@ -203,7 +203,10 @@ theorem inverse_pair_le_anchor {a v s u : ℝ} (hu : 0 < u) (hs : u ≤ s) (h1 :
   have hid :
     a / u + v / u ^ 2 - (a / s + v / s ^ 2) =
       (s - u) * (a * s * u + v * (s + u)) / (s ^ 2 * u ^ 2) := by
-    field_simp [hu.ne', hspos.ne']
+    have combine (x : ℝ) (hx : x ≠ 0) : a / x + v / x ^ 2 = (a * x + v) / x ^ 2 := by
+      rw [add_div, sq, mul_div_mul_right _ _ hx]
+    rw [combine u hu.ne', combine s hspos.ne',
+      div_sub_div _ _ (pow_ne_zero 2 hu.ne') (pow_ne_zero 2 hspos.ne'), mul_comm (u ^ 2)]
     ring
   linarith only [hid, hf]
 
@@ -240,6 +243,41 @@ theorem gaussianFloor_residual_checks (f : Bool) :
       gaussianConductorCoeff, gaussianMRRefinedWidth, gaussianMRRefinedMass, gaussian6FifthsIndex,
       gaussian6FifthsEndpoint, Bool.false_eq_true, ite_false, ite_true, and_self]
 
+/-- For a positive squared radius satisfying the conductor inequality, bound the
+pole contribution by a constant and two inverse powers of the root. Multiplication
+by the radius preserves order for the clipped, seeded and large-index budgets. -/
+theorem gaussian_pole_le_of_budget {L r s D : ℝ} (hr : 0 < r) (hreq : r = s ^ 2)
+    (hG : gaussianConductorCoeff * L + gaussianMRRefinedBeta * s + D ≤ gaussianMRRefinedD * r) :
+    gaussian6FifthsEndpoint * (((7 / 6 : ℝ) * L + 4) / r) ≤
+      7 * gaussian6FifthsEndpoint * gaussianMRRefinedD / (6 * gaussianConductorCoeff) -
+          (7 * gaussian6FifthsEndpoint * gaussianMRRefinedBeta / (6 * gaussianConductorCoeff)) / s +
+        (gaussian6FifthsEndpoint * (4 - 7 * D / (6 * gaussianConductorCoeff))) / s ^ 2 := by
+  have hs : s ≠ 0 := by
+    intro h
+    rw [h, zero_pow (by norm_num only)] at hreq
+    exact hr.ne' hreq
+  have hmul :=
+    mul_le_mul_of_nonneg_left hG
+      (by norm_num only [gaussian6FifthsEndpoint, gaussianConductorCoeff] :
+        (0 : ℝ) ≤ 7 * gaussian6FifthsEndpoint / (6 * gaussianConductorCoeff))
+  apply (mul_le_mul_iff_left₀ hr).mp
+  rw [mul_assoc, div_mul_cancel₀ _ hr.ne', hreq, add_mul, sub_mul,
+    div_mul_cancel₀ _ (pow_ne_zero 2 hs), sq s, ← mul_assoc (_ / s) s, div_mul_cancel₀ _ hs]
+  rw [hreq] at hmul
+  norm_num only [gaussian6FifthsEndpoint, gaussianConductorCoeff] at hmul ⊢
+  linarith only [hmul]
+
+/-- At a positive radius the Gaussian pole contribution increases with its logarithmic
+input. The nonnegative endpoint factor preserves the comparison for all three budgets. -/
+theorem gaussian_pole_mono {r l L : ℝ} (hr : 0 < r) (hl : l ≤ L) :
+    gaussian6FifthsEndpoint * (((7 / 6 : ℝ) * l + 4) / r) ≤
+      gaussian6FifthsEndpoint * (((7 / 6 : ℝ) * L + 4) / r) := by
+  exact
+    mul_le_mul_of_nonneg_left
+      (div_le_div_of_nonneg_right
+        (add_le_add (mul_le_mul_of_nonneg_left hl (by norm_num only)) le_rfl) hr.le)
+      (by norm_num only [gaussian6FifthsEndpoint])
+
 /-- For r=s^2>0 satisfying the clipped budget, bound the pole term by the
 retained inverse-root and inverse-square expression. Multiply by the positive radius
 and use the exact conductor coefficient; the inequality direction is preserved. -/
@@ -253,36 +291,7 @@ theorem gaussianFloor_pole_bound {f : Bool} {L r s : ℝ} (hr : 0 < r) (hreq : r
         (gaussian6FifthsEndpoint *
             (4 - 7 * gaussianFloorConstant f / (6 * gaussianConductorCoeff))) /
           s ^ 2 := by
-  have hs : s ≠ 0 := by
-    intro h
-    rw [h, zero_pow (by norm_num only)] at hreq
-    exact hr.ne' hreq
-  have hmul :=
-    mul_le_mul_of_nonneg_left hG
-      (by norm_num only [gaussian6FifthsEndpoint, gaussianConductorCoeff] :
-        (0 : ℝ) ≤ 7 * gaussian6FifthsEndpoint / (6 * gaussianConductorCoeff))
-  have hcne : gaussianConductorCoeff ≠ 0 := by norm_num only [gaussianConductorCoeff]
-  have hid :
-    (7 * gaussian6FifthsEndpoint * gaussianMRRefinedD / (6 * gaussianConductorCoeff) -
-            (7 * gaussian6FifthsEndpoint * gaussianMRRefinedBeta / (6 * gaussianConductorCoeff)) /
-              s +
-          (gaussian6FifthsEndpoint *
-              (4 - 7 * gaussianFloorConstant f / (6 * gaussianConductorCoeff))) /
-            s ^ 2) *
-        r =
-      (7 * gaussian6FifthsEndpoint / (6 * gaussianConductorCoeff)) *
-          (gaussianMRRefinedD * r - gaussianMRRefinedBeta * s - gaussianFloorConstant f) +
-        4 * gaussian6FifthsEndpoint := by
-    rw [hreq]
-    field_simp [hs, hcne]
-    ring
-  have hl :
-    (gaussian6FifthsEndpoint * (((7 / 6 : ℝ) * L + 4) / r)) * r =
-      gaussian6FifthsEndpoint * ((7 / 6 : ℝ) * L + 4) := by
-    field_simp [hr.ne']
-  apply (mul_le_mul_iff_right₀ hr).mp
-  norm_num only [gaussian6FifthsEndpoint, gaussianConductorCoeff] at hmul hid hl ⊢
-  nlinarith only [hmul, hid, hl]
+  exact gaussian_pole_le_of_budget hr hreq hG
 
 /-- For L>=63 and index m>=10^9, the normalized large-index error is strictly below D.
 Use the clipped budget for the pole, the common tail caps, and the paired inverse
@@ -309,15 +318,7 @@ theorem gaussianFloor_residual {f : Bool} {L m : ℝ} {q : ℕ} (hL : 63 ≤ L)
   have hreq : r = s ^ 2 := rfl
   have hG := gaussianFloor_equation_le f (by linarith only [hL] : (0 : ℝ) ≤ L)
   have hpole := gaussianFloor_pole_bound hrpos hreq hG
-  have hqmul :=
-    mul_le_mul_of_nonneg_left hq
-      (by norm_num only [gaussian6FifthsEndpoint] : (0 : ℝ) ≤ gaussian6FifthsEndpoint * (7 / 6))
-  have hqPole :
-    gaussian6FifthsEndpoint * (((7 / 6 : ℝ) * Real.log q + 4) / r) ≤
-      gaussian6FifthsEndpoint * (((7 / 6 : ℝ) * L + 4) / r) := by
-    apply (mul_le_mul_iff_right₀ hrpos).mp
-    field_simp [hrpos.ne']
-    linarith only [hqmul]
+  have hqPole := gaussian_pole_mono hrpos hq
   have htail := gaussian6_tail240 hr170
   have hcoef := gaussianMRRefined_index_coeffs hm
   have hmain0 :

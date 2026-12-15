@@ -49,7 +49,8 @@ private theorem complex_poly_primitive_deriv (P : Polynomial ℝ) (b : ℝ) {s :
       _ = (u : ℂ) ^ (s - 1 + 1) := by rw [sub_add_cancel]
       _ = _ := by rw [Complex.cpow_add _ _ (Complex.ofReal_ne_zero.mpr hu.ne'), Complex.cpow_one]
   rw [hp]
-  field_simp [Complex.ofReal_ne_zero.mpr hu.ne']
+  rw [mul_assoc _ (u : ℂ), mul_left_comm (u : ℂ), mul_neg,
+    mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hu.ne')]
   ring
 
 /-- The complex reflected Mellin moment satisfies the polynomial integration-by-parts recurrence. -/

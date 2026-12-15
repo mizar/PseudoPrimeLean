@@ -574,7 +574,8 @@ private theorem k141_reflected_cell {z : ℝ} {lo hi V W : ℚ} (hz : 20 ≤ z) 
   have hw := mul_le_mul hk he (Real.exp_nonneg _) (by norm_num only)
   calc
     _ ≤ (7 / 1000 : ℝ) * (1 / (V : ℝ) ^ 4) * (W : ℝ) :=
-      mul_le_mul hw hB (middle_k141_tail_sign 0 hz) (by positivity)
+      mul_le_mul hw hB (middle_k141_tail_sign 0 hz)
+        (mul_nonneg (by norm_num only) (one_div_nonneg.mpr (pow_nonneg hV₀.le _)))
     _ = (7 / 1000 : ℝ) * (W : ℝ) / (V : ℝ) ^ 4 := by ring
     _ ≤ _ := by
       simpa only [Rat.cast_div, Rat.cast_mul, Rat.cast_pow, Rat.cast_ofNat] using
@@ -968,6 +969,13 @@ public theorem middle_k141_shifted_first_cell
     middle_k141_shifted_first_gain hGRH hn ho hu hprod hp hq hr hL hδ (hδ₁.trans (by norm_num only))
       (Or.inl hδ₁)
 
+/-- On both transition intervals the quadratic term and the unused tail budget
+are nonnegative by the square bound and the uniform cap, so the shift can be zero. -/
+private theorem k141_tail_slack_nonneg (x : ℝ) :
+    0 ≤ (107 / 10000 : ℝ) * (x / 2) ^ 2 + (1 / 10 - k141TailCap x) := by
+  exact
+    add_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _)) (sub_nonneg.mpr (k141_tail_cap_le x))
+
 /-- The sharper reflected bound permits translations up to twenty-two
 through input logarithm 192250 on the certified K141 transition. -/
 public theorem middle_k141_shifted_next
@@ -1014,8 +1022,7 @@ public theorem middle_k141_shifted_next
       ((by norm_num only : (20 : ℝ) ≤ 22).trans hlo) (hhi.trans (by norm_num only))
       (k141_extended_residual_ge ⟨hlo, hhi⟩)
       (k141_reflected_transition_bound hlo (hhi.trans (by norm_num only))) (g := 0)
-      (add_nonneg (by positivity) (sub_nonneg.mpr (k141_tail_cap_le x)))
-      (by linarith only [hδ₁, k141_gamma_cap_le (x + 7 / 2)])
+      (k141_tail_slack_nonneg x) (by linarith only [hδ₁, k141_gamma_cap_le (x + 7 / 2)])
 
 /-- Translate the trial radius by up to 45/2 on the final short K141 cell,
 covering input logarithms from 191000 through 194400. -/
@@ -1064,8 +1071,7 @@ public theorem middle_k141_shifted_short
       (k141_short_residual_ge ⟨hlo, hhi⟩)
       (k141_reflected_transition_bound ((by norm_num only : (22 : ℝ) ≤ 23).trans hlo)
         (hhi.trans (by norm_num only)))
-      (g := 0) (add_nonneg (by positivity) (sub_nonneg.mpr (k141_tail_cap_le x)))
-      (by linarith only [hδ₁, k141_gamma_cap_le (x + 7 / 2)])
+      (g := 0) (k141_tail_slack_nonneg x) (by linarith only [hδ₁, k141_gamma_cap_le (x + 7 / 2)])
 
 /-- Translate the trial radius by up to 49/2 on the final short K141 cell,
 covering input logarithms from 194000 through 211700. -/

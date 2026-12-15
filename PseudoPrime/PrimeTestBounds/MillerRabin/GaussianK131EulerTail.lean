@@ -289,7 +289,9 @@ private theorem tail_psi_rh (hRH : RiemannHypothesis) {t : ℝ} (ht : 101 ≤ t)
     _ ≤ Real.log t ^ 2 / (8 * Real.pi) * Real.sqrt t :=
       h.trans
         (mul_le_mul_of_nonneg_right
-          (div_le_div_of_nonneg_right (by simpa only [pow_two] using hn) (by positivity)) hs.le)
+          (div_le_div_of_nonneg_right (by simpa only [pow_two] using hn)
+            (mul_nonneg (by norm_num only) Real.pi_pos.le))
+          hs.le)
     _ ≤ _ := by
       rw [mul_comm, ← mul_div_assoc]
       exact div_le_div_of_nonneg_left (mul_nonneg hs.le (sq_nonneg _)) (by norm_num only) hπ
@@ -1423,7 +1425,7 @@ private theorem tail_monomial_moment_zero {r : ℝ} (hr : r ≠ 0) (k : ℕ) :
     hk =>
     rw [Analysis.logPowerTailPoly, zero_pow (Nat.succ_ne_zero _), zero_div, zero_add, hk,
       Nat.factorial_succ, Nat.cast_mul, pow_succ r (k + 1)]
-    field_simp [hr]
+    rw [← div_div, eq_div_iff hr, mul_right_comm, div_mul_cancel₀ _ hr, mul_div_assoc]
 
 private theorem tail_taylor_coeff (P : Polynomial ℝ) (z : ℝ) (k : ℕ) :
     ((k.factorial : ℝ) * (Polynomial.taylor z P).coeff k) =
@@ -1460,8 +1462,7 @@ theorem k131_shifted_exp_moment {P : Polynomial ℝ} (hP : P.natDegree < 20) {r 
   rw [MeasureTheory.integral_const_mul, Analysis.exponential_moment_tail hr (le_refl 0), mul_zero,
     Real.exp_zero, one_mul, tail_monomial_moment_zero hr.ne', ← tail_taylor_coeff]
   have hk : (k.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  field_simp [hk]
-  ring
+  rw [div_right_comm, ← mul_assoc, div_mul_cancel₀ _ hk, mul_comm]
 
 private theorem shifted_moment_integrable (P : Polynomial ℝ) {r : ℝ} (hr : 0 < r) (z : ℝ) (m : ℕ) :
     MeasureTheory.IntegrableOn (fun u : ℝ ↦ Real.exp (-r * u) * u ^ m * P.eval (z + u))
@@ -2264,6 +2265,17 @@ private theorem shifted_pole_sum :
   norm_num only
   ring
 
+/-- The absolute Gram mass is a sum of nonnegative terms. Its linear
+and quadratic contributions give a nonnegative budget at both cutoffs. -/
+private theorem gram_budget_nonneg :
+    0 ≤ 3 * (2 * gramAbsMass + gramAbsMass ^ 2 / 2) / (100000 : ℝ) := by
+  have hn : 0 ≤ gramAbsMass := Finset.sum_nonneg (fun _ _ ↦ abs_nonneg _)
+  exact
+    div_nonneg
+      (mul_nonneg (by norm_num only)
+        (add_nonneg (mul_nonneg zero_lt_two.le hn) (div_nonneg (sq_nonneg _) zero_lt_two.le)))
+      (by norm_num only)
+
 /-- The explicit K131 comparison forces the scalar gap below the two
 xi allowances on the affine bridge. -/
 theorem k131_gap_le_of_comparison {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
@@ -2329,9 +2341,7 @@ theorem k131_gap_le_of_comparison {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ)
         (k131_inverse_nonneg (by linarith only [Real.log_nonneg hy]))
   have hupper := mul_le_mul_of_nonneg_right log_two_pi_upper hprofile
   rw [k131_conductor_profile hy] at hupper
-  have hbudget : 0 ≤ 3 * (2 * gramAbsMass + gramAbsMass ^ 2 / 2) / (100000 : ℝ) := by
-    have hn : 0 ≤ gramAbsMass := Finset.sum_nonneg (fun _ _ ↦ abs_nonneg _)
-    positivity
+  have hbudget := gram_budget_nonneg
   have hdelta := congrArg (fun t : ℝ ↦ t * y) k131_delta_scalar
   have hpow5 : y ^ (-(5 : ℝ)) = (y ^ 5)⁻¹ := by
     rw [Real.rpow_neg hyp.le]
@@ -2557,9 +2567,7 @@ theorem k131_tail_gap_le_of_comparison {n : ℕ} (hL : 8000 ≤ Real.log n)
         (k131_inverse_nonneg (by linarith only [Real.log_nonneg hy]))
   have hupper := mul_le_mul_of_nonneg_right log_two_pi_upper hprofile
   rw [k131_conductor_profile hy] at hupper
-  have hbudget : 0 ≤ 3 * (2 * gramAbsMass + gramAbsMass ^ 2 / 2) / (100000 : ℝ) := by
-    have hn : 0 ≤ gramAbsMass := Finset.sum_nonneg (fun _ _ ↦ abs_nonneg _)
-    positivity
+  have hbudget := gram_budget_nonneg
   have hdelta := congrArg (fun t : ℝ ↦ t * y) k131_delta_scalar
   have hpow5 : y ^ (-(5 : ℝ)) = (y ^ 5)⁻¹ := by
     rw [Real.rpow_neg hyp.le]

@@ -143,24 +143,7 @@ public theorem mr_compressed_prefix (i : Fin 166) :
 The reciprocal logarithm strictly decreases while the exponential factor stays positive. -/
 private theorem gaussian_ratio_strict :
     StrictMonoOn (fun L : ℝ ↦ gaussianWitnessCutoff L / L ^ 2) (Set.Ici 663) := by
-  intro a ha b hb hab
-  have ha₀ : 0 < a := (by norm_num only : (0 : ℝ) < 663).trans_le ha
-  have ratio {L : ℝ} (hL : 663 ≤ L) :
-    gaussianWitnessCutoff L / L ^ 2 =
-      9090 / 33659 - 53 / 4 * (Real.exp (-(L / 11000) ^ 2) / L) := by
-    have hpos : 0 < L := (by norm_num only : (0 : ℝ) < 663).trans_le hL
-    rw [gaussianCutoff_eq_quadratic hL]
-    field_simp [hpos.ne']
-  change gaussianWitnessCutoff a / a ^ 2 < gaussianWitnessCutoff b / b ^ 2
-  rw [ratio ha, ratio hb]
-  have he :=
-    Real.exp_le_exp.mpr
-      (neg_le_neg
-        (pow_le_pow_left₀ (div_nonneg ha₀.le (by norm_num only))
-          (div_le_div_of_nonneg_right hab.le (by norm_num only : (0 : ℝ) ≤ 11000)) 2))
-  have hd := div_lt_div_of_pos_left (Real.exp_pos (-(b / 11000) ^ 2)) ha₀ hab
-  have h := hd.trans_le (div_le_div_of_nonneg_right he ha₀.le)
-  linarith only [h]
+  exact gaussianCutoff_ratio_strict
 
 /-- A strict ratio comparison implies a strict comparison of the full cutoffs,
 since the quarter-square cutoff exceeds two on the range in question. -/

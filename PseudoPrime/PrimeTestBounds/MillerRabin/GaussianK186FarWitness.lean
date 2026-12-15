@@ -693,7 +693,7 @@ theorem k186_witness_of_full_chords (hg : AnalyticNumberTheory.GRH.GeneralizedRi
   let η := (D + B * L) / (2 * L)
   have hη : 2 * (η * L) = D + B * L := by
     dsimp only [η]
-    field_simp [hL.ne']
+    rw [div_mul_eq_div_div, div_mul_cancel₀ _ hL.ne', mul_div_cancel₀ _ two_ne_zero]
   have hm :
     (3 / 8 - η) * L + k186PhaseBudget L + 0 * Real.log L ^ 2 <
       (0.7216056623106 * Real.sqrt (c * t)) * L := by
@@ -746,7 +746,9 @@ theorem relative_phase_band_integral_le {t : ℝ} (ht : t ∈ Set.Ioo 0 1) :
   refine (k186_mass_band_integral_le hA hmeas hb).trans_eq ?_
   dsimp only [A]
   rw [div_pow, mul_pow, sq_abs]
-  field_simp [Real.pi_pos.ne', (abs_pos.mp hlog)]
+  rw [← mul_div_assoc, div_div_eq_mul_div,
+    div_eq_div_iff (mul_ne_zero (by norm_num only) (pow_ne_zero _ Real.pi_pos.ne'))
+      (mul_ne_zero (by norm_num only) Real.pi_pos.ne')]
   ring
 
 /-- Half of the principal slope deficit at the smaller cutoff dominates
@@ -801,7 +803,7 @@ theorem k186_band_model_credit_lt {t α c : ℝ} (ht : t ∈ Set.Ioo 0 1) (ht₀
       mul_le_mul_of_nonneg_left (relative_phase_band_integral_le ht)
         (div_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hp.le))
     _ = (7 / (36 * Real.pi ^ 2)) * Real.log t ^ 2 := by
-      field_simp [hp.ne']
+      rw [div_mul_div_comm, div_mul_eq_mul_div]
       ring
     _ ≤ (1 / 40 : ℝ) * Real.log t ^ 2 := mul_le_mul_of_nonneg_right hcoef (sq_nonneg _)
     _ = Real.log t ^ 2 / 40 := by ring
@@ -1546,9 +1548,15 @@ private theorem k186_witness_of_square_budget {E : ℝ} (hE : 11 / 50 ≤ E) :
   have hm : (3 / 8 - η) * L + (E + C₃) * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt c) * L := by
     rcases htarget with ⟨rfl, rfl, hS⟩ | ⟨rfl, rfl, hS⟩
     · apply (k186_phase_far_comparisons hC hlarge).1
-      exact (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_right hS hC) 2).trans hstart
+      exact
+        (pow_le_pow_left₀ (mul_nonneg (by norm_num only) hC) (mul_le_mul_of_nonneg_right hS hC)
+              2).trans
+          hstart
     · apply (k186_phase_far_comparisons hC hlarge).2
-      exact (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_right hS hC) 2).trans hstart
+      exact
+        (pow_le_pow_left₀ (mul_nonneg (by norm_num only) hC) (mul_le_mul_of_nonneg_right hS hC)
+              2).trans
+          hstart
   have hm' :
     (3 / 8 - η) * L + (11 / 50 + C₃) * Real.log L ^ 2 < (0.7216056623106 * Real.sqrt c) * L := by
     have hb := mul_le_mul_of_nonneg_right (add_le_add_right hE C₃) (sq_nonneg (Real.log L))
@@ -1705,6 +1713,13 @@ theorem k186_three_prime_arithmetic {n p q r : ℕ} [NeZero n] [NeZero p] [NeZer
   simp only [div_eq_mul_inv] at h₁ h₂ h₃ hlogs ⊢
   nlinarith only [h₁, h₂, h₃, hlogs]
 
+/-- An index below the floored squared-kernel cutoff also meets the real
+cutoff. Its nonnegativity follows from the square and the exponential,
+so this applies to both primes and prime powers in the window. -/
+private theorem k186_le_square_cutoff {m : ℕ} {X : ℝ} (hm : m ≤ ⌊X ^ 2 * Real.exp 10⌋₊) :
+    (m : ℝ) ≤ X ^ 2 * Real.exp 10 := by
+  exact (Nat.cast_le.mpr hm).trans (Nat.floor_le (mul_nonneg (sq_nonneg _) (Real.exp_pos _).le))
+
 /-- If no conductor prime square lies in the support, the prime correction is
 the exact difference of the twisted and principal squared-kernel sums. -/
 private theorem k186_square_prime_exact {q : ℕ} (hq : q ≠ 0) (χ : DirichletCharacter ℂ q)
@@ -1722,7 +1737,7 @@ private theorem k186_square_prime_exact {q : ℕ} (hq : q ≠ 0) (χ : Dirichlet
     intro l hl
     obtain ⟨hq', _, hs⟩ := Finset.mem_filter.mp hl
     have hb : ((l ^ 2 : ℕ) : ℝ) ≤ X ^ 2 * Real.exp 10 :=
-      (Nat.cast_le.mpr (Finset.mem_Ioc.mp hs).2).trans (Nat.floor_le (by positivity))
+      k186_le_square_cutoff (Finset.mem_Ioc.mp hs).2
     exact (hno l hq').not_ge (by simpa only [Nat.cast_pow] using hb)
   have h := square_cutoff_twist_split hq χ hi hX hsmall (fun m ↦ W m / (Real.sqrt m : ℂ))
   change
@@ -1902,8 +1917,7 @@ theorem k186_prime_deficit_real {u v w : ℕ} (a : DirichletCharacter ℂ u)
   apply Finset.sum_congr rfl
   intro l hl
   have hm := Finset.mem_Ioc.mp (Finset.mem_filter.mp hl).1
-  have hb : (l : ℝ) ≤ X ^ 2 * Real.exp 10 :=
-    (Nat.cast_le.mpr hm.2).trans (Nat.floor_le (by positivity))
+  have hb : (l : ℝ) ≤ X ^ 2 * Real.exp 10 := k186_le_square_cutoff hm.2
   rw [high_gaussian_square_profile_eq _ (div_pos (Nat.cast_pos.mpr hm.1) (sq_pos_of_pos hX))
       ((div_le_iff₀ (sq_pos_of_pos hX)).mpr (by rwa [mul_comm])),
     Complex.ofReal_re]
@@ -1943,8 +1957,7 @@ private theorem k186_prime_corrections_eq {n p q r : ℕ} [NeZero p] [NeZero q] 
   apply Finset.sum_congr rfl
   intro l hl
   have hmem := Finset.mem_Ioc.mp (Finset.mem_filter.mp hl).1
-  have hbound : (l : ℝ) ≤ X ^ 2 * Real.exp 10 :=
-    (Nat.cast_le.mpr hmem.2).trans (Nat.floor_le (by positivity))
+  have hbound : (l : ℝ) ≤ X ^ 2 * Real.exp 10 := k186_le_square_cutoff hmem.2
   have hcop := uniform_k186_window_coprime hu hL ⟨hc, hc₁⟩ hmem.1 hbound
   rw [hprod, Nat.coprime_mul_iff_right, Nat.coprime_mul_iff_right] at hcop
   have hsign := k186_pair_prime_signs hp hq hr hcop.1.1 hcop.1.2 hcop.2
@@ -2033,7 +2046,7 @@ theorem k186_witness_of_centered_deficit
             HasRejectingPrime n X := by
   obtain ⟨C, hC, hw⟩ := k186_witness_of_prime_deficit
   obtain ⟨D, hD, hp⟩ := k186_square_principal_exact_lower hGRH.riemann
-  refine ⟨(3 / 4) * (C + D), by positivity, ?_⟩
+  refine ⟨(3 / 4) * (C + D), mul_nonneg (by norm_num only) (add_nonneg hC hD), ?_⟩
   intro n p q r _ _ _ _ _ _ _ _ _ _ hn ho hu hprod hp₀ hq₀ hr₀ c η S C₃ hlarge hC₃ htarget hstart L
     X a b d K hx hdeficit
   apply hw hGRH hn ho hu hprod hp₀ hq₀ hr₀ hlarge hC₃ htarget hstart hx
@@ -2241,7 +2254,7 @@ theorem k186_power_deficit_eq_zero {n p q r N : ℕ} [NeZero p] [NeZero q] [NeZe
   by_cases hk₂ : k ≤ 2
   · have hk' : k = 2 := by
       have hne : k ≠ 1 := fun h ↦ hnprime (by simpa only [h, pow_one] using hl)
-      omega
+      exact Nat.le_antisymm hk₂ (Nat.lt_of_le_of_ne hk hne.symm)
     have hlN : (l : ℝ) ≤ X ^ 2 * Real.exp 10 :=
       (le_self_pow₀ (Nat.one_le_cast.mpr hl.one_le) hk.ne').trans hpow
     have hcop := uniform_k186_window_coprime hu hL ⟨hc, hc₁⟩ hl.pos hlN
@@ -2258,7 +2271,7 @@ theorem k186_power_deficit_eq_zero {n p q r N : ℕ} [NeZero p] [NeZero q] [NeZe
         hsquare (hp.mul hr) (Nat.coprime_mul_iff_right.mpr ⟨hcop.1.1, hcop.2⟩),
         hsquare (hq.mul hr) (Nat.coprime_mul_iff_right.mpr ⟨hcop.1.2, hcop.2⟩)⟩
   · have hcube : (l : ℝ) ^ 3 ≤ X ^ 3 :=
-      ((pow_le_pow_right₀ (Nat.one_le_cast.mpr hl.one_le) (by omega : 3 ≤ k)).trans hpow).trans
+      ((pow_le_pow_right₀ (Nat.one_le_cast.mpr hl.one_le) (Nat.lt_of_not_ge hk₂)).trans hpow).trans
         ((mul_le_mul_of_nonneg_left hX (sq_nonneg X)).trans_eq (by ring))
     have hlX : (l : ℝ) ≤ X :=
       le_of_pow_le_pow_left₀ (by decide) ((Real.exp_pos 10).le.trans hX) hcube
@@ -2738,8 +2751,8 @@ theorem k186_square_arithmetic_curvature_le {q : ℕ} (χ : DirichletCharacter �
   rw [Real.norm_eq_abs, intervalIntegral.integral_const_mul] at hi
   refine (mul_le_mul_of_nonneg_left hi (div_nonneg (Real.exp_nonneg _) hX₀.le)).trans_eq ?_
   have he : Real.exp (-5) * Real.exp 5 = 1 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
-  field_simp [hX₀.ne']
-  linear_combination (D * (∫ z in (0 : ℝ)..T, M z)) * he
+  rw [← mul_assoc (Real.exp (-5) / X), mul_left_comm _ D, ← mul_assoc (Real.exp (-5) / X),
+    div_mul_cancel₀ _ hX₀.ne', he, mul_one]
 
 /-- Below one hundred, the trivial smoothed bound is at most 250 times the square root
 of the argument. Bound both logarithms by five and count at most the argument many terms. -/
@@ -2951,7 +2964,7 @@ theorem k186_sample_moment_eq :
   have hr : (0 : ℝ) < 11 / 4 := by norm_num only
   have hpow (i j : ℕ) : k (i, j) + 1 = (K.logPower i + 1) + (K.logPower j + 1) := by
     dsimp only [k]
-    omega
+    rw [← Nat.add_assoc (K.logPower i + 1), Nat.add_right_comm (K.logPower i) 1 (K.logPower j)]
   calc
     _ = ∑ ij ∈ s ×ˢ s, c ij * ((k ij).factorial / (11 / 4 : ℝ) ^ (k ij + 1)) := by
       simp only [k186SamplePoly, Polynomial.eval_finsetSum, Polynomial.eval_monomial,
@@ -2977,8 +2990,7 @@ theorem k186_sample_moment_eq :
       simp only [Rat.cast_div, Rat.cast_ofNat]
       rw [hpow, pow_add]
       have hf : ((k (i, j)).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-      field_simp [hf, hr.ne']
-      rfl
+      rw [div_mul_div_cancel₀ hf, div_mul_div_comm]
 
 /-- The zero-frequency value alone forces the absolute curvature mass above 1/4.
 This rules out closing the K186 comparison with the symmetric square-root envelope,
@@ -3123,8 +3135,7 @@ theorem k186_prime_deficit_abel {u v w : ℕ} (a : DirichletCharacter ℂ u)
     apply Finset.sum_congr rfl
     intro m hm
     obtain ⟨hm₀, hmN⟩ := Finset.mem_Ioc.mp hm
-    have hb : (m : ℝ) ≤ X ^ 2 * Real.exp 10 :=
-      (Nat.cast_le.mpr hmN).trans (Nat.floor_le (by positivity))
+    have hb : (m : ℝ) ≤ X ^ 2 * Real.exp 10 := k186_le_square_cutoff hmN
     rw [high_gaussian_square_profile_eq _ (div_pos (Nat.cast_pos.mpr hm₀) (sq_pos_of_pos hX₀))
         ((div_le_iff₀ (sq_pos_of_pos hX₀)).mpr (by rwa [mul_comm]))]
     simp only [MulChar.one_apply (isUnit_of_subsingleton (_ : ZMod 1)), mul_one,
@@ -3578,8 +3589,7 @@ theorem k186_arithmetic_of_pair_envelopes {n p q r : ℕ} [NeZero p] [NeZero q] 
   have hX₁ : 1 ≤ X := (Real.one_le_exp (by norm_num only)).trans hX
   apply k186_arithmetic_of_prefix_envelopes a b d hX₁ A B
   intro m hm
-  have hbound : (m : ℝ) ≤ X ^ 2 * Real.exp 10 :=
-    (Nat.cast_le.mpr hm).trans (Nat.floor_le (by positivity))
+  have hbound : (m : ℝ) ≤ X ^ 2 * Real.exp 10 := k186_le_square_cutoff hm
   exact
     k186_clamp_pair_at a b d ((Real.exp_nonneg 10).trans hX) lo hi m
       (k186_prefix_eq_pair_mangoldt hu hprod hp hq hr hL hc hc₁ hX hbound hsmall) (hpair m hm)
@@ -3731,7 +3741,7 @@ theorem k186_witness_of_pair_checkpoints :
     pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
   have heq (m : ℕ) (hm : m ≤ N) : k186MangoldtPrefix a b d X m = k186PairMangoldt a b d m :=
     k186_prefix_eq_pair_mangoldt hu hprod hp hq hr (by linarith only [hlarge]) hc.le hc₁ hexp
-      ((Nat.cast_le.mpr hm).trans (Nat.floor_le (by positivity))) hsmall
+      (k186_le_square_cutoff hm) hsmall
   refine ⟨_, _, k186_pair_bounds_from_checkpoints a b d hX.le anchor lo hi heq ?_, habel⟩
   intro m hm htail hne
   obtain ⟨hj, hjbounds⟩ := hanchor m hm htail hne
@@ -4029,7 +4039,7 @@ theorem k186_inert_log_mass_grh {n p q r j : ℕ} [NeZero p] [NeZero q] [NeZero 
         trivial
     refine h.trans ?_
     have heq (u : ℝ) : Real.log X * (u / (4 * Real.log X)) = u / 4 := by
-      field_simp [(Real.log_pos hX).ne']
+      rw [div_mul_eq_div_div, mul_div_cancel₀ _ (Real.log_pos hX).ne']
     rw [heq]
     linarith only [hlower]
   · rw [ite_eq_right hXj]
@@ -4312,7 +4322,7 @@ private theorem zeta_norm_sub_tail_le {s : ℂ} (hs : 1 < s.re) {N : ℕ} (hN : 
     rw [Real.rpow_def_of_pos hN₀]
     calc
       (1 / δ - Real.log N) * δ = Real.log N * -δ + 1 := by
-        field_simp [hδ.ne']
+        rw [sub_mul, div_mul_cancel₀ _ hδ.ne']
         ring
       _ ≤ _ := Real.add_one_le_exp _
   have he : -δ = 1 - s.re := by
@@ -4893,7 +4903,7 @@ theorem k186_witness_of_grh_abel :
     pair_data_of_uniform_pass hn ho hu hprod hp hq hr X hpass
   have heq (m : ℕ) (hm : m ≤ N) :=
     k186_prefix_eq_pair_mangoldt hu hprod hp hq hr (by linarith only [hlarge]) hc.le hc₁
-      (hle 10 (by norm_num only)) ((Nat.cast_le.mpr hm).trans (Nat.floor_le (by positivity))) hsmall
+      (hle 10 (by norm_num only)) (k186_le_square_cutoff hm) hsmall
   have hbound (j : ℕ) (hj : j ≤ N) (hXj : X < (j : ℝ)) :
     |k186PairMangoldt (NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq))
           (NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr))
@@ -4902,7 +4912,7 @@ theorem k186_witness_of_grh_abel :
     have hj₀ : 0 < j := Nat.cast_pos.mp (hX.trans hXj)
     rw [←
       k186_pair_window_bound_eq hu hprod (by linarith only [hlarge]) ⟨hc.le, hc₁⟩ hj₀
-        ((Nat.cast_le.mpr hj).trans (Nat.floor_le (by positivity)))]
+        (k186_le_square_cutoff hj)]
     exact
       k186_pair_abs_le_GRH hg ⟨hu₂, ha.1, ha.2.1⟩ ⟨hv₂, hb.1, hb.2.1⟩ ⟨hw₂, hd.1, hd.2.1⟩
         ((hpow.trans (hle 24 (by norm_num only))).trans hXj.le)
@@ -4974,7 +4984,7 @@ private theorem k186_cells_of_endpoints {k N : ℕ} {e : ℕ → ℕ} (he : Mono
       have hx : m ∈ Set.Ico (e 0) (e k) := by
         rw [h₀, hk]
         have hN : 1 ≤ N := h₀ ▸ hk ▸ he (Nat.zero_le k)
-        exact ⟨hm.1, by omega⟩
+        exact ⟨hm.1, (Nat.le_sub_one_iff_lt hN).mp hm.2⟩
       have h := Ico_subset_biUnion_Ico k e hx
       rcases Set.mem_iUnion.mp h with ⟨j, hj⟩
       rcases Set.mem_iUnion.mp hj with ⟨hj, hm⟩

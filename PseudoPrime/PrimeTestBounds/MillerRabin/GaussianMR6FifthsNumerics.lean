@@ -87,92 +87,51 @@ noncomputable def gaussian6Radius (L : ℝ) : ℝ :=
 noncomputable def gaussian6Bound (L : ℝ) : ℝ :=
   (6 / 5 : ℝ) * gaussian6Radius L ^ 2
 
-/-- The constant-18 root is positive from logarithmic scale 300 onward. -/
-theorem gaussian18Root_pos {L : ℝ} (hL : 300 ≤ L) : 0 < gaussian18Root L := by
-  have hD : 0 < gaussian6FifthsD := by
-    norm_num only [gaussian6FifthsD, gaussian6FifthsIndex, gaussian6FifthsMass,
-      gaussian6FifthsEndpoint]
-  have hB : 0 < gaussian6FifthsBeta := by
-    norm_num only [gaussian6FifthsBeta, gaussian6FifthsIndex, gaussian6FifthsMass]
-  have hC : 0 < gaussian6FifthsConductor := by norm_num only [gaussian6FifthsConductor]
-  have harg :
-    0 < gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 18) := by
-    have hL' : 0 ≤ L := by linarith only [hL]
-    have ht : 0 < gaussian6FifthsConductor * L + 18 := by nlinarith only [hC, hL']
-    positivity
-  have hnum :
-    0 <
-      gaussian6FifthsBeta +
-        Real.sqrt
-          (gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 18)) :=
-    add_pos_of_pos_of_nonneg hB (Real.sqrt_nonneg _)
-  have hden : 0 < 2 * gaussian6FifthsD := by positivity
-  dsimp only [gaussian18Root]
-  exact div_pos hnum hden
-
-/-- The constant-18 radius satisfies its defining quadratic budget. -/
-theorem gaussian18Radius_equation {L : ℝ} (hL : 300 ≤ L) :
-    gaussian6FifthsD * gaussian18Radius L =
-      gaussian6FifthsConductor * L + gaussian6FifthsBeta * gaussian18Root L + 18 := by
-  let z :=
-    Real.sqrt (gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 18))
-  have hD : 0 < gaussian6FifthsD := by
-    norm_num only [gaussian6FifthsD, gaussian6FifthsIndex, gaussian6FifthsMass,
-      gaussian6FifthsEndpoint]
-  have hB : 0 < gaussian6FifthsBeta := by
-    norm_num only [gaussian6FifthsBeta, gaussian6FifthsIndex, gaussian6FifthsMass]
-  have hC : 0 < gaussian6FifthsConductor := by norm_num only [gaussian6FifthsConductor]
-  have harg :
-    0 ≤ gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 18) := by
-    have hL' : 0 ≤ L := by linarith only [hL]
-    have hterm : 0 ≤ gaussian6FifthsConductor * L + 18 := by positivity
-    positivity
-  have hz :
-    z ^ 2 =
-      gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 18) := by
-    dsimp only [z]
-    rw [Real.sq_sqrt harg]
-  have hD0 : gaussian6FifthsD ≠ 0 := ne_of_gt hD
-  have hlin : 2 * gaussian6FifthsD * gaussian18Root L = gaussian6FifthsBeta + z := by
-    dsimp only [gaussian18Root, z]
-    field_simp [hD0]
-  calc
-    gaussian6FifthsD * gaussian18Radius L =
-        (4 * gaussian6FifthsD ^ 2 * gaussian18Root L ^ 2) / (4 * gaussian6FifthsD) :=
-      by
-      dsimp only [gaussian18Radius]
-      field_simp [hD0]
-    _ = (gaussian6FifthsBeta + z) ^ 2 / (4 * gaussian6FifthsD) := by
-      rw [← hlin]
-      ring
-    _ = (gaussian6FifthsBeta ^ 2 + 2 * gaussian6FifthsBeta * z + z ^ 2) / (4 * gaussian6FifthsD) :=
-      by ring
-    _ =
-        (2 * gaussian6FifthsBeta ^ 2 + 2 * gaussian6FifthsBeta * z +
-            4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 18)) /
-          (4 * gaussian6FifthsD) :=
-      by
-      rw [hz]; ring
-    _ =
-        (2 * gaussian6FifthsBeta * (gaussian6FifthsBeta + z) +
-            4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 18)) /
-          (4 * gaussian6FifthsD) :=
-      by ring
-    _ =
-        (2 * gaussian6FifthsBeta * (2 * gaussian6FifthsD * gaussian18Root L) +
-            4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 18)) /
-          (4 * gaussian6FifthsD) :=
-      by rw [hlin]
-    _ = gaussian6FifthsConductor * L + gaussian6FifthsBeta * gaussian18Root L + 18 := by
-      field_simp [hD0]
-      ring
-
 /-- The leading and square-root coefficients in the 6/5 budget are positive. -/
 theorem gaussian6Fifths_coefficients_pos : 0 < gaussian6FifthsD ∧ 0 < gaussian6FifthsBeta := by
   constructor
   · norm_num only [gaussian6FifthsD, gaussian6FifthsIndex, gaussian6FifthsMass,
       gaussian6FifthsEndpoint]
   · norm_num only [gaussian6FifthsBeta, gaussian6FifthsIndex, gaussian6FifthsMass]
+
+/-- For scales at least 300 and a positive offset, the positive conductor term
+makes the discriminant positive in the root and radius formulas. -/
+private theorem gaussian_disc_pos {L a : ℝ} (hL : 300 ≤ L) (ha : 0 < a) :
+    0 < gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + a) := by
+  have hC : 0 < gaussian6FifthsConductor := by norm_num only [gaussian6FifthsConductor]
+  have hL' : 0 ≤ L := by linarith only [hL]
+  exact
+    add_pos_of_nonneg_of_pos (sq_nonneg _)
+      (mul_pos (mul_pos zero_lt_four gaussian6Fifths_coefficients_pos.1)
+        (add_pos_of_nonneg_of_pos (mul_nonneg hC.le hL') ha))
+
+/-- For positive D and nonnegative discriminant, squaring the isolated radical
+gives the quadratic equation used for all three Gaussian radii. -/
+private theorem gaussian_radius_eq (β x a : ℝ) {D : ℝ} (hD : 0 < D)
+    (harg : 0 ≤ β ^ 2 + 4 * D * (x + a)) :
+    let r := (β + Real.sqrt (β ^ 2 + 4 * D * (x + a))) / (2 * D)
+    D * r ^ 2 = x + β * r + a := by
+  intro r
+  have hlin : 2 * D * r - β = Real.sqrt (β ^ 2 + 4 * D * (x + a)) := by
+    dsimp only [r]
+    rw [mul_div_cancel₀ _ (mul_pos zero_lt_two hD).ne', add_sub_cancel_left]
+  have hs : (2 * D * r - β) ^ 2 = β ^ 2 + 4 * D * (x + a) := by rw [hlin, Real.sq_sqrt harg]
+  apply mul_left_cancel₀ (mul_pos zero_lt_four hD).ne'
+  linear_combination hs
+
+/-- The constant-18 root is positive from logarithmic scale 300 onward. -/
+theorem gaussian18Root_pos {L : ℝ} (hL : 300 ≤ L) : 0 < gaussian18Root L := by
+  obtain ⟨hD, hB⟩ := gaussian6Fifths_coefficients_pos
+  have harg := gaussian_disc_pos hL (by norm_num only : (0 : ℝ) < 18)
+  exact div_pos (add_pos hB (Real.sqrt_pos.mpr harg)) (mul_pos zero_lt_two hD)
+
+/-- The constant-18 radius satisfies its defining quadratic budget. -/
+theorem gaussian18Radius_equation {L : ℝ} (hL : 300 ≤ L) :
+    gaussian6FifthsD * gaussian18Radius L =
+      gaussian6FifthsConductor * L + gaussian6FifthsBeta * gaussian18Root L + 18 := by
+  exact
+    gaussian_radius_eq gaussian6FifthsBeta (gaussian6FifthsConductor * L) 18
+      gaussian6Fifths_coefficients_pos.1 (gaussian_disc_pos hL (by norm_num only)).le
 
 /-- The constant-18 root is at least 15 from logarithmic scale 300 onward. -/
 theorem gaussian18Root_lower_15 {L : ℝ} (hL : 300 ≤ L) : 15 ≤ gaussian18Root L := by
@@ -281,15 +240,14 @@ theorem gaussian18Radius_lt_7637_over_10000_scale {L : ℝ} (hL : 300 ≤ L) :
   have hspos : 0 < s := gaussian18Root_pos hL
   have hsq : r = s ^ 2 := by dsimp only [r, gaussian18Radius, s]
   have hroot15 := gaussian18Root_lower_15 hL
-  have hRpos : 0 < R0 := by
-    dsimp only [R0]; positivity
+  have hRpos : 0 < R0 := by exact mul_pos (by norm_num only) hLpos
   have hLprod : 300 * L ≤ L ^ 2 := by
     have hmul := mul_le_mul_of_nonneg_left hL (le_of_lt hLpos)
     nlinarith only [hmul]
   have hR0upper : Real.sqrt R0 ≤ (507 / 10000 : ℝ) * L := by
     apply Real.sqrt_le_iff.mpr
     constructor
-    · positivity
+    · exact mul_nonneg (by norm_num only) hLpos.le
     · dsimp only [R0]
       nlinarith only [hLprod]
   have hD : (639999 / 1000000 : ℝ) ≤ gaussian6FifthsD := by
@@ -350,7 +308,7 @@ theorem gaussian18Radius_lt_7637_over_10000_scale {L : ℝ} (hL : 300 ≤ L) :
   have hsumpos : 0 < Real.sqrt R0 + s := add_pos (Real.sqrt_pos.2 hRpos) hspos
   have hsqrtSq : (Real.sqrt R0) ^ 2 = R0 := Real.sq_sqrt hRpos.le
   have hsqrtDiff : Real.sqrt R0 - s = (R0 - s ^ 2) / (Real.sqrt R0 + s) := by
-    field_simp [hsumpos.ne']
+    apply (eq_div_iff hsumpos.ne').mpr
     nlinarith only [hsqrtSq]
   have hidentity :
     gaussian6FifthsD * R0 - gaussian6FifthsConductor * L - gaussian6FifthsBeta * Real.sqrt R0 - 18 -
@@ -423,49 +381,9 @@ theorem gaussian6FifthsRoot_pos {L : ℝ} (_hL : 500 ≤ L) : 0 < gaussian6Fifth
 theorem gaussian6FifthsRadius_equation {L : ℝ} (hL : 500 ≤ L) :
     gaussian6FifthsD * gaussian6FifthsRadius L =
       gaussian6FifthsConductor * L + gaussian6FifthsBeta * gaussian6FifthsRoot L + 29 := by
-  let z :=
-    Real.sqrt (gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 29))
-  have hD : 0 < gaussian6FifthsD := gaussian6Fifths_coefficients_pos.1
-  have harg := gaussian6Fifths_discriminant_nonneg hL
-  have hz :
-    z ^ 2 =
-      gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 29) := by
-    dsimp only [z]
-    rw [Real.sq_sqrt harg]
-  have hD0 : gaussian6FifthsD ≠ 0 := ne_of_gt hD
-  have hlin : 2 * gaussian6FifthsD * gaussian6FifthsRoot L = gaussian6FifthsBeta + z := by
-    dsimp only [gaussian6FifthsRoot, z]
-    field_simp
-  calc
-    gaussian6FifthsD * gaussian6FifthsRadius L =
-        (4 * gaussian6FifthsD ^ 2 * gaussian6FifthsRoot L ^ 2) / (4 * gaussian6FifthsD) :=
-      by
-      dsimp only [gaussian6FifthsRadius]
-      field_simp
-    _ = (gaussian6FifthsBeta + z) ^ 2 / (4 * gaussian6FifthsD) := by
-      rw [← hlin]
-      ring
-    _ = (gaussian6FifthsBeta ^ 2 + 2 * gaussian6FifthsBeta * z + z ^ 2) / (4 * gaussian6FifthsD) :=
-      by ring
-    _ =
-        (2 * gaussian6FifthsBeta ^ 2 + 2 * gaussian6FifthsBeta * z +
-            4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 29)) /
-          (4 * gaussian6FifthsD) :=
-      by
-      rw [hz]; ring
-    _ =
-        (2 * gaussian6FifthsBeta * (gaussian6FifthsBeta + z) +
-            4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 29)) /
-          (4 * gaussian6FifthsD) :=
-      by ring
-    _ =
-        (2 * gaussian6FifthsBeta * (2 * gaussian6FifthsD * gaussian6FifthsRoot L) +
-            4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 29)) /
-          (4 * gaussian6FifthsD) :=
-      by rw [hlin]
-    _ = gaussian6FifthsConductor * L + gaussian6FifthsBeta * gaussian6FifthsRoot L + 29 := by
-      field_simp
-      ring
+  exact
+    gaussian_radius_eq gaussian6FifthsBeta (gaussian6FifthsConductor * L) 29
+      gaussian6Fifths_coefficients_pos.1 (gaussian6Fifths_discriminant_nonneg hL)
 
 /-- The constant-18 candidate is strictly below the existing 6/5 bound on
 the common range. -/
@@ -547,6 +465,12 @@ theorem gaussian6FifthsBound_lower {L : ℝ} (hL : 500 ≤ L) :
   dsimp only [gaussian6FifthsBound, gaussian6FifthsRadius] at hscale ⊢
   nlinarith only [hscale, hstrict]
 
+/-- Nonnegativity of the natural logarithm on natural numbers gives the
+sign needed to multiply both Gaussian decay estimates by the log factor. -/
+private theorem gaussian_log_factor_nonneg (q : ℕ) :
+    0 ≤ (16 / 5 : ℝ) * (Real.log q + 283) + 5 / 3 := by
+  linarith only [Real.log_natCast_nonneg q]
+
 /-- The ambient Gaussian remainder is below 27 at the 6/5 radius. -/
 theorem gaussian6Fifths_ambient_error_le {q : ℕ} {L : ℝ} (hL : 500 ≤ L) (hq : Real.log q ≤ L) :
     LLS.PaperStatements.gaussianAmbientError q (gaussian6FifthsRadius L ^ 2) ≤ 27 := by
@@ -564,12 +488,10 @@ theorem gaussian6Fifths_ambient_error_le {q : ℕ} {L : ℝ} (hL : 500 ≤ L) (h
   have hdec :=
     LLS.PaperStatements.rpow_neg_nine_sixteenths_le_div_scale_sqrt (a := 2) (by norm_num only) hx
   have hP : (2129 / 2000 : ℝ) * (((7 / 6) * Real.log q + 4) / r) ≤ 21 / 10 := by
-    rw [div_eq_mul_inv]
-    field_simp [hrpos.ne']
+    rw [← mul_div_assoc, div_le_iff₀ hrpos]
     nlinarith only [hL, hq, hrL]
   have hC : 0 ≤ (11 / 10 : ℝ) * ((16 / 5) * (Real.log q + 283) + 5 / 3) := by
-    have hlog := Real.log_natCast_nonneg q
-    positivity
+    exact mul_nonneg (by norm_num only) (gaussian_log_factor_nonneg q)
   have hb := mul_le_mul_of_nonneg_left hdec hC
   have hB : (11 / 10 : ℝ) * ((16 / 5) * (Real.log q + 283) + 5 / 3) / (2 * r) ≤ 9 / 2 := by
     rw [div_le_iff₀ (mul_pos (by norm_num only) hrpos)]
@@ -627,6 +549,13 @@ theorem gaussian6Fifths_index_coefficients {m : ℝ} (hm : gaussian6FifthsIndex 
         mul_le_mul_of_nonneg_right hgamma hbase
       _ = gaussian6FifthsBeta := by rfl
 
+/-- For arbitrary real s and r, successive division separates the numerical
+coefficients from the two denominators in the Gaussian tail estimates. -/
+private theorem gaussian_tail_split (s r : ℝ) :
+    63 * gaussian6FifthsEndpoint / (10 * s) + 1839 * gaussian6FifthsEndpoint / (1000 * r) =
+      (63 * gaussian6FifthsEndpoint / 10) / s + (1839 * gaussian6FifthsEndpoint / 1000) / r := by
+  rw [div_div, div_div]
+
 /-- The residual endpoint, inverse-radius, and ambient errors fit below 29
 for the 6/5 branch at every index at least 10^9. -/
 theorem gaussian6Fifths_scalar_error_lt {m s r A : ℝ} (hm : gaussian6FifthsIndex ≤ m) (hs : 17 ≤ s)
@@ -641,8 +570,6 @@ theorem gaussian6Fifths_scalar_error_lt {m s r A : ℝ} (hm : gaussian6FifthsInd
   have hK0 : 0 ≤ gaussian6FifthsIndex := le_of_lt (by norm_num only [gaussian6FifthsIndex])
   have hmden : 0 < m - 1 := by linarith only [hm, hK]
   have hKden : 0 < gaussian6FifthsIndex - 1 := by norm_num only [gaussian6FifthsIndex]
-  have hspos : 0 < s := by linarith only [hs]
-  have hrpos : 0 < r := by linarith only [hr]
   have hnum1 : 0 ≤ 63 * gaussian6FifthsEndpoint / 10 := by norm_num only [gaussian6FifthsEndpoint]
   have hterm1 :
     (63 * gaussian6FifthsEndpoint / 10) / s ≤ (63 * gaussian6FifthsEndpoint / 10) / 17 :=
@@ -659,7 +586,7 @@ theorem gaussian6Fifths_scalar_error_lt {m s r A : ℝ} (hm : gaussian6FifthsInd
     0 ≤
       (63 * gaussian6FifthsEndpoint / 10) / 17 +
         (1839 * gaussian6FifthsEndpoint / 1000) / (625 / 2) := by
-    positivity
+    exact add_nonneg (div_nonneg hnum1 (by norm_num only)) (div_nonneg hnum2 (by norm_num only))
   have htailK :
     (m / (m - 1)) *
         ((63 * gaussian6FifthsEndpoint / 10) / s + (1839 * gaussian6FifthsEndpoint / 1000) / r) ≤
@@ -678,10 +605,7 @@ theorem gaussian6Fifths_scalar_error_lt {m s r A : ℝ} (hm : gaussian6FifthsInd
     · norm_num only
     · exact hKden
     · linarith only [hm]
-  have htermEq :
-    63 * gaussian6FifthsEndpoint / (10 * s) + 1839 * gaussian6FifthsEndpoint / (1000 * r) =
-      (63 * gaussian6FifthsEndpoint / 10) / s + (1839 * gaussian6FifthsEndpoint / 1000) / r := by
-    field_simp
+  have htermEq := gaussian_tail_split s r
   rw [htermEq]
   norm_num only [gaussian6FifthsIndex, gaussian6FifthsEndpoint] at htailK hconst ⊢
   nlinarith only [hA, htailK, hconst]
@@ -700,8 +624,6 @@ theorem gaussian18_scalar_error_lt {m s r A : ℝ} (hm : gaussian6FifthsIndex �
   have hK0 : 0 ≤ gaussian6FifthsIndex := le_of_lt (by norm_num only [gaussian6FifthsIndex])
   have hmden : 0 < m - 1 := by linarith only [hm, hK]
   have hKden : 0 < gaussian6FifthsIndex - 1 := by norm_num only [gaussian6FifthsIndex]
-  have hspos : 0 < s := by linarith only [hs]
-  have hrpos : 0 < r := by linarith only [hr]
   have hnum1 : 0 ≤ 63 * gaussian6FifthsEndpoint / 10 := by norm_num only [gaussian6FifthsEndpoint]
   have hterm1 :
     (63 * gaussian6FifthsEndpoint / 10) / s ≤ (63 * gaussian6FifthsEndpoint / 10) / 15 :=
@@ -718,7 +640,7 @@ theorem gaussian18_scalar_error_lt {m s r A : ℝ} (hm : gaussian6FifthsIndex �
     0 ≤
       (63 * gaussian6FifthsEndpoint / 10) / 15 +
         (1839 * gaussian6FifthsEndpoint / 1000) / (455 / 2) := by
-    positivity
+    exact add_nonneg (div_nonneg hnum1 (by norm_num only)) (div_nonneg hnum2 (by norm_num only))
   have htailK :
     (m / (m - 1)) *
         ((63 * gaussian6FifthsEndpoint / 10) / s + (1839 * gaussian6FifthsEndpoint / 1000) / r) ≤
@@ -737,10 +659,7 @@ theorem gaussian18_scalar_error_lt {m s r A : ℝ} (hm : gaussian6FifthsIndex �
     · norm_num only
     · exact hKden
     · linarith only [hm]
-  have htermEq :
-    63 * gaussian6FifthsEndpoint / (10 * s) + 1839 * gaussian6FifthsEndpoint / (1000 * r) =
-      (63 * gaussian6FifthsEndpoint / 10) / s + (1839 * gaussian6FifthsEndpoint / 1000) / r := by
-    field_simp [hspos.ne', hrpos.ne']
+  have htermEq := gaussian_tail_split s r
   rw [htermEq]
   norm_num only [gaussian6FifthsIndex, gaussian6FifthsEndpoint] at htailK hconst ⊢
   nlinarith only [hA, htailK, hconst]
@@ -759,8 +678,6 @@ theorem gaussian6_scalar_error_lt {m s r A : ℝ} (hm : gaussian6FifthsIndex ≤
   have hK0 : 0 ≤ gaussian6FifthsIndex := le_of_lt (by norm_num only [gaussian6FifthsIndex])
   have hmden : 0 < m - 1 := by linarith only [hm, hK]
   have hKden : 0 < gaussian6FifthsIndex - 1 := by norm_num only [gaussian6FifthsIndex]
-  have hspos : 0 < s := by linarith only [hs]
-  have hrpos : 0 < r := by linarith only [hr]
   have hnum1 : 0 ≤ 63 * gaussian6FifthsEndpoint / 10 := by norm_num only [gaussian6FifthsEndpoint]
   have hterm1 :
     (63 * gaussian6FifthsEndpoint / 10) / s ≤ (63 * gaussian6FifthsEndpoint / 10) / 14 :=
@@ -777,7 +694,7 @@ theorem gaussian6_scalar_error_lt {m s r A : ℝ} (hm : gaussian6FifthsIndex ≤
     0 ≤
       (63 * gaussian6FifthsEndpoint / 10) / 14 +
         (1839 * gaussian6FifthsEndpoint / 1000) / (415 / 2) := by
-    positivity
+    exact add_nonneg (div_nonneg hnum1 (by norm_num only)) (div_nonneg hnum2 (by norm_num only))
   have htailK :
     (m / (m - 1)) *
         ((63 * gaussian6FifthsEndpoint / 10) / s + (1839 * gaussian6FifthsEndpoint / 1000) / r) ≤
@@ -796,10 +713,7 @@ theorem gaussian6_scalar_error_lt {m s r A : ℝ} (hm : gaussian6FifthsIndex ≤
     · norm_num only
     · exact hKden
     · linarith only [hm]
-  have htermEq :
-    63 * gaussian6FifthsEndpoint / (10 * s) + 1839 * gaussian6FifthsEndpoint / (1000 * r) =
-      (63 * gaussian6FifthsEndpoint / 10) / s + (1839 * gaussian6FifthsEndpoint / 1000) / r := by
-    field_simp
+  have htermEq := gaussian_tail_split s r
   rw [htermEq]
   norm_num only [gaussian6FifthsIndex, gaussian6FifthsEndpoint] at htailK hconst ⊢
   nlinarith only [hA, htailK, hconst]
@@ -821,12 +735,7 @@ theorem gaussian18_large_index_comparison_impossible {m s r A L : ℝ} (hm : gau
           A) :
     False := by
   have herr := gaussian18_scalar_error_lt hm hs hr hgamma hA
-  have hspos : 0 < s := by linarith only [hs]
-  have hrpos : 0 < r := by linarith only [hr]
-  have htermEq :
-    63 * gaussian6FifthsEndpoint / (10 * s) + 1839 * gaussian6FifthsEndpoint / (1000 * r) =
-      (63 * gaussian6FifthsEndpoint / 10) / s + (1839 * gaussian6FifthsEndpoint / 1000) / r := by
-    field_simp [hspos.ne', hrpos.ne']
+  have htermEq := gaussian_tail_split s r
   rw [htermEq, hroot] at hcmp
   rw [htermEq] at herr
   have hle :
@@ -857,12 +766,9 @@ theorem gaussian18_ambient_error_prefix_le {q : ℕ} {L : ℝ} (hL : 300 ≤ L) 
     LLS.PaperStatements.rpow_neg_nine_sixteenths_le_div_scale_sqrt (a := 19 / 10) (by norm_num only)
       hx
   have hP : (2129 / 2000 : ℝ) * (((7 / 6) * Real.log q + 4) / r) ≤ 2 := by
-    rw [div_eq_mul_inv]
-    field_simp [hrpos.ne']
+    rw [← mul_div_assoc, div_le_iff₀ hrpos]
     nlinarith only [hL, hq, hrR]
-  have hC : 0 ≤ (16 / 5 : ℝ) * (Real.log q + 283) + 5 / 3 := by
-    have hlog := Real.log_natCast_nonneg q
-    positivity
+  have hC : 0 ≤ (16 / 5 : ℝ) * (Real.log q + 283) + 5 / 3 := by exact gaussian_log_factor_nonneg q
   have hbSmall :
     (11 / 10 : ℝ) * (r ^ 2) ^ (-9 / 16 : ℝ) * ((16 / 5 : ℝ) * (Real.log q + 283) + 5 / 3) ≤
       (11 / 10 : ℝ) * ((16 / 5 : ℝ) * (Real.log q + 283) + 5 / 3) / ((19 / 10 : ℝ) * r) := by
@@ -913,10 +819,7 @@ theorem gaussian6Fifths_large_index_impossible {m s r A L : ℝ} (hm : gaussian6
           A) :
     False := by
   have herr := gaussian6Fifths_scalar_error_lt hm hs hr hgamma hA
-  have htermEq :
-    63 * gaussian6FifthsEndpoint / (10 * s) + 1839 * gaussian6FifthsEndpoint / (1000 * r) =
-      (63 * gaussian6FifthsEndpoint / 10) / s + (1839 * gaussian6FifthsEndpoint / 1000) / r := by
-    field_simp
+  have htermEq := gaussian_tail_split s r
   rw [htermEq, hroot] at hcmp
   rw [htermEq] at herr
   exact (not_le_of_gt herr) (by nlinarith only [hcmp])
@@ -977,64 +880,13 @@ theorem gaussian6Fifths_triple_comparison_impossible {L : ℝ} (hL : 500 ≤ L)
           (4 / 3 : ℝ) * (gaussian6FifthsMass / 3 + 3 / 10) * gaussian6FifthsRoot L +
           33) :
     False := by
-  let r := gaussian6FifthsRadius L
-  let s := gaussian6FifthsRoot L
-  have hrlo : (625 / 2 : ℝ) ≤ r := by
-    dsimp only [r]
-    have hrad := gaussian6FifthsRadius_lower hL
-    nlinarith only [hrad, hL]
-  have hspos : 0 < s := by
-    dsimp only [s]
-    exact gaussian6FifthsRoot_pos hL
-  have hsSq : s ^ 2 = r := by dsimp only [s, r, gaussian6FifthsRadius]
-  have hs17 : 17 ≤ s := by nlinarith only [hsSq, hrlo, hspos]
-  have hsle : s ≤ r / 17 := by
-    apply (le_div_iff₀ (by norm_num only : (0 : ℝ) < 17)).2
-    nlinarith only [hsSq, hs17]
-  have hroot := gaussian6FifthsRadius_equation hL
-  have hc : gaussian6FifthsConductor = 161 / 400 := by norm_num only [gaussian6FifthsConductor]
-  have hroot' :
-    gaussian6FifthsD * r = gaussian6FifthsConductor * L + gaussian6FifthsBeta * s + 29 := by
-    simpa only [r, s] using hroot
-  rw [hc] at hroot'
-  have hindexCmp :
-    (((4 * gaussian6FifthsMass - gaussian6FifthsEndpoint) / 3) - (2 / 3 : ℝ) * gaussian6FifthsD) *
-        r ≤
-      ((4 / 3 : ℝ) * (gaussian6FifthsMass / 3 + 3 / 10) - (2 / 3 : ℝ) * gaussian6FifthsBeta) * s +
-        41 / 3 := by
-    change
-      ((4 * gaussian6FifthsMass - gaussian6FifthsEndpoint) / 3) * r ≤
-        (161 / 600 : ℝ) * L + (4 / 3 : ℝ) * (gaussian6FifthsMass / 3 + 3 / 10) * s + 33 at hcmp
-    nlinarith only [hcmp, hroot']
-  have hbetaDiff :
-    0 < (4 / 3 : ℝ) * (gaussian6FifthsMass / 3 + 3 / 10) - (2 / 3 : ℝ) * gaussian6FifthsBeta := by
-    norm_num [gaussian6FifthsBeta, gaussian6FifthsIndex, gaussian6FifthsMass]
-  have hgap :
-    (((4 * gaussian6FifthsMass - gaussian6FifthsEndpoint) / 3) - (2 / 3 : ℝ) * gaussian6FifthsD) -
-        ((4 / 3 : ℝ) * (gaussian6FifthsMass / 3 + 3 / 10) - (2 / 3 : ℝ) * gaussian6FifthsBeta) /
-          17 >
-      0 := by
-    norm_num [gaussian6FifthsD, gaussian6FifthsBeta, gaussian6FifthsIndex, gaussian6FifthsMass,
-      gaussian6FifthsEndpoint, gaussian6FifthsConductor]
-  have hmargin :
-    (41 / 3 : ℝ) <
-      (((4 * gaussian6FifthsMass - gaussian6FifthsEndpoint) / 3) - (2 / 3 : ℝ) * gaussian6FifthsD) *
-          (625 / 2) -
-        ((4 / 3 : ℝ) * (gaussian6FifthsMass / 3 + 3 / 10) - (2 / 3 : ℝ) * gaussian6FifthsBeta) *
-          (625 / 34) := by
-    norm_num [gaussian6FifthsD, gaussian6FifthsBeta, gaussian6FifthsIndex, gaussian6FifthsMass,
-      gaussian6FifthsEndpoint, gaussian6FifthsConductor]
-  have hstrict :
-    (41 / 3 : ℝ) <
-      (((4 * gaussian6FifthsMass - gaussian6FifthsEndpoint) / 3) - (2 / 3 : ℝ) * gaussian6FifthsD) *
-          r -
-        ((4 / 3 : ℝ) * (gaussian6FifthsMass / 3 + 3 / 10) - (2 / 3 : ℝ) * gaussian6FifthsBeta) *
-          s := by
-    have hscaled := mul_le_mul_of_nonneg_left hsle hbetaDiff.le
-    have hlow := mul_le_mul_of_nonneg_left hrlo (le_of_lt hgap)
-    nlinarith only [hscaled, hlow, hmargin]
-  apply (not_le_of_gt hstrict)
-  nlinarith only [hindexCmp]
+  have hr := gaussian6FifthsRadius_lower hL
+  have he := gaussian6FifthsRadius_equation hL
+  have ht := sq_nonneg (gaussian6FifthsRoot L - 17)
+  norm_num only [gaussian6FifthsD, gaussian6FifthsBeta, gaussian6FifthsIndex, gaussian6FifthsMass,
+    gaussian6FifthsEndpoint, gaussian6FifthsConductor] at he hcmp
+  simp only [gaussian6FifthsRadius, sub_sq] at he hcmp hr ht
+  linarith only [hcmp, he, hr, hL, ht]
 
 /-- The constant-18 Gaussian budget contradicts the index-four comparison
 with conductor cost `2L` once the prefix-adjusted residual is below 23. -/
@@ -1044,142 +896,27 @@ theorem gaussian18_triple_comparison_impossible {L : ℝ} (hL : 300 ≤ L)
         (161 / 600 : ℝ) * L + (4 / 3 : ℝ) * (gaussian6FifthsMass / 3 + 3 / 10) * gaussian18Root L +
           23) :
     False := by
-  let r := gaussian18Radius L
-  let s := gaussian18Root L
-  have hrlo : 455 / 2 ≤ r := by
-    dsimp only [r]
-    exact gaussian18Radius_lower_455_over_2 hL
-  have hspos : 0 < s := by
-    dsimp only [s]
-    exact gaussian18Root_pos hL
-  have hsSq : s ^ 2 = r := by dsimp only [s, r, gaussian18Radius]
-  have hs15 : 15 ≤ s := by
-    dsimp only [s]
-    exact gaussian18Root_lower_15 hL
-  have hsle : s ≤ r / 15 := by
-    apply (le_div_iff₀ (by norm_num only : (0 : ℝ) < 15)).2
-    nlinarith only [hsSq, hs15]
-  have hroot := gaussian18Radius_equation hL
-  have hc : gaussian6FifthsConductor = 161 / 400 := by norm_num only [gaussian6FifthsConductor]
-  have hroot' :
-    gaussian6FifthsD * r = gaussian6FifthsConductor * L + gaussian6FifthsBeta * s + 18 := by
-    simpa only [r, s] using hroot
-  rw [hc] at hroot'
-  have hindexCmp :
-    (((4 * gaussian6FifthsMass - gaussian6FifthsEndpoint) / 3) - (2 / 3 : ℝ) * gaussian6FifthsD) *
-        r ≤
-      ((4 / 3 : ℝ) * (gaussian6FifthsMass / 3 + 3 / 10) - (2 / 3 : ℝ) * gaussian6FifthsBeta) * s +
-        11 := by
-    change
-      ((4 * gaussian6FifthsMass - gaussian6FifthsEndpoint) / 3) * r ≤
-        (161 / 600 : ℝ) * L + (4 / 3 : ℝ) * (gaussian6FifthsMass / 3 + 3 / 10) * s + 23 at hcmp
-    nlinarith only [hcmp, hroot']
-  have hbetaDiff :
-    0 < (4 / 3 : ℝ) * (gaussian6FifthsMass / 3 + 3 / 10) - (2 / 3 : ℝ) * gaussian6FifthsBeta := by
-    norm_num [gaussian6FifthsBeta, gaussian6FifthsIndex, gaussian6FifthsMass]
-  have hgap :
-    (((4 * gaussian6FifthsMass - gaussian6FifthsEndpoint) / 3) - (2 / 3 : ℝ) * gaussian6FifthsD) -
-        ((4 / 3 : ℝ) * (gaussian6FifthsMass / 3 + 3 / 10) - (2 / 3 : ℝ) * gaussian6FifthsBeta) /
-          15 >
-      0 := by
-    norm_num [gaussian6FifthsD, gaussian6FifthsBeta, gaussian6FifthsIndex, gaussian6FifthsMass,
-      gaussian6FifthsEndpoint, gaussian6FifthsConductor]
-  have hmargin :
-    (11 : ℝ) <
-      (((4 * gaussian6FifthsMass - gaussian6FifthsEndpoint) / 3) - (2 / 3 : ℝ) * gaussian6FifthsD) *
-          (455 / 2) -
-        ((4 / 3 : ℝ) * (gaussian6FifthsMass / 3 + 3 / 10) - (2 / 3 : ℝ) * gaussian6FifthsBeta) *
-          (455 / 30) := by
-    norm_num [gaussian6FifthsD, gaussian6FifthsBeta, gaussian6FifthsIndex, gaussian6FifthsMass,
-      gaussian6FifthsEndpoint, gaussian6FifthsConductor]
-  have hstrict :
-    (11 : ℝ) <
-      (((4 * gaussian6FifthsMass - gaussian6FifthsEndpoint) / 3) - (2 / 3 : ℝ) * gaussian6FifthsD) *
-          r -
-        ((4 / 3 : ℝ) * (gaussian6FifthsMass / 3 + 3 / 10) - (2 / 3 : ℝ) * gaussian6FifthsBeta) *
-          s := by
-    have hscaled := mul_le_mul_of_nonneg_left hsle hbetaDiff.le
-    have hlow := mul_le_mul_of_nonneg_left hrlo (le_of_lt hgap)
-    nlinarith only [hscaled, hlow, hmargin]
-  apply (not_le_of_gt hstrict)
-  nlinarith only [hindexCmp]
+  have hr := gaussian18Radius_lower_455_over_2 hL
+  have he := gaussian18Radius_equation hL
+  have ht := sq_nonneg (gaussian18Root L - 15)
+  norm_num only [gaussian6FifthsD, gaussian6FifthsBeta, gaussian6FifthsIndex, gaussian6FifthsMass,
+    gaussian6FifthsEndpoint, gaussian6FifthsConductor] at he hcmp
+  simp only [gaussian18Radius, sub_sq] at he hcmp hr ht
+  linarith only [hcmp, he, hr, ht]
 
 /-- The constant-6 radius satisfies its quadratic budget equation. -/
 theorem gaussian6Radius_equation {L : ℝ} (hL : 300 ≤ L) :
     gaussian6FifthsD * gaussian6Radius L =
       gaussian6FifthsConductor * L + gaussian6FifthsBeta * gaussian6Root L + 6 := by
-  let z :=
-    Real.sqrt (gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 6))
-  have hD : 0 < gaussian6FifthsD := by
-    norm_num only [gaussian6FifthsD, gaussian6FifthsIndex, gaussian6FifthsMass,
-      gaussian6FifthsEndpoint]
-  have hB : 0 < gaussian6FifthsBeta := by
-    norm_num only [gaussian6FifthsBeta, gaussian6FifthsIndex, gaussian6FifthsMass]
-  have hC : 0 < gaussian6FifthsConductor := by norm_num only [gaussian6FifthsConductor]
-  have harg :
-    0 ≤ gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 6) := by
-    have hL' : 0 ≤ L := by linarith only [hL]
-    have hterm : 0 ≤ gaussian6FifthsConductor * L + 6 := by positivity
-    positivity
-  have hz :
-    z ^ 2 =
-      gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 6) := by
-    dsimp only [z]
-    rw [Real.sq_sqrt harg]
-  have hD0 : gaussian6FifthsD ≠ 0 := ne_of_gt hD
-  have hlin : 2 * gaussian6FifthsD * gaussian6Root L = gaussian6FifthsBeta + z := by
-    dsimp only [gaussian6Root, z]
-    field_simp [hD0]
-  calc
-    gaussian6FifthsD * gaussian6Radius L =
-        (4 * gaussian6FifthsD ^ 2 * gaussian6Root L ^ 2) / (4 * gaussian6FifthsD) :=
-      by
-      dsimp only [gaussian6Radius]
-      field_simp [hD0]
-    _ = (gaussian6FifthsBeta + z) ^ 2 / (4 * gaussian6FifthsD) := by
-      rw [← hlin]
-      ring_nf
-    _ = (gaussian6FifthsBeta ^ 2 + 2 * gaussian6FifthsBeta * z + z ^ 2) / (4 * gaussian6FifthsD) :=
-      by ring_nf
-    _ =
-        (2 * gaussian6FifthsBeta ^ 2 + 2 * gaussian6FifthsBeta * z +
-            4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 6)) /
-          (4 * gaussian6FifthsD) :=
-      by
-      rw [hz]; ring_nf
-    _ =
-        (2 * gaussian6FifthsBeta * (gaussian6FifthsBeta + z) +
-            4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 6)) /
-          (4 * gaussian6FifthsD) :=
-      by ring_nf
-    _ =
-        (2 * gaussian6FifthsBeta * (2 * gaussian6FifthsD * gaussian6Root L) +
-            4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 6)) /
-          (4 * gaussian6FifthsD) :=
-      by rw [hlin]
-    _ = gaussian6FifthsConductor * L + gaussian6FifthsBeta * gaussian6Root L + 6 := by
-      field_simp [hD0]
-      ring_nf
+  exact
+    gaussian_radius_eq gaussian6FifthsBeta (gaussian6FifthsConductor * L) 6
+      gaussian6Fifths_coefficients_pos.1 (gaussian_disc_pos hL (by norm_num only)).le
 
 /-- The constant-6 root is positive throughout its range. -/
 theorem gaussian6Root_pos {L : ℝ} (hL : 300 ≤ L) : 0 < gaussian6Root L := by
-  have hD : 0 < gaussian6FifthsD := gaussian6Fifths_coefficients_pos.1
-  have hB : 0 < gaussian6FifthsBeta := gaussian6Fifths_coefficients_pos.2
-  have hC : 0 < gaussian6FifthsConductor := by norm_num only [gaussian6FifthsConductor]
-  have hL' : 0 ≤ L := by linarith only [hL]
-  have hterm : 0 < gaussian6FifthsConductor * L + 6 := by positivity
-  have harg :
-    0 < gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 6) := by
-    positivity
-  have hnum :
-    0 <
-      gaussian6FifthsBeta +
-        Real.sqrt
-          (gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 6)) :=
-    add_pos_of_pos_of_nonneg hB (Real.sqrt_nonneg _)
-  have hden : 0 < 2 * gaussian6FifthsD := by positivity
-  dsimp only [gaussian6Root]
-  exact div_pos hnum hden
+  obtain ⟨hD, hB⟩ := gaussian6Fifths_coefficients_pos
+  have harg := gaussian_disc_pos hL (by norm_num only : (0 : ℝ) < 6)
+  exact div_pos (add_pos hB (Real.sqrt_pos.mpr harg)) (mul_pos zero_lt_two hD)
 
 /-- The constant-6 root is at least 14 from logarithmic scale 300 onward. -/
 theorem gaussian6Root_lower_14 {L : ℝ} (hL : 300 ≤ L) : 14 ≤ gaussian6Root L := by
@@ -1213,25 +950,26 @@ theorem gaussian6Root_lower_14 {L : ℝ} (hL : 300 ≤ L) : 14 ≤ gaussian6Root
     nlinarith only [hL, hC]
   linarith only [hpoly, hanchor, hlower]
 
+/-- At scales at least 300 the constant-6 root is smaller than the constant-18
+root by strict monotonicity of the square root on the positive discriminants. -/
+private theorem gaussian6Root_lt_gaussian18Root {L : ℝ} (hL : 300 ≤ L) :
+    gaussian6Root L < gaussian18Root L := by
+  have hD := gaussian6Fifths_coefficients_pos.1
+  have harg :
+    gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 6) <
+      gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 18) := by
+    linarith only [hD]
+  have hpos := gaussian_disc_pos hL (by norm_num only : (0 : ℝ) < 6)
+  exact
+    div_lt_div_of_pos_right (add_lt_add_right (Real.sqrt_lt_sqrt hpos.le harg) gaussian6FifthsBeta)
+      (mul_pos zero_lt_two hD)
+
 /-- The constant-6 root and witness bound are dominated by the corresponding
 constant-18 quantities. -/
 theorem gaussian6Bound_le_gaussian18Bound {L : ℝ} (hL : 300 ≤ L) :
     gaussian6Bound L ≤ gaussian18Bound L := by
-  have hD : 0 < gaussian6FifthsD := gaussian6Fifths_coefficients_pos.1
-  have hB : 0 < gaussian6FifthsBeta := gaussian6Fifths_coefficients_pos.2
-  have hC : 0 < gaussian6FifthsConductor := by norm_num only [gaussian6FifthsConductor]
-  have harg :
-    gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 6) ≤
-      gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 18) := by
-    have hstep : 0 ≤ 4 * gaussian6FifthsD * 12 := by positivity
-    nlinarith only [hstep]
-  have hroot : gaussian6Root L ≤ gaussian18Root L := by
-    dsimp only [gaussian6Root, gaussian18Root]
-    exact
-      div_le_div_of_nonneg_right (add_le_add_right (Real.sqrt_le_sqrt harg) gaussian6FifthsBeta)
-        (by positivity)
+  have hroot := (gaussian6Root_lt_gaussian18Root hL).le
   have hrootpos : 0 ≤ gaussian6Root L := (gaussian6Root_pos hL).le
-  have hroot18pos : 0 ≤ gaussian18Root L := (gaussian18Root_pos hL).le
   have hsqmul := mul_self_le_mul_self hrootpos hroot
   have hsq : gaussian6Root L ^ 2 ≤ gaussian18Root L ^ 2 := by simpa only [pow_two] using hsqmul
   have hfourthmul := mul_self_le_mul_self (sq_nonneg (gaussian6Root L)) hsq
@@ -1243,22 +981,7 @@ theorem gaussian6Bound_le_gaussian18Bound {L : ℝ} (hL : 300 ≤ L) :
 /-- The constant-6 witness bound is strictly below the constant-18 bound. -/
 theorem gaussian6Bound_lt_gaussian18Bound {L : ℝ} (hL : 300 ≤ L) :
     gaussian6Bound L < gaussian18Bound L := by
-  have hD : 0 < gaussian6FifthsD := gaussian6Fifths_coefficients_pos.1
-  have hC : 0 < gaussian6FifthsConductor := by norm_num only [gaussian6FifthsConductor]
-  have harg :
-    gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 6) <
-      gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 18) := by
-    have hstep : 0 < 4 * gaussian6FifthsD * 12 := by positivity
-    nlinarith only [hstep]
-  have hLpos : 0 < L := by linarith only [hL]
-  have hargpos :
-    0 ≤ gaussian6FifthsBeta ^ 2 + 4 * gaussian6FifthsD * (gaussian6FifthsConductor * L + 6) := by
-    positivity
-  have hroot : gaussian6Root L < gaussian18Root L := by
-    dsimp only [gaussian6Root, gaussian18Root]
-    exact
-      div_lt_div_of_pos_right
-        (add_lt_add_right (Real.sqrt_lt_sqrt hargpos harg) gaussian6FifthsBeta) (by positivity)
+  have hroot := gaussian6Root_lt_gaussian18Root hL
   have hrootpos : 0 ≤ gaussian6Root L := (gaussian6Root_pos hL).le
   have hroot18pos : 0 ≤ gaussian18Root L := (gaussian18Root_pos hL).le
   have hsq : gaussian6Root L ^ 2 < gaussian18Root L ^ 2 := (sq_lt_sq₀ hrootpos hroot18pos).2 hroot
@@ -1333,8 +1056,7 @@ theorem gaussian6_ambient_error_prefix_signed_le {q : ℕ} {L : ℝ} (hL : 300 �
     LLS.PaperStatements.rpow_neg_nine_sixteenths_le_div_scale_sqrt (a := 19 / 10) (by norm_num only)
       hx
   have hP : (2129 / 2000 : ℝ) * (((7 / 6) * Real.log q + 4) / r) ≤ 2 := by
-    rw [div_eq_mul_inv]
-    field_simp [hrpos.ne']
+    rw [← mul_div_assoc, div_le_iff₀ hrpos]
     have hlog := Real.log_natCast_nonneg q
     nlinarith only [hL, hq, hrR, hLpos, hlog]
   have hleft : (473 / 10 : ℝ) * (r ^ 2) ^ (-9 / 16 : ℝ) ≤ 3 / 25 := by
@@ -1348,7 +1070,7 @@ theorem gaussian6_ambient_error_prefix_signed_le {q : ℕ} {L : ℝ} (hL : 300 �
             hmul
           _ = (473 / 10 : ℝ) / ((19 / 10 : ℝ) * r) := by ring
       _ ≤ 3 / 25 := by
-        field_simp [hrpos.ne']
+        rw [div_le_iff₀ (mul_pos (by norm_num only) hrpos)]
         nlinarith only [hrad]
   have harch : (512 / 27 : ℝ) / (r ^ 2) ≤ 1 / 1000 := by
     rw [div_le_iff₀ (sq_pos_of_pos hrpos)]
@@ -1384,10 +1106,7 @@ theorem gaussian6_large_index_comparison_impossible {m s r A L : ℝ} (hm : gaus
           A) :
     False := by
   have herr := gaussian6_scalar_error_lt hm hs hr hgamma hA
-  have htermEq :
-    63 * gaussian6FifthsEndpoint / (10 * s) + 1839 * gaussian6FifthsEndpoint / (1000 * r) =
-      (63 * gaussian6FifthsEndpoint / 10) / s + (1839 * gaussian6FifthsEndpoint / 1000) / r := by
-    field_simp
+  have htermEq := gaussian_tail_split s r
   rw [htermEq, hroot] at hcmp
   rw [htermEq] at herr
   have hle :
@@ -1411,15 +1130,14 @@ theorem gaussian6Radius_lt_71_over_100_scale {L : ℝ} (hL : 300 ≤ L) :
   have hspos : 0 < s := gaussian6Root_pos hL
   have hsq : r = s ^ 2 := by dsimp only [r, gaussian6Radius, s]
   have hs14 := gaussian6Root_lower_14 hL
-  have hRpos : 0 < R0 := by
-    dsimp only [R0]; positivity
+  have hRpos : 0 < R0 := by exact mul_pos (by norm_num only) hLpos
   have hLprod : 300 * L ≤ L ^ 2 := by
     have hmul := mul_le_mul_of_nonneg_left hL (le_of_lt hLpos)
     nlinarith only [hmul]
   have hR0upper : Real.sqrt R0 ≤ (1 / 20 : ℝ) * L := by
     apply Real.sqrt_le_iff.mpr
     constructor
-    · positivity
+    · exact mul_nonneg (by norm_num only) hLpos.le
     · dsimp only [R0]
       nlinarith only [hLprod]
   have hD : (639999 / 1000000 : ℝ) ≤ gaussian6FifthsD := by
@@ -1480,7 +1198,7 @@ theorem gaussian6Radius_lt_71_over_100_scale {L : ℝ} (hL : 300 ≤ L) :
   have hsumpos : 0 < Real.sqrt R0 + s := add_pos (Real.sqrt_pos.2 hRpos) hspos
   have hsqrtSq : (Real.sqrt R0) ^ 2 = R0 := Real.sq_sqrt hRpos.le
   have hsqrtDiff : Real.sqrt R0 - s = (R0 - s ^ 2) / (Real.sqrt R0 + s) := by
-    field_simp [hsumpos.ne']
+    apply (eq_div_iff hsumpos.ne').mpr
     nlinarith only [hsqrtSq]
   have hidentity :
     gaussian6FifthsD * R0 - gaussian6FifthsConductor * L - gaussian6FifthsBeta * Real.sqrt R0 - 6 -

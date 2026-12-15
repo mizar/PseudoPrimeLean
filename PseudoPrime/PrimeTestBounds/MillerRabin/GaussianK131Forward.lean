@@ -652,7 +652,7 @@ theorem k131_principal_second_abel {y : ℝ} (hy : 0 < y) (hx : 1 ≤ y ^ 2) :
     intro t ht
     have ht' := hmem t (Set.uIcc_of_le hab ▸ ht)
     change deriv f t * Chebyshev.psi t = (t * deriv f t) * (Chebyshev.psi t / t)
-    field_simp [(show 0 < t from ht').ne']
+    rw [mul_comm t, mul_assoc, mul_div_cancel₀ _ (show 0 < t from ht').ne']
   rw [k131_principal_abel hy hx, hp le_rfl hx, hp hx hxu]
   have hm : M 1 = 0 := by
     change AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum 1 = 0
@@ -674,7 +674,7 @@ private theorem forward_coord_deriv {y t : ℝ} (hy : 0 < y) (ht : 0 < t) :
   convert h using 1
   · rfl
   · simp only [id_eq, zero_sub]
-    field_simp [hy.ne', ht.ne']
+    rw [div_div_div_cancel_right₀ (pow_pos hy 2).ne', one_div]
 
 private theorem forward_weight_coord {y t : ℝ} (hy : 0 < y) (ht : 0 < t) :
     k131ForwardWeight y t =
@@ -690,7 +690,7 @@ private theorem forward_weight_coord {y t : ℝ} (hy : 0 < y) (ht : 0 < t) :
     rw [mul_pow, ← Real.exp_natCast_mul]
     norm_num only [Nat.cast_ofNat]
     rw [show 2 * (9 / 8 - v / 2) = 9 / 4 - v by ring, he]
-    field_simp [hy.ne']
+    exact mul_div_cancel₀ _ (pow_pos hy 2).ne'
   have hr : y * Real.exp (9 / 8 - v / 2) = Real.sqrt t := by
     rw [← hs, Real.sqrt_sq (mul_nonneg hy.le (Real.exp_pos _).le)]
   have hexp :
@@ -706,8 +706,10 @@ private theorem forward_weight_coord {y t : ℝ} (hy : 0 < y) (ht : 0 < t) :
   rw [div_eq_mul_inv,
     show (Real.sqrt t)⁻¹ = Real.sqrt t * t⁻¹
       by
-      field_simp [(Real.sqrt_pos.mpr ht).ne', ht.ne']
-      rw [Real.sq_sqrt ht.le],
+      rw [← div_eq_mul_inv, eq_div_iff ht.ne']
+      exact
+        (congrArg (fun u ↦ (Real.sqrt t)⁻¹ * u) (Real.sq_sqrt ht.le).symm).trans
+          (by rw [sq, inv_mul_cancel_left₀ (Real.sqrt_pos.mpr ht).ne']),
     ← hr]
   calc
     _ =
@@ -787,7 +789,7 @@ private theorem moment_poly_deriv {F : Type*} [Field F] {P : Polynomial F} (hP :
     rw [Function.iterate_succ_apply']
   have hfactor (j : ℕ) : s * ((s ^ (j + 1))⁻¹ * d j) = (s ^ j)⁻¹ * d j := by
     rw [pow_succ, mul_inv]
-    field_simp [hs, pow_ne_zero j hs]
+    rw [← mul_assoc, mul_left_comm s, mul_inv_cancel₀ hs, mul_one]
   simp only [k131AntiPoly, Polynomial.derivative_sum, Polynomial.derivative_C_mul,
     Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C, hshift]
   change
@@ -939,8 +941,8 @@ private theorem forward_log_slope_eval {y t : ℝ} (hy : 0 < y) (ht : 0 < t) :
         filter_upwards [lt_mem_nhds ht] with u hu
         exact forward_weight_profile hy hu)
   rw [hf.deriv]
-  field_simp [ht.ne']
-  ring
+  rw [mul_left_comm t K, mul_left_comm t, mul_neg, mul_inv_cancel₀ ht.ne', mul_neg, mul_one, ←
+    mul_neg, neg_sub]
 
 private theorem log_second_profile_deriv (v : ℝ) :
     HasDerivAt
@@ -1087,7 +1089,7 @@ theorem k131_trivial_edge_le {y : ℝ} (hy : 0 < y) (hx : 1 < y ^ 2) :
   unfold gaussianK131EdgeLoss
   rw [show -(27 / 16 : ℝ) * (9 / 4) = -(9 / 8) + -(19 / 16 : ℝ) * (9 / 4) by norm_num only,
     Real.exp_add]
-  field_simp [hy.ne']
+  simp only [div_eq_mul_inv, ← inv_pow]
   ring
 
 /-- For `t > 1` in the support, the trivial-zero integrand is bounded by
@@ -1380,7 +1382,7 @@ private theorem principal_linear_parts {y a b c : ℝ} (hy : 0 < y) (ha : 0 < a)
     apply intervalIntegral.integral_congr
     intro t ht
     change (1 - c * t⁻¹) * (t * deriv f t) = (t - c) * deriv f t
-    field_simp [(hpos t ht).ne']
+    rw [← mul_assoc, sub_mul, one_mul, mul_assoc c, inv_mul_cancel₀ (hpos t ht).ne', mul_one]
   rw [he] at h
   simp only [id_eq, one_mul] at hf'
   rw [hf'] at h
@@ -1916,7 +1918,7 @@ theorem k131_cutoff_cancel {P : Polynomial ℂ} (hP : P.natDegree < 20) {ρ d v 
       (k131AntiPoly (Polynomial.C d * P - P.derivative) (d + ρ)).eval v / ρ := by
   rw [anti_difference_eval]
   have h := moment_poly_deriv hP hs v
-  field_simp [hρ]
+  rw [eq_div_iff hρ, sub_mul, div_mul_cancel₀ _ hρ]
   linear_combination h
 
 /-- The physical lower endpoint combines three terms into the second
@@ -1985,6 +1987,11 @@ theorem k131_split_norm_le {ρ : ℂ} {h : ℝ} (hh : 0 < h) (hρ : h ≤ |ρ.im
         (by
           rw [← hd]; exact Complex.abs_im_le_norm _))
 
+/-- At a nonzero complex ordinate, multiplication by the ordinate removes
+one inverse power from the coefficient used at both spectral endpoints. -/
+private theorem spectral_coeff_mul {ρ : ℂ} (hρ : ρ ≠ 0) (m : ℂ) : -m / ρ ^ 2 * ρ = -(m / ρ) := by
+  rw [sq, ← div_div, div_mul_cancel₀ _ hρ, neg_div]
+
 /-- In the actual zeta endpoint term, the two contributions at the
 cutoff share the same phase and give the cancelled coefficient. -/
 theorem k131_zeta_split_eq {y : ℝ} (hy : 0 < y) {ρ : ℂ} (hρ : ρ ≠ 0) :
@@ -2026,10 +2033,8 @@ theorem k131_zeta_split_eq {y : ℝ} (hy : 0 < y) {ρ : ℂ} (hρ : ρ ≠ 0) :
     conv_rhs => rw [← Complex.exp_add, ← Complex.exp_add]
     congr 1
     ring
-  have hc₁ : c * ρ = -(m / ρ) := by
-    dsimp only [c]; field_simp [hρ]
-  have hc₂ : c * ρ * ρ = -m := by
-    dsimp only [c]; field_simp [hρ]
+  have hc₁ : c * ρ = -(m / ρ) := by exact spectral_coeff_mul hρ m
+  have hc₂ : c * ρ * ρ = -m := by rw [hc₁, neg_mul, div_mul_cancel₀ _ hρ]
   have hF : F b = -(Real.exp (-(19 / 16 : ℝ) * b) * (m * (x : ℂ) ^ ρ * Q.eval (b : ℂ)).re) := by
     dsimp only [F]
     rw [hc₂, mul_assoc (-m), hz]
@@ -2126,6 +2131,12 @@ noncomputable def k131SpectralHeight (h : ℝ) : ℝ :=
       (∑ j ∈ (Finset.range 20).filter (fun j ↦ 3 ≤ j),
         ‖((Polynomial.derivative^[j]) B).eval 0‖ / h ^ (j + 1))
 
+/-- Cancel the positive scale in a product of a normalized coefficient
+and a scaled sum. Both spectral contributions retain the multiplicity m. -/
+private theorem spectral_scale_cancel {u : ℝ} (hu : 0 < u) (a m S : ℝ) :
+    a / u * (m * u * S) = m * (a * S) := by
+  rw [← mul_assoc, mul_left_comm (a / u), div_mul_cancel₀ _ hu.ne', mul_assoc]
+
 /-- On the critical line the cutoff and zero-coordinate terms, with
 their oscillatory phases intact, cost at most the multiplicity times the
 height majorant. The coordinate at the physical lower endpoint is separate. -/
@@ -2176,7 +2187,8 @@ theorem k131_spectral_main_le {y h : ℝ} (hy : 0 < y) (hh : 0 < h) {ρ : ℂ} (
   refine (add_le_add hc' ho').trans_eq ?_
   dsimp only [p, K, k131SpectralHeight]
   rw [Real.exp_neg]
-  field_simp [hy.ne', (Real.exp_pos (9 / 8 : ℝ)).ne']
+  rw [← div_eq_mul_inv, div_div, mul_comm y (Real.exp _), spectral_scale_cancel hy,
+    spectral_scale_cancel (mul_pos (Real.exp_pos _) hy), mul_add]
 
 /-- The three physical-lower-end terms in the actual zeta contribution
 combine to an inverse-square zero factor multiplying a single antiderivative. -/
@@ -2231,10 +2243,8 @@ theorem k131_zeta_lower_eq {y : ℝ} (hy : 0 < y) {ρ : ℂ} (hρ : ρ ≠ 0) (h
     change gaussianK131InversePoly.eval₂ Complex.ofRealHom (Complex.ofRealHom z) = _
     rw [Polynomial.eval₂_hom, gaussian_k131_inverse_eval]
     rfl
-  have hc₁ : c * ρ = -(m / ρ) := by
-    dsimp only [c]; field_simp [hρ]
-  have hc₂ : c * ρ * ρ = -m := by
-    dsimp only [c]; field_simp [hρ]
+  have hc₁ : c * ρ = -(m / ρ) := by exact spectral_coeff_mul hρ m
+  have hc₂ : c * ρ * ρ = -m := by rw [hc₁, neg_mul, div_mul_cancel₀ _ hρ]
   have hphase :
     Complex.exp ((z : ℂ) * ρ) * Complex.exp (-s * (z : ℂ)) =
       (Real.exp (-(19 / 16 : ℝ) * z) : ℂ) := by
@@ -2409,7 +2419,7 @@ theorem k131_zeta_endpoint_le {y h : ℝ} (hy : 1 ≤ y) (hh : 0 < h) {ρ : ℂ}
   have hc :
     (-(AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℂ) / ρ ^ 2) * ρ * ρ =
       -(AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℂ) := by
-    field_simp [hne]
+    rw [mul_assoc, ← sq, div_mul_cancel₀ _ (pow_ne_zero 2 hne)]
   simp only [hc, Complex.ofReal_zero, mul_zero, Complex.exp_zero, mul_one, neg_mul,
     Complex.neg_re] at hsplit hlower
   have hR : 0 ≤ R := by
@@ -2531,7 +2541,7 @@ private theorem scaled_inverse_power_le {a t c : ℝ} (ha : 0 < a) (hat : a ≤ 
     (j : ℕ) : t ^ 2 * (c / t ^ (j + 2)) ≤ a ^ 2 * (c / a ^ (j + 2)) := by
   have he {v : ℝ} (hv : 0 < v) : v ^ 2 * (c / v ^ (j + 2)) = c / v ^ j := by
     rw [pow_add]
-    field_simp [hv.ne']
+    rw [← div_div, mul_div_cancel₀ _ (pow_pos hv 2).ne']
   rw [he (ha.trans_le hat), he ha]
   exact div_le_div_of_nonneg_left hc (pow_pos ha _) (pow_le_pow_left₀ ha.le hat _)
 
@@ -2558,6 +2568,20 @@ theorem k131_scaled_height_le {a t : ℝ} (ha : 0 < a) (hat : a ≤ t) :
         (congrArg (fun k ↦ k + 1) (Nat.sub_add_cancel ((by decide : 1 ≤ 3).trans hJ))).symm]
     exact scaled_inverse_power_le ha hat (norm_nonneg _) (j - 1)
 
+/-- For every nonnegative height both finite sums have nonnegative terms.
+This gives the sign needed to scale the ordinate tail bound at 100. -/
+private theorem height_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ k131SpectralHeight t := by
+  have hA : 0 ≤ (gaussianK131Amplitude : ℝ) := by
+    rw [k131_amplitude_eq]
+    norm_num only [Rat.cast_div, Rat.cast_ofNat]
+  unfold k131SpectralHeight
+  dsimp only
+  refine
+    add_nonneg (mul_nonneg (mul_nonneg (by norm_num only) (mul_nonneg hA (Real.exp_pos _).le)) ?_)
+      (mul_nonneg hA ?_)
+  · exact Finset.sum_nonneg fun _ _ ↦ div_nonneg (norm_nonneg _) (pow_nonneg ht _)
+  · exact Finset.sum_nonneg fun _ _ ↦ div_nonneg (norm_nonneg _) (pow_nonneg ht _)
+
 /-- The tail of the K131 height majorant above 100 uses the certified
 two-sided inverse-square ordinate tail. -/
 theorem k131_height_tail_le (hRH : RiemannHypothesis) (S : Finset ℂ)
@@ -2567,12 +2591,7 @@ theorem k131_height_tail_le (hRH : RiemannHypothesis) (S : Finset ℂ)
           k131SpectralHeight |ρ.im|) ≤
       (100 : ℝ) ^ 2 * k131SpectralHeight 100 * (13 / 1000 : ℝ) := by
   let H := (100 : ℝ) ^ 2 * k131SpectralHeight 100
-  have hH : 0 ≤ H := by
-    have hA : 0 ≤ (gaussianK131Amplitude : ℝ) := by
-      rw [k131_amplitude_eq]
-      norm_num only [Rat.cast_div, Rat.cast_ofNat]
-    unfold H k131SpectralHeight
-    positivity
+  have hH : 0 ≤ H := by exact mul_nonneg (sq_nonneg _) (height_nonneg (by norm_num only))
   have htail :=
     (AnalyticNumberTheory.RiemannZeta.finite_ordinate_tail_le hRH S 100 hz hre hhi).trans
       (AnalyticNumberTheory.RiemannZeta.ordinateTail_hundred_le hRH)
@@ -2587,13 +2606,6 @@ theorem k131_height_tail_le (hRH : RiemannHypothesis) (S : Finset ℂ)
     simpa only [mul_comm] using h
   refine (mul_le_mul_of_nonneg_left hb (Nat.cast_nonneg _)).trans_eq ?_
   ring
-
-private theorem height_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ k131SpectralHeight t := by
-  have hA : 0 ≤ (gaussianK131Amplitude : ℝ) := by
-    rw [k131_amplitude_eq]
-    norm_num only [Rat.cast_div, Rat.cast_ofNat]
-  unfold k131SpectralHeight
-  positivity
 
 private theorem height_mono {a t : ℝ} (ha : 0 < a) (hat : a ≤ t) :
     k131SpectralHeight t ≤ k131SpectralHeight a := by
@@ -3219,15 +3231,12 @@ theorem k131_raw_square_lower {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 800
     recovery_weight_at_square hk₀]
   ring
 
-private theorem principal_pos_boundary_lower (hRH : RiemannHypothesis) {L : ℝ}
-    (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
-    let y := gaussianBridgeScale L
+/-- Lee--Nosal bounds the lower principal boundary at every radius
+whose square is at least 101. -/
+theorem k131_raw_boundary_lower (hRH : RiemannHypothesis) {y : ℝ} (hy : 0 < y)
+    (hx : (101 : ℝ) ≤ y ^ 2) :
     k131PrincipalError gaussianK131RhCoeff y ≤
       4 * (gaussianK131UnitWeight / y) * (Chebyshev.psi (y ^ 2) - y ^ 2) := by
-  intro y
-  have hy : 0 < y := affine_radius_pos hL
-  have hx : (101 : ℝ) ≤ y ^ 2 :=
-    (by norm_num only : (101 : ℝ) ≤ 1000000).trans (k131_principal_arg_gt_million hL).le
   have h := AnalyticNumberTheory.Arithmetic.psi_lee_nosal_of_RH hRH hx
   rw [Real.sqrt_sq hy.le, Real.log_pow] at h
   norm_num only [Nat.cast_ofNat] at h
@@ -3252,6 +3261,19 @@ private theorem principal_pos_boundary_lower (hRH : RiemannHypothesis) {L : ℝ}
   refine (le_of_eq ?_).trans (hm.trans_eq ?_)
   · ring
   · ring
+
+/-- On the affine bridge the squared radius exceeds one million, so
+the general Lee–Nosal boundary estimate applies at this radius. -/
+private theorem principal_pos_boundary_lower (hRH : RiemannHypothesis) {L : ℝ}
+    (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
+    let y := gaussianBridgeScale L
+    k131PrincipalError gaussianK131RhCoeff y ≤
+      4 * (gaussianK131UnitWeight / y) * (Chebyshev.psi (y ^ 2) - y ^ 2) := by
+  intro y
+  have hy : 0 < y := affine_radius_pos hL
+  have hx : (101 : ℝ) ≤ y ^ 2 :=
+    (by norm_num only : (101 : ℝ) ≤ 1000000).trans (k131_principal_arg_gt_million hL).le
+  exact k131_raw_boundary_lower hRH hy hx
 
 /-- Under RH, the K131 character trace is bounded below by the principal
 comparison and the recovered square gain, using the scalar boundary cost. -/
