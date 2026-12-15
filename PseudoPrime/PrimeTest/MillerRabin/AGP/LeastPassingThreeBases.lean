@@ -100,19 +100,6 @@ private theorem threeBaseRange_all : threeBaseRangeCheck 0 670 = true := by
     threeBaseRange2, threeBaseRange3, threeBaseRange4, threeBaseRange5, threeBaseRange6,
     threeBaseRange7, threeBaseRange8, threeBaseRange9, Bool.and_self]
 
-/-- Every base in the four-base set is a strong probable-prime base
-for the explicit Carmichael number 299736181. -/
-private theorem passes_299736181 :
-    ∀ b ∈ ({6, 10, 15, 83} : Finset ℕ),
-      PrimeTest.StrongMillerRabinPass 299736181 (b : ZMod 299736181) := by
-  intro b hb
-  exact
-    PrimeTest.strongMillerRabinWithBase_eq_true_iff_pass.mp
-      ((by decide +kernel :
-          ∀ a ∈ ({6, 10, 15, 83} : Finset ℕ),
-            PrimeTest.strongMillerRabinWithBase 299736181 a = true)
-        b hb)
-
 /-- The least Carmichael number passing bases 6, 10 and 15 is 299736181.
 The arithmetic branch certificates exhaust all smaller candidates. -/
 public theorem leastPassingCarmichael_three_eq :
@@ -143,14 +130,13 @@ the three-base minimum also passes 83. -/
 public theorem leastPassingCarmichael_four_eq :
     leastPassingCarmichael {6, 10, 15, 83} (by decide) = 299736181 := by
   let W : Finset ℕ := {6, 10, 15, 83}
-  have hm := (isLeast_passingCarmichael W (by decide)).1
-  have hle :=
-    (isLeast_passingCarmichael ({6, 10, 15} : Finset ℕ) (by decide)).2
-      ⟨hm.1, fun b hb ↦
-        hm.2 b
-          (by
-            simp only [W, Finset.mem_insert, Finset.mem_singleton] at hb ⊢
-            exact hb.elim Or.inl (fun h ↦ Or.inr (h.elim Or.inl (fun h₁ ↦ Or.inr (Or.inl h₁)))))⟩
+  have hm := (isLeast_passing_of_witness W (by decide)
+    ⟨299736181, carmichael_299736181, passes_299736181⟩).1
+  have hle : leastPassingCarmichael {6, 10, 15} (by decide) ≤
+      leastPassingCarmichael W (by decide) := by
+    refine leastPassing_le_of_pass _ _ hm.1 (fun b hb ↦ hm.2 b ?_)
+    simp only [W, Finset.mem_insert, Finset.mem_singleton] at hb ⊢
+    exact hb.elim Or.inl (fun h ↦ Or.inr (h.elim Or.inl (fun h₁ ↦ Or.inr (Or.inl h₁))))
   rw [leastPassingCarmichael_three_eq] at hle
   exact le_antisymm leastPassingCarmichael_le_299736181 hle
 

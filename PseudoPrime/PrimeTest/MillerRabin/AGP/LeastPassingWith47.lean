@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+import PseudoPrime.PrimeTest.MillerRabin.AGP.FiniteBaseExamples
 public import PseudoPrime.PrimeTest.MillerRabin.AGP.LeastPassingFiveBases
 import all PseudoPrime.PrimeTest.MillerRabin.AGP.LeastPassingFiveBases
 import all PseudoPrime.PrimeTest.MillerRabin.AGP.CarmichaelSignatureSearch

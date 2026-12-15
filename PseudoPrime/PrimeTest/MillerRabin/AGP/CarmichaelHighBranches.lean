@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTest.MillerRabin.AGP.LeastPassingCarmichael
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.CarmichaelMinimum
 
 /-! # Arithmetic exclusions for the largest first-prime branches -/
 

@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTest.MillerRabin.AGP.LeastPassingCarmichael
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.CarmichaelMinimum
 
 /-! # Certificate for the bounded branch with least prime factor 151 -/
 

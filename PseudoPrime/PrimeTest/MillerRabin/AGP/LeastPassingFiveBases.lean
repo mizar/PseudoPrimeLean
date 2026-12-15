@@ -7,7 +7,8 @@ Authors: Mizar
 module
 
 import all PseudoPrime.PrimeTest.MillerRabin.AGP.CarmichaelConstruction
-public import PseudoPrime.PrimeTest.MillerRabin.AGP.LeastPassingCarmichael
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.CarmichaelMinimum
+import PseudoPrime.PrimeTest.MillerRabin.AGP.FiniteBaseExamples
 import all PseudoPrime.PrimeTest.MillerRabin.AGP.CarmichaelSignatureSearch
 import all PseudoPrime.PrimeTest.MillerRabin.Construction
 import all PseudoPrime.PrimeTest.MillerRabin.Defs
@@ -2111,17 +2112,24 @@ private theorem carmichael_299736181 : Nat.IsCarmichael 299736181 := by
   norm_num only [List.mem_cons, List.not_mem_nil, List.nodup_cons, List.nodup_nil, forall_eq_or_imp,
     forall_eq, or_false, not_false_eq_true, and_true]
 
+/-- Every base in the four-base set is a strong probable-prime base
+for the explicit Carmichael number 299736181. -/
+private theorem passes_299736181 :
+    ∀ b ∈ ({6, 10, 15, 83} : Finset ℕ),
+      PrimeTest.StrongMillerRabinPass 299736181 (b : ZMod 299736181) := by
+  intro b hb
+  exact
+    PrimeTest.strongMillerRabinWithBase_eq_true_iff_pass.mp
+      ((by decide +kernel :
+          ∀ a ∈ ({6, 10, 15, 83} : Finset ℕ),
+            PrimeTest.strongMillerRabinWithBase 299736181 a = true)
+        b hb)
+
 /-- A smaller Carmichael witness passes 6, 10, 15 and 83. The finite
 strong Miller–Rabin checks and the Korselt certificate prove the upper bound. -/
 public theorem leastPassingCarmichael_le_299736181 :
     leastPassingCarmichael {6, 10, 15, 83} (by decide) ≤ 299736181 := by
-  have hchecks :
-    ∀ b ∈ ({6, 10, 15, 83} : Finset ℕ), PrimeTest.strongMillerRabinWithBase 299736181 b = true := by
-    decide +kernel
-  exact
-    (isLeast_passingCarmichael _ (by decide)).2
-      ⟨carmichael_299736181, fun b hb ↦
-        PrimeTest.strongMillerRabinWithBase_eq_true_iff_pass.mp (hchecks b hb)⟩
+  exact leastPassing_le_of_pass _ _ carmichael_299736181 passes_299736181
 
 /-- The smaller witness that passes 6, 10, 15 and 83 is rejected at 47. -/
 public theorem rejects_299736181_base47 :

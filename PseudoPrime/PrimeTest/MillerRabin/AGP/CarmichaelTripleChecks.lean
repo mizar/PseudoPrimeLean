@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTest.MillerRabin.AGP.LeastPassingCarmichael
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.CarmichaelMinimum
 import PseudoPrime.PrimeTest.MillerRabin.AGP.CarmichaelMiddleBranches
 import Mathlib.Tactic.NormNum.Prime
 

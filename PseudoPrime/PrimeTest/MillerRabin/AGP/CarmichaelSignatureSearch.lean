@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTest.MillerRabin.AGP.LeastPassingCarmichael
+public import PseudoPrime.PrimeTest.MillerRabin.AGP.CarmichaelMinimum
 public import PseudoPrime.PrimeTest.MillerRabin.Construction
 
 /-! # Equal two-adic signatures in passing Carmichael numbers -/
