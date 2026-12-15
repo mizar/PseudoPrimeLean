@@ -407,7 +407,8 @@ private theorem half_tail_error_le {X u B W : ℝ} {T : ℕ} (hu : 5 ≤ u) (hT 
   have hlogT : Real.log T ≤ u := by
     simpa only [Nat.cast_zero, add_zero] using
       log_floor_add_le ((by norm_num only : (0 : ℝ) ≤ 5).trans hu) T hT₀ hTu 0
-  have hH : T - 1 + 3 = T + 2 := by omega
+  have hH : T - 1 + 3 = T + 2 := by
+    rw [show 3 = 1 + 2 by decide, ← Nat.add_assoc, Nat.sub_add_cancel hT₀]
   have hden : Real.exp u / 2 ≤ ((T - 1 - 1 : ℕ) : ℝ) := by
     rw [Nat.sub_sub, hT]
     exact floor_sub_two_ge_half_exp hu

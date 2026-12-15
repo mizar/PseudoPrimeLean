@@ -44,7 +44,7 @@ private theorem nine_error {L r : ℝ} (hL : 24 ≤ L) (hr : 0 ≤ r) (hr₃ : r
       _ = _ := by
         rw [← hex]; ring
   refine h1.trans (hbound.trans_eq ?_)
-  field_simp (discharger := exact hpos.ne')
+  rw [sq, ← div_div, ← mul_div_assoc, div_mul_cancel₀ _ hpos.ne']
 
 /-- Above scale `exp 24`, progressions with totient ratio at most three
 satisfy the coefficient-nine prime count bound. Use the logarithmic-square
@@ -98,11 +98,7 @@ theorem primeCountInProgression_le_nine {Y Q a : ℕ} (hQ : 0 < Q)
   have hT : 0 ≤ T := div_nonneg (mul_nonneg (zero_le_one.trans hr) hMp.le) hLp.le
   have hscaleEq : 9 * (Y : ℝ) / ((Nat.totient Q : ℝ) * L) = 9 * T := by
     dsimp only [T, r, M]
-    field_simp (discharger :=
-      first
-      | exact hLp.ne'
-      | exact hQp.ne'
-      | exact hφp.ne')
+    rw [div_mul_div_comm, mul_comm (Q : ℝ), mul_div_mul_right _ _ hQp.ne', div_div, mul_div_assoc]
   change _ ≤ 9 * (Y : ℝ) / ((Nat.totient Q : ℝ) * L)
   rw [hscaleEq]
   have hbase := progressionPrimes_le_totient_log_sq (Y := Y) (a := a) hQ hz₁

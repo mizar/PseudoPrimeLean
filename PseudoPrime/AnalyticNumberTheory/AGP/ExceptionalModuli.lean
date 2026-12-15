@@ -294,7 +294,7 @@ theorem exceptionalFreePart_factor_card (L : ℕ) (E : Finset ℕ) (hL : L ≠ 0
   have hcard := Finset.card_sdiff_add_card_eq_card hQsubset
   have hfactor := (exceptionalFreePart_properties L E hL hSquarefree hE).2.1
   rw [← hfactor] at hcard
-  omega
+  exact hcard.symm.trans_le (Nat.add_le_add_left hQcard _)
 
 /--
 The full squarefree divisor count decreases by at most a factor of

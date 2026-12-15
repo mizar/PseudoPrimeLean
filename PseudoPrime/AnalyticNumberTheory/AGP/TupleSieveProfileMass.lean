@@ -677,7 +677,7 @@ private theorem maynard_line_log_cap :
   have hh : Real.sqrt x * Real.log x ≤ (x ^ (3 / 5 : ℝ)) / 2 := by
     refine (mul_le_mul_of_nonneg_left hl' (Real.sqrt_nonneg x)).trans_eq ?_
     rw [mul_left_comm, Real.sqrt_eq_rpow, ← Real.rpow_add hx₀]
-    have he : (1 / 2 : ℝ) + 1 / 10 = 3 / 5 := by norm_num
+    have he : (1 / 2 : ℝ) + 1 / 10 = 3 / 5 := by norm_num only
     rw [he, one_div_mul_eq_div]
   have hb : 1 + Real.sqrt x * Real.log x ≤ x ^ (3 / 5 : ℝ) := by linarith only [hh, hp]
   have h :=

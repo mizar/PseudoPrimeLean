@@ -41,7 +41,7 @@ theorem p2_floor_upper_of_auxiliary_bounds {w x T L : ℕ} (hx : 2 ≤ x) (hL : 
   have hlogL : Real.log (L : ℝ) ≤ ((T + 1 : ℕ) : ℝ) * Real.log (x : ℝ) := by
     calc
       Real.log (L : ℝ) ≤ Real.log ((x : ℝ) ^ (T + 1)) :=
-        Real.log_le_log (by exact_mod_cast (by omega : 0 < L)) hLboundR
+        Real.log_le_log (zero_lt_one.trans hLreal) hLboundR
       _ = ((T + 1 : ℕ) : ℝ) * Real.log (x : ℝ) := by rw [Real.log_pow]
   have hlogLnonneg : 0 ≤ Real.log (L : ℝ) := Real.log_nonneg (le_of_lt hLreal)
   have hlambdaR : (ArithmeticFunction.carmichael L : ℝ) ≤ (x : ℝ) ^ 2 := by
@@ -235,8 +235,9 @@ noncomputable def auxiliaryData_of_seed_factor_count_lower_bound {W : Finset ℕ
         reliableProp15Coefficient c₀ 4 x * ((T : ℝ) / (4 * (s : ℝ))) ^ s) :
     AGPProgressionAuxiliaryData W C c₀ x₀ := by
   have hsmall : 2 * s ≤ L.primeFactors.card := by
-    clear * - hFactorCount hscale
-    omega
+    apply le_trans _ hFactorCount
+    apply (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mpr
+    exact (show 2 * s * 2 = 4 * s by ring).trans_le hscale
   have hratio := fixedFactorRatio_le_of_seedFactorCount L.primeFactors T s hFactorCount hs hscale
   have hxreal : (1 : ℝ) < (x : ℝ) := by
     exact_mod_cast (lt_of_lt_of_le (by norm_num only : 1 < 2) hx)

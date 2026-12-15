@@ -199,7 +199,7 @@ theorem explicit_psi_pos_of_GRH (hg : GRH.GeneralizedRiemannHypothesis) (y : ℝ
   let : NeZero d := ⟨hd₀.ne'⟩
   have hd₁ : 2 ≤ d := by
     by_contra! h
-    have he : d = 1 := by omega
+    have he : d = 1 := Nat.le_antisymm (Nat.le_of_lt_succ h) hd₀
     subst d
     exact hne (Subsingleton.elim _ _)
   exact
@@ -760,7 +760,9 @@ private theorem ehp_sqrt_terms_le {l t s : ℝ} (hl : 16 ≤ l) (ht : 0 ≤ t) (
   have ha := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h₁ hs) hl₀.le
   have hb := mul_le_mul_of_nonneg_right h₂ hs
   have hc := mul_le_mul_of_nonneg_right h₃ (div_nonneg hs hl₀.le)
-  have he : 0.93 * l ^ 3 * (s / l) = 0.93 * s * l ^ 2 := by field_simp [hl₀.ne']
+  have he : 0.93 * l ^ 3 * (s / l) = 0.93 * s * l ^ 2 := by
+    rw [pow_succ, ← mul_assoc, mul_assoc _ l, mul_div_cancel₀ _ hl₀.ne']
+    ring
   rw [he] at hc
   nlinarith only [ha, hb, hc, mul_nonneg hs (sq_nonneg l)]
 
@@ -773,7 +775,7 @@ private theorem ehp_remainder_le {q : ℕ} {y : ℝ} (hq : 3 ≤ q) (hqy : (q : 
   let t := Real.log (q : ℝ)
   let s := Real.sqrt y
   have hl₀ : 0 ≤ l := by linarith only [hl]
-  have hq₁ : (1 : ℝ) < q := by exact_mod_cast (show 1 < q by omega)
+  have hq₁ : (1 : ℝ) < q := Nat.one_lt_cast.mpr ((by decide : 1 < 3).trans_le hq)
   have ht : 0 < t := Real.log_pos hq₁
   have htl : t ≤ l := Real.log_le_log (zero_lt_one.trans hq₁) hqy
   have hs₀ : 0 ≤ s := Real.sqrt_nonneg y
@@ -826,12 +828,13 @@ theorem ehpPsiError_le {y : ℝ} {q : ℕ} (hy : 2 ^ 24 ≤ y) (hq : 3 ≤ q) (h
   have hl : (16 : ℝ) ≤ Real.log y := by linarith only [hlog, Real.log_two_gt_d9]
   have hs := Real.sqrt_le_sqrt hy
   rw [show (2 : ℝ) ^ 24 = 4096 ^ 2 by norm_num only, Real.sqrt_sq (by norm_num only)] at hs
-  have hq₁ : (1 : ℝ) ≤ q := by exact_mod_cast (show 1 ≤ q by omega)
+  have hqPos : 0 < q := (by decide : 0 < 3).trans_le hq
+  have hq₁ : (1 : ℝ) ≤ q := Nat.one_le_cast.mpr hqPos
   have ht := Real.log_nonneg hq₁
   have htl := Real.log_le_log (zero_lt_one.trans_le hq₁) hqy
   have hs₀ := Real.sqrt_nonneg y
   have hl₀ : 0 ≤ Real.log y := by linarith only [hl]
-  have hφ : (1 : ℝ) ≤ q.totient := by exact_mod_cast (Nat.totient_pos.mpr (show 0 < q by omega))
+  have hφ : (1 : ℝ) ≤ q.totient := Nat.one_le_cast.mpr (Nat.totient_pos.mpr hqPos)
   have hπ₁ : (24 : ℝ) ≤ 8 * Real.pi * q.totient := by
     nlinarith only [Real.pi_gt_three, mul_nonneg Real.pi_pos.le (sub_nonneg.mpr hφ)]
   have hπ₂ : (18 : ℝ) ≤ 6 * Real.pi := by linarith only [Real.pi_gt_three]
@@ -855,8 +858,7 @@ theorem ehpPsiError_le {y : ℝ} {q : ℕ} (hy : 2 ^ 24 ≤ y) (hq : 3 ≤ q) (h
 by partitioning its prime summation set according to the residue modulo four. -/
 private theorem theta_two_eq_add_four (y : ℝ) {a : ℕ} (ha : a.Coprime 2) :
     thetaInProgressionReal y 2 a = thetaInProgressionReal y 4 1 + thetaInProgressionReal y 4 3 := by
-  obtain ⟨k, hk⟩ := Nat.coprime_two_right.mp ha
-  have ha₂ : a % 2 = 1 := by omega
+  have ha₂ := Nat.odd_iff.mp (Nat.coprime_two_right.mp ha)
   unfold thetaInProgressionReal
   rw [←
     Finset.sum_union
@@ -864,14 +866,13 @@ private theorem theta_two_eq_add_four (y : ℝ) {a : ℕ} (ha : a.Coprime 2) :
         rw [Finset.disjoint_left]
         intro p hp₁ hp₃
         simp only [Finset.mem_filter] at hp₁ hp₃
-        exact (by omega : False))]
+        exact (by decide : 1 % 4 ≠ 3 % 4) (hp₁.1.2.symm.trans hp₃.1.2))]
   congr 1
   apply Finset.ext
   intro p
   simp only [Finset.mem_union, Finset.mem_filter, ha₂]
   norm_num only [Nat.reduceMod]
-  have hp : p % 2 = 1 ↔ p % 4 = 1 ∨ p % 4 = 3 := by omega
-  rw [hp, and_or_left, or_and_right]
+  rw [Nat.odd_mod_four_iff, and_or_left, or_and_right]
 
 /-- For `y ≥ 2^24`, a centered psi bound with coefficient `K` gives
 the theta bound with coefficient `K + 1` in the same class. The extra
@@ -933,7 +934,7 @@ theorem theta_error_of_explicit_psi
     rw [ht₄] at h₁ h₃
     rw [theta_two_eq_add_four y ha, ht₂, div_one]
     exact abs_le.mpr ⟨by linarith only [h₁.1, h₃.1], by linarith only [h₁.2, h₃.2]⟩
-  · have h := hfour q a (by omega) hqy ha
+  · have h := hfour q a (Nat.lt_of_le_of_ne hq (Ne.symm he)) hqy ha
     exact h.trans (by linarith only [hunit])
 
 /-- The logarithmic square at `Z ≥ 65536` satisfies the explicit
@@ -1010,7 +1011,8 @@ theorem narrowTheta_of_explicit_error
       ((pow_le_pow_left₀ (by norm_num only) hZr 3).trans hyLower)
   have hQy : ((d * m : ℕ) : ℝ) ≤ y :=
     (Nat.cast_le.mpr hQZ).trans ((le_self_pow₀ hZ₁ (by decide : 3 ≠ 0)).trans hyLower)
-  have hφ : (0 : ℝ) < (d * m).totient := Nat.cast_pos.mpr (Nat.totient_pos.mpr (by omega))
+  have hφ : (0 : ℝ) < (d * m).totient :=
+    Nat.cast_pos.mpr (Nat.totient_pos.mpr (Nat.zero_lt_one.trans hQ))
   have he := herror y hyBig (d * m) a hQ hQy ha
   have hlog :=
     Real.log_le_log hy

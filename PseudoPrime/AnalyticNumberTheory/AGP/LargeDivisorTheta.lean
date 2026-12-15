@@ -667,6 +667,11 @@ noncomputable abbrev leftCommonHeight (q J : ℕ) (σ : ℝ) : Prop :=
     σ ≤ leftPacketThreshold w ∧
       (J : ℝ) + 1 / 5 ≤ (q : ℝ) ^ (leftCommonNumerator w / (leftPacketDenominator w : ℝ))
 
+/-- For any modulus q, height J and real exponent e, the power of qJ is
+nonnegative by the cast signs. This applies also to empty height ranges. -/
+private theorem heightProductPowNonneg (q J : ℕ) (e : ℝ) : 0 ≤ ((q : ℝ) * J) ^ e := by
+  exact Real.rpow_nonneg (mul_nonneg (Nat.cast_nonneg q) (Nat.cast_nonneg J)) e
+
 /-- Sum the individual-height estimates, using a union so that each
 occurrence is counted only once on the left-hand side. -/
 private theorem left_packet_union_count :
@@ -724,7 +729,7 @@ private theorem left_packet_union_count :
             (by linarith only [hσ₁]))
           (hK w).1.le)
   · simp only [U, hσ, false_and, Finset.filter_false, Finset.card_empty, Nat.cast_zero]
-    exact mul_nonneg (hK w).1.le (Real.rpow_nonneg (by positivity) _)
+    exact mul_nonneg (hK w).1.le (heightProductPowNonneg q J _)
 
 /-- The portion of the lower-strip density input left after the proved power-height count.
 Only occurrences outside the proved height rectangles require a bound. -/
@@ -803,7 +808,7 @@ theorem eventually_smooth_lower_of_remaining :
   apply hB hq
   intro J hJ hH hprime σ hlo hhi
   let e := 30 / 13 * (1 - σ) + 1 / 100000000
-  have he : 0 ≤ ((q : ℝ) * J) ^ e := Real.rpow_nonneg (by positivity) _
+  have he : 0 ≤ ((q : ℝ) * J) ^ e := heightProductPowNonneg q J _
   by_cases hs : leftCommonHeight q J σ
   · obtain ⟨w, hσ, hheight⟩ := hs
     apply (Nat.cast_le.mpr (Finset.card_le_card (Finset.filter_subset _ _))).trans
@@ -943,7 +948,7 @@ theorem familyBudgetCell_of_small {q J : ℕ} {σ a E : ℝ} {o : LogFreeDensity
   have hpower : a / A ≤ familyBudgetPower σ E := by
     apply (le_div_iff₀ hδ).mpr
     calc
-      _ = a * (1 - σ) := by field_simp [show A ≠ 0 from hA.ne']
+      _ = a * (1 - σ) := by rw [← mul_assoc, div_mul_cancel₀ _ hA.ne']
       _ ≤ _ := hE
   have hX : 1 ≤ (q : ℝ) * J :=
     one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr hq) (Nat.one_le_cast.mpr hJ)
@@ -1321,7 +1326,8 @@ private theorem smooth_linear_product :
     NumberTheory.Heilbronn.exists_uniform_maxDivisorCount_rpow_bound
       (show 0 < ε by norm_num only [ε])
   let K := max (C * (4 / ε) * (5 / Real.log (30 / 29))) (5 / Real.log (30 / 29))
-  have hnorm : 0 < (5 / Real.log (30 / 29) : ℝ) := by positivity
+  have hnorm : 0 < (5 / Real.log (30 / 29) : ℝ) :=
+    div_pos (by norm_num only) (Real.log_pos (by norm_num only))
   refine ⟨K, hnorm.trans_le (le_max_right _ _), ?_⟩
   intro q J σ τ e E hq hJ hlo hhi he hE
   let X := (q : ℝ) * J
@@ -1379,7 +1385,7 @@ private theorem smooth_linear_product :
       unfold divisorProductLoss
       exact
         (mul_le_mul ((divisor_totient_fraction_le q).trans hτ') hlog' hlog.le
-              (by positivity)).trans_eq
+              (mul_nonneg hC.le (Real.rpow_nonneg hX₀.le _))).trans_eq
           (by ring)
     calc
       _ ≤ cappedProductCost q J (X ^ e) * (5 / Real.log (30 / 29)) :=
@@ -1483,7 +1489,7 @@ private theorem height_cost_cutoff_le (q J : ℕ) (A : Finset ℕ) (cost : ℕ �
     Finset.eq_empty_iff_forall_notMem.mpr fun d hd ↦
       (not_lt_of_ge (Finset.mem_filter.mp hd).2) (hA d (Finset.mem_filter.mp hd).1)
   rw [heightCostPrefix, hempty, Finset.sum_empty]
-  exact (Real.rpow_nonneg (by positivity) E).trans (le_max_left _ _)
+  exact (heightProductPowNonneg q J E).trans (le_max_left _ _)
 
 /-- The cost-order prefix at a represented conductor contains precisely the
 represented conductors whose costs do not exceed its own. -/
@@ -2007,7 +2013,7 @@ theorem narrow_cost_floor_of_residual {q J : ℕ} {σ E : ℝ}
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hd
     exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hx).2.1, hq.ne'⟩
   have ht₀ : 0 ≤ t :=
-    div_nonneg (Real.rpow_nonneg (by positivity) _) (Real.rpow_nonneg (Nat.cast_nonneg q) _)
+    div_nonneg (heightProductPowNonneg q J _) (Real.rpow_nonneg (Nat.cast_nonneg q) _)
   apply lt_of_not_ge
   intro hle
   have hsum : (∑ d ∈ B, cost d) ≤ (q.divisors.card : ℝ) * t := by
@@ -2551,7 +2557,7 @@ private theorem heightCost_of_affordable {q J h : ℕ} {σ E : ℝ}
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hb
     exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hx).2.1, hq.ne'⟩
   have ht₀ : 0 ≤ t :=
-    div_nonneg (Real.rpow_nonneg (by positivity) _) (Real.rpow_nonneg (Nat.cast_nonneg q) _)
+    div_nonneg (heightProductPowNonneg q J _) (Real.rpow_nonneg (Nat.cast_nonneg q) _)
   have hsum : (∑ b ∈ B, cost b) ≤ (q.divisors.card : ℝ) * t := by
     calc
       _ ≤ ∑ _b ∈ B, t := Finset.sum_le_sum fun b hb ↦ (Finset.mem_filter.mp hb).2.trans hcost
@@ -3325,7 +3331,9 @@ theorem smooth_upper_of_beyond (M : ℝ) :
   by_cases hband : (1 - σ) * Real.log T ≤ M
   · have hδ : 0 ≤ A * (1 - σ) := mul_nonneg hA.le (sub_nonneg.mpr hσ₁.le)
     have hT : 0 < T := by
-      dsimp only [T]; positivity
+      exact
+        mul_pos (Nat.cast_pos.mpr (Nat.succ_pos q))
+          (Nat.cast_pos.mpr ((by decide : 0 < 2).trans_le hJ))
     have hf :=
       LogFreeDensity.familyNat_rpow_le q J σ B (A * (1 - σ)) hσ₁.le hB.le hδ hJ
         (fun N hN ↦ hfamily N hN σ (by linarith only [hσ₀]) hσ₁.le)

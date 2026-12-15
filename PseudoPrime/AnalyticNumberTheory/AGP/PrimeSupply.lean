@@ -237,7 +237,7 @@ theorem filter_forbidden_witness_primes {L C T : ℕ} {W P : Finset ℕ} (hL : L
   have hsize : T < P'.card := by
     change P.card - F.card ≤ P'.card at hloss
     change T + F.card < P.card at hcard
-    omega
+    exact (Nat.lt_sub_of_add_lt hcard).trans_le hloss
   refine ⟨P', Finset.sdiff_subset, hsize, ?_⟩
   intro p hp
   obtain ⟨hpP, hpF⟩ := Finset.mem_sdiff.mp hp

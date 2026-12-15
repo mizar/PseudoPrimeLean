@@ -437,7 +437,8 @@ private theorem maynard_euler_good_ge_one {ι : Type*} [Fintype ι] [DecidableEq
       (Fintype.card ι)
   have h := mul_le_mul_of_nonneg_left hb' hp'.le
   have hcancel : (p : ℝ) * (1 + k * (1 - (1 : ℝ) / p - 1)) = p - k := by
-    field_simp [hp'.ne']
+    rw [mul_add, mul_left_comm (p : ℝ) k, mul_sub (p : ℝ), mul_sub (p : ℝ),
+      mul_div_cancel₀ _ hp'.ne']
     ring
   exact hcancel ▸ h
 
@@ -1491,7 +1492,7 @@ public theorem maynard_rough_weight_log_le {ι : Type*} [Fintype ι] (b c : ℕ)
                     C * (Real.log R ^ Fintype.card ι * J) ^ 2 := by
   obtain ⟨K, hK, hmass⟩ := maynard_seed_mass_log_le (ι := ι)
   let a : ℝ := 2 ^ (b * Fintype.card ι) * 2 ^ c
-  have ha : 0 < a := by positivity
+  have ha : 0 < a := mul_pos (pow_pos zero_lt_two _) (pow_pos zero_lt_two _)
   refine ⟨(a * K) ^ 2, pow_pos (mul_pos ha hK) _, ?_⟩
   filter_upwards [hmass, Filter.eventually_ge_atTop (1 : ℕ)] with R hm hR
   intro A B W hAB P J S t z hz hL hrough hc

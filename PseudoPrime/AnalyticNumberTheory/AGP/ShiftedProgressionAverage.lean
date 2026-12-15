@@ -151,10 +151,16 @@ the totient by its upper bound 2d therefore gives the uniform proper-divisor all
 theorem proper_divisor_net_lower {B l d φ X : ℝ} (hB : 0 < B) (hl : 0 < l) (hcap : B ≤ 4 * l)
     (hφ : 0 < φ) (hφd : φ ≤ 2 * d) (hX : 0 ≤ X) :
     (1 / (4 * B) - 7 / (600 * l)) * X ≤ d * X / (2 * φ) / B - 7 / 60 * (d * X / φ / (5 * l)) := by
-  have hm : 0 ≤ 150 * l - 7 * B := by linarith only [hcap, hl]
-  have h := mul_nonneg (mul_nonneg (sub_nonneg.mpr hφd) hX) hm
-  field_simp [hB, hl, hφ]
-  nlinarith only [h]
+  have hcoef : 0 ≤ 1 / (4 * B) - 7 / (600 * l) := by
+    apply sub_nonneg.mpr
+    rw [div_le_div_iff₀ (mul_pos (by norm_num only) hl) (mul_pos (by norm_num only) hB)]
+    linarith only [hcap, hl]
+  have hscale : X ≤ 2 * d * X / φ := by
+    rw [le_div_iff₀ hφ, mul_comm X]
+    exact mul_le_mul_of_nonneg_right hφd hX
+  refine (mul_le_mul_of_nonneg_left hscale hcoef).trans_eq ?_
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
 
 /-- The shifted sieve and the theta bound at dX³ guarantee the uniform per-divisor
 allowance used before removing forbidden primes and averaging over quotients. -/
@@ -226,7 +232,8 @@ theorem exists_primes_of_shifted_average {L X T : ℕ} (D : Finset ℕ) (hX : 2 
       exact_mod_cast Nat.mul_le_mul_right T hK
     have he : (X : ℝ) ^ 3 * (T : ℝ) = c * (16 * (T : ℝ) * ℓ) := by
       dsimp only [c]
-      field_simp [hℓ.ne']
+      rw [mul_right_comm (16 : ℝ) (T : ℝ), ← mul_assoc,
+        div_mul_cancel₀ _ (mul_pos (by norm_num only) hℓ).ne']
     exact (hK'.trans_eq he).trans_lt (mul_lt_mul_of_pos_left hcount hc)
   have hcop (d : ℕ) (hd : d ∈ D) := hL4.coprime_dvd_left (hD d hd).2.1
   obtain ⟨k, hk, P, hP, hp⟩ :=
@@ -302,21 +309,20 @@ theorem exists_primes_of_exact_seed (S E : Finset ℕ) {s M R X q T : ℕ} (hs :
   obtain ⟨r, hr⟩ := Finset.card_pos.mp (hcard ▸ hs)
   have hrPrime := hprime r (hsub hr)
   have hrL := Nat.dvd_of_mem_primeFactors (hfac ▸ hr)
-  have hrLarge : 4 < r := by
-    have := hcut r hr; omega
+  have hcutFour (p : ℕ) (hp : p ∈ S') : 4 < p :=
+    ((by decide : 4 ≤ 60).trans (Nat.le_mul_of_pos_right 60 hs)).trans_lt (hcut p hp)
+  have hrLarge := hcutFour r hr
   have hLtwo := (by decide : 2 < 4).trans (hrLarge.trans_le (Nat.le_of_dvd hL hrL))
   have hlamDvd := ArithmeticFunction.carmichael_dvd hrL
   rw [ArithmeticFunction.carmichael_of_prime hrPrime] at hlamDvd
   have hlamPos := Nat.pos_of_dvd_of_pos hlam hM
-  have hlamThree := (show 3 ≤ r - 1 by omega).trans (Nat.le_of_dvd hlamPos hlamDvd)
+  have hlamThree := (Nat.sub_le_sub_right hrLarge.le 1).trans (Nat.le_of_dvd hlamPos hlamDvd)
   have hL4 : L.Coprime 4 := by
     by_contra hn
     obtain ⟨p, hp, hpL, hp4⟩ := Nat.Prime.not_coprime_iff_dvd.mp hn
     have hmem := Nat.mem_primeFactors.mpr ⟨hp, hpL, hsq.ne_zero⟩
     rw [hfac] at hmem
-    have hlarge := hcut p hmem
-    have hsmall := Nat.le_of_dvd (by decide : 0 < 4) hp4
-    omega
+    exact (hcutFour p hmem).not_ge (Nat.le_of_dvd (by decide : 0 < 4) hp4)
   have hbound (p : ℕ) (hp : p ∈ L.primeFactors) : p ≤ R + 1 := by
     rw [hfac] at hp
     exact Nat.sub_le_iff_le_add.mp ((Nat.le_of_dvd hM (hprev p (hsub hp))).trans hMR)
@@ -359,12 +365,18 @@ theorem two_mod_four_parameters_card_le (L N : ℕ) :
     have hn := (mem_positiveCoprimeParameters.mp hk).2.1
     apply Finset.mem_range.mpr
     change k / 4 < (N + 2) / 4
-    omega
+    apply (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr
+    have hkey := Nat.mod_add_div k 4
+    rw [hr] at hkey
+    rw [Nat.succ_mul, Nat.mul_comm (k / 4)]
+    linarith only [hn, hkey]
   · intro a ha b hb he
     have ha' := (Finset.mem_filter.mp ha).2
     have hb' := (Finset.mem_filter.mp hb).2
     change a / 4 = b / 4 at he
-    omega
+    exact
+      (Nat.mod_add_div a 4).symm.trans
+        ((congrArg₂ (· + ·) (ha'.trans hb'.symm) (congrArg (4 * ·) he)).trans (Nat.mod_add_div b 4))
 
 /-- For odd r, division by r sends excluded multipliers in the class two modulo
 four injectively into the same class up to N/r. -/
@@ -385,10 +397,10 @@ theorem excluded_parameters_card_le {r L N : ℕ} (hr : Odd r) (K : Finset ℕ)
     refine ⟨mem_positiveCoprimeParameters.mpr ⟨Nat.pos_of_mul_pos_left hkpos, ?_, ?_⟩, ?_⟩
     · exact (Nat.le_div_iff_mul_le hpos).mpr ((Nat.mul_comm e r).trans_le hkN)
     · exact hc.coprime_dvd_left (dvd_mul_left e r)
-    · rw [Nat.mul_mod] at hm
-      have ho := Nat.odd_iff.mp hr
-      have hres : r % 4 = 1 ∨ r % 4 = 3 := by omega
-      rcases hres with h | h <;> rw [h] at hm <;> omega
+    · have hodd : Nat.ModEq 2 r 1 := Nat.odd_iff.mp hr
+      have hmul : Nat.ModEq 4 (r * e) 2 := hm
+      have hcop : Nat.Coprime 4 r := (Nat.coprime_two_right.mpr hr).symm.pow_left 2
+      exact Nat.ModEq.cancel_left_of_coprime hcop (hmul.trans (hodd.mul_right' 2).symm)
   · intro a ha b hb he
     obtain ⟨_, ha'⟩ := Finset.mem_filter.mp ha
     obtain ⟨_, hb'⟩ := Finset.mem_filter.mp hb
@@ -447,9 +459,9 @@ theorem exists_primes_of_selected_parameters (D K : Finset ℕ) (L X T : ℕ) (h
         T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ X ^ 5 ∧ p % 4 = 3 ∧ ∃ d ∈ D, p = d * k + 1 := by
   have hm (d : ℕ) (hd : d ∈ D) (k : ℕ) (hk : k ∈ K) : (d * k + 1) % 4 = 3 % 4 := by
     have hk' := (Finset.mem_filter.mp (hK hk)).2
-    obtain ⟨t, ht⟩ := hD d hd
-    rw [Nat.add_mod, Nat.mul_mod, hk']
-    omega
+    have hodd : Nat.ModEq 2 d 1 := Nat.odd_iff.mp (hD d hd)
+    have htwo : Nat.ModEq 4 k 2 := hk'
+    exact ((htwo.mul_left d).trans (hodd.mul_right' 2)).add_right 1
   have he (d : ℕ) (hd : d ∈ D) :
     K.filter (fun k ↦ Nat.Prime (d * k + 1) ∧ d * k + 1 ≤ X ^ 5 ∧ (d * k + 1) % 4 = 3 % 4) =
       K.filter (fun k ↦ Nat.Prime (d * k + 1) ∧ d * k + 1 ≤ X ^ 5) := by

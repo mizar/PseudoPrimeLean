@@ -868,10 +868,7 @@ theorem selbergMass_coprime_le_totient_ratio (z Q : ℕ) (hQ : 0 < Q) (hz : 1 �
   let P : ℕ := (primeSetLECoprime z Q).prod id
   let G : ℝ := selbergTruncatedTotientSum P z
   let A : ℝ := (z : ℝ) * (1 + Real.log z) ^ 3
-  have hlogpos : 0 < Real.log ((z + 1 : ℕ) : ℝ) := by
-    apply Real.log_pos
-    have hz' : 1 < z + 1 := by omega
-    exact_mod_cast hz'
+  have hlogpos := Real.log_pos (Nat.one_lt_cast.mpr (Nat.succ_lt_succ hz))
   have hQR : 0 < (Q : ℝ) := by exact_mod_cast hQ
   have hphi : 0 < (Nat.totient Q : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hQ
   have hNormPos : 0 < (Nat.totient Q : ℝ) / (Q : ℝ) * (Real.log ((z + 1 : ℕ) : ℝ) / 2) :=
@@ -882,7 +879,7 @@ theorem selbergMass_coprime_le_totient_ratio (z Q : ℕ) (hQ : 0 < Q) (hz : 1 �
       1 / G ≤ 1 / ((Nat.totient Q : ℝ) / (Q : ℝ) * (Real.log ((z + 1 : ℕ) : ℝ) / 2)) :=
         one_div_le_one_div_of_le hNormPos hNormLower
       _ = 2 * (Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ)) := by
-        field_simp [ne_of_gt hQR, ne_of_gt hphi, ne_of_gt hlogpos]
+        rw [div_mul_div_comm, one_div_div, mul_comm (Q : ℝ)]
   have hlogz : 0 ≤ Real.log z := Real.log_nonneg (by exact_mod_cast hz)
   have hAnonneg : 0 ≤ A := by
     dsimp only [A]
@@ -966,10 +963,7 @@ theorem progressionPrimeCount_le_primorial_log_bound {Y Q a z : ℕ} (hQ : 0 < Q
         simpa only [P] using (primeProductLE_data z).2] at hpFactors
     have hpRange := (Finset.mem_filter.mp hpFactors).1
     exact Nat.le_of_lt_succ (by simpa only [primeSetLE, Finset.mem_range] using hpRange)
-  have hlogpos : 0 < Real.log ((z + 1 : ℕ) : ℝ) := by
-    apply Real.log_pos
-    have hz' : 1 < z + 1 := by omega
-    exact_mod_cast hz'
+  have hlogpos := Real.log_pos (Nat.one_lt_cast.mpr (Nat.succ_lt_succ hz))
   have hhalfpos : 0 < Real.log ((z + 1 : ℕ) : ℝ) / 2 :=
     div_pos hlogpos (by norm_num only : (0 : ℝ) < 2)
   have hGlower : Real.log ((z + 1 : ℕ) : ℝ) / 2 ≤ G := by
@@ -977,7 +971,7 @@ theorem progressionPrimeCount_le_primorial_log_bound {Y Q a z : ℕ} (hQ : 0 < Q
   have hrecip : 1 / G ≤ 2 / Real.log ((z + 1 : ℕ) : ℝ) := by
     calc
       1 / G ≤ 1 / (Real.log ((z + 1 : ℕ) : ℝ) / 2) := one_div_le_one_div_of_le hhalfpos hGlower
-      _ = 2 / Real.log ((z + 1 : ℕ) : ℝ) := by field_simp [ne_of_gt hlogpos]
+      _ = 2 / Real.log ((z + 1 : ℕ) : ℝ) := by rw [one_div_div]
   have hbase :=
     progressionPrimes_le_optimal_explicit (Y := Y) (Q := Q) (a := a) (z := z) (P := P) hP hQ hPQ hz
       G (by rfl) hPsmall
@@ -1034,10 +1028,7 @@ theorem progressionPrimes_le_primorial_log_mass {Y Q a z : ℕ} (hQ : 0 < Q)
         simpa only [P] using (primeProductLE_data z).2] at hpFactors
     have hpRange := (Finset.mem_filter.mp hpFactors).1
     exact Nat.le_of_lt_succ (by simpa only [primeSetLE, Finset.mem_range] using hpRange)
-  have hlogpos : 0 < Real.log ((z + 1 : ℕ) : ℝ) := by
-    apply Real.log_pos
-    have hz' : 1 < z + 1 := by omega
-    exact_mod_cast hz'
+  have hlogpos := Real.log_pos (Nat.one_lt_cast.mpr (Nat.succ_lt_succ hz))
   have hhalfpos : 0 < Real.log ((z + 1 : ℕ) : ℝ) / 2 :=
     div_pos hlogpos (by norm_num only : (0 : ℝ) < 2)
   have hGlower : Real.log ((z + 1 : ℕ) : ℝ) / 2 ≤ G := by
@@ -1045,7 +1036,7 @@ theorem progressionPrimes_le_primorial_log_mass {Y Q a z : ℕ} (hQ : 0 < Q)
   have hrecip : 1 / G ≤ 2 / Real.log ((z + 1 : ℕ) : ℝ) := by
     calc
       1 / G ≤ 1 / (Real.log ((z + 1 : ℕ) : ℝ) / 2) := one_div_le_one_div_of_le hhalfpos hGlower
-      _ = 2 / Real.log ((z + 1 : ℕ) : ℝ) := by field_simp [ne_of_gt hlogpos]
+      _ = 2 / Real.log ((z + 1 : ℕ) : ℝ) := by rw [one_div_div]
   have hbase :=
     progressionPrimes_le_optimal_mass_error (Y := Y) (Q := Q) (a := a) (z := z) (P := P) hP hQ hPQ
       hz G (by rfl) hPsmall
@@ -1173,10 +1164,7 @@ theorem progressionPrimes_le_coprime_log_cube {Y Q a z : ℕ} (hQ : 0 < Q) (hz :
   let E : ℝ :=
     2 * (Q : ℝ) * (z : ℝ) * (1 + Real.log z) ^ 3 /
       ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ))
-  have hlogpos : 0 < Real.log ((z + 1 : ℕ) : ℝ) := by
-    apply Real.log_pos
-    have hz' : 1 < z + 1 := by omega
-    exact_mod_cast hz'
+  have hlogpos := Real.log_pos (Nat.one_lt_cast.mpr (Nat.succ_lt_succ hz))
   have hQR : 0 < (Q : ℝ) := by exact_mod_cast hQ
   have hphi : 0 < (Nat.totient Q : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hQ
   have hNormLower : (Nat.totient Q : ℝ) / (Q : ℝ) * (Real.log ((z + 1 : ℕ) : ℝ) / 2) ≤ G := by
@@ -1218,7 +1206,7 @@ theorem progressionPrimes_le_coprime_log_cube {Y Q a z : ℕ} (hQ : 0 < Q) (hz :
       1 / G ≤ 1 / ((Nat.totient Q : ℝ) / (Q : ℝ) * (Real.log ((z + 1 : ℕ) : ℝ) / 2)) :=
         one_div_le_one_div_of_le hNormPos hNormLower
       _ = 2 * (Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ)) := by
-        field_simp [ne_of_gt hQR, ne_of_gt hphi, ne_of_gt hlogpos]
+        rw [div_mul_div_comm, one_div_div, mul_comm (Q : ℝ)]
   have hmass :
     0 ≤ (progressionBoundingSieve Y Q a P (primeProductLECoprime_data z Q).1).totalMass := by
     exact Nat.cast_nonneg _
@@ -1329,7 +1317,7 @@ theorem progressionPrimes_le_full_totient_log_mass {Y Q a z : ℕ} (hQ : 0 < Q) 
       1 / G ≤ 1 / ((Nat.totient Q : ℝ) / (Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ)) :=
         one_div_le_one_div_of_le hNormPos hNormLower
       _ = (Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log ((z + 1 : ℕ) : ℝ)) := by
-        field_simp [ne_of_gt hQR, ne_of_gt hphi, ne_of_gt hlogpos]
+        rw [div_mul_eq_mul_div, one_div_div]
   have hbase :=
     progressionPrimes_le_optimal_mass_error (Y := Y) (Q := Q) (a := a) (z := z) (P := P) hP hQ
       (primeProductLECoprime_coprime z Q) hz G (by rfl) hPsmall

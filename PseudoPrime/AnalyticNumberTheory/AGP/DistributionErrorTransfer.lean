@@ -212,7 +212,7 @@ theorem eventually_count_of_uniform_psi {A α : ℝ} (hA : 0 ≤ A) (hα : α < 
   intro q a hq hqy ha
   have ht := hy q a hq hqy ha
   rw [thetaInProgressionReal_natCast] at ht
-  have hl : 0 < Real.log (y : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < y by omega))
+  have hl : 0 < Real.log (y : ℝ) := Real.log_pos (Nat.one_lt_cast.mpr h₂)
   exact (div_le_iff₀ hl).mpr (ht.trans (thetaInProgression_le_primeCount_mul_log y q a))
 
 /-- At the divisor-dependent first-stage scale, a modulus below `X^α`
@@ -1057,8 +1057,9 @@ theorem lower_strip_log_loss (k : ℕ) :
             Q ^ ((12 / 5 : ℝ) * (1 - σ)) * Real.log Q ^ k ≤
               K * Q ^ ((2401 / 1000 : ℝ) * (1 - σ)) := by
   let δ : ℝ := 1 / (5000 * ((k : ℝ) + 1))
-  have hδ : 0 < δ := by positivity
-  refine ⟨δ⁻¹ ^ k, by positivity, ?_⟩
+  have hk : 0 < (k : ℝ) + 1 := add_pos_of_nonneg_of_pos (Nat.cast_nonneg k) zero_lt_one
+  have hδ : 0 < δ := one_div_pos.mpr (mul_pos (by norm_num only) hk)
+  refine ⟨δ⁻¹ ^ k, pow_nonneg (inv_nonneg.mpr hδ.le) _, ?_⟩
   intro Q σ hQ hσ
   have hq := zero_le_one.trans hQ
   have hlog := pow_le_pow_left₀ (Real.log_nonneg hQ) (Real.log_le_rpow_div hq hδ) k
@@ -1068,7 +1069,7 @@ theorem lower_strip_log_loss (k : ℕ) :
       _ ≤ δ * ((k : ℝ) + 1) := mul_le_mul_of_nonneg_left (le_add_of_nonneg_right zero_le_one) hδ.le
       _ = _ := by
         dsimp only [δ]
-        rw [← div_div, div_mul_cancel₀ _ (by positivity)]
+        rw [← div_div, div_mul_cancel₀ _ hk.ne']
   calc
     _ ≤ _ := mul_le_mul_of_nonneg_left hlog (Real.rpow_nonneg hq _)
     _ = δ⁻¹ ^ k * Q ^ ((12 / 5 : ℝ) * (1 - σ) + δ * k) := by

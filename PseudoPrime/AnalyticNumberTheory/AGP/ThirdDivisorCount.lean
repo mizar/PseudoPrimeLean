@@ -26,7 +26,8 @@ satisfy the cross-multiplied ratio, without any division in the naturals. -/
 private theorem third_weight_step {n j : ℕ} (hj : j < n) :
     (2 : ℕ) ^ (n - (j + 1)) * n.choose (j + 1) * (2 * (j + 1)) =
       2 ^ (n - j) * n.choose j * (n - j) := by
-  have he : n - j = n - (j + 1) + 1 := by omega
+  have he : n - j = n - (j + 1) + 1 := by
+    rw [← Nat.sub_sub, Nat.sub_add_cancel (Nat.sub_pos_of_lt hj)]
   calc
     _ = (2 ^ (n - (j + 1)) * 2) * (n.choose (j + 1) * (j + 1)) := by ring
     _ = (2 ^ (n - (j + 1)) * 2) * (n.choose j * (n - j)) := by rw [Nat.choose_succ_right_eq]
@@ -34,35 +35,43 @@ private theorem third_weight_step {n j : ℕ} (hj : j < n) :
       rw [show (2 : ℕ) ^ (n - j) = 2 ^ (n - (j + 1)) * 2 by rw [he, pow_succ]]
       ring
 
+/-- Suppose adjacent weights satisfy a cross-multiplied recurrence with decreasing
+factor `r` and positive scale `b`. If `b * c = r c` and `c ≤ n`, each weight up to
+`n` is bounded by the weight at `c`. Compare neighbors on each side of `c` to
+locate both binomial maxima without dividing by a possibly zero weight. -/
+private theorem weight_le_peak {n c b : ℕ} (w r : ℕ → ℕ) (hb : 0 < b) (hc : c ≤ n) (hr : Antitone r)
+    (he : b * c = r c) (step : ∀ k < n, w (k + 1) * (b * (k + 1)) = w k * r k) {j : ℕ}
+    (hj : j ≤ n) : w j ≤ w c := by
+  have ha : MonotoneOn w (Set.Iic c) := by
+    apply monotoneOn_of_le_succ Set.ordConnected_Iic
+    intro k _ hk hk'
+    have h : b * (k + 1) ≤ r k := (Nat.mul_le_mul_left b hk').trans (he.le.trans (hr hk))
+    exact
+      Nat.le_of_mul_le_mul_right
+        ((Nat.mul_le_mul_left (w k) h).trans_eq (step k (Nat.le_trans hk' hc)).symm)
+        (Nat.mul_pos hb (Nat.succ_pos k))
+  have hd : AntitoneOn w (Set.Icc c n) := by
+    apply antitoneOn_of_succ_le Set.ordConnected_Icc
+    intro k _ hk hk'
+    have h : r k ≤ b * (k + 1) := (hr hk.1).trans (he.ge.trans (Nat.mul_le_mul_left b hk'.1))
+    exact
+      Nat.le_of_mul_le_mul_right ((step k hk'.2).trans_le (Nat.mul_le_mul_left (w k) h))
+        (Nat.mul_pos hb (Nat.succ_pos k))
+  rcases le_total j c with h | h
+  · exact ha (Set.mem_Iic.mpr h) (Set.mem_Iic.mpr le_rfl) h
+  · exact hd ⟨le_rfl, hc⟩ ⟨h, hj⟩ h
+
 /-- Among the weighted binomial coefficients for `(1 + 2)^(3*m)`, the
 coefficient at index `m` is maximal. The adjacent weights are increasing
 up to that index and decreasing thereafter. -/
 private theorem third_weight_le (m j : ℕ) (hj : j ≤ 3 * m) :
     (2 : ℕ) ^ (3 * m - j) * (3 * m).choose j ≤ 2 ^ (3 * m - m) * (3 * m).choose m := by
-  let w := fun k : ℕ => (2 : ℕ) ^ (3 * m - k) * (3 * m).choose k
-  change w j ≤ w m
-  have ha : MonotoneOn w (Set.Iic m) := by
-    apply monotoneOn_of_le_succ Set.ordConnected_Iic
-    intro k _ _ hk
-    change k + 1 ≤ m at hk
-    change w k ≤ w (k + 1)
-    apply Nat.le_of_mul_le_mul_right _ (show 0 < 2 * (k + 1) by omega)
-    exact
-      (Nat.mul_le_mul_left (w k) (show 2 * (k + 1) ≤ 3 * m - k by omega)).trans_eq
-        (third_weight_step (show k < 3 * m by omega)).symm
-  have hb : AntitoneOn w (Set.Icc m (3 * m)) := by
-    apply antitoneOn_of_succ_le Set.ordConnected_Icc
-    intro k _ hk hk'
-    have hm : m ≤ k := hk.1
-    have hkn : k + 1 ≤ 3 * m := hk'.2
-    change w (k + 1) ≤ w k
-    apply Nat.le_of_mul_le_mul_right _ (show 0 < 2 * (k + 1) by omega)
-    exact
-      (third_weight_step (show k < 3 * m by omega)).trans_le
-        (Nat.mul_le_mul_left (w k) (show 3 * m - k ≤ 2 * (k + 1) by omega))
-  rcases le_total j m with h | h
-  · exact ha (Set.mem_Iic.mpr h) (Set.mem_Iic.mpr (le_refl m)) h
-  · exact hb ⟨le_rfl, by omega⟩ ⟨h, hj⟩ h
+  let w := fun k : ℕ ↦ 2 ^ (3 * m - k) * (3 * m).choose k
+  apply
+    weight_le_peak (c := m) w (fun k ↦ 3 * m - k) (by decide : 0 < 2)
+      (by linarith only [Nat.zero_le m]) (fun _ _ h ↦ Nat.sub_le_sub_left h _) _ _ hj
+  · exact (Nat.sub_eq_of_eq_add (by ring : 3 * m = 2 * m + m)).symm
+  · exact fun _ h ↦ third_weight_step h
 
 /-- Selecting `m` factors from `3*m` has the explicit binomial lower
 bound (20.10). Expand `(1 + 2)^(3*m)` and bound all terms by the term at
@@ -76,7 +85,7 @@ theorem third_choose_lower (m : ℕ) : 27 ^ m ≤ (3 * m + 1) * 4 ^ m * (3 * m).
     Finset.sum_le_sum (fun j hj => third_weight_le m j (Nat.le_of_lt_succ (Finset.mem_range.mp hj)))
   rw [← hsum, Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hbound
   have hp : (2 : ℕ) ^ (3 * m - m) = 4 ^ m := by
-    rw [show 3 * m - m = 2 * m by omega, pow_mul]
+    rw [Nat.sub_eq_of_eq_add (by ring : 3 * m = 2 * m + m), pow_mul]
     rfl
   rw [hp] at hbound
   rw [show (27 : ℕ) = 3 ^ 3 by decide, ← pow_mul, mul_assoc]
@@ -307,7 +316,7 @@ theorem third_primorial_log_floor (z : ℕ) :
     (m : ℝ) * Real.log (27 / 4) - Real.log (3 * (m : ℝ) + 1) ≤
       Real.log ((restrictedDivisors N (z ^ m)).card : ℝ) := by
   apply third_primorial_log_lower _ le_rfl
-  omega
+  exact Nat.mul_div_le _ _
 
 /-- At a real cutoff with distribution exponent `83/200`, the
 logarithmic scale condition places the one-third products below the cutoff.
@@ -505,7 +514,7 @@ theorem eventually_third_divisor_log {η : ℝ} (hη : 0 < η) :
   have hε : 0 < (249 / 200 : ℝ) * η := mul_pos (by norm_num only) hη
   filter_upwards [eventually_prime_count_log_le hε, Filter.eventually_ge_atTop (2 : ℕ)] with z
     hcount hz
-  have hm : 3 * (Nat.primeCounting z / 3) ≤ Nat.primeCounting z := by omega
+  have hm : 3 * (Nat.primeCounting z / 3) ≤ Nat.primeCounting z := Nat.mul_div_le _ _
   have hzpos : 0 < z := Nat.zero_lt_two.trans_le hz
   have hlog : 0 ≤ Real.log (z : ℝ) :=
     Real.log_nonneg (by exact_mod_cast (le_trans (by decide : 1 ≤ 2) hz))
@@ -545,20 +554,18 @@ private theorem floor_entropy_at {k : ℕ} (hk0 : 0 < k) {a δ : ℝ} (ha : 0 < 
   have hq : κ * (δ / (2 * κ)) = δ / 2 := by rw [← div_div, mul_comm κ, div_mul_cancel₀ _ hk.ne']
   let m := Nat.primeCounting z / k
   let l := Real.log (z : ℝ)
-  have hp : (0 : ℝ) < l := Real.log_pos (by exact_mod_cast (by omega : 1 < z))
+  have hp : (0 : ℝ) < l := Real.log_pos (Nat.one_lt_cast.mpr ((by decide : 1 < 4).trans_le hz))
   have hdecomp : k * m + Nat.primeCounting z % k = Nat.primeCounting z := Nat.div_add_mod _ _
   have hm : (Nat.primeCounting z : ℝ) ≤ (k : ℝ) * (m : ℝ) + k := by
-    exact_mod_cast
-      (show Nat.primeCounting z ≤ k * m + k
-        by
-        have hr := Nat.mod_lt (Nat.primeCounting z) hk0
-        omega)
+    have hr := Nat.mod_lt (Nat.primeCounting z) hk0
+    exact_mod_cast hdecomp.ge.trans (Nat.add_le_add_left hr.le (k * m))
   have hπ : Nat.primeCounting z ≤ z + 1 := by
     rw [← Nat.primesLE_card_eq_primeCounting, Nat.primesLE_eq_filter_range]
     exact (Finset.card_filter_le _ _).trans_eq (Finset.card_range _)
   have hmz : (k : ℝ) * (m : ℝ) + 1 ≤ (z : ℝ) + 2 := by
-    exact_mod_cast (show k * m + 1 ≤ z + 2 by omega)
-  have hzR : (2 : ℝ) ≤ z := by exact_mod_cast (show 2 ≤ z by omega)
+    exact_mod_cast
+      (Nat.succ_le_succ ((Nat.mul_div_le (Nat.primeCounting z) k).trans hπ) : k * m + 1 ≤ z + 2)
+  have hzR : (2 : ℝ) ≤ z := by exact_mod_cast (by decide : 2 ≤ 4).trans hz
   have hOne : 1 ≤ l := by
     have hz4 : (4 : ℝ) ≤ z := by exact_mod_cast hz
     have h4 := Real.log_le_log (by norm_num only : (0 : ℝ) < 4) hz4
@@ -643,7 +650,7 @@ theorem eventually_third_margin_231 :
   have hδ : 0 < H / 10000 := div_pos hH (by norm_num only)
   filter_upwards [eventually_third_entropy_lower (η := 1 / 100000) (by norm_num only) hδ,
     Filter.eventually_ge_atTop (2 : ℕ)] with z h hz
-  have hz' : (1 : ℝ) < z := by exact_mod_cast (show 1 < z by omega)
+  have hz' : (1 : ℝ) < z := Nat.one_lt_cast.mpr hz
   have hratio : 0 < (z : ℝ) / Real.log z := div_pos (zero_lt_one.trans hz') (Real.log_pos hz')
   have hcoef :
     (1 + (1 - 83 / 200) * ((1 / 3) / (83 / 200) + 1 / 100000)) / (231 / 100) + 1 / 10000 <
@@ -943,7 +950,9 @@ private theorem eighth_weight_step {n j : ℕ} (hj : j < n) :
     (3 : ℕ) ^ (j + 1) * 5 ^ (n - (j + 1)) * n.choose (j + 1) * (5 * (j + 1)) =
       3 ^ j * 5 ^ (n - j) * n.choose j * (3 * (n - j)) := by
   have h5 : (5 : ℕ) ^ (n - j) = 5 ^ (n - (j + 1)) * 5 := by
-    rw [show n - j = n - (j + 1) + 1 by omega, pow_succ]
+    have he : n - j = n - (j + 1) + 1 := by
+      rw [← Nat.sub_sub, Nat.sub_add_cancel (Nat.sub_pos_of_lt hj)]
+    rw [he, pow_succ]
   rw [pow_succ, h5]
   calc
     _ = (3 ^ j * 3 * (5 ^ (n - (j + 1)) * 5)) * (n.choose (j + 1) * (j + 1)) := by ring
@@ -956,30 +965,14 @@ occurs at index `3*m`. -/
 private theorem eighth_weight_le (m j : ℕ) (hj : j ≤ 8 * m) :
     (3 : ℕ) ^ j * 5 ^ (8 * m - j) * (8 * m).choose j ≤
       3 ^ (3 * m) * 5 ^ (8 * m - 3 * m) * (8 * m).choose (3 * m) := by
-  let w := fun k : ℕ => (3 : ℕ) ^ k * 5 ^ (8 * m - k) * (8 * m).choose k
-  change w j ≤ w (3 * m)
-  have ha : MonotoneOn w (Set.Iic (3 * m)) := by
-    apply monotoneOn_of_le_succ Set.ordConnected_Iic
-    intro k _ _ hk
-    change k + 1 ≤ 3 * m at hk
-    change w k ≤ w (k + 1)
-    apply Nat.le_of_mul_le_mul_right _ (show 0 < 5 * (k + 1) by omega)
-    exact
-      (Nat.mul_le_mul_left (w k) (show 5 * (k + 1) ≤ 3 * (8 * m - k) by omega)).trans_eq
-        (eighth_weight_step (show k < 8 * m by omega)).symm
-  have hb : AntitoneOn w (Set.Icc (3 * m) (8 * m)) := by
-    apply antitoneOn_of_succ_le Set.ordConnected_Icc
-    intro k _ hk hk'
-    have hm : 3 * m ≤ k := hk.1
-    have hkn : k + 1 ≤ 8 * m := hk'.2
-    change w (k + 1) ≤ w k
-    apply Nat.le_of_mul_le_mul_right _ (show 0 < 5 * (k + 1) by omega)
-    exact
-      (eighth_weight_step (show k < 8 * m by omega)).trans_le
-        (Nat.mul_le_mul_left (w k) (show 3 * (8 * m - k) ≤ 5 * (k + 1) by omega))
-  rcases le_total j (3 * m) with h | h
-  · exact ha (Set.mem_Iic.mpr h) (Set.mem_Iic.mpr (le_refl _)) h
-  · exact hb ⟨le_rfl, by omega⟩ ⟨h, hj⟩ h
+  let w := fun k : ℕ ↦ 3 ^ k * 5 ^ (8 * m - k) * (8 * m).choose k
+  apply
+    weight_le_peak (c := 3 * m) w (fun k ↦ 3 * (8 * m - k)) (by decide : 0 < 5)
+      (by linarith only [Nat.zero_le m])
+      (fun _ _ h ↦ Nat.mul_le_mul_left _ (Nat.sub_le_sub_left h _)) _ _ hj
+  · rw [Nat.sub_eq_of_eq_add (by ring : 8 * m = 5 * m + 3 * m)]
+    ring
+  · exact fun _ h ↦ eighth_weight_step h
 
 /-- The weighted binomial maximum gives the explicit count used by the
 three-eighths selection. -/
@@ -994,7 +987,7 @@ theorem three_eighths_choose_lower (m : ℕ) :
       (fun j hj => eighth_weight_le m j (Nat.le_of_lt_succ (Finset.mem_range.mp hj)))
   rw [← hsum, Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hbound
   have he : (3 : ℕ) ^ (3 * m) * 5 ^ (8 * m - 3 * m) = (3 ^ 3 * 5 ^ 5) ^ m := by
-    rw [show 8 * m - 3 * m = 5 * m by omega, pow_mul 3 3, pow_mul 5 5, mul_pow]
+    rw [Nat.sub_eq_of_eq_add (by ring : 8 * m = 5 * m + 3 * m), pow_mul 3 3, pow_mul 5 5, mul_pow]
   rw [he, ← mul_assoc] at hbound
   exact hbound
 
@@ -1056,8 +1049,7 @@ theorem three_eighths_divisors_at {η : ℝ} {z : ℕ} (hz : 2 ≤ z)
     (8 * (m : ℝ)) * seedEntropy (3 / 8) - Real.log (8 * (m : ℝ) + 1) ≤
       Real.log ((restrictedDivisors N ⌊X ^ (4999 / 10000 : ℝ)⌋₊).card : ℝ) := by
   let m := Nat.primeCounting z / 8
-  have hm : 8 * m ≤ Nat.primeCounting z := by
-    dsimp only [m]; omega
+  have hm : 8 * m ≤ Nat.primeCounting z := Nat.mul_div_le _ _
   have hzpos : (0 : ℝ) < z := Nat.cast_pos.mpr (Nat.zero_lt_two.trans_le hz)
   have hlog : 0 ≤ Real.log (z : ℝ) :=
     Real.log_nonneg (by exact_mod_cast (le_trans (by decide : 1 ≤ 2) hz))
@@ -1181,7 +1173,7 @@ theorem eventually_eighths_count_208 :
       (β / (52 / 25)) * ((z : ℝ) / Real.log z) <
         Real.log ((restrictedDivisors N ⌊X ^ (4999 / 10000 : ℝ)⌋₊).card : ℝ) := by
   filter_upwards [eventually_eighths_count_margin, Filter.eventually_ge_atTop (2 : ℕ)] with z h hz
-  have hz' : (1 : ℝ) < z := by exact_mod_cast (show 1 < z by omega)
+  have hz' : (1 : ℝ) < z := Nat.one_lt_cast.mpr hz
   exact
     (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by norm_num only))
           (div_nonneg (Nat.cast_nonneg z) (Real.log_pos hz').le)).trans_lt
@@ -2501,6 +2493,12 @@ theorem choose_le_exceptional_free_sieve {L x : ℕ} (hx : 0 < x) (hsq : Squaref
       ⟨hdL, Nat.Coprime.coprime_dvd_left hdL hLm,
         exceptionalFreePartForModulus_divisors_avoid L E m hsq.ne_zero hsq hE hEm hLm d hdF⟩
 
+/-- A parameter congruent to two modulo four is even by reduction modulo two.
+This excludes an odd endpoint and forces the coprime seed to be odd. -/
+private theorem even_of_two_mod_four {k : ℕ} (hk : k % 4 = 2) : 2 ∣ k := by
+  apply Nat.dvd_of_mod_eq_zero
+  rw [← Nat.mod_mod_of_dvd k (by decide : 2 ∣ 4), hk]
+
 /-- Parity forces a strict product bound at the endpoint of the second-stage ranges. -/
 private theorem prime_pair_cutoff {d k u : ℕ} (hd : Odd d) (hk : k % 4 = 2) (hdle : d ≤ u ^ 2)
     (hkle : k ≤ u ^ 3) : d * k + 1 ≤ u ^ 5 := by
@@ -2519,8 +2517,8 @@ private theorem prime_pair_cutoff {d k u : ℕ} (hd : Odd d) (hk : k % 4 = 2) (h
   · have ho : Odd (u ^ 3) := (Nat.not_even_iff_odd.mp he).pow
     have hne : k ≠ u ^ 3 := by
       intro h
-      have hm := Nat.odd_iff.mp (h ▸ ho : Odd k)
-      omega
+      exact
+        Nat.not_even_iff_odd.mpr (h ▸ ho : Odd k) (even_iff_two_dvd.mpr (even_of_two_mod_four hk))
     have hdpos := Nat.pos_of_ne_zero (fun h ↦ Nat.not_odd_zero (h ▸ hd : Odd (0 : ℕ)))
     exact
       (Nat.mul_lt_mul_of_pos_left (lt_of_le_of_ne hkle hne) hdpos).trans_le
@@ -2548,7 +2546,7 @@ theorem second_stage_of_large_divisor_pairs {L : ℕ} (u q T : ℕ) (K : Finset 
       lt_self_iff_false] at h
   obtain ⟨k₀, hk₀⟩ := hne
   obtain ⟨hcop, hmod⟩ := Finset.mem_filter.mp (hK hk₀)
-  have htwo : 2 ∣ k₀ := by omega
+  have htwo : 2 ∣ k₀ := even_of_two_mod_four hmod
   have hL :=
     Nat.coprime_two_left.mp ((mem_positiveCoprimeParameters.mp hcop).2.2.coprime_dvd_left htwo)
   have hL₀ : L ≠ 0 := fun he ↦ Nat.not_odd_zero (he ▸ hL : Odd (0 : ℕ))
@@ -2819,6 +2817,11 @@ theorem eventually_fixed_factor_sieve_margin {a b B : ℝ} (hgap : b < a) (hB : 
     fixed_factor_sieve_margin_at hB hz hL h50 hc.le hsq hgapSq
       (by simpa only [one_mul] using hgrowth)
 
+/-- For any natural shift D, the factor 2D+3 used to bound the shifted floor
+is positive by nonnegativity of the cast and positivity of three. -/
+private theorem shiftScalePos (D : ℕ) : 0 < 2 * (D : ℝ) + 3 := by
+  exact add_pos_of_nonneg_of_pos (mul_nonneg zero_le_two (Nat.cast_nonneg D)) (by norm_num only)
+
 /-- The squared-logarithm bound makes the exponent gap large enough to
 retain the lower bound on factor count after discarding at most `D` factors. -/
 theorem seed_factors_after_loss_at {a A : ℝ} (ha : 0 ≤ a) (D : ℕ) {z : ℕ} (hz : 1 ≤ Real.log z)
@@ -2827,8 +2830,7 @@ theorem seed_factors_after_loss_at {a A : ℝ} (ha : 0 ≤ a) (D : ℕ) {z : ℕ
     let t := ⌊Real.exp (A * w)⌋₊
     ∀ M : ℕ, t ≤ 2 * M → Real.exp (a * w) ≤ ((M - D : ℕ) : ℝ) := by
   let K : ℝ := 2 * (D : ℝ) + 3
-  have hK : 0 < K := by
-    dsimp only [K]; positivity
+  have hK : 0 < K := shiftScalePos D
   dsimp only
   intro M hM
   let w := (z : ℝ) / Real.log z
@@ -2850,7 +2852,9 @@ theorem seed_factors_after_loss_at {a A : ℝ} (ha : 0 ≤ a) (D : ℕ) {z : ℕ
   have hfloor := Nat.lt_floor_add_one (Real.exp (A * w))
   have hMreal : (⌊Real.exp (A * w)⌋₊ : ℝ) ≤ 2 * (M : ℝ) := by exact_mod_cast hM
   have hlinear : 2 * Real.exp (a * w) + 2 * (D : ℝ) + 1 ≤ K * Real.exp (a * w) := by
-    have hmul := mul_le_mul_of_nonneg_left haexp (show 0 ≤ 2 * (D : ℝ) + 1 by positivity)
+    have hmul :=
+      mul_le_mul_of_nonneg_left haexp
+        (add_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg D)) zero_le_one)
     dsimp only [K]
     nlinarith only [hmul, haexp]
   have hMD : Real.exp (a * w) + (D : ℝ) ≤ M := by linarith only [hlinear, hgreat, hfloor, hMreal]
@@ -2867,8 +2871,7 @@ theorem eventually_seed_factors_after_loss {a A : ℝ} (ha : 0 ≤ a) (hgap : a 
       let t := ⌊Real.exp (A * w)⌋₊
       ∀ M : ℕ, t ≤ 2 * M → Real.exp (a * w) ≤ ((M - D : ℕ) : ℝ) := by
   let K : ℝ := 2 * (D : ℝ) + 3
-  have hK : 0 < K := by
-    dsimp only [K]; positivity
+  have hK : 0 < K := shiftScalePos D
   have hδ : 0 < (A - a) / K := div_pos (sub_pos.mpr hgap) hK
   have hlog :=
     (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
@@ -3010,11 +3013,15 @@ theorem eventually_exceptional_sieve_margin {ρ A b B : ℝ} (hρ : 0 ≤ ρ) (h
       (by simpa only [Nat.cast_mul] using hT') hq' _ (le_refl _)
   rw [Nat.cast_mul] at h
   have hl := seed_sieve_log_le_exp hρ hz (hzρ.trans (Nat.cast_le.mpr hs))
-  have hbase : 0 ≤ 3 * (s : ℝ) * z := by positivity
+  have hbase : 0 ≤ 3 * (s : ℝ) * z :=
+    mul_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg s)) (Nat.cast_nonneg z)
   have hscale := hl.trans (mul_le_mul_of_nonneg_right (Nat.le_ceil (Real.exp (s : ℝ))) hbase)
   exact
     lt_of_le_of_lt
-      (by nlinarith only [mul_le_mul_of_nonneg_left hscale (show 0 ≤ 16 * (T : ℝ) by positivity)]) h
+      (by
+        have hT₀ : 0 ≤ 16 * (T : ℝ) := mul_nonneg (by norm_num only) (Nat.cast_nonneg T)
+        nlinarith only [mul_le_mul_of_nonneg_left hscale hT₀])
+      h
 
 /-- A strict gap between the seed and selection rates pays for the second-stage
 binomial margin at every fixed nonnegative prime scale and target exponent. -/
@@ -3159,6 +3166,34 @@ theorem eighths_sieve_margin_at {B : ℝ} (hB : 0 ≤ B) (hB₃ : B ≤ 3) {z : 
     hsieve M _ T q hs (by simpa only [Nat.sub_zero] using hseed M hM)
       (Nat.floor_le (Real.exp_pos _).le) hT hq _ (eighths_sieve_log_le hz _)
 
+/-- A nonzero seed with at least `t / 2` prime factors, all above `60 * t` for
+`t ≥ 2`, is coprime to four and exceeds two. Any prime factor supplies a divisor
+of the Carmichael value large enough to give the lower bound three. Both
+second-stage prime constructions use these three bounds. -/
+private theorem seed_factor_bounds {L t : ℕ} (hL₀ : L ≠ 0) (ht : 2 ≤ t)
+    (hhalf : t ≤ 2 * L.primeFactors.card) (hp : ∀ p ∈ L.primeFactors, 60 * t < p) :
+    Nat.Coprime L 4 ∧ 2 < L ∧ 3 ≤ ArithmeticFunction.carmichael L := by
+  have hlarge (p) (h : p ∈ L.primeFactors) : 4 < p :=
+    lt_of_le_of_lt ((by decide : 4 ≤ 60 * 2).trans (Nat.mul_le_mul_left 60 ht)) (hp p h)
+  have hL4 : Nat.Coprime L 4 := by
+    by_contra hnot
+    obtain ⟨p, hpp, hpL, hp4⟩ := Nat.Prime.not_coprime_iff_dvd.mp hnot
+    exact
+      (hlarge p (Nat.mem_primeFactors.mpr ⟨hpp, hpL, hL₀⟩)).not_ge
+        (Nat.le_of_dvd (by decide : 0 < 4) hp4)
+  have hfac := Nat.pos_of_mul_pos_left (Nat.zero_lt_two.trans_le (ht.trans hhalf))
+  obtain ⟨r, hr⟩ := Finset.card_pos.mp hfac
+  obtain ⟨hrp, hrd, _⟩ := Nat.mem_primeFactors.mp hr
+  have hrLarge := hlarge r hr
+  have hpos := Nat.pos_of_ne_zero hL₀
+  refine ⟨hL4, (by decide : 2 < 4).trans (hrLarge.trans_le (Nat.le_of_dvd hpos hrd)), ?_⟩
+  have hd := ArithmeticFunction.carmichael_dvd hrd
+  rw [ArithmeticFunction.carmichael_of_prime hrp] at hd
+  have hlam :=
+    Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient L) (Nat.totient_pos.mpr hpos)
+  exact
+    ((by decide : 3 ≤ 5 - 1).trans (Nat.sub_le_sub_right hrLarge 1)).trans (Nat.le_of_dvd hlam hd)
+
 /-- Given a trimmed seed modulus, a theta bound at modulus four and a binomial count
 margin yield second-stage primes for arbitrary seed and divisor counts. The same modulus
 retains its concentration bound when passing to the common quotient. -/
@@ -3219,27 +3254,7 @@ theorem two_stage_primes_at {B R : ℝ} {x s t : ℕ} (hx₅₆ : 2 ^ 56 ≤ x) 
             rw [h] at hxsq; exact (not_le_of_gt hx₀) hxsq))
         hs₂)
   obtain ⟨L, hsq, hhalf, hrec, hconcentration, hp⟩ := hseed
-  have hL4 : Nat.Coprime L 4 := by
-    by_contra hnot
-    obtain ⟨p, hpp, hpL, hp4⟩ := Nat.Prime.not_coprime_iff_dvd.mp hnot
-    have hcut := (hp p (Nat.mem_primeFactors.mpr ⟨hpp, hpL, hsq.ne_zero⟩)).1
-    have hp₄ := Nat.le_of_dvd (by decide : 0 < 4) hp4
-    omega
-  have hfac : 0 < L.primeFactors.card := by omega
-  obtain ⟨r, hr⟩ := Finset.card_pos.mp hfac
-  have hrData := Nat.mem_primeFactors.mp hr
-  have hrLarge : 4 < r := by
-    have := (hp r hr).1; omega
-  have hL : 2 < L :=
-    (by decide : 2 < 4).trans
-      (hrLarge.trans_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hsq.ne_zero) hrData.2.1))
-  have hlamDvd := ArithmeticFunction.carmichael_dvd hrData.2.1
-  rw [ArithmeticFunction.carmichael_of_prime hrData.1] at hlamDvd
-  have hlamPos : 0 < ArithmeticFunction.carmichael L :=
-    Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient L)
-      (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hsq.ne_zero))
-  have hlam : 3 ≤ ArithmeticFunction.carmichael L :=
-    (show 3 ≤ r - 1 by omega).trans (Nat.le_of_dvd hlamPos hlamDvd)
+  obtain ⟨hL4, hL, hlam⟩ := seed_factor_bounds hsq.ne_zero ht₂ hhalf (fun p h ↦ (hp p h).1)
   have hθu := hfour u hxu
   have hcount := hmargin L.primeFactors.card T q hhalf hT hq
   obtain ⟨k, hk, P, hP, hprimes⟩ :=
@@ -3518,27 +3533,7 @@ theorem exceptional_two_stage_at {B R : ℝ} {x s t D : ℕ} (hx₅₆ : 2 ^ 56 
             rw [h] at hxsq; exact (not_le_of_gt hx₀) hxsq))
         hs₂)
   obtain ⟨L, hsq, hhalf, hcard, hrec, hconcentration, hp⟩ := hseed
-  have hL4 : Nat.Coprime L 4 := by
-    by_contra hnot
-    obtain ⟨p, hpp, hpL, hp4⟩ := Nat.Prime.not_coprime_iff_dvd.mp hnot
-    have hcut := (hp p (Nat.mem_primeFactors.mpr ⟨hpp, hpL, hsq.ne_zero⟩)).1
-    have hp₄ := Nat.le_of_dvd (by decide : 0 < 4) hp4
-    omega
-  have hfac : 0 < L.primeFactors.card := by omega
-  obtain ⟨r, hr⟩ := Finset.card_pos.mp hfac
-  have hrData := Nat.mem_primeFactors.mp hr
-  have hrLarge : 4 < r := by
-    have := (hp r hr).1; omega
-  have hL : 2 < L :=
-    (by decide : 2 < 4).trans
-      (hrLarge.trans_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hsq.ne_zero) hrData.2.1))
-  have hlamDvd := ArithmeticFunction.carmichael_dvd hrData.2.1
-  rw [ArithmeticFunction.carmichael_of_prime hrData.1] at hlamDvd
-  have hlamPos : 0 < ArithmeticFunction.carmichael L :=
-    Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient L)
-      (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hsq.ne_zero))
-  have hlam : 3 ≤ ArithmeticFunction.carmichael L :=
-    (show 3 ≤ r - 1 by omega).trans (Nat.le_of_dvd hlamPos hlamDvd)
+  obtain ⟨hL4, hL, hlam⟩ := seed_factor_bounds hsq.ne_zero ht₂ hhalf (fun p h ↦ (hp p h).1)
   let Q := max q ⌊Real.exp (s : ℝ)⌋₊
   have hB' : Real.exp (B * s) ≤ Real.exp (max B 1 * s) :=
     Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_max_left _ _) (Nat.cast_nonneg s))
@@ -4038,7 +4033,9 @@ theorem eventually_mixed_divisor_growth {a b : ℝ} (hb : 0 < b) (hba : b < a) (
     (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop C,
     Filter.eventually_ge_atTop (2 : ℕ)] with z hfac hgap hC hz
   intro w t
-  have hM : t ≤ 2 * (t / 2 + 1) := by omega
+  have hM : t ≤ 2 * (t / 2 + 1) := by
+    rw [Nat.mul_add, Nat.mul_one]
+    exact (Nat.div_add_mod t 2).ge.trans (Nat.add_le_add_left (Nat.mod_lt t Nat.zero_lt_two).le _)
   have he := hfac (t / 2 + 1) hM
   rw [Nat.add_sub_add_right] at he
   have hr := (Nat.cast_le (α := ℝ).mpr hgap).trans (Nat.floor_le (Real.exp_pos _).le)
@@ -4046,7 +4043,8 @@ theorem eventually_mixed_divisor_growth {a b : ℝ} (hb : 0 < b) (hba : b < a) (
   rw [← Real.exp_add, show (c - b) * w + b * w = c * w by ring] at hmul
   have h := mul_le_mul_of_nonneg_right (hmul.trans he) htwo.le
   have hid : C * Real.exp (b * w) * Real.log 2 = (max B 0 + 2) * Real.exp (b * w) := by
-    dsimp only [C]; field_simp [htwo.ne']
+    dsimp only [C]
+    rw [mul_right_comm, div_mul_cancel₀ _ htwo.ne']
   rw [hid] at h
   have hw : 0 ≤ w :=
     div_nonneg (Nat.cast_nonneg _)

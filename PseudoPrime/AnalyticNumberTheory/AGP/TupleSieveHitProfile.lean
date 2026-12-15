@@ -329,8 +329,7 @@ public theorem maynard_hit_omitted_sum {ι : Type*} [Fintype ι] (A B : ι → �
     rw [ite_eq_right h, hcard, ite_eq_right h, Nat.cast_one, hb, ← hg]
     apply (div_eq_iff hpos.ne').mpr
     rw [← hdiff]
-    field_simp [hg₀]
-    ring
+    rw [mul_sub, one_div_mul_cancel hg₀, mul_neg, mul_comm (G.card : ℝ), sub_eq_neg_add]
 
 /-- On the reconstructed tuple, the multiplicative input weight can
 be computed over the primes of the seed product. Primes outside this

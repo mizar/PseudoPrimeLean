@@ -170,14 +170,13 @@ theorem countData_of_primorial_powTwo_theta (J D Xtheta : ℕ) (hJ : 1 ≤ J)
     AGPProgressionCountDataExists := by
   let c₀ : ℝ := 1 / (128 * (2 ^ D : ℝ))
   let x₀ : ℕ := max 2 Xtheta
-  have hpowPos : 0 < (2 ^ D : ℝ) := by positivity
+  have hpowPos : 0 < (2 ^ D : ℝ) := pow_pos zero_lt_two D
   have hc₀ : 0 < c₀ := by
     dsimp only [c₀]
     exact one_div_pos.mpr (mul_pos (by norm_num only : (0 : ℝ) < 128) hpowPos)
   have hfactor : c₀ * (2 : ℝ) ^ D ≤ 1 / 128 := by
     dsimp only [c₀]
-    field_simp [ne_of_gt hpowPos]
-    norm_num only
+    rw [← div_div, div_mul_cancel₀ _ hpowPos.ne']
   have hXtheta : Xtheta ≤ x₀ := le_max_right _ _
   have hSupply' :
     ∀ Z : ℕ,

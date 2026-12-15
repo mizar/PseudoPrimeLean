@@ -61,7 +61,7 @@ theorem countData_of_initialCount_fixedTheta (c₂ : ℝ) (xSeed : ℕ) (hc₂ :
         mul_le_mul_of_nonneg_left (min_le_right _ _)
           (le_of_lt (mul_pos (by norm_num only : (0 : ℝ) < 16) hpowPos))
       _ = beta / 2 := by
-        field_simp [ne_of_gt hpowPos]
+        rw [← div_div, mul_assoc, mul_div_cancel₀ _ hpowPos.ne']
         ring
   have hmargin : 16 * (2 ^ Dexc : ℝ) * c₁ < beta := by
     exact lt_of_le_of_lt hscaled (by nlinarith only [hbeta])

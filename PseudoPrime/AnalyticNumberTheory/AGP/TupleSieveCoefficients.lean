@@ -461,7 +461,9 @@ public theorem maynard_rough_weight_le {ι : Type*} [Fintype ι] (S D : Finset (
       tupleSieveWeight Finset.univ U L (maynardTupleCoeff S ω y) t := by
     simp only [tupleSieveWeight, Finset.mem_univ, true_implies, U, Finset.filter_filter, and_self]
   rw [hwt]
-  refine rough_tuple_weight_le U L _ hz (by positivity) ?_ ?_ hL hrough
+  refine
+    rough_tuple_weight_le U L _ hz (mul_nonneg (mul_nonneg hM (pow_nonneg zero_le_two c)) hH) ?_ ?_
+      hL hrough
   · intro d h
     obtain ⟨hn, hb, hω, hsum⟩ := hU d h
     exact

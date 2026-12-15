@@ -890,7 +890,7 @@ $L$ の約数 $e$ を使い、 $p=ek+1\equiv3\pmod4$ となる素数を数える
 <details>
 <summary>専門向け：二段階のスケールと個数の余裕</summary>
 
-一段目の入口は、[`PseudoPrime/AnalyticNumberTheory/AGP/PrimorialSeedCount.lean`](../PseudoPrime/AnalyticNumberTheory/AGP/PrimorialSeedCount.lean#L901) の
+一段目の入口は、[`PseudoPrime/AnalyticNumberTheory/AGP/PrimorialSeedCount.lean`](../PseudoPrime/AnalyticNumberTheory/AGP/PrimorialSeedCount.lean#L895) の
 `exists_seed_tail_modulus_of_count_margin` である。
 全体のスケール選択は、
 [`PseudoPrime/AnalyticNumberTheory/AGP/P2SeedScale.lean`](../PseudoPrime/AnalyticNumberTheory/AGP/P2SeedScale.lean#L1056) の
@@ -930,7 +930,7 @@ $$2^{\lvert W\rvert}\left\lfloor\lambda(L)\log L\right\rfloor+q < \frac{c_0}{2\l
 `p2_full_divisor_hlower_of_boxed` である。
 補助データの接続は [`PseudoPrime/AnalyticNumberTheory/AGP/PrimorialP2SeedBridge.lean`](../PseudoPrime/AnalyticNumberTheory/AGP/PrimorialP2SeedBridge.lean) にある。
 
-例外となる法を避けるときは、[`PseudoPrime/AnalyticNumberTheory/AGP/ExceptionalModuli.lean`](../PseudoPrime/AnalyticNumberTheory/AGP/ExceptionalModuli.lean#L393) の
+例外となる法を避けるときは、[`PseudoPrime/AnalyticNumberTheory/AGP/ExceptionalModuli.lean`](../PseudoPrime/AnalyticNumberTheory/AGP/ExceptionalModuli.lean#L390) の
 `exceptionalFreePartForModulus` を使う。
 高々 $D$ 個の素因数を除くことによる約数個数の損失を、高々 $2^D$ 倍として管理する。
 
@@ -943,7 +943,7 @@ $$2^{\lvert W\rvert}\left\lfloor\lambda(L)\log L\right\rfloor+q < \frac{c_0}{2\l
 $$\left(\frac12-10^{-6}\right)-\frac{640}{3}\cdot\frac1{1024}=\frac7{24}-10^{-6} > \frac14$$
 
 と評価する。
-係数計算は、[`PseudoPrime/AnalyticNumberTheory/AGP/ProgressionTheta.lean`](../PseudoPrime/AnalyticNumberTheory/AGP/ProgressionTheta.lean#L1465) の
+係数計算は、[`PseudoPrime/AnalyticNumberTheory/AGP/ProgressionTheta.lean`](../PseudoPrime/AnalyticNumberTheory/AGP/ProgressionTheta.lean#L1393) の
 `fifth_power_average_coefficient_640_1024_value` と
 `fifthPowerAverage_640_1024_gt_quarter` にある。
 
@@ -951,7 +951,7 @@ $$\left(\frac12-10^{-6}\right)-\frac{640}{3}\cdot\frac1{1024}=\frac7{24}-10^{-6}
 $16\cdot2^D c_0=1/8 < 1/4$ となり、例外による損失などを吸収する余裕が残る。
 この余裕を使って有限平均を取り、 $\gcd(k,L)=1$ を満たす一つの $k$ で必要な素数個数を得る。
 最後にデータを組み立てる定義は、
-[`PseudoPrime/AnalyticNumberTheory/AGP/ProgressionTheta.lean`](../PseudoPrime/AnalyticNumberTheory/AGP/ProgressionTheta.lean#L3624) の
+[`PseudoPrime/AnalyticNumberTheory/AGP/ProgressionTheta.lean`](../PseudoPrime/AnalyticNumberTheory/AGP/ProgressionTheta.lean#L3547) の
 `countData_fifthPower_brunTitchmarsh` である。
 
 この二段構成では、狭い範囲への約数の集中を別途仮定するのではなく、

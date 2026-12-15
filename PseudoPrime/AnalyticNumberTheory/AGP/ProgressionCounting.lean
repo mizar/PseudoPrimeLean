@@ -112,7 +112,7 @@ theorem progressionCount_le_small_primes_add_coprime (Y Q a P z : ℕ)
     intro n hn
     have hnB := (Finset.mem_filter.mp hn)
     have hnA := (Finset.mem_filter.mp hnB.1)
-    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hnA.2.1⟩
+    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hnB.2), hnA.2.1⟩
   have hlarge : A \ B ⊆ C := by
     intro n hn
     have hnDiff := Finset.mem_sdiff.mp hn
@@ -1291,7 +1291,7 @@ theorem card_divisors_eq_two_pow_primeFactors_card {L : ℕ} (hL : L ≠ 0)
       have hpPrime := (Nat.mem_primeFactors.mp hp).1
       have hpDiv := (Nat.mem_primeFactors.mp hp).2.1
       rw [Nat.factorization_eq_one_of_squarefree hSquarefree hpPrime hpDiv]
-    _ = 2 ^ L.primeFactors.card := by simp
+    _ = 2 ^ L.primeFactors.card := Finset.prod_const _
 
 /--
 Inputs: a nonzero squarefree natural number `L` and a divisor cutoff `y` at

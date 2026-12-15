@@ -250,7 +250,8 @@ theorem primeCountInProgression_le_thirty_two {Y Q a : ℕ} (hQ : 0 < Q)
       1 / G ≤ 1 / ((Nat.totient Q : ℝ) / (Q : ℝ) * (Real.log M / 16)) :=
         one_div_le_one_div_of_le hbasePos hnorm'
       _ = 16 * (Q : ℝ) / ((Nat.totient Q : ℝ) * Real.log M) := by
-        field_simp [ne_of_gt hQpos, ne_of_gt hphiPos, ne_of_gt hlogMpos]
+        simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
+        ring
   have hmass := coarseProgressionSieveMassBound (Y := Y) (Q := Q) (a := a) (P := P) hP hQ
   have hmassBound : (progressionBoundingSieve Y Q a P hP).totalMass ≤ M + 2 := by
     simpa only [M] using hmass
@@ -266,7 +267,7 @@ theorem primeCountInProgression_le_thirty_two {Y Q a : ℕ} (hQ : 0 < Q)
         (le_of_lt (mul_pos hphiPos hlogMpos))
     have hscaleEq : M * (Q : ℝ) = (Y : ℝ) := by
       dsimp only [M]
-      field_simp [ne_of_gt hQpos]
+      exact div_mul_cancel₀ _ hQpos.ne'
     have hnumerator : (M + 2) * (16 * (Q : ℝ)) ≤ 24 * (Y : ℝ) := by
       calc
         (M + 2) * (16 * (Q : ℝ)) ≤ ((3 / 2 : ℝ) * M) * (16 * (Q : ℝ)) :=
@@ -304,8 +305,7 @@ theorem primeCountInProgression_le_thirty_two {Y Q a : ℕ} (hQ : 0 < Q)
       _ ≤ 8 * (((Y : ℝ) / (Nat.totient Q : ℝ)) / Real.log M) :=
         mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hYphi hlogMpos.le)
           (by norm_num only : (0 : ℝ) ≤ 8)
-      _ = 8 * (Y : ℝ) / ((Nat.totient Q : ℝ) * Real.log M) := by
-        field_simp [ne_of_gt hphiPos, ne_of_gt hlogMpos]
+      _ = 8 * (Y : ℝ) / ((Nat.totient Q : ℝ) * Real.log M) := by rw [div_div, mul_div_assoc]
   have hbase :=
     progressionPrimes_le_optimal_explicit (Y := Y) (Q := Q) (a := a) (z := z) (P := P) hP hQ hPQ hz
       G rfl hPsmall

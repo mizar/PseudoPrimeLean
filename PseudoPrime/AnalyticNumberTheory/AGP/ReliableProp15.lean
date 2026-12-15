@@ -284,7 +284,7 @@ theorem fullDivisorScale_arithmetic_bounds (q L J : ℕ) (hq : 0 < q) (hL : 0 < 
   have hpow : 4 * q * L ≤ (4 * q * L) ^ J := Nat.le_self_pow (Nat.ne_of_gt hJ) (4 * q * L)
   have hXpos : 0 < (4 * q * L) ^ J := Nat.pow_pos hbasePos
   refine ⟨hqBase.trans hpow, ?_, ?_⟩
-  · exact le_trans hLBase (le_trans hpow (Nat.le_self_pow (by omega) ((4 * q * L) ^ J)))
+  · exact le_trans hLBase (le_trans hpow (Nat.le_self_pow (by decide : 2 ≠ 0) _))
   · intro d hd
     have hdL : d ≤ L := Nat.le_of_dvd (Nat.pos_of_ne_zero (Nat.ne_of_gt hL)) hd
     have h4d : 4 * d ≤ 4 * q * L := by
@@ -310,7 +310,7 @@ theorem fullDivisorScale_restrictedDivisor_card (q L J : ℕ) (hq : 0 < q) (hL :
     (restrictedDivisors L (reliableProp15DivisorCutoff (((4 * q * L) ^ J) ^ 5))).card =
       2 ^ L.primeFactors.card := by
   have hscale := fullDivisorScale_arithmetic_bounds q L J hq hL hJ
-  have hX : 0 < (4 * q * L) ^ J := Nat.pow_pos (Nat.mul_pos (Nat.mul_pos (by norm_num) hq) hL)
+  have hX : 0 < (4 * q * L) ^ J := Nat.pow_pos (Nat.mul_pos (Nat.mul_pos (by decide) hq) hL)
   exact restrictedDivisors_card_eq_full_at_fifth_power hX (Nat.ne_of_gt hL) hSquarefree hscale.2.1
 
 /--

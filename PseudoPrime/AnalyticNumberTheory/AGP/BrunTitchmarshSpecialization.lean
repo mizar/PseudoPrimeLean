@@ -141,7 +141,7 @@ theorem agp_brun_titchmarsh_coefficient_comparison {Y r A LX Lr phiQ : ℝ} (hY 
   have hrpos : 0 < r := lt_of_lt_of_le (by norm_num only : (0 : ℝ) < 3) hr
   have hphiPos : 0 < phiQ := lt_of_lt_of_le (mul_pos (sub_pos.mpr (by linarith only [hr])) hA) hphi
   have hdenPos : 0 < phiQ * Lr := mul_pos hphiPos hLr
-  have htargetPos : 0 < A * (5 * LX) := by positivity
+  have htargetPos : 0 < A * (5 * LX) := mul_pos hA (mul_pos (by norm_num only) hLX)
   have hmain : r ≤ 2 * (r - 1) := by linarith only [hr]
   have hdenom : (r - 1) * A * ((3 / 2 : ℝ) * LX) ≤ phiQ * Lr := by
     calc
@@ -164,7 +164,13 @@ theorem agp_brun_titchmarsh_coefficient_comparison {Y r A LX Lr phiQ : ℝ} (hY 
           mul_le_mul_of_nonneg_left hdenom (by norm_num only : (0 : ℝ) ≤ 40 / 3)
     nlinarith only [hscale', hden']
   rw [div_le_iff₀ hdenPos]
-  field_simp [ne_of_gt hrpos, ne_of_gt hA, ne_of_gt hLX]
+  rw [show
+      (40 / 3 : ℝ) * r⁻¹ * (Y / A / (5 * LX)) * (phiQ * Lr) =
+        (40 / 3 : ℝ) * Y * (phiQ * Lr) / (r * (A * (5 * LX)))
+      by
+      simp only [div_eq_mul_inv, mul_inv_rev]
+      ring,
+    le_div_iff₀ (mul_pos hrpos htargetPos)]
   have hcoefY := mul_le_mul_of_nonneg_left hcoef hY
   nlinarith only [hcoefY]
 
@@ -205,9 +211,22 @@ theorem agp_coarse_progression_coefficient_comparison {C Y r A LX Lr phiQ : ℝ}
       mul_le_mul_of_nonneg_left hdenom (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4) hC)
     nlinarith only [hscale, hden']
   rw [div_le_iff₀ hdenPos]
-  field_simp [ne_of_gt hrpos, ne_of_gt hA, ne_of_gt hLX]
+  rw [show
+      (20 * C / 3 : ℝ) * r⁻¹ * (Y / A / (5 * LX)) * (phiQ * Lr) =
+        (20 * C / 3 : ℝ) * Y * (phiQ * Lr) / (r * (A * (5 * LX)))
+      by
+      simp only [div_eq_mul_inv, mul_inv_rev]
+      ring,
+    le_div_iff₀ (mul_pos hrpos htargetPos)]
   have hcoefY := mul_le_mul_of_nonneg_left hcoef hY
   nlinarith only [hcoefY]
+
+/-- For positive d, casting the progression width and cancelling d leaves
+X³/(4r). This ratio controls the logarithm in each specialization. -/
+private theorem sieveWidthCancel {d : ℕ} (hd : 0 < d) (X r : ℕ) :
+    ((d * X ^ 3 : ℕ) : ℝ) / ((d * r * 4 : ℕ) : ℝ) = (X : ℝ) ^ 3 / (4 * (r : ℝ)) := by
+  simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+  rw [mul_assoc, mul_comm (r : ℝ), mul_div_mul_left _ _ (Nat.cast_pos.mpr hd).ne']
 
 /--
 Inputs: the standard Brun–Titchmarsh estimate, a fifth-power scale `X ≥ 16`,
@@ -260,10 +279,7 @@ theorem agp_brun_titchmarsh_bound_of_input (hBT : AGPBrunTitchmarshInput) {d X r
   have hrXreal : (r : ℝ) ≤ (X : ℝ) := by exact_mod_cast hrX
   have hlogratio := agp_log_ratio_lower_bound hXreal hrreal hrXreal
   have hratio : ((d * X ^ 3 : ℕ) : ℝ) / ((d * r * 4 : ℕ) : ℝ) = (X : ℝ) ^ 3 / (4 * (r : ℝ)) := by
-    norm_cast
-    field_simp [ne_of_gt (Nat.cast_pos.mpr hd)]
-    simp only [Nat.cast_mul, Nat.cast_pow]
-    ring
+    exact sieveWidthCancel hd X r
   have hLratio :
     (3 / 2 : ℝ) * Real.log (X : ℝ) ≤ Real.log (((d * X ^ 3 : ℕ) : ℝ) / ((d * r * 4 : ℕ) : ℝ)) := by
     rw [hratio]
@@ -323,10 +339,7 @@ theorem agp_coarse_sieve_bound {d X r a : ℕ} (hX : 32 ≤ X) (hd : 0 < d) (hr 
   have hrpos : 0 < (r : ℝ) := lt_of_lt_of_le (by norm_num only) hrreal
   have hXsq : (1024 : ℝ) ≤ (X : ℝ) ^ 2 := by nlinarith only [hXreal]
   have hratio : ((d * X ^ 3 : ℕ) : ℝ) / ((d * r * 4 : ℕ) : ℝ) = (X : ℝ) ^ 3 / (4 * (r : ℝ)) := by
-    norm_cast
-    field_simp [ne_of_gt (Nat.cast_pos.mpr hd)]
-    simp only [Nat.cast_mul, Nat.cast_pow]
-    ring
+    exact sieveWidthCancel hd X r
   have hratioLower : (256 : ℝ) ≤ ((d * X ^ 3 : ℕ) : ℝ) / ((d * r * 4 : ℕ) : ℝ) := by
     rw [hratio]
     have hxstep : (X : ℝ) ^ 2 / 4 ≤ (X : ℝ) ^ 3 / (4 * (r : ℝ)) := by
@@ -408,8 +421,7 @@ theorem agp_sieve_bound_sixty {L d X r a : ℕ} (hX : 2 ^ 56 ≤ X) (hL : 0 < L)
   rw [Real.log_pow] at hxlog
   have hlog2 := Real.log_two_gt_d9
   have hratio : ((d * X ^ 3 : ℕ) : ℝ) / ((d * r * 4 : ℕ) : ℝ) = (X : ℝ) ^ 3 / (4 * (r : ℝ)) := by
-    simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
-    field_simp [ne_of_gt (Nat.cast_pos.mpr hd)]
+    exact sieveWidthCancel hd X r
   let T := Real.log (((d * X ^ 3 : ℕ) : ℝ) / ((d * r * 4 : ℕ) : ℝ))
   have hlogratio : 3 / 2 * Real.log (X : ℝ) ≤ T := by
     dsimp only [T]
@@ -455,15 +467,11 @@ theorem agp_sieve_bound_shifted {L d X r a : ℕ} (hX : 2 ^ 56 ≤ X) (hL : 0 < 
   have hX₀ := zero_lt_one.trans hX₁
   have hr₁ : (1 : ℝ) < r := by exact_mod_cast hr.one_lt
   have hrXr : (r : ℝ) ≤ X := by exact_mod_cast hrX
-  have hd₀ : (0 : ℝ) < d := Nat.cast_pos.mpr hd
-  have hM : M = (X : ℝ) ^ 3 / (4 * (r : ℝ)) := by
-    dsimp only [M]
-    push_cast only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
-    field_simp [hd₀.ne', (zero_lt_one.trans hr₁).ne']
+  have hM : M = (X : ℝ) ^ 3 / (4 * (r : ℝ)) := by exact sieveWidthCancel hd X r
   have hcut : (X : ℝ) ^ 2 / 4 ≤ M := by
     rw [hM]
     calc
-      _ = (X : ℝ) ^ 3 / (4 * (X : ℝ)) := by field_simp [hX₀.ne']
+      _ = (X : ℝ) ^ 3 / (4 * (X : ℝ)) := by rw [pow_succ (X : ℝ) 2, mul_div_mul_right _ _ hX₀.ne']
       _ ≤ _ :=
         div_le_div_of_nonneg_left (pow_nonneg hX₀.le _)
           (mul_pos (by norm_num only) (zero_lt_one.trans hr₁))
@@ -506,7 +514,7 @@ theorem agp_sieve_bound_shifted {L d X r a : ℕ} (hX : 2 ^ 56 ≤ X) (hL : 0 < 
               (Nat.cast_nonneg _))).trans_eq
         ?_)
   rw [Nat.cast_pow, Real.log_pow, Nat.cast_ofNat]
-  field_simp [(sub_pos.mpr hr₁).ne', hφpos.ne', hlogX.ne']
+  simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
   ring
 
 /-- Summing over the prime factors of the seed gives the shifted reciprocal
@@ -537,7 +545,7 @@ theorem shifted_prime_reciprocals_le (P : Finset ℕ) {δ : ℝ} (hδ : δ < 1) 
       have hv :=
         (Finset.single_le_sum (fun r _ => inv_nonneg.mpr (Nat.cast_nonneg r)) hp).trans hsum
       have he : ((p : ℝ) - 1)⁻¹ = (p : ℝ)⁻¹ / (1 - (p : ℝ)⁻¹) := by
-        field_simp [hp₀.ne', (sub_pos.mpr hp₁).ne', (sub_pos.mpr (inv_lt_one_of_one_lt₀ hp₁)).ne']
+        rw [← inv_div, div_inv_eq_mul, sub_mul, one_mul, inv_mul_cancel₀ hp₀.ne']
       rw [he]
       exact div_le_div_of_nonneg_left (inv_nonneg.mpr hp₀.le) hden (sub_le_sub_left hv 1)
     _ = (∑ p ∈ P, (p : ℝ)⁻¹) / (1 - δ) := (Finset.sum_div _ _ _).symm

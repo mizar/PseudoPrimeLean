@@ -44,7 +44,7 @@ private theorem three_eighths_error {L r : ℝ} (hL : 220 / 3 ≤ L) (hr : 0 ≤
       _ = _ := by
         rw [← hex]; ring
   refine h1.trans (hbound.trans_eq ?_)
-  field_simp (discharger := exact hpos.ne')
+  rw [sq, ← div_div, ← mul_div_assoc, div_mul_cancel₀ _ hpos.ne']
 
 /-- The three-eighths Selberg cutoff gives coefficient `11/4` once the
 logarithmic scale is at least `220/3` and the totient ratio is at most three. -/
@@ -99,11 +99,8 @@ theorem primeCountInProgression_le_eleven_four_log {Y Q a : ℕ} (hQ : 0 < Q)
   have hT : 0 ≤ T := div_nonneg (mul_nonneg (zero_le_one.trans hr) hMp.le) hLp.le
   have hscaleEq : (11 / 4) * (Y : ℝ) / ((Nat.totient Q : ℝ) * L) = (11 / 4) * T := by
     dsimp only [T, r, M]
-    field_simp (discharger :=
-      first
-      | exact hLp.ne'
-      | exact hQp.ne'
-      | exact hφp.ne')
+    rw [div_mul_div_comm (Q : ℝ), mul_comm (Q : ℝ), mul_div_mul_right _ _ hQp.ne', div_div,
+      mul_div_assoc]
   change _ ≤ (11 / 4) * (Y : ℝ) / ((Nat.totient Q : ℝ) * L)
   rw [hscaleEq]
   have hbase := progressionPrimes_le_full_selberg (Y := Y) (a := a) hQ hz₁

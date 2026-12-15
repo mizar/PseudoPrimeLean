@@ -197,13 +197,14 @@ theorem primorial_seed_bound_of_exceptional_loss (L : ℕ) (E : Finset ℕ) (D�
     0 <
       ((restrictedDivisors (exceptionalFreePartForModulus L E 1) L).filter
           (fun d ↦ 1 < d)).card := by
-    omega
+    exact Nat.le_of_succ_le_succ (hpow.trans hCard)
   have hcountNat :
     2 ^ n ≤
       2 *
         ((restrictedDivisors (exceptionalFreePartForModulus L E 1) L).filter
             (fun d ↦ 1 < d)).card := by
-    omega
+    rw [two_mul]
+    exact hCard.trans (Nat.add_le_add_left hDpos _)
   have hcountReal :
     (2 ^ n : ℝ) ≤
       2 *
@@ -490,9 +491,9 @@ theorem primorial_seed_average_lower_of_divisor_count (X T : ℕ) (D : Finset �
           (Finset.Icc 1 (X ^ 3)).card :=
         Finset.card_filter_le _ _
       _ = X ^ 3 + 1 - 1 := Nat.card_Icc 1 (X ^ 3)
-      _ = X ^ 3 := by omega
+      _ = X ^ 3 := Nat.add_sub_cancel _ 1
   have hTbound : (T : ℝ) ≤ (D.card : ℝ) / (64 * Real.log ((X ^ 5 : ℕ) : ℝ)) := by exact hThreshold
-  have hXpos : 0 < (X : ℝ) := by exact_mod_cast (by omega : 0 < X)
+  have hXpos : 0 < (X : ℝ) := Nat.cast_pos.mpr ((by decide : 0 < 2).trans_le hX)
   have hXDpos : 0 < (X : ℝ) ^ 3 * (D.card : ℝ) :=
     mul_pos (pow_pos hXpos 3) (by exact_mod_cast hDpos)
   have hratio : (1 / 64 : ℝ) < 1 / 4 := by norm_num only
@@ -580,7 +581,7 @@ theorem exists_primorial_primes_of_modulus_supply (N J D₀ X₀ X T n : ℕ) (c
   have hXfive : 2 ≤ X ^ 5 := by exact le_trans (by norm_num only) (Nat.pow_le_pow_left hXtwo 5)
   have hlogX : 0 < Real.log ((X ^ 5 : ℕ) : ℝ) := by
     apply Real.log_pos
-    exact_mod_cast (by omega : 1 < X ^ 5)
+    exact Nat.one_lt_cast.mpr hXfive
   have hAverage :
     ∀ E' : Finset ℕ,
       E'.card ≤ D₀ →
@@ -596,7 +597,7 @@ theorem exists_primorial_primes_of_modulus_supply (N J D₀ X₀ X T n : ℕ) (c
       0 <
         ((restrictedDivisors (exceptionalFreePartForModulus N E' 1) N).filter
             (fun d ↦ 1 < d)).card := by
-      omega
+      exact Nat.le_of_succ_le_succ (hpow.trans hCard)
     have hThreshold :=
       primorial_seed_bound_of_exceptional_loss N E' D₀ n T c₀ (Real.log ((X ^ 5 : ℕ) : ℝ)) hN
         hSquarefree hE' hn hsource hfactor hlogX hTbound

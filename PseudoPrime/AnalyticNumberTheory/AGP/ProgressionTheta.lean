@@ -289,146 +289,6 @@ theorem thetaInProgressionReal_le_psiInProgression (y : ℝ) (q a : ℕ) (hy : 1
   exact le_add_of_nonneg_right (higherPrimePowerMassInProgression_bounds y q a hy).1
 
 /--
-Inputs: a natural cutoff `y ≥ 2`, a positive modulus `q`, a residue `a`, and
-a theta lower bound of half the expected main term.
-
-Claim: if `72 * φ(q) * sqrt y ≤ y`, then the progression prime count is at
-least `y / (4 * φ(q) * log y)`.
-
-Proof: use the `18 * sqrt y` psi-theta defect bound and divide by the positive
-logarithm after absorbing that defect into one quarter of the main term.
-
-Role: this is the finite conversion needed after the weighted estimate in
-paper95 Theorem 2.1 is specialized to an admissible progression.
--/
-theorem progressionCount_ge_main_term_of_theta_lower (y q a : ℕ) (hy : 2 ≤ y) (hq : 0 < q)
-    (herror : 72 * (Nat.totient q : ℝ) * Real.sqrt (y : ℝ) ≤ (y : ℝ))
-    (htheta : (y : ℝ) / (2 * (Nat.totient q : ℝ)) ≤ thetaInProgressionReal (y : ℝ) q a) :
-    ((y : ℝ) / (4 * (Nat.totient q : ℝ))) / Real.log (y : ℝ) ≤
-      (primeCountInProgression y q a : ℝ) := by
-  have hphi : 0 < (Nat.totient q : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hq
-  have hlog : 0 < Real.log (y : ℝ) :=
-    Real.log_pos (by exact_mod_cast (lt_of_lt_of_le (by norm_num only : 1 < 2) hy))
-  have hden : 0 < (4 : ℝ) * (Nat.totient q : ℝ) := mul_pos (by norm_num only) hphi
-  have hsmall : 18 * Real.sqrt (y : ℝ) ≤ (y : ℝ) / (4 * (Nat.totient q : ℝ)) := by
-    apply (le_div_iff₀ hden).2
-    nlinarith only [herror]
-  have hhalf : (y : ℝ) / (2 * (Nat.totient q : ℝ)) = 2 * ((y : ℝ) / (4 * (Nat.totient q : ℝ))) := by
-    field_simp [ne_of_gt hphi]
-    ring
-  have hmain :
-    (y : ℝ) / (4 * (Nat.totient q : ℝ)) ≤
-      (y : ℝ) / (2 * (Nat.totient q : ℝ)) - 18 * Real.sqrt (y : ℝ) := by
-    rw [hhalf]
-    linarith only [hsmall]
-  have hyReal : 1 ≤ (y : ℝ) := by exact_mod_cast (le_trans (by norm_num only : 1 ≤ 2) hy)
-  have hpsi : (y : ℝ) / (2 * (Nat.totient q : ℝ)) ≤ psiInProgression (y : ℝ) q a :=
-    le_trans htheta (thetaInProgressionReal_le_psiInProgression (y : ℝ) q a hyReal)
-  calc
-    ((y : ℝ) / (4 * (Nat.totient q : ℝ))) / Real.log (y : ℝ) ≤
-        ((y : ℝ) / (2 * (Nat.totient q : ℝ)) - 18 * Real.sqrt (y : ℝ)) / Real.log (y : ℝ) :=
-      div_le_div_of_nonneg_right hmain (le_of_lt hlog)
-    _ ≤ (primeCountInProgression y q a : ℝ) :=
-      primeCountInProgression_ge_div_log_of_psi_lower y q a hy _ hpsi
-
-/-
-Inputs: a natural cutoff `y ≥ 2`, a positive modulus `q`, a residue `a`, and
-a theta lower bound of half the expected main term. The stronger error bound
-`108 * φ(q) * sqrt y ≤ y` is also assumed.
-
-Claim: the progression prime count is at least `y / (3 * φ(q) * log y)`.
-
-Proof: the stronger bound absorbs the `18 * sqrt y` psi-theta defect into
-one sixth of the main term, leaving one third before division by the logarithm.
-
-Role: this sharper finite conversion improves the coefficient in the AGP
-finite average.
--/
-theorem primeCount_ge_third_main_of_theta_lower (y q a : ℕ) (hy : 2 ≤ y) (hq : 0 < q)
-    (herror : 108 * (Nat.totient q : ℝ) * Real.sqrt (y : ℝ) ≤ (y : ℝ))
-    (htheta : (y : ℝ) / (2 * (Nat.totient q : ℝ)) ≤ thetaInProgressionReal (y : ℝ) q a) :
-    ((y : ℝ) / (3 * (Nat.totient q : ℝ))) / Real.log (y : ℝ) ≤
-      (primeCountInProgression y q a : ℝ) := by
-  have hphi : 0 < (Nat.totient q : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hq
-  have hlog : 0 < Real.log (y : ℝ) :=
-    Real.log_pos (by exact_mod_cast (lt_of_lt_of_le (by norm_num only : 1 < 2) hy))
-  have hden : 0 < (6 : ℝ) * (Nat.totient q : ℝ) := mul_pos (by norm_num only) hphi
-  have hsmall : 18 * Real.sqrt (y : ℝ) ≤ (y : ℝ) / (6 * (Nat.totient q : ℝ)) := by
-    apply (le_div_iff₀ hden).2
-    nlinarith only [herror]
-  have hhalf : (y : ℝ) / (2 * (Nat.totient q : ℝ)) = 3 * ((y : ℝ) / (6 * (Nat.totient q : ℝ))) := by
-    field_simp [ne_of_gt hphi]
-    ring
-  have hthird :
-    (y : ℝ) / (3 * (Nat.totient q : ℝ)) = 2 * ((y : ℝ) / (6 * (Nat.totient q : ℝ))) := by
-    field_simp [ne_of_gt hphi]
-    ring
-  have hmain :
-    (y : ℝ) / (3 * (Nat.totient q : ℝ)) ≤
-      (y : ℝ) / (2 * (Nat.totient q : ℝ)) - 18 * Real.sqrt (y : ℝ) := by
-    rw [hhalf, hthird]
-    linarith only [hsmall]
-  have hyReal : 1 ≤ (y : ℝ) := by exact_mod_cast (le_trans (by norm_num only : 1 ≤ 2) hy)
-  have hpsi : (y : ℝ) / (2 * (Nat.totient q : ℝ)) ≤ psiInProgression (y : ℝ) q a :=
-    le_trans htheta (thetaInProgressionReal_le_psiInProgression (y : ℝ) q a hyReal)
-  calc
-    ((y : ℝ) / (3 * (Nat.totient q : ℝ))) / Real.log (y : ℝ) ≤
-        ((y : ℝ) / (2 * (Nat.totient q : ℝ)) - 18 * Real.sqrt (y : ℝ)) / Real.log (y : ℝ) :=
-      div_le_div_of_nonneg_right hmain (le_of_lt hlog)
-    _ ≤ (primeCountInProgression y q a : ℝ) :=
-      primeCountInProgression_ge_div_log_of_psi_lower y q a hy _ hpsi
-
-/-
-Inputs: `y ≥ 2`, a positive modulus `q`, a residue `a`, a half-main-term
-theta lower bound, and the stronger error condition
-`324 * φ(q) * sqrt y ≤ y`.
-
-Claim: the progression prime count is at least four ninths of the main term,
-divided by `log y`.
-
-Proof: absorb the `18 * sqrt y` psi-theta defect into one eighteenth of the
-main term, then use the existing weighted-count conversion.
-
-Role: this sharpens the fixed-scale input to the AGP finite average.
--/
-theorem primeCount_ge_4_9_main_of_theta_lower (y q a : ℕ) (hy : 2 ≤ y) (hq : 0 < q)
-    (herror : 324 * (Nat.totient q : ℝ) * Real.sqrt (y : ℝ) ≤ (y : ℝ))
-    (htheta : (y : ℝ) / (2 * (Nat.totient q : ℝ)) ≤ thetaInProgressionReal (y : ℝ) q a) :
-    (4 / 9 : ℝ) * ((y : ℝ) / (Nat.totient q : ℝ)) / Real.log (y : ℝ) ≤
-      (primeCountInProgression y q a : ℝ) := by
-  have hphi : 0 < (Nat.totient q : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hq
-  have hlog : 0 < Real.log (y : ℝ) :=
-    Real.log_pos (by exact_mod_cast (lt_of_lt_of_le (by norm_num only : 1 < 2) hy))
-  have hden : 0 < (18 : ℝ) * (Nat.totient q : ℝ) := mul_pos (by norm_num only) hphi
-  have hsmall : 18 * Real.sqrt (y : ℝ) ≤ (y : ℝ) / (18 * (Nat.totient q : ℝ)) := by
-    apply (le_div_iff₀ hden).2
-    nlinarith only [herror]
-  have hunit : (y : ℝ) / (18 * (Nat.totient q : ℝ)) = ((y : ℝ) / (Nat.totient q : ℝ)) / 18 := by
-    field_simp [ne_of_gt hphi]
-  have hhalf :
-    (y : ℝ) / (2 * (Nat.totient q : ℝ)) = 9 * ((y : ℝ) / (18 * (Nat.totient q : ℝ))) := by
-    field_simp [ne_of_gt hphi]
-    ring
-  have hfourNinth :
-    (4 / 9 : ℝ) * ((y : ℝ) / (Nat.totient q : ℝ)) = 8 * ((y : ℝ) / (18 * (Nat.totient q : ℝ))) := by
-    field_simp [ne_of_gt hphi]
-    ring
-  have hmain :
-    (4 / 9 : ℝ) * ((y : ℝ) / (Nat.totient q : ℝ)) ≤
-      (y : ℝ) / (2 * (Nat.totient q : ℝ)) - 18 * Real.sqrt (y : ℝ) := by
-    rw [hhalf, hfourNinth]
-    linarith only [hsmall]
-  have hyReal : 1 ≤ (y : ℝ) := by exact_mod_cast (le_trans (by norm_num only : 1 ≤ 2) hy)
-  have hpsi : (y : ℝ) / (2 * (Nat.totient q : ℝ)) ≤ psiInProgression (y : ℝ) q a :=
-    le_trans htheta (thetaInProgressionReal_le_psiInProgression (y : ℝ) q a hyReal)
-  calc
-    (4 / 9 : ℝ) * ((y : ℝ) / (Nat.totient q : ℝ)) / Real.log (y : ℝ) ≤
-        ((y : ℝ) / (2 * (Nat.totient q : ℝ)) - 18 * Real.sqrt (y : ℝ)) / Real.log (y : ℝ) :=
-      div_le_div_of_nonneg_right hmain (le_of_lt hlog)
-    _ ≤ (primeCountInProgression y q a : ℝ) :=
-      primeCountInProgression_ge_div_log_of_psi_lower y q a hy _ hpsi
-
-/-
 Inputs: `y ≥ 2`, a positive modulus `q`, a residue `a`, a real error fraction
 `epsilon`, a half-main-term theta lower bound, and an error bound of
 `epsilon * y / φ(q)` for the higher prime powers.
@@ -452,7 +312,8 @@ theorem progressionCount_ge_half_sub_eps (y q a : ℕ) (hy : 2 ≤ y) (hq : 0 < 
     Real.log_pos (by exact_mod_cast (lt_of_lt_of_le (by norm_num only : 1 < 2) hy))
   have hhalf :
     (y : ℝ) / (2 * (Nat.totient q : ℝ)) = (1 / 2 : ℝ) * ((y : ℝ) / (Nat.totient q : ℝ)) := by
-    field_simp [ne_of_gt hphi]
+    rw [← div_div, div_eq_iff hphi.ne', mul_assoc, div_mul_cancel₀ _ hphi.ne']
+    ring
   have hmain :
     ((1 / 2 : ℝ) - epsilon) * ((y : ℝ) / (Nat.totient q : ℝ)) ≤
       (y : ℝ) / (2 * (Nat.totient q : ℝ)) - 18 * Real.sqrt (y : ℝ) := by
@@ -467,6 +328,83 @@ theorem progressionCount_ge_half_sub_eps (y q a : ℕ) (hy : 2 ≤ y) (hq : 0 < 
       div_le_div_of_nonneg_right hmain (le_of_lt hlog)
     _ ≤ (primeCountInProgression y q a : ℝ) :=
       primeCountInProgression_ge_div_log_of_psi_lower y q a hy _ hpsi
+
+/--
+Inputs: a natural cutoff `y ≥ 2`, a positive modulus `q`, a residue `a`, and
+a theta lower bound of half the expected main term.
+
+Claim: if `72 * φ(q) * sqrt y ≤ y`, then the progression prime count is at
+least `y / (4 * φ(q) * log y)`.
+
+Proof: use the `18 * sqrt y` psi-theta defect bound and divide by the positive
+logarithm after absorbing that defect into one quarter of the main term.
+
+Role: this is the finite conversion needed after the weighted estimate in
+paper95 Theorem 2.1 is specialized to an admissible progression.
+-/
+theorem progressionCount_ge_main_term_of_theta_lower (y q a : ℕ) (hy : 2 ≤ y) (hq : 0 < q)
+    (herror : 72 * (Nat.totient q : ℝ) * Real.sqrt (y : ℝ) ≤ (y : ℝ))
+    (htheta : (y : ℝ) / (2 * (Nat.totient q : ℝ)) ≤ thetaInProgressionReal (y : ℝ) q a) :
+    ((y : ℝ) / (4 * (Nat.totient q : ℝ))) / Real.log (y : ℝ) ≤
+      (primeCountInProgression y q a : ℝ) := by
+  have hphi := Nat.cast_pos (α := ℝ) |>.mpr (Nat.totient_pos.mpr hq)
+  have hsmall : 18 * Real.sqrt (y : ℝ) ≤ 1 / 4 * ((y : ℝ) / q.totient) := by
+    rw [← mul_div_assoc, le_div_iff₀ hphi]
+    linarith only [herror]
+  refine le_trans (le_of_eq ?_) (progressionCount_ge_half_sub_eps y q a hy hq _ hsmall htheta)
+  rw [← div_div]
+  ring
+
+/--
+Inputs: a natural cutoff `y ≥ 2`, a positive modulus `q`, a residue `a`, and
+a theta lower bound of half the expected main term. The stronger error bound
+`108 * φ(q) * sqrt y ≤ y` is also assumed.
+
+Claim: the progression prime count is at least `y / (3 * φ(q) * log y)`.
+
+Proof: the stronger bound absorbs the `18 * sqrt y` psi-theta defect into
+one sixth of the main term, leaving one third before division by the logarithm.
+
+Role: this sharper finite conversion improves the coefficient in the AGP
+finite average.
+-/
+theorem primeCount_ge_third_main_of_theta_lower (y q a : ℕ) (hy : 2 ≤ y) (hq : 0 < q)
+    (herror : 108 * (Nat.totient q : ℝ) * Real.sqrt (y : ℝ) ≤ (y : ℝ))
+    (htheta : (y : ℝ) / (2 * (Nat.totient q : ℝ)) ≤ thetaInProgressionReal (y : ℝ) q a) :
+    ((y : ℝ) / (3 * (Nat.totient q : ℝ))) / Real.log (y : ℝ) ≤
+      (primeCountInProgression y q a : ℝ) := by
+  have hphi := Nat.cast_pos (α := ℝ) |>.mpr (Nat.totient_pos.mpr hq)
+  have hsmall : 18 * Real.sqrt (y : ℝ) ≤ 1 / 6 * ((y : ℝ) / q.totient) := by
+    rw [← mul_div_assoc, le_div_iff₀ hphi]
+    linarith only [herror]
+  refine le_trans (le_of_eq ?_) (progressionCount_ge_half_sub_eps y q a hy hq _ hsmall htheta)
+  rw [← div_div]
+  ring
+
+/--
+Inputs: `y ≥ 2`, a positive modulus `q`, a residue `a`, a half-main-term
+theta lower bound, and the stronger error condition
+`324 * φ(q) * sqrt y ≤ y`.
+
+Claim: the progression prime count is at least four ninths of the main term,
+divided by `log y`.
+
+Proof: absorb the `18 * sqrt y` psi-theta defect into one eighteenth of the
+main term, then use the existing weighted-count conversion.
+
+Role: this sharpens the fixed-scale input to the AGP finite average.
+-/
+theorem primeCount_ge_4_9_main_of_theta_lower (y q a : ℕ) (hy : 2 ≤ y) (hq : 0 < q)
+    (herror : 324 * (Nat.totient q : ℝ) * Real.sqrt (y : ℝ) ≤ (y : ℝ))
+    (htheta : (y : ℝ) / (2 * (Nat.totient q : ℝ)) ≤ thetaInProgressionReal (y : ℝ) q a) :
+    (4 / 9 : ℝ) * ((y : ℝ) / (Nat.totient q : ℝ)) / Real.log (y : ℝ) ≤
+      (primeCountInProgression y q a : ℝ) := by
+  have hphi := Nat.cast_pos (α := ℝ) |>.mpr (Nat.totient_pos.mpr hq)
+  have hsmall : 18 * Real.sqrt (y : ℝ) ≤ 1 / 18 * ((y : ℝ) / q.totient) := by
+    rw [← mul_div_assoc, le_div_iff₀ hphi]
+    linarith only [herror]
+  refine le_trans (le_of_eq ?_) (progressionCount_ge_half_sub_eps y q a hy hq _ hsmall htheta)
+  ring
 
 /--
 Inputs: natural numbers `y` and `q` with `(72 * q)^2 ≤ y`.
@@ -612,12 +550,13 @@ theorem progressionCount_ge_over_log_upper (y x q a : ℕ) (hy : 2 ≤ y) (hq : 
     ((y : ℝ) / (4 * (Nat.totient q : ℝ))) / Real.log (x : ℝ) ≤
       (primeCountInProgression y q a : ℝ) := by
   have hbound := progressionCount_ge_of_modulus_square y q a hy hq hmodulus htheta
-  have hyPos : 0 < (y : ℝ) := by exact_mod_cast (by omega : 0 < y)
+  have hyOne : (1 : ℝ) < y := Nat.one_lt_cast.mpr hy
+  have hyPos := zero_lt_one.trans hyOne
   have hyxR : (y : ℝ) ≤ (x : ℝ) := by exact_mod_cast hyx
   have hlog : Real.log (y : ℝ) ≤ Real.log (x : ℝ) := Real.log_le_log hyPos hyxR
-  have hlogPos : 0 < Real.log (y : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < y))
+  have hlogPos := Real.log_pos hyOne
   have hnumNonneg : 0 ≤ (y : ℝ) / (4 * (Nat.totient q : ℝ)) :=
-    div_nonneg (by positivity) (by positivity)
+    div_nonneg hyPos.le (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
   exact le_trans (div_le_div_of_nonneg_left hnumNonneg hlogPos hlog) hbound
 
 /--
@@ -855,7 +794,7 @@ theorem paper95_log_gt_four_of_nat_fifth_power_scale (X : ℕ) (hX : 2 ^ 56 ≤ 
       _ ≤ X ^ 5 := Nat.pow_le_pow_left hX 5
   have hcast : (2 : ℝ) ^ 280 ≤ ((X ^ 5 : ℕ) : ℝ) := by exact_mod_cast hnat
   have hlog : Real.log ((2 : ℝ) ^ 280) ≤ Real.log ((X ^ 5 : ℕ) : ℝ) :=
-    Real.log_le_log (by positivity) hcast
+    Real.log_le_log (pow_pos zero_lt_two _) hcast
   have hlogpow : Real.log ((2 : ℝ) ^ 280) = (280 : ℝ) * Real.log 2 := by
     rw [Real.log_pow]
     norm_num only
@@ -1104,11 +1043,9 @@ theorem paper95_cutoff_range_of_nat_fifth_power_scale (X d : ℕ) (hX : 2 ^ 56 �
         ((d * X ^ 3 : ℕ) : ℝ) ∧
       ((d * X ^ 3 : ℕ) : ℝ) ≤ Real.exp ((X ^ 5 : ℕ) : ℝ) := by
   have hmod := paper95_modulus_range_of_nat_fifth_power_scale X d hX hd
-  have hXpos : 0 < (X : ℝ) := by exact_mod_cast Nat.zero_lt_of_lt (by omega : 0 < X)
-  have hxpos : 0 < ((X ^ 5 : ℕ) : ℝ) := by positivity
-  have hxone : 1 ≤ ((X ^ 5 : ℕ) : ℝ) := by
-    have hXlarge : 0 < X := by omega
-    exact_mod_cast Nat.one_le_pow 5 X hXlarge
+  have hXlarge : 0 < X := (by decide : 0 < (2 : ℕ) ^ 56).trans_le hX
+  have hxone : 1 ≤ ((X ^ 5 : ℕ) : ℝ) := Nat.one_le_cast.mpr (Nat.pow_pos hXlarge)
+  have hxpos := zero_lt_one.trans_le hxone
   have hdOne : 1 ≤ d := Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt hdPos)
   have hqOne : 1 < (4 : ℝ) * (d : ℝ) := by
     have hdCast : (1 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hdOne
@@ -1117,12 +1054,10 @@ theorem paper95_cutoff_range_of_nat_fifth_power_scale (X d : ℕ) (hX : 2 ^ 56 �
   have hgammaPos := Real.rpow_pos_of_pos hxpos (1 - (20 : ℝ) / 49 + 1 / 1000)
   have hpowOrder := Real.rpow_le_rpow_of_exponent_le hxone hgamma
   have hstrict := mul_lt_mul_of_pos_right hqOne hgammaPos
-  have hsecond := hmod.2
-  have hdenomPos := Real.rpow_pos_of_pos hxpos (1 - (20 : ℝ) / 49 + 1 / 1000)
   have hYlower :
     (4 : ℝ) * (d : ℝ) * ((X ^ 5 : ℕ) : ℝ) ^ (1 - (20 : ℝ) / 49 + 1 / 1000) ≤
-      ((d * X ^ 3 : ℕ) : ℝ) := by
-    exact (le_div_iff₀ hdenomPos).mp hsecond
+      ((d * X ^ 3 : ℕ) : ℝ) :=
+    (le_div_iff₀ hgammaPos).mp hmod.2
   have hYupperNat : d * X ^ 3 ≤ X ^ 5 := by
     calc
       d * X ^ 3 ≤ X ^ 2 * X ^ 3 := Nat.mul_le_mul_right (X ^ 3) hd
@@ -1155,9 +1090,9 @@ theorem paper95_min_modulus_pow_bound_of_fifth_power (X d : ℕ) (hX : 2 ^ 56 �
     (4 : ℝ) * (d : ℝ) ≤
       min ((X ^ 5 : ℕ) : ℝ) ((d * X ^ 3 : ℕ) : ℝ) ^ ((20 : ℝ) / 49 - 1 / 1000) := by
   have hmod := paper95_modulus_range_of_nat_fifth_power_scale X d hX hd
-  have hxpos : 0 < ((X ^ 5 : ℕ) : ℝ) := by positivity
+  have hXposNat : 0 < X := (by decide : 0 < (2 : ℕ) ^ 56).trans_le hX
+  have hxpos : 0 < ((X ^ 5 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.pow_pos hXposNat)
   have hgammaPosX := Real.rpow_pos_of_pos hxpos (1 - (20 : ℝ) / 49 + 1 / 1000)
-  have hXposNat : 0 < X := by exact Nat.lt_of_lt_of_le (by norm_num only : 0 < 2 ^ 56) hX
   have hyPosNat : 0 < d * X ^ 3 := Nat.mul_pos hdPos (pow_pos hXposNat 3)
   have hyPos : 0 < ((d * X ^ 3 : ℕ) : ℝ) := by exact_mod_cast hyPosNat
   have hgammaPosY := Real.rpow_pos_of_pos hyPos (1 - (20 : ℝ) / 49 + 1 / 1000)
@@ -1178,7 +1113,8 @@ theorem paper95_min_modulus_pow_bound_of_fifth_power (X d : ℕ) (hX : 2 ^ 56 �
       ((d * X ^ 3 : ℕ) : ℝ) := by
     calc
       _ ≤ (4 : ℝ) * (d : ℝ) * ((X ^ 5 : ℕ) : ℝ) ^ (1 - (20 : ℝ) / 49 + 1 / 1000) :=
-        mul_le_mul_of_nonneg_left hyGammaLeXGamma (by positivity)
+        mul_le_mul_of_nonneg_left hyGammaLeXGamma
+          (mul_nonneg (by norm_num only) (Nat.cast_nonneg d))
       _ ≤ ((d * X ^ 3 : ℕ) : ℝ) := hYlower
   have hsum : (20 : ℝ) / 49 - 1 / 1000 + (1 - (20 : ℝ) / 49 + 1 / 1000) = 1 := by ring
   have hfactor :
@@ -1230,7 +1166,7 @@ theorem exists_paper95_log_range_cutoff :
     have hroot : Real.sqrt (Real.log x ^ 8000) ≤ Real.sqrt (x / 2) := Real.sqrt_le_sqrt hlogpow
     have hhalf : x / 2 < x := by linarith only [hxpos]
     rw [← hrootEq]
-    exact lt_of_le_of_lt hroot (Real.sqrt_lt_sqrt (by positivity) hhalf)
+    exact hroot.trans_lt (Real.sqrt_lt_sqrt (div_nonneg hxpos.le zero_le_two) hhalf)
   obtain ⟨x₀, hx₀⟩ := Filter.eventually_atTop.1 hevent
   exact ⟨x₀, hx₀⟩
 
@@ -1925,9 +1861,7 @@ theorem exists_fifthPower_prop15_scale (c₀ : ℝ) :
       _ ≤ (X : ℝ) * (X : ℝ) ^ 2 := mul_le_mul_of_nonneg_right hXone hXsqNonneg
       _ = (X : ℝ) ^ 3 := by ring
   have hAcube : A ≤ (X : ℝ) ^ 3 := le_trans hAsq hXsqCube
-  have hscale : 18000000 * c₀ ≤ 2499991 * (X : ℝ) ^ 3 := by
-    dsimp [A] at hA_nonneg hA_scaled hAcube ⊢
-    nlinarith only [hA_nonneg, hA_scaled, hAcube]
+  have hscale : 18000000 * c₀ ≤ 2499991 * (X : ℝ) ^ 3 := by linarith only [hA_scaled, hAcube]
   exact ⟨hXlarge, hscale⟩
 
 /--
@@ -3015,16 +2949,13 @@ theorem exists_primes_of_theta_brunTitchmarsh (D : Finset ℕ) (x : ℕ → ℕ)
       ∃ P : Finset ℕ,
         T < P.card ∧ ∀ p ∈ P, Nat.Prime p ∧ p ≤ xmax ∧ p % m = l % m ∧ ∃ d ∈ D, p = d * k + 1 := by
   let mainTerm : ℕ → ℝ := fun d => (x d : ℝ) / (Nat.totient (d * m) : ℝ) / Real.log (xmax : ℝ)
-  have hxmaxReal : (1 : ℝ) < (xmax : ℝ) := by exact_mod_cast (by omega : 1 < xmax)
+  have hxmaxReal : (1 : ℝ) < (xmax : ℝ) := Nat.one_lt_cast.mpr hxmax
   have hlogPos : 0 < Real.log (xmax : ℝ) := Real.log_pos hxmaxReal
   have hmainTerm : ∀ d ∈ D, 0 ≤ mainTerm d := by
     intro d hdD
-    dsimp [mainTerm]
     have hphi : 0 < (Nat.totient (d * m) : ℝ) := by
       exact_mod_cast Nat.totient_pos.mpr (Nat.mul_pos (hpos d hdD) hmPos)
-    exact
-      div_nonneg (div_nonneg (by exact_mod_cast Nat.zero_le (x d)) (le_of_lt hphi))
-        (le_of_lt hlogPos)
+    exact div_nonneg (div_nonneg (Nat.cast_nonneg _) hphi.le) hlogPos.le
   have hrawAllowance :
     ∀ d,
       ∀ hdD : d ∈ D,
@@ -3072,9 +3003,8 @@ theorem exists_primes_of_theta_brunTitchmarsh (D : Finset ℕ) (x : ℕ → ℕ)
     have hmainRaw :
       agpFifthPowerRawPrimeCountCoefficient * mainTerm d =
         (agpFifthPowerRawPrimeCountCoefficient * ((x d : ℝ) / (Nat.totient (d * m) : ℝ))) /
-          Real.log (xmax : ℝ) := by
-      dsimp [mainTerm]
-      rw [mul_div_assoc]
+          Real.log (xmax : ℝ) :=
+      (mul_div_assoc _ _ _).symm
     have hraw :
       agpFifthPowerRawPrimeCountCoefficient * mainTerm d ≤
         (primeCountInProgression (x d) (d * m) (progressionCoprimeResidue d m l (hdm d hdD)) :
@@ -3184,10 +3114,9 @@ theorem exists_primes_fifthPower_brunTitchmarsh (D : Finset ℕ) (X m l L T : �
     exact Nat.le_succ (d * X ^ 3)
   have hcommon : ∀ d ∈ D, x d ≤ X ^ 5 := by
     intro d hdD
-    dsimp [x]
     calc
       d * X ^ 3 ≤ X ^ 2 * X ^ 3 := Nat.mul_le_mul_right (X ^ 3) (hd d hdD)
-      _ = X ^ 5 := by ring
+      _ = X ^ 5 := (pow_add X 2 3).symm
   have hx : ∀ d ∈ D, 2 ≤ x d := by
     intro d hdD
     have hdOne : 1 ≤ d := Nat.succ_le_iff.mpr (hpos d hdD)
@@ -3370,9 +3299,8 @@ theorem exists_primes_fifthPower_exceptional_loss (E : Finset ℕ) (X m l L y q 
       _ ≤ X ^ 5 := le_trans hXtwo (Nat.le_self_pow (by norm_num only : 5 ≠ 0) X)
   have hlogPos : 0 < Real.log ((X ^ 5 : ℕ) : ℝ) := Real.log_pos (by exact_mod_cast hXfive)
   have hXposReal : (0 : ℝ) < (X : ℝ) := by exact_mod_cast (Nat.lt_of_lt_of_le Nat.zero_lt_two hXtwo)
-  have hcPos : 0 < c := by
-    dsimp [c]
-    exact mul_pos hcoeff (div_pos (div_pos (pow_pos hXposReal 3) (by exact_mod_cast hmPos)) hlogPos)
+  have hcPos : 0 < c :=
+    mul_pos hcoeff (div_pos (div_pos (pow_pos hXposReal 3) (Nat.cast_pos.mpr hmPos)) hlogPos)
   have hTnonneg : 0 ≤ (((positiveCoprimeParameters L (X ^ 3)).card * T : ℕ) : ℝ) := by
     exact_mod_cast Nat.zero_le _
   have hlower' :=
@@ -3758,8 +3686,7 @@ noncomputable def countData_fifthPower_brunTitchmarsh (W : Finset ℕ) (C : ℕ)
       ((Finset.Icc 1 (X ^ 3)).filter (fun k => Nat.Coprime k aux.L)).card ≤
           (Finset.Icc 1 (X ^ 3)).card :=
         Finset.card_le_card (Finset.filter_subset _ _)
-      _ = X ^ 3 := by
-        rw [Nat.card_Icc]; omega
+      _ = X ^ 3 := by rw [Nat.card_Icc, Nat.add_sub_cancel]
   have hK : ((positiveCoprimeParameters aux.L (X ^ 3)).card : ℝ) ≤ ((X ^ 3 : ℕ) : ℝ) := by
     exact_mod_cast hKnat
   have hXpos : 0 < X := lt_of_lt_of_le (by norm_num only : 0 < 2 ^ 56) hX

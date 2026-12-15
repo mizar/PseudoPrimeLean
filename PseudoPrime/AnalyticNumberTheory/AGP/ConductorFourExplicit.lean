@@ -385,7 +385,7 @@ theorem conductor_four_tail_height_le (m : ℕ) (hm : 0 < m) :
     apply
       pow_le_pow_left₀
         (div_nonneg (mul_nonneg (by norm_num only) DirichletL.localMultiplicity_at.1.le)
-          (by positivity))
+          (div_nonneg (one_div_nonneg.mpr (Nat.cast_nonneg m)) (by norm_num only)))
     rw [div_div_eq_mul_div, div_div_eq_mul_div, div_one]
     nlinarith only [mul_le_mul_of_nonneg_right hK hm'.le]
 

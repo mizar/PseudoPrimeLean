@@ -99,7 +99,8 @@ theorem proper_divisors_of_narrow_supply {J D Xθ L Y s : ℕ} (hsupply : Narrow
     have hdm := Nat.mul_le_mul_right 4 (Nat.le_of_dvd hL (hdiv ho))
     rw [Nat.mul_comm L 4] at hdm
     exact
-      ht 4 d _ (Or.inr rfl) hp hd4 (by omega) ((Nat.pow_le_pow_left hdm J).trans hpow)
+      ht 4 d _ (Or.inr rfl) hp hd4 ((by decide : 1 < 4).trans_le (Nat.le_mul_of_pos_left 4 hp))
+        ((Nat.pow_le_pow_left hdm J).trans hpow)
         (progressionCoprimeResidue_spec d 4 3 hd4 (by decide)).2.2
         (exceptionalFreePartForModulus_divisors_avoid L E 4 hsq.ne_zero hsq (fun e hm ↦ (he e hm).1)
           (fun e hm ↦ (he e hm).2) hL4 d (hd ho))
@@ -145,7 +146,7 @@ theorem seed_divisors_of_narrow_margins {J D Xθ z X Y s : ℕ} (hJ : 1 ≤ J)
   have hLd := ArithmeticFunction.carmichael_dvd hrL
   rw [ArithmeticFunction.carmichael_of_prime (hp r hr).1] at hLd
   have hLower :=
-    (show 3 ≤ r - 1 by omega).trans
+    (Nat.sub_le_sub_right hrbig.le 1).trans
       (Nat.le_of_dvd
         (Nat.pos_of_dvd_of_pos (ArithmeticFunction.carmichael_dvd_totient _)
           (Nat.totient_pos.mpr hL))
@@ -203,7 +204,7 @@ theorem mixedSeedScale_margin {J R s Y : ℕ} (hJ : 2 ≤ J) (hR : 2 ≤ R) (hY 
       (show (s : ℝ) * Real.log R + 3 * Real.log Y ≤ 7 / 2 * Real.log Y by linarith only [hl])
   apply le_trans _ (sub_le_sub_right hfrac _)
   apply le_of_eq
-  field_simp [hy.ne']
+  rw [← div_div, ← div_div, ← div_div, ← sub_div]
   ring
 
 /-- Once the seed threshold dominates the fixed cutoffs, its factor four makes it

@@ -272,7 +272,7 @@ public theorem maynard_hit_omitted_normalized_le {ι : Type*} [Fintype ι] [Deci
     have hcoef : 0 ≤ 1 + 8 * k / (p : ℝ) :=
       add_nonneg zero_le_one (div_nonneg (mul_nonneg (by norm_num only) hk) hp₀.le)
     have he : (1 + 8 * k / (p : ℝ)) * (p - k) = p + 7 * k - 8 * k * k / p := by
-      field_simp [hp₀.ne']
+      rw [add_mul, mul_sub (8 * k / (p : ℝ)), div_mul_cancel₀ _ hp₀.ne', div_mul_eq_mul_div]
       ring
     have hmul : 8 * k * k / (p : ℝ) ≤ 4 * k := by
       apply (div_le_iff₀ hp₀).mpr
@@ -304,7 +304,7 @@ public theorem maynard_hit_omitted_normalized_le {ι : Type*} [Fintype ι] [Deci
       _ ≤ (2 * k / (p : ℝ)) / ((p : ℝ) / 2) :=
         div_le_div_of_nonneg_left (div_nonneg (mul_nonneg zero_le_two hk) hp₀.le) (half_pos hp₀) hd
       _ = _ := by
-        field_simp [hp₀.ne']
+        simp only [div_eq_mul_inv, mul_inv_rev, inv_inv, ← inv_pow]
         ring
 
 /-- Dividing the complete fibre by its product denominator divides each

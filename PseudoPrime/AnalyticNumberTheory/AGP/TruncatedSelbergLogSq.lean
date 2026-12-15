@@ -142,12 +142,8 @@ theorem selbergMass_coprime_le_full_totient_log_sq (z Q : ℕ) (hQ : 0 < Q) (hz 
           ((Nat.totient Q : ℝ) / Q * Real.log ((z + 1 : ℕ) : ℝ)) :=
       div_le_div_of_nonneg_left (mul_nonneg (Nat.cast_nonneg z) (sq_nonneg _)) hlpos hl
     _ = _ := by
-      simp only [Nat.cast_add, Nat.cast_one] at hlog ⊢
-      field_simp (discharger :=
-        first
-        | exact hQR.ne'
-        | exact hphi.ne'
-        | exact hlog.ne')
+      simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
+      ring
 
 /-- For positive modulus and cutoff, the usual progression main term and
 small-prime term come with the squared logarithmic-square Selberg error.
@@ -205,12 +201,8 @@ theorem selbergMass_coprime_le_totient_log_sq (z Q : ℕ) (hQ : 0 < Q) (hz : 1 �
           ((Nat.totient Q : ℝ) / Q * (Real.log ((z + 1 : ℕ) : ℝ) / 2)) :=
       div_le_div_of_nonneg_left (mul_nonneg (Nat.cast_nonneg z) (sq_nonneg _)) hlpos hl
     _ = _ := by
-      simp only [Nat.cast_add, Nat.cast_one] at hlog ⊢
-      field_simp (discharger :=
-        first
-        | exact hQR.ne'
-        | exact hphi.ne'
-        | exact hlog.ne')
+      simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
+      ring
 
 /-- For positive modulus and cutoff, the usual progression main term and
 small-prime term come with the squared logarithmic-square Selberg error.
@@ -290,10 +282,7 @@ theorem progressionPrimes_le_full_selberg {Y Q a z : ℕ} (hQ : 0 < Q) (hz : 1 �
   refine
     hs.trans
       ((add_le_add le_rfl (add_le_add (mul_le_mul_of_nonneg_right hm hpos) le_rfl)).trans_eq ?_)
-  field_simp (discharger :=
-    first
-    | exact hφ.ne'
-    | exact hℓ.ne'
-    | exact (Nat.cast_pos.mpr hQ : (0 : ℝ) < Q).ne')
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
 
 end PseudoPrime.AnalyticNumberTheory.AGP

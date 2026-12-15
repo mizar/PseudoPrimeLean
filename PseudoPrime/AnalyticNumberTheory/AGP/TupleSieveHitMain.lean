@@ -553,7 +553,7 @@ public theorem maynard_hit_local_rescale {ι : Type*} [DecidableEq ι] (A B : ι
       · simp only [ite_eq_left hij]
         have hh : (p : ℝ) ^ 2 / g = q ^ 2 * g := by
           dsimp only [q]
-          field_simp [hg]
+          rw [div_pow, sq g, ← div_div, div_mul_cancel₀ _ hg]
         rw [hh]
         ring
       · simp only [ite_eq_right hij]

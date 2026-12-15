@@ -108,7 +108,7 @@ theorem moebius_abs_sum_squarefree_card (Q : ℕ) :
       rw [← Int.cast_abs, ArithmeticFunction.abs_moebius]
       simp only [Int.cast_ite, Int.cast_one, Int.cast_zero]
     _ = ∑ d ∈ Q.divisors.filter (fun d => Squarefree d), 1 := by rw [Finset.sum_filter]
-    _ = _ := by simp
+    _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, mul_one]
 
 /--
 Inputs: a positive natural number `Q`.
@@ -131,7 +131,7 @@ theorem squarefree_card_eq_two_pow_factors (Q : ℕ) (hQ : 0 < Q) :
   rw [Nat.factors_eq]
   rw [ArithmeticFunction.cardDistinctFactors_eq_length_dedup_primeFactorsList,
     Multiset.card_toFinset]
-  simp
+  rfl
 
 /--
 Inputs: a positive modulus `Q` and an inclusive counting bound `T`.
@@ -414,7 +414,7 @@ theorem coprime_card_le_density_moebius (T Q : ℕ) (hQ : 0 < Q) :
             |(ArithmeticFunction.moebius : ArithmeticFunction ℝ) d| :=
         by
         congr 1
-        field_simp [ne_of_gt hdR]
+        ring
       _ ≤
           (T : ℝ) * ((ArithmeticFunction.moebius : ArithmeticFunction ℝ) d / (d : ℝ)) +
             |(ArithmeticFunction.moebius : ArithmeticFunction ℝ) d| :=
@@ -1016,24 +1016,16 @@ theorem sieve_selbergTerms_eq_totient_inv {Y Q a P d : ℕ} (hP : Squarefree P) 
     Rat.cast_natCast] at hphiR
   let F : ℝ := ∏ p ∈ d.primeFactors, (1 - (p : ℝ)⁻¹)
   have hphi : (Nat.totient d : ℝ) = (d : ℝ) * F := by simpa only [F] using hphiR
-  have hdR : (d : ℝ) ≠ 0 := ne_of_gt (by exact_mod_cast hd)
-  have hphiRpos : (Nat.totient d : ℝ) ≠ 0 := by
-    exact ne_of_gt (by exact_mod_cast Nat.totient_pos.mpr hd)
-  have hF : F ≠ 0 := by
-    intro hf
-    apply hphiRpos
-    rw [hphi, hf]
-    simp only [mul_zero]
   change (1 / (d : ℝ)) * F⁻¹ = 1 / (Nat.totient d : ℝ)
   rw [hphi]
-  field_simp [hdR, hF]
+  rw [one_div, one_div, mul_inv_rev, mul_comm]
 
 /--
 Inputs: a canonical progression sieve and a positive natural number `d`.
 
 Claim: the inverse Selberg term at `d` is `φ(d)`.
 
-Proof: invert the totient formula and use positivity of the totient.
+Proof: rewrite the reciprocal as an inverse and apply involutivity.
 
 Role: gives the coefficient in the diagonal Λ² main-term quadratic form.
 -/
@@ -1041,7 +1033,7 @@ theorem sieve_selbergTerms_inv_eq_totient {Y Q a P d : ℕ} (hP : Squarefree P) 
     (BoundingSieve.selbergTerms (s := progressionBoundingSieve Y Q a P hP) d)⁻¹ =
       (Nat.totient d : ℝ) := by
   rw [sieve_selbergTerms_eq_totient_inv hP hd]
-  field_simp
+  rw [one_div, inv_inv]
 
 /--
 Inputs: the canonical progression sieve and a positive divisor `d` coprime
@@ -1092,7 +1084,7 @@ theorem progressionBoundingSieve_rem_abs_le_one {Y Q a P d : ℕ} (hP : Squarefr
     exact (Nat.add_le_add_left heQNat r).trans hsucc
   have hdReal : 0 < (d : ℝ) := by exact_mod_cast hd
   have hnum : (r : ℝ) + (eQ : ℝ) ≤ (d : ℝ) := by exact_mod_cast heQd
-  have hnumNonneg : 0 ≤ (r : ℝ) + (eQ : ℝ) := by positivity
+  have hnumNonneg : 0 ≤ (r : ℝ) + (eQ : ℝ) := add_nonneg (Nat.cast_nonneg r) (Nat.cast_nonneg eQ)
   have hfracNonneg : 0 ≤ ((r : ℝ) + (eQ : ℝ)) / (d : ℝ) := div_nonneg hnumNonneg hdReal.le
   have hfracLe : ((r : ℝ) + (eQ : ℝ)) / (d : ℝ) ≤ 1 := by
     rw [div_le_iff₀ hdReal]
@@ -1109,7 +1101,7 @@ theorem progressionBoundingSieve_rem_abs_le_one {Y Q a P d : ℕ} (hP : Squarefr
           (progressionBoundingSieve Y Q a P hP).totalMass =
       (eQD : ℝ) - ((r : ℝ) + (eQ : ℝ)) / (d : ℝ) := by
     rw [hmult, hnu, hmass, hdecompReal]
-    field_simp [ne_of_gt hdReal]
+    rw [mul_add, mul_add, ← mul_assoc (1 / (d : ℝ)) (d : ℝ), one_div_mul_cancel hdReal.ne']
     ring
   rw [hrem, abs_le]
   constructor
@@ -1813,6 +1805,23 @@ theorem selbergDiagonal_inverseWeight_normalized {P z : ℕ} (hP : Squarefree P)
           rw [hG.symm]
     _ = 1 := one_div_mul_cancel hG0
 
+/-- For a divisor of squarefree P, the Möbius square is one and the totient is
+nonzero. Cancelling one totient gives the summand for both optimal weights. -/
+private theorem selbergDiagonalSquare {P l : ℕ} (hP : Squarefree P) (hl : l ∈ P.divisors) (G : ℝ) :
+    (Nat.totient l : ℝ) * (selbergOptimalDiagonal G l) ^ 2 =
+      (1 / G ^ 2) * (1 / (Nat.totient l : ℝ)) := by
+  have hl₀ := Nat.pos_of_dvd_of_pos (Nat.mem_divisors.mp hl).1 (Nat.pos_of_ne_zero hP.ne_zero)
+  have hφ : (Nat.totient l : ℝ) ≠ 0 := (Nat.cast_pos.mpr (Nat.totient_pos.mpr hl₀)).ne'
+  have hμ : ((ArithmeticFunction.moebius : ArithmeticFunction ℝ) l) ^ 2 = 1 := by
+    have hmuZ : (ArithmeticFunction.moebius l) ^ 2 = 1 :=
+      ArithmeticFunction.moebius_sq_eq_one_of_squarefree
+        (Squarefree.squarefree_of_dvd (Nat.mem_divisors.mp hl).1 hP)
+    change ((ArithmeticFunction.moebius l : ℤ) : ℝ) ^ 2 = 1
+    exact_mod_cast hmuZ
+  unfold selbergOptimalDiagonal
+  rw [div_pow, mul_pow, hμ, mul_comm _ (G ^ 2), ← div_div, sq (Nat.totient l : ℝ), ← div_div,
+    mul_div_cancel₀ _ hφ, div_eq_mul_one_div (1 / G ^ 2)]
+
 /--
 Inputs: a squarefree sieve product `P`, a cutoff `z ≥ 1`, and the truncated
 reciprocal totient sum `G`.
@@ -1834,24 +1843,12 @@ theorem sieve_truncatedOptimal_mainSum_eq {Y Q a P z : ℕ} (hP : Squarefree P) 
   have hGpos := selbergTruncatedTotientSum_pos hP.ne_zero hz
   rw [← hG] at hGpos
   have hG0 : G ≠ 0 := ne_of_gt hGpos
-  have hphi (l : ℕ) (hl : l ∈ P.divisors) : (Nat.totient l : ℝ) ≠ 0 := by
-    have hl0 : l ≠ 0 := ne_zero_of_dvd_ne_zero hP.ne_zero (Nat.mem_divisors.mp hl).1
-    exact ne_of_gt (by exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero hl0))
-  have hmu (l : ℕ) (hl : l ∈ P.divisors) :
-    ((ArithmeticFunction.moebius : ArithmeticFunction ℝ) l) ^ 2 = 1 := by
-    have hmuZ : (ArithmeticFunction.moebius l) ^ 2 = 1 :=
-      ArithmeticFunction.moebius_sq_eq_one_of_squarefree
-        (Squarefree.squarefree_of_dvd (Nat.mem_divisors.mp hl).1 hP)
-    change ((ArithmeticFunction.moebius l : ℤ) : ℝ) ^ 2 = 1
-    exact_mod_cast hmuZ
   have hterm (l : ℕ) (hl : l ∈ P.divisors) :
     (Nat.totient l : ℝ) * (selbergTruncatedOptimalDiagonal z G l) ^ 2 =
       if l ≤ z then (1 / G ^ 2) * (1 / (Nat.totient l : ℝ)) else 0 := by
     by_cases hcut : l ≤ z
     · simp only [selbergTruncatedOptimalDiagonal, hcut, ite_true]
-      unfold selbergOptimalDiagonal
-      field_simp [hphi l hl, hG0]
-      nlinarith only [hmu l hl]
+      exact selbergDiagonalSquare hP hl G
     · simp only [selbergTruncatedOptimalDiagonal, hcut, ite_false]
       rw [show (0 : ℝ) ^ 2 = 0 by norm_num only]
       exact mul_zero (Nat.totient l : ℝ)
@@ -1873,7 +1870,7 @@ theorem sieve_truncatedOptimal_mainSum_eq {Y Q a P z : ℕ} (hP : Squarefree P) 
           rw [← Finset.mul_sum]
           change (1 / G ^ 2) * selbergTruncatedTotientSum P z = (1 / G ^ 2) * G
           rw [hG.symm]
-    _ = 1 / G := by field_simp [hG0]
+    _ = 1 / G := by rw [sq, ← div_div, div_mul_cancel₀ _ hG0]
 
 /--
 Inputs: a divisor cutoff `z`, a divisor candidate `d`, and `z < d`.
@@ -1984,7 +1981,7 @@ theorem selbergTruncatedOptimalWeight_abs_le {P z d : ℕ} (hP : Squarefree P) (
             intro k hk
             by_cases hkz : k ≤ z
             · simp only [hkz, ite_true]
-              field_simp [hG0, ne_of_gt (hphi k hk)]
+              rw [mul_comm _ G, ← div_div, div_eq_mul_one_div (1 / G)]
             · simp only [hkz, ite_false, mul_zero]
           _ = (1 / G) * selbergTruncatedTotientSum P z := by
             rw [← Finset.mul_sum]
@@ -2302,30 +2299,14 @@ theorem sieve_optimal_mainSum {Y Q a P : ℕ} (hP : Squarefree P) (G : ℝ)
   have hGpos := reciprocalTotientDivisorSum_pos hP.ne_zero
   rw [← hG] at hGpos
   have hG0 : G ≠ 0 := ne_of_gt hGpos
-  have hphi (l : ℕ) (hl : l ∈ P.divisors) : (Nat.totient l : ℝ) ≠ 0 := by
-    have hl0 : l ≠ 0 := ne_zero_of_dvd_ne_zero hP.ne_zero (Nat.mem_divisors.mp hl).1
-    exact ne_of_gt (by exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero hl0))
-  have hmu (l : ℕ) (hl : l ∈ P.divisors) :
-    ((ArithmeticFunction.moebius : ArithmeticFunction ℝ) l) ^ 2 = 1 := by
-    have hmuZ : (ArithmeticFunction.moebius l) ^ 2 = 1 :=
-      ArithmeticFunction.moebius_sq_eq_one_of_squarefree
-        (Squarefree.squarefree_of_dvd (Nat.mem_divisors.mp hl).1 hP)
-    change ((ArithmeticFunction.moebius l : ℤ) : ℝ) ^ 2 = 1
-    exact_mod_cast hmuZ
-  have hterm (l : ℕ) (hl : l ∈ P.divisors) :
-    (Nat.totient l : ℝ) * (selbergOptimalDiagonal G l) ^ 2 =
-      (1 / G ^ 2) * (1 / (Nat.totient l : ℝ)) := by
-    unfold selbergOptimalDiagonal
-    field_simp [hphi l hl, hG0]
-    nlinarith only [hmu l hl]
   rw [sieve_lambdaSquared_mainSum_inverseWeight_eq]
   calc
     _ = ∑ l ∈ P.divisors, (1 / G ^ 2) * (1 / (Nat.totient l : ℝ)) := by
       apply Finset.sum_congr rfl
       intro l hl
-      exact hterm l hl
+      exact selbergDiagonalSquare hP hl G
     _ = (1 / G ^ 2) * G := by rw [← Finset.mul_sum, hG]
-    _ = 1 / G := by field_simp [hG0]
+    _ = 1 / G := by rw [sq, ← div_div, div_mul_cancel₀ _ hG0]
 
 /--
 Inputs: a squarefree sieve product and a Λ² weight normalized by `w 1 = 1`.
