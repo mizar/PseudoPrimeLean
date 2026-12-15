@@ -161,14 +161,14 @@ theorem conductor4_tail_le_sqrt {H : ℕ} (hH : 2 ≤ H) :
   let u : ℝ := (H + 3 : ℕ)
   let v : ℝ := (H - 1 : ℕ)
   have h₂ : (2 : ℝ) ≤ H := by exact_mod_cast hH
-  have hv : 0 < v := Nat.cast_pos.mpr (show 0 < H - 1 by omega)
+  have hv : 0 < v := Nat.cast_pos.mpr (Nat.sub_pos_of_lt hH)
   have hu : 1 ≤ u := by
     dsimp only [u]
     rw [Nat.cast_add, Nat.cast_ofNat]
     linarith only [h₂]
   have huv : u ≤ 5 * v := by
     dsimp only [u, v]
-    rw [Nat.cast_add, Nat.cast_sub (show 1 ≤ H by omega), Nat.cast_one, Nat.cast_ofNat]
+    rw [Nat.cast_add, Nat.cast_sub (one_le_two.trans hH), Nat.cast_one, Nat.cast_ofNat]
     linarith only [h₂]
   have hs := Real.sqrt_pos.mpr (zero_lt_one.trans_le hu)
   have hsu : Real.sqrt u ≤ u := Real.sqrt_le_self_iff.mpr (Or.inr hu)
@@ -211,7 +211,7 @@ theorem conductor4_tail_le_of_height {H : ℕ} {δ : ℝ} (hH : 2 ≤ H) (hδ : 
   have hs := Real.sqrt_le_sqrt hheight
   rw [Real.sqrt_sq
       (div_nonneg (mul_nonneg (by norm_num only) localMultiplicity_at.1.le) hδ.le)] at hs
-  have hu : (0 : ℝ) < ((H + 3 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hu : (0 : ℝ) < ((H + 3 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos _)
   refine (conductor4_tail_le_sqrt hH).trans ((div_le_iff₀ (Real.sqrt_pos.mpr hu)).mpr ?_)
   have h := (div_le_iff₀ hδ).mp hs
   linarith only [h]
@@ -264,7 +264,7 @@ theorem inducedConductor4_halfSum_at_bin {ε η : ℝ} {H : ℕ} (hε : 0 < ε) 
       exact
         (show η ≤ ρ.re by linarith only [hr]).trans
           ((le_abs_self _).trans (Complex.abs_re_le_norm _))
-    · have hH' : (1 : ℝ) ≤ ((H + 1 : ℕ) : ℝ) := by exact_mod_cast (show 1 ≤ H + 1 by omega)
+    · have hH' : (1 : ℝ) ≤ ((H + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_left 1 H
       exact (hη₁.trans hH').trans ((le_of_not_ge hh).trans (Complex.abs_im_le_norm _))
   exact
     inducedConductor4_halfSum_at_height hε hη₀ hη₁ hM₀ htail

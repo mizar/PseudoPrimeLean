@@ -124,12 +124,13 @@ theorem halfPhaseTerm_sum_below_3_RH :
     have hfloorLo : (-4 : ℤ) < ⌊ρ.im⌋ := by exact_mod_cast hfloorLoReal
     have hfloorHiReal : (⌊ρ.im⌋ : ℝ) < 3 := by exact lt_of_le_of_lt (Int.floor_le ρ.im) hbounds.2
     have hfloorHi : (⌊ρ.im⌋ : ℤ) < 3 := by exact_mod_cast hfloorHiReal
-    have hlow : (-3 : ℤ) ≤ ⌊ρ.im⌋ := by omega
-    have hupp' : ⌊ρ.im⌋ ≤ 2 := by omega
-    exact Finset.mem_Icc.mpr ⟨hlow, hupp'⟩
+    exact Finset.mem_Icc.mpr ⟨Int.add_one_le_of_lt hfloorLo, Int.le_sub_one_of_lt hfloorHi⟩
   have hfiber :=
     Finset.sum_fiberwise_of_maps_to (s := S) (t := J) (fun ρ hρ ↦ Finset.mem_image_of_mem _ hρ)
       (fun ρ : ℂ ↦ ‖completedLogHalfPhaseTerm χ v ρ‖)
+  have hlogq : 0 ≤ Real.log q :=
+    Real.log_nonneg (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hq))
+  have hA2 := mul_nonneg zero_le_two hA.le
   have hlocal :
     ∀ k ∈ J,
       (∑ ρ ∈ S.filter (fun ρ ↦ (⌊ρ.im⌋ : ℤ) = k), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
@@ -149,29 +150,26 @@ theorem halfPhaseTerm_sum_below_3_RH :
       have := abs_nonneg (k : ℝ)
       linarith only [this]
     have hlog : Real.log (4 + |(k : ℝ)|) ≤ Real.log 7 := by
-      apply Real.log_le_log (by positivity)
+      apply Real.log_le_log (zero_lt_one.trans_le hlogArg)
       linarith only [habs]
-    have hqreal : 2 ≤ (q : ℝ) := by exact_mod_cast hq
-    have hlogq : 0 ≤ Real.log q := Real.log_nonneg (by linarith only [hqreal])
     have hlogfactor : 0 ≤ Real.log (4 + |(k : ℝ)|) + 1 :=
       add_nonneg (Real.log_nonneg hlogArg) (by norm_num only)
     have hD : 0 ≤ Real.log q + 2 * A * (Real.log (4 + |(k : ℝ)|) + 1) :=
-      add_nonneg hlogq (mul_nonneg (by positivity) hlogfactor)
+      add_nonneg hlogq (mul_nonneg hA2 hlogfactor)
     have hbracket :
       Real.log q + 2 * A * (Real.log (4 + |(k : ℝ)|) + 1) ≤
         Real.log q + 2 * A * (Real.log 7 + 1) := by
-      have hA2 : 0 ≤ 2 * A := by positivity
-      nlinarith only [hlog, hA2]
+      exact add_le_add_right (mul_le_mul_of_nonneg_left (add_le_add_left hlog 1) hA2) _
     have hden : 1 ≤ 1 + (k : ℝ) ^ 2 := by nlinarith only [sq_nonneg (k : ℝ)]
     have hcoeff : 24 / (1 + (k : ℝ) ^ 2) ≤ 24 := by
-      rw [div_le_iff₀ (by positivity)]
+      rw [div_le_iff₀ (zero_lt_one.trans_le hden)]
       nlinarith only [hden]
     calc
       (∑ ρ ∈ S.filter (fun ρ ↦ (⌊ρ.im⌋ : ℤ) = k), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
           (24 / (1 + (k : ℝ) ^ 2)) * (Real.log q + 2 * A * (Real.log (4 + |(k : ℝ)|) + 1)) :=
         hbin'
       _ ≤ 24 * (Real.log q + 2 * A * (Real.log 7 + 1)) := by
-        exact mul_le_mul hcoeff hbracket hD (by positivity)
+        exact mul_le_mul hcoeff hbracket hD (by norm_num only)
   have hsum :
     (∑ k ∈ J, ∑ ρ ∈ S.filter (fun ρ ↦ (⌊ρ.im⌋ : ℤ) = k), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
       (J.card : ℝ) * (24 * (Real.log q + 2 * A * (Real.log 7 + 1))) := by
@@ -185,7 +183,10 @@ theorem halfPhaseTerm_sum_below_3_RH :
     calc
       J.card ≤ (Finset.Icc (-3 : ℤ) 2).card := Finset.card_le_card hJ
       _ = 6 := by decide
-  have hCnonneg : 0 ≤ 24 * (Real.log q + 2 * A * (Real.log 7 + 1)) := by positivity
+  have hCnonneg : 0 ≤ 24 * (Real.log q + 2 * A * (Real.log 7 + 1)) :=
+    mul_nonneg (by norm_num only)
+      (add_nonneg hlogq
+        (mul_nonneg hA2 (add_nonneg (Real.log_nonneg (by norm_num only)) zero_le_one)))
   rw [← hfiber]
   calc
     (∑ k ∈ J, ∑ ρ ∈ S.filter (fun ρ ↦ (⌊ρ.im⌋ : ℤ) = k), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
@@ -297,8 +298,8 @@ theorem halfPhaseTerm_sum_tail_bound_RH :
       (by
         have hqreal : (2 : ℝ) ≤ q := by exact_mod_cast hq
         linarith only [hqreal])
-  have h1 := mul_le_mul_of_nonneg_left hInv (by positivity : 0 ≤ 24 * Real.log q)
-  have h2 := mul_le_mul_of_nonneg_left hLog (by positivity : 0 ≤ 48 * A)
+  have h1 := mul_le_mul_of_nonneg_left hInv (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 24) hlogq)
+  have h2 := mul_le_mul_of_nonneg_left hLog (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 48) hA.le)
   rw [← hfiber]
   calc
     (∑ k ∈ J, ∑ ρ ∈ S.filter (fun ρ ↦ (⌊ρ.im⌋ : ℤ) = k), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
@@ -347,6 +348,68 @@ theorem halfPhaseTerm_tsum_tail_bound_RH :
       (fun ρ hρ ↦ (Finset.mem_filter.mp hρ).2)
   simpa only [Finset.sum_filter] using hs
 
+/-- Under individual GRH, split any finite set at height three. The low bins and the
+integer tail give a common bound for summability, total mass and small real cutoffs. -/
+private theorem halfPhase_finite_log_bound :
+    ∃ K : ℝ,
+      0 < K ∧
+        ∀ (q : ℕ) [NeZero q],
+          2 ≤ q →
+            ∀ (χ : DirichletCharacter ℂ q),
+              GRH.DirichletRiemannHypothesis χ →
+                χ.IsPrimitive →
+                χ ≠ 1 →
+                χ⁻¹ ≠ 1 →
+                ∀ (v : ℝ) (S : Finset ℂ),
+                  (∑ ρ ∈ S, ‖completedLogHalfPhaseTerm χ v ρ‖) ≤ K * (Real.log q + 1) := by
+  obtain ⟨Alo, hAlo, hlow⟩ := halfPhaseTerm_sum_below_3_RH
+  obtain ⟨Ahi, hAhi, hhigh⟩ := halfPhaseTerm_sum_tail_bound_RH
+  let K := 192 + 288 * Alo * (Real.log 7 + 1) + 768 * Ahi * (Real.log 5 + 2) / 5
+  have hlog7 : 0 ≤ Real.log 7 := Real.log_nonneg (by norm_num only)
+  have hlog5 : 0 ≤ Real.log 5 := Real.log_nonneg (by norm_num only)
+  have hl := mul_nonneg hAlo.le (add_nonneg hlog7 zero_le_one)
+  have hh := mul_nonneg hAhi.le (add_nonneg hlog5 zero_le_two)
+  have hK : 0 < K := by
+    dsimp only [K]
+    linarith only [hl, hh]
+  refine ⟨K, hK, ?_⟩
+  intro q hqInst hq χ hRH hp hne hinv v
+  have hqreal : 2 ≤ (q : ℝ) := by exact_mod_cast hq
+  have hlogq : 0 ≤ Real.log q := Real.log_nonneg (by linarith only [hqreal])
+  intro S
+  have hsplit :=
+    Finset.sum_filter_add_sum_filter_not S (fun ρ : ℂ ↦ (3 : ℝ) ≤ |ρ.im|)
+      (fun ρ : ℂ ↦ ‖completedLogHalfPhaseTerm χ v ρ‖)
+  have hlo :=
+    hlow q hq χ hRH hp hne hinv v (S.filter (fun ρ : ℂ ↦ ¬((3 : ℝ) ≤ |ρ.im|)))
+      (fun ρ hr ↦ by
+        have hm := Finset.mem_filter.mp hr
+        exact not_le.mp hm.2)
+  have hhi :=
+    hhigh q hq χ hRH hp hne hinv 2 (by norm_num only) v (S.filter (fun ρ : ℂ ↦ (3 : ℝ) ≤ |ρ.im|))
+      (fun ρ hr ↦ by
+        have hm := Finset.mem_filter.mp hr
+        exact_mod_cast hm.2)
+  have hlow' :
+    (∑ ρ ∈ S.filter (fun ρ : ℂ ↦ ¬((3 : ℝ) ≤ |ρ.im|)), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
+      (144 + 288 * Alo * (Real.log 7 + 1)) * (Real.log q + 1) := by
+    have h := hlo
+    nlinarith only [h, hlogq, hlog7, hl]
+  have hhigh' :
+    (∑ ρ ∈ S.filter (fun ρ : ℂ ↦ (3 : ℝ) ≤ |ρ.im|), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
+      (48 + 768 * Ahi * (Real.log 5 + 2) / 5) * (Real.log q + 1) := by
+    have h := hhi
+    norm_num only [Nat.cast_ofNat] at h
+    nlinarith only [h, hlogq, hlog5, hh]
+  have hsum :
+    (∑ ρ ∈ S.filter (fun ρ : ℂ ↦ (3 : ℝ) ≤ |ρ.im|), ‖completedLogHalfPhaseTerm χ v ρ‖) +
+        (∑ ρ ∈ S.filter (fun ρ : ℂ ↦ ¬((3 : ℝ) ≤ |ρ.im|)), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
+      K * (Real.log q + 1) := by
+    dsimp only [K]
+    nlinarith only [hlow', hhigh', hlogq]
+  rw [← hsplit]
+  exact hsum
+
 /-- Under an individual Dirichlet GRH hypothesis, the completed half-phase terms are
 absolutely summable. Split finite sums at height three, use the bounded low-height bins
 and the integer tail estimate, then apply the finite-sum criterion for summability. -/
@@ -360,53 +423,10 @@ theorem exists_summable_norm_halfPhaseTerm :
                 χ.IsPrimitive →
                 χ ≠ 1 →
                 χ⁻¹ ≠ 1 → ∀ v : ℝ, Summable (fun ρ : ℂ ↦ ‖completedLogHalfPhaseTerm χ v ρ‖) := by
-  obtain ⟨Alo, hAlo, hlow⟩ := halfPhaseTerm_sum_below_3_RH
-  obtain ⟨Ahi, hAhi, hhigh⟩ := halfPhaseTerm_sum_tail_bound_RH
-  let K := 192 + 288 * Alo * (Real.log 7 + 1) + 768 * Ahi * (Real.log 5 + 2) / 5
-  have hK : 0 < K := by
-    dsimp only [K]; positivity
+  obtain ⟨K, hK, hfinite⟩ := halfPhase_finite_log_bound
   refine ⟨K, hK, ?_⟩
   intro q hqInst hq χ hRH hp hne hinv v
-  have hqreal : 2 ≤ (q : ℝ) := by exact_mod_cast hq
-  have hlogq : 0 ≤ Real.log q := Real.log_nonneg (by linarith only [hqreal])
-  have hfinite :
-    ∀ S : Finset ℂ, (∑ ρ ∈ S, ‖completedLogHalfPhaseTerm χ v ρ‖) ≤ K * (Real.log q + 1) := by
-    intro S
-    have hsplit :=
-      Finset.sum_filter_add_sum_filter_not S (fun ρ : ℂ ↦ (3 : ℝ) ≤ |ρ.im|)
-        (fun ρ : ℂ ↦ ‖completedLogHalfPhaseTerm χ v ρ‖)
-    have hlo :=
-      hlow q hq χ hRH hp hne hinv v (S.filter (fun ρ : ℂ ↦ ¬((3 : ℝ) ≤ |ρ.im|)))
-        (fun ρ hr ↦ by
-          have hm := Finset.mem_filter.mp hr
-          exact not_le.mp hm.2)
-    have hhi :=
-      hhigh q hq χ hRH hp hne hinv 2 (by norm_num only) v (S.filter (fun ρ : ℂ ↦ (3 : ℝ) ≤ |ρ.im|))
-        (fun ρ hr ↦ by
-          have hm := Finset.mem_filter.mp hr
-          exact_mod_cast hm.2)
-    have hlog7 : 0 ≤ Real.log 7 := Real.log_nonneg (by norm_num only)
-    have hlow' :
-      (∑ ρ ∈ S.filter (fun ρ : ℂ ↦ ¬((3 : ℝ) ≤ |ρ.im|)), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
-        (144 + 288 * Alo * (Real.log 7 + 1)) * (Real.log q + 1) := by
-      have h := hlo
-      nlinarith only [h, hlogq, hlog7, show 0 ≤ Alo * (Real.log 7 + 1) by positivity]
-    have hlog5 : 0 ≤ Real.log 5 := Real.log_nonneg (by norm_num only)
-    have hhigh' :
-      (∑ ρ ∈ S.filter (fun ρ : ℂ ↦ (3 : ℝ) ≤ |ρ.im|), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
-        (48 + 768 * Ahi * (Real.log 5 + 2) / 5) * (Real.log q + 1) := by
-      have h := hhi
-      norm_num only [Nat.cast_ofNat] at h
-      nlinarith only [h, hlogq, hlog5, show 0 ≤ Ahi * (Real.log 5 + 2) by positivity]
-    have hsum :
-      (∑ ρ ∈ S.filter (fun ρ : ℂ ↦ (3 : ℝ) ≤ |ρ.im|), ‖completedLogHalfPhaseTerm χ v ρ‖) +
-          (∑ ρ ∈ S.filter (fun ρ : ℂ ↦ ¬((3 : ℝ) ≤ |ρ.im|)), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
-        K * (Real.log q + 1) := by
-      dsimp only [K]
-      nlinarith only [hlow', hhigh', hlogq]
-    rw [← hsplit]
-    exact hsum
-  exact summable_of_sum_le (fun ρ : ℂ ↦ norm_nonneg _) hfinite
+  exact summable_of_sum_le (fun ρ ↦ norm_nonneg _) (hfinite q hq χ hRH hp hne hinv v)
 
 /-- Under individual GRH, bound the total absolute mass of the completed half-phase
 series by a uniform constant times `log q + 1`. Combine the finite low-height
@@ -424,49 +444,10 @@ theorem halfPhaseTerm_tsum_log_bound_RH :
                 χ ≠ 1 →
                 χ⁻¹ ≠ 1 →
                 ∀ v : ℝ, (∑' ρ : ℂ, ‖completedLogHalfPhaseTerm χ v ρ‖) ≤ K * (Real.log q + 1) := by
-  obtain ⟨Alo, hAlo, hlow⟩ := halfPhaseTerm_sum_below_3_RH
-  obtain ⟨Ahi, hAhi, hhigh⟩ := halfPhaseTerm_sum_tail_bound_RH
-  let K := 192 + 288 * Alo * (Real.log 7 + 1) + 768 * Ahi * (Real.log 5 + 2) / 5
-  have hK : 0 < K := by
-    dsimp only [K]; positivity
+  obtain ⟨K, hK, hfinite⟩ := halfPhase_finite_log_bound
   refine ⟨K, hK, ?_⟩
   intro q hqInst hq χ hRH hp hne hinv v
-  have hqreal : 2 ≤ (q : ℝ) := by exact_mod_cast hq
-  have hlogq : 0 ≤ Real.log q := Real.log_nonneg (by linarith only [hqreal])
-  have hfinite :
-    ∀ S : Finset ℂ, (∑ ρ ∈ S, ‖completedLogHalfPhaseTerm χ v ρ‖) ≤ K * (Real.log q + 1) := by
-    intro S
-    have hsplit :=
-      Finset.sum_filter_add_sum_filter_not S (fun ρ : ℂ ↦ (3 : ℝ) ≤ |ρ.im|)
-        (fun ρ : ℂ ↦ ‖completedLogHalfPhaseTerm χ v ρ‖)
-    have hlo :=
-      hlow q hq χ hRH hp hne hinv v (S.filter (fun ρ : ℂ ↦ ¬((3 : ℝ) ≤ |ρ.im|)))
-        (fun ρ hr ↦ not_le.mp (Finset.mem_filter.mp hr).2)
-    have hhi :=
-      hhigh q hq χ hRH hp hne hinv 2 (by norm_num only) v (S.filter (fun ρ : ℂ ↦ (3 : ℝ) ≤ |ρ.im|))
-        (fun ρ hr ↦ by exact_mod_cast (Finset.mem_filter.mp hr).2)
-    have hlog7 : 0 ≤ Real.log 7 := Real.log_nonneg (by norm_num only)
-    have hlow' :
-      (∑ ρ ∈ S.filter (fun ρ : ℂ ↦ ¬((3 : ℝ) ≤ |ρ.im|)), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
-        (144 + 288 * Alo * (Real.log 7 + 1)) * (Real.log q + 1) := by
-      have h := hlo
-      nlinarith only [h, hlogq, hlog7, show 0 ≤ Alo * (Real.log 7 + 1) by positivity]
-    have hlog5 : 0 ≤ Real.log 5 := Real.log_nonneg (by norm_num only)
-    have hhigh' :
-      (∑ ρ ∈ S.filter (fun ρ : ℂ ↦ (3 : ℝ) ≤ |ρ.im|), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
-        (48 + 768 * Ahi * (Real.log 5 + 2) / 5) * (Real.log q + 1) := by
-      have h := hhi
-      norm_num only [Nat.cast_ofNat] at h
-      nlinarith only [h, hlogq, hlog5, show 0 ≤ Ahi * (Real.log 5 + 2) by positivity]
-    have hsum :
-      (∑ ρ ∈ S.filter (fun ρ : ℂ ↦ (3 : ℝ) ≤ |ρ.im|), ‖completedLogHalfPhaseTerm χ v ρ‖) +
-          (∑ ρ ∈ S.filter (fun ρ : ℂ ↦ ¬((3 : ℝ) ≤ |ρ.im|)), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
-        K * (Real.log q + 1) := by
-      dsimp only [K]
-      nlinarith only [hlow', hhigh', hlogq]
-    rw [← hsplit]
-    exact hsum
-  exact Real.tsum_le_of_sum_le (fun ρ ↦ norm_nonneg _) hfinite
+  exact Real.tsum_le_of_sum_le (fun ρ ↦ norm_nonneg _) (hfinite q hq χ hRH hp hne hinv v)
 
 /-! A real cutoff converts the integer-tail estimate once the denominator losses are
 bounded uniformly by the cutoff. -/
@@ -482,26 +463,24 @@ theorem real_cutoff_tail_arithmetic_bound (A q : ℝ) (H : ℕ) (T : ℝ) (hA : 
   have hH : 2 ≤ H := by
     have hr : (2 : ℝ) ≤ H := by linarith only [hlo, hT]
     exact_mod_cast hr
-  have hden : 0 < ((H - 1 : ℕ) : ℝ) := by
-    have hn : 0 < H - 1 := by omega
-    exact_mod_cast hn
+  have hden : 0 < ((H - 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.sub_pos_of_lt hH)
   have hcast : ((H - 1 : ℕ) : ℝ) = (H : ℝ) - 1 := by
-    exact_mod_cast (Nat.cast_sub (show 1 ≤ H by omega))
+    rw [Nat.cast_sub (Nat.le_of_lt hH), Nat.cast_one]
   have hTpos : 0 < T := by linarith only [hT]
   have hinv : 1 / ((H - 1 : ℕ) : ℝ) ≤ 4 / T := by
     rw [div_le_div_iff₀ hden hTpos]
     rw [hcast]
     nlinarith only [hT, hlo]
   have hc : ((H + 3 : ℕ) : ℝ) = (H : ℝ) + 3 := by exact Nat.cast_add H 3
+  have hden2 : 0 < ((H + 3 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos _)
   have hratio2 : 1 / ((H + 3 : ℕ) : ℝ) ≤ 1 / T := by
-    have hden2 : 0 < ((H + 3 : ℕ) : ℝ) := by positivity
     rw [hc]
     apply one_div_le_one_div_of_le
     · linarith only [hT]
     · linarith only [hlo]
   have hlog : Real.log ((H + 3 : ℕ) : ℝ) ≤ Real.log (T + 4) := by
+    apply Real.log_le_log hden2
     rw [hc]
-    apply Real.log_le_log (by positivity)
     linarith only [hhi]
   have hlognonneg : 0 ≤ Real.log (T + 4) := by
     apply Real.log_nonneg
@@ -512,14 +491,14 @@ theorem real_cutoff_tail_arithmetic_bound (A q : ℝ) (H : ℕ) (T : ℝ) (hA : 
       48 * Real.log q / ((H - 1 : ℕ) : ℝ) = 48 * Real.log q * (1 / ((H - 1 : ℕ) : ℝ)) := by ring
       _ ≤ 48 * Real.log q * (4 / T) := by
         apply mul_le_mul_of_nonneg_left hinv
-        positivity
+        exact mul_nonneg (by norm_num only) hlogq
       _ = 192 * Real.log q / T := by ring
   have hsecond :
     768 * A * (Real.log ((H + 3 : ℕ) : ℝ) + 2) / ((H + 3 : ℕ) : ℝ) ≤
       1536 * A * (Real.log (T + 4) + 1) / T := by
     have hnum : Real.log ((H + 3 : ℕ) : ℝ) + 2 ≤ 2 * (Real.log (T + 4) + 1) := by
       nlinarith only [hlog, hlognonneg]
-    have hcoef : 0 ≤ 768 * A := by positivity
+    have hcoef : 0 ≤ 768 * A := mul_nonneg (by norm_num only) hA.le
     calc
       768 * A * (Real.log ((H + 3 : ℕ) : ℝ) + 2) / ((H + 3 : ℕ) : ℝ) =
           768 * A * (Real.log ((H + 3 : ℕ) : ℝ) + 2) * (1 / ((H + 3 : ℕ) : ℝ)) :=
@@ -528,8 +507,8 @@ theorem real_cutoff_tail_arithmetic_bound (A q : ℝ) (H : ℕ) (T : ℝ) (hA : 
         apply mul_le_mul
         · exact mul_le_mul_of_nonneg_left hnum hcoef
         · exact hratio2
-        · positivity
-        · positivity
+        · exact (one_div_pos.mpr hden2).le
+        · exact mul_nonneg hcoef (mul_nonneg zero_le_two (add_nonneg hlognonneg zero_le_one))
       _ = 1536 * A * (Real.log (T + 4) + 1) / T := by ring
   have hsum := add_le_add hfirst hsecond
   have hfinalNum :
@@ -572,23 +551,18 @@ theorem halfPhaseTerm_real_tail_bound_RH :
     linarith only [h]
   have hfloor3 : (3 : ℝ) < (floorT : ℝ) := by linarith only [hTfloor, hT]
   have hfloor3Int : (3 : ℤ) < floorT := by exact_mod_cast hfloor3
-  have hfloorNonneg : 0 ≤ floorT := by omega
-  let M : ℕ := floorT.natAbs
+  have hfloorNonneg : 0 ≤ floorT := (by decide : (0 : ℤ) ≤ 3).trans hfloor3Int.le
+  let M := floorT.natAbs
   have hMreal : (M : ℝ) = (floorT : ℝ) := by
-    dsimp only [M]
-    have heq : (floorT.natAbs : ℤ) = floorT := Int.natAbs_of_nonneg hfloorNonneg
-    exact congrArg (fun z : ℤ => (z : ℝ)) heq
-  let H : ℕ := M - 1
-  have hH2 : 2 ≤ H := by
-    dsimp only [H, M]; omega
-  have hHplus : H + 1 = M := by
-    dsimp only [H]; omega
+    exact congrArg (fun z : ℤ => (z : ℝ)) (Int.natAbs_of_nonneg hfloorNonneg)
+  have hM3 : 3 ≤ M := by
+    have h' : (3 : ℤ) ≤ M := (Int.natAbs_of_nonneg hfloorNonneg).symm ▸ hfloor3Int.le
+    exact_mod_cast h'
+  let H := M - 1
+  have hH2 : 2 ≤ H := Nat.le_sub_one_of_lt hM3
+  have hHplus : H + 1 = M := Nat.sub_add_cancel ((by decide : 1 ≤ 3).trans hM3)
   have hHreal : (H : ℝ) = (floorT : ℝ) - 1 := by
-    dsimp only [H]
-    have hsub : 1 ≤ M := by
-      dsimp only [M]; omega
-    rw [Nat.cast_sub hsub, hMreal]
-    norm_num
+    rw [← hMreal, ← hHplus, Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
   have hlo : T - 2 < (H : ℝ) := by
     rw [hHreal]; linarith only [hTfloor]
   have hhi : (H : ℝ) ≤ T - 1 := by
@@ -784,8 +758,8 @@ theorem halfPhaseTerm_tsum_low_add_high_RH {N : ℕ} [NeZero N] (hN : 2 ≤ N)
     _ = (∑' ρ : α, lo ρ) + ∑' ρ : α, hi ρ := hlo.tsum_add hhi
 
 /-- A conductor-uniform quantitative absolute tail bound holds for every real height
-$T \ge 2$. For $T \ge 4$ use the integer-bin tail estimate. For $2 \le T < 4$, split
-the tail at height three and bound the remaining height bins by the local zero count.
+$T ≥ 2$. For $T ≥ 4$ use the integer-bin tail estimate. For $2 ≤ T < 4$, apply the
+uniform finite mass bound to the indices that remain above the cutoff.
 The constant depends only on the uniform local zero-multiplicity constant. -/
 theorem halfPhaseTerm_all_tail_bound_RH :
     ∃ C : ℝ,
@@ -803,16 +777,11 @@ theorem halfPhaseTerm_all_tail_bound_RH :
                       (∑' ρ : ℂ, if T ≤ |ρ.im| then ‖completedLogHalfPhaseTerm χ v ρ‖ else 0) ≤
                         C * (Real.log q + Real.log (T + 4) + 1) / T := by
   obtain ⟨Ar, hAr, hreal⟩ := halfPhaseTerm_real_tail_bound_RH
-  obtain ⟨Ai, hAi, hfinite⟩ := halfPhaseTerm_sum_tail_bound_RH
-  obtain ⟨Al, hAl, hlow⟩ := halfPhaseTerm_sum_lowBand_RH
-  let K := 192 + 768 * Ai * (Real.log 5 + 2) / 5 + 288 * Al * (Real.log 7 + 1)
+  obtain ⟨K, hK, hfinite⟩ := halfPhase_finite_log_bound
   let C := (192 + 1536 * Ar) + 4 * K
-  have hK : 0 < K := by
-    dsimp only [K]
-    positivity
   have hC : 0 < C := by
     dsimp only [C]
-    positivity
+    linarith only [hAr, hK]
   refine ⟨C, hC, ?_⟩
   intro q hqInst hq χ hRH hp hne hinv T hT v
   have hqreal : 2 ≤ (q : ℝ) := by exact_mod_cast hq
@@ -833,50 +802,13 @@ theorem halfPhaseTerm_all_tail_bound_RH :
       _ ≤ C * ((Real.log q + Real.log (T + 4) + 1) / T) := mul_le_mul_of_nonneg_right hcoeff hden
       _ = C * (Real.log q + Real.log (T + 4) + 1) / T := by ring
   · have hTupper : T < 4 := lt_of_not_ge hlarge
-    let ST := fun (S : Finset ℂ) => S.filter (fun ρ => T ≤ |ρ.im|)
-    have hsmallFinite :
-      ∀ S : Finset ℂ, (∑ ρ ∈ ST S, ‖completedLogHalfPhaseTerm χ v ρ‖) ≤ K * (Real.log q + 1) := by
-      intro S
-      have hsplit :=
-        Finset.sum_filter_add_sum_filter_not (ST S) (fun ρ => (3 : ℝ) ≤ |ρ.im|)
-          (fun ρ : ℂ => ‖completedLogHalfPhaseTerm χ v ρ‖)
-      have hhigh :=
-        @hfinite q hqInst hq χ hRH hp hne hinv 2 (by norm_num only) v
-          ((ST S).filter (fun ρ => (3 : ℝ) ≤ |ρ.im|)) (fun ρ hr => (Finset.mem_filter.mp hr).2)
-      have hlow' :=
-        @hlow q hqInst hq χ hRH hp hne hinv v ((ST S).filter (fun ρ => ¬((3 : ℝ) ≤ |ρ.im|)))
-          (fun ρ hr => by
-            have hmem := Finset.mem_filter.mp hr
-            have hTρ := (Finset.mem_filter.mp hmem.1).2
-            have hnot3 := hmem.2
-            constructor
-            · exact le_trans (by exact_mod_cast hT) hTρ
-            · exact not_le.mp hnot3)
-      have hlog5 : 0 ≤ Real.log 5 := Real.log_nonneg (by norm_num only)
-      have hlog7 : 0 ≤ Real.log 7 := Real.log_nonneg (by norm_num only)
-      have hAlog5 : 0 ≤ Ai * (Real.log 5 + 2) := mul_nonneg (le_of_lt hAi) (by positivity)
-      have hAlog7 : 0 ≤ Al * (Real.log 7 + 1) := mul_nonneg (le_of_lt hAl) (by positivity)
-      have hhigh' :
-        (∑ ρ ∈ (ST S).filter (fun ρ => (3 : ℝ) ≤ |ρ.im|), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
-          (48 + 768 * Ai * (Real.log 5 + 2) / 5) * (Real.log q + 1) := by
-        have h := hhigh
-        norm_num only [Nat.cast_ofNat] at h
-        nlinarith only [h, hlogq, hAlog5, hlog5]
-      have hlow'' :
-        (∑ ρ ∈ (ST S).filter (fun ρ => ¬((3 : ℝ) ≤ |ρ.im|)), ‖completedLogHalfPhaseTerm χ v ρ‖) ≤
-          (144 + 288 * Al * (Real.log 7 + 1)) * (Real.log q + 1) := by
-        have h := hlow'
-        nlinarith only [h, hlogq, hAlog7, hlog7]
-      rw [← hsplit]
-      dsimp only [K]
-      nlinarith only [hhigh', hlow'', hlogq]
     have hsmallTail :
       (∑' ρ : ℂ, if T ≤ |ρ.im| then ‖completedLogHalfPhaseTerm χ v ρ‖ else 0) ≤
         K * (Real.log q + 1) := by
       apply Real.tsum_le_of_sum_le (fun ρ => ite_nonneg (norm_nonneg _) le_rfl)
       intro S
-      have hs := hsmallFinite S
-      simpa only [ST, Finset.sum_filter] using hs
+      have hs := hfinite q hq χ hRH hp hne hinv v (S.filter (fun ρ ↦ T ≤ |ρ.im|))
+      simpa only [Finset.sum_filter] using hs
     have hlogT : 0 ≤ Real.log (T + 4) := Real.log_nonneg (by linarith only [hT])
     have hZ : 0 ≤ Real.log q + Real.log (T + 4) + 1 := by linarith only [hlogq, hlogT]
     have hZlarge : Real.log q + 1 ≤ Real.log q + Real.log (T + 4) + 1 := by linarith only [hlogT]
@@ -895,7 +827,7 @@ theorem halfPhaseTerm_all_tail_bound_RH :
         _ = (4 * K) * (Real.log q + Real.log (T + 4) + 1) := by ring
     have hcoeff : 4 * K ≤ C := by
       rw [show C = (192 + 1536 * Ar) + 4 * K from rfl]
-      nlinarith only [show 0 ≤ 192 + 1536 * Ar by positivity]
+      linarith only [hAr]
     have hscaled :
       (4 * K) * (Real.log q + Real.log (T + 4) + 1) / T ≤
         C * (Real.log q + Real.log (T + 4) + 1) / T := by
@@ -1023,7 +955,8 @@ theorem halfPhaseTerm_power_cutoff_bound_RH {N : ℕ} [NeZero N] (hN : 2 ≤ N)
         _ = L := Real.rpow_one L
     have hlogArg : Real.log (L ^ δ + 4) ≤ L ^ δ + 3 := by
       calc
-        Real.log (L ^ δ + 4) ≤ (L ^ δ + 4) - 1 := Real.log_le_sub_one_of_pos (by positivity)
+        Real.log (L ^ δ + 4) ≤ (L ^ δ + 4) - 1 :=
+          Real.log_le_sub_one_of_pos (add_pos (Real.rpow_pos_of_pos hLpos _) (by norm_num only))
         _ = L ^ δ + 3 := by ring
     have hnum : Real.log N + Real.log (L ^ δ + 4) + 1 ≤ 3 * L := by
       have hmid : L + (L ^ δ + 3) + 1 ≤ 3 * L := by nlinarith only [hL, hTleL]

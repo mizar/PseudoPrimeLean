@@ -111,7 +111,8 @@ theorem conductor_completed_order {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Diri
     rw [Complex.cpow_def_of_ne_zero hq0, Complex.norm_exp]
     apply Real.exp_le_exp.mpr
     have hn := Complex.re_le_norm (Complex.log (q : ℂ) * (s / 2))
-    rw [norm_mul, norm_div, show ‖(2 : ℂ)‖ = 2 by norm_num] at hn
+    rw [norm_mul, norm_div,
+      show ‖(2 : ℂ)‖ = 2 from Complex.norm_of_nonneg (r := 2) zero_le_two] at hn
     exact
       (hn.trans_eq
             (by
@@ -134,8 +135,7 @@ theorem conductor_completed_even_logDeriv {q : ℕ} [NeZero q] {χ : DirichletCh
   let G := General.archimedeanGammaFactor κ
   have hΓ : G = Complex.Gammaℝ := funext RiemannXi.zeta_archimedean_factor
   have hq : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
-  have hκ : ∀ _j : Fin 1, -1 < (κ _j).re := by
-    intro j; norm_num [κ]
+  have hκ : ∀ j : Fin 1, -1 < (κ j).re := fun _ ↦ neg_one_lt_zero
   have hG : G s ≠ 0 := General.archimedeanGammaFactor_ne_zero hs hκ
   have hdG : DifferentiableAt ℂ G s := General.differentiableAt_archimedeanGammaFactor hs hκ
   have hL : χ.LFunction s ≠ 0 := by
