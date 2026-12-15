@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Analysis.LatticeQuadrature
 public import PseudoPrime.Analysis.ListSumBounds
 public import PseudoPrime.Analysis.EventualPowerComparison
 public import PseudoPrime.Analysis.DyadicOddSums
