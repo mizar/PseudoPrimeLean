@@ -28,6 +28,33 @@ theorem quarter_log2701_lower : (4 : ℝ) ≤ Real.log 2701 := by
   norm_num only [Rat.cast_ofNat] at h
   exact h
 
+/-- Above 2701, exponents at least 3/2 make each moment through degree five
+decreasing. Discard the nonnegative logarithmic term to bound the absolute
+slope in the reflected tail estimates. -/
+theorem quarter_moment_slope {t σ : ℝ} (ht : 2701 ≤ t) (hσ : 3 / 2 ≤ σ) (j : ℕ) (hj : j ≤ 5) :
+    |AnalyticNumberTheory.Arithmetic.mangoldtMomentWeightDeriv σ j t| ≤
+      σ * Real.log t ^ j * t ^ (-σ - 1) := by
+  have ht1 : 1 ≤ t := by linarith only [ht]
+  have hp := zero_lt_one.trans_le ht1
+  have hl := quarter_log2701_lower.trans (Real.log_le_log (by norm_num only) ht)
+  have hj' : (j : ℝ) ≤ 5 := by exact_mod_cast hj
+  rw [abs_of_nonpos
+      (AnalyticNumberTheory.Arithmetic.mangoldt_moment_deriv_nonpos j (by linarith only [hσ]) ht1
+        (by nlinarith only [hl, hσ, hj']))]
+  unfold AnalyticNumberTheory.Arithmetic.mangoldtMomentWeightDeriv
+  have h : 0 ≤ t ^ (-σ) * ((j : ℝ) * Real.log t ^ (j - 1) * t⁻¹) :=
+    mul_nonneg (Real.rpow_nonneg hp.le _)
+      (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (Real.log_nonneg ht1) _))
+        (inv_nonneg.mpr hp.le))
+  linarith only [h]
+
+/-- Multiplying the power weight by a square root shifts its decay exponent by one half. -/
+theorem quarter_sqrt_times_power {t : ℝ} (ht : 0 < t) (d : ℝ) :
+    Real.sqrt t * t ^ (-(d + 1 / 2)) = t ^ (-d) := by
+  rw [Real.sqrt_eq_rpow, ← Real.rpow_add ht]
+  congr 1
+  ring
+
 /-- Under RH, every finite tail of the first six reflected Mangoldt moments
 is bounded by the Chebyshev `t + t^(3/4)` envelope. The lower boundary term
 at 2701 remains explicit for the limiting tail calculation. -/

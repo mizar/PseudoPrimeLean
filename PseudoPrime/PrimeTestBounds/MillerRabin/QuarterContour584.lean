@@ -38,9 +38,7 @@ private theorem evenContourUpper {q : ℕ} [NeZero q] (a : DirichletCharacter �
     rw [Real.log_pow, Nat.cast_ofNat]
     linarith only [hhi, Real.log_le_log (by linarith only [hl]) hu]
   have hc := first_convolution_lower_584 hz hz'
-  have hd : 0 ≤ gammaDensity570 (Real.log (r ^ 2) + 14 / 5) := by
-    rw [gammaDensity570, ite_eq_left (by linarith only [hz])]
-    positivity
+  have hd := gamma_density_nonneg_570 (Real.log (r ^ 2) + 14 / 5)
   have hn := central_gamma_convolution_upper a ea hx (by linarith only [hz])
   rw [← central_gamma_pair_eq_570 a ea hx, ← right_gamma_eq_central_570 a hx, ←
     reflected_arch_eq_central_570 _ ia hx1, Complex.add_re] at hn

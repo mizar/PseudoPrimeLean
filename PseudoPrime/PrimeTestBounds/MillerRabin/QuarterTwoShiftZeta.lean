@@ -177,6 +177,11 @@ theorem twoShift_xi_poles_sub_main {x : ℝ} (hx : 1 ≤ x) :
   dsimp only [s, W, p, d]
   linear_combination h
 
+/-- Since pi is positive, the Mellin normalization is nonnegative.
+This removes its absolute value and preserves order in the pole and xi bounds. -/
+private theorem twoShift_normalizer_nonneg : 0 ≤ 1 / (2 * Real.pi) := by
+  exact one_div_nonneg.mpr (mul_pos zero_lt_two Real.pi_pos).le
+
 /-- At either half-unit pole the normalized central integral has norm at most
 3/8 for every positive scale. The pole factor has norm at most two and the
 sixth-order kernel has normalized mass 3/16. -/
@@ -224,7 +229,7 @@ theorem twoShift_central_pole_bound {p x : ℝ} (hpabs : |p| = 1 / 2) (hx : 0 < 
   change (∫ t : ℝ, ‖K.function (Complex.I * t)‖) / (2 * Real.pi) = 3 / 16 at hm
   apply (mul_le_mul_of_nonneg_left hi (norm_nonneg d)).trans_eq
   dsimp only [d, D]
-  rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), hpabs]
+  rw [Complex.norm_real, Real.norm_of_nonneg twoShift_normalizer_nonneg, hpabs]
   calc
     _ = 2 * ((∫ t : ℝ, ‖K.function (Complex.I * t)‖) / (2 * Real.pi)) := by ring
     _ = _ := by
@@ -339,8 +344,8 @@ theorem twoShift_pole_integral_gap {X : ℝ} (hX : 0 < X) (p : ℝ) :
                 hg.le)
               (norm_nonneg (quarterKernel570.function (z t))))))
   rw [MeasureTheory.integral_mul_const] at hb
-  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  apply (mul_le_mul_of_nonneg_left hb (by positivity : 0 ≤ 1 / (2 * Real.pi))).trans_eq
+  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg twoShift_normalizer_nonneg]
+  apply (mul_le_mul_of_nonneg_left hb twoShift_normalizer_nonneg).trans_eq
   have hm : quarterKernel570.mass = 3 / 16 :=
     LLS.PaperStatements.rationalPole_six_mass (by norm_num only) (by norm_num only)
   change (∫ t : ℝ, ‖quarterKernel570.function (Complex.I * t)‖) / (2 * Real.pi) = 3 / 16 at hm
@@ -533,7 +538,8 @@ private theorem twoShift_zeta_term_small (hRH : RiemannHypothesis)
     ring
   have hD : 0 < D := by linarith only [hd]
   have hscalar : (2 * (25 / 51 : ℝ)) / D ^ 3 ≤ (1 / 1000) / ‖(ρ : ℂ)‖ ^ 2 := by
-    rw [hn, div_le_div_iff₀ (pow_pos hD _) (by positivity)]
+    rw [hn,
+      div_le_div_iff₀ (pow_pos hD _) (add_pos_of_pos_of_nonneg (by norm_num only) (sq_nonneg _))]
     have h := mul_le_mul_of_nonneg_right hd2 hD.le
     dsimp only [D] at h ⊢
     nlinarith only [h, sq_nonneg t]
@@ -628,8 +634,8 @@ theorem twoShift_xi_left_decay {x : ℝ} (hx : 0 < x) :
   rw [MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall he),
     MeasureTheory.integral_mul_const] at hi
   unfold twoShiftXiLeft twoShiftXiLeftMass
-  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity), mul_assoc]
-  exact mul_le_mul_of_nonneg_left hi (by positivity)
+  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg twoShift_normalizer_nonneg, mul_assoc]
+  exact mul_le_mul_of_nonneg_left hi twoShift_normalizer_nonneg
 
 /-- Removing the explicit main term from the two-scale xi-and-poles difference
 costs at most the certified pole and zero errors plus the decaying left mass
@@ -702,7 +708,7 @@ theorem twoShift_xi_deriv_bound (hRH : RiemannHypothesis) {s : ℂ} (hs : 1 / 2 
     rw [← Real.norm_eq_abs, ← Complex.norm_real]
     congr 1
     push_cast
-    rw [Complex.ofReal_log (by positivity)]
+    rw [Complex.ofReal_log (mul_nonneg (by norm_num only) Real.pi_pos.le)]
     push_cast
     rfl
   have hne : AnalyticNumberTheory.RiemannXi.riemannXi s ≠ 0 := fun hz ↦
@@ -805,21 +811,26 @@ theorem twoShift_xi_mass_le (hRH : RiemannHypothesis) : twoShiftXiLeftMass ≤ 1
       quarter_left_norm]
     rw [show (((-9 / 16 : ℝ) : ℂ)) = (-9 / 16 : ℂ) by
         push_cast; rfl] at h
+    have hq : 0 < d ^ 2 + t ^ 2 := add_pos_of_pos_of_nonneg (sq_pos_of_pos hd) (sq_nonneg t)
+    have hd3 := pow_nonneg hq.le 3
     apply
-      (mul_le_mul (h.trans h1) (div_le_div_of_nonneg_right h2 (by positivity)) (by positivity)
-          (by positivity)).trans_eq
-    change 2 * (d ^ 2 + t ^ 2) * (2 / (d ^ 2 + t ^ 2) ^ 3) = _
-    field_simp [show d ^ 2 + t ^ 2 ≠ 0 by positivity]
+      (mul_le_mul (h.trans h1) (div_le_div_of_nonneg_right h2 hd3)
+          (div_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le) hd3)
+          (mul_nonneg zero_lt_two.le hq.le)).trans_eq
+    rw [pow_succ _ 2, div_mul_eq_div_div, mul_assoc, mul_div_cancel₀ _ hq.ne']
     ring
   have hi :=
     MeasureTheory.integral_mono_of_nonneg (Filter.Eventually.of_forall (fun _ ↦ norm_nonneg _))
       ((Analysis.integrable_scaled_cauchy_two hd).const_mul 4) (Filter.Eventually.of_forall hb)
   rw [MeasureTheory.integral_const_mul, Analysis.integral_scaled_cauchy_two hd] at hi
   unfold twoShiftXiLeftMass
-  apply (mul_le_mul_of_nonneg_left hi (by positivity : 0 ≤ 1 / (2 * Real.pi))).trans
-  dsimp only [d]
-  field_simp [Real.pi_pos.ne']
-  nlinarith only [Real.pi_pos, sq_pos_of_pos Real.pi_pos]
+  apply (mul_le_mul_of_nonneg_left hi twoShift_normalizer_nonneg).trans
+  rw [mul_left_comm, ← mul_div_assoc, one_div, inv_mul_eq_div,
+    show Real.pi / (2 * Real.pi) = 1 / 2
+      by
+      rw [div_eq_iff (mul_pos zero_lt_two Real.pi_pos).ne']
+      ring]
+  norm_num only [d]
 
 /-- Throughout the high cutoff range the difference of the two xi-and-poles
 terms differs from the difference of their main terms by at most 13/25.
@@ -2074,6 +2085,14 @@ theorem twoShift_symmetric_axis (t : ℝ) :
       rw [mul_comm, ← sq_sub_sq, mul_pow, Complex.I_sq]
       ring]
 
+/-- Multiplying the three partial fractions at a nonzero pole by its
+cubed distance gives the quadratic numerator used in the symmetric split. -/
+private theorem twoShift_pole_numerator (a u : ℂ) (hu : u ≠ 0) :
+    (3 / 16 / u + 3 * a / 16 / u ^ 2 + a ^ 2 / 8 / u ^ 3) * u ^ 3 =
+      3 / 16 * u ^ 2 + 3 * a / 16 * u + a ^ 2 / 8 := by
+  rw [add_mul, add_mul, div_mul_cancel₀ _ (pow_ne_zero _ hu), pow_succ' u 2, ← mul_assoc,
+    div_mul_cancel₀ _ hu, mul_comm u (u ^ 2), ← mul_assoc, div_mul_cancel₀ _ (pow_ne_zero _ hu)]
+
 /-- The symmetric weight splits into first, second and third powers at each pole.
 This decomposition gives the quadratic polynomial in the exponential Mellin profile. -/
 theorem twoShift_symmetric_fractions {z : ℂ} (hm : (51 / 50 : ℂ) - z ≠ 0)
@@ -2084,7 +2103,9 @@ theorem twoShift_symmetric_fractions {z : ℂ} (hm : (51 / 50 : ℂ) - z ≠ 0)
   dsimp only [twoShiftSymmetricKernel]
   generalize (51 / 50 : ℂ) = a at hm hp ⊢
   rw [mul_pow]
-  field_simp [hm, hp]
+  apply (div_eq_iff (mul_ne_zero (pow_ne_zero _ hm) (pow_ne_zero _ hp))).mpr
+  rw [add_mul, ← mul_assoc, twoShift_pole_numerator a _ hm, mul_comm ((a - z) ^ 3) ((a + z) ^ 3), ←
+    mul_assoc _ ((a + z) ^ 3), twoShift_pole_numerator a _ hp]
   ring
 
 /-- The symmetric test kernel multiplied by the four exponential shifts.
@@ -2592,7 +2613,9 @@ theorem twoShift_symmetric_line {c : ℝ} (hl : -(3 / 4 : ℝ) ≤ c) (hu : c �
       (by rwa [twoShift_line_re])
   apply hd.trans
   rw [← div_eq_mul_inv]
-  apply div_le_div_of_nonneg_left (by norm_num only) (by positivity)
+  apply
+    div_le_div_of_nonneg_left (by norm_num only)
+      (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _))
   rw [Complex.sq_norm, Complex.normSq_apply, twoShift_line_re]
   simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re, Complex.I_re,
     Complex.I_im, zero_mul, one_mul, zero_add]
@@ -2624,6 +2647,16 @@ theorem twoShift_symmetric_line_inversion {c u : ℝ} (hl : -(3 / 4 : ℝ) ≤ c
     MeasureTheory.integral_congr_ae
       (Filter.Eventually.of_forall fun t ↦
         congrArg (fun z : ℂ ↦ (u : ℂ) ^ (-((c : ℂ) + t * Complex.I)) • z) (h t).2.symm)
+
+/-- The symmetric profile is nonnegative on the whole real line because
+the exponential is positive and the quadratic has nonnegative coefficients
+in the absolute logarithm. This controls the inverse kernel and arithmetic tail. -/
+private theorem twoShift_profile_nonneg (u : ℝ) : 0 ≤ twoShiftSymmetricProfile u := by
+  have hv := abs_nonneg (Real.log u)
+  exact
+    mul_nonneg (Real.exp_pos _).le
+      (add_nonneg (add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hv))
+        (mul_nonneg (by norm_num only) (sq_nonneg _)))
 
 /-- The symmetric sixth-pole test as an admissible Mellin kernel for the character
 and principal contour formulas. Its inverse is the positive exponential quadratic,
@@ -2657,8 +2690,7 @@ noncomputable def twoShiftSymmetricMellin : LLS.PaperStatements.MellinKernel whe
     intro u hx
     rw [twoShift_symmetric_line_inversion (by norm_num only) (by norm_num only) hx,
       Complex.ofReal_re]
-    unfold twoShiftSymmetricProfile
-    positivity
+    exact twoShift_profile_nonneg u
   mellin_nonzero := by
     refine ⟨1, zero_lt_one, ?_⟩
     rw [twoShift_symmetric_line_inversion (by norm_num only) (by norm_num only) zero_lt_one,
@@ -3777,8 +3809,9 @@ theorem twoShift_unshifted_tail_le {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r
   apply h.tsum_le_tsum _ ((hW.subtype _).mul_left 4)
   intro k
   apply mul_le_mul_of_nonneg_right (by linarith only [ht k.val])
-  dsimp only [W, twoShiftSymmetricProfile]
-  positivity
+  exact
+    mul_nonneg (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.sqrt_nonneg _))
+      (twoShift_profile_nonneg _)
 
 /-- At scale one, the two equal symmetric weights reproduce the section 31
 Euler weight, including the vanishing von Mangoldt term at zero. -/
@@ -3912,7 +3945,11 @@ theorem twoShift_dual_unshifted_numeric (hRH : RiemannHypothesis) {X : ℝ} (hX 
       (51 / 50 : ℝ) ^ 5 / 120 * Real.exp ((51 / 50) * (1 / 5)) *
         ArithmeticFunction.vonMangoldt k.val *
         (k.val : ℝ) ^ (-(38 / 25 : ℝ)) := by
-    positivity
+    exact
+      mul_nonneg
+        (mul_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
+          ArithmeticFunction.vonMangoldt_nonneg)
+        (Real.rpow_nonneg (Nat.cast_nonneg _) _)
   convert mul_le_mul_of_nonneg_left hmono hc using 1 <;> ring
 
 /-- The positive half-pole cancels the full-kernel part of the outer mass

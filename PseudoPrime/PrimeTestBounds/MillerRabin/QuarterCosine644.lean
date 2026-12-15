@@ -143,7 +143,9 @@ private theorem symmetric_line {c : ℝ} (hl : -(3 / 4 : ℝ) ≤ c) (hu : c ≤
   have hd := symmetric_decay (z := (c : ℂ) + Complex.I * t) (by rwa [line_re]) (by rwa [line_re])
   apply hd.trans
   rw [← div_eq_mul_inv]
-  apply div_le_div_of_nonneg_left (by norm_num only) (by positivity)
+  apply
+    div_le_div_of_nonneg_left (by norm_num only)
+      (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg t))
   rw [Complex.sq_norm, Complex.normSq_apply, line_re]
   simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re, Complex.I_re,
     Complex.I_im, zero_mul, one_mul, zero_add]
@@ -210,7 +212,10 @@ noncomputable def quarterSymmetricMellin644 : LLS.PaperStatements.MellinKernel w
     intro u hx
     rw [symmetric_line_inversion (by norm_num only) (by norm_num only) hx, Complex.ofReal_re]
     unfold quarterSymmetricProfile644 twoShiftSymmetricProfile
-    positivity
+    exact
+      mul_nonneg (Real.exp_pos _).le
+        (add_nonneg (add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) (abs_nonneg _)))
+          (mul_nonneg (by norm_num only) (sq_nonneg _)))
   mellin_nonzero := by
     refine ⟨1, zero_lt_one, ?_⟩
     rw [symmetric_line_inversion (by norm_num only) (by norm_num only) zero_lt_one,

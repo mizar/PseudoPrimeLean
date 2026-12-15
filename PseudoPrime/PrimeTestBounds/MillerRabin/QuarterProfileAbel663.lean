@@ -215,16 +215,21 @@ private theorem profile_error_major (hRH : RiemannHypothesis) {t : ℝ} (ht : 14
     have hψ := AnalyticNumberTheory.Arithmetic.psi_four_fifths_1423_million ht h
     unfold finiteMajor
     linear_combination
-      (mul_le_mul hψ hS hS₀ (by positivity)) +
+      (mul_le_mul hψ hS hS₀ (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))) +
         (4 / 5) * (11 + 16 * (Real.log t - 23 / 2) + 6 * (Real.log t - 23 / 2) ^ 2) * he
   · have h' : t ∈ Set.Ioi (1000000 : ℝ) := lt_of_not_ge h
     rw [Set.indicator_of_mem h']
     have hψ := euler570_psi_high hRH h'.le
-    have hF : 0 ≤ finiteMajor t := by
-      unfold finiteMajor; positivity
+    have hF : 0 ≤ finiteMajor t :=
+      mul_nonneg (by norm_num only)
+        (mul_nonneg (Real.rpow_nonneg ht₀.le _)
+          (add_nonneg (add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hlog))
+            (mul_nonneg (by norm_num only) (sq_nonneg _))))
     unfold highMajor
     linear_combination
-      (mul_le_mul hψ hS hS₀ (by positivity)) + hF +
+      (mul_le_mul hψ hS hS₀
+          (mul_nonneg (Real.sqrt_nonneg _) (div_nonneg (sq_nonneg _) (by norm_num only)))) +
+        hF +
         (Real.log t ^ 2 / 24) * (11 + 16 * (Real.log t - 23 / 2) + 6 * (Real.log t - 23 / 2) ^ 2) *
           he
 
@@ -372,7 +377,7 @@ theorem quarter_profile_radius_wide_663 (hRH : RiemannHypothesis) {r : ℝ}
   have hd := mul_le_mul_of_nonneg_left hab (Real.rpow_nonneg hx₀.le (-(8 / 5)))
   have ht :=
     mul_le_mul hψ hd (mul_nonneg (Real.rpow_nonneg hx₀.le (-(8 / 5))) (abs_nonneg _))
-      (by positivity)
+      (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))
   have he : Real.sqrt x * x ^ (-(8 / 5) : ℝ) = x ^ (-(11 / 10) : ℝ) := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_add hx₀]
     norm_num only

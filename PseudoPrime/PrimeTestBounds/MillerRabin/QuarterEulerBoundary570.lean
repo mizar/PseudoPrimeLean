@@ -40,6 +40,11 @@ private theorem density2701_upper : eulerDensity570 2701 ≤ 701 / 10000000 := b
       by gcongr <;> exact log2701_bounds.2
     _ ≤ _ := by norm_num only
 
+/-- The Euler density at exponent 38/25 is nonnegative from one onwards.
+This gives a common sign for the finite endpoints and the upper limit. -/
+private theorem eulerDensity570_nonneg {t : ℝ} (ht : 1 ≤ t) : 0 ≤ eulerDensity570 t := by
+  exact quarter_euler_density_nonneg _ ht (by norm_num only) (by norm_num only) (by norm_num only)
+
 /-- The finite psi certificate and the Euler density bound control the lower boundary at 2701. -/
 theorem euler570_boundary_2701 :
     (Chebyshev.psi 2701 - 2701) * eulerDensity570 2701 ≤ 292 / 100000 := by
@@ -48,8 +53,7 @@ theorem euler570_boundary_2701 :
         (AnalyticNumberTheory.Arithmetic.psi_four_fifths_1423_million
           (by norm_num only : (1423 : ℝ) ≤ 2701) (by norm_num only))).2
   have hs : Real.sqrt 2701 ≤ 52 := (Real.sqrt_le_iff).2 ⟨by norm_num only, by norm_num only⟩
-  have hf : 0 ≤ eulerDensity570 2701 := by
-    unfold eulerDensity570; positivity
+  have hf := eulerDensity570_nonneg (by norm_num only : (1 : ℝ) ≤ 2701)
   have h :=
     mul_le_mul (he.trans (mul_le_mul_of_nonneg_left hs (by norm_num only))) density2701_upper hf
       (by norm_num only)
@@ -92,8 +96,7 @@ theorem euler570_boundary_large (hRH : RiemannHypothesis) :
     unfold eulerDensity570
     rw [hp, ← Real.rpow_intCast]
     gcongr <;> norm_num only [Int.cast_neg, Int.cast_ofNat]
-  have hf : 0 ≤ eulerDensity570 b := by
-    unfold eulerDensity570; positivity
+  have hf := eulerDensity570_nonneg (show 1 ≤ b by linarith only [hb])
   have hE : Real.sqrt b * (Real.log b ^ 2 / 24) ≤ (10 : ℝ) ^ 25 * (150 ^ 2 / 24) := by gcongr
   have h := mul_le_mul hE hd hf (by norm_num only)
   have hh := mul_le_mul_of_nonneg_right he hf
@@ -272,13 +275,6 @@ private theorem mainUpper : eulerMainTail570 ((10 : ℝ) ^ 50) ≤ 1 / 1000000 :
     Nat.reduceAdd] at h0 h1 h2
   linarith only [h0, h1, h2]
 
-/-- Endpoint moments are nonnegative above one by positivity of the tail polynomial. -/
-private theorem moment_nonneg {d x : ℝ} (hd : 0 < d) (hx : 1 ≤ x) (k : ℕ) :
-    0 ≤ eulerMomentValue570 d k x := by
-  exact
-    mul_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _)
-      (Analysis.log_power_tail_poly_nonneg hd (Real.log_nonneg hx) k)
-
 /-- Under RH, the section 31 Euler mass is at least 3.7275. Sum through ten to the fiftieth,
 combine the two Abel intervals and their boundary estimates, then use positivity of the tail. -/
 theorem euler570_total_lower (hRH : RiemannHypothesis) :
@@ -291,9 +287,11 @@ theorem euler570_total_lower (hRH : RiemannHypothesis) :
   rw [mainDiff (by norm_num only) (by norm_num only), mainDiff (by norm_num only) hb,
     lowDiff (by norm_num only) (by norm_num only), highDiff (by norm_num only) hb] at h
   have hm (k : ℕ) :=
-    moment_nonneg (by norm_num only : 0 < (51 / 50 : ℝ)) (show 1 ≤ b by linarith only [hb]) k
+    eulerMomentValue570_nonneg (by norm_num only : 0 < (51 / 50 : ℝ))
+      (show 1 ≤ b by linarith only [hb]) k
   have hv (k : ℕ) :=
-    moment_nonneg (by norm_num only : 0 < (51 / 50 : ℝ)) (by norm_num only : (1 : ℝ) ≤ 1000000) k
+    eulerMomentValue570_nonneg (by norm_num only : 0 < (51 / 50 : ℝ))
+      (by norm_num only : (1 : ℝ) ≤ 1000000) k
   have hl : 0 ≤ eulerLowError570 1000000 := by
     unfold eulerLowError570
     linarith only [hv 0, hv 1, hv 2]
@@ -343,11 +341,7 @@ private theorem finite_tail_upper (hRH : RiemannHypothesis) {a b : ℝ} (ha : 27
   rw [mainDiff (by norm_num only) hb] at hi
   rw [lowDiff ha1 hav] at el
   rw [highDiff (by norm_num only) hb] at eh
-  have hfa : 0 ≤ eulerDensity570 a := by
-    have hl := Real.log_nonneg ha1
-    have hp := zero_le_one.trans ha1
-    unfold eulerDensity570
-    positivity
+  have hfa := eulerDensity570_nonneg ha1
   have he :=
     mul_le_mul_of_nonneg_right
       (abs_le.mp
@@ -355,11 +349,14 @@ private theorem finite_tail_upper (hRH : RiemannHypothesis) {a b : ℝ} (ha : 27
             hav)).1
       hfa
   have hbm (k : ℕ) :=
-    moment_nonneg (by norm_num only : (0 : ℝ) < 13 / 25) (show 1 ≤ b by linarith only [hb]) k
+    eulerMomentValue570_nonneg (by norm_num only : (0 : ℝ) < 13 / 25)
+      (show 1 ≤ b by linarith only [hb]) k
   have hbe (k : ℕ) :=
-    moment_nonneg (by norm_num only : (0 : ℝ) < 51 / 50) (show 1 ≤ b by linarith only [hb]) k
+    eulerMomentValue570_nonneg (by norm_num only : (0 : ℝ) < 51 / 50)
+      (show 1 ≤ b by linarith only [hb]) k
   have hve (k : ℕ) :=
-    moment_nonneg (by norm_num only : (0 : ℝ) < 51 / 50) (by norm_num only : (1 : ℝ) ≤ 1000000) k
+    eulerMomentValue570_nonneg (by norm_num only : (0 : ℝ) < 51 / 50)
+      (by norm_num only : (1 : ℝ) ≤ 1000000) k
   have hmb : 0 ≤ eulerMainTail570 b := by
     unfold eulerMainTail570
     linarith only [hbm 0, hbm 1, hbm 2]
@@ -385,9 +382,7 @@ private theorem upper_boundary_zero (hRH : RiemannHypothesis) :
   have hp : 0 < t := by linarith only [ht]
   have hl : 1 ≤ Real.log t :=
     (Real.le_log_iff_exp_le hp).mpr (Real.exp_one_lt_d9.le.trans (by linarith only [ht]))
-  have hlog := zero_le_one.trans hl
-  have hd : 0 ≤ eulerDensity570 t := by
-    unfold eulerDensity570; positivity
+  have hd := eulerDensity570_nonneg (show 1 ≤ t by linarith only [ht])
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hd]
   apply (mul_le_mul_of_nonneg_right (euler570_psi_high hRH ht) hd).trans
   have hz :
@@ -397,7 +392,7 @@ private theorem upper_boundary_zero (hRH : RiemannHypothesis) :
     rw [Real.sqrt_eq_rpow, ← Real.rpow_add hp]
     norm_num only
   unfold eulerDensity570
-  have hw : 0 ≤ Real.sqrt t * t ^ (-(38 / 25 : ℝ)) * (Real.log t ^ 2 / 24) := by positivity
+  have hw := quarter_abel_factor_nonneg hp.le (-(38 / 25))
   linear_combination mul_le_mul_of_nonneg_left hz hw + Real.log t ^ 4 * he
 
 /-- Under RH the positive Euler tail above a real cutoff between 2701 and one million
@@ -474,11 +469,7 @@ theorem radius_tail_numeric {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 285) :
     unfold eulerDensity570
     have hlog := Real.log_nonneg hx1
     gcongr
-  have hn : 0 ≤ eulerDensity570 x := by
-    have hlog := Real.log_nonneg hx1
-    have hp := zero_le_one.trans hx1
-    unfold eulerDensity570
-    positivity
+  have hn := eulerDensity570_nonneg hx1
   have hs : Real.sqrt x ≤ 285 := (Real.sqrt_sq hr).le.trans hu
   have hB := mul_le_mul hs hD hn (by norm_num only)
   have hM0 := hmain 0
@@ -546,11 +537,7 @@ theorem radius_tail_numeric_574 {r : ℝ} (hl : 285 ≤ r) (hu : r ≤ 287) :
     unfold eulerDensity570
     have hlog := Real.log_nonneg hx1
     gcongr
-  have hn : 0 ≤ eulerDensity570 x := by
-    have hlog := Real.log_nonneg hx1
-    have hp := zero_le_one.trans hx1
-    unfold eulerDensity570
-    positivity
+  have hn := eulerDensity570_nonneg hx1
   have hs : Real.sqrt x ≤ 287 := (Real.sqrt_sq hr).le.trans hu
   have hB := mul_le_mul hs hD hn (by norm_num only)
   have hM0 := hmain 0
@@ -618,11 +605,7 @@ theorem radius_tail_numeric_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) :
     unfold eulerDensity570
     have hlog := Real.log_nonneg hx1
     gcongr
-  have hn : 0 ≤ eulerDensity570 x := by
-    have hlog := Real.log_nonneg hx1
-    have hp := zero_le_one.trans hx1
-    unfold eulerDensity570
-    positivity
+  have hn := eulerDensity570_nonneg hx1
   have hs : Real.sqrt x ≤ 288 := (Real.sqrt_sq hr).le.trans hu
   have hB := mul_le_mul hs hD hn (by norm_num only)
   have hM0 := hmain 0

@@ -109,7 +109,8 @@ private theorem phase_endpoint107 {r l h P Q U V M E F G T c : ℝ} (hr : 0 < r)
   have ht' : -phaseMainPoly107 x ≤ 4 * M + T := by
     unfold phaseMainPoly107
     linarith only [hm, ht, ht₁, ht₂]
-  have hmain := signed_term_cap hp ht' (Real.exp_pos _).le (by positivity)
+  have hmain :=
+    signed_term_cap hp ht' (Real.exp_pos _).le (add_nonneg (mul_nonneg (by norm_num only) hM) hT)
   have herr := signed_term_cap hq he (Real.exp_pos _).le hE
   have hF' := signed_term_cap hu hf (Real.exp_pos _).le hF
   have hG' := signed_term_cap hv hg (Real.exp_pos _).le hG

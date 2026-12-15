@@ -60,7 +60,9 @@ theorem reflected_moment_lower_644 (j : ℕ) (hj : j ≤ 5) :
   have hk' := Finset.mem_range.mp hk
   have he := Nat.sub_add_cancel (Nat.le_trans hj (by decide : 5 ≤ 6))
   have hdeg : j + k ≤ 5 := by linarith only [hk', he]
-  exact mul_le_mul_of_nonneg_left (moment_floor (j + k) hdeg) (by positivity)
+  exact
+    mul_le_mul_of_nonneg_left (moment_floor (j + k) hdeg)
+      (div_nonneg (pow_nonneg (by norm_num only) _) (Nat.cast_nonneg _))
 
 /-- Binomial expansion of a shifted reflected summand in six log moments. -/
 theorem reflected_expand_644 (z : ℝ) (n : ℕ) :

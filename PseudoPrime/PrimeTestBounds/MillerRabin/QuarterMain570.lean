@@ -27,7 +27,9 @@ private theorem scale_weight {X t : ℝ} (hx : 0 < X) (ht : 0 < t) (hb : t ≤ X
   rw [quarterKernel570, LLS.PaperStatements.rationalPole_transform _ _ _ _ hp, Complex.ofReal_re,
     Analysis.rationalPoleProfile, ite_eq_left ⟨hp, by linarith only [hlog]⟩, Real.sqrt_div ht.le]
   norm_num only [quarterWeight570, Nat.reduceMul, Nat.reduceSub, Nat.factorial, Nat.cast_ofNat]
-  field_simp [(Real.sqrt_pos.mpr hx).ne', (Real.sqrt_pos.mpr ht).ne']
+  rw [div_div_eq_mul_div _ (Real.sqrt t) (Real.sqrt X), one_div, one_div, inv_mul_eq_div,
+    inv_mul_eq_div, div_right_comm _ (Real.sqrt t) (Real.sqrt X),
+    mul_div_cancel_right₀ _ (Real.sqrt_pos.mpr hx).ne']
 
 /-- At its own positive cutoff, the weight is the unit transform divided
 by the radius. This normalizes the lower Chebyshev boundary term. -/
@@ -54,8 +56,7 @@ theorem quarter_scale_integral_570 {X a b : ℝ} (hx : 0 < X) (ha : 0 < a) (hab 
   change _ = Real.sqrt X * ∫ u in a / X..b / X, K u
   rw [← mul_assoc]
   congr 1
-  field_simp [(Real.sqrt_pos.mpr hx).ne']
-  nlinarith only [Real.sq_sqrt hx.le]
+  rw [one_div, inv_mul_eq_div, div_eq_iff (Real.sqrt_pos.mpr hx).ne', ← sq, Real.sq_sqrt hx.le]
 
 /-- Any positive supported subinterval contributes at most the full Mellin mass
 at one half, multiplied by the square root of the scale. -/
@@ -73,6 +74,14 @@ theorem quarter_integral_le_mass_570 {X a b : ℝ} (hx : 0 < X) (ha : 0 < a) (ha
       (MeasureTheory.ae_restrict_mem measurableSet_Ioi).mono
         (fun u hu ↦ div_nonneg (quarterKernel570.mellin_nonneg u hu) (Real.sqrt_nonneg u))
   · exact MeasureTheory.ae_of_all _ (fun u hu ↦ (div_pos ha hx).trans hu.1)
+
+/-- The exponential factor of the principal weight is nonnegative for every
+real argument since both the square root and the exponential are nonnegative.
+This gives the sign in the two derivative estimates. -/
+private theorem quarter_factor_nonneg (X t : ℝ) : 0 ≤ quarterFactor570 X t := by
+  exact
+    mul_nonneg (one_div_nonneg.mpr (Real.sqrt_nonneg _))
+      (div_nonneg (Real.exp_pos _).le (by norm_num only))
 
 /-- Below the unit endpoint the logarithmic derivative of the section 31 weight
 is nonnegative whenever the scale is at least 278 squared. -/
@@ -92,32 +101,33 @@ theorem quarter_small_deriv_570 {X t : ℝ} (hx : 77284 ≤ X) (ht : 0 < t) (hu 
     linarith only [hL, hT]
   apply (mul_nonneg_iff_of_pos_left ht).mp
   rw [quarter_log_deriv_570 hx0 ht]
-  apply
-    mul_nonneg
-      (by
-        unfold quarterFactor570; positivity)
+  apply mul_nonneg (quarter_factor_nonneg X t)
   have hpos : 0 ≤ 13 / 25 * quarterCoord570 X t - 5 * (51 / 50) := by linarith only [hv]
-  nlinarith only [mul_nonneg (by positivity : 0 ≤ quarterCoord570 X t ^ 4) hpos]
+  nlinarith only [mul_nonneg (Even.pow_nonneg (by decide : Even 4) (quarterCoord570 X t)) hpos]
+
+/-- At positive scale and argument, differentiating the logarithmic coordinate
+and the square root gives differentiability of the weight on the initial interval. -/
+private theorem quarter_weight_diff {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
+    DifferentiableAt ℝ (quarterWeight570 X) t := by
+  have hv :=
+    ((differentiableAt_const (2 * (7 / 5 : ℝ))).sub
+          ((differentiableAt_id.div_const X).log (div_pos ht hx).ne')).div_const
+      (2 * (25 / 51))
+  have hs := (Real.hasDerivAt_sqrt ht.ne').differentiableAt
+  exact
+    ((differentiableAt_const (1 : ℝ)).div hs (Real.sqrt_pos.mpr ht).ne').mul
+      (((hv.pow 5).mul hv.neg.exp).div_const 120)
 
 /-- For scales at least 278 squared, the weight increases up to one.
 This bounds the omitted initial segment by its endpoint value. -/
 theorem quarter_small_weight_mono_570 {X : ℝ} (hx : 77284 ≤ X) :
     MonotoneOn (quarterWeight570 X) (Set.Ioc 0 1) := by
+  have hx0 : 0 < X := by linarith only [hx]
   apply monotoneOn_of_deriv_nonneg (convex_Ioc _ _)
   · intro t ht
-    have ht0 := ht.1
-    have hx0 : 0 < X := by linarith only [hx]
-    apply ContinuousAt.continuousWithinAt
-    unfold quarterWeight570
-    fun_prop (disch := positivity)
+    exact (quarter_weight_diff hx0 ht.1).continuousAt.continuousWithinAt
   · intro t ht
-    obtain ⟨ht0, ht1⟩ := interior_subset ht
-    have hx0 : 0 < X := by linarith only [hx]
-    apply DifferentiableAt.differentiableWithinAt
-    have hs := (Real.hasDerivAt_sqrt (show t ≠ 0 from ne_of_gt ht0)).differentiableAt
-    unfold quarterWeight570
-    dsimp only
-    fun_prop (disch := positivity)
+    exact (quarter_weight_diff hx0 (interior_subset ht).1).differentiableWithinAt
   · intro t ht
     obtain ⟨ht0, ht1⟩ := interior_subset ht
     exact quarter_small_deriv_570 hx ht0 ht1
@@ -154,27 +164,37 @@ theorem quarter_missing_mass_570 {X : ℝ} (hx : 77284 ≤ X) :
   rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hm
   have hc :
     Real.sqrt X * (1 / X * (Real.sqrt X * quarterWeight570 X 1)) = quarterWeight570 X 1 := by
-    field_simp [hx0.ne']
-    nlinarith only [congrArg (fun z : ℝ ↦ z * quarterWeight570 X 1) (Real.sq_sqrt hx0.le)]
+    rw [mul_left_comm, ← mul_assoc (Real.sqrt X), ← sq, Real.sq_sqrt hx0.le, ← mul_assoc, one_div,
+      inv_mul_cancel₀ hx0.ne', one_mul]
   exact (mul_le_mul_of_nonneg_left hm hs.le).trans_eq hc
+
+/-- At scale X at least one, the support includes one. Cancelling the
+square root gives the reflected transform used in the endpoint estimates. -/
+private theorem quarter_weight_one {X : ℝ} (hx : 1 ≤ X) :
+    quarterWeight570 X 1 = (quarterKernel570.transform (1 / X)).re := by
+  have hp := zero_lt_one.trans_le hx
+  have hb := le_mul_of_one_le_right hp.le (Real.one_le_exp (by norm_num only : (0 : ℝ) ≤ 14 / 5))
+  rw [scale_weight hp zero_lt_one (hx.trans hb), Real.sqrt_div zero_le_one, Real.sqrt_one,
+    mul_div_cancel₀ _ (one_div_ne_zero (Real.sqrt_pos.mpr hp).ne')]
+
+/-- From radius 278 onward, a reflected transform below 0.003 bounds the
+omitted mass by the same amount via the endpoint weight at one. -/
+private theorem quarter_missing_of_reflected {r : ℝ} (hl : 278 ≤ r)
+    (hu : (quarterKernel570.transform (1 / r ^ 2)).re < 3 / 1000) :
+    r * (∫ u in (0 : ℝ)..1 / r ^ 2, (quarterKernel570.transform u).re / Real.sqrt u) <
+      3 / 1000 := by
+  have hx : (77284 : ℝ) ≤ r ^ 2 :=
+    (by norm_num only : (77284 : ℝ) = 278 ^ 2) ▸ pow_le_pow_left₀ (by norm_num only) hl 2
+  have hm := quarter_missing_mass_570 hx
+  rw [Real.sqrt_sq (by linarith only [hl] : 0 ≤ r),
+    quarter_weight_one (by linarith only [hx])] at hm
+  exact hm.trans_lt hu
 
 /-- On sections 31 and 62 radii the omitted principal mass is strictly below 0.003. -/
 theorem quarter_missing_mass_lt_574 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 287) :
     r * (∫ u in (0 : ℝ)..1 / r ^ 2, (quarterKernel570.transform u).re / Real.sqrt u) <
       3 / 1000 := by
-  have hr : 0 < r := by linarith only [hl]
-  have hx : (77284 : ℝ) ≤ r ^ 2 :=
-    (by norm_num only : (77284 : ℝ) = 278 ^ 2) ▸ pow_le_pow_left₀ (by norm_num only) hl 2
-  have hm := quarter_missing_mass_570 hx
-  rw [Real.sqrt_sq hr.le] at hm
-  apply hm.trans_lt
-  have he := Real.one_le_exp (by norm_num only : (0 : ℝ) ≤ 14 / 5)
-  have hb : 1 ≤ r ^ 2 * Real.exp (14 / 5) := by
-    linarith only [hx, mul_le_mul_of_nonneg_left he (sq_nonneg r)]
-  rw [scale_weight (sq_pos_of_pos hr) zero_lt_one hb, Real.sqrt_div zero_le_one, Real.sqrt_one,
-    Real.sqrt_sq hr.le, div_div_eq_mul_div, div_one, one_div, ← mul_assoc]
-  convert (quarter_reflected_weight_574 hl hu).2 using 1
-  field_simp [hr.ne']
+  exact quarter_missing_of_reflected hl (quarter_reflected_weight_574 hl hu).2
 
 /-- The two physical principal integrals contribute more than 0.717289 times
 the radius minus 0.012 on the sections 31 and 62 interval. -/
@@ -236,6 +256,20 @@ theorem quarter_integral_boundary_574 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 287
   dsimp only [X] at hi hp ⊢
   linarith only [hp, hi]
 
+/-- At positive scale, dropping the nonnegative fourth-power term in
+the logarithmic derivative bounds the derivative at one by 13/25 of the
+weight. This controls the endpoint contribution to the principal sums. -/
+private theorem quarter_deriv_one_le {X : ℝ} (hx : 0 < X) :
+    deriv (quarterWeight570 X) 1 ≤ 13 / 25 * quarterWeight570 X 1 := by
+  have hd := quarter_log_deriv_570 hx zero_lt_one
+  have hpoly : quarterWeight570 X 1 = quarterFactor570 X 1 * quarterCoord570 X 1 ^ 5 := by
+    unfold quarterWeight570 quarterFactor570 quarterCoord570
+    ring
+  rw [one_mul] at hd
+  rw [hd, hpoly]
+  have hv := Even.pow_nonneg (by decide : Even 4) (quarterCoord570 X 1)
+  nlinarith only [mul_nonneg (quarter_factor_nonneg X 1) hv]
+
 /-- Under RH the principal difference exceeds 0.717289 r minus 0.21
 on the entire radius interval used in sections 31 and 62. -/
 theorem quarter_principal_lower_574 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 287)
@@ -248,27 +282,12 @@ theorem quarter_principal_lower_574 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 287)
   have hx : 0 < X := sq_pos_of_pos hr
   have hx1 : 1 ≤ X := by
     dsimp only [X]; nlinarith only [hl, sq_nonneg (r - 1)]
-  have hb := le_mul_of_one_le_right hx.le (Real.one_le_exp (by norm_num only : (0 : ℝ) ≤ 14 / 5))
-  have hw := scale_weight hx zero_lt_one (hx1.trans hb)
-  rw [Real.sqrt_div zero_le_one, Real.sqrt_one, show Real.sqrt X = r from Real.sqrt_sq hr.le] at hw
-  have he : quarterWeight570 X 1 = (quarterKernel570.transform (1 / X)).re := by
-    rw [hw]
-    field_simp [hr.ne']
   obtain ⟨hwlo, hwhi⟩ := quarter_reflected_weight_574 hl hu
   change _ < (quarterKernel570.transform (1 / X)).re at hwlo
   change (quarterKernel570.transform (1 / X)).re < _ at hwhi
-  rw [← he] at hwlo hwhi
+  rw [← quarter_weight_one hx1] at hwlo hwhi
   have hw0 : 0 ≤ quarterWeight570 X 1 := by linarith only [hwlo]
-  have hd := quarter_log_deriv_570 hx zero_lt_one
-  rw [one_mul] at hd
-  have hf : 0 ≤ quarterFactor570 X 1 := by
-    unfold quarterFactor570; positivity
-  have hpoly : quarterWeight570 X 1 = quarterFactor570 X 1 * quarterCoord570 X 1 ^ 5 := by
-    unfold quarterWeight570 quarterFactor570 quarterCoord570
-    ring
-  have hdle : deriv (quarterWeight570 X) 1 ≤ 13 / 25 * quarterWeight570 X 1 := by
-    rw [hd, hpoly]
-    nlinarith only [mul_nonneg hf (by positivity : 0 ≤ quarterCoord570 X 1 ^ 4)]
+  have hdle := quarter_deriv_one_le hx
   have hc := mul_le_mul_of_nonneg_right Analysis.log_two_mul_pi_lt.le hw0
   have hi := quarter_integral_boundary_574 hl hu
   have hp := quarter_principal_integrals_570 hl hRH
@@ -350,27 +369,12 @@ theorem principal_lower_tenth_574 {r : ℝ} (hl : 285 ≤ r) (hu : r ≤ 287) (h
   have hx : 0 < X := sq_pos_of_pos hr
   have hx1 : 1 ≤ X := by
     dsimp only [X]; nlinarith only [hl, sq_nonneg (r - 1)]
-  have hb := le_mul_of_one_le_right hx.le (Real.one_le_exp (by norm_num only : (0 : ℝ) ≤ 14 / 5))
-  have hw := scale_weight hx zero_lt_one (hx1.trans hb)
-  rw [Real.sqrt_div zero_le_one, Real.sqrt_one, show Real.sqrt X = r from Real.sqrt_sq hr.le] at hw
-  have he : quarterWeight570 X 1 = (quarterKernel570.transform (1 / X)).re := by
-    rw [hw]
-    field_simp [hr.ne']
   obtain ⟨hwlo, hwhi⟩ := quarter_reflected_weight_574 (by linarith only [hl]) hu
   change _ < (quarterKernel570.transform (1 / X)).re at hwlo
   change (quarterKernel570.transform (1 / X)).re < _ at hwhi
-  rw [← he] at hwlo hwhi
+  rw [← quarter_weight_one hx1] at hwlo hwhi
   have hw0 : 0 ≤ quarterWeight570 X 1 := by linarith only [hwlo]
-  have hd := quarter_log_deriv_570 hx zero_lt_one
-  rw [one_mul] at hd
-  have hf : 0 ≤ quarterFactor570 X 1 := by
-    unfold quarterFactor570; positivity
-  have hpoly : quarterWeight570 X 1 = quarterFactor570 X 1 * quarterCoord570 X 1 ^ 5 := by
-    unfold quarterWeight570 quarterFactor570 quarterCoord570
-    ring
-  have hdle : deriv (quarterWeight570 X) 1 ≤ 13 / 25 * quarterWeight570 X 1 := by
-    rw [hd, hpoly]
-    nlinarith only [mul_nonneg hf (by positivity : 0 ≤ quarterCoord570 X 1 ^ 4)]
+  have hdle := quarter_deriv_one_le hx
   have hc := mul_le_mul_of_nonneg_right Analysis.log_two_mul_pi_lt.le hw0
   have hi := integral_boundary_tenth_574 hl hu
   have hp := quarter_principal_integrals_570 (by linarith only [hl]) hRH
@@ -404,19 +408,7 @@ theorem psi_boundary_positive_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) :
 theorem quarter_missing_mass_lt_576 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 288) :
     r * (∫ u in (0 : ℝ)..1 / r ^ 2, (quarterKernel570.transform u).re / Real.sqrt u) <
       3 / 1000 := by
-  have hr : 0 < r := by linarith only [hl]
-  have hx : (77284 : ℝ) ≤ r ^ 2 :=
-    (by norm_num only : (77284 : ℝ) = 278 ^ 2) ▸ pow_le_pow_left₀ (by norm_num only) hl 2
-  have hm := quarter_missing_mass_570 hx
-  rw [Real.sqrt_sq hr.le] at hm
-  apply hm.trans_lt
-  have he := Real.one_le_exp (by norm_num only : (0 : ℝ) ≤ 14 / 5)
-  have hb : 1 ≤ r ^ 2 * Real.exp (14 / 5) := by
-    linarith only [hx, mul_le_mul_of_nonneg_left he (sq_nonneg r)]
-  rw [scale_weight (sq_pos_of_pos hr) zero_lt_one hb, Real.sqrt_div zero_le_one, Real.sqrt_one,
-    Real.sqrt_sq hr.le, div_div_eq_mul_div, div_one, one_div, ← mul_assoc]
-  convert (quarter_reflected_weight_576 hl hu).2 using 1
-  field_simp [hr.ne']
+  exact quarter_missing_of_reflected hl (quarter_reflected_weight_576 hl hu).2
 
 /-- The principal integral difference exceeds 0.717289r minus 0.012 through radius 288. -/
 theorem quarter_integral_difference_576 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 288) :
@@ -487,27 +479,12 @@ theorem principal_lower_tenth_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) (h
   have hx : 0 < X := sq_pos_of_pos hr
   have hx1 : 1 ≤ X := by
     dsimp only [X]; nlinarith only [hl, sq_nonneg (r - 1)]
-  have hb := le_mul_of_one_le_right hx.le (Real.one_le_exp (by norm_num only : (0 : ℝ) ≤ 14 / 5))
-  have hw := scale_weight hx zero_lt_one (hx1.trans hb)
-  rw [Real.sqrt_div zero_le_one, Real.sqrt_one, show Real.sqrt X = r from Real.sqrt_sq hr.le] at hw
-  have he : quarterWeight570 X 1 = (quarterKernel570.transform (1 / X)).re := by
-    rw [hw]
-    field_simp [hr.ne']
   obtain ⟨hwlo, hwhi⟩ := quarter_reflected_weight_576 (by linarith only [hl]) hu
   change _ < (quarterKernel570.transform (1 / X)).re at hwlo
   change (quarterKernel570.transform (1 / X)).re < _ at hwhi
-  rw [← he] at hwlo hwhi
+  rw [← quarter_weight_one hx1] at hwlo hwhi
   have hw0 : 0 ≤ quarterWeight570 X 1 := by linarith only [hwlo]
-  have hd := quarter_log_deriv_570 hx zero_lt_one
-  rw [one_mul] at hd
-  have hf : 0 ≤ quarterFactor570 X 1 := by
-    unfold quarterFactor570; positivity
-  have hpoly : quarterWeight570 X 1 = quarterFactor570 X 1 * quarterCoord570 X 1 ^ 5 := by
-    unfold quarterWeight570 quarterFactor570 quarterCoord570
-    ring
-  have hdle : deriv (quarterWeight570 X) 1 ≤ 13 / 25 * quarterWeight570 X 1 := by
-    rw [hd, hpoly]
-    nlinarith only [mul_nonneg hf (by positivity : 0 ≤ quarterCoord570 X 1 ^ 4)]
+  have hdle := quarter_deriv_one_le hx
   have hc := mul_le_mul_of_nonneg_right Analysis.log_two_mul_pi_lt.le hw0
   have hi := integral_boundary_tenth_576 hl hu
   have hp := quarter_principal_integrals_570 (by linarith only [hl]) hRH
@@ -540,19 +517,7 @@ theorem psi_boundary_lower_584 {r : ℝ} (hl : 288 ≤ r) (hu : r ≤ 292) :
 theorem quarter_missing_mass_lt_584 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 292) :
     r * (∫ u in (0 : ℝ)..1 / r ^ 2, (quarterKernel570.transform u).re / Real.sqrt u) <
       3 / 1000 := by
-  have hr : 0 < r := by linarith only [hl]
-  have hx : (77284 : ℝ) ≤ r ^ 2 :=
-    (by norm_num only : (77284 : ℝ) = 278 ^ 2) ▸ pow_le_pow_left₀ (by norm_num only) hl 2
-  have hm := quarter_missing_mass_570 hx
-  rw [Real.sqrt_sq hr.le] at hm
-  apply hm.trans_lt
-  have he := Real.one_le_exp (by norm_num only : (0 : ℝ) ≤ 14 / 5)
-  have hb : 1 ≤ r ^ 2 * Real.exp (14 / 5) := by
-    linarith only [hx, mul_le_mul_of_nonneg_left he (sq_nonneg r)]
-  rw [scale_weight (sq_pos_of_pos hr) zero_lt_one hb, Real.sqrt_div zero_le_one, Real.sqrt_one,
-    Real.sqrt_sq hr.le, div_div_eq_mul_div, div_one, one_div, ← mul_assoc]
-  convert (quarter_reflected_weight_584 hl hu).2 using 1
-  field_simp [hr.ne']
+  exact quarter_missing_of_reflected hl (quarter_reflected_weight_584 hl hu).2
 
 /-- The principal integral difference exceeds 0.717289r minus 0.012 through radius 292. -/
 theorem quarter_integral_difference_584 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 292) :
@@ -622,27 +587,12 @@ theorem principal_lower_tenth_584 {r : ℝ} (hl : 288 ≤ r) (hu : r ≤ 292) (h
   have hx : 0 < X := sq_pos_of_pos hr
   have hx1 : 1 ≤ X := by
     dsimp only [X]; nlinarith only [hl, sq_nonneg (r - 1)]
-  have hb := le_mul_of_one_le_right hx.le (Real.one_le_exp (by norm_num only : (0 : ℝ) ≤ 14 / 5))
-  have hw := scale_weight hx zero_lt_one (hx1.trans hb)
-  rw [Real.sqrt_div zero_le_one, Real.sqrt_one, show Real.sqrt X = r from Real.sqrt_sq hr.le] at hw
-  have he : quarterWeight570 X 1 = (quarterKernel570.transform (1 / X)).re := by
-    rw [hw]
-    field_simp [hr.ne']
   obtain ⟨hwlo, hwhi⟩ := quarter_reflected_weight_584 (by linarith only [hl]) hu
   change _ < (quarterKernel570.transform (1 / X)).re at hwlo
   change (quarterKernel570.transform (1 / X)).re < _ at hwhi
-  rw [← he] at hwlo hwhi
+  rw [← quarter_weight_one hx1] at hwlo hwhi
   have hw0 : 0 ≤ quarterWeight570 X 1 := by linarith only [hwlo]
-  have hd := quarter_log_deriv_570 hx zero_lt_one
-  rw [one_mul] at hd
-  have hf : 0 ≤ quarterFactor570 X 1 := by
-    unfold quarterFactor570; positivity
-  have hpoly : quarterWeight570 X 1 = quarterFactor570 X 1 * quarterCoord570 X 1 ^ 5 := by
-    unfold quarterWeight570 quarterFactor570 quarterCoord570
-    ring
-  have hdle : deriv (quarterWeight570 X) 1 ≤ 13 / 25 * quarterWeight570 X 1 := by
-    rw [hd, hpoly]
-    nlinarith only [mul_nonneg hf (by positivity : 0 ≤ quarterCoord570 X 1 ^ 4)]
+  have hdle := quarter_deriv_one_le hx
   have hc := mul_le_mul_of_nonneg_right Analysis.log_two_mul_pi_lt.le hw0
   have hi := integral_boundary_tenth_584 hl hu
   have hp := quarter_principal_integrals_570 (by linarith only [hl]) hRH

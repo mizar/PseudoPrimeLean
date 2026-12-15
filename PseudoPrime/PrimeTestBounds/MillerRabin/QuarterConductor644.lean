@@ -45,6 +45,27 @@ theorem quarter_conductor_profile_644 {r : ℝ} (hr : 1 ≤ r) :
         (2687 / 1000 + 2 * Real.log r) ^ 5) *
       hpow
 
+/-- For a positive radius, differentiate the product of a real power and the fifth
+power of a shifted logarithm. Factoring the product rule gives the affine term
+used by the conductor, the recovery estimate and the radial comparison. -/
+theorem quarter_radial_deriv_644 (d v : ℝ) {r : ℝ} (hr : 0 < r) :
+    let z := v + 2 * Real.log r
+    HasDerivAt (fun x : ℝ ↦ x ^ (-d) * (v + 2 * Real.log x) ^ 5)
+      (r ^ (-d) * z ^ 4 * (10 - d * z) / r) r := by
+  intro z
+  apply
+    ((Real.hasDerivAt_rpow_const (p := -d) (Or.inl hr.ne')).mul
+        ((((Real.hasDerivAt_log hr.ne').const_mul 2).const_add v).pow 5)).congr_deriv
+  rw [Real.rpow_sub_one hr.ne']
+  simp only [z, Pi.pow_apply, div_eq_mul_inv, Nat.cast_ofNat]
+  ring
+
+/-- The conductor and recovery sums use four times the nonnegative envelope coefficient. -/
+theorem quarter_conductor_coeff_nonneg :
+    0 ≤ 4 * (107 / 100 : ℝ) ^ 5 * Real.exp (-(107 / 100) * (2687 / 1000)) / 120 := by
+  rw [mul_assoc, mul_div_assoc]
+  exact mul_nonneg (by norm_num only) (quarter_profile_coeff_nonneg _)
+
 /-- The logarithmic slope of the conductor term factors into a positive
 weight and an affine function of the shifted logarithm. -/
 theorem quarter_conductor_644_deriv {r : ℝ} (hr : 0 < r) :
@@ -53,15 +74,8 @@ theorem quarter_conductor_644_deriv {r : ℝ} (hr : 0 < r) :
     HasDerivAt quarterConductor644 (C * r ^ (-(57 / 50) : ℝ) * v ^ 4 * (10 - (57 / 50) * v) / r)
       r := by
   intro C v
-  have h :=
-    ((Real.hasDerivAt_rpow_const (p := -(57 / 50 : ℝ)) (Or.inl hr.ne')).mul
-          ((((Real.hasDerivAt_log hr.ne').const_mul 2).const_add (2687 / 1000)).pow 5)).const_mul
-      C
-  apply h.congr_deriv
-  rw [Real.rpow_sub_one hr.ne']
-  dsimp only [v, Pi.pow_apply]
-  field_simp [hr.ne']
-  ring
+  apply ((quarter_radial_deriv_644 (57 / 50) (2687 / 1000) hr).const_mul C).congr_deriv
+  simp only [v, mul_div_assoc, mul_assoc]
 
 /-- On the section 122 radius interval the conductor decreases and satisfies
 the lower logarithmic slope required of the total Euler remainder. -/
@@ -77,7 +91,10 @@ theorem quarter_conductor_644_slope {r : ℝ} (hr : 316 ≤ r) :
   let v := 2687 / 1000 + 2 * Real.log r
   let C : ℝ := 4 * (107 / 100) ^ 5 * Real.exp (-(107 / 100) * (2687 / 1000)) / 120
   have hW : 0 ≤ C * r ^ (-(57 / 50) : ℝ) * v ^ 4 := by
-    dsimp only [C]; positivity
+    rw [show v ^ 4 = (v ^ 2) ^ 2 by ring]
+    exact
+      mul_nonneg (mul_nonneg quarter_conductor_coeff_nonneg (Real.rpow_nonneg hp.le _))
+        (sq_nonneg _)
   have hv : 10.687 ≤ v := by
     dsimp only [v]; linarith only [hl]
   rw [(quarter_conductor_644_deriv hp).deriv]

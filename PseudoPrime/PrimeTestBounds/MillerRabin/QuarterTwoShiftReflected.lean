@@ -20,6 +20,21 @@ At shift z = log X − 1/5 its polynomial is (log t + z)^5. -/
 noncomputable def twoShiftReflectedDensity (z t : ℝ) : ℝ :=
   t ^ (-(38 / 25 : ℝ)) * (Real.log t + z) ^ 5
 
+/-- The reflected prefactor is nonnegative for every exponent.
+Use the rational normalization and exponential signs in the shifted cap estimates. -/
+theorem twoShift_factor_nonneg (u : ℝ) : 0 ≤ (51 / 50 : ℝ) ^ 5 / 120 * Real.exp u := by
+  exact mul_nonneg (by norm_num only) (Real.exp_pos _).le
+
+/-- For each natural index the exponential prefactor times the Mangoldt
+power weight is nonnegative. This preserves the order of shifted fifth powers. -/
+theorem twoShift_mangoldt_nonneg (u : ℝ) (k : ℕ) :
+    0 ≤
+      (51 / 50 : ℝ) ^ 5 / 120 * Real.exp u *
+        (ArithmeticFunction.vonMangoldt k * (k : ℝ) ^ (-(38 / 25 : ℝ))) := by
+  exact
+    mul_nonneg (twoShift_factor_nonneg u)
+      (mul_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.rpow_nonneg (Nat.cast_nonneg k) _))
+
 /-- The negative slope contains the degree-five polynomial in the error integral of (96.22). -/
 theorem twoShiftReflected_deriv (z : ℝ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (twoShiftReflectedDensity z)
@@ -248,8 +263,15 @@ private theorem twoShiftSlopeCoeff_nonneg {z : ℝ} (hz : 4 ≤ z) {k : ℕ} (hk
   interval_cases k <;>
     norm_num only [Nat.choose, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, Nat.reduceSub,
       Nat.reduceAdd] <;>
-    ring_nf <;>
-    positivity
+    ring_nf
+  all_goals
+    repeat'
+      first
+      | apply add_nonneg
+      | apply mul_nonneg
+      | exact hy
+      | exact pow_nonneg hy _
+  all_goals norm_num only
 
 /-- Under a shift of at least four the full RH slope error integral is bounded by
 six nonnegative logarithmic moments of degrees two through seven at its lower endpoint. -/
@@ -471,8 +493,11 @@ theorem twoShiftReflectedTail_numeric (hRH : RiemannHypothesis) {X : ℝ} (hX : 
   have hc (k : ℕ) : twoShiftSlopeCoeff z k ≤ C k := by
     apply div_le_div_of_nonneg_right _ (by norm_num only)
     exact
-      sub_le_sub (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hz hzU _) (by positivity))
-        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hW hzW _) (by positivity))
+      sub_le_sub
+        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hz hzU _)
+          (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)))
+        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hW hzW _)
+          (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)))
   have hmain :=
     Finset.sum_le_sum (s := Finset.range 6)
       (fun k _ ↦
@@ -503,7 +528,7 @@ theorem twoShiftReflectedTail_numeric (hRH : RiemannHypothesis) {X : ℝ} (hX : 
     mul_le_mul
       (div_le_div_of_nonneg_right (pow_le_pow_left₀ hL hl.2 2) (by norm_num only : (0 : ℝ) ≤ 24))
       hden (mul_nonneg (Real.rpow_nonneg (by norm_num only) _) (pow_nonneg (add_nonneg hL hz) _))
-      (by positivity)
+      (div_nonneg (sq_nonneg _) (by norm_num only))
   have ht := twoShiftReflectedTail_upper hRH hX
   have hroot : Real.sqrt 85264 = 292 := by norm_num only [Real.sqrt_eq_iff_mul_self_eq_of_pos]
   dsimp only at ht

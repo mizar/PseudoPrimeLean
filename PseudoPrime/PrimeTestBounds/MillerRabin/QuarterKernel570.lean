@@ -111,7 +111,7 @@ private theorem fifth_profile_antitone :
     change 5 * t ^ 4 * Real.exp (-t) + t ^ 5 * (Real.exp (-t) * -1) ≤ 0
     have h :=
       mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr ht')
-        (mul_nonneg (by positivity : 0 ≤ t ^ 4) (Real.exp_pos (-t)).le)
+        (mul_nonneg (Even.pow_nonneg (by decide : Even 4) t) (Real.exp_pos (-t)).le)
     convert h using 1; ring
 
 /-- At square cutoffs with radius from 278 through 285 the reflected unit weight

@@ -35,7 +35,11 @@ theorem section104_num_inv_horner {s : ℂ} (hs : s ≠ 0) :
             (-(872592 / 3125) +
               v * (-(151312 / 625) + v * (-(11424 / 125) + v * (1368 / 25 + v * (312 / 5)))))) := by
   dsimp only [section104Numerator]
-  field_simp [hs]
+  have step (x : ℂ) (n : ℕ) : s⁻¹ * x * s ^ (n + 1) = x * s ^ n := by
+    rw [pow_succ, mul_comm (s ^ n), ← mul_assoc, mul_right_comm s⁻¹ x s, inv_mul_cancel₀ hs,
+      one_mul]
+  rw [div_eq_iff (pow_ne_zero 6 hs), step _ 5, add_mul, step _ 4, add_mul, step _ 3, add_mul,
+    step _ 2, add_mul, step _ 1, add_mul, step _ 0]
   ring
 
 /-- A computed rectangle for the pole coefficient, using the inverse of

@@ -425,8 +425,7 @@ theorem quarter_shift_loss_compare_644 {p q s : ℕ} [NeZero p] [NeZero q] [NeZe
   rw [quarter_shift_euler_deficit_644 a b c hr hx, quarter_shift_euler_deficit_644 a b c hr hx₀]
   simp only [mul_zero, Real.exp_zero, mul_one, sub_zero]
   let D := (107 / 100 : ℝ) ^ 5 / 120 * r ^ (-(107 / 50) : ℝ)
-  have hD : 0 ≤ D := by
-    dsimp only [D]; positivity
+  have hD : 0 ≤ D := quarter_reflected_scale_nonneg hr
   have he (y : ℝ) :
     Real.exp (-((107 / 100) * h)) * (D * Real.exp ((107 / 100) * h) * y) = D * y := by
     rw [← mul_assoc, mul_left_comm, mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero,

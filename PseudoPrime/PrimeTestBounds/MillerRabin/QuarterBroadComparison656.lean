@@ -111,7 +111,7 @@ private theorem reflected_prefix_lower_656 {z : ℝ} (hz : 14.17 ≤ z) :
       Finset.sum_le_sum (s := Finset.range 6) fun j hj ↦
         mul_le_mul_of_nonneg_left (moment_floor j (Nat.le_of_lt_succ (Finset.mem_range.mp hj)))
           (mul_nonneg (Nat.cast_nonneg (Nat.choose 5 j))
-            (by positivity : (0 : ℝ) ≤ 14.17 ^ (5 - j)))
+            (pow_nonneg (by norm_num only : (0 : ℝ) ≤ 14.17) (5 - j)))
     refine le_trans ?_ h
     norm_num only [momentFloor570, Finset.sum_range_succ, Finset.sum_range_zero, Nat.choose,
       Nat.reduceSub, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one]
@@ -123,7 +123,8 @@ private theorem reflected_prefix_lower_656 {z : ℝ} (hz : 14.17 ≤ z) :
   have hp : (14.17 + Real.log n) ^ 5 ≤ (z + Real.log n) ^ 5 :=
     pow_le_pow_left₀ (by linarith only [hl]) (add_le_add hz le_rfl) 5
   have hw :=
-    mul_le_mul hp (reflected_power_lower_656 hn) (by positivity)
+    mul_le_mul hp (reflected_power_lower_656 hn)
+      (mul_nonneg (by norm_num only) (Real.rpow_nonneg (Nat.cast_nonneg _) _))
       (pow_nonneg (by linarith only [hz, hl]) 5)
   have h := mul_le_mul_of_nonneg_left hw (ArithmeticFunction.vonMangoldt_nonneg (n := n))
   rw [Real.rpow_neg (Nat.cast_nonneg n) (8 / 5 : ℝ)] at h
@@ -149,7 +150,11 @@ private theorem principal_reflect_prefix_656 {x : ℝ} (hx : 1 ≤ x) :
       have hz :=
         add_nonneg (add_nonneg (by norm_num only : (0 : ℝ) ≤ 21 / 8) (Real.log_nonneg hx))
           (Real.log_natCast_nonneg n)
-      positivity
+      exact
+        mul_nonneg
+          (mul_nonneg (quarter_profile_coeff_656 _) (Real.rpow_nonneg (zero_le_one.trans hx) _))
+          (mul_nonneg ArithmeticFunction.vonMangoldt_nonneg
+            (div_nonneg (pow_nonneg hz _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)))
   rwa [← Finset.mul_sum, h.tsum_eq] at hs
 
 /-- On the broad radius range the exponential factor in the reflected
@@ -279,7 +284,7 @@ theorem quarter_broad_gamma_comparison_656 {p q s : ℕ} [NeZero p] [NeZero q] [
 certified Gamma coefficient. -/
 private theorem broad_weight_coeff_656 : 0.8 + 3 * Real.log (2 * Real.pi) ≤ 6.48 := by
   have hπ : 2 * Real.pi ≤ 6.3 := by linarith only [Real.pi_lt_d4]
-  have hlog := Real.log_le_log (by positivity : 0 < 2 * Real.pi) hπ
+  have hlog := Real.log_le_log (mul_pos two_pos Real.pi_pos) hπ
   have hc :=
     (Analysis.rationalLogIntervalCheck_sound (N := 63 / 10) (j := 3) (n := 24) (lo := 1) (hi :=
         1.89) (by decide +kernel)).2
@@ -322,7 +327,12 @@ theorem quarter_broad_impossible_656 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero
     unfold quarterWeight656
     simp only [Real.sqrt_one, div_one, one_mul, one_div, Real.log_inv, sub_neg_eq_add]
     have hl := Real.log_nonneg (one_le_pow₀ hr₁ (n := 2))
-    positivity
+    exact
+      div_nonneg
+        (mul_nonneg
+          (pow_nonneg (mul_nonneg (by norm_num only) (add_nonneg (by norm_num only) hl)) _)
+          (Real.exp_pos _).le)
+        (by norm_num only)
   have hw' := mul_le_mul_of_nonneg_right broad_weight_coeff_656 hw
   have hru : r ≤ u := hr.2
   dsimp only at h

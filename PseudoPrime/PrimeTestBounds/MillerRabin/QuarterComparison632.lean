@@ -50,10 +50,7 @@ theorem signed_zero_upper_radius_632 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero
   have hz := reflected_integrals_632 hG.riemann hr.1 hr.2 a b c ht hA hB hC
   have hw : 0 ≤ quarterWeight570 (r ^ 2) 1 := by
     rw [section99_weight_eq_density (by linarith only [hr.1])]
-    unfold gammaDensity570
-    split_ifs
-    · positivity
-    · exact le_rfl
+    exact gamma_density_nonneg_570 _
   have hb :=
     mul_le_mul_of_nonneg_right
       (show 3 * Real.log (2 * Real.pi) ≤ 5.517 by linarith only [Analysis.log_two_mul_pi_lt]) hw
@@ -120,10 +117,7 @@ theorem signed_zero_upper_628 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero s]
   have hz := reflected_integrals_628 hG.riemann hr.1 hr.2 a b c ht hA hB hC
   have hw : 0 ≤ quarterWeight570 (r ^ 2) 1 := by
     rw [section99_weight_eq_density (by linarith only [hr.1])]
-    unfold gammaDensity570
-    split_ifs
-    · positivity
-    · exact le_rfl
+    exact gamma_density_nonneg_570 _
   have hb :=
     mul_le_mul_of_nonneg_right
       (show 3 * Real.log (2 * Real.pi) ≤ 5.517 by linarith only [Analysis.log_two_mul_pi_lt]) hw

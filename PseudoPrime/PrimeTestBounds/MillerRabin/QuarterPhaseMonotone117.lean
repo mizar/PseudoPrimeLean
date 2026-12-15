@@ -199,7 +199,8 @@ theorem phase_main_core_mono117 :
   have h₃ := phase_far_conductor_antitone117 hx.1 hy.1 hxy
   have hg :=
     mul_le_mul_of_nonneg_left h₃
-      (show 0 ≤ (51 / 50 : ℝ) ^ 5 / 30 * 0.0374 * Real.exp ((51 / 50) * (11 / 10)) by positivity)
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ (51 / 50) ^ 5 / 30 * 0.0374)
+        (Real.exp_pos ((51 / 50) * (11 / 10))).le)
   linear_combination h₁ + ((51 / 50 : ℝ) ^ 5 / 30 * 3.143) * h₂ + hg
 
 /-- The integrated RH slope envelope decreases as the logarithmic cutoff
@@ -222,7 +223,7 @@ theorem phase_euler_error_antitone117 :
     have hl := Real.log_le_log (Real.exp_pos x) ht.1
     rw [Real.log_exp] at hl
     exact
-      mul_nonneg (by positivity)
+      mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) (div_nonneg (sq_nonneg _) (by norm_num only)))
         (neg_nonneg.mpr
           (three_shift_density_deriv_neg hp (by linarith only [hl, Set.mem_Ici.mp hx])).le)
   linarith only [h, hi]

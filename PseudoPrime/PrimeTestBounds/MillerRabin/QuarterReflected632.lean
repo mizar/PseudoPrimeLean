@@ -51,7 +51,7 @@ theorem reflected_shifted_of_cap {r u L C : ℝ} (hl : 313 ≤ r) (hb : 14 / 5 +
         mul_le_mul_of_nonneg_left
           (reflected_coeff_le_570 j (Nat.le_of_lt_succ (Finset.mem_range.mp hj)))
           (mul_nonneg (Nat.cast_nonneg (Nat.choose 5 j)) (pow_nonneg hz (5 - j))))
-  apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left (h.trans hc) (by positivity))
+  apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left (h.trans hc) (reflected_scale_nonneg z))
   rw [mul_assoc, Finset.mul_sum]
   have hd (j : ℕ) :
     Real.exp (-(51 / 50 : ℝ) * z) * ((Nat.choose 5 j : ℝ) * z ^ (5 - j) * reflectedCoeff570 j) =

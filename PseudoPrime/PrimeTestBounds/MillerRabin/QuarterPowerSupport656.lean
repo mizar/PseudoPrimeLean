@@ -221,7 +221,8 @@ theorem quarter_power_row_lower_656 {p k : ℕ} (hp : p.Prime) (hk : k ≠ 0) {r
   have hw := (mul_le_mul_of_nonneg_left he (pow_nonneg hz 5)).trans hf
   have hq : l / s ≤ Real.log p / Real.sqrt (p ^ k : ℕ) :=
     (div_le_div_of_nonneg_left hl hsq hs).trans (div_le_div_of_nonneg_right hlog hsq.le)
-  have hV : 0 ≤ v ^ 5 * Real.exp (-v) / 120 := by positivity
+  have hV : 0 ≤ v ^ 5 * Real.exp (-v) / 120 :=
+    div_nonneg (mul_nonneg (pow_nonneg hv.1 _) (Real.exp_pos _).le) (by norm_num only)
   have hh :=
     mul_le_mul_of_nonneg_left
       ((mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hw (by norm_num only))

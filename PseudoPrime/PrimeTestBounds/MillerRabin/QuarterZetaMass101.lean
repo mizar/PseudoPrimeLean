@@ -21,8 +21,7 @@ private noncomputable def massWeight (t : ℝ) : ℝ :=
   (51 / 50 : ℝ) ^ 5 / ((51 / 50 : ℝ) ^ 2 + t ^ 2) ^ 3
 
 private theorem massWeight_nonneg (t : ℝ) : 0 ≤ massWeight t := by
-  unfold massWeight
-  positivity
+  exact div_nonneg (by norm_num only) (pow_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) _)
 
 private theorem massWeight_antitone {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
     massWeight t ≤ massWeight s := by
@@ -152,7 +151,7 @@ private theorem finite_weighted_mass (hRH : RiemannHypothesis)
         (fun ρ hρ ↦ (Finset.mem_filter.mp hρ).2)
     have hh' :=
       mul_le_mul_of_nonneg_left (hh.trans (section104_ordinate_tail_le hRH hc))
-        (show 0 ≤ A by positivity)
+        (show 0 ≤ A by norm_num only [A])
     rw [Finset.mul_sum] at hh'
     apply (Finset.sum_le_sum (fun ρ hρ ↦ ?_)).trans hh'
     have hw := high_mass_weight (Finset.mem_filter.mp hρ).2

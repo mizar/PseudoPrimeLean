@@ -23,7 +23,7 @@ private theorem small_weight_decay632 {X t : ℝ} (hX : 0 < X) (ht : 0 < t) (hu 
     dsimp only [z]; linarith only [hz]
   have hy : 0 ≤ y := neg_nonneg.mpr (Real.log_nonpos ht.le hu)
   have hlog := Real.add_one_le_exp (y / z)
-  have hp := pow_le_pow_left₀ (by positivity : 0 ≤ y / z + 1) hlog 5
+  have hp := pow_le_pow_left₀ (add_nonneg (div_nonneg hy hz0.le) zero_le_one) hlog 5
   rw [← Real.exp_natCast_mul, Nat.cast_ofNat] at hp
   have h₁ : (z + y) ^ 5 ≤ z ^ 5 * Real.exp ((9 / 25) * y) := by
     have hb : 5 / z ≤ (9 / 25 : ℝ) :=
@@ -37,7 +37,7 @@ private theorem small_weight_decay632 {X t : ℝ} (hX : 0 < X) (ht : 0 < t) (hu 
     have h := mul_le_mul_of_nonneg_left (hp.trans he) (pow_nonneg hz0.le 5)
     calc
       _ = z ^ 5 * (y / z + 1) ^ 5 := by
-        rw [← mul_pow]; congr 1; field_simp [hz0.ne']; ring
+        rw [← mul_pow, mul_add, mul_div_cancel₀ _ hz0.ne', mul_one, add_comm]
       _ ≤ _ := h
   have hlt : Real.log (t / X) = -y - Real.log X := by
     rw [Real.log_div ht.ne' hX.ne']
@@ -73,7 +73,11 @@ private theorem small_weight_decay632 {X t : ℝ} (hX : 0 < X) (ht : 0 < t) (hu 
           (1 / Real.exp (Real.log t * (1 / 2))) * ((51 / 50 : ℝ) ^ 5 / 120) *
             Real.exp (-(51 / 50) * z) *
             Real.exp (-(51 / 50) * y)
-        by positivity)
+        from
+        mul_nonneg
+          (mul_nonneg (mul_nonneg (one_div_nonneg.mpr (Real.exp_pos _).le) (by norm_num only))
+            (Real.exp_pos _).le)
+          (Real.exp_pos _).le)
   dsimp only [z] at hh hscale ⊢
   simp only [neg_mul] at hh hscale ⊢
   linear_combination
@@ -131,6 +135,7 @@ theorem quarter_missing_mass_ratio632 {X : ℝ} (hX : 1 ≤ X) (hz : 14 ≤ 14 /
           (29 / 25) :=
       by ring
     _ = _ := by
-      rw [hs, hp]; field_simp [hx.ne']
+      rw [hs, hp, mul_right_comm X, mul_one_div, div_self hx.ne', one_mul]
+      ring
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

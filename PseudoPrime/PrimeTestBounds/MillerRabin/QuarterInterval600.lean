@@ -206,8 +206,21 @@ theorem section99_conductor_deriv {r : ℝ} (hr : 0 < r) :
   apply h.congr_deriv
   rw [Real.rpow_sub_one hr.ne']
   dsimp only [v, Pi.pow_apply]
-  field_simp [hr.ne']
+  simp only [div_eq_mul_inv]
   ring
+
+/-- The fourth-power factor of the conductor derivative is nonnegative for
+positive radii. Its exponential and even power preserve both slope comparisons. -/
+private theorem conductor_scale_nonneg {r : ℝ} (hr : 0 < r) (v : ℝ) :
+    0 ≤
+      4 * (51 / 50) ^ 5 * Real.exp (-(51 / 50) * (14 / 5)) / 120 * r ^ (-(26 / 25) : ℝ) *
+        v ^ 4 := by
+  exact
+    mul_nonneg
+      (mul_nonneg
+        (div_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le) (by norm_num only))
+        (Real.rpow_nonneg hr.le _))
+      (Even.pow_nonneg (by decide : Even 4) v)
 
 /-- On the section 99 radius interval the conductor decreases and satisfies
 the lower logarithmic slope required of the total Euler remainder. -/
@@ -222,8 +235,7 @@ theorem section99_conductor_slope {r : ℝ} (hr : 292 ≤ r) :
     linarith only [he, hr]
   let v := 14 / 5 + 2 * Real.log r
   let C : ℝ := 4 * (51 / 50) ^ 5 * Real.exp (-(51 / 50) * (14 / 5)) / 120
-  have hW : 0 ≤ C * r ^ (-(26 / 25) : ℝ) * v ^ 4 := by
-    dsimp only [C]; positivity
+  have hW : 0 ≤ C * r ^ (-(26 / 25) : ℝ) * v ^ 4 := conductor_scale_nonneg hp v
   have hv : 10.8 ≤ v := by
     dsimp only [v]; linarith only [hl]
   rw [(section99_conductor_deriv hp).deriv]
@@ -271,7 +283,7 @@ theorem euler_row_envelope {E : ℝ → ℝ} {a b r M U c : ℝ} (hc : 0 ≤ c) 
     have hval := (hmono (Set.left_mem_Icc.mpr hab) ht' ht'.1).trans hm
     have hpos : 0 ≤ c * M / a := div_nonneg (mul_nonneg hc hM) ha.le
     have hmul := mul_le_mul_of_nonneg_right ht'.1 hpos
-    have he : a * (c * M / a) = c * M := by field_simp [ha.ne']
+    have he : a * (c * M / a) = c * M := mul_div_cancel₀ _ ha.ne'
     rw [he] at hmul
     apply le_of_mul_le_mul_left (a := t) _ (ha.trans_le ht'.1)
     linarith only [hmul, mul_le_mul_of_nonneg_left hval hc, hs t ht']
@@ -405,9 +417,14 @@ theorem section99_moment_slope {d r : ℝ} (hd : 0 < d) (hr : 1 ≤ r) (k : ℕ)
                 (Analysis.log_power_tail_poly_nonneg hd hz j)))
     change -(2 * d * (x ^ (-d) * _)) ≤ _
     rw [Real.rpow_sub_one hx.ne']
-    dsimp only [x] at *
-    field_simp [hpos.ne']
-    linarith only [hp]
+    have he :
+      r * (-(Real.log x ^ k * (x ^ (-d) / x)) * (2 * r)) = -(2 * (x ^ (-d) * Real.log x ^ k)) := by
+      calc
+        _ = -(2 * (x * (x ^ (-d) / x) * Real.log x ^ k)) := by
+          dsimp only [x]; ring
+        _ = _ := by rw [mul_div_cancel₀ _ hx.ne']
+    rw [he]
+    linarith only [mul_le_mul_of_nonneg_left hp (Real.rpow_nonneg hx.le (-d))]
   · exact
       mul_nonpos_of_nonpos_of_nonneg
         (neg_nonpos.mpr (mul_nonneg (pow_nonneg hz _) (Real.rpow_nonneg hx.le _)))
@@ -477,12 +494,8 @@ theorem quarter_euler_slope_sharp {r : ℝ} (hr : 292 ≤ r) :
   have hcond : -(26 / 25) * section99Conductor r ≤ r * deriv section99Conductor r := by
     rw [(section99_conductor_deriv hp).deriv]
     unfold section99Conductor
-    rw [show ∀ x : ℝ, r * (x / r) = x from fun x ↦ by field_simp [hp.ne']]
-    have h₀ :
-      0 ≤
-        4 * (51 / 50) ^ 5 * Real.exp (-(51 / 50) * (14 / 5)) / 120 * r ^ (-(26 / 25) : ℝ) *
-          (14 / 5 + 2 * Real.log r) ^ 4 := by
-      positivity
+    rw [mul_div_cancel₀ _ hp.ne']
+    have h₀ := conductor_scale_nonneg hp (14 / 5 + 2 * Real.log r)
     nlinarith only [h₀]
   rw [h.deriv]
   linarith only [hcond, hlo]

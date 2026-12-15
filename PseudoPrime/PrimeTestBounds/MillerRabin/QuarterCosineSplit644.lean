@@ -431,7 +431,10 @@ theorem quarter_xi_cosine_abs_644 (hRH : RiemannHypothesis) {b : ℝ} (hb : 0 �
     unfold LLS.PaperStatements.MellinKernel.zetaKernelZeroTerm
     rw [norm_mul, norm_mul, quarter_zero_norm_644]
     change _ * ‖quarterSymmetricKernel644 _‖ = _
-    rw [symmetric_axis, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    rw [symmetric_axis, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg
+        (div_nonneg (by norm_num only)
+          (pow_nonneg (add_nonneg (by norm_num only) (sq_nonneg _)) _))]
   rw [quarter_xi_cosine_644 hRH hb, ← Complex.re_tsum hs]
   exact
     (Complex.abs_re_le_norm _).trans
@@ -514,7 +517,8 @@ theorem quarter_shifted_half_pole_644 {r : ℝ} (hr : 0 < r) (h : ℝ) :
     he, Real.exp_sub, Real.exp_log hr]
   rw [show ((2687 / 1000 : ℝ) + h) / 2 = 2687 / 2000 + h / 2 by ring, Real.exp_add, neg_div,
     Real.exp_neg]
-  field_simp [(Real.exp_pos (2687 / 2000)).ne', (Real.exp_pos (h / 2)).ne']
+  rw [div_mul_eq_div_div, ← mul_div_assoc, ← mul_div_assoc, mul_right_comm,
+    mul_div_cancel_right₀ _ (Real.exp_ne_zero _), div_eq_mul_inv]
 
 /-- Under RH and agreement on primes through the squared radius, replace the
 three common xi contours in the signed comparison by their uniform lower

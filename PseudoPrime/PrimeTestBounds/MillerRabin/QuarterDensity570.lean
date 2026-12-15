@@ -24,13 +24,25 @@ noncomputable def quarterCoord570 (X t : ℝ) : ℝ :=
 noncomputable def quarterFactor570 (X t : ℝ) : ℝ :=
   (1 / Real.sqrt t) * (Real.exp (-quarterCoord570 X t) / 120)
 
+/-- For positive t, the reciprocal square root and the exponential give a positive
+factor. This determines the sign of the density from its polynomial part. -/
+theorem quarter_factor_pos_570 {X t : ℝ} (ht : 0 < t) : 0 < quarterFactor570 X t := by
+  exact
+    mul_pos (one_div_pos.mpr (Real.sqrt_pos.mpr ht)) (div_pos (Real.exp_pos _) (by norm_num only))
+
+/-- For positive t and coordinate, the multiplier of the two root factors is positive.
+Combine the factor sign with the positive cube before testing the sign between roots. -/
+theorem quarter_density_scale_pos {X t : ℝ} (ht : 0 < t) (hv : 0 < quarterCoord570 X t) :
+    0 < quarterFactor570 X t / t * quarterCoord570 X t ^ 3 * (13 / 25) ^ 2 := by
+  exact mul_pos (mul_pos (div_pos (quarter_factor_pos_570 ht) ht) (pow_pos hv _)) (by norm_num only)
+
 private theorem coord_deriv {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
     HasDerivAt (quarterCoord570 X) (-(51 / 50) / t) t := by
   have hlog := ((hasDerivAt_id t).div_const X).log (div_pos ht hx).ne'
   apply
     (((hasDerivAt_const t (2 * (7 / 5 : ℝ))).sub hlog).div_const (2 * (25 / 51 : ℝ))).congr_deriv
   simp only [id_eq]
-  field_simp [hx.ne', ht.ne']
+  rw [div_div_div_cancel_right₀ hx.ne']
   ring
 
 private theorem factor_deriv {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
@@ -40,8 +52,9 @@ private theorem factor_deriv {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
       (((coord_deriv hx ht).neg.exp).div_const 120)
   apply h.congr_deriv
   simp only [Pi.neg_apply, Pi.div_apply, quarterFactor570]
-  field_simp [ht.ne', (Real.sqrt_pos.mpr ht).ne']
-  nlinarith only [Real.sq_sqrt ht.le]
+  rw [Real.sq_sqrt ht.le]
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
 
 /-- On positive inputs the logarithmic derivative is the exponential factor
 times a polynomial of degrees four and five in the shifted coordinate. -/
@@ -58,7 +71,8 @@ theorem quarter_log_deriv_570 {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
     show deriv (fun u ↦ quarterFactor570 X u * quarterCoord570 X u ^ 5) t = _ from
       ((factor_deriv hx ht).mul ((coord_deriv hx ht).pow 5)).deriv]
   dsimp only [Pi.pow_apply, v]
-  field_simp [ht.ne']
+  rw [mul_add, ← mul_assoc, mul_div_cancel₀ _ ht.ne', mul_left_comm t, mul_left_comm t,
+    mul_div_cancel₀ _ ht.ne']
   ring
 
 /-- The second Abel density has a cubic factor in the shifted coordinate.
@@ -80,7 +94,7 @@ theorem quarter_second_density_570 {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
       (((hv.pow 5).const_mul (13 / 25)).sub ((hv.pow 4).const_mul (5 * (51 / 50))))
   rw [he.deriv_eq, show deriv F t = _ from hf.deriv]
   dsimp only [Pi.sub_apply, Pi.pow_apply, v]
-  field_simp [ht.ne']
+  simp only [div_eq_mul_inv]
   ring
 
 /-- Between the arithmetic cutoff and the end of support, the second Abel density
@@ -105,8 +119,7 @@ theorem quarter_outer_density_nonneg {X t : ℝ} (hx : 0 < X) (hl : X ≤ t)
           10 * (51 / 50) * (13 / 25) * quarterCoord570 X t +
         20 * (51 / 50) ^ 2 := by
     nlinarith only [hu', sq_nonneg (quarterCoord570 X t)]
-  have hf : 0 ≤ quarterFactor570 X t := by
-    unfold quarterFactor570; positivity
+  have hf := (quarter_factor_pos_570 (X := X) ht).le
   rw [quarter_second_density_570 hx ht]
   exact mul_nonneg (mul_nonneg (div_nonneg hf ht.le) (pow_nonneg hv 3)) hq
 
@@ -132,9 +145,7 @@ theorem quarter_density_nonpos_iff {X t : ℝ} (hx : 0 < X) (ht : 0 < t)
       51 / 26 * (5 - Real.sqrt 5) ≤ quarterCoord570 X t ∧
         quarterCoord570 X t ≤ 51 / 26 * (5 + Real.sqrt 5) := by
   rw [quarter_density_roots_570 hx ht, mul_assoc]
-  have hf : 0 < quarterFactor570 X t := by
-    unfold quarterFactor570; positivity
-  have hp : 0 < quarterFactor570 X t / t * quarterCoord570 X t ^ 3 * (13 / 25) ^ 2 := by positivity
+  have hp := quarter_density_scale_pos ht hv
   rw [← mul_zero (quarterFactor570 X t / t * quarterCoord570 X t ^ 3 * (13 / 25) ^ 2),
     mul_le_mul_iff_right₀ hp, mul_nonpos_iff]
   have hlt : (51 / 26 : ℝ) * (5 - Real.sqrt 5) < 51 / 26 * (5 + Real.sqrt 5) := by
@@ -170,8 +181,25 @@ theorem quarter_sqrt_primitive_deriv {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
   rw [quarter_second_density_570 hx ht]
   dsimp only [v, quarterFactor570]
   rw [neg_one_mul]
-  field_simp [ht.ne', (Real.sqrt_pos.mpr ht).ne']
+  rw [← mul_assoc (Real.sqrt t), ← mul_assoc (Real.sqrt t), ← mul_div_assoc (Real.sqrt t), ←
+    mul_assoc (Real.sqrt t), mul_one_div, div_self (Real.sqrt_pos.mpr ht).ne']
   ring
+
+/-- For positive X the second Abel density is continuous at every positive t.
+Use the polynomial formula on a positive neighborhood for the variation integrals. -/
+theorem quarter_density_continuous_570 {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
+    ContinuousAt (deriv fun u ↦ u * deriv (quarterWeight570 X) u) t := by
+  have he :=
+    Filter.eventually_of_mem (isOpen_Ioi.mem_nhds ht : Set.Ioi (0 : ℝ) ∈ nhds t)
+      (fun u hu ↦ quarter_second_density_570 (t := u) hx hu)
+  apply ContinuousAt.congr _ (Filter.EventuallyEq.symm he)
+  unfold quarterFactor570 quarterCoord570
+  fun_prop (disch :=
+    first
+    | exact ht.ne'
+    | exact hx.ne'
+    | exact (Real.sqrt_pos.mpr ht).ne'
+    | exact div_ne_zero ht.ne' hx.ne')
 
 /-- On any positive interval, the signed square-root variation equals the difference
 of the explicit primitive at its endpoints. -/
@@ -186,13 +214,6 @@ theorem quarter_sqrt_moment_570 {X a b : ℝ} (hx : 0 < X) (ha : 0 < a) (hab : a
   apply ContinuousOn.intervalIntegrable
   apply Real.continuous_sqrt.continuousOn.mul
   intro t h
-  apply ContinuousAt.continuousWithinAt
-  have he :=
-    Filter.eventually_of_mem (isOpen_Ioi.mem_nhds (ht h) : Set.Ioi (0 : ℝ) ∈ nhds t)
-      (fun u hu ↦ quarter_second_density_570 (t := u) hx hu)
-  apply ContinuousAt.congr _ (Filter.EventuallyEq.symm he)
-  have ht' := ht h
-  unfold quarterFactor570 quarterCoord570
-  fun_prop (disch := positivity)
+  exact (quarter_density_continuous_570 hx (ht h)).continuousWithinAt
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -179,7 +179,8 @@ private theorem fifth_increasing :
     change 0 ≤ 5 * t ^ 4 * Real.exp (-t) + t ^ 5 * (Real.exp (-t) * -1)
     have hu : t ≤ 5 := (interior_subset ht : t ∈ Set.Icc 0 5).2
     have h :=
-      mul_nonneg (sub_nonneg.mpr hu) (mul_nonneg (by positivity : 0 ≤ t ^ 4) (Real.exp_pos (-t)).le)
+      mul_nonneg (sub_nonneg.mpr hu)
+        (mul_nonneg (Even.pow_nonneg (by decide : Even 4) t) (Real.exp_pos (-t)).le)
     linarith only [h]
 
 private theorem power_term_mono {m U : ℕ} (hb : U ^ 2 < m ∧ m ≤ 16 * 285 ^ 2) {a r : ℝ}
@@ -195,7 +196,7 @@ private theorem power_term_mono {m U : ℕ} (hb : U ^ 2 < m ∧ m ≤ 16 * 285 ^
     Real.log_le_log (div_pos (Nat.cast_pos.mpr hm0) (sq_pos_of_pos hr))
       (div_le_div_of_nonneg_left (Nat.cast_nonneg m) (sq_pos_of_pos haP) hx)
   have h16 : Real.log ((m : ℝ) / a ^ 2) ≤ Real.log ((2 : ℝ) ^ 4) := by
-    apply Real.log_le_log (by positivity)
+    apply Real.log_le_log (div_pos (Nat.cast_pos.mpr hm0) (sq_pos_of_pos haP))
     apply (div_le_iff₀ (sq_pos_of_pos haP)).mpr
     have h :=
       mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 285) ha0 2)
@@ -210,7 +211,7 @@ private theorem power_term_mono {m U : ℕ} (hb : U ^ 2 < m ∧ m ≤ 16 * 285 ^
   apply mul_le_mul_of_nonneg_right _ (ArithmeticFunction.vonMangoldt_nonneg)
   unfold quarterWeight570
   dsimp only
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (one_div_nonneg.mpr (Real.sqrt_nonneg _))
   apply div_le_div_of_nonneg_right _ (by norm_num only)
   apply fifth_increasing
   · constructor <;> norm_num only <;> linarith only [hs, ha, h0]
@@ -332,10 +333,13 @@ private theorem row_sound (a : Row) {R : ℕ} (hR : 0 < R) (ha : a.Valid R) :
   have hv := (Rat.cast_le (K := ℝ)).mpr h4
   simp only [Row.v, Rat.cast_div, Rat.cast_mul, Rat.cast_sub, Rat.cast_pow, Rat.cast_natCast,
     Rat.cast_ofNat, Rat.cast_zero] at hl hm hn hs hu hv ht
-  apply credit_lower hR hp hj hl (hm.2.trans hu) _ _ ht _ hv (by positivity) (by positivity) hn
+  apply
+    credit_lower hR hp hj hl (hm.2.trans hu) _ _ ht _ hv
+      (div_nonneg (Nat.cast_nonneg _) (by norm_num only))
+      (div_nonneg (Nat.cast_nonneg _) (by norm_num only)) hn
   · linarith only [hm.2]
   · linarith only [hm.1]
-  · exact (Real.sqrt_le_iff.mpr ⟨by positivity, hs⟩)
+  · exact Real.sqrt_le_iff.mpr ⟨div_nonneg (Nat.cast_nonneg _) (by norm_num only), hs⟩
 
 private def rows : List Row :=
   [⟨47, 3, 6, 0, 3850147, 245464, 245465, 322216, 35331311⟩,

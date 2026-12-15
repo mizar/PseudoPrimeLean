@@ -137,8 +137,7 @@ private theorem prefix_term_bound (j n : ℕ) (hn : n < 128) :
   simp only [Rat.cast_natCast] at hl hp
   have hn₀ : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hscaled (k : ℕ) : 0 ≤ (scaled k : ℝ) := by
-    unfold scaled
-    positivity
+    exact Rat.cast_nonneg.mpr (div_nonneg (Nat.cast_nonneg _) (by norm_num only))
   have hl₀ := pow_le_pow_left₀ (hscaled (row.2.1 - 1)) hl.1 j
   have hl₁ := pow_le_pow_left₀ (Real.log_natCast_nonneg n) hl.2 j
   have h₀ := mul_le_mul hl₀ hp.1 (hscaled (row.2.2 - 1)) (pow_nonneg (Real.log_natCast_nonneg n) _)

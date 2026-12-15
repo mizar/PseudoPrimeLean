@@ -89,7 +89,9 @@ theorem quarter_correction_mono_663 {K : Finset ℕ} (hK : K ⊆ quarterCorrecti
         80 * (ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-(8 / 5) : ℝ)) := by
   apply Finset.sum_le_sum_of_subset_of_nonneg hK
   intro n _ _
-  positivity
+  exact
+    mul_nonneg (by norm_num only)
+      (mul_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _))
 
 /-- Prime-prefix agreement forces trace three on the entire correction
 window, since every generating prime is below the squared radius. -/

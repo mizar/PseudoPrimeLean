@@ -187,7 +187,7 @@ theorem ref_cap_antitone117 {h : ℝ} (hh : h = 1 / 50 ∨ h = 11 / 10) :
   intro x hx y hy hxy
   change threeShiftReflectedCap (Real.exp y) h ≤ threeShiftReflectedCap (Real.exp x) h
   rw [ref_cap_log_eq117, ref_cap_log_eq117]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (twoShift_factor_nonneg _)
   rcases hh with rfl | rfl
   · exact add_le_add (near_ref_main_antitone117 hx hy hxy) (near_ref_error_antitone117 hx hy hxy)
   · exact add_le_add (far_ref_main_antitone117 hx hy hxy) (far_ref_error_antitone117 hx hy hxy)
@@ -213,7 +213,8 @@ private theorem ref_cap_box117 {h x m e M E K : ℝ} (hm : Real.exp (-(77 / 50) 
     add_nonneg (mul_nonneg ((Real.exp_pos _).le.trans hm) hM0)
       (mul_nonneg ((Real.exp_pos _).le.trans he) hE0)
   calc
-    _ ≤ _ * (m * M + e * E) := mul_le_mul_of_nonneg_left (add_le_add ha hb) (by positivity)
+    _ ≤ _ * (m * M + e * E) :=
+      mul_le_mul_of_nonneg_left (add_le_add ha hb) (twoShift_factor_nonneg _)
     _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hK (by norm_num only)) hsum
 
 /-- Evaluate the near reflected cap with upper bounds for the logarithm and

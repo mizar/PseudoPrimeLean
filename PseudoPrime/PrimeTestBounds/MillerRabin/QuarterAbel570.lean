@@ -45,6 +45,16 @@ theorem quarter_summand_570 {X : ℝ} (hX : 0 < X) {n : ℕ} (hn : 0 < n)
   norm_num only [quarterWeight570, Nat.reduceMul, Nat.reduceSub, Nat.factorial, Nat.cast_ofNat]
   ring
 
+/-- At positive t, a coordinate of class Cⁿ gives a weight of class Cⁿ.
+Combine smoothness of the reciprocal square root and the exponential for Abel summation. -/
+theorem quarter_profile_smooth (n : ℕ) {v : ℝ → ℝ} {t : ℝ} (ht : 0 < t) (hv : ContDiffAt ℝ n v t) :
+    ContDiffAt ℝ n (fun u ↦ 1 / Real.sqrt u * (v u ^ 5 * Real.exp (-v u) / 120)) t := by
+  have hs : ContDiffAt ℝ n Real.sqrt t := Real.contDiffAt_sqrt ht.ne'
+  fun_prop (disch :=
+    first
+    | exact ht.ne'
+    | exact (Real.sqrt_pos.mpr ht).ne')
+
 /-- On any positive subinterval of the support, the principal sum has an exact
 Abel formula with both endpoint atoms and the psi-weighted derivative integral. -/
 theorem quarter_principal_abel_570 {X a b : ℝ} (hX : 0 < X) (ha : 0 < a) (hab : a ≤ b)
@@ -53,10 +63,13 @@ theorem quarter_principal_abel_570 {X a b : ℝ} (hX : 0 < X) (ha : 0 < a) (hab 
       quarterWeight570 X b * Chebyshev.psi b - quarterWeight570 X a * Chebyshev.psi a -
         ∫ t in a..b, deriv (quarterWeight570 X) t * Chebyshev.psi t := by
   have hc {t : ℝ} (ht : 0 < t) : ContDiffAt ℝ 1 (quarterWeight570 X) t := by
-    have hs : ContDiffAt ℝ 1 Real.sqrt t := Real.contDiffAt_sqrt ht.ne'
     unfold quarterWeight570
     dsimp only
-    fun_prop (disch := positivity)
+    apply quarter_profile_smooth 1 ht
+    fun_prop (disch :=
+      first
+      | exact div_ne_zero ht.ne' hX.ne'
+      | exact hX.ne')
   have hd (t : ℝ) (ht : t ∈ Set.Icc a b) := hc (ha.trans_le ht.1)
   have hder : ContinuousOn (deriv (quarterWeight570 X)) (Set.Icc a b) := by
     have hu : ContDiffOn ℝ 1 (quarterWeight570 X) (Set.Ioi 0) := fun t ht ↦ (hc ht).contDiffWithinAt
@@ -115,7 +128,7 @@ theorem quarter_combined_abel_570 {X : ℝ} (hX : 1 ≤ X) :
   have hxB : X ≤ B := le_mul_of_one_le_right hx.le (Real.one_le_exp (by norm_num only))
   have hlog : Real.log (B / X) = 14 / 5 := by
     rw [show B / X = Real.exp (14 / 5) by
-        dsimp only [B]; field_simp [hx.ne'],
+        dsimp only [B]; rw [mul_div_cancel_left₀ _ hx.ne'],
       Real.log_exp]
   have hu :=
     quarter_principal_abel_570 hx (by norm_num only : (0 : ℝ) < 1 / 2)
@@ -143,11 +156,14 @@ private theorem quarter_weight_smooth {X : ℝ} (hX : 0 < X) :
   have hw : ContDiffOn ℝ 2 W (Set.Ioi 0) := by
     intro t ht
     have ht' : 0 < t := ht
-    have hs : ContDiffAt ℝ 2 Real.sqrt t := Real.contDiffAt_sqrt ht'.ne'
     apply ContDiffAt.contDiffWithinAt
     unfold W quarterWeight570
     dsimp only
-    fun_prop (disch := positivity)
+    apply quarter_profile_smooth 2 ht'
+    fun_prop (disch :=
+      first
+      | exact div_ne_zero ht'.ne' hX.ne'
+      | exact hX.ne')
   exact ⟨hw, contDiffOn_id.mul (hw.deriv_of_isOpen isOpen_Ioi (by decide))⟩
 
 /-- Integrating the second logarithmic derivative against one logarithmic atom
@@ -281,6 +297,35 @@ theorem quarter_log_integral_570 {X b : ℝ} (hX : 0 < X) (hb : 1 ≤ b)
   exact
     (quarter_second_abel_570 hX (zero_le_one.trans hb) hs).trans (by rw [log_sum_integral hb hq])
 
+/-- If a differentiable coordinate vanishes at a positive endpoint, the weight
+and its derivative vanish there. Factor out the fifth power before applying the
+product rule to eliminate the upper boundary terms in Abel summation. -/
+theorem quarter_profile_jet {B : ℝ} {v : ℝ → ℝ} (hb : 0 < B) (hv : v B = 0)
+    (hd : DifferentiableAt ℝ v B) :
+    let W := fun t : ℝ ↦ 1 / Real.sqrt t * (v t ^ 5 * Real.exp (-v t) / 120)
+    W B = 0 ∧ deriv W B = 0 := by
+  intro W
+  let g := fun t : ℝ ↦ 1 / Real.sqrt t * (Real.exp (-v t) / 120)
+  have hg : DifferentiableAt ℝ g B := by
+    dsimp only [g]
+    fun_prop (disch :=
+      first
+      | exact hb.ne'
+      | exact (Real.sqrt_pos.mpr hb).ne')
+  have he : W = fun t ↦ v t ^ 5 * g t := by
+    funext t
+    dsimp only [W, g]
+    ring
+  rw [he]
+  have h := ((hd.hasDerivAt.pow 5).mul hg.hasDerivAt).deriv
+  constructor
+  · change v B ^ 5 * g B = 0
+    rw [hv]
+    ring
+  · change deriv (v ^ 5 * g) B = 0
+    rw [h, Pi.pow_apply, hv]
+    ring
+
 /-- At the upper support endpoint the fifth-order zero kills both boundary terms. -/
 theorem quarter_support_jet_570 {X : ℝ} (hx : 0 < X) :
     let B := X * Real.exp (14 / 5)
@@ -292,26 +337,12 @@ theorem quarter_support_jet_570 {X : ℝ} (hx : 0 < X) :
     dsimp only [v, B]
     rw [mul_div_cancel_left₀ _ hx.ne', Real.log_exp]
     norm_num only
-  have hd : DifferentiableAt ℝ v B := by
-    dsimp only [v]
-    fun_prop (disch := positivity)
-  let g := fun t : ℝ ↦ 1 / Real.sqrt t * (Real.exp (-v t) / 120)
-  have hg : DifferentiableAt ℝ g B := by
-    dsimp only [g]
-    fun_prop (disch := positivity)
-  have he : quarterWeight570 X = fun t ↦ v t ^ 5 * g t := by
-    funext t
-    dsimp only [quarterWeight570, v, g]
-    ring
-  rw [he]
-  have h := ((hd.hasDerivAt.pow 5).mul hg.hasDerivAt).deriv
-  constructor
-  · change v B ^ 5 * g B = 0
-    rw [hv]
-    ring
-  · change deriv (v ^ 5 * g) B = 0
-    rw [h, Pi.pow_apply, hv]
-    ring
+  apply quarter_profile_jet hb hv
+  dsimp only [v]
+  fun_prop (disch :=
+    first
+    | exact div_ne_zero hb.ne' hx.ne'
+    | exact hx.ne')
 
 /-- The difference of four cutoff sums and the full series equals two log-weighted
 Mangoldt integrals with only the endpoint terms at X surviving. -/

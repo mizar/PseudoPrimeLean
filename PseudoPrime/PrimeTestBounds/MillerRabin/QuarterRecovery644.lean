@@ -24,15 +24,7 @@ private theorem recovery_factor_deriv (v : ℝ) {r : ℝ} (hr : 0 < r) :
     let z := v + 2 * Real.log r
     HasDerivAt (quarterRecoveryFactor v) (r ^ (-(107 / 50) : ℝ) * z ^ 4 * (10 - (107 / 50) * z) / r)
       r := by
-  intro z
-  have h :=
-    (Real.hasDerivAt_rpow_const (p := -(107 / 50 : ℝ)) (Or.inl hr.ne')).mul
-      ((((Real.hasDerivAt_log hr.ne').const_mul 2).const_add v).pow 5)
-  apply h.congr_deriv
-  rw [Real.rpow_sub_one hr.ne']
-  dsimp only [z, Pi.pow_apply]
-  field_simp [hr.ne']
-  ring
+  exact quarter_radial_deriv_644 (107 / 50) v hr
 
 private theorem recovery_log_lower {r : ℝ} (hr : 316 ≤ r) : 4 ≤ Real.log r := by
   have hp : 0 < r := by linarith only [hr]
@@ -77,7 +69,7 @@ comparison, so the same endpoint certificate will serve all four rows. -/
 theorem quarter_recovery_at_322 {r : ℝ} (hr : r ∈ Set.Icc 316 322) :
     quarterRecovery644 322 ≤ quarterRecovery644 r := by
   unfold quarterRecovery644
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (quarter_conductor_coeff_nonneg)
   apply Finset.sum_le_sum
   intro m hm
   have hm1 : (1 : ℝ) ≤ m := by
@@ -123,9 +115,7 @@ theorem quarter_reflected_recovery_644 {r : ℝ} (hr : r ∈ Set.Icc 316 322) {N
     Finset.sum_le_sum
       (fun m hm ↦ by
         simpa only [one_mul] using mul_le_mul_of_nonneg_right (neg_le.mpr (ht m)) (hW hm))
-  have hC : 0 ≤ C := by
-    dsimp only [C]
-    positivity
+  have hC : 0 ≤ C := quarter_profile_coeff_nonneg _
   have h := quarter_recovery_at_322 hr
   have hEq : quarterRecovery644 r = 4 * C * (∑ m ∈ Finset.Ioc 2701 99000, W m) := by
     unfold quarterRecovery644

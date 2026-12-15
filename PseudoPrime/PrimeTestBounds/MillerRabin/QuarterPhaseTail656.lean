@@ -34,7 +34,7 @@ private theorem phase_full_656 {s : ℂ} {L t : ℝ} (hL : 0 < L) (ht : L ≤ |t
         (div_le_div_of_nonneg_left (by norm_num only) (mul_pos (sq_pos_of_pos hp) (pow_pos hL _))
           hden)
         (sq_nonneg _)
-    _ = _ := by field_simp [hp.ne', hL.ne']
+    _ = _ := by rw [div_mul_eq_div_div_swap, div_mul_cancel₀ _ (sq_pos_of_pos hp).ne']
 
 /-- The rational inverse-square envelope at a positive lower ordinate.
 The coefficient sum uses the derivative part and the Mellin part. -/
@@ -62,8 +62,7 @@ theorem quarter_phase_norm_budget_656 {L t : ℝ} (hL : 0 < L) (ht : L ≤ |t|) 
       norm_num only [Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re,
         Complex.ofReal_im, zero_mul, one_mul, zero_add, Complex.div_ofNat_im, Complex.one_im]
     exact he ▸ Complex.abs_im_le_norm w
-  have hC : 0 ≤ 4 * C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ 4 * C := mul_nonneg (by norm_num only) (quarter_profile_coeff_656 _)
   let F := fun j : ℕ ↦ (quarterPhaseCoeff656 j : ℂ) / (w * s ^ (j + 1))
   let G := (11 / 10 : ℂ) ^ 5 * Complex.exp (Complex.I * ((21 / 8 : ℝ) * t : ℝ)) / s ^ 6
   have h := norm_add_le (((4 * C : ℝ) : ℂ) * ∑ j ∈ Finset.range 6, F j) G
@@ -74,7 +73,8 @@ theorem quarter_phase_norm_budget_656 {L t : ℝ} (hL : 0 < L) (ht : L ≤ |t|) 
   have hv := phase_full_656 hL ht hs
   have hc :=
     mul_le_mul_of_nonneg_right quarter_phase_normalization_656.2
-      (show 0 ≤ ∑ j ∈ Finset.range 6, |quarterPhaseCoeff656 j| / L ^ j by positivity)
+      (Finset.sum_nonneg (s := Finset.range 6) fun j _ ↦
+        div_nonneg (abs_nonneg (quarterPhaseCoeff656 j)) (pow_nonneg hL.le j))
   change ‖((4 * C : ℝ) : ℂ) * (∑ j ∈ Finset.range 6, F j) + G‖ * |t| ^ 2 ≤ _
   unfold quarterPhaseBudget656
   change (4 * C) * _ ≤ _ at hc

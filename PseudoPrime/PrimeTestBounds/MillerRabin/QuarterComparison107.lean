@@ -92,7 +92,7 @@ private theorem conductor_313_lower : 3 ≤ section99Conductor 313 := by
     (by norm_num only :
           (3 : ℝ) ≤
             (4 * (51 / 50) ^ 5 * (57 / 1000) / 120) * (0.002538 * (14 / 5 + 11.49) ^ 5)).trans
-      (mul_le_mul hc ha (by norm_num only) (by positivity))
+      (mul_le_mul hc ha (by norm_num only) (le_trans (by norm_num only) hc))
 
 private theorem section107_euler_row {r : ℝ} (hr : r ∈ Set.Icc 300 313) :
     section99Conductor r + 4 * positiveTail570 (r ^ 2) ≤ 3.78087 + 0.0162 * (313 - r) := by

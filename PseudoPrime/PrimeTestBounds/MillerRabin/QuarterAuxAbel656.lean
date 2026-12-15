@@ -91,6 +91,14 @@ private theorem aux_density_hasDeriv {t : ℝ} (ht : 0 < t) :
     rw [Real.rpow_sub_one ht.ne', div_eq_mul_inv]
     ring
 
+/-- Both the auxiliary quadratic and its slope are nonnegative for nonnegative
+arguments. The coefficient signs give the bounds for both Abel majorants. -/
+private theorem aux_poly_sign {u : ℝ} (hu : 0 ≤ u) :
+    0 ≤ quarterAuxTailPoly656 u ∧ 0 ≤ 6.19661190 + 2 * 3.305751637 * u := by
+  exact
+    ⟨add_nonneg (mul_nonneg (by norm_num only) hu) (mul_nonneg (by norm_num only) (sq_nonneg _)),
+      add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hu)⟩
+
 /-- For t above the split, the absolute slope costs at most the sum
 of the two nonnegative components of the logarithmic slope polynomial. -/
 theorem quarter_aux_density_slope_656 {t : ℝ} (ht : Real.exp (119 / 10) ≤ t) :
@@ -101,10 +109,7 @@ theorem quarter_aux_density_slope_656 {t : ℝ} (ht : Real.exp (119 / 10) ≤ t)
   rw [(aux_density_hasDeriv hp).deriv, abs_mul, abs_of_nonneg (Real.rpow_nonneg hp.le _)]
   apply mul_le_mul_of_nonneg_left _ (Real.rpow_nonneg hp.le _)
   unfold quarterAuxSlope656
-  have hQ : 0 ≤ quarterAuxTailPoly656 (Real.log t - 119 / 10) := by
-    unfold quarterAuxTailPoly656
-    positivity
-  have hD : 0 ≤ 6.19661190 + 2 * 3.305751637 * (Real.log t - 119 / 10) := by positivity
+  obtain ⟨hQ, hD⟩ := aux_poly_sign hu
   rw [abs_le]
   constructor <;> linarith only [hQ, hD]
 
@@ -230,8 +235,10 @@ private theorem aux_low_nonneg {t : ℝ} (ht : Real.exp (119 / 10) ≤ t) :
     0 ≤ quarterAuxFiniteMajor656 t := by
   have hp := (Real.exp_pos _).trans_le ht
   have hu := sub_nonneg.mpr ((Real.le_log_iff_exp_le hp).mpr ht)
-  unfold quarterAuxFiniteMajor656 quarterAuxSlope656 quarterAuxTailPoly656
-  positivity
+  obtain ⟨hQ, hD⟩ := aux_poly_sign hu
+  exact
+    mul_nonneg (by norm_num only)
+      (mul_nonneg (Real.rpow_nonneg hp.le _) (add_nonneg (mul_nonneg (by norm_num only) hQ) hD))
 
 private theorem aux_density_integrable {x : ℝ} (hx : 1 ≤ x) :
     MeasureTheory.IntegrableOn quarterAuxDensity656 (Set.Ioi x) := by
@@ -557,7 +564,8 @@ private theorem aux_high_integral_bound :
         10) (lo := 0) (hi := 251188644 / 10 ^ 15) (by decide +kernel)).2
   norm_num only [Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat, Nat.cast_ofNat, neg_div] at hp
   exact
-    ((mul_le_mul_of_nonneg_left hB (by positivity)).trans
+    ((mul_le_mul_of_nonneg_left hB
+              (div_nonneg (Real.rpow_nonneg (by norm_num only) _) (by norm_num only))).trans
           (mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hp (by norm_num only))
             (by norm_num only))).trans
       (by norm_num only)

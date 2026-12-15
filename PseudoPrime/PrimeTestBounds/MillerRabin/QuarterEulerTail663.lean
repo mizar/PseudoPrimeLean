@@ -114,7 +114,7 @@ theorem quarter_euler_split_above_663 {r : ℝ} (hr : 328 ≤ r) (d : ℕ → �
     apply Summable.of_norm_bounded (hb.norm.mul_left 4)
     intro n
     simp only [k, norm_mul, Real.norm_of_nonneg (hd n).1]
-    exact mul_le_mul_of_nonneg_right (hd n).2 (by positivity)
+    exact mul_le_mul_of_nonneg_right (hd n).2 (mul_nonneg (norm_nonneg _) (norm_nonneg _))
   have hs := (hg.subtype (fun n ↦ ⌊r ^ 2⌋₊ < n)).tsum_add (hk.subtype (fun n ↦ ⌊r ^ 2⌋₊ < n))
   change (∑' n : N, (g n.val + k n.val)) = (∑' n : N, g n.val) + (∑' n : N, k n.val) at hs
   have h₁ (n : N) :

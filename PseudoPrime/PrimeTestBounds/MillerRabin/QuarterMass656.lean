@@ -56,7 +56,13 @@ theorem quarter_mass_tail_cap_656 {p q s : ℕ} (a : DirichletCharacter ℂ p)
     have hp : 0 ≤ quarterSymmetricProfile656 (k.val : ℝ) := by
       rw [symmetric_profile_value hpos]
       unfold quarterAuxProfile656
-      positivity
+      exact
+        div_nonneg
+          (mul_nonneg (Real.exp_pos _).le
+            (add_nonneg
+              (add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) (abs_nonneg _)))
+              (mul_nonneg (by norm_num only) (sq_nonneg _))))
+          (by norm_num only)
     have hα := sub_nonneg.mpr (ht k.val).2
     have hα' : 3 - ((a k.val).re + (b k.val).re + (c k.val).re) ≤ 4 := by
       linarith only [(ht k.val).1]
@@ -90,7 +96,11 @@ theorem quarter_mass_tail_cap_656 {p q s : ℕ} (a : DirichletCharacter ℂ p)
         · simp only [W, hk, ArithmeticFunction.map_zero, zero_mul, le_refl]
         · have hlog := Real.log_natCast_nonneg k.val
           unfold W eulerDensity656
-          positivity)
+          exact
+            mul_nonneg ArithmeticFunction.vonMangoldt_nonneg
+              (mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+                (add_nonneg (add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hlog))
+                  (mul_nonneg (by norm_num only) (sq_nonneg _)))))
       (fun _ ↦ le_rfl) (hW.subtype _) (hW.subtype _)
   have hsplit := hW.sum_add_tsum_subtype_compl S
   have hbound := signed_tail_upper_656 hRH ((by norm_num only : (2701 : ℝ) ≤ 103684).trans hX) hu
@@ -441,7 +451,9 @@ theorem quarter_finite_comparison_656 {p q s : ℕ} [NeZero p] [NeZero q] [NeZer
     unfold quarterWeight656
     dsimp only
     have hv := mul_nonneg (by norm_num only : (0 : ℝ) ≤ 11 / 10) (sub_nonneg.mpr hlog)
-    positivity
+    exact
+      mul_nonneg (one_div_nonneg.mpr (Real.sqrt_nonneg _))
+        (div_nonneg (mul_nonneg (pow_nonneg hv _) (Real.exp_pos _).le) (by norm_num only))
   have he : Real.exp (21 / 8) ≤ x := by
     have h₃ : Real.exp 3 ≤ (3 : ℝ) ^ 3 := by
       rw [show (3 : ℝ) = 1 * ((3 : ℕ) : ℝ) by norm_num only, Real.exp_mul_natCast, one_mul,
@@ -631,6 +643,12 @@ theorem quarter_prime_sum_prefix_656 {x : ℝ} (hx : 0 < x) :
   rw [quarter_prime_sum_moments_656 hx]
   simp only [quarter_prime_moment_prefix_656 hx.le]
 
+/-- The fixed coefficient in the prime window is nonnegative by the sign
+of the exponential. This preserves the order of both prime sum estimates. -/
+private theorem prime_window_coeff_nonneg :
+    0 ≤ (11 / 10 : ℝ) ^ 5 / 120 * Real.exp (-(11 / 10) * (21 / 8)) := by
+  exact mul_nonneg (by norm_num only) (Real.exp_pos _).le
+
 /-- On a scale interval with positive lower endpoint, bound the prime sum
 by one enlarged window. Use the lower endpoint for the decreasing power
 and the upper endpoint for the increasing fifth-power polynomial. -/
@@ -649,8 +667,7 @@ theorem quarter_prime_sum_window_le_656 {l x u : ℝ} (hl : 0 < l) (hlx : l ≤ 
       (if n.Prime then Real.log n else 0)
   have hx := hl.trans_le hlx
   have hu := hx.trans_le hxu
-  have hc : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hc : 0 ≤ C := prime_window_coeff_nonneg
   have hG {v : ℝ} (hv : 0 < v) {n : ℕ} (hn : n ∈ Finset.Ioc 0 ⌊Real.exp (21 / 8) * v⌋₊) :
     0 ≤ 21 / 8 + Real.log v - Real.log n := by
     have he := Real.exp_pos (21 / 8 : ℝ)
@@ -763,8 +780,7 @@ theorem quarter_prime_sum_rational_le_656 {x : ℝ} (hx : 0 < x) {L U : ℕ} (hL
   let C := (11 / 10 : ℝ) ^ 5 / 120 * Real.exp (-(11 / 10) * (21 / 8)) * x ^ (-(11 / 10) : ℝ)
   let G := fun (w : ℝ) (n : ℕ) ↦
     (n : ℝ) ^ (3 / 5 : ℝ) * (w + 12 - Real.log n) ^ 5 * (if n.Prime then Real.log n else 0)
-  have hCV : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hCV : 0 ≤ C := mul_nonneg prime_window_coeff_nonneg (Real.rpow_nonneg hx.le _)
   have hKU : 0 ≤ (K : ℝ) := hCV.trans hK
   have hST : S ⊆ T := Finset.Ioc_subset_Ioc hL hU
   have hV : x ≤ V :=

@@ -84,7 +84,8 @@ private theorem fifth_increasing :
     change 0 ≤ 5 * t ^ 4 * Real.exp (-t) + t ^ 5 * (Real.exp (-t) * -1)
     have hu : t ≤ 5 := (interior_subset ht : t ∈ Set.Icc 0 5).2
     have h :=
-      mul_nonneg (sub_nonneg.mpr hu) (mul_nonneg (by positivity : 0 ≤ t ^ 4) (Real.exp_pos (-t)).le)
+      mul_nonneg (sub_nonneg.mpr hu)
+        (mul_nonneg (Even.pow_nonneg (by decide : Even 4) t) (Real.exp_pos (-t)).le)
     linarith only [h]
 
 private theorem profile_lower {z v : ℝ} (hz : 0 ≤ z) (hz' : z ≤ 357 / 125) (hv : 357 / 125 - z ≤ v)
@@ -160,7 +161,10 @@ private theorem credit_le_term {r : ℝ} (hl : 278 ≤ r) {k : ℕ} (hk : k ∈ 
     rw [ve]; linarith only [hs]
   have hmul :=
     mul_le_mul hprof hkl (by norm_num only) (mul_nonneg (pow_nonneg hv 5) (Real.exp_pos _).le)
-  have hscl := mul_le_mul_of_nonneg_left hmul (show 0 ≤ 4 / (k : ℝ) / 120 by positivity)
+  have hscl :=
+    mul_le_mul_of_nonneg_left hmul
+      (div_nonneg (div_nonneg (by norm_num only : (0 : ℝ) ≤ 4) (Nat.cast_nonneg k))
+        (by norm_num only : (0 : ℝ) ≤ 120))
   convert hscl using 1 <;> ring
 
 attribute [local irreducible] squarePrimes in

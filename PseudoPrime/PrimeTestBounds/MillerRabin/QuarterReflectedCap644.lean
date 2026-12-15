@@ -38,24 +38,9 @@ private theorem moment_slope {t : ℝ} (ht : 2701 ≤ t) (j : ℕ) (hj : j ≤ 5
       (157 / 100 : ℝ) * Real.log t ^ j * t ^ (-(257 / 100 : ℝ)) := by
   have ht1 : 1 ≤ t := by linarith only [ht]
   have hp := zero_lt_one.trans_le ht1
-  have hl := quarter_log2701_lower.trans (Real.log_le_log (by norm_num only) ht)
-  have hj' : (j : ℝ) ≤ 5 := by exact_mod_cast hj
-  rw [moment_deriv hp,
-    abs_of_nonpos
-      (AnalyticNumberTheory.Arithmetic.mangoldt_moment_deriv_nonpos j (by norm_num only) ht1
-        (by linarith only [hl, hj']))]
-  unfold AnalyticNumberTheory.Arithmetic.mangoldtMomentWeightDeriv
-  rw [show -(157 / 100 : ℝ) - 1 = -(257 / 100 : ℝ) by norm_num only]
-  have hlog := Real.log_nonneg ht1
-  have h : 0 ≤ t ^ (-(157 / 100 : ℝ)) * ((j : ℝ) * Real.log t ^ (j - 1) * t⁻¹) := by positivity
-  linarith only [h]
-
-/-- Multiplying the power weight by a square root shifts its decay exponent by one half. -/
-private theorem sqrt_times_power {t : ℝ} (ht : 0 < t) (d : ℝ) :
-    Real.sqrt t * t ^ (-(d + 1 / 2)) = t ^ (-d) := by
-  rw [Real.sqrt_eq_rpow, ← Real.rpow_add ht]
-  congr 1
-  ring
+  rw [moment_deriv hp]
+  simpa only [show -(157 / 100 : ℝ) - 1 = -(257 / 100 : ℝ) by norm_num only] using
+    quarter_moment_slope ht (by norm_num only : (3 / 2 : ℝ) ≤ 157 / 100) j hj
 
 /-- On the finite certificate range, the centered Abel error density is bounded by
 a logarithmic moment of the same degree. -/
@@ -64,8 +49,10 @@ theorem reflected_error_low_644 {t : ℝ} (ht : 2701 ≤ t) (hu : t ≤ 1000000)
       (4 / 5 * (157 / 100) : ℝ) * eulerMoment570 (107 / 100) j t := by
   rw [abs_mul]
   have he := AnalyticNumberTheory.Arithmetic.psi_four_fifths_1423_million (by linarith only [ht]) hu
-  have hh := mul_le_mul he (moment_slope ht j hj) (abs_nonneg _) (by positivity)
-  have hr := sqrt_times_power (show 0 < t by linarith only [ht]) (207 / 100)
+  have hh :=
+    mul_le_mul he (moment_slope ht j hj) (abs_nonneg _)
+      (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))
+  have hr := quarter_sqrt_times_power (show 0 < t by linarith only [ht]) (207 / 100)
   norm_num only at hr
   apply hh.trans_eq
   unfold eulerMoment570
@@ -80,8 +67,9 @@ theorem reflected_error_high_644 (hRH : RiemannHypothesis) {t : ℝ} (ht : 10000
   rw [abs_mul]
   have he := euler570_psi_high hRH ht
   have hh :=
-    mul_le_mul he (moment_slope (by linarith only [ht]) j hj) (abs_nonneg _) (by positivity)
-  have hr := sqrt_times_power (show 0 < t by linarith only [ht]) (207 / 100)
+    mul_le_mul he (moment_slope (by linarith only [ht]) j hj) (abs_nonneg _)
+      (mul_nonneg (Real.sqrt_nonneg _) (div_nonneg (sq_nonneg _) (by norm_num only)))
+  have hr := quarter_sqrt_times_power (show 0 < t by linarith only [ht]) (207 / 100)
   norm_num only at hr
   apply hh.trans_eq
   unfold eulerMoment570
@@ -135,12 +123,10 @@ private theorem point_major (hRH : RiemannHypothesis) {t : ℝ} (ht : 2701 < t) 
     |(Chebyshev.psi t - t) * deriv (eulerMoment570 (57 / 100) j) t| ≤ errorMajor j t := by
   by_cases hv : 1000000 < t
   · rw [errorMajor, Set.indicator_of_mem (show t ∈ Set.Ioi (1000000 : ℝ) from hv)]
-    have hl := Real.log_nonneg (show 1 ≤ t by linarith only [ht])
-    have hp : 0 ≤ t := by linarith only [ht]
+    have ht₁ : 1 ≤ t := by linarith only [ht]
     apply (reflected_error_high_644 hRH hv.le j hj).trans
     apply le_add_of_nonneg_left
-    unfold eulerMoment570
-    positivity
+    exact mul_nonneg (by norm_num only) (eulerMoment570_nonneg ht₁ j)
   · rw [errorMajor, Set.indicator_of_notMem (show t ∉ Set.Ioi (1000000 : ℝ) from hv), add_zero]
     exact reflected_error_low_644 ht.le (le_of_not_gt hv) j hj
 
@@ -156,14 +142,13 @@ private theorem boundary_zero (hRH : RiemannHypothesis) (j : ℕ) :
   apply squeeze_zero_norm' _ h
   · filter_upwards [Filter.eventually_ge_atTop (1000000 : ℝ)] with t ht
     have hp : 0 < t := by linarith only [ht]
-    have hl := Real.log_nonneg (show 1 ≤ t by linarith only [ht])
-    have hw : 0 ≤ eulerMoment570 (57 / 100) j t := by
-      unfold eulerMoment570; positivity
+    have hw := eulerMoment570_nonneg (d := 57 / 100) (show 1 ≤ t by linarith only [ht]) j
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hw]
     apply (mul_le_mul_of_nonneg_right (euler570_psi_high hRH ht) hw).trans_eq
     unfold eulerMoment570
     rw [show -(57 / 100 : ℝ) - 1 = -(107 / 100 + 1 / 2 : ℝ) by norm_num only, pow_add]
-    linear_combination (Real.log t ^ j * Real.log t ^ 2 / 24) * sqrt_times_power hp (107 / 100)
+    linear_combination
+      (Real.log t ^ j * Real.log t ^ 2 / 24) * quarter_sqrt_times_power hp (107 / 100)
 
 /-- The explicit complementary moment bound in equation (122.23), including the main
 integral, the correction at 2701 and the two error integrals. -/
@@ -217,8 +202,7 @@ theorem reflected_tail_cap_from_644 (hRH : RiemannHypothesis) {B : ℕ} (hB : 27
   simp only [hn, Nat.floor_natCast] at h
   have hmain : (∫ t in Set.Ioi (B : ℝ), f t) = eulerMomentValue570 (57 / 100) j B :=
     Analysis.log_power_tail_integral (by norm_num only) hB₁ j
-  have hf : 0 ≤ f B := by
-    unfold f eulerMoment570; positivity
+  have hf : 0 ≤ f B := eulerMoment570_nonneg hB₁ j
   have hb :=
     mul_le_mul_of_nonneg_right
       (abs_le.mp
@@ -278,6 +262,18 @@ theorem reflected_weight_tail_644 (hRH : RiemannHypothesis) {z : ℝ} (hz : 0 �
       ∑ j ∈ Finset.range 6, (Nat.choose 5 j : ℝ) * z ^ (5 - j) * reflectedCap644 j := by
   exact reflected_weight_tail_from_644 hRH (B := 2701) (by norm_num only) (by norm_num only) hz
 
+/-- The unshifted radius factor is nonnegative by the sign of the real power.
+This keeps the order in the reflected tail and the shift loss comparisons. -/
+theorem quarter_reflected_scale_nonneg {r : ℝ} (hr : 0 < r) :
+    0 ≤ (107 / 100 : ℝ) ^ 5 / 120 * r ^ (-(107 / 50) : ℝ) := by
+  exact mul_nonneg (by norm_num only) (Real.rpow_nonneg hr.le _)
+
+/-- Multiplying the radius factor by the positive shift exponential preserves
+its sign for both the tail and deficit bounds. -/
+private theorem shifted_scale_nonneg {r : ℝ} (hr : 0 < r) (h : ℝ) :
+    0 ≤ (107 / 100 : ℝ) ^ 5 / 120 * r ^ (-(107 / 50) : ℝ) * Real.exp ((107 / 100) * h) := by
+  exact mul_nonneg (quarter_reflected_scale_nonneg hr) (Real.exp_pos _).le
+
 /-- For a nonnegative shifted logarithm, the reflected weight above the
 fixed prefix obeys the same six tail caps at the shifted main scale. -/
 theorem quarter_shift_reflected_tail_644 (hRH : RiemannHypothesis) {r h : ℝ} (hr : 0 < r)
@@ -288,11 +284,7 @@ theorem quarter_shift_reflected_tail_644 (hRH : RiemannHypothesis) {r h : ℝ} (
     D * ((∑' n, W n) - ∑ n ∈ Finset.Ioc 0 2701, W n) ≤
       D * ∑ j ∈ Finset.range 6, (Nat.choose 5 j : ℝ) * z ^ (5 - j) * reflectedCap644 j := by
   intro z D W
-  exact
-    mul_le_mul_of_nonneg_left (reflected_weight_tail_644 hRH hz)
-      (by
-        dsimp only [D]
-        positivity)
+  exact mul_le_mul_of_nonneg_left (reflected_weight_tail_644 hRH hz) (shifted_scale_nonneg hr h)
 
 /-- Removing a nonnegative shift only increases the reflected power-log
 weight, provided the smaller logarithmic argument is nonnegative. -/
@@ -422,9 +414,7 @@ theorem quarter_shift_deficit_644 (hRH : RiemannHypothesis) {r h : ℝ} (hr : 0 
   intro z D
   exact
     mul_le_mul_of_nonneg_left (quarter_reflected_deficit_644 hRH hz τ ht hp)
-      (by
-        dsimp only [D]
-        positivity)
+      (shifted_scale_nonneg hr h)
 
 /-- Under RH, the section 122 reflected series is bounded by the six
 signed tail coefficients after subtracting the certified additional recovery.
@@ -466,8 +456,8 @@ theorem quarter_reflected_upper_644 (hRH : RiemannHypothesis) {r : ℝ} (hr : r 
     rw [he]
     dsimp only [W] at h ht' ⊢
     linarith only [h, ht', hp']
-  have hD : 0 ≤ D := by
-    dsimp only [D]; positivity
+  have hD : 0 ≤ D :=
+    mul_nonneg (quarter_profile_coeff_nonneg _) (Real.rpow_nonneg (zero_le_one.trans hr₁) _)
   have hscale := mul_le_mul_of_nonneg_left hsum hD
   have hrec : quarterRecovery644 r = 4 * D * (∑ n ∈ Finset.Ioc 2701 99000, W n) := by
     unfold quarterRecovery644

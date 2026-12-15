@@ -65,7 +65,7 @@ private theorem reflected_weight_deriv (z : ℝ) {t : ℝ} (ht : 0 < t) :
       rw [← Real.rpow_add_one ht.ne']
       norm_num only]
   norm_num only [Pi.pow_apply, Nat.cast_ofNat, Nat.reduceSub]
-  field_simp [ht.ne']
+  rw [mul_assoc _ t, mul_left_comm t, mul_inv_cancel₀ ht.ne']
   ring
 
 private theorem reflected_weight_bound (z : ℝ) (hz : 0 ≤ z) {t : ℝ} (ht : 2701 ≤ t) :
@@ -217,7 +217,7 @@ theorem quarter_recovery_of_sum_644 {r M : ℝ} (hr : r ∈ Set.Icc 316 322)
   apply le_trans _ (quarter_recovery_at_322 hr)
   unfold quarterRecovery644
   rw [mul_assoc]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (quarter_conductor_coeff_nonneg)
   apply (mul_le_mul_of_nonneg_left hM (Real.rpow_nonneg (by norm_num only) _)).trans_eq
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl

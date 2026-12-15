@@ -49,6 +49,12 @@ private theorem reflection_summable (α : ℕ → ℝ) (hα : ∀ n, 0 ≤ α n 
   rw [mul_assoc, norm_mul, Real.norm_eq_abs (α n), abs_of_nonneg (hα n).1]
   exact mul_le_mul_of_nonneg_right (hα n).2 (norm_nonneg _)
 
+/-- At positive radius the reflected scale is nonnegative for every displacement.
+The power and exponential signs preserve comparisons of reflected sums. -/
+theorem quarter_aux_scale_nonneg_656 {r : ℝ} (hr : 0 < r) (u : ℝ) :
+    0 ≤ (11 / 10 : ℝ) ^ 5 / 120 * r ^ (-(11 / 5) : ℝ) * Real.exp ((11 / 10) * u) := by
+  exact mul_nonneg (mul_nonneg (by norm_num only) (Real.rpow_nonneg hr.le _)) (Real.exp_pos _).le
+
 /-- Moving from a smaller displacement to a larger one decreases
 the logarithmic weight after removing the change in exponential scale. -/
 theorem quarter_aux_reflection_compare_656 (α : ℕ → ℝ) (hα : ∀ n, 0 ≤ α n ∧ α n ≤ 4) {r u v : ℝ}
@@ -71,10 +77,7 @@ theorem quarter_aux_reflection_compare_656 (α : ℕ → ℝ) (hα : ∀ n, 0 �
     rw [← Real.exp_add]
     congr 1
     ring
-  have hh :=
-    mul_le_mul_of_nonneg_left h
-      (show 0 ≤ (11 / 10 : ℝ) ^ 5 / 120 * r ^ (-(11 / 5) : ℝ) * Real.exp ((11 / 10) * u) by
-        positivity)
+  have hh := mul_le_mul_of_nonneg_left h (quarter_aux_scale_nonneg_656 hr u)
   rw [← he] at hh
   rw [← he]
   convert hh using 1
@@ -211,7 +214,7 @@ theorem quarter_aux_reflection_nonneg_656 (α : ℕ → ℝ) (hα : ∀ n, 0 ≤
     (i : Fin 7) : 0 ≤ quarterAuxReflection656 α r (quarterAuxShift656 i : ℝ) := by
   have hp : 0 < r := by linarith only [hr]
   unfold quarterAuxReflection656
-  apply mul_nonneg (by positivity)
+  apply mul_nonneg (quarter_aux_scale_nonneg_656 hp _)
   apply tsum_nonneg
   intro n
   exact

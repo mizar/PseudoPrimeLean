@@ -102,7 +102,7 @@ theorem quarter_moment_boundary_upper (k : ℕ) :
       (by norm_num only : (0 : ℝ) ≤ 3786092 / 1000000000000)
   have hw0 : 0 ≤ AnalyticNumberTheory.Arithmetic.mangoldtMomentWeight (79 / 50) k 2701 := by
     dsimp only [AnalyticNumberTheory.Arithmetic.mangoldtMomentWeight]
-    positivity
+    exact mul_nonneg hpow0 (pow_nonneg hlog0 _)
   have hb :
     2701 + (2701 : ℝ) ^ (3 / 4 : ℝ) - Chebyshev.psi 2701 ≤
       2701 + (519711459 / 10000000 : ℝ) * (72091017 / 10000000 : ℝ) - 2702944613 / 1000000 := by

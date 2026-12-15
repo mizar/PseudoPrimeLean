@@ -31,14 +31,86 @@ theorem exp_triangle_lower {a H : ℝ} (ha : 0 < a) (hH : 0 < H) (x : ℝ) :
     exact (Real.exp_pos _).le
   rw [max_eq_right hp, mul_assoc a H, mul_assoc]
   have hlin : H * (1 - |x - H| / H) ≤ 2 * H - x := by
-    field_simp [hH.ne']
-    nlinarith only [le_abs_self (x - H), mul_le_mul_of_nonneg_right (le_abs_self (x - H)) hH.le]
+    rw [mul_sub, mul_one, mul_div_cancel₀ _ hH.ne']
+    linarith only [le_abs_self (x - H)]
   have hb := mul_le_mul_of_nonneg_left hlin (mul_pos ha (Real.exp_pos (1 - 2 * a * H))).le
   linarith only [hb, he]
 
 /-- The quadratic polynomial in the section 31 Euler weight at logarithmic argument v. -/
 noncomputable def eulerLogPoly (v : ℝ) : ℝ :=
   (3 + 153 / 50 * v + 2601 / 2500 * v ^ 2) / 8
+
+/-- On nonnegative logarithms the Euler polynomial is nonnegative term by term.
+This preserves the comparison with the triangular weight. -/
+theorem eulerLogPoly_nonneg {v : ℝ} (hv : 0 ≤ v) : 0 ≤ eulerLogPoly v := by
+  exact
+    div_nonneg
+      (add_nonneg (add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hv))
+        (mul_nonneg (by norm_num only) (sq_nonneg _)))
+      (by norm_num only)
+
+/-- Above radius one the window scale is nonnegative by the signs of the Euler
+polynomial and real power. This lets us multiply the lower bound for the triangle mass. -/
+theorem window_scale_nonneg {r : ℝ} (hr : 1 ≤ r) :
+    0 ≤ 13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ)) := by
+  have hv := mul_nonneg two_pos.le (Real.log_nonneg hr)
+  exact
+    mul_nonneg (mul_nonneg (by norm_num only) (eulerLogPoly_nonneg hv))
+      (Real.rpow_nonneg (zero_le_one.trans hr) _)
+
+/-- Given a triangular lower bound on the logarithmic window, multiply by the
+positive radial power divided by the square root of the index. Combining the
+exponents recovers the Euler weight for any positive index and radius. -/
+theorem window_euler_transfer {r : ℝ} {p : ℕ} (hr : 0 < r) (hpos : 0 < (p : ℝ))
+    (ht :
+      13 / 200 * eulerLogPoly (2 * Real.log r) *
+          shiftedTriangle (5 / 2) (Real.log p - 2 * Real.log r) ≤
+        Real.exp (-(51 / 50) * (Real.log p - 2 * Real.log r)) *
+          eulerLogPoly (2 * Real.log r + (Real.log p - 2 * Real.log r))) :
+    (13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ))) *
+        (shiftedTriangle (5 / 2) (Real.log p - 2 * Real.log r) / Real.sqrt p) ≤
+      quarterEulerWeight570 p := by
+  rw [show 2 * Real.log r + (Real.log p - 2 * Real.log r) = Real.log p by ring] at ht
+  have hs :=
+    mul_le_mul_of_nonneg_right ht
+      (div_nonneg (Real.rpow_nonneg hr.le (-(51 / 25))) (Real.sqrt_nonneg (p : ℝ)))
+  have he :
+    Real.exp (-(51 / 50) * (Real.log p - 2 * Real.log r)) * (r ^ (-(51 / 25 : ℝ)) / Real.sqrt p) =
+      ((p : ℝ) ^ (38 / 25 : ℝ))⁻¹ := by
+    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hr, Real.rpow_def_of_pos hpos,
+      Real.rpow_def_of_pos hpos, ← Real.exp_sub, ← Real.exp_neg, ← Real.exp_add]
+    congr 1
+    ring
+  rw [show quarterEulerWeight570 p = eulerLogPoly (Real.log p) / (p : ℝ) ^ (38 / 25 : ℝ) by
+      unfold quarterEulerWeight570 eulerLogPoly; ring]
+  convert hs using 1
+  · ring
+  · rw [mul_right_comm _ (eulerLogPoly _) _, he]
+    ring
+
+/-- The fourfold window coefficient is bounded below by freezing the
+logarithmic polynomial at a left endpoint and the power at a right endpoint. -/
+theorem window_factor_endpoint {r V P : ℝ} (hr : 0 < r) (hV : 0 ≤ V) (hv : V ≤ 2 * Real.log r)
+    (hP : 0 ≤ P) (hp : P ≤ r ^ (-(26 / 25 : ℝ))) :
+    4 * (13 / 200 : ℝ) * (73 / 50) * (eulerLogPoly V * P) ≤
+      4 * (13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ))) * (73 / 50 * r) := by
+  have hq : eulerLogPoly V ≤ eulerLogPoly (2 * Real.log r) := by
+    unfold eulerLogPoly
+    have hsq := pow_le_pow_left₀ hV hv 2
+    linarith only [hv, hsq]
+  have hn := eulerLogPoly_nonneg (hV.trans hv)
+  have hm := mul_le_mul hq hp hP hn
+  have he : r ^ (-(51 / 25 : ℝ)) * r = r ^ (-(26 / 25 : ℝ)) := by
+    calc
+      _ = r ^ (-(51 / 25 : ℝ)) * r ^ (1 : ℝ) := by rw [Real.rpow_one]
+      _ = _ := by
+        rw [← Real.rpow_add hr]; norm_num only
+  rw [show
+      4 * (13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ))) * (73 / 50 * r) =
+        (4 * (13 / 200) * (73 / 50)) * (eulerLogPoly (2 * Real.log r) * (r ^ (-(51 / 25 : ℝ)) * r))
+      by ring,
+    he]
+  exact mul_le_mul_of_nonneg_left hm (by norm_num only)
 
 /-- Through logarithmic argument 329/20, the polynomial grows at least as fast as
 exp(v/9) relative to its initial value. Differentiate the exponentially damped polynomial. -/
@@ -99,8 +171,7 @@ theorem window_weight_lower_600 {v x : ℝ} (hv : 0 ≤ v) (hx : 0 ≤ x) (hu : 
     apply (le_div_iff₀ (Real.exp_pos _)).mpr
     linarith only [he]
   have hg := (mul_le_mul_of_nonneg_right hk (le_max_left 0 _)).trans h
-  have hp : 0 ≤ eulerLogPoly v := by
-    unfold eulerLogPoly; positivity
+  have hp := eulerLogPoly_nonneg hv
   have h1 := mul_le_mul_of_nonneg_left hg hp
   have h2 :=
     mul_le_mul_of_nonneg_left (euler_poly_growth_600 hv hx hu) (Real.exp_pos (-(51 / 50) * x)).le

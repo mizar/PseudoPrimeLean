@@ -175,7 +175,7 @@ radius range. Each negative coefficient reverses the radius-factor inequality. -
 theorem reflected_envelope_mono_644 : MonotoneOn reflectedEnvelope644 (Set.Icc 316 322) := by
   intro r hr u hu hru
   unfold reflectedEnvelope644
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (quarter_profile_coeff_nonneg _)
   apply Finset.sum_le_sum
   intro j hj
   have h := radius_factor_antitone (k := 5 - j) (Nat.sub_le _ _) hr hu hru
@@ -201,7 +201,7 @@ theorem quarter_reflected_endpoint_644 (hRH : RiemannHypothesis) {r u : ℝ}
   apply le_trans _ (reflected_envelope_mono_644 hr hu hru)
   unfold reflectedEnvelope644
   rw [mul_assoc]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (quarter_profile_coeff_nonneg _)
   simp only [Finset.mul_sum]
   apply Finset.sum_le_sum
   intro j hj
@@ -242,7 +242,7 @@ private theorem envelope_box {r p z : ℝ} (hp : 0 ≤ p) (hr : p ≤ r ^ (-(107
     linarith only [hE]
   unfold reflectedEnvelope644
   refine le_trans ?_ (mul_le_mul_of_nonpos_right hC hs)
-  · apply mul_le_mul_of_nonneg_left _ (by positivity)
+  · apply mul_le_mul_of_nonneg_left _ (quarter_profile_coeff_nonneg _)
     apply Finset.sum_le_sum
     intro j hj
     have h := mul_le_mul hr (pow_le_pow_left₀ hz hzr (5 - j)) (pow_nonneg hz _) (hp.trans hr)

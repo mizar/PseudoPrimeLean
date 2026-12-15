@@ -95,7 +95,7 @@ theorem fixed_power_gain_mono_644 : MonotoneOn fixedPowerGain644 (Set.Icc 316 32
   unfold quarterWeight644
   dsimp only
   apply mul_le_mul_of_nonneg_right _ ArithmeticFunction.vonMangoldt_nonneg
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (one_div_nonneg.mpr (Real.sqrt_nonneg _))
   apply div_le_div_of_nonneg_right _ (by norm_num only)
   apply fifth_increasing
   · exact ⟨by linarith only [hsLog], by linarith only [hlog, hL]⟩
@@ -134,7 +134,8 @@ theorem quarter_power_row_lower_644 {p k : ℕ} (hp : p.Prime) (hk : k ≠ 0) {r
   have hw := (mul_le_mul_of_nonneg_left he (pow_nonneg hz 5)).trans hf
   have hq : l / s ≤ Real.log p / Real.sqrt (p ^ k : ℕ) :=
     (div_le_div_of_nonneg_left hl hsq hs).trans (div_le_div_of_nonneg_right hlog hsq.le)
-  have hV : 0 ≤ v ^ 5 * Real.exp (-v) / 120 := by positivity
+  have hV : 0 ≤ v ^ 5 * Real.exp (-v) / 120 :=
+    div_nonneg (mul_nonneg (pow_nonneg hv.1 _) (Real.exp_pos _).le) (by norm_num only)
   have hh :=
     mul_le_mul_of_nonneg_left
       ((mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hw (by norm_num only))
@@ -371,13 +372,16 @@ private theorem shifted_power_row_sound (a : ShiftRow) (h : a.Valid) {r d : ℝ}
   have hr' : Real.sqrt (a.p ^ a.k : ℕ) ≤ (a.rootHi : ℝ) / 1000 := by
     have hh : ((a.p ^ a.k : ℕ) : ℝ) * 1000000 ≤ (a.rootHi : ℝ) ^ 2 := by exact_mod_cast hr
     apply Real.sqrt_le_iff.mpr
-    exact ⟨by positivity, by nlinarith only [hh]⟩
+    exact ⟨div_nonneg (Nat.cast_nonneg _) (by norm_num only), by nlinarith only [hh]⟩
   have hcut' : r ^ 2 ≤ (a.p ^ a.k : ℕ) :=
     (pow_le_pow_left₀ hr₀.le hrU 2).trans (by exact_mod_cast hcut.le)
+  have hprofile : 0 ≤ (a.profileLo : ℝ) / 1000000 :=
+    div_nonneg (Nat.cast_nonneg _) (by norm_num only)
   exact
-    quarter_power_row_lower_644 hp hk hr₀ (by positivity) (by linarith only [hA, hl, hd]) hcut'
-      (by positivity) hlog.1 hr'
-      (exp_shift_lower_644 (by positivity) (exp_neg_lower (by positivity) hS hE))
+    quarter_power_row_lower_644 hp hk hr₀ (add_nonneg hprofile hd₀) (by linarith only [hA, hl, hd])
+      hcut' (div_nonneg (Nat.cast_nonneg _) (by norm_num only)) hlog.1 hr'
+      (exp_shift_lower_644 (div_nonneg (Nat.cast_nonneg _) (by norm_num only))
+        (exp_neg_lower hprofile hS hE))
 
 private theorem power_row_sound (a : ShiftRow) (h : a.Valid) :
     (a.credit : ℝ) / 1000000 ≤
@@ -639,7 +643,7 @@ theorem quarter_boundary_gain_644 {r : ℝ} (hr : r ∈ Set.Icc 316 322) :
   have hprod :=
     mul_le_mul (mul_le_mul he hP (by norm_num only) (Real.exp_pos (-(287509 / 100000))).le)
       (pow_le_pow_left₀ (by norm_num only [z₀]) hz 5) (pow_nonneg (by norm_num only [z₀]) _)
-      (by positivity)
+      (mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg hr₀.le _))
   rw [quarter_weight_one_644]
   change _ ≤ 1.023 * ((107 / 100 : ℝ) ^ 5 / 120 * Real.exp (-(107 / 100) * z) * z ^ 5)
   rw [heq, mul_assoc ((107 / 100 : ℝ) ^ 5 / 120)]

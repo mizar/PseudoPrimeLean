@@ -59,15 +59,13 @@ theorem quarter_abel_envelope {X U L Q s t P : ℝ} (hX : 1 ≤ X) (hU : 0 ≤ U
   have hep0 : 0 ≤ (588 / 10000 : ℝ) * Q := mul_nonneg (by norm_num only) hP0
   have hZpow := pow_le_pow_left₀ hz0 hz 5
   have hepz := mul_le_mul hep hZpow (pow_nonneg hz0 5) hep0
-  have hpoly0 : 0 ≤ quarterMomentPolynomial z := by
-    dsimp only [quarterMomentPolynomial]
-    positivity
+  have hpoly0 := quarter_moment_polynomial_nonneg hz0
   have hpoly := quarter_moment_polynomial_le hz0 hz
   have hepoly := mul_le_mul hep hpoly hpoly0 hep0
   have hf0 : 0 ≤ F := by
     dsimp only [F]
     rw [refined_six_pole_half]
-    positivity
+    exact mul_nonneg (by norm_num only) (Real.exp_pos _).le
   have hf : F ≤ (35091 / 100000 : ℝ) := refined_six_pole_half_upper
   have ht0 : 0 ≤ t := (Real.sqrt_nonneg X).trans hsqrtU
   have hRF := mul_le_mul hsqrtU hf hf0 ht0
@@ -78,15 +76,17 @@ theorem quarter_abel_envelope {X U L Q s t P : ℝ} (hX : 1 ≤ X) (hU : 0 ≤ U
   have hinv0 : 0 ≤ R⁻¹ := inv_nonneg.mpr (Real.sqrt_nonneg _)
   have hlinearZ0 : 0 ≤ (1839 / 1000 : ℝ) * Z + 2 := by
     have hZ0 := hz0.trans hz
-    positivity
+    exact add_nonneg (mul_nonneg (by norm_num only) hZ0) (by norm_num only)
   have herr := mul_le_mul hlinear hinv hinv0 hlinearZ0
   have hfirst :=
-    mul_le_mul_of_nonneg_left hepz (show (0 : ℝ) ≤ 2 * U * ((27 / 25 : ℝ) ^ 5 / 120) by positivity)
+    mul_le_mul_of_nonneg_left hepz
+      (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) hU)
+        (by norm_num only : (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120))
   have hsecond :=
-    mul_le_mul_of_nonneg_left hepoly (show (0 : ℝ) ≤ ((27 / 25 : ℝ) ^ 5 / 120) by positivity)
+    mul_le_mul_of_nonneg_left hepoly (show (0 : ℝ) ≤ ((27 / 25 : ℝ) ^ 5 / 120) by norm_num only)
   have hlast :=
     mul_le_mul_of_nonneg_left herr
-      (show (0 : ℝ) ≤ ((251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5) by positivity)
+      (show (0 : ℝ) ≤ ((251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5) by norm_num only)
   have hreflect := quarter_reflected_of_moments hX hm
   dsimp only [quarterUniformBudget, quarterUniformAbel, quarterAbelEnvelope]
   simp only [div_eq_mul_inv] at hlast ⊢

@@ -45,7 +45,9 @@ private theorem scaled_log_deriv {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
   rw [quarter_log_deriv_570 hx ht]
   dsimp only [quarterFactor570, v]
   rw [Real.exp_neg]
-  field_simp [(Real.sqrt_pos.mpr ht).ne', (Real.exp_pos _).ne']
+  rw [mul_right_comm _ _ (Real.sqrt t), mul_right_comm _ _ (Real.sqrt t), one_div,
+    inv_mul_cancel₀ (Real.sqrt_pos.mpr ht).ne', one_mul, mul_right_comm _ _ (Real.exp _),
+    div_mul_eq_mul_div, inv_mul_cancel₀ (Real.exp_pos _).ne']
   ring
 
 /-- At the larger critical coordinate the logarithmic weight derivative is less
@@ -133,29 +135,20 @@ theorem quarter_inner_plain_variation_570 {r : ℝ} (hr : 278 ≤ r) :
   let P := fun t ↦ t * deriv (quarterWeight570 X) t
   have hstart : 0 ≤ P 1 := by
     rw [show P 1 = _ from quarter_log_deriv_570 hx zero_lt_one]
-    have hf : 0 ≤ quarterFactor570 X 1 := by
-      unfold quarterFactor570; positivity
-    apply mul_nonneg hf
+    apply mul_nonneg (quarter_factor_pos_570 zero_lt_one).le
     have h :=
       mul_nonneg (pow_nonneg (by linarith only [hv1, hA, hslo] : 0 ≤ quarterCoord570 X 1) 4)
         (by linarith only [hv1, hA, hslo] : 0 ≤ 13 / 25 * quarterCoord570 X 1 - 51 / 10)
     linarith only [h]
   have hend : P X ≤ 0 := by
     rw [show P X = _ from quarter_log_deriv_570 hx hx, hvX]
-    apply
-      mul_nonpos_of_nonneg_of_nonpos
-        (by
-          unfold quarterFactor570; positivity)
+    apply mul_nonpos_of_nonneg_of_nonpos (quarter_factor_pos_570 hx).le
     norm_num only
   have hpos {t : ℝ} (ht : 0 < t) (htX : t ≤ X) (hside : t ≤ a ∨ b ≤ t) : 0 ≤ Q t := by
     have hv := hmono ht htX
-    have htcoord : 0 ≤ quarterCoord570 X t := by linarith only [hvX, hv]
-    have hf : 0 ≤ quarterFactor570 X t := by
-      unfold quarterFactor570; positivity
+    have hvpos : 0 < quarterCoord570 X t := by linarith only [hvX, hv]
     rw [show Q t = _ from quarter_density_roots_570 hx ht, mul_assoc]
-    apply
-      mul_nonneg
-        (by positivity : 0 ≤ quarterFactor570 X t / t * quarterCoord570 X t ^ 3 * (13 / 25) ^ 2) _
+    apply mul_nonneg (quarter_density_scale_pos ht hvpos).le
     rcases hside with hl | hu
     · have h := hmono ht hl
       exact mul_nonneg (by linarith only [h, hA, hz]) (by linarith only [h, hA])
@@ -164,13 +157,7 @@ theorem quarter_inner_plain_variation_570 {r : ℝ} (hr : 278 ≤ r) :
   have hcont {u v : ℝ} (hu : 0 < u) (huv : u ≤ v) : ContinuousOn Q (Set.uIcc u v) := by
     intro t ht
     have hp := hu.trans_le ((Set.uIcc_of_le huv ▸ ht : t ∈ Set.Icc u v).1)
-    apply ContinuousAt.continuousWithinAt
-    have he :=
-      Filter.eventually_of_mem (isOpen_Ioi.mem_nhds hp : Set.Ioi (0 : ℝ) ∈ nhds t)
-        (fun y hy ↦ quarter_second_density_570 (t := y) hx hy)
-    apply ContinuousAt.congr _ (Filter.EventuallyEq.symm he)
-    unfold quarterFactor570 quarterCoord570
-    fun_prop (disch := positivity)
+    exact (quarter_density_continuous_570 hx hp).continuousWithinAt
   have hi {u v : ℝ} (hu : 0 < u) (huv : u ≤ v) :
     IntervalIntegrable (fun t ↦ |Q t|) MeasureTheory.volume u v :=
     (hcont hu huv).abs.intervalIntegrable
@@ -184,7 +171,12 @@ theorem quarter_inner_plain_variation_570 {r : ℝ} (hr : 278 ≤ r) :
     apply DifferentiableAt.hasDerivAt
     apply DifferentiableAt.congr_of_eventuallyEq _ he
     unfold quarterFactor570 quarterCoord570
-    fun_prop (disch := positivity)
+    fun_prop (disch :=
+      first
+      | exact ht0.ne'
+      | exact hx.ne'
+      | exact (Real.sqrt_pos.mpr ht0).ne'
+      | exact div_ne_zero ht0.ne' hx.ne')
   have hpiece {u v : ℝ} (hu : 0 < u) (huv : u ≤ v) (h : ∀ t ∈ Set.Icc u v, 0 ≤ Q t) :
     (∫ t in u..v, |Q t|) = P v - P u := by
     rw [← hint hu huv]
@@ -232,13 +224,7 @@ theorem quarter_inner_error_570 {r : ℝ} (hr : 278 ≤ r) (hRH : RiemannHypothe
   have hq : ContinuousOn Q (Set.uIcc 1 X) := by
     intro t ht
     have hp := zero_lt_one.trans_le ((Set.uIcc_of_le hx1 ▸ ht : t ∈ Set.Icc 1 X).1)
-    apply ContinuousAt.continuousWithinAt
-    have he :=
-      Filter.eventually_of_mem (isOpen_Ioi.mem_nhds hp : Set.Ioi (0 : ℝ) ∈ nhds t)
-        (fun y hy ↦ quarter_second_density_570 (t := y) hx hy)
-    apply ContinuousAt.congr _ (Filter.EventuallyEq.symm he)
-    unfold quarterFactor570 quarterCoord570
-    fun_prop (disch := positivity)
+    exact (quarter_density_continuous_570 hx hp).continuousWithinAt
   have heq {t : ℝ} (ht : 1 ≤ t) : LLS.clippedShiftError 1 t = E t := by
     simp only [LLS.clippedShiftError, E, one_mul, div_one, Analysis.positiveLogRatio_eq_log ht]
     ring

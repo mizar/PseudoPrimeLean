@@ -75,14 +75,16 @@ theorem quarter_xi_cosine_656 (hRH : RiemannHypothesis) {b : ℝ} (hb : 0 ≤ b)
 private theorem aux_axis_norm_le (t : ℝ) :
     ‖quarterSymmetricKernel656 (Complex.I * t)‖ ≤
       2 * ‖quarterKernel644.function (Complex.I * t)‖ := by
-  rw [symmetric_axis, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity),
-    quarter_zero_norm_644, ← mul_div_assoc]
-  have h : (107 / 100 : ℝ) ^ 2 + t ^ 2 ≤ (11 / 10 : ℝ) ^ 2 + t ^ 2 := by linarith only
+  have h := show (107 / 100 : ℝ) ^ 2 + t ^ 2 ≤ (11 / 10 : ℝ) ^ 2 + t ^ 2 by linarith only
+  have hp : 0 < (107 / 100 : ℝ) ^ 2 + t ^ 2 :=
+    add_pos_of_pos_of_nonneg (by norm_num only) (sq_nonneg t)
+  have hq := pow_nonneg (hp.le.trans h) 3
+  rw [symmetric_axis, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (div_nonneg (by norm_num only) hq), quarter_zero_norm_644, ← mul_div_assoc]
   exact
     (div_le_div_of_nonneg_right (by norm_num only : (11 / 10 : ℝ) ^ 5 ≤ 2 * (107 / 100) ^ 5)
-          (by positivity)).trans
-      (div_le_div_of_nonneg_left (by positivity) (by positivity)
-        (pow_le_pow_left₀ (by positivity) h 3))
+          hq).trans
+      (div_le_div_of_nonneg_left (by norm_num only) (pow_pos hp 3) (pow_le_pow_left₀ hp.le h 3))
 
 /-- The absolute xi term at each nonnegative frequency is at most 10⁻⁶.
 The wider pole kernel is bounded by twice the existing certified zeta mass. -/

@@ -69,7 +69,9 @@ theorem phase_closed_le107 (hRH : RiemannHypothesis) {r : ℝ} (hX : 101 ≤ r ^
         0 ≤
           4 * ((91 / 200 : ℝ) - (11 / 25) * Real.exp (-(51 / 50) * (1 / 5))) *
             ((51 / 50 : ℝ) ^ 5 / 120 * Real.exp ((51 / 50) * (1 / 5)))
-        by positivity)
+        from
+        mul_nonneg (mul_nonneg (by norm_num only) hn)
+          (mul_nonneg (by norm_num only) (Real.exp_pos _).le))
   dsimp only [phaseClosed107, phaseRemainder107]
   linarith only [h]
 

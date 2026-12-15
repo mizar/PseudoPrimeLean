@@ -33,22 +33,7 @@ theorem prime_window_euler_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) {p : 
     window_weight_lower_600 (v := 2 * Real.log r) (x := Real.log p - 2 * Real.log r)
       (mul_nonneg (by norm_num only) (Real.log_nonneg (by linarith only [hl])))
       (sub_nonneg.mpr hlog) (by linarith only [hw, Real.log_le_log hr hu, h288])
-  rw [show 2 * Real.log r + (Real.log p - 2 * Real.log r) = Real.log p by ring] at ht
-  have hs :=
-    mul_le_mul_of_nonneg_right ht (show 0 ≤ r ^ (-(51 / 25 : ℝ)) / Real.sqrt p by positivity)
-  have he :
-    Real.exp (-(51 / 50) * (Real.log p - 2 * Real.log r)) * (r ^ (-(51 / 25 : ℝ)) / Real.sqrt p) =
-      ((p : ℝ) ^ (38 / 25 : ℝ))⁻¹ := by
-    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hr, Real.rpow_def_of_pos hpos,
-      Real.rpow_def_of_pos hpos, ← Real.exp_sub, ← Real.exp_neg, ← Real.exp_add]
-    congr 1
-    ring
-  rw [show quarterEulerWeight570 p = eulerLogPoly (Real.log p) / (p : ℝ) ^ (38 / 25 : ℝ) by
-      unfold quarterEulerWeight570 eulerLogPoly; ring]
-  convert hs using 1
-  · ring
-  · rw [mul_right_comm _ (eulerLogPoly _) _, he]
-    ring
+  exact window_euler_transfer hr hpos ht
 
 /-- Summing the pointwise comparison with nonnegative logarithmic weights bounds
 the triangle mass of any finite subset of the window by its Euler contribution. -/
@@ -78,9 +63,6 @@ theorem window_factor_gt_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) :
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h
   have hv : 113 / 10 ≤ 2 * Real.log r := by
     linarith only [h, Real.log_le_log (by norm_num only : (0 : ℝ) < 287) hl]
-  have hq : eulerLogPoly (113 / 10) ≤ eulerLogPoly (2 * Real.log r) := by
-    unfold eulerLogPoly
-    gcongr
   have hb :=
     (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 288) (p := 26) (d := 25)
         (lo := 27684 / 10000000) (hi := 1) (by decide +kernel)).1
@@ -88,23 +70,8 @@ theorem window_factor_gt_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) :
   have ha : 27684 / 10000000 ≤ r ^ (-(26 / 25 : ℝ)) := by
     apply le_trans _ (Real.rpow_le_rpow_of_nonpos hr hu (by norm_num only))
     linarith only [hb]
-  have hm :=
-    mul_le_mul hq ha (by norm_num only)
-      (by
-        unfold eulerLogPoly; positivity)
-  have he : r ^ (-(51 / 25 : ℝ)) * r = r ^ (-(26 / 25 : ℝ)) := by
-    calc
-      _ = r ^ (-(51 / 25 : ℝ)) * r ^ (1 : ℝ) := by rw [Real.rpow_one]
-      _ = _ := by
-        rw [← Real.rpow_add hr]; norm_num only
-  unfold eulerLogPoly at hm
-  rw [show
-      4 * (13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ))) * (73 / 50 * r) =
-        (4 * (13 / 200) * (73 / 50)) * (eulerLogPoly (2 * Real.log r) * (r ^ (-(51 / 25 : ℝ)) * r))
-      by ring,
-    he]
-  unfold eulerLogPoly
-  linarith only [hm]
+  apply lt_of_lt_of_le _ (window_factor_endpoint hr (by norm_num only) hv (by norm_num only) ha)
+  norm_num only [eulerLogPoly]
 
 /-- A finite window with triangle mass at least 1.46 times the radius saves more
 than 0.02238 in the fourfold Euler sum on section 86. -/
@@ -115,13 +82,7 @@ theorem window_euler_saving_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) (s :
         ∑ p ∈ s,
           Real.log p * (shiftedTriangle (5 / 2) (Real.log p - 2 * Real.log r) / Real.sqrt p)) :
     1119 / 50000 < 4 * ∑ p ∈ s, Real.log p * quarterEulerWeight570 p := by
-  have hr : 0 < r := by linarith only [hl]
-  have hlog := Real.log_nonneg (show 1 ≤ r by linarith only [hl])
-  have hq : 0 ≤ eulerLogPoly (2 * Real.log r) := by
-    unfold eulerLogPoly; positivity
-  have ha :=
-    mul_le_mul_of_nonneg_left hm
-      (show 0 ≤ 13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ)) by positivity)
+  have ha := mul_le_mul_of_nonneg_left hm (window_scale_nonneg (by linarith only [hl] : 1 ≤ r))
   have hb := ha.trans (sum_window_euler_576 hl hu s hp hw)
   linarith only [window_factor_gt_576 hl hu, hb]
 

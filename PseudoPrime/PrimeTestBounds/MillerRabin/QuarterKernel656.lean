@@ -98,6 +98,12 @@ noncomputable def quarterWeight656 (X t : ℝ) : ℝ :=
   let v := (11 / 10) * (21 / 8 - Real.log (t / X))
   (1 / Real.sqrt t) * (v ^ 5 * Real.exp (-v) / 120)
 
+/-- The exponential coefficient of the sixth-pole profile at log 656 is
+nonnegative for every real exponent. The phase and correction estimates
+use this sign with the fixed rational normalization. -/
+theorem quarter_profile_coeff_656 (y : ℝ) : 0 ≤ (11 / 10 : ℝ) ^ 5 * Real.exp y / 120 := by
+  exact div_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le) (by norm_num only)
+
 /-- On its support the principal summand is the physical weight times
 the von Mangoldt function. -/
 theorem quarter_summand_656 {X : ℝ} (hX : 0 < X) {n : ℕ} (hn : 0 < n)

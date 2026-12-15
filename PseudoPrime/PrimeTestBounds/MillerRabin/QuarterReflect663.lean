@@ -99,7 +99,7 @@ theorem quarter_pair_loss_boxes_663 :
 private theorem reflection_nonneg (α : ℕ → ℝ) (hα : ∀ n, 0 ≤ α n) {r h : ℝ} (hr : 0 < r)
     (hh : h ≤ 2 * Real.log r) : 0 ≤ quarterAuxReflection656 α r h := by
   unfold quarterAuxReflection656
-  apply mul_nonneg (by positivity)
+  apply mul_nonneg (quarter_aux_scale_nonneg_656 hr h)
   exact
     tsum_nonneg fun n ↦
       mul_nonneg

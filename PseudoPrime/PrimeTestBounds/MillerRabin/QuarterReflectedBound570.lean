@@ -181,7 +181,7 @@ private theorem scaled_bounds {z : ℝ} (hl : 140552 / 10000 ≤ z) (hu : z ≤ 
     le_trans _
       (scaled_anti k hk (show 14 ≤ z by linarith only [hl])
         (show (14 : ℝ) ≤ 14105 / 1000 by norm_num only) hu)
-  exact mul_le_mul_of_nonneg_right exp_lower (by positivity)
+  exact mul_le_mul_of_nonneg_right exp_lower (pow_nonneg (by norm_num only) _)
 
 /-- Use the upper shift for negative coefficients and the lower shift for the positive
 constant term to prove the uniform signed polynomial estimate. -/
@@ -203,6 +203,12 @@ private theorem endpoint_poly {z : ℝ} (hl : 140552 / 10000 ≤ z) (hu : z ≤ 
     Nat.reduceAdd, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero, reflectedCoeff570]
   linarith only [h0, h1, h2, h3, h4, h5]
 
+/-- The rational normalization and the exponential are positive for every
+shift. Their product preserves the reflected coefficient bounds. -/
+private theorem reflected_scale_nonneg (z : ℝ) :
+    0 ≤ (51 / 50 : ℝ) ^ 5 / 120 * Real.exp (-(51 / 50) * z) := by
+  exact mul_nonneg (by norm_num only) (Real.exp_pos _).le
+
 /-- The section 31 reflected sum with the shifted exponential normalization is strictly below
 minus 0.0273 for radii from 278 through 285 under RH and the prefix sign hypotheses. -/
 theorem reflected_negative_570 (hRH : RiemannHypothesis) {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 285)
@@ -223,7 +229,7 @@ theorem reflected_negative_570 (hRH : RiemannHypothesis) {r : ℝ} (hl : 278 ≤
         mul_le_mul_of_nonneg_left
           (reflected_coeff_le_570 j (Nat.le_of_lt_succ (Finset.mem_range.mp hj)))
           (mul_nonneg (Nat.cast_nonneg (Nat.choose 5 j)) (pow_nonneg hz (5 - j))))
-  apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left (h.trans hc) (by positivity))
+  apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left (h.trans hc) (reflected_scale_nonneg z))
   rw [mul_assoc, Finset.mul_sum]
   have hd (j : ℕ) :
     Real.exp (-(51 / 50 : ℝ) * z) * ((Nat.choose 5 j : ℝ) * z ^ (5 - j) * reflectedCoeff570 j) =
@@ -294,7 +300,7 @@ private theorem scaled_bounds_574 {z : ℝ} (hl : 141048 / 10000 ≤ z) (hu : z 
     le_trans _
       (scaled_anti k hk (show 14 ≤ z by linarith only [hl])
         (show (14 : ℝ) ≤ 14119 / 1000 by norm_num only) hu)
-  exact mul_le_mul_of_nonneg_right exp_lower_574 (by positivity)
+  exact mul_le_mul_of_nonneg_right exp_lower_574 (pow_nonneg (by norm_num only) _)
 
 /-- Use the upper shift for negative coefficients and the lower shift for the positive
 constant term to prove the uniform signed polynomial estimate. -/
@@ -336,7 +342,7 @@ theorem reflected_negative_574 (hRH : RiemannHypothesis) {r : ℝ} (hl : 285 ≤
         mul_le_mul_of_nonneg_left
           (reflected_coeff_le_570 j (Nat.le_of_lt_succ (Finset.mem_range.mp hj)))
           (mul_nonneg (Nat.cast_nonneg (Nat.choose 5 j)) (pow_nonneg hz (5 - j))))
-  apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left (h.trans hc) (by positivity))
+  apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left (h.trans hc) (reflected_scale_nonneg z))
   rw [mul_assoc, Finset.mul_sum]
   have hd (j : ℕ) :
     Real.exp (-(51 / 50 : ℝ) * z) * ((Nat.choose 5 j : ℝ) * z ^ (5 - j) * reflectedCoeff570 j) =
@@ -408,7 +414,7 @@ private theorem scaled_bounds_576 {z : ℝ} (hl : 1411896 / 100000 ≤ z) (hu : 
     le_trans _
       (scaled_anti k hk (show 14 ≤ z by linarith only [hl])
         (show (14 : ℝ) ≤ 1412594 / 100000 by norm_num only) hu)
-  exact mul_le_mul_of_nonneg_right exp_lower_576 (by positivity)
+  exact mul_le_mul_of_nonneg_right exp_lower_576 (pow_nonneg (by norm_num only) _)
 
 /-- Use the upper shift for negative coefficients and the lower shift for the positive
 constant term to prove the uniform signed polynomial estimate. -/
@@ -450,7 +456,7 @@ theorem reflected_negative_576 (hRH : RiemannHypothesis) {r : ℝ} (hl : 287 ≤
         mul_le_mul_of_nonneg_left
           (reflected_coeff_le_570 j (Nat.le_of_lt_succ (Finset.mem_range.mp hj)))
           (mul_nonneg (Nat.cast_nonneg (Nat.choose 5 j)) (pow_nonneg hz (5 - j))))
-  apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left (h.trans hc) (by positivity))
+  apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left (h.trans hc) (reflected_scale_nonneg z))
   rw [mul_assoc, Finset.mul_sum]
   have hd (j : ℕ) :
     Real.exp (-(51 / 50 : ℝ) * z) * ((Nat.choose 5 j : ℝ) * z ^ (5 - j) * reflectedCoeff570 j) =
@@ -503,7 +509,7 @@ theorem reflected_negative_584 (hRH : RiemannHypothesis) {r : ℝ} (hl : 287 ≤
         mul_le_mul_of_nonneg_left
           (reflected_coeff_le_570 j (Nat.le_of_lt_succ (Finset.mem_range.mp hj)))
           (mul_nonneg (Nat.cast_nonneg (Nat.choose 5 j)) (pow_nonneg hz0 (5 - j))))
-  apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left (h.trans hc) (by positivity))
+  apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left (h.trans hc) (reflected_scale_nonneg z))
   have hp (k : ℕ) := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 14) hz k
   have hpoly :
     (∑ j ∈ Finset.range 6, (Nat.choose 5 j : ℝ) * z ^ (5 - j) * reflectedCoeff570 j) ≤
@@ -520,9 +526,7 @@ theorem reflected_negative_584 (hRH : RiemannHypothesis) {r : ℝ} (hl : 287 ≤
       (show 51 / 50 * z ≤ Real.log 2000000 by linarith only [he, hzu])
   have hi := one_div_le_one_div_of_le (Real.exp_pos _) hex
   rw [one_div (Real.exp _), ← Real.exp_neg, ← neg_mul] at hi
-  have hc' :=
-    mul_le_mul_of_nonneg_left hpoly
-      (show 0 ≤ (51 / 50 : ℝ) ^ 5 / 120 * Real.exp (-(51 / 50) * z) by positivity)
+  have hc' := mul_le_mul_of_nonneg_left hpoly (reflected_scale_nonneg z)
   linarith only [hc', hi]
 
 /-- For radii from 287 through 292 the signed reflected Euler sum with the section 86

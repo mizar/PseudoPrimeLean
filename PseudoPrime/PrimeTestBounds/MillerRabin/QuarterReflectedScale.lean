@@ -21,6 +21,15 @@ noncomputable def quarterReflectedScale (r : ℝ) : ℝ :=
   ((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) * (r ^ 2) ^ (-(27 / 25 : ℝ)) *
     ((21 / 8 : ℝ) + Real.log (r ^ 2)) ^ 5
 
+/-- When the square scale is at least one, its logarithm and all factors of
+the reflected weight are nonnegative. This controls the centered error. -/
+theorem quarter_scale_nonneg {r : ℝ} (h : 1 ≤ r ^ 2) : 0 ≤ quarterReflectedScale r := by
+  exact
+    mul_nonneg
+      (mul_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
+        (Real.rpow_nonneg (sq_nonneg r) _))
+      (pow_nonneg (add_nonneg (by norm_num only) (Real.log_nonneg h)) _)
+
 /-- For positive `r`, the centered logarithmic atom equals the explicit
 conductor factor. Expand the inverse weight and simplify its square root. -/
 theorem quarter_reflected_scale_eq {r : ℝ} (hr : 0 < r) :
@@ -40,9 +49,7 @@ theorem quarter_reflected_scale_eq {r : ℝ} (hr : 0 < r) :
     rw [one_div, Real.sqrt_inv, Real.sqrt_sq hr.le, ← one_div]
   dsimp only [refinedWeight, quarterReflectedScale]
   rw [hc, he, hs]
-  field_simp (disch :=
-    first
-    | exact hr.ne'
-    | norm_num only)
+  rw [div_div, mul_assoc (120 : ℝ), one_div, inv_mul_cancel₀ hr.ne', mul_one]
+  ring
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

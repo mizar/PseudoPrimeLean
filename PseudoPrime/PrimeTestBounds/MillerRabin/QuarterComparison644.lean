@@ -541,7 +541,9 @@ theorem quarter_shifted_neg_pole_644 {r : ℝ} (hr : 0 < r) (h : ℝ) :
   rw [hf, ← Complex.ofReal_cpow hx.le, ← Complex.ofReal_mul, Complex.ofReal_re,
     Real.rpow_def_of_pos hx, he, Real.exp_sub, Real.exp_log hr,
     show ((2687 / 1000 : ℝ) + h) / 2 = 2687 / 2000 + h / 2 by ring, Real.exp_add, Real.exp_neg]
-  field_simp [hr.ne', (Real.exp_pos (2687 / 2000)).ne']
+  rw [← mul_div_assoc _ _ r, mul_assoc _ (Real.exp _)⁻¹, inv_mul_cancel_left₀ (Real.exp_ne_zero _)]
+  symm
+  apply div_mul_eq_mul_div
 
 /-- On the section 122 interval the signed negative half-point residues
 contribute at least 0.05413. Lower Taylor sums suffice for both exponentials. -/
@@ -608,7 +610,7 @@ theorem quarter_shift_conductor_factor_644 {r : ℝ} (hr : 0 < r) (h : ℝ) :
   rw [he, Real.exp_add, Real.exp_sub, Real.exp_log hr, Real.rpow_def_of_pos hr]
   rw [mul_comm (Real.log r) (-(57 / 50) : ℝ)]
   dsimp only [z]
-  field_simp [hr.ne']
+  rw [mul_assoc 4, ← mul_div_assoc r, mul_left_comm r, ← mul_assoc r, mul_div_cancel₀ _ hr.ne']
   ring
 
 /-- Bound a shifted monomial by a multiple of the unshifted monomial,
@@ -679,21 +681,8 @@ theorem quarter_radial_antitone_644 :
     HasDerivAt F
       (C * x ^ (-(57 / 50) : ℝ) * (2 * Real.log x) ^ 4 * (10 - (57 / 50) * (2 * Real.log x)) / x)
       x := by
-    have h :=
-      ((Real.hasDerivAt_rpow_const (p := -(57 / 50 : ℝ)) (Or.inl hx.ne')).mul
-            (((Real.hasDerivAt_log hx.ne').const_mul 2).pow 5)).const_mul
-        C
-    have h' :
-      HasDerivAt F
-        (C *
-          (-(57 / 50 : ℝ) * x ^ (-(57 / 50 : ℝ) - 1) * (2 * Real.log x) ^ 5 +
-            x ^ (-(57 / 50) : ℝ) * (5 * (2 * Real.log x) ^ (5 - 1 : ℕ) * (2 * x⁻¹))))
-        x := by
-      simpa only [F, Pi.mul_apply, Pi.pow_apply, mul_assoc, Nat.cast_ofNat] using h
-    apply h'.congr_deriv
-    rw [Real.rpow_sub_one hx.ne']
-    field_simp [hx.ne']
-    ring
+    simpa only [F, zero_add, mul_div_assoc, mul_assoc] using
+      (quarter_radial_deriv_644 (57 / 50) 0 hx).const_mul C
   have hpos (x : ℝ) (hx : x ∈ Set.Icc (316 : ℝ) 322) : 0 < x := by linarith only [hx.1]
   change AntitoneOn F (Set.Icc 316 322)
   apply
@@ -730,12 +719,13 @@ theorem quarter_radial_conductor_cap_644 {r : ℝ} (hr : r ∈ Set.Icc 316 322) 
   rw [show (99856 : ℝ) = (316 : ℝ) ^ 2 by norm_num only, ←
     Real.rpow_natCast_mul (by norm_num only : (0 : ℝ) ≤ 316)] at hm
   norm_num only [Nat.cast_ofNat] at hm
-  have hpow := pow_le_pow_left₀ (by linarith only [hlog.1]) hlog.2 5
+  have hl : 0 ≤ 2 * Real.log 316 := by linarith only [hlog.1]
+  have hpow := pow_le_pow_left₀ hl hlog.2 5
   refine (quarter_radial_antitone_644 ⟨le_rfl, by norm_num only⟩ hr hr.1).trans ?_
   dsimp only
   rw [mul_assoc]
   exact
-    (mul_le_mul_of_nonneg_left (mul_le_mul hm hpow (by positivity) (by norm_num only))
+    (mul_le_mul_of_nonneg_left (mul_le_mul hm hpow (pow_nonneg hl _) (by norm_num only))
           (by norm_num only)).trans
       (by norm_num only)
 
@@ -922,23 +912,21 @@ private theorem shifted_reflection_cap {r h u : ℝ} (hr : 316 ≤ r) (hy : 2 * 
             (by norm_num only : (-(107 / 50) : ℝ) ≤ 0)).trans
         hp
   have hC (j : ℕ) : 0 ≤ reflectedCapFrom644 99000 j := by
-    have hm {d t : ℝ} (hd : 0 < d) (ht : 1 ≤ t) (k : ℕ) : 0 ≤ eulerMomentValue570 d k t := by
-      unfold eulerMomentValue570
-      exact
-        mul_nonneg (Real.rpow_nonneg (by linarith only [ht]) _)
-          (Analysis.log_power_tail_poly_nonneg hd (Real.log_nonneg ht) k)
-    have h₁ := hm (d := 57 / 100) (t := 99000) (by norm_num only) (by norm_num only) j
-    have h₂ := hm (d := 107 / 100) (t := 99000) (by norm_num only) (by norm_num only) j
-    have h₃ := hm (d := 107 / 100) (t := 1000000) (by norm_num only) (by norm_num only) (j + 2)
-    have h₄ : 0 ≤ eulerMoment570 (57 / 100) j 99000 := by
-      unfold eulerMoment570
-      exact
-        mul_nonneg (pow_nonneg (Real.log_nonneg (by norm_num only)) _)
-          (Real.rpow_nonneg (by norm_num only) _)
+    have h₁ :=
+      eulerMomentValue570_nonneg (d := 57 / 100) (x := 99000) (by norm_num only) (by norm_num only)
+        j
+    have h₂ :=
+      eulerMomentValue570_nonneg (d := 107 / 100) (x := 99000) (by norm_num only) (by norm_num only)
+        j
+    have h₃ :=
+      eulerMomentValue570_nonneg (d := 107 / 100) (x := 1000000) (by norm_num only)
+        (by norm_num only) (j + 2)
+    have h₄ := eulerMoment570_nonneg (d := 57 / 100) (by norm_num only : (1 : ℝ) ≤ 99000) j
     unfold reflectedCapFrom644
     exact
       add_nonneg
-        (add_nonneg (add_nonneg h₁ (mul_nonneg (by positivity) h₄))
+        (add_nonneg
+          (add_nonneg h₁ (mul_nonneg (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _)) h₄))
           (mul_nonneg (by norm_num only) h₂))
         (mul_nonneg (by norm_num only) h₃)
   unfold quarterShiftCap644
@@ -955,7 +943,10 @@ private theorem shifted_reflection_cap {r h u : ℝ} (hr : 316 ≤ r) (hy : 2 * 
     first
     | exact reflected_shift_cap_upper_644 _
     | exact hC _
-    | exact Finset.sum_nonneg (fun j _ ↦ mul_nonneg (by positivity) (hC j))
+    |
+      exact
+        Finset.sum_nonneg
+          (fun j _ ↦ mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hz _)) (hC j))
 
 /-- The sum of both residual reflected shift allowances is at most 0.00126
 for the logarithmic arguments used in section 122. -/
@@ -1060,7 +1051,8 @@ theorem quarter_shift_cosine_lower_644 {p q s : ℕ} [NeZero p] [NeZero q] [NeZe
     simpa only [mix, P, sub_zero, mul_zero, Real.exp_zero, one_mul] using hpoly
   have hcond :=
     mul_le_mul_of_nonneg_left hmix
-      (show 0 ≤ (107 / 100 : ℝ) ^ 5 / 30 * r ^ (-(57 / 50) : ℝ) by positivity)
+      (show 0 ≤ (107 / 100 : ℝ) ^ 5 / 30 * r ^ (-(57 / 50) : ℝ) from
+        mul_nonneg (by norm_num only) (Real.rpow_nonneg hr₀.le _))
   rw [quarter_shift_conductor_factor_644 hr₀ 0, quarter_shift_conductor_factor_644 hr₀ (1 / 50),
     quarter_shift_conductor_factor_644 hr₀ (11 / 10)] at hS
   rw [quarter_shifted_neg_pole_644 hr₀ 0, quarter_shifted_neg_pole_644 hr₀ (1 / 50),

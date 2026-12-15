@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAbel570
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterDensity570
 import PseudoPrime.LLS.ClippedLogShiftPrincipalBounds
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
@@ -20,26 +21,10 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 times the weight. The fifth power, exponential, and inverse square root each contribute. -/
 theorem quarter_cutoff_deriv_570 {X : ℝ} (hx : 0 < X) :
     X * deriv (quarterWeight570 X) X = -(443 / 350) * quarterWeight570 X X := by
-  let v := fun t : ℝ ↦ (2 * (7 / 5) - Real.log (t / X)) / (2 * (25 / 51))
-  have hv : v X = 357 / 125 := by norm_num only [v, div_self hx.ne', Real.log_one, sub_zero]
-  have hlog :=
-    ((hasDerivAt_id X).div_const X).log
-      (by simpa only [id_eq, div_self hx.ne'] using (one_ne_zero : (1 : ℝ) ≠ 0))
-  have hd := ((hasDerivAt_const X (2 * (7 / 5 : ℝ))).sub hlog).div_const (2 * (25 / 51 : ℝ))
-  have hvd : HasDerivAt v (-(51 / 50) / X) X := by
-    apply hd.congr_deriv
-    simp only [id_eq, div_self hx.ne', div_one]
-    ring
-  have hf :=
-    ((hasDerivAt_const X (1 : ℝ)).div (Real.hasDerivAt_sqrt hx.ne') (Real.sqrt_pos.mpr hx).ne').mul
-      (((hvd.pow 5).mul hvd.neg.exp).div_const 120)
-  change X * deriv (fun t : ℝ ↦ 1 / Real.sqrt t * (v t ^ 5 * Real.exp (-v t) / 120)) X = _
-  rw [show deriv (fun t : ℝ ↦ 1 / Real.sqrt t * (v t ^ 5 * Real.exp (-v t) / 120)) X = _ from
-      hf.deriv]
-  change _ = -(443 / 350) * (1 / Real.sqrt X * (v X ^ 5 * Real.exp (-v X) / 120))
-  simp only [Pi.div_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply, hv]
-  field_simp [hx.ne', (Real.sqrt_pos.mpr hx).ne']
-  nlinarith only [Real.sq_sqrt hx.le]
+  rw [quarter_log_deriv_570 hx hx]
+  unfold quarterWeight570 quarterFactor570 quarterCoord570
+  simp only [div_self hx.ne', Real.log_one, sub_zero]
+  ring
 
 /-- For r at least 278 under RH, the endpoint term in the centered Abel identity
 has absolute value less than 1/40. The bound includes the factor four from the cutoff sum. -/
@@ -76,8 +61,8 @@ theorem quarter_endpoint_error_570 {r : ℝ} (hr : 278 ≤ r) (hRH : RiemannHypo
     abs_of_nonneg (div_nonneg hz hr0.le)]
   norm_num only [abs_div]
   have hm := mul_le_mul hhi.le hE (abs_nonneg E) (by norm_num only)
-  field_simp [hr0.ne']
-  nlinarith only [hm, hr]
+  rw [← mul_div_assoc, ← mul_div_assoc, div_mul_eq_mul_div, div_lt_iff₀ hr0]
+  linarith only [hm, hr]
 
 /-- Under RH, replacing the residual endpoint by its certified absolute bound
 leaves only the combined remainder integrals to estimate for radii at least 278. -/

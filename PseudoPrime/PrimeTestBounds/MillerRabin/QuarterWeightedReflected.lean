@@ -62,13 +62,7 @@ private theorem dual_weight_compare {X : ℝ} (hx : 1 ≤ X) (ht : 1 ≤ X * Rea
     apply (Odd.strictMono_pow (by decide : Odd 5)).monotone
     linarith only
   unfold twoShiftReflectedDensity
-  have h :=
-    mul_le_mul_of_nonneg_left hpow
-      (show
-        0 ≤
-          (51 / 50 : ℝ) ^ 5 / 120 * Real.exp (-(51 / 50) * Real.log X) *
-            (ArithmeticFunction.vonMangoldt k * (k : ℝ) ^ (-(38 / 25 : ℝ)))
-        by positivity)
+  have h := mul_le_mul_of_nonneg_left hpow (twoShift_mangoldt_nonneg (-(51 / 50) * Real.log X) k)
   have he :
     Real.exp (-(51 / 50) * (1 / 5)) *
         ((51 / 50 : ℝ) ^ 5 / 120 * Real.exp ((51 / 50) * (1 / 5)) *

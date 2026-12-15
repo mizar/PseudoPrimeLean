@@ -66,9 +66,8 @@ private theorem signed_tail_box_656 {x z m e b : ℝ} (hx : 1 ≤ x) (hz : Real.
   have hD : eulerDensity656 x ≤ b * (3 / 8 + 33 / 80 * z + 121 / 800 * z ^ 2) := by
     unfold eulerDensity656
     gcongr
-  have hn : 0 ≤ eulerDensity656 x := by
-    unfold eulerDensity656
-    positivity
+  have hn : 0 ≤ eulerDensity656 x :=
+    quarter_euler_density_nonneg _ hx (by norm_num only) (by norm_num only) (by norm_num only)
   unfold signedTail656 eulerMainTail656 eulerLowError656
   rw [sub_eq_add_neg, ← neg_mul]
   gcongr

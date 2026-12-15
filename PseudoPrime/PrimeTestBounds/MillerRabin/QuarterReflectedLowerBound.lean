@@ -56,6 +56,9 @@ theorem quarter_reflected_prefix_lower {x : ℝ} (hx : 1 ≤ x) :
       Nat.reduceAdd, Nat.cast_ofNat, pow_zero, pow_one, mul_one, add_zero, zero_add]
     linarith only [h0, h1, h2, h3, h4, h5]
   rw [quarter_reflected_finite_moments hx]
-  exact mul_le_mul_of_nonneg_left hp (by positivity)
+  exact
+    mul_le_mul_of_nonneg_left hp
+      (mul_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
+        (Real.rpow_nonneg (zero_le_one.trans hx) _))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

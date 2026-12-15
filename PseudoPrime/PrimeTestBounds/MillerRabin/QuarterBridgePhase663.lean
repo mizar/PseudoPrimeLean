@@ -228,7 +228,8 @@ private theorem bridge_correction_sum (hRH : RiemannHypothesis) {r : ℝ} (hr : 
       exact
         (quarter_correction_bound_656 hX hb (by linarith only [ht, Real.pi_gt_three]) hl).trans
           (mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_left (bridge_weight_one hr) (by norm_num only)) (by positivity))
+            (mul_le_mul_of_nonneg_left (bridge_weight_one hr) (by norm_num only))
+            (div_nonneg (Nat.cast_nonneg _) (sq_nonneg _)))
     _ ≤ _ := by
       rw [← Finset.mul_sum]
       linarith only [h]

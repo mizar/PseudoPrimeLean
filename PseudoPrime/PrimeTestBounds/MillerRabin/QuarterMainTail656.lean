@@ -81,7 +81,10 @@ theorem eulerSlope656_nonpos {t : ℝ} (ht : 1 ≤ t) : eulerSlope656 t ≤ 0 :=
   have hp := zero_le_one.trans ht
   have hl := Real.log_nonneg ht
   unfold eulerSlope656
-  exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (Real.rpow_nonneg hp _)) (by positivity)
+  exact
+    mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (Real.rpow_nonneg hp _))
+      (add_nonneg (add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hl))
+        (mul_nonneg (by norm_num only) (sq_nonneg _)))
 
 /-- For a continuous majorant of the psi error on a positive interval above one,
 bound the centered Abel integral by integrating the majorant against the negative slope. -/
@@ -270,13 +273,6 @@ private theorem highDiff {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
       _
   ring
 
-/-- Endpoint moments are nonnegative above one by positivity of the tail polynomial. -/
-private theorem moment_nonneg {d x : ℝ} (hd : 0 < d) (hx : 1 ≤ x) (k : ℕ) :
-    0 ≤ eulerMomentValue570 d k x := by
-  exact
-    mul_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _)
-      (Analysis.log_power_tail_poly_nonneg hd (Real.log_nonneg hx) k)
-
 /-- The Euler tail envelope retaining the exact lower Abel boundary.
 The remaining moments bound the main integral and the two error integrals. -/
 noncomputable def signedTail656 (x : ℝ) : ℝ :=
@@ -301,11 +297,14 @@ private theorem finite_tail_upper (hRH : RiemannHypothesis) {a b : ℝ} (ha : 27
   rw [lowDiff ha1 hav] at el
   rw [highDiff (by norm_num only) hb] at eh
   have hbm (k : ℕ) :=
-    moment_nonneg (by norm_num only : (0 : ℝ) < 3 / 5) (show 1 ≤ b by linarith only [hb]) k
+    eulerMomentValue570_nonneg (by norm_num only : (0 : ℝ) < 3 / 5)
+      (show 1 ≤ b by linarith only [hb]) k
   have hbe (k : ℕ) :=
-    moment_nonneg (by norm_num only : (0 : ℝ) < 11 / 10) (show 1 ≤ b by linarith only [hb]) k
+    eulerMomentValue570_nonneg (by norm_num only : (0 : ℝ) < 11 / 10)
+      (show 1 ≤ b by linarith only [hb]) k
   have hve (k : ℕ) :=
-    moment_nonneg (by norm_num only : (0 : ℝ) < 11 / 10) (by norm_num only : (1 : ℝ) ≤ 1000000) k
+    eulerMomentValue570_nonneg (by norm_num only : (0 : ℝ) < 11 / 10)
+      (by norm_num only : (1 : ℝ) ≤ 1000000) k
   have hmb : 0 ≤ eulerMainTail656 b := by
     unfold eulerMainTail656
     linarith only [hbm 0, hbm 1, hbm 2]
@@ -321,6 +320,11 @@ private theorem finite_tail_upper (hRH : RiemannHypothesis) {a b : ℝ} (ha : 27
   dsimp only [w]
   linear_combination lo + hi + el + eh + hmb + heb + hev
 
+/-- For inputs at least one the density at exponent 8/5 is nonnegative
+by the signs of its three coefficients. The tail and its finite sums use this bound. -/
+private theorem eulerDensity656_nonneg {t : ℝ} (ht : 1 ≤ t) : 0 ≤ eulerDensity656 t := by
+  exact quarter_euler_density_nonneg _ ht (by norm_num only) (by norm_num only) (by norm_num only)
+
 /-- The RH log-square bound and power decay force the upper Euler boundary to vanish. -/
 private theorem upper_boundary_zero (hRH : RiemannHypothesis) :
     Filter.Tendsto (fun t ↦ (Chebyshev.psi t - t) * eulerDensity656 t) Filter.atTop (nhds 0) := by
@@ -331,10 +335,7 @@ private theorem upper_boundary_zero (hRH : RiemannHypothesis) :
   have hp : 0 < t := by linarith only [ht]
   have hl : 1 ≤ Real.log t :=
     (Real.le_log_iff_exp_le hp).mpr (Real.exp_one_lt_d9.le.trans (by linarith only [ht]))
-  have hlog := zero_le_one.trans hl
-  have hd : 0 ≤ eulerDensity656 t := by
-    unfold eulerDensity656
-    positivity
+  have hd := eulerDensity656_nonneg (show 1 ≤ t by linarith only [ht])
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hd]
   apply (mul_le_mul_of_nonneg_right (euler570_psi_high hRH ht) hd).trans
   have hz : 3 / 8 + 33 / 80 * Real.log t + 121 / 800 * Real.log t ^ 2 ≤ 24 * Real.log t ^ 2 := by
@@ -343,7 +344,7 @@ private theorem upper_boundary_zero (hRH : RiemannHypothesis) :
     rw [Real.sqrt_eq_rpow, ← Real.rpow_add hp]
     norm_num only
   unfold eulerDensity656
-  have hw : 0 ≤ Real.sqrt t * t ^ (-(8 / 5 : ℝ)) * (Real.log t ^ 2 / 24) := by positivity
+  have hw := quarter_abel_factor_nonneg hp.le (-(8 / 5))
   linear_combination mul_le_mul_of_nonneg_left hz hw + Real.log t ^ 4 * he
 
 /-- Under RH the positive Euler tail above a real cutoff between 2701 and one million
@@ -391,9 +392,7 @@ theorem signed_tail_antitone_656 : AntitoneOn signedTail656 (Set.Icc 2701 100000
     intro n hn
     have hn₁ : (1 : ℝ) ≤ n :=
       Nat.one_le_cast.mpr (Nat.succ_le_of_lt (Nat.zero_lt_of_lt (Finset.mem_Ioc.mp hn).1))
-    have hlog := Real.log_nonneg hn₁
-    unfold eulerDensity656
-    positivity
+    exact mul_nonneg ArithmeticFunction.vonMangoldt_nonneg (eulerDensity656_nonneg hn₁)
   exact sub_nonneg.mp (h₀.trans (signed_tail_drop_656 ha.1 hab hb.2))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

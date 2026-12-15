@@ -35,7 +35,10 @@ private theorem unit_weight_power {u : ℝ} (hu : 0 < u) :
     congr 1
     ring
   rw [he]
-  field_simp [Real.exp_ne_zero]
+  rw [← mul_div_assoc, ← mul_assoc (Real.exp (-(21 / 8 * (11 / 10)))), ←
+    mul_assoc _ _ (Real.exp (Real.log u * (1 / 2))), mul_comm _ (Real.exp (Real.log u * (1 / 2))), ←
+    mul_assoc, one_div, inv_mul_cancel₀ (Real.exp_ne_zero _)]
+  ring
 
 /-- The zero moment up to a positive cutoff is a six-term rational function of the
 effective Mellin exponent, multiplied by the fixed kernel normalization. -/
@@ -86,11 +89,14 @@ private theorem weight_smooth_656 {X : ℝ} (hX : 0 < X) :
     ContDiffOn ℝ 2 (quarterWeight656 X) (Set.Ioi 0) := by
   intro t ht
   have ht' : 0 < t := ht
-  have hs : ContDiffAt ℝ 2 Real.sqrt t := Real.contDiffAt_sqrt ht'.ne'
   apply ContDiffAt.contDiffWithinAt
   unfold quarterWeight656
   dsimp only
-  fun_prop (disch := positivity)
+  apply quarter_profile_smooth 2 ht'
+  fun_prop (disch :=
+    first
+    | exact div_ne_zero ht'.ne' hX.ne'
+    | exact hX.ne')
 
 /-- The physical Mellin integral and boundary contributions from one
 nontrivial zero at cutoff X, including its multiplicity. -/
@@ -168,8 +174,7 @@ private theorem quarter_power_integrable_zero_656 {ρ : ℂ} (hρ : 0 < ρ.re + 
     IntervalIntegrable (fun u : ℝ ↦ (c * (u : ℂ) ^ (ρ - 1)).re * quarterWeight656 1 u)
       MeasureTheory.volume 0 1 := by
   let C := (11 / 10 : ℝ) ^ 5 * Real.exp (-(21 / 8 * (11 / 10))) / 120
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C := quarter_profile_coeff_656 _
   apply (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).2
   have hi := ((Analysis.shifted_log_moment 5 (21 / 8) hρ).1.const_mul (‖c‖ * C))
   apply hi.mono'

@@ -50,7 +50,10 @@ theorem quarter_inner_roots_570 {r : ℝ} (hr : 278 ≤ r) :
     apply ContinuousAt.continuousWithinAt
     have hpos := zero_lt_one.trans_le ht.1
     unfold quarterCoord570
-    fun_prop (disch := positivity)
+    fun_prop (disch :=
+      first
+      | exact hx0.ne'
+      | exact div_ne_zero hpos.ne' hx0.ne')
   obtain ⟨a, ha, hA⟩ :=
     intermediate_value_Icc' hx1 hc
       (show 51 / 26 * (5 + Real.sqrt 5) ∈ Set.Icc (quarterCoord570 X X) (quarterCoord570 X 1) from
@@ -78,7 +81,14 @@ private theorem primitive_nonneg {X t : ℝ} (hv : 14 ≤ quarterCoord570 X t) :
             (16599 / 170 +
               w *
                 (374653 / 15300 + w * (39209 / 15300 + w * (52 / 425 + w * (169 / 76500)))))) := by
-    positivity
+    apply mul_nonneg (Real.exp_pos _).le
+    have step {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ a + w * b :=
+      add_nonneg ha (mul_nonneg hw hb)
+    exact
+      step (by norm_num only)
+        (step (by norm_num only)
+          (step (by norm_num only)
+            (step (by norm_num only) (step (by norm_num only) (by norm_num only)))))
   convert h using 1; ring
 
 private theorem cutoff_primitive_upper {X : ℝ} (hx : 0 < X) :
@@ -119,13 +129,9 @@ theorem quarter_inner_variation_570 {r : ℝ} (hr : 278 ≤ r) :
   have hstart := primitive_nonneg (by linarith only [hv1, hA, hslo] : 14 ≤ quarterCoord570 X 1)
   have hpos {t : ℝ} (ht : 0 < t) (htX : t ≤ X) (hside : t ≤ a ∨ b ≤ t) : 0 ≤ Q t := by
     have hv := hmono ht htX
-    have htcoord : 0 ≤ quarterCoord570 X t := by linarith only [hvX, hv]
-    have hf : 0 ≤ quarterFactor570 X t := by
-      unfold quarterFactor570; positivity
+    have hvpos : 0 < quarterCoord570 X t := by linarith only [hvX, hv]
     rw [show Q t = _ from quarter_density_roots_570 hx ht, mul_assoc]
-    apply
-      mul_nonneg
-        (by positivity : 0 ≤ quarterFactor570 X t / t * quarterCoord570 X t ^ 3 * (13 / 25) ^ 2) _
+    apply mul_nonneg (quarter_density_scale_pos ht hvpos).le
     rcases hside with hl | hu
     · have h := hmono ht hl
       exact mul_nonneg (by linarith only [h, hA, hz]) (by linarith only [h, hA])
@@ -150,13 +156,7 @@ theorem quarter_inner_variation_570 {r : ℝ} (hr : 278 ≤ r) :
     apply ContinuousOn.abs
     intro t ht
     have hp := hu.trans_le ((Set.uIcc_of_le huv ▸ ht : t ∈ Set.Icc u v).1)
-    apply ContinuousAt.continuousWithinAt
-    have he :=
-      Filter.eventually_of_mem (isOpen_Ioi.mem_nhds hp : Set.Ioi (0 : ℝ) ∈ nhds t)
-        (fun y hy ↦ quarter_second_density_570 (t := y) hx hy)
-    apply ContinuousAt.congr _ (Filter.EventuallyEq.symm he)
-    unfold quarterFactor570 quarterCoord570
-    fun_prop (disch := positivity)
+    exact (quarter_density_continuous_570 hx hp).continuousWithinAt
   have hm := quarter_middle_variation_570 hx ha0 hab hA hB
   rw [←
     intervalIntegral.integral_add_adjacent_intervals (hi zero_lt_one (ha.trans hab)) (hi hb0 hb), ←

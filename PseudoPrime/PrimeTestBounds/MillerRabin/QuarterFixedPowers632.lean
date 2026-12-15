@@ -33,7 +33,7 @@ theorem fixed_power_weight_mono {m : ℕ} {a r : ℝ} (ha : 0 < a) (har : a ≤ 
   apply mul_le_mul_of_nonneg_right _ ArithmeticFunction.vonMangoldt_nonneg
   unfold quarterWeight570
   dsimp only
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (one_div_nonneg.mpr (Real.sqrt_nonneg _))
   apply div_le_div_of_nonneg_right _ (by norm_num only)
   apply fifth_increasing
   · constructor <;> norm_num only <;> linarith only [hs, hl, h0]

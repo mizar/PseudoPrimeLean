@@ -67,13 +67,7 @@ private theorem three_shift_dual_le {X h : ℝ} (hx : 0 < X) (hh : 0 ≤ h)
   have hpow : (Real.log k + (Real.log X - h)) ^ 5 ≤ (Real.log k + Real.log X) ^ 5 := by
     apply (Odd.strictMono_pow (by decide : Odd 5)).monotone
     linarith only [hh]
-  have hm :=
-    mul_le_mul_of_nonneg_left hpow
-      (show
-        0 ≤
-          (51 / 50 : ℝ) ^ 5 / 120 * Real.exp (-(51 / 50) * Real.log X) *
-            (ArithmeticFunction.vonMangoldt k * (k : ℝ) ^ (-(38 / 25 : ℝ)))
-        by positivity)
+  have hm := mul_le_mul_of_nonneg_left hpow (twoShift_mangoldt_nonneg (-(51 / 50) * Real.log X) k)
   unfold twoShiftReflectedDensity
   linear_combination
     hm +
@@ -145,7 +139,7 @@ theorem three_shift_reflected_upper {p q r : ℕ} [NeZero p] [NeZero q] [NeZero 
     tsum_mul_left] at hbound
   have hm := twoShiftReflected_tail_subtype hRH hx hz hl
   unfold threeShiftReflectedCap
-  have hp : 0 ≤ (51 / 50 : ℝ) ^ 5 / 120 * Real.exp (-(51 / 50) * (Real.log X - h)) := by positivity
+  have hp := twoShift_factor_nonneg (-(51 / 50) * (Real.log X - h))
   linarith only [hbound, mul_le_mul_of_nonneg_left hm hp]
 
 /-- The positive base residue pays part of the displacement-1/50 cost.

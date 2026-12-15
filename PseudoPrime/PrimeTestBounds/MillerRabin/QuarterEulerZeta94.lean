@@ -27,13 +27,19 @@ private theorem quarter_euler_zeta_operator :
     Complex.one_re, one_mul] at h
   linarith only [h]
 
+/-- For a nonzero denominator, split the quotient rule into two normalized terms.
+This puts both logarithmic derivatives in terms of ratios of successive derivatives. -/
+private theorem normalized_quotient (a b c : ℂ) {z : ℂ} (hz : z ≠ 0) :
+    (a * z - b * c) / z ^ 2 = a / z - b / z * (c / z) := by
+  rw [sub_div, sq, mul_div_mul_right _ _ hz, div_mul_div_comm]
+
 /-- The derivative of a logarithmic derivative is the second logarithmic
 jet wherever the underlying holomorphic function is nonzero. -/
 private theorem logDeriv_first_jet {f : ℂ → ℂ} {s : ℂ} (hf : AnalyticAt ℂ f s) (hn : f s ≠ 0) :
     deriv (logDeriv f) s = deriv (deriv f) s / f s - (deriv f s / f s) ^ 2 := by
   rw [show logDeriv f = deriv f / f from rfl,
     (hf.deriv.differentiableAt.hasDerivAt.div hf.differentiableAt.hasDerivAt hn).deriv]
-  field_simp [hn]
+  rw [normalized_quotient _ _ _ hn, sq]
 
 /-- Three derivatives of a holomorphic nonvanishing function determine
 the second derivative of its logarithmic derivative. Differentiate the
@@ -53,7 +59,7 @@ private theorem logDeriv_second_jet {f : ℂ → ℂ} {s : ℂ} (hf : AnalyticAt
   change deriv (deriv (deriv f) / f - (deriv f / f) ^ 2) s = _
   rw [((d₂.div d hn).sub ((d₁.div d hn).pow 2)).deriv]
   norm_num only [Nat.cast_ofNat, Nat.reduceSub, pow_one, Pi.div_apply]
-  field_simp [hn]
+  rw [normalized_quotient _ _ _ hn, normalized_quotient _ _ _ hn]
   ring
 
 /-- Real values of zeta and its first three derivatives at 38/25 determine

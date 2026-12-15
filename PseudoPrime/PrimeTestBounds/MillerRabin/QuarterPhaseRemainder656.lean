@@ -95,7 +95,12 @@ theorem quarter_phase_rem_antitone_656 : AntitoneOn quarterPhaseRem656 (Set.Ici 
   dsimp only
   exact
     add_le_add (mul_le_mul_of_nonneg_left hm (by norm_num only))
-      (div_le_div_of_nonneg_left (by positivity) (pow_pos hl0 5) (pow_le_pow_left₀ hl0.le hlr 5))
+      (div_le_div_of_nonneg_left
+        (mul_nonneg
+          (mul_nonneg (mul_nonneg (by norm_num only) (quarter_profile_coeff_656 _))
+            (by norm_num only))
+          (by norm_num only))
+        (pow_pos hl0 5) (pow_le_pow_left₀ hl0.le hlr 5))
 
 /-- A rational Taylor estimate for the exponential at the left endpoint
 gives a bound for the exponentially decaying remainder term. -/

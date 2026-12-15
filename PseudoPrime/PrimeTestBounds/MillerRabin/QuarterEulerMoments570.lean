@@ -23,6 +23,35 @@ noncomputable def eulerMoment570 (d : ℝ) (k : ℕ) (t : ℝ) : ℝ :=
 noncomputable def eulerMomentValue570 (d : ℝ) (k : ℕ) (t : ℝ) : ℝ :=
   t ^ (-d) * Analysis.logPowerTailPoly d k (Real.log t)
 
+/-- Above one the logarithm and real power are nonnegative, so the integrand
+can be used in both boundary estimates and the reflected Abel sum. -/
+theorem eulerMoment570_nonneg {d x : ℝ} (hx : 1 ≤ x) (k : ℕ) : 0 ≤ eulerMoment570 d k x := by
+  exact mul_nonneg (pow_nonneg (Real.log_nonneg hx) _) (Real.rpow_nonneg (zero_le_one.trans hx) _)
+
+/-- Endpoint moments are nonnegative above one by positivity of the tail polynomial. -/
+theorem eulerMomentValue570_nonneg {d x : ℝ} (hd : 0 < d) (hx : 1 ≤ x) (k : ℕ) :
+    0 ≤ eulerMomentValue570 d k x := by
+  exact
+    mul_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _)
+      (Analysis.log_power_tail_poly_nonneg hd (Real.log_nonneg hx) k)
+
+/-- A real power times a quadratic in the logarithm is nonnegative above one
+when all coefficients are nonnegative. The three Euler densities have this form. -/
+theorem quarter_euler_density_nonneg {x a b c : ℝ} (p : ℝ) (hx : 1 ≤ x) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hc : 0 ≤ c) : 0 ≤ x ^ p * (a + b * Real.log x + c * Real.log x ^ 2) := by
+  exact
+    mul_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _)
+      (add_nonneg (add_nonneg ha (mul_nonneg hb (Real.log_nonneg hx)))
+        (mul_nonneg hc (sq_nonneg _)))
+
+/-- The common factor in the upper Abel boundary estimate is nonnegative
+for nonnegative input by the square root, real power and squared logarithm bounds. -/
+theorem quarter_abel_factor_nonneg {t : ℝ} (ht : 0 ≤ t) (p : ℝ) :
+    0 ≤ Real.sqrt t * t ^ p * (Real.log t ^ 2 / 24) := by
+  exact
+    mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.rpow_nonneg ht _))
+      (div_nonneg (sq_nonneg _) (by norm_num only))
+
 /-- For positive decay and ordered endpoints above one, subtract the two improper moments
 to evaluate the finite integral. -/
 theorem eulerMoment570_interval {d a b : ℝ} (hd : 0 < d) (ha : 1 ≤ a) (hab : a ≤ b) (k : ℕ) :

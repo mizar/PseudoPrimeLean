@@ -60,6 +60,12 @@ private theorem main_centered {x : ℝ} (hx : 1 ≤ x) :
     Nat.reduceAdd]
   ring
 
+/-- For any nonnegative shift the quadratic moment factor is nonnegative.
+This keeps the coefficient order in both endpoint and interval estimates. -/
+private theorem quadratic_moment_nonneg {v : ℝ} (hv : 0 ≤ v) :
+    0 ≤ v ^ 2 + (10 / 3) * v + 50 / 9 := by
+  exact add_nonneg (add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num only) hv)) (by norm_num only)
+
 /-- The main integral at radius 331.5 is at most 0.002285. -/
 private theorem main_endpoint :
     (∫ t in Set.Ioi ((663 / 2 : ℝ) ^ 2), quarterDensity663 t) ≤ 0.002285 := by
@@ -94,7 +100,7 @@ private theorem main_endpoint :
         (-5.446821 : ℝ) * (v + 5 / 3) ≤ -5.446821 * (0.10725 + 5 / 3))
   have hv₂ := pow_le_pow_left₀ hv₀ hlog.2 2
   have hC :=
-    (mul_le_mul_of_nonneg_right hb.2.2.2 (by positivity : 0 ≤ v ^ 2 + (10 / 3) * v + 50 / 9)).trans
+    (mul_le_mul_of_nonneg_right hb.2.2.2 (quadratic_moment_nonneg hv₀)).trans
       (mul_le_mul_of_nonneg_left (by linarith only [hv₂, hlog.2]) (by norm_num only) :
         (3.549580 : ℝ) * (v ^ 2 + (10 / 3) * v + 50 / 9) ≤
           3.549580 * (0.10726 ^ 2 + (10 / 3) * 0.10726 + 50 / 9))
@@ -157,7 +163,7 @@ private theorem main_gaussian_box {r vMax Q : ℝ} (hr : 663 / 2 ≤ r)
   change v ≤ vMax at hvMax
   have hv₂ := pow_le_pow_left₀ hv₀ hvMax 2
   have hC :=
-    (mul_le_mul_of_nonneg_right hb.2.2.2 (by positivity : 0 ≤ v ^ 2 + (10 / 3) * v + 50 / 9)).trans
+    (mul_le_mul_of_nonneg_right hb.2.2.2 (quadratic_moment_nonneg hv₀)).trans
       (mul_le_mul_of_nonneg_left (by linarith only [hv₂, hvMax]) (by norm_num only) :
         (3.549580 : ℝ) * (v ^ 2 + (10 / 3) * v + 50 / 9) ≤
           3.549580 * (vMax ^ 2 + (10 / 3) * vMax + 50 / 9))
@@ -498,7 +504,7 @@ theorem quarter_euler_retained_of_tail {r T : ℝ} (hr : 328 ≤ r) (a : ℕ →
         filter_upwards [Filter.eventually_ge_atTop (K.sup id)] with N hN
         have hKS : K ⊆ Finset.Ioc ⌊r ^ 2⌋₊ N := fun n hn ↦
           Finset.mem_Ioc.mpr
-            ⟨Nat.floor_lt (by positivity) |>.mpr (hK n hn), (Finset.le_sup (f := id) hn).trans hN⟩
+            ⟨Nat.floor_lt (sq_nonneg _) |>.mpr (hK n hn), (Finset.le_sup (f := id) hn).trans hN⟩
         rw [Finset.mul_sum, ←
           Finset.sum_filter_add_sum_filter_not (s := Finset.Ioc ⌊r ^ 2⌋₊ N) (p := fun n ↦ n ∈ K)]
         rw [show (Finset.Ioc ⌊r ^ 2⌋₊ N).filter (fun n ↦ n ∈ K) = K

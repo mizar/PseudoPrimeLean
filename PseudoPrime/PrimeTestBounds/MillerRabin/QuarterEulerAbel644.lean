@@ -89,7 +89,10 @@ theorem eulerSlope644_nonpos {t : ℝ} (ht : 1 ≤ t) : eulerSlope644 t ≤ 0 :=
   have hp := zero_le_one.trans ht
   have hl := Real.log_nonneg ht
   unfold eulerSlope644
-  exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (Real.rpow_nonneg hp _)) (by positivity)
+  exact
+    mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (Real.rpow_nonneg hp _))
+      (add_nonneg (add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hl))
+        (mul_nonneg (by norm_num only) (sq_nonneg _)))
 
 /-- For a continuous majorant of the psi error on a positive interval above one,
 bound the centered Abel integral by integrating the majorant against the negative slope. -/

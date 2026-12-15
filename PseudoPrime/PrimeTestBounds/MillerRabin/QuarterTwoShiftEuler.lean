@@ -105,7 +105,13 @@ private theorem conductorSlope_gap {u : ℝ} (hu : 227 / 20 ≤ u) :
     rw [he]
     unfold conductorSlope
     ring_nf
-    positivity
+    repeat'
+      first
+      | apply add_nonneg
+      | apply mul_nonneg
+      | exact hy
+      | exact pow_nonneg hy _
+    all_goals norm_num only
   linarith only [h, hp]
 
 /-- The conductor difference is increasing in the log-cutoff coordinate from 11.35
@@ -987,7 +993,10 @@ theorem twoShiftEuler_boundary_292 :
     linarith only [hd, he]
   have hs : Real.sqrt X = 292 := Real.sqrt_sq (by norm_num only)
   rw [hs]
-  have hprod := mul_le_mul_of_nonneg_left hw (show 0 ≤ 292 * (Real.log X ^ 2 / 24) by positivity)
+  have hprod :=
+    mul_le_mul_of_nonneg_left hw
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 292)
+        (div_nonneg (sq_nonneg (Real.log X)) (by norm_num only : (0 : ℝ) ≤ 24)))
   linarith only [hprod, hsq]
 
 /-- At the entrance radius 292 the main Euler tail is below 0.080480.

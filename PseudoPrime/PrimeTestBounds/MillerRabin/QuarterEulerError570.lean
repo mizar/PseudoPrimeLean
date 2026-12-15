@@ -22,7 +22,10 @@ theorem eulerSlope570_nonpos {t : ℝ} (ht : 1 ≤ t) : eulerSlope570 t ≤ 0 :=
   have hp := zero_le_one.trans ht
   have hl := Real.log_nonneg ht
   unfold eulerSlope570
-  exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (Real.rpow_nonneg hp _)) (by positivity)
+  exact
+    mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (Real.rpow_nonneg hp _))
+      (add_nonneg (add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hl))
+        (mul_nonneg (by norm_num only) (sq_nonneg _)))
 
 /-- For a continuous majorant of the psi error on a positive interval above one,
 bound the centered Abel integral by integrating the majorant against the negative slope. -/
@@ -70,7 +73,8 @@ theorem psi_log_sq_of_RH (hRH : RiemannHypothesis) {t : ℝ} (ht : 101 ≤ t) :
   have hm : Real.log t * (Real.log t - Real.log (Real.log t)) ≤ Real.log t ^ 2 := by
     nlinarith only [mul_nonneg (zero_le_one.trans hl) (Real.log_nonneg hl)]
   have hb :=
-    (div_le_div_of_nonneg_right hm (by positivity : 0 ≤ 8 * Real.pi)).trans
+    (div_le_div_of_nonneg_right hm
+          (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 8) Real.pi_pos.le)).trans
       (div_le_div_of_nonneg_left (sq_nonneg _) (by norm_num only : (0 : ℝ) < 24) hd)
   simpa only [mul_comm] using (div_le_iff₀ (Real.sqrt_pos.mpr hp)).mp (h.trans hb)
 

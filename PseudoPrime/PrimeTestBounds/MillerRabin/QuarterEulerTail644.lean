@@ -146,13 +146,6 @@ private theorem highDiff {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
       _
   ring
 
-/-- Endpoint moments are nonnegative above one by positivity of the tail polynomial. -/
-private theorem moment_nonneg {d x : ℝ} (hd : 0 < d) (hx : 1 ≤ x) (k : ℕ) :
-    0 ≤ eulerMomentValue570 d k x := by
-  exact
-    mul_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _)
-      (Analysis.log_power_tail_poly_nonneg hd (Real.log_nonneg hx) k)
-
 /-- The explicit Euler tail majorant consists of the main moment, the lower boundary
 and the two error terms from the psi envelopes. -/
 noncomputable def positiveTail644 (x : ℝ) : ℝ :=
@@ -183,11 +176,14 @@ private theorem finite_tail_upper (hRH : RiemannHypothesis) {a b : ℝ} (ha : 27
   rw [lowDiff ha1 hav] at el
   rw [highDiff (by norm_num only) hb] at eh
   have hbm (k : ℕ) :=
-    moment_nonneg (by norm_num only : (0 : ℝ) < 57 / 100) (show 1 ≤ b by linarith only [hb]) k
+    eulerMomentValue570_nonneg (by norm_num only : (0 : ℝ) < 57 / 100)
+      (show 1 ≤ b by linarith only [hb]) k
   have hbe (k : ℕ) :=
-    moment_nonneg (by norm_num only : (0 : ℝ) < 107 / 100) (show 1 ≤ b by linarith only [hb]) k
+    eulerMomentValue570_nonneg (by norm_num only : (0 : ℝ) < 107 / 100)
+      (show 1 ≤ b by linarith only [hb]) k
   have hve (k : ℕ) :=
-    moment_nonneg (by norm_num only : (0 : ℝ) < 107 / 100) (by norm_num only : (1 : ℝ) ≤ 1000000) k
+    eulerMomentValue570_nonneg (by norm_num only : (0 : ℝ) < 107 / 100)
+      (by norm_num only : (1 : ℝ) ≤ 1000000) k
   have hmb : 0 ≤ eulerMainTail644 b := by
     unfold eulerMainTail644
     linarith only [hbm 0, hbm 1, hbm 2]
@@ -203,6 +199,11 @@ private theorem finite_tail_upper (hRH : RiemannHypothesis) {a b : ℝ} (ha : 27
   dsimp only [w]
   linear_combination lo + hi + el + eh + hmb + heb + hev
 
+/-- Above one, the logarithm and the power in the Euler density are nonnegative.
+This allows the upper boundary and the lower endpoint to use the same sign. -/
+private theorem eulerDensity644_nonneg {t : ℝ} (ht : 1 ≤ t) : 0 ≤ eulerDensity644 t := by
+  exact quarter_euler_density_nonneg _ ht (by norm_num only) (by norm_num only) (by norm_num only)
+
 /-- The RH log-square bound and power decay force the upper Euler boundary to vanish. -/
 private theorem upper_boundary_zero (hRH : RiemannHypothesis) :
     Filter.Tendsto (fun t ↦ (Chebyshev.psi t - t) * eulerDensity644 t) Filter.atTop (nhds 0) := by
@@ -213,10 +214,7 @@ private theorem upper_boundary_zero (hRH : RiemannHypothesis) :
   have hp : 0 < t := by linarith only [ht]
   have hl : 1 ≤ Real.log t :=
     (Real.le_log_iff_exp_le hp).mpr (Real.exp_one_lt_d9.le.trans (by linarith only [ht]))
-  have hlog := zero_le_one.trans hl
-  have hd : 0 ≤ eulerDensity644 t := by
-    unfold eulerDensity644
-    positivity
+  have hd := eulerDensity644_nonneg (show 1 ≤ t by linarith only [ht])
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hd]
   apply (mul_le_mul_of_nonneg_right (euler570_psi_high hRH ht) hd).trans
   have hz :
@@ -226,7 +224,7 @@ private theorem upper_boundary_zero (hRH : RiemannHypothesis) :
     rw [Real.sqrt_eq_rpow, ← Real.rpow_add hp]
     norm_num only
   unfold eulerDensity644
-  have hw : 0 ≤ Real.sqrt t * t ^ (-(157 / 100 : ℝ)) * (Real.log t ^ 2 / 24) := by positivity
+  have hw := quarter_abel_factor_nonneg hp.le (-(157 / 100))
   linear_combination mul_le_mul_of_nonneg_left hz hw + Real.log t ^ 4 * he
 
 /-- Under RH the positive Euler tail above a real cutoff between 2701 and one million
@@ -258,11 +256,7 @@ theorem positive_tail_upper_644 (hRH : RiemannHypothesis) {a : ℝ} (ha : 2701 �
         (∑ n ∈ Finset.Ioc 0 ⌊a⌋₊, ArithmeticFunction.vonMangoldt n * quarterEulerWeight644 n) ≤
       positiveTail644 a := by
   have ha₁ : 1 ≤ a := by linarith only [ha]
-  have hfa : 0 ≤ eulerDensity644 a := by
-    have hlog := Real.log_nonneg ha₁
-    have ha₀ := zero_le_one.trans ha₁
-    unfold eulerDensity644
-    positivity
+  have hfa := eulerDensity644_nonneg ha₁
   have he :=
     mul_le_mul_of_nonneg_right
       (abs_le.mp

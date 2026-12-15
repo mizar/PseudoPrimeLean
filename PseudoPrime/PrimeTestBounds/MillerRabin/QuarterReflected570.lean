@@ -78,7 +78,9 @@ theorem reflected_moment_lower_570 (j : ℕ) (hj : j ≤ 5) :
   have hk' := Finset.mem_range.mp hk
   have he := Nat.sub_add_cancel (Nat.le_trans hj (by decide : 5 ≤ 6))
   have hdeg : j + k ≤ 5 := by linarith only [hk', he]
-  exact mul_le_mul_of_nonneg_left (moment_floor (j + k) hdeg) (by positivity)
+  exact
+    mul_le_mul_of_nonneg_left (moment_floor (j + k) hdeg)
+      (div_nonneg (pow_nonneg (by norm_num only) _) (Nat.cast_nonneg _))
 
 /-- The reflected Euler summand before multiplication by the common positive kernel factor. -/
 noncomputable def reflectedWeight570 (z : ℝ) (n : ℕ) : ℝ :=
@@ -137,7 +139,10 @@ theorem reflected_signed_upper_570 {z : ℝ} (hz : 0 ≤ z) (τ : ℕ → ℝ) (
   have hw (n : ℕ) : 0 ≤ reflectedWeight570 z n := by
     unfold reflectedWeight570
     have hl := Real.log_natCast_nonneg n
-    positivity
+    exact
+      mul_nonneg
+        (mul_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+        (pow_nonneg (add_nonneg hz hl) _)
   have hs := weight_summable z
   have hsτ : Summable (fun n ↦ τ n * reflectedWeight570 z n) := by
     apply (hs.mul_left 3).of_norm_bounded

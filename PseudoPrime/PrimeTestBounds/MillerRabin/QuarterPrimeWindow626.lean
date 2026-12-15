@@ -79,8 +79,7 @@ theorem window_weight_lower_wide {v x : ℝ} (hv : 0 ≤ v) (hx : 0 ≤ x) (hu :
     apply (le_div_iff₀ (Real.exp_pos _)).mpr
     linarith only [he]
   have hg := (mul_le_mul_of_nonneg_right hk (le_max_left 0 _)).trans h
-  have hp : 0 ≤ eulerLogPoly v := by
-    unfold eulerLogPoly; positivity
+  have hp := eulerLogPoly_nonneg hv
   have h1 := mul_le_mul_of_nonneg_left hg hp
   have h2 :=
     mul_le_mul_of_nonneg_left (euler_poly_growth_wide hv hx hu) (Real.exp_pos (-(51 / 50) * x)).le
@@ -111,22 +110,7 @@ theorem prime_window_euler_316 {r : ℝ} (hl : 300 ≤ r) (hu : r ≤ 316) {p : 
     window_weight_lower_wide (v := 2 * Real.log r) (x := Real.log p - 2 * Real.log r)
       (mul_nonneg (by norm_num only) (Real.log_nonneg (by linarith only [hl])))
       (sub_nonneg.mpr hlog) (by linarith only [hw, Real.log_le_log hr hu, h316])
-  rw [show 2 * Real.log r + (Real.log p - 2 * Real.log r) = Real.log p by ring] at ht
-  have hs :=
-    mul_le_mul_of_nonneg_right ht (show 0 ≤ r ^ (-(51 / 25 : ℝ)) / Real.sqrt p by positivity)
-  have he :
-    Real.exp (-(51 / 50) * (Real.log p - 2 * Real.log r)) * (r ^ (-(51 / 25 : ℝ)) / Real.sqrt p) =
-      ((p : ℝ) ^ (38 / 25 : ℝ))⁻¹ := by
-    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hr, Real.rpow_def_of_pos hpos,
-      Real.rpow_def_of_pos hpos, ← Real.exp_sub, ← Real.exp_neg, ← Real.exp_add]
-    congr 1
-    ring
-  rw [show quarterEulerWeight570 p = eulerLogPoly (Real.log p) / (p : ℝ) ^ (38 / 25 : ℝ) by
-      unfold quarterEulerWeight570 eulerLogPoly; ring]
-  convert hs using 1
-  · ring
-  · rw [mul_right_comm _ (eulerLogPoly _) _, he]
-    ring
+  exact window_euler_transfer hr hpos ht
 
 /-- Summing the pointwise comparison with nonnegative logarithmic weights bounds
 the triangle mass of any finite subset of the window by its Euler contribution. -/
@@ -143,33 +127,6 @@ theorem sum_window_euler_316 {r : ℝ} (hl : 300 ≤ r) (hu : r ≤ 316) (s : Fi
   exact
     mul_le_mul_of_nonneg_left (prime_window_euler_316 hl hu (hp p h) (hw p h))
       (Real.log_natCast_nonneg p)
-
-/-- The fourfold window coefficient is bounded below by freezing the
-logarithmic polynomial at a left endpoint and the power at a right endpoint. -/
-private theorem window_factor_endpoint_626 {r V P : ℝ} (hr : 0 < r) (hV : 0 ≤ V)
-    (hv : V ≤ 2 * Real.log r) (hP : 0 ≤ P) (hp : P ≤ r ^ (-(26 / 25 : ℝ))) :
-    4 * (13 / 200 : ℝ) * (73 / 50) * (eulerLogPoly V * P) ≤
-      4 * (13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ))) * (73 / 50 * r) := by
-  have hq : eulerLogPoly V ≤ eulerLogPoly (2 * Real.log r) := by
-    unfold eulerLogPoly
-    have hsq := pow_le_pow_left₀ hV hv 2
-    linarith only [hv, hsq]
-  have hn : 0 ≤ eulerLogPoly (2 * Real.log r) := by
-    unfold eulerLogPoly
-    have h := hV.trans hv
-    positivity
-  have hm := mul_le_mul hq hp hP hn
-  have he : r ^ (-(51 / 25 : ℝ)) * r = r ^ (-(26 / 25 : ℝ)) := by
-    calc
-      _ = r ^ (-(51 / 25 : ℝ)) * r ^ (1 : ℝ) := by rw [Real.rpow_one]
-      _ = _ := by
-        rw [← Real.rpow_add hr]; norm_num only
-  rw [show
-      4 * (13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ))) * (73 / 50 * r) =
-        (4 * (13 / 200) * (73 / 50)) * (eulerLogPoly (2 * Real.log r) * (r ^ (-(51 / 25 : ℝ)) * r))
-      by ring,
-    he]
-  exact mul_le_mul_of_nonneg_left hm (by norm_num only)
 
 /-- Freeze the logarithmic polynomial at radius 300 and the negative power at radius 313
 to bound the fourfold saving coefficient throughout the interval. -/
@@ -191,7 +148,7 @@ private theorem window_factor_gt_626 {r : ℝ} (hl : 300 ≤ r) (hu : r ≤ 313)
     (by norm_num only [eulerLogPoly] :
           (0.02085 : ℝ) <
             4 * (13 / 200) * (73 / 50) * (eulerLogPoly (57 / 5) * (25388 / 10000000))).trans_le
-      (window_factor_endpoint_626 hr (by norm_num only) hv (by norm_num only)
+      (window_factor_endpoint hr (by norm_num only) hv (by norm_num only)
         (by
           apply le_trans _ (Real.rpow_le_rpow_of_nonpos hr hu (by norm_num only))
           linarith only [hb]))
@@ -205,12 +162,7 @@ theorem window_euler_saving_626 {r : ℝ} (hl : 300 ≤ r) (hu : r ≤ 313) (s :
         ∑ p ∈ s,
           Real.log p * (shiftedTriangle (5 / 2) (Real.log p - 2 * Real.log r) / Real.sqrt p)) :
     0.02085 < 4 * ∑ p ∈ s, Real.log p * quarterEulerWeight570 p := by
-  have hlog := Real.log_nonneg (show 1 ≤ r by linarith only [hl])
-  have hq : 0 ≤ eulerLogPoly (2 * Real.log r) := by
-    unfold eulerLogPoly; positivity
-  have ha :=
-    mul_le_mul_of_nonneg_left hm
-      (show 0 ≤ 13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ)) by positivity)
+  have ha := mul_le_mul_of_nonneg_left hm (window_scale_nonneg (by linarith only [hl] : 1 ≤ r))
   have hb := ha.trans (sum_window_euler_316 hl (hu.trans (by norm_num only)) s hp hw)
   linarith only [window_factor_gt_626 hl hu, hb]
 
@@ -234,7 +186,7 @@ private theorem window_factor_gt_316 {r : ℝ} (hl : 313 ≤ r) (hu : r ≤ 316)
     (by norm_num only [eulerLogPoly] :
           (0.02085 : ℝ) <
             4 * (13 / 200) * (73 / 50) * (eulerLogPoly (1149 / 100) * (25137 / 10000000))).trans_le
-      (window_factor_endpoint_626 hr (by norm_num only) hv (by norm_num only)
+      (window_factor_endpoint hr (by norm_num only) hv (by norm_num only)
         (by
           apply le_trans _ (Real.rpow_le_rpow_of_nonpos hr hu (by norm_num only))
           linarith only [hb]))
@@ -248,12 +200,7 @@ theorem window_euler_saving_316 {r : ℝ} (hl : 313 ≤ r) (hu : r ≤ 316) (s :
         ∑ p ∈ s,
           Real.log p * (shiftedTriangle (5 / 2) (Real.log p - 2 * Real.log r) / Real.sqrt p)) :
     0.02085 < 4 * ∑ p ∈ s, Real.log p * quarterEulerWeight570 p := by
-  have hlog := Real.log_nonneg (show 1 ≤ r by linarith only [hl])
-  have hq : 0 ≤ eulerLogPoly (2 * Real.log r) := by
-    unfold eulerLogPoly; positivity
-  have ha :=
-    mul_le_mul_of_nonneg_left hm
-      (show 0 ≤ 13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ)) by positivity)
+  have ha := mul_le_mul_of_nonneg_left hm (window_scale_nonneg (by linarith only [hl] : 1 ≤ r))
   have hb := ha.trans (sum_window_euler_316 (show 300 ≤ r by linarith only [hl]) hu s hp hw)
   linarith only [window_factor_gt_316 hl hu, hb]
 

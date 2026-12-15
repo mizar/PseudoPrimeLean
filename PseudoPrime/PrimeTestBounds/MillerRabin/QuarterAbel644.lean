@@ -16,6 +16,19 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
+/-- At positive scale and argument the physical weight is smooth to every
+finite order. The square root and the logarithm have nonzero arguments,
+as required for partial summation and the limiting integral. -/
+theorem quarter_weight_smooth_644 (n : ℕ) {X t : ℝ} (hX : 0 < X) (ht : 0 < t) :
+    ContDiffAt ℝ n (quarterWeight644 X) t := by
+  unfold quarterWeight644
+  dsimp only
+  apply quarter_profile_smooth n ht
+  fun_prop (disch :=
+    first
+    | exact div_ne_zero ht.ne' hX.ne'
+    | exact hX.ne')
+
 /-- On any positive subinterval of the support, the principal sum has an exact
 Abel formula with both endpoint atoms and the psi-weighted derivative integral. -/
 theorem quarter_principal_abel_644 {X a b : ℝ} (hX : 0 < X) (ha : 0 < a) (hab : a ≤ b)
@@ -23,11 +36,8 @@ theorem quarter_principal_abel_644 {X a b : ℝ} (hX : 0 < X) (ha : 0 < a) (hab 
     (∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊, (quarterKernel644.summand (1 : DirichletCharacter ℂ 1) X n).re) =
       quarterWeight644 X b * Chebyshev.psi b - quarterWeight644 X a * Chebyshev.psi a -
         ∫ t in a..b, deriv (quarterWeight644 X) t * Chebyshev.psi t := by
-  have hc {t : ℝ} (ht : 0 < t) : ContDiffAt ℝ 1 (quarterWeight644 X) t := by
-    have hs : ContDiffAt ℝ 1 Real.sqrt t := Real.contDiffAt_sqrt ht.ne'
-    unfold quarterWeight644
-    dsimp only
-    fun_prop (disch := positivity)
+  have hc {t : ℝ} (ht : 0 < t) : ContDiffAt ℝ 1 (quarterWeight644 X) t :=
+    quarter_weight_smooth_644 1 hX ht
   have hd (t : ℝ) (ht : t ∈ Set.Icc a b) := hc (ha.trans_le ht.1)
   have hder : ContinuousOn (deriv (quarterWeight644 X)) (Set.Icc a b) := by
     have hu : ContDiffOn ℝ 1 (quarterWeight644 X) (Set.Ioi 0) := fun t ht ↦ (hc ht).contDiffWithinAt

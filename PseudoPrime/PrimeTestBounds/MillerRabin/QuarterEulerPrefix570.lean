@@ -27,7 +27,7 @@ private theorem moment_lower {n : ℕ} (hn : 0 < n) :
   let v := Real.log n
   have hv : 0 ≤ v := Real.log_natCast_nonneg n
   have hx : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
-  have ht := Real.sum_le_exp_of_nonneg (show 0 ≤ v * (3 / 50) by positivity) 4
+  have ht := Real.sum_le_exp_of_nonneg (mul_nonneg hv (by norm_num only : (0 : ℝ) ≤ 3 / 50)) 4
   norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial, Nat.cast_ofNat,
     Nat.cast_one, Nat.cast_zero, pow_zero, pow_one, div_one, zero_add] at ht
   have hm :=
@@ -36,7 +36,15 @@ private theorem moment_lower {n : ℕ} (hn : 0 < n) :
         0 ≤
           ((3 + 153 / 50 * v + 2601 / 2500 * v ^ 2) / 8) * ArithmeticFunction.vonMangoldt n *
             (n : ℝ) ^ (-(79 / 50 : ℝ))
-        by positivity)
+        from
+        mul_nonneg
+          (mul_nonneg
+            (div_nonneg
+              (add_nonneg (add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hv))
+                (mul_nonneg (by norm_num only) (sq_nonneg _)))
+              (by norm_num only))
+            ArithmeticFunction.vonMangoldt_nonneg)
+          (Real.rpow_nonneg hx.le _))
   have he : (n : ℝ) ^ (-(79 / 50 : ℝ)) * Real.exp (v * (3 / 50)) = ((n : ℝ) ^ (38 / 25 : ℝ))⁻¹ := by
     rw [Real.rpow_def_of_pos hx, Real.rpow_def_of_pos hx, ← Real.exp_add, ← Real.exp_neg]
     congr 1

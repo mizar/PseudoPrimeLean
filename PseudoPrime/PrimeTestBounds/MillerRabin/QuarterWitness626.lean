@@ -96,10 +96,7 @@ theorem pair_impossible_626 {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [Ne
   dsimp only [twoShiftZeroPhase] at hphase
   have hw : 0 ≤ quarterWeight570 (R ^ 2) 1 := by
     rw [section99_weight_eq_density (by linarith only [hR])]
-    unfold gammaDensity570
-    split_ifs
-    · positivity
-    · exact le_rfl
+    exact gamma_density_nonneg_570 _
   have hcap := section99_boundary_caps (show 292 ≤ R by linarith only [hR])
   rw [ite_eq_right (show ¬R ≤ 299 by linarith only [hR])] at hcap
   have hlog :=

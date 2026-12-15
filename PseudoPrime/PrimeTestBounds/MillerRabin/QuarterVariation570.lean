@@ -162,13 +162,7 @@ private theorem centered_integrand_continuous {X a b : ℝ} (hx : 0 < X) (ha : 1
   have hq : ContinuousOn Q (Set.Icc a b) := by
     intro t ht
     have ht' := zero_lt_one.trans_le (ha.trans ht.1)
-    apply ContinuousAt.continuousWithinAt
-    have he :=
-      Filter.eventually_of_mem (isOpen_Ioi.mem_nhds ht' : Set.Ioi (0 : ℝ) ∈ nhds t)
-        (fun u hu ↦ quarter_second_density_570 (t := u) hx hu)
-    apply ContinuousAt.congr _ (Filter.EventuallyEq.symm he)
-    unfold quarterFactor570 quarterCoord570
-    fun_prop (disch := positivity)
+    exact (quarter_density_continuous_570 hx ht').continuousWithinAt
   have heq (t : ℝ) (ht : t ∈ Set.Icc a b) : LLS.clippedShiftError 1 t = E t := by
     simp only [LLS.clippedShiftError, E, one_mul, div_one,
       Analysis.positiveLogRatio_eq_log (ha.trans ht.1)]

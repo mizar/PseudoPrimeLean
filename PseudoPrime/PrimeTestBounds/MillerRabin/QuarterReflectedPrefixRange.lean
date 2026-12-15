@@ -49,8 +49,7 @@ theorem quarter_reflected_prefix_180_200 {r : ℝ} (hr : 180 ≤ r) (hR : r ≤ 
     norm_num only [quarterMomentLowerPolynomial]
   have hm := mul_le_mul hexp hp (by norm_num only) (Real.exp_pos _).le
   have hm' :=
-    mul_le_mul hm hpoly (by positivity)
-      (mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg (sq_nonneg r) _))
+    mul_le_mul hm hpoly hpoly0 (mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg (sq_nonneg r) _))
   have h := quarter_reflected_prefix_lower hr2
   dsimp only [quarterMomentLowerPolynomial] at h hm'
   norm_num only at h hm' ⊢

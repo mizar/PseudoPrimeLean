@@ -42,7 +42,8 @@ private theorem profile_anti {a r : ℝ} (ha : 278 ≤ a) (hl : a ≤ r) : profi
       change deriv ((fun t : ℝ ↦ Real.exp (-(13 / 25 : ℝ) * id t)) * (id : ℝ → ℝ) ^ 5) z ≤ 0
       rw [(hd z).deriv]
       simp only [id_eq, mul_one, Pi.pow_apply, Nat.cast_ofNat, Nat.reduceSub]
-      have hw : 0 ≤ Real.exp (-(13 / 25 : ℝ) * z) * z ^ 4 := by positivity
+      have hw : 0 ≤ Real.exp (-(13 / 25 : ℝ) * z) * z ^ 4 :=
+        mul_nonneg (Real.exp_pos _).le (pow_nonneg (by linarith only [hz']) _)
       have hn : 5 - 13 / 25 * z ≤ 0 := by linarith only [hz']
       linear_combination mul_nonpos_of_nonneg_of_nonpos hw hn
   have hlog := Real.log_le_log hap hl
@@ -84,7 +85,9 @@ theorem conductor_radius_antitone {a r : ℝ} (ha : 278 ≤ a) (hl : a ≤ r) :
     r * (quarterKernel570.transform (1 / r ^ 2)).re ≤
       a * (quarterKernel570.transform (1 / a ^ 2)).re := by
   rw [profile_identity (ha.trans hl), profile_identity ha]
-  exact mul_le_mul_of_nonneg_left (profile_anti ha hl) (by positivity)
+  exact
+    mul_le_mul_of_nonneg_left (profile_anti ha hl)
+      (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
 
 /-- Multiplying the unit reflected weight by the radius costs less than 0.834 above 278.
 Use the decreasing profile and the existing upper bound at radius 278. -/

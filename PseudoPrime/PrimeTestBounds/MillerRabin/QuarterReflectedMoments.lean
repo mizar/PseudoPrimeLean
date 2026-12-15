@@ -149,6 +149,12 @@ theorem quarter_moment_polynomial_le {z Z : ℝ} (hz : 0 ≤ z) (hZ : z ≤ Z) :
   dsimp only [quarterMomentPolynomial]
   linarith only [hZ, h2, h3, h4, h5]
 
+/-- At a nonnegative argument the moment polynomial is nonnegative. Compare
+with its constant term to bound the weights in the cutoff estimates. -/
+theorem quarter_moment_polynomial_nonneg {z : ℝ} (hz : 0 ≤ z) : 0 ≤ quarterMomentPolynomial z := by
+  exact
+    le_trans (by norm_num only [quarterMomentPolynomial]) (quarter_moment_polynomial_le le_rfl hz)
+
 /-- The six moment caps give the paper's refined reflected Euler bound at
 every scale at least one. This isolates the arithmetic moment estimates. -/
 theorem quarter_reflected_of_moments {x : ℝ} (hx : 1 ≤ x) (hm : QuarterMomentBounds) :
@@ -169,10 +175,13 @@ theorem quarter_reflected_of_moments {x : ℝ} (hx : 1 ≤ x) (hm : QuarterMomen
   have h5 := hm 5 (by decide)
   norm_num only [quarterMomentCap] at h0 h1 h2 h3 h4 h5
   have hp0 := mul_le_mul_of_nonneg_left h0 (pow_nonneg hz 5)
-  have hp1 := mul_le_mul_of_nonneg_left h1 (show 0 ≤ 5 * z ^ 4 by positivity)
-  have hp2 := mul_le_mul_of_nonneg_left h2 (show 0 ≤ 10 * z ^ 3 by positivity)
-  have hp3 := mul_le_mul_of_nonneg_left h3 (show 0 ≤ 10 * z ^ 2 by positivity)
-  have hp4 := mul_le_mul_of_nonneg_left h4 (show 0 ≤ 5 * z by positivity)
+  have hp1 :=
+    mul_le_mul_of_nonneg_left h1 (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 5) (pow_nonneg hz 4))
+  have hp2 :=
+    mul_le_mul_of_nonneg_left h2 (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 10) (pow_nonneg hz 3))
+  have hp3 :=
+    mul_le_mul_of_nonneg_left h3 (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 10) (pow_nonneg hz 2))
+  have hp4 := mul_le_mul_of_nonneg_left h4 (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 5) hz)
   have hsum :
     (∑ j ∈ Finset.range 6,
         ((Nat.choose 5 j : ℕ) : ℝ) * z ^ (5 - j) * ∑' n : ℕ, quarterMangoldtMoment j n) ≤
@@ -185,7 +194,9 @@ theorem quarter_reflected_of_moments {x : ℝ} (hx : 1 ≤ x) (hm : QuarterMomen
     0 ≤
       (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8)))) *
         x ^ (-(27 / 25 : ℝ)) := by
-    positivity
+    exact
+      mul_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
+        (Real.rpow_nonneg (zero_le_one.trans hx) _)
   exact (quarter_reflected_mangoldt hx).trans (mul_le_mul_of_nonneg_left hsum hC)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

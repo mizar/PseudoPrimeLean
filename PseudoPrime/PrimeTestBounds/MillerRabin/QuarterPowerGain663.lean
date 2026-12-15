@@ -320,8 +320,8 @@ theorem quarter_endpoint_rational_le_663 {u : ℝ} (hu : 0 < u) {N B : ℕ} (hNB
   let C := (11 / 10 : ℝ) ^ 5 / 120 * Real.exp (-(11 / 10) * (21 / 8)) * u ^ (-(11 / 10) : ℝ)
   let G := fun n : ℕ ↦
     (n : ℝ) ^ (3 / 5 : ℝ) * ArithmeticFunction.vonMangoldt n * ((z : ℝ) + 12 - Real.log n) ^ 5
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C :=
+    mul_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le) (Real.rpow_nonneg hu.le _)
   have hK₀ := hC.trans hK
   have hS (n : ℕ) (hn : n ∈ Finset.Ioc N ⌊u * Real.exp (21 / 8)⌋₊) :
     ArithmeticFunction.vonMangoldt n * quarterWeight656 u n ≤ (K : ℝ) * G n := by
@@ -342,9 +342,10 @@ theorem quarter_endpoint_rational_le_663 {u : ℝ} (hu : 0 < u) {N B : ℕ} (hNB
       _ ≤ _ :=
         mul_le_mul hK
           (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ha hb 5)
-            (mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-              ArithmeticFunction.vonMangoldt_nonneg))
-          (by positivity) hK₀
+            (mul_nonneg (Real.rpow_nonneg hn₀.le _) ArithmeticFunction.vonMangoldt_nonneg))
+          (mul_nonneg (mul_nonneg (Real.rpow_nonneg hn₀.le _) ArithmeticFunction.vonMangoldt_nonneg)
+            (pow_nonneg ha _))
+          hK₀
   have hT : (∑ n ∈ Finset.Ioc N ⌊u * Real.exp (21 / 8)⌋₊, G n) ≤ ∑ n ∈ Finset.Ioc N B, G n := by
     refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.Ioc_subset_Ioc le_rfl hB) ?_
     intro n hn _

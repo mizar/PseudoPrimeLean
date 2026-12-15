@@ -35,7 +35,6 @@ theorem quarter_bridge_all_false {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
   have hfull := hr
   have h1 : 1 ≤ r := (by norm_num only : (1 : ℝ) ≤ 328).trans hr.1
   have h0 := zero_lt_one.trans_le h1
-  have hx : 1 ≤ r ^ 2 := one_le_pow₀ h1
   have hGm := quarter_gamma_bridge_663 hwide
   let d := fun n : ℕ ↦ 3 - ((a n).re + (b n).re + (c n).re)
   have hd (n : ℕ) : 0 ≤ d n ∧ d n ≤ 4 :=
@@ -74,11 +73,7 @@ theorem quarter_bridge_all_false {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
       (quarter_main_reflect_box_663 hwide')
   have hE := quarter_bridge_reflect_credit hfull
   have hW := quarter_bridge_weight_one_lower hfull
-  have hw : 0 ≤ quarterWeight656 (r ^ 2) 1 := by
-    have hlog₀ := Real.log_nonneg hx
-    unfold quarterWeight656
-    simp only [Real.sqrt_one, one_div, inv_one, one_mul, Real.log_inv, sub_neg_eq_add]
-    positivity
+  have hw : 0 ≤ quarterWeight656 (r ^ 2) 1 := le_trans (by norm_num only) hW
   have hlogπ :=
     mul_le_mul_of_nonneg_right
       (show 3 * Real.log (2 * Real.pi) ≤ 5.517 by linarith only [Analysis.log_two_mul_pi_lt]) hw

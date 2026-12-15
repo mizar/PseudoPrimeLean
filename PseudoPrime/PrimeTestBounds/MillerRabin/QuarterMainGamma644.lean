@@ -362,7 +362,9 @@ theorem quarter_reciprocal_sum_644 {x k : ℝ} (hx : 0 < x) (hk : 1 < k) :
     cases N with
     | zero =>
       rw [Finset.sum_range_zero]
-      positivity
+      exact
+        add_nonneg (Real.rpow_nonneg hx.le _)
+          (div_nonneg (Real.rpow_nonneg hx.le _) (sub_nonneg.mpr hk.le))
     | succ N =>
       rw [Finset.sum_range_succ', Nat.cast_zero, add_zero]
       have hanti : AntitoneOn (fun t : ℝ ↦ t ^ (-k)) (Set.Icc x (x + (N : ℝ))) := fun _ hu _ _ huv ↦
@@ -448,12 +450,17 @@ theorem quarter_gamma_odd_series_644 :
       (by norm_num only) hj₁
   dsimp only at h
   unfold quarterGammaOdd644
-  rw [abs_of_nonneg (mul_nonneg (by positivity) h.1)]
-  refine (mul_le_mul_of_nonneg_left h.2 (by positivity)).trans (le_of_eq ?_)
+  have hc : 0 ≤ (j.factorial : ℝ) / 2 ^ (j + 1) :=
+    div_nonneg (Nat.cast_nonneg _) (pow_nonneg zero_le_two _)
+  rw [abs_of_nonneg (mul_nonneg hc h.1)]
+  refine (mul_le_mul_of_nonneg_left h.2 hc).trans (le_of_eq ?_)
   rw [show (157 / 200 : ℝ) - 143 / 200 = 7 / 100 by norm_num only, ← Nat.cast_succ, ← Nat.cast_succ,
     Real.rpow_neg (by norm_num only), Real.rpow_neg (by norm_num only), Real.rpow_natCast,
     Real.rpow_natCast, Nat.factorial_succ, Nat.cast_mul]
-  field_simp [show ((j + 1 : ℕ) : ℝ) ≠ 0 by positivity]
+  have hj' : (j.succ : ℝ) ≠ 0 := (Nat.cast_pos.mpr (Nat.succ_pos j)).ne'
+  rw [mul_comm (j.succ : ℝ), mul_assoc (7 / 100), mul_add, mul_div_cancel₀ _ hj']
+  simp only [Nat.succ_eq_add_one, div_eq_mul_inv]
+  ring
 
 /-- The certified reciprocal-series coefficients give the section 122
 polynomial upper bound whenever the logarithmic argument is at least 14. -/
@@ -472,11 +479,17 @@ noncomputable def quarterGammaFirst644 (z : ℝ) : ℝ :=
   ((107 / 100 : ℝ) ^ 5 / 120) * Real.exp (-(1 / 2) * z) *
     ∫ t in (0 : ℝ)..z, Real.exp (-(57 / 100) * t) * t ^ 5
 
+/-- The first gamma pole has a nonnegative exponential prefactor at every real
+coordinate. This preserves the direction of the integral and ratio estimates. -/
+private theorem first_gamma_scale_nonneg (z : ℝ) :
+    0 ≤ (107 / 100 : ℝ) ^ 5 / 120 * Real.exp (-(1 / 2) * z) := by
+  exact mul_nonneg (by norm_num only) (Real.exp_pos _).le
+
 /-- The first gamma pole contribution is nonnegative on its support. -/
 theorem quarter_gamma_first_nonneg_644 {z : ℝ} (hz : 0 ≤ z) : 0 ≤ quarterGammaFirst644 z := by
   unfold quarterGammaFirst644
   exact
-    mul_nonneg (by positivity)
+    mul_nonneg (first_gamma_scale_nonneg z)
       (intervalIntegral.integral_nonneg hz fun t ht ↦
         mul_nonneg (Real.exp_pos _).le (pow_nonneg ht.1 _))
 
@@ -568,7 +581,7 @@ theorem quarter_gamma_first_ratio_644 {z : ℝ} (hz : 0 ≤ z) :
   calc
     _ = ((107 / 100 : ℝ) ^ 5 / 120) * Real.exp (-(1 / 2) * z) * (Real.exp (-d * z) * (z ^ 6 / 6)) :=
       by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left hi (by positivity)
+    _ ≤ _ := mul_le_mul_of_nonneg_left hi (first_gamma_scale_nonneg z)
 
 /-- The first gamma pole decreases above logarithmic coordinate fourteen.
 Its right endpoint therefore gives a lower bound on every such interval. -/
@@ -583,7 +596,7 @@ theorem quarter_gamma_first_antitone_644 : AntitoneOn quarterGammaFirst644 (Set.
     have h := quarter_gamma_first_ratio_644 (by linarith only [h14] : 0 ≤ z)
     have hp : 0 ≤ (107 / 100 : ℝ) ^ 5 / 120 * Real.exp (-(107 / 100) * z) * z ^ 5 := by
       have hz₀ : 0 ≤ z := by linarith only [h14]
-      positivity
+      exact mul_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le) (pow_nonneg hz₀ _)
     rw [(quarter_gamma_first_deriv_644 z).deriv]
     nlinarith only [h, mul_nonneg (show 0 ≤ z / 6 - 2 by linarith only [h14]) hp]
 
@@ -611,7 +624,10 @@ private theorem gamma_first_box {z l u m : ℝ} (hz : 0 ≤ z) (hl : 0 < l) (hu 
   have he :=
     sub_le_sub_left (mul_le_mul_of_nonneg_right h₁ hp) (Analysis.logPowerTailPoly (57 / 100) 5 0)
   have hfactor := mul_le_mul_of_nonneg_left h₂ (show 0 ≤ (107 / 100 : ℝ) ^ 5 / 120 by norm_num only)
-  exact hm.trans (mul_le_mul hfactor he hd (by positivity))
+  exact
+    hm.trans
+      (mul_le_mul hfactor he hd
+        (mul_nonneg (by norm_num only) (inv_nonneg.mpr (Real.exp_pos _).le)))
 
 /-- The first gamma pole at logarithmic cut 14.237 exceeds 0.02712. -/
 theorem quarter_gamma_first_14237 : 0.02712 ≤ quarterGammaFirst644 (14237 / 1000) := by

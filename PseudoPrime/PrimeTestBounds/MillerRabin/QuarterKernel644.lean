@@ -101,6 +101,11 @@ noncomputable def quarterWeight644 (X t : ℝ) : ℝ :=
   let v := (107 / 100) * (2687 / 1000 - Real.log (t / X))
   (1 / Real.sqrt t) * (v ^ 5 * Real.exp (-v) / 120)
 
+/-- For any real exponent, the exponential coefficient of the sixth-pole profile
+is nonnegative. The phase, conductor and reflected bounds use this sign. -/
+theorem quarter_profile_coeff_nonneg (y : ℝ) : 0 ≤ (107 / 100 : ℝ) ^ 5 * Real.exp y / 120 := by
+  exact div_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le) (by norm_num only)
+
 /-- On its support the principal summand is the physical weight times
 the von Mangoldt function. -/
 theorem quarter_summand_644 {X : ℝ} (hX : 0 < X) {n : ℕ} (hn : 0 < n)

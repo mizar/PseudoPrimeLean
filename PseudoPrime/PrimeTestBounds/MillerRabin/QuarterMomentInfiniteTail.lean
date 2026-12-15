@@ -26,7 +26,9 @@ theorem quarter_moment_tail_integrand_nonneg (k : ℕ) {t : ℝ} (ht : 1 ≤ t) 
   unfold quarterMomentTailIntegrand AnalyticNumberTheory.Arithmetic.mangoldtMomentWeight
   have ht0 : 0 ≤ t := zero_le_one.trans ht
   have hl := Real.log_nonneg ht
-  positivity
+  exact
+    mul_nonneg (add_nonneg zero_le_one (mul_nonneg (by norm_num only) (Real.rpow_nonneg ht0 _)))
+      (mul_nonneg (Real.rpow_nonneg ht0 _) (pow_nonneg hl _))
 
 /-- The tail integrand is integrable above 2701. Bound its extra inverse
 quarter-power factor by one and use the established logarithmic moment. -/

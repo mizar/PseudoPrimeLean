@@ -57,4 +57,24 @@ theorem quarter_reflected_finite_moments {x : ℝ} (hx : 1 ≤ x) (s : Finset �
   simp only [quarter_reflected_moment_identity hx, Finset.mul_sum]
   rw [Finset.sum_comm]
 
+/-- At a scale of at least one, lower bounds for the nonnegative prefactor and the
+moment polynomial give a lower bound for the finite reflected sum. Compare the polynomial
+first, then use nonnegativity of every Mangoldt moment to compare the prefactors. -/
+theorem reflected_moment_sum_lower {x C P : ℝ} (hx : 1 ≤ x) (s : Finset ℕ) (hC₀ : 0 ≤ C)
+    (hC :
+      C ≤ (27 / 25 : ℝ) ^ 5 / 120 * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) * x ^ (-(27 / 25 : ℝ)))
+    (hP :
+      P ≤
+        ∑ j ∈ Finset.range 6,
+          ((Nat.choose 5 j : ℕ) : ℝ) * (21 / 8 + Real.log x) ^ (5 - j) *
+            ∑ n ∈ s, quarterMangoldtMoment j n) :
+    C * P ≤ ∑ n ∈ s, refinedDualWeight x n := by
+  rw [quarter_reflected_finite_moments hx]
+  refine (mul_le_mul_of_nonneg_left hP hC₀).trans (mul_le_mul_of_nonneg_right hC ?_)
+  have hz := add_nonneg (by norm_num only : (0 : ℝ) ≤ 21 / 8) (Real.log_nonneg hx)
+  exact
+    Finset.sum_nonneg fun j _ ↦
+      mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hz _))
+        (Finset.sum_nonneg fun n _ ↦ quarter_mangoldt_moment_nonneg j n)
+
 end PseudoPrime.PrimeTestBounds.MillerRabin

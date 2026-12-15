@@ -360,7 +360,9 @@ theorem quarter_wide_ratio_right_644 {x : ℝ} (hx : x ∈ Set.Icc (5 / 2) 5) :
   have hq : 0 ≤ quarterWideRatio644 x := by
     have hx₀ : 0 ≤ x := (by norm_num only : (0 : ℝ) ≤ 5 / 2).trans hx.1
     unfold quarterWideRatio644
-    positivity
+    exact
+      add_nonneg (add_nonneg zero_le_one (mul_nonneg (by norm_num only) hx₀))
+        (mul_nonneg (by norm_num only) (sq_nonneg _))
   have ht :=
     mul_le_mul_of_nonneg_left
       (Real.sum_le_exp_of_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 107 / 100) hy.1) 7) hq
@@ -472,8 +474,7 @@ theorem quarter_wide_euler_sum_644 {v M : ℝ} (hv : v ∈ Set.Icc 0 (231 / 20))
     exact
       add_nonneg (add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hv.1))
         (mul_nonneg (by norm_num only) (sq_nonneg v))
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C := mul_nonneg (mul_nonneg (by norm_num only) hq) (Real.exp_pos _).le
   have h := mul_le_mul_of_nonneg_left hM hC
   rw [Finset.mul_sum] at h
   apply (show 4 * C * M = 4 * (C * M) by ring).le.trans

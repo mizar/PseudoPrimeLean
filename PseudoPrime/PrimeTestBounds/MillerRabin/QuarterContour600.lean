@@ -75,7 +75,10 @@ private theorem density_antitone : AntitoneOn gammaDensity570 (Set.Ici 5) := by
       rw [(hd z).deriv]
       have h :=
         mul_nonpos_of_nonneg_of_nonpos
-          (show 0 ≤ ((51 / 50 : ℝ) ^ 5 / 120) * z ^ 4 * Real.exp (-(51 / 50 : ℝ) * z) by positivity)
+          (mul_nonneg
+            (mul_nonneg (by norm_num only : (0 : ℝ) ≤ (51 / 50) ^ 5 / 120)
+              (Even.pow_nonneg (by decide : Even 4) z))
+            (Real.exp_pos (-(51 / 50 : ℝ) * z)).le)
           (show 5 - (51 / 50 : ℝ) * z ≤ 0 by linarith only [hz'])
       linarith only [h]
   intro x hx y hy hxy

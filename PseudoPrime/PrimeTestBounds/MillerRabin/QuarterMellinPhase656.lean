@@ -51,9 +51,17 @@ private theorem rational_phase_identity {w s : ℂ} (hw : w ≠ 0) (hs : s ≠ 0
     Nat.cast_zero, zero_add, add_zero, zero_mul, mul_zero, pow_zero, pow_one, mul_one,
     Complex.ofReal_mul, Complex.ofReal_sub, Complex.ofReal_div, Complex.ofReal_pow,
     Complex.ofReal_ofNat, Complex.ofReal_zero, Complex.ofReal_one]
-  field_simp [hw, hs]
-  rw [he]
-  ring
+  have hd : w⁻¹ - s⁻¹ = 3 / 5 * s⁻¹ * w⁻¹ := by
+    rw [← one_div, ← one_div, div_sub_div _ _ hw hs, one_mul, mul_one,
+      show s - w = 3 / 5 by rw [he, add_sub_cancel_left], div_eq_mul_inv _ (w * s), mul_inv_rev,
+      one_div, one_div, mul_assoc]
+  simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+  linear_combination
+    ((21 / 8 : ℂ) ^ 5 + 5 * (21 / 8) ^ 4 * s⁻¹ + 20 * (21 / 8) ^ 3 * (s⁻¹) ^ 2 +
+        60 * (21 / 8) ^ 2 * (s⁻¹) ^ 3 +
+        120 * (21 / 8) * (s⁻¹) ^ 4 +
+        120 * (s⁻¹) ^ 5) *
+      hd
 
 private theorem support_phase_identity (t : ℝ) :
     (Real.exp (21 / 8) : ℂ) ^ ((11 / 10 : ℂ) + Complex.I * t) =
