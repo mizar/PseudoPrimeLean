@@ -191,6 +191,14 @@ private theorem quotient_decay_le {d X : ℕ} (hd : 0 < d) (hdX : d ≤ X) {σ :
   have hh : (X : ℝ) ≤ 2 * (d * ((X / d : ℕ) : ℝ)) := by exact_mod_cast hb
   linarith only [hh]
 
+/-- A positive modulus and denominator make the partial sum factor positive
+for every nonnegative numerator. The added unit also covers a zero numerator. -/
+private theorem fixed_partial_factor_nonneg {q : ℕ} (hq : 1 < q) {x y : ℝ} (hx : 0 ≤ x)
+    (hy : 0 < y) : 0 < (q : ℝ) * (1 + x / y) := by
+  exact
+    mul_pos (Nat.cast_pos.mpr (Nat.zero_lt_one.trans hq))
+      (add_pos_of_pos_of_nonneg zero_lt_one (div_nonneg hx hy.le))
+
 /-- At a zero in the positive half-plane, the triangularly truncated product
 of the character series with the Graham mollifier is bounded explicitly by its
 upper cutoff times the uniform Abel decay. -/
@@ -205,7 +213,7 @@ theorem graham_partial_at_zero_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) {χ : 
     (mollified_partial_at_zero_le hq hχ hs hz _ _ _
         (fun d hd ↦
           Nat.div_pos ((Finset.mem_Icc.mp hd).2.trans hVX) (Finset.mem_Icc.mp hd).1)).trans
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ ((fixed_partial_factor_nonneg hq (norm_nonneg s) hs).le)
   have hterm (d : ℕ) (hd : d ∈ Finset.Icc 1 V) :
     ‖(Arithmetic.grahamWeight U V d : ℂ) * χ d * (d : ℂ) ^ (-s)‖ * ((X / d : ℕ) : ℝ) ^ (-s.re) ≤
       |Arithmetic.grahamWeight U V d| * ((X : ℝ) / 2) ^ (-s.re) := by
@@ -215,11 +223,17 @@ theorem graham_partial_at_zero_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) {χ : 
         Complex.norm_cpow_eq_rpow_re_of_pos (Nat.cast_pos.mpr hd₀) (-s)
     rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, hn, mul_assoc, mul_assoc]
     apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
-    apply (mul_le_of_le_one_left (by positivity) (χ.norm_le_one _)).trans
+    apply
+      (mul_le_of_le_one_left
+          (mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+            (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+          (χ.norm_le_one _)).trans
     exact quotient_decay_le hd₀ ((Finset.mem_Icc.mp hd).2.trans hVX) hs.le
   apply (Finset.sum_le_sum hterm).trans
   rw [← Finset.sum_mul]
-  exact mul_le_mul_of_nonneg_right (Arithmetic.graham_abs_mass_le hU hUV) (by positivity)
+  exact
+    mul_le_mul_of_nonneg_right (Arithmetic.graham_abs_mass_le hU hUV)
+      (Real.rpow_nonneg (div_nonneg (Nat.cast_nonneg _) zero_le_two) _)
 
 /-- Subtracting the unit coefficient from the triangular Graham sum leaves
 a detector of norm at least half the logarithmic width at every zero for which
@@ -486,7 +500,8 @@ theorem exists_dyadic_block_ge (f : ℕ → ℂ) (k A j : ℕ) (ha : 2 ^ k ∣ A
         · change ‖L + R‖ ≤ ((↑(k + 1) : ℝ) + 1) * ‖L‖
           rw [Nat.cast_succ]
           have hmul :=
-            mul_le_mul_of_nonneg_left (le_of_not_ge hLB) (show 0 ≤ (k : ℝ) + 1 by positivity)
+            mul_le_mul_of_nonneg_left (le_of_not_ge hLB)
+              (show 0 ≤ (k : ℝ) + 1 from (Nat.cast_add_one_pos k).le)
           linarith only [norm_add_le L R, hnorm, hmul]
 
 /-- Every finite Dirichlet tail at a real part at least σ is dominated by
@@ -737,6 +752,40 @@ theorem graham_line_eq_hybrid {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
   simp only [grahamLineCoeff, Complex.ofReal_neg, Complex.ofReal_mul]
   ring_nf
 
+/-- Intersect a dyadic block with the detection window by fixing the quotient.
+The two division inequalities keep the upper endpoint of the block open. -/
+private theorem dyadic_filter_eq (A X l j : ℕ) :
+    (Finset.Ico (2 ^ l * j) (2 ^ l * j + 2 ^ l)).filter (fun n ↦ A < n ∧ n ≤ X) =
+      (Finset.Ioc A X).filter (fun n ↦ n / 2 ^ l = j) := by
+  ext n
+  simp only [Finset.mem_filter, Finset.mem_Ioc, Finset.mem_Ico]
+  have hp := Nat.two_pow_pos l
+  rw [le_antisymm_iff (a := n / 2 ^ l), ← Nat.lt_succ_iff (m := n / 2 ^ l),
+    Nat.div_lt_iff_lt_mul hp, Nat.le_div_iff_mul_le hp, Nat.succ_mul, Nat.mul_comm j, and_comm]
+  exact and_congr Iff.rfl and_comm
+
+/-- A positive detection threshold forces the quotient block to contain an index at most X.
+Divide by the positive depth factor and square to obtain the sampling bound for either weight. -/
+private theorem detected_block_bound {A X l j k : ℕ} {u t : ℝ} {a : ℕ → ℂ} (hu : 0 < u)
+    (hb :
+      u ≤
+        ((k : ℝ) + 1) *
+          ‖hybridDirichletPoly ((Finset.Ioc A X).filter (fun n ↦ n / 2 ^ l = j)) a t‖) :
+    j ≤ X ∧
+      (u / ((k : ℝ) + 1)) ^ 2 ≤
+        ‖hybridDirichletPoly ((Finset.Ioc A X).filter (fun n ↦ n / 2 ^ l = j)) a t‖ ^ 2 := by
+  have hn : ((Finset.Ioc A X).filter (fun n ↦ n / 2 ^ l = j)).Nonempty := by
+    by_contra h
+    rw [Finset.not_nonempty_iff_eq_empty.mp h, hybridDirichletPoly, Finset.sum_empty, norm_zero,
+      mul_zero] at hb
+    exact hu.not_ge hb
+  obtain ⟨n, hn⟩ := hn
+  obtain ⟨hnX, hj⟩ := Finset.mem_filter.mp hn
+  have hk : 0 < (k : ℝ) + 1 := add_pos_of_nonneg_of_pos (Nat.cast_nonneg k) zero_lt_one
+  refine ⟨hj ▸ (Nat.div_le_self n _).trans (Finset.mem_Ioc.mp hnX).2, ?_⟩
+  exact
+    pow_le_pow_left₀ (div_nonneg hu.le hk.le) ((div_le_iff₀ hk).mpr (hb.trans_eq (mul_comm _ _))) _
+
 /-- Every zero satisfying the truncation budget is detected by a quotient-indexed
 block on the common fixed line, at the squared threshold used for multiplicity counting. -/
 theorem graham_hybrid_block_at_zero {q U V X k : ℕ} [NeZero q] (hq : 1 < q)
@@ -754,29 +803,11 @@ theorem graham_hybrid_block_at_zero {q U V X k : ℕ} [NeZero q] (hq : 1 < q)
   obtain ⟨l, hl, b, ⟨j, rfl⟩, _, hb⟩ :=
     graham_dyadic_at_zero hq hχ hs hσ hz hU hUV.le hVX hk hbudget
   let D := (Finset.Ioc U X).filter (fun n ↦ n / 2 ^ l = j)
-  have hp : 0 < (2 : ℕ) ^ l := pow_pos (by decide) _
-  have he : (Finset.Ico (2 ^ l * j) (2 ^ l * j + 2 ^ l)).filter (fun n ↦ U < n ∧ n ≤ X) = D := by
-    ext n
-    simp only [D, Finset.mem_filter, Finset.mem_Ioc, Finset.mem_Ico]
-    have hd : n / 2 ^ l = j ↔ 2 ^ l * j ≤ n ∧ n < 2 ^ l * j + 2 ^ l := by
-      rw [le_antisymm_iff, Nat.div_le_iff_le_mul_add_pred hp, Nat.le_div_iff_mul_le hp,
-        Nat.mul_comm j]
-      omega
-    rw [hd, and_comm]
-  rw [he,
+  rw [dyadic_filter_eq U X l j,
     graham_line_eq_hybrid χ U V σ s.im D
       (fun n hn ↦ hU.trans (Finset.mem_Ioc.mp (Finset.mem_filter.mp hn).1).1)] at hb
   have hL := Real.log_pos ((one_lt_div (Nat.cast_pos.mpr hU)).mpr (Nat.cast_lt.mpr hUV))
-  have hn : D.Nonempty := by
-    by_contra h
-    rw [Finset.not_nonempty_iff_eq_empty.mp h, hybridDirichletPoly, Finset.sum_empty, norm_zero,
-      mul_zero] at hb
-    linarith only [hL, hb]
-  obtain ⟨n, hn⟩ := hn
-  obtain ⟨hnX, hj⟩ := Finset.mem_filter.mp hn
-  refine ⟨l, hl, j, hj ▸ (Nat.div_le_self n _).trans (Finset.mem_Ioc.mp hnX).2, ?_⟩
-  apply pow_le_pow_left₀ (div_nonneg (half_pos hL).le (by positivity))
-  exact (div_le_iff₀ (by positivity)).mpr (hb.trans_eq (mul_comm _ _))
+  exact ⟨l, hl, j, detected_block_bound (k := k) (half_pos hL) hb⟩
 
 /-- The explicit Abel budget alone suffices to count a finite family of completed
 zeros at one level using the Graham coefficient energy and its height derivative. -/
@@ -918,12 +949,20 @@ theorem graham_line_energy_le {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V) (hUX : 
   have ha : 0 ≤ A := by
     have hv := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr (hU.trans_le hUV))
     dsimp only [A]
-    positivity
+    exact
+      mul_nonneg (by norm_num only)
+        (add_nonneg (by norm_num only)
+          (div_nonneg (mul_nonneg (by norm_num only) hv) (Real.log_nonneg (by norm_num only))))
   exact
     graham_energy_of_prefix hU hUX hs ha
       (fun n ↦ by
         simpa only [A, mul_right_comm (100 : ℝ)] using
           Arithmetic.graham_mean_square_log_le hU hUV n)
+
+/-- The harmonic sum over the first `n` integers is nonnegative term by term.
+This supplies the signs for the cubic and fourth moment coefficient bounds. -/
+private theorem fixed_harmonic_nonneg (n : ℕ) : 0 ≤ ∑ j ∈ Finset.Icc 1 n, 1 / (j : ℝ) := by
+  exact Finset.sum_nonneg fun _ _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg _)
 
 /-- Using the harmonic prefix bound removes the additive upper-cutoff square
 from the fixed-line energy. The price is only logarithmic in the upper cutoff. -/
@@ -933,12 +972,21 @@ theorem graham_line_harmonic_le {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V) (hUX 
     (∑ n ∈ Finset.Ioc U X, ‖grahamLineCoeff U V σ n‖ ^ 2) ≤
       (A * U) * (U : ℝ) ^ (-2 * σ) + A * ((U : ℝ) ^ (1 - 2 * σ) / (2 * σ - 1)) := by
   intro A
-  have ha : 0 ≤ A := by
-    dsimp only [A]; positivity
+  have ha : 0 ≤ A := by exact mul_nonneg (sq_nonneg _) (pow_nonneg (fixed_harmonic_nonneg V) _)
   exact
     add_zero (A * U) ▸
       graham_energy_of_prefix (B := 0) hU hUX hs ha
         (fun n ↦ (graham_harmonic_prefix_le hU hUV n).trans_eq (add_zero _).symm)
+
+/-- At nonnegative height the fixed level sieve constant is nonnegative.
+Its length and height terms are products of natural casts and positive constants,
+so it can multiply either coefficient energy bound. -/
+private theorem fixed_sieve_nonneg (q X : ℕ) {T : ℝ} (hT : 0 ≤ T) :
+    0 ≤ 8 * Real.pi * (6 * (X : ℝ) + 4 * (2 + (q : ℝ)) * T) := by
+  exact
+    mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le)
+      (add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+        (mul_nonneg (mul_nonneg zero_le_four (add_nonneg zero_le_two (Nat.cast_nonneg _))) hT))
 
 /-- A coefficient energy bound controls the detected order and the height derivative. -/
 private theorem graham_order_of_energy {q U V X k : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 < U)
@@ -980,15 +1028,15 @@ private theorem graham_order_of_energy {q U V X k : ℕ} [NeZero q] (hq : 1 < q)
     apply div_nonneg (Real.log_nonneg _) (Real.log_nonneg (by norm_num only))
     linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]
   have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+    dsimp only [C]; exact fixed_sieve_nonneg q X (zero_le_one.trans hT)
   have h :=
     graham_fixed_level_order_le hq hU hUV hVX hk T r σ hT hr hr' hlo hhi Z hprincipal hZ hbudget
   apply h.trans
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ ((Nat.cast_add_one_pos k).le)
   exact
     add_le_add (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left he hC) hB)
       (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd hC) hB)
-        (by positivity))
+        (mul_nonneg zero_le_two (sq_nonneg _)))
 
 /-- The fixed-level detected order bound with both coefficient energies replaced
 by elementary cutoff expressions. The derivative contributes at most log-squared
@@ -1405,7 +1453,7 @@ theorem graham_mollifier_hybrid_le {q U V : ℕ} [NeZero q] (hU : 0 < U) (hUV : 
   have ht := zero_le_one.trans hT
   exact
     (graham_mollifier_mean_square U V σ T hT).trans
-      (mul_le_mul_of_nonneg_left (graham_mollifier_energy_le hU hUV hσ) (by positivity))
+      (mul_le_mul_of_nonneg_left (graham_mollifier_energy_le hU hUV hσ) (fixed_sieve_nonneg q V ht))
 
 /-- A uniform bound B for L on a selected finite family and height window
 transfers the hybrid mollifier estimate to the product, at cost B².
@@ -1463,7 +1511,7 @@ theorem graham_product_abel_le {q U V : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 < U
   apply graham_product_hybrid_le hU hUV hσ hT _ (fun χ hχ ↦ (Finset.mem_erase.mp hχ).1)
   intro χ hχ t ht
   apply (DirichletL.norm_lFunction_le_two_mul hq (Finset.mem_erase.mp hχ).1 (s := ⟨σ, t⟩) hσ).trans
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (mul_nonneg zero_le_two (Nat.cast_nonneg _))
   apply (Complex.norm_le_abs_re_add_abs_im _).trans
   change |σ| + |t| ≤ σ + T
   rw [abs_of_nonneg (by linarith only [hσ] : 0 ≤ σ)]
@@ -1481,7 +1529,7 @@ private theorem partial_norm_le_two_sqrt {q : ℕ} (χ : DirichletCharacter ℂ 
       Finset.sum_empty, norm_zero, le_refl]
   | succ n ih =>
     rw [Finset.sum_Icc_succ_top (Nat.succ_le_succ (Nat.zero_le n))]
-    have hp : (0 : ℝ) < n + 1 := by positivity
+    have hp : (0 : ℝ) < n + 1 := Nat.cast_add_one_pos n
     have hu :=
       Real.rpow_le_rpow_of_exponent_le
         (by linarith only [Nat.cast_nonneg (α := ℝ) n] : (1 : ℝ) ≤ n + 1) (neg_le_neg hs)
@@ -1539,7 +1587,8 @@ theorem graham_product_cutoff_le {q U V : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 <
   classical
   intro N
   have hp : 0 < σ := by linarith only [hσ]
-  have hpos : 0 < (q : ℝ) * (1 + (σ + T) / σ) := by positivity
+  have hpos : 0 < (q : ℝ) * (1 + (σ + T) / σ) :=
+    fixed_partial_factor_nonneg hq (add_nonneg hp.le (zero_le_one.trans hT)) hp
   apply graham_product_hybrid_le hU hUV hσ hT _ (fun χ hχ ↦ (Finset.mem_erase.mp hχ).1)
   intro χ hχ t ht
   apply norm_LFunction_le_three_sqrt hq (Finset.mem_erase.mp hχ).1 hσ (Nat.ceil_pos.mpr hpos)
@@ -1603,7 +1652,8 @@ theorem graham_product_power_le {q U V : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 < 
   classical
   intro N
   have hp : 0 < σ := by linarith only [hσ]
-  have hpos : 0 < (q : ℝ) * (1 + (σ + T) / σ) := by positivity
+  have hpos : 0 < (q : ℝ) * (1 + (σ + T) / σ) :=
+    fixed_partial_factor_nonneg hq (add_nonneg hp.le (zero_le_one.trans hT)) hp
   apply graham_product_hybrid_le hU hUV hσ hT _ (fun χ hχ ↦ (Finset.mem_erase.mp hχ).1)
   intro χ hχ t ht
   apply norm_LFunction_le_cutoff_power hq (Finset.mem_erase.mp hχ).1 hp hσ' (Nat.ceil_pos.mpr hpos)
@@ -1675,7 +1725,8 @@ theorem graham_product_strip_le {q U V : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 < 
   classical
   intro N
   have hp : 0 < σ := by linarith only [hσ]
-  have hpos : 0 < (q : ℝ) * (1 + (σ + T) / σ) := by positivity
+  have hpos : 0 < (q : ℝ) * (1 + (σ + T) / σ) :=
+    fixed_partial_factor_nonneg hq (add_nonneg hp.le (zero_le_one.trans hT)) hp
   apply graham_product_hybrid_le hU hUV hσ hT _ (fun χ hχ ↦ (Finset.mem_erase.mp hχ).1)
   intro χ hχ t ht
   apply norm_LFunction_le_cutoff_strip hq (Finset.mem_erase.mp hχ).1 hp hσ' (Nat.ceil_pos.mpr hpos)
@@ -1766,8 +1817,7 @@ private theorem shifted_L_sqrt_height {q : ℕ} [NeZero q] (hq : 1 < q) {χ : Di
   have hdiv : ‖z‖ / z.re ≤ 2 * ‖z‖ :=
     (div_le_iff₀ hp).mpr (by nlinarith only [mul_le_mul_of_nonneg_right hz (norm_nonneg z)])
   let A := (q : ℝ) * (1 + ‖z‖ / z.re)
-  have hA : 0 < A := by
-    dsimp only [A]; positivity
+  have hA : 0 < A := by exact fixed_partial_factor_nonneg hq (norm_nonneg z) hp
   have hsize : (⌈A⌉₊ : ℝ) ≤ K * |t| := by
     apply (Nat.ceil_lt_add_one hA.le).le.trans
     have hb : 1 + ‖z‖ / z.re ≤ (1 + 2 * (‖ρ‖ + |a| + 1)) * |t| := by
@@ -1779,7 +1829,13 @@ private theorem shifted_L_sqrt_height {q : ℕ} [NeZero q] (hq : 1 < q) {χ : Di
   rw [mul_assoc, ←
     Real.sqrt_mul
       (by
-        dsimp only [K]; positivity)]
+        exact
+          add_nonneg
+            (mul_nonneg (Nat.cast_nonneg _)
+              (add_nonneg zero_le_one
+                (mul_nonneg zero_le_two
+                  (add_nonneg (add_nonneg (norm_nonneg _) (abs_nonneg _)) zero_le_one))))
+            zero_le_one)]
   exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hsize) (by norm_num only)
 
 /-- The actual mollified detector on either shifted ray has an integrable
@@ -1804,7 +1860,8 @@ theorem graham_detector_ray_decay {q U V : ℕ} [NeZero q] (hq : 1 < q) {χ : Di
     change 0 ≤ ρ.re + a; linarith only [ha]
   have h :=
     mul_le_mul (shifted_L_sqrt_height hq hχ ρ a t ha ht) (graham_mollifier_norm_le χ hU hUV _ hz)
-      (norm_nonneg _) (by positivity)
+      (norm_nonneg _)
+      (mul_nonneg (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _))
   rw [norm_div, norm_mul, norm_mul]
   apply
     (div_le_div_of_nonneg_left (mul_nonneg (norm_nonneg _) (norm_nonneg _)) (mul_pos hp hp)
@@ -2051,7 +2108,11 @@ theorem graham_perron_horizontal_le {q U V X : ℕ} [NeZero q] (hq : 1 < q)
   rw [grahamPerronIntegrand, mul_div_right_comm, norm_mul, hpow]
   exact
     mul_le_mul hg (Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hX) hx.2)
-      (Real.rpow_nonneg (Nat.cast_nonneg _) _) (by positivity)
+      (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+      (div_nonneg
+        (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (add_nonneg (norm_nonneg _) zero_le_one))
+          (Nat.cast_nonneg _))
+        (mul_nonneg hδ.le (abs_nonneg _)))
 
 /-- Moving the scaled detector from b to a across a zero at finite height
 R costs at most the sum of the two horizontal bounds. The discrepancy
@@ -2316,8 +2377,8 @@ theorem graham_small_contour_block {q U V X k : ℕ} [NeZero q] (hq : 1 < q)
   obtain ⟨n, hn⟩ := hn
   obtain ⟨hnX, hj⟩ := Finset.mem_filter.mp hn
   refine ⟨l, hlk, j, hj ▸ (Nat.div_le_self n _).trans (Finset.mem_Ioc.mp hnX).2, ?_⟩
-  apply pow_le_pow_left₀ (div_nonneg hD.le (by positivity))
-  exact (div_le_iff₀ (by positivity)).mpr (hblock.trans_eq (mul_comm _ _))
+  apply pow_le_pow_left₀ (div_nonneg hD.le ((Nat.cast_add_one_pos k).le))
+  exact (div_le_iff₀ (Nat.cast_add_one_pos k)).mpr (hblock.trans_eq (mul_comm _ _))
 
 /-- The fixed-level dyadic moment bounds the total analytic order of all
 selected zeros whose left contour falls below the smoothed unit threshold.
@@ -2836,7 +2897,9 @@ theorem graham_strip_count_split {q U V X k : ℕ} [NeZero q] (hq : 1 < q) (hU :
   change (∑ χ ∈ Finset.univ.erase 1, ∑ ρ ∈ L χ, m χ ρ) * v ≤ _ at hl
   rw [he] at hl
   change (1 / 4 : ℝ) * ((∑ χ, ∑ ρ ∈ A χ, m χ ρ) * _) ≤ _ at hs
-  refine ⟨_, _, by positivity, by positivity, hpart, ?_, hl⟩
+  have hm (S : DirichletCharacter ℂ q → Finset ℂ) : 0 ≤ ∑ χ, ∑ ρ ∈ S χ, m χ ρ :=
+    Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
+  refine ⟨_, _, hm A, hm L, hpart, ?_, hl⟩
   dsimp only [w]
   rw [mul_left_comm]
   exact hs
@@ -2911,22 +2974,26 @@ theorem graham_strip_count_div_le {q U V X k : ℕ} [NeZero q] (hq : 1 < q) (hU 
   have hD : 0 < D :=
     div_pos
       (mul_pos (Real.log_pos ((one_lt_div (by exact_mod_cast hU)).2 (by exact_mod_cast hUV)))
-        (sub_pos.mpr ((div_lt_one (by positivity)).2 (by exact_mod_cast hX))))
+        (sub_pos.mpr
+          ((div_lt_one (Nat.cast_pos.mpr (Nat.zero_lt_one.trans hX))).2 (by exact_mod_cast hX))))
       (by norm_num only)
   have ha₀ : 0 < a := by linarith only [ha]
   have hr₀ : 0 < r := by linarith only [hr]
   have hgap := sub_pos.mpr has
-  have hP : 0 < P := Real.rpow_pos_of_pos (by positivity) _
+  have hP : 0 < P := Real.rpow_pos_of_pos (Nat.cast_pos.mpr (Nat.zero_lt_one.trans hX)) _
   rw [← hsum]
   exact
     add_le_add
       ((le_div_iff₀
             (show 0 < w by
-              dsimp only [w]; positivity)).2
+              exact mul_pos (by norm_num only) (pow_pos (div_pos hD (Nat.cast_add_one_pos k)) _))).2
         hs)
       ((le_div_iff₀
             (show 0 < v by
-              dsimp only [v]; positivity)).2
+              exact
+                div_pos (pow_pos (mul_pos Real.pi_pos hD) _)
+                  (mul_pos (pow_pos (div_pos hP (mul_pos hgap ha₀)) _)
+                    (mul_pos zero_lt_two hr₀)))).2
         hl)
 
 /-- Linear smoothing on the detector support preserves the harmonic energy bound.
@@ -2946,7 +3013,9 @@ theorem graham_smoothed_energy_le {U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V) (hU
     have h := (div_le_one hX).2 (Nat.cast_le.mpr (Finset.mem_Ioc.mp hn).2)
     dsimp only [b]
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr h)]
-    exact mul_le_of_le_one_left (norm_nonneg _) (sub_le_self _ (by positivity))
+    exact
+      mul_le_of_le_one_left (norm_nonneg _)
+        (sub_le_self _ (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))
   refine ⟨hb, le_trans ?_ (mul_le_mul_of_nonneg_left hb (sq_nonneg (Real.log X)))⟩
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun n hn ↦ ?_
@@ -2990,21 +3059,19 @@ theorem graham_strip_harmonic_le {q U V X k : ℕ} [NeZero q] (hq : 1 < q) (hU :
   apply (graham_strip_count_div_le hq hU hUV hVX hk ha has hlo hhi hT hr Z hp hZ ht).trans
   refine add_le_add ?_ le_rfl
   apply
-    div_le_div_of_nonneg_right _
-      (show 0 ≤ w by
-        dsimp only [w]; positivity)
+    div_le_div_of_nonneg_right _ (show 0 ≤ w by exact mul_nonneg (by norm_num only) (sq_nonneg _))
   obtain ⟨he, hd⟩ :=
     graham_smoothed_energy_le hU hUV.le (hUV.le.trans hVX) (by linarith only [hlo] : 1 / 2 < σ)
   have hB : 0 ≤ B := by
     apply div_nonneg (Real.log_nonneg _) (Real.log_nonneg (by norm_num only))
     linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]
   have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+    dsimp only [C]; exact fixed_sieve_nonneg q X (zero_le_one.trans hT)
+  apply mul_le_mul_of_nonneg_left _ ((Nat.cast_add_one_pos k).le)
   exact
     add_le_add (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left he hC) hB)
       (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd hC) hB)
-        (by positivity))
+        (mul_nonneg zero_le_two (sq_nonneg _)))
 
 /-- For a positive budget, the two-ray condition is equivalent to an explicit lower
 bound on the window radius. The equivalence also applies when the numerator vanishes. -/
@@ -3031,7 +3098,7 @@ theorem perron_tail_cutoff_necessary {q V X : ℕ} (hX : 0 < X) {a σ T r D : �
     nlinarith only [mul_nonneg (Nat.cast_nonneg (α := ℝ) q) (sub_nonneg.mpr hrT),
       Nat.cast_nonneg (α := ℝ) q]
   have hs := Real.sqrt_le_sqrt hK
-  rw [Real.sqrt_mul (by positivity)] at hs
+  rw [Real.sqrt_mul (mul_nonneg zero_le_two (Nat.cast_nonneg _))] at hs
   rw [show a - σ = -(σ - a) by ring, Real.rpow_neg (Nat.cast_nonneg X), Real.rpow_neg hr.le, ←
     Real.sqrt_eq_rpow] at ht
   have hx := Real.rpow_pos_of_pos (Nat.cast_pos.mpr hX) (σ - a)
@@ -3075,12 +3142,17 @@ theorem graham_strip_radius_le {q U V X k : ℕ} [NeZero q] (hq : 1 < q) (hU : 0
   have hD : 0 < D :=
     div_pos
       (mul_pos (Real.log_pos ((one_lt_div (by exact_mod_cast hU)).2 (by exact_mod_cast hUV)))
-        (sub_pos.mpr ((div_lt_one (by positivity)).2 (by exact_mod_cast hX))))
+        (sub_pos.mpr
+          ((div_lt_one (Nat.cast_pos.mpr (Nat.zero_lt_one.trans hX))).2 (by exact_mod_cast hX))))
       (by norm_num only)
   have hr : 1 ≤ r := le_max_left _ _
   apply graham_strip_harmonic_le hq hU hUV hVX hk ha has hlo hhi hT hr Z hp hZ
   have hF : 0 ≤ F := by
-    dsimp only [F, P]; positivity
+    exact
+      mul_nonneg
+        (mul_nonneg (mul_nonneg (by norm_num only) (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+          (Real.sqrt_nonneg _))
+        (Nat.cast_nonneg _)
   have ht :=
     (perron_tail_radius_iff hF (mul_pos Real.pi_pos hD) (zero_lt_one.trans_le hr)).2
       (le_max_right _ _)
@@ -3105,19 +3177,25 @@ theorem perron_budget_length_lower {q U V X : ℕ} (hU : 0 < U) (hUV : U ≤ V) 
   have hd : D ≤ (V : ℝ) / U / 2 := by
     apply div_le_div_of_nonneg_right _ (by norm_num only)
     exact
-      (mul_le_of_le_one_right hl (sub_le_self _ (by positivity))).trans
+      (mul_le_of_le_one_right hl (sub_le_self _ (div_nonneg zero_le_one (Nat.cast_nonneg _)))).trans
         (Real.log_le_self (div_nonneg hv.le hu.le))
   have hx : (X : ℝ) ^ (σ - a) ≤ Real.sqrt X := by
     rw [Real.sqrt_eq_rpow]
     exact Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hX) (by linarith only [ha, hσ])
   have hh :=
     mul_le_mul (mul_le_mul_of_nonneg_left hd Real.pi_pos.le) hx
-      (Real.rpow_nonneg (Nat.cast_nonneg X) _) (by positivity)
+      (Real.rpow_nonneg (Nat.cast_nonneg X) _)
+      (mul_nonneg Real.pi_pos.le
+        (div_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) zero_le_two))
   have hπ := Real.pi_lt_four.le
   have hs := Real.sqrt_le_sqrt (show (q : ℝ) ≤ 2 * q by linarith only [Nat.cast_nonneg (α := ℝ) q])
   have h1 : Real.sqrt q * U ≤ Real.sqrt X := by
     apply (mul_le_mul_iff_of_pos_right hv).mp
-    have hp := mul_le_mul_of_nonneg_right hπ (show 0 ≤ (V : ℝ) / U / 2 * Real.sqrt X by positivity)
+    have hp :=
+      mul_le_mul_of_nonneg_right hπ
+        (show 0 ≤ (V : ℝ) / U / 2 * Real.sqrt X from
+          mul_nonneg (div_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) zero_le_two)
+            (Real.sqrt_nonneg _))
     have hp' : Real.pi * ((V : ℝ) / U / 2) * Real.sqrt X ≤ 4 * (V / (U : ℝ) / 2 * Real.sqrt X) := by
       simpa only [mul_assoc] using hp
     have he := mul_le_mul_of_nonneg_right (h.trans (hh.trans hp')) hu.le
@@ -3391,11 +3469,13 @@ theorem graham_dyadic_ray_energy {q U V X : ℕ} [NeZero q] (hq : 1 < q) {χ : D
   have hp :=
     hs (3 * R / 2)
       (by
-        rw [abs_of_pos (by positivity)]; linarith only)
+        rw [abs_of_pos (div_pos (mul_pos (by norm_num only) hR) zero_lt_two)]
+        linarith only)
   have hn :=
     hs (-(3 * R / 2))
       (by
-        rw [abs_neg, abs_of_pos (by positivity)]; linarith only)
+        rw [abs_neg, abs_of_pos (div_pos (mul_pos (by norm_num only) hR) zero_lt_two)]
+        linarith only)
   change ‖∫ y in _.._, F y‖ ^ 2 ≤ _ * ∫ t in _.._, e t at hp hn
   ring_nf at hp hn ⊢
   let A := ∫ y in (-(R * 2))..(-R), F y
@@ -3474,7 +3554,7 @@ theorem graham_tail_of_shell_majorant {q U V X : ℕ} [NeZero q] (hq : 1 < q)
     Real.le_sqrt_of_sq_le
       (graham_dyadic_ray_energy hq hχ hU hUV hX ρ ha ha' hσ hline
         (show 0 < d n by
-          dsimp only [d]; positivity))
+          dsimp only [d]; exact mul_pos (pow_pos zero_lt_two _) hR))
 
 /-- A summable bound on the weighted Euclidean norm of each shell controls the
 second moment of the full tails. Taking the family norm first permits average shell
@@ -3546,7 +3626,7 @@ theorem graham_family_tail_moment {ι : Type*} [Fintype ι] {q U V X : ℕ} [NeZ
   exact
     graham_dyadic_ray_energy hq (hχ i) hU hUV hX (ρ i) (hu i).1 (hu i).2 ha (he i)
       (show 0 < d n by
-        dsimp only [d]; positivity)
+        dsimp only [d]; exact mul_pos (pow_pos zero_lt_two _) hR)
 
 /-- At radius d the two translated shells lie below height T+2d. Their summed
 product energies cost at most twice the global product moment times a zero-count
@@ -3647,8 +3727,7 @@ theorem graham_paired_shell_moment_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (h
     ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n * (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
   let f := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ ‖χ.LFunction ⟨a, t⟩ * M χ t‖ ^ 2
   let c := 2 * ((P / d ^ 2) ^ 2 * d)
-  have hc : 0 ≤ c := by
-    dsimp only [c]; positivity
+  have hc : 0 ≤ c := by exact mul_nonneg zero_le_two (mul_nonneg (sq_nonneg _) hd.le)
   apply
     le_trans _
       (mul_le_mul_of_nonneg_left
@@ -3675,7 +3754,9 @@ theorem graham_paired_shell_moment_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (h
       (add_nonneg (hn _ _ (by linarith only [hd])) (hn _ _ (by linarith only [hd])))
   apply mul_le_mul_of_nonneg_left _ (by norm_num only)
   apply mul_le_mul_of_nonneg_right _ hd.le
-  exact pow_le_pow_left₀ (by positivity) (div_le_div_of_nonneg_right he (sq_nonneg d)) 2
+  exact
+    pow_le_pow_left₀ (div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) (sq_nonneg _))
+      (div_le_div_of_nonneg_right he (sq_nonneg d)) 2
 
 /-- Radius-dependent part of the paired shell moment, including the rounded Abel
 cutoff and the hybrid moment length at height T+2d. -/
@@ -3696,8 +3777,9 @@ theorem shellMomentFactor_double (q V : ℕ) {a T d : ℝ} (ha : 1 / 2 ≤ a) (h
     apply le_trans _ (mul_le_mul_of_nonneg_left (Nat.le_ceil _) (by norm_num only : (0 : ℝ) ≤ 2))
     rw [mul_left_comm (2 : ℝ) (q : ℝ)]
     apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg q)
-    field_simp [ha₀.ne']
-    nlinarith only [ha₀, hT]
+    apply le_of_mul_le_mul_right _ ha₀
+    rw [add_mul, div_mul_cancel₀ _ ha₀.ne', mul_assoc, add_mul, div_mul_cancel₀ _ ha₀.ne']
+    linarith only [ha₀, hT]
   have he :=
     Real.rpow_le_rpow (Nat.cast_nonneg _) (Nat.cast_le (α := ℝ).mpr hn) (sub_nonneg.mpr ha')
   rw [Nat.cast_mul, Nat.cast_ofNat, Real.mul_rpow (by norm_num only) (Nat.cast_nonneg _)] at he
@@ -3714,12 +3796,19 @@ theorem shellMomentFactor_double (q V : ℕ) {a T d : ℝ} (ha : 1 / 2 ≤ a) (h
   have hl :
     6 * (V : ℝ) + 4 * (2 + q) * (T + 2 * (2 * d)) ≤ 2 * (6 * V + 4 * (2 + q) * (T + 2 * d)) := by
     nlinarith only [Nat.cast_nonneg (α := ℝ) V, hT, mul_nonneg (Nat.cast_nonneg (α := ℝ) q) hT]
-  have hh := mul_le_mul hs' hl (by positivity) (by positivity)
+  have ht := add_nonneg hT (mul_nonneg zero_le_two (mul_nonneg zero_le_two hd.le))
+  have hh :=
+    mul_le_mul hs' hl
+      (add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+        (mul_nonneg (mul_nonneg zero_le_four (add_nonneg zero_le_two (Nat.cast_nonneg _))) ht))
+      (mul_nonneg zero_le_two (sq_nonneg _))
   change _ / (2 * d) ^ 3 ≤ _ / d ^ 3 / 2
-  apply (div_le_iff₀ (by positivity)).2
+  apply (div_le_iff₀ (pow_pos (mul_pos zero_lt_two hd) _)).2
   apply hh.trans_eq
   dsimp only [N]
-  field_simp [hd.ne']
+  rw [mul_pow, mul_left_comm (_ / d ^ 3 / 2), div_mul_eq_mul_div,
+    div_mul_cancel₀ _ (pow_ne_zero 3 hd.ne')]
+  ring
 
 /-- Along the dyadic radii the square roots of the shell factors are dominated
 by a geometric sequence of ratio 1/√2, uniformly for a in [1/2,1]. -/
@@ -3737,7 +3826,9 @@ theorem shellMomentFactor_dyadic_sum (q V : ℕ) {a T R : ℝ} (ha : 1 / 2 ≤ a
     | zero => simp only [f, pow_zero, one_mul, mul_one, le_refl]
     | succ n
       ih =>
-      have hstep := shellMomentFactor_double q V ha ha' hT (show 0 < (2 : ℝ) ^ n * R by positivity)
+      have hstep :=
+        shellMomentFactor_double q V ha ha' hT
+          (show 0 < (2 : ℝ) ^ n * R from mul_pos (pow_pos zero_lt_two _) hR)
       rw [show 2 * ((2 : ℝ) ^ n * R) = 2 ^ (n + 1) * R by
           rw [pow_succ]; ring] at hstep
       have hs := Real.sqrt_le_sqrt hstep
@@ -3747,6 +3838,24 @@ theorem shellMomentFactor_dyadic_sum (q V : ℕ) {a T R : ℝ} (ha : 1 / 2 ≤ a
   have hg := (hasSum_geometric_of_lt_one h0 hc).mul_left (Real.sqrt (shellMomentFactor q V a T R))
   have hf := hg.summable.of_nonneg_of_le (fun n ↦ Real.sqrt_nonneg _) hb
   exact ⟨hf, (hf.tsum_le_tsum hb hg.summable).trans_eq hg.tsum_eq⟩
+
+/-- Squaring the inverse square decay and integrating over a shell of width
+`d > 0` leaves an inverse cube. This is the radial factor in both tail estimates. -/
+private theorem shell_decay_sq (P : ℝ) {d : ℝ} (hd : 0 < d) :
+    (P / d ^ 2) ^ 2 * d = P ^ 2 / d ^ 3 := by
+  rw [div_pow, ← pow_mul, show 2 * 2 = 3 + 1 by rfl, pow_succ d 3, ← div_div,
+    div_mul_cancel₀ _ hd.ne']
+
+/-- For nonnegative counting weight and logarithm, the common tail coefficient
+is nonnegative. Its only other factors are positive constants and real squares,
+so the shell estimate can be compared under a square root. -/
+private theorem shell_tail_coeff_nonneg (P a w : ℝ) {B v : ℝ} (hB : 0 ≤ B) (hv : 0 ≤ v) :
+    0 ≤ 4 * P ^ 2 * B * (1 + (1 - a)⁻¹) ^ 2 * (8 * Real.pi) * (w ^ 2 * (1 + v)) := by
+  exact
+    mul_nonneg
+      (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg zero_le_four (sq_nonneg _)) hB) (sq_nonneg _))
+        (mul_nonneg (by norm_num only) Real.pi_pos.le))
+      (mul_nonneg (sq_nonneg _) (add_nonneg zero_le_one hv))
 
 /-- The complete signed tail moment of a finite family of nonprincipal zeros
 is bounded by the first dyadic shell majorant times the squared geometric loss.
@@ -3797,15 +3906,14 @@ theorem graham_family_tail_explicit_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (
     Real.log_nonneg (by linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))])
   have hB : 0 ≤ B :=
     mul_nonneg (Nat.cast_nonneg _) (div_nonneg hlog (Real.log_nonneg (by norm_num only)))
-  have hK : 0 ≤ K := by
-    dsimp only [K]; positivity
+  have hK : 0 ≤ K := by exact shell_tail_coeff_nonneg P a _ hB hV
   have hb (n : ℕ) :
     Real.sqrt (∑ i, w i * ‖A n i‖ ^ 2) ≤
       Real.sqrt K * Real.sqrt (shellMomentFactor q V a T (d n)) := by
     rw [← Real.sqrt_mul hK]
     apply Real.sqrt_le_sqrt
     have hd : 0 < d n := by
-      dsimp only [d]; positivity
+      dsimp only [d]; exact mul_pos (pow_pos zero_lt_two _) hR
     have hs := graham_paired_shell_moment_le hq hU hUV ha ha' hlo hhi hT hd hX has Z hZ
     have hd' : d (n + 1) = 2 * d n := by
       dsimp only [d]; rw [pow_succ]; ring
@@ -3816,7 +3924,7 @@ theorem graham_family_tail_explicit_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (
             ‖(∫ y in (-2 * d n)..(-d n), F χ ρ y) + ∫ y in d n..(2 * d n), F χ ρ y‖ ^ 2)]
     apply hs.trans_eq
     dsimp only [K, P, B, shellMomentFactor]
-    field_simp [hd.ne']
+    rw [shell_decay_sq _ hd]
     ring
   have h :=
     shell_family_moment_le w (fun _ ↦ Nat.cast_nonneg _) A v hv (hg.mul_left (Real.sqrt K)) hb
@@ -3896,7 +4004,9 @@ theorem graham_contour_family_explicit_le {q U V X : ℕ} [NeZero q] (hq : 1 < q
     hw.trans
       (mul_le_mul_of_nonneg_left (graham_product_strip_le hq hU hUV ha ha' hT)
         (mul_nonneg (Nat.cast_nonneg _) hJ))
-  apply le_trans _ (mul_le_mul_of_nonneg_left hg (mul_nonneg (sq_nonneg C) (by positivity)))
+  apply
+    le_trans _
+      (mul_le_mul_of_nonneg_left hg (mul_nonneg (sq_nonneg C) (mul_nonneg zero_le_two hr.le)))
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun χ hχ ↦ ?_
   rw [Finset.mul_sum]
@@ -3917,7 +4027,7 @@ theorem graham_contour_family_explicit_le {q U V X : ℕ} [NeZero q] (hq : 1 < q
   apply
     mul_le_mul_of_nonneg_right _
       (intervalIntegral.integral_nonneg (by linarith only [hr]) (fun _ _ ↦ sq_nonneg _))
-  apply mul_le_mul_of_nonneg_right _ (by positivity)
+  apply mul_le_mul_of_nonneg_right _ (mul_nonneg zero_le_two hr.le)
   exact
     pow_le_pow_left₀
       (div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
@@ -3972,7 +4082,8 @@ theorem graham_strip_average_le {q U V X k : ℕ} [NeZero q] (hq : 1 < q) (hU : 
   have hD : 0 < D :=
     div_pos
       (mul_pos (Real.log_pos ((one_lt_div (by exact_mod_cast hU)).2 (by exact_mod_cast hUV)))
-        (sub_pos.mpr ((div_lt_one (by positivity)).2 (by exact_mod_cast hX'))))
+        (sub_pos.mpr
+          ((div_lt_one (Nat.cast_pos.mpr (Nat.zero_lt_one.trans hX'))).2 (by exact_mod_cast hX'))))
       (by norm_num only)
   have hs :=
     graham_small_contour_family_le hq hU hUV hVX hk T (1 / 4) σ hT (by norm_num only) le_rfl hlo hhi
@@ -4001,9 +4112,9 @@ theorem graham_strip_average_le {q U V X k : ℕ} [NeZero q] (hq : 1 < q) (hU : 
     add_le_add
       ((le_div_iff₀
             (show 0 < w by
-              dsimp only [w]; positivity)).2
+              exact mul_pos (by norm_num only) (pow_pos (div_pos hD (Nat.cast_add_one_pos k)) _))).2
         ?_)
-      ((le_div_iff₀ (by positivity)).2 hl)
+      ((le_div_iff₀ (pow_pos (mul_pos (mul_pos zero_lt_two Real.pi_pos) hD) _)).2 hl)
   dsimp only [w]
   rw [mul_left_comm]
   apply hs.trans
@@ -4013,12 +4124,12 @@ theorem graham_strip_average_le {q U V X k : ℕ} [NeZero q] (hq : 1 < q) (hU : 
     div_nonneg (Real.log_nonneg (by linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]))
       (Real.log_nonneg (by norm_num only))
   have hC : 0 ≤ C₀ := by
-    dsimp only [C₀]; positivity
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+    dsimp only [C₀]; exact fixed_sieve_nonneg q X (zero_le_one.trans hT)
+  apply mul_le_mul_of_nonneg_left _ ((Nat.cast_add_one_pos k).le)
   exact
     add_le_add (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left he' hC) hJ)
       (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd' hC) hJ)
-        (by positivity))
+        (mul_nonneg zero_le_two (sq_nonneg _)))
 
 /-- The length powers in the harmonic polynomial and Abel product moment cannot
 both be smaller than H^(4(1-σ)). Split at X=H², using U≤X and H≤N. -/
@@ -4151,7 +4262,7 @@ theorem graham_product_fourth_moments {q : ℕ} [NeZero q] (U V : ℕ) (a T : �
     nlinarith only [sq_nonneg (k * ‖L χ t‖ ^ 2 - ‖M χ t‖ ^ 2)]
   have hA : 0 ≤ A :=
     Finset.sum_nonneg fun χ _ ↦
-      intervalIntegral.integral_nonneg (neg_le_self hT) (fun _ _ ↦ by positivity)
+      intervalIntegral.integral_nonneg (neg_le_self hT) (fun _ _ ↦ pow_nonneg (norm_nonneg _) _)
   rcases hA.eq_or_lt with he | hp
   · by_cases hP : P = 0
     · rw [← he, hP, zero_pow (by decide : 2 ≠ 0), zero_mul]
@@ -4301,7 +4412,7 @@ theorem graham_window_of_L_fourth {q : ℕ} [NeZero q] (hq : 1 < q) {U V : ℕ} 
   exact
     Finset.sum_nonneg fun χ _ ↦
       intervalIntegral.integral_nonneg (neg_le_self (zero_le_one.trans hT))
-        (fun t _ ↦ by positivity)
+        (fun t _ ↦ pow_nonneg (norm_nonneg _) _)
 
 /-- The fourth moment of nonprincipal L-values on a finite height interval is
 bounded by the fourth moment of their prefixes plus the integrated Abel remainder.
@@ -4342,7 +4453,9 @@ theorem LFunction_fourth_prefix_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 <
     let z : ℂ := ⟨a, t⟩
     have hb : ‖P χ t - χ.LFunction z‖ ≤ E := by
       apply (norm_partial_sub_LFunction_le hq (hS χ hχ) (s := z) ha hN).trans
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply
+        mul_le_mul_of_nonneg_left _
+          (mul_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _))
       apply add_le_add_right
       apply div_le_div_of_nonneg_right _ ha.le
       apply (Complex.norm_le_abs_re_add_abs_im z).trans
@@ -4359,6 +4472,19 @@ theorem LFunction_fourth_prefix_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 <
   apply (Finset.sum_le_sum hlocal).trans_eq
   simp only [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
   ring
+
+/-- The fourth moment window weight is nonnegative for nonnegative height
+and logarithm of the cutoff. The sieve factor multiplies two squares and
+the shifted logarithm, allowing comparison of the fourth moments. -/
+private theorem fourth_window_nonneg (q V : ℕ) (x y : ℝ) {T : ℝ} (hT : 0 ≤ T)
+    (hV : 0 ≤ Real.log V) :
+    0 ≤
+      x ^ 2 *
+        (8 * Real.pi * (6 * (V : ℝ) + 4 * (2 + (q : ℝ)) * T) * (y ^ 2 * (1 + Real.log V))) := by
+  exact
+    mul_nonneg (sq_nonneg x)
+      (mul_nonneg (fixed_sieve_nonneg q V hT)
+        (mul_nonneg (sq_nonneg y) (add_nonneg zero_le_one hV)))
 
 /-- Replacing L by its length-N prefix in the fourth-moment window estimate
 leaves one finite polynomial fourth moment and an explicit uniform truncation error. -/
@@ -4399,7 +4525,7 @@ theorem graham_window_prefix_fourth {q : ℕ} [NeZero q] (hq : 1 < q) {N U V : �
   exact
     mul_le_mul_of_nonneg_right
       (LFunction_fourth_prefix_le hq hN (by linarith only [ha]) (zero_le_one.trans hT) S hS)
-      (by positivity)
+      (fourth_window_nonneg q V _ _ (zero_le_one.trans hT) hV)
 
 /-- Number of ordered factorizations k=mn with both factors in [1,N].
 These are the coefficients of the squared length-N prefix. -/
@@ -4484,7 +4610,7 @@ theorem LFunction_fourth_hybrid_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 <
   exact
     Finset.sum_le_univ_sum_of_nonneg fun χ ↦
       intervalIntegral.integral_nonneg (neg_le_self (zero_le_one.trans hT))
-        (fun _ _ ↦ by positivity)
+        (fun _ _ ↦ pow_nonneg (norm_nonneg _) _)
 
 /-- Projecting a truncated factorization onto its positive first factor injects
 the fiber into the divisors of k at most N. The short-divisor second moment then
@@ -4518,7 +4644,7 @@ theorem prefix_pair_energy_le (N : ℕ) {a : ℝ} (ha : 1 / 2 ≤ a) :
   have hh :=
     weighted_tail_of_prefix (fun k ↦ (prefixPairCount N k : ℝ) ^ 2) v 0 A 0 hv
       (fun k ↦ by
-        dsimp only [v]; positivity)
+        dsimp only [v]; exact div_nonneg zero_le_one (Nat.cast_nonneg _))
       (fun k ↦ sq_nonneg _)
       (fun n ↦ by simpa only [A, add_zero, mul_comm A] using prefixPairCount_square_sum_le N n)
       (N ^ 2) (Nat.zero_le _)
@@ -4556,11 +4682,11 @@ theorem LFunction_fourth_log_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 < N)
   have hh (n : ℕ) : (∑ j ∈ Finset.Icc 1 n, 1 / (j : ℝ)) ≤ 1 + Real.log n := by
     simpa only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast, one_div] using
       harmonic_le_one_add_log n
-  have hn (n : ℕ) : 0 ≤ ∑ j ∈ Finset.Icc 1 n, 1 / (j : ℝ) := by positivity
+  have hn := fixed_harmonic_nonneg
   apply (LFunction_fourth_hybrid_le hq hN (by linarith only [ha]) hT S hS).trans
   apply mul_le_mul_of_nonneg_left _ (by norm_num only)
   refine add_le_add ?_ le_rfl
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (fixed_sieve_nonneg q (N ^ 2) (zero_le_one.trans hT))
   exact
     (prefix_pair_energy_le N ha).trans
       (mul_le_mul (pow_le_pow_left₀ (hn N) (hh N) 3) (hh (N ^ 2)) (hn (N ^ 2))
@@ -4610,8 +4736,14 @@ theorem LFunction_fourth_balanced_le {q : ℕ} [NeZero q] (hq : 1 < q) {a T : �
   push_cast
   apply mul_le_mul_of_nonneg_left _ (by norm_num only)
   apply add_le_add
-  · apply mul_le_mul _ _ (by positivity) (by positivity)
-    · apply mul_le_mul_of_nonneg_left _ (by positivity)
+  · apply
+      mul_le_mul _ _
+        (mul_nonneg (pow_nonneg (add_nonneg zero_le_one hl) _) (add_nonneg zero_le_one hl₂))
+        (mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le)
+          (add_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _))
+            (mul_nonneg (mul_nonneg zero_le_four (add_nonneg zero_le_two (Nat.cast_nonneg _)))
+              (zero_le_one.trans hT))))
+    · apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by norm_num only) Real.pi_pos.le)
       linarith only [hsq]
     · exact
         mul_le_mul (pow_le_pow_left₀ (by linarith only [hl]) (add_le_add_right hlog 1) 3)
@@ -4667,7 +4799,9 @@ theorem graham_window_balanced_le {q : ℕ} [NeZero q] (hq : 1 < q) {U V : ℕ} 
         (Real.log_nonneg (by norm_num only)))
   apply (graham_window_of_L_fourth hq hU hUV ha ha' S hS Z hlo hhi hT hr hZ).trans
   apply mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt _) hB
-  exact mul_le_mul_of_nonneg_right (LFunction_fourth_balanced_le hq ha hT S hS) (by positivity)
+  exact
+    mul_le_mul_of_nonneg_right (LFunction_fourth_balanced_le hq ha hT S hS)
+      (fourth_window_nonneg q V _ _ (zero_le_one.trans hT) hV)
 
 /-- For windows contained in height T, the first tail shell retains the Abel
 conductor power even after replacing the central estimate by a fourth moment. -/
@@ -4692,11 +4826,14 @@ theorem shellMomentFactor_lower (q V : ℕ) {a T r : ℝ} (ha : 0 < a) (ha' : a 
         (Real.rpow_le_rpow (Nat.cast_nonneg _) (Nat.cast_le.mpr hn) (sub_nonneg.mpr ha')) 2)
       hl (mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans hT)) (sq_nonneg _)
   have hf : 0 ≤ shellMomentFactor q V a T r := by
-    dsimp only [shellMomentFactor]; positivity
+    exact
+      div_nonneg
+        ((mul_nonneg (sq_nonneg _) (mul_nonneg (Nat.cast_nonneg q) (zero_le_one.trans hT))).trans h)
+        (pow_nonneg hr.le _)
   apply le_trans _ (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hr.le hrt 3) hf)
   apply h.trans_eq
   dsimp only [shellMomentFactor, M]
-  field_simp [hr.ne']
+  rw [mul_div_cancel₀ _ (pow_ne_zero 3 hr.ne')]
 
 /-- At fixed height the polynomial and tail factors alone have exponent at least
 4(1-σ), independently of the central-window bound. The multiplier T³ allows every
@@ -4758,7 +4895,7 @@ theorem graham_shell_fourth_le {q U V : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 < U
   have hpos : 0 ≤ ∑ χ ∈ S, ∫ t in (-H)..H, ‖M χ t‖ ^ 4 :=
     Finset.sum_nonneg fun χ _ ↦
       intervalIntegral.integral_nonneg (neg_le_self (zero_le_one.trans hH))
-        (fun _ _ ↦ by positivity)
+        (fun _ _ ↦ pow_nonneg (norm_nonneg _) _)
   have hLpos :=
     (Finset.sum_nonneg
           (fun χ (_ : χ ∈ S) ↦
@@ -4845,8 +4982,7 @@ theorem graham_paired_shell_fourth_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (h
     ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n * (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
   let f := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ ‖χ.LFunction ⟨a, t⟩ * M χ t‖ ^ 2
   let c := 2 * ((P / d ^ 2) ^ 2 * d)
-  have hc : 0 ≤ c := by
-    dsimp only [c]; positivity
+  have hc : 0 ≤ c := by exact mul_nonneg zero_le_two (mul_nonneg (sq_nonneg _) hd.le)
   apply
     le_trans _
       (mul_le_mul_of_nonneg_left (graham_shell_fourth_le hq hU hUV ha ha' hlo hhi hT hd.le Z hZ) hc)
@@ -4872,7 +5008,9 @@ theorem graham_paired_shell_fourth_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (h
       (add_nonneg (hn _ _ (by linarith only [hd])) (hn _ _ (by linarith only [hd])))
   apply mul_le_mul_of_nonneg_left _ (by norm_num only)
   apply mul_le_mul_of_nonneg_right _ hd.le
-  exact pow_le_pow_left₀ (by positivity) (div_le_div_of_nonneg_right he (sq_nonneg d)) 2
+  exact
+    pow_le_pow_left₀ (div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) (sq_nonneg _))
+      (div_le_div_of_nonneg_right he (sq_nonneg d)) 2
 
 /-- Use the fourth-moment bound on the first k paired shells, then sum the Abel
 majorant geometrically from radius 2^k R. The split is valid for every k, including zero. -/
@@ -4923,15 +5061,14 @@ theorem graham_family_tail_split_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (hU 
     Real.log_nonneg (by linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))])
   have hB : 0 ≤ B :=
     mul_nonneg (Nat.cast_nonneg _) (div_nonneg hlog (Real.log_nonneg (by norm_num only)))
-  have hK : 0 ≤ K := by
-    dsimp only [K]; positivity
+  have hK : 0 ≤ K := by exact shell_tail_coeff_nonneg P a _ hB hV
   have hb (n : ℕ) :
     Real.sqrt (∑ i, w i * ‖A n i‖ ^ 2) ≤
       Real.sqrt K * Real.sqrt (shellMomentFactor q V a T (d n)) := by
     rw [← Real.sqrt_mul hK]
     apply Real.sqrt_le_sqrt
     have hd : 0 < d n := by
-      dsimp only [d]; positivity
+      dsimp only [d]; exact mul_pos (pow_pos zero_lt_two _) hR
     have hs := graham_paired_shell_moment_le hq hU hUV ha ha' hlo hhi hT hd hX has Z hZ
     have hd' : d (n + 1) = 2 * d n := by
       dsimp only [d]; rw [pow_succ]; ring
@@ -4942,7 +5079,7 @@ theorem graham_family_tail_split_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (hU 
             ‖(∫ y in (-2 * d n)..(-d n), F χ ρ y) + ∫ y in d n..(2 * d n), F χ ρ y‖ ^ 2)]
     apply hs.trans_eq
     dsimp only [K, P, B, shellMomentFactor]
-    field_simp [hd.ne']
+    rw [shell_decay_sq _ hd]
     ring
   let g (n : ℕ) :=
     if n < k then Real.sqrt (fourthShellBound q U V S.card a T B P (d n))
@@ -4961,10 +5098,10 @@ theorem graham_family_tail_split_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (hU 
     exact
       graham_paired_shell_fourth_le hq hU hUV ha ha' hlo hhi hT
         (show 0 < d n by
-          dsimp only [d]; positivity)
+          dsimp only [d]; exact mul_pos (pow_pos zero_lt_two _) hR)
         hX has Z hZ
   have hdk : 0 < d k := by
-    dsimp only [d]; positivity
+    dsimp only [d]; exact mul_pos (pow_pos zero_lt_two _) hR
   obtain ⟨hs', hb'⟩ := shellMomentFactor_dyadic_sum q V ha ha'.le (zero_le_one.trans hT) hdk
   have hshift (i : ℕ) :
     g (i + k) = Real.sqrt K * Real.sqrt (shellMomentFactor q V a T (2 ^ i * d k)) := by
@@ -4990,7 +5127,10 @@ theorem graham_family_tail_split_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (hU 
     pow_le_pow_left₀
       (tsum_nonneg
         (fun n ↦ by
-          dsimp only [g]; split <;> positivity))
+          dsimp only [g]
+          split
+          · exact Real.sqrt_nonneg _
+          · exact mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)))
   rw [← hgs.sum_add_tsum_nat_add k]
   apply add_le_add
   · exact Finset.sum_le_sum fun n hn ↦ le_of_eq (ite_eq_left (Finset.mem_range.mp hn))
@@ -5020,7 +5160,10 @@ theorem balanced_cutoff_endpoint_lower {q m a T : ℝ} (hq : 1 ≤ q) (hm : 1 �
     exact
       (le_mul_of_one_le_left (pow_nonneg (hq₀.le.trans hQ) 4)
             (by linarith only [hT] : 1 ≤ 2 * T)).trans
-        (le_mul_of_one_le_left (by positivity) hm)
+        (le_mul_of_one_le_left
+          (mul_nonneg (mul_nonneg zero_le_two (zero_le_one.trans hT))
+            (Even.pow_nonneg (show Even (4 : ℕ) from ⟨2, rfl⟩) _))
+          hm)
   apply le_trans _ (Real.rpow_le_rpow (pow_nonneg hq₀.le 4) hy (one_div_nonneg.mpr he.le))
   rw [← Real.rpow_natCast q 4, ← Real.rpow_mul hq₀.le]
   apply Real.rpow_le_rpow_of_exponent_le hq
@@ -5063,7 +5206,8 @@ theorem balanced_central_power_floor {q m a T U X : ℝ} (hq : 1 ≤ q) (hm : 1 
     apply
       le_trans _
         (mul_le_mul (pow_le_pow_left₀ (Real.rpow_nonneg (sq_nonneg q) _) hp 2)
-          (mul_le_mul_of_nonneg_right hh (Real.sqrt_nonneg q)) (by positivity) (sq_nonneg _))
+          (mul_le_mul_of_nonneg_right hh (Real.sqrt_nonneg q))
+          (mul_nonneg (Real.rpow_nonneg hq₀.le _) (Real.sqrt_nonneg _)) (sq_nonneg _))
     rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast q 2, ← Real.rpow_mul hq₀.le, ← Real.rpow_natCast _ 2,
       ← Real.rpow_mul hq₀.le, ← Real.rpow_add hq₀, ← Real.rpow_add hq₀]
     exact
@@ -5140,7 +5284,7 @@ theorem LFunction_fourth_period_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 <
     have hb : ‖P χ t - χ.LFunction z‖ ≤ E χ := by
       apply (abel_error_of_prefix_bound hq (hS χ hχ) (s := z) ha hN (hB χ hχ)).trans
       have h₀ := (norm_nonneg _).trans (hB χ hχ 0 (Nat.zero_lt_of_lt hq))
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply mul_le_mul_of_nonneg_left _ (mul_nonneg h₀ (Real.rpow_nonneg (Nat.cast_nonneg _) _))
       apply add_le_add_right
       apply div_le_div_of_nonneg_right _ ha.le
       apply (Complex.norm_le_abs_re_add_abs_im z).trans
@@ -5187,11 +5331,12 @@ theorem LFunction_fourth_prefix_max_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN :
   apply
     le_trans _
       ((prefix_fourth_hybrid_le (q := q) N a T hT).trans
-        (mul_le_mul_of_nonneg_left (prefix_pair_energy_le N ha) (by positivity)))
+        (mul_le_mul_of_nonneg_left (prefix_pair_energy_le N ha)
+          (fixed_sieve_nonneg q (N ^ 2) (zero_le_one.trans hT))))
   exact
     Finset.sum_le_univ_sum_of_nonneg fun χ ↦
       intervalIntegral.integral_nonneg (neg_le_self (zero_le_one.trans hT))
-        (fun _ _ ↦ by positivity)
+        (fun _ _ ↦ pow_nonneg (norm_nonneg _) _)
 
 /-- At one dyadic scale, summing the squared block sums over both characters and
 aligned blocks costs the total length times the block length plus the modulus. -/
@@ -5240,7 +5385,7 @@ theorem characterPrefixMax_mean_square {q : ℕ} [NeZero q] (hq : 1 < q) (k : �
         ((Finset.mem_range.mp hn).trans_le hk)
     rw [hpre] at hh
     obtain ⟨j, hj⟩ := hd
-    have hw : 0 < 2 ^ l := by positivity
+    have hw : 0 < 2 ^ l := pow_pos zero_lt_two _
     have hbj : b = j * 2 ^ l := hj.trans (Nat.mul_comm _ _)
     have hj' : j < 2 ^ (k - l) := by
       apply Nat.lt_of_mul_lt_mul_right (a := 2 ^ l)
@@ -5268,7 +5413,7 @@ theorem characterPrefixMax_mean_square {q : ℕ} [NeZero q] (hq : 1 < q) (k : �
               (pow_le_pow_right₀ (by norm_num only : (1 : ℝ) ≤ 2)
                 (Nat.le_of_lt_succ (Finset.mem_range.mp hl)))
               _)
-            (by positivity)))
+            (pow_nonneg zero_le_two _)))
   apply (mul_le_mul_of_nonneg_left h (sq_nonneg _)).trans_eq
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one]
   ring
@@ -5315,7 +5460,9 @@ theorem LFunction_fourth_dyadic_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 <
   apply
     le_trans _
       (mul_le_mul_of_nonneg_left (characterPrefixMax_fourth_le hq k hk S hS)
-        (by positivity : 0 ≤ 2 * T * E ^ 4))
+        (mul_nonneg (mul_nonneg zero_le_two (zero_le_one.trans hT))
+            (Even.pow_nonneg (show Even (4 : ℕ) from ⟨2, rfl⟩) _) :
+          0 ≤ 2 * T * E ^ 4))
   rw [Finset.mul_sum]
   exact
     Finset.sum_le_sum fun χ _ ↦
@@ -5348,7 +5495,10 @@ theorem LFunction_fourth_clog_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0 < N
   apply (LFunction_fourth_dyadic_le hq hN ha hT S hS _ (Nat.le_pow_clog (by decide) q)).trans
   apply mul_le_mul_of_nonneg_left _ (by norm_num only)
   refine add_le_add le_rfl ?_
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply
+    mul_le_mul_of_nonneg_left _
+      (mul_nonneg (mul_nonneg zero_le_two (zero_le_one.trans hT))
+        (Even.pow_nonneg (show Even (4 : ℕ) from ⟨2, rfl⟩) _))
   have hd := dyadic_period_le hq
   calc
     _ ≤ (q : ℝ) ^ 2 * (((Nat.clog 2 q : ℝ) + 1) ^ 3 * ((2 * q + q) * (2 * q))) := by gcongr
@@ -5392,7 +5542,9 @@ theorem graham_window_clog_le {q : ℕ} [NeZero q] (hq : 1 < q) {U V N : ℕ} (h
         (Real.log_nonneg (by norm_num only)))
   apply (graham_window_of_L_fourth hq hU hUV ha ha' S hS Z hlo hhi hT hr hZ).trans
   apply mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt _) hB
-  exact mul_le_mul_of_nonneg_right (LFunction_fourth_clog_le hq hN ha hT S hS) (by positivity)
+  exact
+    mul_le_mul_of_nonneg_right (LFunction_fourth_clog_le hq hN ha hT S hS)
+      (fourth_window_nonneg q V _ _ (zero_le_one.trans hT) hV)
 
 /-- Count contour detections with multiplicity using the character-averaged fourth moment
 on the central interval and the summed dyadic bound on both tails. -/
@@ -5447,7 +5599,9 @@ theorem graham_contour_clog_le {q U V X N : ℕ} (hN : 0 < N) [NeZero q] (hq : 1
           obtain ⟨hl, hh, ht, hz⟩ := hZ χ hχ ρ hρ
           exact ⟨hl, hh, by linarith only [ht, hR], hz⟩))
   have hg := graham_window_clog_le hq hN hU hUV ha ha' S hS Z hlo hhi hT hR hZ
-  apply le_trans _ (mul_le_mul_of_nonneg_left hg (mul_nonneg (sq_nonneg C) (by positivity)))
+  apply
+    le_trans _
+      (mul_le_mul_of_nonneg_left hg (mul_nonneg (sq_nonneg C) (mul_nonneg zero_le_two hr.le)))
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun χ hχ ↦ ?_
   rw [Finset.mul_sum]
@@ -5468,7 +5622,7 @@ theorem graham_contour_clog_le {q U V X N : ℕ} (hN : 0 < N) [NeZero q] (hq : 1
   apply
     mul_le_mul_of_nonneg_right _
       (intervalIntegral.integral_nonneg (by linarith only [hr]) (fun _ _ ↦ sq_nonneg _))
-  apply mul_le_mul_of_nonneg_right _ (by positivity)
+  apply mul_le_mul_of_nonneg_right _ (mul_nonneg zero_le_two hr.le)
   exact
     pow_le_pow_left₀
       (div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
@@ -5532,7 +5686,8 @@ theorem graham_strip_clog_le {q U V X k N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0
   have hD : 0 < D :=
     div_pos
       (mul_pos (Real.log_pos ((one_lt_div (by exact_mod_cast hU)).2 (by exact_mod_cast hUV)))
-        (sub_pos.mpr ((div_lt_one (by positivity)).2 (by exact_mod_cast hX'))))
+        (sub_pos.mpr
+          ((div_lt_one (Nat.cast_pos.mpr (Nat.zero_lt_one.trans hX'))).2 (by exact_mod_cast hX'))))
       (by norm_num only)
   have hs :=
     graham_small_contour_family_le hq hU hUV hVX hk T (1 / 4) σ hT (by norm_num only) le_rfl hlo hhi
@@ -5561,9 +5716,9 @@ theorem graham_strip_clog_le {q U V X k N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0
     add_le_add
       ((le_div_iff₀
             (show 0 < w by
-              dsimp only [w]; positivity)).2
+              exact mul_pos (by norm_num only) (pow_pos (div_pos hD (Nat.cast_add_one_pos k)) _))).2
         ?_)
-      ((le_div_iff₀ (by positivity)).2 hl)
+      ((le_div_iff₀ (pow_pos (mul_pos (mul_pos zero_lt_two Real.pi_pos) hD) _)).2 hl)
   dsimp only [w]
   rw [mul_left_comm]
   apply hs.trans
@@ -5573,12 +5728,12 @@ theorem graham_strip_clog_le {q U V X k N : ℕ} [NeZero q] (hq : 1 < q) (hN : 0
     div_nonneg (Real.log_nonneg (by linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]))
       (Real.log_nonneg (by norm_num only))
   have hC : 0 ≤ C₀ := by
-    dsimp only [C₀]; positivity
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+    dsimp only [C₀]; exact fixed_sieve_nonneg q X (zero_le_one.trans hT)
+  apply mul_le_mul_of_nonneg_left _ ((Nat.cast_add_one_pos k).le)
   exact
     add_le_add (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left he' hC) hJ)
       (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd' hC) hJ)
-        (by positivity))
+        (mul_nonneg zero_le_two (sq_nonneg _)))
 
 /-- The two competing powers in the prefix fourth moment have geometric balance
 at the indicated real cutoff. Their maximum dominates it at every positive length. -/
@@ -5596,7 +5751,8 @@ theorem fourth_cutoff_power_floor {Y N a : ℝ} (hY : 0 < Y) (hN : 0 < N) (ha : 
   dsimp only [x]
   rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hY.le, ← Real.rpow_add hY]
   congr 1
-  field_simp [ne_of_gt he]
+  apply mul_right_cancel₀ he.ne'
+  rw [div_mul_cancel₀ _ he.ne', add_mul, mul_right_comm (_ / (2 + 4 * a)), div_mul_cancel₀ _ he.ne']
   ring
 
 /-- At the left endpoint of the density strip, varying the truncation length does
@@ -5708,7 +5864,7 @@ theorem stdAddChar_chord_lower {q : ℕ} [NeZero q] (b : ZMod q) :
     4 * min t (1 - t) ≤ ‖ZMod.stdAddChar b - 1‖ := by
   intro t
   have ht : 0 ≤ t := by
-    dsimp only [t]; positivity
+    dsimp only [t]; exact div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
   have ht' : t ≤ 1 := (div_le_one (Nat.cast_pos.mpr (NeZero.pos q))).2 (Nat.cast_le.mpr b.val_lt.le)
   have half (u : ℝ) (hu : 0 ≤ u) (hu' : u ≤ 1 / 2) : 2 * u ≤ Real.sin (Real.pi * u) := by
     have hh :=
@@ -5716,7 +5872,7 @@ theorem stdAddChar_chord_lower {q : ℕ} [NeZero q] (b : ZMod q) :
         (show Real.pi * u ≤ Real.pi / 2 by
           linarith only [mul_le_mul_of_nonneg_left hu' Real.pi_pos.le])
     convert hh using 1
-    field_simp [Real.pi_ne_zero]
+    rw [← mul_assoc, div_mul_cancel₀ _ Real.pi_ne_zero]
   have hsin : 2 * min t (1 - t) ≤ Real.sin (Real.pi * t) := by
     by_cases h : t ≤ 1 - t
     · rw [min_eq_left h]
@@ -5731,6 +5887,12 @@ theorem stdAddChar_chord_lower {q : ℕ} [NeZero q] (b : ZMod q) :
   exact
     (by linarith only [hsin] : 4 * min t (1 - t) ≤ 2 * Real.sin (Real.pi * t)).trans (le_abs_self _)
 
+/-- Rewriting the reciprocal of a scaled arc length gives the harmonic
+weight for either endpoint of the chord. Total division includes zero. -/
+private theorem chord_reciprocal (q x : ℝ) : 2 / (4 * (x / q)) = q / 2 * (1 / x) := by
+  rw [← mul_div_assoc, div_div_eq_mul_div]
+  ring
+
 /-- Bounding the reciprocal chord by the two endpoint reciprocals gives a
 harmonic majorant for every nonzero frequency. -/
 theorem reciprocal_chord_harmonic_le {q : ℕ} [NeZero q] {b : ZMod q} (hb : b ≠ 0) :
@@ -5743,24 +5905,24 @@ theorem reciprocal_chord_harmonic_le {q : ℕ} [NeZero q] {b : ZMod q} (hb : b �
   have hd : 0 < (q : ℝ) - b.val := sub_pos.mpr (Nat.cast_lt.mpr b.val_lt)
   have h := stdAddChar_chord_lower b
   dsimp only at h
-  rw [show 1 - (b.val : ℝ) / q = (q - b.val) / q by field_simp] at h
+  rw [show 1 - (b.val : ℝ) / q = (q - b.val) / q by rw [sub_div, div_self hq.ne']] at h
   by_cases hc : (b.val : ℝ) / q ≤ (q - b.val) / q
   · rw [min_eq_left hc] at h
-    apply (div_le_div_of_nonneg_left (by norm_num only) (by positivity) h).trans
+    apply
+      (div_le_div_of_nonneg_left (by norm_num only) (mul_pos zero_lt_four (div_pos hv hq)) h).trans
     rw [mul_add]
-    apply le_add_of_le_of_nonneg _ (by positivity)
-    exact
-      le_of_eq
-        (by
-          field_simp; ring)
+    apply
+      le_add_of_le_of_nonneg _
+        (mul_nonneg (div_nonneg hq.le zero_le_two) (div_nonneg zero_le_one hd.le))
+    exact (chord_reciprocal _ _).le
   · rw [min_eq_right (le_of_not_ge hc)] at h
-    apply (div_le_div_of_nonneg_left (by norm_num only) (by positivity) h).trans
+    apply
+      (div_le_div_of_nonneg_left (by norm_num only) (mul_pos zero_lt_four (div_pos hd hq)) h).trans
     rw [mul_add]
-    apply le_add_of_nonneg_of_le (by positivity)
-    exact
-      le_of_eq
-        (by
-          field_simp; ring)
+    apply
+      le_add_of_nonneg_of_le
+        (mul_nonneg (div_nonneg hq.le zero_le_two) (div_nonneg zero_le_one hv.le))
+    exact (chord_reciprocal _ _).le
 
 /-- Summing reciprocal chord bounds over unit frequencies costs at most the
 modulus times the harmonic sum over its nonzero representatives. -/
@@ -5776,7 +5938,7 @@ theorem chord_sum_harmonic_le {q : ℕ} [NeZero q] (hq : 1 < q) :
       obtain ⟨b, _, rfl⟩ := Finset.mem_image.mp hj
       exact Finset.mem_range.mpr b.val_lt
     · exact fun _ _ ↦ le_rfl
-    · exact fun _ _ _ ↦ by positivity
+    · exact fun _ _ _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg _)
   have hn := Equiv.sum_comp (Equiv.neg (ZMod q)) f
   change (∑ b : ZMod q, f (-b)) = ∑ b : ZMod q, f b at hn
   calc
@@ -5788,7 +5950,10 @@ theorem chord_sum_harmonic_le {q : ℕ} [NeZero q] (hq : 1 < q) :
           reciprocal_chord_harmonic_le hb.ne_zero
       · rw [ite_eq_right hb]
         dsimp only [f]
-        positivity
+        exact
+          mul_nonneg (div_nonneg (Nat.cast_nonneg _) zero_le_two)
+            (add_nonneg (div_nonneg zero_le_one (Nat.cast_nonneg _))
+              (div_nonneg zero_le_one (Nat.cast_nonneg _)))
     _ = q * ∑ b : ZMod q, f b := by
       rw [← Finset.mul_sum, Finset.sum_add_distrib, hn]
       ring
@@ -5819,7 +5984,7 @@ theorem primitive_prefix_log_le {q : ℕ} [NeZero q] (hq : 1 < q) (χ : Dirichle
   · intro i hi
     obtain ⟨hi₀, hiq⟩ := Finset.mem_erase.mp hi
     exact Finset.mem_Icc.mpr ⟨Nat.pos_of_ne_zero hi₀, (Finset.mem_range.mp hiq).le⟩
-  · exact fun _ _ _ ↦ by positivity
+  · exact fun _ _ _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg _)
 
 /-- At level greater than one the principal character has strictly smaller conductor. -/
 private theorem primitive_ne_principal {q : ℕ} [NeZero q] (hq : 1 < q) {χ : DirichletCharacter ℂ q}
@@ -5856,12 +6021,15 @@ theorem primitive_LFunction_fourth_le {q N : ℕ} [NeZero q] (hq : 1 < q) (hN : 
     rw [show characterPrefixMax χ = _ from he]
     exact norm_nonneg _
   have ha₀ : 0 < a := by linarith only [ha]
-  have hh : 0 ≤ 1 + (a + T) / a := by positivity
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  apply pow_le_pow_left₀ (mul_nonneg (mul_nonneg hb (by positivity)) hh)
+  have hh : 0 ≤ 1 + (a + T) / a :=
+    add_nonneg zero_le_one (div_nonneg (add_nonneg ha₀.le (zero_le_one.trans hT)) ha₀.le)
+  apply mul_le_mul_of_nonneg_left _ (mul_nonneg zero_le_two (zero_le_one.trans hT))
+  apply pow_le_pow_left₀ (mul_nonneg (mul_nonneg hb (Real.rpow_nonneg (Nat.cast_nonneg _) _)) hh)
   exact
     mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (primitive_prefix_log_le hq χ (hp χ hχ)) (by positivity)) hh
+      (mul_le_mul_of_nonneg_right (primitive_prefix_log_le hq χ (hp χ hχ))
+        (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+      hh
 
 /-- For nonprincipal characters and zeros in the strip, bound the central windows
 with multiplicity by the primitive fourth moment at any positive truncation length. -/
@@ -5904,7 +6072,9 @@ theorem primitive_graham_window_le {q : ℕ} [NeZero q] (hq : 1 < q) {U V N : �
     (graham_window_of_L_fourth hq hU hUV ha ha' S (fun χ hχ ↦ primitive_ne_principal hq (hp χ hχ)) Z
         hlo hhi hT hr hZ).trans
   apply mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt _) hB
-  exact mul_le_mul_of_nonneg_right (primitive_LFunction_fourth_le hq hN ha hT S hp) (by positivity)
+  exact
+    mul_le_mul_of_nonneg_right (primitive_LFunction_fourth_le hq hN ha hT S hp)
+      (fourth_window_nonneg q V _ _ (zero_le_one.trans hT) hV)
 
 /-- For primitive characters, bound the two translated intervals at distance d from
 each zero by the fourth moment on the enlarged height interval and the local zero count. -/
@@ -5952,7 +6122,7 @@ theorem primitive_graham_shell_le {q U V N : ℕ} [NeZero q] (hq : 1 < q) (hN : 
   have hpos : 0 ≤ ∑ χ ∈ S, ∫ t in (-H)..H, ‖M χ t‖ ^ 4 :=
     Finset.sum_nonneg fun χ _ ↦
       intervalIntegral.integral_nonneg (neg_le_self (zero_le_one.trans hH))
-        (fun _ _ ↦ by positivity)
+        (fun _ _ ↦ pow_nonneg (norm_nonneg _) _)
   have hLpos :=
     (Finset.sum_nonneg
           (fun χ (_ : χ ∈ S) ↦
@@ -6034,8 +6204,7 @@ theorem primitive_paired_shell_le {q U V X N : ℕ} [NeZero q] (hq : 1 < q) (hN 
     ∑ n ∈ Finset.Icc 1 V, (Arithmetic.grahamWeight U V n : ℂ) * χ n * (n : ℂ) ^ (-(⟨a, t⟩ : ℂ))
   let f := fun (χ : DirichletCharacter ℂ q) (t : ℝ) ↦ ‖χ.LFunction ⟨a, t⟩ * M χ t‖ ^ 2
   let c := 2 * ((P / d ^ 2) ^ 2 * d)
-  have hc : 0 ≤ c := by
-    dsimp only [c]; positivity
+  have hc : 0 ≤ c := by exact mul_nonneg zero_le_two (mul_nonneg (sq_nonneg _) hd.le)
   apply
     le_trans _
       (mul_le_mul_of_nonneg_left
@@ -6062,7 +6231,9 @@ theorem primitive_paired_shell_le {q U V X N : ℕ} [NeZero q] (hq : 1 < q) (hN 
       (add_nonneg (hn _ _ (by linarith only [hd])) (hn _ _ (by linarith only [hd])))
   apply mul_le_mul_of_nonneg_left _ (by norm_num only)
   apply mul_le_mul_of_nonneg_right _ hd.le
-  exact pow_le_pow_left₀ (by positivity) (div_le_div_of_nonneg_right he (sq_nonneg d)) 2
+  exact
+    pow_le_pow_left₀ (div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) (sq_nonneg _))
+      (div_le_div_of_nonneg_right he (sq_nonneg d)) 2
 
 /-- Upper bound for the paired-shell second moment at radius d and truncation N
 for a family of s primitive characters. -/
@@ -6137,15 +6308,14 @@ theorem primitive_tail_split_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 
     Real.log_nonneg (by linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))])
   have hB : 0 ≤ B :=
     mul_nonneg (Nat.cast_nonneg _) (div_nonneg hlog (Real.log_nonneg (by norm_num only)))
-  have hK : 0 ≤ K := by
-    dsimp only [K]; positivity
+  have hK : 0 ≤ K := by exact shell_tail_coeff_nonneg P a _ hB hV
   have hb (n : ℕ) :
     Real.sqrt (∑ i, w i * ‖A n i‖ ^ 2) ≤
       Real.sqrt K * Real.sqrt (shellMomentFactor q V a T (d n)) := by
     rw [← Real.sqrt_mul hK]
     apply Real.sqrt_le_sqrt
     have hd : 0 < d n := by
-      dsimp only [d]; positivity
+      dsimp only [d]; exact mul_pos (pow_pos zero_lt_two _) hR
     have hs := graham_paired_shell_moment_le hq hU hUV ha ha' hlo hhi hT hd hX has Z hZ
     have hd' : d (n + 1) = 2 * d n := by
       dsimp only [d]; rw [pow_succ]; ring
@@ -6156,7 +6326,7 @@ theorem primitive_tail_split_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 
             ‖(∫ y in (-2 * d n)..(-d n), F χ ρ y) + ∫ y in d n..(2 * d n), F χ ρ y‖ ^ 2)]
     apply hs.trans_eq
     dsimp only [K, P, B, shellMomentFactor]
-    field_simp [hd.ne']
+    rw [shell_decay_sq _ hd]
     ring
   let g (n : ℕ) :=
     if n < k then Real.sqrt (primitiveShellBound q U V S₀.card (N n) a T B P (d n))
@@ -6177,7 +6347,7 @@ theorem primitive_tail_split_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 
       le_trans _
         (primitive_paired_shell_le hq (hN n) hU hUV ha ha' hlo hhi hT
           (show 0 < d n by
-            dsimp only [d]; positivity)
+            dsimp only [d]; exact mul_pos (pow_pos zero_lt_two _) hR)
           hX has S₀ hp Z (fun χ hχ ↦ hZ χ (Finset.mem_filter.mp hχ).1))
     apply le_of_eq
     apply (Finset.sum_subset (Finset.filter_subset _ S) _).symm
@@ -6185,7 +6355,7 @@ theorem primitive_tail_split_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 
     have he := hempty χ hχ (fun h ↦ hn (Finset.mem_filter.mpr ⟨hχ, h⟩))
     rw [he, Finset.sum_empty]
   have hdk : 0 < d k := by
-    dsimp only [d]; positivity
+    dsimp only [d]; exact mul_pos (pow_pos zero_lt_two _) hR
   obtain ⟨hs', hb'⟩ := shellMomentFactor_dyadic_sum q V ha ha'.le (zero_le_one.trans hT) hdk
   have hshift (i : ℕ) :
     g (i + k) = Real.sqrt K * Real.sqrt (shellMomentFactor q V a T (2 ^ i * d k)) := by
@@ -6211,7 +6381,10 @@ theorem primitive_tail_split_le {q U V X : ℕ} [NeZero q] (hq : 1 < q) (hU : 0 
     pow_le_pow_left₀
       (tsum_nonneg
         (fun n ↦ by
-          dsimp only [g]; split <;> positivity))
+          dsimp only [g]
+          split
+          · exact Real.sqrt_nonneg _
+          · exact mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)))
   rw [← hgs.sum_add_tsum_nat_add k]
   apply add_le_add
   · exact Finset.sum_le_sum fun n hn ↦ le_of_eq (ite_eq_left (Finset.mem_range.mp hn))
@@ -6254,11 +6427,12 @@ theorem primitive_central_power_floor {q a U X N Y : ℝ} (hq : 1 ≤ q) (hY : q
     have hh : q ^ (3 * (1 / (2 + 4 * a))) ≤ x := by
       apply le_trans _ (fourth_cutoff_power_floor hy hN (by linarith only [ha]))
       rw [Real.rpow_mul hq₀.le, show (3 : ℝ) = (3 : ℕ) by norm_num only, Real.rpow_natCast]
-      exact Real.rpow_le_rpow (pow_nonneg hq₀.le _) hY (by positivity)
+      exact Real.rpow_le_rpow (pow_nonneg hq₀.le _) hY (div_nonneg zero_le_one he.le)
     apply
       le_trans _
         (mul_le_mul (pow_le_pow_left₀ (Real.rpow_nonneg (Real.rpow_nonneg hq₀.le _) _) hp 2)
-          (mul_le_mul_of_nonneg_right hh (Real.sqrt_nonneg q)) (by positivity) (sq_nonneg _))
+          (mul_le_mul_of_nonneg_right hh (Real.sqrt_nonneg q))
+          (mul_nonneg (Real.rpow_nonneg hq₀.le _) (Real.sqrt_nonneg _)) (sq_nonneg _))
     rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hq₀.le, ← Real.rpow_natCast _ 2, ← Real.rpow_mul hq₀.le,
       ← Real.rpow_add hq₀, ← Real.rpow_add hq₀]
     exact
@@ -6317,7 +6491,8 @@ theorem prime_primitive_error_floor {q : ℕ} [NeZero q] (hp : q.Prime) (hq : 5 
   rw [← mul_assoc]
   exact
     (show (q : ℝ) ^ 3 = q * (q : ℝ) ^ 2 by ring).le.trans
-      (mul_le_mul hcard hpow (sq_nonneg _) (by positivity))
+      (mul_le_mul hcard hpow (sq_nonneg _)
+        (mul_nonneg (Nat.cast_nonneg _) (mul_nonneg zero_le_two (zero_le_one.trans hT))))
 
 /-- For the full primitive family at prime level the left-endpoint obstruction holds
 for every positive truncation and every admissible pair of detector lengths. -/
@@ -6430,7 +6605,10 @@ theorem weighted_pair_energy_le {N : ℕ} (w : ℕ → ℂ) {B a : ℝ} (ha : 1 
     (∑ k ∈ Finset.Icc 1 (N ^ 2), ‖weightedPairCoeff w N k * (k : ℂ) ^ (-(a : ℂ))‖ ^ 2) ≤
       B ^ 4 *
         ((∑ j ∈ Finset.Icc 1 N, 1 / (j : ℝ)) ^ 3 * (∑ j ∈ Finset.Icc 1 (N ^ 2), 1 / (j : ℝ))) := by
-  apply le_trans _ (mul_le_mul_of_nonneg_left (prefix_pair_energy_le N ha) (by positivity))
+  apply
+    le_trans _
+      (mul_le_mul_of_nonneg_left (prefix_pair_energy_le N ha)
+        (Even.pow_nonneg (show Even (4 : ℕ) from ⟨2, rfl⟩) B))
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun k _ ↦ ?_
   rw [norm_mul, norm_mul, Complex.norm_natCast]
@@ -6457,7 +6635,7 @@ theorem graham_fourth_harmonic_le {q U V : ℕ} [NeZero q] (hU : 0 < U) (hUV : U
           intervalIntegral.integral_nonneg (neg_le_self (zero_le_one.trans hT))
             (fun _ _ ↦ pow_nonneg (norm_nonneg _) 4))).trans
   apply (graham_fourth_convolution_le (q := q) U V a T hT).trans
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (fixed_sieve_nonneg q (V ^ 2) (zero_le_one.trans hT))
   apply weighted_pair_energy_le w ha
   intro n hn
   simpa only [w, Complex.norm_real, Real.norm_eq_abs] using
@@ -6506,7 +6684,7 @@ theorem graham_window_min_fourth_le {q : ℕ} [NeZero q] (hq : 1 < q) {U V : ℕ
   exact
     Finset.sum_nonneg fun χ _ ↦
       intervalIntegral.integral_nonneg (neg_le_self (zero_le_one.trans hT))
-        (fun t _ ↦ by positivity)
+        (fun t _ ↦ pow_nonneg (norm_nonneg _) _)
 
 /-- For primitive characters, combine the explicit L-function fourth moment with
 both mollifier bounds on the central windows of the zero family. -/
@@ -6545,7 +6723,10 @@ theorem primitive_window_min_fourth_le {q : ℕ} [NeZero q] (hq : 1 < q) {U V N 
                   (Real.log ((V : ℝ) / U) ^ 2 * (1 + Real.log V))))) := by
   intro L M B W G E F
   have hG : 0 ≤ G := by
-    dsimp only [G]; positivity
+    exact
+      mul_nonneg (fixed_sieve_nonneg q (V ^ 2) (zero_le_one.trans hT))
+        (mul_nonneg (Even.pow_nonneg (show Even (4 : ℕ) from ⟨2, rfl⟩) _)
+          (mul_nonneg (pow_nonneg (fixed_harmonic_nonneg V) _) (fixed_harmonic_nonneg (V ^ 2))))
   have hV := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr (hU.trans_le hUV))
   have hB : 0 ≤ B :=
     mul_nonneg (Nat.cast_nonneg _)
@@ -6558,7 +6739,7 @@ theorem primitive_window_min_fourth_le {q : ℕ} [NeZero q] (hq : 1 < q) {U V N 
   apply mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt _) hB
   exact
     mul_le_mul_of_nonneg_right (primitive_LFunction_fourth_le hq hN ha hT S hp)
-      (le_min hG (by positivity))
+      (le_min hG (fourth_window_nonneg q V _ _ (zero_le_one.trans hT) hV))
 
 /-- Count contour detections with multiplicity in primitive zero families using
 Pólya–Vinogradov on the central interval and the summed dyadic bound on both tails. -/
@@ -6626,7 +6807,9 @@ theorem primitive_contour_count_le {q U V X N : ℕ} (hN : 0 < N) [NeZero q] (hq
   have hg :=
     primitive_window_min_fourth_le hq hN hU hUV ha ha' A (fun _ h ↦ (Finset.mem_filter.mp h).2) Z
       hlo hhi hT hR (fun χ hχ ↦ hZ χ (Finset.mem_filter.mp hχ).1)
-  apply le_trans _ (mul_le_mul_of_nonneg_left hg (mul_nonneg (sq_nonneg C) (by positivity)))
+  apply
+    le_trans _
+      (mul_le_mul_of_nonneg_left hg (mul_nonneg (sq_nonneg C) (mul_nonneg zero_le_two hr.le)))
   have restrict (f : DirichletCharacter ℂ q → ℂ → ℝ) :
     (∑ χ ∈ S, ∑ ρ ∈ Z χ, f χ ρ) = ∑ χ ∈ A, ∑ ρ ∈ Z χ, f χ ρ := by
     apply (Finset.sum_subset (Finset.filter_subset _ S) _).symm
@@ -6652,7 +6835,7 @@ theorem primitive_contour_count_le {q U V X N : ℕ} (hN : 0 < N) [NeZero q] (hq
   apply
     mul_le_mul_of_nonneg_right _
       (intervalIntegral.integral_nonneg (by linarith only [hr]) (fun _ _ ↦ sq_nonneg _))
-  apply mul_le_mul_of_nonneg_right _ (by positivity)
+  apply mul_le_mul_of_nonneg_right _ (mul_nonneg zero_le_two hr.le)
   exact
     pow_le_pow_left₀
       (div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
@@ -6729,7 +6912,8 @@ theorem primitive_strip_count_le {q U V X k N : ℕ} [NeZero q] (hq : 1 < q) (hN
   have hD : 0 < D :=
     div_pos
       (mul_pos (Real.log_pos ((one_lt_div (by exact_mod_cast hU)).2 (by exact_mod_cast hUV)))
-        (sub_pos.mpr ((div_lt_one (by positivity)).2 (by exact_mod_cast hX'))))
+        (sub_pos.mpr
+          ((div_lt_one (Nat.cast_pos.mpr (Nat.zero_lt_one.trans hX'))).2 (by exact_mod_cast hX'))))
       (by norm_num only)
   have hs :=
     graham_small_contour_family_le hq hU hUV hVX hk T (1 / 4) σ hT (by norm_num only) le_rfl hlo hhi
@@ -6759,9 +6943,9 @@ theorem primitive_strip_count_le {q U V X k N : ℕ} [NeZero q] (hq : 1 < q) (hN
     add_le_add
       ((le_div_iff₀
             (show 0 < w by
-              dsimp only [w]; positivity)).2
+              exact mul_pos (by norm_num only) (pow_pos (div_pos hD (Nat.cast_add_one_pos k)) _))).2
         ?_)
-      ((le_div_iff₀ (by positivity)).2 hl)
+      ((le_div_iff₀ (pow_pos (mul_pos (mul_pos zero_lt_two Real.pi_pos) hD) _)).2 hl)
   dsimp only [w]
   rw [mul_left_comm]
   apply hs.trans
@@ -6771,12 +6955,12 @@ theorem primitive_strip_count_le {q U V X k N : ℕ} [NeZero q] (hq : 1 < q) (hN
     div_nonneg (Real.log_nonneg (by linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]))
       (Real.log_nonneg (by norm_num only))
   have hC : 0 ≤ C₀ := by
-    dsimp only [C₀]; positivity
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+    dsimp only [C₀]; exact fixed_sieve_nonneg q X (zero_le_one.trans hT)
+  apply mul_le_mul_of_nonneg_left _ ((Nat.cast_add_one_pos k).le)
   exact
     add_le_add (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left he' hC) hJ)
       (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd' hC) hJ)
-        (by positivity))
+        (mul_nonneg zero_le_two (sq_nonneg _)))
 
 /-- Product coefficients for a character prefix of length N and a weighted
 polynomial of length V. -/
@@ -7065,9 +7249,11 @@ theorem primitive_strip_zero_detect {q U V N : ℕ} [NeZero q] (hq : 1 < q) (hN 
       (mul_le_mul
         (mul_le_mul_of_nonneg_left
           (Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hN) (neg_le_neg hs))
-          (by positivity))
-        (add_le_add le_rfl (div_le_div₀ ((norm_nonneg s).trans hn) hn hσ hs)) (by positivity)
-        (by positivity))
+          (mul_nonneg (Real.sqrt_nonneg _) (add_nonneg zero_le_one hlog)))
+        (add_le_add le_rfl (div_le_div₀ ((norm_nonneg s).trans hn) hn hσ hs))
+        (add_nonneg zero_le_one (div_nonneg (norm_nonneg _) hs₀.le))
+        (mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) (add_nonneg zero_le_one hlog))
+          (Real.rpow_nonneg (Nat.cast_nonneg _) _)))
   have he :=
     mul_le_mul hp'' (graham_mollifier_left_edge_le χ hU hUV s hσ.le hσ' hs) (norm_nonneg M)
       ((norm_nonneg P).trans hp'')
@@ -7090,7 +7276,7 @@ that length, for every nonnegative error coefficient and positive strip edge. -/
 theorem prefix_budget_iff {A x σ : ℝ} (hA : 0 ≤ A) (hx : 0 < x) (hs : 0 < σ) :
     A * x ^ (-σ) ≤ 1 / 2 ↔ (2 * A) ^ (1 / σ) ≤ x := by
   rw [Real.rpow_neg hx.le, ← div_eq_mul_inv, div_le_iff₀ (Real.rpow_pos_of_pos hx σ)]
-  rw [one_div σ, Real.rpow_inv_le_iff_of_pos (by positivity) hx.le hs]
+  rw [one_div σ, Real.rpow_inv_le_iff_of_pos (mul_nonneg zero_le_two hA) hx.le hs]
   constructor <;> intro h <;> linarith only [h]
 
 /-- A common integer cutoff detects every primitive zero in the rectangle without
@@ -7110,7 +7296,11 @@ theorem primitive_strip_cutoff_detect {q U V : ℕ} [NeZero q] (hq : 1 < q) (hU 
   have hlog := Real.log_nonneg (Nat.one_le_cast (α := ℝ).mpr hq.le)
   have hd := sub_pos.mpr hσ'
   have hA : 0 ≤ A := by
-    dsimp only [A]; positivity
+    exact
+      mul_nonneg
+        (mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) (add_nonneg zero_le_one hlog))
+          (add_nonneg zero_le_one (div_nonneg (add_nonneg zero_le_one hT) hσ.le)))
+        (div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) hd.le)
   have hb :=
     (prefix_budget_iff hA (Nat.cast_pos.mpr hN) hσ).2
       ((Nat.le_ceil _).trans (Nat.cast_le.mpr (le_max_right _ _)))
@@ -7250,30 +7440,11 @@ theorem primitive_mixed_order_disk_le {q U V : ℕ} [NeZero q] (hq : 1 < q) (hU 
     primitive_mixed_block_detect (T := T) hq hU hUV.le hχ hpos hhi hσ h₁ (by linarith only [ht, hr])
       hL
   let D := (Finset.Ioc (min N U) X).filter (fun n ↦ n / 2 ^ l = j)
-  have hp : 0 < (2 : ℕ) ^ l := pow_pos (by decide) _
-  have he :
-    (Finset.Ico (2 ^ l * j) (2 ^ l * j + 2 ^ l)).filter (fun n ↦ min N U < n ∧ n ≤ X) = D := by
-    ext n
-    simp only [D, Finset.mem_filter, Finset.mem_Ioc, Finset.mem_Ico]
-    have hd : n / 2 ^ l = j ↔ 2 ^ l * j ≤ n ∧ n < 2 ^ l * j + 2 ^ l := by
-      rw [le_antisymm_iff, Nat.div_le_iff_le_mul_add_pred hp, Nat.le_div_iff_mul_le hp,
-        Nat.mul_comm j]
-      omega
-    rw [hd, and_comm]
-  rw [he,
+  rw [dyadic_filter_eq (min N U) X l j,
     weighted_line_eq_hybrid χ (prefixWeightCoeff w N V) σ s.im D
       (fun n hn ↦ (Nat.zero_le _).trans_lt (Finset.mem_Ioc.mp (Finset.mem_filter.mp hn).1).1)] at hb
   have hL := Real.log_pos ((one_lt_div (Nat.cast_pos.mpr hU)).mpr (Nat.cast_lt.mpr hUV))
-  have hn : D.Nonempty := by
-    by_contra h
-    rw [Finset.not_nonempty_iff_eq_empty.mp h, hybridDirichletPoly, Finset.sum_empty, norm_zero,
-      mul_zero] at hb
-    linarith only [hL, hb]
-  obtain ⟨n, hn⟩ := hn
-  obtain ⟨hnX, hj⟩ := Finset.mem_filter.mp hn
-  refine ⟨l, hl, j, hj ▸ (Nat.div_le_self n _).trans (Finset.mem_Ioc.mp hnX).2, ?_⟩
-  apply pow_le_pow_left₀ (div_nonneg (half_pos hL).le (by positivity))
-  exact (div_le_iff₀ (by positivity)).mpr (hb.trans_eq (mul_comm _ _))
+  exact ⟨l, hl, j, detected_block_bound (k := k) (half_pos hL) hb⟩
 
 /-- Count primitive zeros with multiplicity by summing the squared mixed coefficients
 and their logarithmic derivative weights on the surviving support. -/
@@ -7349,12 +7520,12 @@ theorem primitive_mixed_count_disk_le {q U V : ℕ} [NeZero q] (hq : 1 < q) (hU 
   intro A N w k X a B C E D
   have hL := Real.log_pos ((one_lt_div (Nat.cast_pos.mpr hU)).mpr (Nat.cast_lt.mpr hUV))
   have hD : 0 < D := by
-    dsimp only [D]; positivity
+    dsimp only [D]; exact div_pos (div_pos hL zero_lt_two) (Nat.cast_add_one_pos k)
   have hB : 0 ≤ B := by
     apply div_nonneg (Real.log_nonneg _) (Real.log_nonneg (by norm_num only))
     linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]
   have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+    dsimp only [C]; exact fixed_sieve_nonneg q X (zero_le_one.trans hT)
   apply (le_div_iff₀ (mul_pos hr (sq_pos_of_pos hD))).2
   rw [mul_left_comm]
   apply (primitive_mixed_order_disk_le hq hU hUV T r σ hT hr hσ hg hhi Z hZ).trans
@@ -7364,8 +7535,9 @@ theorem primitive_mixed_count_disk_le {q U V : ℕ} [NeZero q] (hq : 1 < q) (hU 
       (mul_le_mul_of_nonneg_left
         (add_le_add le_rfl
           (mul_le_mul_of_nonneg_left
-            (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd hC) hB) (by positivity)))
-        (by positivity))
+            (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd hC) hB)
+            (mul_nonneg zero_le_two (sq_nonneg _))))
+        ((Nat.cast_add_one_pos k).le))
   change ((k : ℝ) + 1) * (B * (C * E) + 2 * r ^ 2 * (B * (C * (Real.log X ^ 2 * E)))) ≤ _
   exact le_of_eq (by ring)
 
@@ -7483,7 +7655,7 @@ theorem mixed_coeff_local_tail_le {U V N L X : ℕ} (hU : 0 < U) (hUV : U ≤ V)
   intro w A
   have ha : 0 ≤ A := by
     dsimp only [A]
-    positivity
+    exact mul_nonneg (sq_nonneg _) (pow_nonneg (fixed_harmonic_nonneg V) _)
   simpa only [add_zero] using
     complex_energy_of_prefix (prefixWeightCoeff w N V) hL hLX hσ ha (B := 0)
       (fun n ↦ (mixed_coeff_prefix_le hU hUV N n).trans_eq (add_zero _).symm)
@@ -7524,7 +7696,7 @@ theorem primitive_mixed_explicit_disk_le {q U V : ℕ} [NeZero q] (hq : 1 < q) (
   intro A N k X B C L H
   let W := Real.log ((V : ℝ) / U)
   have hw : 0 < W := Real.log_pos ((one_lt_div (Nat.cast_pos.mpr hU)).mpr (Nat.cast_lt.mpr hUV))
-  have hk : 0 < (k : ℝ) + 1 := by positivity
+  have hk : 0 < (k : ℝ) + 1 := Nat.cast_add_one_pos k
   have hN : 0 < N := Nat.zero_lt_one.trans_le (le_max_left _ _)
   have hLX : L ≤ X := (min_le_left N U).trans (Nat.le_mul_of_pos_right N (hU.trans hUV))
   have hl : 0 < (L : ℝ) := Nat.cast_pos.mpr (lt_min hN hU)
@@ -7533,13 +7705,18 @@ theorem primitive_mixed_explicit_disk_le {q U V : ℕ} [NeZero q] (hq : 1 < q) (
     apply div_nonneg (Real.log_nonneg _) (Real.log_nonneg (by norm_num only))
     linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]
   have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+    dsimp only [C]; exact fixed_sieve_nonneg q X (zero_le_one.trans hT)
   have he := mixed_coeff_tail_le hU hUV.le hN hLX hs
   have hp : 0 < σ := by linarith only [hσ]
   apply (primitive_mixed_count_disk_le hq hU hUV T r σ hT hr hp hg hhi Z hZ).trans
   apply
     le_trans
-      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left he (by positivity)) (by positivity))
+      (div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left he
+          (mul_nonneg (mul_nonneg (mul_nonneg hk.le hB) hC)
+            (add_nonneg zero_le_one
+              (mul_nonneg (mul_nonneg zero_le_two (sq_nonneg _)) (sq_nonneg _)))))
+        (mul_nonneg hr.le (sq_nonneg _)))
   change
     ((k : ℝ) + 1) * B * C * (1 + 2 * r ^ 2 * Real.log X ^ 2) *
           ((W ^ 2 * H ^ 3 * L) * (L : ℝ) ^ (-2 * σ) +
@@ -7550,7 +7727,9 @@ theorem primitive_mixed_explicit_disk_le {q U V : ℕ} [NeZero q] (hq : 1 < q) (
     rw [sub_eq_add_neg, Real.rpow_add hl, Real.rpow_one, neg_mul]
   rw [hex]
   apply le_of_eq
-  field_simp [hw.ne', hk.ne']
+  rw [mul_comm r, ← div_div, div_div _ 2, div_pow, div_div_eq_mul_div]
+  congr 1
+  apply (div_eq_iff (pow_ne_zero 2 hw.ne')).mpr
   ring
 
 /-- An explicit multiplicity bound for primitive zeros in the strip. The squared
@@ -7590,14 +7769,16 @@ theorem mixed_balanced_length {q F σ : ℝ} (hq : 0 < q) (hF : 0 < F) (hs : 0 <
   intro V N
   have hlen : N * V = F ^ (1 / σ) * q := by
     dsimp only [N, V]
-    rw [Real.mul_rpow (mul_nonneg hF.le (Real.sqrt_nonneg _)) (by positivity),
+    rw [Real.mul_rpow (mul_nonneg hF.le (Real.sqrt_nonneg _))
+        (Real.rpow_nonneg (Real.rpow_nonneg hq.le _) _),
       Real.mul_rpow hF.le (Real.sqrt_nonneg _), Real.sqrt_eq_rpow, ← Real.rpow_mul hq.le, ←
       Real.rpow_mul hq.le, ← Real.rpow_mul hq.le]
     rw [mul_assoc, mul_assoc, ← Real.rpow_add hq, ← Real.rpow_add hq]
     congr 1
     apply Eq.trans _ (Real.rpow_one q)
     congr 1
-    field_simp [hs.ne']
+    apply mul_right_cancel₀ hs.ne'
+    simp only [add_mul, mul_assoc, div_mul_cancel₀ _ hs.ne']
     ring
   refine ⟨hlen, ?_⟩
   rw [hlen, mul_assoc]
@@ -7646,17 +7827,19 @@ theorem mixed_rounded_lengths {q F σ : ℝ} (hq : 1 ≤ q) (hF : 1 ≤ F) (hs :
   intro y V U n N
   have hq₀ := zero_lt_one.trans_le hq
   have hF₀ := zero_lt_one.trans_le hF
-  have hv : 4 ≤ V := (Nat.le_floor_iff (by positivity : 0 ≤ y)).2 (by exact_mod_cast hy)
+  have hy₀ : 0 ≤ y := Real.rpow_nonneg hq₀.le _
+  have hf := mul_nonneg hF₀.le (Real.sqrt_nonneg q)
+  have hv : 4 ≤ V := (Nat.le_floor_iff hy₀).2 (by exact_mod_cast hy)
   have hV : (1 : ℝ) ≤ V := Nat.one_le_cast.mpr (le_trans (by decide : 1 ≤ 4) hv)
   have hbase : Real.sqrt q ≤ F * Real.sqrt q * (V : ℝ) ^ (1 - σ) :=
     (le_mul_of_one_le_left (Real.sqrt_nonneg _) hF).trans
-      (le_mul_of_one_le_right (by positivity) (Real.one_le_rpow hV (sub_nonneg.mpr hs')))
+      (le_mul_of_one_le_right (hf) (Real.one_le_rpow hV (sub_nonneg.mpr hs')))
   have hsq : 1 ≤ Real.sqrt q := by simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt hq
   have hbn : F * Real.sqrt q * (V : ℝ) ^ (1 - σ) ≤ n := by
     apply le_trans (Real.rpow_one _).symm.le
     apply Real.rpow_le_rpow_of_exponent_le (hsq.trans hbase)
     exact (le_div_iff₀ hs).2 (by linarith only [hs'])
-  have hvs : (V : ℝ) ≤ y := Nat.floor_le (by positivity)
+  have hvs : (V : ℝ) ≤ y := Nat.floor_le (hy₀)
   have hys : y ≤ Real.sqrt q := by
     rw [Real.sqrt_eq_rpow]
     exact Real.rpow_le_rpow_of_exponent_le hq (by linarith only [hs'])
@@ -7676,15 +7859,25 @@ theorem mixed_rounded_lengths {q F σ : ℝ} (hq : 1 ≤ q) (hF : 1 ≤ F) (hs :
       rw [max_eq_right hceil]
       linarith only [Nat.ceil_lt_add_one (zero_le_one.trans hn₁), hn₁]
     have hn' : n ≤ (F * Real.sqrt q * y ^ (1 - σ)) ^ (1 / σ) := by
-      apply Real.rpow_le_rpow (by positivity) _ (by positivity)
+      apply
+        Real.rpow_le_rpow (mul_nonneg hf (Real.rpow_nonneg (Nat.cast_nonneg _) _)) _
+          (div_nonneg zero_le_one hs.le)
       exact
         mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (Nat.cast_nonneg _) hvs (sub_nonneg.mpr hs'))
-          (by positivity)
+          (hf)
     rw [Nat.cast_mul]
     apply
       (mul_le_mul (hN.trans (mul_le_mul_of_nonneg_left hn' (by norm_num only))) hvs
-          (Nat.cast_nonneg _) (by positivity)).trans_eq
+          (Nat.cast_nonneg _)
+          (mul_nonneg zero_le_two
+            (Real.rpow_nonneg (mul_nonneg hf (Real.rpow_nonneg hy₀ _)) _))).trans_eq
     rw [mul_assoc, (mixed_balanced_length hq₀ hF₀ hs).1, mul_assoc]
+
+/-- The hybrid length factor is a sum of two nonnegative multiples
+when both the power term and the height are nonnegative. This permits
+enlarging the modulus and the sampling bound separately. -/
+private theorem mixed_length_nonneg {x T : ℝ} (hx : 0 ≤ x) (hT : 0 ≤ T) : 0 ≤ 12 * x + 12 * T := by
+  exact add_nonneg (mul_nonneg (by norm_num only) hx) (mul_nonneg (by norm_num only) hT)
 
 /-- With the actual height-dependent Abel cutoff, the hybrid length factor times
 the surviving tail power has the balanced exponent, up to explicit height and log factors. -/
@@ -7717,12 +7910,16 @@ theorem mixed_rounded_hybrid_power {q T σ : ℝ} (hq : 1 ≤ q) (hT : 1 ≤ T) 
   have hp :=
     Real.rpow_le_rpow_of_nonpos
       (show 0 < y / 2 by
-        dsimp only [y]; positivity)
+        exact div_pos (Real.rpow_pos_of_pos (zero_lt_one.trans_le hq) _) zero_lt_two)
       h.2.2.1 (show 1 - 2 * σ ≤ 0 by linarith only [hs])
-  apply (mul_le_mul hc hp (Real.rpow_nonneg (Nat.cast_nonneg _) _) (by positivity)).trans_eq
+  apply
+    (mul_le_mul hc hp (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+        (mul_nonneg
+          (mixed_length_nonneg (Real.rpow_nonneg (zero_le_one.trans hf) _) (zero_le_one.trans hT))
+          (zero_le_one.trans hq))).trans_eq
   rw [Real.div_rpow
       (by
-        dsimp only [y]; positivity)
+        dsimp only [y]; exact Real.rpow_nonneg (zero_le_one.trans hq) _)
       (by norm_num only : (0 : ℝ) ≤ 2)]
   rw [div_eq_mul_inv (y ^ (1 - 2 * σ)), ← Real.rpow_neg (by norm_num only : (0 : ℝ) ≤ 2), neg_sub]
   dsimp only [y]
@@ -7730,6 +7927,23 @@ theorem mixed_rounded_hybrid_power {q T σ : ℝ} (hq : 1 ≤ q) (hT : 1 ≤ T) 
   have e : 1 - 2 * (σ - 1 / 2) ^ 2 = (σ - 1 / 2) * (1 - 2 * σ) + 1 := by ring
   rw [e, Real.rpow_add_one (zero_lt_one.trans_le hq).ne']
   ring
+
+/-- The logarithmic weight in the sampling bound is at least zero for
+all real radii and logarithms, since both variables occur squared. -/
+private theorem mixed_log_weight_nonneg (r x : ℝ) : 0 ≤ 1 + 2 * r ^ 2 * x ^ 2 := by
+  exact add_nonneg zero_le_one (mul_nonneg (mul_nonneg zero_le_two (sq_nonneg _)) (sq_nonneg _))
+
+/-- The product of the row count, local weight and logarithmic factors is
+nonnegative when the row and harmonic majorants, local weight and tail bound
+are nonnegative. The final division preserves the sign for nonnegative radius. -/
+private theorem mixed_sampling_nonneg {k B H b r : ℝ} (hk : 0 ≤ k) (hB : 0 ≤ B) (hH : 0 ≤ H)
+    (hb : 0 ≤ b) (hr : 0 ≤ r) (x : ℝ) :
+    0 ≤ 32 * Real.pi * k ^ 3 * B * (1 + 2 * r ^ 2 * x ^ 2) * H ^ 3 * b / r := by
+  have h : 0 ≤ 32 * Real.pi * k ^ 3 * B :=
+    mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le) (pow_nonneg hk 3)) hB
+  exact
+    div_nonneg
+      (mul_nonneg (mul_nonneg (mul_nonneg h (mixed_log_weight_nonneg r x)) (pow_nonneg hH 3)) hb) hr
 
 /-- Count primitive zeros using a sampling window contained in the Jensen disk.
 The real-part lower bound is used in the Dirichlet polynomial estimates. -/
@@ -7756,7 +7970,8 @@ theorem primitive_balanced_count_disk_le {q : ℕ} [NeZero q] (hq : 1 < q) (T r 
       K *
         ((12 * F ^ (1 / σ) + 12 * T) * 2 ^ (2 * σ - 1) * (q : ℝ) ^ (1 - 2 * (σ - 1 / 2) ^ 2)) := by
   intro V F A N X k B H K
-  have hv : 4 ≤ V := (Nat.le_floor_iff (by positivity)).2 (by exact_mod_cast hy)
+  have hv : 4 ≤ V :=
+    (Nat.le_floor_iff (Real.rpow_nonneg (Nat.cast_nonneg _) _)).2 (by exact_mod_cast hy)
   have hU : 0 < V - 1 := Nat.sub_pos_of_lt (lt_of_lt_of_le (by decide : 1 < 4) hv)
   have huv : V - 1 < V := Nat.sub_lt (by linarith only [hv]) Nat.zero_lt_one
   have hB : 0 ≤ B := by
@@ -7764,7 +7979,9 @@ theorem primitive_balanced_count_disk_le {q : ℕ} [NeZero q] (hq : 1 < q) (T r 
     linarith only [le_max_left 1 (2 * (q : ℝ) * (2 + T + 3 / 2))]
   have hs : 0 < 2 * σ - 1 := by linarith only [hσ]
   have hK : 0 ≤ K := by
-    dsimp only [K, H]; positivity
+    exact
+      mixed_sampling_nonneg (Nat.cast_add_one_pos k).le hB (fixed_harmonic_nonneg V)
+        (add_nonneg zero_le_one (div_nonneg zero_le_one hs.le)) hr.le _
   apply (primitive_mixed_explicit_disk_le hq hU huv T r σ hT hr hσ hg hhi Z hZ).trans
   apply
     le_trans _
@@ -7811,6 +8028,17 @@ theorem primitive_balanced_count_le {q : ℕ} [NeZero q] (hq : 1 < q) (T r σ : 
   have h₂ := pow_le_pow_left₀ hr.le hr' 2
   linarith only [h₁, h₂]
 
+/-- The multiplier is nonnegative inside the open strip for nonnegative
+height and modulus logarithm. Both strip denominators are positive, so
+its real power can be compared with the initial and narrow bounds. -/
+private theorem mixed_factor_nonneg {x T σ : ℝ} (hx : 0 ≤ x) (hT : 0 ≤ T) (hs : 0 < σ)
+    (hd : 0 < 1 - σ) : 0 ≤ 2 * (1 + x) * (1 + (1 + T) / σ) / (1 - σ) := by
+  exact
+    div_nonneg
+      (mul_nonneg (mul_nonneg zero_le_two (add_nonneg zero_le_one hx))
+        (add_nonneg zero_le_one (div_nonneg (add_nonneg zero_le_one hT) hs.le)))
+      hd.le
+
 /-- On the initial substrip the powered Abel cutoff multiplier costs at most
 a quadratic polynomial in height times the squared logarithmic modulus factor. -/
 private theorem mixed_multiplier_to_three_quarters {q T σ : ℝ} (hq : 1 ≤ q) (hT : 1 ≤ T)
@@ -7833,7 +8061,8 @@ private theorem mixed_multiplier_to_three_quarters {q T σ : ℝ} (hq : 1 ≤ q)
   have hF : F ≤ 30 * T * (1 + Real.log q) := by
     apply
       le_trans _
-        ((mul_le_mul_of_nonneg_left hb (by positivity : 0 ≤ 2 * (1 + Real.log q))).trans_eq
+        ((mul_le_mul_of_nonneg_left hb
+              (mul_nonneg zero_le_two (add_nonneg zero_le_one hl))).trans_eq
           (by ring))
     exact
       le_of_eq
@@ -7843,8 +8072,8 @@ private theorem mixed_multiplier_to_three_quarters {q T σ : ℝ} (hq : 1 ≤ q)
   apply
     (Real.rpow_le_rpow
         (by
-          dsimp only [F]; positivity)
-        hF (by positivity)).trans
+          dsimp only [F]; exact mixed_factor_nonneg hl ht hs₀ hd)
+        hF (div_nonneg zero_le_one hs₀.le)).trans
   rw [← Real.rpow_natCast _ 2]
   apply Real.rpow_le_rpow_of_exponent_le hbase
   exact
@@ -7878,7 +8107,8 @@ theorem mixed_initial_multiplier_le {q T σ : ℝ} (hq : 1 ≤ q) (hT : 1 ≤ T)
   have hF : F ≤ 150 * S :=
     (show F = (2 * (1 + Real.log q)) * ((1 + (1 + T) / σ) / (1 - σ)) by
           dsimp only [F]; ring).le.trans
-      ((mul_le_mul_of_nonneg_left hb (by positivity)).trans_eq
+      ((mul_le_mul_of_nonneg_left hb
+            (mul_nonneg zero_le_two (add_nonneg zero_le_one hlog))).trans_eq
         (by
           dsimp only [S]; ring))
   have hcap : (150 * S) ^ (4 / 3 : ℝ) ≤ (30 * S) ^ 2 := by
@@ -7899,7 +8129,7 @@ theorem mixed_initial_multiplier_le {q T σ : ℝ} (hq : 1 ≤ q) (hT : 1 ≤ T)
   have hbase : 1 ≤ 150 * S := by linarith only [hS]
   have hpower : 1 / σ ≤ (4 / 3 : ℝ) := (div_le_iff₀ hσ).mpr (by linarith only [h])
   have hF₀ : 0 ≤ F := by
-    dsimp only [F]; positivity
+    dsimp only [F]; exact mixed_factor_nonneg hlog hT₀ hσ hd
   calc
     _ ≤ (150 * S) ^ (1 / σ) := Real.rpow_le_rpow hF₀ hF (div_nonneg zero_le_one hσ.le)
     _ ≤ (150 * S) ^ (4 / 3 : ℝ) := Real.rpow_le_rpow_of_exponent_le hbase hpower
@@ -7912,7 +8142,7 @@ theorem mixed_local_count_factor_le {q T : ℝ} (hq : 1 ≤ q) (hT : 1 ≤ T) :
     Real.log (2 * max 1 (2 * q * (2 + T + 3 / 2))) / Real.log (30 / 29) ≤
       Real.log (18 * q * T) / Real.log (30 / 29) := by
   apply div_le_div_of_nonneg_right _ (Real.log_nonneg (by norm_num only))
-  apply Real.log_le_log (by positivity)
+  apply Real.log_le_log (mul_pos zero_lt_two (zero_lt_one.trans_le (le_max_left _ _)))
   rw [mul_max_of_nonneg _ _ (by norm_num only : (0 : ℝ) ≤ 2)]
   apply max_le
   · nlinarith only [hq, hT, mul_nonneg (sub_nonneg.mpr hq) (sub_nonneg.mpr hT)]
@@ -7976,7 +8206,7 @@ theorem mixed_sampling_logs_le {X V : ℕ} (hV : 0 < V) (hVX : V ≤ X) {Y : ℝ
     simp only [Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, Real.logb] at hc ⊢
     have hh :=
       div_le_div_of_nonneg_right
-        (Real.log_le_log (by positivity : 0 < (X : ℝ) + 1) (add_le_add hY (le_rfl : (1 : ℝ) ≤ 1)))
+        (Real.log_le_log (Nat.cast_add_one_pos X) (add_le_add hY (le_rfl : (1 : ℝ) ≤ 1)))
         (Real.log_nonneg (by norm_num only : (1 : ℝ) ≤ 2))
     linarith only [hc, hh]
   · have hh : (∑ j ∈ Finset.Icc 1 V, 1 / (j : ℝ)) ≤ 1 + Real.log V := by
@@ -8009,12 +8239,12 @@ theorem mixed_sampling_factor_of_bound {X V : ℕ} (hV : 0 < V) (hVX : V ≤ X) 
     div_nonneg (Real.log_nonneg (by linarith only [le_max_left 1 (2 * q * (2 + T + 3 / 2))]))
       (Real.log_nonneg (by norm_num only))
   have hH : 0 ≤ H := by
-    dsimp only [H]; positivity
+    dsimp only [H]; exact fixed_harmonic_nonneg V
   have hd : 0 < 2 * σ - 1 := by linarith only [hσ]
   have hb := mixed_local_count_factor_le hq hT
   have hb₀ := hB.trans hb
   have hy₀ := hx₀.trans hx
-  have hk₀ := (show 0 ≤ (Nat.clog 2 (X + 1) : ℝ) + 1 by positivity).trans hk
+  have hk₀ := (Nat.cast_add_one_pos (α := ℝ) (Nat.clog 2 (X + 1))).le.trans hk
   gcongr
 
 /-- All sampling factors for the initial strip are bounded in terms of a real upper
@@ -8064,7 +8294,8 @@ private theorem primitive_disk_count_of_multiplier {q : ℕ} [NeZero q] (hq : 1 
   let N := max 1 ⌈(2 * A) ^ (1 / σ)⌉₊
   have hs : 1 / 2 ≤ σ := hσ.le
   have hq' := Nat.one_le_cast (α := ℝ).mpr hq.le
-  have hv : 4 ≤ V := (Nat.le_floor_iff (by positivity)).2 (by exact_mod_cast hy)
+  have hv : 4 ≤ V :=
+    (Nat.le_floor_iff (Real.rpow_nonneg (Nat.cast_nonneg _) _)).2 (by exact_mod_cast hy)
   have hV : 0 < V := Nat.lt_of_lt_of_le (by decide : 0 < 4) hv
   have hX : ((N * V : ℕ) : ℝ) ≤ Y := mixed_length_of_multiplier hq' hT hs hhi hy hg
   have hk :=
@@ -8088,16 +8319,24 @@ private theorem primitive_disk_count_of_multiplier {q : ℕ} [NeZero q] (hq : 1 
       (show 1 ≤ 18 * (q : ℝ) * T by
         nlinarith only [hq', hT, mul_nonneg (sub_nonneg.mpr hq') (sub_nonneg.mpr hT)])
   have hd : 0 < 2 * σ - 1 := by linarith only [hσ]
-  have hB₀' : 0 ≤ B₀ := (by positivity : 0 ≤ 1 + 1 / (2 * σ - 1)).trans hB₀
-  have hG : 0 ≤ G := by
-    have hden := sub_pos.mpr hhi
-    have hσ₀ : 0 < σ := by linarith only [hσ]
-    have hqlog := Real.log_nonneg hq'
-    exact (Real.rpow_nonneg (by positivity) _).trans hg
+  have hB₀' := (add_nonneg zero_le_one (div_nonneg zero_le_one hd.le)).trans hB₀
+  have hσ₀ : 0 < σ := by linarith only [hσ]
+  have hf := mixed_factor_nonneg (Real.log_nonneg hq') (zero_le_one.trans hT) hσ₀ (sub_pos.mpr hhi)
+  have hG : 0 ≤ G := (Real.rpow_nonneg hf _).trans hg
   have hK : 0 ≤ K := by
-    dsimp only [K]; positivity
+    exact
+      mixed_sampling_nonneg
+        (add_nonneg zero_le_two (div_nonneg hl (Real.log_nonneg (by norm_num only))))
+        (div_nonneg hb (Real.log_nonneg (by norm_num only))) (add_nonneg zero_le_one hlog) hB₀'
+        hr.le _
   apply (primitive_balanced_count_disk_le hq T r σ hT hr hσ hg₀ hhi hy Z hZ).trans
-  apply mul_le_mul hk _ (by positivity) hK
+  apply
+    mul_le_mul hk _
+      (mul_nonneg
+        (mul_nonneg (mixed_length_nonneg (Real.rpow_nonneg hf _) (zero_le_one.trans hT))
+          (Real.rpow_nonneg zero_le_two _))
+        (Real.rpow_nonneg (Nat.cast_nonneg _) _))
+      hK
   gcongr
 
 /-- Use an explicit upper bound for the factor from the coefficient tail. -/
@@ -8159,7 +8398,7 @@ theorem mixed_sampling_length_eventually (T : ℝ) :
     ∀ᶠ q : ℝ in Filter.atTop, 2 * (30 * T * (1 + Real.log q)) ^ 2 * q ≤ q ^ 2 := by
   let C := 7200 * T ^ 2 + 1
   have hc : 0 < C := by
-    dsimp only [C]; positivity
+    exact add_pos_of_nonneg_of_pos (mul_nonneg (by norm_num only) (sq_nonneg _)) zero_lt_one
   have h :=
     (isLittleO_log_rpow_rpow_atTop (2 : ℝ) (zero_lt_one : (0 : ℝ) < 1)).bound (inv_pos.mpr hc)
   filter_upwards [h, Real.tendsto_log_atTop.eventually_ge_atTop 1,
@@ -8172,11 +8411,12 @@ theorem mixed_sampling_length_eventually (T : ℝ) :
       _ ≤ C * (C⁻¹ * q) := mul_le_mul_of_nonneg_left hb hc.le
       _ = q := by rw [← mul_assoc, mul_inv_cancel₀ hc.ne', one_mul]
   have hs : (1 + Real.log q) ^ 2 ≤ (2 * Real.log q) ^ 2 :=
-    pow_le_pow_left₀ (by positivity) (by linarith only [hl]) 2
+    pow_le_pow_left₀ (add_nonneg zero_le_one (zero_le_one.trans hl)) (by linarith only [hl]) 2
   have he : 2 * (30 * T * (1 + Real.log q)) ^ 2 ≤ q := by
     calc
       _ = 1800 * T ^ 2 * (1 + Real.log q) ^ 2 := by ring
-      _ ≤ 1800 * T ^ 2 * (2 * Real.log q) ^ 2 := mul_le_mul_of_nonneg_left hs (by positivity)
+      _ ≤ 1800 * T ^ 2 * (2 * Real.log q) ^ 2 :=
+        mul_le_mul_of_nonneg_left hs (mul_nonneg (by norm_num only) (sq_nonneg _))
       _ ≤ C * Real.log q ^ 2 := by
         dsimp only [C]; nlinarith only [sq_nonneg (Real.log q)]
       _ ≤ q := hb'
@@ -8204,7 +8444,7 @@ theorem mixed_sampling_logs_eventually (T : ℝ) (hT : 1 ≤ T) :
       _ ≤ q ^ 2 + 1 := add_le_add hY le_rfl
       _ ≤ q ^ 3 := by
         nlinarith only [hq, mul_nonneg (sq_nonneg q) (sub_nonneg.mpr hq), sq_nonneg (q - 1)]
-  have hc := Real.log_le_log (by positivity : 0 < Y + 1) hb
+  have hc := Real.log_le_log (add_pos (zero_lt_one.trans_le hy) zero_lt_one) hb
   rw [Real.log_pow] at hc
   exact
     ⟨Real.log_nonneg hy,
@@ -8242,17 +8482,21 @@ theorem mixed_initial_prefactor_le (T r : ℝ) (hT : 1 ≤ T) (hr : 0 < r) :
     rw [add_mul, div_mul_eq_mul_div]
     exact add_le_add (by linarith only [hx]) (div_le_div_of_nonneg_right hy.2.2 hl.le)
   have hb' : Real.log (18 * q * T) / Real.log (30 / 29) ≤ (2 / Real.log (30 / 29)) * x := by
-    rw [div_mul_eq_mul_div, mul_right_comm, Real.log_mul (by positivity) (by positivity)]
+    rw [div_mul_eq_mul_div, mul_right_comm,
+      Real.log_mul (mul_pos (by norm_num only) ht).ne' (zero_lt_one.trans_le hq).ne']
     apply div_le_div_of_nonneg_right _ hd.le
     have := (le_max_right _ _).trans ((le_max_right _ _).trans hb)
     linarith only [this]
   have hs : 1 + 2 * r ^ 2 * Real.log Y ^ 2 ≤ (1 + 18 * r ^ 2) * x ^ 2 := by
     have hh := pow_le_pow_left₀ hy.1 hy.2.1 2
     have hx' := pow_le_pow_left₀ zero_le_one hx 2
-    nlinarith only [hx', mul_le_mul_of_nonneg_left hh (by positivity : 0 ≤ 2 * r ^ 2)]
+    nlinarith only [hx', mul_le_mul_of_nonneg_left hh (mul_nonneg zero_le_two (sq_nonneg r))]
   have hg : G ≤ (60 * T) ^ 2 * x ^ 2 := by
     rw [← mul_pow]
-    apply pow_le_pow_left₀ (by positivity)
+    apply
+      pow_le_pow_left₀
+        (mul_nonneg (mul_nonneg (by norm_num only) ht.le)
+          (add_nonneg zero_le_one (Real.log_nonneg hq)))
     nlinarith only [mul_le_mul_of_nonneg_left hx ht.le]
   have htx : T ≤ T * x ^ 2 := by
     simpa only [one_pow, mul_one] using
@@ -8277,7 +8521,7 @@ theorem mixed_initial_prefactor_le (T r : ℝ) (hT : 1 ≤ T) (hr : 0 < r) :
           _ ≤ _ := by gcongr
       have hz := div_nonneg (Real.log_nonneg hqT) hd.le
       have hypos : 0 ≤ Y := by
-        dsimp only [Y, G]; positivity
+        exact mul_nonneg (mul_nonneg zero_le_two (sq_nonneg _)) (zero_le_one.trans hq)
       have hlog := Real.log_nonneg (show 1 ≤ Y + 1 by linarith only [hypos])
       gcongr
     _ = C * x ^ 11 := by
@@ -8501,16 +8745,18 @@ theorem mixed_log_height_sampling {q : ℝ} (hq : 1 ≤ q) (hx : 30 ≤ Real.log
   have hq₀ := zero_lt_one.trans_le hq
   have he : Real.log Y = Real.log 2 + 2 * (Real.log 30 + Real.log x + Real.log (1 + x)) + x := by
     dsimp only [Y]
-    rw [Real.log_mul (by positivity) hq₀.ne', Real.log_mul (by positivity) (by positivity),
-      Real.log_pow, Real.log_mul (by positivity) (by positivity),
-      Real.log_mul (by norm_num only) hx₀.ne']
+    have ht := mul_pos (by norm_num only : (0 : ℝ) < 30) hx₀
+    have hs := add_pos zero_lt_one hx₀
+    have hw := pow_pos (mul_pos ht hs) 2
+    rw [Real.log_mul (mul_pos zero_lt_two hw).ne' hq₀.ne', Real.log_mul two_ne_zero hw.ne',
+      Real.log_pow, Real.log_mul ht.ne' hs.ne', Real.log_mul (by norm_num only) hx₀.ne']
     rfl
-  have ha := Real.log_le_log (by positivity : 0 < Y + 1) (show Y + 1 ≤ 2 * Y by linarith only [hy])
+  have ha := Real.log_le_log (add_pos hp zero_lt_one) (show Y + 1 ≤ 2 * Y by linarith only [hy])
   rw [Real.log_mul (by norm_num only) hp.ne'] at ha
   have h₂ := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
   have h₃ := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 30)
   have hl := Real.log_le_sub_one_of_pos hx₀
-  have hl' := Real.log_le_sub_one_of_pos (by positivity : 0 < 1 + x)
+  have hl' := Real.log_le_sub_one_of_pos (add_pos zero_lt_one hx₀)
   exact
     ⟨Real.log_nonneg hy, by linarith only [he, h₂, h₃, hl, hl', hx], by
       linarith only [ha, he, h₂, h₃, hl, hl', hx]⟩
@@ -8551,7 +8797,8 @@ theorem mixed_log_height_prefactor_of_bound (r : ℝ) (hr : 0 < r) (B₀ : ℝ) 
     rw [add_mul, div_mul_eq_mul_div]
     exact add_le_add (by linarith only [hx]) (div_le_div_of_nonneg_right hy.2.2 hl.le)
   have hb' : Real.log (18 * q * T) / Real.log (30 / 29) ≤ (3 / Real.log (30 / 29)) * x := by
-    rw [div_mul_eq_mul_div, mul_right_comm, Real.log_mul (by positivity) (by positivity)]
+    rw [div_mul_eq_mul_div, mul_right_comm,
+      Real.log_mul (mul_pos (by norm_num only) ht).ne' (zero_lt_one.trans_le hq).ne']
     apply div_le_div_of_nonneg_right _ hd.le
     rw [Real.log_mul (by norm_num only) ht.ne']
     have hl₁ := Real.log_le_sub_one_of_pos ht
@@ -8561,10 +8808,11 @@ theorem mixed_log_height_prefactor_of_bound (r : ℝ) (hr : 0 < r) (B₀ : ℝ) 
   have hs : 1 + 2 * r ^ 2 * Real.log Y ^ 2 ≤ (1 + 200 * r ^ 2) * x ^ 2 := by
     have hh := pow_le_pow_left₀ hy.1 hy.2.1 2
     have hx' := pow_le_pow_left₀ zero_le_one hx 2
-    nlinarith only [hx', mul_le_mul_of_nonneg_left hh (by positivity : 0 ≤ 2 * r ^ 2)]
+    nlinarith only [hx', mul_le_mul_of_nonneg_left hh (mul_nonneg zero_le_two (sq_nonneg r))]
   have hg : G ≤ 60 ^ 2 * x ^ 4 := by
     have hh :=
-      pow_le_pow_left₀ (by positivity : 0 ≤ 1 + x) (show 1 + x ≤ 2 * x by linarith only [hx]) 2
+      pow_le_pow_left₀ (add_nonneg zero_le_one (zero_le_one.trans hx))
+        (show 1 + x ≤ 2 * x by linarith only [hx]) 2
     dsimp only [G]
     nlinarith only [mul_le_mul_of_nonneg_left hh (sq_nonneg (30 * x))]
   have htx : T ≤ x ^ 4 := by simpa only [pow_one] using (pow_le_pow_right₀ hx (by decide : 1 ≤ 4))
@@ -8588,7 +8836,7 @@ theorem mixed_log_height_prefactor_of_bound (r : ℝ) (hr : 0 < r) (B₀ : ℝ) 
           _ ≤ _ := by gcongr
       have hz := div_nonneg (Real.log_nonneg hqT) hd.le
       have hypos : 0 ≤ Y := by
-        dsimp only [Y, G]; positivity
+        exact mul_nonneg (mul_nonneg zero_le_two (sq_nonneg _)) (zero_le_one.trans hq)
       have hlog := Real.log_nonneg (show 1 ≤ Y + 1 by linarith only [hypos])
       gcongr
     _ = C * x ^ 13 := by
@@ -8776,12 +9024,14 @@ private theorem mixed_power_prefactor (r B₀ ε : ℝ) (hr : 0 < r) (hB₀ : 0 
         · dsimp only [Q]
           rw [pow_succ]
           exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (zero_le_one.trans hT) hTq 2) hq₀.le
-        · positivity
-        · positivity
+        · exact mul_nonneg (sq_nonneg _) hq₀.le
+        · exact mul_nonneg zero_le_two (sq_nonneg _)
       _ ≤ W := by
         dsimp only [W]
         have hu : 30 * (1 + U) ≤ 30 * U * (1 + U) := by
-          exact mul_le_mul_of_nonneg_right (by linarith only [hU₁]) (by positivity)
+          exact
+            mul_le_mul_of_nonneg_right (by linarith only [hU₁])
+              (add_nonneg zero_le_one (zero_le_one.trans hU₁))
         gcongr
   have hY : 1 ≤ Y := by
     dsimp only [Y, G]
@@ -8801,7 +9051,7 @@ private theorem mixed_power_prefactor (r B₀ ε : ℝ) (hr : 0 < r) (hB₀ : 0 
           (mul_le_mul_of_nonneg_left hq₂ (by norm_num only)).trans
             (le_mul_of_one_le_right
               (by
-                dsimp only [Q]; positivity)
+                dsimp only [Q]; exact mul_nonneg (by norm_num only) (pow_nonneg hq₀.le _))
               hU₁)
   have hG : G ≤ T ^ 2 * (30 * U * (1 + U)) ^ 2 := by
     calc
@@ -8813,7 +9063,7 @@ private theorem mixed_power_prefactor (r B₀ ε : ℝ) (hr : 0 < r) (hB₀ : 0 
           exact
             (mul_le_mul_of_nonneg_left (add_le_add le_rfl hqU)
                   (by norm_num only : (0 : ℝ) ≤ 30)).trans
-              (mul_le_mul_of_nonneg_right h30 (by positivity))
+              (mul_le_mul_of_nonneg_right h30 (add_nonneg zero_le_one (zero_le_one.trans hU₁)))
         gcongr
   have hTU : T ≤ T ^ 2 * U := by
     rw [pow_two, mul_assoc]
@@ -8836,7 +9086,9 @@ private theorem mixed_power_prefactor (r B₀ ε : ℝ) (hr : 0 < r) (hB₀ : 0 
   have hKB : K ≤ B := by
     dsimp only [K, B]; gcongr
   have hBn : 0 ≤ B := by
-    dsimp only [B]; positivity
+    exact
+      mixed_sampling_nonneg (add_nonneg zero_le_two (div_nonneg hwadd hlog₂.le))
+        (div_nonneg hw18 hlog₃.le) (add_nonneg zero_le_one hwlog) hB₀ hr.le _
   have hmult : (12 * G + 12 * T) * 2 ≤ T ^ 2 * ((12 * (30 * U * (1 + U)) ^ 2 + 12 * U) * 2) := by
     calc
       _ ≤ (12 * (T ^ 2 * (30 * U * (1 + U)) ^ 2) + 12 * (T ^ 2 * U)) * 2 := by gcongr
@@ -8851,7 +9103,8 @@ private theorem mixed_power_prefactor (r B₀ ε : ℝ) (hr : 0 < r) (hB₀ : 0 
     exact (le_inv_mul_iff₀ (by norm_num only : (0 : ℝ) < 3 ^ 14)).mp h
   calc
     _ ≤ B * (T ^ 2 * ((12 * (30 * U * (1 + U)) ^ 2 + 12 * U) * 2)) :=
-      mul_le_mul hKB hmult (by positivity) hBn
+      mul_le_mul hKB hmult
+        (mul_nonneg (mixed_length_nonneg (sq_nonneg _) (zero_le_one.trans hT)) zero_le_two) hBn
     _ = T ^ 2 * (B * ((12 * (30 * U * (1 + U)) ^ 2 + 12 * U) * 2)) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left (hbound'.trans hpow') (sq_nonneg T)
 
@@ -8970,7 +9223,8 @@ private theorem mixed_narrow_multiplier {q T σ : ℝ} (hq : 1 ≤ q) (hT : 1 �
   have hF : F ≤ D * T :=
     (show F = (2 * (1 + Real.log q)) * ((1 + (1 + T) / σ) / (1 - σ)) by
           dsimp only [F]; ring).le.trans
-      ((mul_le_mul_of_nonneg_left hb (by positivity)).trans_eq
+      ((mul_le_mul_of_nonneg_left hb
+            (mul_nonneg zero_le_two (add_nonneg zero_le_one hqlog))).trans_eq
         (by
           dsimp only [D]; ring))
   have hpT : 1 / σ ≤ (30 / 17 : ℝ) := (div_le_iff₀ hp).mpr (by linarith only [hs])
@@ -8981,7 +9235,7 @@ private theorem mixed_narrow_multiplier {q T σ : ℝ} (hq : 1 ≤ q) (hT : 1 �
     _ ≤ (D * T) ^ (1 / σ) :=
       Real.rpow_le_rpow
         (by
-          dsimp only [F]; positivity)
+          dsimp only [F]; exact mixed_factor_nonneg hqlog hT₀ hp hd)
         hF (div_nonneg zero_le_one hp.le)
     _ = D ^ (1 / σ) * T ^ (1 / σ) := Real.mul_rpow hD₀ hT₀
     _ ≤ _ := by
@@ -9046,12 +9300,13 @@ private theorem mixed_narrow_prefactor (r B₀ ε : ℝ) (hr : 0 < r) (hB₀ : 0
       ((Real.rpow_one T).symm.le.trans (Real.rpow_le_rpow_of_exponent_le hT hα)).trans
         (le_mul_of_one_le_left (Real.rpow_nonneg hT₀.le _) hB)
   have hlog : Real.log (18 * q * T) ≤ 2 * Real.log (18 * q * U) := by
-    have hpos : 0 < 18 * q * T := by positivity
+    have hq18 := mul_pos (by norm_num only : (0 : ℝ) < 18) hq₀
+    have hpos := mul_pos hq18 hT₀
     have hcomp : 18 * q * T ≤ (18 * q * U) ^ 2 := by
       calc
-        _ ≤ 18 * q * q := mul_le_mul_of_nonneg_left hTq (by positivity)
+        _ ≤ 18 * q * q := mul_le_mul_of_nonneg_left hTq (hq18.le)
         _ ≤ (18 * q) ^ 2 := by nlinarith only [sq_nonneg q]
-        _ ≤ _ := pow_le_pow_left₀ (by positivity) (le_mul_of_one_le_right (by positivity) hU) 2
+        _ ≤ _ := pow_le_pow_left₀ hq18.le (le_mul_of_one_le_right hq18.le hU) 2
     have he := Real.log_le_log hpos hcomp
     simpa only [Real.log_pow, Nat.cast_ofNat] using he
   let A :=
@@ -9069,7 +9324,17 @@ private theorem mixed_narrow_prefactor (r B₀ ε : ℝ) (hr : 0 < r) (hB₀ : 0
     dsimp only [A]
     have hl₂ : 0 < Real.log 2 := Real.log_pos (by norm_num only)
     have hl₃ : 0 < Real.log (30 / 29) := Real.log_pos (by norm_num only)
-    positivity
+    exact
+      div_nonneg
+        (mul_nonneg
+          (mul_nonneg
+            (mul_nonneg
+              (mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le)
+                (pow_nonneg (add_nonneg zero_le_two (div_nonneg hlogY' hl₂.le)) _))
+              (mixed_log_weight_nonneg _ _))
+            (pow_nonneg (add_nonneg zero_le_one hlogY) _))
+          hB₀)
+        (mul_nonneg hl₃.le hr.le)
   have hK : K = A * Real.log (18 * q * T) := by
     dsimp only [K, A]
     simp only [div_eq_mul_inv, mul_inv_rev]
@@ -9091,8 +9356,8 @@ private theorem mixed_narrow_prefactor (r B₀ ε : ℝ) (hr : 0 < r) (hB₀ : 0
       · rw [hK, mul_left_comm 2 A]
         exact mul_le_mul_of_nonneg_left hlog hA
       · exact hterm
-      · positivity
-      · positivity
+      · exact mul_nonneg (mixed_length_nonneg (hT₀.le.trans hTG) hT₀.le) zero_le_two
+      · exact mul_nonneg zero_le_two (mul_nonneg hA hlogU)
     _ = 4 * (A * Real.log (18 * q * U) * ((12 * G + 12 * U) * 2)) := by ring
     _ ≤ 4 * (U ^ 2 * q ^ (ε / 2)) := mul_le_mul_of_nonneg_left haux (by norm_num only)
     _ = T ^ α * ((4 * (20 / 3 : ℝ) ^ 2) * q ^ (ε / 2)) := by

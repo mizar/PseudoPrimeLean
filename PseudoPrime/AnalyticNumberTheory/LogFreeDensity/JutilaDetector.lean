@@ -454,13 +454,19 @@ private theorem norm_inverseMellin_one_le_weighted (K : ℂ → ℂ) (c : ℝ) {
   have hf : MeasureTheory.Integrable f := hw.mono' hK (Filter.Eventually.of_forall hbound)
   have h := MeasureTheory.integral_mono hf.norm hw hbound
   rw [MeasureTheory.integral_const_mul] at h
+  have hπ : 0 ≤ 1 / (2 * Real.pi) := one_div_nonneg.mpr (mul_nonneg zero_le_two Real.pi_pos.le)
   unfold Analysis.inverseMellin
   simp only [Complex.ofReal_one, Complex.one_cpow, mul_one, norm_mul, Complex.norm_real,
-    Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ 1 / (2 * Real.pi))]
+    Real.norm_eq_abs, abs_of_nonneg hπ]
   apply
     (mul_le_mul_of_nonneg_left ((MeasureTheory.norm_integral_le_integral_norm f).trans h)
-        (by positivity)).trans_eq
+        hπ).trans_eq
   ring
+
+/-- The product of the two shifted absolute heights is nonnegative for
+all real shifts. This is the common multiplier in the imaginary line estimates. -/
+private theorem jutila_heights_nonneg (y t : ℝ) : 0 ≤ (1 + |y|) * (1 + |t|) := by
+  exact mul_nonneg (add_nonneg zero_le_one (abs_nonneg _)) (add_nonneg zero_le_one (abs_nonneg _))
 
 /-- Apply the second Abel bound on the imaginary axis, separating the zero ordinate `y`
 from the variable of integration `t` by a quadratic majorant. -/
@@ -481,12 +487,23 @@ private theorem norm_lFunction_imaginary_le {q : ℕ} [NeZero q] (hq : 1 < q)
     hs.trans (by nlinarith only [mul_nonneg (abs_nonneg y) (abs_nonneg t)])
   have hsq : (1 + |t|) ^ 2 ≤ 2 * (1 + t ^ 2) := by nlinarith only [sq_nonneg (|t| - 1), sq_abs t]
   have hb := mul_le_mul_of_nonneg_left hsq (sq_nonneg (1 + |y|))
-  have hp := mul_le_mul hs₀ hs' (norm_nonneg _) (by positivity)
+  have hp := mul_le_mul hs₀ hs' (norm_nonneg _) (jutila_heights_nonneg y t)
   rw [← sq, mul_pow] at hp
-  have hh := mul_le_mul_of_nonneg_right (hp.trans hb) (show 0 ≤ 2 * (q : ℝ) ^ 2 by positivity)
+  have hh := mul_le_mul_of_nonneg_right (hp.trans hb) (mul_nonneg zero_le_two (sq_nonneg (q : ℝ)))
   have hq' : (q : ℝ) ≤ q * (1 + t ^ 2) :=
     le_mul_of_one_le_right (Nat.cast_nonneg q) (le_add_of_nonneg_right (sq_nonneg t))
   exact h.trans ((add_le_add hq' hh).trans_eq (by ring))
+
+/-- The Cauchy denominator is strictly positive for all real heights,
+so the boundary estimates can use its reciprocal even at the origin. -/
+private theorem jutila_denom_pos (t : ℝ) : 0 < 1 + t ^ 2 := by
+  exact add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _)
+
+/-- Away from zero, cancel the fourth power in the gamma tail against the
+fourth power from the squared Cauchy denominator bound. -/
+private theorem jutila_gamma_tail_cancel (G : ℝ) {t : ℝ} (h : t ^ 4 ≠ 0) :
+    G / t ^ 4 * (4 * t ^ 4) = 4 * G := by
+  rw [mul_comm (4 : ℝ), ← mul_assoc, div_mul_cancel₀ _ h, mul_comm]
 
 /-- Bound the gamma factor on a line strictly between its first two poles. Two recurrences
 control the bounded ordinates, and the fourth-order estimate controls the tail. -/
@@ -505,7 +522,7 @@ private theorem norm_gamma_negative_line_le {d : ℝ} (hd : -1 < d) (hd₀ : d <
   have h₁ : 0 ≤ Real.Gamma (d + 2) / ((-d) * (d + 1)) :=
     div_nonneg (Real.Gamma_pos_of_pos (by linarith only [hd])).le hp.le
   have h₂ : 0 ≤ Real.Gamma (d + 4) := (Real.Gamma_pos_of_pos (by linarith only [hd])).le
-  apply (le_div_iff₀ (by positivity : 0 < (1 + t ^ 2) ^ 2)).mpr
+  apply (le_div_iff₀ (pow_pos (jutila_denom_pos t) 2)).mpr
   by_cases ht : t ^ 2 ≤ 1
   · have hn := Complex.abs_re_le_norm z
     rw [hr, abs_of_neg hd₀] at hn
@@ -532,10 +549,10 @@ private theorem norm_gamma_negative_line_le {d : ℝ} (hd : -1 < d) (hd₀ : d <
       rw [mul_comm ‖Complex.Gamma z‖]
       exact (mul_le_mul_of_nonneg_right hnorm (norm_nonneg (Complex.Gamma z))).trans hG
     have hpow :=
-      pow_le_pow_left₀ (by positivity : 0 ≤ 1 + t ^ 2) (show 1 + t ^ 2 ≤ 2 by linarith only [ht]) 2
+      pow_le_pow_left₀ (jutila_denom_pos t).le (show 1 + t ^ 2 ≤ 2 by linarith only [ht]) 2
     have hpow' : (1 + t ^ 2) ^ 2 ≤ 4 := hpow.trans_eq (by norm_num only)
     calc
-      _ ≤ (Real.Gamma (d + 2) / ((-d) * (d + 1))) * 4 := mul_le_mul hΓ₁ hpow' (by positivity) h₁
+      _ ≤ (Real.Gamma (d + 2) / ((-d) * (d + 1))) * 4 := mul_le_mul hΓ₁ hpow' (sq_nonneg _) h₁
       _ = 4 * (Real.Gamma (d + 2) / ((-d) * (d + 1))) := mul_comm _ _
       _ ≤ _ := mul_le_mul_of_nonneg_left (le_add_of_nonneg_right h₂) (by norm_num only)
   · have ht₁ : 1 ≤ t ^ 2 := le_of_not_ge ht
@@ -552,12 +569,11 @@ private theorem norm_gamma_negative_line_le {d : ℝ} (hd : -1 < d) (hd₀ : d <
       pow_pos (abs_pos.mpr ht₀) 4 |>.trans_eq
         (by rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, pow_mul, sq_abs])
     have hpow :=
-      pow_le_pow_left₀ (by positivity : 0 ≤ 1 + t ^ 2)
-        (show 1 + t ^ 2 ≤ 2 * t ^ 2 by linarith only [ht₁]) 2
+      pow_le_pow_left₀ (jutila_denom_pos t).le (show 1 + t ^ 2 ≤ 2 * t ^ 2 by linarith only [ht₁]) 2
     have hpow' : (1 + t ^ 2) ^ 2 ≤ 4 * t ^ 4 := hpow.trans_eq (by ring)
-    refine (mul_le_mul hG hpow' (by positivity) (div_nonneg h₂ ht₄.le)).trans ?_
+    refine (mul_le_mul hG hpow' (sq_nonneg _) (div_nonneg h₂ ht₄.le)).trans ?_
     calc
-      _ = 4 * Real.Gamma (d + 4) := by field_simp [ht₄.ne']
+      _ = 4 * Real.Gamma (d + 4) := jutila_gamma_tail_cancel _ ht₄.ne'
       _ ≤ _ := by linarith only [h₁]
 
 /-- Convert an imaginary-axis L-value estimate and an integrable majorant for the gamma factor
@@ -657,8 +673,9 @@ private theorem norm_jutila_boundary_of_bound {q : ℕ} [NeZero q] (hq : 1 < q)
     have hh : ‖Complex.Gamma ((-ρ.re : ℝ) + Complex.I * t)‖ ≤ B / (1 + t ^ 2) ^ 2 := by
       simpa only [B, neg_neg, add_comm (-ρ.re), sub_eq_add_neg] using
         norm_gamma_negative_line_le (neg_lt_neg hβ₁) (neg_lt_zero.mpr hβ₀) t
-    refine (mul_le_mul_of_nonneg_right hh (by positivity)).trans_eq ?_
-    field_simp [show 1 + t ^ 2 ≠ 0 by positivity]
+    have hden := jutila_denom_pos t
+    refine (mul_le_mul_of_nonneg_right hh hden.le).trans_eq ?_
+    rw [sq, ← div_div, div_mul_cancel₀ _ hden.ne', div_eq_mul_inv]
   have h :=
     norm_jutila_boundary_weighted hq χ hne hr V ξ hρ hβ₀ hβ₁ hY hc hRight integrable_inv_one_add_sq
       hΓ hL
@@ -711,12 +728,17 @@ private theorem norm_primitive_imaginary_le {q : ℕ} [NeZero q] (hq : 1 < q)
             (Real.Gamma_pos_of_pos zero_lt_one).le)
           (div_nonneg (Real.Gamma_pos_of_pos zero_lt_one).le
             (Real.Gamma_pos_of_pos (by norm_num only)).le))
-  have hprod := mul_le_mul ha hb (by positivity : 0 ≤ 3 + Real.log q + ‖s‖) (by positivity)
+  have hlog₀ := add_nonneg zero_le_three hlog
+  have hprod := mul_le_mul ha hb (add_nonneg hlog₀ (norm_nonneg _)) (jutila_heights_nonneg y t)
   have hsq : (1 + |t|) ^ 2 ≤ 2 * (1 + t ^ 2) := by nlinarith only [sq_nonneg (|t| - 1), sq_abs t]
   have hprod' :
     (1 + ‖s‖) * (3 + Real.log q + ‖s‖) ≤
       (1 + |y|) * (3 + Real.log q + |y|) * (2 * (1 + t ^ 2)) := by
-    refine hprod.trans ((le_of_eq ?_).trans (mul_le_mul_of_nonneg_left hsq (by positivity)))
+    refine
+      hprod.trans
+        ((le_of_eq ?_).trans
+          (mul_le_mul_of_nonneg_left hsq
+            (mul_nonneg (add_nonneg zero_le_one (abs_nonneg _)) (add_nonneg hlog₀ (abs_nonneg _)))))
     ring
   refine h.trans ?_
   rw [mul_assoc DirichletL.boundaryGammaConstant]
@@ -790,9 +812,9 @@ private theorem norm_primitive_imaginary_log_le {q : ℕ} [NeZero q] (hq : 1 < q
             (Real.Gamma_pos_of_pos zero_lt_one).le)
           (div_nonneg (Real.Gamma_pos_of_pos zero_lt_one).le
             (Real.Gamma_pos_of_pos (by norm_num only)).le))
-  have h1 : 0 ≤ (1 + |y|) * (1 + |t|) := by positivity
+  have h1 : 0 ≤ (1 + |y|) * (1 + |t|) := jutila_heights_nonneg y t
   have h2 : 0 ≤ (1 + |y|) * (2 + Real.log A) :=
-    mul_nonneg (by positivity) (add_nonneg (by norm_num only) hlog)
+    mul_nonneg (add_nonneg zero_le_one (abs_nonneg _)) (add_nonneg (by norm_num only) hlog)
   have hsq : (1 + |t|) ^ 2 ≤ 2 * (1 + t ^ 2) := by nlinarith only [sq_nonneg (|t| - 1), sq_abs t]
   have hprod : (1 + ‖s‖) * (2 + Real.log D) ≤ (1 + |y|) * (2 + Real.log A) * (2 * (1 + t ^ 2)) := by
     calc
@@ -892,7 +914,7 @@ private theorem norm_gamma_mul_cauchy_le {d : ℝ} (hd : -1 < d) (hd₀ : d < 0)
   have hi : z.im = t := by
     simp only [z, Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re,
       Complex.ofReal_im, zero_mul, one_mul, zero_add]
-  have hweight : 0 ≤ (1 + t ^ 2)⁻¹ := inv_nonneg.mpr (by positivity)
+  have hweight : 0 ≤ (1 + t ^ 2)⁻¹ := inv_nonneg.mpr (jutila_denom_pos t).le
   change ‖Complex.Gamma z‖ * (1 + t ^ 2) ≤ (C + D) * gammaPoleWeight a t
   by_cases ht : t ∈ Set.Icc (-1 : ℝ) 1
   · have hn : -d ≤ ‖z‖ := by simpa only [hr, abs_of_neg hd₀] using Complex.abs_re_le_norm z
@@ -933,7 +955,7 @@ private theorem norm_gamma_mul_cauchy_le {d : ℝ} (hd : -1 < d) (hd₀ : d < 0)
     simp only [gammaPoleWeight, Set.indicator_of_mem ht]
     calc
       _ ≤ ((C / 2) * (a + |t|)⁻¹) * 2 :=
-        mul_le_mul hΓ' (by linarith only [hsq]) (by positivity) (by positivity)
+        mul_le_mul hΓ' (by linarith only [hsq]) (jutila_denom_pos t).le ((norm_nonneg _).trans hΓ')
       _ = C * (a + |t|)⁻¹ := by ring
       _ ≤ _ :=
         mul_le_mul (le_add_of_nonneg_right hD) (le_add_of_nonneg_left hweight)
@@ -949,20 +971,20 @@ private theorem norm_gamma_mul_cauchy_le {d : ℝ} (hd : -1 < d) (hd₀ : d < 0)
     have hsq : 1 ≤ t ^ 2 := by simpa only [sq_abs, one_pow] using pow_le_pow_left₀ zero_le_one ht₁ 2
     have hpow : (1 + t ^ 2) ^ 2 ≤ 4 * t ^ 4 := by
       have hh :=
-        pow_le_pow_left₀ (by positivity : 0 ≤ 1 + t ^ 2)
-          (show 1 + t ^ 2 ≤ 2 * t ^ 2 by linarith only [hsq]) 2
+        pow_le_pow_left₀ (jutila_denom_pos t).le (show 1 + t ^ 2 ≤ 2 * t ^ 2 by linarith only [hsq])
+          2
       exact hh.trans_eq (by ring)
     have hγ : ‖Complex.Gamma z‖ * (1 + t ^ 2) ^ 2 ≤ D := by
       refine
-        (mul_le_mul hG hpow (by positivity)
+        (mul_le_mul hG hpow (sq_nonneg _)
               (div_nonneg (Real.Gamma_pos_of_pos (by linarith only [hd])).le
-                (by positivity))).trans_eq
+                (Even.pow_nonneg (by decide : Even 4) _))).trans_eq
           ?_
       dsimp only [D]
-      field_simp [ht₀]
+      exact jutila_gamma_tail_cancel _ (pow_ne_zero _ ht₀)
     simp only [gammaPoleWeight, Set.indicator_of_notMem ht, add_zero]
     rw [← div_eq_mul_inv]
-    apply (le_div_iff₀ (by positivity : 0 < 1 + t ^ 2)).mpr
+    apply (le_div_iff₀ (jutila_denom_pos t)).mpr
     rw [mul_assoc, ← sq]
     exact hγ.trans (le_add_of_nonneg_left hC)
 
@@ -1021,7 +1043,7 @@ public theorem norm_sum_jutila_primitive_pole_le {q : ℕ} [NeZero q] (hq : 1 < 
     have hδ : 0 < 1 - ρ.re := sub_pos.mpr hβ₁
     have hlog :=
       Real.log_nonneg ((le_div_iff₀ hδ).mpr (by linarith only : 1 * (1 - ρ.re) ≤ 1 - ρ.re + 1))
-    exact div_nonneg (by linarith only [Real.pi_pos, hlog]) (by positivity)
+    exact div_nonneg (by linarith only [Real.pi_pos, hlog]) (mul_nonneg zero_le_two Real.pi_pos.le)
   have hB : 0 ≤ B := by
     dsimp only [B]
     exact
@@ -1088,7 +1110,7 @@ public theorem jutila_smoothed_term_summable {f : ℕ → ℂ} {s : ℂ} {Y : �
   refine (mul_le_mul_of_nonneg_left hb (norm_nonneg _)).trans_eq ?_
   simp only [LSeries.norm_term_eq, hn, ite_false, Complex.add_re, Complex.one_re, Real.rpow_add hn₀,
     Real.rpow_one]
-  field_simp [hn₀.ne', (Real.rpow_pos_of_pos hn₀ s.re).ne']
+  rw [div_mul_div_comm, ← mul_div_assoc, mul_comm Y]
 
 /-- Under the coefficient normalization and cancellation through `Z`, the smoothed series is
 its index-one contribution plus the tail above `Z`. -/
@@ -1389,17 +1411,18 @@ private theorem exp_cutoff_factor_le {Y C ε : ℝ} (hY : 0 < Y) (hC : 0 ≤ C) 
     (hU : Y * Real.log ((C * (Y + 1) + ε) / ε) ≤ U) :
     C * (Real.exp (-((U : ℝ) + 1) / Y) / (1 - Real.exp (-1 / Y))) ≤ ε := by
   let P := C * (Y + 1) + ε
-  have hpos : 0 < P := add_pos_of_nonneg_of_pos (mul_nonneg hC (by positivity)) hε
-  have hY' : 0 < Y + 1 := by positivity
+  have hY' : 0 < Y + 1 := add_pos hY zero_lt_one
+  have hpos : 0 < P := add_pos_of_nonneg_of_pos (mul_nonneg hC hY'.le) hε
   have hrec : Real.exp (-1 / Y) ≤ Y / (Y + 1) := by
     rw [neg_div, Real.exp_neg]
     calc
-      _ ≤ (1 / Y + 1)⁻¹ := inv_anti₀ (by positivity) (Real.add_one_le_exp _)
+      _ ≤ (1 / Y + 1)⁻¹ :=
+        inv_anti₀ (add_pos (one_div_pos.mpr hY) zero_lt_one) (Real.add_one_le_exp _)
       _ = _ := by
-        field_simp [hY.ne', hY'.ne']; ring
+        rw [show 1 / Y + 1 = (Y + 1) / Y by rw [add_div, div_self hY.ne', add_comm], inv_div]
   have hden : (Y + 1)⁻¹ ≤ 1 - Real.exp (-1 / Y) := by
     have he : (Y + 1)⁻¹ + Y / (Y + 1) = 1 := by
-      field_simp [hY'.ne']; ring
+      rw [← one_div, ← add_div, add_comm, div_self hY'.ne']
     linarith only [hrec, he]
   have hden₀ : 0 < 1 - Real.exp (-1 / Y) := (inv_pos.mpr hY').trans_le hden
   have hexp : Real.exp (-((U : ℝ) + 1) / Y) ≤ ε / P := by
@@ -1557,7 +1580,8 @@ public theorem jutila_family_lower_of_mass {q : ℕ} [NeZero q] (hq : 1 < q) {R 
   let δ := m / 4
   let Y := ((D * C + δ) / δ) ^ α⁻¹
   let U := max Z ⌈Y * Real.log ((C * (Y + 1) + δ) / δ)⌉₊
-  have hC : 0 ≤ C := mul_nonneg hA (by positivity)
+  have hR₀ := mul_nonneg zero_le_four (Nat.cast_nonneg (α := ℝ) R)
+  have hC : 0 ≤ C := mul_nonneg hA hR₀
   have hm : 0 < m := by
     refine
       mul_pos (Real.exp_pos _) (Finset.sum_pos (fun r hmem ↦ inv_pos.mpr (Nat.cast_pos.mpr ?_)) hS₀)
@@ -1574,7 +1598,7 @@ public theorem jutila_family_lower_of_mass {q : ℕ} [NeZero q] (hq : 1 < q) {R 
   intro ξ hξ hsmall hmass g χ hp hne ρ hρΞ hρ hαρ hρ₁
   let A₀ := ∑ k ∈ Finset.Ioc 0 V, |(ξ k : ℝ)|
   let C₀ := A₀ * (4 * (R : ℝ))
-  have hC₀ : C₀ ≤ C := mul_le_mul_of_nonneg_right hmass (by positivity)
+  have hC₀ : C₀ ≤ C := mul_le_mul_of_nonneg_right hmass hR₀
   have hgeom₀ : C₀ * (Real.exp (-((U : ℝ) + 1) / Y) / (1 - Real.exp (-1 / Y))) ≤ δ := by
     apply (mul_le_mul_of_nonneg_right hC₀ ?_).trans hgeom
     exact
@@ -1591,7 +1615,7 @@ public theorem jutila_family_lower_of_mass {q : ℕ} [NeZero q] (hq : 1 < q) {R 
   dsimp only at hf havg
   rw [havg] at hf
   have hcont : jutilaBoundaryCost q ρ * C₀ * Y ^ (-ρ.re) ≤ δ := by
-    have hC₀' : 0 ≤ C₀ := mul_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (by positivity)
+    have hC₀' : 0 ≤ C₀ := mul_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) hR₀
     refine
       (mul_le_mul_of_nonneg_right (mul_le_mul (hD ρ hρΞ) hC₀ hC₀' hD₀)
             (Real.rpow_nonneg hY₀.le _)).trans
@@ -1856,7 +1880,7 @@ public theorem jutilaBoundaryCost_le_box {q : ℕ} (hq : 1 < q) {ρ : ℂ} {α �
     0 ≤
       2 * ((q : ℝ) ^ (1 / 2 : ℝ) * DirichletL.boundaryGammaConstant) * (1 + |ρ.im|) *
         (2 + Real.log ((q : ℝ) * (3 + |ρ.im|))) :=
-    mul_nonneg (mul_nonneg hP (by positivity)) hL₀
+    mul_nonneg (mul_nonneg hP (add_nonneg zero_le_one (abs_nonneg _))) hL₀
   have hL' :=
     mul_le_mul (mul_le_mul_of_nonneg_left (add_le_add le_rfl hT) hP) (add_le_add le_rfl hL) hL₀
       (mul_nonneg hP (add_nonneg zero_le_one ((abs_nonneg _).trans hT)))
@@ -1866,12 +1890,13 @@ public theorem jutilaBoundaryCost_le_box {q : ℕ} (hq : 1 < q) {ρ : ℂ} {α �
   have hE₁ : 1 ≤ (1 - ρ.re + 1) / (1 - ρ.re) := (le_div_iff₀ hdist).mpr (by linarith only)
   have hlog := Real.log_le_log (zero_lt_one.trans_le hE₁) hE
   have hEn : 0 ≤ (Real.pi + 2 * Real.log ((1 - ρ.re + 1) / (1 - ρ.re))) / (2 * Real.pi) :=
-    div_nonneg (by linarith only [Real.pi_pos, Real.log_nonneg hE₁]) (by positivity)
+    div_nonneg (by linarith only [Real.pi_pos, Real.log_nonneg hE₁])
+      (mul_nonneg zero_le_two Real.pi_pos.le)
   unfold jutilaBoundaryCost jutilaBoxCost
   exact
     mul_le_mul (mul_le_mul hB hL' hLn (hB₀.trans hB))
-      (div_le_div_of_nonneg_right (by linarith only [hlog]) (by positivity)) hEn
-      (mul_nonneg (hB₀.trans hB) (hLn.trans hL'))
+      (div_le_div_of_nonneg_right (by linarith only [hlog]) (mul_nonneg zero_le_two Real.pi_pos.le))
+      hEn (mul_nonneg (hB₀.trans hB) (hLn.trans hL'))
 
 /-- Specialize the detector cutoffs to a height box with a common real-part lower bound
 and gap from one, using the squarefree auxiliary moduli coprime to the conductor. -/

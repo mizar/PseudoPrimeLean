@@ -120,11 +120,11 @@ theorem divisor_sum_density_loss_at {η : ℝ} (hη : 0 < η) :
         Nat.le_of_dvd (Nat.pos_of_ne_zero (Nat.mem_divisors.mp hd).2) (Nat.mem_divisors.mp hd).1
       exact
         (hF d hd).trans
-          (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity) (Nat.cast_le.mpr hdq) ha)
-            hC)
+          (mul_le_mul_of_nonneg_left
+            (Real.rpow_le_rpow (Nat.cast_nonneg _) (Nat.cast_le.mpr hdq) ha) hC)
     _ = (q.divisors.card : ℝ) * (C * (q : ℝ) ^ a) := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ (D * (q : ℝ) ^ (η : ℝ)) * (C * (q : ℝ) ^ a) :=
-      mul_le_mul_of_nonneg_right hcard (mul_nonneg hC (Real.rpow_nonneg (by positivity) _))
+      mul_le_mul_of_nonneg_right hcard (mul_nonneg hC (Real.rpow_nonneg (Nat.cast_nonneg _) _))
     _ = _ := by
       by_cases hq : q = 0
       · subst q
@@ -761,9 +761,9 @@ private theorem rectangle_linear_height_sharp {q J : ℕ} [NeZero q] (hq : 1 < q
   rw [hf, ← Nat.cast_ofNat (R := ℝ) (n := 4), ← Nat.cast_mul, Nat.ceil_natCast, Nat.cast_mul,
     Nat.cast_ofNat] at hw
   apply hw.trans
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (mul_nonneg zero_le_four (Nat.cast_nonneg _))
   apply div_le_div_of_nonneg_right _ (Real.log_pos (by norm_num only)).le
-  apply Real.log_le_log (by positivity)
+  apply Real.log_le_log (mul_pos zero_lt_two (zero_lt_one.trans_le (le_max_left _ _)))
   rw [mul_max_of_nonneg _ _ (by norm_num only)]
   apply max_le
   · exact (by norm_num only : (2 : ℝ) * 1 = 2).le.trans (le_max_left _ _)
@@ -791,9 +791,9 @@ theorem left_rectangle_linear_height_sharp {q J : ℕ} [NeZero q] (hq : 1 < q)
       (fun ρ hρ ↦ by exact (abs_le.mpr ⟨(hz ρ hρ).2.2.1, (hz ρ hρ).2.2.2.1⟩ : |ρ.im| ≤ (J : ℝ)))
   rw [hf] at hw
   apply hw.trans
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
   apply div_le_div_of_nonneg_right _ (Real.log_pos (by norm_num only)).le
-  apply Real.log_le_log (by positivity)
+  apply Real.log_le_log (mul_pos zero_lt_two (zero_lt_one.trans_le (le_max_left _ _)))
   rw [mul_max_of_nonneg _ _ (by norm_num only)]
   apply max_le
   · exact (by norm_num only : (2 : ℝ) * 1 = 2).le.trans (le_max_left _ _)
@@ -925,7 +925,7 @@ theorem rectangle_linear_height {q J : ℕ} [NeZero q] (hq : 1 < q) {χ : Dirich
     mul_le_mul_of_nonneg_left
       (div_le_div_of_nonneg_right (height_log_le_product hq.le hJ)
         (Real.log_pos (by norm_num only)).le)
-      (by positivity)
+      (mul_nonneg zero_le_four (Nat.cast_nonneg _))
 
 /-- Bound one character rectangle on the left strip using fifth-radius Jensen windows. -/
 theorem left_rectangle_linear_height {q J : ℕ} [NeZero q] (hq : 1 < q) {χ : DirichletCharacter ℂ q}
@@ -937,7 +937,7 @@ theorem left_rectangle_linear_height {q J : ℕ} [NeZero q] (hq : 1 < q) {χ : D
     mul_le_mul_of_nonneg_left
       (div_le_div_of_nonneg_right (height_log_le_product hq.le hJ)
         (Real.log_pos (by norm_num only)).le)
-      (by positivity)
+      (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
 
 /-- At every conductor, summing the uniform rectangle estimate over its characters
 costs at most the totient of that conductor. The bound includes multiplicities
@@ -956,7 +956,7 @@ theorem primitive_linear_height {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 73 / 1
       1 ≤ 19 * (1 : ℝ) * 1 := by norm_num only
       _ ≤ _ := by gcongr <;> exact_mod_cast ‹_›
   have hB : 0 ≤ B :=
-    mul_nonneg (by positivity)
+    mul_nonneg (mul_nonneg zero_le_four (Nat.cast_nonneg _))
       (div_nonneg (Real.log_nonneg h₁) (Real.log_pos (by norm_num only)).le)
   have hc : Fintype.card (DirichletCharacter ℂ d) = d.totient := by
     rw [← Nat.card_eq_fintype_card, DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
@@ -1124,11 +1124,16 @@ theorem left_primitive_linear_height {M J : ℕ} (j : Fin M) {σ : ℝ} (hlo : 1
         (one_le_mul_of_one_le_of_one_le (by norm_num only) (Nat.one_le_cast.mpr (Nat.succ_pos _)))
         (Nat.one_le_cast.mpr hJ)
     exact
-      mul_nonneg (by positivity)
+      mul_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
         (div_nonneg (Real.log_nonneg hbase) (Real.log_pos (by norm_num only)).le)
   exact
     (left_primitive_height_exact j hlo hhi hJ).trans
       (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (primitive_height_character_count_le d)) hB)
+
+/-- For a positive conductor and positive height, nineteen times their
+product is a valid logarithm argument. Apply this to both packets and dyadic bands. -/
+private theorem packet_log_arg_pos {D H : ℝ} (hD : 0 < D) (hH : 0 < H) : 0 < 19 * D * H := by
+  exact mul_pos (mul_pos (by norm_num only) hD) hH
 
 /-- Up to any dyadic height, a packet supported on the conductor indices I has linear
 cumulative count. Each represented character costs a single common logarithmic factor. -/
@@ -1151,9 +1156,10 @@ theorem packet_linear_height {R L J : ℕ} {σ₀ D : ℝ} (S : Finset (FamilyZe
       (primitive_linear_height i (by norm_num only : (73 / 125 : ℝ) ≤ 73 / 125) (by norm_num only)
           hJ).trans
     apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
-    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    apply mul_le_mul_of_nonneg_left _ (mul_nonneg zero_le_four (Nat.cast_nonneg _))
     apply div_le_div_of_nonneg_right _ (Real.log_pos (by norm_num only)).le
-    apply Real.log_le_log (by positivity)
+    apply
+      Real.log_le_log (packet_log_arg_pos (Nat.cast_pos.mpr (Nat.succ_pos _)) (Nat.cast_pos.mpr hJ))
     gcongr
     exact hD i hi
   · unfold primitiveHeightZeros
@@ -1182,9 +1188,10 @@ theorem left_packet_linear_height {R L J : ℕ} {σ₀ D : ℝ} (S : Finset (Fam
     intro i hi
     apply (left_primitive_linear_height i (σ := 17 / 30) le_rfl (by norm_num only) hJ).trans
     apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
-    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
     apply div_le_div_of_nonneg_right _ (Real.log_pos (by norm_num only)).le
-    apply Real.log_le_log (by positivity)
+    apply
+      Real.log_le_log (packet_log_arg_pos (Nat.cast_pos.mpr (Nat.succ_pos _)) (Nat.cast_pos.mpr hJ))
     gcongr
     exact hD i hi
   · unfold primitiveHeightZeros
@@ -1223,8 +1230,8 @@ theorem packet_linear_weight {R L J : ℕ} {σ₀ D x γ : ℝ} (S : Finset (Fam
   apply h.trans
   have hpow := pow_le_pow_right₀ (by norm_num only : (1 : ℝ) ≤ 2) hj
   have hlog :=
-    Real.log_le_log (by positivity : 0 < 19 * D * (2 : ℝ) ^ (j + 1))
-      (mul_le_mul_of_nonneg_left hpow (by positivity))
+    Real.log_le_log (packet_log_arg_pos (zero_lt_one.trans_le hD₁) (pow_pos zero_lt_two _))
+      (mul_le_mul_of_nonneg_left hpow (mul_nonneg (by norm_num only) (zero_le_one.trans hD₁)))
   calc
     _ ≤
         (∑ i ∈ I, ((i.val + 1).totient : ℝ)) *
@@ -1282,14 +1289,15 @@ theorem small_conductor_weight {R L n : ℕ} {σ₀ D x γ : ℝ} (S : Finset (F
     exact hcut o ho
   have hp : (2 : ℝ) ^ j ≤ (L : ℝ) + 1 := by
     exact_mod_cast Nat.pow_log_le_self 2 (Nat.succ_ne_zero L)
-  have hlog := Real.log_le_log (by positivity : 0 < (2 : ℝ) ^ j) hp
+  have hlog := Real.log_le_log (pow_pos zero_lt_two j) hp
   rw [Real.log_pow] at hlog
   have hj := (le_div_iff₀ (Real.log_pos (by norm_num only : (1 : ℝ) < 2))).mpr hlog
   have hd' := zero_le_one.trans hD
   have hprod : 19 * D * (2 : ℝ) ^ (j + 1) ≤ 38 * D * (L + 1) := by
     rw [pow_succ]
     nlinarith only [mul_le_mul_of_nonneg_left hp hd']
-  have hl := Real.log_le_log (by positivity : 0 < 19 * D * 2 ^ (j + 1)) hprod
+  have hl :=
+    Real.log_le_log (packet_log_arg_pos (zero_lt_one.trans_le hD) (pow_pos zero_lt_two _)) hprod
   have hpos : 1 ≤ 19 * D * 2 ^ (j + 1) := by
     calc
       1 ≤ 19 * (1 : ℝ) * 1 := by norm_num only
@@ -1318,8 +1326,10 @@ theorem small_conductor_log_cost {x D : ℝ} {L : ℕ} (hx : 190 ≤ x) (hD : 1 
     calc
       _ ≤ 38 * x * (5 * x) := by gcongr
       _ ≤ _ := by nlinarith only [mul_nonneg (sq_nonneg x) (sub_nonneg.mpr hx)]
-  have ha := Real.log_le_log (by positivity : 0 < (L : ℝ) + 1) h₁
-  have hb := Real.log_le_log (by positivity : 0 < 38 * D * (L + 1)) h₂
+  have ha := Real.log_le_log (Nat.cast_add_one_pos L) h₁
+  have hb :=
+    Real.log_le_log
+      (mul_pos (mul_pos (by norm_num only) (zero_lt_one.trans_le hD)) (Nat.cast_add_one_pos L)) h₂
   rw [Real.log_pow] at ha hb
   have hg : 1 ≤ Real.log x :=
     (Real.le_log_iff_exp_le hx₀).mpr (Real.exp_one_lt_d9.le.trans (by linarith only [hx]))
@@ -1332,7 +1342,7 @@ theorem small_conductor_log_cost {x D : ℝ} {L : ℕ} (hx : 190 ≤ x) (hD : 1 
       _ = _ := by ring
   calc
     _ ≤ (3 * Real.log x) * ((2 / Real.log 2 + 1) * Real.log x) := by
-      apply mul_le_mul _ hright _ (by positivity)
+      apply mul_le_mul _ hright _ (mul_nonneg zero_le_three (zero_le_one.trans hg))
       · exact_mod_cast hb
       · exact
           add_nonneg
@@ -1366,8 +1376,10 @@ theorem small_conductor_weight_eventually {a γ ε : ℝ} (ha : 0 ≤ a) (ha₁ 
     linarith only [hm]
   let K := 24 * C / Real.log (30 / 29) * (3 * (2 / Real.log 2 + 1))
   have hden := Real.log_pos (by norm_num only : (1 : ℝ) < 30 / 29)
-  have hk : 0 < K := by
-    dsimp only [K]; positivity
+  have hlog₂ := Real.log_pos (by norm_num only : (1 : ℝ) < 2)
+  have hk : 0 < K :=
+    mul_pos (div_pos (mul_pos (by norm_num only) hC) hden)
+      (mul_pos (by norm_num only) (add_pos (div_pos zero_lt_two hlog₂) zero_lt_one))
   have hl := (isLittleO_log_rpow_rpow_atTop 2 hb).bound (div_pos hε hk)
   filter_upwards [Filter.eventually_ge_atTop (190 : ℝ), hl] with x h190 hlog
   intro R L n σ₀ S hn hmod hL hS hlo hhi hd hcut
@@ -1399,22 +1411,26 @@ theorem small_conductor_weight_eventually {a γ ε : ℝ} (ha : 0 ≤ a) (ha₁ 
         (C * x ^ (θ * g)) * x ^ a * x ^ γ * (24 / Real.log (30 / 29)) *
           ((3 * (2 / Real.log 2 + 1)) * Real.log x ^ 2) :=
       by
-      apply mul_le_mul _ hlogs _ (by positivity)
+      apply
+        mul_le_mul _ hlogs _
+          (mul_nonneg
+            (mul_nonneg (mul_nonneg ((Nat.cast_nonneg _).trans hc') (zero_le_one.trans hD))
+              (Real.rpow_nonneg hp.le _))
+            (div_nonneg (by norm_num only) hden.le))
       · gcongr
       · have hz : 1 ≤ 38 * x ^ a * (L + 1 : ℝ) := by
           calc
             1 ≤ 38 * (1 : ℝ) * 1 := by norm_num only
             _ ≤ _ := by
               gcongr; exact le_add_of_nonneg_left (Nat.cast_nonneg L)
-        have := Real.log_nonneg hz
-        have := Real.log_nonneg (le_add_of_nonneg_left (Nat.cast_nonneg L))
-        positivity
+        have hL := Real.log_nonneg (le_add_of_nonneg_left (Nat.cast_nonneg L))
+        exact mul_nonneg (Real.log_nonneg hz) (add_nonneg (div_nonneg hL hlog₂.le) zero_le_one)
     _ = K * x ^ (θ * g + a + γ) * Real.log x ^ 2 := by
       rw [Real.rpow_add hp, Real.rpow_add hp]; dsimp only [K]; ring
     _ ≤ K * x ^ (θ * g + a + γ) * (ε / K * x ^ b) := by gcongr
     _ = ε * x := by
       rw [show K * x ^ (θ * g + a + γ) * (ε / K * x ^ b) = ε * (x ^ (θ * g + a + γ) * x ^ b) by
-          field_simp [hk.ne']]
+          rw [mul_mul_mul_comm, mul_div_cancel₀ _ hk.ne']]
       rw [← Real.rpow_add hp, he, Real.rpow_one]
 
 /-- Removing all small-conductor zeros to the left of gamma costs at most epsilon*x,
@@ -1927,13 +1943,11 @@ theorem left_power_ledger_remainder (q J : ℕ) {k : ℕ} (hk : 0 < k) {σ : ℝ
   have hI (i) (hi : i ∈ I) : ((i.val + 1 : ℕ) : ℝ) ≤ D := by
     obtain ⟨o, ho, rfl⟩ := Finset.mem_image.mp hi
     exact hD o ho
-  have hm :=
-    packet_totient_mass_le S hq
-      (by
-        dsimp only [D]; positivity)
-      (fun _ ho ↦ (Finset.mem_filter.mp (Finset.mem_filter.mp ho).1).2) hD
   have hj₁ := Nat.one_le_cast (α := ℝ).mpr hJ
   have hD₁ : 1 ≤ D := one_le_pow₀ (by linarith only [hj₁])
+  have hm :=
+    packet_totient_mass_le S hq (zero_le_one.trans hD₁)
+      (fun _ ho ↦ (Finset.mem_filter.mp (Finset.mem_filter.mp ho).1).2) hD
   have harg : 1 ≤ 19 * D * J :=
     one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by norm_num only) hD₁) hj₁
   have hlog := Real.log_nonneg harg
@@ -1941,7 +1955,9 @@ theorem left_power_ledger_remainder (q J : ℕ) {k : ℕ} (hk : 0 < k) {σ : ℝ
     (left_packet_linear_height S I hS (fun _ ho ↦ hlo.trans (occurrence_re_ge hhi (hS ho)))
           (fun _ ho ↦ Finset.mem_image_of_mem _ ho) hI hJ
           (fun _ ho ↦ occurrence_height_le (hS ho))).trans
-      (mul_le_mul_of_nonneg_right hm (by positivity))
+      (mul_le_mul_of_nonneg_right hm
+        (mul_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+          (div_nonneg hlog (Real.log_pos (by norm_num only)).le)))
 
 /-- At heights with J + 1/5 ≤ q^(ρ/k), the large-conductor packet and its
 complement satisfy the full left-strip estimate. The height factor of the
@@ -1970,8 +1986,7 @@ theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (h
       (by norm_num only : (0 : ℝ) < 1 / 10000)
   let B := C * (15 / Real.log (30 / 29))
   have hlogpos : 0 < Real.log (30 / 29) := Real.log_pos (by norm_num only)
-  have hB : 0 < B := by
-    dsimp only [B]; positivity
+  have hB : 0 < B := by exact mul_pos hc (div_pos (by norm_num only) hlogpos)
   refine ⟨K + B, add_pos hkK hB, ?_⟩
   have hlog :=
     (tendsto_natCast_atTop_atTop (R := ℝ)).eventually
@@ -1988,7 +2003,7 @@ theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (h
       abs_of_nonneg (Real.rpow_nonneg hq₀.le _)] using hl
   let D := ((J : ℝ) + 1 / 5) ^ k
   have hD : D ≤ (q : ℝ) ^ ρ := by
-    have h := pow_le_pow_left₀ (by positivity : 0 ≤ (J : ℝ) + 1 / 5) hheight k
+    have h := pow_le_pow_left₀ (add_nonneg (Nat.cast_nonneg J) (by norm_num only)) hheight k
     rw [← Real.rpow_natCast ((q : ℝ) ^ (ρ / (k : ℝ))), ← Real.rpow_mul hq₀.le] at h
     norm_num only [div_mul_cancel₀ ρ hk₀.ne'] at h
     exact h
@@ -2008,16 +2023,15 @@ theorem left_divisor_ledger_small_height {k : ℕ} (hk : 0 < k) {σ₁ : ℝ} (h
       (J : ℝ) = (J : ℝ) ^ (1 - ρ) * (J : ℝ) ^ ρ := by
         rw [← Real.rpow_add (zero_lt_one.trans_le hj₁), sub_add_cancel, Real.rpow_one]
       _ ≤ _ := mul_le_mul_of_nonneg_right h (Real.rpow_nonneg (Nat.cast_nonneg J) _)
-  have hD₀ : 0 ≤ D := by
-    dsimp only [D]; positivity
-  have hDpos : 0 < D := by
-    dsimp only [D]; positivity
   have hD₁ : 1 ≤ D := one_le_pow₀ (by linarith only [hj₁])
+  have hDpos := zero_lt_one.trans_le hD₁
   have h19 : (19 : ℝ) ≤ q := by exact_mod_cast hq
   have harg : 19 * D * J ≤ (q : ℝ) ^ 3 := by
     rw [pow_succ, pow_two]
-    exact mul_le_mul (mul_le_mul h19 hDq hD₀ hq₀.le) hJq (Nat.cast_nonneg _) (by positivity)
-  have hlogD := Real.log_le_log (by positivity) harg
+    exact
+      mul_le_mul (mul_le_mul h19 hDq hDpos.le hq₀.le) hJq (Nat.cast_nonneg _)
+        (mul_nonneg hq₀.le hq₀.le)
+  have hlogD := Real.log_le_log (packet_log_arg_pos hDpos (zero_lt_one.trans_le hj₁)) harg
   rw [Real.log_pow, Nat.cast_ofNat] at hlogD
   have hlogD₀ :=
     Real.log_nonneg
@@ -3510,7 +3524,7 @@ theorem initial_divisor_weighted_sum (H : ℕ) :
         obtain ⟨hoS, hσ⟩ := Finset.mem_filter.mp h
         exact hh (hσ.trans (hstrip o hoS))
     rw [hem, Finset.card_empty, Nat.cast_zero]
-    positivity
+    exact mul_nonneg (mul_nonneg hc.le (Real.exp_pos _).le) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
 
 /-- Initial-strip packets at bounded height contribute at most a constant times
 y to the power 99877/100000. Taking the upper edge 59/100 as the zero gap removes
@@ -3569,7 +3583,7 @@ theorem divisor_edge_weighted_bound (H : ℕ) :
               C * y ^ (β + 8170603 / 20000000) := by
   classical
   obtain ⟨K, hk, hcount⟩ := initial_divisor_occurrence_bound H (Nat.cast_nonneg _)
-  refine ⟨2 * K, by positivity, ?_⟩
+  refine ⟨2 * K, mul_pos zero_lt_two hk, ?_⟩
   intro R n L σ₀ y β S hn hS hd hy hmod hlo hhi him
   have hc :=
     hcount S hn hS hd (by norm_num only : (73 / 125 : ℝ) ≤ 59 / 100) le_rfl (le_refl (H : ℝ))

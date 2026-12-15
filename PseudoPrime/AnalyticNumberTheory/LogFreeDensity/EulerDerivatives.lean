@@ -303,7 +303,7 @@ theorem logPow_div_rpow_bound {σ : ℝ} (hσ : 1 < σ) (n k : ℕ) (hk : 2 ≤ 
     dsimp only [α]
     calc
       _ = ((σ - 1) / 2) * ((n : ℝ) / ((max n 1 : ℕ) : ℝ)) := by ring
-      _ ≤ (σ - 1) / 2 := mul_le_of_le_one_right (by positivity) hratioMax
+      _ ≤ (σ - 1) / 2 := mul_le_of_le_one_right (half_pos (sub_pos.mpr hσ)).le hratioMax
   have hexp : α * (n : ℝ) - σ ≤ -(σ + 1) / 2 := by linarith only [hαn]
   have hk1 : 1 < k := lt_of_lt_of_le (by norm_num only) hk
   have hkpos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast Nat.zero_lt_of_lt hk1
@@ -357,7 +357,7 @@ theorem integral_log_exp_Ioi (η : ℝ) (n : ℕ) (hη : 0 < η) :
     simp only [smul_eq_mul, mul_assoc]
   rw [hrewrite, hcomp, Real.log_one]
   have hgamma :=
-    Real.integral_rpow_mul_exp_neg_mul_Ioi (a := ((n : ℝ) + 1)) (r := η) (by positivity) hη
+    Real.integral_rpow_mul_exp_neg_mul_Ioi (a := ((n : ℝ) + 1)) (r := η) (Nat.cast_add_one_pos n) hη
   have hnat : (n : ℝ) + 1 = (n + 1 : ℕ) := by norm_cast
   rw [hnat, Real.rpow_natCast] at hgamma
   rw [← hnat] at hgamma
@@ -497,16 +497,10 @@ theorem mangoldt_dyadic_block (k n : ℕ) {σ : ℝ} (hσ : 0 < σ) :
         (2 ^ k : ℝ) ^ σ := by
   let lo : ℝ := ((2 ^ k : ℕ) : ℝ)
   let hi : ℝ := ((2 ^ (k + 1) : ℕ) : ℝ)
-  have hlo : 0 < lo := by
-    dsimp only [lo]; positivity
-  have hhi : 0 < hi := by
-    dsimp only [hi]; positivity
-  have hlo1 : 1 ≤ lo := by
-    dsimp only [lo]
-    exact_mod_cast Nat.one_le_pow k 2 (by omega)
+  have hlo : 0 < lo := Nat.cast_pos.mpr (pow_pos Nat.two_pos k)
   have hhi1 : 1 ≤ hi := by
     dsimp only [hi]
-    exact_mod_cast Nat.one_le_pow (k + 1) 2 (by omega)
+    exact_mod_cast Nat.one_le_pow (k + 1) 2 Nat.two_pos
   have hloghi : 0 ≤ Real.log hi := Real.log_nonneg hhi1
   have hsum :
     (∑ m ∈ Finset.Ico (2 ^ k) (2 ^ (k + 1)), (ArithmeticFunction.vonMangoldt m : ℝ)) ≤
@@ -516,7 +510,7 @@ theorem mangoldt_dyadic_block (k n : ℕ) {σ : ℝ} (hσ : 0 < σ) :
         apply Finset.sum_le_sum_of_subset_of_nonneg
         · intro m hm
           simp only [Finset.mem_Ico, Finset.mem_Icc] at hm ⊢
-          omega
+          exact ⟨Nat.zero_le m, hm.2.le⟩
         · intro m hm _hnot
           exact ArithmeticFunction.vonMangoldt_nonneg
       _ = Chebyshev.psi hi := by
@@ -525,7 +519,7 @@ theorem mangoldt_dyadic_block (k n : ℕ) {σ : ℝ} (hσ : 0 < σ) :
         simp only [Nat.floor_natCast]
       _ ≤ (Real.log 4 + 4) * hi := by
         dsimp only [hi]
-        exact Chebyshev.psi_le_const_mul_self (by positivity)
+        exact Chebyshev.psi_le_const_mul_self (Nat.cast_nonneg _)
   have hweighted :
     ∀ m ∈ Finset.Ico (2 ^ k) (2 ^ (k + 1)),
       ArithmeticFunction.vonMangoldt m * (Real.log m) ^ n / (m : ℝ) ^ σ ≤
@@ -584,7 +578,9 @@ theorem mangoldt_dyadic_block (k n : ℕ) {σ : ℝ} (hσ : 0 < σ) :
             ((Real.log hi) ^ n / lo ^ σ) *
               (∑ m ∈ Finset.Ico (2 ^ k) (2 ^ (k + 1)), (ArithmeticFunction.vonMangoldt m : ℝ)) :=
           by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left hsum (by positivity)
+        _ ≤ _ :=
+          mul_le_mul_of_nonneg_left hsum
+            (div_nonneg (pow_nonneg hloghi n) (Real.rpow_nonneg hlo.le _))
     _ = _ := by
       dsimp only [lo, hi]
       norm_cast
@@ -769,7 +765,7 @@ theorem logRpow_deriv_nonpos {σ x : ℝ} (hσ : 0 ≤ σ) (hx : 1 ≤ x) (n : �
       (↑(m + 1) * (Real.log x) ^ ((m + 1) - 1) / x) * x ^ (-σ) -
           σ * (Real.log x) ^ (m + 1) * x ^ (-σ - 1) =
         (Real.log x) ^ m * x ^ (-σ - 1) * ((↑(m + 1) : ℝ) - σ * Real.log x) := by
-      rw [show (m + 1) - 1 = m by omega, pow_succ, div_eq_mul_inv, hinv]
+      rw [Nat.add_sub_cancel, pow_succ, div_eq_mul_inv, hinv]
       calc
         _ =
             (↑(m + 1) * (Real.log x) ^ m) * (x ^ (-1 : ℝ) * x ^ (-σ)) -
@@ -798,7 +794,7 @@ theorem logRpow_derivOn_le {σ : ℝ} {N M : ℕ} (n : ℕ) (hσ : 0 ≤ σ) (hN
       (n : ℝ) ≤ σ * Real.log N := hn
       _ ≤ σ * Real.log x := by
         apply mul_le_mul_of_nonneg_left _ hσ
-        exact Real.log_le_log (by positivity) hx.1
+        exact Real.log_le_log (Nat.cast_pos.mpr hN) hx.1
 
 /--
 Inputs: a real exponent `σ`, a natural logarithmic order, and an integer interval starting at
@@ -879,9 +875,9 @@ theorem mangoldt_logRpow_le {σ : ℝ} {N M : ℕ} (n : ℕ) (hσ : 0 ≤ σ) (h
     exact (logRpow_hasDerivAt σ t n (ne_of_gt htpos)).differentiableAt
   have hint := logRpow_deriv_L1 (σ := σ) (N := N) (M := M) n hN
   have hNf : 0 ≤ (Real.log (N : ℝ)) ^ n * (N : ℝ) ^ (-σ) :=
-    mul_nonneg (pow_nonneg (Real.log_nonneg hNreal) n) (Real.rpow_nonneg (by positivity) _)
+    mul_nonneg (pow_nonneg (Real.log_nonneg hNreal) n) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
   have hMf : 0 ≤ (Real.log (M : ℝ)) ^ n * (M : ℝ) ^ (-σ) :=
-    mul_nonneg (pow_nonneg (Real.log_nonneg hMreal) n) (Real.rpow_nonneg (by positivity) _)
+    mul_nonneg (pow_nonneg (Real.log_nonneg hMreal) n) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
   apply mangoldt_antitone_le hNM hdiff hint hNf hMf
   intro t ht
   exact logRpow_derivOn_le n hσ hN hn t ⟨le_of_lt (Set.mem_Ioc.mp ht).1, (Set.mem_Ioc.mp ht).2⟩
@@ -1559,7 +1555,7 @@ theorem mangoldtSum_explicit {σ : ℝ} (hσ : 1 < σ) (n : ℕ) :
   rw [hsmall, zero_add] at hdecomp
   have heq : (∑' k : ℕ, f k) = ∑' k : { k // k ∉ Finset.range 2 }, f k.val := hdecomp.symm
   rw [heq]
-  have htail := mangoldtTail_explicit hσ n 1 (by omega)
+  have htail := mangoldtTail_explicit hσ n 1 le_rfl
   simpa only [f, Nat.reduceAdd, Nat.cast_one, Real.one_rpow] using htail
 
 /--
@@ -1577,7 +1573,8 @@ theorem mangoldtSum_power_le {σ : ℝ} (hσ : 1 < σ) (r : ℕ) :
   have hη : 0 < η := by
     dsimp only [η]; linarith only [hσ]
   have hbase : (η / (2 * (m : ℝ))) ^ (-(m : ℝ)) = (2 * (m : ℝ) / η) ^ m := by
-    rw [Real.rpow_neg (by positivity) (m : ℝ), Real.rpow_natCast]
+    have hnonneg := div_nonneg hη.le (mul_nonneg zero_le_two (Nat.cast_nonneg m))
+    rw [Real.rpow_neg hnonneg (m : ℝ), Real.rpow_natCast]
     rw [div_pow, inv_div, div_pow]
   have hone : (1 : ℝ) ^ (-(η / 2)) = 1 := Real.one_rpow _
   have hexp : -(σ - 1) / 2 = -((σ - 1) / 2) := by ring
@@ -1589,7 +1586,7 @@ theorem mangoldtSum_power_le {σ : ℝ} (hσ : 1 < σ) (r : ℕ) :
     dsimp only [η, m] at hbase hone
     dsimp only [η, m]
     rw [hexp, hone, hbase]
-    field_simp [ne_of_gt hη]
+    rw [mul_one, div_div_eq_mul_div, mul_comm _ (2 : ℝ), div_mul_eq_mul_div]
   calc
     _ ≤
         ((σ - 1) / (2 * ((r + 1 : ℕ) : ℝ))) ^ (-((r + 1 : ℕ) : ℝ)) * (1 : ℝ) ^ (-(σ - 1) / 2) /
@@ -1609,7 +1606,7 @@ theorem mangoldtSum_uniform {σ : ℝ} (hσ : 1 < σ) (hσsmall : σ - 1 ≤ 1) 
     (∑' k : ℕ, ArithmeticFunction.vonMangoldt k * (Real.log k) ^ (n + 1) / (k : ℝ) ^ σ) ≤
       (2 / (σ - 1)) * (2 * ((nmax + 2 : ℕ) : ℝ) / (σ - 1)) ^ (nmax + 2) := by
   have hη : 0 < σ - 1 := by linarith only [hσ]
-  have hmaxCast : (2 : ℝ) ≤ ((nmax + 2 : ℕ) : ℝ) := by exact_mod_cast (show 2 ≤ nmax + 2 by omega)
+  have hmaxCast : (2 : ℝ) ≤ ((nmax + 2 : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_left 2 nmax
   have hbaseOne : 1 ≤ 2 * ((nmax + 2 : ℕ) : ℝ) / (σ - 1) := by
     apply (le_div_iff₀ hη).2
     have hnum : (2 : ℝ) ≤ 2 * ((nmax + 2 : ℕ) : ℝ) := by nlinarith only [hmaxCast]
@@ -1624,12 +1621,12 @@ theorem mangoldtSum_uniform {σ : ℝ} (hσ : 1 < σ) (hσsmall : σ - 1 ≤ 1) 
       (2 * ((nmax + 2 : ℕ) : ℝ) / (σ - 1)) ^ (nmax + 2) := by
     calc
       _ ≤ (2 * ((nmax + 2 : ℕ) : ℝ) / (σ - 1)) ^ (n + 2) :=
-        pow_le_pow_left₀ (by positivity) hbasele _
+        pow_le_pow_left₀ (div_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _)) hη.le) hbasele _
       _ ≤ _ := pow_le_pow_right₀ hbaseOne (Nat.add_le_add_right hn 2)
   calc
     _ ≤ (2 / (σ - 1)) * (2 * ((n + 2 : ℕ) : ℝ) / (σ - 1)) ^ (n + 2) := by
       simpa only [Nat.add_assoc, Nat.cast_add, Nat.cast_one, Nat.reduceAdd] using hsmall
-    _ ≤ _ := mul_le_mul_of_nonneg_left hbasepow (by positivity)
+    _ ≤ _ := mul_le_mul_of_nonneg_left hbasepow (div_nonneg zero_le_two hη.le)
 
 /--
 Inputs: `σ > 1`, a derivative order, a cutoff `N ≥ 1`, and a finite set of indices outside
@@ -2216,6 +2213,18 @@ theorem exists_mangoldtMesh {σ : ℝ} (hσ : 1 < σ) (n : ℕ) {ε : ℝ} (hε 
       ring
     _ < ε := hsumlt
 
+/-- For any real variation bound and positive margin, choose a positive mesh at least
+the prescribed minimum. Taking the mesh larger than the scaled variation divided by
+half the margin gives the strict error budget used in the derivative windows. -/
+private theorem exists_variationMesh (K Mmin : ℕ) (S : ℝ) {B : ℝ} (hB : 0 < B) :
+    ∃ M : ℕ, Mmin ≤ M ∧ 0 < M ∧ ((K + 1 : ℝ) / M) * S < B / 2 := by
+  obtain ⟨M, hM⟩ := exists_nat_gt (max (Mmin : ℝ) (((K + 1 : ℝ) * S) / (B / 2)))
+  obtain ⟨hmin, hratio⟩ := max_lt_iff.mp hM
+  have hpos := (Nat.cast_nonneg Mmin).trans_lt hmin
+  refine ⟨M, (Nat.cast_lt.mp hmin).le, Nat.cast_pos.mp hpos, ?_⟩
+  rw [div_mul_eq_mul_div, div_lt_iff₀ hpos, mul_comm (B / 2)]
+  exact (div_lt_iff₀ (half_pos hB)).mp hratio
+
 /--
 Inputs: a character, a derivative order, a positive lower bound at a real height, and a window
 radius measured in mesh steps.
@@ -2239,45 +2248,18 @@ theorem mesh_deriv_window {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (
             B / 2 ≤
               ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
                   ((σ : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ := by
-  let ε : ℝ := B / (2 * (K + 1 : ℝ))
-  have hε : 0 < ε := by
-    dsimp only [ε]
-    positivity
-  obtain ⟨M, hM, hmesh⟩ := exists_mangoldtMesh hσ n hε
-  have hK : 0 < (K + 1 : ℝ) := by positivity
-  have hwindow :
-    ((K + 1 : ℝ) / M) *
-        (∑' k : ℕ, ArithmeticFunction.vonMangoldt k * (Real.log k) ^ (n + 1) / (k : ℝ) ^ σ) <
-      B / 2 := by
-    calc
-      _ =
-          (K + 1 : ℝ) *
-            ((1 / (M : ℝ)) *
-              (∑' k : ℕ,
-                ArithmeticFunction.vonMangoldt k * (Real.log k) ^ (n + 1) / (k : ℝ) ^ σ)) :=
-        by field_simp
-      _ < (K + 1 : ℝ) * ε := mul_lt_mul_of_pos_left hmesh hK
-      _ = B / 2 := by
-        dsimp only [ε]
-        field_simp
+  let S : ℝ := ∑' k : ℕ, ArithmeticFunction.vonMangoldt k * (Real.log k) ^ (n + 1) / (k : ℝ) ^ σ
+  obtain ⟨M, _, hM, hwindow⟩ := exists_variationMesh K 0 S hB
   refine ⟨M, hM, ?_⟩
   intro m hdist
   apply derivNorm_grid_ge χ hχ hσ M K n m hdist (B / 2)
-  have hlarge' :
-    B / 2 +
-        ((K + 1 : ℝ) / M) *
-          (∑' k : ℕ, ArithmeticFunction.vonMangoldt k * (Real.log k) ^ (n + 1) / (k : ℝ) ^ σ) ≤
-      ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-          ((σ : ℂ) + Complex.I * (t : ℂ))‖ := by
-    linarith only [hwindow, hlarge]
-  exact hlarge'
+  exact (add_le_add_right hwindow.le (B / 2)).trans ((add_halves B).le.trans hlarge)
 
-/-
+/--
 Inputs: a nontrivial character, a derivative lower bound, and a minimum mesh size.
 Claim: some positive mesh at least that large preserves half the derivative lower bound at every
 mesh point in the prescribed window.
-Proof: enlarge the mesh supplied by the variation estimate; the inverse mesh and its variation
-allowance can only decrease.
+Proof: choose the mesh above both the minimum and the threshold for half the margin.
 Role: combines the grid lower bound with a later quantitative mesh-width requirement.
 -/
 theorem mesh_deriv_window_ge {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (hχ : χ ≠ 1) {σ t : ℝ}
@@ -2295,42 +2277,11 @@ theorem mesh_deriv_window_ge {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N
               ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
                   ((σ : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ := by
   let S : ℝ := ∑' k : ℕ, ArithmeticFunction.vonMangoldt k * (Real.log k) ^ (n + 1) / (k : ℝ) ^ σ
-  let ε : ℝ := B / (2 * (K + 1 : ℝ))
-  have hS : 0 ≤ S := by
-    dsimp only [S]
-    exact
-      le_trans (norm_nonneg _)
-        (derivNorm_mangoldt_le χ (s := (σ : ℂ)) (by simpa only [Complex.ofReal_re] using hσ)
-          (n + 1))
-  have hε : 0 < ε := by
-    dsimp only [ε]; positivity
-  obtain ⟨M₀, hM₀, hmesh₀⟩ := exists_mangoldtMesh hσ n hε
-  let M := max M₀ Mmin
-  have hM₀le : (M₀ : ℝ) ≤ (M : ℝ) := by exact_mod_cast le_max_left M₀ Mmin
-  have hMpos : 0 < M := lt_of_lt_of_le hM₀ (le_max_left M₀ Mmin)
-  have hinv : (M : ℝ)⁻¹ ≤ (M₀ : ℝ)⁻¹ := by
-    have hdiv : 1 / (M : ℝ) ≤ 1 / (M₀ : ℝ) := one_div_le_one_div_of_le (Nat.cast_pos.mpr hM₀) hM₀le
-    simpa only [one_div] using hdiv
-  have hratio : ((K + 1 : ℝ) / M) ≤ ((K + 1 : ℝ) / M₀) := by
-    rw [div_eq_mul_inv, div_eq_mul_inv]
-    exact mul_le_mul_of_nonneg_left hinv (by positivity)
-  have hvariation₀ : ((K + 1 : ℝ) / M₀) * S < B / 2 := by
-    calc
-      _ = (K + 1 : ℝ) * ((1 / (M₀ : ℝ)) * S) := by field_simp
-      _ < (K + 1 : ℝ) * ε := mul_lt_mul_of_pos_left hmesh₀ (by positivity)
-      _ = B / 2 := by
-        dsimp only [ε]; field_simp
-  have hvariation : ((K + 1 : ℝ) / M) * S < B / 2 :=
-    lt_of_le_of_lt (mul_le_mul_of_nonneg_right hratio hS) hvariation₀
-  refine ⟨M, le_max_right M₀ Mmin, hMpos, ?_⟩
+  obtain ⟨M, hmin, hMpos, hvariation⟩ := exists_variationMesh K Mmin S hB
+  refine ⟨M, hmin, hMpos, ?_⟩
   intro m hdist
   apply derivNorm_grid_ge χ hχ hσ M K n m hdist (B / 2)
-  have hlower :
-    B / 2 + ((K + 1 : ℝ) / M) * S ≤
-      ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-          ((σ : ℂ) + Complex.I * (t : ℝ))‖ := by
-    linarith only [hvariation, hlarge]
-  exact hlower
+  exact (add_le_add_right hvariation.le (B / 2)).trans ((add_halves B).le.trans hlarge)
 
 /--
 Inputs: an abscissa greater than one, a finite derivative-order range, a minimum mesh size, and
@@ -2363,44 +2314,14 @@ theorem exists_scaledMesh {σ : ℝ} (hσ : 1 < σ) (nmax K Mmin : ℕ) {B : ℝ
     coeff n * ((2 / (σ - 1)) * (2 * ((n + 2 : ℕ) : ℝ) / (σ - 1)) ^ (n + 2))
   let Smax : ℝ := ∑ n ∈ Finset.range (nmax + 1), variationBound n
   have hη : 0 < σ - 1 := by linarith only [hσ]
-  have hcoeff : ∀ n, 0 < coeff n := by
-    intro n
-    dsimp only [coeff]
-    positivity
-  have hvariationBound : ∀ n, 0 < variationBound n := by
-    intro n
-    dsimp only [variationBound]
-    positivity
-  have hSmax : 0 < Smax := by
-    dsimp only [Smax]
-    have hzero : 0 ∈ Finset.range (nmax + 1) := by
-      simp only [Finset.mem_range]
-      omega
-    have hsum := Finset.single_le_sum (fun i hi => (hvariationBound i).le) hzero
-    exact lt_of_lt_of_le (hvariationBound 0) hsum
-  let ε : ℝ := B / (2 * (K + 1 : ℝ))
-  have hε : 0 < ε := by
-    dsimp only [ε]; positivity
-  obtain ⟨M₀, hM₀ratio⟩ := exists_nat_gt (Smax / ε)
-  have hM₀pos : 0 < (M₀ : ℝ) := by
-    have hratio : 0 ≤ Smax / ε := div_nonneg hSmax.le hε.le
-    exact lt_of_le_of_lt hratio hM₀ratio
-  have hM₀bound : Smax / (M₀ : ℝ) < ε := by
-    apply (div_lt_iff₀ hM₀pos).2
-    simpa only [mul_comm] using (div_lt_iff₀ hε).1 hM₀ratio
-  let M := max M₀ Mmin
-  have hM₀le : (M₀ : ℝ) ≤ (M : ℝ) := by exact_mod_cast le_max_left M₀ Mmin
-  have hMpos : 0 < M := lt_of_lt_of_le (Nat.cast_pos.mp hM₀pos) (le_max_left M₀ Mmin)
-  have hMbound : Smax / (M : ℝ) < ε :=
-    lt_of_le_of_lt (div_le_div_of_nonneg_left hSmax.le hM₀pos hM₀le) hM₀bound
-  have hK : 0 < (K + 1 : ℝ) := by positivity
-  have hvariation : ((K + 1 : ℝ) / M) * Smax < B / 2 := by
-    calc
-      _ = (K + 1 : ℝ) * (Smax / M) := by field_simp
-      _ < (K + 1 : ℝ) * ε := mul_lt_mul_of_pos_left hMbound hK
-      _ = B / 2 := by
-        dsimp only [ε]; field_simp
-  refine ⟨M, le_max_right M₀ Mmin, hMpos, ?_⟩
+  have hcoeff (n : ℕ) : 0 < coeff n :=
+    div_pos (pow_pos hη _) (Nat.cast_pos.mpr (Nat.factorial_pos n))
+  have hvariationBound (n : ℕ) : 0 ≤ variationBound n :=
+    mul_nonneg (hcoeff n).le
+      (mul_nonneg (div_nonneg zero_le_two hη.le)
+        (pow_nonneg (div_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _)) hη.le) _))
+  obtain ⟨M, hmin, hMpos, hvariation⟩ := exists_variationMesh K Mmin Smax hB
+  refine ⟨M, hmin, hMpos, ?_⟩
   intro N inst χ hχ t n hn hlarge m hdist
   have hseries := mangoldtSum_power_le hσ (n + 1)
   have hscaledSeries :
@@ -2410,16 +2331,18 @@ theorem exists_scaledMesh {σ : ℝ} (hσ : 1 < σ) (nmax K Mmin : ℕ) {B : ℝ
     have hterm : variationBound n ≤ Smax := by
       dsimp only [Smax]
       exact
-        Finset.single_le_sum (fun i hi => (hvariationBound i).le)
-          (by
-            simp only [Finset.mem_range]; omega)
+        Finset.single_le_sum (fun i _ => hvariationBound i)
+          (Finset.mem_range.mpr (Nat.lt_succ_of_le hn))
     exact le_trans (by simpa only [variationBound] using hpoint) hterm
   have hvariationScaled :
     ((K + 1 : ℝ) / M) *
         (coeff n *
           (∑' k : ℕ, ArithmeticFunction.vonMangoldt k * (Real.log k) ^ (n + 1) / (k : ℝ) ^ σ)) <
       B / 2 :=
-    lt_of_le_of_lt (mul_le_mul_of_nonneg_left hscaledSeries (by positivity)) hvariation
+    lt_of_le_of_lt
+      (mul_le_mul_of_nonneg_left hscaledSeries
+        (div_nonneg (Nat.cast_add_one_pos K).le (Nat.cast_nonneg _)))
+      hvariation
   have hmarginScaled :
     B / 2 +
         ((K + 1 : ℝ) / M) *
@@ -2430,43 +2353,19 @@ theorem exists_scaledMesh {σ : ℝ} (hσ : 1 < σ) (nmax K Mmin : ℕ) {B : ℝ
             ((σ : ℂ) + Complex.I * (t : ℂ))‖ := by
     linarith only [hvariationScaled, hlarge]
   have hcoeffpos := hcoeff n
+  have hhalf : coeff n * (B / (2 * coeff n)) = B / 2 := by
+    rw [← div_div, mul_div_cancel₀ _ hcoeffpos.ne']
   have hmargin :
     B / (2 * coeff n) +
         ((K + 1 : ℝ) / M) *
           (∑' k : ℕ, ArithmeticFunction.vonMangoldt k * (Real.log k) ^ (n + 1) / (k : ℝ) ^ σ) ≤
       ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
           ((σ : ℂ) + Complex.I * (t : ℂ))‖ := by
-    have hmul :
-      coeff n *
-          (B / (2 * coeff n) +
-            ((K + 1 : ℝ) / M) *
-              (∑' k : ℕ, ArithmeticFunction.vonMangoldt k * (Real.log k) ^ (n + 1) / (k : ℝ) ^ σ)) ≤
-        coeff n *
-          ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
-              ((σ : ℂ) + Complex.I * (t : ℂ))‖ := by
-      calc
-        _ =
-            coeff n * (B / (2 * coeff n)) +
-              coeff n *
-                (((K + 1 : ℝ) / M) *
-                  (∑' k : ℕ,
-                    ArithmeticFunction.vonMangoldt k * (Real.log k) ^ (n + 1) / (k : ℝ) ^ σ)) :=
-          by rw [mul_add]
-        _ =
-            B / 2 +
-              ((K + 1 : ℝ) / M) *
-                (coeff n *
-                  (∑' k : ℕ,
-                    ArithmeticFunction.vonMangoldt k * (Real.log k) ^ (n + 1) / (k : ℝ) ^ σ)) :=
-          by
-          congr 1
-          · field_simp [ne_of_gt hcoeffpos]
-          · ring
-        _ ≤ _ := hmarginScaled
-    exact le_of_mul_le_mul_left hmul hcoeffpos
+    apply le_of_mul_le_mul_left _ hcoeffpos
+    rw [mul_add, hhalf, mul_left_comm (coeff n)]
+    exact hmarginScaled
   have hraw := derivNorm_grid_ge χ hχ hσ M K n m hdist (B / (2 * coeff n)) hmargin
   have hmul := mul_le_mul_of_nonneg_left hraw (le_of_lt hcoeffpos)
-  have hhalf : coeff n * (B / (2 * coeff n)) = B / 2 := by field_simp [ne_of_gt hcoeffpos]
   rw [hhalf] at hmul
   simpa only [coeff] using hmul
 
@@ -2494,38 +2393,18 @@ theorem exists_uniformMesh {σ : ℝ} (hσ : 1 < σ) (hσsmall : σ - 1 ≤ 1) (
                   ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ))
                       ((σ : ℂ) + Complex.I * (((m : ℝ) / M : ℝ) : ℂ))‖ := by
   let Smax : ℝ := (2 / (σ - 1)) * (2 * ((nmax + 2 : ℕ) : ℝ) / (σ - 1)) ^ (nmax + 2)
-  let ε : ℝ := B / (2 * (K + 1 : ℝ))
-  have hSmax : 0 < Smax := by
-    dsimp only [Smax]; positivity
-  have hε : 0 < ε := by
-    dsimp only [ε]; positivity
-  obtain ⟨M₀, hMratio⟩ := exists_nat_gt (Smax / ε)
-  have hM₀pos : 0 < (M₀ : ℝ) := by
-    have hratio : 0 ≤ Smax / ε := div_nonneg hSmax.le hε.le
-    exact lt_of_le_of_lt hratio hMratio
-  have hM₀bound : Smax / (M₀ : ℝ) < ε := by
-    apply (div_lt_iff₀ hM₀pos).2
-    simpa only [mul_comm] using (div_lt_iff₀ hε).1 hMratio
-  let M := max M₀ Mmin
-  have hM₀le : (M₀ : ℝ) ≤ (M : ℝ) := by exact_mod_cast le_max_left M₀ Mmin
-  have hMpos : 0 < M := lt_of_lt_of_le (Nat.cast_pos.mp hM₀pos) (le_max_left M₀ Mmin)
-  have hMbound : Smax / (M : ℝ) < ε :=
-    lt_of_le_of_lt (div_le_div_of_nonneg_left hSmax.le hM₀pos hM₀le) hM₀bound
-  have hK : 0 < (K + 1 : ℝ) := by positivity
-  have hvariation : ((K + 1 : ℝ) / M) * Smax < B / 2 := by
-    calc
-      _ = (K + 1 : ℝ) * (Smax / M) := by field_simp
-      _ < (K + 1 : ℝ) * ε := mul_lt_mul_of_pos_left hMbound hK
-      _ = B / 2 := by
-        dsimp only [ε]; field_simp
-  refine ⟨M, le_max_right M₀ Mmin, hMpos, ?_⟩
+  obtain ⟨M, hmin, hMpos, hvariation⟩ := exists_variationMesh K Mmin Smax hB
+  refine ⟨M, hmin, hMpos, ?_⟩
   intro N inst χ hχ t n hn hlarge m hdist
   have hseries := mangoldtSum_uniform hσ hσsmall n nmax hn
   have hvariationN :
     ((K + 1 : ℝ) / M) *
         (∑' k : ℕ, ArithmeticFunction.vonMangoldt k * (Real.log k) ^ (n + 1) / (k : ℝ) ^ σ) <
       B / 2 :=
-    lt_of_le_of_lt (mul_le_mul_of_nonneg_left hseries (by positivity)) hvariation
+    lt_of_le_of_lt
+      (mul_le_mul_of_nonneg_left hseries
+        (div_nonneg (Nat.cast_add_one_pos K).le (Nat.cast_nonneg _)))
+      hvariation
   apply derivNorm_grid_ge χ hχ hσ M K n m hdist (B / 2)
   linarith only [hvariationN, hlarge]
 
@@ -2558,19 +2437,13 @@ theorem real_deriv_window {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (
         (derivNorm_mangoldt_le χ (s := (σ : ℂ)) (by simpa only [Complex.ofReal_re] using hσ)
           (n + 1))
   let δ : ℝ := B / (2 * (S + 1))
-  have hδ : 0 < δ := by
-    dsimp only [δ]
-    positivity
-  have hratio : S / (S + 1) ≤ 1 := by
-    apply (div_le_one (by linarith only [hS])).2
-    linarith only [hS]
+  have hden : 0 < S + 1 := add_pos_of_nonneg_of_pos hS zero_lt_one
+  have hδ : 0 < δ := div_pos hB (mul_pos zero_lt_two hden)
+  have hratio : S / (S + 1) ≤ 1 := (div_le_one hden).mpr (le_add_of_nonneg_right zero_le_one)
   have hδS : δ * S ≤ B / 2 := by
-    calc
-      δ * S = (B / 2) * (S / (S + 1)) := by
-        dsimp only [δ]
-        field_simp
-      _ ≤ (B / 2) * 1 := mul_le_mul_of_nonneg_left hratio (show 0 ≤ B / 2 by positivity)
-      _ = B / 2 := by ring
+    dsimp only [δ]
+    rw [← div_div, div_mul_eq_mul_div, mul_div_assoc]
+    exact mul_le_of_le_one_right (half_pos hB).le hratio
   refine ⟨δ, hδ, ?_⟩
   intro u hu
   let s : ℂ := (σ : ℂ) + Complex.I * (u : ℂ)

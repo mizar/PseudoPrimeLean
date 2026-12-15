@@ -281,7 +281,7 @@ private theorem cgl_gammaR_bounded {c : ℝ} :
   obtain ⟨B, hB⟩ := isCompact_Icc.exists_bound_of_continuousOn hc
   refine ⟨|B|, abs_nonneg _, ?_⟩
   intro w hw hw'
-  have hre : (w / 2).re = w.re / 2 := by norm_num [Complex.div_re]
+  have hre : (w / 2).re = w.re / 2 := Complex.div_ofNat_re w 2
   have hGamma :=
     Analysis.norm_Gamma_le_realGamma (s := w / 2)
       (by
@@ -308,8 +308,7 @@ private theorem cgl_completed_linear_strip {q : ℕ} [NeZero q] (hq : 1 < q) {c 
             χ ≠ 1 → ∀ w : ℂ, |w.re - 1 / 2| ≤ c → ‖χ.completedLFunction w‖ ≤ B * (1 + ‖w‖) := by
   obtain ⟨G, hG, hGamma⟩ := cgl_gammaR_bounded (c := c)
   let B := 2 * (q : ℝ) * G
-  have hB : 0 ≤ B := by
-    dsimp only [B]; positivity
+  have hB : 0 ≤ B := by exact mul_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _)) hG
   have hright (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (w : ℂ) (hw : 1 / 2 ≤ w.re)
     (hw' : w.re ≤ 1 / 2 + c) : ‖χ.completedLFunction w‖ ≤ B * ‖w‖ := by
     have hΓ : ‖χ.gammaFactor w‖ ≤ G := by
@@ -338,7 +337,7 @@ private theorem cgl_completed_linear_strip {q : ℕ} [NeZero q] (hq : 1 < q) {c 
     rw [he', norm_mul]
     exact
       (mul_le_mul (DirichletL.norm_lFunction_le_two_mul hq hχ hw) hΓ (norm_nonneg _)
-            (by positivity)).trans_eq
+            (mul_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _)) (norm_nonneg _))).trans_eq
         (by
           dsimp only [B]; ring)
   have hq₁ : (1 : ℝ) ≤ q := Nat.one_le_cast.mpr (Nat.zero_lt_one.trans hq)
@@ -350,7 +349,8 @@ private theorem cgl_completed_linear_strip {q : ℕ} [NeZero q] (hq : 1 < q) {c 
   · refine (hright χ hχ w h (by linarith only [hu])).trans ?_
     exact
       mul_le_mul (le_mul_of_one_le_left hB (Real.one_le_rpow hq₁ hc))
-        (le_add_of_nonneg_left zero_le_one) (norm_nonneg _) (by positivity)
+        (le_add_of_nonneg_left zero_le_one) (norm_nonneg _)
+        (mul_nonneg (Real.rpow_nonneg hq₀.le _) hB)
   have h' : 1 / 2 ≤ (1 - w).re := by
     rw [Complex.sub_re, Complex.one_re]
     linarith only [lt_of_not_ge h]
@@ -362,7 +362,7 @@ private theorem cgl_completed_linear_strip {q : ℕ} [NeZero q] (hq : 1 < q) {c 
   have hnorm : ‖(q : ℂ) ^ (1 / 2 - w)‖ ≤ (q : ℝ) ^ c := by
     rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos hq₀]
     apply Real.rpow_le_rpow_of_exponent_le hq₁
-    rw [Complex.sub_re, show ((1 / 2 : ℂ)).re = 1 / 2 by norm_num [Complex.div_re]]
+    rw [Complex.sub_re, Complex.div_ofNat_re, Complex.one_re]
     linarith only [hl]
   rw [he, norm_mul, norm_mul, DirichletCharacter.norm_rootNumber hp, mul_one]
   refine
@@ -372,6 +372,11 @@ private theorem cgl_completed_linear_strip {q : ℕ} [NeZero q] (hq : 1 < q) {c 
   have hn : ‖1 - w‖ ≤ 1 + ‖w‖ := by simpa only [norm_one] using (norm_sub_le (1 : ℂ) w)
   rw [mul_assoc ((q : ℝ) ^ c) B]
   exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hn hB) (Real.rpow_nonneg hq₀.le _)
+
+/-- The quadratic denominator of the Gaussian bound is positive at every
+real height since a square is nonnegative. This also covers the contour at height zero. -/
+private theorem cgl_gaussian_denom_pos (t : ℝ) : 0 < 1 + t ^ 2 := by
+  exact add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _)
 
 private theorem cgl_gaussian_poly_bound (t : ℝ) :
     Real.exp (-(t ^ 2)) * (1 + |t|) ^ 2 ≤ 4 / (1 + t ^ 2) := by
@@ -383,10 +388,10 @@ private theorem cgl_gaussian_poly_bound (t : ℝ) :
   have hh := Real.quadratic_le_exp_of_nonneg (sq_nonneg t)
   have hh' : (1 + t ^ 2) ^ 2 ≤ 2 * Real.exp (t ^ 2) := by nlinarith only [hh]
   rw [Real.exp_neg]
-  apply (le_div_iff₀ (by positivity : 0 < 1 + t ^ 2)).mpr
+  apply (le_div_iff₀ (cgl_gaussian_denom_pos t)).mpr
   rw [mul_assoc, inv_mul_eq_div]
   apply (div_le_iff₀ (Real.exp_pos _)).mpr
-  have hm := mul_le_mul_of_nonneg_right hs (show 0 ≤ 1 + t ^ 2 by positivity)
+  have hm := mul_le_mul_of_nonneg_right hs (cgl_gaussian_denom_pos t).le
   nlinarith only [hm, hh']
 
 /-- A numerator with inverse-square decay across a strip gives integrable
@@ -419,7 +424,8 @@ private theorem cgl_residue_of_strip_decay {F : ℂ → ℂ} (hF : Differentiabl
     rw [norm_div]
     refine
       ((div_le_div_of_nonneg_right (hbound d t hd.le) (hc.le.trans (hn t))).trans
-            (div_le_div_of_nonneg_left (by positivity) hc (hn t))).trans_eq
+            (div_le_div_of_nonneg_left (div_nonneg hA (cgl_gaussian_denom_pos t).le) hc
+              (hn t))).trans_eq
         ?_
     ring
   have hhor (e : ℝ) (he : e = 1 ∨ e = -1) :
@@ -443,8 +449,8 @@ private theorem cgl_residue_of_strip_decay {F : ℂ → ℂ} (hF : Differentiabl
       have ha : |t| = (n : ℝ) + 1 := by
         dsimp only [t]
         rcases he with h | h
-        · rw [h, one_mul, abs_of_nonneg (by positivity)]
-        · rw [h, neg_one_mul, abs_neg, abs_of_nonneg (by positivity)]
+        · rw [h, one_mul, abs_of_nonneg ((Nat.cast_add_one_pos n).le)]
+        · rw [h, neg_one_mul, abs_neg, abs_of_nonneg ((Nat.cast_add_one_pos n).le)]
       have hnorm := Complex.abs_im_le_norm z
       rw [him, ha] at hnorm
       have h₁ : (1 : ℝ) ≤ ‖z‖ := (le_add_of_nonneg_left (Nat.cast_nonneg (α := ℝ) n)).trans hnorm
@@ -455,7 +461,7 @@ private theorem cgl_residue_of_strip_decay {F : ℂ → ℂ} (hF : Differentiabl
       rw [norm_div]
       exact
         ((div_le_self (norm_nonneg _) h₁).trans (hbound x t hxa)).trans
-          (div_le_div_of_nonneg_left hA (by positivity) h₂)
+          (div_le_div_of_nonneg_left hA (Nat.cast_add_one_pos n) h₂)
     · have h := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul A
       simp only [div_eq_mul_inv, one_mul, mul_zero] at h
       simpa only [div_eq_mul_inv, zero_mul] using h.mul_const |c - (-c)|
@@ -493,10 +499,8 @@ theorem cgl_completed_pair_gaussian_integral {q : ℕ} [NeZero q] (hq : 1 < q)
   obtain ⟨B, hB, hstrip⟩ := cgl_completed_linear_strip hq hc.le
   let D := (q : ℝ) ^ c * (B * (1 + ‖s‖ + c)) ^ 2
   let A := 4 * Real.exp (c ^ 2) * D
-  have hD : 0 ≤ D := by
-    dsimp only [D]; positivity
-  have hA : 0 ≤ A := by
-    dsimp only [A]; positivity
+  have hD : 0 ≤ D := by exact mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) (sq_nonneg _)
+  have hA : 0 ≤ A := by exact mul_nonneg (mul_nonneg zero_le_four (Real.exp_pos _).le) hD
   have hbound (x t : ℝ) (hx : |x| ≤ c) : ‖F ((x : ℂ) + t * Complex.I)‖ ≤ A / (1 + t ^ 2) := by
     let z : ℂ := (x : ℂ) + t * Complex.I
     have hre : z.re = x := by
@@ -536,8 +540,9 @@ theorem cgl_completed_pair_gaussian_integral {q : ℕ} [NeZero q] (hq : 1 < q)
     have hf : ‖cglCompletedPair χ s z‖ ≤ D * (1 + |t|) ^ 2 := by
       rw [cglCompletedPair, norm_mul, norm_mul]
       exact
-        (mul_le_mul hqpow (mul_le_mul h₁ h₂ (norm_nonneg _) (by positivity)) (by positivity)
-              (by positivity)).trans_eq
+        (mul_le_mul hqpow (mul_le_mul h₁ h₂ (norm_nonneg _) ((norm_nonneg _).trans h₁))
+              (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+              (Real.rpow_nonneg (Nat.cast_nonneg _) _)).trans_eq
           (by
             dsimp only [D]; ring)
     have hE : ‖Complex.exp (z ^ 2)‖ ≤ Real.exp (c ^ 2) * Real.exp (-(t ^ 2)) := by
@@ -549,7 +554,7 @@ theorem cgl_completed_pair_gaussian_integral {q : ℕ} [NeZero q] (hq : 1 < q)
     change ‖F z‖ ≤ _
     dsimp only [F]
     rw [norm_mul]
-    have h := mul_le_mul hE hf (norm_nonneg _) (by positivity)
+    have h := mul_le_mul hE hf (norm_nonneg _) ((norm_nonneg _).trans hE)
     have hg :=
       mul_le_mul_of_nonneg_left (cgl_gaussian_poly_bound t)
         (mul_nonneg (Real.exp_pos (c ^ 2)).le hD)
@@ -625,7 +630,8 @@ theorem cgl_norm_gamma_shift_le {q : ℕ} (χ : DirichletCharacter ℂ q) {s z :
   have hδ : (0 : ℝ) < 1 / 4 := by norm_num only
   have hpow (w : ℂ) (hw : ‖w‖ ≤ ‖s‖ + 1) :
     (‖w‖ + ‖z‖ + 1) ^ (z.re / 2) ≤ (‖s‖ + ‖z‖ + 2) ^ (z.re / 2) :=
-    Real.rpow_le_rpow (by positivity) (by linarith only [hw]) (div_nonneg hz zero_le_two)
+    Real.rpow_le_rpow (add_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _)) zero_le_one)
+      (by linarith only [hw]) (div_nonneg hz zero_le_two)
   have hG (w : ℂ) (hw : 2 * (1 / 4 : ℝ) ≤ w.re) (hn : ‖w‖ ≤ ‖s‖ + 1) :
     ‖Complex.Gammaℝ (w + z)‖ ≤
       ‖Complex.Gammaℝ w‖ * (‖s‖ + ‖z‖ + 2) ^ (z.re / 2) *
@@ -658,6 +664,21 @@ private theorem cgl_gamma_inv_conj {q : ℕ} (χ : DirichletCharacter ℂ q) (s 
       Complex.Gammaℝ_conj]
     simp only [map_one]
 
+/-- For a complex argument and a nonnegative shift size, the scale in the gamma
+estimate is positive. The constant two gives a strict lower bound even at zero. -/
+private theorem cgl_contour_scale_pos (s : ℂ) {x : ℝ} (hx : 0 ≤ x) : 0 < ‖s‖ + x + 2 := by
+  exact add_pos_of_nonneg_of_pos (add_nonneg (norm_nonneg _) hx) zero_lt_two
+
+/-- For positive scale M, squaring the gamma majorant doubles both exponents.
+Use the addition laws for real powers and exponentials to give the same bound
+for the conjugate pair and the square. -/
+private theorem cgl_gamma_majorant_sq (G B : ℝ) (z : ℂ) {M : ℝ} (hM : 0 < M) :
+    (G * M ^ (z.re / 2) * Real.exp (B * (z.re / 2) + (Real.pi + B) * (|z.im| / 2))) ^ 2 =
+      G ^ 2 * (M ^ z.re * Real.exp (B * z.re + (Real.pi + B) * |z.im|)) := by
+  rw [mul_pow, mul_pow, pow_two (M ^ (z.re / 2)), ← Real.rpow_add hM, pow_two (Real.exp _), ←
+    Real.exp_add, mul_assoc]
+  congr 3 <;> ring
+
 /-- The normalized contour weight has a uniform power bound in the
 modulus and argument size. The Gaussian retains quadratic decay in the
 imaginary shift after the archimedean factors are estimated. -/
@@ -680,17 +701,11 @@ theorem cgl_norm_pair_weight_le {q : ℕ} (hq : 0 < q) (χ : DirichletCharacter 
       cgl_norm_gamma_shift_le χ⁻¹ (s := (starRingEnd ℂ) s)
         (by simpa only [Complex.conj_re] using hs) hz
     simpa only [G, M, E, B, cgl_gamma_inv_conj, Complex.norm_conj] using h
-  have hp :
-    (G * M ^ (z.re / 2) * Real.exp E) ^ 2 =
-      G ^ 2 * (M ^ z.re * Real.exp (B * z.re + (Real.pi + B) * |z.im|)) := by
-    rw [mul_pow, mul_pow, pow_two (M ^ (z.re / 2)), ← Real.rpow_add (by positivity : 0 < M),
-      pow_two (Real.exp E), ← Real.exp_add]
-    rw [show z.re / 2 + z.re / 2 = z.re by ring,
-      show E + E = B * z.re + (Real.pi + B) * |z.im| by
-        dsimp only [E]; ring,
-      mul_assoc]
+  have hM : 0 < M := cgl_contour_scale_pos s (norm_nonneg z)
+  have hp := cgl_gamma_majorant_sq G B z hM
   have hprod :=
-    (mul_le_mul h₁ h₂ (norm_nonneg _) (by positivity)).trans_eq ((pow_two _).symm.trans hp)
+    (mul_le_mul h₁ h₂ (norm_nonneg _) ((norm_nonneg _).trans h₁)).trans_eq
+      ((pow_two _).symm.trans hp)
   have hq' : 0 < (q : ℝ) := Nat.cast_pos.mpr hq
   rw [cglPairWeight, norm_div, norm_mul, norm_mul, norm_mul, norm_mul, Complex.norm_real,
     Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), Complex.norm_exp, ← Complex.ofReal_natCast,
@@ -698,9 +713,9 @@ theorem cgl_norm_pair_weight_le {q : ℕ} (hq : 0 < q) (χ : DirichletCharacter 
   simp only [mul_assoc]
   refine
     (div_le_div_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hprod (by positivity))
+          (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hprod (Real.rpow_nonneg hq'.le _))
             (Real.exp_pos _).le)
-          (by positivity)).trans_eq
+          (mul_nonneg (norm_nonneg _) (sq_nonneg _))).trans_eq
       ?_
   have hcancel (a : ℝ) : a * G ^ 2 / (‖z‖ * G ^ 2) = a / ‖z‖ :=
     mul_div_mul_right _ _ (pow_ne_zero _ hG.ne')
@@ -716,7 +731,7 @@ theorem cgl_norm_pair_weight_le {q : ℕ} (hq : 0 < q) (χ : DirichletCharacter 
     rw [← Real.exp_add]
     congr 1
     ring
-  rw [Real.mul_rpow hq'.le (by positivity : 0 ≤ M), hexp]
+  rw [Real.mul_rpow hq'.le hM.le, hexp]
   ring
 
 /-- For a primitive nonprincipal character on the critical line, the
@@ -831,9 +846,8 @@ private theorem cgl_square_gaussian_decay {q : ℕ} [NeZero q] (hq : 1 < q)
               A / (1 + t ^ 2) := by
   obtain ⟨B, hB, hstrip⟩ := cgl_completed_linear_strip hq hc.le
   let D := (q : ℝ) ^ c * (B * (1 + ‖s‖ + c)) ^ 2
-  refine
-    ⟨4 * Real.exp (c ^ 2) * D, by
-      dsimp only [D]; positivity, ?_⟩
+  have hD : 0 ≤ D := mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) (sq_nonneg _)
+  refine ⟨4 * Real.exp (c ^ 2) * D, mul_nonneg (mul_nonneg zero_le_four (Real.exp_pos _).le) hD, ?_⟩
   intro x t hx
   let z : ℂ := (x : ℂ) + t * Complex.I
   have hre : z.re = x := by
@@ -863,8 +877,8 @@ private theorem cgl_square_gaussian_decay {q : ℕ} [NeZero q] (hq : 1 < q)
   have hf : ‖cglCompletedSquare χ s z‖ ≤ D * (1 + |t|) ^ 2 := by
     rw [cglCompletedSquare, norm_mul, norm_pow]
     exact
-      (mul_le_mul hqpow (pow_le_pow_left₀ (norm_nonneg _) h₁ 2) (by positivity)
-            (by positivity)).trans_eq
+      (mul_le_mul hqpow (pow_le_pow_left₀ (norm_nonneg _) h₁ 2) (sq_nonneg _)
+            (Real.rpow_nonneg (Nat.cast_nonneg _) _)).trans_eq
         (by
           dsimp only [D]; ring)
   have hE : ‖Complex.exp (z ^ 2)‖ ≤ Real.exp (c ^ 2) * Real.exp (-(t ^ 2)) := by
@@ -875,9 +889,7 @@ private theorem cgl_square_gaussian_decay {q : ℕ} [NeZero q] (hq : 1 < q)
     nlinarith only [hh]
   change ‖Complex.exp (z ^ 2) * cglCompletedSquare χ s z‖ ≤ _
   rw [norm_mul]
-  have hD : 0 ≤ D := by
-    dsimp only [D]; positivity
-  have h := mul_le_mul hE hf (norm_nonneg _) (by positivity)
+  have h := mul_le_mul hE hf (norm_nonneg _) ((norm_nonneg _).trans hE)
   have hg :=
     mul_le_mul_of_nonneg_left (cgl_gaussian_poly_bound t) (mul_nonneg (Real.exp_pos (c ^ 2)).le hD)
   exact h.trans ((le_of_eq (by ring)).trans (hg.trans_eq (by ring)))
@@ -956,15 +968,8 @@ theorem cgl_norm_square_weight_le {q : ℕ} (hq : 0 < q) (χ : DirichletCharacte
   have hG : 0 < G := norm_pos_iff.mpr (cgl_gamma_ne_zero χ (by linarith only [hs]))
   have h₁ : ‖χ.gammaFactor (s + z)‖ ≤ G * M ^ (z.re / 2) * Real.exp E :=
     cgl_norm_gamma_shift_le χ hs hz
-  have hp :
-    (G * M ^ (z.re / 2) * Real.exp E) ^ 2 =
-      G ^ 2 * (M ^ z.re * Real.exp (B * z.re + (Real.pi + B) * |z.im|)) := by
-    rw [mul_pow, mul_pow, pow_two (M ^ (z.re / 2)), ← Real.rpow_add (by positivity : 0 < M),
-      pow_two (Real.exp E), ← Real.exp_add]
-    rw [show z.re / 2 + z.re / 2 = z.re by ring,
-      show E + E = B * z.re + (Real.pi + B) * |z.im| by
-        dsimp only [E]; ring,
-      mul_assoc]
+  have hM : 0 < M := cgl_contour_scale_pos s (norm_nonneg z)
+  have hp := cgl_gamma_majorant_sq G B z hM
   have hprod := (pow_le_pow_left₀ (norm_nonneg _) h₁ 2).trans_eq hp
   have hq' : 0 < (q : ℝ) := Nat.cast_pos.mpr hq
   rw [cglSquareWeight, norm_div, norm_mul, norm_mul, norm_mul, norm_pow, norm_pow, Complex.norm_exp,
@@ -973,9 +978,9 @@ theorem cgl_norm_square_weight_le {q : ℕ} (hq : 0 < q) (χ : DirichletCharacte
   simp only [mul_assoc]
   refine
     (div_le_div_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hprod (by positivity))
+          (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hprod (Real.rpow_nonneg hq'.le _))
             (Real.exp_pos _).le)
-          (by positivity)).trans_eq
+          (mul_nonneg (norm_nonneg _) (sq_nonneg _))).trans_eq
       ?_
   have hcancel (a : ℝ) : a * G ^ 2 / (‖z‖ * G ^ 2) = a / ‖z‖ :=
     mul_div_mul_right _ _ (pow_ne_zero _ hG.ne')
@@ -991,7 +996,7 @@ theorem cgl_norm_square_weight_le {q : ℕ} (hq : 0 < q) (χ : DirichletCharacte
     rw [← Real.exp_add]
     congr 1
     ring
-  rw [Real.mul_rpow hq'.le (by positivity : 0 ≤ M), hexp]
+  rw [Real.mul_rpow hq'.le hM.le, hexp]
   ring
 
 /-- At critical real part, the coefficient of the dual ordinary square
@@ -1100,24 +1105,18 @@ theorem cgl_square_line_bound {q : ℕ} (hq : 0 < q) (χ : DirichletCharacter �
     dsimp only [H] at hH ⊢
     nlinarith only [hnorm, mul_nonneg hH (abs_nonneg t)]
   have hq' : 0 ≤ (q : ℝ) := Nat.cast_nonneg q
+  have hH : 0 ≤ H := (cgl_contour_scale_pos s hc.le).le
+  have ht₀ : 0 < 1 + |t| := add_pos_of_pos_of_nonneg zero_lt_one (abs_nonneg _)
+  have hqH := mul_nonneg hq' hH
   have hp :=
-    Real.rpow_le_rpow (by positivity : 0 ≤ (q : ℝ) * (‖s‖ + ‖z‖ + 2))
+    Real.rpow_le_rpow (mul_nonneg hq' (cgl_contour_scale_pos s (norm_nonneg z)).le)
       (mul_le_mul_of_nonneg_left hbase hq') hc.le
-  rw [← mul_assoc,
-    Real.mul_rpow (x := (q : ℝ) * H) (y := 1 + |t|)
-      (by
-        dsimp only [H]; positivity)
-      (by positivity)] at hp
-  have hlog := Real.log_le_sub_one_of_pos (by positivity : 0 < 1 + |t|)
+  rw [← mul_assoc, Real.mul_rpow hqH ht₀.le] at hp
+  have hlog := Real.log_le_sub_one_of_pos ht₀
   have he : (1 + |t|) ^ c ≤ Real.exp (c * |t|) := by
-    rw [Real.rpow_def_of_pos (by positivity)]
+    rw [Real.rpow_def_of_pos ht₀]
     exact Real.exp_le_exp.mpr (by nlinarith only [mul_le_mul_of_nonneg_right hlog hc.le])
-  have hcoef : 0 ≤ ((q : ℝ) * H) ^ c :=
-    Real.rpow_nonneg
-      (mul_nonneg hq'
-        (by
-          dsimp only [H]; positivity))
-      _
+  have hcoef : 0 ≤ ((q : ℝ) * H) ^ c := Real.rpow_nonneg hqH _
   have hpow := hp.trans (mul_le_mul_of_nonneg_left he hcoef)
   have h :=
     cgl_norm_square_weight_le hq χ hs (z := z)
@@ -1130,7 +1129,10 @@ theorem cgl_square_line_bound {q : ℕ} (hq : 0 < q) (χ : DirichletCharacter �
       ((div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hpow (Real.exp_pos _).le)
             (norm_nonneg z)).trans
         ?_)
-  refine (div_le_div_of_nonneg_left (by positivity) hc hden).trans ?_
+  refine
+    (div_le_div_of_nonneg_left
+          (mul_nonneg (mul_nonneg hcoef (Real.exp_pos _).le) (Real.exp_pos _).le) hc hden).trans
+      ?_
   have hsquare := sq_nonneg (|t| - (c + Real.pi + B))
   have hexp :
     Real.exp (c * |t|) * Real.exp (c ^ 2 - t ^ 2 + B * c + (Real.pi + B) * |t|) ≤
@@ -1208,7 +1210,8 @@ theorem cgl_square_series_tail_le {q : ℕ} [NeZero q] (χ : DirichletCharacter 
       _ = (n : ℝ) ^ (σ - w.re) * (‖cglDivisorCoeff n‖ / (n : ℝ) ^ σ) := by
         rw [Real.rpow_sub hnR, div_mul_div_comm, mul_comm ((n : ℝ) ^ w.re),
           mul_div_mul_left _ _ (Real.rpow_pos_of_pos hnR _).ne']
-      _ ≤ _ := mul_le_mul_of_nonneg_right hp (by positivity)
+      _ ≤ _ :=
+        mul_le_mul_of_nonneg_right hp (div_nonneg (norm_nonneg _) (Real.rpow_nonneg hnR.le _))
   change ‖(∑' n, f n) - ∑ n ∈ Finset.range N, f n‖ ≤ C * ∑' n, g n
   rw [← hf.sum_add_tsum_nat_add N, add_sub_cancel_left]
   have hf' := (summable_nat_add_iff N).mpr hf
@@ -1331,9 +1334,7 @@ theorem cgl_square_integral_tail_le {q : ℕ} [NeZero q] (hq : 1 < q) (χ : Diri
     have hweight : ‖W t‖ ≤ A * Real.exp (-(1 / 2 : ℝ) * t ^ 2) :=
       cgl_square_line_bound hq' χ hs hci t
     exact
-      (mul_le_mul hweight htail (norm_nonneg _)
-            (by
-              dsimp only [A]; positivity)).trans_eq
+      (mul_le_mul hweight htail (norm_nonneg _) ((norm_nonneg _).trans hweight)).trans_eq
         (by
           change (A * _ : ℝ) * C = _; ring)
   exact
@@ -1356,7 +1357,7 @@ theorem cgl_square_term_shift {q : ℕ} (hq : 0 < q) (χ : DirichletCharacter �
     have hq' : 0 < (q : ℝ) := Nat.cast_pos.mpr hq
     have hb : Continuous (fun y : ℝ ↦ (q : ℝ) * (‖s‖ + y + 2)) := by fun_prop
     have hid : ContinuousAt (fun y : ℝ ↦ y) x := continuousAt_id
-    have hbase : (q : ℝ) * (‖s‖ + x + 2) ≠ 0 := by positivity
+    have hbase : (q : ℝ) * (‖s‖ + x + 2) ≠ 0 := (mul_pos hq' (cgl_contour_scale_pos s hx'.le)).ne'
     have hp := hb.continuousAt.rpow hid (Or.inl hbase)
     have he : Continuous (fun y : ℝ ↦ Real.exp (y ^ 2 + B * y + (y + Real.pi + B) ^ 2 / 2)) := by
       fun_prop
@@ -1367,8 +1368,10 @@ theorem cgl_square_term_shift {q : ℕ} (hq : 0 < q) (χ : DirichletCharacter �
   refine
     Rectangles.vertical_integral_eq_of_closed_strip
       (fun z hz ↦ cgl_square_term_diff hq χ hs (hc.trans_le hz.1) n) ⟨le_rfl, hcd⟩ ⟨hcd, le_rfl⟩
-      (show 0 ≤ C by
-        dsimp only [C, V]; positivity)
+      (show 0 ≤ C from
+        mul_nonneg
+          (mul_nonneg (mul_nonneg zero_le_four (cgl_gaussian_denom_pos d).le) (le_max_left _ _))
+          (norm_nonneg _))
       (fun z hz ↦ ?_) (fun x hx ↦ cgl_square_term_integrable hq χ hs (hc.trans_le hx.1) n)
   have hx : 0 < z.re := hc.trans_le hz.1
   have hMA : |A z.re| ≤ M := by simpa only [Real.norm_eq_abs] using hM z.re hz
@@ -1389,20 +1392,23 @@ theorem cgl_square_term_shift {q : ℕ} (hq : 0 < q) (χ : DirichletCharacter �
     have hp := pow_le_pow_left₀ (norm_nonneg z) hZ 2
     nlinarith only [hp, sq_abs z.im, sq_nonneg (d - |z.im|),
       mul_nonneg (sq_nonneg d) (sq_nonneg z.im)]
+  have hi := cgl_gaussian_denom_pos z.im
+  have hnz := cgl_gaussian_denom_pos ‖z‖
   have hgauss : Real.exp (-(1 / 2 : ℝ) * z.im ^ 2) ≤ 2 / (1 + z.im ^ 2) := by
     rw [neg_mul, Real.exp_neg, inv_eq_one_div]
-    apply (div_le_div_iff₀ (Real.exp_pos _) (by positivity)).mpr
+    apply (div_le_div_iff₀ (Real.exp_pos _) hi).mpr
     linarith only [Real.add_one_le_exp ((1 / 2 : ℝ) * z.im ^ 2)]
   change ‖cglSquareWeight χ s z * LSeries.term (cglSquareCoeff χ) (s + z) n‖ ≤ _
-  rw [norm_mul, le_div_iff₀ (by positivity)]
+  rw [norm_mul, le_div_iff₀ hnz]
+  have hfactor := mul_nonneg (le_max_left 0 M) (div_nonneg zero_le_two hi.le)
   calc
     _ ≤ (max 0 M * (2 / (1 + z.im ^ 2)) * V) * (2 * (1 + d ^ 2) * (1 + z.im ^ 2)) :=
       mul_le_mul
         (mul_le_mul (hW.trans (mul_le_mul_of_nonneg_left hgauss (le_max_left _ _))) hV
-          (norm_nonneg _) (by positivity))
-        hden (by positivity) (by positivity)
+          (norm_nonneg _) hfactor)
+        hden hnz.le (mul_nonneg hfactor (norm_nonneg _))
     _ = C := by
-      have hn : 1 + z.im ^ 2 ≠ 0 := by positivity
+      have hn : 1 + z.im ^ 2 ≠ 0 := hi.ne'
       calc
         _ = (1 + z.im ^ 2)⁻¹ * (1 + z.im ^ 2) * C := by
           dsimp only [C]

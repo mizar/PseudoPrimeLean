@@ -55,13 +55,9 @@ theorem cgl_lifted_L_norm_le {d q : ℕ} [NeZero d] [NeZero q] (hd : d ∣ q)
 private theorem cgl_fourth_continuous {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) :
     Continuous (fun t : ℝ ↦ ‖χ.LFunction ⟨1 / 2, t⟩‖ ^ 4) := by
   let z (t : ℝ) : ℂ := ⟨1 / 2, t⟩
-  have hz : Continuous z := by
-    have he (t : ℝ) : z t = (1 / 2 : ℂ) + Complex.I * (t : ℂ) := by
-      apply Complex.ext
-      · norm_num [z, Complex.add_re, Complex.mul_re, Complex.div_re]
-      · norm_num [z, Complex.add_im, Complex.mul_im, Complex.div_im]
-    rw [funext he]
-    fun_prop
+  have hz : Continuous z :=
+    Complex.equivRealProdCLM.symm.continuous.comp
+      ((continuous_const (y := (1 / 2 : ℝ))).prodMk continuous_id)
   exact ((DirichletCharacter.differentiable_LFunction hχ).continuous.comp hz).norm.pow 4
 
 /-- The fourth moment of a lifted nonprincipal character is bounded by the
@@ -102,8 +98,7 @@ theorem cgl_fourth_of_conductor_moments {q : ℕ} [NeZero q] (T B : ℝ)
   intro H
   let F (χ : DirichletCharacter ℂ q) := ∫ t in Set.Icc (-T) T, ‖χ.LFunction ⟨1 / 2, t⟩‖ ^ 4
   let K := (q.divisors.card : ℝ) ^ 4
-  have hK : 0 ≤ K := by
-    dsimp only [K]; positivity
+  have hK : 0 ≤ K := by exact pow_nonneg (Nat.cast_nonneg _) _
   have hmap (χ : DirichletCharacter ℂ q) (_ : χ ∈ H) : χ.conductor ∈ q.divisors :=
     Nat.mem_divisors.mpr ⟨χ.conductor_dvd_level, NeZero.ne q⟩
   change (∑ χ ∈ H, F χ) ≤ _
@@ -154,7 +149,8 @@ theorem cgl_fourth_of_conductor_moments {q : ℕ} [NeZero q] (T B : ℝ)
         _ ≤ _ :=
           mul_le_mul_of_nonneg_left
             ((Finset.sum_le_sum_of_subset_of_nonneg hsub
-                  (fun _ _ _ ↦ MeasureTheory.integral_nonneg (fun _ ↦ by positivity))).trans
+                  (fun _ _ _ ↦
+                    MeasureTheory.integral_nonneg (fun _ ↦ pow_nonneg (norm_nonneg _) _))).trans
               (hB (Nat.dvd_of_mem_divisors hd)))
             hK
     _ = _ := by
@@ -214,7 +210,9 @@ theorem cgl_nonprincipal_fourth_of_primitive {δ η A : ℝ} (hδ : 0 ≤ δ) (h
         exact
           (hprim hT).trans
             (mul_le_mul_of_nonneg_left
-              (Real.rpow_le_rpow (by positivity) hdq (by linarith only [hδ])) hA))
+              (Real.rpow_le_rpow (mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans hT)) hdq
+                (by linarith only [hδ]))
+              hA))
   have hdiv : (q.divisors.card : ℝ) ^ 5 ≤ D ^ 5 * Q ^ η := by
     refine (pow_le_pow_left₀ (Nat.cast_nonneg _) hconst _).trans ?_
     rw [mul_pow]

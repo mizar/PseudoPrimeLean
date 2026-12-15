@@ -276,7 +276,10 @@ theorem ingham_moment_terms_le {Q L σ : ℝ} (hQ : 1 ≤ Q) (hL : 0 < L) (hσ :
         (show 1 - 2 * σ ≤ 0 by linarith only [hσ]))
       hQ₀.le
   rw [← Real.rpow_mul hQ₀.le,
-    show 3 / (2 * (2 - σ)) * (2 - 2 * σ) = 3 * (1 - σ) / (2 - σ) by field_simp [hd.ne']] at h₁
+    show 3 / (2 * (2 - σ)) * (2 - 2 * σ) = 3 * (1 - σ) / (2 - σ)
+      by
+      rw [← div_div, div_mul_eq_mul_div]
+      ring] at h₁
   have he : Q * (Q ^ (1 / (2 - σ))) ^ (1 - 2 * σ) = Q ^ (3 * (1 - σ) / (2 - σ)) := by
     rw [← Real.rpow_mul hQ₀.le]
     calc
@@ -284,10 +287,22 @@ theorem ingham_moment_terms_le {Q L σ : ℝ} (hQ : 1 ≤ Q) (hL : 0 < L) (hσ :
       _ = _ := by
         rw [← Real.rpow_add hQ₀]
         congr 1
-        field_simp [hd.ne']
+        apply mul_right_cancel₀ hd.ne'
+        rw [add_mul, mul_right_comm (1 / _), div_mul_cancel₀ _ hd.ne', div_mul_cancel₀ _ hd.ne']
         ring
   rw [he] at h₂
   linarith only [h₁, h₂]
+
+/-- The half-spacing coefficient is nonnegative for
+nonnegative mass and derivative weights. This allows comparison of
+the two moment terms after the separated sampling estimate. -/
+private theorem ingham_mass_nonneg {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) :
+    0 ≤ 96 * Real.pi * (A + 2 * (1 / 2 : ℝ) ^ 2 * B) / (1 / 2) := by
+  exact
+    div_nonneg
+      (mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le)
+        (add_nonneg hA (mul_nonneg (mul_nonneg zero_le_two (sq_nonneg _)) hB)))
+      (by norm_num only)
 
 /-- On the Ingham amplification window, the fixed-level hybrid second moment
 bounds the total number of unit-separated samples by the Ingham power. -/
@@ -309,8 +324,7 @@ private theorem ingham_unit_count {q X : ℕ} [NeZero q] (S : Finset ℕ) (hS : 
     hybridDirichletPoly S (fun n ↦ a n * w.1 (n : ZMod q)) w.2
   have hQ : 1 ≤ Q :=
     one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.mpr (Nat.pos_of_ne_zero (NeZero.ne q))) hT
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C := by exact ingham_mass_nonneg hA (mul_nonneg (sq_nonneg _) hA)
   have hm :=
     separated_moment_of_coeff_energy S hS hT (show (0 : ℝ) < 1 / 2 by norm_num only) H hH
       (by simpa only [show (2 : ℝ) * (1 / 2) = 1 by norm_num only] using hsep) a hA ha
@@ -322,13 +336,26 @@ private theorem ingham_unit_count {q X : ℕ} [NeZero q] (S : Finset ℕ) (hS : 
   have hlog := Real.log_nonneg (Nat.one_le_cast.mpr hX)
   have hc' : 2 * C ≤ 384 * Real.pi * A * (1 + Real.log X) ^ 2 := by
     dsimp only [C]
-    have hp : 0 ≤ 192 * Real.pi * A := by positivity
+    have hp : 0 ≤ 192 * Real.pi * A := mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le) hA
     nlinarith only [mul_nonneg hp hlog, mul_nonneg hp (sq_nonneg (Real.log X))]
   rw [← Finset.card_sigma]
   exact
     (hc.trans (mul_le_mul_of_nonneg_left hs hC)).trans
       ((by rw [← mul_assoc, mul_comm C (2 : ℝ)] : _ ≤ _).trans
         (mul_le_mul_of_nonneg_right hc' (Real.rpow_nonneg (zero_le_one.trans hQ) _)))
+
+/-- The uniform polynomial weight is nonnegative for every real amplitude
+and natural depth. Only its square enters the bound, with a positive
+multiple of pi, so extra logarithmic factors can be estimated separately. -/
+private theorem ingham_poly_weight_nonneg (M : ℝ) (K : ℕ) : 0 ≤ 384 * Real.pi * (M ^ K) ^ 2 := by
+  exact mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le) (sq_nonneg _)
+
+/-- The powered coefficient bound is nonnegative whenever the scale is
+nonnegative. A square and two real powers give the same weight in the
+polynomial and prefix estimates. -/
+private theorem ingham_loss_nonneg (M : ℝ) (K : ℕ) {Q : ℝ} (hQ : 0 ≤ Q) (δ : ℝ) :
+    0 ≤ (M ^ K) ^ 2 * (Q ^ (2 : ℝ)) ^ δ := by
+  exact mul_nonneg (sq_nonneg _) (Real.rpow_nonneg (Real.rpow_nonneg hQ _) _)
 
 /-- For a separated family of large samples below the square-root length, the
 classical amplification and hybrid second moment give the Ingham power with
@@ -357,7 +384,9 @@ theorem ingham_poly_count {A η ε : ℝ} (hA : 0 ≤ A) (hη : 0 < η) (hε : 0
   let M := max 1 b
   have hB : 0 ≤ B := Nat.cast_nonneg _
   have hb : 0 ≤ b := mul_nonneg (Real.rpow_nonneg hB _) hA
-  refine ⟨384 * Real.pi * (M ^ K) ^ 2 * (1 + 1 / δ) ^ 2, by positivity, ?_⟩
+  refine
+    ⟨384 * Real.pi * (M ^ K) ^ 2 * (1 + 1 / δ) ^ 2,
+      mul_nonneg (ingham_poly_weight_nonneg M K) (sq_nonneg _), ?_⟩
   intro q X _ S hS T σ hT hQ hσ hσ' hl hu H hH hsep a ha hlarge
   let Q := (q : ℝ) * T
   let α := (1 : ℝ) / (2 - σ)
@@ -409,10 +438,12 @@ theorem ingham_poly_count {A η ε : ℝ} (hA : 0 ≤ A) (hη : 0 < η) (hε : 0
         (Real.rpow_nonneg (Real.rpow_nonneg (zero_le_one.trans hQ.le) _) _))
   have hlog' := pow_le_pow_left₀ (by linarith only [Real.log_nonneg hL] : 0 ≤ 1 + Real.log L) hlog 2
   refine hcount.trans ?_
-  have hprod := mul_le_mul hcoef' hlog' (sq_nonneg _) (by positivity)
+  have hprod :=
+    mul_le_mul hcoef' hlog' (sq_nonneg _) (ingham_loss_nonneg M K (zero_le_one.trans hQ.le) δ)
   have hfinal :=
     mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left hprod (show 0 ≤ 384 * Real.pi by positivity))
+      (mul_le_mul_of_nonneg_left hprod
+        (show 0 ≤ 384 * Real.pi from mul_nonneg (by norm_num only) Real.pi_pos.le))
       (Real.rpow_nonneg (zero_le_one.trans hQ.le) (3 * (1 - σ) / (2 - σ)))
   have hε' : 2 * δ + 2 * (2 * δ) = ε := by
     dsimp only [δ]; ring
@@ -502,8 +533,9 @@ private theorem ingham_unit_prefix_count {q X k : ℕ} [NeZero q] (W : Finset �
     ((d : ℝ) + 1) ^ (2 * k) *
       (96 * Real.pi * (1 + 2 * (1 / 2 : ℝ) ^ 2 * Real.log L ^ 2) / (1 / 2)) *
       ((D * A) ^ k * A ^ k)
-  have hP : 0 ≤ P := by
-    dsimp only [P]; positivity
+  have hDA := mul_nonneg (pow_nonneg (mul_nonneg hD hA) k) (pow_nonneg hA k)
+  have hmass := ingham_mass_nonneg zero_le_one (sq_nonneg (Real.log L))
+  have hP : 0 ≤ P := mul_nonneg (mul_nonneg (pow_nonneg (Nat.cast_add_one_pos d).le _) hmass) hDA
   have hcount : ((∑ χ, (H χ).card : ℕ) : ℝ) ≤ P * (L ^ (2 - 2 * σ) + Q * L ^ (1 - 2 * σ)) := by
     apply (le_div_iff₀ (Real.rpow_pos_of_pos (zero_lt_one.trans_le hL) _)).mpr at hm
     refine hm.trans_eq ?_
@@ -523,7 +555,7 @@ private theorem ingham_unit_prefix_count {q X k : ℕ} [NeZero q] (W : Finset �
       192 * Real.pi * ((D * A) ^ k) ^ 2 * (2 + 1 / Real.log 2) ^ (2 * k) *
         (1 + Real.log L) ^ (2 * k + 2) := by
     have hlog := Real.log_nonneg hL
-    have hdepth' := pow_le_pow_left₀ (by positivity : 0 ≤ (d : ℝ) + 1) hdepth (2 * k)
+    have hdepth' := pow_le_pow_left₀ (Nat.cast_add_one_pos d).le hdepth (2 * k)
     have hs : 1 + 2 * (1 / 2 : ℝ) ^ 2 * Real.log L ^ 2 ≤ (1 + Real.log L) ^ 2 := by
       nlinarith only [hlog, sq_nonneg (Real.log L)]
     have hcoef : (D * A) ^ k * A ^ k ≤ ((D * A) ^ k) ^ 2 := by
@@ -534,21 +566,28 @@ private theorem ingham_unit_prefix_count {q X k : ℕ} [NeZero q] (W : Finset �
       exact
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hA (le_mul_of_one_le_left hA hD₁) _)
           (pow_nonneg (mul_nonneg hD hA) _)
+    have hpi := mul_nonneg (by norm_num only : (0 : ℝ) ≤ 192) Real.pi_pos.le
+    have hdlog :=
+      pow_nonneg (mul_nonneg (zero_le_one.trans hC) (add_nonneg zero_le_one hlog)) (2 * k)
     have hm :=
       mul_le_mul hdepth'
         (show
           (96 * Real.pi * (1 + 2 * (1 / 2 : ℝ) ^ 2 * Real.log L ^ 2) / (1 / 2)) ≤
             192 * Real.pi * (1 + Real.log L) ^ 2
           from by
-          convert mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ 192 * Real.pi) using 1; ring)
-        (by positivity) (by positivity)
-    refine (mul_le_mul hm hcoef (by positivity) (by positivity)).trans_eq ?_
+          convert mul_le_mul_of_nonneg_left hs hpi using 1
+          ring)
+        hmass hdlog
+    refine (mul_le_mul hm hcoef hDA (mul_nonneg hdlog (mul_nonneg hpi (sq_nonneg _)))).trans_eq ?_
     rw [mul_pow, pow_add]
     ring
   have hterms := ingham_moment_terms_le hQ (zero_lt_one.trans_le hL) hσ hσ' hl hu
   refine hcount.trans ((mul_le_mul_of_nonneg_left hterms hP).trans ?_)
   convert
-    mul_le_mul_of_nonneg_right hP' (show 0 ≤ 2 * Q ^ (3 * (1 - σ) / (2 - σ)) by positivity) using 1
+    mul_le_mul_of_nonneg_right hP'
+      (mul_nonneg zero_le_two
+        (Real.rpow_nonneg (zero_le_one.trans hQ) (3 * (1 - σ) / (2 - σ)))) using
+    1
   ring
 
 /-- The separated large-value count permits a different prefix endpoint at
@@ -572,7 +611,9 @@ theorem ingham_prefix_count {A η ε : ℝ} (hA : 0 ≤ A) (hη : 0 < η) (hε :
           (∑ χ, (H χ).card : ℕ) ≤ C * ((q : ℝ) * T) ^ (3 * (1 - σ) / (2 - σ) + ε) := by
   let K := max 2 ⌈1 / η⌉₊
   let δ := ε / (4 * (K : ℝ) + 6)
-  have hδ : 0 < δ := div_pos hε (by positivity)
+  have hden : 0 < 4 * (K : ℝ) + 6 :=
+    add_pos_of_nonneg_of_pos (mul_nonneg zero_le_four (Nat.cast_nonneg _)) (by norm_num only)
+  have hδ : 0 < δ := div_pos hε hden
   obtain ⟨m, hm⟩ := exists_nat_gt ((2 * K : ℝ) / δ)
   have hm₀ : 0 < m :=
     Nat.cast_pos.mp ((div_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg K)) hδ.le).trans_lt hm)
@@ -583,8 +624,12 @@ theorem ingham_prefix_count {A η ε : ℝ} (hA : 0 ≤ A) (hη : 0 < η) (hε :
   have hb : 0 ≤ b := mul_nonneg (Real.rpow_nonneg hB _) hA
   let C : ℝ := 2 + 1 / Real.log 2
   have hC₀ : 0 ≤ C := by
-    dsimp only [C]; positivity
-  refine ⟨384 * Real.pi * (M ^ K) ^ 2 * C ^ (2 * K) * (1 + 1 / δ) ^ (2 * K + 2), by positivity, ?_⟩
+    exact add_nonneg zero_le_two (div_nonneg zero_le_one (Real.log_nonneg (by norm_num only)))
+  refine
+    ⟨384 * Real.pi * (M ^ K) ^ 2 * C ^ (2 * K) * (1 + 1 / δ) ^ (2 * K + 2),
+      mul_nonneg (mul_nonneg (ingham_poly_weight_nonneg M K) (pow_nonneg hC₀ _))
+        (pow_nonneg (add_nonneg zero_le_one (div_nonneg zero_le_one hδ.le)) _),
+      ?_⟩
   intro q X _ W hW T σ hT hQ hσ hσ' hl hu H hH hsep a ha f hlarge
   let Q := (q : ℝ) * T
   let α := (1 : ℝ) / (2 - σ)
@@ -640,20 +685,24 @@ theorem ingham_prefix_count {A η ε : ℝ} (hA : 0 ≤ A) (hη : 0 < η) (hε :
         ?_
     rw [← mul_pow, Real.rpow_mul (zero_le_one.trans hQ.le)]
     exact pow_le_pow_left₀ (by linarith only [Real.log_nonneg hL]) hlog _
+  have hLoss := ingham_loss_nonneg M K (zero_le_one.trans hQ.le) δ
   have hh :=
-    mul_le_mul
-      (mul_le_mul hcoef' (pow_le_pow_right₀ hC hkn) (pow_nonneg (zero_le_one.trans hC) _)
-        (by positivity))
-      hlog' (by positivity) (by positivity)
+    mul_le_mul (mul_le_mul hcoef' (pow_le_pow_right₀ hC hkn) (pow_nonneg hC₀ _) hLoss) hlog'
+      (pow_nonneg (add_nonneg zero_le_one (Real.log_nonneg hL)) _)
+      (mul_nonneg hLoss (pow_nonneg hC₀ _))
   have hfinal :=
-    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hh (show 0 ≤ 384 * Real.pi by positivity))
+    mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hh
+        (show 0 ≤ 384 * Real.pi from mul_nonneg (by norm_num only) Real.pi_pos.le))
       (Real.rpow_nonneg (zero_le_one.trans hQ.le) (3 * (1 - σ) / (2 - σ)))
   refine hcount.trans ?_
   have hQ₀ := zero_lt_one.trans hQ
   have hε' : 2 * δ + 2 * δ * ((2 * K + 2 : ℕ) : ℝ) = ε := by
     push_cast
     dsimp only [δ]
-    field_simp [show 4 * (K : ℝ) + 6 ≠ 0 by positivity]
+    apply mul_right_cancel₀ hden.ne'
+    rw [add_mul, mul_assoc 2, div_mul_cancel₀ _ hden.ne', mul_right_comm (2 * (ε / _)), mul_assoc 2,
+      div_mul_cancel₀ _ hden.ne']
     ring
   convert hfinal using 1
   · change
@@ -679,7 +728,8 @@ theorem ingham_power_perturb_le {σ τ : ℝ} (hτσ : τ ≤ σ) (hσ : σ ≤ 
     linarith only [hm]
   have he :
     3 * (1 - τ) / (2 - τ) - 3 * (1 - σ) / (2 - σ) = (3 * (σ - τ)) / ((2 - τ) * (2 - σ)) := by
-    field_simp [h₁.ne', h₂.ne']
+    rw [div_sub_div _ _ h₁.ne' h₂.ne']
+    congr 1
     ring
   have hb : (3 * (σ - τ)) / ((2 - τ) * (2 - σ)) ≤ 2 * (σ - τ) :=
     (div_le_iff₀ (mul_pos h₁ h₂)).mpr
@@ -711,7 +761,7 @@ theorem ingham_detected_count {A η ε : ℝ} (hA : 0 ≤ A) (hη : 0 < η) (hε
   let τ := σ - ε / 4
   have hτ : 1 / 2 ≤ τ := by
     dsimp only [τ]; linarith only [hσ]
-  have hτσ : τ ≤ σ := sub_le_self _ (by positivity)
+  have hτσ : τ ≤ σ := sub_le_self _ (div_nonneg hε.le zero_le_four)
   have hb := hcount S hS hT hQ hτ (hτσ.trans hσ') hl hu H hH hsep a ha f hlarge
   refine hb.trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hQ.le ?_) hC)
   have hperturb := ingham_power_perturb_le hτσ hσ'
@@ -773,7 +823,7 @@ theorem ingham_count_with_length_slack {A η ε : ℝ} (hA : 0 ≤ A) (hη : 0 <
   refine h.trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hQ.le ?_) hC)
   have he : (30 / 13) * (1 - σ) + ε / 2 ≤ 4 := by linarith only [hσ, hε.le, hε₁]
   dsimp only [κ]
-  nlinarith only [mul_le_mul_of_nonneg_left he (by positivity : 0 ≤ ε / 8)]
+  nlinarith only [mul_le_mul_of_nonneg_left he (div_nonneg hε.le (by norm_num only : (0 : ℝ) ≤ 8))]
 
 /-- Keep one occurrence per occupied character-height bin and keep the larger
 of the two parity classes of bins. A bin multiplicity cap of B then costs at
@@ -805,12 +855,18 @@ theorem unit_spaced_bin_selection {ι κ : Type*} [DecidableEq κ] (S : Finset �
     rw [Finset.card_filter_add_card_filter_not, Finset.card_attach]
   have hW : ∃ W : Finset V, V.card ≤ 2 * W.card ∧ ∀ a ∈ W, ∀ b ∈ W, a.val.2 % 2 = b.val.2 % 2 := by
     by_cases h : W₁.card ≤ W₀.card
-    · refine ⟨W₀, by omega, fun a ha b hb ↦ ?_⟩
+    · refine ⟨W₀, ?_, fun a ha b hb ↦ ?_⟩
+      · rw [← hv, two_mul]
+        exact Nat.add_le_add_left h _
       exact (Finset.mem_filter.mp ha).2.trans (Finset.mem_filter.mp hb).2.symm
-    · refine ⟨W₁, by omega, fun a ha b hb ↦ ?_⟩
+    · refine ⟨W₁, ?_, fun a ha b hb ↦ ?_⟩
+      · rw [← hv, two_mul]
+        exact Nat.add_le_add_right (le_of_not_ge h) _
       have ha' := (Finset.mem_filter.mp ha).2
       have hb' := (Finset.mem_filter.mp hb).2
-      omega
+      exact
+        ((Int.emod_two_eq_zero_or_one _).resolve_left ha').trans
+          ((Int.emod_two_eq_zero_or_one _).resolve_left hb').symm
   obtain ⟨W, hcard, hparity⟩ := hW
   refine ⟨W.map e, ?_, ?_, ?_⟩
   · intro o ho
@@ -835,8 +891,10 @@ theorem unit_spaced_bin_selection {ι κ : Type*} [DecidableEq κ] (S : Finset �
       apply Subtype.ext
       exact Prod.ext ((congrArg Prod.fst hka).symm.trans (hlabel.trans (congrArg Prod.fst hkb))) he
     change 1 ≤ |height (rep a) - height (rep b)|
+    have gap {i j : ℤ} (hlt : i < j) (heq : i % 2 = j % 2) : i + 2 ≤ j :=
+      le_sub_iff_add_le'.mp (Int.le_of_dvd (sub_pos.mpr hlt) (Int.modEq_iff_dvd.mp heq))
     rcases lt_or_gt_of_ne hbin with h | h
-    · have hgap : a.val.2 + 2 ≤ b.val.2 := by omega
+    · have hgap := gap h hpar
       have hg : (a.val.2 : ℝ) + 2 ≤ (b.val.2 : ℝ) := by exact_mod_cast hgap
       have h₁ := Int.lt_floor_add_one (height (rep a))
       have h₂ := Int.floor_le (height (rep b))
@@ -845,7 +903,7 @@ theorem unit_spaced_bin_selection {ι κ : Type*} [DecidableEq κ] (S : Finset �
       exact
         (by linarith only [hg, h₁, h₂] : 1 ≤ -(height (rep a) - height (rep b))).trans
           (neg_le_abs _)
-    · have hgap : b.val.2 + 2 ≤ a.val.2 := by omega
+    · have hgap := gap h hpar.symm
       have hg : (b.val.2 : ℝ) + 2 ≤ (a.val.2 : ℝ) := by exact_mod_cast hgap
       have h₁ := Int.floor_le (height (rep a))
       have h₂ := Int.lt_floor_add_one (height (rep b))
@@ -1138,9 +1196,8 @@ theorem ingham_bin_cap_power (δ : ℝ) (hδ : 0 < δ) :
   let G := (a * (1 + Real.log 18) + 1) * (1 + 1 / δ)
   have ha : 0 ≤ a := div_nonneg (by norm_num only) (Real.log_nonneg (by norm_num only))
   have h₁ : 0 ≤ Real.log (18 : ℝ) := Real.log_nonneg (by norm_num only)
-  refine
-    ⟨G, by
-      dsimp only [G]; positivity, ?_⟩
+  have hweight := add_nonneg (mul_nonneg ha (add_nonneg zero_le_one h₁)) zero_le_one
+  refine ⟨G, mul_nonneg hweight (add_nonneg zero_le_one (div_nonneg zero_le_one hδ.le)), ?_⟩
   intro q T hq hT
   let Q := q * T
   have hQ : 1 ≤ Q := one_le_mul_of_one_le_of_one_le hq hT
@@ -1160,7 +1217,7 @@ theorem ingham_bin_cap_power (δ : ℝ) (hδ : 0 < δ) :
     _ ≤ _ := by
       dsimp only [G]
       rw [mul_assoc]
-      exact mul_le_mul_of_nonneg_left (log_sampling_loss_le hQ le_rfl hδ) (by positivity)
+      exact mul_le_mul_of_nonneg_left (log_sampling_loss_le hQ le_rfl hδ) (hweight)
 
 /-- A family of indexed class-I completed zeros satisfies the AGP density
 power once each occurrence is assigned to a block and a detecting prefix.
@@ -1199,7 +1256,7 @@ theorem ingham_class_one_density {A η ε D : ℝ} (hA : 0 ≤ A) (hη : 0 < η)
   obtain ⟨G, hG, hcap⟩ := ingham_bin_cap_power δ (div_pos hε (by norm_num only))
   obtain ⟨C, hC, hcount⟩ :=
     ingham_occurrence_count hA hη (half_pos hε) (by linarith only [hε₁] : ε / 2 ≤ 1)
-  refine ⟨2 * G * D * C, by positivity, ?_⟩
+  refine ⟨2 * G * D * C, mul_nonneg (mul_nonneg (mul_nonneg zero_le_two hG) hD) hC, ?_⟩
   intro q _ hq j S J block hJ T σ hT hσ hσ' hblocks hS hdet
   let Q := (q : ℝ) * T
   let B := ⌈3 * Real.log (18 * (q : ℝ) * T) / Real.log (30 / 29)⌉₊
@@ -1214,7 +1271,9 @@ theorem ingham_class_one_density {A η ε D : ℝ} (hA : 0 ≤ A) (hη : 0 < η)
       (by simpa only [h₁, h₂] using hdet)
   refine h.trans ?_
   have hb := hcap (Nat.one_le_cast.mpr (zero_lt_one.trans hq)) hT
-  have hf := mul_le_mul hb hblocks (Nat.cast_nonneg _) (by positivity)
+  have hf :=
+    mul_le_mul hb hblocks (Nat.cast_nonneg _)
+      (mul_nonneg hG (Real.rpow_nonneg (zero_le_one.trans hQ.le) _))
   have hg :=
     mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hf zero_le_two) hC)
@@ -1294,7 +1353,7 @@ theorem cgl_direct_gap_eventually {r : ℝ} (hr : 0 < r) :
         Real.exp (r * (z : ℝ)) ≤ q → 0 < T → Real.log (z : ℝ) ≤ Real.log ((q : ℝ) * T) / 10000 := by
   have ht :=
     Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp (tendsto_natCast_atTop_atTop (R := ℝ))
-  have hs := ht.eventually_lt_const (show (0 : ℝ) < r / 10000 by positivity)
+  have hs := ht.eventually_lt_const (show (0 : ℝ) < r / 10000 from div_pos hr (by norm_num only))
   filter_upwards [hs, Filter.eventually_ge_atTop (1 : ℕ)] with z hz hz₁ q T hq hT
   have hz₀ : 0 < (z : ℝ) := Nat.cast_pos.mpr (zero_lt_one.trans_le hz₁)
   have hq₀ : 0 < (q : ℝ) := (Real.exp_pos _).trans_le hq
@@ -1411,7 +1470,11 @@ private theorem cgl_mobius_blocks {q : ℕ} [NeZero q] (S : Finset (DirichletCha
             (Nat.not_lt_of_ge ((Finset.mem_Ioc.mp (hi _ n hn)).2.trans hbad))
               (Finset.mem_Ioc.mp (Finset.mem_filter.mp hn).1).1)
       rw [hempty, Finset.filter_empty, hybridDirichletPoly, Finset.sum_empty, norm_zero] at h'
-      exact (not_le_of_gt (div_pos (Real.rpow_pos_of_pos (by positivity) _) (by positivity))) h'
+      exact
+        (not_le_of_gt
+            (div_pos (Real.rpow_pos_of_pos (Nat.cast_pos.mpr (pow_pos zero_lt_two j)) _)
+              (mul_pos (by norm_num only) (Nat.cast_pos.mpr (Nat.zero_lt_succ _)))))
+          h'
     exact
       ⟨(j, i), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hj, Finset.mem_univ _⟩, hcut⟩, k, h'⟩
   choose b hb k hval using hpos
@@ -1506,7 +1569,7 @@ private theorem ingham_mobius_prefix_budget {Q σ ε η G R : ℝ} (hQ : 1 < Q) 
       ((2 ^ j : ℕ) : ℝ) ^ σ / (9 * (Nat.log 2 U + 1 : ℕ) * R) := by
   let B : ℝ := ((2 ^ j : ℕ) : ℝ)
   have hB : 0 < B := by
-    dsimp only [B]; positivity
+    dsimp only [B]; exact Nat.cast_pos.mpr (pow_pos zero_lt_two j)
   have hQ₀ : 0 < Q := zero_lt_one.trans hQ
   have hQb : Q ^ (η / 2) ≤ B := by
     have hs : Q ^ η ≤ B * 2 :=
@@ -1520,7 +1583,7 @@ private theorem ingham_mobius_prefix_budget {Q σ ε η G R : ℝ} (hQ : 1 < Q) 
         zero_lt_two
   have hpow : Q ^ (η * ε / 32) ≤ B ^ (ε / 16) := by
     rw [show η * ε / 32 = (η / 2) * (ε / 16) by ring, Real.rpow_mul hQ₀.le]
-    exact Real.rpow_le_rpow (Real.rpow_nonneg hQ₀.le _) hQb (by positivity)
+    exact Real.rpow_le_rpow (Real.rpow_nonneg hQ₀.le _) hQb (div_nonneg hε.le (by norm_num only))
   have hσe : σ - ε / 16 ≤ 1 := by linarith only [hσ', hε]
   have hscale : ((2 ^ (j + 1) : ℕ) : ℝ) ^ (σ - ε / 16) ≤ 2 * B ^ (σ - ε / 16) := by
     rw [pow_succ, Nat.cast_mul, Nat.cast_ofNat, Real.mul_rpow hB.le zero_le_two]
@@ -1529,7 +1592,8 @@ private theorem ingham_mobius_prefix_budget {Q σ ε η G R : ℝ} (hQ : 1 < Q) 
             ((Real.rpow_le_rpow_of_exponent_le (by norm_num only) hσe).trans_eq (Real.rpow_one _))
             (Real.rpow_nonneg hB.le _)).trans_eq
         (mul_comm _ _)
-  have hden : 0 < 9 * (Nat.log 2 U + 1 : ℕ) * R := by positivity
+  have hden : 0 < 9 * (Nat.log 2 U + 1 : ℕ) * R :=
+    mul_pos (mul_pos (by norm_num only) (Nat.cast_pos.mpr (Nat.zero_lt_succ _))) hR
   apply (le_div_iff₀ hden).mpr
   calc
     _ ≤ (2 * B ^ (σ - ε / 16)) * (9 * (Nat.log 2 U + 1 : ℕ) * R) :=
@@ -1575,8 +1639,9 @@ theorem ingham_mobius_class_one_large {η ε : ℝ} (hη : 0 < η) (hη₁ : η 
     nlinarith only [mul_le_mul_of_nonneg_left hε₁ hη.le, hη.le]
   let G : ℝ := (2 + 1 / Real.log 2) * (1 + 1 / (β / 2))
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num only)
-  have hG : 0 ≤ G := by
-    dsimp only [G]; positivity
+  have hlog := add_nonneg zero_le_two (div_nonneg zero_le_one hlog2.le)
+  have hG : 0 ≤ G :=
+    mul_nonneg hlog (add_nonneg zero_le_one (div_nonneg zero_le_one (half_pos hβ).le))
   let B := max 2 (18 * G)
   have hB : 1 ≤ B := one_le_two.trans (le_max_left _ _)
   let Q₀ := B ^ (1 / β)
@@ -1619,7 +1684,7 @@ theorem ingham_mobius_class_one_large {η ε : ℝ} (hη : 0 < η) (hη₁ : η 
             Real.rpow_le_rpow_of_exponent_le hQ₁.le (by norm_num only : (1 : ℝ) ≤ 2))
     have hL := log_sampling_loss_le (Nat.one_le_cast.mpr hU₀) hpow (half_pos hβ)
     rw [← Real.rpow_mul (zero_le_one.trans hQ₁.le), show (2 : ℝ) * (β / 2) = β by ring] at hL
-    have he := mul_le_mul_of_nonneg_left hL (show 0 ≤ 2 + 1 / Real.log 2 by positivity)
+    have he := mul_le_mul_of_nonneg_left hL hlog
     push_cast
     refine
       (by linarith only : (Nat.log 2 U : ℝ) + 1 ≤ (Nat.log 2 U : ℝ) + 2).trans
@@ -1708,6 +1773,11 @@ theorem ingham_mobius_class_one_critical {η ε : ℝ} (hη : 0 < η) (hη₁ : 
     cgl_mobius_small_of_critical_line hq o.1 hz.1 X (by linarith only [hY]) hz.2.2.2.2.1
       (by linarith only [hσ, hz.2.1]) hz.2.2.1 (hleft o ho)
 
+/-- The inverse quadratic weight is nonnegative for every real input.
+Invert the sum of one and a square to bound the family and window integrals. -/
+private theorem ingham_weight_nonneg (x : ℝ) : 0 ≤ (1 + x ^ 2)⁻¹ := by
+  exact inv_nonneg.mpr (add_nonneg zero_le_one (sq_nonneg x))
+
 /-- Bound class-II occurrences using a single family moment with a height
 envelope. The Jensen bound controls the bin multiplicity uniformly in the
 character, and the bin kernel retains its decay outside `[-T,T]`. -/
@@ -1742,7 +1812,7 @@ theorem ingham_class_two_family_moment :
   classical
   obtain ⟨C, hC, hcount⟩ := cgl_class_two_count_fourth
   let K := 3 * ∑' j : ℤ, (1 + (j : ℝ) ^ 2)⁻¹
-  have hK : 0 ≤ K := mul_nonneg (by norm_num only) (tsum_nonneg fun _ ↦ by positivity)
+  have hK : 0 ≤ K := mul_nonneg (by norm_num only) (tsum_nonneg fun _ ↦ ingham_weight_nonneg _)
   refine ⟨C * K, mul_nonneg hC.le hK, ?_⟩
   intro q _ hq S X T Y σ M hT hY hσ hσ' hS hleft F H hi hm
   let B := ⌈3 * Real.log (18 * (q : ℝ) * T) / Real.log (30 / 29)⌉₊
@@ -1818,27 +1888,22 @@ theorem ingham_class_two_ordinary_moment :
     (1 + (max 0 (|t| - T)) ^ 2)⁻¹ *
       ‖cglMobiusPolynomial χ X ⟨1 / 2, t⟩ * χ.LFunction ⟨1 / 2, t⟩‖ ^ 4
   let B := 16 * (X : ℝ) ^ 2
-  have hB : 0 ≤ B := by
-    dsimp only [B]; positivity
+  have hB : 0 ≤ B := by exact mul_nonneg (by norm_num only) (sq_nonneg _)
   have hpt (χ : DirichletCharacter ℂ q) (t : ℝ) : F χ t ≤ B * W χ t := by
     exact
       (mul_le_mul_of_nonneg_left (cgl_critical_product_fourth_le χ X t)
-            (show 0 ≤ (1 + (max 0 (|t| - T)) ^ 2)⁻¹ by positivity)).trans_eq
+            (ingham_weight_nonneg _)).trans_eq
         (by
           dsimp only [B, W]; ring)
   have hFi (χ : DirichletCharacter ℂ q) (hχ : χ ∈ H) : MeasureTheory.Integrable (F χ) := by
     have hne : χ ≠ 1 := (Finset.mem_erase.mp hχ).1
     let s (t : ℝ) : ℂ := ⟨1 / 2, t⟩
-    have hs : Continuous s := by
-      have he (t : ℝ) : s t = (1 / 2 : ℂ) + Complex.I * (t : ℂ) := by
-        apply Complex.ext
-        · norm_num [s, Complex.add_re, Complex.mul_re, Complex.div_re]
-        · norm_num [s, Complex.add_im, Complex.mul_im, Complex.div_im]
-      rw [funext he]
-      fun_prop
+    have hs : Continuous s :=
+      Complex.equivRealProdCLM.symm.continuous.comp
+        ((continuous_const (y := (1 / 2 : ℝ))).prodMk continuous_id)
     have hW : Continuous (fun t : ℝ ↦ (1 + (max 0 (|t| - T)) ^ 2)⁻¹) := by
       have hh : Continuous (fun t : ℝ ↦ 1 + (max 0 (|t| - T)) ^ 2) := by fun_prop
-      exact hh.inv₀ (fun t ↦ by positivity)
+      exact hh.inv₀ (fun t ↦ (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _)).ne')
     have hc : Continuous (F χ) :=
       hW.mul
         ((((cgl_mobius_poly_differentiable χ X).continuous.comp hs).mul
@@ -1846,9 +1911,7 @@ theorem ingham_class_two_ordinary_moment :
           4)
     refine
       ((hi χ hχ).const_mul B).mono' hc.aestronglyMeasurable (Filter.Eventually.of_forall fun t ↦ ?_)
-    rw [Real.norm_of_nonneg
-        (by
-          dsimp only [F]; positivity)]
+    rw [Real.norm_of_nonneg (mul_nonneg (ingham_weight_nonneg _) (pow_nonneg (norm_nonneg _) _))]
     exact hpt χ t
   have hmoment : (∑ χ ∈ H, ∫ t, F χ t) ≤ B * M := by
     calc
@@ -1905,13 +1968,9 @@ theorem ingham_class_two_window_moments :
   let w (t : ℝ) := (1 + (max 0 (|t| - T)) ^ 2)⁻¹
   have hf (χ : DirichletCharacter ℂ q) (hχ : χ ∈ H) : Continuous (f χ) := by
     let z (t : ℝ) : ℂ := ⟨1 / 2, t⟩
-    have hz : Continuous z := by
-      have he (t : ℝ) : z t = (1 / 2 : ℂ) + Complex.I * (t : ℂ) := by
-        apply Complex.ext
-        · norm_num [z, Complex.add_re, Complex.mul_re, Complex.div_re]
-        · norm_num [z, Complex.add_im, Complex.mul_im, Complex.div_im]
-      rw [funext he]
-      fun_prop
+    have hz : Continuous z :=
+      Complex.equivRealProdCLM.symm.continuous.comp
+        ((continuous_const (y := (1 / 2 : ℝ))).prodMk continuous_id)
     exact
       ((DirichletCharacter.differentiable_LFunction (Finset.mem_erase.mp hχ).1).continuous.comp
             hz).norm.pow
@@ -1931,14 +1990,13 @@ theorem ingham_class_two_window_moments :
     MeasureTheory.Integrable (fun t ↦ w t * f χ t) := by
     have hw : Continuous w := by
       have h : Continuous (fun t : ℝ ↦ 1 + (max 0 (|t| - T)) ^ 2) := by fun_prop
-      exact h.inv₀ (fun t ↦ by positivity)
+      exact h.inv₀ (fun t ↦ (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _)).ne')
     refine hI.mono' (hw.mul (hf χ hχ)).aestronglyMeasurable (Filter.Eventually.of_forall fun t ↦ ?_)
-    have hw₀ : 0 ≤ w t := by
-      dsimp only [w]; positivity
+    have hw₀ : 0 ≤ w t := by exact ingham_weight_nonneg _
     rw [Real.norm_of_nonneg (mul_nonneg hw₀ (pow_nonneg (norm_nonneg _) _))]
     exact
       mul_le_mul_of_nonneg_left
-        (Finset.single_le_sum (f := fun χ ↦ f χ t) (fun _ _ ↦ by positivity) hχ) hw₀
+        (Finset.single_le_sum (f := fun χ ↦ f χ t) (fun _ _ ↦ pow_nonneg (norm_nonneg _) _) hχ) hw₀
   apply hcount hq S X hT hY hσ hσ' hS hleft hi
   change (∑ χ ∈ H, ∫ t, w t * f χ t) ≤ _
   rw [← MeasureTheory.integral_finsetSum H hi]
@@ -2067,10 +2125,12 @@ theorem cgl_class_two_fourth_window {ε A : ℝ} (hε : 0 < ε) (hε₁ : ε ≤
   have hD : 0 ≤ D := by
     have hd : 0 < 1 - r / 4 := by linarith only [hr₄]
     dsimp only [D]
-    positivity
+    exact
+      mul_nonneg (mul_nonneg hA hr.le)
+        (add_nonneg zero_le_one (mul_nonneg hr.le (inv_nonneg.mpr hd.le)))
   obtain ⟨C₂, hC₂, hII⟩ := ingham_class_two_window_moments
   obtain ⟨G, hG, hcap⟩ := ingham_bin_cap_power e he
-  refine ⟨4 * C₂ * G * D, by positivity, ?_⟩
+  refine ⟨4 * C₂ * G * D, mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) hC₂) hG) hD, ?_⟩
   intro q _ hq S T σ hT hσ hσ' X hX₀ hS hleft hmoment
   let Q := (q : ℝ) * T
   let Y := Q ^ (1 / 2 : ℝ)
@@ -2088,7 +2148,7 @@ theorem cgl_class_two_fourth_window {ε A : ℝ} (hε : 0 < ε) (hε₁ : ε ≤
     have hv : (q : ℝ) * V = (2 : ℝ) ^ (n + 1) * Q := by
       dsimp only [V, Q]
       ring
-    rw [hv, Real.mul_rpow (by positivity) hQpos.le, ← Real.rpow_natCast, ←
+    rw [hv, Real.mul_rpow (pow_nonneg zero_le_two _) hQpos.le, ← Real.rpow_natCast, ←
       Real.rpow_mul zero_le_two]
     have hpow : (2 : ℝ) ^ (↑(n + 1) * (1 + e)) = r * r ^ n := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul zero_le_two, ← Real.rpow_add zero_lt_two]
@@ -2118,11 +2178,11 @@ theorem cgl_class_two_fourth_window {ε A : ℝ} (hε : 0 < ε) (hε₁ : ε ≤
       arg 2; rw [← Real.rpow_two, ← Real.rpow_mul hQpos.le]
     rw [show (2 : ℝ) ^ 2 = 4 by norm_num only, mul_comm η 2]
   rw [hmoment', hYpow] at hcard₂
-  have hp := mul_le_mul hB hXpow (by positivity) (by positivity)
+  have hp := mul_le_mul hB hXpow (sq_nonneg _) (mul_nonneg hG (Real.rpow_nonneg hQpos.le _))
   have hp' :=
     mul_le_mul_of_nonneg_left
-      (mul_le_mul_of_nonneg_right hp (show 0 ≤ D * Q ^ (1 + e) by positivity))
-      (show 0 ≤ C₂ * Q ^ (1 - 2 * σ) by positivity)
+      (mul_le_mul_of_nonneg_right hp (mul_nonneg hD (Real.rpow_nonneg hQpos.le (1 + e))))
+      (mul_nonneg hC₂ (Real.rpow_nonneg hQpos.le (1 - 2 * σ)))
   calc
     _ ≤ C₂ * Q ^ (1 - 2 * σ) * ((B : ℝ) * (X : ℝ) ^ 2 * (D * Q ^ (1 + e))) :=
       hcard₂.trans_eq
@@ -2173,7 +2233,7 @@ theorem cgl_lower_strip_of_fourth_moment {ε A : ℝ} (hε : 0 < ε) (hε₁ : �
   obtain ⟨Q₂, C₁, hQ₂, hC₁, hI⟩ :=
     ingham_mobius_class_one_critical hη (hη₁.trans (by norm_num only)) hε hε₁
   obtain ⟨C₂, hC₂, hII⟩ := cgl_class_two_fourth_window hε hε₁ hA
-  refine ⟨max Q₁ Q₂, C₁ + C₂, hQ₁.trans (le_max_left _ _), by positivity, ?_⟩
+  refine ⟨max Q₁ Q₂, C₁ + C₂, hQ₁.trans (le_max_left _ _), add_nonneg hC₁ hC₂, ?_⟩
   intro q _ hq S T σ hT hQ hσ hσ' hS hmoment
   let Q := (q : ℝ) * T
   have hQ₀ : 1 ≤ Q := hQ₁.trans ((le_max_left _ _).trans hQ)
@@ -2336,6 +2396,11 @@ private theorem cgl_primitive_rectangle_indexed {R J : ℕ} (j : Fin R) {σ : �
       · simp only [dite_eq_left hχ, ite_eq_right hp, Finset.notMem_empty] at hm'
     · simp only [dite_eq_right hχ, Finset.notMem_empty] at hm'
 
+/-- For natural conductor and height, every real power of their product is nonnegative.
+Combine the two cast bounds before applying the real power bound in rectangle estimates. -/
+private theorem cgl_product_rpow_nonneg (q J : ℕ) (a : ℝ) : 0 ≤ ((q : ℝ) * J) ^ a := by
+  exact Real.rpow_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) _
+
 /-- Pass a fixed-level indexed estimate to primitive rectangles at
 integer height. A constant height enlargement absorbs the initial
 modulus-height cutoff and preserves smoothness. -/
@@ -2379,11 +2444,9 @@ private theorem cgl_rectangle_of_indexed {ε Q₀ C lo hi w : ℝ} {smooth : Pro
   have hJ' : 1 ≤ (J : ℝ) := Nat.one_le_cast.mpr hJ
   have hd' : 1 ≤ (d : ℝ) := Nat.one_le_cast.mpr (Nat.succ_pos j.val)
   have hT : A ≤ T := le_mul_of_one_le_right (zero_le_one.trans hA) hJ'
-  have hQa : Q₀ ≤ (d : ℝ) * T := by
-    refine
-      (show Q₀ ≤ A by
-            dsimp only [A]; linarith).trans
-        (hT.trans (le_mul_of_one_le_left (zero_le_one.trans (hA.trans hT)) hd'))
+  have hQa : Q₀ ≤ (d : ℝ) * T :=
+    (le_add_of_nonneg_right zero_le_one : Q₀ ≤ A).trans
+      (hT.trans (le_mul_of_one_le_left (zero_le_one.trans (hA.trans hT)) hd'))
   have ht : (J : ℝ) + 1 / 2 ≤ T := by
     dsimp only [T, A]
     nlinarith only [mul_nonneg (sub_nonneg.mpr hQ₀) (sub_nonneg.mpr hJ'), hQ₀, hJ']
@@ -2416,8 +2479,10 @@ private theorem cgl_rectangle_of_indexed {ε Q₀ C lo hi w : ℝ} {smooth : Pro
     change C * ((d : ℝ) * T) ^ a ≤ _
     rw [show (d : ℝ) * T = A * ((d : ℝ) * J) by
         dsimp only [T]; ring,
-      Real.mul_rpow (zero_le_one.trans hA) (by positivity), ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpow hC) (by positivity)
+      Real.mul_rpow (zero_le_one.trans hA) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)), ←
+      mul_assoc]
+    exact
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpow hC) (cgl_product_rpow_nonneg _ _ _)
   · have hd₁ : d = 1 := (Nat.le_of_not_gt hd₂).antisymm (Nat.succ_pos j.val)
     have hone (k : ℕ) (hk : k = 1) (χ : DirichletCharacter ℂ k) : χ = 1 := by
       subst k
@@ -2426,7 +2491,7 @@ private theorem cgl_rectangle_of_indexed {ε Q₀ C lo hi w : ℝ} {smooth : Pro
       exact (hmem o ho).2.1 (hone d hd₁ o.1)
     have hz : S = ∅ := Finset.eq_empty_iff_forall_notMem.mpr hnone
     rw [hz, Finset.card_empty, Nat.cast_zero]
-    positivity
+    exact mul_nonneg (mul_nonneg hC (sq_nonneg _)) (cgl_product_rpow_nonneg _ _ _)
 
 /-- The fixed-conductor rectangle bound is uniform at natural heights at
 least one, including small modulus-height products. Enlarge the height by
@@ -2522,7 +2587,7 @@ private theorem cgl_divisor_ledger_of_rectangles {ε A lo hi w : ℝ} {smooth : 
       exact
         h.trans
           (mul_le_mul_of_nonneg_left
-            (Real.rpow_le_rpow (by positivity)
+            (Real.rpow_le_rpow (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
               (mul_le_mul_of_nonneg_right
                 (Nat.cast_le.mpr (Nat.le_of_dvd hq (Nat.dvd_of_mem_divisors hd)))
                 (Nat.cast_nonneg _))
@@ -2607,16 +2672,16 @@ theorem cgl_supply_agp_lower_above_seven {C : ℝ} (hC : 0 ≤ C) :
   by_cases hσ : σ ≤ 7 / 10
   · exact
       (hlow (R := q) hq₀ hJ₁ (by linarith only [hlo]) hσ).trans
-        (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
+        (mul_le_mul_of_nonneg_right (le_max_left _ _) (cgl_product_rpow_nonneg _ _ _))
   · obtain ⟨hm, hh⟩ := hinput J hJ hH hJp σ (lt_of_not_ge hσ) hhi
     by_cases hu : 353 / 500 ≤ σ
     · exact
         (cgl_direct_strip_bound hq hJ₀ hs hg hu hhi hC (hh hu)).trans
-          (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+          (mul_le_mul_of_nonneg_right (le_max_right _ _) (cgl_product_rpow_nonneg _ _ _))
     · exact
         (hm (lt_of_not_ge hu)).trans
           (mul_le_mul_of_nonneg_right ((by linarith only [hC] : C ≤ 4 * C).trans (le_max_right _ _))
-            (by positivity))
+            (cgl_product_rpow_nonneg _ _ _))
 
 /-- Supply the AGP lower residual condition from the four-term estimate
 where its adaptive divisor exists and from a separate estimate only at
@@ -2668,19 +2733,19 @@ theorem cgl_supply_agp_lower_adaptive {C : ℝ} (hC : 0 ≤ C) :
   by_cases hσ : σ ≤ 7 / 10
   · exact
       (hlow (R := q) hq₀ hJ₁ (by linarith only [hlo]) hσ).trans
-        (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
+        (mul_le_mul_of_nonneg_right (le_max_left _ _) (cgl_product_rpow_nonneg _ _ _))
   · obtain ⟨hm, hh⟩ := hinput J hJ hH hJp σ (lt_of_not_ge hσ) hhi
     by_cases ht :
       Real.log (P : ℝ) + ((120 - 170 * σ) / 39) * Real.log ((q : ℝ) * J) ≤ Real.log (J : ℝ)
     · exact
         (cgl_adaptive_strip_bound hq hJ₀ hs hg (le_of_not_ge hσ) hhi hC ht (hh ht)).trans
-          (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+          (mul_le_mul_of_nonneg_right (le_max_right _ _) (cgl_product_rpow_nonneg _ _ _))
     · have hu : σ < 1200039 / 1700000 :=
         lt_of_not_ge fun hu ↦ ht (cgl_adaptive_height_of_threshold hq hJ₀ hg hu)
       exact
         (hm hu (lt_of_not_ge ht)).trans
           (mul_le_mul_of_nonneg_right ((by linarith only [hC] : C ≤ 4 * C).trans (le_max_right _ _))
-            (by positivity))
+            (cgl_product_rpow_nonneg _ _ _))
 
 /-- An indexed class-I bound of slope at least two combines with the fourth-moment
 class-II bound on any subinterval of the zero detector's valid band. -/
@@ -2990,7 +3055,7 @@ theorem cgl_upper_ledger_of_small_primes {δ Q₁ C₁ : ℝ} (hδ : 0 < δ) (h�
             mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (Nat.cast_nonneg _) hqQ (by norm_num only))
               (zero_le_one.trans hQ))
   have he : 0 ≤ (83 / 40 : ℝ) * (1 - σ) := mul_nonneg (by norm_num only) (sub_nonneg.mpr hσ)
-  refine (Real.rpow_le_rpow (by positivity) hprod he).trans ?_
+  refine (Real.rpow_le_rpow (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) hprod he).trans ?_
   rw [← Real.rpow_mul (zero_le_one.trans hQ)]
   exact Real.rpow_le_rpow_of_exponent_le hQ (by linarith only [hσ])
 
@@ -3084,10 +3149,10 @@ theorem cgl_agp_upper_of_class_one {δ Q₁ C₁ c ρ M B : ℝ} (hδ : 0 < δ) 
   · refine (Nat.cast_le.mpr (Finset.card_le_card (Finset.filter_subset _ _))).trans ?_
     exact
       (hz (R := q) hq hd ((by decide : 1 ≤ 2).trans hJ) hlo.le hσ).trans
-        (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
+        (mul_le_mul_of_nonneg_right (le_max_left _ _) (cgl_product_rpow_nonneg _ _ _))
   · exact
       (hnear J hJ hJH σ (lt_of_not_ge hσ) hhi hwidth).trans
-        (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+        (mul_le_mul_of_nonneg_right (le_max_right _ _) (cgl_product_rpow_nonneg _ _ _))
 
 /-- A smooth-modulus separated-prefix count on a real-part band and a range
 of lengths, with slope `w` and additive loss determined by `ε`.
@@ -3173,14 +3238,15 @@ theorem cgl_prefix_of_fixed_window {lo hi w ε : ℝ} {prim : Prop} {lower upper
   classical
   let ξ := ε / 32
   let G := (2 + 1 / Real.log (2 : ℝ)) * (1 + 1 / ξ)
-  have hξ : 0 < ξ := by positivity
+  have hξ : 0 < ξ := div_pos hε (by norm_num only)
   have hlog := one_div_pos.mpr (Real.log_pos (by norm_num only : (1 : ℝ) < 2))
   have hG : 1 ≤ G :=
     one_le_mul_of_one_le_of_one_le (by linarith only [hlog])
       (le_add_of_nonneg_right (one_div_nonneg.mpr hξ.le))
   intro A hA
   obtain ⟨C, hC, hcount⟩ := hfixed A G hA hG
-  refine ⟨2 * G * C, by positivity, ?_⟩
+  have hGC := mul_nonneg (mul_nonneg zero_le_two (zero_le_one.trans hG)) hC
+  refine ⟨2 * G * C, hGC, ?_⟩
   intro q N inst I hI T σ hT hQ hs hlo hhi hl hu hadmit H hprim hH hsep a ha f hlarge
   let Q := (q : ℝ) * T
   let d := Nat.log 2 N + 1
@@ -3188,7 +3254,7 @@ theorem cgl_prefix_of_fixed_window {lo hi w ε : ℝ} {prim : Prop} {lower upper
   let k (i : Σ χ : DirichletCharacter ℂ q, ℝ) := min (f i.1 i.2) (2 ^ d)
   let V := (N : ℝ) ^ (σ - ε / 16)
   let M := C * Q ^ (w * (1 - σ) + ε / 4)
-  have hM : 0 ≤ M := by positivity
+  have hM : 0 ≤ M := mul_nonneg hC (Real.rpow_nonneg (zero_lt_one.trans hQ).le _)
   have hN₁ : 1 ≤ (N : ℝ) := (Real.one_le_rpow hQ.le (hlower σ ⟨hlo, hhi⟩)).trans hl
   have hN : 0 < N := Nat.cast_pos.mp (zero_lt_one.trans_le hN₁)
   have hNQ : (N : ℝ) ≤ Q :=
@@ -3204,12 +3270,15 @@ theorem cgl_prefix_of_fixed_window {lo hi w ε : ℝ} {prim : Prop} {lower upper
     rw [Nat.cast_add, Nat.cast_one, add_assoc, show (1 + 1 : ℝ) = 2 by norm_num only]
     exact
       (ingham_log_depth_le hN (le_refl (N : ℝ))).trans
-        ((mul_le_mul_of_nonneg_left (log_sampling_loss_le hN₁ le_rfl hξ) (by positivity)).trans_eq
+        ((mul_le_mul_of_nonneg_left (log_sampling_loss_le hN₁ le_rfl hξ)
+              (add_nonneg zero_le_two hlog.le)).trans_eq
           (mul_assoc _ _ _).symm)
   have hthreshold : (N : ℝ) ^ (σ - ε / 16 - ε / 32) / G ≤ V / ((d : ℝ) + 1) := by
     change (N : ℝ) ^ (σ - ε / 16 - ξ) / G ≤ _
     rw [Real.rpow_sub (zero_lt_one.trans_le hN₁), div_div, mul_comm ((N : ℝ) ^ ξ) G]
-    exact div_le_div_of_nonneg_left (by positivity) (by positivity) hdepth
+    exact
+      div_le_div_of_nonneg_left (Real.rpow_nonneg (Nat.cast_nonneg _) _) (Nat.cast_add_one_pos d)
+        hdepth
   have hdepth' : (d : ℝ) + 1 ≤ G * Q ^ ξ :=
     hdepth.trans
       (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (Nat.cast_nonneg _) hNQ hξ.le)
@@ -3223,7 +3292,10 @@ theorem cgl_prefix_of_fixed_window {lo hi w ε : ℝ} {prim : Prop} {lower upper
     push_cast
     refine
       (mul_le_mul (mul_le_mul_of_nonneg_left hdepth' zero_le_two) (Nat.floor_le hM)
-            (Nat.cast_nonneg _) (by positivity)).trans
+            (Nat.cast_nonneg _)
+            (mul_nonneg zero_le_two
+              (mul_nonneg (zero_le_one.trans hG)
+                (Real.rpow_nonneg (zero_lt_one.trans hQ).le _)))).trans
         ?_
     dsimp only [M]
     rw [show
@@ -3236,7 +3308,7 @@ theorem cgl_prefix_of_fixed_window {lo hi w ε : ℝ} {prim : Prop} {lower upper
         (Real.rpow_le_rpow_of_exponent_le hQ.le
           (by
             dsimp only [ξ]; linarith only [hε]))
-        (by positivity)
+        (hGC)
   · intro i hi
     have he : I.filter (fun n ↦ n < k i) = I.filter (fun n ↦ n < f i.1 i.2) := by
       ext n
@@ -3415,7 +3487,7 @@ theorem cgl_detector_fixed_of_half_open {lo hi w ε η : ℝ} {prim : Prop} {upp
     have hB₀ : 0 < B := zero_lt_one.trans_le hB
     have hV : 2 * A ≤ V := by
       apply (le_div_iff₀ hB₀).mpr
-      have hAB : 0 ≤ (2 : ℝ) * A * B := by positivity
+      have hAB : 0 ≤ (2 : ℝ) * A * B := mul_nonneg (mul_nonneg zero_le_two hA) hB₀.le
       calc
         _ = (((2 : ℝ) * A * B) ^ (2 : ℕ)) ^ (1 / 2 : ℝ) := by
           rw [← Real.rpow_natCast, ← Real.rpow_mul hAB]
@@ -3447,7 +3519,8 @@ theorem cgl_detector_fixed_of_half_open {lo hi w ε η : ℝ} {prim : Prop} {upp
     exact
       (hcount J hJ hT hQ hs hlo hhi hl hu hadmit H hprim hH hsep a
             (fun n hn ↦ ha n (Finset.mem_of_mem_erase hn)) hval').trans
-        (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
+        (mul_le_mul_of_nonneg_right (le_max_left _ _)
+          (Real.rpow_nonneg (zero_lt_one.trans hQ).le _))
   · have hQK : Q ≤ K ^ (1 / η) := by
       have ht :=
         Real.rpow_le_rpow (Real.rpow_nonneg (zero_lt_one.trans hQ).le _)
@@ -3456,12 +3529,15 @@ theorem cgl_detector_fixed_of_half_open {lo hi w ε η : ℝ} {prim : Prop} {upp
         ht
     have hpow : 1 ≤ Q ^ (w * (1 - σ) + ε / 4) :=
       Real.one_le_rpow hQ.le
-        (add_nonneg (mul_nonneg hw (sub_nonneg.mpr (hhi.trans hhi₁))) (by positivity))
+        (add_nonneg (mul_nonneg hw (sub_nonneg.mpr (hhi.trans hhi₁)))
+          (div_nonneg hε.le (by norm_num only)))
+    have hπ : 0 ≤ 384 * Real.pi := mul_nonneg (by norm_num only) Real.pi_pos.le
+    have hD : 0 ≤ D := mul_nonneg hπ (Real.rpow_nonneg (zero_le_one.trans hK) _)
     refine (cgl_sample_card_le hT hQ.le H hH hsep).trans ?_
     calc
-      _ ≤ D := mul_le_mul_of_nonneg_left hQK (by positivity)
+      _ ≤ D := mul_le_mul_of_nonneg_left hQK hπ
       _ ≤ max C D := le_max_right _ _
-      _ ≤ _ := le_mul_of_one_le_right ((show 0 ≤ D by positivity).trans (le_max_right _ _)) hpow
+      _ ≤ _ := le_mul_of_one_le_right (hD.trans (le_max_right _ _)) hpow
 
 /-- The separated hybrid mean square bounds the count once the two length
 terms fit the target power. The threshold and sampling losses use less
@@ -3493,7 +3569,10 @@ private theorem cgl_energy_of_length_terms {ε B w γ : ℝ} (hε : 0 < ε) (hB 
     dsimp only [δ]; linarith only [hε]
   let D := 1 + 1 / δ
   let C := 384 * Real.pi * B ^ 2 * D ^ 2
-  refine ⟨C, by positivity, ?_⟩
+  have hC : 0 ≤ C :=
+    mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le) (sq_nonneg B))
+      (sq_nonneg D)
+  refine ⟨C, hC, ?_⟩
   intro q M inst T σ hT hQ hMₙ₁ hMu hsum H hH hsep a hval
   let Q := (q : ℝ) * T
   let V := (M : ℝ) ^ (σ - ε / 16 - ε / 32) / B
@@ -3547,13 +3626,17 @@ private theorem cgl_energy_of_length_terms {ε B w γ : ℝ} (hε : 0 < ε) (hB 
   refine h.trans ?_
   change 192 * Real.pi * (1 + 2 * (1 / 2 : ℝ) ^ 2 * Real.log M ^ 2) * ((M : ℝ) + Q) / V ^ 2 * E ≤ _
   rw [mul_div_assoc _ ((M : ℝ) + Q), hfactor]
+  have hπ : 0 ≤ 192 * Real.pi := mul_nonneg (by norm_num only) Real.pi_pos.le
+  have hterms : 0 ≤ (M : ℝ) ^ (2 - 2 * σ) + (q : ℝ) * T * (M : ℝ) ^ (1 - 2 * σ) :=
+    add_nonneg (Real.rpow_nonneg hM.le _) (mul_nonneg hQ₀.le (Real.rpow_nonneg hM.le _))
   have haux :=
-    mul_le_mul (mul_le_mul_of_nonneg_left hlog₂ (by positivity : 0 ≤ 192 * Real.pi))
+    mul_le_mul (mul_le_mul_of_nonneg_left hlog₂ hπ)
       (div_le_div_of_nonneg_right
-        (mul_le_mul (mul_le_mul_of_nonneg_left hmε (sq_nonneg B)) hsum (by positivity)
-          (by positivity))
+        (mul_le_mul (mul_le_mul_of_nonneg_left hmε (sq_nonneg B)) hsum hterms
+          (mul_nonneg (sq_nonneg B) (Real.rpow_nonneg hQ₀.le _)))
         hM.le)
-      (by positivity) (by positivity)
+      (div_nonneg (mul_nonneg (mul_nonneg (sq_nonneg B) (Real.rpow_nonneg hM.le _)) hterms) hM.le)
+      (mul_nonneg hπ (mul_nonneg (sq_nonneg D) (Real.rpow_nonneg hQ₀.le _)))
   have heq :
     192 * Real.pi * (D ^ 2 * Q ^ (ε / 64)) *
         ((B ^ 2 * Q ^ (7 * ε / 32) * (2 * Q ^ (w * (1 - σ) + γ))) / M) =
@@ -3574,8 +3657,7 @@ private theorem cgl_energy_of_length_terms {ε B w γ : ℝ} (hε : 0 < ε) (hB 
       (haux'.trans
         (div_le_div_of_nonneg_right
           (mul_le_mul_of_nonneg_left
-            (Real.rpow_le_rpow_of_exponent_le hQ.le (by linarith only [hγ]))
-            (show 0 ≤ C by positivity))
+            (Real.rpow_le_rpow_of_exponent_le hQ.le (by linarith only [hγ])) hC)
           hM.le))
       hE
 
@@ -3643,7 +3725,9 @@ theorem cgl_smooth_power_energy_of_short {ε : ℝ} (hε : 0 < ε)
   intro q M inst T σ hT hQ hs hlo hhi hMl hMu H hH hsep a ha hv
   have hnonneg :
     0 ≤ ((q : ℝ) * T) ^ ((30 / 13) * (1 - σ) + ε / 4) / M * ∑ n ∈ Finset.Ioc 0 M, ‖a n‖ ^ 2 := by
-    positivity
+    exact
+      mul_nonneg (div_nonneg (Real.rpow_nonneg (zero_lt_one.trans hQ).le _) (Nat.cast_nonneg _))
+        (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
   have hcoef {C : ℝ} (hC : C ≤ max A D) :
     C * ((q : ℝ) * T) ^ ((30 / 13) * (1 - σ) + ε / 4) / M * ∑ n ∈ Finset.Ioc 0 M, ‖a n‖ ^ 2 ≤
       max A D * ((q : ℝ) * T) ^ ((30 / 13) * (1 - σ) + ε / 4) / M *
@@ -3751,13 +3835,15 @@ private theorem cgl_prefix_of_power_window {η ε lo hi w : ℝ} {prim : Prop} {
     rw [Nat.cast_add, Nat.cast_one, add_assoc, show (1 + 1 : ℝ) = 2 by norm_num only]
     exact
       (ingham_log_depth_le (zero_lt_one.trans_le hX) hXu).trans
-        ((mul_le_mul_of_nonneg_left (log_sampling_loss_le hQ.le le_rfl hξ) (by positivity)).trans_eq
+        ((mul_le_mul_of_nonneg_left (log_sampling_loss_le hQ.le le_rfl hξ)
+              (add_nonneg zero_le_two hlog.le)).trans_eq
           (by ring))
   let Z := (D * A₁) ^ (k + 1)
-  have hZ : 0 < Z := pow_pos (mul_pos (zero_lt_one.trans_le hD) (zero_lt_one.trans_le hA₁)) _
+  have hDA := mul_pos (zero_lt_one.trans_le hD) (zero_lt_one.trans_le hA₁)
+  have hZ : 0 < Z := pow_pos hDA _
   have hbd : D * A₁ * ((d : ℝ) + 1) ≤ (D₀ * A₁ * G) * (X : ℝ) ^ δ := by
     calc
-      _ ≤ D * A₁ * (G * Q ^ ξ) := mul_le_mul_of_nonneg_left hdepth (by positivity)
+      _ ≤ D * A₁ * (G * Q ^ ξ) := mul_le_mul_of_nonneg_left hdepth hDA.le
       _ = (D₀ * A₁ * G) * (Q ^ ξ * Q ^ ξ) := by
         dsimp only [D]; ring
       _ ≤ _ := by
@@ -3770,14 +3856,15 @@ private theorem cgl_prefix_of_power_window {η ε lo hi w : ℝ} {prim : Prop} {
             (zero_le_one.trans hB₀)
   have hZdepth : Z * ((d : ℝ) + 1) ^ (k + 1) ≤ B * (M : ℝ) ^ δ := by
     rw [← mul_pow]
-    refine (pow_le_pow_left₀ (by positivity) hbd _).trans ?_
+    refine (pow_le_pow_left₀ (mul_nonneg hDA.le (Nat.cast_add_one_pos d).le) hbd _).trans ?_
     rw [mul_pow, ← Real.rpow_natCast ((X : ℝ) ^ δ) _, ← Real.rpow_mul (Nat.cast_nonneg X),
       mul_comm δ, Real.rpow_mul (Nat.cast_nonneg X), Real.rpow_natCast]
     simp only [M, Nat.cast_pow]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hB₀ hl₁) (by positivity)
+    exact
+      mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hB₀ hl₁)
+        (Real.rpow_nonneg (pow_nonneg (Nat.cast_nonneg _) _) _)
   let S₀ := C * Q ^ (w * (1 - σ) + ε / 4) / M
-  have hS₀ : 0 ≤ S₀ := by
-    dsimp only [S₀]; positivity
+  have hS₀ : 0 ≤ S₀ := by exact div_nonneg (mul_nonneg hC (Real.rpow_nonneg hQ₀.le _)) hM.le
   have hbound :=
     cgl_hybrid_prefix_count_of_power_energy W hW hX d hpad a k (zero_le_one.trans hA₁)
       (zero_le_one.trans hD) (div_nonneg hS₀ (sq_nonneg Z))
@@ -3793,11 +3880,14 @@ private theorem cgl_prefix_of_power_window {η ε lo hi w : ℝ} {prim : Prop} {
           (mul_le_mul_of_nonneg_left
             (pow_le_pow_left₀ (zero_le_one.trans hA₁)
               (le_mul_of_one_le_left (zero_le_one.trans hA₁) hD) _)
-            (by positivity))
+            hZ.le)
           hM.le
     refine
       (mul_le_mul hdepth (mul_le_mul_of_nonneg_left hmass (div_nonneg hS₀ (sq_nonneg _)))
-            (by positivity) (by positivity)).trans
+            (mul_nonneg (div_nonneg hS₀ (sq_nonneg _))
+              (mul_nonneg (mul_nonneg hZ.le (pow_nonneg (zero_le_one.trans hA₁) _))
+                (pow_nonneg (Nat.cast_nonneg X) _)))
+            (mul_nonneg (zero_le_one.trans hG) (Real.rpow_nonneg hQ₀.le _))).trans
         ?_
     rw [div_mul_eq_mul_div, mul_div_assoc,
       show Z ^ 2 * (M : ℝ) / Z ^ 2 = (M : ℝ) by
@@ -3817,7 +3907,7 @@ private theorem cgl_prefix_of_power_window {η ε lo hi w : ℝ} {prim : Prop} {
           (by
             dsimp only [ξ, δ]
             nlinarith only [mul_le_mul_of_nonneg_right hη₁ hε.le, hε]))
-        (by positivity)
+        (mul_nonneg (zero_le_one.trans hG) hC)
   · intro b hb H' hsub hbvalue
     let b' (n : ℕ) := (Z : ℂ)⁻¹ * b n
     have hb' (n : ℕ) (hn : n ∈ Finset.Ioc 0 M) : ‖b' n‖ ≤ 1 := by
@@ -3841,8 +3931,8 @@ private theorem cgl_prefix_of_power_window {η ε lo hi w : ℝ} {prim : Prop} {
       refine le_trans ?_ (div_le_div_of_nonneg_right h hZ.le)
       rw [div_div, mul_comm (((d : ℝ) + 1) ^ (k + 1)) Z, Real.rpow_sub hM, div_div]
       exact
-        div_le_div_of_nonneg_left (Real.rpow_nonneg hM.le _) (mul_pos hZ (by positivity))
-          (hZdepth.trans_eq (mul_comm _ _))
+        div_le_div_of_nonneg_left (Real.rpow_nonneg hM.le _)
+          (mul_pos hZ (pow_pos (Nat.cast_add_one_pos d) _)) (hZdepth.trans_eq (mul_comm _ _))
     have h :=
       hcount hT hQ hs hlo hhi hMl hMu H' (fun χ t ht ↦ hH χ t (hsub χ ht))
         (fun χ t ht u hu' hne ↦ hsep χ t (hsub χ ht) u (hsub χ hu') hne) b' hb' hv
@@ -3994,13 +4084,18 @@ abbrev CGLUpperDetectorFixed (δ ε : ℝ) : Prop :=
   CGLFixedWindow (4 / 5) (1 - δ) (41 / 20) ε (fun _ ↦ ε / 16) (fun _ ↦ 1 / 2 + ε / 32)
     (fun Q N σ ↦ ¬CGLUpperPowerFits ε Q N σ) (fun N ↦ Finset.Ioc (N / 2) N)
 
+/-- For positive loss ε, the exponent ε / 16 used in both strip tests is positive
+by division by a positive numeral. This lets the power lower bound exceed one. -/
+private theorem cgl_loss_sixteenth_pos {ε : ℝ} (hε : 0 < ε) : 0 < ε / 16 := by
+  exact div_pos hε (by norm_num only)
+
 /-- The upper-band fixed-support estimate supplies all uncovered prefixes
 by sign averaging on their dyadic partitions. -/
 theorem cgl_upper_uncovered_of_fixed {δ ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1)
     (hfixed : CGLUpperUncoveredFixed δ ε) : CGLUpperUncoveredPrefix δ ε := by
   exact
-    cgl_prefix_of_fixed_window hε (fun _ ↦ Finset.Subset.rfl) (fun _ _ ↦ by positivity)
-      (fun _ _ ↦ by linarith only [hε₁]) hfixed
+    cgl_prefix_of_fixed_window hε (fun _ ↦ Finset.Subset.rfl)
+      (fun _ _ ↦ (cgl_loss_sixteenth_pos hε).le) (fun _ _ ↦ by linarith only [hε₁]) hfixed
 
 /-- The square is an admissible amplification above the usual long-prefix cutoff. -/
 private theorem cgl_upper_square_fits {Q X σ ε : ℝ} (hQ : 1 < Q) (hε₁ : ε ≤ 1 / 5)
@@ -4027,8 +4122,7 @@ private theorem cgl_mean_square_power_fits_iff {Q X σ ε w : ℝ} (hQ : 1 < Q) 
   let b := cglMeanSquareCutoff w σ
   let η := ε / 16
   have hQ₀ := zero_lt_one.trans hQ
-  have hη : 0 < η := by
-    dsimp only [η]; positivity
+  have hη : 0 < η := by exact cgl_loss_sixteenth_pos hε
   have hX := (Real.one_lt_rpow hQ hη).trans_le hl
   have hX₀ := zero_lt_one.trans hX
   have hq := Real.log_pos hQ
@@ -4118,7 +4212,7 @@ theorem cgl_upper_gap_iff {Q X σ ε : ℝ} (hQ : 1 < Q) (hε : 0 < ε) (hε₁ 
   let a := Real.log X / Real.log Q
   let b := cglUpperMeanSquareCutoff σ
   have hQ₀ := zero_lt_one.trans hQ
-  have hX := (Real.one_lt_rpow hQ (by positivity : 0 < ε / 16)).trans_le hl
+  have hX := (Real.one_lt_rpow hQ (cgl_loss_sixteenth_pos hε)).trans_le hl
   have hX₀ := zero_lt_one.trans hX
   have hq := Real.log_pos hQ
   have hx := Real.log_pos hX
@@ -4197,7 +4291,7 @@ theorem cgl_upper_short_power_fits {Q X σ ε : ℝ} (hQ : 1 < Q) (hε : 0 < ε)
   apply (cgl_upper_power_fits_iff hQ hε hσ₀ hσ₁ hl).mpr
   let b := cglUpperMeanSquareCutoff σ
   have hQ₀ := zero_lt_one.trans hQ
-  have hX := (Real.one_lt_rpow hQ (by positivity : 0 < ε / 16)).trans_le hl
+  have hX := (Real.one_lt_rpow hQ (cgl_loss_sixteenth_pos hε)).trans_le hl
   have hX₀ := zero_lt_one.trans hX
   have hx := Real.log_pos hX
   have hr : 0 ≤ b * Real.log Q / Real.log X :=
@@ -4234,8 +4328,8 @@ private theorem cgl_prefix_of_mean_square_power {lo hi w ε γ : ℝ} {prim : Pr
     CGLPrefixWindow lo hi w ε (fun _ ↦ ε / 16) (fun _ ↦ 1 / 2 + ε / 32) (CGLRelaxedPowerFits w ε γ)
       support prim := by
   refine
-    cgl_prefix_of_power_window (η := ε / 16) hsupport (by positivity) (by linarith only [hε₁]) hε
-      (fun _ _ ↦ le_rfl) (fun _ _ ↦ by linarith only [hε₁]) ?_
+    cgl_prefix_of_power_window (η := ε / 16) hsupport (cgl_loss_sixteenth_pos hε)
+      (by linarith only [hε₁]) hε (fun _ _ ↦ le_rfl) (fun _ _ ↦ by linarith only [hε₁]) ?_
       (cgl_energy_of_mean_square_window hε hε₁ hγ₀ hγ hlo hhi hw₁)
   intro Q X σ hQ _ _ _ hfits
   obtain ⟨k, hk, hcap, hl, hu⟩ := hfits
@@ -4262,10 +4356,12 @@ private theorem cgl_prefix_of_relaxed_gap {lo hi w ε γ : ℝ} {prim : Prop} {s
   by_cases hb : CGLRelaxedPowerFits w ε γ ((q : ℝ) * T) N σ
   · exact
       (hlong I hI hT hQ hs hlσ huσ hl hu hb H hprim hH hsep a ha f hf).trans
-        (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+        (mul_le_mul_of_nonneg_right (le_max_right _ _)
+          (Real.rpow_nonneg (zero_lt_one.trans hQ).le _))
   · exact
       (hshort' I hI hT hQ hs hlσ huσ hl hu hb H hprim hH hsep a ha f hf).trans
-        (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
+        (mul_le_mul_of_nonneg_right (le_max_left _ _)
+          (Real.rpow_nonneg (zero_lt_one.trans hQ).le _))
 
 /-- The hybrid mean square and a count restricted to uncovered prefix
 lengths together supply the full prefix count on the specified band. -/
@@ -4322,8 +4418,8 @@ prefix estimate, with no coefficient energy hypothesis. -/
 theorem cgl_lower_gap_prefix_of_fixed {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1)
     (hfixed : CGLLowerGapFixed ε) : CGLLowerGapPrefix ε := by
   exact
-    cgl_prefix_of_fixed_window hε (fun _ ↦ Finset.Subset.rfl) (fun _ _ ↦ by positivity)
-      (fun _ _ ↦ by linarith only [hε₁]) hfixed
+    cgl_prefix_of_fixed_window hε (fun _ ↦ Finset.Subset.rfl)
+      (fun _ _ ↦ (cgl_loss_sixteenth_pos hε).le) (fun _ _ ↦ by linarith only [hε₁]) hfixed
 
 /-- On the lower detector band every length outside the two gaps admits
 a bounded integer power in the ordinary hybrid mean-square interval. -/
@@ -4334,7 +4430,7 @@ theorem cgl_lower_gap_of_no_power {Q N σ ε : ℝ} (hQ : 1 < Q) (hε : 0 < ε) 
   let b := cglMeanSquareCutoff (30 / 13) σ
   have hQ₀ := zero_lt_one.trans hQ
   have hlogQ := Real.log_pos hQ
-  have hN := (Real.one_lt_rpow hQ (by positivity : 0 < ε / 16)).trans_le hl
+  have hN := (Real.one_lt_rpow hQ (cgl_loss_sixteenth_pos hε)).trans_le hl
   have hN₀ := zero_lt_one.trans hN
   have hlogN := Real.log_pos hN
   have ha : 0 < a := div_pos hlogN hlogQ
@@ -4404,7 +4500,7 @@ theorem cgl_lower_gap_iff {Q N σ ε : ℝ} (hQ : 1 < Q) (hε : 0 < ε) (hε₁ 
   let b := cglMeanSquareCutoff (30 / 13) σ
   have hQ₀ := zero_lt_one.trans hQ
   have hlogQ := Real.log_pos hQ
-  have hN := (Real.one_lt_rpow hQ (by positivity : 0 < ε / 16)).trans_le hl
+  have hN := (Real.one_lt_rpow hQ (cgl_loss_sixteenth_pos hε)).trans_le hl
   have hN₀ := zero_lt_one.trans hN
   have ha : 0 ≤ a := div_nonneg (Real.log_nonneg hN.le) hlogQ.le
   have hlo : b ≤ (k : ℝ) * a := by
@@ -4479,8 +4575,8 @@ private theorem cgl_smooth_mobius_on_band {η ε lo hi w : ℝ} {prim : Prop} (h
     nlinarith only [mul_le_mul_of_nonneg_left hε₁ hη.le, hη.le]
   let G : ℝ := (2 + 1 / Real.log 2) * (1 + 1 / (β / 2))
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num only)
-  have hG : 0 ≤ G := by
-    dsimp only [G]; positivity
+  have hlog : 0 ≤ 2 + 1 / Real.log 2 := add_nonneg zero_le_two (one_div_nonneg.mpr hlog2.le)
+  have hG : 0 ≤ G := mul_nonneg hlog (add_nonneg zero_le_one (one_div_nonneg.mpr (half_pos hβ).le))
   let B := max 2 (18 * G)
   have hB : 1 ≤ B := one_le_two.trans (le_max_left _ _)
   let Q₀ := B ^ (1 / β)
@@ -4494,8 +4590,9 @@ private theorem cgl_smooth_mobius_on_band {η ε lo hi w : ℝ} {prim : Prop} (h
   let A := (NumberTheory.Heilbronn.divisorPowerBoundConstant m : ℝ) ^ (1 / (m : ℝ))
   have hA : 0 ≤ A := Real.rpow_nonneg (Nat.cast_nonneg _) _
   obtain ⟨C, hC, hcount⟩ := hprefix A hA
-  obtain ⟨M, hM, hcap⟩ := ingham_bin_cap_power (ε / 4) (by positivity)
-  refine ⟨Q₀, 6 * M * G * C, hQ₀, by positivity, ?_⟩
+  obtain ⟨M, hM, hcap⟩ := ingham_bin_cap_power (ε / 4) (div_pos hε (by norm_num only))
+  refine
+    ⟨Q₀, 6 * M * G * C, hQ₀, mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) hM) hG) hC, ?_⟩
   intro q _ hq S T σ hT hQ hs hσ hσ' hprim X U hX hXU Y hY hU hl hu hS hsmall
   let Q := (q : ℝ) * T
   let R := Q ^ β
@@ -4523,7 +4620,7 @@ private theorem cgl_smooth_mobius_on_band {η ε lo hi w : ℝ} {prim : Prop} (h
             Real.rpow_le_rpow_of_exponent_le hQ₁.le (by norm_num only : (1 : ℝ) ≤ 2))
     have hL := log_sampling_loss_le (Nat.one_le_cast.mpr hU₀) hpow (half_pos hβ)
     rw [← Real.rpow_mul (zero_le_one.trans hQ₁.le), show (2 : ℝ) * (β / 2) = β by ring] at hL
-    have he := mul_le_mul_of_nonneg_left hL (show 0 ≤ 2 + 1 / Real.log 2 by positivity)
+    have he := mul_le_mul_of_nonneg_left hL hlog
     push_cast
     refine
       (by linarith only : (Nat.log 2 U : ℝ) + 1 ≤ (Nat.log 2 U : ℝ) + 2).trans
@@ -4595,8 +4692,9 @@ private theorem cgl_smooth_mobius_on_band {η ε lo hi w : ℝ} {prim : Prop} (h
     hb.trans
       ((mul_le_mul_of_nonneg_right
             (mul_le_mul (mul_le_mul_of_nonneg_left hK zero_le_two) hJ' (Nat.cast_nonneg _)
-              (by positivity))
-            (by positivity)).trans_eq
+              (mul_nonneg zero_le_two
+                (mul_nonneg hM (Real.rpow_nonneg (zero_lt_one.trans hQ₁).le _))))
+            (mul_nonneg hC (Real.rpow_nonneg (zero_lt_one.trans hQ₁).le _))).trans_eq
         ?_)
   calc
     _ = 6 * M * G * C * (Q ^ (ε / 4) * (Q ^ (ε / 4) * Q ^ (w * (1 - σ) + ε / 2))) := by ring
@@ -4652,7 +4750,7 @@ private theorem cgl_upper_class_one_of_full_prefix {δ ε : ℝ} {prim : Prop} (
       CGLPrefixWindow (4 / 5) (1 - δ) (41 / 20) ε (fun _ ↦ ε / 16) (fun _ ↦ 1 / 2 + ε / 32)
         (fun _ _ _ ↦ True) cglDetectorSupport prim) :
     ∃ Q₀ C : ℝ, 1 ≤ Q₀ ∧ 0 ≤ C ∧ CGLUpperClassOne δ ε Q₀ C := by
-  have hη : 0 < ε / 16 := by positivity
+  have hη : 0 < ε / 16 := cgl_loss_sixteenth_pos hε
   obtain ⟨Q₀, C, hQ₀, hC, hcount⟩ :=
     cgl_smooth_mobius_on_band hη (by linarith only [hε₁]) hε (by linarith only [hε₁])
       (by norm_num only) (sub_le_self _ hδ) hprefix
@@ -4696,10 +4794,10 @@ theorem cgl_upper_class_one_of_relaxed_fixed {δ ε : ℝ} (hδ : 0 ≤ δ) (hε
       (sub_le_self _ hδ) (by norm_num only : (41 : ℝ) / 20 ≤ 7 / 3) hε (by linarith only [hε₁])
       (div_nonneg hε.le (by norm_num only)) le_rfl
   exact
-    cgl_prefix_of_fixed_window hε cglDetectorSupport_subset (fun _ _ ↦ by positivity)
-      (fun _ _ ↦ by linarith only [hε₁])
+    cgl_prefix_of_fixed_window hε cglDetectorSupport_subset
+      (fun _ _ ↦ (cgl_loss_sixteenth_pos hε).le) (fun _ _ ↦ by linarith only [hε₁])
       (cgl_detector_fixed_of_half_open (by norm_num only) (sub_le_self _ hδ) (by norm_num only) hε
-        (by linarith only [hε₁]) (by positivity) hfixed)
+        (by linarith only [hε₁]) (cgl_loss_sixteenth_pos hε) hfixed)
 
 /-- The upper-band class-I estimate only requires a prefix count where no
 integer power can reach the mean-square window. -/
@@ -4718,10 +4816,10 @@ theorem cgl_upper_class_one_of_detector_fixed {δ ε : ℝ} (hδ : 0 ≤ δ) (h�
     ∃ Q₀ C : ℝ, 1 ≤ Q₀ ∧ 0 ≤ C ∧ CGLUpperClassOne δ ε Q₀ C := by
   apply cgl_upper_class_one_on_detector hδ hε hε₁
   exact
-    cgl_prefix_of_fixed_window hε cglDetectorSupport_subset (fun _ _ ↦ by positivity)
-      (fun _ _ ↦ by linarith only [hε₁])
+    cgl_prefix_of_fixed_window hε cglDetectorSupport_subset
+      (fun _ _ ↦ (cgl_loss_sixteenth_pos hε).le) (fun _ _ ↦ by linarith only [hε₁])
       (cgl_detector_fixed_of_half_open (by norm_num only) (sub_le_self _ hδ) (by norm_num only) hε
-        (by linarith only [hε₁]) (by positivity) hfixed)
+        (by linarith only [hε₁]) (cgl_loss_sixteenth_pos hε) hfixed)
 
 /-- A short-prefix estimate suffices because longer prefixes have an
 admissible square in the mean-square window. -/
@@ -4884,10 +4982,10 @@ private theorem cgl_supply_agp_lower_on_detector {prim : Prop}
   by_cases hσ : σ ≤ 7 / 10
   · exact
       (hlow (R := q) hq₀ hJ₁ (by linarith only [hlo]) hσ).trans
-        (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
+        (mul_le_mul_of_nonneg_right (le_max_left _ _) (cgl_product_rpow_nonneg _ _ _))
   · exact
       (hhigh (R := q) hq₀ hJ₁ hJp (le_of_not_ge hσ) hhi).trans
-        (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+        (mul_le_mul_of_nonneg_right (le_max_right _ _) (cgl_product_rpow_nonneg _ _ _))
 
 /-- The AGP lower-density residual needs only the uniform smooth-prefix
 estimate. The already proved band through 0.7 joins the smooth band

@@ -450,7 +450,17 @@ theorem cgl_regular_product_eq {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ
       Complex.Gamma z * ((Y : ℂ) ^ z * (P (ρ + z) * χ.LFunction (ρ + z))) := by
   rw [cglRegularProduct, Complex.Gamma_add_one z hz, dslope_of_ne _ hz, slope_def_field]
   simp only [add_zero, hρ, sub_zero]
-  field_simp [hz]
+  rw [← mul_div_assoc, ← mul_div_assoc, ← mul_div_assoc, mul_assoc z, mul_div_cancel_left₀ _ hz]
+
+/-- Adding one to a real square gives a positive denominator, so the vertical
+decay weights and bin kernels are defined at every height. -/
+private theorem cgl_kernel_denom_pos (t : ℝ) : 0 < 1 + t ^ 2 := by
+  exact add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg t)
+
+/-- The reciprocal quadratic kernel is nonnegative on the entire real line.
+Invert the positive denominator to compare the bin and moment sums. -/
+private theorem cgl_kernel_nonneg (t : ℝ) : 0 ≤ (1 + t ^ 2)⁻¹ := by
+  exact inv_nonneg.mpr (cgl_kernel_denom_pos t).le
 
 /-- A quadratic strip majorant makes the regularized vertical integrals
 absolutely convergent. The ordinate has absolute value at most the complex norm. -/
@@ -479,7 +489,9 @@ theorem cgl_regular_product_integrable {q : ℕ} [NeZero q] (χ : DirichletChara
   have hnorm : t ^ 2 ≤ ‖z‖ ^ 2 := by
     rw [← him, ← sq_abs z.im]
     exact pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_im_le_norm _) _
-  exact (hb z (hr t)).trans (div_le_div_of_nonneg_left hB (by positivity) (add_le_add le_rfl hnorm))
+  exact
+    (hb z (hr t)).trans
+      (div_le_div_of_nonneg_left hB (cgl_kernel_denom_pos _) (add_le_add le_rfl hnorm))
 
 private theorem cgl_lfunction_linear_bound {q : ℕ} [NeZero q] (hq : 1 < q)
     (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) {s : ℂ} (hs : 0 < s.re) :
@@ -511,7 +523,8 @@ private theorem cgl_detector_slope_bound {q : ℕ} [NeZero q] (hq : 1 < q)
   have hnorm : ‖ρ + z‖ ≤ P * t := by
     have hz' :=
       (Complex.norm_le_abs_re_add_abs_im z).trans (add_le_add (cgl_strip_abs_re_le hz) le_rfl)
-    have hP : 0 ≤ ‖ρ‖ + |d| + |c| := by positivity
+    have hP : 0 ≤ ‖ρ‖ + |d| + |c| :=
+      add_nonneg (add_nonneg (norm_nonneg _) (abs_nonneg _)) (abs_nonneg _)
     exact
       ((norm_add_le ρ z).trans (add_le_add le_rfl hz')).trans
         (by linarith only [mul_nonneg hP (sub_nonneg.mpr ht)])
@@ -525,8 +538,8 @@ private theorem cgl_detector_slope_bound {q : ℕ} [NeZero q] (hq : 1 < q)
   have hL := DirichletL.norm_lFunction_le_second_abel hq hχ hreal
   have ht₂ : 1 ≤ t ^ 2 := one_le_pow₀ ht
   have hL' : ‖χ.LFunction (ρ + z)‖ ≤ (q + 2 * (q : ℝ) ^ 2 * (P * (P + 1))) * t ^ 2 := by
-    have hprod := mul_le_mul hnorm hnorm' (norm_nonneg _) (by positivity)
-    have hcoeff : 0 ≤ 2 * (q : ℝ) ^ 2 := by positivity
+    have hprod := mul_le_mul hnorm hnorm' (norm_nonneg _) ((norm_nonneg _).trans hnorm)
+    have hcoeff : 0 ≤ 2 * (q : ℝ) ^ 2 := mul_nonneg zero_le_two (sq_nonneg _)
     calc
       _ ≤ (q : ℝ) + ‖ρ + z‖ * ‖ρ + z + 1‖ * (2 * (q : ℝ) ^ 2) := hL
       _ ≤ (q : ℝ) * t ^ 2 + (P * t * ((P + 1) * t)) * (2 * (q : ℝ) ^ 2) :=
@@ -548,8 +561,7 @@ theorem cgl_regular_product_strip_bound_closed {q : ℕ} [NeZero q] (hq : 1 < q)
     ∃ B : ℝ,
       0 ≤ B ∧ ∀ z : ℂ, z.re ∈ Set.Icc d c → ‖cglRegularProduct χ P Y ρ z‖ ≤ B / (1 + ‖z‖ ^ 2) := by
   let C := |d| + |c| + 1
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C := by exact add_nonneg (add_nonneg (abs_nonneg _) (abs_nonneg _)) zero_le_one
   let S := (Complex.re ⁻¹' Set.Icc d c) ∩ Metric.closedBall (0 : ℂ) C
   have hS : IsCompact S :=
     (isCompact_closedBall _ _).inter_left (isClosed_Icc.preimage Complex.continuous_re)
@@ -571,14 +583,22 @@ theorem cgl_regular_product_strip_bound_closed {q : ℕ} [NeZero q] (hq : 1 < q)
   let A := (q : ℝ) + 2 * (q : ℝ) ^ 2 * (R * (R + 1))
   let D := |B₁| * Y ^ c * M * A
   have hD : 0 ≤ D := by
-    dsimp only [D, A, R]; positivity
+    have hR : 0 ≤ R :=
+      add_nonneg (add_nonneg (add_nonneg (norm_nonneg _) (abs_nonneg _)) (abs_nonneg _)) zero_le_one
+    have hA : 0 ≤ A :=
+      add_nonneg (Nat.cast_nonneg _)
+        (mul_nonneg (mul_nonneg zero_le_two (sq_nonneg _))
+          (mul_nonneg hR (add_nonneg hR zero_le_one)))
+    exact
+      mul_nonneg
+        (mul_nonneg (mul_nonneg (abs_nonneg _) (Real.rpow_nonneg (zero_le_one.trans hY) _)) hM) hA
   let B := max (|B₀| * (1 + C ^ 2)) (D * (1 + C ^ 2))
-  refine ⟨B, (mul_nonneg (abs_nonneg _) (by positivity)).trans (le_max_left _ _), ?_⟩
+  refine ⟨B, (mul_nonneg (abs_nonneg _) ((cgl_kernel_denom_pos _).le)).trans (le_max_left _ _), ?_⟩
   intro z hz
   have hzC :=
     (Complex.norm_le_abs_re_add_abs_im z).trans
       (add_le_add (cgl_strip_abs_re_le hz) (le_refl |z.im|))
-  apply (le_div_iff₀ (by positivity : 0 < 1 + ‖z‖ ^ 2)).mpr
+  apply (le_div_iff₀ (cgl_kernel_denom_pos _)).mpr
   by_cases ht : 1 ≤ |z.im|
   · let t := |z.im|
     have ht₀ : 0 < t := zero_lt_one.trans_le ht
@@ -600,7 +620,7 @@ theorem cgl_regular_product_strip_bound_closed {q : ℕ} [NeZero q] (hq : 1 < q)
       exact
         h.trans
           (div_le_div_of_nonneg_right ((le_abs_self _).trans (hreal.trans (le_abs_self B₁)))
-            (by positivity))
+            (Even.pow_nonneg (by decide : Even 4) _))
     have hYb : ‖(Y : ℂ) ^ z‖ ≤ Y ^ c := by
       rw [Complex.norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans_le hY)]
       exact Real.rpow_le_rpow_of_exponent_le hY hz.2
@@ -612,12 +632,16 @@ theorem cgl_regular_product_strip_bound_closed {q : ℕ} [NeZero q] (hq : 1 < q)
       simp only [norm_mul]
       refine
         (mul_le_mul hG
-              (mul_le_mul hYb (mul_le_mul hP hslope (norm_nonneg _) hM) (by positivity)
+              (mul_le_mul hYb (mul_le_mul hP hslope (norm_nonneg _) hM)
+                (mul_nonneg (norm_nonneg _) (norm_nonneg _))
                 (Real.rpow_nonneg (zero_le_one.trans hY) _))
-              (by positivity) (div_nonneg (abs_nonneg _) (by positivity))).trans_eq
+              (mul_nonneg (norm_nonneg _) (mul_nonneg (norm_nonneg _) (norm_nonneg _)))
+              (div_nonneg (abs_nonneg _) (pow_nonneg ht₀.le _))).trans_eq
           ?_
       dsimp only [D]
-      field_simp [ht₀.ne']
+      rw [div_mul_eq_mul_div, ← mul_assoc M A, ← mul_assoc (Y ^ c) (M * A), ← mul_assoc |B₁|,
+        show t ^ 4 = t ^ 2 * t ^ 2 by ring, mul_div_mul_right _ _ (pow_ne_zero _ ht₀.ne')]
+      ring
     have hprod := mul_nonneg (add_nonneg (abs_nonneg d) (abs_nonneg c)) (sub_nonneg.mpr ht)
     have ht' : ‖z‖ ≤ C * t :=
       hzC.trans
@@ -630,15 +654,16 @@ theorem cgl_regular_product_strip_bound_closed {q : ℕ} [NeZero q] (hq : 1 < q)
       rw [mul_pow] at h
       nlinarith only [h, ht₂]
     refine
-      ((mul_le_mul hnorm hs (by positivity) (div_nonneg hD (sq_nonneg _))).trans_eq ?_).trans
+      ((mul_le_mul hnorm hs ((cgl_kernel_denom_pos _).le) (div_nonneg hD (sq_nonneg _))).trans_eq
+            ?_).trans
         (le_max_right _ _)
-    field_simp [ht₀.ne']
+    rw [mul_comm (1 + C ^ 2), ← mul_assoc, div_mul_cancel₀ _ (pow_ne_zero _ ht₀.ne')]
   · have hz' : ‖z‖ ≤ C := hzC.trans (add_le_add le_rfl (le_of_not_ge ht))
     have hm : z ∈ S := ⟨hz, by simpa only [Metric.mem_closedBall, dist_zero_right] using hz'⟩
     exact
       (mul_le_mul ((hB₀ z hm).trans (le_abs_self B₀))
-            (add_le_add le_rfl (pow_le_pow_left₀ (norm_nonneg _) hz' 2)) (by positivity)
-            (abs_nonneg _)).trans
+            (add_le_add le_rfl (pow_le_pow_left₀ (norm_nonneg _) hz' 2))
+            ((cgl_kernel_denom_pos _).le) (abs_nonneg _)).trans
         (le_max_left _ _)
 
 /-- On a closed strip with positive translated real parts, the regularized
@@ -791,7 +816,7 @@ theorem cgl_mobius_small_of_left_line {q : ℕ} [NeZero q] (hq : 1 < q) (χ : Di
   rw [cgl_mobius_shifted_line hq χ hχ X hY hc hd hd₀ hL hr hl]
   unfold Analysis.inverseMellin
   simp only [Complex.ofReal_one, Complex.one_cpow, mul_one, norm_mul, Complex.norm_real,
-    Real.norm_of_nonneg (by positivity : 0 ≤ 1 / (2 * Real.pi))]
+    Real.norm_of_nonneg (one_div_nonneg.mpr (mul_nonneg zero_le_two Real.pi_pos.le))]
   have he (t : ℝ) : ((d : ℂ) + Complex.I * t) ≠ 0 := by
     intro h
     have h' := congrArg Complex.re h
@@ -804,10 +829,10 @@ theorem cgl_mobius_small_of_left_line {q : ℕ} [NeZero q] (hq : 1 < q) (χ : Di
   simp_rw [← cgl_regular_detector_eq χ X Y hL (he _)]
   refine
     (mul_le_mul_of_nonneg_left ((MeasureTheory.norm_integral_le_integral_norm _).trans hleft)
-          (by positivity)).trans_eq
+          (one_div_nonneg.mpr (mul_nonneg zero_le_two Real.pi_pos.le))).trans_eq
       ?_
-  field_simp [Real.pi_ne_zero]
-  norm_num only [pow_two]
+  rw [← div_div, ← mul_div_assoc, div_mul_cancel₀ _ Real.pi_ne_zero]
+  norm_num only
 
 /-- For zeros to the right of the critical line with real part at most one,
 the line through the critical point of the translated argument is admissible.
@@ -879,9 +904,13 @@ theorem cgl_gamma_negative_strip_bound {d c : ℝ} (hd : -1 < d) (hc : c < 0) :
             linarith only [h, hx.1, hd,
               Nat.cast_nonneg (α := ℝ) n])).continuousAt.continuousWithinAt
   obtain ⟨F, hF⟩ := isCompact_Icc.exists_bound_of_continuousOn hGamma
-  refine ⟨4 * (|E| + |F| + 1), by positivity, ?_⟩
+  refine
+    ⟨4 * (|E| + |F| + 1),
+      mul_pos (by norm_num only)
+        (add_pos_of_nonneg_of_pos (add_nonneg (abs_nonneg _) (abs_nonneg _)) zero_lt_one),
+      ?_⟩
   intro z hz
-  apply (le_div_iff₀ (by positivity : 0 < (1 + z.im ^ 2) ^ 2)).mpr
+  apply (le_div_iff₀ (pow_pos (cgl_kernel_denom_pos _) _)).mpr
   by_cases ht : |z.im| ≤ 1
   · have hn := (Complex.norm_le_abs_re_add_abs_im z).trans (add_le_add (cgl_strip_abs_re_le hz) ht)
     have hz' : z ∈ S := ⟨hz, by simpa only [Metric.mem_closedBall, dist_zero_right] using hn⟩
@@ -890,11 +919,11 @@ theorem cgl_gamma_negative_strip_bound {d c : ℝ} (hd : -1 < d) (hc : c < 0) :
       have h' := pow_le_pow_left₀ (abs_nonneg _) ht 2
       rw [sq_abs, one_pow] at h'
       exact
-        (pow_le_pow_left₀ (by positivity : 0 ≤ 1 + z.im ^ 2)
+        (pow_le_pow_left₀ ((cgl_kernel_denom_pos _).le)
               (show 1 + z.im ^ 2 ≤ 2 by linarith only [h']) 2).trans_eq
           (by norm_num only)
     exact
-      (mul_le_mul h hpow (by positivity) (abs_nonneg _)).trans
+      (mul_le_mul h hpow (sq_nonneg _) (abs_nonneg _)).trans
         (by linarith only [abs_nonneg E, abs_nonneg F])
   · have ht₁ := le_of_lt (lt_of_not_ge ht)
     have him : z.im ≠ 0 := abs_pos.mp (zero_lt_one.trans_le ht₁)
@@ -935,7 +964,7 @@ theorem cgl_gamma_negative_strip_bound {d c : ℝ} (hd : -1 < d) (hc : c < 0) :
       simpa only [one_pow, sq_abs] using pow_le_pow_left₀ zero_le_one ht₁ 2
     have hpow : (1 + z.im ^ 2) ^ 2 ≤ 4 * z.im ^ 4 := by
       have h :=
-        pow_le_pow_left₀ (by positivity : 0 ≤ 1 + z.im ^ 2)
+        pow_le_pow_left₀ ((cgl_kernel_denom_pos _).le)
           (show 1 + z.im ^ 2 ≤ 2 * z.im ^ 2 by linarith only [hsq]) 2
       exact h.trans_eq (by ring)
     calc
@@ -950,6 +979,14 @@ noncomputable def cglCriticalEnergy {q : ℕ} [NeZero q] (χ : DirichletCharacte
   ∫ t : ℝ,
     (1 + t ^ 2)⁻¹ ^ 2 * ‖cglMobiusPolynomial χ X ⟨1 / 2, y + t⟩ * χ.LFunction ⟨1 / 2, y + t⟩‖ ^ 2
 
+/-- A squared reciprocal weight absorbs one quadratic growth factor.
+Cancel one nonzero denominator to compare both critical moments with the same kernel. -/
+private theorem cgl_kernel_absorb (t C : ℝ) :
+    (1 + t ^ 2)⁻¹ ^ 2 * (C ^ 2 * (2 * (1 + t ^ 2))) = 2 * C ^ 2 * (1 + t ^ 2)⁻¹ := by
+  rw [sq ((1 + t ^ 2)⁻¹), mul_assoc, ← mul_assoc (C ^ 2), mul_comm (C ^ 2 * 2), ←
+    mul_assoc (1 + t ^ 2)⁻¹ (1 + t ^ 2), inv_mul_cancel₀ (cgl_kernel_denom_pos t).ne']
+  ring
+
 private theorem cgl_critical_energy_integrable {q : ℕ} [NeZero q] (hq : 1 < q)
     (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (X : ℕ) (y : ℝ) :
     MeasureTheory.Integrable
@@ -958,12 +995,16 @@ private theorem cgl_critical_energy_integrable {q : ℕ} [NeZero q] (hq : 1 < q)
           ‖cglMobiusPolynomial χ X ⟨1 / 2, y + t⟩ * χ.LFunction ⟨1 / 2, y + t⟩‖ ^ 2) := by
   let C : ℝ := (X : ℝ) * (1 + q * (2 + 2 * |y|))
   have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+    exact
+      mul_nonneg (Nat.cast_nonneg _)
+        (add_nonneg zero_le_one
+          (mul_nonneg (Nat.cast_nonneg _)
+            (add_nonneg zero_le_two (mul_nonneg zero_le_two (abs_nonneg _)))))
   let s (t : ℝ) : ℂ := (1 / 2 : ℂ) + Complex.I * ((y + t : ℝ) : ℂ)
   have hs (t : ℝ) : s t = ⟨1 / 2, y + t⟩ := by
-    apply Complex.ext
-    · norm_num [s, Complex.add_re, Complex.mul_re, Complex.div_re]
-    · norm_num [s, Complex.add_im, Complex.mul_im, Complex.div_im]
+    dsimp only [s]
+    rw [mul_comm Complex.I, ← Complex.ofReal_one, ← Complex.ofReal_ofNat, ← Complex.ofReal_div]
+    exact Complex.re_add_im ⟨1 / 2, y + t⟩
   have hcont : Continuous s := by
     dsimp only [s]; fun_prop
   have hm :
@@ -974,7 +1015,7 @@ private theorem cgl_critical_energy_integrable {q : ℕ} [NeZero q] (hq : 1 < q)
     have hL := (DirichletCharacter.differentiable_LFunction hχ).continuous.comp hcont
     have hw : Continuous (fun t : ℝ ↦ (1 + t ^ 2)⁻¹ ^ 2) := by
       have hh : Continuous (fun t : ℝ ↦ 1 + t ^ 2) := continuous_const.add (continuous_id.pow 2)
-      exact (hh.inv₀ (fun t ↦ by positivity)).pow 2
+      exact (hh.inv₀ (fun t ↦ (cgl_kernel_denom_pos _).ne')).pow 2
     exact hw.mul ((hp.mul hL).norm.pow 2)
   simp_rw [← hs]
   refine
@@ -1021,10 +1062,9 @@ private theorem cgl_critical_energy_integrable {q : ℕ} [NeZero q] (hq : 1 < q)
     refine (pow_le_pow_left₀ (norm_nonneg _) hf 2).trans ?_
     rw [mul_pow]
     exact mul_le_mul_of_nonneg_left hsquare (sq_nonneg _)
-  rw [Real.norm_of_nonneg (by positivity)]
+  rw [Real.norm_of_nonneg (mul_nonneg (sq_nonneg _) (pow_nonneg (norm_nonneg _) _))]
   refine (mul_le_mul_of_nonneg_left hsq (sq_nonneg _)).trans_eq ?_
-  have hden : 1 + t ^ 2 ≠ 0 := by positivity
-  field_simp [hden]
+  exact cgl_kernel_absorb t C
 
 /-- Class-II zeros force a critical-line energy of size at least
 a constant times `Y^(2*(σ-1/2))`. The constant is uniform across ordinates,
@@ -1066,13 +1106,13 @@ theorem cgl_class_two_energy_lower :
     dsimp only [w]
     rw [sq]
     exact
-      mul_le_of_le_one_right (by positivity)
+      mul_le_of_le_one_right (cgl_kernel_nonneg _)
         (inv_le_one_of_one_le₀ (le_add_of_nonneg_right (sq_nonneg t)))
   have hw : MeasureTheory.Integrable w := by
     have hc : Continuous w := by
       dsimp only [w]
       have h : Continuous (fun t : ℝ ↦ 1 + t ^ 2) := continuous_const.add (continuous_id.pow 2)
-      exact (h.inv₀ (fun t ↦ by positivity)).pow 2
+      exact (h.inv₀ (fun t ↦ (cgl_kernel_denom_pos _).ne')).pow 2
     refine
       integrable_inv_one_add_sq.mono' hc.aestronglyMeasurable
         (Filter.Eventually.of_forall fun t ↦ ?_)
@@ -1105,29 +1145,33 @@ theorem cgl_class_two_energy_lower :
       dsimp only [g]
       rw [cgl_critical_detector_norm hq χ X hY₀ hρ (by linarith only [hσ, hσρ])]
       refine
-        (mul_le_mul hG (mul_le_mul_of_nonneg_right hy (norm_nonneg _)) (by positivity)
-              (by positivity)).trans_eq
+        (mul_le_mul hG (mul_le_mul_of_nonneg_right hy (norm_nonneg _))
+              (mul_nonneg (Real.rpow_nonneg hY₀.le _) (norm_nonneg _))
+              (mul_nonneg hB.le (sq_nonneg _))).trans_eq
           ?_
       dsimp only [a, w, f]
-      field_simp [hB.ne', (Real.rpow_pos_of_pos hY₀ (σ - 1 / 2)).ne']
-    refine (mul_le_mul_of_nonneg_left hgf (by positivity)).trans ?_
+      rw [← mul_div_assoc, mul_div_mul_left _ _ (two_ne_zero : (2 : ℝ) ≠ 0), inv_div,
+        div_eq_mul_inv]
+      ring
+    refine (mul_le_mul_of_nonneg_left hgf (mul_nonneg (by norm_num only) (sq_nonneg _))).trans ?_
     have h2a : 2 * a ≠ 0 := (mul_pos zero_lt_two ha).ne'
     rw [show 4 * a ^ 2 * ((2 * a)⁻¹ * w t * f t) = w t * (2 * a * f t)
         by
-        field_simp [h2a]
-        norm_num only [pow_two]]
+        rw [show 4 * a ^ 2 = 2 * a * (2 * a) by ring, ← mul_assoc, ← mul_assoc,
+          mul_assoc (2 * a) (2 * a), mul_inv_cancel₀ h2a]
+        ring]
     have hsq := sq_nonneg (a - f t)
     exact
       (mul_le_mul_of_nonneg_left (show 2 * a * f t ≤ a ^ 2 + f t ^ 2 by nlinarith only [hsq])
-            (show 0 ≤ w t by
-              dsimp only [w]; positivity)).trans_eq
+            (show 0 ≤ w t from sq_nonneg _)).trans_eq
         (by ring)
   have hInt :=
     MeasureTheory.integral_mono (hg.const_mul (4 * a ^ 2)) ((hw.const_mul (a ^ 2)).add hf) hpt
   rw [MeasureTheory.integral_const_mul, MeasureTheory.integral_add' (hw.const_mul (a ^ 2)) hf,
     MeasureTheory.integral_const_mul] at hInt
   have hleft' : Real.pi / 2 < ∫ t, g t := hleft
-  have hstrict := mul_lt_mul_of_pos_left hleft' (show 0 < 4 * a ^ 2 by positivity)
+  have hstrict :=
+    mul_lt_mul_of_pos_left hleft' (mul_pos (by norm_num only : (0 : ℝ) < 4) (pow_pos ha 2))
   have hupper := mul_le_mul_of_nonneg_left hw' (sq_nonneg a)
   change Real.pi * a ^ 2 < ∫ t, w t * f t ^ 2
   nlinarith only [hInt, hstrict, hupper]
@@ -1165,7 +1209,8 @@ theorem cgl_class_two_count :
     dsimp only [A]
     rw [show 1 - 2 * σ = -((σ - 1 / 2) * 2) by ring, Real.rpow_neg hY₀.le, Real.rpow_mul hY₀.le,
       Real.rpow_two]
-    field_simp [Real.pi_ne_zero, hB.ne', (Real.rpow_pos_of_pos hY₀ (σ - 1 / 2)).ne']
+    rw [div_pow, mul_inv, inv_div, div_eq_mul_inv, div_eq_mul_inv]
+    ring
   calc
     _ ≤ (∑ o ∈ S, cglCriticalEnergy o.1 X o.2.1.im) / A := (le_div_iff₀ hA).mpr hsum
     _ = _ := by rw [div_eq_mul_inv, he, mul_comm]
@@ -1177,7 +1222,9 @@ private theorem cgl_critical_L_norm_sq_le {q : ℕ} [NeZero q] (hq : 1 < q)
   let v := (q : ℝ) * (1 + ‖s‖ / s.re)
   have hv : 0 < v := by
     dsimp only [v, s]
-    positivity
+    exact
+      mul_pos (Nat.cast_pos.mpr (Nat.zero_lt_one.trans hq))
+        (add_pos_of_pos_of_nonneg zero_lt_one (div_nonneg (norm_nonneg _) (by norm_num only)))
   have hN : 0 < ⌈v⌉₊ := Nat.ceil_pos.mpr hv
   have hL :=
     norm_LFunction_le_three_sqrt hq hχ (s := s) (show 1 / 2 ≤ s.re by rfl) hN (Nat.le_ceil v)
@@ -1215,16 +1262,12 @@ theorem cgl_critical_fourth_integrable {q : ℕ} [NeZero q] (hq : 1 < q) (χ : D
           ‖cglMobiusPolynomial χ X ⟨1 / 2, y + t⟩ * χ.LFunction ⟨1 / 2, y + t⟩‖ ^ 4) := by
   let C : ℝ := (X : ℝ) ^ 2 * (9 * (q * (2 + 2 * |y|) + 1))
   let s (t : ℝ) : ℂ := ⟨1 / 2, y + t⟩
-  have hs : Continuous s := by
-    have he (t : ℝ) : s t = (1 / 2 : ℂ) + Complex.I * ((y + t : ℝ) : ℂ) := by
-      apply Complex.ext
-      · norm_num [s, Complex.add_re, Complex.mul_re, Complex.div_re]
-      · norm_num [s, Complex.add_im, Complex.mul_im, Complex.div_im]
-    rw [funext he]
-    fun_prop
+  have hs : Continuous s :=
+    Complex.equivRealProdCLM.symm.continuous.comp
+      ((continuous_const (y := (1 / 2 : ℝ))).prodMk (continuous_const.add continuous_id))
   have hw : Continuous (fun t : ℝ ↦ (1 + t ^ 2)⁻¹ ^ 2) := by
     have hc : Continuous (fun t : ℝ ↦ 1 + t ^ 2) := continuous_const.add (continuous_id.pow 2)
-    exact (hc.inv₀ (fun t ↦ (show (1 : ℝ) + t ^ 2 ≠ 0 by positivity))).pow 2
+    exact (hc.inv₀ (fun t ↦ (cgl_kernel_denom_pos t).ne')).pow 2
   have hcont :
     Continuous
       (fun t : ℝ ↦ (1 + t ^ 2)⁻¹ ^ 2 * ‖cglMobiusPolynomial χ X (s t) * χ.LFunction (s t)‖ ^ 4) :=
@@ -1262,10 +1305,9 @@ theorem cgl_critical_fourth_integrable {q : ℕ} [NeZero q] (hq : 1 < q) (χ : D
     refine (pow_le_pow_left₀ (sq_nonneg _) hf 2).trans ?_
     rw [mul_pow]
     exact mul_le_mul_of_nonneg_left hsquare (sq_nonneg _)
-  rw [Real.norm_of_nonneg (by positivity)]
+  rw [Real.norm_of_nonneg (mul_nonneg (sq_nonneg _) (pow_nonneg (norm_nonneg _) _))]
   refine (mul_le_mul_of_nonneg_left hfour (sq_nonneg _)).trans_eq ?_
-  have hden : 1 + t ^ 2 ≠ 0 := by positivity
-  field_simp [hden]
+  exact cgl_kernel_absorb t C
 
 /-- A large critical energy also forces a large weighted fourth moment.
 Use the pointwise square of the difference between the squared amplitude
@@ -1280,11 +1322,11 @@ theorem cgl_critical_fourth_lower {q : ℕ} [NeZero q] (hq : 1 < q) (χ : Dirich
     dsimp only [w]
     rw [sq]
     exact
-      mul_le_of_le_one_right (by positivity)
+      mul_le_of_le_one_right (cgl_kernel_nonneg _)
         (inv_le_one_of_one_le₀ (le_add_of_nonneg_right (sq_nonneg t)))
   have hw : MeasureTheory.Integrable w := by
     have hc : Continuous (fun t : ℝ ↦ 1 + t ^ 2) := continuous_const.add (continuous_id.pow 2)
-    have hcont : Continuous w := (hc.inv₀ (fun t ↦ by positivity)).pow 2
+    have hcont : Continuous w := (hc.inv₀ (fun t ↦ (cgl_kernel_denom_pos _).ne')).pow 2
     exact
       integrable_inv_one_add_sq.mono' hcont.aestronglyMeasurable
         (Filter.Eventually.of_forall fun t ↦ by
@@ -1306,8 +1348,8 @@ theorem cgl_critical_fourth_lower {q : ℕ} [NeZero q] (hq : 1 < q) (χ : Dirich
   rw [MeasureTheory.integral_const_mul, MeasureTheory.integral_add' (hw.const_mul (a ^ 4)) hfour,
     MeasureTheory.integral_const_mul] at hm
   change 2 * a ^ 2 * cglCriticalEnergy χ X y ≤ a ^ 4 * (∫ t, w t) + cglCriticalFourth χ X y at hm
-  have hl := mul_lt_mul_of_pos_left h (show 0 < 2 * a ^ 2 by positivity)
-  have hu := mul_le_mul_of_nonneg_left hW (show 0 ≤ a ^ 4 by positivity)
+  have hl := mul_lt_mul_of_pos_left h (mul_pos zero_lt_two (pow_pos ha 2))
+  have hu := mul_le_mul_of_nonneg_left hW (pow_nonneg ha.le 4)
   nlinarith only [hm, hl, hu]
 
 /-- Count indexed class-II zeros by the weighted fourth moment. The scale
@@ -1326,7 +1368,7 @@ theorem cgl_class_two_count_fourth :
                       (((1 / 2 - o.2.1.re : ℝ) : ℂ) + Complex.I * t)‖),
           (S.card : ℝ) ≤ C * Y ^ (2 - 4 * σ) * ∑ o ∈ S, cglCriticalFourth o.1 X o.2.1.im := by
   obtain ⟨B, hB, hbound⟩ := cgl_class_two_energy_lower
-  refine ⟨(2 * B) ^ 4 / Real.pi, div_pos (by positivity) Real.pi_pos, ?_⟩
+  refine ⟨(2 * B) ^ 4 / Real.pi, div_pos (pow_pos (mul_pos zero_lt_two hB) _) Real.pi_pos, ?_⟩
   intro q _ hq S X Y σ hY hσ hS hleft
   let a := Y ^ (σ - 1 / 2) / (2 * B)
   let A := Real.pi * a ^ 4
@@ -1345,7 +1387,8 @@ theorem cgl_class_two_count_fourth :
     dsimp only [A, a]
     rw [show 2 - 4 * σ = -((σ - 1 / 2) * 4) by ring, Real.rpow_neg hY₀.le, Real.rpow_mul hY₀.le,
       show (4 : ℝ) = (4 : ℕ) from rfl, Real.rpow_natCast]
-    field_simp [Real.pi_ne_zero, hB.ne', (Real.rpow_pos_of_pos hY₀ (σ - 1 / 2)).ne']
+    rw [div_pow, mul_inv, inv_div, div_eq_mul_inv, div_eq_mul_inv]
+    ring
   calc
     _ ≤ (∑ o ∈ S, cglCriticalFourth o.1 X o.2.1.im) / A := (le_div_iff₀ hA).mpr hsum
     _ = _ := by rw [div_eq_mul_inv, he, mul_comm]
@@ -1390,7 +1433,7 @@ private theorem cgl_int_quadratic_summable : Summable (fun j : ℤ ↦ (1 + (j :
   have h₀ : Summable (fun j : ℤ ↦ if j = 0 then (1 : ℝ) else 0) :=
     summable_of_ne_finset_zero (s := {0}) fun j hj ↦
       ite_eq_right (fun h ↦ hj (Finset.mem_singleton.mpr h))
-  refine (h.add h₀).of_nonneg_of_le (fun _ ↦ by positivity) ?_
+  refine (h.add h₀).of_nonneg_of_le (fun _ ↦ cgl_kernel_nonneg _) ?_
   intro j
   by_cases hj : j = 0
   · subst j
@@ -1418,7 +1461,7 @@ private theorem cgl_bin_kernel_le (t y : ℝ) :
   rw [show (|t - y| - 1) ^ 2 = |t - y| ^ 2 - 2 * |t - y| + 1 by ring, sq_abs] at hsq
   rw [← one_div, ← div_eq_mul_inv]
   exact
-    (div_le_div_iff₀ (by positivity) (by positivity)).mpr
+    (div_le_div_iff₀ (cgl_kernel_denom_pos _) (cgl_kernel_denom_pos _)).mpr
       (by linarith only [hs, hsq, sq_nonneg (t - y)])
 
 /-- The sum of quartic tails centred at a finite family of ordinates is
@@ -1433,15 +1476,14 @@ theorem cgl_fourth_kernel_bin_bound {ι : Type*} (S : Finset ι) (y : ι → ℝ
   let z (o : ι) : ℤ := ⌊y o⌋ - ⌊t⌋
   let K (j : ℤ) := (1 + (j : ℝ) ^ 2)⁻¹
   let w := (1 + (max 0 (|t| - T)) ^ 2)⁻¹
-  have hw : 0 ≤ w := by
-    dsimp only [w]; positivity
+  have hw : 0 ≤ w := by exact cgl_kernel_nonneg _
   have hn (o : ι) (ho : o ∈ S) : (1 + (t - y o) ^ 2)⁻¹ ≤ w := by
     have hh := abs_sub_abs_le_abs_sub t (y o)
     have ht : max 0 (|t| - T) ≤ |t - y o| :=
       max_le (abs_nonneg (t - y o)) (by linarith only [hh, hT o ho])
     have ht' := pow_le_pow_left₀ (le_max_left 0 (|t| - T)) ht 2
     rw [sq_abs] at ht'
-    exact inv_anti₀ (by positivity) (add_le_add le_rfl ht')
+    exact inv_anti₀ (cgl_kernel_denom_pos _) (add_le_add le_rfl ht')
   have hcount (j : ℤ) : (S.filter (fun o ↦ z o = j)).card ≤ B := by
     have he : S.filter (fun o ↦ z o = j) = S.filter (fun o ↦ ⌊y o⌋ = j + ⌊t⌋) := by
       apply Finset.filter_congr
@@ -1460,17 +1502,12 @@ theorem cgl_fourth_kernel_bin_bound {ι : Type*} (S : Finset ι) (y : ι → ℝ
           (∑ o ∈ S.filter (fun o ↦ z o = j), K (z o)) = ∑ _ ∈ S.filter (fun o ↦ z o = j), K j :=
           Finset.sum_congr rfl fun o ho ↦ congrArg K (Finset.mem_filter.mp ho).2
         rw [he, Finset.sum_const, nsmul_eq_mul]
-        exact
-          mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hcount j))
-            (by
-              dsimp only [K]; positivity)
+        exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hcount j)) (cgl_kernel_nonneg _)
       _ ≤ _ := by
         rw [← Finset.mul_sum]
         exact
           mul_le_mul_of_nonneg_left
-            (cgl_int_quadratic_summable.sum_le_tsum _
-              (fun j _ ↦ by
-                dsimp only [K]; positivity))
+            (cgl_int_quadratic_summable.sum_le_tsum _ (fun j _ ↦ cgl_kernel_nonneg _))
             (Nat.cast_nonneg _)
   calc
     _ ≤ ∑ o ∈ S, (3 * w) * K (z o) := by
@@ -1478,7 +1515,8 @@ theorem cgl_fourth_kernel_bin_bound {ι : Type*} (S : Finset ι) (y : ι → ℝ
       intro o ho
       rw [sq]
       exact
-        (mul_le_mul (cgl_bin_kernel_le t (y o)) (hn o ho) (by positivity) (by positivity)).trans_eq
+        (mul_le_mul (cgl_bin_kernel_le t (y o)) (hn o ho) (cgl_kernel_nonneg _)
+              (mul_nonneg zero_le_three (cgl_kernel_nonneg _))).trans_eq
           (by ring)
     _ ≤ (3 * w) * (B * ∑' j : ℤ, K j) := by
       rw [← Finset.mul_sum]
@@ -1515,7 +1553,7 @@ theorem cgl_fourth_sum_bin_bound {ι : Type*} {q : ℕ} [NeZero q] (hq : 1 < q)
   · simpa only [Finset.sum_mul] using hI
   · exact
       (mul_le_mul_of_nonneg_right (cgl_fourth_kernel_bin_bound S y B hB hT t)
-            (by positivity)).trans_eq
+            (pow_nonneg (norm_nonneg _) _)).trans_eq
         (by
           dsimp only [F]; ring)
 
@@ -1527,7 +1565,7 @@ private theorem cgl_sqrt_reciprocal_sum (X : ℕ) :
       Real.sqrt_zero, mul_zero, le_refl]
   | succ n ih =>
     rw [Finset.sum_Icc_succ_top (Nat.succ_le_succ (Nat.zero_le n))]
-    have hp : (0 : ℝ) < n + 1 := by positivity
+    have hp : (0 : ℝ) < n + 1 := Nat.cast_add_one_pos n
     have h : (Real.sqrt (n + 1))⁻¹ ≤ 2 * (Real.sqrt (n + 1) - Real.sqrt n) := by
       rw [inv_le_iff_one_le_mul₀ (Real.sqrt_pos.mpr hp)]
       nlinarith only [Real.sq_sqrt hp.le, Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) n),
@@ -1602,14 +1640,14 @@ theorem cgl_height_moment_of_dyadic (f : ℝ → ℝ) (hf : Continuous f) (h₀ 
     obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt |t| (by norm_num only : (1 : ℝ) < 2)
     have hx : (2 : ℝ) ^ n ≤ R n :=
       (pow_le_pow_right₀ (by norm_num only) (Nat.le_succ _)).trans
-        (le_mul_of_one_le_right (by positivity) hT)
+        (le_mul_of_one_le_right (pow_nonneg zero_le_two _) hT)
     exact Set.mem_iUnion.mpr ⟨n, abs_le.mp (hn.le.trans hx)⟩
   have hmeas (n : ℕ) : MeasurableSet (S n) := MeasurableSet.disjointed (fun _ ↦ measurableSet_Icc) n
   let w (t : ℝ) := (1 + (max 0 (|t| - T)) ^ 2)⁻¹
   have hcont : Continuous F := by
     have h : Continuous (fun t : ℝ ↦ 1 + (max 0 (|t| - T)) ^ 2) := by fun_prop
-    exact (h.inv₀ (fun t ↦ by positivity)).mul hf
-  have hF₀ (t : ℝ) : 0 ≤ F t := mul_nonneg (by positivity) (h₀ t)
+    exact (h.inv₀ (fun t ↦ (cgl_kernel_denom_pos _).ne')).mul hf
+  have hF₀ (t : ℝ) : 0 ≤ F t := mul_nonneg (cgl_kernel_nonneg _) (h₀ t)
   have hi (n : ℕ) : MeasureTheory.IntegrableOn F (S n) :=
     (hcont.continuousOn.integrableOn_compact isCompact_Icc).mono_set (disjointed_le W n)
   have hfi (n : ℕ) : MeasureTheory.IntegrableOn f (S n) :=
@@ -1635,10 +1673,9 @@ theorem cgl_height_moment_of_dyadic (f : ℝ → ℝ) (hf : Continuous f) (h₀ 
         rw [pow_succ] at hR
         nlinarith only [hR, hT, hn, mul_nonneg (sub_nonneg.mpr hT) (sub_nonneg.mpr hn)]
       have hs :=
-        pow_le_pow_left₀ (show 0 ≤ (2 : ℝ) ^ n by positivity)
-          (hpow.trans (le_max_right 0 (|t| - T))) 2
+        pow_le_pow_left₀ (pow_nonneg zero_le_two _) (hpow.trans (le_max_right 0 (|t| - T))) 2
       rw [← pow_mul, Nat.mul_comm n 2, pow_mul, show (2 : ℝ) ^ 2 = 4 by norm_num only] at hs
-      exact inv_anti₀ (by positivity) (hs.trans (le_add_of_nonneg_left zero_le_one))
+      exact inv_anti₀ (pow_pos (by norm_num only) _) (hs.trans (le_add_of_nonneg_left zero_le_one))
     have hmajor :=
       MeasureTheory.setIntegral_mono_on (hi (n + 1)) ((hfi (n + 1)).const_mul (((4 : ℝ) ^ n)⁻¹))
         (hmeas (n + 1)) (fun t ht ↦ mul_le_mul_of_nonneg_right (hpt t ht) (h₀ t))
@@ -1650,7 +1687,9 @@ theorem cgl_height_moment_of_dyadic (f : ℝ → ℝ) (hf : Continuous f) (h₀ 
     rw [MeasureTheory.integral_const_mul] at hmajor
     refine
       hmajor.trans
-        ((mul_le_mul_of_nonneg_left (hsub.trans (hwin (n + 1))) (by positivity)).trans_eq ?_)
+        ((mul_le_mul_of_nonneg_left (hsub.trans (hwin (n + 1)))
+              (inv_nonneg.mpr (pow_nonneg (by norm_num only) _))).trans_eq
+          ?_)
     rw [div_pow, div_eq_mul_inv, pow_succ r]
     ring
   let A (n : ℕ) : ℝ := ∫ t in S n, F t
@@ -1704,8 +1743,9 @@ private theorem cgl_exponential_mass {Y : ℝ} (hY : 1 ≤ Y) :
     have hx : 1 / (2 * Y + 1) = 1 - (1 + v)⁻¹ := by
       dsimp only [v]
       have h₁ : (2 * Y + 1) ≠ 0 := by linarith only [hY]
-      field_simp [hY₀.ne', h₁]
-      ring
+      have h₂ : 2 * Y ≠ 0 := (mul_pos zero_lt_two hY₀).ne'
+      rw [show 1 + 1 / (2 * Y) = (2 * Y + 1) / (2 * Y) by rw [add_div, div_self h₂], inv_div,
+        eq_sub_iff_add_eq, ← add_div, add_comm, div_self h₁]
     rw [hx]
     linarith only [hstep]
   have hsq := pow_le_pow_left₀ (one_div_nonneg.mpr (by linarith only [hY])) hrel 2
@@ -1734,7 +1774,8 @@ theorem cgl_mobius_tail_le {q : ℕ} (χ : DirichletCharacter ℂ q) (X U : ℕ)
   have hbound (n : ℕ) : ‖f n‖ ≤ R * g n := by
     by_cases hn : U < n
     · have h₁ : -(n : ℝ) / (2 * Y) ≤ -(U : ℝ) / (2 * Y) :=
-        div_le_div_of_nonneg_right (neg_le_neg (Nat.cast_le.mpr hn.le)) (by positivity)
+        div_le_div_of_nonneg_right (neg_le_neg (Nat.cast_le.mpr hn.le))
+          (mul_nonneg zero_le_two (zero_le_one.trans hY))
       rw [show f n = cglMobiusTerm χ X Y s n from ite_eq_left hn]
       refine (cgl_mobius_term_norm_le χ X Y hs n).trans ?_
       rw [show -(n : ℝ) / Y = -(n : ℝ) / (2 * Y) + -(n : ℝ) / (2 * Y) by ring, Real.exp_add]
@@ -1774,8 +1815,10 @@ theorem cgl_mobius_tail_quarter {q : ℕ} (χ : DirichletCharacter ℂ q) (X U :
       Real.exp_neg, Real.exp_mul_natCast, Real.exp_log hY₀]
   rw [hExp]
   have hsq := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 6) hY 2
-  field_simp [hY₀.ne']
-  nlinarith only [hsq]
+  rw [← div_eq_mul_inv, show Y ^ 4 = Y ^ 2 * Y ^ 2 by ring,
+    mul_div_mul_right _ _ (pow_ne_zero _ hY₀.ne')]
+  apply (div_le_div_iff₀ (pow_pos hY₀ _) (by norm_num only)).mpr
+  linarith only [hsq]
 
 /-- The smoothed detector sum contains the term at one, its finite detecting
 range, and the tail. The truncated inverse series vanishes at every other
@@ -1814,7 +1857,7 @@ theorem cgl_mobius_sum_split {q : ℕ} (χ : DirichletCharacter ℂ q) {X U : �
     · have hns : n ∉ S := by
         intro hn
         rcases Finset.mem_insert.mp hn with rfl | hn
-        · omega
+        · exact hu.not_ge (hX.trans hXU)
         · exact hu.not_ge (Finset.mem_Ioc.mp hn).2
       simp only [g, r, ite_eq_right hns, ite_eq_left hu, zero_add]
     by_cases hn : n ∈ S
@@ -2040,7 +2083,7 @@ private theorem cgl_convex_power_join (p : ℕ) {D x y B : ℝ} (hD : 0 < D) (hx
         rw [← add_div, add_comm (1 : ℝ) D]; exact div_self hE.ne')
   simp only [smul_eq_mul] at hconv
   have ht : 1 / (D + 1) * x + D / (D + 1) * (y / D) = (x + y) / (D + 1) := by
-    field_simp [hD.ne', hE.ne']
+    rw [div_mul_eq_mul_div, div_mul_eq_mul_div, one_mul, mul_div_cancel₀ _ hD.ne', ← add_div]
   have hy' : D * (y / D) ^ (p + 1) ≤ B := by
     rw [div_pow, pow_succ D, ← mul_div_assoc, mul_comm D (y ^ (p + 1)),
       mul_div_mul_right _ _ hD.ne']
@@ -2049,7 +2092,7 @@ private theorem cgl_convex_power_join (p : ℕ) {D x y B : ℝ} (hD : 0 < D) (hx
   have he :
     1 / (D + 1) * x ^ (p + 1) + D / (D + 1) * (y / D) ^ (p + 1) =
       (x ^ (p + 1) + D * (y / D) ^ (p + 1)) / (D + 1) := by
-    field_simp [hE.ne']
+    rw [div_mul_eq_mul_div, div_mul_eq_mul_div, one_mul, ← add_div]
   rw [he] at hconv
   have hs := hconv.trans (div_le_div_of_nonneg_right (add_le_add le_rfl hy') hE.le)
   rw [pow_succ (D + 1), ← div_div] at hs
@@ -2096,7 +2139,7 @@ theorem cgl_dyadic_prefix_pow_le (p : ℕ) (g : ℕ → ℂ) (a d : ℕ) {k : �
   | zero =>
     have hk' : k = 0 ∨ k = 1 := by
       have : k ≤ 1 := by simpa only [pow_zero] using hk
-      omega
+      exact Nat.le_one_iff_eq_zero_or_eq_one.mp this
     rcases hk' with rfl | rfl
     · simpa only [Finset.sum_range_zero, norm_zero, Nat.cast_zero, zero_add, one_pow, one_mul,
         zero_pow (Nat.succ_ne_zero p), cglDyadicEnergy] using
@@ -2110,6 +2153,8 @@ theorem cgl_dyadic_prefix_pow_le (p : ℕ) (g : ℕ → ℂ) (a d : ℕ) {k : �
     have hR : 0 ≤ R := cgl_dyadic_energy_nonneg p g (a + 2 ^ d) d
     have hd : 0 ≤ (d : ℝ) := Nat.cast_nonneg _
     have hdepth : 0 ≤ (d : ℝ) + 1 := add_nonneg hd zero_le_one
+    have htwo : 0 ≤ (d : ℝ) + 2 := add_nonneg hd zero_le_two
+    have hpow := pow_nonneg htwo p
     have hbudget : L + R ≤ cglDyadicEnergy p g a (d + 1) := by
       rw [cglDyadicEnergy, add_assoc]
       exact le_add_of_nonneg_left (pow_nonneg (norm_nonneg _) _)
@@ -2118,7 +2163,7 @@ theorem cgl_dyadic_prefix_pow_le (p : ℕ) (g : ℕ → ℂ) (a d : ℕ) {k : �
         (((d + 1 : ℕ) : ℝ) + 1) ^ p * cglDyadicEnergy p g a (d + 1) := by
       push_cast
       rw [add_assoc, show (1 + 1 : ℝ) = 2 from by norm_num only]
-      exact mul_le_mul_of_nonneg_left hbudget (by positivity)
+      exact mul_le_mul_of_nonneg_left hbudget hpow
     refine le_trans ?_ hmono
     by_cases h : k ≤ 2 ^ d
     · have hleft := ih a h
@@ -2126,21 +2171,21 @@ theorem cgl_dyadic_prefix_pow_le (p : ℕ) (g : ℕ → ℂ) (a d : ℕ) {k : �
       exact
         hleft.trans
           (mul_le_mul (pow_le_pow_left₀ hdepth (by linarith only : (d : ℝ) + 1 ≤ d + 2) _)
-            (le_add_of_nonneg_right hR) hL (pow_nonneg (by positivity) _))
+            (le_add_of_nonneg_right hR) hL hpow)
     have hmid : 2 ^ d ≤ k := (lt_of_not_ge h).le
     have hlen : k - 2 ^ d ≤ 2 ^ d := by
       rw [pow_succ, Nat.mul_two] at hk
-      omega
+      exact Nat.sub_le_iff_le_add.mpr hk
     let x := ‖∑ n ∈ Finset.range (2 ^ d), g (a + n)‖
     let y := ‖∑ n ∈ Finset.range (k - 2 ^ d), g (a + 2 ^ d + n)‖
     have hx : x ^ (p + 1) ≤ L := cgl_dyadic_top_pow_le p g a d
     have hy : y ^ (p + 1) ≤ ((d : ℝ) + 1) ^ p * R := ih (a + 2 ^ d) hlen
     have hc : (x + y) ^ (p + 1) ≤ ((d : ℝ) + 2) ^ p * (L + R) := by
       have h :=
-        cgl_convex_power_join p (show 0 < (d : ℝ) + 1 by positivity) (show 0 ≤ x from norm_nonneg _)
-          (show 0 ≤ y from norm_nonneg _) hy
+        cgl_convex_power_join p (add_pos_of_nonneg_of_pos hd zero_lt_one)
+          (show 0 ≤ x from norm_nonneg _) (show 0 ≤ y from norm_nonneg _) hy
       rw [add_assoc, show (1 + 1 : ℝ) = 2 from by norm_num only] at h
-      exact h.trans (mul_le_mul_of_nonneg_left (add_le_add hx le_rfl) (by positivity))
+      exact h.trans (mul_le_mul_of_nonneg_left (add_le_add hx le_rfl) hpow)
     rw [cgl_prefix_split g a (2 ^ d) k hmid]
     exact (pow_le_pow_left₀ (norm_nonneg _) (norm_add_le _ _) _).trans hc
 
@@ -2165,7 +2210,7 @@ private theorem cgl_dyadic_level_split (g : ℕ → ℂ) (a d j p : ℕ) (hj : j
       (∑ i ∈ Finset.range (2 ^ (d - j)), E a i) +
         ∑ i ∈ Finset.range (2 ^ (d - j)), E (a + 2 ^ d) i := by
   intro E
-  have he : d + 1 - j = d - j + 1 := by omega
+  have he : d + 1 - j = d - j + 1 := Nat.succ_sub hj
   rw [he, pow_succ, Nat.mul_two, Finset.sum_range_add]
   congr 1
   apply Finset.sum_congr rfl
@@ -2371,7 +2416,13 @@ theorem cgl_block_power_moment {ι : Type*} {q X : ℕ} [NeZero q] (J : Finset �
   let C := (96 * Real.pi * (1 + 2 * r ^ 2 * Real.log M ^ 2) / r) * (M + q * T)
   have hM : 0 < M := Nat.cast_pos.mpr (pow_pos (Nat.zero_lt_one.trans_le hX) _)
   have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+    have hlog := mul_nonneg (mul_nonneg zero_le_two (sq_nonneg r)) (sq_nonneg (Real.log M))
+    exact
+      mul_nonneg
+        (div_nonneg
+          (mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le) (add_nonneg zero_le_one hlog))
+          hr.le)
+        (add_nonneg hM.le (mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans hT)))
   obtain ⟨b, henergy, he⟩ := cgl_block_power_energy (q := q) J S hS hcard hX a K hA hD ha hd
   let E (j : ι) : ℝ := ∑ n ∈ U, ‖b j n‖ ^ 2
   have hm (j : ι) (hj : j ∈ J) :
@@ -2393,7 +2444,9 @@ theorem cgl_block_power_moment {ι : Type*} {q X : ℕ} [NeZero q] (J : Finset �
       (96 * Real.pi * (E j / M + 2 * r ^ 2 * (Real.log M ^ 2 * (E j / M))) / r) *
           ((M + q * T) * M) =
         _
-    field_simp [hM.ne', hr.ne']
+    rw [← mul_assoc (2 * r ^ 2), ← one_add_mul, ← mul_assoc (96 * Real.pi), mul_div_right_comm,
+      mul_comm (M + q * T), ← mul_assoc, mul_assoc _ (E j / M), div_mul_cancel₀ _ hM.ne']
+    ring
   calc
     _ ≤ ∑ j ∈ J, C * E j := Finset.sum_le_sum hm
     _ ≤ _ := by
@@ -2470,7 +2523,7 @@ theorem cgl_hybrid_prefix_large_block {q : ℕ} (χ : DirichletCharacter ℂ q) 
     exact cgl_dyadic_block_polynomial χ W a t j b
   rw [hsum, hblock] at hlarge
   refine ⟨j, Finset.mem_range.mpr (Nat.lt_succ_of_le hj), b, Finset.mem_range.mpr hbr, ?_⟩
-  exact (div_le_iff₀ (by positivity)).mpr ((hV.trans hlarge).trans_eq (mul_comm _ _))
+  exact (div_le_iff₀ (Nat.cast_add_one_pos d)).mpr ((hV.trans hlarge).trans_eq (mul_comm _ _))
 
 /-- If each sample pairs every failed sign choice injectively with a
 successful choice, some common choice succeeds on at least half the samples.
@@ -2715,7 +2768,8 @@ theorem cgl_hybrid_prefix_count_of_power_energy {q X : ℕ} [NeZero q] (W : Fins
       refine hlocal (b i) (hcoef i hi) (H' j i) (fun _ ↦ Finset.filter_subset _ _) ?_
       intro χ t ht
       rw [heq i hi χ t, norm_pow]
-      exact pow_le_pow_left₀ (div_nonneg hV (by positivity)) (Finset.mem_filter.mp ht).2 _
+      exact
+        pow_le_pow_left₀ (div_nonneg hV ((Nat.cast_add_one_pos d).le)) (Finset.mem_filter.mp ht).2 _
     · rw [← Finset.mul_sum]
       exact mul_le_mul_of_nonneg_left hb hC
   change (↑(∑ χ, (H χ).card) : ℝ) ≤ _
@@ -2750,7 +2804,7 @@ theorem cgl_hybrid_power_prefix_count {q X : ℕ} [NeZero q] (W : Finset ℕ) (h
   let P := Finset.univ.sigma H
   let p := 2 * (K + 1) - 1
   have hp : p + 1 = 2 * (K + 1) := by
-    dsimp only [p]; omega
+    exact Nat.sub_add_cancel (Nat.mul_pos (by decide : 0 < 2) (Nat.succ_pos K))
   let C :=
     (96 * Real.pi * (1 + 2 * r ^ 2 * Real.log M ^ 2) / r) * (M + q * T) *
       ((D * A) ^ (K + 1) * A ^ (K + 1) * M)
@@ -2763,7 +2817,8 @@ theorem cgl_hybrid_power_prefix_count {q X : ℕ} [NeZero q] (W : Finset ℕ) (h
   rw [← hp]
   conv_rhs => rw [pow_succ, mul_assoc]
   rw [hp]
-  refine h.trans (mul_le_mul_of_nonneg_left ?_ (pow_nonneg (by positivity) _))
+  have hdepth : 0 ≤ (d : ℝ) + 1 := add_nonneg (Nat.cast_nonneg d) zero_le_one
+  refine h.trans (mul_le_mul_of_nonneg_left ?_ (pow_nonneg hdepth _))
   · calc
       _ ≤ ∑ _ ∈ Finset.range (d + 1), C := by
         apply Finset.sum_le_sum

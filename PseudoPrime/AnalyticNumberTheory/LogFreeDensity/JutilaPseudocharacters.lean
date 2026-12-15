@@ -74,7 +74,8 @@ private theorem corr_factor_self {S : Finset ℕ} {p : ℕ} (hp : p ∈ S) (hpos
     1 + corrCoeff S S p / (p : ℚ) = p - 1 := by
   have hpn : (p : ℚ) ≠ 0 := (Nat.cast_pos.mpr hpos).ne'
   simp only [corrCoeff, localValue, ite_eq_left hp]
-  field_simp [hpn]
+  apply mul_right_cancel₀ hpn
+  rw [add_mul, div_mul_cancel₀ _ hpn]
   ring
 
 /-- A prime belonging to only one support makes the weighted local factor vanish. -/
@@ -150,7 +151,8 @@ private theorem rat_count_error (N d : ℕ) (hd : 0 < d) : |((N / d : ℕ) : ℚ
   have he : ((N / d : ℕ) : ℚ) * d + (N % d : ℕ) = (N : ℚ) := by
     exact_mod_cast (by rw [Nat.mul_comm (N / d), Nat.div_add_mod] : N / d * d + N % d = N)
   have hf : ((N / d : ℕ) : ℚ) - (N : ℚ) / d = -((N % d : ℕ) : ℚ) / d := by
-    field_simp [hd'.ne']
+    apply mul_right_cancel₀ hd'.ne'
+    rw [sub_mul, div_mul_cancel₀ _ hd'.ne', div_mul_cancel₀ _ hd'.ne']
     linarith only [he]
   rw [hf, neg_div, abs_neg, abs_of_nonneg (div_nonneg (Nat.cast_nonneg _) hd'.le)]
   exact (div_le_one hd').mpr (Nat.cast_le.mpr (Nat.mod_lt N hd).le)

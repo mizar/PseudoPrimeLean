@@ -85,6 +85,16 @@ private theorem norm_sq_le_initial_add_energy {f g : ℝ → ℂ} {α β γ : �
   have hsq := pow_le_pow_left₀ (norm_nonneg _) ht 2
   nlinarith only [h, hlen, hsq, sq_nonneg (‖f α‖ - ‖f β - f α‖)]
 
+/-- For natural length and modulus at height at least one, the fixed level
+coefficient is nonnegative. Bound its two summands separately for use in box counts. -/
+private theorem jutila_level_nonneg (U q : ℕ) {T : ℝ} (hT : 1 ≤ T) :
+    0 ≤ 8 * Real.pi * (6 * U + 4 * (2 + (q : ℝ)) * T) := by
+  exact
+    mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le)
+      (add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+        (mul_nonneg (mul_nonneg (by norm_num only) (add_nonneg zero_le_two (Nat.cast_nonneg _)))
+          (zero_le_one.trans hT)))
+
 /-- The fixed-level separated-height sieve extends to real parts varying with each character
 and height. Integrate the real-direction derivative energy and bound both coefficient energies
 at the left edge of the strip. -/
@@ -126,8 +136,7 @@ public theorem fixed_level_variable_re_le {q X : ℕ} [NeZero q] (S : Finset ℕ
     continuous_iff_continuousAt.mpr fun u ↦ (hd v χ t u).continuousAt
   have hAc (v : ℕ → ℂ) : Continuous (A v) :=
     continuous_finsetSum _ fun χ _ ↦ continuous_finsetSum _ fun t _ ↦ (hc v χ t).norm.pow 2
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C := by exact jutila_level_nonneg _ _ hT
   have hline (v : ℕ → ℂ) (u : ℝ) (hu : α ≤ u) : r * A v u ≤ E v := by
     have h := fixed_level_separated_le S hS T r hT hr H hH hsep (realWeightedCoeff v u)
     dsimp only at h
@@ -135,7 +144,8 @@ public theorem fixed_level_variable_re_le {q X : ℕ} [NeZero q] (S : Finset ℕ
     refine
       h.trans
         (add_le_add (mul_le_mul_of_nonneg_left ?_ hC)
-          (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ hC) (by positivity)))
+          (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ hC)
+            (mul_nonneg zero_le_two (sq_nonneg _))))
     · exact
         Finset.sum_le_sum fun n hn ↦
           pow_le_pow_left₀ (norm_nonneg _)
@@ -470,6 +480,19 @@ private theorem jutila_log_energy_le {Z U : ℕ} {α : ℝ} (a : ℕ → ℂ) :
     rw [he]
     simpa only [norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs, mul_pow] using hbase n hn
 
+/-- The logarithmic loss in the sieve is at least zero for every radius and log value,
+since its correction is a product of squares. -/
+private theorem jutila_log_loss_nonneg (r x : ℝ) : 0 ≤ 1 + 2 * r ^ 2 * x ^ 2 := by
+  exact add_nonneg zero_le_one (mul_nonneg (mul_nonneg zero_le_two (sq_nonneg _)) (sq_nonneg _))
+
+/-- A nonnegative level coefficient remains nonnegative after both logarithmic losses
+in the box estimate. The second loss adds a product of squares to one. -/
+private theorem jutila_box_factor_nonneg {C : ℝ} (hC : 0 ≤ C) (r x y : ℝ) :
+    0 ≤ 2 * C * (1 + 2 * r ^ 2 * x ^ 2) * (1 + y ^ 2 * x ^ 2) := by
+  exact
+    mul_nonneg (mul_nonneg (mul_nonneg zero_le_two hC) (jutila_log_loss_nonneg _ _))
+      (add_nonneg zero_le_one (mul_nonneg (sq_nonneg _) (sq_nonneg _)))
+
 /-- Reduce the two derivative energies in the separated-height sieve to a single coefficient
 energy. The losses are explicit in the upper cutoff and the width in the real direction. -/
 private theorem jutila_sieve_energy_le {Z U : ℕ} {α γ r C : ℝ} (hC : 0 ≤ C) (a : ℕ → ℂ) :
@@ -483,12 +506,13 @@ private theorem jutila_sieve_energy_le {Z U : ℕ} {α γ r C : ℝ} (hC : 0 ≤
   intro S E
   let F := C * (1 + 2 * r ^ 2 * (Real.log U) ^ 2)
   let D (v : ℕ → ℂ) := ∑ n ∈ S, ‖realWeightedCoeff v α n‖ ^ 2
-  have hF : 0 ≤ F := mul_nonneg hC (by positivity)
+  have hF : 0 ≤ F := mul_nonneg hC (jutila_log_loss_nonneg _ _)
   have hE (v : ℕ → ℂ) : E v ≤ F * D v := by
     have hd := (jutila_log_energy_le (Z := Z) (U := U) (α := α) v).1
     refine
       (add_le_add le_rfl
-            (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd hC) (by positivity))).trans_eq
+            (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd hC)
+              (mul_nonneg zero_le_two (sq_nonneg _)))).trans_eq
         ?_
     dsimp only [F, D]
     ring
@@ -496,7 +520,7 @@ private theorem jutila_sieve_energy_le {Z U : ℕ} {α γ r C : ℝ} (hC : 0 ≤
   refine
     (add_le_add (mul_le_mul_of_nonneg_left (hE a) (by norm_num only))
           (mul_le_mul_of_nonneg_left ((hE _).trans (mul_le_mul_of_nonneg_left hD hF))
-            (by positivity))).trans_eq
+            (mul_nonneg zero_le_two (sq_nonneg _)))).trans_eq
       ?_
   dsimp only [F, D]
   ring
@@ -540,8 +564,7 @@ public theorem jutila_box_count_le_corr {q : ℕ} [NeZero q] (hq : 1 < q) {R : �
     (jutilaWeightSum S (fun k ↦ (k : ℚ)⁻¹) n : ℂ) *
       ((∑ k ∈ n.divisors ∩ Finset.Ioc 0 V, ξ k : ℚ) : ℂ) *
       (Real.exp (-(((max 1 n : ℕ) : ℝ) / Y)) : ℂ)
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C := by exact jutila_level_nonneg _ _ hT
   have hS (k : ℕ) (hk : k ∈ S) : Squarefree k := (Finset.mem_filter.mp hk).2.2.1
   have hW : (∑ n ∈ Finset.Ioc Z U, ‖realWeightedCoeff a α n‖ ^ 2) ≤ W := by
     simpa only [a, W, A, D, P, Rat.cast_inv, Rat.cast_natCast] using
@@ -549,7 +572,7 @@ public theorem jutila_box_count_le_corr {q : ℕ} [NeZero q] (hq : 1 < q) {R : �
   have he := jutila_sieve_energy_le (Z := Z) (U := U) (α := α) (γ := 1 - δ) (r := r) hC a
   dsimp only at hcount he
   refine ((hcount H β hH hsep hz).trans he).trans ?_
-  exact mul_le_mul_of_nonneg_left hW (by positivity)
+  exact mul_le_mul_of_nonneg_left hW (jutila_box_factor_nonneg hC _ _ _)
 
 /-- Square a finite sum of divisor indicators and count multiples of the pairwise least common
 multiple. Subtract prefix counts to handle an arbitrary interval of positive integers. -/
@@ -656,7 +679,8 @@ private theorem interval_multiple_error (Z U d : ℕ) (hd : 0 < d) :
   have he :
     ((U / d : ℕ) : ℚ) - ((Z / d : ℕ) : ℚ) - ((U : ℚ) - Z) / d =
       (((Z % d : ℕ) : ℚ) - (U % d : ℕ)) / d := by
-    field_simp [hd'.ne']
+    apply mul_right_cancel₀ hd'.ne'
+    rw [sub_mul, div_mul_cancel₀ _ hd'.ne', div_mul_cancel₀ _ hd'.ne', sub_mul]
     linarith only [hm U, hm Z]
   rw [he, abs_div, abs_of_pos hd', div_le_one hd', abs_le]
   exact
@@ -744,6 +768,12 @@ private theorem smooth_energy_le {Z U : ℕ} (u : ℕ → ℂ) {α Y : ℝ} (hα
   rw [show 2 * -(z / Y) = -2 * (z / Y) by ring]
   ring
 
+/-- The smoothed square weight is nonnegative at every natural index.
+Use the cast bound for the real power and the positive exponential in energy sums. -/
+private theorem jutila_smooth_sq_nonneg (α Y : ℝ) (n : ℕ) :
+    0 ≤ (n : ℝ) ^ (-2 * α) * Real.exp (-2 * ((n : ℝ) / Y)) := by
+  exact mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) (Real.exp_pos _).le
+
 /-- Use the joint pseudocharacter and divisor coefficient mean to bound the smoothed detector
 energy, with the absolute-mass error for the interval count. -/
 public theorem jutila_joint_energy_le (S : Finset ℕ) (c : ℕ → ℚ) (V : ℕ) (ξ : ℕ → ℚ) {Z U : ℕ}
@@ -765,7 +795,7 @@ public theorem jutila_joint_energy_le (S : Finset ℕ) (c : ℕ → ℚ) (V : �
   have h := smooth_energy_le (Z := Z) (U := U) (fun n ↦ (u n : ℂ)) hα hY
   dsimp only [u] at h
   simp only [Rat.cast_mul] at h
-  refine h.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+  refine h.trans (mul_le_mul_of_nonneg_left ?_ (jutila_smooth_sq_nonneg α Y (Z + 1)))
   have he := jutila_joint_square_error S c V ξ hZU
   have hb := sub_le_iff_le_add.mp ((le_abs_self _).trans he)
   rw [add_comm] at hb
@@ -816,14 +846,13 @@ public theorem jutila_box_count_le_joint {q : ℕ} [NeZero q] (hq : 1 < q) {R : 
   let a (n : ℕ) : ℂ :=
     (jutilaWeightSum S c n : ℂ) * ((∑ k ∈ n.divisors ∩ Finset.Ioc 0 V, ξ k : ℚ) : ℂ) *
       (Real.exp (-(((max 1 n : ℕ) : ℝ) / Y)) : ℂ)
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C := by exact jutila_level_nonneg _ _ hT
   have hW : (∑ n ∈ Finset.Ioc Z U, ‖realWeightedCoeff a α n‖ ^ 2) ≤ W :=
     jutila_joint_energy_le S c V ξ hU hα.le (zero_lt_one.trans_le hY)
   have he := jutila_sieve_energy_le (Z := Z) (U := U) (α := α) (γ := 1 - δ) (r := r) hC a
   dsimp only at hcount he
   refine ((hcount H β hH hsep hz).trans he).trans ?_
-  exact mul_le_mul_of_nonneg_left hW (by positivity)
+  exact mul_le_mul_of_nonneg_left hW (jutila_box_factor_nonneg hC _ _ _)
 
 /-- Group a weighted finite sum by the common value of its divisor index. -/
 private theorem sum_fibers_mul {ι : Type*} {K : Type*} [CommSemiring K] (I : Finset ι)
@@ -1445,8 +1474,7 @@ public theorem jutila_joint_energy_totient_le {S : Finset ℕ} {R : ℕ}
   intro I d b a w
   rcases eq_or_lt_of_le hZU with rfl | hlt
   · simp only [Finset.Ioc_self, Finset.sum_empty, mul_zero, zero_add]
-    dsimp only [w, jutilaSmoothSq]
-    positivity
+    exact mul_nonneg (sq_nonneg _) (jutila_smooth_sq_nonneg α Y (Z + 1))
   have hd : ∀ i ∈ I, d i ∈ Finset.Icc 1 (R * V) := jutila_divisor_index_mem hS
   have he := indexed_lcm_eq_totient I (R * V) d (fun i ↦ (b i : ℝ)) hd
   have h := jutila_joint_energy_weighted S c V ξ hlt hα hY (R * V) hd
@@ -2011,8 +2039,7 @@ private theorem jutila_totient_count_of_mass {q : ℕ} [NeZero q] (hq : 1 < q) {
   let a (n : ℕ) : ℂ :=
     (jutilaWeightSum S c n : ℂ) * ((∑ k ∈ n.divisors ∩ Finset.Ioc 0 V, ξ k : ℚ) : ℂ) *
       (Real.exp (-(((max 1 n : ℕ) : ℝ) / Y)) : ℂ)
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C := by exact jutila_level_nonneg _ _ hT
   have hS : S ⊆ (Finset.Icc 1 R).filter Squarefree := by
     intro k hk
     obtain ⟨hupper, hpos, hsq, _⟩ := Finset.mem_filter.mp hk
@@ -2036,7 +2063,7 @@ private theorem jutila_totient_count_of_mass {q : ℕ} [NeZero q] (hq : 1 < q) {
   have hcount := hcount ξ hξ hsmall hξA
   dsimp only at hcount he
   refine ((hcount H β hH hsep hz).trans he).trans ?_
-  exact mul_le_mul_of_nonneg_left hW (by positivity)
+  exact mul_le_mul_of_nonneg_left hW (jutila_box_factor_nonneg hC _ _ _)
 
 /-- Specialize the common cutoffs to a fixed rational cutoff weight. -/
 public theorem jutila_box_count_le_totient {q : ℕ} [NeZero q] (hq : 1 < q) {R : ℕ} (hR : 1 ≤ R)
@@ -3896,8 +3923,8 @@ public theorem jutila_box_count_le_graham {q : ℕ} [NeZero q] (hq : 1 < q) {R :
                       W := by
   intro S m
   obtain ⟨Y, U, hcut, hY, hU, hcount⟩ :=
-    jutila_totient_count_of_mass hq hR (hZ.trans hZV.le) hZ (show 0 ≤ 2 * (V : ℝ) by positivity) hα
-      hδ hαγ hT hr
+    jutila_totient_count_of_mass hq hR (hZ.trans hZV.le) hZ
+      (mul_nonneg zero_le_two (Nat.cast_nonneg V)) hα hδ hαγ hT hr
   refine ⟨Y, U, hcut, hY, hU, ?_⟩
   intro C c w W H β hH hsep hz
   let E :=
@@ -3928,17 +3955,13 @@ public theorem jutila_box_count_le_graham {q : ℕ} [NeZero q] (hq : 1 < q) {R :
       exact hmass.trans (mul_le_mul_of_nonneg_left (by linarith only [hε₁]) (Nat.cast_nonneg V))
     have hm :=
       jutila_gcd_moment_le S c (R * V) V (fun d ↦ (ξ d : ℝ)) w (fun d hd ↦ (hclose d hd).le)
-    have hweight (n : ℕ) : 0 ≤ jutilaSmoothSq α Y n := by
-      dsimp only [jutilaSmoothSq]
-      positivity
+    have hweight := jutila_smooth_sq_nonneg α Y
     have hs : 0 ≤ ∑ n ∈ Finset.Ioc Z U, jutilaSmoothSq α Y n :=
       Finset.sum_nonneg fun n _ ↦ hweight n
     have hE :=
       add_le_add (mul_le_mul_of_nonneg_right hm hs)
         (mul_le_mul_of_nonneg_right
-          (pow_le_pow_left₀
-            (by
-              unfold jutilaGroupedMass; positivity)
+          (pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
             (jutila_grouped_mass_perturb S c (R * V) V (fun d ↦ (ξ d : ℝ)) w
               (fun d hd ↦ (hclose d hd).le))
             2)
@@ -3947,7 +3970,7 @@ public theorem jutila_box_count_le_graham {q : ℕ} [NeZero q] (hq : 1 < q) {R :
     dsimp only at hc
     refine (hc H β hH hsep hz).trans ?_
     dsimp only [F]
-    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    apply mul_le_mul_of_nonneg_left _ (jutila_box_factor_nonneg (jutila_level_nonneg U q hT) _ _ _)
     exact hE
   have hsq (k : ℕ) (hk : k ∈ S) : Squarefree k := (Finset.mem_filter.mp hk).2.2.1
   have hmain := jutila_graham_squarefree_sum hsq c (R * V) Z V
@@ -4010,18 +4033,17 @@ public theorem jutila_box_count_le_explicit {q : ℕ} [NeZero q] (hq : 1 < q) {R
   dsimp only at hcount hm
   refine (hcount H β hH hsep hz).trans ?_
   dsimp only [W]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (jutila_box_factor_nonneg (jutila_level_nonneg U q hT) _ _ _)
   apply add_le_add _ le_rfl
   have hN : 0 < R * V :=
     Nat.mul_pos (Nat.zero_lt_one.trans_le hR) (Nat.zero_lt_one.trans_le (hZ.trans hZV.le))
   have hh :=
     jutila_graham_moment_harmonic_le q R Z V (Nat.zero_lt_one.trans hq)
       (Nat.zero_lt_one.trans_le hR) (Nat.zero_lt_one.trans_le hZ) hZV
+  have hmin := le_min (hm.trans (jutila_row_majorant_le q R V hN D)) hh
   exact
-    mul_le_mul (le_min (hm.trans (jutila_row_majorant_le q R V hN D)) hh) hs
-      (Finset.sum_nonneg fun n _ ↦ by
-        dsimp only [jutilaSmoothSq]; positivity)
-      (by positivity)
+    mul_le_mul hmin hs (Finset.sum_nonneg fun n _ ↦ jutila_smooth_sq_nonneg α Y n)
+      ((Finset.sum_nonneg fun _ _ ↦ mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)).trans hmin)
 
 /-- Pass to normalized real Graham weights in the separated-zero count while
 retaining the signed weighted rounding term in the finite quadratic form. -/
@@ -4058,8 +4080,8 @@ public theorem jutila_box_count_le_signed {q : ℕ} [NeZero q] (hq : 1 < q) {R :
                       E := by
   intro S m
   obtain ⟨Y, U, hcut, hY, hU, hcount⟩ :=
-    jutila_separated_count_of_mass hq hR (hZ.trans hZV.le) hZ (show 0 ≤ 2 * (V : ℝ) by positivity)
-      hα hδ hαγ hT hr
+    jutila_separated_count_of_mass hq hR (hZ.trans hZV.le) hZ
+      (mul_nonneg zero_le_two (Nat.cast_nonneg V)) hα hδ hαγ hT hr
   refine ⟨Y, U, hcut, hY, hU, ?_⟩
   intro C D c w B W E H β hH hsep hz
   let C' := 2 * C * (1 + 2 * r ^ 2 * (Real.log U) ^ 2) * (1 + (1 - δ - α) ^ 2 * (Real.log U) ^ 2)
@@ -4070,10 +4092,8 @@ public theorem jutila_box_count_le_signed {q : ℕ} [NeZero q] (hq : 1 < q) {R :
   let F (ε : ℝ) := C' * ∑ n ∈ Finset.Ioc Z U, (|u n| + ε * e n) ^ 2 * W n
   have hf : Continuous F := by
     dsimp only [F]; fun_prop
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
-  have hC' : 0 ≤ C' := by
-    dsimp only [C']; positivity
+  have hC : 0 ≤ C := by exact jutila_level_nonneg _ _ hT
+  have hC' : 0 ≤ C' := by exact jutila_box_factor_nonneg hC _ _ _
   have : (nhdsWithin (0 : ℝ) (Set.Ioi 0)).NeBot := nhdsWithin_Ioi_neBot le_rfl
   have hlim : r * (∑ χ, ((H χ).card : ℝ) * m ^ 2) ≤ F 0 := by
     apply ge_of_tendsto (x := nhdsWithin (0 : ℝ) (Set.Ioi 0)) hf.continuousAt.continuousWithinAt
@@ -4123,8 +4143,7 @@ public theorem jutila_box_count_le_signed {q : ℕ} [NeZero q] (hq : 1 < q) {R :
     rw [ha n (Finset.mem_Ioc.mp hn).1, ← sq_abs (v n)]
     exact
       mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) (hv n) 2)
-        (by
-          dsimp only [W, jutilaSmoothSq]; positivity)
+        (jutila_smooth_sq_nonneg α Y n)
   have hS : S ⊆ (Finset.Icc 1 R).filter Squarefree := by
     intro k hk
     obtain ⟨hupper, hpos, hsq, _⟩ := Finset.mem_filter.mp hk
@@ -4727,8 +4746,13 @@ public theorem jutila_halasz_mellin_strip_le {M N d : ℝ} (hM : 1 ≤ M) (hN : 
             linarith only [hx.1, hd, e,
               Nat.cast_nonneg (α := ℝ) n])).continuousAt.continuousWithinAt
   obtain ⟨G, hG⟩ := isCompact_Icc.exists_bound_of_continuousOn hG
-  refine ⟨25 * (|C₀| + |G| * (N + M)), by positivity, ?_⟩
+  have hNM := add_nonneg (zero_le_one.trans hN) (zero_le_one.trans hM)
+  have hG₀ := mul_nonneg (abs_nonneg G) hNM
+  refine
+    ⟨25 * (|C₀| + |G| * (N + M)), mul_nonneg (by norm_num only) (add_nonneg (abs_nonneg _) hG₀), ?_⟩
   intro u hu
+  have hden₀ : 0 < (1 + ‖u‖ ^ 2) ^ 2 :=
+    pow_pos (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _)) _
   have hre : |u.re| ≤ 1 := abs_le.mpr ⟨hd.le.trans hu.1, hu.2⟩
   have hnorm := (Complex.norm_le_abs_re_add_abs_im u).trans (add_le_add hre le_rfl)
   by_cases ht : 1 ≤ |u.im|
@@ -4758,7 +4782,7 @@ public theorem jutila_halasz_mellin_strip_le {M N d : ℝ} (hM : 1 ≤ M) (hN : 
       rw [show t ^ 4 = u.im ^ 4 by
           change |u.im| ^ 4 = u.im ^ 4
           rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, pow_mul, sq_abs]]
-      exact h.trans (div_le_div_of_nonneg_right hg' (by positivity))
+      exact h.trans (div_le_div_of_nonneg_right hg' (Even.pow_nonneg (by decide : Even 4) _))
     have hpow (Y : ℝ) (hY : 1 ≤ Y) : ‖(Y : ℂ) ^ u‖ ≤ Y := by
       rw [Complex.norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans_le hY)]
       exact (Real.rpow_le_rpow_of_exponent_le hY hu.2).trans_eq (Real.rpow_one Y)
@@ -4768,13 +4792,13 @@ public theorem jutila_halasz_mellin_strip_le {M N d : ℝ} (hM : 1 ≤ M) (hN : 
       exact
         (div_le_self (norm_nonneg _) (ht.trans (Complex.abs_im_le_norm _))).trans
           ((norm_sub_le _ _).trans (add_le_add (hpow N hN) (hpow M hM)))
+    have hGt := div_nonneg (abs_nonneg G) (pow_nonneg ht₀.le 4)
     have hK : ‖jutilaHalaszMellin M N u‖ ≤ (|G| / t ^ 4) * (N + M) := by
       rw [jutilaHalaszMellin, norm_mul]
-      exact mul_le_mul hg hdif (norm_nonneg _) (by positivity)
-    apply (le_div_iff₀ (by positivity)).mpr
+      exact mul_le_mul hg hdif (norm_nonneg _) hGt
+    apply (le_div_iff₀ hden₀).mpr
     calc
-      _ ≤ (|G| / t ^ 4 * (N + M)) * (25 * t ^ 4) :=
-        mul_le_mul hK hden (by positivity) (by positivity)
+      _ ≤ (|G| / t ^ 4 * (N + M)) * (25 * t ^ 4) := mul_le_mul hK hden hden₀.le (mul_nonneg hGt hNM)
       _ = 25 * (|G| * (N + M)) := by
         rw [div_eq_mul_inv]
         calc
@@ -4789,11 +4813,30 @@ public theorem jutila_halasz_mellin_strip_le {M N d : ℝ} (hM : 1 ≤ M) (hN : 
         add_le_add le_rfl (pow_le_pow_left₀ (norm_nonneg _) hn 2)
       exact
         (pow_le_pow_left₀ (add_nonneg zero_le_one (sq_nonneg _)) hs 2).trans_eq (by norm_num only)
-    apply (le_div_iff₀ (by positivity)).mpr
+    apply (le_div_iff₀ hden₀).mpr
     calc
-      _ ≤ |C₀| * 25 := mul_le_mul hK hden (by positivity) (abs_nonneg _)
+      _ ≤ |C₀| * 25 := mul_le_mul hK hden hden₀.le (abs_nonneg _)
       _ = 25 * |C₀| := mul_comm _ _
-      _ ≤ _ := mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (by positivity)) (by norm_num only)
+      _ ≤ _ := mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hG₀) (by norm_num only)
+
+/-- The correlation majorant is nonnegative for any finite support and rational weights.
+Sum the products of norms before using the majorant in both vertical shifts. -/
+private theorem jutila_corr_mass_nonneg (S : Finset ℕ) (c : ℕ → ℚ) :
+    0 ≤
+      ∑ r ∈ S,
+        ∑ j ∈ S,
+          ‖((c r * c j : ℚ) : ℂ)‖ *
+            ∑ U ∈ (r.primeFactors ∪ j.primeFactors).powerset, ‖(jutilaCorrCoeff r j U : ℂ)‖ := by
+  exact
+    Finset.sum_nonneg fun _ _ ↦
+      Finset.sum_nonneg fun _ _ ↦
+        mul_nonneg (norm_nonneg _) (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
+
+/-- For a nonzero denominator, one factor of linear growth cancels one of
+two decay factors. Reassociate the quotient in both Mellin strip estimates. -/
+private theorem jutila_cancel_decay (C B : ℝ) {D : ℝ} (hD : D ≠ 0) :
+    C / D ^ 2 * (B * D) = C * B / D := by
+  rw [sq, ← div_div, ← mul_assoc, div_mul_eq_mul_div, div_mul_cancel₀ _ hD, div_mul_eq_mul_div]
 
 /-- Shift the regularized nonprincipal Gram integral from the line at one to
 a negative line strictly to the right of the first gamma pole. -/
@@ -4813,10 +4856,12 @@ public theorem jutila_halasz_offdiag_shift {q : ℕ} [NeZero q] (hq : 1 < q) (S 
           ∑ U ∈ (r.primeFactors ∪ s.primeFactors).powerset, ‖(jutilaCorrCoeff r s U : ℂ)‖
   let B := (q : ℝ) + 4 * (q : ℝ) ^ 2 * (‖ρ‖ + 1) ^ 2
   obtain ⟨C, hC, hk⟩ := jutila_halasz_mellin_strip_le hM hN hd
-  have hA : 0 ≤ A := by
-    dsimp only [A]; positivity
+  have hA : 0 ≤ A := by exact jutila_corr_mass_nonneg S c
   have hB : 0 ≤ B := by
-    dsimp only [B]; positivity
+    exact
+      add_nonneg (Nat.cast_nonneg _)
+        (mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _)) (sq_nonneg _))
+  have hCAB := mul_nonneg (mul_nonneg hC hA) hB
   have hdiff (u : ℂ) (hu : u.re ∈ Set.Icc d 1) : DifferentiableAt ℂ F u :=
     (jutila_halasz_offdiag_analytic S c χ hne z (zero_lt_one.trans_le hM) (zero_lt_one.trans_le hN)
         (hd.trans_le hu.1)).differentiableAt
@@ -4856,7 +4901,7 @@ public theorem jutila_halasz_offdiag_shift {q : ℕ} [NeZero q] (hq : 1 < q) (S 
         mul_le_mul (hk u hu)
           (mul_le_mul (norm_jutilaHalaszCorrelation_le S c χ hu₀) hl (norm_nonneg _) hA)
           (mul_nonneg (norm_nonneg _) (norm_nonneg _)) (div_nonneg hC (sq_nonneg _))
-      _ = _ := by field_simp [hD.ne']
+      _ = _ := by rw [← mul_assoc A B, jutila_cancel_decay _ _ hD.ne', mul_assoc C A]
   have hi (x : ℝ) (hx : x ∈ Set.Icc d 1) :
     MeasureTheory.Integrable (fun t : ℝ ↦ F ((x : ℂ) + t * Complex.I)) := by
     have hre (t : ℝ) : (((x : ℂ) + t * Complex.I)).re = x := by
@@ -4882,11 +4927,13 @@ public theorem jutila_halasz_offdiag_shift {q : ℕ} [NeZero q] (hq : 1 < q) (S 
       (hb u ((hre t).symm ▸ hx)).trans
         (by
           rw [← div_eq_mul_inv]
-          exact div_le_div_of_nonneg_left (by positivity) (by positivity) (add_le_add le_rfl ht))
+          exact
+            div_le_div_of_nonneg_left hCAB (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _))
+              (add_le_add le_rfl ht))
   have hshift :=
     Rectangles.vertical_integral_eq_of_closed_strip hdiff
       (Set.right_mem_Icc.mpr (hd₀.le.trans zero_le_one))
-      (Set.left_mem_Icc.mpr (hd₀.le.trans zero_le_one)) (by positivity : 0 ≤ C * A * B) hb hi
+      (Set.left_mem_Icc.mpr (hd₀.le.trans zero_le_one)) hCAB hb hi
   rw [Complex.ofReal_one] at hshift
   unfold Analysis.inverseMellin
   simp only [Complex.ofReal_one, Complex.one_cpow, mul_one, mul_comm Complex.I, hshift]
@@ -5011,7 +5058,9 @@ public theorem norm_jutila_halasz_integral_le {M N d : ℝ} (hM : 0 < M) (hN : 0
   rw [norm_mul]
   calc
     _ ≤ (‖Complex.Gamma u‖ * (N ^ u.re + M ^ u.re)) * g t :=
-      mul_le_mul (norm_jutilaHalaszMellin_le hM hN hu) (hK t) (norm_nonneg _) (by positivity)
+      mul_le_mul (norm_jutilaHalaszMellin_le hM hN hu) (hK t) (norm_nonneg _)
+        (mul_nonneg (norm_nonneg _)
+          (add_nonneg (Real.rpow_nonneg hN.le _) (Real.rpow_nonneg hM.le _)))
     _ = _ := by rw [hre, mul_comm ‖Complex.Gamma u‖, mul_assoc]
 
 /-- A Gamma-weighted integrable envelope for the shifted correlation times the
@@ -5071,15 +5120,16 @@ private theorem norm_jutila_halasz_gram_growth_le {q : ℕ} [NeZero q] (hq : 1 <
         Complex.mul_re, Complex.I_re, Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero]
       linarith only [hs, ht]
     have hL := hL₀ (hδ.trans_le hre)
-    have hA : 0 ≤ A := by
-      dsimp only [A]; positivity
+    have hA : 0 ≤ A := by exact jutila_corr_mass_nonneg S c
     rw [norm_mul]
     calc
       _ ≤ A * (B₀ * ‖ρ + u y‖ / (ρ + u y).re) :=
         mul_le_mul (norm_jutilaHalaszCorrelation_le S c _ (hδ.le.trans hre)) hL (norm_nonneg _) hA
       _ ≤ A * (B₀ * (‖ρ‖ + ‖u y‖) / (1 + d)) :=
         mul_le_mul_of_nonneg_left
-          (div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_left (norm_add_le _ _) hB₀) hδ hre) hA
+          (div_le_div₀ (mul_nonneg hB₀ (add_nonneg (norm_nonneg _) (norm_nonneg _)))
+            (mul_le_mul_of_nonneg_left (norm_add_le _ _) hB₀) hδ hre)
+          hA
       _ = g y := by
         dsimp only [g, B]; ring
   have h := norm_jutila_halasz_gram_le hq S c χ ψ s t hne hs ht hM hN hd hd₀ g hg hK
@@ -5347,12 +5397,12 @@ public theorem norm_jutila_principal_lFunction_le {q : ℕ} [NeZero q] {s : ℂ}
       ((RiemannZeta.norm_zeta_le_of_reGt_neg_one_diff_one
             ⟨(by norm_num only : (-1 : ℝ) < 0).trans_le hs, hne⟩).trans
         ?_)
-      (norm_nonneg _) (by positivity)
+      (norm_nonneg _) (pow_nonneg zero_le_two _)
   apply add_le_add le_rfl
   exact
     mul_le_mul_of_nonneg_left
       (RiemannZeta.sawtoothRemainderBound_antitone (by norm_num only : (-1 : ℝ) < 0) hs)
-      (by positivity)
+      (mul_nonneg (norm_nonneg _) (add_nonneg (norm_nonneg _) zero_le_one))
 
 /-- Outside a fixed neighborhood of the principal pole, the correlation times
 the principal L-function grows at most quadratically on the strip. -/
@@ -5372,11 +5422,12 @@ private theorem jutila_halasz_principal_growth {q : ℕ} [NeZero q] (S : Finset 
   let E := RiemannZeta.sawtoothRemainderBound 0
   let B := (2 : ℝ) ^ q.primeFactors.card * (2 * a ^ 2) * (ε⁻¹ + 1 / 2 + E)
   have hE : 0 ≤ E := RiemannZeta.sawtoothRemainderBound_nonneg _
-  have hA : 0 ≤ A := by
-    dsimp only [A]; positivity
-  have hB : 0 ≤ B := by
-    dsimp only [B]; positivity
-  refine ⟨A * B, by positivity, fun u hu hdist ↦ ?_⟩
+  have hA : 0 ≤ A := by exact jutila_corr_mass_nonneg S c
+  have htail : 0 ≤ ε⁻¹ + 1 / 2 + E :=
+    add_nonneg (add_nonneg (inv_nonneg.mpr hε.le) (by norm_num only)) hE
+  have hB : 0 ≤ B :=
+    mul_nonneg (mul_nonneg (pow_nonneg zero_le_two _) (mul_nonneg zero_le_two (sq_nonneg _))) htail
+  refine ⟨A * B, mul_nonneg hA hB, fun u hu hdist ↦ ?_⟩
   let v : ℂ := 1 + z + u
   have hv : 0 ≤ v.re := by
     dsimp only [v]
@@ -5393,25 +5444,27 @@ private theorem jutila_halasz_principal_growth {q : ℕ} [NeZero q] (S : Finset 
     rw [add_right_comm ‖(1 : ℂ) + z‖ 1]
     exact add_le_add (norm_add_le _ _) le_rfl
   have hquad : (‖v‖ + 1) ^ 2 ≤ 2 * a ^ 2 * (1 + ‖u‖ ^ 2) :=
-    (pow_le_pow_left₀ (by positivity) hnv 2).trans
+    (pow_le_pow_left₀ (add_nonneg (norm_nonneg _) zero_le_one) hnv 2).trans
       (by
         nlinarith only [sq_nonneg (a - ‖u‖),
           mul_nonneg (sub_nonneg.mpr (one_le_pow₀ ha : 1 ≤ a ^ 2)) (sq_nonneg ‖u‖)])
   have hn : ‖v‖ ≤ (‖v‖ + 1) ^ 2 := by nlinarith only [sq_nonneg ‖v‖, norm_nonneg v]
   have hprod : ‖v‖ * (‖v‖ + 1) ≤ (‖v‖ + 1) ^ 2 := by
     rw [pow_two]
-    exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) (by positivity)
+    exact
+      mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one)
+        (add_nonneg (norm_nonneg _) zero_le_one)
   have hL : ‖DirichletCharacter.LFunctionTrivChar q v‖ ≤ B * (1 + ‖u‖ ^ 2) := by
     refine (norm_jutila_principal_lFunction_le hv hvne).trans ?_
     calc
       _ ≤ (2 : ℝ) ^ q.primeFactors.card * ((‖v‖ + 1) ^ 2 * (ε⁻¹ + 1 / 2 + E)) := by
-        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        apply mul_le_mul_of_nonneg_left _ (pow_nonneg zero_le_two _)
         rw [mul_add ((‖v‖ + 1) ^ 2), mul_add ((‖v‖ + 1) ^ 2), ← div_eq_mul_inv]
         have hhalf : (1 / 2 : ℝ) ≤ (‖v‖ + 1) ^ 2 * (1 / 2) :=
           le_mul_of_one_le_left (by norm_num only)
             (one_le_pow₀ (le_add_of_nonneg_left (norm_nonneg v)))
         exact
-          add_le_add (add_le_add (div_le_div₀ (by positivity) hn hε hvdist) hhalf)
+          add_le_add (add_le_add (div_le_div₀ (sq_nonneg _) hn hε hvdist) hhalf)
             (mul_le_mul_of_nonneg_right hprod hE)
       _ ≤ _ := by
         dsimp only [B]
@@ -5420,8 +5473,8 @@ private theorem jutila_halasz_principal_growth {q : ℕ} [NeZero q] (S : Finset 
               (2 : ℝ) ^ q.primeFactors.card * ((2 * a ^ 2 * (1 + ‖u‖ ^ 2)) * (ε⁻¹ + 1 / 2 + E))
             by ring]
         exact
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hquad (by positivity))
-            (by positivity)
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hquad htail)
+            (pow_nonneg zero_le_two _)
   dsimp only [K]
   rw [norm_mul, mul_assoc]
   exact mul_le_mul (norm_jutilaHalaszCorrelation_le S c _ hv) hL (norm_nonneg _) hA
@@ -5438,14 +5491,14 @@ private theorem jutila_halasz_principal_decay {q : ℕ} [NeZero q] (S : Finset �
   intro F
   obtain ⟨C, hC, hk⟩ := jutila_halasz_mellin_strip_le hM hN hd
   obtain ⟨B, hB, hg⟩ := jutila_halasz_principal_growth (q := q) S c hd hε hz
-  refine ⟨C * B, by positivity, fun u hu hdist ↦ ?_⟩
-  have hD : 0 < 1 + ‖u‖ ^ 2 := by positivity
+  refine ⟨C * B, mul_nonneg hC hB, fun u hu hdist ↦ ?_⟩
+  have hD : 0 < 1 + ‖u‖ ^ 2 := add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _)
   dsimp only [F]
   rw [norm_mul]
   calc
     _ ≤ (C / (1 + ‖u‖ ^ 2) ^ 2) * (B * (1 + ‖u‖ ^ 2)) :=
-      mul_le_mul (hk u hu) (hg u hu hdist) (norm_nonneg _) (by positivity)
-    _ = _ := by field_simp [hD.ne']
+      mul_le_mul (hk u hu) (hg u hu hdist) (norm_nonneg _) (div_nonneg hC (sq_nonneg _))
+    _ = _ := jutila_cancel_decay _ _ hD.ne'
 
 /-- If the principal pole is strictly between the two lines, the inverse
 Mellin contour shifts across it. The kernel's inverse fourth-power decay
@@ -5512,7 +5565,9 @@ public theorem jutila_halasz_principal_shift_of_scales {q : ℕ} [NeZero q] (S :
       (hb (u x y) ((hu x y).1.symm ▸ hx) (hdist y)).trans
         (by
           rw [← div_eq_mul_inv]
-          exact div_le_div_of_nonneg_left hC (by positivity) (add_le_add le_rfl (hpow x y)))
+          exact
+            div_le_div_of_nonneg_left hC (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _))
+              (add_le_add le_rfl (hpow x y)))
   have hhor (e : ℝ) (he : |e| = 1) :
     Filter.Tendsto (fun n : ℕ ↦ ∫ x in d..1, F (u x (e * n))) Filter.atTop (nhds 0) := by
     apply squeeze_zero_norm' (a := fun n : ℕ ↦ C / (n + 1) * |1 - d|)
@@ -5537,7 +5592,7 @@ public theorem jutila_halasz_principal_shift_of_scales {q : ℕ} [NeZero q] (S :
         exact hnn.trans hh
       exact
         (hb _ ((hu x _).1.symm ▸ ⟨hx'.1.le, hx'.2⟩) hp).trans
-          (div_le_div_of_nonneg_left hC (by positivity) (by linarith only [hsq]))
+          (div_le_div_of_nonneg_left hC (Nat.cast_add_one_pos n) (by linarith only [hsq]))
     · have hlim : Filter.Tendsto (fun n : ℕ ↦ C / ((n : ℝ) + 1)) Filter.atTop (nhds 0) := by
         simpa only [div_eq_mul_inv, one_mul, mul_zero] using
           (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul C
@@ -5593,6 +5648,11 @@ public theorem jutila_halasz_gram_principal {q : ℕ} [NeZero q] (S : Finset ℕ
     (by simpa only [heq] using h : _ = Analysis.inverseMellin F 1 1).trans
       (jutila_halasz_principal_shift_of_scales S c hM hN hz hd hl)
 
+/-- The reciprocal of twice pi is nonnegative since pi is positive.
+Use this sign for the normalization of the principal and averaged integrals. -/
+private theorem jutila_normalization_nonneg : 0 ≤ 1 / (2 * Real.pi) := by
+  exact one_div_nonneg.mpr (mul_nonneg zero_le_two Real.pi_pos.le)
+
 /-- The principal Gram entry differs from its residue by an error of order
 `N ^ d + M ^ d`. The constant depends on the line, points, character modulus,
 and coefficient data, and is uniform in both positive smoothing scales. -/
@@ -5647,9 +5707,8 @@ public theorem norm_jutila_halasz_principal_error_le {q : ℕ} [NeZero q] (S : F
   let I := ∫ y : ℝ, ‖Complex.Gamma (u y)‖ * g y
   have hI : 0 ≤ I :=
     MeasureTheory.integral_nonneg
-      (fun _ ↦ by
-        dsimp only [g]; positivity)
-  refine ⟨(1 / (2 * Real.pi)) * I, by positivity, ?_⟩
+      (fun _ ↦ mul_nonneg (norm_nonneg _) (mul_nonneg hB (add_nonneg zero_le_one (sq_nonneg _))))
+  refine ⟨(1 / (2 * Real.pi)) * I, mul_nonneg jutila_normalization_nonneg hI, ?_⟩
   intro M N hM hN
   rw [jutila_halasz_gram_principal S c χ ψ s t heq hs ht hM hN hd hl, add_sub_cancel_right]
   have h :=
@@ -5882,9 +5941,12 @@ public theorem norm_jutila_halasz_two_scale_integral_le {u : ℂ} (hu : u ≠ 0)
   rw [jutila_halasz_two_scale_integral hu, ← sub_div, norm_mul, norm_mul, norm_div]
   change ‖Complex.Gamma u‖ * (‖E‖ / ‖u‖) * ‖R‖ ≤ _
   rw [Complex.Gamma_add_one _ hu, norm_mul]
-  have hnorm : ‖u‖ * ‖Complex.Gamma u‖ / ‖u‖ ^ 2 = ‖Complex.Gamma u‖ / ‖u‖ := by field_simp [hun]
+  have hnorm : ‖u‖ * ‖Complex.Gamma u‖ / ‖u‖ ^ 2 = ‖Complex.Gamma u‖ / ‖u‖ := by
+    rw [sq, mul_div_mul_left _ _ hun]
   rw [hnorm, ← mul_div_assoc, mul_div_right_comm ‖Complex.Gamma u‖]
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hE (by positivity)) (norm_nonneg _)
+  exact
+    mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hE (div_nonneg (norm_nonneg _) (norm_nonneg _))) (norm_nonneg _)
 
 /-- A measurable function bounded on a logarithmic rectangle has integrable
 sections and an integrable inner integral. This justifies subtracting the
@@ -6149,6 +6211,7 @@ public theorem jutila_halasz_residue_row_le (H : Finset ℝ) (t : ℝ) (u : ℝ 
     rw [Finset.sum_map] at h
     exact h
   let B := A * (2 * ((b - a) + (d - c))) * ‖R‖
+  have hwidth := mul_nonneg zero_le_two (add_nonneg (sub_nonneg.mpr hab) (sub_nonneg.mpr hcd))
   have hpoint (v : ℝ) (hv : v ∈ H) :
     ‖∫ x in a..b, ∫ y in c..d, jutilaHalaszMellin (Real.exp x) (Real.exp y) (u v) * R‖ ≤
       B * ((v - t) ^ 2)⁻¹ := by
@@ -6159,23 +6222,20 @@ public theorem jutila_halasz_residue_row_le (H : Finset ℝ) (t : ℝ) (u : ℝ 
     have hsq := pow_le_pow_left₀ (abs_nonneg (v - t)) hdist 2
     rw [sq_abs] at hsq
     have hsq₀ : 0 < (v - t) ^ 2 := by
-      rw [← sq_abs (v - t)]; positivity
+      rw [← sq_abs (v - t)]
+      exact pow_pos hpos _
     refine (norm_jutila_halasz_two_scale_integral_le hne (hre v hv) R ha hab hc hcd).trans ?_
     calc
       _ ≤ (A / (v - t) ^ 2) * (2 * ((b - a) + (d - c))) * ‖R‖ :=
         mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right (div_le_div₀ hA (hΓ v hv) hsq₀ hsq) (by positivity))
-          (norm_nonneg _)
+          (mul_le_mul_of_nonneg_right (div_le_div₀ hA (hΓ v hv) hsq₀ hsq) hwidth) (norm_nonneg _)
       _ = _ := by
         dsimp only [B]; ring
   calc
     _ ≤ ∑ v ∈ H, B * ((v - t) ^ 2)⁻¹ := Finset.sum_le_sum hpoint
     _ ≤ _ := by
       rw [← Finset.mul_sum]
-      exact
-        mul_le_mul_of_nonneg_left hrow
-          (by
-            dsimp only [B]; positivity)
+      exact mul_le_mul_of_nonneg_left hrow (mul_nonneg (mul_nonneg hA hwidth) (norm_nonneg _))
 
 /-- The averaged nonprincipal Gram entry inherits scale decay and an explicit
 Abel majorant. A common bound `H` on the shifted spectral arguments makes the
@@ -6206,7 +6266,9 @@ private theorem norm_jutila_halasz_average_growth_le {q : ℕ} [NeZero q] (hq : 
   let u (y : ℝ) : ℂ := (δ : ℂ) + Complex.I * y
   let J (A : ℝ) := ∫ y : ℝ, ‖Complex.Gamma (u y)‖ * (A + ‖u y‖)
   have hH₀ : 0 ≤ H := (norm_nonneg ρ).trans hH
-  have hI : 0 ≤ I := MeasureTheory.integral_nonneg (fun _ ↦ by positivity)
+  have hI : 0 ≤ I :=
+    MeasureTheory.integral_nonneg
+      (fun _ ↦ mul_nonneg (norm_nonneg _) (add_nonneg hH₀ (norm_nonneg _)))
   have hJ : J ‖ρ‖ ≤ I := by
     have hi {A : ℝ} (hA : 0 ≤ A) :
       MeasureTheory.Integrable (fun y : ℝ ↦ ‖Complex.Gamma (u y)‖ * (A + ‖u y‖)) := by
@@ -6216,11 +6278,10 @@ private theorem norm_jutila_halasz_average_growth_le {q : ℕ} [NeZero q] (hq : 
       MeasureTheory.integral_mono (hi (norm_nonneg _)) (hi hH₀)
         (fun y ↦ mul_le_mul_of_nonneg_left (add_le_add hH le_rfl) (norm_nonneg _))
   let K := (1 / (2 * Real.pi)) * ((D * (B₀ / (1 + δ))) * I)
-  have hD : 0 ≤ D := by
-    dsimp only [D]; positivity
+  have hD : 0 ≤ D := by exact jutila_corr_mass_nonneg S c
   have hden : 0 < 1 + δ := by linarith only [hd]
-  have hK : 0 ≤ K := by
-    dsimp only [K]; positivity
+  have hDB := mul_nonneg hD (div_nonneg hB₀ hden.le)
+  have hK : 0 ≤ K := mul_nonneg jutila_normalization_nonneg (mul_nonneg hDB hI)
   change _ ≤ K * _ * _ * _
   rw [← abs_of_nonneg (sub_nonneg.mpr hab), ← abs_of_nonneg (sub_nonneg.mpr hef)]
   apply intervalIntegral.norm_integral_le_of_norm_le_const
@@ -6243,8 +6304,9 @@ private theorem norm_jutila_halasz_average_growth_le {q : ℕ} [NeZero q] (hq : 
     _ ≤ K * ((Real.exp y) ^ δ + (Real.exp x) ^ δ) := by
       exact
         mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hJ (by positivity)) (by positivity))
-          (by positivity)
+          (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hJ hDB) jutila_normalization_nonneg)
+          (add_nonneg (Real.rpow_nonneg (Real.exp_pos _).le _)
+            (Real.rpow_nonneg (Real.exp_pos _).le _))
     _ ≤ _ := by
       apply mul_le_mul_of_nonneg_left _ hK
       rw [add_comm ((Real.exp a) ^ δ)]
@@ -6359,7 +6421,7 @@ public theorem norm_lFunction_le_conductor_pv {q : ℕ} [NeZero q] (χ : Dirichl
     norm_primitive_lFunction_le_pv hc₁ χ.primitiveCharacter χ.primitiveCharacter_isPrimitive hs
   exact
     (DirichletL.norm_lFunction_le_primitive_mul χ hχ hs.le).trans
-      ((mul_le_mul_of_nonneg_left hp (by positivity)).trans_eq (by ring))
+      ((mul_le_mul_of_nonneg_left hp (pow_nonneg zero_le_two _)).trans_eq (by ring))
 
 /-- The nonprincipal Gram average retains the square-root conductor of the
 quotient character, multiplied by the level Euler factor bound. -/
@@ -6389,10 +6451,22 @@ public theorem norm_jutila_halasz_average_pv_le {q : ℕ} [NeZero q] (hq : 1 < q
     Nat.one_le_cast.mpr (Nat.pos_of_dvd_of_pos (χ * ψ⁻¹).conductor_dvd_level (NeZero.pos q))
   have hl : 0 ≤ Real.log m := Real.log_nonneg hm
   have hB : 0 ≤ B := by
-    dsimp only [B]; positivity
+    exact
+      mul_nonneg (pow_nonneg zero_le_two _)
+        (mul_nonneg (Real.sqrt_nonneg _) (add_nonneg zero_le_one hl))
   exact
     norm_jutila_halasz_average_growth_le hq S c χ ψ s t hne hs ht hd hd₀ hH hB
       (norm_lFunction_le_conductor_pv _ hne) ha hab he hef
+
+/-- For a positive strip loss and natural modulus and conductor, the conductor
+factor is nonnegative. Combine the inverse loss and the real power of five times
+the conductor for use in the Gram and averaged bounds. -/
+private theorem jutila_strip_factor_nonneg (q m : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    0 ≤ (2 : ℝ) ^ q.primeFactors.card * (2 * (2 + ε⁻¹) * (5 * m) ^ (1 / 2 + ε)) := by
+  exact
+    mul_nonneg (pow_nonneg zero_le_two _)
+      (mul_nonneg (mul_nonneg zero_le_two (add_nonneg zero_le_two (inv_nonneg.mpr hε.le)))
+        (Real.rpow_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) _))
 
 /-- On a shifted line inside the unit strip, the nonprincipal Gram entry
 retains the square-root powers of conductor and height up to `ε`. Only a
@@ -6422,8 +6496,7 @@ public theorem norm_jutila_halasz_gram_strip_le {q : ℕ} [NeZero q] (hq : 1 < q
   let k : ℝ := 1 / 2 + ε
   let C := D * B * H ^ k
   let g (y : ℝ) := C * (1 + ‖u y‖)
-  have hk : 0 ≤ k := by
-    dsimp only [k]; positivity
+  have hk : 0 ≤ k := by exact add_nonneg (by norm_num only) hε.le
   have hk₁ : k ≤ 1 := by
     dsimp only [k]; linarith only [hε₁]
   have hz : 0 ≤ z.re := by
@@ -6431,13 +6504,12 @@ public theorem norm_jutila_halasz_gram_strip_le {q : ℕ} [NeZero q] (hq : 1 < q
     exact add_nonneg hs ht
   have hH₁ : 1 ≤ H := by
     have h := Complex.abs_re_le_norm (2 + z)
-    rw [Complex.add_re, show (2 : ℂ).re = 2 from rfl, abs_of_nonneg (by positivity)] at h
+    rw [Complex.add_re, show (2 : ℂ).re = 2 from rfl,
+      abs_of_nonneg (add_nonneg zero_le_two hz)] at h
     exact (by linarith only [hz] : 1 ≤ 2 + z.re).trans (h.trans hH)
   have hH₀ := zero_le_one.trans hH₁
-  have hD : 0 ≤ D := by
-    dsimp only [D]; positivity
-  have hB : 0 ≤ B := by
-    dsimp only [B]; positivity
+  have hD : 0 ≤ D := by exact jutila_corr_mass_nonneg S c
+  have hB : 0 ≤ B := by exact jutila_strip_factor_nonneg q m hε
   have hg : MeasureTheory.Integrable (fun y : ℝ ↦ ‖Complex.Gamma (u y)‖ * g y) := by
     simpa only [u, g, mul_comm Complex.I, mul_left_comm C] using
       (Analysis.integrable_Gamma_negative_mul_linear hd hd₀ zero_le_one).const_mul C
@@ -6460,8 +6532,8 @@ public theorem norm_jutila_halasz_gram_strip_le {q : ℕ} [NeZero q] (hq : 1 < q
       exact add_le_add le_rfl (le_mul_of_one_le_left (norm_nonneg _) hH₁)
     have hpow : ‖v + 1‖ ^ k ≤ H ^ k * (1 + ‖u y‖) := by
       refine (Real.rpow_le_rpow (norm_nonneg _) hvn hk).trans ?_
-      rw [Real.mul_rpow hH₀ (by positivity)]
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      rw [Real.mul_rpow hH₀ (add_nonneg zero_le_one (norm_nonneg _))]
+      apply mul_le_mul_of_nonneg_left _ (Real.rpow_nonneg hH₀ _)
       exact
         (Real.rpow_le_rpow_of_exponent_le (le_add_of_nonneg_right (norm_nonneg _)) hk₁).trans_eq
           (Real.rpow_one _)
@@ -6516,9 +6588,15 @@ public theorem norm_jutila_halasz_average_strip_le {q : ℕ} [NeZero q] (hq : 1 
   let K := (1 / (2 * Real.pi)) * (D * B * H ^ (1 / 2 + ε) * I)
   have hK : 0 ≤ K := by
     have hH₀ : 0 ≤ H := (norm_nonneg _).trans hH
-    have hI : 0 ≤ I := MeasureTheory.integral_nonneg (fun _ ↦ by positivity)
-    dsimp only [K, D, B]
-    positivity
+    have hI : 0 ≤ I :=
+      MeasureTheory.integral_nonneg
+        (fun _ ↦ mul_nonneg (norm_nonneg _) (add_nonneg zero_le_one (norm_nonneg _)))
+    exact
+      mul_nonneg jutila_normalization_nonneg
+        (mul_nonneg
+          (mul_nonneg (mul_nonneg (jutila_corr_mass_nonneg S c) (jutila_strip_factor_nonneg q m hε))
+            (Real.rpow_nonneg hH₀ _))
+          hI)
   change _ ≤ K * _ * _ * _
   rw [← abs_of_nonneg (sub_nonneg.mpr hab), ← abs_of_nonneg (sub_nonneg.mpr hef)]
   apply intervalIntegral.norm_integral_le_of_norm_le_const

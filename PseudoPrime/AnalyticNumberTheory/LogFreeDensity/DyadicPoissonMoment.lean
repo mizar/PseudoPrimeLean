@@ -42,12 +42,29 @@ private theorem poisson_inv_sum_le (V : Finset ℤ) {U D : Finset ℤ} {a₀ b�
       have hDc :=
         (Nat.cast_le.mpr (Finset.card_le_card hDwin)).trans (positiveSlopeWindow_card_le hb₀)
       refine
-        (mul_le_mul_of_nonneg_right (mul_le_mul hUc hDc (Nat.cast_nonneg _) (by positivity))
-              (by positivity)).trans_eq
+        (mul_le_mul_of_nonneg_right
+              (mul_le_mul hUc hDc (Nat.cast_nonneg _) (mul_nonneg zero_le_four ha₀.le))
+              (div_nonneg hC ha₀.le)).trans_eq
           ?_
       calc
         _ = (8 * b₀ * C) * a₀ / a₀ := by ring
         _ = _ := mul_div_cancel_right₀ _ ha₀.ne'
+
+/-- For any Schwartz cutoff and derivative order, the normalized derivative
+integral times the lattice sum is nonnegative. The zero lattice term is one
+and all other terms are twice reciprocal squares in both Poisson estimates. -/
+private theorem poisson_deriv_lattice_nonneg (χ : SchwartzMap ℝ ℂ) (m : ℕ) :
+    0 ≤
+      (((2 * Real.pi) ^ (m + 2))⁻¹ * ∫ y : ℝ, ‖iteratedDeriv (m + 2) χ y‖) *
+        ∑' n : ℤ, if n = 0 then (1 : ℝ) else 2 * (|(n : ℝ)| ^ 2)⁻¹ := by
+  refine
+    mul_nonneg
+      (mul_nonneg (inv_nonneg.mpr (pow_nonneg (mul_nonneg zero_le_two Real.pi_pos.le) _))
+        (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _))
+      (tsum_nonneg fun n ↦ ?_)
+  split
+  · exact zero_le_one
+  · exact mul_nonneg zero_le_two (inv_nonneg.mpr (sq_nonneg _))
 
 /-- Control the second remainder by the retained multiplicity and the cutoff norm.
 When the denominator window is empty no lower bound on its width is needed. -/
@@ -101,10 +118,10 @@ private theorem poisson_second_coeff_le {q k m : ℕ} [NeZero q] {U D : Finset �
   have hcut : ‖ψ₁.toLp 1‖ ≤ 4 * c₀ := by
     rw [norm_scaled_cutoff_toLp_one _ (mul_pos zero_lt_two hc₀)]
     exact
-      (mul_le_mul_of_nonneg_left poissonUnitCutoff_norm_toLp_le (by positivity)).trans_eq (by ring)
-  have hG : 0 ≤ Q * lattice := by
-    dsimp only [Q, lattice]
-    exact mul_nonneg (by positivity) (tsum_nonneg fun n ↦ by split <;> positivity)
+      (mul_le_mul_of_nonneg_left poissonUnitCutoff_norm_toLp_le
+            (mul_nonneg zero_le_two hc₀.le)).trans_eq
+        (by ring)
+  have hG : 0 ≤ Q * lattice := by exact poisson_deriv_lattice_nonneg χ m
   have hCard :=
     (Nat.cast_le.mpr (Finset.card_le_card hDwin)).trans
       ((positiveSlopeWindow_card_le hb₀).trans
@@ -116,7 +133,9 @@ private theorem poisson_second_coeff_le {q k m : ℕ} [NeZero q] {U D : Finset �
       (hCcap.trans (mul_le_mul_of_nonneg_left (hbCap.trans hCapBase) zero_le_two))
       (Nat.cast_nonneg D.card) hCard (Nat.cast_nonneg N₀)
       (show 0 ≤ Krep by
-        dsimp only [Krep]; positivity)
+        exact
+          mul_nonneg (by norm_num only)
+            (Real.rpow_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) _))
       hG (norm_nonneg _) hcut hHalf' hNr
   have hm' : Classical.choose (exists_poisson_second_moment (δ := δ) hε) = m := hmOrder.symm
   have hRscale : R₀ / (q : ℝ) = P₀ / c₀ := by
@@ -143,6 +162,15 @@ private theorem poisson_second_coeff_le {q k m : ℕ} [NeZero q] {U D : Finset �
   dsimp only at hBudget
   rw [hm'] at hBudget
   exact hBudget
+
+/-- A nonnegative derivative bound gives a nonnegative mass multiplier.
+Use the sign of pi in both the first and high frequency estimates. -/
+private theorem poisson_mass_factor_nonneg {D : ℝ} (hD : 0 ≤ D) :
+    0 ≤ 2 * (Real.pi * (1 + 2 * Real.pi * D)) := by
+  exact
+    mul_nonneg zero_le_two
+      (mul_nonneg Real.pi_pos.le
+        (add_nonneg zero_le_one (mul_nonneg (mul_nonneg zero_le_two Real.pi_pos.le) hD)))
 
 /-- Bound the first remainder by the squared mass. The product window contributes
 at most eight times the cube of the scale, including the empty window case. -/
@@ -193,24 +221,25 @@ private theorem poisson_first_mass_le {q m₀ : ℕ} {U V D : Finset ℤ}
       _ ≤ (4 * Xbase) * (Xbase * (2 * Xbase)) :=
         mul_le_mul hUc
           (mul_le_mul hVcap hDc (Nat.cast_nonneg D.card) (zero_lt_one.trans_le hXbase).le)
-          (by positivity) (by positivity)
+          (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+          (mul_nonneg zero_le_four (zero_le_one.trans hXbase))
       _ = _ := by ring
   have hWcap : W₀ ≤ 16 * Xbase ^ 2 := by
     dsimp only [W₀]
     calc
       _ ≤ 8 * Xbase * (2 * Xbase) := by
         have hCX := hCcap.trans (mul_le_mul_of_nonneg_left hbX zero_le_two)
-        exact mul_le_mul (mul_le_mul_of_nonneg_left hbX (by norm_num only)) hCX hC (by positivity)
+        exact
+          mul_le_mul (mul_le_mul_of_nonneg_left hbX (by norm_num only)) hCX hC
+            (mul_nonneg (by norm_num only) (zero_le_one.trans hXbase))
       _ = _ := by ring
-  have hDlat : 0 ≤ firstDeriv := by
-    dsimp only [firstDeriv, D₁, lattice]
-    exact mul_nonneg (by positivity) (tsum_nonneg fun n ↦ by split <;> positivity)
+  have hDlat : 0 ≤ firstDeriv := by exact poisson_deriv_lattice_nonneg poissonUnitCutoff m₀
   exact
     first_window_mass_le hε hXbase (hcCap.trans hCapBase) (Nat.cast_nonneg q) hqX
       (Nat.cast_nonneg q.divisors.card) hτX
       (mul_nonneg (Nat.cast_nonneg U.card) (Nat.cast_nonneg P.card)) hCard
-      (by exact mul_nonneg (mul_nonneg (by norm_num only) hb₀.le) hC) hWcap hDlat (by positivity)
-      hKcapMass hMassPoly hMassNN hcHalf hPdef hmFirstOrder
+      (by exact mul_nonneg (mul_nonneg (by norm_num only) hb₀.le) hC) hWcap hDlat
+      (poisson_mass_factor_nonneg hD₂) hKcapMass hMassPoly hMassNN hcHalf hPdef hmFirstOrder
 
 /-- Apply the high frequency budget to the product of the amplitude and mass bounds.
 Only this contribution carries the factor counting the selected residue classes. -/
@@ -236,12 +265,13 @@ private theorem poisson_high_mass_le {q : ℕ} (A : Finset (ZMod q)) {V : Finset
   intro Kmass B₂
   let Xbase := (q : ℝ) * T
   have hq := zero_lt_one.trans_le hq₁
-  have hka := mul_nonneg hKamp (show 0 ≤ 2 * (Real.pi * (1 + 2 * Real.pi * D₂)) by positivity)
+  have hfactor := poisson_mass_factor_nonneg hD₂
+  have hka := mul_nonneg hKamp hfactor
   have hKX :
     K * (2 * (Real.pi * (1 + 2 * Real.pi * D₂))) ≤
       (KcapAmp * KcapMass) * Xbase ^ (δamp + δmass) := by
     rw [Real.rpow_add (zero_lt_one.trans_le hXbase)]
-    exact (mul_le_mul hAmpPoly hMassPoly (by positivity) (by positivity)).trans_eq (by ring)
+    exact (mul_le_mul hAmpPoly hMassPoly hfactor (hKamp.trans hAmpPoly)).trans_eq (by ring)
   have hBudget :=
     @Classical.choose_spec ℕ _ (exists_poisson_high_budget (δ := δamp + δmass) hε) Xbase a₀ b₀ c₀
       (V.card : ℝ) (q : ℝ) T M₀ C (K * (2 * (Real.pi * (1 + 2 * Real.pi * D₂))))

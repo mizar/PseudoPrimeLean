@@ -53,6 +53,16 @@ theorem charPoly_fixed_window_le {q X : ℕ} [NeZero q] (S : Finset ℕ) (hS : S
   · simp only [Finset.not_nonempty_iff_eq_empty.mp hw, Finset.sum_empty, Complex.normSq_zero,
       Finset.sum_const_zero, mul_zero, le_refl]
 
+/-- The local orthogonality coefficient is nonnegative for a positive window
+and natural length and modulus. Combine the cast signs before integrating the bound. -/
+private theorem fixed_window_coeff_nonneg (X q : ℕ) {δ : ℝ} (hδ : 0 < δ) :
+    0 ≤ 6 * δ * X + 2 + (q : ℝ) := by
+  exact
+    add_nonneg
+      (add_nonneg (mul_nonneg (mul_nonneg (by norm_num only) hδ.le) (Nat.cast_nonneg _))
+        zero_le_two)
+      (Nat.cast_nonneg _)
+
 /-- Summing the squared localized polynomials over all characters at one level
 costs only the local window width plus the modulus. Terms outside the window vanish. -/
 theorem localized_fixed_level_le {q X : ℕ} [NeZero q] (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 X)
@@ -77,7 +87,7 @@ theorem localized_fixed_level_le {q X : ℕ} [NeZero q] (S : Finset ℕ) (hS : S
   simp only [he]
   conv_lhs => simp only [← Complex.normSq_eq_norm_sq]
   apply (charPoly_fixed_window_le (q := q) S hS x δ hδ hδ' (fun n ↦ a n * (k n : ℂ))).trans
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (fixed_window_coeff_nonneg X q hδ)
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (fun n _ _ ↦ sq_nonneg _)
 
 /-- Integrating up to height `T` over all characters of a fixed modulus costs
@@ -100,17 +110,14 @@ theorem fixed_level_height_integral {q X : ℕ} [NeZero q] (S : Finset ℕ) (hS 
     (Finset.sum_le_sum
         (fun χ _ ↦ polyInt_eight_pi_le δ T hδ hT hδT S (fun n ↦ a n * χ (n : ZMod q)))).trans
   rw [← Finset.mul_sum]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by norm_num only) Real.pi_pos.le)
   change (∑ χ, ∫ x : ℝ, ‖F χ x‖ ^ 2) ≤ _
   rw [← MeasureTheory.integral_finsetSum _ (fun χ _ ↦ hF χ)]
   apply
     (MeasureTheory.integral_mono (MeasureTheory.integrable_finsetSum _ (fun χ _ ↦ hF χ))
         ((MeasureTheory.integrable_finsetSum S (fun n _ ↦ hg n)).const_mul C) hlocal).trans
   rw [MeasureTheory.integral_const_mul, MeasureTheory.integral_finsetSum S (fun n _ ↦ hg n)]
-  apply
-    mul_le_mul_of_nonneg_left _
-      (by
-        dsimp only [C]; positivity)
+  apply mul_le_mul_of_nonneg_left _ (fixed_window_coeff_nonneg X q hδ)
   rw [Finset.sum_mul]
   exact Finset.sum_le_sum fun n _ ↦ shiftKernel_normSq_le δ hδ (a n) (Real.log n)
 
@@ -179,7 +186,9 @@ theorem fixed_level_midpoint_le {q X : ℕ} [NeZero q] (S : Finset ℕ) (hS : S 
         (fun χ _ ↦ ((hc v χ).norm.pow 2).intervalIntegrable ..)]
     exact fixed_level_hybrid_le S hS T hT v
   rw [hspan] at hs
-  exact hs.trans (add_le_add (hi a) (mul_le_mul_of_nonneg_left (hi b) (by positivity)))
+  exact
+    hs.trans
+      (add_le_add (hi a) (mul_le_mul_of_nonneg_left (hi b) (div_nonneg (sq_nonneg _) zero_le_two)))
 
 /-- On a positive prefix the squared logarithmic derivative weight is bounded by
 `log² X`. Hence uniform height sampling incurs the explicit relative loss
@@ -195,7 +204,11 @@ theorem fixed_level_grid_energy_le {q X : ℕ} [NeZero q] (S : Finset ℕ) (hS :
         ∑ n ∈ S, ‖a n‖ ^ 2 := by
   let C := 8 * Real.pi * (6 * X + 4 * (2 + q) * T)
   have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+    exact
+      mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le)
+        (add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+          (mul_nonneg (mul_nonneg zero_le_four (add_nonneg zero_le_two (Nat.cast_nonneg _)))
+            (zero_le_one.trans hT)))
   have hb :
     (∑ n ∈ S, ‖-Complex.I * (Real.log n : ℂ) * a n‖ ^ 2) ≤
       (Real.log X) ^ 2 * ∑ n ∈ S, ‖a n‖ ^ 2 := by
@@ -211,7 +224,8 @@ theorem fixed_level_grid_energy_le {q X : ℕ} [NeZero q] (S : Finset ℕ) (hS :
         (sq_nonneg _)
   apply (fixed_level_midpoint_le S hS T h hT hh m hspan a).trans
   have he :=
-    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hb hC) (show 0 ≤ h ^ 2 / 2 by positivity)
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hb hC)
+      (div_nonneg (sq_nonneg h) zero_le_two)
   change C * _ + _ ≤ C * _ * _
   linarith only [he]
 
@@ -246,6 +260,11 @@ theorem separated_window_integrals_le (H : Finset ℝ) {T r : ℝ} (hr : 0 < r) 
     MeasureTheory.setIntegral_mono_set (hf.integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self)
       (Filter.Eventually.of_forall hp) (Filter.Eventually.of_forall hsub)
 
+/-- Twice any real radius squared is nonnegative. The derivative energy
+therefore preserves order in both weighted and unweighted sample bounds. -/
+private theorem fixed_sample_coeff_nonneg (r : ℝ) : 0 ≤ 2 * r ^ 2 := by
+  exact mul_nonneg zero_le_two (sq_nonneg _)
+
 /-- Heights may be chosen separately for each character. Separation by `2r`
 makes the radius-`r` intervals disjoint for that character; local derivative
 energy and the fixed-level hybrid integral then bound the total sampled energy. -/
@@ -276,13 +295,16 @@ theorem fixed_level_separated_le {q X : ℕ} [NeZero q] (S : Finset ℕ) (hS : S
           Analysis.cell_norm_sq_le_integral_add_derivative_energy (x := t) (hc a χ) (hc b χ) hr
             (fun x _ ↦ hd χ x))
     rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum] at hs
-    exact hs.trans (add_le_add (hi a χ) (mul_le_mul_of_nonneg_left (hi b χ) (by positivity)))
+    exact
+      hs.trans
+        (add_le_add (hi a χ) (mul_le_mul_of_nonneg_left (hi b χ) (fixed_sample_coeff_nonneg r)))
   have hs := Finset.sum_le_sum (s := Finset.univ) (fun χ _ ↦ hχ χ)
   rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum] at hs
   exact
     hs.trans
       (add_le_add (fixed_level_hybrid_le S hS T hT a)
-        (mul_le_mul_of_nonneg_left (fixed_level_hybrid_le S hS T hT b) (by positivity)))
+        (mul_le_mul_of_nonneg_left (fixed_level_hybrid_le S hS T hT b)
+          (fixed_sample_coeff_nonneg r)))
 
 /-- A family of radius-`r` height windows with local mass at most `B`
 contributes at most `B` times the full integral. Nonnegative weights allow
@@ -356,7 +378,9 @@ theorem weighted_height_samples_le {ι : Type*} (Z : Finset ι) (t w : ι → �
     weighted_window_integrals_le Z t w hr hT hw ht hm (fun x ↦ ‖v x‖ ^ 2) (hv.norm.pow 2)
       (fun _ ↦ sq_nonneg _)
   exact
-    hs.trans (add_le_add (hbound f hf) (mul_le_mul_of_nonneg_left (hbound g hg) (by positivity)))
+    hs.trans
+      (add_le_add (hbound f hf)
+        (mul_le_mul_of_nonneg_left (hbound g hg) (fixed_sample_coeff_nonneg r)))
 
 /-- For character-dependent samples with local weighted count at most `B`,
 the fixed-level hybrid estimate controls their total weighted polynomial energy.
@@ -387,6 +411,8 @@ theorem fixed_level_weighted_samples {ι : Type*} {q X : ℕ} [NeZero q] (S : Fi
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hs
   have hbound (v : ℕ → ℂ) :=
     mul_le_mul_of_nonneg_left (fixed_level_hybrid_le (q := q) S hS T hT v) hB
-  exact hs.trans (add_le_add (hbound a) (mul_le_mul_of_nonneg_left (hbound b) (by positivity)))
+  exact
+    hs.trans
+      (add_le_add (hbound a) (mul_le_mul_of_nonneg_left (hbound b) (fixed_sample_coeff_nonneg r)))
 
 end PseudoPrime.AnalyticNumberTheory.LogFreeDensity

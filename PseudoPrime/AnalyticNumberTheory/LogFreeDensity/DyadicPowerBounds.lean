@@ -20,6 +20,70 @@ public section
 
 namespace PseudoPrime.AnalyticNumberTheory.LogFreeDensity
 
+/-- Each lattice weight is nonnegative, including the separate term at zero.
+Summing gives the sign needed for both Poisson error estimates. -/
+private theorem poisson_lattice_nonneg :
+    0 ≤ ∑' n : ℤ, if n = 0 then 1 else 2 * (|(n : ℝ)| ^ 2)⁻¹ := by
+  apply tsum_nonneg
+  intro n
+  split
+  · exact zero_le_one
+  · exact mul_nonneg zero_le_two (inv_nonneg.mpr (sq_nonneg _))
+
+/-- For each order, the normalized integral of the cutoff derivative norm is
+nonnegative by pointwise nonnegativity. This controls the Poisson error factors. -/
+private theorem poisson_cutoff_norm_nonneg (n : ℕ) (χ : ℝ → ℂ) :
+    0 ≤ ((2 * Real.pi) ^ n)⁻¹ * ∫ x : ℝ, ‖iteratedDeriv n χ x‖ := by
+  exact
+    mul_nonneg (inv_nonneg.mpr (pow_nonneg (mul_nonneg zero_le_two Real.pi_pos.le) n))
+      (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
+
+/-- A nonnegative second derivative bound gives a nonnegative mass coefficient
+by multiplication and addition. It can therefore scale the Fourier mass estimates. -/
+private theorem poisson_mass_factor_nonneg {d : ℝ} (hd : 0 ≤ d) :
+    0 ≤ 2 * (Real.pi * (1 + 2 * Real.pi * d)) := by
+  exact
+    mul_nonneg zero_le_two
+      (mul_nonneg Real.pi_pos.le
+        (add_nonneg zero_le_one (mul_nonneg (mul_nonneg zero_le_two Real.pi_pos.le) hd)))
+
+/-- A nonnegative cutoff factor gives a nonnegative second error for each divisor
+parameter. The real power and the lattice weight both have nonnegative bases. -/
+private theorem dyadic_second_nonneg (k : ℕ) {Q : ℝ} (hQ : 0 ≤ Q) :
+    0 ≤
+      589824 *
+        (20 * (14 * (NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ)) ^ (1 / (k : ℝ))) *
+        (Q * ∑' n : ℤ, if n = 0 then 1 else 2 * (|(n : ℝ)| ^ 2)⁻¹) := by
+  have hdiv :=
+    Real.rpow_nonneg
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 14)
+        (Nat.cast_nonneg (NumberTheory.Heilbronn.divisorPowerBoundConstant k)))
+      (1 / (k : ℝ))
+  exact
+    mul_nonneg (mul_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hdiv))
+      (mul_nonneg hQ poisson_lattice_nonneg)
+
+/-- The three nonnegative Poisson errors and a square give a nonnegative
+coefficient for the squared mass, also when a slope window is empty. -/
+private theorem dyadic_mass_error_nonneg (K : ℝ) {s f h : ℝ} (hs : 0 ≤ s) (hf : 0 ≤ f)
+    (hh : 0 ≤ h) : 0 ≤ 98304 * K ^ 2 + 64 * (s + 3 * f + h) := by
+  exact
+    add_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _))
+      (mul_nonneg (by norm_num only)
+        (add_nonneg (add_nonneg hs (mul_nonneg (by norm_num only) hf)) hh))
+
+/-- The main dyadic coefficient is nonnegative for nonnegative scale.
+Its fourth and second powers are even, so the two square roots may be bounded separately. -/
+private theorem dyadic_main_nonneg (K M : ℝ) {X : ℝ} (hX : 0 ≤ X) (q : ℕ) (η : ℝ) :
+    0 ≤ 1474560 * K ^ 4 * (q.totient : ℝ) * M ^ 2 * X ^ η := by
+  exact
+    mul_nonneg
+      (mul_nonneg
+        (mul_nonneg (mul_nonneg (by norm_num only) (Even.pow_nonneg (even_two_mul 2) K))
+          (Nat.cast_nonneg _))
+        (sq_nonneg _))
+      (Real.rpow_nonneg hX _)
+
 /-- Bound the affine moment with a common power loss for the smoothed
 main term and the squared total mass. Empty slope windows contribute zero. -/
 theorem affine_moment_le_dyadic_power {q k : ℕ} [NeZero q] (V D U : Finset ℤ) (A : Finset (ZMod q))
@@ -84,18 +148,28 @@ theorem affine_moment_le_dyadic_power {q k : ℕ} [NeZero q] (V D U : Finset ℤ
             ((q : ℝ) * T) ^ η) *
           mass ^ 2 := by
   intro Krep χ S₀ D₁ mass Q W J lattice secondBound firstDeriv firstBound highBound Kdiv
-  have hLat : 0 ≤ lattice := tsum_nonneg fun n ↦ by split <;> positivity
-  have hSecond : 0 ≤ secondBound := by
-    dsimp only [secondBound, Krep, Q]; positivity
-  have hFirst : 0 ≤ firstBound := by
-    dsimp only [firstBound]; positivity
-  have hHigh : 0 ≤ highBound := by
-    dsimp only [highBound]; positivity
+  have hSecond : 0 ≤ secondBound :=
+    dyadic_second_nonneg k (poisson_cutoff_norm_nonneg (m + 2) poissonUnitCutoff)
+  have hFirst : 0 ≤ firstBound :=
+    mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg firstDeriv)) hKcapMass
+  have hHigh : 0 ≤ highBound :=
+    mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le) (sq_nonneg _)
+  have hScale := mul_nonneg (Nat.cast_nonneg q) (zero_le_one.trans hT₁)
   by_cases hDempty : D = ∅
   · simp only [affineGcdMoment, affineGcdSum, affineSlopeBlock, hDempty, Finset.sum_sigma,
       Finset.sum_empty, Finset.sum_const_zero, zero_pow (Nat.succ_ne_zero 1),
       MeasureTheory.integral_zero]
-    positivity
+    have hmass := dyadic_mass_error_nonneg Kdiv hSecond hFirst hHigh
+    exact
+      add_nonneg
+        (mul_nonneg (dyadic_main_nonneg Kdiv Mcap hScale q η)
+          (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)))
+        (mul_nonneg
+          (mul_nonneg
+            (mul_nonneg (mul_nonneg hmass (Nat.cast_nonneg _))
+              (Even.pow_nonneg (even_two_mul 3) Mcap))
+            (Real.rpow_nonneg hScale _))
+          (sq_nonneg _))
   obtain ⟨d, hd⟩ := Finset.ne_empty_iff_nonempty.mp hDempty
   have hbHalf := positive_window_one_le hb₀ (hDwin hd)
   have hraw :=
@@ -108,7 +182,8 @@ theorem affine_moment_le_dyadic_power {q k : ℕ} [NeZero q] (V D U : Finset ℤ
       hbCap hFirst hHigh hSecond
   refine
     hraw.trans
-      (add_le_add (mul_le_mul_of_nonneg_right ?_ (by positivity))
+      (add_le_add
+        (mul_le_mul_of_nonneg_right ?_ (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)))
         (mul_le_mul_of_nonneg_right ?_ (sq_nonneg mass)))
   · rw [hPdef]
     exact hc.1
@@ -223,8 +298,10 @@ theorem affineDyadicMoment_le_power {q k : ℕ} [NeZero q] (A : Finset (ZMod q))
   let w :=
     (1474560 * Kdiv ^ 4) * (q.totient : ℝ) * Mcap ^ 2 * ((q : ℝ) * T) ^ η *
       Real.sqrt (∑ b ∈ V, ∫ x : ℝ, f b x ^ 2)
-  have hw : 0 ≤ w := by
-    dsimp only [w]; positivity
+  have hTnn := zero_le_one.trans hT₁
+  have hw : 0 ≤ w :=
+    mul_nonneg (dyadic_main_nonneg Kdiv Mcap (mul_nonneg (Nat.cast_nonneg q) hTnn) q η)
+      (Real.sqrt_nonneg _)
   have hR (b : ℝ) (hb : 0 < b) (_ : b < M) : 2 * b * (H + 2 * S) ≤ C * b := by
     rw [mul_comm 2 b, mul_assoc, mul_comm C b]
     exact mul_le_mul_of_nonneg_left hCwide hb.le
@@ -261,7 +338,7 @@ theorem affineDyadicMoment_le_power {q k : ℕ} [NeZero q] (A : Finset (ZMod q))
     apply hPlateau x (hx.trans_le ?_)
     rw [div_le_iff₀ hdpos]
     rw [mul_comm ((2 * T)⁻¹) (d : ℝ)]
-    exact mul_le_mul_of_nonneg_right (hDmin d hd) (inv_nonneg.mpr (by positivity))
+    exact mul_le_mul_of_nonneg_right (hDmin d hd) (inv_nonneg.mpr (mul_nonneg zero_le_two hTnn))
   have hBound :=
     affine_moment_le_dyadic_power (M := 2 * b * (H + 2 * S)) V D U A hAcap F
       (fun _ hj ↦ signedSlopeWindow_ne_zero ha hj) hb hc (le_max_left _ _) hP hDmin m₀ r hk ha
@@ -271,7 +348,9 @@ theorem affineDyadicMoment_le_power {q k : ℕ} [NeZero q] (A : Finset (ZMod q))
       (haM.le.trans hMc) (hbM.le.trans hMc) hcCap hf hf₀ hf₂
       (fun j hj d hd x hx ↦ by
         rw [abs_mul, abs_of_nonneg (hb.le.trans (hDmin d hd))]
-        exact mul_le_mul (hDmax d hd) (hSupport j hj x hx) (abs_nonneg _) (by positivity))
+        exact
+          mul_le_mul (hDmax d hd) (hSupport j hj x hx) (abs_nonneg _)
+            (mul_nonneg zero_le_two hb.le))
       (fun j hj _ _ x hx ↦ hSupport j hj x hx)
       (fun a ha d hd ↦ by
         rw [abs_of_nonneg (hb.le.trans (hDmin d hd))]
@@ -442,7 +521,8 @@ theorem poisson_fourier_power_inputs (G : ℝ → ℝ) (A : ℕ → ℝ) (r : �
   · intro ξ
     rw [hangle, mul_assoc]
     exact
-      (mul_le_mul_of_nonneg_left (h r ξ) (by positivity)).trans_eq
+      (mul_le_mul_of_nonneg_left (h r ξ)
+            (pow_nonneg (mul_nonneg (mul_nonneg zero_le_two Real.pi_pos.le) hT.le) r)).trans_eq
         (by
           dsimp only [K₀]; ring)
   · intro ξ
@@ -566,15 +646,15 @@ theorem exists_affineDyadic_kernel_bound {η δ : ℝ} (hη : 0 < η) (hδ : 0 �
   let highBound := 4608 * Real.pi * (Kamp * Kmass) ^ 2
   let Cmass := 98304 * Kdiv ^ 2 + 64 * (secondBound + 3 * firstBound + highBound)
   let Cmain := 2949120 * Kdiv ^ 4
-  have hKmass : 0 ≤ Kmass := by
-    dsimp only [Kmass]; have h := hD 2; positivity
+  have hKmass : 0 ≤ Kmass := poisson_mass_factor_nonneg (hD 2)
   have hKamp : 0 ≤ Kamp := add_nonneg (hD r) (hD (r + 1))
-  have hLat : 0 ≤ lattice := tsum_nonneg fun n ↦ by split <;> positivity
-  have hCmass : 0 ≤ Cmass := by
-    dsimp only [Cmass, secondBound, firstBound, highBound, Kdiv, Q]
-    positivity
-  have hCmain : 0 ≤ Cmain := by
-    dsimp only [Cmain]; positivity
+  have hSecond : 0 ≤ secondBound :=
+    dyadic_second_nonneg k (poisson_cutoff_norm_nonneg (m + 2) poissonUnitCutoff)
+  have hFirst : 0 ≤ firstBound := mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _)) hKmass
+  have hHigh : 0 ≤ highBound :=
+    mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le) (sq_nonneg _)
+  have hCmass : 0 ≤ Cmass := dyadic_mass_error_nonneg Kdiv hSecond hFirst hHigh
+  have hCmain : 0 ≤ Cmain := mul_nonneg (by norm_num only) (Even.pow_nonneg (even_two_mul 2) Kdiv)
   refine ⟨Cmass, Cmain, hCmass, hCmain, ?_⟩
   intro q _ A hA hAcap V hV F f hF T M C S Smax hT hC hS hCwide hCap hW hf hf₀ hf₂ hSupport hSmax
     hSbound hSup hdecay
@@ -707,6 +787,16 @@ theorem exists_unit_dyadic_kernel_bound {η δ ω S : ℝ} (hη : 0 < η) (hδ :
   refine hBound.trans_eq ?_
   ring
 
+/-- Nonnegative support and scale parameters give a nonnegative coefficient
+for the bounded affine moment. This permits squaring an amplitude upper bound. -/
+private theorem affine_support_factor_nonneg {S C R : ℝ} (hS : 0 ≤ S) (hC : 0 ≤ C) (hR : 0 ≤ R) :
+    0 ≤ 2 * (8 * (2 * C + 2)) ^ 2 * (2 * S + C) * R ^ 5 := by
+  exact
+    mul_nonneg
+      (mul_nonneg (mul_nonneg zero_le_two (sq_nonneg _))
+        (add_nonneg (mul_nonneg zero_le_two hS) hC))
+      (pow_nonneg hR _)
+
 /-- A direct bound for the dyadic maximum from the pointwise size and
 support of the inputs. This is used on bounded ranges of the common base. -/
 theorem affineDyadicMoment_le_crude {q : ℕ} [NeZero q] (V A : Finset ℤ) (f : ℤ → ℝ → ℝ)
@@ -731,7 +821,10 @@ theorem affineDyadicMoment_le_crude {q : ℕ} [NeZero q] (V A : Finset ℤ) (f :
     simp only [affineSlopeMoment, affineGcdMoment, affineGcdSum, affineSlopeBlock, hD,
       Finset.sum_sigma, Finset.sum_empty, Finset.sum_const_zero, zero_pow (Nat.succ_ne_zero 1),
       MeasureTheory.integral_zero]
-    positivity
+    exact
+      mul_nonneg (Nat.cast_nonneg _)
+        (mul_nonneg (sq_nonneg _)
+          (mul_nonneg (mul_nonneg zero_le_two hM.le) (add_nonneg (mul_nonneg zero_le_two hS) hC)))
   obtain ⟨d, hd⟩ := Finset.ne_empty_iff_nonempty.mp hD
   have hMhalf := (positive_window_one_le hb hd).trans (mul_le_mul_of_nonneg_left hbM.le zero_le_two)
   have hN : (N.card : ℝ) ≤ (2 * C + 2) * M := by
@@ -765,8 +858,7 @@ theorem affineDyadicMoment_le_crude {q : ℕ} [NeZero q] (V A : Finset ℤ) (f :
         intro i hi
         dsimp only [g]
         rw [ite_eq_left (Finset.mem_sigma.mp hi).1]
-  have hE : 0 ≤ E := by
-    dsimp only [E]; positivity
+  have hE : 0 ≤ E := mul_nonneg hM.le (add_nonneg (mul_nonneg zero_le_two hS) hC)
   have hSupp' (z : ℤ) (x : ℝ) (hx : x ∉ Set.Icc (-E) E) :
     affineGcdSum q P (fun i ↦ i.1) (fun i ↦ i.2.1) (fun i ↦ i.2.2.1) (fun i ↦ i.2.2.2) g z x =
       0 := by
@@ -837,8 +929,9 @@ theorem affineDyadicMoment_le_bounded {q : ℕ} [NeZero q] (V A : Finset ℤ) (f
     affineSlopeMomentSup q V A (affineDyadicWindows M C) hW f ≤
       (2 * (8 * (2 * C + 2)) ^ 2 * (2 * S + C) * R ^ 5) * (A.card : ℝ) * M ^ 6 * B ^ 2 := by
   have hR := hM.le.trans hMR
-  have hK : 0 ≤ 8 * (2 * C + 2) := by positivity
-  have hL : 0 ≤ 2 * S + C := by positivity
+  have hK : 0 ≤ 8 * (2 * C + 2) :=
+    mul_nonneg (by norm_num only) (add_nonneg (mul_nonneg zero_le_two hC) zero_le_two)
+  have hL : 0 ≤ 2 * S + C := add_nonneg (mul_nonneg zero_le_two hS) hC
   refine (affineDyadicMoment_le_crude V A f hM hC hS hB hAmp hSupp hW).trans ?_
   calc
     _ ≤ (A.card : ℝ) * ((R * (8 * (2 * C + 2)) * M ^ 3 * (R * B)) ^ 2 * (2 * R * (2 * S + C))) := by
@@ -865,9 +958,9 @@ private theorem poisson_sup_le_bounded_mass (V : Finset ℤ) (F : ℤ → Schwar
   simp only [hnorm] at hMass
   refine hMass.trans (mul_le_mul_of_nonneg_right (hPoly.trans ?_) ?_)
   · exact
-      mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (zero_le_one.trans hX) hXR (by positivity))
-        (by
-          have := hD 2; positivity)
+      mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow (zero_le_one.trans hX) hXR (add_nonneg hδ zero_le_two))
+        (poisson_mass_factor_nonneg (hD 2))
   · exact Finset.sum_nonneg fun b _ ↦ MeasureTheory.integral_nonneg (hf₀ b)
 
 /-- The unit-residue smoothing recurrence for every base, with the bounded
@@ -919,10 +1012,8 @@ theorem exists_unit_dyadic_recurrence {η δ ω S : ℝ} (hη : 0 < η) (hδ : 0
     dsimp only [C]; linarith only [hS]
   have hC₀ := zero_le_one.trans hC
   have hR : 0 ≤ R := Real.rpow_nonneg hC₀ _
-  have hB : 0 ≤ B := by
-    dsimp only [B]; have := hD 2; positivity
-  have hK : 0 ≤ K := by
-    dsimp only [K]; positivity
+  have hL := affine_support_factor_nonneg hS hC₀ hR
+  have hK : 0 ≤ K := mul_nonneg hL (sq_nonneg B)
   refine ⟨Kmass + K, Kmain, add_nonneg hKm hK, hKj, ?_⟩
   intro q _ F f hF T M Smax hT hM hMpow C' V hW hf hf₀ hf₂ hSupp hSmax hSbound hSup hFourier Jf Jg
   let X := (q : ℝ) * T
@@ -982,13 +1073,18 @@ theorem exists_unit_dyadic_recurrence {η δ ω S : ℝ} (hη : 0 < η) (hδ : 0
     calc
       _ ≤ L * (V.card : ℝ) * M ^ 6 * (B * mass) ^ 2 :=
         mul_le_mul_of_nonneg_left hSq
-          (by
-            dsimp only [L]; positivity)
+          (mul_nonneg (mul_nonneg hL (Nat.cast_nonneg _)) (pow_nonneg hM.le _))
       _ = K * (V.card : ℝ) * M ^ 6 * 1 * mass ^ 2 := by
         dsimp only [K, L]
         ring
       _ ≤ _ := by gcongr
-  exact hsmall'.trans (le_add_of_nonneg_right (by positivity))
+  have hmain :=
+    mul_nonneg (mul_nonneg (mul_nonneg hKj (Nat.cast_nonneg q.totient)) (sq_nonneg M))
+      (Real.rpow_nonneg (zero_le_one.trans hX) η)
+  exact
+    hsmall'.trans
+      (le_add_of_nonneg_right
+        (mul_nonneg (mul_nonneg hmain (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _)))
 
 /-- After `n` convolutions the support radius has increased by at most
 `n / T`. This keeps a fixed window cap available over a finite iteration. -/
@@ -1011,22 +1107,22 @@ theorem affine_moment_recurrence_finite (J : ℕ → ℝ) {A B r : ℝ} (hA : 0 
     (hr₂ : r ≤ 1 / 2) (n : ℕ) (hrec : ∀ i < n, J i ≤ A + B * Real.sqrt (J (i + 1)))
     (hJ : ∀ i ≤ n, 0 ≤ J i) : J 0 ≤ 2 * (A + B ^ 2 / (4 * r)) + r ^ n * J n := by
   let E := A + B ^ 2 / (4 * r)
-  have hE : 0 ≤ E := by
-    dsimp only [E]; positivity
+  have hden : 0 < 4 * r := mul_pos (by norm_num only) hr
+  have hE : 0 ≤ E := add_nonneg hA (div_nonneg (sq_nonneg B) hden.le)
   have hstep (i : ℕ) (hi : i < n) : J i ≤ E + r * J (i + 1) := by
     have hs := Real.sq_sqrt (hJ (i + 1) (Nat.succ_le_of_lt hi))
     have hy := sq_nonneg (2 * r * Real.sqrt (J (i + 1)) - B)
     dsimp only [E]
     refine (hrec i hi).trans ?_
     have hle : B * Real.sqrt (J (i + 1)) - r * J (i + 1) ≤ B ^ 2 / (4 * r) := by
-      apply (le_div_iff₀ (by positivity : 0 < 4 * r)).mpr
+      apply (le_div_iff₀ hden).mpr
       nlinarith only [hy, congrArg (fun x : ℝ ↦ 4 * r ^ 2 * x) hs]
     linarith only [hle]
   have hbound (k : ℕ) (hk : k ≤ n) : J (n - k) ≤ 2 * E + r ^ k * J n := by
     induction k with
     | zero =>
       simpa only [Nat.sub_zero, pow_zero, one_mul] using
-        le_add_of_nonneg_left (a := J n) (show 0 ≤ 2 * E by positivity)
+        le_add_of_nonneg_left (a := J n) (mul_nonneg zero_le_two hE)
     | succ k
       ih =>
       have hidx : n - (k + 1) + 1 = n - k := by
@@ -1336,10 +1432,10 @@ theorem exists_unit_dyadic_finite_recurrence {η δ ω S : ℝ} (hη : 0 < η) (
   let K₀ := 2 * (Real.pi * (1 + 2 * Real.pi * D 2))
   let D' (j : ℕ) := D j * K₀ * (2 * R)
   have hR : 0 ≤ R := add_nonneg hS (Nat.cast_nonneg N)
-  have hK₀ : 0 ≤ K₀ := by
-    dsimp only [K₀]; have := hD 2; positivity
-  have hD' (j : ℕ) : 0 ≤ D' j := mul_nonneg (mul_nonneg (hD j) hK₀) (by positivity)
-  have hδ' : 0 ≤ δ + ((δ + 1) + 2) + 1 := by positivity
+  have hK₀ : 0 ≤ K₀ := poisson_mass_factor_nonneg (hD 2)
+  have hD' (j : ℕ) : 0 ≤ D' j := mul_nonneg (mul_nonneg (hD j) hK₀) (mul_nonneg zero_le_two hR)
+  have hδ' : 0 ≤ δ + ((δ + 1) + 2) + 1 :=
+    add_nonneg (add_nonneg hδ (add_nonneg (add_nonneg hδ zero_le_one) zero_le_two)) zero_le_one
   obtain ⟨Cm, Cj, hm, hj, hrec⟩ := exists_unit_dyadic_recurrence hη hδ' hR hω D' hD'
   refine ⟨Cm, Cj, hm, hj, ?_⟩
   intro q _ F f hF T M U hT hM hMp C V hW hf hf₀ hs hU hfU hSup hDecay J i hi
@@ -1431,7 +1527,9 @@ theorem poisson_stage_moment_le_terminal {q : ℕ} [NeZero q] (V : Finset ℤ) (
     _ ≤
         (2 * (8 * (2 * C + 2)) ^ 2 * (2 * S + C) * X ^ 5) * (V.card : ℝ) * M ^ 6 *
           (K * X ^ e * (∑ b ∈ V, ∫ x : ℝ, f b x)) ^ 2 :=
-      mul_le_mul_of_nonneg_left hsq (by positivity)
+      mul_le_mul_of_nonneg_left hsq
+        (mul_nonneg (mul_nonneg (affine_support_factor_nonneg hS hC hX.le) (Nat.cast_nonneg _))
+          (pow_nonneg hM.le _))
     _ = _ := by
       have h5 : X ^ (5 : ℝ) = X ^ (5 : ℕ) := by
         simpa only [Nat.cast_ofNat] using Real.rpow_natCast X 5
@@ -1448,8 +1546,7 @@ theorem affine_moment_finite_absorb (J : ℕ → ℝ) {A B Q X ρ p : ℝ} (hA :
   let r := (2 * X ^ ρ)⁻¹
   have hXp := Real.one_le_rpow hX hρ
   have hX₀ := zero_le_one.trans hX
-  have hr : 0 < r := by
-    dsimp only [r]; positivity
+  have hr : 0 < r := inv_pos.mpr (mul_pos zero_lt_two (zero_lt_one.trans_le hXp))
   have hr₂ : r ≤ 1 / 2 := by
     rw [one_div]
     exact inv_anti₀ (by norm_num only : (0 : ℝ) < 2) (by linarith only [hXp])
@@ -1459,7 +1556,8 @@ theorem affine_moment_finite_absorb (J : ℕ → ℝ) {A B Q X ρ p : ℝ} (hA :
   have hterm : r ^ N * J N ≤ Q := by
     calc
       _ ≤ (X ^ (-ρ)) ^ N * (Q * X ^ p) :=
-        mul_le_mul (pow_le_pow_left₀ hr.le hrp N) hEnd (hJ N le_rfl) (by positivity)
+        mul_le_mul (pow_le_pow_left₀ hr.le hrp N) hEnd (hJ N le_rfl)
+          (pow_nonneg (Real.rpow_nonneg hX₀ _) _)
       _ = Q * X ^ (p - ρ * (N : ℝ)) := by
         rw [← Real.rpow_mul_natCast hX₀, sub_eq_add_neg, Real.rpow_add (zero_lt_one.trans_le hX),
           neg_mul]
@@ -1524,10 +1622,12 @@ theorem exists_unit_dyadic_stage_bound {ε δ ω S : ℝ} (hε : 0 < ε) (hδ : 
   let K := 2 * (Real.pi * (1 + 2 * Real.pi * D 2))
   let L := 2 * (8 * (2 * C + 2)) ^ 2 * (2 * R + C) * K ^ 2
   have hR : 0 ≤ R := add_nonneg hS (Nat.cast_nonneg N')
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
-  have hL : 0 ≤ L := by
-    dsimp only [L]; positivity
+  have hC : 0 ≤ C := mul_nonneg zero_le_two (add_nonneg zero_le_one (mul_nonneg zero_le_two hR))
+  have hL : 0 ≤ L :=
+    mul_nonneg
+      (mul_nonneg (mul_nonneg zero_le_two (sq_nonneg _))
+        (add_nonneg (mul_nonneg zero_le_two hR) hC))
+      (sq_nonneg K)
   refine ⟨N', 2 * Cm + L, Cj ^ 2, add_nonneg (mul_nonneg zero_le_two hCm) hL, sq_nonneg _, ?_⟩
   intro q _ F f hF T M U hT hM hMp C' V W hf hf₀ hSupp hU hFU hSup hFourier k hk
   let X := (q : ℝ) * T
@@ -1580,10 +1680,13 @@ theorem exists_unit_dyadic_stage_bound {ε δ ω S : ℝ} (hε : 0 < ε) (hδ : 
     exact Finset.sum_nonneg fun _ _ ↦ MeasureTheory.integral_nonneg fun _ ↦ sq_nonneg _
   let A := Cm * φ * M ^ 6 * X ^ η * m ^ 2
   let B := Cj * φ * M ^ 2 * X ^ η * Real.sqrt s
-  have hA : 0 ≤ A := by
-    dsimp only [A, φ]; positivity
-  have hQ : 0 ≤ L * φ * M ^ 6 * m ^ 2 := by
-    dsimp only [φ]; positivity
+  have hφ : 0 ≤ φ := Nat.cast_nonneg _
+  have hM6 := pow_nonneg hM.le 6
+  have hA : 0 ≤ A :=
+    mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hCm hφ) hM6) (Real.rpow_nonneg hXpos.le _))
+      (sq_nonneg _)
+  have hQ : 0 ≤ L * φ * M ^ 6 * m ^ 2 :=
+    mul_nonneg (mul_nonneg (mul_nonneg hL hφ) hM6) (sq_nonneg _)
   have h :=
     affine_moment_finite_absorb (fun i ↦ J (i + k)) (B := B) hA hQ hX hη.le N hpN
       (fun i hi ↦ by
@@ -1697,8 +1800,9 @@ theorem exists_unit_smoothed_window_bound {ε δ ω S : ℝ} (hε : 0 < ε) (hδ
                                   (∑ j ∈ V, ∫ x : ℝ, f j x ^ 2)) := by
   obtain ⟨N, Cm, Cj, hm, hj, h⟩ := exists_unit_dyadic_stage_bound hε hδ hS hω D hD 1
   let C := 2 * (1 + 2 * (S + N))
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C :=
+    mul_nonneg zero_le_two
+      (add_nonneg zero_le_one (mul_nonneg zero_le_two (add_nonneg hS (Nat.cast_nonneg _))))
   refine ⟨Cm, Cj, hm, hj, ?_⟩
   intro q _ F f hF T M U hT hM hMp V b R hb hbM hR hf hf₀ hSupp hU hFU hSup hDecay
   have hRC : R ≤ C * b :=
@@ -1890,15 +1994,14 @@ theorem exists_unit_poisson_remainder_bound {α : ℝ} (hα : 0 < α) (p : ℝ) 
   obtain ⟨m, hm⟩ := exists_poisson_second_budget hα (p + 2)
   let Q := ((2 * Real.pi) ^ (m + 2))⁻¹ * ∫ y : ℝ, ‖iteratedDeriv (m + 2) poissonUnitCutoff y‖
   let A := ∑' k : ℤ, if k = 0 then 1 else 2 * (|(k : ℝ)| ^ 2)⁻¹
-  have hQ : 0 ≤ Q := by
-    dsimp only [Q]; positivity
-  have hA : 0 ≤ A := tsum_nonneg fun k ↦ by split <;> positivity
-  refine ⟨m, 128 * Q * A, by positivity, ?_⟩
+  have hQ : 0 ≤ Q := poisson_cutoff_norm_nonneg (m + 2) poissonUnitCutoff
+  have hcoeff : 0 ≤ 128 * Q * A :=
+    mul_nonneg (mul_nonneg (by norm_num only) hQ) poisson_lattice_nonneg
+  refine ⟨m, 128 * Q * A, hcoeff, ?_⟩
   intro X b hX hb hbX L R Q' E
   let P := 2 * X ^ α
   have hXp := zero_lt_one.trans_le hX
-  have hP : 0 < P := by
-    dsimp only [P]; positivity
+  have hP : 0 < P := mul_pos zero_lt_two (Real.rpow_pos_of_pos hXp _)
   have hLR : L * R = 2 * P := by
     change (4 * P * X / b) * (b / (2 * X)) = 2 * P
     rw [← mul_div_assoc, div_mul_cancel₀ _ hb.ne']
@@ -1932,7 +2035,7 @@ theorem exists_unit_poisson_remainder_bound {α : ℝ} (hα : 0 < α) (p : ℝ) 
           _ = _ := by rw [← Real.rpow_add hXp, show (2 : ℝ) + (-p - 2) = -p by ring]
   · rw [Finset.not_nonempty_iff_eq_empty.mp hD, Finset.card_empty, Nat.cast_zero,
       zero_pow (by decide : (2 : ℕ) ≠ 0), zero_mul]
-    positivity
+    exact mul_nonneg hcoeff (Real.rpow_nonneg hXp.le _)
 
 /-- With a power-sized cutoff enlargement, the retained energy has a
 uniform remainder of any prescribed polynomial decay order. -/
@@ -2021,9 +2124,8 @@ theorem exists_unit_poisson_energy_decay {α ε δ ω S : ℝ} (hα : 0 < α) (p
   have hbX : b ≤ X :=
     hbM.le.trans
       (hMp.trans ((Real.rpow_le_rpow_of_exponent_le hX hω.le).trans_eq (Real.rpow_one X)))
-  have hL : 0 < L := by
-    dsimp only [L, P]
-    positivity
+  have hPpos : 0 < P := mul_pos zero_lt_two (Real.rpow_pos_of_pos hXp _)
+  have hL : 0 < L := div_pos (mul_pos (mul_pos zero_lt_four hPpos) hXp) hb
   have hR : b * (2 * T)⁻¹ / (q : ℝ) = b / (2 * X) := by
     have hq : (0 : ℝ) < q := zero_lt_one.trans_le hq₁
     dsimp only [X]
@@ -2222,23 +2324,20 @@ theorem exists_unit_first_error_bound {α e : ℝ} (hα : 0 < α) :
   let Q := ((2 * Real.pi) ^ (m + 2))⁻¹ * ∫ x : ℝ, ‖iteratedDeriv (m + 2) poissonUnitCutoff x‖
   let A := ∑' k : ℤ, if k = 0 then 1 else 2 * (|(k : ℝ)| ^ 2)⁻¹
   have hQA : 0 ≤ Q * A :=
-    mul_nonneg
-      (by
-        dsimp only [Q]; positivity)
-      (tsum_nonneg fun k ↦ by split <;> positivity)
-  refine ⟨m, 1152 * (Q * A) ^ 2, by positivity, ?_⟩
+    mul_nonneg (poisson_cutoff_norm_nonneg (m + 2) poissonUnitCutoff) poisson_lattice_nonneg
+  refine ⟨m, 1152 * (Q * A) ^ 2, mul_nonneg (by norm_num only) (sq_nonneg _), ?_⟩
   intro q _ X a b w U₀ K hX hqX ha hb haX hbw hwX hU₀ hK V F f hVX hF hf hAmp hMass D U P hw ψ R Q'
     E
   let mass := ∑ j ∈ V, ∫ x : ℝ, f j x
   let W := ∑ j ∈ U, ∑ d ∈ D, |((j : ℝ) / (d : ℝ))|⁻¹
   let N := (U.card : ℝ) * ((V ×ˢ D).card : ℝ)
   have hq : 0 < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
-  have hP : 0 < P := by
-    dsimp only [P]; positivity
-  have hW : 0 ≤ W := Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ by positivity
+  have hXp := zero_lt_one.trans_le hX
+  have hP : 0 < P := mul_pos zero_lt_two (Real.rpow_pos_of_pos hXp _)
+  have hW : 0 ≤ W :=
+    Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ inv_nonneg.mpr (abs_nonneg _)
   have hM : 0 ≤ mass := Finset.sum_nonneg fun j _ ↦ MeasureTheory.integral_nonneg (hf j)
-  have hN : 0 ≤ N := by
-    dsimp only [N]; positivity
+  have hN : 0 ≤ N := mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
   have hNX : N ≤ 8 * X ^ 3 := by
     have hu := (signedSlopeWindow_card_le ha).trans (mul_le_mul_of_nonneg_left haX zero_le_four)
     have hd :=
@@ -2284,12 +2383,20 @@ theorem exists_unit_first_error_bound {α e : ℝ} (hα : 0 < α) :
     refine
       (mul_le_mul_of_nonneg_right
             (first_poisson_dyadic_remainder_le poissonUnitCutoff m hq hw hP (Nat.cast_nonneg _))
-            (tsum_nonneg fun k ↦ by split <;> positivity)).trans_eq
+            poisson_lattice_nonneg).trans_eq
         ?_
     rw [← first_poisson_dyadic_prefactor hq hw hP]
     ring
   have hE₀ : 0 ≤ E := by
-    dsimp only [E, Q', poissonFirstRadiusFactor]; positivity
+    have hR : 0 ≤ R := div_nonneg (mul_nonneg hP.le hq.le) hw.le
+    have hQ' : 0 ≤ Q' := poisson_cutoff_norm_nonneg (m + 2) ψ
+    have hscale := inv_nonneg.mpr (pow_nonneg (inv_nonneg.mpr hq.le) (m + 2))
+    have hfactor : 0 ≤ poissonFirstRadiusFactor R := zero_le_two.trans (le_max_left _ _)
+    exact
+      mul_nonneg
+        (mul_nonneg (mul_nonneg hfactor (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) hQ') hscale))
+          (inv_nonneg.mpr (pow_nonneg hR m)))
+        poisson_lattice_nonneg
   have hτX : (q.divisors.card : ℝ) ≤ X :=
     ((Nat.cast_le (α := ℝ)).mpr (Nat.card_divisors_le_self q)).trans hqX
   rw [hsum]
@@ -2305,7 +2412,7 @@ theorem exists_unit_first_error_bound {α e : ℝ} (hα : 0 < α) :
       ?_
   exact
     first_window_mass_le hα hX hwX hq.le hqX (Nat.cast_nonneg _) hτX hN hNX hW hWX hQA
-      (by positivity) hK le_rfl hM hc rfl rfl
+      (mul_nonneg hK (Real.rpow_nonneg hXp.le _)) hK le_rfl hM hc rfl rfl
 
 /-- Compare the Poisson window coefficients before substituting the
 integral, norm, and divisor expressions. -/
@@ -2464,13 +2571,13 @@ theorem exists_unit_dyadic_affine_energy {α ε δ ω S : ℝ} (hα : 0 < α) (p
   let Ctail := 4608 * Real.pi * Ktail ^ 2
   have hKt : 0 ≤ Ktail := mul_nonneg (add_nonneg (hD₀ _) (hD₀ _)) hK₀
   refine
-    ⟨Cm, Cj, Ce, Cfirst * K₀, Ctail, hm, hj, he, mul_nonneg hfirst hK₀, by
-      dsimp only [Ctail]; positivity, ?_⟩
+    ⟨Cm, Cj, Ce, Cfirst * K₀, Ctail, hm, hj, he, mul_nonneg hfirst hK₀,
+      mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le) (sq_nonneg Ktail), ?_⟩
   intro q _ F f hF T M B a b w hT hM hMp ha haM hb hbM hbw hwM V D hf hf₀ hf₂ hSupp hB hAmp hSup
     hDecay X P R₀ Y U ψ₁ W N G N₀ mass B₀ sq J E₂
   have hq : (0 : ℝ) < q := Nat.cast_pos.mpr (NeZero.pos q)
-  have hP : 0 < P := by
-    dsimp only [P, X]; positivity
+  have hP : 0 < P :=
+    mul_pos zero_lt_two (Real.rpow_pos_of_pos (mul_pos hq (zero_lt_one.trans_le hT)) _)
   have hw := hb.trans_le hbw
   have hR₀ : 0 < R₀ := div_pos (mul_pos hP hq) hw
   have hY : 0 < Y := div_pos (mul_pos (mul_pos hP (zero_lt_one.trans_le hT)) ha) hb
@@ -2590,8 +2697,10 @@ private theorem unit_retained_power_le {X τ N w q b K α d ℓ A B : ℝ} (hX :
     _ = q * (N * w) * τ ^ 2 * W := by
       dsimp only [W]; ring
     _ ≤ q * (20 * K * X ^ ℓ) * (K * X ^ d) ^ 2 * W := by
-      have hW : 0 ≤ W := by
-        dsimp only [W, P]; positivity
+      have hP : 0 ≤ P := mul_nonneg zero_le_two (Real.rpow_nonneg hXpos.le _)
+      have hW : 0 ≤ W :=
+        add_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg P)) hb) hA)
+          (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) hP) (sq_nonneg b)) hB)
       have hNw := mul_nonneg hN hw
       gcongr
     _ = _ := by
@@ -2673,13 +2782,18 @@ theorem exists_unit_affine_power_bound {α ε δ ω S : ℝ} (hα : 0 < α) (hε
   let ℓ := 1 + α + (2 + α) / (k : ℝ)
   let p := ℓ + 2 * d + α + 3
   let K := (14 * (NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ)) ^ d
-  have hK : 0 ≤ K := by
-    dsimp only [K]; positivity
+  have hK : 0 ≤ K := Real.rpow_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) _
+  have hK3 := pow_nonneg hK 3
   obtain ⟨Cm, Cj, Ce, Cf, Ct, hm, hj, he, hf, ht, h⟩ :=
     exists_unit_dyadic_affine_energy hα p hε hδ hS hω hk D₀ hD₀
+  have hfirst : 0 ≤ 221184 * K ^ 2 := mul_nonneg (by norm_num only) (sq_nonneg _)
+  have hmain : 0 ≤ 2949120 * K ^ 3 := mul_nonneg (by norm_num only) hK3
+  have herror : 0 ≤ 3 * Cf + Ct + 92160 * K ^ 3 * Ce :=
+    add_nonneg (add_nonneg (mul_nonneg (by norm_num only) hf) ht)
+      (mul_nonneg (mul_nonneg (by norm_num only) hK3) he)
   refine
-    ⟨Cm, Cj, 221184 * K ^ 2, 2949120 * K ^ 3, 3 * Cf + Ct + 92160 * K ^ 3 * Ce, hm, hj, by
-      positivity, by positivity, by positivity, ?_⟩
+    ⟨Cm, Cj, 221184 * K ^ 2, 2949120 * K ^ 3, 3 * Cf + Ct + 92160 * K ^ 3 * Ce, hm, hj, hfirst,
+      hmain, herror, ?_⟩
   intro q _ F f hF T M B a b w hT hM hMp ha haM hb hbM hbw hwM V D hfi hf₀ hf₂ hSupp hB hAmp hSup
     hDecay X U ψ₁ W G mass sq J
   let P := 2 * X ^ α
@@ -2691,15 +2805,24 @@ theorem exists_unit_affine_power_bound {α ε δ ω S : ℝ} (hα : 0 < α) (hε
   have hXp := zero_lt_one.trans_le hX
   have hMX := hMp.trans ((Real.rpow_le_rpow_of_exponent_le hX hω.le).trans_eq (Real.rpow_one X))
   have hw := hb.trans_le hbw
-  have hP : 0 < P := by
-    dsimp only [P]; positivity
+  have hP : 0 < P := mul_pos zero_lt_two (Real.rpow_pos_of_pos hXp _)
   have hφ : (1 : ℝ) ≤ q.totient := by exact_mod_cast Nat.totient_pos.mpr (NeZero.pos q)
   by_cases hD : D.Nonempty
   swap
   · have heD := Finset.not_nonempty_iff_eq_empty.mp hD
     simp only [G, unitAffineSum, heD, Finset.sum_empty, Finset.sum_const_zero, norm_zero,
       zero_pow (by decide : (2 : ℕ) ≠ 0), MeasureTheory.integral_zero]
-    positivity
+    have hscale := mul_nonneg (mul_nonneg ha.le (pow_nonneg hb.le 4)) hw.le
+    have hφ₀ := zero_le_one.trans hφ
+    refine add_nonneg (add_nonneg ?_ ?_) (mul_nonneg (mul_nonneg herror hφ₀) (sq_nonneg _))
+    · exact
+        mul_nonneg
+          (mul_nonneg (mul_nonneg (mul_nonneg hfirst (Real.rpow_nonneg hXp.le _)) hφ₀) hscale)
+          (sq_nonneg _)
+    · exact
+        mul_nonneg
+          (mul_nonneg (mul_nonneg (mul_nonneg hmain (Real.rpow_nonneg hXp.le _)) hq.le) hb.le)
+          (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
   obtain ⟨j, hjD⟩ := hD
   have hb₁ := positive_window_one_le hb hjD
   have hraw := h F f hF hT hM hMp ha haM hb hbM hbw hwM hfi hf₀ hf₂ hSupp hB hAmp hSup hDecay
@@ -2717,7 +2840,7 @@ theorem exists_unit_affine_power_bound {α ε δ ω S : ℝ} (hα : 0 < α) (hε
   have hRet :=
     unit_retained_power_le (α := α) hX (Nat.cast_nonneg _) (Nat.cast_nonneg N₀) hw.le hq.le hb.le hK
       (mul_nonneg (Real.sqrt_nonneg sq) (Real.sqrt_nonneg J))
-      (show 0 ≤ Ce * X ^ (-p) * mass ^ 2 by positivity) hτ hN
+      (mul_nonneg (mul_nonneg he (Real.rpow_nonneg hXp.le (-p))) (sq_nonneg mass)) hτ hN
   dsimp only at hRet
   have hExp₁ : ℓ + 2 * d + 2 * α = 1 + 3 * α + (4 + α) / (k : ℝ) := by
     dsimp only [ℓ, d]
@@ -2760,7 +2883,9 @@ theorem exists_unit_affine_power_bound {α ε δ ω S : ℝ} (hα : 0 < α) (hε
         by ring
       _ ≤ (30720 * K ^ 3 * Ce * mass ^ 2) * (q.totient : ℝ) := by
         rw [hDecay']
-        exact mul_le_mul_of_nonneg_left (hratio.trans hφ) (by positivity)
+        exact
+          mul_le_mul_of_nonneg_left (hratio.trans hφ)
+            (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) hK3) he) (sq_nonneg mass))
       _ = _ := by ring
   refine hraw.trans ?_
   rw [mul_add (K ^ 3 * (q : ℝ))] at hRet
@@ -3185,8 +3310,7 @@ theorem heightBump_family_decay {T Φ B : ℝ} (hT : 0 < T) (hΦ : 0 ≤ Φ) (hB
           (((2 * Real.pi) ^ j)⁻¹ * ∫ x : ℝ, ‖iteratedDeriv j poissonUnitCutoff x‖) * Φ * B := by
   intro j ξ
   let C := ((2 * Real.pi) ^ j)⁻¹ * ∫ x : ℝ, ‖iteratedDeriv j poissonUnitCutoff x‖
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C := poisson_cutoff_norm_nonneg j poissonUnitCutoff
   refine (heightBump_family_fourier_le hT V H j ξ).trans ?_
   by_cases hex : ∃ b ∈ V, (H b).Nonempty
   · obtain ⟨b, hb, t, ht⟩ := hex
@@ -3238,8 +3362,7 @@ theorem exists_unit_height_moment_bound {η ω S A : ℝ} (hη : 0 < η) (hS : 0
                                     Cmain * X * (q : ℝ) * M * (Real.sqrt sq * Real.sqrt J) +
                                     Cerr * (q.totient : ℝ) * mass ^ 2) := by
   let D (j : ℕ) := A * (((2 * Real.pi) ^ j)⁻¹ * ∫ x : ℝ, ‖iteratedDeriv j poissonUnitCutoff x‖)
-  have hD (j : ℕ) : 0 ≤ D j := by
-    dsimp only [D]; positivity
+  have hD (j : ℕ) : 0 ≤ D j := mul_nonneg hA (poisson_cutoff_norm_nonneg j poissonUnitCutoff)
   obtain ⟨Cm, Cj, Cz, Cmain, Cerr, hm, hj, hz, hc, he, h⟩ :=
     exists_unit_slope_moment_bound hη (δ := 0) le_rfl (add_nonneg hS zero_le_one) hω D hD
   refine ⟨Cm, Cj, Cz, Cmain, Cerr, hm, hj, hz, hc, he, ?_⟩
@@ -3481,8 +3604,9 @@ theorem heightCorrelation_near_one_le {ι : Type*} {q : ℕ} (W : Finset ι)
             ((abs_log_le_two_sub_one hu').trans (mul_le_mul_of_nonneg_left hu zero_le_two))
             (abs_nonneg _) hTp.le).trans_eq
         ?_
-    field_simp [hTp.ne']
-    ring
+    rw [mul_left_comm, mul_inv, ← mul_assoc T, mul_comm T (4 : ℝ)⁻¹, mul_assoc,
+      mul_inv_cancel₀ hTp.ne']
+    norm_num only
   have hsum : ‖heightCorrelation W χ t u 1 - (W.card : ℂ)‖ ≤ (W.card : ℝ) / 2 := by
     unfold heightCorrelation
     simp only [map_one, one_mul]
@@ -3592,7 +3716,8 @@ theorem heightCorrelation_peak_of_scale_le {ι : Type*} {q : ℕ} (W : Finset ι
     inv_anti₀ (mul_pos zero_lt_two hL) (by linarith only [hLT, hTp])
   refine
     le_trans ?_
-      (heightCorrelation_smooth_peak W χ t hT hL (inv_nonneg.mpr (by positivity)) le_rfl hrad ht)
+      (heightCorrelation_smooth_peak W χ t hT hL (inv_nonneg.mpr (mul_nonneg zero_le_four hTp.le))
+        le_rfl hrad ht)
   calc
     _ = (L / 2) * (2 * (4 * T)⁻¹) * ((W.card : ℝ) / 2) ^ 2 := by ring
     _ ≤ _ := by
@@ -3616,7 +3741,7 @@ theorem poisson_kernel_fourier_power {L : ℝ} (hL : 0 < L) (j : ℕ) (ξ : ℝ)
     SchwartzMap.fourier_coe]
   refine (mul_le_mul_of_nonneg_left (heightBump_fourier_le hL 0 ξ j) hH.le).trans ?_
   rw [← mul_assoc]
-  apply mul_le_of_le_one_left (by positivity)
+  apply mul_le_of_le_one_left (poisson_cutoff_norm_nonneg j poissonUnitCutoff)
   rw [← div_eq_mul_inv]
   exact
     (div_le_iff₀ hL).mpr
@@ -3658,8 +3783,7 @@ theorem heightCorrelation_smooth_fourier_le {ι : Type*} {q : ℕ} (W : Finset �
       24 * (((2 * Real.pi) ^ (n + 1))⁻¹ * ∫ x : ℝ, ‖iteratedDeriv (n + 1) poissonUnitCutoff x‖) *
         B := by
   let C := ((2 * Real.pi) ^ (n + 1))⁻¹ * ∫ x : ℝ, ‖iteratedDeriv (n + 1) poissonUnitCutoff x‖
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C := poisson_cutoff_norm_nonneg (n + 1) poissonUnitCutoff
   have hTpos := zero_lt_one.trans_le hT
   have hLr : 0 ≤ L / T := div_nonneg hL.le hTpos.le
   have hLr₁ : L / T ≤ 1 := (div_le_iff₀ hTpos).mpr (by rwa [one_mul])
@@ -3672,7 +3796,7 @@ theorem heightCorrelation_smooth_fourier_le {ι : Type*} {q : ℕ} (W : Finset �
       (poissonSmoothingKernel_spec hL).2.1 (heightCorrelationEnergy_bounds W χ t a).1
       (pow_nonneg (div_nonneg (abs_nonneg ξ) hL.le) _) hK
   have hPeak := (heightCorrelation_peak_of_scale_le W χ t hT hL hLT ht).trans hB
-  have hEq : |ξ| / T = (L / T) * (|ξ| / L) := by field_simp [hL.ne', hTpos.ne']
+  have hEq : |ξ| / T = (L / T) * (|ξ| / L) := by rw [mul_comm (L / T), div_mul_div_cancel₀ hL.ne']
   rw [hEq, mul_pow, mul_assoc]
   refine (mul_le_mul_of_nonneg_left hg (pow_nonneg hLr _)).trans ?_
   calc
@@ -3682,6 +3806,14 @@ theorem heightCorrelation_smooth_fourier_le {ι : Type*} {q : ℕ} (W : Finset �
           (mul_nonneg hC (MeasureTheory.integral_nonneg fun u ↦ abs_nonneg _)) hLr
     _ = (24 * C) * (L / (16 * T) * (W.card : ℝ) ^ 2) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hPeak (mul_nonneg (by norm_num only) hC)
+
+/-- A positive height and smoothing scale give a nonnegative peak lower bound.
+Its squared cardinality factor also covers the empty family. -/
+private theorem correlation_peak_nonneg {T L : ℝ} (hT : 1 ≤ T) (hL : 0 < L) (n : ℕ) :
+    0 ≤ L / (16 * T) * (n : ℝ) ^ 2 := by
+  exact
+    mul_nonneg (div_nonneg hL.le (mul_nonneg (by norm_num only) (zero_le_one.trans hT)))
+      (sq_nonneg _)
 
 /-- Summing the uniform positive-order bound over the unit residues incurs
 exactly the totient factor in the affine input condition. -/
@@ -3699,10 +3831,10 @@ theorem heightCorrelation_smooth_family_le {ι : Type*} {q : ℕ} [NeZero q] (W 
         B := by
   intro V f
   let C := 24 * (((2 * Real.pi) ^ (n + 1))⁻¹ * ∫ x : ℝ, ‖iteratedDeriv (n + 1) poissonUnitCutoff x‖)
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C :=
+    mul_nonneg (by norm_num only) (poisson_cutoff_norm_nonneg (n + 1) poissonUnitCutoff)
   have hB₀ : 0 ≤ B :=
-    (by positivity : 0 ≤ L / (16 * T) * (W.card : ℝ) ^ 2).trans
+    (correlation_peak_nonneg hT hL W.card).trans
       ((heightCorrelation_peak_of_scale_le W χ t hT hL hLT ht).trans hB)
   rw [Finset.mul_sum]
   calc
@@ -3788,7 +3920,7 @@ theorem cutoffCorrelation_fourier_zero_le {ι : Type*} {q : ℕ} [NeZero q] (W :
   refine (affine_fourier_zero_order_le V f (by norm_num only) hn hAmp hc ξ).trans ?_
   have hV : (V.card : ℝ) ≤ q.totient :=
     Nat.cast_le.mpr (Finset.card_image_le.trans (dyadicUnitResidues_card q).le)
-  exact (mul_le_mul_of_nonneg_right hV (by positivity)).trans_eq (by ring)
+  exact (mul_le_mul_of_nonneg_right hV (mul_nonneg hB (by norm_num only))).trans_eq (by ring)
 
 /-- The total Fourier norm of the uncut smoothed correlation is bounded
 by its reference amplitude times the height. This controls the part of
@@ -3809,14 +3941,13 @@ theorem heightCorrelation_smooth_fourier_mass_le {ι : Type*} {q : ℕ} (W : Fin
   let E (ξ : ℝ) := ‖FourierTransform.fourier (fun x ↦ (g x : ℂ)) ξ‖
   have hI := (heightCorrelationEnergy_bounds W χ t a).1
   have hk := poissonSmoothingKernel_spec hL
-  have hC (j : ℕ) : 0 ≤ C j := by
-    dsimp only [C]; positivity
+  have hC (j : ℕ) : 0 ≤ C j := poisson_cutoff_norm_nonneg j poissonUnitCutoff
   have hb (j : ℕ) (ξ : ℝ) : (|ξ| / L) ^ j * E ξ ≤ C j * mass :=
     affineSmooth_fourier_weight_le (poissonSmoothingKernel L) f hk.2.1 hI
       (pow_nonneg (div_nonneg (abs_nonneg ξ) hL.le) _) (poisson_kernel_fourier_power hL j ξ)
   have hmajor (ξ : ℝ) : E ξ ≤ K * (1 + (L⁻¹ * ξ) ^ 2)⁻¹ := by
     rw [← div_eq_mul_inv]
-    apply (le_div_iff₀ (by positivity : 0 < 1 + (L⁻¹ * ξ) ^ 2)).mpr
+    apply (le_div_iff₀ (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _))).mpr
     have h₀ := hb 0 ξ
     rw [pow_zero, one_mul] at h₀
     have h₂ := hb 2 ξ
@@ -3843,9 +3974,11 @@ theorem heightCorrelation_smooth_fourier_mass_le {ι : Type*} {q : ℕ} (W : Fin
       _ ≤ L * ((3 / 2) * (W.card : ℝ) ^ 2) :=
         mul_le_mul_of_nonneg_left (heightCorrelationEnergy_mass_le W χ t a) hL.le
       _ = (24 * T) * (L / (16 * T) * (W.card : ℝ) ^ 2) := by
-        field_simp [(zero_lt_one.trans_le hT).ne']
+        rw [← div_div, mul_assoc (24 : ℝ), ← mul_assoc T,
+          mul_div_cancel₀ _ (zero_lt_one.trans_le hT).ne']
         ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left hPeak (by positivity)
+      _ ≤ _ :=
+        mul_le_mul_of_nonneg_left hPeak (mul_nonneg (by norm_num only) (zero_le_one.trans hT))
   change (∫ ξ : ℝ, E ξ) ≤ _
   calc
     _ ≤ ∫ ξ : ℝ, K * (1 + (L⁻¹ * ξ) ^ 2)⁻¹ :=
@@ -3902,27 +4035,29 @@ private theorem weighted_convolution_split {T r y z f g C D : ℝ} (j : ℕ) (hT
     have hb : (r / T) ^ j * g ≤ 2 ^ j * C := by
       refine (mul_le_mul_of_nonneg_right hp hg).trans ?_
       rw [mul_div_assoc, mul_pow, mul_assoc]
-      exact mul_le_mul_of_nonneg_left hG (by positivity)
+      exact mul_le_mul_of_nonneg_left hG (pow_nonneg zero_le_two j)
     calc
       _ = ((r / T) ^ j * g) * f := by ring
       _ ≤ 2 ^ j * C * f := mul_le_mul_of_nonneg_right hb hf
-      _ ≤ _ := le_add_of_nonneg_right (by positivity)
+      _ ≤ _ :=
+        le_add_of_nonneg_right
+          (mul_nonneg (div_nonneg (mul_nonneg (pow_nonneg zero_le_two _) hD) hTp.le) hg)
   · have hry : r ≤ 2 * y := by linarith only [hs, lt_of_not_ge h]
     have hpy : (r / T) ^ j ≤ (2 * y) ^ j :=
       pow_le_pow_left₀ (div_nonneg hrp hTp.le) ((div_le_self hrp hT).trans hry) j
     have hscale : (r / T) ^ j * T ≤ (2 * y) ^ (j + 1) := by
       rw [pow_succ]
-      exact mul_le_mul hpy (hr.trans hry) hTp.le (by positivity)
+      exact mul_le_mul hpy (hr.trans hry) hTp.le (pow_nonneg (mul_nonneg zero_le_two hy) _)
     have hb : (r / T) ^ j * f ≤ 2 ^ (j + 1) * D / T := by
       apply (le_div_iff₀ hTp).mpr
       rw [mul_right_comm]
       refine (mul_le_mul_of_nonneg_right hscale hf).trans ?_
       rw [mul_pow, mul_assoc]
-      exact mul_le_mul_of_nonneg_left hF (by positivity)
+      exact mul_le_mul_of_nonneg_left hF (pow_nonneg zero_le_two _)
     calc
       _ = ((r / T) ^ j * f) * g := by ring
       _ ≤ (2 ^ (j + 1) * D / T) * g := mul_le_mul_of_nonneg_right hb hg
-      _ ≤ _ := le_add_of_nonneg_left (by positivity)
+      _ ≤ _ := le_add_of_nonneg_left (mul_nonneg (mul_nonneg (pow_nonneg zero_le_two _) hC) hf)
 
 /-- A high-frequency bound for multiplication by a fixed Schwartz cutoff.
 Its two terms use the Fourier masses of the cutoff and of the input. -/
@@ -4032,24 +4167,26 @@ theorem exists_cutoffCorrelation_high_bound :
   let D (n : ℕ) :=
     2 ^ (n + 1) * (24 * C (n + 1)) * A +
       2 ^ (n + 1 + 1) * K (n + 1 + 1) * (24 * Real.pi * (C 0 + C 2))
-  have hC (j : ℕ) : 0 ≤ C j := by
-    dsimp only [C]; positivity
-  have hK (j : ℕ) : 0 ≤ K j := by
-    dsimp only [K]; positivity
+  have hC (j : ℕ) : 0 ≤ C j := poisson_cutoff_norm_nonneg j poissonUnitCutoff
+  have hK (j : ℕ) : 0 ≤ K j := poisson_cutoff_norm_nonneg j F
   have hA : 0 ≤ A := MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _
-  refine
-    ⟨D, fun n ↦ by
-      dsimp only [D]; positivity, ?_⟩
+  have h24 : (0 : ℝ) ≤ 24 := by norm_num only
+  have hD (n : ℕ) : 0 ≤ D n := by
+    have hmass := mul_nonneg (mul_nonneg h24 Real.pi_pos.le) (add_nonneg (hC 0) (hC 2))
+    exact
+      add_nonneg (mul_nonneg (mul_nonneg (pow_nonneg zero_le_two _) (mul_nonneg h24 (hC _))) hA)
+        (mul_nonneg (mul_nonneg (pow_nonneg zero_le_two _) (hK _)) hmass)
+  refine ⟨D, hD, ?_⟩
   intro ι q W χ t T L B hT hL hLT ht hB a n ξ hξ
   obtain ⟨G, hG⟩ := exists_smoothedCorrelation_schwartz W χ t hL a
   have hB₀ : 0 ≤ B :=
-    (by positivity : 0 ≤ L / (16 * T) * (W.card : ℝ) ^ 2).trans
+    (correlation_peak_nonneg hT hL W.card).trans
       ((heightCorrelation_peak_of_scale_le W χ t hT hL hLT ht).trans hB)
   have hF (y : ℝ) :
     |y| ^ (n + 1 + 1) * ‖FourierTransform.fourier (F : ℝ → ℂ) y‖ ≤ K (n + 1 + 1) := by
     dsimp only [K]
     rw [← div_eq_inv_mul]
-    apply (le_div_iff₀ (by positivity)).mpr
+    apply (le_div_iff₀ (pow_pos (mul_pos zero_lt_two Real.pi_pos) _)).mpr
     have hl := schwartz_fourier_deriv_le F (n + 1 + 1) y
     rw [SchwartzMap.fourier_coe, mul_pow, mul_assoc] at hl
     rwa [mul_comm]
@@ -4070,13 +4207,18 @@ theorem exists_cutoffCorrelation_high_bound :
   have hMass := heightCorrelation_smooth_fourier_mass_le W χ t hT hL hLT ht hB a
   dsimp only at hMass
   rw [← hG] at hMass
-  refine (add_le_add_right (mul_le_mul_of_nonneg_left hMass (by positivity)) _).trans_eq ?_
+  have hfactor :=
+    div_nonneg (mul_nonneg (pow_nonneg zero_le_two (n + 1 + 1)) (hK (n + 1 + 1)))
+      (zero_le_one.trans hT)
+  refine (add_le_add_right (mul_le_mul_of_nonneg_left hMass hfactor) _).trans_eq ?_
   change
     2 ^ (n + 1) * (24 * C (n + 1) * B) * A +
         (2 ^ (n + 1 + 1) * K (n + 1 + 1) / T) * (24 * Real.pi * (C 0 + C 2) * T * B) =
       D n * B
   dsimp only [D]
-  field_simp [(zero_lt_one.trans_le hT).ne']
+  rw [mul_comm (24 * Real.pi * (C 0 + C 2)) T, mul_assoc T, ← mul_assoc (_ / T) T,
+    div_mul_cancel₀ _ (zero_lt_one.trans_le hT).ne']
+  ring
 
 /-- The cutoff correlation family satisfies all orders of the Fourier
 decay condition, with constants independent of the sample, modulus and height. -/
@@ -4531,7 +4673,7 @@ theorem correlationLogWindow_phase_le (d : ℝ) :
     filter_upwards [] with v
     have he : -2 * Real.pi * v * ξ = d * v := by
       dsimp only [ξ]
-      field_simp [Real.pi_pos.ne']
+      rw [neg_mul, neg_mul, neg_div, neg_mul_neg, mul_right_comm, mul_div_cancel₀ _ hp.ne']
     have hc := congrArg Complex.ofReal he
     rw [smul_eq_mul, hc, mul_comm Complex.I, mul_comm (correlationLogWindow v)]
   have h₀ := Real.norm_fourier_le_integral_norm (correlationLogWindow : ℝ → ℂ) ξ
@@ -4542,7 +4684,7 @@ theorem correlationLogWindow_phase_le (d : ℝ) :
     rw [abs_div, abs_neg, abs_of_pos hp, mul_div_cancel₀ _ hp.ne']
   rw [hs] at h₂
   rw [← hEq, ← div_eq_mul_inv]
-  apply (le_div_iff₀ (by positivity)).mpr
+  apply (le_div_iff₀ (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _))).mpr
   linarith only [h₀, h₂]
 
 /-- Integrate a finite orthogonality expansion against the log cutoff.
@@ -4712,6 +4854,14 @@ private theorem heightCorrelation_wide_log_le {ι : Type*} {q : ℕ} (W : Finset
   apply MeasureTheory.integral_congr_ae
   exact Filter.Eventually.of_forall fun v ↦ (Finset.mul_sum _ _ _).symm
 
+/-- The sum of the two norm integrals is nonnegative for every log window.
+Integrating the pointwise bounds gives the common mass and fourth moment factor. -/
+private theorem correlation_log_factor_nonneg (F : ℝ → ℂ) :
+    0 ≤ (∫ v : ℝ, ‖F v‖) + ∫ v : ℝ, ‖iteratedDeriv 2 F v‖ := by
+  exact
+    add_nonneg (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
+      (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
+
 /-- Unit separation within each character bounds the quadratic
 correlation integral by the totient times the number of samples. -/
 private theorem exists_heightCorrelation_log_mass :
@@ -4726,10 +4876,9 @@ private theorem exists_heightCorrelation_log_mass :
               C * (q.totient : ℝ) * (W.card : ℝ) := by
   let K := (∫ v : ℝ, ‖correlationLogWindow v‖) + (∫ v : ℝ, ‖iteratedDeriv 2 correlationLogWindow v‖)
   let H := ∑' z : ℤ, if z = 0 then 1 else 2 * (|(z : ℝ)| ^ 2)⁻¹
-  have hK : 0 ≤ K := by
-    dsimp only [K]; positivity
-  have hH : 0 ≤ H := tsum_nonneg fun _ ↦ by split <;> positivity
-  refine ⟨K * H, by positivity, ?_⟩
+  have hK : 0 ≤ K := correlation_log_factor_nonneg correlationLogWindow
+  have hH : 0 ≤ H := poisson_lattice_nonneg
+  refine ⟨K * H, mul_nonneg hK hH, ?_⟩
   intro ι q _ W χ t hsep
   classical
   let A := dyadicUnitResidues q
@@ -4791,9 +4940,8 @@ private theorem exists_heightCorrelation_log_fourth :
                 ∑ a ∈ dyadicUnitResidues q, ‖heightCorrelation W χ t (Real.exp v) a‖ ^ 4) ≤
             C * (q.totient : ℝ) * E := by
   let K := (∫ v : ℝ, ‖correlationLogWindow v‖) + (∫ v : ℝ, ‖iteratedDeriv 2 correlationLogWindow v‖)
-  have hK : 0 ≤ K := by
-    dsimp only [K]; positivity
-  refine ⟨K, by positivity, ?_⟩
+  have hK : 0 ≤ K := correlation_log_factor_nonneg correlationLogWindow
+  refine ⟨K, hK, ?_⟩
   intro ι q _ W χ t P ψ s E
   classical
   let A := dyadicUnitResidues q
@@ -4846,7 +4994,8 @@ private theorem inverse_quadratic_floor_le (x y : ℝ) :
   have hD : 1 + |(⌊x⌋ : ℝ) - (⌊y⌋ : ℝ)| ^ 2 ≤ 3 * (1 + |x - y| ^ 2) := by
     nlinarith only [hs, sq_nonneg (|x - y| - 1)]
   rw [← one_div, ← div_eq_mul_inv]
-  exact (div_le_div_iff₀ (by positivity) (by positivity)).mpr (by simpa only [one_mul] using hD)
+  have hpos (t : ℝ) : 0 < 1 + |t| ^ 2 := add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _)
+  exact (div_le_div_iff₀ (hpos _) (hpos _)).mpr (by simpa only [one_mul] using hD)
 
 /-- A symmetric nonnegative kernel with row sums at most `C` bounds
 the weighted pair sum by `C` times the sum of squared bin counts. -/
@@ -4884,9 +5033,12 @@ theorem weighted_height_pairs_le_close {ι G : Type*} [DecidableEq G] (P : Finse
   let m (a : G × ℤ) := ((P.filter (fun j ↦ label j = a)).card : ℝ)
   let K (a b : G × ℤ) := if a.1 = b.1 then (1 + |(a.2 : ℝ) - (b.2 : ℝ)| ^ 2)⁻¹ else 0
   let H := ∑' z : ℤ, if z = 0 then 1 else 2 * (|(z : ℝ)| ^ 2)⁻¹
-  have hH : 0 ≤ H := tsum_nonneg fun _ ↦ by split <;> positivity
+  have hH : 0 ≤ H := poisson_lattice_nonneg
   have hK (a b : G × ℤ) : 0 ≤ K a b := by
-    dsimp only [K]; split <;> positivity
+    dsimp only [K]
+    split
+    · exact inv_nonneg.mpr (add_nonneg zero_le_one (sq_nonneg _))
+    · exact le_rfl
   have hsym (a b : G × ℤ) : K a b = K b a := by
     dsimp only [K]
     by_cases h : a.1 = b.1
@@ -5034,7 +5186,7 @@ theorem exists_heightCorrelation_energy_bound :
             C * (q.totient : ℝ) * (heightAdditiveEnergy W χ t : ℝ) := by
   obtain ⟨C, hC, h⟩ := exists_heightCorrelation_fourth_bound
   let H := ∑' z : ℤ, if z = 0 then 1 else 2 * (|(z : ℝ)| ^ 2)⁻¹
-  have hH : 0 ≤ H := tsum_nonneg fun _ ↦ by split <;> positivity
+  have hH : 0 ≤ H := poisson_lattice_nonneg
   refine ⟨C * (3 * H), mul_nonneg hC (mul_nonneg (by norm_num only) hH), ?_⟩
   intro ι q _ W χ t
   classical
@@ -5179,7 +5331,7 @@ theorem exists_heightCorrelation_wide_cube :
   obtain ⟨A, hA, ha⟩ := exists_heightCorrelation_log_mass
   obtain ⟨B, hB, hb⟩ := exists_heightCorrelation_log_fourth
   let H := ∑' z : ℤ, if z = 0 then 1 else 2 * (|(z : ℝ)| ^ 2)⁻¹
-  have hH : 0 ≤ H := tsum_nonneg fun _ ↦ by split <;> positivity
+  have hH : 0 ≤ H := poisson_lattice_nonneg
   let C₂ := 4 * A
   let C₄ := 4 * B * (3 * H)
   have h₂ : 0 ≤ C₂ := mul_nonneg (by norm_num only) hA
@@ -5399,7 +5551,8 @@ theorem exists_cutoffCorrelation_energy_sqrt {η ω : ℝ} (hη : 0 < η) (hω :
       (mul_nonneg (Real.rpow_nonneg hX _) (mul_nonneg hφ (Real.sqrt_nonneg _)))
   calc
     _ ≤ Real.sqrt (a * M ^ 6 * N ^ 2) + Real.sqrt (b * M ^ 4 * E) :=
-      hsplit _ _ (by positivity) (by positivity)
+      hsplit _ _ (mul_nonneg (mul_nonneg ha (pow_nonneg hM.le _)) (sq_nonneg N))
+        (mul_nonneg (mul_nonneg hb (pow_nonneg hM.le _)) (Nat.cast_nonneg _))
     _ = _ := by
       rw [Real.sqrt_mul (mul_nonneg ha (pow_nonneg hM.le _)), Real.sqrt_mul ha, hm, Real.sqrt_sq hN,
         Real.sqrt_mul (mul_nonneg hb (pow_nonneg hM.le _)), Real.sqrt_mul hb, hm']
@@ -5449,7 +5602,9 @@ theorem cgl_trace_cs_normalize {q φ X L M N E A B D S J η : ℝ} (hq : 0 < q) 
           by ring
         _ = _ := by
           rw [Real.sq_sqrt hφ]
-          field_simp [hq.ne', hM.ne']
+          apply mul_right_cancel₀ hM.ne'
+          rw [← div_div, mul_right_comm (_ / M), div_mul_cancel₀ _ hM.ne']
+          ring
     _ ≤ _ := by
       calc
         _ ≤
@@ -5600,12 +5755,12 @@ theorem cgl_trace_energy_insert {X L N E C σ : ℝ} (hX : 0 ≤ X) (hL : 0 < L)
   let a := 2 * C * (N ^ 3 * L ^ (1 - 2 * σ))
   let b := 2 * C * (N ^ (21 / 8 : ℝ) * X ^ (1 / 4 : ℝ) * L ^ (1 - 2 * σ))
   let d := C ^ 2 * N * L ^ (4 - 4 * σ)
-  have ha : 0 ≤ a := by
-    dsimp only [a]; positivity
-  have hb : 0 ≤ b := by
-    dsimp only [b]; positivity
-  have hd : 0 ≤ d := by
-    dsimp only [d]; positivity
+  have hscale := Real.rpow_nonneg hL.le (1 - 2 * σ)
+  have htwo := mul_nonneg zero_le_two hC
+  have ha : 0 ≤ a := mul_nonneg htwo (mul_nonneg (pow_nonneg hN _) hscale)
+  have hb : 0 ≤ b :=
+    mul_nonneg htwo (mul_nonneg (mul_nonneg (Real.rpow_nonneg hN _) (Real.rpow_nonneg hX _)) hscale)
+  have hd : 0 ≤ d := mul_nonneg (mul_nonneg (sq_nonneg C) hN) (Real.rpow_nonneg hL.le _)
   have hs (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) : Real.sqrt (x + y) ≤ Real.sqrt x + Real.sqrt y := by
     apply Real.sqrt_le_iff.mpr
     refine ⟨add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _), ?_⟩
@@ -5717,7 +5872,8 @@ theorem cgl_trace_small_energy {X L N E : ℝ} (hX : 0 ≤ X) (hL : 0 < L) (hN :
         Real.sq_sqrt hN]
       ring
     _ ≤ (X ^ 2 * (N * Real.sqrt N)) * (8 * L ^ 3) := by
-      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+      refine
+        mul_le_mul_of_nonneg_left ?_ (mul_nonneg (sq_nonneg X) (mul_nonneg hN (Real.sqrt_nonneg N)))
       exact (mul_le_mul_of_nonneg_left hn hX).trans (by linarith only [h₂])
     _ = _ := by ring
 
@@ -5796,7 +5952,13 @@ theorem exists_cgl_trace_windows_of_energy {η ω : ℝ} (hη : 0 < η) (hω : �
             Real.sqrt (2 * K) *
               (X * N ^ 2 * L ^ (3 / 2 - σ) +
                 X ^ (9 / 8 : ℝ) * N ^ (29 / 16 : ℝ) * L ^ (3 / 2 - σ))) := by
-      positivity
+      have hs := Real.rpow_nonneg hL.le (3 / 2 - σ)
+      exact
+        mul_nonneg hB
+          (add_nonneg (mul_nonneg hK (mul_nonneg (mul_nonneg hX hN) (Real.rpow_nonneg hL.le _)))
+            (mul_nonneg (Real.sqrt_nonneg _)
+              (add_nonneg (mul_nonneg (mul_nonneg hX (sq_nonneg N)) hs)
+                (mul_nonneg (mul_nonneg (Real.rpow_nonneg hX _) (Real.rpow_nonneg hN _)) hs))))
     refine (add_le_add (le_refl (A * X ^ 2 * (N * Real.sqrt N))) hI).trans ?_
     calc
       _ = (A + 8 * B) * X ^ 2 * (N * Real.sqrt N) := by ring
@@ -5886,8 +6048,8 @@ theorem exists_cgl_dyadic_trace_budget {η ω : ℝ} (hη : 0 < η) (hω : ω < 
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   obtain ⟨_, _, hb, hbM, _, _, _, _⟩ := hw i hi
   dsimp only [U, β]
-  field_simp [hq.ne', hb.ne', (hb.trans hbM).ne']
-  rfl
+  rw [← div_div, ← div_div, mul_assoc (α i) (M i / b i), ← mul_assoc (M i / b i),
+    mul_comm (M i / b i), div_mul_div_cancel₀ (hb.trans hbM).ne']
 
 /-- A nonzero integer belongs to the signed slope window at the power of two
 selected by the logarithm of its absolute value. -/
@@ -6017,7 +6179,7 @@ theorem cgl_ratio_gap {q a b c d : ℕ} (hb : 0 < b) (hd : 0 < d) (hub : IsUnit 
   have hp := mul_pos hb' hd'
   have he : (a : ℝ) / b - (c : ℝ) / d = (n : ℝ) / ((b : ℝ) * d) := by
     push_cast [n]
-    field_simp [hb'.ne', hd'.ne']
+    rw [div_sub_div _ _ hb'.ne' hd'.ne', mul_comm (b : ℝ)]
   rw [he, abs_div, abs_of_pos hp]
   exact div_le_div_of_nonneg_right hqr hp.le
 
@@ -6074,7 +6236,7 @@ theorem cgl_ratio_window_card {q B : ℕ} [NeZero q] {x R : ℝ} (hR : 0 ≤ R) 
     refine
       (show 1 = D * ((q : ℝ) / (B : ℝ) ^ 2) by
             dsimp only [D]
-            field_simp [hq.ne', hB.ne']).le.trans
+            rw [div_mul_div_cancel₀ hq.ne', div_self (pow_ne_zero 2 hB.ne')]).le.trans
         (mul_le_mul_of_nonneg_left hg hD)
   have hinj : Set.InjOn f (↑P : Set (ℕ × ℕ)) := by
     intro p hp r hr he
@@ -6174,7 +6336,10 @@ theorem heightCorrelation_log_reproduce {ι : Type*} {q : ℕ} (W : Finset ι)
     rw [smul_eq_mul, mul_comm (Complex.exp _)]
     congr 2
     push_cast
-    field_simp [Real.pi_ne_zero]
+    have hπ : (2 : ℂ) * Real.pi ≠ 0 :=
+      mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
+    rw [neg_mul, mul_right_comm (-(2 * (Real.pi : ℂ))), neg_mul, mul_div_cancel₀ _ hπ]
+    ring
   have he (v : ℝ) : K v * heightCorrelation W χ t (Real.exp (x - v)) a = ∑ j ∈ W, c j * g j v := by
     simp only [heightCorrelation, Real.log_exp, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -6601,7 +6766,9 @@ theorem heightCorrelation_ratio_cube_le {ι : Type*} {q : ℕ} (W : Finset ι)
   refine h.trans ?_
   have hC : 0 ≤ C := mul_nonneg hT.le (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
   have hI := heightCorrelation_cube_window_le W χ t a hy hR.le hR₂
-  have hm := mul_le_mul_of_nonneg_left hI (show 0 ≤ 4 * C ^ 3 * (2 * R) ^ 2 from by positivity)
+  have hm :=
+    mul_le_mul_of_nonneg_left hI
+      (mul_nonneg (mul_nonneg zero_le_four (pow_nonneg hC 3)) (sq_nonneg (2 * R)))
   exact add_le_add (hm.trans_eq (by ring)) le_rfl
 
 /-- Sum cubic correlation samples over reduced ratios in a single residue
@@ -6646,8 +6813,10 @@ theorem cgl_ratio_cube_sum_le {ι : Type*} {q B : ℕ} [NeZero q] (W : Finset ι
     mul_nonneg zero_le_two (sub_nonneg.mpr (Real.exp_zero ▸ Real.exp_le_exp.mpr hR.le))
   have hC : 0 ≤ C := mul_nonneg hT.le (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
   have h :=
-    cgl_ratio_sampling_le hr (show 0 ≤ 16 * C ^ 3 * (2 * R) ^ 2 by positivity) P a hP
-      (J.indicator f) hf (Set.indicator_nonneg fun _ _ ↦ pow_nonneg (norm_nonneg _) _)
+    cgl_ratio_sampling_le hr
+      (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 16) (pow_nonneg hC 3))
+        (sq_nonneg (2 * R)))
+      P a hP (J.indicator f) hf (Set.indicator_nonneg fun _ _ ↦ pow_nonneg (norm_nonneg _) _)
       (fun p ↦ f ((p.1 : ℝ) / p.2)) (fun _ ↦ 4 * ((W.card : ℝ) * (D / (T * R) ^ m)) ^ 3)
       (fun p hp ↦ heightCorrelation_ratio_cube_le W χ t hT hR hR₂ ht a (hy p hp) m)
   simpa only [MeasureTheory.integral_indicator (show MeasurableSet J from measurableSet_Icc),
@@ -6985,7 +7154,7 @@ private theorem cgl_sampling_radius {T : ℝ} (hT : 1 ≤ T) :
     nlinarith only [mul_nonneg hR.le (show 0 ≤ 1 - 2 * R by linarith only [hhalf])]
   have hcalc : 4 * R = 2 / T := by
     dsimp only [R]
-    field_simp [ht.ne']
+    rw [← div_div, ← mul_div_assoc]
     ring
   rw [← hcalc]
   linarith only [he.trans hbound]
@@ -7023,7 +7192,7 @@ theorem exists_cgl_small_gcd_scaled_bound :
   obtain ⟨A, hA, h⟩ := exists_cgl_small_gcd_cube_bound
   let K := ∫ z : ℝ, ‖poissonUnitCutoff z‖
   have hK : 0 ≤ K := MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _
-  refine ⟨16 * K ^ 3 * A, by positivity, ?_⟩
+  refine ⟨16 * K ^ 3 * A, mul_nonneg (mul_nonneg (by norm_num only) (pow_nonneg hK _)) hA, ?_⟩
   intro ι q B G _ W χ t T P hT hP ht hsep m F hF S D
   let R := 1 / (2 * T)
   let H := T * P
@@ -7035,7 +7204,7 @@ theorem exists_cgl_small_gcd_scaled_bound :
   have hraw := h (G := G) W χ t hH hR hR₂ hHt hsep m F hF
   have hp : H * R = P / 2 := by
     dsimp only [H, R]
-    field_simp [ht₀.ne']
+    rw [← div_div, mul_comm T, mul_assoc, mul_div_cancel₀ _ ht₀.ne', mul_one_div]
   change
     _ ≤
       16 * (H * K) ^ 3 * (2 * R) ^ 2 *
@@ -7053,8 +7222,17 @@ theorem exists_cgl_small_gcd_scaled_bound :
           (((G : ℝ) + 4 * (2 / T) * (B : ℝ) ^ 2 / q) * (A * (q : ℝ) * J)) :=
       by gcongr
     _ = _ := by
-      dsimp only [H, R]
-      field_simp [ht₀.ne', hq.ne']
+      have hscale : (H * K) ^ 3 * (2 * R) ^ 2 = T * (P ^ 3 * K ^ 3) := by
+        calc
+          _ = 4 * H * (H * R) ^ 2 * K ^ 3 := by ring
+          _ = _ := by
+            rw [hp]; dsimp only [H]; ring
+      have hratio : T * (q : ℝ) * (4 * (2 / T) * (B : ℝ) ^ 2 / q) = 8 * (B : ℝ) ^ 2 := by
+        rw [mul_assoc T, mul_div_cancel₀ _ hq.ne', ← mul_assoc T, mul_left_comm T,
+          mul_div_cancel₀ _ ht₀.ne']
+        ring
+      rw [mul_assoc (16 : ℝ), hscale, ← hratio]
+      dsimp only [J]
       ring
 
 /-- At the balanced gcd cutoff the contribution of the small gcds is
@@ -7152,7 +7330,7 @@ theorem cgl_large_gcd_moment_sum (F : Finset (ℕ × ℕ)) (f : ℕ × ℕ → �
   have hsum :=
     sum_affine_sqrt_bounds I (M 3) (M 2) (M 4) zero_le_one
       (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-      (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ by positivity) hc
+      (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Even.pow_nonneg (even_two_mul 2) _) hc
   simp only [one_mul] at hsum
   have ht : (∑ d ∈ I, ((d : ℝ) ^ 2)⁻¹) ≤ (G : ℝ)⁻¹ :=
     (sum_Ioc_inv_sq_le_sub hG.ne' hGB).trans (sub_le_self _ (inv_nonneg.mpr (Nat.cast_nonneg B)))
@@ -7712,7 +7890,8 @@ theorem cgl_height_bin_layer_power {B U E N : ℝ} (hB : 0 ≤ B) (hU : 0 ≤ U)
     (h₁ : B * U ≤ N ^ 2) (h₂ : B ^ 2 * U ≤ E) : B ^ 2 * U ^ (5 / 4 : ℝ) ≤ E ^ (3 / 4 : ℝ) * N := by
   have hE : 0 ≤ E := (mul_nonneg (sq_nonneg B) hU).trans h₂
   have hB₂ : (B ^ 2) ^ (3 / 4 : ℝ) * B ^ (1 / 2 : ℝ) = B ^ 2 := by
-    rw [← Real.rpow_natCast_mul hB, ← Real.rpow_add_of_nonneg hB (by positivity) (by positivity)]
+    rw [← Real.rpow_natCast_mul hB, ←
+      Real.rpow_add_of_nonneg hB (by norm_num only) (by norm_num only)]
     norm_num only [Nat.cast_ofNat, Real.rpow_two]
   have hU' : U ^ (3 / 4 : ℝ) * U ^ (1 / 2 : ℝ) = U ^ (5 / 4 : ℝ) := by
     rw [← Real.rpow_add_of_nonneg hU (by norm_num only) (by norm_num only)]
@@ -7864,6 +8043,20 @@ theorem cgl_weighted_log_energy_le {X : ℕ} (S : Finset ℕ) (hS : S ⊆ Finset
         (Real.log_le_log (zero_lt_one.trans_le hn₁) (Nat.cast_le.mpr hnX)) 2)
       (sq_nonneg _)
 
+/-- For nonnegative height, the fixed-level sieve coefficient is nonnegative
+by its two summands. This allows changes of coefficients inside energy bounds. -/
+private theorem cgl_sieve_coeff_nonneg (n q : ℕ) {T : ℝ} (hT : 0 ≤ T) :
+    0 ≤ 8 * Real.pi * (6 * (n : ℝ) + 4 * (2 + q) * T) := by
+  exact
+    mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le)
+      (add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+        (mul_nonneg (mul_nonneg zero_le_four (add_nonneg zero_le_two (Nat.cast_nonneg _))) hT))
+
+/-- The logarithmic correction in the amplified moment is one plus a product
+of squares. Its sign allows the sieve constant to be enlarged. -/
+private theorem cgl_log_weight_nonneg (r x : ℝ) : 0 ≤ 1 + 2 * r ^ 2 * Real.log x ^ 2 := by
+  exact add_nonneg zero_le_one (mul_nonneg (mul_nonneg zero_le_two (sq_nonneg r)) (sq_nonneg _))
+
 /-- At separated fixed-level large-value samples, use the product polynomial
 in the hybrid large sieve. Its length is `X * Y` and the divisor cap controls
 the coefficient energy. -/
@@ -7880,9 +8073,7 @@ theorem cgl_amplified_second_moment {q X Y D : ℕ} [NeZero q] (S U : Finset ℕ
   let P := Finset.Ioc 0 (X * Y)
   let d := cglPolyProductCoeff S U a c
   let C := 8 * Real.pi * (6 * (X * Y : ℕ) + 4 * (2 + q) * T)
-  have hC : 0 ≤ C := by
-    dsimp only [C]
-    positivity
+  have hC : 0 ≤ C := cgl_sieve_coeff_nonneg (X * Y) q (zero_le_one.trans hT)
   have hb := fixed_level_separated_le P Finset.Subset.rfl T r hT hr H hH hsep d
   have hd := cgl_weighted_log_energy_le P Finset.Subset.rfl d
   have hm := cgl_poly_product_coeff_energy S U hS hU a c hD
@@ -7897,7 +8088,8 @@ theorem cgl_amplified_second_moment {q X Y D : ℕ} [NeZero q] (S U : Finset ℕ
   refine ((mul_le_mul_of_nonneg_left hsum hr.le).trans hb).trans ?_
   refine
     (add_le_add le_rfl
-          (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd hC) (by positivity))).trans
+          (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd hC)
+            (mul_nonneg zero_le_two (sq_nonneg r)))).trans
       ?_
   have he :
     C * (∑ n ∈ P, ‖d n‖ ^ 2) + 2 * r ^ 2 * (C * (Real.log (X * Y : ℕ) ^ 2 * ∑ n ∈ P, ‖d n‖ ^ 2)) =
@@ -7905,7 +8097,7 @@ theorem cgl_amplified_second_moment {q X Y D : ℕ} [NeZero q] (S U : Finset ℕ
     ring
   change _ ≤ C * _ * _
   rw [he]
-  exact mul_le_mul_of_nonneg_left hm (by positivity)
+  exact mul_le_mul_of_nonneg_left hm (mul_nonneg hC (cgl_log_weight_nonneg r _))
 
 /-- Twist the dual coefficients by a fixed anchor character and height.
 Their norms do not increase, so the separated mean square applies to the
@@ -7940,7 +8132,9 @@ theorem cgl_amplified_quotient_row {q X Y D : ℕ} [NeZero q] (S U : Finset ℕ)
     exact mul_le_of_le_one_right (norm_nonneg _) (DirichletCharacter.norm_le_one _ _)
   simp only [he]
   refine (cgl_amplified_second_moment S U hS hU hT hr hV H hH hsep b c hlarge hD).trans ?_
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply
+    mul_le_mul_of_nonneg_left _
+      (mul_nonneg (cgl_sieve_coeff_nonneg _ _ (zero_le_one.trans hT)) (cgl_log_weight_nonneg r _))
   apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
   exact mul_le_mul_of_nonneg_right hb (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
@@ -8033,19 +8227,29 @@ theorem cgl_short_dual_pair_le {q M N D : ℕ} [NeZero q] (S U : Finset ℕ) (hS
       (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Nat.cast_nonneg _)
   have h := cgl_amplified_pair_moment S U hS hU hT hr hV.le H hH hsep a c hlarge hD
   have hW : 0 ≤ W := Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
-  have hB : 0 ≤ B := by
-    dsimp only [B]
-    positivity
+  have hB : 0 ≤ B := cgl_log_weight_nonneg r _
+  have hcoef : 0 ≤ 8 * Real.pi * (6 * Λ + 12) * ((q : ℝ) * T) :=
+    mul_nonneg
+      (mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le)
+        (add_nonneg (mul_nonneg (by norm_num only) hΛ) (by norm_num only)))
+      hqT.le
   have h' :=
     h.trans
       (mul_le_mul_of_nonneg_left
         (mul_le_mul (mul_le_mul_of_nonneg_right hK hB)
-          (mul_le_mul_of_nonneg_left he (Nat.cast_nonneg D)) (by positivity) (by positivity))
+          (mul_le_mul_of_nonneg_left he (Nat.cast_nonneg D))
+          (mul_nonneg (Nat.cast_nonneg _)
+            (mul_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+              (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)))
+          (mul_nonneg hcoef hB))
         hW)
   have hp : 0 < r * V ^ 2 := mul_pos hr (pow_pos hV _)
   have hm : (0 : ℝ) < M := Nat.cast_pos.mpr hM
-  have hh := mul_le_mul_of_nonneg_left h' (show 0 ≤ (N : ℝ) ^ 2 / M / (r * V ^ 2) by positivity)
-  convert hh using 1 <;> field_simp [hm.ne', hp.ne', hr.ne', hV.ne']
+  have hh := mul_le_mul_of_nonneg_left h' (div_nonneg (div_nonneg (sq_nonneg (N : ℝ)) hm.le) hp.le)
+  convert hh using 1
+  · rw [← mul_assoc r, ← mul_assoc, div_mul_cancel₀ _ hp.ne']
+  · rw [div_right_comm, div_mul_eq_mul_div, eq_div_iff hm.ne']
+    ring
 
 /-- At the large-value threshold `N ^ σ / 6`, the frequency-normalized
 pair moment has detecting-length exponent `3 - 2 * σ`. -/
@@ -8101,8 +8305,14 @@ theorem cgl_poisson_dual_length_le {q M N s : ℕ} {T R A B : ℝ} (hN : 0 < N) 
       _ ≤ A * (((q : ℝ) / (2 * Real.pi * N)) * (B * T)) * N := by
         exact
           mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hR (by positivity)) hA) hn.le
-      _ = _ := by field_simp [hn.ne', hπ.ne', Real.pi_ne_zero]
+            (mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_left hR
+                (div_nonneg (Nat.cast_nonneg _) (mul_nonneg hπ.le hn.le)))
+              hA)
+            hn.le
+      _ = _ := by
+        rw [← div_div, mul_assoc A, mul_right_comm (_ / (N : ℝ)), div_mul_cancel₀ _ hn.ne']
+        ring
   have hqt : 0 ≤ (q : ℝ) * T := (Nat.cast_nonneg N).trans hNT
   have he : X * (N : ℝ) ≤ max 1 (A * B / (2 * Real.pi)) * ((q : ℝ) * T) := by
     dsimp only [X]
@@ -8281,7 +8491,9 @@ theorem cgl_amplified_primitive_row {q d X Y D : ℕ} [NeZero q] [NeZero d] (hd 
   have hm : (∑ n ∈ U, ‖e n‖ ^ 2) ≤ ∑ n ∈ U, ‖c n‖ ^ 2 :=
     Finset.sum_le_sum fun n _ ↦ pow_le_pow_left₀ (norm_nonneg _) (he' n) 2
   refine (by simpa only [inv_one, one_mul] using hb : _ ≤ _).trans ?_
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply
+    mul_le_mul_of_nonneg_left _
+      (mul_nonneg (cgl_sieve_coeff_nonneg _ _ (zero_le_one.trans hT)) (cgl_log_weight_nonneg r _))
   apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
   exact mul_le_mul_of_nonneg_left hm (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
@@ -8446,7 +8658,9 @@ theorem cgl_divisor_fourth_le {r X D : ℕ} [NeZero r] (S : Finset ℕ) (hS : S 
     obtain ⟨hprod, he⟩ := Finset.mem_filter.mp hp
     obtain ⟨h₁, h₂⟩ := Finset.mem_product.mp hprod
     exact (hn (he ▸ (hc _ h₁).mul_right (hc _ h₂))).elim
-  · exact mul_le_mul_of_nonneg_left (cgl_poly_sq_coeff_energy S hS a hD) (by positivity)
+  · exact
+      mul_le_mul_of_nonneg_left (cgl_poly_sq_coeff_energy S hS a hD)
+        (cgl_sieve_coeff_nonneg _ _ (zero_le_one.trans hT))
 
 /-- Apply the primitive fourth-moment estimate on any ordered subinterval of
 the symmetric sieve window, using nonnegativity of the integrands. -/
@@ -9266,7 +9480,8 @@ theorem cgl_stationary_weight_eq (L C D x : ℝ) (m : ℕ) :
       if 32 ≤ |x| then (L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ)) / |x|
       else 0 := by
   split_ifs
-  · rw [mul_pow, mul_pow, Real.sq_sqrt (div_nonneg (by positivity) (abs_nonneg x))]
+  · rw [mul_pow, mul_pow,
+      Real.sq_sqrt (div_nonneg (mul_nonneg zero_le_two Real.pi_pos.le) (abs_nonneg x))]
     simp only [div_eq_mul_inv]
     ring
   · rfl
@@ -9503,10 +9718,10 @@ private theorem cgl_dyadic_factor_le (r X j : ℕ) :
     dsimp only [K, A]
     push_cast
     rw [pow_succ (2 : ℝ) j, mul_assoc (8 * Real.pi)]
-    apply mul_le_mul_of_nonneg_left _ (by positivity)
-    nlinarith only [hP, mul_nonneg (show 0 ≤ (X : ℝ) ^ 2 by positivity) (sub_nonneg.mpr hP),
-      mul_nonneg (show 0 ≤ (2 : ℝ) + r by positivity) (sub_nonneg.mpr hP)]
-  have hq : (0 : ℝ) < 2 ^ j / 2 := by positivity
+    apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by norm_num only) Real.pi_pos.le)
+    nlinarith only [hP, mul_nonneg (sq_nonneg (X : ℝ)) (sub_nonneg.mpr hP),
+      mul_nonneg (add_nonneg zero_le_two (Nat.cast_nonneg r)) (sub_nonneg.mpr hP)]
+  have hq : (0 : ℝ) < 2 ^ j / 2 := half_pos (pow_pos zero_lt_two _)
   have hs : Real.sqrt 2 ≤ (3 : ℝ) / 2 := by
     have h := Real.sq_sqrt (by norm_num only : (0 : ℝ) ≤ 2)
     nlinarith only [h, Real.sqrt_nonneg 2]
@@ -9518,15 +9733,17 @@ private theorem cgl_dyadic_factor_le (r X j : ℕ) :
       have hsqrt (n : ℕ) : Real.sqrt ((2 : ℝ) ^ n) = Real.sqrt 2 ^ n := by
         induction n with
         | zero => rw [pow_zero, Real.sqrt_one, pow_zero]
-        | succ n ih => rw [pow_succ (2 : ℝ), Real.sqrt_mul (by positivity), ih, pow_succ]
-      have hA : 0 ≤ A := by
-        dsimp only [A]
-        positivity
+        | succ n ih => rw [pow_succ (2 : ℝ), Real.sqrt_mul (pow_nonneg zero_le_two n), ih, pow_succ]
+      have hA : 0 ≤ A :=
+        mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le)
+          (add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+            (mul_nonneg (by norm_num only) (add_nonneg zero_le_two (Nat.cast_nonneg _))))
       rw [Real.sqrt_mul hA, hsqrt, div_pow]
       ring
     _ ≤ _ :=
-      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith only [hs]) _)
-        (by positivity)
+      mul_le_mul_of_nonneg_left
+        (pow_le_pow_left₀ (div_nonneg (Real.sqrt_nonneg _) zero_le_two) (by linarith only [hs]) _)
+        (mul_nonneg zero_le_two (Real.sqrt_nonneg _))
 
 /-- Sum the reciprocal height weights against the square-root sieve factors.
 The resulting bound is uniform in the largest occupied height bin. -/
@@ -9545,9 +9762,8 @@ theorem cgl_poisson_dyadic_cost_le (r X D N : ℕ) (V : Finset ℕ) {B E : ℝ} 
       refine Finset.sum_le_sum fun j _ ↦ ?_
       let b : ℝ := if j = 0 then 0 else ((2 ^ j : ℕ) : ℝ)
       let K := 8 * Real.pi * (6 * (X ^ 2 : ℕ) + 4 * (2 + r) * (((2 ^ (j + 1) : ℕ) : ℝ) + 3))
-      have hK : 0 ≤ K := by
-        dsimp only [K]
-        positivity
+      have hK : 0 ≤ K :=
+        cgl_sieve_coeff_nonneg _ _ (add_nonneg (Nat.cast_nonneg _) (by norm_num only))
       have he :
         32 * (K * ((D : ℝ) * (V.card : ℝ) ^ 2)) +
             128 * (K * ((D : ℝ) * (∑ n ∈ V, ‖-Complex.I * Real.log n‖ ^ 2) ^ 2)) =
@@ -9566,7 +9782,9 @@ theorem cgl_poisson_dyadic_cost_le (r X D N : ℕ) (V : Finset ℕ) {B E : ℝ} 
           exact mul_le_mul_of_nonneg_left (cgl_dyadic_factor_le r X j) hM
     _ ≤ (M * (2 * Real.sqrt A)) * 4 := by
       rw [← Finset.mul_sum]
-      exact mul_le_mul_of_nonneg_left (cgl_dyadic_geom_le _) (by positivity)
+      exact
+        mul_le_mul_of_nonneg_left (cgl_dyadic_geom_le _)
+          (mul_nonneg hM (mul_nonneg zero_le_two (Real.sqrt_nonneg _)))
     _ = _ := by ring
 
 /-- The reduced positive-frequency interval lies in the sieve support ending at
@@ -9615,9 +9833,7 @@ theorem cgl_weighted_primitive_pairs {q d X Y D : ℕ} [NeZero q] [NeZero d] (hd
             ((D : ℝ) * ((∑ n ∈ S, ‖a n‖ ^ 2) * ∑ n ∈ U, ‖c n‖ ^ 2)))) := by
   intro ρ F
   let K := B / ((d : ℝ) * τ)
-  have hK : 0 ≤ K := by
-    dsimp only [K]
-    positivity
+  have hK : 0 ≤ K := div_nonneg hB (mul_nonneg (Nat.cast_nonneg _) hτ.le)
   have hb := cgl_amplified_primitive_pairs hd S U hS hU hT hr hV H hH hsep a c hlarge hD
   refine le_trans ?_ (mul_le_mul_of_nonneg_left hb hK)
   calc
@@ -9742,6 +9958,24 @@ theorem cgl_poisson_cost_card_le (r X D : ℕ) (V : Finset ℕ) (hV : V ⊆ Fins
   refine (add_le_add le_rfl h).trans_eq ?_
   ring
 
+/-- The stationary coefficient is nonnegative at every block depth.
+The two real factors are squared and the remaining factors are positive,
+so it also bounds the energy on an empty block. -/
+private theorem cgl_stationary_coeff_nonneg (L C D : ℝ) (m : ℕ) :
+    0 ≤ L ^ 2 * (2 * Real.pi) * ((3 * C + 2 * D) * 2) ^ 2 * (m + 1 : ℝ) := by
+  exact
+    mul_nonneg
+      (mul_nonneg (mul_nonneg (sq_nonneg L) (mul_nonneg zero_le_two Real.pi_pos.le)) (sq_nonneg _))
+      (Nat.cast_add_one_pos m).le
+
+/-- For nonnegative height the two square roots and the sample count term
+give a nonnegative residual, which allows squaring a band estimate. -/
+private theorem cgl_residual_nonneg (a b : ℝ) (n q : ℕ) {T : ℝ} (hT : 0 ≤ T) :
+    0 ≤ Real.sqrt a + Real.sqrt b + n * ((q : ℝ) * T) := by
+  exact
+    add_nonneg (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+      (mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) hT))
+
 /-- Bound the stationary main energy after both frequency block and divisor
 summation. Each reduced support keeps its own rounded length and coefficient energy. -/
 theorem cgl_poisson_main_energy_le {ι : Type*} [Fintype ι] {q : ℕ} [NeZero q]
@@ -9782,9 +10016,7 @@ theorem cgl_poisson_main_energy_le {ι : Type*} [Fintype ι] {q : ℕ} [NeZero q
   let N := (Finset.univ : Finset (ι × ι)).sup f
   have hN (i j : ι) : (⌊t j - t i⌋ : ℤ).natAbs ≤ N :=
     Finset.le_sup (f := f) (Finset.mem_univ (i, j))
-  have hB : 0 ≤ B := by
-    dsimp only [B]
-    positivity
+  have hB : 0 ≤ B := cgl_stationary_coeff_nonneg L C D m
   refine Finset.sum_le_sum fun l _ ↦ Finset.sum_le_sum fun b _ ↦ Finset.sum_le_sum fun g hg ↦ ?_
   have hd := (Nat.mem_divisors.mp hg).1
   have hp := Nat.pos_of_dvd_of_pos hd (NeZero.pos q)
@@ -9799,7 +10031,9 @@ theorem cgl_poisson_main_energy_le {ι : Type*} [Fintype ι] {q : ℕ} [NeZero q
     (Finset.filter_subset _ _).trans (cgl_reduced_freq_subset hp)
   have hcard := cgl_poisson_cost_card_le (q / g) (Q l b g) (cap (Q l b g)) _ hsubset (E := E) hB
   refine
-    le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (h.trans (hcost.trans hcard)) (by positivity))
+    le_trans (le_of_eq ?_)
+      (mul_le_mul_of_nonneg_left (h.trans (hcost.trans hcard))
+        (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))
   simp only [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   by_cases hh : (χ i * (χ j)⁻¹).conductor ∣ q / g
@@ -9868,6 +10102,19 @@ coefficient derivative term from sampling at separated heights. -/
 noncomputable def cglDualSieveFactor (d n : ℕ) (T r : ℝ) : ℝ :=
   (8 * Real.pi * (6 * (n : ℝ) + 4 * (2 + d) * T)) * (1 + 2 * r ^ 2 * Real.log n ^ 2)
 
+/-- For nonnegative height, the sieve coefficient and the logarithmic
+weight are nonnegative. Their product can multiply an energy comparison. -/
+private theorem cgl_dual_sieve_nonneg (d n : ℕ) {T : ℝ} (hT : 0 ≤ T) (r : ℝ) :
+    0 ≤ cglDualSieveFactor d n T r := by
+  exact mul_nonneg (cgl_sieve_coeff_nonneg n d hT) (cgl_log_weight_nonneg r _)
+
+/-- A nonnegative sample count and energy remain nonnegative when weighted by
+the dual sieve factor and a natural divisor cap. This applies at both band lengths. -/
+private theorem cgl_band_energy_nonneg (d n D : ℕ) {T : ℝ} (hT : 0 ≤ T) (r : ℝ) {W E : ℝ}
+    (hW : 0 ≤ W) (hE : 0 ≤ E) : 0 ≤ W * (cglDualSieveFactor d n T r * (D * E)) := by
+  exact
+    mul_nonneg hW (mul_nonneg (cgl_dual_sieve_nonneg d n hT r) (mul_nonneg (Nat.cast_nonneg _) hE))
+
 /-- Increasing the product length increases the sieve and derivative factors. -/
 theorem cgl_dual_sieve_factor_mono (d : ℕ) {x y : ℕ} (hxy : x ≤ y) {T r : ℝ} (hT : 0 ≤ T) :
     cglDualSieveFactor d x T r ≤ cglDualSieveFactor d y T r := by
@@ -9885,10 +10132,10 @@ theorem cgl_dual_sieve_factor_mono (d : ℕ) {x y : ℕ} (hxy : x ≤ y) {T r : 
   · exact
       mul_le_mul_of_nonneg_left
         (add_le_add (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hxy) (by norm_num only)) le_rfl)
-        (by positivity)
-  · exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hl (by positivity))
-  · positivity
-  · positivity
+        (mul_nonneg (by norm_num only) Real.pi_pos.le)
+  · exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hl (mul_nonneg zero_le_two (sq_nonneg r)))
+  · exact cgl_log_weight_nonneg r _
+  · exact cgl_sieve_coeff_nonneg y d hT
 
 /-- The stationary pair sum on one rounded frequency interval and one selected
 height band, after removing a divisor from the modulus. -/
@@ -9932,9 +10179,12 @@ theorem cgl_weighted_block_row_le {q g Y D : ℕ} [NeZero q] (hg : g ∣ q) (X w
       K * ((M - 1 : ℕ) : ℝ) := by
   intro d M K
   have hg₀ := Nat.pos_of_dvd_of_pos hg (NeZero.pos q)
-  have hK : 0 ≤ K := by
-    dsimp only [K, cglDualSieveFactor]
-    positivity
+  have hcount : (0 : ℝ) ≤ ∑ χ, ((H χ).card : ℝ) := Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
+  have hweight : 0 ≤ B / ((d : ℝ) * τ) := div_nonneg hB (mul_nonneg (Nat.cast_nonneg _) hτ.le)
+  have hK : 0 ≤ K :=
+    mul_nonneg hweight
+      (cgl_band_energy_nonneg d (M * Y) D (zero_le_one.trans hT) r hcount
+        (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
   rw [Finset.mul_sum, Finset.mul_sum]
   let S (j : ℕ) := Finset.Ico ⌈((max 1 (w * j) : ℕ) : ℝ) / g⌉₊ ⌈((min X (w * j + w) : ℕ) : ℝ) / g⌉₊
   calc
@@ -9955,9 +10205,10 @@ theorem cgl_weighted_block_row_le {q g Y D : ℕ} [NeZero q] (hg : g ∣ q) (X w
         (mul_le_mul_of_nonneg_left
               (mul_le_mul_of_nonneg_left
                 (mul_le_mul_of_nonneg_right (cgl_dual_sieve_factor_mono d hp (zero_le_one.trans hT))
-                  (by positivity))
-                (by positivity))
-              (by positivity)).trans_eq
+                  (mul_nonneg (Nat.cast_nonneg _)
+                    (mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))))
+                hcount)
+              hweight).trans_eq
           ?_
       unfold cglDualSieveFactor
       dsimp only [S]
@@ -10163,10 +10414,10 @@ theorem cgl_stationary_integer_cutoff {q : ℕ} {L t H δ X : ℝ} (hL : 0 < L) 
     let Z := min X (((⌊W⌋₊ + 1 : ℕ) : ℝ))
     Z ≤ X ∧ (Z = X ∨ (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * δ)) < Z) := by
   intro W Z
-  have hden : 0 < 2 * Real.pi * L := by positivity
+  have hden : 0 < 2 * Real.pi * L := mul_pos (mul_pos zero_lt_two Real.pi_pos) hL
   have hb : (q : ℝ) * |t| / (2 * Real.pi * L * (1 + 2 * δ)) ≤ W := by
     refine
-      (div_le_div_of_nonneg_left (by positivity) hden
+      (div_le_div_of_nonneg_left (mul_nonneg (Nat.cast_nonneg _) (abs_nonneg t)) hden
             (le_mul_of_one_le_right hden.le (by linarith only [hδ]))).trans
         ?_
     exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hH (Nat.cast_nonneg _)) hden.le
@@ -10344,14 +10595,12 @@ theorem cgl_poisson_residual_amplified {q : ℕ} [NeZero q] (hq : Squarefree q)
   have h :=
     cgl_poisson_residual_bands hq H hu hR hwindow hsep w hz hc h₁ h₂ hL f hf w' hw hw' hC hD hamp
       hder hX hT hm K band height τ hheight hcover U hiU ht
-  have hB : 0 ≤ B := by
-    dsimp only [B]
-    positivity
+  have hB : 0 ≤ B := cgl_stationary_coeff_nonneg L C D m
   have hb :=
     cgl_poisson_band_sum_le m K (fun h ↦ ⌈Z h⌉₊) cap U hU hTb hr hV H hH hsep' c hlarge hB τ hτ band
       hCap
   refine h.trans ?_
-  apply pow_le_pow_left₀ (by positivity)
+  apply pow_le_pow_left₀ (cgl_residual_nonneg _ _ _ q hT)
   exact add_le_add (add_le_add (Real.sqrt_le_sqrt hb) le_rfl) le_rfl
 
 /-- Remove cutoff rounding when the real bandwidth bounds the largest retained integer. -/
@@ -10365,7 +10614,7 @@ theorem cgl_reduced_floor_count_ratio {q g : ℕ} (hq : 0 < q) (hg : g ∣ q) {Z
     by_cases hM : 1 ≤ M
     · have hm : ((M - 1 : ℕ) : ℝ) < (X : ℝ) / g := by
         rw [Nat.cast_sub hM, Nat.cast_one]
-        exact sub_lt_iff_lt_add.mpr (Nat.ceil_lt_add_one (by positivity))
+        exact sub_lt_iff_lt_add.mpr (Nat.ceil_lt_add_one (div_nonneg (Nat.cast_nonneg X) hg'.le))
       have hn : (M - 1) * g < X := by
         have h : (((M - 1) * g : ℕ) : ℝ) < (X : ℝ) := by
           rw [Nat.cast_mul]
@@ -10394,13 +10643,13 @@ theorem cgl_band_bound_frequency_le {q Y m D₀ : ℕ} [NeZero q] {Z W : ℝ} (h
   let K :=
     (∑ χ, ((H χ).card : ℝ)) *
       (cglDualSieveFactor q (⌈Z⌉₊ * Y) T r * ((D₀ : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2))
-  have hK : 0 ≤ K := by
-    dsimp only [K, cglDualSieveFactor]
-    positivity
+  have hcount : (0 : ℝ) ≤ ∑ χ, ((H χ).card : ℝ) := Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
+  have henergy : 0 ≤ ∑ n ∈ U, ‖c n‖ ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hK : 0 ≤ K := cgl_band_energy_nonneg _ _ _ hT r hcount henergy
   unfold cglPoissonBandBound
   calc
     _ ≤ (m + 1 : ℝ) * (q.divisors.card : ℝ) * ∑ _ ∈ q.divisors, (B / τ * (W / q)) * K := by
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply mul_le_mul_of_nonneg_left _ (mul_nonneg (Nat.cast_add_one_pos m).le (Nat.cast_nonneg _))
       refine Finset.sum_le_sum fun g hg ↦ ?_
       let d := q / g
       let M := ⌈((⌈Z⌉₊ : ℕ) : ℝ) / g⌉₊
@@ -10412,8 +10661,8 @@ theorem cgl_band_bound_frequency_le {q Y m D₀ : ℕ} [NeZero q] {Z W : ℝ} (h
       have hS : cglDualSieveFactor d (M * Y) T r ≤ cglDualSieveFactor q (⌈Z⌉₊ * Y) T r := by
         refine (cgl_dual_sieve_factor_mono d (Nat.mul_le_mul_right Y hm) hT).trans ?_
         unfold cglDualSieveFactor
-        apply mul_le_mul_of_nonneg_right _ (by positivity)
-        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        apply mul_le_mul_of_nonneg_right _ (cgl_log_weight_nonneg r _)
+        apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by norm_num only) Real.pi_pos.le)
         apply add_le_add le_rfl
         exact
           mul_le_mul_of_nonneg_right
@@ -10422,16 +10671,12 @@ theorem cgl_band_bound_frequency_le {q Y m D₀ : ℕ} [NeZero q] {Z W : ℝ} (h
       let G :=
         (∑ χ, ((H χ).card : ℝ)) *
           (cglDualSieveFactor d (M * Y) T r * ((D g : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2))
-      have hG : 0 ≤ G := by
-        dsimp only [G, cglDualSieveFactor]
-        positivity
-      have hGK : G ≤ K := by
-        apply mul_le_mul_of_nonneg_left _ (by positivity)
-        exact
-          mul_le_mul hS (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hD g hg)) (by positivity))
-            (by positivity)
-            (by
-              unfold cglDualSieveFactor; positivity)
+      have hG : 0 ≤ G := cgl_band_energy_nonneg _ _ _ hT r hcount henergy
+      have hGK : G ≤ K :=
+        mul_le_mul_of_nonneg_left
+          (mul_le_mul hS (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hD g hg)) henergy)
+            (mul_nonneg (Nat.cast_nonneg _) henergy) (cgl_dual_sieve_nonneg _ _ hT r))
+          hcount
       have hn := cgl_reduced_floor_count_ratio (NeZero.pos q) hgd hW hcap
       change (B / ((d : ℝ) * τ) * G) * ((M - 1 : ℕ) : ℝ) ≤ _
       calc
@@ -10439,7 +10684,8 @@ theorem cgl_band_bound_frequency_le {q Y m D₀ : ℕ} [NeZero q] {Z W : ℝ} (h
           simp only [div_eq_mul_inv, mul_inv_rev]
           ac_rfl
         _ ≤ _ :=
-          mul_le_mul (mul_le_mul_of_nonneg_left hn (div_nonneg hB hτ.le)) hGK hG (by positivity)
+          mul_le_mul (mul_le_mul_of_nonneg_left hn (div_nonneg hB hτ.le)) hGK hG
+            (mul_nonneg (div_nonneg hB hτ.le) (div_nonneg hW (Nat.cast_nonneg _)))
     _ = _ := by
       rw [Finset.sum_const, nsmul_eq_mul]
       ring
@@ -10467,23 +10713,21 @@ theorem cgl_band_bound_height_le {q Y m D₀ : ℕ} [NeZero q] {X L A τ : ℝ} 
         ((∑ χ, ((H χ).card : ℝ)) *
           (cglDualSieveFactor q (⌈Z⌉₊ * Y) T r * ((D₀ : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2))) := by
   intro W Z
-  have hW : 0 ≤ W := by
-    dsimp only [W]; positivity
+  have hden := mul_nonneg (mul_nonneg zero_le_two Real.pi_pos.le) hL.le
+  have hW : 0 ≤ W := div_nonneg (mul_nonneg (Nat.cast_nonneg _) hA) hden
   have hcap : ⌈Z⌉₊ ≤ ⌊W⌋₊ + 1 := Nat.ceil_le.mpr (min_le_right _ _)
   refine (cgl_band_bound_frequency_le hW hcap D hD H U c hT hB hτ).trans ?_
   have hq : (0 : ℝ) < q := Nat.cast_pos.mpr (NeZero.pos q)
   have hWq : W / (q : ℝ) = A / (2 * Real.pi * L) := by
     dsimp only [W]
-    field_simp [hq.ne']
-  have h := div_le_div_of_nonneg_right hband (by positivity : 0 ≤ 2 * Real.pi * L)
+    rw [div_right_comm, mul_div_cancel_left₀ _ hq.ne']
+  have h := div_le_div_of_nonneg_right hband hden
   have he : B / τ * (2 * τ / (2 * Real.pi * L)) = B / (Real.pi * L) := by
-    field_simp [hτ.ne', Real.pi_ne_zero, hL.ne']
+    rw [mul_assoc (2 : ℝ), mul_div_mul_left _ _ two_ne_zero, div_mul_div_cancel₀ hτ.ne']
   have hcoef : B / τ * (W / q) ≤ B / (Real.pi * L) := by
     rw [hWq, ← he]
     exact mul_le_mul_of_nonneg_left h (div_nonneg hB hτ.le)
-  have hS : 0 ≤ cglDualSieveFactor q (⌈Z⌉₊ * Y) T r := by
-    unfold cglDualSieveFactor
-    positivity
+  have hS := cgl_dual_sieve_nonneg q (⌈Z⌉₊ * Y) hT r
   have hN : (0 : ℝ) ≤ ∑ χ, ((H χ).card : ℝ) := Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
   have hE : 0 ≤ (D₀ : ℝ) * ∑ n ∈ U, ‖c n‖ ^ 2 :=
     mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
@@ -10560,8 +10804,7 @@ theorem cgl_poisson_residual_width_two {q : ℕ} [NeZero q] (hq : Squarefree q)
     cgl_poisson_residual_amplified hq H hu hR hwindow hsep w hz hc h₁ h₂ hL f hf w' hw hw' hC hD
       hamp hder hX hT hm K band height τ hheight hcover U hU hTb hr hV hru hH c hlarge hτ cap hCap
       hiU ht
-  have hB : 0 ≤ B := by
-    dsimp only [B]; positivity
+  have hB : 0 ≤ B := cgl_stationary_coeff_nonneg L C D m
   have hmain :
     (∑ h ∈ K, cglPoissonBandBound ⌈Z h⌉₊ Y m (cap h) H U c Tb r B (τ h)) / (r * V ^ 2) ≤
       mainEnergy := by
@@ -10580,7 +10823,7 @@ theorem cgl_poisson_residual_width_two {q : ℕ} [NeZero q] (hq : Squarefree q)
     change A * (C₀ * (S * (P * E))) = A * C₀ * E * (S * P)
     ac_rfl
   refine h.trans ?_
-  apply pow_le_pow_left₀ (by positivity)
+  apply pow_le_pow_left₀ (cgl_residual_nonneg _ _ _ q hT)
   exact add_le_add (add_le_add (Real.sqrt_le_sqrt hmain) le_rfl) le_rfl
 
 /-- Assign a height difference to the binary band of the floor of its absolute
@@ -10662,8 +10905,7 @@ theorem cgl_poisson_residual_dyadic_bands {q : ℕ} [NeZero q] (hq : Squarefree 
     (t : ℝ) (ht : t ∈ H χ) (hactive : 32 ≤ |t₀ - t|) :
     cglHeightBand (t₀ - t) ∈ K ∧ τ (cglHeightBand (t₀ - t)) ≤ |t₀ - t| :=
     cgl_height_band_active hactive (hwindow (⟨χ, ⟨t, ht⟩⟩ : CglPoissonSample H) ⟨χ₀, ⟨t₀, ht₀⟩⟩)
-  have hτ (h : ℕ) (_ : h ∈ K) : 0 < τ h := by
-    dsimp only [τ]; positivity
+  have hτ (h : ℕ) (_ : h ∈ K) : 0 < τ h := Nat.cast_pos.mpr (pow_pos Nat.two_pos h)
   have hA (h : ℕ) (_ : h ∈ K) : 0 ≤ height h := Nat.cast_nonneg _
   have hwidth (h : ℕ) (_ : h ∈ K) : height h ≤ 2 * τ h := by
     dsimp only [height, τ]
@@ -10678,9 +10920,11 @@ theorem cgl_product_cap_mono (k : ℕ) {a b : ℕ} (hab : a ≤ b) :
     cglProductDivisorCap k a ≤ cglProductDivisorCap k b := by
   unfold cglProductDivisorCap
   apply Nat.ceil_mono
+  have hc := Nat.cast_nonneg (α := ℝ) (NumberTheory.Heilbronn.divisorPowerBoundConstant k)
   exact
-    Real.rpow_le_rpow (by positivity)
-      (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hab) (by positivity)) (by positivity)
+    Real.rpow_le_rpow (mul_nonneg hc (Nat.cast_nonneg _))
+      (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hab) hc)
+      (div_nonneg zero_le_one (Nat.cast_nonneg k))
 
 /-- Bound the sum over occupied height indices by their number times the
 sieve and divisor budgets at the upper endpoint of the last possible band.
@@ -10702,14 +10946,12 @@ theorem cgl_height_band_budget (q Y k : ℕ) {L R X T r : ℝ} (hL : 0 < L) (hT 
             (Nat.floor_mono
               (div_le_div_of_nonneg_right
                 (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hpow) (Nat.cast_nonneg q))
-                (by positivity)))))
+                (mul_nonneg (mul_nonneg zero_le_two Real.pi_pos.le) hL.le)))))
   have hF (h : ℕ) (hh : h ∈ Finset.Icc 5 j) : F (⌈Z h⌉₊ * Y) ≤ F (⌈Z j⌉₊ * Y) := by
     have hn := Nat.mul_le_mul_right Y (Nat.ceil_mono (hZ h hh))
     exact
       mul_le_mul (cgl_dual_sieve_factor_mono q hn hT) (Nat.cast_le.mpr (cgl_product_cap_mono k hn))
-        (Nat.cast_nonneg _)
-        (by
-          unfold cglDualSieveFactor; positivity)
+        (Nat.cast_nonneg _) (cgl_dual_sieve_nonneg _ _ hT r)
   exact
     (Finset.sum_le_sum hF).trans_eq
       (by
@@ -10774,9 +11016,7 @@ theorem cgl_poisson_residual_last_band {q : ℕ} [NeZero q] (hq : Squarefree q)
         (mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg q) hT)))
       ?_ 2
   refine add_le_add (add_le_add (Real.sqrt_le_sqrt ?_) le_rfl) le_rfl
-  have hB : 0 ≤ B := by
-    dsimp only [B]
-    positivity
+  have hB : 0 ≤ B := cgl_stationary_coeff_nonneg L C D m
   have hcoef :
     0 ≤
       (m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / (Real.pi * L)) * (∑ χ, ((H χ).card : ℝ)) *
@@ -10884,9 +11124,7 @@ theorem cgl_poisson_residual_height_cap {q : ℕ} [NeZero q] (hq : Squarefree q)
         (mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg q) hT)))
       ?_ 2
   refine add_le_add (add_le_add (Real.sqrt_le_sqrt ?_) le_rfl) le_rfl
-  have hB : 0 ≤ B := by
-    dsimp only [B]
-    positivity
+  have hB : 0 ≤ B := cgl_stationary_coeff_nonneg L C D m
   have hcoef :
     0 ≤
       (m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / (Real.pi * L)) * (∑ χ, ((H χ).card : ℝ)) *
@@ -10902,8 +11140,7 @@ theorem cgl_poisson_residual_height_cap {q : ℕ} [NeZero q] (hq : Squarefree q)
   have hfactor :=
     mul_le_mul (cgl_dual_sieve_factor_mono q hn (r := r) hTb₀)
       (Nat.cast_le.mpr (cgl_product_cap_mono k hn) : (_ : ℝ) ≤ _) (Nat.cast_nonneg _)
-      (by
-        unfold cglDualSieveFactor; positivity)
+      (cgl_dual_sieve_nonneg _ _ hTb₀ r)
   exact
     div_le_div_of_nonneg_right
       (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hfactor (Nat.cast_nonneg (j - 4)))
@@ -10948,7 +11185,7 @@ theorem cgl_height_product_scale (q Y : ℕ) {R L X K : ℝ} (hL : 0 < L) (hY : 
     _ ≤ A * (K * L) + Y := add_le_add (mul_le_mul_of_nonneg_left hY hA) le_rfl
     _ = _ := by
       dsimp only [A]
-      field_simp [hL.ne', Real.pi_ne_zero]
+      rw [← div_div, mul_comm K L, ← mul_assoc, div_mul_cancel₀ _ hL.ne', mul_comm _ K]
 
 /-- Bound the amplified Poisson residual using the product length controlled
 by the modulus times the global height and the original polynomial length. -/
@@ -11008,9 +11245,7 @@ theorem cgl_poisson_residual_scaled_length {q : ℕ} [NeZero q] (hq : Squarefree
         (mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg q) hT)))
       ?_ 2
   refine add_le_add (add_le_add (Real.sqrt_le_sqrt ?_) le_rfl) le_rfl
-  have hB : 0 ≤ B := by
-    dsimp only [B]
-    positivity
+  have hB : 0 ≤ B := cgl_stationary_coeff_nonneg L C D m
   have hcoef :
     0 ≤
       (m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / (Real.pi * L)) * (∑ χ, ((H χ).card : ℝ)) *
@@ -11027,8 +11262,7 @@ theorem cgl_poisson_residual_scaled_length {q : ℕ} [NeZero q] (hq : Squarefree
   have hfactor :=
     mul_le_mul (cgl_dual_sieve_factor_mono q hn (r := r) hTb₀)
       (Nat.cast_le.mpr (cgl_product_cap_mono k hn) : (_ : ℝ) ≤ _) (Nat.cast_nonneg _)
-      (by
-        unfold cglDualSieveFactor; positivity)
+      (cgl_dual_sieve_nonneg _ _ hTb₀ r)
   exact
     div_le_div_of_nonneg_right
       (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hfactor (Nat.cast_nonneg (j - 4)))
@@ -11050,15 +11284,27 @@ theorem cgl_dual_sieve_scale (q P : ℕ) {S T r : ℝ} (hS : 1 ≤ S) (hP : (P :
   have hsquare : r ^ 2 * Real.log P ^ 2 ≤ 1 := by
     rw [← mul_pow, ← one_pow 2]
     exact pow_le_pow_left₀ hprod.1 hprod.2 2
+  have hterm := mul_nonneg (add_nonneg zero_le_two (Nat.cast_nonneg q)) hT
   have hlinear : 6 * (P : ℝ) + 4 * (2 + q) * T ≤ 6 * (S + (2 + q) * T) := by
-    nlinarith only [hP, mul_nonneg (by positivity : 0 ≤ (2 + q : ℝ)) hT]
+    nlinarith only [hP, hterm]
   unfold cglDualSieveFactor
   calc
     _ ≤ (8 * Real.pi * (6 * (S + (2 + q) * T))) * 3 := by
+      have hπ := mul_nonneg (by norm_num only : (0 : ℝ) ≤ 8) Real.pi_pos.le
       exact
-        mul_le_mul (mul_le_mul_of_nonneg_left hlinear (by positivity)) (by linarith only [hsquare])
-          (by positivity) (by positivity)
+        mul_le_mul (mul_le_mul_of_nonneg_left hlinear hπ) (by linarith only [hsquare])
+          (cgl_log_weight_nonneg r _)
+          (mul_nonneg hπ (mul_nonneg (by norm_num only) (add_nonneg (zero_le_one.trans hS) hterm)))
     _ = _ := by ring
+
+/-- At a nonnegative height and length the enlarged sieve coefficient
+is nonnegative, so it preserves the divisor-cap and band-count comparisons. -/
+private theorem cgl_sieve_scale_nonneg (q : ℕ) {S T : ℝ} (hS : 1 ≤ S) (hT : 0 ≤ T) :
+    0 ≤ 144 * Real.pi * (S + (2 + q) * T) := by
+  exact
+    mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le)
+      (add_nonneg (zero_le_one.trans hS)
+        (mul_nonneg (add_nonneg zero_le_two (Nat.cast_nonneg _)) hT))
 
 /-- Bound the rounded product divisor cap at a real length scale, including
 the additional unit from rounding. -/
@@ -11066,11 +11312,13 @@ theorem cgl_product_cap_scale (k P : ℕ) {S : ℝ} (hP : (P : ℝ) ≤ S) :
     (cglProductDivisorCap k P : ℝ) ≤
       ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * S) ^ (1 / (k : ℝ)) + 1 := by
   unfold cglProductDivisorCap
-  refine (Nat.ceil_lt_add_one (by positivity)).le.trans ?_
+  have hc := Nat.cast_nonneg (α := ℝ) (NumberTheory.Heilbronn.divisorPowerBoundConstant k)
+  have hp := mul_nonneg hc (Nat.cast_nonneg P)
+  refine (Nat.ceil_lt_add_one (Real.rpow_nonneg hp _)).le.trans ?_
   exact
     add_le_add
-      (Real.rpow_le_rpow (by positivity) (mul_le_mul_of_nonneg_left hP (by positivity))
-        (by positivity))
+      (Real.rpow_le_rpow hp (mul_le_mul_of_nonneg_left hP hc)
+        (div_nonneg zero_le_one (Nat.cast_nonneg k)))
       le_rfl
 
 /-- Bound the entire height-band factor in the residual's main term using
@@ -11085,7 +11333,7 @@ theorem cgl_height_sieve_budget (q P k j : ℕ) {S T r : ℝ} (hS : 1 ≤ S) (hP
   exact
     mul_le_mul_of_nonneg_left
       (mul_le_mul (cgl_dual_sieve_scale q P hS hP hT hr hlog) (cgl_product_cap_scale k P hP)
-        (Nat.cast_nonneg _) (by positivity))
+        (Nat.cast_nonneg _) (cgl_sieve_scale_nonneg q hS hT))
       (Nat.cast_nonneg _)
 
 /-- Apply the common-scale sieve bound at the rounded length in the
@@ -11101,7 +11349,10 @@ theorem cgl_scaled_length_sieve_budget (q Y k : ℕ) {R K S T r : ℝ} (hK : 0 �
           (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * S) ^ (1 / (k : ℝ)) +
             1)) := by
   intro P j
-  have hP : (P : ℝ) ≤ S := (Nat.ceil_lt_add_one (by positivity)).le.trans hscale
+  have hR := zero_le_one.trans (le_max_left (1 : ℝ) R)
+  have hbase := div_nonneg (mul_nonneg (Nat.cast_nonneg q) hR) Real.pi_pos.le
+  have hP : (P : ℝ) ≤ S :=
+    (Nat.ceil_lt_add_one (add_nonneg (mul_nonneg hK hbase) (Nat.cast_nonneg Y))).le.trans hscale
   exact cgl_height_sieve_budget q P k j hS hP hT hr hlog
 
 /-- At a scale containing the global height, the number of active binary
@@ -11140,7 +11391,20 @@ theorem cgl_scaled_height_sieve_budget (q Y k : ℕ) {R K S T r : ℝ} (hK : 0 �
   have hS₁ : (1 : ℝ) ≤ S := (le_max_left 1 R).trans hS
   exact
     (cgl_scaled_length_sieve_budget q Y k hK hS₁ hscale hT hr hlog).trans
-      (mul_le_mul_of_nonneg_right (cgl_height_band_count_le hS) (by positivity))
+      (mul_le_mul_of_nonneg_right (cgl_height_band_count_le hS)
+        (mul_nonneg (cgl_sieve_scale_nonneg q hS₁ hT)
+          (add_nonneg (Real.rpow_nonneg (mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans hS₁)) _)
+            zero_le_one)))
+
+/-- With a nonnegative amplitude, the stationary cost is nonnegative
+for every cardinality because both energy factors are square roots.
+This permits summing frequency counts before enlarging the cutoff. -/
+private theorem cgl_card_cost_nonneg (r X D n : ℕ) {B : ℝ} (hB : 0 ≤ B) (E : ℝ) :
+    0 ≤ cglPoissonCardCost r X D n B E := by
+  exact
+    mul_nonneg (by norm_num only)
+      (mul_nonneg (mul_nonneg (mul_nonneg hB (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _))
+        (Real.sqrt_nonneg _))
 
 /-- The stationary cardinality bound is linear in the frequency count. -/
 theorem cgl_card_cost_linear (r X D count : ℕ) (B E : ℝ) :
@@ -11162,7 +11426,7 @@ theorem cgl_card_cost_mono {r X Y D F : ℕ} (hXY : X ≤ Y) (hDF : D ≤ F) {B 
     by_cases h : X = 0
     · subst X
       simp only [Nat.cast_zero, Real.log_zero, zero_pow (by decide : (4 : ℕ) ≠ 0)]
-      positivity
+      exact Even.pow_nonneg (even_two_mul 2) _
     · have hp : (0 : ℝ) < X := Nat.cast_pos.mpr (Nat.pos_of_ne_zero h)
       have h₁ : (1 : ℝ) ≤ X := by
         have hc : ((1 : ℕ) : ℝ) ≤ X := Nat.cast_le.mpr (Nat.pos_of_ne_zero h)
@@ -11177,14 +11441,17 @@ theorem cgl_card_cost_mono {r X Y D F : ℕ} (hXY : X ≤ Y) (hDF : D ≤ F) {B 
     apply Real.sqrt_le_sqrt
     exact
       mul_le_mul (Nat.cast_le.mpr hDF)
-        (add_le_add le_rfl (mul_le_mul_of_nonneg_left hlog (by norm_num only))) (by positivity)
+        (add_le_add le_rfl (mul_le_mul_of_nonneg_left hlog (by norm_num only)))
+        (add_nonneg (by norm_num only)
+          (mul_nonneg (by norm_num only) (Even.pow_nonneg (even_two_mul 2) _)))
         (Nat.cast_nonneg _)
   · apply Real.sqrt_le_sqrt
     exact
       mul_le_mul_of_nonneg_left
-        (add_le_add (mul_le_mul_of_nonneg_left hX (by norm_num only)) le_rfl) (by positivity)
+        (add_le_add (mul_le_mul_of_nonneg_left hX (by norm_num only)) le_rfl)
+        (mul_nonneg (by norm_num only) Real.pi_pos.le)
   · exact Real.sqrt_nonneg _
-  · positivity
+  · exact mul_nonneg (mul_nonneg hB (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _)
 
 /-- Sum one dyadic row using the rounded global cutoff, with each frequency
 charged at most once and the unit-count cost evaluated at that cutoff. -/
@@ -11198,9 +11465,7 @@ theorem cgl_card_cost_row_le {g : ℕ} (hg : 0 < g) (r X w H : ℕ) (cap : ℕ �
       ((Y - 1 : ℕ) : ℝ) * cglPoissonCardCost r Y (cap Y) 1 B E := by
   intro Q V Y
   let K := cglPoissonCardCost r Y (cap Y) 1 B E
-  have hK : 0 ≤ K := by
-    unfold K cglPoissonCardCost
-    positivity
+  have hK : 0 ≤ K := cgl_card_cost_nonneg _ _ _ _ hB E
   calc
     _ ≤ ∑ i ∈ Finset.range H, ((V i).card : ℝ) * K := by
       refine Finset.sum_le_sum fun i _ ↦ ?_
@@ -11245,7 +11510,8 @@ theorem cgl_card_cost_rows_le {q : ℕ} [NeZero q] (X m : ℕ) (cap : ℕ → �
       rw [← Finset.mul_sum]
       exact
         mul_le_mul_of_nonneg_left
-          (cgl_card_cost_row_le hp (q / g) X (2 ^ l) (2 ^ (m - l)) cap hcap hB) (by positivity)
+          (cgl_card_cost_row_le hp (q / g) X (2 ^ l) (2 ^ (m - l)) cap hcap hB)
+          (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
     _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, Finset.card_range, Nat.cast_add, Nat.cast_one]
 
 /-- The stationary unit-count cost increases with the modulus in its sieve factor. -/
@@ -11253,9 +11519,11 @@ theorem cgl_card_cost_level_mono {r q X D : ℕ} (hr : r ≤ q) {B E : ℝ} (hB 
     cglPoissonCardCost r X D 1 B E ≤ cglPoissonCardCost q X D 1 B E := by
   unfold cglPoissonCardCost
   apply mul_le_mul_of_nonneg_left _ (by norm_num only)
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply
+    mul_le_mul_of_nonneg_left _
+      (mul_nonneg (mul_nonneg hB (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _))
   apply Real.sqrt_le_sqrt
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by norm_num only) Real.pi_pos.le)
   apply add_le_add le_rfl
   exact mul_le_mul_of_nonneg_left (add_le_add le_rfl (Nat.cast_le.mpr hr)) (by norm_num only)
 
@@ -11264,7 +11532,7 @@ integers strictly below it contribute at most `X / q` after conductor normalizat
 theorem cgl_reduced_count_ratio {q g X : ℕ} (hg : g ∣ q) :
     (((⌈(X : ℝ) / g⌉₊ - 1 : ℕ) : ℝ) / (q / g : ℕ)) ≤ (X : ℝ) / q := by
   let Y := ⌈(X : ℝ) / g⌉₊
-  have hx : 0 ≤ (X : ℝ) / g := by positivity
+  have hx : 0 ≤ (X : ℝ) / g := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
   have hY : ((Y - 1 : ℕ) : ℝ) ≤ (X : ℝ) / g := by
     by_cases h : 1 ≤ Y
     · rw [Nat.cast_sub h, Nat.cast_one]
@@ -11310,9 +11578,8 @@ theorem cgl_card_cost_divisors_le {q : ℕ} [NeZero q] (X : ℕ) (cap : ℕ → 
       exact
         mul_le_mul
           (mul_le_mul_of_nonneg_left (cgl_reduced_count_ratio (X := X) hd) (Nat.cast_nonneg _)) hK
-          (by
-            unfold cglPoissonCardCost; positivity)
-          (by positivity)
+          (cgl_card_cost_nonneg _ _ _ _ hB E)
+          (mul_nonneg (Nat.cast_nonneg _) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))
     _ = _ := by
       rw [Finset.sum_const, nsmul_eq_mul]
       ring
@@ -11321,7 +11588,9 @@ theorem cgl_card_cost_divisors_le {q : ℕ} [NeZero q] (X : ℕ) (cap : ℕ → 
 theorem cgl_poisson_divisor_cap_mono (k : ℕ) : Monotone (cglPoissonDivisorCap k) := by
   intro X Y hXY
   apply Nat.ceil_mono
-  apply Real.rpow_le_rpow (by positivity) _ (by positivity)
+  apply
+    Real.rpow_le_rpow (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) _
+      (div_nonneg zero_le_one (Nat.cast_nonneg k))
   exact mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (Nat.pow_le_pow_left hXY 2)) (Nat.cast_nonneg _)
 
 /-- Bound the full nonzero Poisson residual using the dyadic stationary estimate,
@@ -11367,20 +11636,18 @@ theorem cgl_poisson_residual_dyadic {q : ℕ} [NeZero q] {ι : Type*} [Fintype �
     cgl_poisson_dirichlet_residual hq χ t hu hR hwindow hsep w hz hc h₁ h₂ hL f hf w' hw hw' hC hD
       hamp hder hX hT hm U hiU ht
   refine h.trans ?_
-  apply pow_le_pow_left₀ (by positivity)
+  apply pow_le_pow_left₀ (cgl_residual_nonneg _ _ _ q hT)
   have hb :=
     cgl_poisson_main_energy_le χ t L C D X m (cglPoissonDivisorCap k)
       (fun _ _ hn ↦ cgl_poisson_divisor_cap hk hn)
-  have hB : 0 ≤ B := by
-    dsimp only [B]
-    positivity
+  have hB : 0 ≤ B := cgl_stationary_coeff_nonneg L C D m
   have hrows :=
     cgl_card_cost_rows_le (q := q) ⌈X⌉₊ m (cglPoissonDivisorCap k) (cgl_poisson_divisor_cap_mono k)
       (E := E) hB
   have hdiv :=
     cgl_card_cost_divisors_le (q := q) ⌈X⌉₊ (cglPoissonDivisorCap k)
       (cgl_poisson_divisor_cap_mono k) (E := E) hB
-  have hmain := hb.trans (hrows.trans (mul_le_mul_of_nonneg_left hdiv (by positivity)))
+  have hmain := hb.trans (hrows.trans (mul_le_mul_of_nonneg_left hdiv (Nat.cast_add_one_pos m).le))
   exact add_le_add (add_le_add (Real.sqrt_le_sqrt hmain) le_rfl) le_rfl
 
 /-- The height factor for the sampled Poisson error is nonnegative
@@ -11458,10 +11725,8 @@ theorem cgl_poisson_residual_power {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι
     cgl_poisson_residual_dyadic hq χ t hu hR hwindow hsep w hz hc h₁ h₂ hL f hf w' hw hw' hC hD hamp
       hder hX hT hm U hiU hk ht
   refine h.trans ?_
-  apply pow_le_pow_left₀ (by positivity)
-  have hB : 0 ≤ B := by
-    dsimp only [B]
-    positivity
+  apply pow_le_pow_left₀ (cgl_residual_nonneg _ _ _ q hT)
+  have hB : 0 ≤ B := cgl_stationary_coeff_nonneg L C D m
   have hδ : (q.divisors.card : ℝ) ≤ δ := divisors_card_le_at_cutoff (NeZero.pos q) le_rfl hk
   have hmain :
     (m + 1 : ℝ) *
@@ -11469,12 +11734,9 @@ theorem cgl_poisson_residual_power {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι
           cglPoissonCardCost q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) 1 B E) ≤
       mainBound := by
     dsimp only [mainBound]
-    apply mul_le_mul_of_nonneg_left _ (by positivity)
-    apply
-      mul_le_mul_of_nonneg_right _
-        (by
-          unfold cglPoissonCardCost; positivity)
-    apply mul_le_mul_of_nonneg_right _ (by positivity)
+    apply mul_le_mul_of_nonneg_left _ (Nat.cast_add_one_pos m).le
+    apply mul_le_mul_of_nonneg_right _ (cgl_card_cost_nonneg _ _ _ _ hB E)
+    apply mul_le_mul_of_nonneg_right _ (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
     exact pow_le_pow_left₀ (Nat.cast_nonneg _) hδ _
   have hH : 0 ≤ H₀ := cgl_height_nonneg hu hR
   have hh : (0 : ℝ) ≤ 2 * (⌈X⌉₊ : ℕ) := mul_nonneg zero_le_two (Nat.cast_nonneg _)
@@ -11484,6 +11746,41 @@ theorem cgl_poisson_residual_power {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι
   apply add_le_add _ le_rfl
   apply add_le_add (Real.sqrt_le_sqrt hmain)
   simpa only [Kapprox, H₀, err, Nat.cast_mul, Nat.cast_ofNat, mul_assoc] using herr
+
+/-- A positive smoothing length makes the normalized phase scale nonnegative.
+This permits replacing the tail denominator by a power of the ambient scale. -/
+private theorem cgl_phase_nonneg (q : ℕ) {L : ℝ} (hL : 0 < L) :
+    0 ≤ (q : ℝ) / (2 * Real.pi * L) := by
+  exact div_nonneg (Nat.cast_nonneg q) (mul_nonneg (mul_nonneg zero_le_two Real.pi_pos.le) hL.le)
+
+/-- A nonnegative approximation coefficient and a nonnegative tail give
+a nonnegative residual before squaring. The rounded length and divisor power
+are nonnegative at every natural cutoff. -/
+private theorem cgl_cutoff_sum_nonneg (A H : ℝ) (X : ℝ) (k q n : ℕ) {K T : ℝ} (hK : 0 ≤ K)
+    (hT : 0 ≤ T) :
+    0 ≤
+      Real.sqrt A +
+        Real.sqrt H *
+          (K *
+            (2 * (⌈X⌉₊ : ℝ) *
+              ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * q) ^ (1 / (k : ℝ)))) +
+        (n : ℝ) * T := by
+  have hbase :=
+    mul_nonneg (Nat.cast_nonneg (α := ℝ) (NumberTheory.Heilbronn.divisorPowerBoundConstant k))
+      (Nat.cast_nonneg q)
+  have hscale :=
+    mul_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg (α := ℝ) ⌈X⌉₊))
+      (Real.rpow_nonneg hbase (1 / (k : ℝ)))
+  exact
+    add_nonneg
+      (add_nonneg (Real.sqrt_nonneg _) (mul_nonneg (Real.sqrt_nonneg _) (mul_nonneg hK hscale)))
+      (mul_nonneg (Nat.cast_nonneg _) hT)
+
+/-- The decaying tail is nonnegative for a nonnegative scale and amplitude.
+This isolates the squared derivative order in successive residual estimates. -/
+private theorem cgl_tail_nonneg {L P Y : ℝ} (hL : 0 ≤ L) (hP : 0 ≤ P) (hY : 0 ≤ Y) (s : ℕ) (η : ℝ) :
+    0 ≤ L * P * (((s + 2 : ℕ) : ℝ) ^ 2 * Y ^ (-η)) := by
+  exact mul_nonneg (mul_nonneg hL hP) (mul_nonneg (sq_nonneg _) (Real.rpow_nonneg hY _))
 
 /-- With amplification `Y ^ ε`, a phase scale at most `Y ^ α` gives
 a cutoff of size `Y ^ (α + ε)` and tail exponent `2 * α - ε * s`. -/
@@ -11495,7 +11792,10 @@ theorem cgl_power_cutoff_bounds {Y Q α ε : ℝ} (hY : 1 ≤ Y) (hQ : 0 ≤ Q) 
   · refine max_le (Real.one_le_rpow hY (add_nonneg hα hε)) ?_
     rw [add_comm α ε, Real.rpow_add hp]
     exact mul_le_mul_of_nonneg_left hscale (Real.rpow_nonneg hp.le _)
-  · refine (div_le_div_of_nonneg_right (pow_le_pow_left₀ hQ hscale 2) (by positivity)).trans_eq ?_
+  · refine
+      (div_le_div_of_nonneg_right (pow_le_pow_left₀ hQ hscale 2)
+            (pow_nonneg (Real.rpow_nonneg hp.le _) _)).trans_eq
+        ?_
     rw [← Real.rpow_natCast (Y ^ α), ← Real.rpow_mul hp.le, ← Real.rpow_natCast (Y ^ ε), ←
       Real.rpow_mul hp.le, ← Real.rpow_sub hp]
     norm_num only [Nat.cast_ofNat]
@@ -11561,18 +11861,15 @@ theorem exists_cgl_poisson_power_cutoff (w : ℝ → ℝ) (hws : ContDiff ℝ (�
   have hf (i j : ι) := (data i j).choose_spec.1
   refine ⟨f, hf, ?_⟩
   intro A hA ξ Q X m B E δ mainBound Kapprox H₀ err g K J
-  have hQ : 0 ≤ Q := by
-    dsimp only [Q]
-    positivity
+  have hQ : 0 ≤ Q := mul_nonneg (cgl_phase_nonneg q hL) (add_nonneg hR (Nat.cast_nonneg _))
   obtain ⟨hX, _, hcut⟩ := poisson_cutoff_scaling hA hQ s
   have hm : ⌈X⌉₊ ≤ 2 ^ m := (Nat.lt_pow_succ_log_self (by decide) _).le
   let T := ((q : ℝ)⁻¹ * (L * P)) * (Q ^ 2 / A ^ s)
-  have hT : 0 ≤ T := by
-    dsimp only [T]
-    positivity
+  have hweight := mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg q)) (mul_nonneg hL.le hP)
+  have hT : 0 ≤ T := mul_nonneg hweight (div_nonneg (sq_nonneg Q) (pow_nonneg hA.le _))
   have htail (i j : ι) (a : ZMod q) :
     ‖∑' n, if n ∈ intFrequencyBlock X then 0 else g i j a n‖ ≤ T :=
-    ((data i j).choose_spec.2 hX a).trans (mul_le_mul_of_nonneg_left hcut (by positivity))
+    ((data i j).choose_spec.2 hX a).trans (mul_le_mul_of_nonneg_left hcut hweight)
   have h :=
     cgl_poisson_residual_power hq χ t hu hR hwindow hsep w hz hws.continuous h₁ h₂ hL f hf w' hw hw'
       hC hD hamp hder hX hT hm U hiU hk htail
@@ -11596,7 +11893,10 @@ theorem cgl_cutoff_with_order {Y Q α ε η : ℝ} (hY : 1 ≤ Y) (hQ : 0 ≤ Q)
   · refine max_le (one_le_mul_of_one_le_of_one_le h₁ (Real.one_le_rpow hY (add_nonneg hα hε))) ?_
     rw [add_comm α ε, Real.rpow_add hp, mul_left_comm ((s + 2 : ℕ) : ℝ)]
     exact mul_le_mul_of_nonneg_left hscale (Real.rpow_nonneg hp.le _)
-  · refine (div_le_div_of_nonneg_right (pow_le_pow_left₀ hQ hscale 2) (by positivity)).trans ?_
+  · refine
+      (div_le_div_of_nonneg_right (pow_le_pow_left₀ hQ hscale 2)
+            (pow_nonneg (Real.rpow_nonneg hp.le _) _)).trans
+        ?_
     rw [mul_pow, mul_div_assoc, ← Real.rpow_natCast (Y ^ α), ← Real.rpow_mul hp.le, ←
       Real.rpow_natCast (Y ^ ε), ← Real.rpow_mul hp.le, ← Real.rpow_sub hp]
     apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
@@ -11633,8 +11933,7 @@ theorem exists_cgl_cutoff_order {α ε η : ℝ} (hα : 0 ≤ α) (hε : 0 < ε)
   obtain ⟨s, hs⟩ := exists_nat_ge ((2 * α + η) / ε)
   refine ⟨s, fun hY hM hR hscale ↦ ?_⟩
   intro Q
-  have hQ : 0 ≤ Q := by
-    dsimp only [Q]; positivity
+  have hQ : 0 ≤ Q := mul_nonneg hM (add_nonneg hR (Nat.cast_nonneg _))
   exact
     cgl_cutoff_with_order hY hQ hα hε.le s (cgl_phase_scale_order hM hR hscale s)
       (by simpa only [mul_comm] using (div_le_iff₀ hε).mp hs)
@@ -11701,9 +12000,12 @@ theorem exists_cgl_poisson_decaying_tail (w : ℝ → ℝ) (hws : ContDiff ℝ (
   refine ⟨f, hf, ?_⟩
   intro ξ Q X m B E δ mainBound Kapprox H₀ err g K J
   have hpos : 0 < Y ^ ε := Real.rpow_pos_of_pos (zero_lt_one.trans_le hY) ε
-  obtain ⟨hX, htail⟩ := hs hY (by positivity) hR hscale
+  obtain ⟨hX, htail⟩ := hs hY (cgl_phase_nonneg q hL) hR hscale
   refine ⟨hX, (hres hpos).trans ?_⟩
-  apply pow_le_pow_left₀ (by positivity)
+  apply
+    pow_le_pow_left₀
+      (cgl_cutoff_sum_nonneg _ _ X k q (Fintype.card ι) (cgl_joint_error_nonneg hL.le hC hD)
+        (mul_nonneg (mul_nonneg hL.le hP) (div_nonneg (sq_nonneg Q) (pow_nonneg hpos.le s))))
   apply add_le_add le_rfl
   exact
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left htail (mul_nonneg hL.le hP))
@@ -11836,9 +12138,7 @@ theorem cgl_poisson_residual_common_scale {q : ℕ} [NeZero q] (hq : Squarefree 
     cgl_scaled_length_approx_le q (Nat.cast_nonneg _) hu hR hX₁ ((le_max_left 1 R).trans hS) ha
       hheight hcut hL.le hC hD
   refine add_le_add (add_le_add (Real.sqrt_le_sqrt ?_) herror) le_rfl
-  have hB : 0 ≤ B := by
-    dsimp only [B]
-    positivity
+  have hB : 0 ≤ B := cgl_stationary_coeff_nonneg L C D m
   have hcoef :
     0 ≤
       (m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / (Real.pi * L)) * (∑ χ, ((H χ).card : ℝ)) *
@@ -11932,20 +12232,17 @@ theorem exists_cgl_amplified_tail (w : ℝ → ℝ) (hws : ContDiff ℝ (↑(⊤
   intro ξ Q X m B mainEnergy N error g zeroMode J
   have hS₁ : (1 : ℝ) ≤ S := (le_max_left 1 R).trans hS
   have hA := Real.rpow_pos_of_pos (zero_lt_one.trans_le hS₁) ε
-  have hQ : 0 ≤ Q := by
-    dsimp only [Q]
-    positivity
+  have hQ : 0 ≤ Q := mul_nonneg (cgl_phase_nonneg q hL) (add_nonneg hR (Nat.cast_nonneg _))
   obtain ⟨hX, _, hcut⟩ := poisson_cutoff_scaling hA hQ s
   have hm : ⌈X⌉₊ ≤ 2 ^ m := (Nat.lt_pow_succ_log_self (by decide) _).le
-  obtain ⟨hpow, hdecay⟩ := hs hS₁ (by positivity) hR hphase
+  obtain ⟨hpow, hdecay⟩ := hs hS₁ (cgl_phase_nonneg q hL) hR hphase
   let T := ((q : ℝ)⁻¹ * (L * P)) * (((s + 2 : ℕ) : ℝ) ^ 2 * S ^ (-η))
-  have hT : 0 ≤ T := by
-    dsimp only [T]
-    positivity
+  have hweight := mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg q)) (mul_nonneg hL.le hP)
+  have hT : 0 ≤ T :=
+    mul_nonneg hweight (mul_nonneg (sq_nonneg _) (Real.rpow_nonneg (zero_le_one.trans hS₁) _))
   have htail (i j : CglPoissonSample H) (a : ZMod q) :
     ‖∑' n, if n ∈ intFrequencyBlock X then 0 else g i j a n‖ ≤ T :=
-    ((data i j).choose_spec.2 hX a).trans
-      (mul_le_mul_of_nonneg_left (hcut.trans hdecay) (by positivity))
+    ((data i j).choose_spec.2 hX a).trans (mul_le_mul_of_nonneg_left (hcut.trans hdecay) hweight)
   have h :=
     cgl_poisson_residual_common_scale hq H hu hR hwindow hsep w hz hws.continuous h₁ h₂ hL f hf w'
       hw hw' hC hD hamp hder hX hT hm U hU hTb hr hV hru hH c hlarge hk hY hK hS hscale hlog
@@ -12021,13 +12318,29 @@ theorem exists_cgl_poisson_scaled_error (w : ℝ → ℝ) (hws : ContDiff ℝ (�
   refine ⟨f, hf, ?_⟩
   intro ξ Q X m B E δ mainBound Kapprox err g K J
   refine ⟨h.1, h.2.trans ?_⟩
-  apply pow_le_pow_left₀ (by positivity)
+  apply
+    pow_le_pow_left₀
+      (cgl_cutoff_sum_nonneg _ _ X k q (Fintype.card ι) (cgl_joint_error_nonneg hL.le hC hD)
+        (cgl_tail_nonneg hL.le hP (zero_le_one.trans hY) s η))
   apply add_le_add _ le_rfl
   apply add_le_add le_rfl
   exact
     cgl_poisson_approx_power_le (K := Kapprox) (δ := δ) (Nat.cast_nonneg _) hu hR (le_max_left _ _)
       hY ha hheight h.1 (cgl_joint_error_nonneg hL.le hC hD)
       (Real.rpow_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) _)
+
+/-- The quadratic logarithm majorant is nonnegative for any real argument.
+This justifies the square root comparison in the stationary cost. -/
+private theorem cgl_log_cost_nonneg (x : ℝ) : 0 ≤ 6 + 12 * x ^ 2 := by
+  exact add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) (sq_nonneg x))
+
+/-- The length and modulus contributions form a nonnegative sum for each
+nonnegative length. This permits enlarging the other cost factors. -/
+private theorem cgl_length_cost_nonneg {Z : ℝ} (hZ : 0 ≤ Z) (q : ℕ) :
+    0 ≤ 3 * Z + 8 * Real.sqrt ((q : ℝ) + 1) := by
+  exact
+    add_nonneg (mul_nonneg (by norm_num only) hZ)
+      (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))
 
 /-- Separate the length and modulus in the stationary sieve factor, and
 bound the fourth-power logarithmic factor before taking its square root. -/
@@ -12037,26 +12350,30 @@ theorem cgl_card_cost_split_le (q X D : ℕ) {B E : ℝ} (hB : 0 ≤ B) :
         (B * Real.sqrt E * (Real.sqrt D * (6 + 12 * Real.log X ^ 2)) *
           (Real.sqrt (8 * Real.pi) * (3 * X + 8 * Real.sqrt (q + 1)))) := by
   have hs : Real.sqrt (32 + 128 * Real.log X ^ 4) ≤ 6 + 12 * Real.log X ^ 2 := by
-    rw [← Real.sqrt_sq (show 0 ≤ 6 + 12 * Real.log X ^ 2 by positivity)]
+    rw [← Real.sqrt_sq (cgl_log_cost_nonneg (Real.log X))]
     apply Real.sqrt_le_sqrt
     nlinarith only [sq_nonneg (Real.log X), pow_nonneg (sq_nonneg (Real.log X)) 2]
-  have hq : (0 : ℝ) ≤ (q : ℝ) + 1 := by positivity
+  have hq : (0 : ℝ) ≤ (q : ℝ) + 1 := (Nat.cast_add_one_pos q).le
   have hr : Real.sqrt (6 * (X ^ 2 : ℕ) + 20 * (2 + q)) ≤ 3 * X + 8 * Real.sqrt (q + 1) := by
-    have hx : 0 ≤ (X : ℝ) * Real.sqrt ((q : ℝ) + 1) := by positivity
-    rw [← Real.sqrt_sq (show 0 ≤ 3 * (X : ℝ) + 8 * Real.sqrt (q + 1) by positivity)]
+    have hx := mul_nonneg (Nat.cast_nonneg X) (Real.sqrt_nonneg ((q : ℝ) + 1))
+    rw [← Real.sqrt_sq (cgl_length_cost_nonneg (Nat.cast_nonneg X) q)]
     apply Real.sqrt_le_sqrt
     simp only [Nat.cast_pow]
     nlinarith only [Real.sq_sqrt hq, hx, sq_nonneg (X : ℝ), Nat.cast_nonneg (α := ℝ) q]
   unfold cglPoissonCardCost
   simp only [Nat.cast_one, one_pow, one_mul]
-  rw [Real.sqrt_mul (Nat.cast_nonneg D), Real.sqrt_mul (by positivity : 0 ≤ 8 * Real.pi)]
+  have hπ := mul_nonneg (by norm_num only : (0 : ℝ) ≤ 8) Real.pi_pos.le
+  rw [Real.sqrt_mul (Nat.cast_nonneg D), Real.sqrt_mul hπ]
   apply mul_le_mul_of_nonneg_left _ (by norm_num only)
   apply mul_le_mul
   · exact
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hs (Real.sqrt_nonneg _)) (by positivity)
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hs (Real.sqrt_nonneg _))
+        (mul_nonneg hB (Real.sqrt_nonneg _))
   · exact mul_le_mul_of_nonneg_left hr (Real.sqrt_nonneg _)
-  · positivity
-  · positivity
+  · exact mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+  · exact
+      mul_nonneg (mul_nonneg hB (Real.sqrt_nonneg _))
+        (mul_nonneg (Real.sqrt_nonneg _) (cgl_log_cost_nonneg _))
 
 /-- Bound the length logarithm by a small power of the common scale after
 separating the constant factor in the frequency envelope. -/
@@ -12097,12 +12414,15 @@ theorem cgl_card_cost_scale_le (q X D : ℕ) {B E M Y b a : ℝ} (hB : 0 ≤ B) 
   apply mul_le_mul
   · exact
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hlog (Real.sqrt_nonneg _))
-        (by positivity)
+        (mul_nonneg hB (Real.sqrt_nonneg _))
   · exact
       mul_le_mul_of_nonneg_left
         (add_le_add (mul_le_mul_of_nonneg_left hcut (by norm_num only)) le_rfl) (Real.sqrt_nonneg _)
-  · positivity
-  · positivity
+  · exact mul_nonneg (Real.sqrt_nonneg _) (cgl_length_cost_nonneg (Nat.cast_nonneg X) q)
+  · exact
+      mul_nonneg (mul_nonneg hB (Real.sqrt_nonneg _))
+        (mul_nonneg (Real.sqrt_nonneg _)
+          (mul_nonneg (cgl_log_cost_nonneg _) (Real.rpow_nonneg (zero_le_one.trans hY) _)))
 
 /-- Apply the common-scale power estimates to the Fourier tail and to the
 combined approximation errors and the stationary main term. -/
@@ -12172,7 +12492,10 @@ theorem exists_cgl_poisson_scaled_residual (w : ℝ → ℝ) (hws : ContDiff ℝ
   refine ⟨f, hf, ?_⟩
   intro ξ Q X m B E δ M Z F mainBound Kapprox err g K J
   refine ⟨h.1, h.2.trans ?_⟩
-  apply pow_le_pow_left₀ (by positivity)
+  apply
+    pow_le_pow_left₀
+      (cgl_cutoff_sum_nonneg _ _ X k q (Fintype.card ι) (cgl_joint_error_nonneg hL.le hC hD)
+        (cgl_tail_nonneg hL.le hP (zero_le_one.trans hY) s η))
   apply add_le_add _ le_rfl
   have hX : 1 ≤ X := le_max_left _ _
   have hceil : (⌈X⌉₊ : ℝ) ≤ 2 * X := by
@@ -12181,8 +12504,7 @@ theorem exists_cgl_poisson_scaled_residual (w : ℝ → ℝ) (hws : ContDiff ℝ
     dsimp only [Z, M]
     rw [mul_assoc]
     exact hceil.trans (mul_le_mul_of_nonneg_left h.1 (by norm_num only))
-  have hB : 0 ≤ B := by
-    dsimp only [B]; positivity
+  have hB : 0 ≤ B := cgl_stationary_coeff_nonneg L C D m
   have hM : 1 ≤ M := by
     dsimp only [M]
     simp only [Nat.cast_add, Nat.cast_ofNat]
@@ -12192,14 +12514,14 @@ theorem exists_cgl_poisson_scaled_residual (w : ℝ → ℝ) (hws : ContDiff ℝ
       (Nat.ceil_pos.mpr (zero_lt_one.trans_le hX)) hM hY (add_nonneg hα hε.le) ha hZ
   apply add_le_add
   · apply Real.sqrt_le_sqrt
-    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    apply mul_le_mul_of_nonneg_left _ (Nat.cast_add_one_pos m).le
     apply mul_le_mul
     · exact
         mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hZ (Nat.cast_nonneg _)) (sq_nonneg _)
     · exact hcost
-    · unfold cglPoissonCardCost
-      positivity
-    · positivity
+    · change 0 ≤ cglPoissonCardCost q ⌈X⌉₊ (cglPoissonDivisorCap k ⌈X⌉₊) 1 B E
+      exact cgl_card_cost_nonneg _ _ _ _ hB E
+    · exact mul_nonneg (sq_nonneg δ) (div_nonneg ((Nat.cast_nonneg _).trans hZ) (Nat.cast_nonneg q))
   · exact
       cgl_poisson_approx_power_le (K := Kapprox) (δ := δ) (Nat.cast_nonneg _) hu hR
         (le_max_left _ _) hY ha hheight h.1 (cgl_joint_error_nonneg hL.le hC hD)
@@ -12215,7 +12537,7 @@ theorem cgl_dyadic_rows_power_le {X : ℕ} {M Y b a : ℝ} (hX : 0 < X) (hM : 1 
   have hP := Real.one_le_rpow hY ha.le
   have hlog₂ : 0 < Real.log 2 := Real.log_pos (by norm_num only)
   have hpow : (2 : ℝ) ^ Nat.log 2 X ≤ X := by exact_mod_cast Nat.pow_log_le_self 2 hX.ne'
-  have hl := Real.log_le_log (by positivity) (hpow.trans hcut)
+  have hl := Real.log_le_log (pow_pos zero_lt_two _) (hpow.trans hcut)
   rw [Real.log_pow, Real.log_mul hM₀.ne' (Real.rpow_pos_of_pos hY₀ _).ne', Real.log_rpow hY₀] at hl
   have h₁ := mul_le_mul_of_nonneg_left (Real.log_le_rpow_div hY₀.le ha) hb
   have h₂ := mul_le_mul_of_nonneg_left hP (Real.log_nonneg hM)
@@ -12242,16 +12564,17 @@ theorem cgl_poisson_divisor_cap_power {k X : ℕ} {M Y b : ℝ} (hk : 0 < k) (hY
   have hk₀ : (0 : ℝ) ≤ k := (Nat.cast_pos.mpr hk).le
   have hp := Real.one_le_rpow hY (div_nonneg (mul_nonneg zero_le_two hb) hk₀)
   have hmul := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Nat.cast_nonneg X) hcut 2) hC
-  have hr := Real.rpow_le_rpow (by positivity : 0 ≤ C * (X : ℝ) ^ 2) hmul (one_div_nonneg.mpr hk₀)
+  have hbase := mul_nonneg hC (sq_nonneg (X : ℝ))
+  have hr := Real.rpow_le_rpow hbase hmul (one_div_nonneg.mpr hk₀)
   rw [mul_pow, ← mul_assoc, ← Real.rpow_natCast (Y ^ b), ← Real.rpow_mul hY₀.le,
-    Real.mul_rpow (by positivity : 0 ≤ C * M ^ 2) (by positivity : 0 ≤ Y ^ (b * (2 : ℕ)))] at hr
+    Real.mul_rpow (mul_nonneg hC (sq_nonneg M)) (Real.rpow_nonneg hY₀.le (b * (2 : ℕ)))] at hr
   have he : (Y ^ (b * (2 : ℕ))) ^ (1 / (k : ℝ)) = Y ^ (2 * b / k) := by
     rw [← Real.rpow_mul hY₀.le]
     norm_num only [Nat.cast_ofNat]
     congr 1
     ring
   rw [he] at hr
-  have hc := (Nat.ceil_lt_add_one (by positivity : 0 ≤ (C * (X : ℝ) ^ 2) ^ (1 / (k : ℝ)))).le
+  have hc := (Nat.ceil_lt_add_one (Real.rpow_nonneg hbase (1 / (k : ℝ)))).le
   have hc' : (cglPoissonDivisorCap k X : ℝ) ≤ (C * (X : ℝ) ^ 2) ^ (1 / (k : ℝ)) + 1 := by
     simpa only [cglPoissonDivisorCap, C, Nat.cast_pow] using hc
   exact hc'.trans (by linarith only [hr, hp])
@@ -12268,17 +12591,17 @@ theorem cgl_poisson_row_divisor_le {k X : ℕ} {M Y b a : ℝ} (hk : 0 < k) (hX 
   let C : ℝ :=
     ((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * M ^ 2) ^ (1 / (k : ℝ)) + 1
   let H := 2 + (Real.log M + b / a) / Real.log 2
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C :=
+    add_nonneg (Real.rpow_nonneg (mul_nonneg (Nat.cast_nonneg _) (sq_nonneg M)) _) zero_le_one
   have hY₀ : 0 < Y := zero_lt_one.trans_le hY
   have hrow :=
-    pow_le_pow_left₀ (by positivity : 0 ≤ (Nat.log 2 X : ℝ) + 2)
+    pow_le_pow_left₀ (add_nonneg (Nat.cast_nonneg (α := ℝ) (Nat.log 2 X)) zero_le_two)
       (cgl_dyadic_rows_power_le hX hM hY hb ha hcut) 2
   have hcap := Real.sqrt_le_sqrt (cgl_poisson_divisor_cap_power hk hY hb hcut)
   change Real.sqrt (cglPoissonDivisorCap k X) ≤ Real.sqrt (C * Y ^ (2 * b / k)) at hcap
   rw [Real.sqrt_mul hC, Real.sqrt_eq_rpow (Y ^ (2 * b / k)), ← Real.rpow_mul hY₀.le,
     show (2 * b / ↑k) * (1 / 2) = b / (k : ℝ) by ring] at hcap
-  refine (mul_le_mul hrow hcap (Real.sqrt_nonneg _) (by positivity)).trans_eq ?_
+  refine (mul_le_mul hrow hcap (Real.sqrt_nonneg _) (sq_nonneg _)).trans_eq ?_
   change (H * Y ^ a) ^ 2 * (Real.sqrt C * Y ^ (b / k)) = H ^ 2 * Real.sqrt C * Y ^ (2 * a + b / k)
   rw [mul_pow, ← Real.rpow_natCast (Y ^ a), ← Real.rpow_mul hY₀.le, Real.rpow_add hY₀]
   norm_num only [Nat.cast_ofNat]
@@ -12312,8 +12635,10 @@ theorem cgl_stationary_scale_factors {q k X : ℕ} {M Y b a C E δ Z F : ℝ} (h
       ring
     _ ≤ _ :=
       mul_le_mul_of_nonneg_left (cgl_poisson_row_divisor_le hk hX hM hY hb ha hcut)
-        (by
-          dsimp only [A]; positivity)
+        (mul_nonneg (mul_nonneg (sq_nonneg δ) (div_nonneg hZ (Nat.cast_nonneg _)))
+          (mul_nonneg (by norm_num only)
+            (mul_nonneg (mul_nonneg (mul_nonneg hC (Real.sqrt_nonneg _)) hF)
+              (mul_nonneg (Real.sqrt_nonneg _) (cgl_length_cost_nonneg hZ q)))))
 
 /-- Give a common-scale residual bound with the dyadic row count and the
 rounded product-divisor cap absorbed into explicit powers in the main term. -/
@@ -12400,14 +12725,20 @@ theorem exists_cgl_poisson_power_residual (w : ℝ → ℝ) (hws : ContDiff ℝ 
   have hmain :=
     cgl_stationary_scale_factors (q := q) (C := B) (E := E) (δ := δ) (F := F) (Z := Z) hk
       (Nat.ceil_pos.mpr (zero_lt_one.trans_le hX)) hM hY (add_nonneg hα hε.le) ha hZ
-      (by
-        dsimp only [B]; positivity)
-      (by
-        dsimp only [Z, M]; positivity)
-      (by
-        dsimp only [F]; positivity)
+      (mul_nonneg (mul_nonneg (sq_nonneg L) (mul_nonneg zero_le_two Real.pi_pos.le)) (sq_nonneg _))
+      ((Nat.cast_nonneg _).trans hZ)
+      (mul_nonneg (cgl_log_cost_nonneg _) (Real.rpow_nonneg (zero_le_one.trans hY) _))
   refine ⟨h.1, h.2.trans ?_⟩
-  apply pow_le_pow_left₀ (by positivity)
+  have hδ : 0 ≤ δ := Real.rpow_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) _
+  have hscale :=
+    mul_nonneg (mul_nonneg (mul_nonneg zero_le_four (cgl_joint_error_nonneg hL.le hC hD)) hδ)
+      (Nat.cast_nonneg (s + 2))
+  have herror : 0 ≤ err :=
+    mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) hscale) (Real.rpow_nonneg (zero_le_one.trans hY) _)
+  apply
+    pow_le_pow_left₀
+      (add_nonneg (add_nonneg (Real.sqrt_nonneg _) herror)
+        (mul_nonneg (Nat.cast_nonneg _) (cgl_tail_nonneg hL.le hP (zero_le_one.trans hY) s η)))
   exact
     add_le_add
       (add_le_add
@@ -13205,8 +13536,17 @@ theorem exists_cgl_amplified_count {q : ℕ} [NeZero q] (w : ℝ → ℝ) (hws :
     ring
   have hZ : 0 ≤ G * Real.sqrt N + β * N := by
     have hS₁ : 0 < S := zero_lt_one.trans_le ((le_max_left 1 R).trans hS)
-    dsimp only [G, β]
-    positivity
+    have hscale :=
+      mul_nonneg
+        (mul_nonneg (mul_nonneg zero_le_four (cgl_joint_error_nonneg hL.le hC hD))
+          (Nat.cast_nonneg q.divisors.card))
+        (Nat.cast_nonneg (s + 2))
+    have hG : 0 ≤ G :=
+      add_nonneg (Real.sqrt_nonneg _)
+        (mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) hscale) (Real.rpow_nonneg hS₁.le _))
+    exact
+      add_nonneg (mul_nonneg hG (Real.sqrt_nonneg N))
+        (mul_nonneg (cgl_tail_nonneg hL.le hP hS₁.le s η) hN)
   have hZeq : N * β = β * N := mul_comm _ _
   have hres' := hres
   change _ ≤ (Real.sqrt (_ / (r * V ^ 2)) + _ + N * β) ^ 2 at hres'
@@ -13270,7 +13610,7 @@ inside the central half of a dyadic cutoff by taking the physical length
 to be four fifths of the lower endpoint. -/
 theorem cgl_detector_interval_plateau {A B : ℝ} (hA : 0 < A) (hB : 5 * B ≤ 7 * A) :
     ∃ L : ℝ, 0 < L ∧ ∀ x ∈ Set.Icc A B, x / L ∈ Set.Icc (5 / 4 : ℝ) (7 / 4) := by
-  have hL : 0 < 4 * A / 5 := by positivity
+  have hL : 0 < 4 * A / 5 := div_pos (mul_pos zero_lt_four hA) (by norm_num only)
   refine ⟨4 * A / 5, hL, fun x hx ↦ ⟨?_, ?_⟩⟩
   · apply (le_div_iff₀ hL).mpr
     linarith only [hx.1]
@@ -13335,7 +13675,7 @@ theorem cgl_detector_interval_pad {q : ℕ} (U : Finset ℕ) (a : ℕ → ℂ) {
       (∑ n ∈ V, ‖b n‖ ^ 2) = ∑ n ∈ U, ‖a n‖ ^ 2 := by
   intro L V b
   have hL : 0 < L := by
-    dsimp only [L]; positivity
+    dsimp only [L]; exact div_pos (mul_pos zero_lt_four hA) (by norm_num only)
   have hband (n : ℕ) (hn : n ∈ U) : (n : ℝ) / L ∈ Set.Icc (5 / 4 : ℝ) (7 / 4) := by
     have h := hU n hn
     exact
@@ -13418,7 +13758,11 @@ theorem cgl_dyadic_detector_piece {q : ℕ} (U : Finset ℕ) (a : ℕ → ℂ) (
         (∀ n ∈ W, (n : ℝ) ∈ Set.Icc l r) ∧
         V / 3 ≤ ‖hybridDirichletPoly W (fun n ↦ a n * χ (n : ZMod q)) t‖ := by
   obtain ⟨i, hi⟩ := cgl_detector_piece_large U a χ t A V hlarge
-  refine ⟨i, by positivity, ?_, ?_, hi⟩
+  refine
+    ⟨i,
+      div_pos (mul_pos (add_pos_of_pos_of_nonneg (by norm_num only) (Nat.cast_nonneg _)) hA)
+        (by norm_num only),
+      ?_, ?_, hi⟩
   · have hc : (i.val : ℝ) ≥ 0 := Nat.cast_nonneg _
     nlinarith only [hA, mul_nonneg hc hA.le]
   · intro n hn
@@ -13460,7 +13804,7 @@ theorem cgl_detector_short_piece {q Y : ℕ} (U : Finset ℕ) (a : ℕ → ℂ) 
     rw [Finset.sum_const, nsmul_eq_mul, Finset.card_range, mul_comm]
   let A : ℝ := ((2 : ℕ) ^ j : ℕ)
   have hA : 0 < A := by
-    dsimp only [A]; positivity
+    dsimp only [A]; exact Nat.cast_pos.mpr (pow_pos zero_lt_two _)
   have hband (n : ℕ) (hn : n ∈ U.filter (fun n ↦ Nat.log 2 n = j)) :
     (n : ℝ) ∈ Set.Icc A (2 * A) := by
     obtain ⟨hnU, he⟩ := Finset.mem_filter.mp hn
@@ -13556,7 +13900,7 @@ theorem cgl_primitive_zero_short_piece {q U V : ℕ} [NeZero q] (hq : 1 < q) (hU
   have hlarge :
     Real.log ((V : ℝ) / U) / 2 / ((k : ℝ) + 1) ≤
       ‖hybridDirichletPoly W (fun n ↦ c n * χ (n : ZMod q)) s.im‖ := by
-    have hpos : 0 < (k : ℝ) + 1 := by positivity
+    have hpos : 0 < (k : ℝ) + 1 := Nat.cast_add_one_pos k
     apply (div_le_iff₀ hpos).mpr
     rw [mul_comm]
     rw [← weighted_line_eq_hybrid χ _ σ s.im W (fun n hn ↦ (Finset.mem_Ioc.mp (hsub hn)).1)]
@@ -13835,7 +14179,7 @@ theorem cgl_uniform_piece_count {N E E₀ V F F₀ A A₀ B B₀ β β₀ : ℝ}
     (0 < d → N ≤ 2 * (F * E / d) + ((Real.sqrt A + B) * E / d) ^ 2) →
       N ≤ (4 * F₀ / V ^ 2) * E + ((2 * (Real.sqrt (A₀ * E₀) + B₀) / V ^ 2) ^ 2) * E ^ 2 := by
   intro d h
-  have hhalf : 0 < V ^ 2 / 2 := by positivity
+  have hhalf : 0 < V ^ 2 / 2 := div_pos (pow_pos hV _) zero_lt_two
   have ht :=
     (mul_le_mul_of_nonneg_right hβ hE).trans ((mul_le_mul_of_nonneg_left hcap hβ₀).trans htail)
   have hd : V ^ 2 / 2 ≤ d := by
@@ -13863,12 +14207,12 @@ bound on the phase scale used for all detector intervals. -/
 theorem cgl_detector_phase_of_lower (q : ℕ) {L L₀ R S α : ℝ} (hL₀ : 0 < L₀) (hL : L₀ ≤ L)
     (hR : 0 ≤ R) (hphase : ((q : ℝ) / (2 * Real.pi * L₀)) * (R + 1) ≤ S ^ α) :
     ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ S ^ α := by
-  have hπ : 0 < 2 * Real.pi := by positivity
+  have hπ : 0 < 2 * Real.pi := mul_pos zero_lt_two Real.pi_pos
   exact
     (mul_le_mul_of_nonneg_right
           (div_le_div_of_nonneg_left (Nat.cast_nonneg q) (mul_pos hπ hL₀)
             (mul_le_mul_of_nonneg_left hL hπ.le))
-          (by positivity)).trans
+          (add_nonneg hR zero_le_one)).trans
       hphase
 
 /-- A common phase bound controls both the rounded frequency cutoff and
@@ -13883,7 +14227,7 @@ theorem cgl_detector_cutoff_uniform (q s : ℕ) {L L₀ R S α ε : ℝ} (hL₀ 
   intro Q X X₀
   have hL' := hL₀.trans_le hL
   have hphase' := cgl_detector_phase_of_lower q hL₀ hL hR hphase
-  have hQ : Q ≤ (s + 2 : ℕ) * S ^ α := cgl_phase_scale_order (by positivity) hR hphase' s
+  have hQ : Q ≤ (s + 2 : ℕ) * S ^ α := cgl_phase_scale_order (cgl_phase_nonneg q hL') hR hphase' s
   have hX : X ≤ X₀ := by
     have hS₀ := zero_lt_one.trans_le hS
     refine max_le (one_le_mul_of_one_le_of_one_le ?_ (Real.one_le_rpow hS (add_nonneg hα hε))) ?_
@@ -13898,6 +14242,12 @@ theorem cgl_detector_cutoff_uniform (q s : ℕ) {L L₀ R S α ε : ℝ} (hL₀ 
           ring
   exact ⟨hX, Nat.succ_le_succ (Nat.log_mono_right (Nat.ceil_mono hX))⟩
 
+/-- The main term has a nonnegative prefactor for any nonnegative sieve bound.
+Both the divisor count and the amplitude occur as squares in the uniform estimate. -/
+private theorem cgl_main_factor_nonneg (q : ℕ) (C D : ℝ) {F : ℝ} (hF : 0 ≤ F) :
+    0 ≤ 8 * (q.divisors.card : ℝ) ^ 2 * (3 * C + 2 * D) ^ 2 * F := by
+  exact mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _)) (sq_nonneg _)) hF
+
 /-- The stationary main coefficient has a uniform bound from the upper
 physical length and the maximal number of frequency rows. -/
 theorem cgl_detector_main_uniform (q m m₀ : ℕ) {L L₁ C D F : ℝ} (hL : 0 < L) (hL₁ : L ≤ L₁)
@@ -13907,15 +14257,18 @@ theorem cgl_detector_main_uniform (q m m₀ : ℕ) {L L₁ C D F : ℝ} (hL : 0 
       8 * (q.divisors.card : ℝ) ^ 2 * (3 * C + 2 * D) ^ 2 * F * L₁ * (m₀ + 1 : ℝ) ^ 2 := by
   intro B
   have hm' : (m + 1 : ℝ) ≤ (m₀ + 1 : ℝ) := add_le_add (Nat.cast_le.mpr hm) le_rfl
-  have hh := mul_le_mul hL₁ (pow_le_pow_left₀ (by positivity) hm' 2) (sq_nonneg _) (hL.le.trans hL₁)
+  have hh :=
+    mul_le_mul hL₁ (pow_le_pow_left₀ (Nat.cast_add_one_pos m).le hm' 2) (sq_nonneg _)
+      (hL.le.trans hL₁)
   have hEq :
     (m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / (Real.pi * L)) * F =
       (8 * (q.divisors.card : ℝ) ^ 2 * (3 * C + 2 * D) ^ 2 * F) * (L * (m + 1 : ℝ) ^ 2) := by
     dsimp only [B]
-    field_simp [Real.pi_ne_zero, hL.ne']
+    rw [← mul_div_assoc, div_mul_eq_mul_div]
+    apply (div_eq_iff (mul_pos Real.pi_pos hL).ne').mpr
     ring
   rw [hEq, mul_assoc (8 * _ * _ * F)]
-  exact mul_le_mul_of_nonneg_left hh (by positivity)
+  exact mul_le_mul_of_nonneg_left hh (cgl_main_factor_nonneg q C D hF)
 
 /-- The padded detector support uses a common product scale whenever its
 physical length is bounded above. This discharges the length and product
@@ -13923,13 +14276,46 @@ conditions of the plateau estimate with the multiplier two. -/
 theorem cgl_detector_product_uniform (q : ℕ) {R L L₁ S : ℝ} (hL : 0 < L) (hL₁ : L ≤ L₁)
     (hS : 2 * ((q : ℝ) * max 1 R / Real.pi) + 2 * L₁ + 1 ≤ S) :
     (⌊2 * L⌋₊ : ℝ) ≤ 2 * L ∧ 2 * ((q : ℝ) * max 1 R / Real.pi) + (⌊2 * L⌋₊ : ℕ) + 1 ≤ S := by
-  have hfloor : (⌊2 * L⌋₊ : ℝ) ≤ 2 * L := Nat.floor_le (by positivity)
+  have hfloor : (⌊2 * L⌋₊ : ℝ) ≤ 2 * L := Nat.floor_le (mul_nonneg zero_le_two hL.le)
   refine ⟨hfloor, ?_⟩
   exact
     (add_le_add
           (add_le_add le_rfl (hfloor.trans (mul_le_mul_of_nonneg_left hL₁ (by norm_num only))))
           le_rfl).trans
       hS
+
+/-- For nonnegative length, derivative bounds and scale, the uniform detector error
+is nonnegative. Factor out the square root and the power of the scale to compare errors. -/
+private theorem cgl_detector_error_nonneg (q s : ℕ) (X t : ℝ) {L C D S : ℝ} (hL : 0 ≤ L)
+    (hC : 0 ≤ C) (hD : 0 ≤ D) (hS : 0 ≤ S) :
+    0 ≤
+      Real.sqrt X * (4 * (L * (35 * C + 21 * D)) * (q.divisors.card : ℝ) * (s + 2 : ℕ)) *
+        S ^ t := by
+  have h :=
+    mul_nonneg
+      (mul_nonneg (mul_nonneg zero_le_four (cgl_joint_error_nonneg hL hC hD))
+        (Nat.cast_nonneg (α := ℝ) q.divisors.card))
+      (Nat.cast_nonneg (s + 2))
+  exact mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) h) (Real.rpow_nonneg hS _)
+
+/-- A scale at least one and nonnegative height and denominator give a nonnegative
+sieve bound. The logarithm and the divisor power supply its two scale factors. -/
+private theorem cgl_uniform_sieve_nonneg (q k : ℕ) {S T d : ℝ} (hS : 1 ≤ S) (hT : 0 ≤ T)
+    (hd : 0 ≤ d) :
+    0 ≤
+      Real.log S / Real.log 2 *
+          (144 * Real.pi * (S + (2 + (q : ℝ)) * T) *
+            (((NumberTheory.Heilbronn.divisorPowerBoundConstant k : ℝ) * S) ^ (1 / (k : ℝ)) + 1)) /
+        d := by
+  have h := zero_le_one.trans hS
+  have ht := add_nonneg h (mul_nonneg (add_nonneg zero_le_two (Nat.cast_nonneg q)) hT)
+  have hp := mul_nonneg (Nat.cast_nonneg (NumberTheory.Heilbronn.divisorPowerBoundConstant k)) h
+  exact
+    div_nonneg
+      (mul_nonneg (div_nonneg (Real.log_nonneg hS) (Real.log_nonneg (by norm_num only)))
+        (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le) ht)
+          (add_nonneg (Real.rpow_nonneg hp _) zero_le_one)))
+      hd
 
 /-- Apply the plateau count with a uniform coefficient-energy cap and
 a fixed upper bound for each of its analytic factors. -/
@@ -13996,7 +14382,7 @@ theorem exists_cgl_uniform_plateau_count {q : ℕ} [NeZero q] {α ε η a : ℝ}
   have hS₁ : 0 < S := zero_lt_one.trans_le ((le_max_left 1 R).trans hS)
   have herr : 0 ≤ err := by
     dsimp only [err]
-    positivity
+    exact cgl_detector_error_nonneg q s _ _ hL.le hC hD hS₁.le
   exact
     cgl_uniform_piece_count (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) hcap hV (mul_nonneg hL.le hD₀)
       hF hA hA₀ herr hB hβ hβ₀ htail
@@ -14061,17 +14447,10 @@ theorem exists_cgl_bounded_plateau_count {q : ℕ} [NeZero q] {α ε η a : ℝ}
   have hphase' := cgl_detector_phase_of_lower q hL₀ hlo hR hphase
   obtain ⟨hY, hscale'⟩ := cgl_detector_product_uniform q hL hhi hscale
   have hm := (cgl_detector_cutoff_uniform q s hL₀ hlo hR hS₁ hα hε.le hphase).2
-  have hlogS := Real.log_nonneg hS₁
-  have hlog₂ : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num only)
-  have hF : 0 ≤ F := by
-    dsimp only [F]
-    positivity
-  have hA₀ : 0 ≤ A₀ := by
-    dsimp only [A₀]
-    positivity
-  have hβ₀ : 0 ≤ β₀ := by
-    dsimp only [β₀]
-    positivity
+  have hF : 0 ≤ F :=
+    cgl_uniform_sieve_nonneg q k hS₁ (zero_le_one.trans hTb) (mul_nonneg hr.le (sq_nonneg V))
+  have hA₀ : 0 ≤ A₀ := mul_nonneg (mul_nonneg (cgl_main_factor_nonneg q C D hF) hL₁) (sq_nonneg _)
+  have hβ₀ : 0 ≤ β₀ := cgl_tail_nonneg hL₁ hP (zero_le_one.trans hS₁) s η
   refine
     hcount hq H hu hR hwindow hsep hL w' hw hw' hC hD hamp hder U hU hTb hr hV hru hH c hlarge hk hY
       (by norm_num only) hS hscale' hlog hheight hphase' hs hiU hcap
@@ -14089,13 +14468,18 @@ theorem exists_cgl_bounded_plateau_count {q : ℕ} [NeZero q] {α ε η a : ℝ}
         (mul_le_mul_of_nonneg_left
           (mul_le_mul_of_nonneg_right
             (mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hhi (by positivity))
+              (mul_le_mul_of_nonneg_left
+                (mul_le_mul_of_nonneg_right hhi
+                  (add_nonneg (mul_nonneg (by norm_num only) hC)
+                    (mul_nonneg (by norm_num only) hD)))
                 (by norm_num only))
               (Nat.cast_nonneg _))
             (Nat.cast_nonneg _))
           (Real.sqrt_nonneg _))
-        (by positivity)
-  · exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hhi hP) (by positivity)
+        (Real.rpow_nonneg (zero_le_one.trans hS₁) _)
+  · exact
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hhi hP)
+        (mul_nonneg (sq_nonneg _) (Real.rpow_nonneg (zero_le_one.trans hS₁) _))
 
 /-- For a nonempty detector interval, a point of the support supplies
 common lower and upper physical lengths from the global support bounds. -/
@@ -14285,6 +14669,29 @@ theorem exists_cgl_interval_pair_count {q : ℕ} [NeZero q] {α ε η a : ℝ} (
     hcount hq H hu hR hwnd hspacing hL w' hw hw' hC hD hamp hder U hA hB hU hL_eq hTb hr hV hru hTb'
       c hlarge' hk hL₀ hlo hhi hS hscale hlog hheight hphase hcap htail
 
+/-- Dividing a positive logarithm by the row and interval counts gives
+a positive quotient. This supplies the threshold for each primitive detector. -/
+private theorem cgl_threshold_pos {w : ℝ} (hw : 0 < w) (j Y : ℕ) :
+    0 < w / 2 / ((j : ℝ) + 1) / (3 * (Nat.log 2 Y + 1 : ℕ)) := by
+  exact
+    div_pos (div_pos (div_pos hw zero_lt_two) (Nat.cast_add_one_pos j))
+      (mul_pos (by norm_num only) (Nat.cast_pos.mpr (Nat.zero_lt_succ _)))
+
+/-- Above the critical line, the harmonic sum and the tail integral are nonnegative.
+Multiplying by the squared row counts gives the sign of the normalized energy bound. -/
+private theorem cgl_energy_bound_nonneg (j Y V L : ℕ) {σ : ℝ} (hσ : 0 < 2 * σ - 1) :
+    0 ≤
+      36 * ((j : ℝ) + 1) ^ 2 * (Nat.log 2 Y + 1 : ℕ) ^ 2 * (∑ n ∈ Finset.Icc 1 V, 1 / (n : ℝ)) ^ 3 *
+        ((L : ℝ) ^ (1 - 2 * σ) * (1 + 1 / (2 * σ - 1))) := by
+  have h : 0 ≤ ∑ n ∈ Finset.Icc 1 V, 1 / (n : ℝ) :=
+    Finset.sum_nonneg fun n _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg n)
+  exact
+    mul_nonneg
+      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _)) (sq_nonneg _))
+        (pow_nonneg h _))
+      (mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+        (add_nonneg zero_le_one (div_nonneg zero_le_one hσ.le)))
+
 /-- Count separated primitive zero samples by applying the common amplified
 count to each detected short interval and summing the aligned block energies.
 The common phase, product and tail scale conditions are explicit. -/
@@ -14355,11 +14762,12 @@ theorem exists_cgl_primitive_zero_count {q : ℕ} [NeZero q] {α ε η a : ℝ} 
       (lt_div_iff₀ (Nat.cast_pos.mpr hU)).mpr (by simpa only [one_mul] using Nat.cast_lt.mpr hUV)
     have hp := Real.log_pos hrat
     dsimp only [v]
-    positivity
+    exact cgl_threshold_pos hp j₀ Y
   let c₁ := 4 * (L₁ * D₀) / v ^ 2
   let c₂ := (2 * (Real.sqrt (A₀ * E) + B₀) / v ^ 2) ^ 2
   have hc₁ : 0 ≤ c₁ := by
-    dsimp only [c₁, L₁]; positivity
+    have hy : 0 ≤ L₁ := div_nonneg (mul_nonneg zero_le_four (Nat.cast_nonneg Y)) (by norm_num only)
+    exact div_nonneg (mul_nonneg zero_le_four (mul_nonneg hy hD₀)) (sq_nonneg _)
   have hc₂ : 0 ≤ c₂ := sq_nonneg _
   have h := cgl_primitive_short_count hq hU hUV.le hσ hσ' W hzero hc₂ (C := c₁)
   dsimp only at h
@@ -14383,11 +14791,14 @@ theorem exists_cgl_primitive_zero_count {q : ℕ} [NeZero q] {α ε η a : ℝ} 
       let B' := (4 + (p.2.val : ℝ)) * M / 3
       let L := 4 * A' / 5
       have hM : 0 < M := by
-        dsimp only [M]; positivity
+        dsimp only [M]; exact Nat.cast_pos.mpr (pow_pos zero_lt_two _)
       have hA' : 0 < A' := by
-        dsimp only [A']; positivity
+        dsimp only [A'];
+        exact
+          div_pos (mul_pos (add_pos_of_pos_of_nonneg (by norm_num only) (Nat.cast_nonneg _)) hM)
+            (by norm_num only)
       have hL : 0 < L := by
-        dsimp only [L]; positivity
+        dsimp only [L]; exact div_pos (mul_pos zero_lt_four hA') (by norm_num only)
       have hbnd (n : ℕ) (hn : n ∈ I) : (n : ℝ) ∈ Set.Icc M (2 * M) := by
         obtain ⟨hnG, hj, _⟩ := Finset.mem_filter.mp hn
         have hnU := Finset.mem_filter.mp hnG
@@ -14410,7 +14821,7 @@ theorem exists_cgl_primitive_zero_count {q : ℕ} [NeZero q] {α ε η a : ℝ} 
         ⟨by exact_mod_cast Nat.succ_le_of_lt hnU.1, Nat.cast_le.mpr hnU.2⟩
       obtain ⟨hlo, hhi⟩ := cgl_detector_interval_length (hgeom n hn).2 ⟨n, (hgeom n hn).1, hng⟩
       have hL₀ : 0 < L₀ := by
-        dsimp only [L₀]; positivity
+        exact div_pos (mul_pos zero_lt_four (Nat.cast_add_one_pos _)) (by norm_num only)
       have hsI : I ⊆ G := Finset.filter_subset _ _
       have hsG : G ⊆ U₀ := Finset.filter_subset _ _
       have hEI : (∑ n ∈ I, ‖c n‖ ^ 2) ≤ e :=
@@ -14460,8 +14871,6 @@ theorem cgl_graham_local_normalized {U V N L : ℕ} (hU : 0 < U) (hUV : U < V) (
   have hL : 0 < (L : ℝ) := Nat.cast_pos.mpr hL₀
   have hw : 0 < Real.log ((V : ℝ) / U) :=
     Real.log_pos ((one_lt_div (Nat.cast_pos.mpr hU)).mpr (Nat.cast_lt.mpr hUV))
-  have hj : 0 < (j : ℝ) + 1 := by positivity
-  have hlog : 0 < ((Nat.log 2 Y + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_succ _)
   have hex : (L : ℝ) ^ (1 - 2 * σ) = L * (L : ℝ) ^ (-2 * σ) := by
     rw [sub_eq_add_neg, Real.rpow_add hL, Real.rpow_one, neg_mul]
   refine
@@ -14470,7 +14879,8 @@ theorem cgl_graham_local_normalized {U V N L : ℕ} (hU : 0 < U) (hUV : U < V) (
       ?_
   dsimp only [v]
   rw [hex]
-  field_simp [hw.ne', hj.ne', hlog.ne']
+  rw [div_div, div_div, div_pow, div_div_eq_mul_div]
+  apply (div_eq_iff (pow_ne_zero 2 hw.ne')).mpr
   ring
 
 /-- Normalize the Graham coefficient energy by the squared threshold in the
@@ -14542,7 +14952,9 @@ theorem cgl_count_of_normalized_energy {N E v H F A B β : ℝ} (hv : 0 < v) (hE
   have hs : Real.sqrt (A * (E / v ^ 2)) + B ≤ Real.sqrt (A * H) + B :=
     add_le_add (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left hH hA)) le_rfl
   have hsq :=
-    pow_le_pow_left₀ (show 0 ≤ 2 * (Real.sqrt (A * (E / v ^ 2)) + B) by positivity)
+    pow_le_pow_left₀
+      (show 0 ≤ 2 * (Real.sqrt (A * (E / v ^ 2)) + B) by
+        exact mul_nonneg zero_le_two (add_nonneg (Real.sqrt_nonneg _) hB))
       (mul_le_mul_of_nonneg_left hs (by norm_num only)) 2
   refine (hcount ht).trans ?_
   calc
@@ -14550,7 +14962,7 @@ theorem cgl_count_of_normalized_energy {N E v H F A B β : ℝ} (hv : 0 < v) (hE
       rw [show A / v ^ 2 * E = A * (E / v ^ 2) by ring]
       ring
     _ ≤ _ :=
-      add_le_add (mul_le_mul_of_nonneg_left hH (by positivity))
+      add_le_add (mul_le_mul_of_nonneg_left hH (mul_nonneg zero_le_four hF))
         (mul_le_mul hsq (pow_le_pow_left₀ hq hH 2) (sq_nonneg _) (sq_nonneg _))
 
 /-- Use the explicit Graham energy ratio in the separated primitive zero
@@ -14622,28 +15034,24 @@ theorem exists_cgl_primitive_normalized {q : ℕ} [NeZero q] {α ε η a : ℝ} 
   let E := ∑ n ∈ Finset.Ioc L Y, ‖c n‖ ^ 2
   let K : ℝ := (3 * (Nat.log 2 Y + 1 : ℕ) : ℝ) * (j₀ + 1)
   have hK : 0 < K := by
-    dsimp only [K]; positivity
+    exact
+      mul_pos (mul_pos (by norm_num only) (Nat.cast_pos.mpr (Nat.zero_lt_succ _)))
+        (Nat.cast_add_one_pos j₀)
   have hv : 0 < v := by
     have hlogv := Real.log_pos ((one_lt_div (Nat.cast_pos.mpr hU)).mpr (Nat.cast_lt.mpr hUV))
     dsimp only [v]
-    positivity
+    exact cgl_threshold_pos hlogv j₀ Y
   have hE : 0 ≤ E := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   have hnorm : E / v ^ 2 ≤ E₀ :=
     cgl_graham_normalized_energy hU hUV (Nat.zero_lt_one.trans_le (le_max_left 1 _)) hσ
   have hL₁ : 0 ≤ L₁ := by
-    dsimp only [L₁]; positivity
+    exact div_nonneg (mul_nonneg zero_le_four (Nat.cast_nonneg Y)) (by norm_num only)
   have hS₁ := (le_max_left 1 R).trans hS
   have hS₀ : 0 < S := zero_lt_one.trans_le hS₁
-  have hlogS := Real.log_nonneg hS₁
-  have hlog₂ : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num only)
-  have hF : 0 ≤ F := by
-    dsimp only [F]; positivity
-  have hA₀ : 0 ≤ A₀ := by
-    dsimp only [A₀]; positivity
-  have hB₀ : 0 ≤ B₀ := by
-    dsimp only [B₀]; positivity
-  have hβ₀ : 0 ≤ β₀ := by
-    dsimp only [β₀]; positivity
+  have hF : 0 ≤ F := cgl_uniform_sieve_nonneg q k hS₁ (zero_le_one.trans hTb) hr.le
+  have hA₀ : 0 ≤ A₀ := mul_nonneg (mul_nonneg (cgl_main_factor_nonneg q C D hF) hL₁) (sq_nonneg _)
+  have hB₀ : 0 ≤ B₀ := cgl_detector_error_nonneg q s _ _ hL₁ hC hD hS₀.le
+  have hβ₀ : 0 ≤ β₀ := cgl_tail_nonneg hL₁ hP hS₀.le s η
   change (W.card : ℝ) ≤ K * _
   rw [mul_comm K]
   apply (div_le_iff₀ hK).mp
@@ -14681,14 +15089,16 @@ theorem cgl_normalized_tail_absorb (s : ℕ) {S L P H A B b e η : ℝ} (hS : 0 
     ((L * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * S ^ (-η))) * H ≤ 1 / 2 := by
   let K : ℝ := A * P * ((s + 2 : ℕ) : ℝ) ^ 2 * B
   have hK : 0 ≤ 2 * K := by
-    dsimp only [K]; positivity
+    exact mul_nonneg zero_le_two (mul_nonneg (mul_nonneg (mul_nonneg hA hP) (sq_nonneg _)) hB)
   have hpow := Real.rpow_le_rpow (Real.rpow_nonneg hK _) hscale hη.le
   rw [Real.rpow_inv_rpow hK hη.ne'] at hpow
   have hprod : ((L * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * S ^ (-η))) * H ≤ K * S ^ (-(η - (b + e))) := by
     calc
       _ ≤ (((A * S ^ b) * P) * (((s + 2 : ℕ) : ℝ) ^ 2 * S ^ (-η))) * (B * S ^ e) :=
-        mul_le_mul (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hLA hP) (by positivity))
-          hHB hH (by positivity)
+        mul_le_mul
+          (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hLA hP)
+            (mul_nonneg (sq_nonneg _) (Real.rpow_nonneg hS.le _)))
+          hHB hH (cgl_tail_nonneg (mul_nonneg hA (Real.rpow_nonneg hS.le b)) hP hS.le s η)
       _ = _ := by
         rw [show -(η - (b + e)) = b + -η + e by ring, Real.rpow_add hS, Real.rpow_add hS]
         dsimp only [K]
@@ -14704,25 +15114,27 @@ theorem cgl_phase_bound_of_powers (q : ℕ) {R L S A B p l : ℝ} (hR : 0 ≤ R)
     (hL : B * S ^ l ≤ L) (hQR : (q : ℝ) * (R + 1) ≤ A * S ^ p) :
     ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ (A / (2 * Real.pi * B)) * S ^ (p - l) := by
   have hbase : 0 < B * S ^ l := mul_pos hB (Real.rpow_pos_of_pos hS _)
-  have hπ : 0 < 2 * Real.pi := by positivity
+  have hπ : 0 < 2 * Real.pi := mul_pos zero_lt_two Real.pi_pos
   rw [div_mul_eq_mul_div]
   calc
     _ ≤ (A * S ^ p) / (2 * Real.pi * L) :=
       div_le_div_of_nonneg_right hQR (mul_pos hπ (hbase.trans_le hL)).le
     _ ≤ (A * S ^ p) / (2 * Real.pi * (B * S ^ l)) :=
-      div_le_div_of_nonneg_left (le_trans (by positivity) hQR) (mul_pos hπ hbase)
-        (mul_le_mul_of_nonneg_left hL hπ.le)
+      div_le_div_of_nonneg_left
+        (le_trans (mul_nonneg (Nat.cast_nonneg q) (add_nonneg hR zero_le_one)) hQR)
+        (mul_pos hπ hbase) (mul_le_mul_of_nonneg_left hL hπ.le)
     _ = _ := by
       rw [Real.rpow_sub hS]
-      field_simp [Real.pi_ne_zero, hB.ne', (Real.rpow_pos_of_pos hS l).ne']
+      rw [div_mul_div_comm, mul_assoc (2 * Real.pi)]
 
 /-- Absorb the numerical phase coefficient in a positive exponent margin. -/
 theorem cgl_phase_bound_of_margin (q : ℕ) {R L S A B p l α : ℝ} (hR : 0 ≤ R) (hS : 0 < S)
     (hA : 0 ≤ A) (hB : 0 < B) (hL : B * S ^ l ≤ L) (hQR : (q : ℝ) * (R + 1) ≤ A * S ^ p)
     (hα : 0 < α - (p - l)) (hscale : (A / (2 * Real.pi * B)) ^ (α - (p - l))⁻¹ ≤ S) :
     ((q : ℝ) / (2 * Real.pi * L)) * (R + 1) ≤ S ^ α := by
-  have hpow := Real.rpow_le_rpow (Real.rpow_nonneg (div_nonneg hA (by positivity)) _) hscale hα.le
-  rw [Real.rpow_inv_rpow (div_nonneg hA (by positivity)) hα.ne'] at hpow
+  have hc := div_nonneg hA (mul_nonneg (mul_nonneg zero_le_two Real.pi_pos.le) hB.le)
+  have hpow := Real.rpow_le_rpow (Real.rpow_nonneg hc _) hscale hα.le
+  rw [Real.rpow_inv_rpow hc hα.ne'] at hpow
   refine (cgl_phase_bound_of_powers q hR hS hB hL hQR).trans ?_
   calc
     _ ≤ S ^ (α - (p - l)) * S ^ (p - l) :=
@@ -14805,7 +15217,7 @@ theorem exists_cgl_primitive_power_count {q : ℕ} [NeZero q] {α ε η a : ℝ}
   have hE : 0 ≤ E₀ := by
     have hσ₂ : 0 < 2 * σ - 1 := by linarith only [hσ]
     dsimp only [E₀, H]
-    positivity
+    exact cgl_energy_bound_nonneg j₀ Y V L hσ₂
   exact
     hcount hq hsq hU hUV hσ hσ' W hzero hu hR hTb hr hru hwindow hsep hheightW w' hw hw' hC hD hamp
       hder hk hS hlog hheight hscale (cgl_phase_bound_of_margin q hR hSpos hA₁ hB₁ hL₀ hQR hα' hS₀)
@@ -14959,7 +15371,7 @@ theorem cgl_graham_piece_normalized {U V N : ℕ} (hU : 0 < U) (hUV : U < V) (hN
   · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.sum_empty, zero_div]
     have hσ₂ : 0 < 2 * σ - 1 := by linarith only [hσ]
     dsimp only [H]
-    positivity
+    exact cgl_energy_bound_nonneg j Y V L hσ₂
 
 /-- Normalize the combined Fourier and ordered-pair loss by the square of
 the positive detector threshold. A half-threshold budget gives positive
@@ -14996,7 +15408,7 @@ theorem cgl_graham_pair_gap {U V N : ℕ} (hU : 0 < U) (hUV : U < V) (hN : 0 < N
   have hl := Real.log_pos hr
   have hv : 0 < v := by
     dsimp only [v]
-    positivity
+    exact cgl_threshold_pos hl j Y
   have hE := Finset.sum_le_sum_of_subset_of_nonneg hJI (fun n _ _ ↦ sq_nonneg ‖c n‖)
   have hnorm :=
     (div_le_div_of_nonneg_right hE (sq_nonneg v)).trans (cgl_graham_piece_normalized hU hUV hN hσ p)
@@ -15039,10 +15451,10 @@ theorem cgl_normalized_square_powers {S A B E A₀ B₀ E₀ p b e : ℝ} (hS : 
   calc
     _ ≤ 8 * (A₀ * S ^ p) * (E₀ * S ^ e) ^ 3 + 8 * (B₀ * S ^ b) ^ 2 * (E₀ * S ^ e) ^ 2 :=
       add_le_add
-        (mul_le_mul (mul_le_mul_of_nonneg_left hAp (by norm_num only)) he₃ (by positivity)
-          (by positivity))
+        (mul_le_mul (mul_le_mul_of_nonneg_left hAp (by norm_num only)) he₃ (pow_nonneg hE _)
+          (mul_nonneg (by norm_num only) hAp₀))
         (mul_le_mul (mul_le_mul_of_nonneg_left hb₂ (by norm_num only)) he₂ (sq_nonneg _)
-          (by positivity))
+          (mul_nonneg (by norm_num only) (sq_nonneg _)))
     _ = _ := by
       rw [Real.rpow_add hS, Real.rpow_add hS, mul_comm (3 : ℝ) e, mul_comm (2 : ℝ) b,
         mul_comm (2 : ℝ) e, Real.rpow_mul hS.le, Real.rpow_mul hS.le, Real.rpow_mul hS.le,
@@ -15119,6 +15531,35 @@ theorem cgl_scaled_fourier_far_le (w : ℝ → ℝ) (hz : ∀ x ∉ Set.Icc (1 :
   rw [show 2 * Real.pi * (L * |ξ|) / 2 = L * (Real.pi * |ξ|) by ring, ← mul_div_assoc,
     mul_div_mul_left _ _ hL.ne']
 
+/-- Moving the modulus out of the frequency denominator gives the inverse
+frequency cap used in both the Gauss sum and its second moment. The identity
+uses total division, so it also holds at frequency zero. -/
+private theorem cgl_frequency_div (a k q : ℝ) :
+    a / (Real.pi * (k / q)) = q * (a / Real.pi) / k := by
+  rw [← mul_div_assoc, div_div_eq_mul_div]
+  ring
+
+/-- Nonnegative amplitude and derivative bounds give a nonnegative far coefficient.
+The factor of two accounts for both endpoints in the Fourier estimate. -/
+private theorem cgl_far_coeff_nonneg {C D : ℝ} (hC : 0 ≤ C) (hD : 0 ≤ D) : 0 ≤ 2 * C + D := by
+  exact add_nonneg (mul_nonneg zero_le_two hC) hD
+
+/-- The height numerator is nonnegative for nonnegative amplitude and derivative
+bounds. It controls the near frequencies and the boundary of the far mask. -/
+private theorem cgl_height_num_nonneg {C D : ℝ} (hC : 0 ≤ C) (hD : 0 ≤ D) : 0 ≤ 12 * C + D := by
+  exact add_nonneg (mul_nonneg (by norm_num only) hC) hD
+
+/-- Multiplying the height bound by a positive length preserves its sign,
+since the real square root in the denominator is nonnegative at every height. -/
+private theorem cgl_fourier_height_nonneg {L C D : ℝ} (hL : 0 < L) (hC : 0 ≤ C) (hD : 0 ≤ D)
+    (x : ℝ) : 0 ≤ L * ((12 * C + D) / Real.sqrt x) := by
+  exact mul_nonneg hL.le (div_nonneg (cgl_height_num_nonneg hC hD) (Real.sqrt_nonneg _))
+
+/-- The totient ratio in the character average is a quotient of natural casts.
+Its sign allows termwise bounds inside Parseval's identity. -/
+private theorem cgl_totient_ratio_nonneg (q : ℕ) : 0 ≤ (q.totient : ℝ) / q := by
+  exact div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+
 /-- Sum the far-frequency errors against any bounded multiplier. The
 cutoff enters logarithmically and the Poisson normalization cancels the
 modulus from inverse-frequency decay. -/
@@ -15134,7 +15575,8 @@ theorem cgl_far_poisson_sum_le {q : ℕ} [NeZero q] (w : ℝ → ℝ)
     ‖∑ k ∈ U, ((q : ℝ)⁻¹ : ℝ) • ((FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q) * g k)‖ ≤
       ((2 * C + D) * B / Real.pi) * (3 + 2 * Real.log ⌈X⌉₊) := by
   have hq : 0 < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
-  have hcoef : 0 ≤ (2 * C + D) * B / Real.pi := by positivity
+  have hcoef : 0 ≤ (2 * C + D) * B / Real.pi :=
+    div_nonneg (mul_nonneg (cgl_far_coeff_nonneg hC hD) hB) Real.pi_pos.le
   have hsub : U ⊆ Finset.Icc (-((⌈X⌉₊ : ℕ) : ℤ)) (⌈X⌉₊ : ℕ) := by
     intro k hk
     have hab := (mem_intFrequencyBlock.mp (hU hk)).le.trans (Nat.le_ceil X)
@@ -15153,16 +15595,21 @@ theorem cgl_far_poisson_sum_le {q : ℕ} [NeZero q] (w : ℝ → ℝ)
           hamp hder
       rw [norm_smul, norm_mul, Real.norm_of_nonneg (inv_nonneg.mpr hq.le), max_eq_right hkab]
       refine
-        (mul_le_mul_of_nonneg_left (mul_le_mul hf' (hg k hk) (norm_nonneg _) (by positivity))
+        (mul_le_mul_of_nonneg_left
+              (mul_le_mul hf' (hg k hk) (norm_nonneg _)
+                (div_nonneg (cgl_far_coeff_nonneg hC hD)
+                  (mul_nonneg Real.pi_pos.le (abs_nonneg _))))
               (inv_nonneg.mpr hq.le)).trans_eq
           ?_
       rw [abs_div, abs_of_pos hq]
-      field_simp [hq.ne', Real.pi_ne_zero, (abs_pos.mpr hk₀).ne']
+      rw [cgl_frequency_div, mul_div_assoc, mul_assoc (q : ℝ), inv_mul_cancel_left₀ hq.ne']
+      ring
     _ ≤ _ := by
       rw [← Finset.mul_sum]
       exact
         mul_le_mul_of_nonneg_left
-          ((Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ ↦ by positivity)).trans
+          ((Finset.sum_le_sum_of_subset_of_nonneg hsub
+                (fun _ _ _ ↦ inv_nonneg.mpr (zero_le_one.trans (le_max_left _ _)))).trans
             (signed_reciprocal_sum_le_log _))
           hcoef
 
@@ -15206,7 +15653,7 @@ theorem cgl_signed_gcd_harmonic_le {q r M : ℕ} [NeZero q] (hr : r ∣ q) (U : 
         exact div_le_div_of_nonneg_right hg hA.le
       _ = _ := by
         simp only [Nat.cast_mul, Nat.cast_ofNat]
-        field_simp [hA.ne']
+        apply (div_eq_iff hA.ne').mpr
         ring
   change (∑ k ∈ U, g k / |(k : ℝ)|) ≤ _
   rw [← Finset.sum_fiberwise_of_maps_to hmap]
@@ -15238,11 +15685,13 @@ theorem cgl_far_gauss_sum_le {q M : ℕ} [NeZero q] (hq : Squarefree q) (ρ : Di
       refine Finset.sum_le_sum fun k hk ↦ ?_
       rw [norm_smul, norm_mul, Real.norm_of_nonneg (inv_nonneg.mpr hq₀.le)]
       refine
-        (mul_le_mul_of_nonneg_left (mul_le_mul (hf k hk) (hG k) (norm_nonneg _) (by positivity))
+        (mul_le_mul_of_nonneg_left
+              (mul_le_mul (hf k hk) (hG k) (norm_nonneg _)
+                (div_nonneg (mul_nonneg hq₀.le hB) (abs_nonneg _)))
               (inv_nonneg.mpr hq₀.le)).trans_eq
           ?_
-      have hk₀ : |(k : ℝ)| ≠ 0 := (abs_pos.mpr (Int.cast_ne_zero.mpr (hU k hk).1)).ne'
-      field_simp [hq₀.ne', hk₀]
+      rw [mul_div_assoc, mul_assoc (q : ℝ), inv_mul_cancel_left₀ hq₀.ne']
+      ring
     _ ≤ _ := by
       rw [← Finset.mul_sum]
       exact
@@ -15267,7 +15716,7 @@ theorem cgl_far_fourier_gauss_le {q M : ℕ} [NeZero q] (hq : Squarefree q)
               gaussSum ρ (ZMod.stdAddChar.mulShift (k : ZMod q)))‖ ≤
       (((2 * C + D) / Real.pi) * Real.sqrt ρ.conductor) *
         (4 * (r.divisors.card : ℝ) * (Nat.log 2 M + 1 : ℕ)) := by
-  apply cgl_far_gauss_sum_le hq ρ U hU _ (by positivity)
+  apply cgl_far_gauss_sum_le hq ρ U hU _ (div_nonneg (cgl_far_coeff_nonneg hC hD) Real.pi_pos.le)
   intro k hk
   have hq₀ : 0 < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
   have hk₀ : (k : ℝ) ≠ 0 := Int.cast_ne_zero.mpr (hU k hk).1
@@ -15276,7 +15725,7 @@ theorem cgl_far_fourier_gauss_le {q M : ℕ} [NeZero q] (hq : Squarefree q)
           hder).trans_eq
       ?_
   rw [abs_div, abs_of_pos hq₀]
-  field_simp [hq₀.ne', Real.pi_ne_zero, (abs_pos.mpr hk₀).ne']
+  exact cgl_frequency_div _ _ _
 
 /-- Average a common frequency vector over all Dirichlet characters.
 Additive and multiplicative Parseval give a squared-norm bound with factor
@@ -15333,7 +15782,8 @@ theorem cgl_gauss_parseval_le {q : ℕ} [NeZero q] (a : ZMod q → ℂ) :
         (sq_nonneg _)
     _ = _ := by
       rw [hD]
-      field_simp [hq.ne']
+      rw [sq, mul_assoc, mul_left_comm (q : ℝ)⁻¹ (q.totient : ℝ), inv_mul_cancel_left₀ hq.ne']
+      ring
 
 /-- On a frequency mask with distinct residues, the common character
 average is bounded by the squared Fourier weights without a divisor-count
@@ -15405,7 +15855,9 @@ theorem cgl_far_fourier_parseval_le {q : ℕ} [NeZero q] (w : ℝ → ℝ)
   have hq : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
   have h := cgl_gauss_mask_parseval_le U a hinj
   simp only [Finset.smul_sum] at h
-  refine h.trans (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k hk ↦ ?_) (by positivity))
+  refine
+    h.trans
+      (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k hk ↦ ?_) (cgl_totient_ratio_nonneg q))
   exact
     pow_le_pow_left₀ (norm_nonneg _)
       (cgl_scaled_fourier_far_le w hz hL (div_ne_zero (Int.cast_ne_zero.mpr (hU k hk)) hq)
@@ -15645,12 +16097,13 @@ theorem cgl_centered_gauss_round_le {q : ℕ} [NeZero q] (w : ℝ → ℝ) (hw :
   dsimp only [K]
   rw [← Finset.sum_sub_distrib, Finset.mul_sum]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ ↦ ?_)
-  rw [← smul_sub, ← sub_mul, norm_smul, norm_mul, Real.norm_of_nonneg (by positivity), mul_assoc]
+  rw [← smul_sub, ← sub_mul, norm_smul, norm_mul,
+    Real.norm_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg q)), mul_assoc]
   exact
     mul_le_mul_of_nonneg_left
       (mul_le_mul_of_nonneg_right (cgl_centered_fourier_round_le w hw hz hL hC f g hf hg _)
         (norm_nonneg _))
-      (by positivity)
+      (inv_nonneg.mpr (Nat.cast_nonneg q))
 
 /-- Changing the height by at most the rounding radius changes the far
 predicate only where the frequency slope is within twice that radius of
@@ -15788,7 +16241,7 @@ theorem cgl_far_boundary_card {q : ℕ} [NeZero q] (U : Finset ℤ) {L s δ : �
   rw [Nat.cast_add]
   refine (add_le_add (cgl_integer_interval_card hab) (cgl_integer_interval_card hab)).trans_eq ?_
   dsimp only [a, b, d]
-  field_simp [Real.pi_ne_zero, hL.ne', hq.ne']
+  rw [div_div_eq_mul_div, div_div_eq_mul_div]
   ring
 
 /-- Charge the changing frequencies by the width of the boundary strip
@@ -15836,16 +16289,19 @@ theorem cgl_far_mask_round_card_le {q : ℕ} [NeZero q] (w : ℝ → ℝ) (hw : 
       exact
         mul_le_mul_of_nonneg_left
           (mul_le_mul (scaled_phase_fourier_height_le w hz hL a _ F hF w' hw' hc' hC₀ hD hC hd)
-            (hgauss k (Finset.mem_filter.mp hk).1) (norm_nonneg _) (by positivity))
-          (by positivity)
+            (hgauss k (Finset.mem_filter.mp hk).1) (norm_nonneg _)
+            (cgl_fourier_height_nonneg hL hC₀ hD _))
+          (inv_nonneg.mpr (Nat.cast_nonneg q))
     calc
       _ ≤ ∑ _k ∈ B, H a := Finset.sum_le_sum hpoint
       _ ≤ _ := by
         rw [Finset.sum_const, nsmul_eq_mul]
         exact
           mul_le_mul_of_nonneg_right hcard
-            (by
-              dsimp only [H]; positivity)
+            (mul_nonneg
+              (mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg q))
+                (cgl_fourier_height_nonneg hL hC₀ hD _))
+              hA)
   refine (cgl_far_mask_round_le w hw hz hL hC f g hf hg χ U hδ).trans ?_
   change _ + (∑ k ∈ B, ‖K t f k‖) + ∑ k ∈ B, ‖K s g k‖ ≤ _ + d * (H t + H s)
   rw [mul_add, ← add_assoc]
@@ -15896,9 +16352,13 @@ private theorem cgl_far_mask_round_uniform {q : ℕ} [NeZero q] (w : ℝ → ℝ
         (mul_le_mul_of_nonneg_left
           (mul_le_mul_of_nonneg_right hδ (Real.log_nonneg (by norm_num only))) hC₀)
         hL.le)
-      (by positivity)
+      (inv_nonneg.mpr (Nat.cast_nonneg q))
   exact
-    add_le_add (mul_le_mul hcoef hs (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) (by positivity))
+    add_le_add
+      (mul_le_mul hcoef hs (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
+        (mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg q))
+          (mul_nonneg hL.le
+            (mul_nonneg hC₀ (mul_nonneg hδ₀ (Real.log_nonneg (by norm_num only)))))))
       le_rfl
 
 /-- Combine the character average at representative heights with the
@@ -16003,7 +16463,7 @@ private theorem cgl_gauss_mask_parseval_mult {q : ℕ} [NeZero q] (U : Finset �
       _ = _ :=
         Finset.sum_congr rfl fun r _ ↦ (ha r (fun x ↦ gaussSum χ (ZMod.stdAddChar.mulShift x))).symm
   simp only [hsum]
-  refine (cgl_gauss_parseval_le F).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+  refine (cgl_gauss_parseval_le F).trans (mul_le_mul_of_nonneg_left ?_ (cgl_totient_ratio_nonneg q))
   rw [Finset.mul_sum]
   rw [← Finset.sum_fiberwise_of_maps_to hmap (fun k ↦ (m : ℝ) * ‖f k‖ ^ 2)]
   refine Finset.sum_le_sum fun r _ ↦ ?_
@@ -16047,7 +16507,7 @@ theorem cgl_far_fourier_capped_parseval {q : ℕ} [NeZero q] (w : ℝ → ℝ)
     h.trans
       (mul_le_mul_of_nonneg_left
         (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k hk ↦ ?_) (Nat.cast_nonneg m))
-        (by positivity))
+        (cgl_totient_ratio_nonneg q))
   apply pow_le_pow_left₀ (norm_nonneg _)
   refine le_min (scaled_phase_fourier_height_le w hz hL t _ f hf w' hw hw' hC hD hamp hder) ?_
   exact
@@ -16372,11 +16832,12 @@ theorem cgl_zero_height_budget_ge {q : ℕ} [NeZero q] (hq : q.Prime) {L X C D :
     _ = ((q.totient : ℝ) / q) * ((2 * C + D) / (Real.pi * |((1 : ℤ) : ℝ) / q|)) ^ 2 := by
       rw [Nat.totient_prime hq, Nat.cast_sub hq.one_lt.le, Nat.cast_one, Int.cast_one,
         abs_of_pos (one_div_pos.mpr hq₀)]
-      field_simp [hq₀.ne', Real.pi_ne_zero]
+      rw [cgl_frequency_div, div_one, mul_pow, ← mul_assoc, sq (q : ℝ), ← mul_assoc,
+        div_mul_cancel₀ _ hq₀.ne']
     _ ≤ _ :=
       mul_le_mul_of_nonneg_left
         (hterm.trans (le_mul_of_one_le_left (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) hm))
-        (by positivity)
+        (cgl_totient_ratio_nonneg q)
 
 /-- In every nonempty row the diagonal height rounds to zero. Thus the
 current grouped far-energy budget per sample retains the zero-height
@@ -16405,7 +16866,9 @@ theorem cgl_grouped_budget_floor {q : ℕ} [NeZero q] (hq : q.Prime) {ι : Type*
     Finset.single_le_sum (f := fun b ↦ B (center b))
       (fun b _ ↦ by
         dsimp only [B]
-        positivity)
+        exact
+          mul_nonneg (cgl_totient_ratio_nonneg q)
+            (mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)))
       hz
   have hc : center 0 = 0 := by simp only [center, Int.cast_zero, zero_mul]
   rw [hc] at hb
@@ -16452,7 +16915,7 @@ theorem cgl_capped_inverse_square_sum (U : Finset ℤ) {K M : ℕ} (hM : 0 < M)
   have hsq : (∑ k ∈ U, (min A (B / |(k : ℝ)|)) ^ 2) ≤ 2 * ∑ n ∈ Finset.Ioc 0 N, f n := by
     simp only [← Int.cast_abs, ← Int.natCast_natAbs, Int.cast_natCast]
     exact cgl_signed_natAbs_sum U f (fun _ ↦ sq_nonneg _) hU'
-  have hcap (n : ℕ) : 0 ≤ min A (B / (n : ℝ)) := le_min hA (by positivity)
+  have hcap (n : ℕ) : 0 ≤ min A (B / (n : ℝ)) := le_min hA (div_nonneg hB (Nat.cast_nonneg n))
   have hl : (∑ n ∈ Finset.Ioc 0 M, f n) ≤ (M : ℝ) * A ^ 2 := by
     calc
       _ ≤ ∑ _n ∈ Finset.Ioc 0 M, A ^ 2 :=
@@ -16490,36 +16953,36 @@ theorem cgl_far_fourier_square_sum {q : ℕ} [NeZero q] (U : Finset ℤ) {K : �
   have hq : 0 < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
   have hqL : 0 < (q : ℝ) / L := div_pos hq hL
   have hM : 0 < M := Nat.ceil_pos.mpr hqL
-  have hA : 0 ≤ A := by
-    dsimp only [A]; positivity
-  have hB : 0 ≤ B := by
-    dsimp only [B]; positivity
+  have hA : 0 ≤ A := mul_nonneg hL.le (cgl_height_num_nonneg hC hD)
+  have hB : 0 ≤ B := mul_nonneg hq.le (div_nonneg (cgl_far_coeff_nonneg hC hD) Real.pi_pos.le)
   have hsum :
     (∑ k ∈ U, cglFarFourierCap L C D t ((k : ℝ) / q) ^ 2) ≤
       ∑ k ∈ U, (min A (B / |(k : ℝ)|)) ^ 2 := by
     refine Finset.sum_le_sum fun k hk ↦ ?_
     unfold cglFarFourierCap
-    apply pow_le_pow_left₀ (le_min (by positivity) (by positivity))
+    apply
+      pow_le_pow_left₀
+        (le_min (cgl_fourier_height_nonneg hL hC hD _)
+          (div_nonneg (cgl_far_coeff_nonneg hC hD) (mul_nonneg Real.pi_pos.le (abs_nonneg _))))
     apply min_le_min
     · dsimp only [A]
       exact
         mul_le_mul_of_nonneg_left
-          (div_le_self (by positivity) (Real.one_le_sqrt.mpr (le_max_left _ _))) hL.le
+          (div_le_self (cgl_height_num_nonneg hC hD) (Real.one_le_sqrt.mpr (le_max_left _ _))) hL.le
     · rw [abs_div, abs_of_pos hq]
-      have hk₀ : |(k : ℝ)| ≠ 0 := abs_ne_zero.mpr (Int.cast_ne_zero.mpr (hU k hk).1)
-      dsimp only [B]
-      field_simp [hq.ne', hk₀, Real.pi_ne_zero]
-      exact le_rfl
+      exact (cgl_frequency_div _ _ _).le
   refine (hsum.trans (cgl_capped_inverse_square_sum U hM hU hA hB)).trans ?_
   apply mul_le_mul_of_nonneg_left _ (by norm_num only)
   have hlow : (M : ℝ) * A ^ 2 ≤ ((q : ℝ) * L + L ^ 2) * (12 * C + D) ^ 2 := by
     refine (mul_le_mul_of_nonneg_right (Nat.ceil_lt_add_one hqL.le).le (sq_nonneg A)).trans_eq ?_
     dsimp only [A]
-    field_simp [hL.ne']
+    rw [mul_pow, ← mul_assoc, add_mul, one_mul, sq L, ← mul_assoc, div_mul_cancel₀ _ hL.ne']
   have hhigh : B ^ 2 / M ≤ (q : ℝ) * L * ((2 * C + D) / Real.pi) ^ 2 := by
     refine (div_le_div_of_nonneg_left (sq_nonneg B) hqL (Nat.le_ceil ((q : ℝ) / L))).trans_eq ?_
     dsimp only [B]
-    field_simp [hq.ne', hL.ne']
+    rw [div_div_eq_mul_div, mul_pow, sq (q : ℝ)]
+    apply (div_eq_iff hq.ne').mpr
+    ring
   exact add_le_add hlow hhigh
 
 /-- Bound the representative-height part of the capped far grid by the
@@ -16542,14 +17005,21 @@ theorem cgl_far_grid_mean_bound {q : ℕ} [NeZero q] {ι : Type*} (J : Finset ι
   intro label center m U M B Q
   let F := ((q.totient : ℝ) / q) * (m * Q)
   have hF : 0 ≤ F := by
-    dsimp only [F, Q]; positivity
+    have hqL := mul_nonneg (Nat.cast_nonneg q) hL.le
+    exact
+      mul_nonneg (cgl_totient_ratio_nonneg q)
+        (mul_nonneg (Nat.cast_nonneg m)
+          (mul_nonneg zero_le_two
+            (add_nonneg (mul_nonneg (add_nonneg hqL (sq_nonneg _)) (sq_nonneg _))
+              (mul_nonneg hqL (sq_nonneg _)))))
   have hB (a : ℝ) : B a ≤ F := by
     have hsum :=
       cgl_far_fourier_square_sum (q := q) (M a)
         (fun k hk ↦ (intFrequencyBlock_nonzero_bounds hX).2 k (Finset.mem_filter.mp hk).1) (t := a)
         hL hC hD
     exact
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsum (Nat.cast_nonneg m)) (by positivity)
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsum (Nat.cast_nonneg m))
+        (cgl_totient_ratio_nonneg q)
   calc
     _ ≤ ∑ _i ∈ J, 2 * ((2 * R / δ + 2) * F) := by
       refine Finset.sum_le_sum fun i hi ↦ mul_le_mul_of_nonneg_left ?_ (by norm_num only)
@@ -16608,16 +17078,29 @@ theorem cgl_far_grid_rounding_bound {q : ℕ} [NeZero q] {ι : Type*} [Fintype �
     exact
       mul_le_mul_of_nonneg_left
         (mul_le_mul_of_nonneg_left
-          (div_le_self (by positivity) (Real.one_le_sqrt.mpr (le_max_left _ _))) hL.le)
-        (by positivity)
+          (div_le_self (cgl_height_num_nonneg hC hD) (Real.one_le_sqrt.mpr (le_max_left _ _)))
+          hL.le)
+        (inv_nonneg.mpr (Nat.cast_nonneg q))
   have hlog : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num only)
   have hW : 0 ≤ W := by
-    dsimp only [W]; positivity
+    exact
+      add_nonneg
+        (mul_nonneg zero_le_four
+          (div_nonneg (mul_nonneg (Nat.cast_nonneg _) hδ) (mul_nonneg Real.pi_pos.le hL.le)))
+        zero_le_two
+  have hH₀ (a : ℝ) : 0 ≤ H a :=
+    mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg q)) (cgl_fourier_height_nonneg hL hC hD _)
+  have hP : 0 ≤ P :=
+    mul_nonneg
+      (mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg q))
+        (mul_nonneg hL.le (mul_nonneg hC (mul_nonneg hδ hlog))))
+      (Nat.cast_nonneg _)
   have hpoint (i j : ι) : E i j ^ 2 ≤ (d i j : ℝ) * (F * ((q / d i j : ℕ) : ℝ)) ^ 2 := by
-    have hA : 0 ≤ A i j := by
-      dsimp only [A]; positivity
+    have hA : 0 ≤ A i j := by exact mul_nonneg (Real.sqrt_nonneg _) (Nat.cast_nonneg _)
     have hE : 0 ≤ E i j := by
-      dsimp only [E, P, H]; positivity
+      exact
+        add_nonneg (mul_nonneg hP hA)
+          (mul_nonneg hW (add_nonneg (mul_nonneg (hH₀ _) hA) (mul_nonneg (hH₀ _) hA)))
     have h : E i j ≤ P * A i j + W * (H₀ * A i j + H₀ * A i j) :=
       add_le_add le_rfl
         (mul_le_mul_of_nonneg_left
@@ -16673,7 +17156,9 @@ theorem cgl_prime_conductor_budget_ge {q : ℕ} (hq : q.Prime) (B : ℝ) :
   have hsingle :=
     Finset.single_le_sum (s := q.divisors) (f := fun (d : ℕ) ↦
       (d.totient : ℝ) * ((d : ℝ) * (B * ((q / d).divisors.card : ℝ)) ^ 2))
-      (fun (i : ℕ) _ ↦ by positivity) hmem
+      (fun (i : ℕ) _ ↦
+        mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)))
+      hmem
   rw [Nat.div_self hq.pos, Nat.divisors_one, Finset.card_singleton, Nat.cast_one, mul_one,
     Nat.totient_prime hq, Nat.cast_sub hq.one_lt.le, Nat.cast_one] at hsingle
   exact (le_of_eq (mul_assoc _ _ _)).trans hsingle
@@ -16706,7 +17191,8 @@ theorem cgl_conductor_energy_min {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
     exact
       (hf i j).trans
         (mul_le_mul (Real.sqrt_le_sqrt (Nat.cast_le.mpr (Nat.le_of_dvd (NeZero.pos q) hd)))
-          (mul_le_mul_of_nonneg_left hcard hB) (by positivity) (Real.sqrt_nonneg _))
+          (mul_le_mul_of_nonneg_left hcard hB) (mul_nonneg hB (Nat.cast_nonneg _))
+          (Real.sqrt_nonneg _))
   calc
     _ ≤ ∑ _i : ι, ∑ _j : ι, M ^ 2 := by
       exact
@@ -16746,8 +17232,8 @@ theorem cgl_far_poisson_energy_min {q M : ℕ} [NeZero q] (hq : Squarefree q) {�
   intro B F
   refine
     cgl_conductor_energy_min χ t hu ht hsep F (B := B)
-      (by
-        dsimp only [B]; positivity)
+      (mul_nonneg (mul_nonneg (div_nonneg (cgl_far_coeff_nonneg hC hD) Real.pi_pos.le) zero_le_four)
+        (Nat.cast_nonneg _))
       ?_
   intro i j
   refine
@@ -16794,7 +17280,7 @@ theorem cgl_near_frequency_radius {q : ℕ} [NeZero q] {L t H : ℝ} (hL : 0 < L
   have hq : 0 < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
   have hp : 0 < Real.pi * L := mul_pos Real.pi_pos hL
   rw [abs_mul (2 * Real.pi) (L * ((k : ℝ) / q)), abs_mul L, abs_div, abs_of_pos hq, abs_of_pos hL,
-    abs_of_nonneg (by positivity : 0 ≤ 2 * Real.pi)] at hk
+    abs_of_nonneg (mul_nonneg zero_le_two Real.pi_pos.le : 0 ≤ 2 * Real.pi)] at hk
   have hh : |(k : ℝ)| ≤ (q : ℝ) * H / (Real.pi * L) := by
     apply (le_div_iff₀ hp).mpr
     have h :=
@@ -16834,8 +17320,7 @@ theorem cgl_near_poisson_energy_le {q : ℕ} [NeZero q] (hq : Squarefree q) {ι 
       (Fintype.card ι : ℝ) * ((1 + u⁻¹) * (3 + 2 * Real.log (R / u + 2))) *
         (K * (2 * (M * q.divisors.card) : ℕ)) ^ 2 := by
   intro M K F
-  have hK : 0 ≤ K := by
-    dsimp only [K]; positivity
+  have hK : 0 ≤ K := by exact mul_nonneg hL.le (cgl_height_num_nonneg hC hD)
   let W (i j : ι) := K ^ 2 / max 1 |t i - t j|
   refine
     le_trans ?_ (cgl_weighted_error_energy (M := M) χ t hu hR hK hwindow hsep W (fun _ _ ↦ le_rfl))
@@ -16848,19 +17333,40 @@ theorem cgl_near_poisson_energy_le {q : ℕ} [NeZero q] (hq : Squarefree q) {ι 
       (fun k hk ↦
         ⟨(hU i j k hk).1,
           cgl_near_frequency_radius (q := q) hL (hU i j k hk).2.1 (hU i j k hk).2.2⟩)
-      (show 0 ≤ B by
-        dsimp only [B]; positivity)
+      (show 0 ≤ B from cgl_fourier_height_nonneg hL hC hD _)
       (fun k _ ↦
         scaled_phase_fourier_height_le w hz hL (t i - t j) ((k : ℝ) / q) (f i j) (hf i j) w' hw hw'
           hC hD hamp hder)
   have h :=
     (squarefree_poisson_block_norm_le hq (χ i) (χ j) (f i j) (U i j)).trans
-      (mul_le_mul_of_nonneg_left hbound (by positivity))
+      (mul_le_mul_of_nonneg_left hbound
+        (mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg q)) (Real.sqrt_nonneg _)))
   refine (pow_le_pow_left₀ (norm_nonneg _) h 2).trans_eq ?_
   dsimp only [B, W, K]
   rw [← mul_div_assoc L, div_mul_eq_mul_div, ← mul_div_assoc, div_pow,
     Real.sq_sqrt (zero_le_one.trans (le_max_left _ _))]
   ring
+
+/-- The physical length cancels from the continuous part of a rounded frequency
+radius. Only the added unit contributes an extra length to the near error. -/
+private theorem cgl_radius_mul {L : ℝ} (hL : 0 < L) (x : ℝ) :
+    L * (x / (Real.pi * L) + 1) = x / Real.pi + L := by
+  rw [mul_add, mul_one, ← div_div, mul_div_cancel₀ _ hL.ne']
+
+/-- For nonnegative amplitude and derivative bounds the stationary remainder
+coefficient is a sum of nonnegative multiples. It bounds the large near errors. -/
+private theorem cgl_remainder_nonneg {C D : ℝ} (hC : 0 ≤ C) (hD : 0 ≤ D) : 0 ≤ 32 * C + 20 * D := by
+  exact add_nonneg (mul_nonneg (by norm_num only) hC) (mul_nonneg (by norm_num only) hD)
+
+/-- For positive length and nonnegative height and remainder bound, the near
+coefficient is nonnegative. Its two terms use the height and the fixed cutoff. -/
+private theorem cgl_near_coeff_nonneg (q : ℕ) {K R L : ℝ} (hK : 0 ≤ K) (hR : 0 ≤ R) (hL : 0 < L) :
+    0 ≤ 2 * K * (q : ℝ)⁻¹ * ((q : ℝ) / Real.pi * R ^ (2 / 5 : ℝ) + L / 32 ^ (3 / 5 : ℝ)) := by
+  exact
+    mul_nonneg (mul_nonneg (mul_nonneg zero_le_two hK) (inv_nonneg.mpr (Nat.cast_nonneg q)))
+      (add_nonneg
+        (mul_nonneg (div_nonneg (Nat.cast_nonneg _) Real.pi_pos.le) (Real.rpow_nonneg hR _))
+        (div_nonneg hL.le (Real.rpow_nonneg (by norm_num only) _)))
 
 /-- The large-height error on near frequencies costs the intrinsic
 frequency radius times the pointwise three-fifths height saving. Rounding
@@ -16871,9 +17377,12 @@ theorem cgl_near_radius_error_le (q : ℕ) {L h R : ℝ} (hL : 0 < L) (hh : 32 �
   have hh₀ : 0 < h := (by norm_num only : (0 : ℝ) < 32).trans_le hh
   have hp : 0 < h ^ (3 / 5 : ℝ) := Real.rpow_pos_of_pos hh₀ _
   have hq : 0 ≤ (q : ℝ) / Real.pi := div_nonneg (Nat.cast_nonneg _) Real.pi_pos.le
-  have hc := (Nat.ceil_lt_add_one (show 0 ≤ (q : ℝ) * h / (Real.pi * L) by positivity)).le
+  have hc :=
+    (Nat.ceil_lt_add_one
+        (show 0 ≤ (q : ℝ) * h / (Real.pi * L) from
+          div_nonneg (mul_nonneg (Nat.cast_nonneg _) hh₀.le) (mul_nonneg Real.pi_pos.le hL.le))).le
   have he : L * ((q : ℝ) * h / (Real.pi * L) + 1) = (q : ℝ) / Real.pi * h + L := by
-    field_simp [Real.pi_ne_zero, hL.ne']
+    rw [cgl_radius_mul hL, div_mul_eq_mul_div]
   refine (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hc hL.le) hp.le).trans ?_
   have hfrac : h / h ^ (3 / 5 : ℝ) = h ^ (2 / 5 : ℝ) := by
     calc
@@ -16883,7 +17392,7 @@ theorem cgl_near_radius_error_le (q : ℕ) {L h R : ℝ} (hL : 0 < L) (hh : 32 �
   rw [he, add_div, mul_div_assoc, hfrac]
   exact
     add_le_add (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hh₀.le hR (by norm_num only)) hq)
-      (div_le_div_of_nonneg_left hL.le (by positivity)
+      (div_le_div_of_nonneg_left hL.le (Real.rpow_pos_of_pos (by norm_num only) _)
         (Real.rpow_le_rpow (by norm_num only) hh (by norm_num only)))
 
 /-- Bound the Poisson sum of a three-fifths approximation error on near
@@ -16903,7 +17412,8 @@ theorem cgl_near_error_gauss_le {q : ℕ} [NeZero q] (hq : Squarefree q) (ρ : D
   have hmass :=
     cgl_normalized_gauss_mass_le (M := M) hq ρ U
       (fun k hk ↦ ⟨(hU k hk).1, cgl_near_frequency_radius hL le_rfl (hU k hk).2⟩)
-  have hc : 0 ≤ L * K / |t| ^ (3 / 5 : ℝ) := by positivity
+  have hc : 0 ≤ L * K / |t| ^ (3 / 5 : ℝ) :=
+    div_nonneg (mul_nonneg hL.le hK) (Real.rpow_nonneg (abs_nonneg _) _)
   refine (norm_sum_le _ _).trans ?_
   calc
     _ ≤ ∑ k ∈ U, (L * K / |t| ^ (3 / 5 : ℝ)) * ‖g k‖ := by
@@ -16924,7 +17434,11 @@ theorem cgl_near_error_gauss_le {q : ℕ} [NeZero q] (hq : Squarefree q) (ρ : D
       ring
     _ ≤ _ := by
       refine
-        (mul_le_mul_of_nonneg_left (cgl_near_radius_error_le q hL ht hR) (by positivity)).trans_eq
+        (mul_le_mul_of_nonneg_left (cgl_near_radius_error_le q hL ht hR)
+              (mul_nonneg (Real.sqrt_nonneg _)
+                (mul_nonneg
+                  (mul_nonneg (mul_nonneg zero_le_two hK) (inv_nonneg.mpr (Nat.cast_nonneg q)))
+                  (Nat.cast_nonneg _)))).trans_eq
           ?_
       ring
 
@@ -16956,7 +17470,9 @@ theorem cgl_large_near_error_energy {q : ℕ} [NeZero q] (hq : Squarefree q) {ι
         (fun n hn ↦ ⟨(hU i j n hn).1, (hU i j n hn).2.2⟩) (he i j)
   · dsimp only [F, B]
     rw [Finset.not_nonempty_iff_eq_empty.mp h, Finset.sum_empty, norm_zero]
-    positivity
+    exact
+      mul_nonneg (Real.sqrt_nonneg _)
+        (mul_nonneg (cgl_near_coeff_nonneg q hK hR₀ hL) (Nat.cast_nonneg _))
 
 /-- Combine three residual kernels without charging a constant to their
 squared energies. Each bound is in the square-root energy scale. -/
@@ -17073,12 +17589,12 @@ theorem cgl_split_poisson_error_le {q M : ℕ} [NeZero q] (hq : Squarefree q) {�
         obtain ⟨hku, hfar⟩ := Finset.mem_filter.mp hk₀
         exact he i j k hku hfar hl)
   have hW (B : ℝ) : 0 ≤ W B := by
-    dsimp only [W]; positivity
-  have hsmall : 0 ≤ Bsmall := by
-    have hlog : 0 ≤ Real.log (R / u + 2) :=
-      Real.log_nonneg (by linarith only [div_nonneg hR₀ hu.le])
-    dsimp only [Bsmall]
-    positivity
+    exact
+      mul_nonneg (Nat.cast_nonneg _)
+        (Finset.sum_nonneg fun _ _ ↦
+          mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)))
+  have hsmall : 0 ≤ Bsmall :=
+    mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (cgl_height_nonneg hu hR₀)) (sq_nonneg _)
   simp only [hJ]
   exact
     cgl_three_kernel_le F G H (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
@@ -17184,7 +17700,7 @@ theorem cgl_stationary_poisson_error_le {q M : ℕ} [NeZero q] (hq : Squarefree 
   intro a E g J W Bfar Bnear m Bsmall
   refine
     cgl_split_poisson_error_le hq χ t hu hT hR₀ hR hsep w hz hL hC hD (K := 32 * C + 20 * D)
-      (by positivity) f hf w' hw hw' hamp hder U hU a ?_ ?_
+      (cgl_remainder_nonneg hC hD) f hf w' hw hw' hamp hder U hU a ?_ ?_
   · exact fun _ _ _ _ h ↦ cgl_stationary_value_zero w h
   · intro i j k hk _ ht
     have hq₀ : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
@@ -17436,7 +17952,7 @@ theorem cgl_amplified_stationary_main {q : ℕ} [NeZero q] (H : DirichletCharact
     band (t₀ - t') ∈ K ∧ τ (band (t₀ - t')) ≤ |t₀ - t'| :=
     cgl_height_band_active hactive (hwindow (⟨χ', ⟨t', ht'⟩⟩ : CglPoissonSample H) ⟨χ₀, ⟨t₀, ht₀⟩⟩)
   have hτ (h : ℕ) (_ : h ∈ K) : 0 < τ h := by
-    dsimp only [τ]; positivity
+    dsimp only [τ]; exact Nat.cast_pos.mpr (pow_pos zero_lt_two _)
   have hA (h : ℕ) (_ : h ∈ K) : 0 ≤ height h := Nat.cast_nonneg _
   have hwidth (h : ℕ) (_ : h ∈ K) : height h ≤ 2 * τ h := by
     dsimp only [height, τ]
@@ -17456,7 +17972,7 @@ theorem cgl_amplified_stationary_main {q : ℕ} [NeZero q] (H : DirichletCharact
     exact
       cgl_product_divisors_le hk (Finset.mem_Ioc.mpr ⟨hp, hn'.trans (Nat.mul_le_mul_right Y hm)⟩)
   have hB : 0 ≤ B := by
-    dsimp only [B]; positivity
+    dsimp only [B]; exact cgl_stationary_coeff_nonneg L C D m
   have hmain :
     (∑ h ∈ K, cglPoissonBandBound ⌈Z h⌉₊ Y m (cap h) H U c Tb r B (τ h)) / (r * V ^ 2) ≤
       N * mainEnergy := by
@@ -17612,7 +18128,10 @@ theorem exists_cgl_split_count_of_energy {q : ℕ} [NeZero q] (w : ℝ → ℝ)
   intro H hsep L hL U a f hf V A B C F β hV hβ hlarge K J N E Γ d hJ hd
   have hN : 0 ≤ N := Nat.cast_nonneg _
   have hΓ : 0 ≤ Γ := by
-    dsimp only [Γ]; positivity
+    exact
+      add_nonneg
+        (add_nonneg (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _))
+        (Real.sqrt_nonneg _)
   have he :
     Real.sqrt (N * A) + (Real.sqrt (N * B) + Real.sqrt (N * C) + Real.sqrt (N * F)) + N * β =
       Γ * Real.sqrt N + β * N := by
@@ -17814,8 +18333,7 @@ theorem cgl_split_band_uniform (q Y k : ℕ) {R L X L₁ S T r : ℝ} (hL : 0 < 
     apply mul_le_mul (cgl_dual_sieve_factor_mono q hproduct hT)
     · exact Nat.cast_le.mpr (cgl_product_cap_mono k hproduct)
     · exact Nat.cast_nonneg _
-    · unfold cglDualSieveFactor
-      positivity
+    · exact cgl_dual_sieve_nonneg q P hT r
   have hs : 2 * ((q : ℝ) * max 1 R / Real.pi) + Y + 1 ≤ S :=
     (add_le_add (add_le_add le_rfl hL₁) le_rfl).trans hscale
   calc
@@ -17850,16 +18368,12 @@ theorem cgl_split_main_uniform (q Y k m m₀ : ℕ) {R L X L₁ S T r V C D E : 
   have hY₁ : (Y : ℝ) ≤ 2 * L₁ := hY.trans (mul_le_mul_of_nonneg_left hL₁ (by norm_num only))
   have hband := cgl_split_band_uniform q Y k (X := X) hL hY hY₁ hS hscale hT hr hlog
   have hS₁ : 1 ≤ S := (le_max_left 1 R).trans hS
-  have hS₀ : 0 ≤ S := zero_le_one.trans hS₁
-  have hlogS : 0 ≤ Real.log S := Real.log_nonneg hS₁
-  have hlog₂ : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num only)
-  have hF : 0 ≤ F := by
-    dsimp only [F]
-    positivity
+  have hF : 0 ≤ F := cgl_uniform_sieve_nonneg q k hS₁ hT (mul_nonneg hr (sq_nonneg V))
   let A := (m + 1 : ℝ) * (q.divisors.card : ℝ) ^ 2 * (B / (Real.pi * L))
   have hA : 0 ≤ A := by
-    dsimp only [A, B]
-    positivity
+    exact
+      mul_nonneg (mul_nonneg (Nat.cast_add_one_pos m).le (sq_nonneg _))
+        (div_nonneg (cgl_stationary_coeff_nonneg L C D m) (mul_nonneg Real.pi_pos.le hL.le))
   calc
     _ ≤ (A * E) * F := by
       dsimp only [F]
@@ -17882,22 +18396,39 @@ theorem cgl_split_small_uniform (q : ℕ) {L L₁ u R C D : ℝ} (hL : 0 < L) (h
     A * (L * (12 * C + D) * (2 * (M * q.divisors.card) : ℕ)) ^ 2 ≤
       A * ((q * 32 / Real.pi + L₁) * (12 * C + D) * (2 * (q.divisors.card : ℝ))) ^ 2 := by
   intro M A
-  have hround : (M : ℝ) < (q : ℝ) * 32 / (Real.pi * L) + 1 := Nat.ceil_lt_add_one (by positivity)
+  have hround : (M : ℝ) < (q : ℝ) * 32 / (Real.pi * L) + 1 :=
+    Nat.ceil_lt_add_one
+      (div_nonneg (mul_nonneg (Nat.cast_nonneg _) (by norm_num only))
+        (mul_nonneg Real.pi_pos.le hL.le))
   have hmul : L * M ≤ (q : ℝ) * 32 / Real.pi + L₁ := by
     calc
       _ ≤ L * ((q : ℝ) * 32 / (Real.pi * L) + 1) := mul_le_mul_of_nonneg_left hround.le hL.le
-      _ = (q : ℝ) * 32 / Real.pi + L := by field_simp [Real.pi_ne_zero, hL.ne']
+      _ = (q : ℝ) * 32 / Real.pi + L := cgl_radius_mul hL _
       _ ≤ _ := add_le_add_right hL₁ _
-  have hlog : 0 ≤ Real.log (R / u + 2) := Real.log_nonneg (by linarith only [div_nonneg hR hu.le])
+  apply mul_le_mul_of_nonneg_left _ (cgl_height_nonneg hu hR)
   apply
-    mul_le_mul_of_nonneg_left _
-      (by
-        dsimp only [A]; positivity)
-  apply pow_le_pow_left₀ (by positivity)
+    pow_le_pow_left₀
+      (mul_nonneg (mul_nonneg hL.le (cgl_height_num_nonneg hC hD)) (Nat.cast_nonneg _))
   simp only [Nat.cast_mul, Nat.cast_ofNat]
   calc
     _ = (L * M) * ((12 * C + D) * (2 * (q.divisors.card : ℝ))) := by ring
-    _ ≤ _ := (mul_le_mul_of_nonneg_right hmul (by positivity)).trans_eq (mul_assoc _ _ _).symm
+    _ ≤ _ :=
+      (mul_le_mul_of_nonneg_right hmul
+            (mul_nonneg (cgl_height_num_nonneg hC hD)
+              (mul_nonneg zero_le_two (Nat.cast_nonneg _)))).trans_eq
+        (mul_assoc _ _ _).symm
+
+/-- For positive length and cutoff, a nonnegative phase range and amplitude
+give a nonnegative truncation term. Each power has a nonnegative base. -/
+private theorem cgl_trunc_term_nonneg (q s : ℕ) {L R P X : ℝ} (hL : 0 < L) (hR : 0 ≤ R) (hP : 0 ≤ P)
+    (hX : 0 < X) :
+    0 ≤
+      (q : ℝ)⁻¹ * (L * P) *
+        (((q : ℝ) / (2 * Real.pi * L) * (R + (s + 2 : ℕ))) ^ (s + 2) * (X ^ s)⁻¹) := by
+  have h := mul_nonneg (cgl_phase_nonneg q hL) (add_nonneg hR (Nat.cast_nonneg (s + 2)))
+  exact
+    mul_nonneg (mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg q)) (mul_nonneg hL.le hP))
+      (mul_nonneg (pow_nonneg h _) (inv_nonneg.mpr (pow_nonneg hX.le _)))
 
 /-- Count separated samples detected by a polynomial on a short interval.
 Zero padding preserves its energy, and the smooth cutoff gives a Fourier
@@ -17970,7 +18501,7 @@ theorem exists_cgl_split_interval_count {q : ℕ} [NeZero q] (s : ℕ) :
   obtain ⟨hsub, hzero, hs, hp, henergy⟩ := cgl_detector_interval_pad (q := q) U c hA hB hU
   have hL : 0 < L := by
     dsimp only [L]
-    positivity
+    exact div_pos (mul_pos zero_lt_four hA) (by norm_num only)
   have h₁ : cglDetectorBump 1 = 0 := by
     apply cglDetectorBump.zero_of_le_dist
     change (1 / 2 : ℝ) ≤ dist 1 (3 / 2)
@@ -17987,7 +18518,7 @@ theorem exists_cgl_split_interval_count {q : ℕ} [NeZero q] (s : ℕ) :
   choose f hf ht using fun i j ↦ hphase (q := q) hR hL (hwin i j)
   have hT : 0 ≤ T := by
     dsimp only [T]
-    positivity
+    exact cgl_trunc_term_nonneg q s hL hR hP hX
   have hm : ⌈X⌉₊ ≤ 2 ^ m := (Nat.lt_pow_succ_log_self (by decide) _).le
   have hlarge' (x : DirichletCharacter ℂ q × ℝ) (hx : x ∈ J) :
     V ≤ ‖hybridDirichletPoly U' (fun n ↦ c' n * x.1 (n : ZMod q)) x.2‖ := by
@@ -18016,7 +18547,10 @@ private theorem cgl_uniform_count_split {N E E₀ V F F₀ A A₀ B C D G₀ β 
         N ≤
           2 * (F * E / d) + ((Real.sqrt A + Real.sqrt B + Real.sqrt C + Real.sqrt D) * E / d) ^ 2) :
     N ≤ (4 * F₀ / V ^ 2) * E + ((2 * (Real.sqrt (A₀ * E₀) + G₀) / V ^ 2) ^ 2) * E ^ 2 := by
-  refine cgl_uniform_piece_count hE hcap hV hF hF' hA hA₀ (by positivity) hG hβ hβ₀ htail ?_
+  refine
+    cgl_uniform_piece_count hE hcap hV hF hF' hA hA₀
+      (add_nonneg (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _)) hG hβ
+      hβ₀ htail ?_
   intro hd
   rw [← add_assoc, ← add_assoc]
   exact h hd
@@ -18084,16 +18618,15 @@ theorem exists_cgl_split_interval_uniform {q : ℕ} [NeZero q] (s : ℕ) :
     hV hru hH c hlarge k hk L₁ S β₀ m₀ hL₁ hm hS hscale hlog hβ₀ L F A₀ W Bfar₀ Bnear₀ Bsmall₀ B₀ T
     E E₀ hcap hβ htail
   have hL : 0 < L := by
-    dsimp only [L]; positivity
+    dsimp only [L]; exact div_pos (mul_pos zero_lt_four hA) (by norm_num only)
   have hL₁' : 0 ≤ L₁ := hL.le.trans hL₁
   have hu' : 0 < u := zero_lt_one.trans_le hu
   have hS₁ : 1 ≤ S := (le_max_left 1 R).trans hS
-  have hS₀ : 0 ≤ S := zero_le_one.trans hS₁
-  have hlogS := Real.log_nonneg hS₁
-  have hlog₂ : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num only)
+  have hF :=
+    cgl_uniform_sieve_nonneg q k hS₁ (zero_le_one.trans hTb) (mul_nonneg hr.le (sq_nonneg V))
   have hE : 0 ≤ E := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   have hA₀ : 0 ≤ A₀ := by
-    dsimp only [A₀, F]; positivity
+    exact mul_nonneg (mul_nonneg (cgl_main_factor_nonneg q C D hF) hL₁') (sq_nonneg _)
   let Bfar := ((2 * C + D) / Real.pi) * 4 * (Nat.log 2 ⌈X⌉₊ + 1 : ℕ)
   let Bnear :=
     2 * (32 * C + 20 * D) * (q : ℝ)⁻¹ *
@@ -18109,26 +18642,20 @@ theorem exists_cgl_split_interval_uniform {q : ℕ} [NeZero q] (s : ℕ) :
     have hc := mul_le_mul_of_nonneg_right hab hd₂
     have hs := pow_le_pow_left₀ (mul_nonneg ha hd₂) hc 2
     exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hs hd₁) (Nat.cast_nonneg d.totient)
-  have hfar : Bfar ≤ Bfar₀ := mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hm) (by positivity)
+  have hcoef := mul_nonneg (div_nonneg (cgl_far_coeff_nonneg hC hD) Real.pi_pos.le) zero_le_four
+  have hfar : Bfar ≤ Bfar₀ := mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hm) hcoef
   have hnear : Bnear ≤ Bnear₀ :=
-    mul_le_mul_of_nonneg_left (add_le_add_right (div_le_div_of_nonneg_right hL₁ (by positivity)) _)
-      (by positivity)
+    mul_le_mul_of_nonneg_left
+      (add_le_add_right (div_le_div_of_nonneg_right hL₁ (Real.rpow_nonneg (by norm_num only) _)) _)
+      (mul_nonneg (mul_nonneg zero_le_two (cgl_remainder_nonneg hC hD))
+        (inv_nonneg.mpr (Nat.cast_nonneg q)))
   have hsmall : Bsmall ≤ Bsmall₀ := cgl_split_small_uniform q hL hL₁ hu' hR hC hD
   have hres : Real.sqrt (W Bfar) + Real.sqrt Bsmall + Real.sqrt (W Bnear) ≤ B₀ :=
     add_le_add
-      (add_le_add
-        (Real.sqrt_le_sqrt
-          (hmono
-            (by
-              dsimp only [Bfar]; positivity)
-            hfar))
+      (add_le_add (Real.sqrt_le_sqrt (hmono (mul_nonneg hcoef (Nat.cast_nonneg _)) hfar))
         (Real.sqrt_le_sqrt hsmall))
-      (Real.sqrt_le_sqrt
-        (hmono
-          (by
-            dsimp only [Bnear]; positivity)
-          hnear))
-  have hY : (⌊2 * L⌋₊ : ℝ) ≤ 2 * L := Nat.floor_le (by positivity)
+      (Real.sqrt_le_sqrt (hmono (cgl_near_coeff_nonneg q (cgl_remainder_nonneg hC hD) hR hL) hnear))
+  have hY : (⌊2 * L⌋₊ : ℝ) ≤ 2 * L := Nat.floor_le (mul_nonneg zero_le_two hL.le)
   have hmain :=
     cgl_split_main_uniform q ⌊2 * L⌋₊ k _ m₀ (X := X) (V := V) (C := C) (D := D) hL hL₁ hY hm hS
       hscale (zero_le_one.trans hTb) hr.le hlog hE
@@ -18207,22 +18734,21 @@ theorem exists_cgl_split_scale_count {q : ℕ} [NeZero q] {α ε η : ℝ} (hα 
   have hL₁' : 0 ≤ L₁ := hL.le.trans hL₁
   have hS₁ : 1 ≤ S := (le_max_left 1 R).trans hS
   have hS₀ : 0 < S := zero_lt_one.trans_le hS₁
-  have hQ : 0 ≤ Q := by
-    dsimp only [Q]; positivity
+  have hQ : 0 ≤ Q := by exact mul_nonneg (cgl_phase_nonneg q hL) (add_nonneg hR (Nat.cast_nonneg _))
   obtain ⟨hX, _, hcut⟩ := poisson_cutoff_scaling (Real.rpow_pos_of_pos hS₀ ε) hQ s
   have hm : Nat.log 2 ⌈X⌉₊ + 1 ≤ m₀ :=
     (cgl_detector_cutoff_uniform q s hL₀ hlo hR hS₁ hα hε.le hphase).2
   have hphase' := cgl_detector_phase_of_lower q hL₀ hlo hR hphase
-  have htail' := (hs hS₁ (by positivity) hR hphase').2
-  have hβ₀ : 0 ≤ β₀ := by
-    dsimp only [β₀]; positivity
+  have htail' := (hs hS₁ (cgl_phase_nonneg q hL) hR hphase').2
+  have hβ₀ : 0 ≤ β₀ := by exact cgl_tail_nonneg hL₁' hP hS₀.le s η
   have hβ : (q : ℝ) * (((q : ℝ)⁻¹ * (L * P)) * (Q ^ (s + 2) * (X ^ s)⁻¹)) ≤ β₀ := by
     have hq₀ : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
     rw [← mul_assoc (q : ℝ) ((q : ℝ)⁻¹ * (L * P)), ← mul_assoc (q : ℝ) ((q : ℝ)⁻¹),
       mul_inv_cancel₀ hq₀, one_mul, ← div_eq_mul_inv]
     exact
       (mul_le_mul_of_nonneg_left (hcut.trans htail') (mul_nonneg hL.le hP)).trans
-        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hL₁ hP) (by positivity))
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hL₁ hP)
+          (mul_nonneg (sq_nonneg _) (Real.rpow_nonneg hS₀.le _)))
   exact
     hcount hq J hu hR hwindow hsep hA hB w' hw hw' hC hD hamp hder hX U hU hTb hr hV hru hH c hlarge
       hk hL₁ hm hS hscale hlog hβ₀ hcap hβ htail
@@ -18304,11 +18830,12 @@ theorem exists_cgl_primitive_split_count {q : ℕ} [NeZero q] {α ε η : ℝ} (
       (lt_div_iff₀ (Nat.cast_pos.mpr hU)).mpr (by simpa only [one_mul] using Nat.cast_lt.mpr hUV)
     have hp := Real.log_pos hrat
     dsimp only [v]
-    positivity
+    exact cgl_threshold_pos hp j₀ Y
   let c₁ := 4 * (L₁ * D₀) / v ^ 2
   let c₂ := (2 * (Real.sqrt (A₀ * E) + B₀) / v ^ 2) ^ 2
   have hc₁ : 0 ≤ c₁ := by
-    dsimp only [c₁, L₁]; positivity
+    have hy : 0 ≤ L₁ := div_nonneg (mul_nonneg zero_le_four (Nat.cast_nonneg Y)) (by norm_num only)
+    exact div_nonneg (mul_nonneg zero_le_four (mul_nonneg hy hD₀)) (sq_nonneg _)
   have hc₂ : 0 ≤ c₂ := sq_nonneg _
   have h := cgl_primitive_short_count hq hU hUV.le hσ hσ' W hzero hc₂ (C := c₁)
   dsimp only at h
@@ -18331,9 +18858,12 @@ theorem exists_cgl_primitive_split_count {q : ℕ} [NeZero q] {α ε η : ℝ} (
     · let A' := (3 + (p.2.val : ℝ)) * M / 3
       let B' := (4 + (p.2.val : ℝ)) * M / 3
       have hM : 0 < M := by
-        dsimp only [M]; positivity
+        dsimp only [M]; exact Nat.cast_pos.mpr (pow_pos zero_lt_two _)
       have hA' : 0 < A' := by
-        dsimp only [A']; positivity
+        dsimp only [A'];
+        exact
+          div_pos (mul_pos (add_pos_of_pos_of_nonneg (by norm_num only) (Nat.cast_nonneg _)) hM)
+            (by norm_num only)
       have hbnd (n : ℕ) (hn : n ∈ I) : (n : ℝ) ∈ Set.Icc M (2 * M) := by
         obtain ⟨hnG, hj, _⟩ := Finset.mem_filter.mp hn
         have hnU := Finset.mem_filter.mp hnG
@@ -18356,7 +18886,7 @@ theorem exists_cgl_primitive_split_count {q : ℕ} [NeZero q] {α ε η : ℝ} (
         ⟨by exact_mod_cast Nat.succ_le_of_lt hnU.1, Nat.cast_le.mpr hnU.2⟩
       obtain ⟨hlo, hhi⟩ := cgl_detector_interval_length (hgeom n hn).2 ⟨n, (hgeom n hn).1, hng⟩
       have hL₀ : 0 < L₀ := by
-        dsimp only [L₀]; positivity
+        exact div_pos (mul_pos zero_lt_four (Nat.cast_add_one_pos _)) (by norm_num only)
       have hsI : I ⊆ G := Finset.filter_subset _ _
       have hsG : G ⊆ U₀ := Finset.filter_subset _ _
       have hEI : (∑ n ∈ I, ‖c n‖ ^ 2) ≤ e :=
@@ -18482,12 +19012,12 @@ private theorem cgl_split_poisson_error_bound {q : ℕ} [NeZero q] (hq : Squaref
         obtain ⟨hku, hfar⟩ := Finset.mem_filter.mp hk₀
         exact he i j k hku hfar hl)
   have hW (B : ℝ) : 0 ≤ W B := by
-    dsimp only [W]; positivity
-  have hsmall : 0 ≤ Bsmall := by
-    have hlog : 0 ≤ Real.log (R / u + 2) :=
-      Real.log_nonneg (by linarith only [div_nonneg hR₀ hu.le])
-    dsimp only [Bsmall]
-    positivity
+    exact
+      mul_nonneg (Nat.cast_nonneg _)
+        (Finset.sum_nonneg fun _ _ ↦
+          mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)))
+  have hsmall : 0 ≤ Bsmall :=
+    mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (cgl_height_nonneg hu hR₀)) (sq_nonneg _)
   have hBfar : 0 ≤ Bfar :=
     (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _).trans hF
   simp only [hJ]
@@ -18588,7 +19118,7 @@ private theorem cgl_stationary_poisson_error_min {q M : ℕ} [NeZero q] (hq : Sq
   intro a E g J W Bfar Bnear m Bsmall
   refine
     cgl_split_poisson_error_min hq χ t hu hT hR₀ hR hsep w hz hL hC hD (K := 32 * C + 20 * D)
-      (by positivity) f hf w' hw hw' hamp hder U hU a ?_ ?_
+      (cgl_remainder_nonneg hC hD) f hf w' hw hw' hamp hder U hU a ?_ ?_
   · exact fun _ _ _ _ h ↦ cgl_stationary_value_zero w h
   · intro i j k hk _ ht
     have hq₀ : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
@@ -18774,7 +19304,13 @@ private theorem cgl_pair_energy_absorb {N A B C F b β : ℝ} (hN : 0 ≤ N) (hb
       (add_le_add (le_refl (Real.sqrt (N * A)))
         (add_le_add (add_le_add hfar (le_refl (Real.sqrt (N * C)))) (le_refl (Real.sqrt (N * F)))))
       (le_refl (N * β))
-  apply pow_le_pow_left₀ (by positivity) _ 2
+  apply
+    pow_le_pow_left₀
+      (add_nonneg
+        (add_nonneg (Real.sqrt_nonneg _)
+          (add_nonneg (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _)))
+        (mul_nonneg hN hβ))
+      _ 2
   refine hsum.trans_eq ?_
   simp only [mul_zero, Real.sqrt_zero, zero_add]
   ring
@@ -18882,7 +19418,13 @@ theorem exists_cgl_sample_count_min {q : ℕ} [NeZero q] (w : ℝ → ℝ) (hws 
   · intro hd'
     have hb : 0 ≤ b := by
       dsimp only [b, Bfar]
-      positivity
+      exact
+        mul_nonneg (Real.sqrt_nonneg _)
+          (mul_nonneg
+            (mul_nonneg
+              (mul_nonneg (div_nonneg (cgl_far_coeff_nonneg hC hD) Real.pi_pos.le) zero_le_four)
+              (Nat.cast_nonneg _))
+            (Nat.cast_nonneg _))
     have he : b ^ 2 = (q : ℝ) * (Bfar * q.divisors.card) ^ 2 := by
       dsimp only [b]
       rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg q)]
@@ -18974,7 +19516,7 @@ theorem cgl_stationary_residual_grouped {q : ℕ} [NeZero q] (hq : Squarefree q)
           (hf i j) w' hw hw' hC hD hamp hder
     have hh :=
       cgl_split_poisson_error_bound hq χ t hu hT hR₀ hR hsep w hz hL hC hD (K := 32 * C + 20 * D)
-        (by positivity) f hf w' hw hw' hamp hder U
+        (cgl_remainder_nonneg hC hD) f hf w' hw hw' hamp hder U
         (fun k hk ↦ ((intFrequencyBlock_nonzero_bounds hX).2 k hk).1) a
         (fun _ _ _ _ h ↦ cgl_stationary_value_zero w h) hstation hfar
     dsimp only at hh
@@ -19312,7 +19854,7 @@ theorem exists_cgl_grouped_interval_count {q : ℕ} [NeZero q] (s : ℕ) :
   obtain ⟨hsub, hzero, hs, hp, henergy⟩ := cgl_detector_interval_pad (q := q) U c hA hB hU
   have hL : 0 < L := by
     dsimp only [L]
-    positivity
+    exact div_pos (mul_pos zero_lt_four hA) (by norm_num only)
   have h₁ : cglDetectorBump 1 = 0 := by
     apply cglDetectorBump.zero_of_le_dist
     change (1 / 2 : ℝ) ≤ dist 1 (3 / 2)
@@ -19329,7 +19871,7 @@ theorem exists_cgl_grouped_interval_count {q : ℕ} [NeZero q] (s : ℕ) :
   choose f hf ht using fun i j ↦ hphase (q := q) hR hL (hwin i j)
   have hT : 0 ≤ T := by
     dsimp only [T]
-    positivity
+    exact cgl_trunc_term_nonneg q s hL hR hP hX
   have hm : ⌈X⌉₊ ≤ 2 ^ m := (Nat.lt_pow_succ_log_self (by decide) _).le
   have hlarge' (x : DirichletCharacter ℂ q × ℝ) (hx : x ∈ J) :
     V ≤ ‖hybridDirichletPoly U' (fun n ↦ c' n * x.1 (n : ZMod q)) x.2‖ := by
@@ -19518,7 +20060,9 @@ theorem cgl_poisson_trunc_coeff_radius {q M : ℕ} [NeZero q] (hq : Squarefree q
     rw [cgl_frequency_gcd_eq] at hg
     exact ⟨hk₀, hkM, hg ▸ Nat.gcd_dvd_right q k.natAbs⟩
   exact
-    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hd) (by positivity))
+    mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hd)
+        (mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)))
       (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
 /-- Bound each gcd block using a separate Fourier coefficient envelope.
@@ -19567,7 +20111,8 @@ theorem cgl_poisson_trunc_profile_le {q M : ℕ} [NeZero q] (hq : Squarefree q) 
     _ ≤
         ((2 * (M / d) : ℕ) : ℝ) * (((ρ i j).conductor : ℝ) * (d : ℝ) ^ 2) *
           (((2 * (M / d) : ℕ) : ℝ) * (B i j d) ^ 2) :=
-      mul_le_mul_of_nonneg_left hs (by positivity)
+      mul_le_mul_of_nonneg_left hs
+        (mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)))
     _ = _ := by
       dsimp only [ρ]
       simp only [Nat.cast_mul]
@@ -19604,11 +20149,13 @@ private theorem scaled_phase_coeff_at_gcd {q : ℕ} [NeZero q] {L t : ℝ} (hL :
     rw [← Int.cast_abs, ← Int.natCast_natAbs, Int.cast_natCast]
     exact Nat.cast_le.mpr hdk
   rw [abs_div, abs_of_pos hq₀] at h₁
-  have hp : 0 < (2 * Real.pi * ((d : ℝ) / q) * L) ^ m := by positivity
+  have hπ := mul_pos (zero_lt_two : (0 : ℝ) < 2) Real.pi_pos
+  have hbase := mul_pos (mul_pos hπ (div_pos (Nat.cast_pos.mpr hd) hq₀)) hL
+  have hp := pow_pos hbase m
   have hden : (2 * Real.pi * ((d : ℝ) / q) * L) ^ m ≤ (2 * Real.pi * (|(k : ℝ)| / q) * L) ^ m :=
-    pow_le_pow_left₀ (by positivity)
+    pow_le_pow_left₀ (hbase.le)
       (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hkAbs hq₀.le) (by positivity)) hL.le)
+        (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hkAbs hq₀.le) (hπ.le)) hL.le)
       _
   have hn :
     0 ≤
@@ -19688,6 +20235,18 @@ theorem cgl_trunc_profile_conductor_sum {q M : ℕ} [NeZero q] {ι : Type*} [Fin
   simpa only [Real.sq_sqrt (hE _)] using
     cgl_conductor_square_sum χ t hu ht hsep (fun a ↦ Real.sqrt (E a))
 
+/-- The scaled conductor denominator is nonnegative for positive length
+and natural divisor and modulus. Its sign permits comparing the numerator sums. -/
+private theorem cgl_scaled_den_nonneg (d q m : ℕ) {L : ℝ} (hL : 0 < L) :
+    0 ≤ (2 * Real.pi * ((d : ℝ) / q) * L) ^ m := by
+  exact
+    pow_nonneg
+      (mul_nonneg
+        (mul_nonneg (mul_nonneg zero_le_two Real.pi_pos.le)
+          (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)))
+        hL.le)
+      _
+
 /-- Aggregate the scaled logarithmic Poisson energy by conductor for
 height-separated samples. The common Fourier envelope retains the decay
 at each gcd divisor and uses the largest possible height difference. -/
@@ -19760,13 +20319,13 @@ theorem exists_cgl_scaled_conductor_energy (w : ℝ → ℝ) (hw : ContDiff ℝ 
     Finset.sum_nonneg fun j₀ _ ↦
       mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (hA j₀))
         (pow_nonneg (add_nonneg (abs_nonneg _) (Nat.cast_nonneg _)) _)
-  have hden : 0 ≤ den := by
-    dsimp only [den]; positivity
+  have hden : 0 ≤ den := by exact cgl_scaled_den_nonneg d q m hL
   let b := (L / q) * min (A 0) (S |t i - t j| / den)
-  have hb₀ : 0 ≤ b := mul_nonneg (by positivity) (le_min (hA 0) (div_nonneg hs₀ hden))
+  have hb₀ : 0 ≤ b :=
+    mul_nonneg (div_nonneg hL.le (Nat.cast_nonneg q)) (le_min (hA 0) (div_nonneg hs₀ hden))
   have hb : b ≤ B d :=
     mul_le_mul_of_nonneg_left (min_le_min le_rfl (div_le_div_of_nonneg_right hs hden))
-      (by positivity)
+      (div_nonneg hL.le (Nat.cast_nonneg q))
   change (a : ℝ) * (N * b) ^ 2 ≤ (a : ℝ) * (N * B d) ^ 2
   exact
     mul_le_mul_of_nonneg_left
@@ -19833,8 +20392,13 @@ theorem exists_cgl_local_conductor_energy (w : ℝ → ℝ) (hw : ContDiff ℝ (
           have ht : |t i - t j| ≤ H := (abs_sub_comm _ _).trans_le hij
           dsimp only [b, B]
           rw [ite_eq_left hij]
-          refine hf₀.trans (mul_le_mul_of_nonneg_left (min_le_min le_rfl ?_) (by positivity))
-          refine div_le_div_of_nonneg_right (Finset.sum_le_sum fun j₀ _ ↦ ?_) (by positivity)
+          refine
+            hf₀.trans
+              (mul_le_mul_of_nonneg_left (min_le_min le_rfl ?_)
+                (div_nonneg hL.le (Nat.cast_nonneg q)))
+          refine
+            div_le_div_of_nonneg_right (Finset.sum_le_sum fun j₀ _ ↦ ?_)
+              (cgl_scaled_den_nonneg d q m hL)
           exact
             mul_le_mul_of_nonneg_left
               (pow_le_pow_left₀ (add_nonneg (abs_nonneg _) (Nat.cast_nonneg _))
@@ -20015,7 +20579,13 @@ private theorem cgl_poisson_energy_split {q : ℕ} [NeZero q] {ι : Type*} [Fint
         mul_le_mul
           (mul_le_mul_of_nonneg_left (schwartz_lattice_fourier_le (f i j) 2 hq hk)
             (inv_nonneg.mpr hq.le))
-          hB (norm_nonneg _) (by positivity)
+          hB (norm_nonneg _)
+          (mul_nonneg (inv_nonneg.mpr hq.le)
+            (mul_nonneg
+              (add_nonneg (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
+                (mul_nonneg (inv_nonneg.mpr (sq_nonneg _))
+                  (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)))
+              (div_nonneg (sq_nonneg _) (sq_nonneg _))))
       _ = _ := by
         rw [div_eq_mul_inv]
         ring
@@ -20103,7 +20673,8 @@ theorem cgl_poisson_gauss_tail_le {q : ℕ} [NeZero q] (χ : DirichletCharacter 
     by_cases hk : R ≤ |(k : ℝ)|
     · simp only [hk, ite_eq_left, H, Complex.real_smul, z]
       rw [Complex.ofReal_inv, Complex.ofReal_natCast]
-      field_simp [Nat.cast_ne_zero.mpr (NeZero.ne q)]
+      rw [mul_inv_cancel_left₀ (Nat.cast_ne_zero.mpr (NeZero.ne q))]
+      ring
     · simp only [ite_eq_right hk, H, mul_zero]
   change
     ‖∑' k : ℤ,
@@ -20200,8 +20771,9 @@ theorem exists_cgl_scaled_gauss_tail (w : ℝ → ℝ) (hw : ContDiff ℝ (↑(�
       mul_nonneg
         (mul_nonneg hL.le
           (Finset.sum_nonneg fun j _ ↦
-            mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (hA j)) (by positivity)))
-        (by positivity)
+            mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (hA j))
+              (pow_nonneg (add_nonneg (abs_nonneg _) (Nat.cast_nonneg _)) _)))
+        (pow_nonneg (cgl_phase_nonneg q hL) _)
   refine lattice_tail_of_power_le _ m hR hB fun k hk ↦ ?_
   have hG : ‖gaussSum χ (ZMod.stdAddChar.mulShift (k : ZMod q))‖ ≤ (q : ℝ) := by
     calc
@@ -20215,7 +20787,7 @@ theorem exists_cgl_scaled_gauss_tail (w : ℝ → ℝ) (hw : ContDiff ℝ (↑(�
   simp only [norm_mul, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hq.le)]
   calc
     _ ≤ (q : ℝ)⁻¹ * ‖(FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q)‖ * q :=
-      mul_le_mul_of_nonneg_left hG (by positivity)
+      mul_le_mul_of_nonneg_left hG (mul_nonneg (inv_nonneg.mpr hq.le) (norm_nonneg _))
     _ = ‖(FourierTransform.fourier f : ℝ → ℂ) ((k : ℝ) / q)‖ := by
       rw [mul_comm ((q : ℝ)⁻¹), mul_assoc, inv_mul_cancel₀ hq.ne', mul_one]
     _ ≤ _ :=
@@ -20225,7 +20797,8 @@ theorem exists_cgl_scaled_gauss_tail (w : ℝ → ℝ) (hw : ContDiff ℝ (↑(�
           rw [abs_div, abs_of_pos hq]
           have he :
             2 * Real.pi * (|(k : ℝ)| / q) * L = |(k : ℝ)| / ((q : ℝ) / (2 * Real.pi * L)) := by
-            field_simp [Real.pi_ne_zero, hL.ne', hq.ne']
+            rw [div_div_eq_mul_div]
+            ring
           rw [he, div_pow, div_div_eq_mul_div, div_eq_mul_inv])
 
 /-- Use the actual scaled logarithmic phases in the conductor-filtered
@@ -20329,9 +20902,9 @@ theorem exists_cgl_gauss_tail_decay (w : ℝ → ℝ) (hw : ContDiff ℝ (↑(�
   let K := ∑' k : ℤ, (|(k : ℝ)| ^ 2)⁻¹
   have hP : 0 ≤ P := Finset.sum_nonneg fun j _ ↦ mul_nonneg (Nat.cast_nonneg _) (hA j)
   have hK : 0 ≤ K := tsum_nonneg fun _ ↦ inv_nonneg.mpr (sq_nonneg _)
-  refine ⟨s, P * ((s + 2 : ℕ) : ℝ) ^ 2 * K, by positivity, ?_⟩
+  refine ⟨s, P * ((s + 2 : ℕ) : ℝ) ^ 2 * K, mul_nonneg (mul_nonneg hP (sq_nonneg _)) hK, ?_⟩
   intro q _ L H Y hL hH hY hscale Q X
-  have hM : 0 ≤ (q : ℝ) / (2 * Real.pi * L) := by positivity
+  have hM : 0 ≤ (q : ℝ) / (2 * Real.pi * L) := cgl_phase_nonneg q hL
   have hQ : 0 ≤ Q := mul_nonneg hM (add_nonneg hH (Nat.cast_nonneg _))
   obtain ⟨hX, hdecay⟩ := horder hY hM hH hscale
   obtain ⟨hXpos, _, hcut⟩ :=
@@ -20354,7 +20927,8 @@ theorem exists_cgl_gauss_tail_decay (w : ℝ → ℝ) (hw : ContDiff ℝ (↑(�
       Finset.sum_le_sum fun j _ ↦
         mul_le_mul_of_nonneg_left ?_ (mul_nonneg (Nat.cast_nonneg _) (hA j))
     exact
-      (pow_le_pow_left₀ (by positivity) (add_le_add ht (Nat.cast_le.mpr (Nat.sub_le _ _))) _).trans
+      (pow_le_pow_left₀ (add_nonneg (abs_nonneg _) (Nat.cast_nonneg _))
+            (add_le_add ht (Nat.cast_le.mpr (Nat.sub_le _ _))) _).trans
         (pow_le_pow_right₀ hU (Nat.sub_le _ _))
   calc
     _ ≤ (L * P * (Q ^ (s + 2) * (X ^ s)⁻¹)) * K := by
@@ -20504,7 +21078,7 @@ theorem cgl_trunc_profile_normalized_le {q M : ℕ} [NeZero q] {C : ℝ} (B : �
       ?_
   rw [hquot, ← mul_pow,
     show (q : ℝ) / d * (2 * (M : ℝ) * (C / q)) = (2 * (M : ℝ) * C) / d by
-      field_simp [hqpos.ne', hdpos.ne'],
+      rw [← mul_div_assoc, div_mul_eq_mul_div, mul_div_cancel₀ _ hqpos.ne'],
     div_pow, div_eq_mul_inv]
 
 /-- Sum a truncated reciprocal-square divisor weight uniformly in the
@@ -20537,14 +21111,15 @@ theorem cgl_conductor_profile_radius_le {q : ℕ} [NeZero q] {R C : ℝ} (hR : 1
     have hc := Nat.ceil_lt_add_one (zero_le_one.trans hR)
     linarith only [hc, hR]
   have hpow : (2 * (M : ℝ) * C) ^ 2 ≤ (4 * R * C) ^ 2 := by
-    apply pow_le_pow_left₀ (by positivity) _ 2
+    apply pow_le_pow_left₀ (mul_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _)) hC) _ 2
     linarith only [mul_le_mul_of_nonneg_right hM hC]
   calc
     _ ≤ _ := cgl_trunc_profile_normalized_le (M := M) B hB
     _ ≤ (q.divisors.card : ℝ) * (4 * R * C) ^ 2 * 2 :=
       mul_le_mul (mul_le_mul_of_nonneg_left hpow (Nat.cast_nonneg _))
         (cgl_truncated_inv_sq_le (q := q) (M := M))
-        (Finset.sum_nonneg fun d _ ↦ inv_nonneg.mpr (sq_nonneg _)) (by positivity)
+        (Finset.sum_nonneg fun d _ ↦ inv_nonneg.mpr (sq_nonneg _))
+        (mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _))
     _ = _ := by ring
 
 /-- Complete the nonzero Poisson estimate across a finite height partition.
@@ -20695,7 +21270,7 @@ theorem exists_cgl_partition_power_energy (w : ℝ → ℝ) (hw : ContDiff ℝ (
   let B : ℝ := (L / q) * A 0
   let U : ℝ := (s + 2 : ℕ) * Y ^ (α + ε)
   have hB (d : ℕ) (_ : d ∈ q.divisors) : 0 ≤ B ∧ B ≤ (L * A 0) / q := by
-    refine ⟨mul_nonneg (by positivity) (hA 0), le_of_eq ?_⟩
+    refine ⟨mul_nonneg (div_nonneg hL.le (Nat.cast_nonneg q)) (hA 0), le_of_eq ?_⟩
     dsimp only [B]
     ring
   obtain ⟨hX, hsum⟩ := henergy label H 0 hH hscale hlabel

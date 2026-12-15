@@ -744,14 +744,15 @@ theorem dyadic_rpow_3_2_bound (δ : ℝ) (hδ : δ ≤ 1 / 2) (j : ℕ) :
       _ = Real.sqrt 2 := by rw [Real.rpow_eq_pow, ← Real.sqrt_eq_rpow]
       _ ≤ 3 / 2 := by
         apply Real.sqrt_le_iff.mpr
-        exact ⟨by positivity, by norm_num only⟩
+        exact ⟨by norm_num only, by norm_num only⟩
   rw [Real.rpow_eq_pow, Real.rpow_mul_natCast (by norm_num only : (0 : ℝ) ≤ 2)]
   calc
     (Real.rpow 2 δ) ^ (j + 1) ≤ (3 / 2 : ℝ) ^ (j + 1) :=
       pow_le_pow_left₀ (Real.rpow_nonneg (by norm_num only) δ) hbase (j + 1)
     _ = (3 / 2 : ℝ) * (3 / 2 : ℝ) ^ j := by rw [pow_succ']
     _ ≤ 2 * (3 / 2 : ℝ) ^ j :=
-      mul_le_mul_of_nonneg_right (by norm_num only : (3 / 2 : ℝ) ≤ 2) (by positivity)
+      mul_le_mul_of_nonneg_right (by norm_num only : (3 / 2 : ℝ) ≤ 2)
+        (pow_nonneg (by norm_num only) _)
 
 /-- Rewrite a real power at the natural dyadic height as a power of two. -/
 theorem dyadic_height_rpow_eq (δ : ℝ) (j : ℕ) :
@@ -762,6 +763,11 @@ theorem dyadic_height_rpow_eq (δ : ℝ) (j : ℕ) :
   rw [← Real.rpow_natCast_mul (by norm_num only : (0 : ℝ) ≤ 2) (j + 1) δ]
   rw [mul_comm ((j + 1 : ℕ) : ℝ) δ]
   exact (Real.rpow_eq_pow 2 (δ * ((j + 1 : ℕ) : ℝ))).symm
+
+/-- Every dyadic band has a nonnegative geometric weight because one half
+is nonnegative. This permits termwise comparisons in finite and infinite band sums. -/
+private theorem band_weight_nonneg (j : ℕ) : 0 ≤ (1 / 2 : ℝ) ^ j := by
+  exact pow_nonneg (by norm_num only) _
 
 /--
 Inputs: a finite sequence of nonnegative height-block counts bounded by twice a constant times
@@ -784,7 +790,7 @@ theorem dyadic_sum_le_eight (J : ℕ) (C : ℝ) (hC : 0 ≤ C) (count : ℕ → 
   have hsum : (∑ j ∈ Finset.range J, ((3 / 4 : ℝ) ^ j)) ≤ 4 := by
     calc
       _ ≤ ∑' j : ℕ, ((3 / 4 : ℝ) ^ j) :=
-        hgeom.sum_le_tsum (Finset.range J) (fun j hj => by positivity)
+        hgeom.sum_le_tsum (Finset.range J) (fun j hj => pow_nonneg (by norm_num only) _)
       _ = (1 - (3 / 4 : ℝ))⁻¹ :=
         tsum_geometric_of_lt_one (by norm_num only : (0 : ℝ) ≤ 3 / 4)
           (by norm_num only : (3 / 4 : ℝ) < 1)
@@ -794,7 +800,7 @@ theorem dyadic_sum_le_eight (J : ℕ) (C : ℝ) (hC : 0 ≤ C) (count : ℕ → 
       apply Finset.sum_le_sum
       intro j hj
       have hj' := hcount j (Finset.mem_range.mp hj)
-      have hpow : 0 ≤ (1 / 2 : ℝ) ^ j := by positivity
+      have hpow : 0 ≤ (1 / 2 : ℝ) ^ j := band_weight_nonneg j
       calc
         count j * (1 / 2 : ℝ) ^ j ≤ (2 * C * (3 / 2 : ℝ) ^ j) * (1 / 2 : ℝ) ^ j :=
           mul_le_mul_of_nonneg_right hj' hpow
@@ -802,7 +808,7 @@ theorem dyadic_sum_le_eight (J : ℕ) (C : ℝ) (hC : 0 ≤ C) (count : ℕ → 
           rw [mul_assoc, ← mul_pow]
           norm_num only
     _ = 2 * C * ∑ j ∈ Finset.range J, (3 / 4 : ℝ) ^ j := by rw [Finset.mul_sum]
-    _ ≤ 2 * C * 4 := mul_le_mul_of_nonneg_left hsum (by positivity)
+    _ ≤ 2 * C * 4 := mul_le_mul_of_nonneg_left hsum (mul_nonneg zero_le_two hC)
     _ = 8 * C := by ring
 
 /--
@@ -902,18 +908,18 @@ theorem summable_family_bands (σ C δ : ℝ) (hσ : σ ≤ 1) (hC : 0 ≤ C) (h
     have hscale : 2 ^ j ≤ 2 ^ (j + 1) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (Nat.le_succ j)
     have hmono := family_mono_cutoff (2 ^ j) (2 ^ (j + 1)) hscale σ hσ
     have hband : 0 ≤ familyZeros (2 ^ (j + 1)) σ - familyZeros (2 ^ j) σ := sub_nonneg.mpr hmono
-    exact mul_nonneg hband (by positivity)
+    exact mul_nonneg hband (band_weight_nonneg j)
   · intro j
     have hlow := familyZeros_nonneg (2 ^ j) σ
     have hband := sub_le_self (familyZeros (2 ^ (j + 1)) σ) hlow
     calc
       _ ≤ (C * Real.rpow ((2 ^ (j + 1) : ℕ) : ℝ) δ) * (1 / 2 : ℝ) ^ j :=
-        mul_le_mul_of_nonneg_right (le_trans hband (hdensity j)) (by positivity)
+        mul_le_mul_of_nonneg_right (le_trans hband (hdensity j)) (band_weight_nonneg j)
       _ = C * Real.rpow 2 (δ * ((j + 1 : ℕ) : ℝ)) * (1 / 2 : ℝ) ^ j := by rw [dyadic_height_rpow_eq]
       _ ≤ (C * (2 * (3 / 2 : ℝ) ^ j)) * (1 / 2 : ℝ) ^ j := by
         apply mul_le_mul_of_nonneg_right
         · exact mul_le_mul_of_nonneg_left (dyadic_rpow_3_2_bound δ hδ j) hC
-        · positivity
+        · exact band_weight_nonneg j
       _ = 2 * C * (3 / 4 : ℝ) ^ j := by
         calc
           _ = (2 * C * (3 / 2 : ℝ) ^ j) * (1 / 2 : ℝ) ^ j := by ring
@@ -966,12 +972,12 @@ theorem family_bands_tsum_le (σ C δ : ℝ) (hσ : σ ≤ 1) (hC : 0 ≤ C) (h�
     have hband := sub_le_self (familyZeros (2 ^ (j + 1)) σ) hlow
     calc
       _ ≤ (C * Real.rpow ((2 ^ (j + 1) : ℕ) : ℝ) δ) * (1 / 2 : ℝ) ^ j :=
-        mul_le_mul_of_nonneg_right (le_trans hband (hdensity j)) (by positivity)
+        mul_le_mul_of_nonneg_right (le_trans hband (hdensity j)) (band_weight_nonneg j)
       _ = C * Real.rpow 2 (δ * ((j + 1 : ℕ) : ℝ)) * (1 / 2 : ℝ) ^ j := by rw [dyadic_height_rpow_eq]
       _ ≤ (C * (2 * (3 / 2 : ℝ) ^ j)) * (1 / 2 : ℝ) ^ j := by
         apply mul_le_mul_of_nonneg_right
         · exact mul_le_mul_of_nonneg_left (dyadic_rpow_3_2_bound δ hδ j) hC
-        · positivity
+        · exact band_weight_nonneg j
       _ = 2 * C * (3 / 4 : ℝ) ^ j := by
         calc
           _ = (2 * C * (3 / 2 : ℝ) ^ j) * (1 / 2 : ℝ) ^ j := by ring
@@ -1018,8 +1024,17 @@ theorem sum_diff_div_succ_eq (a : ℕ → ℝ) (N : ℕ) :
   | succ N ih =>
     rw [Finset.sum_range_succ, ih, Finset.sum_range_succ]
     simp only [Nat.cast_succ]
-    have hden : (↑N + 1 : ℝ) ≠ 0 := by positivity
-    field_simp [hden]
+    have hden := Nat.cast_add_one_pos (α := ℝ) N
+    have hnext : 0 < (N : ℝ) + 2 := by
+      rw [one_add_one_eq_two.symm, ← add_assoc]
+      exact add_pos hden zero_lt_one
+    have hstep :
+      a (N + 1) / (N + 1 : ℝ) - a (N + 1) / (N + 2 : ℝ) =
+        a (N + 1) / ((N + 1 : ℝ) * (N + 2 : ℝ)) := by
+      rw [div_sub_div _ _ hden.ne' hnext.ne']
+      congr 1
+      ring
+    rw [← hstep, sub_div]
     ring
 
 /--
@@ -1053,7 +1068,7 @@ theorem family_partial_sum_le (T : ℕ) (hT : 1 ≤ T) (σ : ℝ) :
       ∑ k ∈ Finset.range T, a (k + 1) / (k + 1 : ℝ) ^ 2 := by
     apply Finset.sum_le_sum
     intro k hk
-    have hkpos : 0 < (k + 1 : ℝ) := by positivity
+    have hkpos : 0 < (k + 1 : ℝ) := Nat.cast_add_one_pos k
     have hden : (k + 1 : ℝ) ^ 2 ≤ (k + 1 : ℝ) * (k + 2 : ℝ) := by nlinarith only [hkpos]
     have hcount := familyZeros_nonneg (k + 1) σ
     exact div_le_div_of_nonneg_left hcount (sq_pos_of_pos hkpos) (by nlinarith only [hkpos])
@@ -1113,7 +1128,7 @@ theorem natZeros_sum_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (h�
       ∑ k ∈ Finset.range T, a (k + 1) / (k + 1 : ℝ) ^ 2 := by
     apply Finset.sum_le_sum
     intro k hk
-    have hkpos : 0 < (k + 1 : ℝ) := by positivity
+    have hkpos : 0 < (k + 1 : ℝ) := Nat.cast_add_one_pos k
     have hden : (k + 1 : ℝ) ^ 2 ≤ (k + 1 : ℝ) * (k + 2 : ℝ) := by nlinarith only [hkpos]
     exact
       div_le_div_of_nonneg_left (natZeros_nonneg χ hχ σ (k + 1)) (sq_pos_of_pos hkpos)
@@ -1162,7 +1177,7 @@ theorem sum_diff_div_succ_le (a : ℕ → ℝ) (T : ℕ) (hT : 1 ≤ T) (ha : �
       ∑ k ∈ Finset.range T, a (k + 1) / (k + 1 : ℝ) ^ 2 := by
     apply Finset.sum_le_sum
     intro k hk
-    have hkpos : 0 < (k + 1 : ℝ) := by positivity
+    have hkpos : 0 < (k + 1 : ℝ) := Nat.cast_add_one_pos k
     have hden : (k + 1 : ℝ) ^ 2 ≤ (k + 1 : ℝ) * (k + 2 : ℝ) := by nlinarith only [hkpos]
     exact div_le_div_of_nonneg_left (ha (k + 1)) (sq_pos_of_pos hkpos) (by nlinarith only [hkpos])
   have hremove :

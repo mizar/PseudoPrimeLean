@@ -155,6 +155,12 @@ private theorem cgl_hybrid_norm_le (S : Finset ℕ) (a : ℕ → ℂ) (t : ℝ) 
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.I_re, Complex.ofReal_im, Complex.I_im,
     mul_zero, sub_zero, Real.exp_zero, mul_one]
 
+/-- For a nonnegative center bound and positive abscissa the base of the
+hybrid scale is nonnegative. Multiply the shifted center by the cast modulus. -/
+private theorem cgl_scale_base_nonneg (q : ℕ) {U c : ℝ} (hU : 0 ≤ U) (hc : 0 < c) :
+    0 ≤ (q : ℝ) * (U + c + 2) := by
+  exact mul_nonneg (Nat.cast_nonneg _) (add_nonneg (add_nonneg hU hc.le) zero_le_two)
+
 /-- The squared norm of one truncation is bounded by the Gaussian average
 of the squared hybrid polynomial. This places the ordinate displacement
 outside the polynomial mean-square estimate. -/
@@ -185,7 +191,7 @@ theorem cgl_square_trunc_norm_sq_le {q : ℕ} (hq : 0 < q) (χ : DirichletCharac
   have hm : 0 < ∫ v, g v := by
     dsimp only [g]
     rw [integral_gaussian]
-    positivity
+    exact Real.sqrt_pos.mpr (div_pos Real.pi_pos (by norm_num only))
   have hj : MeasureTheory.Integrable (fun v ↦ g v * ‖f v‖) := by
     refine
       (hg.mul_const V).mono' (hgc.mul hf.norm).aestronglyMeasurable
@@ -199,11 +205,12 @@ theorem cgl_square_trunc_norm_sq_le {q : ℕ} (hq : 0 < q) (χ : DirichletCharac
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hg₀ v) (sq_nonneg _))]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (hV v) 2) (hg₀ v)
   have hs : s.re = 1 / 2 := by
-    simp only [s, Complex.add_re, Complex.div_re, Complex.one_re, Complex.one_im, Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
-    norm_num
+    rw [Complex.add_re, Complex.div_ofNat_re, Complex.one_re, Complex.mul_I_re, Complex.ofReal_im,
+      neg_zero, add_zero]
   have hA : 0 ≤ A := by
-    dsimp only [A]; positivity
+    exact
+      mul_nonneg (Real.rpow_nonneg (cgl_scale_base_nonneg q (norm_nonneg s) hc) _)
+        (div_nonneg (Real.exp_pos _).le hc.le)
   have hw (v : ℝ) : ‖cglSquareWeight χ s ((c : ℂ) + v * Complex.I)‖ ≤ A * g v :=
     cgl_square_line_bound hq χ hs hc v
   have hmain : ‖cglSquareTrunc χ s c N‖ ≤ A * ∫ v, g v * ‖f v‖ := by
@@ -335,7 +342,10 @@ theorem cgl_hybrid_square_coeff_summable {c : ℝ} (hc : 0 < c) :
         rw [mul_div_assoc, ← Real.rpow_sub hnR]
         congr 2
         ring
-  refine (pow_le_pow_left₀ (by positivity) h₁ 2).trans_eq ?_
+  refine
+    (pow_le_pow_left₀ (div_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)) h₁
+          2).trans_eq
+      ?_
   rw [mul_pow, ← Real.rpow_natCast ((n : ℝ) ^ (-(1 / 2 : ℝ) - c / 2)) (2 : ℕ), ←
     Real.rpow_mul hnR.le]
   norm_num only [Nat.cast_ofNat]
@@ -366,6 +376,15 @@ noncomputable def cglHybridEnergy {q : ℕ} (χ : DirichletCharacter ℂ q) (c :
             (fun n ↦ cglHybridSquareCoeff (1 / 2 + c) n * χ (n : ZMod q)) (u + v)‖ ^
         2
 
+/-- The hybrid scale is nonnegative for any natural modulus, nonnegative
+center bound and positive abscissa. Combine the real power and exponential
+signs before comparing squared scales. -/
+private theorem cgl_hybrid_scale_nonneg (q : ℕ) {U c : ℝ} (hc : 0 < c) (hU : 0 ≤ U) :
+    0 ≤ cglHybridScale q U c := by
+  exact
+    mul_nonneg (Real.rpow_nonneg (cgl_scale_base_nonneg q hU hc) _)
+      (div_nonneg (Real.exp_pos _).le hc.le)
+
 /-- A common nonnegative height bound can be used in the Gaussian
 prefactor for every center in the height window. -/
 theorem cgl_hybrid_scale_mono (q : ℕ) {U V c : ℝ} (hc : 0 < c) (hU : 0 ≤ U) (hUV : U ≤ V) :
@@ -373,7 +392,7 @@ theorem cgl_hybrid_scale_mono (q : ℕ) {U V c : ℝ} (hc : 0 < c) (hU : 0 ≤ U
   unfold cglHybridScale
   exact
     mul_le_mul_of_nonneg_right
-      (Real.rpow_le_rpow (by positivity)
+      (Real.rpow_le_rpow (cgl_scale_base_nonneg q hU hc)
         (mul_le_mul_of_nonneg_left (by linarith only [hUV]) (Nat.cast_nonneg _)) hc.le)
       (div_nonneg (Real.exp_pos _).le hc.le)
 
@@ -451,10 +470,7 @@ theorem cgl_square_fourth_pointwise {q : ℕ} [NeZero q] (hq : 1 < q) (χ : Diri
     unfold cglHybridEnergy
     exact MeasureTheory.integral_nonneg fun _ ↦ mul_nonneg (Real.exp_pos _).le (sq_nonneg _)
   have hscale (w : ℂ) (hw : ‖w‖ ≤ U) : cglHybridScale q ‖w‖ c ^ 2 ≤ cglHybridScale q U c ^ 2 := by
-    apply
-      pow_le_pow_left₀
-        (by
-          unfold cglHybridScale; positivity)
+    apply pow_le_pow_left₀ (cgl_hybrid_scale_nonneg q hc (norm_nonneg w))
     exact cgl_hybrid_scale_mono q hc (norm_nonneg w) hw
   have hP : ‖P‖ ^ 2 ≤ cglHybridScale q U c ^ 2 * M * cglHybridEnergy χ c N u :=
     (cgl_square_trunc_norm_sq_le hq.pos χ u hc hN).trans
@@ -565,7 +581,8 @@ theorem cgl_primitive_fourth_cutoff_bound {q : ℕ} [NeZero q] (hq : 1 < q)
     have hle : (∫ u in Set.Icc (-T) T, ‖χ.LFunction ⟨1 / 2, u⟩‖ ^ 4) ≤ ∫ u in (-T)..T, H u := by
       rw [MeasureTheory.integral_Icc_eq_integral_Ioc, intervalIntegral.integral_of_le hTT]
       exact
-        MeasureTheory.integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ ↦ by positivity)
+        MeasureTheory.integral_mono_of_nonneg
+          (Filter.Eventually.of_forall fun _ ↦ pow_nonneg (norm_nonneg _) _)
           ((intervalIntegrable_iff_integrableOn_Ioc_of_le hTT).mp hH)
           ((MeasureTheory.ae_restrict_iff' measurableSet_Ioc).mpr
             (Filter.Eventually.of_forall hpoint))
@@ -601,6 +618,16 @@ theorem cgl_primitive_fourth_cutoff_bound {q : ℕ} [NeZero q] (hq : 1 < q)
       (mul_nonneg (mul_nonneg zero_le_two (zero_le_one.trans hT)) (sq_nonneg R))
   nlinarith only [h₁, h₂]
 
+/-- For a height bound at least one, the fixed level coefficient on the
+shifted interval is nonnegative. Use the absolute shift in both Gaussian averages. -/
+private theorem cgl_shifted_coeff_nonneg (q N : ℕ) {T : ℝ} (hT : 1 ≤ T) (v : ℝ) :
+    0 ≤ 8 * Real.pi * (6 * N + 4 * (2 + (q : ℝ)) * (T + |v|)) := by
+  exact
+    mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le)
+      (add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+        (mul_nonneg (mul_nonneg zero_le_four (add_nonneg zero_le_two (Nat.cast_nonneg _)))
+          (add_nonneg (zero_le_one.trans hT) (abs_nonneg _))))
+
 /-- The integrated hybrid cost is bounded by a universal constant times
 the cutoff plus the modulus-height product, times the coefficient energy. -/
 theorem cgl_gaussian_hybrid_cost :
@@ -628,27 +655,33 @@ theorem cgl_gaussian_hybrid_cost :
         ring)
   refine
     ⟨96 * Real.pi * (∫ v, G v),
-      mul_nonneg (by positivity)
-        (MeasureTheory.integral_nonneg fun v ↦ mul_nonneg (Real.exp_pos _).le (by positivity)),
+      mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le)
+        (MeasureTheory.integral_nonneg fun v ↦
+          mul_nonneg (Real.exp_pos _).le (add_nonneg zero_le_one (abs_nonneg _))),
       ?_⟩
   intro q N T E hq hT hE
   let L := 96 * Real.pi * ((N : ℝ) + q * T) * E
   refine
-    (MeasureTheory.integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ ↦ by positivity)
+    (MeasureTheory.integral_mono_of_nonneg
+          (Filter.Eventually.of_forall fun v ↦
+            mul_nonneg (Real.exp_pos _).le (mul_nonneg (cgl_shifted_coeff_nonneg q N hT v) hE))
           (hG.const_mul L) (Filter.Eventually.of_forall fun v ↦ ?_)).trans_eq
       ?_
   · have hq' : 1 ≤ (q : ℝ) := Nat.one_le_cast.mpr hq
     have ht : T + |v| ≤ T * (1 + |v|) := by
       nlinarith only [mul_nonneg (sub_nonneg.mpr hT) (abs_nonneg v)]
     have hq₂ : 2 + (q : ℝ) ≤ 3 * q := by linarith only [hq']
-    have h := mul_le_mul hq₂ ht (by positivity) (by positivity)
+    have h :=
+      mul_le_mul hq₂ ht (add_nonneg (zero_le_one.trans hT) (abs_nonneg _))
+        (mul_nonneg zero_le_three (Nat.cast_nonneg _))
     have hb : 6 * (N : ℝ) + 4 * (2 + q) * (T + |v|) ≤ 12 * ((N : ℝ) + q * T) * (1 + |v|) := by
       nlinarith only [h, mul_nonneg (Nat.cast_nonneg (α := ℝ) N) (abs_nonneg v),
         Nat.cast_nonneg (α := ℝ) N]
     change g v * (8 * Real.pi * (6 * N + 4 * (2 + q) * (T + |v|)) * E) ≤ L * G v
     exact
       (mul_le_mul_of_nonneg_left
-            (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hb (by positivity)) hE)
+            (mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hb (mul_nonneg (by norm_num only) Real.pi_pos.le)) hE)
             (Real.exp_pos _).le).trans_eq
         (by
           dsimp only [L, G]; ring)
@@ -663,23 +696,23 @@ private theorem cgl_hybrid_scale_uniform {x : ℝ} (hx : 0 < x) :
       0 ≤ C ∧ ∀ (q : ℕ) {T : ℝ}, 1 ≤ T → cglHybridScale q (T + 1) x ≤ C * ((q : ℝ) * T) ^ x := by
   let B := Gamma.digammaLogErrorBound + (1 / 4 : ℝ)⁻¹
   let D := Real.exp (x ^ 2 + B * x + (x + Real.pi + B) ^ 2 / 2) / x
-  refine
-    ⟨(4 + x) ^ x * D, by
-      dsimp only [D]; positivity, fun q T hT ↦ ?_⟩
+  have hD : 0 ≤ D := div_nonneg (Real.exp_pos _).le hx.le
+  have hbase := add_nonneg zero_le_four hx.le
+  refine ⟨(4 + x) ^ x * D, mul_nonneg (Real.rpow_nonneg hbase _) hD, fun q T hT ↦ ?_⟩
   have hT' : 0 ≤ T := zero_le_one.trans hT
   have hu : T + 1 + x + 2 ≤ (4 + x) * T := by
-    nlinarith only [mul_nonneg (show 0 ≤ 3 + x by positivity) (sub_nonneg.mpr hT)]
+    nlinarith only [mul_nonneg (add_nonneg zero_le_three hx.le) (sub_nonneg.mpr hT)]
   have hb : (q : ℝ) * (T + 1 + x + 2) ≤ (4 + x) * ((q : ℝ) * T) := by
     calc
       _ ≤ (q : ℝ) * ((4 + x) * T) := mul_le_mul_of_nonneg_left hu (Nat.cast_nonneg _)
       _ = _ := by ring
   change ((q : ℝ) * (T + 1 + x + 2)) ^ x * D ≤ _
   refine
-    (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (by positivity) hb hx.le)
-          (by
-            dsimp only [D]; positivity)).trans_eq
+    (mul_le_mul_of_nonneg_right
+          (Real.rpow_le_rpow (cgl_scale_base_nonneg q (add_nonneg hT' zero_le_one) hx) hb hx.le)
+          hD).trans_eq
       ?_
-  rw [Real.mul_rpow (by positivity) (by positivity)]
+  rw [Real.mul_rpow hbase (mul_nonneg (Nat.cast_nonneg _) hT')]
   ring
 
 /-- Choosing a cutoff of scale (qT)^(1+ε/4), a small positive main line,
@@ -702,15 +735,14 @@ theorem cgl_primitive_fourth_power {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1)
     dsimp only [e]; linarith only [hε]
   have he₁ : e ≤ 1 := by
     dsimp only [e]; linarith only [hε₁]
-  have hd : 0 < d := by
-    dsimp only [d]; positivity
+  have hd : 0 < d := by exact div_pos (mul_pos zero_lt_two (add_pos zero_lt_one he)) he
   have hde : d * e = 2 * (1 + e) := by
     dsimp only [d]
     rw [div_mul_cancel₀ _ he.ne']
   have hd₂ : 2 ≤ d := by
     dsimp only [d]
     apply (le_div_iff₀ he).mpr
-    linarith
+    exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left zero_le_one) zero_le_two
   have hed : e ≤ d := he₁.trans (by linarith only [hd₂])
   obtain ⟨K₀, hK₀, hK⟩ := cgl_hybrid_scale_uniform he
   obtain ⟨R₀, hR₀, hR⟩ := cgl_hybrid_scale_uniform hd
@@ -724,11 +756,12 @@ theorem cgl_primitive_fourth_power {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1)
   have hM : 0 ≤ M := MeasureTheory.integral_nonneg fun _ ↦ (Real.exp_pos _).le
   have hZ : 0 ≤ Z := tsum_nonneg fun _ ↦ norm_nonneg _
   have hA : 0 ≤ A := mul_nonneg (sq_nonneg _) hM
-  have hBp : 0 ≤ B := by
-    dsimp only [B]; positivity
-  have hRp : 0 ≤ R := by
-    dsimp only [R]; positivity
-  refine ⟨6 * A * B + 6 * R ^ 2, by positivity, ?_⟩
+  have hBp : 0 ≤ B := by exact mul_nonneg (mul_nonneg hB₀ zero_le_three) hE
+  have hRp : 0 ≤ R := by exact mul_nonneg (mul_nonneg (mul_nonneg zero_le_two hR₀) hZ) hM
+  have h₆ : (0 : ℝ) ≤ 6 := by norm_num only
+  refine
+    ⟨6 * A * B + 6 * R ^ 2,
+      add_nonneg (mul_nonneg (mul_nonneg h₆ hA) hBp) (mul_nonneg h₆ (sq_nonneg _)), ?_⟩
   intro q inst hq P hP T hT
   let Q := (q : ℝ) * T
   let N : ℕ := ⌈Q ^ (1 + e)⌉₊
@@ -751,9 +784,10 @@ theorem cgl_primitive_fourth_power {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1)
       Real.exp (-(1 / 2 : ℝ) * v ^ 2) *
         (8 * Real.pi * (6 * N + 4 * (2 + q) * (T + |v|)) *
           ∑ n ∈ (Finset.range N).erase 0, ‖cglHybridSquareCoeff (1 / 2 + e) n‖ ^ 2)
+  have hT₁ := add_nonneg (zero_le_one.trans hT) zero_le_one
+  have hsd := cgl_hybrid_scale_nonneg q hd hT₁
   have hK' : K' ≤ A * Q ^ (2 * e) := by
-    have hs : 0 ≤ cglHybridScale q (T + 1) e := by
-      unfold cglHybridScale; positivity
+    have hs : 0 ≤ cglHybridScale q (T + 1) e := by exact cgl_hybrid_scale_nonneg q he hT₁
     refine (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hs (hK q hT) 2) hM).trans_eq ?_
     rw [mul_pow, ← Real.rpow_natCast (Q ^ e) (2 : ℕ), ← Real.rpow_mul hQ₀.le]
     norm_num only [Nat.cast_ofNat]
@@ -766,7 +800,8 @@ theorem cgl_primitive_fourth_power {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1)
     refine (hB hq.le hT henergy).trans ?_
     have hfac := mul_le_mul_of_nonneg_left hNK hB₀
     exact
-      (mul_le_mul hfac (hEs _) henergy (by positivity)).trans_eq
+      (mul_le_mul hfac (hEs _) henergy
+            (mul_nonneg hB₀ (mul_nonneg zero_le_three (Real.rpow_nonneg hQ₀.le _)))).trans_eq
         (by
           dsimp only [B]; ring)
   have hR' : R' ≤ R := by
@@ -782,9 +817,10 @@ theorem cgl_primitive_fourth_power {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1)
     have hqp : Q ^ d * Q ^ ((1 + e) * k) ≤ 1 := by
       rw [← Real.rpow_add hQ₀]
       exact Real.rpow_le_one_of_one_le_of_nonpos hQ hexp
-    have hs : 0 ≤ cglHybridScale q (T + 1) d := by
-      unfold cglHybridScale; positivity
-    have hf := mul_le_mul (hR q hT) hp (Real.rpow_nonneg (Nat.cast_nonneg _) _) (by positivity)
+    have hs : 0 ≤ cglHybridScale q (T + 1) d := by exact hsd
+    have hf :=
+      mul_le_mul (hR q hT) hp (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+        (mul_nonneg hR₀ (Real.rpow_nonneg hQ₀.le _))
     have hf' : cglHybridScale q (T + 1) d * (N : ℝ) ^ k ≤ R₀ := by
       refine hf.trans ?_
       rw [mul_assoc]
@@ -806,12 +842,12 @@ theorem cgl_primitive_fourth_power {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1)
     MeasureTheory.integral_nonneg fun _ ↦ by
       exact
         mul_nonneg (Real.exp_pos _).le
-          (mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
+          (mul_nonneg (cgl_shifted_coeff_nonneg q N hT _) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
   have hR'₀ : 0 ≤ R' := by
     change 0 ≤ 2 * (cglHybridScale q (T + 1) d * ((N : ℝ) ^ _ * Z) * M)
-    have hs : 0 ≤ cglHybridScale q (T + 1) d := by
-      unfold cglHybridScale; positivity
-    positivity
+    exact
+      mul_nonneg zero_le_two
+        (mul_nonneg (mul_nonneg hsd (mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) hZ)) hM)
   have hmain := mul_le_mul hK' hB' hB'₀ (mul_nonneg hA (Real.rpow_nonneg hQ₀.le _))
   have hmain' : K' * B' ≤ A * B * Q ^ (1 + ε) := by
     refine hmain.trans ?_
@@ -853,7 +889,8 @@ theorem cgl_primitive_fourth_uniform {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 
   · have hq₁ : q = 1 := (Nat.le_of_not_gt hq).antisymm (Nat.pos_of_ne_zero (NeZero.ne q))
     subst q
     refine
-      (Finset.sum_nonpos fun χ hχ ↦ ?_).trans (mul_nonneg hC (Real.rpow_nonneg (by positivity) _))
+      (Finset.sum_nonpos fun χ hχ ↦ ?_).trans
+        (mul_nonneg hC (Real.rpow_nonneg (mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans hT)) _))
     exact (((@Finset.mem_erase _ (Classical.decEq _) _ _ _).mp hχ).1 χ.level_one).elim
 
 end PseudoPrime.AnalyticNumberTheory.LogFreeDensity

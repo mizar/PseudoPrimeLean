@@ -420,7 +420,7 @@ theorem symmetric_integer_window_card_le {L : ℝ} (hL : 0 ≤ L) :
     ((Finset.Icc ⌈-L⌉ ⌊L⌋).card : ℝ) ≤ 2 * L + 1 := by
   have hfloor := Int.floor_nonneg.mpr hL
   rw [Int.card_Icc, Int.ceil_neg, sub_neg_eq_add, ← Int.cast_natCast,
-    Int.toNat_of_nonneg (by positivity : 0 ≤ ⌊L⌋ + 1 + ⌊L⌋)]
+    Int.toNat_of_nonneg (add_nonneg (add_nonneg hfloor zero_le_one) hfloor)]
   push_cast
   linarith only [Int.floor_le L]
 
@@ -451,6 +451,11 @@ theorem dyadic_window_card_product_le {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (h
       · exact positiveSlopeWindow_card_le hb
     _ = _ := by ring
 
+/-- For any three natural counts their product in the reals is nonnegative.
+Combine the cast signs before squaring the window count or bounding the affine tail. -/
+private theorem dyadic_three_counts_nonneg (u v w : ℕ) : 0 ≤ (u : ℝ) * v * w := by
+  exact mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Nat.cast_nonneg _)
+
 /-- Include the input count in the dyadic cardinality loss of the
 high-frequency residual and square that loss. -/
 theorem dyadic_high_card_loss_le (V : Finset ℤ) {a b c : ℝ} (ha : 0 < a) (hb : 0 < b)
@@ -459,7 +464,7 @@ theorem dyadic_high_card_loss_le (V : Finset ℤ) {a b c : ℝ} (ha : 0 < a) (hb
           ((Finset.Icc ⌈-(2 * c)⌉ ⌊2 * c⌋).card : ℝ)) ^
         2 ≤
       ((V.card : ℝ) * (48 * a * b * c)) ^ 2 := by
-  apply pow_le_pow_left₀ (by positivity) _ 2
+  apply pow_le_pow_left₀ (dyadic_three_counts_nonneg _ _ _) _ 2
   rw [Finset.card_product, Nat.cast_mul]
   have h :=
     mul_le_mul_of_nonneg_left (dyadic_window_card_product_le ha hb hbc) (Nat.cast_nonneg V.card)
@@ -560,7 +565,7 @@ theorem dyadic_zero_energy_budget_le {q : ℕ} [NeZero q] (V : Finset ℤ) (F : 
           (mul_nonneg (mul_nonneg zero_le_four h₁.le)
             (mul_nonneg hP (inv_nonneg.mpr h₃.le)))).trans_eq
       ?_
-  field_simp (disch := exact h₃.ne')
+  conv_rhs => rw [← mul_one (_ * _), ← mul_inv_cancel₀ h₃.ne']
   ring
 
 /-- The real unit-mass bump at scale T, with support of radius 1/T
@@ -776,7 +781,11 @@ theorem dyadic_nonzero_coefficient_le {q : ℕ} [NeZero q] (D : ℕ) {M₁ M₂ 
     have htail :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hLχ (sq_nonneg (2 * M₂)))
         (mul_nonneg zero_le_two (div_nonneg hR hq.le))
-    exact mul_le_mul hI htail (by positivity) (Nat.cast_nonneg (α := ℝ) 6)
+    exact
+      mul_le_mul hI htail
+        (mul_nonneg (mul_nonneg zero_le_two (div_nonneg hR hq.le))
+          (mul_nonneg (sq_nonneg _) (mul_nonneg hL (norm_nonneg _))))
+        (Nat.cast_nonneg (α := ℝ) 6)
   have hp : (R * M₃) * (L * M₂) ≤ (P * (q : ℝ)) * (Q * (q : ℝ) * T) :=
     mul_le_mul ((le_div_iff₀ h₃).mp hR₃) ((le_div_iff₀ h₂).mp hL₂) (mul_nonneg hL h₂.le)
       (mul_nonneg hP₀ hq.le)
@@ -788,20 +797,37 @@ theorem dyadic_nonzero_coefficient_le {q : ℕ} [NeZero q] (D : ℕ) {M₁ M₂ 
         3 * ((q : ℝ) * (N : ℝ)) *
           ((τ * (4 * M₃)) ^ 2 * (6 * (2 * (R / (q : ℝ)) * ((2 * M₂) ^ 2 * (L * 2))))) :=
       by
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply
+        mul_le_mul_of_nonneg_left _
+          (mul_nonneg zero_le_three (mul_nonneg hq.le (Nat.cast_nonneg _)))
       exact
         mul_le_mul (pow_le_pow_left₀ hW₀ (mul_le_mul_of_nonneg_left hw (Nat.cast_nonneg _)) _) hs
-          (by positivity) (sq_nonneg _)
+          (mul_nonneg (Finset.sum_nonneg fun _ _ ↦ inv_nonneg.mpr (abs_nonneg _))
+            (mul_nonneg (mul_nonneg zero_le_two (div_nonneg hR hq.le))
+              (mul_nonneg (sq_nonneg _) (mul_nonneg hL (norm_nonneg _)))))
+          (sq_nonneg _)
     _ = (4608 * τ ^ 2) * (((N : ℝ) * M₃) * ((R * M₃) * (L * M₂)) * M₂) := by
-      field_simp (disch := exact hq.ne')
+      rw [div_eq_mul_inv R]
+      conv_rhs => rw [← mul_one (_ * _), ← mul_inv_cancel₀ hq.ne']
       ring
     _ ≤ (4608 * τ ^ 2) * ((10 * D * P * M) * ((P * (q : ℝ)) * (Q * (q : ℝ) * T)) * M) := by
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
-      exact mul_le_mul (mul_le_mul hN hp (by positivity) (by positivity)) h₂M h₂.le (by positivity)
+      apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by norm_num only) (sq_nonneg _))
+      have hN₀ := (mul_nonneg (Nat.cast_nonneg _) h₃.le).trans hN
+      have hp₀ := mul_nonneg (mul_nonneg hR h₃.le) (mul_nonneg hL h₂.le)
+      exact mul_le_mul (mul_le_mul hN hp hp₀ hN₀) h₂M h₂.le (mul_nonneg hN₀ (hp₀.trans hp))
     _ = (46080 * D * τ ^ 2 * P ^ 2 * Q * (q : ℝ) ^ 2 * M ^ 2) * T := by ring
     _ = (46080 * D * τ ^ 2 * P ^ 2 * Q * M ^ 2 * ((q : ℝ) * T)) * (q : ℝ) := by ring
     _ ≤ (46080 * D * τ ^ 2 * P ^ 2 * Q * M ^ 2 * ((q : ℝ) * T)) * ((q.totient : ℝ) * τ) :=
-      mul_le_mul_of_nonneg_left (modulus_le_totient_mul_divisors q) (by positivity)
+      mul_le_mul_of_nonneg_left (modulus_le_totient_mul_divisors q)
+        (mul_nonneg
+          (mul_nonneg
+            (mul_nonneg
+              (mul_nonneg
+                (mul_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) (sq_nonneg _))
+                (sq_nonneg _))
+              hQ)
+            (sq_nonneg _))
+          (mul_nonneg hq.le hT.le))
     _ = _ := by ring
 
 /-- In the first Poisson remainder for a dilated cutoff, each additional
@@ -824,15 +850,15 @@ inverse power of the product of the sample width and the radius. -/
 theorem second_poisson_remainder_scale (m : ℕ) {L R D : ℝ} (hL : 0 < L) (hR : 0 < R) :
     L * ((1 + (R ^ 2)⁻¹) * (D * (L ^ (m + 2))⁻¹) * (R ^ m)⁻¹) =
       D * L * (1 + R ^ 2) * ((L * R) ^ (m + 2))⁻¹ := by
-  have hLm : L ^ m ≠ 0 := pow_ne_zero _ hL.ne'
-  have hRm : R ^ m ≠ 0 := pow_ne_zero _ hR.ne'
-  simp only [mul_pow, pow_add]
-  field_simp (disch :=
-    first
-    | exact hLm
-    | exact hRm
-    | exact hL.ne'
-    | exact hR.ne')
+  have hR₂ : R ^ 2 ≠ 0 := pow_ne_zero _ hR.ne'
+  rw [← div_eq_mul_inv D, ← div_eq_mul_inv, ← div_eq_mul_inv, ← mul_div_assoc, ← mul_div_assoc, ←
+    mul_div_assoc, div_div]
+  have hLR := mul_ne_zero hL.ne' hR.ne'
+  apply
+    (div_eq_div_iff (mul_ne_zero (pow_ne_zero _ hL.ne') (pow_ne_zero _ hR.ne'))
+        (pow_ne_zero _ hLR)).mpr
+  rw [show 1 + (R ^ 2)⁻¹ = (1 + R ^ 2) / R ^ 2 by rw [add_div, div_self hR₂, one_div, add_comm],
+    mul_pow, pow_add R, div_mul_eq_mul_div, ← mul_div_assoc, div_mul_eq_mul_div, div_eq_iff hR₂]
   ring
 
 /-- For an admissible input scale and shift scale, enlarge the shift
@@ -869,12 +895,8 @@ theorem poisson_dyadic_window_choices {q a b c T P : ℝ} (hq : 0 < q) (ha : 0 <
   have hR : 0 < R := div_pos (mul_pos hb (inv_pos.mpr (mul_pos zero_lt_two hT₀))) hq
   refine ⟨hX, hR₀, hL, hR, ?_, ?_, ?_⟩
   · dsimp only [L, R]
-    field_simp (disch :=
-      first
-      | exact hb.ne'
-      | exact hq.ne'
-      | exact hT₀.ne'
-      | norm_num only)
+    rw [div_mul_div_comm, ← mul_assoc, div_eq_iff (mul_ne_zero hb.ne' hq.ne'), mul_comm b, ←
+      mul_assoc, ← div_eq_mul_inv, div_eq_iff (mul_ne_zero (two_ne_zero : (2 : ℝ) ≠ 0) hT₀.ne')]
     ring
   · dsimp only [R₀]
     rw [le_div_iff₀ hc, one_mul]
@@ -930,12 +952,18 @@ theorem first_poisson_dyadic_remainder_le (χ : SchwartzMap ℝ ℂ) (m : ℕ) {
 its inverse-square contribution is linear in the cutoff scale. -/
 theorem first_poisson_dyadic_prefactor {q c P : ℝ} (hq : 0 < q) (hc : 0 < c) (hP : 0 < P) :
     (2 + ((P * q / c) ^ 2)⁻¹) * (2 * c) * (q / (2 * c)) ^ 2 = q ^ 2 / c + c / (2 * P ^ 2) := by
-  field_simp (disch :=
-    first
-    | exact hq.ne'
-    | exact hc.ne'
-    | exact hP.ne'
-    | norm_num only)
+  have h₁ : 2 * (2 * c) * (q / (2 * c)) ^ 2 = q ^ 2 / c := by
+    rw [div_pow, ← mul_div_assoc,
+      div_eq_div_iff (pow_ne_zero _ (mul_ne_zero (two_ne_zero : (2 : ℝ) ≠ 0) hc.ne')) hc.ne']
+    ring
+  rw [add_mul, add_mul, h₁, div_pow (P * q), inv_div, div_pow, div_mul_eq_mul_div, div_mul_div_comm]
+  congr 1
+  apply (div_eq_div_iff _ _).mpr
+  · ring
+  · exact
+      mul_ne_zero (pow_ne_zero _ (mul_ne_zero hP.ne' hq.ne'))
+        (pow_ne_zero _ (mul_ne_zero (two_ne_zero : (2 : ℝ) ≠ 0) hc.ne'))
+  · exact mul_ne_zero (two_ne_zero : (2 : ℝ) ≠ 0) (pow_ne_zero _ hP.ne')
 
 /-- Bound the squared first-Poisson remainder in the spatial moment.
 The nonnegative weight is the cardinality and input-energy factor of that moment. -/
@@ -952,10 +980,21 @@ theorem first_poisson_dyadic_moment_le (χ : SchwartzMap ℝ ℂ) (m : ℕ) {q c
   have hS : 0 ≤ S := by
     apply tsum_nonneg
     intro n
-    split <;> positivity
+    split
+    · exact zero_le_one
+    · exact mul_nonneg zero_le_two (inv_nonneg.mpr (sq_nonneg _))
   have hE : 0 ≤ E := by
-    dsimp only [E, D₁, poissonFirstRadiusFactor]
-    positivity
+    have hD₁ : 0 ≤ D₁ :=
+      mul_nonneg (inv_nonneg.mpr (pow_nonneg (mul_nonneg zero_le_two Real.pi_pos.le) _))
+        (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
+    have hR : 0 ≤ R := div_nonneg (mul_nonneg hP.le hq.le) hc.le
+    exact
+      mul_nonneg
+        (mul_nonneg
+          (mul_nonneg (zero_le_two.trans (le_max_left _ _))
+            (mul_nonneg (mul_nonneg hZ hD₁) (inv_nonneg.mpr (pow_nonneg (inv_nonneg.mpr hq.le) _))))
+          (inv_nonneg.mpr (pow_nonneg hR _)))
+        hS
   apply mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hE ?_ 2) hA
   have h := mul_le_mul_of_nonneg_right (first_poisson_dyadic_remainder_le χ m hq hc hP hZ) hS
   have hf := first_poisson_dyadic_prefactor hq hc hP
@@ -1038,7 +1077,10 @@ theorem exists_poisson_high_budget {ε δ : ℝ} (hε : 0 < ε) :
     _ =
         (v * (48 * b * c)) ^ 2 * q ^ 2 * (M / ((2 * X ^ ε) * a)) ^ (2 * r) * (a * C) *
           ((k * mass) ^ 2 * (Real.pi * T)) :=
-      by field_simp (disch := exact ha.ne')
+      by
+      rw [div_eq_mul_inv C]
+      conv_rhs => rw [← mul_one (_ * _), ← mul_inv_cancel₀ ha.ne']
+      ring
     _ ≤
         (X * (48 * X * X)) ^ 2 * X ^ 2 * (2 / (2 * X ^ ε)) ^ (2 * r) * (X * (2 * X)) *
           (((K * X ^ δ) * mass) ^ 2 * (Real.pi * X)) :=
@@ -1050,7 +1092,17 @@ theorem exists_poisson_high_budget {ε δ : ℝ} (hε : 0 < ε) :
         norm_num only [Nat.cast_ofNat]
       rw [he]
       ring
-    _ ≤ _ := mul_le_of_le_one_right (by positivity) (hr X hX)
+    _ ≤ _ :=
+      mul_le_of_le_one_right
+        (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) Real.pi_pos.le) (sq_nonneg _))
+          (sq_nonneg _))
+        (hr X hX)
+
+/-- A nonnegative budget K gives a nonnegative first window coefficient
+for any cutoff and mass. Both enter as squares in the two budget comparisons. -/
+private theorem first_window_budget_nonneg (D mass : ℝ) {K : ℝ} (hK : 0 ≤ K) :
+    0 ≤ 1152 * D ^ 2 * K * mass ^ 2 := by
+  exact mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _)) hK) (sq_nonneg _)
 
 /-- Absorb the first Poisson squared remainder on a dyadic window.
 A nonempty positive slope window ensures the lower bound on the shift scale. -/
@@ -1111,7 +1163,7 @@ theorem exists_poisson_first_budget {ε δ : ℝ} (hε : 0 < ε) :
         show X ^ (11 : ℝ) = X ^ (11 : ℕ) by
           rw [← Real.rpow_natCast X 11]; norm_num only [Nat.cast_ofNat]]
       ring
-    _ ≤ _ := mul_le_of_le_one_right (by positivity) (hm X hX)
+    _ ≤ _ := mul_le_of_le_one_right (first_window_budget_nonneg _ _ hK) (hm X hX)
 
 /-- At the second dyadic Poisson window, a sufficiently high derivative
 order absorbs any prescribed polynomial growth in the outside coefficient. -/
@@ -1131,14 +1183,12 @@ theorem exists_poisson_second_budget {ε : ℝ} (hε : 0 < ε) (d : ℝ) :
   have hX₀ := zero_lt_one.trans_le hX
   have hb₀ : 0 < b := by linarith only [hb]
   have hpow : 1 ≤ X ^ ε := Real.one_le_rpow hX hε.le
-  have hP : 0 < P := by
-    dsimp only [P]; positivity
+  have hP : 0 < P := by exact mul_pos zero_lt_two (Real.rpow_pos_of_pos hX₀ _)
   have hL : L ≤ 8 * P * X := by
     dsimp only [L]
     rw [div_le_iff₀ hb₀]
     nlinarith only [mul_le_mul_of_nonneg_right hb (mul_nonneg hP.le hX₀.le)]
-  have hR₀ : 0 ≤ R := by
-    dsimp only [R]; positivity
+  have hR₀ : 0 ≤ R := by exact div_nonneg hb₀.le (mul_nonneg zero_le_two hX₀.le)
   have hR : R ≤ 1 := by
     dsimp only [R]
     rw [div_le_iff₀ (mul_pos zero_lt_two hX₀)]
@@ -1156,7 +1206,7 @@ theorem exists_poisson_second_budget {ε : ℝ} (hε : 0 < ε) (d : ℝ) :
       simpa only [one_pow] using pow_le_pow_left₀ zero_le_one (hpow.trans hbase) 2
     exact
       (pow_le_pow_left₀ (zero_le_one.trans hpow) hbase m).trans
-        (le_mul_of_one_le_right (by positivity) hsq)
+        (le_mul_of_one_le_right (pow_nonneg (mul_nonneg zero_le_two hP.le) _) hsq)
   calc
     _ ≤ X ^ d * ((8 * P * X) * 2 * ((X ^ ε) ^ m)⁻¹) := by gcongr
     _ = 32 * (X ^ (d + 1 + ε) * ((X ^ ε) ^ m)⁻¹) := by
@@ -1166,6 +1216,19 @@ theorem exists_poisson_second_budget {ε : ℝ} (hε : 0 < ε) (d : ℝ) :
     _ ≤ _ := by
       simpa only [mul_one] using
         mul_le_mul_of_nonneg_left (hm X hX) (by norm_num only : (0 : ℝ) ≤ 32)
+
+/-- For nonnegative scale, length and budget and positive width, the second
+window error is nonnegative. Bound the quotient, quadratic correction and inverse
+power separately in both second window estimates. -/
+private theorem second_window_error_nonneg {P X b D : ℝ} (hP : 0 ≤ P) (hX : 0 ≤ X) (hb : 0 < b)
+    (hD : 0 ≤ D) (R : ℝ) (m : ℕ) :
+    0 ≤ D * (4 * P * X / b * (1 + R ^ 2) * ((2 * P) ^ (m + 2))⁻¹) := by
+  exact
+    mul_nonneg hD
+      (mul_nonneg
+        (mul_nonneg (div_nonneg (mul_nonneg (mul_nonneg zero_le_four hP) hX) hb.le)
+          (add_nonneg zero_le_one (sq_nonneg _)))
+        (inv_nonneg.mpr (pow_nonneg (mul_nonneg zero_le_two hP) _)))
 
 /-- Absorb the second Poisson contribution to the spatial moment after
 division by the positive left-hand normalization. The number of retained
@@ -1207,17 +1270,16 @@ theorem exists_poisson_second_moment {ε δ : ℝ} (hε : 0 < ε) :
     R E
   have hX₀ := zero_lt_one.trans_le hX
   have hb₀ : 0 < b := by linarith only [hb]
-  have hP : 0 < P := by
-    dsimp only [P]; positivity
-  have he : 0 ≤ E := by
-    dsimp only [E, L]; positivity
+  have hP : 0 < P := by exact mul_pos zero_lt_two (Real.rpow_pos_of_pos hX₀ _)
+  have he : 0 ≤ E := by exact second_window_error_nonneg hP.le hX₀.le hb₀ hD R m
   have hpow : X ^ (7 + ε + δ) = X ^ (7 : ℕ) * X ^ ε * X ^ δ := by
     rw [Real.rpow_add hX₀, Real.rpow_add hX₀,
       show X ^ (7 : ℝ) = X ^ (7 : ℕ) by
         rw [← Real.rpow_natCast X 7]; norm_num only [Nat.cast_ofNat]]
   calc
     _ = 96 * (N * c) * τ ^ 2 * I * P * C ^ 2 * n ^ 2 * q * E * mass ^ 2 := by
-      field_simp (disch := exact hc.ne')
+      rw [div_eq_mul_inv P]
+      conv_rhs => rw [← mul_one (_ * _), ← mul_inv_cancel₀ hc.ne']
       ring
     _ ≤ 96 * (K * X ^ δ) * X ^ 2 * 6 * P * (2 * X) ^ 2 * (2 * X) ^ 2 * X * E * mass ^ 2 := by gcongr
     _ =
@@ -1227,7 +1289,10 @@ theorem exists_poisson_second_moment {ε δ : ℝ} (hε : 0 < ε) :
       rw [hpow]
       dsimp only [E, P]
       ring
-    _ ≤ _ := (mul_le_mul_of_nonneg_left (hm hX hb hbX) (by positivity)).trans_eq (by ring)
+    _ ≤ _ :=
+      (mul_le_mul_of_nonneg_left (hm hX hb hbX)
+            (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num only) hK) hD) (sq_nonneg _))).trans_eq
+        (by ring)
 
 /-- Bound the retained divisor count uniformly at the chosen dyadic windows.
 The small power is controlled by the exponent in the divisor bound. -/
@@ -1248,8 +1313,7 @@ theorem dyadic_retained_divisor_count_le {q k : ℕ} [NeZero q] {a b c T ε M₀
     dsimp only [X]; nlinarith only [mul_le_mul hq₁ hT zero_le_one hq.le]
   have hX₀ : 0 < X := zero_lt_one.trans_le hX
   have hpow : 1 ≤ X ^ ε := Real.one_le_rpow hX hε
-  have hP : 0 < P := by
-    dsimp only [P]; positivity
+  have hP : 0 < P := by exact mul_pos zero_lt_two (Real.rpow_pos_of_pos hX₀ _)
   have hP₁ : 1 ≤ P := by
     dsimp only [P]; linarith only [hpow]
   have hb₀ : 0 < b := by linarith only [hb]
@@ -1267,13 +1331,10 @@ theorem dyadic_retained_divisor_count_le {q k : ℕ} [NeZero q] {a b c T ε M₀
       _ = P * X * a := by
         dsimp only [X]; ring
       _ ≤ _ := by nlinarith only [ht, hb']
+  have hR₀ : 0 ≤ R₀ := div_nonneg (mul_nonneg hP.le hq.le) hc₀.le
   have hsnd : max 0 M₀ * R₀ ≤ 4 * P * X ^ 2 := by
-    have hm : max 0 M₀ ≤ 2 * a := max_le (by positivity) hM₀
-    refine
-      (mul_le_mul_of_nonneg_right hm
-            (by
-              dsimp only [R₀]; positivity)).trans
-        ?_
+    have hm : max 0 M₀ ≤ 2 * a := max_le (mul_nonneg zero_le_two ha.le) hM₀
+    refine (mul_le_mul_of_nonneg_right hm hR₀).trans ?_
     dsimp only [R₀]
     rw [← mul_div_assoc, div_le_iff₀ hc₀]
     have hc : 1 ≤ 2 * c := hb.trans (mul_le_mul_of_nonneg_left hbc zero_le_two)
@@ -1292,16 +1353,23 @@ theorem dyadic_retained_divisor_count_le {q k : ℕ} [NeZero q] {a b c T ε M₀
     dsimp only [P]
     ring
   have hB : 0 ≤ B := Nat.cast_nonneg _
-  have hExp : 0 ≤ 1 / (k : ℝ) := by positivity
+  have hExp : 0 ≤ 1 / (k : ℝ) := one_div_nonneg.mpr (Nat.cast_pos.mpr hk).le
+  have hX₁ : 0 ≤ X₀ :=
+    div_nonneg (mul_nonneg (mul_nonneg hP.le (zero_le_one.trans hT)) ha.le) hb₀.le
+  have hbase :=
+    mul_nonneg hB
+      (add_nonneg (add_nonneg (mul_nonneg hq.le hX₁) (mul_nonneg (le_max_left 0 M₀) hR₀))
+        zero_le_one)
   calc
     _ ≤ (B * ((q : ℝ) * X₀ + max 0 M₀ * R₀ + 1)) ^ (1 / (k : ℝ)) := by
       apply Nat.floor_le
-      positivity
+      exact Real.rpow_nonneg hbase _
     _ ≤ ((14 * B) * X ^ (2 + ε)) ^ (1 / (k : ℝ)) := by
       rw [← hscale]
-      exact Real.rpow_le_rpow (by positivity) (mul_le_mul_of_nonneg_left hsum hB) hExp
+      exact Real.rpow_le_rpow hbase (mul_le_mul_of_nonneg_left hsum hB) hExp
     _ = _ := by
-      rw [Real.mul_rpow (by positivity) (Real.rpow_nonneg hX₀.le _), ← Real.rpow_mul hX₀.le]
+      rw [Real.mul_rpow (mul_nonneg (by norm_num only) hB) (Real.rpow_nonneg hX₀.le _), ←
+        Real.rpow_mul hX₀.le]
       congr 2
       ring
 
@@ -1397,8 +1465,7 @@ the combined retained-window loss fits within any prescribed power. -/
 theorem exists_poisson_loss_parameters {η : ℝ} (hη : 0 < η) :
     ∃ (ε : ℝ) (k : ℕ), 0 < ε ∧ 0 < k ∧ 3 * ε + (5 + ε) / (k : ℝ) ≤ η := by
   let ε := η / 6
-  have hε : 0 < ε := by
-    dsimp only [ε]; positivity
+  have hε : 0 < ε := by exact div_pos hη (by norm_num only)
   have hgap : 0 < η - 3 * ε := by
     dsimp only [ε]; linarith only [hη]
   obtain ⟨k, hk⟩ := exists_nat_ge (max 1 ((5 + ε) / (η - 3 * ε)))
@@ -1421,12 +1488,11 @@ theorem poisson_common_power_le {X ε η B τ n : ℝ} {k : ℕ} (hX : 1 ≤ X) 
   intro P
   have hX₀ := zero_lt_one.trans_le hX
   have hk₀ : 0 < (k : ℝ) := Nat.cast_pos.mpr hk
-  have hP : 0 ≤ P := by
-    dsimp only [P]; positivity
+  have hP : 0 ≤ P := by exact mul_nonneg zero_le_two (Real.rpow_nonneg hX₀.le _)
   have hpow (x : ℝ) (m : ℕ) : (X ^ x) ^ m = X ^ (x * (m : ℝ)) := by
     rw [← Real.rpow_natCast (X ^ x) m, Real.rpow_mul hX₀.le]
   have he₀ : ε + 1 / (k : ℝ) * 2 ≤ η := by
-    have hgap : 0 ≤ (3 + ε) / (k : ℝ) := by positivity
+    have hgap : 0 ≤ (3 + ε) / (k : ℝ) := div_nonneg (add_nonneg zero_le_three hε) hk₀.le
     have he : (5 + ε) / (k : ℝ) = 1 / (k : ℝ) * 2 + (3 + ε) / (k : ℝ) := by ring
     linarith only [hε, hη, hgap, he]
   constructor
@@ -1439,7 +1505,9 @@ theorem poisson_common_power_le {X ε η B τ n : ℝ} {k : ℕ} (hX : 1 ≤ X) 
         dsimp only [P]
         simp only [mul_pow, hpow, Nat.cast_ofNat]
         ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hX hη) (by positivity)
+      _ ≤ _ :=
+        mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hX hη)
+          (mul_nonneg (by norm_num only) (pow_nonneg hB _))
   · calc
       _ ≤ P * (B * X ^ (1 / (k : ℝ))) ^ 2 :=
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hτ hτB 2) hP
@@ -1448,7 +1516,9 @@ theorem poisson_common_power_le {X ε η B τ n : ℝ} {k : ℕ} (hX : 1 ≤ X) 
         dsimp only [P]
         simp only [mul_pow, hpow, Nat.cast_ofNat]
         ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hX he₀) (by positivity)
+      _ ≤ _ :=
+        mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hX he₀)
+          (mul_nonneg zero_le_two (sq_nonneg _))
 
 /-- The zero-frequency term has degree six in the common window cap.
 The remaining factors are the enlargement, the squared divisor count,
@@ -1513,7 +1583,8 @@ private theorem dyadic_affine_tail_le {q : ℕ} [NeZero q] (V D U S : Finset ℤ
   refine le_trans (b := upper) ?_ ?_
   · dsimp only [upper, P]
     refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)) (sq_nonneg _)
-    refine Finset.sum_le_sum fun a _ ↦ mul_le_mul_of_nonneg_left ?_ (by positivity)
+    refine
+      Finset.sum_le_sum fun a _ ↦ mul_le_mul_of_nonneg_left ?_ (dyadic_three_counts_nonneg _ _ _)
     refine Finset.sum_le_sum fun j hj ↦ Finset.sum_le_sum fun b hb ↦ ?_
     refine Finset.sum_le_sum fun n _ ↦ ?_
     obtain ⟨hbV, hbD⟩ := Finset.mem_product.mp hb
@@ -1537,17 +1608,23 @@ private theorem dyadic_affine_tail_le {q : ℕ} [NeZero q] (V D U S : Finset ℤ
         Nat.cast_le.mpr
           (Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne q))
             (Int.natCast_dvd_natCast.mp (Int.gcd_dvd_left _ _)))
-    refine mul_le_mul ?_ ?_ (by positivity) (by positivity)
+    refine
+      mul_le_mul ?_ ?_ (MeasureTheory.integral_nonneg fun _ ↦ sq_nonneg _)
+        (mul_nonneg (sq_nonneg _) (div_nonneg hC ha₀.le))
     · refine mul_le_mul ?_ hInv (inv_nonneg.mpr (abs_nonneg _)) (sq_nonneg _)
-      refine pow_le_pow_left₀ (by positivity) ?_ 2
-      exact mul_le_mul hCoeff (pow_le_pow_left₀ (abs_nonneg _) hSlope r) (by positivity) hq.le
+      refine pow_le_pow_left₀ (mul_nonneg (norm_nonneg _) (pow_nonneg (abs_nonneg _) _)) ?_ 2
+      exact
+        mul_le_mul hCoeff (pow_le_pow_left₀ (abs_nonneg _) hSlope r) (pow_nonneg (abs_nonneg _) _)
+          hq.le
     simpa only [div_inv_eq_mul] using
       schwartz_deriv_energy_le_cauchy (F b.1) r (inv_pos.mpr (zero_lt_one.trans_le hT₁))
         (fun ξ ↦ by
           have hterm :=
             Finset.single_le_sum (f := fun j ↦ ‖FourierTransform.fourier (F j : ℝ → ℂ) ξ‖)
               (fun j _ ↦ norm_nonneg _) hbV
-          have hw := mul_le_mul_of_nonneg_left hterm (by positivity : 0 ≤ (2 * Real.pi * |ξ|) ^ r)
+          have hw :=
+            mul_le_mul_of_nonneg_left hterm
+              (pow_nonneg (mul_nonneg (mul_nonneg zero_le_two Real.pi_pos.le) (abs_nonneg ξ)) r)
           exact
             fourier_adjacent_powers_le (hw.trans (hFourier₀ ξ))
               ((mul_le_mul_of_nonneg_left hw (abs_nonneg _)).trans (hFourier₁ ξ)))
@@ -1556,14 +1633,10 @@ private theorem dyadic_affine_tail_le {q : ℕ} [NeZero q] (V D U S : Finset ℤ
         (M₀ / (2 * Real.pi * P₀ * T * a₀)) ^ r := by
       simp only [← inv_pow, ← mul_pow]
       congr 1
-      field_simp (disch :=
-        first
-        | exact hP₀.ne'
-        | exact Real.pi_ne_zero
-        | exact (zero_lt_one.trans_le hT₁).ne'
-        | exact ha₀.ne'
-        | exact hb₀.ne'
-        | norm_num only)
+      rw [← mul_div_assoc (2 * Real.pi), inv_div]
+      conv_rhs => rw [← mul_one (_ / _), ← mul_inv_cancel₀ hb₀.ne']
+      simp only [div_eq_mul_inv, mul_inv]
+      ring
     have hRatioSq :
       (P₀ ^ r)⁻¹ ^ 2 * (((2 * Real.pi * (T * a₀ / b₀)) ^ r)⁻¹ ^ 2 * ((q : ℝ) * (M₀ / b₀) ^ r) ^ 2) =
         (q : ℝ) ^ 2 * (M₀ / (2 * Real.pi * P₀ * T * a₀)) ^ (2 * r) := by
@@ -1584,7 +1657,7 @@ private theorem dyadic_affine_tail_le {q : ℕ} [NeZero q] (V D U S : Finset ℤ
       ((U.card : ℝ) * (P.card : ℝ) * (S.card : ℝ)) ^ 2 ≤
         ((V.card : ℝ) * (48 * a₀ * b₀ * c₀)) ^ 2 := by
       refine le_trans ?_ (dyadic_high_card_loss_le V ha₀ hb₀ hbc)
-      apply pow_le_pow_left₀ (by positivity) _ 2
+      apply pow_le_pow_left₀ (dyadic_three_counts_nonneg _ _ _) _ 2
       refine
         mul_le_mul_of_nonneg_right (mul_le_mul ?_ ?_ (Nat.cast_nonneg _) (Nat.cast_nonneg _))
           (Nat.cast_nonneg _)
@@ -1592,35 +1665,37 @@ private theorem dyadic_affine_tail_le {q : ℕ} [NeZero q] (V D U S : Finset ℤ
       · exact
           Nat.cast_le.mpr (Finset.card_le_card (Finset.product_subset_product (fun _ h ↦ h) hDwin))
     rw [hUpper]
-    have hscale : 0 ≤ scale := by
-      dsimp only [scale]
-      positivity
+    have hT₀ := zero_le_one.trans hT₁
+    have hπT := mul_nonneg Real.pi_pos.le hT₀
+    have hr₀ : 0 ≤ (M₀ / (2 * Real.pi * P₀ * T * a₀)) ^ (2 * r) :=
+      pow_nonneg
+        (div_nonneg hM₀nn
+          (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg zero_le_two Real.pi_pos.le) hP₀.le) hT₀)
+            ha₀.le))
+        _
+    have hscale : 0 ≤ scale :=
+      mul_nonneg (mul_nonneg (mul_nonneg (sq_nonneg _) hr₀) (div_nonneg hC ha₀.le))
+        (mul_nonneg (sq_nonneg _) hπT)
     refine
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hCard (Nat.cast_nonneg A.card))
             hscale).trans
         ?_
+    have hzero :
+      0 ≤ (2 * Real.pi * |(0 : ℝ)|) ^ r * ∑ b ∈ V, ‖FourierTransform.fourier (F b : ℝ → ℂ) 0‖ :=
+      mul_nonneg (pow_nonneg (mul_nonneg (mul_nonneg zero_le_two Real.pi_pos.le) (abs_nonneg _)) _)
+        (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
     have hKnn : 0 ≤ K₀ + K₁ :=
-      add_nonneg
-        ((by positivity :
-              0 ≤
-                (2 * Real.pi * |(0 : ℝ)|) ^ r *
-                  (∑ b ∈ V, ‖FourierTransform.fourier (F b : ℝ → ℂ) 0‖)).trans
-          (hFourier₀ 0))
-        ((by positivity :
-              0 ≤
-                |T⁻¹ * (0 : ℝ)| *
-                  ((2 * Real.pi * |(0 : ℝ)|) ^ r *
-                    (∑ b ∈ V, ‖FourierTransform.fourier (F b : ℝ → ℂ) 0‖))).trans
-          (hFourier₁ 0))
-    have hEnergyScale :=
-      mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hKnn hKmass 2)
-        (show 0 ≤ Real.pi * T by positivity)
+      add_nonneg (hzero.trans (hFourier₀ 0)) ((mul_nonneg (abs_nonneg _) hzero).trans (hFourier₁ 0))
+    have hEnergyScale := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hKnn hKmass 2) hπT
     let coeff :=
       (A.card : ℝ) * ((V.card : ℝ) * (48 * a₀ * b₀ * c₀)) ^ 2 * (q : ℝ) ^ 2 *
         (M₀ / (2 * Real.pi * P₀ * T * a₀)) ^ (2 * r) *
         (C / a₀)
     have hCoeff : 0 ≤ coeff := by
-      dsimp only [coeff]; positivity
+      exact
+        mul_nonneg
+          (mul_nonneg (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)) (sq_nonneg _)) hr₀)
+          (div_nonneg hC ha₀.le)
     refine
       (show _ ≤ coeff * (((2 * Real.pi * T) ^ r * Kmass) ^ 2 * (Real.pi * T)) by
             simpa only [scale, coeff, mul_assoc] using
@@ -1647,12 +1722,13 @@ private theorem second_window_coeff_le {ε δ X b c q τ I C n N K G w : ℝ} (h
   intro m P E
   by_cases hzero : n = 0
   · simp only [hzero, zero_pow (Nat.succ_ne_zero 1), mul_zero, zero_mul]
-    positivity
+    exact mul_nonneg (mul_nonneg (by norm_num only) hK) hG
   have hBudget :=
     @Classical.choose_spec ℕ _ (exists_poisson_second_moment (δ := δ) hε) X b c q τ I C n N K G 1 hX
       (hhalf hzero) hbX hc hq hqX hτ hτX hI hI₀ hC hCX hn hnX hN hK (hrep hzero) hG
-  have hE : 0 ≤ E := by
-    dsimp only [E, P]; positivity
+  have hX₀ := zero_le_one.trans hX
+  have hP₀ : 0 ≤ P := mul_nonneg zero_le_two (Real.rpow_nonneg hX₀ _)
+  have hE : 0 ≤ E := second_window_error_nonneg hP₀ hX₀ hb hG _ _
   have hCut := pow_le_pow_left₀ (mul_nonneg hτ hw) (mul_le_mul_of_nonneg_left hwcap hτ) 2
   calc
     _ ≤ 3 * N * (τ * (4 * c)) ^ 2 * I * (2 * (P / c)) * C ^ 2 * n ^ 2 * q * E := by
@@ -1662,9 +1738,9 @@ private theorem second_window_coeff_le {ε δ X b c q τ I C n N K G w : ℝ} (h
       exact
         mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hCut (by positivity)) hI)
-            (by
-              dsimp only [P]; positivity))
+            (mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hCut (mul_nonneg zero_le_three hN)) hI)
+            (mul_nonneg zero_le_two (div_nonneg hP₀ hc.le)))
           (sq_nonneg C)
     _ ≤ _ := by simpa only [one_pow, mul_one] using hBudget
 
@@ -1679,10 +1755,8 @@ private theorem main_window_coeff_mono {q T N N' W I I' R C C' L : ℝ} (hq : 0 
       have hI' := hI₀.trans hI
       gcongr
     _ = _ := by
-      field_simp (disch :=
-        first
-        | exact hq.ne'
-        | exact hT.ne')
+      rw [← mul_div_assoc, div_eq_div_iff hT.ne' (mul_pos hq hT).ne']
+      ring
 
 /-- Perform the common normalization at the level of real coefficients,
 before substituting the integral and divisor expressions. -/
@@ -1713,7 +1787,8 @@ private theorem moment_residuals_mono {J A Q Z Z' F F' G G' : ℝ} (hA : 0 ≤ A
 private theorem zero_window_scale (M P c τ W u mass : ℝ) (hc : c ≠ 0) :
     2 * (M * (P / c)) * (τ * (2 * c * u) * (W * mass)) ^ 2 =
       8 * M * P * c * (τ * u * W * mass) ^ 2 := by
-  field_simp (disch := exact hc)
+  rw [div_eq_mul_inv P]
+  conv_rhs => rw [← mul_one (_ * _), ← mul_inv_cancel₀ hc]
   ring
 
 /-- Compare the total mass coefficient after factoring out the mass. -/
@@ -1733,7 +1808,7 @@ private theorem first_window_mass_le {ε δ X c q τ N W D S k K mass P : ℝ} {
       1152 * (D * S) ^ 2 * K * mass ^ 2 := by
   by_cases hzero : N = 0
   · rw [hzero, mul_zero, zero_mul]
-    positivity
+    exact first_window_budget_nonneg _ _ hK
   have hBudget :=
     @Classical.choose_spec ℕ _ (exists_poisson_first_budget (δ := δ) hε) X c q τ N W (D * S) k K
       mass hX (hc hzero) hcX hq hqX hτ hτX hN hNX hW hWX hD hk hK hkX hmass
@@ -1757,8 +1832,10 @@ private theorem modulus_divisors_common_le {q k : ℕ} (hq : 0 < q) (hk : 0 < k)
     _ ≤ (B * (q : ℝ)) ^ (1 / (k : ℝ)) := divisors_card_le_at_cutoff hq le_rfl hk
     _ ≤ ((14 * B) * X) ^ (1 / (k : ℝ)) := by
       apply Real.rpow_le_rpow (mul_nonneg hB (Nat.cast_nonneg q)) _ hexp
-      exact mul_le_mul (by linarith only [hB]) hqX (Nat.cast_nonneg q) (by positivity)
-    _ = _ := Real.mul_rpow (by positivity) hX
+      exact
+        mul_le_mul (by linarith only [hB]) hqX (Nat.cast_nonneg q)
+          (mul_nonneg (by norm_num only) hB)
+    _ = _ := Real.mul_rpow (mul_nonneg (by norm_num only) hB) hX
 
 /-- Combine the mass remainders using the common power factor. A nonempty
 positive slope window ensures that the sixth power of the cap is at least
@@ -1774,10 +1851,10 @@ private theorem poisson_mass_common_le {Φ M Y Z Zc F G E : ℝ} (hΦ : 1 ≤ Φ
   have hScale : 1 ≤ 64 * M ^ 6 * Y := hM₆.trans (le_mul_of_one_le_right (zero_le_one.trans hM₆) hY)
   have hΦ₀ := zero_le_one.trans hΦ
   have hRem : E + 3 * F + G ≤ (E + 3 * F + G) * (64 * M ^ 6 * Y) :=
-    le_mul_of_one_le_right (by positivity) hScale
+    le_mul_of_one_le_right (add_nonneg (add_nonneg hE (mul_nonneg zero_le_three hF)) hG) hScale
   have h := mul_le_mul_of_nonneg_left hRem hΦ₀
   have hEΦ := mul_le_mul_of_nonneg_right hΦ hE
-  have hZΦ := mul_le_mul_of_nonneg_left hZ (show 0 ≤ 3 * Φ by positivity)
+  have hZΦ := mul_le_mul_of_nonneg_left hZ (mul_nonneg zero_le_three hΦ₀)
   nlinarith only [h, hEΦ, hZΦ]
 
 /-- Give both dyadic moment coefficients the same power loss at a nonempty
@@ -1807,13 +1884,15 @@ theorem dyadic_moment_loss_le {q k : ℕ} [NeZero q] {a b c T ε η M₀ M F G E
   have hΦ : 1 ≤ Φ := by
     dsimp only [Φ]
     exact_mod_cast (Nat.succ_le_of_lt (Nat.totient_pos.mpr hq) : 1 ≤ q.totient)
-  have hK : 0 ≤ K := by
-    dsimp only [K, B]; positivity
+  have hK : 0 ≤ K := by exact Real.rpow_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) _
   have hτ := modulus_divisors_common_le hq hk hqX
   have hN := dyadic_retained_divisor_count_le (q := q) hk ha hb hbc hT hε hM₀ haX
   obtain ⟨hmain, hzero⟩ :=
     poisson_common_power_le hX hε hk (Nat.cast_nonneg q.divisors.card) hK hτ hN hη
-  have hη₀ : 0 ≤ η := (show 0 ≤ 3 * ε + (5 + ε) / (k : ℝ) by positivity).trans hη
+  have hη₀ : 0 ≤ η :=
+    (add_nonneg (mul_nonneg zero_le_three hε)
+          (div_nonneg (add_nonneg (by norm_num only) hε) (Nat.cast_nonneg _))).trans
+      hη
   have hY := Real.one_le_rpow hX hη₀
   have hM := hb.trans (mul_le_mul_of_nonneg_left hbM zero_le_two)
   constructor
