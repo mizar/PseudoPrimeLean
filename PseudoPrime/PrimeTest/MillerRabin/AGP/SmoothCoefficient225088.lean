@@ -147,6 +147,11 @@ theorem leastPassing_225088_of_class_one {δ Q₁ C₁ : ℝ} (M : ℝ) (hδ : 0
     leastPassing_225088_of_lower_and_class M hδ hδ₁ hQ₁ hC₁
       (AnalyticNumberTheory.LogFreeDensity.cgl_supply_agp_lower_of_short_energy hshort) hclass
 
+/-- A positive density gap δ gives a positive margin δ/80 for the fixed detector
+and its relaxations, since the divisor is positive. -/
+private theorem densityMarginPos {δ : ℝ} (hδ : 0 < δ) : 0 < δ / 80 := by
+  exact div_pos hδ (by norm_num only)
+
 /-- Bound the least passing Carmichael number with coefficient 2.25088
 using the lower short-energy estimate, the upper short-prefix estimate,
 and the near-one residual count. Long upper prefixes follow from the
@@ -173,7 +178,7 @@ theorem leastPassing_225088_of_prefix_counts {δ : ℝ} (M : ℝ) (hδ : 0 < δ)
                 Real.exp
                   ((structuralHeight C W) ^
                     ((225088 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
-  have hε : 0 < δ / 80 := by positivity
+  have hε : 0 < δ / 80 := densityMarginPos hδ
   have hε₁ : δ / 80 ≤ 1 / 5 := by linarith only [hδ₁]
   obtain ⟨Q₁, C₁, hQ₁, hC₁, hclass⟩ :=
     AnalyticNumberTheory.LogFreeDensity.cgl_upper_class_one_of_short_prefix hδ.le hε hε₁ hprefix
@@ -205,7 +210,7 @@ theorem leastPassing_225088_of_uncovered_prefix {δ : ℝ} (M : ℝ) (hδ : 0 < 
                 Real.exp
                   ((structuralHeight C W) ^
                     ((225088 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
-  have hε : 0 < δ / 80 := by positivity
+  have hε : 0 < δ / 80 := densityMarginPos hδ
   have hε₁ : δ / 80 ≤ 1 / 5 := by linarith only [hδ₁]
   obtain ⟨Q₁, C₁, hQ₁, hC₁, hclass⟩ :=
     AnalyticNumberTheory.LogFreeDensity.cgl_upper_class_one_of_uncovered hδ.le hε hε₁ hprefix
@@ -235,7 +240,7 @@ theorem leastPassing_225088_of_density_gaps {δ : ℝ} (M : ℝ) (hδ : 0 < δ) 
                 Real.exp
                   ((structuralHeight C W) ^
                     ((225088 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
-  have hε : 0 < δ / 80 := by positivity
+  have hε : 0 < δ / 80 := densityMarginPos hδ
   have hε₁ : δ / 80 ≤ 1 / 5 := by linarith only [hδ₁]
   obtain ⟨Q₁, C₁, hQ₁, hC₁, hclass⟩ :=
     AnalyticNumberTheory.LogFreeDensity.cgl_upper_class_one_of_uncovered hδ.le hε hε₁ hprefix
@@ -271,7 +276,7 @@ theorem leastPassing_225088_of_fixed_counts {δ : ℝ} (M : ℝ) (hδ : 0 < δ) 
     AnalyticNumberTheory.LogFreeDensity.cgl_lower_gap_prefix_of_fixed (by norm_num only)
       (by norm_num only) hgap
   have hprefix' :=
-    AnalyticNumberTheory.LogFreeDensity.cgl_upper_uncovered_of_fixed (by positivity)
+    AnalyticNumberTheory.LogFreeDensity.cgl_upper_uncovered_of_fixed (densityMarginPos hδ)
       (by linarith only [hδ₁]) hprefix
   exact leastPassing_225088_of_density_gaps M hδ hδ₁ hgap' hprefix'
 
@@ -299,7 +304,7 @@ theorem leastPassing_225088_of_detector_counts {δ : ℝ} (M : ℝ) (hδ : 0 < �
                 Real.exp
                   ((structuralHeight C W) ^
                     ((225088 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
-  have hε : 0 < δ / 80 := by positivity
+  have hε : 0 < δ / 80 := densityMarginPos hδ
   have hε₁ : δ / 80 ≤ 1 / 5 := by linarith only [hδ₁]
   obtain ⟨Q₁, C₁, hQ₁, hC₁, hclass⟩ :=
     AnalyticNumberTheory.LogFreeDensity.cgl_upper_class_one_of_detector_fixed hδ.le hε hε₁ hprefix
@@ -331,7 +336,7 @@ theorem leastPassing_225088_of_relaxed_detector {δ : ℝ} (M : ℝ) (hδ : 0 < 
                 Real.exp
                   ((structuralHeight C W) ^
                     ((225088 / 100000) * Real.log (Real.log (structuralHeight C W)))) := by
-  have hε : 0 < δ / 80 := by positivity
+  have hε : 0 < δ / 80 := densityMarginPos hδ
   have hε₁ : δ / 80 ≤ 1 / 5 := by linarith only [hδ₁]
   obtain ⟨Q₁, C₁, hQ₁, hC₁, hclass⟩ :=
     AnalyticNumberTheory.LogFreeDensity.cgl_upper_class_one_of_relaxed_fixed hδ.le hε hε₁ hprefix

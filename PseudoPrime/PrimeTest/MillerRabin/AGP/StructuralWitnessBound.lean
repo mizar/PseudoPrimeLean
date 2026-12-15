@@ -317,7 +317,8 @@ private theorem structural_supply_of_two_stage {r a θ η ε : ℝ} (ha : 0 < a)
   have h₁ : (1 : ℝ) ≤ m := (le_max_left _ _).trans (Nat.le_ceil _)
   have hρ : ρ ≤ (m : ℝ) := ((le_max_left ρ b).trans (le_max_right 1 _)).trans (Nat.le_ceil _)
   have hb : b ≤ (m : ℝ) := ((le_max_right ρ b).trans (le_max_right 1 _)).trans (Nat.le_ceil _)
-  filter_upwards [hprimes _ (show 0 ≤ 3 * (m : ℝ) by positivity),
+  filter_upwards [hprimes _
+      (show 0 ≤ 3 * (m : ℝ) from mul_nonneg (by norm_num only) (Nat.cast_nonneg m)),
     AnalyticNumberTheory.AGP.eventually_floor_exp_scale_ge ha,
     Filter.eventually_ge_atTop (4 : ℕ)] with z hpr hzs hz
   intro ρ' b' s x Y H hH

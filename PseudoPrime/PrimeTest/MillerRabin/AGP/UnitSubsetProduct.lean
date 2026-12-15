@@ -174,7 +174,9 @@ theorem exists_nonempty_unitProd_one_erase (L : ℕ) [NeZero L] (hL : 2 < L)
     simpa only [Finset.card_univ] using hcharCard
   have hm3 : 3 ≤ m := by simpa only [m] using hlambda
   have hfloor : Nat.floor ((m : ℝ) * Real.log L) < P.card := by
-    apply (Nat.floor_lt (by positivity)).2
+    have hlog :=
+      Real.log_nonneg (Nat.one_le_cast.mpr (show 1 ≤ L by exact (by decide : 1 ≤ 2).trans hL.le))
+    apply (Nat.floor_lt (mul_nonneg (Nat.cast_nonneg _) hlog)).2
     exact_mod_cast hlarge
   have hneeded : Nat.floor ((m : ℝ) * Real.log ((L : ℝ) / m)) + m ≤ P.card - 1 :=
     (Combinatorics.AbelianZeroSum.log_with_tail_le_floor_log m L L hm3 hmN (by rfl)).trans

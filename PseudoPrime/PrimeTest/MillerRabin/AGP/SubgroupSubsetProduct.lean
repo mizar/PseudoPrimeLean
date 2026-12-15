@@ -429,7 +429,7 @@ theorem card_product_sign_preimage {L : ℕ} [NeZero L] {ι : Type*} [Fintype ι
   have hc := Subgroup.card_ker_mul_card_of_surjective hχ
   rw [Nat.card_eq_fintype_card (α := ι → ℤˣ), Fintype.card_fun, Fintype.card_units_int,
     Nat.card_eq_fintype_card (α := (ZMod L)ˣ), ZMod.card_units_eq_totient] at hc
-  rw [card_preimage_sign χ hχ v hv, ← hc, Nat.mul_div_cancel _ (by positivity)]
+  rw [card_preimage_sign χ hχ v hv, ← hc, Nat.mul_div_cancel _ (pow_pos zero_lt_two _)]
 
 /-- For selected odd CRT factors, shared-coordinate product signs give a
 surjective quotient. Its common-signature preimage has the exact product-sign order. -/

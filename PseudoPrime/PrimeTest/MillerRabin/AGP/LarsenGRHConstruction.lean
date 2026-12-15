@@ -1134,7 +1134,9 @@ are fixed, so the quadratic loss consumes at most a quarter of the margin. -/
 private theorem larsen_choose_cutoff {k C ξ ρ : ℝ} (hk : 0 ≤ k) (hC : 0 ≤ C) (hξ : 0 < ξ)
     (hρ : ρ ≤ 1) : ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 ∧ ρ * ε ≤ 1 / 24 ∧ k * (C * ε ^ 2) ≤ ξ / 4 := by
   let scale := 4 * (k + 1) * (C + 1)
-  have hscale : 0 < scale := mul_pos (mul_pos (by norm_num only) (by positivity)) (by positivity)
+  have hk₁ := add_pos_of_nonneg_of_pos hk zero_lt_one
+  have hscale : 0 < scale :=
+    mul_pos (mul_pos (by norm_num only) hk₁) (add_pos_of_nonneg_of_pos hC zero_lt_one)
   have hsmall : 0 < min (1 / 24 : ℝ) (ξ / scale) := lt_min (by norm_num only) (div_pos hξ hscale)
   obtain ⟨ε, hε, hu⟩ := exists_between hsmall
   have ha := hu.le.trans (min_le_left (1 / 24 : ℝ) (ξ / scale))
@@ -1146,8 +1148,7 @@ private theorem larsen_choose_cutoff {k C ξ ρ : ℝ} (hk : 0 ≤ k) (hC : 0 �
     rw [pow_two]
     exact mul_le_of_le_one_right hε.le hε₁
   have hkC : k * C ≤ (k + 1) * (C + 1) :=
-    mul_le_mul (le_add_of_nonneg_right zero_le_one) (le_add_of_nonneg_right zero_le_one) hC
-      (by positivity)
+    mul_le_mul (le_add_of_nonneg_right zero_le_one) (le_add_of_nonneg_right zero_le_one) hC hk₁.le
   calc
     _ ≤ k * C * ε := by
       rw [← mul_assoc]

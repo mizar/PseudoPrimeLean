@@ -721,7 +721,9 @@ private theorem bounded_subset_of_signature (L : ℕ) [NeZero L] (hL : 2 < L)
   have hQprime := fun p hp => hprime p (hQP hp)
   have hQN : N < Q.card := hQcard ▸ Nat.lt_succ_self N
   have hlargeQ : (ArithmeticFunction.carmichael L : ℝ) * Real.log L < Q.card := by
-    apply (Nat.floor_lt (by positivity)).1
+    have hlog :=
+      Real.log_nonneg (Nat.one_le_cast.mpr (show 1 ≤ L by exact (by decide : 1 ≤ 2).trans hL.le))
+    apply (Nat.floor_lt (mul_nonneg (Nat.cast_nonneg _) hlog)).1
     simpa only [N] using hQN
   obtain ⟨U, hUQ, hUcard, hUcar, hUorder, hUproductMod, hUmodL⟩ :=
     exists_carmichael_subset_of_progression_primes L hL hlambda Q k hkL hQprime

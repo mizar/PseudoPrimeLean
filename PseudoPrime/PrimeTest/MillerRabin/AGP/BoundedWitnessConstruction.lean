@@ -1899,7 +1899,9 @@ theorem bounded_bases_of_mixed_seed {J D Xθ L R Y s K : ℕ} (W : Finset ℕ) (
         exact (inv_anti₀ (mul_pos (by norm_num only) ht) (by linarith only [h]))
       _ ≤ (s : ℝ) * (60 * (s : ℝ))⁻¹ := by
         rw [Finset.sum_const, nsmul_eq_mul]
-        exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hc) (inv_nonneg.mpr (by positivity))
+        exact
+          mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hc)
+            (inv_nonneg.mpr (mul_nonneg (by norm_num only) ht.le))
       _ = _ := by rw [mul_inv_rev, mul_inv_cancel_left₀ ht.ne', one_div]
   obtain ⟨A, hA, hd, hθ⟩ :=
     AnalyticNumberTheory.AGP.proper_divisors_of_narrow_supply hsupply hY

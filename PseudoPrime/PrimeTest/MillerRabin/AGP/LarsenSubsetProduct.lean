@@ -2926,7 +2926,9 @@ theorem larsen_window_count_of_pairs :
     rw [mul_one_div, div_mul_eq_div_div]
     norm_num only
   rw [← hwidth]
-  apply larsen_window_pair_products q hL₀.le hW₀.le le_rfl hT (by positivity) hX hinj hlog
+  apply
+    larsen_window_pair_products q hL₀.le hW₀.le le_rfl hT
+      (one_div_pos.mpr (mul_pos zero_lt_two hA₀)) hX hinj hlog
   intro n hlo hhi β hβ₀ hβ
   let Jn := Finset.range n ×ˢ (Finset.univ : Finset Bool)
   let Q := Jn.image q
