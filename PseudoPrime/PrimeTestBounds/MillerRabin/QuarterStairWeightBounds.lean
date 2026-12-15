@@ -56,23 +56,23 @@ private theorem quartic_log_deriv (z : ℝ) :
 
 private theorem quartic_log_deriv_error {z : ℝ} (hz : 0 ≤ z) :
     HasDerivAt (fun t ↦ Real.log (1 + t) - quarticLogResidual t) (z ^ 4 / (1 + z)) z := by
-  have hn : 1 + z ≠ 0 := by positivity
+  have hn : 1 + z ≠ 0 := (add_pos_of_pos_of_nonneg zero_lt_one hz).ne'
   have h := (Real.hasDerivAt_log hn).comp z ((hasDerivAt_id z).const_add 1)
   convert h.sub (quartic_log_deriv z) using 1
   · rfl
   · simp only [mul_one]
-    field_simp [hn]
+    rw [div_eq_iff hn, sub_mul, inv_mul_cancel₀ hn]
     ring
 
 private theorem quartic_log_deriv_extra {z : ℝ} (hz : 0 ≤ z) :
     HasDerivAt (fun t ↦ quarticLogResidual t + t ^ 5 / 5 - Real.log (1 + t)) (z ^ 5 / (1 + z))
       z := by
-  have hn : 1 + z ≠ 0 := by positivity
+  have hn : 1 + z ≠ 0 := (add_pos_of_pos_of_nonneg zero_lt_one hz).ne'
   have h := (Real.hasDerivAt_log hn).comp z ((hasDerivAt_id z).const_add 1)
   convert ((quartic_log_deriv z).add ((hasDerivAt_id z).pow 5 |>.div_const 5)).sub h using 1
   · rfl
   · simp only [id_eq, mul_one]
-    field_simp [hn]
+    rw [div_eq_iff hn, sub_mul, inv_mul_cancel₀ hn]
     ring
 
 /-- The nonnegative logarithmic residual lies between its fourth and
@@ -90,7 +90,7 @@ theorem quartic_log_residual_bounds {z : ℝ} (hz : 0 ≤ z) :
         div_nonneg (pow_nonneg (interior_subset hx) _)
           (by
             have hx' : 0 ≤ x := interior_subset hx
-            positivity))
+            exact add_nonneg zero_le_one hx'))
   have hl :=
     hmono (fun _ ↦ quartic_log_deriv_error) (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hz) hz
   have hu :=
@@ -181,23 +181,33 @@ private theorem quarter_residual_ticks {r d : ℕ} (hd : 0 < d) :
   have hdR : (0 : ℝ) < d := Nat.cast_pos.mpr hd
   have hP :=
     Analysis.roundedConstant_contains (G := quarterLogScale) (by decide)
-      (show 0 < 12 * (d : ℤ) ^ 4 by positivity) (p :=
+      (show 0 < 12 * (d : ℤ) ^ 4 from mul_pos (by norm_num only) (pow_pos hd₀ _)) (p :=
       (r : ℤ) *
         (12 * (d : ℤ) ^ 3 - 6 * (r : ℤ) * (d : ℤ) ^ 2 + 4 * (r : ℤ) ^ 2 * d - 3 * (r : ℤ) ^ 3))
   have hR :=
     Analysis.roundedConstant_contains (G := quarterLogScale) (by decide)
-      (show 0 < 5 * (d : ℤ) ^ 5 by positivity) (p := (r : ℤ) ^ 5)
+      (show 0 < 5 * (d : ℤ) ^ 5 from mul_pos (by norm_num only) (pow_pos hd₀ _)) (p := (r : ℤ) ^ 5)
   constructor
   · rw [quarticLogTick]
     convert hP using 1
     simp only [quarticLogResidual, Int.cast_mul, Int.cast_add, Int.cast_sub, Int.cast_pow,
       Int.cast_ofNat, Int.cast_natCast]
-    field_simp [hdR.ne']
+    have step (n : ℕ) (hn : n ≤ 4) :
+      ((r : ℝ) / d) ^ n * (d : ℝ) ^ 4 = (r : ℝ) ^ n * (d : ℝ) ^ (4 - n) := by
+      rw [div_pow, ← pow_sub_mul_pow (d : ℝ) hn, mul_comm (_ ^ (4 - n)), ← mul_assoc,
+        div_mul_cancel₀ _ (pow_ne_zero n hdR.ne')]
+    rw [eq_div_iff (mul_ne_zero (by norm_num only) (pow_ne_zero _ hdR.ne')),
+      mul_comm (12 : ℝ) (_ ^ 4), ← mul_assoc]
+    conv_lhs =>
+      lhs
+      rw [sub_mul, add_mul, sub_mul, div_mul_eq_mul_div _ 4, div_mul_eq_mul_div _ 3,
+        div_mul_eq_mul_div _ 2, step 4 (by decide), step 3 (by decide), step 2 (by decide), ←
+        pow_one ((r : ℝ) / d), step 1 (by decide)]
     ring
   · rw [quinticLogErrorTick]
     convert hR using 1
     simp only [Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_natCast]
-    field_simp [hdR.ne']
+    rw [div_pow, div_div, mul_comm (_ ^ 5 : ℝ)]
 
 /-- The outward integer logarithm ticks enclose the logarithm of every
 positive natural input. The grid is shared with the Chebyshev sieve,
@@ -219,8 +229,9 @@ theorem quarter_log_ticks_sound {p : ℕ} (hp : p ≠ 0) :
   have hp' : (p : ℝ) = 2 ^ k * ((32 + ((j - 32 : ℕ) : ℝ)) / 32) * (1 + z) :=
     AnalyticNumberTheory.JointChebyshev.binary_product hj hd rfl
       (by simpa only [d, j, r, Nat.mul_comm q j] using Nat.div_add_mod (32 * p) q)
-  have hbase : 0 < (32 + ((j - 32 : ℕ) : ℝ)) / 32 := by positivity
-  have hone : 0 < 1 + z := by positivity
+  have hbase : 0 < (32 + ((j - 32 : ℕ) : ℝ)) / 32 :=
+    div_pos (add_pos_of_pos_of_nonneg (by norm_num only) (Nat.cast_nonneg _)) (by norm_num only)
+  have hone : 0 < 1 + z := add_pos_of_pos_of_nonneg zero_lt_one hz
   have h2 : (0 : ℝ) < 2 := by norm_num only
   have hlog :
     Real.log p = k * Real.log 2 + Real.log ((32 + ((j - 32 : ℕ) : ℝ)) / 32) + Real.log (1 + z) := by

@@ -28,11 +28,7 @@ private theorem gamma_convolution_shift {x y c : ℝ} (hc : 0 ≤ c) :
       (quarter_gamma_convolution_integrable y hc)
   apply MeasureTheory.ae_restrict_of_forall_mem measurableSet_Ioi
   intro v hv
-  have hp : 0 ≤ quarterGammaDensity v := by
-    unfold quarterGammaDensity
-    have hv0 : 0 ≤ v := hv.le
-    rw [ite_eq_left hv0]
-    positivity
+  have hp := quarter_gamma_density_nonneg v
   have ht : |v - y| ≤ |v - x| + |x - y| := by
     simpa only [sub_add_sub_cancel] using abs_add_le (v - x) (x - y)
   have h := Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left ht (neg_nonpos.mpr hc))
@@ -134,11 +130,7 @@ theorem triple_contour_upper_from_313 {p q s : ℕ} [NeZero p] [NeZero q] [NeZer
       section99Conductor r - 3 * (0.035 * (1 - (r - 313) / 313)) -
         4 * quarterWeight570 (r ^ 2) 1 := by
   have hr₁ : 1 ≤ r := by linarith only [hr.1]
-  have hpos : 0 ≤ gammaDensity570 (Real.log (r ^ 2) + 14 / 5) := by
-    unfold gammaDensity570
-    split_ifs with h
-    · positivity
-    · exact le_rfl
+  have hpos := gamma_density_nonneg_570 (Real.log (r ^ 2) + 14 / 5)
   have hm := mul_le_mul_of_nonneg_right hlog hpos
   have ha := even_contour_upper_from_313 a ia ea hr
   have hb := even_contour_upper_from_313 b ib eb hr

@@ -50,8 +50,8 @@ theorem quarter_gamma_convolution_integrable (z : ℝ) {c : ℝ} (hc : 0 ≤ c) 
     apply MeasureTheory.ae_restrict_of_forall_mem measurableSet_Ioi
     intro v hv
     have hvpos : 0 < v := hv
-    have hbase : 0 ≤ ((27 / 25 : ℝ) ^ 5 / 120) * v ^ 5 * Real.exp (-(27 / 25 : ℝ) * v) := by
-      positivity
+    have hbase := quarter_gamma_density_nonneg v
+    rw [quarterGammaDensity, ite_eq_left hvpos.le] at hbase
     have he : Real.exp (-c * |v - z|) ≤ 1 :=
       Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hc) (abs_nonneg _))
     dsimp only [f]
@@ -94,12 +94,7 @@ theorem quarter_gamma_convolution_lower {z c : ℝ} (hc : 0 ≤ c) :
   have hi := quarter_gamma_convolution_integrable z hc
   have hn : ∀ v : ℝ, 0 ≤ quarterGammaDensity v * Real.exp (-c * |v - z|) := by
     intro v
-    have hd : 0 ≤ quarterGammaDensity v := by
-      by_cases hv : 0 ≤ v
-      · rw [quarterGammaDensity, ite_eq_left hv]
-        positivity
-      · rw [quarterGammaDensity, ite_eq_right hv]
-    exact mul_nonneg hd (Real.exp_pos _).le
+    exact mul_nonneg (quarter_gamma_density_nonneg v) (Real.exp_pos _).le
   have hb :=
     MeasureTheory.setIntegral_mono_set hi (Filter.Eventually.of_forall hn)
       (Filter.Eventually.of_forall (fun v (hv : v ∈ Set.Ioc (0 : ℝ) z) ↦ hv.1))
@@ -175,7 +170,7 @@ theorem quarter_gamma_first_nonneg {z : ℝ} (hz : 0 ≤ z) : 0 ≤ quarterGamma
     exact mul_nonneg (pow_nonneg hv.1.le _) (Real.exp_pos _).le
   rw [Analysis.exponential_moment_interval (by norm_num only) hz 5] at hi
   unfold quarterGammaFirstCorrection
-  exact mul_nonneg (by positivity) hi
+  exact mul_nonneg (quarter_gamma_factor_nonneg _) hi
 
 /-- The real resolvent integral at the first even-Gamma pole dominates the
 explicit fifth-moment lower bound whenever the shifted scale is nonnegative.

@@ -21,6 +21,21 @@ moment on the positive half-line, including the kernel normalization. -/
 noncomputable def quarterGammaDensity (v : ℝ) : ℝ :=
   if 0 ≤ v then ((27 / 25 : ℝ) ^ 5 / 120) * v ^ 5 * Real.exp (-(27 / 25 : ℝ) * v) else 0
 
+/-- The common normalization times an exponential is nonnegative at every
+real exponent. This gives the signs used in the convolution and pole estimates. -/
+theorem quarter_gamma_factor_nonneg (u : ℝ) : 0 ≤ (27 / 25 : ℝ) ^ 5 / 120 * Real.exp u := by
+  exact mul_nonneg (by norm_num only) (Real.exp_pos _).le
+
+/-- The density is nonnegative on the whole line. It vanishes off the positive
+half-line, and on its support the fifth power preserves the exponential sign.
+This allows restriction of the convolution integral and bounds its centered contribution. -/
+theorem quarter_gamma_density_nonneg (v : ℝ) : 0 ≤ quarterGammaDensity v := by
+  unfold quarterGammaDensity
+  split_ifs with hv
+  · rw [mul_right_comm]
+    exact mul_nonneg (quarter_gamma_factor_nonneg _) (pow_nonneg hv _)
+  · exact le_rfl
+
 /-- The inverse Mellin profile at `exp (21/8 - v)` is the shifted density.
 The support condition is exactly `0 ≤ v`; on that support the rational pole
 formula reduces to an exponential fifth moment. -/

@@ -198,7 +198,7 @@ private theorem cell_offset_mul {a m : ℕ} (ha : 0 < a) (ham : a ≤ m) :
     (a : ℝ) * (1 + cellOffset a m) = (m : ℝ) := by
   have hne : (a : ℝ) ≠ 0 := (Nat.cast_pos.mpr ha).ne'
   rw [cellOffset, Nat.cast_sub ham]
-  field_simp [hne]
+  rw [mul_add, mul_one, mul_div_cancel₀ _ hne]
   ring
 
 private theorem cell_offset_log {a m : ℕ} (ha : 0 < a) (ham : a ≤ m) :

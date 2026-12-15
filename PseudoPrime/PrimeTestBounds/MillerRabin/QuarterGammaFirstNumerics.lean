@@ -62,7 +62,7 @@ theorem quarter_first_correction_interval {a z b : ℝ} (ha : 0 ≤ a) (haz : a 
   have hexp : Real.exp (-(1 / 2 : ℝ) * b) ≤ Real.exp (-(1 / 2 : ℝ) * z) :=
     Real.exp_le_exp.mpr (by linarith only [hzb])
   have hprod := mul_le_mul hexp hm hM (Real.exp_pos _).le
-  have hh := mul_le_mul_of_nonneg_left hprod (show 0 ≤ (27 / 25 : ℝ) ^ 5 / 120 by positivity)
+  have hh := mul_le_mul_of_nonneg_left hprod (show 0 ≤ (27 / 25 : ℝ) ^ 5 / 120 by norm_num only)
   simpa only [quarterGammaFirstCorrection, mul_assoc] using hh
 
 /-- For shifted scales from `13` through `53/4`, the first Gamma pole
@@ -87,7 +87,7 @@ theorem quarter_first_correction_13_1325 {z : ℝ} (hz : 13 ≤ z) (hZ : z ≤ 5
     norm_num only [Analysis.logPowerTailPoly]
   have he := quarter_gamma_exp_lower
   have hp := mul_le_mul he hM hM0 (Real.exp_pos _).le
-  have hs := mul_le_mul_of_nonneg_left hp (show 0 ≤ (27 / 25 : ℝ) ^ 5 / 120 by positivity)
+  have hs := mul_le_mul_of_nonneg_left hp (show 0 ≤ (27 / 25 : ℝ) ^ 5 / 120 by norm_num only)
   norm_num only [Analysis.logPowerTailPoly] at hs h ⊢
   linarith only [hs, h]
 
@@ -118,7 +118,7 @@ theorem quarter_first_correction_13_14 {z : ℝ} (hz : 13 ≤ z) (hZ : z ≤ 14)
     rw [Real.exp_neg, ← one_div]
     exact one_div_le_one_div_of_le (Real.exp_pos _) (by linarith only [h7])
   have hp := mul_le_mul he hM hM0 (Real.exp_pos _).le
-  have hs := mul_le_mul_of_nonneg_left hp (show 0 ≤ (27 / 25 : ℝ) ^ 5 / 120 by positivity)
+  have hs := mul_le_mul_of_nonneg_left hp (show 0 ≤ (27 / 25 : ℝ) ^ 5 / 120 by norm_num only)
   norm_num only [Analysis.logPowerTailPoly] at hs h ⊢
   linarith only [hs, h]
 

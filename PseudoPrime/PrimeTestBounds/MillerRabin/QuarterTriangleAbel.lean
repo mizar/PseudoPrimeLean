@@ -28,7 +28,9 @@ theorem triangle_branch_abel {l u : ℝ} (hl : 0 < l) (hu : l ≤ u) (a b : ℝ)
   have hc {x : ℝ} (hx : 0 < x) : ContDiffAt ℝ 1 (triangleLogBranch a b) x := by
     have hs : ContDiffAt ℝ 1 Real.sqrt x := Real.contDiffAt_sqrt hx.ne'
     unfold triangleLogBranch
-    fun_prop (disch := positivity)
+    exact
+      (contDiffAt_const.add (contDiffAt_const.mul (Real.contDiffAt_log.mpr hx.ne'))).div hs
+        (Real.sqrt_pos.mpr hx).ne'
   have hd : ContDiffOn ℝ 1 (triangleLogBranch a b) (Set.Ioi 0) := fun x hx =>
     (hc hx).contDiffWithinAt
   have hi :=
@@ -66,8 +68,8 @@ theorem triangle_branch_deriv (a b : ℝ) {t : ℝ} (ht : 0 < t) :
     (((Real.hasDerivAt_log ht.ne').const_mul b).const_add a).div (Real.hasDerivAt_sqrt ht.ne')
       hs.ne'
   apply h.deriv.trans
-  field_simp [ht.ne', hs.ne']
-  rw [Real.sq_sqrt ht.le]
+  rw [mul_assoc b, mul_comm t⁻¹, ← div_eq_mul_inv, Real.sqrt_div_self, Real.sq_sqrt ht.le]
+  simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
 /-- In logarithmic coordinates the Jacobian and the square-root psi envelope
@@ -80,7 +82,8 @@ theorem triangle_branch_variation (a b y : ℝ) :
   have ht := Real.exp_pos y
   have hs := Real.sqrt_pos.mpr ht
   rw [triangle_branch_deriv a b ht, abs_div, abs_of_pos (mul_pos ht hs), Real.log_exp]
-  field_simp [ht.ne', hs.ne']
+  rw [div_mul_eq_div_div_swap, mul_right_comm, div_mul_cancel₀ _ ht.ne', ← mul_div_assoc, ←
+    mul_assoc, div_mul_cancel₀ _ hs.ne', mul_comm]
 
 /-- On the range of the RH psi estimate the centered Abel integrand in
 logarithmic coordinates is bounded by the triangle variation density. -/
@@ -105,8 +108,9 @@ theorem triangle_branch_main (a b : ℝ) {l u : ℝ} (hl : 0 < l) (hu : l ≤ u)
       (Real.hasDerivAt_sqrt ht.ne').mul
         (((Real.hasDerivAt_log ht.ne').const_mul b).const_sub (4 * b - a))
     apply h.congr_deriv
-    field_simp [ht.ne', (Real.sqrt_pos.mpr ht).ne']
-    nlinarith only [congrArg (fun x : ℝ => b * x) (Real.sq_sqrt ht.le)]
+    rw [mul_neg, mul_left_comm _ b, ← div_eq_mul_inv, Real.sqrt_div_self]
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    ring
   have hc :
     ContinuousOn (fun t => (b - (a + b * Real.log t) / 2) / Real.sqrt t) (Set.uIcc l u) := by
     rw [Set.uIcc_of_le hu]
@@ -130,7 +134,7 @@ theorem triangle_branch_main (a b : ℝ) {l u : ℝ} (hl : 0 < l) (hu : l ≤ u)
   have hp := hl.trans_le ht.1
   dsimp only
   rw [triangle_branch_deriv a b hp]
-  field_simp [hp.ne', (Real.sqrt_pos.mpr hp).ne']
+  rw [div_mul_eq_div_div_swap, div_mul_cancel₀ _ hp.ne']
 
 /-- The two main Abel integrals combine to the exact section 76 coefficient
 times the radius; the sign is the minus sign of partial summation. -/

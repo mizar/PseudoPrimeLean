@@ -39,8 +39,10 @@ private theorem tail_square {x : ℝ} (hx : 0 < x) (N : ℕ) :
     have hp : 0 < x + n := add_pos_of_pos_of_nonneg hx (Nat.cast_nonneg n)
     have hq : 0 < x + n + 1 := by linarith only [hp]
     have h : (x + n)⁻¹ - (x + n + 1)⁻¹ ≤ (x + n)⁻¹ ^ 2 := by
-      field_simp [hp, hq]
-      nlinarith only [hp]
+      rw [inv_sub_inv hp.ne' hq.ne', add_sub_cancel_left, one_div, inv_pow, sq]
+      exact
+        inv_anti₀ (mul_pos hp hp)
+          (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right zero_le_one) hp.le)
     rw [Finset.sum_range_succ, Nat.cast_succ, ← add_assoc]
     linarith only [ih, h]
 
@@ -80,7 +82,9 @@ private theorem second570 : deriv (deriv digammaReal) (19 / 25) < -(5109 / 1000 
     have h :=
       (summable_nat_add_iff 1).mpr (Real.summable_nat_rpow_inv.mpr (by norm_num only : (1 : ℝ) < 2))
     simpa only [Nat.cast_add, Nat.cast_one, Real.rpow_two] using h
-  have hpos (n : ℕ) : 0 ≤ 2 * ((19 / 25 : ℝ) + n)⁻¹ ^ 3 := by positivity
+  have hpos (n : ℕ) : 0 ≤ 2 * ((19 / 25 : ℝ) + n)⁻¹ ^ 3 :=
+    mul_nonneg (by norm_num only)
+      (pow_nonneg (inv_nonneg.mpr (add_nonneg (by norm_num only) (Nat.cast_nonneg _))) _)
   have hs : Summable (fun n : ℕ ↦ 2 * ((19 / 25 : ℝ) + n)⁻¹ ^ 3) := by
     apply (hp.mul_left 16).of_norm_bounded
     intro n

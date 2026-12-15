@@ -33,13 +33,21 @@ private theorem shifted_pole_decay {r : ℝ} (hr : 287 ≤ r) (n : ℕ) :
   apply (one_div_le_one_div_of_le (by norm_num only : (0 : ℝ) < 10) _)
   exact (by norm_num only : (10 : ℝ) ≤ 287 ^ 4).trans (pow_le_pow_left₀ (by norm_num only) hr 4)
 
+/-- The pole prefactor is nonnegative at every offset. This permits both the
+coefficient comparison and the removal of the absolute value in the sum. -/
+private theorem shifted_prefactor_nonneg (x : ℝ) : 0 ≤ Real.pi / (4 * x ^ 2) := by
+  exact div_nonneg Real.pi_pos.le (mul_nonneg (by norm_num only) (sq_nonneg _))
+
 /-- The squared exponential factor sharpens the first pole; the larger
 denominators alone give the same bound at all later poles. -/
 private theorem shifted_pole_coefficient (n : ℕ) :
     Real.pi / (4 * (1 / 4 + n) ^ 2) * (1 - Real.exp (-(5 * (1 / 4 + n)))) ^ 2 ≤
       (9 / 4) * Real.pi := by
   have hz : 0 ≤ 1 - Real.exp (-(5 * (1 / 4 + (n : ℝ)))) :=
-    sub_nonneg.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity)))
+    sub_nonneg.mpr
+      (Real.exp_le_one_iff.mpr
+        (neg_nonpos.mpr
+          (mul_nonneg (by norm_num only) (add_nonneg (by norm_num only) (Nat.cast_nonneg _)))))
   cases n with
   | zero =>
     have hlog : (5 / 4 : ℝ) ≤ Real.log 4 := by
@@ -54,7 +62,7 @@ private theorem shifted_pole_coefficient (n : ℕ) :
       rw [show (5 : ℝ) * (1 / 4) = 5 / 4 by ring]
       linarith only [h]
     have hs := pow_le_pow_left₀ hz hb 2
-    apply (mul_le_mul_of_nonneg_left hs (by positivity)).trans
+    apply (mul_le_mul_of_nonneg_left hs (shifted_prefactor_nonneg _)).trans
     apply le_of_eq
     ring
   | succ n =>
@@ -63,7 +71,7 @@ private theorem shifted_pole_coefficient (n : ℕ) :
       push_cast
       nlinarith only [Nat.cast_nonneg (α := ℝ) n, sq_nonneg (n : ℝ)]
     have ht := div_le_self Real.pi_pos.le hd
-    apply (mul_le_mul_of_nonneg_left hs (by positivity)).trans
+    apply (mul_le_mul_of_nonneg_left hs (shifted_prefactor_nonneg _)).trans
     rw [one_pow, mul_one]
     linarith only [ht, Real.pi_pos]
 
@@ -100,11 +108,11 @@ theorem triangle_translated_error_bound {r : ℝ} (hr : 287 ≤ r) :
         intro n
         rw [show 2 * Real.log r + 5 / 2 - 2 * (5 / 4) = 2 * Real.log r by ring,
           show (4 : ℝ) * (5 / 4) = 5 by ring, Real.norm_eq_abs, abs_mul, abs_mul, abs_neg,
-          abs_of_nonneg (by positivity : 0 ≤ Real.pi / (4 * (1 / 4 + n) ^ 2)),
-          abs_of_pos (Real.exp_pos _), abs_of_nonneg (sq_nonneg _), mul_right_comm]
+          abs_of_nonneg (shifted_prefactor_nonneg _), abs_of_pos (Real.exp_pos _),
+          abs_of_nonneg (sq_nonneg _), mul_right_comm]
         exact
           (mul_le_mul (shifted_pole_coefficient n) (shifted_pole_decay hr n) (Real.exp_pos _).le
-                (by positivity)).trans_eq
+                (mul_nonneg (by norm_num only) Real.pi_pos.le)).trans_eq
             (by
               unfold A; ring))
   rw [Real.norm_eq_abs] at hbound

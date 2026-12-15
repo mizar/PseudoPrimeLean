@@ -43,7 +43,7 @@ theorem quarter_gamma_tail_correction {z c : ℝ} (hz : 12 ≤ z) (hc : (5 / 2 :
   have hnum := quarter_gamma_tail_first hz hc
   apply div_nonneg
   · nlinarith only [hnum]
-  · positivity
+  · exact mul_nonneg (mul_nonneg (mul_nonneg hz0.le hc0.le) (sq_nonneg _)) (sq_nonneg _)
 
 /-- The order-two/three and order-four/five pairs on the negative side of
 the convolution are nonnegative. The common scale inequality controls both
@@ -58,8 +58,13 @@ theorem quarter_gamma_tail_remaining {z c : ℝ} (hz : 12 ≤ z) (hc : (5 / 2 : 
   have h3 : 3 / (z * (c - (27 / 25 : ℝ))) ≤ 1 := (div_le_one hden).2 hscale
   have h1 : 1 / (z * (c - (27 / 25 : ℝ))) ≤ 1 := (div_le_one hden).2 (by linarith only [hscale])
   constructor
-  · exact mul_nonneg (by positivity) (sub_nonneg.mpr h3)
-  · exact mul_nonneg (by positivity) (sub_nonneg.mpr h1)
+  · exact
+      mul_nonneg (div_nonneg (by norm_num only) (mul_nonneg (sq_nonneg _) (pow_nonneg hc0.le _)))
+        (sub_nonneg.mpr h3)
+  · exact
+      mul_nonneg
+        (div_nonneg (by norm_num only) (mul_nonneg (pow_nonneg hz0.le _) (pow_nonneg hc0.le _)))
+        (sub_nonneg.mpr h1)
 
 /-- The negative-side order-two through order-five terms in the finite
 convolution expansion are nonnegative after grouping adjacent terms. -/

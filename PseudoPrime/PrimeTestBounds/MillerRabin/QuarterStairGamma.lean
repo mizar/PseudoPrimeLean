@@ -52,13 +52,14 @@ private theorem stair_exp_affine {r : ℝ} (hr : r ≠ 0) (a b v s : ℝ) :
     convert ((he.mul (hf.add_const (s / r))).neg.div_const r) using 1
     · rfl
     · simp only [id_eq, mul_one]
-      field_simp [hr]
-      ring
+      rw [eq_div_iff hr]
+      simp only [div_eq_mul_inv]
+      linear_combination -(Real.exp (-r * x) * s) * mul_inv_cancel₀ hr
   have hc : Continuous (fun x : ℝ ↦ Real.exp (-r * x) * (v + s * (x - a))) :=
     (Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
       (continuous_const.add (continuous_const.mul (continuous_id.sub continuous_const)))
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hd x) (hc.intervalIntegrable a b)]
-  field_simp [hr]
+  simp only [div_eq_mul_inv, ← inv_pow]
   ring
 
 /-- The fixed Laplace integrand is integrable on the half-line. The
@@ -194,7 +195,8 @@ noncomputable def quarterGammaTerm (j : ℕ) : ℝ :=
 
 private theorem quarter_gamma_rate_pos (j : ℕ) : 0 < quarterGammaRate j := by
   unfold quarterGammaRate
-  positivity
+  exact
+    add_pos_of_pos_of_nonneg (by norm_num only) (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
 
 private theorem quarter_gamma_term_integral (j : ℕ) :
     quarterGammaTerm j =
@@ -266,7 +268,8 @@ private theorem quarter_gamma_rate_recip_summable :
   apply Summable.of_nonneg_of_le (fun j ↦ div_nonneg zero_le_one (sq_nonneg _)) _ hs
   intro j
   rw [Nat.cast_succ, ← mul_div_assoc, mul_one,
-    div_le_div_iff₀ (sq_pos_of_pos (quarter_gamma_rate_pos j)) (sq_pos_of_pos (by positivity))]
+    div_le_div_iff₀ (sq_pos_of_pos (quarter_gamma_rate_pos j))
+      (sq_pos_of_pos (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one))]
   unfold quarterGammaRate
   nlinarith only [Nat.cast_nonneg (α := ℝ) j]
 

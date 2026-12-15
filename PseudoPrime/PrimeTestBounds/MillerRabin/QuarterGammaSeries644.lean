@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaSeries
 import PseudoPrime.LLS.PaperStatements.GammaScalarArchimedeanBounds
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaCentral644
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaCentral644
@@ -127,29 +128,12 @@ theorem gamma_phase_integrable_644 (y : ℝ) :
 the difference of the integrable second and third Cauchy powers. -/
 theorem second_integrable_644 :
     MeasureTheory.Integrable (fun t : ℝ ↦ t ^ 2 * ‖quarterKernel644.function (Complex.I * t)‖) := by
-  have h2 := Analysis.integrable_cauchy_power (by norm_num only : 1 ≤ 2)
-  have h3 := Analysis.integrable_cauchy_power (by norm_num only : 1 ≤ 3)
-  have hn : MeasureTheory.Integrable (fun t : ℝ ↦ t ^ 2 / (1 + t ^ 2) ^ 3) := by
-    apply (h2.sub h3).congr
-    apply Filter.Eventually.of_forall
-    intro t
-    have h : 1 + t ^ 2 ≠ 0 := ne_of_gt (by nlinarith only [sq_nonneg t])
-    dsimp only [Pi.sub_apply]
-    field_simp
-    ring
-  have hi :=
-    ((MeasureTheory.integrable_comp_mul_left_iff (fun t : ℝ ↦ t ^ 2 / (1 + t ^ 2) ^ 3)
-              (by norm_num only : (100 / 107 : ℝ) ≠ 0)).mpr
-          hn).const_mul
-      (107 / 100 : ℝ)
+  have hi := quarter_scaled_moment (by norm_num only : (107 / 100 : ℝ) ≠ 0)
   apply hi.congr
   apply Filter.Eventually.of_forall
   intro t
   dsimp only
   rw [quarter_zero_norm_644]
-  have h1 : (107 / 100 : ℝ) ^ 2 + t ^ 2 ≠ 0 := by positivity
-  have h2 : 1 + ((100 / 107 : ℝ) * t) ^ 2 ≠ 0 := by positivity
-  field_simp
 
 /-- The term after the first pole in the even digamma correction, multiplied by the
 real oscillatory phase. Its index starts at the pole with rate `5/2`. -/
@@ -162,7 +146,8 @@ the corresponding inverse cube. This is the majorant for termwise integration. -
 theorem gamma_tail_term_bound_644 (y : ℝ) (n : ℕ) (t : ℝ) :
     ‖gammaTailTerm644 y n t‖ ≤
       (2 / (2 * (n : ℝ) + 5 / 2) ^ 3) * (t ^ 2 * ‖quarterKernel644.function (Complex.I * t)‖) := by
-  have ha : 0 < (1 / 4 : ℝ) + ((n + 1 : ℕ) : ℝ) := by positivity
+  have ha : 0 < (1 / 4 : ℝ) + ((n + 1 : ℕ) : ℝ) :=
+    add_pos_of_pos_of_nonneg (by norm_num only) (Nat.cast_nonneg _)
   have hd :
     0 ≤
       (t / 2) ^ 2 /
@@ -189,9 +174,7 @@ theorem gamma_tail_term_bound_644 (y : ℝ) (n : ℕ) (t : ℝ) :
 integrable second moment of the sixth-pole kernel. -/
 theorem gamma_tail_term_integrable_644 (y : ℝ) (n : ℕ) :
     MeasureTheory.Integrable (gammaTailTerm644 y n) := by
-  have hd (t : ℝ) :
-    (1 / 4 + ((n + 1 : ℕ) : ℝ)) * ((1 / 4 + ((n + 1 : ℕ) : ℝ)) ^ 2 + (t / 2) ^ 2) ≠ 0 := by
-    positivity
+  have hd := quarter_pole_den_ne n
   have hc : Continuous (gammaTailTerm644 y n) := by
     unfold gammaTailTerm644
     apply Continuous.mul
@@ -245,11 +228,7 @@ theorem gamma_tail_eq_series_644 (y t : ℝ) :
   have hs :=
     AnalyticNumberTheory.Gamma.summable_vertical_digamma_correction (a := (1 / 4 : ℝ)) (t := t / 2)
       (by norm_num only)
-  have hfirst :
-    (t / 2) ^ 2 / ((1 / 4 : ℝ) * ((1 / 4) ^ 2 + (t / 2) ^ 2)) = 4 - 1 / (1 / 4 + t ^ 2) := by
-    have hp : 0 < 1 / 4 + t ^ 2 := by nlinarith only [sq_nonneg t]
-    field_simp
-    ring
+  have hfirst := quarter_first_correction t
   rw [hs.tsum_eq_zero_add] at h
   simp only [Nat.cast_zero, add_zero] at h
   rw [hfirst] at h
@@ -392,36 +371,9 @@ theorem quarter_gamma_tail_conv_644 (y : ℝ) (n : ℕ) :
   have hc : (5 / 2 : ℝ) ≤ c := by
     dsimp only [c]; linarith only [Nat.cast_nonneg (α := ℝ) n]
   have hc0 : 0 < c := by linarith only [hc]
-  have hden (t : ℝ) : c ^ 2 + t ^ 2 ≠ 0 :=
-    (add_pos_of_pos_of_nonneg (sq_pos_of_pos hc0) (sq_nonneg t)).ne'
-  have he (t : ℝ) :
-    gammaTailTerm644 y n t =
-      (2 / c) * (gammaPhase644 y t - c ^ 2 * (gammaPhase644 y t / (c ^ 2 + t ^ 2))) := by
-    dsimp only [gammaTailTerm644, c]
-    push_cast
-    field_simp
-    ring
-  have hr (t : ℝ) :
-    gammaPhase644 y t / (c ^ 2 + t ^ 2) =
-      (c ^ 2)⁻¹ * (gammaPhase644 y t - (c / 2) * gammaTailTerm644 y n t) := by
-    rw [he]
-    field_simp
-    ring
-  have hiP := (gamma_phase_integrable_644 y).2
-  have hiF := gamma_tail_term_integrable_644 y n
-  have hiR : MeasureTheory.Integrable (fun t : ℝ ↦ gammaPhase644 y t / (c ^ 2 + t ^ 2)) := by
-    apply ((hiP.sub (hiF.const_mul (c / 2))).const_mul (c ^ 2)⁻¹).congr
-    exact Filter.Eventually.of_forall (fun t ↦ (hr t).symm)
-  have hint :
-    (∫ t : ℝ, gammaTailTerm644 y n t) =
-      (2 / c) *
-        ((∫ t : ℝ, gammaPhase644 y t) - c ^ 2 * ∫ t : ℝ, gammaPhase644 y t / (c ^ 2 + t ^ 2)) := by
-    have hfun :
-      gammaTailTerm644 y n = fun t ↦
-        (2 / c) * (gammaPhase644 y t - c ^ 2 * (gammaPhase644 y t / (c ^ 2 + t ^ 2))) :=
-      funext he
-    rw [hfun, MeasureTheory.integral_const_mul, MeasureTheory.integral_sub hiP (hiR.const_mul _),
-      MeasureTheory.integral_const_mul]
+  have hint :=
+    quarter_pole_integral n (gamma_phase_integrable_644 y).2 (gamma_tail_term_integrable_644 y n)
+      (fun _ ↦ rfl)
   have hmass := congrArg Complex.re (quarter_main_fourier_644 y)
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] at hmass
   have hre := Complex.reCLM.integral_comp_comm (quarter_main_phase_regular_644 y).2
@@ -441,10 +393,7 @@ theorem quarter_gamma_tail_conv_644 (y : ℝ) (n : ℕ) :
   dsimp only
   change _ = (2 / c) * _ - _
   rw [hint]
-  have hc' : (5 / 2 : ℝ) + (n : ℝ) * 2 = c := by
-    dsimp only [c]; ring
-  linear_combination (norm := (field_simp [hc0.ne']; ring_nf; rw [hc', sub_self]))
-    (2 / c) * hmass - (2 / c) * hconv
+  exact quarter_pole_mass hc0 hmass hconv
 
 /-- The complementary pole integral is bounded by the difference of the
 local density and its two polynomial moments. The omitted exponential
@@ -461,19 +410,15 @@ theorem quarter_gamma_tail_poly_644 {y : ℝ} (hy : 0 ≤ y + 2687 / 1000) (n : 
     dsimp only [c]
     linarith only [Nat.cast_nonneg (α := ℝ) n]
   have hne : c ≠ (107 / 100 : ℝ) := by linarith only [hc]
-  have hd : (107 / 100 : ℝ) - c ≠ 0 := sub_ne_zero.mpr hne.symm
-  have hzero : Analysis.logPowerTailPoly (107 / 100 - c) 5 0 = 120 / ((107 / 100 : ℝ) - c) ^ 6 := by
-    norm_num only [Analysis.logPowerTailPoly, zero_pow, ne_eq, OfNat.ofNat_ne_zero,
-      not_false_eq_true, zero_div, zero_add, Nat.cast_ofNat]
-    field_simp [hd]
-    norm_num only
   have he := quarter_gamma_tail_conv_644 y n
   change _ = 2 / c * quarterGammaDensity644 z - quarterGammaConvolution644 z c at he
-  rw [he, quarter_gamma_conv_expansion_644 hy (by linarith only [hc]) hne, hzero]
+  rw [he, quarter_gamma_conv_expansion_644 hy (by linarith only [hc]) hne, quarter_tail_five_zero]
   rw [quarterGammaDensity644, ite_eq_left hy]
   have hpos :
     0 ≤ (107 / 100 : ℝ) ^ 5 / 120 * Real.exp (-c * z) * (120 / ((107 / 100 : ℝ) - c) ^ 6) := by
-    positivity
+    exact
+      mul_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
+        (div_nonneg (by norm_num only) (Even.pow_nonneg (by decide : Even 6) _))
   nlinarith only [hpos]
 
 /-- Expanding the fifth moment difference separates the baseline, the
@@ -488,18 +433,15 @@ theorem quarter_gamma_poly_terms_644 {c z : ℝ} (hc : 107 / 100 < c) (hz : 0 �
   have hm : 0 < c - a := sub_pos.mpr hc
   have hp : 0 < c + a := by
     dsimp only [a]; linarith only [hc]
-  have he (s : ℝ) (hs : s ≠ 0) :
-    Analysis.logPowerTailPoly s 5 z =
-      z ^ 5 / s + 5 * z ^ 4 / s ^ 2 + 20 * z ^ 3 / s ^ 3 + 60 * z ^ 2 / s ^ 4 + 120 * z / s ^ 5 +
-        120 / s ^ 6 := by
-    norm_num only [Analysis.logPowerTailPoly, Nat.cast_ofNat, Nat.cast_one]
-    field_simp [hs]
-    ring
-  rw [he _ hp.ne', he _ (sub_ne_zero.mpr (ne_of_lt hc))]
-  have h₃ : 0 ≤ 20 * z ^ 3 / (c + a) ^ 3 := by positivity
-  have h₅ : 0 ≤ 120 * z / (c + a) ^ 5 := by positivity
-  have h₃' : 0 ≤ 20 * z ^ 3 / (c - a) ^ 3 := by positivity
-  have h₅' : 0 ≤ 120 * z / (c - a) ^ 5 := by positivity
+  rw [quarter_tail_five, quarter_tail_five]
+  have h₃ : 0 ≤ 20 * z ^ 3 / (c + a) ^ 3 :=
+    div_nonneg (mul_nonneg (by norm_num only) (pow_nonneg hz _)) (pow_nonneg hp.le _)
+  have h₅ : 0 ≤ 120 * z / (c + a) ^ 5 :=
+    div_nonneg (mul_nonneg (by norm_num only) hz) (pow_nonneg hp.le _)
+  have h₃' : 0 ≤ 20 * z ^ 3 / (c - a) ^ 3 :=
+    div_nonneg (mul_nonneg (by norm_num only) (pow_nonneg hz _)) (pow_nonneg hm.le _)
+  have h₅' : 0 ≤ 120 * z / (c - a) ^ 5 :=
+    div_nonneg (mul_nonneg (by norm_num only) hz) (pow_nonneg hm.le _)
   rw [show a - c = -(c - a) by ring]
   simp only [Odd.neg_pow (by decide : Odd 3), Odd.neg_pow (by decide : Odd 5),
     Even.neg_pow (by decide : Even 2), Even.neg_pow (by decide : Even 4),
@@ -524,7 +466,8 @@ theorem quarter_gamma_tail_odd_644 {y : ℝ} (hy : 0 ≤ y + 2687 / 1000) (n : �
     linarith only [Nat.cast_nonneg (α := ℝ) n]
   exact
     (quarter_gamma_tail_poly_644 hy n).trans
-      (mul_le_mul_of_nonneg_left (quarter_gamma_poly_terms_644 hc hy) (by positivity))
+      (mul_le_mul_of_nonneg_left (quarter_gamma_poly_terms_644 hc hy)
+        (mul_nonneg (by norm_num only) (Real.exp_pos _).le))
 
 /-- The later poles yield the certified odd coefficient plus the single
 forward term at 157/200, which belongs to the separated first pole. -/
@@ -561,9 +504,12 @@ theorem quarter_gamma_odd_hasSum_644 {j : ℕ} (hj : 0 < j) :
     ring
   have hkcast : (j : ℝ) + 1 = ((j + 1 : ℕ) : ℝ) := by rw [Nat.cast_add, Nat.cast_one]
   rw [h₁, h₂, mul_pow, mul_pow, hkcast]
-  rw [Real.rpow_neg (show (0 : ℝ) ≤ 143 / 200 + n by positivity),
-    Real.rpow_neg (show (0 : ℝ) ≤ 157 / 200 + ((n + 1 : ℕ) : ℝ) by positivity), Real.rpow_natCast,
-    Real.rpow_natCast]
+  rw [Real.rpow_neg
+      (show (0 : ℝ) ≤ 143 / 200 + n from add_nonneg (by norm_num only) (Nat.cast_nonneg _)),
+    Real.rpow_neg
+      (show (0 : ℝ) ≤ 157 / 200 + ((n + 1 : ℕ) : ℝ) from
+        add_nonneg (by norm_num only) (Nat.cast_nonneg _)),
+    Real.rpow_natCast, Real.rpow_natCast]
   simp only [mul_inv_rev, div_eq_mul_inv]
   ring
 
@@ -688,8 +634,7 @@ theorem quarter_gamma_pair_upper_644 {q : ℕ} [NeZero q] (χ : DirichletCharact
   have hz₁ : 14 ≤ z := hz
   have hz₀ : 0 ≤ z := by linarith only [hz₁]
   have hz' : z ≠ 0 := ne_of_gt (by linarith only [hz₁] : 0 < z)
-  have hA : 0 ≤ A := by
-    dsimp only [A]; positivity
+  have hA : 0 ≤ A := by exact mul_nonneg (by norm_num only) (Real.exp_pos _).le
   have hs := quarter_gamma_first_split_644 χ he hx
   dsimp only at hs
   have hf := congrArg Complex.re (quarter_main_fourier_644 y)
@@ -720,9 +665,9 @@ theorem quarter_gamma_pair_upper_644 {q : ℕ} [NeZero q] (χ : DirichletCharact
     mul_le_mul_of_nonneg_right (quarter_gamma_series_upper_644 hz)
       (mul_nonneg hA (pow_nonneg hz₀ 5))
   have h₁ : 5 * quarterGammaOdd644 1 / z * z ^ 5 = 5 * quarterGammaOdd644 1 * z ^ 4 := by
-    field_simp [hz']
+    rw [pow_succ' z 4, ← mul_assoc, div_mul_cancel₀ _ hz']
   have h₃ : 10 * quarterGammaOdd644 3 / z ^ 3 * z ^ 5 = 10 * quarterGammaOdd644 3 * z ^ 2 := by
-    field_simp [hz']
+    rw [show z ^ 5 = z ^ 3 * z ^ 2 by ring, ← mul_assoc, div_mul_cancel₀ _ (pow_ne_zero _ hz')]
   have h₅ : quarterGammaOdd644 5 / z ^ 5 * z ^ 5 = quarterGammaOdd644 5 :=
     div_mul_cancel₀ _ (pow_ne_zero _ hz')
   have hb' := congrArg (fun v : ℝ ↦ A * z ^ 5 * v) hb
@@ -812,7 +757,7 @@ theorem quarter_gamma_adjusted_recovery_644 {p q s : ℕ} [NeZero p] [NeZero q] 
   have hR : 0 ≤ R := by
     change 0 ≤ quarterWeight644 (r ^ 2) 1
     rw [hw]
-    positivity
+    exact mul_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le) (pow_nonneg hz _)
   have hlog :=
     mul_le_mul_of_nonneg_right
       (show 3 * Real.log (2 * Real.pi) ≤ 5.517 by linarith only [Analysis.log_two_mul_pi_lt]) hR

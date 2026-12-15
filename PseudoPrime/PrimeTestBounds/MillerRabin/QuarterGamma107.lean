@@ -240,11 +240,7 @@ theorem section107_triple_contour_upper {p q s : ℕ} [NeZero p] [NeZero q] [NeZ
     contourNonEuler570 a (r ^ 2) + contourNonEuler570 b (r ^ 2) + contourNonEuler570 c (r ^ 2) ≤
       section99Conductor r - 3 * 0.035 - 4 * quarterWeight570 (r ^ 2) 1 := by
   have h1 : 1 ≤ r := by linarith only [hr.1]
-  have hpos : 0 ≤ gammaDensity570 (Real.log (r ^ 2) + 14 / 5) := by
-    unfold gammaDensity570
-    split_ifs
-    · positivity
-    · exact le_rfl
+  have hpos := gamma_density_nonneg_570 (Real.log (r ^ 2) + 14 / 5)
   have hm := mul_le_mul_of_nonneg_right hlog hpos
   have ha := section107_even_contour_upper a ia ea hr
   have hb := section107_even_contour_upper b ib eb hr

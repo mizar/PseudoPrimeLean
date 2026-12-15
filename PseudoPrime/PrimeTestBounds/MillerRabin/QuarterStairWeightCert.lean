@@ -50,7 +50,8 @@ private theorem quarter_affine_tick {G x : ℤ} (hG : 0 < G) (k : ℕ) :
   have hS : (quarterLag 0 : ℝ) ≠ 0 := (Nat.cast_pos.mpr quarter_lag_origin_pos).ne'
   simp only [quarterAffineNumerator, Int.cast_add, Int.cast_sub, Int.cast_mul, Int.cast_natCast,
     Int.cast_ofNat]
-  field_simp [hG', hS]
+  rw [← div_div, div_left_inj₀ hS, div_eq_iff hG', add_mul, mul_right_comm (_ - _),
+    sub_mul _ _ (G : ℝ), mul_assoc (50 : ℝ), div_mul_cancel₀ _ hG']
   ring
 
 /-- An affine function on a real interval is bounded by the smaller and
@@ -166,7 +167,11 @@ private theorem quarter_round_ratios {G a b c d : ℤ} (hG : 0 < G) (hc : 0 < c)
     ⟨(div_le_div_of_nonneg_right hlo' hG').trans h₀, h₁.trans (div_le_div_of_nonneg_right hhi' hG')⟩
 
 private theorem quarter_ratio_eq {G S r : ℝ} (hG : G ≠ 0) (hS : S ≠ 0) (hr : r ≠ 0) (l k : ℝ) :
-    2 * (l / G) * (k / (G * S)) / (r / G) = (2 * l * k) / (r * S) / G := by field_simp [hG, hS, hr]
+    2 * (l / G) * (k / (G * S)) / (r / G) = (2 * l * k) / (r * S) / G := by
+  rw [div_div_eq_mul_div, mul_right_comm _ (k / _) G, mul_assoc _ (l / G), div_mul_cancel₀ _ hG, ←
+    mul_div_assoc, div_div, div_div,
+    div_eq_div_iff (mul_ne_zero (mul_ne_zero hG hS) hr) (mul_ne_zero (mul_ne_zero hr hS) hG)]
+  ring
 
 private theorem quarter_round_weight_sound {G : ℤ} (hG : 0 < G) {L K : Analysis.IntegerInterval}
     {r : ℕ} (hr : 0 < r) {p f s : ℝ} (hp : 0 ≤ p) (hf : 0 ≤ f) (hL : L.Contains G p)

@@ -29,7 +29,8 @@ theorem triangle_translated_mass_zero {a v : ℝ} (ha : 0 < a) (hv : 2 * a ≤ v
   rw [Real.log_exp, abs_of_nonneg (by linarith only [ha, hv]), max_eq_left (sub_nonpos.mpr hv),
     Complex.ofReal_zero] at h
   have hz : (∫ t : ℝ, F t) = 0 :=
-    (mul_eq_zero.mp h).resolve_left (Complex.ofReal_ne_zero.mpr (by positivity))
+    (mul_eq_zero.mp h).resolve_left
+      (Complex.ofReal_ne_zero.mpr (one_div_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero)))
   have he (t : ℝ) :
     (F t).re = ‖Analysis.triangularMellinFunction a (Complex.I * t)‖ * Real.cos (v * t) := by
     unfold F

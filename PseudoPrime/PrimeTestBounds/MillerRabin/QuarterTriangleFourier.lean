@@ -55,7 +55,7 @@ theorem triangle_exp_transform {c : ℝ} (hc : 0 < c) (w : ℝ) :
   have hB : B ≠ 0 := fun h => hb.ne (by rw [h, Complex.zero_re])
   have hD : (c : ℂ) ^ 2 + w ^ 2 ≠ 0 := by
     exact_mod_cast (add_pos_of_pos_of_nonneg (sq_pos_of_pos hc) (sq_nonneg w)).ne'
-  field_simp [hA, hB, hD]
+  rw [div_add_div _ _ hA hB, div_eq_div_iff (mul_ne_zero hA hB) hD]
   unfold A B
   linear_combination (-2 * (c : ℂ) * w ^ 2) * Complex.I_sq
 
@@ -65,7 +65,8 @@ theorem triangle_fourier_exp {c : ℝ} (hc : 0 < c) (w : ℝ) :
     FourierTransform.fourier (fun t : ℝ => ((Real.exp (-(2 * Real.pi * c) * |t|) : ℝ) : ℂ)) w =
       ((c / Real.pi / (c ^ 2 + w ^ 2) : ℝ) : ℂ) := by
   rw [Real.fourier_eq']
-  have he := (triangle_exp_transform (c := 2 * Real.pi * c) (by positivity) (2 * Real.pi * w)).2
+  have hdecay := mul_pos Real.two_pi_pos hc
+  have he := (triangle_exp_transform hdecay (2 * Real.pi * w)).2
   apply Eq.trans _ (he.trans _)
   · apply MeasureTheory.integral_congr_ae
     apply Filter.Eventually.of_forall
@@ -77,7 +78,10 @@ theorem triangle_fourier_exp {c : ℝ} (hc : 0 < c) (w : ℝ) :
     push_cast
     ring
   · push_cast
-    field_simp [Complex.ofReal_ne_zero.mpr Real.pi_ne_zero]
+    have hp : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+    rw [mul_pow, mul_pow (2 * (Real.pi : ℂ)) (w : ℂ), ← mul_add, div_mul_eq_div_div,
+      sq (2 * (Real.pi : ℂ)), mul_left_comm 2 (2 * (Real.pi : ℂ)),
+      mul_div_mul_left _ _ (mul_ne_zero two_ne_zero hp), mul_div_mul_left _ _ two_ne_zero]
 
 /-- Fourier inversion of the bilateral exponential gives the cosine transform
 of the Cauchy density at every real angular frequency. -/
@@ -88,7 +92,7 @@ theorem triangle_cauchy_cosine {c : ℝ} (hc : 0 < c) (a : ℝ) :
   have hf : MeasureTheory.Integrable f := by
     simpa only [f, Complex.ofReal_zero, mul_zero, zero_mul, sub_zero, Complex.ofReal_exp,
       Complex.ofReal_mul, Complex.ofReal_neg] using
-      (triangle_exp_transform (c := 2 * Real.pi * c) (by positivity) 0).1
+      (triangle_exp_transform (c := 2 * Real.pi * c) (mul_pos Real.two_pi_pos hc) 0).1
   have hd := Analysis.integrable_cauchy_of_pos hc
   have hg : MeasureTheory.Integrable (FourierTransform.fourier f) := by
     have h := (hd.const_mul (c / Real.pi)).ofReal (𝕜 := ℂ)
@@ -109,7 +113,8 @@ theorem triangle_cauchy_cosine {c : ℝ} (hc : 0 < c) (a : ℝ) :
       g t := by
     rw [triangle_fourier_exp hc, Real.inner_apply, smul_eq_mul]
     have hy : 2 * Real.pi * (t * y) = a * t := by
-      unfold y; field_simp
+      unfold y
+      rw [mul_left_comm, mul_div_cancel₀ _ Real.two_pi_pos.ne', mul_comm]
     rw [hy]
     rfl
   simp_rw [hpoint] at he
@@ -122,7 +127,10 @@ theorem triangle_cauchy_cosine {c : ℝ} (hc : 0 < c) (a : ℝ) :
     intro t
     unfold g d
     rw [norm_mul, Complex.norm_exp, Complex.mul_I_re, Complex.ofReal_im, neg_zero, Real.exp_zero,
-      one_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+      one_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg
+        (mul_nonneg (div_nonneg hc.le Real.pi_pos.le)
+          (inv_nonneg.mpr (add_nonneg (sq_nonneg _) (sq_nonneg _))))]
   have hreal := congrArg Complex.re he
   have hreal' : (∫ t : ℝ, (g t).re) = (f y).re := (integral_re hgi).trans hreal
   have hr (t : ℝ) : (g t).re = (c / Real.pi) * (Real.cos (a * t) / (c ^ 2 + t ^ 2)) := by
@@ -135,12 +143,13 @@ theorem triangle_cauchy_cosine {c : ℝ} (hc : 0 < c) (a : ℝ) :
   have hy : -(2 * Real.pi * c) * |y| = -c * |a| := by
     rw [show |y| = |a| / (2 * Real.pi) by
         unfold y
-        rw [abs_div, abs_of_pos (show 0 < 2 * Real.pi by positivity)]]
-    field_simp
+        rw [abs_div, abs_of_pos Real.two_pi_pos]]
+    rw [neg_mul, mul_comm (2 * Real.pi) c, mul_assoc, mul_div_cancel₀ _ Real.two_pi_pos.ne',
+      neg_mul]
   change _ = Real.exp (-(2 * Real.pi * c) * |y|) at hreal'
   rw [hy] at hreal'
   rw [← hreal']
-  field_simp
+  rw [← mul_assoc, div_mul_eq_mul_div, mul_div_cancel₀ _ Real.pi_ne_zero, div_self hc.ne', one_mul]
 
 /-- The exact integrated digamma pole at positive width and positive shift
 retains its exponential factor, as required by the origin correction series. -/
@@ -149,9 +158,10 @@ theorem triangle_digamma_pole_exact {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
         (1 / 2 : ℝ) * ((t / 2) ^ 2 / (r * (r ^ 2 + (t / 2) ^ 2))) *
           ‖Analysis.triangularMellinFunction a (Complex.I * t)‖) =
       Real.pi / (2 * r ^ 2) * (1 - Real.exp (-(4 * a * r))) := by
-  rw [triangle_digamma_pole ha.ne' hr, triangle_cauchy_cosine (by positivity),
-    abs_of_pos (show 0 < 2 * a by positivity)]
+  rw [triangle_digamma_pole ha.ne' hr, triangle_cauchy_cosine (mul_pos zero_lt_two hr),
+    abs_of_pos (mul_pos zero_lt_two ha)]
   rw [show -(2 * r) * (2 * a) = -(4 * a * r) by ring]
-  field_simp
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

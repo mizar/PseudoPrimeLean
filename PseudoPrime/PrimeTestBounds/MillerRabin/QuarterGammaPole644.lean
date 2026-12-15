@@ -291,6 +291,12 @@ used in the even-Gamma tail estimate. -/
 noncomputable def quarterGammaConvolution644 (z c : ℝ) : ℝ :=
   ∫ v in Set.Ioi (0 : ℝ), quarterGammaDensity644 v * Real.exp (-c * |v - z|)
 
+/-- At nonnegative arguments the polynomial and exponential factors in the
+gamma density are nonnegative, as needed on both integration domains. -/
+private theorem gamma_density_factor_nonneg {v : ℝ} (hv : 0 ≤ v) :
+    0 ≤ (107 / 100 : ℝ) ^ 5 / 120 * v ^ 5 * Real.exp (-(107 / 100) * v) := by
+  exact mul_nonneg (mul_nonneg (by norm_num only) (pow_nonneg hv _)) (Real.exp_pos _).le
+
 /-- The positive-support convolution is integrable for nonnegative decay
 rate. Its kernel is bounded by one and the fifth exponential moment supplies
 an integrable majorant. -/
@@ -311,8 +317,7 @@ theorem quarter_gamma_conv_integrable_644 (z : ℝ) {c : ℝ} (hc : 0 ≤ c) :
     apply MeasureTheory.ae_restrict_of_forall_mem measurableSet_Ioi
     intro v hv
     have hvpos : 0 < v := hv
-    have hbase : 0 ≤ ((107 / 100 : ℝ) ^ 5 / 120) * v ^ 5 * Real.exp (-(107 / 100 : ℝ) * v) := by
-      positivity
+    have hbase := gamma_density_factor_nonneg hvpos.le
     have he : Real.exp (-c * |v - z|) ≤ 1 :=
       Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hc) (abs_nonneg _))
     dsimp only [f]
@@ -357,7 +362,7 @@ theorem quarter_gamma_conv_lower_644 {z c : ℝ} (hc : 0 ≤ c) :
     have hd : 0 ≤ quarterGammaDensity644 v := by
       by_cases hv : 0 ≤ v
       · rw [quarterGammaDensity644, ite_eq_left hv]
-        positivity
+        exact gamma_density_factor_nonneg hv
       · rw [quarterGammaDensity644, ite_eq_right hv]
     exact mul_nonneg hd (Real.exp_pos _).le
   have hb :=

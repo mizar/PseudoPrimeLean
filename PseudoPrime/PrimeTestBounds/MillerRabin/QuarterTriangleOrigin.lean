@@ -51,9 +51,9 @@ private theorem centerPrimePower (p k j l u d c : ℕ) (hp : p.Prime) (hk : 0 < 
   · rw [Nat.cast_pow, Real.log_pow]
     exact mul_le_mul_of_nonneg_left hz.2 (Nat.cast_nonneg _)
   · simpa only [Nat.cast_pow] using hd
-  · positivity
+  · exact div_nonneg (Nat.cast_nonneg _) (by norm_num only)
   · exact hd0
-  · positivity
+  · exact div_nonneg (Nat.cast_nonneg _) (by norm_num only)
   · exact hu
   · exact hc
 

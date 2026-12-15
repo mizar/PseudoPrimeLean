@@ -19,6 +19,21 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 noncomputable def triangleOriginTerm (k : ℕ) : ℝ :=
   (1 - Real.exp (-((2 * k + 1 / 2) * (5 / 2)))) / (2 * k + 1 / 2) ^ 2
 
+/-- Each origin pole is positive, including the first. This gives exponential
+decay in both the series and its integral representation. -/
+theorem triangle_origin_pole_pos (k : ℕ) : (0 : ℝ) < 2 * k + 1 / 2 := by
+  exact add_pos_of_nonneg_of_pos (mul_nonneg zero_le_two (Nat.cast_nonneg _)) (by norm_num only)
+
+/-- Each origin correction is nonnegative since the exponential is at most one.
+Both the partial sum bound and the summability comparison use this sign. -/
+theorem triangleOriginTerm_nonneg (k : ℕ) : 0 ≤ triangleOriginTerm k := by
+  unfold triangleOriginTerm
+  apply div_nonneg _ (sq_nonneg _)
+  exact
+    sub_nonneg.mpr
+      (Real.exp_le_one_iff.mpr
+        (neg_nonpos.mpr (mul_nonneg (triangle_origin_pole_pos k).le (by norm_num only))))
+
 /-- The poles from index two onward are dominated by consecutive differences
 of reciprocals, so their tail is bounded by 1/7. -/
 private theorem originTerm_step (k : ℕ) :
@@ -26,8 +41,13 @@ private theorem originTerm_step (k : ℕ) :
   unfold triangleOriginTerm
   push_cast
   apply le_trans (div_le_div_of_nonneg_right (sub_le_self _ (Real.exp_pos _).le) (sq_nonneg _))
-  field_simp
-  nlinarith only [Nat.cast_nonneg (α := ℝ) k]
+  have hk := Nat.cast_nonneg (α := ℝ) k
+  have h₇ : (0 : ℝ) < 4 * k + 7 :=
+    add_pos_of_nonneg_of_pos (mul_nonneg (by norm_num only) hk) (by norm_num only)
+  have h₁₁ : (0 : ℝ) < 4 * k + 11 := by linarith only [h₇]
+  have hd : (0 : ℝ) < 2 * (k + 2 : ℝ) + 1 / 2 := by linarith only [hk]
+  rw [div_sub_div _ _ h₇.ne' h₁₁.ne', div_le_div_iff₀ (sq_pos_of_pos hd) (mul_pos h₇ h₁₁)]
+  nlinarith only [hk]
 
 /-- The full positive series is at most 79/25, retaining the exponential
 at the first pole and summing the reciprocal differences from the third pole. -/
@@ -59,10 +79,7 @@ theorem triangle_origin_series_upper : (∑' k : ℕ, triangleOriginTerm k) ≤ 
       rw [hd]
       linarith only [ih, originTerm_step n]
   apply Real.tsum_le_of_sum_range_le
-  · intro n
-    unfold triangleOriginTerm
-    apply div_nonneg _ (sq_nonneg _)
-    exact sub_nonneg.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity)))
+  · exact triangleOriginTerm_nonneg
   · intro n
     cases n with
     | zero => norm_num only [Finset.sum_range_zero]
@@ -72,7 +89,12 @@ theorem triangle_origin_series_upper : (∑' k : ℕ, triangleOriginTerm k) ≤ 
         change (∑ i ∈ Finset.range 1, triangleOriginTerm i) ≤ _
         rw [Finset.sum_range_one]
         linarith only [h0]
-      | succ n => exact (hpartial n).trans (sub_le_self _ (by positivity))
+      | succ n =>
+        apply (hpartial n).trans
+        exact
+          sub_le_self _
+            (one_div_nonneg.mpr
+              (add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) (by norm_num only)))
 
 /-- The series expression for the origin gamma constant at half-width 5/2. -/
 noncomputable def triangleOriginGamma : ℝ :=

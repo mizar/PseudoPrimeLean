@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaConvolutionSplit
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaSeries
 
 /-! # Termwise integration of the even Gamma tail -/
 
@@ -26,7 +27,8 @@ theorem quarter_gamma_tail_term_bound (y : ℝ) (n : ℕ) (t : ℝ) :
     ‖quarterGammaTailTerm y n t‖ ≤
       (2 / (2 * (n : ℝ) + 5 / 2) ^ 3) *
         (t ^ 2 * ‖refinedSixPoleKernel.function (Complex.I * t)‖) := by
-  have ha : 0 < (1 / 4 : ℝ) + ((n + 1 : ℕ) : ℝ) := by positivity
+  have ha : 0 < (1 / 4 : ℝ) + ((n + 1 : ℕ) : ℝ) :=
+    add_pos_of_pos_of_nonneg (by norm_num only) (Nat.cast_nonneg _)
   have hd :
     0 ≤
       (t / 2) ^ 2 /
@@ -53,9 +55,7 @@ theorem quarter_gamma_tail_term_bound (y : ℝ) (n : ℕ) (t : ℝ) :
 integrable second moment of the sixth-pole kernel. -/
 theorem quarter_gamma_tail_term_integrable (y : ℝ) (n : ℕ) :
     MeasureTheory.Integrable (quarterGammaTailTerm y n) := by
-  have hd (t : ℝ) :
-    (1 / 4 + ((n + 1 : ℕ) : ℝ)) * ((1 / 4 + ((n + 1 : ℕ) : ℝ)) ^ 2 + (t / 2) ^ 2) ≠ 0 := by
-    positivity
+  have hd := quarter_pole_den_ne n
   have hc : Continuous (quarterGammaTailTerm y n) := by
     unfold quarterGammaTailTerm
     apply Continuous.mul
@@ -161,48 +161,19 @@ theorem quarter_gamma_tail_term_integral_nonpos {y : ℝ} (hy : 12 ≤ y + 21 / 
   have hc : (5 / 2 : ℝ) ≤ c := by
     dsimp only [c]; linarith only [Nat.cast_nonneg (α := ℝ) n]
   have hc0 : 0 < c := by linarith only [hc]
-  have hden (t : ℝ) : c ^ 2 + t ^ 2 ≠ 0 :=
-    (add_pos_of_pos_of_nonneg (sq_pos_of_pos hc0) (sq_nonneg t)).ne'
-  have he (t : ℝ) :
-    quarterGammaTailTerm y n t =
-      (2 / c) *
-        (target028GammaPhase y t - c ^ 2 * (target028GammaPhase y t / (c ^ 2 + t ^ 2))) := by
-    dsimp only [quarterGammaTailTerm, c]
-    push_cast
-    field_simp
-    ring
-  have hr (t : ℝ) :
-    target028GammaPhase y t / (c ^ 2 + t ^ 2) =
-      (c ^ 2)⁻¹ * (target028GammaPhase y t - (c / 2) * quarterGammaTailTerm y n t) := by
-    rw [he]
-    field_simp
-    ring
-  have hiP := (target028_gamma_phase_integrable y).2.1
-  have hiF := quarter_gamma_tail_term_integrable y n
-  have hiR : MeasureTheory.Integrable (fun t : ℝ ↦ target028GammaPhase y t / (c ^ 2 + t ^ 2)) := by
-    apply ((hiP.sub (hiF.const_mul (c / 2))).const_mul (c ^ 2)⁻¹).congr
-    exact Filter.Eventually.of_forall (fun t ↦ (hr t).symm)
-  have hint :
-    (∫ t : ℝ, quarterGammaTailTerm y n t) =
-      (2 / c) *
-        ((∫ t : ℝ, target028GammaPhase y t) -
-          c ^ 2 * ∫ t : ℝ, target028GammaPhase y t / (c ^ 2 + t ^ 2)) := by
-    have hfun :
-      quarterGammaTailTerm y n = fun t ↦
-        (2 / c) * (target028GammaPhase y t - c ^ 2 * (target028GammaPhase y t / (c ^ 2 + t ^ 2))) :=
-      funext he
-    rw [hfun, MeasureTheory.integral_const_mul, MeasureTheory.integral_sub hiP (hiR.const_mul _),
-      MeasureTheory.integral_const_mul]
+  have hint :=
+    quarter_pole_integral n (target028_gamma_phase_integrable y).2.1
+      (quarter_gamma_tail_term_integrable y n) (fun _ ↦ rfl)
   have hpole := quarter_gamma_pole_ge_density hy hc
   rw [← quarter_phase_resolvent_general y hc0] at hpole
   rw [← quarter_phase_mass_eq_density y] at hpole
-  have hpi : 0 < (1 / (2 * Real.pi) : ℝ) := by positivity
+  have hpi : 0 < (1 / (2 * Real.pi) : ℝ) := one_div_pos.mpr (mul_pos zero_lt_two Real.pi_pos)
   have hcmp :
     (∫ t : ℝ, target028GammaPhase y t) ≤
       c ^ 2 * ∫ t : ℝ, target028GammaPhase y t / (c ^ 2 + t ^ 2) := by
     nlinarith only [hpole, hpi]
   rw [hint]
-  exact mul_nonpos_of_nonneg_of_nonpos (by positivity) (sub_nonpos.mpr hcmp)
+  exact mul_nonpos_of_nonneg_of_nonpos (div_nonneg zero_lt_two.le hc0.le) (sub_nonpos.mpr hcmp)
 
 /-- Above the shifted scale twelve, the integrated even-Gamma tail after the
 first pole is nonpositive. Absolute convergence permits termwise integration. -/
@@ -226,11 +197,7 @@ theorem quarter_gamma_tail_eq_series (y t : ℝ) :
   have hs :=
     AnalyticNumberTheory.Gamma.summable_vertical_digamma_correction (a := (1 / 4 : ℝ)) (t := t / 2)
       (by norm_num only)
-  have hfirst :
-    (t / 2) ^ 2 / ((1 / 4 : ℝ) * ((1 / 4) ^ 2 + (t / 2) ^ 2)) = 4 - 1 / (1 / 4 + t ^ 2) := by
-    have hp : 0 < 1 / 4 + t ^ 2 := by nlinarith only [sq_nonneg t]
-    field_simp
-    ring
+  have hfirst := quarter_first_correction t
   rw [hs.tsum_eq_zero_add] at h
   simp only [Nat.cast_zero, add_zero] at h
   rw [hfirst] at h
@@ -393,6 +360,14 @@ theorem quarter_gamma_central_baseline {q : ℕ} [NeZero q] (χ : DirichletChara
   rw [he] at h
   exact h
 
+/-- The phase mass formula expresses the shifted density as a positive
+multiple of a nonnegative mass. This sign controls the two baseline bounds. -/
+private theorem quarter_shift_density_nonneg (y : ℝ) : 0 ≤ quarterGammaDensity (y + 21 / 8) := by
+  rw [← quarter_phase_mass_eq_density]
+  exact
+    mul_nonneg (one_div_nonneg.mpr (mul_pos zero_lt_two Real.pi_pos).le)
+      (target028_gamma_phase_mass_nonneg _)
+
 /-- For an even character at shifted scale at least twelve, the central Gamma
 integral plus its first-pole resolvent is nonpositive. -/
 theorem quarter_gamma_central_negative {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (he : χ.Even)
@@ -401,9 +376,7 @@ theorem quarter_gamma_central_negative {q : ℕ} [NeZero q] (χ : DirichletChara
         (∫ t : ℝ, target028GammaPhase (Real.log x) t / (1 / 4 + t ^ 2)) / (2 * Real.pi) ≤
       0 := by
   have h := quarter_gamma_central_baseline χ he hx hy
-  have hm : 0 ≤ quarterGammaDensity (Real.log x + 21 / 8) := by
-    rw [← quarter_phase_mass_eq_density]
-    exact mul_nonneg (by positivity) (target028_gamma_phase_mass_nonneg _)
+  have hm := quarter_shift_density_nonneg (Real.log x)
   have hn : -(4 / 3 : ℝ) * quarterGammaDensity (Real.log x + 21 / 8) ≤ 0 :=
     mul_nonpos_of_nonpos_of_nonneg (by norm_num only) hm
   exact h.trans hn
@@ -433,9 +406,7 @@ theorem quarter_gamma_first_negative {q : ℕ} [NeZero q] (χ : DirichletCharact
     {x : ℝ} (hx : 0 < x) (hy : 12 ≤ Real.log x + 21 / 8) :
     (refinedCentralGammaPair χ x).re + quarterGammaFirstCorrection (Real.log x + 21 / 8) ≤ 0 := by
   have h := quarter_gamma_first_baseline χ he hx hy
-  have hm : 0 ≤ quarterGammaDensity (Real.log x + 21 / 8) := by
-    rw [← quarter_phase_mass_eq_density]
-    exact mul_nonneg (by positivity) (target028_gamma_phase_mass_nonneg _)
+  have hm := quarter_shift_density_nonneg (Real.log x)
   have hn : -(4 / 3 : ℝ) * quarterGammaDensity (Real.log x + 21 / 8) ≤ 0 :=
     mul_nonpos_of_nonpos_of_nonneg (by norm_num only) hm
   exact h.trans hn

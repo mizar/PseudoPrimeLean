@@ -65,7 +65,7 @@ theorem triangle_digamma_pole {a r : ℝ} (ha : a ≠ 0) (hr : 0 < r) :
           ‖Analysis.triangularMellinFunction a (Complex.I * t)‖) =
       (1 / r) * (Real.pi / (2 * r) - ∫ t : ℝ, Real.cos (2 * a * t) / ((2 * r) ^ 2 + t ^ 2)) := by
   simp_rw [Analysis.triangular_digamma_correction_term_eq_moment hr]
-  rw [MeasureTheory.integral_const_mul, triangle_moment_cosine ha (by positivity)]
+  rw [MeasureTheory.integral_const_mul, triangle_moment_cosine ha (mul_pos zero_lt_two hr)]
   ring
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

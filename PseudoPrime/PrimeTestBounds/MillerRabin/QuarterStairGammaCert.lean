@@ -229,7 +229,10 @@ private def gammaTermInterval (j : ℕ) : Analysis.IntegerInterval :=
 
 private theorem gamma_restore_scale {s g r : ℝ} (hs : s ≠ 0) (hg : g ≠ 0) (hr : r ≠ 0) (q a : ℝ) :
     100 * (1 - q) * (a / s) / r ^ 2 = 400 * g * ((1 - q) * (a / g)) / (s * (4 * r ^ 2)) := by
-  field_simp [hs, hg, hr]
+  rw [div_eq_div_iff (pow_ne_zero _ hr)
+      (mul_ne_zero hs (mul_ne_zero (by norm_num only) (pow_ne_zero _ hr)))]
+  rw [← mul_assoc _ s, mul_assoc _ (a / s) s, div_mul_cancel₀ _ hs, mul_assoc (400 : ℝ) g,
+    mul_left_comm g, mul_div_cancel₀ _ hg]
   ring
 
 private theorem gamma_term_interval_upper (j : ℕ) :
@@ -256,7 +259,11 @@ private theorem gamma_term_interval_upper (j : ℕ) :
   have hd : 0 < den := by
     have hS : (0 : ℤ) < quarterLag 0 := by exact Int.natCast_pos.mpr gamma_origin_pos
     dsimp only [den]
-    positivity
+    exact
+      mul_pos hS
+        (sq_pos_of_pos
+          (add_pos_of_nonneg_of_pos (mul_nonneg (by norm_num only) (Int.natCast_nonneg _))
+            zero_lt_one))
   have hu' : (⟨u, u⟩ : Analysis.IntegerInterval).Contains gammaScale ((u : ℝ) / gammaScale) :=
     ⟨le_rfl, le_rfl⟩
   have he :=

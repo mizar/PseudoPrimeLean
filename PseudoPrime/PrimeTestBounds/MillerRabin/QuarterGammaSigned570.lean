@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaPole570
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaSeries
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaTailSeries
 
 /-! # Signed Gamma tail and section 31 character contradiction -/
@@ -19,29 +20,12 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 the difference of the integrable second and third Cauchy powers. -/
 theorem second_integrable_570 :
     MeasureTheory.Integrable (fun t : ℝ ↦ t ^ 2 * ‖quarterKernel570.function (Complex.I * t)‖) := by
-  have h2 := Analysis.integrable_cauchy_power (by norm_num only : 1 ≤ 2)
-  have h3 := Analysis.integrable_cauchy_power (by norm_num only : 1 ≤ 3)
-  have hn : MeasureTheory.Integrable (fun t : ℝ ↦ t ^ 2 / (1 + t ^ 2) ^ 3) := by
-    apply (h2.sub h3).congr
-    apply Filter.Eventually.of_forall
-    intro t
-    have h : 1 + t ^ 2 ≠ 0 := ne_of_gt (by nlinarith only [sq_nonneg t])
-    dsimp only [Pi.sub_apply]
-    field_simp
-    ring
-  have hi :=
-    ((MeasureTheory.integrable_comp_mul_left_iff (fun t : ℝ ↦ t ^ 2 / (1 + t ^ 2) ^ 3)
-              (by norm_num only : (50 / 51 : ℝ) ≠ 0)).mpr
-          hn).const_mul
-      (51 / 50 : ℝ)
+  have hi := quarter_scaled_moment (by norm_num only : (51 / 50 : ℝ) ≠ 0)
   apply hi.congr
   apply Filter.Eventually.of_forall
   intro t
   dsimp only
   rw [quarter_zero_norm_570]
-  have h1 : (51 / 50 : ℝ) ^ 2 + t ^ 2 ≠ 0 := by positivity
-  have h2 : 1 + ((50 / 51 : ℝ) * t) ^ 2 ≠ 0 := by positivity
-  field_simp
 
 /-- The actual phase divided by the first-pole denominator is integrable.
 The reciprocal denominator is continuous and bounded by four. -/
@@ -64,14 +48,20 @@ theorem resolvent_integrable_570 (y : ℝ) :
     nlinarith only [sq_nonneg t]
   simpa only [div_eq_mul_inv] using hm hb
 
+/-- The section 31 density is nonnegative at every real argument.
+On its support this follows from the fifth power and exponential signs.
+This bounds both the phase mass and the first resolvent. -/
+theorem gamma_density_nonneg_570 (v : ℝ) : 0 ≤ gammaDensity570 v := by
+  unfold gammaDensity570
+  split_ifs with hv
+  · exact mul_nonneg (mul_nonneg (by norm_num only) (pow_nonneg hv _)) (Real.exp_pos _).le
+  · exact le_rfl
+
 private theorem mass_nonneg_570 (y : ℝ) : 0 ≤ ∫ t : ℝ, gammaPhase570 y t := by
   have h := phase_mass_eq_density_570 y
-  have hd : 0 ≤ gammaDensity570 (y + 14 / 5) := by
-    unfold gammaDensity570
-    split_ifs with hv
-    · positivity
-    · exact le_rfl
-  exact nonneg_of_mul_nonneg_right (h.symm ▸ hd) (by positivity : 0 < 1 / (2 * Real.pi))
+  exact
+    nonneg_of_mul_nonneg_right (h.symm ▸ gamma_density_nonneg_570 (y + 14 / 5))
+      (one_div_pos.mpr (mul_pos zero_lt_two Real.pi_pos))
 
 /-- The term after the first pole in the even digamma correction, multiplied by the
 real oscillatory phase. Its index starts at the pole with rate `5/2`. -/
@@ -84,7 +74,8 @@ the corresponding inverse cube. This is the majorant for termwise integration. -
 theorem gamma_tail_term_bound_570 (y : ℝ) (n : ℕ) (t : ℝ) :
     ‖gammaTailTerm570 y n t‖ ≤
       (2 / (2 * (n : ℝ) + 5 / 2) ^ 3) * (t ^ 2 * ‖quarterKernel570.function (Complex.I * t)‖) := by
-  have ha : 0 < (1 / 4 : ℝ) + ((n + 1 : ℕ) : ℝ) := by positivity
+  have ha : 0 < (1 / 4 : ℝ) + ((n + 1 : ℕ) : ℝ) :=
+    add_pos_of_pos_of_nonneg (by norm_num only) (Nat.cast_nonneg _)
   have hd :
     0 ≤
       (t / 2) ^ 2 /
@@ -111,9 +102,7 @@ theorem gamma_tail_term_bound_570 (y : ℝ) (n : ℕ) (t : ℝ) :
 integrable second moment of the sixth-pole kernel. -/
 theorem gamma_tail_term_integrable_570 (y : ℝ) (n : ℕ) :
     MeasureTheory.Integrable (gammaTailTerm570 y n) := by
-  have hd (t : ℝ) :
-    (1 / 4 + ((n + 1 : ℕ) : ℝ)) * ((1 / 4 + ((n + 1 : ℕ) : ℝ)) ^ 2 + (t / 2) ^ 2) ≠ 0 := by
-    positivity
+  have hd := quarter_pole_den_ne n
   have hc : Continuous (gammaTailTerm570 y n) := by
     unfold gammaTailTerm570
     apply Continuous.mul
@@ -161,39 +150,12 @@ theorem gamma_tail_term_integral_nonpos_570 {y : ℝ} (hy : 13 ≤ y + 14 / 5) (
   have hc : (5 / 2 : ℝ) ≤ c := by
     dsimp only [c]; linarith only [Nat.cast_nonneg (α := ℝ) n]
   have hc0 : 0 < c := by linarith only [hc]
-  have hden (t : ℝ) : c ^ 2 + t ^ 2 ≠ 0 :=
-    (add_pos_of_pos_of_nonneg (sq_pos_of_pos hc0) (sq_nonneg t)).ne'
-  have he (t : ℝ) :
-    gammaTailTerm570 y n t =
-      (2 / c) * (gammaPhase570 y t - c ^ 2 * (gammaPhase570 y t / (c ^ 2 + t ^ 2))) := by
-    dsimp only [gammaTailTerm570, c]
-    push_cast
-    field_simp
-    ring
-  have hr (t : ℝ) :
-    gammaPhase570 y t / (c ^ 2 + t ^ 2) =
-      (c ^ 2)⁻¹ * (gammaPhase570 y t - (c / 2) * gammaTailTerm570 y n t) := by
-    rw [he]
-    field_simp
-    ring
-  have hiP := (gamma_phase_integrable_570 y).2.1
-  have hiF := gamma_tail_term_integrable_570 y n
-  have hiR : MeasureTheory.Integrable (fun t : ℝ ↦ gammaPhase570 y t / (c ^ 2 + t ^ 2)) := by
-    apply ((hiP.sub (hiF.const_mul (c / 2))).const_mul (c ^ 2)⁻¹).congr
-    exact Filter.Eventually.of_forall (fun t ↦ (hr t).symm)
-  have hint :
-    (∫ t : ℝ, gammaTailTerm570 y n t) =
-      (2 / c) *
-        ((∫ t : ℝ, gammaPhase570 y t) - c ^ 2 * ∫ t : ℝ, gammaPhase570 y t / (c ^ 2 + t ^ 2)) := by
-    have hfun :
-      gammaTailTerm570 y n = fun t ↦
-        (2 / c) * (gammaPhase570 y t - c ^ 2 * (gammaPhase570 y t / (c ^ 2 + t ^ 2))) :=
-      funext he
-    rw [hfun, MeasureTheory.integral_const_mul, MeasureTheory.integral_sub hiP (hiR.const_mul _),
-      MeasureTheory.integral_const_mul]
+  have hint :=
+    quarter_pole_integral n (gamma_phase_integrable_570 y).2.1 (gamma_tail_term_integrable_570 y n)
+      (fun _ ↦ rfl)
   have hcmp := phase_mass_le_resolvent_570 hy hc
   rw [hint]
-  exact mul_nonpos_of_nonneg_of_nonpos (by positivity) (sub_nonpos.mpr hcmp)
+  exact mul_nonpos_of_nonneg_of_nonpos (div_nonneg zero_lt_two.le hc0.le) (sub_nonpos.mpr hcmp)
 
 /-- Above the shifted scale thirteen, the integrated even-Gamma tail after the
 first pole is nonpositive. Absolute convergence permits termwise integration. -/
@@ -217,11 +179,7 @@ theorem gamma_tail_eq_series_570 (y t : ℝ) :
   have hs :=
     AnalyticNumberTheory.Gamma.summable_vertical_digamma_correction (a := (1 / 4 : ℝ)) (t := t / 2)
       (by norm_num only)
-  have hfirst :
-    (t / 2) ^ 2 / ((1 / 4 : ℝ) * ((1 / 4) ^ 2 + (t / 2) ^ 2)) = 4 - 1 / (1 / 4 + t ^ 2) := by
-    have hp : 0 < 1 / 4 + t ^ 2 := by nlinarith only [sq_nonneg t]
-    field_simp
-    ring
+  have hfirst := quarter_first_correction t
   rw [hs.tsum_eq_zero_add] at h
   simp only [Nat.cast_zero, add_zero] at h
   rw [hfirst] at h
@@ -320,16 +278,14 @@ theorem first_resolvent_nonneg_570 (y : ℝ) : 0 ≤ ∫ t : ℝ, gammaPhase570 
   simp only [← Complex.ofReal_mul, integral_complex_ofReal, Complex.mul_re, Complex.ofReal_re,
     Complex.ofReal_im, zero_mul, sub_zero] at h
   rw [← phase_resolvent_570 y (by norm_num only : (0 : ℝ) < 1 / 2)] at h
-  have hd (v : ℝ) : 0 ≤ gammaDensity570 v := by
-    unfold gammaDensity570
-    split_ifs with hv
-    · positivity
-    · exact le_rfl
   have hi :
     0 ≤ ∫ v in Set.Ioi (0 : ℝ), gammaDensity570 v * Real.exp (-(1 / 2) * |v - (y + 14 / 5)|) :=
-    MeasureTheory.integral_nonneg (fun v ↦ mul_nonneg (hd v) (Real.exp_pos _).le)
+    MeasureTheory.integral_nonneg
+      (fun v ↦ mul_nonneg (gamma_density_nonneg_570 v) (Real.exp_pos _).le)
   norm_num only at h
-  exact nonneg_of_mul_nonneg_right (h.symm ▸ mul_nonneg (by norm_num only) hi) (by positivity)
+  exact
+    nonneg_of_mul_nonneg_right (h.symm ▸ mul_nonneg (by norm_num only) hi)
+      (mul_pos (one_div_pos.mpr (mul_pos zero_lt_two Real.pi_pos)) (by norm_num only))
 
 /-- At shifted logarithms at least thirteen, the even Gamma contribution saves
 both four thirds of the shifted density and the first resolvent convolution.
@@ -352,7 +308,7 @@ theorem central_gamma_convolution_upper {q : ℕ} [NeZero q] (a : DirichletChara
   rw [he, div_eq_inv_mul]
   dsimp only [y] at hm hr
   rw [← hm]
-  have hb' := mul_le_mul_of_nonneg_left hb (show 0 ≤ (2 * Real.pi)⁻¹ by positivity)
+  have hb' := mul_le_mul_of_nonneg_left hb (inv_nonneg.mpr (mul_pos zero_lt_two Real.pi_pos).le)
   simp only [one_div] at hr ⊢
   linarith only [hb', hr]
 
@@ -365,7 +321,7 @@ theorem central_gamma_nonpos_570 {q : ℕ} [NeZero q] (a : DirichletCharacter �
   have hn := gamma_phase_negative_570 hy hi
   have hp := first_resolvent_nonneg_570 (Real.log x)
   rw [he]
-  apply div_nonpos_of_nonpos_of_nonneg _ (by positivity)
+  apply div_nonpos_of_nonpos_of_nonneg _ (mul_nonneg zero_lt_two.le Real.pi_pos.le)
   linarith only [hn, hp]
 
 /-- On the full section 31 interval three primitive even characters with the stated trace

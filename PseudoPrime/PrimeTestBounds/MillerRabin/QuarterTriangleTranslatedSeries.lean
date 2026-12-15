@@ -66,7 +66,7 @@ theorem triangle_translated_pole {a r v : ℝ} (ha : 0 < a) (hr : 0 < r) (hv : 2
       -(Real.pi / (4 * r ^ 2)) * Real.exp (-(2 * r) * (v - 2 * a)) *
         (1 - Real.exp (-(4 * a * r))) ^ 2 := by
   simp_rw [Analysis.triangular_digamma_correction_term_eq_moment hr, mul_assoc]
-  rw [MeasureTheory.integral_const_mul, triangle_translated_moment ha.ne' (by positivity),
+  rw [MeasureTheory.integral_const_mul, triangle_translated_moment ha.ne' (mul_pos zero_lt_two hr),
     abs_of_nonneg (show 0 ≤ v by linarith only [ha, hv]),
     abs_of_nonneg (show 0 ≤ v + 2 * a by linarith only [ha, hv]), abs_of_nonneg (sub_nonneg.mpr hv)]
   have he :
@@ -77,8 +77,8 @@ theorem triangle_translated_pole {a r v : ℝ} (ha : 0 < a) (hr : 0 < r) (hv : 2
       Real.exp (-(2 * r) * (v - 2 * a)) * Real.exp (-(4 * a * r)) ^ 2 := by
     rw [sq, ← Real.exp_add, ← Real.exp_add]; congr 1; ring
   rw [he, he']
-  field_simp
-  ring
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring_nf
 
 /-- Modulating the positive pole expansion by a cosine preserves absolute
 integrability. The translated digamma integral is the sum of the negative pole terms. -/

@@ -43,7 +43,9 @@ theorem triangle_digamma_quarter :
     rw [show (Real.pi : ℂ) * (1 / 4) = ((Real.pi / 4 : ℝ) : ℂ) by
         push_cast; ring,
       Complex.cot_eq_cos_div_sin, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_pi_div_four,
-      Real.sin_pi_div_four, div_self (by norm_num)]
+      Real.sin_pi_div_four,
+      div_self
+        (Complex.ofReal_ne_zero.mpr (div_ne_zero (Real.sqrt_ne_zero'.mpr zero_lt_two) two_ne_zero))]
   rw [hc, mul_one] at hr
   rw [show (2 : ℂ) * (1 / 4) = 1 / 2 by norm_num only, Complex.digamma_one_half,
     show (1 / 4 : ℂ) + 1 / 2 = 1 - 1 / 4 by ring, hr] at hd

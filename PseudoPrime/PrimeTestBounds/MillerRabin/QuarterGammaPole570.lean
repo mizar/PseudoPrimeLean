@@ -120,9 +120,9 @@ theorem phase_mass_le_resolvent_570 {y c : ℝ} (hy : 13 ≤ y + 14 / 5) (hc : 5
     Complex.ofReal_im, zero_mul, sub_zero] at h
   rw [← phase_resolvent_570 y hc0] at h
   have hd := mul_le_mul_of_nonneg_left (convolution_ge_density_570 hy hc) (half_pos hc0).le
-  have he : c / 2 * (2 / c) = 1 := by field_simp
+  have he : c / 2 * (2 / c) = 1 := by rw [div_mul_div_cancel₀ two_ne_zero, div_self hc0.ne']
   rw [← mul_assoc, he, one_mul, ← phase_mass_eq_density_570] at hd
-  have hpi : 0 < 1 / (2 * Real.pi) := by positivity
+  have hpi : 0 < 1 / (2 * Real.pi) := one_div_pos.mpr (mul_pos two_pos Real.pi_pos)
   apply (mul_le_mul_iff_right₀ hpi).mp
   linarith only [h, hd]
 

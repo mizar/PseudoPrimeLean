@@ -77,7 +77,7 @@ theorem triangle_even_vertical_series :
   rw [show (4 * (5 / 4 : ℝ) * (1 / 4 + n)) = (2 * n + 1 / 2) * (5 / 2) by ring]
   have hden : (2 * (n : ℝ) + 1 / 2) ^ 2 = 4 * (1 / 4 + n) ^ 2 := by ring
   rw [hden]
-  field_simp
+  simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
 /-- Adding the normalized vertical correction to the real central baseline
@@ -93,7 +93,7 @@ theorem triangle_even_vertical_gamma {q : ℕ} {χ : DirichletCharacter ℂ q} (
             (2 * Real.pi)) =
       triangleOriginGamma := by
   rw [triangle_even_baseline hχ, triangle_even_vertical_series, triangleOriginGamma,
-    mul_div_cancel_left₀ _ (by positivity : (2 * Real.pi) ≠ 0)]
+    mul_div_cancel_left₀ _ (mul_ne_zero two_ne_zero Real.pi_ne_zero : (2 * Real.pi) ≠ 0)]
 
 /-- The normalized signed vertical integral of the actual even gamma factor
 at width 5/4 equals the certified origin gamma constant of section 76. -/
