@@ -400,7 +400,7 @@ theorem xiOrderOneBound_le_exp_orderOne {x : ℝ} (hx : 1 ≤ x) :
     Real.log_pos (lt_of_le_of_lt hx (lt_add_of_pos_right x (by norm_num only)))
   have hLpos : 0 < L := by
     rw [hL_def]
-    positivity
+    exact mul_pos hx4pos hlog4pos
   -- the polynomial factor, evaluated at `x + 1`, is at most `K · (x + 4) ^ 3`
   have hx24 : (x + 2 : ℝ) ^ 3 ≤ (x + 4) ^ 3 :=
     pow_le_pow_left₀ (by linarith only [hx]) (by linarith only [hx]) 3
@@ -425,7 +425,7 @@ theorem xiOrderOneBound_le_exp_orderOne {x : ℝ} (hx : 1 ≤ x) :
   have hcubeeq : (x + 4 : ℝ) ^ 3 = Real.exp (3 * Real.log (x + 4)) := by
     have hlp := Real.log_pow (x + 4) 3
     rw [show ((3 : ℕ) : ℝ) = (3 : ℝ) from by norm_num only] at hlp
-    rw [← hlp, Real.exp_log (by positivity)]
+    rw [← hlp, Real.exp_log (pow_pos hx4pos 3)]
   have hcube_le : (x + 4 : ℝ) ^ 3 ≤ Real.exp L := by
     rw [hcubeeq, hL_def]
     apply Real.exp_le_exp.mpr
@@ -443,11 +443,7 @@ theorem xiOrderOneBound_le_exp_orderOne {x : ℝ} (hx : 1 ≤ x) :
       ((x + 1) + (x + 1 + 1) / 2 +
         (x + 1) * (x + 1 + 1) ^ 2 * RiemannZeta.sawtoothRemainderBound (1 / 2)) with
     hA_def
-  have hpolynn :
-    (0 : ℝ) ≤
-      (x + 1) + (x + 1 + 1) / 2 +
-        (x + 1) * (x + 1 + 1) ^ 2 * RiemannZeta.sawtoothRemainderBound (1 / 2) := by
-    positivity
+  have hpolynn := xiPolynomial_nonneg (zero_le_one.trans hx1)
   have hA_le : A ≤ K * Real.exp (2 * L) := by
     rw [hA_def]
     calc
@@ -595,9 +591,9 @@ theorem norm_logDeriv_ecanonicalDecomp_xi_sub_zero_le {R : ℝ} (hR : 2 < R) {g 
     exact sub_pos.mpr hM0
   have hRs_pos : (0 : ℝ) < R - ‖s‖ := by exact sub_pos.mpr (lt_of_le_of_lt hs (half_lt_self hR0))
   have hratio : (R + ‖s‖) / (R - ‖s‖) ^ 3 ≤ 12 / R ^ 2 := by
-    rw [div_le_div_iff₀ (pow_pos hRs_pos 3) (by positivity)]
+    rw [div_le_div_iff₀ (pow_pos hRs_pos 3) (sq_pos_of_pos hR0)]
     have h3 : (R / 2) ^ 3 ≤ (R - ‖s‖) ^ 3 :=
-      pow_le_pow_left₀ (by positivity)
+      pow_le_pow_left₀ (div_nonneg hR0.le zero_le_two)
         (le_sub_iff_add_le.mpr
           (by
             calc
@@ -1007,9 +1003,9 @@ noncomputable def riemannXiTruncatedGenusSum (R : ℝ) (s : ℂ) : ℂ :=
   ∑ᶠ ρ : ℂ,
     ((MeromorphicOn.divisor riemannXi (Metric.ball (0 : ℂ) R) ρ : ℤ) : ℂ) * (1 / (s - ρ) + 1 / ρ)
 
-/-- The genus-one sum at `s = 0` vanishes pointwise (each summand is `m_ρ*(1/(-ρ)+1/ρ) = 0`,
-using the `1/0 = 0` convention for `ρ = 0`, which never occurs since
-`PseudoPrime.AnalyticNumberTheory.RiemannXi.riemannXi 0 ≠ 0`). -/
+/-- At any radius, the truncated genus-one sum at zero vanishes. The two
+reciprocals cancel by negation, including at zero. This removes the correction
+term at the origin in the logarithmic derivative comparison. -/
 theorem riemannXiTruncatedGenusSum_zero (R : ℝ) : riemannXiTruncatedGenusSum R 0 = 0 := by
   unfold riemannXiTruncatedGenusSum
   have heq :
@@ -1018,12 +1014,7 @@ theorem riemannXiTruncatedGenusSum_zero (R : ℝ) : riemannXiTruncatedGenusSum R
           (1 / ((0 : ℂ) - ρ) + 1 / ρ) =
         0 := by
     intro ρ
-    by_cases hρ : ρ = 0
-    · simp only [hρ, sub_self, div_zero, add_zero, mul_zero]
-    · rw [show (1 : ℂ) / (0 - ρ) + 1 / ρ = 0 from by
-          field_simp [hρ]
-          ring,
-        mul_zero]
+    rw [zero_sub, div_neg, neg_add_cancel, mul_zero]
   simp only [heq, finsum_zero]
 
 /-- The finite canonical-correction sum at general `s` (`‖s‖ ≤ R/2`), summed via the triangle
@@ -1510,7 +1501,7 @@ theorem tendsto_goodRadius_multiplicity_div_sq :
         have hRpos : (0 : ℝ) < riemannXiGoodRadius n :=
           lt_trans (by norm_num only : (0 : ℝ) < 2) hRgt2
         have hmnn : (0 : ℝ) ≤ (riemannXiZeroMultiplicity ρ : ℝ) := Nat.cast_nonneg _
-        rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+        rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg hmnn (sq_nonneg _))]
         unfold riemannXiZeroMultiplicityNormWeight
         by_cases hρzero : riemannXi ρ = 0
         · rw [ite_eq_left hρzero]
@@ -1518,7 +1509,9 @@ theorem tendsto_goodRadius_multiplicity_div_sq :
             pow_lt_pow_left₀ hρnorm (norm_nonneg ρ) two_ne_zero
           have hbound : 1 + ‖ρ‖ ^ 2 ≤ 2 * (riemannXiGoodRadius n) ^ 2 := by
             nlinarith only [hρsq, hRgt2]
-          rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+          rw [mul_div_assoc',
+            div_le_div_iff₀ (sq_pos_of_pos hRpos)
+              (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _))]
           nlinarith only [mul_le_mul_of_nonneg_left hbound hmnn]
         · have hmzero : riemannXiZeroMultiplicity ρ = 0 := by
             unfold riemannXiZeroMultiplicity analyticOrderNatAt
@@ -1527,10 +1520,8 @@ theorem tendsto_goodRadius_multiplicity_div_sq :
           rw [hmzero]
           simp only [CharP.cast_eq_zero, zero_div, ite_self, mul_zero, Std.le_refl]
       · rw [ite_eq_right hρnorm]
-        have : (0 : ℝ) ≤ riemannXiZeroMultiplicityNormWeight ρ := by
-          unfold riemannXiZeroMultiplicityNormWeight
-          split <;> positivity
-        simp only [zero_div, norm_zero, Nat.ofNat_pos, mul_nonneg_iff_of_pos_left, this]
+        rw [zero_div, norm_zero]
+        exact mul_nonneg zero_le_two (zeroNormWeight_nonneg ρ)
   simp only [tsum_zero] at hmain
   refine hmain.congr (fun n => ?_)
   rw [tsum_div_const, ← xiTruncatedMultiplicitySum_eq_tsum_indicator]
@@ -1560,8 +1551,7 @@ theorem tendsto_add_mul_log_div_sq_atTop_shift4 :
       simpa only [add_zero] using tendsto_const_nhds.add hdiv4
     have heq2 : (fun R : ℝ => 1 + 4 / R) =ᶠ[Filter.atTop] (fun R : ℝ => (R + 4) / R) := by
       filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with R hR
-      have hRne : R ≠ 0 := hR.ne'
-      field_simp [hRne]
+      rw [add_div, div_self hR.ne']
     exact hadd.congr' heq2
   have hratiosq : Filter.Tendsto (fun R : ℝ => ((R + 4) / R) ^ 2) Filter.atTop (nhds 1) := by
     have := hratio1.pow 2
@@ -1575,9 +1565,9 @@ theorem tendsto_add_mul_log_div_sq_atTop_shift4 :
     (fun R : ℝ => (R + 4) * Real.log (R + 4) / R ^ 2) =ᶠ[Filter.atTop]
       (fun R : ℝ => (Real.log (R + 4) / (R + 4)) * ((R + 4) / R) ^ 2) := by
     filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with R hR
-    have hRne : R ≠ 0 := hR.ne'
-    have hR4ne : R + 4 ≠ 0 := by positivity
-    field_simp [hRne, hR4ne]
+    have hR4 : 0 < R + 4 := add_pos hR (by norm_num only)
+    rw [div_pow, ← mul_div_assoc, sq (R + 4), ← mul_assoc, div_mul_cancel₀ _ hR4.ne',
+      mul_comm (Real.log (R + 4))]
   exact hmul.congr' heq1.symm
 
 /-- For fixed real constants `K1`, `K2`, and `c0`, the ratio
@@ -1607,9 +1597,8 @@ theorem tendsto_shift4_log_growth_div_sq (K1 K2 c0 : ℝ) :
     have := hK1K2.add hconst
     simpa only [add_zero] using this
   refine hsum.congr' ?_
-  filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with R hR
-  have hRne : R ≠ 0 := hR.ne'
-  field_simp [hRne]
+  filter_upwards with R
+  ring
 
 /-- Along good radii, the difference between the centered logarithmic derivative
 at one and the truncated genus sum tends to zero. Both the growth error and
@@ -1712,7 +1701,7 @@ theorem genusOneTerm_eq_inv_normSq_RH (hRH : RiemannHypothesis) {ρ : ℂ} (hρ 
     norm_num only
   have hstep :
     (1 : ℂ) / (starRingEnd ℂ ρ) + 1 / ρ = (ρ + starRingEnd ℂ ρ) / (starRingEnd ℂ ρ * ρ) := by
-    field_simp [hρ0, hρne]
+    rw [div_add_div _ _ hρne hρ0, one_mul, mul_one]
   rw [hone, hstep, hadd, hmul]
   push_cast
   simp only [one_div]
@@ -1809,7 +1798,8 @@ theorem summable_zeroMultiplicityInvNormSq_RH (hRH : RiemannHypothesis) :
           (5 : ℝ) * ((riemannXiZeroMultiplicity ρ : ℝ) / (1 + ‖ρ‖ ^ 2)) =
             (5 * (riemannXiZeroMultiplicity ρ : ℝ)) / (1 + ‖ρ‖ ^ 2)
           from by ring,
-        div_le_div_iff₀ (by positivity) (by positivity)]
+        div_le_div_iff₀ ((by norm_num only : (0 : ℝ) < 1 / 4).trans_le hquarter)
+          (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg _))]
       nlinarith only [mul_le_mul_of_nonneg_left h1 hmnn]
     · rw [ite_eq_right hρ, ite_eq_right hρ]
       norm_num only
@@ -1857,11 +1847,8 @@ theorem tendsto_riemannXiTruncatedInvNormSqSum_atTop (hRH : RiemannHypothesis) :
       · rw [ite_eq_left hρnorm]
         by_cases hρzero : riemannXi ρ = 0
         · rw [ite_eq_left hρzero]
-          have hquarter : (1 : ℝ) / 4 ≤ Complex.normSq ρ := by
-            rw [Complex.normSq_eq_norm_sq, norm_sq_zero_eq_quarter_add_im_sq_RH hRH hρzero]
-            nlinarith only [sq_nonneg ρ.im]
-          have hmnn : (0 : ℝ) ≤ (riemannXiZeroMultiplicity ρ : ℝ) := Nat.cast_nonneg _
-          rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+          rw [Real.norm_eq_abs,
+            abs_of_nonneg (div_nonneg (Nat.cast_nonneg _) (Complex.normSq_nonneg ρ))]
         · rw [ite_eq_right hρzero, norm_zero]
       · rw [ite_eq_right hρnorm, norm_zero]
         split
@@ -2122,7 +2109,7 @@ theorem hasDerivAt_Gamma_mul_digamma {w : ℂ} (hw : ∀ m : ℕ, w ≠ -m) :
   have hGne : Complex.Gamma w ≠ 0 := Complex.Gamma_ne_zero hw
   have heqg : Complex.Gamma w * Complex.digamma w = deriv Complex.Gamma w := by
     rw [Complex.digamma_def, logDeriv_apply]
-    field_simp [hGne]
+    exact mul_div_cancel₀ _ hGne
   rw [heqg]
   exact (Complex.differentiableAt_Gamma w hw).hasDerivAt
 

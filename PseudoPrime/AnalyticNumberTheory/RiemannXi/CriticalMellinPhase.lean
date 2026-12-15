@@ -3283,7 +3283,7 @@ private theorem grid_xi_pos (t : ℚ) (ht : |t| ≤ 100)
     have hc := (Rat.cast_lt (K := ℝ)).mpr h
     simpa only [Rat.cast_mul, Rat.cast_add, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat,
       Rat.cast_one] using hc
-  have hp : 0 ≤ (t : ℝ) ^ 2 + 1 / 4 := by positivity
+  have hp : 0 ≤ (t : ℝ) ^ 2 + 1 / 4 := add_nonneg (sq_nonneg _) (by norm_num only)
   have hm := mul_le_mul_of_nonneg_left (le_of_lt he) hp
   nlinarith only [hq, hm]
 
@@ -3298,7 +3298,7 @@ private theorem grid_xi_neg (t : ℚ) (ht : |t| ≤ 100)
     have hc := (Rat.cast_lt (K := ℝ)).mpr h
     simpa only [Rat.cast_mul, Rat.cast_add, Rat.cast_sub, Rat.cast_div, Rat.cast_pow,
       Rat.cast_ofNat, Rat.cast_one] using hc
-  have hp : 0 ≤ (t : ℝ) ^ 2 + 1 / 4 := by positivity
+  have hp : 0 ≤ (t : ℝ) ^ 2 + 1 / 4 := add_nonneg (sq_nonneg _) (by norm_num only)
   have hm := mul_le_mul_of_nonneg_left (le_of_lt he) hp
   nlinarith only [hq, hm]
 

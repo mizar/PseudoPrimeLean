@@ -19,7 +19,7 @@ by a geometric series. The denominator is positive for every `x > 0`. -/
 theorem gaussian_nat_tail_bound (N : ℕ) {x : ℝ} (hx : 0 < x) :
     ‖∑' k : ℕ, Real.exp (-Real.pi * ((k : ℝ) + ((N : ℝ) + 1)) ^ 2 * x)‖ ≤
       Real.exp (-Real.pi * ((N : ℝ) + 1) ^ 2 * x) / (1 - Real.exp (-Real.pi * x)) := by
-  have ha : (0 : ℝ) ≤ (N : ℝ) + 1 := by positivity
+  have ha : (0 : ℝ) ≤ (N : ℝ) + 1 := add_nonneg (Nat.cast_nonneg N) zero_le_one
   simpa only [HurwitzKernelBounds.F_nat, HurwitzKernelBounds.f_nat, pow_zero, one_mul] using
     HurwitzKernelBounds.F_nat_zero_le ha hx
 
@@ -172,15 +172,20 @@ theorem weighted_theta_finite_error {x : ℝ} (hx : 1 < x) {s : ℂ} (hs : s.re 
       mul_le_mul_of_nonneg_right hw (norm_nonneg _)
     _ ≤ _ := by linarith only [hb]
 
+/-- For every truncation index N, the Gaussian exponent has negative slope.
+The first omitted index N+1 is positive, so both the integral formula and the
+integrability estimate apply even at N = 0. -/
+private theorem thetaTailRate_neg (N : ℕ) : -Real.pi * ((N : ℝ) + 1) ^ 2 < 0 := by
+  have hn := add_pos_of_nonneg_of_pos (Nat.cast_nonneg (α := ℝ) N) zero_lt_one
+  exact mul_neg_of_neg_of_pos (neg_neg_of_pos Real.pi_pos) (sq_pos_of_pos hn)
+
 /-- The upper-tail integral of the Gaussian error majorant is explicit.
 For any cutoff `A`, the exponential decay gives the displayed finite value;
 this is the integrated budget used after truncating the theta series. -/
 theorem gaussian_error_integral (N : ℕ) (A : ℝ) :
     (∫ x : ℝ in Set.Ioi A, 4 * Real.exp (-Real.pi * ((N : ℝ) + 1) ^ 2 * x)) =
       4 * Real.exp (-Real.pi * ((N : ℝ) + 1) ^ 2 * A) / (Real.pi * ((N : ℝ) + 1) ^ 2) := by
-  have hn : 0 < (N : ℝ) + 1 := by positivity
-  have ha : -Real.pi * ((N : ℝ) + 1) ^ 2 < 0 := by
-    exact mul_neg_of_neg_of_pos (neg_neg_of_pos Real.pi_pos) (sq_pos_of_pos hn)
+  have ha := thetaTailRate_neg N
   rw [MeasureTheory.integral_const_mul, integral_exp_mul_Ioi ha]
   simp only [neg_mul, neg_div_neg_eq, mul_div_assoc]
 
@@ -193,9 +198,7 @@ theorem weighted_theta_integral_error {s : ℂ} (hs : s.re ≤ 2) {A : ℝ} (hA 
             ((HurwitzZeta.hurwitzEvenFEPair 0).f_modif x -
               ((2 * ∑ k ∈ Finset.range N, Real.exp (-Real.pi * ((k : ℝ) + 1) ^ 2 * x) : ℝ) : ℂ))‖ ≤
       4 * Real.exp (-Real.pi * ((N : ℝ) + 1) ^ 2 * A) / (Real.pi * ((N : ℝ) + 1) ^ 2) := by
-  have hn : 0 < (N : ℝ) + 1 := by positivity
-  have ha : -Real.pi * ((N : ℝ) + 1) ^ 2 < 0 := by
-    exact mul_neg_of_neg_of_pos (neg_neg_of_pos Real.pi_pos) (sq_pos_of_pos hn)
+  have ha := thetaTailRate_neg N
   have hg := (integrableOn_exp_mul_Ioi ha A).const_mul 4
   have hb :=
     (MeasureTheory.ae_restrict_mem (μ := MeasureTheory.volume) measurableSet_Ioi).mono

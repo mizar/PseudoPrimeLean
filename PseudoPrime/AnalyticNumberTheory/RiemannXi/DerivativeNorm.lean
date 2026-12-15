@@ -40,7 +40,7 @@ theorem norm_deriv_le_of_eventually_norm_le_mul_norm {f : ℂ → ℂ} {D : ℂ}
     calc
       ‖s‖⁻¹ * ‖f s‖ ≤ ‖s‖⁻¹ * (C * ‖s‖) :=
         mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hsnorm_pos.le)
-      _ = C := by field_simp [ne_of_gt hsnorm_pos]
+      _ = C := by rw [mul_left_comm, inv_mul_cancel₀ hsnorm_pos.ne', mul_one]
   exact le_of_tendsto htendNorm hev
 
 end PseudoPrime.AnalyticNumberTheory.RiemannXi

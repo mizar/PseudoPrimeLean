@@ -661,8 +661,9 @@ theorem critical_grid_cell_error :
       (201 * (10 : ℝ) ^ 100 / (1 / 2 : ℝ) ^ 201) * (1 / 16 : ℝ) ^ 202 := by
     unfold criticalTaylorDerivativeBound
     rw [Nat.factorial_succ, Nat.cast_mul]
-    field_simp [hf]
-    norm_num only
+    apply (div_eq_iff hf).mpr
+    rw [show ((200 + 1 : ℕ) : ℝ) = 201 by norm_num only]
+    ring
   rw [he]
   norm_num only
 

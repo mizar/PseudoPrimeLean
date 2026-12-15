@@ -41,7 +41,9 @@ theorem xi_right_completion {s : ℂ} (hs : 1 < s.re) :
     exact riemannZeta_ne_zero_of_one_lt_re hs hz
   rw [zeta_archimedean_factor, riemannZeta_def_of_ne_zero h0]
   rw [completedRiemannZeta_eq, riemannXi]
-  field_simp [h0, sub_ne_zero.mpr (Ne.symm h1), hΓ]
+  rw [mul_div_cancel₀ _ hΓ, mul_sub (s * (1 - s)), mul_sub (s * (1 - s)),
+    mul_assoc s (1 - s) (1 / (1 - s)), mul_div_cancel₀ _ (sub_ne_zero.mpr (Ne.symm h1)),
+    mul_comm s (1 - s), mul_assoc (1 - s) s (1 / s), mul_div_cancel₀ _ h0]
   ring
 
 /-- The von Mangoldt Dirichlet series is minus the logarithmic derivative on the right. -/
@@ -196,7 +198,7 @@ theorem xi_smooth_zero_contour (g : ℝ → ℂ) (he : Function.Even g) (hc : Ha
     apply riemannXi_ne_zero_of_re_neg
     norm_num only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
       Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero]
-  have h26 : 0 ≤ 26 * A := by positivity
+  have h26 : 0 ≤ 26 * A := mul_nonneg (by norm_num only) hA.le
   have hr :=
     General.integrable_vertical_logDeriv_mellin differentiable_riemannXi 2 (26 * A) h26 h2
       (fun t ↦ (hV t).1) g he hc hg

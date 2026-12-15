@@ -33,6 +33,15 @@ noncomputable def xiOrderOneBound (x : ℝ) : ℝ :=
     Real.pi ^ (-(1 : ℝ) / 4) * Real.exp ((x / 2 + 1) * Real.log (x / 2 + 1)) *
       (x + (x + 1) / 2 + x * (x + 1) ^ 2 * RiemannZeta.sawtoothRemainderBound (1 / 2))
 
+/-- For nonnegative x, the polynomial in the order-one envelope is nonnegative.
+Combine the linear terms with the nonnegative sawtooth bound. This supplies the
+sign for monotonicity, the lower bound by one and the exponential estimate. -/
+theorem xiPolynomial_nonneg {x : ℝ} (hx : 0 ≤ x) :
+    0 ≤ x + (x + 1) / 2 + x * (x + 1) ^ 2 * RiemannZeta.sawtoothRemainderBound (1 / 2) := by
+  exact
+    add_nonneg (add_nonneg hx (div_nonneg (add_nonneg hx zero_le_one) zero_le_two))
+      (mul_nonneg (mul_nonneg hx (sq_nonneg _)) (RiemannZeta.sawtoothRemainderBound_nonneg _))
+
 /-- The xi growth envelope increases on nonnegative radii. Its polynomial factor
 is nonnegative and increasing, as is the exponential of `y log y` for `y ≥ 1`.
 This allows the reflected bound and uniform closed-ball estimates. -/
@@ -46,10 +55,7 @@ theorem xiOrderOneBound_monotoneOn : MonotoneOn xiOrderOneBound (Set.Ici (0 : �
     a + (a + 1) / 2 + a * (a + 1) ^ 2 * RiemannZeta.sawtoothRemainderBound (1 / 2) ≤
       b + (b + 1) / 2 + b * (b + 1) ^ 2 * RiemannZeta.sawtoothRemainderBound (1 / 2) := by
     gcongr
-  have hpolynonneg :
-    0 ≤ a + (a + 1) / 2 + a * (a + 1) ^ 2 * RiemannZeta.sawtoothRemainderBound (1 / 2) := by
-    have : 0 ≤ a * (a + 1) ^ 2 * RiemannZeta.sawtoothRemainderBound (1 / 2) := by positivity
-    linarith only [ha, this]
+  have hpolynonneg := xiPolynomial_nonneg ha
   have hexpmono :
     Real.exp ((a / 2 + 1) * Real.log (a / 2 + 1)) ≤
       Real.exp ((b / 2 + 1) * Real.log (b / 2 + 1)) := by
@@ -68,10 +74,7 @@ theorem xiOrderOneBound_monotoneOn : MonotoneOn xiOrderOneBound (Set.Ici (0 : �
 /-- At any nonnegative radius the envelope is at least `1`, since its remaining
 factors are nonnegative. This covers the exceptional factorization point `s = 1`. -/
 theorem one_le_xiOrderOneBound {x : ℝ} (hx : 0 ≤ x) : 1 ≤ xiOrderOneBound x := by
-  have h1 : 0 ≤ x + (x + 1) / 2 + x * (x + 1) ^ 2 * RiemannZeta.sawtoothRemainderBound (1 / 2) := by
-    have : 0 ≤ x * (x + 1) ^ 2 * RiemannZeta.sawtoothRemainderBound (1 / 2) :=
-      mul_nonneg (mul_nonneg hx (by positivity)) (RiemannZeta.sawtoothRemainderBound_nonneg _)
-    linarith only [hx, this]
+  have h1 := xiPolynomial_nonneg hx
   have h2 :
     0 ≤
       Real.pi ^ (-(1 : ℝ) / 4) * Real.exp ((x / 2 + 1) * Real.log (x / 2 + 1)) *
@@ -195,7 +198,7 @@ theorem norm_xi_le_xiOrderOneBound_on_closedBall {R : ℝ} (hR : 0 ≤ R) {s : �
   apply hnorm.trans
   apply xiOrderOneBound_monotoneOn
   · change 0 ≤ ‖s‖ + 1
-    positivity
+    exact add_nonneg (norm_nonneg s) zero_le_one
   · change 0 ≤ R + 1
     exact add_nonneg hR (by norm_num only)
   · simpa only [add_comm] using add_le_add_left hs 1

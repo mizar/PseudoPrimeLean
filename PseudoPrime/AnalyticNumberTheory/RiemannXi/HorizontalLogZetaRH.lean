@@ -50,11 +50,10 @@ theorem hasDerivAt_xiLogFactor {s : ℂ} (hs : 0 < s.re) (hc : s - 1 ∈ Complex
       (((hasDerivAt_id s).div_const 2).mul_const (Real.log Real.pi : ℂ))
   have hh := hd.add (hg.comp s ((hasDerivAt_id s).div_const 2))
   have hrec := Complex.digamma_apply_add_one (s / 2) (Gamma.not_neg_nat_of_re_pos hp)
-  have hs0 : s ≠ 0 := Complex.ne_zero_of_re_pos hs
   convert hh using 1
   · rfl
   · rw [hrec]
-    field_simp
+    rw [inv_div, div_eq_mul_inv (2 : ℂ) s]
     ring
 
 /-- At a nonzero zeta value in the right half-plane, the logarithmic norm of
@@ -505,8 +504,7 @@ theorem log_radius_error {r t : ℝ} (ht : 0 < t) (htr : t ≤ r) (hs : r ^ 2 �
     apply (sub_le_iff_le_add).2
     apply (div_le_iff₀ (sq_pos_of_pos ht)).2
     have h : (16 / t ^ 2 + 1) * t ^ 2 = t ^ 2 + 16 := by
-      field_simp
-      ring
+      rw [add_mul, div_mul_cancel₀ _ (sq_pos_of_pos ht).ne', one_mul, add_comm]
     rw [h]
     exact hs
   have he : 16 / t ^ 2 = 4 * (4 / t ^ 2) := by ring

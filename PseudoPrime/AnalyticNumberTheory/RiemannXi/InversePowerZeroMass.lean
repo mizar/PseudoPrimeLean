@@ -56,29 +56,28 @@ theorem inversePowerZeroWeight_le_regular {r p : ℝ} (hr : 0 < r) (hp : 0 ≤ p
     (hgap : ∀ ρ : ℂ, riemannXi ρ = 0 → r ≤ ‖ρ‖) (ρ : ℂ) :
     inversePowerZeroWeight p ρ ≤
       (1 + 1 / r) ^ p * General.regularPowerZeroWeight riemannXi p ρ := by
+  have hA := add_pos zero_lt_one (one_div_pos.mpr hr)
+  have hB := add_pos_of_pos_of_nonneg zero_lt_one (norm_nonneg ρ)
   dsimp only [inversePowerZeroWeight, General.regularPowerZeroWeight]
   split
   next hz =>
     have hn : 0 < ‖ρ‖ := hr.trans_le (hgap ρ hz)
-    have hA : 0 < 1 + 1 / r := by positivity
     have hmul : 1 + ‖ρ‖ ≤ (1 + 1 / r) * ‖ρ‖ := by
       have hdiv := (one_le_div hr).mpr (hgap ρ hz)
       rw [show (1 + 1 / r) * ‖ρ‖ = ‖ρ‖ + ‖ρ‖ / r by ring]
       linarith only [hdiv]
-    have hpow := Real.rpow_le_rpow (by positivity : (0 : ℝ) ≤ 1 + ‖ρ‖) hmul hp
+    have hpow := Real.rpow_le_rpow hB.le hmul hp
     rw [Real.mul_rpow hA.le hn.le] at hpow
     rw [← mul_div_assoc]
-    apply
-      (div_le_div_iff₀ (Real.rpow_pos_of_pos hn p)
-          (Real.rpow_pos_of_pos (by positivity : (0 : ℝ) < 1 + ‖ρ‖) p)).mpr
+    apply (div_le_div_iff₀ (Real.rpow_pos_of_pos hn p) (Real.rpow_pos_of_pos hB p)).mpr
     have hm :=
       mul_le_mul_of_nonneg_left hpow (Nat.cast_nonneg (riemannXiZeroMultiplicity ρ) : (0 : ℝ) ≤ _)
     dsimp only [riemannXiZeroMultiplicity] at hm ⊢
     nlinarith only [hm]
   next hz =>
     exact
-      mul_nonneg (Real.rpow_nonneg (by positivity) _)
-        (div_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (by positivity) _))
+      mul_nonneg (Real.rpow_nonneg hA.le _)
+        (div_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg hB.le _))
 
 /-- For every exponent greater than one, the actual xi-zero multiplicities divided
 by the corresponding norm power form a summable family. Use the positive zero-norm gap

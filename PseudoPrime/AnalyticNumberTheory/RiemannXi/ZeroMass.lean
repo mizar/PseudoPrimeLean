@@ -43,14 +43,7 @@ this evaluates both endpoints of the centered logarithmic derivative. -/
 theorem logDeriv_riemannXi_zero_eq :
     logDeriv RiemannXi.riemannXi 0 =
       Complex.log (4 * Real.pi) / 2 - 1 - (Real.eulerMascheroniConstant : ℂ) / 2 := by
-  have hone_ne : ∀ m : ℕ, (1 : ℂ) ≠ -m := Gamma.one_ne_neg_nat
-  have hGamma1ne : Complex.Gamma 1 ≠ 0 := Complex.Gamma_ne_zero hone_ne
-  have hΓ1 : HasDerivAt Complex.Gamma (Complex.Gamma 1 * Complex.digamma 1) 1 := by
-    have heqg : Complex.Gamma 1 * Complex.digamma 1 = deriv Complex.Gamma 1 := by
-      rw [Complex.digamma_def, logDeriv_apply]
-      field_simp [hGamma1ne]
-    rw [heqg]
-    exact (Complex.differentiableAt_Gamma 1 hone_ne).hasDerivAt
+  have hΓ1 := hasDerivAt_Gamma_mul_digamma Gamma.one_ne_neg_nat
   have haffine : HasDerivAt (fun z : ℂ => z / 2 + 1) (1 / 2 : ℂ) 0 := by
     have h1 : HasDerivAt (fun z : ℂ => z / 2) (1 / 2 : ℂ) 0 := by
       simpa only [one_div, id_eq] using (hasDerivAt_id (0 : ℂ)).div_const 2
@@ -122,7 +115,7 @@ theorem logDeriv_riemannXi_zero_eq :
     rw [show (2 : ℂ) * (Real.pi : ℂ) = ((2 * Real.pi : ℝ) : ℂ) from by
         push_cast
         ring]
-    exact harg_pos (2 * Real.pi) (by positivity)
+    exact harg_pos (2 * Real.pi) (mul_nonneg zero_le_two Real.pi_pos.le)
   have hpi4 : Complex.log (4 * Real.pi) = Complex.log 2 * 2 + Complex.log (Real.pi : ℂ) := by
     have h1 : (4 : ℂ) * (Real.pi : ℂ) = 2 * (2 * (Real.pi : ℂ)) := by ring
     rw [h1,
@@ -164,7 +157,7 @@ theorem tsum_multiplicityInvSq_eq_two_mass_RH (hRH : RiemannHypothesis) :
     rw [show (4 : ℂ) * (Real.pi : ℂ) = ((4 * Real.pi : ℝ) : ℂ) from by
         push_cast
         ring]
-    exact (Complex.ofReal_log (by positivity)).symm
+    exact (Complex.ofReal_log (mul_nonneg (by norm_num only) Real.pi_pos.le)).symm
   rw [hlog4pi] at hH
   have hHreal :
     (∑' ρ : ℂ,
@@ -400,7 +393,6 @@ theorem deriv_logDeriv_riemannXi_zero_eq :
     have hΓne : Complex.Gamma (z / 2 + 1) ≠ 0 := Complex.Gamma_ne_zero hΓz
     have hζdiff : DifferentiableAt ℂ riemannZeta z :=
       (analyticOn_riemannZeta z hz1).differentiableAt
-    have hζderiv : HasDerivAt riemannZeta (deriv riemannZeta z) z := hζdiff.hasDerivAt
     have hExp : HasDerivAt (fun w : ℂ => -w / 2) (-1 / 2 : ℂ) z := by
       have h1 : HasDerivAt (fun w : ℂ => -w) (-1 : ℂ) z := (hasDerivAt_id z).neg
       simpa only [one_div, id_eq] using h1.div_const 2
@@ -427,51 +419,21 @@ theorem deriv_logDeriv_riemannXi_zero_eq :
                 (Complex.Gamma (z / 2 + 1) * Complex.digamma (z / 2 + 1) * (1 / 2))))
         z := by
       convert hU using 1
-    have hUD := hU'.mul hζderiv
-    have hUDeq :
-      ((fun w : ℂ =>
-            (1 / 2 : ℂ) * (w - 1) * (2 * (Real.pi : ℂ) ^ (-w / 2) * Complex.Gamma (w / 2 + 1))) *
-          riemannZeta) =
-        fun w : ℂ =>
-        (1 / 2 : ℂ) * (w - 1) * (2 * (Real.pi : ℂ) ^ (-w / 2) * Complex.Gamma (w / 2 + 1)) *
-          riemannZeta w := by
-      funext w
-      rfl
-    rw [hUDeq] at hUD
-    have hxideriv :
-      HasDerivAt RiemannXi.riemannXi
-        (((1 / 2 : ℂ) * (2 * (Real.pi : ℂ) ^ (-z / 2) * Complex.Gamma (z / 2 + 1)) +
-              (1 / 2 : ℂ) * (z - 1) *
-                ((2 * ((Real.pi : ℂ) ^ (-z / 2) * Complex.log (Real.pi : ℂ) * (-1 / 2))) *
-                    Complex.Gamma (z / 2 + 1) +
-                  2 * (Real.pi : ℂ) ^ (-z / 2) *
-                    (Complex.Gamma (z / 2 + 1) * Complex.digamma (z / 2 + 1) * (1 / 2)))) *
-            riemannZeta z +
-          (1 / 2 : ℂ) * (z - 1) * (2 * (Real.pi : ℂ) ^ (-z / 2) * Complex.Gamma (z / 2 + 1)) *
-            deriv riemannZeta z)
-        z :=
-      hUD.congr_of_eventuallyEq hloc
-    have hζval : riemannZeta z ≠ 0 := hζz
-    have hFval :
-      (1 / 2 : ℂ) * (z - 1) * (2 * (Real.pi : ℂ) ^ (-z / 2) * Complex.Gamma (z / 2 + 1)) ≠ 0 := by
+    let U := fun w : ℂ =>
+      (1 / 2 : ℂ) * (w - 1) * (2 * (Real.pi : ℂ) ^ (-w / 2) * Complex.Gamma (w / 2 + 1))
+    have hFval : U z ≠ 0 := by
       refine mul_ne_zero (mul_ne_zero (by norm_num only) hz1') ?_
       exact mul_ne_zero (mul_ne_zero two_ne_zero hpowne) hΓne
-    have hxival : RiemannXi.riemannXi z ≠ 0 := by
-      rw [hzval]
-      exact mul_ne_zero hFval hζval
-    unfold logDeriv
-    change
-      deriv RiemannXi.riemannXi z / RiemannXi.riemannXi z =
-        1 / (z - 1) - Complex.log (Real.pi : ℂ) / 2 + (1 / 2 : ℂ) * Complex.digamma (z / 2 + 1) +
-          deriv riemannZeta z / riemannZeta z
-    rw [hxideriv.deriv]
-    field_simp [hxival, hz1', hζval, hpowne, hΓne]
-    rw [hzval]
-    have hGamma : Complex.Gamma (1 + z * (1 / 2 : ℂ)) ≠ 0 := by
-      convert hΓne using 1
-      ring_nf
-    field_simp [hxival, hFval, hζval, hpowne, hGamma]
-    ring_nf
+    have heq : logDeriv riemannXi z = logDeriv (U * riemannZeta) z := by
+      rw [logDeriv_apply, hloc.deriv_eq, hzval]
+      rfl
+    rw [heq, logDeriv_mul z hFval hζz hU'.differentiableAt hζdiff]
+    congr 1
+    rw [logDeriv_apply, div_eq_iff hFval]
+    unfold U
+    rw [hU'.deriv, add_mul, sub_mul, ← mul_assoc (1 / (z - 1)), mul_left_comm (1 / (z - 1)),
+      one_div_mul_cancel hz1']
+    ring
   have hderiv_eq := hclosedform.deriv_eq
   rw [hderiv_eq]
   have hDeriv1 : HasDerivAt ((fun z : ℂ => z - 1)⁻¹) (-1 : ℂ) (0 : ℂ) := by

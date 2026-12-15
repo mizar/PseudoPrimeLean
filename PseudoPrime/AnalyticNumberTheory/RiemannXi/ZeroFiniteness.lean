@@ -218,6 +218,12 @@ This is the summable vertical weight used to bound finite contour zero masses. -
 noncomputable def riemannXiZeroMultiplicityWeight (s : ℂ) : ℝ :=
   if riemannXi s = 0 then riemannXiZeroMultiplicity s / (1 + s.im ^ 2) else 0
 
+/-- A natural multiplicity divided by one plus a real square is nonnegative.
+The cast and the denominator have the required signs even off the zero set.
+This applies to both vertical and radial zero weights. -/
+private theorem zeroWeightFactor_nonneg (m : ℕ) (t : ℝ) : 0 ≤ (m : ℝ) / (1 + t ^ 2) := by
+  exact div_nonneg (Nat.cast_nonneg m) (add_nonneg zero_le_one (sq_nonneg t))
+
 /-- The xi multiplicity weight is pointwise bounded by the completed zeta multiplicity weight. -/
 theorem zeroWeight_le_zetaFullWeight (s : ℂ) :
     riemannXiZeroMultiplicityWeight s ≤ RiemannZeta.nontrivialZetaZeroMultiplicityWeightFull s := by
@@ -230,7 +236,9 @@ theorem zeroWeight_le_zetaFullWeight (s : ℂ) :
     rw [ite_eq_left ⟨hzeta, hre, hre1⟩]
     rw [zeroMultiplicity_eq_zetaMultiplicity_of_zero hs]
   · rw [ite_eq_right hs]
-    positivity
+    split
+    · exact zeroWeightFactor_nonneg _ _
+    · exact le_rfl
 
 /-- The imaginary-direction xi-zero weight with analytic multiplicity is summable over
 all complex points. Its terms are nonnegative and bounded by the known summable zeta-zero
@@ -241,7 +249,9 @@ theorem summable_riemannXiZeroMultiplicityWeight : Summable riemannXiZeroMultipl
     Summable.of_nonneg_of_le
       (fun s => by
         unfold riemannXiZeroMultiplicityWeight
-        split <;> positivity)
+        split
+        · exact zeroWeightFactor_nonneg _ _
+        · exact le_rfl)
       zeroWeight_le_zetaFullWeight RiemannZeta.summable_nontrivialZeroWeightFull
 
 /-- For a complex `s`, assign its xi-zero multiplicity divided by `1 + ‖s‖²` at zeros,
@@ -258,10 +268,21 @@ theorem zeroNormWeight_le_zeroWeight (s : ℂ) :
   unfold riemannXiZeroMultiplicityNormWeight riemannXiZeroMultiplicityWeight
   by_cases hs : riemannXi s = 0
   · rw [ite_eq_left hs, ite_eq_left hs]
-    apply div_le_div_of_nonneg_left (by positivity) (by positivity)
+    apply
+      div_le_div_of_nonneg_left (Nat.cast_nonneg _)
+        (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg s.im))
     rw [← Complex.normSq_eq_norm_sq]
     nlinarith only [Complex.im_sq_le_normSq s]
   · rw [ite_eq_right hs, ite_eq_right hs]
+
+/-- At every complex point the radial xi weight is nonnegative. At zeros use
+the sign of the regularized multiplicity, and elsewhere use zero. This gives
+the lower bound in summability and in the good-radius limit. -/
+theorem zeroNormWeight_nonneg (s : ℂ) : 0 ≤ riemannXiZeroMultiplicityNormWeight s := by
+  unfold riemannXiZeroMultiplicityNormWeight
+  split
+  · exact zeroWeightFactor_nonneg _ _
+  · exact le_rfl
 
 /-- The radial xi-zero multiplicity weight is summable over all complex points.
 It is nonnegative and pointwise bounded by the summable vertical multiplicity weight.
@@ -269,10 +290,7 @@ This supplies a radius-independent bound for finite Hadamard zero masses. -/
 theorem summable_riemannXiZeroMultiplicityNormWeight :
     Summable riemannXiZeroMultiplicityNormWeight := by
   exact
-    Summable.of_nonneg_of_le
-      (fun s => by
-        unfold riemannXiZeroMultiplicityNormWeight
-        split <;> positivity)
-      zeroNormWeight_le_zeroWeight summable_riemannXiZeroMultiplicityWeight
+    Summable.of_nonneg_of_le zeroNormWeight_nonneg zeroNormWeight_le_zeroWeight
+      summable_riemannXiZeroMultiplicityWeight
 
 end PseudoPrime.AnalyticNumberTheory.RiemannXi
