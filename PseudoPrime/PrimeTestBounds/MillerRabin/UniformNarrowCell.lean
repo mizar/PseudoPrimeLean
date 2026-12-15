@@ -74,14 +74,9 @@ theorem uniform_narrow_cell {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKor
   have hq0 : 0 ≤ Q := (Real.rpow_nonneg (sq_nonneg r) _).trans hq
   have hv0 : 0 ≤ V := (Real.rpow_nonneg (sq_nonneg r) _).trans hv
   have hru := quarter_finite_reflected_upper (by linarith only [hr]) hlogr hp
-  have hju :=
-    quarter_euler_closed_upper (show (1 : ℝ) ≤ r ^ 2 by nlinarith only [hr]) hlogr hq0 hv0 hq hv
-  have hR0 : 0 ≤ quarterReflectedScale r := by
-    dsimp only [quarterReflectedScale]
-    have hz : 0 ≤ (21 / 8 : ℝ) + Real.log (r ^ 2) := by
-      have h := Real.log_nonneg (show (1 : ℝ) ≤ r ^ 2 by nlinarith only [hr])
-      linarith only [h]
-    positivity
+  have hr2 : 1 ≤ r ^ 2 := one_le_pow₀ (by linarith only [hr])
+  have hju := quarter_euler_closed_upper hr2 hlogr hq0 hv0 hq hv
+  have hR0 := quarter_scale_nonneg hr2
   have hlow : s ≤ Real.sqrt r := Real.le_sqrt_of_sq_le (hsqrt.trans har)
   have hhigh : Real.sqrt r ≤ t := Real.sqrt_le_iff.mpr ⟨ht0, hrb.trans htsqrt⟩
   have hbudget :=

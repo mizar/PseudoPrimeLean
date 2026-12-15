@@ -7,8 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.InteriorPsiLower
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+import PseudoPrime.PrimeTestBounds.MillerRabin.InteriorWidthGap
 
 /-! # Scalar gap for the finite Chebyshev comparison -/
 
@@ -29,31 +28,11 @@ public theorem interior_psi_gap_deriv {η s J r : ℝ} (hr : 0 < r) (hs' : s ≠
           (2 * Real.sqrt 17 - η * (46 + Real.log 17 - 6 * Real.log r)) / r -
         (13700 * (1 - (r ^ 2)⁻¹) + 4400 * ((Real.sqrt r)⁻¹ - (Real.sqrt r ^ 3)⁻¹)) / J)
       r := by
-  have hl := Real.hasDerivAt_log hr.ne'
-  have hs := Real.hasDerivAt_sqrt hr.ne'
-  have hs0 := (Real.sqrt_pos.2 hr).ne'
-  have h₁ := (hasDerivAt_const r (100 : ℝ)).sub (hl.const_mul 8)
-  have h₂ := ((hasDerivAt_const r (26 : ℝ)).sub hl).sub_const (Real.log 17 / 2)
-  have h₃ :=
-    (((hl.const_mul 46).sub ((hl.pow 2).const_mul 3)).add (hl.mul_const (Real.log 17))).const_add
-      (48 - 25 * Real.log 17 + Real.log 17 ^ 2 / 4)
-  have hmain :=
-    ((h₁.mul (hasDerivAt_id r)).sub (h₂.const_mul (2 * Real.sqrt 17))).sub (h₃.const_mul η)
-  have hcon :=
-    (((hasDerivAt_const r (32 : ℝ)).sub (hl.const_mul 2)).mul (hasDerivAt_id r)).div_const s
-  have hcost :=
-    ((((hasDerivAt_id r).add ((hasDerivAt_id r).inv hr.ne')).const_mul 13700).add
-          ((hs.add (hs.inv hs0)).const_mul 8800)).add_const
-      45000
-  have h := (hmain.sub hcon).sub (hcost.div_const J)
+  have h := interior_width_gap_deriv (a := 8) (η := η) (A := 13700) (B := 8800) hr hs' hJ
   convert h using 1
   · funext x
-    simp only [interiorPsiGap, interiorPsiLower, Pi.sub_apply, Pi.add_apply, Pi.pow_apply,
-      Pi.mul_apply, Pi.inv_apply, id_eq]
-    ring
-  · norm_num only [Nat.cast_ofNat, Nat.reduceSub, pow_one, Pi.sub_apply, id_eq]
-    field_simp [hr.ne', hs0, hs', hJ]
-    ring
+    norm_num only [interiorPsiGap, interiorWidthGap, interiorPsiLower, interiorWidthPsiLower]
+  · norm_num only [interiorWidthSlope]
 
 /-- On a positive radius interval, log and square-root endpoint bounds give
 the explicit lower bound used by the derivative certificate. -/
@@ -81,8 +60,8 @@ public theorem interior_psi_slope_ge {η s J r a z₀ z₁ t₀ w₁ q₀ : ℝ}
           (2 * q₀ - η * (46 + w₁ - 6 * z₀)) / a ≤ (2 * q₀ - η * (46 + w₁ - 6 * z₀)) / r).trans
       (div_le_div_of_nonneg_right hn hr.le)
   have htinv := inv_anti₀ ht₀ ht
-  have hc₁ : 0 ≤ (r ^ 2)⁻¹ := by positivity
-  have hc₂ : 0 ≤ (Real.sqrt r ^ 3)⁻¹ := by positivity
+  have hc₁ : 0 ≤ (r ^ 2)⁻¹ := inv_nonneg.mpr (sq_nonneg _)
+  have hc₂ : 0 ≤ (Real.sqrt r ^ 3)⁻¹ := inv_nonneg.mpr (pow_nonneg (Real.sqrt_nonneg _) _)
   have hcost :
     13700 * (1 - (r ^ 2)⁻¹) + 4400 * ((Real.sqrt r)⁻¹ - (Real.sqrt r ^ 3)⁻¹) ≤
       13700 + 4400 / t₀ := by

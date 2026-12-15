@@ -49,8 +49,16 @@ private theorem pair_le_of_divisor {p q r n d : ℕ} (hp : p.Prime) (hq : q.Prim
     p * q ≤ d := by
     obtain ⟨hxP, hxD, hd₀⟩ := Nat.mem_primeFactors.mp hx
     obtain ⟨hyP, hyD, _⟩ := Nat.mem_primeFactors.mp hy
-    have hxlo : p ≤ x := by rcases hfac x hxP hxD with h | h | h <;> omega
-    have hylo : q ≤ y := by rcases hfac y hyP hyD with h | h | h <;> omega
+    have hxlo : p ≤ x := by
+      rcases hfac x hxP hxD with h | h | h
+      · exact h.ge
+      · exact hpq.le.trans_eq h.symm
+      · exact (hpq.trans hqr).le.trans_eq h.symm
+    have hylo : q ≤ y := by
+      rcases hfac y hyP hyD with h | h | h
+      · exact ((hxlo.trans_lt hxy).ne h.symm).elim
+      · exact h.ge
+      · exact hqr.le.trans_eq h.symm
     exact
       (Nat.mul_le_mul hxlo hylo).trans
         (Nat.le_of_dvd (Nat.pos_of_ne_zero hd₀)
@@ -148,12 +156,8 @@ theorem pair_fourier_cost_attained {n p q : ℕ} [NeZero n] (hn : 1 < n) (ho : O
   let : Fact q.Prime := ⟨hq⟩
   let : NeZero p := ⟨hp.ne_zero⟩
   let : NeZero q := ⟨hq.ne_zero⟩
-  let : Fact (2 < p) :=
-    ⟨by
-      have h := hp.two_le; rw [Nat.odd_iff] at hop; omega⟩
-  let : Fact (2 < q) :=
-    ⟨by
-      have h := hq.two_le; rw [Nat.odd_iff] at hoq; omega⟩
+  let : Fact (2 < p) := ⟨hp.two_le.lt_of_ne (hop.ne_two_of_dvd_nat dvd_rfl).symm⟩
+  let : Fact (2 < q) := ⟨hq.two_le.lt_of_ne (hoq.ne_two_of_dvd_nat dvd_rfl).symm⟩
   let ψ :=
     (NumberTheory.complexJacobiNumeratorCharacter p hop).changeLevel hpn *
       (NumberTheory.complexJacobiNumeratorCharacter q hoq).changeLevel hqn

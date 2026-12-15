@@ -38,7 +38,7 @@ public theorem exists_reject_on_rh_interval {J : ℕ} {s u v c : ℝ} (hJ : 1 �
       rw [show
           (32 - 2 * Real.log (s * Real.log n)) * (s * Real.log n) / s =
             (32 - 2 * Real.log (s * Real.log n)) * Real.log n
-          by field_simp [hs.ne']] at h
+          by rw [mul_div_assoc, mul_div_cancel_left₀ _ hs.ne']] at h
       exact exists_reject_of_rh_gap hn ho hJ hi' hg h4 hlog' (by linarith only [h])
   rw [mul_pow] at hp
   exact hp.mono (mul_le_mul_of_nonneg_right hc₀ (sq_nonneg _))

@@ -32,7 +32,12 @@ public theorem interior_principal_le {n : ℕ} [NeZero n] (hn : 1 < n) (ho : Odd
       (Real.log_nonneg (by exact_mod_cast hn.le)) le_rfl (by linarith only [hlog]) hg hnone
   have hsum := LLS.PaperStatements.triangular8_principal_sum_le hg.riemann hr
   have hcost : 0 ≤ 13700 * (r + r⁻¹) + 8800 * (Real.sqrt r + (Real.sqrt r)⁻¹) + (45000 : ℝ) := by
-    positivity
+    have hs := Real.sqrt_nonneg r
+    exact
+      add_nonneg
+        (add_nonneg (mul_nonneg (by norm_num only) (add_nonneg hr.le (inv_nonneg.mpr hr.le)))
+          (mul_nonneg (by norm_num only) (add_nonneg hs (inv_nonneg.mpr hs))))
+        (by norm_num only)
   have hdiv :=
     (div_le_div_of_nonneg_right hsum (hJ.trans_le hi).le).trans
       (div_le_div_of_nonneg_left hcost hJ hi)

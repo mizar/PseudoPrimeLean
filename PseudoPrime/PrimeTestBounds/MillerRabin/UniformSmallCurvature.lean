@@ -10,7 +10,6 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPsi08Concavity
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianLogPolyCurvature
 import PseudoPrime.Analysis.LogTaylorBounds
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterReflectedMoments
-import Mathlib.Tactic.Positivity
 import Mathlib.Analysis.Convex.Deriv
 
 /-! # Curvature bounds on the six low-radius uniform Korselt cells -/
@@ -52,7 +51,8 @@ private theorem small_curvature_box {τ r z l u b : ℝ} (ht : 0 ≤ τ) (ht' : 
   have hv : l - 9 ≤ z - 9 := sub_le_sub_right hz 9
   have hp := small_curvature_p_mono (sub_nonneg.mpr hl) (sub_nonneg.mpr (hl.trans hz)) hv
   have hq := small_curvature_q_mono (sub_nonneg.mpr hl) (sub_nonneg.mpr (hl.trans hz)) hv
-  have ha : 0 ≤ 2 * τ * r * z ^ 3 := by positivity
+  have ha : 0 ≤ 2 * τ * r * z ^ 3 :=
+    mul_nonneg (mul_nonneg (mul_nonneg two_pos.le ht) hr) (pow_nonneg hz0 _)
   have hb : 2 * τ * r * z ^ 3 ≤ 5 * b * u ^ 3 :=
     mul_le_mul (mul_le_mul (by linarith only [ht']) hr' hr (by norm_num only))
       (pow_le_pow_left₀ hz0 hz' 3) (pow_nonneg hz0 _) (mul_nonneg (by norm_num only) (hr.trans hr'))

@@ -62,15 +62,16 @@ theorem uniform_polynomial_sixth {n p q r : ℕ} (hn : n = p * q * r) (hp : p.Pr
   have hqt := (Nat.mul_le_mul_left (q - 1) hb₃).trans_eq hb.symm
   have hp₅ : 5 ≤ p := by
     by_contra! hf
-    have hpnot4 : p ≠ 4 := fun h => (by decide : ¬Nat.Prime 4) (h ▸ hp)
-    have hp₃ : p = 3 := by omega
-    have ha' : a = 2 := by omega
+    have hne (x : ℕ) (hx : x.Prime) : x ≠ 4 := fun h ↦ (by decide : ¬Nat.Prime 4) (h ▸ hx)
+    have hp₃ : p = 3 :=
+      Nat.le_antisymm (Nat.le_of_lt_succ (Nat.lt_of_le_of_ne (Nat.le_of_lt_succ hf) (hne p hp)))
+        (ha₂.trans_lt hap)
+    have ha' : a = 2 := Nat.le_antisymm (Nat.le_of_lt_succ (hap.trans_eq hp₃)) ha₂
     rw [hp₃, ha'] at hqt
-    have hq₅ : 5 ≤ q := by
-      have hodd := hq.odd_of_ne_two (hp.two_le.trans_lt hpq).ne'
-      obtain ⟨i, hi⟩ := hodd
-      omega
-    omega
+    have hq₅ : 5 ≤ q := Nat.lt_of_le_of_ne (hp₃.symm.trans_lt hpq : 3 < q) (hne q hq).symm
+    exact
+      (by decide : ¬(5 - 1) * 3 ≤ (3 - 1) * (3 + 2))
+        ((Nat.mul_le_mul_right 3 (Nat.sub_le_sub_right hq₅ 1)).trans hqt)
   have he' : (a : ℝ) * ((r : ℝ) - 1) = (p : ℝ) * q - 1 := by
     simpa only [Nat.cast_mul, Nat.cast_sub hr.pos, Nat.cast_sub (Nat.mul_pos hp.pos hq.pos),
       Nat.cast_one] using congrArg (Nat.cast (R := ℝ)) he
@@ -93,7 +94,9 @@ two factors and hence controls the coprime window for character sums. -/
 theorem uniform_lt_twice_sixth {n p q r : ℕ} (hn : n = p * q * r) (hp : p.Prime) (hq : q.Prime)
     (hr : r.Prime) (hpq : p < q) (hqr : q < r) (hu : UniformKorseltTriple n) : n < 2 * p ^ 6 := by
   have h := (uniform_polynomial_sixth hn hp hq hr hpq hqr hu).2
-  omega
+  exact
+    ((Nat.le_mul_of_pos_left n (by decide : 0 < 9)).trans_lt h).trans_le
+      (Nat.le_mul_of_pos_left _ (by decide : 0 < 2))
 
 /-- The exponential at log 91 supplies a lower bound for its ratio to L.
 Together with the stronger sixth-power bound this pays for the wide window. -/

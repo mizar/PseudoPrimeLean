@@ -164,7 +164,7 @@ private theorem scale_lower :
   norm_num only [Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat] at h
   exact
     mul_le_mul (mul_le_mul_of_nonneg_left exp_lower (by norm_num only)) h (by norm_num only)
-      (by positivity)
+      (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
 
 /-- Combine the six moment lower bounds at the rational coordinate lower endpoint. -/
 private theorem prefix_polynomial_lower :
@@ -194,9 +194,10 @@ private theorem prefix_polynomial_lower :
 /-- The reflected finite sum up to 37 is at least 0.497 at cutoff 40. -/
 public theorem uniform_reflected_lower40 :
     (497 / 1000 : ℝ) ≤ ∑ n ∈ Finset.Ioc 0 37, refinedDualWeight 40 n := by
-  rw [quarter_reflected_finite_moments (by norm_num only : (1 : ℝ) ≤ 40)]
-  have h := mul_le_mul scale_lower prefix_polynomial_lower (by norm_num only) (by positivity)
-  exact le_trans (by norm_num only) h
+  exact
+    le_trans (by norm_num only)
+      (reflected_moment_sum_lower (by norm_num only : (1 : ℝ) ≤ 40) (Finset.Ioc 0 37)
+        (by norm_num only) scale_lower prefix_polynomial_lower)
 
 /-- The polynomial of the certified lower moments through 37. -/
 private noncomputable def prefix37Polynomial (z : ℝ) : ℝ :=
@@ -233,11 +234,10 @@ private theorem reflected37_lower_of_bounds {x W Z D : ℝ} (hx : 1 ≤ x) (hW :
   have ha : (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120 := by norm_num only
   have he := mul_le_mul_of_nonneg_left exp_lower ha
   have hs := mul_le_mul he hw hW (mul_nonneg ha (Real.exp_pos _).le)
-  have hP : 0 ≤ prefix37Polynomial Z := by
-    dsimp only [prefix37Polynomial]
-    positivity
-  rw [quarter_reflected_finite_moments hx]
-  exact hD.trans (mul_le_mul hs (prefix37_polynomial_lower hZ hz) hP (by positivity))
+  exact
+    hD.trans
+      (reflected_moment_sum_lower hx (Finset.Ioc 0 37) (mul_nonneg (by norm_num only) hW) hs
+        (prefix37_polynomial_lower hZ hz))
 
 /-- The cutoff-37 moment prefix gives the reflected lower input at scale 136. -/
 public theorem uniform_reflected_lower136 :

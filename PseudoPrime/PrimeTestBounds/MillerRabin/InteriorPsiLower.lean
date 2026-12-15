@@ -43,7 +43,7 @@ private theorem interior_width_psi_eval {a r η : ℝ} (hr : 0 < r) :
   rw [neg_div, Real.rpow_neg (sq_nonneg r), ← Real.sqrt_eq_rpow, Real.sqrt_sq hr.le, Real.log_pow]
   simp only [interiorPsiPrimitive, interiorWidthPsiLower, Real.sqrt_sq hr.le, Real.log_pow,
     Nat.cast_ofNat]
-  field_simp [hr.ne']
+  rw [sq r, ← sub_mul, mul_assoc _ r⁻¹, mul_comm (r - η), inv_mul_cancel_left₀ hr.ne']
   ring
 
 /-- A pointwise lower bound for ψ on [17, r²] provides the scalar lower

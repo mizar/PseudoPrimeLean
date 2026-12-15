@@ -257,6 +257,6 @@ theorem target028_reflected_euler_sharp {x : ℝ} (hx : 1 ≤ x) :
   apply (refined_reflected_one_explicit hx).trans
   apply mul_le_mul_of_nonneg_left
   · exact add_le_add le_rfl target028_log_six_integral_sum_bound
-  · positivity
+  · exact refined_reflected_scale_nonneg hx
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

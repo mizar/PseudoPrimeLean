@@ -90,10 +90,8 @@ theorem target028_unit_one_sided (hRH : RiemannHypothesis) {x h H : ℝ} (hx : 1
             (h / (2 - H) * x + (231 / 2500 : ℝ) / h * Real.sqrt x + (231 / 2500 : ℝ) / h +
               1839 / 1000) /
           Real.sqrt x := by
-    field_simp (disch :=
-      first
-      | exact hs.ne'
-      | norm_num only)
+    rw [sub_div, sub_div, neg_div, add_div, mul_right_comm _ (Real.sqrt x),
+      mul_div_cancel_right₀ _ hs.ne']
   rw [hr] at hdiv
   linarith only [hdiv]
 
@@ -135,13 +133,8 @@ theorem target028_unit_paper_scale (hRH : RiemannHypothesis) {r : ℝ} (hr : 522
       ((32 / 63 : ℝ) * (3 / 7) + (231 / 2500 : ℝ) * (7 / 3)) * Real.sqrt r +
         (231 / 2500 : ℝ) * (7 / 3) / Real.sqrt r +
         (1839 / 1000 : ℝ) / r := by
-    field_simp (disch :=
-      first
-      | exact hs.ne'
-      | exact hr0.ne'
-      | norm_num only)
-    rw [Real.sq_sqrt hr0.le]
-    ring
+    rw [add_div, refined_window_cost hr0 (63 / 32)]
+    norm_num only
   have hmul :
     refinedWeight 1 *
           ((3 / 7 : ℝ) / Real.sqrt r / (63 / 32) * r ^ 2 +

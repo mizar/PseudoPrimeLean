@@ -32,16 +32,19 @@ private theorem scale_upper :
   apply (le_div_iff₀ (by norm_num only)).mpr
   have hp :=
     pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 6313879 / 1000000) uniform40_coord_bounds.1 5
-  exact (mul_le_mul_of_nonneg_left hp (by positivity)).trans uniform_conductor_upper40
+  have hs :=
+    mul_nonneg
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120)
+        (Real.exp_pos (-((27 / 25 : ℝ) * (21 / 8)))).le)
+      (Real.rpow_nonneg (by norm_num only : (0 : ℝ) ≤ 40) (-(27 / 25 : ℝ)))
+  exact (mul_le_mul_of_nonneg_left hp hs).trans uniform_conductor_upper40
 
 /-- The existing six reflected moment caps give the reflected input at cutoff 40. -/
 public theorem uniform40_reflected (hm : QuarterMomentBounds) :
     refinedReflectedEuler (1 : DirichletCharacter ℂ 1) 40 ≤ 13173 / 10000 := by
   have h0 := (by norm_num only : (0 : ℝ) ≤ 6313879 / 1000000).trans uniform40_coord_bounds.1
   have hz := quarter_moment_polynomial_le h0 uniform40_coord_bounds.2
-  have hn : 0 ≤ quarterMomentPolynomial ((21 / 8 : ℝ) + Real.log 40) := by
-    dsimp only [quarterMomentPolynomial]
-    positivity
+  have hn := quarter_moment_polynomial_nonneg h0
   have h := mul_le_mul scale_upper hz hn (by norm_num only)
   exact
     (quarter_reflected_of_moments (by norm_num only : (1 : ℝ) ≤ 40) hm).trans

@@ -32,11 +32,8 @@ theorem target028_cube_le_telescope {c : ℝ} (hc : 0 < c) :
     apply (div_le_div_iff₀ (pow_pos hc2 3) (mul_pos (sq_pos_of_pos hc) (sq_pos_of_pos hc2))).mpr
     nlinarith only [sq_nonneg c, hc]
   have heq : (c + 1) / (c ^ 2 * (c + 2) ^ 2) = (1 / 4 : ℝ) * (1 / c ^ 2 - 1 / (c + 2) ^ 2) := by
-    field_simp (disch :=
-      first
-      | exact hc.ne'
-      | exact hc2.ne'
-      | norm_num only)
+    rw [div_sub_div _ _ (pow_ne_zero 2 hc.ne') (pow_ne_zero 2 hc2.ne'), ← mul_div_assoc,
+      div_left_inj₀ (mul_ne_zero (pow_ne_zero 2 hc.ne') (pow_ne_zero 2 hc2.ne'))]
     ring
   exact hfrac.trans_eq heq
 
@@ -65,23 +62,14 @@ theorem target028_gamma_tail_term (n : ℕ) :
   have hc : 0 < c := by
     dsimp only [c]; linarith only [Nat.cast_nonneg (α := ℝ) n]
   have h := target028_cube_le_telescope hc
-  have hc2 : c + 2 ≠ 0 := (by linarith only [hc] : (0 : ℝ) < c + 2).ne'
-  have he :
-    target028GammaTelescope n - target028GammaTelescope (n + 1) =
-      (1 / 4 : ℝ) * (1 / c ^ 2 - 1 / (c + 2) ^ 2) := by
-    dsimp only [target028GammaTelescope, c]
-    push_cast
-    field_simp (disch :=
-      first
-      | exact hc.ne'
-      | exact hc2
-      | norm_num only)
+  have hstep (j : ℕ) : target028GammaTelescope j = 1 / 4 * (1 / (2 * (j : ℝ) + 5 / 2) ^ 2) := by
+    rw [target028GammaTelescope, show 2 * (j : ℝ) + 5 / 2 = 2 * (j + 5 / 4 : ℝ) by ring, mul_pow]
+    simp only [one_div, mul_inv_rev]
     ring
-  rw [he]
-  convert h using 1
-  dsimp only [c]
-  push_cast
-  ring
+  rw [hstep, hstep, ← mul_sub, Nat.cast_succ,
+    show 2 * ((n : ℝ) + 1) + 5 / 2 = c + 2 by
+      dsimp only [c]; ring]
+  exact h
 
 /-- The inverse cubes of all even Gamma poles beginning at `5/2` sum to at
 most `13/125`. The first term is `8/125`, and the remaining terms telescope
@@ -146,11 +134,8 @@ theorem target028_gamma_correction_term (t : ℝ) (n : ℕ) :
   have hb : 0 < 2 * (n : ℝ) + 5 / 2 := by linarith only [hn]
   have hc : 0 < (1 / 4 + ((n + 1 : ℕ) : ℝ)) ^ 2 + (t / 2) ^ 2 :=
     add_pos_of_pos_of_nonneg (sq_pos_of_pos ha) (sq_nonneg _)
-  have hd : (1 / 4 + ((n + 1 : ℕ) : ℝ)) ^ 2 ≤ (1 / 4 + ((n + 1 : ℕ) : ℝ)) ^ 2 + (t / 2) ^ 2 :=
-    le_add_of_nonneg_right (sq_nonneg _)
-  apply (div_le_iff₀ (mul_pos ha hc)).2
-  push_cast at *
-  field_simp
+  rw [mul_one_div, div_le_div_iff₀ (mul_pos ha hc) (pow_pos hb 3)]
+  simp only [Nat.cast_succ]
   have hp := mul_nonneg (sq_nonneg (t ^ 2)) hb.le
   nlinarith only [hp]
 
@@ -174,6 +159,15 @@ theorem target028_gamma_correction_tail (t : ℝ) :
       (mul_nonneg (show (0 : ℝ) ≤ 2 by norm_num only) (sq_nonneg t))
   nlinarith only [hsum, hbound]
 
+/-- For any real height t, isolate the first even digamma pole by scaling
+its positive denominator. This gives the same main term in both vertical bounds. -/
+private theorem first_even_correction (t : ℝ) :
+    (t / 2) ^ 2 / ((1 / 4 : ℝ) * ((1 / 4) ^ 2 + (t / 2) ^ 2)) = 4 - 1 / (1 / 4 + t ^ 2) := by
+  have hp : 0 < 1 / 4 + t ^ 2 := add_pos_of_pos_of_nonneg (by norm_num only) (sq_nonneg _)
+  rw [show (1 / 4 : ℝ) * ((1 / 4) ^ 2 + (t / 2) ^ 2) = (1 / 16) * (1 / 4 + t ^ 2) by ring, ←
+    div_div, div_eq_iff hp.ne', sub_mul, div_mul_cancel₀ _ hp.ne']
+  ring
+
 /-- The real vertical digamma increment at real part `1/4` splits into the
 first pole and a tail bounded by `26 t^2 / 125`. Keeping the first pole exact
 allows its signed contribution to be combined with the negative baseline. -/
@@ -187,11 +181,7 @@ theorem target028_gamma_vertical_upper (t : ℝ) :
   have hs :=
     AnalyticNumberTheory.Gamma.summable_vertical_digamma_correction (a := (1 / 4 : ℝ)) (t := t / 2)
       (by norm_num only)
-  have hfirst :
-    (t / 2) ^ 2 / ((1 / 4 : ℝ) * ((1 / 4) ^ 2 + (t / 2) ^ 2)) = 4 - 1 / (1 / 4 + t ^ 2) := by
-    have hp : 0 < 1 / 4 + t ^ 2 := by nlinarith only [sq_nonneg t]
-    field_simp
-    ring
+  have hfirst := first_even_correction t
   rw [hs.tsum_eq_zero_add] at h
   simp only [Nat.cast_zero, add_zero] at h
   rw [hfirst] at h
@@ -211,11 +201,7 @@ theorem target028_gamma_vertical_lower (t : ℝ) :
   have hs :=
     AnalyticNumberTheory.Gamma.summable_vertical_digamma_correction (a := (1 / 4 : ℝ)) (t := t / 2)
       (by norm_num only)
-  have hfirst :
-    (t / 2) ^ 2 / ((1 / 4 : ℝ) * ((1 / 4) ^ 2 + (t / 2) ^ 2)) = 4 - 1 / (1 / 4 + t ^ 2) := by
-    have hp : 0 < 1 / 4 + t ^ 2 := by nlinarith only [sq_nonneg t]
-    field_simp
-    ring
+  have hfirst := first_even_correction t
   rw [hs.tsum_eq_zero_add] at h
   simp only [Nat.cast_zero, add_zero] at h
   rw [hfirst] at h
@@ -228,7 +214,7 @@ theorem target028_gamma_vertical_lower (t : ℝ) :
     intro n
     apply div_nonneg (sq_nonneg _)
     apply mul_nonneg
-    · positivity
+    · exact add_nonneg (by norm_num only) (Nat.cast_nonneg _)
     · exact add_nonneg (sq_nonneg _) (sq_nonneg _)
   have hle :
     4 - 1 / (1 / 4 + t ^ 2) ≤

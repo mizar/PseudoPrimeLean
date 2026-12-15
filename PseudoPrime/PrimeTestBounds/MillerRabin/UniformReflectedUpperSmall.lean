@@ -40,9 +40,7 @@ public theorem uniform_reflected_of_bounds {x W Z H : ℝ} (hx : 1 ≤ x)
     mul_le_mul_of_nonneg_left exp_factor_upper
       (by norm_num only : (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120)
   have hs := mul_le_mul he hw hx0 (by norm_num only)
-  have hm0 : 0 ≤ quarterMomentPolynomial ((21 / 8 : ℝ) + Real.log x) := by
-    dsimp only [quarterMomentPolynomial]
-    positivity
+  have hm0 := quarter_moment_polynomial_nonneg h0
   have hc :=
     mul_le_mul hs (quarter_moment_polynomial_le h0 hz) hm0
       (mul_nonneg (by norm_num only) (hx0.trans hw))

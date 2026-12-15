@@ -58,12 +58,9 @@ public theorem interior_width_gap_deriv {a η s J A B r : ℝ} (hr : 0 < r) (hs'
     ring
   · norm_num only [Nat.cast_ofNat, Nat.reduceSub, pow_one, Pi.sub_apply, id_eq]
     unfold interiorWidthSlope
-    field_simp (discharger :=
-      first
-      | exact hr.ne'
-      | exact hs0
-      | exact hs'
-      | exact hJ)
+    simp only [zero_sub, neg_mul, mul_assoc, inv_mul_cancel₀ hr.ne']
+    apply mul_right_cancel₀ (mul_ne_zero hs' hJ)
+    simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
     ring
 
 /-- The second derivative multiplied by the square of the radius.
@@ -102,12 +99,17 @@ public theorem interior_width_slope_deriv {a η s J A B r : ℝ} (hr : 0 < r) (h
     have hs2 := Real.sq_sqrt hr.le
     generalize Real.sqrt r = t at *
     rw [← hs2]
-    field_simp (discharger :=
-      first
-      | exact hs0
-      | exact hs'
-      | exact hJ)
-    ring
+    have h := inv_mul_cancel₀ hs0
+    have h2 := inv_mul_cancel₀ (pow_ne_zero 2 hs0)
+    rw [← inv_pow] at h2
+    apply mul_right_cancel₀ (mul_ne_zero hs' hJ)
+    simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+    linear_combination
+      (s * J) *
+          ((2 * s⁻¹ - 8) * t⁻¹ ^ 2 - η * 6 * t⁻¹ ^ 4 + 2 * A * J⁻¹ * t⁻¹ ^ 6 +
+            3 / 4 * B * J⁻¹ * t⁻¹ ^ 5) *
+          h2 +
+        (s * J) * (B * J⁻¹ * t⁻¹ ^ 3 / 4) * h
 
 /-- One-sided radius, logarithm and square-root bounds give an upper bound
 on the scaled curvature by discarding the two nonpositive cost terms. -/

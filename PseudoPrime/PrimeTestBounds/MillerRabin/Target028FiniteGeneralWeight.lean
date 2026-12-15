@@ -99,8 +99,7 @@ theorem target028_scaled_weight_eq {X b : ℝ} (hb : 0 < b) (hbX : b ≤ X) :
   dsimp only [refinedScaledWeight, refinedKernelWeight]
   rw [refinedKernelWeight_eq hu hl, refinedWeight, Real.sqrt_div hb.le]
   have hs : Real.sqrt X ≠ 0 := (Real.sqrt_pos.mpr hX).ne'
-  have ht : Real.sqrt b ≠ 0 := (Real.sqrt_pos.mpr hb).ne'
-  field_simp
+  rw [div_div, mul_assoc (120 : ℝ), div_mul_cancel₀ _ hs]
 
 /-- Coordinate, exponential, and root bounds give a lower weight at any
 positive cutoff. This transfers rational endpoint checks to later cells. -/
@@ -123,9 +122,7 @@ theorem target028_scaled_coord_bounds {X b lo hi : ℝ} (hb : 0 < b) (hX : 0 < X
     567 / 200 + (27 / 25) * lo ≤ refinedCoord (b / X) ∧
       refinedCoord (b / X) ≤ 567 / 200 + (27 / 25) * hi := by
   have heq : Real.log (b / X) = -Real.log (X / b) := by
-    rw [← Real.log_inv]
-    congr 1
-    field_simp
+    rw [Real.log_div hb.ne' hX.ne', Real.log_div hX.ne' hb.ne', neg_sub]
   dsimp only [refinedCoord]
   rw [heq]
   constructor <;> linarith only [hlo, hhi]

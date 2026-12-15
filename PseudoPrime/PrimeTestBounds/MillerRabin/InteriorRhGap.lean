@@ -52,7 +52,11 @@ public theorem interior_rh_gap_deriv {s J r : ℝ} (hr : 0 < r) (hs' : s ≠ 0) 
     ring
   · norm_num only [Pi.sub_apply, Nat.cast_ofNat, id_eq]
     rw [← Real.sq_sqrt hr.le, Real.sqrt_sq (Real.sqrt_nonneg r)]
-    field_simp [hs0, hs', hJ]
+    have hi : (Real.sqrt r ^ 2)⁻¹ * Real.sqrt r = (Real.sqrt r)⁻¹ := by
+      rw [← inv_pow, sq, mul_assoc, inv_mul_cancel₀ hs0, mul_one]
+    simp only [neg_mul, mul_assoc, inv_mul_cancel₀ (pow_ne_zero 2 hs0), hi]
+    apply mul_right_cancel₀ (mul_ne_zero hs' hJ)
+    simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
     ring
 
 /-- Enclosures of log and square root imply a positive base gap by
@@ -115,8 +119,8 @@ public theorem interior_rh_slope_nonneg {s J a z₀ z₁ t₀ r : ℝ} (hs : 0 <
   have hrec₂ :=
     (mul_le_mul_of_nonpos_left (inv_anti₀ (mul_pos ha ht₀) hscale) hneg₂).trans
       (mul_le_mul_of_nonneg_right hlow₂ (inv_nonneg.mpr (mul_nonneg hr.le (Real.sqrt_nonneg r))))
-  have hc₁ : 0 ≤ (r ^ 2)⁻¹ := by positivity
-  have hc₂ : 0 ≤ (Real.sqrt r ^ 3)⁻¹ := by positivity
+  have hc₁ : 0 ≤ (r ^ 2)⁻¹ := inv_nonneg.mpr (sq_nonneg _)
+  have hc₂ : 0 ≤ (Real.sqrt r ^ 3)⁻¹ := inv_nonneg.mpr (pow_nonneg (Real.sqrt_nonneg _) _)
   have hcost :
     13700 * (1 - (r ^ 2)⁻¹) + 4400 * ((Real.sqrt r)⁻¹ - (Real.sqrt r ^ 3)⁻¹) ≤
       13700 + 4400 / t₀ := by

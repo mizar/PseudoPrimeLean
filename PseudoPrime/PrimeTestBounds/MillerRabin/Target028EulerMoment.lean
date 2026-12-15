@@ -94,7 +94,7 @@ theorem target028_log_six_bound :
       show (27 / 25 : ℝ)⁻¹ = 25 / 27 by norm_num only] at hb ⊢
     exact hb
   rw [tsum_mul_left] at ht
-  exact ht.trans (mul_le_mul_of_nonneg_left hb' (by positivity))
+  exact ht.trans (mul_le_mul_of_nonneg_left hb' (by norm_num only))
 
 /-- The reflected principal Euler term is bounded using the improved sixth
 logarithmic moment. This bound retains the exact scale dependence needed at
@@ -108,6 +108,6 @@ theorem target028_reflected_euler_bound {x : ℝ} (hx : 1 ≤ x) :
   apply (refined_reflected_one_explicit hx).trans
   apply mul_le_mul_of_nonneg_left
   · exact add_le_add le_rfl target028_log_six_bound
-  · positivity
+  · exact refined_reflected_scale_nonneg hx
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

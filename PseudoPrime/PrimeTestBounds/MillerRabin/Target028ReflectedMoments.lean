@@ -122,13 +122,17 @@ theorem target028_reflected_moment_bound {x : ℝ} (hx : 1 ≤ x) :
     linarith only [hl]
   have h1 := mul_le_mul_of_nonneg_left target028_log_moment_1_bound (pow_nonneg hz 5)
   have h2 :=
-    mul_le_mul_of_nonneg_left target028_log_moment_2_bound (show (0 : ℝ) ≤ 5 * z ^ 4 by positivity)
+    mul_le_mul_of_nonneg_left target028_log_moment_2_bound
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 5) (pow_nonneg hz 4))
   have h3 :=
-    mul_le_mul_of_nonneg_left target028_log_moment_3_bound (show (0 : ℝ) ≤ 10 * z ^ 3 by positivity)
+    mul_le_mul_of_nonneg_left target028_log_moment_3_bound
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 10) (pow_nonneg hz 3))
   have h4 :=
-    mul_le_mul_of_nonneg_left target028_log_moment_4_bound (show (0 : ℝ) ≤ 10 * z ^ 2 by positivity)
+    mul_le_mul_of_nonneg_left target028_log_moment_4_bound
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 10) (pow_nonneg hz 2))
   have h5 :=
-    mul_le_mul_of_nonneg_left target028_log_moment_5_bound (show (0 : ℝ) ≤ 5 * z by positivity)
+    mul_le_mul_of_nonneg_left target028_log_moment_5_bound
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 5) hz)
   have h6 := target028_log_moment_6_bound
   have hsum :
     (∑ j ∈ Finset.range 6,
@@ -142,7 +146,7 @@ theorem target028_reflected_moment_bound {x : ℝ} (hx : 1 ≤ x) :
     0 ≤
       (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8)))) *
         x ^ (-(27 / 25 : ℝ)) := by
-    positivity
+    exact mul_nonneg reflected_coeff_nonneg (Real.rpow_nonneg (zero_le_one.trans hx) _)
   exact (target028_reflected_binomial hx).trans (mul_le_mul_of_nonneg_left hsum hp)
 
 /-- The explicit six-moment reflected Euler upper bound at scale `x`. It is

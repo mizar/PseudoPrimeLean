@@ -28,10 +28,7 @@ private theorem uniform_budget_with_credit {η τ r C : ℝ} (hτ : 0 ≤ τ) (h
       (27 / 25 : ℝ) ^ 5 * ((24439 / 50000 : ℝ) * r - 7 / 200 - 61 / 250 * η - 351 / (200 * r)) -
         3 * Real.log (2 * Real.pi) * quarterReflectedScale r := by
   have hp : 0 < r := lt_of_lt_of_le (by norm_num only) hr
-  have hlog := Real.log_nonneg (show (1 : ℝ) ≤ r ^ 2 by nlinarith only [hr])
-  have hpos : 0 ≤ quarterReflectedScale r := by
-    unfold quarterReflectedScale
-    positivity
+  have hpos := quarter_scale_nonneg (one_le_pow₀ hr (n := 2))
   have hpi :=
     mul_le_mul_of_nonneg_right Analysis.log_two_mul_pi_lt.le
       (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) hpos)
@@ -66,7 +63,7 @@ public theorem uniform_witness_of_credit {n : ℕ} (hn : 1 < n) (ho : Odd n)
   have hx1 : (1 : ℝ) ≤ r ^ 2 := (by norm_num only : (1 : ℝ) ≤ 625).trans hx
   have hcenter := quarter_combined_of_psi hg.riemann hr (mul_nonneg hη hp.le) hpsi
   have hf : ((61 / 250 : ℝ) * (η * r) + 351 / 200) / r = 61 / 250 * η + 351 / (200 * r) := by
-    field_simp [hp.ne']
+    rw [add_div, ← mul_assoc, mul_div_cancel_right₀ _ hp.ne', div_div]
   rw [hf, div_eq_mul_inv (3 * Real.log (2 * Real.pi) * refinedWeight (1 / r ^ 2)),
     mul_assoc (3 * Real.log (2 * Real.pi)), ← div_eq_mul_inv (refinedWeight (1 / r ^ 2)),
     quarter_reflected_scale_eq hp] at hcenter
@@ -74,10 +71,7 @@ public theorem uniform_witness_of_credit {n : ℕ} (hn : 1 < n) (ho : Odd n)
     quarter_reflected_of_moments hx1
       (quarter_moment_bounds_of_integrals hg.riemann quarter_moment_integral_bounds)
   have hbudget := uniform_budget_with_credit hτ hr hgap
-  have hlog := Real.log_nonneg hx1
-  have hs : 0 ≤ quarterReflectedScale r := by
-    unfold quarterReflectedScale
-    positivity
+  have hs := quarter_scale_nonneg hx1
   have hcond :=
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hL (by norm_num only : (0 : ℝ) ≤ 2)) hs
   apply quarter_uniform_bounds_any hn ho hu hg hx href hL t ht le_rfl le_rfl

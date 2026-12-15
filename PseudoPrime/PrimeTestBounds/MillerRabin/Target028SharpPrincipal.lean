@@ -122,10 +122,7 @@ theorem target028_principal_sharp_error (hRH : RiemannHypothesis) {x y : ℝ} (h
   apply refined_principal_error_of_integral hx0 hy hyb
   have h := target028_sharp_integral_bound hRH hx hy hyb
   convert h using 1
-  field_simp (disch :=
-    first
-    | exact hs
-    | norm_num only)
+  rw [add_mul, div_mul_cancel₀ _ hs, mul_right_comm]
 
 /-- Under RH, the full principal series differs from the half-point main
 term by the two sign-split variation allowances. The endpoint terms vanish
@@ -142,10 +139,7 @@ theorem target028_full_principal_error (hRH : RiemannHypothesis) {x : ℝ} (hx :
   apply (div_le_iff₀ hs).mpr
   have h := target028_sharp_integral_bound hRH hx (Real.exp_pos (21 / 8 : ℝ)).le le_rfl
   convert h using 1
-  field_simp (disch :=
-    first
-    | exact hs.ne'
-    | norm_num only)
+  rw [add_mul, div_mul_cancel₀ _ hs.ne', mul_right_comm]
 
 /-- Under RH, the full principal series has an explicit lower bound with the
 sharp sign-split variation allowances. This is the principal-side input for

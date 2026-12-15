@@ -40,7 +40,7 @@ public theorem exists_reject_on_psi_interval {J : ℕ} {s u v c η : ℝ} (hJ : 
       rw [show
           (32 - 2 * Real.log (s * Real.log n)) * (s * Real.log n) / s =
             (32 - 2 * Real.log (s * Real.log n)) * Real.log n
-          by field_simp [hs.ne']] at h
+          by rw [mul_div_assoc, mul_div_cancel_left₀ _ hs.ne']] at h
       exact
         exists_reject_of_psi_gap hn ho hJ hi' hg hr h17 hlog'
           (fun t ht ↦ hψ t ⟨ht.1, ht.2.trans hpow⟩) (by linarith only [h])

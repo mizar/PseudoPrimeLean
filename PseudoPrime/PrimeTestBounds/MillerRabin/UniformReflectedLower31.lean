@@ -186,11 +186,10 @@ public theorem reflected_lower_of_bounds {x W Z D : ℝ} (hx : 1 ≤ x) (hW : 0 
   have ha : (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120 := by norm_num only
   have he := mul_le_mul_of_nonneg_left exp_lower ha
   have hs := mul_le_mul he hw hW (mul_nonneg ha (Real.exp_pos _).le)
-  have hP : 0 ≤ uniformPrefixPoly31 Z := by
-    dsimp only [uniformPrefixPoly31]
-    positivity
-  rw [quarter_reflected_finite_moments hx]
-  exact hD.trans (mul_le_mul hs (prefix_polynomial_lower hZ hz) hP (by positivity))
+  exact
+    hD.trans
+      (reflected_moment_sum_lower hx (Finset.Ioc 0 31) (mul_nonneg (by norm_num only) hW) hs
+        (prefix_polynomial_lower hZ hz))
 
 /-- The cutoff-31 moment prefix gives the reflected lower input at scale 46. -/
 public theorem uniform_reflected_lower46 :

@@ -39,8 +39,11 @@ theorem target028_first_pole_integral_eq (F : ℝ → ℂ) (hF : Continuous F)
     have hpos : 0 < (1 / 4 : ℝ) + t ^ 2 := by nlinarith only [sq_nonneg t]
     have hne : (4 : ℂ) + ((4 * t : ℝ) : ℂ) ^ 2 ≠ 0 :=
       Analysis.ExponentialMeanSquare.kernel_denominator_ne_zero (4 * t)
-    push_cast
-    field_simp
+    have hd := Complex.ofReal_ne_zero.mpr hpos.ne'
+    simp only [Complex.ofReal_add, Complex.ofReal_one, Complex.ofReal_ofNat, Complex.ofReal_mul,
+      Complex.ofReal_pow, Complex.ofReal_div] at hd hne ⊢
+    rw [← mul_div_assoc, div_eq_div_iff hd hne]
+    ring
   calc
     _ = 4 * ∫ t : ℝ, F t * ((4 : ℂ) / (4 + ((4 * t : ℝ) : ℂ) ^ 2)) := by
       rw [← MeasureTheory.integral_const_mul]
@@ -218,8 +221,9 @@ theorem quarter_kernel_resolvent_pole (y : ℝ) {c : ℝ} (hc : 0 < c) :
 by `c²`. Positivity of `c` makes both denominators nonzero. -/
 theorem quarter_scaled_resolvent {c t : ℝ} (hc : 0 < c) :
     4 / (4 + ((2 / c) * t) ^ 2) = c ^ 2 / (c ^ 2 + t ^ 2) := by
-  have hd1 : (4 : ℝ) + (2 / c * t) ^ 2 ≠ 0 := by positivity
-  have hd2 : c ^ 2 + t ^ 2 ≠ 0 := by positivity
+  have hd1 : (4 : ℝ) + (2 / c * t) ^ 2 ≠ 0 :=
+    (add_pos_of_pos_of_nonneg (by norm_num only) (sq_nonneg _)).ne'
+  have hd2 : c ^ 2 + t ^ 2 ≠ 0 := (add_pos_of_pos_of_nonneg (sq_pos_of_pos hc) (sq_nonneg _)).ne'
   have htc : (2 / c * t) * c = 2 * t := by
     rw [mul_assoc, mul_comm t c, ← mul_assoc, div_mul_cancel₀ _ hc.ne']
   have hp : (2 / c * t) ^ 2 * c ^ 2 = (2 * t) ^ 2 := by rw [← mul_pow, htc]

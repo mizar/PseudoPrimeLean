@@ -11,7 +11,6 @@ public import Mathlib.Analysis.Complex.Norm
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -347,7 +346,8 @@ public theorem im_energy_eq_phaseDouble (z : ℂ) :
   simp only [phaseDouble, pow_two z, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
     sub_zero]
   rw [← sq z.re, ← sq z.im]
-  field_simp [hn]
+  rw [div_eq_div_iff (mul_ne_zero two_ne_zero hn) (by norm_num only), mul_comm 2, ← mul_assoc,
+    sub_mul, mul_assoc ‖z‖⁻¹, mul_comm (_ - _) ‖z‖, inv_mul_cancel_left₀ hn]
   nlinarith only [Complex.sq_norm_sub_sq_re z]
 
 /-- Summing the doubled-phase identity separates the absolute mass from the

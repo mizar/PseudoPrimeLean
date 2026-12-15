@@ -28,7 +28,8 @@ public theorem fifth_exp_antitone : AntitoneOn (fun t : ℝ ↦ t ^ 5 * Real.exp
     change 5 * t ^ 4 * Real.exp (-t) + t ^ 5 * (Real.exp (-t) * -1) ≤ 0
     have h :=
       mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr ht')
-        (mul_nonneg (by positivity : 0 ≤ t ^ 4) (Real.exp_pos (-t)).le)
+        (mul_nonneg (pow_nonneg ((by norm_num only : (0 : ℝ) ≤ 5).trans ht') 4)
+          (Real.exp_pos (-t)).le)
     convert h using 1
     ring
 
@@ -79,7 +80,10 @@ public theorem refined_dual_antitone {n : ℕ} (hn : 1 ≤ n) :
       (show (5 : ℝ) ≤ (27 / 25 : ℝ) * (21 / 8 + Real.log y + Real.log n) by
         linarith only [hyn, hn0])
       (by linarith only [hlog])
-  exact mul_le_mul_of_nonneg_left h (by positivity)
+  exact
+    mul_le_mul_of_nonneg_left h
+      (div_nonneg (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.sqrt_nonneg _))
+        (by norm_num only))
 
 /-- The finite reflected sum at the right endpoint bounds the reflected
 sum below at every earlier cutoff in the analytic interval. -/

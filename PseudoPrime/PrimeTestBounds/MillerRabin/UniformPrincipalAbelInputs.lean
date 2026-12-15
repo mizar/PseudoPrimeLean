@@ -27,7 +27,11 @@ private theorem full_le_of_endpoints {X L s t F : ℝ} (hRH : RiemannHypothesis)
       (mul_le_mul_of_nonneg_right hhi (by norm_num only))
   have hn : 0 ≤ ((1839 / 1000 : ℝ) * (L + 21 / 8) + 2) * ((251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5) := by
     have hL := (Real.log_nonneg hX).trans hlog
-    positivity
+    exact
+      mul_nonneg
+        (add_nonneg (mul_nonneg (by norm_num only) (add_nonneg hL (by norm_num only)))
+          (by norm_num only))
+        (by norm_num only)
   have hnum :
     ((1839 / 1000 : ℝ) * (Real.log X + 21 / 8) + 2) * ((251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5) ≤
       ((1839 / 1000 : ℝ) * (L + 21 / 8) + 2) * ((251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5) := by

@@ -207,7 +207,7 @@ private theorem euler_binomial_eq_multichoose (a : ℚ) (k : ℕ) :
     simp only [Polynomial.smeval_add, Polynomial.smeval_X, Polynomial.smeval_natCast, nsmul_eq_mul,
       Nat.cast_mul, Nat.cast_succ] at h
     rw [eulerBinomial, ih]
-    field_simp [hk]
+    rw [← mul_div_assoc, div_eq_iff hk]
     apply mul_left_cancel₀ hf
     linear_combination -h
 
@@ -1173,9 +1173,11 @@ public theorem pair_regularized_logDeriv_radius
   exact
     hsum.trans
       (by
-        have hB₀ : 0 ≤ |B| + 324 := by positivity
+        have hB₀ : 0 ≤ |B| + 324 := add_nonneg (abs_nonneg _) (by norm_num only)
         have h1 := mul_le_mul_of_nonneg_left hinv hB₀
-        have h2 := mul_nonneg (show 0 ≤ |B| + 330 by positivity) (mul_nonneg hr₀.le hL₀)
+        have h2 :=
+          mul_nonneg (show 0 ≤ |B| + 330 from add_nonneg (abs_nonneg _) (by norm_num only))
+            (mul_nonneg hr₀.le hL₀)
         simp only [mul_one, div_eq_mul_inv, one_mul] at h1 ⊢
         nlinarith only [h1, h2])
 
@@ -1201,7 +1203,7 @@ public theorem pair_regularized_logDeriv_bound
                   ‖logDeriv (pairRegularizedProduct a b c) s‖ ≤
                     C * (1 + Real.log u + Real.log v + Real.log w) := by
   obtain ⟨C, hC, h⟩ := pair_regularized_logDeriv_radius hGRH
-  refine ⟨4 * C, by positivity, ?_⟩
+  refine ⟨4 * C, mul_pos (by norm_num only) hC, ?_⟩
   intro u v w _ _ _ hu hv hw a b c ha hb hc ha₁ hb₁ hc₁ s hs
   apply (h hu hv hw a b c ha hb hc ha₁ hb₁ hc₁ (1 / 4) (by norm_num only) le_rfl s hs).trans
   have hlog (q : ℕ) (hq : 2 ≤ q) : 0 ≤ Real.log q :=
@@ -1287,7 +1289,7 @@ public theorem pair_root_log_norm_variation
                       |Real.log ‖H s‖ - Real.log ‖H 1‖| ≤
                         C * (1 + Real.log u + Real.log v + Real.log w) * ‖s - 1‖ := by
   obtain ⟨A, hA, hbound⟩ := pair_regularized_logDeriv_bound hGRH
-  refine ⟨A / 4, by positivity, ?_⟩
+  refine ⟨A / 4, div_pos hA (by norm_num only), ?_⟩
   intro u v w _ _ _ hu hv hw a b c ha hb hc ha₁ hb₁ hc₁ H hH hpow s hs
   have hsub : Metric.closedBall (1 : ℂ) (1 / 4) ⊆ {z : ℂ | 1 / 2 < z.re} := fun _ hz ↦
     (pair_disk_bounds hz).1
@@ -1332,7 +1334,7 @@ public theorem pair_root_log_norm_radius
                           |Real.log ‖H s‖ - Real.log ‖H 1‖| ≤
                             C * (1 + r ^ 2 * (Real.log u + Real.log v + Real.log w)) := by
   obtain ⟨A, hA, hbound⟩ := pair_regularized_logDeriv_radius hGRH
-  refine ⟨A / 4, by positivity, ?_⟩
+  refine ⟨A / 4, div_pos hA (by norm_num only), ?_⟩
   intro u v w _ _ _ hu hv hw a b c ha hb hc ha₁ hb₁ hc₁ H hH hpow r hr₀ hr₁ s hs
   let L := Real.log u + Real.log v + Real.log w
   let M := (A / 4) * (1 / r + r * L)
@@ -1352,7 +1354,9 @@ public theorem pair_root_log_norm_radius
     Real.log_nonneg (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hq))
   have hL : 0 ≤ L := add_nonneg (add_nonneg (hlog u hu) (hlog v hv)) (hlog w hw)
   have hM : 0 ≤ M := by
-    dsimp only [M]; positivity
+    exact
+      mul_nonneg (div_nonneg hA.le (by norm_num only))
+        (add_nonneg (one_div_nonneg.mpr hr₀.le) (mul_nonneg hr₀.le hL))
   have hdist := Metric.mem_closedBall.mp hs
   rw [dist_eq_norm] at hdist
   calc
@@ -2086,7 +2090,7 @@ private theorem log_L_one_of_full_pass {q : ℕ} [NeZero q] (χ : DirichletChara
     have hLoss : Analysis.pointwiseReciprocalLoss y ≤ 2 := by
       dsimp only [Analysis.pointwiseReciprocalLoss]
       have hdiv := (div_le_iff₀ hy₀).mpr (by linarith only [hy] : (231 / 5000 : ℝ) ≤ 1 / 10 * y)
-      have hneg : 0 ≤ (16033 / 9000 : ℝ) / y ^ 2 := by positivity
+      have hneg : 0 ≤ (16033 / 9000 : ℝ) / y ^ 2 := div_nonneg (by norm_num only) (sq_nonneg _)
       linarith only [hdiv, hneg]
     have hCorr := LLS.PaperStatements.reciprocalCorrection_le_even χ he hx
     have hlogx : l = 2 * Real.log y := by
@@ -2097,7 +2101,7 @@ private theorem log_L_one_of_full_pass {q : ℕ} [NeZero q] (χ : DirichletChara
       have hy' := mul_nonneg hy₀.le (show 0 ≤ y - 8 by linarith only [hy])
       nlinarith only [hh, hy', hy2, hlogx, hγ₁]
     have hA' : (1 - 1 / x) * A ≤ A :=
-      mul_le_of_le_one_left hA₀ (by linarith only [show 0 ≤ 1 / x by positivity])
+      mul_le_of_le_one_left hA₀ (sub_le_self _ (one_div_nonneg.mpr hx₀.le))
     dsimp only [R, g, γ]
     linarith only [hA', hR, hLoss, hCorr, hd]
   have hD : 0 < (1 - u) ^ 2 := sq_pos_of_pos (by linarith only [hu₁])
@@ -2123,7 +2127,7 @@ private theorem log_L_one_of_full_pass {q : ℕ} [NeZero q] (χ : DirichletChara
     have hnum : 1 / l + 2 / (y * l ^ 2) ≤ (1 + u / 2) / l := by
       have h :=
         div_le_div_of_nonneg_left (by norm_num only : (0 : ℝ) ≤ 2)
-          (mul_pos hy₀ (by positivity : 0 < 4 * l))
+          (mul_pos hy₀ (mul_pos (by norm_num only) hl₀ : 0 < 4 * l))
           (mul_le_mul_of_nonneg_left
             (show 4 * l ≤ l ^ 2 by nlinarith only [mul_nonneg hl₀.le (sub_nonneg.mpr hl₄)]) hy₀.le)
       dsimp only [u]
@@ -2132,7 +2136,9 @@ private theorem log_L_one_of_full_pass {q : ℕ} [NeZero q] (χ : DirichletChara
       _ ≤ ((1 + u / 2) / l) * (1 + 12 / 5 * u) := by
         dsimp only [W]
         rw [div_eq_mul_inv (1 / l + _)]
-        exact mul_le_mul hnum hf (inv_nonneg.mpr hD.le) (by positivity)
+        exact
+          mul_le_mul hnum hf (inv_nonneg.mpr hD.le)
+            (div_nonneg (add_nonneg zero_le_one (div_nonneg hu zero_lt_two.le)) hl₀.le)
       _ = ((1 + u / 2) * (1 + 12 / 5 * u)) / l := by ring
       _ ≤ _ :=
         div_le_div_of_nonneg_right
@@ -2164,14 +2170,16 @@ private theorem log_L_one_of_full_pass {q : ℕ} [NeZero q] (χ : DirichletChara
       mul_le_mul (show (1 : ℝ) ≤ y by linarith only [hy]) (le_self_pow₀ hl (by decide : 2 ≠ 0))
         hl₀.le hy₀.le
     exact
-      (div_le_div_of_nonneg_right (by linarith only [hZ]) (by positivity)).trans
+      (div_le_div_of_nonneg_right (by linarith only [hZ]) (mul_nonneg hy₀.le (sq_nonneg _))).trans
         (div_le_div_of_nonneg_left (by norm_num only : (0 : ℝ) ≤ 1 / 4) hl₀
           (by simpa only [one_mul] using hden))
   have herr₂ : 1 / (3 * x ^ 3 * l ^ 2) ≤ (1 / 4) / l := by
     have hp' : (2 : ℝ) ≤ x ^ 3 :=
       (by linarith only [hx] : 2 ≤ x).trans (le_self_pow₀ hx₁.le (by decide : 3 ≠ 0))
     have hl' := le_self_pow₀ hl (by decide : 2 ≠ 0)
-    apply (div_le_div_iff₀ (by positivity) hl₀).mpr
+    apply
+      (div_le_div_iff₀ (mul_pos (mul_pos (by norm_num only) (pow_pos hx₀ _)) (pow_pos hl₀ _))
+          hl₀).mpr
     have hprod := mul_le_mul hp' hl' hl₀.le (pow_nonneg hx₀.le 3)
     nlinarith only [hprod, hl₀.le]
   have hmain := (abs_le.mp (LLS.PaperStatements.abs_logLValueSum_error_le hGRH.riemann hx₁)).1
@@ -2202,7 +2210,7 @@ private theorem log_L_one_of_full_pass {q : ℕ} [NeZero q] (χ : DirichletChara
   have h :
     (A - g) / l - (A - l + 9 / 4 - g + 31 / 20 * (Real.log q / y)) / l =
       1 - (9 / 4 + 31 / 20 * (Real.log q / y)) / l := by
-    field_simp [hl₀.ne']
+    rw [← sub_div, div_eq_iff hl₀.ne', sub_mul, div_mul_cancel₀ _ hl₀.ne']
     ring
   change Real.log l + γ - (13 / 4 + 31 / 20 * (Real.log q / y)) / l ≤ _
   have hsum :

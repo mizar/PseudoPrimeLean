@@ -541,11 +541,8 @@ theorem target028_sqrt_primitive_deriv {u : ℝ} (hu : 0 < u) :
     Pi.add_apply, Pi.div_apply, Pi.pow_apply, Pi.neg_apply]
   norm_num only [Nat.reduceSub, Nat.cast_ofNat, pow_one]
   have hs0 : Real.sqrt u ≠ 0 := (Real.sqrt_pos.mpr hu).ne'
-  field_simp (disch :=
-    first
-    | exact hu.ne'
-    | exact hs0
-    | norm_num only)
+  rw [← mul_assoc (Real.sqrt u), mul_comm (Real.sqrt u), ← div_div, div_mul_cancel₀ _ hs0]
+  simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
 /-- The square-root-weighted absolute variation is an explicit difference of
@@ -630,11 +627,9 @@ theorem target028_slope_at_point (x : ℝ) :
         ((27 / 25 : ℝ) * (54 / 29 : ℝ) ^ 4 / 120) * x ^ 4 * (x - 5) *
           (Real.exp (-((54 / 29 : ℝ) * x)) / Real.exp ((21 / 8 - (50 / 29 : ℝ) * x) / 2)) :=
       by
-      field_simp (disch :=
-        first
-        | exact hp
-        | exact (Real.exp_ne_zero _)
-        | norm_num only)
+      rw [← mul_assoc (target028VariationPoint x), mul_right_comm (120 : ℝ), ← div_div,
+        mul_div_cancel₀ _ hp]
+      simp only [div_eq_mul_inv, mul_inv_rev]
       ring
     _ = _ := by rw [he]
 
