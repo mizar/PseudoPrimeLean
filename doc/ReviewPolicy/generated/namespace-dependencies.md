@@ -3,21 +3,21 @@
 図は配置方針に沿う向きのimportを表示し、図に表示しない依存も下表に列挙する。名前空間単位の集計であり、ファイル単位の循環検査や、各宣言の前提・主張・証明の意味上の監査を代替しない。図と表の両方を確認し、一般側から適用側へ戻る依存は、宣言の配置と数学的な依存に照らして個別に見直す。
 
 <!-- namespace-dependencies:start -->
-対象はチェックアウト内のLeanソース 7001 ファイル。隠しディレクトリ・ `archive` ・シンボリックリンク以下は走査しない。未追跡ファイルも含む。Mathlibなどの外部依存と同一グループ内の辺は図から除く。
+対象はチェックアウト内のLeanソース 7010 ファイル。隠しディレクトリ・ `archive` ・シンボリックリンク以下は走査しない。未追跡ファイルも含む。Mathlibなどの外部依存と同一グループ内の辺は図から除く。
 
 ```mermaid
 flowchart TD
     N0["ComparatorChallenges (14)"]
     N1["PseudoPrime (1)"]
-    N2["Analysis (489)"]
-    N3["AnalyticNumberTheory (2103)"]
+    N2["Analysis (490)"]
+    N3["AnalyticNumberTheory (2109)"]
     N4["Combinatorics (9)"]
     N5["Data (2)"]
     N6["LLS (1043)"]
     N7["NumberTheory (279)"]
     N8["Order (2)"]
-    N9["PrimeTest (186)"]
-    N10["PrimeTestBounds (2706)"]
+    N9["PrimeTest (187)"]
+    N10["PrimeTestBounds (2707)"]
     N11["PseudoSquare (153)"]
     N12["Tests (10)"]
     N13["Tools (4)"]
