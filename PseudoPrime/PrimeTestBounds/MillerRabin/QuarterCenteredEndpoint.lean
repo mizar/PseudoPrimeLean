@@ -44,20 +44,20 @@ theorem quarter_centered_endpoint {a L Q s : ℝ} (ha : 34 ≤ a) (hlog : Real.l
   have hep0 : 0 ≤ (588 / 10000 : ℝ) * Q := mul_nonneg (by norm_num only) hQ0
   have hp := pow_le_pow_left₀ hz0 hz 5
   have hp' := mul_le_mul hep hp (pow_nonneg hz0 5) hep0
-  have hpoly0 : 0 ≤ quarterMomentPolynomial ((21 / 8 : ℝ) + Real.log (a ^ 2)) := by
-    dsimp only [quarterMomentPolynomial]
-    positivity
+  have hpoly0 := quarter_moment_polynomial_nonneg hz0
   have hpoly := quarter_moment_polynomial_le hz0 hz
   have hm := mul_le_mul hep hpoly hpoly0 hep0
   have hfirst :=
     mul_le_mul_of_nonneg_left hp'
-      (show (0 : ℝ) ≤ (4 * a + 3 * (1839 / 1000 : ℝ)) * ((27 / 25 : ℝ) ^ 5 / 120) by positivity)
+      (show (0 : ℝ) ≤ (4 * a + 3 * (1839 / 1000 : ℝ)) * ((27 / 25 : ℝ) ^ 5 / 120) from
+        mul_nonneg (add_nonneg (mul_nonneg (by norm_num only) ha0.le) (by norm_num only))
+          (by norm_num only))
   have hsecond :=
-    mul_le_mul_of_nonneg_left hm (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120 by positivity)
+    mul_le_mul_of_nonneg_left hm (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120 by norm_num only)
   have hinv := one_div_le_one_div_of_le hs hsqrt
   have hroot :=
     mul_le_mul_of_nonneg_left hinv
-      (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 * (526064 / 10000000) by positivity)
+      (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 * (526064 / 10000000) by norm_num only)
   dsimp only [quarterCenteredResidual, quarterReflectedScale, quarterMomentScale,
     quarterCenteredEndpoint]
   ring_nf at hfirst hsecond hroot ⊢

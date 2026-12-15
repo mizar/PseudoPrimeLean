@@ -23,15 +23,7 @@ theorem quarter_narrow_window_cost {r : ℝ} (hr : 0 < r) :
     (h / (59 / 30) * r ^ 2 + (231 / 2500 : ℝ) / h * r + (231 / 2500 : ℝ) / h) / r =
       ((30 / 59 : ℝ) * (3 / 7) + (231 / 2500 : ℝ) * (7 / 3)) * Real.sqrt r +
         (231 / 2500 : ℝ) * (7 / 3) / Real.sqrt r := by
-  have hs : 0 < Real.sqrt r := Real.sqrt_pos.mpr hr
-  dsimp only
-  field_simp (disch :=
-    first
-    | exact hr.ne'
-    | exact hs.ne'
-    | norm_num only)
-  rw [Real.sq_sqrt hr.le]
-  ring
+  simpa only [inv_div] using refined_window_cost hr (59 / 30)
 
 /-- Under RH, radii at least 180 have an improved combined principal-sum
 lower bound. The narrow Chebyshev window and combined variation bounds give
@@ -74,28 +66,7 @@ theorem quarter_combined_centered_numeric (hRH : RiemannHypothesis) {r : ℝ} (h
     rw [quarter_narrow_window_cost hr0]
     ring_nf at hw1 hw2 ⊢
     linarith only [hw1, hw2]
-  have hcV :
-    3 * ((203 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 5) - 2 * (179 / 1000 : ℝ) + 4 * |refinedWeightDeriv 1| ≤
-      (7 / 10 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-    norm_num only at ⊢
-    linarith only [hd]
-  have hcN :
-    (21 / 20 : ℝ) * (3 * ((251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5) + 2 * |refinedWeightDeriv 1|) ≤
-      (351 / 200 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-    norm_num only at ⊢
-    linarith only [hd]
-  have hV := mul_le_mul_of_nonneg_left hcV (show (0 : ℝ) ≤ (1 / 20 : ℝ) * r by positivity)
-  have hother :
-    ((1 / 20 : ℝ) * r *
-            (3 * ((203 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 5) - 2 * (179 / 1000 : ℝ) +
-              4 * |refinedWeightDeriv 1|) +
-          (21 / 20 : ℝ) *
-            (3 * ((251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5) + 2 * |refinedWeightDeriv 1|)) /
-        r ≤
-      (27 / 25 : ℝ) ^ 5 * ((7 / 200 : ℝ) + (351 / 200 : ℝ) / r) := by
-    apply (div_le_iff₀ hr0).mpr
-    field_simp (disch := exact hr0.ne')
-    nlinarith only [hV, hcN]
+  have hother := quarter_combined_variation_cost hr0 hd
   have hpsi := quarter_psi_narrow hRH hr
   have hmul :=
     mul_le_mul_of_nonneg_left hpsi

@@ -38,14 +38,13 @@ theorem quarter_finite_reflected_upper {r L P : ℝ} (hr : 1 ≤ r) (hlog : Real
   have hep0 : 0 ≤ (58721 / 1000000 : ℝ) * P := mul_nonneg (by norm_num only) hP0
   have h5 := pow_le_pow_left₀ hz0 hz 5
   have h5' := mul_le_mul hep h5 (pow_nonneg hz0 5) hep0
-  have hpoly0 : 0 ≤ quarterMomentPolynomial ((21 / 8 : ℝ) + Real.log (r ^ 2)) := by
-    dsimp only [quarterMomentPolynomial]
-    positivity
+  have hpoly0 := quarter_moment_polynomial_nonneg hz0
   have hpoly := quarter_moment_polynomial_le hz0 hz
   have hpoly' := mul_le_mul hep hpoly hpoly0 hep0
-  have h5'' := mul_le_mul_of_nonneg_left h5' (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120 by positivity)
+  have h5'' :=
+    mul_le_mul_of_nonneg_left h5' (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120 by norm_num only)
   have hpoly'' :=
-    mul_le_mul_of_nonneg_left hpoly' (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120 by positivity)
+    mul_le_mul_of_nonneg_left hpoly' (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120 by norm_num only)
   constructor
   · dsimp only [quarterReflectedScale]
     nlinarith only [h5'']

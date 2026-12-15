@@ -24,7 +24,8 @@ private theorem scale_weight {X t : ℝ} (hx : 0 < X) (ht : 0 < t)
   have hlog := (Real.log_le_iff_le_exp hp).mpr ((div_le_iff₀ hx).mpr ((mul_comm _ X) ▸ hb))
   rw [quarter_transform_644 hp hlog, Real.sqrt_div ht.le]
   dsimp only [quarterWeight644]
-  field_simp [(Real.sqrt_pos.mpr hx).ne', (Real.sqrt_pos.mpr ht).ne']
+  rw [div_div_eq_mul_div, ← mul_div_assoc (1 / Real.sqrt X), mul_left_comm (1 / Real.sqrt X),
+    div_mul_cancel₀ _ (Real.sqrt_pos.mpr hx).ne', mul_one, one_div, div_eq_inv_mul _ (Real.sqrt t)]
 
 /-- On a positive supported interval, rescaling the weight gives sqrt X times
 the normalized Mellin weight integrated on the divided interval. -/
@@ -43,8 +44,7 @@ private theorem quarter_scale_integral_644 {X a b : ℝ} (hx : 0 < X) (ha : 0 < 
   change _ = Real.sqrt X * ∫ u in a / X..b / X, K u
   rw [← mul_assoc]
   congr 1
-  field_simp [(Real.sqrt_pos.mpr hx).ne']
-  nlinarith only [Real.sq_sqrt hx.le]
+  rw [one_div, inv_mul_eq_div, Real.div_sqrt]
 
 /-- Any positive supported subinterval contributes at most the full Mellin mass
 at one half, multiplied by the square root of the scale. -/
@@ -72,7 +72,7 @@ private theorem small_weight_decay {X t : ℝ} (hX : 0 < X) (ht : 0 < t) (hu : t
     dsimp only [z]; linarith only [hz]
   have hy : 0 ≤ y := neg_nonneg.mpr (Real.log_nonpos ht.le hu)
   have hlog := Real.add_one_le_exp (y / z)
-  have hp := pow_le_pow_left₀ (by positivity : 0 ≤ y / z + 1) hlog 5
+  have hp := pow_le_pow_left₀ (add_nonneg (div_nonneg hy hz0.le) zero_le_one) hlog 5
   rw [← Real.exp_natCast_mul, Nat.cast_ofNat] at hp
   have h₁ : (z + y) ^ 5 ≤ z ^ 5 * Real.exp ((9 / 25) * y) := by
     have hb : 5 / z ≤ (9 / 25 : ℝ) :=
@@ -86,7 +86,7 @@ private theorem small_weight_decay {X t : ℝ} (hX : 0 < X) (ht : 0 < t) (hu : t
     have h := mul_le_mul_of_nonneg_left (hp.trans he) (pow_nonneg hz0.le 5)
     calc
       _ = z ^ 5 * (y / z + 1) ^ 5 := by
-        rw [← mul_pow]; congr 1; field_simp [hz0.ne']; ring
+        rw [← mul_pow, mul_add, mul_div_cancel₀ _ hz0.ne', mul_one, add_comm]
       _ ≤ _ := h
   have hlt : Real.log (t / X) = -y - Real.log X := by
     rw [Real.log_div ht.ne' hX.ne']
@@ -122,7 +122,11 @@ private theorem small_weight_decay {X t : ℝ} (hX : 0 < X) (ht : 0 < t) (hu : t
           (1 / Real.exp (Real.log t * (1 / 2))) * ((107 / 100 : ℝ) ^ 5 / 120) *
             Real.exp (-(107 / 100) * z) *
             Real.exp (-(107 / 100) * y)
-        by positivity)
+        from
+        mul_nonneg
+          (mul_nonneg (mul_nonneg (one_div_nonneg.mpr (Real.exp_pos _).le) (by norm_num only))
+            (Real.exp_pos _).le)
+          (Real.exp_pos _).le)
   dsimp only [z] at hh hscale ⊢
   simp only [neg_mul] at hh hscale ⊢
   linear_combination
@@ -182,7 +186,8 @@ theorem quarter_missing_mass_ratio_644 {X : ℝ} (hX : 1 ≤ X) (hz : 14 ≤ 268
           (121 / 100) :=
       by ring
     _ = _ := by
-      rw [hs, hp]; field_simp [hx.ne']
+      rw [hs, hp, mul_right_comm X, mul_one_div, div_self hx.ne', one_mul]
+      ring
 
 private theorem integral_difference_exact {r : ℝ} (hl : 316 ≤ r) :
     let X := r ^ 2

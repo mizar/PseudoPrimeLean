@@ -30,7 +30,7 @@ theorem quarter_principal_euler_row_upper {X : ℝ} (hX : 0 < X) (r : EulerCente
   rw [refined_principal_summand_eq hX hn, checked_row_mangoldt_eq_log hc]
   have hl := (checked_row_log_bounds hc).2
   have hlog0 : 0 ≤ Real.log r.p := Real.log_natCast_nonneg r.p
-  have hw0 : 0 ≤ (w.weight : ℝ) / 1000000 := by positivity
+  have hw0 : 0 ≤ (w.weight : ℝ) / 1000000 := div_nonneg (Nat.cast_nonneg _) (by norm_num only)
   have hweight := UpperRow.sound w hw
   rw [hcut, hi] at hweight
   have h := (mul_le_mul_of_nonneg_left hweight hlog0).trans (mul_le_mul_of_nonneg_right hl hw0)

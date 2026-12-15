@@ -35,13 +35,7 @@ noncomputable def quarterAbelAction644 (X : ℝ) (F : ℝ → ℝ) : ℝ :=
 
 private theorem weight_smooth {X : ℝ} (hX : 0 < X) :
     ContDiffOn ℝ 2 (quarterWeight644 X) (Set.Ioi 0) := by
-  intro t ht
-  have ht' : 0 < t := ht
-  have hs : ContDiffAt ℝ 2 Real.sqrt t := Real.contDiffAt_sqrt ht'.ne'
-  apply ContDiffAt.contDiffWithinAt
-  unfold quarterWeight644
-  dsimp only
-  fun_prop (disch := positivity)
+  exact fun t ht ↦ (quarter_weight_smooth_644 2 hX ht).contDiffWithinAt
 
 private theorem abel_deriv_continuous {X b : ℝ} (hX : 0 < X) :
     ContinuousOn (deriv (fun t ↦ t * deriv (quarterWeight644 X) t)) (Set.Icc 1 b) := by
@@ -111,26 +105,12 @@ theorem quarter_support_jet_644 {X : ℝ} (hx : 0 < X) :
     dsimp only [v, B]
     rw [mul_div_cancel_left₀ _ hx.ne', Real.log_exp]
     norm_num only
-  have hd : DifferentiableAt ℝ v B := by
-    dsimp only [v]
-    fun_prop (disch := positivity)
-  let g := fun t : ℝ ↦ 1 / Real.sqrt t * (Real.exp (-v t) / 120)
-  have hg : DifferentiableAt ℝ g B := by
-    dsimp only [g]
-    fun_prop (disch := positivity)
-  have he : quarterWeight644 X = fun t ↦ v t ^ 5 * g t := by
-    funext t
-    dsimp only [quarterWeight644, v, g]
-    ring
-  rw [he]
-  have h := ((hd.hasDerivAt.pow 5).mul hg.hasDerivAt).deriv
-  constructor
-  · change v B ^ 5 * g B = 0
-    rw [hv]
-    ring
-  · change deriv (v ^ 5 * g) B = 0
-    rw [h, Pi.pow_apply, hv]
-    ring
+  apply quarter_profile_jet hb hv
+  dsimp only [v]
+  fun_prop (disch :=
+    first
+    | exact div_ne_zero hb.ne' hx.ne'
+    | exact hx.ne')
 
 /-- The Abel action depends only on the input on its physical support. -/
 private theorem quarter_abel_congr_644 {X : ℝ} (hX : 1 ≤ X) {F G : ℝ → ℝ}
@@ -490,7 +470,10 @@ private theorem unit_weight_power {u : ℝ} (hu : 0 < u) :
     congr 1
     ring
   rw [he]
-  field_simp [Real.exp_ne_zero]
+  rw [← mul_div_assoc, ← mul_assoc (Real.exp (-(2687 / 1000 * (107 / 100)))), ←
+    mul_assoc _ _ (Real.exp (Real.log u * (1 / 2))), mul_comm _ (Real.exp (Real.log u * (1 / 2))), ←
+    mul_assoc, one_div, inv_mul_cancel₀ (Real.exp_ne_zero _)]
+  ring
 
 /-- A complex power times the unit weight is integrable down to zero
 whenever the effective Mellin exponent has positive real part. -/
@@ -498,8 +481,7 @@ private theorem quarter_power_integrable_zero_644 {ρ : ℂ} (hρ : 0 < ρ.re + 
     IntervalIntegrable (fun u : ℝ ↦ (c * (u : ℂ) ^ (ρ - 1)).re * quarterWeight644 1 u)
       MeasureTheory.volume 0 1 := by
   let C := (107 / 100 : ℝ) ^ 5 * Real.exp (-(2687 / 1000 * (107 / 100))) / 120
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C := quarter_profile_coeff_nonneg _
   apply (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).2
   have hi := ((Analysis.shifted_log_moment 5 (2687 / 1000) hρ).1.const_mul (‖c‖ * C))
   apply hi.mono'
@@ -784,9 +766,17 @@ private theorem rational_phase_identity {w s : ℂ} (hw : w ≠ 0) (hs : s ≠ 0
     Nat.cast_zero, zero_add, add_zero, zero_mul, mul_zero, pow_zero, pow_one, mul_one,
     Complex.ofReal_mul, Complex.ofReal_sub, Complex.ofReal_div, Complex.ofReal_pow,
     Complex.ofReal_ofNat, Complex.ofReal_zero, Complex.ofReal_one]
-  field_simp [hw, hs]
-  rw [he]
-  ring
+  have hd : w⁻¹ - s⁻¹ = 57 / 100 * s⁻¹ * w⁻¹ := by
+    rw [← one_div, ← one_div, div_sub_div _ _ hw hs, one_mul, mul_one,
+      show s - w = 57 / 100 by rw [he, add_sub_cancel_left], div_eq_mul_inv _ (w * s), mul_inv_rev,
+      one_div, one_div, mul_assoc]
+  simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+  linear_combination
+    ((2687 / 1000 : ℂ) ^ 5 + 5 * (2687 / 1000) ^ 4 * s⁻¹ + 20 * (2687 / 1000) ^ 3 * (s⁻¹) ^ 2 +
+        60 * (2687 / 1000) ^ 2 * (s⁻¹) ^ 3 +
+        120 * (2687 / 1000) * (s⁻¹) ^ 4 +
+        120 * (s⁻¹) ^ 5) *
+      hd
 
 private theorem support_phase_identity (t : ℝ) :
     (Real.exp (2687 / 1000) : ℂ) ^ ((107 / 100 : ℂ) + Complex.I * t) =

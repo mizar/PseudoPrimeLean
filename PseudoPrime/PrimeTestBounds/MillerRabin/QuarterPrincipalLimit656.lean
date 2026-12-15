@@ -90,26 +90,12 @@ theorem quarter_support_jet_656 {X : ℝ} (hx : 0 < X) :
     dsimp only [v, B]
     rw [mul_div_cancel_left₀ _ hx.ne', Real.log_exp]
     norm_num only
-  have hd : DifferentiableAt ℝ v B := by
-    dsimp only [v]
-    fun_prop (disch := positivity)
-  let g := fun t : ℝ ↦ 1 / Real.sqrt t * (Real.exp (-v t) / 120)
-  have hg : DifferentiableAt ℝ g B := by
-    dsimp only [g]
-    fun_prop (disch := positivity)
-  have he : quarterWeight656 X = fun t ↦ v t ^ 5 * g t := by
-    funext t
-    dsimp only [quarterWeight656, v, g]
-    ring
-  rw [he]
-  have h := ((hd.hasDerivAt.pow 5).mul hg.hasDerivAt).deriv
-  constructor
-  · change v B ^ 5 * g B = 0
-    rw [hv]
-    ring
-  · change deriv (v ^ 5 * g) B = 0
-    rw [h, Pi.pow_apply, hv]
-    ring
+  apply quarter_profile_jet hb hv
+  dsimp only [v]
+  fun_prop (disch :=
+    first
+    | exact div_ne_zero hb.ne' hx.ne'
+    | exact hx.ne')
 
 /-- The Abel action depends only on the input on its physical support. -/
 private theorem quarter_abel_congr_656 {X : ℝ} (hX : 1 ≤ X) {F G : ℝ → ℝ}

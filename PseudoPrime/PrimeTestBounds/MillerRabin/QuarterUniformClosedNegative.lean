@@ -46,12 +46,7 @@ theorem quarter_uniform_cell_closed_negative {n p q r : ℕ} [NeZero n] [NeZero 
       l.Prime ∧
         (l : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 ∧
         ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
-  have hlog : 0 ≤ Real.log X := Real.log_nonneg (by linarith only [hX])
-  have hc :
-    0 ≤
-      (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) * X ^ (-(27 / 25 : ℝ)) *
-        ((21 / 8 : ℝ) + Real.log X) ^ 5) := by
-    positivity
+  have hc := quarter_conductor_nonneg (show 1 ≤ X by linarith only [hX])
   have hm := mul_le_mul_of_nonneg_right (show 2 * Real.log n ≤ 2 * U by linarith only [hU]) hc
   have hfirst :=
     quarter_uniform_witness_closed_negative hsq hnprod hGRH hn ho hp hq hr hpn hqn hrn hpqn hprn
@@ -203,13 +198,10 @@ theorem quarter_uniform_residual_negative {n : ℕ} (hn : 1 < n) (ho : Odd n)
     exact
       quarter_reflected_of_moments hr2
         (quarter_moment_bounds_of_integrals hGRH.riemann quarter_moment_integral_bounds)
-  have hk : 0 ≤ quarterReflectedScale r := by
-    dsimp only [quarterReflectedScale]
-    have hl : 0 ≤ Real.log (r ^ 2) := Real.log_nonneg hr2
-    positivity
+  have hk := quarter_scale_nonneg hr2
   have he :=
     mul_le_mul_of_nonneg_right Analysis.log_two_mul_pi_lt.le
-      (show (0 : ℝ) ≤ 3 * quarterReflectedScale r by positivity)
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) hk)
   have hfirst := quarter_first_correction_180_200 hr hR
   have hprefix := quarter_reflected_prefix_180_200 hr hR
   have hs : (13 : ℝ) ≤ Real.sqrt r := Real.le_sqrt_of_sq_le (by nlinarith only [hr])
@@ -267,12 +259,7 @@ theorem quarter_uniform_cell_closed_baseline {n p q r : ℕ} [NeZero n] [NeZero 
       l.Prime ∧
         (l : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 ∧
         ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
-  have hlog : 0 ≤ Real.log X := Real.log_nonneg (by linarith only [hX])
-  have hc :
-    0 ≤
-      (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) * X ^ (-(27 / 25 : ℝ)) *
-        ((21 / 8 : ℝ) + Real.log X) ^ 5) := by
-    positivity
+  have hc := quarter_conductor_nonneg (show 1 ≤ X by linarith only [hX])
   have hm := mul_le_mul_of_nonneg_right (show 2 * Real.log n ≤ 2 * U by linarith only [hU]) hc
   have hfirst :=
     quarter_uniform_witness_closed_baseline hsq hnprod hGRH hn ho hp hq hr hpn hqn hrn hpqn hprn
@@ -420,13 +407,10 @@ theorem quarter_uniform_residual_baseline {n : ℕ} (hn : 1 < n) (ho : Odd n)
     exact
       quarter_reflected_of_moments hr2
         (quarter_moment_bounds_of_integrals hGRH.riemann quarter_moment_integral_bounds)
-  have hk : 0 ≤ quarterReflectedScale r := by
-    dsimp only [quarterReflectedScale]
-    have hl : 0 ≤ Real.log (r ^ 2) := Real.log_nonneg hr2
-    positivity
+  have hk := quarter_scale_nonneg hr2
   have he :=
     mul_le_mul_of_nonneg_right Analysis.log_two_mul_pi_lt.le
-      (show (0 : ℝ) ≤ 3 * quarterReflectedScale r by positivity)
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) hk)
   have hfirst := quarter_first_correction_180_200 hr hR
   have hprefix := quarter_reflected_prefix_180_200 hr hR
   have hs : (13 : ℝ) ≤ Real.sqrt r := Real.le_sqrt_of_sq_le (by nlinarith only [hr])
@@ -542,10 +526,12 @@ theorem quarter_reflected_scale_lower_precise {r : ℝ} (hr : 198 ≤ r) (hR : r
     linarith only [hl, hlog]
   have hz5 := pow_le_pow_left₀ hz hz' 5
   unfold quarterReflectedScale
-  have hc : (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120 := by positivity
+  have hc : (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120 := by norm_num only
   have h1 := mul_le_mul_of_nonneg_left he hc
-  have h2 := mul_le_mul h1 hpow (by positivity) (by positivity)
-  have h3 := mul_le_mul h2 hz5 (by positivity) (by positivity)
+  have hpos := mul_nonneg hc (Real.exp_pos (-((27 / 25 : ℝ) * (21 / 8)))).le
+  have h2 := mul_le_mul h1 hpow (by norm_num only) hpos
+  have h3 :=
+    mul_le_mul h2 hz5 (pow_nonneg hz _) (mul_nonneg hpos (Real.rpow_nonneg (sq_nonneg r) _))
   norm_num only at h3 ⊢
   linarith only [h3]
 

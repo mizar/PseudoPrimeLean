@@ -40,12 +40,7 @@ theorem uniform_cell_prefix_raw {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q]
           4 * ∑ k ∈ t, refinedDualWeight X k ≤
         4 * S) :
     HasRejectingPrime n X := by
-  have hlog : 0 ≤ Real.log X := Real.log_nonneg hX
-  have hc :
-    0 ≤
-      (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) * X ^ (-(27 / 25 : ℝ)) *
-        ((21 / 8 : ℝ) + Real.log X) ^ 5) := by
-    positivity
+  have hc := quarter_conductor_nonneg hX
   have hm := mul_le_mul_of_nonneg_right (show 2 * Real.log n ≤ 2 * U by linarith only [hU]) hc
   have hfirst :=
     quarter_uniform_witness_prefix hsq hnprod hGRH hn ho hp hq hr hpn hqn hrn hpqn hprn hqrn hpK hqK
@@ -242,13 +237,10 @@ theorem quarter_uniform_residual_prefix {n : ℕ} (hn : 1 < n) (ho : Odd n)
     exact
       quarter_reflected_of_moments hr2
         (quarter_moment_bounds_of_integrals hGRH.riemann quarter_moment_integral_bounds)
-  have hk : 0 ≤ quarterReflectedScale r := by
-    dsimp only [quarterReflectedScale]
-    have hl : 0 ≤ Real.log (r ^ 2) := Real.log_nonneg hr2
-    positivity
+  have hk := quarter_scale_nonneg hr2
   have he :=
     mul_le_mul_of_nonneg_right Analysis.log_two_mul_pi_lt.le
-      (show (0 : ℝ) ≤ 3 * quarterReflectedScale r by positivity)
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) hk)
   have hfirst := quarter_first_correction_180_200 hr hR
   have hprefix := quarter_reflected_prefix_180_200 hr hR
   apply quarter_uniform_centered_prefix hn ho hu hGRH hr hH hU hcut

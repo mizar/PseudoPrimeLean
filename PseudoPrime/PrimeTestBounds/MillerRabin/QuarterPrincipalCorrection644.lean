@@ -117,7 +117,8 @@ private theorem correction_cancel {X : ℝ} (hX : 1 ≤ X) {ρ : ℂ} (hn : ρ �
     rw [he, Complex.zero_re] at hre
     exact (lt_irrefl _ hre)
   have hdiff : (1 : ℂ) / s - 1 / ρ = -(57 / 100) / (ρ * s) := by
-    field_simp [hn, hs]
+    rw [div_sub_div _ _ hs hn, mul_comm s ρ]
+    congr 1
     dsimp only [s]
     ring
   let A :=
@@ -172,12 +173,15 @@ private theorem lower_kernel_bound {b : ℝ} (hb : 14 ≤ b) {ρ : ℂ} (ht : 1 
     simp only [F, norm_mul, norm_div, norm_pow, Complex.norm_natCast, Complex.norm_real,
       Real.norm_of_nonneg hb0, ← mul_div_assoc]
     exact
-      div_le_div_of_nonneg_left (by positivity) (sq_pos_of_pos ht0)
-        (hpow _ (Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le j))))
+      div_le_div_of_nonneg_left
+        (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hb0 _)) (Nat.cast_nonneg _))
+        (sq_pos_of_pos ht0) (hpow _ (Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le j))))
   have hA : ‖-((b : ℂ) ^ 5 * (57 / 100) / (ρ * s))‖ ≤ b ^ 5 * (57 / 100) / t ^ 2 := by
     simp only [norm_neg, norm_mul, norm_div, norm_pow, Complex.norm_real, Real.norm_of_nonneg hb0,
       Complex.norm_ofNat]
-    exact div_le_div_of_nonneg_left (by positivity) (sq_pos_of_pos ht0) hprod
+    exact
+      div_le_div_of_nonneg_left (mul_nonneg (pow_nonneg hb0 _) (by norm_num only))
+        (sq_pos_of_pos ht0) hprod
   change ‖-((b : ℂ) ^ 5 * (57 / 100) / (ρ * s)) + ∑ j ∈ Finset.range 5, F j‖ ≤ _
   apply (norm_add_le _ _).trans
   refine (add_le_add hA ((norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ hF j))).trans ?_
@@ -213,18 +217,14 @@ theorem quarter_correction_bound_644 {X : ℝ} (hX : 1 ≤ X) (hb : 14 ≤ 2687 
     rw [hr]; norm_num only
   have he := correction_cancel hX hn hρ
   change quarterPhaseCorrection644 X ρ = 3 * C * d * ((m : ℂ) * lowerKernel b ρ).re at he
-  rw [he, abs_mul,
-    abs_of_nonneg
-      (by
-        dsimp only [C, d]; positivity)]
+  have hscale : 0 ≤ 3 * C * d :=
+    mul_nonneg (mul_nonneg (by norm_num only) (quarter_profile_coeff_nonneg _))
+      (Real.rpow_nonneg (zero_le_one.trans hX) _)
+  rw [he, abs_mul, abs_of_nonneg hscale]
   have h := Complex.abs_re_le_norm ((m : ℂ) * lowerKernel b ρ)
   rw [norm_mul, Complex.norm_natCast] at h
   have hh := h.trans (mul_le_mul_of_nonneg_left (lower_kernel_bound hb ht) (Nat.cast_nonneg m))
-  refine
-    (mul_le_mul_of_nonneg_left hh
-          (by
-            dsimp only [C, d]; positivity)).trans_eq
-      ?_
+  refine (mul_le_mul_of_nonneg_left hh hscale).trans_eq ?_
   rw [weight_one_power (zero_lt_one.trans_le hX)]
   change
     3 * C * d * ((m : ℝ) * ((11 / 10) * b ^ 5 / |ρ.im| ^ 2)) =
@@ -306,14 +306,16 @@ private theorem correction_coordinates {r : ℝ} (hr : r ∈ Set.Icc 316 322) :
     linarith only [he]
   refine ⟨hX, hb, ?_⟩
   rw [weight_one_power (zero_lt_one.trans_le hX)]
-  have hlog :=
-    pow_le_pow_left₀ (show 0 ≤ 2687 / 1000 + Real.log (r ^ 2) by linarith only [hb]) hb' 5
-  have hp := mul_le_mul hpow hlog (by positivity) (by norm_num only)
+  have hb₀ : 0 ≤ (2687 / 1000 + Real.log (r ^ 2)) ^ 5 := pow_nonneg (by linarith only [hb]) _
+  have hlog := pow_le_pow_left₀ (by linarith only [hb]) hb' 5
+  have hp := mul_le_mul hpow hlog hb₀ (by norm_num only)
   have hC :=
     div_le_div_of_nonneg_right
       (mul_le_mul_of_nonneg_left hc (show (0 : ℝ) ≤ (107 / 100) ^ 5 by norm_num only))
       (show (0 : ℝ) ≤ 120 by norm_num only)
-  exact (mul_le_mul hC hp (by positivity) (by norm_num only)).trans (by norm_num only)
+  exact
+    (mul_le_mul hC hp (mul_nonneg (Real.rpow_nonneg (sq_nonneg r) _) hb₀) (by norm_num only)).trans
+      (by norm_num only)
 
 /-- For radii from 316 to 322, the total physical cutoff correction of
 any finite nontrivial-zero family is at least minus 0.0005 under RH.

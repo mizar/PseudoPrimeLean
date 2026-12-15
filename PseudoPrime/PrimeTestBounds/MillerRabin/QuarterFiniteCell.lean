@@ -63,12 +63,7 @@ theorem quarter_finite_budget_cell {a b r L P Q V R H J : ℝ} (ha : 1 ≤ a) (h
   have hru := quarter_finite_reflected_upper hr hlogr hp
   have hju :=
     quarter_euler_closed_upper (show (1 : ℝ) ≤ r ^ 2 by nlinarith only [hr]) hlogr hq0 hv0 hq hv
-  have hR0 : 0 ≤ quarterReflectedScale r := by
-    dsimp only [quarterReflectedScale]
-    have hz : 0 ≤ (21 / 8 : ℝ) + Real.log (r ^ 2) := by
-      have h := Real.log_nonneg (show (1 : ℝ) ≤ r ^ 2 by nlinarith only [hr])
-      linarith only [h]
-    positivity
+  have hR0 := quarter_scale_nonneg (show 1 ≤ r ^ 2 by nlinarith only [hr])
   exact
     quarter_finite_budget_of_bounds ha0 har hrb hR0 (hru.1.trans hR) (hru.2.trans hH) (hju.trans hJ)
       hcert

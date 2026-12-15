@@ -38,7 +38,9 @@ theorem section99_principal_boundary {r : ℝ} (hl : 292 ≤ r) (hu : r ≤ 300)
   have hw' : w ≤ (0.09105 : ℝ) := by linarith only [quarter_unit_weight_570.2]
   have hw₀ : 0 ≤ w := le_trans (by norm_num only) hw
   have he := mul_le_mul_of_nonneg_left hψ hw₀
-  have hm := mul_le_mul_of_nonneg_right hw' (show 0 ≤ (4 / 5 : ℝ) * r by positivity)
+  have hm :=
+    mul_le_mul_of_nonneg_right hw'
+      (show 0 ≤ (4 / 5 : ℝ) * r from mul_nonneg (by norm_num only) hr.le)
   have hlog : (1.837 : ℝ) ≤ Real.log (2 * Real.pi) := by linarith only [Analysis.log_two_mul_pi_gt]
   have hp := mul_le_mul hw hlog (by norm_num only) hw₀
   rw [quarter_cutoff_weight_570 (sq_pos_of_pos hr), Real.sqrt_sq hr.le]
@@ -810,8 +812,16 @@ theorem quarter_unit_weight_power {u : ℝ} (hu : 0 < u) :
   rw [he]
   norm_num only [show (2 * (7 / 5) : ℝ) = 14 / 5 by norm_num only,
     show (2 * (25 / 51) : ℝ) = 50 / 51 by norm_num only]
-  field_simp [Real.exp_ne_zero]
+  rw [one_div, inv_mul_eq_div, div_right_comm _ 120, ← mul_assoc (Real.exp (-(357 / 125))), ←
+    mul_assoc _ _ (Real.exp (Real.log u * (1 / 2))), mul_div_cancel_right₀ _ (Real.exp_ne_zero _)]
   ring
+
+/-- The exponential coefficient in the phase kernel is nonnegative
+by the signs of the exponential and rational denominator. This permits
+taking its real norm and multiplying the kernel estimates. -/
+private theorem phase_coeff_nonneg :
+    0 ≤ Real.exp (-(14 / 5 * (51 / 50))) / ((50 / 51) ^ 5 * 120) := by
+  exact div_nonneg (Real.exp_pos _).le (by norm_num only)
 
 /-- A complex power times the unit weight is integrable down to zero
 whenever the effective Mellin exponent has positive real part. -/
@@ -819,8 +829,7 @@ theorem section99_power_integrable_zero {ρ : ℂ} (hρ : 0 < ρ.re + 13 / 25) (
     IntervalIntegrable (fun u : ℝ ↦ (c * (u : ℂ) ^ (ρ - 1)).re * quarterWeight570 1 u)
       MeasureTheory.volume 0 1 := by
   let C := Real.exp (-(14 / 5 * (51 / 50))) / ((50 / 51) ^ 5 * 120)
-  have hC : 0 ≤ C := by
-    dsimp only [C]; positivity
+  have hC : 0 ≤ C := phase_coeff_nonneg
   apply (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).2
   have hi := ((Analysis.shifted_log_moment 5 (14 / 5) hρ).1.const_mul (‖c‖ * C))
   apply hi.mono'
@@ -1183,8 +1192,7 @@ theorem section99_phase_kernel_expand {ρ : ℂ} (hρ : ρ ≠ 0) (hs : ρ + (13
       _
   rw [hw, hunit, section99_moment_support]
   have he : (1 : ℂ) / ρ - 1 / s = (13 / 25) / (ρ * s) := by
-    have hs' : s ≠ 0 := hs
-    field_simp [hρ, hs']
+    rw [div_sub_div _ _ hρ hs, one_mul, mul_one]
     dsimp only [s]
     ring
   calc
@@ -1221,14 +1229,8 @@ theorem section99_phase_kernel_tail {ρ : ℂ} (hρ : ρ ≠ 0) (hs : ρ + (13 /
   let D := (Real.exp (14 / 5) : ℂ) ^ s * (120 / s ^ 6)
   have he : section99PhaseKernel ρ = (C : ℂ) * (A - 4 * (∑ j ∈ Finset.range 5, F j) + D) :=
     section99_phase_kernel_expand hρ hs
-  rw [he, norm_mul, Complex.norm_real,
-    Real.norm_of_nonneg
-      (by
-        dsimp only [C]; positivity)]
-  apply
-    mul_le_mul_of_nonneg_left _
-      (by
-        dsimp only [C]; positivity)
+  rw [he, norm_mul, Complex.norm_real, Real.norm_of_nonneg phase_coeff_nonneg]
+  apply mul_le_mul_of_nonneg_left _ phase_coeff_nonneg
   have hfour : ‖(4 : ℂ)‖ = (4 : ℝ) := Complex.norm_ofNat _
   have h :
     ‖A - 4 * (∑ j ∈ Finset.range 5, F j) + D‖ ≤ ‖A‖ + 4 * (∑ j ∈ Finset.range 5, ‖F j‖) + ‖D‖ := by
@@ -1269,6 +1271,13 @@ noncomputable def section104Numerator (s : ℂ) : ℂ :=
     (1368 / 25) * s +
     312 / 5
 
+/-- Multiplying a reciprocal power by the sixth power of the nonzero
+shifted pole leaves the complementary power for the common numerator. -/
+private theorem phase_six_cancel {s : ℂ} (hs : s ≠ 0) (x : ℂ) {j : ℕ} (hj : j ≤ 6) :
+    x / s ^ j * s ^ 6 = x * s ^ (6 - j) := by
+  have hp : s ^ 6 = s ^ j * s ^ (6 - j) := by rw [← pow_add, Nat.add_sub_of_le hj]
+  rw [hp, ← mul_assoc, div_mul_cancel₀ _ (pow_ne_zero _ hs)]
+
 /-- The rational part of the phase kernel has the common denominator
 from Section 104. Combining the terms preserves their cancellations. -/
 theorem section99_phase_kernel_rational {ρ : ℂ} (hρ : ρ ≠ 0) (hs : ρ + (13 / 25 : ℂ) ≠ 0) :
@@ -1285,9 +1294,16 @@ theorem section99_phase_kernel_rational {ρ : ℂ} (hρ : ρ ≠ 0) (hs : ρ + (
   norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.reduceAdd, Nat.reduceSub,
     Nat.choose, Nat.factorial, Nat.reduceMul, Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero, zero_add,
     add_zero, pow_zero, pow_one, mul_one, one_mul, section104Numerator]
+  have hl (x : ℂ) : x / (ρ * s) * (ρ * s ^ 6) = x * s ^ 5 := by
+    rw [pow_succ' s 5, ← mul_assoc ρ, ← mul_assoc, div_mul_cancel₀ _ (mul_ne_zero hρ hs)]
+  apply (eq_div_iff (mul_ne_zero hρ (pow_ne_zero 6 hs))).mpr
+  rw [sub_mul, hl, mul_comm ρ (s ^ 6), ← mul_assoc (4 * _) (s ^ 6)]
+  rw [mul_assoc 4 _ (s ^ 6)]
+  simp only [add_mul, mul_assoc _ (_ / _) (s ^ 6)]
+  rw [phase_six_cancel hs _ (by decide : 2 ≤ 6), phase_six_cancel hs _ (by decide : 3 ≤ 6),
+    phase_six_cancel hs _ (by decide : 4 ≤ 6), phase_six_cancel hs _ (by decide : 5 ≤ 6),
+    phase_six_cancel hs _ (by decide : 6 ≤ 6)]
   dsimp only [s]
-  field_simp [hρ, hs]
-  apply congrArg (fun z : ℂ ↦ z / (ρ * 25 + 13) ^ 6)
   ring
 
 /-- The squared modulus polynomial from Section 104, evaluated at the
@@ -1377,14 +1393,8 @@ theorem section104_phase_kernel_le (t : ℝ) :
   dsimp only at h
   rw [he] at h
   change section99PhaseKernel ρ = (C : ℂ) * _ at h
-  rw [h, norm_mul, Complex.norm_real,
-    Real.norm_of_nonneg
-      (by
-        dsimp only [C]; positivity)]
-  apply
-    mul_le_mul_of_nonneg_left _
-      (by
-        dsimp only [C]; positivity)
+  rw [h, norm_mul, Complex.norm_real, Real.norm_of_nonneg phase_coeff_nonneg]
+  apply mul_le_mul_of_nonneg_left _ phase_coeff_nonneg
   rw [show (4 : ℂ) * section104Numerator s / (ρ * s ^ 6) = 4 * (section104Numerator s / (ρ * s ^ 6))
       by ring]
   refine (norm_add_le _ _).trans_eq ?_
@@ -1492,7 +1502,10 @@ theorem section104_ratio_antitone :
   have hk (j : ℕ) (hj : j ≤ 5) : y ^ j / d y ≤ x ^ j / d x := by
     rw [he x hx0 j hj, he y hy0 j hj]
     have hp : 0 ≤ x ^ 5 / d x := by
-      dsimp only [d]; positivity
+      exact
+        div_nonneg (pow_nonneg hx0.le _)
+          (mul_nonneg (add_nonneg hx0.le (by norm_num only))
+            (pow_nonneg (add_nonneg hx0.le (sq_nonneg _)) _))
     exact div_le_div₀ hp h₅ (pow_pos hx0 _) (pow_le_pow_left₀ hx0.le hxy _)
   change section104NormPolynomial y / d y ≤ section104NormPolynomial x / d x
   unfold section104NormPolynomial
@@ -1530,9 +1543,12 @@ theorem section104_kernel_le_abs_endpoint {l t : ℝ} (hl : 14 ≤ l) (hlt : l �
   apply add_le_add
   · exact
       mul_le_mul_of_nonneg_left
-        (Real.sqrt_le_sqrt (section104_ratio_antitone hll (hll.trans hlt2) hlt2)) (by positivity)
-  · apply div_le_div_of_nonneg_left (by positivity) (by positivity)
-    exact pow_le_pow_left₀ (by positivity) (add_le_add_left hlt2 _) _
+        (Real.sqrt_le_sqrt (section104_ratio_antitone hll (hll.trans hlt2) hlt2))
+        (mul_nonneg (by norm_num only) phase_coeff_nonneg)
+  · have hp : 0 < l ^ 2 + (51 / 50 : ℝ) ^ 2 :=
+      add_pos_of_nonneg_of_pos (sq_nonneg _) (by norm_num only)
+    apply div_le_div_of_nonneg_left (by norm_num only) (pow_pos hp _)
+    exact pow_le_pow_left₀ hp.le (add_le_add_left hlt2 _) _
 
 /-- A certified lower endpoint at least fourteen gives a uniform bound on
 the fixed kernel at every greater ordinate. -/
@@ -1572,10 +1588,11 @@ theorem section104_sqrt_tail {z : ℝ} (hz : 10000 ≤ z) :
     exact
       mul_le_mul (le_add_of_nonneg_right (by norm_num only))
         (pow_le_pow_left₀ hz0.le (le_add_of_nonneg_right (sq_nonneg _)) _) (pow_nonneg hz0.le _)
-        (by positivity)
-  have hp : 0 ≤ (220 : ℝ) ^ 2 * z ^ 5 := by positivity
+        (add_nonneg hz0.le (by norm_num only))
+  have hp : 0 ≤ (220 : ℝ) ^ 2 * z ^ 5 := mul_nonneg (sq_nonneg _) (pow_nonneg hz0.le _)
   have h := div_le_div₀ hp (section104_poly_tail hz) (pow_pos hz0 7) hd
-  have he : (220 : ℝ) ^ 2 * z ^ 5 / z ^ 7 = (220 / z) ^ 2 := by field_simp [hz0.ne']
+  have he : (220 : ℝ) ^ 2 * z ^ 5 / z ^ 7 = (220 / z) ^ 2 := by
+    rw [div_pow, show z ^ 7 = z ^ 2 * z ^ 5 by ring, mul_div_mul_right _ _ (pow_ne_zero _ hz0.ne')]
   rw [he] at h
   exact (Real.sqrt_le_sqrt h).trans_eq (Real.sqrt_sq (div_nonneg (by norm_num only) hz0.le))
 

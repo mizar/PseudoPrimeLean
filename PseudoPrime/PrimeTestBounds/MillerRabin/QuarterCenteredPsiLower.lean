@@ -29,28 +29,7 @@ theorem quarter_combined_of_psi (hRH : RiemannHypothesis) {r M : ℝ} (hr : 1 �
   have hr2 : (1 : ℝ) ≤ r ^ 2 := by nlinarith only [hr]
   have hw := refined_unit_weight_centered
   have hd := refined_unit_deriv_centered
-  have hcV :
-    3 * ((203 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 5) - 2 * (179 / 1000 : ℝ) + 4 * |refinedWeightDeriv 1| ≤
-      (7 / 10 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-    norm_num only at ⊢
-    linarith only [hd]
-  have hcN :
-    (21 / 20 : ℝ) * (3 * ((251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5) + 2 * |refinedWeightDeriv 1|) ≤
-      (351 / 200 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-    norm_num only at ⊢
-    linarith only [hd]
-  have hV := mul_le_mul_of_nonneg_left hcV (show (0 : ℝ) ≤ (1 / 20 : ℝ) * r by positivity)
-  have hother :
-    ((1 / 20 : ℝ) * r *
-            (3 * ((203 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 5) - 2 * (179 / 1000 : ℝ) +
-              4 * |refinedWeightDeriv 1|) +
-          (21 / 20 : ℝ) *
-            (3 * ((251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5) + 2 * |refinedWeightDeriv 1|)) /
-        r ≤
-      (27 / 25 : ℝ) ^ 5 * ((7 / 200 : ℝ) + (351 / 200 : ℝ) / r) := by
-    apply (div_le_iff₀ hr0).mpr
-    field_simp (disch := exact hr0.ne')
-    nlinarith only [hV, hcN]
+  have hother := quarter_combined_variation_cost hr0 hd
   have hc : 0 ≤ Real.log (2 * Real.pi) := Real.log_nonneg (by nlinarith only [Real.pi_gt_three])
   have hw0 := refined_unit_weight_nonneg
   have hpsi' : -M ≤ Chebyshev.psi (r ^ 2) - r ^ 2 + Real.log (2 * Real.pi) := by

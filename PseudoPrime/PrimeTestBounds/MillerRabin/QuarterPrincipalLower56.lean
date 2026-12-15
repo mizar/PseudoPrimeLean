@@ -46,8 +46,7 @@ theorem quarter_lower_rows56_select :
 
 /-- The principal lower weights are nonnegative. -/
 theorem quarter_lower_weight56_nonneg (n : ℕ) : 0 ≤ quarterLowerWeight56 n := by
-  unfold quarterLowerWeight56
-  positivity
+  exact div_nonneg (Nat.cast_nonneg _) (by norm_num only)
 
 set_option maxRecDepth 4096 in
 -- Elaboration traverses the finite prefix definition.

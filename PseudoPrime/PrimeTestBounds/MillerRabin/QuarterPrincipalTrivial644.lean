@@ -31,7 +31,7 @@ private theorem coord_deriv {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
   have hlog := ((hasDerivAt_id t).div_const X).log (div_pos ht hx).ne'
   apply (((hasDerivAt_const t (2687 / 1000 : ℝ)).sub hlog).const_mul (107 / 100 : ℝ)).congr_deriv
   simp only [id_eq]
-  field_simp [hx.ne', ht.ne']
+  rw [div_div_eq_mul_div, div_mul_cancel₀ _ hx.ne']
   ring
 
 private theorem factor_deriv {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
@@ -41,8 +41,8 @@ private theorem factor_deriv {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
       (((coord_deriv hx ht).neg.exp).div_const 120)
   apply h.congr_deriv
   simp only [Pi.neg_apply, Pi.div_apply, weightFactor]
-  field_simp [ht.ne', (Real.sqrt_pos.mpr ht).ne']
-  nlinarith only [Real.sq_sqrt ht.le]
+  rw [Real.sq_sqrt ht.le]
+  ring
 
 /-- On positive inputs the logarithmic derivative is the exponential factor
 times a polynomial of degrees four and five in the shifted coordinate. -/
@@ -59,7 +59,8 @@ private theorem log_deriv {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
     show deriv (fun u ↦ weightFactor X u * shiftedCoord X u ^ 5) t = _ from
       ((factor_deriv hx ht).mul ((coord_deriv hx ht).pow 5)).deriv]
   dsimp only [Pi.pow_apply, v]
-  field_simp [ht.ne']
+  rw [mul_add, ← mul_assoc t, mul_div_cancel₀ _ ht.ne', mul_left_comm t, mul_left_comm t,
+    mul_div_cancel₀ _ ht.ne']
   ring
 
 /-- The second Abel density has a cubic factor in the shifted coordinate.
@@ -81,7 +82,6 @@ private theorem second_density {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
       (((hv.pow 5).const_mul (57 / 100)).sub ((hv.pow 4).const_mul (5 * (107 / 100))))
   rw [he.deriv_eq, show deriv F t = _ from hf.deriv]
   dsimp only [Pi.sub_apply, Pi.pow_apply, v]
-  field_simp [ht.ne']
   ring
 
 /-- Between the arithmetic cutoff and the end of support, the second Abel density
@@ -106,8 +106,7 @@ private theorem outer_density_nonneg {X t : ℝ} (hx : 0 < X) (hl : X ≤ t)
       (57 / 100 : ℝ) ^ 2 * shiftedCoord X t ^ 2 - 10 * (107 / 100) * (57 / 100) * shiftedCoord X t +
         20 * (107 / 100) ^ 2 := by
     nlinarith only [hu', sq_nonneg (shiftedCoord X t)]
-  have hf : 0 ≤ weightFactor X t := by
-    unfold weightFactor; positivity
+  have hf : 0 ≤ weightFactor X t := by exact principal_factor_nonneg _ _
   rw [second_density hx ht]
   exact mul_nonneg (mul_nonneg (div_nonneg hf ht.le) (pow_nonneg hv 3)) hq
 
@@ -125,7 +124,7 @@ private theorem factor_div {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
         Real.log t * -(43 / 100) := by
     ring
   rw [he, Real.exp_add, Real.exp_add, Real.exp_add, Real.exp_log ht]
-  field_simp [ht.ne', Real.exp_ne_zero]
+  exact principal_factor_cancel ht _ _ _
 
 /-- On the inner support the second Abel density is at most 0.33 times
 the physical weight at one. The shifted coordinate controls the sign
@@ -162,8 +161,7 @@ private theorem inner_density_upper {X t : ℝ} (hx : 1 ≤ X) (hb : 14 ≤ shif
         linarith only [hv]
       nlinarith only [hv5, pow_nonneg hb0 5, mul_nonpos_of_nonneg_of_nonpos h hn]
   have hp : t ^ (-(43 / 100 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos ht (by norm_num only)
-  have hF : 0 ≤ F := by
-    dsimp only [F, weightFactor]; positivity
+  have hF : 0 ≤ F := by exact principal_factor_nonneg _ _
   have hw : quarterWeight644 X 1 = F * b ^ 5 := by
     unfold F b quarterWeight644 weightFactor shiftedCoord
     ring
@@ -176,7 +174,7 @@ private theorem inner_density_upper {X t : ℝ} (hx : 1 ≤ X) (hb : 14 ≤ shif
     _ ≤ _ := by
       have h :=
         mul_le_mul_of_nonneg_right (mul_le_of_le_one_right hF hp)
-          (show 0 ≤ 0.33 * b ^ 5 by positivity)
+          (show 0 ≤ 0.33 * b ^ 5 from mul_nonneg (by norm_num only) (pow_nonneg hb0 _))
       linarith only [h]
 
 /-- The logarithmic derivative at one costs at most 0.24 of the
@@ -187,8 +185,7 @@ private theorem deriv_one_le {X : ℝ} (hx : 0 < X) (hb : 14 ≤ shiftedCoord X 
   let v := shiftedCoord X 1
   let F := weightFactor X 1
   have hv : 0 ≤ v := by linarith only [hb]
-  have hF : 0 ≤ F := by
-    dsimp only [F, weightFactor]; positivity
+  have hF : 0 ≤ F := by exact principal_factor_nonneg _ _
   have h := log_deriv hx (zero_lt_one : (0 : ℝ) < 1)
   rw [one_mul] at h
   have hw : quarterWeight644 X 1 = F * v ^ 5 := by
@@ -227,7 +224,8 @@ private theorem cutoff_weight_bound {X : ℝ} (hX : 1 ≤ X) :
   have hf : (287509 / 100000 : ℝ) ^ 5 * Real.exp (-(287509 / 100000)) / 120 ≤ 2 := by
     have h := mul_le_mul_of_nonneg_left he (by norm_num only : (0 : ℝ) ≤ (287509 / 100000) ^ 5)
     linarith only [h]
-  have hp : 0 ≤ (287509 / 100000 : ℝ) ^ 5 * Real.exp (-(287509 / 100000)) / 120 := by positivity
+  have hp : 0 ≤ (287509 / 100000 : ℝ) ^ 5 * Real.exp (-(287509 / 100000)) / 120 :=
+    div_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le) (by norm_num only)
   unfold quarterWeight644
   rw [div_self hx.ne', Real.log_one, sub_zero]
   dsimp only
@@ -275,7 +273,9 @@ private theorem trivial_upper_weight {r : ℝ} (hl : 316 ≤ r) (hb : 14 ≤ shi
     change 0 ≤ quarterWeight644 X 1
     rw [weight_one_power hx]
     have hlog := Real.log_nonneg hx1
-    positivity
+    exact
+      mul_nonneg (div_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le) (by norm_num only))
+        (mul_nonneg (Real.rpow_nonneg hx.le _) (pow_nonneg (add_nonneg (by norm_num only) hlog) _))
   have hD (t : ℝ) (ht : 1 ≤ t) : 0 ≤ T t ∧ T t ≤ (5 / 12 : ℝ) * t⁻¹ ^ 2 :=
     section99_trivial_envelope ht
   have hmajor : ContinuousOn (fun t : ℝ ↦ (0.33 * W 1 * (5 / 12)) * t⁻¹ ^ 2) (Set.Icc 1 X) := by
@@ -287,12 +287,17 @@ private theorem trivial_upper_weight {r : ℝ} (hl : 316 ≤ r) (hb : 14 ≤ shi
     intervalIntegral.integral_mono_on hx1 hI₁ (hmajor.intervalIntegrable_of_Icc hx1)
       (fun t ht ↦ by
         have h₁ := mul_le_mul_of_nonneg_left (inner_density_upper hx1 hb ht.1 ht.2) (hD t ht.1).1
-        have h₂ := mul_le_mul_of_nonneg_right (hD t ht.1).2 (show 0 ≤ 0.33 * W 1 by positivity)
+        have h₂ :=
+          mul_le_mul_of_nonneg_right (hD t ht.1).2
+            (show 0 ≤ 0.33 * W 1 from mul_nonneg (by norm_num only) hw)
         change T t * deriv P t ≤ _
         change T t * deriv P t ≤ T t * (0.33 * W 1) at h₁
         linarith only [h₁, h₂])
   rw [intervalIntegral.integral_const_mul] at hi
-  have hin := hi.trans (mul_le_of_le_one_right (by positivity) (inv_sq_integral hx1))
+  have hin :=
+    hi.trans
+      (mul_le_of_le_one_right (mul_nonneg (mul_nonneg (by norm_num only) hw) (by norm_num only))
+        (inv_sq_integral hx1))
   have hout : 0 ≤ ∫ t in X..B, T t * deriv P t := by
     apply intervalIntegral.integral_nonneg hXB
     intro t ht
@@ -303,7 +308,7 @@ private theorem trivial_upper_weight {r : ℝ} (hl : 316 ≤ r) (hb : 14 ≤ shi
     rw [inv_one, one_pow, mul_one] at hj
     exact
       (by simpa only [P, one_mul] using h : P 1 * T 1 ≤ 0.24 * W 1 * T 1).trans
-        (mul_le_mul_of_nonneg_left hj (by positivity))
+        (mul_le_mul_of_nonneg_left hj (mul_nonneg (by norm_num only) hw))
   have hTX : T X ≤ (1 / 1000000 : ℝ) := by
     have h := (inv_le_inv₀ hx (by norm_num only : (0 : ℝ) < 1000)).2 hx1000
     have hh := pow_le_pow_left₀ (inv_nonneg.mpr hx.le) h 2

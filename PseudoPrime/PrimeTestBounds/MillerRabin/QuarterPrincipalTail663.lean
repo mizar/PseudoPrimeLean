@@ -265,7 +265,7 @@ private theorem main_conductor_antitone :
     4 * r * (quarterKernel656.transform (r ^ 2)⁻¹).re ≤
       4 * a * (quarterKernel656.transform (a ^ 2)⁻¹).re
   rw [he r (by linarith only [h₂]), he a (by linarith only [h₁])]
-  exact mul_le_mul_of_nonneg_left (hm ha hr har) (by positivity)
+  exact mul_le_mul_of_nonneg_left (hm ha hr har) (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
 
 private theorem main_conductor_midpoint :
     4 * (1319 / 4 : ℝ) * (quarterKernel656.transform ((1319 / 4 : ℝ) ^ 2)⁻¹).re ≤ 1.654812 := by
@@ -375,8 +375,9 @@ theorem quarter_tail_weight_deriv_nonpos_663 {x t : ℝ} (hx : 0 < x)
     unfold shiftedCoord
     exact ⟨by linarith only [h₁], by linarith only [h₀]⟩
   have hpoly : (3 / 5 : ℝ) * shiftedCoord x t - 5 * (11 / 10) ≤ 0 := by linarith only [hv.2]
-  have hf : 0 ≤ weightFactor x t := by
-    unfold weightFactor; positivity
+  have hf : 0 ≤ weightFactor x t :=
+    mul_nonneg (one_div_nonneg.mpr (Real.sqrt_nonneg _))
+      (div_nonneg (Real.exp_pos _).le (by norm_num only))
   have hd := log_deriv hx ht₀
   dsimp only at hd
   have hh : t * deriv (quarterWeight656 x) t ≤ 0 := by

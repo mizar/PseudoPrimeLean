@@ -47,10 +47,7 @@ theorem square_recovery_cell {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKo
   have hl := square_principal_of_psi70 hr (hb.trans hb') hGRH.riemann
   dsimp only at hl
   rw [mul_div_assoc, quarter_reflected_scale_eq hr0] at hl
-  have hscale : 0 ≤ quarterReflectedScale r := by
-    unfold quarterReflectedScale
-    have hz := Real.log_nonneg (by linarith only [hx] : 1 ≤ r ^ 2)
-    positivity
+  have hscale := quarter_scale_nonneg (show 1 ≤ r ^ 2 by linarith only [hx])
   have hprod :=
     mul_le_mul
       (show 4 * r + 3 * Real.log (2 * Real.pi) ≤ 4 * b + 3 * (1839 / 1000) by
@@ -60,10 +57,7 @@ theorem square_recovery_cell {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKo
     quarter_gamma_first_nonneg (z := Real.log (r ^ 2) + 21 / 8)
       (by linarith only [Real.log_nonneg (by linarith only [hx] : 1 ≤ r ^ 2)])
   have hy := quarter_shift_log_ge_twelve (by linarith only [hr] : 180 ≤ r)
-  have hz : 0 ≤ Real.log (r ^ 2) + 21 / 8 := by linarith only [hy]
-  have hd : 0 ≤ quarterGammaDensity (Real.log (r ^ 2) + 21 / 8) := by
-    rw [quarterGammaDensity, ite_eq_left hz]
-    positivity
+  have hd := quarter_gamma_density_nonneg (Real.log (r ^ 2) + 21 / 8)
   obtain ⟨p, hp, hw, hf⟩ :=
     square_uniform_witness hn ho hu hGRH hr (hb.trans hb') rfl hx hy (href.trans hH) ∅
       (fun k hk ↦ False.elim (Finset.notMem_empty k hk))

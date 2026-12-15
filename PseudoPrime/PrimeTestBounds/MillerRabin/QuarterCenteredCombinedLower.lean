@@ -15,6 +15,33 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleCenteredComb
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
+/-- At positive radius, the derivative estimate at one bounds the two
+variation terms after division by the radius. Both centered lower bounds
+use the same coefficients, obtained by scaling the first estimate by r/20. -/
+theorem quarter_combined_variation_cost {r : ℝ} (hr0 : 0 < r)
+    (hd : |refinedWeightDeriv 1| ≤ 81 / 1000 * (27 / 25 : ℝ) ^ 5) :
+    ((1 / 20 : ℝ) * r *
+            (3 * ((203 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 5) - 2 * (179 / 1000 : ℝ) +
+              4 * |refinedWeightDeriv 1|) +
+          (21 / 20 : ℝ) *
+            (3 * ((251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5) + 2 * |refinedWeightDeriv 1|)) /
+        r ≤
+      (27 / 25 : ℝ) ^ 5 * ((7 / 200 : ℝ) + (351 / 200 : ℝ) / r) := by
+  have hcV :
+    3 * ((203 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 5) - 2 * (179 / 1000 : ℝ) + 4 * |refinedWeightDeriv 1| ≤
+      (7 / 10 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
+    norm_num only at ⊢
+    linarith only [hd]
+  have hcN :
+    (21 / 20 : ℝ) * (3 * ((251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5) + 2 * |refinedWeightDeriv 1|) ≤
+      (351 / 200 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
+    norm_num only at ⊢
+    linarith only [hd]
+  have hV := mul_le_mul_of_nonneg_left hcV (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 1 / 20) hr0.le)
+  apply (div_le_iff₀ hr0).mpr
+  rw [mul_assoc _ (_ + _) r, add_mul, div_mul_cancel₀ _ hr0.ne']
+  linarith only [hV, hcN]
+
 /-- Under RH, the combined finite and full principal sums have a lower bound
 with the improved centered variation budget. The exact double-Abel identity
 retains the Chebyshev boundary term and the half-point correction. -/

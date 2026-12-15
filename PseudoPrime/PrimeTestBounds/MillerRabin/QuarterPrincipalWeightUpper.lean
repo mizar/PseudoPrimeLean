@@ -69,6 +69,6 @@ theorem quarter_weight_upper_any {X t C E R : ℝ} (hX : 0 < X) (ht : 0 < t) (hC
       simpa only [mul_comm] using (lt_div_iff₀ hX).mp hexp
     rw [quarter_weight_zero hX hout]
     have hE0 : 0 ≤ E := (Real.exp_pos _).le.trans hE
-    exact div_nonneg (mul_nonneg (pow_nonneg hC0 5) hE0) (by positivity)
+    exact div_nonneg (mul_nonneg (pow_nonneg hC0 5) hE0) (mul_nonneg (by norm_num only) hR0.le)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

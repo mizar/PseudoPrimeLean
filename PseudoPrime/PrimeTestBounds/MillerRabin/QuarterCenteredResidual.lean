@@ -45,17 +45,19 @@ theorem quarter_centered_residual_antitone : AntitoneOn quarterCenteredResidual 
   have hm := quarter_moment_scale_antitone hx hy hxy
   have hi := one_div_le_one_div_of_le hx0 hxy
   have hroot := one_div_le_one_div_of_le hs (Real.sqrt_le_sqrt hxy)
-  have hC : 0 ≤ ((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) := by positivity
+  have hC : 0 ≤ ((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) :=
+    mul_nonneg (by norm_num only) (Real.exp_pos _).le
   have hc' := mul_le_mul_of_nonneg_left hc (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4) hC)
   have hk' :=
     mul_le_mul_of_nonneg_left hk
       (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3 * (1839 / 1000 : ℝ)) hC)
   have hm' := mul_le_mul_of_nonneg_left hm hC
   have hi' :=
-    mul_le_mul_of_nonneg_left hi (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 * (29757 / 10000) by positivity)
+    mul_le_mul_of_nonneg_left hi
+      (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 * (29757 / 10000) by norm_num only)
   have hs' :=
     mul_le_mul_of_nonneg_left hroot
-      (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 * (526064 / 10000000) by positivity)
+      (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 * (526064 / 10000000) by norm_num only)
   dsimp only [quarterCenteredResidual, quarterReflectedScale, quarterMomentScale]
   ring_nf at hc' hk' hm' hi' hs' ⊢
   linarith only [hc', hk', hm', hi', hs']
@@ -82,13 +84,10 @@ theorem quarter_uniform_of_residual_prefix {n : ℕ} (hn : 1 < n) (ho : Odd n)
     exact
       quarter_reflected_of_moments hr2
         (quarter_moment_bounds_of_integrals hGRH.riemann quarter_moment_integral_bounds)
-  have hk : 0 ≤ quarterReflectedScale r := by
-    dsimp only [quarterReflectedScale]
-    have hl : 0 ≤ Real.log (r ^ 2) := Real.log_nonneg hr2
-    positivity
+  have hk := quarter_scale_nonneg hr2
   have he :=
     mul_le_mul_of_nonneg_right Analysis.log_two_mul_pi_lt.le
-      (show (0 : ℝ) ≤ 3 * quarterReflectedScale r by positivity)
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) hk)
   have hc :
     (4 * r) * quarterReflectedScale r + (39 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 2 + quarterMomentScale r +
           (3 / 8 : ℝ) * (2 * r) +

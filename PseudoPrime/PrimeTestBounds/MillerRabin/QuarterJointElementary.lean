@@ -36,8 +36,8 @@ theorem quarter_joint_power_deriv {a r t : ℝ} (ht : 0 < t) (hr : r ≠ 0) :
   · funext z
     ring
   · congr 1
-    field_simp [hr]
-    ring
+    simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+    linear_combination -(2 * a + 1 + 2⁻¹ * r⁻¹ - 2⁻¹ * Real.log t) * mul_inv_cancel₀ hr
 
 /-- The joint principal primitive differentiates to the explicit RH
 Chebyshev lower-bound integrand. Each power-log term is differentiated

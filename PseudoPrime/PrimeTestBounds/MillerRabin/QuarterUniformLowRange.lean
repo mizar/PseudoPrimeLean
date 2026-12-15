@@ -32,10 +32,7 @@ private theorem psi08_budget {r : ℝ} (hr : 1 ≤ r) (hgap : 0 < quarterPsi08Ga
       (27 / 25 : ℝ) ^ 5 * ((24439 / 50000 : ℝ) * r - 1151 / 5000 - 351 / (200 * r)) -
         3 * Real.log (2 * Real.pi) * quarterReflectedScale r := by
   have hp : 0 < r := lt_of_lt_of_le (by norm_num only) hr
-  have hlog := Real.log_nonneg (show (1 : ℝ) ≤ r ^ 2 by nlinarith only [hr])
-  have hpos : 0 ≤ quarterReflectedScale r := by
-    unfold quarterReflectedScale
-    positivity
+  have hpos := quarter_scale_nonneg (show 1 ≤ r ^ 2 by nlinarith only [hr])
   have hpi :=
     mul_le_mul_of_nonneg_right Analysis.log_two_mul_pi_lt.le
       (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) hpos)
@@ -75,7 +72,7 @@ private theorem uniform_witness_76_to533 {n : ℕ} (hn : 1 < n) (ho : Odd n)
   have hcenter := quarter_combined_of_psi hGRH.riemann hr1 hM (abs_le.mp hpsi).1
   have hf :
     ((61 / 250 : ℝ) * (4 / 5 * r) + 351 / 200) / r = 61 / 250 * (4 / 5) + 351 / (200 * r) := by
-    field_simp [hr0.ne']
+    rw [add_div, ← mul_assoc, mul_div_cancel_right₀ _ hr0.ne', div_div]
   rw [hf, div_eq_mul_inv (3 * Real.log (2 * Real.pi) * refinedWeight (1 / r ^ 2)),
     mul_assoc (3 * Real.log (2 * Real.pi)), ← div_eq_mul_inv (refinedWeight (1 / r ^ 2)),
     quarter_reflected_scale_eq hr0] at hcenter

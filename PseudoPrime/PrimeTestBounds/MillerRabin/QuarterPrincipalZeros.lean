@@ -110,7 +110,9 @@ theorem section104_low_abs_sum_bound {g : Fin 29 → ℝ}
         Rat.cast_natCast, Rat.cast_one] using (Rat.cast_le (K := ℝ)).mpr hs
     have hroot :=
       (Real.sqrt_le_sqrt hs').trans_eq
-        (Real.sqrt_sq (by positivity : 0 ≤ (section104RootCeiling i : ℝ) / 10000000))
+        (Real.sqrt_sq
+          (div_nonneg (Nat.cast_nonneg (section104RootCeiling i))
+            (by norm_num only : (0 : ℝ) ≤ 10000000)))
     have hb := section104_kernel_le_abs_endpoint hl' (hg i)
     apply hb.trans
     dsimp only [section104RatBound]
@@ -456,7 +458,7 @@ theorem section99_zero_lower_cancel {X : ℝ} (hX : 1 ≤ X) {ρ : ℂ} (hn : ρ
     rw [he, Complex.zero_re] at hre
     exact (lt_irrefl _ hre)
   have hdiff : (1 : ℂ) / s - 1 / ρ = -(13 / 25) / (ρ * s) := by
-    field_simp [hn, hs]
+    rw [div_sub_div _ _ hs hn, mul_comm s ρ, div_left_inj₀ (mul_ne_zero hn hs)]
     dsimp only [s]
     ring
   let A :=
@@ -512,12 +514,15 @@ theorem section99_lower_kernel_bound {b : ℝ} (hb : 14 ≤ b) {ρ : ℂ} (ht : 
     simp only [F, norm_mul, norm_div, norm_pow, Complex.norm_natCast, Complex.norm_real,
       Real.norm_of_nonneg hb0, ← mul_div_assoc]
     exact
-      div_le_div_of_nonneg_left (by positivity) (sq_pos_of_pos ht0)
-        (hpow _ (Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le j))))
+      div_le_div_of_nonneg_left
+        (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hb0 _)) (Nat.cast_nonneg _))
+        (sq_pos_of_pos ht0) (hpow _ (Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le j))))
   have hA : ‖-((b : ℂ) ^ 5 * (13 / 25) / (ρ * s))‖ ≤ b ^ 5 * (13 / 25) / t ^ 2 := by
     simp only [norm_neg, norm_mul, norm_div, norm_pow, Complex.norm_real, Real.norm_of_nonneg hb0,
       Complex.norm_ofNat]
-    exact div_le_div_of_nonneg_left (by positivity) (sq_pos_of_pos ht0) hprod
+    exact
+      div_le_div_of_nonneg_left (mul_nonneg (pow_nonneg hb0 _) (by norm_num only))
+        (sq_pos_of_pos ht0) hprod
   change ‖-((b : ℂ) ^ 5 * (13 / 25) / (ρ * s)) + ∑ j ∈ Finset.range 5, F j‖ ≤ _
   apply (norm_add_le _ _).trans
   refine (add_le_add hA ((norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ hF j))).trans ?_
@@ -556,19 +561,15 @@ theorem section99_zero_lower_error {X : ℝ} (hX : 1 ≤ X) (hb : 14 ≤ 14 / 5 
     section99ZeroIntegral X ρ =
       ((m : ℂ) * p * section99PhaseKernel ρ).re +
         3 * C * d * ((m : ℂ) * section99LowerKernel b ρ).re at he
-  rw [he, add_sub_cancel_left, abs_mul,
-    abs_of_nonneg
-      (by
-        dsimp only [C, d]; positivity)]
+  have hCd : 0 ≤ 3 * C * d :=
+    mul_nonneg (mul_nonneg (by norm_num only) (div_nonneg (Real.exp_pos _).le (by norm_num only)))
+      (Real.rpow_nonneg (zero_le_one.trans hX) _)
+  rw [he, add_sub_cancel_left, abs_mul, abs_of_nonneg hCd]
   have h := (Complex.abs_re_le_norm ((m : ℂ) * section99LowerKernel b ρ))
   rw [norm_mul, Complex.norm_natCast] at h
   have hh :=
     h.trans (mul_le_mul_of_nonneg_left (section99_lower_kernel_bound hb ht) (Nat.cast_nonneg m))
-  refine
-    (mul_le_mul_of_nonneg_left hh
-          (by
-            dsimp only [C, d]; positivity)).trans_eq
-      ?_
+  refine (mul_le_mul_of_nonneg_left hh hCd).trans_eq ?_
   rw [section99_weight_one_power (zero_lt_one.trans_le hX)]
   change
     3 * C * d * ((m : ℝ) * ((51 / 50) * b ^ 5 / |ρ.im| ^ 2)) =

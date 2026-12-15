@@ -54,8 +54,9 @@ private theorem margin_deriv {r : ℝ} (hr : 0 < r) :
     ring
   · simp only [id_eq, zero_mul, mul_one]
     rw [← hs2, Real.sqrt_sq (Real.sqrt_nonneg r)]
-    field_simp
-    ring
+    simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+    linear_combination
+      (4 * (1 + (Real.sqrt r)⁻¹ * Real.sqrt r) - 38 / 5 * (Real.sqrt r)⁻¹) * inv_mul_cancel₀ hS
 
 /-- The interior margin has positive derivative from radius 34 to 100.
 The logarithm and square-root bounds dominate the negative derivative term. -/

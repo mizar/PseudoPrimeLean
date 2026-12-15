@@ -107,9 +107,7 @@ theorem quarter_reflected59_of_moments (hm : QuarterMomentBounds) :
   have hep := mul_le_mul he hpow hq0 (by norm_num only : (0 : ℝ) ≤ 588 / 10000)
   have hp0 : 0 ≤ (588 / 10000 : ℝ) * (76447 / 6250000) := by norm_num only
   have hpoly := quarter_moment_polynomial_le hz0 hz
-  have hpoly0 : 0 ≤ quarterMomentPolynomial ((21 / 8 : ℝ) + Real.log 59) := by
-    dsimp only [quarterMomentPolynomial]
-    positivity
+  have hpoly0 := quarter_moment_polynomial_nonneg hz0
   have hproduct := mul_le_mul hep hpoly hpoly0 hp0
   have hbound :=
     mul_le_mul_of_nonneg_left hproduct (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 / 120 by norm_num only)

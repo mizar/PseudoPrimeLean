@@ -14,6 +14,18 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformPairGap
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
+/-- For a conductor at least one, its logarithm is nonnegative. Multiply
+the signs of the four factors to compare logarithmic cell endpoints. -/
+theorem quarter_conductor_nonneg {X : ℝ} (hx : 1 ≤ X) :
+    0 ≤
+      (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) * X ^ (-(27 / 25 : ℝ)) *
+        ((21 / 8 : ℝ) + Real.log X) ^ 5) := by
+  exact
+    mul_nonneg
+      (mul_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
+        (Real.rpow_nonneg (zero_le_one.trans hx) _))
+      (pow_nonneg (add_nonneg (by norm_num only) (Real.log_nonneg hx)) _)
+
 /-- Under GRH, a certified finite principal gap at an upper logarithmic endpoint
 yields a quarter-square rejecting prime throughout the cell. The conductor coefficient is
 nonnegative, so the upper endpoint bounds every input in the interval. -/
@@ -47,12 +59,7 @@ theorem quarter_uniform_cell {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [N
         (l : ℝ) ≤ (1 / 4 : ℝ) * Real.log n ^ 2 ∧
         ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
   have hX1 : (1 : ℝ) ≤ X := by linarith only [hX]
-  have hlog : 0 ≤ Real.log X := Real.log_nonneg hX1
-  have hc :
-    0 ≤
-      (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) * X ^ (-(27 / 25 : ℝ)) *
-        ((21 / 8 : ℝ) + Real.log X) ^ 5) := by
-    positivity
+  have hc := quarter_conductor_nonneg hX1
   have hm := mul_le_mul_of_nonneg_right (show 2 * Real.log n ≤ 2 * U by linarith only [hU]) hc
   have hgap' := hgap
   have hcert :

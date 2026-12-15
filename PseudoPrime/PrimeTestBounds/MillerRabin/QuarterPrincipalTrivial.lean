@@ -22,6 +22,23 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
+/-- The square-root and exponential factors in each principal weight have
+nonnegative product, so the density estimates preserve order. -/
+private theorem principal_factor_nonneg (t v : ℝ) :
+    0 ≤ 1 / Real.sqrt t * (Real.exp (-v) / 120) := by
+  exact
+    mul_nonneg (one_div_nonneg.mpr (Real.sqrt_nonneg _))
+      (div_nonneg (Real.exp_pos _).le (by norm_num only))
+
+/-- For positive t the factors t and exp b cancel after expanding the
+shifted weight, leaving the endpoint value times the power factor. -/
+private theorem principal_factor_cancel {t : ℝ} (ht : 0 < t) (a b c : ℝ) :
+    1 / Real.exp b * (Real.exp a * Real.exp b * t * Real.exp c / 120) / t =
+      Real.exp a / 120 * Real.exp c := by
+  apply (div_eq_iff ht.ne').mpr
+  rw [one_div, inv_mul_eq_div, div_eq_iff (Real.exp_ne_zero _)]
+  ring
+
 /-- On positive inputs the exponential prefactor divided by the input is
 its endpoint value times the power with exponent minus twelve twenty-fifths. -/
 private theorem section99_factor_div {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
@@ -36,7 +53,7 @@ private theorem section99_factor_div {X t : ℝ} (hx : 0 < X) (ht : 0 < t) :
         Real.log t * -(12 / 25) := by
     ring
   rw [he, Real.exp_add, Real.exp_add, Real.exp_add, Real.exp_log ht]
-  field_simp [ht.ne', Real.exp_ne_zero]
+  exact principal_factor_cancel ht _ _ _
 
 /-- On the inner support the second Abel density is at most 0.28 times
 the physical weight at one. The shifted coordinate controls the sign
@@ -73,8 +90,7 @@ theorem section99_inner_density_upper {X t : ℝ} (hx : 1 ≤ X) (hb : 14 ≤ qu
         linarith only [hv]
       nlinarith only [hv5, pow_nonneg hb0 5, mul_nonpos_of_nonneg_of_nonpos h hn]
   have hp : t ^ (-(12 / 25 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos ht (by norm_num only)
-  have hF : 0 ≤ F := by
-    dsimp only [F, quarterFactor570]; positivity
+  have hF : 0 ≤ F := by exact principal_factor_nonneg _ _
   have hw : quarterWeight570 X 1 = F * b ^ 5 := by
     unfold F b quarterWeight570 quarterFactor570 quarterCoord570
     ring
@@ -87,7 +103,7 @@ theorem section99_inner_density_upper {X t : ℝ} (hx : 1 ≤ X) (hb : 14 ≤ qu
     _ ≤ _ := by
       have h :=
         mul_le_mul_of_nonneg_right (mul_le_of_le_one_right hF hp)
-          (show 0 ≤ 0.28 * b ^ 5 by positivity)
+          (show 0 ≤ 0.28 * b ^ 5 from mul_nonneg (by norm_num only) (pow_nonneg hb0 _))
       linarith only [h]
 
 /-- The logarithmic trivial-zero series is nonnegative and bounded by
@@ -114,7 +130,7 @@ private theorem section99_trivial_envelope {t : ℝ} (ht : 1 ≤ t) :
         tsum_mul_left, LLS.tsum_shifted_basel_eq]
       ring
     rw [hT, inv_one, one_pow, mul_one]
-    exact ⟨by positivity, hπ⟩
+    exact ⟨div_nonneg (sq_nonneg _) (by norm_num only), hπ⟩
   · exact
       ⟨AnalyticNumberTheory.RiemannZeta.triv_nonneg hlt,
         (AnalyticNumberTheory.RiemannZeta.triv_decay hlt).trans
@@ -147,8 +163,7 @@ private theorem section99_deriv_one_le {X : ℝ} (hx : 0 < X) (hb : 14 ≤ quart
   let v := quarterCoord570 X 1
   let F := quarterFactor570 X 1
   have hv : 0 ≤ v := by linarith only [hb]
-  have hF : 0 ≤ F := by
-    dsimp only [F, quarterFactor570]; positivity
+  have hF : 0 ≤ F := by exact principal_factor_nonneg _ _
   have h := quarter_log_deriv_570 hx (zero_lt_one : (0 : ℝ) < 1)
   rw [one_mul] at h
   have hw : quarterWeight570 X 1 = F * v ^ 5 := by
@@ -188,7 +203,8 @@ private theorem section99_cutoff_weight_bound {X : ℝ} (hX : 1 ≤ X) :
   have hf : (357 / 125 : ℝ) ^ 5 * Real.exp (-(357 / 125)) / 120 ≤ 2 := by
     have h := mul_le_mul_of_nonneg_left he (by norm_num only : (0 : ℝ) ≤ (357 / 125) ^ 5)
     linarith only [h]
-  have hp : 0 ≤ (357 / 125 : ℝ) ^ 5 * Real.exp (-(357 / 125)) / 120 := by positivity
+  have hp : 0 ≤ (357 / 125 : ℝ) ^ 5 * Real.exp (-(357 / 125)) / 120 :=
+    div_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le) (by norm_num only)
   unfold quarterWeight570
   rw [div_self hx.ne', Real.log_one, sub_zero]
   dsimp only
@@ -231,7 +247,9 @@ theorem quarter_trivial_upper_weight {r : ℝ} (hl : 292 ≤ r) (hb : 14 ≤ qua
     change 0 ≤ quarterWeight570 X 1
     rw [section99_weight_one_power hx]
     have hlog := Real.log_nonneg hx1
-    positivity
+    exact
+      mul_nonneg (div_nonneg (Real.exp_pos _).le (by norm_num only))
+        (mul_nonneg (Real.rpow_nonneg hx.le _) (pow_nonneg (add_nonneg (by norm_num only) hlog) _))
   have hD (t : ℝ) (ht : 1 ≤ t) : 0 ≤ T t ∧ T t ≤ (5 / 12 : ℝ) * t⁻¹ ^ 2 :=
     section99_trivial_envelope ht
   have hmajor : ContinuousOn (fun t : ℝ ↦ (0.28 * W 1 * (5 / 12)) * t⁻¹ ^ 2) (Set.Icc 1 X) := by
@@ -244,12 +262,17 @@ theorem quarter_trivial_upper_weight {r : ℝ} (hl : 292 ≤ r) (hb : 14 ≤ qua
       (fun t ht ↦ by
         have h₁ :=
           mul_le_mul_of_nonneg_left (section99_inner_density_upper hx1 hb ht.1 ht.2) (hD t ht.1).1
-        have h₂ := mul_le_mul_of_nonneg_right (hD t ht.1).2 (show 0 ≤ 0.28 * W 1 by positivity)
+        have h₂ :=
+          mul_le_mul_of_nonneg_right (hD t ht.1).2
+            (show 0 ≤ 0.28 * W 1 from mul_nonneg (by norm_num only) hw)
         change T t * deriv P t ≤ _
         change T t * deriv P t ≤ T t * (0.28 * W 1) at h₁
         linarith only [h₁, h₂])
   rw [intervalIntegral.integral_const_mul] at hi
-  have hin := hi.trans (mul_le_of_le_one_right (by positivity) (section99_inv_sq_integral hx1))
+  have hin :=
+    hi.trans
+      (mul_le_of_le_one_right (mul_nonneg (mul_nonneg (by norm_num only) hw) (by norm_num only))
+        (section99_inv_sq_integral hx1))
   have hout : 0 ≤ ∫ t in X..B, T t * deriv P t := by
     apply intervalIntegral.integral_nonneg hXB
     intro t ht
@@ -260,7 +283,7 @@ theorem quarter_trivial_upper_weight {r : ℝ} (hl : 292 ≤ r) (hb : 14 ≤ qua
     rw [inv_one, one_pow, mul_one] at hj
     exact
       (by simpa only [P, one_mul] using h : P 1 * T 1 ≤ (1 / 5) * W 1 * T 1).trans
-        (mul_le_mul_of_nonneg_left hj (by positivity))
+        (mul_le_mul_of_nonneg_left hj (mul_nonneg (by norm_num only) hw))
   have hTX : T X ≤ (1 / 1000000 : ℝ) := by
     have h := (inv_le_inv₀ hx (by norm_num only : (0 : ℝ) < 1000)).2 hx1000
     have hh := pow_le_pow_left₀ (inv_nonneg.mpr hx.le) h 2

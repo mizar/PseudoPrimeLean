@@ -61,7 +61,7 @@ theorem quarter_centered_combined_error (hRH : RiemannHypothesis) {x : ℝ} (hx 
       _ ≤ _ := mul_le_mul_of_nonneg_left hE (abs_nonneg _)
   have hv :=
     mul_le_mul_of_nonneg_left quarter_combined_variation_sqrt
-      (show (0 : ℝ) ≤ (1 / 20 : ℝ) * Real.sqrt x by positivity)
+      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 1 / 20) (Real.sqrt_nonneg x))
   have hn :=
     mul_le_mul_of_nonneg_left quarter_combined_variation_unweighted
       (show (0 : ℝ) ≤ (21 / 20 : ℝ) by norm_num only)

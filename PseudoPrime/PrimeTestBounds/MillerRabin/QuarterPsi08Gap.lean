@@ -204,10 +204,9 @@ theorem uniform_analytic_gap_concave {η τ : ℝ} (hτ : 2 ≤ τ) :
               (quarter_psi08_reflected_convex.smul hC)).sub
           (quarter_psi08_euler_convex.smul (show (0 : ℝ) ≤ 4 by norm_num only))).congr
       ?_
-  intro r hr
-  have hp : r ≠ 0 := ne_of_gt (lt_of_lt_of_le (by norm_num only : (0 : ℝ) < 42) hr)
+  intro r _
   simp only [Pi.sub_apply, smul_eq_mul, id_eq, uniformAnalyticGap, a, C, c]
-  rw [show (351 / (200 * r) : ℝ) = (351 / 200) * r⁻¹ by field_simp [hp]]
+  rw [← div_div (351 : ℝ) 200 r, div_eq_mul_inv _ r]
   ring
 
 /-- The quarter gap inherits concavity on radii at least 42. -/
@@ -246,10 +245,9 @@ theorem uniform_analytic_gap_concave_25 {η τ : ℝ} (hτ : 2 ≤ τ) (hτ' : �
     (uniform_errors_convex (zero_le_two.trans hτ) hτ').smul (show 0 ≤ C by norm_num only [C, a])
   have hE := uniform_euler_convex.smul (show (0 : ℝ) ≤ 4 by norm_num only)
   refine (((hlin.sub hi).sub herr).sub hE).congr ?_
-  intro r hr
-  have hp : r ≠ 0 := ne_of_gt ((show (0 : ℝ) < 25 by norm_num only).trans_le hr)
+  intro r _
   simp only [Pi.sub_apply, smul_eq_mul, id_eq, uniformAnalyticGap, a, C, c]
-  rw [show (351 / (200 * r) : ℝ) = (351 / 200) * r⁻¹ by field_simp [hp]]
+  rw [← div_div (351 : ℝ) 200 r, div_eq_mul_inv _ r]
   ring
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

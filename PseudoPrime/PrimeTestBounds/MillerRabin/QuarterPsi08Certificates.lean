@@ -112,8 +112,7 @@ theorem quarter_psi08_gap_right : (1 / 2000 : ℝ) < quarterPsi08Gap (533 / 2) :
   have hpoly :
     r ^ (-(54 / 25 : ℝ)) * quarterMomentPolynomial z ≤ P * quarterMomentPolynomial Z := by
     apply mul_le_mul hP (quarter_moment_polynomial_le hz hZ) _ (hp.trans hP)
-    unfold quarterMomentPolynomial
-    positivity
+    exact quarter_moment_polynomial_nonneg hz
   change 1 / 2000 < quarterPsi08Gap r
   unfold quarterPsi08Gap quarterEulerClosedTailCap
   dsimp only [z] at hpow hpoly
@@ -160,8 +159,7 @@ theorem uniform_gap_lower_inputs {η τ r a b l P S T : ℝ} (hτ : 2 ≤ τ) (h
   have hpoly :
     r ^ (-(54 / 25 : ℝ)) * quarterMomentPolynomial z ≤ P * quarterMomentPolynomial Z := by
     apply mul_le_mul hP (quarter_moment_polynomial_le hz hZ) _ (hp.trans hP)
-    unfold quarterMomentPolynomial
-    positivity
+    exact quarter_moment_polynomial_nonneg hz
   have hrec : (351 : ℝ) / (200 * r) ≤ 351 / (200 * a) :=
     div_le_div_of_nonneg_left (by norm_num only) (mul_pos (by norm_num only) ha)
       (mul_le_mul_of_nonneg_left har (by norm_num only))
@@ -214,8 +212,7 @@ private theorem gap_lower_of_inputs {r a b l P S T : ℝ} (ha : 0 < a) (har : a 
   have hpoly :
     r ^ (-(54 / 25 : ℝ)) * quarterMomentPolynomial z ≤ P * quarterMomentPolynomial Z := by
     apply mul_le_mul hP (quarter_moment_polynomial_le hz hZ) _ (hp.trans hP)
-    unfold quarterMomentPolynomial
-    positivity
+    exact quarter_moment_polynomial_nonneg hz
   have hrec : (351 : ℝ) / (200 * r) ≤ 351 / (200 * a) :=
     div_le_div_of_nonneg_left (by norm_num only) (mul_pos (by norm_num only) ha)
       (mul_le_mul_of_nonneg_left har (by norm_num only))
