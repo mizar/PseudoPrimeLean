@@ -50,9 +50,38 @@ theorem height_lt_base_of_power_bound {p H a d : ℕ} (hp : 1 < p) (hd : d < a)
   have hh := (Nat.pow_le_pow_left (Nat.le_of_not_gt hn) a).trans hheight
   exact (not_le_of_gt (Nat.pow_lt_pow_right hp hd)) hh
 
+/-- For a prime with log at least 10^12, every logarithmic power needed by the fiber
+cutoffs is at most the prime. Raise the exponential bound at scale 5000 to that power. -/
+private theorem fiber_log_power {p n : ℕ} [Fact p.Prime] (hlog : (10 : ℝ) ^ 12 ≤ Real.log p)
+    (hn : n ≤ 5000) : (1 + Real.log p) ^ n ≤ (p : ℝ) := by
+  have hp : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
+  have hz : (2000000000 : ℝ) ≤ Real.log p :=
+    (by norm_num only : (2000000000 : ℝ) ≤ 10 ^ 12).trans hlog
+  have hb : 1 + Real.log p ≤ Real.exp (Real.log p / 5000) :=
+    (show 1 + Real.log p ≤ 32 * Real.log p by linarith only [hz]).trans
+      (Analysis.thirty_two_mul_le_exp_div_five_thousand hz)
+  have hbase : 1 ≤ 1 + Real.log p := by linarith only [hz]
+  calc
+    _ ≤ (1 + Real.log p) ^ 5000 := pow_le_pow_right₀ hbase hn
+    _ ≤ Real.exp (Real.log p / 5000) ^ 5000 := pow_le_pow_left₀ (zero_le_one.trans hbase) hb _
+    _ = p := by
+      rw [← Real.exp_natCast_mul, Nat.cast_ofNat, mul_div_cancel₀ _ (by norm_num only),
+        Real.exp_log hp]
+
+/-- For a coefficient below the prime, multiply by a positive logarithmic factor of
+degree at most 5000. The fiber estimates use the resulting strict square bound. -/
+private theorem fiber_log_margin {p n : ℕ} [Fact p.Prime] {C : ℝ} (hc : C < p)
+    (hlog : (10 : ℝ) ^ 12 ≤ Real.log p) (hn : n ≤ 5000) :
+    C * (1 + Real.log p) ^ n < (p : ℝ) ^ 2 := by
+  have hpos : 0 < 1 + Real.log p := by linarith only [hlog]
+  rw [pow_two]
+  exact
+    (mul_lt_mul_of_pos_right hc (pow_pos hpos n)).trans_le
+      (mul_le_mul_of_nonneg_left (fiber_log_power hlog hn) (Nat.cast_nonneg p))
+
 /-- At the prescribed threshold, the log-square energy estimate supplies the
-explicit finite-fiber budget. The coefficient uses exponent 1 and the
-logarithmic factor uses exponent 2, leaving the strict margin 3. -/
+explicit finite-fiber budget. The product of the coefficient and the logarithmic
+factor is below the square of the prime, hence below its cube. -/
 theorem fixed_log_square_finite_fiber_energy_budget {p H k : ℕ} [Fact p.Prime] (hodd : Odd p)
     (hlarge : explicitFiniteFiberPrimeThreshold (1388714689827) ≤ p) (hHp : H < p)
     (htop : (H : ℝ) ≤ (p : ℝ) ^ (5 / 28 : ℝ)) (hcut : p ^ 125 ≤ k ^ 68)
@@ -66,7 +95,6 @@ theorem fixed_log_square_finite_fiber_energy_budget {p H k : ℕ} [Fact p.Prime]
       finiteFiberCountCoefficient_136_68_lt_double_exp.le hA (by norm_num only)
   have hPgt := one_lt_explicit_finite_fiber_threshold (1388714689827)
   have hpR : (1 : ℝ) ≤ p := Nat.one_le_cast.mpr (hPgt.le.trans hlarge)
-  have hpPos : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
   have hPcast : (explicitFiniteFiberPrimeThreshold (1388714689827) : ℝ) ≤ p := by
     exact_mod_cast hlarge
   have hcoeffCast :
@@ -84,39 +112,9 @@ theorem fixed_log_square_finite_fiber_energy_budget {p H k : ℕ} [Fact p.Prime]
       (le_trans (by norm_num only : (2000000000 : ℝ) ≤ 20000000000) hzsmall)
   have hlogLower : (10 : ℝ) ^ 12 ≤ Real.log p := by
     exact (by norm_num only : (10 : ℝ) ^ 12 ≤ 10 ^ 20).trans hL
-  have hfactor : 1 + Real.log p ≤ (p : ℝ) ^ (1 / 2000 : ℝ) := by
-    have hsmall := Analysis.thirty_two_mul_le_exp_div_two_thousand hlogLower
-    have hone : 1 + Real.log p ≤ 32 * Real.log p := by nlinarith only [hlogLower]
-    rw [Real.rpow_def_of_pos hpPos]
-    calc
-      1 + Real.log p ≤ 32 * Real.log p := hone
-      _ ≤ Real.exp (Real.log p / 2000) := hsmall
-      _ = Real.exp (Real.log p * (1 / 2000 : ℝ)) := by
-        congr 1; ring
-  have hlogPow : (1 + Real.log p) ^ (2 * 68) ≤ (p : ℝ) ^ 2 := by
-    have hraised := pow_le_pow_left₀ (by positivity : 0 ≤ 1 + Real.log p) hfactor (2 * 68)
-    have hconvert : ((p : ℝ) ^ (1 / 2000 : ℝ)) ^ (2 * 68) = (p : ℝ) ^ (17 / 250 : ℝ) := by
-      rw [← Real.rpow_mul_natCast (Nat.cast_nonneg p)]
-      congr 1
-      norm_num only
-    have hexp : (17 / 250 : ℝ) ≤ 2 := by norm_num only
-    have hpower : Real.rpow (p : ℝ) (17 / 250 : ℝ) ≤ Real.rpow (p : ℝ) (2 : ℝ) :=
-      Real.rpow_le_rpow_of_exponent_le hpR hexp
-    exact hraised.trans_eq hconvert |>.trans (hpower.trans_eq (Real.rpow_natCast (p : ℝ) 2))
-  have hmargin :
-    (2 ^ 176 : ℝ) ^ 68 * (finiteFiberCountCoefficient 136 68 : ℝ) ^ (13 * 68) *
-        (1 + Real.log p) ^ (2 * 68) <
-      (p : ℝ) ^ 3 := by
-    calc
-      _ ≤
-          ((2 ^ 176 : ℝ) ^ 68 * (finiteFiberCountCoefficient 136 68 : ℝ) ^ (13 * 68)) *
-            (p : ℝ) ^ 2 :=
-        by gcongr
-      _ < (p : ℝ) * (p : ℝ) ^ 2 := mul_lt_mul_of_pos_right hcoeff (by positivity)
-      _ = (p : ℝ) ^ 3 := by
-        calc
-          _ = (p : ℝ) ^ 1 * (p : ℝ) ^ 2 := by rw [pow_one]
-          _ = _ := by rw [← pow_add]
+  have hmargin :=
+    (fiber_log_margin (n := 2 * 68) hcoeff hlogLower (by decide)).trans_le
+      (pow_le_pow_right₀ hpR (by decide : 2 ≤ 3))
   have henergy :=
     thirteenth_energy_power_lt_of_log_square_slack hodd 68 (finiteFiberCountCoefficient 136 68) 3
       hmargin
@@ -253,7 +251,6 @@ theorem fiber_logSq_energy_40_74 {p H k : ℕ} [Fact p.Prime] (hodd : Odd p)
       finiteFiberCountCoefficient_80_40_lt_double_exp.le hA (by norm_num only)
   have hPgt := one_lt_explicit_finite_fiber_threshold 283000007562
   have hpR : (1 : ℝ) ≤ p := Nat.one_le_cast.mpr (hPgt.le.trans hlarge)
-  have hpPos : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
   have hPcast : (explicitFiniteFiberPrimeThreshold 283000007562 : ℝ) ≤ p := by exact_mod_cast hlarge
   have hcoeffCast :
     (2 ^ 176 : ℝ) ^ 40 * (finiteFiberCountCoefficient 80 40 : ℝ) ^ (13 * 40) <
@@ -270,39 +267,9 @@ theorem fiber_logSq_energy_40_74 {p H k : ℕ} [Fact p.Prime] (hodd : Odd p)
       (le_trans (by norm_num only : (2000000000 : ℝ) ≤ 20000000000) hzsmall)
   have hlogLower : (10 : ℝ) ^ 12 ≤ Real.log p := by
     exact (by norm_num only : (10 : ℝ) ^ 12 ≤ 10 ^ 20).trans hL
-  have hfactor : 1 + Real.log p ≤ (p : ℝ) ^ (1 / 2000 : ℝ) := by
-    have hsmall := Analysis.thirty_two_mul_le_exp_div_two_thousand hlogLower
-    have hone : 1 + Real.log p ≤ 32 * Real.log p := by nlinarith only [hlogLower]
-    rw [Real.rpow_def_of_pos hpPos]
-    calc
-      1 + Real.log p ≤ 32 * Real.log p := hone
-      _ ≤ Real.exp (Real.log p / 2000) := hsmall
-      _ = Real.exp (Real.log p * (1 / 2000 : ℝ)) := by
-        congr 1; ring
-  have hlogPow : (1 + Real.log p) ^ (2 * 40) ≤ (p : ℝ) ^ 2 := by
-    have hraised := pow_le_pow_left₀ (by positivity : 0 ≤ 1 + Real.log p) hfactor (2 * 40)
-    have hconvert : ((p : ℝ) ^ (1 / 2000 : ℝ)) ^ (2 * 40) = (p : ℝ) ^ (1 / 25 : ℝ) := by
-      rw [← Real.rpow_mul_natCast (Nat.cast_nonneg p)]
-      congr 1
-      norm_num only
-    have hexp : (1 / 25 : ℝ) ≤ 2 := by norm_num only
-    have hpower : Real.rpow (p : ℝ) (1 / 25 : ℝ) ≤ Real.rpow (p : ℝ) (2 : ℝ) :=
-      Real.rpow_le_rpow_of_exponent_le hpR hexp
-    exact hraised.trans_eq hconvert |>.trans (hpower.trans_eq (Real.rpow_natCast (p : ℝ) 2))
-  have hmargin :
-    (2 ^ 176 : ℝ) ^ 40 * (finiteFiberCountCoefficient 80 40 : ℝ) ^ (13 * 40) *
-        (1 + Real.log p) ^ (2 * 40) <
-      (p : ℝ) ^ 3 := by
-    calc
-      _ ≤
-          ((2 ^ 176 : ℝ) ^ 40 * (finiteFiberCountCoefficient 80 40 : ℝ) ^ (13 * 40)) *
-            (p : ℝ) ^ 2 :=
-        by gcongr
-      _ < (p : ℝ) * (p : ℝ) ^ 2 := mul_lt_mul_of_pos_right hcoeff (by positivity)
-      _ = (p : ℝ) ^ 3 := by
-        calc
-          _ = (p : ℝ) ^ 1 * (p : ℝ) ^ 2 := by rw [pow_one]
-          _ = _ := by rw [← pow_add]
+  have hmargin :=
+    (fiber_log_margin (n := 2 * 40) hcoeff hlogLower (by decide)).trans_le
+      (pow_le_pow_right₀ hpR (by decide : 2 ≤ 3))
   have henergy :=
     thirteenth_energy_power_lt_of_log_square_slack hodd 40 (finiteFiberCountCoefficient 80 40) 3
       hmargin
@@ -330,7 +297,6 @@ theorem fiber_logSq_energy_38_70 {p H k : ℕ} [Fact p.Prime] (hodd : Odd p)
       finiteFiberCountCoefficient_76_38_lt_double_exp.le hA (by norm_num only)
   have hPgt := one_lt_explicit_finite_fiber_threshold 242591045876
   have hpR : (1 : ℝ) ≤ p := Nat.one_le_cast.mpr (hPgt.le.trans hlarge)
-  have hpPos : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
   have hPcast : (explicitFiniteFiberPrimeThreshold 242591045876 : ℝ) ≤ p := by exact_mod_cast hlarge
   have hcoeffCast :
     (2 ^ 176 : ℝ) ^ 38 * (finiteFiberCountCoefficient 76 38 : ℝ) ^ (13 * 38) <
@@ -347,39 +313,9 @@ theorem fiber_logSq_energy_38_70 {p H k : ℕ} [Fact p.Prime] (hodd : Odd p)
       (le_trans (by norm_num only : (2000000000 : ℝ) ≤ 20000000000) hzsmall)
   have hlogLower : (10 : ℝ) ^ 12 ≤ Real.log p := by
     exact (by norm_num only : (10 : ℝ) ^ 12 ≤ 10 ^ 20).trans hL
-  have hfactor : 1 + Real.log p ≤ (p : ℝ) ^ (1 / 2000 : ℝ) := by
-    have hsmall := Analysis.thirty_two_mul_le_exp_div_two_thousand hlogLower
-    have hone : 1 + Real.log p ≤ 32 * Real.log p := by nlinarith only [hlogLower]
-    rw [Real.rpow_def_of_pos hpPos]
-    calc
-      1 + Real.log p ≤ 32 * Real.log p := hone
-      _ ≤ Real.exp (Real.log p / 2000) := hsmall
-      _ = Real.exp (Real.log p * (1 / 2000 : ℝ)) := by
-        congr 1; ring
-  have hlogPow : (1 + Real.log p) ^ (2 * 38) ≤ (p : ℝ) ^ 2 := by
-    have hraised := pow_le_pow_left₀ (by positivity : 0 ≤ 1 + Real.log p) hfactor (2 * 38)
-    have hconvert : ((p : ℝ) ^ (1 / 2000 : ℝ)) ^ (2 * 38) = (p : ℝ) ^ (19 / 500 : ℝ) := by
-      rw [← Real.rpow_mul_natCast (Nat.cast_nonneg p)]
-      congr 1
-      norm_num only
-    have hexp : (19 / 500 : ℝ) ≤ 2 := by norm_num only
-    have hpower : Real.rpow (p : ℝ) (19 / 500 : ℝ) ≤ Real.rpow (p : ℝ) (2 : ℝ) :=
-      Real.rpow_le_rpow_of_exponent_le hpR hexp
-    exact hraised.trans_eq hconvert |>.trans (hpower.trans_eq (Real.rpow_natCast (p : ℝ) 2))
-  have hmargin :
-    (2 ^ 176 : ℝ) ^ 38 * (finiteFiberCountCoefficient 76 38 : ℝ) ^ (13 * 38) *
-        (1 + Real.log p) ^ (2 * 38) <
-      (p : ℝ) ^ 3 := by
-    calc
-      _ ≤
-          ((2 ^ 176 : ℝ) ^ 38 * (finiteFiberCountCoefficient 76 38 : ℝ) ^ (13 * 38)) *
-            (p : ℝ) ^ 2 :=
-        by gcongr
-      _ < (p : ℝ) * (p : ℝ) ^ 2 := mul_lt_mul_of_pos_right hcoeff (by positivity)
-      _ = (p : ℝ) ^ 3 := by
-        calc
-          _ = (p : ℝ) ^ 1 * (p : ℝ) ^ 2 := by rw [pow_one]
-          _ = _ := by rw [← pow_add]
+  have hmargin :=
+    (fiber_log_margin (n := 2 * 38) hcoeff hlogLower (by decide)).trans_le
+      (pow_le_pow_right₀ hpR (by decide : 2 ≤ 3))
   have henergy :=
     thirteenth_energy_power_lt_of_log_square_slack hodd 38 (finiteFiberCountCoefficient 76 38) 3
       hmargin
@@ -521,7 +457,6 @@ theorem fiber_logSq_energy_32_59 {p H k : ℕ} [Fact p.Prime] (hodd : Odd p)
       finiteFiberCountCoefficient_64_32_lt_double_exp.le hA (by norm_num only)
   have hPgt := one_lt_explicit_finite_fiber_threshold 145000006050
   have hpR : (1 : ℝ) ≤ p := Nat.one_le_cast.mpr (hPgt.le.trans hlarge)
-  have hpPos : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
   have hPcast : (explicitFiniteFiberPrimeThreshold 145000006050 : ℝ) ≤ p := by exact_mod_cast hlarge
   have hcoeffCast :
     (2 ^ 176 : ℝ) ^ 32 * (finiteFiberCountCoefficient 64 32 : ℝ) ^ (13 * 32) <
@@ -538,39 +473,9 @@ theorem fiber_logSq_energy_32_59 {p H k : ℕ} [Fact p.Prime] (hodd : Odd p)
       (le_trans (by norm_num only : (2000000000 : ℝ) ≤ 20000000000) hzsmall)
   have hlogLower : (10 : ℝ) ^ 12 ≤ Real.log p :=
     (by norm_num only : (10 : ℝ) ^ 12 ≤ 10 ^ 20).trans hL
-  have hfactor : 1 + Real.log p ≤ (p : ℝ) ^ (1 / 2000 : ℝ) := by
-    have hsmall := Analysis.thirty_two_mul_le_exp_div_two_thousand hlogLower
-    have hone : 1 + Real.log p ≤ 32 * Real.log p := by nlinarith only [hlogLower]
-    rw [Real.rpow_def_of_pos hpPos]
-    calc
-      1 + Real.log p ≤ 32 * Real.log p := hone
-      _ ≤ Real.exp (Real.log p / 2000) := hsmall
-      _ = Real.exp (Real.log p * (1 / 2000 : ℝ)) := by
-        congr 1; ring
-  have hlogPow : (1 + Real.log p) ^ (2 * 32) ≤ (p : ℝ) ^ 2 := by
-    have hraised := pow_le_pow_left₀ (by positivity : 0 ≤ 1 + Real.log p) hfactor (2 * 32)
-    have hconvert : ((p : ℝ) ^ (1 / 2000 : ℝ)) ^ (2 * 32) = (p : ℝ) ^ (4 / 125 : ℝ) := by
-      rw [← Real.rpow_mul_natCast (Nat.cast_nonneg p)]
-      congr 1
-      norm_num only
-    have hexp : (4 / 125 : ℝ) ≤ 2 := by norm_num only
-    have hpower : Real.rpow (p : ℝ) (4 / 125 : ℝ) ≤ Real.rpow (p : ℝ) (2 : ℝ) :=
-      Real.rpow_le_rpow_of_exponent_le hpR hexp
-    exact hraised.trans_eq hconvert |>.trans (hpower.trans_eq (Real.rpow_natCast (p : ℝ) 2))
-  have hmargin :
-    (2 ^ 176 : ℝ) ^ 32 * (finiteFiberCountCoefficient 64 32 : ℝ) ^ (13 * 32) *
-        (1 + Real.log p) ^ (2 * 32) <
-      (p : ℝ) ^ 3 := by
-    calc
-      _ ≤
-          ((2 ^ 176 : ℝ) ^ 32 * (finiteFiberCountCoefficient 64 32 : ℝ) ^ (13 * 32)) *
-            (p : ℝ) ^ 2 :=
-        by gcongr
-      _ < (p : ℝ) * (p : ℝ) ^ 2 := mul_lt_mul_of_pos_right hcoeff (by positivity)
-      _ = (p : ℝ) ^ 3 := by
-        calc
-          _ = (p : ℝ) ^ 1 * (p : ℝ) ^ 2 := by rw [pow_one]
-          _ = _ := by rw [← pow_add]
+  have hmargin :=
+    (fiber_log_margin (n := 2 * 32) hcoeff hlogLower (by decide)).trans_le
+      (pow_le_pow_right₀ hpR (by decide : 2 ≤ 3))
   have henergy :=
     thirteenth_energy_power_lt_of_log_square_slack hodd 32 (finiteFiberCountCoefficient 64 32) 3
       hmargin
@@ -638,7 +543,7 @@ theorem exists_fixed_finite_fiber_interval_bound_32_59 {p : ℕ} [Fact p.Prime] 
   exact (Nat.mul_le_mul_left (p * heilbronnEnergy p) hmono).trans_lt hb
 
 /-- At scale 19/10, the logarithmic-square energy estimate gives the
-finite-fiber budget above P(4449271510), with energy exponent three. -/
+finite-fiber budget above P(u) for u ≥ 76598623, with energy exponent three. -/
 theorem fiber_logSq_energy_10_19 {p H k u : ℕ} [Fact p.Prime] (hodd : Odd p) (hu : 76598623 ≤ u)
     (hlarge : explicitFiniteFiberPrimeThreshold u ≤ p) (hHp : H < p)
     (htop : (H : ℝ) ≤ (p : ℝ) ^ (5 / 28 : ℝ)) (hcut : p ^ 19 ≤ k ^ 10)
@@ -653,7 +558,6 @@ theorem fiber_logSq_energy_10_19 {p H k u : ℕ} [Fact p.Prime] (hodd : Odd p) (
       (Nat.lt_of_lt_of_le (by norm_num only : 76598622 < 76598623) hu)
   have hPgt := one_lt_explicit_finite_fiber_threshold u
   have hpR : (1 : ℝ) ≤ p := Nat.one_le_cast.mpr (hPgt.le.trans hlarge)
-  have hpPos : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
   have hPcast : (explicitFiniteFiberPrimeThreshold u : ℝ) ≤ p := by exact_mod_cast hlarge
   have hcoeffCast :
     (2 ^ 176 : ℝ) ^ 10 * (finiteFiberCountCoefficient 20 10 : ℝ) ^ (13 * 10) <
@@ -665,39 +569,9 @@ theorem fiber_logSq_energy_10_19 {p H k u : ℕ} [Fact p.Prime] (hodd : Odd p) (
   have hLp := Real.log_pos (Nat.one_lt_cast.mpr (Fact.out : p.Prime).one_lt)
   have hz := le_log_log_53000000 hu hlarge
   have hlogLower : (10 : ℝ) ^ 12 ≤ Real.log p := Analysis.pow_10_12_le_of_log_ge_53000000 hLp hz
-  have hfactor : 1 + Real.log p ≤ (p : ℝ) ^ (1 / 2000 : ℝ) := by
-    have hsmall := Analysis.thirty_two_mul_le_exp_div_two_thousand hlogLower
-    have hone : 1 + Real.log p ≤ 32 * Real.log p := by nlinarith only [hlogLower]
-    rw [Real.rpow_def_of_pos hpPos]
-    calc
-      1 + Real.log p ≤ 32 * Real.log p := hone
-      _ ≤ Real.exp (Real.log p / 2000) := hsmall
-      _ = Real.exp (Real.log p * (1 / 2000 : ℝ)) := by
-        congr 1; ring
-  have hlogPow : (1 + Real.log p) ^ (2 * 10) ≤ (p : ℝ) ^ 2 := by
-    have hraised := pow_le_pow_left₀ (by positivity : 0 ≤ 1 + Real.log p) hfactor (2 * 10)
-    have hconvert : ((p : ℝ) ^ (1 / 2000 : ℝ)) ^ (2 * 10) = (p : ℝ) ^ (1 / 100 : ℝ) := by
-      rw [← Real.rpow_mul_natCast (Nat.cast_nonneg p)]
-      congr 1
-      norm_num only
-    have hexp : (1 / 100 : ℝ) ≤ 2 := by norm_num only
-    have hpower : Real.rpow (p : ℝ) (1 / 100 : ℝ) ≤ Real.rpow (p : ℝ) (2 : ℝ) :=
-      Real.rpow_le_rpow_of_exponent_le hpR hexp
-    exact hraised.trans_eq hconvert |>.trans (hpower.trans_eq (Real.rpow_natCast (p : ℝ) 2))
-  have hmargin :
-    (2 ^ 176 : ℝ) ^ 10 * (finiteFiberCountCoefficient 20 10 : ℝ) ^ (13 * 10) *
-        (1 + Real.log p) ^ (2 * 10) <
-      (p : ℝ) ^ 3 := by
-    calc
-      _ ≤
-          ((2 ^ 176 : ℝ) ^ 10 * (finiteFiberCountCoefficient 20 10 : ℝ) ^ (13 * 10)) *
-            (p : ℝ) ^ 2 :=
-        by gcongr
-      _ < (p : ℝ) * (p : ℝ) ^ 2 := mul_lt_mul_of_pos_right hcoeff (by positivity)
-      _ = (p : ℝ) ^ 3 := by
-        calc
-          _ = (p : ℝ) ^ 1 * (p : ℝ) ^ 2 := by rw [pow_one]
-          _ = _ := by rw [← pow_add]
+  have hmargin :=
+    (fiber_log_margin (n := 2 * 10) hcoeff hlogLower (by decide)).trans_le
+      (pow_le_pow_right₀ hpR (by decide : 2 ≤ 3))
   have henergy :=
     thirteenth_energy_power_lt_of_log_square_slack hodd 10 (finiteFiberCountCoefficient 20 10) 3
       hmargin
@@ -719,7 +593,6 @@ theorem fiber_logSq_energy_10_19_free {p H k : ℕ} [Fact p.Prime] (hodd : Odd p
   have hcoeffNat := freeFiber_energy_lt_threshold_20
   have hPgt := one_lt_explicit_finite_fiber_threshold 21518759
   have hpR : (1 : ℝ) ≤ p := Nat.one_le_cast.mpr (hPgt.le.trans hlarge)
-  have hpPos : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
   have hPcast : (explicitFiniteFiberPrimeThreshold 21518759 : ℝ) ≤ p := by exact_mod_cast hlarge
   have hcoeffCast :
     (2 ^ 176 : ℝ) ^ 10 * (freeFiniteFiberCountCoefficient 20 10 : ℝ) ^ (13 * 10) <
@@ -731,39 +604,9 @@ theorem fiber_logSq_energy_10_19_free {p H k : ℕ} [Fact p.Prime] (hodd : Odd p
   have hLp := Real.log_pos (Nat.one_lt_cast.mpr (Fact.out : p.Prime).one_lt)
   have hz := le_log_log_14900000 (by norm_num only : 21518759 ≤ 21518759) hlarge
   have hlogLower : (10 : ℝ) ^ 12 ≤ Real.log p := Analysis.pow_10_12_le_of_log_ge_14900000 hLp hz
-  have hfactor : 1 + Real.log p ≤ (p : ℝ) ^ (1 / 2000 : ℝ) := by
-    have hsmall := Analysis.thirty_two_mul_le_exp_div_two_thousand hlogLower
-    have hone : 1 + Real.log p ≤ 32 * Real.log p := by nlinarith only [hlogLower]
-    rw [Real.rpow_def_of_pos hpPos]
-    calc
-      1 + Real.log p ≤ 32 * Real.log p := hone
-      _ ≤ Real.exp (Real.log p / 2000) := hsmall
-      _ = Real.exp (Real.log p * (1 / 2000 : ℝ)) := by
-        congr 1; ring
-  have hlogPow : (1 + Real.log p) ^ (2 * 10) ≤ (p : ℝ) ^ 2 := by
-    have hraised := pow_le_pow_left₀ (by positivity : 0 ≤ 1 + Real.log p) hfactor (2 * 10)
-    have hconvert : ((p : ℝ) ^ (1 / 2000 : ℝ)) ^ (2 * 10) = (p : ℝ) ^ (1 / 100 : ℝ) := by
-      rw [← Real.rpow_mul_natCast (Nat.cast_nonneg p)]
-      congr 1
-      norm_num only
-    have hexp : (1 / 100 : ℝ) ≤ 2 := by norm_num only
-    have hpower : Real.rpow (p : ℝ) (1 / 100 : ℝ) ≤ Real.rpow (p : ℝ) 2 :=
-      Real.rpow_le_rpow_of_exponent_le hpR hexp
-    exact hraised.trans_eq hconvert |>.trans (hpower.trans_eq (Real.rpow_natCast (p : ℝ) 2))
-  have hmargin :
-    (2 ^ 176 : ℝ) ^ 10 * (freeFiniteFiberCountCoefficient 20 10 : ℝ) ^ (13 * 10) *
-        (1 + Real.log p) ^ (2 * 10) <
-      (p : ℝ) ^ 3 := by
-    calc
-      _ ≤
-          ((2 ^ 176 : ℝ) ^ 10 * (freeFiniteFiberCountCoefficient 20 10 : ℝ) ^ (13 * 10)) *
-            (p : ℝ) ^ 2 :=
-        by gcongr
-      _ < (p : ℝ) * (p : ℝ) ^ 2 := mul_lt_mul_of_pos_right hcoeff (by positivity)
-      _ = (p : ℝ) ^ 3 := by
-        calc
-          _ = (p : ℝ) ^ 1 * (p : ℝ) ^ 2 := by rw [pow_one]
-          _ = _ := by rw [← pow_add]
+  have hmargin :=
+    (fiber_log_margin (n := 2 * 10) hcoeff hlogLower (by decide)).trans_le
+      (pow_le_pow_right₀ hpR (by decide : 2 ≤ 3))
   have henergy :=
     thirteenth_energy_power_lt_of_log_square_slack hodd 10 (freeFiniteFiberCountCoefficient 20 10) 3
       hmargin
@@ -798,9 +641,6 @@ theorem fiber_logSq_energy_30_16_free {p H k : ℕ} [Fact p.Prime] (hodd : Odd p
   have hcoeffNat :=
     freeFiber_energy_lt_threshold (a := 16) (B := 17428673) (u := 21518759) (c := 18) (h := 9)
       hcountCoeff (by norm_num only)
-  have hPgt := one_lt_explicit_finite_fiber_threshold 21518759
-  have hpR : (1 : ℝ) ≤ p := Nat.one_le_cast.mpr (hPgt.le.trans hlarge)
-  have hpPos : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
   have hPcast : (explicitFiniteFiberPrimeThreshold 21518759 : ℝ) ≤ p := by exact_mod_cast hlarge
   have hcoeffCast :
     (2 ^ 176 : ℝ) ^ 16 * (freeFiniteFiberCountCoefficient 18 9 : ℝ) ^ (13 * 16) <
@@ -812,39 +652,7 @@ theorem fiber_logSq_energy_30_16_free {p H k : ℕ} [Fact p.Prime] (hodd : Odd p
   have hLp := Real.log_pos (Nat.one_lt_cast.mpr (Fact.out : p.Prime).one_lt)
   have hz := le_log_log_14900000 (by norm_num only : 21518759 ≤ 21518759) hlarge
   have hlogLower : (10 : ℝ) ^ 12 ≤ Real.log p := Analysis.pow_10_12_le_of_log_ge_14900000 hLp hz
-  have hfactor : 1 + Real.log p ≤ (p : ℝ) ^ (1 / 2000 : ℝ) := by
-    have hsmall := Analysis.thirty_two_mul_le_exp_div_two_thousand hlogLower
-    have hone : 1 + Real.log p ≤ 32 * Real.log p := by nlinarith only [hlogLower]
-    rw [Real.rpow_def_of_pos hpPos]
-    calc
-      1 + Real.log p ≤ 32 * Real.log p := hone
-      _ ≤ Real.exp (Real.log p / 2000) := hsmall
-      _ = Real.exp (Real.log p * (1 / 2000 : ℝ)) := by
-        congr 1; ring
-  have hbaseNonneg : 0 ≤ 1 + Real.log p := by linarith only [hlogLower]
-  have hlogPow : (1 + Real.log p) ^ (2 * 16) ≤ (p : ℝ) := by
-    have hraised := pow_le_pow_left₀ hbaseNonneg hfactor (2 * 16)
-    have hconvert : ((p : ℝ) ^ (1 / 2000 : ℝ)) ^ (2 * 16) = (p : ℝ) ^ (2 / 125 : ℝ) := by
-      rw [← Real.rpow_mul_natCast (Nat.cast_nonneg p)]
-      congr 1
-      norm_num only
-    have hexp : (2 / 125 : ℝ) ≤ 1 := by norm_num only
-    have hpower : Real.rpow (p : ℝ) (2 / 125 : ℝ) ≤ Real.rpow (p : ℝ) 1 :=
-      Real.rpow_le_rpow_of_exponent_le hpR hexp
-    exact hraised.trans_eq hconvert |>.trans (hpower.trans_eq (Real.rpow_one (p : ℝ)))
-  have hcoefNonneg :
-    0 ≤ (2 ^ 176 : ℝ) ^ 16 * (freeFiniteFiberCountCoefficient 18 9 : ℝ) ^ (13 * 16) :=
-    mul_nonneg (pow_nonneg (by norm_num only : (0 : ℝ) ≤ 2 ^ 176) 16)
-      (pow_nonneg (Nat.cast_nonneg (freeFiniteFiberCountCoefficient 18 9)) (13 * 16))
-  have hmargin :
-    (2 ^ 176 : ℝ) ^ 16 * (freeFiniteFiberCountCoefficient 18 9 : ℝ) ^ (13 * 16) *
-        (1 + Real.log p) ^ (2 * 16) <
-      (p : ℝ) ^ 2 := by
-    calc
-      _ ≤ ((2 ^ 176 : ℝ) ^ 16 * (freeFiniteFiberCountCoefficient 18 9 : ℝ) ^ (13 * 16)) * p :=
-        mul_le_mul_of_nonneg_left hlogPow hcoefNonneg
-      _ < p * p := mul_lt_mul_of_pos_right hcoeff hpPos
-      _ = p ^ 2 := by rw [pow_two]
+  have hmargin := fiber_log_margin (n := 2 * 16) hcoeff hlogLower (by decide)
   have henergy :=
     thirteenth_energy_power_lt_of_log_square_slack hodd 16 (freeFiniteFiberCountCoefficient 18 9) 2
       hmargin
@@ -899,26 +707,8 @@ theorem fiber_logSq_energy_28_15_free {p H k u : ℕ} [Fact p.Prime] (hodd : Odd
   have hLp := Real.log_pos (Nat.one_lt_cast.mpr (Fact.out : p.Prime).one_lt)
   have hz := le_log_log_12082601 hu hlarge
   have hlogLower : (10 : ℝ) ^ 12 ≤ Real.log p := Analysis.pow_10_12_le_of_log_ge_12082601 hLp hz
-  have hfactor : 1 + Real.log p ≤ (p : ℝ) ^ (1 / 2000 : ℝ) := by
-    have hsmall := Analysis.thirty_two_mul_le_exp_div_two_thousand hlogLower
-    have hone : 1 + Real.log p ≤ 32 * Real.log p := by nlinarith only [hlogLower]
-    rw [Real.rpow_def_of_pos hpPos]
-    calc
-      1 + Real.log p ≤ 32 * Real.log p := hone
-      _ ≤ Real.exp (Real.log p / 2000) := hsmall
-      _ = Real.exp (Real.log p * (1 / 2000 : ℝ)) := by
-        congr 1; ring
-  have hbaseNonneg : 0 ≤ 1 + Real.log p := by linarith only [hlogLower]
-  have hlogPow : (1 + Real.log p) ^ 60 ≤ (p : ℝ) := by
-    have hraised := pow_le_pow_left₀ hbaseNonneg hfactor 60
-    have hconvert : ((p : ℝ) ^ (1 / 2000 : ℝ)) ^ 60 = (p : ℝ) ^ (3 / 100 : ℝ) := by
-      rw [← Real.rpow_mul_natCast (Nat.cast_nonneg p)]
-      congr 1
-      norm_num only
-    have hexp : (3 / 100 : ℝ) ≤ 1 := by norm_num only
-    have hpower : Real.rpow (p : ℝ) (3 / 100 : ℝ) ≤ Real.rpow (p : ℝ) 1 :=
-      Real.rpow_le_rpow_of_exponent_le hpR hexp
-    exact hraised.trans_eq hconvert |>.trans (hpower.trans_eq (Real.rpow_one (p : ℝ)))
+  have hbaseNonneg : 0 ≤ 1 + Real.log p := add_nonneg zero_le_one hLp.le
+  have hlogPow := fiber_log_power (n := 60) hlogLower (by decide)
   let logCost : ℝ := (1 + Real.log p) ^ 30
   have hlogCostSq : logCost ^ 2 ≤ (p : ℝ) := by
     have hlogPow' := hlogPow
@@ -1092,9 +882,6 @@ theorem fiber_logSq_energy_150_82_free {p H k : ℕ} [Fact p.Prime] (hodd : Odd 
     (hheight : H ^ 82 ≤ p ^ (2 * 82 - 150)) :
     p * heilbronnEnergy p * boundedCongruenceCount p H < k ^ 2 := by
   have hcoeffNat := freeFiber_energy_lt_threshold_162
-  have hPgt := one_lt_explicit_finite_fiber_threshold 1411732827
-  have hpR : (1 : ℝ) ≤ p := Nat.one_le_cast.mpr (hPgt.le.trans hlarge)
-  have hpPos : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
   have hPcast : (explicitFiniteFiberPrimeThreshold 1411732827 : ℝ) ≤ p := by exact_mod_cast hlarge
   have hcoeffCast :
     (2 ^ 176 : ℝ) ^ 82 * (freeFiniteFiberCountCoefficient 162 81 : ℝ) ^ (13 * 82) <
@@ -1106,34 +893,7 @@ theorem fiber_logSq_energy_150_82_free {p H k : ℕ} [Fact p.Prime] (hodd : Odd 
   have hLp := Real.log_pos (Nat.one_lt_cast.mpr (Fact.out : p.Prime).one_lt)
   have hz := le_log_log_53000000 (by norm_num only : 76598623 ≤ 1411732827) hlarge
   have hlogLower : (10 : ℝ) ^ 12 ≤ Real.log p := Analysis.pow_10_12_le_of_log_ge_53000000 hLp hz
-  have hfactor : 1 + Real.log p ≤ (p : ℝ) ^ (1 / 2000 : ℝ) := by
-    have hsmall := Analysis.thirty_two_mul_le_exp_div_two_thousand hlogLower
-    have hone : 1 + Real.log p ≤ 32 * Real.log p := by nlinarith only [hlogLower]
-    rw [Real.rpow_def_of_pos hpPos]
-    calc
-      1 + Real.log p ≤ 32 * Real.log p := hone
-      _ ≤ Real.exp (Real.log p / 2000) := hsmall
-      _ = Real.exp (Real.log p * (1 / 2000 : ℝ)) := by
-        congr 1; ring
-  have hlogPow : (1 + Real.log p) ^ (2 * 82) ≤ (p : ℝ) := by
-    have hraised := pow_le_pow_left₀ (by positivity : 0 ≤ 1 + Real.log p) hfactor (2 * 82)
-    have hconvert : ((p : ℝ) ^ (1 / 2000 : ℝ)) ^ (2 * 82) = (p : ℝ) ^ (41 / 500 : ℝ) := by
-      rw [← Real.rpow_mul_natCast (Nat.cast_nonneg p)]
-      congr 1
-      norm_num only
-    have hexp : (41 / 500 : ℝ) ≤ 1 := by norm_num only
-    have hpower : Real.rpow (p : ℝ) (41 / 500 : ℝ) ≤ Real.rpow (p : ℝ) 1 :=
-      Real.rpow_le_rpow_of_exponent_le hpR hexp
-    exact hraised.trans_eq hconvert |>.trans (hpower.trans_eq (Real.rpow_one (p : ℝ)))
-  have hmargin :
-    (2 ^ 176 : ℝ) ^ 82 * (freeFiniteFiberCountCoefficient 162 81 : ℝ) ^ (13 * 82) *
-        (1 + Real.log p) ^ (2 * 82) <
-      (p : ℝ) ^ 2 := by
-    calc
-      _ ≤ ((2 ^ 176 : ℝ) ^ 82 * (freeFiniteFiberCountCoefficient 162 81 : ℝ) ^ (13 * 82)) * p :=
-        mul_le_mul_of_nonneg_left hlogPow (by positivity)
-      _ < p * p := mul_lt_mul_of_pos_right hcoeff (by positivity)
-      _ = p ^ 2 := by rw [pow_two]
+  have hmargin := fiber_log_margin (n := 2 * 82) hcoeff hlogLower (by decide)
   have henergy :=
     thirteenth_energy_power_lt_of_log_square_slack hodd 82 (freeFiniteFiberCountCoefficient 162 81)
       2 hmargin
@@ -1156,13 +916,6 @@ theorem fiber_logSq_energy_75_41_free {p H k : ℕ} [Fact p.Prime] (hodd : Odd p
     (hheight : H ^ 41 ≤ p ^ (2 * 41 - 75)) :
     p * heilbronnEnergy p * boundedCongruenceCount p H < k ^ 2 := by
   have hcoeffNat := freeFiber_energy_lt_threshold_162
-  have hPgt := one_lt_explicit_finite_fiber_threshold 1411732827
-  have hpR : (1 : ℝ) ≤ p := Nat.one_le_cast.mpr (hPgt.le.trans hlarge)
-  have hpPos : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
-  have hcoeffCast :
-    (2 ^ 176 : ℝ) ^ 82 * (freeFiniteFiberCountCoefficient 162 81 : ℝ) ^ (13 * 82) <
-      (explicitFiniteFiberPrimeThreshold 1411732827 : ℝ) := by
-    exact_mod_cast hcoeffNat
   let x : ℝ := (2 ^ 176 : ℝ) ^ 41
   let y : ℝ := (freeFiniteFiberCountCoefficient 162 81 : ℝ) ^ (13 * 41)
   have hx : x ^ 2 = (2 ^ 176 : ℝ) ^ 82 := by
@@ -1181,25 +934,7 @@ theorem fiber_logSq_energy_75_41_free {p H k : ℕ} [Fact p.Prime] (hodd : Odd p
   have hLp := Real.log_pos (Nat.one_lt_cast.mpr (Fact.out : p.Prime).one_lt)
   have hz := le_log_log_53000000 (by norm_num only : 76598623 ≤ 1411732827) hlarge
   have hlogLower : (10 : ℝ) ^ 12 ≤ Real.log p := Analysis.pow_10_12_le_of_log_ge_53000000 hLp hz
-  have hfactor : 1 + Real.log p ≤ (p : ℝ) ^ (1 / 2000 : ℝ) := by
-    have hsmall := Analysis.thirty_two_mul_le_exp_div_two_thousand hlogLower
-    have hone : 1 + Real.log p ≤ 32 * Real.log p := by nlinarith only [hlogLower]
-    rw [Real.rpow_def_of_pos (Nat.cast_pos.mpr (Fact.out : p.Prime).pos)]
-    calc
-      1 + Real.log p ≤ 32 * Real.log p := hone
-      _ ≤ Real.exp (Real.log p / 2000) := hsmall
-      _ = Real.exp (Real.log p * (1 / 2000 : ℝ)) := by
-        congr 1; ring
-  have hlog : (1 + Real.log p) ^ (4 * 41) ≤ (p : ℝ) := by
-    have hraised := pow_le_pow_left₀ (by positivity : 0 ≤ 1 + Real.log p) hfactor (4 * 41)
-    have hconvert : ((p : ℝ) ^ (1 / 2000 : ℝ)) ^ (4 * 41) = (p : ℝ) ^ (41 / 500 : ℝ) := by
-      rw [← Real.rpow_mul_natCast (Nat.cast_nonneg p)]
-      congr 1
-      norm_num only
-    have hexp : (41 / 500 : ℝ) ≤ 1 := by norm_num only
-    have hpower : Real.rpow (p : ℝ) (41 / 500 : ℝ) ≤ Real.rpow (p : ℝ) 1 :=
-      Real.rpow_le_rpow_of_exponent_le hpR hexp
-    exact hraised.trans_eq hconvert |>.trans (hpower.trans_eq (Real.rpow_one (p : ℝ)))
+  have hlog := fiber_log_power (n := 4 * 41) hlogLower (by decide)
   have hratio : 1 / 84 + 1 / 81 ≤ (1 : ℝ) / 41 := by norm_num only
   exact
     separate_count_finite_fiber_energy_budget_square (a := 41) (h := 81) (c := 162) (b := 75) (g :=
@@ -1216,9 +951,6 @@ theorem fiber_logSq_energy_2048_1120_free {p H k : ℕ} [Fact p.Prime] (hodd : O
     (hheight : H ^ 1120 ≤ p ^ (2 * 1120 - 2048)) :
     p * heilbronnEnergy p * boundedCongruenceCount p H < k ^ 2 := by
   have hcoeffNat := freeFiber_energy_lt_threshold_164_82_2240
-  have hPgt := one_lt_explicit_finite_fiber_threshold 1447213072
-  have hpR : (1 : ℝ) ≤ p := Nat.one_le_cast.mpr (hPgt.le.trans hlarge)
-  have hpPos : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
   let x : ℝ := (2 ^ 176 : ℝ) ^ 1120
   let y : ℝ := (freeFiniteFiberCountCoefficient 164 82 : ℝ) ^ (13 * 1120)
   have hx : x ^ 2 = (2 ^ 176 : ℝ) ^ 2240 := by
@@ -1238,27 +970,7 @@ theorem fiber_logSq_energy_2048_1120_free {p H k : ℕ} [Fact p.Prime] (hodd : O
   have hlogLower :=
     Analysis.pow_10_12_le_of_log_ge_53000000
       (Real.log_pos (Nat.one_lt_cast.mpr (Fact.out : p.Prime).one_lt)) hz
-  have hlogLowerFive : (2000000000 : ℝ) ≤ Real.log p :=
-    (by norm_num only : (2000000000 : ℝ) ≤ 10 ^ 12).trans hlogLower
-  have hfactor : 1 + Real.log p ≤ (p : ℝ) ^ (1 / 5000 : ℝ) := by
-    have hsmall := Analysis.thirty_two_mul_le_exp_div_five_thousand hlogLowerFive
-    have hone : 1 + Real.log p ≤ 32 * Real.log p := by nlinarith only [hlogLower]
-    rw [Real.rpow_def_of_pos hpPos]
-    calc
-      1 + Real.log p ≤ 32 * Real.log p := hone
-      _ ≤ Real.exp (Real.log p / 5000) := hsmall
-      _ = Real.exp (Real.log p * (1 / 5000 : ℝ)) := by
-        congr 1; ring
-  have hlog : (1 + Real.log p) ^ (4 * 1120) ≤ p := by
-    have hraised := pow_le_pow_left₀ (by positivity : 0 ≤ 1 + Real.log p) hfactor (4 * 1120)
-    have hconvert : ((p : ℝ) ^ (1 / 5000 : ℝ)) ^ (4 * 1120) = (p : ℝ) ^ (112 / 125 : ℝ) := by
-      rw [← Real.rpow_mul_natCast (Nat.cast_nonneg p)]
-      congr 1
-      norm_num only
-    have hexp : (112 / 125 : ℝ) ≤ 1 := by norm_num only
-    have hpower : Real.rpow p (112 / 125 : ℝ) ≤ Real.rpow p 1 :=
-      Real.rpow_le_rpow_of_exponent_le hpR hexp
-    exact hraised.trans_eq hconvert |>.trans (hpower.trans_eq (Real.rpow_one p))
+  have hlog := fiber_log_power (n := 4 * 1120) hlogLower (by decide)
   have hratio : 1 / 84 + 1 / (82 : ℝ) ≤ (27 : ℝ) / 1120 := by norm_num only
   have hslack : 71 * 1120 + 13 * 27 < 39 * 2048 := by norm_num only
   exact
@@ -1335,9 +1047,6 @@ theorem fiber_logSq_energy_192_105_free {p H k : ℕ} [Fact p.Prime] (hodd : Odd
     (hheight : H ^ 105 ≤ p ^ (2 * 105 - 192)) :
     p * heilbronnEnergy p * boundedCongruenceCount p H < k ^ 2 := by
   have hcoeffNat := freeFiber_energy_lt_threshold_280_140_105
-  have hPgt := one_lt_explicit_finite_fiber_threshold 4217312731
-  have hpR : (1 : ℝ) ≤ p := Nat.one_le_cast.mpr (hPgt.le.trans hlarge)
-  have hpPos : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
   have hPcast : (explicitFiniteFiberPrimeThreshold 4217312731 : ℝ) ≤ p := by exact_mod_cast hlarge
   have hcoeffCast :
     (2 ^ 176 : ℝ) ^ 105 * (freeFiniteFiberCountCoefficient 280 140 : ℝ) ^ (13 * 105) <
@@ -1348,36 +1057,7 @@ theorem fiber_logSq_energy_192_105_free {p H k : ℕ} [Fact p.Prime] (hodd : Odd
   have hlogLower : (10 : ℝ) ^ 12 ≤ Real.log p :=
     Analysis.pow_10_12_le_of_log_ge_53000000
       (Real.log_pos (Nat.one_lt_cast.mpr (Fact.out : p.Prime).one_lt)) hz
-  have hlogLowerFive : 2000000000 ≤ Real.log p :=
-    (by norm_num only : (2000000000 : ℝ) ≤ 10 ^ 12).trans hlogLower
-  have hfactor : 1 + Real.log p ≤ (p : ℝ) ^ (1 / 5000 : ℝ) := by
-    have hsmall := Analysis.thirty_two_mul_le_exp_div_five_thousand hlogLowerFive
-    have hone : 1 + Real.log p ≤ 32 * Real.log p := by nlinarith only [hlogLower]
-    rw [Real.rpow_def_of_pos hpPos]
-    calc
-      1 + Real.log p ≤ 32 * Real.log p := hone
-      _ ≤ Real.exp (Real.log p / 5000) := hsmall
-      _ = Real.exp (Real.log p * (1 / 5000 : ℝ)) := by
-        congr 1; ring
-  have hlog : (1 + Real.log p) ^ (2 * 105) ≤ p := by
-    have hraised := pow_le_pow_left₀ (by positivity : 0 ≤ 1 + Real.log p) hfactor (2 * 105)
-    have hconvert : ((p : ℝ) ^ (1 / 5000 : ℝ)) ^ (2 * 105) = (p : ℝ) ^ (21 / 500 : ℝ) := by
-      rw [← Real.rpow_mul_natCast (Nat.cast_nonneg p)]
-      congr 1
-      norm_num only
-    have hexp : (21 / 500 : ℝ) ≤ 1 := by norm_num only
-    have hpower : Real.rpow p (21 / 500 : ℝ) ≤ Real.rpow p 1 :=
-      Real.rpow_le_rpow_of_exponent_le hpR hexp
-    exact hraised.trans_eq hconvert |>.trans (hpower.trans_eq (Real.rpow_one p))
-  have henergy :
-    (2 ^ 176 : ℝ) ^ 105 * (freeFiniteFiberCountCoefficient 280 140 : ℝ) ^ (13 * 105) *
-        (1 + Real.log p) ^ (2 * 105) <
-      (p : ℝ) ^ 2 := by
-    calc
-      _ ≤ ((2 ^ 176 : ℝ) ^ 105 * (freeFiniteFiberCountCoefficient 280 140 : ℝ) ^ (13 * 105)) * p :=
-        mul_le_mul_of_nonneg_left hlog (by positivity)
-      _ < p * p := mul_lt_mul_of_pos_right hcoeff hpPos
-      _ = p ^ 2 := by rw [pow_two]
+  have henergy := fiber_log_margin (n := 2 * 105) hcoeff hlogLower (by decide)
   exact
     separate_count_finite_fiber_energy_budget (a := 105) (h := 140) (c := 280) (b := 192) (g := 2)
       (r := 2) hodd hHp htop (by norm_num only) (by norm_num only) (by norm_num only)

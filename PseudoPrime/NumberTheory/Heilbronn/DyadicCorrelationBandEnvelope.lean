@@ -498,7 +498,7 @@ theorem weighted_dyadic_incidence_sum_le {p : ℕ} [Fact p.Prime] (hodd : Odd p)
         exact Nat.not_le_of_gt (Nat.pow_pos (by decide : 0 < 2)) hz.1
       have hinc :=
         weightedIncidence_le_correlation_level f (fun v ↦ 2 ^ j ≤ v ∧ v < 2 ^ (j + 1)) hPzero
-      have hfactor : 0 ≤ 4 * ((2 : ℝ) ^ j) ^ 2 := by positivity
+      have hfactor : 0 ≤ 4 * ((2 : ℝ) ^ j) ^ 2 := mul_nonneg (by norm_num only) (sq_nonneg _)
       exact mul_le_mul_of_nonneg_left hinc hfactor
     _ =
         (∑ j ∈ Finset.range (Nat.log2 p + 1),

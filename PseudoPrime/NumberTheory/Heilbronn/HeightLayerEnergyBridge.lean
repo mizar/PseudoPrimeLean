@@ -29,32 +29,18 @@ theorem height_layer_count_energy_budget {p H k a b g D : ℕ} [Fact p.Prime] (h
     p * heilbronnEnergy p * boundedCongruenceCount p H < k ^ 2 := by
   have hpPos : 0 < p := (Fact.out : Nat.Prime p).pos
   have hN2 : boundedCongruenceCount p H ^ (2 * a) ≤ D ^ (2 * a) * H ^ (2 * a) * p ^ (2 * g) := by
-    calc
-      _ = (boundedCongruenceCount p H ^ a) ^ 2 := by
-        rw [← pow_mul]
-        congr 1
-        omega
-      _ ≤ (D ^ a * H ^ a * p ^ g) ^ 2 := Nat.pow_le_pow_left hcount 2
-      _ = D ^ (2 * a) * H ^ (2 * a) * p ^ (2 * g) := by simp only [mul_pow, pow_mul, Nat.mul_comm]
+    simpa only [mul_pow, ← pow_mul, Nat.mul_comm] using Nat.pow_le_pow_left hcount 2
   have hH2a : H ^ (2 * a) ≤ p ^ (2 * (2 * a - b)) := by
-    calc
-      _ = (H ^ a) ^ 2 := by
-        rw [← pow_mul]
-        congr 1
-        omega
-      _ ≤ (p ^ (2 * a - b)) ^ 2 := Nat.pow_le_pow_left hheight 2
-      _ = p ^ (2 * (2 * a - b)) := by
-        rw [← pow_mul]
-        congr 1
-        omega
+    simpa only [← pow_mul, Nat.mul_comm] using Nat.pow_le_pow_left hheight 2
   have hcoeff :
     18874370 ^ a * D ^ (2 * a) * p ^ (7 * a + 2 * (2 * a - b) + 2 * g) < p ^ (4 * b) := by
-    have hexp : (6 * b - 11 * a - 2 * g) + (7 * a + 2 * (2 * a - b) + 2 * g) = 4 * b := by omega
+    have hexp : (6 * b - 11 * a - 2 * g) + (7 * a + 2 * (2 * a - b) + 2 * g) = 4 * b := by
+      rw [Nat.sub_sub]
+      linarith only [Nat.sub_add_cancel hslack.le, Nat.sub_add_cancel hb]
     calc
       _ < p ^ (6 * b - 11 * a - 2 * g) * p ^ (7 * a + 2 * (2 * a - b) + 2 * g) :=
         Nat.mul_lt_mul_of_pos_right hlarge (Nat.pow_pos hpPos)
       _ = p ^ (4 * b) := by rw [← pow_add, hexp]
-  have hH2a' : H ^ (2 * a) ≤ p ^ (2 * (2 * a - b)) := hH2a
   have hgap :
     (p ^ 2 * (18874370 * p ^ 5)) ^ a * (D ^ (2 * a) * H ^ (2 * a) * p ^ (2 * g)) < k ^ (4 * a) := by
     have hbase : (p ^ 2 * (18874370 * p ^ 5)) ^ a = 18874370 ^ a * p ^ (7 * a) := by
@@ -62,11 +48,7 @@ theorem height_layer_count_energy_budget {p H k a b g D : ℕ} [Fact p.Prime] (h
     have hheight' :
       p ^ (7 * a) * H ^ (2 * a) * p ^ (2 * g) ≤
         p ^ (7 * a) * p ^ (2 * (2 * a - b)) * p ^ (2 * g) := by
-      calc
-        _ = p ^ (7 * a) * (H ^ (2 * a) * p ^ (2 * g)) := by ring
-        _ ≤ p ^ (7 * a) * (p ^ (2 * (2 * a - b)) * p ^ (2 * g)) :=
-          Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hH2a')
-        _ = p ^ (7 * a) * p ^ (2 * (2 * a - b)) * p ^ (2 * g) := by ring
+      exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hH2a)
     have hbound :
       18874370 ^ a * D ^ (2 * a) * (p ^ (7 * a) * p ^ (2 * (2 * a - b)) * p ^ (2 * g)) <
         p ^ (4 * b) := by
@@ -95,7 +77,9 @@ threshold depending on `a,g,D`, the coefficient condition used by
 large-prime absorption from the finite height-layer count. -/
 theorem exists_height_layer_energy_threshold {a b g D : ℕ} (hslack : 11 * a + 2 * g < 6 * b) :
     ∃ P : ℕ, ∀ p : ℕ, P ≤ p → 18874370 ^ a * D ^ (2 * a) < p ^ (6 * b - 11 * a - 2 * g) := by
-  have hs : 0 < 6 * b - 11 * a - 2 * g := by omega
+  have hs : 0 < 6 * b - 11 * a - 2 * g := by
+    rw [Nat.sub_sub]
+    exact Nat.sub_pos_of_lt hslack
   let M : ℕ := 18874370 ^ a * D ^ (2 * a)
   refine ⟨M + 1, ?_⟩
   intro p hp

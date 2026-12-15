@@ -115,9 +115,7 @@ theorem tsum_nat_inverse_quadratic_tail_le (N : ℕ) (hN : 1 ≤ N) :
   norm_num only at htail
   calc
     _ ≤ -(N : ℝ) ^ (-(1 : ℝ)) / -1 := htail
-    _ = 1 / N := by
-      rw [Real.rpow_neg_one]
-      field_simp [ne_of_gt hNr]
+    _ = 1 / N := by rw [Real.rpow_neg_one, neg_div_neg_eq, div_one, one_div]
 
 /-- Above x >= 4, shift the logarithm by four and replace the quadratic denominator
 with a constant multiple of the shifted inverse-square kernel. This prepares the explicit
@@ -180,7 +178,7 @@ theorem tsum_nat_logWeighted_quadratic_tail_le (N : ℕ) (hN : 2 ≤ N) :
     · exact hpoint
     · exact hsumg.mul_left 8
   have hle := Summable.tsum_le_tsum hpoint hsumf (hsumg.mul_left 8)
-  have htail := tsum_logPower_envelope_tail_le (N + 3) (by omega)
+  have htail := tsum_logPower_envelope_tail_le (N + 3) (Nat.succ_pos _)
   have htailg : (∑' n : ℕ, g n) ≤ (Real.log ((N + 3 : ℕ) : ℝ) + 2) / (N + 3) := by
     calc
       ∑' n : ℕ, g n =
@@ -241,7 +239,8 @@ theorem tsum_int_logWeighted_quadratic_tail_le (H : ℕ) (hH : 2 ≤ H) :
   have hzero : tail 0 = 0 := by
     dsimp only [tail]
     have hnot : ¬H ≤ (0 : ℤ).natAbs := by
-      norm_num only [Int.natAbs_zero]; omega
+      rw [Int.natAbs_zero]
+      exact (Nat.two_pos.trans_le hH).not_ge
     change (if H ≤ (0 : ℤ).natAbs then w 0 else 0) = 0
     rw [ite_eq_right hnot]
   have hsumSplit := hnat.sum_add_tsum_nat_add H
@@ -250,8 +249,7 @@ theorem tsum_int_logWeighted_quadratic_tail_le (H : ℕ) (hH : 2 ≤ H) :
     intro i hi
     have hi' := Finset.mem_range.mp hi
     dsimp only [tail]
-    have hnot : ¬H ≤ (i : ℤ).natAbs := by
-      simpa only [Int.natAbs_natCast] using (show ¬H ≤ i by omega)
+    have hnot : ¬H ≤ (i : ℤ).natAbs := by simpa only [Int.natAbs_natCast] using hi'.not_ge
     change (if H ≤ (i : ℤ).natAbs then w i else 0) = 0
     rw [ite_eq_right hnot]
   have hshift :
@@ -316,28 +314,30 @@ theorem tsum_nat_inverse_quadratic_shift_tail_le (H : ℕ) (hH : 2 ≤ H) :
   have hshiftSummable : Summable (fun n : ℕ ↦ 1 / (((n + H : ℕ) : ℝ) ^ (2 : ℕ))) := by
     apply hshiftBase.congr
     intro n
-    have hx : (0 : ℝ) ≤ (n : ℝ) + H := by positivity
+    have hx : (0 : ℝ) ≤ (n : ℝ) + H := add_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
     rw [abs_of_nonneg hx]
     push_cast
     exact congrArg (fun z : ℝ => 1 / z) (Real.rpow_natCast ((n : ℝ) + H) 2)
   have hpoint : ∀ n : ℕ, 1 / (1 + ((n + H : ℕ) : ℝ) ^ 2) ≤ 1 / (((n + H : ℕ) : ℝ) ^ (2 : ℕ)) := by
     intro n
-    have hx : 0 < ((n + H : ℕ) : ℝ) := by positivity
-    rw [div_le_div_iff₀ (by positivity) (pow_pos hx 2)]
-    nlinarith only [sq_nonneg ((n + H : ℕ) : ℝ)]
+    have hx : 0 < ((n + H : ℕ) : ℝ) :=
+      Nat.cast_pos.mpr (Nat.add_pos_right n (Nat.two_pos.trans_le hH))
+    exact one_div_le_one_div_of_le (pow_pos hx 2) (le_add_of_nonneg_left zero_le_one)
   have hsum :=
     Summable.tsum_le_tsum hpoint
-      (Summable.of_nonneg_of_le (fun n ↦ div_nonneg zero_le_one (by positivity)) hpoint
+      (Summable.of_nonneg_of_le
+        (fun n ↦ div_nonneg zero_le_one (add_nonneg zero_le_one (sq_nonneg _))) hpoint
         hshiftSummable)
       hshiftSummable
-  have htail := tsum_nat_inverse_quadratic_tail_le (H - 1) (by omega)
+  have htail := tsum_nat_inverse_quadratic_tail_le (H - 1) (Nat.sub_pos_of_lt hH)
   have htail' : (∑' n : ℕ, 1 / (((n + H : ℕ) : ℝ) ^ (2 : ℕ))) ≤ 1 / ((H - 1 : ℕ) : ℝ) := by
     have heq :
       ∀ n : ℕ, 1 / (((n + H : ℕ) : ℝ) ^ (2 : ℕ)) = ((n + (H - 1) + 1 : ℕ) : ℝ) ^ (-(2 : ℝ)) := by
       intro n
-      have hn : n + H = n + (H - 1) + 1 := by omega
+      have hn : n + H = n + (H - 1) + 1 := by
+        rw [Nat.add_assoc, Nat.sub_add_cancel (one_le_two.trans hH)]
       rw [hn]
-      have hx : (0 : ℝ) < ((n + (H - 1) + 1 : ℕ) : ℝ) := by positivity
+      have hx : (0 : ℝ) < ((n + (H - 1) + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos _)
       rw [Real.rpow_neg (le_of_lt hx) (2 : ℝ)]
       rw [one_div]
       exact (congrArg Inv.inv (Real.rpow_natCast _ 2)).symm
@@ -386,7 +386,8 @@ theorem tsum_int_inverse_quadratic_tail_le (H : ℕ) (hH : 2 ≤ H) :
   have hzero : tail 0 = 0 := by
     dsimp only [tail]
     have hnot : ¬H ≤ (0 : ℤ).natAbs := by
-      norm_num only [Int.natAbs_zero]; omega
+      rw [Int.natAbs_zero]
+      exact (Nat.two_pos.trans_le hH).not_ge
     change (if H ≤ (0 : ℤ).natAbs then w 0 else 0) = 0
     rw [ite_eq_right hnot]
   have hsumSplit := hnat.sum_add_tsum_nat_add H
@@ -395,8 +396,7 @@ theorem tsum_int_inverse_quadratic_tail_le (H : ℕ) (hH : 2 ≤ H) :
     intro i hi
     have hi' := Finset.mem_range.mp hi
     dsimp only [tail]
-    have hnot : ¬H ≤ (i : ℤ).natAbs := by
-      simpa only [Int.natAbs_natCast] using (show ¬H ≤ i by omega)
+    have hnot : ¬H ≤ (i : ℤ).natAbs := by simpa only [Int.natAbs_natCast] using hi'.not_ge
     change (if H ≤ (i : ℤ).natAbs then w i else 0) = 0
     rw [ite_eq_right hnot]
   have hnatShiftBound : (∑' n : ℕ, 1 / (1 + ((n + H : ℕ) : ℝ) ^ 2)) ≤ 1 / ((H - 1 : ℕ) : ℝ) :=

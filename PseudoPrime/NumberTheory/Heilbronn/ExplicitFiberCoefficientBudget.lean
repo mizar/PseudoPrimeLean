@@ -646,6 +646,28 @@ theorem finiteFiberCountCoefficient_64_32_lt_double_exp :
     rcases hm with h | h | h | h | h | h | h | h
     all_goals subst m; exact fiberBandCoefficient_64_le_double_exp (by decide) (by decide)
 
+/-- For degrees below 42 the rounded increment is at least a quarter of the base order.
+This bounds the moment by sixteen times the squared growth order plus one. -/
+private theorem fiber_orders_below_42 {m : ℕ} (hm : m ≤ 41) :
+    fiberBandGrowthOrder m 20 ≤ 1016 ∧ fiberBandMomentOrder m 20 ≤ 16516097 := by
+  let g := 20 * (m - 1)
+  let s := max 1 ((266 * g + 999) / 1000)
+  have hg : g ≤ 800 := Nat.mul_le_mul_left 20 (Nat.sub_le_sub_right hm 1)
+  have hs : s ≤ 216 := by
+    refine max_le (by decide) ?_
+    exact
+      (Nat.div_le_div_right (Nat.add_le_add_right (Nat.mul_le_mul_left 266 hg) 999)).trans
+        (by decide)
+  have hn : g + s ≤ 1016 := Nat.add_le_add hg hs
+  have hround : (266 * g + 999) / 1000 ≤ s := le_max_right _ _
+  have hscale : 4 * g ≤ 16 * s := by
+    linarith only [Nat.lt_mul_div_succ (266 * g + 999) (by decide : 0 < 1000), hround]
+  refine ⟨hn, Nat.succ_le_succ ?_⟩
+  apply Nat.div_le_of_le_mul
+  calc
+    _ ≤ 16 * s * 1016 ^ 2 := Nat.mul_le_mul hscale (Nat.pow_le_pow_left hn 2)
+    _ = s * 16516096 := by ring
+
 /-- For degrees m≤42 at precision 20, the logarithmic quotient budget is
 below 76,596,732. Degree 42 uses its exact quotient moment order; lower
 degrees use the uniform bound 16n²+1. -/
@@ -660,79 +682,17 @@ theorem fiberBand_orders_20_improved_budget {m : ℕ} (hhi : m ≤ 42) :
   by_cases h42 : m = 42
   · subst m
     decide
-  · have hm41 : m ≤ 41 := by omega
-    have hm1 : m - 1 ≤ 40 := Nat.sub_le_sub_right hm41 1
-    let g := 20 * (m - 1)
-    let s := max 1 ((266 * g + 999) / 1000)
-    have hs : 0 < s := by
-      dsimp only [s]; omega
-    have hg4 : g ≤ 4 * s := by
-      dsimp only [g, s]; omega
-    have hgs : g + s ≤ 1016 := by
-      dsimp only [g, s]; omega
-    have hfour : 4 * g ≤ 16 * s := by nlinarith only [hg4]
-    have hmul := Nat.mul_le_mul_right ((g + s) ^ 2) hfour
-    have hdiv : (4 * g * (g + s) ^ 2) / s ≤ 16 * (g + s) ^ 2 := by
-      apply Nat.div_le_of_le_mul
-      calc
-        4 * g * (g + s) ^ 2 ≤ 16 * s * (g + s) ^ 2 := hmul
-        _ = s * (16 * (g + s) ^ 2) := by ring
-    have hr : fiberBandMomentOrder m 20 ≤ 16516097 := by
-      change (4 * g * (g + s) ^ 2) / s + 1 ≤ 16516097
-      calc
-        _ ≤ 16 * (g + s) ^ 2 + 1 := Nat.add_le_add_right hdiv 1
-        _ ≤ 16516097 := by nlinarith only [hgs]
-    have hgs' : fiberBandGrowthOrder m 20 ≤ 1016 := by
-      change 20 * (m - 1) + max 1 ((266 * (20 * (m - 1)) + 999) / 1000) ≤ 1016
-      dsimp only [g, s] at hgs
-      exact hgs
-    have hnsq : (fiberBandGrowthOrder m 20) ^ 2 ≤ 1016 ^ 2 := Nat.pow_le_pow_left hgs' 2
-    have he : (fiberBandGrowthOrder m 20) ^ 2 * (m - 1) ≤ 1016 ^ 2 * 40 := Nat.mul_le_mul hnsq hm1
-    have h2r : 2 * fiberBandMomentOrder m 20 < 2 ^ 25 := by
-      calc
-        _ ≤ 2 * 16516097 := Nat.mul_le_mul_left 2 hr
-        _ < 2 ^ 25 := by norm_num only
-    have hlog2r : Nat.log2 (2 * fiberBandMomentOrder m 20) < 25 := by
-      rw [Nat.log2_eq_log_two]
-      exact
-        Nat.log_lt_of_lt_pow
-          (Nat.ne_of_gt (Nat.mul_pos (by decide) (fiberBandMomentOrder_pos m 20))) h2r
-    have hlog2r' : Nat.log2 (2 * fiberBandMomentOrder m 20) + 1 ≤ 25 := Nat.succ_le_iff.mpr hlog2r
-    have hmul' := Nat.mul_le_mul_left (2 * fiberBandMomentOrder m 20) hlog2r'
-    have hP :
-      2 * fiberBandMomentOrder m 20 * (Nat.log2 (2 * fiberBandMomentOrder m 20) + 1) +
-          2 * fiberBandMomentOrder m 20 <
-        2 ^ 30 := by
-      calc
-        _ ≤ 2 * fiberBandMomentOrder m 20 * 25 + 2 * fiberBandMomentOrder m 20 :=
-          Nat.add_le_add_right hmul' _
-        _ = 52 * fiberBandMomentOrder m 20 := by ring
-        _ ≤ 52 * 16516097 := Nat.mul_le_mul_left 52 hr
-        _ < 2 ^ 30 := by norm_num only
-    have hPpos :
-      0 <
-        2 * fiberBandMomentOrder m 20 * (Nat.log2 (2 * fiberBandMomentOrder m 20) + 1) +
-          2 * fiberBandMomentOrder m 20 := by
-      have hterm : 0 < 2 * fiberBandMomentOrder m 20 :=
-        Nat.mul_pos (by decide) (fiberBandMomentOrder_pos m 20)
-      have hnonneg :
-        0 ≤ 2 * fiberBandMomentOrder m 20 * (Nat.log2 (2 * fiberBandMomentOrder m 20) + 1) :=
-        Nat.zero_le _
-      nlinarith only [hterm, hnonneg]
-    have hlogP :
-      Nat.log2
-          (2 * fiberBandMomentOrder m 20 * (Nat.log2 (2 * fiberBandMomentOrder m 20) + 1) +
-            2 * fiberBandMomentOrder m 20) ≤
-        29 := by
-      have hlogP' :
-        Nat.log2
-            (2 * fiberBandMomentOrder m 20 * (Nat.log2 (2 * fiberBandMomentOrder m 20) + 1) +
-              2 * fiberBandMomentOrder m 20) <
-          30 := by
-        rw [Nat.log2_eq_log_two]
-        exact Nat.log_lt_of_lt_pow (Nat.ne_of_gt hPpos) hP
-      omega
-    omega
+  · have hm : m ≤ 41 := Nat.le_of_lt_succ (lt_of_le_of_ne hhi h42)
+    obtain ⟨hn, hr⟩ := fiber_orders_below_42 hm
+    have h2r := Nat.mul_le_mul_left 2 hr
+    have hlog {x y : ℕ} (h : x ≤ y) : Nat.log2 x ≤ Nat.log2 y := by
+      rw [Nat.log2_eq_log_two, Nat.log2_eq_log_two]
+      exact Nat.log_mono_right h
+    have hterm := Nat.add_le_add (Nat.mul_le_mul h2r (Nat.succ_le_succ (hlog h2r))) h2r
+    have he := Nat.mul_le_mul (Nat.pow_le_pow_left hn 2) (Nat.sub_le_sub_right hm 1)
+    exact
+      (Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add h2r (hlog hterm)) he) 4).trans
+        (by decide)
 
 /-- The quarter-range prime count saves one unit from the precision-20
 coefficient budget. Subtract one from the positive moment contribution. -/
@@ -745,41 +705,25 @@ theorem fiberBand_orders_20_quarter_budget {m : ℕ} (hhi : m ≤ 42) :
         4 ≤
       76596731 := by
   have hbudget := fiberBand_orders_20_improved_budget hhi
-  have hr : 1 ≤ fiberBandMomentOrder m 20 := by
-    exact Nat.succ_le_iff.mpr (fiberBandMomentOrder_pos m 20)
-  omega
+  have hr : 1 ≤ 2 * fiberBandMomentOrder m 20 :=
+    Nat.mul_pos (by decide) (fiberBandMomentOrder_pos m 20)
+  apply Nat.le_of_succ_le_succ
+  rw [Nat.succ_eq_add_one, Nat.add_right_comm _ 4 1, Nat.add_right_comm _ (_ * (m - 1)) 1,
+    Nat.add_right_comm _ (Nat.log2 _) 1, Nat.sub_add_cancel hr]
+  exact hbudget
 
 /-- Every degree 2≤m≤42 at precision 20 has coefficient at most
 2^(2^76,596,731). Apply the logarithmic quotient estimate. -/
 theorem fiberBandCoefficient_20_le_double_exp {m : ℕ} (hlo : 2 ≤ m) (hhi : m ≤ 42) :
     fiberBandCoefficient m 20 ≤ 2 ^ (2 ^ 76596731) := by
-  have hgpos : 1 ≤ fiberBandGrowthOrder m 20 := Nat.succ_le_iff.mpr (fiberBandGrowthOrder_pos m 20)
-  have hm1 : 1 ≤ m - 1 := Nat.sub_le_sub_right hlo 1
-  have hprod : 1 ≤ fiberBandGrowthOrder m 20 ^ 2 * (m - 1) :=
-    Nat.mul_le_mul (Nat.one_le_pow _ _ hgpos) hm1
   have hrlo : 7 ≤ fiberBandMomentOrder m 20 := by
     let g := 20 * (m - 1)
     let s := max 1 ((266 * g + 999) / 1000)
-    have hg20 : 20 ≤ g := by
-      dsimp only [g]; omega
-    have hs : 0 < s := by
-      dsimp only [s]; omega
-    have hsle : s ≤ g := by
-      dsimp only [s, g]; omega
-    have hgs : g ≤ g + s := Nat.le_add_right g s
-    have hgs2 := Nat.pow_le_pow_left hgs 2
-    have h6 : 6 ≤ 4 * g ^ 2 := by nlinarith only [hg20]
-    have h6g := Nat.mul_le_mul_right g h6
-    have hlow : 6 * s ≤ 4 * g * (g + s) ^ 2 := by
-      calc
-        6 * s ≤ 6 * g := Nat.mul_le_mul_left 6 hsle
-        _ ≤ 4 * g ^ 2 * g := by nlinarith only [h6g]
-        _ = 4 * g * g ^ 2 := by ring
-        _ ≤ 4 * g * (g + s) ^ 2 := Nat.mul_le_mul_left (4 * g) hgs2
-    have hq : 6 ≤ (4 * g * (g + s) ^ 2) / s :=
-      (Nat.le_div_iff_mul_le hs).2 (by nlinarith only [hlow])
-    change (4 * g * (g + s) ^ 2) / s + 1 ≥ 7
-    omega
+    have hg : 20 ≤ g := Nat.mul_le_mul_left 20 (Nat.sub_le_sub_right hlo 1)
+    have hs : 0 < s := le_max_left 1 _
+    have h6 : 6 ≤ 4 * g := (by decide : 6 ≤ 4 * 20).trans (Nat.mul_le_mul_left 4 hg)
+    have hsq : s ≤ (g + s) ^ 2 := (Nat.le_add_left s g).trans (Nat.le_self_pow (by decide) _)
+    exact Nat.succ_le_succ ((Nat.le_div_iff_mul_le hs).mpr (Nat.mul_le_mul h6 hsq))
   apply fiberBand_le_double_exp_of_log_budget_quarter hrlo
   exact fiberBand_orders_20_quarter_budget hhi
 

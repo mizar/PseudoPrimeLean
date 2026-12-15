@@ -27,7 +27,7 @@ theorem scaled_slice_fraction {q : ℚ} {r s : ℕ} (hq : 0 < q) (hr : 0 < r) (h
       congrArg (fun t : ℚ ↦ (s : ℚ) / r * t) (positive_rat_nat_fraction hq)
     _ = _ := by
       rw [Nat.cast_div hrq hr0, Nat.cast_div hsq hs0]
-      field_simp [hr0, hs0]
+      rw [div_mul_div_comm, div_div_eq_mul_div, div_mul_eq_mul_div, div_div, mul_comm (s : ℚ)]
 
 /-- For positive r,s dividing the canonical numerator and denominator, identify exactly the
 canonical numerator and denominator after scaling by s/r. Cofactors inherit coprimality. -/

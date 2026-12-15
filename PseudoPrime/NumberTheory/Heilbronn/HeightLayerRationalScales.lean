@@ -33,9 +33,13 @@ theorem height_layer_rational_parameters {a b : ℕ} (ha : 0 < a) (hgap : 116 * 
   have hg : (116 : ℝ) * a + 1 ≤ 63 * b := by
     simpa only [Nat.succ_eq_add_one, Nat.cast_add, Nat.cast_one, Nat.cast_mul, Nat.cast_ofNat] using
       (Nat.cast_le (α := ℝ).mpr (Nat.succ_le_of_lt hgap))
-  have hb : 42 * b ≤ 2 * (42 * a) := by omega
+  have hb : 42 * b ≤ 2 * (42 * a) := by
+    rw [Nat.mul_left_comm 2]
+    exact Nat.mul_le_mul_left 42 hsmall.le
+  have hslack : 11 * (42 * a) + 2 * (a + 1) < 6 * (42 * b) := by
+    linarith only [Nat.succ_le_of_lt hgap]
   refine
-    ⟨by omega, div_pos (by norm_num only) (mul_pos (by norm_num only) haR),
+    ⟨hslack, div_pos (by norm_num only) (mul_pos (by norm_num only) haR),
       div_pos (by norm_num only) (mul_pos (by norm_num only) haR), ?_, ?_, ?_, ?_⟩
   · apply (div_lt_div_iff₀ (mul_pos (by norm_num only) haR) (by norm_num only : (0 : ℝ) < 42)).mpr
     nlinarith only [ha1]
@@ -85,7 +89,9 @@ theorem exists_uniform_layer_energy_budget {a b : ℕ} (ha : 0 < a) (hgap : 116 
               p * heilbronnEnergy p * boundedCongruenceCount p (p ^ 2 / k) < k ^ 2 := by
   have hpar := height_layer_rational_parameters ha hgap hsmall
   have ha' : 0 < 42 * a := Nat.mul_pos (by decide) ha
-  have hb' : 42 * b ≤ 2 * (42 * a) := by omega
+  have hb' : 42 * b ≤ 2 * (42 * a) := by
+    rw [Nat.mul_left_comm 2]
+    exact Nat.mul_le_mul_left 42 hsmall.le
   obtain ⟨P, hP⟩ :=
     exists_global_height_layer_energy_budget hpar.2.1 hpar.2.2.1 hpar.2.2.2.1 hpar.2.2.2.2.1 ha'
       hpar.2.2.2.2.2.1 hb' hpar.1
@@ -103,7 +109,7 @@ theorem exists_uniform_layer_energy_budget {a b : ℕ} (ha : 0 < a) (hgap : 116 
       have hh := Nat.pow_le_pow_left hlo 42
       simpa only [← pow_mul, Nat.mul_comm] using hh
     have hheight := floor_power_budget hp0 hb' hlo'
-    have hd : 2 * (42 * a) - 42 * b < 42 * a := by omega
+    have hd : 2 * (42 * a) - 42 * b < 42 * a := by linarith only [hgap, Nat.sub_add_cancel hb']
     have hHp : p ^ 2 / k < p := by
       by_contra hn
       have hh := (Nat.pow_le_pow_left (Nat.le_of_not_gt hn) (42 * a)).trans hheight

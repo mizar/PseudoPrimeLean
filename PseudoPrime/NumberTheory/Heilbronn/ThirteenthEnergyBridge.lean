@@ -54,8 +54,10 @@ theorem thirteenth_energy_power_lt_of_square_slack {p : ℕ} [Fact p.Prime] (hod
   let C : ℝ := (2 ^ 176 : ℝ) ^ a * (D : ℝ) ^ (13 * a)
   let X : ℝ := (1 + Real.log p) ^ (2 * a)
   have hp : 0 < (p : ℝ) := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
-  have hXpos : 0 < X := pow_pos (by positivity) _
-  have hCnonneg : 0 ≤ C := by positivity
+  have hlogPos := Real.log_pos (Nat.one_lt_cast.mpr (Fact.out : p.Prime).one_lt)
+  have hXpos : 0 < X := pow_pos (add_pos zero_lt_one hlogPos) _
+  have hCnonneg : 0 ≤ C :=
+    mul_nonneg (pow_nonneg (pow_nonneg zero_le_two _) _) (pow_nonneg (Nat.cast_nonneg D) _)
   have hXsq : X ^ 2 ≤ p := by
     calc
       X ^ 2 = (1 + Real.log p) ^ (4 * a) := by

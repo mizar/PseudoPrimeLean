@@ -34,7 +34,7 @@ This lets general quotient bounds reuse estimates stated for `2^(r-1)`. -/
 theorem divisorPowerBoundExponent_le_half (r : ℕ) : divisorPowerBoundExponent r ≤ 2 ^ (r - 1) := by
   by_cases h : 14 ≤ r
   · rw [divisorPowerBoundExponent, ite_eq_left h]
-    exact Nat.pow_le_pow_right (by decide : 0 < 2) (by omega)
+    exact Nat.pow_le_pow_right Nat.zero_lt_two (Nat.sub_le_sub_left Nat.one_lt_two.le r)
   · rw [divisorPowerBoundExponent, ite_eq_right h]
 
 /-- The refined divisor coefficient is bounded by its earlier half-range form. -/
@@ -83,70 +83,29 @@ and each odd prime `p` to `p/2`. This bounds the number of small prime
 factors used in the divisor-power estimate. -/
 theorem prime_range_card_le_half {r : ℕ} (hr : 1 ≤ r) :
     ((Finset.range (2 ^ r)).filter Nat.Prime).card ≤ 2 ^ (r - 1) := by
-  let S := (Finset.range (2 ^ r)).filter Nat.Prime
-  have hpow : 2 * 2 ^ (r - 1) = 2 ^ r := by
-    calc
-      2 * 2 ^ (r - 1) = 2 ^ (r - 1) * 2 := by ring
-      _ = 2 ^ (r - 1 + 1) := (pow_succ 2 (r - 1)).symm
-      _ = 2 ^ r := by rw [Nat.sub_add_cancel hr]
-  have hcard :=
-    Finset.card_le_card_of_injOn (s := S) (t := Finset.range (2 ^ (r - 1)))
-      (fun p : ℕ => if p = 2 then 0 else p / 2)
-      (by
-        intro p hp
-        have hmem := Finset.mem_filter.mp hp
-        have hpbound : p < 2 ^ r := Finset.mem_range.mp hmem.1
-        have hprime := hmem.2
-        change (if p = 2 then 0 else p / 2) ∈ Finset.range (2 ^ (r - 1))
-        by_cases htwo : p = 2
-        · rw [ite_eq_left htwo]
-          exact Finset.mem_range.mpr (Nat.pow_pos (by decide : 0 < 2))
-        · rw [ite_eq_right htwo]
-          apply Finset.mem_range.mpr
-          obtain ⟨k, hk⟩ := hprime.odd_of_ne_two htwo
-          have hpbound' : 2 * k + 1 < 2 * 2 ^ (r - 1) := by
-            calc
-              _ = p := hk.symm
-              _ < 2 ^ r := hpbound
-              _ = 2 * 2 ^ (r - 1) := hpow.symm
-          have hdiv : p / 2 = k := Nat.div_eq_of_lt_le (by omega) (by omega)
-          rw [hdiv]
-          omega)
-      (by
-        intro x hx y hy hxy
-        have hxprime := (Finset.mem_filter.mp hx).2
-        have hyprime := (Finset.mem_filter.mp hy).2
-        change (if x = 2 then 0 else x / 2) = (if y = 2 then 0 else y / 2) at hxy
-        by_cases hxtwo : x = 2
-        · subst x
-          by_cases hytwo : y = 2
-          · subst y
-            rfl
-          · rw [ite_eq_left rfl, ite_eq_right hytwo] at hxy
-            obtain ⟨k, hk⟩ := hyprime.odd_of_ne_two hytwo
-            have hygt : 1 < y := hyprime.one_lt
-            have hdiv : y / 2 = k := Nat.div_eq_of_lt_le (by omega) (by omega)
-            have hk0 : k = 0 := by omega
-            rw [hk0] at hk
-            rw [hk] at hygt
-            norm_num only at hygt
-        · by_cases hytwo : y = 2
-          · subst y
-            rw [ite_eq_right hxtwo, ite_eq_left rfl] at hxy
-            obtain ⟨k, hk⟩ := hxprime.odd_of_ne_two hxtwo
-            have hxgt : 1 < x := hxprime.one_lt
-            have hdiv : x / 2 = k := Nat.div_eq_of_lt_le (by omega) (by omega)
-            have hk0 : k = 0 := by omega
-            rw [hk0] at hk
-            rw [hk] at hxgt
-            norm_num only at hxgt
-          · rw [ite_eq_right hxtwo, ite_eq_right hytwo] at hxy
-            obtain ⟨kx, hkx⟩ := hxprime.odd_of_ne_two hxtwo
-            obtain ⟨ky, hky⟩ := hyprime.odd_of_ne_two hytwo
-            have hxdiv : x / 2 = kx := Nat.div_eq_of_lt_le (by omega) (by omega)
-            have hydiv : y / 2 = ky := Nat.div_eq_of_lt_le (by omega) (by omega)
-            omega)
-  simpa only [Finset.card_range] using hcard
+  let index := fun p : ℕ ↦ if p = 2 then 0 else p / 2
+  let recover := fun k : ℕ ↦ if k = 0 then 2 else 2 * k + 1
+  have hleft (p : ℕ) (hp : p.Prime) : recover (index p) = p := by
+    by_cases h : p = 2
+    · subst p; rfl
+    · dsimp only [recover, index]
+      rw [ite_eq_right h, ite_eq_right (Nat.div_pos hp.two_le Nat.zero_lt_two).ne', ←
+        Nat.odd_iff.mp (hp.odd_of_ne_two h)]
+      exact Nat.div_add_mod p 2
+  have hmap (p : ℕ) (hp : p < 2 ^ r) : index p < 2 ^ (r - 1) := by
+    dsimp only [index]
+    split
+    · exact Nat.pow_pos Nat.zero_lt_two
+    · apply (Nat.div_lt_iff_lt_mul Nat.zero_lt_two).mpr
+      rwa [← pow_succ, Nat.sub_add_cancel hr]
+  rw [← Finset.card_range (2 ^ (r - 1))]
+  apply Finset.card_le_card_of_injOn index
+  · intro p hp
+    exact Finset.mem_range.mpr (hmap p (Finset.mem_range.mp (Finset.mem_filter.mp hp).1))
+  · intro x hx y hy hxy
+    exact
+      (hleft x (Finset.mem_filter.mp hx).2).symm.trans
+        ((congrArg recover hxy).trans (hleft y (Finset.mem_filter.mp hy).2))
 
 /-- The wheel modulo 210 bounds the number of primes below `2^r` by `2^(r-2)`.
 Every prime above 7 is coprime to 210; `Nat.primeCounting'_add_le` counts
@@ -176,24 +135,18 @@ theorem prime_range_card_le_quarter {r : ℕ} (hr : 14 ≤ r) :
         rw [htotient]
         dsimp only [q]
         exact Nat.add_le_add_right hpi _
-  have hquot : 210 * q ≤ 2 ^ r - 1 := by
+  have hquot : 210 * q ≤ 2 ^ r := by
     dsimp only [q]
-    have hdiv := Nat.div_mul_le_self (2 ^ r - 211) 210
-    omega
-  have hNlarge : 10000 ≤ 2 ^ r := by
-    calc
-      10000 ≤ 2 ^ 14 := by decide
-      _ ≤ 2 ^ r := Nat.pow_le_pow_right (by decide : 0 < 2) hr
-  have hquarter : 4 * (211 + 48 * q) ≤ 2 ^ r := by omega
+    rw [Nat.mul_add, Nat.mul_one]
+    exact
+      (Nat.add_le_add (Nat.mul_div_le (2 ^ r - 211) 210) (by decide : 210 ≤ 211)).trans_eq
+        (Nat.sub_add_cancel hN)
+  have hNlarge := Nat.pow_le_pow_right Nat.zero_lt_two hr
+  have hquarter : 4 * (211 + 48 * q) ≤ 2 ^ r := by linarith only [hquot, hNlarge]
   have hpow : 2 ^ r = 4 * 2 ^ (r - 2) := by
-    calc
-      2 ^ r = 2 ^ ((r - 2) + 2) := by
-        congr 1; omega
-      _ = 2 ^ (r - 2) * 2 ^ 2 := pow_add 2 (r - 2) 2
-      _ = 4 * 2 ^ (r - 2) := by
-        norm_num only [pow_two]; ring
-  rw [hpow] at hquarter
-  omega
+    rw [show (4 : ℕ) = 2 ^ 2 by decide, Nat.mul_comm, ← pow_add,
+      Nat.sub_add_cancel ((by decide : 2 ≤ 14).trans hr)]
+  exact hbound.trans (Nat.le_of_mul_le_mul_left (hquarter.trans_eq hpow) (by decide))
 
 /-- For nonzero natural a and arbitrary r, the r-th power of its divisor count is at most
 (r!*2^r)^(2^(r-1))*a. Multiply the local prime-factor bounds and count small primes

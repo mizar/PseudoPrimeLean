@@ -316,8 +316,7 @@ theorem base_two_decides_prime_of_lt_2047 {n : ℕ} (hn : 1 < n) (hnOdd : Odd n)
     rw [hrejected] at hpass
     contradiction
   · intro hp
-    obtain ⟨k, rfl⟩ := hnOdd
     apply strongMillerRabinBase2_of_prime_of_ne_two hp
-    omega
+    exact fun h ↦ (by decide : ¬Odd (2 : ℕ)) (h ▸ hnOdd)
 
 end PseudoPrime.PrimeTest

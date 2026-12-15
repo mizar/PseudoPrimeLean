@@ -84,6 +84,7 @@ theorem residueDifferenceIncidence_le_of_fourier_bound {N : ℕ} [NeZero N] (S Q
   calc
     _ ≤ (Q.card : ℝ) * (S.card : ℝ) ^ 2 + (N : ℝ) * M * S.card :=
       differenceIncidence_mul_le_of_fourier_bound S Q hM hQ
-    _ = (N : ℝ) * ((S.card : ℝ) ^ 2 * Q.card / N + M * S.card) := by field_simp [hN.ne']
+    _ = (N : ℝ) * ((S.card : ℝ) ^ 2 * Q.card / N + M * S.card) := by
+      rw [mul_add, mul_div_cancel₀ _ hN.ne', mul_assoc, mul_comm (Q.card : ℝ)]
 
 end PseudoPrime.NumberTheory.Heilbronn

@@ -836,19 +836,13 @@ theorem fiberBandFreeCoefficient_18_le_double_exp {m B : ℕ} (hlo : 2 ≤ m) (h
 budget whose inner exponent is at least 1411717327. -/
 theorem fiberBandFreeCoefficient_162_le_double_exp {m B : ℕ} (hlo : 2 ≤ m) (hhi : m ≤ 42)
     (hB : 1411717327 ≤ B) : fiberBandFreeCoefficient m 162 ≤ 2 ^ (2 ^ B) := by
-  have hmlow : 1 ≤ m - 1 := by
-    have h := Nat.sub_add_cancel ((by decide : 1 ≤ 2).trans hlo)
-    nlinarith only [h, hlo]
+  have hmlow : 1 ≤ m - 1 := Nat.sub_le_sub_right hlo 1
   have hGlo : 162 ≤ 162 * (m - 1) := Nat.mul_le_mul_left 162 hmlow
   have hr : 7 ≤ fiberBandFreeMomentOrder m 162 := by
     simp only [fiberBandFreeMomentOrder]
     nlinarith only [hGlo]
-  have hepos : 0 < fiberBandFreeGrowthOrder m 162 ^ 2 * (m - 1) := by
-    have hG : 0 < fiberBandFreeGrowthOrder m 162 := by
-      simp only [fiberBandFreeGrowthOrder]
-      omega
-    have hm : 0 < m - 1 := by omega
-    exact Nat.mul_pos (Nat.pow_pos hG) hm
+  have hepos : 0 < fiberBandFreeGrowthOrder m 162 ^ 2 * (m - 1) :=
+    Nat.mul_pos (Nat.pow_pos (Nat.succ_pos _)) hmlow
   have hbudget := fiberBandFree_orders_162_budget hlo hhi
   exact freeFiberBand_le_double_exp_of_quarter_three hr hepos (hbudget.trans hB)
 

@@ -202,7 +202,8 @@ theorem plainMoment_tail_le :
       intro x hx
       change 1 / x ^ 2 = x ^ (-(2 : ℝ))
       rw [Real.rpow_neg (by linarith only [hx.out] : 0 ≤ x), Real.rpow_ofNat, one_div]
-    · norm_num
+    · rw [show (-2 : ℝ) + 1 = -1 by norm_num only, Real.rpow_neg_one]
+      ring
   rw [momentTail_decompose plainWeight_integrable, he]
   linarith only [(abs_le.mp (plain_cos_Ioi_le (by norm_num only : (0 : ℝ) < 2))).1,
     (abs_le.mp (plain_cos_Ioi_le (by norm_num only : (0 : ℝ) < 4))).1]

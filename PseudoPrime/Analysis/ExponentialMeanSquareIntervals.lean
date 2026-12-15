@@ -126,12 +126,11 @@ theorem exists_real_part_le_sqrt_on_centered_interval {f : ℝ → ℂ} (hf : Co
         Real.sqrt (Real.exp (b - a) * energy (fun w : ℝ => f (w + (a + b) / 2)) / (b - a)) := by
   let d : ℝ := b - a
   let v₀ : ℝ := (a + b) / 2
-  have hd : 0 < d := by
-    dsimp [d]; linarith only [hab]
+  have hd : 0 < d := sub_pos.mpr hab
   have hleft : v₀ - d / 2 = a := by
-    dsimp [v₀, d]; ring
+    dsimp only [v₀, d]; ring
   have hright : v₀ + d / 2 = b := by
-    dsimp [v₀, d]; ring
+    dsimp only [v₀, d]; ring
   have hg : Continuous (fun w : ℝ => f (w + v₀)) := hf.comp (continuous_id.add continuous_const)
   have hmono :
     (∫ w : ℝ in -d / 2..d / 2, ‖f (w + v₀)‖ ^ 2) ≤

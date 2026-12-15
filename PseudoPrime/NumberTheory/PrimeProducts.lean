@@ -321,8 +321,11 @@ theorem fixedProducts_binomial_ratio_lower (P : Finset ℕ) (s : ℕ) (hs : 0 < 
     (hsmall : 2 * s ≤ P.card) :
     ((P.card : ℝ) / (2 * (s : ℝ))) ^ s ≤ (((P.card + 1 - s : ℕ) : ℝ) ^ s) / (s.factorial : ℝ) := by
   have hsubNat : P.card ≤ 2 * (P.card + 1 - s) := by
-    clear * - hsmall
-    omega
+    have hsle : s ≤ P.card := (Nat.le_mul_of_pos_left s zero_lt_two).trans hsmall
+    rw [Nat.mul_sub, Nat.le_sub_iff_add_le (Nat.mul_le_mul_left 2 (hsle.trans (Nat.le_succ _)))]
+    exact
+      (Nat.add_le_add_left hsmall _).trans
+        ((two_mul P.card).symm.le.trans (Nat.mul_le_mul_left 2 (Nat.le_succ _)))
   have hsubR : (P.card : ℝ) ≤ 2 * ((P.card + 1 - s : ℕ) : ℝ) := by exact_mod_cast hsubNat
   have hsR : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs
   have hhalf : (P.card : ℝ) / 2 ≤ ((P.card + 1 - s : ℕ) : ℝ) :=
@@ -378,12 +381,14 @@ theorem fixedFactorRatio_le_of_seedFactorCount (P : Finset ℕ) (T s : ℕ)
     (hFactorCount : (T + 1) / 2 ≤ P.card) (hs : 0 < s) (hscale : 4 * s ≤ T + 1) :
     ((T : ℝ) / (4 * (s : ℝ))) ^ s ≤ ((P.card : ℝ) / (2 * (s : ℝ))) ^ s := by
   have hsmall : 2 * s ≤ P.card := by
-    clear * - hFactorCount hscale
-    omega
+    apply le_trans _ hFactorCount
+    apply (Nat.le_div_iff_mul_le zero_lt_two).mpr
+    rwa [show 2 * s * 2 = 4 * s by ring]
   have hTtwoNat : T ≤ 2 * P.card := by
     have hhalf : T ≤ 2 * ((T + 1) / 2) := by
-      clear * - hFactorCount
-      omega
+      have h := Nat.lt_mul_div_succ (T + 1) zero_lt_two
+      rw [Nat.mul_add, Nat.mul_one] at h
+      exact Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ h)
     exact le_trans hhalf (Nat.mul_le_mul_left 2 hFactorCount)
   have hsR : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs
   have hquarter : (T : ℝ) / 4 ≤ (P.card : ℝ) / 2 := by

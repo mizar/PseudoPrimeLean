@@ -200,9 +200,10 @@ theorem eta_mul_tsum_vonMangoldt_le_four {η : ℝ} (hη : 0 < η) (hη1 : η �
     exact hmul
   have hnumsmall : η⁻¹ + η ≤ 2 * η⁻¹ := by linarith only [hsmall]
   have hdenlarge : 2 * η⁻¹ ≤ 4 * (1 + (2 : ℝ) ^ (-η) / η) := by
-    have hmul := mul_le_mul_of_nonneg_left hden (by norm_num : (0 : ℝ) ≤ 4)
+    have hmul := mul_le_mul_of_nonneg_left hden (by norm_num only : (0 : ℝ) ≤ 4)
     have hrewrite : 4 * (1 / (2 * η)) = 2 * η⁻¹ := by
-      field_simp; ring
+      rw [one_div, mul_inv_rev]
+      ring
     rw [hrewrite] at hmul
     exact hmul
   have hratio : η * ((η⁻¹ ^ 2 + (η + 1)⁻¹) / (1 + (2 : ℝ) ^ (-η) / η)) ≤ 4 := by

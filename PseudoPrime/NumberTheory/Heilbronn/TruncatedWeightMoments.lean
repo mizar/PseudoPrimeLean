@@ -102,7 +102,8 @@ theorem truncated_level_offDiagonal_scaled_square_le {p M : ℕ} [Fact p.Prime] 
           (heilbronnLevelEnergy p (fun v ↦ v ≤ M) : ℝ) ^ 2 +
         65536 * heilbronnThirdEnergy p * (p : ℝ) ^ 3 * Real.sqrt (heilbronnEnergy p) * (M : ℝ) ^ 2 *
           heilbronnLevelEnergy p (fun v ↦ v ≤ M) := by
-    field_simp [hpne]
+    rw [mul_left_comm ((p : ℝ) ^ 2), mul_add ((p : ℝ) ^ 2), mul_div_cancel₀ _ (pow_ne_zero 2 hpne)]
+    ring
   exact le_trans hmul (le_of_eq heq)
 
 /-- The log-free cubic-tail cutoff supplies one full truncated weight whose

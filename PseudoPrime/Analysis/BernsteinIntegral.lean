@@ -28,9 +28,11 @@ public theorem bernstein_basis_integral (n k : ℕ) (hk : k ≤ n) :
   have hb :=
     Complex.betaIntegral_eq_Gamma_mul_div ((k : ℂ) + 1) ((m : ℂ) + 1)
       (by
-        simp only [Complex.add_re, Complex.natCast_re, Complex.one_re]; positivity)
+        simp only [Complex.add_re, Complex.natCast_re, Complex.one_re]
+        exact Nat.cast_add_one_pos k)
       (by
-        simp only [Complex.add_re, Complex.natCast_re, Complex.one_re]; positivity)
+        simp only [Complex.add_re, Complex.natCast_re, Complex.one_re]
+        exact Nat.cast_add_one_pos m)
   have hsum : (k : ℂ) + 1 + ((m : ℂ) + 1) = ((n + 1 : ℕ) : ℂ) + 1 := by
     have h := congrArg (fun j : ℕ ↦ (j : ℂ)) hm
     simp only [Nat.cast_add] at h
@@ -59,8 +61,8 @@ public theorem bernstein_basis_integral (n k : ℕ) (hk : k ≤ n) :
   change (n.choose k : ℝ) * (∫ x : ℝ in 0..1, f x) = _
   rw [hre, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
   have hp : (0 : ℝ) < n.factorial := Nat.cast_pos.mpr (Nat.factorial_pos n)
-  field_simp [hp.ne', (show (n : ℝ) + 1 ≠ 0 by positivity)]
-  simpa only [m, mul_assoc] using hfac
+  rw [← mul_div_assoc, ← mul_assoc, show m = n - k from rfl, hfac, mul_comm ((n : ℝ) + 1), ←
+    div_div, div_self hp.ne']
 
 /-- On the unit interval, the absolute integral is bounded by the mean absolute
 Bernstein coefficient. The representation need only hold on the interval. -/
@@ -186,7 +188,7 @@ private theorem monomial_bernstein (n k : ℕ) (hk : k ≤ n) (x : Set.Icc (0 : 
     have hjk : j < k := lt_of_not_ge (fun h ↦ hnot (Finset.mem_Ico.mpr ⟨h, Finset.mem_range.mp hj⟩))
     simp only [f, Nat.choose_eq_zero_of_lt hjk, Nat.cast_zero, zero_div, zero_mul]
   rw [Finset.sum_Ico_eq_sum_range]
-  have hlen : n + 1 - k = n - k + 1 := by omega
+  have hlen : n + 1 - k = n - k + 1 := by rw [Nat.add_comm n, Nat.add_sub_assoc hk, Nat.add_comm]
   rw [hlen]
   have he (j : ℕ) :
     f (k + j) = t ^ k * (t ^ j * (1 - t) ^ (n - k - j) * ((n - k).choose j : ℝ)) := by
@@ -195,7 +197,7 @@ private theorem monomial_bernstein (n k : ℕ) (hk : k ≤ n) (x : Set.Icc (0 : 
     simp only [Nat.cast_mul, Nat.add_sub_cancel_left] at hcomb
     have hsub' : n - (k + j) = n - k - j := (Nat.sub_sub n k j).symm
     simp only [f, hsub', pow_add]
-    field_simp [hnz]
+    rw [div_mul_eq_mul_div, div_eq_iff hnz]
     linear_combination (t ^ k * t ^ j * (1 - t) ^ (n - k - j)) * hcomb
   simp only [he, ← Finset.mul_sum, ← add_pow, add_sub_cancel, one_pow, mul_one]
 

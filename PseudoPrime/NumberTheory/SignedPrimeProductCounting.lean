@@ -49,8 +49,7 @@ theorem signed_prime_family_le_card {q : ℕ} [NeZero q] (H : Subgroup (ZMod q)�
   have hpos (T : ↥F) : 0 < T.val.prod :=
     Multiset.prod_pos (fun p hp ↦ (hprime p (hsub T T.property p hp)).pos)
   have hsmall (T : ↥F) : T.val.prod < q := by
-    have h := hsize T T.property
-    omega
+    exact (Nat.le_mul_of_pos_left _ zero_lt_two).trans_lt (hsize T T.property)
   have hinj : Function.Injective g := by
     rintro ⟨b, T⟩ ⟨c, U⟩ he
     have hv := congrArg (fun z : H ↦ ((z : (ZMod q)ˣ) : ZMod q)) he
@@ -63,7 +62,9 @@ theorem signed_prime_family_le_card {q : ℕ} [NeZero q] (H : Subgroup (ZMod q)�
     have hsum : T.val.prod + U.val.prod < q := by
       have ht := hsize T T.property
       have hu := hsize U U.property
-      omega
+      apply Nat.lt_of_mul_lt_mul_left (a := 2)
+      rw [Nat.mul_add, two_mul q]
+      exact Nat.add_lt_add ht hu
     cases b <;> cases c
     · have heq : (T.val.prod : ZMod q) = (U.val.prod : ZMod q) := by
         simpa only [Bool.false_eq_true, ↓reduceIte, neg_inj] using hv'
@@ -72,8 +73,7 @@ theorem signed_prime_family_le_card {q : ℕ} [NeZero q] (H : Subgroup (ZMod q)�
           (fun p hp ↦ hprime p (hsub U U.property p hp)) (hsmall T) (hsmall U) heq
       cases Subtype.ext hTU
       rfl
-    · have hne :=
-        natCast_ne_neg_of_add_lt (hpos U) (hpos T) (by omega : U.val.prod + T.val.prod < q)
+    · have hne := natCast_ne_neg_of_add_lt (hpos U) (hpos T) ((Nat.add_comm _ _).trans_lt hsum)
       exact
         False.elim
           (hne (by simpa only [Bool.false_eq_true, Bool.true_eq_false, ↓reduceIte] using hv'.symm))

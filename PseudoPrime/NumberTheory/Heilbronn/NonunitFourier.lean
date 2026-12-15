@@ -28,7 +28,7 @@ theorem stdAddChar_primeLift {p : ℕ} [Fact p.Prime] (a : ZMod p) :
   conv_rhs => rw [← ZMod.natCast_zmod_val a, ha, ZMod.stdAddChar_coe]
   simp only [Int.cast_mul, Int.cast_natCast, Nat.cast_pow]
   congr 1
-  field_simp [hp]
+  rw [pow_two, mul_comm (p : ℂ) (a.val : ℂ), ← mul_assoc, mul_div_mul_right _ _ hp]
 
 /-- At a nonzero multiplier, the standard additive character summed over
 all nonzero residues is minus one. Remove zero from the orthogonality sum.

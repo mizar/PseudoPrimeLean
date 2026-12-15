@@ -97,10 +97,6 @@ theorem squarefree_recip_sum_le_factor_mul_coprime (z Q : ℕ) (hQ : Q ≠ 0) :
     let n : ℕ := m / d
     have hdsq : Squarefree d := by
       simpa only [d] using hmSq.squarefree_of_dvd (Nat.gcd_dvd_left m Q)
-    have hnSq : Squarefree n := by
-      simpa only [n, d] using hmSq.squarefree_of_dvd (Nat.div_dvd_of_dvd (Nat.gcd_dvd_left m Q))
-    have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hnSq.ne_zero
-    have hdR : (d : ℝ) ≠ 0 := by exact_mod_cast hdsq.ne_zero
     have hprod : (∏ p ∈ d.primeFactors, (p : ℝ)) = (d : ℝ) := by
       calc
         (∏ p ∈ d.primeFactors, (p : ℝ)) = ((∏ p ∈ d.primeFactors, p : ℕ) : ℝ) :=
@@ -111,7 +107,7 @@ theorem squarefree_recip_sum_le_factor_mul_coprime (z Q : ℕ) (hQ : Q ≠ 0) :
     dsimp only [w, F]
     change (n : ℝ)⁻¹ * ∏ p ∈ d.primeFactors, (p : ℝ)⁻¹ = 1 / (m : ℝ)
     rw [Finset.prod_inv_distrib, hprod, hfac, Nat.cast_mul]
-    field_simp [hnR, hdR]
+    rw [one_div, mul_inv]
   have himage_subset : A.image F ⊆ B ×ˢ T := Finset.image_subset_iff.mpr hFmem
   have hsum_image : (∑ m ∈ A, 1 / (m : ℝ)) = ∑ x ∈ A.image F, w x := by
     calc
@@ -155,11 +151,7 @@ Role: controls the square factor in the squarefree reciprocal-sum estimate.
 -/
 theorem reciprocalSquareSum_Icc_le_two (z : ℕ) (hz : 1 ≤ z) :
     (∑ n ∈ Finset.Icc 1 z, ((n : ℝ) ^ 2)⁻¹) ≤ 2 := by
-  have hset : Finset.Icc 1 z = insert 1 (Finset.Ioc 1 z) := by
-    ext n
-    simp only [Finset.mem_Icc, Finset.mem_insert, Finset.mem_Ioc]
-    omega
-  rw [hset, Finset.sum_insert]
+  rw [← Finset.insert_left_Ioc hz, Finset.sum_insert]
   · have htail :=
       sum_Ioc_inv_sq_le_sub (α := ℝ) (by norm_num only : (1 : ℕ) ≠ 0) (by exact_mod_cast hz)
     have htail' : (∑ n ∈ Finset.Ioc 1 z, ((n : ℝ) ^ 2)⁻¹) ≤ 1 := by
@@ -169,8 +161,7 @@ theorem reciprocalSquareSum_Icc_le_two (z : ℕ) (hz : 1 ≤ z) :
     have hone : (((1 : ℕ) : ℝ) ^ 2)⁻¹ = 1 := by norm_num only
     rw [hone]
     linarith only [htail']
-  · simp only [Finset.mem_Ioc, not_and]
-    omega
+  · exact fun h ↦ (lt_irrefl 1) (Finset.mem_Ioc.mp h).1
 
 /--
 Inputs: a cutoff `z ≥ 1`.
@@ -193,16 +184,14 @@ theorem squarefreeReciprocalSum_ge_log_div_two (z : ℕ) (hz : 1 ≤ z) :
     simp only [D, Finset.mem_filter, Finset.mem_range]
     constructor
     · rintro ⟨haRange, ⟨hpos, hsq⟩⟩
-      exact ⟨hpos, hsq, by omega⟩
+      exact ⟨hpos, hsq, Nat.le_of_lt_succ haRange⟩
     · rintro ⟨hpos, hsq, ha⟩
-      exact ⟨by omega, ⟨hpos, hsq⟩⟩
+      exact ⟨Nat.lt_succ_of_le ha, hpos, hsq⟩
   let X := { n : ℕ // n ∈ B }
   let P (q : ℕ × ℕ) : ℝ := (((q.1 : ℝ) ^ 2)⁻¹) * (q.2 : ℝ)⁻¹
   have hdecomp (x : X) :
     ∃ q : ℕ × ℕ, 0 < q.1 ∧ 0 < q.2 ∧ q.1 ^ 2 * q.2 = x.val ∧ Squarefree q.2 := by
-    have hxpos : 0 < x.val := by
-      have hx := Finset.mem_Icc.mp x.property
-      omega
+    have hxpos : 0 < x.val := (Finset.mem_Icc.mp x.property).1
     obtain ⟨a, b, ha, hb, hab, hsq⟩ := Nat.sq_mul_squarefree_of_pos hxpos
     exact ⟨(b, a), hb, ha, hab, hsq⟩
   let e : X → ℕ × ℕ := fun x => Classical.choose (hdecomp x)
@@ -241,12 +230,7 @@ theorem squarefreeReciprocalSum_ge_log_div_two (z : ℕ) (hz : 1 ≤ z) :
       exact_mod_cast (he x).2.2.1.symm
     rw [hcast]
     dsimp only [P]
-    have hbR : 0 < ((e x).1 : ℝ) := by exact_mod_cast (he x).1
-    have haR : 0 < ((e x).2 : ℝ) := by exact_mod_cast (he x).2.1
-    have hbr : ((e x).1 : ℝ) ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos hbR)
-    have har : ((e x).2 : ℝ) ≠ 0 := ne_of_gt haR
-    field_simp [hbr, har]
-    norm_num only
+    rw [one_div, mul_inv]
   have hsumBound : (∑ x : X, 1 / (x.val : ℝ)) ≤ ∑ q ∈ B ×ˢ D, P q := by
     exact
       Finset.sum_le_sum_of_injOn e (fun x hx y hy hxy => hinj hxy) himage (fun x hx => hterm x)
@@ -353,7 +337,7 @@ theorem totient_log_le_squarefree_coprime_recip_sum (z Q : ℕ) (hQ : 0 < Q) (hz
   have hmul := mul_le_mul_of_nonneg_left hscaled (div_nonneg (le_of_lt hphi) (le_of_lt hQR))
   have hcancel : (Nat.totient Q : ℝ) / (Q : ℝ) * (R * ratio) = R := by
     dsimp only [ratio]
-    field_simp [ne_of_gt hQR, ne_of_gt hphi]
+    rw [mul_left_comm, div_mul_div_cancel₀ hQR.ne', div_self hphi.ne', mul_one]
   calc
     (Nat.totient Q : ℝ) / (Q : ℝ) * (Real.log ((z + 1 : ℕ) : ℝ) / 2) ≤
         (Nat.totient Q : ℝ) / (Q : ℝ) * (R * ratio) :=
@@ -406,7 +390,7 @@ theorem log_le_squarefree_coprime_inv_totient_sum (z Q : ℕ) (hQ : 0 < Q) (hz :
     (Q : ℝ) / (Nat.totient Q : ℝ) *
         ((Nat.totient Q : ℝ) / (Q : ℝ) * (Real.log ((z + 1 : ℕ) : ℝ) / 2)) =
       Real.log ((z + 1 : ℕ) : ℝ) / 2 := by
-    field_simp [ne_of_gt hQposR, ne_of_gt hphiQposR]
+    rw [← mul_assoc, div_mul_div_cancel₀ hphiQposR.ne', div_self hQposR.ne', one_mul]
   calc
     Real.log ((z + 1 : ℕ) : ℝ) / 2 =
         (Q : ℝ) / (Nat.totient Q : ℝ) *
@@ -566,7 +550,9 @@ private theorem reciprocal_prime_power_sum_le {p : ℕ} (hp : p.Prime) (z : ℕ)
   apply le_of_mul_le_mul_right _ hden
   have he : ((p : ℝ) - 1)⁻¹ * (1 - r) = r := by
     dsimp only [r]
-    field_simp [hp₀.ne', (sub_pos.mpr hp₁).ne']
+    have hsub : 1 - (p : ℝ)⁻¹ = ((p : ℝ) - 1) * (p : ℝ)⁻¹ := by
+      rw [sub_mul, mul_inv_cancel₀ hp₀.ne', one_mul]
+    rw [hsub, inv_mul_cancel_left₀ (sub_pos.mpr hp₁).ne']
   rw [he, mul_right_comm, geom_sum_mul_neg]
   exact mul_le_of_le_one_left hr (sub_le_self _ (pow_nonneg hr _))
 

@@ -89,7 +89,7 @@ theorem quadratic_crt_kernel_index {m n : ℕ} [NeZero m] [NeZero n] (α : Diric
     rw [hca, hcb] at hec
     have hg := hmn.gcd_eq_one
     rw [hec, Nat.gcd_self] at hg
-    omega
+    exact hn.ne hg.symm
   have hao : orderOf a = 2 :=
     (orderOf_injective (DirichletCharacter.changeLevel (Nat.dvd_mul_right m n))
           (DirichletCharacter.changeLevel_injective _) α).trans

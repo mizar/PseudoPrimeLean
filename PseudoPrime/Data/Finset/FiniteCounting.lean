@@ -113,24 +113,13 @@ theorem exists_fiber_complement_mul_card_le {α β : Type} [Fintype β] [Decidab
   classical
   obtain ⟨y, hy⟩ := exists_fiber_complement_card_le S f m hcard hS
   refine ⟨y, ?_⟩
-  have hceil : S.card ≤ m * ((S.card - 1) / m + 1) := by
-    have hdiv := Nat.div_add_mod (S.card - 1) m
-    have hmod := Nat.mod_lt (S.card - 1) hm
-    rw [Nat.mul_add]
-    omega
+  have hceil : S.card ≤ m * ((S.card - 1) / m + 1) :=
+    Nat.le_of_lt_succ ((Nat.sub_lt_iff_lt_add hS).mp (Nat.lt_mul_div_succ (S.card - 1) hm))
   have hmul := Nat.mul_le_mul_left m hy
-  simp only [Nat.mul_add] at hmul
-  have hmdecomp : m - 1 + 1 = m := Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt hm))
-  have hrhs : m * S.card = (m - 1) * S.card + S.card := by
-    calc
-      m * S.card = (m - 1 + 1) * S.card := by rw [hmdecomp]
-      _ = (m - 1) * S.card + S.card := by rw [Nat.add_mul, Nat.one_mul]
-  rw [hrhs] at hmul
-  have hceil' : S.card ≤ m * ((S.card - 1) / m) + m := by
-    calc
-      S.card ≤ m * ((S.card - 1) / m + 1) := hceil
-      _ = m * ((S.card - 1) / m) + m := by rw [Nat.mul_add, Nat.mul_one]
-  omega
+  have hrhs : (m - 1) * S.card + S.card = m * S.card := by
+    rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hm]
+  rw [Nat.mul_add, ← hrhs, Nat.add_comm _ S.card] at hmul
+  exact Nat.add_le_add_iff_left.mp ((Nat.add_le_add_right hceil _).trans hmul)
 
 /--
 Inputs: finite index sets `D` and `K`, and a relation `R` on pairs from their

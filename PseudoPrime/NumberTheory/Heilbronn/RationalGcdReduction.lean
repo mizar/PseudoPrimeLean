@@ -32,35 +32,19 @@ theorem coprime_cross_after_gcd {a b c d : ℕ} (ha : 0 < a) (hb : 0 < b) (hab :
   exact (hac.mul_right hab').mul_left (hdc'.mul_right hbd.symm)
 
 /-- For positive a,b,c,d, cancel gcd(a,c) and gcd(b,d) in the quotient (a/b)/(c/d).
-Write all four natural factors as their gcd times cofactor and cancel nonzero rational factors. -/
+Cast each exact quotient, then cancel the common product of the two positive gcds. -/
 theorem quotient_gcd_reduction {a b c d : ℕ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) :
     ((a : ℚ) / b) / ((c : ℚ) / d) =
       (((a / a.gcd c) * (d / b.gcd d) : ℕ) : ℚ) / (((c / a.gcd c) * (b / b.gcd d) : ℕ) : ℚ) := by
-  have hg : 0 < a.gcd c := Nat.gcd_pos_of_pos_left c ha
-  have hh : 0 < b.gcd d := Nat.gcd_pos_of_pos_left d hb
-  have ha0 : 0 < a / a.gcd c := Nat.div_pos (Nat.le_of_dvd ha (Nat.gcd_dvd_left a c)) hg
-  have hb0 : 0 < b / b.gcd d := Nat.div_pos (Nat.le_of_dvd hb (Nat.gcd_dvd_left b d)) hh
-  have hc0 : 0 < c / a.gcd c := Nat.div_pos (Nat.le_of_dvd hc (Nat.gcd_dvd_right a c)) hg
-  have hd0 : 0 < d / b.gcd d := Nat.div_pos (Nat.le_of_dvd hd (Nat.gcd_dvd_right b d)) hh
-  have han : a / a.gcd c * a.gcd c = a := Nat.div_mul_cancel (Nat.gcd_dvd_left a c)
-  have hbn : b / b.gcd d * b.gcd d = b := Nat.div_mul_cancel (Nat.gcd_dvd_left b d)
-  have hcn : c / a.gcd c * a.gcd c = c := Nat.div_mul_cancel (Nat.gcd_dvd_right a c)
-  have hdn : d / b.gcd d * b.gcd d = d := Nat.div_mul_cancel (Nat.gcd_dvd_right b d)
-  have har : (a : ℚ) = (a / a.gcd c : ℕ) * (a.gcd c : ℚ) := by
-    exact (Nat.cast_mul _ _).symm.trans (congrArg (fun k : ℕ ↦ (k : ℚ)) han) |>.symm
-  have hbr : (b : ℚ) = (b / b.gcd d : ℕ) * (b.gcd d : ℚ) := by
-    exact (Nat.cast_mul _ _).symm.trans (congrArg (fun k : ℕ ↦ (k : ℚ)) hbn) |>.symm
-  have hcr : (c : ℚ) = (c / a.gcd c : ℕ) * (a.gcd c : ℚ) := by
-    exact (Nat.cast_mul _ _).symm.trans (congrArg (fun k : ℕ ↦ (k : ℚ)) hcn) |>.symm
-  have hdr : (d : ℚ) = (d / b.gcd d : ℕ) * (b.gcd d : ℚ) := by
-    exact (Nat.cast_mul _ _).symm.trans (congrArg (fun k : ℕ ↦ (k : ℚ)) hdn) |>.symm
-  rw [har, hbr, hcr, hdr, Nat.cast_mul, Nat.cast_mul]
-  have hgn : (a.gcd c : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hg)
-  have hhn : (b.gcd d : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hh)
-  have hbn0 : ((b / b.gcd d : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hb0)
-  have hcn0 : ((c / a.gcd c : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hc0)
-  have hdn0 : ((d / b.gcd d : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hd0)
-  field_simp [hgn, hhn, hbn0, hcn0, hdn0]
+  have castDiv {x y : ℕ} (hx : 0 < x) (h : y ∣ x) : ((x / y : ℕ) : ℚ) = (x : ℚ) / y :=
+    Nat.cast_div h (Nat.cast_ne_zero.mpr (Nat.pos_of_dvd_of_pos h hx).ne')
+  have hg : (a.gcd c : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.gcd_pos_of_pos_left c ha).ne'
+  have hh : (b.gcd d : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.gcd_pos_of_pos_left d hb).ne'
+  rw [Nat.cast_mul, Nat.cast_mul, castDiv ha (Nat.gcd_dvd_left a c),
+    castDiv hd (Nat.gcd_dvd_right b d), castDiv hc (Nat.gcd_dvd_right a c),
+    castDiv hb (Nat.gcd_dvd_left b d), div_mul_div_comm, div_mul_div_comm,
+    div_div_div_cancel_right₀ (mul_ne_zero hg hh), div_div_eq_mul_div, div_mul_eq_mul_div, div_div,
+    mul_comm (b : ℚ) (c : ℚ)]
 
 /-- For positive b and coprime natural a,b, the canonical rational a/b has
 numerator absolute value a and denominator b. Apply the standard reduced-fraction formulas. -/

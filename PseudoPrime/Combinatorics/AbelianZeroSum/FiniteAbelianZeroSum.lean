@@ -659,6 +659,11 @@ theorem log_length_le_of_threshold (m N n r : ℕ) (hm : 3 ≤ m) (hmN : m ≤ N
     exact_mod_cast hr
   exact (log_with_tail_le_floor_log m N n hm hmN hN).trans (Nat.le_of_lt hfloor)
 
+/-- For positive `m`, a list of length at least `k + m` accommodates a prefix of length
+`k + 1` and a tail of length `m - 1`. Regrouping the sum gives the bound used for indexing. -/
+private theorem prefix_tail_length {m k n : ℕ} (hm : 0 < m) (h : k + m ≤ n) :
+    k + 1 + (m - 1) ≤ n := by rwa [Nat.add_assoc, Nat.add_comm 1, Nat.sub_add_cancel hm]
+
 /--
 Inputs: a list whose length exceeds `m * log n`, with `m ≥ 3`, `m ≤ N ≤ n`,
 and an exponent bound for the finite additive group.
@@ -712,17 +717,7 @@ theorem exists_nonempty_zeroSum_list {G : Type} [AddCommGroup G] [Finite G] (m N
   let q := Nat.floor ((m : ℝ) * Real.log ((N : ℝ) / m)) + 1
   have hmPos : 0 < m := Nat.lt_of_lt_of_le (by norm_num only) hm
   have hlength := log_length_le_of_threshold m N n coords.length hm hmN hN hlen
-  have hpred : 1 + (m - 1) = m := by
-    calc
-      1 + (m - 1) = (m - 1) + 1 := Nat.add_comm 1 (m - 1)
-      _ = m := Nat.sub_add_cancel (Nat.succ_le_iff.mpr hmPos)
-  have htotal : q + (m - 1) ≤ coords.length := by
-    dsimp [q]
-    calc
-      (Nat.floor ((m : ℝ) * Real.log ((N : ℝ) / m)) + 1) + (m - 1) =
-          Nat.floor ((m : ℝ) * Real.log ((N : ℝ) / m)) + m :=
-        by rw [Nat.add_assoc, hpred]
-      _ ≤ coords.length := hlength
+  have htotal : q + (m - 1) ≤ coords.length := prefix_tail_length hmPos hlength
   have hq : q ≤ coords.length := (Nat.le_add_right q (m - 1)).trans htotal
   have hprefix : (coords.take q).length = q := by rw [List.length_take, Nat.min_eq_left hq]
   have htailValid (j : Fin (m - 1)) : q + j.val < coords.length :=
@@ -1142,17 +1137,7 @@ theorem exists_nonempty_labels_list {G L : Type} [AddCommGroup G] [Finite G] [De
   let q := Nat.floor ((m : ℝ) * Real.log ((N : ℝ) / m)) + 1
   have hmPos : 0 < m := Nat.lt_of_lt_of_le (by norm_num only) hm
   have hlogLength := log_length_le_of_threshold m N n coords.length hm hmN hN hlenCoords
-  have hpred : 1 + (m - 1) = m := by
-    calc
-      1 + (m - 1) = (m - 1) + 1 := Nat.add_comm 1 (m - 1)
-      _ = m := Nat.sub_add_cancel (Nat.succ_le_iff.mpr hmPos)
-  have htotal : q + (m - 1) ≤ coords.length := by
-    dsimp [q]
-    calc
-      (Nat.floor ((m : ℝ) * Real.log ((N : ℝ) / m)) + 1) + (m - 1) =
-          Nat.floor ((m : ℝ) * Real.log ((N : ℝ) / m)) + m :=
-        by rw [Nat.add_assoc, hpred]
-      _ ≤ coords.length := hlogLength
+  have htotal : q + (m - 1) ≤ coords.length := prefix_tail_length hmPos hlogLength
   have hq : q ≤ coords.length := (Nat.le_add_right q (m - 1)).trans htotal
   have hbound (j : Fin (m - 1)) : q + j.val < coords.length :=
     (Nat.add_lt_add_left j.isLt q).trans_le htotal
@@ -1229,17 +1214,7 @@ theorem exists_nonempty_labels_segment {G L : Type} [AddCommGroup G] [Finite G] 
   let coords := labels.map φ
   let q := Nat.floor ((m : ℝ) * Real.log ((N : ℝ) / m)) + 1
   have htotal : q + (m - 1) ≤ coords.length := by
-    dsimp [q]
-    calc
-      (Nat.floor ((m : ℝ) * Real.log ((N : ℝ) / m)) + 1) + (m - 1) =
-          Nat.floor ((m : ℝ) * Real.log ((N : ℝ) / m)) + m :=
-        by
-        have hpred : 1 + (m - 1) = m := by
-          calc
-            1 + (m - 1) = (m - 1) + 1 := Nat.add_comm 1 (m - 1)
-            _ = m := Nat.sub_add_cancel (Nat.succ_le_iff.mpr hm)
-        rw [Nat.add_assoc, hpred]
-      _ ≤ coords.length := by simpa only [coords, List.length_map] using hlen
+    simpa only [coords, List.length_map] using prefix_tail_length hm hlen
   have hq : q ≤ coords.length := (Nat.le_add_right q (m - 1)).trans htotal
   have hbound (j : Fin (m - 1)) : q + j.val < coords.length :=
     (Nat.add_lt_add_left j.isLt q).trans_le htotal

@@ -1517,8 +1517,8 @@ theorem fullEndpoint_polynomial_pos_at_24_of_level_le {L : ℝ} (hL : L ≤ 1339
   have hbase :=
     midscaleEndpointRadius_data (L := (1339 / 50 : ℝ)) (by norm_num only) (by norm_num only)
   have hr : midscaleEndpointRadius (1339 / 50) = 24 := by
-    unfold midscaleEndpointRadius
-    norm_num
+    rw [midscaleEndpointRadius, ite_eq_left (by norm_num only)]
+    norm_num only
   have hp0 : 0 < fullEndpointPolynomial (1339 / 50) (2096 / 1831) 24 (Real.log 24) := by
     rw [← hr]
     exact hbase.2

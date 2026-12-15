@@ -27,9 +27,8 @@ theorem heilbronn_truncated_weight_energy_alternatives {p : ℕ} [Fact p.Prime] 
       (heilbronnEnergy p : ℝ) ^ 3 ≤ 2 ^ 7 * (p : ℝ) ^ 4 * heilbronnThirdEnergy p ∨
       (heilbronnEnergy p : ℝ) ^ 13 ≤ 2 ^ 132 * (p : ℝ) ^ 26 * (heilbronnThirdEnergy p : ℝ) ^ 2 := by
   have hposNat : 0 < heilbronnEnergy p := by
-    have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
-    have hbase : 0 < (p - 1) ^ 2 := Nat.pow_pos (Nat.sub_pos_of_lt (by omega))
-    omega
+    have hbase : 0 < (p - 1) ^ 2 := Nat.pow_pos (Nat.sub_pos_of_lt (Fact.out : p.Prime).one_lt)
+    exact (Nat.mul_pos (by decide : 0 < 4) hbase).trans_le hd
   have hpos : (0 : ℝ) < heilbronnEnergy p := Nat.cast_pos.mpr hposNat
   have hp : (0 : ℝ) < p := Nat.cast_pos.mpr (Fact.out : p.Prime).pos
   rcases exists_truncated_weight_comparison hodd hd with ⟨M, _, hretain, hcut, hampl, hR⟩

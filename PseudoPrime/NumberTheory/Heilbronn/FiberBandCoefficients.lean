@@ -41,11 +41,13 @@ def fiberBandCoefficient (m c : ℕ) : ℕ :=
         1) +
     1
 
-/-- The prescribed growth order is positive for all m,c. Its final unit
-summand supplies positivity for every later root extraction. -/
+/-- Both growth orders are positive for every degree and precision. The rounded increment
+at precision 20 and the unit increment elsewhere allow later root extraction. -/
 theorem fiberBandGrowthOrder_pos (m c : ℕ) : 0 < fiberBandGrowthOrder m c := by
   unfold fiberBandGrowthOrder
-  split <;> omega
+  split
+  · exact (show 1 ≤ max 1 _ from le_max_left _ _).trans (Nat.le_add_left _ _)
+  · exact Nat.succ_pos _
 
 /-- The prescribed moment order is positive for all m,c. Its final unit
 summand supplies positivity for the divisor-power estimate. -/
@@ -75,9 +77,7 @@ theorem fiberBand_parameters_small_loss {m : ℕ} (hm : 0 < m) (c : ℕ) :
     have hr : r = (4 * g * (g + s) ^ 2) / s + 1 := by
       dsimp only [r, n, fiberBandMomentOrder]
       rw [ite_eq_left rfl]
-    have hs : 0 < s := by
-      dsimp only [s]
-      omega
+    have hs : 0 < s := le_max_left 1 _
     have hgap : 4 * g * n ^ 2 < s * r := by
       rw [hr, hn]
       have hdiv := (Nat.div_lt_iff_lt_mul hs).mp (Nat.lt_succ_self ((4 * g * (g + s) ^ 2) / s))

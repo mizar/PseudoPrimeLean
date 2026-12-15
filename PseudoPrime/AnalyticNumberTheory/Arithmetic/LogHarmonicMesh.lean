@@ -60,9 +60,8 @@ public theorem log_mesh_length_bounds {N : ℕ} (hN : 0 < N) (j : ℕ) :
     logMeshHarmonic N (j + 1) ≤ logMeshLength N j ∧ logMeshLength N j ≤ logMeshHarmonic N j := by
   have hL : 0 < Real.log ((N : ℝ) + 1) := Real.log_pos (lt_add_of_pos_left 1 (Nat.cast_pos.mpr hN))
   let a : ℝ := (j : ℝ) + 1
-  have ha : 0 < a := by
-    dsimp [a]; positivity
-  have hb : 0 < a + 1 := by positivity
+  have ha : 0 < a := add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one
+  have hb : 0 < a + 1 := add_pos ha zero_lt_one
   have hc := div_pos hb ha
   have hu : Real.log ((a + 1) / a) ≤ 1 / a := by
     calc

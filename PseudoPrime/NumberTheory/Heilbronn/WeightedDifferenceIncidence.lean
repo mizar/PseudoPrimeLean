@@ -217,6 +217,6 @@ theorem weightedIncidence_le_of_fourier_bound {N : ℕ} [NeZero N] (w : ZMod N �
     _ =
         (N : ℝ) *
           ((Q.card : ℝ) * (weightedResidueMass w : ℝ) ^ 2 / N + M * ∑ x : ZMod N, (w x : ℝ) ^ 2) :=
-      by field_simp [hN.ne']
+      by rw [mul_add, mul_div_cancel₀ _ hN.ne', mul_assoc (N : ℝ)]
 
 end PseudoPrime.NumberTheory.Heilbronn

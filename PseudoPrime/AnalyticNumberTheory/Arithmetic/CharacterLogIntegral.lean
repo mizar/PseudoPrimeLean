@@ -140,8 +140,7 @@ theorem character_log_sub_eq_integral {q : ℕ} (χ : DirichletCharacter ℂ q) 
     simp only [logWeightedMangoldtTerm, Complex.ofReal_sub, Complex.ofReal_mul, c]
     rw [← mul_sub, ← Complex.ofReal_sub, ←
       Real.log_div (div_pos (ha.trans_le hab) hn₀).ne' (div_pos ha hn₀).ne']
-    have hratio : b / (n : ℝ) / (a / (n : ℝ)) = b / a := by field_simp [hn₀.ne']
-    rw [hratio]
+    rw [div_div_div_cancel_right₀ hn₀.ne']
     ring
   · rw [ite_eq_right (fun h ↦ hnA (haCut.mp h)), max_eq_right (le_of_not_ge hnA)]
     simp only [logWeightedMangoldtTerm, sub_zero, Complex.ofReal_mul, c]
@@ -169,7 +168,7 @@ theorem character_half_log_le_of_mangoldt {q : ℕ} (χ : DirichletCharacter ℂ
     calc
       _ ≤ t⁻¹ * (A * t / Real.log t) :=
         mul_le_mul_of_nonneg_left (h t ⟨ht.1.le, ht.2⟩) (inv_nonneg.mpr ht₀.le)
-      _ = A / Real.log t := by field_simp [ht₀.ne']
+      _ = A / Real.log t := by rw [← mul_div_assoc, mul_comm A, inv_mul_cancel_left₀ ht₀.ne']
       _ ≤ _ := div_le_div_of_nonneg_left hA (Real.log_pos hx) hlog
   have habs : |x - x / 2| = x / 2 := by
     rw [abs_of_nonneg (sub_nonneg.mpr hle)]; ring
@@ -186,11 +185,7 @@ private theorem sum_prefix_split {G : Type*} [AddCommMonoid G] (f : ℕ → G) {
     rw [Finset.disjoint_left]
     exact fun n hn hm ↦ (not_lt_of_ge (Finset.mem_Ioc.mp hn).2) (Finset.mem_Ioc.mp hm).1
   rw [← Finset.sum_union hd]
-  congr 1
-  apply Finset.ext
-  intro n
-  simp only [Finset.mem_union, Finset.mem_Ioc]
-  omega
+  rw [Finset.Ioc_union_Ioc_eq_Ioc (Nat.zero_le a) hab]
 
 /-- Between two real cutoffs the unweighted character prefix changes by at
 most the number of new integers times `log b`. The von Mangoldt weight
@@ -241,8 +236,7 @@ theorem norm_characterMangoldt_le_log_difference {q : ℕ} (χ : DirichletCharac
     rw [ite_eq_left (Finset.mem_Ioc.mp hn).2]
     simp only [logWeightedMangoldtTerm, ← mul_sub]
     rw [← Real.log_div (div_pos hb₀ hn₀).ne' (div_pos ha hn₀).ne']
-    have he : b / (n : ℝ) / (a / (n : ℝ)) = b / a := by field_simp [hn₀.ne']
-    rw [he, Complex.ofReal_mul]
+    rw [div_div_div_cancel_right₀ hn₀.ne', Complex.ofReal_mul]
     ring
   have h₂ : ‖∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊, g n‖ ≤ l * (((⌊b⌋₊ - ⌊a⌋₊ : ℕ) : ℝ) * Real.log b) := by
     refine (norm_sum_le _ _).trans ?_
