@@ -8,7 +8,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortGamma
-import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStairGamma
+public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortGammaBase
 
 /-! # Shared coefficient bounds for signed FixedShort gamma sums -/
 
@@ -52,11 +52,11 @@ theorem GammaGridBounds.upper {N J M : ℕ} {lo hi c : ℕ → ℝ}
     (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2)
     {D : ℝ} (hJ : 1 ≤ J) (hD : 0 ≤ D) (hd : GridDropBound N c J D) :
     compactEvenGamma (gridCorrelation N (1 / 100) c) ≤
-      -5.372169884 + (∑ k ∈ Finset.range N, gridDrop N c k *
+      -5.37218340 + (∑ k ∈ Finset.range N, gridDrop N c k *
         (if 0 < gridDrop N c k then hi k else lo k)) + 200 * D / (4 * (J : ℝ) - 3) := by
   refine (grid_gamma_truncate hc hJ hD hd).trans ?_
   rw [grid_gamma_dot]
-  refine add_le_add_left (add_le_add quarter_gamma_baseline (Finset.sum_le_sum ?_)) _
+  refine add_le_add_left (add_le_add grid_gamma_baseline.2 (Finset.sum_le_sum ?_)) _
   intro k hk
   have h := hb k ((Finset.mem_range.mp hk).trans_le hn)
   split
@@ -74,6 +74,6 @@ theorem GammaGridBounds.margin {N M : ℕ} {lo hi c : ℕ → ℝ}
     2 * U + 3 * compactEvenGamma (gridCorrelation N (1 / 100) c) < A := by
   have h := hb.upper hn hc (by decide) hD (gridDropBound_of_le hD hd 1200)
   rw [show 4 * ((1200 : ℕ) : ℝ) - 3 = 4797 by norm_num only [Nat.cast_ofNat]] at h
-  exact lt_of_le_of_lt (add_le_add_right (mul_le_mul_of_nonneg_left h (by norm_num only)) _) ha
+  linarith only [h, ha]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
