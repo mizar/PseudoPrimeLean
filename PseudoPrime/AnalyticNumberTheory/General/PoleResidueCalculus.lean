@@ -41,7 +41,7 @@ theorem circleIntegral_eq_two_pi_I_mul_of_mul_sub_eq {f g : ℂ → ℂ} {c : �
         exact hR.ne' hz.symm
       change f z = (z - c)⁻¹ * g z
       rw [← heq z hz]
-      field_simp [hsub]
+      rw [inv_mul_cancel_left₀ hsub]
     _ = 2 * Real.pi * Complex.I * g c := by
       simpa only [smul_eq_mul] using hg.circleIntegral_sub_inv_smul (Metric.mem_ball_self hR)
 
@@ -97,7 +97,7 @@ theorem circleIntegral_double_pole_eq_deriv {f g : ℂ → ℂ} {c : ℂ} {R : �
         exact hR.ne' hz.symm
       change f z = (1 / (z - c) ^ 2) * g z
       rw [← heq z hz]
-      field_simp [hsub]
+      rw [one_div, inv_mul_cancel_left₀ (pow_ne_zero 2 hsub)]
     _ = 2 * Real.pi * Complex.I * deriv g c := by
       simpa only [smul_eq_mul] using hg.deriv_eq_smul_circleIntegral hR
 
@@ -149,9 +149,9 @@ theorem dslope_dslope_dslope_of_ne {h : ℂ → ℂ} {c z : ℂ} (hne : z ≠ c)
   have hd1c : dslope h c c = deriv h c := dslope_same h c
   have hd2 : dslope (dslope h c) c z = (h z - h c - deriv h c * (z - c)) / (z - c) ^ 2 := by
     rw [dslope_of_ne (dslope h c) hne, slope_def_field, hd1, hd1c]
-    field_simp [hsub]
+    rw [div_sub' hsub, mul_comm (z - c) (deriv h c), div_div, sq]
   rw [dslope_of_ne (dslope (dslope h c) c) hne, slope_def_field, hd2]
-  field_simp [hsub]
+  rw [div_sub' (pow_ne_zero 2 hsub), mul_comm ((z - c) ^ 2), div_div, pow_succ (z - c) 2]
 
 /--
 On any set `S` avoiding `c`, an identity `(z - c)³ * f z = h z` expresses `f` as its three
@@ -174,8 +174,11 @@ theorem eqOn_cubicPrincipalParts_of_mul_eq {f h : ℂ → ℂ} {c : ℂ} {S : Se
   have hmul := heq z hz
   simp only
   rw [hrem]
-  field_simp [hsub] at hmul ⊢
-  linear_combination hmul
+  rw [← hmul, sub_div, sub_div, sub_div, mul_div_cancel_left₀ _ (pow_ne_zero 3 hsub),
+    pow_succ (z - c) 2, mul_comm ((z - c) ^ 2) (z - c), mul_div_mul_right _ _ (pow_ne_zero 2 hsub),
+    mul_comm (deriv h c) (z - c), mul_div_mul_left _ _ hsub]
+  simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+  ring
 
 /--
 Input/assumptions: `h : ℂ → ℂ` analytic at `c`.
@@ -245,7 +248,7 @@ theorem re_inv_two_pi_smul_ge_of_tendsto_residueLedger {f : ℕ → ℂ} {L : �
     Filter.Tendsto (fun m : ℕ => (f m).re) Filter.atTop (nhds ((2 * Real.pi : ℝ)⁻¹ * L.re)) := by
     have h := hstep3.const_mul (2 * Real.pi : ℝ)⁻¹
     refine h.congr (fun m => ?_)
-    field_simp [Real.pi_ne_zero]
+    exact inv_mul_cancel_left₀ (mul_ne_zero two_ne_zero Real.pi_ne_zero) _
   have hle := ge_of_tendsto hstep4 (Filter.Eventually.of_forall hbound)
   simpa only [mul_inv_rev, Complex.real_smul, Complex.ofReal_mul, Complex.ofReal_inv,
     Complex.ofReal_ofNat, Complex.mul_re, Complex.inv_re, Complex.ofReal_re, Complex.normSq_ofReal,

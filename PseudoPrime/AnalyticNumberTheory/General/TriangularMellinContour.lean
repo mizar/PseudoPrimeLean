@@ -55,7 +55,8 @@ theorem integral_triangular_vertical_eq {a c d u : ℝ} (ha : 0 < a) (hu : 0 < u
         rw [norm_mul]
         calc
           _ ≤ (C / (1 + ‖s‖ ^ 2)) * Real.exp |Real.log u| :=
-            mul_le_mul (hb s hs) (hpow s hs) (norm_nonneg _) (by positivity)
+            mul_le_mul (hb s hs) (hpow s hs) (norm_nonneg _)
+              (div_nonneg hC.le (add_nonneg zero_le_one (sq_nonneg _)))
           _ = (C * Real.exp |Real.log u|) / (1 + ‖s‖ ^ 2) := by ring)
       (fun x _ ↦ by
         simpa only [f, mul_comm] using integrable_inverseMellin_triangular (c := x) ha.ne' hu)

@@ -107,7 +107,8 @@ theorem hasDerivAt_exponentialPolePrimitive {a t : ℝ} (ha : 0 < a) (ht : 0 < t
   simp only [id_eq, Pi.neg_apply, mul_one] at hd
   convert hd using 1
   · rfl
-  · field_simp [ne_of_gt ht]
+  · rw [← div_div a, div_self ha.ne', sub_div, sq, mul_div_mul_right _ _ ht.ne']
+    simp only [neg_mul, mul_neg, neg_neg, div_eq_mul_inv, mul_inv_rev]
     ring
 
 /-- For any real a, (1-exp(-a t))/t tends to a as t tends to zero from above.
@@ -145,7 +146,7 @@ theorem exponentialPole_regularized_tendsto {a : ℝ} (ha : 0 < a) :
   simp only [Function.comp_apply]
   dsimp only [exponentialPolePrimitive]
   rw [Real.log_mul (ne_of_gt ha) (ne_of_gt ht)]
-  field_simp [ne_of_gt htpos]
+  rw [mul_comm (Real.log t), ← mul_assoc _ t, div_mul_cancel₀ _ htpos.ne']
   ring
 
 /-- For a > 0, the exponential pole primitive tends to a times the Euler--Mascheroni
@@ -174,6 +175,8 @@ theorem tendsto_exponentialPolePrimitive_atTop {a : ℝ} (ha : 0 < a) :
   simp only [Function.comp_apply, id_eq]
   dsimp only [exponentialPolePrimitive]
   rw [Real.log_mul (ne_of_gt ha) (ne_of_gt htpos)]
-  field_simp [ne_of_gt htpos]
+  rw [← div_eq_mul_inv (Real.log a), ← add_div, mul_comm t, mul_assoc _ t,
+    mul_div_cancel₀ _ htpos.ne']
+  simp only [neg_mul, div_eq_mul_inv, mul_assoc]
 
 end PseudoPrime.AnalyticNumberTheory.General

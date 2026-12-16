@@ -64,19 +64,21 @@ theorem gram_le_reflected_pair {T : ℝ} {ρ : ℂ} (hlo : 0 ≤ ρ.re) (hhi : �
       stripResolventPair T ρ := by
   let x := (T - ρ.im) ^ 2
   have hx : 0 ≤ x := sq_nonneg _
+  have hden : 0 < 4 + x := add_pos_of_pos_of_nonneg (by norm_num only) hx
   have hfrac (a : ℝ) (ha : 2 ≤ a) : (1 / a) * (4 / (4 + x)) ≤ a / (a ^ 2 + x) := by
     rw [show 1 / a * (4 / (4 + x)) = 4 / (a * (4 + x))
         by
         simp only [div_eq_mul_inv, mul_inv_rev, one_mul]
         ring]
-    rw [div_le_div_iff₀ (by positivity) (by nlinarith only [ha, hx])]
+    have ha0 := zero_lt_two.trans_le ha
+    rw [div_le_div_iff₀ (mul_pos ha0 hden) (add_pos_of_pos_of_nonneg (sq_pos_of_pos ha0) hx)]
     nlinarith only [mul_nonneg (show 0 ≤ a ^ 2 - 4 by nlinarith only [ha]) hx]
   have ha : 0 < 3 - ρ.re := by linarith only [hhi]
   have hb : 0 < 2 + ρ.re := by linarith only [hlo]
   have hrec : (4 / 5 : ℝ) ≤ 1 / (3 - ρ.re) + 1 / (2 + ρ.re) := by
     rw [div_add_div _ _ ha.ne' hb.ne', div_le_div_iff₀ (by norm_num only) (mul_pos ha hb)]
     nlinarith only [sq_nonneg (ρ.re - 1 / 2)]
-  have ht := mul_le_mul_of_nonneg_right hrec (by positivity : 0 ≤ 4 / (4 + x))
+  have ht := mul_le_mul_of_nonneg_right hrec (div_nonneg (by norm_num only : (0 : ℝ) ≤ 4) hden.le)
   have h :=
     add_le_add (hfrac (3 - ρ.re) (by linarith only [hhi]))
       (hfrac (2 + ρ.re) (by linarith only [hlo]))

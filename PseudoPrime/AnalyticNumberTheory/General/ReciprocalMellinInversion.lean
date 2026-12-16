@@ -70,9 +70,9 @@ theorem reciprocalMellinTerm_eq_logTerm_mul (a : ℕ → ℂ) (x : ℝ) {τ : �
       logarithmicMellinTerm a x τ n y *
         (((τ : ℂ) + y * Complex.I) / ((τ : ℂ) + y * Complex.I + 1)) := by
   have hz := reciprocalVertical_ne_zero hτ y
-  have hw := reciprocalVertical_add_one_ne_zero hτ y
   unfold reciprocalMellinTerm logarithmicMellinTerm
-  field_simp (disch := simp only [hz, hw, ne_eq, not_false_eq_true])
+  rw [div_mul_div_comm, sq, mul_assoc _ _ (_ + 1), mul_comm _ (_ * (_ + 1)),
+    mul_div_mul_right _ _ hz]
 
 /-- For `τ > 0`, any coefficient term in the reciprocal kernel is bounded in norm by its
 logarithmic counterpart. Multiply the logarithmic term by the multiplier of norm at most one.

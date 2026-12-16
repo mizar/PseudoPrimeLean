@@ -59,8 +59,11 @@ theorem hasMellin_resolventWeight {α s : ℂ} (hα : α.re < 0) (hs : 0 < s.re)
   convert hout using 1
   · rfl
   · simp only [smul_eq_mul, ← sub_eq_add_neg]
-    field_simp [ha0, hs0, hd0]
-    ring
+    rw [div_sub_div _ _ hd0 hs0, one_mul, mul_one, sub_sub_cancel, ← mul_div_assoc, mul_one,
+      div_sub_div _ _ (mul_ne_zero hd0 hs0) (pow_ne_zero 2 hs0),
+      show α * s ^ 2 - (s - α) * s * α = α ^ 2 * s by ring, mul_assoc (s - α),
+      mul_left_comm (s - α), mul_comm (α ^ 2) s, mul_div_mul_left _ _ hs0, ← mul_div_assoc,
+      inv_mul_cancel₀ (pow_ne_zero 2 ha0), mul_comm (s - α)]
 
 /-- For a pole strictly left of zero and a positive vertical line, the resolvent kernel
 is integrable. The pole distance is bounded below and the remaining inverse-square kernel

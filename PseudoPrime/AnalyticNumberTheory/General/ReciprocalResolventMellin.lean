@@ -44,8 +44,6 @@ theorem hasMellin_reciprocalResolventWeight {α s : ℂ} (hα : α.re < 0) (ha :
         rw [Complex.one_re]; linarith only [hs])
   have hh := hasMellin_const_smul (hasMellin_sub hp.1 ht.1).1 ((α * (α + 1))⁻¹)
   rw [(hasMellin_sub hp.1 ht.1).2, hp.2, ht.2] at hh
-  have ha0 : α ≠ 0 := fun hz ↦ by
-    rw [hz, Complex.zero_re] at hα; exact lt_irrefl _ hα
   have ha1 : α + 1 ≠ 0 := fun hz ↦ ha (eq_neg_of_add_eq_zero_left hz)
   have hs1 : s + 1 ≠ 0 := by
     intro hz
@@ -60,7 +58,9 @@ theorem hasMellin_reciprocalResolventWeight {α s : ℂ} (hα : α.re < 0) (ha :
   convert hh using 1
   · rfl
   · simp only [smul_eq_mul, ← sub_eq_add_neg]
-    field_simp (disch := simp only [ha0, ha1, hs1, hd, ne_eq, not_false_eq_true])
+    rw [div_sub_div _ _ hd hs1, one_mul, mul_one, show s + 1 - (s - α) = α + 1 by ring, ←
+      mul_div_assoc, mul_inv_rev, mul_right_comm ((α + 1)⁻¹), inv_mul_cancel₀ ha1, one_mul]
+    simp only [div_eq_mul_inv, mul_inv_rev]
     ring
 
 /-- If Re z is nonnegative, adding one cannot decrease its norm.
@@ -137,22 +137,10 @@ theorem reciprocalResolventKernel_eq {α : ℂ} (hα : α.re < 0) {τ x : ℝ} (
   have hz := Analysis.ne_zero_add_mul_I_of_re_ne_zero hτ.ne' y
   have ha : α ≠ 0 := fun h ↦ by
     rw [h, Complex.zero_re] at hα; exact lt_irrefl _ hα
-  have h1 : (τ : ℂ) + y * Complex.I + 1 ≠ 0 := by
-    intro h
-    have he := congrArg Complex.re h
-    simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-      Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero, Complex.one_re,
-      Complex.zero_re] at he
-    linarith only [he, hτ]
-  have hd : (τ : ℂ) + y * Complex.I - α ≠ 0 := by
-    intro h
-    have he := congrArg Complex.re h
-    simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-      Complex.I_im, Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero,
-      Complex.zero_re] at he
-    linarith only [he, hτ, hα]
   unfold reciprocalResolventKernel centeredResolventKernel
-  field_simp (disch := simp only [hz, ha, h1, hd, ne_eq, not_false_eq_true])
+  rw [mul_assoc α, mul_assoc α (_ + 1), mul_comm α, mul_comm α, ← div_div, ← div_div _ _ α,
+    div_mul_eq_mul_div, div_left_inj₀ ha, div_mul_div_comm, mul_assoc, mul_comm (_ ^ _),
+    mul_div_mul_left _ _ hz, mul_comm (_ - α)]
 
 /-- The reciprocal resolvent weight is continuous at every 0 < t < 1.
 Both indicators are locally active and their power functions are continuous.
@@ -433,15 +421,8 @@ theorem integral_reciprocalResolventKernel_neg_one {τ x : ℝ} (hτ : 0 < τ) (
         rw [Complex.ofReal_add, Complex.ofReal_one]; ring,
       Complex.cpow_add ((τ : ℂ) + y * Complex.I) 1 (Complex.ofReal_ne_zero.mpr hx0.ne'),
       Complex.cpow_one]
-    have hn : (τ : ℂ) + y * Complex.I + 1 ≠ 0 := by
-      intro hz
-      have hh := congrArg Complex.re hz
-      simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im, Complex.I_re,
-        Complex.I_im, mul_zero, zero_mul, sub_zero, add_zero, Complex.one_re, Complex.zero_re] at hh
-      linarith only [hh, hτ]
-    field_simp (disch :=
-      simp only [Complex.ofReal_ne_zero.mpr hx0.ne', hn, sub_neg_eq_add, ne_eq, not_false_eq_true])
-    ring
+    rw [sub_neg_eq_add, neg_one_mul, neg_mul, div_neg, neg_mul, ← mul_div_assoc, mul_left_comm,
+      inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hx0.ne'), mul_one, sq]
   rw [he, MeasureTheory.integral_const_mul, ← mul_smul_comm, hI]
   ring
 

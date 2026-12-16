@@ -129,13 +129,8 @@ theorem hasMellin_twoPoleMiddleWeight {a h : ℝ} (hh : 0 < h) {s : ℂ} (hs : s
   have heq :
     -(h : ℂ)⁻¹ * (1 / (s + ((a + h : ℝ) : ℂ)) + 1 / (-s + ((-a : ℝ) : ℂ))) =
       Analysis.twoPoleFunction a (a + h) s := by
-    unfold Analysis.twoPoleFunction
-    simp only [Complex.ofReal_neg]
-    have hneg : -s + -(a : ℂ) = -(s + (a : ℂ)) := by ring
-    rw [hneg]
-    field_simp [ha0, hb0, Complex.ofReal_ne_zero.mpr hh.ne']
-    simp only [Complex.ofReal_add]
-    ring
+    rw [Complex.ofReal_neg, ← neg_add, div_neg, ← sub_eq_add_neg, neg_mul, ← mul_neg, neg_sub,
+      twoPole_divided_difference hh.ne' ha0 hb0]
   simp only [smul_eq_mul] at hscaled
   rw [heq] at hscaled
   apply

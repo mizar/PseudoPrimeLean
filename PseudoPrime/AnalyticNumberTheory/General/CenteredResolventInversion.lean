@@ -20,6 +20,31 @@ The scalar inversion and power-mass interchange yield the complete centered resi
 
 namespace PseudoPrime.AnalyticNumberTheory.General
 
+/-- For a left-half-plane pole and a positive vertical line, the centered kernel equals
+the reciprocal difference times x^z/z². Nonvanishing denominators justify the algebra.
+This matches the kernel with the logarithmic-derivative expansion. -/
+theorem centeredResolventKernel_eq_difference {α : ℂ} (hα : α.re < 0) {τ x : ℝ} (hτ : 0 < τ)
+    (y : ℝ) :
+    centeredResolventKernel α x τ y =
+      (1 / ((τ : ℂ) + y * Complex.I - α) + 1 / α) * (x : ℂ) ^ ((τ : ℂ) + y * Complex.I) /
+        ((τ : ℂ) + y * Complex.I) ^ 2 := by
+  have ha : α ≠ 0 := fun h ↦ by
+    rw [h, Complex.zero_re] at hα
+    exact lt_irrefl _ hα
+  have hz := Analysis.ne_zero_add_mul_I_of_re_ne_zero hτ.ne' y
+  have hd : (τ : ℂ) + y * Complex.I - α ≠ 0 := by
+    intro h
+    have he := congrArg Complex.re h
+    simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
+      Complex.I_im, Complex.ofReal_im, mul_zero, zero_mul, sub_self, add_zero,
+      Complex.zero_re] at he
+    linarith only [he, hτ, hα]
+  unfold centeredResolventKernel
+  rw [div_add_div _ _ hd ha, one_mul, mul_one, add_sub_cancel, div_mul_eq_mul_div, div_div, sq,
+    show ∀ z : ℂ, (z - α) * α * (z * z) = z * (α * z * (z - α)) by
+      intro z; ring,
+    mul_div_mul_left _ _ hz]
+
 /-- For a left-half-plane pole, positive τ and x > 1, the normalized centered integral
 is (x^α-1)/α². Split its kernel into the regularized resolvent and the logarithmic kernel;
 Mellin inversion evaluates both pieces. This gives each completed-zero or gamma residue. -/
@@ -46,19 +71,9 @@ theorem integral_centeredResolventKernel_eq {α : ℂ} (hα : α.re < 0) {τ x :
   let G := fun y : ℝ ↦ (x : ℂ) ^ ((τ : ℂ) + y * Complex.I) / ((τ : ℂ) + y * Complex.I) ^ 2
   have he : centeredResolventKernel α x τ = fun y ↦ H y + G y / α := by
     funext y
-    have hnα : α ≠ 0 := fun h ↦ by
-      rw [h, Complex.zero_re] at hα
-      exact lt_irrefl _ hα
-    have hnz := Analysis.ne_zero_add_mul_I_of_re_ne_zero hτ.ne' y
-    have hnd : (τ : ℂ) + y * Complex.I - α ≠ 0 := by
-      intro h
-      have hh := congrArg Complex.re h
-      simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-        Complex.I_im, Complex.ofReal_im, mul_zero, zero_mul, sub_self, add_zero,
-        Complex.zero_re] at hh
-      linarith only [hh, hτ, hα]
-    unfold centeredResolventKernel H G
-    field_simp [hnα, hnz, hnd]
+    rw [centeredResolventKernel_eq_difference hα hτ]
+    unfold H G
+    rw [← div_div]
     ring
   have hH : MeasureTheory.Integrable H := by
     have hi := (integrable_centeredResolventKernel hα hτ hx0).sub (hg.div_const α)
@@ -73,8 +88,7 @@ theorem integral_centeredResolventKernel_eq {α : ℂ} (hα : α.re < 0) {τ x :
   have hnα : α ≠ 0 := fun h ↦ by
     rw [h, Complex.zero_re] at hα
     exact lt_irrefl _ hα
-  field_simp [hnα]
-  ring
+  rw [sub_div, sq, mul_div_mul_left _ _ hnα, sub_add_cancel]
 
 /-- For left-half-plane poles, tau > 0, x > 0 and summable inverse-three-halves
 multiplicity mass, exchange the centered-resolvent sum and vertical integral.
@@ -139,29 +153,6 @@ theorem centeredResolvent_integral_tsum {ι : Type*} (α : ι → ℂ) (m : ι �
   have h := integral_centeredResolventKernel_eq (hα i) hτ hx
   rw [Complex.real_smul] at h
   rw [← mul_assoc, mul_comm _ (m i : ℂ), mul_assoc, h]
-
-/-- For a left-half-plane pole and a positive vertical line, the centered kernel equals
-the reciprocal difference times x^z/z². Nonvanishing denominators justify the algebra.
-This matches the kernel with the logarithmic-derivative expansion. -/
-theorem centeredResolventKernel_eq_difference {α : ℂ} (hα : α.re < 0) {τ x : ℝ} (hτ : 0 < τ)
-    (y : ℝ) :
-    centeredResolventKernel α x τ y =
-      (1 / ((τ : ℂ) + y * Complex.I - α) + 1 / α) * (x : ℂ) ^ ((τ : ℂ) + y * Complex.I) /
-        ((τ : ℂ) + y * Complex.I) ^ 2 := by
-  have ha : α ≠ 0 := fun h ↦ by
-    rw [h, Complex.zero_re] at hα
-    exact lt_irrefl _ hα
-  have hz := Analysis.ne_zero_add_mul_I_of_re_ne_zero hτ.ne' y
-  have hd : (τ : ℂ) + y * Complex.I - α ≠ 0 := by
-    intro h
-    have he := congrArg Complex.re h
-    simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-      Complex.I_im, Complex.ofReal_im, mul_zero, zero_mul, sub_self, add_zero,
-      Complex.zero_re] at he
-    linarith only [he, hτ, hα]
-  unfold centeredResolventKernel
-  field_simp [ha, hz, hd]
-  ring
 
 /-- A multiplicity-weighted centered-kernel sum equals the corresponding reciprocal
 series times x^z/z². Apply the scalar identity and extract the common factors from the sum.

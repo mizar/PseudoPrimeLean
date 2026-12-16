@@ -117,7 +117,7 @@ theorem integral_shifted_origin_re_div_log {F : ℂ → ℂ} {x : ℝ} (hx : 1 <
   rw [MeasureTheory.integral_sub hrDN hrM, MeasureTheory.integral_neg,
     MeasureTheory.integral_mul_const, integral_deriv_logDeriv_re_eq_neg_endpoint hF hne hlimD hiD,
     integral_logDeriv_re_eq_neg_log_norm hF hne hlim hi]
-  field_simp [ne_of_gt (Real.log_pos hx)]
+  rw [sub_div, mul_div_cancel_right₀ _ (Real.log_pos hx).ne']
   ring
 
 /-- For x > 1, assume F is analytic and nonzero on the real ray σ ≥ 1, tends to one,

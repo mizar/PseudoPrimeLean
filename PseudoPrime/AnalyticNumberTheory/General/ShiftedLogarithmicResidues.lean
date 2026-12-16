@@ -56,7 +56,7 @@ theorem eventuallyEq_shiftedLogarithmicRegularization (F : ℂ → ℂ) (x : ℝ
   have hs0 : s ≠ 0 := Set.mem_compl_singleton_iff.mp hs
   unfold shiftedLogarithmicKernel shiftedLogarithmicRegularization
   rw [sub_zero]
-  field_simp [hs0]
+  exact mul_div_cancel₀ _ (pow_ne_zero 2 hs0)
 
 /-- For F analytic and nonzero at sigma and x>0, the derivative of the regularized numerator
  is minus the derivative of logDeriv F minus logDeriv F times log x. The product and chain
@@ -162,7 +162,7 @@ theorem shiftedLogZero_eventuallyEq {F g : ℂ → ℂ} {m : ℕ} {x : ℝ} {σ 
   unfold shiftedLogarithmicKernel shiftedLogarithmicZeroRegularization
   change logDeriv F (σ + s) = (m : ℂ) / (σ + s - ρ) + logDeriv g (σ + s) at hs
   rw [hs, hsub]
-  field_simp [hs0, hsρ]
+  rw [← mul_div_assoc, ← mul_assoc, mul_neg, mul_add, mul_div_cancel₀ _ hsρ]
 
 /-- For a local expansion with analytic nonzero regular factor, x>0, and rho different from
  sigma, every sufficiently small square around rho-sigma has residue -m*x^(rho-sigma)/(rho-sigma)^2.

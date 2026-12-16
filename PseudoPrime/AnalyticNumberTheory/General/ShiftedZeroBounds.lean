@@ -347,12 +347,13 @@ theorem norm_genusTerm_le_inverseSquare {s ρ : ℂ} (hρ : ρ.re = 1 / 2) (hs :
       _ ≤ _ := add_le_add (le_refl 1) (div_le_div_of_nonneg_left (norm_nonneg s) hδ hd)
   have hne : s - ρ ≠ 0 := norm_pos_iff.mp hd0
   have he : 1 / (s - ρ) + 1 / ρ = s / ((s - ρ) * ρ) := by
-    field_simp [hne, hρ0]
-    ring
+    rw [div_add_div _ _ hne hρ0, one_mul, mul_one, add_sub_cancel]
   rw [he, norm_div, norm_mul]
   have hh := mul_le_mul_of_nonneg_left hratio (norm_nonneg s)
   calc
-    ‖s‖ / (‖s - ρ‖ * ‖ρ‖) = (‖s‖ * (‖ρ‖ / ‖s - ρ‖)) / ‖ρ‖ ^ 2 := by field_simp [hd0.ne', hρnorm.ne']
+    ‖s‖ / (‖s - ρ‖ * ‖ρ‖) = (‖s‖ * (‖ρ‖ / ‖s - ρ‖)) / ‖ρ‖ ^ 2 := by
+      rw [← mul_div_assoc, div_right_comm, sq, mul_div_mul_right _ _ hρnorm.ne']
+      ring
     _ ≤ _ := div_le_div_of_nonneg_right hh (sq_nonneg _)
 
 end PseudoPrime.AnalyticNumberTheory.General

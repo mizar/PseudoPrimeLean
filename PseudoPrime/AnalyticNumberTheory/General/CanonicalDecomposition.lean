@@ -167,10 +167,8 @@ theorem norm_hasDerivAt_sub_le_of_re_le {h F : ℂ → ℂ} {R : ℝ} (hR : 0 < 
       (left_mem_segment ℝ (0 : ℂ) s) (right_mem_segment ℝ (0 : ℂ) s)
   rw [sub_zero] at hmvt
   have hfactor : 2 * C / r0 ^ 2 = 16 * M' * (R + d) / (R - d) ^ 3 := by
-    have hRd_pos : (0 : ℝ) < R - d := sub_pos.mpr hdR
-    have hRd_ne : R - d ≠ 0 := hRd_pos.ne'
     rw [hC_def, hρ_def, hr0_def, show R - (R + d) / 2 = (R - d) / 2 from by ring]
-    field_simp [hRd_ne, (by norm_num only : (2 : ℝ) ≠ 0)]
+    rw [← mul_div_assoc, div_div, ← pow_succ', div_pow, div_div_eq_mul_div]
     ring
   rw [hfactor] at hmvt
   rwa [hM'_def]
@@ -263,24 +261,21 @@ theorem norm_canonicalCorrection_le {R : ℝ} {ρ s : ℂ} (hρ : ‖ρ‖ < R) 
         rw [hRsqNorm]
         exact sub_le_sub_left hbound _
       _ ≤ ‖(R : ℂ) ^ 2 - (starRingEnd ℂ) ρ * s‖ := norm_sub_norm_le _ _
-  have hdenompos : (0 : ℝ) < R ^ 2 / 2 := by positivity
-  have hdenomne : (R : ℂ) ^ 2 - (starRingEnd ℂ) ρ * s ≠ 0 := by
-    intro h
-    rw [h, norm_zero] at hdenom
-    exact (not_le_of_gt hdenompos) hdenom
+  have hR2 := sq_pos_of_pos hRpos
+  have hpos := (div_pos hR2 zero_lt_two).trans_le hdenom
+  have hdenomne := norm_pos_iff.mp hpos
   have heq :
     (starRingEnd ℂ) ρ / ((R : ℂ) ^ 2 - (starRingEnd ℂ) ρ * s) - (starRingEnd ℂ) ρ / (R : ℂ) ^ 2 =
       (starRingEnd ℂ) ρ * (starRingEnd ℂ) ρ * s /
         (((R : ℂ) ^ 2 - (starRingEnd ℂ) ρ * s) * (R : ℂ) ^ 2) := by
-    field_simp [hdenomne, pow_ne_zero 2 hRne]
+    rw [div_sub_div _ _ hdenomne (pow_ne_zero 2 hRne)]
     ring
   rw [heq]
   simp only [norm_div, norm_mul, RCLike.norm_conj, hRsqNorm]
-  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  rw [div_le_div_iff₀ (mul_pos hpos hR2) hR2]
   have h1 : ‖ρ‖ * ‖ρ‖ * ‖s‖ * R ^ 2 ≤ R * R * ‖s‖ * R ^ 2 := by
     have hle : ‖ρ‖ * ‖ρ‖ ≤ R * R := mul_le_mul hρ.le hρ.le (norm_nonneg ρ) hRpos.le
-    exact
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hle (norm_nonneg s)) (by positivity)
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hle (norm_nonneg s)) hR2.le
   have h2 : R * R * ‖s‖ * R ^ 2 ≤ 2 * ‖s‖ * (R ^ 2 / 2 * R ^ 2) := by
     have heqRR : R * R = R ^ 2 := by ring
     rw [heqRR, show (2 : ℝ) * ‖s‖ * (R ^ 2 / 2 * R ^ 2) = R ^ 2 * ‖s‖ * R ^ 2 from by ring]
@@ -288,7 +283,8 @@ theorem norm_canonicalCorrection_le {R : ℝ} {ρ s : ℂ} (hρ : ‖ρ‖ < R) 
     ‖ρ‖ * ‖ρ‖ * ‖s‖ * R ^ 2 ≤ R * R * ‖s‖ * R ^ 2 := h1
     _ ≤ 2 * ‖s‖ * (R ^ 2 / 2 * R ^ 2) := h2
     _ ≤ 2 * ‖s‖ * (‖(R : ℂ) ^ 2 - (starRingEnd ℂ) ρ * s‖ * R ^ 2) := by
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
-      apply mul_le_mul_of_nonneg_right hdenom (by positivity)
+      exact
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hdenom hR2.le)
+          (mul_nonneg zero_le_two (norm_nonneg s))
 
 end PseudoPrime.AnalyticNumberTheory.General

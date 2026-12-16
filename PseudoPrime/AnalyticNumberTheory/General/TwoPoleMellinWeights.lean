@@ -23,6 +23,17 @@ noncomputable def twoPoleMellinWeight (a h : ℝ) (u : ℝ) : ℂ :=
     (Set.indicator (Set.Ioc (0 : ℝ) 1) (fun t ↦ (t : ℂ) ^ (a : ℂ)) u -
       Set.indicator (Set.Ioc (0 : ℝ) 1) (fun t ↦ (t : ℂ) ^ ((a + h : ℝ) : ℂ)) u)
 
+/-- For a nonzero gap between two real shifts and a point off both poles,
+the normalized difference of reciprocals is the two-pole function. Combining
+the fractions cancels the gap for both compact and middle-strip weights. -/
+theorem twoPole_divided_difference {a h : ℝ} {s : ℂ} (hh : h ≠ 0) (ha : s + (a : ℂ) ≠ 0)
+    (hb : s + ((a + h : ℝ) : ℂ) ≠ 0) :
+    (h : ℂ)⁻¹ * (1 / (s + (a : ℂ)) - 1 / (s + ((a + h : ℝ) : ℂ))) =
+      Analysis.twoPoleFunction a (a + h) s := by
+  rw [div_sub_div _ _ ha hb, one_mul, mul_one, Complex.ofReal_add, ← add_assoc, add_sub_cancel_left,
+    ← mul_div_assoc, inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hh)]
+  rw [Analysis.twoPoleFunction, Complex.ofReal_add, add_assoc]
+
 /-- If h>0 and Re(s)+a>0, the compact profile is Mellin convergent and its
 transform is the two-pole reciprocal function. Subtract the two power-indicator
 transforms and normalize. This supplies the forward-transform input for inversion. -/
@@ -51,13 +62,7 @@ theorem hasMellin_twoPoleMellinWeight {a h : ℝ} (hh : 0 < h) {s : ℂ} (hs : 0
     have hr := congrArg Complex.re he
     simp only [Complex.add_re, Complex.ofReal_re, Complex.zero_re] at hr
     linarith only [hs, hh, hr]
-  have he :
-    (h : ℂ)⁻¹ * (1 / (s + (a : ℂ)) - 1 / (s + ((a + h : ℝ) : ℂ))) =
-      Analysis.twoPoleFunction a (a + h) s := by
-    unfold Analysis.twoPoleFunction
-    field_simp [ha0, hb0, Complex.ofReal_ne_zero.mpr hh.ne']
-    simp only [Complex.ofReal_add]
-    ring
+  have he := twoPole_divided_difference hh.ne' ha0 hb0
   unfold twoPoleMellinWeight
   simpa only [smul_eq_mul, he] using hm
 

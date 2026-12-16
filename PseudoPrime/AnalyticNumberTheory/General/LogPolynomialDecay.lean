@@ -103,7 +103,10 @@ theorem tendsto_sqrt_mul_add_one_div_sq_atTop (K : ℝ) (hK : 0 < K) :
     rw [hf_def]
     dsimp only
     rw [div_pow, mul_pow, Real.sq_sqrt hKn]
-    field_simp [hne]
+    have he : K * n * Real.log n / n ^ 2 = K * Real.log n / n := by
+      rw [mul_right_comm K n, sq, mul_div_mul_right _ _ hne]
+    rw [sq (n ^ 2), ← div_mul_div_comm, he, ← div_pow, add_div, mul_right_comm K n,
+      mul_div_cancel_right₀ _ hne]
     ring
   have hnonneg : ∀ᶠ n in Filter.atTop, 0 ≤ f n := by
     filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with n hn1

@@ -83,7 +83,8 @@ theorem exists_radius_weighted_logDeriv_residue {F g W : ℂ → ℂ} {c : ℂ} 
     filter_upwards [hlog, eventually_mem_nhdsWithin] with s hs hsc
     rw [hs]
     dsimp only [H]
-    field_simp [sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hsc)]
+    rw [← mul_assoc, mul_neg, mul_add,
+      mul_div_cancel₀ _ (sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hsc))]
   obtain ⟨R, hR, hr⟩ := Rectangles.exists_radius_integral_residue hH heq
   refine ⟨R, hR, fun r hpos hle => ?_⟩
   rw [hr r hpos hle]
