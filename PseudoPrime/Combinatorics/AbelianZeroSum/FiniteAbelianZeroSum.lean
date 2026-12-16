@@ -655,7 +655,7 @@ prime set into the Fourier subsequence construction.
 theorem log_length_le_of_threshold (m N n r : ℕ) (hm : 3 ≤ m) (hmN : m ≤ N) (hN : N ≤ n)
     (hr : (m : ℝ) * Real.log n < r) : Nat.floor ((m : ℝ) * Real.log ((N : ℝ) / m)) + m ≤ r := by
   have hfloor : Nat.floor ((m : ℝ) * Real.log n) < r := by
-    apply (Nat.floor_lt (by positivity)).2
+    apply (Nat.floor_lt (mul_nonneg (Nat.cast_nonneg m) (Real.log_natCast_nonneg n))).2
     exact_mod_cast hr
   exact (log_with_tail_le_floor_log m N n hm hmN hN).trans (Nat.le_of_lt hfloor)
 

@@ -86,7 +86,8 @@ theorem paired_choose_real_lower (M k : ℕ) :
     paired_choose_power_lower M k
   have hr : ((2 * (M + 1 - k) : ℕ) : ℝ) ^ k ≤ ((k + 1 : ℕ) : ℝ) ^ k * (Nat.choose M k : ℝ) := by
     exact_mod_cast h
-  have hp : 0 < ((k : ℝ) + 1) ^ k := pow_pos (by positivity) _
+  have hp : 0 < ((k : ℝ) + 1) ^ k :=
+    pow_pos (add_pos_of_nonneg_of_pos (Nat.cast_nonneg k) one_pos) _
   rw [div_pow, div_le_iff₀ hp]
   simpa only [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_add, Nat.cast_one, mul_comm] using hr
 
