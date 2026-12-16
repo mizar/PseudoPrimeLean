@@ -6,6 +6,9 @@ Authors: Mizar
 
 module
 
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpFinite
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpTheta
+import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiPiecewiseMillion
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Main
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevThetaLeeNosal
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
@@ -18,7 +21,8 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-! Completed comparator solutions for challenges on the Chebyshev ψ and θ functions.
 
-OAI supplies the Riemann hypothesis for the two Lee–Nosal estimates.
+OAI supplies the Riemann hypothesis for the two global Lee–Nosal estimates.
+The finite estimates and counterexamples are unconditional.
 -/
 
 @[expose] public section
@@ -44,6 +48,40 @@ theorem theta_lee_nosal {x : ℝ} (hx : 2657 ≤ x) :
       Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) :=
   PseudoPrime.AnalyticNumberTheory.Arithmetic.theta_lee_nosal_of_RH
     OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis hx
+
+/-- For real `x` in `[1423, 1000000]`, the normalized absolute ψ error is
+at most `179 / 250`.
+Divide the unconditional joint estimate by the positive square root. -/
+theorem psi_error_le_716_million {x : ℝ} (hx : 1423 ≤ x) (hx' : x ≤ 1000000) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤ (179 / 250 : ℝ) := by
+  have hp : 0 < x := lt_of_lt_of_le (by norm_num only) hx
+  exact (div_le_iff₀ (Real.sqrt_pos.mpr hp)).2
+    (PseudoPrime.AnalyticNumberTheory.JointChebyshev.psi_716_million hx hx')
+
+/-- For real `x` in `[2657, 1000000]`, the normalized absolute θ error is
+at most `969 / 500`.
+Divide the unconditional joint estimate by the positive square root. -/
+theorem theta_error_le_1938_million {x : ℝ} (hx : 2657 ≤ x) (hx' : x ≤ 1000000) :
+    |Chebyshev.theta x - x| / Real.sqrt x ≤ (969 / 500 : ℝ) := by
+  have hp : 0 < x := lt_of_lt_of_le (by norm_num only) hx
+  exact (div_le_iff₀ (Real.sqrt_pos.mpr hp)).2
+    (PseudoPrime.AnalyticNumberTheory.JointChebyshev.theta_1938_million hx hx')
+
+/-- For real `x` in `[101, 1000000]`, the normalized absolute ψ error is
+at most the Lee–Nosal coefficient minus `299 / 10000`.
+Apply the unconditional finite estimate with its full margin. -/
+theorem psi_lee_nosal_margin_million {x : ℝ} (hx : 101 ≤ x) (hx' : x ≤ 1000000) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤
+      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) - 299 / 10000 := by
+  exact PseudoPrime.AnalyticNumberTheory.Arithmetic.psi_normalized_margin_million hx hx'
+
+/-- For real `x` in `[2657, 1000000]`, the normalized absolute θ error is
+at most the Lee–Nosal coefficient minus `35 / 1000`.
+Apply the unconditional finite estimate with its full margin. -/
+theorem theta_lee_nosal_margin_million {x : ℝ} (hx : 2657 ≤ x) (hx' : x ≤ 1000000) :
+    |Chebyshev.theta x - x| / Real.sqrt x ≤
+      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) - 35 / 1000 := by
+  exact PseudoPrime.AnalyticNumberTheory.JointChebyshev.theta_margin_million hx hx'
 
 /-- For every real `x` with `1423 ≤ x ≤ 1000000`, the normalized Chebyshev ψ error is at most
 `4 / 5`. Divide the existing unconditional square-root error bound by the positive square root. -/

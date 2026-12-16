@@ -37,6 +37,36 @@ theorem theta_lee_nosal {x : ℝ} (hx : 2657 ≤ x) :
       Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) := by
   sorry
 
+/-- For real `x` in `[1423, 1000000]`, the normalized absolute ψ error is
+at most `179 / 250`.
+The solution proves this finite bound without assuming RH. -/
+theorem psi_error_le_716_million {x : ℝ} (hx : 1423 ≤ x) (hx' : x ≤ 1000000) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤ (179 / 250 : ℝ) := by
+  sorry
+
+/-- For real `x` in `[2657, 1000000]`, the normalized absolute θ error is
+at most `969 / 500`.
+The solution proves this finite bound without assuming RH. -/
+theorem theta_error_le_1938_million {x : ℝ} (hx : 2657 ≤ x) (hx' : x ≤ 1000000) :
+    |Chebyshev.theta x - x| / Real.sqrt x ≤ (969 / 500 : ℝ) := by
+  sorry
+
+/-- For real `x` in `[101, 1000000]`, the normalized absolute ψ error is
+at most the Lee–Nosal coefficient minus `299 / 10000`.
+The solution proves this finite bound without assuming RH. -/
+theorem psi_lee_nosal_margin_million {x : ℝ} (hx : 101 ≤ x) (hx' : x ≤ 1000000) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤
+      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) - 299 / 10000 := by
+  sorry
+
+/-- For real `x` in `[2657, 1000000]`, the normalized absolute θ error is
+at most the Lee–Nosal coefficient minus `35 / 1000`.
+The solution proves this finite bound without assuming RH. -/
+theorem theta_lee_nosal_margin_million {x : ℝ} (hx : 2657 ≤ x) (hx' : x ≤ 1000000) :
+    |Chebyshev.theta x - x| / Real.sqrt x ≤
+      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) - 35 / 1000 := by
+  sorry
+
 /-- For every real `x` with `1423 ≤ x ≤ 1000000`, the normalized Chebyshev ψ error is at most
 `4 / 5`. This unconditional finite-range bound is proved in the comparator solution. -/
 theorem psi_error_le_four_fifths_million {x : ℝ} (hx : 1423 ≤ x) (hx' : x ≤ 1000000) :
