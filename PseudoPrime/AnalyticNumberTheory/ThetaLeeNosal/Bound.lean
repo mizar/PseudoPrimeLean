@@ -9,7 +9,7 @@ module
 public import Mathlib.NumberTheory.Chebyshev
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 import Mathlib.Analysis.Complex.ExponentialBounds
-import PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.Lower
+public import PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.Lower
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
 
 /-! # The two-sided Lee–Nosal bound for theta -/
@@ -60,15 +60,31 @@ theorem theta_margin_finite_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 2657
   exact max_le (by linarith only [theta_upper_margin_of_RH hRH hx])
     (theta_lower_margin_finite hx hy)
 
+/-- Under RH both normalized absolute theta bounds hold from 2657.
+For the upper half use the square contribution for the first bound and
+theta ≤ psi for the second. Combine with the lower estimates. -/
+theorem theta_sinc_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 2657 ≤ x) :
+    |Chebyshev.theta x - x| / Real.sqrt x ≤
+      min (RiemannZeta.leeNosalPsiLog (Real.log x) - 35 / 1000)
+        (RiemannZeta.sincLogBound (37 / 4) (Real.log x)) := by
+  rw [abs_eq_max_neg, neg_sub, ← max_div_div_right (Real.sqrt_nonneg x)]
+  refine max_le (le_min ?_ ?_) (theta_lower_sinc_of_RH hRH hx)
+  · exact (theta_upper_margin_of_RH hRH hx).trans (sub_le_sub_left (by norm_num only) _)
+  have ht := (sub_le_sub_right (Chebyshev.theta_le_psi x) x).trans (le_abs_self _)
+  have hp := (RiemannZeta.psi_sinc_of_RH hRH (by linarith only [hx] : 101 ≤ x)).trans
+    (min_le_right _ _)
+  refine ((div_le_div_of_nonneg_right ht (Real.sqrt_nonneg x)).trans hp).trans ?_
+  have hl := Real.log_pos (by linarith only [hx] : 1 < x)
+  exact div_le_div_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (add_le_add_right (by norm_num only) _) hl.le)
+    (mul_pos (by norm_num only) Real.pi_pos).le
+
 /-- Under RH, the normalized absolute theta error satisfies the Lee–Nosal bound for
-every real x ≥ 2657. Use the sieve first, then join the one-sided bounds. -/
+every real x ≥ 2657. Drop the margin in the simultaneous estimate. -/
 theorem theta_lee_nosal_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 2657 ≤ x) :
     |Chebyshev.theta x - x| / Real.sqrt x ≤
       Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) := by
-  rcases le_total x 42488128 with hy | _
-  · exact (theta_margin_finite_of_RH hRH hx hy).trans (sub_le_self _ (by norm_num only))
-  rw [abs_eq_max_neg, neg_sub, ← max_div_div_right (Real.sqrt_nonneg x)]
-  exact max_le ((theta_upper_margin_of_RH hRH hx).trans (sub_le_self _ (by norm_num only)))
-    (theta_lower_lee_nosal_of_RH hRH hx)
+  exact ((theta_sinc_of_RH hRH hx).trans (min_le_left _ _)).trans
+    (sub_le_self _ (by norm_num only))
 
 end PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal

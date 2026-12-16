@@ -648,7 +648,9 @@ public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SelectedZeroCombined1
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SelectedZeroFamilies
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SelectedZeroPhase
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincPairCells
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincPsiBound
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincWindow
+public import PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.Bound
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCombinedBrackets100RH
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCombinedBudgetRH
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroReciprocalSignIntervals

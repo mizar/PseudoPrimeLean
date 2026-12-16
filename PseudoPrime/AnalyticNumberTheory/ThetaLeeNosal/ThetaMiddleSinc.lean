@@ -103,9 +103,9 @@ theorem middlePsi_normalized (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 �
     mul_div_cancel₀ _ (mul_ne_zero hq.ne' (pow_ne_zero 2 hs.ne'))]
   ring
 
-/-- The generated phase inequality removes the signed midpoint and the quadratic
+/-- The shared phase inequality removes the signed midpoint and the quadratic
 tail term from the normalized psi bound, leaving only the smoothing errors. -/
-theorem middlePsi_phase_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 ≤ L) (hu : L ≤ 53 / 2) :
+theorem middlePsi_phase_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 ≤ L) (hu : L ≤ 22) :
     let x := Real.exp L
     let s := Real.exp (L / 2)
     let q := 2 * L / 7 - 2 / 3
@@ -113,7 +113,7 @@ theorem middlePsi_phase_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 ≤ 
     let a := x * (1 - d)
     let β := -Real.log (1 - d) / 2
     (x - Chebyshev.psi x) / s ≤
-      L * (L - Real.log L) / (8 * Real.pi) - 1081 / 1000 + Real.log (2 * Real.pi) / s +
+      L * (L - Real.log L) / (8 * Real.pi) - 1116 / 1000 + Real.log (2 * Real.pi) / s +
         (3640 * a ^ (-(3 / 2 : ℝ)) * (x - a) ^ 2 / 24) / s +
         19164 / 10 * β ^ 2 +
         1 / (q * x) := by
@@ -124,7 +124,7 @@ theorem middlePsi_phase_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 ≤ 
     congr 1
     ring
   have hp := phaseBand_midpoint hRH hl hu
-  have hn := middlePsi_normalized hRH hl hu
+  have hn := middlePsi_normalized hRH hl (by linarith only [hu])
   dsimp only at hp hn
   change Real.sqrt (Real.exp L) = Real.exp (L / 2) at he
   rw [he] at hp
@@ -133,10 +133,10 @@ theorem middlePsi_phase_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 ≤ 
   linarith only [hp, hn]
 
 /-- The four smoothing errors cost at most one thousandth on the whole band,
-leaving 27/25 of normalized slack for the prime-power correction. -/
-theorem middlePsi_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 ≤ L) (hu : L ≤ 53 / 2) :
+leaving 1.115 of normalized slack for the prime-power correction. -/
+theorem middlePsi_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 ≤ L) (hu : L ≤ 22) :
     (Real.exp L - Chebyshev.psi (Real.exp L)) / Real.exp (L / 2) ≤
-      L * (L - Real.log L) / (8 * Real.pi) - 27 / 25 := by
+      L * (L - Real.log L) / (8 * Real.pi) - 1115 / 1000 := by
   let s := Real.exp (L / 2)
   let x := Real.exp L
   let q := 2 * L / 7 - 2 / 3
@@ -148,7 +148,7 @@ theorem middlePsi_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 ≤ L) (hu
   have hq : 4 ≤ q := by
     dsimp only [q]; linarith only [hl]
   have hd : 0 < d ∧ d ≤ 13 / 18300 := RiemannZeta.sinc_relative_width hl
-  have hb : 1 / 300000 ≤ β ∧ β ≤ 1 / 1998 := RiemannZeta.sinc_beta_bounds hl hu
+  have hb : 1 / 300000 ≤ β ∧ β ≤ 1 / 1998 := RiemannZeta.sinc_beta_bounds hl (by linarith only [hu])
   have hs0 : 6000 ≤ s := by
     apply le_trans _ (Real.exp_le_exp.mpr (by linarith only [hl] : 35 / 4 ≤ L / 2))
     linarith only [RiemannZeta.exp_lower_cutoff]
@@ -172,7 +172,7 @@ theorem middlePsi_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 ≤ L) (hu
   have hp := middlePsi_phase_le hRH hl hu
   change
     (x - Chebyshev.psi x) / s ≤
-      _ - 1081 / 1000 + Real.log (2 * Real.pi) / s +
+      _ - 1116 / 1000 + Real.log (2 * Real.pi) / s +
         (3640 * a ^ (-(3 / 2 : ℝ)) * (x - a) ^ 2 / 24) / s +
         19164 / 10 * β ^ 2 +
         1 / (q * x) at hp
@@ -180,17 +180,18 @@ theorem middlePsi_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 ≤ L) (hu
   linarith only [hp, hk, he, hlog, hrem]
 
 /-- Under RH the normalized lower theta error on the entire closed middle band
-satisfies the Lee–Nosal envelope using the sinc tail and the generated phase cells. -/
-theorem middleTheta_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 ≤ L) (hu : L ≤ 53 / 2) :
+satisfies the Lee–Nosal envelope with 0.035 to spare by adding the prime powers. -/
+theorem middleTheta_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 ≤ L) (hu : L ≤ 22) :
     (Real.exp L - Chebyshev.theta (Real.exp L)) / Real.sqrt (Real.exp L) ≤
-      L * (L - Real.log L) / (8 * Real.pi) := by
+      L * (L - Real.log L) / (8 * Real.pi) - 35 / 1000 := by
   have he : Real.sqrt (Real.exp L) = Real.exp (L / 2) := by
     rw [Real.sqrt_eq_rpow, ← Real.exp_mul]
     congr 1
     ring
   have hp := middlePsi_le hRH hl hu
   rw [← he] at hp
-  have h := add_le_add hp (Arithmetic.sinc_prime_power_bound hl hu)
-  simpa only [← add_div, sub_add_sub_cancel, sub_add_cancel] using h
+  have h := add_le_add hp (Arithmetic.sinc_prime_power_bound hl (by linarith only [hu]))
+  rw [← add_div, sub_add_sub_cancel] at h
+  linarith only [h]
 
 end PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal
