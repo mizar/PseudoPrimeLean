@@ -15,6 +15,10 @@
 | [PrimeTestBounds.Selfridge](SelfridgeBoundGrh.md) | Selfridge 停止値・最大値・Jacobi 試行回数の上界 | 解析的上界は GRH 下 |
 | [PrimeTestBounds.MillerRabin.FromLLS](MillerRabinBoundGrh.md) | GRH 下での「奇数 $n > 1$ の素数性 $\iff$ 上界内の全素数底が合格」と、合成数に対する棄却証人上界 | 全範囲の上界は GRH 下、真部分群と有限区間は無条件 |
 
+## チェビシェフ関数の公開証明
+
+[チェビシェフ関数の誤差評価と公開証明](Chebyshev.md)では、ψとθの誤差に関する13定理を扱う。RHを使う範囲、100万までの有限証明、下端直前の反例、Comparatorの検査対象を確認できる。
+
 ## 成果の接続
 
 次の図は、主な数学的関係を示す。すべての import 関係を列挙したものではない。

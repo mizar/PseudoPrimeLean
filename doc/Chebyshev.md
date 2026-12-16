@@ -1,0 +1,175 @@
+# チェビシェフ関数の誤差評価と公開証明
+
+[ChebyshevSolution.lean](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean) には、チェビシェフ関数の誤差を評価する13件の証明がある。上限を設けない4定理ではOAIライブラリのリーマン予想（RH）の定理を使う。100万までの7定理と下端直前の反例2件は、RHを使わずに証明している。
+
+たとえば $1423 \le x \le 10^6$ では $|\psi(x)-x| \le 0.716\sqrt{x}$ が成り立つ。一方、 $x = 1422.99$ では誤差が $0.8\sqrt{x}$ を超える。端点のわずかな違いが結論を変えるため、以下では実数区間の開閉も示す。
+
+## 記号と定理の読み方
+
+$x$ は実数、 $p$ は素数、 $k$ は正の整数とする。対数は自然対数で、Leanでは `Real.log` を使う。
+
+$$
+\theta(x)=\sum_{p\le x}\log p,\qquad
+\psi(x)=\sum_{p^k\le x}\log p,\qquad
+E_f(x)=\frac{|f(x)-x|}{\sqrt{x}}.
+$$
+
+$\theta$ は各素数を1回だけ数える。たとえば $x = 8$ のとき、 $\psi$ は $2,4,8$ のそれぞれに $\log 2$ を加える。したがって $\psi-\theta$ には指数が2以上の素数冪の寄与が残る。
+
+以下では $L=\log x$ と置き、2種類の上界を次のように書く。
+
+$$
+F(L)=\frac{L(L-\log L)}{8\pi},\qquad
+B_b(L)=\frac{L(L-4\log L+b)}{8\pi}.
+$$
+
+表の定理名は `ComparatorChallenges.Chebyshev` 名前空間に属する。定理名から公開解答へ、右端のリンクから証明に使ったライブラリの定理へ移動できる。
+
+## 上限を設けない4定理
+
+| 公開定理 | 実数の範囲 | 結論 | 証明で使う定理 |
+|---|---|---|---|
+| [`psi_lee_nosal`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L38) | $x \ge 101$ | $E_\psi(x) \le F(L)$ | [`psi_lee_nosal_of_RH`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevPsiLeeNosal.lean#L29) |
+| [`theta_lee_nosal`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L48) | $x \ge 2657$ | $E_\theta(x) \le F(L)$ | [`theta_lee_nosal_of_RH`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevThetaLeeNosal.lean#L21) |
+| [`psi_sinc`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L57) | $x \ge 101$ | $E_\psi(x) \le \min(F(L)-299/10000,B_{81/10}(L))$ | [`psi_sinc_of_RH`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPsiBound.lean#L53) |
+| [`theta_sinc`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L67) | $x \ge 2657$ | $E_\theta(x) \le \min(F(L)-35/1000,B_{37/4}(L))$ | [`theta_sinc_of_RH`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean#L73) |
+
+### RHをどこで使うか
+
+ライブラリ側の4定理は `hRH : RiemannHypothesis` を引数に取る。公開解答は [OAIの `riemannHypothesis`](https://github.com/mizar/openai-math/blob/abc_erh/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean#L28) をこの引数に渡す。OAI側では数体のデデキントゼータ関数に関する `dedekindZeta_criticalLine` を有理数体に適用している。利用者が公開定理に渡す証明は $x$ の下限だけでよい。実際に使うOAIのリビジョンは [lake-manifest.json](../lake-manifest.json) の `OAI` の項で確認できる。
+
+[Lee–Nosalの評価](https://arxiv.org/abs/2312.05628) と同じ形の上界は、より強いsinc評価から従う。たとえば `psi_sinc` の右辺は2つの上界の小さい方なので、常に $F(L)-0.0299$ 以下である。ここから差の $0.0299$ を落とすと `psi_lee_nosal` が得られる。 $\theta$ でも同じ手順で $0.035$ を落とす。
+
+### ψの証明で100万を境に何が変わるか
+
+$101 \le x \le 10^6$ では後述の有限証明から $E_\psi(x) \le F(L)-0.0299$ を得る。この範囲では $F(L) \le B_{81/10}(L)$ も成り立つので、同じ証明から両方の上界が従う。
+
+$x \ge 10^6$ では [`sincWidth`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPsiScale.lean) から幅 $h$ を決める。
+
+$$
+h=x\frac{3L}{4\pi e^{L/2}}=\frac{3\sqrt{x}\log x}{4\pi}.
+$$
+
+$\psi$ は単調非減少なので、左側の区間の平均は $\psi(x)$ 以下、右側の区間の平均は $\psi(x)$ 以上になる。
+
+$$
+\frac{1}{h}\int_{x-h}^{x}\psi(t) dt
+\le \psi(x) \le
+\frac{1}{h}\int_x^{x+h}\psi(t) dt.
+$$
+
+主項 $t$ の平均はそれぞれ $x-h/2$ と $x+h/2$ である。[`psi_sinc_windows`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincWindow.lean#L197) は両区間に積分形の明示公式を適用し、[`psi_sinc_central`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPsiError.lean#L134) は左右の誤差を同じ式で抑える。これが絶対誤差の評価に $h/2$ が現れる理由である。
+
+区間 $[a,b]$ ごとに $\beta=\log(b/a)/2$ と置く。[高さ100を超える零点の和](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincWindow.lean#L55) では、零点 $\rho$ の高さを $t=|\mathrm{Im} \rho|$、重複度を $m$ として、各項を $m W(\beta t)/t$ の形で評価する。[重み $W$](../PseudoPrime/Analysis/SineMajorant.lean#L79) は $\beta t \le 2/5$ なら1で、それより高い零点には正弦の上界を補正して $\beta t$ で割った値を使う。
+
+[零点和と残差の評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPsiAllowance.lean#L144) は $L=15.7$ と $L=18$ で区切る。[`psi_log_high` と2つの余裕の評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPsiBound.lean) を組み合わせると、次の2条件を同時に満たす。
+
+- $E_\psi(x) \le B_{81/10}(L)-0.001$。
+- $L \le 15$ では $E_\psi(x) \le F(L)-0.076$、 $L \ge 15$ では $E_\psi(x) \le F(L)-0.101$。
+
+どちらの範囲でも $F(L)$ との差は $0.0299$ 以上ある。最後に `le_min` で2つの結論をまとめる。
+
+### θの証明で誤差の符号を分ける理由
+
+$\theta(x)-x$ を上から抑えるときは、 $\psi$ から素数冪の寄与を引ける。 $x \ge 2657$ では [平方の寄与の評価](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean) により
+
+$$
+\psi(x)-\theta(x)\ge\psi(\sqrt{x})\ge\frac{13}{20}\sqrt{x}.
+$$
+
+そこで $\psi$ の上界と合わせて $(\theta(x)-x)/\sqrt{x} \le F(L)-27/40$ を得る。もう一方の上界には $\theta(x) \le \psi(x)$ と $81/10 \le 37/4$ を使う。
+
+逆向きでは $x-\theta(x)=(x-\psi(x))+(\psi(x)-\theta(x))$ となり、素数冪の寄与が加わる。[`theta_lower_sinc_of_RH`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Lower.lean) では次の3つの範囲をつなぐ。
+
+| 範囲 | $(x-\theta(x))/\sqrt{x}$ の評価 |
+|---|---|
+| $2657 \le x \le 42488128$ | [有限篩による下界](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/ThetaFinitePrefix.lean#L51) で $F(L)-0.035$ 以下と示す。 |
+| $x \ge 42488128$ かつ $L \le 22$ | [`middleTheta_le`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/ThetaMiddleSinc.lean#L184) で、符号を保った $\psi$ の評価に素数冪の上界を加える。 |
+| $L \ge 22$ | [`theta_lower_sinc_high`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevThetaHighRH.lean#L162) で両方の上界を示す。 $22 \le L \le 22.25$ では零点を追加した評価を使う。 |
+
+中間の評価は $17.5 \le L \le 22$ で使える。 $17.5 \le \log 42488128 \le 18$ を有理数の区間計算で確認しているため、有限篩の終点から切れ目なくつながる。 $L \le 22$ では $F(L)-0.035$ が2つの上界の小さい方になる。最後に、正負の誤差の最大値を取って絶対値の評価に戻す。
+
+## RHを使わない100万までの7定理
+
+表の範囲はすべて両端を含む実数区間である。同じ $\psi$ に対する定数が複数あるのは、評価を使い始められる位置が異なるためである。
+
+| 公開定理 | 実数の範囲 | 結論 | 証明で使う定理 |
+|---|---|---|---|
+| [`psi_error_le_ninety_four_percent_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L124) | $11 \le x \le 10^6$ | $E_\psi(x) \le 47/50$ | [`psi94_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt94Million.lean#L22) |
+| [`psi_error_le_eighty_one_percent_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L118) | $17 \le x \le 10^6$ | $E_\psi(x) \le 81/100$ | [`psi81_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt81Million.lean#L70) |
+| [`psi_error_le_four_fifths_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L112) | $1423 \le x \le 10^6$ | $E_\psi(x) \le 4/5$ | [`psi_error_le_four_fifths_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt1423toMillion.lean#L29) |
+| [`psi_error_le_716_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L77) | $1423 \le x \le 10^6$ | $E_\psi(x) \le 179/250$ | [`psi_716_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpFinite.lean#L597) |
+| [`theta_error_le_1938_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L87) | $2657 \le x \le 10^6$ | $E_\theta(x) \le 969/500$ | [`theta_1938_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpFinite.lean#L605) |
+| [`psi_lee_nosal_margin_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L97) | $101 \le x \le 10^6$ | $E_\psi(x) \le F(L)-299/10000$ | [`psi_normalized_margin_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevPsiPiecewiseMillion.lean#L22) |
+| [`theta_lee_nosal_margin_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L105) | $2657 \le x \le 10^6$ | $E_\theta(x) \le F(L)-35/1000$ | [`theta_margin_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpTheta.lean#L36) |
+
+### 整数の間まで証明する仕組み
+
+$\psi$ と $\theta$ は整数の間で一定だが、誤差には $x$ と $\sqrt{x}$ が入る。たとえば $1422$ と $1422.99$ では $\psi$ の値が同じでも、正規化した誤差は異なる。そこで [`JointChebyshev` の区間証明](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/Segment.lean#L30) では各区間の左端から右端の直前まで、すべての実数について評価を証明する。
+
+1. **整数の直前までの和を記録する。** [`Edge`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/Segment.lean#L20) は次に処理する整数 $n$ と、 $n-1$ までの $\psi$ および $\psi-\theta$ を一定の倍率で整数に換算した上下界を持つ。[`Valid`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/AdvanceSound.lean#L19) は、この記録が実際の和を挟むことを表す。
+2. **素数冪の位置で和を更新する。** 素数 $p$ なら $\psi$ と $\theta$ に同じ $\log p$ を加える。 $p^k$ で $k \ge 2$ なら $\psi$ だけに加える。[`sharp_cells_sound`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/JointSharpReplay.lean#L83) は、飛ばす範囲に素数冪がないことと、更新点の分類が正しいことを前提に、検査結果から実数区間の評価を導く。
+3. **端点でつなぐ。** `Segment Valid bound a b` は、始点の記録が正しければ、終点の記録も正しく、 $a.n \le x < b.n$ の全域で `bound x` が成り立つという命題である。`segment_comp` で隣り合う区間をつなぎ、共有端点は右側の区間で扱う。
+4. **最後の一点を含める。** $10^6=2^6\cdot 5^6$ は単一の素数の冪ではない。[`sharp_endpoint`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/JointSharpReplay.lean#L197) は999999までの和をそのまま使い、100万での不等式を別に確認する。[`sharp_closed_of_2657`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpFinite.lean) が半開区間の証明とこの一点を合わせる。
+
+### 同じ計算から複数の上界を得る
+
+$\psi$ の評価は $1423 \le x < 2657$ の専用区間と、 $2657 \le x \le 10^6$ の両関数を扱う区間をつなぐ。得られた係数 $179/250$ は $4/5$ と $81/100$ の両方より小さい。`psi81_million` はさらに $[17,101)$ と $[101,1423)$ の評価を接続する。`psi94_million` では $[11,17)$ を別に証明し、17以上で $81/100 \le 47/50$ を使う。
+
+対数を含む上界では区間によって必要な精度が変わる。 $\psi$ では [`psi_margin_low`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/PsiEnvelopeLow.lean#L114) が $[221,223)$ に専用の多項式評価を使う。1423以上では [定数上界との比較](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevPsiSqrtLeeNosal1423.lean#L21) で同じ余裕を確保する。 $\theta$ では2657、3100、3295、3500、6539を各区間の左端とし、そこでの対数の下界と区間ごとの誤差上界を比較する。
+
+## 下端を下げると何が起こるか
+
+| 公開定理 | 評価点 | 結論 | ライブラリの証明 |
+|---|---|---|---|
+| [`psi_error_lower_counterexample`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L130) | $x=142299/100$ | $E_\psi(x) > 4/5$ | [1422までの最小公倍数](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevCounterexamples.lean#L34) |
+| [`psi_error_81_lower_counterexample`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L136) | $x=1699/100$ | $E_\psi(x) > 81/100$ | [16までの最小公倍数](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevCounterexamples.lean#L52) |
+
+$n=\lfloor x\rfloor$、 $M_n=\mathrm{lcm}(1,\ldots,n)$ とすると $\psi(x)=\log M_n$ である。Leanのカーネルで次の整数不等式を検査する。
+
+$$
+M_{1422}^{16}\le 2^{32148},\qquad M_{16}^{16}\le 2^{312}.
+$$
+
+両辺の対数を取ると、対応する指数 $k$ に対して $\psi(x) \le k\log 2/16$ となる。さらに $\sqrt{1422.99} < 37.73$ と $\sqrt{16.99} < 4.13$ を使い、各係数 $c$ について $x-\psi(x) > c\sqrt{x}$ を導く。
+
+したがって、上端を100万に固定して実数区間全体での成立を求めると、下端に選べる最小の整数は $4/5$ で1423、 $81/100$ で17である。最小の実数を決めるには、反例と各整数の間も調べる必要がある。
+
+## 公開定理とComparatorの検査範囲
+
+[課題文](../ComparatorChallenges/Chebyshev/ChebyshevCriterion.lean) と [解答](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean) には、同じ名前の定理が13件ずつある。[集約モジュール](../ComparatorChallenges.lean) からも解答を読み込める。Leanで証明を使うときは、解答側をインポートする。
+
+```lean
+import ComparatorChallenges.Chebyshev.ChebyshevSolution
+
+example {x : ℝ} (hx : 1423 ≤ x) (hu : x ≤ 1000000) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤ (179 / 250 : ℝ) :=
+  ComparatorChallenges.Chebyshev.psi_error_le_716_million hx hu
+
+#print axioms ComparatorChallenges.Chebyshev.psi_sinc
+```
+
+解答のビルドと、課題文・解答の比較は別の検査である。`PseudoPrime` 直下で次のコマンドを実行する。
+
+```sh
+lake build ComparatorChallenges/Chebyshev/ChebyshevSolution.lean
+lake comparator --config=ComparatorChallenges/Chebyshev/ChebyshevCriterion.json
+```
+
+[比較設定](../ComparatorChallenges/Chebyshev/ChebyshevCriterion.json) の `theorem_names` には11件が並ぶ。100万までの `psi_error_le_eighty_one_percent_million` と `psi_error_le_ninety_four_percent_million` の2件も証明済みだが、この設定での比較対象には含まれない。
+
+2026年12月17日に解答をビルドし、13定理すべてを `#print axioms` で確認した。各定理が依存する公理は比較設定で許可された `propext`、`Classical.choice`、`Quot.sound` の3つだった。ここでの確認範囲はビルドと公理の照合までである。
+
+## 別に残る5課題
+
+[未完の課題文](../ComparatorChallenges/Chebyshev/ChebyshevOpenCriterion.lean) と [対応する解答](../ComparatorChallenges/Chebyshev/ChebyshevOpenSolution.lean) は [別の比較設定](../ComparatorChallenges/Chebyshev/ChebyshevOpenCriterion.json) で管理している。以下の5件はこの解答ファイルに `sorry` が残っている。表の数値はLeanの課題文に従った。
+
+| 課題 | 証明を求めている主張 |
+|---|---|
+| `psi_error_le_four_fifths` | $1423 \le x \le 36076580711678$ で $E_\psi(x) \le 4/5$ |
+| `psi_error_upper_counterexample` | $x=36076580711678.99$ で $E_\psi(x) > 4/5$ |
+| `psi_error_le_eighty_one_percent` | $17 \le x \le 36076729684088$ で $E_\psi(x) \le 81/100$ |
+| `psi_error_81_upper_counterexample` | $x=36076729684088.99$ で $E_\psi(x) > 81/100$ |
+| `psi_buthe_bound` | $11 \le x \le 10^{19}$ で $E_\psi(x) \le 47/50$ |
+
+最後の課題は[Bütheの評価](https://arxiv.org/abs/1511.02032)に対応する。100万までの証明ではいずれの定数についても100万を超える区間の主張は得られない。
