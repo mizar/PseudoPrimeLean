@@ -42,14 +42,14 @@ private theorem square_contribution {x : ℝ} (hx : 2657 ≤ x) :
 
 /-- Under RH the normalized upper theta error is at least 27/40 below
 the Lee–Nosal envelope from 2657 onward. Subtract the square contribution
-from the upper psi estimate with its 1/40 margin. -/
+from the upper psi estimate with its 299/10000 margin. -/
 theorem theta_upper_margin_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 2657 ≤ x) :
     (Chebyshev.theta x - x) / Real.sqrt x ≤
       Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) - 27 / 40 := by
   have hs := Real.sqrt_pos.mpr ((by norm_num only : (0 : ℝ) < 2657).trans_le hx)
   have hp := Arithmetic.psi_margin_of_RH hRH ((by norm_num only : (101 : ℝ) ≤ 2657).trans hx)
   apply (div_le_iff₀ hs).2
-  linarith only [(abs_le.mp ((div_le_iff₀ hs).1 hp)).2, square_contribution hx]
+  linarith only [(abs_le.mp ((div_le_iff₀ hs).1 hp)).2, square_contribution hx, hs]
 
 /-- Under RH the two-sided normalized theta error retains a margin of 35/1000
 through 42488128. Combine the analytic upper estimate with the finite sieve. -/

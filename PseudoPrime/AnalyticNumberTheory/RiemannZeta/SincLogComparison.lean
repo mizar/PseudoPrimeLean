@@ -1,0 +1,281 @@
+/-
+Copyright (c) 2026 Mizar. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mizar
+-/
+
+module
+
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincPsiScale
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevIntegralMain194
+import PseudoPrime.Analysis.LogTaylorBounds
+import PseudoPrime.Analysis.NumericalLogBounds
+import Mathlib.Analysis.Real.Pi.Bounds
+
+/-! # Comparison of the sinc main term with the logarithmic bounds -/
+
+public section
+
+namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
+
+/-- Logarithmic comparison function at log height L, with constant b.
+Use b = 8.1 for psi and b = 9.25 for theta. -/
+@[expose] noncomputable def sincLogBound (b L : ℝ) : ℝ :=
+  L * (L - 4 * Real.log L + b) / (8 * Real.pi)
+
+/-- The shift in the completed square for the main-term difference.
+It includes the logarithm of the reciprocal smoothing factor 4/3. -/
+private noncomputable def logShift : ℝ := 748 / 1000 + Real.log (4 / 3)
+
+/-- Complete the square in the logarithmic remainder. Multiplication by
+8π removes both denominators before the comparison at the lower endpoint. -/
+private theorem main_gap_eq {L : ℝ} (hp : 0 < L) (b : ℝ) :
+    (sincMain L - sincLogBound b L) * (8 * Real.pi) =
+      (4 * (logShift + 3 / 4) - b) * L + 4 * ((Real.log L - logShift) ^ 2 + 900496 / 1000000) := by
+  have he : Real.log (3 * L / 4) = Real.log L - Real.log (4 / 3) := by
+    rw [← Real.log_div hp.ne' (by norm_num only)]
+    congr 1
+    ring
+  unfold sincMain sincLogBound sincQuadratic sincArgument logShift
+  rw [he, sub_mul, div_mul_cancel₀ _ (mul_pos (by norm_num only) Real.pi_pos).ne',
+    show (8 : ℝ) * Real.pi = 2 * Real.pi * 4 by ring, ← mul_assoc,
+    div_mul_cancel₀ _ (mul_pos zero_lt_two Real.pi_pos).ne']
+  ring
+
+/-- For r ≥ 0, the cubic tangent to the exponential at r/3 gives
+1 + r + r²/3 ≤ exp r. The omitted cubic term is nonnegative. -/
+private theorem exp_cubic_lower {r : ℝ} (hr : 0 ≤ r) :
+    1 + r + r ^ 2 / 3 ≤ Real.exp r := by
+  have h := pow_le_pow_left₀ (by linarith only [hr] : 0 ≤ r / 3 + 1)
+    (Real.add_one_le_exp (r / 3)) 3
+  rw [← Real.exp_natCast_mul, show ((3 : ℕ) : ℝ) * (r / 3) = r by
+    norm_num only [Nat.cast_ofNat]; ring] at h
+  linarith only [h, pow_nonneg hr 3]
+
+/-- From a base height A with log A minus the shift at least 3/2, the
+increase of the square is bounded by its tangent in the height variable. -/
+private theorem log_square_tangent {A L : ℝ} (ha : 0 < A) (hl : A ≤ L)
+    (hz : 3 / 2 ≤ Real.log A - logShift) :
+    (Real.log L - logShift) ^ 2 - (Real.log A - logShift) ^ 2 ≤
+      2 * (Real.log A - logShift) * ((L - A) / A) := by
+  let r := Real.log L - Real.log A
+  have hr : 0 ≤ r := sub_nonneg.mpr (Real.log_le_log ha hl)
+  have he := exp_cubic_lower hr
+  have h : Real.exp r = (L - A) / A + 1 := by
+    dsimp only [r]
+    rw [Real.exp_sub, Real.exp_log (ha.trans_le hl), Real.exp_log ha, sub_div, div_self ha.ne']
+    ring
+  rw [h] at he
+  have hm := mul_le_mul_of_nonneg_left he
+    (by linarith only [hz] : 0 ≤ Real.log A - logShift)
+  have hs := mul_le_mul_of_nonneg_right hz (sq_nonneg r)
+  dsimp only [r] at hm hs
+  linarith only [hm, hs]
+
+/-- A nonpositive tangent slope at A bounds the scaled difference on
+the full half-line. The test is linear in the shift and log A. -/
+private theorem main_gap_le {A L b : ℝ} (ha : 0 < A) (hl : A ≤ L)
+    (hz : 3 / 2 ≤ Real.log A - logShift)
+    (hs : (4 * (logShift + 3 / 4) - b) * A + 8 * (Real.log A - logShift) ≤ 0) :
+    (sincMain L - sincLogBound b L) * (8 * Real.pi) ≤
+      (4 * (logShift + 3 / 4) - b) * A + 4 * ((Real.log A - logShift) ^ 2 + 900496 / 1000000) := by
+  rw [main_gap_eq (ha.trans_le hl)]
+  have h := log_square_tangent ha hl hz
+  rw [← mul_div_assoc, le_div_iff₀ ha] at h
+  apply (mul_le_mul_iff_left₀ ha).mp
+  linarith only [h, mul_le_mul_of_nonneg_right hs (sub_nonneg.mpr hl)]
+
+/-- Five decimal places for the fixed shift suffice for every comparison.
+Use rational Taylor enclosures for log(4/3). -/
+private theorem shift_range : 103568 / 100000 ≤ logShift ∧ logShift ≤ 103569 / 100000 := by
+  have h := Analysis.rationalLogIntervalCheck_sound
+    (show Analysis.rationalLogIntervalCheck (4 / 3) 0 16 (28768 / 100000)
+      (28769 / 100000) = true from by decide +kernel)
+  norm_num only [Rat.cast_div, Rat.cast_ofNat] at h
+  unfold logShift
+  constructor <;> linarith only [h.1, h.2]
+
+/-- Enclose log(13815 / 1000) by the rational series around the power of two 16.
+The two endpoints are used in the half-line comparisons. -/
+private theorem log_at_13815 :
+    262575 / 100000 ≤ Real.log (13815 / 1000) ∧ Real.log (13815 / 1000) ≤ 262576 / 100000 := by
+  have h := Analysis.rationalLogIntervalCheck_sound
+    (show Analysis.rationalLogIntervalCheck (13815 / 1000) 4 18 (262575 / 100000)
+      (262576 / 100000) = true from by decide +kernel)
+  simpa only [Rat.cast_div, Rat.cast_ofNat] using h
+
+/-- Enclose log(15) by the rational series around the power of two 16.
+The two endpoints are used in the half-line comparisons. -/
+private theorem log_at_15 :
+    270805 / 100000 ≤ Real.log (15) ∧ Real.log (15) ≤ 270806 / 100000 := by
+  have h := Analysis.rationalLogIntervalCheck_sound
+    (show Analysis.rationalLogIntervalCheck (15) 4 18 (270805 / 100000)
+      (270806 / 100000) = true from by decide +kernel)
+  simpa only [Rat.cast_div, Rat.cast_ofNat] using h
+
+/-- Enclose log(157 / 10) by the rational series around the power of two 16.
+The two endpoints are used in the half-line comparisons. -/
+private theorem log_at_157 :
+    275366 / 100000 ≤ Real.log (157 / 10) ∧ Real.log (157 / 10) ≤ 275367 / 100000 := by
+  have h := Analysis.rationalLogIntervalCheck_sound
+    (show Analysis.rationalLogIntervalCheck (157 / 10) 4 18 (275366 / 100000)
+      (275367 / 100000) = true from by decide +kernel)
+  simpa only [Rat.cast_div, Rat.cast_ofNat] using h
+
+/-- Enclose log(18) by the rational series around the power of two 16.
+The two endpoints are used in the half-line comparisons. -/
+private theorem log_at_18 :
+    289037 / 100000 ≤ Real.log (18) ∧ Real.log (18) ≤ 289038 / 100000 := by
+  have h := Analysis.rationalLogIntervalCheck_sound
+    (show Analysis.rationalLogIntervalCheck (18) 4 18 (289037 / 100000)
+      (289038 / 100000) = true from by decide +kernel)
+  simpa only [Rat.cast_div, Rat.cast_ofNat] using h
+
+/-- Enclose log(22) by the rational series around the power of two 16.
+The two endpoints are used in the half-line comparisons. -/
+private theorem log_at_22 :
+    309104 / 100000 ≤ Real.log (22) ∧ Real.log (22) ≤ 309105 / 100000 := by
+  have h := Analysis.rationalLogIntervalCheck_sound
+    (show Analysis.rationalLogIntervalCheck (22) 4 18 (309104 / 100000)
+      (309105 / 100000) = true from by decide +kernel)
+  simpa only [Rat.cast_div, Rat.cast_ofNat] using h
+
+/-- Enclose log(89 / 4) by the rational series around the power of two 16.
+The two endpoints are used in the half-line comparisons. -/
+private theorem log_at_2225 :
+    310234 / 100000 ≤ Real.log (89 / 4) ∧ Real.log (89 / 4) ≤ 310235 / 100000 := by
+  have h := Analysis.rationalLogIntervalCheck_sound
+    (show Analysis.rationalLogIntervalCheck (89 / 4) 4 18 (310234 / 100000)
+      (310235 / 100000) = true from by decide +kernel)
+  simpa only [Rat.cast_div, Rat.cast_ofNat] using h
+
+/-- Enclose log(45 / 2) by the rational series around the power of two 16.
+The two endpoints are used in the half-line comparisons. -/
+private theorem log_at_225 :
+    311351 / 100000 ≤ Real.log (45 / 2) ∧ Real.log (45 / 2) ≤ 311352 / 100000 := by
+  have h := Analysis.rationalLogIntervalCheck_sound
+    (show Analysis.rationalLogIntervalCheck (45 / 2) 4 18 (311351 / 100000)
+      (311352 / 100000) = true from by decide +kernel)
+  simpa only [Rat.cast_div, Rat.cast_ofNat] using h
+
+/-- From 13815 / 1000 onward the sinc main term exceeds the bound with b = 81 / 10
+by at most 20 / 1000. Check the slope and the square at the left endpoint. -/
+theorem sinc_gap_13815 {L : ℝ} (hl : 13815 / 1000 ≤ L) :
+    sincMain L - sincLogBound (81 / 10) L ≤ 20 / 1000 := by
+  have hz : 3 / 2 ≤ Real.log (13815 / 1000) - logShift := by
+    linarith only [log_at_13815.1, shift_range.2]
+  have hs := main_gap_le (b := 81 / 10) (by norm_num only) hl hz
+    (by linarith only [log_at_13815.2, shift_range.1, shift_range.2])
+  have hq := pow_le_pow_left₀ (by linarith only [hz] : 0 ≤ Real.log (13815 / 1000) - logShift)
+    (by linarith only [log_at_13815.2, shift_range.1] :
+      Real.log (13815 / 1000) - logShift ≤ 159008 / 100000) 2
+  apply (mul_le_mul_iff_left₀ (mul_pos (by norm_num only : (0 : ℝ) < 8) Real.pi_pos)).mp
+  linarith only [hs, hq, shift_range.2, Real.pi_gt_d4]
+
+/-- From 18 onward the sinc main term exceeds the bound with b = 81 / 10
+by at most 6 / 1000. Check the slope and the square at the left endpoint. -/
+theorem sinc_gap_18 {L : ℝ} (hl : 18 ≤ L) :
+    sincMain L - sincLogBound (81 / 10) L ≤ 6 / 1000 := by
+  have hz : 3 / 2 ≤ Real.log (18) - logShift := by
+    linarith only [log_at_18.1, shift_range.2]
+  have hs := main_gap_le (b := 81 / 10) (by norm_num only) hl hz
+    (by linarith only [log_at_18.2, shift_range.1, shift_range.2])
+  have hq := pow_le_pow_left₀ (by linarith only [hz] : 0 ≤ Real.log (18) - logShift)
+    (by linarith only [log_at_18.2, shift_range.1] :
+      Real.log (18) - logShift ≤ 185470 / 100000) 2
+  apply (mul_le_mul_iff_left₀ (mul_pos (by norm_num only : (0 : ℝ) < 8) Real.pi_pos)).mp
+  linarith only [hs, hq, shift_range.2, Real.pi_gt_d4]
+
+/-- From 22 onward the sinc main term exceeds the bound with b = 37 / 4
+by at most -1028 / 1000. Check the slope and the square at the left endpoint. -/
+theorem sinc_gap_22 {L : ℝ} (hl : 22 ≤ L) :
+    sincMain L - sincLogBound (37 / 4) L ≤ -1028 / 1000 := by
+  have hz : 3 / 2 ≤ Real.log (22) - logShift := by
+    linarith only [log_at_22.1, shift_range.2]
+  have hs := main_gap_le (b := 37 / 4) (by norm_num only) hl hz
+    (by linarith only [log_at_22.2, shift_range.1, shift_range.2])
+  have hq := pow_le_pow_left₀ (by linarith only [hz] : 0 ≤ Real.log (22) - logShift)
+    (by linarith only [log_at_22.2, shift_range.1] :
+      Real.log (22) - logShift ≤ 205537 / 100000) 2
+  apply (mul_le_mul_iff_left₀ (mul_pos (by norm_num only : (0 : ℝ) < 8) Real.pi_pos)).mp
+  linarith only [hs, hq, shift_range.2, Real.pi_lt_d4]
+
+/-- The difference between the Lee–Nosal coefficient and the bound
+with b = 8.1 increases from any positive A with log A ≥ 2. Use the
+lower logarithmic tangent at A and clear the factor L. -/
+private theorem lee_gap_mono {A L : ℝ} (ha : 0 < A) (hl : A ≤ L) (hz : 2 ≤ Real.log A) :
+    A * (3 * Real.log A - 81 / 10) / (8 * Real.pi) ≤
+      leeNosalPsiLog L - sincLogBound (81 / 10) L := by
+  have hp := ha.trans_le hl
+  have h := Real.one_sub_inv_le_log_of_pos (div_pos hp ha)
+  rw [inv_div, Real.log_div hp.ne' ha.ne'] at h
+  have ht := mul_le_mul_of_nonneg_right h hp.le
+  rw [sub_mul, div_mul_cancel₀ _ hp.ne'] at ht
+  unfold leeNosalPsiLog sincLogBound
+  rw [← sub_div]
+  apply div_le_div_of_nonneg_right _ (mul_pos (by norm_num only) Real.pi_pos).le
+  linarith only [ht, mul_le_mul_of_nonneg_right hz (sub_nonneg.mpr hl), hl]
+
+/-- From log height 13815 / 1000 the gap between the two comparison functions
+is at least -124 / 1000. Substitute the lower log enclosure at the base. -/
+theorem lee_gap_13815 {L : ℝ} (hl : 13815 / 1000 ≤ L) :
+    -124 / 1000 ≤ leeNosalPsiLog L - sincLogBound (81 / 10) L := by
+  apply le_trans _ (lee_gap_mono (by norm_num only) hl (by linarith only [log_at_13815.1]))
+  apply (le_div_iff₀ (mul_pos (by norm_num only) Real.pi_pos)).mpr
+  linarith only [log_at_13815.1, Real.pi_gt_d4]
+
+/-- From log height 15 the gap between the two comparison functions
+is at least 0. Substitute the lower log enclosure at the base. -/
+theorem lee_gap_15 {L : ℝ} (hl : 15 ≤ L) :
+    0 ≤ leeNosalPsiLog L - sincLogBound (81 / 10) L := by
+  apply le_trans _ (lee_gap_mono (by norm_num only) hl (by linarith only [log_at_15.1]))
+  apply (le_div_iff₀ (mul_pos (by norm_num only) Real.pi_pos)).mpr
+  linarith only [log_at_15.1]
+
+/-- From log height 157 / 10 the gap between the two comparison functions
+is at least 100 / 1000. Substitute the lower log enclosure at the base. -/
+theorem lee_gap_157 {L : ℝ} (hl : 157 / 10 ≤ L) :
+    100 / 1000 ≤ leeNosalPsiLog L - sincLogBound (81 / 10) L := by
+  apply le_trans _ (lee_gap_mono (by norm_num only) hl (by linarith only [log_at_157.1]))
+  apply (le_div_iff₀ (mul_pos (by norm_num only) Real.pi_pos)).mpr
+  linarith only [log_at_157.1, Real.pi_lt_d4]
+
+/-- From log height 22 the gap between the two comparison functions
+is at least 1026 / 1000. Substitute the lower log enclosure at the base. -/
+theorem lee_gap_22 {L : ℝ} (hl : 22 ≤ L) :
+    1026 / 1000 ≤ leeNosalPsiLog L - sincLogBound (81 / 10) L := by
+  apply le_trans _ (lee_gap_mono (by norm_num only) hl (by linarith only [log_at_22.1]))
+  apply (le_div_iff₀ (mul_pos (by norm_num only) Real.pi_pos)).mpr
+  linarith only [log_at_22.1, Real.pi_lt_d4]
+
+/-- From log height 89 / 4 the gap between the two comparison functions
+is at least 1068 / 1000. Substitute the lower log enclosure at the base. -/
+theorem lee_gap_2225 {L : ℝ} (hl : 89 / 4 ≤ L) :
+    1068 / 1000 ≤ leeNosalPsiLog L - sincLogBound (81 / 10) L := by
+  apply le_trans _ (lee_gap_mono (by norm_num only) hl (by linarith only [log_at_2225.1]))
+  apply (le_div_iff₀ (mul_pos (by norm_num only) Real.pi_pos)).mpr
+  linarith only [log_at_2225.1, Real.pi_lt_d4]
+
+/-- From log height 45 / 2 the gap between the two comparison functions
+is at least 1110 / 1000. Substitute the lower log enclosure at the base. -/
+theorem lee_gap_225 {L : ℝ} (hl : 45 / 2 ≤ L) :
+    1110 / 1000 ≤ leeNosalPsiLog L - sincLogBound (81 / 10) L := by
+  apply le_trans _ (lee_gap_mono (by norm_num only) hl (by linarith only [log_at_225.1]))
+  apply (le_div_iff₀ (mul_pos (by norm_num only) Real.pi_pos)).mpr
+  linarith only [log_at_225.1, Real.pi_lt_d4]
+
+/-- Up through a million the Lee–Nosal coefficient is no larger than
+the comparison function with b = 8.1. Bound log log x by log 14. -/
+theorem lee_le_sinc_million {x : ℝ} (ha : 101 ≤ x) (hb : x ≤ 1000000) :
+    leeNosalPsiLog (Real.log x) ≤ sincLogBound (81 / 10) (Real.log x) := by
+  have hp := Real.log_pos (by linarith only [ha] : 1 < x)
+  have h := Analysis.rationalLogIntervalCheck_sound
+    (show Analysis.rationalLogIntervalCheck 1000000 20 12 0 14 = true from by decide +kernel)
+  norm_num only [Rat.cast_ofNat, Rat.cast_zero] at h
+  have ht := (Real.log_le_log hp ((Real.log_le_log (by linarith only [ha]) hb).trans h.2)).trans
+    Analysis.log_fourteen_le
+  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (by linarith only [ht] :
+    Real.log x - Real.log (Real.log x) ≤ Real.log x - 4 * Real.log (Real.log x) + 81 / 10)
+      hp.le) (mul_pos (by norm_num only) Real.pi_pos).le
+
+end PseudoPrime.AnalyticNumberTheory.RiemannZeta

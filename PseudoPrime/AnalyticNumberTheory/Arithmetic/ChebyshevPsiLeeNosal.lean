@@ -8,8 +8,7 @@ module
 
 public import Mathlib.NumberTheory.Chebyshev
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Signs
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiPiecewiseRH
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincPsiBound
 
 /-! # The Lee–Nosal bound for the Chebyshev psi function -/
 
@@ -17,15 +16,13 @@ public section
 
 namespace PseudoPrime.AnalyticNumberTheory.Arithmetic
 
-/-- Under RH the normalized absolute psi error stays at least 1/40 below the
+/-- Under RH the normalized absolute psi error stays at least 299/10000 below the
 Lee–Nosal envelope on [101, ∞). Combine the unconditional finite margin with
-the phase and integrated estimates for the 29 certified positive zeros. -/
+the integrated sinc estimates and take the first part of the minimum. -/
 theorem psi_margin_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤
-      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) - 1 / 40 := by
-  obtain ⟨g, hm, hp, hh, hz, hl, hu⟩ := RiemannZeta.low_zero_100_exists
-  exact RiemannZeta.psi_margin_of_brackets hRH g hm hp hh hz
-    (RiemannZeta.count_100_eq_58_of_RH hRH).le hl hu hx
+      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) - 299 / 10000 := by
+  exact (le_min_iff.mp (RiemannZeta.psi_sinc_of_RH hRH hx)).1
 
 /-- Under RH, the normalized Chebyshev ψ error satisfies the Lee–Nosal logarithmic bound
 for every `x ≥ 101`. The low-zero signs and height-100 count bound are proved internally. -/

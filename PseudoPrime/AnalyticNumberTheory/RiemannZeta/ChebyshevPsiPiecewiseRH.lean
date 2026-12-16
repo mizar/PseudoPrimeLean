@@ -7,9 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiPiecewiseMillion
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiMidrangeTo15RH
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiPost15MarginRH
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiPost20MarginRH
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincPsiBound
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevIntegratedMargin20RH
 
 /-! # Conditional piecewise Lee–Nosal ψ envelope -/
@@ -37,19 +35,16 @@ joins the independently certified finite, phase, and integrated branches. -/
 theorem psi_piecewise_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ) (hmono : StrictMono g)
     (hpos : ∀ i, 0 < g i) (hheight : ∀ i, g i ≤ 100)
     (hzero : ∀ i, riemannZeta (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 0)
-    (hcount : zeroCount 100 ≤ 58) (hl : LowZero100LowerBounds g) (hu : LowZero100UpperBounds g)
+    (hcount : zeroCount 100 ≤ 58) (hl : LowZero100LowerBounds g) (_hu : LowZero100UpperBounds g)
     {x : ℝ} (ha : 101 ≤ x) : |Chebyshev.psi x - x| / Real.sqrt x ≤ psiPiecewiseEnvelope x := by
   have hx : 0 < x := by linarith only [ha]
   unfold psiPiecewiseEnvelope
   split_ifs with h1 h2 h3 h4
   · exact Arithmetic.psi_normalized_101_1423 ha h1
   · exact Arithmetic.psi_normalized_1423_million (le_of_not_gt h1) h2
-  · exact
-      psi_midrange_margin_to_15 hRH g hmono hpos hheight hzero hcount hl hu (le_of_not_ge h2)
-        (Real.log_le_iff_le_exp hx |>.2 h3.le)
-  · exact
-      psi_midrange_margin_15_20_of_brackets hRH g hmono hpos hheight hzero hcount hl hu hx
-        (le_of_not_gt ((Real.log_lt_iff_lt_exp hx).not.mpr h3)) ((Real.log_le_iff_le_exp hx).2 h4)
+  · linarith only [(le_min_iff.mp (psi_sinc_of_RH hRH ha)).1]
+  · have hL := le_of_not_gt ((Real.log_lt_iff_lt_exp hx).not.mpr h3)
+    linarith only [psi_margin_from15 hRH (le_of_not_ge h2) hL]
   · exact
       (psi_integrated_envelope_of_brackets hRH g hmono hpos hheight hzero hcount hl hx
           (by
@@ -57,42 +52,15 @@ theorem psi_piecewise_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ)
             linarith only [h])).1
 
 /-- Under RH and the stated low-zero hypotheses, the normalized ψ error
-is bounded by the Lee–Nosal logarithmic envelope minus 1/40 for all `x ≥ 101`.
-The finite interval is unconditional; the remaining intervals use the
-corresponding phase or integrated margin. -/
-theorem psi_margin_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ) (hmono : StrictMono g)
-    (hpos : ∀ i, 0 < g i) (hheight : ∀ i, g i ≤ 100)
-    (hzero : ∀ i, riemannZeta (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 0)
-    (hcount : zeroCount 100 ≤ 58) (hl : LowZero100LowerBounds g) (hu : LowZero100UpperBounds g)
-    {x : ℝ} (ha : 101 ≤ x) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤ leeNosalPsiLog (Real.log x) - 1 / 40 := by
-  have hx : 0 < x := by linarith only [ha]
-  by_cases hs : x ≤ 1000000
-  · linarith only [Arithmetic.psi_normalized_margin_million ha hs]
-  · by_cases hm : Real.log x ≤ 15
-    · have h :=
-        psi_midrange_margin_to_15 hRH g hmono hpos hheight hzero hcount hl hu (le_of_not_ge hs) hm
-      linarith only [h]
-    · by_cases ht : Real.log x ≤ 20
-      · have h :=
-          psi_midrange_margin_15_20_of_brackets hRH g hmono hpos hheight hzero hcount hl hu hx
-            (le_of_not_ge hm) ht
-        linarith only [h]
-      · have h :=
-          psi_integrated_margin20_of_brackets hRH g hmono hpos hheight hzero hcount hl hx
-            (le_of_not_ge ht)
-        linarith only [h]
-
-/-- Under RH and the stated low-zero hypotheses, the normalized ψ error
 is bounded by the Lee–Nosal logarithmic envelope for all `x ≥ 101`.
-The finite interval is unconditional; the remaining intervals use the
-corresponding phase or integrated margin. -/
-theorem psi_lee_nosal_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ) (hmono : StrictMono g)
-    (hpos : ∀ i, 0 < g i) (hheight : ∀ i, g i ≤ 100)
-    (hzero : ∀ i, riemannZeta (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 0)
-    (hcount : zeroCount 100 ≤ 58) (hl : LowZero100LowerBounds g) (hu : LowZero100UpperBounds g)
+The unconditional finite bound and integrated sinc differences establish
+this estimate under RH alone. Keep the bracket parameters for compatibility. -/
+theorem psi_lee_nosal_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ)
+    (_hmono : StrictMono g)
+    (_hpos : ∀ i, 0 < g i) (_hheight : ∀ i, g i ≤ 100)
+    (_hzero : ∀ i, riemannZeta (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 0)
+    (_hcount : zeroCount 100 ≤ 58) (_hl : LowZero100LowerBounds g) (_hu : LowZero100UpperBounds g)
     {x : ℝ} (ha : 101 ≤ x) : |Chebyshev.psi x - x| / Real.sqrt x ≤ leeNosalPsiLog (Real.log x) := by
-  exact (psi_margin_of_brackets hRH g hmono hpos hheight hzero hcount hl hu ha).trans
-    (sub_le_self _ (by norm_num only))
+  exact (le_min_iff.mp (psi_sinc_of_RH hRH ha)).1.trans (sub_le_self _ (by norm_num only))
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta
