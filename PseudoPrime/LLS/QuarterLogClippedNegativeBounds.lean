@@ -92,12 +92,7 @@ theorem quarterClipped_negative_gap_positive {A : ℕ} (hL : 500 ≤ Real.log A)
   have hr0 : 0 < r := by linarith only [hr]
   have hm := clippedShiftPrincipalLower_ge_mass133 (r ^ 2) (r ^ 2 / 20)
   rw [Real.sqrt_sq hr0.le] at hm
-  have hE := div_le_div_of_nonneg_right (clippedShiftError_twentieth_width_cap hr0) hr0.le
-  have heq :
-    ((231 / 24700 : ℝ) * r ^ 2 + (7417297 / 3952000 : ℝ) * r + 27) / r =
-      (231 / 24700 : ℝ) * r + 7417297 / 3952000 + 27 / r := by
-    field_simp (disch := exact hr0.ne')
-  rw [heq, add_div] at hE
+  have hE := clippedShiftError_div_le hr0
   have hC := quarterClipped_constant_cost_le hr
   have hp := quarterClipped_polynomial_margin hL (conductorPrefix_log_lower hL)
   have hc :=

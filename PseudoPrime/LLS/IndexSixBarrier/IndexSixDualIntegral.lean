@@ -195,22 +195,13 @@ theorem fourier_dualWeight (x : ℝ) :
     FourierTransform.fourier (fun t : ℝ ↦ (dualWeight t : ℂ)) x =
       dualValue (2 * x) / (2 * Real.pi : ℂ) := by
   have hp : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  have hden : (1 - 2 * Complex.I * (x : ℂ)) ≠ 0 := by
-    intro he
-    have hr := congrArg Complex.re he
-    norm_num only [Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.ofReal_re,
-      Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.re_ofNat, Complex.im_ofNat,
-      Complex.mul_im, Complex.zero_re, zero_mul, mul_zero, sub_zero] at hr
   have hexp : Real.exp shift = (5 / 2 : ℝ) := by
     exact Real.exp_log (by norm_num only : (0 : ℝ) < 5 / 2)
   have hm :
     ((Real.pi : ℂ) * (1 - 2 * Complex.I * (x : ℂ))) * (cutoff : ℂ) =
       (shift : ℂ) + (-Complex.I * (shift : ℂ) * ((2 * x : ℝ) : ℂ)) := by
     simp only [cutoff, Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_ofNat]
-    field_simp (disch :=
-      first
-      | exact hp
-      | norm_num only)
+    rw [mul_right_comm, mul_div_cancel₀ _ hp]
     ring
   have he :
     Complex.exp (((Real.pi : ℂ) * (1 - 2 * Complex.I * (x : ℂ))) * (cutoff : ℂ)) =
@@ -236,15 +227,9 @@ theorem fourier_dualWeight (x : ℝ) :
   rw [hw, hlin, fourier_leftExponential, fourier_leftExponential, Complex.ofReal_zero, mul_zero,
     Complex.exp_zero, he]
   simp only [dualValue, Complex.ofReal_mul, Complex.ofReal_ofNat]
-  have hden' : (1 - Complex.I * (2 * (x : ℂ))) ≠ 0 := by
-    convert hden using 1
-    ring
-  field_simp (disch :=
-    first
-    | exact hp
-    | exact hden
-    | exact hden'
-    | norm_num only)
+  rw [show 1 - 2 * Complex.I * (x : ℂ) = 1 - Complex.I * (2 * (x : ℂ)) by ring]
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
 
 open MeasureTheory in
 open scoped FourierTransform RealInnerProductSpace in
@@ -309,10 +294,6 @@ theorem dual_pairing_le (F : ℝ → ℂ) (hF : Integrable F) :
   have hb := mul_le_mul_of_nonneg_left hh hp.le
   calc
     _ ≤ 2 * Real.pi * ((Real.sqrt (121 / 60 : ℝ) / (2 * Real.pi)) * (∫ x : ℝ, ‖F x‖)) := hb
-    _ = _ := by
-      field_simp (disch :=
-        first
-        | exact Real.pi_ne_zero
-        | norm_num only)
+    _ = _ := by rw [← mul_assoc, mul_div_cancel₀ _ (mul_ne_zero two_ne_zero Real.pi_ne_zero)]
 
 end PseudoPrime.LLS.IndexSixBarrier

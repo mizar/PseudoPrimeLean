@@ -30,19 +30,12 @@ theorem gaussian_main_lower_width {m t s I E h M Ecap k : ℝ} (hm : 4 ≤ m) (h
   calc
     _ = (m * (1 - h) * M - Ecap) / t := by
       rw [hh]
-      field_simp (disch :=
-        first
-        | exact htpos.ne'
-        | exact hs.ne'
-        | norm_num only)
-      ring_nf
+      rw [mul_comm t s, ← div_div, ← sub_div, one_sub_div hs.ne']
+      congr 1
+      rw [sub_div' hs.ne', ← mul_div_assoc, div_mul_eq_mul_div, div_sub' hs.ne']
+      ring
     _ ≤ (m * (1 - h) * I - E) / t := div_le_div_of_nonneg_right hbase htpos.le
-    _ = _ := by
-      field_simp (disch :=
-        first
-        | exact htpos.ne'
-        | exact hs.ne'
-        | norm_num only)
+    _ = _ := by ring
 
 /-- Convert a relative Gaussian subgroup inequality to its normalized scalar
 budget for arbitrary cutoff mass, endpoint, index, conductor cost and radius.
@@ -71,35 +64,22 @@ theorem gaussian_compare_width {m t s r A L I E C h M Ecap conductor D beta k : 
     exact sq_pos_of_pos hs
   have hmain := gaussian_main_lower_width hm4 ht hs hh hh1 hI hE
   have hcmpDiv0 := div_le_div_of_nonneg_right hcmp htpos.le
-  have hleftEq : ((m * (1 - h) * I - E) * r) / t = ((m / t) * (1 - h) * I - E / t) * r := by
-    field_simp (disch :=
-      first
-      | exact htpos.ne'
-      | exact hs.ne'
-      | exact hk.ne'
-      | norm_num only)
+  have hleftEq : ((m * (1 - h) * I - E) * r) / t = ((m / t) * (1 - h) * I - E / t) * r := by ring
   have hrightEq :
     (conductor * C + m * (1 / (10 * h) + ((21 / (10 * h) + 1839 / 1000) / r) * E) + 13 + t * A) /
         t =
       conductor * (C / t) + (m / t) * (1 / (10 * h) + ((21 / (10 * h) + 1839 / 1000) / r) * E) +
         13 / t +
         A := by
-    field_simp (disch :=
-      first
-      | exact htpos.ne'
-      | exact hs.ne'
-      | exact hk.ne'
-      | norm_num only)
+    rw [add_div, mul_div_cancel_left₀ _ htpos.ne']
+    ring
   have hW :
     1 / (10 * h) + ((21 / (10 * h) + 1839 / 1000) / r) * E =
       s / (10 * k) + 21 * E / (10 * k * s) + 1839 * E / (1000 * r) := by
     rw [hh, hr]
-    field_simp (disch :=
-      first
-      | exact htpos.ne'
-      | exact hs.ne'
-      | exact hk.ne'
-      | norm_num only)
+    rw [← mul_div_assoc, div_div_eq_mul_div, div_div_eq_mul_div, add_div, div_div, sq, ← mul_assoc,
+      mul_div_mul_right _ _ hs.ne']
+    simp only [div_eq_mul_inv, mul_inv_rev]
     ring
   have hcmpDiv :
     ((m / t) * (1 - h) * I - E / t) * r ≤
@@ -146,12 +126,8 @@ theorem gaussian_compare_width {m t s r A L I E C h M Ecap conductor D beta k : 
     ((m * M - Ecap) / t - (m * M) * k / (t * s)) * r =
       ((m * M - Ecap) / t) * r - (m / t) * (M * k) * s := by
     rw [hr]
-    field_simp (disch :=
-      first
-      | exact htpos.ne'
-      | exact hs.ne'
-      | exact hk.ne'
-      | norm_num only)
+    rw [sub_mul, ← div_div, sq, ← mul_assoc (_ / s), div_mul_cancel₀ _ hs.ne']
+    ring
   have hcombinedNorm :
     ((m * M - Ecap) / t) * r - (m / t) * (M * k) * s ≤
       conductor * L +

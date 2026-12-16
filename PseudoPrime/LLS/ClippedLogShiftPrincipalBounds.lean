@@ -45,7 +45,7 @@ theorem clippedLogAtom_eq_log_max {x u : ℝ} (hx : 0 < x) :
     have ha : 1 / x ≤ u := (div_le_iff₀ hx).mpr (by simpa only [mul_comm] using ht)
     rw [Analysis.positiveLogRatio_eq_log ha, max_eq_right ht]
     congr 1
-    field_simp (disch := exact hx.ne')
+    rw [div_div_eq_mul_div, div_one, mul_comm]
 
 /-- The globally clipped corrected arithmetic error S(xu)-xu+c log(max(1,xu)),
 where c=log(2 pi). Define the correction by the continuous positive logarithmic atom at 1/x.
@@ -89,7 +89,7 @@ theorem clippedLogAtom_jointFunctional_eq {x y : ℝ} (hx : 1 ≤ x) (hy : (99 /
     exponentialRampVariationFunctional (Analysis.positiveLogRatio (1 / x)) =
       Analysis.exponentialRampWeight (1 / x) at hR
   have hP := Analysis.exponential_log_atom hv hvy
-  have hlog : y / (1 / x) = x * y := by field_simp (disch := exact hx0.ne')
+  have hlog : y / (1 / x) = x * y := by rw [div_div_eq_mul_div, div_one, mul_comm]
   rw [hlog] at hP
   dsimp only [jointRampPrincipalFunctional, exponentialRampVariationLeft]
   rw [hR]

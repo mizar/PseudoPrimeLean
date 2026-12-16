@@ -176,7 +176,9 @@ theorem fixedRampError_normalized_le {r : ℝ} (hr : 320 ≤ r) :
             17019273 / 790400) /
           r := by
     dsimp only [fixedRampErrorNumerator]
-    field_simp [hr0.ne']
+    apply (div_eq_iff hr0.ne').2
+    rw [add_mul, div_mul_cancel₀ _ hr0.ne', add_mul, mul_assoc _ (Real.log r / r),
+      div_mul_cancel₀ _ hr0.ne']
     ring
   rw [he]
   linarith only [hm, hd]

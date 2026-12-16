@@ -54,7 +54,7 @@ theorem anchoredEulerTailPrimitive_hasDerivAt {t : ℝ} (ht : 0 < t) :
   rw [hp1, hp2, hp3]
   dsimp only [riemannSmoothedLowerProfile]
   norm_num only
-  field_simp [ht.ne']
+  rw [mul_assoc (1839 / 800 : ℝ) t⁻¹, ← mul_assoc t⁻¹, inv_mul_cancel₀ ht.ne']
   ring
 
 /-- For positive ordered endpoints, the RH profile integral in the anchored bound

@@ -572,7 +572,7 @@ theorem primitiveLogWeighted_le_quotientComparison {q : ℕ} [NeZero q] {χ : Di
     0 ≤
       (1 / 2 : ℝ) * (q / χ.conductor).primeFactors.card *
         (Real.log ((llsTheorem11S1RadiusRoot q) ^ 2)) ^ 2 := by
-    positivity
+    exact mul_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) (sq_nonneg _)
   linarith only [hweighted, hmul]
 
 /--

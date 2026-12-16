@@ -38,9 +38,7 @@ theorem evenReciprocalError_le_exact {y : ℝ} (hy : 1 ≤ y) :
           (2 * Real.log y + 1) / y ^ 2 ≤
         -(693 / 1000 : ℝ) - (23 / 80 * (1 - 1 / y ^ 2)) + (2 * Real.log y + 1) / y ^ 2 :=
       by nlinarith only [hlog2, hneg]
-    _ = -(1961 / 2000 : ℝ) + (2 * Real.log y + 103 / 80) / y ^ 2 := by
-      field_simp
-      ring
+    _ = -(1961 / 2000 : ℝ) + (2 * Real.log y + 103 / 80) / y ^ 2 := by ring
 
 /-- For `y ≥ 8`, the exact even reciprocal main error at `y^2` is bounded by
 `-1961/2000 + (2 log y + 103/80)/y^2`. The proof keeps the factor

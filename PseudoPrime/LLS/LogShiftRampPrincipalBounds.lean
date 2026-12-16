@@ -89,11 +89,7 @@ theorem logWeighted_error_increment_log_shift_ramp (hRH : RiemannHypothesis) {x 
         (x * (247 / 100)) =
       logShiftRampIncrement x h := by
     dsimp only [logShiftRampIncrement]
-    field_simp (disch :=
-      first
-      | exact hx0.ne'
-      | exact hh.ne'
-      | norm_num only)
+    rw [ramp_increment_normalize hx0, mul_comm x (99 / 40)]
     ring
   exact he.trans_eq hid
 

@@ -226,16 +226,8 @@ theorem gammaEulerLogSlope_eq_mul_deriv {u : ℝ} (hu : 0 < u) :
   apply List.map_congr_left
   intro ab hab
   rw [Real.rpow_sub_one hu.ne' (-((1 / 2 : ℝ) + (ab.1 : ℝ)))]
-  calc
-    _ = -(ab.2 : ℝ) * ((1 / 2 : ℝ) + (ab.1 : ℝ)) * u ^ (-((1 / 2 : ℝ) + (ab.1 : ℝ))) := by ring
-    _ = _ := by
-      calc
-        _ =
-            u *
-              ((ab.2 : ℝ) *
-                (-((1 / 2 : ℝ) + (ab.1 : ℝ)) * (u ^ (-((1 / 2 : ℝ) + (ab.1 : ℝ))) / u))) :=
-          by field_simp (discharger := exact hu.ne')
-        _ = _ := rfl
+  rw [mul_left_comm u (ab.2 : ℝ), mul_left_comm u (-_), mul_div_cancel₀ _ hu.ne']
+  ring
 
 /-- At a positive input the Gamma logarithmic slope has derivative the
 fixed signed variation density. Specialize the signed finite-list derivative.

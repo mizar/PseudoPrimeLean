@@ -156,7 +156,7 @@ theorem llsPart1IntermediateUpperBound_le_upper {q : ℕ} (hq : 3000 ≤ q) :
   have hratioQ :
     Analysis.logLinearRatio (Real.log q) * Real.log q = 2 * Real.log (Real.log q) + 1 := by
     rw [Analysis.logLinearRatio]
-    field_simp [hlogQ.ne']
+    exact div_mul_cancel₀ _ (ne_of_gt (lt_trans (by norm_num only : (0 : ℝ) < 8) hlogQ))
   have hrootPos : 0 < llsTheorem11S1RadiusRoot q :=
     lt_of_lt_of_le (lt_trans (by norm_num only : (0 : ℝ) < 8) hlogQ) hroot
   have hleft :
@@ -244,7 +244,8 @@ theorem hasDerivAt_llsTradeoffMargin {y : ℝ} (hy : 0 < y) :
           (Real.log 2)).sub
       ((Real.hasDerivAt_log hy.ne').pow 2 |>.const_mul 4)
   apply (hraw.congr_of_eventuallyEq ?_).congr_deriv
-  · field_simp [hy.ne']
+  · apply (eq_div_iff hy.ne').2
+    simp only [sub_mul, add_mul, mul_assoc, inv_mul_cancel₀ hy.ne']
     ring
   · filter_upwards with z
     simp only [Pi.add_apply, Pi.sub_apply, Pi.pow_apply, id_eq]

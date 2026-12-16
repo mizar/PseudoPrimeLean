@@ -88,8 +88,8 @@ theorem part1PrimitiveFullLevel_le_fullLevel {q : ℕ} (hq : 3000 ≤ q) :
     have : (0 : ℝ) < 1 - 1 / llsTheorem11S1RadiusRoot q := by
       rw [sub_pos, div_lt_one hypos]
       linarith only [hy8]
-    positivity
-  have hxpos : (0 : ℝ) < (llsTheorem11S1RadiusRoot q) ^ 2 := by positivity
+    exact sq_pos_of_pos this
+  have hxpos : (0 : ℝ) < (llsTheorem11S1RadiusRoot q) ^ 2 := sq_pos_of_pos hypos
   have hkey_cleared :
     1 / 2 * ((llsTheorem11S1RadiusRoot q) ^ 2 - 1) * (Real.log q - Real.log Real.pi) -
         llsAuxiliaryTerm q * (llsTheorem11S1RadiusRoot q) ^ 2 -
@@ -118,26 +118,12 @@ theorem part1PrimitiveFullLevel_le_fullLevel {q : ℕ} (hq : 3000 ≤ q) :
         llsAuxiliaryTerm q -
         1 / 4 ≤
       (1 - 1 / llsTheorem11S1RadiusRoot q) ^ 2 * (Real.log q / 2 + 2 / 5 - llsAuxiliaryTerm q) := by
-    have hscaled :=
-      mul_le_mul_of_nonneg_right hkey_cleared
-        (show (0 : ℝ) ≤ 1 / (llsTheorem11S1RadiusRoot q) ^ 2 by positivity)
-    have heq1 :
-      (1 / 2 * ((llsTheorem11S1RadiusRoot q) ^ 2 - 1) * (Real.log q - Real.log Real.pi) -
-            llsAuxiliaryTerm q * (llsTheorem11S1RadiusRoot q) ^ 2 -
-            (llsTheorem11S1RadiusRoot q) ^ 2 / 4) *
-          (1 / (llsTheorem11S1RadiusRoot q) ^ 2) =
-        1 / 2 * (1 - 1 / (llsTheorem11S1RadiusRoot q) ^ 2) * (Real.log q - Real.log Real.pi) -
-          llsAuxiliaryTerm q -
-          1 / 4 := by
-      field_simp [hyne]
-    have heq2 :
-      ((llsTheorem11S1RadiusRoot q - 1) ^ 2 * (Real.log q / 2 + 2 / 5 - llsAuxiliaryTerm q)) *
-          (1 / (llsTheorem11S1RadiusRoot q) ^ 2) =
-        (1 - 1 / llsTheorem11S1RadiusRoot q) ^ 2 *
-          (Real.log q / 2 + 2 / 5 - llsAuxiliaryTerm q) := by
-      field_simp [hyne]
-    rw [heq1, heq2] at hscaled
-    exact hscaled
+    apply (mul_le_mul_iff_right₀ hxpos).mp
+    rw [mul_sub, mul_sub, ← mul_assoc _ _ (Real.log q - Real.log Real.pi), mul_left_comm _ (1 / 2),
+      mul_sub _ 1, mul_one, mul_div_cancel₀ _ hxpos.ne', mul_comm _ (llsAuxiliaryTerm q), ←
+      mul_div_assoc, mul_one, ← mul_assoc _ _ (_ - _), ← mul_pow, mul_sub _ 1, mul_one,
+      mul_div_cancel₀ _ hyne]
+    exact hkey_cleared
   have hC22nonneg :
     (0 : ℝ) ≤ 2 * llsTheorem11S1RadiusRoot q + 2 + Real.log ((llsTheorem11S1RadiusRoot q) ^ 2) := by
     have hsq := mul_self_le_mul_self (show (0 : ℝ) ≤ 8 by norm_num only) hy8.le

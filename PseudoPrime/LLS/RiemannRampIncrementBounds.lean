@@ -119,7 +119,7 @@ theorem logWeighted_ramp_error_increment (hRH : RiemannHypothesis) {x : ℝ} (hx
         (x * (247 / 100)) =
       rampSmoothedIncrementError x := by
     unfold rampSmoothedIncrementError
-    field_simp [hx0.ne']
+    apply (div_eq_div_iff (mul_ne_zero hx0.ne' (by norm_num only)) (by norm_num only)).2
     ring
   rw [he] at h
   exact h

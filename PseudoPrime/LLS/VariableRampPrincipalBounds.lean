@@ -46,6 +46,15 @@ and the endpoint ratio contributes 1/494. It feeds the joint error budget. -/
 noncomputable def variableRampIncrement (x h : ℝ) : ℝ :=
   ((x / 200) + (h + 2 * variableRampEnvelope x * ((99 / 40 : ℝ) * x + h) / h)) / 494
 
+/-- At positive scale x the short ramp has length x/200 and relative width 1/494.
+Factor out the common endpoint scale to normalize any additive error E in the
+ordinary and logarithmically shifted increment estimates. -/
+theorem ramp_increment_normalize {x : ℝ} (hx : 0 < x) (E : ℝ) :
+    (x * (99 / 40) - x * (247 / 100) + E) * (x * (99 / 40) - x * (247 / 100)) / (x * (247 / 100)) =
+      (x / 200 + E) / 494 := by
+  apply (div_eq_div_iff (mul_ne_zero hx.ne' (by norm_num only)) (by norm_num only)).2
+  ring
+
 /-- Under RH, x at least one, and width in (0,x], the actual smoothed-error
 increment across the ramp is bounded by the variable-width allowance.
 Apply the common-envelope stencil and simplify the endpoint ratio.
@@ -83,8 +92,7 @@ theorem logWeighted_error_increment_variable_ramp (hRH : RiemannHypothesis) {x h
         (x * (247 / 100)) =
       variableRampIncrement x h := by
     unfold variableRampIncrement
-    field_simp [hx0.ne', hh.ne']
-    ring
+    rw [ramp_increment_normalize hx0, mul_comm x (99 / 40)]
   exact he.trans_eq hid
 
 /-- The joint error budget with a freely chosen stencil width h at scale x.

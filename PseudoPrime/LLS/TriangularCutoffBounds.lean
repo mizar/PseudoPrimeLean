@@ -60,7 +60,7 @@ theorem triangular18_cutoff_mangoldt_lower_of_RH (hRH : RiemannHypothesis) {x : 
   have he :
     x * (68 + 4 * Real.exp (-18)) / Real.sqrt x = Real.sqrt x * (68 + 4 * Real.exp (-18)) := by
     nth_rw 1 [← Real.sq_sqrt hx.le]
-    field_simp [hs.ne']
+    rw [sq, mul_right_comm, mul_div_cancel_right₀ _ hs.ne']
   simpa only [he] using h
 
 end PseudoPrime.LLS

@@ -35,7 +35,9 @@ theorem variableRampError_tenth_width_eq {r : ℝ} (hr : 0 < r) :
   rw [Real.sqrt_sq hr.le,
     Real.log_mul (pow_ne_zero 2 hr.ne') (by norm_num only : (99 / 40 : ℝ) ≠ 0),
     Real.log_mul (by norm_num only : (139 / 40 : ℝ) ≠ 0) (pow_ne_zero 2 hr.ne'), Real.log_pow]
-  field_simp [hr.ne']
+  have hw : (99 / 40 : ℝ) * r ^ 2 + r ^ 2 / 10 = (103 / 4) * (r ^ 2 / 10) := by ring
+  rw [hw, ← mul_assoc _ (103 / 4 : ℝ),
+    mul_div_cancel_right₀ _ (div_ne_zero (pow_ne_zero 2 hr.ne') (by norm_num only))]
   ring
 
 /-- The three logarithms at the lower square-root scale and ramp endpoints have
@@ -229,8 +231,14 @@ theorem anchor250_actual_gap_positive {A : ℕ} (hL : 250 ≤ Real.log A) :
             1 / (r ^ 2 * r)) +
         2 * ((3643 / 1000 : ℝ) - 5 * ((99 / 40 : ℝ) * r ^ 2) ^ (-1 / 4 : ℝ)) =
       anchor250ScalarGap (Real.log A) := by
-    dsimp only [anchor250ScalarGap, tenthWidthErrorNumerator, r]
-    field_simp [hlog0.ne']
+    have hp : (7 / 6 : ℝ) * Real.log A / r = 50 / 27 := by
+      apply (div_eq_iff hr0.ne').2
+      dsimp only [r]
+      ring
+    have hq (a : ℝ) : a * r ^ 2 / r = a * r := by
+      rw [sq, ← mul_assoc, mul_div_cancel_right₀ _ hr0.ne']
+    dsimp only [anchor250ScalarGap, tenthWidthErrorNumerator]
+    simp only [add_div, hp, hq, mul_div_cancel_right₀ _ hr0.ne']
     ring
   have hs := anchor250ScalarGap_gt hL
   change

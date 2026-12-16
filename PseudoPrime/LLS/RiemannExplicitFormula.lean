@@ -273,7 +273,9 @@ theorem reciprocalWeightedMangoldtSum_le_explicit (hRH : RiemannHypothesis) {x :
     intro k
     exact
       div_nonneg (pow_nonneg (inv_nonneg.mpr (zero_lt_one.trans hx).le) _)
-        (mul_nonneg (by positivity) (by positivity))
+        (let h :=
+          mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) (add_nonneg (Nat.cast_nonneg k) zero_le_one)
+         mul_nonneg h (add_nonneg h zero_le_one))
   linarith only [h, ht]
 
 end PseudoPrime.LLS

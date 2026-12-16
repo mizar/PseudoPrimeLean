@@ -32,10 +32,9 @@ theorem clippedShiftError_twentieth_width_eq {r : ℝ} (hr : 0 < r) :
         (42 / 247 : ℝ) * Real.log (2 * Real.pi) := by
   dsimp only [clippedShiftPrincipalErrorNumerator, logShiftRampIncrement, logShiftRampEnvelope]
   rw [Real.sqrt_sq hr.le]
-  field_simp (disch :=
-    first
-    | exact hr.ne'
-    | norm_num only)
+  have hw : (99 / 40 : ℝ) * r ^ 2 + r ^ 2 / 20 = (101 / 2) * (r ^ 2 / 20) := by ring
+  rw [hw, ← mul_assoc _ (101 / 2 : ℝ),
+    mul_div_cancel_right₀ _ (div_ne_zero (pow_ne_zero 2 hr.ne') (by norm_num only))]
   ring
 
 /-- For positive r at the twentieth width, the error numerator, retained atom and
@@ -54,6 +53,19 @@ theorem clippedShiftError_twentieth_width_cap {r : ℝ} (hr : 0 < r) :
   have hm := mul_le_mul_of_nonneg_left he hc0
   rw [clippedShiftError_twentieth_width_eq hr]
   linarith only [hm, Analysis.log_two_mul_pi_lt.le]
+
+/-- For positive r, normalize the clipped error at width r²/20 by dividing the
+polynomial cap by r. Both affine and quarter-log comparisons use the same bound. -/
+theorem clippedShiftError_div_le {r : ℝ} (hr : 0 < r) :
+    (clippedShiftPrincipalErrorNumerator (r ^ 2) (r ^ 2 / 20) +
+            Real.log (2 * Real.pi) * Real.exp (-(1 / r ^ 2))) /
+          r +
+        4 / r ≤
+      (231 / 24700 : ℝ) * r + 7417297 / 3952000 + 27 / r := by
+  rw [← add_div]
+  apply (div_le_div_of_nonneg_right (clippedShiftError_twentieth_width_cap hr) hr.le).trans_eq
+  rw [div_eq_iff hr.ne', add_mul, div_mul_cancel₀ _ hr.ne']
+  ring
 
 /-- For r at least 185, the three decreasing power errors obey the displayed
 rational caps. Use monotone natural powers and exact rational inequalities.
@@ -98,12 +110,7 @@ theorem clippedAffine_gap_gt_tenth {A : ℕ} (hL : 300 ≤ Real.log A) :
   have hr0 : 0 < r := by linarith only [hr]
   have hm := clippedShiftPrincipalLower_ge_mass133 (r ^ 2) (r ^ 2 / 20)
   rw [Real.sqrt_sq hr0.le] at hm
-  have hE := div_le_div_of_nonneg_right (clippedShiftError_twentieth_width_cap hr0) hr0.le
-  have heq :
-    ((231 / 24700 : ℝ) * r ^ 2 + (7417297 / 3952000 : ℝ) * r + 27) / r =
-      (231 / 24700 : ℝ) * r + 7417297 / 3952000 + 27 / r := by
-    field_simp (disch := exact hr0.ne')
-  rw [heq, add_div] at hE
+  have hE := clippedShiftError_div_le hr0
   have hpole : ((7 / 6 : ℝ) * Real.log A) / r ≤ (5747 / 3000 : ℝ) := by
     apply (div_le_iff₀ hr0).mpr
     dsimp only [r, clippedAffineRoot]
