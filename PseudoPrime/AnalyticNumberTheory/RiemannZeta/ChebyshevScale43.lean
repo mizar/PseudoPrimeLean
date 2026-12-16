@@ -111,7 +111,7 @@ theorem scale43_power_bounds {L : ℝ} (hL : 43 ≤ L) :
     ring
   have hw : Real.exp L * (L / (Real.pi * Real.exp (L / 2))) = Real.exp (L / 2) * L / Real.pi := by
     rw [hs]
-    field_simp
+    rw [sq, mul_assoc, div_mul_eq_div_div, mul_div_cancel₀ _ he.ne', mul_div_assoc]
   have hsqrt : Real.sqrt (Real.exp L) = Real.exp (L / 2) := by
     rw [hs, Real.sqrt_sq_eq_abs, abs_of_pos he]
   have h := scale_power_bounds (Real.exp_pos L) hd hu

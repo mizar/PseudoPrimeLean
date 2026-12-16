@@ -36,7 +36,7 @@ theorem zeroReciprocal_of_positive_count (hRH : RiemannHypothesis) {b : ℝ}
     have h0 : 0 < 2 * Real.pi * Real.exp 1 :=
       mul_pos (mul_pos (by norm_num only) Real.pi_pos) (Real.exp_pos 1)
     have ht0 : 0 < t := lt_of_lt_of_le h0 ht.1
-    have hc : (2 * Real.pi : ℝ) ≠ 0 := ne_of_gt (by positivity)
+    have hc : (2 * Real.pi : ℝ) ≠ 0 := mul_ne_zero two_ne_zero Real.pi_ne_zero
     have hlog := Real.log_div ht0.ne' hc
     have hcount := zeroCount_eq_two_positive hRH ht0.le
     have hterm := hQ t ht

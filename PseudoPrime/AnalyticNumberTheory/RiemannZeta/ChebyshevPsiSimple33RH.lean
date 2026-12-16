@@ -44,7 +44,7 @@ public theorem psi_error_le_simple33 (hRH : RiemannHypothesis) {x : ℝ} (hx : 0
     rw [Real.log_exp]
   have hq : s * δ = q := by
     dsimp only [δ]
-    field_simp [hs.ne']
+    exact mul_div_cancel₀ _ hs.ne'
   rw [hlog', hroot, hq,
     show x * δ * s = q * Real.exp L by rw [hex, mul_assoc, mul_comm δ s, hq, mul_comm]] at h
   have hrem := integrated_envelope_remainder_le hL

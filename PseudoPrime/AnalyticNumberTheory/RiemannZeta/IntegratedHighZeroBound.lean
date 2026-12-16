@@ -44,7 +44,7 @@ theorem high_term (hRH : RiemannHypothesis) {ρ : ℂ} (hz : riemannZeta ρ = 0)
     nlinarith only [mul_le_mul hn1 hn2 (abs_nonneg ρ.im) (norm_nonneg ρ)]
   have hden : 0 < |ρ.im| ^ 2 := by
     have hgap := zero_height_gt_two_pi hRH hz hre
-    have hp : 0 < 2 * Real.pi := by positivity
+    have hp := mul_pos zero_lt_two Real.pi_pos
     exact sq_pos_of_pos (lt_trans hp hgap)
   have hnum :
     ‖(riemannZetaZeroMultiplicity ρ : ℂ) * ((b : ℂ) ^ (ρ + 1) - (a : ℂ) ^ (ρ + 1))‖ ≤

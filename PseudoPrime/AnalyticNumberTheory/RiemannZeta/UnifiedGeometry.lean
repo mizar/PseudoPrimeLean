@@ -21,25 +21,24 @@ namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
 theorem tendsto_farLeftLength_div_unifiedHeight :
     Filter.Tendsto (fun m : ℕ => (2 * (m : ℝ) + 1 / 2) / unifiedContourHeightSeq m) Filter.atTop
       (nhds 0) := by
+  have hlen (m : ℕ) : 0 ≤ 2 * (m : ℝ) + 1 / 2 :=
+    add_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _)) (by norm_num only)
   have hbound :
     ∀ m : ℕ, (2 * (m : ℝ) + 1 / 2) / unifiedContourHeightSeq m ≤ 3 / (farLeftBTerm m + 1) := by
     intro m
-    have hUpos : 0 < unifiedContourHeightSeq m :=
-      (farLeftHeightSeq_pos m).trans_le (farLeftHeightSeq_le_unifiedContourHeightSeq m)
     have hlength : 2 * (m : ℝ) + 1 / 2 ≤ 3 * ((m : ℝ) + 1) := by
       linarith only [Nat.cast_nonneg (α := ℝ) m]
     calc
       (2 * (m : ℝ) + 1 / 2) / unifiedContourHeightSeq m ≤
           (2 * (m : ℝ) + 1 / 2) / farLeftHeightSeq m :=
-        by
-        exact
-          div_le_div_of_nonneg_left (by positivity) (farLeftHeightSeq_pos m)
-            (farLeftHeightSeq_le_unifiedContourHeightSeq m)
+        div_le_div_of_nonneg_left (hlen m) (farLeftHeightSeq_pos m)
+          (farLeftHeightSeq_le_unifiedContourHeightSeq m)
       _ ≤ (3 * ((m : ℝ) + 1)) / farLeftHeightSeq m :=
         div_le_div_of_nonneg_right hlength (farLeftHeightSeq_pos m).le
       _ = 3 / (farLeftBTerm m + 1) := by
         simp only [farLeftHeightSeq]
-        field_simp [Nat.cast_ne_zero.mpr (Nat.succ_ne_zero m), (farLeftBTerm_pos m).ne']
+        rw [mul_comm ((m : ℝ) + 1),
+          mul_div_mul_right _ _ (add_pos_of_nonneg_of_pos (Nat.cast_nonneg m) zero_lt_one).ne']
   have hden : Filter.Tendsto (fun m : ℕ => farLeftBTerm m + 1) Filter.atTop Filter.atTop :=
     Filter.tendsto_atTop_add_const_right Filter.atTop 1 tendsto_farLeftBTerm_atTop
   have hrhs : Filter.Tendsto (fun m : ℕ => 3 / (farLeftBTerm m + 1)) Filter.atTop (nhds 0) := by
@@ -47,7 +46,7 @@ theorem tendsto_farLeftLength_div_unifiedHeight :
   exact
     squeeze_zero
       (fun m =>
-        div_nonneg (by positivity)
+        div_nonneg (hlen m)
           ((farLeftHeightSeq_pos m).trans_le (farLeftHeightSeq_le_unifiedContourHeightSeq m)).le)
       hbound hrhs
 
@@ -64,7 +63,7 @@ theorem tendsto_unifiedHeight_sq_mul_pow {r : ℝ} (hr : 0 ≤ r) (h'r : r < 1) 
     · funext m
       ring
     · ring_nf
-  apply squeeze_zero (fun m => by positivity) (fun m => ?_) hmajor
+  apply squeeze_zero (fun m => mul_nonneg (sq_nonneg _) (pow_nonneg hr m)) (fun m => ?_) hmajor
   have hUle : unifiedContourHeightSeq m ≤ farLeftHeightSeq m + 10 :=
     (unifiedHeight_lt_farLeftHeight_add_ten m).le
   have hFnn : 0 ≤ farLeftHeightSeq m := (farLeftHeightSeq_pos m).le
@@ -72,7 +71,7 @@ theorem tendsto_unifiedHeight_sq_mul_pow {r : ℝ} (hr : 0 ≤ r) (h'r : r < 1) 
     hFnn.trans (farLeftHeightSeq_le_unifiedContourHeightSeq m)
   have hsquare : unifiedContourHeightSeq m ^ 2 ≤ 2 * farLeftHeightSeq m ^ 2 + 200 := by
     nlinarith only [hUle, hFnn, hUnn, sq_nonneg (farLeftHeightSeq m - 10)]
-  exact mul_le_mul_of_nonneg_right hsquare (by positivity)
+  exact mul_le_mul_of_nonneg_right hsquare (pow_nonneg hr m)
 
 /-- Zeta has no zero on the upper horizontal line selected by the unified good-height sequence. -/
 theorem riemannZeta_ne_zero_on_unified_upper (m : ℕ) (σ : ℝ) :
@@ -111,26 +110,33 @@ theorem farLeftZetaLogDerivBound_unified_le (m : ℕ) :
   have hTpos : 0 < T := one_pos.trans_le hT1
   have hsinh : Real.sinh (Real.pi / 2) ≤ Real.sinh (Real.pi * T / 2) :=
     Real.sinh_le_sinh.mpr (by nlinarith only [Real.pi_pos, hT1])
-  have hsinhpos : 0 < Real.sinh (Real.pi / 2) := by
-    rw [show (0 : ℝ) = Real.sinh 0 from Real.sinh_zero.symm]
-    exact Real.sinh_lt_sinh.mpr (by positivity)
+  have hπ := div_pos Real.pi_pos zero_lt_two
+  have hsinhpos := Real.sinh_pos_iff.mpr hπ
   have hD :
     Real.pi / 2 * Real.sqrt (1 + 1 / Real.sinh (Real.pi * T / 2) ^ 2) ≤
       Real.pi / 2 * Real.sqrt (1 + 1 / Real.sinh (Real.pi / 2) ^ 2) := by
-    gcongr
+    exact
+      mul_le_mul_of_nonneg_left
+        (Real.sqrt_le_sqrt
+          (add_le_add_right
+            (one_div_le_one_div_of_le (sq_pos_of_pos hsinhpos)
+              (pow_le_pow_left₀ hsinhpos.le hsinh 2))
+            1))
+        hπ.le
   have hB : farLeftBTerm m ≤ T :=
     (farLeftBTerm_le_farLeftHeightSeq m).trans (farLeftHeightSeq_le_unifiedContourHeightSeq m)
   unfold farLeftZetaLogDerivBound unifiedFarLeftLinearConst
   rw [abs_of_pos hTpos]
   have hA := le_abs_self qMinusOneHorizontalFarLeftConst
-  have hDnn : 0 ≤ Real.pi / 2 * Real.sqrt (1 + 1 / Real.sinh (Real.pi / 2) ^ 2) := by positivity
+  have hDnn : 0 ≤ Real.pi / 2 * Real.sqrt (1 + 1 / Real.sinh (Real.pi / 2) ^ 2) :=
+    mul_nonneg hπ.le (Real.sqrt_nonneg _)
   have hconst :
     |qMinusOneHorizontalFarLeftConst| +
         Real.pi / 2 * Real.sqrt (1 + 1 / Real.sinh (Real.pi / 2) ^ 2) ≤
       (|qMinusOneHorizontalFarLeftConst| +
           Real.pi / 2 * Real.sqrt (1 + 1 / Real.sinh (Real.pi / 2) ^ 2)) *
         T :=
-    le_mul_of_one_le_right (by positivity) hT1
+    le_mul_of_one_le_right (add_nonneg (abs_nonneg _) hDnn) hT1
   nlinarith only [hA, hDnn, hconst, hD, hB]
 
 /-- A uniform linear coefficient for the left-vertical zeta bound. -/

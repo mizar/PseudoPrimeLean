@@ -40,8 +40,11 @@ theorem count_arg_eq_euler_phase (hRH : RiemannHypothesis) {t : ℝ} (ht : 100 �
     nlinarith only [hm, ht]
   have hv := euler_riemann_von_mangoldt_of_RH hRH t hbase hgood φ hc hp hn
   rw [zetaArgCount, hv]
-  field_simp
-  ring
+  rw [show
+      1 + backlundTheta t / Real.pi + φ (1 / 2) / Real.pi - 1 - backlundTheta t / Real.pi =
+        φ (1 / 2) / Real.pi
+      by ring,
+    mul_div_cancel₀ _ Real.pi_ne_zero]
 
 /-- Under RH, each good height at least 100 admits an Euler-normalized
 continuous horizontal argument whose central value is π times the

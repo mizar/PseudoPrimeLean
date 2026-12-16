@@ -49,7 +49,9 @@ theorem shifted_reciprocal_sum_le (hRH : RiemannHypothesis) (S : Finset ℂ) {H 
     (hz : ∀ ρ ∈ S, riemannZeta ρ = 0) (hre : ∀ ρ ∈ S, 0 ≤ ρ.re) :
     (∑ ρ ∈ S, (riemannZetaZeroMultiplicity ρ : ℝ) * (1 / |ρ.im| - 1 / H)) ≤
       (H / 4 + 1 / (8 * Real.pi)) / 20 := by
-  have hc : 0 ≤ H / 4 + 1 / (8 * Real.pi) := by positivity
+  have hc :=
+    add_nonneg (div_nonneg hH.le (by norm_num only : (0 : ℝ) ≤ 4))
+      (one_div_pos.mpr (mul_pos (by norm_num only : (0 : ℝ) < 8) Real.pi_pos)).le
   have hm := sum_zetaZeroMultiplicity_invNormSq_le hRH S hz hre
   have hm' : (∑ ρ ∈ S, (riemannZetaZeroMultiplicity ρ : ℝ) / Complex.normSq ρ) ≤ 1 / 20 := by
     have hh := RiemannXi.riemannZeroMass_le_one_fortieth
@@ -65,7 +67,7 @@ theorem shifted_reciprocal_sum_le (hRH : RiemannHypothesis) (S : Finset ℂ) {H 
     have hn : 0 < Complex.normSq ρ := by
       have hh := zero_norm_ge20 hRH (hz ρ hρ) (hre ρ hρ)
       linarith only [hh]
-    have hs := scalar_bound (show (0 : ℝ) < 2 * Real.pi by positivity) hg.le hH
+    have hs := scalar_bound (mul_pos zero_lt_two Real.pi_pos) hg.le hH
     have he : Complex.normSq ρ = |ρ.im| ^ 2 + 1 / 4 := by
       rw [Complex.normSq_apply, hr, sq_abs]
       ring

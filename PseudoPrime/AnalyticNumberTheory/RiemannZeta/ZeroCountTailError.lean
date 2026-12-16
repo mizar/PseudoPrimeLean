@@ -52,8 +52,9 @@ theorem count_tail_main_integral {a b k c d : ℝ} (ha : 0 < a) (hab : a ≤ b) 
     · funext x
       rfl
     · simp only [Pi.pow_apply, id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one]
-      field_simp
-      ring
+      linear_combination
+        (2 * k * (Real.log t - c) * t⁻¹ ^ 2 + 2 * t⁻¹ ^ 3 * (t * t⁻¹ - d - 2 * Real.log t)) *
+          mul_inv_cancel₀ ht0
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hi]
 
 /-- On a positive bounded interval, the zero count times the inverse-cube
@@ -149,8 +150,9 @@ theorem finite_tail_of_log_error {a b k c d : ℝ} (ha : 1 < a) (hab : a ≤ b)
         1 / b ^ 2 := by
     have ha1 : a ≠ 0 := ne_of_gt ha0
     have hb1 : b ≠ 0 := ne_of_gt (lt_of_lt_of_le ha0 hab)
-    field_simp
-    ring
+    linear_combination
+      (k * (Real.log b - c - 1) / b) * mul_inv_cancel₀ hb1 -
+        (k * (Real.log a - c - 1) / a) * mul_inv_cancel₀ ha1
   rw [heq] at h
   exact h
 

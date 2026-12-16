@@ -83,7 +83,9 @@ theorem ordinateTermFirst_eq_trig (v g : ℝ) :
   rw [funext (ordinateTerm_eq_trig v)] at he
   refine he.symm.trans (h.trans ?_)
   simp only [Pi.add_apply, Pi.pow_apply, Pi.mul_apply, id_eq]
-  field_simp [hz]
+  have hdiv (a : ℝ) : a / (1 / 4 + g ^ 2) = a * (1 / 4 + g ^ 2) / (1 / 4 + g ^ 2) ^ 2 := by
+    rw [sq (1 / 4 + g ^ 2), mul_div_mul_right _ _ hz]
+  rw [hdiv v, hdiv (-v)]
   ring
 
 /-- Linear combinations use a common pair of component intervals. The larger endpoint

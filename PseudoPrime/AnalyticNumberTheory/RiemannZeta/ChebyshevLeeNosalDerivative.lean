@@ -43,8 +43,12 @@ theorem hasDerivAt_lee_nosal {x : ℝ} (hx : 1 < x) :
   simp only [Pi.mul_apply, Pi.sub_apply, Function.comp_apply] at h
   convert h using 1
   have hsq := Real.sq_sqrt hx0.le
-  field_simp [hx0.ne', hl0.ne', hs0.ne', Real.pi_ne_zero]
-  rw [hsq]
+  have hi : Real.sqrt x * x⁻¹ = (Real.sqrt x)⁻¹ := by
+    apply mul_right_cancel₀ hs0.ne'
+    rw [mul_right_comm, ← sq, hsq, mul_inv_cancel₀ hx0.ne', inv_mul_cancel₀ hs0.ne']
+  rw [mul_sub (Real.log x) x⁻¹, ← mul_assoc (Real.log x), mul_inv_cancel₀ hl0.ne', one_mul, ←
+    mul_div_assoc (Real.sqrt x), mul_add (Real.sqrt x), ← mul_assoc (Real.sqrt x), hi,
+    mul_sub (Real.sqrt x), mul_left_comm (Real.sqrt x) (Real.log x), hi]
   ring
 
 /-- If `x ≥ exp 1`, the derivative of the Lee–Nosal envelope is strictly below one.

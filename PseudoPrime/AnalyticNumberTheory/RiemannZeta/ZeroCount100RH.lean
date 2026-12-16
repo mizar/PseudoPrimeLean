@@ -99,8 +99,7 @@ private theorem positive_count_100_lt_30_of_arg (harg : zetaArgCount 100 ≤ 1 /
       (100 / (2 * Real.pi) * (Real.log (100 / (2 * Real.pi)) - 1) + 7 / 8) + zetaArgCount 100 +
         backlundThetaError 100 := by
     simp only [zetaArgCount, backlundThetaError, backlundThetaMain]
-    field_simp
-    ring
+    linear_combination -(1 / 8) * mul_inv_cancel₀ Real.pi_ne_zero
   rw [hid]
   nlinarith only [count_main_100_le, harg, htheta]
 

@@ -233,9 +233,10 @@ theorem reciprocalWeightedMangoldtSum_le_explicit (hRH : RiemannHypothesis) {x :
   have ht : 0 ≤ riemannReciprocalTrivialZeroSeries x := by
     apply tsum_nonneg
     intro k
+    have hk := mul_nonneg zero_le_two (add_nonneg (Nat.cast_nonneg (α := ℝ) k) zero_le_one)
     exact
       div_nonneg (pow_nonneg (inv_nonneg.mpr (zero_lt_one.trans hx).le) _)
-        (mul_nonneg (by positivity) (by positivity))
+        (mul_nonneg hk (add_nonneg hk zero_le_one))
   linarith only [h, ht]
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

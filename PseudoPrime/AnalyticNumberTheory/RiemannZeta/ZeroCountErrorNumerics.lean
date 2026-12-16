@@ -75,7 +75,7 @@ theorem tail_absorb {t : ℝ} (ht : 1000 ≤ t) :
     rw [Real.log_pow] at h
     norm_num only [Nat.cast_ofNat] at h
     linarith only [h, Real.log_two_lt_d9]
-  have hl := Real.log_le_sub_one_of_pos (show 0 < t / 1000 by positivity)
+  have hl := Real.log_le_sub_one_of_pos (div_pos ht0 (by norm_num only : (0 : ℝ) < 1000))
   rw [Real.log_div ht0.ne' (by norm_num only : (1000 : ℝ) ≠ 0)] at hl
   have hlog : Real.log t ≤ 9 + t / 1000 := by linarith only [hl, hl1000]
   have hp : Real.pi ≤ 4 := Real.pi_lt_four.le
@@ -102,7 +102,7 @@ theorem zero_tail_of_preliminary {t B : ℝ} (ht : 1000 ≤ t)
   have hdiv : (4 * Real.log t + 1) / t ^ 2 ≤ (Real.log (2 * Real.pi) - 1) / (Real.pi * t) := by
     apply (div_le_div_iff₀ ht2 hpt).2
     nlinarith only [hh]
-  have htpi : (2 * Real.pi : ℝ) ≠ 0 := ne_of_gt (by positivity)
+  have htpi : (2 * Real.pi : ℝ) ≠ 0 := mul_ne_zero two_ne_zero Real.pi_ne_zero
   rw [Real.log_div ht0.ne' htpi] at hB
   have heq :
     (Real.log t - Real.log (2 * Real.pi) + 1) / (Real.pi * t) +

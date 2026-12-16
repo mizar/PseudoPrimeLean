@@ -59,7 +59,8 @@ private theorem kernel_scaled_abs {z : ℝ} (hz : 1 ≤ z) :
       1 + deriv Analysis.sineMajorant z -
         2 * (Analysis.sineMajorant z + Analysis.sineMajorantShift) / z := by
     unfold Analysis.sincErrorKernel
-    field_simp [hp.ne']
+    rw [mul_sub, mul_div_cancel₀ _ (pow_ne_zero 2 hp.ne'), pow_succ z 2, div_mul_eq_div_div_swap,
+      mul_div_cancel₀ _ (pow_ne_zero 2 hp.ne')]
   have hn :=
     add_nonneg ((abs_nonneg _).trans (Analysis.abs_sin_le_majorant z))
       Analysis.sineMajorantShift_bounds.1.le
@@ -87,7 +88,8 @@ theorem sincCountError_endpoint (hRH : RiemannHypothesis) {β T : ℝ} (hb : 0 <
   have he :
     β ^ 2 * Analysis.sincErrorKernel (β * R) * P =
       ((β * R) ^ 2 * Analysis.sincErrorKernel (β * R)) * (R⁻¹ ^ 2 * P) := by
-    field_simp [hp.ne']
+    rw [mul_pow, inv_pow, ← mul_assoc _ (R ^ 2)⁻¹, mul_right_comm _ _ (R ^ 2)⁻¹,
+      mul_assoc (β ^ 2) (R ^ 2), mul_inv_cancel₀ (pow_ne_zero 2 hp.ne'), mul_one]
   change |β ^ 2 * Analysis.sincErrorKernel (β * R) * P| ≤ 5 * |R⁻¹ ^ 2 * P|
   rw [he, abs_mul]
   exact mul_le_mul_of_nonneg_right (kernel_scaled_abs hz) (abs_nonneg _)
@@ -108,8 +110,7 @@ theorem sincCountError_majorant {β T R : ℝ} (hb : 0 < β) (hT : 100 ≤ T) (h
   have hR := mul_le_mul_of_nonneg_left hTR hb.le
   rw [hc] at hR
   have hu := Analysis.sincError_weighted_integral hR (by norm_num only : (0 : ℝ) ≤ 9 / 5) ha
-  have he (t : ℝ) : β * t / (2 / 5) = t / T := by
-    rw [← hc]; field_simp [hb.ne']
+  have he (t : ℝ) : β * t / (2 / 5) = t / T := by rw [← hc, mul_div_mul_left _ _ hb.ne']
   calc
     _ = ∫ t in T..R, β ^ 2 * (β * f (β * t)) := by
       apply intervalIntegral.integral_congr

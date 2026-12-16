@@ -113,8 +113,13 @@ theorem phase_curvature_scale {x δ : ℝ} (hx : 0 < x) (hd : δ ≤ 1) :
   have he : x - x * δ = x * (1 - δ) := by ring
   rw [he, Real.mul_rpow hx.le (sub_nonneg.mpr hd), Real.rpow_neg hx.le, hp]
   have hsq := Real.sq_sqrt hx.le
-  field_simp
-  rw [hsq]
+  have hc : (x * Real.sqrt x)⁻¹ * x ^ 2 = Real.sqrt x := by
+    rw [show x ^ 2 = x * Real.sqrt x * Real.sqrt x by rw [mul_assoc, ← sq, hsq, sq], ← mul_assoc,
+      inv_mul_cancel₀ (mul_pos hx hs).ne', one_mul]
+  rw [mul_pow x δ, div_mul_eq_div_div_swap]
+  apply (div_left_inj₀ (by norm_num only : (24 : ℝ) ≠ 0)).2
+  apply (div_eq_iff hs.ne').2
+  linear_combination (3640 * δ ^ 2 * (1 - δ) ^ (-(3 / 2 : ℝ))) * hc
 
 /-- Under RH and the ordered low-zero bracket and count hypotheses, bound
 the normalized ψ error using a relative smoothing width and phase bounds at

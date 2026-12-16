@@ -198,12 +198,12 @@ theorem re_le_of_reciprocal_pole_budget {x E β : ℝ} (hx : 0 < x) (hβ : β �
   have hp := (div_le_iff₀ hd).mp hb
   have hmul := mul_le_mul_of_nonneg_right hE hd.le
   have heq : x * (1 + 1 / x - β) = 1 + x * (1 - β) := by
-    field_simp (disch := exact hx.ne')
+    rw [mul_sub, mul_add, mul_div_cancel₀ _ hx.ne']
     ring
   by_contra h
   have hbt : 1 - 1 / (8 * x) < β := lt_of_not_ge h
   have hbdiv : 1 - β < 1 / (8 * x) := by linarith only [hbt]
-  have hbprod := (lt_div_iff₀ (show 0 < 8 * x by positivity)).mp hbdiv
+  have hbprod := (lt_div_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 8) hx)).mp hbdiv
   nlinarith only [hp, hmul, heq, hbprod]
 
 /-- At heights at least eight, the squared logarithm at twice the height is at most
@@ -238,8 +238,7 @@ theorem eventually_zero_re_le_log_sq :
   let B : ℝ := |Real.eulerMascheroniConstant| + 1
   let K : ℝ := qMinusOneZetaLogDerivConst
   let D : ℝ := 32 * K + 12 * B + 1
-  have hB : 0 ≤ B := by
-    dsimp only [B]; positivity
+  have hB : 0 ≤ B := add_nonneg (abs_nonneg _) zero_le_one
   have hK : 0 ≤ K := qMinusOneZetaLogDerivConst_nonneg
   have hD : 0 < D := by
     dsimp only [D]; linarith only [hK, hB]
@@ -296,7 +295,8 @@ theorem exists_zero_re_le_log_sq :
   obtain ⟨D, hD1, hevent⟩ := eventually_zero_re_le_log_sq
   obtain ⟨T1, hT1⟩ := Filter.eventually_atTop.mp hevent
   have hD : 0 < D := zero_lt_one.trans_le hD1
-  refine ⟨1 / (8 * D), max T1 8, by positivity, le_max_right _ _, ?_⟩
+  refine
+    ⟨1 / (8 * D), max T1 8, one_div_pos.mpr (mul_pos (by norm_num only) hD), le_max_right _ _, ?_⟩
   intro ρ hρ hT
   have hT8 : 8 ≤ |ρ.im| := (le_max_right T1 8).trans hT
   have hTbig : T1 ≤ |ρ.im| := (le_max_left T1 8).trans hT

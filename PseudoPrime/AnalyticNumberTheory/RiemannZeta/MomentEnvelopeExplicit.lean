@@ -24,11 +24,11 @@ theorem moment_main_poly_identity (r z : ℝ) (hr : r ≠ 0) (k : ℕ) :
   cases k with
   | zero =>
     simp only [Nat.cast_zero, zero_mul, sub_zero, pow_zero, Analysis.logPowerTailPoly]
-    field_simp
+    rw [add_mul, mul_div_cancel₀ _ hr]
     ring
   | succ k =>
     simp only [Nat.succ_sub_one, Analysis.logPowerTailPoly]
-    field_simp
+    rw [add_mul, mul_add, mul_div_cancel₀ _ hr, ← mul_assoc r, mul_div_cancel₀ _ hr]
     ring
 
 /-- For positive `a` and `σ > 1`, the actual main integral and the boundary

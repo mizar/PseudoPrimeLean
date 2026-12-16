@@ -72,8 +72,8 @@ theorem riemannZeta_ne_zero_of_re_neg {w : ℂ} (hw : w.re < 0) (hnt : ∀ n : �
   obtain ⟨k, hk⟩ := hcosz
   have hseq : s = 2 * (k : ℂ) + 1 := by
     have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-    field_simp [hpi] at hk
-    linear_combination hk
+    rw [div_left_inj₀ h2ne, mul_comm _ (Real.pi : ℂ)] at hk
+    exact mul_left_cancel₀ hpi hk
   have hcomb : (1 : ℂ) - w = 2 * (k : ℂ) + 1 := by
     rw [← hs_def]
     exact hseq

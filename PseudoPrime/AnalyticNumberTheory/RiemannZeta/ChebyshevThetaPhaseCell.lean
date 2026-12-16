@@ -81,7 +81,10 @@ private theorem cutoff_log_cap {L z d b : ℝ} (hz : 0 < z) (hd : z ≤ d) (hb :
 /-- Express the smoothing cutoff in the form used by the cell logarithm bound. -/
 private theorem cutoff_ratio {L : ℝ} (hL : 0 < L) :
     (2 / (L / Real.exp (L / 2) / 4)) / (2 * Real.pi) = Real.exp (L / 2) / (L * Real.pi / 4) := by
-  field_simp [hL.ne', Real.pi_ne_zero, (Real.exp_pos (L / 2)).ne']
+  rw [div_div_eq_mul_div, div_div_eq_mul_div, div_div_eq_mul_div, div_div,
+    div_eq_div_iff (mul_ne_zero hL.ne' (mul_ne_zero two_ne_zero Real.pi_ne_zero))
+      (mul_ne_zero hL.ne' Real.pi_ne_zero)]
+  ring
 
 /-- Bound the logarithm of the actual smoothing cutoff throughout one cell. -/
 private theorem cell_cutoff_cap {a L b : ℝ} (ha : 0 < a) (hl : a ≤ L) (hr : L ≤ b) :
@@ -123,7 +126,8 @@ private theorem half_width_eq (L : ℝ) :
   rw [hs, sub_sub_cancel,
     show Real.exp L = Real.exp (L / 2) * Real.exp (L / 2) by
       rw [← Real.exp_add]; congr 1; ring]
-  field_simp [(Real.exp_pos (L / 2)).ne']
+  have he := (Real.exp_pos (L / 2)).ne'
+  rw [mul_assoc, ← mul_div_assoc, mul_div_cancel₀ _ he, div_right_comm, mul_div_cancel_left₀ _ he]
   ring
 
 /-- Positive smoothing widths of at least one contribute at most one before normalization. -/
@@ -175,7 +179,8 @@ private theorem curvature_bound {a x d : ℝ} (ha : 0 < a) (hax : a ≤ x) (hd :
   have hm := mul_le_mul hw2 hs (Real.sqrt_nonneg a) (sq_nonneg _)
   rw [hp]
   apply (div_le_iff₀ (Real.sqrt_pos.2 (ha.trans_le hax))).2
-  field_simp [ha.ne']
+  rw [← mul_div_assoc, div_mul_eq_mul_div, div_right_comm]
+  apply (div_le_iff₀ (sq_pos_of_pos ha)).2
   nlinarith only [hm]
 
 /-- Bound the curvature uniformly when the interval spans at most one thousandth of x. -/

@@ -21,11 +21,8 @@ the exact improper integral used in the tail estimate. -/
 theorem moment_deriv_mul_id (σ : ℝ) (k : ℕ) {t : ℝ} (ht : 0 < t) :
     Arithmetic.mangoldtMomentWeightDeriv σ k t * t =
       -σ * (Real.log t ^ k * t ^ (-σ)) + (k : ℝ) * (Real.log t ^ (k - 1) * t ^ (-σ)) := by
-  have hp : t ^ (-σ - 1) = t ^ (-σ) * t⁻¹ := by rw [Real.rpow_sub ht, Real.rpow_one, div_eq_mul_inv]
-  dsimp only [Arithmetic.mangoldtMomentWeightDeriv]
-  rw [hp]
-  have htne : t ≠ 0 := ht.ne'
-  field_simp
+  rw [mul_comm, scaled_moment_deriv σ k ht]
+  ring
 
 /-- For `σ > 1` and `a ≥ 1`, evaluate the integral of the moment derivative
 against the Chebyshev main term using the existing logarithmic tail

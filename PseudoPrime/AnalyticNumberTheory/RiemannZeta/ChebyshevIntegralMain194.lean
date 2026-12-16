@@ -129,8 +129,7 @@ theorem integrated_main_gap_eq {L : ℝ} (hL : 0 < L) :
     ring
   simp only [leeNosalPsiLog, integratedPsiMain, hl]
   have hp := Real.pi_ne_zero
-  field_simp
-  ring
+  linear_combination -(317 / 10000) * mul_inv_cancel₀ hp
 
 /-- The difference between the Lee–Nosal logarithmic target and the
 integrated envelope main term is strictly increasing from 97/5 onward.

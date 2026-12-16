@@ -51,12 +51,12 @@ theorem scale43_identities {L : ℝ} (hL : 43 ≤ L) :
     ring
   have hwid : Real.exp (L / 2) * L / Real.pi = Real.exp L * (L / (Real.pi * Real.exp (L / 2))) := by
     rw [hs]
-    field_simp
+    rw [sq, mul_assoc, div_mul_eq_div_div, mul_div_cancel₀ _ he.ne', mul_div_assoc]
   have hT : 2 / (L / (Real.pi * Real.exp (L / 2))) = 2 * Real.pi * Real.exp (L / 2) / L := by
-    field_simp
+    rw [div_div_eq_mul_div, mul_assoc]
   have hTpi : (2 / (L / (Real.pi * Real.exp (L / 2)))) / (2 * Real.pi) = Real.exp (L / 2) / L := by
     rw [hT]
-    field_simp
+    rw [div_right_comm, mul_div_cancel_left₀ _ (mul_pos zero_lt_two hp).ne']
   have hlog1 :
     Real.log ((2 / (L / (Real.pi * Real.exp (L / 2)))) / (2 * Real.pi)) = L / 2 - Real.log L := by
     rw [hTpi, Real.log_div he.ne' hl.ne', Real.log_exp]
@@ -165,6 +165,37 @@ theorem psi_error_scaled (hRH : RiemannHypothesis) {x h T δ : ℝ} (hx0 : 0 < x
   intro t ht
   exact (hQ t ht).trans (rosser_error_le_log ht)
 
+/-- Normalize a Chebyshev estimate with any zero-sum factor B by the square root
+of x. The positive relative width fixes the cutoff at two over that width, so the
+tail factor cancels identically for both coarse and refined zero sums. -/
+theorem normalize_psi_error {x h δ : ℝ} (hx : 0 < x) (hd : 0 < δ) (hw : h = x * δ) (B : ℝ)
+    (hb :
+      |Chebyshev.psi x - x| ≤
+        h / 2 + Real.log (2 * Real.pi) + (Real.sqrt x * (1 + δ / 2)) * B +
+          (x ^ (3 / 2 : ℝ) * (1 + 2 * δ) + x ^ (3 / 2 : ℝ)) / h *
+            (Real.log (2 / δ) / (Real.pi * (2 / δ))) +
+          1 / h) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤
+      h / (2 * Real.sqrt x) + Real.log (2 * Real.pi) / Real.sqrt x + (1 + δ / 2) * B +
+        (1 + δ) * Real.log (2 / δ) / Real.pi +
+        1 / (h * Real.sqrt x) := by
+  have hs := Real.sqrt_pos.2 hx
+  have hp : x ^ (3 / 2 : ℝ) = x * Real.sqrt x := by
+    rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num only, Real.rpow_add hx, Real.rpow_one,
+      Real.sqrt_eq_rpow]
+  have htail :
+    (x ^ (3 / 2 : ℝ) * (1 + 2 * δ) + x ^ (3 / 2 : ℝ)) / h *
+        (Real.log (2 / δ) / (Real.pi * (2 / δ))) =
+      Real.sqrt x * ((1 + δ) * Real.log (2 / δ) / Real.pi) := by
+    rw [hw, hp, div_mul_div_comm, mul_mul_mul_comm x δ, mul_div_cancel₀ _ hd.ne']
+    apply (div_eq_iff (mul_ne_zero (mul_pos hx Real.pi_pos).ne' two_ne_zero)).2
+    rw [mul_right_comm _ Real.pi, ← mul_assoc, mul_right_comm _ _ Real.pi,
+      mul_assoc (Real.sqrt x) _ Real.pi, div_mul_cancel₀ _ Real.pi_ne_zero]
+    ring
+  refine (div_le_div_of_nonneg_right hb hs.le).trans_eq ?_
+  rw [htail, add_div, add_div, add_div, add_div, mul_assoc (Real.sqrt x),
+    mul_div_cancel_left₀ _ hs.ne', mul_div_cancel_left₀ _ hs.ne', div_div, div_div]
+
 /-- Normalize a scaled Chebyshev error bound at cutoff `2 / δ`. The width
 is `xδ`, and the positivity assumptions justify all divisions. -/
 private theorem psi_error_normalized_raw {x h δ : ℝ} (hx0 : 0 < x) (hδ : 0 < δ) (hwidth : h = x * δ)
@@ -181,34 +212,7 @@ private theorem psi_error_normalized_raw {x h δ : ℝ} (hx0 : 0 < x) (hδ : 0 <
         (1 + δ / 2) * ((Real.log ((2 / δ) / (2 * Real.pi))) ^ 2 / (2 * Real.pi) + 1) +
         (1 + δ) * Real.log (2 / δ) / Real.pi +
         1 / (h * Real.sqrt x) := by
-  have hs : 0 < Real.sqrt x := Real.sqrt_pos.2 hx0
-  have hxp : x ^ (3 / 2 : ℝ) = x * Real.sqrt x := by
-    have hr := Real.rpow_add hx0 (1 : ℝ) (1 / 2 : ℝ)
-    convert hr using 1
-    · norm_num only
-    · rw [Real.rpow_one, Real.sqrt_eq_rpow]
-  have hhdiv := div_le_div_of_nonneg_right hb hs.le
-  have heq :
-    (h / 2 + Real.log (2 * Real.pi) +
-          (Real.sqrt x * (1 + δ / 2)) *
-            ((Real.log ((2 / δ) / (2 * Real.pi))) ^ 2 / (2 * Real.pi) + 1) +
-          (x ^ (3 / 2 : ℝ) * (1 + 2 * δ) + x ^ (3 / 2 : ℝ)) / h *
-            (Real.log (2 / δ) / (Real.pi * (2 / δ))) +
-          1 / h) /
-        Real.sqrt x =
-      h / (2 * Real.sqrt x) + Real.log (2 * Real.pi) / Real.sqrt x +
-        (1 + δ / 2) * ((Real.log ((2 / δ) / (2 * Real.pi))) ^ 2 / (2 * Real.pi) + 1) +
-        (1 + δ) * Real.log (2 / δ) / Real.pi +
-        1 / (h * Real.sqrt x) := by
-    have hxne : x ≠ 0 := hx0.ne'
-    have hdne : δ ≠ 0 := hδ.ne'
-    have hsne : Real.sqrt x ≠ 0 := hs.ne'
-    have hpne : Real.pi ≠ 0 := Real.pi_ne_zero
-    rw [hxp, hwidth]
-    field_simp
-    ring
-  rw [heq] at hhdiv
-  exact hhdiv
+  exact normalize_psi_error hx0 hδ hwidth _ hb
 
 /-- Under RH, the stated zero-count estimate only through the selected
 cutoff and an inverse-square ordinate-tail bound imply the normalized
@@ -313,9 +317,7 @@ theorem psi_error_log_scale (hRH : RiemannHypothesis) {L : ℝ} (hL : 43 ≤ L)
   rw [hs] at hb
   have hh : h / (2 * Real.exp (L / 2)) = L / (2 * Real.pi) := by
     dsimp only [h]
-    have he0 : Real.exp (L / 2) ≠ 0 := he.ne'
-    have hp0 : Real.pi ≠ 0 := Real.pi_ne_zero
-    field_simp
+    rw [div_right_comm, mul_comm (Real.exp (L / 2)), mul_div_mul_right _ _ he.ne', div_div]
   rw [hh] at hb
   have hconst : Real.log (2 * Real.pi) + 1 / h ≤ 3 := by
     have hinv : 1 / h ≤ 1 := (div_le_one₀ (lt_of_lt_of_le (by norm_num only) hw1)).2 hw1
@@ -326,9 +328,7 @@ theorem psi_error_log_scale (hRH : RiemannHypothesis) {L : ℝ} (hL : 43 ≤ L)
   have heq :
     (Real.log (2 * Real.pi) + 1 / h) / Real.exp (L / 2) =
       Real.log (2 * Real.pi) / Real.exp (L / 2) + 1 / (h * Real.exp (L / 2)) := by
-    have he0 : Real.exp (L / 2) ≠ 0 := he.ne'
-    have hh0 : h ≠ 0 := ne_of_gt hc.1
-    field_simp
+    rw [add_div, div_div]
   rw [heq] at hconst'
   exact le_trans hb (by linarith only [hconst'])
 

@@ -96,16 +96,13 @@ private theorem psi_lower_square_of_norm {x : ℝ} (hx : 25000000 ≤ x) (hlog :
     dsimp only [h]; nlinarith only [hr, hrsq]
   have heq : (2 : ℝ) / δ = r / 4 := by
     dsimp only [δ]
-    have hrne : r ≠ 0 := hr0.ne'
-    field_simp
-    norm_num only
+    rw [div_div_eq_mul_div]
+    ring
   have hT : 1000 ≤ 2 / δ := by
     rw [heq]; linarith only [hr]
   have hwidth : h = x * δ := by
     dsimp only [h, δ]
-    have hrne : r ≠ 0 := hr0.ne'
-    field_simp
-    nlinarith only [hrsq]
+    rw [← hrsq, sq, mul_assoc, mul_div_cancel₀ _ hr0.ne', mul_comm]
   have hb := hN h δ hh hmid hT hd0 (by linarith only [hd]) hwidth rfl
   have hden : 0 < 2 * Real.pi := mul_pos (by norm_num only) Real.pi_pos
   have hden1 : 1 ≤ 2 * Real.pi := by linarith only [Real.pi_gt_three]
@@ -139,8 +136,7 @@ private theorem psi_lower_square_of_norm {x : ℝ} (hx : 25000000 ≤ x) (hlog :
     nlinarith only [hr]
   have hf : h / (2 * r) = 4 := by
     dsimp only [h]
-    have hrne : r ≠ 0 := hr0.ne'
-    field_simp
+    rw [mul_div_mul_right _ _ hr0.ne']
     norm_num only
   change |Chebyshev.psi x - x| / r ≤ _ at hb
   rw [hf] at hb
@@ -166,12 +162,10 @@ theorem psi_lower_square_log_tail (hRH : RiemannHypothesis) {x : ℝ} (hx : 2500
     x - (1 / 12 : ℝ) * Real.sqrt x * Real.log x ^ 2 ≤ Chebyshev.psi x := by
   apply psi_lower_square_of_norm hx hlog
   intro h δ hh hmid hT hd hd2 hwidth hchoice
-  have hs : 0 < Real.sqrt x := Real.sqrt_pos.2 (by linarith only [hx])
   have heq : (2 : ℝ) / δ = Real.sqrt x / 4 := by
     rw [hchoice]
-    have hsne : Real.sqrt x ≠ 0 := hs.ne'
-    field_simp
-    norm_num only
+    rw [div_div_eq_mul_div]
+    ring
   have hQ' :
     ∀ t ∈ Set.Icc (2 * Real.pi * Real.exp 1) (2 / δ),
       |positiveZeroCount t -

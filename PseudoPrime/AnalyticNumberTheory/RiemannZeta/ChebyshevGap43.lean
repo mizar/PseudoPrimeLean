@@ -54,7 +54,7 @@ theorem chebyshevGap_deriv {x : ℝ} (hx : 0 < x) :
   · funext t
     rfl
   · simp only [id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one]
-    field_simp
+    rw [mul_assoc 3 x, mul_inv_cancel₀ hx.ne']
     ring
 
 /-- The logarithmic gap has a positive derivative from 43 onward. The lower

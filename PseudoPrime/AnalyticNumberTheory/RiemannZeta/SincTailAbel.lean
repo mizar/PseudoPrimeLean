@@ -40,20 +40,35 @@ theorem sincTail_finite_abel {β a b : ℝ} (hb : 0 < β) (ha : 0 < a) (hab : a 
   have hm := hcut.trans (mul_le_mul_of_nonneg_left (le_max_left a |ρ.im|) hb.le)
   rw [Analysis.sincWeight_div_eq_tail htop, Analysis.sincWeight_div_eq_tail hm]
 
+/-- The smooth main term in the two-sided zero count divided by squared height
+vanishes at infinity. Separating the logarithm over height and the inverse powers
+gives the common limit used for the full count and the sinc endpoint. -/
+private theorem count_main_div_sq_tendsto :
+    Filter.Tendsto
+      (fun t : ℝ ↦ ((1 / Real.pi) * t * (Real.log t - Real.log (2 * Real.pi) - 1) + 7 / 4) / t ^ 2)
+      Filter.atTop (nhds 0) := by
+  have hi : Filter.Tendsto (fun t : ℝ ↦ t⁻¹) Filter.atTop (nhds 0) := tendsto_inv_atTop_zero
+  have hl := Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero
+  have hm := ((hl.sub (hi.const_mul (Real.log (2 * Real.pi)))).sub hi).const_mul (1 / Real.pi)
+  have h := hm.add ((hi.pow 2).const_mul (7 / 4))
+  simp only [mul_zero, sub_zero, add_zero, zero_pow (by decide : 2 ≠ 0)] at h
+  apply h.congr'
+  filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with t ht
+  simp only [id_eq]
+  rw [add_div, sq t, mul_right_comm _ t, div_mul_eq_div_div, mul_div_cancel_right₀ _ ht.ne']
+  ring
+
 /-- Under RH the two-sided count divided by squared height vanishes at infinity.
 The count error divided by height tends to zero, as does the logarithmic main term
 after division by squared height. -/
 theorem count_div_sq_tendsto (hRH : RiemannHypothesis) :
     Filter.Tendsto (fun t : ℝ ↦ zeroCount t / t ^ 2) Filter.atTop (nhds 0) := by
   have hi : Filter.Tendsto (fun t : ℝ ↦ t⁻¹) Filter.atTop (nhds 0) := tendsto_inv_atTop_zero
-  have hl := Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero
-  have hm := ((hl.sub (hi.const_mul (Real.log (2 * Real.pi)))).sub hi).const_mul (1 / Real.pi)
-  have ht := (((zeroCountError_div_tendsto hRH).mul hi).add hm).add ((hi.pow 2).const_mul (7 / 4))
-  simp only [mul_zero, sub_zero, add_zero, zero_pow (by decide : 2 ≠ 0)] at ht
-  apply ht.congr'
-  filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with t hp
-  simp only [zeroCountError, id_eq]
-  field_simp [hp.ne', Real.pi_ne_zero]
+  have h := ((zeroCountError_div_tendsto hRH).mul hi).add count_main_div_sq_tendsto
+  simp only [mul_zero, add_zero] at h
+  refine h.congr' ?_
+  filter_upwards with t
+  unfold zeroCountError
   ring
 
 /-- Multiplication by the tail weight kills any function growing slower than squared height. -/
@@ -87,16 +102,7 @@ theorem sincTail_main_endpoint {β : ℝ} (hb : 0 < β) :
         ((1 / Real.pi) * t * (Real.log t - Real.log (2 * Real.pi) - 1) + 7 / 4) *
           Analysis.sincTailWeight β t)
       Filter.atTop (nhds 0) := by
-  apply weighted_endpoint hb
-  have hi : Filter.Tendsto (fun t : ℝ ↦ t⁻¹) Filter.atTop (nhds 0) := tendsto_inv_atTop_zero
-  have hl := Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero
-  have hm := ((hl.sub (hi.const_mul (Real.log (2 * Real.pi)))).sub hi).const_mul (1 / Real.pi)
-  have h := hm.add ((hi.pow 2).const_mul (7 / 4))
-  simp only [mul_zero, sub_zero, add_zero, zero_pow (by decide : 2 ≠ 0)] at h
-  apply h.congr'
-  filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with t ht
-  simp only [id_eq]
-  field_simp [ht.ne', Real.pi_ne_zero]
+  exact weighted_endpoint hb count_main_div_sq_tendsto
 
 /-- The truncated clamped zero sum plus the count-derivative integral is precisely
 the upper boundary term, including zeros on either endpoint. -/
@@ -255,7 +261,7 @@ theorem sincTail_main_split {β a b : ℝ} (hb : 0 < β) (ha : 0 < a) (hab : a �
         (7 / 4))
     apply h.congr_deriv
     simp only [D, id_eq, mul_one]
-    field_simp [Real.pi_ne_zero, ht.ne']
+    rw [mul_assoc _ t, mul_inv_cancel₀ ht.ne']
     ring
   have hp {t : ℝ} (ht : t ∈ Set.uIcc a b) : 0 < t :=
     ha.trans_le ((Set.uIcc_of_le hab) ▸ ht : t ∈ Set.Icc a b).1
@@ -301,8 +307,12 @@ theorem sincTail_density_rescale {β a b : ℝ} (hb : 0 < β) (ha : 0 < a) (hab 
   simp only [f, smul_eq_mul, Analysis.sincTailWeight, Analysis.sincMomentNumerator,
     Real.log_mul hb.ne' hp.ne',
     Real.log_mul (mul_ne_zero (two_ne_zero : (2 : ℝ) ≠ 0) Real.pi_ne_zero) hb.ne']
-  field_simp [hb.ne', hp.ne', Real.pi_ne_zero]
-  ring
+  rw [show
+      Real.log β + Real.log t - (Real.log (2 * Real.pi) + Real.log β) =
+        Real.log t - Real.log (2 * Real.pi)
+      by ring,
+    mul_left_comm β, mul_pow β t, sq β, mul_assoc β β, div_mul_eq_div_div_swap _ β (β * t ^ 2),
+    mul_div_cancel₀ _ hb.ne']
 
 /-- The rescaled density is a linear combination of the logarithmic and plain
 moments on any strictly positive integration interval. -/

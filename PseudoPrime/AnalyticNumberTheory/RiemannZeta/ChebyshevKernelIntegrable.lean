@@ -15,6 +15,17 @@ public section
 
 namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
 
+/-- Multiplication by the positive argument removes the extra inverse factor in
+the derivative of the logarithmic moment weight. The two terms separately control
+the integrability estimate and the explicit moment integral. -/
+theorem scaled_moment_deriv (σ : ℝ) (k : ℕ) {t : ℝ} (ht : 0 < t) :
+    t * Arithmetic.mangoldtMomentWeightDeriv σ k t =
+      t ^ (-σ) * (-σ * Real.log t ^ k + (k : ℝ) * Real.log t ^ (k - 1)) := by
+  dsimp only [Arithmetic.mangoldtMomentWeightDeriv]
+  rw [Real.rpow_sub ht, Real.rpow_one, div_eq_mul_inv]
+  linear_combination
+    (t ^ (-σ) * (-σ * Real.log t ^ k + (k : ℝ) * Real.log t ^ (k - 1))) * mul_inv_cancel₀ ht.ne'
+
 /-- For `σ > 1` and `t ≥ 1`, an envelope bounded by `2t` turns the absolute
 value of the moment-weight derivative times the envelope into two integrable
 power-logarithm terms. The estimate keeps both derivative contributions. -/
@@ -24,15 +35,7 @@ theorem moment_kernel_bound {σ t : ℝ} (hσ : 1 < σ) (ht : 1 ≤ t) (k : ℕ)
   have ht0 : 0 < t := zero_lt_one.trans_le ht
   have hlog : 0 ≤ Real.log t := Real.log_nonneg ht
   have hp : 0 ≤ t ^ (-σ) := Real.rpow_nonneg ht0.le _
-  have hp1 : t ^ (-σ - 1) = t ^ (-σ) * t⁻¹ := by
-    rw [Real.rpow_sub ht0, Real.rpow_one, div_eq_mul_inv]
-  have htD :
-    t * Arithmetic.mangoldtMomentWeightDeriv σ k t =
-      t ^ (-σ) * (-σ * Real.log t ^ k + (k : ℝ) * Real.log t ^ (k - 1)) := by
-    dsimp only [Arithmetic.mangoldtMomentWeightDeriv]
-    rw [hp1]
-    have htne : t ≠ 0 := ht0.ne'
-    field_simp
+  have htD := scaled_moment_deriv σ k ht0
   have hσ0 : 0 ≤ σ := by linarith only [hσ]
   have ha : 0 ≤ σ * Real.log t ^ k := mul_nonneg hσ0 (pow_nonneg hlog k)
   have hb : 0 ≤ (k : ℝ) * Real.log t ^ (k - 1) := mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hlog _)

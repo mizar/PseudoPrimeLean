@@ -95,7 +95,7 @@ theorem zeroCount_eq_two_positive (hRH : RiemannHypothesis) {T : ℝ} (hT : 0 �
       have hz := (mem_zerosUpTo hT).1 hh.1
       have hgap := zero_height_gt_two_pi hRH hz.1 hz.2.1
       have hneg : ρ.im < 0 := by
-        have hp : 0 < 2 * Real.pi := by positivity
+        have hp := mul_pos zero_lt_two Real.pi_pos
         have hnon : ρ.im ≠ 0 := by
           intro he
           rw [he, abs_zero] at hgap

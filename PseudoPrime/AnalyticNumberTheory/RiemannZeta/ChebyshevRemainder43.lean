@@ -26,7 +26,7 @@ theorem scale43_log_bounds {L : ℝ} (hL : 43 ≤ L) :
   have hloghalf := Real.log_le_sub_one_of_pos (show 0 < L / 2 by linarith only [hl])
   rw [Real.log_div hl.ne' (by norm_num only : (2 : ℝ) ≠ 0)] at hloghalf
   have hpi : (2 * Real.pi : ℝ) ≤ L := by linarith only [Real.pi_lt_four, hL]
-  have hlogpi := Real.log_le_log (show 0 < 2 * Real.pi by positivity) hpi
+  have hlogpi := Real.log_le_log (mul_pos zero_lt_two Real.pi_pos) hpi
   constructor
   · linarith only [hloghalf, h2]
   constructor
@@ -53,7 +53,7 @@ theorem exp_half_cubic {L : ℝ} (hL : 43 ≤ L) : 4 * L ^ 3 ≤ Real.exp (L / 2
   rw [heq]
   have hL0 : 0 ≤ L := by linarith only [hL]
   have hrel : L / 32 ≤ L / 2 - 20 := by linarith only [hL]
-  have hpow := pow_le_pow_left₀ (show 0 ≤ L / 32 by positivity) hrel 3
+  have hpow := pow_le_pow_left₀ (div_nonneg hL0 (by norm_num only)) hrel 3
   nlinarith only [hm, hpow, pow_nonneg hL0 3]
 
 /-- For nonnegative `a ≤ L/2` and `z ≤ L/2`, bound the polynomial numerator
@@ -69,11 +69,11 @@ theorem scale43_remainder_numerator {L a z : ℝ} (hL : 43 ≤ L) (ha : 0 ≤ a)
     simpa only [one_div] using h
   have hi2 : Real.pi⁻¹ ^ 2 ≤ (1 / 9 : ℝ) := by nlinarith only [hi, hi0]
   have ha2 : a ^ 2 ≤ L ^ 2 / 4 := by nlinarith only [ha, hau, hL]
-  have hmul := mul_le_mul ha2 hi2 (sq_nonneg _) (by positivity : 0 ≤ L ^ 2 / 4)
+  have hmul := mul_le_mul ha2 hi2 (sq_nonneg _) (div_nonneg (sq_nonneg L) (by norm_num only))
   have hmL := mul_le_mul_of_nonneg_left hmul hL0
   have hzmul := mul_le_mul_of_nonneg_right hzu (sq_nonneg Real.pi⁻¹)
   have hzL := mul_le_mul_of_nonneg_left hzmul hL0
-  have hp2 := mul_le_mul_of_nonneg_left hi2 (show 0 ≤ L ^ 2 / 2 by positivity)
+  have hp2 := mul_le_mul_of_nonneg_left hi2 (div_nonneg (sq_nonneg L) zero_le_two)
   have hp1 := mul_le_mul_of_nonneg_left hi hL0
   have hl2 : L / 6 ≤ L ^ 3 / 144 := by
     have hh := mul_nonneg hL0 (show 0 ≤ L ^ 2 - 24 by nlinarith only [hL])
@@ -105,8 +105,7 @@ theorem scale43_remainder_le {L : ℝ} (hL : 43 ≤ L) :
           L * (L / 2 - Real.log L + Real.log (2 * Real.pi)) * Real.pi⁻¹ ^ 2 +
           3) /
         Real.exp (L / 2) := by
-    have he0 : Real.exp (L / 2) ≠ 0 := he.ne'
-    field_simp
+    ring
   rw [heq]
   have hdiv := div_le_div_of_nonneg_right hn he.le
   apply hdiv.trans

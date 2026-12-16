@@ -58,7 +58,9 @@ theorem endpoint_phase_pi_error (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 100) :
   have heq :
     t / (2 * Real.pi) - t / (2 * (endpointPi : ℝ)) =
       t * ((endpointPi : ℝ) - Real.pi) / (2 * Real.pi * (endpointPi : ℝ)) := by
-    field_simp
+    have hq0 : (endpointPi : ℝ) ≠ 0 := (lt_of_lt_of_le (by norm_num only) hq).ne'
+    rw [div_mul_eq_div_div, div_mul_eq_div_div t 2, div_sub_div _ _ Real.pi_ne_zero hq0]
+    ring
   rw [heq, abs_div, abs_mul, abs_of_nonneg ht0,
     abs_of_pos (show 0 < 2 * Real.pi * (endpointPi : ℝ) by linarith only [hden])]
   apply (div_le_iff₀ (by linarith only [hden])).2

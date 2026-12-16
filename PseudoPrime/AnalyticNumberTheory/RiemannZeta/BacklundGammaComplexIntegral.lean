@@ -55,9 +55,10 @@ private theorem complex_kernel_bound {a y x : ℝ} (ha : 0 < a) (hx : 0 < x) :
   unfold backlundGammaComplexKernel
   rw [norm_mul, norm_div, Complex.norm_ofNat, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg hw.1, norm_pow, norm_inv, inv_pow, hz]
-  have hi : ((x + a) ^ 2 + y ^ 2)⁻¹ ≤ ((x + a) ^ 2)⁻¹ := by
-    exact (inv_le_inv₀ (by positivity) hd).2 (by nlinarith only [sq_nonneg y])
-  have hn : 0 ≤ ((x + a) ^ 2 + y ^ 2)⁻¹ := inv_nonneg.mpr (by positivity)
+  have hsum := add_pos_of_pos_of_nonneg hd (sq_nonneg y)
+  have hi : ((x + a) ^ 2 + y ^ 2)⁻¹ ≤ ((x + a) ^ 2)⁻¹ :=
+    (inv_le_inv₀ hsum hd).2 (le_add_of_nonneg_right (sq_nonneg y))
+  have hn := inv_nonneg.mpr hsum.le
   have hh : backlundGammaWeight x / 2 ≤ 1 := by linarith only [hw.2]
   calc
     backlundGammaWeight x / 2 * ((x + a) ^ 2 + y ^ 2)⁻¹ ≤ 1 * ((x + a) ^ 2 + y ^ 2)⁻¹ :=

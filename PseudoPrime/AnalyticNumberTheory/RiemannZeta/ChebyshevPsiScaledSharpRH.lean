@@ -64,34 +64,7 @@ private theorem psi_error_normalized_raw_065 {x h δ : ℝ} (hx0 : 0 < x) (hδ :
         (1 + δ / 2) * ((Real.log ((2 / δ) / (2 * Real.pi))) ^ 2 / (2 * Real.pi) + 13 / 20) +
         (1 + δ) * Real.log (2 / δ) / Real.pi +
         1 / (h * Real.sqrt x) := by
-  have hs : 0 < Real.sqrt x := Real.sqrt_pos.2 hx0
-  have hxp : x ^ (3 / 2 : ℝ) = x * Real.sqrt x := by
-    have hr := Real.rpow_add hx0 (1 : ℝ) (1 / 2 : ℝ)
-    convert hr using 1
-    · norm_num only
-    · rw [Real.rpow_one, Real.sqrt_eq_rpow]
-  have hhdiv := div_le_div_of_nonneg_right hb hs.le
-  have heq :
-    (h / 2 + Real.log (2 * Real.pi) +
-          (Real.sqrt x * (1 + δ / 2)) *
-            ((Real.log ((2 / δ) / (2 * Real.pi))) ^ 2 / (2 * Real.pi) + 13 / 20) +
-          (x ^ (3 / 2 : ℝ) * (1 + 2 * δ) + x ^ (3 / 2 : ℝ)) / h *
-            (Real.log (2 / δ) / (Real.pi * (2 / δ))) +
-          1 / h) /
-        Real.sqrt x =
-      h / (2 * Real.sqrt x) + Real.log (2 * Real.pi) / Real.sqrt x +
-        (1 + δ / 2) * ((Real.log ((2 / δ) / (2 * Real.pi))) ^ 2 / (2 * Real.pi) + 13 / 20) +
-        (1 + δ) * Real.log (2 / δ) / Real.pi +
-        1 / (h * Real.sqrt x) := by
-    have hxne : x ≠ 0 := hx0.ne'
-    have hdne : δ ≠ 0 := hδ.ne'
-    have hsne : Real.sqrt x ≠ 0 := hs.ne'
-    have hpne : Real.pi ≠ 0 := Real.pi_ne_zero
-    rw [hxp, hwidth]
-    field_simp
-    ring
-  rw [heq] at hhdiv
-  exact hhdiv
+  exact normalize_psi_error hx0 hδ hwidth _ hb
 
 /-- Under RH, for positive width `h = xδ`, `δ ≤ 1/2`, and cutoff `2/δ ≥ 1000`,
 the normalized Chebyshev error obeys the displayed bound. The reciprocal-zero

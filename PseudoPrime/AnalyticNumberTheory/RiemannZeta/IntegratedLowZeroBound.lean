@@ -36,7 +36,7 @@ theorem low_term (hRH : RiemannHypothesis) {ρ : ℂ} (hz : riemannZeta ρ = 0) 
     linarith only [hr, hr']
   have hg : 0 < |ρ.im| := by
     have h := zero_height_gt_two_pi hRH hz hre
-    have hp : 0 < 2 * Real.pi := by positivity
+    have hp := mul_pos zero_lt_two Real.pi_pos
     exact lt_trans hp h
   have hn : |ρ.im| ≤ ‖ρ‖ := Complex.abs_im_le_norm ρ
   have hwidth : 0 < b - a := sub_pos.mpr hab
