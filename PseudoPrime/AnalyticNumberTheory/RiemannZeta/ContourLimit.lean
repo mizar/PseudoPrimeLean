@@ -105,7 +105,9 @@ theorem integrable_riemannZetaLogContourKernel {x : ℝ} (hx : 0 < x) {τ : ℝ}
     change ‖riemannZetaLogContourKernel x s‖ ≤ C * x ^ τ * ‖s⁻¹ ^ 2‖
     unfold riemannZetaLogContourKernel
     rw [norm_div, norm_mul, norm_neg, hBnorm, norm_pow, div_eq_mul_inv, hKnorm]
-    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hAle hxτ.le) (by positivity)
+    exact
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hAle hxτ.le)
+        (inv_nonneg.mpr (sq_nonneg _))
 
 /-- The reciprocal contour kernel is integrable along any vertical line with `Re s = τ > 1`,
 with no growth theory beyond absolute convergence of the von Mangoldt Dirichlet series. -/

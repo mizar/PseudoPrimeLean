@@ -136,13 +136,14 @@ theorem differentiableAt_logKernel {x : ℝ} (hx : 0 < x) {s : ℂ} (hs0 : s ≠
 theorem mul_riemannZetaReciprocalContourKernel (x : ℝ) {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
     s * riemannZetaReciprocalContourKernel x s = riemannZetaReciprocalZeroRegularization x s := by
   unfold riemannZetaReciprocalContourKernel riemannZetaReciprocalZeroRegularization
-  field_simp [hs0, hs1]
+  rw [div_mul_eq_div_div _ s (s - 1), ← mul_div_assoc, div_left_inj₀ (sub_ne_zero.mpr hs1),
+    mul_div_cancel₀ _ hs0]
 
 /-- Multiplication by `s²` removes the logarithmic kernel's double Mellin pole away from zero. -/
 theorem sq_mul_riemannZetaLogContourKernel (x : ℝ) {s : ℂ} (hs0 : s ≠ 0) :
     s ^ 2 * riemannZetaLogContourKernel x s = riemannZetaLogZeroRegularization x s := by
   unfold riemannZetaLogContourKernel riemannZetaLogZeroRegularization
-  field_simp [hs0]
+  exact mul_div_cancel₀ _ (pow_ne_zero 2 hs0)
 
 /-- Near zero, multiplying the reciprocal kernel by `s` gives its zero-regularized extension. -/
 theorem eventuallyEq_reciprocalZeroRegularization (x : ℝ) :
@@ -208,27 +209,19 @@ theorem eventuallyEq_reciprocalOneRegularization (x : ℝ) :
     Filter.EventuallyEq (nhdsWithin (1 : ℂ) ({1}ᶜ : Set ℂ))
       (fun s ↦ (s - 1) ^ 2 * riemannZetaReciprocalContourKernel x s)
       (riemannZetaReciprocalOneRegularization x) := by
-  have hzeroNhds : ∀ᶠ s : ℂ in nhds 1, s ≠ 0 :=
-    compl_singleton_mem_nhds (by norm_num only : (1 : ℂ) ≠ 0)
-  have hzero : ∀ᶠ s in nhdsWithin (1 : ℂ) ({1}ᶜ : Set ℂ), s ≠ 0 :=
-    hzeroNhds.filter_mono nhdsWithin_le_nhds
-  filter_upwards [eventually_mem_nhdsWithin, eventuallyEq_oneLogDerivRegularization, hzero] with s
-    hs hsreg hs0
+  filter_upwards [eventually_mem_nhdsWithin, eventuallyEq_oneLogDerivRegularization] with s hs hsreg
   rw [riemannZetaReciprocalContourKernel, riemannZetaReciprocalOneRegularization, ← hsreg]
   have hs1 : s - 1 ≠ 0 := sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hs)
-  field_simp [hs0, hs1]
+  rw [sq, mul_assoc, div_mul_eq_div_div _ s (s - 1), mul_div_cancel₀ _ hs1, ← mul_div_assoc, ←
+    mul_assoc]
 
 /-- Near one, `s-1` times the logarithmic kernel equals its regularized extension. -/
 theorem eventuallyEq_zetaLogOneRegularization (x : ℝ) :
     Filter.EventuallyEq (nhdsWithin (1 : ℂ) ({1}ᶜ : Set ℂ))
       (fun s ↦ (s - 1) * riemannZetaLogContourKernel x s) (riemannZetaLogOneRegularization x) := by
-  have hzeroNhds : ∀ᶠ s : ℂ in nhds 1, s ≠ 0 :=
-    compl_singleton_mem_nhds (by norm_num only : (1 : ℂ) ≠ 0)
-  have hzero : ∀ᶠ s in nhdsWithin (1 : ℂ) ({1}ᶜ : Set ℂ), s ≠ 0 :=
-    hzeroNhds.filter_mono nhdsWithin_le_nhds
-  filter_upwards [eventuallyEq_oneLogDerivRegularization, hzero] with s hsreg hs0
+  filter_upwards [eventuallyEq_oneLogDerivRegularization] with s hsreg
   rw [riemannZetaLogContourKernel, riemannZetaLogOneRegularization, ← hsreg]
-  field_simp [hs0]
+  rw [← mul_div_assoc, ← mul_assoc]
 
 /-- The reciprocal one-regularization is analytic near one. -/
 theorem analyticAt_zetaReciprocalOneRegularization {x : ℝ} (hx : 0 < x) :
@@ -329,7 +322,8 @@ theorem exists_reciprocalKernel_zeroRegularization (x : ℝ) {ρ : ℂ} (hρ0 : 
     exact hlogs
   rw [riemannZetaReciprocalContourKernel, riemannZetaReciprocalZetaZeroRegularization, hlogs']
   have hsρ' : s - ρ ≠ 0 := sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hsρ)
-  field_simp [hs0, hs1, hsρ']
+  rw [← mul_div_assoc, div_left_inj₀ (mul_ne_zero hs0 (sub_ne_zero.mpr hs1)), ← mul_assoc, mul_neg,
+    mul_add, mul_div_cancel₀ _ hsρ']
 
 /--
 At a zeta zero away from zero and one, the scaled logarithmic kernel agrees locally with its
@@ -357,7 +351,8 @@ theorem exists_logKernel_zeroRegularization (x : ℝ) {ρ : ℂ} (hρ0 : ρ ≠ 
     exact hlogs
   rw [riemannZetaLogContourKernel, riemannZetaLogZetaZeroRegularization, hlogs']
   have hsρ' : s - ρ ≠ 0 := sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hsρ)
-  field_simp [hs0, hsρ']
+  rw [← mul_div_assoc, div_left_inj₀ (pow_ne_zero 2 hs0), ← mul_assoc, mul_neg, mul_add,
+    mul_div_cancel₀ _ hsρ']
 
 /-!
 Finite zeta zero ledgers and the simple poles of its logarithmic derivative
@@ -2375,7 +2370,8 @@ theorem mellinWeightOne_vonMangoldt_div_tsum_eq {x : ℝ} (hx : 0 < x) {τ : ℝ
         push_cast
         ring,
       Complex.cpow_add _ _ hnC, Complex.cpow_one]
-    field_simp [hnC, hσ0.ne', hτ.ne']
+    rw [← mul_assoc, ← mul_assoc, ← mul_assoc, div_mul_cancel₀ _ hnC,
+      mul_comm ((σ : ℂ) + y * Complex.I), mul_comm _ (_ : ℂ)⁻¹]
   -- (2) each `G n` is integrable, dominated by a constant multiple of `K`
   have hGint : ∀ n : ℕ, MeasureTheory.Integrable (G n) := by
     intro n

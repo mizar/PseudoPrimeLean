@@ -417,9 +417,7 @@ theorem logTrivialSeries_le_pi_sq_div_24 {x : ℝ} (hx : 1 < x) :
     _ = ∑' k : ℕ, (1 / 4 : ℝ) * (1 / ((k : ℝ) + 1) ^ 2) := by
       apply tsum_congr
       intro k
-      have hk : (0 : ℝ) < (k : ℝ) + 1 :=
-        add_pos_of_nonneg_of_pos (Nat.cast_nonneg k) (by norm_num only)
-      field_simp [ne_of_gt hk]
+      rw [one_div_mul_one_div]
     _ = (1 / 4 : ℝ) * (Real.pi ^ 2 / 6) := by rw [tsum_mul_left, hsum]
     _ = Real.pi ^ 2 / 24 := by ring
 

@@ -47,7 +47,7 @@ theorem logDeriv_two_pi_cpow_neg (s : ℂ) :
     intro h
     exact hne ((Complex.cpow_eq_zero_iff _ _).mp h).1
   rw [logDeriv_apply, hderiv.deriv]
-  field_simp [hval_ne]
+  rw [mul_assoc, mul_div_cancel_left₀ _ hval_ne, mul_neg_one]
 
 /-- The logarithmic derivative of `w ↦ cos(πw/2)` is `-(π/2) tan(πs/2)`. -/
 theorem logDeriv_cos_pi_mul_div_two (s : ℂ) :
@@ -417,7 +417,7 @@ theorem norm_tan_le_of_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) :
     have h3 :
       (1 + 1 / Real.sinh z.im ^ 2) * Complex.normSq (Complex.cos z) =
         Complex.normSq (Complex.cos z) + Complex.normSq (Complex.cos z) / Real.sinh z.im ^ 2 := by
-      field_simp [ne_of_gt hspos]
+      rw [add_mul, one_mul, div_mul_eq_mul_div, one_mul]
     rw [h3]
     have h4 : (1 : ℝ) ≤ Complex.normSq (Complex.cos z) / Real.sinh z.im ^ 2 := by
       rw [le_div_iff₀ hspos]

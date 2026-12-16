@@ -43,7 +43,10 @@ theorem hasSum_inv_succ_mul_succ_succ : HasSum (fun n : ℕ => (1 : ℝ) / ((n +
       have h2 : (k : ℝ) + 2 ≠ 0 :=
         ne_of_gt (add_pos_of_nonneg_of_pos (Nat.cast_nonneg k) (by norm_num only))
       push_cast
-      field_simp [one_div, mul_inv_rev, h1, h2]
+      have htel : (1 : ℝ) / (k + 1) - 1 / (k + 2) = 1 / ((k + 1) * (k + 2)) := by
+        rw [div_sub_div _ _ h1 h2]
+        ring
+      rw [← htel, add_assoc (k : ℝ), one_add_one_eq_two]
       ring
   rw [hasSum_iff_tendsto_nat_of_nonneg
       (fun n =>
@@ -127,7 +130,7 @@ theorem norm_riemannZeta_sub_one_le {s : ℂ} (hs : 3 ≤ s.re) : ‖riemannZeta
     have heqdiv :
       (1 : ℝ) / (2 * (((n : ℝ) + 1) * ((n : ℝ) + 2))) =
         1 / 2 * (1 / (((n : ℝ) + 1) * ((n : ℝ) + 2))) := by
-      field_simp [one_div, mul_inv_rev, hn1.ne', hn2.ne']
+      rw [one_div_mul_one_div]
     rwa [heqdiv] at hthis
   rw [tsum_mul_left, tsum_inv_succ_mul_succ_succ] at hbound
   simpa only [mul_one] using hbound
@@ -585,7 +588,7 @@ theorem finsum_divisor_riemannZeta_le_explicit {T : ℝ} (hT : 8 ≤ T) :
         ((Real.log (9 + 8 * sawtoothRemainderBound (-9 / 10)) / Real.log 10) + 2) *
           Real.log (T + 2) := by
       unfold jensenLogConst
-      field_simp [hlog10pos.ne', hlog39_37.ne']
+      rw [mul_right_comm, div_mul_cancel₀ _ hlog39_37.ne']
     rw [heq]
     exact hchain
   exact hres.trans hfinal

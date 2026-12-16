@@ -171,13 +171,7 @@ theorem exists_good_height {H : ℝ} (hH : 8 ≤ H) :
         riemannZeta ρ = 0 →
           |ρ.im - H| ≤ 2 → 1 / (4 * jensenLogConst * Real.log (H + 2)) ≤ |T - ρ.im| := by
   have hlogpos : (0 : ℝ) < Real.log (H + 2) := Real.log_pos (by linarith only [hH])
-  have hLCpos : (0 : ℝ) < jensenLogConst := by
-    unfold jensenLogConst
-    have h1 : (0 : ℝ) ≤ Real.log (9 + 8 * sawtoothRemainderBound (-9 / 10)) :=
-      Real.log_nonneg (by linarith only [sawtoothRemainderBound_nonneg (-9 / 10)])
-    have h2 : (0 : ℝ) < Real.log 10 := Real.log_pos (by norm_num only)
-    have h3 : (0 : ℝ) < Real.log (39 / 37) := Real.log_pos (by norm_num only)
-    exact div_pos (add_pos_of_nonneg_of_pos (div_nonneg h1 (le_of_lt h2)) (by norm_num only)) h3
+  have hLCpos := jensenLogConst_pos
   set c : ℝ := 1 / (4 * jensenLogConst * Real.log (H + 2)) with hc_def
   have hc_pos : 0 < c := by
     rw [hc_def]
@@ -193,7 +187,7 @@ theorem exists_good_height {H : ℝ} (hH : 8 ≤ H) :
         mul_le_mul_of_nonneg_left hcard_le' (mul_nonneg (by norm_num only) (le_of_lt hc_pos))
       _ = 1 / 2 := by
         rw [hc_def]
-        field_simp [hLpos.ne']
+        rw [mul_assoc (4 : ℝ), div_mul_eq_div_div, mul_assoc, div_mul_cancel₀ _ hLpos.ne']
         norm_num only
       _ < 1 := by norm_num only
   obtain ⟨T, hT, hTgood⟩ := Analysis.exists_avoiding_point hc_pos hlenbound

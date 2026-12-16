@@ -58,16 +58,10 @@ theorem norm_riemannZetaLogContourKernel_farLeft_le {x : ℝ} (hx : 1 < x) {m : 
   rw [hK_eq]
   have h1 : ‖logDeriv riemannZeta z‖ * x ^ σ ≤ farLeftZetaLogDerivBound m t * x ^ (-(1 : ℝ) / 2) :=
     mul_le_mul hderiv_bound hxσ_le hxσpos.le (le_trans (norm_nonneg _) hderiv_bound)
-  have h2 : (0 : ℝ) ≤ ‖logDeriv riemannZeta z‖ * x ^ σ := by positivity
   have h3 : t ^ 2 ≤ ‖z‖ ^ 2 := by
     rw [← sq_abs t]
     exact pow_le_pow_left₀ (abs_nonneg t) hznorm_ge 2
-  have htsq_pos : (0 : ℝ) < t ^ 2 := by positivity
-  calc
-    ‖logDeriv riemannZeta z‖ * x ^ σ / ‖z‖ ^ 2 ≤ ‖logDeriv riemannZeta z‖ * x ^ σ / t ^ 2 := by
-      apply div_le_div_of_nonneg_left h2 htsq_pos h3
-    _ ≤ (farLeftZetaLogDerivBound m t * x ^ (-(1 : ℝ) / 2)) / t ^ 2 := by
-      apply div_le_div_of_nonneg_right h1 htsq_pos.le
+  exact div_le_div₀ ((mul_nonneg (norm_nonneg _) hxσpos.le).trans h1) h1 (sq_pos_of_ne_zero ht) h3
 
 /-- The reciprocal-kernel analogue of
 `PseudoPrime.AnalyticNumberTheory.RiemannZeta.norm_riemannZetaLogContourKernel_farLeft_le`. Since
@@ -115,19 +109,12 @@ theorem norm_reciprocalKernel_farLeft_le {x : ℝ} (hx : 1 < x) {m : ℕ} {σ t 
   have h1 :
     ‖logDeriv riemannZeta z‖ * x ^ (σ - 1) ≤ farLeftZetaLogDerivBound m t * x ^ (-(3 : ℝ) / 2) :=
     mul_le_mul hderiv_bound hxσ_le hxσpos.le (le_trans (norm_nonneg _) hderiv_bound)
-  have h2 : (0 : ℝ) ≤ ‖logDeriv riemannZeta z‖ * x ^ (σ - 1) := by positivity
   have h3 : t ^ 2 ≤ ‖z‖ * ‖z - 1‖ := by
     calc
       t ^ 2 = |t| * |t| := by rw [← sq_abs t, sq]
       _ ≤ ‖z‖ * ‖z - 1‖ :=
         mul_le_mul hznorm_ge hz1norm_ge htabs_pos.le (le_trans htabs_pos.le hznorm_ge)
-  have htsq_pos : (0 : ℝ) < t ^ 2 := by positivity
-  calc
-    ‖logDeriv riemannZeta z‖ * x ^ (σ - 1) / (‖z‖ * ‖z - 1‖) ≤
-        ‖logDeriv riemannZeta z‖ * x ^ (σ - 1) / t ^ 2 :=
-      by apply div_le_div_of_nonneg_left h2 htsq_pos h3
-    _ ≤ (farLeftZetaLogDerivBound m t * x ^ (-(3 : ℝ) / 2)) / t ^ 2 := by
-      apply div_le_div_of_nonneg_right h1 htsq_pos.le
+  exact div_le_div₀ ((mul_nonneg (norm_nonneg _) hxσpos.le).trans h1) h1 (sq_pos_of_ne_zero ht) h3
 
 /-- The pointwise kernel bound, integrated over the full far-left segment `[-(2m+1), -1/2]` at a
 fixed height `t ≠ 0`. -/

@@ -620,7 +620,7 @@ theorem joinedIn_reGt_neg_one_diff_one {a b : ℂ} (ha : -1 < a.re) (ha1 : a ≠
           exact lt_add_of_pos_right _ (by norm_num only)
         _ = δ / 2 := by
           rw [hε₀_def]
-          field_simp [hd_pos.ne']
+          rw [div_mul_eq_div_div, div_mul_cancel₀ _ hd_pos.ne']
         _ < δ := (div_lt_iff₀ (by norm_num only : (0 : ℝ) < 2)).2 (by nlinarith only [hδ_pos])
     have hre : ∀ ε : ℝ, |ε| ≤ ε₀ → -1 < (a + ((1 : ℂ) / 2 + (ε : ℝ) * Complex.I) * (b - a)).re := by
       intro ε hε
@@ -1079,7 +1079,7 @@ theorem integral_cpow_neg {s : ℂ} (hs1 : s ≠ 1) {N : ℝ} (hN : 1 ≤ N) :
           (Or.inr (ne_of_gt (lt_of_lt_of_le zero_lt_one ht.1)))).continuousWithinAt
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
   rw [show ((1 : ℝ) : ℂ) ^ (1 - s) = 1 from by simp only [Complex.ofReal_one, Complex.one_cpow]]
-  field_simp [h1s]
+  rw [sub_div]
 
 /-- `∫₁^N t^{-s-1} dt = (1 - N^{-s})/s`, for `s ≠ 0`. -/
 theorem integral_cpow_neg_sub_one {s : ℂ} (hs0 : s ≠ 0) {N : ℝ} (hN : 1 ≤ N) :
@@ -1105,8 +1105,7 @@ theorem integral_cpow_neg_sub_one {s : ℂ} (hs0 : s ≠ 0) {N : ℝ} (hN : 1 �
           (Or.inr (ne_of_gt (lt_of_lt_of_le zero_lt_one ht.1)))).continuousWithinAt
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
   rw [show ((1 : ℝ) : ℂ) ^ (-s) = 1 from by simp only [Complex.ofReal_one, Complex.one_cpow]]
-  field_simp [hns0]
-  ring
+  rw [← sub_div, div_neg, ← neg_div, neg_sub]
 
 /-- The classical finite Abel-summation identity, now expressed via the sawtooth remainder
 integrand: `∑_{k=1}^N k^{-s} = N^{1-s}/(1-s) + s/(s-1) + N^{-s}/2 - 1/2 -
@@ -1195,8 +1194,11 @@ theorem sum_cpow_eq_sawtoothFormula_finite {s : ℂ} (hs0 : s ≠ 0) (hs1 : s �
   rw [hNpow] at hraw
   rw [hraw]
   have h1s : (1 : ℂ) - s ≠ 0 := sub_ne_zero.mpr (Ne.symm hs1)
-  field_simp [hs0, hs1, h1s]
-  ring_nf
+  have hsplit (a : ℂ) : a + s * ((a - 1) / (1 - s)) = a / (1 - s) + s / (s - 1) := by
+    rw [← neg_sub 1 s, div_neg, ← neg_div, ← add_div, ← mul_div_assoc, add_div' _ _ _ h1s]
+    ring
+  rw [mul_sub, mul_sub, mul_left_comm s (1 / 2), mul_div_cancel₀ _ hs0]
+  linear_combination hsplit ((N : ℂ) ^ (1 - s))
 
 /-! ### The classical formula for `Re s > 1`, and its extension to the punctured half-plane -/
 

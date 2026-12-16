@@ -62,7 +62,6 @@ theorem norm_logKernel_good_height_le {x : ℝ} (hx : 0 < x) {H : ℝ} (hH : 8 �
     have h := Complex.abs_im_le_norm z
     rw [hzim, abs_of_nonneg hTpos.le] at h
     exact h
-  have hznorm_pos : (0 : ℝ) < ‖z‖ := lt_of_lt_of_le hTpos hznorm_ge
   have hK_eq : ‖riemannZetaLogContourKernel x z‖ = ‖logDeriv riemannZeta z‖ * x ^ σ / ‖z‖ ^ 2 := by
     unfold riemannZetaLogContourKernel
     rw [norm_div, norm_mul, norm_neg, hxz, hlogDeriv_eq, norm_pow]
@@ -70,18 +69,9 @@ theorem norm_logKernel_good_height_le {x : ℝ} (hx : 0 < x) {H : ℝ} (hH : 8 �
   have h1 :
     ‖logDeriv riemannZeta z‖ * x ^ σ ≤
       qMinusOneZetaLogDerivConst * Real.log (T + 2) ^ 2 * max (x ^ (-(1 : ℝ) / 2)) (x ^ (2 : ℝ)) :=
-    mul_le_mul hderiv_bound hxσ_le hxσpos.le
-      (mul_nonneg qMinusOneZetaLogDerivConst_nonneg (by positivity))
-  have h2 : (0 : ℝ) ≤ ‖logDeriv riemannZeta z‖ * x ^ σ := by positivity
+    mul_le_mul hderiv_bound hxσ_le hxσpos.le ((norm_nonneg _).trans hderiv_bound)
   have h3 : T ^ 2 ≤ ‖z‖ ^ 2 := pow_le_pow_left₀ hTpos.le hznorm_ge 2
-  calc
-    ‖logDeriv riemannZeta z‖ * x ^ σ / ‖z‖ ^ 2 ≤ ‖logDeriv riemannZeta z‖ * x ^ σ / T ^ 2 := by
-      apply div_le_div_of_nonneg_left h2 (by positivity) h3
-    _ ≤
-        (qMinusOneZetaLogDerivConst * Real.log (T + 2) ^ 2 *
-            max (x ^ (-(1 : ℝ) / 2)) (x ^ (2 : ℝ))) /
-          T ^ 2 :=
-      by apply div_le_div_of_nonneg_right h1 (by positivity)
+  exact div_le_div₀ ((mul_nonneg (norm_nonneg _) hxσpos.le).trans h1) h1 (sq_pos_of_pos hTpos) h3
 
 /-- The reciprocal-kernel analogue of
 `RiemannZeta.norm_logKernel_good_height_le`. Since
@@ -139,22 +129,12 @@ theorem norm_reciprocalKernel_good_height_le {x : ℝ} (hx : 0 < x) {H : ℝ} (h
   have h1 :
     ‖logDeriv riemannZeta z‖ * x ^ (σ - 1) ≤
       qMinusOneZetaLogDerivConst * Real.log (T + 2) ^ 2 * max (x ^ (-(3 : ℝ) / 2)) (x ^ (1 : ℝ)) :=
-    mul_le_mul hderiv_bound hxσ_le hxσpos.le
-      (mul_nonneg qMinusOneZetaLogDerivConst_nonneg (by positivity))
-  have h2 : (0 : ℝ) ≤ ‖logDeriv riemannZeta z‖ * x ^ (σ - 1) := by positivity
+    mul_le_mul hderiv_bound hxσ_le hxσpos.le ((norm_nonneg _).trans hderiv_bound)
   have h3 : T ^ 2 ≤ ‖z‖ * ‖z - 1‖ := by
     calc
       T ^ 2 = T * T := sq T
       _ ≤ ‖z‖ * ‖z - 1‖ := mul_le_mul hznorm_ge hz1norm_ge hTpos.le (le_trans hTpos.le hznorm_ge)
-  calc
-    ‖logDeriv riemannZeta z‖ * x ^ (σ - 1) / (‖z‖ * ‖z - 1‖) ≤
-        ‖logDeriv riemannZeta z‖ * x ^ (σ - 1) / T ^ 2 :=
-      by apply div_le_div_of_nonneg_left h2 (by positivity) h3
-    _ ≤
-        (qMinusOneZetaLogDerivConst * Real.log (T + 2) ^ 2 *
-            max (x ^ (-(3 : ℝ) / 2)) (x ^ (1 : ℝ))) /
-          T ^ 2 :=
-      by apply div_le_div_of_nonneg_right h1 (by positivity)
+  exact div_le_div₀ ((mul_nonneg (norm_nonneg _) hxσpos.le).trans h1) h1 (sq_pos_of_pos hTpos) h3
 
 /-- Integrate the pointwise logarithmic-kernel bound over a fixed segment
 `[lam,tau] ⊆ [-1/2,2]` at a good height. -/

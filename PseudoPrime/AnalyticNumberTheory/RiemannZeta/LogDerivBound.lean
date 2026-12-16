@@ -603,7 +603,8 @@ theorem exists_jensen_good_radius_twoSided {T : ℝ} (hT : 8 ≤ T) :
         mul_le_mul_of_nonneg_left hcard (mul_nonneg (by norm_num only) hc_pos.le)
       _ = 1 / 20 := by
         rw [hc_def]
-        field_simp [ne_of_gt hLCpos, ne_of_gt hlogpos]
+        rw [mul_assoc (40 : ℝ), div_mul_eq_div_div, mul_assoc,
+          div_mul_cancel₀ _ (mul_pos hLCpos hlogpos).ne']
         norm_num only
       _ < 1 / 10 := by norm_num only
   obtain ⟨R, hR, hRgood⟩ :=
@@ -871,7 +872,9 @@ private theorem jensen_log_gap_upper {T δ Nmax M : ℝ} (hT : 8 ≤ T) (hδ_pos
     rw [hexpand]
     linarith only [hlog_T2_ge1]
   have hstep1 : -Real.log (3 * δ / 2) = Real.log (2 / 3) + Real.log (1 / δ) := by
-    have heq : (3 * δ / 2 : ℝ) = (2 / 3 * (1 / δ))⁻¹ := by field_simp [ne_of_gt hδ_pos]
+    have heq : (3 * δ / 2 : ℝ) = (2 / 3 * (1 / δ))⁻¹ := by
+      rw [mul_inv_rev, inv_div, inv_div, div_one]
+      ring
     rw [heq, Real.log_inv, neg_neg,
       Real.log_mul (by norm_num only) (ne_of_gt (one_div_pos.mpr hδ_pos))]
   have hstep2 : Real.log (1 / δ) ≤ Real.log (40 * jensenLogConst * Real.log (T + 2) + 50) :=

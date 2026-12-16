@@ -89,7 +89,7 @@ theorem reciprocalResidueLedger_re_lower_RH (hRH : RiemannHypothesis) {x τ : �
     rw [show (2 : ℂ) * (Real.pi : ℂ) = ((2 * Real.pi : ℝ) : ℂ) from by
         push_cast
         ring,
-      ← Complex.ofReal_log (by positivity),
+      ← Complex.ofReal_log (mul_nonneg zero_le_two Real.pi_pos.le),
       show (x : ℂ)⁻¹ = ((x⁻¹ : ℝ) : ℂ) from by rw [Complex.ofReal_inv], ← Complex.ofReal_mul,
       Complex.ofReal_re]
     ring

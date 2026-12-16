@@ -189,30 +189,43 @@ theorem reciprocal_integral_unified_lower_split {x a c : ℝ} (hx : 0 < x) (m : 
   · exact (intervalIntegrable_kernels_unified_lower hx m (a := a) (b := -1 / 2)).1
   · exact (intervalIntegrable_kernels_unified_lower hx m (a := -1 / 2) (b := c)).1
 
+/-- For nonnegative weight, use the linear bound for the logarithmic derivative and
+cancel one height factor. Both horizontal kernels then have the same length factor. -/
+private theorem unified_farLeft_weight_le (m : ℕ) {w : ℝ} (hw : 0 ≤ w) :
+    farLeftZetaLogDerivBound m (unifiedContourHeightSeq m) * w / unifiedContourHeightSeq m ^ 2 *
+        (-1 / 2 - (-(2 * (m : ℝ) + 1))) ≤
+      unifiedFarLeftLinearConst * w * (2 * (m : ℝ) + 1 / 2) / unifiedContourHeightSeq m := by
+  have hT := (farLeftHeightSeq_pos m).trans_le (farLeftHeightSeq_le_unifiedContourHeightSeq m)
+  have hlen : 0 ≤ 2 * (m : ℝ) + 1 / 2 :=
+    add_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg _)) (by norm_num only)
+  rw [show -1 / 2 - (-(2 * (m : ℝ) + 1)) = 2 * (m : ℝ) + 1 / 2 by ring]
+  refine
+    (mul_le_mul_of_nonneg_right
+          (div_le_div_of_nonneg_right
+            (mul_le_mul_of_nonneg_right (farLeftZetaLogDerivBound_unified_le m) hw) (sq_nonneg _))
+          hlen).trans_eq
+      ?_
+  rw [mul_right_comm _ _ w, sq, mul_div_mul_right _ _ hT.ne', div_mul_eq_mul_div]
+
+/-- If x exceeds one, its inverse square gives geometric decay against the squared
+height sequence. The two left-edge estimates differ only by their constant factor. -/
+private theorem unified_left_weight_limit {x : ℝ} (hx : 1 < x) (C : ℝ) :
+    Filter.Tendsto (fun m : ℕ => C * (unifiedContourHeightSeq m ^ 2 * (x ^ (-(2 : ℝ))) ^ m))
+      Filter.atTop (nhds 0) := by
+  have hr := Real.rpow_nonneg (zero_lt_one.trans hx).le (-(2 : ℝ))
+  have hrlt := Real.rpow_lt_one_of_one_lt_of_neg hx (neg_lt_zero.mpr zero_lt_two)
+  simpa only [mul_zero] using (tendsto_unifiedHeight_sq_mul_pow hr hrlt).const_mul C
+
 /-- The logarithmic far-left horizontal integral has a `length / height` majorant. -/
 theorem norm_integral_logKernel_unified_farLeft_le {x : ℝ} (hx : 1 < x) (m : ℕ) :
     ‖∫ σ in (-(2 * (m : ℝ) + 1))..(-1 / 2),
           riemannZetaLogContourKernel x ((σ : ℂ) + unifiedContourHeightSeq m * Complex.I)‖ ≤
       unifiedFarLeftLinearConst * x ^ (-(1 : ℝ) / 2) * (2 * (m : ℝ) + 1 / 2) /
         unifiedContourHeightSeq m := by
-  set T := unifiedContourHeightSeq m
-  have hT1 : (1 : ℝ) ≤ T :=
-    (one_le_farLeftHeightSeq m).trans (farLeftHeightSeq_le_unifiedContourHeightSeq m)
-  have hTpos : 0 < T := one_pos.trans_le hT1
-  have hbase := norm_integral_logKernel_farLeft_le hx (m := m) (t := T) hTpos.ne'
-  have hlog := farLeftZetaLogDerivBound_unified_le m
-  have hxpow : 0 < x ^ (-(1 : ℝ) / 2) := Real.rpow_pos_of_pos (lt_trans zero_lt_one hx) _
-  calc
-    ‖∫ σ in (-(2 * (m : ℝ) + 1))..(-1 / 2),
-            riemannZetaLogContourKernel x ((σ : ℂ) + (T : ℂ) * Complex.I)‖ ≤
-        farLeftZetaLogDerivBound m T * x ^ (-(1 : ℝ) / 2) / T ^ 2 *
-          (-1 / 2 - (-(2 * (m : ℝ) + 1))) :=
-      hbase
-    _ ≤ (unifiedFarLeftLinearConst * T) * x ^ (-(1 : ℝ) / 2) / T ^ 2 * (2 * (m : ℝ) + 1 / 2) := by
-      rw [show -1 / 2 - (-(2 * (m : ℝ) + 1)) = 2 * (m : ℝ) + 1 / 2 by ring]
-      gcongr
-    _ = unifiedFarLeftLinearConst * x ^ (-(1 : ℝ) / 2) * (2 * (m : ℝ) + 1 / 2) / T := by
-      field_simp [hTpos.ne']
+  have hT := (farLeftHeightSeq_pos m).trans_le (farLeftHeightSeq_le_unifiedContourHeightSeq m)
+  exact
+    (norm_integral_logKernel_farLeft_le hx hT.ne').trans
+      (unified_farLeft_weight_le m (Real.rpow_nonneg (zero_lt_one.trans hx).le _))
 
 /-- The reciprocal far-left horizontal integral has the same `length / height` majorant. -/
 theorem norm_reciprocal_unified_farLeft_integral {x : ℝ} (hx : 1 < x) (m : ℕ) :
@@ -220,24 +233,10 @@ theorem norm_reciprocal_unified_farLeft_integral {x : ℝ} (hx : 1 < x) (m : ℕ
           riemannZetaReciprocalContourKernel x ((σ : ℂ) + unifiedContourHeightSeq m * Complex.I)‖ ≤
       unifiedFarLeftLinearConst * x ^ (-(3 : ℝ) / 2) * (2 * (m : ℝ) + 1 / 2) /
         unifiedContourHeightSeq m := by
-  set T := unifiedContourHeightSeq m
-  have hT1 : (1 : ℝ) ≤ T :=
-    (one_le_farLeftHeightSeq m).trans (farLeftHeightSeq_le_unifiedContourHeightSeq m)
-  have hTpos : 0 < T := one_pos.trans_le hT1
-  have hbase := norm_integral_reciprocalKernel_farLeft_le hx (m := m) (t := T) hTpos.ne'
-  have hlog := farLeftZetaLogDerivBound_unified_le m
-  have hxpow : 0 < x ^ (-(3 : ℝ) / 2) := Real.rpow_pos_of_pos (lt_trans zero_lt_one hx) _
-  calc
-    ‖∫ σ in (-(2 * (m : ℝ) + 1))..(-1 / 2),
-            riemannZetaReciprocalContourKernel x ((σ : ℂ) + (T : ℂ) * Complex.I)‖ ≤
-        farLeftZetaLogDerivBound m T * x ^ (-(3 : ℝ) / 2) / T ^ 2 *
-          (-1 / 2 - (-(2 * (m : ℝ) + 1))) :=
-      hbase
-    _ ≤ (unifiedFarLeftLinearConst * T) * x ^ (-(3 : ℝ) / 2) / T ^ 2 * (2 * (m : ℝ) + 1 / 2) := by
-      rw [show -1 / 2 - (-(2 * (m : ℝ) + 1)) = 2 * (m : ℝ) + 1 / 2 by ring]
-      gcongr
-    _ = unifiedFarLeftLinearConst * x ^ (-(3 : ℝ) / 2) * (2 * (m : ℝ) + 1 / 2) / T := by
-      field_simp [hTpos.ne']
+  have hT := (farLeftHeightSeq_pos m).trans_le (farLeftHeightSeq_le_unifiedContourHeightSeq m)
+  exact
+    (norm_integral_reciprocalKernel_farLeft_le hx hT.ne').trans
+      (unified_farLeft_weight_le m (Real.rpow_nonneg (zero_lt_one.trans hx).le _))
 
 /-- The upper growing logarithmic far-left segment vanishes on the unified sequence. -/
 theorem tendsto_integral_logKernel_unified_farLeft {x : ℝ} (hx : 1 < x) :
@@ -353,15 +352,7 @@ theorem tendsto_integral_logKernel_unified_left {x : ℝ} (hx : 1 < x) :
           riemannZetaLogContourKernel x (-(2 * m + 1 : ℂ) + (t : ℂ) * Complex.I))
       Filter.atTop (nhds 0) := by
   apply squeeze_zero_norm (fun m => norm_integral_logKernel_unified_left_le hx m)
-  have hrpos : 0 ≤ x ^ (-(2 : ℝ)) := by positivity
-  have hrlt : x ^ (-(2 : ℝ)) < 1 := by
-    rw [show (-(2 : ℝ)) = -(2 : ℕ) by norm_num only,
-      Real.rpow_neg (le_of_lt (lt_trans zero_lt_one hx)), Real.rpow_natCast, inv_lt_one_iff₀]
-    right
-    nlinarith only [hx, sq_nonneg (x - 1)]
-  simpa only [Real.rpow_neg_ofNat, Int.reduceNeg, zpow_neg, zpow_ofNat, inv_pow, mul_zero] using
-    (tendsto_unifiedHeight_sq_mul_pow hrpos hrlt).const_mul
-      (2 * unifiedLeftVerticalLinearConst * x ^ (-(1 : ℝ)))
+  exact unified_left_weight_limit hx _
 
 /-- The reciprocal left-vertical edge vanishes on the unified contour sequence. -/
 theorem tendsto_reciprocal_unified_left {x : ℝ} (hx : 1 < x) :
@@ -371,15 +362,7 @@ theorem tendsto_reciprocal_unified_left {x : ℝ} (hx : 1 < x) :
           riemannZetaReciprocalContourKernel x (-(2 * m + 1 : ℂ) + (t : ℂ) * Complex.I))
       Filter.atTop (nhds 0) := by
   apply squeeze_zero_norm (fun m => norm_reciprocal_unified_left_integral hx m)
-  have hrpos : 0 ≤ x ^ (-(2 : ℝ)) := by positivity
-  have hrlt : x ^ (-(2 : ℝ)) < 1 := by
-    rw [show (-(2 : ℝ)) = -(2 : ℕ) by norm_num only,
-      Real.rpow_neg (le_of_lt (lt_trans zero_lt_one hx)), Real.rpow_natCast, inv_lt_one_iff₀]
-    right
-    nlinarith only [hx, sq_nonneg (x - 1)]
-  simpa only [Real.rpow_neg_ofNat, Int.reduceNeg, zpow_neg, zpow_ofNat, inv_pow, mul_zero] using
-    (tendsto_unifiedHeight_sq_mul_pow hrpos hrlt).const_mul
-      (2 * unifiedLeftVerticalLinearConst * x ^ (-(2 : ℝ)))
+  exact unified_left_weight_limit hx _
 
 /-- The logarithmic Riemann contour kernel commutes with conjugation for positive `x`. -/
 theorem riemannZetaLogContourKernel_conj {x : ℝ} (hx : 0 < x) (s : ℂ) :

@@ -220,7 +220,7 @@ theorem finsum_divisor_riemannZeta_le_explicit_neg {T : ℝ} (hT : T ≤ -8) :
         ((Real.log (9 + 8 * sawtoothRemainderBound (-9 / 10)) / Real.log 10) + 2) *
           Real.log (-T + 2) := by
       unfold jensenLogConst
-      field_simp [ne_of_gt hlog10pos, ne_of_gt hlog39_37]
+      rw [mul_right_comm, div_mul_cancel₀ _ hlog39_37.ne']
     rw [heq]
     exact hchain
   exact hres.trans hfinal
