@@ -78,8 +78,7 @@ theorem lowFinitePointwise_eq_pointwise {L : ℝ} (hL : 12373 / 1000 < L) :
   apply le_antisymm (lowFinitePointwise_le_base L)
   apply lowFinitePointwise_lower le_rfl
   intro f hf
-  cases f <;> norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat] at hf <;>
-    linarith only [hL, hf]
+  exact (not_lt_of_ge (hf.trans (finite_logCap_le f)) hL).elim
 
 /-- The pointwise base reaches every fixed cutoff after the preceding strengthened cap. -/
 theorem lowFinitePointwise_base_lower (f : LLS.FinitePrimeProfile) {L : ℝ}
@@ -90,58 +89,17 @@ theorem lowFinitePointwise_base_lower (f : LLS.FinitePrimeProfile) {L : ℝ}
     dsimp only [LLS.PaperStatements.pointwiseCutoff]
     nlinarith only [hs]
   cases f
-  · norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-    linarith only [h64]
-  · norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-    linarith only [h64]
-  · norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-    linarith only [h64]
-  · norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-    linarith only [h64]
-  · norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-    linarith only [h64]
-  · norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-    linarith only [h64]
-  · norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-    linarith only [h64]
-  · norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-    linarith only [h64]
-  · norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-    linarith only [h64]
-  · norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-    linarith only [h64]
-  · have hp :=
-      (LLS.PaperStatements.finiteRound_pointwise_lower .p61 (L := L)
-          (by
-            norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat] at hL
-            norm_num only [LLS.PaperStatements.FiniteRoundCell.left, Rat.cast_div, Rat.cast_ofNat]
-            linarith only [hL])).le
-    simpa only [LLS.PaperStatements.FiniteRoundCell.profile, LLS.FinitePrimeProfile.nextPrime,
-      LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using hp
-  · have hp :=
-      (LLS.PaperStatements.finiteRound_pointwise_lower .p67 (L := L)
-          (by
-            norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat] at hL
-            norm_num only [LLS.PaperStatements.FiniteRoundCell.left, Rat.cast_div, Rat.cast_ofNat]
-            linarith only [hL])).le
-    simpa only [LLS.PaperStatements.FiniteRoundCell.profile, LLS.FinitePrimeProfile.nextPrime,
-      LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using hp
-  · have hp :=
-      (LLS.PaperStatements.finiteRound_pointwise_lower .p71 (L := L)
-          (by
-            norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat] at hL
-            norm_num only [LLS.PaperStatements.FiniteRoundCell.left, Rat.cast_div, Rat.cast_ofNat]
-            linarith only [hL])).le
-    simpa only [LLS.PaperStatements.FiniteRoundCell.profile, LLS.FinitePrimeProfile.nextPrime,
-      LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using hp
+  case p67 => exact upper_bound_le_pointwise .p67 hL
+  case p71 => exact upper_bound_le_pointwise .p71 hL
+  case p73 => exact upper_bound_le_pointwise .p73 hL
+  all_goals
+    refine le_trans ?_ h64
+    norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
 
 /-- The increasing fixed bounds respect the ordering of the strengthened caps. -/
 theorem lowFinitePointwise_bounds_order (f g : LLS.FinitePrimeProfile) {L : ℝ}
     (hL : (lowFinitePreviousCap f : ℝ) < L) (hG : L ≤ g.logCap) : (f.bound : ℝ) ≤ g.bound := by
-  cases f <;> cases g <;>
-    norm_num only [lowFinitePreviousCap, LLS.FinitePrimeProfile.logCap,
-      LLS.FinitePrimeProfile.bound, Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat] at hL hG ⊢ <;>
-    linarith only [hL, hG]
+  exact Nat.cast_le.mpr (finite_bounds_of_cap_lt f g (Rat.cast_lt.mp (hL.trans_le hG)))
 
 /-- Each new fixed-prime interval is also exact for the pointwise normal form. -/
 theorem lowFinitePointwise_eq_profile (f : LLS.FinitePrimeProfile) {L : ℝ}
@@ -155,164 +113,9 @@ theorem lowFinitePointwise_eq_profile (f : LLS.FinitePrimeProfile) {L : ℝ}
 /-- Up to the last finite cap, the exact selected value equals the pointwise normal form. -/
 theorem lowFinitePointwise_eq_selected {n : ℕ} (hn : 1 < n) (hN : 3000 ≤ n)
     (hU : Real.log n ≤ 12373 / 1000) : lowFinitePointwise (Real.log n) = lowFiniteSelected n := by
-  have hsmall : ¬n < 3000 := not_lt.mpr hN
-  by_cases h23 : Real.log n ≤ 8087 / 1000
-  · have he :=
-      lowFinitePointwise_eq_profile .p23 (L := Real.log n)
-        (by
-          norm_num only [lowFinitePreviousCap, Rat.cast_zero]
-          exact Real.log_pos (by exact_mod_cast hn))
-        (by
-          norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h23])
-    simpa only [lowFiniteSelected, ite_eq_right hsmall, ite_eq_left h23,
-      LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h29 : Real.log n ≤ 8325 / 1000
-  · have he :=
-      lowFinitePointwise_eq_profile .p29 (L := Real.log n)
-        (by
-          norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h23])
-        (by
-          norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h29])
-    simpa only [lowFiniteSelected, ite_eq_right hsmall, ite_eq_right h23, ite_eq_left h29,
-      LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h31 : Real.log n ≤ 8987 / 1000
-  · have he :=
-      lowFinitePointwise_eq_profile .p31 (L := Real.log n)
-        (by
-          norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h29])
-        (by
-          norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h31])
-    simpa only [lowFiniteSelected, ite_eq_right hsmall, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_left h31, LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h37 : Real.log n ≤ 9390 / 1000
-  · have he :=
-      lowFinitePointwise_eq_profile .p37 (L := Real.log n)
-        (by
-          norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h31])
-        (by
-          norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h37])
-    simpa only [lowFiniteSelected, ite_eq_right hsmall, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_left h37, LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h41 : Real.log n ≤ 9583 / 1000
-  · have he :=
-      lowFinitePointwise_eq_profile .p41 (L := Real.log n)
-        (by
-          norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h37])
-        (by
-          norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h41])
-    simpa only [lowFiniteSelected, ite_eq_right hsmall, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_left h41, LLS.FinitePrimeProfile.bound,
-      Nat.cast_ofNat] using he
-  by_cases h43 : Real.log n ≤ 9952 / 1000
-  · have he :=
-      lowFinitePointwise_eq_profile .p43 (L := Real.log n)
-        (by
-          norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h41])
-        (by
-          norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h43])
-    simpa only [lowFiniteSelected, ite_eq_right hsmall, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_left h43,
-      LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h47 : Real.log n ≤ 10471 / 1000
-  · have he :=
-      lowFinitePointwise_eq_profile .p47 (L := Real.log n)
-        (by
-          norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h43])
-        (by
-          norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h47])
-    simpa only [lowFiniteSelected, ite_eq_right hsmall, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_left h47,
-      LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h53 : Real.log n ≤ 10955 / 1000
-  · have he :=
-      lowFinitePointwise_eq_profile .p53 (L := Real.log n)
-        (by
-          norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h47])
-        (by
-          norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h53])
-    simpa only [lowFiniteSelected, ite_eq_right hsmall, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_right h47,
-      ite_eq_left h53, LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h59 : Real.log n ≤ 11109 / 1000
-  · have he :=
-      lowFinitePointwise_eq_profile .p59 (L := Real.log n)
-        (by
-          norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h53])
-        (by
-          norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h59])
-    simpa only [lowFiniteSelected, ite_eq_right hsmall, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_right h47,
-      ite_eq_right h53, ite_eq_left h59, LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h61 : Real.log n ≤ 11546 / 1000
-  · have he :=
-      lowFinitePointwise_eq_profile .p61 (L := Real.log n)
-        (by
-          norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h59])
-        (by
-          norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h61])
-    simpa only [lowFiniteSelected, ite_eq_right hsmall, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_right h47,
-      ite_eq_right h53, ite_eq_right h59, ite_eq_left h61, LLS.FinitePrimeProfile.bound,
-      Nat.cast_ofNat] using he
-  by_cases h67 : Real.log n ≤ 11830 / 1000
-  · have he :=
-      lowFinitePointwise_eq_profile .p67 (L := Real.log n)
-        (by
-          norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h61])
-        (by
-          norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h67])
-    simpa only [lowFiniteSelected, ite_eq_right hsmall, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_right h47,
-      ite_eq_right h53, ite_eq_right h59, ite_eq_right h61, ite_eq_left h67,
-      LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h71 : Real.log n ≤ 11970 / 1000
-  · have he :=
-      lowFinitePointwise_eq_profile .p71 (L := Real.log n)
-        (by
-          norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h67])
-        (by
-          norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h71])
-    simpa only [lowFiniteSelected, ite_eq_right hsmall, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_right h47,
-      ite_eq_right h53, ite_eq_right h59, ite_eq_right h61, ite_eq_right h67, ite_eq_left h71,
-      LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h73 : Real.log n ≤ 12373 / 1000
-  · have he :=
-      lowFinitePointwise_eq_profile .p73 (L := Real.log n)
-        (by
-          norm_num only [lowFinitePreviousCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h71])
-        (by
-          norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h73])
-    simpa only [lowFiniteSelected, ite_eq_right hsmall, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_right h47,
-      ite_eq_right h53, ite_eq_right h59, ite_eq_right h61, ite_eq_right h67, ite_eq_right h71,
-      ite_eq_left h73, LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  exact False.elim (h73 hU)
+  exact
+    finite_selection_of_profiles hn hN (fun f ↦ lowFinitePointwise_eq_profile f (L := Real.log n))
+      (fun h ↦ (not_lt_of_ge hU h).elim)
 
 /-- On the thirteen fixed-prime intervals, the selected value is at most 73. -/
 theorem lowFiniteSelected_le73 {n : ℕ} (hn : 1 < n) (hN : 3000 ≤ n)
