@@ -9,7 +9,7 @@ module
 public import Mathlib.NumberTheory.Chebyshev
 import Mathlib.Analysis.Complex.ExponentialBounds
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt81Million
-import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt1423toMillion
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpFinite
 
 /-! # Prime-power correction on the logarithmic phase band -/
 
@@ -37,7 +37,7 @@ private theorem root_psi_upper {y c : ℝ} (hy : 0 < y)
 private theorem phase_defect {x : ℝ} (hx : 1423 ^ 2 ≤ x) (hu : x ≤ 10 ^ 12) :
     let r := fun n : ℕ => x ^ ((n : ℝ)⁻¹)
     Chebyshev.psi x - Chebyshev.theta x ≤
-      (r 2 + (4 / 5) * Real.sqrt (r 2)) + (r 3 + (81 / 100) * Real.sqrt (r 3)) +
+      (r 2 + (179 / 250) * Real.sqrt (r 2)) + (r 3 + (81 / 100) * Real.sqrt (r 3)) +
         (r 5 + (81 / 100) * Real.sqrt (r 5)) := by
   have hx0 : 0 ≤ x := (by norm_num only : (0 : ℝ) ≤ 1423 ^ 2).trans hx
   have h2 :=
@@ -50,8 +50,7 @@ private theorem phase_defect {x : ℝ} (hx : 1423 ^ 2 ≤ x) (hu : x ≤ 10 ^ 12
     root_bounds (by norm_num only : (0 : ℝ) ≤ 17) hx0 5 (by decide)
       ((by norm_num only : (17 : ℝ) ^ 5 ≤ 1423 ^ 2).trans hx) (hu.trans (by norm_num only))
   have b2 :=
-    root_psi_upper ((by norm_num only : (0 : ℝ) < 1423).trans_le h2.1)
-      (psi_error_le_four_fifths_million h2.1 h2.2)
+    sub_le_iff_le_add'.mp ((le_abs_self _).trans (JointChebyshev.psi_716_million h2.1 h2.2))
   have b3 :=
     root_psi_upper ((by norm_num only : (0 : ℝ) < 17).trans_le h3.1) (psi81_million h3.1 h3.2)
   have b5 :=
@@ -82,9 +81,9 @@ private theorem root_decay (L s : ℝ) :
 
 /-- On the closed logarithmic band from 17 to 27, bound the normalized prime-power contribution
 by one plus five decaying exponentials using the finite psi bounds at three roots. -/
-theorem psi_theta_phase_defect_from17 {L : ℝ} (hl : 17 ≤ L) (hu : L ≤ 27) :
+theorem psi_theta_phase_defect_sharp {L : ℝ} (hl : 17 ≤ L) (hu : L ≤ 27) :
     (Chebyshev.psi (Real.exp L) - Chebyshev.theta (Real.exp L)) / Real.sqrt (Real.exp L) ≤
-      1 + 4 / 5 * Real.exp (-L / 4) + Real.exp (-L / 6) + 81 / 100 * Real.exp (-L / 3) +
+      1 + 179 / 250 * Real.exp (-L / 4) + Real.exp (-L / 6) + 81 / 100 * Real.exp (-L / 3) +
         Real.exp (-3 * L / 10) +
         81 / 100 * Real.exp (-2 * L / 5) := by
   obtain ⟨ha, hb⟩ := phase_defect_range hl hu
@@ -94,6 +93,15 @@ theorem psi_theta_phase_defect_from17 {L : ℝ} (hl : 17 ≤ L) (hu : L ≤ 27) 
   simp only [add_div, mul_div_assoc, (root_decay L _).1, (root_decay L _).2]
   ring_nf
   simp only [Real.exp_zero]
+
+/-- On the closed logarithmic band from 17 to 27, bound the normalized prime-power contribution
+by one plus five decaying exponentials by weakening the sharp square-root contribution. -/
+theorem psi_theta_phase_defect_from17 {L : ℝ} (hl : 17 ≤ L) (hu : L ≤ 27) :
+    (Chebyshev.psi (Real.exp L) - Chebyshev.theta (Real.exp L)) / Real.sqrt (Real.exp L) ≤
+      1 + 4 / 5 * Real.exp (-L / 4) + Real.exp (-L / 6) + 81 / 100 * Real.exp (-L / 3) +
+        Real.exp (-3 * L / 10) +
+        81 / 100 * Real.exp (-2 * L / 5) := by
+  linarith only [psi_theta_phase_defect_sharp hl hu, Real.exp_pos (-L / 4)]
 
 /-- On the sinc band all five decreasing contributions are bounded at its
 left endpoint using finite positive Taylor sums for the exponential. -/
@@ -136,7 +144,7 @@ theorem sinc_prime_power_bound {L : ℝ} (hl : 35 / 2 ≤ L) (hu : L ≤ 53 / 2)
       (by
         norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial, Nat.cast_ofNat,
           Nat.cast_one, Nat.cast_mul])
-  apply (psi_theta_phase_defect_from17 (by linarith only [hl]) (by linarith only [hu])).trans
+  apply (psi_theta_phase_defect_sharp (by linarith only [hl]) (by linarith only [hu])).trans
   simp only [neg_div, neg_mul]
   linarith only [h₁, h₂, h₃, h₄, h₅]
 

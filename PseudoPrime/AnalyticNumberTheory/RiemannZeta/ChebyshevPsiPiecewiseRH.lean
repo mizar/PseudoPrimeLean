@@ -11,7 +11,6 @@ public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiMidrangeT
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiPost15MarginRH
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiPost20MarginRH
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevIntegratedMargin20RH
-import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosalMillion
 
 /-! # Conditional piecewise Lee–Nosal ψ envelope -/
 
@@ -58,20 +57,18 @@ theorem psi_piecewise_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ)
             linarith only [h])).1
 
 /-- Under RH and the stated low-zero hypotheses, the normalized ψ error
-is bounded by the Lee–Nosal logarithmic envelope for all `x ≥ 101`.
+is bounded by the Lee–Nosal logarithmic envelope minus 1/40 for all `x ≥ 101`.
 The finite interval is unconditional; the remaining intervals use the
 corresponding phase or integrated margin. -/
-theorem psi_lee_nosal_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ) (hmono : StrictMono g)
+theorem psi_margin_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ) (hmono : StrictMono g)
     (hpos : ∀ i, 0 < g i) (hheight : ∀ i, g i ≤ 100)
     (hzero : ∀ i, riemannZeta (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 0)
     (hcount : zeroCount 100 ≤ 58) (hl : LowZero100LowerBounds g) (hu : LowZero100UpperBounds g)
-    {x : ℝ} (ha : 101 ≤ x) : |Chebyshev.psi x - x| / Real.sqrt x ≤ leeNosalPsiLog (Real.log x) := by
+    {x : ℝ} (ha : 101 ≤ x) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤ leeNosalPsiLog (Real.log x) - 1 / 40 := by
   have hx : 0 < x := by linarith only [ha]
   by_cases hs : x ≤ 1000000
-  · apply (div_le_iff₀ (Real.sqrt_pos.2 hx)).2
-    have h := Arithmetic.psi_lee_nosal_101_million ha hs
-    dsimp only [leeNosalPsiLog]
-    linarith only [h]
+  · linarith only [Arithmetic.psi_normalized_margin_million ha hs]
   · by_cases hm : Real.log x ≤ 15
     · have h :=
         psi_midrange_margin_to_15 hRH g hmono hpos hheight hzero hcount hl hu (le_of_not_ge hs) hm
@@ -85,5 +82,17 @@ theorem psi_lee_nosal_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ)
           psi_integrated_margin20_of_brackets hRH g hmono hpos hheight hzero hcount hl hx
             (le_of_not_ge ht)
         linarith only [h]
+
+/-- Under RH and the stated low-zero hypotheses, the normalized ψ error
+is bounded by the Lee–Nosal logarithmic envelope for all `x ≥ 101`.
+The finite interval is unconditional; the remaining intervals use the
+corresponding phase or integrated margin. -/
+theorem psi_lee_nosal_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ) (hmono : StrictMono g)
+    (hpos : ∀ i, 0 < g i) (hheight : ∀ i, g i ≤ 100)
+    (hzero : ∀ i, riemannZeta (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 0)
+    (hcount : zeroCount 100 ≤ 58) (hl : LowZero100LowerBounds g) (hu : LowZero100UpperBounds g)
+    {x : ℝ} (ha : 101 ≤ x) : |Chebyshev.psi x - x| / Real.sqrt x ≤ leeNosalPsiLog (Real.log x) := by
+  exact (psi_margin_of_brackets hRH g hmono hpos hheight hzero hcount hl hu ha).trans
+    (sub_le_self _ (by norm_num only))
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

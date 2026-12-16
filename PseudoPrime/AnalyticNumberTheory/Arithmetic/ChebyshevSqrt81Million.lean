@@ -7,8 +7,8 @@ Authors: Mizar
 module
 
 public import Mathlib.NumberTheory.Chebyshev
-import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt1423toMillion
-import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighMillion
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpFinite
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.MiddlePrefix
 
 /-! # Reduction of the coefficient-81/100 psi bound below one million -/
 
@@ -22,13 +22,15 @@ private theorem psi81_initial {x : ℝ} (hx : 17 ≤ x) (hr : x < 101) :
   exact JointChebyshev.low_prefix.2.2 x hx hr
 
 /-- Every real `x` in `[1423, 1000000]` satisfies the `81 / 100` normalized psi error bound.
-The existing unconditional `4 / 5` estimate is stronger on this interval. -/
+The existing unconditional `179 / 250` estimate is stronger on this interval. -/
 theorem psi81_of_1423_le {x : ℝ} (hx : 1423 ≤ x) (hx' : x ≤ 1000000) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ) := by
-  exact (psi_error_le_four_fifths_million hx hx').trans (by norm_num only)
+  apply (div_le_iff₀ (Real.sqrt_pos.2 (by linarith only [hx]))).2
+  exact (JointChebyshev.psi_716_million hx hx').trans
+    (mul_le_mul_of_nonneg_right (by norm_num only) (Real.sqrt_nonneg x))
 
 /-- The `81 / 100` estimate on `[17, 1000000]` follows from its missing half-open low interval
-`[17, 1423)`. The remaining interval uses the existing unconditional `4 / 5` estimate. -/
+`[17, 1423)`. The remaining interval uses the existing unconditional `179 / 250` estimate. -/
 theorem psi81_million_of_small
     (hsmall : ∀ x : ℝ, 17 ≤ x → x < 1423 → |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ))
     {x : ℝ} (hx : 17 ≤ x) (hx' : x ≤ 1000000) :
@@ -39,7 +41,7 @@ theorem psi81_million_of_small
 
 /-- The `81 / 100` estimate on `[17, 1000000]` follows from its remaining interval
 `[23, 1423)`. Independent internal certificates prove `[17, 23)`, and the existing
-unconditional `4 / 5` estimate covers the range from 1423 onward. -/
+unconditional `179 / 250` estimate covers the range from 1423 onward. -/
 theorem psi81_million_of_23_1423
     (hsmall : ∀ x : ℝ, 23 ≤ x → x < 1423 → |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ))
     {x : ℝ} (hx : 17 ≤ x) (hx' : x ≤ 1000000) :
@@ -66,7 +68,11 @@ theorem psi81_million_of_26_1423
 Divide its absolute-error estimate by the positive square root of the input. -/
 theorem psi81_million {x : ℝ} (hx : 17 ≤ x) (hx' : x ≤ 1000000) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ) := by
-  apply (div_le_iff₀ (Real.sqrt_pos.2 (by linarith only [hx]))).2
-  exact JointChebyshev.psi_81_of_segment JointChebyshev.high_million hx hx'
+  rcases lt_or_ge x 101 with h | h
+  · exact psi81_initial hx h
+  rcases lt_or_ge x 1423 with h' | h'
+  · exact (div_le_iff₀ (Real.sqrt_pos.2 (by linarith only [hx]))).2
+      (JointChebyshev.middle_prefix.2 x h h')
+  exact psi81_of_1423_le h' hx'
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

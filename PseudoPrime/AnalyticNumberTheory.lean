@@ -93,6 +93,7 @@ public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt1423toMil
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevIntervalPrefix
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPrimorialBounds
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevRHAbel
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosalMillion
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiError
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosalEquiv
@@ -615,6 +616,8 @@ public import PseudoPrime.AnalyticNumberTheory.Arithmetic.MertensExtension
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimePowerWitnessPrefix
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimePowerWitnessSound
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ThetaPrimeCountBounds
+public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighMillion
+public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpTheta
 public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedPrefix
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CriticalMellinCoefficients
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.BacklundThetaIntervals
