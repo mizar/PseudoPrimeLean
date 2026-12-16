@@ -33,8 +33,7 @@ theorem hasDerivAt_logPower_primitive {r x : ℝ} (hr : 0 < r) (hx : 0 < x) :
     -(x⁻¹ / r) * x ^ (-r) + -(Real.log x / r + (r⁻¹ ^ 2 + r⁻¹)) * (-r * x ^ (-r - 1)) =
       (Real.log x + 1) * x ^ (-r - 1) := by
     rw [Real.rpow_sub_one hx.ne' (-r)]
-    field_simp [hr.ne', hx.ne']
-    ring
+    linear_combination (Real.log x + r⁻¹ + 1) * (x ^ (-r) / x) * mul_inv_cancel₀ hr.ne'
   simpa only [add_assoc] using he ▸ hd
 
 /-- For positive r, the logarithmic-power primitive tends to zero at infinity.
@@ -170,7 +169,6 @@ theorem tsum_logPower_envelope_tail_le (N : ℕ) (hN : 1 ≤ N) :
     rw [hint]
     norm_num only
     rw [Real.rpow_neg (le_of_lt hNr)]
-    field_simp
     rw [Real.rpow_one]
     ring
   rw [show (-(2 : ℝ)) = (-(1 : ℝ) - 1) by norm_num only]

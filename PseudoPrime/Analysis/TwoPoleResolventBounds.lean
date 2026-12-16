@@ -70,8 +70,10 @@ theorem reciprocalGap_leading_ratio {h c : ℝ} (hh : 0 < h) (hc : 0 < c)
     (hbound : c ^ 2 = 1 / 4 + h / 2) :
     ((1 / (2 * c)) / (1 / (1 + h))) ^ 2 = 1 + h ^ 2 / (1 + 2 * h) := by
   have hd : (1 + 2 * h) ≠ 0 := ne_of_gt (by linarith only [hh])
-  field_simp [hc.ne', hd]
-  nlinarith only [hbound]
+  rw [div_div_eq_mul_div, div_one, div_mul_eq_mul_div, one_mul, div_pow, one_add_div hd]
+  apply (div_eq_div_iff (pow_ne_zero 2 (mul_ne_zero two_ne_zero hc.ne')) hd).2
+  rw [mul_pow, hbound]
+  ring
 
 /-- Given nonnegative masses, unit-bounded phases and a summable Poisson
 majorant, the two-pole weighted complex series is summable and has the
@@ -93,7 +95,7 @@ theorem twoPole_sum_bound {ι : Type*} (m t : ι → ℝ) (phase : ι → ℂ) (
     have hk :=
       mul_le_mul_of_nonneg_left (twoPoleFunction_norm_le_resolvent hc hab (t := t i)) (hm i)
     have he : m i * (1 / (c ^ 2 + (t i) ^ 2)) = (1 / c) * (m i * (c / (c ^ 2 + (t i) ^ 2))) := by
-      field_simp [hc.ne']
+      rw [mul_left_comm, one_div c, ← mul_div_assoc c⁻¹, inv_mul_cancel₀ hc.ne']
     exact hp.trans (hk.trans_eq he)
   have hscaled := hs.mul_left (1 / c)
   have hn := hscaled.of_nonneg_of_le (fun i ↦ norm_nonneg _) hb

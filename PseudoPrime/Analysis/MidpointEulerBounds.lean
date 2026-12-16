@@ -24,11 +24,11 @@ theorem midpoint_log_increment {x : ℝ} (hx : 0 ≤ x) :
   have hb : 0 < x + 1 := by linarith only [hx]
   have h := Real.le_log_one_add_of_nonneg (inv_nonneg.mpr ha.le)
   have he : 2 * (x + 1 / 2)⁻¹ / ((x + 1 / 2)⁻¹ + 2) = (x + 1)⁻¹ := by
-    field_simp [ha.ne', hb.ne']
-    ring
+    rw [div_eq_iff (add_pos (inv_pos.mpr ha) (by norm_num only : (0 : ℝ) < 2)).ne', ←
+      one_div (x + 1), div_mul_eq_mul_div, eq_div_iff hb.ne']
+    linear_combination 2 * mul_inv_cancel₀ ha.ne'
   have hl : 1 + (x + 1 / 2)⁻¹ = (x + 3 / 2) / (x + 1 / 2) := by
-    field_simp [ha.ne', hb.ne']
-    ring
+    rw [← one_div, one_add_div ha.ne', show x + 1 / 2 + 1 = x + 3 / 2 by ring]
   rw [he, hl, Real.log_div (by linarith only [hx]) ha.ne'] at h
   exact h
 

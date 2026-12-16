@@ -73,39 +73,27 @@ shifted polynomial. Rational normalization and a ring identity certify all coeff
 private theorem gaussianResolvent_tail_identity (t v : ℝ) (ht : t ^ 2 = 256 + v) (hv : 0 ≤ v) :
     gaussianResolventTailDenominator v * ((1 + t ^ 2) * gaussianResolventMajorant t - 1 / 40000) =
       gaussianResolventTailPolynomial v := by
+  have hD :
+    gaussianResolventTailDenominator v =
+      (gaussianResolventCoefficients.map (fun ab => (ab.1 : ℝ) ^ 2 + (256 + v))).prod := by
+    simp only [gaussianResolventTailDenominator, gaussianResolventCoefficients, List.map_cons,
+      List.map_nil, List.prod_cons, List.prod_nil]
+    norm_num only
+    ring
+  rw [hD, ht, mul_sub, mul_left_comm _ (1 + (256 + v))]
   simp only [gaussianResolventMajorant, gaussianResolventCoefficients, List.map_cons, List.map_nil,
-    List.sum_cons, List.sum_nil]
-  rw [ht]
+    List.sum_cons, List.sum_nil, List.prod_cons, List.prod_nil, ht]
   norm_num only
-  dsimp only [gaussianResolventTailDenominator, gaussianResolventTailPolynomial]
-  have h0 : (121 + 400 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h1 : (19321 + 40000 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h2 : (49 + 64 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h3 : (121 + 100 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h4 : (76729 + 40000 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h5 : (49 + 16 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h6 : (194481 + 40000 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h7 : (12321 + 1600 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h8 : (49 + 4 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h9 : (194481 + 10000 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h10 : (1234321 + 40000 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h11 : (49 + (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  field_simp (discharger :=
-    first
-    | (norm_num only; done)
-    | exact h0
-    | exact h1
-    | exact h2
-    | exact h3
-    | exact h4
-    | exact h5
-    | exact h6
-    | exact h7
-    | exact h8
-    | exact h9
-    | exact h10
-    | exact h11)
-  ring
+  have step (q : ℝ) (hq : 0 < q) (p a b s : ℝ) :
+    ((q + (256 + v)) * p) * (a * (b / (q + (256 + v))) + s) =
+      p * (a * b) + (q + (256 + v)) * (p * s) := by
+    have hd := add_pos hq (add_pos_of_pos_of_nonneg (by norm_num only : (0 : ℝ) < 256) hv)
+    rw [mul_add, mul_comm _ p, mul_assoc p, mul_left_comm _ a, mul_div_cancel₀ _ hd.ne',
+      mul_comm p (q + _), mul_assoc]
+  rw [step, step, step, step, step, step, step, step, step, step, step, step]
+  · unfold gaussianResolventTailPolynomial
+    ring
+  all_goals norm_num only
 
 /-- For nonnegative v, all twelve shifted factors are positive.
 Their product therefore permits cancellation in the tail comparison. -/

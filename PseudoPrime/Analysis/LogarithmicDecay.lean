@@ -33,8 +33,7 @@ theorem log_add_abs_div_one_add_sq_le (t : ℝ) :
     (Real.log (4 + |t|) + 1) / (1 + t ^ 2) ≤
       (4 * (5 : ℝ) ^ (1 / 4 : ℝ) + 1) * (1 + t ^ 2) ^ (-3 / 4 : ℝ) := by
   let B := 1 + t ^ 2
-  have hB : 0 < B := by
-    dsimp only [B]; positivity
+  have hB : 0 < B := add_pos_of_pos_of_nonneg one_pos (sq_nonneg t)
   have hB1 : 1 ≤ B := by
     dsimp only [B]; linarith only [sq_nonneg t]
   have ha : |t| ≤ B := by
@@ -42,10 +41,9 @@ theorem log_add_abs_div_one_add_sq_le (t : ℝ) :
     dsimp only [B]
     nlinarith only [h, sq_abs t]
   have hbase : 4 + |t| ≤ 5 * B := by linarith only [ha, hB1]
-  have hl :=
-    Real.log_le_rpow_div (show 0 ≤ 4 + |t| by positivity) (by norm_num only : (0 : ℝ) < 1 / 4)
-  have hp :=
-    Real.rpow_le_rpow (show 0 ≤ 4 + |t| by positivity) hbase (by norm_num only : (0 : ℝ) ≤ 1 / 4)
+  have ht : 0 ≤ 4 + |t| := add_nonneg (by norm_num only) (abs_nonneg t)
+  have hl := Real.log_le_rpow_div ht (by norm_num only : (0 : ℝ) < 1 / 4)
+  have hp := Real.rpow_le_rpow ht hbase (by norm_num only : (0 : ℝ) ≤ 1 / 4)
   rw [Real.mul_rpow (by norm_num only : (0 : ℝ) ≤ 5) hB.le] at hp
   have hone : 1 ≤ B ^ (1 / 4 : ℝ) := Real.one_le_rpow hB1 (by norm_num only)
   have hnum : Real.log (4 + |t|) + 1 ≤ (4 * (5 : ℝ) ^ (1 / 4 : ℝ) + 1) * B ^ (1 / 4 : ℝ) := by
@@ -74,15 +72,19 @@ theorem integrable_log_add_abs_div_one_add_sq :
   have hc : Continuous (fun t : ℝ => (Real.log (4 + |t|) + 1) / (1 + t ^ 2)) := by
     have hp : Continuous (fun t : ℝ => 4 + |t|) := continuous_const.add continuous_abs
     exact
-      (hp.log (fun t => by positivity)).add continuous_const |>.div
-        (continuous_const.add (continuous_id.pow 2)) (fun t => by positivity)
+      (hp.log
+              (fun t =>
+                (add_pos_of_pos_of_nonneg (by norm_num only : (0 : ℝ) < 4) (abs_nonneg t)).ne')).add
+          continuous_const |>.div
+        (continuous_const.add (continuous_id.pow 2))
+        (fun t => (add_pos_of_pos_of_nonneg one_pos (sq_nonneg t)).ne')
   apply (hi.const_mul (4 * (5 : ℝ) ^ (1 / 4 : ℝ) + 1)).mono' hc.aestronglyMeasurable
   apply Filter.Eventually.of_forall
   intro t
   rw [Real.norm_eq_abs,
     abs_of_nonneg
       (div_nonneg (add_nonneg (Real.log_nonneg (by linarith only [abs_nonneg t])) zero_le_one)
-        (by positivity))]
+        (add_nonneg zero_le_one (sq_nonneg t)))]
   exact log_add_abs_div_one_add_sq_le t
 
 /-- For two almost-everywhere strongly measurable complex functions, a logarithmic bound

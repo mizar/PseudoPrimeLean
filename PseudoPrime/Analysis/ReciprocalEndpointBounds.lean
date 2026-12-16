@@ -67,11 +67,9 @@ theorem reciprocal_log_endpoint_bounds {C A α m y : ℝ} (hm : 0 < m) (hα : 0 
     ⟨(inv_le_inv₀ hm₁ hy₀).2 hy.2, (inv_le_inv₀ hy₀ hm).2 hy.1⟩
   have h := affine_log_endpoint_bounds (C := C) (A := A) (inv_pos.mpr hm₁) horder hα hyi
   have hwidth : (α / ((m + 1)⁻¹) ^ 2) * (m⁻¹ - (m + 1)⁻¹) ^ 2 / 8 = α / (8 * m ^ 2) := by
-    field_simp (discharger :=
-      first
-      | exact hm.ne'
-      | exact hm₁.ne')
-    ring
+    rw [inv_sub_inv hm.ne' hm₁.ne', add_sub_cancel_left, one_div, mul_inv, mul_pow, ← mul_assoc,
+      mul_right_comm, div_mul_cancel₀ _ (pow_ne_zero 2 (inv_ne_zero hm₁.ne')), inv_pow, ←
+      div_eq_mul_inv, div_div, mul_comm (m ^ 2)]
   dsimp only at h ⊢
   simpa only [Real.log_inv, mul_neg, ← sub_eq_add_neg, hwidth, min_comm, max_comm] using h
 

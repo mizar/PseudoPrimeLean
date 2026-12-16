@@ -481,7 +481,8 @@ theorem rational_cutoff_30_16_le_prime_mul_floor {p k : ℕ} (hp : 0 < p)
         _ = (2 * (p : ℝ) ^ (15 / 8 : ℝ)) ^ (16 : ℕ) := heq.symm
         _ = _ := (Real.rpow_natCast _ _).symm
     exact
-      (Real.rpow_le_rpow_iff (Nat.cast_nonneg k) (by positivity)
+      (Real.rpow_le_rpow_iff (Nat.cast_nonneg k)
+            (mul_nonneg (by norm_num only) (Real.rpow_nonneg (Nat.cast_nonneg p) _))
             (by norm_num only : (0 : ℝ) < 16)).mp
         hpow
   have hmul : 10 ^ 12 * (1 / 100000 : ℝ) ≤ Real.log p * (1 / 100000 : ℝ) := by nlinarith only [hL]

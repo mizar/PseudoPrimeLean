@@ -28,8 +28,9 @@ theorem log_sq_power_primitive_derivative {r x : ℝ} (hr : 0 < r) (hx : 0 < x) 
   convert h using 1
   dsimp only [Pi.add_apply, Pi.neg_apply, Pi.pow_apply, Nat.reduceSub, pow_one, zero_add]
   rw [Real.rpow_sub_one hx.ne' (-r)]
-  field_simp [hr.ne', hx.ne']
-  ring
+  simp only [div_eq_mul_inv, ← inv_pow, Nat.cast_ofNat, pow_one]
+  linear_combination
+    -(Real.log x ^ 2 + 2 * Real.log x * r⁻¹ + 2 * r⁻¹ ^ 2) * (x ^ (-r) / x) * mul_inv_cancel₀ hr.ne'
 
 /-- For positive r, the quadratic logarithmic primitive tends to zero at infinity. -/
 theorem log_sq_power_primitive_tendsto {r : ℝ} (hr : 0 < r) :

@@ -131,7 +131,12 @@ lemma reciprocal_square_coefficient_nonneg {y l q : ℝ} (hy : 8 ≤ y) (hl : l 
   have hC0 : 0 ≤ 0.45 - q + 1.098 / 2 := le_trans (by norm_num only) hC
   have hq2y2 : q * y ^ 2 ≤ 0.7 * y ^ 2 := mul_le_mul_of_nonneg_right hq2 (le_of_lt hy2)
   have hq2y3 : q * y ^ 3 ≤ 0.7 * y ^ 3 := mul_le_mul_of_nonneg_right hq2 (le_of_lt hy3)
-  field_simp [hpy.ne']
+  have hd (a : ℝ) : y ^ 3 * (a / y) = y ^ 2 * a := by
+    rw [pow_succ, mul_assoc, mul_div_cancel₀ _ hpy.ne']
+  have hd' (a : ℝ) : y ^ 3 * (a / y ^ 2) = y * a := by
+    rw [pow_succ', mul_assoc, mul_div_cancel₀ _ hy2.ne']
+  rw [← mul_le_mul_iff_right₀ hy3, mul_zero, mul_add, mul_add, mul_sub, hd, hd',
+    mul_div_cancel₀ _ hy3.ne']
   nlinarith only [hy, hl, hlower, hq1, hq2, hpy, hy2, hy3, hP, hR, hC, hC0, hq2y2, hq2y3,
     mul_nonneg hC0 (le_of_lt hy3), mul_nonneg hP (le_of_lt hy2)]
 

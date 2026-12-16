@@ -42,7 +42,6 @@ theorem hasDerivAt_plainResolvent {a : ℝ} (ha : 0 < a) (t : ℝ) :
   convert h using 1
   · rfl
   · dsimp only [plainResolventDeriv, Pi.add_apply, Pi.pow_apply, id_eq]
-    field_simp (discharger := exact hz)
     ring
 
 /-- Input: a positive node and any ordinate.
@@ -58,10 +57,7 @@ theorem hasDerivAt_plainResolventDeriv {a : ℝ} (ha : 0 < a) (t : ℝ) :
   convert h using 1
   · rfl
   · dsimp only [plainResolventSecondDeriv, Pi.add_apply, Pi.pow_apply, id_eq]
-    field_simp (discharger :=
-      first
-      | exact hz
-      | exact pow_ne_zero 2 hz)
+    apply (div_eq_div_iff (pow_ne_zero 3 hz) (pow_ne_zero 2 (pow_ne_zero 2 hz))).2
     ring
 
 /-- Input: a positive node and any ordinate.

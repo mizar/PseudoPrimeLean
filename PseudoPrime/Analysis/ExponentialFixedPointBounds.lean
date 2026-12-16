@@ -85,7 +85,8 @@ theorem exp_mul_cert_term_le (a b Q : ℕ) (T : ℕ → ℕ) (hb : 0 < b) (hzero
     intro hj
     have hj' := Nat.lt_of_succ_le hj
     have hb' : (0 : ℝ) < b := Nat.cast_pos.mpr hb
-    have hd : 0 < (b : ℝ) * ((j : ℝ) + 1) := mul_pos hb' (by positivity)
+    have hd : 0 < (b : ℝ) * ((j : ℝ) + 1) :=
+      mul_pos hb' (add_pos_of_nonneg_of_pos (Nat.cast_nonneg j) one_pos)
     have hc : (b : ℝ) * ((j : ℝ) + 1) * T (j + 1) ≤ (a : ℝ) * T j := by exact_mod_cast hstep j hj'
     have ht : (T (j + 1) : ℝ) ≤ (T j : ℝ) * a / ((b : ℝ) * (j + 1)) :=
       (le_div_iff₀ hd).mpr (by simpa only [mul_comm, mul_left_comm] using hc)

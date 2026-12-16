@@ -101,7 +101,8 @@ theorem prime_power_product_lt_of_log_scale {p a B k : ℕ} {L A c : ℝ} (hp : 
   have hm1 := mul_le_mul_of_nonneg_left hlogB (Nat.cast_nonneg k : (0 : ℝ) ≤ k)
   have hm2 := mul_le_mul_of_nonneg_right hk (mul_pos hA hlp).le
   have hid : (c * L / Real.log L + 1) * (A * Real.log L) = c * A * L + A * Real.log L := by
-    field_simp [hlp.ne']
+    rw [add_mul, one_mul, mul_left_comm _ A, div_mul_cancel₀ _ hlp.ne']
+    ring
   rw [hid] at hm2
   have hlt : (k : ℝ) * Real.log B < (a : ℝ) * Real.log p := by
     rw [hpk]

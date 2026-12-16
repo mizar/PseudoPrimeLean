@@ -24,8 +24,8 @@ theorem log_power_primitive_derivative {r x : ℝ} (hr : 0 < r) (hx : 0 < x) :
   convert h using 1
   dsimp only [Pi.neg_apply]
   rw [Real.rpow_sub_one hx.ne' (-r)]
-  field_simp [hr.ne', hx.ne']
-  ring
+  rw [one_div, ← inv_pow]
+  linear_combination -(Real.log x + r⁻¹) * (x ^ (-r) / x) * mul_inv_cancel₀ hr.ne'
 
 /-- For positive r, the logarithmic power primitive tends to zero at infinity. -/
 theorem log_power_primitive_tendsto {r : ℝ} (hr : 0 < r) :

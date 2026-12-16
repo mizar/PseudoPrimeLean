@@ -23,7 +23,7 @@ theorem poisson_horizontal_kernel_le_scaled {a b t : ℝ} (ha : 0 < a) (hab : a 
   have hA : 0 < a ^ 2 + t ^ 2 := add_pos_of_pos_of_nonneg (sq_pos_of_pos ha) (sq_nonneg t)
   have hB : 0 < b ^ 2 + t ^ 2 := add_pos_of_pos_of_nonneg (sq_pos_of_pos hb) (sq_nonneg t)
   have he : (b / a) * (b / (b ^ 2 + t ^ 2)) = b ^ 2 / (a * (b ^ 2 + t ^ 2)) := by
-    field_simp [ha.ne', hB.ne']
+    rw [div_mul_div_comm, sq]
   rw [he]
   apply (div_le_div_iff₀ hA (mul_pos ha hB)).mpr
   have hsq : 0 ≤ b ^ 2 - a ^ 2 := by nlinarith only [hab, ha, hb]

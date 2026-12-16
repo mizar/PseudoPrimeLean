@@ -38,11 +38,8 @@ theorem hasDerivAt_logTrapezoidError {t : ℝ} (ht : 0 ≤ t) :
   convert h using 1
   · rfl
   · simp only [id_eq]
-    field_simp (discharger :=
-      first
-      | exact hz
-      | norm_num only)
-    ring
+    simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+    linear_combination ((t - 1) * (1 + t)⁻¹ + 1) / 2 * mul_inv_cancel₀ hz
 
 /-- For t≥0, the rational remainder has derivative
 t²(1+t+t²)/(4(1+t)³). Its nonnegative sign proves the lower logarithm bound. -/
@@ -54,17 +51,9 @@ theorem hasDerivAt_logTrapezoidRemainder {t : ℝ} (ht : 0 ≤ t) :
   convert h.sub (hasDerivAt_logTrapezoidError ht) using 1
   · rfl
   · dsimp only [Pi.pow_apply, Pi.inv_apply, id_eq]
-    simp only [inv_eq_one_div]
-    field_simp (discharger :=
-      first
-      | exact hz
-      | norm_num only)
-    ring_nf
-    field_simp (discharger :=
-      first
-      | exact hz
-      | norm_num only)
-    ring
+    norm_num only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+    linear_combination
+      t / 4 * (t ^ 2 * (1 + t)⁻¹ ^ 2 + (1 + t) * (1 + t)⁻¹ + 1) * mul_inv_cancel₀ hz
 
 /-- The real trapezoid error is nonnegative at every t≥0.
 Its rational derivative is nonnegative and the error vanishes at zero.
@@ -108,24 +97,20 @@ theorem log_increment_trapezoid_bounds {z : ℝ} (hz : 0 < z) :
         Real.log (z + 1) - Real.log z - z⁻¹ ∧
       Real.log (z + 1) - Real.log z - z⁻¹ ≤ -(1 / 2 : ℝ) * (z⁻¹ - (z + 1)⁻¹) := by
   have hz1 : z + 1 ≠ 0 := (add_pos hz zero_lt_one).ne'
-  have he : 1 + z⁻¹ = (z + 1) / z := by field_simp (discharger := exact hz.ne')
+  have he : 1 + z⁻¹ = (z + 1) / z := by rw [add_div, div_self hz.ne', one_div]
   have ht := logTrapezoidError_nonneg (inv_nonneg.mpr hz.le)
   have hu := logTrapezoidError_le_remainder (inv_nonneg.mpr hz.le)
   have hT : logTrapezoidError z⁻¹ = (z⁻¹ + (z + 1)⁻¹) / 2 - (Real.log (z + 1) - Real.log z) := by
     rw [logTrapezoidError, he, Real.log_div hz1 hz.ne']
-    field_simp (discharger :=
-      first
-      | exact hz.ne'
-      | exact hz1
-      | norm_num only)
+    rw [inv_div, ← he,
+      show z / (z + 1) = 1 - (z + 1)⁻¹ by rw [← one_div, one_sub_div hz1, add_sub_cancel_right]]
     ring
   have hR : z⁻¹ ^ 2 / 8 * (1 - (1 + z⁻¹)⁻¹ ^ 2) = (1 / 8 : ℝ) * (z⁻¹ ^ 2 - (z + 1)⁻¹ ^ 2) := by
-    rw [he]
-    field_simp (discharger :=
-      first
-      | exact hz.ne'
-      | exact hz1
-      | norm_num only)
+    rw [he, inv_div]
+    have hi : z⁻¹ * (z / (z + 1)) = (z + 1)⁻¹ := by
+      rw [← mul_div_assoc, inv_mul_cancel₀ hz.ne', one_div]
+    rw [← hi, mul_pow]
+    ring
   rw [hT] at ht hu
   rw [hR] at hu
   constructor <;> linarith only [ht, hu]

@@ -81,7 +81,7 @@ theorem hasDerivAt_scaledResolventDeriv {a t : ℝ} (ha : 0 < a) :
           (-2 * a * (1 - a ^ 2) * t) *
             (2 * (a ^ 2 + t ^ 2) ^ (2 - 1) * (0 + 2 * t ^ (2 - 1) * 1))) /
         ((a ^ 2 + t ^ 2) ^ 2) ^ 2 := by
-    field_simp (discharger := exact hd)
+    apply (div_eq_div_iff (pow_ne_zero 3 hd) (pow_ne_zero 2 (pow_ne_zero 2 hd))).2
     ring
   rw [he]
   exact h
@@ -116,7 +116,7 @@ theorem abs_scaledResolventSecondDeriv_le {a t : ℝ} (ha : 0 < a) :
     _ ≤ (2 * a * |1 - a ^ 2| * (3 * (a ^ 2 + t ^ 2))) / (a ^ 2 + t ^ 2) ^ 3 :=
       div_le_div_of_nonneg_right hn (pow_nonneg hd.le 3)
     _ = 6 * a * |1 - a ^ 2| / (a ^ 2 + t ^ 2) ^ 2 := by
-      field_simp (discharger := exact hd.ne')
+      apply (div_eq_div_iff (pow_ne_zero 3 hd.ne') (pow_ne_zero 2 hd.ne')).2
       ring
     _ ≤ _ := hc
 

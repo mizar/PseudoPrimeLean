@@ -36,42 +36,36 @@ theorem thirty_two_mul_le_exp_div_five_thousand {z : ℝ} (hz : 2000000000 ≤ z
   have hm := mul_nonneg hz0 (sub_nonneg.mpr hz)
   nlinarith only [he, hm, hz]
 
+/-- For nonnegative x, squaring the quadratic exponential estimate at x/2 gives
+x^4/64 ≤ exp x. Use this for both the scale gap and the logarithmic cutoff. -/
+private theorem quartic_le_exp {x : ℝ} (hx : 0 ≤ x) : x ^ 4 / 64 ≤ Real.exp x := by
+  have hq := Real.quadratic_le_exp_of_nonneg (div_nonneg hx (by norm_num only : (0 : ℝ) ≤ 2))
+  have hs : x ^ 2 / 8 ≤ Real.exp (x / 2) := by nlinarith only [hq, hx]
+  calc
+    _ = (x ^ 2 / 8) ^ 2 := by ring
+    _ ≤ Real.exp (x / 2) ^ 2 := pow_le_pow_left₀ (div_nonneg (sq_nonneg _) (by norm_num only)) hs 2
+    _ = Real.exp x := by rw [sq, ← Real.exp_add, add_halves]
+
+/-- For z≥2 billion, the quartic exponential lower bound absorbs 32z
+at exponent gap 1/10^6. This threshold supports the 19/10 scale. -/
+theorem thirty_two_mul_le_exp_gap_million_of_two_billion {z : ℝ} (hz : 2000000000 ≤ z) :
+    32 * z ≤ Real.exp (z * (1 / 1000000 : ℝ)) := by
+  let x : ℝ := z * (1 / 1000000 : ℝ)
+  have hx : 2000 ≤ x := by
+    dsimp only [x]; linarith only [hz]
+  have hx0 : 0 ≤ x := le_trans (by norm_num only) hx
+  have hc := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 2000) hx 3
+  apply le_trans _ (quartic_le_exp hx0)
+  have he : z = 1000000 * x := by
+    dsimp only [x]; ring
+  rw [he]
+  nlinarith only [mul_le_mul_of_nonneg_right hc hx0, hx0]
+
 /-- For z≥387 billion, applying the quadratic exponential lower bound at
 half the argument gives a fourth-power bound that absorbs 32z at gap 10^-6. -/
 theorem thirty_two_mul_le_exp_gap_million {z : ℝ} (hz : 387000000000 ≤ z) :
     32 * z ≤ Real.exp (z * (1 / 1000000 : ℝ)) := by
-  have hz0 : 0 ≤ z := le_trans (by norm_num only) hz
-  let x : ℝ := z * (1 / 1000000 : ℝ)
-  have hx : 387000 ≤ x := by
-    dsimp only [x]; nlinarith only [hz]
-  have hx0 : 0 ≤ x := le_trans (by norm_num only) hx
-  have hquad := Real.quadratic_le_exp_of_nonneg (div_nonneg hx0 (by norm_num only : (0 : ℝ) ≤ 2))
-  have hsmall : x ^ 2 / 8 ≤ Real.exp (x / 2) := by nlinarith only [hquad, hx0]
-  have hexp : Real.exp x = Real.exp (x / 2) * Real.exp (x / 2) := by
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  have hquartic : x ^ 4 / 64 ≤ Real.exp x := by
-    rw [hexp]
-    have hmul := mul_le_mul_of_nonneg_left hsmall (by positivity : 0 ≤ x ^ 2 / 8)
-    nlinarith only [hmul, hsmall]
-  have hsq : (387000 : ℝ) ^ 2 ≤ x ^ 2 := by
-    have hprod :=
-      mul_nonneg (sub_nonneg.mpr hx) (add_nonneg hx0 (by norm_num only : (0 : ℝ) ≤ 387000))
-    nlinarith only [hprod]
-  have hcube : 2048000000 ≤ x ^ 3 := by
-    have hm := mul_le_mul_of_nonneg_right hsq hx0
-    nlinarith only [hm, hx, hsq]
-  have hfour : 32 * z ≤ x ^ 4 / 64 := by
-    have hz_eq : z = 1000000 * x := by
-      dsimp only [x]; ring
-    rw [hz_eq]
-    have hmul := mul_le_mul_of_nonneg_right hcube hx0
-    nlinarith only [hmul]
-  calc
-    _ ≤ x ^ 4 / 64 := hfour
-    _ ≤ Real.exp x := hquartic
-    _ = Real.exp (z * (1 / 1000000 : ℝ)) := by rfl
+  exact thirty_two_mul_le_exp_gap_million_of_two_billion (by linarith only [hz])
 
 /-- If L≥10^20 and log L≥10^11, the smooth-product logarithmic margin
 holds at scale 125/68 for exponent 1838239/1000000 and coefficient 999997/1000000.
@@ -120,75 +114,7 @@ exponent gap 1/10^6. This smaller explicit threshold supports the 74/40
 finite-fiber scale. -/
 theorem mul_32_le_exp_gap_1000000_of_ge_100000000000 {z : ℝ} (hz : 100000000000 ≤ z) :
     32 * z ≤ Real.exp (z * (1 / 1000000 : ℝ)) := by
-  have hz0 : 0 ≤ z := le_trans (by norm_num only) hz
-  let x : ℝ := z * (1 / 1000000 : ℝ)
-  have hx : 100000 ≤ x := by
-    dsimp only [x]; nlinarith only [hz]
-  have hx0 : 0 ≤ x := le_trans (by norm_num only) hx
-  have hquad := Real.quadratic_le_exp_of_nonneg (div_nonneg hx0 (by norm_num only : (0 : ℝ) ≤ 2))
-  have hsmall : x ^ 2 / 8 ≤ Real.exp (x / 2) := by nlinarith only [hquad, hx0]
-  have hexp : Real.exp x = Real.exp (x / 2) * Real.exp (x / 2) := by
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  have hquartic : x ^ 4 / 64 ≤ Real.exp x := by
-    rw [hexp]
-    have hmul := mul_le_mul_of_nonneg_left hsmall (by positivity : 0 ≤ x ^ 2 / 8)
-    nlinarith only [hmul, hsmall]
-  have hsq : (100000 : ℝ) ^ 2 ≤ x ^ 2 := by
-    have hprod :=
-      mul_nonneg (sub_nonneg.mpr hx) (add_nonneg hx0 (by norm_num only : (0 : ℝ) ≤ 100000))
-    nlinarith only [hprod]
-  have hcube : 2048000000 ≤ x ^ 3 := by
-    have hm := mul_le_mul_of_nonneg_right hsq hx0
-    nlinarith only [hm, hx, hsq]
-  have hfour : 32 * z ≤ x ^ 4 / 64 := by
-    have hz_eq : z = 1000000 * x := by
-      dsimp only [x]; ring
-    rw [hz_eq]
-    have hmul := mul_le_mul_of_nonneg_right hcube hx0
-    nlinarith only [hmul]
-  calc
-    _ ≤ x ^ 4 / 64 := hfour
-    _ ≤ Real.exp x := hquartic
-    _ = Real.exp (z * (1 / 1000000 : ℝ)) := by rfl
-
-/-- For z≥2 billion, the quartic exponential lower bound absorbs 32z
-at exponent gap 1/10^6. This threshold supports the 19/10 scale. -/
-theorem thirty_two_mul_le_exp_gap_million_of_two_billion {z : ℝ} (hz : 2000000000 ≤ z) :
-    32 * z ≤ Real.exp (z * (1 / 1000000 : ℝ)) := by
-  have hz0 : 0 ≤ z := le_trans (by norm_num only) hz
-  let x : ℝ := z * (1 / 1000000 : ℝ)
-  have hx : 2000 ≤ x := by
-    dsimp only [x]; nlinarith only [hz]
-  have hx0 : 0 ≤ x := le_trans (by norm_num only) hx
-  have hquad := Real.quadratic_le_exp_of_nonneg (div_nonneg hx0 (by norm_num only : (0 : ℝ) ≤ 2))
-  have hsmall : x ^ 2 / 8 ≤ Real.exp (x / 2) := by nlinarith only [hquad, hx0]
-  have hexp : Real.exp x = Real.exp (x / 2) * Real.exp (x / 2) := by
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  have hquartic : x ^ 4 / 64 ≤ Real.exp x := by
-    rw [hexp]
-    have hmul := mul_le_mul_of_nonneg_left hsmall (by positivity : 0 ≤ x ^ 2 / 8)
-    nlinarith only [hmul, hsmall]
-  have hsq : (2000 : ℝ) ^ 2 ≤ x ^ 2 := by
-    have hprod :=
-      mul_nonneg (sub_nonneg.mpr hx) (add_nonneg hx0 (by norm_num only : (0 : ℝ) ≤ 2000))
-    nlinarith only [hprod]
-  have hcube : 2048000000 ≤ x ^ 3 := by
-    have hm := mul_le_mul_of_nonneg_right hsq hx0
-    nlinarith only [hm, hx, hsq]
-  have hfour : 32 * z ≤ x ^ 4 / 64 := by
-    have hz_eq : z = 1000000 * x := by
-      dsimp only [x]; ring
-    rw [hz_eq]
-    have hmul := mul_le_mul_of_nonneg_right hcube hx0
-    nlinarith only [hmul]
-  calc
-    _ ≤ x ^ 4 / 64 := hfour
-    _ ≤ Real.exp x := hquartic
-    _ = Real.exp (z * (1 / 1000000 : ℝ)) := by rfl
+  exact thirty_two_mul_le_exp_gap_million_of_two_billion (by linarith only [hz])
 
 /-- A rational binomial lower bound gives exp(25.31964)≥98,688,000,000. -/
 theorem exp_632991_over_25000_ge_98688000000 :
@@ -288,7 +214,8 @@ theorem exp_158222307_over_6250000_ge_98688000000 :
     calc
       _ ≤ (100002531556912 / 100000000000000 : ℝ) ^ 1000000 := hpow
       _ = ((100002531556912 / 100000000000000 : ℝ) ^ 100000) ^ 10 := by rw [← pow_mul]
-      _ ≤ (Real.exp y ^ 100000) ^ 10 := pow_le_pow_left₀ (by positivity) hb100000 10
+      _ ≤ (Real.exp y ^ 100000) ^ 10 :=
+        pow_le_pow_left₀ (pow_nonneg (by norm_num only) 100000) hb100000 10
       _ = Real.exp y ^ 1000000 := by rw [← pow_mul]
   have hexp0 : Real.exp x0 = Real.exp y ^ 1000000 := by
     rw [← Real.exp_natCast_mul]
@@ -1355,59 +1282,26 @@ theorem pow_10_12_le_of_log_ge_12082601 {L : ℝ} (hLpos : 0 < L) (hz : 12082601
   rw [Real.exp_log hLpos] at he
   nlinarith only [he, hz]
 
-/-- A fourth-degree exponential lower bound upgrades the 53-million
-double-log threshold to the 10^20 input needed by the rational cutoff. -/
-theorem pow_10_20_le_of_log_ge_53000000 {L : ℝ} (hLpos : 0 < L) (hz : 53000000 ≤ Real.log L) :
-    10 ^ 20 ≤ L := by
-  have hz0 : 0 ≤ Real.log L := le_trans (by norm_num only) hz
-  have hx : 0 ≤ Real.log L / 2 := by positivity
-  have hq := Real.quadratic_le_exp_of_nonneg hx
-  have hsmall : (Real.log L) ^ 2 / 8 ≤ Real.exp (Real.log L / 2) := by nlinarith only [hq, hz0]
-  have hsmallSq := pow_le_pow_left₀ (by positivity : (0 : ℝ) ≤ (Real.log L) ^ 2 / 8) hsmall 2
-  have hexp : Real.exp (Real.log L / 2) * Real.exp (Real.log L / 2) = Real.exp (Real.log L) := by
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  have hLrepr : Real.exp (Real.log L) = L := Real.exp_log hLpos
-  have hpower : (Real.log L) ^ 4 / 64 ≤ L := by
-    calc
-      _ = ((Real.log L) ^ 2 / 8) ^ 2 := by ring
-      _ ≤ (Real.exp (Real.log L / 2)) ^ 2 := hsmallSq
-      _ = Real.exp (Real.log L) := by rw [pow_two, hexp]
-      _ = L := hLrepr
-  have hnum : (10 : ℝ) ^ 20 ≤ (53000000 : ℝ) ^ 4 / 64 := by norm_num only
-  have hfour : (53000000 : ℝ) ^ 4 ≤ (Real.log L) ^ 4 :=
-    pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 53000000) hz 4
-  have hfrac : (53000000 : ℝ) ^ 4 / 64 ≤ (Real.log L) ^ 4 / 64 :=
-    div_le_div_of_nonneg_right hfour (by norm_num only)
-  exact hnum.trans (hfrac.trans hpower)
-
 /-- At double-log scale 14,900,000, the input L already exceeds 10^20.
 Use the fourth-degree exponential lower bound at log L. -/
 theorem pow_10_20_le_of_log_ge_14900000 {L : ℝ} (hL : 0 < L) (hz : 14900000 ≤ Real.log L) :
     10 ^ 20 ≤ L := by
   have hz0 : 0 ≤ Real.log L := le_trans (by norm_num only) hz
-  have hx : 0 ≤ Real.log L / 2 := by positivity
-  have hq := Real.quadratic_le_exp_of_nonneg hx
-  have hsmall : (Real.log L) ^ 2 / 8 ≤ Real.exp (Real.log L / 2) := by nlinarith only [hq, hz0]
-  have hsmallSq := pow_le_pow_left₀ (by positivity : (0 : ℝ) ≤ (Real.log L) ^ 2 / 8) hsmall 2
-  have hexp : Real.exp (Real.log L / 2) * Real.exp (Real.log L / 2) = Real.exp (Real.log L) := by
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  have hLrepr : Real.exp (Real.log L) = L := Real.exp_log hL
-  have hpower : (Real.log L) ^ 4 / 64 ≤ L := by
-    calc
-      _ = ((Real.log L) ^ 2 / 8) ^ 2 := by ring
-      _ ≤ (Real.exp (Real.log L / 2)) ^ 2 := hsmallSq
-      _ = Real.exp (Real.log L) := by rw [pow_two, hexp]
-      _ = L := hLrepr
+  have hpower := quartic_le_exp hz0
+  rw [Real.exp_log hL] at hpower
   have hnum : (10 : ℝ) ^ 20 ≤ (14900000 : ℝ) ^ 4 / 64 := by norm_num only
   have hfour : (14900000 : ℝ) ^ 4 ≤ (Real.log L) ^ 4 :=
     pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 14900000) hz 4
   have hfrac : (14900000 : ℝ) ^ 4 / 64 ≤ (Real.log L) ^ 4 / 64 :=
     div_le_div_of_nonneg_right hfour (by norm_num only)
   exact hnum.trans (hfrac.trans hpower)
+
+/-- A fourth-degree exponential lower bound upgrades the 53-million
+double-log threshold to the 10^20 input needed by the rational cutoff. -/
+theorem pow_10_20_le_of_log_ge_53000000 {L : ℝ} (hLpos : 0 < L) (hz : 53000000 ≤ Real.log L) :
+    10 ^ 20 ≤ L := by
+  apply pow_10_20_le_of_log_ge_14900000 hLpos
+  linarith only [hz]
 
 /-- If log L≥2 billion, then L≥10^20 and the fixed rational product-size
 margin at scale 147/80 is strict. Use a quadratic lower bound for exp(log L).
@@ -1417,29 +1311,9 @@ theorem fixed_smooth_log_size_bounds {L : ℝ} (hL : 0 < L) (hz : 2000000000 ≤
   have hz0 : 0 ≤ Real.log L := le_trans (by norm_num only) hz
   have he := Real.quadratic_le_exp_of_nonneg hz0
   rw [Real.exp_log hL] at he
-  have x_nonneg : 0 ≤ Real.log L / 2 := by positivity
-  have hq := Real.quadratic_le_exp_of_nonneg x_nonneg
-  have hsmall : (Real.log L) ^ 2 / 8 ≤ Real.exp (Real.log L / 2) := by nlinarith only [hq, hz0]
-  have hexp : Real.exp (Real.log L) = Real.exp (Real.log L / 2) * Real.exp (Real.log L / 2) := by
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  have hquartic : (Real.log L) ^ 4 / 64 ≤ Real.exp (Real.log L) := by
-    rw [hexp]
-    have hmul := mul_le_mul_of_nonneg_left hsmall (by positivity : 0 ≤ (Real.log L) ^ 2 / 8)
-    nlinarith only [hmul, hsmall]
-  rw [Real.exp_log hL] at hquartic
-  have hzsq : (2000000000 : ℝ) ^ 2 ≤ (Real.log L) ^ 2 := by
-    have hprod :=
-      mul_nonneg (sub_nonneg.mpr hz) (add_nonneg hz0 (by norm_num only : (0 : ℝ) ≤ 2000000000))
-    nlinarith only [hprod]
-  have hzfour : (2000000000 : ℝ) ^ 4 ≤ (Real.log L) ^ 4 := by
-    have hmul := mul_le_mul hzsq hzsq (sq_nonneg (2000000000 : ℝ)) (sq_nonneg (Real.log L))
-    nlinarith only [hmul]
-  have hlarge : (10 : ℝ) ^ 20 ≤ (Real.log L) ^ 4 / 64 := by nlinarith only [hzfour]
   have hm := mul_nonneg hz0 (sub_nonneg.mpr hz)
   constructor
-  · exact hlarge.trans hquartic
+  · exact pow_10_20_le_of_log_ge_14900000 hL (by linarith only [hz])
   · nlinarith only [he, hm, hz]
 
 end PseudoPrime.Analysis

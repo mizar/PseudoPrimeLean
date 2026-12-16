@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import Mathlib.Tactic
+import PseudoPrime.Analysis.ReciprocalZeroMassBounds
 
 /-! # Polynomial separation for the refined Part 2 cutoff -/
 
@@ -25,13 +26,7 @@ theorem refinedPart2_bounds_incompatible {t z L F R S b : ℝ} (ht : 8 < t) (hz 
     (hu : S ≤ (2 * t + 2 + 2 * z) * b + F * z - 11 / 4)
     (hl : t ^ 2 - (1839 / 500 : ℝ) * z - 1 - (t + 1) / 8 ≤ S) : False := by
   have ht0 : 0 < t := lt_trans (by norm_num only : (0 : ℝ) < 8) ht
-  have hm := mul_le_mul_of_nonneg_left hb (sq_nonneg t)
-  have he1 : t ^ 2 * ((1 - 1 / t) ^ 2 * b) = (t - 1) ^ 2 * b := by field_simp [ht0.ne']
-  have he2 :
-    t ^ 2 * ((1 / 2 : ℝ) * (1 - 1 / t ^ 2) * F - R - 1 / 4) =
-      (1 / 2 : ℝ) * (t ^ 2 - 1) * F - R * t ^ 2 - t ^ 2 / 4 := by
-    field_simp [ht0.ne']
-  rw [he1, he2] at hm
+  have hm := reciprocal_mass_mul_sq ht0.ne' hb
   have hr := mul_le_mul_of_nonneg_right hR (sq_nonneg t)
   have hb2 : (t - 1) ^ 2 * b ≤ (1 / 2 : ℝ) * (t ^ 2 - 1) * F + (27 / 20 - 2 * z) * t ^ 2 := by
     nlinarith only [hm, hr]

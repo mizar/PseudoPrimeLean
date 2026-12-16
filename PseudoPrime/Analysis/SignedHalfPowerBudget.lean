@@ -68,7 +68,7 @@ theorem eventually_signed_half_power_budget {a δ C θ C₁ C₂ Cₘ : ℝ} (ha
         (C₂ + ((1 / 2 : ℝ) + 36 * Real.log 2)) * Real.sqrt (C * L ^ a) +
         2 * Real.log 2 * Cₘ * L := by
     rw [Real.sqrt_mul hC.le, hsqrt, Real.rpow_add hL]
-    field_simp [hp.ne']
+    simp only [add_mul, mul_assoc, div_mul_cancel₀ _ hp.ne']
   refine ⟨?_, ?_⟩
   · nlinarith only [hl]
   · rw [he] at hm

@@ -46,27 +46,28 @@ theorem log_power_tail_poly_mono {r z Z : ℝ} (hr : 0 < r) (hz : 0 ≤ z) (hZ :
       add_le_add (div_le_div_of_nonneg_right (pow_le_pow_left₀ hz hZ _) hr.le)
         (mul_le_mul_of_nonneg_left ih (div_nonneg (Nat.cast_nonneg _) hr.le))
 
+/-- At a nonzero rate r, the derivative formula for degree k implies the formula
+for degree k+1. Differentiate the defining recurrence and cancel r. This step works
+for both the positive-rate logarithmic integral and the signed exponential moment. -/
+theorem log_power_tail_deriv_succ {r z : ℝ} {k : ℕ} (hr : r ≠ 0)
+    (ih : HasDerivAt (logPowerTailPoly r k) (r * logPowerTailPoly r k z - z ^ k) z) :
+    HasDerivAt (logPowerTailPoly r (k + 1)) (r * logPowerTailPoly r (k + 1) z - z ^ (k + 1)) z := by
+  have h := (((hasDerivAt_id z).pow (k + 1)).div_const r).add (ih.const_mul (((k + 1 : ℕ) : ℝ) / r))
+  apply h.congr_deriv
+  dsimp only [logPowerTailPoly]
+  simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, id_eq]
+  rw [mul_add r, mul_div_cancel₀ _ hr]
+  ring
+
 /-- The derivative of the tail polynomial equals `r` times the polynomial
 minus its leading monomial. This is the identity behind its antiderivative. -/
 theorem log_power_tail_poly_deriv {r : ℝ} (hr : 0 < r) (k : ℕ) (z : ℝ) :
     HasDerivAt (logPowerTailPoly r k) (r * logPowerTailPoly r k z - z ^ k) z := by
   induction k with
   | zero =>
-    have h := hasDerivAt_const z (1 / r)
-    convert h using 1
-    · rfl
-    · dsimp only [logPowerTailPoly]
-      field_simp [hr.ne']
-      norm_num only
-  | succ k
-    ih =>
-    have h :=
-      (((hasDerivAt_id z).pow (k + 1)).div_const r).add (ih.const_mul (((k + 1 : ℕ) : ℝ) / r))
-    apply h.congr_deriv
-    dsimp only [logPowerTailPoly]
-    simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, id_eq]
-    field_simp [hr.ne']
-    ring
+    simpa only [logPowerTailPoly, mul_div_cancel₀ _ hr.ne', pow_zero, sub_self] using
+      hasDerivAt_const z (1 / r)
+  | succ k ih => exact log_power_tail_deriv_succ hr.ne' ih
 
 /-- The negative power times the tail polynomial is an antiderivative of
 the corresponding logarithmic moment on the positive half-line. -/

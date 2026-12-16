@@ -108,7 +108,8 @@ Positive denominator permits clearing the rational identity. -/
 theorem log_mantissa_ratio {m : ℝ} (hm : 1 ≤ m) :
     (1 + (m - 1) / (m + 1)) / (1 - (m - 1) / (m + 1)) = m := by
   have hn : m + 1 ≠ 0 := by linarith only [hm]
-  field_simp [hn]
+  rw [one_add_div hn, one_sub_div hn, div_div_div_cancel_right₀ hn,
+    show m + 1 - (m - 1) = 2 by ring, div_eq_iff (by norm_num only : (2 : ℝ) ≠ 0)]
   ring
 
 /-- The forty-term logarithm approximation is valid for every mantissa in

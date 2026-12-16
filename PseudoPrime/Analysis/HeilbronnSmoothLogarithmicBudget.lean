@@ -31,7 +31,8 @@ theorem product_lt_cutoff_of_log_scale {p B s k : ℕ} {A c : ℝ} (hp : 0 < p) 
   have hid :
     (c * Real.log p / Real.log (Real.log p) + 1) * (A * Real.log (Real.log p)) =
       c * A * Real.log p + A * Real.log (Real.log p) := by
-    field_simp [hll.ne']
+    rw [add_mul, one_mul, mul_left_comm _ A, div_mul_cancel₀ _ hll.ne']
+    ring
   rw [hid] at hm2
   have hcutR : (p : ℝ) ^ 28 ≤ (k : ℝ) ^ 15 := by exact_mod_cast hcut
   have hlcut := Real.log_le_log (pow_pos (Nat.cast_pos.mpr hp) 28) hcutR

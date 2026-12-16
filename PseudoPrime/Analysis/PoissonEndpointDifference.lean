@@ -27,7 +27,10 @@ theorem poisson_endpoint_weighted_gap_le {h : ℝ} (hh : 0 < h) (a b L z : ℝ) 
     (((1 - z) / h) * L / 2 + (((1 - z) / h + 2) / (1 + 2 * h)) * (a + L / 2)) -
         (((1 - z) * L + a - z * b) / h) =
       z * ((1 + 2 * h) * (b + L / 2) - (a + L / 2)) / (h * (1 + 2 * h)) := by
-    field_simp [hh.ne', hd.ne']
+    rw [eq_div_iff (mul_ne_zero hh.ne' hd.ne'), ← mul_assoc, sub_mul, add_mul,
+      div_mul_cancel₀ _ hh.ne', div_mul_eq_mul_div, mul_right_comm _ L h, div_mul_cancel₀ _ hh.ne',
+      mul_right_comm _ (a + L / 2) h, div_mul_eq_mul_div, add_mul, div_mul_cancel₀ _ hh.ne',
+      sub_mul, add_mul, mul_right_comm _ (a + L / 2), div_mul_cancel₀ _ hd.ne']
     ring
   apply sub_nonneg.mp
   rw [hid]

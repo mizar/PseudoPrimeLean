@@ -33,7 +33,7 @@ theorem powerWeight_variation (σ : ℝ) {u : ℝ} (hu : 0 < u) :
   apply h.congr_deriv
   simp only [id_eq]
   rw [Real.rpow_sub_one hu.ne' (-σ - 1)]
-  field_simp (discharger := exact hu.ne')
+  rw [mul_left_comm u (-σ), mul_left_comm u (-σ - 1), mul_div_cancel₀ _ hu.ne']
   ring
 
 /-- For a positive reference and interval, the power logarithmic kernel
@@ -66,10 +66,8 @@ theorem power_log_integral_eq (σ : ℝ) {v a b : ℝ} (hv : 0 < v) (ha : 0 < a)
       a ^ (-σ) * (1 + σ * Real.log (a / v)) - b ^ (-σ) * (1 + σ * Real.log (b / v)) := by
   rw [power_log_variation_integral σ hv ha hab, Real.rpow_sub_one ha.ne' (-σ),
     Real.rpow_sub_one (ha.trans_le hab).ne' (-σ)]
-  field_simp (discharger :=
-    first
-    | exact ha.ne'
-    | exact (ha.trans_le hab).ne')
+  rw [mul_left_comm b (-σ), mul_div_cancel₀ _ (ha.trans_le hab).ne', mul_left_comm a (-σ),
+    mul_div_cancel₀ _ ha.ne']
   ring
 
 /-- The clipped logarithmic power kernel is integrable on a positive
