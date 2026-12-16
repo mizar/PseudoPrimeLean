@@ -48,12 +48,7 @@ theorem div_add_card_le_prod {s : Finset ℕ} {a : ℕ} (h : ∀ p ∈ s, a < p)
     have hden : (0 : ℝ) < (a : ℝ) + ((t.card : ℝ) + 1) := by
       linarith only [Nat.cast_nonneg (α := ℝ) a, hr]
     have hden' : (0 : ℝ) < (m : ℝ) + t.card := add_pos_of_pos_of_nonneg hmpos hr
-    rw [show (1 - (m : ℝ)⁻¹) * ((m : ℝ) / (m + (t.card : ℝ))) = ((m : ℝ) - 1) / (m + (t.card : ℝ))
-        by
-        field_simp (discharger :=
-          first
-          | exact hmpos.ne'
-          | exact hden'.ne')]
+    rw [← mul_div_assoc, sub_mul, one_mul, inv_mul_cancel₀ hmpos.ne']
     apply (div_le_div_iff₀ hden hden').2
     nlinarith only [mul_nonneg (sub_nonneg.mpr ham) (add_nonneg hr zero_le_one)]
 

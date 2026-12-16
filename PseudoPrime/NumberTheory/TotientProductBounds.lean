@@ -61,19 +61,12 @@ theorem primeFactor_prod_one_add_inv_le_totient {Q : ℕ} (hQ : 0 < Q) :
   let F : ℝ := ∏ p ∈ Q.primeFactors, (1 - (p : ℝ)⁻¹)
   have hphi : (Nat.totient Q : ℝ) = (Q : ℝ) * F := by simpa only [F] using hphiR
   have hQR : (Q : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hQ)
-  have hphiPos : (Nat.totient Q : ℝ) ≠ 0 := by
-    exact ne_of_gt (by exact_mod_cast Nat.totient_pos.mpr hQ)
-  have hF : F ≠ 0 := by
-    intro hf
-    apply hphiPos
-    rw [hphi, hf]
-    simp only [mul_zero]
   calc
     _ ≤ (∏ p ∈ Q.primeFactors, (1 - (p : ℝ)⁻¹))⁻¹ := hprod
     _ = (Q : ℝ) / (Nat.totient Q : ℝ) := by
       rw [hphi]
       change F⁻¹ = (Q : ℝ) / ((Q : ℝ) * F)
-      field_simp [hQR, hF]
+      rw [← div_div, div_self hQR, one_div]
 
 /--
 Inputs: a natural number `n`.
@@ -111,7 +104,7 @@ theorem totient_ge_div_two_pow_primeFactorsCard (n : ℕ) :
       congr 1
       norm_num only
     _ ≤ (n : ℝ) * ∏ p ∈ n.primeFactors, (1 - (p : ℝ)⁻¹) :=
-      mul_le_mul_of_nonneg_left hprod' (by positivity)
+      mul_le_mul_of_nonneg_left hprod' (Nat.cast_nonneg n)
     _ = (Nat.totient n : ℝ) := hphi.symm
 
 /--
@@ -128,7 +121,7 @@ Role: bounds each divisor-to-totient ratio in the Selberg weight mass.
 theorem div_totient_le_two_pow_cardFactors {n : ℕ} (hn : 0 < n) :
     (n : ℝ) / (Nat.totient n : ℝ) ≤ (2 : ℝ) ^ n.primeFactors.card := by
   have hphi : 0 < (Nat.totient n : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hn
-  have hpow : 0 < (2 : ℝ) ^ n.primeFactors.card := by positivity
+  have hpow : 0 < (2 : ℝ) ^ n.primeFactors.card := pow_pos two_pos _
   have hmul : (n : ℝ) ≤ (2 : ℝ) ^ n.primeFactors.card * (Nat.totient n : ℝ) := by
     simpa only [mul_comm] using (div_le_iff₀ hpow).mp (totient_ge_div_two_pow_primeFactorsCard n)
   exact (div_le_iff₀ hphi).2 hmul
@@ -139,8 +132,8 @@ Inputs: a positive natural number `n`.
 Claim: `1 / φ(n)` is at most `2 ^ ω(n) / n`, with `ω(n)` represented by the
 cardinality of the distinct prime factors.
 
-Proof: rearrange the preceding lower bound, using positivity of `n` and its
-totient.
+Divide the preceding bound for `n / φ(n)` by the positive number `n`,
+using the positivity of its totient to compare the fractions.
 
 Role: converts divisor sums with a totient denominator into reciprocal
 divisor sums.
@@ -149,10 +142,7 @@ theorem inv_totient_le_two_pow_factors_div {n : ℕ} (hn : 0 < n) :
     1 / (Nat.totient n : ℝ) ≤ (2 : ℝ) ^ n.primeFactors.card / (n : ℝ) := by
   have hnR : 0 < (n : ℝ) := by exact_mod_cast hn
   have hphi : 0 < (Nat.totient n : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hn
-  have hpow : 0 < (2 : ℝ) ^ n.primeFactors.card := by positivity
-  have hmul : (n : ℝ) ≤ (2 : ℝ) ^ n.primeFactors.card * (Nat.totient n : ℝ) := by
-    simpa only [mul_comm] using (div_le_iff₀ hpow).mp (totient_ge_div_two_pow_primeFactorsCard n)
-  rw [div_le_div_iff₀ hphi hnR]
-  simpa only [one_mul] using hmul
+  rw [div_le_div_iff₀ hphi hnR, one_mul]
+  exact (div_le_iff₀ hphi).mp (div_totient_le_two_pow_cardFactors hn)
 
 end PseudoPrime.NumberTheory.TotientProductBounds

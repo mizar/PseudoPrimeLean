@@ -22,7 +22,7 @@ symbolic so small rational constants can be checked without prime tables. -/
 private theorem primeCounting_log_tangent (B k : ℕ) :
     ((B : ℝ) - k) * Real.log 2 - ((B : ℝ) + 1) / (2 : ℝ) ^ k + 1 ≤
       (B.primeCounting : ℝ) * Real.log B := by
-  have hB : 0 < (B : ℝ) + 1 := by positivity
+  have hB : 0 < (B : ℝ) + 1 := add_pos_of_nonneg_of_pos (Nat.cast_nonneg B) one_pos
   have htwo : 0 < (2 : ℝ) ^ k := pow_pos (by norm_num only) k
   have hlog := Real.log_le_sub_one_of_pos (div_pos hB htwo)
   rw [Real.log_div hB.ne' htwo.ne', Real.log_pow] at hlog

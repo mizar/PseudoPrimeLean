@@ -34,7 +34,7 @@ theorem exists_small_signed_residue {a q B : ℕ} (hq : 0 < q) (hB : 0 < B)
         congr 1
         dsimp only [u]
         push_cast
-        field_simp [hqR.ne']
+        rw [sub_mul, mul_assoc, div_mul_cancel₀ _ hqR.ne']
       _ = _ := by rw [abs_mul, abs_of_nonneg hqR.le]
   have hsmall : |(u : ℝ)| < (B : ℝ) + 1 := by
     rw [he]

@@ -37,8 +37,7 @@ private theorem integral_div_generator_dvd (K : Type) [Field K] [NumberField K] 
     (p : K) * algebraMap (NumberField.RingOfIntegers K) K y =
       (r : K) * algebraMap (NumberField.RingOfIntegers K) K (f.symm QuadraticAlgebra.omega) +
         t := by
-    rw [hy]
-    field_simp [Int.cast_ne_zero.mpr hp]
+    rw [hy, mul_div_cancel₀ _ (Int.cast_ne_zero.mpr hp)]
   have ho :
     (p : NumberField.RingOfIntegers K) * y =
       (r : NumberField.RingOfIntegers K) * f.symm QuadraticAlgebra.omega + t := by
@@ -94,8 +93,7 @@ private theorem model_discr_sq_dvd_two (K : Type) [Field K] [NumberField K] (a b
     rw [model_discr_sqrt_sq K a b f]
     exact_mod_cast he
   have hx : ((2 * w - (b : K)) / (p : K)) ^ 2 = (e : K) := by
-    rw [div_pow, hs]
-    field_simp [Int.cast_ne_zero.mpr hp]
+    rw [div_pow, hs, mul_div_cancel_left₀ _ (pow_ne_zero 2 (Int.cast_ne_zero.mpr hp))]
   have hi : IsIntegral ℤ ((2 * w - (b : K)) / (p : K)) := by
     apply IsIntegral.of_pow (show 0 < (2 : ℕ) from by norm_num only)
     rw [hx]
@@ -112,8 +110,7 @@ private theorem integral_half_of_sq_eq_four_mul_add_one (K : Type) [Field K] [Nu
   let x := (z + 1) / 2
   have hx : x ^ 2 - x = (c : K) := by
     change ((z + 1) / 2) ^ 2 - (z + 1) / 2 = _
-    field_simp
-    linear_combination hz
+    linear_combination hz / 4
   have hm : ((Polynomial.X ^ 2 - Polynomial.C c) - Polynomial.X : Polynomial ℤ).Monic := by
     apply (Polynomial.monic_X_pow_sub_C c (show (2 : ℕ) ≠ 0 from by norm_num only)).sub_of_left
     rw [Polynomial.degree_X, Polynomial.degree_X_pow_sub_C (show 0 < (2 : ℕ) from by norm_num only)]
