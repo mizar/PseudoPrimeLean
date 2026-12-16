@@ -29,7 +29,8 @@ theorem off_diagonal_budget_le_without_support {p E B D s T J e R : ℝ} (hp : 0
   have hid :
     p ^ 2 * (D ^ 4 * T * J * (4 * s ^ 2 * E / p ^ 2 + 4096 * s * p * e)) =
       T * J * (4 * (s * D ^ 2) ^ 2 * E + 4096 * (s * D ^ 2) * D ^ 2 * p ^ 3 * e) := by
-    field_simp [hp.ne']
+    rw [mul_left_comm, mul_add, mul_div_cancel₀ _ (pow_ne_zero 2 hp.ne')]
+    ring
   rw [hid] at hscaled
   have hS2 := pow_le_pow_left₀ (mul_nonneg hs (sq_nonneg D)) hS 2
   have h₁ :=

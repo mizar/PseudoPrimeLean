@@ -139,7 +139,7 @@ theorem integrable_Gamma_negative_mul_sq {c : ℝ} (hlo : -1 < c) (hc : c < 0) :
       refine (norm_add_le _ _).trans_eq ?_
       rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
         Real.norm_eq_abs]
-    rw [Real.norm_of_nonneg (by positivity), pow_two]
+    rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (sq_nonneg _)), pow_two]
     have he : ‖Complex.Gamma (u t)‖ * ‖u t‖ = G t := by
       dsimp only [u, G]
       rw [Gamma_negative_vertical_eq_div hc, norm_div,

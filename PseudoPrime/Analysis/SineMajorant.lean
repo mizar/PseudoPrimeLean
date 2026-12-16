@@ -154,8 +154,7 @@ theorem sincWeight_div_eq_tail {β t : ℝ} (h : 2 / 5 ≤ β * t) :
     rw [sincTailWeight, ← he, sineMajorantShift]
     have hz : β * t ≠ 0 := by
       rw [← he]; norm_num only
-    field_simp [mul_ne_zero_iff.mp hz |>.1, mul_ne_zero_iff.mp hz |>.2]
-    linarith only [he]
+    rw [add_sub_cancel, he, sq, ← mul_assoc, ← div_div, div_self hz]
   · simp only [sincWeight, not_le.mpr hl, ↓reduceIte, sincTailWeight, div_div]
     ring_nf
 
@@ -173,7 +172,10 @@ theorem hasDerivAt_sincTailWeight {β t : ℝ} (hb : β ≠ 0) (ht : t ≠ 0) :
   apply hd.congr_deriv
   rw [(hasDerivAt_sineMajorant (β * t)).deriv]
   simp only [Pi.pow_apply, id_eq, Function.comp_apply]
-  field_simp [hb, ht]
+  rw [div_sub_div _ _ (pow_ne_zero 2 ht) (mul_ne_zero hb (pow_ne_zero 3 ht))]
+  apply
+    (div_eq_div_iff (pow_ne_zero 2 (mul_ne_zero hb (pow_ne_zero 2 ht)))
+        (mul_ne_zero (pow_ne_zero 2 ht) (mul_ne_zero hb (pow_ne_zero 3 ht)))).2
   ring
 
 /-- The derivative of the smooth tail is continuous on every positive closed interval. -/
@@ -206,7 +208,8 @@ the scaled kernel, with two powers of the smoothing width. -/
 theorem sincErrorKernel_scale {β t : ℝ} (hb : 0 < β) (ht : 0 < t) :
     1 / t ^ 2 + deriv (sincTailWeight β) t = β ^ 2 * sincErrorKernel (β * t) := by
   rw [(hasDerivAt_sincTailWeight hb.ne' ht.ne').deriv, sincErrorKernel]
-  field_simp [hb.ne', ht.ne']
+  rw [mul_sub, mul_pow, mul_pow, ← mul_div_assoc, mul_div_mul_left _ _ (pow_ne_zero 2 hb.ne'),
+    pow_succ β 2, mul_assoc (β ^ 2), ← mul_div_assoc, mul_div_mul_left _ _ (pow_ne_zero 2 hb.ne')]
   ring
 
 /-- Differentiate the discrepancy kernel at a positive ordinate. The result
@@ -227,7 +230,14 @@ theorem hasDerivAt_sincErrorKernel {z : ℝ} (hz : 0 < z) :
         (pow_ne_zero 3 hz.ne'))
   apply h.congr_deriv
   simp only [Pi.pow_apply, id_eq, mul_one]
-  field_simp [hz.ne']
+  have h2 := pow_ne_zero 2 hz.ne'
+  have h3 := pow_ne_zero 3 hz.ne'
+  have h4 := pow_ne_zero 4 hz.ne'
+  rw [div_sub_div _ _ (pow_ne_zero 2 h2) (pow_ne_zero 2 h3), div_sub_div _ _ h2 h3,
+    div_add_div _ _ (mul_ne_zero h2 h3) h4]
+  apply
+    (div_eq_div_iff (mul_ne_zero (pow_ne_zero 2 h2) (pow_ne_zero 2 h3))
+        (mul_ne_zero (mul_ne_zero h2 h3) h4)).2
   ring
 
 /-- For positive arguments the derivative of the discrepancy kernel admits an

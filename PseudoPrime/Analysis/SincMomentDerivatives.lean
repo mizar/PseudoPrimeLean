@@ -90,7 +90,15 @@ theorem hasDerivAt_momentWeightTerm (n : ℕ) (s t : ℝ) {x : ℝ} (hx : 0 < x)
     Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
   have hn : (n : ℝ) + 2 ≠ 0 := ne_of_gt (by linarith only [Nat.cast_nonneg (α := ℝ) n])
   simp only [show n + 2 - 1 = n + 1 from rfl, pow_succ, mul_one]
-  field_simp [hx.ne', hn]
+  have hmx := mul_ne_zero (mul_ne_zero (pow_ne_zero n hx.ne') hx.ne') hx.ne'
+  rw [pow_zero, one_mul, mul_assoc _ (s * x⁻¹), mul_assoc s x⁻¹, mul_left_comm x⁻¹,
+    inv_mul_cancel₀ hx.ne', show (n : ℝ) + 1 + 1 = n + 2 by ring]
+  apply (div_eq_div_iff (mul_ne_zero hmx hmx) (mul_ne_zero hmx hx.ne')).2
+  have he :=
+    congrArg (fun y : ℝ => (-1 : ℝ) ^ n * (n + 1).factorial * s * (x ^ n * x * x) ^ 2 * y)
+      (mul_inv_cancel₀ hn)
+  apply sub_eq_zero.mp
+  convert sub_eq_zero.mpr he.symm using 1
   ring
 
 /-- On the positive half-line the recurrence computes the iterated derivatives of the

@@ -46,12 +46,8 @@ private theorem cauchyRatio_eq_inverse_ratio (t : ℝ) : t / (1 + t ^ 2) = t⁻�
   · have hd : 1 + t ^ 2 ≠ 0 := ne_of_gt (by nlinarith only [sq_nonneg t] : (0 : ℝ) < 1 + t ^ 2)
     have hdi : 1 + (t⁻¹) ^ 2 ≠ 0 :=
       ne_of_gt (by nlinarith only [sq_nonneg (t⁻¹)] : (0 : ℝ) < 1 + (t⁻¹) ^ 2)
-    field_simp (disch :=
-      first
-      | exact ht
-      | exact hd
-      | exact hdi)
-    rw [add_comm (t ^ 2) 1, div_self hd]
+    apply (div_eq_div_iff hd hdi).2
+    linear_combination (t⁻¹ - t) * mul_inv_cancel₀ ht
 
 /-- A vanishing reciprocal gives a vanishing inverse Cauchy ratio by continuity.
 Divide by a denominator tending to one. This is used at both infinite endpoints. -/
@@ -73,7 +69,8 @@ private theorem hasDerivAt_cauchyRatio (t : ℝ) :
   · rfl
   · simp only [Pi.add_apply, Pi.pow_apply, id_eq, one_mul, Nat.cast_ofNat, Nat.reduceSub, pow_one,
       mul_one, zero_add]
-    field_simp (disch := exact hd)
+    rw [eq_div_iff (pow_ne_zero 2 hd), sub_mul, mul_assoc, div_mul_cancel₀ _ (pow_ne_zero 2 hd),
+      sq (1 + t ^ 2), ← mul_assoc, div_mul_cancel₀ _ hd]
     ring
 
 /-- The derivative of t/(1+t^2)^2 is 4/(1+t^2)^3-3/(1+t^2)^2.
@@ -90,10 +87,10 @@ private theorem hasDerivAt_cauchyRatio_sq (t : ℝ) :
   · rfl
   · simp only [Pi.pow_apply, Pi.add_apply, id_eq, one_mul, Nat.cast_ofNat, Nat.reduceSub, pow_one,
       mul_one, zero_add]
-    field_simp (disch :=
-      first
-      | exact hd
-      | exact pow_ne_zero 2 hd)
+    rw [← mul_div_assoc, ← mul_div_assoc 3, div_sub_div _ _ (pow_ne_zero 3 hd) (pow_ne_zero 2 hd)]
+    apply
+      (div_eq_div_iff (mul_ne_zero (pow_ne_zero 3 hd) (pow_ne_zero 2 hd))
+          (pow_ne_zero 2 (pow_ne_zero 2 hd))).2
     ring
 
 /-- The exact full-line integral of 1/(1+t^2)^2 is pi/2.

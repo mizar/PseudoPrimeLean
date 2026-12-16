@@ -52,12 +52,10 @@ theorem hasDerivAt_gammaHalfLineNorm (t : ℝ) :
       rw [gammaHalfLineNorm, Real.sq_sqrt hp.le, div_mul_cancel₀ _ (Real.cosh_pos _).ne']
     have hg0 : gammaHalfLineNorm t ≠ 0 := (Real.sqrt_pos.mpr hp).ne'
     rw [Real.tanh_eq_sinh_div_cosh]
-    field_simp (discharger :=
-      first
-      | exact hg0
-      | exact (Real.cosh_pos _).ne')
-    have hm := congrArg (fun y : ℝ ↦ -Real.pi * Real.sinh (Real.pi * t) * y / 2) hg
-    nlinarith only [hm]
+    have hc := (Real.cosh_pos (Real.pi * t)).ne'
+    rw [← mul_div_assoc, div_mul_eq_mul_div, div_div]
+    apply (div_eq_div_iff hc (mul_ne_zero (pow_ne_zero 2 hc) (mul_ne_zero two_ne_zero hg0))).2
+    linear_combination -Real.pi * Real.sinh (Real.pi * t) * Real.cosh (Real.pi * t) * hg
   rw [he]
   exact hs
 
@@ -113,14 +111,14 @@ theorem hasDerivAt_gammaHalfLineNormDeriv (t : ℝ) :
           (-Real.pi / 2 * Real.tanh (Real.pi * t) * gammaHalfLineNorm t) := by
     dsimp only [gammaHalfLineNormSecondDeriv]
     rw [Real.tanh_eq_sinh_div_cosh]
-    field_simp (discharger :=
-      first
-      | (norm_num only; done)
-      | exact (Real.cosh_pos _).ne')
-    have hm :=
-      congrArg (fun y : ℝ ↦ Real.pi ^ 2 * gammaHalfLineNorm t * y)
-        (Real.cosh_sq_sub_sinh_sq (Real.pi * t))
-    nlinarith only [hm]
+    have hc := (Real.cosh_pos (Real.pi * t)).ne'
+    have hi := mul_inv_cancel₀ (pow_ne_zero 2 hc)
+    rw [← inv_pow] at hi
+    simp only [div_eq_mul_inv, ← inv_pow]
+    linear_combination
+      Real.pi ^ 2 / 4 * gammaHalfLineNorm t * (Real.cosh (Real.pi * t))⁻¹ ^ 2 *
+          Real.cosh_sq_sub_sinh_sq (Real.pi * t) -
+        Real.pi ^ 2 / 4 * gammaHalfLineNorm t * hi
   rw [he]
   exact h
 

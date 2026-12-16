@@ -93,7 +93,7 @@ theorem upper_of_quadratic_convex_interval {f : ℝ → ℝ} {M a b R r : ℝ} (
     have hs : (b - r) / (b - a) + (r - a) / (b - a) = 1 := by
       rw [← add_div, sub_add_sub_cancel, div_self hd.ne']
     have hr : (b - r) / (b - a) * a + (r - a) / (b - a) * b = r := by
-      field_simp [hd.ne']
+      rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, div_eq_iff hd.ne']
       ring
     have h := upper_of_quadratic_convex_combination hM hc ha hb hu hv hs
     rw [hr] at h

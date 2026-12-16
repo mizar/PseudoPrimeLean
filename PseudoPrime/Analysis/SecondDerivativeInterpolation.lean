@@ -88,13 +88,9 @@ theorem lower_bound_on_interval_of_second_deriv_le {f f' f'' : ℝ → ℝ} {a b
     (hM : 0 ≤ M) (hf : ∀ y ∈ Set.Icc a b, HasDerivAt f (f' y) y)
     (hf' : ∀ y ∈ Set.Icc a b, HasDerivAt f' (f'' y) y) (hbound : ∀ y ∈ Set.Icc a b, f'' y ≤ M)
     (ha : c ≤ f a) (hb : c ≤ f b) (hx : x ∈ Set.Icc a b) : c - M * (b - a) ^ 2 / 8 ≤ f x := by
-  have hd : 0 < b - a := sub_pos.mpr hab
-  have hu : 0 ≤ (x - a) / (b - a) := div_nonneg (sub_nonneg.mpr hx.1) hd.le
-  have hu1 : (x - a) / (b - a) ≤ 1 := (div_le_one₀ hd).mpr (by linarith only [hx.2])
-  have hp : (1 - (x - a) / (b - a)) * a + (x - a) / (b - a) * b = x := by
-    field_simp (discharger := exact hd.ne')
-    ring
-  simpa only [hp] using lower_bound_of_second_deriv_le hab.le hM hf hf' hbound ha hb hu hu1
+  rw [← segment_eq_Icc hab.le, segment_eq_image] at hx
+  obtain ⟨u, hu, rfl⟩ := hx
+  exact lower_bound_of_second_deriv_le hab.le hM hf hf' hbound ha hb hu.1 hu.2
 
 /-- For an interval of length at most 1/500, endpoint values at least 1/25000 and
 second derivative at most 54 give the uniform lower bound 13/1000000.

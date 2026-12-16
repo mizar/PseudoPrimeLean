@@ -103,7 +103,7 @@ theorem upper_square_mass_mul_le_of_cubic_tail {ι : Type*} (S : Finset ι) (N :
     have hl := cubic_tail_odd_layers_le S N hM hMP (fun k _ ↦ ht (k + 1) (Nat.succ_pos k))
     have hm := mul_le_mul_of_nonneg_left hl (Nat.cast_nonneg M : (0 : ℚ) ≤ M)
     have hd : (M : ℚ) * (2 * C / (M : ℚ)) = 2 * C := by
-      field_simp [ne_of_gt (Nat.cast_pos.mpr hM : (0 : ℚ) < M)]
+      exact mul_div_cancel₀ _ (Nat.cast_pos.mpr hM : (0 : ℚ) < M).ne'
     have hf : (M : ℚ) * (∑ x ∈ S.filter (fun x ↦ M < N x), (N x : ℚ) ^ 2) ≤ 3 * C := by
       nlinarith only [hpoint, hbase, hm, hd]
     exact_mod_cast hf

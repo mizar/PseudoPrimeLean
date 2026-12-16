@@ -31,13 +31,9 @@ theorem quadratic_le_of_aux_rows {ι : Type*} (s : Finset ι) (K : ι → ι →
     apply Finset.sum_le_sum
     intro j hj
     dsimp only [K', m']
-    exact
-      le_of_eq
-        (by
-          field_simp (discharger :=
-            first
-            | exact (hh i hi).ne'
-            | exact (hh j hj).ne'))
+    apply le_of_eq
+    rw [← div_div, sq, mul_assoc (m j), mul_assoc (h j), mul_div_cancel₀ _ (hh j hj).ne']
+    ring
   have hq :=
     quadratic_le_of_rows s K' m' b' (fun i hi ↦ mul_nonneg (hm i hi) (sq_nonneg _))
       (fun i hi j hj ↦ div_nonneg (hK i hi j hj) (mul_nonneg (hh i hi).le (hh j hj).le))
@@ -52,15 +48,18 @@ theorem quadratic_le_of_aux_rows {ι : Type*} (s : Finset ι) (K : ι → ι →
     apply Finset.sum_congr rfl
     intro j hj
     dsimp only [K', m', b']
-    field_simp (discharger :=
-      first
-      | exact (hh i hi).ne'
-      | exact (hh j hj).ne')
+    have hi' := mul_inv_cancel₀ (hh i hi).ne'
+    have hj' := mul_inv_cancel₀ (hh j hj).ne'
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    have he :=
+      congrArg (fun u : ℝ => m i * m j * b i * b j * K i j * u ^ 2)
+        (show h i * (h i)⁻¹ * (h j * (h j)⁻¹) = 1 by rw [hi', hj', one_mul])
+    convert he using 1 <;> ring
   have hdiag : (∑ i ∈ s, m' i * (b' i) ^ 2) = ∑ i ∈ s, m i * (b i) ^ 2 := by
     apply Finset.sum_congr rfl
     intro i hi
     dsimp only [m', b']
-    field_simp (discharger := exact (hh i hi).ne')
+    rw [mul_assoc, ← mul_pow, mul_div_cancel₀ _ (hh i hi).ne']
   rwa [hquad, hdiag] at hq
 
 end PseudoPrime.Analysis.FiniteSymmetricKernel
@@ -96,9 +95,11 @@ theorem three_frequency_row (h : ℝ) (hh : 0 < h) (i : Fin 3) :
   have htwo : (2 : Fin 3).val = 2 := rfl
   fin_cases i <;> rw [Fin.sum_univ_three] <;>
     norm_num only [gramKernel, htwo, Fin.isValue, Fin.reduceFinMk, Fin.val_zero, Fin.val_one,
-      Fin.reduceEq, ite_true, ite_false, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one] <;>
-    field_simp (discharger := exact hh.ne') <;>
+      Fin.reduceEq, ite_true, ite_false, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one]
+  · ring
+  · rw [← div_div, one_add_div hh.ne']
     ring
+  · ring
 
 /-- For an ordered sequence with gaps at least one, each Gram kernel is
 bounded by its value on equally spaced indices. -/

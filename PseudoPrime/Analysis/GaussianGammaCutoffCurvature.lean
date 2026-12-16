@@ -333,7 +333,7 @@ theorem gaussianGammaCutoff_secondDeriv_abs_le {l v : ℝ} (hl : 0 ≤ l) (_hv :
   have h1num : |A * (b ^ 2 - 2)| * |C| ≤ 4 / 3 * Real.sqrt Real.pi :=
     (mul_le_of_le_one_right (abs_nonneg _) hc.1).trans hAbb
   have h2prod : |A * b| * |D| ≤ (2 / 3 * Real.sqrt Real.pi) * (1 / 2) :=
-    mul_le_mul hAb hc.2.1 (abs_nonneg _) (by positivity)
+    mul_le_mul hAb hc.2.1 (abs_nonneg _) (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))
   have h2num : |2 * (A * b) * D| ≤ 2 / 3 * Real.sqrt Real.pi := by
     rw [abs_mul, abs_mul, abs_of_pos (by norm_num only : (0 : ℝ) < 2)]
     nlinarith only [h2prod]

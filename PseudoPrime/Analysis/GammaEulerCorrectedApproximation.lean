@@ -25,7 +25,7 @@ theorem hasDerivAt_logQuadraticDefect {t : ℝ} (ht : t < 1) :
   convert hd.add (((hasDerivAt_id t).pow 2).div_const 2) using 1
   · rfl
   · simp only [id_eq]
-    field_simp (discharger := exact hz)
+    rw [div_eq_iff hz, add_mul, add_mul, div_mul_cancel₀ _ hz]
     ring
 
 /-- Input: 0<=t<1. Claim: log(1-t)<=-t-t^2/2.
@@ -63,7 +63,8 @@ theorem corrected_euler_power_le_exp {n : ℕ} (hn : n ≠ 0) {u : ℝ} (hu : 0 
   apply (Real.log_le_iff_le_exp (mul_pos (pow_pos hb n) hv)).mp
   rw [Real.log_mul (pow_pos hb n).ne' hv.ne', Real.log_pow]
   have he : (n : ℝ) * (-(u / n) - (u / n) ^ 2 / 2) + u ^ 2 / (2 * n) = -u := by
-    field_simp (discharger := exact hn0.ne')
+    rw [mul_sub, mul_neg, mul_div_cancel₀ _ hn0.ne', sq (u / _), ← mul_div_assoc, ← mul_assoc,
+      mul_div_cancel₀ _ hn0.ne']
     ring
   linarith only [hlog, hlogv, he]
 
@@ -261,9 +262,9 @@ theorem gammaEulerCorrectedApprox_factor {s : ℂ} (hs : s ≠ 0) (hs1 : s + 1 �
   have he : s + 2 = (s + 1) + 1 := by ring
   rw [gammaEulerCorrectedApprox, he, h2, h1]
   have hnz : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn
-  field_simp (discharger :=
-    first
-    | exact hnz
-    | norm_num only)
+  rw [mul_inv_rev, mul_assoc, mul_assoc, mul_left_comm (n : ℂ)⁻¹, ← mul_assoc (n : ℂ)⁻¹, ←
+    mul_div_assoc, inv_mul_cancel₀ hnz]
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
 
 end PseudoPrime.Analysis

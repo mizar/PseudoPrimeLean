@@ -75,7 +75,9 @@ theorem damped_chord_div_le_sinc {η y : ℝ} (hη : 0 < η) (hy : 0 < y) :
   apply (div_le_iff₀ (mul_pos hd (sq_pos_of_pos hy))).mpr
   have he :
     (sincWeight z / y + (3 / 2) / y ^ 2) * (d * y ^ 2) = d * y * sincWeight z + 3 / 2 * d := by
-    field_simp [hy.ne']
+    rw [mul_left_comm, add_mul, div_mul_cancel₀ _ (pow_ne_zero 2 hy.ne'), sq, ← mul_assoc,
+      div_mul_cancel₀ _ hy.ne']
+    ring
   rw [he]
   dsimp only [d, r, z] at *
   nlinarith only [h, hs, ht, hc.1]

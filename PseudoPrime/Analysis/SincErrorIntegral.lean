@@ -32,7 +32,15 @@ theorem sincError_power_integral {a b s t : ℝ} (ha : 0 < a) (hab : a ≤ b) (h
     simp only [Pi.pow_apply, id_eq, mul_one]
     obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
     simp only [Nat.succ_sub_one, pow_succ, Nat.cast_succ]
-    field_simp [hx.ne', hn']
+    rw [Nat.cast_succ] at hn'
+    have hpm := pow_ne_zero m hx.ne'
+    have hmx := mul_ne_zero hpm hx.ne'
+    rw [pow_zero, one_mul, mul_assoc s, mul_left_comm x⁻¹, mul_left_comm x⁻¹,
+      inv_mul_cancel₀ hx.ne', add_mul _ (s / _), ← mul_assoc (s / _), div_mul_cancel₀ _ hn', ←
+      neg_div]
+    apply
+      (div_eq_div_iff (mul_ne_zero (mul_ne_zero hn' hmx) (mul_ne_zero hn' hmx))
+          (mul_ne_zero hmx hx.ne')).2
     ring
   have hi :=
     intervalIntegral.integral_eq_sub_of_hasDerivAt

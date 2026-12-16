@@ -135,7 +135,8 @@ theorem kernel_reciprocal_sum (t : ℝ) :
   have hp := nonzero_real_add_imaginary (by norm_num only : (2 : ℝ) ≠ 0) t
   have hn := nonzero_real_add_imaginary (by norm_num only : (-2 : ℝ) ≠ 0) t
   norm_num only [Complex.ofReal_ofNat, Complex.ofReal_neg] at hp hn
-  field_simp [hp, hn, kernel_denominator_ne_zero t]
+  rw [div_add_div _ _ hp hn]
+  apply (div_eq_div_iff (mul_ne_zero hp hn) (kernel_denominator_ne_zero t)).2
   ring_nf
   simp only [Complex.I_sq]
   ring

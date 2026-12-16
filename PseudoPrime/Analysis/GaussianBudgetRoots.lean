@@ -37,15 +37,11 @@ theorem gaussianBudgetRoot_equation {d b C : ℝ} (hd : 0 < d) (hC : 0 ≤ C) :
   have hz :=
     Real.sq_sqrt
       (add_nonneg (sq_nonneg b) (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4) hd.le) hC))
-  have hid :
-    d * gaussianBudgetRoot d b C ^ 2 - b * gaussianBudgetRoot d b C - C =
-      ((Real.sqrt (b ^ 2 + 4 * d * C)) ^ 2 - (b ^ 2 + 4 * d * C)) / (4 * d) := by
-    dsimp only [gaussianBudgetRoot]
-    field_simp [hd.ne']
-    ring
-  rw [hz] at hid
-  simp only [sub_self, zero_div] at hid
-  linarith only [hid]
+  have he : 2 * d * gaussianBudgetRoot d b C = b + Real.sqrt (b ^ 2 + 4 * d * C) :=
+    mul_div_cancel₀ _ (mul_ne_zero two_ne_zero hd.ne')
+  rw [← sub_eq_iff_eq_add.mpr (he.trans (add_comm _ _))] at hz
+  apply mul_left_cancel₀ hd.ne'
+  nlinarith only [hz]
 
 /-- For positive d,b and nonnegative C, a radius r with d*r>b and
 d*r squared>=C+b*r bounds the root above. Factor the quadratic difference.

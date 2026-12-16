@@ -92,6 +92,6 @@ Role: transfer certified normalized products to the actual finite Gamma approxim
 theorem GammaSeq_eq_eulerUnitProduct (s : ℂ) (hs : s ≠ 0) (n : ℕ) :
     Complex.GammaSeq s n = (n : ℂ) ^ s / s * eulerUnitProduct s n := by
   rw [Complex.GammaSeq, eulerUnitProduct_eq_factorial_div s hs n]
-  field_simp (discharger := exact hs)
+  rw [← mul_div_assoc, ← mul_assoc, mul_right_comm _ _ s, div_mul_cancel₀ _ hs]
 
 end PseudoPrime.Analysis

@@ -70,7 +70,7 @@ theorem cubic_tail_term_le {k H C : ℕ} (hk : 0 < k) (hC : H * (k + 1) ^ 3 ≤ 
   have hkq : (0 : ℚ) < k := Nat.cast_pos.mpr hk
   have hs : (0 : ℚ) < (k : ℚ) + 1 := by linarith only [hkq]
   have hid : 1 / (k : ℚ) - 1 / ((k : ℚ) + 1) = 1 / ((k : ℚ) * ((k : ℚ) + 1)) := by
-    field_simp [ne_of_gt hkq, ne_of_gt hs]
+    rw [div_sub_div _ _ hkq.ne' hs.ne']
     ring
   rw [hid, mul_one_div]
   apply (le_div_iff₀ (mul_pos hkq hs)).mpr
@@ -125,7 +125,7 @@ theorem sum_squares_le_of_cubic_tail {ι : Type*} [Fintype ι] (N : ι → ℕ) 
         exact sub_le_self _ (mul_nonneg hCq hP)
   have hkq : (0 : ℚ) < K := Nat.cast_pos.mpr hK
   have he := mul_le_mul_of_nonneg_left (hpoint.trans (add_le_add_right htailSum _)) hkq.le
-  have hid : (K : ℚ) * (2 * C / (K : ℚ)) = 2 * C := by field_simp [ne_of_gt hkq]
+  have hid : (K : ℚ) * (2 * C / (K : ℚ)) = 2 * C := mul_div_cancel₀ _ hkq.ne'
   nlinarith only [he, hid]
 
 end PseudoPrime.Analysis

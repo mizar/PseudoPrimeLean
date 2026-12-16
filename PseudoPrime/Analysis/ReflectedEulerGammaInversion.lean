@@ -53,7 +53,8 @@ theorem abs_reflectedEulerKernel_le {x : ℝ} (hx : 0 < x) (n : ℕ) :
     rw [reflectedEulerKernel, abs_div, abs_of_pos hd]
     have he :
       ((n : ℝ) * x)⁻¹ / ((n : ℝ) * Real.sqrt x) = (1 / (x * Real.sqrt x)) / (n : ℝ) ^ 2 := by
-      field_simp [hn0.ne', hx.ne', hs.ne']
+      rw [← one_div, div_div, div_div]
+      ring
     exact (div_le_div_of_nonneg_right hu hd.le).trans_eq he
 
 /-- For positive x and natural n and a negative Gamma line between minus one and zero,

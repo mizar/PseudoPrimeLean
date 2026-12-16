@@ -101,13 +101,9 @@ Role: support integral comparisons without derivative hypotheses. -/
 theorem lower_bound_on_interval_of_concave_quadratic {f : ℝ → ℝ} {a b M c x : ℝ} (hab : a < b)
     (hM : 0 ≤ M) (hc : ConcaveOn ℝ (Set.Icc a b) (fun t ↦ f t - M / 2 * t ^ 2)) (ha : c ≤ f a)
     (hb : c ≤ f b) (hx : x ∈ Set.Icc a b) : c - M * (b - a) ^ 2 / 8 ≤ f x := by
-  have hd : 0 < b - a := sub_pos.mpr hab
-  have hu : 0 ≤ (x - a) / (b - a) := div_nonneg (sub_nonneg.mpr hx.1) hd.le
-  have hu1 : (x - a) / (b - a) ≤ 1 := (div_le_one₀ hd).mpr (by linarith only [hx.2])
-  have he : (1 - (x - a) / (b - a)) * a + (x - a) / (b - a) * b = x := by
-    field_simp (discharger := exact hd.ne')
-    ring
-  simpa only [he] using lower_bound_of_concave_quadratic hab.le hM hc ha hb hu hu1
+  rw [← segment_eq_Icc hab.le, segment_eq_image] at hx
+  obtain ⟨u, hu, rfl⟩ := hx
+  exact lower_bound_of_concave_quadratic hab.le hM hc ha hb hu.1 hu.2
 
 /-- Input: the positive cosine density hypotheses, a moment cap C, and a comparison function
 whose quadratic correction has cost MR, with endpoint gap at least c.

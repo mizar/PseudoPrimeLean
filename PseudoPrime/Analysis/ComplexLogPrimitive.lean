@@ -67,8 +67,8 @@ theorem exists_hasDerivAt_logDeriv_re_eq_log_norm {f : ℂ → ℂ} {c : ℂ} {r
       Complex.exp (h w) * logDeriv f w * (f w)⁻¹ +
           Complex.exp (h w) * (-(logDeriv f w * f w) / (f w) ^ 2) =
         0 := by
-      field_simp [hfnew]
-      ring
+      rw [mul_assoc, ← mul_add, ← div_eq_mul_inv, neg_div, sq, mul_div_mul_right _ _ hfnew,
+        add_neg_cancel, mul_zero]
     rw [hzero] at hGw
     exact hGw
   have hGDiffOn : DifferentiableOn ℂ G (Metric.ball c r) := fun w hw =>
@@ -87,7 +87,7 @@ theorem exists_hasDerivAt_logDeriv_re_eq_log_norm {f : ℂ → ℂ} {c : ℂ} {r
   have hfnew := hfne w hw
   have hexpeq : Complex.exp (h w) = f w := by
     have heq1 : Complex.exp (h w) * (f w)⁻¹ = 1 := hGw1
-    field_simp [hfnew] at heq1
+    rw [← div_eq_mul_inv, div_eq_iff hfnew, one_mul] at heq1
     exact heq1
   have hnormeq : Real.exp (h w).re = ‖f w‖ := by rw [← Complex.norm_exp, hexpeq]
   have hpos : (0 : ℝ) < ‖f w‖ := norm_pos_iff.mpr hfnew

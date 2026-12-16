@@ -234,7 +234,8 @@ theorem dyadicQuarter_cubic_bound {A K C P : ℝ} (hA : 0 ≤ A) (hK : 0 < K) (h
         rw [quarterRoot_fourth_pow (mul_nonneg hC (pow_nonneg hP 3)), quarterRoot_fourth_pow hK.le]
   have hpow : K ^ 8 * A ^ 3 ≤ (C * P ^ 3) ^ 3 / K := by
     calc
-      _ = (A * K ^ 3) ^ 3 / K := by field_simp [ne_of_gt hK]
+      _ = (A * K ^ 3) ^ 3 / K := by
+        rw [eq_div_iff hK.ne']; ring
       _ ≤ _ := hdiv
   apply
     le_of_pow_le_pow_left₀ (by decide : 4 ≠ 0)
@@ -323,8 +324,9 @@ theorem sum_split_by_real_cutoff {n m : ℕ} {A B H : ℝ} (hA : 0 ≤ A) (hB : 
     _ ≤ 4 * A * Real.sqrt ((2 : ℝ) ^ m) + 7 * B * (Real.sqrt (Real.sqrt ((2 : ℝ) ^ (m + 1))))⁻¹ :=
       hbase
     _ ≤ _ :=
-      add_le_add (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hlo) (by positivity))
-        (mul_le_mul_of_nonneg_left hinv (by positivity))
+      add_le_add
+        (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hlo) (mul_nonneg (by norm_num only) hA))
+        (mul_le_mul_of_nonneg_left hinv (mul_nonneg (by norm_num only) hB))
 
 /-- Every real cutoff at least one lies between consecutive powers of two.
 
