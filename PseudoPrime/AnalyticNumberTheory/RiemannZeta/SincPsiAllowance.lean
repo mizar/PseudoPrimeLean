@@ -161,4 +161,15 @@ theorem psi_sinc_high (hRH : RiemannHypothesis) {x : ℝ} (hx : 1000000 ≤ x)
     split_ifs <;> norm_num only
   linarith only [psi_sinc_exp hRH hx, hk, allowance_8000 hl]
 
+/-- On the short transition band from 22 to 22.25, the extra pair of
+ordinates improves the reciprocal estimate on both windows. The resulting
+saving of 0.067 suffices for the theta margin at 22. -/
+theorem psi_sinc_transition (hRH : RiemannHypothesis) {x : ℝ} (hx : 1000000 ≤ x)
+    (hl : 22 ≤ Real.log x) (hu : Real.log x ≤ 89 / 4) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤ sincMain (Real.log x) - 67 / 1000 := by
+  have hk : sincHeadCoeff (Real.log x) = 11237 / 10000 := by
+    rw [sincHeadCoeff, ite_eq_right (by linarith only [hl] : ¬Real.log x ≤ 157 / 10),
+      ite_eq_right (by linarith only [hl] : ¬Real.log x ≤ 18), ite_eq_left (And.intro hl hu)]
+  linarith only [psi_sinc_exp hRH hx, hk, allowance_8000 (by linarith only [hl] : 18 ≤ Real.log x)]
+
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

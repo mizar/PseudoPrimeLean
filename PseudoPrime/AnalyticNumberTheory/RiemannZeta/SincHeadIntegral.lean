@@ -141,9 +141,10 @@ theorem sinc_log_window {x y : ℝ} (hx : 0 < x) (hy : |y - x| ≤ x / 250) :
   · linarith only [h y x hp hx (by linarith only [hx, (abs_le.mp hy).2])]
 
 /-- The phase coefficient for centered differences at log height L.
-The first two bands use disjoint pairs and the last uses reciprocals alone. -/
+Use pairs in the first two bands and again at the transition for theta. -/
 @[expose] noncomputable def sincHeadCoeff (L : ℝ) : ℝ :=
-  if L ≤ 157 / 10 then 9448 / 10000 else if L ≤ 18 then 11496 / 10000 else 11846 / 10000
+  if L ≤ 157 / 10 then 9448 / 10000 else if L ≤ 18 then 11496 / 10000
+  else if 22 ≤ L ∧ L ≤ 89 / 4 then 11237 / 10000 else 11846 / 10000
 
 /-- Both difference intervals have this same bound when their endpoints
 lie within x/250 of the center and log x ≥ 13.815. At 15.7 and 18 the
@@ -156,9 +157,11 @@ theorem sincHead_le_window (hRH : RiemannHypothesis) {x a b : ℝ} (hx : 0 < x)
   have h₁ : 1381 / 100 ≤ Real.log a := by linarith only [hl, (sinc_log_window hx ha).1]
   have h₂ := (sinc_log_window hx hb).2
   unfold sincHeadCoeff
-  split_ifs with h h'
+  split_ifs with h h' ht
   · exact sincHead_le_9448 hRH hp hab h₁ (by linarith only [h₂, h])
   · exact sincHead_le_11496 hRH hp hab h₁ (by linarith only [h₂, h'])
+  · exact sincHead_le_11237 hRH hp hab
+      (by linarith only [ht.1, (sinc_log_window hx ha).1]) (by linarith only [h₂, ht.2])
   · exact sincHead_le_11846 hRH hp hab
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta
