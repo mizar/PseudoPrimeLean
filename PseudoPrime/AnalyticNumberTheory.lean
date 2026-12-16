@@ -654,6 +654,9 @@ public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevThetaLeeNosal
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevLeeNosalPrimePowers
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiScaledSharpRH
 
+-- Keep the individual zero certificates in the default build without re-exporting them.
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100EndpointInterface
+
 /-!
 # Analytic number theory umbrella
 

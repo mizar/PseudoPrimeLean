@@ -21,7 +21,7 @@ import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCount100RH
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCount100PhaseRH
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaFiniteDerivative128
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaFiniteGridApprox
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100EndpointInterface
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100FastBounds
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100EndpointChecksNode01Lower
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100EndpointChecksNode01Upper
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100EndpointChecksNode02Lower
@@ -136,48 +136,33 @@ private def LowZero100RationalSigns : Prop :=
     let hi := fun t : ℚ ↦ (t ^ 2 + 1 / 4) * (RiemannXi.gridCompletedHalf t + 4 / 10 ^ 38)
     (1 < lo a ∧ hi b < 1) ∨ (1 < lo b ∧ hi a < 1)
 
+/-- Each rational bracket starts at height at least 14 and ends at most at 100.
+The finite check supplies the range for the approximation and the xi sign transfer. -/
+private theorem low_zero_bracket_range :
+    ∀ i : Fin 29, 14 ≤ lowZero100Lower i ∧ lowZero100Lower i + 1 / 100 ≤ 100 := by decide +kernel
+
+/-- The grid test requires absolute bounds on both endpoints. These follow from
+the positive lower limit and the common upper limit for the rational brackets. -/
+private theorem low_zero_grid_range (i : Fin 29) :
+    |lowZero100Lower i| ≤ 100 ∧ |lowZero100Lower i + 1 / 100| ≤ 100 := by
+  obtain ⟨ha, hb⟩ := low_zero_bracket_range i
+  exact
+    ⟨abs_le.mpr ⟨by linarith only [ha], by linarith only [hb]⟩,
+      abs_le.mpr ⟨by linarith only [ha], hb⟩⟩
+
 /-- The rational endpoint tests imply all critical-line xi sign changes.
 The endpoint height bounds are checked by exact finite arithmetic. -/
 private theorem low_zero_signs_of_rational (hs : LowZero100RationalSigns) :
     LowZero100SignChanges := by
-  have hpa : ∀ i : Fin 29, (0 : ℚ) ≤ lowZero100Lower i := by decide +kernel
-  have hbu : ∀ i : Fin 29, lowZero100Lower i + (1 / 100 : ℚ) ≤ 100 := by decide +kernel
   intro i
-  let a : ℚ := lowZero100Lower i
-  let b : ℚ := a + 1 / 100
-  have ha0 : 0 ≤ a := hpa i
-  have hb0 : 0 ≤ b := by
-    dsimp only [b]; linarith only [ha0]
-  have hb100 : b ≤ 100 := hbu i
-  have ha100 : |a| ≤ 100 := by
-    rw [abs_of_nonneg ha0]
-    dsimp only [b] at hb100
-    linarith only [hb100]
-  have hb100' : |b| ≤ 100 := by rwa [abs_of_nonneg hb0]
-  have hi := hs i
-  change
-    (1 < (a ^ 2 + 1 / 4) * (RiemannXi.gridCompletedHalf a - 4 / 10 ^ 38) ∧
-        (b ^ 2 + 1 / 4) * (RiemannXi.gridCompletedHalf b + 4 / 10 ^ 38) < 1) ∨
-      (1 < (b ^ 2 + 1 / 4) * (RiemannXi.gridCompletedHalf b - 4 / 10 ^ 38) ∧
-        (a ^ 2 + 1 / 4) * (RiemannXi.gridCompletedHalf a + 4 / 10 ^ 38) < 1) at hi
-  have hres :
-    ((RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (a : ℂ) * Complex.I)).re < 0 ∧
-        0 < (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (b : ℂ) * Complex.I)).re) ∨
-      ((RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (b : ℂ) * Complex.I)).re < 0 ∧
-        0 < (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (a : ℂ) * Complex.I)).re) := by
-    rcases hi with h | h
-    · exact Or.inl ⟨RiemannXi.grid_xi_neg a ha100 h.1, RiemannXi.grid_xi_pos b hb100' h.2⟩
-    · exact Or.inr ⟨RiemannXi.grid_xi_neg b hb100' h.1, RiemannXi.grid_xi_pos a ha100 h.2⟩
-  have hbR : (b : ℝ) = (lowZero100Lower i : ℝ) + 1 / 100 := by
-    simp only [a, b, Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat]
-  change
-    ((RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + ((lowZero100Lower i : ℝ) : ℂ) * Complex.I)).re < 0 ∧
-        0 <
-          (RiemannXi.riemannXi
-              (((1 / 2 : ℝ) : ℂ) + (((lowZero100Lower i : ℝ) + 1 / 100 : ℝ) : ℂ) * Complex.I)).re) ∨
-      _
-  rw [← hbR, Complex.ofReal_ratCast, Complex.ofReal_ratCast]
-  exact hres
+  obtain ⟨ha, hb⟩ := low_zero_grid_range i
+  have hc : ((lowZero100Lower i + 1 / 100 : ℚ) : ℝ) = (lowZero100Lower i : ℝ) + 1 / 100 := by
+    simp only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat]
+  dsimp only
+  rw [← hc, Complex.ofReal_ratCast, Complex.ofReal_ratCast]
+  rcases hs i with h | h
+  · exact Or.inl ⟨RiemannXi.grid_xi_neg _ ha h.1, RiemannXi.grid_xi_pos _ hb h.2⟩
+  · exact Or.inr ⟨RiemannXi.grid_xi_neg _ hb h.1, RiemannXi.grid_xi_pos _ ha h.2⟩
 
 /-- The finite Gaussian Mellin integrals, including their rigorous error
 budget, prove opposite endpoint signs in each candidate interval. The
@@ -583,782 +568,115 @@ theorem psi_piecewise_of_explicit (hRH : RiemannHypothesis) (hs : LowZero100Expl
     |Chebyshev.psi x - x| / Real.sqrt x ≤ psiPiecewiseEnvelope x := by
   exact psi_piecewise_of_taylor hRH (low_zero_taylor_of_explicit hs) hc hx
 
--- Combining all 29 independently verified endpoint pairs requires more elaboration steps.
-set_option maxHeartbeats 20000000 in
--- Each case instantiates and converts a separately verified endpoint pair.
-set_option linter.longDeclaration.maxLines 351 in
-/-- All 29 candidate intervals have opposite xi endpoint signs. Each pair follows from
-kernel-checked rational finite approximations and the uniform analytic error bounds; no RH
-assumption or external zero table is used. This supplies the input for the low-zero count and
-the global Lee–Nosal estimate. -/
-theorem low_zero_100_sign_changes : LowZero100SignChanges := by
-  intro i
-  fin_cases i
-  case
-    «0» =>
-    have h :=
-      endpoint_checked_signs (14473 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_01_lower_check.1 endpoint_01_upper_check.1
-        (Or.inl ⟨endpoint_01_lower_check.2, endpoint_01_upper_check.2⟩)
-    change
-      (let a : ℝ := (14473 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «1» =>
-    have h :=
-      endpoint_checked_signs (10763 / 512) (by norm_num only) (by norm_num only)
-        endpoint_02_lower_check.1 endpoint_02_upper_check.1
-        (Or.inr ⟨endpoint_02_upper_check.2, endpoint_02_lower_check.2⟩)
-    change
-      (let a : ℝ := (10763 / 512 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «2» =>
-    have h :=
-      endpoint_checked_signs (25611 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_03_lower_check.1 endpoint_03_upper_check.1
-        (Or.inl ⟨endpoint_03_lower_check.2, endpoint_03_upper_check.2⟩)
-    change
-      (let a : ℝ := (25611 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «3» =>
-    have h :=
-      endpoint_checked_signs (31155 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_04_lower_check.1 endpoint_04_upper_check.1
-        (Or.inr ⟨endpoint_04_upper_check.2, endpoint_04_lower_check.2⟩)
-    change
-      (let a : ℝ := (31155 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «4» =>
-    have h :=
-      endpoint_checked_signs (33725 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_05_lower_check.1 endpoint_05_upper_check.1
-        (Or.inl ⟨endpoint_05_lower_check.2, endpoint_05_upper_check.2⟩)
-    change
-      (let a : ℝ := (33725 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «5» =>
-    have h :=
-      endpoint_checked_signs (4811 / 128) (by norm_num only) (by norm_num only)
-        endpoint_06_lower_check.1 endpoint_06_upper_check.1
-        (Or.inr ⟨endpoint_06_upper_check.2, endpoint_06_lower_check.2⟩)
-    change
-      (let a : ℝ := (4811 / 128 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «6» =>
-    have h :=
-      endpoint_checked_signs (10475 / 256) (by norm_num only) (by norm_num only)
-        endpoint_07_lower_check.1 endpoint_07_upper_check.1
-        (Or.inl ⟨endpoint_07_lower_check.2, endpoint_07_upper_check.2⟩)
-    change
-      (let a : ℝ := (10475 / 256 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «7» =>
-    have h :=
-      endpoint_checked_signs (22183 / 512) (by norm_num only) (by norm_num only)
-        endpoint_08_lower_check.1 endpoint_08_upper_check.1
-        (Or.inr ⟨endpoint_08_upper_check.2, endpoint_08_lower_check.2⟩)
-    change
-      (let a : ℝ := (22183 / 512 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «8» =>
-    have h :=
-      endpoint_checked_signs (49157 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_09_lower_check.1 endpoint_09_upper_check.1
-        (Or.inl ⟨endpoint_09_lower_check.2, endpoint_09_upper_check.2⟩)
-    change
-      (let a : ℝ := (49157 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «9» =>
-    have h :=
-      endpoint_checked_signs (6371 / 128) (by norm_num only) (by norm_num only)
-        endpoint_10_lower_check.1 endpoint_10_upper_check.1
-        (Or.inr ⟨endpoint_10_upper_check.2, endpoint_10_lower_check.2⟩)
-    change
-      (let a : ℝ := (6371 / 128 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «10» =>
-    have h :=
-      endpoint_checked_signs (54241 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_11_lower_check.1 endpoint_11_upper_check.1
-        (Or.inl ⟨endpoint_11_lower_check.2, endpoint_11_upper_check.2⟩)
-    change
-      (let a : ℝ := (54241 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «11» =>
-    have h :=
-      endpoint_checked_signs (7225 / 128) (by norm_num only) (by norm_num only)
-        endpoint_12_lower_check.1 endpoint_12_upper_check.1
-        (Or.inr ⟨endpoint_12_upper_check.2, endpoint_12_lower_check.2⟩)
-    change
-      (let a : ℝ := (7225 / 128 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «12» =>
-    have h :=
-      endpoint_checked_signs (60771 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_13_lower_check.1 endpoint_13_upper_check.1
-        (Or.inl ⟨endpoint_13_lower_check.2, endpoint_13_upper_check.2⟩)
-    change
-      (let a : ℝ := (60771 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «13» =>
-    have h :=
-      endpoint_checked_signs (62291 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_14_lower_check.1 endpoint_14_upper_check.1
-        (Or.inr ⟨endpoint_14_upper_check.2, endpoint_14_lower_check.2⟩)
-    change
-      (let a : ℝ := (62291 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «14» =>
-    have h :=
-      endpoint_checked_signs (66675 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_15_lower_check.1 endpoint_15_upper_check.1
-        (Or.inl ⟨endpoint_15_lower_check.2, endpoint_15_upper_check.2⟩)
-    change
-      (let a : ℝ := (66675 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «15» =>
-    have h :=
-      endpoint_checked_signs (68689 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_16_lower_check.1 endpoint_16_upper_check.1
-        (Or.inr ⟨endpoint_16_upper_check.2, endpoint_16_lower_check.2⟩)
-    change
-      (let a : ℝ := (68689 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «16» =>
-    have h :=
-      endpoint_checked_signs (71215 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_17_lower_check.1 endpoint_17_upper_check.1
-        (Or.inl ⟨endpoint_17_lower_check.2, endpoint_17_upper_check.2⟩)
-    change
-      (let a : ℝ := (71215 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «17» =>
-    have h :=
-      endpoint_checked_signs (18449 / 256) (by norm_num only) (by norm_num only)
-        endpoint_18_lower_check.1 endpoint_18_upper_check.1
-        (Or.inr ⟨endpoint_18_upper_check.2, endpoint_18_lower_check.2⟩)
-    change
-      (let a : ℝ := (18449 / 256 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «18» =>
-    have h :=
-      endpoint_checked_signs (77521 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_19_lower_check.1 endpoint_19_upper_check.1
-        (Or.inl ⟨endpoint_19_lower_check.2, endpoint_19_upper_check.2⟩)
-    change
-      (let a : ℝ := (77521 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «19» =>
-    have h :=
-      endpoint_checked_signs (19749 / 256) (by norm_num only) (by norm_num only)
-        endpoint_20_lower_check.1 endpoint_20_upper_check.1
-        (Or.inr ⟨endpoint_20_upper_check.2, endpoint_20_lower_check.2⟩)
-    change
-      (let a : ℝ := (19749 / 256 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «20» =>
-    have h :=
-      endpoint_checked_signs (81241 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_21_lower_check.1 endpoint_21_upper_check.1
-        (Or.inl ⟨endpoint_21_lower_check.2, endpoint_21_upper_check.2⟩)
-    change
-      (let a : ℝ := (81241 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «21» =>
-    have h :=
-      endpoint_checked_signs (21225 / 256) (by norm_num only) (by norm_num only)
-        endpoint_22_lower_check.1 endpoint_22_upper_check.1
-        (Or.inr ⟨endpoint_22_upper_check.2, endpoint_22_lower_check.2⟩)
-    change
-      (let a : ℝ := (21225 / 256 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «22» =>
-    have h :=
-      endpoint_checked_signs (86769 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_23_lower_check.1 endpoint_23_upper_check.1
-        (Or.inl ⟨endpoint_23_lower_check.2, endpoint_23_upper_check.2⟩)
-    change
-      (let a : ℝ := (86769 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «23» =>
-    have h :=
-      endpoint_checked_signs (89523 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_24_lower_check.1 endpoint_24_upper_check.1
-        (Or.inr ⟨endpoint_24_upper_check.2, endpoint_24_lower_check.2⟩)
-    change
-      (let a : ℝ := (89523 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «24» =>
-    have h :=
-      endpoint_checked_signs (22735 / 256) (by norm_num only) (by norm_num only)
-        endpoint_25_lower_check.1 endpoint_25_upper_check.1
-        (Or.inl ⟨endpoint_25_lower_check.2, endpoint_25_upper_check.2⟩)
-    change
-      (let a : ℝ := (22735 / 256 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «25» =>
-    have h :=
-      endpoint_checked_signs (94711 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_26_lower_check.1 endpoint_26_upper_check.1
-        (Or.inr ⟨endpoint_26_upper_check.2, endpoint_26_lower_check.2⟩)
-    change
-      (let a : ℝ := (94711 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «26» =>
-    have h :=
-      endpoint_checked_signs (48461 / 512) (by norm_num only) (by norm_num only)
-        endpoint_27_lower_check.1 endpoint_27_upper_check.1
-        (Or.inl ⟨endpoint_27_lower_check.2, endpoint_27_upper_check.2⟩)
-    change
-      (let a : ℝ := (48461 / 512 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «27» =>
-    have h :=
-      endpoint_checked_signs (98171 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_28_lower_check.1 endpoint_28_upper_check.1
-        (Or.inr ⟨endpoint_28_upper_check.2, endpoint_28_lower_check.2⟩)
-    change
-      (let a : ℝ := (98171 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
-  case
-    «28» =>
-    have h :=
-      endpoint_checked_signs (101203 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_29_lower_check.1 endpoint_29_upper_check.1
-        (Or.inl ⟨endpoint_29_lower_check.2, endpoint_29_upper_check.2⟩)
-    change
-      (let a : ℝ := (101203 / 1024 : ℚ)
-      let b : ℝ := a + 1 / 100
-      let f := fun t : ℝ ↦ (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re
-      (f a < 0 ∧ 0 < f b) ∨ (f b < 0 ∧ 0 < f a))
-    simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using h
+/-- The phase check succeeds at the rational height and its finite value is below
+the negative threshold needed to certify the normalized zeta margin. -/
+private def NegativeEndpoint (t : ℚ) : Prop :=
+  endpointPrecisePhaseCheck t = true ∧ (endpointFastRotated t).1 < (-913 / 10000000 : ℚ)
 
--- Combining 58 independently checked margins requires more elaboration steps.
-set_option maxHeartbeats 20000000 in
--- Each case converts two exact rational certificates into real inequalities.
-set_option linter.longDeclaration.maxLines 409 in
+/-- The phase check succeeds at the rational height and its finite value is above
+the positive threshold needed to certify the normalized zeta margin. -/
+private def PositiveEndpoint (t : ℚ) : Prop :=
+  endpointPrecisePhaseCheck t = true ∧ (913 / 10000000 : ℚ) < (endpointFastRotated t).1
+
+/-- Match each bracket to its two kernel checks. The left endpoint is negative
+for even indices and positive for odd indices, with the opposite sign on the right. -/
+private theorem low_zero_endpoint_checks (i : Fin 29) :
+    let a := lowZero100Lower i
+    let b := a + 1 / 100
+    if i.val % 2 = 0 then NegativeEndpoint a ∧ PositiveEndpoint b
+    else PositiveEndpoint a ∧ NegativeEndpoint b := by
+  fin_cases i
+  · exact And.intro endpoint_01_lower_check endpoint_01_upper_check
+  · exact And.intro endpoint_02_lower_check endpoint_02_upper_check
+  · exact And.intro endpoint_03_lower_check endpoint_03_upper_check
+  · exact And.intro endpoint_04_lower_check endpoint_04_upper_check
+  · exact And.intro endpoint_05_lower_check endpoint_05_upper_check
+  · exact And.intro endpoint_06_lower_check endpoint_06_upper_check
+  · exact And.intro endpoint_07_lower_check endpoint_07_upper_check
+  · exact And.intro endpoint_08_lower_check endpoint_08_upper_check
+  · exact And.intro endpoint_09_lower_check endpoint_09_upper_check
+  · exact And.intro endpoint_10_lower_check endpoint_10_upper_check
+  · exact And.intro endpoint_11_lower_check endpoint_11_upper_check
+  · exact And.intro endpoint_12_lower_check endpoint_12_upper_check
+  · exact And.intro endpoint_13_lower_check endpoint_13_upper_check
+  · exact And.intro endpoint_14_lower_check endpoint_14_upper_check
+  · exact And.intro endpoint_15_lower_check endpoint_15_upper_check
+  · exact And.intro endpoint_16_lower_check endpoint_16_upper_check
+  · exact And.intro endpoint_17_lower_check endpoint_17_upper_check
+  · exact And.intro endpoint_18_lower_check endpoint_18_upper_check
+  · exact And.intro endpoint_19_lower_check endpoint_19_upper_check
+  · exact And.intro endpoint_20_lower_check endpoint_20_upper_check
+  · exact And.intro endpoint_21_lower_check endpoint_21_upper_check
+  · exact And.intro endpoint_22_lower_check endpoint_22_upper_check
+  · exact And.intro endpoint_23_lower_check endpoint_23_upper_check
+  · exact And.intro endpoint_24_lower_check endpoint_24_upper_check
+  · exact And.intro endpoint_25_lower_check endpoint_25_upper_check
+  · exact And.intro endpoint_26_lower_check endpoint_26_upper_check
+  · exact And.intro endpoint_27_lower_check endpoint_27_upper_check
+  · exact And.intro endpoint_28_lower_check endpoint_28_upper_check
+  · exact And.intro endpoint_29_lower_check endpoint_29_upper_check
+
+/-- On a bracket in the approximation range, transfer both rational checks to
+normalized zeta. The right endpoint uses the same rational increment after casting. -/
+private theorem endpoint_pair_margins {a : ℚ} (ha : 14 ≤ a) (hb : a + 1 / 100 ≤ 100) {p : Prop}
+    [Decidable p]
+    (h :
+      if p then NegativeEndpoint a ∧ PositiveEndpoint (a + 1 / 100)
+      else PositiveEndpoint a ∧ NegativeEndpoint (a + 1 / 100)) :
+    if p then
+      RiemannXi.normalizedZeta a < -(9 / 100000 : ℝ) ∧
+        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((a : ℝ) + 1 / 100)
+    else
+      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta a ∧
+        RiemannXi.normalizedZeta ((a : ℝ) + 1 / 100) < -(9 / 100000 : ℝ) := by
+  have ha' : a ≤ 100 := by linarith only [hb]
+  have hb' : 14 ≤ a + 1 / 100 := by linarith only [ha]
+  have hc : ((a + 1 / 100 : ℚ) : ℝ) = (a : ℝ) + 1 / 100 := by
+    simp only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat]
+  rw [← hc]
+  by_cases hp : p
+  · rw [ite_eq_left hp] at h ⊢
+    exact
+      ⟨endpoint_fast_negative_margin a ha ha' h.1.1 h.1.2,
+        endpoint_fast_positive_margin _ hb' hb h.2.1 h.2.2⟩
+  · rw [ite_eq_right hp] at h ⊢
+    exact
+      ⟨endpoint_fast_positive_margin a ha ha' h.1.1 h.1.2,
+        endpoint_fast_negative_margin _ hb' hb h.2.1 h.2.2⟩
+
 /-- All 58 candidate endpoints satisfy the prescribed alternating normalized zeta margins
 of `9/100000`. Each endpoint follows from a kernel-checked rational approximation and the
 uniform analytic error bound, without RH or an external numerical table. -/
 theorem low_zero_100_sign_margins : LowZero100SignMargins := by
   intro i
-  fin_cases i
-  case
-    «0» =>
-    change
-      RiemannXi.normalizedZeta ((14473 / 1024 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((14473 / 1024 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (14473 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_01_lower_check.1 endpoint_01_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((14473 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_01_upper_check.1 endpoint_01_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «1» =>
-    change
-      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((10763 / 512 : ℚ) : ℝ) ∧
-        RiemannXi.normalizedZeta (((10763 / 512 : ℚ) : ℝ) + 1 / 100) < -(9 / 100000 : ℝ)
-    have hl :=
-      endpoint_fast_positive_margin (10763 / 512) (by norm_num only) (by norm_num only)
-        endpoint_02_lower_check.1 endpoint_02_lower_check.2
-    have hu :=
-      endpoint_fast_negative_margin ((10763 / 512 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_02_upper_check.1 endpoint_02_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «2» =>
-    change
-      RiemannXi.normalizedZeta ((25611 / 1024 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((25611 / 1024 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (25611 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_03_lower_check.1 endpoint_03_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((25611 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_03_upper_check.1 endpoint_03_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «3» =>
-    change
-      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((31155 / 1024 : ℚ) : ℝ) ∧
-        RiemannXi.normalizedZeta (((31155 / 1024 : ℚ) : ℝ) + 1 / 100) < -(9 / 100000 : ℝ)
-    have hl :=
-      endpoint_fast_positive_margin (31155 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_04_lower_check.1 endpoint_04_lower_check.2
-    have hu :=
-      endpoint_fast_negative_margin ((31155 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_04_upper_check.1 endpoint_04_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «4» =>
-    change
-      RiemannXi.normalizedZeta ((33725 / 1024 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((33725 / 1024 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (33725 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_05_lower_check.1 endpoint_05_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((33725 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_05_upper_check.1 endpoint_05_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «5» =>
-    change
-      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((4811 / 128 : ℚ) : ℝ) ∧
-        RiemannXi.normalizedZeta (((4811 / 128 : ℚ) : ℝ) + 1 / 100) < -(9 / 100000 : ℝ)
-    have hl :=
-      endpoint_fast_positive_margin (4811 / 128) (by norm_num only) (by norm_num only)
-        endpoint_06_lower_check.1 endpoint_06_lower_check.2
-    have hu :=
-      endpoint_fast_negative_margin ((4811 / 128 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_06_upper_check.1 endpoint_06_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «6» =>
-    change
-      RiemannXi.normalizedZeta ((10475 / 256 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((10475 / 256 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (10475 / 256) (by norm_num only) (by norm_num only)
-        endpoint_07_lower_check.1 endpoint_07_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((10475 / 256 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_07_upper_check.1 endpoint_07_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «7» =>
-    change
-      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((22183 / 512 : ℚ) : ℝ) ∧
-        RiemannXi.normalizedZeta (((22183 / 512 : ℚ) : ℝ) + 1 / 100) < -(9 / 100000 : ℝ)
-    have hl :=
-      endpoint_fast_positive_margin (22183 / 512) (by norm_num only) (by norm_num only)
-        endpoint_08_lower_check.1 endpoint_08_lower_check.2
-    have hu :=
-      endpoint_fast_negative_margin ((22183 / 512 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_08_upper_check.1 endpoint_08_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «8» =>
-    change
-      RiemannXi.normalizedZeta ((49157 / 1024 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((49157 / 1024 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (49157 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_09_lower_check.1 endpoint_09_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((49157 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_09_upper_check.1 endpoint_09_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «9» =>
-    change
-      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((6371 / 128 : ℚ) : ℝ) ∧
-        RiemannXi.normalizedZeta (((6371 / 128 : ℚ) : ℝ) + 1 / 100) < -(9 / 100000 : ℝ)
-    have hl :=
-      endpoint_fast_positive_margin (6371 / 128) (by norm_num only) (by norm_num only)
-        endpoint_10_lower_check.1 endpoint_10_lower_check.2
-    have hu :=
-      endpoint_fast_negative_margin ((6371 / 128 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_10_upper_check.1 endpoint_10_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «10» =>
-    change
-      RiemannXi.normalizedZeta ((54241 / 1024 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((54241 / 1024 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (54241 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_11_lower_check.1 endpoint_11_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((54241 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_11_upper_check.1 endpoint_11_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «11» =>
-    change
-      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((7225 / 128 : ℚ) : ℝ) ∧
-        RiemannXi.normalizedZeta (((7225 / 128 : ℚ) : ℝ) + 1 / 100) < -(9 / 100000 : ℝ)
-    have hl :=
-      endpoint_fast_positive_margin (7225 / 128) (by norm_num only) (by norm_num only)
-        endpoint_12_lower_check.1 endpoint_12_lower_check.2
-    have hu :=
-      endpoint_fast_negative_margin ((7225 / 128 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_12_upper_check.1 endpoint_12_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «12» =>
-    change
-      RiemannXi.normalizedZeta ((60771 / 1024 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((60771 / 1024 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (60771 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_13_lower_check.1 endpoint_13_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((60771 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_13_upper_check.1 endpoint_13_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «13» =>
-    change
-      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((62291 / 1024 : ℚ) : ℝ) ∧
-        RiemannXi.normalizedZeta (((62291 / 1024 : ℚ) : ℝ) + 1 / 100) < -(9 / 100000 : ℝ)
-    have hl :=
-      endpoint_fast_positive_margin (62291 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_14_lower_check.1 endpoint_14_lower_check.2
-    have hu :=
-      endpoint_fast_negative_margin ((62291 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_14_upper_check.1 endpoint_14_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «14» =>
-    change
-      RiemannXi.normalizedZeta ((66675 / 1024 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((66675 / 1024 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (66675 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_15_lower_check.1 endpoint_15_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((66675 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_15_upper_check.1 endpoint_15_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «15» =>
-    change
-      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((68689 / 1024 : ℚ) : ℝ) ∧
-        RiemannXi.normalizedZeta (((68689 / 1024 : ℚ) : ℝ) + 1 / 100) < -(9 / 100000 : ℝ)
-    have hl :=
-      endpoint_fast_positive_margin (68689 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_16_lower_check.1 endpoint_16_lower_check.2
-    have hu :=
-      endpoint_fast_negative_margin ((68689 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_16_upper_check.1 endpoint_16_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «16» =>
-    change
-      RiemannXi.normalizedZeta ((71215 / 1024 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((71215 / 1024 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (71215 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_17_lower_check.1 endpoint_17_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((71215 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_17_upper_check.1 endpoint_17_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «17» =>
-    change
-      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((18449 / 256 : ℚ) : ℝ) ∧
-        RiemannXi.normalizedZeta (((18449 / 256 : ℚ) : ℝ) + 1 / 100) < -(9 / 100000 : ℝ)
-    have hl :=
-      endpoint_fast_positive_margin (18449 / 256) (by norm_num only) (by norm_num only)
-        endpoint_18_lower_check.1 endpoint_18_lower_check.2
-    have hu :=
-      endpoint_fast_negative_margin ((18449 / 256 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_18_upper_check.1 endpoint_18_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «18» =>
-    change
-      RiemannXi.normalizedZeta ((77521 / 1024 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((77521 / 1024 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (77521 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_19_lower_check.1 endpoint_19_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((77521 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_19_upper_check.1 endpoint_19_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «19» =>
-    change
-      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((19749 / 256 : ℚ) : ℝ) ∧
-        RiemannXi.normalizedZeta (((19749 / 256 : ℚ) : ℝ) + 1 / 100) < -(9 / 100000 : ℝ)
-    have hl :=
-      endpoint_fast_positive_margin (19749 / 256) (by norm_num only) (by norm_num only)
-        endpoint_20_lower_check.1 endpoint_20_lower_check.2
-    have hu :=
-      endpoint_fast_negative_margin ((19749 / 256 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_20_upper_check.1 endpoint_20_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «20» =>
-    change
-      RiemannXi.normalizedZeta ((81241 / 1024 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((81241 / 1024 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (81241 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_21_lower_check.1 endpoint_21_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((81241 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_21_upper_check.1 endpoint_21_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «21» =>
-    change
-      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((21225 / 256 : ℚ) : ℝ) ∧
-        RiemannXi.normalizedZeta (((21225 / 256 : ℚ) : ℝ) + 1 / 100) < -(9 / 100000 : ℝ)
-    have hl :=
-      endpoint_fast_positive_margin (21225 / 256) (by norm_num only) (by norm_num only)
-        endpoint_22_lower_check.1 endpoint_22_lower_check.2
-    have hu :=
-      endpoint_fast_negative_margin ((21225 / 256 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_22_upper_check.1 endpoint_22_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «22» =>
-    change
-      RiemannXi.normalizedZeta ((86769 / 1024 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((86769 / 1024 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (86769 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_23_lower_check.1 endpoint_23_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((86769 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_23_upper_check.1 endpoint_23_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «23» =>
-    change
-      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((89523 / 1024 : ℚ) : ℝ) ∧
-        RiemannXi.normalizedZeta (((89523 / 1024 : ℚ) : ℝ) + 1 / 100) < -(9 / 100000 : ℝ)
-    have hl :=
-      endpoint_fast_positive_margin (89523 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_24_lower_check.1 endpoint_24_lower_check.2
-    have hu :=
-      endpoint_fast_negative_margin ((89523 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_24_upper_check.1 endpoint_24_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «24» =>
-    change
-      RiemannXi.normalizedZeta ((22735 / 256 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((22735 / 256 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (22735 / 256) (by norm_num only) (by norm_num only)
-        endpoint_25_lower_check.1 endpoint_25_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((22735 / 256 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_25_upper_check.1 endpoint_25_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «25» =>
-    change
-      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((94711 / 1024 : ℚ) : ℝ) ∧
-        RiemannXi.normalizedZeta (((94711 / 1024 : ℚ) : ℝ) + 1 / 100) < -(9 / 100000 : ℝ)
-    have hl :=
-      endpoint_fast_positive_margin (94711 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_26_lower_check.1 endpoint_26_lower_check.2
-    have hu :=
-      endpoint_fast_negative_margin ((94711 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_26_upper_check.1 endpoint_26_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «26» =>
-    change
-      RiemannXi.normalizedZeta ((48461 / 512 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((48461 / 512 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (48461 / 512) (by norm_num only) (by norm_num only)
-        endpoint_27_lower_check.1 endpoint_27_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((48461 / 512 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_27_upper_check.1 endpoint_27_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «27» =>
-    change
-      (9 / 100000 : ℝ) < RiemannXi.normalizedZeta ((98171 / 1024 : ℚ) : ℝ) ∧
-        RiemannXi.normalizedZeta (((98171 / 1024 : ℚ) : ℝ) + 1 / 100) < -(9 / 100000 : ℝ)
-    have hl :=
-      endpoint_fast_positive_margin (98171 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_28_lower_check.1 endpoint_28_lower_check.2
-    have hu :=
-      endpoint_fast_negative_margin ((98171 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_28_upper_check.1 endpoint_28_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
-  case
-    «28» =>
-    change
-      RiemannXi.normalizedZeta ((101203 / 1024 : ℚ) : ℝ) < -(9 / 100000 : ℝ) ∧
-        (9 / 100000 : ℝ) < RiemannXi.normalizedZeta (((101203 / 1024 : ℚ) : ℝ) + 1 / 100)
-    have hl :=
-      endpoint_fast_negative_margin (101203 / 1024) (by norm_num only) (by norm_num only)
-        endpoint_29_lower_check.1 endpoint_29_lower_check.2
-    have hu :=
-      endpoint_fast_positive_margin ((101203 / 1024 : ℚ) + 1 / 100) (by norm_num only)
-        (by norm_num only) endpoint_29_upper_check.1 endpoint_29_upper_check.2
-    constructor
-    · exact hl
-    · simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hu
+  exact
+    endpoint_pair_margins (low_zero_bracket_range i).1 (low_zero_bracket_range i).2 (p :=
+      i.val % 2 = 0) (low_zero_endpoint_checks i)
+
+/-- Opposite normalized zeta margins give opposite xi signs on each bracket.
+Both heights are at least 14, so the sign transfer reverses the two signs. -/
+private theorem low_zero_signs_of_margins (hm : LowZero100SignMargins) : LowZero100SignChanges := by
+  intro i
+  have ha : (14 : ℝ) ≤ lowZero100Lower i := by exact_mod_cast (low_zero_bracket_range i).1
+  have hb : (14 : ℝ) ≤ (lowZero100Lower i : ℝ) + 1 / 100 := by linarith only [ha]
+  have h := hm i
+  dsimp only at h
+  split at h
+  · exact
+      Or.inr
+        ⟨(RiemannXi.normalized_zeta_xi_sign hb).1 (by linarith only [h.2]),
+          (RiemannXi.normalized_zeta_xi_sign ha).2 (by linarith only [h.1])⟩
+  · exact
+      Or.inl
+        ⟨(RiemannXi.normalized_zeta_xi_sign ha).1 (by linarith only [h.1]),
+          (RiemannXi.normalized_zeta_xi_sign hb).2 (by linarith only [h.2])⟩
+
+/-- All 29 candidate intervals have opposite xi endpoint signs. Each pair follows from
+kernel-checked rational finite approximations and the uniform analytic error bounds; no RH
+assumption or external zero table is used. This supplies the input for the low-zero count and
+the global Lee–Nosal estimate. -/
+theorem low_zero_100_sign_changes : LowZero100SignChanges := by
+  exact low_zero_signs_of_margins low_zero_100_sign_margins
 
 /-- There are 29 strictly increasing positive critical-line zeta zeros through height 100,
 each in its internally certified candidate interval. The endpoint sign changes and continuity
