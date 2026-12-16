@@ -215,7 +215,7 @@ of `(1 + y²)⁻¹`. This supplies the vertical-integrability hypothesis for Mel
 theorem verticalIntegrable_mellinLogKernel {σ : ℝ} (hσ0 : σ ≠ 0) :
     Complex.VerticalIntegrable (fun s : ℂ ↦ (s : ℂ)⁻¹ ^ 2) σ := by
   unfold Complex.VerticalIntegrable
-  have hc : (0 : ℝ) < min (σ ^ 2) 1 := lt_min (by positivity) one_pos
+  have hc : (0 : ℝ) < min (σ ^ 2) 1 := lt_min (sq_pos_of_ne_zero hσ0) one_pos
   apply MeasureTheory.Integrable.mono' (integrable_inv_one_add_sq.const_mul (min (σ ^ 2) 1)⁻¹)
   · fun_prop (disch := exact ne_zero_add_mul_I_of_re_ne_zero hσ0 _)
   · filter_upwards with y
@@ -223,8 +223,7 @@ theorem verticalIntegrable_mellinLogKernel {σ : ℝ} (hσ0 : σ ≠ 0) :
       rw [norm_pow, norm_inv, inv_pow]
     rw [hnorm, ← mul_inv, ← one_div, ← one_div]
     have hb := min_sq_one_mul_le_norm_add_mul_I_sq σ y
-    have hcy : 0 < min (σ ^ 2) 1 * (1 + y ^ 2) := mul_pos hc (by positivity)
-    exact one_div_le_one_div_of_le hcy hb
+    exact one_div_le_one_div_of_le (mul_pos hc (add_pos_of_pos_of_nonneg one_pos (sq_nonneg y))) hb
 
 /-- If `σ ≠ 0` and `σ ≠ -1`, the reciprocal kernel `s ↦ (s * (s + 1))⁻¹` is integrable on
 the vertical line with real coordinate `σ`. Multiplying the two squared-norm lower bounds
@@ -237,8 +236,8 @@ theorem verticalIntegrable_mellinReciprocalKernel {σ : ℝ} (hσ0 : σ ≠ 0) (
     intro h
     apply hσ1
     linarith only [h]
-  have hc1 : (0 : ℝ) < min (σ ^ 2) 1 := lt_min (by positivity) one_pos
-  have hc2 : (0 : ℝ) < min ((σ + 1) ^ 2) 1 := lt_min (by positivity) one_pos
+  have hc1 : (0 : ℝ) < min (σ ^ 2) 1 := lt_min (sq_pos_of_ne_zero hσ0) one_pos
+  have hc2 : (0 : ℝ) < min ((σ + 1) ^ 2) 1 := lt_min (sq_pos_of_ne_zero hσ1') one_pos
   set c : ℝ := Real.sqrt (min (σ ^ 2) 1 * min ((σ + 1) ^ 2) 1) with hc_def
   have hc : 0 < c := Real.sqrt_pos.mpr (mul_pos hc1 hc2)
   have hne (y : ℝ) : (σ : ℂ) + y * Complex.I ≠ 0 ∧ (σ : ℂ) + y * Complex.I + 1 ≠ 0 := by
@@ -266,21 +265,14 @@ theorem verticalIntegrable_mellinReciprocalKernel {σ : ℝ} (hσ0 : σ ≠ 0) (
     have e2 := min_sq_one_mul_le_norm_add_mul_I_sq (σ + 1) y
     rw [← hs_def] at e1
     rw [← hs1] at e2
-    have hsq : min (σ ^ 2) 1 * min ((σ + 1) ^ 2) 1 * (1 + y ^ 2) ^ 2 ≤ (‖s‖ * ‖s + 1‖) ^ 2 := by
-      calc
-        min (σ ^ 2) 1 * min ((σ + 1) ^ 2) 1 * (1 + y ^ 2) ^ 2 =
-            (min (σ ^ 2) 1 * (1 + y ^ 2)) * (min ((σ + 1) ^ 2) 1 * (1 + y ^ 2)) :=
-          by ring
-        _ ≤ ‖s‖ ^ 2 * ‖s + 1‖ ^ 2 := mul_le_mul e1 e2 (by positivity) (by positivity)
-        _ = (‖s‖ * ‖s + 1‖) ^ 2 := by ring
+    have hy : 0 < 1 + y ^ 2 := add_pos_of_pos_of_nonneg one_pos (sq_nonneg y)
     have hprod : c * (1 + y ^ 2) ≤ ‖s‖ * ‖s + 1‖ := by
-      have h := Real.sqrt_le_sqrt hsq
-      rwa [show min (σ ^ 2) 1 * min ((σ + 1) ^ 2) 1 * (1 + y ^ 2) ^ 2 = (c * (1 + y ^ 2)) ^ 2 by
-          rw [mul_pow, hc_def, Real.sq_sqrt (mul_nonneg hc1.le hc2.le)],
-        Real.sqrt_sq (by positivity), Real.sqrt_sq (by positivity)] at h
+      apply le_of_sq_le_sq _ (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+      rw [mul_pow, mul_pow, hc_def, Real.sq_sqrt (mul_pos hc1 hc2).le, sq (1 + y ^ 2),
+        mul_mul_mul_comm]
+      exact mul_le_mul e1 e2 (mul_pos hc2 hy).le (sq_nonneg _)
     rw [hnorm, ← mul_inv, ← one_div, ← one_div]
-    have hcy : 0 < c * (1 + y ^ 2) := mul_pos hc (by positivity)
-    exact one_div_le_one_div_of_le hcy hprod
+    exact one_div_le_one_div_of_le (mul_pos hc hy) hprod
 
 /-- For `t > 0`, the reciprocal weight is the complex cast of `max (1 - t) 0`.
 A split at `t = 1` identifies the indicator with this continuous expression, used below to

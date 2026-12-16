@@ -49,9 +49,9 @@ theorem triangular18_upper_main_deriv {u : ℝ} (hu : 0 < u) :
   apply h.congr_deriv
   norm_num only
   rw [hp]
-  field_simp [hu.ne']
+  rw [mul_inv_cancel_right₀ hu.ne']
   simp only [neg_div] at hm
-  rw [hm]
+  rw [neg_div, hm]
   ring
 
 /-- The upper Abel main integral from one to exp 36 equals 40 minus 4 exp 18.
@@ -101,7 +101,7 @@ theorem triangular18_upper_variation_deriv {u : ℝ} (hu : 0 < u) :
   apply h.congr_deriv
   norm_num only
   rw [hp]
-  field_simp [hu.ne']
+  rw [mul_neg, mul_left_comm _ 2, mul_inv_cancel_right₀ hu.ne', neg_div]
   ring
 
 /-- On the upper support interval, the derivative has negative sign and

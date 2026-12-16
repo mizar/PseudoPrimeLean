@@ -56,10 +56,6 @@ theorem logLogMellin_hasDerivAt {s t : ℝ} (ht : 1 < t) :
   · rfl
   · dsimp only [Function.comp_apply]
     rw [show 1 - s - 1 = -s by ring, ← hpow]
-    field_simp (disch :=
-      first
-      | exact ht0.ne'
-      | exact (Real.log_pos ht).ne')
     ring
 
 /-- For `s>1`, the logarithmic moment primitive tends to zero at infinity.

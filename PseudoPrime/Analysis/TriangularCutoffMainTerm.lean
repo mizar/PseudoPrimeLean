@@ -33,9 +33,9 @@ theorem triangular18_cutoff_main_deriv {u : ℝ} (hu : 0 < u) :
   apply h.congr_deriv
   norm_num only
   rw [hp]
-  field_simp [hu.ne']
+  rw [mul_neg, mul_inv_cancel_right₀ hu.ne']
   simp only [neg_div] at hm
-  rw [hm]
+  rw [neg_div, hm]
   ring
 
 /-- The cutoff derivative main-term integral equals -32 minus 4 exp(-18).

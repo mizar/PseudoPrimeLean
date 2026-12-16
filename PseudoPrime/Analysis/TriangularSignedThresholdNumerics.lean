@@ -64,80 +64,18 @@ theorem triangular_threshold_scale_costs {L : ℝ} (hL : (2000000000000 : ℝ) �
   let x := (282924 / 1000000 : ℝ) * L ^ 2
   have h := triangular_threshold_scale_bounds hL
   change 1 < x ∧ L / 2 ≤ Real.sqrt x ∧ Real.sqrt x ≤ L ∧ x ^ (1 / 4 : ℝ) ≤ L / 1000000 at h
-  have hLp : 0 < L := by linarith only [hL]
-  have hsmall : x ^ (-9 / 16 : ℝ) ≤ ((10000 / 5319 : ℝ) / L) * (1 / 31 : ℝ) := by
-    have hxlarge : (31 : ℝ) ^ 16 ≤ x := by
-      dsimp only [x]; nlinarith only [hL]
-    have hpos : 0 < x := by linarith only [h.1]
-    have hpowfac : x ^ (-9 / 16 : ℝ) = (Real.sqrt x)⁻¹ * (x ^ (1 / 16 : ℝ))⁻¹ := by
-      calc
-        x ^ (-9 / 16 : ℝ) = x ^ ((-1 / 2 : ℝ) + (-1 / 16 : ℝ)) := by
-          congr 1; ring
-        _ = x ^ (-1 / 2 : ℝ) * x ^ (-1 / 16 : ℝ) := Real.rpow_add hpos _ _
-        _ = (Real.sqrt x)⁻¹ * (x ^ (1 / 16 : ℝ))⁻¹ := by
-          rw [show (-1 / 2 : ℝ) = -(1 / 2) by ring, Real.rpow_neg hpos.le]
-          rw [← Real.sqrt_eq_rpow]
-          rw [show (-1 / 16 : ℝ) = -(1 / 16) by ring, Real.rpow_neg hpos.le]
-    have hsqrtLower : (5319 / 10000 : ℝ) * L ≤ Real.sqrt x := by
-      have hc : (5319 / 10000 : ℝ) ^ 2 ≤ 282924 / 1000000 := by norm_num only
-      have hsq := mul_le_mul_of_nonneg_right hc (sq_nonneg L)
-      have hy : 0 ≤ (5319 / 10000 : ℝ) * L := mul_nonneg (by norm_num only) (le_of_lt hLp)
-      dsimp only [x]
-      exact
-        (Real.le_sqrt hy (mul_nonneg (by norm_num only) (sq_nonneg L))).2 (by nlinarith only [hsq])
-    have hsqrtInv : (Real.sqrt x)⁻¹ ≤ ((10000 / 5319 : ℝ) / L) := by
-      have h :=
-        one_div_le_one_div_of_le (mul_pos (by norm_num only) hLp : (0 : ℝ) < (5319 / 10000) * L)
-          hsqrtLower
-      have heq : (1 : ℝ) / ((5319 / 10000 : ℝ) * L) = (10000 / 5319 : ℝ) / L := by
-        field_simp [hLp.ne']
-      rw [heq] at h
-      simpa only [one_div] using h
-    have hroot16 : (31 : ℝ) ≤ x ^ (1 / 16 : ℝ) := by
-      have hm :=
-        Real.rpow_le_rpow (by norm_num only : (0 : ℝ) ≤ (31 : ℝ) ^ 16) hxlarge
-          (by norm_num only : (0 : ℝ) ≤ (1 / 16 : ℝ))
-      have he : ((31 : ℝ) ^ 16) ^ (1 / 16 : ℝ) = 31 := by
-        rw [← Real.rpow_natCast]
-        rw [← Real.rpow_mul (by norm_num only : (0 : ℝ) ≤ 31)]
-        norm_num only
-      rw [he] at hm
-      exact hm
-    have hinv' : 1 / (x ^ (1 / 16 : ℝ)) ≤ 1 / 31 :=
-      one_div_le_one_div_of_le (by norm_num only : (0 : ℝ) < 31) hroot16
-    have hinv : (x ^ (1 / 16 : ℝ))⁻¹ ≤ (1 / 31 : ℝ) := by simpa only [one_div] using hinv'
-    rw [hpowfac]
-    exact
-      mul_le_mul hsqrtInv hinv (inv_nonneg.mpr (Real.rpow_nonneg hpos.le _))
-        (div_nonneg (by norm_num only) hLp.le)
-  have hratio : (L + 284) / L ≤ (1001 / 1000 : ℝ) := by
-    apply (div_le_iff₀ hLp).2
-    nlinarith only [hL]
-  have ht : 4000000000000 * (L + 284) * x ^ (-9 / 16 : ℝ) ≤ 244000000000 := by
-    have h1 :=
-      mul_le_mul_of_nonneg_left hsmall
-        (show 0 ≤ 4000000000000 * (L + 284) from
-          mul_nonneg (by norm_num only) (by linarith only [hLp]))
-    have h2 :
-      4000000000000 * (L + 284) * (((10000 / 5319 : ℝ) / L) * (1 / 31 : ℝ)) ≤ 244000000000 := by
-      have heq :
-        4000000000000 * (L + 284) * (((10000 / 5319 : ℝ) / L) * (1 / 31 : ℝ)) =
-          (40000000000000000 / 164889 : ℝ) * ((L + 284) / L) := by
-        field_simp [hLp.ne']
-        ring
-      rw [heq]
-      have hd :=
-        mul_le_mul_of_nonneg_left hratio (by norm_num only : (0 : ℝ) ≤ 40000000000000000 / 164889)
-      have hc : (40000000000000000 / 164889 : ℝ) * (1001 / 1000) ≤ 244000000000 := by norm_num only
-      nlinarith only [hd, hc]
-    exact h1.trans h2
+  have hmin : (284000 : ℝ) ≤ L := by linarith only [hL]
+  have ht :=
+    triangular_scale_cost_le (a := 5319 / 10000) (b := 31) (zero_lt_one.trans h.1) hmin
+      (by norm_num only) (by norm_num only)
+      (by
+        dsimp only [x]; nlinarith only [sq_nonneg L])
+      (by
+        dsimp only [x]; nlinarith only [hL])
+  norm_num only at ht
   have hC : 165000 + 4000000000000 * (L + 284) * x ^ (-9 / 16 : ℝ) ≤ (123 / 1000 : ℝ) * L := by
     linarith only [ht, hL]
-  have hd : 0 < Real.sqrt x - 1 := by linarith only [h.2.1, hL]
-  have hB : 36 * L / (Real.sqrt x - 1) ≤ 100 := by
-    apply (div_le_iff₀ hd).mpr
-    nlinarith only [h.2.1, hL]
-  exact ⟨hC, hB⟩
+  exact ⟨hC, triangular_root_cost_le hmin h.2.1⟩
 
 /-- For L>=2 trillion, the square root of (282924/1000000)L^2 is at least
 (5319/10000)L. Compare nonnegative squares using the strict rational coefficient margin. -/

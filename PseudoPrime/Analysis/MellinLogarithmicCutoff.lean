@@ -27,7 +27,7 @@ theorem log_eighth_power_cutoff_le {y : ℝ} (hy : 2 ≤ y) :
     rw [pow_succ]
     nlinarith only [hm, hp]
   exact
-    (Real.log_le_log (by positivity) hpow).trans_eq
+    (Real.log_le_log (add_pos_of_nonneg_of_pos (pow_nonneg hy0 8) (by norm_num only)) hpow).trans_eq
       (by
         rw [Real.log_pow]; norm_num only)
 
@@ -51,7 +51,7 @@ theorem rpow_cutoff_le_log_fourth {c x : ℝ} (hx : 0 < x) (hy : 2 ≤ Real.log 
   have hsq : L ^ 2 ≤ 81 * Real.log y ^ 2 := by
     change L ≤ 9 * Real.log y at hL
     nlinarith only [hL0, hL, sq_nonneg (9 * Real.log y - L)]
-  have hm := mul_le_mul_of_nonneg_left hsq (show 0 ≤ 4 * Real.log y by positivity)
+  have hm := mul_le_mul_of_nonneg_left hsq (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 4) hly)
   have hb : (4 * Real.log y) * L ^ 2 ≤ c * y := by
     change 324 * Real.log y ^ 3 ≤ c * y at hsmall
     nlinarith only [hm, hsmall]
@@ -95,7 +95,7 @@ theorem eventually_log_correction_le {A : ℝ} (hA : 0 ≤ A) :
     ha hx
   have hl : 0 < Real.log x := (by norm_num only : (0 : ℝ) < 2).trans_le hx
   have hp := pow_le_pow_left₀ hl.le (show Real.log x ≤ 1 + Real.log x by linarith only) 4
-  have hm := mul_le_mul_of_nonneg_left hp (mul_nonneg hA (by positivity : 0 ≤ 1 + Real.log x))
+  have hm := mul_le_mul_of_nonneg_left hp (mul_nonneg hA (add_nonneg zero_le_one hl.le))
   rw [Real.rpow_one] at ha
   apply (le_div_iff₀ (pow_pos hl 4)).mpr
   have he : A * (1 + Real.log x) * (1 + Real.log x) ^ 4 = A * (1 + Real.log x) ^ 5 := by ring

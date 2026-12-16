@@ -140,7 +140,8 @@ theorem triangular18_cutoff_scaled_variation_le {x : ℝ} (hx : 0 < x) :
     rw [abs_div, abs_of_pos hx]
     dsimp only [g]
     rw [hp]
-    field_simp [hx.ne', (Real.rpow_pos_of_pos hx (3 / 4)).ne']
+    rw [div_mul_eq_mul_div, div_mul_eq_mul_div (x ^ (3 / 4 : ℝ)), mul_left_comm,
+      mul_div_cancel₀ _ (Real.rpow_pos_of_pos hx (3 / 4)).ne']
   rw [intervalIntegral.integral_congr he, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_comp_div g hx.ne', mul_div_cancel_right₀ _ hx.ne', div_self hx.ne',
     smul_eq_mul]

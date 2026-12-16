@@ -35,7 +35,8 @@ theorem triangular18_signed_large_scale_bounds {L : ℝ} (hL : (22000000000000 :
   have hquad : (L / 2) ^ 2 ≤ x := by
     change (L / 2) ^ 2 ≤ (282924 / 1000000 : ℝ) * L ^ 2
     nlinarith only [hcl']
-  have hl : L / 2 ≤ Real.sqrt x := by exact (Real.le_sqrt (by positivity) (by positivity)).2 hquad
+  have hl : L / 2 ≤ Real.sqrt x :=
+    (Real.le_sqrt (half_pos hLp).le (zero_lt_one.trans hx).le).2 hquad
   have hu : Real.sqrt x ≤ L := by
     apply (Real.sqrt_le_iff).2
     constructor
@@ -55,6 +56,55 @@ theorem triangular18_signed_large_scale_bounds {L : ℝ} (hL : (22000000000000 :
     nlinarith only [ht, hu, hpow, hp, hLp]
   exact ⟨hx, hl, hu, hquarter⟩
 
+/-- For positive x and b with b^16 ≤ x, bound the inverse sixteenth root by 1/b.
+Monotonicity of real powers gives the root estimate used in the triangular error term. -/
+private theorem inv_sixteenth_root_le {x b : ℝ} (hb : 0 < b) (h : b ^ 16 ≤ x) :
+    (x ^ (1 / 16 : ℝ))⁻¹ ≤ b⁻¹ := by
+  have he : (b ^ 16) ^ (1 / 16 : ℝ) = b := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hb.le]
+    norm_num only [Real.rpow_one]
+  have hm := Real.rpow_le_rpow (pow_nonneg hb.le 16) h (by norm_num only : (0 : ℝ) ≤ 1 / 16)
+  rw [he] at hm
+  exact inv_anti₀ hb hm
+
+/-- Positive lower bounds aL and b for the square and sixteenth roots of x give
+a bound on x^(-9/16). Split the exponent to estimate the two inverse factors. -/
+private theorem triangular_power_le {x L a b : ℝ} (hx : 0 < x) (hL : 0 < L) (ha : 0 < a)
+    (hb : 0 < b) (hs : (a * L) ^ 2 ≤ x) (hr : b ^ 16 ≤ x) :
+    x ^ (-9 / 16 : ℝ) ≤ (a * L)⁻¹ * b⁻¹ := by
+  have hp := mul_pos ha hL
+  have he := (Real.le_sqrt hp.le hx.le).2 hs
+  rw [show (-9 / 16 : ℝ) = -(1 / 2) + -(1 / 16) by ring, Real.rpow_add hx, Real.rpow_neg hx.le,
+    Real.rpow_neg hx.le, ← Real.sqrt_eq_rpow]
+  exact
+    mul_le_mul (inv_anti₀ hp he) (inv_sixteenth_root_le hb hr)
+      (inv_nonneg.mpr (Real.rpow_nonneg hx.le _)) (inv_nonneg.mpr hp.le)
+
+/-- For L ≥ 284000 and positive root bounds aL and b, the triangular error term
+is at most 4·10^12 times 1.001/(ab). Factor out (L + 284)/L for the four scale ranges. -/
+theorem triangular_scale_cost_le {x L a b : ℝ} (hx : 0 < x) (hL : 284000 ≤ L) (ha : 0 < a)
+    (hb : 0 < b) (hs : (a * L) ^ 2 ≤ x) (hr : b ^ 16 ≤ x) :
+    4000000000000 * (L + 284) * x ^ (-9 / 16 : ℝ) ≤ 4000000000000 * a⁻¹ * b⁻¹ * (1001 / 1000) := by
+  have hp : 0 < L := by linarith only [hL]
+  have hc := triangular_power_le hx hp ha hb hs hr
+  have hm : 0 ≤ 4000000000000 * (L + 284) :=
+    mul_nonneg (by norm_num only) (add_nonneg hp.le (by norm_num only))
+  apply (mul_le_mul_of_nonneg_left hc hm).trans
+  rw [show
+      4000000000000 * (L + 284) * ((a * L)⁻¹ * b⁻¹) = 4000000000000 * a⁻¹ * b⁻¹ * ((L + 284) / L) by
+      rw [mul_inv_rev]; ring]
+  apply
+    mul_le_mul_of_nonneg_left _
+      (mul_nonneg (mul_nonneg (by norm_num only) (inv_nonneg.mpr ha.le)) (inv_nonneg.mpr hb.le))
+  exact (div_le_iff₀ hp).2 (by linarith only [hL])
+
+/-- If L ≥ 284000 and the square root of x is at least L/2, then the correction
+36L/(sqrt x - 1) is at most 100. Clear the positive denominator in the scale costs. -/
+theorem triangular_root_cost_le {x L : ℝ} (hL : 284000 ≤ L) (h : L / 2 ≤ Real.sqrt x) :
+    36 * L / (Real.sqrt x - 1) ≤ 100 := by
+  have hd : 0 < Real.sqrt x - 1 := by linarith only [h, hL]
+  exact (div_le_iff₀ hd).2 (by linarith only [h, hL])
+
 /-- For L at least 22 trillion, use x^(1/16) ≥ 43 and sqrt(x) ≥ 531L/1000
 to bound the signed cost by L/125. The square-root correction remains at most 100. -/
 theorem triangular18_signed_large_scale_costs {L : ℝ} (hL : (22000000000000 : ℝ) ≤ L) :
@@ -64,71 +114,18 @@ theorem triangular18_signed_large_scale_costs {L : ℝ} (hL : (22000000000000 : 
   let x := (282924 / 1000000 : ℝ) * L ^ 2
   have h := triangular18_signed_large_scale_bounds hL
   change 1 < x ∧ L / 2 ≤ Real.sqrt x ∧ Real.sqrt x ≤ L ∧ x ^ (1 / 4 : ℝ) ≤ L / 1000000 at h
-  have hLp : 0 < L := by linarith only [hL]
-  have hsmall : x ^ (-9 / 16 : ℝ) ≤ ((1000 / 531 : ℝ) / L) * (1 / 43 : ℝ) := by
-    have hxlarge : (43 : ℝ) ^ 16 ≤ x := by
-      dsimp only [x]; nlinarith only [hL]
-    have hpos : 0 < x := by linarith only [h.1]
-    have hpowfac : x ^ (-9 / 16 : ℝ) = (Real.sqrt x)⁻¹ * (x ^ (1 / 16 : ℝ))⁻¹ := by
-      calc
-        x ^ (-9 / 16 : ℝ) = x ^ ((-1 / 2 : ℝ) + (-1 / 16 : ℝ)) := by
-          congr 1; ring
-        _ = x ^ (-1 / 2 : ℝ) * x ^ (-1 / 16 : ℝ) := Real.rpow_add hpos _ _
-        _ = (Real.sqrt x)⁻¹ * (x ^ (1 / 16 : ℝ))⁻¹ := by
-          rw [show (-1 / 2 : ℝ) = -(1 / 2) by ring, Real.rpow_neg hpos.le]
-          rw [← Real.sqrt_eq_rpow]
-          rw [show (-1 / 16 : ℝ) = -(1 / 16) by ring, Real.rpow_neg hpos.le]
-    have hsqrtLower : (531 / 1000 : ℝ) * L ≤ Real.sqrt x := by
-      have hc : (531 / 1000 : ℝ) ^ 2 ≤ 282924 / 1000000 := by norm_num only
-      have hsq := mul_le_mul_of_nonneg_right hc (sq_nonneg L)
-      have hy : 0 ≤ (531 / 1000 : ℝ) * L := mul_nonneg (by norm_num only) (le_of_lt hLp)
-      dsimp only [x]
-      exact (Real.le_sqrt hy (by positivity)).2 (by nlinarith only [hsq])
-    have hsqrtInv : (Real.sqrt x)⁻¹ ≤ ((1000 / 531 : ℝ) / L) := by
-      have h := one_div_le_one_div_of_le (by positivity : (0 : ℝ) < (531 / 1000) * L) hsqrtLower
-      have heq : (1 : ℝ) / ((531 / 1000 : ℝ) * L) = (1000 / 531 : ℝ) / L := by field_simp
-      rw [heq] at h
-      simpa only [one_div] using h
-    have hroot16 : (43 : ℝ) ≤ x ^ (1 / 16 : ℝ) := by
-      have hm :=
-        Real.rpow_le_rpow (by positivity : (0 : ℝ) ≤ (43 : ℝ) ^ 16) hxlarge
-          (by norm_num only : (0 : ℝ) ≤ (1 / 16 : ℝ))
-      have he : ((43 : ℝ) ^ 16) ^ (1 / 16 : ℝ) = 43 := by
-        rw [← Real.rpow_natCast]
-        rw [← Real.rpow_mul (by positivity : (0 : ℝ) ≤ 43)]
-        norm_num only
-      rw [he] at hm
-      exact hm
-    have hinv' : 1 / (x ^ (1 / 16 : ℝ)) ≤ 1 / 43 :=
-      one_div_le_one_div_of_le (by norm_num only : (0 : ℝ) < 43) hroot16
-    have hinv : (x ^ (1 / 16 : ℝ))⁻¹ ≤ (1 / 43 : ℝ) := by simpa only [one_div] using hinv'
-    rw [hpowfac]
-    exact mul_le_mul hsqrtInv hinv (by positivity) (by positivity)
-  have hratio : (L + 284) / L ≤ (1001 / 1000 : ℝ) := by
-    apply (div_le_iff₀ hLp).2
-    nlinarith only [hL]
-  have ht : 4000000000000 * (L + 284) * x ^ (-9 / 16 : ℝ) ≤ 175400000000 := by
-    have h1 := mul_le_mul_of_nonneg_left hsmall (show 0 ≤ 4000000000000 * (L + 284) by positivity)
-    have h2 :
-      4000000000000 * (L + 284) * (((1000 / 531 : ℝ) / L) * (1 / 43 : ℝ)) ≤ 175400000000 := by
-      have heq :
-        4000000000000 * (L + 284) * (((1000 / 531 : ℝ) / L) * (1 / 43 : ℝ)) =
-          (4000000000000000 / 22833 : ℝ) * ((L + 284) / L) := by
-        field_simp
-        ring
-      rw [heq]
-      have hd :=
-        mul_le_mul_of_nonneg_left hratio (by norm_num only : (0 : ℝ) ≤ 4000000000000000 / 22833)
-      have hc : (4000000000000000 / 22833 : ℝ) * (1001 / 1000) ≤ 175400000000 := by norm_num only
-      nlinarith only [hd, hc]
-    exact h1.trans h2
+  have hmin : (284000 : ℝ) ≤ L := by linarith only [hL]
+  have ht :=
+    triangular_scale_cost_le (a := 531 / 1000) (b := 43) (zero_lt_one.trans h.1) hmin
+      (by norm_num only) (by norm_num only)
+      (by
+        dsimp only [x]; nlinarith only [sq_nonneg L])
+      (by
+        dsimp only [x]; nlinarith only [hL])
+  norm_num only at ht
   have hC : 165000 + 4000000000000 * (L + 284) * x ^ (-9 / 16 : ℝ) ≤ L / 125 := by
     linarith only [ht, hL]
-  have hd : 0 < Real.sqrt x - 1 := by linarith only [h.2.1, hL]
-  have hB : 36 * L / (Real.sqrt x - 1) ≤ 100 := by
-    apply (div_le_iff₀ hd).mpr
-    nlinarith only [h.2.1, hL]
-  exact ⟨hC, hB⟩
+  exact ⟨hC, triangular_root_cost_le hmin h.2.1⟩
 
 /-- For L at least 22 trillion, the rational coefficient-0.282924 margin gives
 (3601/100)L < (677/10)sqrt((282924/1000000)L^2).
