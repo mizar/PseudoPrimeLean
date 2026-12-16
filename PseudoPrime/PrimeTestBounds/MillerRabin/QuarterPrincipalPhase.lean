@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalZeros
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiSign100RH
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Signs
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCount100RH
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAbel570
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.FiniteZeroSums

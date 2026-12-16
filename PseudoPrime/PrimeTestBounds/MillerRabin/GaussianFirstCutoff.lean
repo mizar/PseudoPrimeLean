@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianCutoffPhase
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianSmoothedTail
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiSign100RH
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Signs
 import all PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Bounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhasePairs644
 

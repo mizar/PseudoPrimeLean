@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SelectedZeroExhaustion
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCombinedAbove100RH
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiSign100RH
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Signs
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroHeadDistance100
 
 /-! # Combined height-100 budget after subtracting selected copies -/

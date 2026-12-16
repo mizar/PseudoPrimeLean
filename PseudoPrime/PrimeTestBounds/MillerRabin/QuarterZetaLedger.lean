@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiSign100RH
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Signs
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCount100RH
 
 /-! # Certified low zero ordinates for quarter-kernel phase sums -/

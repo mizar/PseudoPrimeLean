@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianFirstCutoff
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincTailAnchorRH
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiSign100RH
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Signs
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroConjugateSum
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianFirstCutoff
 import all PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Bounds

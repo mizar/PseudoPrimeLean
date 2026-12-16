@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterKernel644
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalZeros
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiSign100RH
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Signs
 
 /-! # The fixed phase kernel and the high-zero envelope in section 122 -/
 

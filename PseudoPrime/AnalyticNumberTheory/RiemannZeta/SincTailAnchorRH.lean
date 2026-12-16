@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroReciprocalIntegratedRH
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.OrdinateTailRetainedRH
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiSign100RH
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Signs
 public import PseudoPrime.Analysis.NumericalLogBounds
 
 /-! # Height-100 boundary terms for the sinc-weighted zero sum -/

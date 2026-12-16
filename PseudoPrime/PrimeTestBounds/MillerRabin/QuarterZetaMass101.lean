@@ -8,7 +8,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterWeightedZeta
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalZeros
 import all PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Bounds
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiSign100RH
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Signs
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCount100RH
 
 /-! # Certified height-100 zeta mass for section 101 -/

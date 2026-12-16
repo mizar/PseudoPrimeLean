@@ -9,7 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhaseTail644
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroHeightCounting
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalZeros
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiSign100RH
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Signs
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCount100RH
 
 /-! # Conjugate pairing of the 29 low ordinates for the section 122 phase kernel -/
