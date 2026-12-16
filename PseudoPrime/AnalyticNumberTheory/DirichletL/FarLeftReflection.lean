@@ -189,6 +189,14 @@ theorem logDeriv_L_reflection_leftVertical {N : ℕ} [NeZero N] {χ : DirichletC
       rw [hbridge_s, hFeq, hbridge_1s]
       ring
 
+/-- The Mangoldt series at three is nonnegative term by term. Both left-edge
+estimates use it to control the reflected logarithmic derivative. -/
+theorem mangoldt_three_nonneg :
+    0 ≤ ∑' n : ℕ, ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (3 : ℝ) := by
+  exact
+    tsum_nonneg fun n =>
+      div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+
 /--
 For a primitive nontrivial character with nontrivial inverse and fixed `A`,
 there is `D ≥ 0` bounding the ordinary logarithmic derivative by `D * (|T|+1)`
@@ -207,8 +215,7 @@ theorem norm_L_logDeriv_farLeft_bound (A : ℕ) {N : ℕ} [NeZero N] {χ : Diric
               D * (|T| + 1) := by
   obtain ⟨CΓ, hCΓnonneg, hCΓ⟩ := gammaLogDeriv_fixed_strip_bound A
   set M3 : ℝ := ∑' n : ℕ, ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (3 : ℝ) with hM3_def
-  have hM3nonneg : 0 ≤ M3 :=
-    tsum_nonneg fun n => div_nonneg ArithmeticFunction.vonMangoldt_nonneg (by positivity)
+  have hM3nonneg : 0 ≤ M3 := mangoldt_three_nonneg
   set D : ℝ := ‖Complex.log (N : ℂ)‖ + M3 + 2 * CΓ with hD_def
   have hDnonneg : 0 ≤ D := by
     rw [hD_def]

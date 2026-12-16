@@ -55,9 +55,6 @@ theorem reciprocalKernel_left_norm_bound {N : ℕ} [NeZero N] {χ : DirichletCha
   rw [← hs_def] at hden
   have hpow := General.norm_cpow_leftVertical_sub_one hx A t
   rw [← hs_def] at hpow
-  have hsnorm_pos : (0 : ℝ) < ‖s‖ * ‖s - 1‖ := by
-    have h1t : (0 : ℝ) < 1 + t ^ 2 := by positivity
-    linarith only [hden, h1t]
   have hK_eq :
     ‖dirichletReciprocalContourKernel x χ s‖ =
       ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (-(A : ℝ) - 3 / 2) / (‖s‖ * ‖s - 1‖) := by
@@ -70,11 +67,11 @@ theorem reciprocalKernel_left_norm_bound {N : ℕ} [NeZero N] {χ : DirichletCha
   rw [hK_eq]
   have hLnn : (0 : ℝ) ≤ ‖logDeriv (DirichletCharacter.LFunction χ) s‖ := norm_nonneg _
   have hxpow_pos : (0 : ℝ) < x ^ (-(A : ℝ) - 3 / 2) := Real.rpow_pos_of_pos hx _
-  have h1t_pos : (0 : ℝ) < 1 + t ^ 2 := by positivity
+  have h1t_pos : (0 : ℝ) < 1 + t ^ 2 := add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg t)
   calc
     ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (-(A : ℝ) - 3 / 2) / (‖s‖ * ‖s - 1‖) ≤
         ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (-(A : ℝ) - 3 / 2) / (1 + t ^ 2) :=
-      div_le_div_of_nonneg_left (by positivity) h1t_pos hden
+      div_le_div_of_nonneg_left (mul_nonneg hLnn hxpow_pos.le) h1t_pos hden
     _ ≤ D * (((A : ℝ) + 5) ^ 2 + 1 + Real.log (|t| + 2)) * x ^ (-(A : ℝ) - 3 / 2) / (1 + t ^ 2) :=
       div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hL hxpow_pos.le) h1t_pos.le
     _ = D * x ^ (-(A : ℝ) - 3 / 2) * (((A : ℝ) + 5) ^ 2 + 1 + Real.log (|t| + 2)) / (1 + t ^ 2) :=
@@ -111,7 +108,7 @@ theorem reciprocalKernel_left_envelope {N : ℕ} [NeZero N] {χ : DirichletChara
     rw [hBA_def]
     nlinarith only [sq_nonneg ((A : ℝ) + 5)]
   have htlog_nn : (0 : ℝ) ≤ Real.log (|t| + 2) := Real.log_nonneg (by linarith only [abs_nonneg t])
-  have htsq_pos : (0 : ℝ) < 1 + t ^ 2 := by positivity
+  have htsq_pos : (0 : ℝ) < 1 + t ^ 2 := add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg t)
   have hxpow_nn : (0 : ℝ) ≤ x ^ (-(A : ℝ) - 3 / 2) := (Real.rpow_pos_of_pos hx _).le
   have hstep : BA + Real.log (|t| + 2) ≤ BA * (1 + Real.log (|t| + 2)) := by
     nlinarith only [hBA1, htlog_nn]
@@ -278,6 +275,35 @@ theorem tendsto_reciprocal_left_height_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
 
 /-! ### `A → ∞`: the fixed-`A` whole-line integral vanishes — the left-edge argument's completion -/
 
+/-- For x > 1, a shifted left-edge bound forces the integral sequence to tend to zero.
+Factoring out the fixed shift reduces both kernels to geometric decay times a quadratic. -/
+theorem tendsto_left_edge_of_bound {x D : ℝ} (hx : 1 < x) (hD : 0 ≤ D) (c : ℝ) {f : ℕ → ℂ}
+    (hf :
+      ∀ A : ℕ,
+        2 ≤ A →
+          ‖f A‖ ≤
+            D * x ^ (-(A : ℝ) - c) * (((A : ℝ) + 5) ^ 2 + 1) * General.logQuadraticEnvelopeMass) :
+    Filter.Tendsto f Filter.atTop (nhds 0) := by
+  have hxpos := zero_lt_one.trans hx
+  have hr0 := inv_nonneg.mpr hxpos.le
+  have hgeom := General.tendsto_add_one_pow_mul_pow_of_lt_one 2 hr0 (inv_lt_one_of_one_lt₀ hx)
+  let K := D * x ^ (-c) * General.logQuadraticEnvelopeMass * 26
+  apply squeeze_zero_norm' (a := fun A : ℕ ↦ K * (((A : ℝ) + 1) ^ 2 * (x⁻¹) ^ A))
+  · filter_upwards [Filter.eventually_ge_atTop 2] with A hA
+    refine (hf A hA).trans ?_
+    have hp : ((A : ℝ) + 5) ^ 2 + 1 ≤ 26 * (((A : ℝ) + 1) ^ 2) := by
+      nlinarith only [Nat.cast_nonneg (α := ℝ) A, sq_nonneg (A : ℝ)]
+    refine
+      (mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hp (mul_nonneg hD (Real.rpow_nonneg hxpos.le _)))
+            General.logQuadraticEnvelopeMass_nonneg).trans_eq
+        ?_
+    rw [show -(A : ℝ) - c = -c + -(A : ℝ) by ring, Real.rpow_add hxpos,
+      Real.rpow_neg hxpos.le (A : ℝ), Real.rpow_natCast, ← inv_pow]
+    dsimp only [K]
+    ring
+  · simpa only [mul_zero] using hgeom.const_mul K
+
 /-- For a primitive nontrivial character with nontrivial inverse and `x > 1`, the
 whole reciprocal-kernel integral on `Re s = -A-1/2` tends to zero as `A → ∞`.
 A single logarithmic-derivative coefficient bounds its norm by a constant times
@@ -292,65 +318,8 @@ theorem tendsto_reciprocal_left_integral {N : ℕ} [NeZero N] {χ : DirichletCha
       Filter.atTop (nhds 0) := by
   have hxpos : (0 : ℝ) < x := lt_trans zero_lt_one hx
   obtain ⟨D, hDnn, hD⟩ := L_logDeriv_leftVertical_bound hprimitive hne hinv
-  set r : ℝ := x⁻¹ with hr_def
-  have hr0 : (0 : ℝ) ≤ r := by
-    rw [hr_def]
-    positivity
-  have hr1 : r < 1 := by
-    rw [hr_def]
-    exact inv_lt_one_of_one_lt₀ hx
-  have hxpow_split : ∀ A : ℕ, x ^ (-(A : ℝ) - 3 / 2) = x ^ (-(3 : ℝ) / 2) * r ^ A := by
-    intro A
-    rw [hr_def, show -(A : ℝ) - 3 / 2 = -(3 : ℝ) / 2 + -(A : ℝ) from by ring, Real.rpow_add hxpos,
-      Real.rpow_neg hxpos.le, Real.rpow_natCast, ← inv_pow]
-  have hpoly_le : ∀ A : ℕ, ((A : ℝ) + 5) ^ 2 + 1 ≤ 26 * (((A : ℝ) + 1) ^ 2) := by
-    intro A
-    have hAnn : (0 : ℝ) ≤ (A : ℝ) := Nat.cast_nonneg A
-    nlinarith only [hAnn, sq_nonneg (A : ℝ)]
-  set K : ℝ := D * x ^ (-(3 : ℝ) / 2) * General.logQuadraticEnvelopeMass * 26 with hK_def
-  have hbound :
-    ∀ A : ℕ,
-      2 ≤ A →
-        ‖∫ t : ℝ,
-              dirichletReciprocalContourKernel x χ
-                (((-(A : ℝ) - 1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)‖ ≤
-          K * (((A : ℝ) + 1) ^ 2 * r ^ A) := by
-    intro A hA
-    have hI := reciprocalKernel_left_integral_le hxpos hA hDnn (fun t => hD A hA t)
-    calc
-      ‖∫ t : ℝ,
-              dirichletReciprocalContourKernel x χ
-                (((-(A : ℝ) - 1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)‖ ≤
-          D * x ^ (-(A : ℝ) - 3 / 2) * (((A : ℝ) + 5) ^ 2 + 1) * General.logQuadraticEnvelopeMass :=
-        hI
-      _ =
-          D * (x ^ (-(3 : ℝ) / 2) * r ^ A) * (((A : ℝ) + 5) ^ 2 + 1) *
-            General.logQuadraticEnvelopeMass :=
-        by rw [hxpow_split A]
-      _ ≤
-          D * (x ^ (-(3 : ℝ) / 2) * r ^ A) * (26 * (((A : ℝ) + 1) ^ 2)) *
-            General.logQuadraticEnvelopeMass :=
-        by
-        have hMassnn : (0 : ℝ) ≤ General.logQuadraticEnvelopeMass :=
-          General.logQuadraticEnvelopeMass_nonneg
-        have hxpow_nn : (0 : ℝ) ≤ x ^ (-(3 : ℝ) / 2) := (Real.rpow_pos_of_pos hxpos _).le
-        have hrpow_nn : (0 : ℝ) ≤ r ^ A := by positivity
-        exact
-          mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_left (hpoly_le A)
-              (mul_nonneg hDnn (mul_nonneg hxpow_nn hrpow_nn)))
-            hMassnn
-      _ = K * (((A : ℝ) + 1) ^ 2 * r ^ A) := by
-        rw [hK_def]
-        ring
-  have hgeom :
-    Filter.Tendsto (fun A : ℕ ↦ K * (((A : ℝ) + 1) ^ 2 * r ^ A)) Filter.atTop (nhds 0) := by
-    have h1 : Filter.Tendsto (fun A : ℕ ↦ ((A : ℝ) + 1) ^ 2 * r ^ A) Filter.atTop (nhds 0) :=
-      General.tendsto_add_one_pow_mul_pow_of_lt_one 2 hr0 hr1
-    simpa only [mul_zero] using h1.const_mul K
-  apply squeeze_zero_norm' (a := fun A : ℕ ↦ K * (((A : ℝ) + 1) ^ 2 * r ^ A))
-  · filter_upwards [Filter.eventually_ge_atTop 2] with A hA
-    exact hbound A hA
-  · exact hgeom
+  apply tendsto_left_edge_of_bound hx hDnn (3 / 2)
+  intro A hA
+  exact reciprocalKernel_left_integral_le hxpos hA hDnn (fun t => hD A hA t)
 
 end PseudoPrime.AnalyticNumberTheory.DirichletL

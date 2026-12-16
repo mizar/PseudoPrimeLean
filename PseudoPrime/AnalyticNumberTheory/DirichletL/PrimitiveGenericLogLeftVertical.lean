@@ -118,62 +118,9 @@ theorem tendsto_logKernel_left_integral {N : ℕ} [NeZero N] {χ : DirichletChar
       Filter.atTop (nhds 0) := by
   have hxpos : (0 : ℝ) < x := by linarith only [hx]
   obtain ⟨D, hDnn, hD⟩ := L_logDeriv_leftVertical_bound hprimitive hne hinv
-  have hMassnn : (0 : ℝ) ≤ General.logQuadraticEnvelopeMass :=
-    General.logQuadraticEnvelopeMass_nonneg
-  set r : ℝ := x⁻¹ with hr_def
-  have hr0 : (0 : ℝ) ≤ r := by
-    rw [hr_def]
-    positivity
-  have hr1 : r < 1 := by
-    rw [hr_def]
-    exact inv_lt_one_of_one_lt₀ hx
-  have hxpow_split : ∀ A : ℕ, x ^ (-(A : ℝ) - 1 / 2) = x ^ (-(1 : ℝ) / 2) * r ^ A := by
-    intro A
-    rw [hr_def, show -(A : ℝ) - 1 / 2 = -(1 : ℝ) / 2 + -(A : ℝ) by ring, Real.rpow_add hxpos,
-      Real.rpow_neg hxpos.le, Real.rpow_natCast, ← inv_pow]
-  have hpoly_le : ∀ A : ℕ, ((A : ℝ) + 5) ^ 2 + 1 ≤ 26 * (((A : ℝ) + 1) ^ 2) := by
-    intro A
-    have hAnn : (0 : ℝ) ≤ (A : ℝ) := Nat.cast_nonneg A
-    nlinarith only [hAnn, sq_nonneg (A : ℝ)]
-  set K : ℝ := D * x ^ (-(1 : ℝ) / 2) * General.logQuadraticEnvelopeMass * 26 with hK_def
-  have hKnn : (0 : ℝ) ≤ K := by
-    rw [hK_def]
-    positivity
-  have hbound :
-    ∀ A : ℕ,
-      2 ≤ A →
-        ‖∫ t : ℝ,
-              dirichletLogContourKernel x χ (((-(A : ℝ) - 1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)‖ ≤
-          K * (((A : ℝ) + 1) ^ 2 * r ^ A) := by
-    intro A hA
-    have hI := logKernel_left_integral_bound hxpos hA hDnn (fun t => hD A hA t)
-    have hxApow_nn : (0 : ℝ) ≤ x ^ (-(1 : ℝ) / 2) := (Real.rpow_pos_of_pos hxpos _).le
-    have hrApow_nn : (0 : ℝ) ≤ r ^ A := by positivity
-    calc
-      ‖∫ t : ℝ,
-              dirichletLogContourKernel x χ (((-(A : ℝ) - 1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)‖ ≤
-          D * x ^ (-(A : ℝ) - 1 / 2) * (((A : ℝ) + 5) ^ 2 + 1) * General.logQuadraticEnvelopeMass :=
-        hI
-      _ =
-          D * (x ^ (-(1 : ℝ) / 2) * r ^ A) * (((A : ℝ) + 5) ^ 2 + 1) *
-            General.logQuadraticEnvelopeMass :=
-        by rw [hxpow_split A]
-      _ ≤
-          D * (x ^ (-(1 : ℝ) / 2) * r ^ A) * (26 * (((A : ℝ) + 1) ^ 2)) *
-            General.logQuadraticEnvelopeMass :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hpoly_le A) (by positivity)) hMassnn
-      _ = K * (((A : ℝ) + 1) ^ 2 * r ^ A) := by
-        rw [hK_def]
-        ring
-  have hgeom :
-    Filter.Tendsto (fun A : ℕ => K * (((A : ℝ) + 1) ^ 2 * r ^ A)) Filter.atTop (nhds 0) := by
-    have h1 : Filter.Tendsto (fun A : ℕ => ((A : ℝ) + 1) ^ 2 * r ^ A) Filter.atTop (nhds 0) :=
-      General.tendsto_add_one_pow_mul_pow_of_lt_one 2 hr0 hr1
-    simpa only [mul_zero] using h1.const_mul K
-  apply squeeze_zero_norm' (a := fun A : ℕ => K * (((A : ℝ) + 1) ^ 2 * r ^ A))
-  · filter_upwards [Filter.eventually_ge_atTop 2] with A hA
-    exact hbound A hA
-  · exact hgeom
+  apply tendsto_left_edge_of_bound hx hDnn (1 / 2)
+  intro A hA
+  exact logKernel_left_integral_bound hxpos hA hDnn (fun t => hD A hA t)
 
 /--
 For a primitive nontrivial character with nontrivial inverse, `x > 0`, and `A ≥ 2`,

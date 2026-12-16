@@ -87,13 +87,14 @@ theorem norm_reciprocalKernel_horizontal_le {N : ℕ} [NeZero N] {χ : Dirichlet
     ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (σ - 1) ≤
       ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x :=
     mul_le_mul_of_nonneg_left hxσ_le (norm_nonneg _)
-  have h2 : (0 : ℝ) ≤ ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (σ - 1) := by positivity
+  have h2 : (0 : ℝ) ≤ ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (σ - 1) :=
+    mul_nonneg (norm_nonneg _) hxσpos.le
   have h3 : T ^ 2 ≤ ‖s‖ * ‖s - 1‖ := by
     calc
       T ^ 2 = |T| * |T| := by rw [← sq_abs T, sq]
       _ ≤ ‖s‖ * ‖s - 1‖ :=
         mul_le_mul hsnorm_ge hs1norm_ge htabs_pos.le (le_trans htabs_pos.le hsnorm_ge)
-  have hTsq_pos : (0 : ℝ) < T ^ 2 := by positivity
+  have hTsq_pos := sq_pos_of_ne_zero hT
   calc
     ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (σ - 1) / (‖s‖ * ‖s - 1‖) ≤
         ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (σ - 1) / T ^ 2 :=

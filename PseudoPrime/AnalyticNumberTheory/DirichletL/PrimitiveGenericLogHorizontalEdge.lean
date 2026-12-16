@@ -63,11 +63,11 @@ theorem norm_logKernel_horizontal_le {N : ℕ} [NeZero N] {χ : DirichletCharact
       ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ 2 :=
     mul_le_mul_of_nonneg_left hxσ_le (norm_nonneg _)
   have hnum_nonneg : (0 : ℝ) ≤ ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ σ := by
-    positivity
+    exact mul_nonneg (norm_nonneg _) (Real.rpow_nonneg hxpos.le _)
   have hden : T ^ 2 ≤ ‖s‖ ^ 2 := by
     rw [← sq_abs T]
     exact pow_le_pow_left₀ htabs_pos.le hsnorm_ge 2
-  have hT2_pos : (0 : ℝ) < T ^ 2 := by positivity
+  have hT2_pos := sq_pos_of_ne_zero hT
   calc
     ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ σ / ‖s‖ ^ 2 ≤
         ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ σ / T ^ 2 :=
@@ -75,7 +75,7 @@ theorem norm_logKernel_horizontal_le {N : ℕ} [NeZero N] {χ : DirichletCharact
     _ ≤ ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ 2 / T ^ 2 :=
       div_le_div_of_nonneg_right hnum hT2_pos.le
     _ = ‖logDeriv (DirichletCharacter.LFunction χ) s‖ / T ^ 2 * x ^ 2 := by ring
-    _ ≤ η * x ^ 2 := by exact mul_le_mul_of_nonneg_right hL (by positivity)
+    _ ≤ η * x ^ 2 := mul_le_mul_of_nonneg_right hL (sq_nonneg x)
     _ = x ^ 2 * η := by ring
 
 /--
@@ -257,11 +257,11 @@ theorem norm_logKernel_farLeft_le {N : ℕ} [NeZero N] {χ : DirichletCharacter 
       ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * 1 :=
     mul_le_mul_of_nonneg_left hxσ_le (norm_nonneg _)
   have hnum_nonneg : (0 : ℝ) ≤ ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ σ := by
-    positivity
+    exact mul_nonneg (norm_nonneg _) (Real.rpow_nonneg hxpos.le _)
   have hden : T ^ 2 ≤ ‖s‖ ^ 2 := by
     rw [← sq_abs T]
     exact pow_le_pow_left₀ htabs_pos.le hsnorm_ge 2
-  have hT2_pos : (0 : ℝ) < T ^ 2 := by positivity
+  have hT2_pos := sq_pos_of_ne_zero hT
   calc
     ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ σ / ‖s‖ ^ 2 ≤
         ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ σ / T ^ 2 :=
@@ -308,31 +308,16 @@ theorem logKernel_farLeft_heightBound_GRH (A : ℕ) (hA : 2 ≤ A) {N : ℕ} [Ne
   set η : ℕ → ℝ := fun k => D * (T k + 1) / (T k) ^ 2 with hη_def
   set L : ℝ := |(-2 : ℝ) - (-(A : ℝ) - 1 / 2)| with hL_def
   set μ : ℕ → ℝ := fun k => η k * L with hμ_def
-  have hη_tendsto : Filter.Tendsto η Filter.atTop (nhds 0) := by
-    have h2D_tendsto : Filter.Tendsto (fun k : ℕ => 2 * D / T k) Filter.atTop (nhds 0) :=
-      tendsto_const_nhds.div_atTop hT_tendsto
-    have hupper : ∀ᶠ k : ℕ in Filter.atTop, η k ≤ 2 * D / T k := by
-      filter_upwards [hT_tendsto.eventually_ge_atTop (1 : ℝ)] with k hk
-      have hTk_pos : 0 < T k := lt_of_lt_of_le zero_lt_one hk
-      rw [hη_def, div_le_div_iff₀ (by positivity) hTk_pos]
-      have h1 : D * (T k + 1) ≤ D * (2 * T k) := by nlinarith only [hDnonneg, hk]
-      nlinarith only [h1, hDnonneg, hk]
-    have hlower : ∀ᶠ k : ℕ in Filter.atTop, (0 : ℝ) ≤ η k := by
-      filter_upwards [hT_tendsto.eventually_gt_atTop (0 : ℝ)] with k hk
-      exact div_nonneg (mul_nonneg hDnonneg (add_nonneg hk.le zero_le_one)) (by positivity)
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h2D_tendsto hlower hupper
+  have hη_tendsto : Filter.Tendsto η Filter.atTop (nhds 0) :=
+    tendsto_farLeft_majorant hT_tendsto hDnonneg
+  have hge (k : ℕ) : 1 ≤ T k :=
+    (le_add_of_nonneg_left (Nat.cast_nonneg k)).trans
+      (primitiveHorizontalHeightSeq_ge hN2 hGRH hprimitive hne hinv k)
+  have hpos (k : ℕ) := zero_lt_one.trans_le (hge k)
   refine ⟨μ, by simpa only [hμ_def, zero_mul] using hη_tendsto.mul_const L, fun k => ⟨?_, ?_⟩⟩
-  · have hTk_ge1 : 1 ≤ T k := by
-      have h := primitiveHorizontalHeightSeq_ge hN2 hGRH hprimitive hne hinv k
-      have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-      rw [hT_def]
-      have hk1 : (1 : ℝ) ≤ 1 + (k : ℝ) := by simpa only [add_zero] using add_le_add_right hk0 1
-      calc
-        (1 : ℝ) ≤ 1 + (k : ℝ) := hk1
-        _ = (k : ℝ) + 1 := by ring
-        _ ≤ primitiveHorizontalHeightSeq hN2 hGRH hprimitive hne hinv k := h
-    have hTk_pos : 0 < T k := lt_of_lt_of_le zero_lt_one hTk_ge1
-    have hTksq_pos : 0 < (T k) ^ 2 := by positivity
+  · have hTk_ge1 := hge k
+    have hTk_pos := hpos k
+    have hTksq_pos := sq_pos_of_pos hTk_pos
     have hTk_ne : T k ≠ 0 := ne_of_gt hTk_pos
     have hbound :=
       intervalIntegral.norm_integral_le_of_norm_le_const (a := (-(A : ℝ) - 1 / 2)) (b := -2) (f :=
@@ -354,17 +339,9 @@ theorem logKernel_farLeft_heightBound_GRH (A : ℕ) (hA : 2 ≤ A) {N : ℕ} [Ne
             exact div_le_div_of_nonneg_right hLbase hTksq_pos.le
           exact norm_logKernel_farLeft_le hx hσ2 hTk_ne hL')
     rwa [hμ_def, hL_def]
-  · have hTk_ge1 : 1 ≤ T k := by
-      have h := primitiveHorizontalHeightSeq_ge hN2 hGRH hprimitive hne hinv k
-      have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-      rw [hT_def]
-      have hk1 : (1 : ℝ) ≤ 1 + (k : ℝ) := by simpa only [add_zero] using add_le_add_right hk0 1
-      calc
-        (1 : ℝ) ≤ 1 + (k : ℝ) := hk1
-        _ = (k : ℝ) + 1 := by ring
-        _ ≤ primitiveHorizontalHeightSeq hN2 hGRH hprimitive hne hinv k := h
-    have hTk_pos : 0 < T k := lt_of_lt_of_le zero_lt_one hTk_ge1
-    have hTksq_pos : 0 < (T k) ^ 2 := by positivity
+  · have hTk_ge1 := hge k
+    have hTk_pos := hpos k
+    have hTksq_pos := sq_pos_of_pos hTk_pos
     have hTk_ne : T k ≠ 0 := ne_of_gt hTk_pos
     have hform :
       ∀ σ : ℝ, (σ : ℂ) - (T k : ℂ) * Complex.I = (σ : ℂ) + ((-(T k) : ℝ) : ℂ) * Complex.I :=

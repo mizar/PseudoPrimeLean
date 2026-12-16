@@ -177,7 +177,7 @@ theorem scaledStrip_L_logDeriv_envelope {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
             (T k) ^ 2 =
           ε k * (T k) ^ 2 + ‖logDeriv (DirichletCharacter.completedLFunction χ) (0 : ℂ)‖ +
             CΓ * (T k + 1) := by
-        field_simp [ne_of_gt hTk_pos]
+        rw [add_mul, add_mul, div_mul_cancel₀ _ hTksq_pos.ne', div_mul_cancel₀ _ hTksq_pos.ne']
       rw [heq]
       exact hLbound
     refine ⟨?_, ?_⟩

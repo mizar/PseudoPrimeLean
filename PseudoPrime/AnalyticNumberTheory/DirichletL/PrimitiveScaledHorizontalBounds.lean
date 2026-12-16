@@ -161,8 +161,8 @@ theorem scaledHorizontalStripEpsilon_bound {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
     hadamardHorizontalErrorCoeff_pos hN2 hprimitive hne hinv
       (show (1 : ℝ) ≤ d.R by nlinarith only [hRge, hnge1])
   have hBR_nonneg := H2LogBound_nonneg hN1 hprimitive hne hinv hRpos
-  have hRsq_pos : (0 : ℝ) < d.R ^ 2 := by positivity
-  have hTsq_pos : (0 : ℝ) < d.T ^ 2 := by positivity
+  have hRsq_pos := sq_pos_of_pos hRpos
+  have hTsq_pos := sq_pos_of_pos hTpos
   have hδpos := d.δ_pos
   have hsplus_le : ‖(σ : ℂ) + d.T * Complex.I‖ ≤ 4 * n := by
     have h1 : ‖(σ : ℂ) + d.T * Complex.I‖ ≤ ‖(σ : ℂ)‖ + ‖(d.T : ℂ) * Complex.I‖ := norm_add_le _ _
@@ -448,7 +448,6 @@ theorem scaledHorizontalStripEpsilon_bound {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
 
 /-! ### The explicit `n`-dependent envelope and its limit -/
 
-set_option linter.longDeclaration.maxLines 307 in
 /-- Any admissible scaled family for a primitive non-principal character is eventually
 bounded by a clean envelope with a positive constant. Radius growth and the explicit
 separation margin reduce the three terms to powers and logarithms of the scale. -/
@@ -460,7 +459,6 @@ theorem eventually_scaledEpsilon_le_envelope {N : ℕ} [NeZero N] (hN2 : 2 ≤ N
         ∀ᶠ k : ℕ in Filter.atTop,
           scaledHorizontalStripEpsilon data k ≤
             horizontalStripCleanEnvelope (χ := χ) K ((k : ℝ) + 1) := by
-  have hN1 : 1 < N := Nat.lt_of_lt_of_le (by norm_num only) hN2
   obtain ⟨K, hKpos, hKevent⟩ := eventually_ballCount_32_bound hN2 hprimitive hne
   refine ⟨K, hKpos, ?_⟩
   have hnn_tendsto : Filter.Tendsto (fun k : ℕ => (k : ℝ) + 1) Filter.atTop Filter.atTop :=
@@ -473,296 +471,9 @@ theorem eventually_scaledEpsilon_le_envelope {N : ℕ} [NeZero N] (hN2 : 2 ≤ N
     rw [hn_def]
     have := Nat.cast_nonneg (α := ℝ) k
     linarith only [this]
-  have hTge : n ≤ d.T := d.T_mem.1
-  have hRge : 8 * n ≤ d.R := d.R_mem.1
-  have hRle : d.R ≤ 16 * n := d.R_mem.2
-  have hTpos : 0 < d.T := lt_of_lt_of_le (by norm_num only) (le_trans hnge1 hTge)
-  have hRpos : 0 < d.R :=
-    lt_of_lt_of_le (by norm_num only : (0 : ℝ) < 1) (le_trans (by nlinarith only [hnge1]) hRge)
-  have hTsq_pos : (0 : ℝ) < d.T ^ 2 := by positivity
-  have hRsq_pos : (0 : ℝ) < d.R ^ 2 := by positivity
-  have hnpos : 0 < n := lt_of_lt_of_le (by norm_num only) hnge1
-  have hlog2pos : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num only)
-  have hAR_pos :=
-    hadamardHorizontalErrorCoeff_pos hN2 hprimitive hne hinv
-      (show (1 : ℝ) ≤ d.R by nlinarith only [hRge, hnge1])
-  have hlogn_nonneg : 0 ≤ Real.log n := Real.log_nonneg hnge1
-  have hKnlogn_nonneg : (0 : ℝ) ≤ K * n * Real.log n := by positivity
-  -- B_R ≤ K n log n
-  have hBR_le :
-    Real.log
-          (max 1 (completedLFunctionBallBound N (2 * d.R)) /
-            ‖DirichletCharacter.completedLFunction χ 0‖) /
-        Real.log 2 ≤
-      K * n * Real.log n := by
-    have h1 :=
-      H2LogBound_le_explicit hN2 hprimitive hne
-        (show (1 : ℝ) ≤ 2 * d.R by nlinarith only [hRge, hnge1])
-    have h2 : (2 * d.R + 3) * Real.log (2 * d.R + 3) ≤ (32 * n + 3) * Real.log (32 * n + 3) :=
-      General.add_three_mul_log_add_three_mono
-        (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) hRpos.le) (by nlinarith only [hRle, hnge1])
-    have hnum :
-      (4 * (N : ℝ) + 3) * (2 * d.R + 3) * Real.log (2 * d.R + 3) -
-          Real.log ‖DirichletCharacter.completedLFunction χ 0‖ ≤
-        (4 * (N : ℝ) + 3) * (32 * n + 3) * Real.log (32 * n + 3) -
-          Real.log ‖DirichletCharacter.completedLFunction χ 0‖ := by
-      have hcoef : (0 : ℝ) ≤ 4 * (N : ℝ) + 3 := by positivity
-      have hmul := mul_le_mul_of_nonneg_left h2 hcoef
-      calc
-        _ =
-            (4 * (N : ℝ) + 3) * ((2 * d.R + 3) * Real.log (2 * d.R + 3)) -
-              Real.log ‖DirichletCharacter.completedLFunction χ 0‖ :=
-          by ring
-        _ ≤
-            (4 * (N : ℝ) + 3) * ((32 * n + 3) * Real.log (32 * n + 3)) -
-              Real.log ‖DirichletCharacter.completedLFunction χ 0‖ :=
-          sub_le_sub_right hmul _
-        _ = _ := by ring
-    have h3 :
-      ((4 * (N : ℝ) + 3) * (2 * d.R + 3) * Real.log (2 * d.R + 3) -
-            Real.log ‖DirichletCharacter.completedLFunction χ 0‖) /
-          Real.log 2 ≤
-        ((4 * (N : ℝ) + 3) * (32 * n + 3) * Real.log (32 * n + 3) -
-            Real.log ‖DirichletCharacter.completedLFunction χ 0‖) /
-          Real.log 2 := by
-      gcongr
-    exact h1.trans (h3.trans hk)
-  -- B₃₂ (underlying δ's bound) ≤ K n log n
-  have hB32_le :
-    Real.log
-          (max 1 (completedLFunctionBallBound N (2 * (16 * n))) /
-            ‖DirichletCharacter.completedLFunction χ 0‖) /
-        Real.log 2 ≤
-      K * n * Real.log n := by
-    have h1 :=
-      H2LogBound_le_explicit hN2 hprimitive hne
-        (show (1 : ℝ) ≤ 2 * (16 * n) by nlinarith only [hnge1])
-    rw [show (2 : ℝ) * (16 * n) = 32 * n from by ring] at h1 ⊢
-    exact h1.trans hk
-  -- A_R ≤ (log 2) K n log n + 1
-  have hAR_le :
-    (4 * (N : ℝ) + 3) * (d.R + 3) * Real.log (d.R + 3) -
-          Real.log ‖DirichletCharacter.completedLFunction χ 0‖ +
-        1 ≤
-      Real.log 2 * (K * n * Real.log n) + 1 := by
-    have h2 : (d.R + 3) * Real.log (d.R + 3) ≤ (32 * n + 3) * Real.log (32 * n + 3) :=
-      General.add_three_mul_log_add_three_mono hRpos.le (by nlinarith only [hRle, hnge1])
-    have hcoef : (0 : ℝ) ≤ 4 * (N : ℝ) + 3 := by positivity
-    have hnum :
-      (4 * (N : ℝ) + 3) * (d.R + 3) * Real.log (d.R + 3) ≤
-        (4 * (N : ℝ) + 3) * (32 * n + 3) * Real.log (32 * n + 3) := by
-      have hmul := mul_le_mul_of_nonneg_left h2 hcoef
-      calc
-        _ = (4 * (N : ℝ) + 3) * ((d.R + 3) * Real.log (d.R + 3)) := by ring
-        _ ≤ (4 * (N : ℝ) + 3) * ((32 * n + 3) * Real.log (32 * n + 3)) := hmul
-        _ = _ := by ring
-    have hk' :
-      (4 * (N : ℝ) + 3) * (32 * n + 3) * Real.log (32 * n + 3) -
-          Real.log ‖DirichletCharacter.completedLFunction χ 0‖ ≤
-        Real.log 2 * (K * n * Real.log n) := by
-      have := mul_le_mul_of_nonneg_left hk hlog2pos.le
-      rw [show
-          Real.log 2 *
-              (((4 * (N : ℝ) + 3) * (32 * n + 3) * Real.log (32 * n + 3) -
-                  Real.log ‖DirichletCharacter.completedLFunction χ 0‖) /
-                Real.log 2) =
-            (4 * (N : ℝ) + 3) * (32 * n + 3) * Real.log (32 * n + 3) -
-              Real.log ‖DirichletCharacter.completedLFunction χ 0‖
-          from by field_simp [ne_of_gt hlog2pos]] at this
-      linarith only [this]
-    linarith only [hnum, hk']
-  -- 1/δ ≤ 8*(K n log n + 1)/n
-  have hδinv_le : d.δ⁻¹ ≤ 8 * (K * n * Real.log n + 1) / n := by
-    rw [d.δ_eq, inv_div]
-    have hnum :
-      8 *
-          (Real.log
-                (max 1 (completedLFunctionBallBound N (2 * (16 * n))) /
-                  ‖DirichletCharacter.completedLFunction χ 0‖) /
-              Real.log 2 +
-            1) ≤
-        8 * (K * n * Real.log n + 1) := by
-      linarith only [hB32_le]
-    gcongr
-  set AR :=
-    (4 * (N : ℝ) + 3) * (d.R + 3) * Real.log (d.R + 3) -
-        Real.log ‖DirichletCharacter.completedLFunction χ 0‖ +
-      1 with
-    hAR_def
-  set BR :=
-    Real.log
-        (max 1 (completedLFunctionBallBound N (2 * d.R)) /
-          ‖DirichletCharacter.completedLFunction χ 0‖) /
-      Real.log 2 with
-    hBR_def
-  change
-    (768 * n * AR / d.R ^ 2 + 8 * n * BR / d.R ^ 2 +
-          4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt BR / d.δ) /
-        d.T ^ 2 ≤
-      12 * Real.log 2 * K * Real.log n / n ^ 2 + 12 / n ^ 3 + K / 8 * Real.log n / n ^ 2 +
-        32 * Real.sqrt (2 * |primitiveBRe χ|) *
-            (Real.sqrt (K * n * Real.log n) * (K * n * Real.log n + 1)) /
-          n ^ 2
-  have hR2 : (64 : ℝ) * n ^ 2 ≤ d.R ^ 2 := by
-    have hn8 : (0 : ℝ) ≤ 8 * n := mul_nonneg (by norm_num only) hnpos.le
-    have hsq := mul_self_le_mul_self hn8 hRge
-    calc
-      64 * n ^ 2 = (8 * n) * (8 * n) := by ring
-      _ ≤ d.R * d.R := hsq
-      _ = d.R ^ 2 := by ring
-  have hT2 : n ^ 2 ≤ d.T ^ 2 := by
-    have hsq := mul_self_le_mul_self hnpos.le hTge
-    calc
-      n ^ 2 = n * n := by ring
-      _ ≤ d.T * d.T := hsq
-      _ = d.T ^ 2 := by ring
-  have hARnonneg : 0 ≤ AR := hAR_pos.le
-  have hBRnonneg : 0 ≤ BR := H2LogBound_nonneg hN1 hprimitive hne hinv hRpos
-  have hdenom_swap : ∀ a : ℝ, 0 ≤ a → a / d.R ^ 2 / d.T ^ 2 ≤ a / (64 * n ^ 4) := by
-    intro a ha
-    rw [div_div]
-    have hd : (64 : ℝ) * n ^ 4 ≤ d.R ^ 2 * d.T ^ 2 := by
-      have := mul_le_mul hR2 hT2 (by positivity) (by positivity)
-      calc
-        64 * n ^ 4 = (64 * n ^ 2) * n ^ 2 := by ring
-        _ ≤ d.R ^ 2 * n ^ 2 := mul_le_mul_of_nonneg_right hR2 (sq_nonneg n)
-        _ ≤ d.R ^ 2 * d.T ^ 2 := mul_le_mul_of_nonneg_left hT2 (sq_nonneg d.R)
-    have hpos : (0 : ℝ) < 64 * n ^ 4 := mul_pos (by norm_num only) (pow_pos hnpos 4)
-    calc
-      a / (d.R ^ 2 * d.T ^ 2) = a * (d.R ^ 2 * d.T ^ 2)⁻¹ := div_eq_mul_inv _ _
-      _ ≤ a * (64 * n ^ 4)⁻¹ := mul_le_mul_of_nonneg_left (inv_anti₀ hpos hd) ha
-      _ = a / (64 * n ^ 4) := (div_eq_mul_inv _ _).symm
-  have hTdenom_swap : ∀ a : ℝ, 0 ≤ a → a / d.T ^ 2 ≤ a / n ^ 2 := by
-    intro a ha
-    calc
-      a / d.T ^ 2 = a * (d.T ^ 2)⁻¹ := div_eq_mul_inv _ _
-      _ ≤ a * (n ^ 2)⁻¹ := mul_le_mul_of_nonneg_left (inv_anti₀ (by positivity) hT2) ha
-      _ = a / n ^ 2 := (div_eq_mul_inv _ _).symm
-  have hterm1 :
-    768 * n * AR / d.R ^ 2 / d.T ^ 2 ≤ 12 * Real.log 2 * K * Real.log n / n ^ 2 + 12 / n ^ 3 := by
-    have hstep1 : 768 * n * AR / d.R ^ 2 / d.T ^ 2 ≤ 768 * n * AR / (64 * n ^ 4) :=
-      hdenom_swap (768 * n * AR) (mul_nonneg (mul_nonneg (by norm_num only) hnpos.le) hARnonneg)
-    have heq1 : 768 * n * AR / (64 * n ^ 4) = 12 * AR / n ^ 3 := by
-      field_simp [ne_of_gt hnpos]
-      ring
-    have hstep2 : 12 * AR / n ^ 3 ≤ 12 * (Real.log 2 * (K * n * Real.log n) + 1) / n ^ 3 := by
-      have hnum : 12 * AR ≤ 12 * (Real.log 2 * (K * n * Real.log n) + 1) := by
-        linarith only [hAR_le]
-      gcongr
-    have heq2 :
-      12 * (Real.log 2 * (K * n * Real.log n) + 1) / n ^ 3 =
-        12 * Real.log 2 * K * Real.log n / n ^ 2 + 12 / n ^ 3 := by
-      field_simp [ne_of_gt hnpos]
-    calc
-      768 * n * AR / d.R ^ 2 / d.T ^ 2 ≤ 768 * n * AR / (64 * n ^ 4) := hstep1
-      _ = 12 * AR / n ^ 3 := heq1
-      _ ≤ 12 * (Real.log 2 * (K * n * Real.log n) + 1) / n ^ 3 := hstep2
-      _ = 12 * Real.log 2 * K * Real.log n / n ^ 2 + 12 / n ^ 3 := heq2
-  have hterm2 : 8 * n * BR / d.R ^ 2 / d.T ^ 2 ≤ K / 8 * Real.log n / n ^ 2 := by
-    have hstep1 : 8 * n * BR / d.R ^ 2 / d.T ^ 2 ≤ 8 * n * BR / (64 * n ^ 4) :=
-      hdenom_swap (8 * n * BR) (mul_nonneg (mul_nonneg (by norm_num only) hnpos.le) hBRnonneg)
-    have heq1 : 8 * n * BR / (64 * n ^ 4) = BR / (8 * n ^ 3) := by
-      field_simp [ne_of_gt hnpos]
-      ring
-    have hstep2 : BR / (8 * n ^ 3) ≤ K * n * Real.log n / (8 * n ^ 3) := by gcongr
-    have heq2 : K * n * Real.log n / (8 * n ^ 3) = K / 8 * Real.log n / n ^ 2 := by
-      field_simp [ne_of_gt hnpos]
-    calc
-      8 * n * BR / d.R ^ 2 / d.T ^ 2 ≤ 8 * n * BR / (64 * n ^ 4) := hstep1
-      _ = BR / (8 * n ^ 3) := heq1
-      _ ≤ K * n * Real.log n / (8 * n ^ 3) := hstep2
-      _ = K / 8 * Real.log n / n ^ 2 := heq2
-  have hterm3 :
-    4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt BR / d.δ / d.T ^ 2 ≤
-      32 * Real.sqrt (2 * |primitiveBRe χ|) *
-          (Real.sqrt (K * n * Real.log n) * (K * n * Real.log n + 1)) /
-        n ^ 2 := by
-    have hsqrtBR_le : Real.sqrt BR ≤ Real.sqrt (K * n * Real.log n) := Real.sqrt_le_sqrt hBR_le
-    have hδpos := d.δ_pos
-    have hbase_nonneg : 0 ≤ 4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt BR / d.δ := by
-      positivity
-    have hstep0 :
-      4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt BR / d.δ ≤
-        4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt (K * n * Real.log n) / d.δ := by
-      have h1 :
-        4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt BR ≤
-          4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt (K * n * Real.log n) :=
-        mul_le_mul_of_nonneg_left hsqrtBR_le (by positivity)
-      calc
-        4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt BR / d.δ =
-            4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt BR * d.δ⁻¹ :=
-          div_eq_mul_inv _ _
-        _ ≤ 4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt (K * n * Real.log n) * d.δ⁻¹ :=
-          mul_le_mul_of_nonneg_right h1 (inv_nonneg.mpr hδpos.le)
-        _ = 4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt (K * n * Real.log n) / d.δ :=
-          (div_eq_mul_inv _ _).symm
-    have hstep1 :
-      4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt (K * n * Real.log n) / d.δ ≤
-        4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt (K * n * Real.log n) *
-          (8 * (K * n * Real.log n + 1) / n) := by
-      have hbase2_nonneg :
-        0 ≤ 4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt (K * n * Real.log n) := by
-        positivity
-      calc
-        4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt (K * n * Real.log n) / d.δ =
-            4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt (K * n * Real.log n) * d.δ⁻¹ :=
-          div_eq_mul_inv _ _
-        _ ≤
-            4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt (K * n * Real.log n) *
-              (8 * (K * n * Real.log n + 1) / n) :=
-          mul_le_mul_of_nonneg_left hδinv_le hbase2_nonneg
-    have heq1 :
-      4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt (K * n * Real.log n) *
-          (8 * (K * n * Real.log n + 1) / n) =
-        32 * Real.sqrt (2 * |primitiveBRe χ|) *
-          (Real.sqrt (K * n * Real.log n) * (K * n * Real.log n + 1)) := by
-      field_simp [ne_of_gt hnpos]
-      ring
-    have hcombine :
-      4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt BR / d.δ ≤
-        32 * Real.sqrt (2 * |primitiveBRe χ|) *
-          (Real.sqrt (K * n * Real.log n) * (K * n * Real.log n + 1)) := by
-      calc
-        4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt BR / d.δ ≤
-            4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt (K * n * Real.log n) / d.δ :=
-          hstep0
-        _ ≤
-            4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt (K * n * Real.log n) *
-              (8 * (K * n * Real.log n + 1) / n) :=
-          hstep1
-        _ =
-            32 * Real.sqrt (2 * |primitiveBRe χ|) *
-              (Real.sqrt (K * n * Real.log n) * (K * n * Real.log n + 1)) :=
-          heq1
-    calc
-      4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt BR / d.δ / d.T ^ 2 ≤
-          (4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt BR / d.δ) / n ^ 2 :=
-        hTdenom_swap _ hbase_nonneg
-      _ ≤
-          (32 * Real.sqrt (2 * |primitiveBRe χ|) *
-              (Real.sqrt (K * n * Real.log n) * (K * n * Real.log n + 1))) /
-            n ^ 2 :=
-        by gcongr
-  have hnum := add_le_add (add_le_add hterm1 hterm2) hterm3
-  calc
-    (768 * n * AR / d.R ^ 2 + 8 * n * BR / d.R ^ 2 +
-            4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt BR / d.δ) /
-          d.T ^ 2 =
-        768 * n * AR / d.R ^ 2 / d.T ^ 2 + 8 * n * BR / d.R ^ 2 / d.T ^ 2 +
-          4 * n * Real.sqrt (2 * |primitiveBRe χ|) * Real.sqrt BR / d.δ / d.T ^ 2 :=
-      by ring
-    _ ≤
-        (12 * Real.log 2 * K * Real.log n / n ^ 2 + 12 / n ^ 3 + K / 8 * Real.log n / n ^ 2) +
-          32 * Real.sqrt (2 * |primitiveBRe χ|) *
-              (Real.sqrt (K * n * Real.log n) * (K * n * Real.log n + 1)) /
-            n ^ 2 :=
-      hnum
-    _ =
-        12 * Real.log 2 * K * Real.log n / n ^ 2 + 12 / n ^ 3 + K / 8 * Real.log n / n ^ 2 +
-          32 * Real.sqrt (2 * |primitiveBRe χ|) *
-              (Real.sqrt (K * n * Real.log n) * (K * n * Real.log n + 1)) /
-            n ^ 2 :=
-      by ring
+  exact
+    horizontalTerms_le_envelope hN2 hprimitive hne hinv hnge1 d.T_mem.1 d.R_mem.1 d.R_mem.2 d.δ_pos
+      d.δ_eq hk
 
 /-! ### Convergence by squeezing the general-character envelope -/
 

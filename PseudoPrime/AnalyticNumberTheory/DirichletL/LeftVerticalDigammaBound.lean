@@ -67,7 +67,7 @@ private theorem smallIm_absorb {B M : ℝ} (hB : 5 ≤ B) (hM : 0 ≤ M) :
     calc
       M = M * 1 := by rw [mul_one]
       _ ≤ M * B ^ 2 := mul_le_mul_of_nonneg_left hB1 hM
-  have h80pi : (0 : ℝ) ≤ 80 * Real.pi := by positivity
+  have h80pi := mul_nonneg (by norm_num only : (0 : ℝ) ≤ 80) Real.pi_pos.le
   have hpiB : 80 * Real.pi * B ≤ 80 * Real.pi * B ^ 2 := by
     exact mul_le_mul_of_nonneg_left hB2 h80pi
   have hsmall : 8 + 4 * B ≤ 24 * B ^ 2 := by

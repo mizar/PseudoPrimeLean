@@ -45,8 +45,7 @@ theorem L_logDeriv_leftVertical_bound {N : ℕ} [NeZero N] {χ : DirichletCharac
                 D * (((A : ℝ) + 5) ^ 2 + 1 + Real.log (|t| + 2)) := by
   obtain ⟨CΓ, hCΓnn, hCΓ⟩ := gammaLogDeriv_left_pair_bound
   set M3 : ℝ := ∑' n : ℕ, ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (3 : ℝ)
-  have hM3nn : 0 ≤ M3 :=
-    tsum_nonneg fun n => div_nonneg ArithmeticFunction.vonMangoldt_nonneg (by positivity)
+  have hM3nn : 0 ≤ M3 := mangoldt_three_nonneg
   set D : ℝ := ‖Complex.log (N : ℂ)‖ + M3 + CΓ + 5
   have hDnn : 0 ≤ D := by
     have h1 := norm_nonneg (Complex.log (N : ℂ))

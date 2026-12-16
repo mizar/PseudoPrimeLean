@@ -58,8 +58,7 @@ theorem reciprocalResidueAt_zero_of_odd_eq {N : ℕ} [NeZero N] {χ : DirichletC
   have hxC : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
   have hpow : (x : ℂ) ^ ((0 : ℂ) - 1) = (x : ℂ)⁻¹ := by rw [zero_sub, Complex.cpow_neg_one]
   rw [hpow]
-  field_simp [hxC]
-  ring
+  rw [zero_sub, div_neg, div_one, neg_mul, neg_neg, one_div, mul_comm]
 
 /-! ### the residue evaluation (odd): the exact `r₀ + r₁` closed form -/
 

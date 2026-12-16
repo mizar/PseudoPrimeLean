@@ -127,7 +127,8 @@ theorem logEven_regularization_canonical {N : ℕ} [NeZero N] {x : ℝ} {χ : Di
   rw [hlogs']
   simp only [sub_zero]
   push_cast
-  field_simp [hs0']
+  rw [pow_succ s 2, mul_comm (s ^ 2), mul_assoc, mul_div_cancel₀ _ (pow_ne_zero 2 hs0'), ←
+    mul_assoc, mul_neg, mul_add, mul_div_cancel₀ _ hs0']
 
 /--
 Input/assumptions: `N ≥ 1`, `χ`, `x > 0`, `s : ℂ` with `G_χ` analytic and nonzero at `s`.

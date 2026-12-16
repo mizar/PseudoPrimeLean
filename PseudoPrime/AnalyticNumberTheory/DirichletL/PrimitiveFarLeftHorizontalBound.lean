@@ -86,13 +86,14 @@ theorem norm_reciprocalKernel_farLeft_le {N : ℕ} [NeZero N] {χ : DirichletCha
     ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (σ - 1) ≤
       ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * 1 :=
     mul_le_mul_of_nonneg_left hxσ_le (norm_nonneg _)
-  have h2 : (0 : ℝ) ≤ ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (σ - 1) := by positivity
+  have h2 : (0 : ℝ) ≤ ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (σ - 1) :=
+    mul_nonneg (norm_nonneg _) hxσpos.le
   have h3 : T ^ 2 ≤ ‖s‖ * ‖s - 1‖ := by
     calc
       T ^ 2 = |T| * |T| := by rw [← sq_abs T, sq]
       _ ≤ ‖s‖ * ‖s - 1‖ :=
         mul_le_mul hsnorm_ge hs1norm_ge htabs_pos.le (le_trans htabs_pos.le hsnorm_ge)
-  have hTsq_pos : (0 : ℝ) < T ^ 2 := by positivity
+  have hTsq_pos := sq_pos_of_ne_zero hT
   calc
     ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (σ - 1) / (‖s‖ * ‖s - 1‖) ≤
         ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (σ - 1) / T ^ 2 :=
@@ -103,6 +104,23 @@ theorem norm_reciprocalKernel_farLeft_le {N : ℕ} [NeZero N] {χ : DirichletCha
     _ ≤ η := hL
 
 /-! ### The fixed-`A` far-left horizontal integral vanishes -/
+
+/-- For any heights tending to infinity, a nonnegative linear bound divided
+by the height squared tends to zero. Comparison with twice the coefficient over
+the height controls the far-left pieces of both horizontal kernels. -/
+theorem tendsto_farLeft_majorant {T : ℕ → ℝ} (hT : Filter.Tendsto T Filter.atTop Filter.atTop)
+    {D : ℝ} (hD : 0 ≤ D) :
+    Filter.Tendsto (fun k => D * (T k + 1) / (T k) ^ 2) Filter.atTop (nhds 0) := by
+  have hu : Filter.Tendsto (fun k => 2 * D / T k) Filter.atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop hT
+  apply squeeze_zero' _ _ hu
+  · filter_upwards [hT.eventually_ge_atTop 0] with k hk
+    exact div_nonneg (mul_nonneg hD (add_nonneg hk zero_le_one)) (sq_nonneg _)
+  · filter_upwards [hT.eventually_ge_atTop 1] with k hk
+    have hp := zero_lt_one.trans_le hk
+    rw [div_le_div_iff₀ (sq_pos_of_pos hp) hp]
+    have h := mul_le_mul_of_nonneg_left (show T k + 1 ≤ 2 * T k by linarith only [hk]) hD
+    exact (mul_le_mul_of_nonneg_right h hp.le).trans_eq (by ring)
 
 /--
 Input/assumptions: `A ≥ 2`, `N ≥ 2`, `χ` primitive non-principal mod `N` with `χ⁻¹ ≠ 1`, GRH (no
@@ -143,31 +161,16 @@ theorem reciprocal_farLeft_heightBound_GRH (A : ℕ) (hA : 2 ≤ A) {N : ℕ} [N
   set η : ℕ → ℝ := fun k => D * (T k + 1) / (T k) ^ 2 with hη_def
   set L : ℝ := |(-2 : ℝ) - (-(A : ℝ) - 1 / 2)| with hL_def
   set μ : ℕ → ℝ := fun k => η k * L with hμ_def
-  have hη_tendsto : Filter.Tendsto η Filter.atTop (nhds 0) := by
-    have h2D_tendsto : Filter.Tendsto (fun k : ℕ => 2 * D / T k) Filter.atTop (nhds 0) :=
-      tendsto_const_nhds.div_atTop hT_tendsto
-    have hupper : ∀ᶠ k : ℕ in Filter.atTop, η k ≤ 2 * D / T k := by
-      filter_upwards [hT_tendsto.eventually_ge_atTop (1 : ℝ)] with k hk
-      have hTk_pos : 0 < T k := lt_of_lt_of_le zero_lt_one hk
-      rw [hη_def, div_le_div_iff₀ (by positivity) hTk_pos]
-      have h1 : D * (T k + 1) ≤ D * (2 * T k) := by nlinarith only [hDnonneg, hk]
-      calc
-        D * (T k + 1) * T k ≤ D * (2 * T k) * T k :=
-          mul_le_mul_of_nonneg_right h1 (le_of_lt hTk_pos)
-        _ = 2 * D * T k ^ 2 := by ring
-    have hlower : ∀ᶠ k : ℕ in Filter.atTop, (0 : ℝ) ≤ η k := by
-      filter_upwards [hT_tendsto.eventually_gt_atTop (0 : ℝ)] with k hk
-      exact
-        div_nonneg (mul_nonneg hDnonneg (add_nonneg (le_of_lt hk) zero_le_one)) (sq_nonneg (T k))
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h2D_tendsto hlower hupper
+  have hη_tendsto : Filter.Tendsto η Filter.atTop (nhds 0) :=
+    tendsto_farLeft_majorant hT_tendsto hDnonneg
+  have hge (k : ℕ) : 1 ≤ T k :=
+    (le_add_of_nonneg_left (Nat.cast_nonneg k)).trans
+      (primitiveHorizontalHeightSeq_ge hN2 hGRH hprimitive hne hinv k)
+  have hpos (k : ℕ) := zero_lt_one.trans_le (hge k)
   refine ⟨μ, by simpa only [hμ_def, zero_mul] using hη_tendsto.mul_const L, fun k => ⟨?_, ?_⟩⟩
-  · have hTk_ge1 : 1 ≤ T k := by
-      have h := primitiveHorizontalHeightSeq_ge hN2 hGRH hprimitive hne hinv k
-      have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-      rw [hT_def]
-      linarith only [h, hk0]
-    have hTk_pos : (0 : ℝ) < T k := lt_of_lt_of_le zero_lt_one hTk_ge1
-    have hTksq_pos : (0 : ℝ) < (T k) ^ 2 := by positivity
+  · have hTk_ge1 := hge k
+    have hTk_pos := hpos k
+    have hTksq_pos := sq_pos_of_pos hTk_pos
     have hTk_ne : T k ≠ 0 := ne_of_gt hTk_pos
     have hbound :=
       intervalIntegral.norm_integral_le_of_norm_le_const (a := (-(A : ℝ) - 1 / 2)) (b := -2) (f :=
@@ -189,13 +192,9 @@ theorem reciprocal_farLeft_heightBound_GRH (A : ℕ) (hA : 2 ≤ A) {N : ℕ} [N
             exact div_le_div_of_nonneg_right hLbase hTksq_pos.le
           exact norm_reciprocalKernel_farLeft_le hx hσ2 hTk_ne hL')
     rwa [hμ_def, hL_def]
-  · have hTk_ge1 : 1 ≤ T k := by
-      have h := primitiveHorizontalHeightSeq_ge hN2 hGRH hprimitive hne hinv k
-      have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-      rw [hT_def]
-      linarith only [h, hk0]
-    have hTk_pos : (0 : ℝ) < T k := lt_of_lt_of_le zero_lt_one hTk_ge1
-    have hTksq_pos : (0 : ℝ) < (T k) ^ 2 := by positivity
+  · have hTk_ge1 := hge k
+    have hTk_pos := hpos k
+    have hTksq_pos := sq_pos_of_pos hTk_pos
     have hTk_ne : T k ≠ 0 := ne_of_gt hTk_pos
     have hform :
       ∀ σ : ℝ, (σ : ℂ) - (T k : ℂ) * Complex.I = (σ : ℂ) + ((-(T k) : ℝ) : ℂ) * Complex.I :=

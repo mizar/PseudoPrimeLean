@@ -1269,8 +1269,7 @@ theorem truncatedGenus_norm_bound_RH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : 
     have hρ0 : ρ ≠ 0 := fun h0 => h0ne (h0 ▸ hFzero)
     have hsρ : s ≠ ρ := fun heq => hsne (heq ▸ hFzero)
     have hid : (1 : ℂ) / (s - ρ) + 1 / ρ = s / (ρ * (s - ρ)) := by
-      field_simp [hρ0, hsρ]
-      ring
+      rw [div_add_div _ _ (sub_ne_zero.mpr hsρ) hρ0, one_mul, mul_one, add_sub_cancel, mul_comm ρ]
     rw [hid, norm_mul, norm_div, norm_mul, Complex.norm_intCast,
       abs_of_nonneg (show (0 : ℝ) ≤ (Dv ρ : ℝ) by exact_mod_cast hDv_nonneg ρ)]
     ring
@@ -1380,7 +1379,7 @@ theorem truncatedGenus_norm_bound_RH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : 
     hCS.trans
       (mul_le_mul hfactorA hfactorB
         (Finset.sum_nonneg (fun ρ _ => div_nonneg (by exact_mod_cast hDv_nonneg ρ) (sq_nonneg _)))
-        (by positivity))
+        (mul_nonneg zero_le_two (abs_nonneg _)))
   have hsum_le :=
     genus_sum_le_sqrt
       (show 0 ≤ 2 * |primitiveBRe χ| from mul_nonneg (by norm_num only) (abs_nonneg _)) hH2nonneg hδ

@@ -48,9 +48,6 @@ theorem norm_logKernel_leftVertical_le {N : ℕ} [NeZero N] {χ : DirichletChara
   rw [← hs_def] at hden
   have hpow := General.norm_cpow_leftVertical_log hx A t
   rw [← hs_def] at hpow
-  have hsnorm_pos : (0 : ℝ) < ‖s‖ ^ 2 := by
-    have h1t : (0 : ℝ) < 1 + t ^ 2 := by positivity
-    linarith only [hden, h1t]
   have hK_eq :
     ‖dirichletLogContourKernel x χ s‖ =
       ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (-(A : ℝ) - 1 / 2) / ‖s‖ ^ 2 := by
@@ -63,11 +60,11 @@ theorem norm_logKernel_leftVertical_le {N : ℕ} [NeZero N] {χ : DirichletChara
   rw [hK_eq]
   have hLnn : (0 : ℝ) ≤ ‖logDeriv (DirichletCharacter.LFunction χ) s‖ := norm_nonneg _
   have hxpow_pos : (0 : ℝ) < x ^ (-(A : ℝ) - 1 / 2) := Real.rpow_pos_of_pos hx _
-  have h1t_pos : (0 : ℝ) < 1 + t ^ 2 := by positivity
+  have h1t_pos : (0 : ℝ) < 1 + t ^ 2 := add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg t)
   calc
     ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (-(A : ℝ) - 1 / 2) / ‖s‖ ^ 2 ≤
         ‖logDeriv (DirichletCharacter.LFunction χ) s‖ * x ^ (-(A : ℝ) - 1 / 2) / (1 + t ^ 2) :=
-      div_le_div_of_nonneg_left (by positivity) h1t_pos hden
+      div_le_div_of_nonneg_left (mul_nonneg hLnn hxpow_pos.le) h1t_pos hden
     _ ≤ D * (((A : ℝ) + 5) ^ 2 + 1 + Real.log (|t| + 2)) * x ^ (-(A : ℝ) - 1 / 2) / (1 + t ^ 2) :=
       div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hL hxpow_pos.le) h1t_pos.le
     _ = D * x ^ (-(A : ℝ) - 1 / 2) * (((A : ℝ) + 5) ^ 2 + 1 + Real.log (|t| + 2)) / (1 + t ^ 2) :=
@@ -98,7 +95,7 @@ theorem logKernel_left_envelope {N : ℕ} [NeZero N] {χ : DirichletCharacter �
     rw [hBA_def]
     nlinarith only [sq_nonneg ((A : ℝ) + 5)]
   have htlog_nn : (0 : ℝ) ≤ Real.log (|t| + 2) := Real.log_nonneg (by linarith only [abs_nonneg t])
-  have htsq_pos : (0 : ℝ) < 1 + t ^ 2 := by positivity
+  have htsq_pos : (0 : ℝ) < 1 + t ^ 2 := add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg t)
   have hxpow_nn : (0 : ℝ) ≤ x ^ (-(A : ℝ) - 1 / 2) := (Real.rpow_pos_of_pos hx _).le
   have hstep : BA + Real.log (|t| + 2) ≤ BA * (1 + Real.log (|t| + 2)) := by
     nlinarith only [hBA1, htlog_nn]
