@@ -64,6 +64,15 @@ theorem PowerTick.add {a b k : ℕ} (h : PowerTick a b k) (p e : ℕ)
   rw [Nat.cast_add, hψ, hθ]
   linarith only [hg, (primeTicks_sound hp.ne_zero).1]
 
+/-- Check the base by trial division through its square root and verify the
+exponent and event ordering in one finite comparison. This keeps kernel
+recursion bounded even for bases above 2000. -/
+theorem PowerTick.addTrial {a b k : ℕ} (h : PowerTick a b k) (p e : ℕ)
+    (hc : 2 ≤ p ∧ (∀ m ≤ p.sqrt, 2 ≤ m → ¬m ∣ p) ∧ 2 ≤ e ∧ b < p ^ e) :
+    PowerTick a (p ^ e) (k + (primeTicks gridTicks (gridTicks 32) p).1) := by
+  have hp := Nat.prime_def_le_sqrt.mpr ⟨hc.1, fun m hm hu ↦ hc.2.1 m hu hm⟩
+  exact h.add p e hp hc.2.2.1 hc.2.2.2
+
 /-- The packed count may start after the input endpoint, for example at
 the next even integer. Any omitted theta contribution is nonnegative.
 A separate defect tick covers the entire interval, including that gap. -/
