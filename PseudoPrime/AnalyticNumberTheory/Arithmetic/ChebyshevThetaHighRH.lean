@@ -11,6 +11,8 @@ import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevThetaHighMargin
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevLinearBound
 import Mathlib.Analysis.Real.Pi.Bounds
+import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPhaseDefect
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincPsiBound
 
 /-! # Lower Lee–Nosal estimate on the high half-line -/
 
@@ -109,5 +111,72 @@ theorem theta_lower_log_half53 (hRH : RiemannHypothesis) {x : ℝ} (hx : 0 < x)
   have h := add_le_add he hd
   rw [← add_div, sub_add_sub_cancel] at h
   linarith only [h]
+
+/-- For 22 ≤ L ≤ 53/2 the five secondary contributions cost less than
+32 thousandths. Bound each exponential at the left endpoint by a finite sum. -/
+private theorem transition_defect {L : ℝ} (hl : 22 ≤ L) (hu : L ≤ 53 / 2) :
+    (Chebyshev.psi (Real.exp L) - Chebyshev.theta (Real.exp L)) / Real.sqrt (Real.exp L) ≤
+      1032 / 1000 := by
+  refine (psi_theta_phase_defect_sharp (by linarith only [hl]) (by linarith only [hu])).trans ?_
+  have h0 := exp_floor28 (22 / 4) 240 (by decide +kernel) (by decide +kernel)
+  have h1 := exp_floor28 (22 / 6) 39 (by decide +kernel) (by decide +kernel)
+  have h2 := exp_floor28 (22 / 3) 1500 (by decide +kernel) (by decide +kernel)
+  have h3 := exp_floor28 (66 / 10) 730 (by decide +kernel) (by decide +kernel)
+  have h4 := exp_floor28 (44 / 5) 6500 (by decide +kernel) (by decide +kernel)
+  norm_num only [Rat.cast_div, Rat.cast_ofNat] at h0 h1 h2 h3 h4
+  have e0 : Real.exp (-L / 4) ≤ 1 / 240 := by
+    rw [← neg_neg (-L / 4), Real.exp_neg, one_div]
+    exact inv_anti₀ (by norm_num only) (h0.trans
+      (Real.exp_le_exp.mpr (by linarith only [hl])))
+  have e1 : Real.exp (-L / 6) ≤ 1 / 39 := by
+    rw [← neg_neg (-L / 6), Real.exp_neg, one_div]
+    exact inv_anti₀ (by norm_num only) (h1.trans
+      (Real.exp_le_exp.mpr (by linarith only [hl])))
+  have e2 : Real.exp (-L / 3) ≤ 1 / 1500 := by
+    rw [← neg_neg (-L / 3), Real.exp_neg, one_div]
+    exact inv_anti₀ (by norm_num only) (h2.trans
+      (Real.exp_le_exp.mpr (by linarith only [hl])))
+  have e3 : Real.exp (-3 * L / 10) ≤ 1 / 730 := by
+    rw [← neg_neg (-3 * L / 10), Real.exp_neg, one_div]
+    exact inv_anti₀ (by norm_num only) (h3.trans
+      (Real.exp_le_exp.mpr (by linarith only [hl])))
+  have e4 : Real.exp (-2 * L / 5) ≤ 1 / 6500 := by
+    rw [← neg_neg (-2 * L / 5), Real.exp_neg, one_div]
+    exact inv_anti₀ (by norm_num only) (h4.trans
+      (Real.exp_le_exp.mpr (by linarith only [hl])))
+  linarith only [e0, e1, e2, e3, e4]
+
+/-- Under RH the normalized lower theta error at log x ≥ 22 is bounded
+by the absolute psi error plus 1.032. Split the prime powers at 53/2. -/
+private theorem theta_from_psi (hRH : RiemannHypothesis) {x : ℝ} (hx : 0 < x)
+    (hl : 22 ≤ Real.log x) :
+    (x - Chebyshev.theta x) / Real.sqrt x ≤
+      |Chebyshev.psi x - x| / Real.sqrt x + 1032 / 1000 := by
+  have hd : (Chebyshev.psi x - Chebyshev.theta x) / Real.sqrt x ≤ 1032 / 1000 := by
+    rcases le_total (Real.log x) (53 / 2) with ht | ht
+    · simpa only [Real.exp_log hx] using transition_defect hl ht
+    have h := high_prime_power_le hRH ht
+    rw [Real.exp_log hx] at h
+    linarith only [h]
+  have he := neg_le_abs (Chebyshev.psi x - x)
+  rw [neg_sub] at he
+  simpa only [← add_div, sub_add_sub_cancel] using
+    add_le_add (div_le_div_of_nonneg_right he (Real.sqrt_nonneg x)) hd
+
+/-- From log x = 22 onward both lower theta estimates hold under RH.
+On the first quarter unit use the final pair of zeros to retain the Lee–Nosal margin. -/
+theorem theta_lower_sinc_high (hRH : RiemannHypothesis) {x : ℝ} (hx : 1000000 ≤ x)
+    (hl : 22 ≤ Real.log x) :
+    (x - Chebyshev.theta x) / Real.sqrt x ≤
+      min (RiemannZeta.leeNosalPsiLog (Real.log x) - 35 / 1000)
+        (RiemannZeta.sincLogBound (37 / 4) (Real.log x)) := by
+  have h := theta_from_psi hRH (by linarith only [hx]) hl
+  have h18 : 18 ≤ Real.log x := by linarith only [hl]
+  apply le_min
+  · rcases le_total (Real.log x) (89 / 4) with hu | hu
+    · linarith only [h, RiemannZeta.psi_sinc_transition hRH hx hl hu,
+        RiemannZeta.sinc_gap_18 h18, RiemannZeta.lee_gap_22 hl]
+    linarith only [h, RiemannZeta.psi_log_high hRH hx, RiemannZeta.lee_gap_2225 hu]
+  linarith only [h, RiemannZeta.psi_sinc_high hRH hx h18, RiemannZeta.sinc_gap_22 hl]
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic
