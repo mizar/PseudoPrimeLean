@@ -749,11 +749,12 @@ Every counted position is certified prime below the square of the next divisor. 
 def packedCount4096 (a d : ℕ) : ℕ :=
   countMask d (liveBits basis a (4 * 2 ^ d))
 
-/-- Apply a verified prime count to the lower theta bound across this closed real interval. -/
-theorem packedTile4096 (a b d k r : ℕ) (e f q : ℚ) (ha : 1000000 ≤ a)
-    (hb : b < (4096 + 1) * (4096 + 1)) (he : a + 8 * 2 ^ d = b) (hc : packedCount4096 a d = k)
-    (hs : r ^ 2 ≤ a) (hl : thetaLogTickCheck a q = true) (hf : f ≤ e + k * q)
-    (hw : (b : ℚ) ≤ e + 5 * r) : ThetaLowerSegment a b e f := by
+/-- A successful count on a covered dyadic tile bounds the increment of theta.
+Each live odd position contributes at least the logarithm of the left endpoint.
+The estimate is independent of the entrance tick and the desired error coefficient. -/
+theorem packed_gain_4096 (a b d k : ℕ) (ha : 1000000 ≤ a)
+    (hb : b < (4096 + 1) * (4096 + 1)) (he : a + 8 * 2 ^ d = b) (hc : packedCount4096 a d = k) :
+    (k : ℝ) * Real.log a ≤ Chebyshev.theta b - Chebyshev.theta a := by
   have ha1 : 1 ≤ a := (by decide : 1 ≤ 1000000).trans ha
   have hwid : 2 * (4 * 2 ^ d) = 8 * 2 ^ d := (Nat.mul_assoc 2 4 (2 ^ d)).symm
   have hend : a + 2 * (4 * 2 ^ d) = b := hwid ▸ he
@@ -762,6 +763,14 @@ theorem packedTile4096 (a b d k r : ℕ) (e f q : ℚ) (ha : 1000000 ≤ a)
       (fun _ hi => live_is_prime basis (fun _ => coversPacked) ha1 (hend ▸ hb) hi)
   change (packedCount4096 a d : ℝ) * Real.log a ≤ _ at hg
   rw [hend, hc] at hg
+  exact hg
+
+/-- Apply a verified prime count to the lower theta bound across this closed real interval. -/
+theorem packedTile4096 (a b d k r : ℕ) (e f q : ℚ) (ha : 1000000 ≤ a)
+    (hb : b < (4096 + 1) * (4096 + 1)) (he : a + 8 * 2 ^ d = b) (hc : packedCount4096 a d = k)
+    (hs : r ^ 2 ≤ a) (hl : thetaLogTickCheck a q = true) (hf : f ≤ e + k * q)
+    (hw : (b : ℚ) ≤ e + 5 * r) : ThetaLowerSegment a b e f := by
+  have hg := packed_gain_4096 a b d k ha hb he hc
   have hq : (q : ℝ) ≤ Real.log a := by
     exact theta_log_tick_sound (Nat.ne_of_gt ((by decide : 0 < 1000000).trans_le ha)) hl
   intro hentry
