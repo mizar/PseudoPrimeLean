@@ -19,7 +19,7 @@ private theorem row_eq_profile (r : PolyRow) (N : ℕ) :
   apply Finsupp.ext
   intro i
   simp only [gaussianIntProfile, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial,
-    Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_range]
+    Finsupp.single_apply, Finset.sum_ite_eq, Finset.mem_range]
   by_cases hi : i < N + 1
   · rw [ite_eq_left hi]
     exact r.poly_coeff (Nat.le_of_lt_succ hi)

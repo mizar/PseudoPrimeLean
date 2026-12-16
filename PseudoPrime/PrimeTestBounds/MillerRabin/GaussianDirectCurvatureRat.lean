@@ -744,7 +744,7 @@ public theorem gaussian_int_profile_coeff (N : ℕ) (H : ℤ) (q : ℕ → ℤ) 
   · rw [ite_eq_left rfl, ← mul_div_assoc, mul_comm (H : ℚ),
       mul_div_cancel_right₀ _ (Int.cast_ne_zero.mpr hH)]
   · intro b _ hb
-    rw [ite_eq_right hb]
+    rw [ite_eq_right (Ne.symm hb)]
   · exact fun hn ↦ False.elim (hn (Finset.mem_range.mpr (Nat.lt_succ_of_le hi)))
 
 /-- An integer source row supplies both the endpoint enclosure and the

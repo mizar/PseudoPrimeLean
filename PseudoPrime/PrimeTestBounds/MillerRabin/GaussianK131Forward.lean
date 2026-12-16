@@ -2086,7 +2086,7 @@ private theorem inverse_low_coeff_zero {j : ℕ} (hj : j < 3) :
   intro i _
   have hd : j ≠ 2 * i.val + 3 := ne_of_lt (hj.trans_le (Nat.le_add_left _ _))
   rw [Polynomial.coeff_monomial]
-  simp only [Finsupp.single_apply, Ne.symm hd, ite_false]
+  exact Finsupp.single_eq_of_ne hd
 
 /-- The zero-coordinate endpoint starts at the fourth inverse power of
 the height, since the first three coefficients of the inverse profile vanish. -/

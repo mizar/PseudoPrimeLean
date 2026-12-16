@@ -39,7 +39,7 @@ public def KernelId.ratProfileCoeff (K : KernelId) (k : ℕ) : ℚ :=
 public theorem high_rat_profile_coeff (K : KernelId) (k : ℕ) :
     K.ratProfile.coeff k = K.ratProfileCoeff k := by
   simp only [KernelId.ratProfile, KernelId.ratProfileCoeff, Polynomial.finsetSum_coeff,
-    Polynomial.coeff_monomial, Finsupp.single_apply, high_expanded_coeff_rat]
+    Polynomial.coeff_monomial, Finsupp.single_apply, high_expanded_coeff_rat, eq_comm]
 
 /-- The largest physical monomial exponent bounds the profile degree. -/
 public theorem high_rat_profile_degree (K : KernelId) :

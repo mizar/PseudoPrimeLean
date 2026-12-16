@@ -342,16 +342,15 @@ def k131ExpUpperCoeff (k : ℕ) : ℚ :=
 /-- Connect the executable coefficient formula to the real Taylor majorant. -/
 theorem coeff_k131_exp_upper (k : ℕ) : k131ExpUpperPoly.coeff k = (k131ExpUpperCoeff k : ℝ) := by
   simp only [k131ExpUpperPoly, k131ExpUpperCoeff, Polynomial.coeff_add, Polynomial.finsetSum_coeff,
-    Polynomial.coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_range]
+    Polynomial.coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq, Finset.mem_range]
   by_cases hk : k < 17
-  · simp only [ite_eq_left hk, ite_eq_right (Nat.ne_of_lt hk).symm, add_zero, Rat.cast_div,
-      Rat.cast_pow, Rat.cast_natCast, Rat.cast_ofNat]
+  · simp only [ite_eq_left hk, ite_eq_right (Nat.ne_of_lt hk), add_zero, Rat.cast_div, Rat.cast_pow,
+      Rat.cast_natCast, Rat.cast_ofNat]
   · by_cases he : k = 17
     · subst k
       simp only [ite_eq_right hk, ite_true, zero_add, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast,
         Rat.cast_sub, Rat.cast_ofNat, Rat.cast_one]
-    · simp only [ite_eq_right hk, ite_eq_right he, ite_eq_right (Ne.symm he), add_zero,
-        Rat.cast_zero]
+    · simp only [ite_eq_right hk, ite_eq_right he, add_zero, Rat.cast_zero]
 
 /-- The dominant K131 polynomial after normalization has a finite
 curvature contribution and an exact rational exponential contribution. -/
@@ -414,7 +413,7 @@ private theorem inverse_coeff_small (k : Fin 20) :
 private theorem coeff_fourier_formula (k : ℕ) :
     gaussianK131Fourier.coeff k = (fourierCoeffFormula k : ℝ) := by
   simp only [gaussianK131Fourier, fourierCoeffFormula, Polynomial.coeff_C_mul,
-    Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq',
+    Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq,
     Finset.mem_range, Rat.cast_mul, Rat.cast_sum]
   congr 1
   apply Finset.sum_congr rfl
@@ -434,7 +433,7 @@ private theorem coeff_fourier (k : ℕ) : gaussianK131Fourier.coeff k = (fourier
 private theorem coeff_inverse_formula (k : ℕ) :
     gaussianK131InversePoly.coeff k = (inverseCoeffFormula k : ℝ) := by
   simp only [gaussianK131InversePoly, inverseCoeffFormula, Polynomial.finsetSum_coeff,
-    Polynomial.coeff_monomial, Finsupp.single_apply, Rat.cast_sum]
+    Polynomial.coeff_monomial, Finsupp.single_apply, Rat.cast_sum, eq_comm]
   apply Finset.sum_congr rfl
   intro j _
   split <;> simp only [Rat.cast_zero]

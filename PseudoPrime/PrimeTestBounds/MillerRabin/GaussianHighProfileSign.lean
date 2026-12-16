@@ -135,7 +135,7 @@ private theorem cleared_profile_coeff_eq (P : Polynomial ℚ) (D N i : ℕ) (hi 
   simp only [clearedProfile, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial,
     Finsupp.single_apply]
   rw [Finset.sum_eq_single_of_mem i (Finset.mem_range.mpr (Nat.lt_succ_of_le hi))
-      (fun j _ hj ↦ ite_eq_right hj),
+      (fun j _ hj ↦ ite_eq_right (Ne.symm hj)),
     ite_eq_left rfl]
 
 /-- Check the shifted signs using a shared rational input row and exact

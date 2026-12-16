@@ -238,7 +238,7 @@ private theorem high_profile_coeff_eq (K : KernelId) (k : ℕ) :
   let N := 2 * K.degree
   simp only [highRatProfile, highProfileCoeff, highProfileFrom, Polynomial.finsetSum_coeff,
     Polynomial.coeff_monomial, Finsupp.single_apply, profile_numerator_eq, head_coeff_cache_eq,
-    funext (head_compact_coeff_eq K)]
+    funext (head_compact_coeff_eq K), @eq_comm ℕ k]
   change
     (∑ j ∈ Finset.range (N + 1),
         if N - j + 3 = k then profileNumerator K (compactCoeff K) j / ((N - j + 3).factorial : ℚ)
