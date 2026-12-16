@@ -59,7 +59,7 @@ theorem halfArgument_resolvent_eq {s κ : ℂ} (hs : 0 < s.re) (hκ : 0 ≤ κ.r
     linarith only [he, hs, hκ, (Nat.cast_nonneg n : (0 : ℝ) ≤ (n : ℝ))]
   have he : (s + κ) / 2 + n = (s + κ + 2 * (n : ℂ)) / 2 := by ring
   rw [he, one_div_div]
-  field_simp [hn]
+  rw [div_right_comm, div_left_inj₀ hn, div_self two_ne_zero]
 
 /-- For a complex shift with `Re κ ≥ 0` and real `σ ≥ 1`, the negative centered series
 at poles `-(σ + κ + 2n)` has derivative `∑ n, 1/(σ + κ + 2n)²` at zero.

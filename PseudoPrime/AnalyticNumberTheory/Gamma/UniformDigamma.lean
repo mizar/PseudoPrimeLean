@@ -337,7 +337,8 @@ theorem re_logGammaSeries_shift_le {δ : ℝ} (hδ : 0 < δ) {s z : ℂ} (hs : �
       rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hx.1]
       exact mul_le_of_le_one_left (norm_nonneg z) hx.2
     obtain ⟨hr, hi⟩ := digamma_components_le hδ (hw x hx)
-    have hl := Real.log_le_log (by positivity : 0 < ‖w x‖ + 1) (add_le_add_left hn 1)
+    have hl :=
+      Real.log_le_log (add_pos_of_nonneg_of_pos (norm_nonneg _) zero_lt_one) (add_le_add_left hn 1)
     have hre := mul_le_mul_of_nonneg_right (hr.trans (add_le_add_left hl _)) hz
     have him := mul_le_mul_of_nonneg_right hi (abs_nonneg z.im)
     have ha := neg_le_abs ((Complex.digamma (w x)).im * z.im)
@@ -367,7 +368,9 @@ theorem norm_Gamma_shift_le {δ : ℝ} (hδ : 0 < δ) {s z : ℂ} (hs : δ ≤ s
     rw [Complex.add_re]
     exact (hδ.trans_le hs).trans_le (le_add_of_nonneg_right hz)
   rw [Gamma_eq_exp_logGammaSeries hsz, Gamma_eq_exp_logGammaSeries (hδ.trans_le hs),
-    Complex.norm_exp, Complex.norm_exp, Real.rpow_def_of_pos (by positivity)]
+    Complex.norm_exp, Complex.norm_exp,
+    Real.rpow_def_of_pos
+      (add_pos_of_nonneg_of_pos (add_nonneg (norm_nonneg _) (norm_nonneg _)) zero_lt_one)]
   rw [← Real.exp_add, ← Real.exp_add]
   apply Real.exp_le_exp.mpr
   linarith only [re_logGammaSeries_shift_le hδ hs hz]
@@ -400,7 +403,7 @@ theorem norm_GammaR_shift_le {δ : ℝ} (hδ : 0 < δ) {s z : ℂ} (hs : 2 * δ 
     rw [Complex.add_re]
     linarith only [hz]
   have hpow :=
-    Real.rpow_le_rpow (by positivity : 0 ≤ ‖s / 2‖ + ‖z / 2‖ + 1)
+    Real.rpow_le_rpow (add_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _)) zero_le_one)
       (add_le_add_left (add_le_add (hb s) (hb z)) 1) (div_nonneg hz zero_le_two)
   rw [Complex.Gammaℝ_def, Complex.Gammaℝ_def, norm_mul, norm_mul, hp, hp]
   calc

@@ -68,7 +68,7 @@ theorem exists_digamma_primitive_re_logGamma {c : ℂ} {r : ℝ} (hr : 0 < r)
       Complex.exp (g w) * Complex.digamma w * (Complex.Gamma w)⁻¹ +
           Complex.exp (g w) * (-(Complex.digamma w * Complex.Gamma w) / (Complex.Gamma w) ^ 2) =
         0 := by
-      field_simp [hGammaNew]
+      rw [neg_div, sq, mul_div_mul_right _ _ hGammaNew]
       ring
     rw [hzero] at hGw
     exact hGw
@@ -88,8 +88,7 @@ theorem exists_digamma_primitive_re_logGamma {c : ℂ} {r : ℝ} (hr : 0 < r)
   have hGammaNew := hGammaNe w hw
   have hexpeq : Complex.exp (g w) = Complex.Gamma w := by
     have : Complex.exp (g w) * (Complex.Gamma w)⁻¹ = 1 := hGw1
-    field_simp [hGammaNew] at this
-    exact this
+    exact (div_eq_one_iff_eq hGammaNew).mp this
   have hnormeq : Real.exp (g w).re = ‖Complex.Gamma w‖ := by rw [← Complex.norm_exp, hexpeq]
   have hpos : (0 : ℝ) < ‖Complex.Gamma w‖ := norm_pos_iff.mpr hGammaNew
   rw [← hnormeq, Real.log_exp]

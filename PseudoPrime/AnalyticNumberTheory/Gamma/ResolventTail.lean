@@ -56,30 +56,42 @@ private theorem gammaResolvent_tail_identity (t : ℝ) (v : ℝ) (ht : t ^ 2 = 2
     List.sum_cons, List.sum_nil]
   rw [ht]
   norm_num only
-  dsimp only [gammaResolventTailDenominator, gammaResolventTailPolynomial]
-  have h0 : (49 + (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h1 : (81 + 4 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h2 : (256 + 25 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h3 : (529 + 100 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h4 : (289 + 100 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h5 : (169 + 100 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h6 : (1 + (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h7 : (16 + 25 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h8 : (169 + 400 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  have h9 : (121 + 400 * (256 + v) : ℝ) ≠ 0 := ne_of_gt (by linarith only [hv])
-  field_simp (discharger :=
-    (first
-      | (norm_num only; done)
-      | (exact h0)
-      | (exact h1)
-      | (exact h2)
-      | (exact h3)
-      | (exact h4)
-      | (exact h5)
-      | (exact h6)
-      | (exact h7)
-      | (exact h8)
-      | (exact h9)))
+  have peel (x d a b y : ℝ) (hd : d ≠ 0) :
+    x * d * (a * (b / d) + y) = x * (a * b) + d * (x * y) := by
+    rw [mul_add, mul_assoc x d, mul_left_comm d a, mul_div_cancel₀ _ hd, mul_comm x d,
+      mul_assoc d x]
+  let d0 : ℝ := 121 / 400 + (256 + v)
+  let d1 : ℝ := 16 / 25 + (256 + v)
+  let d2 : ℝ := 1 + (256 + v)
+  let d3 : ℝ := 289 / 100 + (256 + v)
+  let d4 : ℝ := 529 / 100 + (256 + v)
+  let d5 : ℝ := 256 / 25 + (256 + v)
+  let d6 : ℝ := 81 / 4 + (256 + v)
+  let d7 : ℝ := 49 + (256 + v)
+  have he : gammaResolventTailDenominator v = d7 * d6 * d5 * d4 * d3 * d2 * d1 * d0 := by
+    dsimp only [gammaResolventTailDenominator, d0, d1, d2, d3, d4, d5, d6, d7]
+    ring
+  have h0 : d0 ≠ 0 := by
+    dsimp only [d0]; linarith only [hv]
+  have h1 : d1 ≠ 0 := by
+    dsimp only [d1]; linarith only [hv]
+  have h2 : d2 ≠ 0 := by
+    dsimp only [d2]; linarith only [hv]
+  have h3 : d3 ≠ 0 := by
+    dsimp only [d3]; linarith only [hv]
+  have h4 : d4 ≠ 0 := by
+    dsimp only [d4]; linarith only [hv]
+  have h5 : d5 ≠ 0 := by
+    dsimp only [d5]; linarith only [hv]
+  have h6 : d6 ≠ 0 := by
+    dsimp only [d6]; linarith only [hv]
+  have h7 : d7 ≠ 0 := by
+    dsimp only [d7]; linarith only [hv]
+  simp only [zero_mul, zero_add, add_zero]
+  rw [he, mul_sub, mul_left_comm _ (1 + (256 + v)), peel _ _ _ _ _ h0, peel _ _ _ _ _ h1,
+    peel _ _ _ _ _ h2, peel _ _ _ _ _ h3, peel _ _ _ _ _ h4, peel _ _ _ _ _ h5, peel _ _ _ _ _ h6,
+    mul_left_comm d7 (-(332457 / 4000000 : ℝ)), mul_div_cancel₀ _ h7]
+  dsimp only [gammaResolventTailPolynomial, d0, d1, d2, d3, d4, d5, d6, d7]
   ring
 
 /-- At nonnegative v all eight shifted denominators are positive, so their product is

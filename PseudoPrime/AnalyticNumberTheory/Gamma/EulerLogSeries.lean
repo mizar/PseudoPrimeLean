@@ -57,7 +57,7 @@ theorem norm_correctionDerivative_le {a B : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) {s
   have hz : s + n ≠ 0 := norm_pos_iff.mp ((mul_pos ha hn).trans_le hd)
   have hnz : (n + 1 : ℂ) ≠ 0 := by exact_mod_cast (ne_of_gt hn)
   have he : 1 / (n + 1 : ℂ) - 1 / (s + n) = (s - 1) / ((n + 1) * (s + n)) := by
-    field_simp [hnz, hz]
+    rw [div_sub_div _ _ hnz hz]
     ring
   rw [he, norm_div, norm_mul]
   have hnNorm : ‖(n + 1 : ℂ)‖ = (n : ℝ) + 1 := by
@@ -74,7 +74,7 @@ theorem norm_correctionDerivative_le {a B : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) {s
       exact
         div_le_div₀ (add_nonneg ((norm_nonneg s).trans hB.le) zero_le_one) hnum
           (mul_pos hn (mul_pos ha hn)) (mul_le_mul_of_nonneg_left hd hn.le)
-    _ = _ := by field_simp [ha.ne', hn.ne']
+    _ = _ := by rw [mul_left_comm, ← sq, ← div_div, div_eq_mul_inv _ (_ ^ 2)]
 
 /-- Every normalized correction vanishes at the anchor point one.
 This gives convergence at the base point for differentiating the correction series. -/
@@ -172,16 +172,14 @@ theorem GammaSeq_eq_exp_correction {s : ℂ} (hs : 0 < s.re) {N : ℕ} (hN : N �
         (N + 1) := by
   have hz : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hN
   have hnz : (N + 1 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero N
-  have hprod : (∏ n ∈ Finset.range (N + 1), (s + n)) ≠ 0 := by
-    apply Finset.prod_ne_zero_iff.mpr
-    intro n _
-    exact (not_neg_nat_of_re_pos hs n) ∘ (eq_neg_of_add_eq_zero_left)
   rw [Complex.exp_add, exp_sum_logCorrection hs, mul_sub, Complex.exp_sub, Complex.GammaSeq,
     Complex.cpow_def_of_ne_zero hz, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   have hc : Complex.exp ((s - 1) * Complex.log N) = Complex.exp (Complex.log N * s) / (N : ℂ) := by
     rw [sub_mul, one_mul, Complex.exp_sub, Complex.exp_log hz, mul_comm s]
   rw [hc]
-  field_simp [hprod, hnz, hz, Complex.exp_ne_zero]
+  rw [← mul_div_assoc, ← mul_assoc, div_mul_cancel₀ _ (Complex.exp_ne_zero _), ← mul_div_right_comm,
+    mul_right_comm _ _ (N : ℂ), div_mul_cancel₀ _ hz, div_right_comm, mul_left_comm,
+    mul_div_cancel_left₀ _ hnz]
 
 /-- The reciprocal of the successor natural index tends to zero in the real numbers.
 Compose reciprocal decay with divergence of natural casts. -/
@@ -231,8 +229,8 @@ theorem Gamma_eq_exp_logGammaSeries {s : ℂ} (hs : 0 < s.re) :
     · funext N
       rw [Function.comp_apply, Complex.ofReal_inv, Complex.ofReal_add, Complex.ofReal_natCast,
         Complex.ofReal_one]
-      field_simp [show (N + 1 : ℂ) ≠ 0 by exact_mod_cast Nat.succ_ne_zero N]
-      ring
+      rw [← one_div, one_sub_div (show (N + 1 : ℂ) ≠ 0 by exact_mod_cast Nat.succ_ne_zero N),
+        add_sub_cancel_right]
     · rw [Complex.ofReal_zero, sub_zero]
   have he := hexp.mul hfrac
   have heq :

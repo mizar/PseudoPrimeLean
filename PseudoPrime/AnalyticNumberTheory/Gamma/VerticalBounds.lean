@@ -101,15 +101,11 @@ theorem norm_Gamma_one_add_mul_I_sq {t : ℝ} (ht : t ≠ 0) :
         ring,
       Complex.sin_mul_I, ← Complex.ofReal_sinh]
   rw [hsin] at hnormSq
-  have hsinh_ne : Real.sinh (Real.pi * t) ≠ 0 := by
-    rcases ht.lt_or_gt with h | h
-    · exact ne_of_lt (Real.sinh_neg_iff.mpr (mul_neg_of_pos_of_neg Real.pi_pos h))
-    · exact ne_of_gt (Real.sinh_pos_iff.mpr (mul_pos Real.pi_pos h))
   have hrhs :
     (t : ℂ) * Complex.I * (Real.pi : ℂ) / ((Real.sinh (Real.pi * t) : ℂ) * Complex.I) =
       ((Real.pi * t / Real.sinh (Real.pi * t) : ℝ) : ℂ) := by
     push_cast
-    field_simp [hsinh_ne]
+    rw [mul_right_comm, mul_div_mul_right _ _ Complex.I_ne_zero, mul_comm]
   rw [hrhs] at hnormSq
   have hreal :
     Complex.normSq (Complex.Gamma (1 + (t : ℂ) * Complex.I)) =
@@ -142,9 +138,7 @@ theorem norm_Gamma_one_add_mul_I_ge {t : ℝ} (ht : t ≠ 0) :
     rcases abs_cases t with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [h1]
     · rw [h1, show Real.pi * -t = -(Real.pi * t) from by ring, Real.sinh_neg]
-      have hsinh_ne : Real.sinh (Real.pi * t) ≠ 0 :=
-        ne_of_lt (Real.sinh_neg_iff.mpr (mul_neg_of_pos_of_neg Real.pi_pos h2))
-      field_simp [hsinh_ne]
+      rw [neg_div_neg_eq]
   rw [hEq] at hsq
   have hsinh_pos : (0 : ℝ) < Real.sinh (Real.pi * |t|) :=
     Real.sinh_pos_iff.mpr (mul_pos Real.pi_pos habs_pos)

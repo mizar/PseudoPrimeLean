@@ -38,7 +38,7 @@ private theorem correction_im (z : ℂ) (k : ℕ) :
   unfold logCorrection
   have hlog : (Complex.log (k + 1 : ℂ)).im = 0 := by
     rw [← Complex.ofReal_natCast k, ← Complex.ofReal_one, ← Complex.ofReal_add, ←
-      Complex.ofReal_log (by positivity)]
+      Complex.ofReal_log (Nat.cast_add_one_pos k).le]
     exact Complex.ofReal_im _
   rw [Complex.sub_im, Complex.add_im, hlog, add_zero]
   rw [← Complex.ofReal_natCast k, ← Complex.ofReal_one, ← Complex.ofReal_add, Complex.div_ofReal_im,

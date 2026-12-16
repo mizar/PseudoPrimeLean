@@ -37,8 +37,7 @@ theorem norm_resolventDifference_le {s t : ℂ} (hs : 0 ≤ s.re) (ht : 0 ≤ t.
   have hsz : s + n ≠ 0 := norm_pos_iff.mp (hnreal.trans_le hsn)
   have htz : t + n ≠ 0 := norm_pos_iff.mp (hnreal.trans_le htn)
   have he : 1 / (s + n) - 1 / (t + n) = (t - s) / ((s + n) * (t + n)) := by
-    field_simp [hsz, htz]
-    ring
+    rw [div_sub_div _ _ hsz htz, one_mul, mul_one, add_sub_add_right_eq_sub]
   rw [he, norm_div, norm_mul]
   apply div_le_div_of_nonneg_left (norm_nonneg _) (sq_pos_of_pos hnreal)
   simpa only [pow_two] using mul_le_mul hsn htn hnreal.le (norm_nonneg _)

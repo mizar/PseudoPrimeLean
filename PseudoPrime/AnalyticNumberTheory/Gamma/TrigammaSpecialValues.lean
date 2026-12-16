@@ -170,23 +170,12 @@ theorem digamma_sub_digamma_one_sub_eq {z : ℂ} (hz : z ∈ Metric.ball (1 / 2 
     rw [hcast] at h
     exact h (1 - z) (one_sub_mem_ball_half hz)
   have hsin : Complex.sin ((Real.pi : ℂ) * z) ≠ 0 := sin_pi_mul_ne_zero_of_ball hz
-  have hGz : Complex.Gamma z ≠ 0 := Complex.Gamma_ne_zero hz1
-  have hG1z : Complex.Gamma (1 - z) ≠ 0 := Complex.Gamma_ne_zero hz2
-  have hd1 : HasDerivAt Complex.Gamma (Complex.Gamma z * Complex.digamma z) z := by
-    have hdiff := Complex.differentiableAt_Gamma z hz1
-    have heq : Complex.Gamma z * Complex.digamma z = deriv Complex.Gamma z := by
-      rw [Complex.digamma_def, logDeriv_apply]
-      field_simp [hGz]
-    rw [heq]
-    exact hdiff.hasDerivAt
-  have hd2 :
-    HasDerivAt Complex.Gamma (Complex.Gamma (1 - z) * Complex.digamma (1 - z)) (1 - z) := by
-    have hdiff := Complex.differentiableAt_Gamma (1 - z) hz2
-    have heq : Complex.Gamma (1 - z) * Complex.digamma (1 - z) = deriv Complex.Gamma (1 - z) := by
-      rw [Complex.digamma_def, logDeriv_apply]
-      field_simp [hG1z]
-    rw [heq]
-    exact hdiff.hasDerivAt
+  have hderiv (w : ℂ) (hw : ∀ m : ℕ, w ≠ -m) :
+    HasDerivAt Complex.Gamma (Complex.Gamma w * Complex.digamma w) w := by
+    rw [Complex.digamma_def, logDeriv_apply, mul_div_cancel₀ _ (Complex.Gamma_ne_zero hw)]
+    exact (Complex.differentiableAt_Gamma w hw).hasDerivAt
+  have hd1 := hderiv z hz1
+  have hd2 := hderiv (1 - z) hz2
   have hd2' :
     HasDerivAt (fun w : ℂ => Complex.Gamma (1 - w))
       (-(Complex.Gamma (1 - z) * Complex.digamma (1 - z))) z :=
@@ -239,7 +228,7 @@ theorem digamma_sub_digamma_one_sub_eq {z : ℂ} (hz : z ∈ Metric.ball (1 / 2 
       Complex.Gamma z * Complex.Gamma (1 - z) *
         (-(Real.pi : ℂ) * Complex.cos ((Real.pi : ℂ) * z) / Complex.sin ((Real.pi : ℂ) * z)) := by
     rw [hEq, hGprod]
-    field_simp [hsin]
+    rw [div_mul_div_comm, sq]
     ring
   exact mul_left_cancel₀ hGnezero key
 

@@ -236,7 +236,8 @@ private theorem tail_at_nodal {v : ℝ} (hv : 0 ≤ v) :
         ((257 + v) * ((tailWeights i : ℝ) / (v - (tailNodes i : ℝ))) - tailWeights i) := by
     rw [map_mul, hC, tail_at_except hv]
     simp only [Rat.cast_mul, Rat.cast_add, Rat.cast_ofNat]
-    field_simp (discharger := exact tail_node_factor_ne hv i)
+    rw [← mul_div_assoc (257 + v), div_sub' (tail_node_factor_ne hv i), ← mul_div_assoc, ←
+      mul_div_assoc]
     ring
   simp only [hr, Finset.sum_sub_distrib, ← Finset.mul_sum]
   ring
