@@ -35,11 +35,11 @@ theorem psi_error_le_three_quarter_sqrt (hRH : RiemannHypothesis) {t : ℝ} (ht 
     exact Real.le_sqrt_of_sq_le (by nlinarith only [h25])
   have huPos : 0 < u := by linarith only [hu5]
   have htPow : t = u ^ 4 := by nlinarith only [hu, hs]
-  have hh : 0 < h := by
-    dsimp only [h]; positivity
+  have hden : 0 < 3 * u := mul_pos (by norm_num only) huPos
+  have hh : 0 < h := div_pos zero_lt_one hden
   have hhHalf : h ≤ 1 / 2 := by
     dsimp only [h]
-    apply (div_le_iff₀ (by positivity : (0 : ℝ) < 3 * u)).2
+    apply (div_le_iff₀ hden).2
     nlinarith only [hu5]
   have hroot : Real.sqrt (1 + h) ≤ 1 + h / 2 := by
     apply Real.sqrt_le_iff.mpr
@@ -54,18 +54,21 @@ theorem psi_error_le_three_quarter_sqrt (hRH : RiemannHypothesis) {t : ℝ} (ht 
   have h2 : 5 * u ≤ u ^ 2 := by nlinarith only [mul_nonneg (sub_nonneg.mpr hu5) hu0]
   have h3 : 5 * u ^ 2 ≤ u ^ 3 := by nlinarith only [mul_nonneg (sub_nonneg.mpr hu5) (sq_nonneg u)]
   have hconst : 125 ≤ u ^ 3 := by nlinarith only [hu5, h2, h3]
+  have hcancel : h * (3 * u) = 1 := div_mul_cancel₀ _ hden.ne'
+  have hpow : h * u ^ 4 = u ^ 3 / 3 := by linear_combination u ^ 3 / 3 * hcancel
   have hupper :
     h * t +
         (Real.sqrt t / 20 + 21 / 20 + (Real.sqrt t * (1 + h / 2) / 20 + 21 / 20)) * (1 + h) / h ≤
       u ^ 3 := by
     rw [← hu, htPow]
-    dsimp only [h]
-    field_simp [ne_of_gt huPos]
+    have hsquare : u ^ 2 * (1 + h / 2) = u ^ 2 + u / 6 := by linear_combination u / 6 * hcancel
+    have hratio : (1 + h) / h = 3 * u + 1 := by
+      rw [add_div, div_self hh.ne', show 1 / h = 3 * u by simp only [h, one_div, inv_inv]]
+    rw [hpow, hsquare, mul_div_assoc, hratio]
     nlinarith only [hu5, h2, h3, hconst]
   have hlower : h * t + (Real.sqrt t / 10 + 21 / 10) / h + 1839 / 1000 ≤ u ^ 3 := by
     rw [← hu, htPow]
-    dsimp only [h]
-    field_simp [ne_of_gt huPos]
+    rw [hpow, show h = 1 / (3 * u) by rfl, one_div, div_inv_eq_mul]
     nlinarith only [hu5, h2, h3, hconst]
   have hfactor : 0 ≤ (1 + h) / h := div_nonneg (by linarith only [hh]) hh.le
   have hrootComp := mul_le_mul_of_nonneg_right hrootT hfactor

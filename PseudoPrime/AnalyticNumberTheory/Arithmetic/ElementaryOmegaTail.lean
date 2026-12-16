@@ -88,8 +88,7 @@ theorem hasDerivAt_elementaryA {t : ℝ} (ht : 0 < t) : HasDerivAt elementaryA (
   have hne : (2 * t : ℝ) ≠ 0 := mul_ne_zero (by norm_num only : (2 : ℝ) ≠ 0) ht.ne'
   have hlog := hlin.log hne
   have hsub : HasDerivAt (fun s : ℝ => Real.log (2 * s) - 1) (2 / (2 * t)) t := hlog.sub_const 1
-  have heq : (2 : ℝ) / (2 * t) = 1 / t := by
-    field_simp [hne, ht.ne', (by norm_num only : (2 : ℝ) ≠ 0)]
+  have heq : (2 : ℝ) / (2 * t) = 1 / t := by rw [← div_div, div_self two_ne_zero]
   rwa [heq] at hsub
 
 /-- At positive `t`, the product rule gives `u'(t) = a(t) + 1`.
@@ -99,7 +98,8 @@ theorem hasDerivAt_elementaryU {t : ℝ} (ht : 0 < t) :
   have hid : HasDerivAt (fun s : ℝ => s) (1 : ℝ) t := hasDerivAt_id t
   have ha := hasDerivAt_elementaryA ht
   have hmul := hid.mul ha
-  have heq : 1 * elementaryA t + t * (1 / t) = elementaryA t + 1 := by field_simp [ht.ne']
+  have heq : 1 * elementaryA t + t * (1 / t) = elementaryA t + 1 := by
+    rw [one_mul, mul_div_cancel₀ _ ht.ne']
   rwa [heq] at hmul
 
 /-- `a(t) ≥ 2` for `t ≥ 11`, using `e³ < 22 ≤ 2t`. -/
@@ -149,7 +149,7 @@ theorem hasDerivAt_elementaryH {t : ℝ} (ht : 11 ≤ t) : ∃ d, HasDerivAt ele
     ((elementaryA t + 1) / elementaryU t * elementaryA t - L * (1 / t)) / elementaryA t ^ 2 =
       Real.log (2 / elementaryA t) / (t * elementaryA t ^ 2) := by
     rw [huval, hLeq, haeq, Real.log_div (by norm_num only) hapos.ne']
-    field_simp [ht0.ne', hapos.ne']
+    rw [← div_div, div_mul_cancel₀ _ hapos.ne']
     ring
   rw [hnum_eq]
   have hloghalf : Real.log (2 / elementaryA t) ≤ 0 := by
@@ -355,12 +355,12 @@ theorem elementaryOmegaStatement_tail {n : ℕ} (hn : Odd n) (hm163 : 163 ≤ n.
   have hFeq :
     elementaryF (m : ℝ) =
       ((m : ℝ) + 1) * (Real.log (elementaryU (m : ℝ)) / elementaryU (m : ℝ)) := by
-    have hApos := elementaryA_pos hm11R
     have hUeq2 : elementaryU (m : ℝ) = (m : ℝ) * elementaryA (m : ℝ) := rfl
     unfold elementaryF elementaryH
     rw [hUeq2]
     have hmpos : (0 : ℝ) < (m : ℝ) := by linarith only [hm11R]
-    field_simp [hmpos.ne', hApos.ne']
+    rw [show 1 + 1 / (m : ℝ) = (m + 1 : ℝ) / m by rw [add_div, div_self hmpos.ne']]
+    ring
   have hlogq_pos : (0 : ℝ) < Real.log (NumberTheory.characterModulus n) := by
     linarith only [hU_ge_e, hlogq_ge, Real.exp_pos 1]
   have hloglogq_ge1 : (1 : ℝ) ≤ Real.log (Real.log (NumberTheory.characterModulus n)) := by
@@ -401,7 +401,7 @@ theorem elementaryOmegaStatement_tail {n : ℕ} (hn : Odd n) (hm163 : 163 ≤ n.
             Real.log (NumberTheory.characterModulus n)) *
           Real.log (NumberTheory.characterModulus n) =
         ((m : ℝ) + 1) * Real.log (Real.log (NumberTheory.characterModulus n)) := by
-      field_simp [hlogq_pos.ne']
+      rw [mul_assoc, div_mul_cancel₀ _ hlogq_pos.ne']
     rwa [heq] at hmul
   linarith only [hchain2]
 

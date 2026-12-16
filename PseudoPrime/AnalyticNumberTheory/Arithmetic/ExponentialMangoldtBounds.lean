@@ -93,11 +93,8 @@ private theorem exp_affine_integral (x B : ℝ) (hx : x ≠ 0) {y : ℝ} (hy : 0
           (-(x * (t + x)) + B * (x + 3 / 4 * t)) * (Real.exp (-t / x) * (-1 / x)))
         t at h
     apply h.congr_deriv
-    field_simp (discharger :=
-      first
-      | (norm_num only; done)
-      | exact hx)
-    ring
+    simp only [div_eq_mul_inv]
+    linear_combination (t + x - B) * Real.exp (-t * x⁻¹) * (mul_inv_cancel₀ hx)
   have hc : Continuous (fun t : ℝ ↦ Real.exp (-t / x) * (t - B * (1 / 4 + 3 / 4 * (t / x)))) :=
     (Real.continuous_exp.comp (continuous_id.neg.div_const x)).mul
       (continuous_id.sub
@@ -108,6 +105,15 @@ private theorem exp_affine_integral (x B : ℝ) (hx : x ≠ 0) {y : ℝ} (hy : 0
   rw [intervalIntegral.integral_of_le hy] at h
   simp only [neg_zero, zero_div, Real.exp_zero, mul_one, zero_add, mul_zero, add_zero] at h
   nlinarith only [h]
+
+/-- For nonzero scale `x`, cancel the signed affine endpoint terms against the
+integral. Factoring out the inverse identity gives both signs of the error bound. -/
+private theorem affineEndpoint_eq {x : ℝ} (y B : ℝ) (hx : x ≠ 0) :
+    Real.exp (-y / x) * (y - B * (1 / 4 + 3 / 4 * (y / x))) +
+        (1 / x) * ((-(x * (y + x)) + B * (x + 3 / 4 * y)) * Real.exp (-y / x) + x ^ 2 - B * x) =
+      x * (1 - Real.exp (-y / x)) - B + 3 / 4 * B * Real.exp (-y / x) := by
+  simp only [div_eq_mul_inv]
+  linear_combination ((B - y - x) * Real.exp (-y * x⁻¹) + x - B) * (mul_inv_cancel₀ hx)
 
 /-- A uniform psi error C t^(3/4), with C≥0, implies exponential finite sum
 at least x(1-exp(-y/x))-C x^(3/4) for x>0 and y≥0. Apply the common tangent
@@ -144,15 +150,7 @@ theorem exponentialMangoldtSum_lower_of_psi_error {C x y : ℝ} (hC : 0 ≤ C) (
       (fun t ht ↦ mul_le_mul_of_nonneg_left (hl t ht.1.le) (Real.exp_pos (-t / x)).le)
   have hInt' := mul_le_mul_of_nonneg_left hInt (div_nonneg (by norm_num only : (0 : ℝ) ≤ 1) hx.le)
   rw [exp_affine_integral x B hx.ne' hy] at hInt'
-  have hAlg :
-    Real.exp (-y / x) * (y - B * (1 / 4 + 3 / 4 * (y / x))) +
-        (1 / x) * ((-(x * (y + x)) + B * (x + 3 / 4 * y)) * Real.exp (-y / x) + x ^ 2 - B * x) =
-      x * (1 - Real.exp (-y / x)) - B + 3 / 4 * B * Real.exp (-y / x) := by
-    field_simp (discharger :=
-      first
-      | (norm_num only; done)
-      | exact hx.ne')
-    ring
+  have hAlg := affineEndpoint_eq y B hx.ne'
   have hNonneg : 0 ≤ 3 / 4 * B * Real.exp (-y / x) :=
     mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3 / 4) hB) (Real.exp_pos _).le
   have hId := exponentialMangoldtSum_eq_psi_integral x hy
@@ -252,10 +250,7 @@ theorem exponentialMangoldtSum_upper_of_psi_error {C x y : ℝ} (hC : 0 ≤ C) (
         (1 / x) *
           ((-(x * (y + x)) + (-B) * (x + 3 / 4 * y)) * Real.exp (-y / x) + x ^ 2 - (-B) * x) =
       x * (1 - Real.exp (-y / x)) + B - 3 / 4 * B * Real.exp (-y / x) := by
-    field_simp (discharger :=
-      first
-      | (norm_num only; done)
-      | exact hx.ne')
+    rw [affineEndpoint_eq y (-B) hx.ne']
     ring
   have hNonneg : 0 ≤ 3 / 4 * B * Real.exp (-y / x) :=
     mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3 / 4) hB) (Real.exp_pos _).le

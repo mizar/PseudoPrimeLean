@@ -51,10 +51,10 @@ theorem logWeighted_error_increment_le_of_psi_bounds {a b D : ℝ} (ha : 0 < a) 
     mul_le_mul_of_nonneg_right (show Chebyshev.psi b ≤ b + D by linarith only [(abs_le.mp hB).2])
       (div_nonneg (sub_nonneg.mpr hab) ha.le)
   have hea : (a - D) * ((b - a) / b) - (b - a) = -(((b - a) + D) * (b - a) / b) := by
-    field_simp [hb.ne']
+    rw [← mul_div_assoc, ← neg_div, sub_eq_iff_eq_add, div_add' _ _ _ hb.ne']
     ring
   have heb : (b + D) * ((b - a) / a) - (b - a) = ((b - a) + D) * (b - a) / a := by
-    field_simp [ha.ne']
+    rw [← mul_div_assoc, sub_eq_iff_eq_add, div_add' _ _ _ ha.ne']
     ring
   have hdiv :=
     div_le_div_of_nonneg_left

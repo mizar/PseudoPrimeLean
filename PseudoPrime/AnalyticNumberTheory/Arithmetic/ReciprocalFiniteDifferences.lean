@@ -41,10 +41,7 @@ private theorem reciprocalMangoldt_cell_eq {m : ℕ} {x : ℝ} (hx : x ∈ Set.I
   intro n hn
   have hn₀ : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Finset.mem_Ioc.mp hn).1.ne'
   rw [reciprocalWeightedMangoldtTerm]
-  field_simp (discharger :=
-    first
-    | exact hx₀.ne'
-    | exact hn₀)
+  rw [mul_sub, mul_one, ← mul_div_assoc, div_mul_cancel₀ _ hn₀, div_eq_mul_inv _ x]
 
 /-- After subtracting a nonnegative multiple of `log x` and a constant
 from the reciprocal Mangoldt sum, its two endpoint values on a positive

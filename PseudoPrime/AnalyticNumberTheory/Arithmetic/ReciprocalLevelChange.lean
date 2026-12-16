@@ -123,7 +123,8 @@ theorem re_sum_recipPrimePower_ge_neg_half_log {q : ℕ} (x : ℝ) (χ : Dirichl
     rw [characterRecipTerm_primitive_re_prime_pow x χ hp hk0]
     have hcoef : Real.log p / (p : ℝ) ^ k * (1 - (p : ℝ) ^ k / x) = Real.log p * (r ^ k - c) := by
       rw [hrdef, hcdef, one_div_pow]
-      field_simp [hpk0 k, hxpos.ne']
+      rw [mul_sub, mul_one, ← mul_div_assoc, div_mul_cancel₀ _ (hpk0 k), mul_sub, ← mul_div_assoc, ←
+        mul_div_assoc, mul_one]
     rw [hcoef]
   have hfejer :=
     re_sum_reciprocalWeight_ge_neg_half (r := r) (c := c) (K := K) (z := z) hz hr0 hr1 hc1 hc2

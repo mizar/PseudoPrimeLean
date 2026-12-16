@@ -93,7 +93,8 @@ theorem psi_sub_theta_prime_powers {x : ℝ} (hx : 4 ≤ x) :
       2 * Real.log x * x ^ (1 / 3 : ℝ) := by
     rw [hlog4]
     have h2ne : Real.log 2 ≠ 0 := hl2.ne'
-    field_simp
+    rw [← mul_assoc, mul_comm 2 (Real.log 2), ← mul_assoc, div_mul_cancel₀ _ h2ne,
+      mul_comm (Real.log x)]
   rw [heq] at hm
   linarith only [hs, htwo, hsum, hm]
 

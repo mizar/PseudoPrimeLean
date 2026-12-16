@@ -90,7 +90,7 @@ theorem logWeightedMangoldtTerm_prime_pow_eq_root {x : ℝ} (hx : 0 < x) {p k : 
     Real.log_div (Real.rpow_pos_of_pos hx _).ne' (Nat.cast_ne_zero.mpr hp.ne_zero),
     Real.log_rpow hx]
   have hk0 : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hk.ne'
-  field_simp (disch := exact hk0)
+  rw [mul_left_comm (k : ℝ), mul_sub (k : ℝ), ← mul_assoc (k : ℝ), mul_div_cancel₀ _ hk0, one_mul]
 
 /-- For a positive cutoff and exponent, the logarithmic sum over prime powers of that
 exponent is bounded by the exponent times the full Mangoldt sum at the root cutoff.

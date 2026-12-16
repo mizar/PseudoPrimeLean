@@ -169,10 +169,11 @@ theorem eta_mul_tsum_vonMangoldt_le_four {η : ℝ} (hη : 0 < η) (hη1 : η �
     have hrewrite : (1 / 2 : ℝ) / η = 1 / (2 * η) := by ring
     rw [hrewrite] at hdiv
     linarith only [hdiv]
-  have hdenpos : 0 < 1 + (2 : ℝ) ^ (-η) / η := by positivity
+  have hdenpos : 0 < 1 + (2 : ℝ) ^ (-η) / η :=
+    (one_div_pos.mpr (mul_pos zero_lt_two hη)).trans_le hden
   have hbound := tsum_vonMangoldt_le_euler_ratio hη
   have hrecip : (η + 1)⁻¹ ≤ 1 := by
-    rw [inv_le_one₀ (by positivity : 0 < η + 1)]
+    rw [inv_le_one₀ (add_pos hη zero_lt_one)]
     linarith only [hη]
   have hnum : η * (η⁻¹ ^ 2 + (η + 1)⁻¹) ≤ η⁻¹ + η := by
     have hηinv : η * η⁻¹ = 1 := by rw [mul_inv_cancel₀ hη.ne']
@@ -186,7 +187,7 @@ theorem eta_mul_tsum_vonMangoldt_le_four {η : ℝ} (hη : 0 < η) (hη1 : η �
       _ ≤ η⁻¹ + η := by
         simpa only [mul_one] using (add_le_add_right (mul_le_mul_of_nonneg_left hrecip hη.le) η⁻¹)
   have hηinv : η * η⁻¹ = 1 := by rw [mul_inv_cancel₀ hη.ne']
-  have hηinvpos : 0 < η⁻¹ := by positivity
+  have hηinvpos : 0 < η⁻¹ := inv_pos.mpr hη
   have hsquare : η ^ 2 ≤ 1 := by nlinarith only [hη, hη1]
   have hsmall : η ≤ η⁻¹ := by
     have hmul := mul_le_mul_of_nonneg_right hsquare hηinvpos.le

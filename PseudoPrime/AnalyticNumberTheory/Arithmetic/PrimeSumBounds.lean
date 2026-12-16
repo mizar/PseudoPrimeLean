@@ -92,12 +92,11 @@ theorem tendsto_reciprocalMangoldtSum_scaled :
         (mul_nonneg (Real.sqrt_nonneg x) (Real.log_nonneg hx.le))
   · filter_upwards [Filter.eventually_gt_atTop (1 : ℝ)] with x hx
     have hl : Real.log x ≠ 0 := (Real.log_pos hx).ne'
-    have hs : Real.sqrt x ≠ 0 := (Real.sqrt_pos.mpr (zero_lt_one.trans hx)).ne'
     have h :=
       div_le_div_of_nonneg_right (reciprocalMangoldtSum_le_log hx.le)
         (mul_nonneg (Real.sqrt_nonneg x) (Real.log_nonneg hx.le))
     convert h using 1
-    field_simp (disch := simp only [hl, hs, ne_eq, not_false_eq_true])
+    rw [mul_comm (Real.log x), mul_div_mul_right _ _ hl]
 
 /-- For any cutoff, split the truncated majorant into the Mangoldt logarithmic sum minus
 `psi x / (x log x)`. Distribute the finite sum over the weight difference.
@@ -127,8 +126,7 @@ theorem abs_truncatedMangoldtMajorant_error_le {x a b : ℝ} (hx : 1 < x)
       a + b / (x * Real.log x) := by
   have hx0 : 0 < x := zero_lt_one.trans hx
   have hl : 0 < Real.log x := Real.log_pos hx
-  have hc : x / (x * Real.log x) = 1 / Real.log x := by
-    field_simp (disch := simp only [hx0.ne', hl.ne', ne_eq, not_false_eq_true])
+  have hc : x / (x * Real.log x) = 1 / Real.log x := by rw [← div_div, div_self hx0.ne']
   have hd : |(Chebyshev.psi x - x) / (x * Real.log x)| ≤ b / (x * Real.log x) := by
     rw [abs_div, abs_of_pos (mul_pos hx0 hl)]
     exact div_le_div_of_nonneg_right hb (mul_pos hx0 hl).le
@@ -204,10 +202,9 @@ theorem truncatedMangoldtMajorant_le_of_errors {x A B : ℝ} (hx : 1 < x) (hl : 
         (A + B) / (Real.log x) ^ 2 := by
   have he := (abs_le.mp (abs_truncatedMangoldtMajorant_error_le hx hH hψ)).2
   have hx0 := (zero_lt_one.trans hx).ne'
-  have hl0 := (Real.log_pos hx).ne'
   have hc :
     (B * x / (Real.log x) ^ 2) / (x * Real.log x) = (B / (Real.log x) ^ 2) / Real.log x := by
-    field_simp (disch := simp only [hx0, hl0, ne_eq, not_false_eq_true])
+    rw [mul_comm B, mul_div_assoc, mul_div_mul_left _ _ hx0]
   have hb := div_le_self (div_nonneg hB (sq_nonneg (Real.log x))) hl
   rw [hc] at he
   rw [add_div]

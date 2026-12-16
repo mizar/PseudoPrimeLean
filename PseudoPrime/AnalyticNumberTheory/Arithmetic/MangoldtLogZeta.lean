@@ -31,11 +31,10 @@ theorem inv_rpow_log_hasDerivAt {s t : ℝ} (ht : 1 < t) :
   have hp : t ^ (s + 1) = t ^ s * t := by rw [Real.rpow_add ht0, Real.rpow_one]
   have hm : t ^ (s - 1) = t ^ s / t := by rw [Real.rpow_sub ht0, Real.rpow_one]
   rw [hp, hm]
-  field_simp (disch :=
-    first
-    | exact ht0.ne'
-    | exact hl0.ne'
-    | exact (Real.rpow_pos_of_pos ht0 s).ne')
+  have he : s * (t ^ s / t) * Real.log t + t ^ s * t⁻¹ = t ^ s * ((s * Real.log t + 1) / t) := by
+    ring
+  rw [zero_mul, zero_sub, one_mul, he, neg_div, mul_pow, sq (t ^ s), mul_assoc (t ^ s) (t ^ s),
+    mul_div_mul_left _ _ (Real.rpow_pos_of_pos ht0 s).ne']
   ring
 
 /-- For every nonnegative real argument, psi is at most six times the argument.
@@ -66,21 +65,25 @@ theorem psiLogDirichletKernel_norm_le {s t : ℝ} (hs : 1 < s) (ht : 2 < t) :
     nlinarith only [mul_self_le_mul_self (by norm_num only : (0 : ℝ) ≤ 1 / 2) hlhalf]
   have hn : s * Real.log t + 1 ≤ (2 * s + 4) * (Real.log t) ^ 2 := by
     nlinarith only [mul_le_mul_of_nonneg_left hloglin hs0.le, hlogsq]
+  have hden := mul_pos (Real.rpow_pos_of_pos ht0 (s + 1)) (sq_pos_of_pos hl0)
   have hD :
     (s * Real.log t + 1) / (t ^ (s + 1) * (Real.log t) ^ 2) ≤ (2 * s + 4) / t ^ (s + 1) := by
     calc
       _ ≤ ((2 * s + 4) * (Real.log t) ^ 2) / (t ^ (s + 1) * (Real.log t) ^ 2) :=
-        div_le_div_of_nonneg_right hn (by positivity)
-      _ = _ := by field_simp (disch := exact hl0.ne')
-  have hD0 : 0 ≤ (s * Real.log t + 1) / (t ^ (s + 1) * (Real.log t) ^ 2) := by positivity
+        div_le_div_of_nonneg_right hn hden.le
+      _ = _ := mul_div_mul_right _ _ (sq_pos_of_pos hl0).ne'
+  have hD0 : 0 ≤ (s * Real.log t + 1) / (t ^ (s + 1) * (Real.log t) ^ 2) :=
+    div_nonneg (add_nonneg (mul_nonneg hs0.le hl0.le) zero_le_one) hden.le
   rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (Chebyshev.psi_nonneg t) hD0)]
   calc
     _ ≤ (6 * t) * ((s * Real.log t + 1) / (t ^ (s + 1) * (Real.log t) ^ 2)) :=
       mul_le_mul_of_nonneg_right (psi_le_six_mul ht0.le) hD0
-    _ ≤ (6 * t) * ((2 * s + 4) / t ^ (s + 1)) := mul_le_mul_of_nonneg_left hD (by positivity)
+    _ ≤ (6 * t) * ((2 * s + 4) / t ^ (s + 1)) :=
+      mul_le_mul_of_nonneg_left hD (mul_nonneg (by norm_num only) ht0.le)
     _ = _ := by
       rw [Real.rpow_add ht0, Real.rpow_one, show -s = -(s) by rfl, Real.rpow_neg ht0.le]
-      field_simp (disch := exact ht0.ne')
+      rw [← div_div, mul_assoc, mul_div_cancel₀ _ ht0.ne']
+      ring
 
 /-- For exponent greater than one, the full psi Dirichlet kernel is integrable above two.
 Dominate the measurable kernel by the established integrable power bound. -/
@@ -117,7 +120,7 @@ theorem psiLogDirichlet_boundary_le {s t : ℝ} (ht : 2 ≤ t) :
     _ = (Chebyshev.psi t / t ^ s) * (1 / Real.log t) := by ring
     _ ≤ ((6 * t) / t ^ s) * 2 :=
       mul_le_mul (div_le_div_of_nonneg_right (psi_le_six_mul ht0.le) hp.le) hinv
-        (div_nonneg (by norm_num only) hl0.le) (by positivity)
+        (div_nonneg zero_le_one hl0.le) (div_nonneg (mul_nonneg (by norm_num only) ht0.le) hp.le)
     _ = _ := by
       rw [Real.rpow_sub ht0, Real.rpow_one]
       ring

@@ -161,9 +161,8 @@ theorem mangoldtLogSquareTerm_two_pow (k : ℕ) (hk : 0 < k) :
   rw [mangoldtLogSquareTerm, ArithmeticFunction.vonMangoldt_apply_pow (Nat.ne_of_gt hk),
     ArithmeticFunction.vonMangoldt_apply_prime Nat.prime_two, Nat.cast_pow, Nat.cast_ofNat,
     Real.log_pow, ← pow_mul, mul_comm k (2 : ℕ)]
-  have hk0 : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hk)
-  have hl0 : Real.log (2 : ℝ) ≠ 0 := ne_of_gt (Real.log_pos (by norm_num only))
-  field_simp [hk0, hl0]
+  have hl0 := (Real.log_pos (show (1 : ℝ) < 2 by norm_num only)).ne'
+  rw [← mul_assoc, mul_comm (_ ^ _) (k : ℝ), mul_comm _ (Real.log 2), ← div_div, div_self hl0]
 
 /-- For a real center greater than one, its reciprocal square is bounded by a
 telescoping difference with endpoints one unit away. Clear the positive denominators.
@@ -173,7 +172,9 @@ private theorem reciprocal_square_le_half_difference (a : ℝ) (ha : 1 < a) :
   have hm : 0 < a - 1 := sub_pos.mpr ha
   have hp : 0 < a + 1 := lt_trans (by norm_num only : (0 : ℝ) < 2) (by linarith only [ha])
   have hz : a ≠ 0 := ne_of_gt (lt_trans (by norm_num only : (0 : ℝ) < 1) ha)
-  field_simp [ne_of_gt hm, ne_of_gt hp, hz]
+  have hm' := mul_pos zero_lt_two hm
+  have hp' := mul_pos zero_lt_two hp
+  rw [div_sub_div _ _ hm'.ne' hp'.ne', div_le_div_iff₀ (sq_pos_of_ne_zero hz) (mul_pos hm' hp')]
   nlinarith only [sq_nonneg a]
 
 /-- For a real starting point a > 1, the reciprocal-square series along steps of
@@ -585,8 +586,8 @@ private theorem square_loss_majorant_le (n y : ℝ) (hn : 10 ≤ n) (hny : n ≤
           (by linarith only [hy0] : 0 < 10 * y)).mpr
     nlinarith only [hn, hny, mul_nonneg hy0.le (sub_nonneg.mpr (hn.trans hny))]
   have hc : 11 / (18 * y) + 11 / (75 * y) + 7 / (10 * y) ≤ 3 / (2 * y) := by
-    field_simp [ne_of_gt hy0]
-    norm_num only
+    simp only [← div_div, ← add_div]
+    exact div_le_div_of_nonneg_right (by norm_num only) hy0.le
   linarith only [ho, he, hf, hc]
 
 /-- For x >= 100, the finite part of the square correction loss is at most
@@ -618,7 +619,9 @@ theorem finite_squareMangoldtCorrectionLoss_le (x : ℝ) (hx : 100 ≤ x) :
     div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hb (by norm_num only : (0 : ℝ) ≤ 2))
       (mul_nonneg hx0.le hl.le)
   convert h using 1
-  field_simp [ne_of_gt hx0, ne_of_gt hl]
+  rw [show 2 * ((Real.sqrt x / 2 + 2) * (Real.log x / 2)) = ((Real.sqrt x + 4) / 2) * Real.log x by
+      ring,
+    mul_div_mul_right _ _ hl.ne']
   ring
 
 /-- For x >= 100, the square Mangoldt correction loss is at most 3/(2 sqrt x).

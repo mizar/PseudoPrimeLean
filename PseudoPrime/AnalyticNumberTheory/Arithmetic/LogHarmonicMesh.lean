@@ -38,7 +38,7 @@ public theorem log_mesh_mono {N : ℕ} (hN : 0 < N) : Monotone (logMeshPoint N) 
   intro i j hij
   exact
     div_le_div_of_nonneg_right
-      (Real.log_le_log (by positivity) (add_le_add (Nat.cast_le.mpr hij) le_rfl)) hL.le
+      (Real.log_le_log (Nat.cast_add_one_pos i) (add_le_add (Nat.cast_le.mpr hij) le_rfl)) hL.le
 
 /-- The terminal mesh point is one. The positive cutoff avoids a zero
 normalizing logarithm. -/
@@ -96,7 +96,7 @@ public theorem log_mesh_harmonic_excess {N : ℕ} (hN : 0 < N) :
       have hL : 0 < Real.log ((N : ℝ) + 1) :=
         Real.log_pos (lt_add_of_pos_left 1 (Nat.cast_pos.mpr hN))
       simp only [logMeshHarmonic, Nat.cast_zero, zero_add, div_one]
-      exact sub_le_self _ (div_nonneg (div_nonneg zero_le_one (by positivity)) hL.le)
+      exact sub_le_self _ (div_nonneg (div_nonneg zero_le_one (Nat.cast_add_one_pos N).le) hL.le)
 
 /-- A mesh cell is nonnegative and no longer than the first harmonic mass. -/
 public theorem log_mesh_length_le {N : ℕ} (hN : 0 < N) (j : ℕ) :
@@ -106,7 +106,7 @@ public theorem log_mesh_length_le {N : ℕ} (hN : 0 < N) (j : ℕ) :
   have hL := (Real.log_pos (lt_add_of_pos_left 1 (Nat.cast_pos.mpr hN))).le
   exact
     div_le_div_of_nonneg_right
-      ((div_le_one (by positivity)).mpr (le_add_of_nonneg_left (Nat.cast_nonneg j))) hL
+      ((div_le_one (Nat.cast_add_one_pos j)).mpr (le_add_of_nonneg_left (Nat.cast_nonneg j))) hL
 
 /-- The logarithmic mesh boxes are the Cartesian products of the cells. -/
 @[expose]
@@ -220,7 +220,7 @@ public theorem log_mesh_harmonic_integral {ι : Type*} [Fintype ι] [DecidableEq
       pow_le_pow_left₀
         (Finset.sum_nonneg fun j _ ↦ by
           have hLpos := (Real.log_pos (lt_add_of_pos_left 1 (Nat.cast_pos.mpr hN))).le
-          exact div_nonneg (div_nonneg zero_le_one (by positivity)) hLpos)
+          exact div_nonneg (div_nonneg zero_le_one (Nat.cast_add_one_pos j.val).le) hLpos)
         (log_mesh_harmonic_sum_le hN) _
   have hsub (j : ι → Fin N) : logMeshBox j ⊆ Set.Icc 0 1 := by
     intro x hx
@@ -431,7 +431,7 @@ public theorem log_harmonic_cutoff_integral {f : ℝ → ℝ} {K : NNReal} {M : 
   · have htu : t ≤ u := Real.log_le_log (Nat.cast_pos.mpr hd) (Nat.cast_le.mpr h)
     have hvlog : v = Real.log ((d * (N + 1) : ℕ) : ℝ) := by
       simp only [v, t, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-      rw [Real.log_mul (Nat.cast_ne_zero.mpr hd.ne') (by positivity)]
+      rw [Real.log_mul (Nat.cast_ne_zero.mpr hd.ne') ((Nat.cast_add_one_pos N).ne')]
     have huv : u ≤ v := by
       rw [hvlog]
       apply Real.log_le_log (Nat.cast_pos.mpr hL)
@@ -461,7 +461,7 @@ public theorem log_harmonic_cutoff_integral {f : ℝ → ℝ} {K : NNReal} {M : 
       rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       rw [Nat.add_comm 1 j, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
-        Real.log_mul (Nat.cast_ne_zero.mpr hd.ne') (by positivity)]
+        Real.log_mul (Nat.cast_ne_zero.mpr hd.ne') ((Nat.cast_add_one_pos j).ne')]
     have hend : |(∫ x in t..v, f x) - ∫ x in 0..u, f x| ≤ M * (1 + t) := by
       rw [← intervalIntegral.integral_add_adjacent_intervals (hi ht htu) (hi hu huv), ←
         intervalIntegral.integral_add_adjacent_intervals (hi le_rfl ht) (hi ht htu)]

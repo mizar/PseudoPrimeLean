@@ -33,8 +33,7 @@ theorem exponential_affine_setIntegral (x A B : ℝ) (hx : x ≠ 0) {y : ℝ} (h
     have he := ((hasDerivAt_id t).neg.div_const x).exp
     apply (hp.mul he).congr_deriv
     dsimp only [id, Pi.neg_apply]
-    field_simp [hx]
-    ring
+    linear_combination -(A * (t + x) + B) * Real.exp (-t / x) * (mul_div_cancel₀ (-1 : ℝ) hx)
   have hc : Continuous (fun t : ℝ ↦ Real.exp (-t / x) * (A * t + B)) :=
     (Real.continuous_exp.comp (continuous_id.neg.div_const x)).mul
       ((continuous_const.mul continuous_id).add continuous_const)
@@ -72,8 +71,8 @@ theorem exponentialMangoldtSum_lower_of_affine_psi {x y A B : ℝ} (hx : 0 < x) 
     Real.exp (-y / x) * (A * y + B) +
         (1 / x) * (x * (A * x + B) - x * (A * (y + x) + B) * Real.exp (-y / x)) =
       A * x * (1 - Real.exp (-y / x)) + B := by
-    field_simp [hx.ne']
-    ring
+    linear_combination
+      (A * x + B - (A * (y + x) + B) * Real.exp (-y / x)) * (one_div_mul_cancel hx.ne')
   have hid := exponentialMangoldtSum_eq_psi_integral x hy
   linarith only [he, hi', ha, hid]
 
@@ -84,14 +83,18 @@ theorem exponentialMangoldtSum_lower_of_sqrt_psi {a b c x y : ℝ} (hb : 0 ≤ b
     (hy : 0 ≤ y) (hpsi : ∀ t : ℝ, 0 ≤ t → a * t - b * Real.sqrt t - c ≤ Chebyshev.psi t) :
     a * x * (1 - Real.exp (-y / x)) - b * Real.sqrt x - c ≤ exponentialMangoldtSum x y := by
   have hs := Real.sqrt_pos.mpr hx
+  have hbx : b / (2 * Real.sqrt x) * x = b * Real.sqrt x / 2 := by
+    calc
+      _ = b / (2 * Real.sqrt x) * (Real.sqrt x) ^ 2 := by rw [Real.sq_sqrt hx.le]
+      _ = _ := by
+        rw [← div_div, sq, ← mul_assoc, div_mul_cancel₀ _ hs.ne']; ring
   have hp (t : ℝ) (ht : 0 ≤ t) :
     (a - b / (2 * Real.sqrt x)) * t + (-b * Real.sqrt x / 2 - c) ≤ Chebyshev.psi t := by
     have h := mul_le_mul_of_nonneg_left (sqrt_le_reference_tangent ht hx) hb
     have he :
       (a - b / (2 * Real.sqrt x)) * t + (-b * Real.sqrt x / 2 - c) =
         a * t - b * ((t + x) / (2 * Real.sqrt x)) - c := by
-      field_simp [hs.ne']
-      linear_combination -b * (Real.sq_sqrt hx.le)
+      linear_combination hbx
     rw [he]
     linarith only [h, hpsi t ht]
   have h := exponentialMangoldtSum_lower_of_affine_psi hx hy hp
@@ -99,8 +102,8 @@ theorem exponentialMangoldtSum_lower_of_sqrt_psi {a b c x y : ℝ} (hb : 0 ≤ b
     (a - b / (2 * Real.sqrt x)) * x * (1 - Real.exp (-y / x)) + (-b * Real.sqrt x / 2 - c) =
       a * x * (1 - Real.exp (-y / x)) - b * Real.sqrt x - c +
         b * Real.sqrt x / 2 * Real.exp (-y / x) := by
-    field_simp [hs.ne']
-    linear_combination b * (1 - Real.exp (-(y / x))) * (Real.sq_sqrt hx.le)
+    rw [sub_mul, hbx]
+    ring
   rw [he] at h
   have hn :=
     mul_nonneg (div_nonneg (mul_nonneg hb hs.le) (by norm_num only : (0 : ℝ) ≤ 2))

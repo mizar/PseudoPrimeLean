@@ -22,19 +22,15 @@ theorem rpow_div_log_hasDerivAt {s t : ℝ} (ht : 1 < t) :
       (t ^ (-s) / Real.log t - t * ((s * Real.log t + 1) / (t ^ (s + 1) * (Real.log t) ^ 2)))
       t := by
   have ht0 := zero_lt_one.trans ht
-  have hl0 := Real.log_pos ht
-  have h :=
-    (Real.hasDerivAt_rpow_const (p := 1 - s) (Or.inl ht0.ne')).div (Real.hasDerivAt_log ht0.ne')
-      hl0.ne'
-  convert h using 1
-  rw [show 1 - s - 1 = -s by ring, Real.rpow_add ht0, Real.rpow_one]
-  have hg : t ^ (1 - s) = t / t ^ s := by rw [Real.rpow_sub ht0, Real.rpow_one]
-  rw [hg, Real.rpow_neg ht0.le]
-  field_simp (disch :=
-    first
-    | exact ht0.ne'
-    | exact hl0.ne'
-    | exact (Real.rpow_pos_of_pos ht0 s).ne')
+  have h := (hasDerivAt_id t).mul (inv_rpow_log_hasDerivAt (s := s) ht)
+  have he :
+    (fun u : ℝ ↦ u ^ (1 - s) / Real.log u) =ᶠ[nhds t]
+      id * (fun u : ℝ ↦ 1 / (u ^ s * Real.log u)) := by
+    filter_upwards [Ioi_mem_nhds ht0] with u hu
+    rw [Pi.mul_apply, id_eq, Real.rpow_sub (show 0 < u from hu), Real.rpow_one]
+    ring
+  apply (h.congr_of_eventuallyEq he).congr_deriv
+  rw [Real.rpow_neg ht0.le, id_eq]
   ring
 
 /-- For exponent greater than one, `t^(1-s)/log t` tends to zero at infinity.

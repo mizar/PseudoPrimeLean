@@ -49,10 +49,12 @@ theorem cubicGapMangoldtSum_eq_log_integral {x : ℝ} (hx : 1 ≤ x) :
     intro n hn
     have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (Finset.mem_Ioc.mp hn).1
     rw [max_eq_right hn1, Real.log_div_self]
-    field_simp [hx0]
-    ring
+    rw [div_pow]
+    linear_combination
+      -ArithmeticFunction.vonMangoldt n * (mul_div_cancel₀ ((n : ℝ) ^ 3) (pow_ne_zero 3 hx0))
   rw [hs] at hi
-  field_simp [hx0]
+  apply mul_left_cancel₀ (pow_ne_zero 3 hx0)
+  rw [mul_sub, ← mul_assoc (x ^ 3), mul_div_cancel₀ _ (pow_ne_zero 3 hx0)]
   nlinarith only [hi]
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

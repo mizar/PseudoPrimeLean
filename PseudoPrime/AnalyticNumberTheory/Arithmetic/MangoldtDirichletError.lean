@@ -55,19 +55,21 @@ theorem psiLogDirichletError_abs_le {s t : ℝ} (hs : 1 ≤ s) (hsu : s ≤ 2) (
     linarith only [h]
   have hnum : 0 ≤ s * Real.log t + 1 := by
     have hs0 : 0 ≤ s := (by norm_num only : (0 : ℝ) ≤ 1).trans hs
-    positivity
+    exact add_nonneg (mul_nonneg hs0 hl.le) zero_le_one
+  have hden := mul_pos (sq_pos_of_pos ht0) (sq_pos_of_pos hl)
   have hd :
     (s * Real.log t + 1) / (t ^ (s + 1) * (Real.log t) ^ 2) ≤
       2 * ((Real.log t + 1) / (t ^ 2 * (Real.log t) ^ 2)) := by
     calc
       _ ≤ (s * Real.log t + 1) / (t ^ 2 * (Real.log t) ^ 2) :=
-        div_le_div_of_nonneg_left hnum (by positivity) (mul_le_mul_of_nonneg_right hp (sq_nonneg _))
+        div_le_div_of_nonneg_left hnum hden (mul_le_mul_of_nonneg_right hp (sq_nonneg _))
       _ ≤ (2 * (Real.log t + 1)) / (t ^ 2 * (Real.log t) ^ 2) :=
-        div_le_div_of_nonneg_right hn (by positivity)
+        div_le_div_of_nonneg_right hn hden.le
       _ = _ := by ring
   have hds : 0 ≤ (s * Real.log t + 1) / (t ^ (s + 1) * (Real.log t) ^ 2) :=
-    div_nonneg hnum (by positivity)
-  have hd1 : 0 ≤ (Real.log t + 1) / (t ^ 2 * (Real.log t) ^ 2) := by positivity
+    div_nonneg hnum (mul_nonneg ((sq_pos_of_pos ht0).le.trans hp) (sq_nonneg _))
+  have hd1 : 0 ≤ (Real.log t + 1) / (t ^ 2 * (Real.log t) ^ 2) :=
+    div_nonneg (add_nonneg hl.le zero_le_one) hden.le
   dsimp only [psiLogDirichletError, psiLogErrorKernel]
   rw [abs_mul, abs_mul, abs_of_nonneg hds, abs_of_nonneg hd1]
   nlinarith only [mul_le_mul_of_nonneg_left hd (abs_nonneg (Chebyshev.psi t - t))]
@@ -80,7 +82,8 @@ theorem psiLogDirichletError_continuousAt {t : ℝ} (ht : 2 < t) :
   have hl0 : 0 < Real.log t := Real.log_pos ((by norm_num only : (1 : ℝ) < 2).trans ht)
   have hp : ContinuousAt (fun s : ℝ ↦ t ^ (s + 1)) 1 :=
     (Real.continuous_const_rpow ht0.ne').continuousAt.comp (continuousAt_id.add continuousAt_const)
-  have hd : (t ^ ((1 : ℝ) + 1) * (Real.log t) ^ 2) ≠ 0 := by positivity
+  have hd : (t ^ ((1 : ℝ) + 1) * (Real.log t) ^ 2) ≠ 0 :=
+    mul_ne_zero (Real.rpow_pos_of_pos ht0 _).ne' (pow_ne_zero 2 hl0.ne')
   exact
     continuousAt_const.mul
       (((continuousAt_id.mul continuousAt_const).add continuousAt_const).div

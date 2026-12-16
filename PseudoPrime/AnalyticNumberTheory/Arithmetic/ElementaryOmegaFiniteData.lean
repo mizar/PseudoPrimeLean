@@ -49,9 +49,9 @@ private theorem certificate_rational_of_nat {m e k : ℕ}
     exact_mod_cast h
   norm_num only [elementaryOmegaLogTwoUpper, elementaryOmegaLogTwoLower, elementaryOmegaConstant,
     Nat.cast_add, Nat.cast_one]
-  apply (mul_le_mul_iff_right₀ (show (0 : ℝ) < 2 ^ k by positivity)).mp
-  have hp : (2 : ℝ) ^ k ≠ 0 := by positivity
-  field_simp [hp]
+  have hp : (0 : ℝ) < 2 ^ k := pow_pos zero_lt_two _
+  apply (mul_le_mul_iff_right₀ hp).mp
+  rw [mul_left_comm ((2 : ℝ) ^ k) ((m : ℝ) + 1), mul_sub, mul_add, mul_div_cancel₀ _ hp.ne']
   nlinarith only [hR]
 
 /-- At one odd prime factor, the anchor is `3000`; the bound `2^11 ≤ 3000`

@@ -472,7 +472,7 @@ square is nonnegative. This puts the zero-correction branch in the half-square e
 theorem logTwoCorrection_le_half_sq_of_one {q : ℕ} (x : ℝ) (χ : DirichletCharacter ℂ q) (hx : x ≠ 0)
     (h2 : χ.primitiveCharacter 2 = 1) : twoAdicLogCorrection x χ ≤ (Real.log x) ^ 2 / 2 := by
   rw [logTwoCorrection_eq_zero_of_one x χ hx h2]
-  positivity
+  exact div_nonneg (sq_nonneg _) zero_le_two
 
 /-- In the `χ̃(2)=-1` logarithmic branch, only odd exponents contribute. -/
 theorem logTwoCorrection_eq_odd_sum_of_neg_one {q : ℕ} (x : ℝ) (χ : DirichletCharacter ℂ q)
@@ -560,8 +560,10 @@ theorem recipTwoCorrection_le_4_3_log_two_of_neg_one {q : ℕ} (x : ℝ) (χ : D
             (div_le_iff₀ (lt_of_lt_of_le (by norm_num only) hx)).mpr
               (show (2 : ℝ) ^ k ≤ 1 * x by simpa only [one_mul] using hpow')
           simpa only [ge_iff_le] using hdiv
-        have hnonneg : 0 ≤ Real.log 2 / (2 : ℝ) ^ k := by positivity
-        have hratio : 0 ≤ (2 : ℝ) ^ k / x := by positivity
+        have htwo : 0 ≤ (2 : ℝ) ^ k := pow_nonneg zero_le_two k
+        have hnonneg : 0 ≤ Real.log 2 / (2 : ℝ) ^ k :=
+          div_nonneg (Real.log_nonneg (by norm_num only)) htwo
+        have hratio : 0 ≤ (2 : ℝ) ^ k / x := div_nonneg htwo (zero_le_two.trans hx)
         have hfactor : 0 ≤ 1 - (2 : ℝ) ^ k / x := by exact sub_nonneg.mpr hpow
         nlinarith only [hnonneg, hratio, hfactor]
       · rfl

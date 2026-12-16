@@ -1566,7 +1566,9 @@ theorem reciprocal_lcm_mass_le (D : ℕ) :
       calc
         _ ≤ (k : ℝ) * ((1 / (k : ℝ)) * H) ^ 2 :=
           mul_le_mul (Nat.cast_le.mpr (Nat.totient_le k)) hsq (sq_nonneg _) hp.le
-        _ = _ := by field_simp [hp.ne']
+        _ = _ := by
+          rw [mul_pow, sq (1 / (k : ℝ)), ← mul_assoc, ← mul_assoc, mul_div_cancel₀ _ hp.ne',
+            one_mul]
     _ = _ := by
       rw [← Finset.sum_mul]; change H * H ^ 2 = H ^ 3; ring
 
@@ -2178,6 +2180,12 @@ theorem abs_weighted_prefix_le (g w : ℕ → ℝ) (N : ℕ) {E : ℝ} (hE : 0 �
   change |A N| ≤ _
   linarith only [ha, hs, h N le_rfl, mul_nonneg hw₀ hE]
 
+/-- The error coefficient for counting coprime squares is nonnegative for
+every modulus, since its variable part is a power of two. This sign is also
+needed when the switched pair error is squared. -/
+private theorem coprimeErrorScale_nonneg (k : ℕ) : 0 ≤ (2 : ℝ) ^ k.primeFactors.card + 4 := by
+  exact add_nonneg (pow_nonneg zero_le_two _) (by norm_num only)
+
 /-- A nonnegative increasing weight on a coprime squarefree prefix has a
 linear-density approximation with error controlled by its terminal value.
 A single reciprocal-square cutoff works for all prefixes up to the length. -/
@@ -2191,7 +2199,8 @@ theorem coprime_square_weighted_error {k N Y : ℕ} (hk : 0 < k) (hY : N.sqrt �
           w i * ((if k.Coprime i then (ArithmeticFunction.moebius i : ℝ) ^ 2 else 0) - C)| ≤
       2 * w N * ((N.sqrt : ℝ) * (2 ^ k.primeFactors.card + 4)) := by
   intro C
-  apply abs_weighted_prefix_le _ _ _ (mul_nonneg (Nat.cast_nonneg _) (by positivity)) hw hw₀
+  have hscale := coprimeErrorScale_nonneg k
+  apply abs_weighted_prefix_le _ _ _ (mul_nonneg (Nat.cast_nonneg _) hscale) hw hw₀
   intro t ht
   rw [Finset.sum_sub_distrib, ← Finset.sum_filter, Finset.sum_const, Nat.card_Ioc, Nat.sub_zero,
     nsmul_eq_mul]
@@ -2199,7 +2208,7 @@ theorem coprime_square_weighted_error {k N Y : ℕ} (hk : 0 < k) (hY : N.sqrt �
   · subst t
     simp only [Finset.Ioc_self, Finset.filter_empty, Finset.sum_empty, Nat.cast_zero, zero_mul,
       sub_self, abs_zero]
-    positivity
+    exact mul_nonneg (Nat.cast_nonneg _) hscale
   have hp := Nat.pos_of_ne_zero hz
   have hs := Nat.sqrt_pos.mpr hp
   have hst := Nat.sqrt_le_sqrt ht
@@ -2210,7 +2219,9 @@ theorem coprime_square_weighted_error {k N Y : ℕ} (hk : 0 < k) (hY : N.sqrt �
     apply (div_le_iff₀ (Nat.cast_pos.mpr hs)).mpr
     have ha : (t : ℝ) ≤ ((t.sqrt : ℝ) + 1) ^ 2 := by exact_mod_cast (Nat.lt_succ_sqrt' t).le
     have hb : (1 : ℝ) ≤ t.sqrt := by exact_mod_cast hs
-    nlinarith only [ha, mul_nonneg (sub_nonneg.mpr hb) (by positivity : 0 ≤ 3 * (t.sqrt : ℝ) + 1)]
+    have ht₀ : 0 ≤ 3 * (t.sqrt : ℝ) + 1 :=
+      add_nonneg (mul_nonneg (by norm_num only) (Nat.cast_nonneg _)) zero_le_one
+    nlinarith only [ha, mul_nonneg (sub_nonneg.mpr hb) ht₀]
   have hc :
     (t : ℝ) * C =
       (∑ d ∈ (Finset.Icc 1 Y).filter (fun d ↦ k.Coprime d),
@@ -2224,7 +2235,7 @@ theorem coprime_square_weighted_error {k N Y : ℕ} (hk : 0 < k) (hY : N.sqrt �
       (t.sqrt : ℝ) * 2 ^ k.primeFactors.card + 4 * t.sqrt =
         (t.sqrt : ℝ) * (2 ^ k.primeFactors.card + 4)
       by ring]
-  exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hst) (by positivity)
+  exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hst) hscale
 
 /-- The complementary logarithmic weight at quotient `q` is zero up to
 the cutoff `V` and equals the logarithm of the quotient ratio above it. -/
@@ -2383,6 +2394,11 @@ theorem complement_prime_factor_le {d e : ℕ} (hd : 0 < d) (he : 0 < e) :
     pow_le_pow_right₀ (by norm_num only : (1 : ℝ) ≤ 2)
       ((Finset.card_le_card hsub).trans (Finset.card_union_le _ _))
 
+/-- At any natural cutoff, the finite harmonic sum is nonnegative by the
+sign of each reciprocal. This allows powers of the sum in the pair estimates. -/
+private theorem harmonicPrefix_nonneg (D : ℕ) : 0 ≤ ∑ j ∈ Finset.Icc 1 D, 1 / (j : ℝ) := by
+  exact Finset.sum_nonneg fun j _ ↦ one_div_nonneg.mpr (Nat.cast_nonneg j)
+
 /-- Summing the squarefree-count error factors over all complementary pairs
 costs a single fourth-power prime-factor moment and a harmonic cube after
 squaring. This bound is independent of the individual lcm quotients. -/
@@ -2403,7 +2419,7 @@ theorem complement_error_mass_sq_le (D X : ℕ) :
     have hone := one_le_mul_of_one_le_of_one_le (hf d) (hf e)
     have hb : (2 : ℝ) ^ (k d e).primeFactors.card + 4 ≤ 5 * (f d * f e) := by
       linarith only [hp, hone]
-    have hs := pow_le_pow_left₀ (by positivity) hb 2
+    have hs := pow_le_pow_left₀ (coprimeErrorScale_nonneg _) hb 2
     have heq (i : ℕ) : f i ^ 2 = 4 ^ i.primeFactors.card := by
       dsimp only [f]
       rw [← pow_mul, Nat.mul_comm, pow_mul]
@@ -2411,7 +2427,8 @@ theorem complement_error_mass_sq_le (D X : ℕ) :
     simpa only [mul_pow, heq, show (5 : ℝ) ^ 2 = 25 by norm_num only] using hs
   refine
     (weighted_lcm_sqrt_sum_le D X (fun d e ↦ (2 : ℝ) ^ (k d e).primeFactors.card + 4)).trans
-      (mul_le_mul_of_nonneg_right ?_ (by positivity))
+      (mul_le_mul_of_nonneg_right ?_
+        (mul_nonneg (Nat.cast_nonneg X) (pow_nonneg (harmonicPrefix_nonneg D) 3)))
   calc
     _ ≤ ∑ d ∈ S, ∑ e ∈ S, 25 * ((4 : ℝ) ^ d.primeFactors.card * 4 ^ e.primeFactors.card) :=
       Finset.sum_le_sum fun d hd ↦ Finset.sum_le_sum fun e he ↦ h d e hd he
@@ -2447,7 +2464,7 @@ theorem sum_four_pow_prime_card_le (D : ℕ) :
   rw [he,
     show (4 : ℝ) ^ n.primeFactors.card = ((2 : ℝ) ^ n.primeFactors.card) ^ 2 by
       rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num only]
-  exact pow_le_pow_left₀ (by positivity) (by exact_mod_cast hb) 2
+  exact pow_le_pow_left₀ (pow_nonneg zero_le_two _) (by exact_mod_cast hb) 2
 
 /-- The total arithmetic factor in the switched pair error has a bound
 depending only on the length, the divisor cutoff and its harmonic sum. -/
@@ -2461,7 +2478,8 @@ theorem complement_error_mass_le (D X : ℕ) :
   have hH : 0 ≤ H := Finset.sum_nonneg fun j _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg j)
   have hs :=
     pow_le_pow_left₀
-      (Finset.sum_nonneg fun j (_ : j ∈ S) ↦ (by positivity : 0 ≤ (4 : ℝ) ^ j.primeFactors.card))
+      (Finset.sum_nonneg fun j (_ : j ∈ S) ↦
+        pow_nonneg (by norm_num only : (0 : ℝ) ≤ 4) j.primeFactors.card)
       (sum_four_pow_prime_card_le D) 2
   refine (complement_error_mass_sq_le D X).trans ?_
   change 25 * _ * ((X : ℝ) * H ^ 3) ≤ 25 * (D : ℝ) ^ 2 * X * H ^ 9
@@ -2501,7 +2519,7 @@ theorem terminal_pair_errors_sq_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
     · exact hL
   let a (d e : ℕ) := (2 ^ (k d e).primeFactors.card + 4 : ℝ) * ((N d e).sqrt : ℝ)
   have ha (d e : ℕ) : 0 ≤ a d e := by
-    dsimp only [a]; positivity
+    exact mul_nonneg (coprimeErrorScale_nonneg _) (Nat.cast_nonneg _)
   have hw (d e : ℕ) : w d e ≤ L ^ 2 := by
     have hb : l d e * N d e ≤ X := (Nat.mul_comm _ _) ▸ Nat.div_mul_le_self X (l d e)
     rw [pow_two]
@@ -2517,7 +2535,7 @@ theorem terminal_pair_errors_sq_le {V X : ℕ} (hV : 0 < V) (hVX : V ≤ X) :
   let t (d e : ℕ) := |c d e| * (2 * w d e * a d e)
   have ht (d e : ℕ) : 0 ≤ t d e := by
     have hw₀ : 0 ≤ w d e := mul_nonneg (complementLog_nonneg hV _) (complementLog_nonneg hV _)
-    exact mul_nonneg (abs_nonneg _) (mul_nonneg (by positivity) (ha d e))
+    exact mul_nonneg (abs_nonneg _) (mul_nonneg (mul_nonneg zero_le_two hw₀) (ha d e))
   have hb : (∑ d ∈ S, ∑ e ∈ S, t d e) ≤ 2 * L ^ 2 * ∑ d ∈ S, ∑ e ∈ S, a d e := by
     simp only [Finset.mul_sum]
     refine Finset.sum_le_sum fun d _ ↦ Finset.sum_le_sum fun e _ ↦ ?_
@@ -2691,8 +2709,9 @@ theorem coprime_square_modulus_error {k Y : ℕ} (hk : 0 < k) (hY : ∀ p ∈ k.
   have hq' := Nat.cast_pos (α := ℝ).mpr hq
   have hy' := Nat.cast_pos (α := ℝ).mpr (hp₀.trans_le (hY p hp))
   rw [← one_div]
-  field_simp [hp'.ne', hq'.ne', hy'.ne']
-  linarith only [hy]
+  rw [div_div, div_mul_div_comm,
+    div_le_div_iff₀ (mul_pos hq' (sq_pos_of_pos hp')) (mul_pos hp' hy')]
+  nlinarith only [mul_le_mul_of_nonneg_left hy hp'.le]
 
 /-- The multiplicative local factor in the coprime squarefree density.
 Each distinct prime divisor contributes its ratio to its successor. -/
@@ -2718,8 +2737,8 @@ private theorem densityFactor_euler {k : ℕ} (hk : 0 < k) :
   apply Finset.prod_congr rfl
   intro p hp
   have hp₀ := Nat.cast_pos (α := ℝ).mpr (Nat.prime_of_mem_primeFactors hp).pos
-  field_simp [hp₀.ne', (by positivity : (p : ℝ) + 1 ≠ 0)]
-  ring
+  rw [div_mul_eq_mul_div, div_eq_iff (Nat.cast_add_one_pos p).ne', one_div, ← inv_pow]
+  linear_combination (1 - (p : ℝ)⁻¹) * (mul_inv_cancel₀ hp₀.ne')
 
 /-- Approximate the actual density coefficient of the signed main term by
 the unrestricted Möbius sum times its multiplicative local factor. The
@@ -2731,11 +2750,12 @@ theorem squarefree_density_local_approx {k Y : ℕ} (hk : 0 < k) (hY : ∀ p ∈
   let A := squarefreeDensityFactor k
   have hA : |A| ≤ 1 := by
     dsimp only [A, squarefreeDensityFactor]
-    have hp (p : ℕ) : 0 ≤ (p : ℝ) / (p + 1) := by positivity
+    have hp (p : ℕ) : 0 ≤ (p : ℝ) / (p + 1) :=
+      div_nonneg (Nat.cast_nonneg p) (Nat.cast_add_one_pos p).le
     rw [abs_of_nonneg (Finset.prod_nonneg (fun p _ ↦ hp p))]
     exact
       Finset.prod_le_one₀ (fun p _ ↦ hp p) fun p _ ↦
-        (div_le_one (by positivity)).mpr (le_add_of_nonneg_right zero_le_one)
+        (div_le_one (Nat.cast_add_one_pos p)).mpr (le_add_of_nonneg_right zero_le_one)
   rw [← densityFactor_euler hk, mul_left_comm, ← mul_sub, abs_mul]
   exact
     (mul_le_of_le_one_left (abs_nonneg _) hA).trans
@@ -2956,10 +2976,8 @@ private theorem eventually_cutoff_square_budget {ε : ℝ} (hε : 0 < ε) :
         rw [← Real.rpow_add hxp, show (1 / 2 - ε) + (1 / 2 + ε) = (1 : ℝ) by ring, Real.rpow_one]
       _ ≤ _ := mul_le_mul_of_nonneg_left hv (Real.rpow_nonneg hxp.le _)
   have hprod :=
-    mul_le_mul (pow_le_pow_left₀ hl hlog 4)
-      (pow_le_pow_left₀ (Finset.sum_nonneg (fun j _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg j)))
-        hH 9)
-      (by positivity) (pow_nonneg (hl.trans hlog) 4)
+    mul_le_mul (pow_le_pow_left₀ hl hlog 4) (pow_le_pow_left₀ (harmonicPrefix_nonneg D) hH 9)
+      (pow_nonneg (harmonicPrefix_nonneg D) 9) (pow_nonneg (hl.trans hlog) 4)
   change 100 * _ * (D : ℝ) ^ 2 * _ ≤ _
   calc
     _ ≤ (100 * L ^ 13) * (D : ℝ) ^ 2 := by
@@ -3031,8 +3049,7 @@ theorem densityFactor_eq_divisor_sum {n : ℕ} (hn : 0 < n) :
       dsimp only [f]
       rw [ArithmeticFunction.prodPrimeFactors_apply hpp.ne_zero, hpp.primeFactors,
         Finset.prod_singleton]
-      field_simp [show (p : ℝ) + 1 ≠ 0 by positivity]
-      ring
+      rw [one_sub_div (Nat.cast_add_one_pos p).ne', add_sub_cancel_right]
     _ = _ :=
       h.trans
         (Finset.sum_congr rfl fun d hd ↦ by
@@ -3153,10 +3170,11 @@ theorem abs_density_log_sum_le (x : ℝ) :
       intro d hd
       by_cases hs : Squarefree d
       · have hp := Nat.cast_pos (α := ℝ).mpr (Finset.mem_Icc.mp hd).1
+        have hrec (p : ℕ) : 0 ≤ 1 / ((p : ℝ) + 1) := one_div_nonneg.mpr (Nat.cast_add_one_pos p).le
         have hprod : (∏ p ∈ d.primeFactors, 1 / ((p : ℝ) + 1)) ≤ 1 / (d : ℝ) := by
           calc
             _ ≤ ∏ p ∈ d.primeFactors, 1 / (p : ℝ) := by
-              apply Finset.prod_le_prod₀ (fun p _ ↦ by positivity)
+              apply Finset.prod_le_prod₀ (fun p _ ↦ hrec p)
               intro p hpd
               exact
                 one_div_le_one_div_of_le (Nat.cast_pos.mpr (Nat.prime_of_mem_primeFactors hpd).pos)
@@ -3167,7 +3185,7 @@ theorem abs_density_log_sum_le (x : ℝ) :
               simpa only [Nat.cast_prod] using
                 congrArg (Nat.cast : ℕ → ℝ) (Nat.prod_primeFactors_of_squarefree hs)
         have hpos : 0 ≤ ∏ p ∈ d.primeFactors, 1 / ((p : ℝ) + 1) :=
-          Finset.prod_nonneg fun p _ ↦ by positivity
+          Finset.prod_nonneg fun p _ ↦ hrec p
         rw [ite_eq_left hs, ← Int.cast_pow, ArithmeticFunction.moebius_sq_eq_one_of_squarefree hs,
           Int.cast_one, one_mul, abs_mul, abs_mul, abs_of_nonneg hpos,
           abs_of_nonneg (one_div_nonneg.mpr hp.le)]
@@ -3178,9 +3196,8 @@ theorem abs_density_log_sum_le (x : ℝ) :
           (mul_le_mul hprod hb (mul_nonneg (one_div_nonneg.mpr hp.le) (abs_nonneg _))
                 (one_div_nonneg.mpr hp.le)).trans_eq
             ?_
-        field_simp [hp.ne',
-          (Nat.cast_pos.mpr (Nat.totient_pos.mpr (Finset.mem_Icc.mp hd).1) :
-                (0 : ℝ) < d.totient).ne']
+        rw [mul_left_comm (1 / (d : ℝ)) 5, ← mul_div_assoc, one_div_mul_cancel hp.ne', ← div_div]
+        ring
       · simp only [ite_eq_right hs, ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs,
           Int.cast_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), zero_mul, abs_zero, le_refl]
     _ ≤ _ := by
@@ -3236,7 +3253,12 @@ theorem densityLogSum_adjoin_prime {k p : ℕ} (hp : p.Prime) (hkp : k.Coprime p
         Real.log (t * ((m : ℝ)⁻¹ * (p : ℝ)⁻¹)) = Real.log (t * (p : ℝ)⁻¹ * (m : ℝ)⁻¹) := by
         congr 1; ring
       rw [hlog]
-      field_simp [(Nat.cast_pos.mpr hp.pos : (0 : ℝ) < p).ne']
+      have hcancel := mul_inv_cancel₀ (Nat.cast_pos.mpr hp.pos : (0 : ℝ) < p).ne'
+      linear_combination
+        -(ArithmeticFunction.moebius m : ℝ) * ((p : ℝ) + 1)⁻¹ * squarefreeDensityFactor m *
+          (m : ℝ)⁻¹ *
+          Real.log (t * (p : ℝ)⁻¹ * (m : ℝ)⁻¹) *
+          hcancel
     · rw [ite_eq_left hk, ite_eq_right (fun h : _ ∧ _ ↦ hm h.2), ite_eq_right hm]
       simp only [Int.cast_zero, zero_mul]
     · rw [ite_eq_right hk, ite_eq_right (fun h : _ ∧ _ ↦ hk h.1)]
@@ -3255,10 +3277,12 @@ private theorem densityLogSum_adjoin_le {k p : ℕ} (hp : p.Prime) (hkp : k.Copr
     |densityLogSum (k * p) t| ≤ B * (((p : ℝ) + 1) / p) := by
   have hp₀ := Nat.cast_pos (α := ℝ).mpr hp.pos
   let M := B * (((p : ℝ) + 1) / p)
-  have hM : 0 ≤ M := mul_nonneg hB (div_nonneg (by positivity) hp₀.le)
+  have hp₁ := Nat.cast_add_one_pos (α := ℝ) p
+  have hM : 0 ≤ M := mul_nonneg hB (div_nonneg hp₁.le hp₀.le)
   have he : B + M / ((p : ℝ) + 1) = M := by
     dsimp only [M]
-    field_simp [hp₀.ne', (by positivity : (p : ℝ) + 1 ≠ 0)]
+    rw [← mul_div_assoc, div_right_comm, mul_div_cancel_right₀ _ hp₁.ne', mul_add, add_div,
+      mul_div_cancel_right₀ _ hp₀.ne', mul_one]
   suffices h : ∀ N : ℕ, ∀ u : ℝ, ⌊u⌋₊ = N → |densityLogSum (k * p) u| ≤ M from h _ t rfl
   intro N
   induction N using Nat.strong_induction_on with
@@ -3273,8 +3297,8 @@ private theorem densityLogSum_adjoin_le {k p : ℕ} (hp : p.Prime) (hkp : k.Copr
         exact Nat.div_lt_self (Nat.pos_of_ne_zero hz) hp.one_lt
       rw [densityLogSum_adjoin_prime hp hkp]
       refine (abs_add_le _ _).trans ((add_le_add (hb u) ?_).trans_eq he)
-      rw [abs_div, abs_of_nonneg (by positivity : 0 ≤ (p : ℝ) + 1)]
-      exact div_le_div_of_nonneg_right (ih _ hlt _ rfl) (by positivity)
+      rw [abs_div, abs_of_pos hp₁]
+      exact div_le_div_of_nonneg_right (ih _ hlt _ rfl) hp₁.le
 
 /-- At any squarefree modulus, the coprime density-weighted logarithmic
 sum is bounded by twenty divided by its multiplicative density factor. -/
@@ -3292,7 +3316,7 @@ theorem abs_densityLogSum_le (k : ℕ) (hk : Squarefree k) (t : ℝ) :
     intro hs t
     have hc := (Nat.coprime_iff_isRelPrime.mpr (IsRelPrime.of_squarefree_mul hs)).symm
     have hf : 0 ≤ squarefreeDensityFactor k :=
-      Finset.prod_nonneg fun q _ ↦ div_nonneg (Nat.cast_nonneg q) (by positivity)
+      Finset.prod_nonneg fun q _ ↦ div_nonneg (Nat.cast_nonneg q) (Nat.cast_add_one_pos q).le
     have hb :=
       densityLogSum_adjoin_le hp hc (div_nonneg (by norm_num only) hf) (ih hs.of_mul_right) t
     rw [Nat.mul_comm p k, squarefreeDensityFactor_mul hc]
@@ -3382,14 +3406,14 @@ theorem density_log_multiples_le {r : ℕ} (hr : 0 < r) (x : ℝ) :
   have hp := Nat.cast_pos (α := ℝ).mpr hr
   have hf : 0 < squarefreeDensityFactor r :=
     Finset.prod_pos fun p h ↦
-      div_pos (Nat.cast_pos.mpr (Nat.prime_of_mem_primeFactors h).pos) (by positivity)
+      div_pos (Nat.cast_pos.mpr (Nat.prime_of_mem_primeFactors h).pos) (Nat.cast_add_one_pos p)
   by_cases hs : Squarefree r
   · rw [abs_mul, abs_div, abs_mul, ← Int.cast_abs,
       ArithmeticFunction.abs_moebius_eq_one_of_squarefree hs, Int.cast_one, one_mul, abs_of_pos hf,
       abs_of_pos hp]
     refine
       (mul_le_mul_of_nonneg_left (abs_densityLogSum_le r hs _) (div_nonneg hf.le hp.le)).trans_eq ?_
-    field_simp [hp.ne', hf.ne']
+    rw [div_mul_eq_mul_div, mul_div_cancel₀ _ hf.ne']
   · rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hs, Int.cast_zero, zero_mul, zero_div,
       zero_mul, abs_zero]
     exact div_nonneg (by norm_num only) hp.le
@@ -3985,7 +4009,11 @@ theorem eventually_graham_normalized_switch {ε : ℝ} (hε : 0 < ε) (K : ℝ) 
   let C := 7000 + 4 * Real.log 4 + 3200 / Real.log 2
   have hC : 0 ≤ C := by
     dsimp only [C]
-    positivity
+    exact
+      add_nonneg
+        (add_nonneg (by norm_num only)
+          (mul_nonneg (by norm_num only) (Real.log_nonneg (by norm_num only))))
+        (div_nonneg (by norm_num only) (Real.log_nonneg (by norm_num only)))
   have hb := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsep (Nat.cast_nonneg X)) hC
   have hm := hx U V hU hUV hVX hv
   change _ ≤ C * _ + _ at hm

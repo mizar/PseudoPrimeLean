@@ -89,8 +89,7 @@ theorem re_sum_logPrimePower_ge_neg_half_log_mul_log {q : ℕ} (x : ℝ) (χ : D
   set θ : ℝ := Real.log x / Real.log p - (K : ℝ) with hθdef
   have hlogX : Real.log x = ((K : ℝ) + θ) * Real.log p := by
     rw [hθdef]
-    field_simp [hlogp.ne']
-    ring
+    rw [add_sub_cancel, div_mul_cancel₀ _ hlogp.ne']
   have hθ0 : 0 ≤ θ := by
     rw [hθdef, sub_nonneg, le_div_iff₀ hlogp]
     linarith only [hKle]

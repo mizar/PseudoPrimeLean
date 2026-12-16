@@ -82,7 +82,7 @@ theorem mangoldtLogSum_error_bound (hψ : PsiSecondOrderBound) :
       _ ≤ (B * x / (Real.log x) ^ 2) / (x * Real.log x) :=
         div_le_div_of_nonneg_right (ha x hxa) (mul_pos hx0 hl0).le
       _ = (B / (Real.log x) ^ 2) / Real.log x := by
-        field_simp (disch := simp only [hx0.ne', hl0.ne', ne_eq, not_false_eq_true])
+        rw [mul_comm B, mul_div_assoc, mul_div_mul_left _ _ hx0.ne']
       _ ≤ B / (Real.log x) ^ 2 := div_le_self (div_nonneg hB (sq_nonneg _)) hl
   have htail :=
     abs_integral_psiLogErrorKernel_Ioi_le hB ((by norm_num only : (1 : ℝ) < 2).trans_le hx) hl

@@ -67,7 +67,7 @@ theorem psi_lower_relative_log_shift (hRH : RiemannHypothesis) {h t : ℝ} (hh :
           (t - (1 - h) * t) =
         (Real.sqrt t / 10 + 21 / 10) * (1 - h) / h := by
       have ht0 : t ≠ 0 := (zero_lt_two.trans ht2).ne'
-      field_simp [hh.ne', ht0]
+      rw [show t - (1 - h) * t = h * t by ring, ← mul_assoc, mul_div_mul_right _ _ ht0]
       ring
     rw [he] at hb
     have hmul := mul_nonneg hE0 hh.le
