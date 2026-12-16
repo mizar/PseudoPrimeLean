@@ -214,12 +214,10 @@ theorem exists_goodHeightRadius_twoSided {N : ℕ} [NeZero N] (hN1 : 1 < N)
   have hBnonneg : (0 : ℝ) ≤ B :=
     le_trans (Nat.cast_nonneg _)
       (card_primitiveZeroOrdinatesInBall_le hN1 hprimitive hne hinv hRmaxpos)
-  have hc_pos : 0 < c := by
-    rw [hc_def]
-    positivity
-  have hc_eq : c * (8 * (B + 1)) = n := by
-    rw [hc_def]
-    field_simp [hc_def]
+  have hden : 0 < 8 * (B + 1) :=
+    mul_pos (by norm_num only) (add_pos_of_nonneg_of_pos hBnonneg zero_lt_one)
+  have hc_pos : 0 < c := div_pos (zero_lt_one.trans_le hn) hden
+  have hc_eq : c * (8 * (B + 1)) = n := div_mul_cancel₀ _ hden.ne'
   have hstep : c * (primitiveZeroOrdinatesInBallSymm χ Rmax).card ≤ c * (2 * B) :=
     mul_le_mul_of_nonneg_left hcard_le hc_pos.le
   have hlenbound : 2 * c * (primitiveZeroOrdinatesInBallSymm χ Rmax).card < n := by
@@ -350,12 +348,10 @@ theorem exists_primitiveGoodRadius {N : ℕ} [NeZero N] (hN1 : 1 < N) {χ : Diri
     have hraw := card_primitiveZeroNormsInBall_le hN1 hprimitive hne hinv hR2n
     rwa [show 2 * (2 * n) = 4 * n from by ring] at hraw
   have hBnonneg : (0 : ℝ) ≤ B := le_trans (Nat.cast_nonneg _) hcard_le
-  have hc_pos : 0 < c := by
-    rw [hc_def]
-    positivity
-  have hc_eq : c * (4 * (B + 1)) = n := by
-    rw [hc_def]
-    field_simp [hc_def]
+  have hden : 0 < 4 * (B + 1) :=
+    mul_pos (by norm_num only) (add_pos_of_nonneg_of_pos hBnonneg zero_lt_one)
+  have hc_pos : 0 < c := div_pos (zero_lt_one.trans_le hn) hden
+  have hc_eq : c * (4 * (B + 1)) = n := div_mul_cancel₀ _ hden.ne'
   have hstep : c * (primitiveZeroNormsInBall χ (2 * n)).card ≤ c * B :=
     mul_le_mul_of_nonneg_left hcard_le hc_pos.le
   have hlenbound : 2 * c * (primitiveZeroNormsInBall χ (2 * n)).card < n := by

@@ -108,6 +108,7 @@ theorem completedLogDeriv_disk_variable {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ 
   have hpSum := hasSum_completed_poisson hq hRH hp hne hinv ht
   have hP : Summable P := hpSum.summable
   have hsum : ∑' ρ : ℂ, P ρ = (logDeriv χ.completedLFunction t).re + Real.log q / 2 := hpSum.tsum_eq
+  have hscale : 0 ≤ 12 * r := mul_nonneg (by norm_num only) hr₀.le
   let f := fun ρ : ℂ ↦ (D ρ : ℂ) * (1 / (s - ρ) - 1 / (t - ρ))
   have hterm (ρ : ℂ) : ‖f ρ‖ ≤ (12 * r) * P ρ := by
     by_cases hD : D ρ = 0
@@ -136,7 +137,7 @@ theorem completedLogDeriv_disk_variable {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ 
       rw [div_sub_div _ _ (norm_pos_iff.mp hp₀) (norm_pos_iff.mp ht₀)]
       simp only [one_mul, mul_one, sub_sub_sub_cancel_right, norm_div, norm_mul]
       apply (div_le_div_iff₀ (mul_pos hp₀ ht₀) (pow_pos ht₀ 2)).mpr
-      have h := mul_le_mul hdist hcompare ht₀.le (by positivity)
+      have h := mul_le_mul hdist hcompare ht₀.le (mul_nonneg zero_le_two hr₀.le)
       nlinarith only [mul_le_mul_of_nonneg_right h ht₀.le]
     dsimp only [f, P]
     rw [norm_mul, Complex.norm_intCast, abs_of_nonneg hm, Complex.normSq_eq_norm_sq]
@@ -147,7 +148,7 @@ theorem completedLogDeriv_disk_variable {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ 
     have hcomp : (6 * r) / ‖t - ρ‖ ^ 2 ≤ (12 * r) * ((t.re - 1 / 2) / ‖t - ρ‖ ^ 2) := by
       rw [← mul_div_assoc]
       apply div_le_div_of_nonneg_right _ (sq_nonneg _)
-      nlinarith only [mul_le_mul_of_nonneg_left htre (show 0 ≤ 12 * r by positivity)]
+      nlinarith only [mul_le_mul_of_nonneg_left htre hscale]
     exact (mul_le_mul_of_nonneg_left hcomp hm).trans_eq (by ring)
   have hf : Summable (fun ρ ↦ ‖f ρ‖) :=
     (hP.mul_left (12 * r)).of_nonneg_of_le (fun _ ↦ norm_nonneg _) hterm
@@ -161,9 +162,7 @@ theorem completedLogDeriv_disk_variable {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ 
     apply (norm_tsum_le_tsum_norm hf).trans
     apply (hf.tsum_le_tsum hterm (hP.mul_left (12 * r))).trans
     rw [tsum_mul_left, hsum]
-    exact
-      mul_le_mul_of_nonneg_left (add_le_add ((Complex.re_le_norm _).trans hbase) le_rfl)
-        (by positivity)
+    exact mul_le_mul_of_nonneg_left (add_le_add ((Complex.re_le_norm _).trans hbase) le_rfl) hscale
   have hlog := Real.log_nonneg (Nat.one_le_cast.mpr ((by decide : 1 ≤ 2).trans hq))
   have htadd :=
     norm_add_le (logDeriv χ.completedLFunction s - logDeriv χ.completedLFunction t)

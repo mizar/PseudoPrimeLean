@@ -51,19 +51,15 @@ theorem euler_ratio_le_four_div_gap {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
       exact mul_le_mul_of_nonneg_right hp hr.le
     linarith only [hdiv]
   have hrecip : (r + 1)⁻¹ ≤ r⁻¹ := by
-    apply (inv_le_inv₀ (by positivity) hr).2
-    linarith only [hr]
+    exact (inv_le_inv₀ (add_pos hr zero_lt_one) hr).2 (le_add_of_nonneg_right zero_le_one)
   have hA : r⁻¹ ^ 2 + (r + 1)⁻¹ ≤ 2 * r⁻¹ ^ 2 := by
     calc
       r⁻¹ ^ 2 + (r + 1)⁻¹ = (r + 1)⁻¹ + r⁻¹ ^ 2 := by ring
       _ ≤ r⁻¹ + r⁻¹ ^ 2 := by simpa only [add_comm] using add_le_add_right hrecip (r⁻¹ ^ 2)
       _ ≤ 2 * r⁻¹ ^ 2 := by nlinarith only [hx]
-  apply (div_le_iff₀ (by positivity)).2
-  have hmul := mul_le_mul_of_nonneg_left hden (by positivity : 0 ≤ 4 / r)
-  have htarget : 2 * r⁻¹ ^ 2 ≤ (4 / r) * (1 / (2 * r)) := by
-    field_simp
-    ring_nf
-    nlinarith only [hr]
+  apply (div_le_iff₀ ((one_div_pos.mpr (mul_pos zero_lt_two hr)).trans_le hden)).2
+  have hmul := mul_le_mul_of_nonneg_left hden (div_nonneg (by norm_num only : (0 : ℝ) ≤ 4) hr.le)
+  have htarget : 2 * r⁻¹ ^ 2 ≤ (4 / r) * (1 / (2 * r)) := by exact le_of_eq (by ring)
   calc
     r⁻¹ ^ 2 + (r + 1)⁻¹ ≤ 2 * r⁻¹ ^ 2 := hA
     _ ≤ (4 / r) * (1 / (2 * r)) := htarget
@@ -115,12 +111,14 @@ theorem completedLogDeriv_smallShift_at {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
     have h := Real.log_le_sub_one_of_pos (by norm_num only : (0 : ℝ) < 2)
     norm_num only at h
     exact h
-  have htarg : 0 < 4 + |t| := by positivity
+  have htarg : 0 < 4 + |t| := add_pos_of_pos_of_nonneg (by norm_num only) (abs_nonneg t)
   have hlog4 : 0 ≤ Real.log (4 + |t|) := Real.log_nonneg (by linarith only [abs_nonneg t])
   have harg : 2 * |t| + 2 ≤ 2 * (4 + |t|) := by nlinarith only [abs_nonneg t]
   have hlog : Real.log (2 * |t| + 2) ≤ Real.log (4 + |t|) + 1 := by
     calc
-      Real.log (2 * |t| + 2) ≤ Real.log (2 * (4 + |t|)) := Real.log_le_log (by positivity) harg
+      Real.log (2 * |t| + 2) ≤ Real.log (2 * (4 + |t|)) :=
+        Real.log_le_log
+          (add_pos_of_nonneg_of_pos (mul_nonneg zero_le_two (abs_nonneg t)) zero_lt_two) harg
       _ = Real.log 2 + Real.log (4 + |t|) := by
         rw [Real.log_mul (by norm_num only : (2 : ℝ) ≠ 0) (ne_of_gt htarg)]
       _ ≤ Real.log (4 + |t|) + 1 := by linarith only [hlog2]

@@ -212,16 +212,16 @@ theorem halfPhaseTerm_norm_le_weight_RH {N : ℕ} [NeZero N] {χ : DirichletChar
       ring
     have hexp : ‖Complex.exp ((ρ.im * v : ℝ) * Complex.I)‖ = 1 := by
       rw [Complex.norm_exp_ofReal_mul_I]
+    have hnum : 0 < 1 / 4 + ρ.im ^ 2 := add_pos_of_pos_of_nonneg (by norm_num only) (sq_nonneg _)
     have hratio : 2 / (1 / 4 + ρ.im ^ 2) ≤ 8 / (1 + ρ.im ^ 2) := by
-      have hnum : 0 < 1 / 4 + ρ.im ^ 2 := by positivity
-      have hdenom : 0 < 1 + ρ.im ^ 2 := by positivity
+      have hdenom := add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg ρ.im)
       rw [div_le_div_iff₀ hnum hdenom]
       nlinarith only [sq_nonneg ρ.im]
     dsimp only [completedLogHalfPhaseTerm]
     rw [norm_mul, norm_div, norm_mul, Complex.norm_intCast, abs_of_nonneg hD, hden, hexp]
     have hcoef : (D : ℝ) * ‖(1 : ℂ) - (2 : ℂ) ^ (-ρ)‖ ≤ (D : ℝ) * 2 :=
       mul_le_mul_of_nonneg_left hsub hD
-    have hmain := div_le_div_of_nonneg_right hcoef (by positivity : 0 ≤ (1 / 4 + ρ.im ^ 2 : ℝ))
+    have hmain := div_le_div_of_nonneg_right hcoef hnum.le
     calc
       (D : ℝ) * ‖(1 : ℂ) - (2 : ℂ) ^ (-ρ)‖ / (1 / 4 + ρ.im ^ 2) * 1 ≤
           (D : ℝ) * 2 / (1 / 4 + ρ.im ^ 2) :=

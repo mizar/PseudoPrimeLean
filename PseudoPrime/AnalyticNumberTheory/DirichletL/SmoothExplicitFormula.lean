@@ -66,7 +66,7 @@ theorem conductor_completed_even_right {q : ℕ} [NeZero q] {χ : DirichletChara
   have hg : Complex.Gammaℝ s ≠ 0 := Complex.Gammaℝ_ne_zero_of_re_pos (zero_lt_one.trans hs)
   rw [conductorCompleted, RiemannXi.zeta_archimedean_factor,
     DirichletCharacter.LFunction_eq_completed_div_gammaFactor χ s (Or.inl h0), he.gammaFactor_def]
-  field_simp [hg]
+  rw [mul_assoc, mul_div_cancel₀ _ hg]
 
 private theorem conductor_power_differentiable {q : ℕ} [NeZero q] :
     Differentiable ℂ (fun s : ℂ ↦ (q : ℂ) ^ (s / 2)) :=
@@ -99,8 +99,7 @@ theorem conductor_completed_order {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Diri
   intro r hr
   obtain ⟨A, R, hA, _, hb⟩ := completed_hasOrderAtMostOne hq hp hne hinv r hr
   let B := ‖Complex.log (q : ℂ)‖ / 2
-  have hB : 0 ≤ B := by
-    dsimp only [B]; positivity
+  have hB : 0 ≤ B := div_nonneg (norm_nonneg _) zero_le_two
   refine
     ⟨B + A, max 1 R, add_pos_of_nonneg_of_pos hB hA, zero_le_one.trans (le_max_left _ _), fun s hs ↦
       ?_⟩
@@ -276,7 +275,7 @@ theorem conductor_completed_mellin_integrable {q : ℕ} [NeZero q] (hq : 2 ≤ q
     conductor_completed_ne_zero_left hp hne
       (by
         rw [hRe]; norm_num only)
-  have h26 : 0 ≤ 26 * A := by positivity
+  have h26 : 0 ≤ 26 * A := mul_nonneg (by norm_num only) hA.le
   exact
     ⟨General.integrable_vertical_logDeriv_mellin (conductor_completed_differentiable hne) 2 (26 * A)
         h26 h2 (fun t ↦ (hV t).1) g he hc hg,

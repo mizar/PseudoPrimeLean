@@ -75,16 +75,12 @@ theorem norm_digamma_le_center {c : ℂ} {R U : ℝ} (hR : 0 < R)
   have hev : ∀ᶠ z in F, ‖slope h 0 z‖ ≤ 2 * M / (R - ‖z‖) := by
     filter_upwards [hball', (self_mem_nhdsWithin : ({0}ᶜ : Set ℂ) ∈ F)] with z hz hz₀
     have hn₀ := norm_pos_iff.mpr (show z ≠ 0 from hz₀)
-    have hzR : ‖z‖ < R := by simpa only [Metric.mem_ball, dist_zero_right] using hz
     rw [slope_def_module, norm_smul, sub_zero, norm_inv, hh0, sub_zero]
     calc
       _ ≤ ‖z‖⁻¹ * (2 * M * ‖z‖ / (R - ‖z‖)) :=
         mul_le_mul_of_nonneg_left (hBC z hz) (inv_nonneg.mpr hn₀.le)
       _ = _ := by
-        field_simp (discharger :=
-          first
-          | exact hn₀.ne'
-          | exact (sub_pos.mpr hzR).ne')
+        rw [← mul_div_assoc, mul_comm (2 * M), ← mul_assoc, inv_mul_cancel₀ hn₀.ne', one_mul]
   have hb := le_of_tendsto_of_tendsto hs hlim hev
   simpa only [hM_def, hgRe c hccenter] using hb
 
@@ -282,7 +278,7 @@ theorem uniform_digamma_large_im_bound :
     (2 : ℝ) * (U - Real.log ‖Complex.Gamma c‖) / R =
       16 * (U - Real.log ‖Complex.Gamma c‖) / |t| := by
     rw [hR_def]
-    field_simp [hR_pos.ne', htabs_pos.ne']
+    rw [div_div_eq_mul_div]
     ring
   rw [hReq] at hdigamma_c
   have hC1nn : C₁ ≤ max C₁ 0 := le_max_left _ _

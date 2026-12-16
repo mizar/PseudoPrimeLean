@@ -59,6 +59,20 @@ theorem norm_completed_le_completedBallBound {N : ℕ} [NeZero N] (hN1 : 1 < N)
     {R : ℝ} (hR : 0 ≤ R) (hz : ‖z‖ ≤ R) :
     ‖DirichletCharacter.completedLFunction χ z‖ ≤ completedLFunctionBallBound N R := by
   unfold completedLFunctionBallBound
+  have hN := Nat.cast_nonneg (α := ℝ) N
+  have h2N := mul_nonneg zero_le_two hN
+  have hπ := Real.rpow_nonneg Real.pi_pos.le (-(1 : ℝ) / 4)
+  have h4 : (0 : ℝ) ≤ 4 := by norm_num only
+  have hweight (u : ℝ) := mul_nonneg hπ (mul_nonneg h4 (Real.exp_pos u).le)
+  have hscale := mul_nonneg (Real.rpow_nonneg hN (R + 1)) hN
+  have hR1 := add_nonneg hR zero_le_one
+  have hmono {x y u v : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (huv : Real.exp u ≤ Real.exp v) :
+    2 * N * x * (Real.pi ^ (-(1 : ℝ) / 4) * (4 * Real.exp u)) ≤
+      2 * N * y * (Real.pi ^ (-(1 : ℝ) / 4) * (4 * Real.exp v)) := by
+    exact
+      mul_le_mul (mul_le_mul_of_nonneg_left hxy h2N)
+        (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left huv h4) hπ) (hweight _)
+        (mul_nonneg h2N (hx.trans hxy))
   rcases lt_or_ge z.re (1 / 2 : ℝ) with hzre | hzre
   · have hb := norm_completedLFunction_lt_half_le hN1 hprimitive hinv hzre
     have hzre_ge : -R ≤ z.re := by
@@ -77,76 +91,19 @@ theorem norm_completed_le_completedBallBound {N : ℕ} [NeZero N] (hN1 : 1 < N)
       Real.exp_le_exp.mpr
         (Gamma.mul_log_mono_of_one_le (by linarith only [norm_nonneg ((1 : ℂ) - z)])
           (by linarith only [hnorm1z]))
-    have h1 : (2 : ℝ) * N * ‖(1 : ℂ) - z‖ ≤ 2 * N * (R + 1) :=
-      mul_le_mul_of_nonneg_left hnorm1z (by positivity)
-    have e1 :
-      (2 : ℝ) * N * ‖(1 : ℂ) - z‖ *
-          (Real.pi ^ (-(1 : ℝ) / 4) *
-            (4 * Real.exp ((‖(1 : ℂ) - z‖ + 2) * Real.log (‖(1 : ℂ) - z‖ + 2)))) =
-        (2 * (N : ℝ) * ‖(1 : ℂ) - z‖) * (Real.pi ^ (-(1 : ℝ) / 4) * 4) *
-          Real.exp ((‖(1 : ℂ) - z‖ + 2) * Real.log (‖(1 : ℂ) - z‖ + 2)) := by
-      ring
-    have e2 :
-      (2 : ℝ) * N * (R + 1) *
-          (Real.pi ^ (-(1 : ℝ) / 4) * (4 * Real.exp ((R + 3) * Real.log (R + 3)))) =
-        (2 * (N : ℝ) * (R + 1)) * (Real.pi ^ (-(1 : ℝ) / 4) * 4) *
-          Real.exp ((R + 3) * Real.log (R + 3)) := by
-      ring
-    have h2 :
-      (2 : ℝ) * N * ‖(1 : ℂ) - z‖ *
-          (Real.pi ^ (-(1 : ℝ) / 4) *
-            (4 * Real.exp ((‖(1 : ℂ) - z‖ + 2) * Real.log (‖(1 : ℂ) - z‖ + 2)))) ≤
-        2 * N * (R + 1) *
-          (Real.pi ^ (-(1 : ℝ) / 4) * (4 * Real.exp ((R + 3) * Real.log (R + 3)))) := by
-      rw [e1, e2]
-      exact
-        mul_le_mul (mul_le_mul_of_nonneg_right h1 (by positivity)) hexpstep (Real.exp_pos _).le
-          (by positivity)
-    have hstep :
-      (N : ℝ) ^ (1 / 2 - z.re) * N *
-          (2 * N * ‖(1 : ℂ) - z‖ *
-            (Real.pi ^ (-(1 : ℝ) / 4) *
-              (4 * Real.exp ((‖(1 : ℂ) - z‖ + 2) * Real.log (‖(1 : ℂ) - z‖ + 2))))) ≤
-        (N : ℝ) ^ (R + 1) * N *
-          (2 * N * (R + 1) *
-            (Real.pi ^ (-(1 : ℝ) / 4) * (4 * Real.exp ((R + 3) * Real.log (R + 3))))) :=
-      mul_le_mul (mul_le_mul_of_nonneg_right h1zpow (by positivity)) h2 (by positivity)
-        (by positivity)
-    have e3 :
-      (N : ℝ) ^ (R + 1) * N *
-          (2 * N * (R + 1) *
-            (Real.pi ^ (-(1 : ℝ) / 4) * (4 * Real.exp ((R + 3) * Real.log (R + 3))))) =
-        (N : ℝ) ^ (R + 1) * N * (2 * N * (R + 1)) *
-          (Real.pi ^ (-(1 : ℝ) / 4) * (4 * Real.exp ((R + 3) * Real.log (R + 3)))) := by
-      ring
-    rw [e3] at hstep
-    exact hb.trans (hstep.trans (le_add_of_nonneg_left (by positivity)))
+    have hstep :=
+      mul_le_mul (mul_le_mul_of_nonneg_right h1zpow hN) (hmono (norm_nonneg _) hnorm1z hexpstep)
+        (mul_nonneg (mul_nonneg h2N (norm_nonneg _)) (hweight _)) hscale
+    rw [← mul_assoc _ (2 * (N : ℝ) * (R + 1))] at hstep
+    exact
+      hb.trans (hstep.trans (le_add_of_nonneg_left (mul_nonneg (mul_nonneg h2N hR) (hweight _))))
   · have hb := norm_completedLFunction_le hN1 hne hzre
-    have h1 : (2 : ℝ) * (N : ℝ) * ‖z‖ ≤ 2 * (N : ℝ) * R :=
-      mul_le_mul_of_nonneg_left hz (by positivity)
-    have h2 : Real.exp ((‖z‖ + 2) * Real.log (‖z‖ + 2)) ≤ Real.exp ((R + 2) * Real.log (R + 2)) :=
-      expLog_two_mono (norm_nonneg z) hz
-    have e1 :
-      2 * (N : ℝ) * ‖z‖ *
-          (Real.pi ^ (-(1 : ℝ) / 4) * (4 * Real.exp ((‖z‖ + 2) * Real.log (‖z‖ + 2)))) =
-        (2 * (N : ℝ) * ‖z‖) * (Real.pi ^ (-(1 : ℝ) / 4) * 4) *
-          Real.exp ((‖z‖ + 2) * Real.log (‖z‖ + 2)) := by
-      ring
-    have e2 :
-      2 * (N : ℝ) * R * (Real.pi ^ (-(1 : ℝ) / 4) * (4 * Real.exp ((R + 2) * Real.log (R + 2)))) =
-        (2 * (N : ℝ) * R) * (Real.pi ^ (-(1 : ℝ) / 4) * 4) *
-          Real.exp ((R + 2) * Real.log (R + 2)) := by
-      ring
-    have hstep :
-      2 * (N : ℝ) * ‖z‖ *
-          (Real.pi ^ (-(1 : ℝ) / 4) * (4 * Real.exp ((‖z‖ + 2) * Real.log (‖z‖ + 2)))) ≤
-        2 * (N : ℝ) * R *
-          (Real.pi ^ (-(1 : ℝ) / 4) * (4 * Real.exp ((R + 2) * Real.log (R + 2)))) := by
-      rw [e1, e2]
-      exact
-        mul_le_mul (mul_le_mul_of_nonneg_right h1 (by positivity)) h2 (Real.exp_pos _).le
-          (by positivity)
-    exact hb.trans (hstep.trans (le_add_of_nonneg_right (by positivity)))
+    have hstep := hmono (norm_nonneg _) hz (expLog_two_mono (norm_nonneg z) hz)
+    exact
+      hb.trans
+        (hstep.trans
+          (le_add_of_nonneg_right
+            (mul_nonneg (mul_nonneg hscale (mul_nonneg h2N hR1)) (hweight _))))
 
 /-! ### Jensen zero-counting
 
@@ -189,7 +146,7 @@ theorem finsum_divisor_completedLFunction_le {N : ℕ} [NeZero N] (hN1 : 1 < N)
         rw [abs_of_pos hR, abs_of_pos h2Rpos]
         linarith only [hR])
       (le_max_left 1 _) hanalytic hzero hbound
-  rwa [abs_of_pos hR, show 2 * R / R = 2 from by field_simp [ne_of_gt hR]] at hjensen
+  rwa [abs_of_pos hR, mul_div_cancel_right₀ _ hR.ne'] at hjensen
 
 /-! ### Domain-independence of the divisor for the entire function `completedLFunction χ` -/
 
@@ -891,7 +848,8 @@ theorem sum_completedZeroWeight_shell_le' {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
     (4 * (N : ℝ) + 3) * (2 : ℝ) ^ (k + 3) * ((k : ℝ) + 3) / (4 : ℝ) ^ k =
       8 * (4 * (N : ℝ) + 3) * ((k : ℝ) + 3) / (2 : ℝ) ^ k := by
     rw [hpow_eq, h4eq]
-    field_simp [h2kpos.ne']
+    rw [← mul_assoc, mul_right_comm _ ((2 : ℝ) ^ k), mul_div_mul_right _ _ h2kpos.ne']
+    ring
   set yabs : ℝ := |Real.log ‖DirichletCharacter.completedLFunction χ 0‖| / Real.log 2 with hyabs_def
   have habsle : yabs / (4 : ℝ) ^ k ≤ yabs / (2 : ℝ) ^ k := by
     apply
@@ -1533,8 +1491,7 @@ theorem tendsto_add_mul_log_div_sq_atTop :
       simpa only [add_zero] using tendsto_const_nhds.add hdiv3
     have heq2 : (fun R : ℝ => 1 + 3 / R) =ᶠ[Filter.atTop] (fun R : ℝ => (R + 3) / R) := by
       filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with R hR
-      have hRne : R ≠ 0 := hR.ne'
-      field_simp [hRne]
+      rw [add_div, div_self hR.ne']
     exact hadd.congr' heq2
   have hratiosq : Filter.Tendsto (fun R : ℝ => ((R + 3) / R) ^ 2) Filter.atTop (nhds 1) := by
     have := hratio1.pow 2
@@ -1548,9 +1505,8 @@ theorem tendsto_add_mul_log_div_sq_atTop :
     (fun R : ℝ => (R + 3) * Real.log (R + 3) / R ^ 2) =ᶠ[Filter.atTop]
       (fun R : ℝ => (Real.log (R + 3) / (R + 3)) * ((R + 3) / R) ^ 2) := by
     filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with R hR
-    have hRne : R ≠ 0 := hR.ne'
     have hR3ne : R + 3 ≠ 0 := (add_pos hR (by norm_num only : (0 : ℝ) < 3)).ne'
-    field_simp [hRne, hR3ne]
+    rw [div_pow, ← mul_div_assoc, sq (R + 3), ← mul_assoc, div_mul_cancel₀ _ hR3ne, mul_comm]
   exact hmul.congr' heq1.symm
 
 /-- For arbitrary real constants, `K1 * (K2*(R+3)*log(R+3)+c0)/R²` tends to zero.
@@ -1580,9 +1536,8 @@ theorem tendsto_logGrowth_div_sq (K1 K2 c0 : ℝ) :
     have := hK1K2.add hconst
     simpa only [add_zero] using this
   refine hsum.congr' ?_
-  filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with R hR
-  have hRne : R ≠ 0 := hR.ne'
-  field_simp [hRne]
+  filter_upwards with R
+  ring
 
 /-! ### A good-radius sequence
 
@@ -2530,8 +2485,7 @@ theorem summable_completedGenusOneTerm_one {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
       norm_num only [norm_one] at h2ρ
     have hterm : ‖(1 : ℂ) / (1 - ρ) + 1 / ρ‖ ≤ 2 / ‖ρ‖ ^ 2 := by
       have heq : (1 : ℂ) / (1 - ρ) + 1 / ρ = 1 / (ρ * (1 - ρ)) := by
-        field_simp [hρne0, hρne1]
-        ring
+        rw [div_add_div _ _ hρne1 hρne0, one_mul, mul_one, add_sub_cancel, mul_comm]
       rw [heq, norm_div, norm_mul, norm_one]
       rw [div_le_div_iff₀ (mul_pos (norm_pos_iff.mpr hρne0) (norm_pos_iff.mpr hρne1))
           (sq_pos_of_pos (norm_pos_iff.mpr hρne0))]
@@ -2687,10 +2641,9 @@ theorem tendsto_double_logGrowth_div_sq :
     have := hcomp.const_mul (4 : ℝ)
     simpa only [mul_zero] using this
   refine h4.congr' ?_
-  filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with R hR
-  have hRne : R ≠ 0 := hR.ne'
-  field_simp [hRne]
-  ring
+  filter_upwards with R
+  rw [mul_pow, div_mul_eq_div_div_swap, show (2 : ℝ) ^ 2 = 4 by norm_num only,
+    mul_div_cancel₀ _ (by norm_num only : (4 : ℝ) ≠ 0)]
 
 /--
 For a primitive nontrivial character at level `N ≥ 2`, with nontrivial inverse,
@@ -2720,46 +2673,14 @@ theorem tendsto_h9dError_atTop {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : Dirich
               Real.log ‖DirichletCharacter.completedLFunction χ 0‖) /
             Real.log 2))
       Filter.atTop (nhds 0) := by
-    have h1 :
-      Filter.Tendsto
-        (fun R : ℝ =>
-          (4 * (N : ℝ) + 3) * ((2 * R + 3) * Real.log (2 * R + 3)) / R ^ 2 -
-              Real.log ‖DirichletCharacter.completedLFunction χ 0‖ / R ^ 2 -
-              Real.log ‖DirichletCharacter.completedLFunction χ 0‖ / R ^ 2 +
-            Real.log ‖DirichletCharacter.completedLFunction χ 0‖ / R ^ 2)
-        Filter.atTop (nhds 0) := by
-      have ha :
-        Filter.Tendsto
-          (fun R : ℝ => (4 * (N : ℝ) + 3) * ((2 * R + 3) * Real.log (2 * R + 3)) / R ^ 2)
-          Filter.atTop (nhds 0) := by
-        have := tendsto_double_logGrowth_div_sq.const_mul (4 * (N : ℝ) + 3)
-        simpa only [mul_div_assoc, mul_zero] using this
-      have hb :
-        Filter.Tendsto (fun R : ℝ => Real.log ‖DirichletCharacter.completedLFunction χ 0‖ / R ^ 2)
-          Filter.atTop (nhds 0) := by
-        have hinv2 : Filter.Tendsto (fun R : ℝ => (R ^ 2)⁻¹) Filter.atTop (nhds 0) := by
-          exact tendsto_inv_atTop_zero.comp (Filter.tendsto_pow_atTop (two_ne_zero))
-        have := hinv2.const_mul (Real.log ‖DirichletCharacter.completedLFunction χ 0‖)
-        simpa only [div_eq_mul_inv, mul_zero] using this
-      have := (ha.sub hb).sub hb |>.add hb
-      simpa only [sub_add_cancel, sub_self, add_zero] using this
-    have h1' :
-      Filter.Tendsto
-        (fun R : ℝ =>
-          ((4 * (N : ℝ) + 3) * ((2 * R + 3) * Real.log (2 * R + 3)) / R ^ 2 -
-                Real.log ‖DirichletCharacter.completedLFunction χ 0‖ / R ^ 2 -
-                Real.log ‖DirichletCharacter.completedLFunction χ 0‖ / R ^ 2 +
-              Real.log ‖DirichletCharacter.completedLFunction χ 0‖ / R ^ 2) *
-            2)
-        Filter.atTop (nhds 0) := by
-      have := h1.mul_const (2 : ℝ)
-      simpa only [sub_add_cancel, zero_mul] using this
-    have hdiv := h1'.div_const (Real.log 2)
-    simp only [zero_div] at hdiv
-    refine hdiv.congr' ?_
-    filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with R hR
-    have hRne : R ≠ 0 := hR.ne'
-    field_simp [hRne]
+    have ha := tendsto_double_logGrowth_div_sq.const_mul (4 * (N : ℝ) + 3)
+    have hinv : Filter.Tendsto (fun R : ℝ => (R ^ 2)⁻¹) Filter.atTop (nhds 0) :=
+      tendsto_inv_atTop_zero.comp (Filter.tendsto_pow_atTop two_ne_zero)
+    have hb := hinv.const_mul (Real.log ‖χ.completedLFunction 0‖)
+    have hlim := ((ha.sub hb).const_mul 2).div_const (Real.log 2)
+    simp only [mul_zero, sub_self, zero_div] at hlim
+    refine hlim.congr' ?_
+    filter_upwards with R
     ring
   have h0le :
     ∀ᶠ R in Filter.atTop,
@@ -2889,7 +2810,7 @@ theorem tendsto_h9dError_atTop {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : Dirich
             (((4 * (N : ℝ) + 3) * (2 * R + 3) * Real.log (2 * R + 3) -
                 Real.log ‖DirichletCharacter.completedLFunction χ 0‖) /
               Real.log 2) :=
-        by apply mul_le_mul_of_nonneg_left h2 (by positivity)
+        mul_le_mul_of_nonneg_left h2 (div_nonneg zero_le_two (sq_nonneg _))
   exact squeeze_zero' h0le hle hupper
 
 /-- For a primitive nontrivial character at level `N ≥ 2`, with nontrivial inverse, the

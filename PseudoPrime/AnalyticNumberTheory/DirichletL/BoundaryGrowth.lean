@@ -173,7 +173,8 @@ public theorem norm_lFunction_one_log_le {q : ℕ} [NeZero q] (hq : 1 < q)
   let X : ℝ := q * (1 + ‖s‖)
   let M := ⌈X⌉₊
   have hq₁ : (1 : ℝ) ≤ q := Nat.one_le_cast.mpr (Nat.le_of_lt hq)
-  have hX : 0 < X := mul_pos (zero_lt_one.trans_le hq₁) (by positivity)
+  have hX : 0 < X :=
+    mul_pos (zero_lt_one.trans_le hq₁) (add_pos_of_pos_of_nonneg zero_lt_one (norm_nonneg s))
   have hM : 0 < M := Nat.ceil_pos.mpr hX
   have hMᵣ : 0 < (M : ℝ) := Nat.cast_pos.mpr hM
   have hMX : X ≤ (M : ℝ) := Nat.le_ceil _
@@ -260,6 +261,7 @@ private theorem norm_gammaFactor_ratio_zero_le {q : ℕ} (χ : DirichletCharacte
     div_nonneg (Real.Gamma_pos_of_pos zero_lt_one).le (Real.Gamma_pos_of_pos (by norm_num only)).le
   have hc := Real.rpow_nonneg Real.pi_pos.le (-(1 / 2 : ℝ))
   have hb (w : ℂ) (hw : ‖w‖ ≤ 1 + ‖s‖) : ‖w‖ / 2 ≤ 1 + ‖s‖ := by linarith only [hw, norm_nonneg w]
+  have hscale := add_nonneg zero_le_one (norm_nonneg s)
   rcases χ.even_or_odd with h | h
   · have hi : χ⁻¹.Even := by
       change χ⁻¹ (-1) = 1
@@ -272,7 +274,7 @@ private theorem norm_gammaFactor_ratio_zero_le {q : ℕ} (χ : DirichletCharacte
     refine
       (mul_le_mul_of_nonneg_left
             (mul_le_mul (hb s (le_add_of_nonneg_left zero_le_one)) (le_add_of_nonneg_right hB) hA
-              (by positivity))
+              hscale)
             hc).trans_eq
         ?_
     ring
@@ -291,7 +293,7 @@ private theorem norm_gammaFactor_ratio_zero_le {q : ℕ} (χ : DirichletCharacte
     refine
       (mul_le_mul_of_nonneg_left
             (mul_le_mul (hb (s + 1) (by simpa only [norm_one, add_comm] using norm_add_le s 1))
-              (le_add_of_nonneg_left hA) hB (by positivity))
+              (le_add_of_nonneg_left hA) hB hscale)
             hc).trans_eq
         ?_
     ring
@@ -325,7 +327,8 @@ public theorem norm_primitive_lFunction_zero_log_le {q : ℕ} [NeZero q] (hq : 1
   have h := norm_lFunction_one_log_le hq (fun he ↦ hne (inv_eq_one.mp he)) hs'
   have hn : ‖1 - s‖ ≤ 1 + ‖s‖ := by simpa only [norm_one] using norm_sub_le (1 : ℂ) s
   have hq₀ : 0 < (q : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_one.trans hq)
-  have hpos : 0 < (q : ℝ) * (2 + ‖1 - s‖) := mul_pos hq₀ (by positivity)
+  have hpos : 0 < (q : ℝ) * (2 + ‖1 - s‖) :=
+    mul_pos hq₀ (add_pos_of_pos_of_nonneg zero_lt_two (norm_nonneg _))
   have hle : (q : ℝ) * (2 + ‖1 - s‖) ≤ (q : ℝ) * (3 + ‖s‖) :=
     mul_le_mul_of_nonneg_left (by linarith only [hn]) hq₀.le
   have hh := h.trans (add_le_add le_rfl (Real.log_le_log hpos hle))
@@ -400,8 +403,7 @@ private theorem norm_Gamma_odd_halfstep_sq_le (t : ℝ) :
     exact (by norm_num only : (1 : ℝ) ≤ 3).trans Real.pi_gt_three.le
   let v := Complex.I * (t : ℂ)
   let X := Real.pi * |t|
-  have hX : 0 ≤ X := by
-    dsimp only [X]; positivity
+  have hX : 0 ≤ X := mul_nonneg Real.pi_pos.le (abs_nonneg t)
   have hXs : 0 < Real.sinh X := Real.sinh_pos_iff.mpr (mul_pos Real.pi_pos (abs_pos.mpr ht))
   have hrec : ‖Complex.Gamma (1 + v)‖ ^ 2 = |t| ^ 2 * ‖Complex.Gamma v‖ ^ 2 := by
     rw [add_comm 1,
@@ -449,7 +451,7 @@ private theorem norm_Gammaℝ_unit_shift_sqrt {w : ℂ} (hw : w.re = 0 ∨ w.re 
     show -(w + 1) / 2 - -w / 2 = -(1 / 2) by ring, norm_mul,
     Complex.norm_cpow_eq_rpow_re_of_pos Real.pi_pos, hh]
   apply mul_le_mul_of_nonneg_left _ (Real.rpow_nonneg Real.pi_pos.le _)
-  have ht : 0 ≤ 1 + |w.im| / 2 := by positivity
+  have ht : 0 ≤ 1 + |w.im| / 2 := add_nonneg zero_le_one (div_nonneg (abs_nonneg _) zero_le_two)
   apply (Real.le_sqrt (norm_nonneg _) ht).mpr
   let t := w.im / 2
   have he : w / 2 = (w.re / 2 : ℝ) + Complex.I * t := by
@@ -509,13 +511,16 @@ public theorem norm_primitive_lFunction_zero_sqrt_le {q : ℕ} [NeZero q] (hq : 
   have h := norm_lFunction_one_log_le hq (fun he ↦ hne (inv_eq_one.mp he)) hs'
   have hn : ‖1 - s‖ ≤ 1 + ‖s‖ := by simpa only [norm_one] using norm_sub_le (1 : ℂ) s
   have hq₀ : 0 < (q : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_one.trans hq)
-  have hpos : 0 < (q : ℝ) * (2 + ‖1 - s‖) := mul_pos hq₀ (by positivity)
+  have hpos : 0 < (q : ℝ) * (2 + ‖1 - s‖) :=
+    mul_pos hq₀ (add_pos_of_pos_of_nonneg zero_lt_two (norm_nonneg _))
   have hle : (q : ℝ) * (2 + ‖1 - s‖) ≤ (q : ℝ) * (3 + ‖s‖) :=
     mul_le_mul_of_nonneg_left (by linarith only [hn]) hq₀.le
   have hL := h.trans (add_le_add le_rfl (Real.log_le_log hpos hle))
   rw [norm_primitive_lFunction_zero_eq hq hp hs]
   exact
-    mul_le_mul_of_nonneg_left (mul_le_mul hg hL (norm_nonneg _) (by positivity))
+    mul_le_mul_of_nonneg_left
+      (mul_le_mul hg hL (norm_nonneg _)
+        (mul_nonneg (Real.rpow_nonneg Real.pi_pos.le _) (Real.sqrt_nonneg _)))
       (Real.rpow_nonneg hq₀.le _)
 
 /-- On either boundary of the unit strip, absorb the logarithm into an
@@ -529,7 +534,7 @@ private theorem norm_primitive_lFunction_edge_power {q : ℕ} [NeZero q] (hq : 1
   have hs₀ : 0 ≤ s.re := hs.elim (fun h ↦ h ▸ le_rfl) (fun h ↦ h ▸ zero_le_one)
   have hD : 1 ≤ D := by
     have h := Complex.abs_re_le_norm (s + 1)
-    rw [Complex.add_re, Complex.one_re, abs_of_nonneg (by positivity)] at h
+    rw [Complex.add_re, Complex.one_re, abs_of_nonneg (add_nonneg hs₀ zero_le_one)] at h
     exact (le_add_of_nonneg_left hs₀).trans h
   have hD₀ := zero_lt_one.trans_le hD
   have hq₁ : (1 : ℝ) ≤ q := Nat.one_le_cast.mpr (Nat.zero_lt_one.trans hq)
@@ -555,13 +560,12 @@ private theorem norm_primitive_lFunction_edge_power {q : ℕ} [NeZero q] (hq : 1
       _ = _ := by ring
   have hpow : (q : ℝ) ^ (1 / 2 : ℝ) * D ^ (1 / 2 : ℝ) ≤ W ^ (1 / 2 : ℝ) := by
     rw [← Real.mul_rpow (Nat.cast_nonneg q) hD₀.le]
-    apply Real.rpow_le_rpow (by positivity) _ (by norm_num only)
+    apply Real.rpow_le_rpow (mul_nonneg (Nat.cast_nonneg q) hD₀.le) _ (by norm_num only)
     dsimp only [W]
     exact
       mul_le_mul_of_nonneg_right (le_mul_of_one_le_left (Nat.cast_nonneg q) (by norm_num only))
         hD₀.le
-  have hmain {A : ℝ} (hA : 0 ≤ A) (hA' : A ≤ 2 * W ^ (1 / 2 : ℝ)) {m : ℝ} (hm : 2 ≤ m)
-    (hm' : m ≤ 3) :
+  have hmain {A : ℝ} (hA' : A ≤ 2 * W ^ (1 / 2 : ℝ)) {m : ℝ} (hm : 2 ≤ m) (hm' : m ≤ 3) :
     A * (2 + Real.log ((q : ℝ) * (m + ‖s‖))) ≤
       (2 * (2 + ε⁻¹) * (5 * (q : ℝ)) ^ (1 / 2 + ε)) * D ^ (1 / 2 + ε) := by
     have hm₀ : 1 ≤ (q : ℝ) * (m + ‖s‖) := by
@@ -569,7 +573,8 @@ private theorem norm_primitive_lFunction_edge_power {q : ℕ} [NeZero q] (hq : 1
     have hlog₀ := Real.log_nonneg hm₀
     calc
       _ ≤ (2 * W ^ (1 / 2 : ℝ)) * ((2 + ε⁻¹) * W ^ ε) :=
-        mul_le_mul hA' (hlog hm hm') (by positivity) (by positivity)
+        mul_le_mul hA' (hlog hm hm') (add_nonneg zero_le_two hlog₀)
+          (mul_nonneg zero_le_two (Real.rpow_nonneg (zero_le_one.trans hW) _))
       _ = _ := by
         rw [show
             (2 * W ^ (1 / 2 : ℝ)) * ((2 + ε⁻¹) * W ^ ε) =
@@ -577,7 +582,7 @@ private theorem norm_primitive_lFunction_edge_power {q : ℕ} [NeZero q] (hq : 1
             by ring,
           ← Real.rpow_add (zero_lt_one.trans_le hW)]
         dsimp only [W]
-        rw [Real.mul_rpow (by positivity : 0 ≤ 5 * (q : ℝ)) hD₀.le]
+        rw [Real.mul_rpow (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 5) (Nat.cast_nonneg q)) hD₀.le]
         ring
   rcases hs with hs | hs
   · refine (norm_primitive_lFunction_zero_sqrt_le hq hp hne hs).trans ?_
@@ -594,23 +599,19 @@ private theorem norm_primitive_lFunction_edge_power {q : ℕ} [NeZero q] (hq : 1
     let A := (q : ℝ) ^ (1 / 2 : ℝ) * (Real.pi ^ (-(1 / 2 : ℝ)) * Real.sqrt (1 + |s.im| / 2))
     have hA' : A ≤ 2 * W ^ (1 / 2 : ℝ) := by
       have hf := mul_le_mul hpi hsqrt (Real.sqrt_nonneg _) zero_le_one
-      have hg := mul_le_mul_of_nonneg_left hf (by positivity : 0 ≤ (q : ℝ) ^ (1 / 2 : ℝ))
+      have hg := mul_le_mul_of_nonneg_left hf (Real.rpow_nonneg (Nat.cast_nonneg q) (1 / 2))
       dsimp only [A]
       calc
         _ ≤ _ := hg
         _ = 2 * ((q : ℝ) ^ (1 / 2 : ℝ) * D ^ (1 / 2 : ℝ)) := by ring
         _ ≤ _ := mul_le_mul_of_nonneg_left hpow (by norm_num only)
-    have h :=
-      hmain (A := A)
-        (by
-          dsimp only [A]; positivity)
-        hA' (by norm_num only : (2 : ℝ) ≤ 3) le_rfl
+    have h := hmain hA' (by norm_num only : (2 : ℝ) ≤ 3) le_rfl
     simpa only [A, mul_assoc] using h
   · refine (norm_lFunction_one_log_le hq hne hs).trans ?_
     have h : (1 : ℝ) ≤ 2 * W ^ (1 / 2 : ℝ) :=
       (by norm_num only : (1 : ℝ) ≤ 2).trans
         (le_mul_of_one_le_right (by norm_num only) (Real.one_le_rpow hW (by norm_num only)))
-    simpa only [one_mul] using hmain zero_le_one h le_rfl (by norm_num only : (2 : ℝ) ≤ 3)
+    simpa only [one_mul] using hmain h le_rfl (by norm_num only : (2 : ℝ) ≤ 3)
 
 /-- On `0 ≤ Re s ≤ 1`, the primitive L-function is bounded by a power
 `1/2 + ε` of both the modulus and shifted height. Divide by the corresponding
@@ -621,11 +622,10 @@ public theorem norm_primitive_lFunction_unit_strip_le {q : ℕ} [NeZero q] (hq :
     ‖χ.LFunction s‖ ≤ (2 * (2 + ε⁻¹) * (5 * (q : ℝ)) ^ (1 / 2 + ε)) * ‖s + 1‖ ^ (1 / 2 + ε) := by
   let k : ℝ := 1 / 2 + ε
   let F (z : ℂ) := χ.LFunction z / (z + 1) ^ (k : ℂ)
-  have hk : 0 ≤ k := by
-    dsimp only [k]; positivity
+  have hk : 0 ≤ k := add_nonneg (by norm_num only) hε.le
   have hnorm {z : ℂ} (hz : 0 ≤ z.re) : 1 ≤ ‖z + 1‖ := by
     have hz' := Complex.abs_re_le_norm (z + 1)
-    rw [Complex.add_re, Complex.one_re, abs_of_nonneg (by positivity)] at hz'
+    rw [Complex.add_re, Complex.one_re, abs_of_nonneg (add_nonneg hz zero_le_one)] at hz'
     exact (le_add_of_nonneg_left hz).trans hz'
   have hden {z : ℂ} (hz : 0 ≤ z.re) : 0 < ‖z + 1‖ ^ k :=
     Real.rpow_pos_of_pos (zero_lt_one.trans_le (hnorm hz)) _
@@ -695,14 +695,18 @@ public theorem norm_primitive_lFunction_unit_strip_le {q : ℕ} [NeZero q] (hq :
       _ ≤ _ := norm_lFunction_le_second_abel hq hne hz.1.le
       _ ≤ (q : ℝ) * Y ^ 2 + (Y * (2 * Y)) * (2 * (q : ℝ) ^ 2) :=
         add_le_add (le_mul_of_one_le_right (Nat.cast_nonneg _) (one_le_pow₀ hY₁))
-          (mul_le_mul_of_nonneg_right (mul_le_mul hzle hzone (norm_nonneg _) (by positivity))
-            (by positivity))
+          (mul_le_mul_of_nonneg_right
+            (mul_le_mul hzle hzone (norm_nonneg _) (zero_le_one.trans hY₁))
+            (mul_nonneg zero_le_two (sq_nonneg _)))
       _ ≤ _ := by
         have he :
           (q : ℝ) * Y ^ 2 + (Y * (2 * Y)) * (2 * (q : ℝ) ^ 2) ≤
             ((q : ℝ) + 8 * (q : ℝ) ^ 2) * Y ^ 2 := by
           nlinarith only [mul_nonneg (sq_nonneg (q : ℝ)) (sq_nonneg Y)]
-        exact he.trans (mul_le_mul_of_nonneg_left hE (by positivity))
+        exact
+          he.trans
+            (mul_le_mul_of_nonneg_left hE
+              (add_nonneg (Nat.cast_nonneg q) (mul_nonneg (by norm_num only) (sq_nonneg _))))
   have h :=
     PhragmenLindelof.vertical_strip hdiff hgrowth (fun z hz ↦ hedge z (Or.inl hz))
       (fun z hz ↦ hedge z (Or.inr hz)) hs₀ hs₁
@@ -767,6 +771,6 @@ public theorem norm_lFunction_unit_strip_le {q : ℕ} [NeZero q] (χ : Dirichlet
   exact
     mul_le_mul_of_nonneg_left
       (norm_primitive_lFunction_unit_strip_le hc₁ χ.primitiveCharacter_isPrimitive hne hs₀ hs₁ hε)
-      (by positivity)
+      (pow_nonneg zero_le_two _)
 
 end PseudoPrime.AnalyticNumberTheory.DirichletL

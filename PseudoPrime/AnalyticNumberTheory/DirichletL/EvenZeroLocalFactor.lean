@@ -93,37 +93,21 @@ theorem eventuallyEq_L_evenZeroLocalFactor {N : ℕ} [NeZero N] {χ : DirichletC
     (_hprimitive : χ.IsPrimitive) (hne : χ ≠ 1) (heven : χ.Even) :
     Filter.EventuallyEq (nhds (0 : ℂ)) (DirichletCharacter.LFunction χ)
       (fun s => s * dirichletEvenZeroLocalFactor χ s) := by
-  have hΓ2ne : Complex.Gammaℝ (2 : ℂ) ≠ 0 := Gammaℝ_two_ne_zero
-  have hcont : ContinuousAt (fun s : ℂ => Complex.Gammaℝ (s + 2)) 0 := by
-    have hΓanalytic : AnalyticAt ℂ Complex.Gammaℝ ((0 : ℂ) + 2) := by
-      rw [zero_add]
-      exact analyticAt_Gammaℝ_of_ne_zero hΓ2ne
-    have hshift : AnalyticAt ℂ (fun s : ℂ => s + 2) 0 := by fun_prop
-    exact
-      (AnalyticAt.comp (g := Complex.Gammaℝ) (f := fun s : ℂ => s + 2) hΓanalytic
-          hshift).continuousAt
-  have hnear : ∀ᶠ s in nhds (0 : ℂ), Complex.Gammaℝ (s + 2) ≠ 0 := by
-    have := hcont.eventually_ne (by simpa only [zero_add, ne_eq] using hΓ2ne)
-    simpa only [ne_eq] using this
   have hL0 : DirichletCharacter.LFunction χ 0 = 0 := dirichletLFunction_zero_of_even hne heven
-  filter_upwards [hnear] with s hΓsne
+  filter_upwards with s
   rcases eq_or_ne s 0 with rfl | hs0
   · simp only [hL0, zero_mul]
   · unfold dirichletEvenZeroLocalFactor
     rw [L_eq_completed_div_gammaFactor χ s (Or.inr (character_level_ne_one_of_ne_one hne)),
       heven.gammaFactor_def]
     have hGE := Complex.Gammaℝ_add_two (s := s) hs0
-    have hΓsne' : Complex.Gammaℝ s ≠ 0 := by
-      intro h
-      apply hΓsne
-      rw [hGE, h]
-      ring
     have hdenomEq : 2 * (Real.pi : ℂ) * Complex.Gammaℝ (s + 2) = Complex.Gammaℝ s * s := by
       rw [hGE]
-      field_simp [Complex.ofReal_ne_zero.mpr Real.pi_ne_zero]
+      rw [div_div,
+        mul_div_cancel₀ _
+          (mul_ne_zero (by norm_num only) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))]
     rw [hdenomEq]
-    have hπne : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-    field_simp [hΓsne', hs0, hπne]
+    rw [div_mul_eq_div_div _ _ s, mul_div_cancel₀ _ hs0]
 
 /--
 Input/assumptions: `N ≥ 1`, `χ` primitive nontrivial even mod `N`.

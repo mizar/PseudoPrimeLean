@@ -85,8 +85,7 @@ theorem halfGenusCorrection_le_mass {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Di
       rw [Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq] at hsq
       exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
     have hk : 1 / ((2 : ℂ) - ρ) + 1 / ρ = 2 / (((2 : ℂ) - ρ) * ρ) := by
-      field_simp [hρ, h₂]
-      ring
+      rw [div_add_div _ _ h₂ hρ, one_mul, mul_one, add_sub_cancel]
     have hAn : AnalyticOnNhd ℂ χ.completedLFunction Set.univ := fun z _ =>
       (χ.differentiable_completedLFunction hne).analyticAt z
     have hd₀ : (0 : ℝ) ≤ d ρ := by

@@ -54,12 +54,13 @@ public theorem prime_square_gap_ratio {p C : ℝ} (hp : 1 < p) :
     C / (Real.sqrt p * Real.log p ^ 2) =
       (4 * Real.sqrt p) * (C / (Real.sqrt (p ^ 2) * Real.log (p ^ 2) ^ 2)) := by
   have hp0 := zero_lt_one.trans hp
-  have hl := Real.log_pos hp
   have hs := Real.sqrt_pos.2 hp0
   rw [Real.sqrt_sq hp0.le, Real.log_pow, Nat.cast_ofNat]
-  field_simp [hp0.ne', hl.ne', hs.ne']
-  rw [Real.sq_sqrt hp0.le]
-  ring
+  have hden : p * (2 * Real.log p) ^ 2 = (4 * Real.sqrt p) * (Real.sqrt p * Real.log p ^ 2) := by
+    rw [← mul_assoc, mul_assoc 4, ← sq, Real.sq_sqrt hp0.le]
+    ring
+  rw [hden, div_mul_eq_div_div_swap C (4 * Real.sqrt p),
+    mul_div_cancel₀ _ (mul_pos (by norm_num only : (0 : ℝ) < 4) hs).ne']
 
 /-- A primitive quadratic real-zero estimate with constant `C` at odd prime
 level gives the same distance bound at every positive power of that prime.

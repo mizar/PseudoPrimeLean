@@ -206,10 +206,7 @@ theorem gammaRamified_ramp_le_log {p : ℕ} (hp : p.Prime) {x : ℝ} (hx : 1 ≤
         (Real.sqrt_nonneg x))
   have hm := mul_le_mul_of_nonneg_left ht hl.le
   convert hm using 1
-  field_simp (discharger :=
-    first
-    | exact hl.ne'
-    | exact (Real.sqrt_pos.2 (zero_lt_one.trans_le hx)).ne')
+  rw [← mul_div_assoc, mul_div_cancel₀ _ hl.ne']
 
 /-- Selected ramified local costs have one shared finite Euler prefix
 cap plus a ramp allowance per selected prime. The common nonnegative

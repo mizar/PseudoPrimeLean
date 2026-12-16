@@ -136,15 +136,10 @@ theorem eventuallyEq_reciprocalMellinZeroReg {N : ℕ} [NeZero N] (x : ℝ)
     Filter.EventuallyEq (nhdsWithin (0 : ℂ) ({0}ᶜ : Set ℂ))
       (fun s ↦ (s - 0) * dirichletReciprocalContourKernel x χ s)
       (reciprocalMellinZeroRegularization x χ) := by
-  have honeNhds : ∀ᶠ s : ℂ in nhds 0, s ≠ 1 := compl_singleton_mem_nhds (by norm_num only)
-  have hone : ∀ᶠ s in nhdsWithin (0 : ℂ) ({0}ᶜ : Set ℂ), s ≠ 1 :=
-    honeNhds.filter_mono nhdsWithin_le_nhds
-  filter_upwards [hone, eventually_mem_nhdsWithin] with s hs1 hs0
+  filter_upwards [eventually_mem_nhdsWithin] with s hs0
   unfold dirichletReciprocalContourKernel reciprocalMellinZeroRegularization
   have hs0' : s ≠ 0 := Set.mem_compl_singleton_iff.mp hs0
-  have hs1' : s - 1 ≠ 0 := sub_ne_zero.mpr hs1
-  simp only [sub_zero]
-  field_simp [hs0', hs1']
+  rw [sub_zero, div_mul_eq_div_div_swap _ s (s - 1), mul_div_cancel₀ _ hs0']
 
 /--
 Input/assumptions: a cutoff and a punctured point near zero.
@@ -160,7 +155,7 @@ theorem eventuallyEq_logMellinZeroReg {N : ℕ} [NeZero N] (x : ℝ) (χ : Diric
   unfold dirichletLogContourKernel dirichletLogMellinZeroRegularization
   have hs0' : s ≠ 0 := Set.mem_compl_singleton_iff.mp hs0
   simp only [sub_zero]
-  field_simp [hs0']
+  exact mul_div_cancel₀ _ (pow_ne_zero 2 hs0')
 
 /--
 Input/assumptions: odd nontrivial primitive character and positive cutoff.
@@ -355,13 +350,10 @@ theorem eventuallyEq_reciprocalOneReg {N : ℕ} [NeZero N] (x : ℝ) (χ : Diric
     Filter.EventuallyEq (nhdsWithin (1 : ℂ) ({1}ᶜ : Set ℂ))
       (fun s ↦ (s - 1) * dirichletReciprocalContourKernel x χ s)
       (dirichletReciprocalOneRegularization x χ) := by
-  have hzeroNhds : ∀ᶠ s : ℂ in nhds 1, s ≠ 0 := compl_singleton_mem_nhds one_ne_zero
-  have hzeroEventually : ∀ᶠ s in nhdsWithin (1 : ℂ) ({1}ᶜ : Set ℂ), s ≠ 0 :=
-    hzeroNhds.filter_mono nhdsWithin_le_nhds
-  filter_upwards [hzeroEventually, eventually_mem_nhdsWithin] with s hs0 hs1
+  filter_upwards [eventually_mem_nhdsWithin] with s hs1
   unfold dirichletReciprocalContourKernel dirichletReciprocalOneRegularization
   have hs1' : s - 1 ≠ 0 := sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hs1)
-  field_simp [hs0, hs1']
+  rw [div_mul_eq_div_div _ s (s - 1), mul_div_cancel₀ _ hs1']
 
 /--
 Input/assumptions: a nontrivial character and positive Mellin parameter.
@@ -483,7 +475,9 @@ theorem integrable_dirichletLogContourKernel {N : ℕ} [NeZero N] {x : ℝ} (hx 
     change ‖dirichletLogContourKernel x χ s‖ ≤ C * x ^ τ * ‖s⁻¹ ^ 2‖
     unfold dirichletLogContourKernel
     rw [norm_div, norm_mul, hBnorm, norm_pow, div_eq_mul_inv, hKnorm]
-    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hAle' hxτ.le) (by positivity)
+    exact
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hAle' hxτ.le)
+        (inv_nonneg.mpr (sq_nonneg _))
 
 /--
 Input/assumptions: a nontrivial character, `x > 0`, and a right vertical line `Re s = τ > 1`.
@@ -603,10 +597,7 @@ theorem exists_reciprocalEvenZeroReg {N : ℕ} [NeZero N] (x : ℝ) {χ : Dirich
   obtain ⟨g, hpos, hganalytic, hgzero, hlog⟩ :=
     exists_L_logDeriv_zero_expansion hne (dirichletLFunction_zero_of_even hne heven)
   refine ⟨g, hpos, hganalytic, hgzero, ?_⟩
-  have honeNhds : ∀ᶠ s : ℂ in nhds 0, s ≠ 1 := compl_singleton_mem_nhds (by norm_num only)
-  have hone : ∀ᶠ s in nhdsWithin (0 : ℂ) ({0}ᶜ : Set ℂ), s ≠ 1 :=
-    honeNhds.filter_mono nhdsWithin_le_nhds
-  filter_upwards [hlog, hone, eventually_mem_nhdsWithin] with s hlogs hs1 hs0
+  filter_upwards [hlog, eventually_mem_nhdsWithin] with s hlogs hs0
   have hlogs' :
     deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s =
       (dirichletLFunctionZeroMultiplicity χ 0 : ℂ) / (s - 0) + logDeriv g s := by
@@ -615,9 +606,9 @@ theorem exists_reciprocalEvenZeroReg {N : ℕ} [NeZero N] (x : ℝ) {χ : Dirich
   unfold dirichletReciprocalContourKernel reciprocalEvenZeroRegularization
   rw [hlogs']
   have hs0' : s ≠ 0 := Set.mem_compl_singleton_iff.mp hs0
-  have hs1' : s - 1 ≠ 0 := sub_ne_zero.mpr hs1
   simp only [sub_zero]
-  field_simp [hs0', hs1']
+  rw [sq, mul_assoc, div_mul_eq_div_div_swap _ s (s - 1), mul_div_cancel₀ _ hs0', ← mul_div_assoc, ←
+    mul_assoc, mul_neg, mul_add, mul_div_cancel₀ _ hs0']
 
 /--
 Input/assumptions: positive `x`, a center away from `0,1`, and analytic nonvanishing local data.
@@ -713,7 +704,8 @@ theorem exists_reciprocalKernel_zeroReg {N : ℕ} [NeZero N] (x : ℝ) {χ : Dir
     exact hlogs
   rw [dirichletReciprocalContourKernel, reciprocalZeroRegularization, hlogs']
   have hsρ' : s - ρ ≠ 0 := sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hsρ)
-  field_simp [hs0, hs1, hsρ']
+  rw [← mul_div_assoc, div_left_inj₀ (mul_ne_zero hs0 (sub_ne_zero.mpr hs1)), ← mul_assoc, mul_neg,
+    mul_add, mul_div_cancel₀ _ hsρ']
 
 /--
 Input/assumptions: a nontrivial character, an ordinary `L`-zero away from `0`,
@@ -745,7 +737,8 @@ theorem exists_logKernel_zeroReg {N : ℕ} [NeZero N] (x : ℝ) {χ : DirichletC
     exact hlogs
   rw [dirichletLogContourKernel, dirichletLogZeroRegularization, hlogs']
   have hsρ' : s - ρ ≠ 0 := sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hsρ)
-  field_simp [hs0, hsρ']
+  rw [← mul_div_assoc, div_left_inj₀ (pow_ne_zero 2 hs0), ← mul_assoc, mul_neg, mul_add,
+    mul_div_cancel₀ _ hsρ']
 
 /--
 Input/assumptions: `x > 0`, a nontrivial character, and an ordinary `L`-zero away from `0,1`.

@@ -381,90 +381,6 @@ theorem continuous_gammaLogDeriv_vertical {N : ℕ} (χ : DirichletCharacter ℂ
     hl.continuousAt.comp (f := fun t : ℝ => (σ : ℂ) + Complex.I * t)
       ((continuous_const.add (continuous_const.mul Complex.continuous_ofReal)).continuousAt)
 
-/--
-Inputs: a derivative order, a center with real part in `[1,5/4]`, and a bound on its height.
-Claim: all character gamma logarithmic derivatives have a uniform Cauchy bound at that center.
-Content: apply the strip estimate on the closed radius-one-quarter disk around the center.
-Role: controls the high-order gamma correction when transferring completed derivatives to
-ordinary Dirichlet L-function derivatives in the central strip.
--/
-theorem gammaLogDeriv_deriv_bound (n : ℕ) :
-    ∃ C : ℝ,
-      0 ≤ C ∧
-        ∀ {N : ℕ} (χ : DirichletCharacter ℂ N) {c : ℂ} {T : ℝ},
-          1 ≤ c.re →
-            c.re ≤ 5 / 4 →
-            0 ≤ T →
-            |c.im| ≤ T →
-            ‖iteratedDeriv n (logDeriv χ.gammaFactor) c‖ ≤
-              (n.factorial : ℝ) * C * (Real.log (4 * T + 4) + 1) / (1 / 4 : ℝ) ^ n := by
-  obtain ⟨C, hC, hstrip⟩ := uniform_gammaLogDeriv_strip_log
-  refine ⟨C, hC, ?_⟩
-  intro N χ c T hcLo hcHi hT hcT
-  let r : ℝ := 1 / 4
-  have hr : 0 < r := by norm_num only [r]
-  have hball : ∀ z ∈ Metric.closedBall c r, 3 / 4 ≤ z.re ∧ z.re ≤ 3 / 2 ∧ |z.im| ≤ T + 1 / 4 := by
-    intro z hz
-    have hznorm : ‖z - c‖ ≤ r := by simpa only [Metric.mem_closedBall, dist_eq_norm] using hz
-    have hlow : c.re - z.re ≤ ‖z - c‖ := by
-      have h := Complex.re_le_norm (c - z)
-      rw [Complex.sub_re, norm_sub_rev] at h
-      linarith only [h]
-    have hup : z.re - c.re ≤ ‖z - c‖ := by
-      have h := Complex.re_le_norm (z - c)
-      rw [Complex.sub_re] at h
-      exact h
-    have him : |z.im - c.im| ≤ ‖z - c‖ := by
-      simpa only [Complex.sub_im] using Complex.abs_im_le_norm (z - c)
-    have hct := abs_le.mp hcT
-    have hdiff := abs_le.mp (le_trans him hznorm)
-    constructor
-    · dsimp only [r] at hznorm hlow
-      linarith only [hznorm, hlow, hcLo]
-    constructor
-    · calc
-        z.re ≤ c.re + ‖z - c‖ := by linarith only [hup]
-        _ ≤ 5 / 4 + 1 / 4 := add_le_add hcHi hznorm
-        _ = 3 / 2 := by norm_num only
-    · apply abs_le.mpr
-      constructor <;> dsimp only [r] at hdiff <;> linarith only [hct.1, hct.2, hdiff.1, hdiff.2, hT]
-  have hanalytic : ∀ z ∈ Metric.closedBall c r, AnalyticAt ℂ (logDeriv χ.gammaFactor) z := by
-    intro z hz
-    have hzre : 0 < z.re := by
-      exact lt_of_lt_of_le (by norm_num only : (0 : ℝ) < 3 / 4) (hball z hz).1
-    have hg := analyticAt_gammaFactor_of_re_pos χ hzre
-    have hfun : logDeriv χ.gammaFactor = fun w => deriv χ.gammaFactor w / χ.gammaFactor w := by
-      funext w
-      exact logDeriv_apply χ.gammaFactor w
-    rw [hfun]
-    exact hg.deriv.div hg (gammaFactor_ne_zero_of_re_pos χ hzre)
-  have hdifferentiable : DifferentiableOn ℂ (logDeriv χ.gammaFactor) (Metric.closedBall c r) := by
-    intro z hz
-    exact (hanalytic z hz).differentiableAt.differentiableWithinAt
-  have hcontinuous : ContinuousOn (logDeriv χ.gammaFactor) (Metric.closedBall c r) := by
-    intro z hz
-    exact (hanalytic z hz).continuousAt.continuousWithinAt
-  have hbound :
-    ∀ z ∈ Metric.sphere c r, ‖logDeriv χ.gammaFactor z‖ ≤ C * (Real.log (4 * T + 4) + 1) := by
-    intro z hz
-    have hclosed := Metric.sphere_subset_closedBall hz
-    obtain ⟨hzlo, hzhi, hzim⟩ := hball z hclosed
-    have hpoint := hstrip χ hzlo hzhi
-    have harg : 2 * |z.im| + 2 ≤ 4 * T + 4 := by nlinarith only [hzim, hT]
-    have hargpos : 0 < 2 * |z.im| + 2 := by positivity
-    have htoppos : 0 < 4 * T + 4 := by positivity
-    have hlog := Real.log_le_log hargpos harg
-    calc
-      ‖logDeriv χ.gammaFactor z‖ ≤ C * (Real.log (2 * |z.im| + 2) + 1) := hpoint
-      _ ≤ C * (Real.log (4 * T + 4) + 1) := by
-        apply mul_le_mul_of_nonneg_left _ hC
-        linarith only [hlog]
-  have hCauchy :=
-    Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le (f := logDeriv χ.gammaFactor) (c :=
-      c) (R := r) (C := C * (Real.log (4 * T + 4) + 1)) n hr
-      (DiffContOnCl.mk_ball (hdifferentiable.mono Metric.ball_subset_closedBall) hcontinuous) hbound
-  simpa only [r, mul_assoc] using hCauchy
-
 /-- Cauchy estimates on the quarter-radius disk retain the numerical coefficient 54. -/
 theorem gammaLogDeriv_derivs_bound :
     ∀ n : ℕ,
@@ -528,19 +444,33 @@ theorem gammaLogDeriv_derivs_bound :
     obtain ⟨hzlo, hzhi, hzim⟩ := hball z hclosed
     have hpoint := gammaLogDeriv_strip_bound χ hzlo hzhi
     have harg : 2 * |z.im| + 2 ≤ 4 * T + 4 := by nlinarith only [hzim, hT]
-    have hargpos : 0 < 2 * |z.im| + 2 := by positivity
-    have htoppos : 0 < 4 * T + 4 := by positivity
-    have hlog := Real.log_le_log hargpos harg
-    calc
-      ‖logDeriv χ.gammaFactor z‖ ≤ C * (Real.log (2 * |z.im| + 2) + 1) := hpoint
-      _ ≤ C * (Real.log (4 * T + 4) + 1) := by
-        apply mul_le_mul_of_nonneg_left _ hC
-        linarith only [hlog]
+    have hargpos := add_pos_of_nonneg_of_pos (mul_nonneg zero_le_two (abs_nonneg z.im)) zero_lt_two
+    exact
+      hpoint.trans (mul_le_mul_of_nonneg_left (add_le_add_left (Real.log_le_log hargpos harg) 1) hC)
   have hCauchy :=
     Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le (f := logDeriv χ.gammaFactor) (c :=
       c) (R := r) (C := C * (Real.log (4 * T + 4) + 1)) n hr
       (DiffContOnCl.mk_ball (hdifferentiable.mono Metric.ball_subset_closedBall) hcontinuous) hbound
   simpa only [r, mul_assoc] using hCauchy
+
+/--
+Inputs: a derivative order, a center with real part in `[1,5/4]`, and a bound on its height.
+Claim: all character gamma logarithmic derivatives have a uniform Cauchy bound at that center.
+Proof: specialize the explicit bound with coefficient 54 to the given derivative order.
+Role: controls the high-order gamma correction when transferring completed derivatives to
+ordinary Dirichlet L-function derivatives in the central strip.
+-/
+theorem gammaLogDeriv_deriv_bound (n : ℕ) :
+    ∃ C : ℝ,
+      0 ≤ C ∧
+        ∀ {N : ℕ} (χ : DirichletCharacter ℂ N) {c : ℂ} {T : ℝ},
+          1 ≤ c.re →
+            c.re ≤ 5 / 4 →
+            0 ≤ T →
+            |c.im| ≤ T →
+            ‖iteratedDeriv n (logDeriv χ.gammaFactor) c‖ ≤
+              (n.factorial : ℝ) * C * (Real.log (4 * T + 4) + 1) / (1 / 4 : ℝ) ^ n := by
+  exact ⟨54, by norm_num only, gammaLogDeriv_derivs_bound n⟩
 
 /--
 Inputs: a derivative order, a center with real part in `[1, 5/4]`, and a bound on its height.

@@ -131,8 +131,8 @@ theorem shiftedLogContour_normalized {N : ℕ} [NeZero N] {χ : DirichletCharact
   intro s hs
   have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   have hc : (-Complex.I / (2 * (Real.pi : ℂ))) * (2 * Real.pi * Complex.I) = 1 := by
-    field_simp [hpi]
-    norm_num only [Complex.I_sq]
+    rw [← mul_assoc, div_mul_cancel₀ _ (mul_ne_zero (by norm_num only) hpi), neg_mul, ← sq,
+      Complex.I_sq, neg_neg]
   rw [← mul_assoc, hc, one_mul]
 
 end PseudoPrime.AnalyticNumberTheory.DirichletL

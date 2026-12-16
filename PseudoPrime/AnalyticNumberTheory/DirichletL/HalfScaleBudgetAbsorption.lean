@@ -56,20 +56,23 @@ private theorem height_majorant_le {R T : ℝ} (hR : 1 ≤ R) (hT : 0 ≤ T) :
     norm_num only
   calc
     _ ≤ 240 * T * (7 * R ^ (1 / 4 : ℝ) / Real.sqrt R) :=
-      mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hm (Real.sqrt_nonneg _)) (by positivity)
+      mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hm (Real.sqrt_nonneg _))
+        (mul_nonneg (by norm_num only) hT)
     _ = _ := by
-      rw [hpow]; field_simp [(Real.rpow_pos_of_pos hR₀ (1 / 4)).ne']; ring
+      rw [hpow, mul_div_mul_right _ _ (Real.rpow_pos_of_pos hR₀ (1 / 4)).ne', ← mul_div_assoc]
+      ring
 
 /-- At times at least one, bound the cubic logarithmic term by a power
 with exponent `δ/2`, leaving another power of the same size in the denominator. -/
 private theorem time_majorant_le {x δ M : ℝ} (hx : 1 ≤ x) (hδ : 0 < δ) (hM : 0 ≤ M) :
     M * ((Real.log x + 1) ^ 3 / x ^ δ) ≤ (M * (1 + 6 / δ) ^ 3) / x ^ (δ / 2) := by
   have hx₀ : 0 < x := zero_lt_one.trans_le hx
-  have hδ₆ : 0 < δ / 6 := by positivity
+  have hδ₆ : 0 < δ / 6 := div_pos hδ (by norm_num only)
   have hp : 1 ≤ x ^ (δ / 6) := Real.one_le_rpow hx hδ₆.le
   have hlog := Real.log_le_rpow_div hx₀.le hδ₆
   have hbound : Real.log x + 1 ≤ (1 + 6 / δ) * x ^ (δ / 6) := by
-    have hform : x ^ (δ / 6) / (δ / 6) = (6 / δ) * x ^ (δ / 6) := by field_simp [hδ.ne']
+    have hform : x ^ (δ / 6) / (δ / 6) = (6 / δ) * x ^ (δ / 6) := by
+      rw [div_div_eq_mul_div, mul_comm _ (6 : ℝ), ← div_mul_eq_mul_div]
     rw [hform] at hlog
     nlinarith only [hlog, hp]
   have hc := pow_le_pow_left₀ (add_nonneg (Real.log_nonneg hx) zero_le_one) hbound 3
@@ -85,7 +88,7 @@ private theorem time_majorant_le {x δ M : ℝ} (hx : 1 ≤ x) (hδ : 0 < δ) (h
     _ ≤ M * (((1 + 6 / δ) ^ 3 * x ^ (δ / 2)) / x ^ δ) :=
       mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hc (Real.rpow_nonneg hx₀.le _)) hM
     _ = _ := by
-      rw [hpow]; field_simp [(Real.rpow_pos_of_pos hx₀ (δ / 2)).ne']
+      rw [hpow, mul_div_mul_right _ _ (Real.rpow_pos_of_pos hx₀ (δ / 2)).ne', mul_div_assoc]
 
 /-- Height and time cutoffs for the two normalized remainder terms. The time
 cutoff uses half the decay exponent to absorb the cubic logarithm. -/
