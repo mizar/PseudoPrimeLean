@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.NumberTheory.Heilbronn.RationalResidues
+import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Finset.Max
 
 /-! # Finite fibers of bounded rational residues -/

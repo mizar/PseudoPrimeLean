@@ -6,7 +6,8 @@ Authors: Mizar
 
 module
 
-public import Mathlib.NumberTheory.Basic
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.RingTheory.Ideal.Span
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring
