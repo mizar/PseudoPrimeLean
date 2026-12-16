@@ -102,7 +102,7 @@ exp(u+2u²) ≤ 1+u+3.1u². The polynomial estimate controls the remainder;
 this supplies the exponential conversion of the logarithmic L-value bound. -/
 theorem exponential_lValue_correction (u : ℝ) (hu : 0 ≤ u) (hb : u ≤ 25 / 122) :
     Real.exp (u + 2 * u ^ 2) ≤ 1 + u + 31 / 10 * u ^ 2 := by
-  have ht0 : 0 ≤ u + 2 * u ^ 2 := by positivity
+  have ht0 : 0 ≤ u + 2 * u ^ 2 := add_nonneg hu (mul_nonneg (by norm_num only) (sq_nonneg u))
   have ht1 : u + 2 * u ^ 2 ≤ 1 := by
     have h2 := pow_le_pow_left₀ hu hb 2
     norm_num only at h2
@@ -125,7 +125,7 @@ theorem exponential_lValue_log_correction (l : ℝ) (hl : 122 / 25 ≤ l) :
     apply (div_le_iff₀ hl0).mpr
     nlinarith only [hl]
   have he := exponential_lValue_correction (1 / l) hu hb
-  convert he using 1 <;> congr 1 <;> field_simp [ne_of_gt hl0]
+  convert he using 1 <;> congr 1 <;> simp only [div_eq_mul_inv, mul_inv_rev] <;> ring
 
 /-- Certify log(23/2) ≥ 61/25 by a sixth-order exponential estimate at 11/25
 and the certified value of exp(1). This avoids an unproved decimal logarithm
@@ -177,7 +177,7 @@ theorem lValue_upper_factor_of_log_cutoff (q : ℕ) (hq : 10 ^ 10 ≤ q) :
   have hk : Real.log 2 ≤ 7 / 10 := by linarith only [Real.log_two_lt_d9]
   have hd : 0 < l + 2 * Real.log 2 := by linarith only [hl0, hk0]
   have hc : 31 / (10 * l) ≤ 4 / (l + 2 * Real.log 2) := by
-    apply (div_le_div_iff₀ (by positivity : 0 < 10 * l) hd).mpr
+    apply (div_le_div_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 10) hl0) hd).mpr
     nlinarith only [hl, hk]
   have he := (lValue_log_cutoff_bounds q hq).2.2.2
   change l = 2 * (Real.log (Real.log (q : ℝ)) - Real.log 2) at he
@@ -185,8 +185,17 @@ theorem lValue_upper_factor_of_log_cutoff (q : ℕ) (hq : 10 ^ 10 ≤ q) :
   dsimp only [lValueUpperFactor]
   have ht : Real.log (Real.log (q : ℝ)) = (l + 2 * Real.log 2) / 2 := by linarith only [he]
   rw [ht]
-  field_simp [ne_of_gt hl0, ne_of_gt hd] at hc ⊢
-  nlinarith only [hc]
+  rw [div_div_eq_mul_div]
+  simp only [div_eq_mul_inv] at hc ⊢
+  linarith only [hc]
+
+/-- For a positive cutoff logarithm l, multiplying the exponential correction by l
+cancels one power of l in each remainder. This gives the common coefficient in the
+upper bound for the L-value and the upper bound for its reciprocal. -/
+private theorem mul_lValue_correction {l : ℝ} (hl : 0 < l) :
+    l * (1 + 1 / l + 31 / (10 * l ^ 2)) = l + 1 + 31 / (10 * l) := by
+  rw [mul_add, mul_add, mul_one, mul_div_cancel₀ _ hl.ne', sq, ← mul_assoc, ← div_div,
+    mul_div_cancel₀ _ hl.ne']
 
 /-- For q ≥ 10^10 and a positive value v, the simplified logarithmic upper
 bound implies v ≤ 2 exp(γ) times the original L-value upper factor.
@@ -223,7 +232,7 @@ theorem lValue_upper_bound_of_log_bound (q : ℕ) (hq : 10 ^ 10 ≤ q) (v : ℝ)
   have hr :
     l * Real.exp Real.eulerMascheroniConstant * (1 + 1 / l + 31 / (10 * l ^ 2)) =
       Real.exp Real.eulerMascheroniConstant * (l + 1 + 31 / (10 * l)) := by
-    field_simp [ne_of_gt hl0]
+    rw [mul_comm l, mul_assoc, mul_lValue_correction hl0]
   rw [hr] at hm
   nlinarith only [hh, hm, hi]
 
@@ -246,7 +255,17 @@ private theorem upper_envelope_polynomial_nonneg (y l : ℝ) (hy : 10 ≤ y) (hl
     0 ≤
       48 * l ^ 2 * y ^ 7 + 24 * l ^ 2 * y ^ 6 + l * y ^ 6 * (37 * y - 16) + 37 * y ^ 7 +
         96 * y ^ 6 := by
-    positivity
+    repeat'
+      first
+      | exact hm
+      | exact hl0
+      | exact hy0
+      | apply add_nonneg
+      | apply mul_nonneg
+      | apply pow_nonneg
+      |
+        (solve
+          | norm_num only)
   linarith only [hs, ht]
 
 /-- For real y ≥ 10, l ≥ 2, g ≤ 2/3, b ≥ 1, k ≤ 1 and m ≤ 1/16,
@@ -269,23 +288,24 @@ private theorem logarithmic_upper_envelope_bound (y l g b k m : ℝ) (hy : 10 �
   let G := 2 * l * y + l + 2 * y
   let K := l * y - 2
   have hA : 0 ≤ A := by
-    dsimp only [A]; positivity
+    exact add_nonneg (add_nonneg (mul_nonneg hl0.le (sq_nonneg y)) (sq_nonneg y)) zero_le_one
   have hG : 0 ≤ G := by
-    dsimp only [G]; positivity
+    dsimp only [G]
+    linarith only [hly, hl, hy]
   have hK : 0 ≤ K := by
     dsimp only [K]; linarith only [hly]
   have hB :=
     mul_nonpos_of_nonpos_of_nonneg (by linarith only [hb] : 1 - b ≤ 0)
-      (mul_nonneg (by positivity : 0 ≤ 3 * y ^ 5) hA)
+      (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) (pow_nonneg hy0.le 5)) hA)
   have hGamma :=
     mul_nonpos_of_nonpos_of_nonneg (by linarith only [hg] : g - 2 / 3 ≤ 0)
-      (mul_nonneg (by positivity : 0 ≤ 3 * y ^ 6) hG)
+      (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) (pow_nonneg hy0.le 6)) hG)
   have hLog :=
     mul_nonpos_of_nonpos_of_nonneg (by linarith only [hk] : k - 1 ≤ 0)
-      (mul_nonneg (by positivity : 0 ≤ 3 * y ^ 5) hK)
+      (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 3) (pow_nonneg hy0.le 5)) hK)
   have hMass :=
     mul_nonpos_of_nonpos_of_nonneg (by linarith only [hm] : m - 1 / 16 ≤ 0)
-      (mul_nonneg (by positivity : 0 ≤ 6 * y ^ 5) hA)
+      (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 6) (pow_nonneg hy0.le 5)) hA)
   have hP := upper_envelope_polynomial_nonneg y l hy hl
   let N :=
     -3 * b * y ^ 5 * A + 3 * g * y ^ 6 * G + 3 * k * y ^ 5 * K + 6 * m * y ^ 5 * A -
@@ -310,9 +330,19 @@ private theorem logarithmic_upper_envelope_bound (y l g b k m : ℝ) (hy : 10 �
         (3 * y ^ 6 * l ^ 2 * (y + 1) ^ 2) =
       N := by
     dsimp only [N, A, G, K]
-    field_simp [ne_of_gt hy0, ne_of_gt hl0, ne_of_gt hyp]
-    ring
-  have hD : 0 < 3 * y ^ 6 * l ^ 2 * (y + 1) ^ 2 := by positivity
+    rw [show 1 + 1 / y = (y + 1) / y by rw [add_div, div_self hy0.ne'], div_pow, div_div_eq_mul_div]
+    simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+    have hyi := mul_inv_cancel₀ hy0.ne'
+    have hli := mul_inv_cancel₀ hl0.ne'
+    have hdi := mul_inv_cancel₀ hyp.ne'
+    generalize y⁻¹ = u at hyi ⊢
+    generalize l⁻¹ = v at hli ⊢
+    generalize (y + 1)⁻¹ = w at hdi ⊢
+    clear * - hyi hli hdi
+    grind only
+  have hD : 0 < 3 * y ^ 6 * l ^ 2 * (y + 1) ^ 2 :=
+    mul_pos (mul_pos (mul_pos (by norm_num only) (pow_pos hy0 6)) (sq_pos_of_pos hl0))
+      (sq_pos_of_pos hyp)
   nlinarith only [hN, hId, hD]
 
 /-- For a primitive character modulo q ≥ 10^10 under GRH, the logarithm of
@@ -420,7 +450,16 @@ private theorem lower_envelope_polynomial_nonneg (y l : ℝ) (hy : 23 / 2 ≤ y)
     show l = t + 122 / 25 by
       dsimp only [t]; ring]
   ring_nf
-  positivity
+  repeat'
+    first
+    | exact hv
+    | exact ht
+    | apply add_nonneg
+    | apply mul_nonneg
+    | apply pow_nonneg
+    |
+      (solve
+        | norm_num only)
 
 /-- For y ≥ 23/2, l ≥ 122/25, g ≥ 1/2, b ≥ 1, k ≤ 1 and m ≤ 1/16,
 the normalized lower envelope is nonnegative. Clear its
@@ -443,7 +482,7 @@ private theorem logarithmic_lower_envelope_bound (y l g b k m : ℝ) (hy : 23 / 
   let G := 2 * l * y - l + 2 * y
   let K := l * y + 2
   have hA : 0 ≤ A := by
-    dsimp only [A]; positivity
+    exact add_nonneg (add_nonneg (mul_nonneg hl0.le (sq_nonneg y)) (sq_nonneg y)) zero_le_one
   have hB : 0 ≤ B := by
     have hyy : 2 * y ≤ y ^ 2 := by nlinarith only [hy]
     have hprod := mul_nonneg hl0.le (sub_nonneg.mpr hyy)
@@ -453,18 +492,19 @@ private theorem logarithmic_lower_envelope_bound (y l g b k m : ℝ) (hy : 23 / 
     have hprod := mul_nonneg hl0.le (by linarith only [hy] : 0 ≤ 2 * y - 1)
     dsimp only [G]
     nlinarith only [hprod, hy]
-  have hK : 0 ≤ K := by
-    dsimp only [K]; positivity
+  have hK : 0 ≤ K := by exact add_nonneg (mul_nonneg hl0.le hy0.le) (by norm_num only)
   have hBeta :=
-    mul_nonneg (by linarith only [hb] : 0 ≤ b - 1) (mul_nonneg (by positivity : 0 ≤ 6 * y ^ 5) hB)
+    mul_nonneg (by linarith only [hb] : 0 ≤ b - 1)
+      (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 6) (pow_nonneg hy0.le 5)) hB)
   have hGamma :=
     mul_nonneg (by linarith only [hg] : 0 ≤ g - 1 / 2)
-      (mul_nonneg (by positivity : 0 ≤ 6 * y ^ 6) hG)
+      (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 6) (pow_nonneg hy0.le 6)) hG)
   have hLog :=
-    mul_nonneg (by linarith only [hk] : 0 ≤ 1 - k) (mul_nonneg (by positivity : 0 ≤ 6 * y ^ 5) hK)
+    mul_nonneg (by linarith only [hk] : 0 ≤ 1 - k)
+      (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 6) (pow_nonneg hy0.le 5)) hK)
   have hMass :=
     mul_nonneg (by linarith only [hm] : 0 ≤ 1 / 16 - m)
-      (mul_nonneg (by positivity : 0 ≤ 12 * y ^ 5) hA)
+      (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 12) (pow_nonneg hy0.le 5)) hA)
   have hP := lower_envelope_polynomial_nonneg y l hy hl
   let N :=
     6 * b * y ^ 5 * B + 6 * g * y ^ 6 * G - 6 * k * y ^ 5 * K - 12 * m * y ^ 5 * A +
@@ -490,9 +530,19 @@ private theorem logarithmic_lower_envelope_bound (y l g b k m : ℝ) (hy : 23 / 
         (6 * y ^ 6 * l ^ 2 * (y - 1) ^ 2) =
       N := by
     dsimp only [N, A, B, G, K]
-    field_simp [ne_of_gt hy0, ne_of_gt hl0, ne_of_gt hym]
-    ring
-  have hD : 0 < 6 * y ^ 6 * l ^ 2 * (y - 1) ^ 2 := by positivity
+    rw [show 1 - 1 / y = (y - 1) / y by rw [sub_div, div_self hy0.ne'], div_pow, div_div_eq_mul_div]
+    simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+    have hyi := mul_inv_cancel₀ hy0.ne'
+    have hli := mul_inv_cancel₀ hl0.ne'
+    have hdi := mul_inv_cancel₀ hym.ne'
+    generalize y⁻¹ = u at hyi ⊢
+    generalize l⁻¹ = v at hli ⊢
+    generalize (y - 1)⁻¹ = w at hdi ⊢
+    clear * - hyi hli hdi
+    grind only
+  have hD : 0 < 6 * y ^ 6 * l ^ 2 * (y - 1) ^ 2 :=
+    mul_pos (mul_pos (mul_pos (by norm_num only) (pow_pos hy0 6)) (sq_pos_of_pos hl0))
+      (sq_pos_of_pos hym)
   nlinarith only [hN, hId, hD]
 
 /-- For a primitive character modulo q ≥ 10^10 under GRH, the logarithmic
@@ -601,7 +651,8 @@ private theorem reciprocal_cutoff_coefficient (l : ℝ) (hl : 122 / 25 ≤ l) :
   have hl0 : 0 < l := by linarith only [hl]
   have hk : 1 / 2 ≤ Real.log 2 := by linarith only [Real.log_two_gt_d9]
   have hprod := mul_nonneg (by linarith only [hk] : 0 ≤ Real.log 2 - 1 / 2) hl0.le
-  field_simp [ne_of_gt hl0]
+  apply (mul_le_mul_iff_left₀ hl0).mp
+  rw [mul_assoc, add_mul, ← div_div, div_mul_cancel₀ _ hl0.ne']
   nlinarith only [hl, hprod]
 
 /-- For q ≥ 10^10, the product of the exponential upper coefficient and the
@@ -633,7 +684,7 @@ theorem lValue_reciprocal_factor_of_log_cutoff (q : ℕ) (hq : 10 ^ 10 ≤ q) :
     rw [ht,
       show Real.log (q : ℝ) = 2 * y by
         dsimp only [y]; ring]
-    field_simp [ne_of_gt hy0]
+    rw [← div_div (14 * _ : ℝ)]
     ring
   change (l + 1 + 31 / (10 * l)) * (1 + 5 / y) ≤ 2 * lValueReciprocalFactor q
   rw [hi]
@@ -675,32 +726,36 @@ theorem lValue_reciprocal_bound_of_log_bound (q : ℕ) (hq : 10 ^ 10 ≤ q) (v :
     linarith only [hb]
   have hh := Real.exp_le_exp.mpr hn
   rw [Real.exp_neg, Real.exp_log hv] at hh
-  have hz : 0 < Real.pi ^ 2 / 6 := by positivity
+  have hz : 0 < Real.pi ^ 2 / 6 := div_pos (sq_pos_of_pos Real.pi_pos) (by norm_num only)
   rw [Real.exp_add, Real.exp_add, Real.exp_sub, Real.exp_add, Real.exp_log hl0,
     Real.exp_log hz] at hh
   have he := exponential_lValue_log_correction l hl
   have h4 := exponential_reciprocal_cutoff_correction y hy
-  have hpos : 0 ≤ 1 + 1 / l + 31 / (10 * l ^ 2) := by positivity
+  have hpos : 0 ≤ 1 + 1 / l + 31 / (10 * l ^ 2) :=
+    add_nonneg (add_nonneg zero_le_one (one_div_nonneg.mpr hl0.le))
+      (div_nonneg (by norm_num only) (mul_nonneg (by norm_num only) (sq_nonneg l)))
   have hp := mul_le_mul he h4 (Real.exp_pos (4 / y)).le hpos
   have hm :=
     mul_le_mul_of_nonneg_left hp
-      (by positivity : 0 ≤ l * Real.exp Real.eulerMascheroniConstant / (Real.pi ^ 2 / 6))
+      (div_nonneg (mul_nonneg hl0.le (Real.exp_pos Real.eulerMascheroniConstant).le) hz.le)
   have hf := lValue_reciprocal_factor_of_log_cutoff q hq
   change (l + 1 + 31 / (10 * l)) * (1 + 5 / y) ≤ 2 * lValueReciprocalFactor q at hf
   have ht :=
     mul_le_mul_of_nonneg_left hf
-      (by positivity : 0 ≤ 6 * Real.exp Real.eulerMascheroniConstant / Real.pi ^ 2)
+      (div_nonneg
+        (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 6) (Real.exp_pos Real.eulerMascheroniConstant).le)
+        (sq_nonneg Real.pi))
   have hi :
     (l * Real.exp Real.eulerMascheroniConstant / (Real.pi ^ 2 / 6)) *
         ((1 + 1 / l + 31 / (10 * l ^ 2)) * (1 + 5 / y)) =
       (6 * Real.exp Real.eulerMascheroniConstant / Real.pi ^ 2) *
         ((l + 1 + 31 / (10 * l)) * (1 + 5 / y)) := by
-    field_simp [ne_of_gt hl0, ne_of_gt hy0, ne_of_gt Real.pi_pos]
+    rw [← mul_lValue_correction hl0, div_div_eq_mul_div]
+    ring
   rw [hi] at hm
   have ha := le_trans (by simpa only [mul_assoc] using hh) hm
-  have hbFinal := le_trans ha ht
-  convert hbFinal using 1 <;> field_simp [ne_of_gt Real.pi_pos]
-  ring
+  rw [one_div]
+  exact ha.trans (ht.trans_eq (by ring))
 
 /-- Under GRH, a primitive character modulo q ≥ 10^10 satisfies the reciprocal
 L-value inequality of Theorem 1.5. The logarithmic lower bound and the

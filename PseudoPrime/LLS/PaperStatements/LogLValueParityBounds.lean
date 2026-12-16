@@ -68,8 +68,9 @@ theorem reciprocalParityTail_bounds (x : ℝ) (hx : 2 ≤ x) (a : ℕ) :
   · exact tsum_nonneg hn
   · apply (hs.tsum_le_tsum hb hg).trans_eq
     rw [tsum_mul_left, tsum_geometric_of_lt_one (sq_nonneg x⁻¹) hr]
-    have hden : x ^ 2 - 1 ≠ 0 := ne_of_gt (by nlinarith only [hx] : 0 < x ^ 2 - 1)
-    field_simp [ne_of_gt hx0, hden]
+    rw [inv_pow, ← one_div, ← div_eq_mul_inv,
+      show 1 - 1 / x ^ 2 = (x ^ 2 - 1) / x ^ 2 by rw [sub_div, div_self (pow_ne_zero 2 hx0.ne')],
+      div_div_div_cancel_right₀ (pow_ne_zero 2 hx0.ne')]
 
 /-- For x >= 100, the even correction lies between -log 2-gamma/2 and that
 constant plus (log x+1+gamma/2)/x. Bound its positive tail geometrically;
@@ -109,12 +110,16 @@ theorem reciprocalCorrectionEven_bounds (x : ℝ) (hx : 100 ≤ x) :
         -Real.log 2 - Real.eulerMascheroniConstant / 2 +
           (Real.log x + 1 + Real.eulerMascheroniConstant / 2) / x
   constructor
-  · have h := (le_div_iff₀ (by linarith only [hx0] : 0 < 4 * x)).mp ht
-    field_simp [ne_of_gt hx0]
-    nlinarith only [h, hl, hg, hx0]
-  · have hn := hs.1
-    field_simp [ne_of_gt hx0]
-    nlinarith only [hn, hx0]
+  · rw [div_mul_eq_div_div] at ht
+    have h :=
+      div_le_div_of_nonneg_right
+        (show 1 / 4 ≤ Real.log x + 1 + Real.eulerMascheroniConstant / 2 by linarith only [hl, hg])
+        hx0.le
+    rw [add_div] at h
+    rw [mul_sub, mul_one, mul_one_div]
+    linarith only [ht, h]
+  · rw [mul_sub, mul_one, mul_one_div, add_div (Real.log x + 1)]
+    linarith only [hs.1]
 
 /-- For x >= 100, the odd correction lies between -gamma/2 and that constant
 plus (log 2+gamma/2)/x. The positive tail is at most 1/(4x), which is
@@ -140,12 +145,16 @@ theorem reciprocalCorrectionOdd_bounds (x : ℝ) (hx : 100 ≤ x) :
       -S - Real.eulerMascheroniConstant / 2 * (1 - 1 / x) + Real.log 2 / x ≤
         -Real.eulerMascheroniConstant / 2 + (Real.log 2 + Real.eulerMascheroniConstant / 2) / x
   constructor
-  · have h := (le_div_iff₀ (by linarith only [hx0] : 0 < 4 * x)).mp ht
-    field_simp [ne_of_gt hx0]
-    nlinarith only [h, hl, hg, hx0]
-  · have hn := hs.1
-    field_simp [ne_of_gt hx0]
-    nlinarith only [hn, hx0]
+  · rw [div_mul_eq_div_div] at ht
+    have h :=
+      div_le_div_of_nonneg_right
+        (show 1 / 4 ≤ Real.log 2 + Real.eulerMascheroniConstant / 2 by linarith only [hl, hg])
+        hx0.le
+    rw [add_div] at h
+    rw [mul_sub, mul_one, mul_one_div]
+    linarith only [ht, h]
+  · rw [mul_sub, mul_one, mul_one_div, add_div]
+    linarith only [hs.1]
 
 /-- For x >= 100, sqrt x >= 10 and 2 <= log x <= 3 sqrt x/5. The lower bound
 uses log 16=4 log 2; the upper bound uses the tangent inequality for
@@ -195,8 +204,13 @@ private theorem upper_parity_cancellation (y l C E : ℝ) (hy : 10 ≤ y) (hl : 
   have hCy : 1 ≤ C * y := by
     nlinarith only [hy, hC, mul_nonneg (sub_nonneg.mpr hC) (sub_nonneg.mpr hy)]
   have hr : C * (1 / l - 2 / (y * l ^ 2)) - C / l + 2 / (y ^ 2 * l ^ 2) ≤ 0 := by
-    field_simp [ne_of_gt hy0, ne_of_gt hl0]
-    nlinarith only [hCy]
+    have h :=
+      div_nonpos_of_nonpos_of_nonneg (show 2 * (1 - C * y) ≤ 0 by linarith only [hCy])
+        (mul_nonneg (sq_nonneg y) (sq_nonneg l))
+    apply le_trans (le_of_eq ?_) h
+    clear * - hy0
+    simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+    grind only
   linarith only [hm, hm', hr]
 
 /-- For y >= 10 and l >= 2, the lower coefficient is at most 110/(81l),
@@ -213,8 +227,13 @@ private theorem lower_parity_coefficient_bounds (y l : ℝ) (hy : 10 ≤ y) (hl 
   have hd : 81 / 100 ≤ (1 - 1 / y) ^ 2 := by nlinarith only [hi, hib]
   have hd0 : 0 < (1 - 1 / y) ^ 2 := lt_of_lt_of_le (by norm_num only) hd
   have hc : 1 / l + 2 / (y * l ^ 2) ≤ 11 / (10 * l) := by
-    field_simp [ne_of_gt hy0, ne_of_gt hl0]
-    nlinarith only [hy, hl, mul_nonneg (sub_nonneg.mpr hy) (sub_nonneg.mpr hl)]
+    rw [show y * l ^ 2 = y * l * l by ring, ← div_div, ← add_div, ← div_div (11 : ℝ)]
+    apply div_le_div_of_nonneg_right _ hl0.le
+    have hyl := mul_le_mul hy hl (by norm_num only) hy0.le
+    have h :=
+      div_le_div_of_nonneg_left (by norm_num only : (0 : ℝ) ≤ 2)
+        (by norm_num only : (0 : ℝ) < 10 * 2) hyl
+    linarith only [h]
   constructor
   · have h :=
       (div_le_div_of_nonneg_right hc hd0.le).trans
@@ -222,17 +241,18 @@ private theorem lower_parity_coefficient_bounds (y l : ℝ) (hy : 10 ≤ y) (hl 
           (div_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hl0.le))
           (by norm_num only : (0 : ℝ) < 81 / 100) hd)
     convert h using 1
-    field_simp [ne_of_gt hl0]
-    norm_num only
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    ring
   · have hm : (1 / l) / (1 - 1 / y) ^ 2 ≤ (1 / l + 2 / (y * l ^ 2)) / (1 - 1 / y) ^ 2 :=
       div_le_div_of_nonneg_right
         (le_add_of_nonneg_right (div_nonneg (by norm_num only) (mul_nonneg hy0.le (sq_nonneg _))))
         hd0.le
     have hb : 2 / (y * l) ≤ (1 / l) / (1 - 1 / y) ^ 2 - 1 / l := by
-      have hym : y - 1 ≠ 0 := ne_of_gt (by linarith only [hy] : 0 < y - 1)
-      field_simp [ne_of_gt hy0, ne_of_gt hl0, hym]
-      apply (le_div_iff₀ (sq_pos_of_ne_zero hym)).mpr
-      nlinarith only [hy]
+      rw [← div_div, le_sub_iff_add_le, ← add_div, le_div_iff₀ hd0, div_mul_eq_mul_div]
+      apply div_le_div_of_nonneg_right _ hl0.le
+      have h := mul_nonneg (sq_nonneg (1 / y)) (show 0 ≤ 3 - 2 * (1 / y) by linarith only [hib])
+      rw [show 2 / y = 2 * (1 / y) by ring]
+      linarith only [h]
     linarith only [hm, hb]
 
 /-- For y ≥ 10, 2 ≤ l ≤ 3y/5, C ≥ 9/10 and E ≤ -C+(l+4/3)/y²,
@@ -255,7 +275,9 @@ private theorem lower_even_parity_cancellation (y l C E : ℝ) (hy : 10 ≤ y) (
   have hgain : 3 / y ^ 2 ≤ C * (A - 1 / l) := by
     have hm := mul_le_mul hC hA.2 (div_nonneg (by norm_num only) (mul_nonneg hy0.le hl0.le)) hC0
     have hr : 3 / y ^ 2 ≤ (9 / 10) * (2 / (y * l)) := by
-      field_simp [ne_of_gt hy0, ne_of_gt hl0]
+      rw [sq, ← div_div, mul_comm y l, ← div_div, ← mul_div_assoc]
+      apply div_le_div_of_nonneg_right _ hy0.le
+      rw [← mul_div_assoc, div_le_div_iff₀ hy0 hl0]
       linarith only [hly]
     exact hr.trans hm
   have hdelta : 0 ≤ (l + 4 / 3) / y ^ 2 := div_nonneg (by linarith only [hl]) (sq_nonneg _)
@@ -264,7 +286,9 @@ private theorem lower_even_parity_cancellation (y l C E : ℝ) (hy : 10 ≤ y) (
       mul_le_mul_of_nonneg_right (show E + C ≤ (l + 4 / 3) / y ^ 2 by linarith only [hE]) hA0
     have hm' := mul_le_mul_of_nonneg_left hA.1 hdelta
     have hr : ((l + 4 / 3) / y ^ 2) * (110 / (81 * l)) ≤ 550 / (243 * y ^ 2) := by
-      field_simp [ne_of_gt hy0, ne_of_gt hl0]
+      rw [← div_div, div_mul_eq_mul_div, ← div_div (550 : ℝ), ← mul_div_assoc]
+      apply div_le_div_of_nonneg_right _ (sq_nonneg y)
+      rw [div_le_iff₀ hl0]
       linarith only [hl]
     exact hm.trans (hm'.trans hr)
   have herr : 2 / (y ^ 2 * l ^ 2) ≤ 1 / (2 * y ^ 2) := by
@@ -273,8 +297,8 @@ private theorem lower_even_parity_cancellation (y l C E : ℝ) (hy : 10 ≤ y) (
           (mul_pos (by norm_num only) (sq_pos_of_pos hy0))).mpr
     nlinarith only [hl, mul_nonneg (sq_nonneg y) (show 0 ≤ l ^ 2 - 4 by nlinarith only [hl])]
   have hr : 0 ≤ 3 / y ^ 2 - 550 / (243 * y ^ 2) - 1 / (2 * y ^ 2) := by
-    field_simp [ne_of_gt hy0]
-    norm_num only [zero_mul]
+    rw [← div_div, ← div_div, ← sub_div, ← sub_div]
+    exact div_nonneg (by norm_num only) (sq_nonneg y)
   change 0 ≤ -E * A - C / l - 2 / (y ^ 2 * l ^ 2)
   have hid :
     -E * A - C / l - 2 / (y ^ 2 * l ^ 2) = C * (A - 1 / l) - (E + C) * A - 2 / (y ^ 2 * l ^ 2) := by
@@ -301,16 +325,16 @@ private theorem lower_odd_parity_cancellation (y l C E : ℝ) (hy : 10 ≤ y) (h
   have hgain : 1 / (2 * y * l) ≤ C * (A - 1 / l) := by
     have hm := mul_le_mul hC hA.2 (div_nonneg (by norm_num only) (mul_nonneg hy0.le hl0.le)) hC0
     convert hm using 1
-    field_simp [ne_of_gt hy0, ne_of_gt hl0]
-    norm_num only
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    ring
   have hloss : (E + C) * A ≤ 121 / (81 * y ^ 2 * l) := by
     have hm := mul_le_mul_of_nonneg_right (show E + C ≤ 11 / (10 * y ^ 2) by linarith only [hE]) hA0
     have hdelta : 0 ≤ 11 / (10 * y ^ 2) :=
       div_nonneg (by norm_num only) (mul_nonneg (by norm_num only) (sq_nonneg y))
     have hm' := mul_le_mul_of_nonneg_left hA.1 hdelta
     apply hm.trans (hm'.trans_eq ?_)
-    field_simp [ne_of_gt hy0, ne_of_gt hl0]
-    norm_num only
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    ring
   have herr : 2 / (y ^ 2 * l ^ 2) ≤ 1 / (y ^ 2 * l) := by
     apply
       (div_le_div_iff₀ (mul_pos (sq_pos_of_pos hy0) (sq_pos_of_pos hl0))
@@ -318,8 +342,11 @@ private theorem lower_odd_parity_cancellation (y l C E : ℝ) (hy : 10 ≤ y) (h
     have h := mul_nonneg (mul_nonneg (sq_nonneg y) hl0.le) (sub_nonneg.mpr hl)
     nlinarith only [h]
   have hr : 0 ≤ 1 / (2 * y * l) - 121 / (81 * y ^ 2 * l) - 1 / (y ^ 2 * l) := by
-    field_simp [ne_of_gt hy0, ne_of_gt hl0]
-    linarith only [hy]
+    rw [← div_div, ← div_div (121 : ℝ), ← div_div 1 (y ^ 2), ← sub_div, ← sub_div]
+    apply div_nonneg _ hl0.le
+    rw [← div_div, ← div_div, sub_nonneg, le_sub_iff_add_le, ← add_div,
+      div_le_div_iff₀ (sq_pos_of_pos hy0) hy0]
+    nlinarith only [hy]
   change 0 ≤ -E * A - C / l - 2 / (y ^ 2 * l ^ 2)
   have hid :
     -E * A - C / l - 2 / (y ^ 2 * l ^ 2) = C * (A - 1 / l) - (E + C) * A - 2 / (y ^ 2 * l ^ 2) := by

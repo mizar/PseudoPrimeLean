@@ -239,7 +239,7 @@ theorem zetaLogLValueMain_re (hRH : RiemannHypothesis) {x : ℝ} (hx : 1 < x) :
       (∫ σ : ℝ in Set.Ioi 1, AnalyticNumberTheory.RiemannZeta.shiftedZetaMainKernel x σ).re at he
   rw [zetaLogLValueMain, Complex.div_ofReal_re, ← he]
   rw [AnalyticNumberTheory.RiemannZeta.integral_shiftedZetaMainKernel_re hRH hx]
-  field_simp [ne_of_gt (Real.log_pos hx)]
+  rw [add_div, mul_div_cancel_left₀ _ (Real.log_pos hx).ne']
 
 /-- Normalize an error bounded by the absolute value of a signed radius. The zero
 radius gives zero error; otherwise divide by the radius. This retains the paper's signed

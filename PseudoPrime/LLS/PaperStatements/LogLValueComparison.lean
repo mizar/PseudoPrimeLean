@@ -37,8 +37,9 @@ theorem comparison_weight_split {x : ℝ} (hx : 1 < x) {n : ℕ} (hn : 0 < n) :
     have hlx := ne_of_gt (Real.log_pos hx)
     rw [Real.log_div hx0 hn0]
     unfold AnalyticNumberTheory.Arithmetic.reciprocalWeightedMangoldtTerm
-    field_simp [hn0, hl, hx0, hlx]
-    ring
+    clear * - hn0 hl hlx
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    grind only
 
 /-- For `x > 1`, the unsigned prime-power comparison sum equals the logarithmic
 L-value sum plus the reciprocal weighted Mangoldt sum divided by `log x`.
