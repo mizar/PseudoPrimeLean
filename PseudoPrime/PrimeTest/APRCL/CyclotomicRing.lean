@@ -293,7 +293,7 @@ theorem cyclotomicFixedArrayPolynomial_coeff (n p k : ℕ) (a : cyclotomicFixedA
     | empty => simp only [f, Finset.sum_empty, Polynomial.coeff_zero]
     | @insert i s hi ih =>
       simp only [Finset.sum_insert hi, f, Polynomial.coeff_add, Polynomial.coeff_monomial,
-        Finsupp.single_apply, ih]
+        Finsupp.single_apply, ih, eq_comm]
   have hcoeff :
     (cyclotomicFixedArrayPolynomial n p k a).coeff d =
       ∑ i : Fin (primePowerDegree p k), if i.val = d then a i else 0 := by

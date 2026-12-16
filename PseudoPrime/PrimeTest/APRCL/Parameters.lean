@@ -333,17 +333,7 @@ private theorem auxiliaryPrimePower_factorization_two {t q : ℕ} (ht : t ≠ 0)
       if q = 2 then 1 + Nat.factorization t q else 0 := by
   rcases (mem_auxiliaryPrimes_iff (t := t) (q := q) ht).mp hq with ⟨d, _, hqeq, hprime⟩
   rw [Nat.Prime.factorization_pow hprime]
-  by_cases hq2 : q = 2
-  · subst q
-    have hd1 : d = 1 := Nat.succ.inj hq2
-    subst d
-    simp only [Finsupp.single_add, Finsupp.coe_add, Pi.add_apply, Finsupp.single_eq_same, reduceIte]
-  · have hdne : d ≠ 1 := by
-      intro hd
-      subst d
-      apply hq2
-      rw [hqeq]
-    simp only [Finsupp.single_apply, hq2]
+  simp only [Finsupp.single_apply, eq_comm]
 
 /-- A prime-power block has a nonzero valuation only at its own auxiliary prime. -/
 private theorem auxiliaryPrimePower_factorization {t r p : ℕ} (ht : t ≠ 0)
@@ -352,7 +342,7 @@ private theorem auxiliaryPrimePower_factorization {t r p : ℕ} (ht : t ≠ 0)
       if r = p then 1 + Nat.factorization t r else 0 := by
   rcases (mem_auxiliaryPrimes_iff (t := t) (q := r) ht).mp hr with ⟨d, _, hreq, hrprime⟩
   rw [Nat.Prime.factorization_pow hrprime]
-  by_cases hrp : r = p <;> simp only [hrp, Finsupp.single_apply]
+  simp only [Finsupp.single_apply, eq_comm]
 
 /-- The prime factorization of the APR-CL modulus is exactly the leading factor `2`
 plus the prime-power blocks indexed by `Q(t)`. -/
@@ -406,7 +396,7 @@ theorem factorization_modulus_auxiliaryPrime {t q : ℕ} (ht : t ≠ 0) (hq : q 
   have hfactorization_two : Nat.factorization 2 = Finsupp.single 2 1 := by
     simpa only [pow_one] using (Nat.Prime.factorization_pow (p := 2) (k := 1) Nat.prime_two)
   rw [hfactorization_two]
-  simp only [Finsupp.single_apply, eq_comm]
+  simp only [Finsupp.single_apply]
 
 /-- The exponent of `2` in the full APR-CL modulus includes both the leading factor
 and the `q = 2` auxiliary-prime block. -/
@@ -418,7 +408,7 @@ theorem factorization_modulus_two {t : ℕ} (ht : t ≠ 0) :
       1 + Nat.factorization t 2 := by
     rw [Finset.sum_eq_single 2]
     · rw [Nat.Prime.factorization_pow Nat.prime_two]
-      simp only [Finsupp.single_add, Finsupp.coe_add, Pi.add_apply, Finsupp.single_eq_same]
+      simp only [Finsupp.single_eq_same]
     · intro q hq hqne
       rw [auxiliaryPrimePower_factorization_two ht hq]
       simp only [hqne, reduceIte]
@@ -539,21 +529,21 @@ theorem modulus_two : modulus 2 = 24 := by
 theorem modulus_twelve : modulus 12 = 65520 := by
   rw [modulus, auxiliaryPrimes_twelve]
   have h2 : Nat.factorization 12 2 = 2 := by
-    simp only [factorization_twelve, Finsupp.coe_add, Pi.add_apply, Finsupp.single_eq_same,
+    simp only [factorization_twelve, FunLike.coe_add, Pi.add_apply, Finsupp.single_eq_same,
       Finsupp.single_eq_of_ne (by decide : 2 ≠ 3), Nat.add_zero]
   have h3 : Nat.factorization 12 3 = 1 := by
-    simp only [factorization_twelve, Finsupp.coe_add, Pi.add_apply, Finsupp.single_eq_same,
+    simp only [factorization_twelve, FunLike.coe_add, Pi.add_apply, Finsupp.single_eq_same,
       Finsupp.single_eq_of_ne (by decide : 3 ≠ 2), Nat.zero_add]
   have h5 : Nat.factorization 12 5 = 0 := by
-    simp only [factorization_twelve, Finsupp.coe_add, Pi.add_apply,
+    simp only [factorization_twelve, FunLike.coe_add, Pi.add_apply,
       Finsupp.single_eq_of_ne (by decide : 5 ≠ 2), Finsupp.single_eq_of_ne (by decide : 5 ≠ 3),
       Nat.add_zero]
   have h7 : Nat.factorization 12 7 = 0 := by
-    simp only [factorization_twelve, Finsupp.coe_add, Pi.add_apply,
+    simp only [factorization_twelve, FunLike.coe_add, Pi.add_apply,
       Finsupp.single_eq_of_ne (by decide : 7 ≠ 2), Finsupp.single_eq_of_ne (by decide : 7 ≠ 3),
       Nat.add_zero]
   have h13 : Nat.factorization 12 13 = 0 := by
-    simp only [factorization_twelve, Finsupp.coe_add, Pi.add_apply,
+    simp only [factorization_twelve, FunLike.coe_add, Pi.add_apply,
       Finsupp.single_eq_of_ne (by decide : 13 ≠ 2), Finsupp.single_eq_of_ne (by decide : 13 ≠ 3),
       Nat.add_zero]
   simp only [Finset.mem_insert, Nat.reduceEqDiff, Finset.mem_singleton, or_self, not_false_eq_true,
