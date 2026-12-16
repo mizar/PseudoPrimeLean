@@ -77,8 +77,8 @@ theorem exists_horizontal_integral_bound (K : MellinKernel) :
   rw [norm_mul, norm_mul]
   calc
     _ ≤ (ε * t ^ 2) * (C / t ^ 2) * x ^ b :=
-      mul_le_mul (mul_le_mul (hF σ hσ) hk (norm_nonneg _) (by positivity)) hp (norm_nonneg _)
-        (by positivity)
+      mul_le_mul (mul_le_mul (hF σ hσ) hk (norm_nonneg _) (mul_nonneg hε htp.le)) hp (norm_nonneg _)
+        (mul_nonneg (mul_nonneg hε htp.le) ((norm_nonneg _).trans hk))
     _ = ε * C * (t ^ 2 / t ^ 2) * x ^ b := by ring
     _ = _ := by rw [div_self htp.ne', mul_one]
 

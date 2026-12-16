@@ -77,7 +77,9 @@ theorem integrable_line_in_strip (K : MellinKernel) {c : ℝ} (hc : -1 / 2 - K.d
         have hn := hb _ (hs t).1 hd
         have hden : 1 + t ^ 2 ≤ 1 + ‖(c : ℂ) + Complex.I * t‖ ^ 2 := by nlinarith only [hsq]
         simpa only [div_eq_mul_inv] using
-          hn.trans (div_le_div_of_nonneg_left hC.le (by positivity : 0 < 1 + t ^ 2) hden))
+          hn.trans
+            (div_le_div_of_nonneg_left hC.le (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg t))
+              hden))
 
 /-- For a positive argument, the inverse-Mellin integrand is absolutely
 integrable on every strip line avoiding the pole. Its power factor has constant
@@ -182,7 +184,7 @@ private theorem inverse_horizontal_bound (K : MellinKernel) {c u : ℝ} (hc : -1
   rw [← pow_two, ← pow_two, sq_abs] at hsq
   have hk :=
     (hb _ hs hd).trans
-      (div_le_div_of_nonneg_left hC.le (by positivity : 0 < 1 + t ^ 2)
+      (div_le_div_of_nonneg_left hC.le (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg t))
         (by linarith only [hsq] : 1 + t ^ 2 ≤ 1 + ‖(x : ℂ) + t * Complex.I‖ ^ 2))
   have hp : ‖(u : ℂ) ^ (-((x : ℂ) + t * Complex.I))‖ ≤ Real.exp (|Real.log u| * (-c)) := by
     rw [Complex.norm_cpow_eq_rpow_re_of_pos hu, Complex.neg_re, hr, Real.rpow_def_of_pos hu]
@@ -193,7 +195,7 @@ private theorem inverse_horizontal_bound (K : MellinKernel) {c u : ℝ} (hc : -1
   rw [norm_mul]
   calc
     _ ≤ C / (1 + t ^ 2) * Real.exp (|Real.log u| * (-c)) :=
-      mul_le_mul hk hp (norm_nonneg _) (by positivity)
+      mul_le_mul hk hp (norm_nonneg _) ((norm_nonneg _).trans hk)
     _ = _ := by ring
 
 /-- A uniform quadratic height bound forces the horizontal integrals at
@@ -209,19 +211,14 @@ private theorem horizontal_limit_of_decay {f : ℂ → ℂ} {c D : ℝ} (hD : 0 
   · intro n
     apply intervalIntegral.norm_integral_le_of_norm_le_const
     intro x hx
+    have heabs : |e| = 1 := by rcases he with rfl | rfl <;> simp only [abs_neg, abs_one]
     have ht : 1 ≤ |e * ((n : ℝ) + 1)| := by
-      rcases he with rfl | rfl
-      · rw [one_mul, abs_of_nonneg (by positivity : 0 ≤ (n : ℝ) + 1)]
-        exact le_add_of_nonneg_left (Nat.cast_nonneg n)
-      · rw [neg_one_mul, abs_neg, abs_of_nonneg (by positivity : 0 ≤ (n : ℝ) + 1)]
-        exact le_add_of_nonneg_left (Nat.cast_nonneg n)
+      rw [abs_mul, heabs, one_mul, abs_of_pos (Nat.cast_add_one_pos n)]
+      exact le_add_of_nonneg_left (Nat.cast_nonneg n)
     have hn : (n : ℝ) + 1 ≤ 1 + (e * ((n : ℝ) + 1)) ^ 2 := by
-      rcases he with rfl | rfl
-      · rw [one_mul]
-        nlinarith only [Nat.cast_nonneg (α := ℝ) n]
-      · rw [neg_one_mul, neg_sq]
-        nlinarith only [Nat.cast_nonneg (α := ℝ) n]
-    exact (hb x _ hx ht).trans (div_le_div_of_nonneg_left hD (by positivity : 0 < (n : ℝ) + 1) hn)
+      rw [← sq_abs, abs_mul, heabs, one_mul, sq_abs]
+      nlinarith only [Nat.cast_nonneg (α := ℝ) n]
+    exact (hb x _ hx ht).trans (div_le_div_of_nonneg_left hD (Nat.cast_add_one_pos n) hn)
   · have hl : Filter.Tendsto (fun n : ℕ ↦ D / ((n : ℝ) + 1)) Filter.atTop (nhds 0) := by
       simpa only [div_eq_mul_inv, one_mul, mul_zero] using
         (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul D
@@ -305,7 +302,7 @@ private theorem inverse_line_residue (K : MellinKernel) {c u : ℝ} (hc : -1 / 2
   apply Filter.Tendsto.congr' _ tendsto_const_nhds
   exact
     Filter.Eventually.of_forall
-      (fun n ↦ (inverse_boundary_shift K hc hc' hu (by positivity : 0 < (n : ℝ) + 1)).symm)
+      (fun n ↦ (inverse_boundary_shift K hc hc' hu (Nat.cast_add_one_pos n)).symm)
 
 /-- For a positive argument, shifting the inverse-Mellin integral to a line
 left of `-1/2` adds `K.regularized(-1/2) u^(1/2)`. Divide the vertical residue
@@ -338,14 +335,14 @@ triangle inequality and the constant norm of the power factor on that line. -/
 theorem norm_inverse_mellin_le_line (K : MellinKernel) {c u : ℝ} (hu : 0 < u) :
     ‖Analysis.inverseMellin K.function c u‖ ≤
       (1 / (2 * Real.pi)) * (∫ t : ℝ, ‖K.function ((c : ℂ) + Complex.I * t)‖) * u ^ (-c) := by
-  rw [Analysis.inverseMellin, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_nonneg (by positivity : 0 ≤ 1 / (2 * Real.pi))]
+  have hp := (one_div_pos.mpr Real.two_pi_pos).le
+  rw [Analysis.inverseMellin, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp]
   calc
     _ ≤
         (1 / (2 * Real.pi)) *
           ∫ t : ℝ,
             ‖K.function ((c : ℂ) + Complex.I * t) * (u : ℂ) ^ (-((c : ℂ) + Complex.I * t))‖ :=
-      mul_le_mul_of_nonneg_left (MeasureTheory.norm_integral_le_integral_norm _) (by positivity)
+      mul_le_mul_of_nonneg_left (MeasureTheory.norm_integral_le_integral_norm _) hp
     _ = _ := by
       simp only [norm_mul, norm_mellin_power hu, MeasureTheory.integral_mul_const, mul_assoc]
 
@@ -360,7 +357,9 @@ theorem exists_norm_transform_le_sqrt (K : MellinKernel) :
     dsimp only [c]; linarith only [K.delta_pos]
   have hc' : c < -1 / 2 := by
     dsimp only [c]; linarith only [K.delta_pos]
-  refine ⟨|A| + ‖K.regularized (-1 / 2)‖ + 1, by positivity, ?_⟩
+  refine
+    ⟨|A| + ‖K.regularized (-1 / 2)‖ + 1,
+      add_pos_of_nonneg_of_pos (add_nonneg (abs_nonneg _) (norm_nonneg _)) zero_lt_one, ?_⟩
   intro u hu hu1
   rw [transform, inverse_mellin_left_of_pole K hc hc' hu]
   have hb := norm_inverse_mellin_le_line K (c := c) hu
@@ -368,7 +367,8 @@ theorem exists_norm_transform_le_sqrt (K : MellinKernel) :
     rw [Real.sqrt_eq_rpow]
     exact Real.rpow_le_rpow_of_exponent_ge hu hu1 (by linarith only [hc'])
   have hA : 0 ≤ A :=
-    mul_nonneg (by positivity) (MeasureTheory.integral_nonneg (fun t ↦ norm_nonneg _))
+    mul_nonneg (one_div_pos.mpr Real.two_pi_pos).le
+      (MeasureTheory.integral_nonneg (fun t ↦ norm_nonneg _))
   have hr : ‖(u : ℂ) ^ (1 / 2 : ℂ)‖ = Real.sqrt u := by
     rw [Complex.norm_cpow_eq_rpow_re_of_pos hu, Real.sqrt_eq_rpow]
     simp only [Complex.div_ofNat_re, Complex.one_re]
@@ -409,7 +409,7 @@ theorem exists_norm_transform_le_min (K : MellinKernel) :
     have hmin : min (Real.sqrt u) (1 / Real.sqrt u) = 1 / Real.sqrt u :=
       min_eq_right ((div_le_iff₀ hs).mpr (by nlinarith only [hs1]))
     rw [hmin]
-    exact hlarge.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+    exact hlarge.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (one_div_nonneg.mpr hs.le))
 
 /-- A two-sided transform majorant bounds each nonzero smoothed Mangoldt
 summand by the corresponding positive profile weight. The character norm is

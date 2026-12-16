@@ -69,7 +69,7 @@ theorem exists_norm_xi_leftIntegral_le (K : MellinKernel) {a : ℝ} (ha : -1 / 2
         _ ≤ (A * (Real.log (4 + |t|) + 1)) * ((B / (1 + t ^ 2)) * 1) :=
           mul_le_mul hγ
             (mul_le_mul (hbB t) (Real.rpow_le_one_of_one_le_of_nonpos hx (by linarith only [hal]))
-              (Real.rpow_nonneg hxp.le a) (div_nonneg hB.le (by positivity)))
+              (Real.rpow_nonneg hxp.le a) (div_nonneg hB.le (add_nonneg zero_le_one (sq_nonneg t))))
             (mul_nonneg (norm_nonneg _) (Real.rpow_nonneg hxp.le a)) (mul_nonneg hA.le hL)
         _ = _ := by
           dsimp only [H]; ring

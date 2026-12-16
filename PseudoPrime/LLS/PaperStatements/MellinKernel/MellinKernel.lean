@@ -178,7 +178,7 @@ private theorem expScale_log_div {lambda u : ℝ} (hlambda : 0 < lambda) (hu : 0
     expScale lambda (Real.log (u / lambda) / (2 * Real.pi)) = u := by
   unfold expScale
   rw [mul_div_cancel₀ _ (two_pi_pos.ne'), Real.exp_log (div_pos hu hlambda)]
-  field_simp
+  exact mul_div_cancel₀ _ hlambda.ne'
 
 open MeasureTheory Set Filter in
 open scoped Topology FourierTransform in
@@ -237,11 +237,9 @@ private theorem expScale_jacobian_weight (K : MellinKernel) {lambda : ℝ} (hlam
   unfold logDensity
   conv_lhs =>
     lhs; rw [← hs]
-  field_simp (disch :=
-    first
-    | exact (Real.sqrt_pos.mpr hlambda).ne'
-    | exact Real.exp_ne_zero _
-    | norm_num only)
+  have h := mul_pos (Real.sqrt_pos.mpr hlambda) (Real.exp_pos (Real.pi * t))
+  rw [mul_assoc, sq, mul_assoc (Real.sqrt lambda * _), mul_div_cancel₀ _ h.ne']
+  ring
 
 open MeasureTheory Set Filter in
 open scoped Topology FourierTransform in
@@ -343,11 +341,7 @@ theorem ep1Numerator_fourierWitness (K : MellinKernel) {lambda : ℝ} (hlambda :
     integral_const_mul, integral_const_mul, integral_indicator measurableSet_Iic,
     integral_logDensity_Iic K hlambda, integral_logDensity K hlambda]
   unfold indexSixDenominator
-  field_simp (disch :=
-    first
-    | exact Real.pi_ne_zero
-    | exact (Real.sqrt_pos.mpr hlambda).ne'
-    | norm_num only)
+  simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
 open MeasureTheory Set Filter in
@@ -369,12 +363,8 @@ theorem ep1Coefficient_fourierWitness (K : MellinKernel) {lambda : ℝ} (hlambda
   have he :
     K.mass / (2 * Real.pi * (indexSixDenominator K lambda / (10 * Real.pi * Real.sqrt lambda))) =
       Real.sqrt lambda * (5 * K.mass / indexSixDenominator K lambda) := by
-    field_simp (disch :=
-      first
-      | exact hdenom.ne'
-      | exact Real.pi_ne_zero
-      | exact (Real.sqrt_pos.mpr hlambda).ne'
-      | norm_num only)
+    rw [← mul_div_assoc, div_div_eq_mul_div, ← mul_div_assoc,
+      div_eq_div_iff (mul_ne_zero Real.two_pi_pos.ne' hdenom.ne') hdenom.ne']
     ring
   rw [he, mul_pow, Real.sq_sqrt hlambda.le]
   rfl

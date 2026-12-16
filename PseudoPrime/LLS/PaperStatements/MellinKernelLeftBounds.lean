@@ -162,7 +162,7 @@ theorem exists_leftCompleted_log_sqrt (K : MellinKernel) {a : ℝ} (ha : -1 / 2 
     _ ≤ C * (Real.log N + 1) * x ^ a := hb N χ hN1 hp hne hinv hxpos
     _ ≤ (C * ((1 + 1 / Real.log 2) * Real.log N)) * (1 / Real.sqrt x) :=
       mul_le_mul (mul_le_mul_of_nonneg_left hl hC.le) hxpow (Real.rpow_nonneg hxpos.le a)
-        (mul_nonneg hC.le (mul_nonneg (by positivity : 0 ≤ 1 + 1 / Real.log 2) hlog))
+        (mul_nonneg hC.le (mul_nonneg (add_nonneg zero_le_one (one_div_nonneg.mpr h2.le)) hlog))
     _ = _ := by ring
 
 end PseudoPrime.LLS.PaperStatements.MellinKernel

@@ -56,7 +56,7 @@ theorem exists_norm_line_le_inverseSquare (K : MellinKernel) {c : ℝ} (hc : -1 
   rw [← pow_two, ← pow_two, sq_abs] at hsq
   exact
     (hb _ hs hd).trans
-      (div_le_div_of_nonneg_left hC.le (by positivity : 0 < 1 + t ^ 2)
+      (div_le_div_of_nonneg_left hC.le (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg t))
         (by linarith only [hsq] : 1 + t ^ 2 ≤ 1 + ‖(c : ℂ) + Complex.I * t‖ ^ 2))
 
 /-- On a strip line avoiding the pole, an almost-everywhere strongly measurable factor
