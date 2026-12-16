@@ -6,8 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.NuPsiSupply6539
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.FirstHighPrefix
+public import PseudoPrime.PrimeTestBounds.MillerRabin.NuPsiSupply6539
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch6539
 
 /-! # Finite ψ supply below 11539 -/
@@ -21,8 +21,8 @@ public theorem psi81_before11539 {x : ℝ} (hl : 17 ≤ x) (hr : x < 11539) :
   rcases lt_or_ge x 6539 with hy | hy
   · exact psi81_before6539 hl hy
   have hb :=
-    AnalyticNumberTheory.JointChebyshev.batch6539
-      AnalyticNumberTheory.JointChebyshev.first_high_prefix.1
+    AnalyticNumberTheory.JointChebyshev.sharpBatch6539
+      AnalyticNumberTheory.JointChebyshev.first_sharp_prefix.1
   have h := (abs_le.mp (hb.2 x hy hr).1).1
   linarith only [h, Real.sqrt_nonneg x]
 

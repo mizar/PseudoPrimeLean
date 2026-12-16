@@ -19,14 +19,14 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 public theorem psi80_before16539 {x : ℝ} (hl : 3500 ≤ x) (hr : x < 16539) :
     x - (4 / 5 : ℝ) * Real.sqrt x ≤ Chebyshev.psi x := by
   rcases lt_or_ge x 6539 with hx6539 | hx6539
-  · have hh := AnalyticNumberTheory.JointChebyshev.first_high_prefix.2 x hl hx6539
-    linarith only [(abs_le.mp hh.1).1]
-  have h6539 := AnalyticNumberTheory.JointChebyshev.first_high_prefix.1
-  have h := AnalyticNumberTheory.JointChebyshev.batch6539 h6539
+  · have hh := AnalyticNumberTheory.JointChebyshev.first_sharp_prefix.2 x hl hx6539
+    linarith only [(abs_le.mp hh.1).1, Real.sqrt_nonneg x]
+  have h6539 := AnalyticNumberTheory.JointChebyshev.first_sharp_prefix.1
+  have h := AnalyticNumberTheory.JointChebyshev.sharpBatch6539 h6539
   rcases lt_or_ge x 11539 with hx11539 | hx11539
-  · linarith only [(abs_le.mp (h.2 x hx6539 hx11539).1).1]
+  · linarith only [(abs_le.mp (h.2 x hx6539 hx11539).1).1, Real.sqrt_nonneg x]
   have h11539 := h.1
-  have h := AnalyticNumberTheory.JointChebyshev.batch11539 h11539
-  linarith only [(abs_le.mp (h.2 x hx11539 hr).1).1]
+  have h := AnalyticNumberTheory.JointChebyshev.sharpBatch11539 h11539
+  linarith only [(abs_le.mp (h.2 x hx11539 hr).1).1, Real.sqrt_nonneg x]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
