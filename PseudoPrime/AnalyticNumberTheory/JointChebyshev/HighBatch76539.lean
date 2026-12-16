@@ -6,62 +6,34 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighKernel
+public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.JointSharpTypes
 import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.EventReplay
 import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.PackedEventReplay
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.JointSharpReplay
 import all PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.JointPackedMask
+import Mathlib.Tactic.NormNum
 
-/-! # Joint high batch from 76539 to 81539 -/
-
-@[expose] public section
+/-! # Packed joint certificate on [76539, 81539) -/
 
 namespace PseudoPrime.AnalyticNumberTheory.JointChebyshev
 
-private def e76539 : Edge :=
-  ⟨76539, 76516825709496550, 76517511241989268, 318170025089659, 318173836614825⟩
-
-private def e81539 : Edge :=
-  ⟨81539, 81557656554439411, 81558397564588102, 340448479726655, 340452523982820⟩
-
-private def extra76539 : ℕ → ℕ
-  | 76539 => 196
-  | 76736 => 179
-  | 76916 => 180
-  | 77097 => 168
-  | 77266 => 169
-  | 77436 => 179
-  | 77616 => 166
-  | 77783 => 199
-  | 77983 => 207
-  | 78191 => 238
-  | 78430 => 191
-  | 78622 => 203
-  | 78826 => 202
-  | 79029 => 158
-  | 79188 => 169
-  | 79358 => 180
-  | 79539 => 157
-  | 79697 => 203
-  | 79901 => 203
-  | 80105 => 169
-  | 80275 => 214
-  | 80490 => 192
-  | 80683 => 214
-  | 80898 => 172
-  | 81071 => 167
-  | 81239 => 169
-  | 81409 => 129
-  | _ => 0
-
-private theorem part76539 : Segment Valid highEstimate e76539 e81539 := by
-  apply packed_high_batch (w := 2500) (by decide) (by decide) (by decide) extra76539 27
+/-- Replay 30 packed cells from the specified valid prefix at 76539.
+The exit prefix at 81539 and the sharp bounds hold by kernel reduction. -/
+public theorem sharpBatch76539 : Segment Valid (sharpEstimate 1938)
+    ⟨76539, 76516825709496550, 76517511241989268, 318170025089659, 318173836614825⟩
+    ⟨81539, 81557656554439411, 81558397564588102, 340448479726655, 340452523982820⟩ := by
+  apply sharp_batch (w := 2500) (v := 1938) (by decide) (by decide) (by decide)
+    (by intro _; norm_num only)
+    (
+      0x1c9c274972ccbd2ccd42d0b32fc8c248b4258a72d4b3318b42a0bc26c9526c4c +
+      0x2bc9c28c9c2 * 2 ^ 256) 30
   decide +kernel
 
-/-- The batch transports the prefix and proves both real bounds on [76539,81539). -/
-theorem batch76539 :
-    Segment Valid highEstimate
-      ⟨76539, 76516825709496550, 76517511241989268, 318170025089659, 318173836614825⟩
-      ⟨81539, 81557656554439411, 81558397564588102, 340448479726655, 340452523982820⟩ := by
-  exact part76539
+/-- Weaken the sharp segment on [76539, 81539) to the original joint estimates.
+The unchanged endpoint states support intermediate prime-counting arguments. -/
+public theorem batch76539 : Segment Valid highEstimate
+    ⟨76539, 76516825709496550, 76517511241989268, 318170025089659, 318173836614825⟩
+    ⟨81539, 81557656554439411, 81558397564588102, 340448479726655, 340452523982820⟩ := by
+  exact sharp_to_high sharpBatch76539
 
 end PseudoPrime.AnalyticNumberTheory.JointChebyshev

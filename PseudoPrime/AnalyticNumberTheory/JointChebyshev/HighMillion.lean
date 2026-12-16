@@ -6,8 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighJoin3500To1000000
 public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.FiniteBounds
+public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpFinite
 
 /-! # High segment through one million -/
 
@@ -16,6 +16,7 @@ public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.FiniteBounds
 namespace PseudoPrime.AnalyticNumberTheory.JointChebyshev
 
 /-- The complete finite high segment with its exact exit state. -/
-theorem high_million : HighSegment := by exact joined3500To1000000
+theorem high_million : HighSegment := by
+  exact sharp_to_high sharp_high
 
 end PseudoPrime.AnalyticNumberTheory.JointChebyshev
