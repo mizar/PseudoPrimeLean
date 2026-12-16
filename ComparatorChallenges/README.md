@@ -68,16 +68,25 @@ The completed statements `psi_lee_nosal` and `theta_lee_nosal` hold for real `x 
 `x ≥ 2657`, respectively. The solution supplies RH to the library theorems
 `psi_lee_nosal_of_RH` and `theta_lee_nosal_of_RH`.
 
-Four additional bounds hold unconditionally through one million, including the endpoint.
-Write `F(x) = log x * (log x - log (log x)) / (8π)`. Each row bounds the absolute
-error divided by `√x` for every real number in the indicated interval.
+For the next six bounds write `L = log x`, `F(L) = L * (L - log L) / (8π)` and
+`B_b(L) = L * (L - 4 log L + b) / (8π)`. Each row bounds the absolute error
+divided by `√x` for every real number in the indicated range.
+
+The global solutions supply RH to `psi_sinc_of_RH` and `theta_sinc_of_RH`.
+
+| Theorem | Function | Range | Upper bound |
+| --- | --- | --- | --- |
+| `psi_sinc` | ψ | x ≥ 101 | min(F(L) − 0.0299, B_8.1(L)) |
+| `theta_sinc` | θ | x ≥ 2657 | min(F(L) − 0.035, B_9.25(L)) |
+
+Four further bounds hold unconditionally through one million, including the endpoint.
 
 | Theorem | Function | Interval | Upper bound |
 | --- | --- | --- | --- |
 | `psi_error_le_716_million` | ψ | [1423, 1000000] | 179/250 |
 | `theta_error_le_1938_million` | θ | [2657, 1000000] | 969/500 |
-| `psi_lee_nosal_margin_million` | ψ | [101, 1000000] | F(x) − 299/10000 |
-| `theta_lee_nosal_margin_million` | θ | [2657, 1000000] | F(x) − 35/1000 |
+| `psi_lee_nosal_margin_million` | ψ | [101, 1000000] | F(L) − 299/10000 |
+| `theta_lee_nosal_margin_million` | θ | [2657, 1000000] | F(L) − 35/1000 |
 
 Compare the open challenges separately with
 

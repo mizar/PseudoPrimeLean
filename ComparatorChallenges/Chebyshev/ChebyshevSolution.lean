@@ -9,6 +9,8 @@ module
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpFinite
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpTheta
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiPiecewiseMillion
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincPsiBound
+import PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.Bound
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Main
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevThetaLeeNosal
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
@@ -21,7 +23,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-! Completed comparator solutions for challenges on the Chebyshev ψ and θ functions.
 
-OAI supplies the Riemann hypothesis for the two global Lee–Nosal estimates.
+OAI supplies the Riemann hypothesis for the global Lee–Nosal and sinc estimates.
 The finite estimates and counterexamples are unconditional.
 -/
 
@@ -47,6 +49,26 @@ theorem theta_lee_nosal {x : ℝ} (hx : 2657 ≤ x) :
     |Chebyshev.theta x - x| / Real.sqrt x ≤
       Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) :=
   PseudoPrime.AnalyticNumberTheory.Arithmetic.theta_lee_nosal_of_RH
+    OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis hx
+
+/-- For real `x ≥ 101`, the normalized absolute ψ error satisfies both the
+Lee–Nosal bound minus 299 / 10000 and the logarithmic bound with constant 81 / 10.
+Apply the simultaneous sinc estimate with the Riemann hypothesis. -/
+theorem psi_sinc {x : ℝ} (hx : 101 ≤ x) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤
+      min (Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) - 299 / 10000)
+        (Real.log x * (Real.log x - 4 * Real.log (Real.log x) + 81 / 10) / (8 * Real.pi)) :=
+  PseudoPrime.AnalyticNumberTheory.RiemannZeta.psi_sinc_of_RH
+    OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis hx
+
+/-- For real `x ≥ 2657`, the normalized absolute θ error satisfies both the
+Lee–Nosal bound minus 35 / 1000 and the logarithmic bound with constant 37 / 4.
+Apply the simultaneous sinc estimate with the Riemann hypothesis. -/
+theorem theta_sinc {x : ℝ} (hx : 2657 ≤ x) :
+    |Chebyshev.theta x - x| / Real.sqrt x ≤
+      min (Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) - 35 / 1000)
+        (Real.log x * (Real.log x - 4 * Real.log (Real.log x) + 37 / 4) / (8 * Real.pi)) :=
+  PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.theta_sinc_of_RH
     OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis hx
 
 /-- For real `x` in `[1423, 1000000]`, the normalized absolute ψ error is

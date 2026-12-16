@@ -37,6 +37,24 @@ theorem theta_lee_nosal {x : ℝ} (hx : 2657 ≤ x) :
       Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) := by
   sorry
 
+/-- For real `x ≥ 101`, the normalized absolute ψ error satisfies both the
+Lee–Nosal bound minus 299 / 10000 and the logarithmic bound with constant 81 / 10.
+The minimum records the stronger bound at each argument. -/
+theorem psi_sinc {x : ℝ} (hx : 101 ≤ x) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤
+      min (Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) - 299 / 10000)
+        (Real.log x * (Real.log x - 4 * Real.log (Real.log x) + 81 / 10) / (8 * Real.pi)) := by
+  sorry
+
+/-- For real `x ≥ 2657`, the normalized absolute θ error satisfies both the
+Lee–Nosal bound minus 35 / 1000 and the logarithmic bound with constant 37 / 4.
+The minimum records the stronger bound at each argument. -/
+theorem theta_sinc {x : ℝ} (hx : 2657 ≤ x) :
+    |Chebyshev.theta x - x| / Real.sqrt x ≤
+      min (Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) - 35 / 1000)
+        (Real.log x * (Real.log x - 4 * Real.log (Real.log x) + 37 / 4) / (8 * Real.pi)) := by
+  sorry
+
 /-- For real `x` in `[1423, 1000000]`, the normalized absolute ψ error is
 at most `179 / 250`.
 The solution proves this finite bound without assuming RH. -/

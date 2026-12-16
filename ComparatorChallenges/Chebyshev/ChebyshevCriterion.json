@@ -4,6 +4,8 @@
   "theorem_names": [
     "ComparatorChallenges.Chebyshev.psi_lee_nosal",
     "ComparatorChallenges.Chebyshev.theta_lee_nosal",
+    "ComparatorChallenges.Chebyshev.psi_sinc",
+    "ComparatorChallenges.Chebyshev.theta_sinc",
     "ComparatorChallenges.Chebyshev.psi_error_le_716_million",
     "ComparatorChallenges.Chebyshev.theta_error_le_1938_million",
     "ComparatorChallenges.Chebyshev.psi_lee_nosal_margin_million",
