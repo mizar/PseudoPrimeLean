@@ -105,9 +105,9 @@ theorem reciprocalResolventResidue_eq_mass (f : GeneralLFunction) (hRH : f.Riema
     have he := congrArg Complex.re hz
     simp only [Complex.sub_re, Complex.one_re, Complex.zero_re, hRH ρ] at he
     norm_num only at he
-  have hd : (ρ : ℂ) - 1 ≠ 0 := fun hz ↦ hs (by rw [sub_eq_zero.mp hz, sub_self])
   rw [← genus_one_term_eq_zeroMassTerm f hRH ρ, sub_add_cancel]
-  field_simp (disch := simp only [hr, hs, hd, ne_eq, not_false_eq_true])
+  rw [div_add_div _ _ hs hr, one_mul, mul_one, add_sub_cancel, ← neg_sub 1 (ρ : ℂ), neg_mul,
+    div_neg]
   ring
 
 /-- For admissible RH data, τ > 0 and x > 1, the normalized reciprocal
@@ -184,16 +184,10 @@ theorem completedReciprocalMellinIntegrand_eq (f : GeneralLFunction) (hf : f.IsA
       zeroResolventMellinIntegrand, Complex.ofReal_one]
   have he := zeroResolventMellinIntegrand_eq f hf hRH (σ := 1) (x := x) le_rfl hτ y
   have hz := Analysis.ne_zero_add_mul_I_of_re_ne_zero hτ.ne' y
-  have h1 : (τ : ℂ) + y * Complex.I + 1 ≠ 0 := by
-    intro h
-    have hh := congrArg Complex.re h
-    simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-      Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero, Complex.one_re,
-      Complex.zero_re] at hh
-    linarith only [hh, hτ]
   rw [hZ, he, Complex.ofReal_one]
   unfold completedReciprocalMellinIntegrand
-  field_simp (disch := simp only [hz, h1, ne_eq, not_false_eq_true])
+  rw [div_mul_div_comm, sq, mul_assoc _ _ (_ + 1), mul_comm _ ((τ : ℂ) + y * Complex.I),
+    mul_div_mul_left _ _ hz]
   ring
 
 /-- For admissible RH data, τ > 0 and x > 1, the completed reciprocal

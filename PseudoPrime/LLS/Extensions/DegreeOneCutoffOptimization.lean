@@ -21,11 +21,7 @@ private theorem cutoff_linear_exp_bound {z r : ℝ} (hz : 0 < z) :
     z + (r - 1) / 2 ≤ z * Real.exp ((r - 1) / (2 * z)) := by
   have h := mul_le_mul_of_nonneg_left (Real.add_one_le_exp ((r - 1) / (2 * z))) hz.le
   have he : z * ((r - 1) / (2 * z) + 1) = z + (r - 1) / 2 := by
-    field_simp (disch :=
-      first
-      | exact ne_of_gt hz
-      | norm_num only)
-    ring
+    rw [mul_add, ← div_div, mul_div_cancel₀ _ hz.ne', mul_one, add_comm]
   rw [he] at h
   exact h
 
@@ -37,11 +33,7 @@ private theorem cutoff_two_exp_bound {z : ℝ} (hz : 0 < z) :
   have hp := one_div_pos.mpr (mul_pos (by norm_num only : (0 : ℝ) < 2) hz)
   have h := mul_lt_mul_of_pos_left (Real.add_one_lt_exp hp.ne') hz
   have he : z * (1 / (2 * z) + 1) = z + 1 / 2 := by
-    field_simp (disch :=
-      first
-      | exact ne_of_gt hz
-      | norm_num only)
-    ring
+    rw [mul_add, ← div_div, mul_div_cancel₀ _ hz.ne', mul_one, add_comm]
   rw [he] at h
   exact h
 

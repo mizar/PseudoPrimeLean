@@ -56,8 +56,8 @@ theorem reciprocalSum_sub_weighted_eq (f : GeneralLFunction) {x : ℝ} (hx : 0 <
   have hxC : (x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hx.ne'
   simp only [Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_sub, Complex.ofReal_one,
     Complex.ofReal_natCast]
-  field_simp (disch := simp only [hnC, hxC, ne_eq, not_false_eq_true])
-  ring
+  rw [← mul_sub, mul_sub _ 1, mul_one, sub_sub_cancel, eq_div_iff hxC, mul_assoc, mul_assoc,
+    div_mul_cancel₀ _ hxC, div_mul_cancel₀ _ hnC]
 
 /-- For admissible data and `x > 0`, the smoothing error has norm at most
 `degree * (log 4 + 4)`. Ramanujan bounds control the coefficient sum and Chebyshev's

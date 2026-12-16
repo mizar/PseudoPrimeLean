@@ -94,8 +94,10 @@ theorem hasDerivAt_localEulerLog (f : GeneralLFunction) (hf : f.IsAdmissible) (p
     simpa only [sub_eq_add_neg] using h
   simp only [Pi.div_apply] at hd
   convert (hd.clog hslit).neg using 1
-  field_simp [Complex.cpow_ne_zero_iff.mpr (Or.inl hp)]
-  ring
+  have hpow0 : (p : ℂ) ^ s ≠ 0 := Complex.cpow_ne_zero_iff.mpr (Or.inl hp)
+  clear * - hpow0
+  simp only [div_eq_mul_inv]
+  grind only
 
 /-- For admissible roots and any real a <= Re s, the root ratio has norm at most p^(-a).
 The exponent a need not be positive. Combine the Ramanujan bound with monotonicity of

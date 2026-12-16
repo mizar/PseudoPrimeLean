@@ -59,8 +59,9 @@ theorem truncatedConductorErrorBound_eq_scaled (f : GeneralLFunction) {d : ℕ} 
     exact Real.sq_sqrt hx0.le
   rw [← hsquare]
   rw [← hsquare] at hl
-  field_simp (disch := simp only [hr, hl, ne_eq, not_false_eq_true])
-  ring
+  clear * - hr hl
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  grind only
 
 /-- For positive fixed degree, the full conductor-centered truncation error at the common
 cutoff tends to zero uniformly on the conductor filter. Expand the error into reciprocal

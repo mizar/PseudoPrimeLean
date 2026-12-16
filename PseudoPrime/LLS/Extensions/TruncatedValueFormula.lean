@@ -45,8 +45,9 @@ theorem logValueSum_add_reciprocalSum_div_log (f : GeneralLFunction) {x : ℝ} (
     congr 1
     rw [Real.log_div hx0.ne' hn0.ne']
     congr 1
-    field_simp (disch := simp only [hx0.ne', hn0.ne', hlx, hln, ne_eq, not_false_eq_true])
-    ring
+    clear * - hn0 hlx hln
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    grind only
 
 /-- For admissible RH data and cutoff at least two, express log of the L-value norm
 as the real truncated value sum, three bounded real error coefficients, and the reciprocal

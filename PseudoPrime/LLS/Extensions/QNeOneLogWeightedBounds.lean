@@ -283,8 +283,8 @@ theorem qNeOneUpperBoundZeroStar_lt_of_affine_B {y C : ℝ} (hy : 12 ≤ y)
       exact h.trans (by norm_num only)
     have hlogpi : 1 ≤ Real.log Real.pi := by
       have h3pi :=
-        Real.strictMonoOn_log.monotoneOn (show 0 < (3 : ℝ) by norm_num only)
-          (show 0 < Real.pi by positivity) (le_of_lt Real.pi_gt_three)
+        Real.strictMonoOn_log.monotoneOn (show 0 < (3 : ℝ) by norm_num only) Real.pi_pos
+          (le_of_lt Real.pi_gt_three)
       exact (le_trans (by norm_num only) Real.log_three_gt_d9.le).trans h3pi
     have hcond : y + Real.log 4 - Real.log Real.pi ≤ y + 2 / 5 := by
       have hlin : Real.log 4 - Real.log Real.pi ≤ (2 / 5 : ℝ) := by
@@ -298,13 +298,8 @@ theorem qNeOneUpperBoundZeroStar_lt_of_affine_B {y C : ℝ} (hy : 12 ≤ y)
   have heuler : (1 / 2 : ℝ) ≤ Real.eulerMascheroniConstant :=
     Real.one_half_lt_eulerMascheroniConstant.le
   have hpi : Real.pi ^ 2 / 24 ≤ (2 / 3 : ℝ) := by
-    have hprodpi : 0 < (4 - Real.pi) * (4 + Real.pi) :=
-      mul_pos (by linarith only [Real.pi_lt_d4]) (by positivity)
-    have hsq : Real.pi ^ 2 < 16 := by
-      rw [show (4 - Real.pi) * (4 + Real.pi) = 16 - Real.pi ^ 2 by ring] at hprodpi
-      exact sub_pos.mp hprodpi
-    have hsqdiv : Real.pi ^ 2 / 24 < (16 : ℝ) / 24 := div_lt_div_of_pos_right hsq (by norm_num only)
-    exact hsqdiv.le.trans_eq (by norm_num only)
+    have hs := (sq_lt_sq₀ Real.pi_pos.le (by norm_num only : (0 : ℝ) ≤ 4)).2 Real.pi_lt_four
+    linarith only [hs]
   have hE :
     Real.pi ^ 2 / 24 - (Real.eulerMascheroniConstant / 2) * Real.log (y ^ 2) -
         (1 / 2) * Real.log (y ^ 2) ^ 2 ≤
@@ -814,7 +809,7 @@ theorem qNeOneZeroStarUpper_sub_negOneStar_add_delta_eq {y : ℝ} (hy : 8 ≤ y)
       apply (div_lt_iff₀ hypos).2
       have hy1 : (1 : ℝ) < y := lt_of_lt_of_le (by norm_num only) hy
       simpa only [one_mul] using hy1
-    positivity
+    exact pow_ne_zero 2 hpos.ne'
   have hB := qNeOneBUpperBoundZeroStar_sub_negOneStar_eq hy
   rw [qNeOneUpperBoundZeroStar, qNeOneUpperBoundNegOneStar, Analysis.logTwoSquareCorrection, hlog4]
   calc

@@ -60,8 +60,8 @@ theorem qNeOneLogShiftGap_rational_pos {y : ℝ} (hy : (12 : ℝ) ≤ y) :
         2315418636 / 15625 := by
     unfold qNeOneLogShiftGap qNeOneHalfShiftGap qNeOneDeciShiftGap qNeOneRetainedGap
       qNeOneHalfShiftLogLower
-    field_simp [hsum.ne']
-    ring
+    clear * - hsum
+    grind only
   have hp : 0 < (y + 12) ^ 2 * qNeOneLogShiftGap y (qNeOneHalfShiftLogLower y) := by
     nlinarith only [he, pow_nonneg hv 5, pow_nonneg hv 4, pow_nonneg hv 3, sq_nonneg (y - 12), hv]
   exact (mul_pos_iff_of_pos_left (sq_pos_of_pos hsum)).mp hp

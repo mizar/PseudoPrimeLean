@@ -61,7 +61,9 @@ theorem conductorError_logSq_tendsto {d : ℕ} (hd : 0 < d) :
   dsimp only [z]
   simp only [Pi.inv_apply, Function.comp_apply, pow_one]
   have hl : Real.log (valueCutoff d f.val.analyticConductor) ≠ 0 := (Real.log_pos hxf).ne'
-  field_simp (disch := simp only [hl, ne_eq, not_false_eq_true])
+  clear * - hl
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  grind only
 
 /-- For positive fixed degree, adding the square-loss contribution preserves the scaled limit
 `34d/7`. Its product with the square cutoff logarithm tends to zero.

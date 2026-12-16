@@ -93,8 +93,8 @@ theorem qNeOneReciprocalGap_rational_pos {y : ℝ} (hy : (17 / 2 : ℝ) ≤ y) :
         (3930893357 / 100000 : ℝ) * (y - 17 / 2) +
         318111837 / 200000 := by
     unfold qNeOneReciprocalGap qNeOneReciprocalLogLower
-    field_simp [hsum.ne']
-    ring
+    clear * - hsum
+    grind only
   have hp : 0 < (y + 17 / 2) ^ 2 * qNeOneReciprocalGap y (qNeOneReciprocalLogLower y) := by
     nlinarith only [he, pow_nonneg hv 5, pow_nonneg hv 4, pow_nonneg hv 3, sq_nonneg (y - 17 / 2),
       hv]
@@ -124,11 +124,14 @@ theorem qNeOneReciprocalUpper_scaled_eq {y f r d : ℝ} (hy : 8 ≤ y) :
         (f * Real.log y + Analysis.primitiveLogEvenMainError (y ^ 2)) * (y - 1) ^ 2 := by
   have hy0 : 0 < y := by linarith only [hy]
   have hsub : y - 1 ≠ 0 := by linarith only [hy]
-  have he : 1 - 1 / y = (y - 1) / y := by field_simp [hy0.ne']
+  have he : 1 - 1 / y = (y - 1) / y := by rw [sub_div, div_self hy0.ne']
   unfold qNeOneReciprocalUpper
   rw [he]
-  field_simp [hy0.ne', hsub]
-  ring
+  rw [div_pow, div_div_eq_mul_div, mul_add, mul_add, mul_left_comm ((y - 1) ^ 2),
+    mul_div_cancel₀ _ (pow_ne_zero 2 hsub)]
+  have heq : (1 - 1 / y ^ 2) * y ^ 2 = y ^ 2 - 1 := by
+    rw [sub_mul, one_mul, div_mul_cancel₀ _ (pow_ne_zero 2 hy0.ne')]
+  linear_combination (2 * y + 2 + 2 * Real.log y) * (1 / 2) * f * heq
 
 /-- The rational upper expression after denominator clearing.
 The conductor excess is 243/1000 and the reciprocal numerator cost is 184/125;

@@ -57,8 +57,8 @@ theorem qNeOneDeciShiftGap_rational_pos {y : ℝ} (hy : (8 : ℝ) ≤ y) :
         (2881782269 / 93750 : ℝ) * (y - 8) +
         16373716 / 46875 := by
     unfold qNeOneDeciShiftGap qNeOneRetainedGap qNeOneRetainedLogLower
-    field_simp [hsum.ne']
-    ring
+    clear * - hsum
+    grind only
   have hp : 0 < (y + 8) ^ 2 * qNeOneDeciShiftGap y (qNeOneRetainedLogLower y) := by
     nlinarith only [he, pow_nonneg hv 5, pow_nonneg hv 4, pow_nonneg hv 3, sq_nonneg (y - 8), hv]
   exact (mul_pos_iff_of_pos_left (sq_pos_of_pos hsum)).mp hp

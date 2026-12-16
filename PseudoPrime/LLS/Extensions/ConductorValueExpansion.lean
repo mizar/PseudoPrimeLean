@@ -70,9 +70,9 @@ theorem tendsto_valueUpperCorrection (d : ℕ) (a K : ℝ) :
   apply hn.congr'
   filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with t ht0
   simp only [Function.comp_apply, valueUpperCorrection]
-  rw [one_div]
-  field_simp (disch := simp only [ht0.ne', ne_eq, not_false_eq_true])
-  ring
+  simp only [one_div, div_inv_eq_mul]
+  clear * - ht0
+  grind only
 
 /-- For positive degree, express `t^d F(1/t)` exactly as
 `t^d - (d(a-1/2) + error(t)) t^(d-1)`, including at zero.
@@ -92,15 +92,16 @@ positive denominators. This preserves the exact first-order coefficient when exp
 theorem exp_valueMain_eq_normalized (d : ℕ) (a K γ : ℝ) {t : ℝ} (ht : 0 < t) (hta : a < t) :
     Real.exp ((d : ℝ) * (Real.log (2 * (t - a)) + γ + 1 / (2 * (t - a))) + K / (4 * (t - a) ^ 2)) =
       (2 * Real.exp γ) ^ d * t ^ d * normalizedValueUpper d a K (1 / t) := by
-  have hs : 1 - a * (1 / t) = (t - a) / t := by
-    field_simp (disch := simp only [ht.ne', ne_eq, not_false_eq_true])
+  have hs : 1 - a * (1 / t) = (t - a) / t := by rw [sub_div, div_self ht.ne', mul_one_div]
   have he :
     (d : ℝ) * (Real.log (2 * (t - a)) + γ + 1 / (2 * (t - a))) + K / (4 * (t - a) ^ 2) =
       (d : ℝ) * Real.log (2 * (t - a)) + (d : ℝ) * γ +
         ((d : ℝ) * (1 / t) / (2 * (1 - a * (1 / t))) +
           K * (1 / t) ^ 2 / (4 * (1 - a * (1 / t)) ^ 2)) := by
     rw [hs]
-    field_simp (disch := simp only [ht.ne', (sub_pos.mpr hta).ne', ne_eq, not_false_eq_true])
+    rw [← mul_div_assoc, mul_one, ← mul_div_assoc, div_pow, div_pow, ← mul_div_assoc, one_pow,
+      mul_one, ← mul_div_assoc, div_div_div_cancel_right₀ ht.ne',
+      div_div_div_cancel_right₀ (pow_ne_zero 2 ht.ne')]
     ring
   rw [he, Real.exp_add, Real.exp_add, Real.exp_natCast_mul, Real.exp_natCast_mul,
     Real.exp_log (mul_pos (by norm_num only : (0 : ℝ) < 2) (sub_pos.mpr hta))]
@@ -230,11 +231,11 @@ theorem isBigO_valueUpperCorrection (d : ℕ) (a K : ℝ) :
     valueUpperCorrection d a K t =
       -t * (normalizedValueUpper d a K (1 / t) - 1 - (1 / t) * ((d : ℝ) * (1 / 2 - a))) := by
     unfold valueUpperCorrection
-    field_simp (disch := simp only [ht.ne', ne_eq, not_false_eq_true])
-    ring
+    clear * - ht
+    grind only
   have hf : ‖t‖ * ‖1 / t‖ ^ 2 = ‖1 / t‖ := by
     rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos ht, abs_div, abs_one, abs_of_pos ht]
-    field_simp (disch := simp only [ht.ne', ne_eq, not_false_eq_true])
+    rw [sq, ← mul_assoc, mul_div_cancel₀ _ ht.ne', one_mul]
   rw [he, norm_mul, norm_neg]
   have hh := mul_le_mul_of_nonneg_left hct (norm_nonneg t)
   change

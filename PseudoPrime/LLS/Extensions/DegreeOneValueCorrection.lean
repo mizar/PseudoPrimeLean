@@ -20,11 +20,8 @@ nonzero denominators and use a ring identity. This is used in the strict majoran
 private theorem degreeOne_exponential_identity (a K u : ℝ) (h : 0 < 1 - a * u) :
     (1 - a * u) * (u / (2 * (1 - a * u)) + K * u ^ 2 / (4 * (1 - a * u) ^ 2) + 1) =
       1 + (1 / 2 - a) * u + K * u ^ 2 / (4 * (1 - a * u)) := by
-  field_simp (disch :=
-    first
-    | exact ne_of_gt h
-    | exact pow_ne_zero _ (ne_of_gt h)
-    | norm_num only)
+  rw [mul_add, mul_add, ← div_div, mul_div_cancel₀ _ h.ne', ← div_div, sq (1 - a * u), ← div_div,
+    mul_div_cancel₀ _ h.ne', ← div_div]
   ring
 
 /-- For positive `u`, `K` and `1-au`, the degree-one normalized majorant strictly
@@ -45,10 +42,7 @@ theorem normalizedValueUpper_one_gt_linear {a K u : ℝ} (h : 0 < 1 - a * u) (hK
 cancels its denominator. This converts the normalized comparison to the value correction. -/
 private theorem degreeOne_linear_identity (a t : ℝ) (ht : 0 < t) :
     t * (1 + (1 / 2 - a) * (1 / t)) = t + (1 / 2 - a) := by
-  field_simp (disch :=
-    first
-    | exact ne_of_gt ht
-    | norm_num only)
+  rw [mul_add, mul_one, ← mul_div_assoc, mul_one, mul_comm t, div_mul_cancel₀ _ ht.ne']
 
 /-- If `K > 0`, `t > 0` and `a < t`, the degree-one value correction is negative.
 The normalized majorant exceeds its linear approximation; multiplication by positive

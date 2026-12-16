@@ -26,7 +26,9 @@ theorem valueCutoff_eq_sq {d : ℕ} (hd : 0 < d) (C : ℝ) :
     valueCutoff d C = (Real.log C / (2 * (d : ℝ))) ^ 2 := by
   have hd0 : (d : ℝ) ≠ 0 := ne_of_gt (Nat.cast_pos.mpr hd)
   unfold valueCutoff
-  field_simp (disch := simp only [hd0, ne_eq, not_false_eq_true])
+  rw [div_pow,
+    div_eq_div_iff (mul_ne_zero (by norm_num only) (pow_ne_zero 2 hd0))
+      (pow_ne_zero 2 (mul_ne_zero (by norm_num only) hd0))]
   ring
 
 /-- For positive degree and conductor at least one, the cutoff square root is `log C / (2d)`.
@@ -69,9 +71,8 @@ theorem conductor_term_at_valueCutoff {d : ℕ} (hd : 0 < d) {C : ℝ} (hC : 1 <
     |Real.log C| / (Real.sqrt (valueCutoff d C) * Real.log (valueCutoff d C)) =
       2 * (d : ℝ) / Real.log (valueCutoff d C) := by
   have hl : 0 < Real.log C := Real.log_pos hC
-  have hd0 : (d : ℝ) ≠ 0 := ne_of_gt (Nat.cast_pos.mpr hd)
   rw [abs_of_pos hl, sqrt_valueCutoff hd hC.le, div_mul_eq_div_mul_one_div]
-  field_simp (disch := simp only [hl.ne', hd0, ne_eq, not_false_eq_true])
+  rw [div_div_eq_mul_div, mul_comm (Real.log C), mul_div_cancel_right₀ _ hl.ne', mul_one_div]
 
 /-- For positive fixed degree, the value cutoff is eventually at least one hundred on
 the conductor filter. The log conductor tends to infinity through the comap filter;

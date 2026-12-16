@@ -277,7 +277,7 @@ private theorem normalized_completion_envelope {q : ℕ} [NeZero q] (χ : Dirich
       mul_le_mul
         (mul_le_mul (conductor_scale_bound s) (parity_scale_bound χ) (norm_nonneg _)
           (Real.exp_pos _).le)
-        hF (norm_nonneg _) (by positivity)
+        hF (norm_nonneg _) (mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le)
     _ =
         Real.exp
           ((q : ℝ) * ‖s‖ + (1 + Real.sqrt Real.pi) +

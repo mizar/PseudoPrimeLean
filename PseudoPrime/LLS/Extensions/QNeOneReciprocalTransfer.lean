@@ -148,7 +148,6 @@ theorem qNeOneReciprocalUpper_neg_one_corrected_le_zero {y r L : ‚Ñù} (hy : 8 ‚â
         (Real.log 2) ^ 2 := by
     unfold qNeOneReciprocalUpper Analysis.logTwoSquareCorrection
     rw [Real.log_four_eq]
-    field_simp [hy0.ne', (ne_of_gt hd)]
     ring
   have hp :=
     add_nonneg

@@ -80,7 +80,8 @@ theorem logDeriv_gammaFactor_of_re_pos (f : GeneralLFunction) (hκ : ∀ j, 0 �
     logDeriv (fun z : ℂ ↦ (Real.pi : ℂ) ^ (-((f.degree : ℂ) * z) / 2)) s =
       -(f.degree : ℂ) * Complex.log Real.pi / 2 := by
     rw [logDeriv_apply, (he.const_cpow (Or.inl hpi)).deriv]
-    field_simp [Complex.cpow_ne_zero_iff.mpr (Or.inl hpi)]
+    rw [mul_assoc, mul_div_cancel_left₀ _ (Complex.cpow_ne_zero_iff.mpr (Or.inl hpi))]
+    ring
   have ht :
     logDeriv (fun z : ℂ ↦ ∏ j : Fin f.degree, Complex.Gamma ((z + f.shift j) / 2)) s =
       (∑ j : Fin f.degree, logDeriv Complex.Gamma ((s + f.shift j) / 2)) / 2 := by
@@ -179,7 +180,8 @@ theorem logDeriv_completionFactor_of_re_pos (f : GeneralLFunction) (hf : f.IsAdm
   simp only [id_eq] at hd
   have hp : logDeriv (fun z : ℂ ↦ (f.conductor : ℂ) ^ (z / 2)) s = Complex.log f.conductor / 2 := by
     rw [logDeriv_apply, (hd.const_cpow (Or.inl hc)).deriv]
-    field_simp [Complex.cpow_ne_zero_iff.mpr (Or.inl hc)]
+    rw [mul_assoc, mul_div_cancel_left₀ _ (Complex.cpow_ne_zero_iff.mpr (Or.inl hc))]
+    ring
   change logDeriv ((fun z : ℂ ↦ (f.conductor : ℂ) ^ (z / 2)) * f.gammaFactor) s = _
   rw [logDeriv_mul (f := fun z : ℂ ↦ (f.conductor : ℂ) ^ (z / 2)) (g := f.gammaFactor) s
       (Complex.cpow_ne_zero_iff.mpr (Or.inl hc)) (gammaFactor_ne_zero_of_re_pos f hf.2.2.2.1 hs)

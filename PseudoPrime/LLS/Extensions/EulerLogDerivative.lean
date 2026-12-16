@@ -63,8 +63,10 @@ theorem logDeriv_localEulerRoot (f : GeneralLFunction) (hf : f.IsAdmissible) (p 
   have hi := hd.inv hne
   simp only [Pi.div_apply, Pi.inv_def] at hi
   rw [logDeriv_apply, hi.deriv]
-  field_simp [hne, Complex.cpow_ne_zero_iff.mpr (Or.inl hp)]
-  ring
+  have hpow0 : (p : ℂ) ^ s ≠ 0 := Complex.cpow_ne_zero_iff.mpr (Or.inl hp)
+  clear * - hpow0 hne
+  simp only [div_eq_mul_inv, inv_inv]
+  grind only
 
 /-- For admissible data, a prime p and Re s > 0, each local Euler root factor is complex
 differentiable at s. Differentiate the nonzero complex power, complementary denominator

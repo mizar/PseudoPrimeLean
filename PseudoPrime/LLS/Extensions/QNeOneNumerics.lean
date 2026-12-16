@@ -68,8 +68,8 @@ theorem qNeOneAnalyticUpperBoundOne_le_qNeOneUpperBound {y : ℝ} (hy : 8 ≤ y)
   have hlogy : 0 ≤ Real.log y := Real.log_nonneg (le_trans (by norm_num only) hy)
   have hlogpi : 1 ≤ Real.log Real.pi := by
     have h3pi :=
-      Real.strictMonoOn_log.monotoneOn (show 0 < (3 : ℝ) by norm_num only)
-        (show 0 < Real.pi by positivity) (le_of_lt Real.pi_gt_three)
+      Real.strictMonoOn_log.monotoneOn (show 0 < (3 : ℝ) by norm_num only) Real.pi_pos
+        (le_of_lt Real.pi_gt_three)
     linarith only [h3pi, Real.log_three_gt_d9]
   have hlogy_lower : 2 ≤ Real.log y := by
     have h8 := Real.strictMonoOn_log.monotoneOn (show 0 < (8 : ℝ) by norm_num only) hypos hy
@@ -77,9 +77,8 @@ theorem qNeOneAnalyticUpperBoundOne_le_qNeOneUpperBound {y : ℝ} (hy : 8 ≤ y)
     norm_num only at h8 ⊢
     linarith only [h8, Real.log_two_gt_d9]
   have hpi : Real.pi ^ 2 / 24 ≤ (2 / 3 : ℝ) := by
-    have hprod : 0 < (4 - Real.pi) * (4 + Real.pi) :=
-      mul_pos (by linarith only [Real.pi_lt_d4]) (by positivity)
-    nlinarith only [hprod]
+    have hs := (sq_lt_sq₀ Real.pi_pos.le (by norm_num only : (0 : ℝ) ≤ 4)).2 Real.pi_lt_four
+    linarith only [hs]
   have heuler : 0 ≤ Real.eulerMascheroniConstant :=
     le_trans (by norm_num only) (le_of_lt Real.one_half_lt_eulerMascheroniConstant)
   have hlogsq : 4 ≤ Real.log (y ^ 2) ^ 2 := by
@@ -129,7 +128,7 @@ theorem qNeOneBUpperBoundZeroStar_le_rationalized_sharp {y : ℝ} (hy : 12 ≤ y
       apply sub_pos.mpr
       apply (div_lt_iff₀ hypos).2
       linarith only [hy]
-    positivity
+    exact sq_pos_of_pos hp
   have ha : 0 ≤ (1 / 2 : ℝ) * (1 - 1 / y ^ 2) := by
     have hi : 1 / y ^ 2 ≤ 1 := by
       apply (div_le_iff₀ (sq_pos_of_pos hypos)).2
@@ -148,7 +147,7 @@ theorem qNeOneBUpperBoundZeroStar_le_rationalized_sharp {y : ℝ} (hy : 12 ≤ y
     have hxpos : 0 < Real.pi / 3 - 1 := lt_trans (by norm_num only) hx
     have hlogadd := Real.lt_log_one_add_of_pos hxpos
     have hlogdiv : Real.log (Real.pi / 3) = Real.log Real.pi - Real.log 3 := by
-      rw [Real.log_div (by positivity) (by norm_num only)]
+      rw [Real.log_div Real.pi_ne_zero (by norm_num only)]
     have hlogone : Real.log (1 + (Real.pi / 3 - 1)) = Real.log (Real.pi / 3) := by
       congr 1
       ring
@@ -182,11 +181,15 @@ theorem qNeOneBUpperBoundZeroStar_le_affine_of_cleared {y C : ℝ} (hy : 12 ≤ 
           40 * (C - 21 / 10) * (y - 1) ^ 2) /
         (40 * (y - 1) ^ 2) := by
     have hym : y - 1 ≠ 0 := by linarith only [hy]
-    field_simp [ne_of_gt hy0, hym]
-    ring
+    rw [show 1 - 1 / y = (y - 1) / y by rw [sub_div, div_self hy0.ne'], div_pow, div_div_eq_mul_div,
+      div_mul_eq_div_div, eq_div_iff (pow_ne_zero 2 hym), sub_mul,
+      div_mul_cancel₀ _ (pow_ne_zero 2 hym)]
+    have heq : (1 - 1 / y ^ 2) * y ^ 2 = y ^ 2 - 1 := by
+      rw [sub_mul, one_mul, div_mul_cancel₀ _ (pow_ne_zero 2 hy0.ne')]
+    linear_combination -(1 / 2) * (y + 25 / 100) * heq
   have hden' : 0 < 40 * (y - 1) ^ 2 := by
     have : 0 < y - 1 := by linarith only [hy]
-    positivity
+    exact mul_pos (by norm_num only) (sq_pos_of_pos this)
   have hfrac :
     0 ≤
       (160 * Real.log y * y - 80 * Real.log y - 40 * Real.log 2 * y ^ 2 + 7 * y ^ 2 - 128 * y + 89 +
@@ -222,8 +225,8 @@ theorem qNeOne_BzeroStar_affine_12_13 {y : ℝ} (hy : 12 ≤ y) (hy13 : y ≤ 13
       rw [show (12 : ℝ) = 3 * 4 by norm_num only,
         Real.log_mul (by norm_num only) (by norm_num only), Real.log_four_eq]
       linarith only [Real.log_two_gt_d9, Real.log_three_gt_d9]
-    have hfactor : (12 : ℝ) * (y / 12) = y := by field_simp [ne_of_gt hy0]
-    rw [← hfactor, Real.log_mul (by norm_num only) (by positivity)]
+    have hfactor : (12 : ℝ) * (y / 12) = y := mul_div_cancel₀ _ (by norm_num only)
+    rw [← hfactor, Real.log_mul (by norm_num only) (div_ne_zero hy0.ne' (by norm_num only))]
     have hx : 0 ≤ y / 12 - 1 :=
       sub_nonneg.mpr
         ((le_div_iff₀ (by norm_num only : (0 : ℝ) < 12)).2 (by simpa only [one_mul] using hy))
@@ -238,44 +241,17 @@ theorem qNeOne_BzeroStar_affine_12_13 {y : ℝ} (hy : 12 ≤ y) (hy13 : y ≤ 13
           (by linarith only [hy13] : 0 ≤ 13 - y)]
     linarith only [hlog12, hla', hfrac, hfactor]
   have hlog2 : Real.log 2 ≤ (347 : ℝ) / 500 := by linarith only [Real.log_two_lt_d9]
-  have hB := qNeOneBUpperBoundZeroStar_le_rationalized_sharp hy
   have hnum :
     0 ≤
       160 * Real.log y * y - 80 * Real.log y - 40 * Real.log 2 * y ^ 2 + 7 * y ^ 2 - 128 * y +
         89 := by
     have hc : 0 ≤ 160 * y - 80 := by linarith only [hy]
     have hL := mul_le_mul_of_nonneg_right (le_of_lt hlog) hc
-    have h2 := mul_le_mul_of_nonneg_left hlog2 (by positivity : (0 : ℝ) ≤ 40 * y ^ 2)
+    have h2 :=
+      mul_le_mul_of_nonneg_left hlog2 (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 40) (sq_nonneg y))
     nlinarith only [hL, h2, sq_nonneg (y - 12), sq_nonneg (y - 13), hy, hy13]
-  have hid :
-    (y / 2 - 2 * Real.log y + 21 / 10) -
-        (((1 / 2) * (1 - 1 / y ^ 2) * (y + 25 / 100) - 4 / 5 -
-            (2 * Real.log y - 8 / 5 - Real.log 2)) /
-          (1 - 1 / y) ^ 2) =
-      (160 * Real.log y * y - 80 * Real.log y - 40 * Real.log 2 * y ^ 2 + 7 * y ^ 2 - 128 * y +
-          89) /
-        (40 * (y - 1) ^ 2) := by
-    have hym : y - 1 ≠ 0 := by linarith only [hy]
-    field_simp [ne_of_gt hy0, hym]
-    ring
-  have hden' : 0 < 40 * (y - 1) ^ 2 := by
-    have : 0 < y - 1 := by linarith only [hy]
-    positivity
-  have hfrac :
-    0 ≤
-      (160 * Real.log y * y - 80 * Real.log y - 40 * Real.log 2 * y ^ 2 + 7 * y ^ 2 - 128 * y +
-          89) /
-        (40 * (y - 1) ^ 2) :=
-    div_nonneg hnum (le_of_lt hden')
-  have hdiff :
-    0 ≤
-      (y / 2 - 2 * Real.log y + 21 / 10) -
-        (((1 / 2) * (1 - 1 / y ^ 2) * (y + 25 / 100) - 4 / 5 -
-            (2 * Real.log y - 8 / 5 - Real.log 2)) /
-          (1 - 1 / y) ^ 2) := by
-    rw [hid]
-    exact hfrac
-  linarith only [hB, hdiff]
+  apply qNeOneBUpperBoundZeroStar_le_affine_of_cleared hy
+  simpa only [sub_self, mul_zero, zero_mul, add_zero] using hnum
 
 /-- The second compact interval closes with the rational constant `11/5`. -/
 theorem qNeOne_BzeroStar_affine_13_16 {y : ℝ} (hy : 13 ≤ y) (hy16 : y ≤ 16) :
@@ -298,7 +274,8 @@ theorem qNeOne_BzeroStar_affine_13_16 {y : ℝ} (hy : 13 ≤ y) (hy16 : y ≤ 16
     qNeOneBUpperBoundZeroStar_le_affine_of_cleared (le_trans (by norm_num only : (12 : ℝ) ≤ 13) hy)
   have hc : 0 ≤ 160 * y - 80 := by linarith only [hy]
   have hL := mul_le_mul_of_nonneg_right (le_of_lt hlog) hc
-  have h2 := mul_le_mul_of_nonneg_left hlog2 (by positivity : (0 : ℝ) ≤ 40 * y ^ 2)
+  have h2 :=
+    mul_le_mul_of_nonneg_left hlog2 (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 40) (sq_nonneg y))
   nlinarith only [hL, h2, sq_nonneg (y - 13), sq_nonneg (y - 16), hy, hy16]
 
 /-- The third compact interval closes with the rational constant `23/10`. -/
@@ -316,7 +293,8 @@ theorem qNeOneBZeroStar_affine_16_24 {y : ℝ} (hy : 16 ≤ y) (hy24 : y ≤ 24)
     qNeOneBUpperBoundZeroStar_le_affine_of_cleared (le_trans (by norm_num only : (12 : ℝ) ≤ 16) hy)
   have hc : 0 ≤ 160 * y - 80 := by linarith only [hy]
   have hL := mul_le_mul_of_nonneg_right (le_of_lt hlog) hc
-  have h2 := mul_le_mul_of_nonneg_left hlog2 (by positivity : (0 : ℝ) ≤ 40 * y ^ 2)
+  have h2 :=
+    mul_le_mul_of_nonneg_left hlog2 (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 40) (sq_nonneg y))
   nlinarith only [hL, h2, sq_nonneg (y - 16), sq_nonneg (y - 24), hy, hy24]
 
 /-- The fourth compact interval closes with the rational constant `12/5`. -/
@@ -335,7 +313,8 @@ theorem qNeOneBZeroStar_affine_24_32 {y : ℝ} (hy : 24 ≤ y) (hy32 : y ≤ 32)
     qNeOneBUpperBoundZeroStar_le_affine_of_cleared (le_trans (by norm_num only : (12 : ℝ) ≤ 24) hy)
   have hc : 0 ≤ 160 * y - 80 := by linarith only [hy]
   have hL := mul_le_mul_of_nonneg_right (le_of_lt hlog) hc
-  have h2 := mul_le_mul_of_nonneg_left hlog2 (by positivity : (0 : ℝ) ≤ 40 * y ^ 2)
+  have h2 :=
+    mul_le_mul_of_nonneg_left hlog2 (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 40) (sq_nonneg y))
   nlinarith only [hL, h2, sq_nonneg (y - 24), sq_nonneg (y - 32), hy, hy32]
 
 /-- The fifth compact interval closes with the same rational constant `12/5`. -/
@@ -353,7 +332,8 @@ theorem qNeOne_BzeroStar_affine_32_48 {y : ℝ} (hy : 32 ≤ y) (hy48 : y ≤ 48
     qNeOneBUpperBoundZeroStar_le_affine_of_cleared (le_trans (by norm_num only : (12 : ℝ) ≤ 32) hy)
   have hc : 0 ≤ 160 * y - 80 := by linarith only [hy]
   have hL := mul_le_mul_of_nonneg_right (le_of_lt hlog) hc
-  have h2 := mul_le_mul_of_nonneg_left hlog2 (by positivity : (0 : ℝ) ≤ 40 * y ^ 2)
+  have h2 :=
+    mul_le_mul_of_nonneg_left hlog2 (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 40) (sq_nonneg y))
   nlinarith only [hL, h2, sq_nonneg (y - 32), sq_nonneg (y - 48), hy, hy48]
 
 /-- The `c = -1` reciprocal envelope `B₋*`, with correction `(4/3) log 2` and error `-4/5`. -/
@@ -378,10 +358,10 @@ theorem qNeOneBUpperBoundZeroStar_sub_negOneStar_eq {y : ℝ} (hy : 8 ≤ y) :
       apply sub_pos.mpr
       apply (div_lt_iff₀ hypos).2
       simpa only [one_mul] using lt_of_lt_of_le (by norm_num only : (1 : ℝ) < 8) hy
-    positivity
+    exact pow_ne_zero 2 hpos.ne'
   unfold qNeOneBUpperBoundZeroStar qNeOneBUpperBoundNegOneStar
   rw [hlog4]
-  field_simp [hden]
+  rw [← sub_div, div_left_inj₀ hden]
   ring
 
 /-- The explicit c=-1 lower envelope, retaining the odd-tail square-log loss. -/
@@ -400,6 +380,10 @@ polynomials.
 theorem qNeOneAnalyticLowerBound_gt_upperBound {y : ℝ} (hy : 8 ≤ y) :
     qNeOneUpperBound y < qNeOneAnalyticLowerBound y := by
   have hypos : 0 < y := lt_of_lt_of_le (by norm_num only : (0 : ℝ) < 8) hy
+  have hc1 : 0 ≤ 2 + 10 / y :=
+    add_nonneg (by norm_num only) (div_nonneg (by norm_num only) hypos.le)
+  have hc2 : 0 ≤ 2 * y + 13 / 2 + 5 / y :=
+    add_nonneg (by linarith only [hy]) (div_nonneg (by norm_num only) hypos.le)
   have hmargin :
     0 <
       (2 + 10 / y) * (Real.log y) ^ 2 + (2 * y + 13 / 2 + 5 / y) * Real.log y - 29 / 5 * y -
@@ -411,10 +395,10 @@ theorem qNeOneAnalyticLowerBound_gt_upperBound {y : ℝ} (hy : 8 ≤ y) :
         let b : ℝ := (y - 8) / 12
         have ha : 0 ≤ a := by
           dsimp only [a]
-          positivity
+          exact div_nonneg (sub_nonneg.mpr hy20) (by norm_num only)
         have hb : 0 ≤ b := by
           dsimp only [b]
-          positivity
+          exact div_nonneg (sub_nonneg.mpr hy) (by norm_num only)
         have hab : a + b = 1 := by
           dsimp only [a, b]
           ring
@@ -447,9 +431,7 @@ theorem qNeOneAnalyticLowerBound_gt_upperBound {y : ℝ} (hy : 8 ≤ y) :
             ring
           _ ≤ a * Real.log 8 + b * Real.log 20 := by gcongr
           _ ≤ Real.log y := hconc'
-      have hc1 : 0 ≤ 2 + 10 / y := by positivity
-      have hc2 : 0 ≤ 2 * y + 13 / 2 + 5 / y := by positivity
-      have hl0 : 0 ≤ 2 + (y - 8) / 18 := by positivity
+      have hl0 : 0 ≤ 2 + (y - 8) / 18 := by linarith only [hy]
       have hlog_nonneg : 0 ≤ Real.log y :=
         Real.log_nonneg (le_trans (by norm_num only : (1 : ℝ) ≤ 8) hy)
       have hsquares : (2 + (y - 8) / 18) ^ 2 ≤ (Real.log y) ^ 2 :=
@@ -477,7 +459,8 @@ theorem qNeOneAnalyticLowerBound_gt_upperBound {y : ℝ} (hy : 8 ≤ y) :
           (4 * 1399 : ℝ) * 0 < (4 * 1399 : ℝ) * (1399 * (y - 8) ^ 2 - 4122 * (y - 8) + 18468) := by
           simpa only [mul_zero, Nat.ofNat_pos, mul_pos_iff_of_pos_left] using hscaled
         exact lt_of_mul_lt_mul_left hmul (by norm_num only)
-      have ht3 : 0 ≤ 190 * (y - 8) ^ 3 := by positivity
+      have ht3 : 0 ≤ 190 * (y - 8) ^ 3 :=
+        mul_nonneg (by norm_num only) (pow_nonneg (sub_nonneg.mpr hy) 3)
       have hnum : 0 < 190 * y ^ 3 - 3161 * y ^ 2 + 9974 * y + 43700 := by
         nlinarith only [hquad, ht3]
       have hpoly :
@@ -486,8 +469,10 @@ theorem qNeOneAnalyticLowerBound_gt_upperBound {y : ℝ} (hy : 8 ≤ y) :
             29 / 5 * y -
             54 / 5 -
             5 / y := by
-        field_simp [ne_of_gt hypos]
-        nlinarith only [hnum]
+        convert div_pos hnum (mul_pos (by norm_num only : (0 : ℝ) < 1620) hypos) using 1
+        clear * - hypos
+        simp only [div_eq_mul_inv, mul_inv_rev]
+        grind only
       linarith only [hpoly, hmono]
     · have hy20' : 20 ≤ y := le_of_not_ge hy20
       have hlog20 : (8 / 3 : ℝ) ≤ Real.log 20 := by
@@ -496,7 +481,7 @@ theorem qNeOneAnalyticLowerBound_gt_upperBound {y : ℝ} (hy : 8 ≤ y) :
         rw [show (16 : ℝ) = 2 ^ 4 by norm_num only, Real.log_pow] at h16
         norm_num only at h16 ⊢
         linarith only [h16, Real.log_two_gt_d9]
-      have hquot : 0 < 20 / y := by positivity
+      have hquot : 0 < 20 / y := div_pos (by norm_num only) hypos
       have hlogquot := Real.log_le_sub_one_of_pos hquot
       have hlogdiv : Real.log (y / 20) = -Real.log (20 / y) := by
         rw [Real.log_div (ne_of_gt hypos) (by norm_num only : (20 : ℝ) ≠ 0)]
@@ -517,8 +502,6 @@ theorem qNeOneAnalyticLowerBound_gt_upperBound {y : ℝ} (hy : 8 ≤ y) :
       have hlog_nonneg : 0 ≤ Real.log y :=
         Real.log_nonneg (le_trans (by norm_num only : (1 : ℝ) ≤ 20) hy20')
       have hsquares : (11 / 3 - 20 / y) ^ 2 ≤ (Real.log y) ^ 2 := (sq_le_sq₀ hl0 hlog_nonneg).2 hlog
-      have hc1 : 0 ≤ 2 + 10 / y := by positivity
-      have hc2 : 0 ≤ 2 * y + 13 / 2 + 5 / y := by positivity
       have hmono :
         (2 + 10 / y) * (11 / 3 - 20 / y) ^ 2 + (2 * y + 13 / 2 + 5 / y) * (11 / 3 - 20 / y) -
             29 / 5 * y -
@@ -536,17 +519,18 @@ theorem qNeOneAnalyticLowerBound_gt_upperBound {y : ℝ} (hy : 8 ≤ y) :
             54 / 5 -
             5 / y =
           23 / 15 * y - 7 / 90 - 2480 / (9 * y) - 2300 / (3 * y ^ 2) + 4000 / y ^ 3 := by
-        field_simp [ne_of_gt hypos]
-        ring
+        clear * - hypos
+        simp only [div_eq_mul_inv, mul_inv_rev]
+        grind only
       rw [heq] at hmono
       have h1 : 2480 / (9 * y) ≤ 124 / 9 := by
-        apply (div_le_iff₀ (by positivity : 0 < 9 * y)).2
+        apply (div_le_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 9) hypos)).2
         calc
           (2480 : ℝ) = 124 * 20 := by norm_num only
           _ ≤ 124 * y := mul_le_mul_of_nonneg_left hy20' (by norm_num only)
           _ = 124 / 9 * (9 * y) := by ring
       have h2 : 2300 / (3 * y ^ 2) ≤ 23 / 12 := by
-        apply (div_le_iff₀ (by positivity : 0 < 3 * y ^ 2)).2
+        apply (div_le_iff₀ (mul_pos (by norm_num only : (0 : ℝ) < 3) (sq_pos_of_pos hypos))).2
         have hy2 : (400 : ℝ) ≤ y ^ 2 := by
           calc
             (400 : ℝ) = 20 * 20 := by norm_num only
@@ -561,7 +545,7 @@ theorem qNeOneAnalyticLowerBound_gt_upperBound {y : ℝ} (hy : 8 ≤ y) :
         calc
           (92 / 3 : ℝ) = 23 / 15 * 20 := by norm_num only
           _ ≤ 23 / 15 * y := mul_le_mul_of_nonneg_left hy20' (by norm_num only)
-      have hpos : 0 ≤ 4000 / y ^ 3 := by positivity
+      have hpos : 0 ≤ 4000 / y ^ 3 := div_nonneg (by norm_num only) (pow_nonneg hypos.le 3)
       have hpoly :
         0 < 23 / 15 * y - 7 / 90 - 2480 / (9 * y) - 2300 / (3 * y ^ 2) + 4000 / y ^ 3 := by
         linarith only [hconst, hyterm, h1, h2, hpos]
@@ -572,8 +556,9 @@ theorem qNeOneAnalyticLowerBound_gt_upperBound {y : ℝ} (hy : 8 ≤ y) :
         54 / 5 -
         5 / y := by
     dsimp only [qNeOneAnalyticLowerBound, qNeOneUpperBound]
-    field_simp [ne_of_gt hypos]
-    ring
+    clear * - hypos
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    grind only
   have hdiff : 0 < qNeOneAnalyticLowerBound y - qNeOneUpperBound y := by
     rw [hidentity]
     exact hmargin

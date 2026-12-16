@@ -73,7 +73,7 @@ theorem primitiveBRe_le_of_qneOne_one_branch {N : ℕ} [NeZero N] (χ : Dirichle
       apply sub_pos.mpr
       apply (div_lt_iff₀ hsqrtpos).2
       linarith only [hsqrt]
-    positivity
+    exact sq_pos_of_pos hpos
   apply (le_div_iff₀ hden).2
   have hbd :
     (1 - 1 / Real.sqrt x) ^ 2 *
@@ -128,7 +128,7 @@ theorem primitiveBRe_le_of_qneOne_zero_branch_even {N : ℕ} [NeZero N] (χ : Di
       apply sub_pos.mpr
       apply (div_lt_iff₀ hsqrtpos).2
       linarith only [hsqrt]
-    positivity
+    exact sq_pos_of_pos hpos
   apply (le_div_iff₀ hden).2
   have hbd :
     (1 - 1 / Real.sqrt x) ^ 2 *
@@ -173,9 +173,9 @@ theorem primitiveBRe_even_one_square_GRH {N : ℕ} [NeZero N] (χ : DirichletCha
       apply sub_pos.mpr
       apply (div_lt_iff₀ hypos).2
       linarith only [hy]
-    positivity
+    exact sq_pos_of_pos hpos
   have hlog_upper : Real.log y ≤ y / 8 + 3 * Real.log 2 - 1 := by
-    have hquot : 0 < y / 8 := by positivity
+    have hquot : 0 < y / 8 := div_pos hypos (by norm_num only)
     have hlog := Real.log_le_sub_one_of_pos hquot
     have hmul : (y / 8) * 8 = y := by ring
     have hlogmul := Real.log_mul (ne_of_gt hquot) (by norm_num only : (8 : ℝ) ≠ 0)
@@ -202,13 +202,13 @@ theorem primitiveBRe_even_one_square_GRH {N : ℕ} [NeZero N] (χ : DirichletCha
   have hlog2_upper : Real.log 2 ≤ 0.7 := by linarith only [Real.log_two_lt_d9]
   have hlogpi_lower : 1.098 < Real.log Real.pi := by
     have h3pi :=
-      Real.strictMonoOn_log.monotoneOn (show 0 < (3 : ℝ) by norm_num only)
-        (show 0 < Real.pi by positivity) (le_of_lt Real.pi_gt_three)
+      Real.strictMonoOn_log.monotoneOn (show 0 < (3 : ℝ) by norm_num only) Real.pi_pos
+        (le_of_lt Real.pi_gt_three)
     linarith only [Real.log_three_gt_d9, h3pi]
   have hlogpi_upper : Real.log Real.pi ≤ 1.4 := by
     have hp4 :=
-      Real.strictMonoOn_log.monotoneOn (show 0 < Real.pi by positivity)
-        (show 0 < (4 : ℝ) by norm_num only) (le_of_lt Real.pi_lt_four)
+      Real.strictMonoOn_log.monotoneOn Real.pi_pos (show 0 < (4 : ℝ) by norm_num only)
+        (le_of_lt Real.pi_lt_four)
     have hlog4 : Real.log (4 : ℝ) = 2 * Real.log 2 := by
       rw [show (4 : ℝ) = 2 ^ 2 by norm_num only, Real.log_pow]
       norm_num only
@@ -219,7 +219,7 @@ theorem primitiveBRe_even_one_square_GRH {N : ℕ} [NeZero N] (χ : DirichletCha
       apply (div_le_iff₀ (sq_pos_of_pos hypos)).2
       nlinarith only [hy]
     have : 0 ≤ 1 - 1 / y ^ 2 := by linarith only [hinv]
-    positivity
+    exact mul_nonneg (by norm_num only) this
   have hnum :
     (1 / 2) * (1 - 1 / y ^ 2) * (Real.log χ.conductor - Real.log Real.pi) - 4 / 5 -
         (2 * Real.log y - 8 / 5 - Real.log 2) ≤
@@ -243,10 +243,11 @@ theorem primitiveBRe_even_one_square_GRH {N : ℕ} [NeZero N] (χ : DirichletCha
         (0.45 - Real.log 2 + Real.log Real.pi / 2) - (Real.log y + 1) / y +
           (8 * Real.log y - 11 / 4 - Real.log Real.pi / 2) / y ^ 2 +
           (-5 * Real.log y + 5 / 2) / y ^ 3 := by
-      field_simp [ne_of_gt hypos]
-      ring
+      rw [div_mul_eq_div_div]
+      linear_combination (1 / 4 - 3 / 2 / y + 5 / 4 / y ^ 2) * (mul_inv_cancel₀ hypos.ne')
     have hpi_lower : 0 ≤ (Real.log Real.pi - 1.098) / 2 := by linarith only [hlogpi_lower]
-    have hpi_upper : 0 ≤ (1.4 - Real.log Real.pi) / (2 * y ^ 2) := by positivity
+    have hpi_upper : 0 ≤ (1.4 - Real.log Real.pi) / (2 * y ^ 2) :=
+      div_nonneg (sub_nonneg.mpr hlogpi_upper) (mul_nonneg (by norm_num only) (sq_nonneg y))
     have heq2 :
       (0.45 - Real.log 2 + Real.log Real.pi / 2) - (Real.log y + 1) / y +
           (8 * Real.log y - 11 / 4 - Real.log Real.pi / 2) / y ^ 2 +
@@ -256,7 +257,7 @@ theorem primitiveBRe_even_one_square_GRH {N : ℕ} [NeZero N] (χ : DirichletCha
           (-5 * Real.log y + 5 / 2) / y ^ 3 +
           (Real.log Real.pi - 1.098) / 2 +
           (1.4 - Real.log Real.pi) / (2 * y ^ 2) := by
-      field_simp [ne_of_gt hypos]
+      rw [div_mul_eq_div_div]
       ring
     have hE :
       0 ≤
@@ -312,7 +313,7 @@ theorem primitiveBRe_even_zero_log4_GRH {N : ℕ} [NeZero N] (χ : DirichletChar
       apply (div_le_iff₀ (sq_pos_of_pos hypos)).2
       nlinarith only [hy]
     have : 0 ≤ 1 - 1 / y ^ 2 := by linarith only [hinv]
-    positivity
+    exact mul_nonneg (by norm_num only) this
   have hnum :
     (1 / 2) * (1 - 1 / y ^ 2) * (Real.log χ.conductor - Real.log Real.pi) - 4 / 5 -
         (Real.log (y ^ 2) - 8 / 5 - Real.log 2) ≤
@@ -327,7 +328,7 @@ theorem primitiveBRe_even_zero_log4_GRH {N : ℕ} [NeZero N] (χ : DirichletChar
       apply sub_pos.mpr
       apply (div_lt_iff₀ hypos).2
       linarith only [hy]
-    positivity
+    exact sq_pos_of_pos hpos
   rw [hlogsq] at hnum
   calc
     _ ≤
@@ -379,7 +380,7 @@ theorem primitiveBRe_le_of_qneOne_neg_one_branch {N : ℕ} [NeZero N] (χ : Diri
       apply sub_pos.mpr
       apply (div_lt_iff₀ hsqrtpos).2
       simpa only [one_mul] using hsqrt
-    positivity
+    exact sq_pos_of_pos hpos
   apply (le_div_iff₀ hden).2
   have hbd :
     (1 - 1 / Real.sqrt x) ^ 2 *
@@ -435,7 +436,7 @@ theorem primitiveBRe_even_negOne_square_GRH {N : ℕ} [NeZero N] (χ : Dirichlet
       apply sub_pos.mpr
       apply (div_lt_iff₀ hypos).2
       linarith only [hy]
-    positivity
+    exact sq_pos_of_pos hpos
   calc
     _ ≤
         ((1 / 2) * (1 - 1 / y ^ 2) * (Real.log χ.conductor - Real.log Real.pi) - 4 / 5 -

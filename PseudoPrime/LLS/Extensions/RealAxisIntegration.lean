@@ -179,7 +179,7 @@ theorem deriv_logDeriv_ordinary_eq (f : GeneralLFunction) (hf : f.IsAdmissible)
   have hn := ordinary_ne_zero_of_re_gt_half f hf hRH hs
   change deriv (deriv f.L / f.L) s = _
   rw [deriv_div hF.deriv.differentiableAt hF.differentiableAt hn, logDeriv_apply]
-  field_simp [hn]
+  rw [sub_div, div_mul_div_comm, sq, ← div_div, mul_div_cancel_right₀ _ hn]
 
 /-- For admissible data satisfying individual RH, the derivative of L'/L at real σ
 is O(2^(-σ)) as σ tends to positive infinity. Use the quotient-rule identity on
