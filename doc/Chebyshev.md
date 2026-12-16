@@ -60,7 +60,99 @@ $$
 
 主項 $t$ の平均はそれぞれ $x-h/2$ と $x+h/2$ である。[`psi_sinc_windows`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincWindow.lean#L197) は両区間に積分形の明示公式を適用し、[`psi_sinc_central`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPsiError.lean#L134) は左右の誤差を同じ式で抑える。これが絶対誤差の評価に $h/2$ が現れる理由である。
 
-区間 $[a,b]$ ごとに $\beta=\log(b/a)/2$ と置く。[高さ100を超える零点の和](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincWindow.lean#L55) では、零点 $\rho$ の高さを $t=|\mathrm{Im} \rho|$、重複度を $m$ として、各項を $m W(\beta t)/t$ の形で評価する。[重み $W$](../PseudoPrime/Analysis/SineMajorant.lean#L79) は $\beta t \le 2/5$ なら1で、それより高い零点には正弦の上界を補正して $\beta t$ で割った値を使う。
+#### 区間平均にsincが現れる理由
+
+左右いずれかの区間を $[a,b]$ とし、 $0 < a < b$ とする。RHのもとで非自明な零点を $\rho=1/2+i\gamma$ と書き、 $t=|\gamma|$ と置く。明示公式でこの零点に対応する項は、符号と重複度を除くと $u^\rho/\rho$ である。[区間平均](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincHeadIntegral.lean#L51)を取ると、両端での複素冪の差が現れる。
+
+$$
+A_\rho(a,b)
+=\frac{1}{b-a}\int_a^b\frac{u^\rho}{\rho} du
+=\frac{b^{\rho+1}-a^{\rho+1}}{(b-a)\rho(\rho+1)}.
+$$
+
+$\eta=\log(b/a)$、 $\beta=\eta/2$、 $r=e^{-3\eta/2}$ と置く。 $a=b e^{-\eta}$ なので、分子から $b^{\rho+1}$ をくくると次の式を得る。
+
+$$
+\lvert A_\rho(a,b)\rvert
+=\sqrt b \frac{|1-r e^{-i\gamma\eta}|}
+{(1-e^{-\eta})|\rho||\rho+1|}.
+$$
+
+ここで $1-r e^{-i\gamma\eta}=(1-r)+r(1-e^{-i\gamma\eta})$ と分ける。後半の絶対値は単位円の弦の長さに $r$ を掛けた値なので、[三角不等式](../PseudoPrime/Analysis/SincDamping.lean#L40)から
+
+$$
+\lvert 1-r e^{-i\gamma\eta}\rvert
+\le (1-r)+2r|\sin(\beta t)|
+$$
+
+となる。さらに $|\rho||\rho+1| \ge t^2$ と、[次の2つの不等式](../PseudoPrime/Analysis/SincDamping.lean#L20)を使う。
+
+$$
+\frac{1-r}{1-e^{-\eta}}\le\frac32,
+\qquad
+\frac{\eta r}{1-e^{-\eta}}\le 1.
+$$
+
+したがって、 $\mathrm{sinc}(z)=\sin(z)/z$ と書くと、 $t > 0$ で
+
+$$
+\frac{|A_\rho(a,b)|}{\sqrt b}
+\le \frac{3}{2t^2}+\frac{|\mathrm{sinc}(\beta t)|}{t}.
+$$
+
+平均を取る前は $|b^\rho/\rho|/\sqrt b \le 1/t$ である。平均を取ると、振動する項は $|\sin(\beta t)| \le 1$ から $1/(\beta t^2)$ 以下になる。区間を固定すれば、高い零点ほど区間内で振動が打ち消し合い、両項をともに $t$ の逆二乗で抑えられる。一方、幅を広げると主項のずれ $h/2$ が増える。
+
+#### 零点の和を2つの積分で評価する
+
+高さ100以下の零点は[実部をまとめて評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincHeadIntegral.lean#L65)する。高さ100を超える零点には、上で得た $|\mathrm{sinc}(z)|$ の上界として、次の[重み](../PseudoPrime/Analysis/SineMajorant.lean#L79)を使う。切り替え点を $q=2/5$ と置く。
+
+$$
+\begin{aligned}
+P(z)&=\frac23-\frac7{18}\cos(2z)-\frac1{18}\cos(4z),\\
+M(z)&=P(z)+q-P(q),\\
+W(z)&=\begin{cases}
+1 & (0 < z \le q),\\
+M(z)/z & (z > q).
+\end{cases}
+\end{aligned}
+$$
+
+[余弦多項式 $P$](../PseudoPrime/Analysis/SineMajorant.lean#L24) は $|\sin z|$ 以上で、補正項 $q-P(q)$ を加えると $W$ は $q$ で連続になる。[零点の和](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/IntegratedSincTail.lean#L48)では各項に零点の重複度を掛ける。 $T=q/\beta \ge 100$ とすると、 $100 < t \le T$ では $W(\beta t)/t=1/t$ であり、 $t > T$ では $M(\beta t)/(\beta t^2)$ になる。
+
+後者の和を[零点の個数を使って評価](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/ThetaMomentIntegral.lean#L317)するとき、正負両方の零点を数える密度の主項は $\log(t/(2\pi))/\pi$ である。 $z=\beta t$、 $c=-\log(2\pi\beta)$ と置くと、この主項の積分は次のように分かれる。
+
+$$
+\int_T^\infty \frac{M(\beta t)}{\beta t^2}
+\frac{\log(t/(2\pi))}{\pi} dt
+=\frac{I_1+c I_0}{\pi}.
+$$
+
+ここで $I_0$ と $I_1$ は区間の幅に依存しない。
+
+$$
+I_0=\int_q^\infty\frac{M(z)}{z^2} dz,
+\quad
+I_1=\int_q^\infty\frac{M(z)\log z}{z^2} dz.
+$$
+
+$[q,16]$ では[48区間のシンプソン則](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/ThetaMomentIntegral.lean#L42)で積分の上界を証明する。 [16より先](../PseudoPrime/Analysis/SincMomentTail.lean#L186)では定数項の積分と2つの余弦項の誤差を別々に評価する。これらを合わせた[積分評価](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/ThetaMomentIntegral.lean#L209)は
+
+$$
+\log q+I_0\le 0.748,
+\qquad
+\frac{(\log q)^2}{2}+I_1\le 0.73
+$$
+
+である。左辺に $\log q$ が入るのは、 $T$ 以下の逆数和の主項と合わせるためである。実際、 $\log(T/(2\pi))=c+\log q$ を代入して展開すると、 $c \ge 0$ で
+
+$$
+\frac{\log^2(T/(2\pi))}{2\pi}+\frac{I_1+c I_0}{\pi}
+\le\frac{c^2+1.496c+1.46}{2\pi}.
+$$
+
+これが [`sincQuadratic`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincWindow.lean#L22) の係数の由来である。高さ100までの寄与を差し引き、零点の個数の誤差と $3/(2t^2)$ の和も含めると、[`sincTailCoeff`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincWindow.lean#L49) を得る。
+
+#### 左右の平均から得られる上界
 
 [零点和と残差の評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPsiAllowance.lean#L144) は $L=15.7$ と $L=18$ で区切る。[`psi_log_high` と2つの余裕の評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPsiBound.lean) を組み合わせると、次の2条件を同時に満たす。
 
