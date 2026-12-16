@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+import Mathlib.Analysis.Analytic.Uniqueness
 public import PseudoPrime.AnalyticNumberTheory.NumberField.ERH
 public import PseudoPrime.AnalyticNumberTheory.NumberField.DedekindZetaContinuation
 import Mathlib.Algebra.Field.ULift

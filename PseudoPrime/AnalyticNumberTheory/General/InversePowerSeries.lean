@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+import Mathlib.Analysis.Calculus.Deriv.Pow
 public import PseudoPrime.AnalyticNumberTheory.General.CenteredResolventDerivative
 
 /-!

@@ -121,7 +121,7 @@ private theorem integral_derivative_zero {f : E → F} (hf : HasCompactSupport f
     integral_smul_fderiv_eq_neg_fderiv_smul_of_integrable (μ := μ) (f := fun _ : E ↦ (1 : ℝ)) (g :=
       f) (v := v)
       (by
-        simp only [fderiv_fun_const, Pi.zero_apply, zero_apply, zero_smul]
+        simp only [fderiv_fun_const, zero_apply, zero_smul]
         exact MeasureTheory.integrable_zero _ _ _)
       (by simpa only [one_smul] using hi.apply_continuousLinearMap v)
       (by simpa only [one_smul] using hd.continuous.integrable_of_hasCompactSupport (μ := μ) hf)

@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 public import Mathlib.Analysis.Complex.RemovableSingularity
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc

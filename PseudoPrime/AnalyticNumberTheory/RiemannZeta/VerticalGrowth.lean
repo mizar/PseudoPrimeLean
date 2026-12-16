@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+import Mathlib.Analysis.Analytic.Uniqueness
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.Convex.PathConnected
