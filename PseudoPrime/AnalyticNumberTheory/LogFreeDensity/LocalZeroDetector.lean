@@ -254,6 +254,48 @@ theorem gammaAbsorption_order (G : ℝ) :
   have hfrac : ((319 / 3 : ℝ) * Bpos) / (1 + (319 : ℝ) / 3 * n) < 1 := (div_lt_one hden).2 hnum
   simpa only [A] using lt_of_le_of_lt hmajor hfrac
 
+/-- For conductor at least two and nonnegative height, doubling the conductor-height
+argument dominates the gamma logarithm. Split off the factor two and bound its log by one. -/
+private theorem gamma_log_le {q : ℕ} {u : ℝ} (hq : 2 ≤ q) (hu : 0 ≤ u) :
+    Real.log (4 * u + 4) ≤ 1 + Real.log ((q : ℝ) * (u + 3)) := by
+  have hq' : (2 : ℝ) ≤ q := by exact_mod_cast hq
+  have hp :=
+    mul_pos (zero_lt_two.trans_le hq')
+      (add_pos_of_nonneg_of_pos hu (by norm_num only : (0 : ℝ) < 3))
+  have h :=
+    Real.log_le_log (show 0 < 4 * u + 4 by linarith only [hu])
+      (show 4 * u + 4 ≤ 2 * ((q : ℝ) * (u + 3)) by nlinarith only [hu, hq'])
+  rw [Real.log_mul zero_lt_two.ne' hp.ne'] at h
+  linarith only [h, Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 from zero_lt_two)]
+
+/-- Under the detector scale restriction, the scaled gamma logarithm is at most four.
+Multiply the logarithm comparison by the positive scale and use the conductor budget. -/
+private theorem scaled_gamma_log {q : ℕ} {η t : ℝ} (hq : 2 ≤ q) (hη : 0 < η) (hs : η ≤ 1 / 1288)
+    (hb : η * Real.log ((q : ℝ) * (|t| + 3)) ≤ 3) : η * (Real.log (4 * |t| + 4) + 1) ≤ 4 := by
+  have h := mul_le_mul_of_nonneg_left (gamma_log_le hq (abs_nonneg t)) hη.le
+  linarith only [h, hs, hb]
+
+/-- Multiplying the correction by the half-signal denominator exposes the geometric
+factor with base twelve times the scale. Expand successor powers and collect factors. -/
+private theorem gamma_ratio_eq (C G η L : ℝ) (n : ℕ) :
+    G * η ^ (n + 1) * L * 4 ^ n * (16 * C * 3 ^ (n + 1)) = 48 * C * G * (η * L) * (12 * η) ^ n := by
+  rw [show (12 : ℝ) = 3 * 4 by norm_num only, mul_pow (3 * 4 : ℝ) η, mul_pow (3 : ℝ) 4]
+  ring
+
+/-- For a nonnegative coefficient and scaled logarithm at most four, bound the gamma
+ratio by the threshold expression using monotonicity of natural powers. -/
+private theorem gamma_ratio_le {C G η L : ℝ} (hC : 0 ≤ C) (hG : 0 ≤ G) (hη : 0 < η)
+    (hs : η ≤ 1 / 1288) (hL : η * L ≤ 4) (n : ℕ) :
+    G * η ^ (n + 1) * L * 4 ^ n * (16 * C * 3 ^ (n + 1)) ≤ 192 * C * G * (3 / 322) ^ n := by
+  rw [gamma_ratio_eq]
+  have hp : 0 ≤ 12 * η := mul_nonneg (by norm_num only) hη.le
+  have hc :=
+    mul_le_mul_of_nonneg_left hL (mul_nonneg (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 48) hC) hG)
+  rw [show 48 * C * G * 4 = 192 * C * G by ring] at hc
+  exact
+    mul_le_mul hc (pow_le_pow_left₀ hp (by linarith only [hs]) n) (pow_nonneg hp n)
+      (mul_nonneg (mul_nonneg (by norm_num only) hC) hG)
+
 /--
 Inputs: a small positive scale, a conductor-height logarithm bound, and an order satisfying the
 uniform gamma-absorption threshold.
@@ -268,74 +310,14 @@ theorem gamma_halfDetector_le {η t G : ℝ} {q : ℕ} (hq : 2 ≤ q) (hη : 0 <
     (hthreshold : 192 * ((localMultiplicityCap : ℝ) + 1) * G * ((3 : ℝ) / 322) ^ n < 1) :
     G * η ^ (n + 1) * (Real.log (4 * |t| + 4) + 1) * 4 ^ n ≤
       (1 / (16 * ((localMultiplicityCap : ℝ) + 1))) * (1 / (3 : ℝ)) ^ (n + 1) := by
-  let cap : ℝ := localMultiplicityCap
-  let u : ℝ := |t|
-  have hu : 0 ≤ u := abs_nonneg t
-  have hqcast : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
-  have hQpos : 0 < (q : ℝ) * (u + 3) :=
-    mul_pos (zero_lt_two.trans_le hqcast) (add_pos_of_nonneg_of_pos hu (by norm_num only))
-  have hargpos : 0 < 4 * u + 4 := by linarith only [hu]
-  have hargle : 4 * u + 4 ≤ 2 * ((q : ℝ) * (u + 3)) := by nlinarith only [hu, hqcast]
-  have hlog := Real.log_le_log hargpos hargle
-  rw [Real.log_mul (by norm_num only : (2 : ℝ) ≠ 0) (ne_of_gt hQpos)] at hlog
-  have hlog2raw := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num only)
-  have hlog2 : Real.log (2 : ℝ) ≤ 1 := by
-    simpa only [show (2 : ℝ) - 1 = 1 by norm_num only] using hlog2raw
-  have hηlog2 : η * Real.log 2 ≤ η := by
-    calc
-      η * Real.log 2 ≤ η * 1 := mul_le_mul_of_nonneg_left hlog2 hη.le
-      _ = η := by rw [mul_one]
-  have hscale' : η * Real.log ((q : ℝ) * (u + 3)) ≤ 3 := by simpa only [u] using hscale
-  have hηlogarg : η * (Real.log (4 * u + 4) + 1) ≤ 4 := by
-    calc
-      η * (Real.log (4 * u + 4) + 1) ≤ η * (Real.log 2 + Real.log ((q : ℝ) * (u + 3)) + 1) := by
-        exact mul_le_mul_of_nonneg_left (by linarith only [hlog]) hη.le
-      _ = η * Real.log 2 + η * Real.log ((q : ℝ) * (u + 3)) + η := by ring
-      _ ≤ η + 3 + η := by nlinarith only [hηlog2, hscale']
-      _ ≤ 4 := by nlinarith only [hηsmall]
-  have hbase : 12 * η ≤ (3 : ℝ) / 322 := by nlinarith only [hηsmall]
-  have hc : 0 < cap + 1 := add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one
-  have hbase0 : 0 ≤ 12 * η := mul_nonneg (by norm_num only) hη.le
-  have hpow := pow_le_pow_left₀ hbase0 hbase n
-  have hcoef : 48 * (cap + 1) * G * (η * (Real.log (4 * u + 4) + 1)) ≤ 192 * (cap + 1) * G := by
-    calc
-      48 * (cap + 1) * G * (η * (Real.log (4 * u + 4) + 1)) ≤ 48 * (cap + 1) * G * 4 :=
-        mul_le_mul_of_nonneg_left hηlogarg (mul_nonneg (mul_nonneg (by norm_num only) hc.le) hG)
-      _ = 192 * (cap + 1) * G := by ring
-  have hthreshold' : 192 * (cap + 1) * G * ((3 : ℝ) / 322) ^ n < 1 := by
-    simpa only [cap] using hthreshold
-  have hpow34 : (3 : ℝ) ^ n * 4 ^ n = (12 : ℝ) ^ n := by
-    calc
-      (3 : ℝ) ^ n * 4 ^ n = (3 * 4) ^ n := by rw [← mul_pow]
-      _ = (12 : ℝ) ^ n := by norm_num only
-  have hpoweta : (12 : ℝ) ^ n * η ^ n = (12 * η) ^ n := by rw [← mul_pow]
-  have hratio :
-    16 * (cap + 1) * (3 : ℝ) ^ (n + 1) * (G * η ^ (n + 1) * (Real.log (4 * u + 4) + 1) * 4 ^ n) <
-      1 := by
-    calc
-      _ =
-          16 * (cap + 1) * ((3 : ℝ) ^ n * 3) *
-            (G * (η ^ n * η) * (Real.log (4 * u + 4) + 1) * 4 ^ n) :=
-        by rw [pow_succ, pow_succ]
-      _ = 48 * (cap + 1) * G * (η * (Real.log (4 * u + 4) + 1)) * (3 ^ n * 4 ^ n * η ^ n) := by ring
-      _ = 48 * (cap + 1) * G * (η * (Real.log (4 * u + 4) + 1)) * (12 ^ n * η ^ n) := by rw [hpow34]
-      _ = 48 * (cap + 1) * G * (η * (Real.log (4 * u + 4) + 1)) * (12 * η) ^ n := by rw [hpoweta]
-      _ ≤ 192 * (cap + 1) * G * ((3 : ℝ) / 322) ^ n := by
-        calc
-          _ ≤ 192 * (cap + 1) * G * (12 * η) ^ n :=
-            mul_le_mul_of_nonneg_right hcoef (pow_nonneg hbase0 _)
-          _ ≤ _ :=
-            mul_le_mul_of_nonneg_left hpow (mul_nonneg (mul_nonneg (by norm_num only) hc.le) hG)
-      _ < 1 := hthreshold'
-  have hdenpos : 0 < 16 * (cap + 1) * (3 : ℝ) ^ (n + 1) :=
-    mul_pos (mul_pos (by norm_num only) hc) (pow_pos (by norm_num only) _)
-  have herr :
-    G * η ^ (n + 1) * (Real.log (4 * u + 4) + 1) * 4 ^ n <
-      1 / (16 * (cap + 1) * (3 : ℝ) ^ (n + 1)) := by
-    apply (lt_div_iff₀ hdenpos).2
-    simpa only [mul_comm, mul_left_comm, mul_assoc] using hratio
+  have hc : 0 < (localMultiplicityCap : ℝ) + 1 :=
+    add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one
+  have hlog := scaled_gamma_log hq hη hηsmall hscale
   rw [one_div_pow, one_div_mul_one_div]
-  exact herr.le
+  refine
+    le_of_lt
+      ((lt_div_iff₀ ?_).mpr ((gamma_ratio_le hc.le hG hη hηsmall hlog n).trans_lt hthreshold))
+  exact mul_pos (mul_pos (by norm_num only) hc) (pow_pos (by norm_num only) _)
 
 /--
 Inputs: a local multiplicity cap and a derivative exponent bounded by a fixed multiple of the
@@ -413,19 +395,12 @@ theorem completed_logDetector {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ 
         Real.exp (-(genusDetectorExponent * (K : ℝ))) ≤
           (η ^ (n + 1) / (n.factorial : ℝ)) *
             ‖iteratedDeriv n (fun z : ℂ => logDeriv χ.completedLFunction z) c‖ := by
-  obtain ⟨_, _, _, _, C, K, m, n, _, _, hK, _, hn, hnm, hmK, hmKC, hraw, hnorm, hCeq⟩ :=
+  obtain ⟨_, _, _, _, C, K, m, n, _, _, hK, _, hn, hnm, hmK, hmKC, _, hnorm, hCeq⟩ :=
     completed_iter_lower hq hχ hp hinv hη hηsmall 2 le_rfl hcre hcim hρre hzero hc
-  have hCcap := localCap_fixed_le hscale hCeq
-  have hmCap : m ≤ K * localMultiplicityCap := hmKC.trans (Nat.mul_le_mul_left K hCcap)
-  have hscaleExp := localSignal_exp_ge hCcap (Nat.le_trans (by decide : 1 ≤ 2) hK) hmKC
-  refine ⟨K, m, n, hK, hn, hnm, hmK, hmCap, ?_⟩
-  calc
-    Real.exp (-(genusDetectorExponent * (K : ℝ))) ≤ (1 / (8 * ((C : ℝ) + 1))) * (1 / 3 : ℝ) ^ m :=
-      by simpa only [genusDetectorExponent, localMultiplicityCap, neg_mul] using hscaleExp
-    _ ≤
-        (η ^ (n + 1) / (n.factorial : ℝ)) *
-          ‖iteratedDeriv n (fun z : ℂ => logDeriv χ.completedLFunction z) c‖ :=
-      hnorm
+  have hcap := localCap_fixed_le hscale hCeq
+  refine ⟨K, m, n, hK, hn, hnm, hmK, hmKC.trans (Nat.mul_le_mul_left K hcap), le_trans ?_ hnorm⟩
+  simpa only [genusDetectorExponent, localMultiplicityCap, neg_mul] using
+    localSignal_exp_ge hcap (Nat.le_trans (by decide : 1 ≤ 2) hK) hmKC
 
 /--
 Inputs: a near-one zero, a nonzero completed-function center, and a height bound.
@@ -477,29 +452,16 @@ theorem ordinary_transfer {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (
     ⟨massConstA, massConstB, hmassConstA, hmassConstB, C, K, m, n, hKmin', hKupper, hK, _, hn, hnm,
       hmK, hmKC, hraw, _, hCeq⟩ :=
     completed_iter_lower hq hχ hp hinv hη hηsmall Kmin hKmin hcre hcim hρre hzero hc
-  have hCcap := localCap_fixed_le hscale hCeq
-  have hmCap : m ≤ K * localMultiplicityCap := hmKC.trans (Nat.mul_le_mul_left K hCcap)
-  have hheight' : |c.im| ≤ T := by simpa only [hcim] using hheight
-  have hcreLo : 1 ≤ c.re := by
-    rw [hcre]; linarith only [hη]
-  have hcreHi : c.re ≤ 5 / 4 := by
-    rw [hcre]
-    nlinarith only [hηsmall]
-  let A : ℝ := (1 / (8 * ((C : ℝ) + 1))) * (1 / (3 * η)) ^ m * (n.factorial : ℝ)
-  have hA : A ≤ ‖iteratedDeriv n (logDeriv (DirichletCharacter.completedLFunction χ)) c‖ := by
-    simpa only [A] using hraw
-  have hordinary :=
-    hgamma n hχ
-      (by
-        rw [hcre]; linarith only [hη])
-      hcreLo hcreHi hT hheight' (A := A) hA
-  have hKupper' : K ≤ uniformRemoteCutoff q η ρ.im ((C + 1 : ℕ) : ℝ) Kmin := by
-    simpa only [Nat.cast_add, Nat.cast_one] using hKupper
-  have hKupperFixed := hKupper'.trans (remoteCutoff_fixed_le hq hη hηsmall ρ.im hscale C Kmin hCeq)
-  refine
-    ⟨massConstA, massConstB, hmassConstA, hmassConstB, C, K, m, n, hKmin', hKupper, hKupperFixed,
-      hK, hn, hnm, hmK, hmCap, hCeq, ?_⟩
-  simpa only [A] using hordinary
+  have hstrip : 1 < c.re := hcre.symm ▸ lt_add_of_pos_right 1 hη
+  have htop : c.re ≤ 5 / 4 := by
+    rw [hcre]; linarith only [hηsmall]
+  have hremote := remoteCutoff_fixed_le hq hη hηsmall ρ.im hscale C Kmin hCeq
+  rw [Nat.cast_add, Nat.cast_one] at hremote
+  exact
+    ⟨massConstA, massConstB, hmassConstA, hmassConstB, C, K, m, n, hKmin', hKupper,
+      hKupper.trans hremote, hK, hn, hnm, hmK,
+      hmKC.trans (Nat.mul_le_mul_left K (localCap_fixed_le hscale hCeq)), hCeq,
+      hgamma n hχ hstrip hstrip.le htop hT (hcim.symm ▸ hheight) hraw⟩
 
 /-- Normalizing an order-`n` gamma error cancels the factorial. Inverting the quarter
 radius leaves the factor `4 ^ n` used by the absorption estimate. -/
@@ -558,6 +520,16 @@ private theorem signal_cap_le {C : ℕ} (hC : C ≤ localMultiplicityCap) (m : �
         (mul_le_mul_of_nonneg_left (add_le_add (Nat.cast_le.mpr hC) le_rfl) (by norm_num only)))
       (pow_nonneg (by norm_num only) _)
 
+/-- If both the correction and the target are at most half the capped signal,
+their sum fits below the actual signal. This leaves the target after subtraction. -/
+private theorem absorb_half_signal {C m : ℕ} {E B : ℝ} (hC : C ≤ localMultiplicityCap)
+    (he : E ≤ 1 / (16 * ((localMultiplicityCap : ℝ) + 1)) * (1 / 3 : ℝ) ^ m)
+    (hb : B ≤ 1 / (16 * ((localMultiplicityCap : ℝ) + 1)) * (1 / 3 : ℝ) ^ m) :
+    B ≤ 1 / (8 * ((C : ℝ) + 1)) * (1 / 3 : ℝ) ^ m - E := by
+  refine le_sub_iff_add_le.mpr ((add_le_add hb he).trans (le_trans ?_ (signal_cap_le hC m)))
+  rw [show (16 : ℝ) = 8 * 2 by norm_num only, mul_right_comm (8 : ℝ) 2, ← one_div_mul_one_div]
+  exact le_of_eq (by ring)
+
 /-- Once the gamma correction is below half the capped signal, normalizing the
 ordinary lower bound gives the exponential estimate at the same order. -/
 private theorem normalized_ordinary {η G L D : ℝ} {K C n : ℕ} (hη : 0 < η)
@@ -573,11 +545,15 @@ private theorem normalized_ordinary {η G L D : ℝ} {K C n : ℕ} (hη : 0 < η
   have ha := div_pos (pow_pos hη (n + 1)) (Nat.cast_pos.mpr (Nat.factorial_pos n) : (0 : ℝ) < _)
   have hd := mul_le_mul_of_nonneg_left hD ha.le
   rw [mul_sub, scale_zero_signal hη, scale_gamma_error] at hd
-  have hs := signal_cap_le hC (n + 1)
-  have hhalf := half_signal_exp hK hm
-  rw [show (16 : ℝ) = 8 * 2 by norm_num only, mul_right_comm (8 : ℝ) 2, ←
-    one_div_mul_one_div] at herr hhalf
-  linarith only [hs, hd, herr, hhalf]
+  exact (absorb_half_signal hC herr (half_signal_exp hK hm)).trans hd
+
+/-- A positive exponential lower bound for the normalized derivative forces the
+unscaled norm to be positive, since the normalizing factor is nonnegative. -/
+private theorem pos_of_normalized {η D B : ℝ} {n : ℕ} (hη : 0 < η)
+    (hd : Real.exp B ≤ η ^ (n + 1) / (n.factorial : ℝ) * D) : 0 < D := by
+  exact
+    pos_of_mul_pos_right ((Real.exp_pos _).trans_le hd)
+      (div_nonneg (pow_nonneg hη.le _) (Nat.cast_nonneg _))
 
 /--
 Inputs: a primitive nonprincipal character, a near-one completed-function zero, a bounded
@@ -629,8 +605,7 @@ theorem ordinary_fixedGamma {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
               Real.exp (-(eulerDetectorExponent * (K : ℝ))) ≤
                 (η ^ (n + 1) / (n.factorial : ℝ)) *
                   ‖iteratedDeriv n (logDeriv (DirichletCharacter.LFunction χ)) c‖ := by
-  let n₀ := gammaAbsorptionCutoff G
-  let Kmin : ℕ := max (n₀ + 1) Krequested
+  let Kmin := max (gammaAbsorptionCutoff G + 1) Krequested
   have hKmin : 2 ≤ Kmin := hKrequested.trans (le_max_right _ _)
   obtain
     ⟨massConstA, massConstB, hmassConstA, hmassConstB, C, K, m, n, hKmin', hKupper, hKupperFixed,
@@ -638,16 +613,14 @@ theorem ordinary_fixedGamma {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     ordinary_transfer hq hχ hp hinv hη hηsmall Kmin hKmin hcre hcim hρre hzero hc hscale G hgamma
       (T := |ρ.im|) (abs_nonneg ρ.im) (le_rfl)
   subst m
-  have hstart : n₀ + 1 ≤ K := le_trans (le_max_left _ _) hKmin'
-  have hnlarge : n₀ ≤ n := Nat.le_of_succ_le_succ (hstart.trans hmK)
+  obtain ⟨hstart, hrequested⟩ := max_le_iff.mp hKmin'
+  have hnlarge := Nat.le_of_succ_le_succ (hstart.trans hmK)
   have herr := gamma_halfDetector_le hq hη hηsmall hscale hG n (gammaAbsorption_order G n hnlarge)
   have hd := normalized_ordinary hη (localCap_fixed_le hscale hCeq) hK hmCap herr hordinary
-  have hnonneg : 0 ≤ η ^ (n + 1) / (n.factorial : ℝ) :=
-    div_nonneg (pow_nonneg hη.le _) (Nat.cast_nonneg _)
   exact
-    ⟨massConstA, massConstB, hmassConstA, hmassConstB, Kmin, C, K, n + 1, n,
-      le_trans (le_max_right _ _) hKmin', hKupper, hKupperFixed, hKupperFixed, hKmin', hK, hn, rfl,
-      hmK, hmCap, hCeq, pos_of_mul_pos_right ((Real.exp_pos _).trans_le hd) hnonneg, hd⟩
+    ⟨massConstA, massConstB, hmassConstA, hmassConstB, Kmin, C, K, n + 1, n, hrequested, hKupper,
+      hKupperFixed, hKupperFixed, hKmin', hK, hn, rfl, hmK, hmCap, hCeq, pos_of_normalized hη hd,
+      hd⟩
 
 /--
 Inputs: a primitive nonprincipal character, a completed-function zero close to one, a bounded
