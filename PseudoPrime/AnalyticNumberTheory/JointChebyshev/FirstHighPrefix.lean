@@ -27,7 +27,6 @@ theorem first_sharp_prefix :
 theorem first_high_prefix :
     Valid ⟨6539, 6525660194961613, 6525735033785668, 99186924014031, 99187319472619⟩ ∧
       ∀ x : ℝ, 3500 ≤ x → x < 6539 → highEstimate x := by
-  exact sharp_to_high (sharp_weaken (v := 1931) (by decide) (by decide) sharpBatch3500)
-    prefix3500.1
+  exact sharp_to_high (sharp_weaken (v := 1931) (by decide) (by decide) sharpBatch3500) prefix3500.1
 
 end PseudoPrime.AnalyticNumberTheory.JointChebyshev

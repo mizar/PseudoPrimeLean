@@ -18,8 +18,7 @@ namespace PseudoPrime.AnalyticNumberTheory.JointChebyshev
 
 /-- Neither 221 nor 222 is a prime power. Thus the cursor at 221 advances to
 223 with all four ticks unchanged, supplying the next batch's input. -/
-theorem advance_to_223 {l h d e : ℕ} (hs : Valid ⟨221, l, h, d, e⟩) :
-    Valid ⟨223, l, h, d, e⟩ := by
+theorem advance_to_223 {l h d e : ℕ} (hs : Valid ⟨221, l, h, d, e⟩) : Valid ⟨223, l, h, d, e⟩ := by
   have h₁ := prefix_other (n := 220) hs.2 (by decide +kernel) (by decide +kernel)
   exact ⟨Nat.succ_pos 222, prefix_other h₁ (by decide +kernel) (by decide +kernel)⟩
 
@@ -51,8 +50,8 @@ private theorem log_near_223 {x : ℝ} (hl : 221 ≤ x) (hr : x < 223) :
   rw [Real.log_div (by norm_num only) hx.ne', div_sub_one hx.ne'] at h
   have he := log_tick_four (n := 223) (m := 54071) (by decide) (by decide +kernel)
   norm_num only [Nat.cast_ofNat] at he
-  linarith only [he, h, div_le_div_of_nonneg_left (sub_nonneg.mpr hr.le)
-    (by norm_num only : (0 : ℝ) < 221) hl]
+  linarith only [he, h,
+    div_le_div_of_nonneg_left (sub_nonneg.mpr hr.le) (by norm_num only : (0 : ℝ) < 221) hl]
 
 /-- Multiply the near-endpoint error by an upper bound for the square root.
 All coefficients in 223 - x are nonnegative after clearing denominators. -/

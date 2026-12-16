@@ -25,8 +25,8 @@ def ThetaTickBand (c a b e f : ℕ) : Prop :=
 
 /-- Compose closed bands at a common tick. At the shared endpoint either
 interval proves the same inequality. -/
-theorem tick_join {c a b d e f g : ℕ} (h : ThetaTickBand c a b e f)
-    (k : ThetaTickBand c b d f g) : ThetaTickBand c a d e g := by
+theorem tick_join {c a b d e f g : ℕ} (h : ThetaTickBand c a b e f) (k : ThetaTickBand c b d f g) :
+    ThetaTickBand c a d e g := by
   intro he
   obtain ⟨hf, hl⟩ := h he
   obtain ⟨hg, hr⟩ := k hf
@@ -39,8 +39,11 @@ theorem tick_join {c a b d e f g : ℕ} (h : ThetaTickBand c a b e f)
 The resulting increment transports the scaled lower bound to the next tile. -/
 private theorem tick_gain {a b k e f : ℕ} (ha : 0 < a)
     (hg : (k : ℝ) * Real.log a ≤ Chebyshev.theta b - Chebyshev.theta a)
-    (hf : f ≤ e + k * (JointChebyshev.primeTicks JointChebyshev.gridTicks
-      (JointChebyshev.gridTicks 32) a).1)
+    (hf :
+      f ≤
+        e +
+          k *
+            (JointChebyshev.primeTicks JointChebyshev.gridTicks (JointChebyshev.gridTicks 32) a).1)
     (he : (e : ℝ) ≤ JointChebyshev.scale * Chebyshev.theta a) :
     (f : ℝ) ≤ JointChebyshev.scale * Chebyshev.theta b := by
   have hl := (JointChebyshev.primeTicks_sound ha.ne').1
@@ -54,10 +57,12 @@ private theorem tick_gain {a b k e f : ℕ} (ha : 0 < a)
 band. The lower bound for theta is monotone and r is at most the square root
 of every real input in the closed tile. -/
 theorem tick_tile {c a b e f : ℕ} (k r : ℕ) (ha : 0 < a)
-    (hg : (k : ℝ) * Real.log a ≤ Chebyshev.theta b - Chebyshev.theta a)
-    (hs : r ^ 2 ≤ a)
-    (hf : f ≤ e + k * (JointChebyshev.primeTicks JointChebyshev.gridTicks
-      (JointChebyshev.gridTicks 32) a).1)
+    (hg : (k : ℝ) * Real.log a ≤ Chebyshev.theta b - Chebyshev.theta a) (hs : r ^ 2 ≤ a)
+    (hf :
+      f ≤
+        e +
+          k *
+            (JointChebyshev.primeTicks JointChebyshev.gridTicks (JointChebyshev.gridTicks 32) a).1)
     (hw : JointChebyshev.scale * b ≤ e + JointChebyshev.scale * (c * r)) :
     ThetaTickBand c a b e f := by
   intro he
@@ -67,8 +72,10 @@ theorem tick_tile {c a b e f : ℕ} (k r : ℕ) (ha : 0 < a)
   have h₂ := Nat.cast_le (α := ℝ) |>.mpr hw
   simp only [Nat.cast_mul, Nat.cast_add] at h₂
   have h₃ : (b : ℝ) ≤ Chebyshev.theta a + c * (r : ℝ) := by
-    apply le_of_mul_le_mul_left _ (show (0 : ℝ) < JointChebyshev.scale by
-      norm_num only [JointChebyshev.scale, Nat.cast_pow, Nat.cast_ofNat])
+    apply
+      le_of_mul_le_mul_left _
+        (show (0 : ℝ) < JointChebyshev.scale by
+          norm_num only [JointChebyshev.scale, Nat.cast_pow, Nat.cast_ofNat])
     linarith only [he, h₂]
   linarith only [h₁, h₃, hr, Chebyshev.theta_mono hl]
 

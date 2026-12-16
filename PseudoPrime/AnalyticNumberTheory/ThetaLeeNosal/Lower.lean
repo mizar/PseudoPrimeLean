@@ -22,9 +22,10 @@ namespace PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal
 the logarithmic bound with constant 9.25. Bound log L by log 22. -/
 theorem theta_log_comparison {L : ℝ} (hl : 0 < L) (hu : L ≤ 22) :
     RiemannZeta.leeNosalPsiLog L - 35 / 1000 ≤ RiemannZeta.sincLogBound (37 / 4) L := by
-  have hb := (Analysis.rationalLogIntervalCheck_sound
-    (show Analysis.rationalLogIntervalCheck 22 4 18 3 (309105 / 100000) = true from by
-      decide +kernel)).2
+  have hb :=
+    (Analysis.rationalLogIntervalCheck_sound
+        (show Analysis.rationalLogIntervalCheck 22 4 18 3 (309105 / 100000) = true from by
+          decide +kernel)).2
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hb
   have ht := mul_le_mul_of_nonneg_left ((Real.log_le_log hl hu).trans hb) hl.le
   unfold RiemannZeta.leeNosalPsiLog RiemannZeta.sincLogBound
@@ -40,9 +41,10 @@ theorem theta_lower_sinc_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 2657 �
       min (RiemannZeta.leeNosalPsiLog (Real.log x) - 35 / 1000)
         (RiemannZeta.sincLogBound (37 / 4) (Real.log x)) := by
   have hp : 0 < x := by linarith only [hx]
-  have hc := Analysis.rationalLogIntervalCheck_sound
-    (show Analysis.rationalLogIntervalCheck 42488128 25 12 (35 / 2) 18 = true from by
-      decide +kernel)
+  have hc :=
+    Analysis.rationalLogIntervalCheck_sound
+      (show Analysis.rationalLogIntervalCheck 42488128 25 12 (35 / 2) 18 = true from by
+        decide +kernel)
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hc
   rcases le_total (Real.log x) 22 with hu | hu
   · have he := theta_log_comparison (Real.log_pos (by linarith only [hx] : 1 < x)) hu
@@ -60,7 +62,8 @@ Drop the margin from the first simultaneous estimate. -/
 theorem theta_lower_lee_nosal_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 2657 ≤ x) :
     (x - Chebyshev.theta x) / Real.sqrt x ≤
       Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) := by
-  exact ((theta_lower_sinc_of_RH hRH hx).trans (min_le_left _ _)).trans
-    (sub_le_self _ (by norm_num only))
+  exact
+    ((theta_lower_sinc_of_RH hRH hx).trans (min_le_left _ _)).trans
+      (sub_le_self _ (by norm_num only))
 
 end PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal

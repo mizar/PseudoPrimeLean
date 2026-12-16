@@ -24,14 +24,16 @@ def psiEnvelope (x : ℝ) : Prop :=
 Every accepted cell then gives the improved psi estimate for its real inputs. -/
 private theorem checkedLow {a b m u v : ℕ} {s t : Edge} (ha : 0 < a) (hb : b ≤ 1000001)
     (ht : scale * m ≤ 10000 * (primeTicks gridTicks (gridTicks 32) a).1) (hm : (4 : ℝ) ≤ m / 10000)
-    (hnum : 8 * (31416 / 10000) * ((u : ℝ) / v + 299 / 10000) ≤
-      (m / 10000 : ℝ) * (22 / 27 * (m / 10000 : ℝ) - 6864 / 10000))
+    (hnum :
+      8 * (31416 / 10000) * ((u : ℝ) / v + 299 / 10000) ≤
+        (m / 10000 : ℝ) * (22 / 27 * (m / 10000 : ℝ) - 6864 / 10000))
     (extra : ℕ → ℕ) (count : ℕ) (h : batchAccepted a b extra (fun _ ↦ (u, v)) count s t = true) :
     Segment Valid psiMargin s t := by
   apply accepted_segment hb _ h
   intro n x hn _ hx _ hc
-  have hl := (log_tick_four ha ht).trans
-    (Real.log_le_log (Nat.cast_pos.mpr ha) ((Nat.cast_le.mpr hn).trans hx))
+  have hl :=
+    (log_tick_four ha ht).trans
+      (Real.log_le_log (Nat.cast_pos.mpr ha) ((Nat.cast_le.mpr hn).trans hx))
   exact psi_margin_of_lower hm hl (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) hc.1 hnum
 
 /-- Additional integers after each starting cursor in the batch beginning at 101. -/
@@ -73,8 +75,7 @@ private def extra148 : ℕ → ℕ
 
 /-- Replay the low cells starting at 148 and apply the sharp logarithm comparison. -/
 private theorem part148 :
-    Segment Valid psiMargin
-      ⟨148, 141661030304900, 141662420709545, 15017401196067, 15017401196098⟩
+    Segment Valid psiMargin ⟨148, 141661030304900, 141662420709545, 15017401196067, 15017401196098⟩
       ⟨221, 211497687902277, 211500222870905, 17582350553525, 17582350553560⟩ := by
   apply
     checkedLow (a := 148) (b := 221) (m := 49972) (u := 402) (v := 625) (by decide) (by decide)
@@ -91,8 +92,7 @@ private def extra223 : ℕ → ℕ
 
 /-- Include the jump at 223 in the first cell and stop just before 252. -/
 private theorem part223 :
-    Segment Valid psiMargin
-      ⟨223, 211497687902277, 211500222870905, 17582350553525, 17582350553560⟩
+    Segment Valid psiMargin ⟨223, 211497687902277, 211500222870905, 17582350553525, 17582350553560⟩
       ⟨252, 250799892890362, 250802792068729, 18680962842192, 18680962842229⟩ := by
   apply
     checkedLow (a := 223) (b := 252) (m := 54071) (u := 191) (v := 250) (by decide) (by decide)
@@ -105,8 +105,9 @@ theorem psi_margin_of_81 {x : ℝ} (hx : 252 ≤ x)
     (hp : |Chebyshev.psi x - x| ≤ (81 / 100 : ℝ) * Real.sqrt x) : psiMargin x := by
   have he := log_tick_four (n := 252) (m := 55294) (by decide) (by decide +kernel)
   norm_num only [Nat.cast_ofNat] at he
-  exact psi_margin_of_lower (by norm_num only)
-    (he.trans (Real.log_le_log (by norm_num only) hx)) (by norm_num only) hp (by norm_num only)
+  exact
+    psi_margin_of_lower (by norm_num only) (he.trans (Real.log_le_log (by norm_num only) hx))
+      (by norm_num only) hp (by norm_num only)
 
 /-- The 25 ordinary cells, the polynomial near 223 and the existing middle
 prefix give the sharp psi envelope on [101,1423). -/
@@ -123,8 +124,8 @@ theorem psi_margin_low {x : ℝ} (hl : 101 ≤ x) (hr : x < 1423) : psiMargin x 
 /-- Dropping the nonnegative margin recovers the classical finite envelope. -/
 theorem psiMargin.envelope {x : ℝ} (h : psiMargin x) : psiEnvelope x := by
   unfold psiMargin at h
-  exact le_trans h
-    (mul_le_mul_of_nonneg_left (sub_le_self _ (by norm_num only)) (Real.sqrt_nonneg x))
+  exact
+    le_trans h (mul_le_mul_of_nonneg_left (sub_le_self _ (by norm_num only)) (Real.sqrt_nonneg x))
 
 /-- The improved estimate implies the Lee–Nosal envelope on [101,1423). -/
 theorem psi_envelope_low {x : ℝ} (hl : 101 ≤ x) (hr : x < 1423) : psiEnvelope x := by

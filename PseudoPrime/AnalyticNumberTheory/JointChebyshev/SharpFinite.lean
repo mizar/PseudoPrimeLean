@@ -218,57 +218,64 @@ import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch996539
 namespace PseudoPrime.AnalyticNumberTheory.JointChebyshev
 
 /-- Compose the psi-only checks on [86539, 96539) before bounding the power defect. -/
-private theorem group86539 : Segment Valid (sharpEstimate 0)
-    ⟨86539, 86566559281221489, 86567344155290023, 348961863957856, 348966058918126⟩
-    ⟨96539, 96648815437795990, 96649678592660318, 354688711387439, 354692955040586⟩ := by
+private theorem group86539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨86539, 86566559281221489, 86567344155290023, 348961863957856, 348966058918126⟩
+      ⟨96539, 96648815437795990, 96649678592660318, 354688711387439, 354692955040586⟩ := by
   have s21 := segment_comp sharpBatch86539 sharpBatch91539
   exact s21
 
 /-- Compose the psi-only checks on [96539, 106539) before bounding the power defect. -/
-private theorem group96539 : Segment Valid (sharpEstimate 0)
-    ⟨96539, 96648815437795990, 96649678592660318, 354688711387439, 354692955040586⟩
-    ⟨106539, 106549429284512030, 106550353297655247, 375783751498545, 375788393804346⟩ := by
+private theorem group96539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨96539, 96648815437795990, 96649678592660318, 354688711387439, 354692955040586⟩
+      ⟨106539, 106549429284512030, 106550353297655247, 375783751498545, 375788393804346⟩ := by
   have s23 := segment_comp sharpBatch96539 sharpBatch101539
   exact s23
 
 /-- Compose the psi-only checks on [106539, 121539) before bounding the power defect. -/
-private theorem group106539 : Segment Valid (sharpEstimate 0)
-    ⟨106539, 106549429284512030, 106550353297655247, 375783751498545, 375788393804346⟩
-    ⟨121539, 121519610010896173, 121520601328614569, 395201187251517, 395205913841299⟩ := by
+private theorem group106539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨106539, 106549429284512030, 106550353297655247, 375783751498545, 375788393804346⟩
+      ⟨121539, 121519610010896173, 121520601328614569, 395201187251517, 395205913841299⟩ := by
   have s25r := segment_comp sharpBatch111539 sharpBatch116539
   have s25 := segment_comp sharpBatch106539 s25r
   exact s25
 
 /-- Compose the psi-only checks on [121539, 136539) before bounding the power defect. -/
-private theorem group121539 : Segment Valid (sharpEstimate 0)
-    ⟨121539, 121519610010896173, 121520601328614569, 395201187251517, 395205913841299⟩
-    ⟨136539, 136620934511478539, 136622021341265911, 422348991608372, 422354214641944⟩ := by
+private theorem group121539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨121539, 121519610010896173, 121520601328614569, 395201187251517, 395205913841299⟩
+      ⟨136539, 136620934511478539, 136622021341265911, 422348991608372, 422354214641944⟩ := by
   have s28r := segment_comp sharpBatch126539 sharpBatch131539
   have s28 := segment_comp sharpBatch121539 s28r
   exact s28
 
 /-- Compose the psi-only checks on [136539, 156539) before bounding the power defect. -/
-private theorem group136539 : Segment Valid (sharpEstimate 0)
-    ⟨136539, 136620934511478539, 136622021341265911, 422348991608372, 422354214641944⟩
-    ⟨156539, 156595255550532633, 156596572739483630, 450090008633458, 450095613867576⟩ := by
+private theorem group136539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨136539, 136620934511478539, 136622021341265911, 422348991608372, 422354214641944⟩
+      ⟨156539, 156595255550532633, 156596572739483630, 450090008633458, 450095613867576⟩ := by
   have s31l := segment_comp sharpBatch136539 sharpBatch141539
   have s31r := segment_comp sharpBatch146539 sharpBatch151539
   have s31 := segment_comp s31l s31r
   exact s31
 
 /-- Compose the psi-only checks on [156539, 176539) before bounding the power defect. -/
-private theorem group156539 : Segment Valid (sharpEstimate 0)
-    ⟨156539, 156595255550532633, 156596572739483630, 450090008633458, 450095613867576⟩
-    ⟨176539, 176458855475595456, 176460348802168409, 476517386870567, 476523105582838⟩ := by
+private theorem group156539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨156539, 156595255550532633, 156596572739483630, 450090008633458, 450095613867576⟩
+      ⟨176539, 176458855475595456, 176460348802168409, 476517386870567, 476523105582838⟩ := by
   have s35l := segment_comp sharpBatch156539 sharpBatch161539
   have s35r := segment_comp sharpBatch166539 sharpBatch171539
   have s35 := segment_comp s35l s35r
   exact s35
 
 /-- Compose the psi-only checks on [176539, 201539) before bounding the power defect. -/
-private theorem group176539 : Segment Valid (sharpEstimate 0)
-    ⟨176539, 176458855475595456, 176460348802168409, 476517386870567, 476523105582838⟩
-    ⟨201539, 201467683251723675, 201469340429682681, 507973543428502, 507979627855476⟩ := by
+private theorem group176539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨176539, 176458855475595456, 176460348802168409, 476517386870567, 476523105582838⟩
+      ⟨201539, 201467683251723675, 201469340429682681, 507973543428502, 507979627855476⟩ := by
   have s39l := segment_comp sharpBatch176539 sharpBatch181539
   have s39rr := segment_comp sharpBatch191539 sharpBatch196539
   have s39r := segment_comp sharpBatch186539 s39rr
@@ -276,9 +283,10 @@ private theorem group176539 : Segment Valid (sharpEstimate 0)
   exact s39
 
 /-- Compose the psi-only checks on [201539, 226539) before bounding the power defect. -/
-private theorem group201539 : Segment Valid (sharpEstimate 0)
-    ⟨201539, 201467683251723675, 201469340429682681, 507973543428502, 507979627855476⟩
-    ⟨226539, 226564048406585613, 226565830273712052, 542700239780932, 542706527944601⟩ := by
+private theorem group201539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨201539, 201467683251723675, 201469340429682681, 507973543428502, 507979627855476⟩
+      ⟨226539, 226564048406585613, 226565830273712052, 542700239780932, 542706527944601⟩ := by
   have s44l := segment_comp sharpBatch201539 sharpBatch206539
   have s44rr := segment_comp sharpBatch216539 sharpBatch221539
   have s44r := segment_comp sharpBatch211539 s44rr
@@ -286,9 +294,10 @@ private theorem group201539 : Segment Valid (sharpEstimate 0)
   exact s44
 
 /-- Compose the psi-only checks on [226539, 256539) before bounding the power defect. -/
-private theorem group226539 : Segment Valid (sharpEstimate 0)
-    ⟨226539, 226564048406585613, 226565830273712052, 542700239780932, 542706527944601⟩
-    ⟨256539, 256605331295637934, 256607231429693859, 577800715583523, 577807356830686⟩ := by
+private theorem group226539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨226539, 226564048406585613, 226565830273712052, 542700239780932, 542706527944601⟩
+      ⟨256539, 256605331295637934, 256607231429693859, 577800715583523, 577807356830686⟩ := by
   have s49lr := segment_comp sharpBatch231539 sharpBatch236539
   have s49l := segment_comp sharpBatch226539 s49lr
   have s49rr := segment_comp sharpBatch246539 sharpBatch251539
@@ -297,9 +306,10 @@ private theorem group226539 : Segment Valid (sharpEstimate 0)
   exact s49
 
 /-- Compose the psi-only checks on [256539, 306539) before bounding the power defect. -/
-private theorem group256539 : Segment Valid (sharpEstimate 0)
-    ⟨256539, 256605331295637934, 256607231429693859, 577800715583523, 577807356830686⟩
-    ⟨306539, 306454995417763145, 306457397240772409, 617179685752607, 617187194586000⟩ := by
+private theorem group256539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨256539, 256605331295637934, 256607231429693859, 577800715583523, 577807356830686⟩
+      ⟨306539, 306454995417763145, 306457397240772409, 617179685752607, 617187194586000⟩ := by
   have s55ll := segment_comp sharpBatch256539 sharpBatch261539
   have s55lrr := segment_comp sharpBatch271539 sharpBatch276539
   have s55lr := segment_comp sharpBatch266539 s55lrr
@@ -312,9 +322,10 @@ private theorem group256539 : Segment Valid (sharpEstimate 0)
   exact s55
 
 /-- Compose the psi-only checks on [306539, 356539) before bounding the power defect. -/
-private theorem group306539 : Segment Valid (sharpEstimate 0)
-    ⟨306539, 306454995417763145, 306457397240772409, 617179685752607, 617187194586000⟩
-    ⟨356539, 356781923285159961, 356784746846589057, 661644851080582, 661653167150248⟩ := by
+private theorem group306539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨306539, 306454995417763145, 306457397240772409, 617179685752607, 617187194586000⟩
+      ⟨356539, 356781923285159961, 356784746846589057, 661644851080582, 661653167150248⟩ := by
   have s65ll := segment_comp sharpBatch306539 sharpBatch311539
   have s65lrr := segment_comp sharpBatch321539 sharpBatch326539
   have s65lr := segment_comp sharpBatch316539 s65lrr
@@ -327,9 +338,10 @@ private theorem group306539 : Segment Valid (sharpEstimate 0)
   exact s65
 
 /-- Compose the psi-only checks on [356539, 411539) before bounding the power defect. -/
-private theorem group356539 : Segment Valid (sharpEstimate 0)
-    ⟨356539, 356781923285159961, 356784746846589057, 661644851080582, 661653167150248⟩
-    ⟨411539, 411349557745615430, 411352730760635390, 725756425004208, 725765817214306⟩ := by
+private theorem group356539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨356539, 356781923285159961, 356784746846589057, 661644851080582, 661653167150248⟩
+      ⟨411539, 411349557745615430, 411352730760635390, 725756425004208, 725765817214306⟩ := by
   have s75ll := segment_comp sharpBatch356539 sharpBatch361539
   have s75lrr := segment_comp sharpBatch371539 sharpBatch376539
   have s75lr := segment_comp sharpBatch366539 s75lrr
@@ -343,9 +355,10 @@ private theorem group356539 : Segment Valid (sharpEstimate 0)
   exact s75
 
 /-- Compose the psi-only checks on [411539, 476539) before bounding the power defect. -/
-private theorem group411539 : Segment Valid (sharpEstimate 0)
-    ⟨411539, 411349557745615430, 411352730760635390, 725756425004208, 725765817214306⟩
-    ⟨476539, 476622914592591850, 476626382889250586, 777716877009608, 777726748583835⟩ := by
+private theorem group411539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨411539, 411349557745615430, 411352730760635390, 725756425004208, 725765817214306⟩
+      ⟨476539, 476622914592591850, 476626382889250586, 777716877009608, 777726748583835⟩ := by
   have s86llr := segment_comp sharpBatch416539 sharpBatch421539
   have s86ll := segment_comp sharpBatch411539 s86llr
   have s86lrr := segment_comp sharpBatch431539 sharpBatch436539
@@ -361,9 +374,10 @@ private theorem group411539 : Segment Valid (sharpEstimate 0)
   exact s86
 
 /-- Compose the psi-only checks on [476539, 571539) before bounding the power defect. -/
-private theorem group476539 : Segment Valid (sharpEstimate 0)
-    ⟨476539, 476622914592591850, 476626382889250586, 777716877009608, 777726748583835⟩
-    ⟨571539, 571416396792137200, 571420550315734517, 843133909163522, 843144774634924⟩ := by
+private theorem group476539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨476539, 476622914592591850, 476626382889250586, 777716877009608, 777726748583835⟩
+      ⟨571539, 571416396792137200, 571420550315734517, 843133909163522, 843144774634924⟩ := by
   have s99lll := segment_comp sharpBatch476539 sharpBatch481539
   have s99llr := segment_comp sharpBatch486539 sharpBatch491539
   have s99ll := segment_comp s99lll s99llr
@@ -385,9 +399,10 @@ private theorem group476539 : Segment Valid (sharpEstimate 0)
   exact s99
 
 /-- Compose the psi-only checks on [571539, 686539) before bounding the power defect. -/
-private theorem group571539 : Segment Valid (sharpEstimate 0)
-    ⟨571539, 571416396792137200, 571420550315734517, 843133909163522, 843144774634924⟩
-    ⟨686539, 686412368585099605, 686417547019080632, 920996545007128, 921008049638333⟩ := by
+private theorem group571539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨571539, 571416396792137200, 571420550315734517, 843133909163522, 843144774634924⟩
+      ⟨686539, 686412368585099605, 686417547019080632, 920996545007128, 921008049638333⟩ := by
   have s118lll := segment_comp sharpBatch571539 sharpBatch576539
   have s118llrr := segment_comp sharpBatch586539 sharpBatch591539
   have s118llr := segment_comp sharpBatch581539 s118llrr
@@ -413,9 +428,10 @@ private theorem group571539 : Segment Valid (sharpEstimate 0)
   exact s118
 
 /-- Compose the psi-only checks on [686539, 841539) before bounding the power defect. -/
-private theorem group686539 : Segment Valid (sharpEstimate 0)
-    ⟨686539, 686412368585099605, 686417547019080632, 920996545007128, 921008049638333⟩
-    ⟨841539, 841613699477514666, 841619776629808475, 1012022610967268, 1012035023523210⟩ := by
+private theorem group686539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨686539, 686412368585099605, 686417547019080632, 920996545007128, 921008049638333⟩
+      ⟨841539, 841613699477514666, 841619776629808475, 1012022610967268, 1012035023523210⟩ := by
   have s141lllr := segment_comp sharpBatch691539 sharpBatch696539
   have s141lll := segment_comp sharpBatch686539 s141lllr
   have s141llrl := segment_comp sharpBatch701539 sharpBatch706539
@@ -449,9 +465,10 @@ private theorem group686539 : Segment Valid (sharpEstimate 0)
   exact s141
 
 /-- Compose the psi-only checks on [841539, 1000000) before bounding the power defect. -/
-private theorem group841539 : Segment Valid (sharpEstimate 0)
-    ⟨841539, 841613699477514666, 841619776629808475, 1012022610967268, 1012035023523210⟩
-    ⟨1000000, 999586518104918955, 999593238652839812, 1102422326452684, 1102435268224133⟩ := by
+private theorem group841539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨841539, 841613699477514666, 841619776629808475, 1012022610967268, 1012035023523210⟩
+      ⟨1000000, 999586518104918955, 999593238652839812, 1102422326452684, 1102435268224133⟩ := by
   have s172llll := segment_comp sharpBatch841539 sharpBatch846539
   have s172lllr := segment_comp sharpBatch851539 sharpBatch856539
   have s172lll := segment_comp s172llll s172lllr
@@ -487,9 +504,10 @@ private theorem group841539 : Segment Valid (sharpEstimate 0)
 
 /-- Compose the high batches on [3500, 1000000). Bound the power defect once
 per group of psi-only segments and retain both sharp estimates. -/
-public theorem sharp_high : Segment Valid (sharpEstimate 1938)
-    ⟨3500, 3483879109733892, 3483920680466223, 74422413522765, 74422413522895⟩
-    ⟨1000000, 999586518104918955, 999593238652839812, 1102422326452684, 1102435268224133⟩ := by
+public theorem sharp_high :
+    Segment Valid (sharpEstimate 1938)
+      ⟨3500, 3483879109733892, 3483920680466223, 74422413522765, 74422413522895⟩
+      ⟨1000000, 999586518104918955, 999593238652839812, 1102422326452684, 1102435268224133⟩ := by
   have g12 := sharp_defect sharpBatch41539 (by decide +kernel)
   have g13 := sharp_defect sharpBatch46539 (by decide +kernel)
   have g14 := sharp_defect sharpBatch51539 (by decide +kernel)
@@ -515,9 +533,7 @@ public theorem sharp_high : Segment Valid (sharpEstimate 1938)
   have g141 := sharp_defect group686539 (by decide +kernel)
   have g172 := sharp_defect group841539 (by decide +kernel)
   have hjoinllll :=
-    segment_comp
-      (sharp_weaken (v := 1931) (by decide) (by decide) sharpBatch3500)
-      sharpBatch6539
+    segment_comp (sharp_weaken (v := 1931) (by decide) (by decide) sharpBatch3500) sharpBatch6539
   have hjoinlllr := segment_comp sharpBatch11539 sharpBatch16539
   have hjoinlll := segment_comp hjoinllll hjoinlllr
   have hjoinllrl := segment_comp sharpBatch21539 sharpBatch26539
@@ -554,17 +570,15 @@ public theorem sharp_high : Segment Valid (sharpEstimate 1938)
 
 /-- Weaken the three local theta bounds from 2657 to 3500 and compose the
 resulting segments at their common threshold. -/
-public theorem sharp_before_high : Segment Valid (sharpEstimate 1938)
-    ⟨2657, 2624016843000490, 2624050214203841, 64765146252886, 64765146253001⟩
-    ⟨3500, 3483879109733892, 3483920680466223, 74422413522765, 74422413522895⟩ := by
+public theorem sharp_before_high :
+    Segment Valid (sharpEstimate 1938)
+      ⟨2657, 2624016843000490, 2624050214203841, 64765146252886, 64765146253001⟩
+      ⟨3500, 3483879109733892, 3483920680466223, 74422413522765, 74422413522895⟩ := by
   have hjoinr :=
-    segment_comp
-      (sharp_weaken (v := 1868) (by decide) (by decide) sharpBatch3100)
+    segment_comp (sharp_weaken (v := 1868) (by decide) (by decide) sharpBatch3100)
       (sharp_weaken (v := 1900) (by decide) (by decide) sharpBatch3295)
   have hjoin :=
-    segment_comp
-      (sharp_weaken (v := 1789) (by decide) (by decide) sharpBatch2657)
-      hjoinr
+    segment_comp (sharp_weaken (v := 1789) (by decide) (by decide) sharpBatch2657) hjoinr
   exact hjoin
 
 /-- For every real x from 2657 through one million, both sharp estimates hold.

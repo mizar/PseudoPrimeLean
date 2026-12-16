@@ -126,32 +126,26 @@ private theorem transition_defect {L : ℝ} (hl : 22 ≤ L) (hu : L ≤ 53 / 2) 
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h0 h1 h2 h3 h4
   have e0 : Real.exp (-L / 4) ≤ 1 / 240 := by
     rw [← neg_neg (-L / 4), Real.exp_neg, one_div]
-    exact inv_anti₀ (by norm_num only) (h0.trans
-      (Real.exp_le_exp.mpr (by linarith only [hl])))
+    exact inv_anti₀ (by norm_num only) (h0.trans (Real.exp_le_exp.mpr (by linarith only [hl])))
   have e1 : Real.exp (-L / 6) ≤ 1 / 39 := by
     rw [← neg_neg (-L / 6), Real.exp_neg, one_div]
-    exact inv_anti₀ (by norm_num only) (h1.trans
-      (Real.exp_le_exp.mpr (by linarith only [hl])))
+    exact inv_anti₀ (by norm_num only) (h1.trans (Real.exp_le_exp.mpr (by linarith only [hl])))
   have e2 : Real.exp (-L / 3) ≤ 1 / 1500 := by
     rw [← neg_neg (-L / 3), Real.exp_neg, one_div]
-    exact inv_anti₀ (by norm_num only) (h2.trans
-      (Real.exp_le_exp.mpr (by linarith only [hl])))
+    exact inv_anti₀ (by norm_num only) (h2.trans (Real.exp_le_exp.mpr (by linarith only [hl])))
   have e3 : Real.exp (-3 * L / 10) ≤ 1 / 730 := by
     rw [← neg_neg (-3 * L / 10), Real.exp_neg, one_div]
-    exact inv_anti₀ (by norm_num only) (h3.trans
-      (Real.exp_le_exp.mpr (by linarith only [hl])))
+    exact inv_anti₀ (by norm_num only) (h3.trans (Real.exp_le_exp.mpr (by linarith only [hl])))
   have e4 : Real.exp (-2 * L / 5) ≤ 1 / 6500 := by
     rw [← neg_neg (-2 * L / 5), Real.exp_neg, one_div]
-    exact inv_anti₀ (by norm_num only) (h4.trans
-      (Real.exp_le_exp.mpr (by linarith only [hl])))
+    exact inv_anti₀ (by norm_num only) (h4.trans (Real.exp_le_exp.mpr (by linarith only [hl])))
   linarith only [e0, e1, e2, e3, e4]
 
 /-- Under RH the normalized lower theta error at log x ≥ 22 is bounded
 by the absolute psi error plus 1.032. Split the prime powers at 53/2. -/
 private theorem theta_from_psi (hRH : RiemannHypothesis) {x : ℝ} (hx : 0 < x)
     (hl : 22 ≤ Real.log x) :
-    (x - Chebyshev.theta x) / Real.sqrt x ≤
-      |Chebyshev.psi x - x| / Real.sqrt x + 1032 / 1000 := by
+    (x - Chebyshev.theta x) / Real.sqrt x ≤ |Chebyshev.psi x - x| / Real.sqrt x + 1032 / 1000 := by
   have hd : (Chebyshev.psi x - Chebyshev.theta x) / Real.sqrt x ≤ 1032 / 1000 := by
     rcases le_total (Real.log x) (53 / 2) with ht | ht
     · simpa only [Real.exp_log hx] using transition_defect hl ht
@@ -174,8 +168,8 @@ theorem theta_lower_sinc_high (hRH : RiemannHypothesis) {x : ℝ} (hx : 1000000 
   have h18 : 18 ≤ Real.log x := by linarith only [hl]
   apply le_min
   · rcases le_total (Real.log x) (89 / 4) with hu | hu
-    · linarith only [h, RiemannZeta.psi_sinc_transition hRH hx hl hu,
-        RiemannZeta.sinc_gap_18 h18, RiemannZeta.lee_gap_22 hl]
+    · linarith only [h, RiemannZeta.psi_sinc_transition hRH hx hl hu, RiemannZeta.sinc_gap_18 h18,
+        RiemannZeta.lee_gap_22 hl]
     linarith only [h, RiemannZeta.psi_log_high hRH hx, RiemannZeta.lee_gap_2225 hu]
   linarith only [h, RiemannZeta.psi_sinc_high hRH hx h18, RiemannZeta.sinc_gap_22 hl]
 

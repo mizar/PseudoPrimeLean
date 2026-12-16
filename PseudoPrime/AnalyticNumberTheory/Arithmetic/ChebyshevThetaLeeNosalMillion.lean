@@ -21,7 +21,6 @@ a margin of 35/1000 across five bands, including the final endpoint. -/
 theorem theta_lee_nosal_2657_million {x : ℝ} (hl : 2657 ≤ x) (hr : x ≤ 1000000) :
     |Chebyshev.theta x - x| / Real.sqrt x ≤
       Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) := by
-  exact (JointChebyshev.theta_margin_million hl hr).trans
-    (sub_le_self _ (by norm_num only))
+  exact (JointChebyshev.theta_margin_million hl hr).trans (sub_le_self _ (by norm_num only))
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

@@ -16,19 +16,16 @@ namespace PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal
 /-- At grid index 22456, round the signed phase upper bound upward
 to thousandths. Kernel evaluation certifies this shared endpoint. -/
 public theorem sharedNode22456 :
-    RiemannZeta.sincPhaseUpper (22456 / 1024 : ℚ) ≤ (453 / 1000 : ℚ) := by
-  decide +kernel
+    RiemannZeta.sincPhaseUpper (22456 / 1024 : ℚ) ≤ (453 / 1000 : ℚ) := by decide +kernel
 
 /-- At grid index 22490, round the signed phase upper bound upward
 to thousandths. Kernel evaluation certifies this shared endpoint. -/
 public theorem sharedNode22490 :
-    RiemannZeta.sincPhaseUpper (22490 / 1024 : ℚ) ≤ (335 / 1000 : ℚ) := by
-  decide +kernel
+    RiemannZeta.sincPhaseUpper (22490 / 1024 : ℚ) ≤ (335 / 1000 : ℚ) := by decide +kernel
 
 /-- At grid index 22528, round the signed phase upper bound upward
 to thousandths. Kernel evaluation certifies this shared endpoint. -/
 public theorem sharedNode22528 :
-    RiemannZeta.sincPhaseUpper (22528 / 1024 : ℚ) ≤ (-15 / 1000 : ℚ) := by
-  decide +kernel
+    RiemannZeta.sincPhaseUpper (22528 / 1024 : ℚ) ≤ (-15 / 1000 : ℚ) := by decide +kernel
 
 end PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal

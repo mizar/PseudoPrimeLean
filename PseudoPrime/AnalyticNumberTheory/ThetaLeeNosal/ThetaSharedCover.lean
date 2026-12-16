@@ -350,8 +350,7 @@ private theorem strip08 : phaseStrip (21818 / 1024) (22456 / 1024) := by
 Each closed interval includes both endpoints for the midpoint estimate. -/
 private theorem strip09 : phaseStrip (22456 / 1024) (22528 / 1024) := by
   exact
-    (phaseStrip.join
-      (phaseStrip.of_bounds sharedNode22456 sharedNode22490 (by decide +kernel))
+    (phaseStrip.join (phaseStrip.of_bounds sharedNode22456 sharedNode22490 (by decide +kernel))
       (phaseStrip.of_bounds sharedNode22490 sharedNode22528 (by decide +kernel)))
 
 /-- Join adjacent phase estimates from index 17919 through 22528.
@@ -359,23 +358,9 @@ Each closed interval includes both endpoints for the midpoint estimate. -/
 public theorem shared_phase_cover : phaseStrip (17919 / 1024) (22528 / 1024) := by
   exact
     (phaseStrip.join
-      (phaseStrip.join
-        (phaseStrip.join
-          strip00
-          strip01)
-        (phaseStrip.join
-          strip02
-          (phaseStrip.join
-            strip03
-            strip04)))
-      (phaseStrip.join
-        (phaseStrip.join
-          strip05
-          strip06)
-        (phaseStrip.join
-          strip07
-          (phaseStrip.join
-            strip08
-            strip09))))
+      (phaseStrip.join (phaseStrip.join strip00 strip01)
+        (phaseStrip.join strip02 (phaseStrip.join strip03 strip04)))
+      (phaseStrip.join (phaseStrip.join strip05 strip06)
+        (phaseStrip.join strip07 (phaseStrip.join strip08 strip09))))
 
 end PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal

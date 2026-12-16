@@ -16,7 +16,6 @@ public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpFinite
 namespace PseudoPrime.AnalyticNumberTheory.JointChebyshev
 
 /-- The complete finite high segment with its exact exit state. -/
-theorem high_million : HighSegment := by
-  exact sharp_to_high sharp_high
+theorem high_million : HighSegment := by exact sharp_to_high sharp_high
 
 end PseudoPrime.AnalyticNumberTheory.JointChebyshev

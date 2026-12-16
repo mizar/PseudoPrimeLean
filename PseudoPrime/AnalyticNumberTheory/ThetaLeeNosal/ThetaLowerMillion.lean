@@ -20,8 +20,7 @@ namespace PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal
 /-- Close the initial twelve tiles at 1049152 to recover the historical
 intermediate tick. These are the same cells as in the first sieve window. -/
 private theorem entry1049152 :
-    ((1047925490588994811 : ℕ) : ℝ) ≤
-      JointChebyshev.scale * Chebyshev.theta (1049152 : ℕ) := by
+    ((1047925490588994811 : ℕ) : ℝ) ≤ JointChebyshev.scale * Chebyshev.theta (1049152 : ℕ) := by
   have h₁ := tick_join (tick_join cell1000000 cell1004096) (tick_join cell1008192 cell1012288)
   have h₂ := tick_join (tick_join cell1016384 cell1020480) (tick_join cell1024576 cell1028672)
   have h₃ := tick_join (tick_join cell1032768 cell1036864) (tick_join cell1040960 cell1045056)
@@ -30,10 +29,10 @@ private theorem entry1049152 :
 /-- The packed count on (1049152,1050176] supplies a lower bound at 1050624.
 Only this partial tile is needed to retain the old intermediate endpoint. -/
 theorem theta_entry_1050624 : ((5243944 / 5) : ℝ) ≤ Chebyshev.theta 1050624 := by
-  have hg := packed_gain_4096 1049152 1050176 7 74 (by decide) (by decide) (by decide)
-    (by decide +kernel)
-  have hl := JointChebyshev.log_tick_four (n := 1049152) (m := 130000) (by decide)
-    (by decide +kernel)
+  have hg :=
+    packed_gain_4096 1049152 1050176 7 74 (by decide) (by decide) (by decide) (by decide +kernel)
+  have hl :=
+    JointChebyshev.log_tick_four (n := 1049152) (m := 130000) (by decide) (by decide +kernel)
   have he := entry1049152
   norm_num only [JointChebyshev.scale, Nat.cast_pow, Nat.cast_ofNat] at hg hl he
   have hm := Chebyshev.theta_mono (show (1050176 : ℝ) ≤ 1050624 by norm_num only)
@@ -41,8 +40,7 @@ theorem theta_entry_1050624 : ((5243944 / 5) : ℝ) ≤ Chebyshev.theta 1050624 
 
 /-- Through the end of the first window the lower margin follows from the
 joint bound up to one million and coefficient six thereafter. -/
-private theorem first_margin {x : ℝ} (hx : 2657 ≤ x) (hy : x ≤ 1131072) :
-    thetaLowerMargin x := by
+private theorem first_margin {x : ℝ} (hx : 2657 ≤ x) (hy : x ≤ 1131072) : thetaLowerMargin x := by
   rcases le_total x 1000000 with h | h
   · exact lower_margin_million hx h
   exact margin_of_six h ((window1000000 million_tick_le).2 x h hy)

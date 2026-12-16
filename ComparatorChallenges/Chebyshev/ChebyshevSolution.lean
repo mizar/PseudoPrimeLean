@@ -77,8 +77,9 @@ Divide the unconditional joint estimate by the positive square root. -/
 theorem psi_error_le_716_million {x : ℝ} (hx : 1423 ≤ x) (hx' : x ≤ 1000000) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤ (179 / 250 : ℝ) := by
   have hp : 0 < x := lt_of_lt_of_le (by norm_num only) hx
-  exact (div_le_iff₀ (Real.sqrt_pos.mpr hp)).2
-    (PseudoPrime.AnalyticNumberTheory.JointChebyshev.psi_716_million hx hx')
+  exact
+    (div_le_iff₀ (Real.sqrt_pos.mpr hp)).2
+      (PseudoPrime.AnalyticNumberTheory.JointChebyshev.psi_716_million hx hx')
 
 /-- For real `x` in `[2657, 1000000]`, the normalized absolute θ error is
 at most `969 / 500`.
@@ -86,8 +87,9 @@ Divide the unconditional joint estimate by the positive square root. -/
 theorem theta_error_le_1938_million {x : ℝ} (hx : 2657 ≤ x) (hx' : x ≤ 1000000) :
     |Chebyshev.theta x - x| / Real.sqrt x ≤ (969 / 500 : ℝ) := by
   have hp : 0 < x := lt_of_lt_of_le (by norm_num only) hx
-  exact (div_le_iff₀ (Real.sqrt_pos.mpr hp)).2
-    (PseudoPrime.AnalyticNumberTheory.JointChebyshev.theta_1938_million hx hx')
+  exact
+    (div_le_iff₀ (Real.sqrt_pos.mpr hp)).2
+      (PseudoPrime.AnalyticNumberTheory.JointChebyshev.theta_1938_million hx hx')
 
 /-- For real `x` in `[101, 1000000]`, the normalized absolute ψ error is
 at most the Lee–Nosal coefficient minus `299 / 10000`.

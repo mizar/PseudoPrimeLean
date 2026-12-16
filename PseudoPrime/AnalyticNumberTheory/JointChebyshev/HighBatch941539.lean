@@ -19,19 +19,23 @@ namespace PseudoPrime.AnalyticNumberTheory.JointChebyshev
 
 /-- Replay 12 packed cells from the specified valid prefix at 941539.
 The exit prefix at 946539 and the sharp bounds hold by kernel reduction. -/
-public theorem sharpBatch941539 : Segment Valid (sharpEstimate 0)
-    ⟨941539, 941762472428818080, 941768969632513838, 1067965440766627, 1067978159843455⟩
-    ⟨946539, 946694669996915947, 946701188663639853, 1074843766737711, 1074856551461252⟩ := by
-  apply sharp_batch (w := 2500) (v := 0) (by decide) (by decide) (by decide)
-    (by intro h; exact (h rfl).elim)
-    0x729b76eda1705ab63d977ade183c32 12
+public theorem sharpBatch941539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨941539, 941762472428818080, 941768969632513838, 1067965440766627, 1067978159843455⟩
+      ⟨946539, 946694669996915947, 946701188663639853, 1074843766737711, 1074856551461252⟩ := by
+  apply
+    sharp_batch (w := 2500) (v := 0) (by decide) (by decide) (by decide)
+      (by
+        intro h; exact (h rfl).elim)
+      0x729b76eda1705ab63d977ade183c32 12
   decide +kernel
 
 /-- Weaken the sharp segment on [941539, 946539) to the original joint estimates.
 The unchanged endpoint states support intermediate prime-counting arguments. -/
-public theorem batch941539 : Segment Valid highEstimate
-    ⟨941539, 941762472428818080, 941768969632513838, 1067965440766627, 1067978159843455⟩
-    ⟨946539, 946694669996915947, 946701188663639853, 1074843766737711, 1074856551461252⟩ := by
+public theorem batch941539 :
+    Segment Valid highEstimate
+      ⟨941539, 941762472428818080, 941768969632513838, 1067965440766627, 1067978159843455⟩
+      ⟨946539, 946694669996915947, 946701188663639853, 1074843766737711, 1074856551461252⟩ := by
   exact sharp_to_high (sharp_defect sharpBatch941539 (by decide +kernel))
 
 end PseudoPrime.AnalyticNumberTheory.JointChebyshev

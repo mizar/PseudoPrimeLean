@@ -55,8 +55,7 @@ theorem psi_piecewise_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ)
 is bounded by the Lee–Nosal logarithmic envelope for all `x ≥ 101`.
 The unconditional finite bound and integrated sinc differences establish
 this estimate under RH alone. Keep the bracket parameters for compatibility. -/
-theorem psi_lee_nosal_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ)
-    (_hmono : StrictMono g)
+theorem psi_lee_nosal_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ) (_hmono : StrictMono g)
     (_hpos : ∀ i, 0 < g i) (_hheight : ∀ i, g i ≤ 100)
     (_hzero : ∀ i, riemannZeta (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 0)
     (_hcount : zeroCount 100 ≤ 58) (_hl : LowZero100LowerBounds g) (_hu : LowZero100UpperBounds g)

@@ -40,8 +40,9 @@ theorem phaseBand_signed_bound (g : Fin 29 → ℝ) (hp : ∀ j, 0 ≤ g j)
   have he : phaseCap v ≤ phaseCap L := by
     unfold phaseCap
     linarith only [hv.2]
-  exact (sub_le_sub_right (add_le_add_left (add_le_add_right (hc.trans he) _) _) _).trans
-    (shared_quadratic hL hR)
+  exact
+    (sub_le_sub_right (add_le_add_left (add_le_add_right (hc.trans he) _) _) _).trans
+      (shared_quadratic hL hR)
 
 /-- The actual signed height-100 midpoint sum, normalized by the square root
 of the right endpoint, satisfies the shared phase inequality throughout the band. -/

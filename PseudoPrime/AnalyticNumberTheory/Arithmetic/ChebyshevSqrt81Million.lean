@@ -26,8 +26,9 @@ The existing unconditional `179 / 250` estimate is stronger on this interval. -/
 theorem psi81_of_1423_le {x : ℝ} (hx : 1423 ≤ x) (hx' : x ≤ 1000000) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ) := by
   apply (div_le_iff₀ (Real.sqrt_pos.2 (by linarith only [hx]))).2
-  exact (JointChebyshev.psi_716_million hx hx').trans
-    (mul_le_mul_of_nonneg_right (by norm_num only) (Real.sqrt_nonneg x))
+  exact
+    (JointChebyshev.psi_716_million hx hx').trans
+      (mul_le_mul_of_nonneg_right (by norm_num only) (Real.sqrt_nonneg x))
 
 /-- The `81 / 100` estimate on `[17, 1000000]` follows from its missing half-open low interval
 `[17, 1423)`. The remaining interval uses the existing unconditional `179 / 250` estimate. -/
@@ -71,8 +72,9 @@ theorem psi81_million {x : ℝ} (hx : 17 ≤ x) (hx' : x ≤ 1000000) :
   rcases lt_or_ge x 101 with h | h
   · exact psi81_initial hx h
   rcases lt_or_ge x 1423 with h' | h'
-  · exact (div_le_iff₀ (Real.sqrt_pos.2 (by linarith only [hx]))).2
-      (JointChebyshev.middle_prefix.2 x h h')
+  · exact
+      (div_le_iff₀ (Real.sqrt_pos.2 (by linarith only [hx]))).2
+        (JointChebyshev.middle_prefix.2 x h h')
   exact psi81_of_1423_le h' hx'
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

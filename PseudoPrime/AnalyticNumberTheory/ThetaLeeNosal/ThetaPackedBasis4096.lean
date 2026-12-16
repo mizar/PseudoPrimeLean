@@ -752,8 +752,8 @@ def packedCount4096 (a d : ℕ) : ℕ :=
 /-- A successful count on a covered dyadic tile bounds the increment of theta.
 Each live odd position contributes at least the logarithm of the left endpoint.
 The estimate is independent of the entrance tick and the desired error coefficient. -/
-theorem packed_gain_4096 (a b d k : ℕ) (ha : 1000000 ≤ a)
-    (hb : b < (4096 + 1) * (4096 + 1)) (he : a + 8 * 2 ^ d = b) (hc : packedCount4096 a d = k) :
+theorem packed_gain_4096 (a b d k : ℕ) (ha : 1000000 ≤ a) (hb : b < (4096 + 1) * (4096 + 1))
+    (he : a + 8 * 2 ^ d = b) (hc : packedCount4096 a d = k) :
     (k : ℝ) * Real.log a ≤ Chebyshev.theta b - Chebyshev.theta a := by
   have ha1 : 1 ≤ a := (by decide : 1 ≤ 1000000).trans ha
   have hwid : 2 * (4 * 2 ^ d) = 8 * 2 ^ d := (Nat.mul_assoc 2 4 (2 ^ d)).symm

@@ -18,13 +18,15 @@ namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
 
 /-- The density and zero-count errors at log height L and relative width d.
 The factor 1.002 accounts for the larger square root in the forward interval. -/
-@[expose] noncomputable def sincDensityError (L d : ℝ) : ℝ :=
+@[expose]
+noncomputable def sincDensityError (L d : ℝ) : ℝ :=
   d * (L / 2 - 1) ^ 2 / 12 + L * d / 12 +
     1002 / 1000 * (26 / 100 * d ^ 2) * (9588 / 10 + 399 / 10 * L)
 
 /-- The full rounding allowance includes the logarithmic term and one
 explicit-formula remainder after division by the width and square root s. -/
-@[expose] noncomputable def sincAllowance (L d s : ℝ) : ℝ :=
+@[expose]
+noncomputable def sincAllowance (L d s : ℝ) : ℝ :=
   sincDensityError L d + 2 / s + 1 / s ^ 2
 
 /-- The reciprocal majorant is below the anchor constant on all three
@@ -36,11 +38,11 @@ private theorem head_range (L : ℝ) : 0 ≤ sincHeadCoeff L ∧ sincHeadCoeff L
 /-- After multiplication by the endpoint ratio, use the shifted quadratic
 for the main term and its square bound for the correction. Divide only
 the two nonnegative error terms by the coarser denominator six. -/
-private theorem scaled_density {L c : ℝ} (hl : 13815 / 1000 ≤ L)
-    (hu : sincWidth L ≤ 1 / 250) (hc : 0 ≤ c) (hs : c ≤ sincArgument L + sincWidth L / 2) :
+private theorem scaled_density {L c : ℝ} (hl : 13815 / 1000 ≤ L) (hu : sincWidth L ≤ 1 / 250)
+    (hc : 0 ≤ c) (hs : c ≤ sincArgument L + sincWidth L / 2) :
     (1 + sincWidth L / 2) * (sincQuadratic c / (2 * Real.pi)) ≤
-      sincQuadratic (sincArgument L) / (2 * Real.pi) +
-        sincWidth L * (L / 2 - 1) ^ 2 / 12 + L * sincWidth L / 12 := by
+      sincQuadratic (sincArgument L) / (2 * Real.pi) + sincWidth L * (L / 2 - 1) ^ 2 / 12 +
+        L * sincWidth L / 12 := by
   have hd := (sincWidth_le hl).1
   have hq := sincQuadratic_le_sq hl hc (hs.trans (sincArgument_shift_le hl hu))
   have hp : 6 ≤ 2 * Real.pi := by linarith only [Real.pi_gt_three]
@@ -53,9 +55,8 @@ private theorem scaled_density {L c : ℝ} (hl : 13815 / 1000 ≤ L)
 
 /-- Bound the scaled tail remainder by the square-width estimate and
 log T ≤ L/2. A positive upper bound suffices even when log T is negative. -/
-private theorem scaled_remainder {β L : ℝ} (hl : 13815 / 1000 ≤ L)
-    (hu : sincWidth L ≤ 1 / 250) (hp : 0 < β)
-    (hb : sincWidth L / (2 + sincWidth L) ≤ β)
+private theorem scaled_remainder {β L : ℝ} (hl : 13815 / 1000 ≤ L) (hu : sincWidth L ≤ 1 / 250)
+    (hp : 0 < β) (hb : sincWidth L / (2 + sincWidth L) ≤ β)
     (he : β ≤ sincWidth L / (2 * (1 - sincWidth L))) :
     (1 + sincWidth L / 2) * (β ^ 2 * (9588 / 10 + 798 / 10 * Real.log ((2 / 5) / β))) ≤
       1002 / 1000 * (26 / 100 * sincWidth L ^ 2) * (9588 / 10 + 399 / 10 * L) := by
@@ -63,20 +64,21 @@ private theorem scaled_remainder {β L : ℝ} (hl : 13815 / 1000 ≤ L)
   have h := Real.log_le_log (div_pos (by norm_num only) hp) (sinc_cut_le_sqrt hl hu hp hb)
   rw [Real.log_exp] at h
   rw [← mul_assoc]
-  have hm := mul_le_mul (by linarith only [hu] : 1 + sincWidth L / 2 ≤ 1002 / 1000)
-    (sinc_beta_square hp hd hu he) (sq_nonneg β) (by norm_num only)
-  exact (mul_le_mul_of_nonneg_left (by linarith only [h] :
-    9588 / 10 + 798 / 10 * Real.log ((2 / 5) / β) ≤ 9588 / 10 + 399 / 10 * L)
-    (mul_nonneg (by linarith only [hd]) (sq_nonneg β))).trans
+  have hm :=
+    mul_le_mul (by linarith only [hu] : 1 + sincWidth L / 2 ≤ 1002 / 1000)
+      (sinc_beta_square hp hd hu he) (sq_nonneg β) (by norm_num only)
+  exact
+    (mul_le_mul_of_nonneg_left
+          (by linarith only [h] :
+            9588 / 10 + 798 / 10 * Real.log ((2 / 5) / β) ≤ 9588 / 10 + 399 / 10 * L)
+          (mul_nonneg (by linarith only [hd]) (sq_nonneg β))).trans
       (mul_le_mul_of_nonneg_right hm (by linarith only [hl]))
 
 /-- The endpoint enlargement costs only the density error. The signed
 head minus the anchor contributes a nonpositive correction. -/
-theorem sinc_scaled_coeff {L β : ℝ} (hl : 13815 / 1000 ≤ L)
-    (hu : sincWidth L ≤ 1 / 250) (hp : 0 < β)
-    (hb : sincWidth L / (2 + sincWidth L) ≤ β)
-    (he : β ≤ sincWidth L / (2 * (1 - sincWidth L)))
-    (hc : 0 ≤ -Real.log (2 * Real.pi * β)) :
+theorem sinc_scaled_coeff {L β : ℝ} (hl : 13815 / 1000 ≤ L) (hu : sincWidth L ≤ 1 / 250)
+    (hp : 0 < β) (hb : sincWidth L / (2 + sincWidth L) ≤ β)
+    (he : β ≤ sincWidth L / (2 * (1 - sincWidth L))) (hc : 0 ≤ -Real.log (2 * Real.pi * β)) :
     (1 + sincWidth L / 2) * (sincTailCoeff β + sincHeadCoeff L) ≤
       sincQuadratic (sincArgument L) / (2 * Real.pi) + sincHeadCoeff L - 748 / 625 +
         sincDensityError L (sincWidth L) := by
@@ -97,7 +99,8 @@ private theorem sqrt_window {x b d : ℝ} (hx : 0 < x) (hd : 0 < d) (hb : b ≤ 
 
 /-- The common error majorant for the two differences uses the central
 square root and the same explicit density correction on both sides. -/
-@[expose] noncomputable def sincCentral (L : ℝ) : ℝ :=
+@[expose]
+noncomputable def sincCentral (L : ℝ) : ℝ :=
   sincQuadratic (sincArgument L) / (2 * Real.pi) + sincHeadCoeff L - 748 / 625 +
     sincDensityError L (sincWidth L)
 
@@ -115,34 +118,39 @@ theorem sinc_endpoint_le (hRH : RiemannHypothesis) {x a b L : ℝ} (hl : 13815 /
   have he : |a - x| ≤ x / 250 := by
     rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hal)]
     linarith only [hbr, hw, mul_le_mul_of_nonneg_left hu hx.le]
-  obtain ⟨hp, hβ⟩ := sincBeta_bounds hx he hab (by
-    linarith only [hw, mul_le_mul_of_nonneg_left hu hx.le])
+  obtain ⟨hp, hβ⟩ :=
+    sincBeta_bounds hx he hab (by linarith only [hw, mul_le_mul_of_nonneg_left hu hx.le])
   obtain ⟨ht, hc⟩ := sinc_cut_of_beta hp hβ
   obtain ⟨h₁, h₂⟩ := sinc_beta_window ha hal hbr hw hd hu
   have hs := sqrt_window hx hd (show b ≤ x + x * sincWidth L by linarith only [hw, hal])
-  apply (mul_le_mul_of_nonneg_right hs
-    (add_nonneg (sincTailCoeff_nonneg hRH hp ht hc) (head_range L).1)).trans
+  apply
+    (mul_le_mul_of_nonneg_right hs
+        (add_nonneg (sincTailCoeff_nonneg hRH hp ht hc) (head_range L).1)).trans
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left (sinc_scaled_coeff hl hu hp h₁ h₂ hc) (Real.sqrt_nonneg x)
 
 /-- Both windows of length h = xd have the common central majorant.
 Use the absolute squeeze before dividing out the square root. -/
 private theorem psi_sinc_central (hRH : RiemannHypothesis) {x h : ℝ}
-    (hl : 13815 / 1000 ≤ Real.log x) (hu : sincWidth (Real.log x) ≤ 1 / 250)
-    (hh : 0 < h) (ha : 1 < x - h) (he : h = x * sincWidth (Real.log x)) :
-    |Chebyshev.psi x - x| ≤ h / 2 +
-      (h * (Real.sqrt x * sincCentral (Real.log x)) + Real.log (2 * Real.pi) * h + 1) / h := by
+    (hl : 13815 / 1000 ≤ Real.log x) (hu : sincWidth (Real.log x) ≤ 1 / 250) (hh : 0 < h)
+    (ha : 1 < x - h) (he : h = x * sincWidth (Real.log x)) :
+    |Chebyshev.psi x - x| ≤
+      h / 2 +
+        (h * (Real.sqrt x * sincCentral (Real.log x)) + Real.log (2 * Real.pi) * h + 1) / h := by
   have hx : 0 < x := by linarith only [ha, hh]
   have hw : h ≤ x / 250 := by linarith only [he, mul_le_mul_of_nonneg_left hu hx.le]
-  have hb := sinc_endpoint_le hRH hl hu (zero_lt_one.trans ha)
-    (sub_le_self x hh.le) le_rfl ((sub_sub_cancel x h).trans he)
-  have hf := sinc_endpoint_le hRH hl hu hx le_rfl
-    (le_add_of_nonneg_right hh.le) ((add_sub_cancel_left x h).trans he)
+  have hb :=
+    sinc_endpoint_le hRH hl hu (zero_lt_one.trans ha) (sub_le_self x hh.le) le_rfl
+      ((sub_sub_cancel x h).trans he)
+  have hf :=
+    sinc_endpoint_le hRH hl hu hx le_rfl (le_add_of_nonneg_right hh.le)
+      ((add_sub_cancel_left x h).trans he)
   apply (psi_sinc_windows hRH hh ha hw hl).trans
   apply add_le_add_right
   apply div_le_div_of_nonneg_right _ hh.le
-  exact max_le (by linarith only [mul_le_mul_of_nonneg_left hb hh.le])
-    (by linarith only [mul_le_mul_of_nonneg_left hf hh.le])
+  exact
+    max_le (by linarith only [mul_le_mul_of_nonneg_left hb hh.le])
+      (by linarith only [mul_le_mul_of_nonneg_left hf hh.le])
 
 /-- The width h equals the square root times t/π and is at least √x.
 The latter absorbs the explicit-formula remainder after normalization. -/
@@ -155,14 +163,14 @@ private theorem sinc_length {x : ℝ} (hx : 0 < x) (hl : 13815 / 1000 ≤ Real.l
     rw [← he, mul_left_comm, ← sq, Real.sq_sqrt hx.le, mul_comm]
   refine ⟨h, ?_⟩
   rw [h]
-  exact le_mul_of_one_le_right (Real.sqrt_nonneg x)
-    ((le_div_iff₀ Real.pi_pos).mpr (by linarith only [hl, Real.pi_lt_d4]))
+  exact
+    le_mul_of_one_le_right (Real.sqrt_nonneg x)
+      ((le_div_iff₀ Real.pi_pos).mpr (by linarith only [hl, Real.pi_lt_d4]))
 
 /-- Divide the common bound by √x. The logarithm is less than two,
 and the unit remainder costs at most 1/s² because the length is at least s. -/
 private theorem sinc_divide {s h E : ℝ} (hs : 0 < s) (hh : s ≤ h) :
-    (h * (s * E) + Real.log (2 * Real.pi) * h + 1) / h ≤
-      (E + 2 / s + 1 / s ^ 2) * s := by
+    (h * (s * E) + Real.log (2 * Real.pi) * h + 1) / h ≤ (E + 2 / s + 1 / s ^ 2) * s := by
   apply (div_le_iff₀ (hs.trans_le hh)).mpr
   have hlog : Real.log (2 * Real.pi) ≤ 2 := by linarith only [Analysis.log_two_mul_pi_lt]
   have hu : 1 ≤ 1 / s ^ 2 * s * h := by

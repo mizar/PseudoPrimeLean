@@ -27,17 +27,23 @@ private theorem packed_margin {x : ℝ} (hx : 1000000 ≤ x) (hy : x ≤ 4248812
   · exact margin_of_six hx (g₆ x hx ha)
   obtain ⟨h₇, g₇⟩ := band7 h₆
   rcases le_total x 8012352 with hb | hb
-  · exact margin_of_tick (n := 3000000) (m := 14914) (by decide)
-      (by norm_num only [Nat.cast_ofNat]; linarith only [ha])
-      (g₇ x ha hb) (by decide +kernel) (by norm_num only) (by norm_num only)
+  · exact
+      margin_of_tick (n := 3000000) (m := 14914) (by decide)
+        (by
+          norm_num only [Nat.cast_ofNat]; linarith only [ha])
+        (g₇ x ha hb) (by decide +kernel) (by norm_num only) (by norm_num only)
   obtain ⟨h₈, g₈⟩ := band8 h₇
   rcases le_total x 20005440 with hc | hc
-  · exact margin_of_tick (n := 8000000) (m := 15894) (by decide)
-      (by norm_num only [Nat.cast_ofNat]; linarith only [hb])
-      (g₈ x hb hc) (by decide +kernel) (by norm_num only) (by norm_num only)
-  exact margin_of_tick (n := 20000000) (m := 16811) (by decide)
-      (by norm_num only [Nat.cast_ofNat]; linarith only [hc])
-    ((band9 h₈).2 x hc hy) (by decide +kernel) (by norm_num only) (by norm_num only)
+  · exact
+      margin_of_tick (n := 8000000) (m := 15894) (by decide)
+        (by
+          norm_num only [Nat.cast_ofNat]; linarith only [hb])
+        (g₈ x hb hc) (by decide +kernel) (by norm_num only) (by norm_num only)
+  exact
+    margin_of_tick (n := 20000000) (m := 16811) (by decide)
+      (by
+        norm_num only [Nat.cast_ofNat]; linarith only [hc])
+      ((band9 h₈).2 x hc hy) (by decide +kernel) (by norm_num only) (by norm_num only)
 
 /-- The lower theta error for real x from 2657 through 42488128 is at most
 the Lee–Nosal coefficient minus 35/1000. Use the sharp joint certificate on

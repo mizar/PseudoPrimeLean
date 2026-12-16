@@ -31,8 +31,9 @@ theorem psi_normalized_margin_million {x : ℝ} (ha : 101 ≤ x) (hb : x ≤ 100
 logarithmic envelope. This follows unconditionally from the finite certificate. -/
 theorem psi_normalized_101_1423 {x : ℝ} (ha : 101 ≤ x) (hb : x < 1423) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤ RiemannZeta.leeNosalPsiLog (Real.log x) := by
-  exact (psi_normalized_margin_million ha (by linarith only [hb])).trans
-    (sub_le_self _ (by norm_num only))
+  exact
+    (psi_normalized_margin_million ha (by linarith only [hb])).trans
+      (sub_le_self _ (by norm_num only))
 
 /-- On `[1423, 1000000]`, the normalized ψ error is at most 4/5. This is the
 unconditional finite square-root certificate expressed as a quotient. -/
@@ -40,8 +41,9 @@ theorem psi_normalized_1423_million {x : ℝ} (ha : 1423 ≤ x) (hb : x ≤ 1000
     |Chebyshev.psi x - x| / Real.sqrt x ≤ (4 / 5 : ℝ) := by
   have hx : 0 < x := by linarith only [ha]
   apply (div_le_iff₀ (Real.sqrt_pos.2 hx)).2
-  exact (JointChebyshev.psi_716_million ha hb).trans
-    (mul_le_mul_of_nonneg_right (by norm_num only) (Real.sqrt_nonneg x))
+  exact
+    (JointChebyshev.psi_716_million ha hb).trans
+      (mul_le_mul_of_nonneg_right (by norm_num only) (Real.sqrt_nonneg x))
 
 /-- The requested piecewise normalized bound holds unconditionally from 101
 through one million. The branch point is 1423, and the finite certificates

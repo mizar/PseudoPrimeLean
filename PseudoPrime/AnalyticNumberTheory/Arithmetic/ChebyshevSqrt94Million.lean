@@ -22,8 +22,9 @@ coefficient `81 / 100` from 17 onward. -/
 theorem psi94_million {x : ℝ} (hx : 11 ≤ x) (hx' : x ≤ 1000000) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤ (47 / 50 : ℝ) := by
   rcases lt_or_ge x 17 with h | h
-  · exact (div_le_iff₀ (Real.sqrt_pos.2 (by linarith only [hx]))).2
-      (JointChebyshev.low_prefix.2.1 x hx h)
+  · exact
+      (div_le_iff₀ (Real.sqrt_pos.2 (by linarith only [hx]))).2
+        (JointChebyshev.low_prefix.2.1 x hx h)
   exact (psi81_million h hx').trans (by norm_num only)
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

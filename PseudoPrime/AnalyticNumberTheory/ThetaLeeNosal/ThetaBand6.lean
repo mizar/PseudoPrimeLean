@@ -29,8 +29,7 @@ namespace PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal
 
 /-- Join the certified tiles on [1000000, 3007040] at matching entrance ticks.
 Each half gives the same coefficient on its closed interval. -/
-public theorem band6 :
-    ThetaTickBand 6 1000000 3007040 998484095778466271 3004967848934055844 := by
+public theorem band6 : ThetaTickBand 6 1000000 3007040 998484095778466271 3004967848934055844 := by
   have hllr := tick_join window1131072 window1262144
   have hll := tick_join window1000000 hllr
   have hlrl := tick_join window1393216 window1524288

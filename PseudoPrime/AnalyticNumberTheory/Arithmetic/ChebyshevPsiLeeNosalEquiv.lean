@@ -34,10 +34,12 @@ theorem riemannHypothesis_iff_psi_lee_nosal :
 [101, ∞). For the converse, drop the second bound and the positive
 margin and invoke the Lee–Nosal equivalence. -/
 theorem riemannHypothesis_iff_psi_sinc :
-    RiemannHypothesis ↔ ∀ x : ℝ, 101 ≤ x →
-      |Chebyshev.psi x - x| / Real.sqrt x ≤
-        min (RiemannZeta.leeNosalPsiLog (Real.log x) - 299 / 10000)
-          (RiemannZeta.sincLogBound (81 / 10) (Real.log x)) := by
+    RiemannHypothesis ↔
+      ∀ x : ℝ,
+        101 ≤ x →
+          |Chebyshev.psi x - x| / Real.sqrt x ≤
+            min (RiemannZeta.leeNosalPsiLog (Real.log x) - 299 / 10000)
+              (RiemannZeta.sincLogBound (81 / 10) (Real.log x)) := by
   refine ⟨fun h _ hx => RiemannZeta.psi_sinc_of_RH h hx, fun h => ?_⟩
   apply riemannHypothesis_iff_psi_lee_nosal.mpr
   intro x hx

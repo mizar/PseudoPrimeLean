@@ -22,8 +22,9 @@ theorem weaken_band {v : ℕ} {x c : ℝ} (h : sharpEstimate v x) (hv : v ≠ 0)
     (hc : (v : ℝ) / 1000 ≤ c) :
     |Chebyshev.psi x - x| ≤ (4 / 5 : ℝ) * Real.sqrt x ∧
       |Chebyshev.theta x - x| ≤ c * Real.sqrt x := by
-  exact ⟨h.1.trans (mul_le_mul_of_nonneg_right (by norm_num only) (Real.sqrt_nonneg x)),
-    (h.2 hv).trans (mul_le_mul_of_nonneg_right hc (Real.sqrt_nonneg x))⟩
+  exact
+    ⟨h.1.trans (mul_le_mul_of_nonneg_right (by norm_num only) (Real.sqrt_nonneg x)),
+      (h.2 hv).trans (mul_le_mul_of_nonneg_right hc (Real.sqrt_nonneg x))⟩
 
 /-- The sharp 2657 batch gives the cursor at 3100 and the traditional bounds
 on [2657,3100) after increasing both coefficients. -/
@@ -35,7 +36,6 @@ theorem prefix3100 :
           |Chebyshev.psi x - x| ≤ (4 / 5 : ℝ) * Real.sqrt x ∧
             |Chebyshev.theta x - x| ≤ (9 / 5 : ℝ) * Real.sqrt x := by
   obtain ⟨ht, h⟩ := sharpBatch2657 theta_entry.1
-  exact ⟨ht, fun x hl hr ↦
-    weaken_band (h x hl hr) (by decide) (by norm_num only)⟩
+  exact ⟨ht, fun x hl hr ↦ weaken_band (h x hl hr) (by decide) (by norm_num only)⟩
 
 end PseudoPrime.AnalyticNumberTheory.JointChebyshev

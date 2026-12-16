@@ -22,7 +22,6 @@ theorem theta_entry :
       ∀ x : ℝ, 1423 ≤ x → x < 2657 → |Chebyshev.psi x - x| ≤ (4 / 5 : ℝ) * Real.sqrt x := by
   obtain ⟨ht, h⟩ := sharpBatch1423 middle_prefix.1
   refine ⟨ht, fun x hl hr ↦ ?_⟩
-  exact (h x hl hr).1.trans
-    (mul_le_mul_of_nonneg_right (by norm_num only) (Real.sqrt_nonneg x))
+  exact (h x hl hr).1.trans (mul_le_mul_of_nonneg_right (by norm_num only) (Real.sqrt_nonneg x))
 
 end PseudoPrime.AnalyticNumberTheory.JointChebyshev

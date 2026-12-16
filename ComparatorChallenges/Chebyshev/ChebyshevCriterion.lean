@@ -59,15 +59,13 @@ theorem theta_sinc {x : ℝ} (hx : 2657 ≤ x) :
 at most `179 / 250`.
 The solution proves this finite bound without assuming RH. -/
 theorem psi_error_le_716_million {x : ℝ} (hx : 1423 ≤ x) (hx' : x ≤ 1000000) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤ (179 / 250 : ℝ) := by
-  sorry
+    |Chebyshev.psi x - x| / Real.sqrt x ≤ (179 / 250 : ℝ) := by sorry
 
 /-- For real `x` in `[2657, 1000000]`, the normalized absolute θ error is
 at most `969 / 500`.
 The solution proves this finite bound without assuming RH. -/
 theorem theta_error_le_1938_million {x : ℝ} (hx : 2657 ≤ x) (hx' : x ≤ 1000000) :
-    |Chebyshev.theta x - x| / Real.sqrt x ≤ (969 / 500 : ℝ) := by
-  sorry
+    |Chebyshev.theta x - x| / Real.sqrt x ≤ (969 / 500 : ℝ) := by sorry
 
 /-- For real `x` in `[101, 1000000]`, the normalized absolute ψ error is
 at most the Lee–Nosal coefficient minus `299 / 10000`.
