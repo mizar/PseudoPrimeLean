@@ -79,13 +79,14 @@ theorem middlePsi_normalized (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 �
     congr 1
     ring
   have hh : x - a = q * s := by
-    dsimp only [a, d]; rw [hsq]; field_simp [hs.ne']; ring
+    dsimp only [a, d]
+    rw [hsq, mul_sub, mul_one, sub_sub_cancel, sq, mul_assoc, mul_div_cancel₀ _ hs.ne', mul_comm]
   have hp : x ^ (3 / 2 : ℝ) * d = q * s ^ 2 := by
     dsimp only [x, s, d]
     rw [← Real.exp_mul, sq, ← Real.exp_add]
     have he : L * (3 / 2) = (L / 2 + L / 2) + L / 2 := by ring
     rw [he, Real.exp_add (L / 2 + L / 2)]
-    field_simp [(Real.exp_pos (L / 2)).ne']
+    rw [mul_assoc, mul_div_cancel₀ _ (Real.exp_pos (L / 2)).ne', mul_comm]
   let B := (A ^ 2 + 3 / 2 * A + 3 / 2) / (2 * Real.pi) - 748 / 625 + 19164 / 10 * β ^ 2
   have hw :
     (x - a) * (x - Chebyshev.psi x) ≤
@@ -97,7 +98,9 @@ theorem middlePsi_normalized (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 �
   apply le_of_mul_le_mul_left (a := q * s) _ (mul_pos hq hs)
   apply hw.trans_eq
   rw [hsq]
-  field_simp [hs.ne', hq.ne']
+  rw [add_mul, add_mul, add_mul, div_mul_cancel₀ _ hs.ne', mul_add (q * s) _ (1 / _ * s),
+    mul_comm (1 / _), ← mul_assoc (q * s) s, mul_assoc q s s, ← sq,
+    mul_div_cancel₀ _ (mul_ne_zero hq.ne' (pow_ne_zero 2 hs.ne'))]
   ring
 
 /-- The generated phase inequality removes the signed midpoint and the quadratic

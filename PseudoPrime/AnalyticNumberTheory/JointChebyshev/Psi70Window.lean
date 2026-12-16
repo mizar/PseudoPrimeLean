@@ -44,7 +44,7 @@ private theorem psiLower_cell {u d : ℕ} (hd : 0 < d) {s : Edge} (hs : Valid s)
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have he := mul_le_mul_of_nonneg_left hi (Nat.cast_nonneg (α := ℝ) u)
   rw [div_mul_eq_mul_div, sub_le_comm, le_div_iff₀ hd']
-  have hpsi := hh.trans (mul_le_mul_of_nonneg_left hm (by positivity))
+  have hpsi := hh.trans (mul_le_mul_of_nonneg_left hm (by norm_num only))
   nlinarith only [hg', he, mul_le_mul_of_nonneg_right hpsi hd'.le,
     mul_le_mul_of_nonneg_right hy hd'.le]
 

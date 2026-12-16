@@ -106,7 +106,8 @@ theorem integral_vertical_eq_of_strip_decay {f : ℂ → ℂ} (hf : Differentiab
         (hb _
               (by
                 rw [hr]; exact hx1)).trans
-          (div_le_div_of_nonneg_left hC (by positivity : 0 < (n : ℝ) + 1) (by linarith only [hn]))
+          (div_le_div_of_nonneg_left hC (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one)
+            (by linarith only [hn]))
     · have hlim : Filter.Tendsto (fun n : ℕ ↦ C / ((n : ℝ) + 1)) Filter.atTop (nhds 0) := by
         simpa only [div_eq_mul_inv, one_mul, mul_zero] using
           (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul C

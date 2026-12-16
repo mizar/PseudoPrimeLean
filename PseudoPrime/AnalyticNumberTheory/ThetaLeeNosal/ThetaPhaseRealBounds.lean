@@ -75,7 +75,11 @@ theorem phaseCell_signed_bound (i : Fin 320) (g : Fin 29 → ℝ) (hp : ∀ j, 0
     node b _ (by linarith only [ha, hab]) (by linarith only [hb]) (phaseNodes_bounds i).2
   simp only [Rat.cast_sub, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] at left
   have hs := RiemannZeta.signed_phase_shifted_cell g hp hu (Rat.cast_le.mpr hab) left right hv
-  have hm := max_le (add_nonneg (le_max_left 0 _) (by positivity)) hs
+  have hm :=
+    max_le
+      (add_nonneg (le_max_left 0 _)
+        (div_nonneg (mul_nonneg (by norm_num only) (sq_nonneg _)) (by norm_num only)))
+      hs
   exact
     (sub_le_sub_right (add_le_add_left (add_le_add_right hm _) _) _).trans (phaseCells_real_bound i)
 

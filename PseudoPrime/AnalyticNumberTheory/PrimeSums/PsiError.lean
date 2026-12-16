@@ -80,11 +80,9 @@ theorem psiSecondOrderBound_unconditional : Arithmetic.PsiSecondOrderBound := by
         (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) hE))
       hh.le
   have he : h + 2 * E * (2 * x) / h = (1 + 128 * B) * x / Real.log x ^ 2 := by
+    rw [add_comm, ← eq_sub_iff_add_eq, div_eq_iff hh.ne']
     dsimp only [h, E]
-    field_simp (disch :=
-      first
-      | exact hx0.ne'
-      | exact hl0.ne')
+    simp only [div_eq_mul_inv, ← inv_pow]
     ring
   exact hp.trans ((add_le_add (le_refl h) hm).trans_eq he)
 

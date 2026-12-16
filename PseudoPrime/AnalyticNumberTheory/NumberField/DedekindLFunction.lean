@@ -177,6 +177,6 @@ theorem imaginaryQuadratic_classNumber_of_residue (q : ℕ) [NeZero q] (hq : 4 <
   rw [hL, imaginaryQuadratic_dedekindZeta_residue q hq K hdeg hd]
   have hs : Real.sqrt q ≠ 0 :=
     ne_of_gt (Real.sqrt_pos.mpr (by exact_mod_cast (lt_trans (by norm_num only : (0 : ℕ) < 4) hq)))
-  field_simp [hs, Real.pi_ne_zero]
+  rw [← mul_assoc, div_mul_div_cancel₀ Real.pi_ne_zero, div_self hs, one_mul]
 
 end PseudoPrime.AnalyticNumberTheory

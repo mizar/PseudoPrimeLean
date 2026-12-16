@@ -358,7 +358,7 @@ theorem middleDensity_le {L : ℝ} (hl : 35 / 2 ≤ L) (hr : L ≤ 53 / 2) :
       73 / 100 + (748 / 1000) * A :=
     middleMoment_le hl hr
   rw [ht, sub_eq_add_neg, ← neg_mul, show -Real.log (2 * Real.pi * β) = c from rfl]
-  field_simp [Real.pi_pos]
+  rw [← div_div, ← div_div, ← add_div, div_le_div_iff_of_pos_right Real.pi_pos]
   nlinarith only [hm, hs, hc.1.trans hc.2]
 
 /-- Throughout the middle band the anchored, damped tail fits the phase-grid
@@ -380,8 +380,7 @@ theorem middleTail_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 ≤ L) (h
   have hb : 1 / 300000 ≤ β ∧ β ≤ 1 / 1998 := RiemannZeta.sinc_beta_bounds hl hr
   have hp : 0 < β := lt_of_lt_of_le (by norm_num only) hb.1
   have ht : 100 ≤ T ∧ Real.log T ≤ 12 := RiemannZeta.sinc_cut_height_bounds hb.1 hb.2
-  have hc : β * T = 2 / 5 := by
-    dsimp only [T]; field_simp [hp.ne']
+  have hc : β * T = 2 / 5 := by exact mul_div_cancel₀ _ hp.ne'
   have he := mul_le_mul_of_nonneg_left ht.2 (sq_nonneg β)
   have hd := middleDensity_le hl hr
   have ha := anchoredTail_moment_le hRH hp ht.1 hc
@@ -411,8 +410,7 @@ theorem middleIntegratedTail_le (hRH : RiemannHypothesis) (S : Finset ℂ)
     change 0 < η / 2 at hp; linarith only [hp]
   let T := (2 / 5) / β
   have ht : 100 ≤ T := (RiemannZeta.sinc_cut_height_bounds hb.1 hb.2).1
-  have hc : β * T = 2 / 5 := by
-    dsimp only [T]; field_simp [hp.ne']
+  have hc : β * T = 2 / 5 := by exact mul_div_cancel₀ _ hp.ne'
   apply (RiemannZeta.integrated_sinc_above_hundred hRH S hz hr hy hx he).trans
   apply
     mul_le_mul_of_nonneg_left _

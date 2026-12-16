@@ -258,7 +258,7 @@ theorem integral_inv_cube_add_mul_I (a b k : ℝ) (hk : k ≠ 0) :
               (2 * ((x : ℂ) + k * Complex.I)⁻¹ ^ (2 - 1) *
                 (-(1 : ℂ) / ((x : ℂ) + k * Complex.I) ^ 2))
         norm_num only [Nat.reduceSub, pow_one]
-        field_simp [hne x]
+        rw [div_eq_mul_inv (-1), ← inv_pow]; ring
     exact hderiv
   · exact ((Continuous.inv₀ (by fun_prop) hne).pow 3).intervalIntegrable a b
 
@@ -292,7 +292,7 @@ theorem I_smul_integral_inv_cube_add_mul_I (a b d : ℝ) (hd : d ≠ 0) :
       · simp only [Complex.ofRealCLM_apply, Complex.ofReal_one, Pi.inv_apply, div_eq_mul_inv,
           inv_pow]
         norm_num only [Nat.reduceSub, pow_one]
-        field_simp [hne y]
+        simp only [← inv_pow]; ring
     exact hderiv
   · exact (continuous_const.mul ((Continuous.inv₀ (by fun_prop) hne).pow 3)).intervalIntegrable a b
 
@@ -2488,9 +2488,7 @@ theorem exists_radius_integral_residue {f h : ℂ → ℂ} {c : ℂ} (hh : Analy
     have hne : z ≠ c := hboundaryNeC z hz
     have hsub : z - c ≠ 0 := sub_ne_zero.mpr hne
     have heqz := heqBoundary z hz
-    have hfz : f z = h z / (z - c) := by
-      field_simp [hsub] at heqz ⊢
-      linear_combination heqz
+    have hfz : f z = h z / (z - c) := by exact (eq_div_iff hsub).2 ((mul_comm _ _).trans heqz)
     have hdslope : dslope h c z = (h z - h c) / (z - c) := by
       rw [dslope_of_ne h hne, slope_def_field]
     simp only [hfz, hdslope]
@@ -2635,16 +2633,15 @@ theorem exists_radius_integral_deriv {f h : ℂ → ℂ} {c : ℂ} (hh : Analyti
     have hsub : z - c ≠ 0 := sub_ne_zero.mpr hne
     have heqz := heqBoundary z hz
     have hfz : f z = h z / (z - c) ^ 2 := by
-      field_simp [hsub] at heqz ⊢
-      linear_combination heqz
+      exact (eq_div_iff (pow_ne_zero 2 hsub)).2 ((mul_comm _ _).trans heqz)
     have hk : dslope h c z = (h z - h c) / (z - c) := by rw [dslope_of_ne h hne, slope_def_field]
     have hkc : dslope h c c = deriv h c := dslope_same h c
     have hdslope : dslope (dslope h c) c z = (h z - h c - deriv h c * (z - c)) / (z - c) ^ 2 := by
       rw [dslope_of_ne (dslope h c) hne, slope_def_field, hk, hkc]
-      field_simp [hsub]
+      rw [div_sub' hsub, div_div, sq, mul_comm (z - c) (deriv h c)]
     simp only [hfz, hdslope]
-    field_simp [hsub]
-    ring
+    simp only [div_eq_mul_inv, ← inv_pow]
+    linear_combination deriv h c * (z - c)⁻¹ * mul_inv_cancel₀ hsub
   unfold rectangleBoundaryIntegral
   exact
     boundaryIntegral_principalParts f (dslope (dslope h c) c) c (h c) (deriv h c) hr
