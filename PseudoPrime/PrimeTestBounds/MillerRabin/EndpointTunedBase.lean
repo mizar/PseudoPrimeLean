@@ -64,15 +64,7 @@ theorem tunedFinite_base_lower (f : LLS.TunedPrimeProfile) {n : ℕ} (hn : 1 < n
   | p79 =>
     norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.FinitePrimeProfile.tunedCap,
       LLS.TunedPrimeProfile.logCap, LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat] at hL hU
-    rw [sharpSelected_eq_low hN (by linarith only [hU]),
-      lowFiniteSelected_eq_refined hn (by linarith only [hL]),
-      refined_eq_pointwise_low hn (by linarith only [hL]) (by linarith only [hU])]
-    have hp :=
-      (LLS.PaperStatements.finiteRound_pointwise_lower .p73 (L := Real.log n)
-          (by
-            norm_num only [LLS.PaperStatements.FiniteRoundCell.left, Rat.cast_div, Rat.cast_ofNat]
-            linarith only [hL])).le
-    simpa only [LLS.PaperStatements.FiniteRoundCell.profile, LLS.FinitePrimeProfile.nextPrime,
-      LLS.TunedPrimeProfile.bound, Nat.cast_ofNat] using hp
+    simpa only [LLS.TunedPrimeProfile.bound, Nat.cast_ofNat] using
+      sharp_ge_79_of_log hn hN (by linarith only [hL]) (by linarith only [hU])
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
