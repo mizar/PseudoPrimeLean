@@ -62,9 +62,7 @@ theorem gaussian_sharp_envelope_le (hRH : RiemannHypothesis) {x l : ℝ} (hx : 0
       Analysis.normalizedGaussianWeight v *
         ∑ n ∈ Finset.Ioc 0 ⌊l * x⌋₊,
           (gammaMellinKernel.summand (1 : DirichletCharacter ℂ 1) (x * Real.exp v) n).re := by
-  have hc : (x * Real.exp v) * (l * Real.exp (-v)) = l * x := by
-    rw [Real.exp_neg]
-    field_simp [(Real.exp_pos v).ne']
+  have hc : (x * Real.exp v) * (l * Real.exp (-v)) = l * x := by rw [mul_comm, gaussian_shift_mul]
   have h :=
     LLS.gamma_level_one_lower_sharp hRH (mul_pos hx (Real.exp_pos v))
       (mul_nonneg hl (Real.exp_pos (-v)).le) (hc ▸ hlx)
@@ -91,14 +89,11 @@ theorem gaussian_sharp_envelope_le (hRH : RiemannHypothesis) {x l : ℝ} (hx : 0
     dsimp only [gaussianSharpLowerEnvelope, Analysis.gaussianGammaCutoffIntegrand,
       Analysis.gaussianGammaProfileIntegrand, gaussianEndpointDensity]
     rw [he, he2, he3]
-    field_simp [(Real.sqrt_pos.mpr hx).ne', (Real.exp_pos v).ne', (Real.exp_pos (v / 2)).ne']
-    have hs := Real.sq_sqrt hx.le
-    have hexp : Real.exp v = Real.exp (v / 2) * Real.exp (v / 2) := by
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    rw [hexp]
-    rw [hs]
+    have hm :
+      x * Real.exp v / (Real.sqrt x * Real.exp (v / 2)) = Real.sqrt x * Real.exp (v / 2) := by
+      rw [← sqrt_gaussian_shift hx, Real.div_sqrt]
+    conv_rhs => rw [sub_div, sub_div, mul_div_right_comm, hm]
+    simp only [neg_mul, div_eq_mul_inv, mul_inv_rev]
     ring
   exact hid.trans_le hw
 

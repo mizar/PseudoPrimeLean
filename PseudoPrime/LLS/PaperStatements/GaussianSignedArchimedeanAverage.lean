@@ -150,7 +150,7 @@ theorem re_gammaCentralArchimedeanIntegral_le_inv {q : ℕ} (χ : DirichletChara
   by_cases htwo : 2 ≤ x
   · have hs := gamma_central_archimedean_integral_re_nonpos χ htwo
     dsimp only [gammaCentralArchimedeanIntegral] at hs ⊢
-    exact hs.trans (by positivity)
+    exact hs.trans (div_nonneg (by norm_num only) hx.le)
   · have hsmall : x < 2 := lt_of_not_ge htwo
     have hn := norm_gamma_central_integral_le_sixty_four_ninths χ hx
     have hre := Complex.re_le_norm (gammaCentralArchimedeanIntegral χ x)
@@ -205,8 +205,8 @@ theorem re_gaussianCentralArchimedeanIntegral_le_inv {q : ℕ} (χ : DirichletCh
   have hfactor (v : ℝ) :
     Analysis.normalizedGaussianWeight v * ((128 / 9 : ℝ) / (x * Real.exp v)) =
       ((128 / 9 : ℝ) / x) * (Analysis.normalizedGaussianWeight v * Real.exp (-v)) := by
-    rw [div_eq_mul_inv, div_eq_mul_inv, Real.exp_neg]
-    field_simp
+    rw [Real.exp_neg, div_mul_eq_div_div, div_eq_mul_inv _ (Real.exp v)]
+    ring
   have hupper :
     MeasureTheory.Integrable
       (fun v : ℝ => Analysis.normalizedGaussianWeight v * ((128 / 9 : ℝ) / (x * Real.exp v))) := by

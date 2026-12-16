@@ -31,12 +31,13 @@ theorem gamma_level_one_sum_lower_relative (hRH : RiemannHypothesis) {h x lambda
       Chebyshev.psi t := by
     have hb := AnalyticNumberTheory.Arithmetic.psi_lower_relative_log_shift hRH hh hh1 ht
     have he : (Real.sqrt t / 10 + 21 / 10) / h = (1 / (10 * h)) * Real.sqrt t + 21 / (10 * h) := by
-      field_simp [hh.ne']
+      rw [add_div, div_div, div_div, one_div_mul_eq_div]
     rw [he] at hb
     linarith only [hb]
   have hb :=
     AnalyticNumberTheory.Arithmetic.exponentialMangoldtSum_lower_of_sqrt_psi
-      (by positivity : 0 ≤ 1 / (10 * h)) hx (mul_nonneg hl hx.le) hp
+      (one_div_pos.mpr (mul_pos (by norm_num only : (0 : ℝ) < 10) hh)).le hx (mul_nonneg hl hx.le)
+      hp
   have hd := div_le_div_of_nonneg_right hb (Real.sqrt_nonneg x)
   rw [gamma_level_one_sum_eq_exponential hx]
   have he :

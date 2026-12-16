@@ -101,12 +101,7 @@ theorem gaussianAverage_const_prefix50000_GRH {q : ℕ} [NeZero q] (hq : 20000 �
         have h :=
           gaussianCharSum_variable_prefix50000_GRH hq χ.val hn hGRH (hsmall χ)
             (by linarith only [hx])
-        have hmpos : (0 : ℝ) < χ.val.conductor :=
-          Nat.cast_pos.mpr (Nat.pos_of_ne_zero χ.val.conductor_ne_zero)
-        have hmq := Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne q)) χ.val.conductor_dvd_level
-        have hlog := Real.log_le_log hmpos (Nat.cast_le.mpr hmq)
-        have hcoef : 0 ≤ (11 / 10 : ℝ) * x ^ (-9 / 16 : ℝ) * (16 / 5) := by positivity
-        have hleft := mul_le_mul_of_nonneg_left hlog hcoef
+        have hleft := gaussian_log_conductor_le χ.val hx
         change F χ ≤ _ at h
         dsimp only [gaussianAmbientErrorPrefix]
         nlinarith only [h, hleft]
@@ -153,12 +148,7 @@ theorem gaussianAverage_const_prefix1000_GRH {q : ℕ} [NeZero q] (hq : 20000 �
         have h :=
           gaussianCharSum_variable_prefix1000_GRH hq χ.val hn hGRH (hsmall χ)
             (by linarith only [hx])
-        have hmpos : (0 : ℝ) < χ.val.conductor :=
-          Nat.cast_pos.mpr (Nat.pos_of_ne_zero χ.val.conductor_ne_zero)
-        have hmq := Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne q)) χ.val.conductor_dvd_level
-        have hlog := Real.log_le_log hmpos (Nat.cast_le.mpr hmq)
-        have hcoef : 0 ≤ (11 / 10 : ℝ) * x ^ (-9 / 16 : ℝ) * (16 / 5) := by positivity
-        have hleft := mul_le_mul_of_nonneg_left hlog hcoef
+        have hleft := gaussian_log_conductor_le χ.val hx
         change F χ ≤ _ at h
         dsimp only [gaussianAmbientErrorPrefix1000]
         nlinarith only [h, hleft]

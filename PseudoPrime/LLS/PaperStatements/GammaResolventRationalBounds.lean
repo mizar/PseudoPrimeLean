@@ -107,9 +107,8 @@ theorem gammaResolvent_integral_main_error_ge {c x : ℝ} (hc : 3 / 4 < c) (hx :
   have hE :
     1 / (c - 1 / 4) - x⁻¹ / (2 * (c - 1 / 4) * (c - 3 / 4)) =
       (1 + x⁻¹) / (c - 1 / 4) - x⁻¹ / (c - 3 / 4) := by
-    have h3 : c * 4 - 1 ≠ 0 := ne_of_gt (by linarith only [hc])
-    have h4 : c * 4 - 3 ≠ 0 := ne_of_gt (by linarith only [hc])
-    field_simp [h1, h2, h3, h4, hx.ne']
+    rw [div_sub_div _ _ h1 h2, mul_assoc (2 : ℝ), ← div_div, ← mul_div_mul_right 1 _ h2, ← sub_div]
+    congr 1
     ring
   rw [hE]
   exact gamma_central_resolvent_integral_re_ge_rational hc hx

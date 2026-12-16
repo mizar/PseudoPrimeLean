@@ -23,8 +23,6 @@ theorem gamma_quadratic_summand_re_eq_exponential {q : ℕ} (χ : DirichletChara
     (hquad : χ.IsQuadratic) {x : ℝ} (hx : 0 < x) {n : ℕ} (hn : n ≠ 0) :
     (gammaMellinKernel.summand χ x n).re =
       (χ n).re * Real.exp (-(n : ℝ) / x) * ArithmeticFunction.vonMangoldt n / Real.sqrt x := by
-  have hnpos : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
-  have hu := div_pos hnpos hx
   have him : (χ n).im = 0 := by
     rcases hquad n with hz | h1 | hneg
     · rw [hz]; exact Complex.zero_im
@@ -32,11 +30,8 @@ theorem gamma_quadratic_summand_re_eq_exponential {q : ℕ} (χ : DirichletChara
     · rw [hneg, Complex.neg_im, Complex.one_im, neg_zero]
   simp only [MellinKernel.summand, ite_eq_right hn, Complex.mul_re, Complex.mul_im,
     Complex.ofReal_re, Complex.ofReal_im, him, mul_zero, zero_mul, sub_zero, add_zero]
-  rw [gamma_transform_of_function gammaMellinKernel rfl hu, Real.sqrt_div hnpos.le, neg_div]
-  field_simp (discharger :=
-    first
-    | exact (Real.sqrt_pos.mpr hnpos).ne'
-    | exact (Real.sqrt_pos.mpr hx).ne')
+  rw [mul_right_comm, gamma_mangoldt_transform hx hn]
+  ring
 
 /-- At positive scale, every quadratic Gamma summand has the exponential Mangoldt formula.
 Include index zero by Mangoldt vanishing to support whole-series comparisons. -/

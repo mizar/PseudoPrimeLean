@@ -124,10 +124,7 @@ theorem gaussian_level_one_sum_lower_fourteen (hRH : RiemannHypothesis) {x l : ‚
     have h :=
       gamma_level_one_sum_lower_thirteen hRH (mul_pos hx (Real.exp_pos v))
         (mul_nonneg hl (Real.exp_pos (-v)).le)
-    have hc : (l * Real.exp (-v)) * (x * Real.exp v) = l * x := by
-      rw [Real.exp_neg]
-      field_simp (discharger := exact (Real.exp_pos v).ne')
-    rw [hc] at h
+    rw [gaussian_shift_mul] at h
     have hw := mul_le_mul_of_nonneg_left h (Analysis.normalizedGaussianWeight_pos v).le
     rw [sqrt_gaussian_shift hx, fourth_root_gaussian_shift hx,
       show v / 4 = (1 / 4 : ‚Ñù) * v by ring] at hw

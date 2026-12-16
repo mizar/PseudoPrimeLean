@@ -148,6 +148,18 @@ private theorem gaussian_primitive_average_re_le_variable_scale {q : ℕ} [NeZer
   change (∑ χ : S, F χ) ≤ _
   linarith only [h1, hrest, he]
 
+/-- For x at least four, the Gaussian error coefficient is nonnegative.
+Multiplying the conductor logarithm bound by this coefficient gives the level bound
+used for both constant and variable principal estimates at each prefix. -/
+theorem gaussian_log_conductor_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {x : ℝ}
+    (hx : 4 ≤ x) :
+    (11 / 10 : ℝ) * x ^ (-9 / 16 : ℝ) * (16 / 5) * Real.log χ.conductor ≤
+      (11 / 10 : ℝ) * x ^ (-9 / 16 : ℝ) * (16 / 5) * Real.log q := by
+  apply mul_le_mul_of_nonneg_left (AnalyticNumberTheory.DirichletL.log_conductor_le_log_level χ)
+  exact
+    mul_nonneg (mul_nonneg (by norm_num only) (Real.rpow_nonneg (by linarith only [hx]) _))
+      (by norm_num only)
+
 /-- Average primitive Gaussian sums using the transferred 50000-prefix bound
 for each nonprincipal character. The conductor logarithms stay separate, while
 the common ambient error uses the reduced additive constant. -/
@@ -181,12 +193,7 @@ private theorem gaussianAverage_re_le_variable_scale_prefix_gain {q : ℕ} [NeZe
         have h :=
           gaussianCharSum_variable_prefix50000_GRH hq χ.val hn hGRH (hsmall χ)
             (by linarith only [hx])
-        have hmpos : (0 : ℝ) < χ.val.conductor :=
-          Nat.cast_pos.mpr (Nat.pos_of_ne_zero χ.val.conductor_ne_zero)
-        have hmq := Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne q)) χ.val.conductor_dvd_level
-        have hlog := Real.log_le_log hmpos (Nat.cast_le.mpr hmq)
-        have hcoef : 0 ≤ (11 / 10 : ℝ) * x ^ (-9 / 16 : ℝ) * (16 / 5) := by positivity
-        have hleft := mul_le_mul_of_nonneg_left hlog hcoef
+        have hleft := gaussian_log_conductor_le χ.val hx
         change F χ ≤ _
         dsimp only [gaussianAmbientErrorPrefix]
         nlinarith only [h, hleft]
@@ -277,12 +284,7 @@ private theorem gaussianAverage_scale_prefix1000_GRH {q : ℕ} [NeZero q] (hq : 
         have h :=
           gaussianCharSum_variable_prefix1000_GRH hq χ.val hn hGRH (hsmall χ)
             (by linarith only [hx])
-        have hmpos : (0 : ℝ) < χ.val.conductor :=
-          Nat.cast_pos.mpr (Nat.pos_of_ne_zero χ.val.conductor_ne_zero)
-        have hmq := Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne q)) χ.val.conductor_dvd_level
-        have hlog := Real.log_le_log hmpos (Nat.cast_le.mpr hmq)
-        have hcoef : 0 ≤ (11 / 10 : ℝ) * x ^ (-9 / 16 : ℝ) * (16 / 5) := by positivity
-        have hleft := mul_le_mul_of_nonneg_left hlog hcoef
+        have hleft := gaussian_log_conductor_le χ.val hx
         change F χ ≤ _
         dsimp only [gaussianAmbientErrorPrefix1000]
         nlinarith only [h, hleft]

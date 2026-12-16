@@ -20,22 +20,28 @@ An exact missing-prime-factor identity supplies the numerical correction at ever
 
 namespace PseudoPrime.LLS.PaperStatements
 
+/-- At positive scale x and nonzero index n, the real Gamma transform turns the
+Mangoldt weight into exponential smoothing. Cancel the positive root of n before
+multiplying by a character value or forming a level-one sum. -/
+theorem gamma_mangoldt_transform {x : ℝ} (hx : 0 < x) {n : ℕ} (hn : n ≠ 0) :
+    ArithmeticFunction.vonMangoldt n / Real.sqrt n *
+        (gammaMellinKernel.transform ((n : ℝ) / x)).re =
+      Real.exp (-(n : ℝ) / x) * ArithmeticFunction.vonMangoldt n / Real.sqrt x := by
+  have hp : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
+  rw [gamma_transform_of_function gammaMellinKernel rfl (div_pos hp hx), Real.sqrt_div hp.le,
+    neg_div, ← mul_assoc, ← mul_div_assoc, div_mul_cancel₀ _ (Real.sqrt_pos.mpr hp).ne']
+  ring
+
 /-- At positive scale and positive index, the real level-one Gamma summand
 is the exponential Mangoldt term divided by sqrt(x). Apply the inverse-Mellin
 transform identity and cancel the positive square-root factors. -/
 private theorem gamma_level_one_term_eq_exponential {x : ℝ} (hx : 0 < x) {n : ℕ} (hn : n ≠ 0) :
     (gammaMellinKernel.summand (1 : DirichletCharacter ℂ 1) x n).re =
       Real.exp (-(n : ℝ) / x) * ArithmeticFunction.vonMangoldt n / Real.sqrt x := by
-  have hnpos : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
-  have hu : 0 < (n : ℝ) / x := div_pos hnpos hx
   simp only [MellinKernel.summand, ite_eq_right hn,
     MulChar.one_apply (isUnit_of_subsingleton (n : ZMod 1)), mul_one, Complex.mul_re,
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-  rw [gamma_transform_of_function gammaMellinKernel rfl hu, Real.sqrt_div hnpos.le, neg_div]
-  field_simp (discharger :=
-    first
-    | exact (Real.sqrt_pos.mpr hnpos).ne'
-    | exact (Real.sqrt_pos.mpr hx).ne')
+  exact gamma_mangoldt_transform hx hn
 
 /-- A principal Gamma summand agrees with its level-one value on indices
 coprime to the level and vanishes otherwise. Use the principal character's

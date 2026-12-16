@@ -102,11 +102,8 @@ theorem norm_gaussian_central_integral_le_fifteen {q : ℕ} (χ : DirichletChara
       mul_le_mul_of_nonneg_left hbound
         (div_nonneg zero_le_one (mul_nonneg (by norm_num only) Real.pi_pos.le))
     _ = 15 := by
-      field_simp (discharger :=
-        first
-        | (norm_num only; done)
-        | exact Real.pi_pos.ne')
-      ring
+      rw [one_div_mul_eq_div, mul_div_mul_right _ _ Real.pi_ne_zero]
+      norm_num only
 
 /-- For scale x≥1 and an admissible nonnegative right line, the normalized
 Gaussian archimedean integral has norm at most fifteen. Move the integral to the

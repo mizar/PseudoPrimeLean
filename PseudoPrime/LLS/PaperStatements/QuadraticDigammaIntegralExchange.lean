@@ -68,10 +68,13 @@ theorem quadratic_weight_resolvent_moment_bound {A c : ℝ} (hc : 0 < c) (W : �
   have hdiv :=
     div_le_div_of_nonneg_right hi (mul_pos (by norm_num only : (0 : ℝ) < 2) Real.pi_pos).le
   refine ⟨hiF, hdiv.trans_eq ?_⟩
-  have hs := Real.sq_sqrt hc.le
-  field_simp [hc.ne', (Real.sqrt_pos.mpr hc).ne', Real.pi_ne_zero]
-  rw [hs]
-  ring
+  have hr := (Real.sqrt_pos.mpr hc).ne'
+  have h : Real.sqrt c * (Real.pi / c) = Real.pi / Real.sqrt c := by
+    rw [← mul_div_assoc, div_eq_div_iff hc.ne' hr, mul_right_comm, ← sq, Real.sq_sqrt hc.le,
+      mul_comm]
+  rw [mul_assoc A (Real.sqrt c), h, ← mul_div_assoc, div_mul_eq_mul_div, ← add_div, ← div_div, ←
+    two_mul, mul_div_assoc, mul_div_cancel_left₀ _ (by norm_num only), div_right_comm,
+    mul_div_cancel_right₀ _ Real.pi_ne_zero]
 
 /-- For a continuous quadratically decaying weight and c>0, each weighted vertical
 reciprocal difference is integrable and its normalized norm integral is at most

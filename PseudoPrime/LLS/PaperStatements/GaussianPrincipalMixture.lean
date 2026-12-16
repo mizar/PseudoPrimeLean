@@ -25,16 +25,15 @@ and cancel its positive square-root factors for the logarithmic smoothing identi
 theorem gamma_principal_term_eq_exp_smoothing {x : ℝ} (hx : 0 < x) {n : ℕ} (hn : n ≠ 0) :
     (gammaMellinKernel.summand (1 : DirichletCharacter ℂ 1) x n).re =
       Real.exp (-(n : ℝ) / x) * ArithmeticFunction.vonMangoldt n / Real.sqrt x := by
-  have hnpos : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
-  have hu : 0 < (n : ℝ) / x := div_pos hnpos hx
   simp only [MellinKernel.summand, ite_eq_right hn,
     MulChar.one_apply (isUnit_of_subsingleton (n : ZMod 1)), mul_one, Complex.mul_re,
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-  rw [gamma_transform_of_function gammaMellinKernel rfl hu, Real.sqrt_div hnpos.le, neg_div]
-  field_simp (discharger :=
-    first
-    | exact (Real.sqrt_pos.mpr hnpos).ne'
-    | exact (Real.sqrt_pos.mpr hx).ne')
+  exact gamma_mangoldt_transform hx hn
+
+/-- Opposite logarithmic shifts of the cutoff ratio and scale preserve their product.
+The exponential addition law leaves the endpoint of each finite Gaussian sum unchanged. -/
+theorem gaussian_shift_mul (l x v : ℝ) : l * Real.exp (-v) * (x * Real.exp v) = l * x := by
+  rw [mul_mul_mul_comm, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
 
 /-- At positive scale, sqrt(x exp v)=sqrt(x) exp(v/2).
 Use the positive real-power product rule to evaluate the main-term Gaussian moment. -/
@@ -76,10 +75,7 @@ theorem gaussian_principal_term_eq_profile_integral {x : ℝ} (hx : 0 < x) {n : 
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
   rw [gaussianGamma_transform hu, Complex.ofReal_re, Analysis.gaussianGammaProfile,
     Real.sqrt_div hnpos.le]
-  field_simp (discharger :=
-    first
-    | exact (Real.sqrt_pos.mpr hnpos).ne'
-    | exact (Real.sqrt_pos.mpr hx).ne')
+  rw [← mul_assoc, ← mul_div_assoc, div_mul_cancel₀ _ (Real.sqrt_pos.mpr hnpos).ne']
 
 /-- At positive scale and nonzero index, the Gaussian-weighted shifted Gamma
 summand equals its exact profile integrand times vonMangoldt(n)/sqrt(x).
@@ -92,19 +88,13 @@ theorem gaussian_weighted_gamma_term_eq_profile {x : ℝ} (hx : 0 < x) {n : ℕ}
   rw [gamma_principal_term_eq_exp_smoothing (mul_pos hx (Real.exp_pos v)) hn,
     sqrt_gaussian_shift hx]
   have he : -(n : ℝ) / (x * Real.exp v) = -((n : ℝ) / x) * Real.exp (-v) := by
-    rw [Real.exp_neg]
-    field_simp (discharger :=
-      first
-      | exact hx.ne'
-      | exact (Real.exp_pos v).ne')
+    rw [Real.exp_neg, div_mul_eq_div_div, div_eq_mul_inv _ (Real.exp v), neg_div]
   rw [he]
   dsimp only [Analysis.gaussianGammaProfileIntegrand]
   rw [show -(1 / 2 : ℝ) * v = -(v / 2) by ring]
   simp only [Real.exp_neg]
-  field_simp (discharger :=
-    first
-    | exact (Real.sqrt_pos.mpr hx).ne'
-    | exact (Real.exp_pos (v / 2)).ne')
+  rw [div_mul_eq_div_div, div_eq_mul_inv _ (Real.exp (v / 2))]
+  ring
 
 /-- For a nonzero index and positive scale, the weighted shifted Gamma
 summand is integrable. Its exact profile identity supplies the integrable majorant

@@ -73,10 +73,7 @@ theorem gaussian_level_one_sum_lower_relative (hRH : RiemannHypothesis) {h x l :
     have hm :=
       gamma_level_one_sum_lower_relative hRH hh hh1 (mul_pos hx (Real.exp_pos v))
         (mul_nonneg hl (Real.exp_pos (-v)).le)
-    have hc : (l * Real.exp (-v)) * (x * Real.exp v) = l * x := by
-      rw [Real.exp_neg]
-      field_simp [(Real.exp_pos v).ne']
-    rw [hc] at hm
+    rw [gaussian_shift_mul] at hm
     have hw := mul_le_mul_of_nonneg_left hm (Analysis.normalizedGaussianWeight_pos v).le
     rw [sqrt_gaussian_shift hx] at hw
     have he :
@@ -88,7 +85,8 @@ theorem gaussian_level_one_sum_lower_relative (hRH : RiemannHypothesis) {h x l :
       dsimp only [gaussianRelativeLowerEnvelope, Analysis.gaussianGammaCutoffIntegrand]
       rw [show -(1 / 2 : ℝ) * v = -(v / 2) by ring]
       simp only [neg_mul, Real.exp_neg]
-      field_simp [(Real.sqrt_pos.mpr hx).ne', (Real.exp_pos (v / 2)).ne', hh.ne']
+      rw [div_mul_eq_div_div _ (Real.sqrt x), div_eq_mul_inv _ (Real.exp (v / 2))]
+      ring
     exact he.trans_le hw
   have hm :=
     MeasureTheory.integral_mono (integrable_gaussianRelativeLowerEnvelope h x hl)

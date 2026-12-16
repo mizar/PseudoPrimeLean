@@ -156,10 +156,7 @@ theorem norm_gamma_left_integral_le {q : ℕ} [NeZero q] {χ : DirichletCharacte
         (div_nonneg zero_le_one (mul_nonneg (by norm_num only) Real.pi_pos.le))
     _ = _ := by
       dsimp only [E]
-      field_simp (discharger :=
-        first
-        | (norm_num only; done)
-        | exact Real.pi_pos.ne')
+      rw [one_div_mul_eq_div, mul_div_mul_right _ _ Real.pi_ne_zero]
       ring
 
 /-- At scale x≥1, the fixed Gamma left completed integral is bounded by
