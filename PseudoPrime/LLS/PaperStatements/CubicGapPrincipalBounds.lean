@@ -79,7 +79,8 @@ theorem cubicGapMangoldtSum_ge_refined (hRH : RiemannHypothesis) {x : ℝ} (hx :
     mul_le_mul_of_nonneg_left (cubic_log_integral_le hRH hx.le)
       (div_nonneg (by norm_num only : (0 : ℝ) ≤ 3) (pow_nonneg (zero_lt_one.trans hx).le 3))
   have he : 3 / x ^ 3 * (x ^ 4 / 4 + Real.sqrt x * x ^ 3 / 60) = 3 * x / 4 + Real.sqrt x / 20 := by
-    field_simp [hx0]
+    rw [mul_add, pow_succ x 3, ← mul_div_assoc, ← mul_assoc, div_mul_cancel₀ _ (pow_ne_zero 3 hx0),
+      mul_comm (Real.sqrt x), ← mul_div_assoc, ← mul_assoc, div_mul_cancel₀ _ (pow_ne_zero 3 hx0)]
     ring
   rw [he] at hi
   rw [cubicGapMangoldtSum_eq_log_integral hx.le]
@@ -127,8 +128,7 @@ theorem reciprocalGap_principal_three_ge (hRH : RiemannHypothesis) {x : ℝ} (hx
   have hs : 0 < Real.sqrt x := Real.sqrt_pos.mpr (zero_lt_one.trans hx)
   have hl := div_le_div_of_nonneg_right (cubicGapMangoldtSum_ge_quarter_sub_three_sqrt hRH hx) hs.le
   have he : (x / 4 - 3 * Real.sqrt x) / Real.sqrt x = Real.sqrt x / 4 - 3 := by
-    field_simp [hs.ne']
-    nlinarith only [Real.sq_sqrt (zero_lt_one.trans hx).le]
+    rw [sub_div, div_right_comm, Real.div_sqrt, mul_div_cancel_right₀ _ hs.ne']
   rw [he] at hl
   rw [reciprocalGap_principal_three_eq]
   exact hl

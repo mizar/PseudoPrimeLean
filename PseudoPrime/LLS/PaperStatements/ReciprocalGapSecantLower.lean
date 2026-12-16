@@ -25,16 +25,13 @@ theorem exp_gap_ge_secant {h T t : ℝ} (hh : 0 < h) (hT : 0 < T) (ht : 0 ≤ t)
   have hs : 1 - t / T + t / T = 1 := by ring
   have hc := convexOn_exp.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ (-h * T)) ha hb hs
   have he : (1 - t / T) * 0 + (t / T) * (-h * T) = -h * t := by
-    field_simp (disch := exact hT.ne')
-    ring
+    rw [mul_zero, zero_add, mul_comm (-h), ← mul_assoc, div_mul_cancel₀ _ hT.ne', mul_comm]
   simp only [smul_eq_mul] at hc
   rw [he, Real.exp_zero, mul_one] at hc
   apply (le_div_iff₀ hh).mpr
   have hn : ((1 - Real.exp (-h * T)) / (h * T)) * t * h = (t / T) * (1 - Real.exp (-h * T)) := by
-    field_simp (disch :=
-      first
-      | exact hT.ne'
-      | exact hh.ne')
+    rw [mul_right_comm, mul_comm h T, ← div_div, div_mul_cancel₀ _ hh.ne']
+    ring
   rw [hn]
   nlinarith only [hc]
 

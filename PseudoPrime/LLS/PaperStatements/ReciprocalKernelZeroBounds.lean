@@ -82,7 +82,7 @@ theorem reciprocal_kernelZeroTerm_le_resolvent {q : ℕ} [NeZero q] (χ : Dirich
       (1 / a) *
         ((MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
           (a / (a ^ 2 + ρ.im ^ 2))) := by
-    field_simp [ha.ne', (add_pos_of_pos_of_nonneg (sq_pos_of_pos ha) (sq_nonneg ρ.im)).ne']
+    rw [mul_left_comm (1 / a), ← mul_div_assoc (1 / a), one_div_mul_cancel ha.ne']
   exact hb.trans_eq he
 
 /-- Input: GRH, primitive nonprincipal data at q >= 2, x > 0 and 1/2 < a with a squared <= 3/4.

@@ -257,12 +257,10 @@ theorem primePowerComparisonWeight_eq {x : ℝ} {p k : ℕ} (hp : p.Prime) (hk :
     primePowerComparisonWeight x p k =
       1 / ((k : ℝ) * (p : ℝ) ^ k) - Real.log p / (x * Real.log x) := by
   have hl : Real.log (p : ℝ) ≠ 0 := (Real.log_pos (by exact_mod_cast hp.one_lt)).ne'
-  have hk' : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hk
-  have hp' : (p : ℝ) ^ k ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr hp.ne_zero)
   rw [primePowerComparisonWeight, ArithmeticFunction.vonMangoldt_apply_pow hk,
     ArithmeticFunction.vonMangoldt_apply_prime hp, Real.log_pow, mul_sub]
   congr 1
-  · field_simp [hl, hk', hp']
+  · rw [← mul_assoc, mul_comm ((_ : ℝ) ^ k), ← div_div, mul_div_cancel₀ _ hl]
   · ring
 
 /-- Every finite set of normalized prime-two even tail indices has mass at most `5/36`.
@@ -292,7 +290,8 @@ theorem prime_two_weight_majorant {x : ℝ} (hx : 100 ≤ x) {k : ℕ} (hk : k �
       (k : ℝ) ^ 2 * (1 / ((k : ℝ) * 2 ^ k)) :=
     mul_le_mul_of_nonneg_left (sub_le_self _ ht) (sq_nonneg _)
   have he : (k : ℝ) ^ 2 * (1 / ((k : ℝ) * 2 ^ k)) = (k : ℝ) / 2 ^ k := by
-    field_simp [Nat.cast_ne_zero.mpr hk]
+    rw [← div_div, ← mul_div_assoc, ← mul_div_assoc, mul_one, sq,
+      mul_div_cancel_right₀ _ (Nat.cast_ne_zero.mpr hk)]
   rw [he] at h
   exact h
 

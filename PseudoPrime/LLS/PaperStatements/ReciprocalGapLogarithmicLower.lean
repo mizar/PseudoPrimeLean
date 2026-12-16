@@ -30,7 +30,8 @@ theorem exp_gap_ge_log_fraction {h t : ℝ} (hh : 0 < h) (ht : 0 ≤ t) :
   have hc : h * t ≤ (1 - Real.exp (-h * t)) * (1 + h * t) := by nlinarith only [he]
   have hq := (div_le_iff₀ hd).mpr hc
   calc
-    t / (1 + h * t) = (h * t / (1 + h * t)) / h := by field_simp [hh.ne']
+    t / (1 + h * t) = (h * t / (1 + h * t)) / h := by
+      rw [div_right_comm, mul_div_cancel_left₀ _ hh.ne']
     _ ≤ (1 - Real.exp (-h * t)) / h := div_le_div_of_nonneg_right hq hh.le
 
 /-- For h>0, x>=1 and 1<=n<=x, the gap weight is at least

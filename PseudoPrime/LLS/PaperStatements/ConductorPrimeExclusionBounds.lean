@@ -60,7 +60,7 @@ theorem log_half_no_witness_conductor_comparison {q m : ℕ} [NeZero q] (χ : Di
   have hb :=
     AnalyticNumberTheory.Arithmetic.log_difference_prime_exclusion χ hm
       (div_pos hy0 (by norm_num only : (0 : ℝ) < 2)) hhalf hno
-  have hr : y / (y / 2) = 2 := by field_simp [hy0.ne']
+  have hr : y / (y / 2) = 2 := div_div_cancel₀ hy0.ne'
   rw [hr] at hb
   have hP := principal_log_half_difference_lower hGRH.riemann hy
   have hR :=

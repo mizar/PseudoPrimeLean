@@ -25,7 +25,9 @@ theorem reciprocalGap_evenScalar_add_prefix (q : ℕ) {x : ℝ} (hx : 0 < x) (K�
         (4 / Real.sqrt x) * J₁ := by
   have hs : Real.sqrt x ≠ 0 := (Real.sqrt_pos.mpr hx).ne'
   unfold reciprocalGapEvenScalarRationalSeparation reciprocalGapScalarPoleBudget
-  field_simp [hs]
+  apply mul_right_cancel₀ hs
+  simp only [add_mul, sub_mul, ← div_div, mul_right_comm (_ / Real.sqrt x) _ (Real.sqrt x),
+    div_mul_cancel₀ _ hs]
   ring
 
 /-- Fixed even quadratic separation budget with restored squares in both

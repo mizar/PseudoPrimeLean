@@ -31,9 +31,11 @@ theorem reciprocalMellinKernel_summand {q : ℕ} (χ : DirichletCharacter ℂ q)
     rw [MellinKernel.summand, ite_eq_right hn, reciprocalMellinKernel_transform (div_pos hn0 hx),
       Complex.ofReal_mul, Real.sqrt_div hn0.le x, Complex.ofReal_div]
     have hs : (Real.sqrt (n : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hn0).ne'
-    have hxS : (Real.sqrt x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hx).ne'
     simp only [Complex.ofReal_div]
-    field_simp [hs, hxS]
+    have hi := inv_mul_cancel₀ hs
+    simp only [div_eq_mul_inv]
+    clear * - hi
+    grind only
 
 /-- Input: a character, positive scale and an index outside the positive floor interval.
 Claim: the reciprocal summand vanishes.

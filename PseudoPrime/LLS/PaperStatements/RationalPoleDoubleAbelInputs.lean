@@ -80,12 +80,11 @@ theorem fourPoleWeight_log_deriv {u : ℝ} (hu : 0 < u) :
   dsimp only [fourPoleSecondDensity, Pi.mul_apply, Pi.sub_apply, Pi.div_apply, Pi.pow_apply,
     Pi.neg_apply, id_eq]
   norm_num only [Nat.reduceSub, Nat.cast_ofNat, pow_one]
-  field_simp (disch :=
-    first
-    | exact hu.ne'
-    | exact hs
-    | norm_num only)
-  rw [Real.sq_sqrt hu.le]
-  ring
+  have hi := mul_inv_cancel₀ hu.ne'
+  have hr := mul_inv_cancel₀ hs
+  have hsq := Real.sq_sqrt hu.le
+  simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
+  clear * - hi hr hsq
+  grind only
 
 end PseudoPrime.LLS.PaperStatements

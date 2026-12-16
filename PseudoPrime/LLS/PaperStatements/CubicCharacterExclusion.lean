@@ -16,7 +16,6 @@ public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterSensitiveExcl
 
 namespace PseudoPrime.LLS.PaperStatements
 
-open AnalyticNumberTheory.Arithmetic in
 /-- Prime triviality outside nonzero m bounds the unnormalized cubic defect by
 E_chi(m)/3+12sqrt x for x at least one. Verify the cubic weights and identify
 the finite defect exactly before using the character-sensitive weighted estimate. -/
@@ -25,33 +24,11 @@ theorem sqrt_mul_cubic_defect_le_sensitive {f m : ℕ} (χ : DirichletCharacter 
     Real.sqrt x *
         ((reciprocalGapCharacterSum 3 (1 : DirichletCharacter ℂ 1) x).re -
           (reciprocalGapCharacterSum 3 χ x).re) ≤
-      characterExclusionCost χ m / 3 + 12 * Real.sqrt x := by
-  have hx0 : 0 < x := zero_lt_one.trans_le hx
-  have hs : Real.sqrt x ≠ 0 := (Real.sqrt_pos.mpr hx0).ne'
-  let w := fun n : ℕ ↦ (1 - ((n : ℝ) / x) ^ 3) / 3
-  have hw : ∀ n ∈ Finset.Ioc 0 ⌊x⌋₊, 0 ≤ w n ∧ w n ≤ 1 / 3 := by
-    intro n hn
-    have hn0 : 0 ≤ (n : ℝ) / x := div_nonneg (Nat.cast_nonneg n) hx0.le
-    have hnle : (n : ℝ) ≤ x :=
-      (Nat.cast_le.mpr (Finset.mem_Ioc.mp hn).2).trans (Nat.floor_le hx0.le)
-    have hr : (n : ℝ) / x ≤ 1 := (div_le_one hx0).mpr hnle
-    have hp : ((n : ℝ) / x) ^ 3 ≤ 1 := pow_le_one₀ hn0 hr
-    dsimp only [w]
-    constructor <;> nlinarith only [hp, pow_nonneg hn0 3]
-  have hb := weighted_character_defect_le_sensitive χ hm hx w hw hsmall
-  have he :
-    Real.sqrt x *
-        ((reciprocalGapCharacterSum 3 (1 : DirichletCharacter ℂ 1) x).re -
-          (reciprocalGapCharacterSum 3 χ x).re) =
-      ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, (1 - (χ n).re) * ArithmeticFunction.vonMangoldt n * w n := by
-    rw [reciprocalGap_principal_re_eq_sum, reciprocalGapCharacterSum_re_eq_weighted, ←
-      Finset.sum_sub_distrib, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro n _
-    simp only [reciprocalGapPrincipalWeight, Real.rpow_ofNat]
-    dsimp only [w]
-    field_simp [hs]
-  rw [he]
+      AnalyticNumberTheory.Arithmetic.characterExclusionCost χ m / 3 + 12 * Real.sqrt x := by
+  rw [cubic_defect_eq_weighted χ hx]
+  have hb :=
+    AnalyticNumberTheory.Arithmetic.weighted_character_defect_le_sensitive χ hm hx _
+      (cubic_weight_bounds hx) hsmall
   exact hb.trans (by nlinarith only [Real.sqrt_nonneg x])
 
 /-- Cubic radius for a conductor logarithm envelope G and a character-sensitive

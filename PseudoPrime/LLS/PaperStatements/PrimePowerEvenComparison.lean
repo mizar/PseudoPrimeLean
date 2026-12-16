@@ -37,8 +37,16 @@ theorem hasSum_even_power_majorant {p : ℝ} (hp : 1 < p) :
   · ext j
     rw [pow_mul, pow_succ, div_pow]
     norm_num only [one_pow]
-    field_simp
-  · field_simp [hp0.ne', (by nlinarith only [hp2] : p ^ 2 - 1 ≠ 0)]
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    ring
+  · have hn := (sq_pos_of_pos hp0).ne'
+    rw [one_sub_div hn, div_pow, div_div_eq_mul_div, sq (p ^ 2), ← mul_assoc, div_mul_cancel₀ _ hn,
+      one_mul, inv_div, mul_add, ← mul_div_assoc, div_mul_cancel₀ _ hn, ← mul_div_assoc,
+      div_mul_cancel₀ _ hn]
+    have hd := sub_ne_zero.mpr hp2.ne'
+    rw [sq (p ^ 2 - 1), ← div_div, ← div_div, ← add_div]
+    congr 1
+    rw [div_eq_iff hd, add_mul, div_mul_cancel₀ _ hd]
     ring
 
 /-- For `p > 1`, every finite set of normalized even-power terms has mass at most
@@ -63,7 +71,8 @@ theorem even_power_mass_le_first_margin {p : ℝ} (hp : 4 ≤ p) :
     2 * p ^ 2 / (p ^ 2 - 1) ^ 2 ≤ 1 / p - 1 / p ^ 2 := by
   have hp0 : 0 < p := lt_of_lt_of_le (by norm_num only : (0 : ℝ) < 4) hp
   have hd : 0 < (p ^ 2 - 1) ^ 2 := sq_pos_of_pos (by nlinarith only [hp])
-  have he : 1 / p - 1 / p ^ 2 = (p - 1) / p ^ 2 := by field_simp
+  have he : 1 / p - 1 / p ^ 2 = (p - 1) / p ^ 2 := by
+    rw [sub_div, sq, ← div_div p, div_self hp0.ne']
   rw [he]
   apply (div_le_div_iff₀ hd (sq_pos_of_pos hp0)).mpr
   have hy : 0 ≤ p - 4 := sub_nonneg.mpr hp
@@ -85,7 +94,8 @@ theorem prime_power_weight_majorant {x : ℝ} (hx : 1 < x) {p k : ℕ} (hp : p.P
   have h :=
     mul_le_mul_of_nonneg_left (sub_le_self (1 / ((k : ℝ) * (p : ℝ) ^ k)) ht) (sq_nonneg (k : ℝ))
   have he : (k : ℝ) ^ 2 * (1 / ((k : ℝ) * (p : ℝ) ^ k)) = (k : ℝ) / (p : ℝ) ^ k := by
-    field_simp [Nat.cast_ne_zero.mpr hk]
+    rw [← div_div, ← mul_div_assoc, ← mul_div_assoc, mul_one, sq,
+      mul_div_cancel_right₀ _ (Nat.cast_ne_zero.mpr hk)]
   rw [he] at h
   exact h
 
@@ -114,7 +124,8 @@ theorem prime_power_first_weight_lower {x : ℝ} (hx : 1 < x) {p : ℕ} (hp : p.
   have hlx := Real.log_pos hx
   have hl := Real.log_le_log hp0 hpx
   have ht := div_le_div_of_nonneg_right hl (mul_pos hx0 hlx).le
-  have he : Real.log x / (x * Real.log x) = 1 / x := by field_simp
+  have he : Real.log x / (x * Real.log x) = 1 / x := by
+    rw [← div_div, div_right_comm, div_self hlx.ne']
   rw [primePowerComparisonWeight_eq hp (by decide : 1 ≠ 0)]
   simp only [Nat.cast_one, one_mul, pow_one]
   rw [he] at ht

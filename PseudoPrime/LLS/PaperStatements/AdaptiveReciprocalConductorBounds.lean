@@ -65,7 +65,10 @@ theorem reciprocal_adaptive_quotient_le {y : ℝ} (hy : 8 ≤ y) :
   have hl := log_le_quarter_add_tenth_of_ge_eight hy
   have hl0 := Real.log_nonneg (show 1 ≤ y by linarith only [hy])
   have hm := mul_le_mul_of_nonneg_right hl hy0.le
-  field_simp [hy0.ne']
+  apply (mul_le_mul_iff_left₀ (sq_pos_of_pos hy0)).mp
+  rw [mul_assoc _ ((1 - 1 / y) ^ 2), ← mul_pow, sub_mul, one_mul, div_mul_cancel₀ _ hy0.ne',
+    add_mul, mul_right_comm _ (y - 8), mul_assoc (1 / 2 : ℝ), sub_mul, one_mul,
+    div_mul_cancel₀ _ (pow_ne_zero 2 hy0.ne')]
   nlinarith only [hm, hl0, hy]
 
 /-- Under RH, for any level q and nonnegative reciprocal saving η, choosing

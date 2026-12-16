@@ -34,7 +34,7 @@ theorem reciprocalGap_leading_coefficient_lower {h c : ℝ} (hh : 0 < h) (hc : 0
   have hm : 4 * c ^ 2 ≤ 1 + 2 * h := by linarith only [hb]
   have hdiv := div_le_div_of_nonneg_left (sq_nonneg (1 + h)) he hm
   have hid : (1 + h) ^ 2 / (1 + 2 * h) = 1 + h ^ 2 / (1 + 2 * h) := by
-    field_simp [hd.ne']
+    rw [div_eq_iff hd.ne', add_mul, div_mul_cancel₀ _ hd.ne']
     ring
   rw [hid] at hdiv
   exact hdiv

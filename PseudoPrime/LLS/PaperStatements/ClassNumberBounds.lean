@@ -52,20 +52,15 @@ theorem classNumber_bounds_of_LValue_bounds (q : ℕ) [NeZero q] (K : Type) [Fie
     rw [← hformula] at hn
     exact (not_le_of_gt hc0) hn
   have hm := mul_le_mul_of_nonneg_left hb.1 hf0.le
-  have hpos :
-    0 < 12 * Real.exp Real.eulerMascheroniConstant / Real.pi ^ 2 * lValueReciprocalFactor q :=
-    (div_pos (by norm_num only : (0 : ℝ) < 1) hL0).trans_le hb.2
-  have hW : lValueReciprocalFactor q ≠ 0 := by
-    intro hz
-    rw [hz, mul_zero] at hpos
-    exact (lt_irrefl (0 : ℝ)) hpos
   have hinv := one_div_le_one_div_of_le (div_pos (by norm_num only : (0 : ℝ) < 1) hL0) hb.2
   rw [one_div_one_div] at hinv
   have hlow := mul_le_mul_of_nonneg_left hinv hf0.le
   rw [← hformula] at hlow hm
   constructor
   · convert hlow using 1
-    field_simp [Real.pi_ne_zero, Real.exp_ne_zero Real.eulerMascheroniConstant, hW]
+    rw [one_div, mul_inv_rev, inv_div, mul_left_comm (Real.sqrt _ / _), ← mul_div_assoc, sq, ←
+      mul_assoc, div_mul_cancel₀ _ Real.pi_ne_zero]
+    ring
   · convert hm using 1
     ring
 

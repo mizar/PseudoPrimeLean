@@ -128,8 +128,10 @@ theorem cubicGapRationalBudget_le_explicit {q : ℕ} (hq : 2 ≤ q) {x : ℝ} (h
     unfold cubicGapRationalBudget reciprocalGapScalarPoleBudget reciprocalGapRealAxisBudget
       reciprocalGapSignedGammaBudget
     rw [reciprocalGap_left_power_factor (h := 3) hx0, Real.sqrt_inv]
-    field_simp [hs.ne']
-    ring
+    have hi := inv_mul_cancel₀ hs.ne'
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    clear * - hi
+    grind only
   apply (mul_le_mul_iff_right₀ hs).mp
   simp only [mul_comm (Real.sqrt x)]
   rw [he]

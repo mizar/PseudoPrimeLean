@@ -39,9 +39,11 @@ theorem reciprocalGapMellinKernel_summand {h : ℝ} (hh : 0 < h) {q : ℕ} (χ :
       AnalyticNumberTheory.General.twoPoleMellinWeight_eq_clamped hh (div_pos hn0 hx), ←
       Real.sqrt_eq_rpow, Real.sqrt_div hn0.le x]
     have hs : (Real.sqrt (n : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hn0).ne'
-    have hxS : (Real.sqrt x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hx).ne'
     simp only [Complex.ofReal_div, Complex.ofReal_mul]
-    field_simp [hs, hxS, Complex.ofReal_ne_zero.mpr hh.ne']
+    have hi := inv_mul_cancel₀ hs
+    simp only [div_eq_mul_inv]
+    clear * - hi
+    grind only
 
 /-- Outside the positive integers at most the scale, the kernel summand vanishes.
 The clamped power weight is zero above one. This supplies finite support. -/

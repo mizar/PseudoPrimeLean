@@ -195,12 +195,8 @@ theorem fourPole_abel_budget_le (f : FourPoleAbelRow) {L F G : ℝ} (hL : f.root
       h1.trans
         (h3.trans_eq
           (by
-            field_simp (disch :=
-              first
-              | exact hr0.ne'
-              | exact hL0.ne'
-              | exact hl2.ne'
-              | norm_num only)
+            rw [← div_div, mul_right_comm _ _ (L + 2), div_mul_eq_mul_div, mul_div_assoc, add_div,
+              div_self hL0.ne']
             ring))
   change
     (2501 / 10000 : ℝ) * F + 1003 + (24 * F + 793) * x ^ (-3 / 4 : ℝ) + (2 * x ^ (1 / 4 : ℝ) + 14) +
@@ -232,13 +228,7 @@ theorem fourPole_abel_margin (f : FourPoleAbelRow) {L : ℝ} (hL : f.rootEntranc
     have h :=
       mul_le_mul_of_nonneg_left hrootcap
         (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) f.quarterUpper_nonneg)
-    exact
-      h.trans_eq
-        (by
-          field_simp (disch :=
-            first
-            | exact hS0.ne'
-            | norm_num only))
+    exact h.trans_eq (by rw [mul_assoc _ f.rootEntrance, sq, ← div_div, mul_div_cancel₀ _ hS0.ne'])
   have hscale : 1 ≤ L / f.rootEntrance ^ 2 :=
     (le_div_iff₀ hE0).mpr (by simpa only [one_mul] using hL)
   have hconstant : (5332501 / 5000 : ℝ) ≤ (5332501 / 5000 : ℝ) * (L / f.rootEntrance ^ 2) := by
@@ -267,13 +257,7 @@ theorem fourPole_abel_margin (f : FourPoleAbelRow) {L : ℝ} (hL : f.rootEntranc
           (40 * f.logPower / f.sqrtLower) * (1 + 2 / f.rootEntrance ^ 2)) *
         (L / f.rootEntrance ^ 2) <
       ((28379 / 100000 : ℝ) * f.sqrtLower - 2501 / 10000) * L := by
-    exact
-      hmargin.trans_eq
-        (by
-          field_simp (disch :=
-            first
-            | exact hS0.ne'
-            | norm_num only))
+    exact hmargin.trans_eq (by rw [mul_assoc, mul_div_cancel₀ _ (pow_ne_zero 2 hS0.ne')])
   nlinarith only [hquarter, hconstant, hlocal, hmargin']
 
 /-- A certified row and conductor/ambient logarithms at most L+2 pay the complete

@@ -249,12 +249,9 @@ private theorem fourPole_cutoff_error_identity {x : ℝ} (hx : 0 < x) :
   have hb : (1 : ℝ) ≤ Real.exp (28 / 25 : ℝ) := Real.one_le_exp_iff.mpr (by norm_num only)
   rw [fourPole_cutoff_double_abel hx, fourPole_log_integral_split hx zero_le_one hb, ←
     fourPole_cutoff_main_identity]
-  have hs := (Real.sqrt_pos.mpr hx).ne'
-  field_simp (disch :=
-    first
-    | exact hs
-    | norm_num only)
-  rw [Real.sq_sqrt hx.le]
+  rw [add_div, sub_div, add_div, mul_div_right_comm, Real.div_sqrt,
+    mul_div_assoc (fourPoleWeightDeriv 1) (_ - x), mul_div_assoc (fourPoleWeight 1) (_ - x),
+    sub_div _ x, sub_div _ x, Real.div_sqrt]
   ring
 
 /-- At positive scale, the full actual principal error is exactly the normalized
@@ -269,13 +266,7 @@ private theorem fourPole_full_error_identity {x : ℝ} (hx : 0 < x) :
         Real.sqrt x := by
   rw [fourPole_full_double_abel hx, fourPole_log_integral_split hx (Real.exp_pos _).le le_rfl,
     fourPole_second_main_full]
-  have hs := (Real.sqrt_pos.mpr hx).ne'
-  field_simp (disch :=
-    first
-    | exact hs
-    | norm_num only)
-  rw [Real.sq_sqrt hx.le]
-  ring
+  rw [add_div, mul_div_right_comm, Real.div_sqrt, add_sub_cancel_left]
 
 /-- Under RH at scales at least two, the actual cutoff principal error is at most
 x^(1/4)+1499/325. Bound the retained Chebyshev boundary using w(1)<1/13, the logarithmic

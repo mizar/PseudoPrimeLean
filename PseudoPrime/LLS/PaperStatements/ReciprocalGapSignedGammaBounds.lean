@@ -58,7 +58,9 @@ theorem reciprocalGap_density_difference_le {h x : ℝ} (hh : 0 < h) (hx : 1 ≤
     _ ≤ Q * (A - B) := mul_le_mul_of_nonneg_left (sub_le_sub_left hB A) hQ
     _ ≤ Q * (h * (r / 2)) := mul_le_mul_of_nonneg_left hd hQ
     _ = _ := by
-      dsimp only [Q]; field_simp [hh.ne']
+      dsimp only [Q]
+      rw [mul_right_comm, ← mul_assoc, div_mul_cancel₀ _ hh.ne']
+      ring
 
 /-- For positive gap and coordinate and scale at least one, the signed scalar resolvent
 difference is at most sqrt(1/x)/(2*c^2). Integrate the one-sided density estimate,

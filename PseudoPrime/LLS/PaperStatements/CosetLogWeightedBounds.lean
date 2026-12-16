@@ -96,8 +96,7 @@ private theorem logarithmic_mass_coefficient_le {s : ℝ} (hs : 100 ≤ s) :
   have hs0 : 0 < s := lt_of_lt_of_le (by norm_num only) hs
   have h := mul_nonneg (sub_nonneg.mpr hs) (add_nonneg hs0.le (by norm_num only : (0 : ℝ) ≤ 68))
   apply (mul_le_mul_iff_left₀ (sq_pos_of_pos hs0)).mp
-  field_simp (disch := exact hs0.ne')
-  rw [mul_assoc, mul_div_cancel_left₀ _ hs0.ne']
+  rw [mul_right_comm _ (s + 19 / 6), ← mul_pow, sub_mul, one_mul, div_mul_cancel₀ _ hs0.ne']
   nlinarith only [h]
 
 /-- Under GRH, for a primitive character of level at least three and cutoff

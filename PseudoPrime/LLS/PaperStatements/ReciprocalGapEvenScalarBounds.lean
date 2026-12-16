@@ -88,7 +88,9 @@ theorem reciprocalGap_evenScalar_eq_saving {q : ℕ} {x K₀ K₁ : ℝ} (hx : 0
   have hs : Real.sqrt x ≠ 0 := (Real.sqrt_pos.mpr hx).ne'
   unfold reciprocalGapEvenScalarRationalSeparation reciprocalGapScalarRationalSeparation
     reciprocalGapScalarPoleBudget
-  field_simp [hs]
+  apply mul_right_cancel₀ hs
+  simp only [add_mul, sub_mul, ← div_div, mul_right_comm (_ / Real.sqrt x) _ (Real.sqrt x),
+    div_mul_cancel₀ _ hs]
   ring
 
 end PseudoPrime.LLS.PaperStatements

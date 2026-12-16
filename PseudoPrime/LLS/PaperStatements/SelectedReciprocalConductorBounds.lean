@@ -68,7 +68,11 @@ theorem half_conductor_reciprocal_quotient_le {L : ℝ} (hL : 16 ≤ L) :
   have hm := mul_le_mul_of_nonneg_right ht hL0.le
   have hl0 := Real.log_nonneg (show 1 ≤ L by linarith only [hL])
   have hsq : 16 * L ≤ L ^ 2 := by nlinarith only [hL]
-  field_simp [hL0.ne']
+  apply (mul_le_mul_iff_left₀ (sq_pos_of_pos hL0)).mp
+  rw [div_pow, div_div_eq_mul_div, div_div_eq_mul_div, mul_assoc _ ((1 - _ / L) ^ 2), ← mul_pow,
+    sub_mul 1, one_mul, div_mul_cancel₀ _ hL0.ne', sub_mul, add_mul, sub_mul,
+    mul_right_comm _ (L - 1), mul_assoc (1 / 2 : ℝ), sub_mul, one_mul,
+    div_mul_cancel₀ _ (pow_ne_zero 2 hL0.ne')]
   nlinarith only [hm, hl0, hsq, hL, Real.log_two_gt_d9]
 
 /-- Under RH, log(q)≥16 and η≥1/4, the reciprocal cap at (log(q)/2)² is at

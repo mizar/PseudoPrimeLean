@@ -67,8 +67,8 @@ theorem reciprocalGap_strip_bound {h η : ℝ} (hh : 0 < h) (hη : 0 < η) {s : 
     have hm :=
       mul_le_mul_of_nonneg_left hp (div_nonneg (by norm_num only : (0 : ℝ) ≤ 6) (mul_pos hη hh).le)
     have he : (6 / (η * h) : ℝ) * (η * (h / 2)) = 3 := by
-      field_simp [hη.ne', hh.ne']
-      ring
+      rw [← mul_div_assoc, ← mul_div_assoc, div_mul_cancel₀ _ (mul_pos hη hh).ne']
+      norm_num only
     nlinarith only [hm, he, hsq, hsr, ht, hprod0]
   · have ha := Complex.abs_im_le_norm (s + 1 / 2)
     have hb := Complex.abs_im_le_norm (s + ((1 / 2 + h : ℝ) : ℂ))

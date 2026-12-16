@@ -82,7 +82,10 @@ theorem reflected_coefficient (f : ℕ → ℂ) {n : ℕ} (hn : n ≠ 0) {h x : 
   have hz : (n : ℂ) ^ (1 / 2 : ℂ) ≠ 0 := by
     rw [Ne, Complex.cpow_eq_zero_iff]
     exact fun he ↦ hnz he.1
-  field_simp [hz]
+  have hi := inv_mul_cancel₀ hz
+  simp only [div_eq_mul_inv]
+  clear * - hi
+  grind only
 
 /-- For a positive gap, a line between the poles, scale at least one and absolute
 Dirichlet convergence at 1/2-c, the reflected series integral equals the signed factor

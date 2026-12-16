@@ -46,7 +46,7 @@ theorem log_half_no_witness_signed_comparison {q m : ℕ} (χ : DirichletCharact
   have hb :=
     AnalyticNumberTheory.Arithmetic.log_difference_prime_exclusion χ hm
       (div_pos hX0 (by norm_num only : (0 : ℝ) < 2)) (show X / 2 ≤ X by linarith only [hX0]) hno
-  have hr : X / (X / 2) = 2 := by field_simp [hX0.ne']
+  have hr : X / (X / 2) = 2 := div_div_cancel₀ hX0.ne'
   rw [hr] at hb
   have hP := principal_log_half_difference_lower_half_sqrt hRH hX
   have hsharp :=

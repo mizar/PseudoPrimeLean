@@ -135,7 +135,8 @@ theorem eventually_prime_neOne_halfPhase_GRH {a δ C θ C₁ C₂ Cₘ : ℝ} (h
       Cₘ + 29 / (10 * Real.log 2)) ha hδ hC hθ
   have he :
     2 * Real.log 2 * (Cₘ + 29 / (10 * Real.log 2)) = (29 / 5 : ℝ) + 2 * Real.log 2 * Cₘ := by
-    field_simp [(Real.log_pos (by norm_num only : (1 : ℝ) < 2)).ne']
+    rw [mul_add, ← div_div, mul_assoc _ (Real.log 2) (_ / _),
+      mul_div_cancel₀ _ (Real.log_pos (by norm_num only : (1 : ℝ) < 2)).ne']
     ring
   filter_upwards [hb, Filter.eventually_ge_atTop (1 : ℝ)] with L hbudget hL
   intro N m _ χ hN hp hne hinv hm hlog hE hw

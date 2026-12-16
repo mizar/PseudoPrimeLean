@@ -40,7 +40,9 @@ theorem triangular18_level_one_upper_term {x : ℝ} (hx : 0 < x) {n : ℕ} (hl :
     exact max_eq_right (by linarith only [hlog])
   rw [triangular18_level_one_term hx hn, hprof, neg_div, Real.rpow_neg hu.le, ← Real.sqrt_eq_rpow,
     Real.sqrt_div hnpos.le]
-  field_simp [((Real.sqrt_pos.mpr hnpos).ne'), ((Real.sqrt_pos.mpr hx).ne')]
+  rw [inv_div, mul_comm _ (Real.sqrt x / _), mul_assoc, div_mul_eq_mul_div (Real.sqrt x),
+    div_right_comm (Real.sqrt x * _), mul_div_cancel_left₀ _ (Real.sqrt_pos.mpr hx).ne']
+  ring
 
 /-- The finite upper-support kernel sum equals the normalized upper Mangoldt sum.
 Apply the term identity with the floor endpoint inequalities. -/

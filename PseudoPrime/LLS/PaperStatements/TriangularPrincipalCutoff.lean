@@ -54,7 +54,9 @@ theorem triangular18_level_one_cutoff_term {x : ℝ} (hx : 0 < x) {n : ℕ}
     exact max_eq_right (by linarith only [hlog])
   rw [triangular18_level_one_term hx hn, hprof, neg_div, Real.rpow_neg hu.le, ← Real.sqrt_eq_rpow,
     Real.sqrt_div hnpos.le]
-  field_simp [((Real.sqrt_pos.mpr hnpos).ne'), ((Real.sqrt_pos.mpr hx).ne')]
+  rw [inv_div, mul_comm _ (Real.sqrt x / _), mul_assoc, div_mul_eq_mul_div (Real.sqrt x),
+    div_right_comm (Real.sqrt x * _), mul_div_cancel_left₀ _ (Real.sqrt_pos.mpr hx).ne']
+  ring
 
 /-- The finite level-one cutoff sum equals the normalized Mangoldt cutoff sum.
 Apply the term identity using the floor endpoint inequalities. -/

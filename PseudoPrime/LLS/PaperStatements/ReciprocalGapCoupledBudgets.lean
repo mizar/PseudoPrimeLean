@@ -60,8 +60,9 @@ theorem reciprocalGap_pole_add_left_budget_eq {h x : ℝ} (hh : 0 < h) (hx : 0 <
         ((1 + 2 * r) * (G₁ + M₁ - K₁) + x ^ (-h) * (M₂ - G₂)) / (h * Real.sqrt x) := by
   rw [reciprocalGapRealAxisBudget, reciprocalGap_left_power_factor hx]
   unfold reciprocalGapScalarPoleBudget reciprocalGapLogQuotient
-  have hs : Real.sqrt x ≠ 0 := (Real.sqrt_pos.mpr hx).ne'
-  field_simp [hh.ne', hs]
+  apply mul_right_cancel₀ hh.ne'
+  rw [mul_comm h (Real.sqrt x), ← div_div, ← div_div, ← add_div]
+  simp only [add_mul, div_mul_cancel₀ _ hh.ne', div_mul_eq_mul_div]
   ring
 
 /-- Pole-left budget after coupling the offset r to the positive gap h by r<=kappa*h.
