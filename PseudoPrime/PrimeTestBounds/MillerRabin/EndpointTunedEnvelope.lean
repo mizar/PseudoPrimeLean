@@ -129,29 +129,17 @@ theorem tunedFinite_le_profile (f : LLS.TunedPrimeProfile) {n : ℕ} (hL : Real.
 /-- The increasing fixed cutoffs respect the ordering of the tuned caps on real levels. -/
 theorem tunedFinite_bounds_order (f g : LLS.TunedPrimeProfile) {L : ℝ}
     (hL : (f.previousCap : ℝ) < L) (hG : L ≤ g.logCap) : (f.bound : ℝ) ≤ g.bound := by
-  cases f with
-  | finite f =>
-    cases g with
-    | finite g =>
-      cases f <;> cases g <;>
-        norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.TunedPrimeProfile.logCap,
-          LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.tunedCap,
-          LLS.FinitePrimeProfile.bound, LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat, Rat.cast_zero,
-          Nat.cast_ofNat] at hL hG ⊢ <;>
-        linarith only [hL, hG]
+  have h : f.previousCap < g.logCap → f.bound ≤ g.bound := by
+    cases f with
+    | finite f =>
+      cases g with
+      | finite g => cases f <;> cases g <;> decide +kernel
+      | p79 => cases f <;> decide +kernel
     | p79 =>
-      cases f <;>
-        norm_num only [LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-  | p79 =>
-    cases g with
-    | finite g =>
-      cases g <;>
-        norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.TunedPrimeProfile.logCap,
-          LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.tunedCap,
-          LLS.FinitePrimeProfile.bound, LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat, Rat.cast_zero,
-          Nat.cast_ofNat] at hL hG ⊢ <;>
-        linarith only [hL, hG]
-    | p79 => norm_num only [LLS.TunedPrimeProfile.bound, Nat.cast_ofNat]
+      cases g with
+      | finite g => cases g <;> decide +kernel
+      | p79 => decide +kernel
+  exact Nat.cast_le.mpr (h (Rat.cast_lt.mp (hL.trans_le hG)))
 
 /-- Each ascending tuned interval selects exactly its fixed prime cutoff. -/
 theorem tunedFinite_eq_profile (f : LLS.TunedPrimeProfile) {n : ℕ} (hn : 1 < n) (hN : 3000 ≤ n)
@@ -168,139 +156,26 @@ theorem tunedFinite_eq_sharp_of_log {n : ℕ} (hn : 1 < n) (hL : 126409 / 10000 
   apply le_antisymm (tunedFiniteWitness_le_sharp hn)
   apply tunedFinite_lower_of_candidates hn le_rfl
   intro f hF
-  cases f with
-  | finite f =>
-    cases f <;>
-      norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap, Rat.cast_div,
-        Rat.cast_ofNat] at hF <;>
-      linarith only [hF, hL]
-  | p79 =>
-    norm_num only [LLS.TunedPrimeProfile.logCap, LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat] at hF
-    linarith only [hF, hL]
+  have hmax : f.logCap ≤ LLS.prime79Cap := by
+    cases f with
+    | finite f => cases f <;> decide +kernel
+    | p79 => exact le_rfl
+  have hu := hF.trans (Rat.cast_le.mpr hmax)
+  norm_num only [LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat] at hu
+  exact (not_lt_of_ge hu hL).elim
 
-/-- Above the tuned cap for 47 and for inputs at least 3000, discard the smaller caps
-by monotonicity and compare the remaining seven intervals with the guarded minimum. -/
-private theorem tuned_selected_above47 {n : ℕ} (hn : 1 < n) (hN : ¬n < 3000)
-    (h47 : ¬Real.log n ≤ 104895 / 10000) : tunedFiniteWitness n = tunedFiniteSelected n := by
-  have hlarge : 3000 ≤ n := le_of_not_gt hN
-  have h23 : ¬Real.log n ≤ 80901 / 10000 := by linarith only [h47]
-  have h29 : ¬Real.log n ≤ 83320 / 10000 := by linarith only [h47]
-  have h31 : ¬Real.log n ≤ 90031 / 10000 := by linarith only [h47]
-  have h37 : ¬Real.log n ≤ 93961 / 10000 := by linarith only [h47]
-  have h41 : ¬Real.log n ≤ 95875 / 10000 := by linarith only [h47]
-  have h43 : ¬Real.log n ≤ 99619 / 10000 := by linarith only [h47]
-  by_cases h53 : Real.log n ≤ 109671 / 10000
-  · have he :=
-      tunedFinite_eq_profile (.finite .p53) hn hlarge
-        (by
-          norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.FinitePrimeProfile.tunedCap,
-            Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h47])
-        (by
-          norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap,
-            LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h53])
-    simpa only [tunedFiniteSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_right h47,
-      ite_eq_left h53, LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.bound,
-      Nat.cast_ofNat] using he
-  by_cases h59 : Real.log n ≤ 111199 / 10000
-  · have he :=
-      tunedFinite_eq_profile (.finite .p59) hn hlarge
-        (by
-          norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.FinitePrimeProfile.tunedCap,
-            Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h53])
-        (by
-          norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap,
-            LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h59])
-    simpa only [tunedFiniteSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_right h47,
-      ite_eq_right h53, ite_eq_left h59, LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.bound,
-      Nat.cast_ofNat] using he
-  by_cases h61 : Real.log n ≤ 115654 / 10000
-  · have he :=
-      tunedFinite_eq_profile (.finite .p61) hn hlarge
-        (by
-          norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.FinitePrimeProfile.tunedCap,
-            Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h59])
-        (by
-          norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap,
-            LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h61])
-    simpa only [tunedFiniteSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_right h47,
-      ite_eq_right h53, ite_eq_right h59, ite_eq_left h61, LLS.TunedPrimeProfile.bound,
-      LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h67 : Real.log n ≤ 118463 / 10000
-  · have he :=
-      tunedFinite_eq_profile (.finite .p67) hn hlarge
-        (by
-          norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.FinitePrimeProfile.tunedCap,
-            Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h61])
-        (by
-          norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap,
-            LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h67])
-    simpa only [tunedFiniteSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_right h47,
-      ite_eq_right h53, ite_eq_right h59, ite_eq_right h61, ite_eq_left h67,
-      LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h71 : Real.log n ≤ 119879 / 10000
-  · have he :=
-      tunedFinite_eq_profile (.finite .p71) hn hlarge
-        (by
-          norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.FinitePrimeProfile.tunedCap,
-            Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h67])
-        (by
-          norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap,
-            LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h71])
-    simpa only [tunedFiniteSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_right h47,
-      ite_eq_right h53, ite_eq_right h59, ite_eq_right h61, ite_eq_right h67, ite_eq_left h71,
-      LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h73 : Real.log n ≤ 123975 / 10000
-  · have he :=
-      tunedFinite_eq_profile (.finite .p73) hn hlarge
-        (by
-          norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.FinitePrimeProfile.tunedCap,
-            Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h71])
-        (by
-          norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap,
-            LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h73])
-    simpa only [tunedFiniteSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_right h47,
-      ite_eq_right h53, ite_eq_right h59, ite_eq_right h61, ite_eq_right h67, ite_eq_right h71,
-      ite_eq_left h73, LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.bound,
-      Nat.cast_ofNat] using he
-  by_cases h79 : Real.log n ≤ 126409 / 10000
-  · have he :=
-      tunedFinite_eq_profile (.p79) hn hlarge
-        (by
-          norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.FinitePrimeProfile.tunedCap,
-            Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h73])
-        (by
-          norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap,
-            LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h79])
-    simpa only [tunedFiniteSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_right h47,
-      ite_eq_right h53, ite_eq_right h59, ite_eq_right h61, ite_eq_right h67, ite_eq_right h71,
-      ite_eq_right h73, ite_eq_left h79, LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.bound,
-      Nat.cast_ofNat] using he
-  rw [tunedFinite_eq_sharp_of_log hn (lt_of_not_ge h79), sharp_eq_selected hn]
-  simp only [tunedFiniteSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-    ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_right h47,
-    ite_eq_right h53, ite_eq_right h59, ite_eq_right h61, ite_eq_right h67, ite_eq_right h71,
-    ite_eq_right h73, ite_eq_right h79]
+/-- For an input at least 3000 above the previous cap, one guard selects the profile
+bound up to and including its cap. Above it, continue with the remaining guards.
+The three equalities check the explicit selection against the profile data. -/
+private theorem tuned_selection_step (f : LLS.TunedPrimeProfile) {n : ℕ} (hn : 1 < n)
+    (hN : 3000 ≤ n) {a b c d : ℝ} (hL : a < Real.log n)
+    (tail : b < Real.log n → tunedFiniteWitness n = d)
+    (cell : (f.previousCap : ℝ) = a ∧ (f.logCap : ℝ) = b ∧ (f.bound : ℝ) = c) :
+    tunedFiniteWitness n = if Real.log n ≤ b then c else d := by
+  rcases cell with ⟨rfl, rfl, rfl⟩
+  split
+  next h => exact tunedFinite_eq_profile f hn hN hL h
+  next h => exact tail (lt_of_not_ge h)
 
 /-- The guarded minimum equals its fourteen explicit fixed-prime intervals above one. -/
 theorem tunedFinite_eq_selected {n : ℕ} (hn : 1 < n) :
@@ -309,102 +184,27 @@ theorem tunedFinite_eq_selected {n : ℕ} (hn : 1 < n) :
   · rw [tunedFiniteWitness_eq_small hN]
     exact (ite_eq_left hN).symm
   have hlarge : 3000 ≤ n := le_of_not_gt hN
-  by_cases h23 : Real.log n ≤ 80901 / 10000
-  · have he :=
-      tunedFinite_eq_profile (.finite .p23) hn hlarge
-        (by
-          norm_num only [LLS.TunedPrimeProfile.previousCap, Rat.cast_zero]
-          exact Real.log_pos (by exact_mod_cast hn))
-        (by
-          norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap,
-            LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h23])
-    simpa only [tunedFiniteSelected, ite_eq_right hN, ite_eq_left h23, LLS.TunedPrimeProfile.bound,
-      LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h29 : Real.log n ≤ 83320 / 10000
-  · have he :=
-      tunedFinite_eq_profile (.finite .p29) hn hlarge
-        (by
-          norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.FinitePrimeProfile.tunedCap,
-            Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h23])
-        (by
-          norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap,
-            LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h29])
-    simpa only [tunedFiniteSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_left h29,
-      LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h31 : Real.log n ≤ 90031 / 10000
-  · have he :=
-      tunedFinite_eq_profile (.finite .p31) hn hlarge
-        (by
-          norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.FinitePrimeProfile.tunedCap,
-            Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h29])
-        (by
-          norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap,
-            LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h31])
-    simpa only [tunedFiniteSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_left h31, LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.bound,
-      Nat.cast_ofNat] using he
-  by_cases h37 : Real.log n ≤ 93961 / 10000
-  · have he :=
-      tunedFinite_eq_profile (.finite .p37) hn hlarge
-        (by
-          norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.FinitePrimeProfile.tunedCap,
-            Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h31])
-        (by
-          norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap,
-            LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h37])
-    simpa only [tunedFiniteSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_left h37, LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.bound,
-      Nat.cast_ofNat] using he
-  by_cases h41 : Real.log n ≤ 95875 / 10000
-  · have he :=
-      tunedFinite_eq_profile (.finite .p41) hn hlarge
-        (by
-          norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.FinitePrimeProfile.tunedCap,
-            Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h37])
-        (by
-          norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap,
-            LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h41])
-    simpa only [tunedFiniteSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_left h41, LLS.TunedPrimeProfile.bound,
-      LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h43 : Real.log n ≤ 99619 / 10000
-  · have he :=
-      tunedFinite_eq_profile (.finite .p43) hn hlarge
-        (by
-          norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.FinitePrimeProfile.tunedCap,
-            Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h41])
-        (by
-          norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap,
-            LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h43])
-    simpa only [tunedFiniteSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_left h43,
-      LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  by_cases h47 : Real.log n ≤ 104895 / 10000
-  · have he :=
-      tunedFinite_eq_profile (.finite .p47) hn hlarge
-        (by
-          norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.FinitePrimeProfile.tunedCap,
-            Rat.cast_div, Rat.cast_ofNat]
-          linarith only [lt_of_not_ge h43])
-        (by
-          norm_num only [LLS.TunedPrimeProfile.logCap, LLS.FinitePrimeProfile.tunedCap,
-            LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat]
-          linarith only [h47])
-    simpa only [tunedFiniteSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-      ite_eq_right h31, ite_eq_right h37, ite_eq_right h41, ite_eq_right h43, ite_eq_left h47,
-      LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.bound, Nat.cast_ofNat] using he
-  exact tuned_selected_above47 hn hN h47
+  have h0 : 0 < Real.log n := Real.log_pos (by exact_mod_cast hn)
+  rw [tunedFiniteSelected, ite_eq_right hN]
+  refine tuned_selection_step (.finite .p23) hn hlarge h0 (fun h23 ↦ ?_) ?_
+  focus refine tuned_selection_step (.finite .p29) hn hlarge h23 (fun h29 ↦ ?_) ?_
+  focus refine tuned_selection_step (.finite .p31) hn hlarge h29 (fun h31 ↦ ?_) ?_
+  focus refine tuned_selection_step (.finite .p37) hn hlarge h31 (fun h37 ↦ ?_) ?_
+  focus refine tuned_selection_step (.finite .p41) hn hlarge h37 (fun h41 ↦ ?_) ?_
+  focus refine tuned_selection_step (.finite .p43) hn hlarge h41 (fun h43 ↦ ?_) ?_
+  focus refine tuned_selection_step (.finite .p47) hn hlarge h43 (fun h47 ↦ ?_) ?_
+  focus refine tuned_selection_step (.finite .p53) hn hlarge h47 (fun h53 ↦ ?_) ?_
+  focus refine tuned_selection_step (.finite .p59) hn hlarge h53 (fun h59 ↦ ?_) ?_
+  focus refine tuned_selection_step (.finite .p61) hn hlarge h59 (fun h61 ↦ ?_) ?_
+  focus refine tuned_selection_step (.finite .p67) hn hlarge h61 (fun h67 ↦ ?_) ?_
+  focus refine tuned_selection_step (.finite .p71) hn hlarge h67 (fun h71 ↦ ?_) ?_
+  focus refine tuned_selection_step (.finite .p73) hn hlarge h71 (fun h73 ↦ ?_) ?_
+  focus refine tuned_selection_step .p79 hn hlarge h73 (fun h79 ↦ ?_) ?_
+  · rw [tunedFinite_eq_sharp_of_log hn h79, sharp_eq_selected hn]
+  all_goals
+    norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.TunedPrimeProfile.logCap,
+      LLS.TunedPrimeProfile.bound, LLS.FinitePrimeProfile.tunedCap, LLS.FinitePrimeProfile.bound,
+      LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat, Rat.cast_zero, Nat.cast_ofNat, true_and]
 
 /-- A current least rejecting prime lies below every valid tuned profile and their minimum. -/
 theorem exists_least_tunedFiniteWitness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
