@@ -179,12 +179,12 @@ theorem seed_single_mem_iff (W S : Finset ℕ) (p : S) (hp : p.val.Prime) :
           simp only [extendSeedParity, LinearMap.coe_mk, AddHom.coe_mk, dite_eq_left hq]]
       by_cases he : q = p.val
       · have he' : (⟨q, hq⟩ : S) = p := Subtype.ext he
-        rw [he', Pi.single_eq_same, ite_eq_left he.symm, Nat.cast_one]
+        rw [he', Pi.single_eq_same, ite_eq_left he, Nat.cast_one]
       · have he' : (⟨q, hq⟩ : S) ≠ p := fun hx ↦ he (congrArg Subtype.val hx)
-        rw [Pi.single_eq_of_ne he', ite_eq_right (Ne.symm he), Nat.cast_zero]
+        rw [Pi.single_eq_of_ne he', ite_eq_right he, Nat.cast_zero]
     · have he : q ≠ p.val := fun he ↦ hq (he.symm ▸ p.property)
       simp only [extendSeedParity, LinearMap.coe_mk, AddHom.coe_mk, dite_eq_right hq,
-        ite_eq_right (Ne.symm he), Nat.cast_zero]
+        ite_eq_right he, Nat.cast_zero]
   rw [seedClassIntersection, Submodule.mem_comap, h]
 
 /-- When each base has even valuation outside S, restriction to S preserves the full
@@ -295,7 +295,8 @@ theorem seedProduct_vector {S : Finset ℕ} (hp : ∀ p ∈ S, Nat.Prime p) (T :
   change (((∏ a ∈ T, a.val).factorization p : ℕ) : ZMod 2) = _
   rw [Nat.factorization_prod_apply (g := Subtype.val) (fun a _ => (hp a.val a.property).ne_zero)]
   have hf (a : S) := (hp a.val a.property).factorization
-  simp only [hf, Finsupp.single_apply, extendSeedParity, LinearMap.coe_mk, AddHom.coe_mk]
+  simp only [hf, Finsupp.single_apply, @eq_comm ℕ p, extendSeedParity, LinearMap.coe_mk,
+    AddHom.coe_mk]
   by_cases h : p ∈ S
   · let b : S := ⟨p, h⟩
     have he (a : S) : a.val = p ↔ a = b := ⟨fun e => Subtype.ext e, fun e => congrArg Subtype.val e⟩

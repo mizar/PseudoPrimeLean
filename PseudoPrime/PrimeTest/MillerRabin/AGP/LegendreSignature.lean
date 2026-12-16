@@ -332,8 +332,7 @@ noncomputable def squareClassRank (W : Finset ℕ) : ℕ :=
 private theorem squareClassVector_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
     squareClassVector (a * b) = squareClassVector a + squareClassVector b := by
   funext p
-  simp only [squareClassVector, Nat.factorization_mul ha hb, Finsupp.add_apply, Nat.cast_add,
-    Pi.add_apply]
+  simp only [squareClassVector, Nat.factorization_mul ha hb, add_apply, Nat.cast_add, Pi.add_apply]
 
 /-- For nonzero inputs, a zero square-class vector gives a square. The
 factorization of the floor square root has half of every prime exponent. -/
@@ -499,6 +498,7 @@ theorem squareClassVector_prime_expansion (n : ℕ) :
   · apply Finset.sum_congr rfl
     intro p hp
     rw [squareClassVector, (Nat.mem_primeFactors.mp hp).1.factorization, Finsupp.single_apply]
+    simp only [eq_comm]
     split_ifs <;> simp only [Nat.cast_one, Nat.cast_zero, mul_one, mul_zero]
 
 /-- The square-class rank of the positive initial interval is exactly π(B).
