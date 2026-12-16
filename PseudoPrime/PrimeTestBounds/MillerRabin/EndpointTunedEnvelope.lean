@@ -164,19 +164,6 @@ theorem tunedFinite_eq_sharp_of_log {n : ℕ} (hn : 1 < n) (hL : 126409 / 10000 
   norm_num only [LLS.prime79Cap, Rat.cast_div, Rat.cast_ofNat] at hu
   exact (not_lt_of_ge hu hL).elim
 
-/-- For an input at least 3000 above the previous cap, one guard selects the profile
-bound up to and including its cap. Above it, continue with the remaining guards.
-The three equalities check the explicit selection against the profile data. -/
-private theorem tuned_selection_step (f : LLS.TunedPrimeProfile) {n : ℕ} (hn : 1 < n)
-    (hN : 3000 ≤ n) {a b c d : ℝ} (hL : a < Real.log n)
-    (tail : b < Real.log n → tunedFiniteWitness n = d)
-    (cell : (f.previousCap : ℝ) = a ∧ (f.logCap : ℝ) = b ∧ (f.bound : ℝ) = c) :
-    tunedFiniteWitness n = if Real.log n ≤ b then c else d := by
-  rcases cell with ⟨rfl, rfl, rfl⟩
-  split
-  next h => exact tunedFinite_eq_profile f hn hN hL h
-  next h => exact tail (lt_of_not_ge h)
-
 /-- The guarded minimum equals its fourteen explicit fixed-prime intervals above one. -/
 theorem tunedFinite_eq_selected {n : ℕ} (hn : 1 < n) :
     tunedFiniteWitness n = tunedFiniteSelected n := by
@@ -186,20 +173,45 @@ theorem tunedFinite_eq_selected {n : ℕ} (hn : 1 < n) :
   have hlarge : 3000 ≤ n := le_of_not_gt hN
   have h0 : 0 < Real.log n := Real.log_pos (by exact_mod_cast hn)
   rw [tunedFiniteSelected, ite_eq_right hN]
-  refine tuned_selection_step (.finite .p23) hn hlarge h0 (fun h23 ↦ ?_) ?_
-  focus refine tuned_selection_step (.finite .p29) hn hlarge h23 (fun h29 ↦ ?_) ?_
-  focus refine tuned_selection_step (.finite .p31) hn hlarge h29 (fun h31 ↦ ?_) ?_
-  focus refine tuned_selection_step (.finite .p37) hn hlarge h31 (fun h37 ↦ ?_) ?_
-  focus refine tuned_selection_step (.finite .p41) hn hlarge h37 (fun h41 ↦ ?_) ?_
-  focus refine tuned_selection_step (.finite .p43) hn hlarge h41 (fun h43 ↦ ?_) ?_
-  focus refine tuned_selection_step (.finite .p47) hn hlarge h43 (fun h47 ↦ ?_) ?_
-  focus refine tuned_selection_step (.finite .p53) hn hlarge h47 (fun h53 ↦ ?_) ?_
-  focus refine tuned_selection_step (.finite .p59) hn hlarge h53 (fun h59 ↦ ?_) ?_
-  focus refine tuned_selection_step (.finite .p61) hn hlarge h59 (fun h61 ↦ ?_) ?_
-  focus refine tuned_selection_step (.finite .p67) hn hlarge h61 (fun h67 ↦ ?_) ?_
-  focus refine tuned_selection_step (.finite .p71) hn hlarge h67 (fun h71 ↦ ?_) ?_
-  focus refine tuned_selection_step (.finite .p73) hn hlarge h71 (fun h73 ↦ ?_) ?_
-  focus refine tuned_selection_step .p79 hn hlarge h73 (fun h79 ↦ ?_) ?_
+  refine
+    profile_selection_step (tunedFinite_eq_profile (.finite .p23) hn hlarge) h0 (fun h23 ↦ ?_) ?_
+  focus
+    refine
+      profile_selection_step (tunedFinite_eq_profile (.finite .p29) hn hlarge) h23 (fun h29 ↦ ?_) ?_
+  focus
+    refine
+      profile_selection_step (tunedFinite_eq_profile (.finite .p31) hn hlarge) h29 (fun h31 ↦ ?_) ?_
+  focus
+    refine
+      profile_selection_step (tunedFinite_eq_profile (.finite .p37) hn hlarge) h31 (fun h37 ↦ ?_) ?_
+  focus
+    refine
+      profile_selection_step (tunedFinite_eq_profile (.finite .p41) hn hlarge) h37 (fun h41 ↦ ?_) ?_
+  focus
+    refine
+      profile_selection_step (tunedFinite_eq_profile (.finite .p43) hn hlarge) h41 (fun h43 ↦ ?_) ?_
+  focus
+    refine
+      profile_selection_step (tunedFinite_eq_profile (.finite .p47) hn hlarge) h43 (fun h47 ↦ ?_) ?_
+  focus
+    refine
+      profile_selection_step (tunedFinite_eq_profile (.finite .p53) hn hlarge) h47 (fun h53 ↦ ?_) ?_
+  focus
+    refine
+      profile_selection_step (tunedFinite_eq_profile (.finite .p59) hn hlarge) h53 (fun h59 ↦ ?_) ?_
+  focus
+    refine
+      profile_selection_step (tunedFinite_eq_profile (.finite .p61) hn hlarge) h59 (fun h61 ↦ ?_) ?_
+  focus
+    refine
+      profile_selection_step (tunedFinite_eq_profile (.finite .p67) hn hlarge) h61 (fun h67 ↦ ?_) ?_
+  focus
+    refine
+      profile_selection_step (tunedFinite_eq_profile (.finite .p71) hn hlarge) h67 (fun h71 ↦ ?_) ?_
+  focus
+    refine
+      profile_selection_step (tunedFinite_eq_profile (.finite .p73) hn hlarge) h71 (fun h73 ↦ ?_) ?_
+  focus refine profile_selection_step (tunedFinite_eq_profile .p79 hn hlarge) h73 (fun h79 ↦ ?_) ?_
   · rw [tunedFinite_eq_sharp_of_log hn h79, sharp_eq_selected hn]
   all_goals
     norm_num only [LLS.TunedPrimeProfile.previousCap, LLS.TunedPrimeProfile.logCap,

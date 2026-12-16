@@ -397,6 +397,32 @@ theorem lowPrimeTight_eq_base {n : ℕ} (hB : nextWitnessEnvelope n ≤ 23) :
   apply hB.trans
   cases f <;> norm_num only [LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat]
 
+/-- Beyond the last tight cap, every new guard is false and the current envelope
+is unchanged. The common lower-bound interface proves equality for all natural inputs. -/
+theorem lowPrimeTight_eq_next_of_log {n : ℕ} (hL : 11062 / 1000 < Real.log n) :
+    lowPrimeTightEnvelope n = nextWitnessEnvelope n := by
+  apply le_antisymm (lowPrimeTightEnvelope_le_next n)
+  apply lowPrimeTight_lower le_rfl
+  intro f h
+  have hcap : f.tightLogCap ≤ LLS.PaperStatements.LowPrimeProfile.p59.tightLogCap := by
+    cases f <;> decide +kernel
+  have hu := h.trans (Rat.cast_le.mpr hcap)
+  norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
+    Rat.cast_ofNat] at hu
+  exfalso
+  linarith only [hu, hL]
+
+/-- Suppose an envelope equals a profile bound on an interval open on the left and
+closed on the right. Match the endpoints and bound against one explicit guard.
+For an input above the left endpoint, use that profile up to the cap and the tail
+selection beyond it. The tight, finite and tuned selections use the same step. -/
+theorem profile_selection_step {l u v x w a b c d : ℝ} (select : l < x → x ≤ u → w = v) (hL : a < x)
+    (tail : b < x → w = d) (cell : l = a ∧ u = b ∧ v = c) : w = if x ≤ b then c else d := by
+  rcases cell with ⟨rfl, rfl, rfl⟩
+  split
+  next h => exact select hL h
+  next h => exact tail (lt_of_not_ge h)
+
 /-- For every natural input above one, the guarded minimum equals the ascending
 nine-cap selection. Small inputs retain their existing bound; larger inputs use the
 profile ordering, and beyond the final cap all guards return the current envelope. -/
@@ -410,123 +436,31 @@ theorem lowPrimeTight_eq_selected {n : ℕ} (hn : 1 < n) :
       split_ifs <;> norm_num only
     rw [lowPrimeTight_eq_base hb, next_eq_selected hn]
     simp only [nextSelectedEnvelope, lowPrimeTightSelected, ite_eq_left hN]
-  · have hlarge : 3000 ≤ n := le_of_not_gt hN
-    by_cases h23 : Real.log n ≤ 8032 / 1000
-    · have hprev : tightLowPreviousCap .p23 < Real.log n := by
-        exact Real.log_pos (by exact_mod_cast hn)
-      have he :=
-        lowPrimeTight_eq_profile .p23 hn hlarge hprev
-          (by
-            norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-              Rat.cast_ofNat]
-            linarith only [h23])
-      simpa only [lowPrimeTightSelected, ite_eq_right hN, ite_eq_left h23,
-        LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat] using he
-    · by_cases h29 : Real.log n ≤ 8271 / 1000
-      · have hprev : tightLowPreviousCap .p29 < Real.log n := by exact lt_of_not_ge h23
-        have he :=
-          lowPrimeTight_eq_profile .p29 hn hlarge hprev
-            (by
-              norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-                Rat.cast_ofNat]
-              linarith only [h29])
-        simpa only [lowPrimeTightSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_left h29,
-          LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat] using he
-      · by_cases h31 : Real.log n ≤ 8934 / 1000
-        · have hprev : tightLowPreviousCap .p31 < Real.log n := by exact lt_of_not_ge h29
-          have he :=
-            lowPrimeTight_eq_profile .p31 hn hlarge hprev
-              (by
-                norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-                  Rat.cast_ofNat]
-                linarith only [h31])
-          simpa only [lowPrimeTightSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-            ite_eq_left h31, LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat] using he
-        · by_cases h37 : Real.log n ≤ 9339 / 1000
-          · have hprev : tightLowPreviousCap .p37 < Real.log n := by exact lt_of_not_ge h31
-            have he :=
-              lowPrimeTight_eq_profile .p37 hn hlarge hprev
-                (by
-                  norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-                    Rat.cast_ofNat]
-                  linarith only [h37])
-            simpa only [lowPrimeTightSelected, ite_eq_right hN, ite_eq_right h23, ite_eq_right h29,
-              ite_eq_right h31, ite_eq_left h37, LLS.PaperStatements.LowPrimeProfile.bound,
-              Nat.cast_ofNat] using he
-          · by_cases h41 : Real.log n ≤ 9532 / 1000
-            · have hprev : tightLowPreviousCap .p41 < Real.log n := by exact lt_of_not_ge h37
-              have he :=
-                lowPrimeTight_eq_profile .p41 hn hlarge hprev
-                  (by
-                    norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-                      Rat.cast_ofNat]
-                    linarith only [h41])
-              simpa only [lowPrimeTightSelected, ite_eq_right hN, ite_eq_right h23,
-                ite_eq_right h29, ite_eq_right h31, ite_eq_right h37, ite_eq_left h41,
-                LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat] using he
-            · by_cases h43 : Real.log n ≤ 9902 / 1000
-              · have hprev : tightLowPreviousCap .p43 < Real.log n := by exact lt_of_not_ge h41
-                have he :=
-                  lowPrimeTight_eq_profile .p43 hn hlarge hprev
-                    (by
-                      norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-                        Rat.cast_ofNat]
-                      linarith only [h43])
-                simpa only [lowPrimeTightSelected, ite_eq_right hN, ite_eq_right h23,
-                  ite_eq_right h29, ite_eq_right h31, ite_eq_right h37, ite_eq_right h41,
-                  ite_eq_left h43, LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat] using
-                  he
-              · by_cases h47 : Real.log n ≤ 10422 / 1000
-                · have hprev : tightLowPreviousCap .p47 < Real.log n := by exact lt_of_not_ge h43
-                  have he :=
-                    lowPrimeTight_eq_profile .p47 hn hlarge hprev
-                      (by
-                        norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap,
-                          Rat.cast_div, Rat.cast_ofNat]
-                        linarith only [h47])
-                  simpa only [lowPrimeTightSelected, ite_eq_right hN, ite_eq_right h23,
-                    ite_eq_right h29, ite_eq_right h31, ite_eq_right h37, ite_eq_right h41,
-                    ite_eq_right h43, ite_eq_left h47, LLS.PaperStatements.LowPrimeProfile.bound,
-                    Nat.cast_ofNat] using he
-                · by_cases h53 : Real.log n ≤ 10907 / 1000
-                  · have hprev : tightLowPreviousCap .p53 < Real.log n := by exact lt_of_not_ge h47
-                    have he :=
-                      lowPrimeTight_eq_profile .p53 hn hlarge hprev
-                        (by
-                          norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap,
-                            Rat.cast_div, Rat.cast_ofNat]
-                          linarith only [h53])
-                    simpa only [lowPrimeTightSelected, ite_eq_right hN, ite_eq_right h23,
-                      ite_eq_right h29, ite_eq_right h31, ite_eq_right h37, ite_eq_right h41,
-                      ite_eq_right h43, ite_eq_right h47, ite_eq_left h53,
-                      LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat] using he
-                  · by_cases h59 : Real.log n ≤ 11062 / 1000
-                    · have hprev : tightLowPreviousCap .p59 < Real.log n := by
-                        exact lt_of_not_ge h53
-                      have he :=
-                        lowPrimeTight_eq_profile .p59 hn hlarge hprev
-                          (by
-                            norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap,
-                              Rat.cast_div, Rat.cast_ofNat]
-                            linarith only [h59])
-                      simpa only [lowPrimeTightSelected, ite_eq_right hN, ite_eq_right h23,
-                        ite_eq_right h29, ite_eq_right h31, ite_eq_right h37, ite_eq_right h41,
-                        ite_eq_right h43, ite_eq_right h47, ite_eq_right h53, ite_eq_left h59,
-                        LLS.PaperStatements.LowPrimeProfile.bound, Nat.cast_ofNat] using he
-                    · have hg (f : LLS.PaperStatements.LowPrimeProfile) :
-                        ¬Real.log n ≤ f.tightLogCap := by
-                        intro h
-                        cases f <;>
-                          norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap,
-                            Rat.cast_div, Rat.cast_ofNat] at h <;>
-                          linarith only [h, lt_of_not_ge h59]
-                      have he : lowPrimeTightEnvelope n = nextWitnessEnvelope n := by
-                        apply le_antisymm (lowPrimeTightEnvelope_le_next n)
-                        exact lowPrimeTight_lower le_rfl (fun f h => False.elim (hg f h))
-                      rw [he, next_eq_selected hn]
-                      simp only [lowPrimeTightSelected, ite_eq_right hN, ite_eq_right h23,
-                        ite_eq_right h29, ite_eq_right h31, ite_eq_right h37, ite_eq_right h41,
-                        ite_eq_right h43, ite_eq_right h47, ite_eq_right h53, ite_eq_right h59]
+  have hlarge : 3000 ≤ n := le_of_not_gt hN
+  have h0 : 0 < Real.log n := Real.log_pos (by exact_mod_cast hn)
+  rw [lowPrimeTightSelected, ite_eq_right hN]
+  refine profile_selection_step (lowPrimeTight_eq_profile .p23 hn hlarge) h0 (fun h23 ↦ ?_) ?_
+  focus
+    refine profile_selection_step (lowPrimeTight_eq_profile .p29 hn hlarge) h23 (fun h29 ↦ ?_) ?_
+  focus
+    refine profile_selection_step (lowPrimeTight_eq_profile .p31 hn hlarge) h29 (fun h31 ↦ ?_) ?_
+  focus
+    refine profile_selection_step (lowPrimeTight_eq_profile .p37 hn hlarge) h31 (fun h37 ↦ ?_) ?_
+  focus
+    refine profile_selection_step (lowPrimeTight_eq_profile .p41 hn hlarge) h37 (fun h41 ↦ ?_) ?_
+  focus
+    refine profile_selection_step (lowPrimeTight_eq_profile .p43 hn hlarge) h41 (fun h43 ↦ ?_) ?_
+  focus
+    refine profile_selection_step (lowPrimeTight_eq_profile .p47 hn hlarge) h43 (fun h47 ↦ ?_) ?_
+  focus
+    refine profile_selection_step (lowPrimeTight_eq_profile .p53 hn hlarge) h47 (fun h53 ↦ ?_) ?_
+  focus
+    refine profile_selection_step (lowPrimeTight_eq_profile .p59 hn hlarge) h53 (fun h59 ↦ ?_) ?_
+  · rw [lowPrimeTight_eq_next_of_log h59, next_eq_selected hn]
+  all_goals
+    norm_num only [tightLowPreviousCap, LLS.PaperStatements.LowPrimeProfile.tightLogCap,
+      LLS.PaperStatements.LowPrimeProfile.bound, Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat,
+      true_and]
 
 /-- Inputs between one and 3000 retain the existing small-interval bound.
 Specialize the exact selection formula without substituting the separate pointwise bound. -/
@@ -534,19 +468,6 @@ theorem lowPrimeTight_eq_small {n : ℕ} (hn : 1 < n) (hN : n < 3000) :
     lowPrimeTightEnvelope n = smallIntervalBound n := by
   rw [lowPrimeTight_eq_selected hn]
   exact ite_eq_left hN
-
-/-- Beyond the last tight cap, every new guard is false and the current envelope
-is unchanged. The common lower-bound interface proves equality for all natural inputs. -/
-theorem lowPrimeTight_eq_next_of_log {n : ℕ} (hL : 11062 / 1000 < Real.log n) :
-    lowPrimeTightEnvelope n = nextWitnessEnvelope n := by
-  apply le_antisymm (lowPrimeTightEnvelope_le_next n)
-  apply lowPrimeTight_lower le_rfl
-  intro f h
-  exfalso
-  cases f <;>
-    norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-      Rat.cast_ofNat] at h <;>
-    linarith only [h, hL]
 
 /-- On each old-open to new-closed cap interval, the extended envelope strictly
 improves the current selected envelope for inputs at least 3000. Compose its profile
