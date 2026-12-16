@@ -34,8 +34,12 @@ theorem oddEndpointTwoCostPolynomial_eq_neg_limit (q : ℕ) {y : ℝ} (hy : 1 < 
   unfold oddEndpointTwoCostLimit oddEndpointCostLimit oddEndpointTwoCostPolynomial
   rw [Real.sqrt_sq (zero_lt_one.trans hy).le, Real.log_pow]
   rw [← he]
-  field_simp [hy0, hy1]
-  ring
+  norm_num only [Nat.cast_ofNat]
+  rw [show 1 - 1 / y = (y - 1) / y by rw [sub_div, div_self hy0], div_pow]
+  simp only [div_div_eq_mul_div]
+  clear * - hy0 hy1
+  simp only [div_eq_mul_inv, ← inv_pow]
+  grind only
 
 /-- For y>=1,z>=0, the polynomial increases with its pi-log parameter.
 Both arithmetic costs are unchanged, so full-polynomial monotonicity suffices.

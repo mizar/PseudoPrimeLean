@@ -35,8 +35,11 @@ theorem fullEndpointPolynomial_eq_neg_limit (q : ℕ) {y : ℝ} (hy : 1 < y) :
   unfold reciprocalGapFullEndpointLimit reciprocalGapReciprocalMassCap fullEndpointPolynomial
   rw [Real.sqrt_inv, Real.sqrt_sq (zero_lt_one.trans hy).le, Real.log_pow]
   norm_num only [Nat.cast_ofNat]
-  field_simp [hy0, hy1]
-  ring
+  rw [show 1 - 1 / y = (y - 1) / y by rw [sub_div, div_self hy0], div_pow]
+  simp only [div_div_eq_mul_div]
+  clear * - hy0 hy1
+  simp only [div_eq_mul_inv, ← inv_pow]
+  grind only
 
 /-- At y>1, strict positivity of the exact endpoint polynomial implies negativity
 of the endpoint limit at the equal squared cutoffs. The multiplier y*(y-1)^2 is

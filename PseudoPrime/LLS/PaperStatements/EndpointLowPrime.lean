@@ -127,8 +127,11 @@ theorem lowPrime_gap_quad {y : ℝ} (hy : y ≠ 0) (L z : ℝ) :
       lowPrimeA y * z ^ 2 + lowPrimeB L y * z + lowPrimeC L y := by
   dsimp only [endpointPointwiseGap, fullEndpointEvenExactComparisonGap,
     Analysis.pointwiseReciprocalLoss, lowPrimeA, lowPrimeB, lowPrimeC, lowPrimeV]
-  field_simp [hy]
-  ring
+  have hi := mul_inv_cancel₀ hy
+  simp only [div_eq_mul_inv, ← inv_pow]
+  generalize y⁻¹ = vInv at hi ⊢
+  clear * - hi
+  grind only
 
 /-- Each rational Taylor certificate encloses the logarithm of the selected radius. -/
 theorem lowPrime_log_bounds (f : LowPrimeProfile) :

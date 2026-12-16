@@ -49,11 +49,8 @@ theorem hasDerivAt_endpointCutoffMass (a r t : ℝ) (ht : 1 < t) :
   apply hd.congr_deriv
   dsimp only [id_eq, Pi.pow_apply, Pi.add_apply, Pi.sub_apply, Pi.mul_apply]
   norm_num only [Nat.cast_ofNat, pow_one, Nat.add_one_sub_one]
-  field_simp (disch :=
-    first
-    | exact ht0
-    | exact ht1
-    | norm_num only)
+  rw [div_eq_div_iff (pow_ne_zero 2 (pow_ne_zero 2 ht1)) (pow_ne_zero 3 ht1)]
+  rw [sq t, mul_assoc (2 : ℝ) (t * t), mul_assoc t t, mul_inv_cancel₀ ht0]
   ring
 
 /-- For nonnegative conductor and cost parameters, the mass cap decreases
@@ -94,12 +91,11 @@ theorem reciprocalMassCap_add_cost_eq_endpointCutoffMass (q : ℕ) {t : ℝ} (ht
   dsimp only [reciprocalGapReciprocalMassCap, endpointCutoffMass]
   rw [Real.sqrt_sq (zero_lt_one.trans ht).le, Real.log_pow]
   norm_num only [Nat.cast_ofNat]
-  field_simp (disch :=
-    first
-    | exact ht0
-    | exact ht1
-    | norm_num only)
-  ring
+  rw [show 1 - 1 / t = (t - 1) / t by rw [sub_div, div_self ht0], div_pow]
+  simp only [div_div_eq_mul_div]
+  clear * - ht0 ht1
+  simp only [div_eq_mul_inv, ← inv_pow]
+  grind only
 
 /-- For t>1, the endpoint limit separates into a positive coefficient times
 the cutoff mass and a term independent of t. Expand the existing definitions

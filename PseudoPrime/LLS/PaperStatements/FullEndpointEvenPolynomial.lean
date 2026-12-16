@@ -112,7 +112,7 @@ theorem deriv_fullEndpointEvenGapCorrectionNumerator {y : ℝ} (hy : 8 ≤ y) :
     change deriv ((fun x : ℝ => Real.log x) ^ 2) y = _
     rw [deriv_pow (Real.differentiableAt_log hyne) 2, Real.deriv_log]
     norm_num only [Nat.reduceSub, pow_one, mul_one]
-    field_simp [hyne]
+    rw [div_eq_mul_inv]
   have hfunction :
     (fun x : ℝ => fullEndpointEvenGapCorrectionNumerator x) =
       fullEndpointEvenGapCorrectionNumeratorFunction := by
@@ -124,8 +124,11 @@ theorem deriv_fullEndpointEvenGapCorrectionNumerator {y : ℝ} (hy : 8 ≤ y) :
     deriv_mul, Real.deriv_log]
   rw [hpow3, hpow2, hlog2]
   simp only [deriv_const_mul_id, deriv_const]
-  field_simp [hyne]
-  ring_nf
+  have hi := mul_inv_cancel₀ hyne
+  simp only [div_eq_mul_inv]
+  generalize y⁻¹ = vInv at hi ⊢
+  clear * - hi
+  grind only
 
 /-- Normalized endpoint gap at the diagonal level `L = y`. This correction
 measures how far the direct gap permits lowering the logarithmic cutoff. -/
@@ -304,15 +307,33 @@ theorem fullEndpointEvenGapDenominator_differentiableAt {y : ℝ} (hy : 8 ≤ y)
   unfold fullEndpointEvenGapDenominator
   fun_prop (disch := exact hyne)
 
+/-- At a nonzero radius, distribute the square scale over both terms of the direct gap
+and cancel the reciprocal powers. The resulting polynomial serves the diagonal,
+level and shift comparisons without any sign assumption on the logarithms. -/
+private theorem fullEvenGap_polynomial {y : ℝ} (hy : y ≠ 0) (L P z : ℝ) :
+    fullEndpointEvenExactComparisonGap L P y z =
+      (y - 1) ^ 2 *
+          (y ^ 2 - y / 20 - 1839 / 500 * z - 21 / 20 -
+            ((L - P) * z + 103 / 250 - 23 / 40 * z - 2 * z ^ 2)) -
+        (2 * y + 2 + 2 * z) *
+          (1 / 2 * (y ^ 2 - 1) * (L - P) - 1961 / 2000 * y ^ 2 + (2 * z + 103 / 80) -
+            (2 * z - 31551 / 20000) * y ^ 2) := by
+  unfold fullEndpointEvenExactComparisonGap
+  have hi := mul_inv_cancel₀ hy
+  simp only [div_eq_mul_inv, ← inv_pow]
+  generalize y⁻¹ = vInv at hi ⊢
+  clear * - hi
+  grind only
+
 /-- The diagonal direct gap is the collected numerator divided by the exact
 scale factor. This normal form simplifies the subsequent derivative identity. -/
 theorem fullEvenExactGap_diagonal_eq_correctionNumerator {y : ℝ} (hy : 8 ≤ y) :
     fullEndpointEvenExactComparisonGap y (2096 / 1831) y (Real.log y) =
       fullEndpointEvenGapCorrectionNumerator y / 18310000 := by
   have hyne : y ≠ 0 := ne_of_gt (by linarith only [hy])
-  unfold fullEndpointEvenExactComparisonGap fullEndpointEvenGapCorrectionNumerator
-  field_simp [hyne]
-  ring_nf
+  rw [fullEvenGap_polynomial hyne]
+  unfold fullEndpointEvenGapCorrectionNumerator
+  ring
 
 /-- The denominator derivative has the displayed elementary logarithmic form.
 This is the denominator-side computation used to normalize the derivative of
@@ -338,7 +359,7 @@ theorem deriv_fullEndpointEvenGapDenominator {y : ℝ} (hy : 8 ≤ y) :
     rw [deriv_mul (by fun_prop) (Real.differentiableAt_log hyne)]
     simp only [deriv_const_mul_id]
     rw [Real.deriv_log]
-    field_simp [hyne]
+    rw [mul_assoc, mul_inv_cancel₀ hyne, mul_one]
   have hB' :
     deriv (fun x : ℝ => (x + 1) ^ 2 + 2 * x * Real.log x) y = 2 * (y + 1) + 2 * Real.log y + 2 := by
     change deriv ((fun x : ℝ => (x + 1) ^ 2) + (fun x => 2 * x * Real.log x)) y = _
@@ -395,11 +416,15 @@ theorem deriv_fullEndpointEvenGapCorrection {y : ℝ} (hy : 8 ≤ y) :
       _
   rw [hfunction, deriv_div hMFunction hscaledD hden, deriv_const_mul 18310000 hD, ← hfunction]
   rw [deriv_fullEndpointEvenGapCorrectionNumerator hy, deriv_fullEndpointEvenGapDenominator hy]
-  unfold fullEndpointEvenGapDenominator at hDne ⊢
+  rw [mul_pow, ← div_div, ← div_div, div_left_inj₀ (pow_ne_zero 2 hDne), eq_div_iff hyne]
+  unfold fullEndpointEvenGapDenominator
   unfold fullEndpointEvenGapCorrectionNumerator fullEndpointEvenCorrectionDerivativeNumerator
     fullEndpointEvenCorrectionQ2 fullEndpointEvenCorrectionQ1 fullEndpointEvenCorrectionQ0
-  field_simp [hyne, hDne]
-  ring_nf
+  have hi := mul_inv_cancel₀ hyne
+  simp only [div_eq_mul_inv]
+  generalize y⁻¹ = vInv at hi ⊢
+  clear * - hi
+  grind only
 
 /-- The normalized endpoint correction is differentiable at every radius at
 least eight. The numerator is differentiable by its function-level form, and
@@ -464,15 +489,15 @@ theorem fullEvenExactGap_eq_denominator_correction {L y : ℝ} (hy : 8 ≤ y) :
     fullEndpointEvenExactComparisonGap L (2096 / 1831) y (Real.log y) -
         fullEndpointEvenExactComparisonGap y (2096 / 1831) y (Real.log y) =
       fullEndpointEvenGapDenominator y * (y - L) := by
-    unfold fullEndpointEvenGapDenominator fullEndpointEvenExactComparisonGap
-    field_simp [hy0]
+    rw [fullEvenGap_polynomial hy0, fullEvenGap_polynomial hy0]
+    unfold fullEndpointEvenGapDenominator
     ring
   have hmul :
     fullEndpointEvenGapDenominator y * fullEndpointEvenGapCorrection y =
       fullEndpointEvenExactComparisonGap y (2096 / 1831) y (Real.log y) := by
     unfold fullEndpointEvenGapCorrection
     rw [fullEvenExactGap_diagonal_eq_correctionNumerator hy]
-    field_simp [hD]
+    rw [← div_div, mul_div_cancel₀ _ hD]
   linear_combination hdiff - hmul
 
 /-- The shifted even endpoint polynomial is bounded by the direct exact-log
@@ -486,9 +511,8 @@ theorem fullEvenStarShiftPoly_le_exact_comparison_gap {L P y z : ℝ} (hy : y �
     fullEndpointEvenExactComparisonGap L P y z -
         fullEndpointEvenStarShiftPolynomial (L - 73 / 50) P y z =
       (y - 1) ^ 2 * (P * z - (9 / 8 : ℝ) * z + 88 / 1000) := by
-    unfold fullEndpointEvenExactComparisonGap fullEndpointEvenStarShiftPolynomial
-      fullEndpointEvenPolynomial fullEndpointPolynomial
-    field_simp [hy]
+    rw [fullEvenGap_polynomial hy]
+    unfold fullEndpointEvenStarShiftPolynomial fullEndpointEvenPolynomial fullEndpointPolynomial
     ring
   have hc : 0 ≤ P * z - (9 / 8 : ℝ) * z + 88 / 1000 := by nlinarith only [hz, hP]
   have hn := mul_nonneg (sq_nonneg (y - 1)) hc
@@ -548,37 +572,23 @@ theorem fullEndpointEvenExactComparisonGap_mono_pi {L P Q y z : ℝ} (hy : 1 ≤
   have hdiff :
     fullEndpointEvenExactComparisonGap L Q y z - fullEndpointEvenExactComparisonGap L P y z =
       (Q - P) * (y - 1) * ((y + 1) ^ 2 + 2 * y * z) := by
-    unfold fullEndpointEvenExactComparisonGap
-    field_simp [ne_of_gt (lt_of_lt_of_le zero_lt_one hy)]
+    have hy0 := (zero_lt_one.trans_le hy).ne'
+    rw [fullEvenGap_polynomial hy0, fullEvenGap_polynomial hy0]
     ring
-  have hzfactor : 0 ≤ (y + 1) ^ 2 + 2 * y * z := by positivity
-  have hnonneg : 0 ≤ (Q - P) * (y - 1) * ((y + 1) ^ 2 + 2 * y * z) := by
-    exact mul_nonneg (mul_nonneg (sub_nonneg.mpr hPQ) (sub_nonneg.mpr hy)) hzfactor
-  have hdiffNonneg :
-    0 ≤
-      fullEndpointEvenExactComparisonGap L Q y z - fullEndpointEvenExactComparisonGap L P y z := by
-    rw [hdiff]
-    exact hnonneg
-  linarith only [hdiffNonneg]
+  rw [← sub_nonneg, hdiff]
+  exact
+    mul_nonneg (mul_nonneg (sub_nonneg.mpr hPQ) (sub_nonneg.mpr hy))
+      (add_nonneg (sq_nonneg _) (mul_nonneg (by linarith only [hy]) hz))
 
 /-- The direct endpoint gap is antitone in the conductor-log parameter. -/
 theorem fullEvenExactGap_antitone_level {L K P y z : ℝ} (hy : 1 ≤ y) (hz : 0 ≤ z) (hLK : L ≤ K) :
     fullEndpointEvenExactComparisonGap K P y z ≤ fullEndpointEvenExactComparisonGap L P y z := by
-  have hdiff :
-    fullEndpointEvenExactComparisonGap K P y z - fullEndpointEvenExactComparisonGap L P y z =
-      -(K - L) * (y - 1) * ((y + 1) ^ 2 + 2 * y * z) := by
-    unfold fullEndpointEvenExactComparisonGap
-    field_simp [ne_of_gt (lt_of_lt_of_le zero_lt_one hy)]
-    ring
-  have hfactor : 0 ≤ (y + 1) ^ 2 + 2 * y * z := by positivity
-  have hnonneg : 0 ≤ (K - L) * (y - 1) * ((y + 1) ^ 2 + 2 * y * z) :=
-    mul_nonneg (mul_nonneg (sub_nonneg.mpr hLK) (sub_nonneg.mpr hy)) hfactor
-  have hdiffNonpos :
-    fullEndpointEvenExactComparisonGap K P y z - fullEndpointEvenExactComparisonGap L P y z ≤
-      0 := by
-    rw [hdiff]
-    nlinarith only [hnonneg]
-  linarith only [hdiffNonpos]
+  have h :=
+    fullEndpointEvenExactComparisonGap_mono_pi (L := K) hy hz
+      (show P ≤ P + (K - L) by linarith only [hLK])
+  apply h.trans_eq
+  unfold fullEndpointEvenExactComparisonGap
+  rw [show K - (P + (K - L)) = L - P by ring]
 
 /-- At radius eight, the exact comparison gap is increasing in its log-radius
 argument from the certified lower bound `2079/1000`. -/
@@ -590,16 +600,9 @@ theorem fullEvenExactGap_eight_mono_log {z : ℝ} (hz : 2079 / 1000 ≤ z) :
         fullEndpointEvenExactComparisonGap (56 / 5) (2096 / 1831) 8 (2079 / 1000) =
       (z - 2079 / 1000) * (350 * (z + 2079 / 1000) + 4169028259 / 4577500) := by
     unfold fullEndpointEvenExactComparisonGap
-    field_simp
     ring
-  have hfactor : 0 ≤ 350 * (z + 2079 / 1000) + 4169028259 / 4577500 := by positivity
-  have hdiffNonneg :
-    0 ≤
-      fullEndpointEvenExactComparisonGap (56 / 5) (2096 / 1831) 8 z -
-        fullEndpointEvenExactComparisonGap (56 / 5) (2096 / 1831) 8 (2079 / 1000) := by
-    rw [hdiff]
-    exact mul_nonneg (sub_nonneg.mpr hz) hfactor
-  linarith only [hdiffNonneg]
+  rw [← sub_nonneg, hdiff]
+  exact mul_nonneg (sub_nonneg.mpr hz) (by linarith only [hz])
 
 /-- At radius twenty-four, the exact comparison gap is increasing in its
 log-radius argument from `1589/500`. -/
@@ -611,16 +614,9 @@ theorem fullEndpointEvenGap_24_mono_log {z : ℝ} (hz : 1589 / 500 ≤ z) :
         fullEndpointEvenExactComparisonGap (144 / 5) (2096 / 1831) 24 (1589 / 500) =
       (z - 1589 / 500) * (3358 * (z + 1589 / 500) + 112774576371 / 4577500) := by
     unfold fullEndpointEvenExactComparisonGap
-    field_simp
     ring
-  have hfactor : 0 ≤ 3358 * (z + 1589 / 500) + 112774576371 / 4577500 := by positivity
-  have hdiffNonneg :
-    0 ≤
-      fullEndpointEvenExactComparisonGap (144 / 5) (2096 / 1831) 24 z -
-        fullEndpointEvenExactComparisonGap (144 / 5) (2096 / 1831) 24 (1589 / 500) := by
-    rw [hdiff]
-    exact mul_nonneg (sub_nonneg.mpr hz) hfactor
-  linarith only [hdiffNonneg]
+  rw [← sub_nonneg, hdiff]
+  exact mul_nonneg (sub_nonneg.mpr hz) (by linarith only [hz])
 
 /-- The direct gap at radius eight is positive when the conductor logarithm is
 at most `56/5`. Use the certified rational lower bound for `log 8` and level
@@ -675,9 +671,9 @@ theorem fullEndpointEvenGapCorrection_eight_lt : fullEndpointEvenGapCorrection 8
         fullEndpointEvenExactComparisonGap (23 / 2) (2096 / 1831) 8 (Real.log 8) =
       (21 / 10 - Real.log 8) * (350 * (21 / 10 + Real.log 8) + 4015224259 / 4577500) := by
     unfold fullEndpointEvenExactComparisonGap
-    field_simp
     ring_nf
-  have hfactor : 0 ≤ 350 * (21 / 10 + Real.log 8) + 4015224259 / 4577500 := by positivity
+  have hfactor : 0 ≤ 350 * (21 / 10 + Real.log 8) + 4015224259 / 4577500 := by
+    linarith only [hloglo]
   have hgap_le :
     fullEndpointEvenExactComparisonGap (23 / 2) (2096 / 1831) 8 (Real.log 8) ≤
       fullEndpointEvenExactComparisonGap (23 / 2) (2096 / 1831) 8 (21 / 10) := by
@@ -884,8 +880,11 @@ theorem fullEndpointEvenPolynomial_eq_neg_limit (q : ℕ) {y : ℝ} (hy : 1 < y)
     fullEndpointEvenPolynomial fullEndpointPolynomial
   rw [Real.sqrt_inv, Real.sqrt_sq (zero_lt_one.trans hy).le, Real.log_pow]
   norm_num only [Nat.cast_ofNat]
-  field_simp [hy0, hy1]
-  ring
+  rw [show 1 - 1 / y = (y - 1) / y by rw [sub_div, div_self hy0], div_pow]
+  simp only [div_div_eq_mul_div]
+  clear * - hy0 hy1
+  simp only [div_eq_mul_inv, ← inv_pow]
+  grind only
 
 /-- For every `y >= 8`, shifting the ordinary endpoint level by `9/8` and using
 the even mass cap strictly improves the polynomial. The difference is bounded
@@ -957,7 +956,17 @@ theorem fullEndpointPolynomial_lt_even_star_shift {L P y : ℝ} (hy : 8 ≤ y) :
       (364959 / 1000 : ℝ) + (24769 / 200) * u + (9507 / 1000) * u ^ 2 + (1 / 1000) * u ^ 3 +
         ((277209 / 1000 : ℝ) + (11297 / 125) * u + (6741 / 1000) * u ^ 2) * v +
         (94 + 28 * u + 2 * u ^ 2) * v ^ 2 := by
-    positivity
+    repeat'
+      first
+      | exact hu
+      | exact hv
+      | apply add_pos_of_pos_of_nonneg
+      | apply add_nonneg
+      | apply mul_nonneg
+      | apply pow_nonneg
+      |
+        (solve
+          | norm_num only)
   rw [← sub_pos, hd]
   exact hpositive
 
@@ -1094,8 +1103,11 @@ theorem fullEndpoint_lt_evenStar_16_64 {L P y z : ℝ} (hy16 : 16 ≤ y) (hy64 :
           901240332 / 3125 := by
       dsimp only [u, z0]
       unfold fullEndpointEvenStarShiftPolynomial fullEndpointEvenPolynomial fullEndpointPolynomial
-      field_simp [ne_of_gt hypos]
-      ring
+      have hi := mul_inv_cancel₀ hypos.ne'
+      simp only [div_eq_mul_inv]
+      generalize y⁻¹ = vInv at hi ⊢
+      clear * - hi
+      grind only
     have hu5 : u ^ 5 ≤ 48 * u ^ 4 := by
       calc
         u ^ 5 = u ^ 4 * u := by ring
@@ -1149,8 +1161,11 @@ theorem fullEndpoint_lt_evenStar_64_128 {L P y z : ℝ} (hy64 : 64 ≤ y) (hy128
           349281728832 / 3125 := by
       dsimp only [u, z0]
       unfold fullEndpointEvenStarShiftPolynomial fullEndpointEvenPolynomial fullEndpointPolynomial
-      field_simp [ne_of_gt hypos]
-      ring
+      have hi := mul_inv_cancel₀ hypos.ne'
+      simp only [div_eq_mul_inv]
+      generalize y⁻¹ = vInv at hi ⊢
+      clear * - hi
+      grind only
     have hu5 : u ^ 5 ≤ 64 * u ^ 4 := by
       calc
         u ^ 5 = u ^ 4 * u := by ring
@@ -1271,7 +1286,7 @@ theorem exists_prime_not_one_of_pos_evenExactGap {q : ℕ} [NeZero q] (χ : Diri
     intro p hprime hpy
     by_contra hv
     exact hn ⟨p, hprime, hpy, hv⟩
-  have hRecId := reciprocalSum_re_eq_of_full_prime_trivial χ (by positivity : 0 ≤ y ^ 2) ht
+  have hRecId := reciprocalSum_re_eq_of_full_prime_trivial χ (sq_nonneg y) ht
   have hRecLower :=
     AnalyticNumberTheory.RiemannZeta.reciprocalMangoldt_ge_log_sub_31551_20000 (x := y ^ 2)
       hGRH.riemann (by linarith only [hy2])
@@ -1307,7 +1322,7 @@ theorem exists_prime_not_one_of_pos_evenExactGap {q : ℕ} [NeZero q] (χ : Diri
     AnalyticNumberTheory.DirichletL.logWeighted_upper_even_GRH (x := y ^ 2) hq hGRH hp hne hinv
       heven hy2
   rw [Real.sqrt_sq (by linarith only [hy] : 0 ≤ y), Real.log_pow] at hLog
-  have hLogId := logWeightedSum_re_eq_of_full_prime_trivial χ (by positivity : 0 ≤ y ^ 2) ht
+  have hLogId := logWeightedSum_re_eq_of_full_prime_trivial χ (sq_nonneg y) ht
   rw [hLogId] at hLog
   have hupper :
     AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum (y ^ 2) ≤

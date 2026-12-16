@@ -132,7 +132,7 @@ theorem log_half_no_witness_of_norm_cap {q m : ℕ} [NeZero q] (χ : DirichletCh
   have hb :=
     AnalyticNumberTheory.Arithmetic.log_difference_prime_exclusion χ hm
       (div_pos hy0 (by norm_num only : (0 : ℝ) < 2)) hhalf hno
-  have hr : y / (y / 2) = 2 := by field_simp [hy0.ne']
+  have hr : y / (y / 2) = 2 := by rw [div_div_eq_mul_div, mul_comm, mul_div_cancel_right₀ _ hy0.ne']
   rw [hr] at hb
   have hP := principal_log_half_difference_lower_half_sqrt hRH hy
   have hR := hNorm y ((by norm_num only : (100 : ℝ) ≤ 200).trans hy)

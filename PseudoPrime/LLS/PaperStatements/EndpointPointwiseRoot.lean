@@ -41,8 +41,12 @@ theorem pointwiseCorrection_eq {y : ℝ} (hy : 8 ≤ y) :
   have hD := ne_of_gt (fullEndpointEvenGapDenominator_pos hy)
   dsimp only [pointwiseCorrection, pointwiseDelta, fullEndpointEvenGapCorrection, pointwiseExtra,
     Analysis.pointwiseReciprocalLoss]
-  field_simp [hy0, hD]
-  ring
+  rw [← div_div, ← div_div, ← add_div, div_left_inj₀ hD]
+  have hi := mul_inv_cancel₀ hy0
+  simp only [div_eq_mul_inv, ← inv_pow]
+  generalize y⁻¹ = vInv at hi ⊢
+  clear * - hi
+  grind only
 
 /-- Normalizing the existing pointwise gap gives the exact correction at every level. -/
 theorem pointwiseGap_eq {L y : ℝ} (hy : 8 ≤ y) :
@@ -53,17 +57,15 @@ theorem pointwiseGap_eq {L y : ℝ} (hy : 8 ≤ y) :
   rw [fullEvenExactGap_eq_denominator_correction hy]
   have hD := ne_of_gt (fullEndpointEvenGapDenominator_pos hy)
   dsimp only [pointwiseDelta]
-  field_simp [hD]
+  simp only [mul_sub, mul_add, mul_div_cancel₀ _ hD]
   ring
 
 /-- The retained reciprocal improvement is strictly positive. -/
 theorem pointwiseDelta_pos {y : ℝ} (hy : 8 ≤ y) : 0 < pointwiseDelta y := by
-  have hy0 : y ≠ 0 := ne_of_gt (by linarith only [hy])
   have hid :
     (31551 / 20000 : ℝ) - Analysis.pointwiseReciprocalLoss y =
       1221 / 40082500 + 16033 / 9000 * (1 / y - 2079 / 160330) ^ 2 := by
     dsimp only [Analysis.pointwiseReciprocalLoss]
-    field_simp [hy0]
     ring
   have hg : (0 : ℝ) < 31551 / 20000 - Analysis.pointwiseReciprocalLoss y := by
     rw [hid]
@@ -190,11 +192,15 @@ theorem pointwiseCorrection_deriv {y : ℝ} (hy : 8 ≤ y) :
   rw [deriv_fullEndpointEvenGapCorrectionNumerator hy, pointwiseExtra_deriv hy,
     deriv_fullEndpointEvenGapDenominator hy]
   have hDne := ne_of_gt (fullEndpointEvenGapDenominator_pos hy)
-  dsimp only [fullEndpointEvenGapDenominator] at hDne ⊢
+  rw [mul_pow, ← div_div, ← div_div, div_left_inj₀ (pow_ne_zero 2 hDne), eq_div_iff hyne]
+  dsimp only [fullEndpointEvenGapDenominator]
   dsimp only [fullEndpointEvenGapCorrectionNumerator, pointwiseExtra, pointwiseDerivativeNumerator,
     pointwiseQ2, pointwiseQ1, pointwiseQ0]
-  field_simp [hyne, hDne]
-  ring
+  have hi := mul_inv_cancel₀ hyne
+  simp only [div_eq_mul_inv]
+  generalize y⁻¹ = vInv at hi ⊢
+  clear * - hi
+  grind only
 
 /-- The collected derivative numerator is positive from radius eight onward. -/
 theorem pointwiseDerivativeNumerator_pos {y : ℝ} (hy : 8 ≤ y) :
