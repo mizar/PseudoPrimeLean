@@ -105,8 +105,8 @@ theorem coeff_zero_killingProduct {G : Type} [AddCommGroup G] [DecidableEq G] (S
       ∑ t ∈ S.powerset, if (∑ i ∈ t, g i) = 0 then (-1 : ℂ) ^ t.card * ∏ i ∈ S \ t, a i else 0 := by
   rw [killingProduct_eq_sum_powerset]
   rw [AddMonoidAlgebra.coeff_sum]
-  rw [Finset.sum_apply' (0 : G)]
-  simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+  rw [sum_apply]
+  simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, eq_comm]
 
 /--
 Inputs: a finite indexed family with no nonempty zero-sum subset, and scalar
@@ -185,8 +185,8 @@ theorem coeff_zero_subsetGenerator {G : Type} [AddCommGroup G] [DecidableEq G] (
       (Finset.card {t ∈ S.powerset | (∑ i ∈ t, g i) = 0} : ℂ) := by
   rw [subsetGenerator_eq_sum_powerset]
   rw [AddMonoidAlgebra.coeff_sum]
-  rw [Finset.sum_apply' (0 : G)]
-  simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+  rw [sum_apply]
+  simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, eq_comm]
   rw [Finset.sum_boole]
 
 /--

@@ -340,8 +340,8 @@ theorem coeff_zero_indexedKillingProduct {G ι : Type} [AddCommGroup G] [Decidab
       ∑ t ∈ S.powerset, if (∑ i ∈ t, g i) = 0 then (-1 : ℂ) ^ t.card * ∏ i ∈ S \ t, a i else 0 := by
   rw [indexedKillingProduct_powerset]
   rw [AddMonoidAlgebra.coeff_sum]
-  rw [Finset.sum_apply' (0 : G)]
-  simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+  rw [sum_apply]
+  simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, eq_comm]
 
 /--
 Inputs: a finite indexed family with no nonempty zero-sum subset and complex
