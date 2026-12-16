@@ -28,113 +28,42 @@ def lowPrincipalProfile : LLS.PaperStatements.LowPrimeProfile → LLS.FinitePrim
   | .p53 => .p53
   | .p59 => .p59
 
+/-- Each tightened interval below 59 extends into the next low-prime interval.
+Compare the old upper endpoint with the successor's lower endpoint and check that
+the new upper endpoint stays inside it. The final interval uses the fixed 61 bound. -/
+private theorem principal_successor (f : LLS.PaperStatements.LowPrimeProfile) :
+    f = .p59 ∨
+      ∃ g : LLS.PaperStatements.LowPrimeProfile,
+        tightLowPreviousCap g = (f.tightLogCap : ℝ) ∧
+          (lowPrincipalProfile f).logCap ≤ g.tightLogCap ∧ g.bound = f.nextPrime := by
+  cases f
+  case' p23 => refine Or.inr ⟨.p29, ?_⟩
+  case' p29 => refine Or.inr ⟨.p31, ?_⟩
+  case' p31 => refine Or.inr ⟨.p37, ?_⟩
+  case' p37 => refine Or.inr ⟨.p41, ?_⟩
+  case' p41 => refine Or.inr ⟨.p43, ?_⟩
+  case' p43 => refine Or.inr ⟨.p47, ?_⟩
+  case' p47 => refine Or.inr ⟨.p53, ?_⟩
+  case' p53 => refine Or.inr ⟨.p59, ?_⟩
+  case p59 => exact Or.inl rfl
+  all_goals
+    norm_num only [tightLowPreviousCap, lowPrincipalProfile, LLS.FinitePrimeProfile.logCap,
+      LLS.PaperStatements.LowPrimeProfile.tightLogCap, LLS.PaperStatements.LowPrimeProfile.bound,
+      LLS.PaperStatements.LowPrimeProfile.nextPrime, Rat.cast_div, Rat.cast_ofNat, true_and]
+
 /-- Between each current and strengthened cap, the current selected value is the next prime. -/
 theorem finitePrincipal_low_current (f : LLS.PaperStatements.LowPrimeProfile) {n : ℕ} (hn : 1 < n)
     (hN : 3000 ≤ n) (hL : (f.tightLogCap : ℝ) < Real.log n)
     (hU : Real.log n ≤ (lowPrincipalProfile f).logCap) :
     refinedSelectedEnvelope n = f.nextPrime := by
-  cases f
-  · norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, lowPrincipalProfile,
-      LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat] at hL hU
-    have he :=
-      refinedSelected_eq_profile .p29 hn hN
-        (by
-          norm_num only [tightLowPreviousCap]; linarith only [hL])
-        (by
-          norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-            Rat.cast_ofNat];
-          linarith only [hU])
-    simpa only [LLS.PaperStatements.LowPrimeProfile.bound,
-      LLS.PaperStatements.LowPrimeProfile.nextPrime, Nat.cast_ofNat] using he
-  · norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, lowPrincipalProfile,
-      LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat] at hL hU
-    have he :=
-      refinedSelected_eq_profile .p31 hn hN
-        (by
-          norm_num only [tightLowPreviousCap]; linarith only [hL])
-        (by
-          norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-            Rat.cast_ofNat];
-          linarith only [hU])
-    simpa only [LLS.PaperStatements.LowPrimeProfile.bound,
-      LLS.PaperStatements.LowPrimeProfile.nextPrime, Nat.cast_ofNat] using he
-  · norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, lowPrincipalProfile,
-      LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat] at hL hU
-    have he :=
-      refinedSelected_eq_profile .p37 hn hN
-        (by
-          norm_num only [tightLowPreviousCap]; linarith only [hL])
-        (by
-          norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-            Rat.cast_ofNat];
-          linarith only [hU])
-    simpa only [LLS.PaperStatements.LowPrimeProfile.bound,
-      LLS.PaperStatements.LowPrimeProfile.nextPrime, Nat.cast_ofNat] using he
-  · norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, lowPrincipalProfile,
-      LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat] at hL hU
-    have he :=
-      refinedSelected_eq_profile .p41 hn hN
-        (by
-          norm_num only [tightLowPreviousCap]; linarith only [hL])
-        (by
-          norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-            Rat.cast_ofNat];
-          linarith only [hU])
-    simpa only [LLS.PaperStatements.LowPrimeProfile.bound,
-      LLS.PaperStatements.LowPrimeProfile.nextPrime, Nat.cast_ofNat] using he
-  · norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, lowPrincipalProfile,
-      LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat] at hL hU
-    have he :=
-      refinedSelected_eq_profile .p43 hn hN
-        (by
-          norm_num only [tightLowPreviousCap]; linarith only [hL])
-        (by
-          norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-            Rat.cast_ofNat];
-          linarith only [hU])
-    simpa only [LLS.PaperStatements.LowPrimeProfile.bound,
-      LLS.PaperStatements.LowPrimeProfile.nextPrime, Nat.cast_ofNat] using he
-  · norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, lowPrincipalProfile,
-      LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat] at hL hU
-    have he :=
-      refinedSelected_eq_profile .p47 hn hN
-        (by
-          norm_num only [tightLowPreviousCap]; linarith only [hL])
-        (by
-          norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-            Rat.cast_ofNat];
-          linarith only [hU])
-    simpa only [LLS.PaperStatements.LowPrimeProfile.bound,
-      LLS.PaperStatements.LowPrimeProfile.nextPrime, Nat.cast_ofNat] using he
-  · norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, lowPrincipalProfile,
-      LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat] at hL hU
-    have he :=
-      refinedSelected_eq_profile .p53 hn hN
-        (by
-          norm_num only [tightLowPreviousCap]; linarith only [hL])
-        (by
-          norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-            Rat.cast_ofNat];
-          linarith only [hU])
-    simpa only [LLS.PaperStatements.LowPrimeProfile.bound,
-      LLS.PaperStatements.LowPrimeProfile.nextPrime, Nat.cast_ofNat] using he
-  · norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, lowPrincipalProfile,
-      LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat] at hL hU
-    have he :=
-      refinedSelected_eq_profile .p59 hn hN
-        (by
-          norm_num only [tightLowPreviousCap]; linarith only [hL])
-        (by
-          norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, Rat.cast_div,
-            Rat.cast_ofNat];
-          linarith only [hU])
-    simpa only [LLS.PaperStatements.LowPrimeProfile.bound,
-      LLS.PaperStatements.LowPrimeProfile.nextPrime, Nat.cast_ofNat] using he
+  rcases principal_successor f with rfl | ⟨g, hprev, hcap, hbound⟩
   · norm_num only [LLS.PaperStatements.LowPrimeProfile.tightLogCap, lowPrincipalProfile,
       LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat] at hL hU
     rw [refinedSelected_eq_next_low hn (by linarith only [hL]) (by linarith only [hU]), ←
       next_eq_selected hn, next_eq_fixed61 hn hN (by linarith only [hL]) (by linarith only [hU])]
     norm_num only [LLS.PaperStatements.LowPrimeProfile.nextPrime, Nat.cast_ofNat]
+  rw [← hprev] at hL
+  rw [refinedSelected_eq_profile g hn hN hL (hU.trans (Rat.cast_le.mpr hcap)), hbound]
 
 /-- All nine strengthened low caps strictly beat both current public values on their extensions. -/
 theorem finitePrincipal_low_strict (f : LLS.PaperStatements.LowPrimeProfile) {n : ℕ} (hn : 1 < n)
@@ -154,38 +83,46 @@ theorem finitePrincipal_low_strict (f : LLS.PaperStatements.LowPrimeProfile) {n 
   · rw [refinedPrimeEnvelope, refined_eq_selected hn, he, primeRound_prime hp]
     exact hlt
 
+/-- In the four upper cells, the selected value is the next envelope.
+Use the lower log threshold and the fact that every finite cap is below 63. -/
+private theorem finite_to_next {n : ℕ} (hn : 1 < n) (f : LLS.FinitePrimeProfile)
+    (hL : 11062 / 1000 < Real.log n) (hU : Real.log n ≤ f.logCap) :
+    refinedSelectedEnvelope n = nextWitnessEnvelope n := by
+  have hsmall : (f.logCap : ℝ) < 63 := by
+    cases f <;> norm_num only [LLS.FinitePrimeProfile.logCap, Rat.cast_div, Rat.cast_ofNat]
+  rw [refinedSelected_eq_next_low hn hL (hU.trans_lt hsmall), next_eq_selected hn]
+
+/-- On a closed rounding cell the next envelope reaches the following prime.
+Apply the pointwise lower bound to the active minimum, or directly on the last cell. -/
+private theorem round_next_lower (c : LLS.PaperStatements.FiniteRoundCell) {n : ℕ} (hn : 1 < n)
+    (hL : (c.left : ℝ) ≤ Real.log n) (hU : Real.log n ≤ c.profile.logCap) :
+    (c.profile.nextPrime : ℝ) ≤ nextWitnessEnvelope n := by
+  have hp := (LLS.PaperStatements.finiteRound_pointwise_lower c hL).le
+  cases c <;>
+    norm_num only [LLS.PaperStatements.FiniteRoundCell.left,
+      LLS.PaperStatements.FiniteRoundCell.profile, LLS.FinitePrimeProfile.logCap,
+      LLS.FinitePrimeProfile.nextPrime, Rat.cast_div, Rat.cast_ofNat, Nat.cast_ofNat] at hL hU hp ⊢
+  · rw [next_eq_min67 hn (by linarith only [hL]) (by linarith only [hU])]
+    exact le_min le_rfl hp
+  · rw [next_eq_min71 hn (by linarith only [hL]) (by linarith only [hU])]
+    exact le_min le_rfl hp
+  · rw [next_eq_min73 hn (by linarith only [hL]) (by linarith only [hU])]
+    exact le_min le_rfl hp
+  · rw [next_eq_pointwise hn (by linarith only [hL]) (by linarith only [hU])]
+    exact hp
+
 /-- On each of the four specified closed cells, both current public cutoffs reach the next prime. -/
 theorem finitePrincipal_upper_current (c : LLS.PaperStatements.FiniteRoundCell) {n : ℕ} (hn : 1 < n)
     (hL : (c.left : ℝ) ≤ Real.log n) (hU : Real.log n ≤ c.profile.logCap) :
     (c.profile.nextPrime : ℝ) ≤ refinedSelectedEnvelope n ∧
       (c.profile.nextPrime : ℝ) ≤ refinedPrimeEnvelope n := by
-  have hp := (LLS.PaperStatements.finiteRound_pointwise_lower c hL).le
-  have hsmall : Real.log n < 63 := by
-    cases c <;>
-      norm_num only [LLS.PaperStatements.FiniteRoundCell.profile, LLS.FinitePrimeProfile.logCap,
-        Rat.cast_div, Rat.cast_ofNat] at hU <;>
-      linarith only [hU]
   have hlarge : 11062 / 1000 < Real.log n := by
     cases c <;>
       norm_num only [LLS.PaperStatements.FiniteRoundCell.left, Rat.cast_div,
         Rat.cast_ofNat] at hL <;>
       linarith only [hL]
-  have he : refinedSelectedEnvelope n = nextWitnessEnvelope n := by
-    rw [refinedSelected_eq_next_low hn hlarge hsmall, next_eq_selected hn]
-  have hb : (c.profile.nextPrime : ℝ) ≤ nextWitnessEnvelope n := by
-    cases c <;>
-      norm_num only [LLS.PaperStatements.FiniteRoundCell.left,
-        LLS.PaperStatements.FiniteRoundCell.profile, LLS.FinitePrimeProfile.logCap,
-        LLS.FinitePrimeProfile.nextPrime, Rat.cast_div, Rat.cast_ofNat,
-        Nat.cast_ofNat] at hL hU hp ⊢
-    · rw [next_eq_min67 hn (by linarith only [hL]) (by linarith only [hU])]
-      exact le_min le_rfl hp
-    · rw [next_eq_min71 hn (by linarith only [hL]) (by linarith only [hU])]
-      exact le_min le_rfl hp
-    · rw [next_eq_min73 hn (by linarith only [hL]) (by linarith only [hU])]
-      exact le_min le_rfl hp
-    · rw [next_eq_pointwise hn (by linarith only [hL]) (by linarith only [hU])]
-      exact hp
+  have he := finite_to_next hn c.profile hlarge hU
+  have hb := round_next_lower c hn hL hU
   have hq : Nat.Prime c.profile.nextPrime := by cases c <;> decide +kernel
   constructor
   · rw [he]
@@ -237,6 +174,64 @@ private theorem lowPrincipal_base_lower (f : LLS.PaperStatements.LowPrimeProfile
     rw [refinedSelected_eq_profile f hn hN (hprev.trans_lt hL) hOld, he]
   · exact (finitePrincipal_low_strict f hn hN (lt_of_not_ge hOld) hU).1.le
 
+/-- Above each previous finite cap the pointwise cutoff reaches the prime of the next
+upper cell. The minimum radius covers 61. For the other primes the preceding closed
+rounding cell starts before the previous cap. -/
+theorem upper_bound_le_pointwise (c : LLS.PaperStatements.FiniteRoundCell) {L : ℝ}
+    (hL : (lowFinitePreviousCap c.profile : ℝ) < L) :
+    (c.profile.bound : ℝ) ≤ LLS.PaperStatements.pointwiseCutoff L := by
+  cases c
+  case p61 =>
+    have hs := LLS.PaperStatements.pointwiseRadius_spec L
+    norm_num only [LLS.PaperStatements.FiniteRoundCell.profile, LLS.FinitePrimeProfile.bound,
+      Nat.cast_ofNat, LLS.PaperStatements.pointwiseCutoff]
+    nlinarith only [hs.1]
+  case' p67 => refine (LLS.PaperStatements.finiteRound_pointwise_lower .p61 (L := L) ?_).le
+  case' p71 => refine (LLS.PaperStatements.finiteRound_pointwise_lower .p67 (L := L) ?_).le
+  case' p73 => refine (LLS.PaperStatements.finiteRound_pointwise_lower .p71 (L := L) ?_).le
+  all_goals
+    norm_num only [LLS.PaperStatements.FiniteRoundCell.left,
+      LLS.PaperStatements.FiniteRoundCell.profile, lowFinitePreviousCap, Rat.cast_div,
+      Rat.cast_ofNat] at hL ⊢
+    linarith only [hL]
+
+/-- In each upper finite interval the refined envelope is at least its fixed prime.
+Transfer to the next envelope and compare the two pieces at the old cap, using
+the pointwise estimate for the nonconstant part of either piece. -/
+private theorem upper_base_lower (c : LLS.PaperStatements.FiniteRoundCell) {n : ℕ} (hn : 1 < n)
+    (hN : 3000 ≤ n) (hL : (lowFinitePreviousCap c.profile : ℝ) < Real.log n)
+    (hU : Real.log n ≤ c.profile.logCap) : (c.profile.bound : ℝ) ≤ refinedSelectedEnvelope n := by
+  have hp := upper_bound_le_pointwise c hL
+  have hlarge : 11062 / 1000 < Real.log n := by
+    cases c <;>
+      norm_num only [LLS.PaperStatements.FiniteRoundCell.profile, lowFinitePreviousCap,
+        Rat.cast_div, Rat.cast_ofNat] at hL <;>
+      linarith only [hL]
+  rw [finite_to_next hn c.profile hlarge hU]
+  cases c <;>
+    norm_num only [LLS.PaperStatements.FiniteRoundCell.profile, lowFinitePreviousCap,
+      LLS.FinitePrimeProfile.logCap, LLS.FinitePrimeProfile.bound, Rat.cast_div, Rat.cast_ofNat,
+      Nat.cast_ofNat] at hL hU hp ⊢
+  · by_cases hOld : Real.log n ≤ 11509 / 1000
+    · rw [next_eq_fixed61 hn hN (by linarith only [hL]) hOld]
+    · rw [next_eq_min67 hn (lt_of_not_ge hOld) (by linarith only [hU])]
+      exact le_min (by norm_num only) hp
+  · by_cases hOld : Real.log n ≤ 1179 / 100
+    · rw [next_eq_min67 hn (by linarith only [hL]) hOld]
+      exact le_min le_rfl hp
+    · rw [next_eq_min71 hn (lt_of_not_ge hOld) (by linarith only [hU])]
+      exact le_min (by norm_num only) hp
+  · by_cases hOld : Real.log n ≤ 1193 / 100
+    · rw [next_eq_min71 hn (by linarith only [hL]) hOld]
+      exact le_min le_rfl hp
+    · rw [next_eq_min73 hn (lt_of_not_ge hOld) (by linarith only [hU])]
+      exact le_min (by norm_num only) hp
+  · by_cases hOld : Real.log n ≤ 12337 / 1000
+    · rw [next_eq_min73 hn (by linarith only [hL]) hOld]
+      exact le_min le_rfl hp
+    · rw [next_eq_pointwise hn (lt_of_not_ge hOld) (by linarith only [hU])]
+      exact hp
+
 /-- A profile selected after the previous new cap is bounded by the current refined value. -/
 theorem lowFinite_base_lower (f : LLS.FinitePrimeProfile) {n : ℕ} (hn : 1 < n) (hN : 3000 ≤ n)
     (hL : (lowFinitePreviousCap f : ℝ) < Real.log n) (hU : Real.log n ≤ f.logCap) :
@@ -252,68 +247,9 @@ theorem lowFinite_base_lower (f : LLS.FinitePrimeProfile) {n : ℕ} (hn : 1 < n)
   · exact lowPrincipal_base_lower .p47 hn hN hL hU
   · exact lowPrincipal_base_lower .p53 hn hN hL hU
   · exact lowPrincipal_base_lower .p59 hn hN hL hU
-  · norm_num only [lowFinitePreviousCap, LLS.FinitePrimeProfile.logCap, Rat.cast_div,
-      Rat.cast_ofNat] at hL hU
-    rw [refinedSelected_eq_next_low hn (by linarith only [hL]) (by linarith only [hU]), ←
-      next_eq_selected hn]
-    norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-    by_cases hOld : Real.log n ≤ 11509 / 1000
-    · rw [next_eq_fixed61 hn hN (by linarith only [hL]) hOld]
-    · rw [next_eq_min67 hn (lt_of_not_ge hOld) (by linarith only [hU])]
-      apply le_min (by norm_num only)
-      have hs := LLS.PaperStatements.pointwiseRadius_spec (Real.log n)
-      dsimp only [LLS.PaperStatements.pointwiseCutoff]
-      nlinarith only [hs.1]
-  · norm_num only [lowFinitePreviousCap, LLS.FinitePrimeProfile.logCap, Rat.cast_div,
-      Rat.cast_ofNat] at hL hU
-    rw [refinedSelected_eq_next_low hn (by linarith only [hL]) (by linarith only [hU]), ←
-      next_eq_selected hn]
-    norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-    have hp :=
-      (LLS.PaperStatements.finiteRound_pointwise_lower .p61 (L := Real.log n)
-          (by
-            norm_num only [LLS.PaperStatements.FiniteRoundCell.left, Rat.cast_div, Rat.cast_ofNat];
-            linarith only [hL])).le
-    norm_num only [LLS.PaperStatements.FiniteRoundCell.profile, LLS.FinitePrimeProfile.nextPrime,
-      Nat.cast_ofNat] at hp
-    by_cases hOld : Real.log n ≤ 1179 / 100
-    · rw [next_eq_min67 hn (by linarith only [hL]) hOld]
-      exact le_min le_rfl hp
-    · rw [next_eq_min71 hn (lt_of_not_ge hOld) (by linarith only [hU])]
-      exact le_min (by norm_num only) hp
-  · norm_num only [lowFinitePreviousCap, LLS.FinitePrimeProfile.logCap, Rat.cast_div,
-      Rat.cast_ofNat] at hL hU
-    rw [refinedSelected_eq_next_low hn (by linarith only [hL]) (by linarith only [hU]), ←
-      next_eq_selected hn]
-    norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-    have hp :=
-      (LLS.PaperStatements.finiteRound_pointwise_lower .p67 (L := Real.log n)
-          (by
-            norm_num only [LLS.PaperStatements.FiniteRoundCell.left, Rat.cast_div, Rat.cast_ofNat];
-            linarith only [hL])).le
-    norm_num only [LLS.PaperStatements.FiniteRoundCell.profile, LLS.FinitePrimeProfile.nextPrime,
-      Nat.cast_ofNat] at hp
-    by_cases hOld : Real.log n ≤ 1193 / 100
-    · rw [next_eq_min71 hn (by linarith only [hL]) hOld]
-      exact le_min le_rfl hp
-    · rw [next_eq_min73 hn (lt_of_not_ge hOld) (by linarith only [hU])]
-      exact le_min (by norm_num only) hp
-  · norm_num only [lowFinitePreviousCap, LLS.FinitePrimeProfile.logCap, Rat.cast_div,
-      Rat.cast_ofNat] at hL hU
-    rw [refinedSelected_eq_next_low hn (by linarith only [hL]) (by linarith only [hU]), ←
-      next_eq_selected hn]
-    norm_num only [LLS.FinitePrimeProfile.bound, Nat.cast_ofNat]
-    have hp :=
-      (LLS.PaperStatements.finiteRound_pointwise_lower .p71 (L := Real.log n)
-          (by
-            norm_num only [LLS.PaperStatements.FiniteRoundCell.left, Rat.cast_div, Rat.cast_ofNat];
-            linarith only [hL])).le
-    norm_num only [LLS.PaperStatements.FiniteRoundCell.profile, LLS.FinitePrimeProfile.nextPrime,
-      Nat.cast_ofNat] at hp
-    by_cases hOld : Real.log n ≤ 12337 / 1000
-    · rw [next_eq_min73 hn (by linarith only [hL]) hOld]
-      exact le_min le_rfl hp
-    · rw [next_eq_pointwise hn (lt_of_not_ge hOld) (by linarith only [hU])]
-      exact hp
+  · exact upper_base_lower .p61 hn hN hL hU
+  · exact upper_base_lower .p67 hn hN hL hU
+  · exact upper_base_lower .p71 hn hN hL hU
+  · exact upper_base_lower .p73 hn hN hL hU
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
