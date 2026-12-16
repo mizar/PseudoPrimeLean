@@ -59,16 +59,27 @@ private theorem retained340 {b n : ℕ} (hb : 340 ≤ b) (hn : n ∈ fixedPowers
       ⟨ne_of_gt (lt_of_lt_of_le (by decide : 337 ^ 2 < 340 ^ 2) hh),
         Finset.mem_erase.mpr ⟨ne_of_gt (lt_of_lt_of_le (by decide : 331 ^ 2 < 340 ^ 2) hh), hn⟩⟩
 
+/-- For a cutoff b at least 340, the integer credit from b squared onwards,
+scaled by 10⁻¹¹, bounds the filtered kernel sum from below. The two erased
+squares lie below the cutoff, so every credited index passes the filter.
+This transfers the five suffix certificates to their Gaussian comparisons. -/
+private theorem suffix_gain_lower {b x : ℕ} (hb : 340 ≤ b)
+    (ht : shiftedTotal 119666956 887215869 b = x) :
+    (x : ℝ) / 100000000000 ≤
+      ∑ k ∈ (fixedPowers663.erase (337 ^ 2)).filter (fun n ↦ b ^ 2 ≤ n),
+        4 * (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) ((340 : ℝ) ^ 2) k).re := by
+  refine shift340.bound true hb ht ?_
+  intro n hn hc
+  exact Finset.mem_filter.mpr ⟨retained340 hb hn hc, hc⟩
+
 /-- At radius 340, the shifted suffix starting at 472² contributes at least 0.04382.
 This supplies the comparison for radii below 472. -/
 theorem power_gain_above472_at340 :
     (0.04382 : ℝ) ≤
       ∑ k ∈ (fixedPowers663.erase (337 ^ 2)).filter (fun n ↦ 472 ^ 2 ≤ n),
         4 * (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) ((340 : ℝ) ^ 2) k).re := by
-  refine le_trans ?_ (shift340.bound true (by decide) suffix472 ?_)
-  · norm_num only [Nat.cast_ofNat]
-  · intro n hn hc
-    exact Finset.mem_filter.mpr ⟨retained340 (by decide) hn hc, hc⟩
+  refine le_trans ?_ (suffix_gain_lower (by decide) suffix472)
+  norm_num only [Nat.cast_ofNat]
 
 /-- At radius 340, the shifted suffix starting at 426² contributes at least 0.07131.
 This supplies the comparison for radii below 426. -/
@@ -76,10 +87,8 @@ theorem power_gain_above426_at340 :
     (0.07131 : ℝ) ≤
       ∑ k ∈ (fixedPowers663.erase (337 ^ 2)).filter (fun n ↦ 426 ^ 2 ≤ n),
         4 * (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) ((340 : ℝ) ^ 2) k).re := by
-  refine le_trans ?_ (shift340.bound true (by decide) suffix426 ?_)
-  · norm_num only [Nat.cast_ofNat]
-  · intro n hn hc
-    exact Finset.mem_filter.mpr ⟨retained340 (by decide) hn hc, hc⟩
+  refine le_trans ?_ (suffix_gain_lower (by decide) suffix426)
+  norm_num only [Nat.cast_ofNat]
 
 /-- At radius 340, the shifted suffix starting at 395² contributes at least 0.09284.
 This supplies the comparison for radii below 395. -/
@@ -87,10 +96,8 @@ theorem power_gain_above395_at340 :
     (0.09284 : ℝ) ≤
       ∑ k ∈ (fixedPowers663.erase (337 ^ 2)).filter (fun n ↦ 395 ^ 2 ≤ n),
         4 * (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) ((340 : ℝ) ^ 2) k).re := by
-  refine le_trans ?_ (shift340.bound true (by decide) suffix395 ?_)
-  · norm_num only [Nat.cast_ofNat]
-  · intro n hn hc
-    exact Finset.mem_filter.mpr ⟨retained340 (by decide) hn hc, hc⟩
+  refine le_trans ?_ (suffix_gain_lower (by decide) suffix395)
+  norm_num only [Nat.cast_ofNat]
 
 /-- At radius 340, the shifted suffix starting at 370² contributes at least 0.11489.
 This supplies the comparison for radii below 370. -/
@@ -98,10 +105,8 @@ theorem power_gain_above370_at340 :
     (0.11489 : ℝ) ≤
       ∑ k ∈ (fixedPowers663.erase (337 ^ 2)).filter (fun n ↦ 370 ^ 2 ≤ n),
         4 * (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) ((340 : ℝ) ^ 2) k).re := by
-  refine le_trans ?_ (shift340.bound true (by decide) suffix370 ?_)
-  · norm_num only [Nat.cast_ofNat]
-  · intro n hn hc
-    exact Finset.mem_filter.mpr ⟨retained340 (by decide) hn hc, hc⟩
+  refine le_trans ?_ (suffix_gain_lower (by decide) suffix370)
+  norm_num only [Nat.cast_ofNat]
 
 /-- At radius 340, the shifted suffix starting at 354² contributes at least 0.12911.
 This supplies the comparison for radii below 354. -/
@@ -109,10 +114,8 @@ theorem power_gain_above354_at340 :
     (0.12911 : ℝ) ≤
       ∑ k ∈ (fixedPowers663.erase (337 ^ 2)).filter (fun n ↦ 354 ^ 2 ≤ n),
         4 * (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) ((340 : ℝ) ^ 2) k).re := by
-  refine le_trans ?_ (shift340.bound true (by decide) suffix354 ?_)
-  · norm_num only [Nat.cast_ofNat]
-  · intro n hn hc
-    exact Finset.mem_filter.mpr ⟨retained340 (by decide) hn hc, hc⟩
+  refine le_trans ?_ (suffix_gain_lower (by decide) suffix354)
+  norm_num only [Nat.cast_ofNat]
 
 /-- At radius 340, the shifted suffix starting at 344² contributes at least 0.147.
 The cutoff also removes 7⁶, which equals 343². -/
