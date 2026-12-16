@@ -235,15 +235,13 @@ public theorem pair_euler_coeff_mul (localCoeff : ℕ → ℕ → ℚ) {m n : �
     have hnd : ¬p ∣ n := fun hd ↦
       (Finset.disjoint_left.mp h.disjoint_primeFactors) hp
         (Nat.mem_primeFactors.mpr ⟨(Nat.mem_primeFactors.mp hp).1, hd, hn⟩)
-    rw [Nat.factorization_mul hm hn, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hnd,
-      add_zero]
+    rw [Nat.factorization_mul hm hn, add_apply, Nat.factorization_eq_zero_of_not_dvd hnd, add_zero]
   · apply Finset.prod_congr rfl
     intro p hp
     have hmd : ¬p ∣ m := fun hd ↦
       (Finset.disjoint_left.mp h.disjoint_primeFactors)
         (Nat.mem_primeFactors.mpr ⟨(Nat.mem_primeFactors.mp hp).1, hd, hm⟩) hp
-    rw [Nat.factorization_mul hm hn, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hmd,
-      zero_add]
+    rw [Nat.factorization_mul hm hn, add_apply, Nat.factorization_eq_zero_of_not_dvd hmd, zero_add]
 
 /-- The coefficient bound gives absolute Dirichlet convergence for `1 < Re s`. -/
 public theorem pair_euler_series_summable (kind : ℕ → PairKind) {s : ℂ} (hs : 1 < s.re) :

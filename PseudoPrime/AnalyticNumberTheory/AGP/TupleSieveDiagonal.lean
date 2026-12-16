@@ -171,7 +171,7 @@ private theorem factorization_prime_matrix {P : Finset ℕ} (hP : ∀ p ∈ P, p
       (fun q _ ↦ pow_ne_zero _ (hP q q.property).ne_zero)]
   rw [Finset.sum_eq_single p (fun q _ hqp ↦ ?_) (fun h ↦ (h (Finset.mem_univ p)).elim)]
   · exact Nat.factorization_pow_self (hP p p.property)
-  · rw [Nat.factorization_pow, Finsupp.smul_apply, Nat.factorization_eq_zero_of_not_dvd]
+  · rw [Nat.factorization_pow, smul_apply, Nat.factorization_eq_zero_of_not_dvd]
     · exact nsmul_zero _
     · intro hd
       exact
@@ -271,7 +271,7 @@ private theorem prime_box_sum_split {ι : Type*} [Fintype ι] [DecidableEq ι] {
   have hfac (b : ι → ℕ) (h : b ∈ B) (p : ↥P) (i : ι) :
     (u b i).factorization p.val = e p i + (b i).factorization p.val := by
     dsimp only [u]
-    rw [Nat.factorization_mul (hprod _).ne' (hb b h i).ne', Finsupp.add_apply,
+    rw [Nat.factorization_mul (hprod _).ne' (hb b h i).ne', add_apply,
       factorization_prime_matrix hP]
   apply Finset.sum_bij (fun r _ ↦ q r)
   · intro r hr

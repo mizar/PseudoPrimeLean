@@ -81,7 +81,7 @@ theorem isSquare_prime_pow_iff_even {p k : ℕ} (hp : p.Prime) : IsSquare (p ^ k
   constructor
   · intro hs
     have he := Nat.isSquare_iff_even_factorization.mp hs p hp
-    simpa only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, hp.factorization_self,
+    simpa only [Nat.factorization_pow, smul_apply, smul_eq_mul, hp.factorization_self,
       mul_one] using he
   · intro hk
     exact hk.isSquare_pow p

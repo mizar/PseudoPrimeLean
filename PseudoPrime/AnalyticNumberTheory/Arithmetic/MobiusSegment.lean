@@ -119,7 +119,7 @@ private theorem finish_fold_strip (ps : List ℕ) {limit n : ℕ} (hn : 0 < n)
     have hle : s.1.minFac ≤ limit := by
       by_contra hb
       exact
-        (not_lt_of_ge (pow_le_pow_left' (Nat.succ_le_of_lt (lt_of_not_ge hb)) 2)) (hsq.trans_lt hnB)
+        (not_lt_of_ge (pow_le_pow_left (Nat.succ_le_of_lt (lt_of_not_ge hb)) 2)) (hsq.trans_lt hnB)
     have hm := (hps _).mpr ⟨Nat.minFac_prime h1, hle⟩
     exact hh (fold_strip_repeat ps (n, 1) hm (Nat.minFac_dvd _))
   rw [ArithmeticFunction.moebius_apply_prime hp, mul_neg_one] at hs
