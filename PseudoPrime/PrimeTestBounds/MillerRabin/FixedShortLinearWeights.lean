@@ -927,7 +927,7 @@ private def coarseRight : ℤ :=
       coarseRightPart12))))
 
 private theorem weights_checked :
-    coarseCheck 11 0 meshData.2.1 coarseLeft coarseRight = true := by
+    coarseMeshCheck 11 0 meshData.2.1 coarseLeft coarseRight = true := by
   decide +kernel
 
 /-- The projected linear dot product for a row. Each digit uses one

@@ -80,7 +80,7 @@ def coarseFree (a : ShortRow) (r : ℕ) : ℕ → ℕ → ℤ → ℤ → ℤ �
 /-- A successful projection check also preserves the minimum with
 multiplier r, by applying the fixed-sign identities at each leaf. -/
 theorem coarse_free_sound (a : ShortRow) (r d k : ℕ) (v x y : ℤ)
-    (h : coarseCheck d k v x y = true) :
+    (h : coarseMeshCheck d k v x y = true) :
     readMesh (a.meshFree r) (d + 5) (32 * k) v = coarseFree a r d k v x y := by
   induction d generalizing k v x y with
   | zero =>
@@ -93,7 +93,7 @@ theorem coarse_free_sound (a : ShortRow) (r d k : ℕ) (v x y : ℤ)
       · next hn => exact free_nonpos a r k v hn
       · rfl
   | succ d ih =>
-    rw [coarseCheck] at h
+    rw [coarseMeshCheck] at h
     rw [show d.succ + 5 = (d + 5).succ by rfl, readMesh, coarseFree]
     split at h
     · rw [decide_eq_true_eq] at h
