@@ -4,7 +4,7 @@ theme: default
 size: 16:9
 math: mathjax
 paginate: false
-title: "Miller–Rabin: base-nine and 0.27006127589021 criteria"
+title: "Miller–Rabin: prime-base criteria and the logarithmic correction"
 description: "Abbreviated and fully expanded forms of the prime-base Miller–Rabin criterion."
 style: |
   section {
@@ -206,6 +206,95 @@ The theorem uses `Nat.maxPowDvdDiv` to choose the canonical decomposition $n-1=2
 `ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027006127589021_criterion`
 
 The proof uses `refined_prime_criterion_27006127589021` in [`RefinedGapClosure.lean`](../../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedGapClosure.lean).
+OAI’s `generalized_riemann_hypothesis` supplies GRH.
+
+</div>
+
+</div>
+
+<div class="foot">
+
+$\mathbb P$: primes. $\ln$: natural logarithm. The odd-part decomposition uniquely determines $s,d$.
+
+</div>
+
+---
+
+<div class="topline"></div>
+<div class="heading">
+<div class="eyebrow">PSEUDOPRIME · PRIME-BASE PRIMALITY CRITERION</div>
+
+# Strong Miller–Rabin with a logarithmic correction
+
+<div class="subtitle">
+
+For $L=\ln n$, put $B(L)=\max(2,L^2\max(0.16,0.2713-(2.888/L)\ln(1+L/5.569)))$.
+
+</div>
+</div>
+
+<div class="short">
+<div class="short-label">
+
+## Abbreviated form
+
+Let $n > 1$ be an odd integer.
+
+</div>
+<div class="short-math">
+
+$$
+\boxed{
+\text{every prime }p \le B(\ln n)\text{ passes the strong Miller–Rabin conditions for }n \iff n\text{ is prime}.
+}
+$$
+
+</div>
+</div>
+
+<div class="theorem">
+
+## Proven theorem — canonical decomposition
+
+<div class="full-math">
+
+$$
+\boxed{
+\begin{gathered}
+n\in\mathbb Z_{\ge0},\quad n > 1,\quad n\equiv1\pmod2,\\[4pt]
+(s,d):=\mathrm{Nat.maxPowDvdDiv}(2,n-1)
+\Longrightarrow\\[4pt]
+\left[
+\begin{gathered}
+\left(\forall p\in\mathbb P,\quad
+p \le B(\ln n) \Longrightarrow\right.\\[4pt]
+\left.\left(
+\begin{gathered}
+p^d\equiv1\pmod n\\[2pt]
+{}\lor \exists j\in\mathbb Z_{\ge0},\quad
+j < s \land p^{2^j d}\equiv-1\pmod n
+\end{gathered}
+\right)\right)
+\Longleftrightarrow n\in\mathbb P
+\end{gathered}
+\right].
+\end{gathered}
+}
+$$
+
+</div>
+
+<div class="decomp-note">
+
+The theorem uses `Nat.maxPowDvdDiv` to choose the canonical decomposition $n-1=2^s d$ with $d$ odd.
+
+</div>
+
+<div class="proof-note">
+
+`ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_fixedShort_criterion`
+
+The proof uses `fixedShort_criterion` in [`FixedShortFinal.lean`](../../PseudoPrime/PrimeTestBounds/MillerRabin/FixedShortFinal.lean).
 OAI’s `generalized_riemann_hypothesis` supplies GRH.
 
 </div>
