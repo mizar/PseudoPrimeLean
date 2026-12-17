@@ -387,6 +387,22 @@ and \lean|high_closed| in order. In the last segment,
 separately. This estimate enters the
 \hyperlink{proof:kernel570-positive-tail}{complementary Euler tail} and
 the \hyperlink{proof:bridge663-reflected-moments}{reflected tail in the final bridge}.
+\paragraph{Bounds through one million and logarithmic corrections}
+Write \(E_f(x)=|f(x)-x|/\sqrt{x}\).
+Without assuming RH, \lean|psi_error_le_716_million| and \lean|theta_error_le_1938_million| give
+\[
+ E_\psi(x)\le0.716\quad(1423\le x\le10^6),\qquad
+ E_\theta(x)\le1.938\quad(2657\le x\le10^6).
+\]
+For \(u=\log x\), put \(P(u)=u(u-\log u)/(8\pi)\) and \(R_b(u)=u(u-4\log u+b)/(8\pi)\). Under RH,
+\[
+\begin{aligned}
+ E_\psi(x)&\le\min\{P(u)-0.0299,R_{8.1}(u)\} &&(x\ge101),\\
+ E_\theta(x)&\le\min\{P(u)-0.035,R_{9.25}(u)\} &&(x\ge2657).
+\end{aligned}
+\]
+The solutions \lean|psi_sinc| and \lean|theta_sinc| obtain RH directly from OAI. The earlier individual estimates remain valid independently of these improvements.\cite{MRCurrentCheb}
+
 Appendix~\ref{app:chebyshev-reference} gives the reference declaration
 \lean|psi_error_le_four_fifths| with a longer interval.
 

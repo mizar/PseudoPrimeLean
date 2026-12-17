@@ -1,0 +1,7 @@
+def OAICriticalLine : Prop :=
+  ∀ (K : Type) [Field K] [NumberField K],
+    ∃ g : ℂ → ℂ,
+      Differentiable ℂ g ∧
+        g 1 ≠ 0 ∧
+        (∀ s : ℂ, 1 < s.re → g s = (s - 1) * NumberField.dedekindZeta K s) ∧
+        ∀ s : ℂ, 0 < s.re → s.re < 1 → g s = 0 → s.re = 1 / 2

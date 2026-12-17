@@ -226,4 +226,20 @@ RH の下で、\lean|psi_lower_square_twelve_of_RH| は \(x\ge25000000\) なら
 \]
 と示す。そのため整数の検査から両端を含む実区間が覆われる。この接続では整数106539から3586回の検査を \lean|decide +kernel| で認証する。\lean|clipped_bridge_bound| は整数 \(a<b\) に対し \(x\in[a,b]\) なら \(j=\min\{\lfloor x\rfloor+1,b\}\) と選ぶ。これで \(a+1\le j\le b\) と \(j-1\le x\le j\) が同時に成り立つ。特に整数の右端 \(x=b\) では \(j=b\) となり、次の区間の下界を使う必要がない。三つの \(\psi\) 下界が使う検査番号は順に \(107585\) から \(108241\)、\(108242\) から \(108900\)、\(108901\) から \(109893\) である。最後は \(439569/4\le109893\) を使って実数の右端まで覆う。\hypertarget{proof:psi-gaussian-first}{}同じ検査は番号 \(109958\) から \(110124\) に対して \(c_j=-6S\) を使う。\lean|psi_gaussian_first| はこれを \([109957,110124]\) の下界 \(\psi(x)-x\ge-6\) に移し、\hyperlink{proof:gaussian-k137-first-boundary}{K137の初期区間の境界項}に渡す。
 
+\paragraph{百万までの評価と対数補正}
+公開定理 \lean|psi_error_le_716_million| と \lean|theta_error_le_1938_million| では
+\(E_f(x)=|f(x)-x|/\sqrt{x}\) として、RH を仮定せずに
+\[
+ E_\psi(x)\le0.716\quad(1423\le x\le10^6),\qquad
+ E_\theta(x)\le1.938\quad(2657\le x\le10^6)
+\]
+を得る。また \(u=\log x\)、\(P(u)=u(u-\log u)/(8\pi)\)、\(R_b(u)=u(u-4\log u+b)/(8\pi)\) とすると、RH の下で
+\[
+\begin{aligned}
+ E_\psi(x)&\le\min\{P(u)-0.0299,R_{8.1}(u)\} &&(x\ge101),\\
+ E_\theta(x)&\le\min\{P(u)-0.035,R_{9.25}(u)\} &&(x\ge2657).
+\end{aligned}
+\]
+が成り立つ。\lean|psi_sinc| と \lean|theta_sinc| の解答は OAI から RH を直接得る。これらの定数で先の個別計算を置き換える必要はない。\cite{MRCurrentCheb}
+
 より長い区間に関する文献の評価と未証明の宣言案は付録~\ref{app:chebyshev-reference}にまとめる。

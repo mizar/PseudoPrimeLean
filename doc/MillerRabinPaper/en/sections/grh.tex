@@ -322,6 +322,28 @@ Z_K(s)=(s-1)\zeta_K(s)\quad(\Re s>1),
 \]
 \end{basicdefinition}
 
+\paragraph{The two OAI forms of ERH and Definition~\ref{def:erh}}\label{proof:oai-erh}
+Write \(\mathcal E_c\) for the assertion of \lean|dedekindZeta_criticalLine|. For each number field \(K\) there exists an entire \(g\) with \(g(1)\ne0\) and \(g(s)=(s-1)\zeta_K(s)\) for \(\Re s>1\), and each zero of \(g\) in the open strip has real part \(1/2\).
+In contrast, \lean|OAI.NumberTheory.ERH.extended_riemann_hypothesis| asserts \(\mathcal E_z(K)\): for every \(Z\) holomorphic on \(\mathbb C\setminus\{1\}\) and equal to the series on \(\Re s>1\),
+\[
+ 0<\Re s<1,\quad Z(s)=0\quad\Longrightarrow\quad \Re s=1/2 .
+\]
+The value \(Z(1)\) is immaterial. Only the convergence half-plane uses the series.\cite{MROAI}
+The library represents these propositions as follows.
+\PaperLeanSnippet{OAICriticalLine}
+\PaperLeanSnippet{IsDedekindZeta}
+\PaperLeanSnippet{OAIERH}
+
+\[
+ \underbrace{\mathrm{AlpogeERH}}_{\text{Definition~\ref{def:erh}}}
+ \quad\Longleftrightarrow\quad \mathcal E_c
+ \quad\Longleftrightarrow\quad \forall K,\ \mathcal E_z(K).
+\]
+For the first forward implication, a zero at one would force \(1=1/2\). The converse uses nonvanishing of the pole-removed function for \(\Re s\ge1\).
+For the second forward implication the identity theorem identifies \(Z(s)\) with \(g(s)/(s-1)\) off one.
+The reverse implication needs existence of a continuation. Take \(g\) from \lean|hasDedekindContinuation| and use \lean|continuation_one_ne_zero| to obtain \(g(1)\ne0\). Apply \(\mathcal E_z(K)\) to \(Z(s)=g(s)/(s-1)\).
+These are the arguments of \lean|alpoge_erh_iff_oai_criticalLine| and \lean|oai_criticalLine_iff_erh|.\cite{MRNF}
+
 \begin{basictheorem}[From ERH to Dirichlet GRH]\label{thm:grh-of-erh}
 ERH in Definition~\ref{def:erh} implies GRH for Dirichlet L-functions.
 \end{basictheorem}
@@ -343,6 +365,10 @@ ERH gives \(\Re\rho=1/2\). This proves the primitive open-strip condition \(\mat
 
 In Lean, \lean|NumberField.dedekindZeta| is the series on its half-plane of convergence, and \lean|ExtendedRiemannHypothesis| expresses Definition~\ref{def:erh}. The theorem \lean|cyclotomicZetaFactorization| proves the product formula by matching the local factors, including the ramified primes. The theorem \lean|grh_of_erh| uses this factorization to transfer the zeros and derive Dirichlet GRH from ERH.
 
+\paragraph{Scope of the converse}
+ERH restricted to all cyclotomic fields is equivalent to Dirichlet GRH. Indeed, at a strip zero of a cyclotomic zeta function the product identity forces at least one holomorphic factor to vanish. Thus \(\mathcal P\) gives real part \(1/2\). This converse is a consequence on paper. The Lean theorem \lean|grh_of_erh| proves the forward implication.
+For all number fields the equivalent strip statement concerns finite-order Hecke characters over every number field. The forward implication is Corollary~1.2 of \cite{OAIERHPaper}. Taking the trivial character of each field proves the converse. We do not infer ERH for arbitrary fields from Dirichlet characters alone.
+
 \subsection{Deriving RH from GRH by specialization to modulus one}
 \label{sec:rh-from-grh}
 \begin{prooflemma}[RH at modulus one]\label{lem:grh-implies-rh}
@@ -354,7 +380,7 @@ The condition \(\mathcal R_\zeta\) is the zero condition of RH. By Lemma~\ref{le
 
 \subsection{Lean definitions and proof correspondence}\label{sec:grh-lean-correspondence}
 
-The Comparator statement assumes \(\mathcal S\), while the library witness bounds and criteria assume \(\mathcal G\). The solution obtains the latter from the former with \lean|zeros_on_line_iff_grh.mp| and applies the library theorem. The equivalence of the four propositions holds without assuming GRH. The Miller--Rabin criteria retain GRH as a hypothesis.\cite{G3,G4,R13}
+The equivalences among the four formulations require no GRH assumption. The library takes \(\mathcal G\) as a hypothesis for the witness bounds and criteria. Section~\ref{sec:grh-external} explains how the Comparator solution supplies it.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1100}}
@@ -421,7 +447,7 @@ def PrimitiveDirichletLZerosOnLine : Prop :=
 \begin{leancode}
 noncomputable def dirichletTrivialZeros {q : ℕ} (χ : DirichletCharacter ℂ q) : Set ℤ := by
   classical
-    exact
+  exact
     if q = 1 then {z | ∃ n : ℕ, z = -2 * ((n : ℤ) + 1)}
     else if χ.Odd then {z | ∃ n : ℕ, z = -2 * (n : ℤ) - 1} else {z | ∃ n : ℕ, z = -2 * (n : ℤ)}
 
@@ -453,13 +479,48 @@ theorem riemannZetaZerosOnLine_iff : RiemannZetaZerosOnLine ↔ RiemannHypothesi
   Iff.rfl
 \end{leancode}
 
+\subsection{From arithmetic tensor geometry to zeros}\label{sec:oai-overview}
+OpenAI's \emph{Arithmetic tensor geometry} \cite{OAIATG} measures the wire capacity needed to share an index among points in the plane.
+For an index with \(M\) possible values the cost is half the perimeter of the convex hull times \(\log_2 M\). For two points the half-perimeter is their distance.
+Sharing \(n\) bits among the vertices of a unit equilateral triangle therefore costs \(3n/2\).
+The cost also gives an asymptotic lower bound. Approximate the shared-index tensor by a sum of \(2^{o(n)}\) images of products of two-point wires under local linear maps.
+Allow both an error tending to zero in relative Euclidean norm and an error divisible entrywise by \(2^q\). With \(o(q)\) binary fractional places in the dyadic approximation, some summand still needs capacity at least \(3n/2-o(n)\).
+
+The introduction to \emph{The extended Riemann hypothesis for Dedekind zeta functions} \cite{OAIERHPaper} explains the move from a determinant of integers to a tensor in detecting an excess in a weighted prime sum.
+Increasing the multiplicity of divisibility at each prime can also increase the upper bound coming from the size of the auxiliary object.
+The planar arrangement of indices retains multiplicity at one prime while preserving the contribution of extra digits at another.
+The resulting geometric lower bound contradicts the upper bound that would follow from an off-line zero.
+Theorem~1.1 gives ERH over all number fields. Corollary~1.2 locates the zeros of finite-order Hecke \(L\)-functions and the zeros and poles of Artin \(L\)-functions in the strip. Taking \(K=\mathbb Q\) gives RH.
+The MR criteria use the conclusion for Dirichlet characters.
+
 \subsection{External references and the GRH hypothesis}\label{sec:grh-external}
-The external repository's \texttt{src/Statements.lean} and \texttt{src/Main.lean} are references for comparing formulations of GRH and RH. The GRH used to prove the criteria in this paper is supplied by the Comparator hypothesis.\cite{G1,G3,R13}
+For a primitive character \(\chi\) of modulus \(q\ge1\), write \(T_\chi\) for the following set of trivial zeros.
+\[
+ T_\chi=\begin{cases}
+ \{-2(j+1):j\ge0\}&q=1,\\
+ \{-2j-1:j\ge0\}&q>1,\ \chi(-1)=-1,\\
+ \{-2j:j\ge0\}&q>1,\ \chi(-1)=1.
+ \end{cases}
+ \qquad (j\in\mathbb Z)
+\]
+\[
+ \mathrm{OAIGRH}:\quad
+ \forall q,\chi,\ \forall s\in\mathbb C,\quad
+ L(s,\chi)=0,\ s\notin T_\chi\ \Longrightarrow\ \Re s=1/2 .
+\]
+\PaperLeanSnippet{OAIGRH}
+\[
+ \mathrm{OAIGRH}\ \Longleftrightarrow\ \mathcal G
+ \ \Longleftrightarrow\ \mathcal P
+ \ \Longleftrightarrow\ \mathcal S
+ \ \Longleftrightarrow\ \mathcal A .
+\]
+The OAI theorem \lean|generalized_riemann_hypothesis| places every nontrivial zero on the critical line for primitive characters of positive modulus, including modulus one.\cite{MROAI}
+The library proposition \lean|OAIGRH| repeats its quantifiers and exclusion of trivial zeros.
+The equivalence \lean|oai_grh_iff_grh| identifies this exclusion with the complex image of the integer set of trivial zeros used in \(\mathcal G\).\cite{G3}
+The forward implication gives the private proof \lean|grh| in Appendix~\ref{app:mr-comparator}. None of the five public criteria requires a GRH argument from the caller.
 
 \paragraph{From the zero condition to a witness bound}
-The four Comparator criteria assume \(\mathcal S\) and use
-\lean|zeros_on_line_iff_grh| to obtain \(\mathcal G\), the formulation used
-in the library.
 Under \(\mathcal G\), each nontrivial zero of a primitive character's
 \(L\)-function has the form \(\rho=\tfrac12+i\gamma\). The explicit
 formula~\eqref{eq:mr-spline-explicit-formulas} for the refined spline

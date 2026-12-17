@@ -11,7 +11,9 @@
 \usepackage{graphicx,booktabs,longtable,array,calc,placeins}
 \usepackage{fvextra,etoolbox,enumitem,xcolor}
 \usepackage{minted}
-\newfontfamily{\leanmonofont}[BoldFont=FreeMonoBold.otf]{FreeMono.otf}
+% FreeMono lacks U+1D9C in the complement notation of IsDedekindZeta.
+\directlua{luaotfload.add_fallback("leanfallback", {"[FreeSerif.otf]:mode=node;"})}
+\newfontfamily{\leanmonofont}[BoldFont=FreeMonoBold.otf,RawFeature={fallback=leanfallback}]{FreeMono.otf}
 \usemintedstyle{tango}
 \newcommand{\PaperInlineLeanFont}{%
   \ifPaperJapanese\ltjsetparameter{jacharrange={-2,-3}}\fi\leanmonofont}

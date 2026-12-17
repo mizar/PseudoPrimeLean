@@ -1,0 +1,2 @@
+def OAIERH (K : Type*) [Field K] [NumberField K] : Prop :=
+  ∀ Z : ℂ → ℂ, IsDedekindZeta K Z → ∀ s : ℂ, 0 < s.re → s.re < 1 → Z s = 0 → s.re = 1 / 2

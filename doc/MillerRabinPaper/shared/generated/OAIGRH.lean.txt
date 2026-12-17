@@ -1,0 +1,4 @@
+def OAIGRH : Prop :=
+  ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q),
+    χ.IsPrimitive →
+      ∀ s : ℂ, χ.LFunction s = 0 → s ∉ (Int.cast : ℤ → ℂ) '' oaiTrivialZeros χ → s.re = 1 / 2

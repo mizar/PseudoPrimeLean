@@ -1,0 +1,3 @@
+private theorem grh : PseudoPrime.AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis :=
+  PseudoPrime.AnalyticNumberTheory.GRH.oai_grh_iff_grh.mp
+    OAI.NumberTheory.GRH.generalized_riemann_hypothesis

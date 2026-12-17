@@ -326,6 +326,32 @@ Z_K(s)=(s-1)\zeta_K(s)\quad(\Re s>1),
 を満たすという主張である。
 \end{basicdefinition}
 
+\paragraph{OAI の二つの ERH と定義~\ref{def:erh}の同値性}\label{proof:oai-erh}
+OAI の \lean|dedekindZeta_criticalLine| は、各数体 \(K\) に整関数 \(g\) が存在して
+\(g(1)\ne0\)、\(\Re s>1\) で \(g(s)=(s-1)\zeta_K(s)\) となり、
+開臨界帯で \(g(s)=0\) なら \(\Re s=1/2\) となることを主張する。これを \(\mathcal E_c\) と書く。
+一方、\lean|OAI.NumberTheory.ERH.extended_riemann_hypothesis| の命題 \(\mathcal E_z(K)\) は、
+\(\mathbb C\setminus\{1\}\) 上で正則で \(\Re s>1\) で級数に一致する任意の \(Z\) に対して
+\[
+ 0<\Re s<1,\quad Z(s)=0\quad\Longrightarrow\quad \Re s=1/2 .
+\]
+を主張する。\(Z(1)\) の値は問わない。級数は収束半平面だけで使う。\cite{MROAI}
+次はこの二つの命題をライブラリの語彙で書いたものである。
+\PaperLeanSnippet{OAICriticalLine}
+\PaperLeanSnippet{IsDedekindZeta}
+\PaperLeanSnippet{OAIERH}
+
+\[
+ \underbrace{\mathrm{AlpogeERH}}_{\text{定義~\ref{def:erh}}}
+ \quad\Longleftrightarrow\quad \mathcal E_c
+ \quad\Longleftrightarrow\quad \forall K,\ \mathcal E_z(K).
+\]
+最初の同値の順方向では、\(g(1)=0\) なら定義から \(1=1/2\) となる。逆方向では、極を除いた関数の \(\Re s\ge1\) での非消滅を使う。
+次の同値の順方向では \(Z(s)\) と \(g(s)/(s-1)\) を恒等定理で同一視する。
+逆方向には解析接続の存在が要る。\lean|hasDedekindContinuation| から \(g\) を取り、\lean|continuation_one_ne_zero| で \(g(1)\ne0\) を得る。
+そこで \(Z(s)=g(s)/(s-1)\) に \(\mathcal E_z(K)\) を適用できる。
+これが \lean|alpoge_erh_iff_oai_criticalLine| と \lean|oai_criticalLine_iff_erh| の証明である。\cite{MRNF}
+
 \begin{basictheorem}[ERHからDirichlet GRHへの帰着]\label{thm:grh-of-erh}
 定義~\ref{def:erh}のERHが成り立つならば、Dirichlet L関数に対するGRHが成り立つ。
 \end{basictheorem}
@@ -347,6 +373,10 @@ ERHから \(\Re\rho=1/2\) が従い、原始指標に対する開臨界帯の条
 
 Leanでは \lean|NumberField.dedekindZeta| が収束半平面での級数を、\lean|ExtendedRiemannHypothesis| が定義~\ref{def:erh}を表す。\lean|cyclotomicZetaFactorization| は分岐素数を含めて局所因子を照合し、円分体のゼータ因子分解を証明する。\lean|grh_of_erh| はこの分解と零点の移送を接続し、ERHからDirichlet GRHを導く。
 
+\paragraph{逆向きに得られる範囲}
+円分体すべてに限れば、ERH と Dirichlet GRH は同値である。実際、積の恒等式を逆向きに使うと、開臨界帯での円分体の零点では、正則な因子の少なくとも一つが消える。従って \(\mathcal P\) から実部が \(1/2\) となる。この逆向きは紙上の帰結で、\lean|grh_of_erh| が証明するのは順方向である。
+一般の数体すべてを対象にした ERH と同値なのは、全数体の有限位数 Hecke 指標に対する開臨界帯の零点条件である。順方向は \cite[系1.2]{OAIERHPaper}、逆方向は各数体の自明指標を取ればよい。Dirichlet 指標だけから任意の数体の ERH を導く議論はここでは使わない。
+
 \subsection{法1への特殊化による GRH から RH の導出}\label{sec:rh-from-grh}
 \begin{prooflemma}[法1における RH]\label{lem:grh-implies-rh}
 \(\mathcal R_\zeta\Longleftrightarrow\mathrm{RH}\) であり、四つの定式化はいずれも RH を含意する。
@@ -357,7 +387,7 @@ Leanでは \lean|NumberField.dedekindZeta| が収束半平面での級数を、\
 
 \subsection{Lean の定義と証明への対応}\label{sec:grh-lean-correspondence}
 
-Comparatorの出題は \(\mathcal S\) を仮定し、ライブラリの証人上界と判定は \(\mathcal G\) を仮定する。解答は \lean|zeros_on_line_iff_grh.mp| で前者から後者を得て、ライブラリの定理を適用する。四定式化の同値性は GRH を仮定せずに証明できる。Miller--Rabin の判定は引き続き GRH を仮定する。\cite{G3,G4,R13}
+四つの定式化の同値性は GRH を仮定せずに証明できる。ライブラリでは証人上界と判定定理に \(\mathcal G\) を仮定する。比較課題の解答では第~\ref{sec:grh-external}節の手順でこの仮定を満たす。
 
 \Needspace{18\baselineskip}
 \begin{longtable}[]{@{}
@@ -425,7 +455,7 @@ def PrimitiveDirichletLZerosOnLine : Prop :=
 \begin{leancode}
 noncomputable def dirichletTrivialZeros {q : ℕ} (χ : DirichletCharacter ℂ q) : Set ℤ := by
   classical
-    exact
+  exact
     if q = 1 then {z | ∃ n : ℕ, z = -2 * ((n : ℤ) + 1)}
     else if χ.Odd then {z | ∃ n : ℕ, z = -2 * (n : ℤ) - 1} else {z | ∃ n : ℕ, z = -2 * (n : ℤ)}
 
@@ -457,12 +487,47 @@ theorem riemannZetaZerosOnLine_iff : RiemannZetaZerosOnLine ↔ RiemannHypothesi
   Iff.rfl
 \end{leancode}
 
+\subsection{数論テンソル幾何から零点の評価へ}\label{sec:oai-overview}
+OpenAI のプレプリント \emph{Arithmetic tensor geometry} \cite{OAIATG} は、平面上の複数の点で一つの添字を共有するために必要な通信容量を評価する。
+添字が \(M\) 通りの値を取るとき、点の凸包の周長の半分に \(\log_2 M\) を掛けた値を費用とする。二点なら周長の半分はその距離である。
+単位正三角形の三頂点で \(n\) ビットを共有すれば費用は \(3n/2\) になる。
+この値には漸近的な下界としての意味がある。各点での線形写像を使い、二点間の通信を組み合わせて共有添字のテンソルを \(2^{o(n)}\) 個の項の和で近似する。
+相対ユークリッドノルムが零に向かう誤差と、各成分が \(2^q\) で割り切れる誤差を同時に許しても、二進小数部が \(o(q)\) 桁という条件の下で、少なくとも一項に \(3n/2-o(n)\) の通信容量が必要になる。
+
+\emph{The extended Riemann hypothesis for Dedekind zeta functions} \cite{OAIERHPaper} の導入部では、素数の重み付き和の過剰を検出するために、整数の行列式からテンソルへ移る理由を説明する。
+素数ごとの整除の重複度を大きくすると、補助量の大きさに由来する上界も増え得る。
+そこで添字を平面に配置し、一方の素数で整除の重複度を確保しながら、他方の素数で追加の桁がもたらす容量を保つ。
+数論テンソル幾何による下界と、臨界線を外れる零点を仮定したときの上界が両立しない。定理1.1は全数体の ERH、系1.2は有限位数 Hecke \(L\) 関数の零点と Artin \(L\) 関数の零点・極の位置を与える。\(K=\mathbb Q\) で RH を得る。
+本稿の MR 判定で必要なのは Dirichlet 指標に対する結論である。
+
 \subsection{外部資料と GRH の仮定}\label{sec:grh-external}
-外部リポジトリの \texttt{src/Statements.lean} と \texttt{src/Main.lean} は、GRH と RH の定式化を比較するための参考資料である。本稿の判定に必要な GRH は、Comparator の定理文が受け取る仮定である。\cite{G1,G3,R13}
+法 \(q\ge1\) の原始指標 \(\chi\) に対し、自明零点の集合 \(T_\chi\) を次のように書く。
+\[
+ T_\chi=\begin{cases}
+ \{-2(j+1):j\ge0\}&q=1,\\
+ \{-2j-1:j\ge0\}&q>1,\ \chi(-1)=-1,\\
+ \{-2j:j\ge0\}&q>1,\ \chi(-1)=1.
+ \end{cases}
+ \qquad (j\in\mathbb Z)
+\]
+\[
+ \mathrm{OAIGRH}:\quad
+ \forall q,\chi,\ \forall s\in\mathbb C,\quad
+ L(s,\chi)=0,\ s\notin T_\chi\ \Longrightarrow\ \Re s=1/2 .
+\]
+\PaperLeanSnippet{OAIGRH}
+\[
+ \mathrm{OAIGRH}\ \Longleftrightarrow\ \mathcal G
+ \ \Longleftrightarrow\ \mathcal P
+ \ \Longleftrightarrow\ \mathcal S
+ \ \Longleftrightarrow\ \mathcal A .
+\]
+OAI の \lean|generalized_riemann_hypothesis| は、法1を含む正の法の原始指標について非自明零点の実部を \(1/2\) とする定理である。\cite{MROAI}
+ライブラリの \lean|OAIGRH| は同じ量化と自明零点の除外条件を使う。
+\lean|oai_grh_iff_grh| は、自明零点の整数集合を複素数へ写した条件と照合し、\(\mathcal G\) との同値を示す。\cite{G3}
+比較課題の解答でこの同値の順方向を適用したものが付録~\ref{app:mr-comparator}の \lean|grh| である。五つの判定定理はいずれも呼び出し側に GRH の証明を求めない。
 
 \paragraph{零点条件を証人の上界に使う}
-Comparatorの四つの判定定理は \(\mathcal S\) を仮定に取る。
-同値定理 \mbox{\texttt{zeros\_on\_line\_iff\_grh}} を使って、ライブラリが用いる \(\mathcal G\) を導く。
 原始指標について \(\mathcal G\) を用いると、非自明零点を \(\rho=\tfrac12+i\gamma\) と書ける。
 改良スプラインの明示公式~\eqref{eq:mr-spline-explicit-formulas} では、試験関数 \(f\) の
 Fourier変換を高さ \(\gamma\) で評価し、零点の重複度を数えて足し合わせる。
