@@ -15,6 +15,8 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortEntryAdjust0
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
+-- Keep the consecutive cuts of the first row in a single interval proof.
+set_option linter.longDeclaration.maxLines 320 in
 /-- Join the fixed cuts on row 0 to cover every height
 from 727.75 through 782.88833, including both endpoints. -/
 theorem entry_span_0 (hrh : RiemannHypothesis) : MassSpan SignedMassAbove 727.75 782.88833 := by

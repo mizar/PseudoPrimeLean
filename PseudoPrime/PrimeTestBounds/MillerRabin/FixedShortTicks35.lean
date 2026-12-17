@@ -15,6 +15,8 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
+-- Keep the sixteen consecutive sieve updates and their boundary proofs together.
+set_option linter.longDeclaration.maxLines 232 in
 /-- Starting with a lower tick at 4451742, the weighted sieve and higher powers
 give a lower tick at 4661893 and the corrected bounds at cutoffs 545 through 560.
 Each signed root comparison covers the entire interval up to the next integer. -/
