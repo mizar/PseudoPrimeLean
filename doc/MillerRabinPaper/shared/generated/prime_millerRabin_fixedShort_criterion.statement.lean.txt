@@ -1,0 +1,9 @@
+theorem prime_millerRabin_fixedShort_criterion {n : ℕ} (hn : 1 < n) (ho : Odd n) :
+    (∀ p : ℕ,
+        p.Prime →
+          (p : ℝ) ≤
+            max 2
+              (Real.log n ^ 2 *
+                max 0.16 (0.2713 - 2.888 / Real.log n * Real.log (1 + Real.log n / 5.569))) →
+          IsStrongMillerRabinProbablePrime n p) ↔
+      n.Prime

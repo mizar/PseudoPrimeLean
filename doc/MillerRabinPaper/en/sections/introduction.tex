@@ -179,7 +179,7 @@ Assume GRH. Let \(n>1\) be odd and put \(L=\log n\).
 The Lean declaration is \lean|prime_millerRabin_027006127589021_criterion|.
 
 \begin{mainwitnesstheorem}[Global criterion with a logarithmic correction]\label{thm:fixed-short}
-Assume GRH. For odd \(n>1\), put \(L=\log n\) and define
+For odd \(n>1\), put \(L=\log n\) and define
 \[
  g_*(L)=\MRFixedLimit-\frac{\MRFixedAmplitude}{L}\log(1+L/\MRFixedScale),
  \qquad B_*(L)=\max\{2,L^2\max\{\MRFixedFloor,g_*(L)\}\}.
@@ -189,6 +189,8 @@ Then
  \left(\forall p\text{ prime},\ p\le B_*(L)\Rightarrow \operatorname{Pass}(n,p)\right)
  \quad\Longleftrightarrow\quad n\text{ is prime}.
 \]
+The Lean solution supplies GRH, so the public theorem assumes only that \(1<n\) and \(n\) is odd.
+\PaperLeanSnippet{prime_millerRabin_fixedShort_criterion.statement}
 \end{mainwitnesstheorem}
 
 See Section~\ref{sec:fixed-short} for the proof and Appendix~\ref{app:fixed-short} for the Lean solution.

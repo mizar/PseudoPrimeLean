@@ -114,6 +114,9 @@ def generated_files():
         SHARED / "generated-results.tex": macros,
         SHARED / "low-range-rows.tex": rows,
     }
+    fixed = "prime_millerRabin_fixedShort_criterion"
+    signature = criterion[fixed].split(":= by", 1)[0].rstrip()
+    generated[SHARED / "generated" / f"{fixed}.statement.lean.txt"] = signature + "\n"
     for name, value in solution.items():
         generated[SHARED / "generated" / f"{name}.lean.txt"] = value
     return generated

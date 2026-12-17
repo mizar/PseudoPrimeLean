@@ -175,7 +175,7 @@ GRH を仮定する。\(n>1\) を奇数とし、\(L=\log n\) とおく。この�
 Lean の宣言は \lean|prime_millerRabin_027006127589021_criterion| である。
 
 \begin{mainwitnesstheorem}[対数補正による全域判定]\label{thm:fixed-short}
-GRH を仮定する。奇数 \(n>1\) に対して \(L=\log n\) とし、
+奇数 \(n>1\) に対して \(L=\log n\) とし、
 \[
  g_*(L)=\MRFixedLimit-\frac{\MRFixedAmplitude}{L}\log(1+L/\MRFixedScale),
  \qquad B_*(L)=\max\{2,L^2\max\{\MRFixedFloor,g_*(L)\}\}.
@@ -185,6 +185,8 @@ GRH を仮定する。奇数 \(n>1\) に対して \(L=\log n\) とし、
  \left(\forall \text{ 素数 }p\le B_*(L),\ \operatorname{Pass}(n,p)\right)
  \quad\Longleftrightarrow\quad n\text{ は素数}.
 \]
+Lean の公開定理では、解答側で GRH を証明するため、仮定は \(1<n\) と \(n\) が奇数であることの二つである。
+\PaperLeanSnippet{prime_millerRabin_fixedShort_criterion.statement}
 \end{mainwitnesstheorem}
 
 証明は第~\ref{sec:fixed-short}節、Lean の解答は付録~\ref{app:fixed-short}に示す。
