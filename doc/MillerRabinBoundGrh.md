@@ -1,12 +1,35 @@
 # Miller–Rabinの拒否素数上界
 
-奇合成数を棄却する最小の素数底について、点ごとの上界と累積上界を示す。小入力は有限分類で扱う。GRHの下では、対数が560以下の範囲に19段階の係数を使い、679.09025までは四分の一上界を使う。それより大きい入力にはGaussian曲線より小さい二次上界を区間ごとに選ぶ。
+奇合成数を棄却する最小の素数底について、点ごとの上界と累積上界を示す。対数補正を使うと、全域の検査上限を一つの式で書ける。検査する底をさらに絞るには、小入力の有限分類や区間ごとの二次上界と比べて小さい方を使う。
 
 ## 対象と記号
 
 $n > 1$ を奇合成数、 $L = \ln n$ とし、 $q_{\mathrm{MR}}(n)$ を $n$ がMiller–Rabinテストに不合格となる最小の素数底とする。 $Q_{\mathrm{MR}}(N)$ は $9 \le n \le N$ の奇合成数に対する $q_{\mathrm{MR}}(n)$ の最大値である。対象がない場合は0とする。
 
 本ページの解析的な上界は一般化Riemann予想（GRH）を仮定する。GRH自体を証明するものではない。底2・3の有限分類はGRHを仮定しない。最小拒否素数の存在とMiller–Rabin合格条件の定義は [Decomposition.lean](../PseudoPrime/PrimeTest/MillerRabin/Decomposition.lean) と関連する上界定理にある。
+
+## 対数補正による全域判定（FixedShort）
+
+正の実数 $L$ に対して、補正後の係数 $g_*(L)$ と検査上限 $B_*(L)$ を次のように定める。 [FixedShortCutoff.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/FixedShortCutoff.lean)
+
+$$
+\begin{aligned}
+g_*(L)&=0.2713-\frac{2.888}{L}\ln\left(1+\frac{L}{5.569}\right),\\
+B_*(L)&=\max\left(2,L^2\max\left(0.16,g_*(L)\right)\right).
+\end{aligned}
+$$
+
+Dirichlet GRHの下で、すべての奇合成数 $n$ に対して
+
+$$
+q_{\mathrm{MR}}(n)\le B_*(\ln n)
+$$
+
+が成り立つ。[証人定理](../PseudoPrime/PrimeTestBounds/MillerRabin/FixedShortFinal.lean#L50) は、この上限以下に $n$ を棄却する素数底が少なくとも一つ存在することを示す。したがって最小の拒否素数も同じ上限以下になる。
+
+奇数 $n > 1$ に対する[判定定理](../PseudoPrime/PrimeTestBounds/MillerRabin/FixedShortFinal.lean#L38) は、 $n$ が素数であることと、 $p \le B_*(\ln n)$ を満たすすべての素数底 $p$ で強Miller–Rabinテストを通過することが同値だと述べる。上限ちょうどの素数も検査する。
+
+Comparatorでは [Criterion](../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.lean#L85) と [Solution](../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean#L95) に同じ判定式を掲げた。Solutionでは [OAIの定理からDirichlet GRHを導き](../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean#L28)、入力の仮定を $1 < n$ と奇数性だけにした。
 
 ## 点ごとの包絡線
 
@@ -392,6 +415,14 @@ C(L)L^2 & L > 679.09025.
 \end{cases}
 $$
 
+区間ごとの上界と対数補正を合わせると、GRHの下で次の上界を得る。
+
+$$
+q_{\mathrm{MR}}(n)\le\min\left(U_{\mathrm{new}}(n),B_*(\ln n)\right).
+$$
+
+例えば $L=100$ で係数を比較すると、表の値は0.225、対数補正の値は約0.18633である。一方、 $L=679.09025$ では対数補正の値が約0.25084になるため、表の四分の一上界の方が小さい。また、 $L$ が大きくなると $g_*(L)$ は0.2713に近づくので、十分大きな入力では次の定数係数の方が小さい。
+
 ## 係数0.27006127589021による全域判定
 
 GRHの下で、1より大きい奇数 $n$ が素数であることと、 $\max(2,0.27006127589021L^2)$ 以下のすべての素数底で強Miller–Rabinテストを通過することは同値である。Comparatorの解答はこのライブラリ定理を使う。 [ライブラリの判定定理](../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedGapClosure.lean#L338) · [Comparatorの解答](../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean)
@@ -410,6 +441,7 @@ GRHの下で、1より大きい奇数 $n$ が素数であることと、 $\max(2
 
 | 範囲・役割 | 主な定理 | 証明方法 |
 |---|---|---|
+| 奇合成数の全域 | `fixedShort_witness` | 一様Korselt三素数積の例外5区間では、零点帯の補正を加えた場合と引いた場合について、[素数冪和の下界10件](../PseudoPrime/PrimeTestBounds/MillerRabin/FixedShortThroughBandMass.lean) を証明する。これらを使って[全域の判定定理](../PseudoPrime/PrimeTestBounds/MillerRabin/FixedShortFinal.lean) を示し、合成数なら少なくとも一つの素数底で不合格になることを導く。 |
 | $9 \le n < 3000$ | `exists_least_smallPointwise` | 小入力を有限分類し、底2または3の不合格を検証する。 [SmallPointwiseBounds.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/SmallPointwiseBounds.lean) |
 | $3000 \le n$ 、 $L \le 560$ | 係数0.25未満の19件 | 相異なる2素数の積、平方因子を持つ数、重複込みで素因子が4個以上の数、非一様な平方自由3素数積、一様Korselt三素数積の上界を合わせる。 [CoefficientFactorDispatch.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientFactorDispatch.lean) |
 | $560 < L \le 679.09025$ | `prime_millerRabin_025_L67909025_criterion` | UKT型の区間証明と非UKT型の全域上界を組み合わせる。 [QuarterStair679.lean](../PseudoPrime/PrimeTestBounds/MillerRabin/QuarterStair679.lean) |
@@ -423,6 +455,12 @@ GRHの下で、1より大きい奇数 $n$ が素数であることと、 $\max(2
 
 $$
 Q_{\mathrm{MR}}(N)\le H(\ln N),\qquad H(L)=U_{\mathrm{new}}(e^L).
+$$
+
+対数補正にも同じ考え方を使える。正の範囲で [$g_*$ は非減少](../PseudoPrime/PrimeTestBounds/MillerRabin/FixedShortCutoff.lean#L31) であり、 $\max(0.16,g_*(L))$ は正なので、 $B_*$ も非減少である。したがって $9 \le n \le N$ なら $B_*(\ln n)\le B_*(\ln N)$ となる。GRHの下で $N \ge 9$ に対し、次の累積上界を得る。
+
+$$
+Q_{\mathrm{MR}}(N)\le\min\left(H(\ln N),B_*(\ln N)\right).
 $$
 
 高域では $L=\ln N$ と置き、 $B_0(L)=\max(2,0.27006127589021L^2)$ から始める。対数下端 $T\ge0$ と係数 $c\ge0$ について、GRHの下で $\ln n\ge T$ を満たすすべての奇合成数 $n$ に対し、
@@ -457,9 +495,11 @@ $$
 
 ## 比較グラフ
 
+灰色の線は区間ごとの上界、緑の破線は対数補正 $B_*$、橙の実線は両者の小さい方を示す。緑の破線が橙線に重なる区間では、対数補正だけで同じ上界を得られる。
+
 ![Miller–Rabinの最小素数証人と上界式の比較](figures/mr_upper_bound_comparison.svg)
 
-橙線は $U_{\mathrm{new}}(n)$ を示す。横軸は $\ln(\ln n)$ に線形な尺度で、縦軸は対数軸である。主図は $9 \le n \le 10^{320}$ を表示する。挿入図は $\ln 3000 \le L \le 679.09025$ に絞り、横軸を $L$ の対数軸、縦軸を $U_{\mathrm{new}}(n)/L^2$ として係数の切替を示す。
+主図の橙線は $\min(U_{\mathrm{new}}(n),B_*(L))$ を示す。横軸は $\ln(\ln n)$ に線形な尺度で、縦軸は対数軸である。主図は $9 \le n \le 10^{320}$ を表示する。挿入図では $\ln 3000 \le L \le 679.09025$ に絞り、各上界を $L^2$ で割って係数を比較する。
 
 黒の点線は係数 $9090/33659$ の二次上界、紫の一点鎖線は $L \le 679.09025$ の四分の一上界を示す。青の破線はGaussian上界である。挿入図ではこれらを $L^2$ で割って表示する。
 
@@ -469,13 +509,13 @@ $$
 
 ![MRの正規化した累積上界](figures/mr_cumulative_high_comparison.svg)
 
-橙線は $\ln 3000 \le L \le 10^{15}$ における $H(L)/L^2$ を示す。横軸は $L=\ln N$ の対数軸である。黒の点線と紫の一点鎖線は、主図と同じ上界を $L^2$ で割った値である。 [PNG版](figures/mr_cumulative_high_comparison.png)
+橙線は $\ln 3000 \le L \le 10^{15}$ における $\min(H(L),B_*(L))/L^2$ を示す。横軸は $L=\ln N$ の対数軸である。黒の点線と紫の一点鎖線は、主図と同じ上界を $L^2$ で割った値である。 [PNG版](figures/mr_cumulative_high_comparison.png)
 
 図は数値描画であり、Leanによる自然数入力の証明と区別する。生成方法は [図の一覧](figures/README.md) にある。
 
 ## 公理依存の確認
 
-次の宣言について、`#print axioms` で推移的な依存を確認できる。
+次の宣言について、`#print axioms` で推移的な依存を確認できる。FixedShortの証人定理、判定定理、Comparatorの解答が依存する公理は、いずれも `propext`、`Classical.choice`、`Quot.sound` の3個である。
 
 ```lean
 module
@@ -490,6 +530,9 @@ import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolut
 #print axioms PseudoPrime.PrimeTestBounds.MillerRabin.exists_mr_prefix_lt_gaussian
 #print axioms PseudoPrime.PrimeTestBounds.MillerRabin.refined_global_witness_27006127589021
 #print axioms PseudoPrime.PrimeTestBounds.MillerRabin.cumulative_refined_bound
+#print axioms PseudoPrime.PrimeTestBounds.MillerRabin.fixedShort_witness
+#print axioms PseudoPrime.PrimeTestBounds.MillerRabin.fixedShort_criterion
+#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_fixedShort_criterion
 #print axioms
   ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_gaussian_criterion
 #print axioms
