@@ -25,8 +25,8 @@ theorem low_36_single_1575 :
   have h : directGain lowRow36 1401 1575 = 261199616064500419921677350971634934715631938 := by
     rw [direct_gain_slice _ (by decide : 1000 ≤ 1401)]
     decide +kernel
-  rw [direct_score_single, low_36_score_1575,
-    direct_score_step _ 4 (by decide : 1401 ≤ 1575), low_36_four_1401, h]
+  rw [direct_score_single, low_36_score_1575, direct_score_step _ 4 (by decide : 1401 ≤ 1575),
+    low_36_four_1401, h]
   decide +kernel
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

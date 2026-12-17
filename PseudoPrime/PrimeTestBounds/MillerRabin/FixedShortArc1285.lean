@@ -16,49 +16,60 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMidRow06
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-private theorem point1285 : ArcPoint 1285 (6068767/5000) (12341616351/20000000) := by
-  exact arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1285 : ArcPoint 1285 (6068767 / 5000) (12341616351 / 20000000) := by
+  exact
+    arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1286 : ArcPoint 1286 (12197167/10000) (31008697401/50000000) := by
-  exact arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1286 : ArcPoint 1286 (12197167 / 10000) (31008697401 / 50000000) := by
+  exact
+    arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1287 : ArcPoint 1287 (6128549/5000) (62328258287/100000000) := by
-  exact arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1287 : ArcPoint 1287 (6128549 / 5000) (62328258287 / 100000000) := by
+  exact
+    arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1288 : ArcPoint 1288 (769833/625) (31320339991/50000000) := by
-  exact arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1288 : ArcPoint 1288 (769833 / 625) (31320339991 / 50000000) := by
+  exact
+    arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1289 : ArcPoint 1289 (12377859/10000) (62954667697/100000000) := by
-  exact arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1289 : ArcPoint 1289 (12377859 / 10000) (62954667697 / 100000000) := by
+  exact
+    arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1290 : ArcPoint 1290 (3109673/2500) (31635114641/50000000) := by
-  exact arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1290 : ArcPoint 1290 (3109673 / 2500) (31635114641 / 50000000) := by
+  exact
+    arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1291 : ArcPoint 1291 (12499829/10000) (31793686313/50000000) := by
-  exact arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1291 : ArcPoint 1291 (12499829 / 10000) (31793686313 / 50000000) := by
+  exact
+    arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1292 : ArcPoint 1292 (12561271/10000) (63906105657/100000000) := by
-  exact arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1292 : ArcPoint 1292 (12561271 / 10000) (63906105657 / 100000000) := by
+  exact
+    arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1293 : ArcPoint 1293 (12623019/10000) (12845287269/20000000) := by
-  exact arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1293 : ArcPoint 1293 (12623019 / 10000) (12845287269 / 20000000) := by
+  exact
+    arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1294 : ArcPoint 1294 (3171269/2500) (64548372697/100000000) := by
-  exact arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1294 : ArcPoint 1294 (3171269 / 2500) (64548372697 / 100000000) := by
+  exact
+    arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1295 : ArcPoint 1295 (12747443/10000) (32435961381/50000000) := by
-  exact arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1295 : ArcPoint 1295 (12747443 / 10000) (32435961381 / 50000000) := by
+  exact
+    arc_point _ _ _ 8 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
 private theorem left1285 :
     midRow10.midSum true 1210 75 = 26850704314494527798749393309804488257038679972 := by
@@ -69,11 +80,12 @@ private theorem right1285 :
   decide +kernel
 
 private theorem cell1285 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((6068767/5000 : ℚ) : ℝ) ((12197167/10000 : ℚ) : ℝ) := by
-  refine mid_row_10_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1285 point1286
-    74 813 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?sub_left ?sub_right
+    MassSpan SignedMassAbove ((6068767 / 5000 : ℚ) : ℝ) ((12197167 / 10000 : ℚ) : ℝ) := by
+  refine
+    mid_row_10_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1285 point1286 74 813 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?sub_left
+      ?sub_right
   all_goals
     rw [ShortRow.arcTotal, ShortRow.arcCredit, left1285, right1285]
     decide +kernel
@@ -87,11 +99,12 @@ private theorem right1286 :
   exact ShortRow.mid_backward (k := 1286) (i := 812) right1285 (by decide +kernel)
 
 private theorem cell1286 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((12197167/10000 : ℚ) : ℝ) ((6128549/5000 : ℚ) : ℝ) := by
-  refine mid_row_10_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1286 point1287
-    75 812 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?sub_left ?sub_right
+    MassSpan SignedMassAbove ((12197167 / 10000 : ℚ) : ℝ) ((6128549 / 5000 : ℚ) : ℝ) := by
+  refine
+    mid_row_10_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1286 point1287 75 812 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?sub_left
+      ?sub_right
   all_goals
     rw [ShortRow.arcTotal, ShortRow.arcCredit, left1286, right1286]
     decide +kernel
@@ -105,11 +118,12 @@ private theorem right1287 :
   exact ShortRow.mid_backward (k := 1287) (i := 811) right1286 (by decide +kernel)
 
 private theorem cell1287 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((6128549/5000 : ℚ) : ℝ) ((769833/625 : ℚ) : ℝ) := by
-  refine mid_row_10_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1287 point1288
-    76 811 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?sub_left ?sub_right
+    MassSpan SignedMassAbove ((6128549 / 5000 : ℚ) : ℝ) ((769833 / 625 : ℚ) : ℝ) := by
+  refine
+    mid_row_10_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1287 point1288 76 811 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?sub_left
+      ?sub_right
   all_goals
     rw [ShortRow.arcTotal, ShortRow.arcCredit, left1287, right1287]
     decide +kernel
@@ -123,11 +137,12 @@ private theorem right1288 :
   exact ShortRow.mid_backward (k := 1288) (i := 810) right1287 (by decide +kernel)
 
 private theorem cell1288 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((769833/625 : ℚ) : ℝ) ((12377859/10000 : ℚ) : ℝ) := by
-  refine mid_row_10_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1288 point1289
-    77 810 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?sub_left ?sub_right
+    MassSpan SignedMassAbove ((769833 / 625 : ℚ) : ℝ) ((12377859 / 10000 : ℚ) : ℝ) := by
+  refine
+    mid_row_10_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1288 point1289 77 810 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?sub_left
+      ?sub_right
   all_goals
     rw [ShortRow.arcTotal, ShortRow.arcCredit, left1288, right1288]
     decide +kernel
@@ -141,11 +156,12 @@ private theorem right1289 :
   exact ShortRow.mid_backward (k := 1289) (i := 809) right1288 (by decide +kernel)
 
 private theorem cell1289 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((12377859/10000 : ℚ) : ℝ) ((3109673/2500 : ℚ) : ℝ) := by
-  refine mid_row_10_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1289 point1290
-    78 809 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?sub_left ?sub_right
+    MassSpan SignedMassAbove ((12377859 / 10000 : ℚ) : ℝ) ((3109673 / 2500 : ℚ) : ℝ) := by
+  refine
+    mid_row_10_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1289 point1290 78 809 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?sub_left
+      ?sub_right
   all_goals
     rw [ShortRow.arcTotal, ShortRow.arcCredit, left1289, right1289]
     decide +kernel
@@ -159,11 +175,12 @@ private theorem right1290 :
   exact ShortRow.mid_backward (k := 1290) (i := 808) right1289 (by decide +kernel)
 
 private theorem cell1290 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((3109673/2500 : ℚ) : ℝ) ((12499829/10000 : ℚ) : ℝ) := by
-  refine mid_row_10_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1290 point1291
-    79 808 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?sub_left ?sub_right
+    MassSpan SignedMassAbove ((3109673 / 2500 : ℚ) : ℝ) ((12499829 / 10000 : ℚ) : ℝ) := by
+  refine
+    mid_row_10_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1290 point1291 79 808 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?sub_left
+      ?sub_right
   all_goals
     rw [ShortRow.arcTotal, ShortRow.arcCredit, left1290, right1290]
     decide +kernel
@@ -177,11 +194,12 @@ private theorem right1291 :
   exact ShortRow.mid_backward (k := 1291) (i := 807) right1290 (by decide +kernel)
 
 private theorem cell1291 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((12499829/10000 : ℚ) : ℝ) ((12561271/10000 : ℚ) : ℝ) := by
-  refine mid_row_10_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1291 point1292
-    80 807 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?sub_left ?sub_right
+    MassSpan SignedMassAbove ((12499829 / 10000 : ℚ) : ℝ) ((12561271 / 10000 : ℚ) : ℝ) := by
+  refine
+    mid_row_10_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1291 point1292 80 807 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?sub_left
+      ?sub_right
   all_goals
     rw [ShortRow.arcTotal, ShortRow.arcCredit, left1291, right1291]
     decide +kernel
@@ -195,11 +213,12 @@ private theorem right1292 :
   exact ShortRow.mid_backward (k := 1292) (i := 806) right1291 (by decide +kernel)
 
 private theorem cell1292 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((12561271/10000 : ℚ) : ℝ) ((12623019/10000 : ℚ) : ℝ) := by
-  refine mid_row_10_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1292 point1293
-    81 806 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?sub_left ?sub_right
+    MassSpan SignedMassAbove ((12561271 / 10000 : ℚ) : ℝ) ((12623019 / 10000 : ℚ) : ℝ) := by
+  refine
+    mid_row_10_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1292 point1293 81 806 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?sub_left
+      ?sub_right
   all_goals
     rw [ShortRow.arcTotal, ShortRow.arcCredit, left1292, right1292]
     decide +kernel
@@ -213,11 +232,12 @@ private theorem right1293 :
   exact ShortRow.mid_backward (k := 1293) (i := 805) right1292 (by decide +kernel)
 
 private theorem cell1293 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((12623019/10000 : ℚ) : ℝ) ((3171269/2500 : ℚ) : ℝ) := by
-  refine mid_row_10_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1293 point1294
-    82 805 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?sub_left ?sub_right
+    MassSpan SignedMassAbove ((12623019 / 10000 : ℚ) : ℝ) ((3171269 / 2500 : ℚ) : ℝ) := by
+  refine
+    mid_row_10_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1293 point1294 82 805 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?sub_left
+      ?sub_right
   all_goals
     rw [ShortRow.arcTotal, ShortRow.arcCredit, left1293, right1293]
     decide +kernel
@@ -231,11 +251,12 @@ private theorem right1294 :
   exact ShortRow.mid_backward (k := 1294) (i := 804) right1293 (by decide +kernel)
 
 private theorem cell1294 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((3171269/2500 : ℚ) : ℝ) ((12747443/10000 : ℚ) : ℝ) := by
-  refine mid_row_10_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1294 point1295
-    83 804 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?sub_left ?sub_right
+    MassSpan SignedMassAbove ((3171269 / 2500 : ℚ) : ℝ) ((12747443 / 10000 : ℚ) : ℝ) := by
+  refine
+    mid_row_10_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_10_prefix le_rfl)) point1294 point1295 83 804 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?sub_left
+      ?sub_right
   all_goals
     rw [ShortRow.arcTotal, ShortRow.arcCredit, left1294, right1294]
     decide +kernel

@@ -47,10 +47,11 @@ theorem band_at_end (w : ShortRow) (a : ℝ) : w.bandAt a 1600 = ⟨0, 0, 0, 0�
 
 /-- The affine knot formula gives the same phase on every step.
 This is the recurrence used to evaluate both solutions at zero. -/
-theorem Valid.band_step {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 1600)
-    {a : ℝ} (ha : a ≠ 0) {k : ℕ} (hk : k < 1600) :
-    w.bandAt a k = (w.bandAt a (k + 1)).back (a ^ 2) (1 / 100)
-      (Real.cos (a / 100)) (Real.sin (a / 100) / a) (w.node (k + 1)) (w.bandSlopeAt k) := by
+theorem Valid.band_step {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 1600) {a : ℝ} (ha : a ≠ 0)
+    {k : ℕ} (hk : k < 1600) :
+    w.bandAt a k =
+      (w.bandAt a (k + 1)).back (a ^ 2) (1 / 100) (Real.cos (a / 100)) (Real.sin (a / 100) / a)
+        (w.node (k + 1)) (w.bandSlopeAt k) := by
   have hc := (hw.band_main hl).1.1.2.1
   have hle : (k : ℝ) / 100 ≤ (k + 1) / 100 := by linarith only
   have he := band_state_back hc ha hle (hw.band_line (hl.symm ▸ hk))

@@ -52,14 +52,19 @@ theorem Valid.mid_free (ha : a.Valid) : a.midSpline false = a.free := by
   rw [← mul_div_assoc, ← neg_div, min_div_div_right hw.le]
 
 private theorem mid_line (r : Bool) (k : ℕ) (hk : k < a.s * a.n) :
-    Set.EqOn (a.midSpline r) (fun t ↦ (a.midSlope r k : ℝ) / a.W * t +
-      ((a.midNode r k : ℝ) / a.W - (a.midSlope r k : ℝ) / a.W * (k / 100)))
+    Set.EqOn (a.midSpline r)
+      (fun t ↦
+        (a.midSlope r k : ℝ) / a.W * t +
+          ((a.midNode r k : ℝ) / a.W - (a.midSlope r k : ℝ) / a.W * (k / 100)))
       (Set.Icc (k / 100) (((k : ℝ) + 1) / 100)) := by
   intro t ht
-  have h := cellSpline_line (by norm_num only : (0 : ℝ) < 1 / 100) hk
-    (by apply le_of_eq; ring : 1 / 100 * (k : ℝ) ≤ k / 100)
-    (by apply le_of_eq; ring : ((k : ℝ) + 1) / 100 ≤ 1 / 100 * (k + 1))
-    (fun i ↦ (a.midNode r i : ℝ) / a.W) ht
+  have h :=
+    cellSpline_line (by norm_num only : (0 : ℝ) < 1 / 100) hk
+      (by
+        apply le_of_eq; ring : 1 / 100 * (k : ℝ) ≤ k / 100)
+      (by
+        apply le_of_eq; ring : ((k : ℝ) + 1) / 100 ≤ 1 / 100 * (k + 1))
+      (fun i ↦ (a.midNode r i : ℝ) / a.W) ht
   dsimp only at h ⊢
   unfold midSpline midSlope
   rw [h]
@@ -68,12 +73,12 @@ private theorem mid_line (r : Bool) (k : ℕ) (hk : k < a.s * a.n) :
 
 /-- Apply the corrected integrated psi estimate above 12.1 and insert
 the two exact endpoint numerators into the rounded segment bound. -/
-theorem Valid.mid_segment (ha : a.Valid) (hl : a.s * a.n = 2100)
-    (hrh : RiemannHypothesis) (r : Bool) (k : ℕ) (hlo : 1210 ≤ k) (hk : k < 2100) :
+theorem Valid.mid_segment (ha : a.Valid) (hl : a.s * a.n = 2100) (hrh : RiemannHypothesis)
+    (r : Bool) (k : ℕ) (hlo : 1210 ≤ k) (hk : k < 2100) :
     LogCellLower (a.midSpline r) (Real.log (2 * Real.pi)) (k / 100) (((k : ℝ) + 1) / 100)
       (a.midSlope r k / (a.W : ℝ)) (a.midSlope r k / (a.W : ℝ))
-      ((midTick k (a.midSlope r k) (a.midNode r k) (a.midNode r (k + 1)) : ℝ) /
-        gammaScale / a.W) := by
+      ((midTick k (a.midSlope r k) (a.midNode r k) (a.midNode r (k + 1)) : ℝ) / gammaScale /
+        a.W) := by
   have hab : (k : ℝ) / 100 ≤ (k + 1) / 100 := by linarith only
   have he := mid_line (a := a) r k (hl.symm ▸ hk)
   have hx := he (Set.left_mem_Icc.mpr hab)
@@ -86,15 +91,18 @@ theorem Valid.mid_segment (ha : a.Valid) (hl : a.s * a.n = 2100)
     rw [hy, midSlope]
     push_cast
     ring
-  have h := logCellLower_affine hab (M := 0.049) (c := Real.log (2 * Real.pi)) (fun t ht ↦
-    (integratedPsiError_corrected hrh (by
-      have hc : (1210 : ℝ) ≤ k := by exact_mod_cast hlo
-      linarith only [hc, ht.1])).le) _ _ he
+  have h :=
+    logCellLower_affine hab (M := 0.049) (c := Real.log (2 * Real.pi))
+      (fun t ht ↦
+        (integratedPsiError_corrected hrh
+            (by
+              have hc : (1210 : ℝ) ≤ k := by exact_mod_cast hlo
+              linarith only [hc, ht.1])).le)
+      _ _ he
   unfold LogCellLower at h ⊢
   apply le_trans _ h
   apply add_le_add_left
-  rw [hx', hy',
-    show ((k : ℝ) + 1) / 100 - k / 100 = 1 / 100 by ring]
+  rw [hx', hy', show ((k : ℝ) + 1) / 100 - k / 100 = 1 / 100 by ring]
   exact mid_tick_le hk (Nat.cast_pos.mpr ha.positive) _ _ _
 
 end ShortRow

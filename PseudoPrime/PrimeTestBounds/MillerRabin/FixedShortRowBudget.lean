@@ -24,14 +24,15 @@ def RowBudget (u : ShortRow) (r : ℕ) (d : ℤ) (w : ℕ) : Prop :=
 /-- Apply both precomputed row budgets at a rational cell. The two
 strict rational checks use an upper bound on log 3 and the exact
 triple conductor cost. Only the left endpoint needs a Taylor check. -/
-theorem LowInterval.of_scores {u v : ShortRow} {m w z : ℕ} {d e x y : ℤ}
-    (h1 : RowBudget u 1 d w) (h3 : RowBudget v 3 e z)
-    (hx : directScore u 1 m = x) (hy : directScore v 3 m = y)
-    (a b : ℚ) (j : ℕ) (ha : 0 < a)
-    (hc : Analysis.rationalLogIntervalCheck (1 + a / (5569 / 1000)) j 16 0
-      ((2713 / 10000 - m / a ^ 2) * a / (361 / 125)) = true)
-    (hs : (b + 10986122888 / 10000000000) / 2 < ((x : ℚ) + d) / w ∧
-      2 * b < ((y : ℚ) + e) / z) : LowInterval a b := by
+theorem LowInterval.of_scores {u v : ShortRow} {m w z : ℕ} {d e x y : ℤ} (h1 : RowBudget u 1 d w)
+    (h3 : RowBudget v 3 e z) (hx : directScore u 1 m = x) (hy : directScore v 3 m = y) (a b : ℚ)
+    (j : ℕ) (ha : 0 < a)
+    (hc :
+      Analysis.rationalLogIntervalCheck (1 + a / (5569 / 1000)) j 16 0
+          ((2713 / 10000 - m / a ^ 2) * a / (361 / 125)) =
+        true)
+    (hs : (b + 10986122888 / 10000000000) / 2 < ((x : ℚ) + d) / w ∧ 2 * b < ((y : ℚ) + e) / z) :
+    LowInterval a b := by
   refine LowInterval.of_rows (Rat.cast_pos.mpr ha) (fixedShort_at_rat ha j hc) (h1 ?_) (h3 ?_)
   · have h := (Rat.cast_lt (K := ℝ)).mpr hs.1
     push_cast at h

@@ -27,17 +27,17 @@ private theorem right1509 :
   decide +kernel
 
 private theorem cell3609923 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((92061973/25000 : ℚ) : ℝ) ((92208871/25000 : ℚ) : ℝ) := by
-  have h := cut_window 3609923 22 (237497467/125000) (1899979737/1000000)
-    (754959849/50000000) (1509919703/100000000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+    MassSpan SignedMassAbove ((92061973 / 25000 : ℚ) : ℝ) ((92208871 / 25000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3609923 22 (237497467 / 125000) (1899979737 / 1000000) (754959849 / 50000000)
+      (1509919703 / 100000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
   have hz : CorrectedBoundary 3609923 (223) :=
     (fixedShort_ticks_30 psiTick_after_29).2.2.2.2.2.2.2.2.2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1509 298 589
-    (92061973/25000) (92208871/25000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1509 298 589 (92061973 / 25000) (92208871 / 25000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1509, right1509]
   decide +kernel
 
@@ -50,47 +50,47 @@ private theorem right1510 :
   exact ShortRow.mid_backward (k := 1510) (i := 588) right1509 (by decide +kernel)
 
 private theorem cell3621546 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((92208871/25000 : ℚ) : ℝ) ((92358097/25000 : ℚ) : ℝ) := by
-  have h := cut_window 3621546 22 (380607199/200000) (475758999/250000)
-    (755120577/50000000) (1510241159/100000000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+    MassSpan SignedMassAbove ((92208871 / 25000 : ℚ) : ℝ) ((92358097 / 25000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3621546 22 (380607199 / 200000) (475758999 / 250000) (755120577 / 50000000)
+      (1510241159 / 100000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
   have hz : CorrectedBoundary 3621546 (137) :=
     (fixedShort_ticks_30 psiTick_after_29).2.2.2.2.2.2.2.2.2.2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1510 299 588
-    (92208871/25000) (92358097/25000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1510 299 588 (92208871 / 25000) (92358097 / 25000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1510, right1510]
   decide +kernel
 
 private theorem cell3633372 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((92358097/25000 : ℚ) : ℝ) ((185024981/50000 : ℚ) : ℝ) := by
-  have h := cut_window 3633372 22 (1906140603/1000000) (476535151/250000)
-    (5900653/390625) (1510567173/100000000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+    MassSpan SignedMassAbove ((92358097 / 25000 : ℚ) : ℝ) ((185024981 / 50000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3633372 22 (1906140603 / 1000000) (476535151 / 250000) (5900653 / 390625)
+      (1510567173 / 100000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
   have hz : CorrectedBoundary 3633372 (-85) :=
     (fixedShort_ticks_30 psiTick_after_29).2.2.2.2.2.2.2.2.2.2.2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1510 299 588
-    (92358097/25000) (185024981/50000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1510 299 588 (92358097 / 25000) (185024981 / 50000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1510, right1510]
   decide +kernel
 
 private theorem cell3645628 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((185024981/50000 : ℚ) : ℝ) ((185322777/50000 : ℚ) : ℝ) := by
-  have h := cut_window 3645628 22 (1909352769/1000000) (190935277/100000)
-    (1510903917/100000000) (755451961/50000000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+    MassSpan SignedMassAbove ((185024981 / 50000 : ℚ) : ℝ) ((185322777 / 50000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3645628 22 (1909352769 / 1000000) (190935277 / 100000) (1510903917 / 100000000)
+      (755451961 / 50000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
   have hz : CorrectedBoundary 3645628 (119) :=
     (fixedShort_ticks_30 psiTick_after_29).2.2.2.2.2.2.2.2.2.2.2.2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1510 299 588
-    (185024981/50000) (185322777/50000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1510 299 588 (185024981 / 50000) (185322777 / 50000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1510, right1510]
   decide +kernel
 
@@ -103,47 +103,47 @@ private theorem right1511 :
   exact ShortRow.mid_backward (k := 1511) (i := 587) right1510 (by decide +kernel)
 
 private theorem cell3657468 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((185322777/50000 : ℚ) : ℝ) ((185610831/50000 : ℚ) : ℝ) := by
-  have h := cut_window 3657468 22 (1912450783/1000000) (59764087/31250)
-    (377807041/25000000) (1511228169/100000000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+    MassSpan SignedMassAbove ((185322777 / 50000 : ℚ) : ℝ) ((185610831 / 50000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3657468 22 (1912450783 / 1000000) (59764087 / 31250) (377807041 / 25000000)
+      (1511228169 / 100000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
   have hz : CorrectedBoundary 3657468 (281) :=
     (fixedShort_ticks_30 psiTick_after_29).2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1511 300 587
-    (185322777/50000) (185610831/50000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1511 300 587 (185322777 / 50000) (185610831 / 50000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1511, right1511]
   decide +kernel
 
 private theorem cell3668938 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((185610831/50000 : ℚ) : ℝ) ((371783817/100000 : ℚ) : ℝ) := by
-  have h := cut_window 3668938 22 (957723603/500000) (1915447207/1000000)
-    (755770639/50000000) (1511541283/100000000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+    MassSpan SignedMassAbove ((185610831 / 50000 : ℚ) : ℝ) ((371783817 / 100000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3668938 22 (957723603 / 500000) (1915447207 / 1000000) (755770639 / 50000000)
+      (1511541283 / 100000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
   have hz : CorrectedBoundary 3668938 (370) :=
     (fixedShort_ticks_30 psiTick_after_29).2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1511 300 587
-    (185610831/50000) (371783817/100000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1511 300 587 (185610831 / 50000) (371783817 / 100000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1511, right1511]
   decide +kernel
 
 private theorem cell3680148 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((371783817/100000 : ℚ) : ℝ) ((186186923/50000 : ℚ) : ℝ) := by
-  have h := cut_window 3680148 22 (119898199/62500) (383674237/200000)
-    (30236927/2000000) (302369271/20000000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+    MassSpan SignedMassAbove ((371783817 / 100000 : ℚ) : ℝ) ((186186923 / 50000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3680148 22 (119898199 / 62500) (383674237 / 200000) (30236927 / 2000000)
+      (302369271 / 20000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
   have hz : CorrectedBoundary 3680148 (4) :=
     (fixedShort_ticks_30 psiTick_after_29).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1511 300 587
-    (371783817/100000) (186186923/50000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1511 300 587 (371783817 / 100000) (186186923 / 50000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1511, right1511]
   decide +kernel
 
@@ -156,47 +156,45 @@ private theorem right1512 :
   exact ShortRow.mid_backward (k := 1512) (i := 586) right1511 (by decide +kernel)
 
 private theorem cell3691932 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((186186923/50000 : ℚ) : ℝ) ((93236259/25000 : ℚ) : ℝ) := by
-  have h := cut_window 3691932 22 (480360021/250000) (384288017/200000)
-    (1512166043/100000000) (47255189/3125000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+    MassSpan SignedMassAbove ((186186923 / 50000 : ℚ) : ℝ) ((93236259 / 25000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3691932 22 (480360021 / 250000) (384288017 / 200000) (1512166043 / 100000000)
+      (47255189 / 3125000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
   have hz : CorrectedBoundary 3691932 (109) :=
     (fixedShort_ticks_30 psiTick_after_29).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1512 301 586
-    (186186923/50000) (93236259/25000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1512 301 586 (186186923 / 50000) (93236259 / 25000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1512, right1512]
   decide +kernel
 
 private theorem cell3703358 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((93236259/25000 : ℚ) : ℝ) ((186758047/50000 : ℚ) : ℝ) := by
-  have h := cut_window 3703358 22 (962205539/500000) (1924411079/1000000)
-    (1512475051/100000000) (94529691/6250000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
-  have hz : CorrectedBoundary 3703358 (3) :=
-    (fixedShort_ticks_31 psiTick_after_30).2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1512 301 586
-    (93236259/25000) (186758047/50000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    MassSpan SignedMassAbove ((93236259 / 25000 : ℚ) : ℝ) ((186758047 / 50000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3703358 22 (962205539 / 500000) (1924411079 / 1000000) (1512475051 / 100000000)
+      (94529691 / 6250000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
+  have hz : CorrectedBoundary 3703358 (3) := (fixedShort_ticks_31 psiTick_after_30).2.1
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1512 301 586 (93236259 / 25000) (186758047 / 50000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1512, right1512]
   decide +kernel
 
 private theorem cell3714799 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((186758047/50000 : ℚ) : ℝ) ((374070761/100000 : ℚ) : ℝ) := by
-  have h := cut_window 3714799 22 (240922673/125000) (385476277/200000)
-    (151278351/10000000) (302556703/20000000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
-  have hz : CorrectedBoundary 3714799 (53) :=
-    (fixedShort_ticks_31 psiTick_after_30).2.2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1512 301 586
-    (186758047/50000) (374070761/100000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    MassSpan SignedMassAbove ((186758047 / 50000 : ℚ) : ℝ) ((374070761 / 100000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3714799 22 (240922673 / 125000) (385476277 / 200000) (151278351 / 10000000)
+      (302556703 / 20000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
+  have hz : CorrectedBoundary 3714799 (53) := (fixedShort_ticks_31 psiTick_after_30).2.2.1
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1512 301 586 (186758047 / 50000) (374070761 / 100000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1512, right1512]
   decide +kernel
 
@@ -209,62 +207,58 @@ private theorem right1513 :
   exact ShortRow.mid_backward (k := 1513) (i := 585) right1512 (by decide +kernel)
 
 private theorem cell3725929 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((374070761/100000 : ℚ) : ℝ) ((187309401/50000 : ℚ) : ℝ) := by
-  have h := cut_window 3725929 22 (1930266561/1000000) (965133281/500000)
-    (60523307/4000000) (37827067/2500000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
-  have hz : CorrectedBoundary 3725929 (-13) :=
-    (fixedShort_ticks_31 psiTick_after_30).2.2.2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1513 302 585
-    (374070761/100000) (187309401/50000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    MassSpan SignedMassAbove ((374070761 / 100000 : ℚ) : ℝ) ((187309401 / 50000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3725929 22 (1930266561 / 1000000) (965133281 / 500000) (60523307 / 4000000)
+      (37827067 / 2500000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
+  have hz : CorrectedBoundary 3725929 (-13) := (fixedShort_ticks_31 psiTick_after_30).2.2.2.1
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1513 302 585 (374070761 / 100000) (187309401 / 50000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1513, right1513]
   decide +kernel
 
 private theorem cell3736942 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((187309401/50000 : ℚ) : ℝ) ((375173327/100000 : ℚ) : ℝ) := by
-  have h := cut_window 3736942 22 (1933117171/1000000) (483279293/250000)
-    (189172227/12500000) (1513377821/100000000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
-  have hz : CorrectedBoundary 3736942 (-233) :=
-    (fixedShort_ticks_31 psiTick_after_30).2.2.2.2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1513 302 585
-    (187309401/50000) (375173327/100000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    MassSpan SignedMassAbove ((187309401 / 50000 : ℚ) : ℝ) ((375173327 / 100000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3736942 22 (1933117171 / 1000000) (483279293 / 250000) (189172227 / 12500000)
+      (1513377821 / 100000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
+  have hz : CorrectedBoundary 3736942 (-233) := (fixedShort_ticks_31 psiTick_after_30).2.2.2.2.1
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1513 302 585 (187309401 / 50000) (375173327 / 100000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1513, right1513]
   decide +kernel
 
 private theorem cell3748101 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((375173327/100000 : ℚ) : ℝ) ((375690701/100000 : ℚ) : ℝ) := by
-  have h := cut_window 3748101 22 (1936001291/1000000) (484000323/250000)
-    (94604749/6250000) (1513675989/100000000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
-  have hz : CorrectedBoundary 3748101 (-4) :=
-    (fixedShort_ticks_31 psiTick_after_30).2.2.2.2.2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1513 302 585
-    (375173327/100000) (375690701/100000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    MassSpan SignedMassAbove ((375173327 / 100000 : ℚ) : ℝ) ((375690701 / 100000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3748101 22 (1936001291 / 1000000) (484000323 / 250000) (94604749 / 6250000)
+      (1513675989 / 100000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
+  have hz : CorrectedBoundary 3748101 (-4) := (fixedShort_ticks_31 psiTick_after_30).2.2.2.2.2.1
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1513 302 585 (375173327 / 100000) (375690701 / 100000) 9 (by decide) (by decide)
+      (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1513, right1513]
   decide +kernel
 
 private theorem cell3758529 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((375690701/100000 : ℚ) : ℝ) ((37620827/10000 : ℚ) : ℝ) := by
-  have h := cut_window 3758529 22 (9693463/5000) (1938692601/1000000)
-    (1513953819/100000000) (47311057/3125000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
-  have hz : CorrectedBoundary 3758529 (-177) :=
-    (fixedShort_ticks_31 psiTick_after_30).2.2.2.2.2.2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1513 302 585
-    (375690701/100000) (37620827/10000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    MassSpan SignedMassAbove ((375690701 / 100000 : ℚ) : ℝ) ((37620827 / 10000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3758529 22 (9693463 / 5000) (1938692601 / 1000000) (1513953819 / 100000000)
+      (47311057 / 3125000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
+  have hz : CorrectedBoundary 3758529 (-177) := (fixedShort_ticks_31 psiTick_after_30).2.2.2.2.2.2.1
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1513 302 585 (375690701 / 100000) (37620827 / 10000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1513, right1513]
   decide +kernel
 
@@ -277,32 +271,31 @@ private theorem right1514 :
   exact ShortRow.mid_backward (k := 1514) (i := 584) right1513 (by decide +kernel)
 
 private theorem cell3768974 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((37620827/10000 : ℚ) : ℝ) ((94171729/25000 : ℚ) : ℝ) := by
-  have h := cut_window 3768974 22 (1941384557/1000000) (970692279/500000)
-    (302846267/20000000) (75711567/5000000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
-  have hz : CorrectedBoundary 3768974 (56) :=
-    (fixedShort_ticks_31 psiTick_after_30).2.2.2.2.2.2.2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1514 303 584
-    (37620827/10000) (94171729/25000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+    MassSpan SignedMassAbove ((37620827 / 10000 : ℚ) : ℝ) ((94171729 / 25000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3768974 22 (1941384557 / 1000000) (970692279 / 500000) (302846267 / 20000000)
+      (75711567 / 5000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
+  have hz : CorrectedBoundary 3768974 (56) := (fixedShort_ticks_31 psiTick_after_30).2.2.2.2.2.2.2.1
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1514 303 584 (37620827 / 10000) (94171729 / 25000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1514, right1514]
   decide +kernel
 
 private theorem cell3778647 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((94171729/25000 : ℚ) : ℝ) ((377144387/100000 : ℚ) : ℝ) := by
-  have h := cut_window 3778647 22 (121492139/62500) (77754969/40000)
-    (757243827/50000000) (1514487659/100000000)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+    MassSpan SignedMassAbove ((94171729 / 25000 : ℚ) : ℝ) ((377144387 / 100000 : ℚ) : ℝ) := by
+  have h :=
+    cut_window 3778647 22 (121492139 / 62500) (77754969 / 40000) (757243827 / 50000000)
+      (1514487659 / 100000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
   have hz : CorrectedBoundary 3778647 (101) :=
     (fixedShort_ticks_31 psiTick_after_30).2.2.2.2.2.2.2.2.1
-  refine mid_row_32_valid.box_span (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h hz 1514 303 584
-    (94171729/25000) (377144387/100000) 9 (by decide) (by decide) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
+  refine
+    mid_row_32_valid.box_span (by decide +kernel) hrh (ShortRow.arc_prefix (mid_32_prefix le_rfl)) h
+      hz 1514 303 584 (94171729 / 25000) (377144387 / 100000) 9 (by decide) (by decide) (by decide)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?_
   rw [ShortRow.boxBase, ShortRow.arcCredit, left1514, right1514]
   decide +kernel
 

@@ -52,20 +52,25 @@ def drop (r : ShortRow) (j : ℕ) : ℤ :=
 /-- Sum one product per coarse block, selecting the column by sign,
 then add the central constant and the retained-drop tail in rational arithmetic. -/
 def budget (r : ShortRow) : ℚ :=
-  let dot := ∑ j ∈ Finset.range r.n, r.drop j *
-    (if 0 < r.drop j then gammaBlock r.s j gammaUpper else gammaBlock r.s j gammaLower)
+  let dot :=
+    ∑ j ∈ Finset.range r.n,
+      r.drop j * (if 0 < r.drop j then gammaBlock r.s j gammaUpper else gammaBlock r.s j gammaLower)
   (-5.37218340) * r.W + (dot : ℚ) / gammaScale +
     200 * gammaPeakRat r.D r.m (fun k ↦ r.drop (k / r.s)) / 4797
 
 /-- Check the signed representation, symmetry, energy and bounds together.
 The cap on the length is the size of the shared gamma table. -/
 def check (r : ShortRow) : Bool :=
-  decide (0 < r.s ∧ r.s * r.n ≤ 2100 ∧ r.m ≤ r.s * r.n ∧
-    0 < r.W ∧ r.n * r.A ^ 2 < 2 ^ 95 ∧
-    (∀ i : Fin r.n, r.height (r.n - 1 - i.val) = r.height i.val ∧
-      |r.height i.val| ≤ (r.A : ℤ) ∧ r.drop i.val ≤ (r.D : ℤ)) ∧
-    signedPack (2 ^ 96) r.n r.height = r.packed ∧
-    r.lag 0 = (r.W : ℤ) ∧ r.budget ≤ (r.G : ℚ))
+  decide
+    (0 < r.s ∧
+      r.s * r.n ≤ 2100 ∧
+      r.m ≤ r.s * r.n ∧
+      0 < r.W ∧
+      r.n * r.A ^ 2 < 2 ^ 95 ∧
+      (∀ i : Fin r.n,
+        r.height (r.n - 1 - i.val) = r.height i.val ∧
+          |r.height i.val| ≤ (r.A : ℤ) ∧ r.drop i.val ≤ (r.D : ℤ)) ∧
+      signedPack (2 ^ 96) r.n r.height = r.packed ∧ r.lag 0 = (r.W : ℤ) ∧ r.budget ≤ (r.G : ℚ))
 
 /-- A successful integer check supplies the real staircase energy,
 every normalized knot and the scaled gamma bound for subsequent comparisons. -/
@@ -83,8 +88,7 @@ theorem valid_of_check {r : ShortRow} (h : r.check = true) : r.Valid := by
   obtain ⟨hs, hn, hm, hw, ha, hi, hp, he, hb⟩ := of_decide_eq_true h
   have hg : MirrorGrid r.n r.height r.A :=
     ⟨fun i hx ↦ (hi ⟨i, hx⟩).1, fun i hx ↦ (hi ⟨i, hx⟩).2.1, ha⟩
-  have hz (i : ℕ) (hx : r.n ≤ i) : r.height i = 0 := by
-    rw [height, ite_eq_right (not_lt.mpr hx)]
+  have hz (i : ℕ) (hx : r.n ≤ i) : r.height i = 0 := by rw [height, ite_eq_right (not_lt.mpr hx)]
   have hv := congrArg (fun v : ℤ ↦ v ^ 2) hp
   unfold lag at he
   refine ⟨hs, hw, ?_, ?_, ?_⟩
@@ -92,11 +96,10 @@ theorem valid_of_check {r : ShortRow} (h : r.check = true) : r.Valid := by
     simpa only [lagNumerator, Nat.sub_zero, Nat.add_zero, Int.cast_sum, Int.cast_mul,
       Int.cast_natCast, fine, sq] using ht
   · intro k
-    rw [show r.fine = fun i ↦ (r.height (i / r.s) : ℝ) from rfl,
-      hg.expanded_knot hz hs hv, he, Int.cast_natCast]
+    rw [show r.fine = fun i ↦ (r.height (i / r.s) : ℝ) from rfl, hg.expanded_knot hz hs hv, he,
+      Int.cast_natCast]
     rfl
-  · have hu := hg.expanded_gamma hz hs hv hn hm hw he (D := r.D)
-      (fun i hx ↦ (hi ⟨i, hx⟩).2.2)
+  · have hu := hg.expanded_gamma hz hs hv hn hm hw he (D := r.D) (fun i hx ↦ (hi ⟨i, hx⟩).2.2)
     rw [gammaBudget, gamma_dot_blocks hs] at hu
     exact hu.trans (by simpa only [Rat.cast_intCast] using! (Rat.cast_le (K := ℝ)).mpr hb)
 

@@ -16,25 +16,30 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMidRow70
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-private theorem point1223 : ArcPoint 1223 (8964319/10000) (22629802369/50000000) := by
-  exact arc_point _ _ _ 7 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1223 : ArcPoint 1223 (8964319 / 10000) (22629802369 / 50000000) := by
+  exact
+    arc_point _ _ _ 7 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1224 : ArcPoint 1224 (9008119/10000) (909729389/2000000) := by
-  exact arc_point _ _ _ 7 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1224 : ArcPoint 1224 (9008119 / 10000) (909729389 / 2000000) := by
+  exact
+    arc_point _ _ _ 7 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1225 : ArcPoint 1225 (4526069/5000) (45714471327/100000000) := by
-  exact arc_point _ _ _ 7 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1225 : ArcPoint 1225 (4526069 / 5000) (45714471327 / 100000000) := by
+  exact
+    arc_point _ _ _ 7 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1226 : ArcPoint 1226 (1137047/1250) (11485904017/25000000) := by
-  exact arc_point _ _ _ 7 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1226 : ArcPoint 1226 (1137047 / 1250) (11485904017 / 25000000) := by
+  exact
+    arc_point _ _ _ 7 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1227 : ArcPoint 1227 (4570417/5000) (23086954701/50000000) := by
-  exact arc_point _ _ _ 7 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1227 : ArcPoint 1227 (4570417 / 5000) (23086954701 / 50000000) := by
+  exact
+    arc_point _ _ _ 7 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
 private theorem left1223 :
     midRow77.midSum true 1210 13 = 951942984067761312345215770211357724469183580472 := by
@@ -45,11 +50,12 @@ private theorem right1223 :
   decide +kernel
 
 private theorem cell1223 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((8964319/10000 : ℚ) : ℝ) ((9008119/10000 : ℚ) : ℝ) := by
-  refine mid_row_77_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_77_prefix le_rfl)) point1223 point1224
-    12 875 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?sub_left ?sub_right
+    MassSpan SignedMassAbove ((8964319 / 10000 : ℚ) : ℝ) ((9008119 / 10000 : ℚ) : ℝ) := by
+  refine
+    mid_row_77_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_77_prefix le_rfl)) point1223 point1224 12 875 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?sub_left
+      ?sub_right
   all_goals
     rw [ShortRow.arcTotal, ShortRow.arcCredit, left1223, right1223]
     decide +kernel
@@ -63,11 +69,12 @@ private theorem right1224 :
   exact ShortRow.mid_backward (k := 1224) (i := 874) right1223 (by decide +kernel)
 
 private theorem cell1224 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((9008119/10000 : ℚ) : ℝ) ((4526069/5000 : ℚ) : ℝ) := by
-  refine mid_row_77_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_77_prefix le_rfl)) point1224 point1225
-    13 874 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?sub_left ?sub_right
+    MassSpan SignedMassAbove ((9008119 / 10000 : ℚ) : ℝ) ((4526069 / 5000 : ℚ) : ℝ) := by
+  refine
+    mid_row_77_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_77_prefix le_rfl)) point1224 point1225 13 874 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?sub_left
+      ?sub_right
   all_goals
     rw [ShortRow.arcTotal, ShortRow.arcCredit, left1224, right1224]
     decide +kernel
@@ -81,11 +88,12 @@ private theorem right1225 :
   exact ShortRow.mid_backward (k := 1225) (i := 873) right1224 (by decide +kernel)
 
 private theorem cell1225 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((4526069/5000 : ℚ) : ℝ) ((1137047/1250 : ℚ) : ℝ) := by
-  refine mid_row_77_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_77_prefix le_rfl)) point1225 point1226
-    14 873 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?sub_left ?sub_right
+    MassSpan SignedMassAbove ((4526069 / 5000 : ℚ) : ℝ) ((1137047 / 1250 : ℚ) : ℝ) := by
+  refine
+    mid_row_77_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_77_prefix le_rfl)) point1225 point1226 14 873 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?sub_left
+      ?sub_right
   all_goals
     rw [ShortRow.arcTotal, ShortRow.arcCredit, left1225, right1225]
     decide +kernel
@@ -99,11 +107,12 @@ private theorem right1226 :
   exact ShortRow.mid_backward (k := 1226) (i := 872) right1225 (by decide +kernel)
 
 private theorem cell1226 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((1137047/1250 : ℚ) : ℝ) ((4570417/5000 : ℚ) : ℝ) := by
-  refine mid_row_77_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_77_prefix le_rfl)) point1226 point1227
-    15 872 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) ?sub_left ?sub_right
+    MassSpan SignedMassAbove ((1137047 / 1250 : ℚ) : ℝ) ((4570417 / 5000 : ℚ) : ℝ) := by
+  refine
+    mid_row_77_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_77_prefix le_rfl)) point1226 point1227 15 872 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel) ?sub_left
+      ?sub_right
   all_goals
     rw [ShortRow.arcTotal, ShortRow.arcCredit, left1226, right1226]
     decide +kernel

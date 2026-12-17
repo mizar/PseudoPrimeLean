@@ -93,10 +93,14 @@ theorem prime_millerRabin_025_L67909025_criterion {n : ℕ} (hn : 1 < n)
 passing all prime bases through max 2 (L² max 0.16 (0.2713 − (2.888 / L) log (1 + L / 5.569))).
 The solution applies the all-range library criterion with Dirichlet GRH. -/
 theorem prime_millerRabin_fixedShort_criterion {n : ℕ} (hn : 1 < n) (ho : Odd n) :
-    (∀ p : ℕ, p.Prime →
-        (p : ℝ) ≤ max 2 (Real.log n ^ 2 *
-          max 0.16 (0.2713 - 2.888 / Real.log n * Real.log (1 + Real.log n / 5.569))) →
-        IsStrongMillerRabinProbablePrime n p) ↔ n.Prime := by
+    (∀ p : ℕ,
+        p.Prime →
+          (p : ℝ) ≤
+            max 2
+              (Real.log n ^ 2 *
+                max 0.16 (0.2713 - 2.888 / Real.log n * Real.log (1 + Real.log n / 5.569))) →
+          IsStrongMillerRabinProbablePrime n p) ↔
+      n.Prime := by
   exact PseudoPrime.PrimeTestBounds.MillerRabin.fixedShort_criterion hn ho grh
 
 end ComparatorChallenges.PrimeMillerRabinWitness

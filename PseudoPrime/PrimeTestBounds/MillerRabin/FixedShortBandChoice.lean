@@ -26,14 +26,16 @@ noncomputable def bandCorrection (f : ℝ → ℝ) (a c d : ℝ) : ℝ → ℝ :
 bounds for the outer estimate and the cleared inner inequality.
 All spectral hypotheses refer to the original main test. -/
 def BandChoice (f : ℝ → ℝ) (a c d : ℝ) : Prop :=
-  0 < a ∧ a ^ 2 ≤ 0.48 ∧ 0 ≤ c ∧ c ≤ 0.084 ∧ 0 ≤ d ∧ d ≤ 0.23 ∧
-    (splineAngularFourier f a).re = 0 ∧ BandInner f (a ^ 2) c d
+  0 < a ∧
+    a ^ 2 ≤ 0.48 ∧
+    0 ≤ c ∧
+    c ≤ 0.084 ∧ 0 ≤ d ∧ d ≤ 0.23 ∧ (splineAngularFourier f a).re = 0 ∧ BandInner f (a ^ 2) c d
 
 /-- Every valid low row has an even main test with support in
 [−16,16], quadratic Fourier decay and a nonnegative transform. -/
 theorem ShortRow.Valid.band_main {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 1600) :
-    BandRegular w.mainTest 16 ∧ w.mainTest 0 = 1 ∧
-      ∀ t, 0 ≤ (splineAngularFourier w.mainTest t).re := by
+    BandRegular w.mainTest 16 ∧
+      w.mainTest 0 = 1 ∧ ∀ t, 0 ≤ (splineAngularFourier w.mainTest t).re := by
   obtain ⟨he, hc, _, ho, _, _, K, _, hk, hd, hp⟩ := hw.low_test hl
   refine ⟨⟨⟨by norm_num only, hc, he, ?_⟩, K, hk, hd⟩, ho, hp⟩
   intro x hx
@@ -44,8 +46,8 @@ theorem ShortRow.Valid.band_main {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n =
 /-- A choice on a valid low row determines the auxiliary functions.
 The first solution vanishes spectrally at the chosen root by positivity.
 Apply the equation again and use the cleared inner comparison. -/
-theorem BandChoice.pair {w : ShortRow} {a c d : ℝ} (h : BandChoice w.mainTest a c d)
-    (hw : w.Valid) (hl : w.s * w.n = 1600) :
+theorem BandChoice.pair {w : ShortRow} {a c d : ℝ} (h : BandChoice w.mainTest a c d) (hw : w.Valid)
+    (hl : w.s * w.n = 1600) :
     let f := w.mainTest
     let b := bandCorrection f a c d
     UnitBandSpectrum f (fun x ↦ f x - b x) (fun x ↦ f x + b x) ∧
@@ -60,8 +62,10 @@ theorem BandChoice.pair {w : ShortRow} {a c d : ℝ} (h : BandChoice w.mainTest 
   have he := hf.1.equation ha.ne' h0
   have he' := hu.1.equation ha.ne' h1
   have hb : BandRegular (bandCorrection w.mainTest a c d) 16 := hv.linear hu c (-d)
-  refine ⟨band_response_spectrum hf.1.integrable he he' hr hc hc' hd hd' hk
-    (hi.cancel hf.1.integrable he he' hk), ?_, ?_⟩
+  refine
+    ⟨band_response_spectrum hf.1.integrable he he' hr hc hc' hd hd' hk
+        (hi.cancel hf.1.integrable he he' hk),
+      ?_, ?_⟩
   · simpa only [one_mul, neg_one_mul, sub_eq_add_neg] using hf.linear hb 1 (-1)
   simpa only [one_mul] using hf.linear hb 1 1
 

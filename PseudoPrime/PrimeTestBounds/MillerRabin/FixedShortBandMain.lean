@@ -30,7 +30,8 @@ theorem LowBound.band {a : ShortRow} {m : ℕ} {D : ℝ} (h : a.LowBound 3 m D) 
   refine ⟨he, hc, hs, R, K, _, hR, hn, hK, hF, ?_⟩
   have hg : compactEvenGamma a.mainTest ≤ (a.G : ℝ) / a.W :=
     (le_div_iff₀ (Nat.cast_pos.mpr ha.positive : (0 : ℝ) < a.W)).mpr
-      (by rw [mul_comm]; exact ha.gamma)
+      (by
+        rw [mul_comm]; exact ha.gamma)
   have hm' := hm.trans_le (ha.low_mass hl hr hv ht)
   rw [Nat.cast_ofNat, trace_mass_three] at hm'
   unfold mainTest at hg ⊢

@@ -29,8 +29,9 @@ theorem fixedShort_below_eight {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Pri
   · exact le_max_left _ _
   next h =>
     have hp : (2047 : ℝ) ≤ n := by exact_mod_cast Nat.le_of_not_gt h
-    have he := (Analysis.rationalLogIntervalCheck_sound
-      (show Analysis.rationalLogIntervalCheck 2047 11 10 7 8 = true from by decide +kernel)).1
+    have he :=
+      (Analysis.rationalLogIntervalCheck_sound
+          (show Analysis.rationalLogIntervalCheck 2047 11 10 7 8 = true from by decide +kernel)).1
     norm_num only [Rat.cast_ofNat] at he
     have ht := he.trans (Real.log_le_log (by norm_num only) hp)
     refine le_trans ?_ (le_max_right _ _)
@@ -44,9 +45,10 @@ theorem fixedShort_to_245 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
     HasRejectingPrime n (fixedShortCutoff (Real.log n)) := by
   rcases le_total (Real.log n) 8 with h | h
   · exact fixedShort_below_eight hn ho hc h
-  have hw := bound_eight_to_245 n hn ho hc trivial hg
-    (by simpa only [Rat.cast_ofNat] using h)
-    (by norm_num only [Rat.cast_div, Rat.cast_ofNat]; linarith only [hl])
+  have hw :=
+    bound_eight_to_245 n hn ho hc trivial hg (by simpa only [Rat.cast_ofNat] using h)
+      (by
+        norm_num only [Rat.cast_div, Rat.cast_ofNat]; linarith only [hl])
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at hw
   refine (hw.mono (le_max_right 2 _)).fixedShort ?_
   exact le_trans (by norm_num only) (le_max_left _ _)

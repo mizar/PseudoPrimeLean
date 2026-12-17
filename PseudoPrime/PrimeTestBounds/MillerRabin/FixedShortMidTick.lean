@@ -38,13 +38,12 @@ def midTick (k : ℕ) (m x y : ℤ) : ℤ :=
 scale to recover a lower bound on the main term less the integral error. -/
 theorem mid_tick_le {k : ℕ} (hk : k < 2100) {w : ℝ} (hw : 0 < w) (m x y : ℤ) :
     (midTick k m x y : ℝ) / gammaScale / w ≤
-      cellMain (m / w) (((k : ℝ) + 1) / 100) (y / w) -
-        cellMain (m / w) (k / 100) (x / w) -
+      cellMain (m / w) (((k : ℝ) + 1) / 100) (y / w) - cellMain (m / w) (k / 100) (x / w) -
         0.049 * cellRate (m / w) (x / w) (y / w) * (1 / 100) := by
   have h := tail_product_le (k + 1) (y - 2 * m) (mid_ratio_pos hk)
   have g := tail_product_le k (2 * m - x) (mid_ratio_pos hk.le)
-  rw [rate_scale hw, div_le_iff₀ hw, div_le_iff₀ (by norm_num only [gammaScale] :
-    (0 : ℝ) < gammaScale)]
+  rw [rate_scale hw, div_le_iff₀ hw,
+    div_le_iff₀ (by norm_num only [gammaScale] : (0 : ℝ) < gammaScale)]
   unfold cellMain midTick
   push_cast at h g ⊢
   rw [show ((k : ℝ) + 1) / 100 / 2 = (k + 1) / 200 by ring,

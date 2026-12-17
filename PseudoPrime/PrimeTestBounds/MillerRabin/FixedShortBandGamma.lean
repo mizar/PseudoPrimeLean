@@ -21,20 +21,19 @@ noncomputable def bandBaseline : ℝ :=
 
 /-- Spatial gamma expansion for regular tests with a linear modulus.
 The convergence statement allows addition before passing to sums. -/
-theorem BandRegular.gamma_sum {f : ℝ → ℝ} {R : ℝ} (hf : BandRegular f R)
-    (hm : BandModulus f) :
-    HasSum (fun j ↦ bandDelta f (gridGammaRate j))
-      (compactEvenGamma f - bandBaseline * f 0) := by
+theorem BandRegular.gamma_sum {f : ℝ → ℝ} {R : ℝ} (hf : BandRegular f R) (hm : BandModulus f) :
+    HasSum (fun j ↦ bandDelta f (gridGammaRate j)) (compactEvenGamma f - bandBaseline * f 0) := by
   obtain ⟨h, K, hk, hd⟩ := hf
-  rw [compactEvenGamma, spline_gamma_pair_re_spatial h.2.2.1 h.2.1
-    (Complex.ofRealCLM.integrable_comp h.integrable) hk hd, bandBaseline,
-    add_sub_cancel_left]
+  rw [compactEvenGamma,
+    spline_gamma_pair_re_spatial h.2.2.1 h.2.1 (Complex.ofRealCLM.integrable_comp h.integrable) hk
+      hd,
+    bandBaseline, add_sub_cancel_left]
   exact h.delta_sum hm
 
 /-- Real linearity of the gamma term follows by adding the absolutely
 convergent centered terms and then restoring the common baseline. -/
-theorem BandRegular.gamma_linear {f g : ℝ → ℝ} {R : ℝ} (hf : BandRegular f R)
-    (hg : BandRegular g R) (hm : BandModulus f) (hn : BandModulus g) (c d : ℝ) :
+theorem BandRegular.gamma_linear {f g : ℝ → ℝ} {R : ℝ} (hf : BandRegular f R) (hg : BandRegular g R)
+    (hm : BandModulus f) (hn : BandModulus g) (c d : ℝ) :
     compactEvenGamma (fun x ↦ c * f x + d * g x) =
       c * compactEvenGamma f + d * compactEvenGamma g := by
   have hl := (hf.linear hg c d).gamma_sum (hm.linear hn c d)
@@ -57,12 +56,11 @@ noncomputable def bandGammaTerm (w : ShortRow) (a c d : ℝ) (j : ℕ) : ℝ :=
 /-- For a positive spectral zero, the auxiliary term is the centered
 Laplace term of the correction. The two zero moments follow from
 the main transform and its nonnegativity. -/
-theorem ShortRow.Valid.gamma_response {w : ShortRow} (hw : w.Valid)
-    (hl : w.s * w.n = 1600) {a : ℝ} (ha : 0 < a)
-    (hz : (splineAngularFourier w.mainTest a).re = 0) (c d : ℝ) :
+theorem ShortRow.Valid.gamma_response {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 1600) {a : ℝ}
+    (ha : 0 < a) (hz : (splineAngularFourier w.mainTest a).re = 0) (c d : ℝ) :
     let b := bandCorrection w.mainTest a c d
-    BandRegular b 16 ∧ BandModulus b ∧
-      ∀ j, bandDelta b (gridGammaRate j) = bandGammaTerm w a c d j := by
+    BandRegular b 16 ∧
+      BandModulus b ∧ ∀ j, bandDelta b (gridGammaRate j) = bandGammaTerm w a c d j := by
   obtain ⟨hf, hf0, hk⟩ := hw.band_main hl
   rw [hf.1.cosine] at hz
   have h0 := (mul_eq_zero.mp hz).resolve_left two_ne_zero
@@ -73,8 +71,8 @@ theorem ShortRow.Valid.gamma_response {w : ShortRow} (hw : w.Valid)
   have hn := hu.1.solve_modulus ha.ne' h1
   refine ⟨hv.linear hu c (-d), hn.linear hm c (-d), ?_⟩
   intro j
-  have hr : 0 < gridGammaRate j := add_pos_of_pos_of_nonneg (by norm_num only)
-    (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
+  have hr : 0 < gridGammaRate j :=
+    add_pos_of_pos_of_nonneg (by norm_num only) (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
   unfold bandCorrection bandResponse
   rw [hv.1.delta_linear hu.1, hu.1.delta_solve ha.ne' h1 hr, hf.1.delta_solve ha.ne' h0 hr,
     hw.delta_main hl, hf0]

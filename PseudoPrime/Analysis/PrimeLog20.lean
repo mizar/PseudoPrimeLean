@@ -21,8 +21,7 @@ def logMantissa20 (n d : ℕ) : ℕ :=
   (lowerOddSteps (10 ^ 20) (n - d) (n + d) 24).2
 
 private theorem log_tail20 {z : ℝ} (hz₀ : 0 ≤ z) (hz₁ : z ≤ 1 / 3) :
-    let t := (10 : ℝ) ^ 20 * 2 *
-      ∑ i ∈ Finset.range 24, z ^ (2 * i + 1) / (2 * i + 1)
+    let t := (10 : ℝ) ^ 20 * 2 * ∑ i ∈ Finset.range 24, z ^ (2 * i + 1) / (2 * i + 1)
     t ≤ 10 ^ 20 * Real.log ((1 + z) / (1 - z)) ∧
       10 ^ 20 * Real.log ((1 + z) / (1 - z)) ≤ t + 1 := by
   intro t
@@ -58,9 +57,9 @@ theorem log_mantissa20_bounds {n d : ℕ} (hd : 0 < d) (hl : d ≤ n) (hu : n �
     linear_combination h
   have ht := log_tail20 hz₀ hz₁
   rw [he] at ht
-  have hb := lower_odd_error (hd.trans_le (Nat.le_add_left d n))
-    (show z = (↑(n - d) : ℝ) / ↑(n + d) by rw [Nat.cast_sub hl, Nat.cast_add]) hz₁
-    (10 ^ 20) 24
+  have hb :=
+    lower_odd_error (hd.trans_le (Nat.le_add_left d n))
+      (show z = (↑(n - d) : ℝ) / ↑(n + d) by rw [Nat.cast_sub hl, Nat.cast_add]) hz₁ (10 ^ 20) 24
   simp only [Nat.cast_pow, Nat.cast_ofNat] at hb
   unfold logMantissa20
   exact ⟨hb.1.trans ht.1, ht.2.trans (by linarith only [hb.2])⟩
@@ -75,15 +74,15 @@ def primeLog20 (p : ℕ) : ℕ × ℕ :=
 /-- Every positive integer p admits this outward 20-decimal enclosure.
 Binary scaling keeps the recurrence uniform over all prime bases. -/
 theorem prime_log20_bounds {p : ℕ} (hp : 0 < p) :
-    (10 : ℝ) ^ 20 * Real.log p ∈
-      Set.Icc ((primeLog20 p).1 : ℝ) ((primeLog20 p).2 : ℝ) := by
+    (10 : ℝ) ^ 20 * Real.log p ∈ Set.Icc ((primeLog20 p).1 : ℝ) ((primeLog20 p).2 : ℝ) := by
   let k := p.log2
   have hu : p ≤ 2 * 2 ^ k := (Nat.lt_log2_self (n := p)).le.trans_eq (pow_succ' 2 k)
   have h := log_mantissa20_bounds (Nat.two_pow_pos k) (Nat.log2_self_le hp.ne') hu
   have h₂ := log_mantissa20_bounds (n := 2) (d := 1) (by decide) (by decide) (by decide)
   simp only [Nat.cast_ofNat, Nat.cast_one, div_one] at h₂
-  rw [Nat.cast_pow, Nat.cast_ofNat, Real.log_div (Nat.cast_ne_zero.mpr hp.ne')
-    (pow_ne_zero _ (by norm_num only : (2 : ℝ) ≠ 0)), Real.log_pow] at h
+  rw [Nat.cast_pow, Nat.cast_ofNat,
+    Real.log_div (Nat.cast_ne_zero.mpr hp.ne') (pow_ne_zero _ (by norm_num only : (2 : ℝ) ≠ 0)),
+    Real.log_pow] at h
   have hl := mul_le_mul_of_nonneg_left h₂.1 (Nat.cast_nonneg k)
   have hh := mul_le_mul_of_nonneg_left h₂.2 (Nat.cast_nonneg k)
   simp only [primeLog20, Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.cast_ofNat, Set.mem_Icc]

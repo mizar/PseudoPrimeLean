@@ -35,21 +35,28 @@ theorem signed_interpolation_min {s : ℝ} (hs : 0 ≤ s) (hu : s ≤ 1) (x y : 
     (1 - s) * min (3 * x) (-x) + s * min (3 * y) (-y) ≤
       min (3 * ((1 - s) * x + s * y)) (-((1 - s) * x + s * y)) := by
   refine le_min (signed_interpolation_le hs hu x y) ?_
-  apply (add_le_add (mul_le_mul_of_nonneg_left (min_le_right _ _) (sub_nonneg.mpr hu))
-    (mul_le_mul_of_nonneg_left (min_le_right _ _) hs)).trans_eq
+  apply
+    (add_le_add (mul_le_mul_of_nonneg_left (min_le_right _ _) (sub_nonneg.mpr hu))
+        (mul_le_mul_of_nonneg_left (min_le_right _ _) hs)).trans_eq
   ring
 
 /-- A pointwise minorant for a single logarithmic cell transfers to the
 increment of the signed prefix. The common Mangoldt factor is nonnegative,
 and shifting both natural endpoints by one accounts for the half-open sum. -/
 private theorem signed_cell_le (f v : ℝ → ℝ) (X : ℝ) {a b : ℝ} (hab : a ≤ b)
-    (hw : ∀ n : ℕ, a < Real.log n → Real.log n ≤ b → 0 < n →
-      v (Real.log n) ≤ if (n.minFac : ℝ) ≤ X then 3 * f (Real.log n)
-        else min (3 * f (Real.log n)) (-f (Real.log n))) :
+    (hw :
+      ∀ n : ℕ,
+        a < Real.log n →
+          Real.log n ≤ b →
+          0 < n →
+          v (Real.log n) ≤
+            if (n.minFac : ℝ) ≤ X then 3 * f (Real.log n)
+            else min (3 * f (Real.log n)) (-f (Real.log n))) :
     signedPairMass f X (⌊Real.exp a⌋₊ + 1) + logCellMass v a b ≤
       signedPairMass f X (⌊Real.exp b⌋₊ + 1) := by
   have he := Nat.succ_le_succ (Nat.floor_mono (Real.exp_le_exp.mpr hab))
-  have hi : Finset.Ico (⌊Real.exp a⌋₊ + 1) (⌊Real.exp b⌋₊ + 1) =
+  have hi :
+    Finset.Ico (⌊Real.exp a⌋₊ + 1) (⌊Real.exp b⌋₊ + 1) =
       Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊ := by
     ext n
     simp only [Finset.mem_Ico, Finset.mem_Ioc, Nat.succ_le_iff, Nat.lt_succ_iff]
@@ -73,8 +80,9 @@ private theorem signed_cell_le (f v : ℝ → ℝ) (X : ℝ) {a b : ℝ} (hab : 
     exact (mul_le_mul_of_nonneg_left h hm).trans_eq (by ring)
   next hcut =>
     rw [ite_eq_right hcut] at h
-    exact le_min ((mul_le_mul_of_nonneg_left (h.trans (min_le_left _ _)) hm).trans_eq (by ring))
-      ((mul_le_mul_of_nonneg_left (h.trans (min_le_right _ _)) hm).trans_eq (by ring))
+    exact
+      le_min ((mul_le_mul_of_nonneg_left (h.trans (min_le_left _ _)) hm).trans_eq (by ring))
+        ((mul_le_mul_of_nonneg_left (h.trans (min_le_right _ _)) hm).trans_eq (by ring))
 
 /-- The known prefix ends at exp a. Until the cutoff t, every contributing
 base is covered, even when exp t is itself a prime power. Above t the test
@@ -82,31 +90,34 @@ w only needs to minorize the two extreme trace contributions. -/
 theorem signedPairMass_split {a t b X : ℝ} (hat : a ≤ t) (htb : t ≤ b)
     (hx : (⌊Real.exp t⌋₊ : ℝ) ≤ X) (f : ℝ → ℝ) {w : ℝ → ℝ}
     (hw : ∀ u ∈ Set.Ioc t b, w u ≤ min (3 * f u) (-f u)) :
-    signedPairMass f X (⌊Real.exp a⌋₊ + 1) +
-      logCellMass (fun u ↦ 3 * f u) a t + logCellMass w t b ≤
+    signedPairMass f X (⌊Real.exp a⌋₊ + 1) + logCellMass (fun u ↦ 3 * f u) a t + logCellMass w t b ≤
       signedPairMass f X (⌊Real.exp b⌋₊ + 1) := by
-  have hl := signed_cell_le f (fun u ↦ 3 * f u) X hat (by
-    intro n _ hn hp
-    have h := (Nat.le_floor_iff (Real.exp_pos t).le).mpr
-      ((Real.log_le_iff_le_exp (Nat.cast_pos.mpr hp)).mp hn)
-    rw [ite_eq_left ((Nat.cast_le.mpr ((Nat.minFac_le hp).trans h)).trans hx)])
-  have hr := signed_cell_le f w X htb (by
-    intro n hn hu _
-    have h := hw _ ⟨hn, hu⟩
-    split
-    · exact h.trans (min_le_left _ _)
-    exact h)
+  have hl :=
+    signed_cell_le f (fun u ↦ 3 * f u) X hat
+      (by
+        intro n _ hn hp
+        have h :=
+          (Nat.le_floor_iff (Real.exp_pos t).le).mpr
+            ((Real.log_le_iff_le_exp (Nat.cast_pos.mpr hp)).mp hn)
+        rw [ite_eq_left ((Nat.cast_le.mpr ((Nat.minFac_le hp).trans h)).trans hx)])
+  have hr :=
+    signed_cell_le f w X htb
+      (by
+        intro n hn hu _
+        have h := hw _ ⟨hn, hu⟩
+        split
+        · exact h.trans (min_le_left _ _)
+        exact h)
   exact (add_le_add hl le_rfl).trans hr
 
 /-- For adjacent passed and unknown cells, subtract the four outer integrated
 error costs and retain the signed cutoff contribution. The upper support
 value vanishes and the lower endpoint can use its own sharper estimate. -/
-theorem signedPairMass_cells {a t b c X M p q r s L R P A Z : ℝ}
-    {f w : ℝ → ℝ} (hat : a ≤ t) (htb : t ≤ b) (hx : (⌊Real.exp t⌋₊ : ℝ) ≤ X)
+theorem signedPairMass_cells {a t b c X M p q r s L R P A Z : ℝ} {f w : ℝ → ℝ} (hat : a ≤ t)
+    (htb : t ≤ b) (hx : (⌊Real.exp t⌋₊ : ℝ) ≤ X)
     (hw : ∀ u ∈ Set.Icc t b, w u ≤ min (3 * f u) (-f u)) (hz : w b = 0)
     (hm : ∀ u ∈ Set.Icc a b, |integratedPsiError c u| ≤ M)
-    (hl : LogCellLower (fun u ↦ 3 * f u) c a t p q L)
-    (hr : LogCellLower w c t b r s R)
+    (hl : LogCellLower (fun u ↦ 3 * f u) c a t p q L) (hr : LogCellLower w c t b r s R)
     (hp : P ≤ signedPairMass f X (⌊Real.exp a⌋₊ + 1))
     (ha : A ≤ -(2 * shiftedPsiError c a * (3 * f a))) (ht : Z ≤ shiftedPsiError c t) :
     P + L + R + A + 2 * Z * (3 * f t - w t) -
@@ -118,17 +129,16 @@ theorem signedPairMass_cells {a t b c X M p q r s L R P A Z : ℝ}
   have h2 := hr.endpoints hmid (hm b ⟨hab, le_rfl⟩)
   rw [hz, sub_zero, mul_zero] at h2
   have gap := sub_nonneg.mpr ((hw t ⟨le_rfl, htb⟩).trans (min_le_left _ _))
-  apply le_trans _ (signedPairMass_split hat htb hx f (w := w)
-    fun u hu ↦ hw u ⟨hu.1.le, hu.2⟩)
+  apply le_trans _ (signedPairMass_split hat htb hx f (w := w) fun u hu ↦ hw u ⟨hu.1.le, hu.2⟩)
   linarith only [hp, h1, h2, ha, mul_le_mul_of_nonneg_right ht gap]
 
 /-- At the fixed cutoff use the corrected signed boundary and the RH
 integrated bound. This supplies the explicit mass threshold for a staircase
 without leaving any assumption on the psi error at the cutoff. -/
-theorem fixedBoundary_mass {a t b X p q r s L R P A : ℝ} {m : ℕ} {z : ℤ}
-    {f w : ℝ → ℝ} (hRH : RiemannHypothesis) (ha0 : 12.1 ≤ a) (hat : a ≤ t)
-    (htb : t ≤ b) (hcut : CorrectedBoundary m z) (hm : 0 < m)
-    (hlo : Real.log m ≤ t) (hhi : t < Real.log ((m : ℝ) + 1)) (hx : (m : ℝ) ≤ X)
+theorem fixedBoundary_mass {a t b X p q r s L R P A : ℝ} {m : ℕ} {z : ℤ} {f w : ℝ → ℝ}
+    (hRH : RiemannHypothesis) (ha0 : 12.1 ≤ a) (hat : a ≤ t) (htb : t ≤ b)
+    (hcut : CorrectedBoundary m z) (hm : 0 < m) (hlo : Real.log m ≤ t)
+    (hhi : t < Real.log ((m : ℝ) + 1)) (hx : (m : ℝ) ≤ X)
     (hw : ∀ u ∈ Set.Icc t b, w u ≤ min (3 * f u) (-f u)) (hz : w b = 0)
     (hl : LogCellLower (fun u ↦ 3 * f u) (Real.log (2 * Real.pi)) a t p q L)
     (hr : LogCellLower w (Real.log (2 * Real.pi)) t b r s R)
@@ -138,10 +148,11 @@ theorem fixedBoundary_mass {a t b X p q r s L R P A : ℝ} {m : ℕ} {z : ℤ}
         0.049 * (|2 * p - 3 * f a| + |2 * q - 3 * f t| + |2 * r - w t| + |2 * s|) ≤
       signedPairMass f X (⌊Real.exp b⌋₊ + 1) := by
   have hlt := (Real.lt_log_iff_exp_lt (add_pos (Nat.cast_pos.mpr hm) zero_lt_one)).mp hhi
-  have hf : ⌊Real.exp t⌋₊ ≤ m := Nat.le_of_lt_succ
-    ((Nat.floor_lt (Real.exp_pos t).le).mpr (by rwa [Nat.cast_succ]))
-  refine signedPairMass_cells hat htb ((Nat.cast_le.mpr hf).trans hx) hw hz
-    (fun u hu ↦ (integratedPsiError_corrected hRH (ha0.trans hu.1)).le) hl hr hp ?_ ?_
+  have hf : ⌊Real.exp t⌋₊ ≤ m :=
+    Nat.le_of_lt_succ ((Nat.floor_lt (Real.exp_pos t).le).mpr (by rwa [Nat.cast_succ]))
+  refine
+    signedPairMass_cells hat htb ((Nat.cast_le.mpr hf).trans hx) hw hz
+      (fun u hu ↦ (integratedPsiError_corrected hRH (ha0.trans hu.1)).le) hl hr hp ?_ ?_
   · rwa [shiftedPsiError_corrected]
   rw [shiftedPsiError_corrected]
   exact hcut.at_log hm hlo hhi.le

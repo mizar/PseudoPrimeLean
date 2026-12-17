@@ -21,13 +21,13 @@ def BandBox.denominator (p : BandBox) (j : ℕ) :=
 /-- The second residual is the difference of the scaled central
 values divided by the squared frequency. -/
 theorem BandOrigin.Valid.second_mem {o : BandOrigin} {w : ShortRow} {a c d : ℝ}
-    (h : o.Valid w a c d) {p : BandBox} (hp : p.Valid w (a ^ 2))
-    (hl : 0 < p.root.lower) :
+    (h : o.Valid w a c d) {p : BandBox} (hp : p.Valid w (a ^ 2)) (hl : 0 < p.root.lower) :
     let u := bandSolve w.mainTest a 16
     (bandMul (bandSub o.second o.first) (bandInv p.root)).Contains bandScale
       (a ^ 2 * bandSolve u a 16 0 - u 0) := by
-  have hr := lt_of_lt_of_le (div_pos (Int.cast_pos.mpr hl)
-    (Int.cast_pos.mpr (by decide : 0 < bandScale))) hp.1.1
+  have hr :=
+    lt_of_lt_of_le (div_pos (Int.cast_pos.mpr hl) (Int.cast_pos.mpr (by decide : 0 < bandScale)))
+      hp.1.1
   have hz := band_mul (band_sub h.second h.first) (band_inv hp.1 hl)
   simp only [ShortRow.bandAt, bandState, Nat.cast_zero, zero_div] at hz
   convert! hz using 1
@@ -47,9 +47,8 @@ def BandBox.term (p : BandBox) (o : BandOrigin) (w : ShortRow) (j : ℕ) :=
 
 /-- The computed interval contains the exact jth contribution,
 provided the root and both denominators have positive lower ticks. -/
-theorem BandBox.Valid.term_mem {p : BandBox} {w : ShortRow} {a : ℝ}
-    (hp : p.Valid w (a ^ 2)) {o : BandOrigin}
-    (ho : o.Valid w a (w.bandC (a ^ 2)) (-2 * w.bandC (a ^ 2) * w.bandU (a ^ 2)))
+theorem BandBox.Valid.term_mem {p : BandBox} {w : ShortRow} {a : ℝ} (hp : p.Valid w (a ^ 2))
+    {o : BandOrigin} (ho : o.Valid w a (w.bandC (a ^ 2)) (-2 * w.bandC (a ^ 2) * w.bandU (a ^ 2)))
     (hw : w.Valid) (hl : 0 < p.root.lower) (j : ℕ) (hz : 0 < (p.denominator j).lower) :
     let c := w.bandC (a ^ 2)
     let d := -2 * c * w.bandU (a ^ 2)
@@ -64,8 +63,8 @@ theorem BandBox.Valid.term_mem {p : BandBox} {w : ShortRow} {a : ℝ}
   simp only [ShortRow.bandAt, bandState, Nat.cast_zero, zero_div] at hx
   have hy := ho.second_mem hp hl
   have hi := band_inv (Analysis.IntegerInterval.add_contains hh hp.1) hz
-  have hu := band_mul (Analysis.IntegerInterval.add_contains (hw.band_main_term j)
-    (band_mul hr hx)) hi
+  have hu :=
+    band_mul (Analysis.IntegerInterval.add_contains (hw.band_main_term j) (band_mul hr hx)) hi
   have hv := band_mul (Analysis.IntegerInterval.add_contains hu (band_mul hr hy)) hi
   convert! band_sub (band_mul hp.constant_mem hv) (band_mul hp.correction_mem hu) using 1
   unfold bandGammaTerm

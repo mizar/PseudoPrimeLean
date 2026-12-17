@@ -28,8 +28,7 @@ def gammaIter (p v : ℕ × ℕ) : ℕ → ℕ × ℕ
 
 /-- Both endpoints stay fixed after an update returns its input.
 Induction on the number of remaining columns justifies early stopping. -/
-theorem gamma_iter_fixed {p v : ℕ × ℕ} (h : gammaMul v p = v) (k : ℕ) :
-    gammaIter p v k = v := by
+theorem gamma_iter_fixed {p v : ℕ × ℕ} (h : gammaMul v p = v) (k : ℕ) : gammaIter p v k = v := by
   induction k with
   | zero => rfl
   | succ k ih => rw [gammaIter, ih, h]
@@ -43,8 +42,10 @@ def gammaCell (j k : ℕ) : ℕ × ℕ :=
 private theorem gamma_first_lower (j : ℕ) :
     (gammaCell j 0).1 * (4 * j + 1) ^ 2 + 800 * (gammaRatioAt j).2 ≤ 800 * gammaScale := by
   have h := (gamma_ratio_valid j).1
-  refine (Nat.add_le_add_right (Nat.div_mul_le_self (800 * (gammaScale - (gammaRatioAt j).2))
-    ((4 * j + 1) ^ 2)) _).trans ?_
+  refine
+    (Nat.add_le_add_right
+          (Nat.div_mul_le_self (800 * (gammaScale - (gammaRatioAt j).2)) ((4 * j + 1) ^ 2)) _).trans
+      ?_
   rw [← Nat.mul_add, Nat.sub_add_cancel h]
 
 private theorem gamma_first_upper (j : ℕ) :
@@ -56,13 +57,14 @@ private theorem gamma_first_upper (j : ℕ) :
 one step after the requested lag, lowering that unused endpoint to zero
 so the row certificate also covers a nonstationary last step. -/
 theorem gamma_cell_valid (j k : ℕ) :
-    gammaGridCoeff j k * gammaScale ∈
-      Set.Icc ((gammaCell j k).1 : ℝ) ((gammaCell j k).2 : ℝ) := by
+    gammaGridCoeff j k * gammaScale ∈ Set.Icc ((gammaCell j k).1 : ℝ) ((gammaCell j k).2 : ℝ) := by
   let l (i : ℕ) := if i ≤ k then (gammaCell j i).1 else 0
-  have h : GammaGridRow j gammaScale (k + 1) (gammaRatioAt j).1 (gammaRatioAt j).2 l
+  have h :
+    GammaGridRow j gammaScale (k + 1) (gammaRatioAt j).1 (gammaRatioAt j).2 l
       (fun i ↦ (gammaCell j i).2) := by
-    refine ⟨by decide, (gamma_ratio_valid j).1, (gamma_ratio_valid j).2, ?_,
-      gamma_first_upper j, ?_, ?_, ?_⟩
+    refine
+      ⟨by decide, (gamma_ratio_valid j).1, (gamma_ratio_valid j).2, ?_, gamma_first_upper j, ?_, ?_,
+        ?_⟩
     · simpa only [l, ite_eq_left (Nat.zero_le k)] using gamma_first_lower j
     · intro i hi
       dsimp only [l]
@@ -84,24 +86,30 @@ def gammaColumn (J k : ℕ) : ℕ × ℕ :=
 /-- The common scaled table encloses all J-term coefficients through lag
 M-1. Summing each coordinate separately avoids any sign assumption on drops. -/
 theorem gamma_columns_valid (J M : ℕ) :
-    GammaGridBounds J M
-      (fun k ↦ ((gammaColumn J k).1 : ℝ) / gammaScale)
+    GammaGridBounds J M (fun k ↦ ((gammaColumn J k).1 : ℝ) / gammaScale)
       (fun k ↦ ((gammaColumn J k).2 : ℝ) / gammaScale) := by
   intro k _
   have hp : (0 : ℝ) < gammaScale := Nat.cast_pos.mpr (by decide)
-  simp only [Set.mem_Icc, div_le_iff₀ hp, le_div_iff₀ hp, gammaColumn, Prod.fst_sum,
-    Prod.snd_sum, Nat.cast_sum, Finset.sum_mul]
-  exact ⟨Finset.sum_le_sum fun j _ ↦ (gamma_cell_valid j k).1,
-    Finset.sum_le_sum fun j _ ↦ (gamma_cell_valid j k).2⟩
+  simp only [Set.mem_Icc, div_le_iff₀ hp, le_div_iff₀ hp, gammaColumn, Prod.fst_sum, Prod.snd_sum,
+    Nat.cast_sum, Finset.sum_mul]
+  exact
+    ⟨Finset.sum_le_sum fun j _ ↦ (gamma_cell_valid j k).1,
+      Finset.sum_le_sum fun j _ ↦ (gamma_cell_valid j k).2⟩
 
 /-- For either grid length, the signed dot product with the certified
 1200-row table and the uniform drop bound imply the desired mass margin. -/
-theorem grid_gamma_margin {N : ℕ} {c : ℕ → ℝ}
-    (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2)
-    {D U A : ℝ} (hD : 0 ≤ D) (hd : ∀ k < N, gridDrop N c k ≤ D)
-    (ha : 2 * U + 3 * (-5.372169884 + (∑ k ∈ Finset.range N, gridDrop N c k *
-        (if 0 < gridDrop N c k then ((gammaColumn 1200 k).2 : ℝ) / gammaScale
-          else ((gammaColumn 1200 k).1 : ℝ) / gammaScale)) + 200 * D / 4797) < A) :
+theorem grid_gamma_margin {N : ℕ} {c : ℕ → ℝ} (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2) {D U A : ℝ}
+    (hD : 0 ≤ D) (hd : ∀ k < N, gridDrop N c k ≤ D)
+    (ha :
+      2 * U +
+          3 *
+            (-5.372169884 +
+              (∑ k ∈ Finset.range N,
+                gridDrop N c k *
+                  (if 0 < gridDrop N c k then ((gammaColumn 1200 k).2 : ℝ) / gammaScale
+                  else ((gammaColumn 1200 k).1 : ℝ) / gammaScale)) +
+              200 * D / 4797) <
+        A) :
     2 * U + 3 * compactEvenGamma (gridCorrelation N (1 / 100) c) < A := by
   exact (gamma_columns_valid 1200 N).margin le_rfl hc hD hd ha
 

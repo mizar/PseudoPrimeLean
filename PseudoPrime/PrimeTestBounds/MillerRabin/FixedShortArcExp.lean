@@ -18,8 +18,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 reciprocal digits as the integral calculation. This avoids losing
 precision from repeated logarithm bounds on large cutoffs. -/
 theorem arc_grid_exp (k : ℕ) (l h : ℚ) (hl : 0 ≤ l) (hh : 0 ≤ h)
-    (ha : l * (tailRatio k).2 ≤ (gammaScale : ℚ))
-    (hb : (gammaScale : ℚ) ≤ h * (tailRatio k).1) :
+    (ha : l * (tailRatio k).2 ≤ (gammaScale : ℚ)) (hb : (gammaScale : ℚ) ≤ h * (tailRatio k).1) :
     (l : ℝ) ≤ Real.exp ((k / 100 : ℝ) / 2) ∧ Real.exp ((k / 100 : ℝ) / 2) ≤ h := by
   have he := (tail_ratio_valid k).2
   rw [neg_div, Real.exp_neg] at he
@@ -32,7 +31,8 @@ theorem arc_grid_exp (k : ℕ) (l h : ℚ) (hl : 0 ≤ l) (hh : 0 ≤ h)
   have hy := hhi.trans (mul_le_mul_of_nonneg_left he.1 (Rat.cast_nonneg.mpr hh))
   rw [← mul_assoc, ← div_eq_mul_inv] at hx hy
   rw [show (k : ℝ) / 100 / 2 = k / 200 by ring]
-  exact ⟨(div_le_one hc).mp ((mul_le_iff_le_one_left hp).mp hx),
-    (one_le_div hc).mp ((le_mul_iff_one_le_left hp).mp hy)⟩
+  exact
+    ⟨(div_le_one hc).mp ((mul_le_iff_le_one_left hp).mp hx),
+      (one_le_div hc).mp ((le_mul_iff_one_le_left hp).mp hy)⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

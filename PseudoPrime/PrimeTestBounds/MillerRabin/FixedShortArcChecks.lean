@@ -23,15 +23,17 @@ theorem arc_exp {t l h : ℚ} (j : ℕ) (hl : 0 < l) (hh : 0 < h)
   have hp := (Analysis.rationalLogIntervalCheck_sound h1).2
   have hq := (Analysis.rationalLogIntervalCheck_sound h2).1
   rw [Rat.cast_div, Rat.cast_ofNat] at hp hq
-  exact ⟨(Real.log_le_iff_le_exp (Rat.cast_pos.mpr hl)).mp hp,
-    (Real.le_log_iff_exp_le (Rat.cast_pos.mpr hh)).mp hq⟩
+  exact
+    ⟨(Real.log_le_iff_le_exp (Rat.cast_pos.mpr hl)).mp hp,
+      (Real.le_log_iff_exp_le (Rat.cast_pos.mpr hh)).mp hq⟩
 
 /-- A rational upper bound for exp(t/2) and a logarithm check at
 height A place exp(t) below the corrected term before taking maxima. -/
-theorem arc_cutoff {A h : ℚ} {t : ℝ} (ha : 0 < A) (j : ℕ)
-    (he : Real.exp (t / 2) ≤ h)
-    (hc : Analysis.rationalLogIntervalCheck (1 + A / (5569 / 1000)) j 32 0
-      ((2713 / 10000 - h ^ 2 / A ^ 2) * A / (361 / 125)) = true) :
+theorem arc_cutoff {A h : ℚ} {t : ℝ} (ha : 0 < A) (j : ℕ) (he : Real.exp (t / 2) ≤ h)
+    (hc :
+      Analysis.rationalLogIntervalCheck (1 + A / (5569 / 1000)) j 32 0
+          ((2713 / 10000 - h ^ 2 / A ^ 2) * A / (361 / 125)) =
+        true) :
     Real.exp t ≤ (A : ℝ) ^ 2 * fixedShortCoeff A := by
   have hlog := (Analysis.rationalLogIntervalCheck_sound hc).2
   have hp : 0 < (A : ℝ) := Rat.cast_pos.mpr ha

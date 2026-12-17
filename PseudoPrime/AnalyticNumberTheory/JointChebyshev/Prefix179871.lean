@@ -68,15 +68,17 @@ The repeated ten-bit digit 32 encodes the lengths minus one. The resulting
 scaled bounds locate the signed psi error at the direct summation cutoff. -/
 public theorem psi_prefix_179871 :
     (179863500000000000 : ℝ) ≤ scale * Chebyshev.psi 179871 ∧
-    scale * Chebyshev.psi 179871 ≤ (179866000000000000 : ℝ) := by
-  have hs : Segment Valid (sharpEstimate 0)
+      scale * Chebyshev.psi 179871 ≤ (179866000000000000 : ℝ) := by
+  have hs :
+    Segment Valid (sharpEstimate 0)
       ⟨176539, 176458855475595456, 176460348802168409, 476517386870567, 476523105582838⟩
       ⟨179872, 179863500000000000, 179866000000000000, 483658631419302, 483664422362539⟩ := by
-    apply sharp_batch (w := 1667) (v := 0) (by decide) (by decide) (by decide)
-      (fun h ↦ (h rfl).elim) (32 * ((2 ^ 1010 - 1) / 1023)) 101
+    apply
+      sharp_batch (w := 1667) (v := 0) (by decide) (by decide) (by decide) (fun h ↦ (h rfl).elim)
+        (32 * ((2 ^ 1010 - 1) / 1023)) 101
     decide +kernel
-  have hp : Prefix 179871 179863500000000000 179866000000000000 483658631419302
-      483664422362539 := (hs valid176539).1.2
+  have hp : Prefix 179871 179863500000000000 179866000000000000 483658631419302 483664422362539 :=
+    (hs valid176539).1.2
   simpa only [Nat.cast_ofNat] using And.intro hp.psiLo hp.psiHi
 
 end PseudoPrime.AnalyticNumberTheory.JointChebyshev

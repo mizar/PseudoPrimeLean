@@ -22,9 +22,8 @@ noncomputable def bandPrefix (f : ℝ → ℝ) (L X : ℝ) : ℝ :=
 
 /-- Replace the initial signed mass by the prime-power enumeration
 and bound the omitted part by the uniform tail estimate. -/
-theorem band_cost_le_prefix {f : ℝ → ℝ}
-    (hf : ∀ x ∈ Set.Icc (12.1 : ℝ) 16, |f x| ≤ 4 / 10 ^ 8) (L X : ℝ) :
-    bandCost f L X ≤ bandPrefix f L X := by
+theorem band_cost_le_prefix {f : ℝ → ℝ} (hf : ∀ x ∈ Set.Icc (12.1 : ℝ) 16, |f x| ≤ 4 / 10 ^ 8)
+    (L X : ℝ) : bandCost f L X ≤ bandPrefix f L X := by
   have h := band_tail_mass X hf
   rw [signed_prefix_eq] at h
   unfold bandCost bandPrefix
@@ -37,8 +36,7 @@ theorem BandTailBound.costs {w : ShortRow} {a : ℝ} (h : BandTailBound w a) :
     let b := bandCorrection w.mainTest a c (-2 * c * w.bandU (a ^ 2))
     let f := fun x ↦ w.mainTest x - b x
     let g := fun x ↦ w.mainTest x + b x
-    (∀ L X, bandCost f L X ≤ bandPrefix f L X) ∧
-    (∀ L X, bandCost g L X ≤ bandPrefix g L X) := by
+    (∀ L X, bandCost f L X ≤ bandPrefix f L X) ∧ (∀ L X, bandCost g L X ≤ bandPrefix g L X) := by
   constructor
   · apply band_cost_le_prefix
     intro t ht

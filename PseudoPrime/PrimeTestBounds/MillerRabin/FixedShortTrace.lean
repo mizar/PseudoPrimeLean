@@ -27,8 +27,7 @@ noncomputable def traceMass (r X : ℝ) (f : ℝ → ℝ) (N : ℕ) : ℝ :=
 
 /-- The multiplier three comparison is exactly the signed pair estimate. -/
 theorem trace_mass_three (X : ℝ) (f : ℝ → ℝ) (N : ℕ) :
-    traceMass 3 X f N = signedPairMass f X N := by
-  rfl
+    traceMass 3 X f N = signedPairMass f X N := by rfl
 
 private theorem trace_zero (r X : ℝ) (f : ℝ → ℝ) {m : ℕ} (hm : ¬IsPrimePow m) :
     directTrace r X m.minFac (traceWeight f m) = 0 := by
@@ -46,8 +45,7 @@ private theorem trace_power (r X : ℝ) (f : ℝ → ℝ) {p e : ℕ} (h : Direc
 
 /-- For either multiplier the certified enumeration recovers the entire
 direct prefix. Remove only the vanishing non-prime-power summands. -/
-theorem trace_prefix (r X : ℝ) (f : ℝ → ℝ) :
-    traceMass r X f 179872 = directMass r X f := by
+theorem trace_prefix (r X : ℝ) (f : ℝ → ℝ) : traceMass r X f 179872 = directMass r X f := by
   let g (m : ℕ) := directTrace r X m.minFac (traceWeight f m)
   trans ∑ m ∈ Finset.range 179872 with IsPrimePow m, g m
   · symm
@@ -60,8 +58,7 @@ theorem trace_prefix (r X : ℝ) (f : ℝ → ℝ) :
 /-- Bound the signed mass by a trace sum. The scaled trace T is between
 minus one and r and equals r on prime powers whose base is covered.
 The sign of each weight determines which endpoint gives the lower bound. -/
-theorem trace_mass_le {r X : ℝ} (f : ℝ → ℝ) (N : ℕ) (T : ℕ → ℝ)
-    (hb : ∀ m, -1 ≤ T m ∧ T m ≤ r)
+theorem trace_mass_le {r X : ℝ} (f : ℝ → ℝ) (N : ℕ) (T : ℕ → ℝ) (hb : ∀ m, -1 ≤ T m ∧ T m ≤ r)
     (ho : ∀ m : ℕ, IsPrimePow m → (m.minFac : ℝ) ≤ X → T m = r) :
     traceMass r X f N ≤ ∑ m ∈ Finset.range N, traceWeight f m * T m := by
   apply Finset.sum_le_sum
@@ -71,38 +68,45 @@ theorem trace_mass_le {r X : ℝ} (f : ℝ → ℝ) (N : ℕ) (T : ℕ → ℝ)
     split
     · next h => rw [ho m hm h, mul_comm]
     · rcases le_total 0 (traceWeight f m) with h | h
-      · exact (min_le_right _ _).trans (by
-          simpa only [mul_neg_one] using mul_le_mul_of_nonneg_left (hb m).1 h)
-      · exact (min_le_left _ _).trans (by
-          rw [mul_comm r]; exact mul_le_mul_of_nonpos_left (hb m).2 h)
+      · exact
+          (min_le_right _ _).trans
+            (by simpa only [mul_neg_one] using mul_le_mul_of_nonneg_left (hb m).1 h)
+      · exact
+          (min_le_left _ _).trans
+            (by
+              rw [mul_comm r]; exact mul_le_mul_of_nonpos_left (hb m).2 h)
   · rw [trace_zero r X f hm, traceWeight,
-      not_ne_iff.mp (mt ArithmeticFunction.vonMangoldt_ne_zero_iff.mp hm), zero_div,
-      mul_zero, zero_mul, zero_mul]
+      not_ne_iff.mp (mt ArithmeticFunction.vonMangoldt_ne_zero_iff.mp hm), zero_div, mul_zero,
+      zero_mul, zero_mul]
 
 /-- A normalized compact test for the character comparisons. The support
 ends before the logarithm of N. Evenness, continuity and compact support
 permit the explicit formula, while decay and positivity control its zeros. -/
 def ShortTest (f : ℝ → ℝ) (N : ℕ) : Prop :=
-  Function.Even f ∧ Continuous f ∧ HasCompactSupport f ∧ f 0 = 1 ∧
+  Function.Even f ∧
+    Continuous f ∧
+    HasCompactSupport f ∧
+    f 0 = 1 ∧
     (∀ m : ℕ, N ≤ m → f (Real.log m) = 0) ∧
-    ∃ R K : ℝ, (∀ x, R < |x| → f x = 0) ∧ 0 ≤ K ∧
-      (∀ t, ‖splineAngularFourier f t‖ ≤ K / (1 / 4 + t ^ 2)) ∧
-      (∀ t, 0 ≤ (splineAngularFourier f t).re)
+    ∃ R K : ℝ,
+      (∀ x, R < |x| → f x = 0) ∧
+        0 ≤ K ∧
+        (∀ t, ‖splineAngularFourier f t‖ ≤ K / (1 / 4 + t ^ 2)) ∧
+        (∀ t, 0 ≤ (splineAngularFourier f t).re)
 
 /-- Under GRH, a primitive even nonprincipal character contributes at
 most its log conductor plus the gamma term. Truncate the explicit formula
 after the support and use the common signed weights. -/
 theorem ShortTest.arith_le {f : ℝ → ℝ} {N d : ℕ} [NeZero d] (hf : ShortTest f N)
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hd : 2 ≤ d) {χ : DirichletCharacter ℂ d} (hp : χ.IsPrimitive)
-    (hne : χ ≠ 1) (he : χ.Even) :
-    ∑ m ∈ Finset.range N, traceWeight f m * (χ m).re ≤
-      Real.log d + compactEvenGamma f := by
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hd : 2 ≤ d)
+    {χ : DirichletCharacter ℂ d} (hp : χ.IsPrimitive) (hne : χ ≠ 1) (he : χ.Even) :
+    ∑ m ∈ Finset.range N, traceWeight f m * (χ m).re ≤ Real.log d + compactEvenGamma f := by
   obtain ⟨heven, hc, hs, h0, ht, R, K, hR, hK, hF, hpos⟩ := hf
   have h := compact_char_arith_le hd hg hp hne he heven hc hs hR hK hF hpos
   rw [spline_dirichlet_arithmetic_re χ hR, h0, mul_one,
-    tsum_eq_sum (s := Finset.range N) (fun m hm ↦ by
-      rw [ht m (Nat.le_of_not_gt fun h ↦ hm (Finset.mem_range.mpr h)), mul_zero, mul_zero]),
+    tsum_eq_sum (s := Finset.range N)
+      (fun m hm ↦ by
+        rw [ht m (Nat.le_of_not_gt fun h ↦ hm (Finset.mem_range.mpr h)), mul_zero, mul_zero]),
     Finset.mul_sum] at h
   refine le_of_eq_of_le (Finset.sum_congr rfl ?_) h
   intro m _

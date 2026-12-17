@@ -20,8 +20,8 @@ noncomputable def bandUpper (I : Analysis.IntegerInterval) (s : ℝ) : ℝ :=
   max (s * (I.lower / (bandScale : ℝ))) (s * (I.upper / (bandScale : ℝ)))
 
 /-- The selected endpoint dominates every signed value in the interval. -/
-theorem band_upper {I : Analysis.IntegerInterval} {x : ℝ} (hx : I.Contains bandScale x)
-    (s : ℝ) : s * x ≤ bandUpper I s := by
+theorem band_upper {I : Analysis.IntegerInterval} {x : ℝ} (hx : I.Contains bandScale x) (s : ℝ) :
+    s * x ≤ bandUpper I s := by
   rcases le_total s 0 with h | h
   · exact le_max_of_le_left (mul_le_mul_of_nonpos_left hx.1 h)
   exact le_max_of_le_right (mul_le_mul_of_nonneg_left hx.2 h)
@@ -36,10 +36,11 @@ noncomputable def bandMass (w : ShortRow) (a s X : ℝ) : ℝ :=
 
 /-- A lower bound on the direct mass suffices for the signed score
 when its threshold covers the upper conductor and gamma contributions. -/
-theorem BandLimits.Valid.score {b : BandLimits} {w : ShortRow} {a s L X T M : ℝ}
-    (h : b.Valid w a) (hl : 0 ≤ L)
-    (ht : 2 * L * (1 + bandUpper b.center s) +
-      3 * (w.G / (w.W : ℝ) + bandUpper b.gamma s) + 0.016 - T ≤ M)
+theorem BandLimits.Valid.score {b : BandLimits} {w : ShortRow} {a s L X T M : ℝ} (h : b.Valid w a)
+    (hl : 0 ≤ L)
+    (ht :
+      2 * L * (1 + bandUpper b.center s) + 3 * (w.G / (w.W : ℝ) + bandUpper b.gamma s) + 0.016 - T ≤
+        M)
     (hm : M ≤ bandMass w a s X) :
     let c := w.bandC (a ^ 2)
     let d := -2 * c * w.bandU (a ^ 2)

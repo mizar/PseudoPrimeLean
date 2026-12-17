@@ -21,7 +21,10 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 179871. The checked linear projection includes the rounding correction below. -/
 theorem mid_3_prefix {X : ℝ} (hx : 179871 ≤ X) :
     ((3 * (2019482571022362106673628692209454856237604057471 : ℤ) -
-        3 * (32 * midRow3.W) * 16394915082 : ℤ) : ℝ) / (32 * midRow3.W * 10 ^ 20) ≤
+              3 * (32 * midRow3.W) * 16394915082 :
+            ℤ) :
+          ℝ) /
+        (32 * midRow3.W * 10 ^ 20) ≤
       signedPairMass midRow3.test X 179872 := by
   apply mid_row_3_valid.linear_prefix (by decide +kernel) hx
   decide +kernel
@@ -30,7 +33,10 @@ theorem mid_3_prefix {X : ℝ} (hx : 179871 ≤ X) :
 179871. The checked linear projection includes the rounding correction below. -/
 theorem mid_4_prefix {X : ℝ} (hx : 179871 ≤ X) :
     ((3 * (736354016100686961849406995007391258973977670909 : ℤ) -
-        3 * (32 * midRow4.W) * 16394915082 : ℤ) : ℝ) / (32 * midRow4.W * 10 ^ 20) ≤
+              3 * (32 * midRow4.W) * 16394915082 :
+            ℤ) :
+          ℝ) /
+        (32 * midRow4.W * 10 ^ 20) ≤
       signedPairMass midRow4.test X 179872 := by
   apply mid_row_4_valid.linear_prefix (by decide +kernel) hx
   decide +kernel

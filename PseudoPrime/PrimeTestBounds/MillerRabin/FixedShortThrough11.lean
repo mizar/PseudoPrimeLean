@@ -46,14 +46,20 @@ theorem fixedShort_span_to_11 (hrh : RiemannHypothesis) :
 255.45086. The band checks and the two higher comparisons are unchanged. -/
 theorem fixedShort_criterion_after_11 {n : ℕ} (hn : 1 < n) (ho : Odd n)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hs : ShortBandChecks)
-    (low : 255.45086 ≤ Real.log n → Real.log n ≤ 645.606 →
-      SignedMassAbove (Real.log n) (fixedShortCutoff (Real.log n)))
-    (mid : 727.75 ≤ Real.log n → Real.log n ≤ 6000 →
-      SignedMassAbove (Real.log n) (fixedShortCutoff (Real.log n)))
-    (late : 8000 ≤ Real.log n → Real.log n ≤ 11000 →
-      SignedMassAbove (Real.log n) (fixedShortCutoff (Real.log n))) :
-    (∀ p : ℕ, p.Prime → (p : ℝ) ≤ fixedShortCutoff (Real.log n) →
-      PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔ n.Prime := by
+    (low :
+      255.45086 ≤ Real.log n →
+        Real.log n ≤ 645.606 → SignedMassAbove (Real.log n) (fixedShortCutoff (Real.log n)))
+    (mid :
+      727.75 ≤ Real.log n →
+        Real.log n ≤ 6000 → SignedMassAbove (Real.log n) (fixedShortCutoff (Real.log n)))
+    (late :
+      8000 ≤ Real.log n →
+        Real.log n ≤ 11000 → SignedMassAbove (Real.log n) (fixedShortCutoff (Real.log n))) :
+    (∀ p : ℕ,
+        p.Prime →
+          (p : ℝ) ≤ fixedShortCutoff (Real.log n) →
+          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
+      n.Prime := by
   refine fixedShort_criterion_of_triples hn ho hg hs ?_ mid late
   intro hl hu
   rcases le_total (Real.log n) 255.45086 with h | h

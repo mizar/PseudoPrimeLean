@@ -21,12 +21,17 @@ Only the first comparison is needed for nonuniform inputs. The other cases
 use the affine radii, compressed prefix coefficients and the constant bounds. -/
 theorem fixedShort_witness_of_ranges {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (low : 24.5 ≤ Real.log n → Real.log n ≤ 645.606 →
-      HasRejectingPrime n (fixedShortCutoff (Real.log n)))
-    (mid : UniformKorseltTriple n → 727.75 ≤ Real.log n → Real.log n ≤ 6000 →
-      HasRejectingPrime n (fixedShortCutoff (Real.log n)))
-    (late : UniformKorseltTriple n → 8000 ≤ Real.log n → Real.log n ≤ 11000 →
-      HasRejectingPrime n (fixedShortCutoff (Real.log n))) :
+    (low :
+      24.5 ≤ Real.log n →
+        Real.log n ≤ 645.606 → HasRejectingPrime n (fixedShortCutoff (Real.log n)))
+    (mid :
+      UniformKorseltTriple n →
+        727.75 ≤ Real.log n →
+        Real.log n ≤ 6000 → HasRejectingPrime n (fixedShortCutoff (Real.log n)))
+    (late :
+      UniformKorseltTriple n →
+        8000 ≤ Real.log n →
+        Real.log n ≤ 11000 → HasRejectingPrime n (fixedShortCutoff (Real.log n))) :
     HasRejectingPrime n (fixedShortCutoff (Real.log n)) := by
   rcases le_total (Real.log n) 24.5 with h | ha
   · exact fixedShort_to_245 hn ho hc hg h
@@ -49,15 +54,27 @@ once the low comparison and the two remaining uniform ranges are supplied.
 Apply the witness reduction to composites and log-square acceptance to primes. -/
 theorem fixedShort_criterion_of_ranges {n : ℕ} (hn : 1 < n) (ho : Odd n)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (low : ¬n.Prime → 24.5 ≤ Real.log n → Real.log n ≤ 645.606 →
-      HasRejectingPrime n (fixedShortCutoff (Real.log n)))
-    (mid : ¬n.Prime → UniformKorseltTriple n → 727.75 ≤ Real.log n → Real.log n ≤ 6000 →
-      HasRejectingPrime n (fixedShortCutoff (Real.log n)))
-    (late : ¬n.Prime → UniformKorseltTriple n → 8000 ≤ Real.log n → Real.log n ≤ 11000 →
-      HasRejectingPrime n (fixedShortCutoff (Real.log n))) :
-    (∀ p : ℕ, p.Prime → (p : ℝ) ≤ fixedShortCutoff (Real.log n) →
-      PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔ n.Prime := by
-  exact fixedShort_criterion_of_witness hn ho fun hc ↦
-    fixedShort_witness_of_ranges hn ho hc hg (low hc) (mid hc) (late hc)
+    (low :
+      ¬n.Prime →
+        24.5 ≤ Real.log n →
+        Real.log n ≤ 645.606 → HasRejectingPrime n (fixedShortCutoff (Real.log n)))
+    (mid :
+      ¬n.Prime →
+        UniformKorseltTriple n →
+        727.75 ≤ Real.log n →
+        Real.log n ≤ 6000 → HasRejectingPrime n (fixedShortCutoff (Real.log n)))
+    (late :
+      ¬n.Prime →
+        UniformKorseltTriple n →
+        8000 ≤ Real.log n →
+        Real.log n ≤ 11000 → HasRejectingPrime n (fixedShortCutoff (Real.log n))) :
+    (∀ p : ℕ,
+        p.Prime →
+          (p : ℝ) ≤ fixedShortCutoff (Real.log n) →
+          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
+      n.Prime := by
+  exact
+    fixedShort_criterion_of_witness hn ho fun hc ↦
+      fixedShort_witness_of_ranges hn ho hc hg (low hc) (mid hc) (late hc)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

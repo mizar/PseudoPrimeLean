@@ -16,7 +16,8 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Base 2^88 holds a full column even if all 1200 terms attain the
 coarse bound 800 times the common scale. -/
-def gammaRadix : ℕ := 2 ^ 88
+def gammaRadix : ℕ :=
+  2 ^ 88
 
 /-- Pack n consecutive nonnegative integers in increasing place order.
 Extraction below requires that each is smaller than the radix. -/
@@ -41,9 +42,9 @@ theorem gamma_pack_digit {n k : ℕ} {f : ℕ → ℕ} (hf : ∀ i, f i < gammaR
   | succ n ih =>
     rw [gamma_pack_succ]
     cases k with
-    | zero =>
-      rw [pow_zero, Nat.div_one, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (hf 0)]
-    | succ k =>
+    | zero => rw [pow_zero, Nat.div_one, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (hf 0)]
+    | succ
+      k =>
       rw [pow_succ', ← Nat.div_div_eq_div_mul, Nat.add_mul_div_left _ _ (by decide),
         Nat.div_eq_of_lt (hf 0), Nat.zero_add]
       exact ih (fun i ↦ hf (i + 1)) (Nat.lt_of_succ_lt_succ hk)
@@ -64,8 +65,9 @@ private theorem gamma_cell_cap (j k : ℕ) :
     have hs : 0 < gammaScale := by decide
     constructor
     · refine le_trans ?_ ih.1
-      exact (Nat.div_le_div_right (Nat.mul_le_mul_left (gammaCell j k).1 ha)).trans_eq
-        (Nat.mul_div_cancel _ hs)
+      exact
+        (Nat.div_le_div_right (Nat.mul_le_mul_left (gammaCell j k).1 ha)).trans_eq
+          (Nat.mul_div_cancel _ hs)
     · refine le_trans ?_ ih.2
       apply (ceilDiv_le_iff_le_mul hs).mpr
       rw [Nat.mul_comm gammaScale]
@@ -76,7 +78,7 @@ per-cell bound, including all rounding errors, before comparing with 2^88. -/
 theorem gamma_column_cap (k : ℕ) :
     (gammaColumn 1200 k).1 < gammaRadix ∧ (gammaColumn 1200 k).2 < gammaRadix := by
   have h (f : ℕ → ℕ) (hf : ∀ j, f j ≤ 800 * gammaScale) :
-      ∑ j ∈ Finset.range 1200, f j < gammaRadix := by
+    ∑ j ∈ Finset.range 1200, f j < gammaRadix := by
     refine lt_of_le_of_lt (Finset.sum_le_card_nsmul _ _ _ fun j _ ↦ hf j) ?_
     rw [Finset.card_range, smul_eq_mul]
     decide
@@ -97,7 +99,8 @@ private theorem gamma_iter_shift (p v : ℕ × ℕ) (k : ℕ) :
     gammaIter p v (k + 1) = gammaIter p (gammaMul v p) k := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [gammaIter, ih]; rfl
+  | succ k ih =>
+    rw [gammaIter, ih]; rfl
 
 /-- The early exit computes exactly the same packed integer as updating
 every cell. The geometric formula applies even to an all-zero suffix. -/
@@ -110,8 +113,8 @@ theorem gamma_fast_row_eq (pick : ℕ × ℕ → ℕ) (p v : ℕ × ℕ) (n : �
     dsimp only
     split
     · next h =>
-      simp only [gammaPack, gamma_iter_fixed h, ← Finset.mul_sum,
-        Nat.geomSum_eq (by decide : 2 ≤ gammaRadix)]
+        simp only [gammaPack, gamma_iter_fixed h, ← Finset.mul_sum,
+          Nat.geomSum_eq (by decide : 2 ≤ gammaRadix)]
     · rw [gamma_pack_succ, ih]
       simp only [gamma_iter_shift, show gammaIter p v 0 = v from rfl]
 

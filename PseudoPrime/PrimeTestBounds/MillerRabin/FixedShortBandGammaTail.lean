@@ -19,11 +19,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 private theorem cubic_step {r : ℝ} (hr : 24 ≤ r) :
     2 / r ^ 3 ≤ 1 / (2 * (r - 2) ^ 2) - 1 / (2 * r ^ 2) := by
   have h₀ : 0 < r := by linarith only [hr]
-  have h₁ : 0 < 2 * (r - 2) ^ 2 :=
-    mul_pos two_pos (sq_pos_of_pos (by linarith only [hr]))
+  have h₁ : 0 < 2 * (r - 2) ^ 2 := mul_pos two_pos (sq_pos_of_pos (by linarith only [hr]))
   have h₂ := mul_pos two_pos (sq_pos_of_pos h₀)
-  rw [div_sub_div _ _ h₁.ne' h₂.ne',
-    div_le_div_iff₀ (pow_pos h₀ 3) (mul_pos h₁ h₂)]
+  rw [div_sub_div _ _ h₁.ne' h₂.ne', div_le_div_iff₀ (pow_pos h₀ 3) (mul_pos h₁ h₂)]
   linarith only [mul_le_mul_of_nonneg_right hr (sq_nonneg r), sq_nonneg r]
 
 private theorem cubic_sum (n : ℕ) :
@@ -45,8 +43,8 @@ private theorem cubic_sum (n : ℕ) :
 
 /-- A main gamma sum at most one controls the first part of the
 tail. The cubic part telescopes, so the total error is at most 0.002. -/
-theorem band_gamma_tail {m f : ℕ → ℝ} {M F : ℝ} (hm : HasSum m M)
-    (hm' : M ≤ 1) (hp : ∀ j, 0 ≤ m j) (hf : HasSum f F)
+theorem band_gamma_tail {m f : ℕ → ℝ} {M F : ℝ} (hm : HasSum m M) (hm' : M ≤ 1) (hp : ∀ j, 0 ≤ m j)
+    (hf : HasSum f F)
     (h : ∀ j, 24 ≤ gridGammaRate j → |f j| ≤ m j / 1000 + 2 / gridGammaRate j ^ 3) :
     |F - ∑ j ∈ Finset.range 12, f j| ≤ 0.002 := by
   have ht := (hasSum_nat_add_iff' 12).mpr hm

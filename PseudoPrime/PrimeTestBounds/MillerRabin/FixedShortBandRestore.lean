@@ -28,8 +28,8 @@ theorem band_restore {l r a : ℝ} {A B C D : ℝ → ℝ} (hl : l ≤ r) (ha : 
     (hD : ∀ t ∈ Set.Icc l r, HasDerivAt D (a ^ 2 * (A t - C t)) t) (b m : ℝ) :
     let h := r - l
     bandRestore (A l) (B l) (C l) (D l) (b - h * m) m =
-      (bandRestore (A r) (B r) (C r) (D r) b m).back (a ^ 2) h
-        (Real.cos (h * a)) (Real.sin (h * a) / a) b m := by
+      (bandRestore (A r) (B r) (C r) (D r) b m).back (a ^ 2) h (Real.cos (h * a))
+        (Real.sin (h * a) / a) b m := by
   obtain ⟨hu, hx⟩ := band_rotate hl hA hB
   obtain ⟨hv, hy⟩ := band_resonant hl hA hB hC hD
   dsimp only

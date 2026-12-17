@@ -24,13 +24,14 @@ def bandPower (z : ℕ → ℤ) (k : ℕ) : ℕ → ℤ
 power. The 100 in the denominator is the reciprocal grid width. -/
 def bandPolynomial (z : ℕ → ℤ) (t : ℚ) : ℕ → ℚ
   | 0 => 0
-  | n + 1 => bandPolynomial z t n +
+  | n + 1 =>
+    bandPolynomial z t n +
       2 * (-1 : ℚ) ^ n * (t / 100) ^ (2 * n + 1) * bandPower z (2 * n + 1) 800 /
         Nat.factorial (2 * n + 1)
 
 private theorem band_power_cast (z : ℕ → ℤ) (k m : ℕ) :
-    (bandPower z k m : ℝ) = ∑ i ∈ Finset.range m,
-      (z (800 + i) : ℝ) * (((i : ℝ) + 1) ^ k - (i : ℝ) ^ k) := by
+    (bandPower z k m : ℝ) =
+      ∑ i ∈ Finset.range m, (z (800 + i) : ℝ) * (((i : ℝ) + 1) ^ k - (i : ℝ) ^ k) := by
   induction m with
   | zero => rw [bandPower, Int.cast_zero, Finset.range_zero, Finset.sum_empty]
   | succ m ih =>
@@ -42,8 +43,7 @@ private theorem band_power_cast (z : ℕ → ℤ) (k m : ℕ) :
 powers. The certificate therefore checks only 800 integer terms
 per coefficient, independent of the number of frequencies. -/
 theorem band_polynomial_eq (z : ℕ → ℤ) (t : ℚ) (n : ℕ) :
-    (bandPolynomial z t n : ℝ) =
-      bandDifferences (fun i ↦ (z i : ℝ)) (bandSine n) t := by
+    (bandPolynomial z t n : ℝ) = bandDifferences (fun i ↦ (z i : ℝ)) (bandSine n) t := by
   induction n with
   | zero =>
     simp only [bandPolynomial, Rat.cast_zero, bandDifferences, bandSine, Finset.range_zero,
@@ -51,8 +51,8 @@ theorem band_polynomial_eq (z : ℕ → ℤ) (t : ℚ) (n : ℕ) :
   | succ n ih =>
     rw [bandPolynomial, Rat.cast_add, ih]
     push_cast
-    rw [band_power_cast, Finset.mul_sum, Finset.sum_div, bandDifferences, bandDifferences,
-      ← Finset.sum_add_distrib]
+    rw [band_power_cast, Finset.mul_sum, Finset.sum_div, bandDifferences, bandDifferences, ←
+      Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro i _
     simp only [bandSine, Finset.sum_range_succ, mul_pow]

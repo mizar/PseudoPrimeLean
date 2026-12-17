@@ -18,15 +18,17 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 magnitude at most one billion. Only the 800 right heights enter
 the power sums. -/
 def ShortRow.Paired (w : ShortRow) : Prop :=
-  w.s = 1 ∧ ∀ i : Fin 800, w.height (799 - i.val) = w.height (800 + i.val) ∧
-    |w.height (800 + i.val)| ≤ 10 ^ 9
+  w.s = 1 ∧
+    ∀ i : Fin 800,
+      w.height (799 - i.val) = w.height (800 + i.val) ∧ |w.height (800 + i.val)| ≤ 10 ^ 9
 
 private theorem band_44_error :
     3200 * 10 ^ 9 * ((8 : ℝ) ^ (2 * 44 + 1) / (Nat.factorial (2 * 44 + 1) : ℝ)) ≤
       ((1 / 10 ^ 40 : ℚ) : ℝ) := by
-  have h := (Rat.cast_le (K := ℝ)).mpr (by decide +kernel :
-    3200 * 10 ^ 9 * ((8 : ℚ) ^ (2 * 44 + 1) / (Nat.factorial (2 * 44 + 1) : ℚ)) ≤
-      1 / 10 ^ 40)
+  have h :=
+    (Rat.cast_le (K := ℝ)).mpr
+      (by decide +kernel :
+        3200 * 10 ^ 9 * ((8 : ℚ) ^ (2 * 44 + 1) / (Nat.factorial (2 * 44 + 1) : ℚ)) ≤ 1 / 10 ^ 40)
   push_cast at h ⊢
   exact h
 
@@ -52,8 +54,9 @@ theorem ShortRow.Valid.band_root {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n =
   have h4 := (Rat.cast_le (K := ℝ)).mpr hy
   rw [band_polynomial_eq, ← h0] at h3 h4
   rw [Rat.cast_neg] at h4
-  obtain ⟨t, ht, hs⟩ := band_cosine_root h2 (by decide : Even 44) (by decide)
-    (Rat.cast_pos.mpr ha) (Rat.cast_le.mpr hab) (by exact_mod_cast hb) band_44_error h3 h4
+  obtain ⟨t, ht, hs⟩ :=
+    band_cosine_root h2 (by decide : Even 44) (by decide) (Rat.cast_pos.mpr ha)
+      (Rat.cast_le.mpr hab) (by exact_mod_cast hb) band_44_error h3 h4
   refine ⟨t, ht, ?_⟩
   rw [hw.band_square hl h1, hs, zero_pow (by decide : 2 ≠ 0), zero_div]
 

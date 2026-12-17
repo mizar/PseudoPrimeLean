@@ -35,12 +35,14 @@ theorem fixedShortCoeff_mono : MonotoneOn fixedShortCoeff (Set.Ioi 0) := by
   have ha := div_nonneg hx.le hy.le
   have hb := sub_nonneg.mpr ((div_le_one hy).mpr hxy)
   have hp : 0 < 1 + y / 5.569 := add_pos one_pos (div_pos hy (by norm_num only))
-  have h := strictConcaveOn_log_Ioi.concaveOn.2 (Set.mem_Ioi.mpr hp)
-    (Set.mem_Ioi.mpr one_pos) ha hb (by ring)
+  have h :=
+    strictConcaveOn_log_Ioi.concaveOn.2 (Set.mem_Ioi.mpr hp) (Set.mem_Ioi.mpr one_pos) ha hb
+      (by ring)
   simp only [smul_eq_mul, Real.log_one, mul_zero, add_zero, mul_one] at h
-  rw [show x / y * (1 + y / 5.569) + (1 - x / y) = 1 + x / 5.569 by
-    rw [mul_add, mul_one, ← mul_div_assoc, div_mul_cancel₀ _ hy.ne']
-    ring] at h
+  rw [show x / y * (1 + y / 5.569) + (1 - x / y) = 1 + x / 5.569
+      by
+      rw [mul_add, mul_one, ← mul_div_assoc, div_mul_cancel₀ _ hy.ne']
+      ring] at h
   have ht : Real.log (1 + y / 5.569) / y ≤ Real.log (1 + x / 5.569) / x := by
     apply (le_div_iff₀ hx).mpr
     rw [div_mul_eq_mul_div] at h
@@ -63,10 +65,11 @@ theorem HasRejectingPrime.fixedShort {n : ℕ} {c : ℝ}
 
 /-- For positive log height the cutoff stays within the log-square
 prime-pass bound since the logarithmic correction is nonnegative. -/
-theorem fixedShortCutoff_le {L : ℝ} (hl : 0 < L) :
-    fixedShortCutoff L ≤ max 2 (L ^ 2) := by
-  have hn := Real.log_nonneg (le_add_of_nonneg_right
-    (div_nonneg hl.le (by norm_num only : (0 : ℝ) ≤ 5.569)) : 1 ≤ 1 + L / 5.569)
+theorem fixedShortCutoff_le {L : ℝ} (hl : 0 < L) : fixedShortCutoff L ≤ max 2 (L ^ 2) := by
+  have hn :=
+    Real.log_nonneg
+      (le_add_of_nonneg_right (div_nonneg hl.le (by norm_num only : (0 : ℝ) ≤ 5.569)) :
+        1 ≤ 1 + L / 5.569)
   have hc : fixedShortCoeff L ≤ 1 :=
     (sub_le_self _ (mul_nonneg (div_nonneg (by norm_num only) hl.le) hn)).trans (by norm_num only)
   exact max_le_max le_rfl (mul_le_of_le_one_right (sq_nonneg _) (max_le (by norm_num only) hc))
@@ -75,19 +78,25 @@ theorem fixedShortCutoff_le {L : ℝ} (hl : 0 < L) :
 gives the primality criterion. The reverse implication uses the log-square bound. -/
 theorem fixedShort_criterion_of_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
     (hw : ¬n.Prime → HasRejectingPrime n (fixedShortCutoff (Real.log n))) :
-    (∀ p : ℕ, p.Prime → (p : ℝ) ≤ fixedShortCutoff (Real.log n) →
-      PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔ n.Prime := by
+    (∀ p : ℕ,
+        p.Prime →
+          (p : ℝ) ≤ fixedShortCutoff (Real.log n) →
+          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
+      n.Prime := by
   refine ⟨fun h ↦ Classical.byContradiction fun hc ↦ ?_, fun hp p hprime hb ↦ ?_⟩
   · obtain ⟨p, hp, hb, hf⟩ := hw hc
     exact hf (h p hp hb)
-  exact prime_pass_of_log_sq ho hp hprime
-    (hb.trans (fixedShortCutoff_le (Real.log_pos (by exact_mod_cast hn))))
+  exact
+    prime_pass_of_log_sq ho hp hprime
+      (hb.trans (fixedShortCutoff_le (Real.log_pos (by exact_mod_cast hn))))
 
 /-- A rational upper bound for the logarithm certifies a lower coefficient
 at height a. Monotonicity extends the comparison to all higher inputs. -/
-theorem fixedShortCoeff_from {a c : ℚ} {L : ℝ} (ha : 0 < a) (hL : (a : ℝ) ≤ L)
-    (j : ℕ) (h : Analysis.rationalLogIntervalCheck (1 + a / (5569 / 1000)) j 16 0
-      ((2713 / 10000 - c) * a / (361 / 125)) = true) :
+theorem fixedShortCoeff_from {a c : ℚ} {L : ℝ} (ha : 0 < a) (hL : (a : ℝ) ≤ L) (j : ℕ)
+    (h :
+      Analysis.rationalLogIntervalCheck (1 + a / (5569 / 1000)) j 16 0
+          ((2713 / 10000 - c) * a / (361 / 125)) =
+        true) :
     (c : ℝ) ≤ fixedShortCoeff L := by
   have hp : 0 < (a : ℝ) := Rat.cast_pos.mpr ha
   refine le_trans ?_ (fixedShortCoeff_mono hp (hp.trans_le hL) hL)

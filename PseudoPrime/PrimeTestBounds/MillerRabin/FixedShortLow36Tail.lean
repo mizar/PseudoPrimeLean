@@ -18,8 +18,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow36
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 private theorem adjustment :
-    lowRow36.tailAdjust 3 = 1220063054235537439839289313955939446195736320 := by
-  decide +kernel
+    lowRow36.tailAdjust 3 = 1220063054235537439839289313955939446195736320 := by decide +kernel
 
 /-- Under RH, row 36 at multiplier 3 has this fixed integer correction
 for every cutoff. The denominator includes its normalized energy. -/

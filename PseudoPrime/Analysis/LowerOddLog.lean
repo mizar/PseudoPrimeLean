@@ -31,11 +31,10 @@ private theorem tick_floor {b : ℕ} (hb : 0 < b) (a : ℕ) :
   · rw [div_le_iff₀ (Nat.cast_pos.mpr hb), mul_comm]
     exact_mod_cast (Nat.lt_mul_div_succ a hb).le
 
-private theorem odd_power_tick {a b : ℕ} (hb : 0 < b) {z : ℝ}
-    (he : z = (a : ℝ) / b) (hz : z ≤ 1 / 3) (S k : ℕ) :
+private theorem odd_power_tick {a b : ℕ} (hb : 0 < b) {z : ℝ} (he : z = (a : ℝ) / b)
+    (hz : z ≤ 1 / 3) (S k : ℕ) :
     let v := lowerOddSteps S a b k
-    (v.1 : ℝ) ≤ S * z ^ (2 * k + 1) ∧
-      S * z ^ (2 * k + 1) ≤ (v.1 : ℝ) + 3 / 2 := by
+    (v.1 : ℝ) ≤ S * z ^ (2 * k + 1) ∧ S * z ^ (2 * k + 1) ≤ (v.1 : ℝ) + 3 / 2 := by
   induction k with
   | zero =>
     have h := tick_floor hb (S * a)
@@ -57,12 +56,16 @@ private theorem odd_power_tick {a b : ℕ} (hb : 0 < b) {z : ℝ}
       rw [show 2 * (k + 1) + 1 = 2 * k + 1 + 2 by ring, pow_add, mul_assoc]
     dsimp only [lowerOddSteps]
     rw [he']
-    exact ⟨hf.1.trans h₁, h₂.trans (by dsimp only [v] at hf; linarith only [hf.2, hsq])⟩
+    exact
+      ⟨hf.1.trans h₁,
+        h₂.trans
+          (by
+            dsimp only [v] at hf; linarith only [hf.2, hsq])⟩
 
 /-- Repeated rounding loses at most four ticks per term for z in [0,1/3].
 The power error stays below 3/2 by contraction by z squared. -/
-theorem lower_odd_error {a b : ℕ} (hb : 0 < b) {z : ℝ}
-    (he : z = (a : ℝ) / b) (hz : z ≤ 1 / 3) (S n : ℕ) :
+theorem lower_odd_error {a b : ℕ} (hb : 0 < b) {z : ℝ} (he : z = (a : ℝ) / b) (hz : z ≤ 1 / 3)
+    (S n : ℕ) :
     let u := (lowerOddSteps S a b n).2
     let t := (S : ℝ) * 2 * ∑ i ∈ Finset.range n, z ^ (2 * i + 1) / (2 * i + 1)
     (u : ℝ) ≤ t ∧ t ≤ (u : ℝ) + 4 * n := by
@@ -79,7 +82,7 @@ theorem lower_odd_error {a b : ℕ} (hb : 0 < b) {z : ℝ}
     have hl := (le_div_iff₀ hd).mp hf.1
     have hu := (div_le_iff₀ hd).mp hf.2
     have hterm :
-        (↑(2 * v.1 / (2 * n + 1)) : ℝ) ≤ S * 2 * (z ^ (2 * n + 1) / (2 * n + 1)) ∧
+      (↑(2 * v.1 / (2 * n + 1)) : ℝ) ≤ S * 2 * (z ^ (2 * n + 1) / (2 * n + 1)) ∧
         S * 2 * (z ^ (2 * n + 1) / (2 * n + 1)) ≤ (↑(2 * v.1 / (2 * n + 1)) : ℝ) + 4 := by
       rw [← mul_div_assoc, le_div_iff₀ hd, div_le_iff₀ hd]
       dsimp only [v] at hl hu ⊢

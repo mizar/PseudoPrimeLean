@@ -31,10 +31,9 @@ noncomputable def BandState.back (z : BandState) (ρ h c s b m : ℝ) : BandStat
   let B := z.x - m
   let C := z.v - b
   let D := z.y - m
-  ⟨b - h * m + c * A - s * B,
-   m + ρ * s * A + c * B,
-   b - h * m + c * C - s * D + h * ρ * s / 2 * A + (h * c - s) / 2 * B,
-   m + ρ * s * C + c * D - ρ * (h * c + s) / 2 * A + h * ρ * s / 2 * B⟩
+  ⟨b - h * m + c * A - s * B, m + ρ * s * A + c * B,
+    b - h * m + c * C - s * D + h * ρ * s / 2 * A + (h * c - s) / 2 * B,
+    m + ρ * s * C + c * D - ρ * (h * c + s) / 2 * A + h * ρ * s / 2 * B⟩
 
 /-- For the two residual oscillators, add half the displacement
 times the first slope to the second value. The resulting oscillator
@@ -53,15 +52,16 @@ theorem band_resonant {l r a : ℝ} {A B C D : ℝ → ℝ} (hl : l ≤ r)
   let f := fun t ↦ D t + B t / 2 - (t - l) * a ^ 2 * A t / 2
   have he : ∀ t ∈ Set.Icc l r, HasDerivAt e (f t) t := by
     intro t ht
-    convert! (hC t ht).add ((((hasDerivAt_id' t).sub_const l).fun_mul
-      (hB t ht)).div_const 2) using 1
+    convert! (hC t ht).add ((((hasDerivAt_id' t).sub_const l).fun_mul (hB t ht)).div_const 2) using
+      1
     dsimp only [f]
     ring
   have hf : ∀ t ∈ Set.Icc l r, HasDerivAt f (-(a ^ 2) * e t) t := by
     intro t ht
-    convert! ((hD t ht).add ((hB t ht).div_const 2)).sub
-      (((((hasDerivAt_id' t).sub_const l).mul_const (a ^ 2)).fun_mul
-        (hA t ht)).div_const 2) using 1
+    convert!
+      ((hD t ht).add ((hB t ht).div_const 2)).sub
+        (((((hasDerivAt_id' t).sub_const l).mul_const (a ^ 2)).fun_mul (hA t ht)).div_const 2) using
+      1
     dsimp only [e]
     ring
   simpa only [e, f, sub_self, zero_mul, zero_div, add_zero, sub_zero] using band_rotate hl he hf

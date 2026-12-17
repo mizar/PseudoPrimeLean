@@ -16,10 +16,12 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Possible distances from an interior point to the right knot,
 also enclosing sine divided by frequency for a positive phase. -/
-def bandWidth : Analysis.IntegerInterval := ⟨0, 10 ^ 38⟩
+def bandWidth : Analysis.IntegerInterval :=
+  ⟨0, 10 ^ 38⟩
 
 /-- Rotation enclosure valid over the entire one-hundredth cell. -/
-def bandLocal : BandPhase := ⟨⟨99 * 10 ^ 38, bandScale⟩, bandWidth⟩
+def bandLocal : BandPhase :=
+  ⟨⟨99 * 10 ^ 38, bandScale⟩, bandWidth⟩
 
 private theorem width_mem {h : ℝ} (h₀ : 0 ≤ h) (h₁ : h ≤ 1 / 100) :
     bandWidth.Contains bandScale h := by
@@ -31,7 +33,7 @@ private theorem width_mem {h : ℝ} (h₀ : 0 ≤ h) (h₁ : h ≤ 1 / 100) :
 between zero and the distance to the right knot. -/
 theorem band_local {a h : ℝ} (ha : 0 < a) (ha' : a ≤ 1) (h₀ : 0 ≤ h) (h₁ : h ≤ 1 / 100) :
     bandLocal.cosine.Contains bandScale (Real.cos (h * a)) ∧
-    bandLocal.ratio.Contains bandScale (Real.sin (h * a) / a) := by
+      bandLocal.ratio.Contains bandScale (Real.sin (h * a) / a) := by
   have hz := mul_nonneg h₀ ha.le
   have hp := (mul_le_of_le_one_right h₀ ha').trans h₁
   have hc := Real.abs_cos_sub_cos_le (h * a) 0
@@ -65,9 +67,9 @@ def bandInside (w : ShortRow) (R : Analysis.IntegerInterval) (k : ℕ) (z : Band
 One interval step therefore encloses all intermediate values. -/
 theorem Valid.band_inside {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 1600)
     {R : Analysis.IntegerInterval} {a : ℝ} (ha : 0 < a) (ha' : a ≤ 1)
-    (hr : R.Contains bandScale (a ^ 2)) {k : ℕ} (hk : k < 1600)
-    {z : BandBounds} (hz : z.Covers (w.bandAt a (k + 1)))
-    {t : ℝ} (ht : t ∈ Set.Icc ((k : ℝ) / 100) (((k : ℝ) + 1) / 100)) :
+    (hr : R.Contains bandScale (a ^ 2)) {k : ℕ} (hk : k < 1600) {z : BandBounds}
+    (hz : z.Covers (w.bandAt a (k + 1))) {t : ℝ}
+    (ht : t ∈ Set.Icc ((k : ℝ) / 100) (((k : ℝ) + 1) / 100)) :
     (w.bandInput k).Contains bandScale (w.mainTest t) ∧
       (w.bandInside R k z).Covers (bandState w.mainTest a t) := by
   have he := hw.band_line (k := k) (hl.symm ▸ hk)
@@ -83,7 +85,7 @@ theorem Valid.band_inside {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 1600)
   · rw [he t ht]
     exact band_sub hb (band_mul (width_mem h₀ h₁) hm)
   · rw [band_state_back (hw.band_main hl).1.1.2.1 ha.ne' ht.2
-      (fun x hx ↦ he x ⟨ht.1.trans hx.1, hx.2⟩)]
+        (fun x hx ↦ he x ⟨ht.1.trans hx.1, hx.2⟩)]
     rw [bandAt, Nat.cast_add, Nat.cast_one] at hz
     exact hz.back hr (width_mem h₀ h₁) hc hs hb hm
 

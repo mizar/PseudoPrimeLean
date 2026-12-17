@@ -19,13 +19,11 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- The origin to eight decimal places and the finite correction
 gamma value to six decimal places on row 34, rounded outwards. -/
 def bandLimits34 : BandLimits :=
-  ⟨⟨16786880 * 10 ^ 32, 16786881 * 10 ^ 32⟩,
-   ⟨-421291 * 10 ^ 34, -421290 * 10 ^ 34⟩⟩
+  ⟨⟨16786880 * 10 ^ 32, 16786881 * 10 ^ 32⟩, ⟨-421291 * 10 ^ 34, -421290 * 10 ^ 34⟩⟩
 
 -- The kernel evaluates twelve Horner recurrences of depth 1600.
 set_option maxRecDepth 16000 in
-private theorem limits_check :
-    bandLimits34.check bandBox34 bandOrigin34 lowRow34 := by
+private theorem limits_check : bandLimits34.check bandBox34 bandOrigin34 lowRow34 := by
   decide +kernel
 
 /-- Both numerical bounds on row 34 hold at every point of the

@@ -59,7 +59,8 @@ theorem signed_pack_square (B : ℤ) (n : ℕ) (z : ℕ → ℤ) :
   have h : n ≤ i + j := by
     rw [Nat.add_comm]
     exact Nat.sub_le_iff_le_add.mp (Finset.mem_Ico.mp hj).1
-  rw [show z i * B ^ i * (z j * B ^ j) = z i * z j * B ^ (i + j) by rw [pow_add]; ring]
+  rw [show z i * B ^ i * (z j * B ^ j) = z i * z j * B ^ (i + j) by
+      rw [pow_add]; ring]
   exact dvd_mul_of_dvd_right (pow_dvd_pow B h) _
 
 private theorem signed_pack_succ (B : ℤ) (n : ℕ) (f : ℕ → ℤ) :
@@ -81,7 +82,8 @@ private theorem signed_pack_digit {B : ℤ} (hb : 0 < B) {n k : ℕ} {f : ℕ �
     rw [signed_pack_succ, pow_succ' B n, mul_assoc, add_assoc, ← mul_add]
     cases k with
     | zero => rw [pow_zero, Int.ediv_one, Int.add_mul_emod_self_left, Int.emod_eq_of_lt hl hu]
-    | succ k =>
+    | succ
+      k =>
       rw [pow_succ', ← Int.ediv_ediv_of_nonneg hb.le, Int.add_mul_ediv_left _ _ hb.ne',
         Int.ediv_eq_zero_of_lt hl hu, zero_add]
       exact ih (fun i hi ↦ hf (i + 1) (Nat.succ_lt_succ hi)) (Nat.lt_of_succ_lt_succ hk)
@@ -98,7 +100,8 @@ theorem signed_digit_square {H : ℤ} (hh : 0 < H) {n k : ℕ} {z : ℕ → ℤ}
     signedDigit (2 * H) H n (signedPack (2 * H) n z ^ 2) k = squareCoeff z k := by
   let B := 2 * H
   obtain ⟨t, ht⟩ := Int.modEq_iff_dvd.mp (signed_pack_square B n z)
-  have hv : signedPack B n z ^ 2 + signedPack B n (fun _ ↦ H) =
+  have hv :
+    signedPack B n z ^ 2 + signedPack B n (fun _ ↦ H) =
       signedPack B n (fun i ↦ squareCoeff z i + H) + B ^ n * t := by
     rw [← ht]
     simp only [signedPack, add_mul, Finset.sum_add_distrib]
@@ -108,6 +111,11 @@ theorem signed_digit_square {H : ℤ} (hh : 0 < H) {n k : ℕ} {z : ℕ → ℤ}
     dsimp only [B]
     constructor <;> linarith only [hl, hu]
   unfold signedDigit
-  rw [hv, signed_pack_digit (by dsimp only [B]; linarith only [hh]) hf hk, add_sub_cancel_right]
+  rw [hv,
+    signed_pack_digit
+      (by
+        dsimp only [B]; linarith only [hh])
+      hf hk,
+    add_sub_cancel_right]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

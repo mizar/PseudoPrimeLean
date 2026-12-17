@@ -54,16 +54,21 @@ theorem direct_prime_sum (f : ℕ → R) :
     refine Finset.sum_bij (fun i _ ↦ 1001 + 2 * i) ?_ ?_ ?_ (fun _ _ ↦ rfl)
     · intro i hi
       obtain ⟨hb, hp⟩ := (direct_mask_iff i).mp (Finset.mem_filter.mp hi).2
-      exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
-        ⟨(hr _).mpr (by linarith only [hb]), hp⟩, not_lt.mpr (Nat.le_add_right _ _)⟩
+      exact
+        Finset.mem_filter.mpr
+          ⟨Finset.mem_filter.mpr ⟨(hr _).mpr (by linarith only [hb]), hp⟩,
+            not_lt.mpr (Nat.le_add_right _ _)⟩
     · intro i _ j _ he
       linarith only [he]
     · intro p hp
       obtain ⟨hp, hl⟩ := Finset.mem_filter.mp hp
       obtain ⟨hu, hprime⟩ := Finset.mem_filter.mp hp
       obtain ⟨i, hi, rfl⟩ := large_slot hprime (le_of_not_gt hl) ((hr p).mp hu)
-      exact ⟨i, Finset.mem_filter.mpr ⟨(ht' _).mpr (hi.trans (by decide)),
-        (direct_mask_iff i).mpr ⟨hi, hprime⟩⟩, rfl⟩
+      exact
+        ⟨i,
+          Finset.mem_filter.mpr
+            ⟨(ht' _).mpr (hi.trans (by decide)), (direct_mask_iff i).mpr ⟨hi, hprime⟩⟩,
+          rfl⟩
 
 /-- Sum any weight over precisely the 16459 prime powers in the direct
 prefix. In particular, a negative contribution cannot be skipped by a
@@ -79,10 +84,9 @@ theorem direct_sum_eq (f : ℕ → R) :
 
 /-- There are 168 small primes, 16159 further prime bases and 132
 proper powers. Apply the exact enumeration to the constant weight one. -/
-theorem direct_prime_power_count :
-    ((Finset.range 179872).filter IsPrimePow).card = 16459 := by
-  rw [Finset.card_eq_sum_ones, direct_sum_eq, directSum, directPrimeSum,
-    Finset.sum_const, Finset.sum_const, direct_small_count, direct_power_count, direct_mask_count]
+theorem direct_prime_power_count : ((Finset.range 179872).filter IsPrimePow).card = 16459 := by
+  rw [Finset.card_eq_sum_ones, direct_sum_eq, directSum, directPrimeSum, Finset.sum_const,
+    Finset.sum_const, direct_small_count, direct_power_count, direct_mask_count]
   decide
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

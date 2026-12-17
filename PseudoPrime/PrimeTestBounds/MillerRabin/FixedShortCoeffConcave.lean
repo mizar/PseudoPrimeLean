@@ -15,14 +15,17 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortCutoff
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-private theorem coeff_log_lower {x : ℝ} (hx : 100 ≤ x) :
-    2 ≤ Real.log (1 + x / (5569 / 1000)) := by
-  have h := (Analysis.rationalLogIntervalCheck_sound
-    (show Analysis.rationalLogIntervalCheck 10 3 12 2 3 = true by decide +kernel)).1
+private theorem coeff_log_lower {x : ℝ} (hx : 100 ≤ x) : 2 ≤ Real.log (1 + x / (5569 / 1000)) := by
+  have h :=
+    (Analysis.rationalLogIntervalCheck_sound
+        (show Analysis.rationalLogIntervalCheck 10 3 12 2 3 = true by decide +kernel)).1
   simp only [Rat.cast_ofNat] at h
-  exact h.trans (Real.log_le_log (by norm_num only) (by
-    rw [div_div_eq_mul_div]
-    linarith only [hx]))
+  exact
+    h.trans
+      (Real.log_le_log (by norm_num only)
+        (by
+          rw [div_div_eq_mul_div]
+          linarith only [hx]))
 
 private theorem coeff_log_diff {x y : ℝ} (hx : 100 ≤ x) (hxy : x ≤ y) :
     Real.log (1 + y / (5569 / 1000)) - Real.log (1 + x / (5569 / 1000)) ≤ (y - x) / x := by
@@ -67,12 +70,13 @@ private theorem coeff_decreasing {x y : ℝ} (hx : 100 ≤ x) (hxy : x ≤ y) :
   have hq := hp.trans_le hxy
   have hx' : 0 < (5569 : ℝ) / 1000 + x := by linarith only [hp]
   have hy' : 0 < (5569 : ℝ) / 1000 + y := by linarith only [hq]
-  have ha := (div_le_div_iff₀ hx' hy').mpr
-    (by linarith only [hxy] : x * (5569 / 1000 + y) ≤ y * (5569 / 1000 + x))
+  have ha :=
+    (div_le_div_iff₀ hx' hy').mpr
+      (by linarith only [hxy] : x * (5569 / 1000 + y) ≤ y * (5569 / 1000 + x))
   have hb := (div_le_one hx').mpr (by linarith only : x ≤ 5569 / 1000 + x)
-  have hc := (le_sub_iff_add_le.mpr ((add_le_add_right hb 1).trans
-    (by linarith only [coeff_log_lower hx])) :
-    1 ≤ Real.log (1 + x / (5569 / 1000)) - x / (5569 / 1000 + x))
+  have hc :=
+    (le_sub_iff_add_le.mpr ((add_le_add_right hb 1).trans (by linarith only [coeff_log_lower hx])) :
+      1 ≤ Real.log (1 + x / (5569 / 1000)) - x / (5569 / 1000 + x))
   rw [(coeff_deriv (hx.trans hxy)).deriv, (coeff_deriv hx).deriv]
   apply mul_le_mul_of_nonneg_left _ (by norm_num only)
   apply (div_le_div_iff₀ (sq_pos_of_pos hq) (sq_pos_of_pos hp)).mpr
@@ -85,8 +89,8 @@ private theorem coeff_decreasing {x y : ℝ} (hx : 100 ≤ x) (hxy : x ≤ y) :
 The logarithm estimate bounds the change of its derivative. This
 allows interpolation between certified endpoint cutoffs. -/
 theorem fixedShortCoeff_concave : ConcaveOn ℝ (Set.Ici 100) fixedShortCoeff := by
-  have hd : DifferentiableOn ℝ fixedShortCoeff (Set.Ici 100) :=
-    fun _ h ↦ (coeff_deriv h).differentiableAt.differentiableWithinAt
+  have hd : DifferentiableOn ℝ fixedShortCoeff (Set.Ici 100) := fun _ h ↦
+    (coeff_deriv h).differentiableAt.differentiableWithinAt
   apply AntitoneOn.concaveOn_of_deriv (convex_Ici _) hd.continuousOn (hd.mono interior_subset)
   exact fun _ hx _ _ hxy ↦ coeff_decreasing (interior_subset hx) hxy
 

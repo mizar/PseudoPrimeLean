@@ -21,28 +21,39 @@ The two caps ensure binary cost t and passage at the corrected cutoff. -/
 def smoothLimit (s t : ℕ) : ℕ :=
   min (2 ^ t) (max 96 (16 * (69 * s) ^ 2 / 1000000))
 
-private theorem smooth_limit_le {s n : ℕ} (t : ℕ) (hl : 24.5 ≤ Real.log n)
-    (hs : 2 ^ s ≤ n) : (smoothLimit s t : ℝ) ≤ fixedShortCutoff (Real.log n) := by
-  have he := Real.log_le_log (pow_pos (by norm_num only : (0 : ℝ) < 2) s)
-    (show (2 : ℝ) ^ s ≤ n by exact_mod_cast hs)
+private theorem smooth_limit_le {s n : ℕ} (t : ℕ) (hl : 24.5 ≤ Real.log n) (hs : 2 ^ s ≤ n) :
+    (smoothLimit s t : ℝ) ≤ fixedShortCutoff (Real.log n) := by
+  have he :=
+    Real.log_le_log (pow_pos (by norm_num only : (0 : ℝ) < 2) s)
+      (show (2 : ℝ) ^ s ≤ n by exact_mod_cast hs)
   rw [Real.log_pow] at he
   have hm : 0.69 * (s : ℝ) ≤ Real.log n := by
-    linarith only [he, mul_le_mul_of_nonneg_left
-      (show 0.69 ≤ Real.log 2 by linarith only [Real.log_two_gt_d9]) (Nat.cast_nonneg (α := ℝ) s)]
+    linarith only [he,
+      mul_le_mul_of_nonneg_left (show 0.69 ≤ Real.log 2 by linarith only [Real.log_two_gt_d9])
+        (Nat.cast_nonneg (α := ℝ) s)]
   have hq := pow_le_pow_left₀ (mul_nonneg (by norm_num only) (Nat.cast_nonneg s)) hm 2
   rw [smoothLimit, Nat.cast_min, Nat.cast_max, Nat.cast_ofNat]
   refine (min_le_right _ _).trans (max_le (fixedShort_ge_96 hl) (Nat.cast_div_le.trans ?_))
   simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
-  refine le_trans ?_ (le_trans (mul_le_mul_of_nonneg_left
-    (le_max_left (0.16 : ℝ) (fixedShortCoeff (Real.log n))) (sq_nonneg _)) (le_max_right _ _))
+  refine
+    le_trans ?_
+      (le_trans
+        (mul_le_mul_of_nonneg_left (le_max_left (0.16 : ℝ) (fixedShortCoeff (Real.log n)))
+          (sq_nonneg _))
+        (le_max_right _ _))
   linarith only [hq]
 
 /-- An interval [2^s,2^u) supplies enough smooth products whenever it
 lies below n, with the actual count taken through floor(M/2). -/
 def SmoothWindow (s u : ℕ) : Prop :=
-  ∀ n M : ℕ, 24.5 ≤ Real.log n → M ≤ n → 2 ^ s ≤ M → M < 2 ^ u →
-    ∃ B : ℕ, (B : ℝ) ≤ fixedShortCutoff (Real.log n) ∧
-      M < (2 * (Nat.smoothNumbersUpTo (M / 2) (B + 1)).card) ^ 2
+  ∀ n M : ℕ,
+    24.5 ≤ Real.log n →
+      M ≤ n →
+      2 ^ s ≤ M →
+      M < 2 ^ u →
+      ∃ B : ℕ,
+        (B : ℝ) ≤ fixedShortCutoff (Real.log n) ∧
+          M < (2 * (Nat.smoothNumbersUpTo (M / 2) (B + 1)).card) ^ 2
 
 /-- Concatenate adjacent half-open windows, assigning their shared
 endpoint to the second window. -/
@@ -57,8 +68,10 @@ theorem SmoothWindow.join {s u v : ℕ} (h : SmoothWindow s u) (k : SmoothWindow
 The parameters are the dyadic endpoints, prime cost, number of primes,
 number of repeated choices, and budget for the first eight primes. -/
 def smoothCheck (s u t N i h : ℕ) : Bool :=
-  decide (h + t * i + 1 ≤ s ∧ 19 ≤ smoothLimit s t ∧
-    N ≤ smoothPrimeCount (smoothLimit s t) ∧ 2 ^ u < (2 * smoothLower h N i) ^ 2)
+  decide
+    (h + t * i + 1 ≤ s ∧
+      19 ≤ smoothLimit s t ∧
+      N ≤ smoothPrimeCount (smoothLimit s t) ∧ 2 ^ u < (2 * smoothLower h N i) ^ 2)
 
 /-- A successful integer check proves the count throughout its window.
 Only primes up to the binary cap enter the multichoose recurrence. -/
@@ -67,8 +80,9 @@ theorem smooth_window {s u : ℕ} (t N i h : ℕ) (hc : smoothCheck s u t N i h 
   unfold smoothCheck at hc
   obtain ⟨ha, hb, hp, hv⟩ := of_decide_eq_true hc
   obtain ⟨S, hS, hs⟩ := smooth_primes (smoothLimit s t)
-  have hw := smooth_multichoose h t i N hb S (hp.trans hS.le) fun p hq ↦
-    ⟨(hs p hq).1, (hs p hq).2.1, (hs p hq).2.2, (hs p hq).2.2.trans (min_le_left _ _)⟩
+  have hw :=
+    smooth_multichoose h t i N hb S (hp.trans hS.le) fun p hq ↦
+      ⟨(hs p hq).1, (hs p hq).2.1, (hs p hq).2.2, (hs p hq).2.2.trans (min_le_left _ _)⟩
   rw [← smooth_lower_eq] at hw
   intro n M hl hm hM hu
   refine ⟨smoothLimit s t, smooth_limit_le t hl (hM.trans hm), ?_⟩

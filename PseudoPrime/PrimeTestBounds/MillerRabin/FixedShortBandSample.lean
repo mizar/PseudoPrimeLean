@@ -41,17 +41,16 @@ theorem band_sample_abs (z : ℤ) (k : ℕ) : |bandSample z k| ≤ 1 := by
 
 /-- Test a sample after multiplication by the fourth power of the
 frequency. All comparisons use the common spectral scale. -/
-def BandBox.sampleCheck (p : BandBox) (w : ShortRow) (z : ℤ) (k : ℕ)
-    (b : BandBounds) : Bool :=
+def BandBox.sampleCheck (p : BandBox) (w : ShortRow) (z : ℤ) (k : ℕ) (b : BandBounds) : Bool :=
   let r := bandMul p.root p.root
   let v := bandRound ((bandDigit z k : ℚ) / 10 ^ 8)
   bandWithin (bandSub (p.scaled w b) (bandMul v r)) (bandMul (bandRound (1 / 10 ^ 8)) r)
 
 /-- A successful integer comparison bounds the error of one
 correction sample uniformly in the bracketed frequency. -/
-theorem BandBox.Valid.sample {p : BandBox} {w : ShortRow} {a : ℝ}
-    (hp : p.Valid w (a ^ 2)) (ha : 0 < a) {z : ℤ} {k : ℕ} {b : BandBounds}
-    (hb : b.Covers (w.bandAt a k)) (h : p.sampleCheck w z k b) :
+theorem BandBox.Valid.sample {p : BandBox} {w : ShortRow} {a : ℝ} (hp : p.Valid w (a ^ 2))
+    (ha : 0 < a) {z : ℤ} {k : ℕ} {b : BandBounds} (hb : b.Covers (w.bandAt a k))
+    (h : p.sampleCheck w z k b) :
     let c := w.bandC (a ^ 2)
     let d := -2 * c * w.bandU (a ^ 2)
     |bandCorrection w.mainTest a c d (k / 100) - bandSample z k| ≤ 1 / 10 ^ 8 := by

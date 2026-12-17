@@ -20,15 +20,15 @@ two endpoint lags. The weighted coefficients are independent of the row. -/
 theorem mesh_block (a : ShortRow) (k : ℕ) (v : ℤ) :
     readMesh a.meshLag 5 (32 * k) v =
       readMesh (fun i ↦ 32 - (i % 32 : ℕ)) 5 (32 * k) v * a.lag k +
-      readMesh (fun i ↦ (i % 32 : ℕ)) 5 (32 * k) v * a.lag (k + 1) := by
-  rw [read_mesh_eq, read_mesh_eq, read_mesh_eq, Finset.sum_mul, Finset.sum_mul,
-    ← Finset.sum_add_distrib]
+        readMesh (fun i ↦ (i % 32 : ℕ)) 5 (32 * k) v * a.lag (k + 1) := by
+  rw [read_mesh_eq, read_mesh_eq, read_mesh_eq, Finset.sum_mul, Finset.sum_mul, ←
+    Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro j hj
   have h : j < 32 := Finset.mem_range.mp hj
   split
-  · rw [ShortRow.meshLag, Nat.mul_add_div (by decide), Nat.div_eq_of_lt h,
-      Nat.add_zero, Nat.mul_add_mod, Nat.mod_eq_of_lt h, ShortRow.subLag]
+  · rw [ShortRow.meshLag, Nat.mul_add_div (by decide), Nat.div_eq_of_lt h, Nat.add_zero,
+      Nat.mul_add_mod, Nat.mod_eq_of_lt h, ShortRow.subLag]
     ring
   · ring
 
@@ -37,7 +37,8 @@ A leaf multiplies the left and right digits by the respective endpoint lags. -/
 def coarseDot (a : ShortRow) : ℕ → ℕ → ℤ → ℤ → ℤ
   | 0, k, x, y => x % (2 ^ 96) * a.lag k + y % (2 ^ 96) * a.lag (k + 1)
   | d + 1, k, x, y =>
-    if x = 0 ∧ y = 0 then 0 else
+    if x = 0 ∧ y = 0 then 0
+    else
       let b := (2 ^ 96 : ℤ) ^ (2 ^ d : ℕ)
       coarseDot a d k (x % b) (y % b) + coarseDot a d (k + 2 ^ d) (x / b) (y / b)
 
@@ -45,10 +46,12 @@ def coarseDot (a : ShortRow) : ℕ → ℕ → ℤ → ℤ → ℤ
 fine weights and the two smaller packed integers at matching knots. -/
 def coarseMeshCheck : ℕ → ℕ → ℤ → ℤ → ℤ → Bool
   | 0, k, v, x, y =>
-    decide (readMesh (fun i ↦ 32 - (i % 32 : ℕ)) 5 (32 * k) v = x % (2 ^ 96) ∧
-      readMesh (fun i ↦ (i % 32 : ℕ)) 5 (32 * k) v = y % (2 ^ 96))
+    decide
+      (readMesh (fun i ↦ 32 - (i % 32 : ℕ)) 5 (32 * k) v = x % (2 ^ 96) ∧
+        readMesh (fun i ↦ (i % 32 : ℕ)) 5 (32 * k) v = y % (2 ^ 96))
   | d + 1, k, v, x, y =>
-    if v = 0 ∨ (x = 0 ∧ y = 0) then decide (v = 0 ∧ x = 0 ∧ y = 0) else
+    if v = 0 ∨ (x = 0 ∧ y = 0) then decide (v = 0 ∧ x = 0 ∧ y = 0)
+    else
       let b := (2 ^ 96 : ℤ) ^ (2 ^ d : ℕ)
       let c := (2 ^ 96 : ℤ) ^ (2 ^ (d + 5) : ℕ)
       coarseMeshCheck d k (v % c) (x % b) (y % b) &&
@@ -71,11 +74,11 @@ theorem coarse_check_sound (a : ShortRow) (d k : ℕ) (v x y : ℤ)
     · rw [decide_eq_true_eq] at h
       rw [ite_eq_left h.1, ite_eq_left h.2]
     · next hne =>
-      rw [Bool.and_eq_true] at h
-      have he : 32 * k + 2 ^ (d + 5) = 32 * (k + 2 ^ d) := by
-        rw [pow_add, Nat.left_distrib, Nat.mul_comm 32 (2 ^ d)]
-        rfl
-      rw [ite_eq_right (not_or.mp hne).1, ite_eq_right (not_or.mp hne).2, he]
-      exact congrArg₂ (· + ·) (ih _ _ _ _ h.1) (ih _ _ _ _ h.2)
+        rw [Bool.and_eq_true] at h
+        have he : 32 * k + 2 ^ (d + 5) = 32 * (k + 2 ^ d) := by
+          rw [pow_add, Nat.left_distrib, Nat.mul_comm 32 (2 ^ d)]
+          rfl
+        rw [ite_eq_right (not_or.mp hne).1, ite_eq_right (not_or.mp hne).2, he]
+        exact congrArg₂ (· + ·) (ih _ _ _ _ h.1) (ih _ _ _ _ h.2)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -22,11 +22,11 @@ def tailAdjust (a : ShortRow) (r : ℕ) : ℤ :=
   let x := a.tailNode r 1210
   let p := a.tailSlope r 1210
   let q := a.tailSlope r 1599
-  32 * (a.tailSum r 389 + 4000000000000000000 * x -
-    10400000000000000000 * (|2 * p - x| + |2 * q|) - r * a.G * gammaScale)
+  32 *
+    (a.tailSum r 389 + 4000000000000000000 * x - 10400000000000000000 * (|2 * p - x| + |2 * q|) -
+      r * a.G * gammaScale)
 
-private theorem anchor_nonpos (a : ShortRow) (r : ℕ) :
-    (a.tailNode r 1210 : ℝ) / a.W ≤ 0 := by
+private theorem anchor_nonpos (a : ShortRow) (r : ℕ) : (a.tailNode r 1210 : ℝ) / a.W ≤ 0 := by
   apply div_nonpos_of_nonpos_of_nonneg _ (Nat.cast_nonneg _)
   apply Int.cast_nonpos.mpr
   unfold tailNode
@@ -43,8 +43,8 @@ theorem Valid.adjusted {a : ShortRow} (ha : a.Valid) (hl : a.s * a.n = 1600)
   apply ha.of_tail_sum hl hrh hr
   dsimp only
   have hw : (0 : ℝ) < a.W := Nat.cast_pos.mpr ha.positive
-  rw [min_eq_right (by linarith only [anchor_nonpos a r]), ← mul_div_assoc (2 : ℝ),
-    ← sub_div, ← mul_div_assoc (2 : ℝ), abs_div, abs_div, abs_of_pos hw]
+  rw [min_eq_right (by linarith only [anchor_nonpos a r]), ← mul_div_assoc (2 : ℝ), ← sub_div, ←
+    mul_div_assoc (2 : ℝ), abs_div, abs_div, abs_of_pos hw]
   unfold tailAdjust at h
   dsimp only at h
   push_cast at h

@@ -65,8 +65,7 @@ theorem low_57_single_7459 :
   decide +kernel
 
 private theorem adjustment :
-    lowRow57.tailAdjust 1 = 415275278461083738990549457371109025442389632 := by
-  decide +kernel
+    lowRow57.tailAdjust 1 = 415275278461083738990549457371109025442389632 := by decide +kernel
 
 /-- The gamma and integrated tail correction for row 57 at multiplier 1
 is shared by every prime cutoff in this block. -/

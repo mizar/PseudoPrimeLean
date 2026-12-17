@@ -60,9 +60,9 @@ small primes and the proper powers whose bases are covered. -/
 theorem band_gain_small (v : ℕ → ℤ) (m : ℕ) :
     bandGain v m =
       ((∑ p ∈ directSmall, if p ≤ m then (directRecord p 1).dot (bandBonus v) else 0) +
-        liveSum (fun i ↦ (directRecord (1001 + 2 * i) 1).dot (bandBonus v)) 17 0
-          (directMask % 2 ^ ((m - 999) / 2))) +
-      ∑ x ∈ directPowers, if x.2 ≤ m then (directRecord x.2 x.1).dot (bandBonus v) else 0 := by
+          liveSum (fun i ↦ (directRecord (1001 + 2 * i) 1).dot (bandBonus v)) 17 0
+            (directMask % 2 ^ ((m - 999) / 2))) +
+        ∑ x ∈ directPowers, if x.2 ≤ m then (directRecord x.2 x.1).dot (bandBonus v) else 0 := by
   rw [bandGain, directPairs, directPrimeSum, covered_slots]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

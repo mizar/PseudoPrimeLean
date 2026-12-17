@@ -19,180 +19,131 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- Magnitude block 0 of the packed heights for low row 36,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow36Part0 : ℤ :=
-  (((((0xfffffffffffffffeb33762dbfffffffffffffffebf80efbdffffffffffff
-        * 2 ^ 240 +
-        0xfffecaca831ffffffffffffffffed5354c0ffffffffffffffffedee3127b)
-       * 2 ^ 720 +
-       (0xfffffffffffffffee7e3bfbdfffffffffffffffef03860a5ffffffffffff
-        * 2 ^ 480 +
-        (0xfffef7e08a5ffffffffffffffffefedec35cffffffffffffffff053927e3
-         * 2 ^ 240 +
-         0xffffffffffffffff0af45578ffffffffffffffff10133459ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff149808e8ffffffffffffffff1883b517ffffffffffffffff1bdbd02f
-        * 2 ^ 240 +
-        0xffffffffffffffff1ea2efacffffffffffffffff20d7acdcffffffffffff)
-       * 2 ^ 720 +
-       (0xffff227f2a0effffffffffffffff23994d76ffffffffffffffff24263c02
-        * 2 ^ 480 +
-        (0xffffffffffffffff24263c02ffffffffffffffff23994d76ffffffffffff
-         * 2 ^ 240 +
-         0xffff227f2a0effffffffffffffff20d7acdcffffffffffffffff1ea2efac))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffff1bdbd02fffffffffffffffff1883b517ffffffffffff
-        * 2 ^ 240 +
-        0xffff149808e8ffffffffffffffff10133459ffffffffffffffff0af45578)
-       * 2 ^ 720 +
-       (0xffffffffffffffff053927e3fffffffffffffffefedec35cffffffffffff
-        * 2 ^ 480 +
-        (0xfffef7e08a5ffffffffffffffffef03860a5fffffffffffffffee7e3bfbd
-         * 2 ^ 240 +
-         0xfffffffffffffffedee3127bfffffffffffffffed5354c0fffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffecaca831ffffffffffffffffebf80efbdfffffffffffffffeb33762db
-        * 2 ^ 240 +
-        0xfffffffffffffffea5ea5184fffffffffffffffe97d03ec2ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffe8963bd18fffffffffffffffe7b4b2226fffffffffffffffe6e4339c3
-        * 2 ^ 480 +
-        (0xfffffffffffffffe62d6101bfffffffffffffffe596d1b3affffffffffff
-         * 2 ^ 240 +
-         0xfffe5237f80dfffffffffffffffe4d4b6f04fffffffffffffffe4a9f7286)))))
-    * 2 ^ 4800 +
-    ((((0xfffffffffffffffe4a1e1f96fffffffffffffffe4bbdcdb8ffffffffffff
-        * 2 ^ 240 +
-        0xfffe4f863990fffffffffffffffe557a3ad0fffffffffffffffe5d7e4d44)
-       * 2 ^ 720 +
-       (0xfffffffffffffffe67981f49fffffffffffffffe73bec828ffffffffffff
-        * 2 ^ 480 +
-        (0xfffe81fc2c39fffffffffffffffe923d088bfffffffffffffffea44c4a6c
-         * 2 ^ 240 +
-         0xfffffffffffffffeb8222dccfffffffffffffffecdbd5abeffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffee4fad712fffffffffffffffefd956c13ffffffffffffffff17674134
-        * 2 ^ 240 +
-        0xffffffffffffffff328de7acffffffffffffffff4f7067c8ffffffffffff)
-       * 2 ^ 720 +
-       (0xffff6e58cd20ffffffffffffffff8f1833bfffffffffffffffffb03e90e1
-        * 2 ^ 480 +
-        (0xffffffffffffffffcf2226c7ffffffffffffffffe87fc31effffffffffff
-         * 2 ^ 240 +
-         0xfffff9b22e7400000000000000000230c5ff000000000000000003d7110b))))
-     * 2 ^ 2400 +
-     (((0x0000000000000000020e8dc5fffffffffffffffffff7b057ffffffffffff
-        * 2 ^ 240 +
-        0xffffff1b8171ffffffffffffffffff6b5a73fffffffffffffffffff9f901)
-       * 2 ^ 720 +
-       (0x00000000000000000024f61d00000000000000000003dbffffffffffffff
-        * 2 ^ 480 +
-        (0xffffffe42f62fffffffffffffffffff509b40000000000000000000c0c5a
-         * 2 ^ 240 +
-         0x0000000000000000000bc0a5fffffffffffffffffff7dfa1ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffffff1717c00000000000000000000b5c50000000000000000000daa79
-        * 2 ^ 240 +
-        0x00000000000000000000aef3fffffffffffffffffff91f27ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffffffb64bc00000000000000000005e97500000000000000000003012a
-        * 2 ^ 480 +
-        (0xfffffffffffffffffffb871bffffffffffffffffffff3b1c000000000000
-         * 2 ^ 240 +
-         0x00000003ac7efffffffffffffffffffda36c000000000000000000006e1a))))))
+  (((((0xfffffffffffffffeb33762dbfffffffffffffffebf80efbdffffffffffff * 2 ^ 240 +
+                    0xfffecaca831ffffffffffffffffed5354c0ffffffffffffffffedee3127b) *
+                  2 ^ 720 +
+                (0xfffffffffffffffee7e3bfbdfffffffffffffffef03860a5ffffffffffff * 2 ^ 480 +
+                  (0xfffef7e08a5ffffffffffffffffefedec35cffffffffffffffff053927e3 * 2 ^ 240 +
+                    0xffffffffffffffff0af45578ffffffffffffffff10133459ffffffffffff))) *
+              2 ^ 1200 +
+            ((0xffff149808e8ffffffffffffffff1883b517ffffffffffffffff1bdbd02f * 2 ^ 240 +
+                  0xffffffffffffffff1ea2efacffffffffffffffff20d7acdcffffffffffff) *
+                2 ^ 720 +
+              (0xffff227f2a0effffffffffffffff23994d76ffffffffffffffff24263c02 * 2 ^ 480 +
+                (0xffffffffffffffff24263c02ffffffffffffffff23994d76ffffffffffff * 2 ^ 240 +
+                  0xffff227f2a0effffffffffffffff20d7acdcffffffffffffffff1ea2efac)))) *
+          2 ^ 2400 +
+        (((0xffffffffffffffff1bdbd02fffffffffffffffff1883b517ffffffffffff * 2 ^ 240 +
+                  0xffff149808e8ffffffffffffffff10133459ffffffffffffffff0af45578) *
+                2 ^ 720 +
+              (0xffffffffffffffff053927e3fffffffffffffffefedec35cffffffffffff * 2 ^ 480 +
+                (0xfffef7e08a5ffffffffffffffffef03860a5fffffffffffffffee7e3bfbd * 2 ^ 240 +
+                  0xfffffffffffffffedee3127bfffffffffffffffed5354c0fffffffffffff))) *
+            2 ^ 1200 +
+          ((0xfffecaca831ffffffffffffffffebf80efbdfffffffffffffffeb33762db * 2 ^ 240 +
+                0xfffffffffffffffea5ea5184fffffffffffffffe97d03ec2ffffffffffff) *
+              2 ^ 720 +
+            (0xfffe8963bd18fffffffffffffffe7b4b2226fffffffffffffffe6e4339c3 * 2 ^ 480 +
+              (0xfffffffffffffffe62d6101bfffffffffffffffe596d1b3affffffffffff * 2 ^ 240 +
+                0xfffe5237f80dfffffffffffffffe4d4b6f04fffffffffffffffe4a9f7286))))) *
+      2 ^ 4800 +
+    ((((0xfffffffffffffffe4a1e1f96fffffffffffffffe4bbdcdb8ffffffffffff * 2 ^ 240 +
+                  0xfffe4f863990fffffffffffffffe557a3ad0fffffffffffffffe5d7e4d44) *
+                2 ^ 720 +
+              (0xfffffffffffffffe67981f49fffffffffffffffe73bec828ffffffffffff * 2 ^ 480 +
+                (0xfffe81fc2c39fffffffffffffffe923d088bfffffffffffffffea44c4a6c * 2 ^ 240 +
+                  0xfffffffffffffffeb8222dccfffffffffffffffecdbd5abeffffffffffff))) *
+            2 ^ 1200 +
+          ((0xfffee4fad712fffffffffffffffefd956c13ffffffffffffffff17674134 * 2 ^ 240 +
+                0xffffffffffffffff328de7acffffffffffffffff4f7067c8ffffffffffff) *
+              2 ^ 720 +
+            (0xffff6e58cd20ffffffffffffffff8f1833bfffffffffffffffffb03e90e1 * 2 ^ 480 +
+              (0xffffffffffffffffcf2226c7ffffffffffffffffe87fc31effffffffffff * 2 ^ 240 +
+                0xfffff9b22e7400000000000000000230c5ff000000000000000003d7110b)))) *
+        2 ^ 2400 +
+      (((0x0000000000000000020e8dc5fffffffffffffffffff7b057ffffffffffff * 2 ^ 240 +
+                0xffffff1b8171ffffffffffffffffff6b5a73fffffffffffffffffff9f901) *
+              2 ^ 720 +
+            (0x00000000000000000024f61d00000000000000000003dbffffffffffffff * 2 ^ 480 +
+              (0xffffffe42f62fffffffffffffffffff509b40000000000000000000c0c5a * 2 ^ 240 +
+                0x0000000000000000000bc0a5fffffffffffffffffff7dfa1ffffffffffff))) *
+          2 ^ 1200 +
+        ((0xfffffff1717c00000000000000000000b5c50000000000000000000daa79 * 2 ^ 240 +
+              0x00000000000000000000aef3fffffffffffffffffff91f27ffffffffffff) *
+            2 ^ 720 +
+          (0xfffffffb64bc00000000000000000005e97500000000000000000003012a * 2 ^ 480 +
+            (0xfffffffffffffffffffb871bffffffffffffffffffff3b1c000000000000 * 2 ^ 240 +
+              0x00000003ac7efffffffffffffffffffda36c000000000000000000006e1a))))))
 
 /-- Magnitude block 1 of the packed heights for low row 36,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow36Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000006e19fffffffffffffffffffda36c000000000000)
-       * 2 ^ 720 +
-       (0x00000003ac7effffffffffffffffffff3b1bfffffffffffffffffffb871c
-        * 2 ^ 480 +
-        (0x00000000000000000003012b00000000000000000005e974ffffffffffff
-         * 2 ^ 240 +
-         0xfffffffb64bbfffffffffffffffffff91f2800000000000000000000aef4)))))
-    * 2 ^ 4800 +
-    ((((0x0000000000000000000daa7900000000000000000000b5c4ffffffffffff
-        * 2 ^ 240 +
-        0xfffffff1717bfffffffffffffffffff7dfa20000000000000000000bc0a6)
-       * 2 ^ 720 +
-       (0x0000000000000000000c0c59fffffffffffffffffff509b3ffffffffffff
-        * 2 ^ 480 +
-        (0xffffffe42f6300000000000000000003dc0000000000000000000024f61c
-         * 2 ^ 240 +
-         0xfffffffffffffffffff9f900ffffffffffffffffff6b5a73ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffffff1b8171fffffffffffffffffff7b0580000000000000000020e8dc6
-        * 2 ^ 240 +
-        0x000000000000000003d7110b00000000000000000230c5feffffffffffff)
-       * 2 ^ 720 +
-       (0xfffff9b22e73ffffffffffffffffe87fc31effffffffffffffffcf2226c7
-        * 2 ^ 480 +
-        (0xffffffffffffffffb03e90e1ffffffffffffffff8f1833bfffffffffffff
-         * 2 ^ 240 +
-         0xffff6e58cd20ffffffffffffffff4f7067c8ffffffffffffffff328de7ac))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffff17674134fffffffffffffffefd956c13ffffffffffff
-        * 2 ^ 240 +
-        0xfffee4fad712fffffffffffffffecdbd5abefffffffffffffffeb8222dcc)
-       * 2 ^ 720 +
-       (0xfffffffffffffffea44c4a6cfffffffffffffffe923d088bffffffffffff
-        * 2 ^ 480 +
-        (0xfffe81fc2c39fffffffffffffffe73bec828fffffffffffffffe67981f49
-         * 2 ^ 240 +
-         0xfffffffffffffffe5d7e4d44fffffffffffffffe557a3ad0ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffe4f863990fffffffffffffffe4bbdcdb8fffffffffffffffe4a1e1f96
-        * 2 ^ 240 +
-        0xfffffffffffffffe4a9f7286fffffffffffffffe4d4b6f04ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffe5237f80dfffffffffffffffe596d1b3afffffffffffffffe62d6101b
-        * 2 ^ 480 +
-        (0xfffffffffffffffe6e4339c3fffffffffffffffe7b4b2226ffffffffffff
-         * 2 ^ 240 +
-         0xfffe8963bd18fffffffffffffffe97d03ec2fffffffffffffffea5ea5184))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x000000000000000000006e19fffffffffffffffffffda36c000000000000) *
+              2 ^ 720 +
+            (0x00000003ac7effffffffffffffffffff3b1bfffffffffffffffffffb871c * 2 ^ 480 +
+              (0x00000000000000000003012b00000000000000000005e974ffffffffffff * 2 ^ 240 +
+                0xfffffffb64bbfffffffffffffffffff91f2800000000000000000000aef4))))) *
+      2 ^ 4800 +
+    ((((0x0000000000000000000daa7900000000000000000000b5c4ffffffffffff * 2 ^ 240 +
+                  0xfffffff1717bfffffffffffffffffff7dfa20000000000000000000bc0a6) *
+                2 ^ 720 +
+              (0x0000000000000000000c0c59fffffffffffffffffff509b3ffffffffffff * 2 ^ 480 +
+                (0xffffffe42f6300000000000000000003dc0000000000000000000024f61c * 2 ^ 240 +
+                  0xfffffffffffffffffff9f900ffffffffffffffffff6b5a73ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffffff1b8171fffffffffffffffffff7b0580000000000000000020e8dc6 * 2 ^ 240 +
+                0x000000000000000003d7110b00000000000000000230c5feffffffffffff) *
+              2 ^ 720 +
+            (0xfffff9b22e73ffffffffffffffffe87fc31effffffffffffffffcf2226c7 * 2 ^ 480 +
+              (0xffffffffffffffffb03e90e1ffffffffffffffff8f1833bfffffffffffff * 2 ^ 240 +
+                0xffff6e58cd20ffffffffffffffff4f7067c8ffffffffffffffff328de7ac)))) *
+        2 ^ 2400 +
+      (((0xffffffffffffffff17674134fffffffffffffffefd956c13ffffffffffff * 2 ^ 240 +
+                0xfffee4fad712fffffffffffffffecdbd5abefffffffffffffffeb8222dcc) *
+              2 ^ 720 +
+            (0xfffffffffffffffea44c4a6cfffffffffffffffe923d088bffffffffffff * 2 ^ 480 +
+              (0xfffe81fc2c39fffffffffffffffe73bec828fffffffffffffffe67981f49 * 2 ^ 240 +
+                0xfffffffffffffffe5d7e4d44fffffffffffffffe557a3ad0ffffffffffff))) *
+          2 ^ 1200 +
+        ((0xfffe4f863990fffffffffffffffe4bbdcdb8fffffffffffffffe4a1e1f96 * 2 ^ 240 +
+              0xfffffffffffffffe4a9f7286fffffffffffffffe4d4b6f04ffffffffffff) *
+            2 ^ 720 +
+          (0xfffe5237f80dfffffffffffffffe596d1b3afffffffffffffffe62d6101b * 2 ^ 480 +
+            (0xfffffffffffffffe6e4339c3fffffffffffffffe7b4b2226ffffffffffff * 2 ^ 240 +
+              0xfffe8963bd18fffffffffffffffe97d03ec2fffffffffffffffea5ea5184))))))
 
 /-- The 160 mirrored heights of low row 36 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow36Packed : ℤ :=
-  -(lowRow36Part0 * 2 ^ 0 +
-    lowRow36Part1 * 2 ^ 9600)
+  -(lowRow36Part0 * 2 ^ 0 + lowRow36Part1 * 2 ^ 9600)
 
 /-- Row 36 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow36 : ShortRow :=
-  ⟨160, 10, lowRow36Packed, 7346446441, 28960442154169062001920,
-    58908662208862960775, 6, -127090055920039261399158⟩
+  ⟨160, 10, lowRow36Packed, 7346446441, 28960442154169062001920, 58908662208862960775, 6,
+    -127090055920039261399158⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -200,186 +151,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 36 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_36_valid : lowRow36.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_36_valid : lowRow36.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 39,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow39Part0 : ℤ :=
-  (((((0x0000000000000001308736a00000000000000001257ae948000000000000
-        * 2 ^ 240 +
-        0x00011b455c00000000000000000111be292b000000000000000108d452f0)
-       * 2 ^ 720 +
-       (0x0000000000000001008ab9840000000000000000f8e4912d000000000000
-        * 2 ^ 480 +
-        (0x0000f1dff8fb0000000000000000eb787f1b0000000000000000e5a844e5
-         * 2 ^ 240 +
-         0x0000000000000000e069f9350000000000000000dbba2c8e000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000d798b2850000000000000000d400b3460000000000000000d0efc49a
-        * 2 ^ 240 +
-        0x0000000000000000ce64053d0000000000000000cc5db0f5000000000000)
-       * 2 ^ 720 +
-       (0x0000cada2eb90000000000000000c9d7e1b10000000000000000c957b59b
-        * 2 ^ 480 +
-        (0x0000000000000000c957b59b0000000000000000c9d7e1b1000000000000
-         * 2 ^ 240 +
-         0x0000cada2eb90000000000000000cc5db0f50000000000000000ce64053d))))
-     * 2 ^ 2400 +
-     (((0x0000000000000000d0efc49a0000000000000000d400b346000000000000
-        * 2 ^ 240 +
-        0x0000d798b2850000000000000000dbba2c8e0000000000000000e069f935)
-       * 2 ^ 720 +
-       (0x0000000000000000e5a844e50000000000000000eb787f1b000000000000
-        * 2 ^ 480 +
-        (0x0000f1dff8fb0000000000000000f8e4912d0000000000000001008ab984
-         * 2 ^ 240 +
-         0x000000000000000108d452f0000000000000000111be292b000000000000)))
-      * 2 ^ 1200 +
-      ((0x00011b455c000000000000000001257ae9480000000000000001308736a0
-        * 2 ^ 240 +
-        0x00000000000000013c8ab3cf000000000000000149880f5c000000000000)
-       * 2 ^ 720 +
-       (0x00015751466b0000000000000001657b199400000000000000017372f3c6
-        * 2 ^ 480 +
-        (0x000000000000000180940a3200000000000000018c46f5c6000000000000
-         * 2 ^ 240 +
-         0x00019609d06200000000000000019d9522290000000000000001a2caa953)))))
-    * 2 ^ 4800 +
-    ((((0x0000000000000001a5be15990000000000000001a67f32c3000000000000
-        * 2 ^ 240 +
-        0x0001a51e87df0000000000000001a1a5c64f00000000000000019c13b608)
-       * 2 ^ 720 +
-       (0x0000000000000001946444e400000000000000018a8fb4a2000000000000
-        * 2 ^ 480 +
-        (0x00017ea8284a000000000000000170cc4d3b000000000000000160f884f2
-         * 2 ^ 240 +
-         0x00000000000000014f31881d00000000000000013b98ae7b000000000000)))
-      * 2 ^ 1200 +
-      ((0x0001264ab44400000000000000010f5b1b2f0000000000000000f731b391
-        * 2 ^ 240 +
-        0x0000000000000000ddfa94cf0000000000000000c35187d9000000000000)
-       * 2 ^ 720 +
-       (0x0000a6baec66000000000000000087ec5158000000000000000067814046
-        * 2 ^ 480 +
-        (0x000000000000000047a44b1000000000000000002b007872000000000000
-         * 2 ^ 240 +
-         0x000014046e980000000000000000049912c0fffffffffffffffffd0a8e38))))
-     * 2 ^ 2400 +
-     (((0xfffffffffffffffffba924b6fffffffffffffffffdbd741c000000000000
-        * 2 ^ 240 +
-        0x00000037bf4000000000000000000137fe44000000000000000000c8feb0)
-       * 2 ^ 720 +
-       (0x00000000000000000006cdecffffffffffffffffffadec3dffffffffffff
-        * 2 ^ 480 +
-        (0xffffffe6841200000000000000000037f3740000000000000000001c0c6d
-         * 2 ^ 240 +
-         0xffffffffffffffffffdee424fffffffffffffffffff8c335000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000204be5fffffffffffffffffffade5fffffffffffffffffffea4519
-        * 2 ^ 240 +
-        0x0000000000000000000a245d000000000000000000062193ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffffffe21180000000000000000000ca105ffffffffffffffffffee8d9c
-        * 2 ^ 480 +
-        (0xfffffffffffffffffff1e2d70000000000000000001604b7000000000000
-         * 2 ^ 240 +
-         0x0000000e2ccbffffffffffffffffffe9546800000000000000000004d723))))))
+  (((((0x0000000000000001308736a00000000000000001257ae948000000000000 * 2 ^ 240 +
+                    0x00011b455c00000000000000000111be292b000000000000000108d452f0) *
+                  2 ^ 720 +
+                (0x0000000000000001008ab9840000000000000000f8e4912d000000000000 * 2 ^ 480 +
+                  (0x0000f1dff8fb0000000000000000eb787f1b0000000000000000e5a844e5 * 2 ^ 240 +
+                    0x0000000000000000e069f9350000000000000000dbba2c8e000000000000))) *
+              2 ^ 1200 +
+            ((0x0000d798b2850000000000000000d400b3460000000000000000d0efc49a * 2 ^ 240 +
+                  0x0000000000000000ce64053d0000000000000000cc5db0f5000000000000) *
+                2 ^ 720 +
+              (0x0000cada2eb90000000000000000c9d7e1b10000000000000000c957b59b * 2 ^ 480 +
+                (0x0000000000000000c957b59b0000000000000000c9d7e1b1000000000000 * 2 ^ 240 +
+                  0x0000cada2eb90000000000000000cc5db0f50000000000000000ce64053d)))) *
+          2 ^ 2400 +
+        (((0x0000000000000000d0efc49a0000000000000000d400b346000000000000 * 2 ^ 240 +
+                  0x0000d798b2850000000000000000dbba2c8e0000000000000000e069f935) *
+                2 ^ 720 +
+              (0x0000000000000000e5a844e50000000000000000eb787f1b000000000000 * 2 ^ 480 +
+                (0x0000f1dff8fb0000000000000000f8e4912d0000000000000001008ab984 * 2 ^ 240 +
+                  0x000000000000000108d452f0000000000000000111be292b000000000000))) *
+            2 ^ 1200 +
+          ((0x00011b455c000000000000000001257ae9480000000000000001308736a0 * 2 ^ 240 +
+                0x00000000000000013c8ab3cf000000000000000149880f5c000000000000) *
+              2 ^ 720 +
+            (0x00015751466b0000000000000001657b199400000000000000017372f3c6 * 2 ^ 480 +
+              (0x000000000000000180940a3200000000000000018c46f5c6000000000000 * 2 ^ 240 +
+                0x00019609d06200000000000000019d9522290000000000000001a2caa953))))) *
+      2 ^ 4800 +
+    ((((0x0000000000000001a5be15990000000000000001a67f32c3000000000000 * 2 ^ 240 +
+                  0x0001a51e87df0000000000000001a1a5c64f00000000000000019c13b608) *
+                2 ^ 720 +
+              (0x0000000000000001946444e400000000000000018a8fb4a2000000000000 * 2 ^ 480 +
+                (0x00017ea8284a000000000000000170cc4d3b000000000000000160f884f2 * 2 ^ 240 +
+                  0x00000000000000014f31881d00000000000000013b98ae7b000000000000))) *
+            2 ^ 1200 +
+          ((0x0001264ab44400000000000000010f5b1b2f0000000000000000f731b391 * 2 ^ 240 +
+                0x0000000000000000ddfa94cf0000000000000000c35187d9000000000000) *
+              2 ^ 720 +
+            (0x0000a6baec66000000000000000087ec5158000000000000000067814046 * 2 ^ 480 +
+              (0x000000000000000047a44b1000000000000000002b007872000000000000 * 2 ^ 240 +
+                0x000014046e980000000000000000049912c0fffffffffffffffffd0a8e38)))) *
+        2 ^ 2400 +
+      (((0xfffffffffffffffffba924b6fffffffffffffffffdbd741c000000000000 * 2 ^ 240 +
+                0x00000037bf4000000000000000000137fe44000000000000000000c8feb0) *
+              2 ^ 720 +
+            (0x00000000000000000006cdecffffffffffffffffffadec3dffffffffffff * 2 ^ 480 +
+              (0xffffffe6841200000000000000000037f3740000000000000000001c0c6d * 2 ^ 240 +
+                0xffffffffffffffffffdee424fffffffffffffffffff8c335000000000000))) *
+          2 ^ 1200 +
+        ((0x000000204be5fffffffffffffffffffade5fffffffffffffffffffea4519 * 2 ^ 240 +
+              0x0000000000000000000a245d000000000000000000062193ffffffffffff) *
+            2 ^ 720 +
+          (0xfffffffe21180000000000000000000ca105ffffffffffffffffffee8d9c * 2 ^ 480 +
+            (0xfffffffffffffffffff1e2d70000000000000000001604b7000000000000 * 2 ^ 240 +
+              0x0000000e2ccbffffffffffffffffffe9546800000000000000000004d723))))))
 
 /-- Magnitude block 1 of the packed heights for low row 39,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow39Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x00000000000000000004d722ffffffffffffffffffe95468000000000000)
-       * 2 ^ 720 +
-       (0x0000000e2ccc0000000000000000001604b6fffffffffffffffffff1e2d6
-        * 2 ^ 480 +
-        (0xffffffffffffffffffee8d9d0000000000000000000ca105ffffffffffff
-         * 2 ^ 240 +
-         0xfffffffe21180000000000000000000621940000000000000000000a245c)))))
-    * 2 ^ 4800 +
-    ((((0xffffffffffffffffffea4518fffffffffffffffffffade60000000000000
-        * 2 ^ 240 +
-        0x000000204be5fffffffffffffffffff8c334ffffffffffffffffffdee425)
-       * 2 ^ 720 +
-       (0x0000000000000000001c0c6e00000000000000000037f373ffffffffffff
-        * 2 ^ 480 +
-        (0xffffffe68411ffffffffffffffffffadec3e00000000000000000006cded
-         * 2 ^ 240 +
-         0x000000000000000000c8feb000000000000000000137fe44000000000000)))
-      * 2 ^ 1200 +
-      ((0x00000037bf3ffffffffffffffffffdbd741bfffffffffffffffffba924b6
-        * 2 ^ 240 +
-        0xfffffffffffffffffd0a8e390000000000000000049912c1000000000000)
-       * 2 ^ 720 +
-       (0x000014046e9800000000000000002b007872000000000000000047a44b10
-        * 2 ^ 480 +
-        (0x000000000000000067814046000000000000000087ec5158000000000000
-         * 2 ^ 240 +
-         0x0000a6baec660000000000000000c35187d90000000000000000ddfa94cf))))
-     * 2 ^ 2400 +
-     (((0x0000000000000000f731b39100000000000000010f5b1b2f000000000000
-        * 2 ^ 240 +
-        0x0001264ab44400000000000000013b98ae7b00000000000000014f31881d)
-       * 2 ^ 720 +
-       (0x000000000000000160f884f2000000000000000170cc4d3b000000000000
-        * 2 ^ 480 +
-        (0x00017ea8284a00000000000000018a8fb4a20000000000000001946444e4
-         * 2 ^ 240 +
-         0x00000000000000019c13b6080000000000000001a1a5c64f000000000000)))
-      * 2 ^ 1200 +
-      ((0x0001a51e87df0000000000000001a67f32c30000000000000001a5be1599
-        * 2 ^ 240 +
-        0x0000000000000001a2caa95300000000000000019d952229000000000000)
-       * 2 ^ 720 +
-       (0x00019609d06200000000000000018c46f5c6000000000000000180940a32
-        * 2 ^ 480 +
-        (0x00000000000000017372f3c60000000000000001657b1994000000000000
-         * 2 ^ 240 +
-         0x00015751466b000000000000000149880f5c00000000000000013c8ab3cf))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x00000000000000000004d722ffffffffffffffffffe95468000000000000) *
+              2 ^ 720 +
+            (0x0000000e2ccc0000000000000000001604b6fffffffffffffffffff1e2d6 * 2 ^ 480 +
+              (0xffffffffffffffffffee8d9d0000000000000000000ca105ffffffffffff * 2 ^ 240 +
+                0xfffffffe21180000000000000000000621940000000000000000000a245c))))) *
+      2 ^ 4800 +
+    ((((0xffffffffffffffffffea4518fffffffffffffffffffade60000000000000 * 2 ^ 240 +
+                  0x000000204be5fffffffffffffffffff8c334ffffffffffffffffffdee425) *
+                2 ^ 720 +
+              (0x0000000000000000001c0c6e00000000000000000037f373ffffffffffff * 2 ^ 480 +
+                (0xffffffe68411ffffffffffffffffffadec3e00000000000000000006cded * 2 ^ 240 +
+                  0x000000000000000000c8feb000000000000000000137fe44000000000000))) *
+            2 ^ 1200 +
+          ((0x00000037bf3ffffffffffffffffffdbd741bfffffffffffffffffba924b6 * 2 ^ 240 +
+                0xfffffffffffffffffd0a8e390000000000000000049912c1000000000000) *
+              2 ^ 720 +
+            (0x000014046e9800000000000000002b007872000000000000000047a44b10 * 2 ^ 480 +
+              (0x000000000000000067814046000000000000000087ec5158000000000000 * 2 ^ 240 +
+                0x0000a6baec660000000000000000c35187d90000000000000000ddfa94cf)))) *
+        2 ^ 2400 +
+      (((0x0000000000000000f731b39100000000000000010f5b1b2f000000000000 * 2 ^ 240 +
+                0x0001264ab44400000000000000013b98ae7b00000000000000014f31881d) *
+              2 ^ 720 +
+            (0x000000000000000160f884f2000000000000000170cc4d3b000000000000 * 2 ^ 480 +
+              (0x00017ea8284a00000000000000018a8fb4a20000000000000001946444e4 * 2 ^ 240 +
+                0x00000000000000019c13b6080000000000000001a1a5c64f000000000000))) *
+          2 ^ 1200 +
+        ((0x0001a51e87df0000000000000001a67f32c30000000000000001a5be1599 * 2 ^ 240 +
+              0x0000000000000001a2caa95300000000000000019d952229000000000000) *
+            2 ^ 720 +
+          (0x00019609d06200000000000000018c46f5c6000000000000000180940a32 * 2 ^ 480 +
+            (0x00000000000000017372f3c60000000000000001657b1994000000000000 * 2 ^ 240 +
+              0x00015751466b000000000000000149880f5c00000000000000013c8ab3cf))))))
 
 /-- The 160 mirrored heights of low row 39 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow39Packed : ℤ :=
-  (lowRow39Part0 * 2 ^ 0 +
-    lowRow39Part1 * 2 ^ 9600)
+  (lowRow39Part0 * 2 ^ 0 + lowRow39Part1 * 2 ^ 9600)
 
 /-- Row 39 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow39 : ShortRow :=
-  ⟨160, 10, lowRow39Packed, 7088321219, 26667788819105550271340,
-    55697729587139407721, 6, -116610617807159477394980⟩
+  ⟨160, 10, lowRow39Packed, 7088321219, 26667788819105550271340, 55697729587139407721, 6,
+    -116610617807159477394980⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -387,186 +288,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 39 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_39_valid : lowRow39.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_39_valid : lowRow39.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 41,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow41Part0 : ℤ :=
-  (((((0x0000000000000001336ca8980000000000000001285b194d000000000000
-        * 2 ^ 240 +
-        0x00011df9f4a1000000000000000114410b7600000000000000010b35cdde)
-       * 2 ^ 720 +
-       (0x000000000000000102da14a40000000000000000fb283ae6000000000000
-        * 2 ^ 480 +
-        (0x0000f4175bf50000000000000000eda179f70000000000000000e7c15f30
-         * 2 ^ 240 +
-         0x0000000000000000e27657a50000000000000000ddbd3c46000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000d991726a0000000000000000d5f067ef0000000000000000d2d90b8a
-        * 2 ^ 240 +
-        0x0000000000000000d04875490000000000000000ce3cc7d8000000000000)
-       * 2 ^ 720 +
-       (0x0000ccb5a3de0000000000000000cbb0ecd00000000000000000cb2f6be2
-        * 2 ^ 480 +
-        (0x0000000000000000cb2f6be20000000000000000cbb0ecd0000000000000
-         * 2 ^ 240 +
-         0x0000ccb5a3de0000000000000000ce3cc7d80000000000000000d0487549))))
-     * 2 ^ 2400 +
-     (((0x0000000000000000d2d90b8a0000000000000000d5f067ef000000000000
-        * 2 ^ 240 +
-        0x0000d991726a0000000000000000ddbd3c460000000000000000e27657a5)
-       * 2 ^ 720 +
-       (0x0000000000000000e7c15f300000000000000000eda179f7000000000000
-        * 2 ^ 480 +
-        (0x0000f4175bf50000000000000000fb283ae6000000000000000102da14a4
-         * 2 ^ 240 +
-         0x00000000000000010b35cdde000000000000000114410b76000000000000)))
-      * 2 ^ 1200 +
-      ((0x00011df9f4a10000000000000001285b194d0000000000000001336ca898
-        * 2 ^ 240 +
-        0x00000000000000013f4d766a00000000000000014c24cc2c000000000000)
-       * 2 ^ 720 +
-       (0x00015a0853a7000000000000000168d1f1b80000000000000001780fde45
-        * 2 ^ 480 +
-        (0x00000000000000018711c0090000000000000001951b48ef000000000000
-         * 2 ^ 240 +
-         0x0001a185136d0000000000000001abc74f450000000000000001b39c90a7)))))
-    * 2 ^ 4800 +
-    ((((0x0000000000000001b8fbd9820000000000000001bbeebe38000000000000
-        * 2 ^ 240 +
-        0x0001bc9260720000000000000001baf37c420000000000000001b707aa9d)
-       * 2 ^ 720 +
-       (0x0000000000000001b0c8849f0000000000000001a82b667a000000000000
-        * 2 ^ 480 +
-        (0x00019d569e9f000000000000000190374b7a000000000000000180fadc27
-         * 2 ^ 240 +
-         0x00000000000000016fac56cc00000000000000015c6352a5000000000000)))
-      * 2 ^ 1200 +
-      ((0x0001472ac82d000000000000000130062e330000000000000001170f4340
-        * 2 ^ 240 +
-        0x0000000000000000fcbba8220000000000000000e14b7c2a000000000000)
-       * 2 ^ 720 +
-       (0x0000c4753a870000000000000000a5b6d9a6000000000000000084cb1d76
-        * 2 ^ 480 +
-        (0x00000000000000006285349a00000000000000004127c6c5000000000000
-         * 2 ^ 240 +
-         0x00002401151300000000000000000de511040000000000000000009e902c))))
-     * 2 ^ 2400 +
-     (((0xfffffffffffffffffbcb81d2fffffffffffffffffc8d7a46ffffffffffff
-        * 2 ^ 240 +
-        0xffffff39ef9c0000000000000000010561c5000000000000000000fd7c38)
-       * 2 ^ 720 +
-       (0x0000000000000000001dd91dffffffffffffffffffa2e1f9ffffffffffff
-        * 2 ^ 480 +
-        (0xfffffff04b0b0000000000000000002e512a0000000000000000002afd99
-         * 2 ^ 240 +
-         0xffffffffffffffffffe75875ffffffffffffffffffe6bed2000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000000da7c00000000000000000001619b1ffffffffffffffffffe8f712
-        * 2 ^ 240 +
-        0x000000000000000000023c44000000000000000000122504ffffffffffff)
-       * 2 ^ 720 +
-       (0xffffffec60b3000000000000000000025c340000000000000000000f22b9
-        * 2 ^ 480 +
-        (0xfffffffffffffffffff2c0b9fffffffffffffffffffb1650000000000000
-         * 2 ^ 240 +
-         0x00000011b855ffffffffffffffffffe73af40000000000000000000e3b72))))))
+  (((((0x0000000000000001336ca8980000000000000001285b194d000000000000 * 2 ^ 240 +
+                    0x00011df9f4a1000000000000000114410b7600000000000000010b35cdde) *
+                  2 ^ 720 +
+                (0x000000000000000102da14a40000000000000000fb283ae6000000000000 * 2 ^ 480 +
+                  (0x0000f4175bf50000000000000000eda179f70000000000000000e7c15f30 * 2 ^ 240 +
+                    0x0000000000000000e27657a50000000000000000ddbd3c46000000000000))) *
+              2 ^ 1200 +
+            ((0x0000d991726a0000000000000000d5f067ef0000000000000000d2d90b8a * 2 ^ 240 +
+                  0x0000000000000000d04875490000000000000000ce3cc7d8000000000000) *
+                2 ^ 720 +
+              (0x0000ccb5a3de0000000000000000cbb0ecd00000000000000000cb2f6be2 * 2 ^ 480 +
+                (0x0000000000000000cb2f6be20000000000000000cbb0ecd0000000000000 * 2 ^ 240 +
+                  0x0000ccb5a3de0000000000000000ce3cc7d80000000000000000d0487549)))) *
+          2 ^ 2400 +
+        (((0x0000000000000000d2d90b8a0000000000000000d5f067ef000000000000 * 2 ^ 240 +
+                  0x0000d991726a0000000000000000ddbd3c460000000000000000e27657a5) *
+                2 ^ 720 +
+              (0x0000000000000000e7c15f300000000000000000eda179f7000000000000 * 2 ^ 480 +
+                (0x0000f4175bf50000000000000000fb283ae6000000000000000102da14a4 * 2 ^ 240 +
+                  0x00000000000000010b35cdde000000000000000114410b76000000000000))) *
+            2 ^ 1200 +
+          ((0x00011df9f4a10000000000000001285b194d0000000000000001336ca898 * 2 ^ 240 +
+                0x00000000000000013f4d766a00000000000000014c24cc2c000000000000) *
+              2 ^ 720 +
+            (0x00015a0853a7000000000000000168d1f1b80000000000000001780fde45 * 2 ^ 480 +
+              (0x00000000000000018711c0090000000000000001951b48ef000000000000 * 2 ^ 240 +
+                0x0001a185136d0000000000000001abc74f450000000000000001b39c90a7))))) *
+      2 ^ 4800 +
+    ((((0x0000000000000001b8fbd9820000000000000001bbeebe38000000000000 * 2 ^ 240 +
+                  0x0001bc9260720000000000000001baf37c420000000000000001b707aa9d) *
+                2 ^ 720 +
+              (0x0000000000000001b0c8849f0000000000000001a82b667a000000000000 * 2 ^ 480 +
+                (0x00019d569e9f000000000000000190374b7a000000000000000180fadc27 * 2 ^ 240 +
+                  0x00000000000000016fac56cc00000000000000015c6352a5000000000000))) *
+            2 ^ 1200 +
+          ((0x0001472ac82d000000000000000130062e330000000000000001170f4340 * 2 ^ 240 +
+                0x0000000000000000fcbba8220000000000000000e14b7c2a000000000000) *
+              2 ^ 720 +
+            (0x0000c4753a870000000000000000a5b6d9a6000000000000000084cb1d76 * 2 ^ 480 +
+              (0x00000000000000006285349a00000000000000004127c6c5000000000000 * 2 ^ 240 +
+                0x00002401151300000000000000000de511040000000000000000009e902c)))) *
+        2 ^ 2400 +
+      (((0xfffffffffffffffffbcb81d2fffffffffffffffffc8d7a46ffffffffffff * 2 ^ 240 +
+                0xffffff39ef9c0000000000000000010561c5000000000000000000fd7c38) *
+              2 ^ 720 +
+            (0x0000000000000000001dd91dffffffffffffffffffa2e1f9ffffffffffff * 2 ^ 480 +
+              (0xfffffff04b0b0000000000000000002e512a0000000000000000002afd99 * 2 ^ 240 +
+                0xffffffffffffffffffe75875ffffffffffffffffffe6bed2000000000000))) *
+          2 ^ 1200 +
+        ((0x0000000da7c00000000000000000001619b1ffffffffffffffffffe8f712 * 2 ^ 240 +
+              0x000000000000000000023c44000000000000000000122504ffffffffffff) *
+            2 ^ 720 +
+          (0xffffffec60b3000000000000000000025c340000000000000000000f22b9 * 2 ^ 480 +
+            (0xfffffffffffffffffff2c0b9fffffffffffffffffffb1650000000000000 * 2 ^ 240 +
+              0x00000011b855ffffffffffffffffffe73af40000000000000000000e3b72))))))
 
 /-- Magnitude block 1 of the packed heights for low row 41,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow41Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x0000000000000000000e3b71ffffffffffffffffffe73af4000000000000)
-       * 2 ^ 720 +
-       (0x00000011b855fffffffffffffffffffb164ffffffffffffffffffff2c0ba
-        * 2 ^ 480 +
-        (0x0000000000000000000f22ba000000000000000000025c33ffffffffffff
-         * 2 ^ 240 +
-         0xffffffec60b3000000000000000000122505000000000000000000023c43)))))
-    * 2 ^ 4800 +
-    ((((0xffffffffffffffffffe8f7120000000000000000001619b2000000000000
-        * 2 ^ 240 +
-        0x0000000da7bfffffffffffffffffffe6bed1ffffffffffffffffffe75876)
-       * 2 ^ 720 +
-       (0x0000000000000000002afd9a0000000000000000002e5129ffffffffffff
-        * 2 ^ 480 +
-        (0xfffffff04b0affffffffffffffffffa2e1fa0000000000000000001dd91e
-         * 2 ^ 240 +
-         0x000000000000000000fd7c380000000000000000010561c4ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffffff39ef9bfffffffffffffffffc8d7a46fffffffffffffffffbcb81d3
-        * 2 ^ 240 +
-        0x0000000000000000009e902d00000000000000000de51104000000000000)
-       * 2 ^ 720 +
-       (0x00002401151300000000000000004127c6c500000000000000006285349a
-        * 2 ^ 480 +
-        (0x000000000000000084cb1d760000000000000000a5b6d9a6000000000000
-         * 2 ^ 240 +
-         0x0000c4753a870000000000000000e14b7c2a0000000000000000fcbba822))))
-     * 2 ^ 2400 +
-     (((0x0000000000000001170f4340000000000000000130062e33000000000000
-        * 2 ^ 240 +
-        0x0001472ac82d00000000000000015c6352a500000000000000016fac56cc)
-       * 2 ^ 720 +
-       (0x000000000000000180fadc27000000000000000190374b7a000000000000
-        * 2 ^ 480 +
-        (0x00019d569e9f0000000000000001a82b667a0000000000000001b0c8849f
-         * 2 ^ 240 +
-         0x0000000000000001b707aa9d0000000000000001baf37c42000000000000)))
-      * 2 ^ 1200 +
-      ((0x0001bc9260720000000000000001bbeebe380000000000000001b8fbd982
-        * 2 ^ 240 +
-        0x0000000000000001b39c90a70000000000000001abc74f45000000000000)
-       * 2 ^ 720 +
-       (0x0001a185136d0000000000000001951b48ef00000000000000018711c009
-        * 2 ^ 480 +
-        (0x0000000000000001780fde45000000000000000168d1f1b8000000000000
-         * 2 ^ 240 +
-         0x00015a0853a700000000000000014c24cc2c00000000000000013f4d766a))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x0000000000000000000e3b71ffffffffffffffffffe73af4000000000000) *
+              2 ^ 720 +
+            (0x00000011b855fffffffffffffffffffb164ffffffffffffffffffff2c0ba * 2 ^ 480 +
+              (0x0000000000000000000f22ba000000000000000000025c33ffffffffffff * 2 ^ 240 +
+                0xffffffec60b3000000000000000000122505000000000000000000023c43))))) *
+      2 ^ 4800 +
+    ((((0xffffffffffffffffffe8f7120000000000000000001619b2000000000000 * 2 ^ 240 +
+                  0x0000000da7bfffffffffffffffffffe6bed1ffffffffffffffffffe75876) *
+                2 ^ 720 +
+              (0x0000000000000000002afd9a0000000000000000002e5129ffffffffffff * 2 ^ 480 +
+                (0xfffffff04b0affffffffffffffffffa2e1fa0000000000000000001dd91e * 2 ^ 240 +
+                  0x000000000000000000fd7c380000000000000000010561c4ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffffff39ef9bfffffffffffffffffc8d7a46fffffffffffffffffbcb81d3 * 2 ^ 240 +
+                0x0000000000000000009e902d00000000000000000de51104000000000000) *
+              2 ^ 720 +
+            (0x00002401151300000000000000004127c6c500000000000000006285349a * 2 ^ 480 +
+              (0x000000000000000084cb1d760000000000000000a5b6d9a6000000000000 * 2 ^ 240 +
+                0x0000c4753a870000000000000000e14b7c2a0000000000000000fcbba822)))) *
+        2 ^ 2400 +
+      (((0x0000000000000001170f4340000000000000000130062e33000000000000 * 2 ^ 240 +
+                0x0001472ac82d00000000000000015c6352a500000000000000016fac56cc) *
+              2 ^ 720 +
+            (0x000000000000000180fadc27000000000000000190374b7a000000000000 * 2 ^ 480 +
+              (0x00019d569e9f0000000000000001a82b667a0000000000000001b0c8849f * 2 ^ 240 +
+                0x0000000000000001b707aa9d0000000000000001baf37c42000000000000))) *
+          2 ^ 1200 +
+        ((0x0001bc9260720000000000000001bbeebe380000000000000001b8fbd982 * 2 ^ 240 +
+              0x0000000000000001b39c90a70000000000000001abc74f45000000000000) *
+            2 ^ 720 +
+          (0x0001a185136d0000000000000001951b48ef00000000000000018711c009 * 2 ^ 480 +
+            (0x0000000000000001780fde45000000000000000168d1f1b8000000000000 * 2 ^ 240 +
+              0x00015a0853a700000000000000014c24cc2c00000000000000013f4d766a))))))
 
 /-- The 160 mirrored heights of low row 41 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow41Packed : ℤ :=
-  (lowRow41Part0 * 2 ^ 0 +
-    lowRow41Part1 * 2 ^ 9600)
+  (lowRow41Part0 * 2 ^ 0 + lowRow41Part1 * 2 ^ 9600)
 
 /-- Row 41 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow41 : ShortRow :=
-  ⟨160, 10, lowRow41Packed, 7458676850, 29275250697258919850140,
-    62452381819699882480, 6, -127617004496931967931785⟩
+  ⟨160, 10, lowRow41Packed, 7458676850, 29275250697258919850140, 62452381819699882480, 6,
+    -127617004496931967931785⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -574,186 +425,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 41 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_41_valid : lowRow41.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_41_valid : lowRow41.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 43,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow43Part0 : ℤ :=
-  (((((0x00000000000000012a6810d000000000000000011f9705a5000000000000
-        * 2 ^ 240 +
-        0x00011572c1cb00000000000000010c02c4e1000000000000000103448fb8)
-       * 2 ^ 720 +
-       (0x0000000000000000fb2d2b470000000000000000f3b4a85d000000000000
-        * 2 ^ 480 +
-        (0x0000ecd7aba30000000000000000e691b28b0000000000000000e0de7103
-         * 2 ^ 240 +
-         0x0000000000000000dbbb3c520000000000000000d7253309000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000d31975530000000000000000cf95168f0000000000000000cc94a3c5
-        * 2 ^ 240 +
-        0x0000000000000000ca167b980000000000000000c81a7f03000000000000)
-       * 2 ^ 720 +
-       (0x0000c69f1fa60000000000000000c5a2c5dc0000000000000000c5245b1d
-        * 2 ^ 480 +
-        (0x0000000000000000c5245b1d0000000000000000c5a2c5dc000000000000
-         * 2 ^ 240 +
-         0x0000c69f1fa60000000000000000c81a7f030000000000000000ca167b98))))
-     * 2 ^ 2400 +
-     (((0x0000000000000000cc94a3c50000000000000000cf95168f000000000000
-        * 2 ^ 240 +
-        0x0000d31975530000000000000000d72533090000000000000000dbbb3c52)
-       * 2 ^ 720 +
-       (0x0000000000000000e0de71030000000000000000e691b28b000000000000
-        * 2 ^ 480 +
-        (0x0000ecd7aba30000000000000000f3b4a85d0000000000000000fb2d2b47
-         * 2 ^ 240 +
-         0x000000000000000103448fb800000000000000010c02c4e1000000000000)))
-      * 2 ^ 1200 +
-      ((0x00011572c1cb00000000000000011f9705a500000000000000012a6810d0
-        * 2 ^ 240 +
-        0x000000000000000135e4b9b100000000000000014227a7e2000000000000)
-       * 2 ^ 720 +
-       (0x00014f631edb00000000000000015db8151e00000000000000016d037957
-        * 2 ^ 480 +
-        (0x00000000000000017cd0b12500000000000000018c73687c000000000000
-         * 2 ^ 240 +
-         0x00019b28da4c0000000000000001a8389f7d0000000000000001b313ce4e)))))
-    * 2 ^ 4800 +
-    ((((0x0000000000000001bb6297dc0000000000000001c114e88f000000000000
-        * 2 ^ 240 +
-        0x0001c43f23860000000000000001c50092620000000000000001c361f081)
-       * 2 ^ 720 +
-       (0x0000000000000001bf5566f30000000000000001b8cfd2ac000000000000
-        * 2 ^ 480 +
-        (0x0001afd4aafc0000000000000001a47d9f40000000000000000196d61401
-         * 2 ^ 240 +
-         0x000000000000000186ec85b6000000000000000174d62262000000000000)))
-      * 2 ^ 1200 +
-      ((0x000160ba806600000000000000014a98f99300000000000000013279b932
-        * 2 ^ 240 +
-        0x00000000000000011885589e0000000000000000fd2305a4000000000000)
-       * 2 ^ 720 +
-       (0x0000e085f7130000000000000000c28e187a0000000000000000a2739c01
-        * 2 ^ 480 +
-        (0x0000000000000000800f2e2900000000000000005caa1d4a000000000000
-         * 2 ^ 240 +
-         0x00003b1dddff00000000000000001e9f1efd00000000000000000a0efd05))))
-     * 2 ^ 2400 +
-     (((0xfffffffffffffffffe98768dfffffffffffffffffb468c29ffffffffffff
-        * 2 ^ 240 +
-        0xfffffcf593adffffffffffffffffffcff3c40000000000000000012ed983)
-       * 2 ^ 720 +
-       (0x000000000000000000c7135dfffffffffffffffffff7b8c7ffffffffffff
-        * 2 ^ 480 +
-        (0xffffffc469dc0000000000000000001564820000000000000000002abd43
-         * 2 ^ 240 +
-         0x0000000000000000000e3bc9ffffffffffffffffffeb571cffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffffff53eb000000000000000000001f2e00000000000000000000dabcb
-        * 2 ^ 240 +
-        0x00000000000000000002b24afffffffffffffffffff57b19ffffffffffff)
-       * 2 ^ 720 +
-       (0xffffffffc3720000000000000000000752dffffffffffffffffffffba29b
-        * 2 ^ 480 +
-        (0xfffffffffffffffffff8ebfd000000000000000000091837000000000000
-         * 2 ^ 240 +
-         0x0000000859f5fffffffffffffffffff1cb2000000000000000000004692c))))))
+  (((((0x00000000000000012a6810d000000000000000011f9705a5000000000000 * 2 ^ 240 +
+                    0x00011572c1cb00000000000000010c02c4e1000000000000000103448fb8) *
+                  2 ^ 720 +
+                (0x0000000000000000fb2d2b470000000000000000f3b4a85d000000000000 * 2 ^ 480 +
+                  (0x0000ecd7aba30000000000000000e691b28b0000000000000000e0de7103 * 2 ^ 240 +
+                    0x0000000000000000dbbb3c520000000000000000d7253309000000000000))) *
+              2 ^ 1200 +
+            ((0x0000d31975530000000000000000cf95168f0000000000000000cc94a3c5 * 2 ^ 240 +
+                  0x0000000000000000ca167b980000000000000000c81a7f03000000000000) *
+                2 ^ 720 +
+              (0x0000c69f1fa60000000000000000c5a2c5dc0000000000000000c5245b1d * 2 ^ 480 +
+                (0x0000000000000000c5245b1d0000000000000000c5a2c5dc000000000000 * 2 ^ 240 +
+                  0x0000c69f1fa60000000000000000c81a7f030000000000000000ca167b98)))) *
+          2 ^ 2400 +
+        (((0x0000000000000000cc94a3c50000000000000000cf95168f000000000000 * 2 ^ 240 +
+                  0x0000d31975530000000000000000d72533090000000000000000dbbb3c52) *
+                2 ^ 720 +
+              (0x0000000000000000e0de71030000000000000000e691b28b000000000000 * 2 ^ 480 +
+                (0x0000ecd7aba30000000000000000f3b4a85d0000000000000000fb2d2b47 * 2 ^ 240 +
+                  0x000000000000000103448fb800000000000000010c02c4e1000000000000))) *
+            2 ^ 1200 +
+          ((0x00011572c1cb00000000000000011f9705a500000000000000012a6810d0 * 2 ^ 240 +
+                0x000000000000000135e4b9b100000000000000014227a7e2000000000000) *
+              2 ^ 720 +
+            (0x00014f631edb00000000000000015db8151e00000000000000016d037957 * 2 ^ 480 +
+              (0x00000000000000017cd0b12500000000000000018c73687c000000000000 * 2 ^ 240 +
+                0x00019b28da4c0000000000000001a8389f7d0000000000000001b313ce4e))))) *
+      2 ^ 4800 +
+    ((((0x0000000000000001bb6297dc0000000000000001c114e88f000000000000 * 2 ^ 240 +
+                  0x0001c43f23860000000000000001c50092620000000000000001c361f081) *
+                2 ^ 720 +
+              (0x0000000000000001bf5566f30000000000000001b8cfd2ac000000000000 * 2 ^ 480 +
+                (0x0001afd4aafc0000000000000001a47d9f40000000000000000196d61401 * 2 ^ 240 +
+                  0x000000000000000186ec85b6000000000000000174d62262000000000000))) *
+            2 ^ 1200 +
+          ((0x000160ba806600000000000000014a98f99300000000000000013279b932 * 2 ^ 240 +
+                0x00000000000000011885589e0000000000000000fd2305a4000000000000) *
+              2 ^ 720 +
+            (0x0000e085f7130000000000000000c28e187a0000000000000000a2739c01 * 2 ^ 480 +
+              (0x0000000000000000800f2e2900000000000000005caa1d4a000000000000 * 2 ^ 240 +
+                0x00003b1dddff00000000000000001e9f1efd00000000000000000a0efd05)))) *
+        2 ^ 2400 +
+      (((0xfffffffffffffffffe98768dfffffffffffffffffb468c29ffffffffffff * 2 ^ 240 +
+                0xfffffcf593adffffffffffffffffffcff3c40000000000000000012ed983) *
+              2 ^ 720 +
+            (0x000000000000000000c7135dfffffffffffffffffff7b8c7ffffffffffff * 2 ^ 480 +
+              (0xffffffc469dc0000000000000000001564820000000000000000002abd43 * 2 ^ 240 +
+                0x0000000000000000000e3bc9ffffffffffffffffffeb571cffffffffffff))) *
+          2 ^ 1200 +
+        ((0xfffffff53eb000000000000000000001f2e00000000000000000000dabcb * 2 ^ 240 +
+              0x00000000000000000002b24afffffffffffffffffff57b19ffffffffffff) *
+            2 ^ 720 +
+          (0xffffffffc3720000000000000000000752dffffffffffffffffffffba29b * 2 ^ 480 +
+            (0xfffffffffffffffffff8ebfd000000000000000000091837000000000000 * 2 ^ 240 +
+              0x0000000859f5fffffffffffffffffff1cb2000000000000000000004692c))))))
 
 /-- Magnitude block 1 of the packed heights for low row 43,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow43Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x00000000000000000004692bfffffffffffffffffff1cb20000000000000)
-       * 2 ^ 720 +
-       (0x0000000859f6000000000000000000091836fffffffffffffffffff8ebfc
-        * 2 ^ 480 +
-        (0xfffffffffffffffffffba29c0000000000000000000752dfffffffffffff
-         * 2 ^ 240 +
-         0xffffffffc371fffffffffffffffffff57b1a00000000000000000002b24b)))))
-    * 2 ^ 4800 +
-    ((((0x0000000000000000000dabcb00000000000000000001f2dfffffffffffff
-        * 2 ^ 240 +
-        0xfffffff53eafffffffffffffffffffeb571d0000000000000000000e3bca)
-       * 2 ^ 720 +
-       (0x0000000000000000002abd43000000000000000000156481ffffffffffff
-        * 2 ^ 480 +
-        (0xffffffc469dbfffffffffffffffffff7b8c8000000000000000000c7135e
-         * 2 ^ 240 +
-         0x0000000000000000012ed982ffffffffffffffffffcff3c3ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffffcf593adfffffffffffffffffb468c29fffffffffffffffffe98768e
-        * 2 ^ 240 +
-        0x00000000000000000a0efd0600000000000000001e9f1efd000000000000)
-       * 2 ^ 720 +
-       (0x00003b1dddff00000000000000005caa1d4a0000000000000000800f2e29
-        * 2 ^ 480 +
-        (0x0000000000000000a2739c010000000000000000c28e187a000000000000
-         * 2 ^ 240 +
-         0x0000e085f7130000000000000000fd2305a400000000000000011885589e))))
-     * 2 ^ 2400 +
-     (((0x00000000000000013279b93200000000000000014a98f993000000000000
-        * 2 ^ 240 +
-        0x000160ba8066000000000000000174d62262000000000000000186ec85b6)
-       * 2 ^ 720 +
-       (0x000000000000000196d614010000000000000001a47d9f40000000000000
-        * 2 ^ 480 +
-        (0x0001afd4aafc0000000000000001b8cfd2ac0000000000000001bf5566f3
-         * 2 ^ 240 +
-         0x0000000000000001c361f0810000000000000001c5009262000000000000)))
-      * 2 ^ 1200 +
-      ((0x0001c43f23860000000000000001c114e88f0000000000000001bb6297dc
-        * 2 ^ 240 +
-        0x0000000000000001b313ce4e0000000000000001a8389f7d000000000000)
-       * 2 ^ 720 +
-       (0x00019b28da4c00000000000000018c73687c00000000000000017cd0b125
-        * 2 ^ 480 +
-        (0x00000000000000016d03795700000000000000015db8151e000000000000
-         * 2 ^ 240 +
-         0x00014f631edb00000000000000014227a7e2000000000000000135e4b9b1))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x00000000000000000004692bfffffffffffffffffff1cb20000000000000) *
+              2 ^ 720 +
+            (0x0000000859f6000000000000000000091836fffffffffffffffffff8ebfc * 2 ^ 480 +
+              (0xfffffffffffffffffffba29c0000000000000000000752dfffffffffffff * 2 ^ 240 +
+                0xffffffffc371fffffffffffffffffff57b1a00000000000000000002b24b))))) *
+      2 ^ 4800 +
+    ((((0x0000000000000000000dabcb00000000000000000001f2dfffffffffffff * 2 ^ 240 +
+                  0xfffffff53eafffffffffffffffffffeb571d0000000000000000000e3bca) *
+                2 ^ 720 +
+              (0x0000000000000000002abd43000000000000000000156481ffffffffffff * 2 ^ 480 +
+                (0xffffffc469dbfffffffffffffffffff7b8c8000000000000000000c7135e * 2 ^ 240 +
+                  0x0000000000000000012ed982ffffffffffffffffffcff3c3ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xfffffcf593adfffffffffffffffffb468c29fffffffffffffffffe98768e * 2 ^ 240 +
+                0x00000000000000000a0efd0600000000000000001e9f1efd000000000000) *
+              2 ^ 720 +
+            (0x00003b1dddff00000000000000005caa1d4a0000000000000000800f2e29 * 2 ^ 480 +
+              (0x0000000000000000a2739c010000000000000000c28e187a000000000000 * 2 ^ 240 +
+                0x0000e085f7130000000000000000fd2305a400000000000000011885589e)))) *
+        2 ^ 2400 +
+      (((0x00000000000000013279b93200000000000000014a98f993000000000000 * 2 ^ 240 +
+                0x000160ba8066000000000000000174d62262000000000000000186ec85b6) *
+              2 ^ 720 +
+            (0x000000000000000196d614010000000000000001a47d9f40000000000000 * 2 ^ 480 +
+              (0x0001afd4aafc0000000000000001b8cfd2ac0000000000000001bf5566f3 * 2 ^ 240 +
+                0x0000000000000001c361f0810000000000000001c5009262000000000000))) *
+          2 ^ 1200 +
+        ((0x0001c43f23860000000000000001c114e88f0000000000000001bb6297dc * 2 ^ 240 +
+              0x0000000000000001b313ce4e0000000000000001a8389f7d000000000000) *
+            2 ^ 720 +
+          (0x00019b28da4c00000000000000018c73687c00000000000000017cd0b125 * 2 ^ 480 +
+            (0x00000000000000016d03795700000000000000015db8151e000000000000 * 2 ^ 240 +
+              0x00014f631edb00000000000000014227a7e2000000000000000135e4b9b1))))))
 
 /-- The 160 mirrored heights of low row 43 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow43Packed : ℤ :=
-  (lowRow43Part0 * 2 ^ 0 +
-    lowRow43Part1 * 2 ^ 9600)
+  (lowRow43Part0 * 2 ^ 0 + lowRow43Part1 * 2 ^ 9600)
 
 /-- Row 43 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow43 : ShortRow :=
-  ⟨160, 10, lowRow43Packed, 7600116322, 30073824157214835151920,
-    65697749432236000337, 6, -130603258512958658079254⟩
+  ⟨160, 10, lowRow43Packed, 7600116322, 30073824157214835151920, 65697749432236000337, 6,
+    -130603258512958658079254⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -761,186 +562,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 43 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_43_valid : lowRow43.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_43_valid : lowRow43.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 46,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow46Part0 : ℤ :=
-  (((((0x00000000000000010eaa9608000000000000000104d29904000000000000
-        * 2 ^ 240 +
-        0x0000fba187780000000000000000f316f37d0000000000000000eb29cb61)
-       * 2 ^ 720 +
-       (0x0000000000000000e3d1de300000000000000000dd09044d000000000000
-        * 2 ^ 480 +
-        (0x0000d6cd493c0000000000000000d11c13430000000000000000cbf214a7
-         * 2 ^ 240 +
-         0x0000000000000000c74a7b7f0000000000000000c32167d5000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000bf74e53a0000000000000000bc4398030000000000000000b98ab1a4
-        * 2 ^ 240 +
-        0x0000000000000000b74907520000000000000000b57ca6c7000000000000)
-       * 2 ^ 720 +
-       (0x0000b423911c0000000000000000b33e74bd0000000000000000b2cc0425
-        * 2 ^ 480 +
-        (0x0000000000000000b2cc04250000000000000000b33e74bd000000000000
-         * 2 ^ 240 +
-         0x0000b423911c0000000000000000b57ca6c70000000000000000b7490752))))
-     * 2 ^ 2400 +
-     (((0x0000000000000000b98ab1a40000000000000000bc439803000000000000
-        * 2 ^ 240 +
-        0x0000bf74e53a0000000000000000c32167d50000000000000000c74a7b7f)
-       * 2 ^ 720 +
-       (0x0000000000000000cbf214a70000000000000000d11c1343000000000000
-        * 2 ^ 480 +
-        (0x0000d6cd493c0000000000000000dd09044d0000000000000000e3d1de30
-         * 2 ^ 240 +
-         0x0000000000000000eb29cb610000000000000000f316f37d000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000fba18778000000000000000104d2990400000000000000010eaa9608
-        * 2 ^ 240 +
-        0x000000000000000119253be200000000000000012444aae1000000000000)
-       * 2 ^ 720 +
-       (0x0001301eca3600000000000000013cdb610200000000000000014a9a52ff
-        * 2 ^ 480 +
-        (0x0000000000000001594ed23f000000000000000168a418ca000000000000
-         * 2 ^ 240 +
-         0x000177fd1738000000000000000186944ef6000000000000000193aadb47)))))
-    * 2 ^ 4800 +
-    ((((0x00000000000000019ead17ad0000000000000001a74a28ee000000000000
-        * 2 ^ 240 +
-        0x0001ad5e2f470000000000000001b0f339530000000000000001b2117b23)
-       * 2 ^ 720 +
-       (0x0000000000000001b0ca4eb40000000000000001ad1f14e7000000000000
-        * 2 ^ 480 +
-        (0x0001a710dd1800000000000000019e9d2508000000000000000193c4e68c
-         * 2 ^ 240 +
-         0x0000000000000001869e55e200000000000000017742357b000000000000)))
-      * 2 ^ 1200 +
-      ((0x000165c9050f00000000000000015245a59800000000000000013cb32582
-        * 2 ^ 240 +
-        0x00000000000000012529a92500000000000000010bf3d78b000000000000)
-       * 2 ^ 720 +
-       (0x0000f16e29090000000000000000d5ae299c0000000000000000b848e4aa
-        * 2 ^ 480 +
-        (0x000000000000000098d0dda8000000000000000077583b93000000000000
-         * 2 ^ 240 +
-         0x000055327cd50000000000000000351a154500000000000000001a3c0733))))
-     * 2 ^ 2400 +
-     (((0x00000000000000000765b77ffffffffffffffffffdafe339ffffffffffff
-        * 2 ^ 240 +
-        0xfffffbb021a7fffffffffffffffffdd594df0000000000000000004ac1ea)
-       * 2 ^ 720 +
-       (0x0000000000000000010b3d2d0000000000000000007f3616ffffffffffff
-        * 2 ^ 480 +
-        (0xffffffdc7fe8ffffffffffffffffffd88a5e00000000000000000012f62a
-         * 2 ^ 240 +
-         0x0000000000000000002360f500000000000000000002dd38ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffffffeb60de00000000000000000000bfff0000000000000000000b1225
-        * 2 ^ 240 +
-        0xfffffffffffffffffffc2523000000000000000000008f94ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffffffebe1c000000000000000000019a56ffffffffffffffffffffb30e
-        * 2 ^ 480 +
-        (0xfffffffffffffffffffeed8effffffffffffffffffffe42d000000000000
-         * 2 ^ 240 +
-         0x000000029cccfffffffffffffffffffd75b300000000000000000000e7cb))))))
+  (((((0x00000000000000010eaa9608000000000000000104d29904000000000000 * 2 ^ 240 +
+                    0x0000fba187780000000000000000f316f37d0000000000000000eb29cb61) *
+                  2 ^ 720 +
+                (0x0000000000000000e3d1de300000000000000000dd09044d000000000000 * 2 ^ 480 +
+                  (0x0000d6cd493c0000000000000000d11c13430000000000000000cbf214a7 * 2 ^ 240 +
+                    0x0000000000000000c74a7b7f0000000000000000c32167d5000000000000))) *
+              2 ^ 1200 +
+            ((0x0000bf74e53a0000000000000000bc4398030000000000000000b98ab1a4 * 2 ^ 240 +
+                  0x0000000000000000b74907520000000000000000b57ca6c7000000000000) *
+                2 ^ 720 +
+              (0x0000b423911c0000000000000000b33e74bd0000000000000000b2cc0425 * 2 ^ 480 +
+                (0x0000000000000000b2cc04250000000000000000b33e74bd000000000000 * 2 ^ 240 +
+                  0x0000b423911c0000000000000000b57ca6c70000000000000000b7490752)))) *
+          2 ^ 2400 +
+        (((0x0000000000000000b98ab1a40000000000000000bc439803000000000000 * 2 ^ 240 +
+                  0x0000bf74e53a0000000000000000c32167d50000000000000000c74a7b7f) *
+                2 ^ 720 +
+              (0x0000000000000000cbf214a70000000000000000d11c1343000000000000 * 2 ^ 480 +
+                (0x0000d6cd493c0000000000000000dd09044d0000000000000000e3d1de30 * 2 ^ 240 +
+                  0x0000000000000000eb29cb610000000000000000f316f37d000000000000))) *
+            2 ^ 1200 +
+          ((0x0000fba18778000000000000000104d2990400000000000000010eaa9608 * 2 ^ 240 +
+                0x000000000000000119253be200000000000000012444aae1000000000000) *
+              2 ^ 720 +
+            (0x0001301eca3600000000000000013cdb610200000000000000014a9a52ff * 2 ^ 480 +
+              (0x0000000000000001594ed23f000000000000000168a418ca000000000000 * 2 ^ 240 +
+                0x000177fd1738000000000000000186944ef6000000000000000193aadb47))))) *
+      2 ^ 4800 +
+    ((((0x00000000000000019ead17ad0000000000000001a74a28ee000000000000 * 2 ^ 240 +
+                  0x0001ad5e2f470000000000000001b0f339530000000000000001b2117b23) *
+                2 ^ 720 +
+              (0x0000000000000001b0ca4eb40000000000000001ad1f14e7000000000000 * 2 ^ 480 +
+                (0x0001a710dd1800000000000000019e9d2508000000000000000193c4e68c * 2 ^ 240 +
+                  0x0000000000000001869e55e200000000000000017742357b000000000000))) *
+            2 ^ 1200 +
+          ((0x000165c9050f00000000000000015245a59800000000000000013cb32582 * 2 ^ 240 +
+                0x00000000000000012529a92500000000000000010bf3d78b000000000000) *
+              2 ^ 720 +
+            (0x0000f16e29090000000000000000d5ae299c0000000000000000b848e4aa * 2 ^ 480 +
+              (0x000000000000000098d0dda8000000000000000077583b93000000000000 * 2 ^ 240 +
+                0x000055327cd50000000000000000351a154500000000000000001a3c0733)))) *
+        2 ^ 2400 +
+      (((0x00000000000000000765b77ffffffffffffffffffdafe339ffffffffffff * 2 ^ 240 +
+                0xfffffbb021a7fffffffffffffffffdd594df0000000000000000004ac1ea) *
+              2 ^ 720 +
+            (0x0000000000000000010b3d2d0000000000000000007f3616ffffffffffff * 2 ^ 480 +
+              (0xffffffdc7fe8ffffffffffffffffffd88a5e00000000000000000012f62a * 2 ^ 240 +
+                0x0000000000000000002360f500000000000000000002dd38ffffffffffff))) *
+          2 ^ 1200 +
+        ((0xffffffeb60de00000000000000000000bfff0000000000000000000b1225 * 2 ^ 240 +
+              0xfffffffffffffffffffc2523000000000000000000008f94ffffffffffff) *
+            2 ^ 720 +
+          (0xfffffffebe1c000000000000000000019a56ffffffffffffffffffffb30e * 2 ^ 480 +
+            (0xfffffffffffffffffffeed8effffffffffffffffffffe42d000000000000 * 2 ^ 240 +
+              0x000000029cccfffffffffffffffffffd75b300000000000000000000e7cb))))))
 
 /-- Magnitude block 1 of the packed heights for low row 46,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow46Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x00000000000000000000e7cafffffffffffffffffffd75b3000000000000)
-       * 2 ^ 720 +
-       (0x000000029cccffffffffffffffffffffe42cfffffffffffffffffffeed8e
-        * 2 ^ 480 +
-        (0xffffffffffffffffffffb30f000000000000000000019a56ffffffffffff
-         * 2 ^ 240 +
-         0xfffffffebe1c000000000000000000008f94fffffffffffffffffffc2523)))))
-    * 2 ^ 4800 +
-    ((((0x0000000000000000000b122600000000000000000000bffeffffffffffff
-        * 2 ^ 240 +
-        0xffffffeb60de00000000000000000002dd390000000000000000002360f5)
-       * 2 ^ 720 +
-       (0x00000000000000000012f629ffffffffffffffffffd88a5dffffffffffff
-        * 2 ^ 480 +
-        (0xffffffdc7fe90000000000000000007f36170000000000000000010b3d2d
-         * 2 ^ 240 +
-         0x0000000000000000004ac1e9fffffffffffffffffdd594deffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffffbb021a7fffffffffffffffffdafe33a00000000000000000765b780
-        * 2 ^ 240 +
-        0x00000000000000001a3c07330000000000000000351a1545000000000000)
-       * 2 ^ 720 +
-       (0x000055327cd5000000000000000077583b93000000000000000098d0dda8
-        * 2 ^ 480 +
-        (0x0000000000000000b848e4aa0000000000000000d5ae299c000000000000
-         * 2 ^ 240 +
-         0x0000f16e290900000000000000010bf3d78b00000000000000012529a925))))
-     * 2 ^ 2400 +
-     (((0x00000000000000013cb3258200000000000000015245a598000000000000
-        * 2 ^ 240 +
-        0x000165c9050f00000000000000017742357b0000000000000001869e55e2)
-       * 2 ^ 720 +
-       (0x000000000000000193c4e68c00000000000000019e9d2508000000000000
-        * 2 ^ 480 +
-        (0x0001a710dd180000000000000001ad1f14e70000000000000001b0ca4eb4
-         * 2 ^ 240 +
-         0x0000000000000001b2117b230000000000000001b0f33953000000000000)))
-      * 2 ^ 1200 +
-      ((0x0001ad5e2f470000000000000001a74a28ee00000000000000019ead17ad
-        * 2 ^ 240 +
-        0x000000000000000193aadb47000000000000000186944ef6000000000000)
-       * 2 ^ 720 +
-       (0x000177fd1738000000000000000168a418ca0000000000000001594ed23f
-        * 2 ^ 480 +
-        (0x00000000000000014a9a52ff00000000000000013cdb6102000000000000
-         * 2 ^ 240 +
-         0x0001301eca3600000000000000012444aae1000000000000000119253be2))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x00000000000000000000e7cafffffffffffffffffffd75b3000000000000) *
+              2 ^ 720 +
+            (0x000000029cccffffffffffffffffffffe42cfffffffffffffffffffeed8e * 2 ^ 480 +
+              (0xffffffffffffffffffffb30f000000000000000000019a56ffffffffffff * 2 ^ 240 +
+                0xfffffffebe1c000000000000000000008f94fffffffffffffffffffc2523))))) *
+      2 ^ 4800 +
+    ((((0x0000000000000000000b122600000000000000000000bffeffffffffffff * 2 ^ 240 +
+                  0xffffffeb60de00000000000000000002dd390000000000000000002360f5) *
+                2 ^ 720 +
+              (0x00000000000000000012f629ffffffffffffffffffd88a5dffffffffffff * 2 ^ 480 +
+                (0xffffffdc7fe90000000000000000007f36170000000000000000010b3d2d * 2 ^ 240 +
+                  0x0000000000000000004ac1e9fffffffffffffffffdd594deffffffffffff))) *
+            2 ^ 1200 +
+          ((0xfffffbb021a7fffffffffffffffffdafe33a00000000000000000765b780 * 2 ^ 240 +
+                0x00000000000000001a3c07330000000000000000351a1545000000000000) *
+              2 ^ 720 +
+            (0x000055327cd5000000000000000077583b93000000000000000098d0dda8 * 2 ^ 480 +
+              (0x0000000000000000b848e4aa0000000000000000d5ae299c000000000000 * 2 ^ 240 +
+                0x0000f16e290900000000000000010bf3d78b00000000000000012529a925)))) *
+        2 ^ 2400 +
+      (((0x00000000000000013cb3258200000000000000015245a598000000000000 * 2 ^ 240 +
+                0x000165c9050f00000000000000017742357b0000000000000001869e55e2) *
+              2 ^ 720 +
+            (0x000000000000000193c4e68c00000000000000019e9d2508000000000000 * 2 ^ 480 +
+              (0x0001a710dd180000000000000001ad1f14e70000000000000001b0ca4eb4 * 2 ^ 240 +
+                0x0000000000000001b2117b230000000000000001b0f33953000000000000))) *
+          2 ^ 1200 +
+        ((0x0001ad5e2f470000000000000001a74a28ee00000000000000019ead17ad * 2 ^ 240 +
+              0x000000000000000193aadb47000000000000000186944ef6000000000000) *
+            2 ^ 720 +
+          (0x000177fd1738000000000000000168a418ca0000000000000001594ed23f * 2 ^ 480 +
+            (0x00000000000000014a9a52ff00000000000000013cdb6102000000000000 * 2 ^ 240 +
+              0x0001301eca3600000000000000012444aae1000000000000000119253be2))))))
 
 /-- The 160 mirrored heights of low row 46 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow46Packed : ℤ :=
-  (lowRow46Part0 * 2 ^ 0 +
-    lowRow46Part1 * 2 ^ 9600)
+  (lowRow46Part0 * 2 ^ 0 + lowRow46Part1 * 2 ^ 9600)
 
 /-- Row 46 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow46 : ShortRow :=
-  ⟨160, 10, lowRow46Packed, 7282457379, 27294002743383277050100,
-    61127149254138224708, 6, -118021212639919778589761⟩
+  ⟨160, 10, lowRow46Packed, 7282457379, 27294002743383277050100, 61127149254138224708, 6,
+    -118021212639919778589761⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -948,186 +699,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 46 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_46_valid : lowRow46.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_46_valid : lowRow46.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 53,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow53Part0 : ℤ :=
-  (((((0xffffffffffffffff01e14d0cffffffffffffffff0b189582ffffffffffff
-        * 2 ^ 240 +
-        0xffff13b39f06ffffffffffffffff1bbb229fffffffffffffffff23301873)
-       * 2 ^ 720 +
-       (0xffffffffffffffff2a1638cfffffffffffffffff30739558ffffffffffff
-        * 2 ^ 480 +
-        (0xffff364cb854ffffffffffffffff3ba528a9ffffffffffffffff407ef59e
-         * 2 ^ 240 +
-         0xffffffffffffffff44de5379ffffffffffffffff48c61cb3ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff4c38d85fffffffffffffffff4f388882ffffffffffffffff51c68068
-        * 2 ^ 240 +
-        0xffffffffffffffff53e4eec0ffffffffffffffff5595cd6cffffffffffff)
-       * 2 ^ 720 +
-       (0xffff56d992a9ffffffffffffffff57b0af44ffffffffffffffff581bd61b
-        * 2 ^ 480 +
-        (0xffffffffffffffff581bd61bffffffffffffffff57b0af44ffffffffffff
-         * 2 ^ 240 +
-         0xffff56d992a9ffffffffffffffff5595cd6cffffffffffffffff53e4eec0))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffff51c68068ffffffffffffffff4f388882ffffffffffff
-        * 2 ^ 240 +
-        0xffff4c38d85fffffffffffffffff48c61cb3ffffffffffffffff44de5379)
-       * 2 ^ 720 +
-       (0xffffffffffffffff407ef59effffffffffffffff3ba528a9ffffffffffff
-        * 2 ^ 480 +
-        (0xffff364cb854ffffffffffffffff30739558ffffffffffffffff2a1638cf
-         * 2 ^ 240 +
-         0xffffffffffffffff23301873ffffffffffffffff1bbb229fffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff13b39f06ffffffffffffffff0b189582ffffffffffffffff01e14d0c
-        * 2 ^ 240 +
-        0xfffffffffffffffef802cf4ffffffffffffffffeed7818adffffffffffff)
-       * 2 ^ 720 +
-       (0xfffee2448120fffffffffffffffed66b959bfffffffffffffffec9dafd04
-        * 2 ^ 480 +
-        (0xfffffffffffffffebc6619a8fffffffffffffffeade2863bffffffffffff
-         * 2 ^ 240 +
-         0xfffe9e5c2695fffffffffffffffe8e35af5efffffffffffffffe7e1d3299)))))
-    * 2 ^ 4800 +
-    ((((0xfffffffffffffffe6ee2d392fffffffffffffffe61542054ffffffffffff
-        * 2 ^ 240 +
-        0xfffe561537c5fffffffffffffffe4d7c04d3fffffffffffffffe479a7e2e)
-       * 2 ^ 720 +
-       (0xfffffffffffffffe446201a4fffffffffffffffe43bff042ffffffffffff
-        * 2 ^ 480 +
-        (0xfffe45af0998fffffffffffffffe4a33b144fffffffffffffffe514c2eef
-         * 2 ^ 240 +
-         0xfffffffffffffffe5af434b6fffffffffffffffe671d6b3dffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffe75ba5f98fffffffffffffffe86b16de2fffffffffffffffe99e1262f
-        * 2 ^ 240 +
-        0xfffffffffffffffeaf35f3fdfffffffffffffffec6a2d619ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffee00fd638fffffffffffffffefb246ce5ffffffffffffffff178f71aa
-        * 2 ^ 480 +
-        (0xffffffffffffffff3559c034ffffffffffffffff550d358fffffffffffff
-         * 2 ^ 240 +
-         0xffff7710583effffffffffffffff9a9a910dffffffffffffffffbd499aae))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffffdb9578b7fffffffffffffffff248eeadffffffffffff
-        * 2 ^ 240 +
-        0xffffffb300700000000000000000044df3c30000000000000000032e4d06)
-       * 2 ^ 720 +
-       (0x0000000000000000007b316cffffffffffffffffff16326affffffffffff
-        * 2 ^ 480 +
-        (0xffffff5a125cfffffffffffffffffffcb97700000000000000000017b29e
-         * 2 ^ 240 +
-         0xffffffffffffffffffe85e0cffffffffffffffffffe82640000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000000d0104000000000000000000117ed2ffffffffffffffffffed11ac
-        * 2 ^ 240 +
-        0xffffffffffffffffffee428e00000000000000000011ea7d000000000000)
-       * 2 ^ 720 +
-       (0x0000000d6c4efffffffffffffffffff13313fffffffffffffffffff84ed8
-        * 2 ^ 480 +
-        (0x00000000000000000009b09200000000000000000002e81affffffffffff
-         * 2 ^ 240 +
-         0xfffffffb5c0afffffffffffffffffffe6b02000000000000000000024142))))))
+  (((((0xffffffffffffffff01e14d0cffffffffffffffff0b189582ffffffffffff * 2 ^ 240 +
+                    0xffff13b39f06ffffffffffffffff1bbb229fffffffffffffffff23301873) *
+                  2 ^ 720 +
+                (0xffffffffffffffff2a1638cfffffffffffffffff30739558ffffffffffff * 2 ^ 480 +
+                  (0xffff364cb854ffffffffffffffff3ba528a9ffffffffffffffff407ef59e * 2 ^ 240 +
+                    0xffffffffffffffff44de5379ffffffffffffffff48c61cb3ffffffffffff))) *
+              2 ^ 1200 +
+            ((0xffff4c38d85fffffffffffffffff4f388882ffffffffffffffff51c68068 * 2 ^ 240 +
+                  0xffffffffffffffff53e4eec0ffffffffffffffff5595cd6cffffffffffff) *
+                2 ^ 720 +
+              (0xffff56d992a9ffffffffffffffff57b0af44ffffffffffffffff581bd61b * 2 ^ 480 +
+                (0xffffffffffffffff581bd61bffffffffffffffff57b0af44ffffffffffff * 2 ^ 240 +
+                  0xffff56d992a9ffffffffffffffff5595cd6cffffffffffffffff53e4eec0)))) *
+          2 ^ 2400 +
+        (((0xffffffffffffffff51c68068ffffffffffffffff4f388882ffffffffffff * 2 ^ 240 +
+                  0xffff4c38d85fffffffffffffffff48c61cb3ffffffffffffffff44de5379) *
+                2 ^ 720 +
+              (0xffffffffffffffff407ef59effffffffffffffff3ba528a9ffffffffffff * 2 ^ 480 +
+                (0xffff364cb854ffffffffffffffff30739558ffffffffffffffff2a1638cf * 2 ^ 240 +
+                  0xffffffffffffffff23301873ffffffffffffffff1bbb229fffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffff13b39f06ffffffffffffffff0b189582ffffffffffffffff01e14d0c * 2 ^ 240 +
+                0xfffffffffffffffef802cf4ffffffffffffffffeed7818adffffffffffff) *
+              2 ^ 720 +
+            (0xfffee2448120fffffffffffffffed66b959bfffffffffffffffec9dafd04 * 2 ^ 480 +
+              (0xfffffffffffffffebc6619a8fffffffffffffffeade2863bffffffffffff * 2 ^ 240 +
+                0xfffe9e5c2695fffffffffffffffe8e35af5efffffffffffffffe7e1d3299))))) *
+      2 ^ 4800 +
+    ((((0xfffffffffffffffe6ee2d392fffffffffffffffe61542054ffffffffffff * 2 ^ 240 +
+                  0xfffe561537c5fffffffffffffffe4d7c04d3fffffffffffffffe479a7e2e) *
+                2 ^ 720 +
+              (0xfffffffffffffffe446201a4fffffffffffffffe43bff042ffffffffffff * 2 ^ 480 +
+                (0xfffe45af0998fffffffffffffffe4a33b144fffffffffffffffe514c2eef * 2 ^ 240 +
+                  0xfffffffffffffffe5af434b6fffffffffffffffe671d6b3dffffffffffff))) *
+            2 ^ 1200 +
+          ((0xfffe75ba5f98fffffffffffffffe86b16de2fffffffffffffffe99e1262f * 2 ^ 240 +
+                0xfffffffffffffffeaf35f3fdfffffffffffffffec6a2d619ffffffffffff) *
+              2 ^ 720 +
+            (0xfffee00fd638fffffffffffffffefb246ce5ffffffffffffffff178f71aa * 2 ^ 480 +
+              (0xffffffffffffffff3559c034ffffffffffffffff550d358fffffffffffff * 2 ^ 240 +
+                0xffff7710583effffffffffffffff9a9a910dffffffffffffffffbd499aae)))) *
+        2 ^ 2400 +
+      (((0xffffffffffffffffdb9578b7fffffffffffffffff248eeadffffffffffff * 2 ^ 240 +
+                0xffffffb300700000000000000000044df3c30000000000000000032e4d06) *
+              2 ^ 720 +
+            (0x0000000000000000007b316cffffffffffffffffff16326affffffffffff * 2 ^ 480 +
+              (0xffffff5a125cfffffffffffffffffffcb97700000000000000000017b29e * 2 ^ 240 +
+                0xffffffffffffffffffe85e0cffffffffffffffffffe82640000000000000))) *
+          2 ^ 1200 +
+        ((0x0000000d0104000000000000000000117ed2ffffffffffffffffffed11ac * 2 ^ 240 +
+              0xffffffffffffffffffee428e00000000000000000011ea7d000000000000) *
+            2 ^ 720 +
+          (0x0000000d6c4efffffffffffffffffff13313fffffffffffffffffff84ed8 * 2 ^ 480 +
+            (0x00000000000000000009b09200000000000000000002e81affffffffffff * 2 ^ 240 +
+              0xfffffffb5c0afffffffffffffffffffe6b02000000000000000000024142))))))
 
 /-- Magnitude block 1 of the packed heights for low row 53,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow53Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000024141fffffffffffffffffffe6b01ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffffffb5c0b00000000000000000002e81b00000000000000000009b091
-        * 2 ^ 480 +
-        (0xfffffffffffffffffff84ed7fffffffffffffffffff13314000000000000
-         * 2 ^ 240 +
-         0x0000000d6c4f00000000000000000011ea7cffffffffffffffffffee428d)))))
-    * 2 ^ 4800 +
-    ((((0xffffffffffffffffffed11ad000000000000000000117ed3000000000000
-        * 2 ^ 240 +
-        0x0000000d0103ffffffffffffffffffe8263fffffffffffffffffffe85e0d)
-       * 2 ^ 720 +
-       (0x00000000000000000017b29efffffffffffffffffffcb976ffffffffffff
-        * 2 ^ 480 +
-        (0xffffff5a125cffffffffffffffffff16326b0000000000000000007b316d
-         * 2 ^ 240 +
-         0x0000000000000000032e4d060000000000000000044df3c2ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffffffb3006ffffffffffffffffff248eeadffffffffffffffffdb9578b7
-        * 2 ^ 240 +
-        0xffffffffffffffffbd499aaeffffffffffffffff9a9a910dffffffffffff)
-       * 2 ^ 720 +
-       (0xffff7710583effffffffffffffff550d358fffffffffffffffff3559c034
-        * 2 ^ 480 +
-        (0xffffffffffffffff178f71aafffffffffffffffefb246ce5ffffffffffff
-         * 2 ^ 240 +
-         0xfffee00fd638fffffffffffffffec6a2d619fffffffffffffffeaf35f3fd))))
-     * 2 ^ 2400 +
-     (((0xfffffffffffffffe99e1262ffffffffffffffffe86b16de2ffffffffffff
-        * 2 ^ 240 +
-        0xfffe75ba5f98fffffffffffffffe671d6b3dfffffffffffffffe5af434b6)
-       * 2 ^ 720 +
-       (0xfffffffffffffffe514c2eeffffffffffffffffe4a33b144ffffffffffff
-        * 2 ^ 480 +
-        (0xfffe45af0998fffffffffffffffe43bff042fffffffffffffffe446201a4
-         * 2 ^ 240 +
-         0xfffffffffffffffe479a7e2efffffffffffffffe4d7c04d3ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffe561537c5fffffffffffffffe61542054fffffffffffffffe6ee2d392
-        * 2 ^ 240 +
-        0xfffffffffffffffe7e1d3299fffffffffffffffe8e35af5effffffffffff)
-       * 2 ^ 720 +
-       (0xfffe9e5c2695fffffffffffffffeade2863bfffffffffffffffebc6619a8
-        * 2 ^ 480 +
-        (0xfffffffffffffffec9dafd04fffffffffffffffed66b959bffffffffffff
-         * 2 ^ 240 +
-         0xfffee2448120fffffffffffffffeed7818adfffffffffffffffef802cf4f))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x000000000000000000024141fffffffffffffffffffe6b01ffffffffffff) *
+              2 ^ 720 +
+            (0xfffffffb5c0b00000000000000000002e81b00000000000000000009b091 * 2 ^ 480 +
+              (0xfffffffffffffffffff84ed7fffffffffffffffffff13314000000000000 * 2 ^ 240 +
+                0x0000000d6c4f00000000000000000011ea7cffffffffffffffffffee428d))))) *
+      2 ^ 4800 +
+    ((((0xffffffffffffffffffed11ad000000000000000000117ed3000000000000 * 2 ^ 240 +
+                  0x0000000d0103ffffffffffffffffffe8263fffffffffffffffffffe85e0d) *
+                2 ^ 720 +
+              (0x00000000000000000017b29efffffffffffffffffffcb976ffffffffffff * 2 ^ 480 +
+                (0xffffff5a125cffffffffffffffffff16326b0000000000000000007b316d * 2 ^ 240 +
+                  0x0000000000000000032e4d060000000000000000044df3c2ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffffffb3006ffffffffffffffffff248eeadffffffffffffffffdb9578b7 * 2 ^ 240 +
+                0xffffffffffffffffbd499aaeffffffffffffffff9a9a910dffffffffffff) *
+              2 ^ 720 +
+            (0xffff7710583effffffffffffffff550d358fffffffffffffffff3559c034 * 2 ^ 480 +
+              (0xffffffffffffffff178f71aafffffffffffffffefb246ce5ffffffffffff * 2 ^ 240 +
+                0xfffee00fd638fffffffffffffffec6a2d619fffffffffffffffeaf35f3fd)))) *
+        2 ^ 2400 +
+      (((0xfffffffffffffffe99e1262ffffffffffffffffe86b16de2ffffffffffff * 2 ^ 240 +
+                0xfffe75ba5f98fffffffffffffffe671d6b3dfffffffffffffffe5af434b6) *
+              2 ^ 720 +
+            (0xfffffffffffffffe514c2eeffffffffffffffffe4a33b144ffffffffffff * 2 ^ 480 +
+              (0xfffe45af0998fffffffffffffffe43bff042fffffffffffffffe446201a4 * 2 ^ 240 +
+                0xfffffffffffffffe479a7e2efffffffffffffffe4d7c04d3ffffffffffff))) *
+          2 ^ 1200 +
+        ((0xfffe561537c5fffffffffffffffe61542054fffffffffffffffe6ee2d392 * 2 ^ 240 +
+              0xfffffffffffffffe7e1d3299fffffffffffffffe8e35af5effffffffffff) *
+            2 ^ 720 +
+          (0xfffe9e5c2695fffffffffffffffeade2863bfffffffffffffffebc6619a8 * 2 ^ 480 +
+            (0xfffffffffffffffec9dafd04fffffffffffffffed66b959bffffffffffff * 2 ^ 240 +
+              0xfffee2448120fffffffffffffffeed7818adfffffffffffffffef802cf4f))))))
 
 /-- The 160 mirrored heights of low row 53 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow53Packed : ℤ :=
-  -(lowRow53Part0 * 2 ^ 0 +
-    lowRow53Part1 * 2 ^ 9600)
+  -(lowRow53Part0 * 2 ^ 0 + lowRow53Part1 * 2 ^ 9600)
 
 /-- Row 53 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow53 : ShortRow :=
-  ⟨160, 10, lowRow53Packed, 7453282237, 28090817413264115059100,
-    65268122892477324202, 6, -120612870907459708512892⟩
+  ⟨160, 10, lowRow53Packed, 7453282237, 28090817413264115059100, 65268122892477324202, 6,
+    -120612870907459708512892⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -1135,186 +836,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 53 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_53_valid : lowRow53.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_53_valid : lowRow53.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 54,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow54Part0 : ℤ :=
-  (((((0xffffffffffffffff118ec79affffffffffffffff1a35c733ffffffffffff
-        * 2 ^ 240 +
-        0xffff224b6aecffffffffffffffff29d35fdeffffffffffffffff30d1a711)
-       * 2 ^ 720 +
-       (0xffffffffffffffff374b0ca4ffffffffffffffff3d444fefffffffffffff
-        * 2 ^ 480 +
-        (0xffff42c10246ffffffffffffffff47c43e13ffffffffffffffff4c51a664
-         * 2 ^ 240 +
-         0xffffffffffffffff506c6349ffffffffffffffff54166031ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff57526828ffffffffffffffff5a221feeffffffffffffffff5c8851e1
-        * 2 ^ 240 +
-        0xffffffffffffffff5e85bacbffffffffffffffff601b6cccffffffffffff)
-       * 2 ^ 720 +
-       (0xffff614ab2f3ffffffffffffffff6214acddffffffffffffffff6279e53e
-        * 2 ^ 480 +
-        (0xffffffffffffffff6279e53effffffffffffffff6214acddffffffffffff
-         * 2 ^ 240 +
-         0xffff614ab2f3ffffffffffffffff601b6cccffffffffffffffff5e85bacb))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffff5c8851e1ffffffffffffffff5a221feeffffffffffff
-        * 2 ^ 240 +
-        0xffff57526828ffffffffffffffff54166031ffffffffffffffff506c6349)
-       * 2 ^ 720 +
-       (0xffffffffffffffff4c51a664ffffffffffffffff47c43e13ffffffffffff
-        * 2 ^ 480 +
-        (0xffff42c10246ffffffffffffffff3d444fefffffffffffffffff374b0ca4
-         * 2 ^ 240 +
-         0xffffffffffffffff30d1a711ffffffffffffffff29d35fdeffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff224b6aecffffffffffffffff1a35c733ffffffffffffffff118ec79a
-        * 2 ^ 240 +
-        0xffffffffffffffff084f74f6fffffffffffffffefe6f1675ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffef3e80765fffffffffffffffee8bace10fffffffffffffffedce7c099
-        * 2 ^ 480 +
-        (0xfffffffffffffffed05ea0c7fffffffffffffffec2f802aeffffffffffff
-         * 2 ^ 240 +
-         0xfffeb48dd8d1fffffffffffffffea52d0f54fffffffffffffffe953b6432)))))
-    * 2 ^ 4800 +
-    ((((0xfffffffffffffffe8573d6b6fffffffffffffffe76b98b62ffffffffffff
-        * 2 ^ 240 +
-        0xfffe69da852ffffffffffffffffe5f5ffe85fffffffffffffffe57857d3a)
-       * 2 ^ 720 +
-       (0xfffffffffffffffe524bf323fffffffffffffffe4fa85574ffffffffffff
-        * 2 ^ 480 +
-        (0xfffe4f93a273fffffffffffffffe52144c23fffffffffffffffe5728978d
-         * 2 ^ 240 +
-         0xfffffffffffffffe5ec8a016fffffffffffffffe68eae756ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffe7584de50fffffffffffffffe84876fcefffffffffffffffe95d14d16
-        * 2 ^ 240 +
-        0xfffffffffffffffea945a044fffffffffffffffebed6733affffffffffff)
-       * 2 ^ 720 +
-       (0xfffed6720b71fffffffffffffffeefee1bedffffffffffffffff0af7c11a
-        * 2 ^ 480 +
-        (0xffffffffffffffff2758571bffffffffffffffff45322d28ffffffffffff
-         * 2 ^ 240 +
-         0xffff64f35261ffffffffffffffff86c116fbffffffffffffffffa98c6ce0))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffffcaa819eeffffffffffffffffe652290bffffffffffff
-        * 2 ^ 240 +
-        0xfffff9516abc000000000000000002a0f7d20000000000000000042832c3)
-       * 2 ^ 720 +
-       (0x000000000000000001e02bc4ffffffffffffffffff9e1284ffffffffffff
-        * 2 ^ 480 +
-        (0xffffff101986ffffffffffffffffffa331d9000000000000000000204d02
-         * 2 ^ 240 +
-         0x000000000000000000168f1fffffffffffffffffffe3ddaaffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffffffeadbf80000000000000000000ba7280000000000000000000a51dd
-        * 2 ^ 240 +
-        0xfffffffffffffffffff42534fffffffffffffffffffae804000000000000)
-       * 2 ^ 720 +
-       (0x0000000a760400000000000000000000796cfffffffffffffffffff6b07c
-        * 2 ^ 480 +
-        (0x00000000000000000002cdfe00000000000000000006b9c0ffffffffffff
-         * 2 ^ 240 +
-         0xfffffff9b518ffffffffffffffffffff8f7c00000000000000000001e40f))))))
+  (((((0xffffffffffffffff118ec79affffffffffffffff1a35c733ffffffffffff * 2 ^ 240 +
+                    0xffff224b6aecffffffffffffffff29d35fdeffffffffffffffff30d1a711) *
+                  2 ^ 720 +
+                (0xffffffffffffffff374b0ca4ffffffffffffffff3d444fefffffffffffff * 2 ^ 480 +
+                  (0xffff42c10246ffffffffffffffff47c43e13ffffffffffffffff4c51a664 * 2 ^ 240 +
+                    0xffffffffffffffff506c6349ffffffffffffffff54166031ffffffffffff))) *
+              2 ^ 1200 +
+            ((0xffff57526828ffffffffffffffff5a221feeffffffffffffffff5c8851e1 * 2 ^ 240 +
+                  0xffffffffffffffff5e85bacbffffffffffffffff601b6cccffffffffffff) *
+                2 ^ 720 +
+              (0xffff614ab2f3ffffffffffffffff6214acddffffffffffffffff6279e53e * 2 ^ 480 +
+                (0xffffffffffffffff6279e53effffffffffffffff6214acddffffffffffff * 2 ^ 240 +
+                  0xffff614ab2f3ffffffffffffffff601b6cccffffffffffffffff5e85bacb)))) *
+          2 ^ 2400 +
+        (((0xffffffffffffffff5c8851e1ffffffffffffffff5a221feeffffffffffff * 2 ^ 240 +
+                  0xffff57526828ffffffffffffffff54166031ffffffffffffffff506c6349) *
+                2 ^ 720 +
+              (0xffffffffffffffff4c51a664ffffffffffffffff47c43e13ffffffffffff * 2 ^ 480 +
+                (0xffff42c10246ffffffffffffffff3d444fefffffffffffffffff374b0ca4 * 2 ^ 240 +
+                  0xffffffffffffffff30d1a711ffffffffffffffff29d35fdeffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffff224b6aecffffffffffffffff1a35c733ffffffffffffffff118ec79a * 2 ^ 240 +
+                0xffffffffffffffff084f74f6fffffffffffffffefe6f1675ffffffffffff) *
+              2 ^ 720 +
+            (0xfffef3e80765fffffffffffffffee8bace10fffffffffffffffedce7c099 * 2 ^ 480 +
+              (0xfffffffffffffffed05ea0c7fffffffffffffffec2f802aeffffffffffff * 2 ^ 240 +
+                0xfffeb48dd8d1fffffffffffffffea52d0f54fffffffffffffffe953b6432))))) *
+      2 ^ 4800 +
+    ((((0xfffffffffffffffe8573d6b6fffffffffffffffe76b98b62ffffffffffff * 2 ^ 240 +
+                  0xfffe69da852ffffffffffffffffe5f5ffe85fffffffffffffffe57857d3a) *
+                2 ^ 720 +
+              (0xfffffffffffffffe524bf323fffffffffffffffe4fa85574ffffffffffff * 2 ^ 480 +
+                (0xfffe4f93a273fffffffffffffffe52144c23fffffffffffffffe5728978d * 2 ^ 240 +
+                  0xfffffffffffffffe5ec8a016fffffffffffffffe68eae756ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xfffe7584de50fffffffffffffffe84876fcefffffffffffffffe95d14d16 * 2 ^ 240 +
+                0xfffffffffffffffea945a044fffffffffffffffebed6733affffffffffff) *
+              2 ^ 720 +
+            (0xfffed6720b71fffffffffffffffeefee1bedffffffffffffffff0af7c11a * 2 ^ 480 +
+              (0xffffffffffffffff2758571bffffffffffffffff45322d28ffffffffffff * 2 ^ 240 +
+                0xffff64f35261ffffffffffffffff86c116fbffffffffffffffffa98c6ce0)))) *
+        2 ^ 2400 +
+      (((0xffffffffffffffffcaa819eeffffffffffffffffe652290bffffffffffff * 2 ^ 240 +
+                0xfffff9516abc000000000000000002a0f7d20000000000000000042832c3) *
+              2 ^ 720 +
+            (0x000000000000000001e02bc4ffffffffffffffffff9e1284ffffffffffff * 2 ^ 480 +
+              (0xffffff101986ffffffffffffffffffa331d9000000000000000000204d02 * 2 ^ 240 +
+                0x000000000000000000168f1fffffffffffffffffffe3ddaaffffffffffff))) *
+          2 ^ 1200 +
+        ((0xffffffeadbf80000000000000000000ba7280000000000000000000a51dd * 2 ^ 240 +
+              0xfffffffffffffffffff42534fffffffffffffffffffae804000000000000) *
+            2 ^ 720 +
+          (0x0000000a760400000000000000000000796cfffffffffffffffffff6b07c * 2 ^ 480 +
+            (0x00000000000000000002cdfe00000000000000000006b9c0ffffffffffff * 2 ^ 240 +
+              0xfffffff9b518ffffffffffffffffffff8f7c00000000000000000001e40f))))))
 
 /-- Magnitude block 1 of the packed heights for low row 54,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow54Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x00000000000000000001e40effffffffffffffffffff8f7bffffffffffff)
-       * 2 ^ 720 +
-       (0xfffffff9b51900000000000000000006b9c100000000000000000002cdfd
-        * 2 ^ 480 +
-        (0xfffffffffffffffffff6b07c00000000000000000000796d000000000000
-         * 2 ^ 240 +
-         0x0000000a7603fffffffffffffffffffae803fffffffffffffffffff42535)))))
-    * 2 ^ 4800 +
-    ((((0x0000000000000000000a51de0000000000000000000ba727ffffffffffff
-        * 2 ^ 240 +
-        0xffffffeadbf7ffffffffffffffffffe3ddab000000000000000000168f20)
-       * 2 ^ 720 +
-       (0x000000000000000000204d01ffffffffffffffffffa331d8ffffffffffff
-        * 2 ^ 480 +
-        (0xffffff101986ffffffffffffffffff9e1285000000000000000001e02bc5
-         * 2 ^ 240 +
-         0x0000000000000000042832c3000000000000000002a0f7d1ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffff9516abbffffffffffffffffe652290bffffffffffffffffcaa819ee
-        * 2 ^ 240 +
-        0xffffffffffffffffa98c6ce0ffffffffffffffff86c116fbffffffffffff)
-       * 2 ^ 720 +
-       (0xffff64f35261ffffffffffffffff45322d28ffffffffffffffff2758571b
-        * 2 ^ 480 +
-        (0xffffffffffffffff0af7c11afffffffffffffffeefee1bedffffffffffff
-         * 2 ^ 240 +
-         0xfffed6720b71fffffffffffffffebed6733afffffffffffffffea945a044))))
-     * 2 ^ 2400 +
-     (((0xfffffffffffffffe95d14d16fffffffffffffffe84876fceffffffffffff
-        * 2 ^ 240 +
-        0xfffe7584de50fffffffffffffffe68eae756fffffffffffffffe5ec8a016)
-       * 2 ^ 720 +
-       (0xfffffffffffffffe5728978dfffffffffffffffe52144c23ffffffffffff
-        * 2 ^ 480 +
-        (0xfffe4f93a273fffffffffffffffe4fa85574fffffffffffffffe524bf323
-         * 2 ^ 240 +
-         0xfffffffffffffffe57857d3afffffffffffffffe5f5ffe85ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffe69da852ffffffffffffffffe76b98b62fffffffffffffffe8573d6b6
-        * 2 ^ 240 +
-        0xfffffffffffffffe953b6432fffffffffffffffea52d0f54ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffeb48dd8d1fffffffffffffffec2f802aefffffffffffffffed05ea0c7
-        * 2 ^ 480 +
-        (0xfffffffffffffffedce7c099fffffffffffffffee8bace10ffffffffffff
-         * 2 ^ 240 +
-         0xfffef3e80765fffffffffffffffefe6f1675ffffffffffffffff084f74f6))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x00000000000000000001e40effffffffffffffffffff8f7bffffffffffff) *
+              2 ^ 720 +
+            (0xfffffff9b51900000000000000000006b9c100000000000000000002cdfd * 2 ^ 480 +
+              (0xfffffffffffffffffff6b07c00000000000000000000796d000000000000 * 2 ^ 240 +
+                0x0000000a7603fffffffffffffffffffae803fffffffffffffffffff42535))))) *
+      2 ^ 4800 +
+    ((((0x0000000000000000000a51de0000000000000000000ba727ffffffffffff * 2 ^ 240 +
+                  0xffffffeadbf7ffffffffffffffffffe3ddab000000000000000000168f20) *
+                2 ^ 720 +
+              (0x000000000000000000204d01ffffffffffffffffffa331d8ffffffffffff * 2 ^ 480 +
+                (0xffffff101986ffffffffffffffffff9e1285000000000000000001e02bc5 * 2 ^ 240 +
+                  0x0000000000000000042832c3000000000000000002a0f7d1ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xfffff9516abbffffffffffffffffe652290bffffffffffffffffcaa819ee * 2 ^ 240 +
+                0xffffffffffffffffa98c6ce0ffffffffffffffff86c116fbffffffffffff) *
+              2 ^ 720 +
+            (0xffff64f35261ffffffffffffffff45322d28ffffffffffffffff2758571b * 2 ^ 480 +
+              (0xffffffffffffffff0af7c11afffffffffffffffeefee1bedffffffffffff * 2 ^ 240 +
+                0xfffed6720b71fffffffffffffffebed6733afffffffffffffffea945a044)))) *
+        2 ^ 2400 +
+      (((0xfffffffffffffffe95d14d16fffffffffffffffe84876fceffffffffffff * 2 ^ 240 +
+                0xfffe7584de50fffffffffffffffe68eae756fffffffffffffffe5ec8a016) *
+              2 ^ 720 +
+            (0xfffffffffffffffe5728978dfffffffffffffffe52144c23ffffffffffff * 2 ^ 480 +
+              (0xfffe4f93a273fffffffffffffffe4fa85574fffffffffffffffe524bf323 * 2 ^ 240 +
+                0xfffffffffffffffe57857d3afffffffffffffffe5f5ffe85ffffffffffff))) *
+          2 ^ 1200 +
+        ((0xfffe69da852ffffffffffffffffe76b98b62fffffffffffffffe8573d6b6 * 2 ^ 240 +
+              0xfffffffffffffffe953b6432fffffffffffffffea52d0f54ffffffffffff) *
+            2 ^ 720 +
+          (0xfffeb48dd8d1fffffffffffffffec2f802aefffffffffffffffed05ea0c7 * 2 ^ 480 +
+            (0xfffffffffffffffedce7c099fffffffffffffffee8bace10ffffffffffff * 2 ^ 240 +
+              0xfffef3e80765fffffffffffffffefe6f1675ffffffffffffffff084f74f6))))))
 
 /-- The 160 mirrored heights of low row 54 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow54Packed : ℤ :=
-  -(lowRow54Part0 * 2 ^ 0 +
-    lowRow54Part1 * 2 ^ 9600)
+  -(lowRow54Part0 * 2 ^ 0 + lowRow54Part1 * 2 ^ 9600)
 
 /-- Row 54 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow54 : ShortRow :=
-  ⟨160, 10, lowRow54Packed, 7254859148, 26459789947417066991220,
-    62363269251078198447, 6, -113267617303774043638587⟩
+  ⟨160, 10, lowRow54Packed, 7254859148, 26459789947417066991220, 62363269251078198447, 6,
+    -113267617303774043638587⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -1322,186 +973,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 54 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_54_valid : lowRow54.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_54_valid : lowRow54.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 57,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow57Part0 : ℤ :=
-  (((((0xffffffffffffffff0a2983d8ffffffffffffffff1317e64affffffffffff
-        * 2 ^ 240 +
-        0xffff1b6dec9cffffffffffffffff23302a40ffffffffffffffff2a6578ac)
-       * 2 ^ 720 +
-       (0xffffffffffffffff3113a810ffffffffffffffff373cffd1ffffffffffff
-        * 2 ^ 480 +
-        (0xffff3ce42eadffffffffffffffff420e2c08ffffffffffffffff46bfe109
-         * 2 ^ 240 +
-         0xffffffffffffffff4afcd612ffffffffffffffff4ec3ad4fffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff52184b8bffffffffffffffff54fe0508ffffffffffffffff5777f7c1
-        * 2 ^ 240 +
-        0xffffffffffffffff5985cefcffffffffffffffff5b278ac3ffffffffffff)
-       * 2 ^ 720 +
-       (0xffff5c5f63d8ffffffffffffffff5d2ffe1fffffffffffffffff5d9925d7
-        * 2 ^ 480 +
-        (0xffffffffffffffff5d9925d7ffffffffffffffff5d2ffe1fffffffffffff
-         * 2 ^ 240 +
-         0xffff5c5f63d8ffffffffffffffff5b278ac3ffffffffffffffff5985cefc))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffff5777f7c1ffffffffffffffff54fe0508ffffffffffff
-        * 2 ^ 240 +
-        0xffff52184b8bffffffffffffffff4ec3ad4fffffffffffffffff4afcd612)
-       * 2 ^ 720 +
-       (0xffffffffffffffff46bfe109ffffffffffffffff420e2c08ffffffffffff
-        * 2 ^ 480 +
-        (0xffff3ce42eadffffffffffffffff373cffd1ffffffffffffffff3113a810
-         * 2 ^ 240 +
-         0xffffffffffffffff2a6578acffffffffffffffff23302a40ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff1b6dec9cffffffffffffffff1317e64affffffffffffffff0a2983d8
-        * 2 ^ 240 +
-        0xffffffffffffffff00a069a0fffffffffffffffef675ac9fffffffffffff)
-       * 2 ^ 720 +
-       (0xfffeeb9e07edfffffffffffffffee010b719fffffffffffffffed3d1f136
-        * 2 ^ 480 +
-        (0xfffffffffffffffec6e48ec8fffffffffffffffeb934d171ffffffffffff
-         * 2 ^ 240 +
-         0xfffeaa918ba7fffffffffffffffe9ace8eecfffffffffffffffe8a002dbe)))))
-    * 2 ^ 4800 +
-    ((((0xfffffffffffffffe789ce22dfffffffffffffffe67745ef6ffffffffffff
-        * 2 ^ 240 +
-        0xfffe577df597fffffffffffffffe4996d367fffffffffffffffe3e532351)
-       * 2 ^ 720 +
-       (0xfffffffffffffffe35fb4e76fffffffffffffffe308fddd0ffffffffffff
-        * 2 ^ 480 +
-        (0xfffe2e00dde6fffffffffffffffe2e4393f9fffffffffffffffe31574d23
-         * 2 ^ 240 +
-         0xfffffffffffffffe37449659fffffffffffffffe40020ee0ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffe4b8124fcfffffffffffffffe59add3cafffffffffffffffe6a77f276
-        * 2 ^ 240 +
-        0xfffffffffffffffe7dbed279fffffffffffffffe93687a79ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffeab5c58a9fffffffffffffffec586ff14fffffffffffffffee1b0713b
-        * 2 ^ 480 +
-        (0xfffffffffffffffeff728fa5ffffffffffffffff1eab4f6bffffffffffff
-         * 2 ^ 240 +
-         0xffff3f99f6e6ffffffffffffffff62d6eaa7ffffffffffffffff88377231))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffffadd5242bffffffffffffffffd0373d9bffffffffffff
-        * 2 ^ 240 +
-        0xffffeb6a533cfffffffffffffffffcaea2b8000000000000000003f79377)
-       * 2 ^ 720 +
-       (0x0000000000000000040e5d2900000000000000000148cff0ffffffffffff
-        * 2 ^ 480 +
-        (0xffffff4793e9ffffffffffffffffff1cefb0ffffffffffffffffffc5f18f
-         * 2 ^ 240 +
-         0x00000000000000000022c11effffffffffffffffffff4c01ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffffffe557b0fffffffffffffffffff97d460000000000000000000804b7
-        * 2 ^ 240 +
-        0xffffffffffffffffffff13a0fffffffffffffffffffbe732000000000000)
-       * 2 ^ 720 +
-       (0x000000016c290000000000000000000157d8fffffffffffffffffffe5e88
-        * 2 ^ 480 +
-        (0xfffffffffffffffffffe8438000000000000000000035e92ffffffffffff
-         * 2 ^ 240 +
-         0xffffffff2a53fffffffffffffffffffce76f000000000000000000023963))))))
+  (((((0xffffffffffffffff0a2983d8ffffffffffffffff1317e64affffffffffff * 2 ^ 240 +
+                    0xffff1b6dec9cffffffffffffffff23302a40ffffffffffffffff2a6578ac) *
+                  2 ^ 720 +
+                (0xffffffffffffffff3113a810ffffffffffffffff373cffd1ffffffffffff * 2 ^ 480 +
+                  (0xffff3ce42eadffffffffffffffff420e2c08ffffffffffffffff46bfe109 * 2 ^ 240 +
+                    0xffffffffffffffff4afcd612ffffffffffffffff4ec3ad4fffffffffffff))) *
+              2 ^ 1200 +
+            ((0xffff52184b8bffffffffffffffff54fe0508ffffffffffffffff5777f7c1 * 2 ^ 240 +
+                  0xffffffffffffffff5985cefcffffffffffffffff5b278ac3ffffffffffff) *
+                2 ^ 720 +
+              (0xffff5c5f63d8ffffffffffffffff5d2ffe1fffffffffffffffff5d9925d7 * 2 ^ 480 +
+                (0xffffffffffffffff5d9925d7ffffffffffffffff5d2ffe1fffffffffffff * 2 ^ 240 +
+                  0xffff5c5f63d8ffffffffffffffff5b278ac3ffffffffffffffff5985cefc)))) *
+          2 ^ 2400 +
+        (((0xffffffffffffffff5777f7c1ffffffffffffffff54fe0508ffffffffffff * 2 ^ 240 +
+                  0xffff52184b8bffffffffffffffff4ec3ad4fffffffffffffffff4afcd612) *
+                2 ^ 720 +
+              (0xffffffffffffffff46bfe109ffffffffffffffff420e2c08ffffffffffff * 2 ^ 480 +
+                (0xffff3ce42eadffffffffffffffff373cffd1ffffffffffffffff3113a810 * 2 ^ 240 +
+                  0xffffffffffffffff2a6578acffffffffffffffff23302a40ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffff1b6dec9cffffffffffffffff1317e64affffffffffffffff0a2983d8 * 2 ^ 240 +
+                0xffffffffffffffff00a069a0fffffffffffffffef675ac9fffffffffffff) *
+              2 ^ 720 +
+            (0xfffeeb9e07edfffffffffffffffee010b719fffffffffffffffed3d1f136 * 2 ^ 480 +
+              (0xfffffffffffffffec6e48ec8fffffffffffffffeb934d171ffffffffffff * 2 ^ 240 +
+                0xfffeaa918ba7fffffffffffffffe9ace8eecfffffffffffffffe8a002dbe))))) *
+      2 ^ 4800 +
+    ((((0xfffffffffffffffe789ce22dfffffffffffffffe67745ef6ffffffffffff * 2 ^ 240 +
+                  0xfffe577df597fffffffffffffffe4996d367fffffffffffffffe3e532351) *
+                2 ^ 720 +
+              (0xfffffffffffffffe35fb4e76fffffffffffffffe308fddd0ffffffffffff * 2 ^ 480 +
+                (0xfffe2e00dde6fffffffffffffffe2e4393f9fffffffffffffffe31574d23 * 2 ^ 240 +
+                  0xfffffffffffffffe37449659fffffffffffffffe40020ee0ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xfffe4b8124fcfffffffffffffffe59add3cafffffffffffffffe6a77f276 * 2 ^ 240 +
+                0xfffffffffffffffe7dbed279fffffffffffffffe93687a79ffffffffffff) *
+              2 ^ 720 +
+            (0xfffeab5c58a9fffffffffffffffec586ff14fffffffffffffffee1b0713b * 2 ^ 480 +
+              (0xfffffffffffffffeff728fa5ffffffffffffffff1eab4f6bffffffffffff * 2 ^ 240 +
+                0xffff3f99f6e6ffffffffffffffff62d6eaa7ffffffffffffffff88377231)))) *
+        2 ^ 2400 +
+      (((0xffffffffffffffffadd5242bffffffffffffffffd0373d9bffffffffffff * 2 ^ 240 +
+                0xffffeb6a533cfffffffffffffffffcaea2b8000000000000000003f79377) *
+              2 ^ 720 +
+            (0x0000000000000000040e5d2900000000000000000148cff0ffffffffffff * 2 ^ 480 +
+              (0xffffff4793e9ffffffffffffffffff1cefb0ffffffffffffffffffc5f18f * 2 ^ 240 +
+                0x00000000000000000022c11effffffffffffffffffff4c01ffffffffffff))) *
+          2 ^ 1200 +
+        ((0xffffffe557b0fffffffffffffffffff97d460000000000000000000804b7 * 2 ^ 240 +
+              0xffffffffffffffffffff13a0fffffffffffffffffffbe732000000000000) *
+            2 ^ 720 +
+          (0x000000016c290000000000000000000157d8fffffffffffffffffffe5e88 * 2 ^ 480 +
+            (0xfffffffffffffffffffe8438000000000000000000035e92ffffffffffff * 2 ^ 240 +
+              0xffffffff2a53fffffffffffffffffffce76f000000000000000000023963))))))
 
 /-- Magnitude block 1 of the packed heights for low row 57,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow57Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000023962fffffffffffffffffffce76effffffffffff)
-       * 2 ^ 720 +
-       (0xffffffff2a54000000000000000000035e92fffffffffffffffffffe8437
-        * 2 ^ 480 +
-        (0xfffffffffffffffffffe5e890000000000000000000157d9000000000000
-         * 2 ^ 240 +
-         0x000000016c28fffffffffffffffffffbe731ffffffffffffffffffff13a1)))))
-    * 2 ^ 4800 +
-    ((((0x0000000000000000000804b7fffffffffffffffffff97d45ffffffffffff
-        * 2 ^ 240 +
-        0xffffffe557b0ffffffffffffffffffff4c0200000000000000000022c11e)
-       * 2 ^ 720 +
-       (0xffffffffffffffffffc5f18effffffffffffffffff1cefb0ffffffffffff
-        * 2 ^ 480 +
-        (0xffffff4793ea00000000000000000148cff10000000000000000040e5d29
-         * 2 ^ 240 +
-         0x000000000000000003f79376fffffffffffffffffcaea2b7ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffffeb6a533cffffffffffffffffd0373d9bffffffffffffffffadd5242b
-        * 2 ^ 240 +
-        0xffffffffffffffff88377231ffffffffffffffff62d6eaa7ffffffffffff)
-       * 2 ^ 720 +
-       (0xffff3f99f6e6ffffffffffffffff1eab4f6bfffffffffffffffeff728fa5
-        * 2 ^ 480 +
-        (0xfffffffffffffffee1b0713bfffffffffffffffec586ff14ffffffffffff
-         * 2 ^ 240 +
-         0xfffeab5c58a9fffffffffffffffe93687a79fffffffffffffffe7dbed279))))
-     * 2 ^ 2400 +
-     (((0xfffffffffffffffe6a77f276fffffffffffffffe59add3caffffffffffff
-        * 2 ^ 240 +
-        0xfffe4b8124fcfffffffffffffffe40020ee0fffffffffffffffe37449659)
-       * 2 ^ 720 +
-       (0xfffffffffffffffe31574d23fffffffffffffffe2e4393f9ffffffffffff
-        * 2 ^ 480 +
-        (0xfffe2e00dde6fffffffffffffffe308fddd0fffffffffffffffe35fb4e76
-         * 2 ^ 240 +
-         0xfffffffffffffffe3e532351fffffffffffffffe4996d367ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffe577df597fffffffffffffffe67745ef6fffffffffffffffe789ce22d
-        * 2 ^ 240 +
-        0xfffffffffffffffe8a002dbefffffffffffffffe9ace8eecffffffffffff)
-       * 2 ^ 720 +
-       (0xfffeaa918ba7fffffffffffffffeb934d171fffffffffffffffec6e48ec8
-        * 2 ^ 480 +
-        (0xfffffffffffffffed3d1f136fffffffffffffffee010b719ffffffffffff
-         * 2 ^ 240 +
-         0xfffeeb9e07edfffffffffffffffef675ac9fffffffffffffffff00a069a0))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x000000000000000000023962fffffffffffffffffffce76effffffffffff) *
+              2 ^ 720 +
+            (0xffffffff2a54000000000000000000035e92fffffffffffffffffffe8437 * 2 ^ 480 +
+              (0xfffffffffffffffffffe5e890000000000000000000157d9000000000000 * 2 ^ 240 +
+                0x000000016c28fffffffffffffffffffbe731ffffffffffffffffffff13a1))))) *
+      2 ^ 4800 +
+    ((((0x0000000000000000000804b7fffffffffffffffffff97d45ffffffffffff * 2 ^ 240 +
+                  0xffffffe557b0ffffffffffffffffffff4c0200000000000000000022c11e) *
+                2 ^ 720 +
+              (0xffffffffffffffffffc5f18effffffffffffffffff1cefb0ffffffffffff * 2 ^ 480 +
+                (0xffffff4793ea00000000000000000148cff10000000000000000040e5d29 * 2 ^ 240 +
+                  0x000000000000000003f79376fffffffffffffffffcaea2b7ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffffeb6a533cffffffffffffffffd0373d9bffffffffffffffffadd5242b * 2 ^ 240 +
+                0xffffffffffffffff88377231ffffffffffffffff62d6eaa7ffffffffffff) *
+              2 ^ 720 +
+            (0xffff3f99f6e6ffffffffffffffff1eab4f6bfffffffffffffffeff728fa5 * 2 ^ 480 +
+              (0xfffffffffffffffee1b0713bfffffffffffffffec586ff14ffffffffffff * 2 ^ 240 +
+                0xfffeab5c58a9fffffffffffffffe93687a79fffffffffffffffe7dbed279)))) *
+        2 ^ 2400 +
+      (((0xfffffffffffffffe6a77f276fffffffffffffffe59add3caffffffffffff * 2 ^ 240 +
+                0xfffe4b8124fcfffffffffffffffe40020ee0fffffffffffffffe37449659) *
+              2 ^ 720 +
+            (0xfffffffffffffffe31574d23fffffffffffffffe2e4393f9ffffffffffff * 2 ^ 480 +
+              (0xfffe2e00dde6fffffffffffffffe308fddd0fffffffffffffffe35fb4e76 * 2 ^ 240 +
+                0xfffffffffffffffe3e532351fffffffffffffffe4996d367ffffffffffff))) *
+          2 ^ 1200 +
+        ((0xfffe577df597fffffffffffffffe67745ef6fffffffffffffffe789ce22d * 2 ^ 240 +
+              0xfffffffffffffffe8a002dbefffffffffffffffe9ace8eecffffffffffff) *
+            2 ^ 720 +
+          (0xfffeaa918ba7fffffffffffffffeb934d171fffffffffffffffec6e48ec8 * 2 ^ 480 +
+            (0xfffffffffffffffed3d1f136fffffffffffffffee010b719ffffffffffff * 2 ^ 240 +
+              0xfffeeb9e07edfffffffffffffffef675ac9fffffffffffffffff00a069a0))))))
 
 /-- The 160 mirrored heights of low row 57 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow57Packed : ℤ :=
-  -(lowRow57Part0 * 2 ^ 0 +
-    lowRow57Part1 * 2 ^ 9600)
+  -(lowRow57Part0 * 2 ^ 0 + lowRow57Part1 * 2 ^ 9600)
 
 /-- Row 57 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow57 : ShortRow :=
-  ⟨160, 10, lowRow57Packed, 7818125849, 30436421389468262558260,
-    72972196556754223852, 6, -129800601937716894611616⟩
+  ⟨160, 10, lowRow57Packed, 7818125849, 30436421389468262558260, 72972196556754223852, 6,
+    -129800601937716894611616⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -1509,186 +1110,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 57 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_57_valid : lowRow57.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_57_valid : lowRow57.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 59,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow59Part0 : ℤ :=
-  (((((0xffffffffffffffff0f52407effffffffffffffff1811001dffffffffffff
-        * 2 ^ 240 +
-        0xffff2039d483ffffffffffffffff27d1f194ffffffffffffffff2ee0bb1b)
-       * 2 ^ 720 +
-       (0xffffffffffffffff356adbe8ffffffffffffffff3b729ce9ffffffffffff
-        * 2 ^ 480 +
-        (0xffff40fbdf54ffffffffffffffff460ae419ffffffffffffffff4aa34fb9
-         * 2 ^ 240 +
-         0xffffffffffffffff4ec84149ffffffffffffffff527b38bbffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff55be48a2ffffffffffffffff5894e260ffffffffffffffff5b00fdd2
-        * 2 ^ 240 +
-        0xffffffffffffffff5d0356f0ffffffffffffffff5e9cbf0cffffffffffff)
-       * 2 ^ 720 +
-       (0xffff5fce7e74ffffffffffffffff609a7ebbffffffffffffffff6100f3e4
-        * 2 ^ 480 +
-        (0xffffffffffffffff6100f3e4ffffffffffffffff609a7ebbffffffffffff
-         * 2 ^ 240 +
-         0xffff5fce7e74ffffffffffffffff5e9cbf0cffffffffffffffff5d0356f0))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffff5b00fdd2ffffffffffffffff5894e260ffffffffffff
-        * 2 ^ 240 +
-        0xffff55be48a2ffffffffffffffff527b38bbffffffffffffffff4ec84149)
-       * 2 ^ 720 +
-       (0xffffffffffffffff4aa34fb9ffffffffffffffff460ae419ffffffffffff
-        * 2 ^ 480 +
-        (0xffff40fbdf54ffffffffffffffff3b729ce9ffffffffffffffff356adbe8
-         * 2 ^ 240 +
-         0xffffffffffffffff2ee0bb1bffffffffffffffff27d1f194ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff2039d483ffffffffffffffff1811001dffffffffffffffff0f52407e
-        * 2 ^ 240 +
-        0xffffffffffffffff05fa9deefffffffffffffffefc062e0dffffffffffff)
-       * 2 ^ 720 +
-       (0xfffef16b56aafffffffffffffffee61df66bfffffffffffffffeda19cc19
-        * 2 ^ 480 +
-        (0xfffffffffffffffecd654e1cfffffffffffffffebffe0391ffffffffffff
-         * 2 ^ 240 +
-         0xfffeb1c68fd4fffffffffffffffea28c9b4cfffffffffffffffe922f4b62)))))
-    * 2 ^ 4800 +
-    ((((0xfffffffffffffffe80d51d7afffffffffffffffe6f0b25c1ffffffffffff
-        * 2 ^ 240 +
-        0xfffe5db09f31fffffffffffffffe4dc16720fffffffffffffffe40166f62)
-       * 2 ^ 720 +
-       (0xfffffffffffffffe35381894fffffffffffffffe2d5d9556ffffffffffff
-        * 2 ^ 480 +
-        (0xfffe2887ce06fffffffffffffffe26a4af16fffffffffffffffe27a8dac2
-         * 2 ^ 240 +
-         0xfffffffffffffffe2b9794fdfffffffffffffffe326f9da5ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffe3c2aec63fffffffffffffffe48b99b3efffffffffffffffe5808d4e5
-        * 2 ^ 240 +
-        0xfffffffffffffffe6a04325dfffffffffffffffe7e83e371ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffe956cacc4fffffffffffffffeaeb06149fffffffffffffffeca347f85
-        * 2 ^ 480 +
-        (0xfffffffffffffffee79dba89ffffffffffffffff0691acd8ffffffffffff
-         * 2 ^ 240 +
-         0xffff27110825ffffffffffffffff49946011ffffffffffffffff6e86bd82))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffff950c9a74ffffffffffffffffba93bdb2ffffffffffff
-        * 2 ^ 240 +
-        0xffffdb407047fffffffffffffffff34a62ec000000000000000000d26afc)
-       * 2 ^ 720 +
-       (0x000000000000000004dff0ed000000000000000003244ca2000000000000
-        * 2 ^ 480 +
-        (0x0000003a3120fffffffffffffffffef6a976ffffffffffffffffff632f84
-         * 2 ^ 240 +
-         0x000000000000000000069ff2000000000000000000128f87ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffffffe39fd9ffffffffffffffffffef788a0000000000000000000d14de
-        * 2 ^ 240 +
-        0x000000000000000000004313fffffffffffffffffff3b02c000000000000)
-       * 2 ^ 720 +
-       (0x000000038c3c00000000000000000008eb0efffffffffffffffffff995f0
-        * 2 ^ 480 +
-        (0xfffffffffffffffffff9c97200000000000000000008050e000000000000
-         * 2 ^ 240 +
-         0x000000013968fffffffffffffffffff962960000000000000000000344a7))))))
+  (((((0xffffffffffffffff0f52407effffffffffffffff1811001dffffffffffff * 2 ^ 240 +
+                    0xffff2039d483ffffffffffffffff27d1f194ffffffffffffffff2ee0bb1b) *
+                  2 ^ 720 +
+                (0xffffffffffffffff356adbe8ffffffffffffffff3b729ce9ffffffffffff * 2 ^ 480 +
+                  (0xffff40fbdf54ffffffffffffffff460ae419ffffffffffffffff4aa34fb9 * 2 ^ 240 +
+                    0xffffffffffffffff4ec84149ffffffffffffffff527b38bbffffffffffff))) *
+              2 ^ 1200 +
+            ((0xffff55be48a2ffffffffffffffff5894e260ffffffffffffffff5b00fdd2 * 2 ^ 240 +
+                  0xffffffffffffffff5d0356f0ffffffffffffffff5e9cbf0cffffffffffff) *
+                2 ^ 720 +
+              (0xffff5fce7e74ffffffffffffffff609a7ebbffffffffffffffff6100f3e4 * 2 ^ 480 +
+                (0xffffffffffffffff6100f3e4ffffffffffffffff609a7ebbffffffffffff * 2 ^ 240 +
+                  0xffff5fce7e74ffffffffffffffff5e9cbf0cffffffffffffffff5d0356f0)))) *
+          2 ^ 2400 +
+        (((0xffffffffffffffff5b00fdd2ffffffffffffffff5894e260ffffffffffff * 2 ^ 240 +
+                  0xffff55be48a2ffffffffffffffff527b38bbffffffffffffffff4ec84149) *
+                2 ^ 720 +
+              (0xffffffffffffffff4aa34fb9ffffffffffffffff460ae419ffffffffffff * 2 ^ 480 +
+                (0xffff40fbdf54ffffffffffffffff3b729ce9ffffffffffffffff356adbe8 * 2 ^ 240 +
+                  0xffffffffffffffff2ee0bb1bffffffffffffffff27d1f194ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffff2039d483ffffffffffffffff1811001dffffffffffffffff0f52407e * 2 ^ 240 +
+                0xffffffffffffffff05fa9deefffffffffffffffefc062e0dffffffffffff) *
+              2 ^ 720 +
+            (0xfffef16b56aafffffffffffffffee61df66bfffffffffffffffeda19cc19 * 2 ^ 480 +
+              (0xfffffffffffffffecd654e1cfffffffffffffffebffe0391ffffffffffff * 2 ^ 240 +
+                0xfffeb1c68fd4fffffffffffffffea28c9b4cfffffffffffffffe922f4b62))))) *
+      2 ^ 4800 +
+    ((((0xfffffffffffffffe80d51d7afffffffffffffffe6f0b25c1ffffffffffff * 2 ^ 240 +
+                  0xfffe5db09f31fffffffffffffffe4dc16720fffffffffffffffe40166f62) *
+                2 ^ 720 +
+              (0xfffffffffffffffe35381894fffffffffffffffe2d5d9556ffffffffffff * 2 ^ 480 +
+                (0xfffe2887ce06fffffffffffffffe26a4af16fffffffffffffffe27a8dac2 * 2 ^ 240 +
+                  0xfffffffffffffffe2b9794fdfffffffffffffffe326f9da5ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xfffe3c2aec63fffffffffffffffe48b99b3efffffffffffffffe5808d4e5 * 2 ^ 240 +
+                0xfffffffffffffffe6a04325dfffffffffffffffe7e83e371ffffffffffff) *
+              2 ^ 720 +
+            (0xfffe956cacc4fffffffffffffffeaeb06149fffffffffffffffeca347f85 * 2 ^ 480 +
+              (0xfffffffffffffffee79dba89ffffffffffffffff0691acd8ffffffffffff * 2 ^ 240 +
+                0xffff27110825ffffffffffffffff49946011ffffffffffffffff6e86bd82)))) *
+        2 ^ 2400 +
+      (((0xffffffffffffffff950c9a74ffffffffffffffffba93bdb2ffffffffffff * 2 ^ 240 +
+                0xffffdb407047fffffffffffffffff34a62ec000000000000000000d26afc) *
+              2 ^ 720 +
+            (0x000000000000000004dff0ed000000000000000003244ca2000000000000 * 2 ^ 480 +
+              (0x0000003a3120fffffffffffffffffef6a976ffffffffffffffffff632f84 * 2 ^ 240 +
+                0x000000000000000000069ff2000000000000000000128f87ffffffffffff))) *
+          2 ^ 1200 +
+        ((0xffffffe39fd9ffffffffffffffffffef788a0000000000000000000d14de * 2 ^ 240 +
+              0x000000000000000000004313fffffffffffffffffff3b02c000000000000) *
+            2 ^ 720 +
+          (0x000000038c3c00000000000000000008eb0efffffffffffffffffff995f0 * 2 ^ 480 +
+            (0xfffffffffffffffffff9c97200000000000000000008050e000000000000 * 2 ^ 240 +
+              0x000000013968fffffffffffffffffff962960000000000000000000344a7))))))
 
 /-- Magnitude block 1 of the packed heights for low row 59,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow59Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x0000000000000000000344a6fffffffffffffffffff96296000000000000)
-       * 2 ^ 720 +
-       (0x00000001396900000000000000000008050dfffffffffffffffffff9c971
-        * 2 ^ 480 +
-        (0xfffffffffffffffffff995f100000000000000000008eb0f000000000000
-         * 2 ^ 240 +
-         0x000000038c3bfffffffffffffffffff3b02c000000000000000000004314)))))
-    * 2 ^ 4800 +
-    ((((0x0000000000000000000d14ddffffffffffffffffffef7889ffffffffffff
-        * 2 ^ 240 +
-        0xffffffe39fda000000000000000000128f88000000000000000000069ff1)
-       * 2 ^ 720 +
-       (0xffffffffffffffffff632f83fffffffffffffffffef6a977000000000000
-        * 2 ^ 480 +
-        (0x0000003a3121000000000000000003244ca2000000000000000004dff0ed
-         * 2 ^ 240 +
-         0x000000000000000000d26afbfffffffffffffffff34a62ebffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffffdb407047ffffffffffffffffba93bdb2ffffffffffffffff950c9a74
-        * 2 ^ 240 +
-        0xffffffffffffffff6e86bd82ffffffffffffffff49946011ffffffffffff)
-       * 2 ^ 720 +
-       (0xffff27110825ffffffffffffffff0691acd8fffffffffffffffee79dba89
-        * 2 ^ 480 +
-        (0xfffffffffffffffeca347f85fffffffffffffffeaeb06149ffffffffffff
-         * 2 ^ 240 +
-         0xfffe956cacc4fffffffffffffffe7e83e371fffffffffffffffe6a04325d))))
-     * 2 ^ 2400 +
-     (((0xfffffffffffffffe5808d4e5fffffffffffffffe48b99b3effffffffffff
-        * 2 ^ 240 +
-        0xfffe3c2aec63fffffffffffffffe326f9da5fffffffffffffffe2b9794fd)
-       * 2 ^ 720 +
-       (0xfffffffffffffffe27a8dac2fffffffffffffffe26a4af16ffffffffffff
-        * 2 ^ 480 +
-        (0xfffe2887ce06fffffffffffffffe2d5d9556fffffffffffffffe35381894
-         * 2 ^ 240 +
-         0xfffffffffffffffe40166f62fffffffffffffffe4dc16720ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffe5db09f31fffffffffffffffe6f0b25c1fffffffffffffffe80d51d7a
-        * 2 ^ 240 +
-        0xfffffffffffffffe922f4b62fffffffffffffffea28c9b4cffffffffffff)
-       * 2 ^ 720 +
-       (0xfffeb1c68fd4fffffffffffffffebffe0391fffffffffffffffecd654e1c
-        * 2 ^ 480 +
-        (0xfffffffffffffffeda19cc19fffffffffffffffee61df66bffffffffffff
-         * 2 ^ 240 +
-         0xfffef16b56aafffffffffffffffefc062e0dffffffffffffffff05fa9dee))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x0000000000000000000344a6fffffffffffffffffff96296000000000000) *
+              2 ^ 720 +
+            (0x00000001396900000000000000000008050dfffffffffffffffffff9c971 * 2 ^ 480 +
+              (0xfffffffffffffffffff995f100000000000000000008eb0f000000000000 * 2 ^ 240 +
+                0x000000038c3bfffffffffffffffffff3b02c000000000000000000004314))))) *
+      2 ^ 4800 +
+    ((((0x0000000000000000000d14ddffffffffffffffffffef7889ffffffffffff * 2 ^ 240 +
+                  0xffffffe39fda000000000000000000128f88000000000000000000069ff1) *
+                2 ^ 720 +
+              (0xffffffffffffffffff632f83fffffffffffffffffef6a977000000000000 * 2 ^ 480 +
+                (0x0000003a3121000000000000000003244ca2000000000000000004dff0ed * 2 ^ 240 +
+                  0x000000000000000000d26afbfffffffffffffffff34a62ebffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffffdb407047ffffffffffffffffba93bdb2ffffffffffffffff950c9a74 * 2 ^ 240 +
+                0xffffffffffffffff6e86bd82ffffffffffffffff49946011ffffffffffff) *
+              2 ^ 720 +
+            (0xffff27110825ffffffffffffffff0691acd8fffffffffffffffee79dba89 * 2 ^ 480 +
+              (0xfffffffffffffffeca347f85fffffffffffffffeaeb06149ffffffffffff * 2 ^ 240 +
+                0xfffe956cacc4fffffffffffffffe7e83e371fffffffffffffffe6a04325d)))) *
+        2 ^ 2400 +
+      (((0xfffffffffffffffe5808d4e5fffffffffffffffe48b99b3effffffffffff * 2 ^ 240 +
+                0xfffe3c2aec63fffffffffffffffe326f9da5fffffffffffffffe2b9794fd) *
+              2 ^ 720 +
+            (0xfffffffffffffffe27a8dac2fffffffffffffffe26a4af16ffffffffffff * 2 ^ 480 +
+              (0xfffe2887ce06fffffffffffffffe2d5d9556fffffffffffffffe35381894 * 2 ^ 240 +
+                0xfffffffffffffffe40166f62fffffffffffffffe4dc16720ffffffffffff))) *
+          2 ^ 1200 +
+        ((0xfffe5db09f31fffffffffffffffe6f0b25c1fffffffffffffffe80d51d7a * 2 ^ 240 +
+              0xfffffffffffffffe922f4b62fffffffffffffffea28c9b4cffffffffffff) *
+            2 ^ 720 +
+          (0xfffeb1c68fd4fffffffffffffffebffe0391fffffffffffffffecd654e1c * 2 ^ 480 +
+            (0xfffffffffffffffeda19cc19fffffffffffffffee61df66bffffffffffff * 2 ^ 240 +
+              0xfffef16b56aafffffffffffffffefc062e0dffffffffffffffff05fa9dee))))))
 
 /-- The 160 mirrored heights of low row 59 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow59Packed : ℤ :=
-  -(lowRow59Part0 * 2 ^ 0 +
-    lowRow59Part1 * 2 ^ 9600)
+  -(lowRow59Part0 * 2 ^ 0 + lowRow59Part1 * 2 ^ 9600)
 
 /-- Row 59 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow59 : ShortRow :=
-  ⟨160, 10, lowRow59Packed, 7941607657, 31172397711764581891800,
-    75707217915954753553, 6, -132539742183195005124317⟩
+  ⟨160, 10, lowRow59Packed, 7941607657, 31172397711764581891800, 75707217915954753553, 6,
+    -132539742183195005124317⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -1696,186 +1247,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 59 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_59_valid : lowRow59.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_59_valid : lowRow59.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 61,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow61Part0 : ℤ :=
-  (((((0xffffffffffffffff1d4c3432ffffffffffffffff25860840ffffffffffff
-        * 2 ^ 240 +
-        0xffff2d352a4affffffffffffffff345ee55bffffffffffffffff3b06114b)
-       * 2 ^ 720 +
-       (0xffffffffffffffff412cd325ffffffffffffffff46d9f697ffffffffffff
-        * 2 ^ 480 +
-        (0xffff4c12173bffffffffffffffff50d71419ffffffffffffffff552b18c8
-         * 2 ^ 240 +
-         0xffffffffffffffff5910f127ffffffffffffffff5c8cb20bffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff5fa0cc8bffffffffffffffff624dcc64ffffffffffffffff6494ba4f
-        * 2 ^ 240 +
-        0xffffffffffffffff66783f36ffffffffffffffff67faa68fffffffffffff)
-       * 2 ^ 720 +
-       (0xffff691c10b3ffffffffffffffff69dbaf5fffffffffffffffff6a3abee7
-        * 2 ^ 480 +
-        (0xffffffffffffffff6a3abee7ffffffffffffffff69dbaf5fffffffffffff
-         * 2 ^ 240 +
-         0xffff691c10b3ffffffffffffffff67faa68fffffffffffffffff66783f36))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffff6494ba4fffffffffffffffff624dcc64ffffffffffff
-        * 2 ^ 240 +
-        0xffff5fa0cc8bffffffffffffffff5c8cb20bffffffffffffffff5910f127)
-       * 2 ^ 720 +
-       (0xffffffffffffffff552b18c8ffffffffffffffff50d71419ffffffffffff
-        * 2 ^ 480 +
-        (0xffff4c12173bffffffffffffffff46d9f697ffffffffffffffff412cd325
-         * 2 ^ 240 +
-         0xffffffffffffffff3b06114bffffffffffffffff345ee55bffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff2d352a4affffffffffffffff25860840ffffffffffffffff1d4c3432
-        * 2 ^ 240 +
-        0xffffffffffffffff14807173ffffffffffffffff0b1b9bc1ffffffffffff)
-       * 2 ^ 720 +
-       (0xffff011a386efffffffffffffffef6794cd9fffffffffffffffeeb2fbf91
-        * 2 ^ 480 +
-        (0xfffffffffffffffedf30617efffffffffffffffed2754fe2ffffffffffff
-         * 2 ^ 240 +
-         0xfffec504d6b3fffffffffffffffeb6dc2718fffffffffffffffea7d98828)))))
-    * 2 ^ 4800 +
-    ((((0xfffffffffffffffe97c47b91fffffffffffffffe8681ea2fffffffffffff
-        * 2 ^ 240 +
-        0xfffe7452638dfffffffffffffffe61e79769fffffffffffffffe504216a2)
-       * 2 ^ 720 +
-       (0xfffffffffffffffe406b8c55fffffffffffffffe3331c57affffffffffff
-        * 2 ^ 480 +
-        (0xfffe2906bde9fffffffffffffffe220cf56ffffffffffffffffe1e36d83e
-         * 2 ^ 240 +
-         0xfffffffffffffffe1d76af0dfffffffffffffffe1fc83bd6ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffe2529bbadfffffffffffffffe2d998d4afffffffffffffffe390670cf
-        * 2 ^ 240 +
-        0xfffffffffffffffe4763ea91fffffffffffffffe58a0a420ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffe6c9cbccbfffffffffffffffe832c6978fffffffffffffffe9c356385
-        * 2 ^ 480 +
-        (0xfffffffffffffffeb7a46f08fffffffffffffffed541b523ffffffffffff
-         * 2 ^ 240 +
-         0xfffef4ab07e6ffffffffffffffff15a0eae0ffffffffffffffff386a2190))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffff5d9fd726ffffffffffffffff8504e58affffffffffff
-        * 2 ^ 240 +
-        0xffffac82bd17ffffffffffffffffd05729aeffffffffffffffffec5476d0)
-       * 2 ^ 720 +
-       (0xfffffffffffffffffdc1c60b000000000000000004a4041a000000000000
-        * 2 ^ 480 +
-        (0x00000413cf4f000000000000000000eafe3affffffffffffffffff0cb610
-         * 2 ^ 240 +
-         0xffffffffffffffffff3bbb6fffffffffffffffffffeee25a000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000000f0d9effffffffffffffffffe9d551fffffffffffffffffff58d19
-        * 2 ^ 240 +
-        0x000000000000000000065900fffffffffffffffffff9da0fffffffffffff)
-       * 2 ^ 720 +
-       (0xfffffffb53d30000000000000000000810bbfffffffffffffffffffcba7c
-        * 2 ^ 480 +
-        (0xfffffffffffffffffffa7d4300000000000000000007c7d8ffffffffffff
-         * 2 ^ 240 +
-         0xfffffffdc998fffffffffffffffffffbee4d000000000000000000030b11))))))
+  (((((0xffffffffffffffff1d4c3432ffffffffffffffff25860840ffffffffffff * 2 ^ 240 +
+                    0xffff2d352a4affffffffffffffff345ee55bffffffffffffffff3b06114b) *
+                  2 ^ 720 +
+                (0xffffffffffffffff412cd325ffffffffffffffff46d9f697ffffffffffff * 2 ^ 480 +
+                  (0xffff4c12173bffffffffffffffff50d71419ffffffffffffffff552b18c8 * 2 ^ 240 +
+                    0xffffffffffffffff5910f127ffffffffffffffff5c8cb20bffffffffffff))) *
+              2 ^ 1200 +
+            ((0xffff5fa0cc8bffffffffffffffff624dcc64ffffffffffffffff6494ba4f * 2 ^ 240 +
+                  0xffffffffffffffff66783f36ffffffffffffffff67faa68fffffffffffff) *
+                2 ^ 720 +
+              (0xffff691c10b3ffffffffffffffff69dbaf5fffffffffffffffff6a3abee7 * 2 ^ 480 +
+                (0xffffffffffffffff6a3abee7ffffffffffffffff69dbaf5fffffffffffff * 2 ^ 240 +
+                  0xffff691c10b3ffffffffffffffff67faa68fffffffffffffffff66783f36)))) *
+          2 ^ 2400 +
+        (((0xffffffffffffffff6494ba4fffffffffffffffff624dcc64ffffffffffff * 2 ^ 240 +
+                  0xffff5fa0cc8bffffffffffffffff5c8cb20bffffffffffffffff5910f127) *
+                2 ^ 720 +
+              (0xffffffffffffffff552b18c8ffffffffffffffff50d71419ffffffffffff * 2 ^ 480 +
+                (0xffff4c12173bffffffffffffffff46d9f697ffffffffffffffff412cd325 * 2 ^ 240 +
+                  0xffffffffffffffff3b06114bffffffffffffffff345ee55bffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffff2d352a4affffffffffffffff25860840ffffffffffffffff1d4c3432 * 2 ^ 240 +
+                0xffffffffffffffff14807173ffffffffffffffff0b1b9bc1ffffffffffff) *
+              2 ^ 720 +
+            (0xffff011a386efffffffffffffffef6794cd9fffffffffffffffeeb2fbf91 * 2 ^ 480 +
+              (0xfffffffffffffffedf30617efffffffffffffffed2754fe2ffffffffffff * 2 ^ 240 +
+                0xfffec504d6b3fffffffffffffffeb6dc2718fffffffffffffffea7d98828))))) *
+      2 ^ 4800 +
+    ((((0xfffffffffffffffe97c47b91fffffffffffffffe8681ea2fffffffffffff * 2 ^ 240 +
+                  0xfffe7452638dfffffffffffffffe61e79769fffffffffffffffe504216a2) *
+                2 ^ 720 +
+              (0xfffffffffffffffe406b8c55fffffffffffffffe3331c57affffffffffff * 2 ^ 480 +
+                (0xfffe2906bde9fffffffffffffffe220cf56ffffffffffffffffe1e36d83e * 2 ^ 240 +
+                  0xfffffffffffffffe1d76af0dfffffffffffffffe1fc83bd6ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xfffe2529bbadfffffffffffffffe2d998d4afffffffffffffffe390670cf * 2 ^ 240 +
+                0xfffffffffffffffe4763ea91fffffffffffffffe58a0a420ffffffffffff) *
+              2 ^ 720 +
+            (0xfffe6c9cbccbfffffffffffffffe832c6978fffffffffffffffe9c356385 * 2 ^ 480 +
+              (0xfffffffffffffffeb7a46f08fffffffffffffffed541b523ffffffffffff * 2 ^ 240 +
+                0xfffef4ab07e6ffffffffffffffff15a0eae0ffffffffffffffff386a2190)))) *
+        2 ^ 2400 +
+      (((0xffffffffffffffff5d9fd726ffffffffffffffff8504e58affffffffffff * 2 ^ 240 +
+                0xffffac82bd17ffffffffffffffffd05729aeffffffffffffffffec5476d0) *
+              2 ^ 720 +
+            (0xfffffffffffffffffdc1c60b000000000000000004a4041a000000000000 * 2 ^ 480 +
+              (0x00000413cf4f000000000000000000eafe3affffffffffffffffff0cb610 * 2 ^ 240 +
+                0xffffffffffffffffff3bbb6fffffffffffffffffffeee25a000000000000))) *
+          2 ^ 1200 +
+        ((0x0000000f0d9effffffffffffffffffe9d551fffffffffffffffffff58d19 * 2 ^ 240 +
+              0x000000000000000000065900fffffffffffffffffff9da0fffffffffffff) *
+            2 ^ 720 +
+          (0xfffffffb53d30000000000000000000810bbfffffffffffffffffffcba7c * 2 ^ 480 +
+            (0xfffffffffffffffffffa7d4300000000000000000007c7d8ffffffffffff * 2 ^ 240 +
+              0xfffffffdc998fffffffffffffffffffbee4d000000000000000000030b11))))))
 
 /-- Magnitude block 1 of the packed heights for low row 61,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow61Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000030b10fffffffffffffffffffbee4cffffffffffff)
-       * 2 ^ 720 +
-       (0xfffffffdc99900000000000000000007c7d8fffffffffffffffffffa7d42
-        * 2 ^ 480 +
-        (0xfffffffffffffffffffcba7d0000000000000000000810bbffffffffffff
-         * 2 ^ 240 +
-         0xfffffffb53d2fffffffffffffffffff9da10000000000000000000065900)))))
-    * 2 ^ 4800 +
-    ((((0xfffffffffffffffffff58d18ffffffffffffffffffe9d552000000000000
-        * 2 ^ 240 +
-        0x0000000f0d9effffffffffffffffffeee259ffffffffffffffffff3bbb6f)
-       * 2 ^ 720 +
-       (0xffffffffffffffffff0cb611000000000000000000eafe3b000000000000
-        * 2 ^ 480 +
-        (0x00000413cf4f000000000000000004a40419fffffffffffffffffdc1c60a
-         * 2 ^ 240 +
-         0xffffffffffffffffec5476d0ffffffffffffffffd05729aeffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffffac82bd17ffffffffffffffff8504e58affffffffffffffff5d9fd726
-        * 2 ^ 240 +
-        0xffffffffffffffff386a2190ffffffffffffffff15a0eae0ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffef4ab07e6fffffffffffffffed541b523fffffffffffffffeb7a46f08
-        * 2 ^ 480 +
-        (0xfffffffffffffffe9c356385fffffffffffffffe832c6978ffffffffffff
-         * 2 ^ 240 +
-         0xfffe6c9cbccbfffffffffffffffe58a0a420fffffffffffffffe4763ea91))))
-     * 2 ^ 2400 +
-     (((0xfffffffffffffffe390670cffffffffffffffffe2d998d4affffffffffff
-        * 2 ^ 240 +
-        0xfffe2529bbadfffffffffffffffe1fc83bd6fffffffffffffffe1d76af0d)
-       * 2 ^ 720 +
-       (0xfffffffffffffffe1e36d83efffffffffffffffe220cf56fffffffffffff
-        * 2 ^ 480 +
-        (0xfffe2906bde9fffffffffffffffe3331c57afffffffffffffffe406b8c55
-         * 2 ^ 240 +
-         0xfffffffffffffffe504216a2fffffffffffffffe61e79769ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffe7452638dfffffffffffffffe8681ea2ffffffffffffffffe97c47b91
-        * 2 ^ 240 +
-        0xfffffffffffffffea7d98828fffffffffffffffeb6dc2718ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffec504d6b3fffffffffffffffed2754fe2fffffffffffffffedf30617e
-        * 2 ^ 480 +
-        (0xfffffffffffffffeeb2fbf91fffffffffffffffef6794cd9ffffffffffff
-         * 2 ^ 240 +
-         0xffff011a386effffffffffffffff0b1b9bc1ffffffffffffffff14807173))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x000000000000000000030b10fffffffffffffffffffbee4cffffffffffff) *
+              2 ^ 720 +
+            (0xfffffffdc99900000000000000000007c7d8fffffffffffffffffffa7d42 * 2 ^ 480 +
+              (0xfffffffffffffffffffcba7d0000000000000000000810bbffffffffffff * 2 ^ 240 +
+                0xfffffffb53d2fffffffffffffffffff9da10000000000000000000065900))))) *
+      2 ^ 4800 +
+    ((((0xfffffffffffffffffff58d18ffffffffffffffffffe9d552000000000000 * 2 ^ 240 +
+                  0x0000000f0d9effffffffffffffffffeee259ffffffffffffffffff3bbb6f) *
+                2 ^ 720 +
+              (0xffffffffffffffffff0cb611000000000000000000eafe3b000000000000 * 2 ^ 480 +
+                (0x00000413cf4f000000000000000004a40419fffffffffffffffffdc1c60a * 2 ^ 240 +
+                  0xffffffffffffffffec5476d0ffffffffffffffffd05729aeffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffffac82bd17ffffffffffffffff8504e58affffffffffffffff5d9fd726 * 2 ^ 240 +
+                0xffffffffffffffff386a2190ffffffffffffffff15a0eae0ffffffffffff) *
+              2 ^ 720 +
+            (0xfffef4ab07e6fffffffffffffffed541b523fffffffffffffffeb7a46f08 * 2 ^ 480 +
+              (0xfffffffffffffffe9c356385fffffffffffffffe832c6978ffffffffffff * 2 ^ 240 +
+                0xfffe6c9cbccbfffffffffffffffe58a0a420fffffffffffffffe4763ea91)))) *
+        2 ^ 2400 +
+      (((0xfffffffffffffffe390670cffffffffffffffffe2d998d4affffffffffff * 2 ^ 240 +
+                0xfffe2529bbadfffffffffffffffe1fc83bd6fffffffffffffffe1d76af0d) *
+              2 ^ 720 +
+            (0xfffffffffffffffe1e36d83efffffffffffffffe220cf56fffffffffffff * 2 ^ 480 +
+              (0xfffe2906bde9fffffffffffffffe3331c57afffffffffffffffe406b8c55 * 2 ^ 240 +
+                0xfffffffffffffffe504216a2fffffffffffffffe61e79769ffffffffffff))) *
+          2 ^ 1200 +
+        ((0xfffe7452638dfffffffffffffffe8681ea2ffffffffffffffffe97c47b91 * 2 ^ 240 +
+              0xfffffffffffffffea7d98828fffffffffffffffeb6dc2718ffffffffffff) *
+            2 ^ 720 +
+          (0xfffec504d6b3fffffffffffffffed2754fe2fffffffffffffffedf30617e * 2 ^ 480 +
+            (0xfffffffffffffffeeb2fbf91fffffffffffffffef6794cd9ffffffffffff * 2 ^ 240 +
+              0xffff011a386effffffffffffffff0b1b9bc1ffffffffffffffff14807173))))))
 
 /-- The 160 mirrored heights of low row 61 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow61Packed : ℤ :=
-  -(lowRow61Part0 * 2 ^ 0 +
-    lowRow61Part1 * 2 ^ 9600)
+  -(lowRow61Part0 * 2 ^ 0 + lowRow61Part1 * 2 ^ 9600)
 
 /-- Row 61 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow61 : ShortRow :=
-  ⟨160, 10, lowRow61Packed, 8095617266, 31951585138268672723120,
-    79663355986236246750, 6, -134967142459147900130355⟩
+  ⟨160, 10, lowRow61Packed, 8095617266, 31951585138268672723120, 79663355986236246750, 6,
+    -134967142459147900130355⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -1883,186 +1384,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 61 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_61_valid : lowRow61.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_61_valid : lowRow61.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 65,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow65Part0 : ℤ :=
-  (((((0xffffffffffffffff4104d567ffffffffffffffff47f3e28affffffffffff
-        * 2 ^ 240 +
-        0xffff4e6cf900ffffffffffffffff54750585ffffffffffffffff5a0f0a13)
-       * 2 ^ 720 +
-       (0xffffffffffffffff5f3ea979ffffffffffffffff640767caffffffffffff
-        * 2 ^ 480 +
-        (0xffff686c748dffffffffffffffff6c707ebfffffffffffffffff70160172
-         * 2 ^ 240 +
-         0xffffffffffffffff735f3d37ffffffffffffffff764e8dc9ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff78e5e712ffffffffffffffff7b26a80cffffffffffffffff7d12404c
-        * 2 ^ 240 +
-        0xffffffffffffffff7eaa0c7fffffffffffffffff7fef2c90ffffffffffff)
-       * 2 ^ 720 +
-       (0xffff80e26195ffffffffffffffff81840e7effffffffffffffff81d4b2d2
-        * 2 ^ 480 +
-        (0xffffffffffffffff81d4b2d2ffffffffffffffff81840e7effffffffffff
-         * 2 ^ 240 +
-         0xffff80e26195ffffffffffffffff7fef2c90ffffffffffffffff7eaa0c7f))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffff7d12404cffffffffffffffff7b26a80cffffffffffff
-        * 2 ^ 240 +
-        0xffff78e5e712ffffffffffffffff764e8dc9ffffffffffffffff735f3d37)
-       * 2 ^ 720 +
-       (0xffffffffffffffff70160172ffffffffffffffff6c707ebfffffffffffff
-        * 2 ^ 480 +
-        (0xffff686c748dffffffffffffffff640767caffffffffffffffff5f3ea979
-         * 2 ^ 240 +
-         0xffffffffffffffff5a0f0a13ffffffffffffffff54750585ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff4e6cf900ffffffffffffffff47f3e28affffffffffffffff4104d567
-        * 2 ^ 240 +
-        0xffffffffffffffff399af254ffffffffffffffff31b2696affffffffffff)
-       * 2 ^ 720 +
-       (0xffff29466359ffffffffffffffff2050982fffffffffffffffff16caea56
-        * 2 ^ 480 +
-        (0xffffffffffffffff0cb0d9ddffffffffffffffff01fc68bfffffffffffff
-         * 2 ^ 240 +
-         0xfffef6a37765fffffffffffffffeea9f035ffffffffffffffffeddf2005b)))))
-    * 2 ^ 4800 +
-    ((((0xfffffffffffffffed09a060cfffffffffffffffec277dd4effffffffffff
-        * 2 ^ 240 +
-        0xfffeb357b0c8fffffffffffffffea322c98dfffffffffffffffe921ac816)
-       * 2 ^ 720 +
-       (0xfffffffffffffffe80ecb3dcfffffffffffffffe708de678ffffffffffff
-        * 2 ^ 480 +
-        (0xfffe61f88d72fffffffffffffffe55eb208cfffffffffffffffe4ccbd77d
-         * 2 ^ 240 +
-         0xfffffffffffffffe46b47dc3fffffffffffffffe4399f728ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffe436d2142fffffffffffffffe462a9654fffffffffffffffe4bd5c392
-        * 2 ^ 240 +
-        0xfffffffffffffffe546721d8fffffffffffffffe5fd25b4affffffffffff)
-       * 2 ^ 720 +
-       (0xfffe6e01afc8fffffffffffffffe7ee07973fffffffffffffffe925353d5
-        * 2 ^ 480 +
-        (0xfffffffffffffffea835250dfffffffffffffffec065c57fffffffffffff
-         * 2 ^ 240 +
-         0xfffedac8efc2fffffffffffffffef720ba0bffffffffffffffff1511c1b4))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffff3489cff0ffffffffffffffff55f86bc1ffffffffffff
-        * 2 ^ 240 +
-        0xffff79b78d98ffffffffffffffff9ee3af83ffffffffffffffffc2a71de1)
-       * 2 ^ 720 +
-       (0xffffffffffffffffe1147e19fffffffffffffffff6b12aa7000000000000
-        * 2 ^ 480 +
-        (0x00000215d048000000000000000004b4af180000000000000000027365dc
-         * 2 ^ 240 +
-         0xffffffffffffffffffc1f969ffffffffffffffffff02b622ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffffffa1560700000000000000000011ad7ffffffffffffffffffffe05fc
-        * 2 ^ 240 +
-        0xffffffffffffffffffeae1a2fffffffffffffffffffd7085000000000000)
-       * 2 ^ 720 +
-       (0x00000001c89ffffffffffffffffffffd65e5ffffffffffffffffffff8ad9
-        * 2 ^ 480 +
-        (0xffffffffffffffffffff758d000000000000000000011abfffffffffffff
-         * 2 ^ 240 +
-         0xffffffff4b22ffffffffffffffffffffcffb000000000000000000002a31))))))
+  (((((0xffffffffffffffff4104d567ffffffffffffffff47f3e28affffffffffff * 2 ^ 240 +
+                    0xffff4e6cf900ffffffffffffffff54750585ffffffffffffffff5a0f0a13) *
+                  2 ^ 720 +
+                (0xffffffffffffffff5f3ea979ffffffffffffffff640767caffffffffffff * 2 ^ 480 +
+                  (0xffff686c748dffffffffffffffff6c707ebfffffffffffffffff70160172 * 2 ^ 240 +
+                    0xffffffffffffffff735f3d37ffffffffffffffff764e8dc9ffffffffffff))) *
+              2 ^ 1200 +
+            ((0xffff78e5e712ffffffffffffffff7b26a80cffffffffffffffff7d12404c * 2 ^ 240 +
+                  0xffffffffffffffff7eaa0c7fffffffffffffffff7fef2c90ffffffffffff) *
+                2 ^ 720 +
+              (0xffff80e26195ffffffffffffffff81840e7effffffffffffffff81d4b2d2 * 2 ^ 480 +
+                (0xffffffffffffffff81d4b2d2ffffffffffffffff81840e7effffffffffff * 2 ^ 240 +
+                  0xffff80e26195ffffffffffffffff7fef2c90ffffffffffffffff7eaa0c7f)))) *
+          2 ^ 2400 +
+        (((0xffffffffffffffff7d12404cffffffffffffffff7b26a80cffffffffffff * 2 ^ 240 +
+                  0xffff78e5e712ffffffffffffffff764e8dc9ffffffffffffffff735f3d37) *
+                2 ^ 720 +
+              (0xffffffffffffffff70160172ffffffffffffffff6c707ebfffffffffffff * 2 ^ 480 +
+                (0xffff686c748dffffffffffffffff640767caffffffffffffffff5f3ea979 * 2 ^ 240 +
+                  0xffffffffffffffff5a0f0a13ffffffffffffffff54750585ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffff4e6cf900ffffffffffffffff47f3e28affffffffffffffff4104d567 * 2 ^ 240 +
+                0xffffffffffffffff399af254ffffffffffffffff31b2696affffffffffff) *
+              2 ^ 720 +
+            (0xffff29466359ffffffffffffffff2050982fffffffffffffffff16caea56 * 2 ^ 480 +
+              (0xffffffffffffffff0cb0d9ddffffffffffffffff01fc68bfffffffffffff * 2 ^ 240 +
+                0xfffef6a37765fffffffffffffffeea9f035ffffffffffffffffeddf2005b))))) *
+      2 ^ 4800 +
+    ((((0xfffffffffffffffed09a060cfffffffffffffffec277dd4effffffffffff * 2 ^ 240 +
+                  0xfffeb357b0c8fffffffffffffffea322c98dfffffffffffffffe921ac816) *
+                2 ^ 720 +
+              (0xfffffffffffffffe80ecb3dcfffffffffffffffe708de678ffffffffffff * 2 ^ 480 +
+                (0xfffe61f88d72fffffffffffffffe55eb208cfffffffffffffffe4ccbd77d * 2 ^ 240 +
+                  0xfffffffffffffffe46b47dc3fffffffffffffffe4399f728ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xfffe436d2142fffffffffffffffe462a9654fffffffffffffffe4bd5c392 * 2 ^ 240 +
+                0xfffffffffffffffe546721d8fffffffffffffffe5fd25b4affffffffffff) *
+              2 ^ 720 +
+            (0xfffe6e01afc8fffffffffffffffe7ee07973fffffffffffffffe925353d5 * 2 ^ 480 +
+              (0xfffffffffffffffea835250dfffffffffffffffec065c57fffffffffffff * 2 ^ 240 +
+                0xfffedac8efc2fffffffffffffffef720ba0bffffffffffffffff1511c1b4)))) *
+        2 ^ 2400 +
+      (((0xffffffffffffffff3489cff0ffffffffffffffff55f86bc1ffffffffffff * 2 ^ 240 +
+                0xffff79b78d98ffffffffffffffff9ee3af83ffffffffffffffffc2a71de1) *
+              2 ^ 720 +
+            (0xffffffffffffffffe1147e19fffffffffffffffff6b12aa7000000000000 * 2 ^ 480 +
+              (0x00000215d048000000000000000004b4af180000000000000000027365dc * 2 ^ 240 +
+                0xffffffffffffffffffc1f969ffffffffffffffffff02b622ffffffffffff))) *
+          2 ^ 1200 +
+        ((0xffffffa1560700000000000000000011ad7ffffffffffffffffffffe05fc * 2 ^ 240 +
+              0xffffffffffffffffffeae1a2fffffffffffffffffffd7085000000000000) *
+            2 ^ 720 +
+          (0x00000001c89ffffffffffffffffffffd65e5ffffffffffffffffffff8ad9 * 2 ^ 480 +
+            (0xffffffffffffffffffff758d000000000000000000011abfffffffffffff * 2 ^ 240 +
+              0xffffffff4b22ffffffffffffffffffffcffb000000000000000000002a31))))))
 
 /-- Magnitude block 1 of the packed heights for low row 65,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow65Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000002a30ffffffffffffffffffffcffaffffffffffff)
-       * 2 ^ 720 +
-       (0xffffffff4b23000000000000000000011abfffffffffffffffffffff758c
-        * 2 ^ 480 +
-        (0xffffffffffffffffffff8ad9fffffffffffffffffffd65e6000000000000
-         * 2 ^ 240 +
-         0x00000001c89ffffffffffffffffffffd7084ffffffffffffffffffeae1a2)))))
-    * 2 ^ 4800 +
-    ((((0xfffffffffffffffffffe05fd00000000000000000011ad7fffffffffffff
-        * 2 ^ 240 +
-        0xffffffa15606ffffffffffffffffff02b622ffffffffffffffffffc1f96a)
-       * 2 ^ 720 +
-       (0x0000000000000000027365dd000000000000000004b4af18000000000000
-        * 2 ^ 480 +
-        (0x00000215d047fffffffffffffffff6b12aa6ffffffffffffffffe1147e19
-         * 2 ^ 240 +
-         0xffffffffffffffffc2a71de1ffffffffffffffff9ee3af83ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff79b78d98ffffffffffffffff55f86bc1ffffffffffffffff3489cff0
-        * 2 ^ 240 +
-        0xffffffffffffffff1511c1b4fffffffffffffffef720ba0bffffffffffff)
-       * 2 ^ 720 +
-       (0xfffedac8efc2fffffffffffffffec065c57ffffffffffffffffea835250d
-        * 2 ^ 480 +
-        (0xfffffffffffffffe925353d5fffffffffffffffe7ee07973ffffffffffff
-         * 2 ^ 240 +
-         0xfffe6e01afc8fffffffffffffffe5fd25b4afffffffffffffffe546721d8))))
-     * 2 ^ 2400 +
-     (((0xfffffffffffffffe4bd5c392fffffffffffffffe462a9654ffffffffffff
-        * 2 ^ 240 +
-        0xfffe436d2142fffffffffffffffe4399f728fffffffffffffffe46b47dc3)
-       * 2 ^ 720 +
-       (0xfffffffffffffffe4ccbd77dfffffffffffffffe55eb208cffffffffffff
-        * 2 ^ 480 +
-        (0xfffe61f88d72fffffffffffffffe708de678fffffffffffffffe80ecb3dc
-         * 2 ^ 240 +
-         0xfffffffffffffffe921ac816fffffffffffffffea322c98dffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffeb357b0c8fffffffffffffffec277dd4efffffffffffffffed09a060c
-        * 2 ^ 240 +
-        0xfffffffffffffffeddf2005bfffffffffffffffeea9f035fffffffffffff)
-       * 2 ^ 720 +
-       (0xfffef6a37765ffffffffffffffff01fc68bfffffffffffffffff0cb0d9dd
-        * 2 ^ 480 +
-        (0xffffffffffffffff16caea56ffffffffffffffff2050982fffffffffffff
-         * 2 ^ 240 +
-         0xffff29466359ffffffffffffffff31b2696affffffffffffffff399af254))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x000000000000000000002a30ffffffffffffffffffffcffaffffffffffff) *
+              2 ^ 720 +
+            (0xffffffff4b23000000000000000000011abfffffffffffffffffffff758c * 2 ^ 480 +
+              (0xffffffffffffffffffff8ad9fffffffffffffffffffd65e6000000000000 * 2 ^ 240 +
+                0x00000001c89ffffffffffffffffffffd7084ffffffffffffffffffeae1a2))))) *
+      2 ^ 4800 +
+    ((((0xfffffffffffffffffffe05fd00000000000000000011ad7fffffffffffff * 2 ^ 240 +
+                  0xffffffa15606ffffffffffffffffff02b622ffffffffffffffffffc1f96a) *
+                2 ^ 720 +
+              (0x0000000000000000027365dd000000000000000004b4af18000000000000 * 2 ^ 480 +
+                (0x00000215d047fffffffffffffffff6b12aa6ffffffffffffffffe1147e19 * 2 ^ 240 +
+                  0xffffffffffffffffc2a71de1ffffffffffffffff9ee3af83ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffff79b78d98ffffffffffffffff55f86bc1ffffffffffffffff3489cff0 * 2 ^ 240 +
+                0xffffffffffffffff1511c1b4fffffffffffffffef720ba0bffffffffffff) *
+              2 ^ 720 +
+            (0xfffedac8efc2fffffffffffffffec065c57ffffffffffffffffea835250d * 2 ^ 480 +
+              (0xfffffffffffffffe925353d5fffffffffffffffe7ee07973ffffffffffff * 2 ^ 240 +
+                0xfffe6e01afc8fffffffffffffffe5fd25b4afffffffffffffffe546721d8)))) *
+        2 ^ 2400 +
+      (((0xfffffffffffffffe4bd5c392fffffffffffffffe462a9654ffffffffffff * 2 ^ 240 +
+                0xfffe436d2142fffffffffffffffe4399f728fffffffffffffffe46b47dc3) *
+              2 ^ 720 +
+            (0xfffffffffffffffe4ccbd77dfffffffffffffffe55eb208cffffffffffff * 2 ^ 480 +
+              (0xfffe61f88d72fffffffffffffffe708de678fffffffffffffffe80ecb3dc * 2 ^ 240 +
+                0xfffffffffffffffe921ac816fffffffffffffffea322c98dffffffffffff))) *
+          2 ^ 1200 +
+        ((0xfffeb357b0c8fffffffffffffffec277dd4efffffffffffffffed09a060c * 2 ^ 240 +
+              0xfffffffffffffffeddf2005bfffffffffffffffeea9f035fffffffffffff) *
+            2 ^ 720 +
+          (0xfffef6a37765ffffffffffffffff01fc68bfffffffffffffffff0cb0d9dd * 2 ^ 480 +
+            (0xffffffffffffffff16caea56ffffffffffffffff2050982fffffffffffff * 2 ^ 240 +
+              0xffff29466359ffffffffffffffff31b2696affffffffffffffff399af254))))))
 
 /-- The 160 mirrored heights of low row 65 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow65Packed : ℤ :=
-  -(lowRow65Part0 * 2 ^ 0 +
-    lowRow65Part1 * 2 ^ 9600)
+  -(lowRow65Part0 * 2 ^ 0 + lowRow65Part1 * 2 ^ 9600)
 
 /-- Row 65 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow65 : ShortRow :=
-  ⟨160, 10, lowRow65Packed, 7458709181, 26752491870867547211420,
-    68501188413006533401, 6, -112183655488064135515981⟩
+  ⟨160, 10, lowRow65Packed, 7458709181, 26752491870867547211420, 68501188413006533401, 6,
+    -112183655488064135515981⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -2070,186 +1521,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 65 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_65_valid : lowRow65.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_65_valid : lowRow65.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 69,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow69Part0 : ℤ :=
-  (((((0x0000000000000000b3f2f5d00000000000000000ad69527d000000000000
-        * 2 ^ 240 +
-        0x0000a74f4c5f0000000000000000a1a1ad9300000000000000009c5b2a7b)
-       * 2 ^ 720 +
-       (0x000000000000000097777131000000000000000092f48e7a000000000000
-        * 2 ^ 480 +
-        (0x00008ed1076800000000000000008b0974c800000000000000008799b561
-         * 2 ^ 240 +
-         0x0000000000000000847ff2af000000000000000081bbde93000000000000)))
-      * 2 ^ 1200 +
-      ((0x00007f4be5cc00000000000000007d2d027100000000000000007b5cdf63
-        * 2 ^ 240 +
-        0x000000000000000079dbd98d000000000000000078aa2ec7000000000000)
-       * 2 ^ 720 +
-       (0x000077c6039d0000000000000000772d5913000000000000000076e03d09
-        * 2 ^ 480 +
-        (0x000000000000000076e03d090000000000000000772d5913000000000000
-         * 2 ^ 240 +
-         0x000077c6039d000000000000000078aa2ec7000000000000000079dbd98d))))
-     * 2 ^ 2400 +
-     (((0x00000000000000007b5cdf6300000000000000007d2d0271000000000000
-        * 2 ^ 240 +
-        0x00007f4be5cc000000000000000081bbde930000000000000000847ff2af)
-       * 2 ^ 720 +
-       (0x00000000000000008799b56100000000000000008b0974c8000000000000
-        * 2 ^ 480 +
-        (0x00008ed10768000000000000000092f48e7a000000000000000097777131
-         * 2 ^ 240 +
-         0x00000000000000009c5b2a7b0000000000000000a1a1ad93000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000a74f4c5f0000000000000000ad69527d0000000000000000b3f2f5d0
-        * 2 ^ 240 +
-        0x0000000000000000baeee5840000000000000000c261479a000000000000)
-       * 2 ^ 720 +
-       (0x0000ca51284c0000000000000000d2c36ae50000000000000000dbbb952e
-        * 2 ^ 480 +
-        (0x0000000000000000e540671c0000000000000000ef5894a4000000000000
-         * 2 ^ 240 +
-         0x0000fa08286b00000000000000010557493600000000000000011150ea30)))))
-    * 2 ^ 4800 +
-    ((((0x00000000000000011df8084300000000000000012b4871c3000000000000
-        * 2 ^ 240 +
-        0x0001394e920c00000000000000014837d7ee00000000000000015835e9f5)
-       * 2 ^ 720 +
-       (0x0000000000000001693e632200000000000000017adb54e7000000000000
-        * 2 ^ 480 +
-        (0x00018c30868c00000000000000019c36395e0000000000000001aa007066
-         * 2 ^ 240 +
-         0x0000000000000001b4f2c0200000000000000001bcc78be6000000000000)))
-      * 2 ^ 1200 +
-      ((0x0001c1766c360000000000000001c30ffabf0000000000000001c19fac57
-        * 2 ^ 240 +
-        0x0000000000000001bd2973ab0000000000000001b5ac164e000000000000)
-       * 2 ^ 720 +
-       (0x0001ab33852c00000000000000019dd3035c00000000000000018d9e44dd
-        * 2 ^ 480 +
-        (0x00000000000000017ab16b02000000000000000165324aff000000000000
-         * 2 ^ 240 +
-         0x00014d44b79900000000000000013302b8180000000000000001169e0598))))
-     * 2 ^ 2400 +
-     (((0x0000000000000000f86ce62b0000000000000000d8b0a553000000000000
-        * 2 ^ 240 +
-        0x0000b71ec7fa0000000000000000932a1d4e00000000000000006d5487d1)
-       * 2 ^ 720 +
-       (0x000000000000000047fec2f40000000000000000270fc70f000000000000
-        * 2 ^ 480 +
-        (0x00000e58302dfffffffffffffffffff27f79fffffffffffffffffb3185c3
-         * 2 ^ 240 +
-         0xfffffffffffffffffca141eeffffffffffffffffffa5d605000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000ffdf54000000000000000000933924ffffffffffffffffffff3af9
-        * 2 ^ 240 +
-        0xfffffffffffffffffffe95760000000000000000001407ac000000000000)
-       * 2 ^ 720 +
-       (0x00000002e66100000000000000000001034b00000000000000000003b0da
-        * 2 ^ 480 +
-        (0xfffffffffffffffffffdef540000000000000000000149fc000000000000
-         * 2 ^ 240 +
-         0x0000000115d6fffffffffffffffffffdd42000000000000000000001406c))))))
+  (((((0x0000000000000000b3f2f5d00000000000000000ad69527d000000000000 * 2 ^ 240 +
+                    0x0000a74f4c5f0000000000000000a1a1ad9300000000000000009c5b2a7b) *
+                  2 ^ 720 +
+                (0x000000000000000097777131000000000000000092f48e7a000000000000 * 2 ^ 480 +
+                  (0x00008ed1076800000000000000008b0974c800000000000000008799b561 * 2 ^ 240 +
+                    0x0000000000000000847ff2af000000000000000081bbde93000000000000))) *
+              2 ^ 1200 +
+            ((0x00007f4be5cc00000000000000007d2d027100000000000000007b5cdf63 * 2 ^ 240 +
+                  0x000000000000000079dbd98d000000000000000078aa2ec7000000000000) *
+                2 ^ 720 +
+              (0x000077c6039d0000000000000000772d5913000000000000000076e03d09 * 2 ^ 480 +
+                (0x000000000000000076e03d090000000000000000772d5913000000000000 * 2 ^ 240 +
+                  0x000077c6039d000000000000000078aa2ec7000000000000000079dbd98d)))) *
+          2 ^ 2400 +
+        (((0x00000000000000007b5cdf6300000000000000007d2d0271000000000000 * 2 ^ 240 +
+                  0x00007f4be5cc000000000000000081bbde930000000000000000847ff2af) *
+                2 ^ 720 +
+              (0x00000000000000008799b56100000000000000008b0974c8000000000000 * 2 ^ 480 +
+                (0x00008ed10768000000000000000092f48e7a000000000000000097777131 * 2 ^ 240 +
+                  0x00000000000000009c5b2a7b0000000000000000a1a1ad93000000000000))) *
+            2 ^ 1200 +
+          ((0x0000a74f4c5f0000000000000000ad69527d0000000000000000b3f2f5d0 * 2 ^ 240 +
+                0x0000000000000000baeee5840000000000000000c261479a000000000000) *
+              2 ^ 720 +
+            (0x0000ca51284c0000000000000000d2c36ae50000000000000000dbbb952e * 2 ^ 480 +
+              (0x0000000000000000e540671c0000000000000000ef5894a4000000000000 * 2 ^ 240 +
+                0x0000fa08286b00000000000000010557493600000000000000011150ea30))))) *
+      2 ^ 4800 +
+    ((((0x00000000000000011df8084300000000000000012b4871c3000000000000 * 2 ^ 240 +
+                  0x0001394e920c00000000000000014837d7ee00000000000000015835e9f5) *
+                2 ^ 720 +
+              (0x0000000000000001693e632200000000000000017adb54e7000000000000 * 2 ^ 480 +
+                (0x00018c30868c00000000000000019c36395e0000000000000001aa007066 * 2 ^ 240 +
+                  0x0000000000000001b4f2c0200000000000000001bcc78be6000000000000))) *
+            2 ^ 1200 +
+          ((0x0001c1766c360000000000000001c30ffabf0000000000000001c19fac57 * 2 ^ 240 +
+                0x0000000000000001bd2973ab0000000000000001b5ac164e000000000000) *
+              2 ^ 720 +
+            (0x0001ab33852c00000000000000019dd3035c00000000000000018d9e44dd * 2 ^ 480 +
+              (0x00000000000000017ab16b02000000000000000165324aff000000000000 * 2 ^ 240 +
+                0x00014d44b79900000000000000013302b8180000000000000001169e0598)))) *
+        2 ^ 2400 +
+      (((0x0000000000000000f86ce62b0000000000000000d8b0a553000000000000 * 2 ^ 240 +
+                0x0000b71ec7fa0000000000000000932a1d4e00000000000000006d5487d1) *
+              2 ^ 720 +
+            (0x000000000000000047fec2f40000000000000000270fc70f000000000000 * 2 ^ 480 +
+              (0x00000e58302dfffffffffffffffffff27f79fffffffffffffffffb3185c3 * 2 ^ 240 +
+                0xfffffffffffffffffca141eeffffffffffffffffffa5d605000000000000))) *
+          2 ^ 1200 +
+        ((0x000000ffdf54000000000000000000933924ffffffffffffffffffff3af9 * 2 ^ 240 +
+              0xfffffffffffffffffffe95760000000000000000001407ac000000000000) *
+            2 ^ 720 +
+          (0x00000002e66100000000000000000001034b00000000000000000003b0da * 2 ^ 480 +
+            (0xfffffffffffffffffffdef540000000000000000000149fc000000000000 * 2 ^ 240 +
+              0x0000000115d6fffffffffffffffffffdd42000000000000000000001406c))))))
 
 /-- Magnitude block 1 of the packed heights for low row 69,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow69Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x00000000000000000001406bfffffffffffffffffffdd420000000000000)
-       * 2 ^ 720 +
-       (0x0000000115d70000000000000000000149fbfffffffffffffffffffdef54
-        * 2 ^ 480 +
-        (0x00000000000000000003b0db00000000000000000001034b000000000000
-         * 2 ^ 240 +
-         0x00000002e6610000000000000000001407abfffffffffffffffffffe9575)))))
-    * 2 ^ 4800 +
-    ((((0xffffffffffffffffffff3afa000000000000000000933925000000000000
-        * 2 ^ 240 +
-        0x000000ffdf53ffffffffffffffffffa5d604fffffffffffffffffca141ee)
-       * 2 ^ 720 +
-       (0xfffffffffffffffffb3185c3fffffffffffffffffff27f7a000000000000
-        * 2 ^ 480 +
-        (0x00000e58302e0000000000000000270fc70f000000000000000047fec2f4
-         * 2 ^ 240 +
-         0x00000000000000006d5487d10000000000000000932a1d4e000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000b71ec7fa0000000000000000d8b0a5530000000000000000f86ce62b
-        * 2 ^ 240 +
-        0x0000000000000001169e059800000000000000013302b818000000000000)
-       * 2 ^ 720 +
-       (0x00014d44b799000000000000000165324aff00000000000000017ab16b02
-        * 2 ^ 480 +
-        (0x00000000000000018d9e44dd00000000000000019dd3035c000000000000
-         * 2 ^ 240 +
-         0x0001ab33852c0000000000000001b5ac164e0000000000000001bd2973ab))))
-     * 2 ^ 2400 +
-     (((0x0000000000000001c19fac570000000000000001c30ffabf000000000000
-        * 2 ^ 240 +
-        0x0001c1766c360000000000000001bcc78be60000000000000001b4f2c020)
-       * 2 ^ 720 +
-       (0x0000000000000001aa00706600000000000000019c36395e000000000000
-        * 2 ^ 480 +
-        (0x00018c30868c00000000000000017adb54e70000000000000001693e6322
-         * 2 ^ 240 +
-         0x00000000000000015835e9f500000000000000014837d7ee000000000000)))
-      * 2 ^ 1200 +
-      ((0x0001394e920c00000000000000012b4871c300000000000000011df80843
-        * 2 ^ 240 +
-        0x00000000000000011150ea30000000000000000105574936000000000000)
-       * 2 ^ 720 +
-       (0x0000fa08286b0000000000000000ef5894a40000000000000000e540671c
-        * 2 ^ 480 +
-        (0x0000000000000000dbbb952e0000000000000000d2c36ae5000000000000
-         * 2 ^ 240 +
-         0x0000ca51284c0000000000000000c261479a0000000000000000baeee584))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x00000000000000000001406bfffffffffffffffffffdd420000000000000) *
+              2 ^ 720 +
+            (0x0000000115d70000000000000000000149fbfffffffffffffffffffdef54 * 2 ^ 480 +
+              (0x00000000000000000003b0db00000000000000000001034b000000000000 * 2 ^ 240 +
+                0x00000002e6610000000000000000001407abfffffffffffffffffffe9575))))) *
+      2 ^ 4800 +
+    ((((0xffffffffffffffffffff3afa000000000000000000933925000000000000 * 2 ^ 240 +
+                  0x000000ffdf53ffffffffffffffffffa5d604fffffffffffffffffca141ee) *
+                2 ^ 720 +
+              (0xfffffffffffffffffb3185c3fffffffffffffffffff27f7a000000000000 * 2 ^ 480 +
+                (0x00000e58302e0000000000000000270fc70f000000000000000047fec2f4 * 2 ^ 240 +
+                  0x00000000000000006d5487d10000000000000000932a1d4e000000000000))) *
+            2 ^ 1200 +
+          ((0x0000b71ec7fa0000000000000000d8b0a5530000000000000000f86ce62b * 2 ^ 240 +
+                0x0000000000000001169e059800000000000000013302b818000000000000) *
+              2 ^ 720 +
+            (0x00014d44b799000000000000000165324aff00000000000000017ab16b02 * 2 ^ 480 +
+              (0x00000000000000018d9e44dd00000000000000019dd3035c000000000000 * 2 ^ 240 +
+                0x0001ab33852c0000000000000001b5ac164e0000000000000001bd2973ab)))) *
+        2 ^ 2400 +
+      (((0x0000000000000001c19fac570000000000000001c30ffabf000000000000 * 2 ^ 240 +
+                0x0001c1766c360000000000000001bcc78be60000000000000001b4f2c020) *
+              2 ^ 720 +
+            (0x0000000000000001aa00706600000000000000019c36395e000000000000 * 2 ^ 480 +
+              (0x00018c30868c00000000000000017adb54e70000000000000001693e6322 * 2 ^ 240 +
+                0x00000000000000015835e9f500000000000000014837d7ee000000000000))) *
+          2 ^ 1200 +
+        ((0x0001394e920c00000000000000012b4871c300000000000000011df80843 * 2 ^ 240 +
+              0x00000000000000011150ea30000000000000000105574936000000000000) *
+            2 ^ 720 +
+          (0x0000fa08286b0000000000000000ef5894a40000000000000000e540671c * 2 ^ 480 +
+            (0x0000000000000000dbbb952e0000000000000000d2c36ae5000000000000 * 2 ^ 240 +
+              0x0000ca51284c0000000000000000c261479a0000000000000000baeee584))))))
 
 /-- The 160 mirrored heights of low row 69 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow69Packed : ℤ :=
-  (lowRow69Part0 * 2 ^ 0 +
-    lowRow69Part1 * 2 ^ 9600)
+  (lowRow69Part0 * 2 ^ 0 + lowRow69Part1 * 2 ^ 9600)
 
 /-- Row 69 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow69 : ShortRow :=
-  ⟨160, 10, lowRow69Packed, 7567571647, 27200338272296794160440,
-    71019952242813208712, 6, -113401080014768787054195⟩
+  ⟨160, 10, lowRow69Packed, 7567571647, 27200338272296794160440, 71019952242813208712, 6,
+    -113401080014768787054195⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -2257,186 +1658,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 69 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_69_valid : lowRow69.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_69_valid : lowRow69.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 71,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow71Part0 : ℤ :=
-  (((((0x0000000000000000a7c169210000000000000000a1a98ddd000000000000
-        * 2 ^ 240 +
-        0x00009bf990df000000000000000096ae02ac000000000000000091c2bdac)
-       * 2 ^ 720 +
-       (0x00000000000000008d342177000000000000000088ffe737000000000000
-        * 2 ^ 480 +
-        (0x00008523f1570000000000000000819d7b5c00000000000000007e69752a
-         * 2 ^ 240 +
-         0x00000000000000007b85e76a000000000000000078f1d8f3000000000000)))
-      * 2 ^ 1200 +
-      ((0x000076abcbe9000000000000000074b1670800000000000000007301207c
-        * 2 ^ 240 +
-        0x0000000000000000719a87c20000000000000000707d4370000000000000)
-       * 2 ^ 720 +
-       (0x00006fa82df300000000000000006f19fde000000000000000006ed28bb7
-        * 2 ^ 480 +
-        (0x00000000000000006ed28bb700000000000000006f19fde0000000000000
-         * 2 ^ 240 +
-         0x00006fa82df30000000000000000707d43700000000000000000719a87c2))))
-     * 2 ^ 2400 +
-     (((0x00000000000000007301207c000000000000000074b16708000000000000
-        * 2 ^ 240 +
-        0x000076abcbe9000000000000000078f1d8f300000000000000007b85e76a)
-       * 2 ^ 720 +
-       (0x00000000000000007e69752a0000000000000000819d7b5c000000000000
-        * 2 ^ 480 +
-        (0x00008523f157000000000000000088ffe73700000000000000008d342177
-         * 2 ^ 240 +
-         0x000000000000000091c2bdac000000000000000096ae02ac000000000000)))
-      * 2 ^ 1200 +
-      ((0x00009bf990df0000000000000000a1a98ddd0000000000000000a7c16921
-        * 2 ^ 240 +
-        0x0000000000000000ae441c9f0000000000000000b535e6ee000000000000)
-       * 2 ^ 720 +
-       (0x0000bc9c16850000000000000000c47b6a770000000000000000ccd88d69
-        * 2 ^ 480 +
-        (0x0000000000000000d5b7de100000000000000000df200dbb000000000000
-         * 2 ^ 240 +
-         0x0000e91866260000000000000000f3a4a7160000000000000000fecb20d1)))))
-    * 2 ^ 4800 +
-    ((((0x00000000000000010a971f510000000000000001170d6d20000000000000
-        * 2 ^ 240 +
-        0x00012429667f000000000000000131f6215a000000000000000140a22530)
-       * 2 ^ 720 +
-       (0x0000000000000001505f2bdc0000000000000001611f076a000000000000
-        * 2 ^ 480 +
-        (0x000172651dc6000000000000000183533c5c000000000000000192e3b58d
-         * 2 ^ 240 +
-         0x0000000000000001a03091e90000000000000001aaa4099a000000000000)))
-      * 2 ^ 1200 +
-      ((0x0001b1ff5a560000000000000001b640625c0000000000000001b7780703
-        * 2 ^ 240 +
-        0x0000000000000001b5b0e2380000000000000001b0eca8b3000000000000)
-       * 2 ^ 720 +
-       (0x0001a92d4e6c00000000000000019e7da35c000000000000000190f34339
-        * 2 ^ 480 +
-        (0x000000000000000180a323e400000000000000016da9203f000000000000
-         * 2 ^ 240 +
-         0x0001582a3a8000000000000000014047a645000000000000000126225eb2))))
-     * 2 ^ 2400 +
-     (((0x000000000000000109f2e7200000000000000000ec11029d000000000000
-        * 2 ^ 240 +
-        0x0000cc9dab220000000000000000ab3d867100000000000000008786e421)
-       * 2 ^ 720 +
-       (0x0000000000000000624911c600000000000000003e56261b000000000000
-        * 2 ^ 480 +
-        (0x00001fa8dd5d000000000000000009c415d6fffffffffffffffffe16c13d
-         * 2 ^ 240 +
-         0xfffffffffffffffffb4222f7fffffffffffffffffd715140000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000002d60e9000000000000000000fad04e0000000000000000005d857f
-        * 2 ^ 240 +
-        0xfffffffffffffffffff53a9e000000000000000000088769000000000000)
-       * 2 ^ 720 +
-       (0x0000000f02a900000000000000000001010d0000000000000000000261ae
-        * 2 ^ 480 +
-        (0x000000000000000000016b28ffffffffffffffffffff817e000000000000
-         * 2 ^ 240 +
-         0x00000001177cffffffffffffffffffff114d0000000000000000000096a4))))))
+  (((((0x0000000000000000a7c169210000000000000000a1a98ddd000000000000 * 2 ^ 240 +
+                    0x00009bf990df000000000000000096ae02ac000000000000000091c2bdac) *
+                  2 ^ 720 +
+                (0x00000000000000008d342177000000000000000088ffe737000000000000 * 2 ^ 480 +
+                  (0x00008523f1570000000000000000819d7b5c00000000000000007e69752a * 2 ^ 240 +
+                    0x00000000000000007b85e76a000000000000000078f1d8f3000000000000))) *
+              2 ^ 1200 +
+            ((0x000076abcbe9000000000000000074b1670800000000000000007301207c * 2 ^ 240 +
+                  0x0000000000000000719a87c20000000000000000707d4370000000000000) *
+                2 ^ 720 +
+              (0x00006fa82df300000000000000006f19fde000000000000000006ed28bb7 * 2 ^ 480 +
+                (0x00000000000000006ed28bb700000000000000006f19fde0000000000000 * 2 ^ 240 +
+                  0x00006fa82df30000000000000000707d43700000000000000000719a87c2)))) *
+          2 ^ 2400 +
+        (((0x00000000000000007301207c000000000000000074b16708000000000000 * 2 ^ 240 +
+                  0x000076abcbe9000000000000000078f1d8f300000000000000007b85e76a) *
+                2 ^ 720 +
+              (0x00000000000000007e69752a0000000000000000819d7b5c000000000000 * 2 ^ 480 +
+                (0x00008523f157000000000000000088ffe73700000000000000008d342177 * 2 ^ 240 +
+                  0x000000000000000091c2bdac000000000000000096ae02ac000000000000))) *
+            2 ^ 1200 +
+          ((0x00009bf990df0000000000000000a1a98ddd0000000000000000a7c16921 * 2 ^ 240 +
+                0x0000000000000000ae441c9f0000000000000000b535e6ee000000000000) *
+              2 ^ 720 +
+            (0x0000bc9c16850000000000000000c47b6a770000000000000000ccd88d69 * 2 ^ 480 +
+              (0x0000000000000000d5b7de100000000000000000df200dbb000000000000 * 2 ^ 240 +
+                0x0000e91866260000000000000000f3a4a7160000000000000000fecb20d1))))) *
+      2 ^ 4800 +
+    ((((0x00000000000000010a971f510000000000000001170d6d20000000000000 * 2 ^ 240 +
+                  0x00012429667f000000000000000131f6215a000000000000000140a22530) *
+                2 ^ 720 +
+              (0x0000000000000001505f2bdc0000000000000001611f076a000000000000 * 2 ^ 480 +
+                (0x000172651dc6000000000000000183533c5c000000000000000192e3b58d * 2 ^ 240 +
+                  0x0000000000000001a03091e90000000000000001aaa4099a000000000000))) *
+            2 ^ 1200 +
+          ((0x0001b1ff5a560000000000000001b640625c0000000000000001b7780703 * 2 ^ 240 +
+                0x0000000000000001b5b0e2380000000000000001b0eca8b3000000000000) *
+              2 ^ 720 +
+            (0x0001a92d4e6c00000000000000019e7da35c000000000000000190f34339 * 2 ^ 480 +
+              (0x000000000000000180a323e400000000000000016da9203f000000000000 * 2 ^ 240 +
+                0x0001582a3a8000000000000000014047a645000000000000000126225eb2)))) *
+        2 ^ 2400 +
+      (((0x000000000000000109f2e7200000000000000000ec11029d000000000000 * 2 ^ 240 +
+                0x0000cc9dab220000000000000000ab3d867100000000000000008786e421) *
+              2 ^ 720 +
+            (0x0000000000000000624911c600000000000000003e56261b000000000000 * 2 ^ 480 +
+              (0x00001fa8dd5d000000000000000009c415d6fffffffffffffffffe16c13d * 2 ^ 240 +
+                0xfffffffffffffffffb4222f7fffffffffffffffffd715140000000000000))) *
+          2 ^ 1200 +
+        ((0x0000002d60e9000000000000000000fad04e0000000000000000005d857f * 2 ^ 240 +
+              0xfffffffffffffffffff53a9e000000000000000000088769000000000000) *
+            2 ^ 720 +
+          (0x0000000f02a900000000000000000001010d0000000000000000000261ae * 2 ^ 480 +
+            (0x000000000000000000016b28ffffffffffffffffffff817e000000000000 * 2 ^ 240 +
+              0x00000001177cffffffffffffffffffff114d0000000000000000000096a4))))))
 
 /-- Magnitude block 1 of the packed heights for low row 71,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow71Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x0000000000000000000096a3ffffffffffffffffffff114d000000000000)
-       * 2 ^ 720 +
-       (0x00000001177cffffffffffffffffffff817e000000000000000000016b29
-        * 2 ^ 480 +
-        (0x0000000000000000000261ae00000000000000000001010d000000000000
-         * 2 ^ 240 +
-         0x0000000f02a9000000000000000000088768fffffffffffffffffff53a9e)))))
-    * 2 ^ 4800 +
-    ((((0x0000000000000000005d8580000000000000000000fad04e000000000000
-        * 2 ^ 240 +
-        0x0000002d60e8fffffffffffffffffd71513ffffffffffffffffffb4222f7)
-       * 2 ^ 720 +
-       (0xfffffffffffffffffe16c13e000000000000000009c415d7000000000000
-        * 2 ^ 480 +
-        (0x00001fa8dd5d00000000000000003e56261b0000000000000000624911c6
-         * 2 ^ 240 +
-         0x00000000000000008786e4210000000000000000ab3d8671000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000cc9dab220000000000000000ec11029d000000000000000109f2e720
-        * 2 ^ 240 +
-        0x000000000000000126225eb200000000000000014047a645000000000000)
-       * 2 ^ 720 +
-       (0x0001582a3a8000000000000000016da9203f000000000000000180a323e4
-        * 2 ^ 480 +
-        (0x000000000000000190f3433900000000000000019e7da35c000000000000
-         * 2 ^ 240 +
-         0x0001a92d4e6c0000000000000001b0eca8b30000000000000001b5b0e238))))
-     * 2 ^ 2400 +
-     (((0x0000000000000001b77807030000000000000001b640625c000000000000
-        * 2 ^ 240 +
-        0x0001b1ff5a560000000000000001aaa4099a0000000000000001a03091e9)
-       * 2 ^ 720 +
-       (0x000000000000000192e3b58d000000000000000183533c5c000000000000
-        * 2 ^ 480 +
-        (0x000172651dc60000000000000001611f076a0000000000000001505f2bdc
-         * 2 ^ 240 +
-         0x000000000000000140a22530000000000000000131f6215a000000000000)))
-      * 2 ^ 1200 +
-      ((0x00012429667f0000000000000001170d6d2000000000000000010a971f51
-        * 2 ^ 240 +
-        0x0000000000000000fecb20d10000000000000000f3a4a716000000000000)
-       * 2 ^ 720 +
-       (0x0000e91866260000000000000000df200dbb0000000000000000d5b7de10
-        * 2 ^ 480 +
-        (0x0000000000000000ccd88d690000000000000000c47b6a77000000000000
-         * 2 ^ 240 +
-         0x0000bc9c16850000000000000000b535e6ee0000000000000000ae441c9f))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x0000000000000000000096a3ffffffffffffffffffff114d000000000000) *
+              2 ^ 720 +
+            (0x00000001177cffffffffffffffffffff817e000000000000000000016b29 * 2 ^ 480 +
+              (0x0000000000000000000261ae00000000000000000001010d000000000000 * 2 ^ 240 +
+                0x0000000f02a9000000000000000000088768fffffffffffffffffff53a9e))))) *
+      2 ^ 4800 +
+    ((((0x0000000000000000005d8580000000000000000000fad04e000000000000 * 2 ^ 240 +
+                  0x0000002d60e8fffffffffffffffffd71513ffffffffffffffffffb4222f7) *
+                2 ^ 720 +
+              (0xfffffffffffffffffe16c13e000000000000000009c415d7000000000000 * 2 ^ 480 +
+                (0x00001fa8dd5d00000000000000003e56261b0000000000000000624911c6 * 2 ^ 240 +
+                  0x00000000000000008786e4210000000000000000ab3d8671000000000000))) *
+            2 ^ 1200 +
+          ((0x0000cc9dab220000000000000000ec11029d000000000000000109f2e720 * 2 ^ 240 +
+                0x000000000000000126225eb200000000000000014047a645000000000000) *
+              2 ^ 720 +
+            (0x0001582a3a8000000000000000016da9203f000000000000000180a323e4 * 2 ^ 480 +
+              (0x000000000000000190f3433900000000000000019e7da35c000000000000 * 2 ^ 240 +
+                0x0001a92d4e6c0000000000000001b0eca8b30000000000000001b5b0e238)))) *
+        2 ^ 2400 +
+      (((0x0000000000000001b77807030000000000000001b640625c000000000000 * 2 ^ 240 +
+                0x0001b1ff5a560000000000000001aaa4099a0000000000000001a03091e9) *
+              2 ^ 720 +
+            (0x000000000000000192e3b58d000000000000000183533c5c000000000000 * 2 ^ 480 +
+              (0x000172651dc60000000000000001611f076a0000000000000001505f2bdc * 2 ^ 240 +
+                0x000000000000000140a22530000000000000000131f6215a000000000000))) *
+          2 ^ 1200 +
+        ((0x00012429667f0000000000000001170d6d2000000000000000010a971f51 * 2 ^ 240 +
+              0x0000000000000000fecb20d10000000000000000f3a4a716000000000000) *
+            2 ^ 720 +
+          (0x0000e91866260000000000000000df200dbb0000000000000000d5b7de10 * 2 ^ 480 +
+            (0x0000000000000000ccd88d690000000000000000c47b6a77000000000000 * 2 ^ 240 +
+              0x0000bc9c16850000000000000000b535e6ee0000000000000000ae441c9f))))))
 
 /-- The 160 mirrored heights of low row 71 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow71Packed : ℤ :=
-  (lowRow71Part0 * 2 ^ 0 +
-    lowRow71Part1 * 2 ^ 9600)
+  (lowRow71Part0 * 2 ^ 0 + lowRow71Part1 * 2 ^ 9600)
 
 /-- Row 71 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow71 : ShortRow :=
-  ⟨160, 10, lowRow71Packed, 7373063939, 25657899791763201292680,
-    67728247006457564773, 6, -106603369307405260167211⟩
+  ⟨160, 10, lowRow71Packed, 7373063939, 25657899791763201292680, 67728247006457564773, 6,
+    -106603369307405260167211⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -2444,186 +1795,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 71 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_71_valid : lowRow71.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_71_valid : lowRow71.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 72,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow72Part0 : ℤ :=
-  (((((0xffffffffffffffff629e338fffffffffffffffff68549e64ffffffffffff
-        * 2 ^ 240 +
-        0xffff6daa4e59ffffffffffffffff72a2f077ffffffffffffffff7740eed4)
-       * 2 ^ 720 +
-       (0xffffffffffffffff7b86b6feffffffffffffffff7f77a0b5ffffffffffff
-        * 2 ^ 480 +
-        (0xffff8316f073ffffffffffffffff86668985ffffffffffffffff8967bbb4
-         * 2 ^ 240 +
-         0xffffffffffffffff8c1c8fd8ffffffffffffffff8e87a613ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff90aab291ffffffffffffffff92862f75ffffffffffffffff941af462
-        * 2 ^ 240 +
-        0xffffffffffffffff956ab287ffffffffffffffff9676e17effffffffffff)
-       * 2 ^ 720 +
-       (0xffff973faf9dffffffffffffffff97c4cb1cffffffffffffffff9806d60a
-        * 2 ^ 480 +
-        (0xffffffffffffffff9806d60affffffffffffffff97c4cb1cffffffffffff
-         * 2 ^ 240 +
-         0xffff973faf9dffffffffffffffff9676e17effffffffffffffff956ab287))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffff941af462ffffffffffffffff92862f75ffffffffffff
-        * 2 ^ 240 +
-        0xffff90aab291ffffffffffffffff8e87a613ffffffffffffffff8c1c8fd8)
-       * 2 ^ 720 +
-       (0xffffffffffffffff8967bbb4ffffffffffffffff86668985ffffffffffff
-        * 2 ^ 480 +
-        (0xffff8316f073ffffffffffffffff7f77a0b5ffffffffffffffff7b86b6fe
-         * 2 ^ 240 +
-         0xffffffffffffffff7740eed4ffffffffffffffff72a2f077ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff6daa4e59ffffffffffffffff68549e64ffffffffffffffff629e338f
-        * 2 ^ 240 +
-        0xffffffffffffffff5c828793ffffffffffffffff55fda8f9ffffffffffff)
-       * 2 ^ 720 +
-       (0xffff4f0c5aa7ffffffffffffffff47aa65a5ffffffffffffffff3fd22c1c
-        * 2 ^ 480 +
-        (0xffffffffffffffff377e8bddffffffffffffffff2eaa7d2fffffffffffff
-         * 2 ^ 240 +
-         0xffff2550bf02ffffffffffffffff1b6b5cdeffffffffffffffff10f4951d)))))
-    * 2 ^ 4800 +
-    ((((0xffffffffffffffff05e47e05fffffffffffffffefa31a394ffffffffffff
-        * 2 ^ 240 +
-        0xfffeeddab94ffffffffffffffffee0e31176fffffffffffffffed339aae1)
-       * 2 ^ 720 +
-       (0xfffffffffffffffec4ad96c2fffffffffffffffeb512b8a4ffffffffffff
-        * 2 ^ 480 +
-        (0xfffea482d255fffffffffffffffe93849edefffffffffffffffe82fad9c9
-         * 2 ^ 240 +
-         0xfffffffffffffffe73e6f69dfffffffffffffffe67248d89ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffe5d3eec9bfffffffffffffffe566be59afffffffffffffffe52aa2f67
-        * 2 ^ 240 +
-        0xfffffffffffffffe51e864dbfffffffffffffffe541ce6c4ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffe5947ff40fffffffffffffffe61653b8afffffffffffffffe6c67a9da
-        * 2 ^ 480 +
-        (0xfffffffffffffffe7a3bf3a2fffffffffffffffe8ac9cbd4ffffffffffff
-         * 2 ^ 240 +
-         0xfffe9df411d2fffffffffffffffeb396250cfffffffffffffffecb92198d))))
-     * 2 ^ 2400 +
-     (((0xfffffffffffffffee5c21b0cffffffffffffffff01deb6e2ffffffffffff
-        * 2 ^ 240 +
-        0xffff1f969dcbffffffffffffffff3eee8aa8ffffffffffffffff605b46c4)
-       * 2 ^ 720 +
-       (0xffffffffffffffff84063306ffffffffffffffffa8a0e6ebffffffffffff
-        * 2 ^ 480 +
-        (0xffffcaffbc7dffffffffffffffffe733b75cfffffffffffffffffa379106
-         * 2 ^ 240 +
-         0x0000000000000000034625fb0000000000000000046f4110000000000000)))
-      * 2 ^ 1200 +
-      ((0x000001cc3745ffffffffffffffffff721867ffffffffffffffffff1a3d4b
-        * 2 ^ 240 +
-        0xffffffffffffffffffc6cf5a00000000000000000010230fffffffffffff)
-       * 2 ^ 720 +
-       (0xfffffff1a72efffffffffffffffffff18dc20000000000000000000217d1
-        * 2 ^ 480 +
-        (0xfffffffffffffffffffd0bcbfffffffffffffffffffe6316000000000000
-         * 2 ^ 240 +
-         0x000000012a8cfffffffffffffffffffe50ff000000000000000000009dcf))))))
+  (((((0xffffffffffffffff629e338fffffffffffffffff68549e64ffffffffffff * 2 ^ 240 +
+                    0xffff6daa4e59ffffffffffffffff72a2f077ffffffffffffffff7740eed4) *
+                  2 ^ 720 +
+                (0xffffffffffffffff7b86b6feffffffffffffffff7f77a0b5ffffffffffff * 2 ^ 480 +
+                  (0xffff8316f073ffffffffffffffff86668985ffffffffffffffff8967bbb4 * 2 ^ 240 +
+                    0xffffffffffffffff8c1c8fd8ffffffffffffffff8e87a613ffffffffffff))) *
+              2 ^ 1200 +
+            ((0xffff90aab291ffffffffffffffff92862f75ffffffffffffffff941af462 * 2 ^ 240 +
+                  0xffffffffffffffff956ab287ffffffffffffffff9676e17effffffffffff) *
+                2 ^ 720 +
+              (0xffff973faf9dffffffffffffffff97c4cb1cffffffffffffffff9806d60a * 2 ^ 480 +
+                (0xffffffffffffffff9806d60affffffffffffffff97c4cb1cffffffffffff * 2 ^ 240 +
+                  0xffff973faf9dffffffffffffffff9676e17effffffffffffffff956ab287)))) *
+          2 ^ 2400 +
+        (((0xffffffffffffffff941af462ffffffffffffffff92862f75ffffffffffff * 2 ^ 240 +
+                  0xffff90aab291ffffffffffffffff8e87a613ffffffffffffffff8c1c8fd8) *
+                2 ^ 720 +
+              (0xffffffffffffffff8967bbb4ffffffffffffffff86668985ffffffffffff * 2 ^ 480 +
+                (0xffff8316f073ffffffffffffffff7f77a0b5ffffffffffffffff7b86b6fe * 2 ^ 240 +
+                  0xffffffffffffffff7740eed4ffffffffffffffff72a2f077ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffff6daa4e59ffffffffffffffff68549e64ffffffffffffffff629e338f * 2 ^ 240 +
+                0xffffffffffffffff5c828793ffffffffffffffff55fda8f9ffffffffffff) *
+              2 ^ 720 +
+            (0xffff4f0c5aa7ffffffffffffffff47aa65a5ffffffffffffffff3fd22c1c * 2 ^ 480 +
+              (0xffffffffffffffff377e8bddffffffffffffffff2eaa7d2fffffffffffff * 2 ^ 240 +
+                0xffff2550bf02ffffffffffffffff1b6b5cdeffffffffffffffff10f4951d))))) *
+      2 ^ 4800 +
+    ((((0xffffffffffffffff05e47e05fffffffffffffffefa31a394ffffffffffff * 2 ^ 240 +
+                  0xfffeeddab94ffffffffffffffffee0e31176fffffffffffffffed339aae1) *
+                2 ^ 720 +
+              (0xfffffffffffffffec4ad96c2fffffffffffffffeb512b8a4ffffffffffff * 2 ^ 480 +
+                (0xfffea482d255fffffffffffffffe93849edefffffffffffffffe82fad9c9 * 2 ^ 240 +
+                  0xfffffffffffffffe73e6f69dfffffffffffffffe67248d89ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xfffe5d3eec9bfffffffffffffffe566be59afffffffffffffffe52aa2f67 * 2 ^ 240 +
+                0xfffffffffffffffe51e864dbfffffffffffffffe541ce6c4ffffffffffff) *
+              2 ^ 720 +
+            (0xfffe5947ff40fffffffffffffffe61653b8afffffffffffffffe6c67a9da * 2 ^ 480 +
+              (0xfffffffffffffffe7a3bf3a2fffffffffffffffe8ac9cbd4ffffffffffff * 2 ^ 240 +
+                0xfffe9df411d2fffffffffffffffeb396250cfffffffffffffffecb92198d)))) *
+        2 ^ 2400 +
+      (((0xfffffffffffffffee5c21b0cffffffffffffffff01deb6e2ffffffffffff * 2 ^ 240 +
+                0xffff1f969dcbffffffffffffffff3eee8aa8ffffffffffffffff605b46c4) *
+              2 ^ 720 +
+            (0xffffffffffffffff84063306ffffffffffffffffa8a0e6ebffffffffffff * 2 ^ 480 +
+              (0xffffcaffbc7dffffffffffffffffe733b75cfffffffffffffffffa379106 * 2 ^ 240 +
+                0x0000000000000000034625fb0000000000000000046f4110000000000000))) *
+          2 ^ 1200 +
+        ((0x000001cc3745ffffffffffffffffff721867ffffffffffffffffff1a3d4b * 2 ^ 240 +
+              0xffffffffffffffffffc6cf5a00000000000000000010230fffffffffffff) *
+            2 ^ 720 +
+          (0xfffffff1a72efffffffffffffffffff18dc20000000000000000000217d1 * 2 ^ 480 +
+            (0xfffffffffffffffffffd0bcbfffffffffffffffffffe6316000000000000 * 2 ^ 240 +
+              0x000000012a8cfffffffffffffffffffe50ff000000000000000000009dcf))))))
 
 /-- Magnitude block 1 of the packed heights for low row 72,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow72Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000009dcefffffffffffffffffffe50ff000000000000)
-       * 2 ^ 720 +
-       (0x000000012a8cfffffffffffffffffffe6315fffffffffffffffffffd0bcc
-        * 2 ^ 480 +
-        (0x0000000000000000000217d1fffffffffffffffffff18dc1ffffffffffff
-         * 2 ^ 240 +
-         0xfffffff1a72f00000000000000000010230fffffffffffffffffffc6cf59)))))
-    * 2 ^ 4800 +
-    ((((0xffffffffffffffffff1a3d4bffffffffffffffffff721868000000000000
-        * 2 ^ 240 +
-        0x000001cc37460000000000000000046f41100000000000000000034625fa)
-       * 2 ^ 720 +
-       (0xfffffffffffffffffa379105ffffffffffffffffe733b75cffffffffffff
-        * 2 ^ 480 +
-        (0xffffcaffbc7dffffffffffffffffa8a0e6ebffffffffffffffff84063306
-         * 2 ^ 240 +
-         0xffffffffffffffff605b46c4ffffffffffffffff3eee8aa8ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff1f969dcbffffffffffffffff01deb6e2fffffffffffffffee5c21b0c
-        * 2 ^ 240 +
-        0xfffffffffffffffecb92198dfffffffffffffffeb396250cffffffffffff)
-       * 2 ^ 720 +
-       (0xfffe9df411d2fffffffffffffffe8ac9cbd4fffffffffffffffe7a3bf3a2
-        * 2 ^ 480 +
-        (0xfffffffffffffffe6c67a9dafffffffffffffffe61653b8affffffffffff
-         * 2 ^ 240 +
-         0xfffe5947ff40fffffffffffffffe541ce6c4fffffffffffffffe51e864db))))
-     * 2 ^ 2400 +
-     (((0xfffffffffffffffe52aa2f67fffffffffffffffe566be59affffffffffff
-        * 2 ^ 240 +
-        0xfffe5d3eec9bfffffffffffffffe67248d89fffffffffffffffe73e6f69d)
-       * 2 ^ 720 +
-       (0xfffffffffffffffe82fad9c9fffffffffffffffe93849edeffffffffffff
-        * 2 ^ 480 +
-        (0xfffea482d255fffffffffffffffeb512b8a4fffffffffffffffec4ad96c2
-         * 2 ^ 240 +
-         0xfffffffffffffffed339aae1fffffffffffffffee0e31176ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffeeddab94ffffffffffffffffefa31a394ffffffffffffffff05e47e05
-        * 2 ^ 240 +
-        0xffffffffffffffff10f4951dffffffffffffffff1b6b5cdeffffffffffff)
-       * 2 ^ 720 +
-       (0xffff2550bf02ffffffffffffffff2eaa7d2fffffffffffffffff377e8bdd
-        * 2 ^ 480 +
-        (0xffffffffffffffff3fd22c1cffffffffffffffff47aa65a5ffffffffffff
-         * 2 ^ 240 +
-         0xffff4f0c5aa7ffffffffffffffff55fda8f9ffffffffffffffff5c828793))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x000000000000000000009dcefffffffffffffffffffe50ff000000000000) *
+              2 ^ 720 +
+            (0x000000012a8cfffffffffffffffffffe6315fffffffffffffffffffd0bcc * 2 ^ 480 +
+              (0x0000000000000000000217d1fffffffffffffffffff18dc1ffffffffffff * 2 ^ 240 +
+                0xfffffff1a72f00000000000000000010230fffffffffffffffffffc6cf59))))) *
+      2 ^ 4800 +
+    ((((0xffffffffffffffffff1a3d4bffffffffffffffffff721868000000000000 * 2 ^ 240 +
+                  0x000001cc37460000000000000000046f41100000000000000000034625fa) *
+                2 ^ 720 +
+              (0xfffffffffffffffffa379105ffffffffffffffffe733b75cffffffffffff * 2 ^ 480 +
+                (0xffffcaffbc7dffffffffffffffffa8a0e6ebffffffffffffffff84063306 * 2 ^ 240 +
+                  0xffffffffffffffff605b46c4ffffffffffffffff3eee8aa8ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffff1f969dcbffffffffffffffff01deb6e2fffffffffffffffee5c21b0c * 2 ^ 240 +
+                0xfffffffffffffffecb92198dfffffffffffffffeb396250cffffffffffff) *
+              2 ^ 720 +
+            (0xfffe9df411d2fffffffffffffffe8ac9cbd4fffffffffffffffe7a3bf3a2 * 2 ^ 480 +
+              (0xfffffffffffffffe6c67a9dafffffffffffffffe61653b8affffffffffff * 2 ^ 240 +
+                0xfffe5947ff40fffffffffffffffe541ce6c4fffffffffffffffe51e864db)))) *
+        2 ^ 2400 +
+      (((0xfffffffffffffffe52aa2f67fffffffffffffffe566be59affffffffffff * 2 ^ 240 +
+                0xfffe5d3eec9bfffffffffffffffe67248d89fffffffffffffffe73e6f69d) *
+              2 ^ 720 +
+            (0xfffffffffffffffe82fad9c9fffffffffffffffe93849edeffffffffffff * 2 ^ 480 +
+              (0xfffea482d255fffffffffffffffeb512b8a4fffffffffffffffec4ad96c2 * 2 ^ 240 +
+                0xfffffffffffffffed339aae1fffffffffffffffee0e31176ffffffffffff))) *
+          2 ^ 1200 +
+        ((0xfffeeddab94ffffffffffffffffefa31a394ffffffffffffffff05e47e05 * 2 ^ 240 +
+              0xffffffffffffffff10f4951dffffffffffffffff1b6b5cdeffffffffffff) *
+            2 ^ 720 +
+          (0xffff2550bf02ffffffffffffffff2eaa7d2fffffffffffffffff377e8bdd * 2 ^ 480 +
+            (0xffffffffffffffff3fd22c1cffffffffffffffff47aa65a5ffffffffffff * 2 ^ 240 +
+              0xffff4f0c5aa7ffffffffffffffff55fda8f9ffffffffffffffff5c828793))))))
 
 /-- The 160 mirrored heights of low row 72 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow72Packed : ℤ :=
-  -(lowRow72Part0 * 2 ^ 0 +
-    lowRow72Part1 * 2 ^ 9600)
+  -(lowRow72Part0 * 2 ^ 0 + lowRow72Part1 * 2 ^ 9600)
 
 /-- Row 72 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow72 : ShortRow :=
-  ⟨160, 10, lowRow72Packed, 7215749924, 24444787815914086032260,
-    65165199545263517454, 6, -101237943501259134657931⟩
+  ⟨160, 10, lowRow72Packed, 7215749924, 24444787815914086032260, 65165199545263517454, 6,
+    -101237943501259134657931⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -2631,186 +1932,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 72 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_72_valid : lowRow72.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_72_valid : lowRow72.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 73,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow73Part0 : ℤ :=
-  (((((0x000000000000000090b609d900000000000000008b75d40c000000000000
-        * 2 ^ 240 +
-        0x0000868e38f5000000000000000081fb96b100000000000000007dbc8de9)
-       * 2 ^ 720 +
-       (0x000000000000000079cf243b0000000000000000762fbaa9000000000000
-        * 2 ^ 480 +
-        (0x000072daef0000000000000000006fcf2b0400000000000000006d0be840
-         * 2 ^ 240 +
-         0x00000000000000006a8f55070000000000000000685625d0000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000665eaf9d000000000000000064a953250000000000000000633580b6
-        * 2 ^ 240 +
-        0x0000000000000000620108370000000000000000610a3b58000000000000)
-       * 2 ^ 720 +
-       (0x00006051375e00000000000000005fd6e49a00000000000000005f9aa52f
-        * 2 ^ 480 +
-        (0x00000000000000005f9aa52f00000000000000005fd6e49a000000000000
-         * 2 ^ 240 +
-         0x00006051375e0000000000000000610a3b58000000000000000062010837))))
-     * 2 ^ 2400 +
-     (((0x0000000000000000633580b6000000000000000064a95325000000000000
-        * 2 ^ 240 +
-        0x0000665eaf9d0000000000000000685625d000000000000000006a8f5507)
-       * 2 ^ 720 +
-       (0x00000000000000006d0be84000000000000000006fcf2b04000000000000
-        * 2 ^ 480 +
-        (0x000072daef000000000000000000762fbaa9000000000000000079cf243b
-         * 2 ^ 240 +
-         0x00000000000000007dbc8de9000000000000000081fb96b1000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000868e38f500000000000000008b75d40c000000000000000090b609d9
-        * 2 ^ 240 +
-        0x00000000000000009653e47400000000000000009c52cea9000000000000)
-       * 2 ^ 720 +
-       (0x0000a2b521bc0000000000000000a97ea2bf0000000000000000b0b4d677
-        * 2 ^ 480 +
-        (0x0000000000000000b85d60730000000000000000c07bea40000000000000
-         * 2 ^ 240 +
-         0x0000c91483480000000000000000d22d2f3f0000000000000000dbcdea66)))))
-    * 2 ^ 4800 +
-    ((((0x0000000000000000e5fb7e520000000000000000f0b9e181000000000000
-        * 2 ^ 240 +
-        0x0000fc134ea20000000000000001080e257c000000000000000114a5ba00)
-       * 2 ^ 720 +
-       (0x000000000000000121e585c600000000000000012ffe0c7c000000000000
-        * 2 ^ 480 +
-        (0x00013f1d9d1100000000000000014f2a031e00000000000000015f9c01b7
-         * 2 ^ 240 +
-         0x00000000000000016f94fd0b00000000000000017e1bd036000000000000)))
-      * 2 ^ 1200 +
-      ((0x00018a5b7e64000000000000000193cdf14a00000000000000019a408e74
-        * 2 ^ 240 +
-        0x00000000000000019db6a13900000000000000019e411bfb000000000000)
-       * 2 ^ 720 +
-       (0x00019be74473000000000000000196a985a400000000000000018e8d415e
-        * 2 ^ 480 +
-        (0x0000000000000001839fdd61000000000000000175f583e7000000000000
-         * 2 ^ 240 +
-         0x000165a5eb19000000000000000152cb9cdb00000000000000013d8e1c27))))
-     * 2 ^ 2400 +
-     (((0x0000000000000001260e891900000000000000010c704cdc000000000000
-        * 2 ^ 240 +
-        0x0000f0f8c61e0000000000000000d3f3e0370000000000000000b55368f6)
-       * 2 ^ 720 +
-       (0x000000000000000094a59eec000000000000000071d923d4000000000000
-        * 2 ^ 480 +
-        (0x00004e789f2500000000000000002decbd9f00000000000000001409e48e
-         * 2 ^ 240 +
-         0x0000000000000000035ea8e7fffffffffffffffffc296672ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffffc0765b9fffffffffffffffffecdbc23000000000000000000c0e0cb
-        * 2 ^ 240 +
-        0x000000000000000000c22bed0000000000000000001abe80ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffffff660d300000000000000000010951800000000000000000007f34f
-        * 2 ^ 480 +
-        (0x00000000000000000000e2ec00000000000000000001d636000000000000
-         * 2 ^ 240 +
-         0x00000000c5b4ffffffffffffffffffffaba70000000000000000000091eb))))))
+  (((((0x000000000000000090b609d900000000000000008b75d40c000000000000 * 2 ^ 240 +
+                    0x0000868e38f5000000000000000081fb96b100000000000000007dbc8de9) *
+                  2 ^ 720 +
+                (0x000000000000000079cf243b0000000000000000762fbaa9000000000000 * 2 ^ 480 +
+                  (0x000072daef0000000000000000006fcf2b0400000000000000006d0be840 * 2 ^ 240 +
+                    0x00000000000000006a8f55070000000000000000685625d0000000000000))) *
+              2 ^ 1200 +
+            ((0x0000665eaf9d000000000000000064a953250000000000000000633580b6 * 2 ^ 240 +
+                  0x0000000000000000620108370000000000000000610a3b58000000000000) *
+                2 ^ 720 +
+              (0x00006051375e00000000000000005fd6e49a00000000000000005f9aa52f * 2 ^ 480 +
+                (0x00000000000000005f9aa52f00000000000000005fd6e49a000000000000 * 2 ^ 240 +
+                  0x00006051375e0000000000000000610a3b58000000000000000062010837)))) *
+          2 ^ 2400 +
+        (((0x0000000000000000633580b6000000000000000064a95325000000000000 * 2 ^ 240 +
+                  0x0000665eaf9d0000000000000000685625d000000000000000006a8f5507) *
+                2 ^ 720 +
+              (0x00000000000000006d0be84000000000000000006fcf2b04000000000000 * 2 ^ 480 +
+                (0x000072daef000000000000000000762fbaa9000000000000000079cf243b * 2 ^ 240 +
+                  0x00000000000000007dbc8de9000000000000000081fb96b1000000000000))) *
+            2 ^ 1200 +
+          ((0x0000868e38f500000000000000008b75d40c000000000000000090b609d9 * 2 ^ 240 +
+                0x00000000000000009653e47400000000000000009c52cea9000000000000) *
+              2 ^ 720 +
+            (0x0000a2b521bc0000000000000000a97ea2bf0000000000000000b0b4d677 * 2 ^ 480 +
+              (0x0000000000000000b85d60730000000000000000c07bea40000000000000 * 2 ^ 240 +
+                0x0000c91483480000000000000000d22d2f3f0000000000000000dbcdea66))))) *
+      2 ^ 4800 +
+    ((((0x0000000000000000e5fb7e520000000000000000f0b9e181000000000000 * 2 ^ 240 +
+                  0x0000fc134ea20000000000000001080e257c000000000000000114a5ba00) *
+                2 ^ 720 +
+              (0x000000000000000121e585c600000000000000012ffe0c7c000000000000 * 2 ^ 480 +
+                (0x00013f1d9d1100000000000000014f2a031e00000000000000015f9c01b7 * 2 ^ 240 +
+                  0x00000000000000016f94fd0b00000000000000017e1bd036000000000000))) *
+            2 ^ 1200 +
+          ((0x00018a5b7e64000000000000000193cdf14a00000000000000019a408e74 * 2 ^ 240 +
+                0x00000000000000019db6a13900000000000000019e411bfb000000000000) *
+              2 ^ 720 +
+            (0x00019be74473000000000000000196a985a400000000000000018e8d415e * 2 ^ 480 +
+              (0x0000000000000001839fdd61000000000000000175f583e7000000000000 * 2 ^ 240 +
+                0x000165a5eb19000000000000000152cb9cdb00000000000000013d8e1c27)))) *
+        2 ^ 2400 +
+      (((0x0000000000000001260e891900000000000000010c704cdc000000000000 * 2 ^ 240 +
+                0x0000f0f8c61e0000000000000000d3f3e0370000000000000000b55368f6) *
+              2 ^ 720 +
+            (0x000000000000000094a59eec000000000000000071d923d4000000000000 * 2 ^ 480 +
+              (0x00004e789f2500000000000000002decbd9f00000000000000001409e48e * 2 ^ 240 +
+                0x0000000000000000035ea8e7fffffffffffffffffc296672ffffffffffff))) *
+          2 ^ 1200 +
+        ((0xfffffc0765b9fffffffffffffffffecdbc23000000000000000000c0e0cb * 2 ^ 240 +
+              0x000000000000000000c22bed0000000000000000001abe80ffffffffffff) *
+            2 ^ 720 +
+          (0xfffffff660d300000000000000000010951800000000000000000007f34f * 2 ^ 480 +
+            (0x00000000000000000000e2ec00000000000000000001d636000000000000 * 2 ^ 240 +
+              0x00000000c5b4ffffffffffffffffffffaba70000000000000000000091eb))))))
 
 /-- Magnitude block 1 of the packed heights for low row 73,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow73Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x0000000000000000000091eaffffffffffffffffffffaba7000000000000)
-       * 2 ^ 720 +
-       (0x00000000c5b500000000000000000001d63600000000000000000000e2ec
-        * 2 ^ 480 +
-        (0x00000000000000000007f34f000000000000000000109517ffffffffffff
-         * 2 ^ 240 +
-         0xfffffff660d30000000000000000001abe81000000000000000000c22bed)))))
-    * 2 ^ 4800 +
-    ((((0x000000000000000000c0e0cafffffffffffffffffecdbc22ffffffffffff
-        * 2 ^ 240 +
-        0xfffffc0765b9fffffffffffffffffc2966730000000000000000035ea8e8)
-       * 2 ^ 720 +
-       (0x00000000000000001409e48e00000000000000002decbd9f000000000000
-        * 2 ^ 480 +
-        (0x00004e789f25000000000000000071d923d4000000000000000094a59eec
-         * 2 ^ 240 +
-         0x0000000000000000b55368f60000000000000000d3f3e037000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000f0f8c61e00000000000000010c704cdc0000000000000001260e8919
-        * 2 ^ 240 +
-        0x00000000000000013d8e1c27000000000000000152cb9cdb000000000000)
-       * 2 ^ 720 +
-       (0x000165a5eb19000000000000000175f583e70000000000000001839fdd61
-        * 2 ^ 480 +
-        (0x00000000000000018e8d415e000000000000000196a985a4000000000000
-         * 2 ^ 240 +
-         0x00019be7447300000000000000019e411bfb00000000000000019db6a139))))
-     * 2 ^ 2400 +
-     (((0x00000000000000019a408e74000000000000000193cdf14a000000000000
-        * 2 ^ 240 +
-        0x00018a5b7e6400000000000000017e1bd03600000000000000016f94fd0b)
-       * 2 ^ 720 +
-       (0x00000000000000015f9c01b700000000000000014f2a031e000000000000
-        * 2 ^ 480 +
-        (0x00013f1d9d1100000000000000012ffe0c7c000000000000000121e585c6
-         * 2 ^ 240 +
-         0x000000000000000114a5ba000000000000000001080e257c000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000fc134ea20000000000000000f0b9e1810000000000000000e5fb7e52
-        * 2 ^ 240 +
-        0x0000000000000000dbcdea660000000000000000d22d2f3f000000000000)
-       * 2 ^ 720 +
-       (0x0000c91483480000000000000000c07bea400000000000000000b85d6073
-        * 2 ^ 480 +
-        (0x0000000000000000b0b4d6770000000000000000a97ea2bf000000000000
-         * 2 ^ 240 +
-         0x0000a2b521bc00000000000000009c52cea900000000000000009653e474))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x0000000000000000000091eaffffffffffffffffffffaba7000000000000) *
+              2 ^ 720 +
+            (0x00000000c5b500000000000000000001d63600000000000000000000e2ec * 2 ^ 480 +
+              (0x00000000000000000007f34f000000000000000000109517ffffffffffff * 2 ^ 240 +
+                0xfffffff660d30000000000000000001abe81000000000000000000c22bed))))) *
+      2 ^ 4800 +
+    ((((0x000000000000000000c0e0cafffffffffffffffffecdbc22ffffffffffff * 2 ^ 240 +
+                  0xfffffc0765b9fffffffffffffffffc2966730000000000000000035ea8e8) *
+                2 ^ 720 +
+              (0x00000000000000001409e48e00000000000000002decbd9f000000000000 * 2 ^ 480 +
+                (0x00004e789f25000000000000000071d923d4000000000000000094a59eec * 2 ^ 240 +
+                  0x0000000000000000b55368f60000000000000000d3f3e037000000000000))) *
+            2 ^ 1200 +
+          ((0x0000f0f8c61e00000000000000010c704cdc0000000000000001260e8919 * 2 ^ 240 +
+                0x00000000000000013d8e1c27000000000000000152cb9cdb000000000000) *
+              2 ^ 720 +
+            (0x000165a5eb19000000000000000175f583e70000000000000001839fdd61 * 2 ^ 480 +
+              (0x00000000000000018e8d415e000000000000000196a985a4000000000000 * 2 ^ 240 +
+                0x00019be7447300000000000000019e411bfb00000000000000019db6a139)))) *
+        2 ^ 2400 +
+      (((0x00000000000000019a408e74000000000000000193cdf14a000000000000 * 2 ^ 240 +
+                0x00018a5b7e6400000000000000017e1bd03600000000000000016f94fd0b) *
+              2 ^ 720 +
+            (0x00000000000000015f9c01b700000000000000014f2a031e000000000000 * 2 ^ 480 +
+              (0x00013f1d9d1100000000000000012ffe0c7c000000000000000121e585c6 * 2 ^ 240 +
+                0x000000000000000114a5ba000000000000000001080e257c000000000000))) *
+          2 ^ 1200 +
+        ((0x0000fc134ea20000000000000000f0b9e1810000000000000000e5fb7e52 * 2 ^ 240 +
+              0x0000000000000000dbcdea660000000000000000d22d2f3f000000000000) *
+            2 ^ 720 +
+          (0x0000c91483480000000000000000c07bea400000000000000000b85d6073 * 2 ^ 480 +
+            (0x0000000000000000b0b4d6770000000000000000a97ea2bf000000000000 * 2 ^ 240 +
+              0x0000a2b521bc00000000000000009c52cea900000000000000009653e474))))))
 
 /-- The 160 mirrored heights of low row 73 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow73Packed : ℤ :=
-  (lowRow73Part0 * 2 ^ 0 +
-    lowRow73Part1 * 2 ^ 9600)
+  (lowRow73Part0 * 2 ^ 0 + lowRow73Part1 * 2 ^ 9600)
 
 /-- Row 73 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow73 : ShortRow :=
-  ⟨160, 10, lowRow73Packed, 6950034427, 22549995439433510070760,
-    60742565728706757931, 6, -93070292959026633891192⟩
+  ⟨160, 10, lowRow73Packed, 6950034427, 22549995439433510070760, 60742565728706757931, 6,
+    -93070292959026633891192⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -2818,186 +2069,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 73 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_73_valid : lowRow73.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_73_valid : lowRow73.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 75,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow75Part0 : ℤ :=
-  (((((0xffffffffffffffff8ab25424ffffffffffffffff8ef51db7ffffffffffff
-        * 2 ^ 240 +
-        0xffff92ef414dffffffffffffffff96a30c86ffffffffffffffff9a139aa5)
-       * 2 ^ 720 +
-       (0xffffffffffffffff9d436233ffffffffffffffffa033f607ffffffffffff
-        * 2 ^ 480 +
-        (0xffffa2e6c722ffffffffffffffffa55dca40ffffffffffffffffa79b2bfb
-         * 2 ^ 240 +
-         0xffffffffffffffffa9a061beffffffffffffffffab6dec36ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffffad04df70ffffffffffffffffae66f199ffffffffffffffffaf954510
-        * 2 ^ 240 +
-        0xffffffffffffffffb0900673ffffffffffffffffb1577ed8ffffffffffff)
-       * 2 ^ 720 +
-       (0xffffb1ec76f8ffffffffffffffffb24fe448ffffffffffffffffb281ec11
-        * 2 ^ 480 +
-        (0xffffffffffffffffb281ec11ffffffffffffffffb24fe448ffffffffffff
-         * 2 ^ 240 +
-         0xffffb1ec76f8ffffffffffffffffb1577ed8ffffffffffffffffb0900673))))
-     * 2 ^ 2400 +
-     (((0xffffffffffffffffaf954510ffffffffffffffffae66f199ffffffffffff
-        * 2 ^ 240 +
-        0xffffad04df70ffffffffffffffffab6dec36ffffffffffffffffa9a061be)
-       * 2 ^ 720 +
-       (0xffffffffffffffffa79b2bfbffffffffffffffffa55dca40ffffffffffff
-        * 2 ^ 480 +
-        (0xffffa2e6c722ffffffffffffffffa033f607ffffffffffffffff9d436233
-         * 2 ^ 240 +
-         0xffffffffffffffff9a139aa5ffffffffffffffff96a30c86ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff92ef414dffffffffffffffff8ef51db7ffffffffffffffff8ab25424
-        * 2 ^ 240 +
-        0xffffffffffffffff8624e8abffffffffffffffff8149d4d9ffffffffffff)
-       * 2 ^ 720 +
-       (0xffff7c1d5c15ffffffffffffffff769c0c2fffffffffffffffff70c2dcc0
-        * 2 ^ 480 +
-        (0xffffffffffffffff6a8e76daffffffffffffffff63fa8675ffffffffffff
-         * 2 ^ 240 +
-         0xffff5d022ab3ffffffffffffffff55a13c58ffffffffffffffff4dd3e212)))))
-    * 2 ^ 4800 +
-    ((((0xffffffffffffffff4594eb3cffffffffffffffff3cdde04effffffffffff
-        * 2 ^ 240 +
-        0xffff33aa83d6ffffffffffffffff29f51bedffffffffffffffff1fb52c52)
-       * 2 ^ 720 +
-       (0xffffffffffffffff14e9efe1ffffffffffffffff09959010ffffffffffff
-        * 2 ^ 480 +
-        (0xfffefda0b6d9fffffffffffffffef0d9a089fffffffffffffffee328e60d
-         * 2 ^ 240 +
-         0xfffffffffffffffed4ca734bfffffffffffffffec6591ad8ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xfffeb8aa4f5dfffffffffffffffeac94c0d7fffffffffffffffea2bd8553
-        * 2 ^ 240 +
-        0xfffffffffffffffe9b7f1c57fffffffffffffffe96f07dedffffffffffff)
-       * 2 ^ 720 +
-       (0xfffe950687e7fffffffffffffffe95b4f504fffffffffffffffe98f8841d
-        * 2 ^ 480 +
-        (0xfffffffffffffffe9ecf5c1efffffffffffffffea731050cffffffffffff
-         * 2 ^ 240 +
-         0xfffeb20df46dfffffffffffffffebf50b46cfffffffffffffffecee4b839))))
-     * 2 ^ 2400 +
-     (((0xfffffffffffffffee0aad972fffffffffffffffef482fa20ffffffffffff
-        * 2 ^ 240 +
-        0xffff0a4f6cb3ffffffffffffffff21df0eb2ffffffffffffffff3aea38c2)
-       * 2 ^ 720 +
-       (0xffffffffffffffff55559493ffffffffffffffff716d8eecffffffffffff
-        * 2 ^ 480 +
-        (0xffff8f7ade3fffffffffffffffffaec770efffffffffffffffffccdeb07d
-         * 2 ^ 240 +
-         0xffffffffffffffffe652e2d2fffffffffffffffff852c5c4000000000000)))
-      * 2 ^ 1200 +
-      ((0x000001d0f76500000000000000000401cb650000000000000000021a8e3f
-        * 2 ^ 240 +
-        0xffffffffffffffffffcf8918ffffffffffffffffff2bf10bffffffffffff)
-       * 2 ^ 720 +
-       (0xffffffb48ba00000000000000000000a56a4fffffffffffffffffff7ed3d
-        * 2 ^ 480 +
-        (0xfffffffffffffffffff31958ffffffffffffffffffffbcebffffffffffff
-         * 2 ^ 240 +
-         0xfffffffd8115fffffffffffffffffffea049000000000000000000001746))))))
+  (((((0xffffffffffffffff8ab25424ffffffffffffffff8ef51db7ffffffffffff * 2 ^ 240 +
+                    0xffff92ef414dffffffffffffffff96a30c86ffffffffffffffff9a139aa5) *
+                  2 ^ 720 +
+                (0xffffffffffffffff9d436233ffffffffffffffffa033f607ffffffffffff * 2 ^ 480 +
+                  (0xffffa2e6c722ffffffffffffffffa55dca40ffffffffffffffffa79b2bfb * 2 ^ 240 +
+                    0xffffffffffffffffa9a061beffffffffffffffffab6dec36ffffffffffff))) *
+              2 ^ 1200 +
+            ((0xffffad04df70ffffffffffffffffae66f199ffffffffffffffffaf954510 * 2 ^ 240 +
+                  0xffffffffffffffffb0900673ffffffffffffffffb1577ed8ffffffffffff) *
+                2 ^ 720 +
+              (0xffffb1ec76f8ffffffffffffffffb24fe448ffffffffffffffffb281ec11 * 2 ^ 480 +
+                (0xffffffffffffffffb281ec11ffffffffffffffffb24fe448ffffffffffff * 2 ^ 240 +
+                  0xffffb1ec76f8ffffffffffffffffb1577ed8ffffffffffffffffb0900673)))) *
+          2 ^ 2400 +
+        (((0xffffffffffffffffaf954510ffffffffffffffffae66f199ffffffffffff * 2 ^ 240 +
+                  0xffffad04df70ffffffffffffffffab6dec36ffffffffffffffffa9a061be) *
+                2 ^ 720 +
+              (0xffffffffffffffffa79b2bfbffffffffffffffffa55dca40ffffffffffff * 2 ^ 480 +
+                (0xffffa2e6c722ffffffffffffffffa033f607ffffffffffffffff9d436233 * 2 ^ 240 +
+                  0xffffffffffffffff9a139aa5ffffffffffffffff96a30c86ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffff92ef414dffffffffffffffff8ef51db7ffffffffffffffff8ab25424 * 2 ^ 240 +
+                0xffffffffffffffff8624e8abffffffffffffffff8149d4d9ffffffffffff) *
+              2 ^ 720 +
+            (0xffff7c1d5c15ffffffffffffffff769c0c2fffffffffffffffff70c2dcc0 * 2 ^ 480 +
+              (0xffffffffffffffff6a8e76daffffffffffffffff63fa8675ffffffffffff * 2 ^ 240 +
+                0xffff5d022ab3ffffffffffffffff55a13c58ffffffffffffffff4dd3e212))))) *
+      2 ^ 4800 +
+    ((((0xffffffffffffffff4594eb3cffffffffffffffff3cdde04effffffffffff * 2 ^ 240 +
+                  0xffff33aa83d6ffffffffffffffff29f51bedffffffffffffffff1fb52c52) *
+                2 ^ 720 +
+              (0xffffffffffffffff14e9efe1ffffffffffffffff09959010ffffffffffff * 2 ^ 480 +
+                (0xfffefda0b6d9fffffffffffffffef0d9a089fffffffffffffffee328e60d * 2 ^ 240 +
+                  0xfffffffffffffffed4ca734bfffffffffffffffec6591ad8ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xfffeb8aa4f5dfffffffffffffffeac94c0d7fffffffffffffffea2bd8553 * 2 ^ 240 +
+                0xfffffffffffffffe9b7f1c57fffffffffffffffe96f07dedffffffffffff) *
+              2 ^ 720 +
+            (0xfffe950687e7fffffffffffffffe95b4f504fffffffffffffffe98f8841d * 2 ^ 480 +
+              (0xfffffffffffffffe9ecf5c1efffffffffffffffea731050cffffffffffff * 2 ^ 240 +
+                0xfffeb20df46dfffffffffffffffebf50b46cfffffffffffffffecee4b839)))) *
+        2 ^ 2400 +
+      (((0xfffffffffffffffee0aad972fffffffffffffffef482fa20ffffffffffff * 2 ^ 240 +
+                0xffff0a4f6cb3ffffffffffffffff21df0eb2ffffffffffffffff3aea38c2) *
+              2 ^ 720 +
+            (0xffffffffffffffff55559493ffffffffffffffff716d8eecffffffffffff * 2 ^ 480 +
+              (0xffff8f7ade3fffffffffffffffffaec770efffffffffffffffffccdeb07d * 2 ^ 240 +
+                0xffffffffffffffffe652e2d2fffffffffffffffff852c5c4000000000000))) *
+          2 ^ 1200 +
+        ((0x000001d0f76500000000000000000401cb650000000000000000021a8e3f * 2 ^ 240 +
+              0xffffffffffffffffffcf8918ffffffffffffffffff2bf10bffffffffffff) *
+            2 ^ 720 +
+          (0xffffffb48ba00000000000000000000a56a4fffffffffffffffffff7ed3d * 2 ^ 480 +
+            (0xfffffffffffffffffff31958ffffffffffffffffffffbcebffffffffffff * 2 ^ 240 +
+              0xfffffffd8115fffffffffffffffffffea049000000000000000000001746))))))
 
 /-- Magnitude block 1 of the packed heights for low row 75,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow75Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000001745fffffffffffffffffffea048ffffffffffff)
-       * 2 ^ 720 +
-       (0xfffffffd8115ffffffffffffffffffffbcebfffffffffffffffffff31958
-        * 2 ^ 480 +
-        (0xfffffffffffffffffff7ed3e0000000000000000000a56a4ffffffffffff
-         * 2 ^ 240 +
-         0xffffffb48b9fffffffffffffffffff2bf10bffffffffffffffffffcf8919)))))
-    * 2 ^ 4800 +
-    ((((0x0000000000000000021a8e4000000000000000000401cb65000000000000
-        * 2 ^ 240 +
-        0x000001d0f764fffffffffffffffff852c5c3ffffffffffffffffe652e2d2)
-       * 2 ^ 720 +
-       (0xffffffffffffffffccdeb07dffffffffffffffffaec770efffffffffffff
-        * 2 ^ 480 +
-        (0xffff8f7ade3fffffffffffffffff716d8eecffffffffffffffff55559493
-         * 2 ^ 240 +
-         0xffffffffffffffff3aea38c2ffffffffffffffff21df0eb2ffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff0a4f6cb3fffffffffffffffef482fa20fffffffffffffffee0aad972
-        * 2 ^ 240 +
-        0xfffffffffffffffecee4b839fffffffffffffffebf50b46cffffffffffff)
-       * 2 ^ 720 +
-       (0xfffeb20df46dfffffffffffffffea731050cfffffffffffffffe9ecf5c1e
-        * 2 ^ 480 +
-        (0xfffffffffffffffe98f8841dfffffffffffffffe95b4f504ffffffffffff
-         * 2 ^ 240 +
-         0xfffe950687e7fffffffffffffffe96f07dedfffffffffffffffe9b7f1c57))))
-     * 2 ^ 2400 +
-     (((0xfffffffffffffffea2bd8553fffffffffffffffeac94c0d7ffffffffffff
-        * 2 ^ 240 +
-        0xfffeb8aa4f5dfffffffffffffffec6591ad8fffffffffffffffed4ca734b)
-       * 2 ^ 720 +
-       (0xfffffffffffffffee328e60dfffffffffffffffef0d9a089ffffffffffff
-        * 2 ^ 480 +
-        (0xfffefda0b6d9ffffffffffffffff09959010ffffffffffffffff14e9efe1
-         * 2 ^ 240 +
-         0xffffffffffffffff1fb52c52ffffffffffffffff29f51bedffffffffffff)))
-      * 2 ^ 1200 +
-      ((0xffff33aa83d6ffffffffffffffff3cdde04effffffffffffffff4594eb3c
-        * 2 ^ 240 +
-        0xffffffffffffffff4dd3e212ffffffffffffffff55a13c58ffffffffffff)
-       * 2 ^ 720 +
-       (0xffff5d022ab3ffffffffffffffff63fa8675ffffffffffffffff6a8e76da
-        * 2 ^ 480 +
-        (0xffffffffffffffff70c2dcc0ffffffffffffffff769c0c2fffffffffffff
-         * 2 ^ 240 +
-         0xffff7c1d5c15ffffffffffffffff8149d4d9ffffffffffffffff8624e8ab))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x000000000000000000001745fffffffffffffffffffea048ffffffffffff) *
+              2 ^ 720 +
+            (0xfffffffd8115ffffffffffffffffffffbcebfffffffffffffffffff31958 * 2 ^ 480 +
+              (0xfffffffffffffffffff7ed3e0000000000000000000a56a4ffffffffffff * 2 ^ 240 +
+                0xffffffb48b9fffffffffffffffffff2bf10bffffffffffffffffffcf8919))))) *
+      2 ^ 4800 +
+    ((((0x0000000000000000021a8e4000000000000000000401cb65000000000000 * 2 ^ 240 +
+                  0x000001d0f764fffffffffffffffff852c5c3ffffffffffffffffe652e2d2) *
+                2 ^ 720 +
+              (0xffffffffffffffffccdeb07dffffffffffffffffaec770efffffffffffff * 2 ^ 480 +
+                (0xffff8f7ade3fffffffffffffffff716d8eecffffffffffffffff55559493 * 2 ^ 240 +
+                  0xffffffffffffffff3aea38c2ffffffffffffffff21df0eb2ffffffffffff))) *
+            2 ^ 1200 +
+          ((0xffff0a4f6cb3fffffffffffffffef482fa20fffffffffffffffee0aad972 * 2 ^ 240 +
+                0xfffffffffffffffecee4b839fffffffffffffffebf50b46cffffffffffff) *
+              2 ^ 720 +
+            (0xfffeb20df46dfffffffffffffffea731050cfffffffffffffffe9ecf5c1e * 2 ^ 480 +
+              (0xfffffffffffffffe98f8841dfffffffffffffffe95b4f504ffffffffffff * 2 ^ 240 +
+                0xfffe950687e7fffffffffffffffe96f07dedfffffffffffffffe9b7f1c57)))) *
+        2 ^ 2400 +
+      (((0xfffffffffffffffea2bd8553fffffffffffffffeac94c0d7ffffffffffff * 2 ^ 240 +
+                0xfffeb8aa4f5dfffffffffffffffec6591ad8fffffffffffffffed4ca734b) *
+              2 ^ 720 +
+            (0xfffffffffffffffee328e60dfffffffffffffffef0d9a089ffffffffffff * 2 ^ 480 +
+              (0xfffefda0b6d9ffffffffffffffff09959010ffffffffffffffff14e9efe1 * 2 ^ 240 +
+                0xffffffffffffffff1fb52c52ffffffffffffffff29f51bedffffffffffff))) *
+          2 ^ 1200 +
+        ((0xffff33aa83d6ffffffffffffffff3cdde04effffffffffffffff4594eb3c * 2 ^ 240 +
+              0xffffffffffffffff4dd3e212ffffffffffffffff55a13c58ffffffffffff) *
+            2 ^ 720 +
+          (0xffff5d022ab3ffffffffffffffff63fa8675ffffffffffffffff6a8e76da * 2 ^ 480 +
+            (0xffffffffffffffff70c2dcc0ffffffffffffffff769c0c2fffffffffffff * 2 ^ 240 +
+              0xffff7c1d5c15ffffffffffffffff8149d4d9ffffffffffffffff8624e8ab))))))
 
 /-- The 160 mirrored heights of low row 75 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow75Packed : ℤ :=
-  -(lowRow75Part0 * 2 ^ 0 +
-    lowRow75Part1 * 2 ^ 9600)
+  -(lowRow75Part0 * 2 ^ 0 + lowRow75Part1 * 2 ^ 9600)
 
 /-- Row 75 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow75 : ShortRow :=
-  ⟨160, 10, lowRow75Packed, 6089701400, 17147603480554025259220,
-    46934765063998262214, 6, -70381386830663662588986⟩
+  ⟨160, 10, lowRow75Packed, 6089701400, 17147603480554025259220, 46934765063998262214, 6,
+    -70381386830663662588986⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -3005,186 +2206,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 75 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_75_valid : lowRow75.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_75_valid : lowRow75.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 76,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow76Part0 : ℤ :=
-  (((((0x0000000000000000749153eb000000000000000070553a00000000000000
-        * 2 ^ 240 +
-        0x00006c616daa000000000000000068b3ba3600000000000000006548c9ea)
-       * 2 ^ 720 +
-       (0x0000000000000000621e044800000000000000005f320934000000000000
-        * 2 ^ 480 +
-        (0x00005c839c8a00000000000000005a10baaa000000000000000057d6e640
-         * 2 ^ 240 +
-         0x000000000000000055d4ca8e0000000000000000540a21ba000000000000)))
-      * 2 ^ 1200 +
-      ((0x00005275ddff000000000000000051161c3900000000000000004fe98b10
-        * 2 ^ 240 +
-        0x00000000000000004ef03b3500000000000000004e2a1faf000000000000)
-       * 2 ^ 720 +
-       (0x00004d96383d00000000000000004d335ea600000000000000004d017f57
-        * 2 ^ 480 +
-        (0x00000000000000004d017f5700000000000000004d335ea6000000000000
-         * 2 ^ 240 +
-         0x00004d96383d00000000000000004e2a1faf00000000000000004ef03b35))))
-     * 2 ^ 2400 +
-     (((0x00000000000000004fe98b10000000000000000051161c39000000000000
-        * 2 ^ 240 +
-        0x00005275ddff0000000000000000540a21ba000000000000000055d4ca8e)
-       * 2 ^ 720 +
-       (0x000000000000000057d6e64000000000000000005a10baaa000000000000
-        * 2 ^ 480 +
-        (0x00005c839c8a00000000000000005f3209340000000000000000621e0448
-         * 2 ^ 240 +
-         0x00000000000000006548c9ea000000000000000068b3ba36000000000000)))
-      * 2 ^ 1200 +
-      ((0x00006c616daa000000000000000070553a000000000000000000749153eb
-        * 2 ^ 240 +
-        0x000000000000000079176eb800000000000000007dea90a3000000000000)
-       * 2 ^ 720 +
-       (0x0000830ea87d0000000000000000888749c100000000000000008e5727bc
-        * 2 ^ 480 +
-        (0x000000000000000094817b1a00000000000000009b0abbda000000000000
-         * 2 ^ 240 +
-         0x0000a1f7f7530000000000000000a94d30490000000000000000b10e1cef)))))
-    * 2 ^ 4800 +
-    ((((0x0000000000000000b93fcb220000000000000000c1e8aee0000000000000
-        * 2 ^ 240 +
-        0x0000cb0de4630000000000000000d4b507360000000000000000dee2503e)
-       * 2 ^ 720 +
-       (0x0000000000000000e99f50280000000000000000f4f1bb81000000000000
-        * 2 ^ 480 +
-        (0x000100d497b100000000000000010d54597300000000000000011aa24d27
-         * 2 ^ 240 +
-         0x000000000000000128e8d833000000000000000138052076000000000000)))
-      * 2 ^ 1200 +
-      ((0x0001476c5fe200000000000000015647b44f000000000000000163abbc1c
-        * 2 ^ 240 +
-        0x00000000000000016ed23878000000000000000177419da5000000000000)
-       * 2 ^ 720 +
-       (0x00017cd04d1400000000000000017f84b17e00000000000000017f6e0883
-        * 2 ^ 480 +
-        (0x00000000000000017c928f28000000000000000176f4517a000000000000
-         * 2 ^ 240 +
-         0x00016e9a696d00000000000000016394648f000000000000000155f68b9a))))
-     * 2 ^ 2400 +
-     (((0x000000000000000145db01c40000000000000001335c9505000000000000
-        * 2 ^ 240 +
-        0x00011ea1ad23000000000000000107c8dd870000000000000000ef019678)
-       * 2 ^ 720 +
-       (0x0000000000000000d49a0a850000000000000000b8b8ee1b000000000000
-        * 2 ^ 480 +
-        (0x00009b1d154b00000000000000007b67b06700000000000000005a3362de
-         * 2 ^ 240 +
-         0x000000000000000039dbeb4a00000000000000001e0cbd0f000000000000)))
-      * 2 ^ 1200 +
-      ((0x000009e8dec9fffffffffffffffffec52baffffffffffffffffffbaeaff0
-        * 2 ^ 240 +
-        0xfffffffffffffffffd6f70a700000000000000000002ac2b000000000000)
-       * 2 ^ 720 +
-       (0x000000e4d5510000000000000000005db6ebfffffffffffffffffffb0622
-        * 2 ^ 480 +
-        (0x00000000000000000009f4400000000000000000000aedef000000000000
-         * 2 ^ 240 +
-         0x00000002b2df0000000000000000000342fb000000000000000000006bdc))))))
+  (((((0x0000000000000000749153eb000000000000000070553a00000000000000 * 2 ^ 240 +
+                    0x00006c616daa000000000000000068b3ba3600000000000000006548c9ea) *
+                  2 ^ 720 +
+                (0x0000000000000000621e044800000000000000005f320934000000000000 * 2 ^ 480 +
+                  (0x00005c839c8a00000000000000005a10baaa000000000000000057d6e640 * 2 ^ 240 +
+                    0x000000000000000055d4ca8e0000000000000000540a21ba000000000000))) *
+              2 ^ 1200 +
+            ((0x00005275ddff000000000000000051161c3900000000000000004fe98b10 * 2 ^ 240 +
+                  0x00000000000000004ef03b3500000000000000004e2a1faf000000000000) *
+                2 ^ 720 +
+              (0x00004d96383d00000000000000004d335ea600000000000000004d017f57 * 2 ^ 480 +
+                (0x00000000000000004d017f5700000000000000004d335ea6000000000000 * 2 ^ 240 +
+                  0x00004d96383d00000000000000004e2a1faf00000000000000004ef03b35)))) *
+          2 ^ 2400 +
+        (((0x00000000000000004fe98b10000000000000000051161c39000000000000 * 2 ^ 240 +
+                  0x00005275ddff0000000000000000540a21ba000000000000000055d4ca8e) *
+                2 ^ 720 +
+              (0x000000000000000057d6e64000000000000000005a10baaa000000000000 * 2 ^ 480 +
+                (0x00005c839c8a00000000000000005f3209340000000000000000621e0448 * 2 ^ 240 +
+                  0x00000000000000006548c9ea000000000000000068b3ba36000000000000))) *
+            2 ^ 1200 +
+          ((0x00006c616daa000000000000000070553a000000000000000000749153eb * 2 ^ 240 +
+                0x000000000000000079176eb800000000000000007dea90a3000000000000) *
+              2 ^ 720 +
+            (0x0000830ea87d0000000000000000888749c100000000000000008e5727bc * 2 ^ 480 +
+              (0x000000000000000094817b1a00000000000000009b0abbda000000000000 * 2 ^ 240 +
+                0x0000a1f7f7530000000000000000a94d30490000000000000000b10e1cef))))) *
+      2 ^ 4800 +
+    ((((0x0000000000000000b93fcb220000000000000000c1e8aee0000000000000 * 2 ^ 240 +
+                  0x0000cb0de4630000000000000000d4b507360000000000000000dee2503e) *
+                2 ^ 720 +
+              (0x0000000000000000e99f50280000000000000000f4f1bb81000000000000 * 2 ^ 480 +
+                (0x000100d497b100000000000000010d54597300000000000000011aa24d27 * 2 ^ 240 +
+                  0x000000000000000128e8d833000000000000000138052076000000000000))) *
+            2 ^ 1200 +
+          ((0x0001476c5fe200000000000000015647b44f000000000000000163abbc1c * 2 ^ 240 +
+                0x00000000000000016ed23878000000000000000177419da5000000000000) *
+              2 ^ 720 +
+            (0x00017cd04d1400000000000000017f84b17e00000000000000017f6e0883 * 2 ^ 480 +
+              (0x00000000000000017c928f28000000000000000176f4517a000000000000 * 2 ^ 240 +
+                0x00016e9a696d00000000000000016394648f000000000000000155f68b9a)))) *
+        2 ^ 2400 +
+      (((0x000000000000000145db01c40000000000000001335c9505000000000000 * 2 ^ 240 +
+                0x00011ea1ad23000000000000000107c8dd870000000000000000ef019678) *
+              2 ^ 720 +
+            (0x0000000000000000d49a0a850000000000000000b8b8ee1b000000000000 * 2 ^ 480 +
+              (0x00009b1d154b00000000000000007b67b06700000000000000005a3362de * 2 ^ 240 +
+                0x000000000000000039dbeb4a00000000000000001e0cbd0f000000000000))) *
+          2 ^ 1200 +
+        ((0x000009e8dec9fffffffffffffffffec52baffffffffffffffffffbaeaff0 * 2 ^ 240 +
+              0xfffffffffffffffffd6f70a700000000000000000002ac2b000000000000) *
+            2 ^ 720 +
+          (0x000000e4d5510000000000000000005db6ebfffffffffffffffffffb0622 * 2 ^ 480 +
+            (0x00000000000000000009f4400000000000000000000aedef000000000000 * 2 ^ 240 +
+              0x00000002b2df0000000000000000000342fb000000000000000000006bdc))))))
 
 /-- Magnitude block 1 of the packed heights for low row 76,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow76Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000006bdc0000000000000000000342fb000000000000)
-       * 2 ^ 720 +
-       (0x00000002b2df0000000000000000000aedef00000000000000000009f43f
-        * 2 ^ 480 +
-        (0xfffffffffffffffffffb06220000000000000000005db6ec000000000000
-         * 2 ^ 240 +
-         0x000000e4d55100000000000000000002ac2afffffffffffffffffd6f70a6)))))
-    * 2 ^ 4800 +
-    ((((0xfffffffffffffffffbaeaff0fffffffffffffffffec52bb0000000000000
-        * 2 ^ 240 +
-        0x000009e8deca00000000000000001e0cbd0f000000000000000039dbeb4a)
-       * 2 ^ 720 +
-       (0x00000000000000005a3362de00000000000000007b67b067000000000000
-        * 2 ^ 480 +
-        (0x00009b1d154b0000000000000000b8b8ee1b0000000000000000d49a0a85
-         * 2 ^ 240 +
-         0x0000000000000000ef019678000000000000000107c8dd87000000000000)))
-      * 2 ^ 1200 +
-      ((0x00011ea1ad230000000000000001335c9505000000000000000145db01c4
-        * 2 ^ 240 +
-        0x000000000000000155f68b9a00000000000000016394648f000000000000)
-       * 2 ^ 720 +
-       (0x00016e9a696d000000000000000176f4517a00000000000000017c928f28
-        * 2 ^ 480 +
-        (0x00000000000000017f6e088300000000000000017f84b17e000000000000
-         * 2 ^ 240 +
-         0x00017cd04d14000000000000000177419da500000000000000016ed23878))))
-     * 2 ^ 2400 +
-     (((0x000000000000000163abbc1c00000000000000015647b44f000000000000
-        * 2 ^ 240 +
-        0x0001476c5fe2000000000000000138052076000000000000000128e8d833)
-       * 2 ^ 720 +
-       (0x00000000000000011aa24d2700000000000000010d545973000000000000
-        * 2 ^ 480 +
-        (0x000100d497b10000000000000000f4f1bb810000000000000000e99f5028
-         * 2 ^ 240 +
-         0x0000000000000000dee2503e0000000000000000d4b50736000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000cb0de4630000000000000000c1e8aee00000000000000000b93fcb22
-        * 2 ^ 240 +
-        0x0000000000000000b10e1cef0000000000000000a94d3049000000000000)
-       * 2 ^ 720 +
-       (0x0000a1f7f75300000000000000009b0abbda000000000000000094817b1a
-        * 2 ^ 480 +
-        (0x00000000000000008e5727bc0000000000000000888749c1000000000000
-         * 2 ^ 240 +
-         0x0000830ea87d00000000000000007dea90a3000000000000000079176eb8))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x000000000000000000006bdc0000000000000000000342fb000000000000) *
+              2 ^ 720 +
+            (0x00000002b2df0000000000000000000aedef00000000000000000009f43f * 2 ^ 480 +
+              (0xfffffffffffffffffffb06220000000000000000005db6ec000000000000 * 2 ^ 240 +
+                0x000000e4d55100000000000000000002ac2afffffffffffffffffd6f70a6))))) *
+      2 ^ 4800 +
+    ((((0xfffffffffffffffffbaeaff0fffffffffffffffffec52bb0000000000000 * 2 ^ 240 +
+                  0x000009e8deca00000000000000001e0cbd0f000000000000000039dbeb4a) *
+                2 ^ 720 +
+              (0x00000000000000005a3362de00000000000000007b67b067000000000000 * 2 ^ 480 +
+                (0x00009b1d154b0000000000000000b8b8ee1b0000000000000000d49a0a85 * 2 ^ 240 +
+                  0x0000000000000000ef019678000000000000000107c8dd87000000000000))) *
+            2 ^ 1200 +
+          ((0x00011ea1ad230000000000000001335c9505000000000000000145db01c4 * 2 ^ 240 +
+                0x000000000000000155f68b9a00000000000000016394648f000000000000) *
+              2 ^ 720 +
+            (0x00016e9a696d000000000000000176f4517a00000000000000017c928f28 * 2 ^ 480 +
+              (0x00000000000000017f6e088300000000000000017f84b17e000000000000 * 2 ^ 240 +
+                0x00017cd04d14000000000000000177419da500000000000000016ed23878)))) *
+        2 ^ 2400 +
+      (((0x000000000000000163abbc1c00000000000000015647b44f000000000000 * 2 ^ 240 +
+                0x0001476c5fe2000000000000000138052076000000000000000128e8d833) *
+              2 ^ 720 +
+            (0x00000000000000011aa24d2700000000000000010d545973000000000000 * 2 ^ 480 +
+              (0x000100d497b10000000000000000f4f1bb810000000000000000e99f5028 * 2 ^ 240 +
+                0x0000000000000000dee2503e0000000000000000d4b50736000000000000))) *
+          2 ^ 1200 +
+        ((0x0000cb0de4630000000000000000c1e8aee00000000000000000b93fcb22 * 2 ^ 240 +
+              0x0000000000000000b10e1cef0000000000000000a94d3049000000000000) *
+            2 ^ 720 +
+          (0x0000a1f7f75300000000000000009b0abbda000000000000000094817b1a * 2 ^ 480 +
+            (0x00000000000000008e5727bc0000000000000000888749c1000000000000 * 2 ^ 240 +
+              0x0000830ea87d00000000000000007dea90a3000000000000000079176eb8))))))
 
 /-- The 160 mirrored heights of low row 76 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow76Packed : ℤ :=
-  (lowRow76Part0 * 2 ^ 0 +
-    lowRow76Part1 * 2 ^ 9600)
+  (lowRow76Part0 * 2 ^ 0 + lowRow76Part1 * 2 ^ 9600)
 
 /-- Row 76 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow76 : ShortRow :=
-  ⟨160, 10, lowRow76Packed, 6434369918, 19035403766631426940940,
-    52708176977843016395, 6, -77798954200243785589643⟩
+  ⟨160, 10, lowRow76Packed, 6434369918, 19035403766631426940940, 52708176977843016395, 6,
+    -77798954200243785589643⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -3192,186 +2343,136 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 76 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_76_valid : lowRow76.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_76_valid : lowRow76.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 /-- Magnitude block 0 of the packed heights for low row 77,
 starting at bit 0 of the signed polynomial's absolute value. -/
 private def lowRow77Part0 : ℤ :=
-  (((((0x00000000000000007057fee600000000000000006c439e5e000000000000
-        * 2 ^ 240 +
-        0x00006874a87d000000000000000064e897380000000000000000619d2959)
-       * 2 ^ 720 +
-       (0x00000000000000005e9010a900000000000000005bbf7cb5000000000000
-        * 2 ^ 480 +
-        (0x00005929cb79000000000000000056cd2943000000000000000054a8095a
-         * 2 ^ 240 +
-         0x000000000000000052b90786000000000000000050ff0934000000000000)))
-      * 2 ^ 1200 +
-      ((0x00004f79002c00000000000000004e25c4d600000000000000004d047c39
-        * 2 ^ 240 +
-        0x00000000000000004c147b5000000000000000004b554b56000000000000)
-       * 2 ^ 720 +
-       (0x00004ac6641a00000000000000004a672faf00000000000000004a379f9c
-        * 2 ^ 480 +
-        (0x00000000000000004a379f9c00000000000000004a672faf000000000000
-         * 2 ^ 240 +
-         0x00004ac6641a00000000000000004b554b5600000000000000004c147b50))))
-     * 2 ^ 2400 +
-     (((0x00000000000000004d047c3900000000000000004e25c4d6000000000000
-        * 2 ^ 240 +
-        0x00004f79002c000000000000000050ff0934000000000000000052b90786)
-       * 2 ^ 720 +
-       (0x000000000000000054a8095a000000000000000056cd2943000000000000
-        * 2 ^ 480 +
-        (0x00005929cb7900000000000000005bbf7cb500000000000000005e9010a9
-         * 2 ^ 240 +
-         0x0000000000000000619d2959000000000000000064e89738000000000000)))
-      * 2 ^ 1200 +
-      ((0x00006874a87d00000000000000006c439e5e00000000000000007057fee6
-        * 2 ^ 240 +
-        0x000000000000000074b431ea0000000000000000795afb47000000000000)
-       * 2 ^ 720 +
-       (0x00007e4f8a81000000000000000083950c0d0000000000000000892ec1f6
-        * 2 ^ 480 +
-        (0x00000000000000008f2034450000000000000000956d314e000000000000
-         * 2 ^ 240 +
-         0x00009c1a06cb0000000000000000a32ac1630000000000000000aaa3e485)))))
-    * 2 ^ 4800 +
-    ((((0x0000000000000000b28a27240000000000000000bae2a01d000000000000
-        * 2 ^ 240 +
-        0x0000c3b2d5270000000000000000cd0071590000000000000000d6d046bf)
-       * 2 ^ 720 +
-       (0x0000000000000000e128f1a20000000000000000ec13a0d2000000000000
-        * 2 ^ 480 +
-        (0x0000f790bfe40000000000000001039e40f90000000000000001105557d0
-         * 2 ^ 240 +
-         0x00000000000000011deb6a9d00000000000000012c7923cb000000000000)))
-      * 2 ^ 1200 +
-      ((0x00013bbb4cab00000000000000014b0a0f1800000000000000015981e3ea
-        * 2 ^ 240 +
-        0x0000000000000001663c86e40000000000000001708a6be4000000000000)
-       * 2 ^ 720 +
-       (0x0001780b5dce00000000000000017ca761b600000000000000017e6b574a
-        * 2 ^ 480 +
-        (0x00000000000000017d6506b500000000000000017998c343000000000000
-         * 2 ^ 240 +
-         0x00017309354e000000000000000169c03ce700000000000000015dcfed61))))
-     * 2 ^ 2400 +
-     (((0x00000000000000014f4ee66d00000000000000013e55f4c6000000000000
-        * 2 ^ 240 +
-        0x00012b07195b0000000000000001158478560000000000000000fdf1635c)
-       * 2 ^ 720 +
-       (0x0000000000000000e48baf590000000000000000c99ae50e000000000000
-        * 2 ^ 480 +
-        (0x0000ad20bbc500000000000000008ebc2d9000000000000000006e4d2715
-         * 2 ^ 240 +
-         0x00000000000000004d177d0300000000000000002e247e8f000000000000)))
-      * 2 ^ 1200 +
-      ((0x00001515e36f00000000000000000479c9eefffffffffffffffffcbc8821
-        * 2 ^ 240 +
-        0xfffffffffffffffffc01dd6bfffffffffffffffffe8fe232000000000000)
-       * 2 ^ 720 +
-       (0x000000997559000000000000000000bdbada000000000000000000262b41
-        * 2 ^ 480 +
-        (0xfffffffffffffffffffcdc940000000000000000000c4a2d000000000000
-         * 2 ^ 240 +
-         0x00000009cce1000000000000000000010480000000000000000000022a99))))))
+  (((((0x00000000000000007057fee600000000000000006c439e5e000000000000 * 2 ^ 240 +
+                    0x00006874a87d000000000000000064e897380000000000000000619d2959) *
+                  2 ^ 720 +
+                (0x00000000000000005e9010a900000000000000005bbf7cb5000000000000 * 2 ^ 480 +
+                  (0x00005929cb79000000000000000056cd2943000000000000000054a8095a * 2 ^ 240 +
+                    0x000000000000000052b90786000000000000000050ff0934000000000000))) *
+              2 ^ 1200 +
+            ((0x00004f79002c00000000000000004e25c4d600000000000000004d047c39 * 2 ^ 240 +
+                  0x00000000000000004c147b5000000000000000004b554b56000000000000) *
+                2 ^ 720 +
+              (0x00004ac6641a00000000000000004a672faf00000000000000004a379f9c * 2 ^ 480 +
+                (0x00000000000000004a379f9c00000000000000004a672faf000000000000 * 2 ^ 240 +
+                  0x00004ac6641a00000000000000004b554b5600000000000000004c147b50)))) *
+          2 ^ 2400 +
+        (((0x00000000000000004d047c3900000000000000004e25c4d6000000000000 * 2 ^ 240 +
+                  0x00004f79002c000000000000000050ff0934000000000000000052b90786) *
+                2 ^ 720 +
+              (0x000000000000000054a8095a000000000000000056cd2943000000000000 * 2 ^ 480 +
+                (0x00005929cb7900000000000000005bbf7cb500000000000000005e9010a9 * 2 ^ 240 +
+                  0x0000000000000000619d2959000000000000000064e89738000000000000))) *
+            2 ^ 1200 +
+          ((0x00006874a87d00000000000000006c439e5e00000000000000007057fee6 * 2 ^ 240 +
+                0x000000000000000074b431ea0000000000000000795afb47000000000000) *
+              2 ^ 720 +
+            (0x00007e4f8a81000000000000000083950c0d0000000000000000892ec1f6 * 2 ^ 480 +
+              (0x00000000000000008f2034450000000000000000956d314e000000000000 * 2 ^ 240 +
+                0x00009c1a06cb0000000000000000a32ac1630000000000000000aaa3e485))))) *
+      2 ^ 4800 +
+    ((((0x0000000000000000b28a27240000000000000000bae2a01d000000000000 * 2 ^ 240 +
+                  0x0000c3b2d5270000000000000000cd0071590000000000000000d6d046bf) *
+                2 ^ 720 +
+              (0x0000000000000000e128f1a20000000000000000ec13a0d2000000000000 * 2 ^ 480 +
+                (0x0000f790bfe40000000000000001039e40f90000000000000001105557d0 * 2 ^ 240 +
+                  0x00000000000000011deb6a9d00000000000000012c7923cb000000000000))) *
+            2 ^ 1200 +
+          ((0x00013bbb4cab00000000000000014b0a0f1800000000000000015981e3ea * 2 ^ 240 +
+                0x0000000000000001663c86e40000000000000001708a6be4000000000000) *
+              2 ^ 720 +
+            (0x0001780b5dce00000000000000017ca761b600000000000000017e6b574a * 2 ^ 480 +
+              (0x00000000000000017d6506b500000000000000017998c343000000000000 * 2 ^ 240 +
+                0x00017309354e000000000000000169c03ce700000000000000015dcfed61)))) *
+        2 ^ 2400 +
+      (((0x00000000000000014f4ee66d00000000000000013e55f4c6000000000000 * 2 ^ 240 +
+                0x00012b07195b0000000000000001158478560000000000000000fdf1635c) *
+              2 ^ 720 +
+            (0x0000000000000000e48baf590000000000000000c99ae50e000000000000 * 2 ^ 480 +
+              (0x0000ad20bbc500000000000000008ebc2d9000000000000000006e4d2715 * 2 ^ 240 +
+                0x00000000000000004d177d0300000000000000002e247e8f000000000000))) *
+          2 ^ 1200 +
+        ((0x00001515e36f00000000000000000479c9eefffffffffffffffffcbc8821 * 2 ^ 240 +
+              0xfffffffffffffffffc01dd6bfffffffffffffffffe8fe232000000000000) *
+            2 ^ 720 +
+          (0x000000997559000000000000000000bdbada000000000000000000262b41 * 2 ^ 480 +
+            (0xfffffffffffffffffffcdc940000000000000000000c4a2d000000000000 * 2 ^ 240 +
+              0x00000009cce1000000000000000000010480000000000000000000022a99))))))
 
 /-- Magnitude block 1 of the packed heights for low row 77,
 starting at bit 9600 of the signed polynomial's absolute value. -/
 private def lowRow77Part1 : ℤ :=
-  (((((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000))))
-     * 2 ^ 2400 +
-     (((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000000000000000000000000000000000000000000000)
-       * 2 ^ 720 +
-       (0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 480 +
-        (0x000000000000000000000000000000000000000000000000000000000000
-         * 2 ^ 240 +
-         0x000000000000000000000000000000000000000000000000000000000000)))
-      * 2 ^ 1200 +
-      ((0x000000000000000000000000000000000000000000000000000000000000
-        * 2 ^ 240 +
-        0x000000000000000000022a99000000000000000000010480000000000000)
-       * 2 ^ 720 +
-       (0x00000009cce10000000000000000000c4a2cfffffffffffffffffffcdc94
-        * 2 ^ 480 +
-        (0x000000000000000000262b42000000000000000000bdbada000000000000
-         * 2 ^ 240 +
-         0x000000997558fffffffffffffffffe8fe231fffffffffffffffffc01dd6b)))))
-    * 2 ^ 4800 +
-    ((((0xfffffffffffffffffcbc882200000000000000000479c9ef000000000000
-        * 2 ^ 240 +
-        0x00001515e36f00000000000000002e247e8f00000000000000004d177d03)
-       * 2 ^ 720 +
-       (0x00000000000000006e4d271500000000000000008ebc2d90000000000000
-        * 2 ^ 480 +
-        (0x0000ad20bbc50000000000000000c99ae50e0000000000000000e48baf59
-         * 2 ^ 240 +
-         0x0000000000000000fdf1635c000000000000000115847856000000000000)))
-      * 2 ^ 1200 +
-      ((0x00012b07195b00000000000000013e55f4c600000000000000014f4ee66d
-        * 2 ^ 240 +
-        0x00000000000000015dcfed61000000000000000169c03ce7000000000000)
-       * 2 ^ 720 +
-       (0x00017309354e00000000000000017998c34300000000000000017d6506b5
-        * 2 ^ 480 +
-        (0x00000000000000017e6b574a00000000000000017ca761b6000000000000
-         * 2 ^ 240 +
-         0x0001780b5dce0000000000000001708a6be40000000000000001663c86e4))))
-     * 2 ^ 2400 +
-     (((0x00000000000000015981e3ea00000000000000014b0a0f18000000000000
-        * 2 ^ 240 +
-        0x00013bbb4cab00000000000000012c7923cb00000000000000011deb6a9d)
-       * 2 ^ 720 +
-       (0x0000000000000001105557d00000000000000001039e40f9000000000000
-        * 2 ^ 480 +
-        (0x0000f790bfe40000000000000000ec13a0d20000000000000000e128f1a2
-         * 2 ^ 240 +
-         0x0000000000000000d6d046bf0000000000000000cd007159000000000000)))
-      * 2 ^ 1200 +
-      ((0x0000c3b2d5270000000000000000bae2a01d0000000000000000b28a2724
-        * 2 ^ 240 +
-        0x0000000000000000aaa3e4850000000000000000a32ac163000000000000)
-       * 2 ^ 720 +
-       (0x00009c1a06cb0000000000000000956d314e00000000000000008f203445
-        * 2 ^ 480 +
-        (0x0000000000000000892ec1f6000000000000000083950c0d000000000000
-         * 2 ^ 240 +
-         0x00007e4f8a810000000000000000795afb47000000000000000074b431ea))))))
+  (((((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000) *
+                  2 ^ 720 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                  (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                    0x000000000000000000000000000000000000000000000000000000000000))) *
+              2 ^ 1200 +
+            ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000)))) *
+          2 ^ 2400 +
+        (((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000) *
+                2 ^ 720 +
+              (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 480 +
+                (0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                  0x000000000000000000000000000000000000000000000000000000000000))) *
+            2 ^ 1200 +
+          ((0x000000000000000000000000000000000000000000000000000000000000 * 2 ^ 240 +
+                0x000000000000000000022a99000000000000000000010480000000000000) *
+              2 ^ 720 +
+            (0x00000009cce10000000000000000000c4a2cfffffffffffffffffffcdc94 * 2 ^ 480 +
+              (0x000000000000000000262b42000000000000000000bdbada000000000000 * 2 ^ 240 +
+                0x000000997558fffffffffffffffffe8fe231fffffffffffffffffc01dd6b))))) *
+      2 ^ 4800 +
+    ((((0xfffffffffffffffffcbc882200000000000000000479c9ef000000000000 * 2 ^ 240 +
+                  0x00001515e36f00000000000000002e247e8f00000000000000004d177d03) *
+                2 ^ 720 +
+              (0x00000000000000006e4d271500000000000000008ebc2d90000000000000 * 2 ^ 480 +
+                (0x0000ad20bbc50000000000000000c99ae50e0000000000000000e48baf59 * 2 ^ 240 +
+                  0x0000000000000000fdf1635c000000000000000115847856000000000000))) *
+            2 ^ 1200 +
+          ((0x00012b07195b00000000000000013e55f4c600000000000000014f4ee66d * 2 ^ 240 +
+                0x00000000000000015dcfed61000000000000000169c03ce7000000000000) *
+              2 ^ 720 +
+            (0x00017309354e00000000000000017998c34300000000000000017d6506b5 * 2 ^ 480 +
+              (0x00000000000000017e6b574a00000000000000017ca761b6000000000000 * 2 ^ 240 +
+                0x0001780b5dce0000000000000001708a6be40000000000000001663c86e4)))) *
+        2 ^ 2400 +
+      (((0x00000000000000015981e3ea00000000000000014b0a0f18000000000000 * 2 ^ 240 +
+                0x00013bbb4cab00000000000000012c7923cb00000000000000011deb6a9d) *
+              2 ^ 720 +
+            (0x0000000000000001105557d00000000000000001039e40f9000000000000 * 2 ^ 480 +
+              (0x0000f790bfe40000000000000000ec13a0d20000000000000000e128f1a2 * 2 ^ 240 +
+                0x0000000000000000d6d046bf0000000000000000cd007159000000000000))) *
+          2 ^ 1200 +
+        ((0x0000c3b2d5270000000000000000bae2a01d0000000000000000b28a2724 * 2 ^ 240 +
+              0x0000000000000000aaa3e4850000000000000000a32ac163000000000000) *
+            2 ^ 720 +
+          (0x00009c1a06cb0000000000000000956d314e00000000000000008f203445 * 2 ^ 480 +
+            (0x0000000000000000892ec1f6000000000000000083950c0d000000000000 * 2 ^ 240 +
+              0x00007e4f8a810000000000000000795afb47000000000000000074b431ea))))))
 
 /-- The 160 mirrored heights of low row 77 evaluated at 2^96.
 Each entry combines 10 consecutive original heights. -/
 private def lowRow77Packed : ℤ :=
-  (lowRow77Part0 * 2 ^ 0 +
-    lowRow77Part1 * 2 ^ 9600)
+  (lowRow77Part0 * 2 ^ 0 + lowRow77Part1 * 2 ^ 9600)
 
 /-- Row 77 of the low comparisons, with stride 10, energy, drop bound
 and the outward integer bound on the scaled gamma correction. -/
 def lowRow77 : ShortRow :=
-  ⟨160, 10, lowRow77Packed, 6415931210, 18834744456389684139040,
-    52453220562538764666, 6, -76810413161618868325227⟩
+  ⟨160, 10, lowRow77Packed, 6415931210, 18834744456389684139040, 52453220562538764666, 6,
+    -76810413161618868325227⟩
 
 -- The finite sums and symmetry check visit up to 2100 entries.
 set_option maxRecDepth 16000 in
@@ -3379,7 +2480,6 @@ set_option maxHeartbeats 4000000 in
 -- Decode signed digits and check the grouped gamma contribution in the kernel.
 /-- The energy, normalized knots and gamma estimate of low row 77 follow
 from checking the packed square, the height bound and the signed products. -/
-theorem low_row_77_valid : lowRow77.Valid := by
-  exact ShortRow.valid_of_check (by decide +kernel)
+theorem low_row_77_valid : lowRow77.Valid := by exact ShortRow.valid_of_check (by decide +kernel)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

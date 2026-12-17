@@ -31,14 +31,11 @@ variable {j S t a b : ℕ} {l u : ℕ → ℕ}
 
 private theorem GammaGridRow.start (h : GammaGridRow j S t a b l u) :
     gammaGridCoeff j 0 * S ∈ Set.Icc (l 0 : ℝ) (u 0 : ℝ) := by
-  have hl : (l 0 : ℝ) * (4 * (j : ℝ) + 1) ^ 2 + 800 * b ≤ 800 * S := by
-    exact_mod_cast h.lower
-  have hu : 800 * (S : ℝ) ≤ (u 0 : ℝ) * (4 * (j : ℝ) + 1) ^ 2 + 800 * a := by
-    exact_mod_cast h.upper
-  have hp := sq_pos_of_pos (show 0 < 4 * (j : ℝ) + 1 by
-    linarith only [Nat.cast_nonneg (α := ℝ) j])
-  simp only [gammaGridCoeff, pow_zero, mul_one, div_mul_eq_mul_div, Set.mem_Icc,
-    le_div_iff₀ hp, div_le_iff₀ hp]
+  have hl : (l 0 : ℝ) * (4 * (j : ℝ) + 1) ^ 2 + 800 * b ≤ 800 * S := by exact_mod_cast h.lower
+  have hu : 800 * (S : ℝ) ≤ (u 0 : ℝ) * (4 * (j : ℝ) + 1) ^ 2 + 800 * a := by exact_mod_cast h.upper
+  have hp := sq_pos_of_pos (show 0 < 4 * (j : ℝ) + 1 by linarith only [Nat.cast_nonneg (α := ℝ) j])
+  simp only [gammaGridCoeff, pow_zero, mul_one, div_mul_eq_mul_div, Set.mem_Icc, le_div_iff₀ hp,
+    div_le_iff₀ hp]
   constructor
   · linarith only [hl, h.ratio.2]
   · linarith only [hu, h.ratio.1]
@@ -74,22 +71,25 @@ theorem GammaGridRow.bound (h : GammaGridRow j S t a b l u) (k : ℕ) :
     · have ht := le_of_not_gt hk
       rw [min_eq_right ht] at ih
       rw [min_eq_right (ht.trans (Nat.le_succ k)), h.stop, Nat.cast_zero]
-      have hq' : q ≤ 1 := le_of_mul_le_mul_right
-        (h.ratio.2.trans (by rw [one_mul]; exact Nat.cast_le.mpr h.cap)) hp
+      have hq' : q ≤ 1 :=
+        le_of_mul_le_mul_right
+          (h.ratio.2.trans
+            (by
+              rw [one_mul]; exact Nat.cast_le.mpr h.cap))
+          hp
       exact ⟨mul_nonneg hv hq, (mul_le_of_le_one_right hv hq').trans ih.2⟩
 
 /-- Add the integer enclosures column by column and divide only once.
 The resulting two columns apply to every grid length up to M. -/
-theorem gammaGridBounds_of_rows {J S : ℕ} (hS : 0 < S) (M : ℕ)
-    (t a b : ℕ → ℕ) (l u : ℕ → ℕ → ℕ)
+theorem gammaGridBounds_of_rows {J S : ℕ} (hS : 0 < S) (M : ℕ) (t a b : ℕ → ℕ) (l u : ℕ → ℕ → ℕ)
     (hr : ∀ j < J, GammaGridRow j S (t j) (a j) (b j) (l j) (u j)) :
-    GammaGridBounds J M
-      (fun k ↦ (↑(∑ j ∈ Finset.range J, l j (min k (t j))) : ℝ) / S)
+    GammaGridBounds J M (fun k ↦ (↑(∑ j ∈ Finset.range J, l j (min k (t j))) : ℝ) / S)
       (fun k ↦ (↑(∑ j ∈ Finset.range J, u j (min k (t j))) : ℝ) / S) := by
   intro k _
   have hp : (0 : ℝ) < S := Nat.cast_pos.mpr hS
   simp only [Set.mem_Icc, div_le_iff₀ hp, le_div_iff₀ hp, Nat.cast_sum, Finset.sum_mul]
-  exact ⟨Finset.sum_le_sum fun j hj ↦ ((hr j (Finset.mem_range.mp hj)).bound k).1,
-    Finset.sum_le_sum fun j hj ↦ ((hr j (Finset.mem_range.mp hj)).bound k).2⟩
+  exact
+    ⟨Finset.sum_le_sum fun j hj ↦ ((hr j (Finset.mem_range.mp hj)).bound k).1,
+      Finset.sum_le_sum fun j hj ↦ ((hr j (Finset.mem_range.mp hj)).bound k).2⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -16,8 +16,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortPowers
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-private theorem slot_lt (m i : ℕ) :
-    i < (m - 999) / 2 ↔ 1001 + 2 * i ≤ m := by
+private theorem slot_lt (m i : ℕ) : i < (m - 999) / 2 ↔ 1001 + 2 * i ≤ m := by
   rw [Nat.lt_iff_add_one_le, Nat.le_div_iff_mul_le (by decide)]
   by_cases h : 999 ≤ m
   · rw [Nat.le_sub_iff_add_le h]
@@ -32,18 +31,20 @@ def gainMask (m n : ℕ) : ℕ :=
   z ^^^ (z % 2 ^ ((m - 999) / 2))
 
 private theorem gain_slots (a : ShortRow) (m n : ℕ) :
-    liveSum (fun i ↦ if m < 1001 + 2 * i ∧ 1001 + 2 * i ≤ n then
-        (directRecord (1001 + 2 * i) 1).gain a else 0) 17 0 directMask =
+    liveSum
+        (fun i ↦
+          if m < 1001 + 2 * i ∧ 1001 + 2 * i ≤ n then (directRecord (1001 + 2 * i) 1).gain a else 0)
+        17 0 directMask =
       liveSum (fun i ↦ (directRecord (1001 + 2 * i) 1).gain a) 17 0 (gainMask m n) := by
   rw [live_sum_eq, live_sum_eq]
   apply Finset.sum_congr rfl
   intro i _
   have he : m < 1001 + 2 * i ↔ ¬1001 + 2 * i ≤ m := not_le.symm
   by_cases hl : 1001 + 2 * i ≤ m <;> by_cases hu : 1001 + 2 * i ≤ n <;>
-    simp only [gainMask, Nat.testBit_xor, Nat.testBit_mod_two_pow, slot_lt, Nat.zero_add,
-      he, hl, hu, decide_true, decide_false, Bool.true_and, Bool.false_and,
-      Bool.xor_self, Bool.xor_false, Bool.false_eq_true, not_true_eq_false, not_false_eq_true,
-      true_and, false_and, ite_true, ite_false, ite_self]
+    simp only [gainMask, Nat.testBit_xor, Nat.testBit_mod_two_pow, slot_lt, Nat.zero_add, he, hl,
+      hu, decide_true, decide_false, Bool.true_and, Bool.false_and, Bool.xor_self, Bool.xor_false,
+      Bool.false_eq_true, not_true_eq_false, not_false_eq_true, true_and, false_and, ite_true,
+      ite_false, ite_self]
 
 /-- Primes at most 1000 and all proper powers have small bases. Once
 m reaches 1000 only the shifted odd prime sieve can contribute. -/

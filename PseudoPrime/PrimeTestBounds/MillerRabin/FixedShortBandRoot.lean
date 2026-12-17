@@ -19,11 +19,12 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 its cosine moment at zero. Values beyond R vanish by hypothesis. -/
 theorem BandSource.cosine {f : ℝ → ℝ} {R : ℝ} (h : BandSource f R) (a : ℝ) :
     (splineAngularFourier f a).re = 2 * bandMoment f Real.cos a R 0 := by
-  rw [angular_fourier_even_cos f h.2.1 h.compact h.2.2.1, Complex.ofReal_re,
-    bandMoment, intervalIntegral.integral_of_le h.1]
+  rw [angular_fourier_even_cos f h.2.1 h.compact h.2.2.1, Complex.ofReal_re, bandMoment,
+    intervalIntegral.integral_of_le h.1]
   apply congrArg (fun x : ℝ ↦ 2 * x)
-  apply MeasureTheory.setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi
-    (show Set.Ioc 0 R ⊆ Set.Ioi 0 from fun _ hy ↦ hy.1)
+  apply
+    MeasureTheory.setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi
+      (show Set.Ioc 0 R ⊆ Set.Ioi 0 from fun _ hy ↦ hy.1)
   intro y hy
   have hyR : R < y := lt_of_not_ge fun hh ↦ hy.2 ⟨hy.1, hh⟩
   rw [h.2.2.2 y (hyR.trans_le (le_abs_self y)), zero_mul]
@@ -33,8 +34,8 @@ integrable input. This gives both one-sided limits at the root. -/
 theorem angular_re_continuous {f : ℝ → ℝ} (hf : MeasureTheory.Integrable f) :
     Continuous (fun t ↦ (splineAngularFourier f t).re) := by
   have h : Continuous (FourierTransform.fourier (fun x ↦ (f x : ℂ)) : ℝ → ℂ) :=
-    VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
-      (innerSL ℝ).continuous₂ (show MeasureTheory.Integrable (fun x ↦ (f x : ℂ)) from hf.ofReal)
+    VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar (innerSL ℝ).continuous₂
+      (show MeasureTheory.Integrable (fun x ↦ (f x : ℂ)) from hf.ofReal)
   exact Complex.continuous_re.comp (h.comp (continuous_id.div_const (2 * Real.pi)))
 
 private theorem crossing_zero {a : ℝ} {g : ℝ → ℝ} (ha : 0 < a) (hc : Continuous g)
@@ -43,8 +44,9 @@ private theorem crossing_zero {a : ℝ} {g : ℝ → ℝ} (ha : 0 < a) (hc : Con
   · apply le_of_tendsto (hc.continuousWithinAt (x := a) (s := Set.Ioi a)).tendsto
     filter_upwards [self_mem_nhdsWithin] with t ht
     have hp : a ^ 2 < t ^ 2 := pow_lt_pow_left₀ ht ha.le (by decide)
-    exact le_of_not_gt fun hg ↦ (mul_neg_of_neg_of_pos (neg_neg_of_pos
-      (sub_pos.mpr hp)) hg).not_ge (h t)
+    exact
+      le_of_not_gt fun hg ↦
+        (mul_neg_of_neg_of_pos (neg_neg_of_pos (sub_pos.mpr hp)) hg).not_ge (h t)
   apply ge_of_tendsto (hc.continuousWithinAt (x := a) (s := Set.Iio a)).tendsto
   filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (lt_mem_nhds ha)] with t ht ht0
   have hp : t ^ 2 < a ^ 2 := pow_lt_pow_left₀ ht (le_of_lt ht0) (by decide)

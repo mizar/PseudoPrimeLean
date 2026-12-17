@@ -35,8 +35,7 @@ private theorem grid_gamma_rate_pos (j : ℕ) : 0 < gridGammaRate j := by
   exact
     add_pos_of_pos_of_nonneg (by norm_num only) (mul_nonneg (by norm_num only) (Nat.cast_nonneg _))
 
-private theorem grid_gamma_term_integral
-    (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2) (j : ℕ) :
+private theorem grid_gamma_term_integral (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2) (j : ℕ) :
     gridGammaTerm N c j =
       2 *
         (∫ x in Set.Ioi (0 : ℝ),
@@ -45,8 +44,8 @@ private theorem grid_gamma_term_integral
   unfold gridGammaTerm
   ring
 
-private theorem grid_gamma_term_nonneg
-    (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2) (j : ℕ) : 0 ≤ gridGammaTerm N c j := by
+private theorem grid_gamma_term_nonneg (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2) (j : ℕ) :
+    0 ≤ gridGammaTerm N c j := by
   rw [grid_gamma_term_integral hc]
   apply mul_nonneg (by norm_num only)
   refine
@@ -54,22 +53,23 @@ private theorem grid_gamma_term_nonneg
       mul_nonneg (Real.exp_nonneg _) (sub_nonneg.mpr ?_)
   exact grid_correlation_le_one (by norm_num only) hc y
 
-
 /-- A bound on the geometrically weighted differences suffices for all
 omitted terms. It can depend on the ratio at the first omitted index. -/
 def GridDropBound (N : ℕ) (c : ℕ → ℝ) (J : ℕ) (D : ℝ) : Prop :=
-  ∀ q : ℝ, 0 ≤ q → q ≤ Real.exp (-gridGammaRate J / 100) →
-    (1 - q) * (∑ k ∈ Finset.range N, gridDrop N c k * q ^ k) ≤ D
+  ∀ q : ℝ,
+    0 ≤ q →
+      q ≤ Real.exp (-gridGammaRate J / 100) →
+      (1 - q) * (∑ k ∈ Finset.range N, gridDrop N c k * q ^ k) ≤ D
 
 /-- Any common nonnegative upper bound on the signed drops works.
 Summing the geometric progression removes the dependence on its length. -/
-theorem gridDropBound_of_le {D : ℝ} (hD : 0 ≤ D) (hd : ∀ k < N, gridDrop N c k ≤ D)
-    (J : ℕ) : GridDropBound N c J D := by
+theorem gridDropBound_of_le {D : ℝ} (hD : 0 ≤ D) (hd : ∀ k < N, gridDrop N c k ≤ D) (J : ℕ) :
+    GridDropBound N c J D := by
   intro q hq hu
-  have hq₁ : q ≤ 1 := hu.trans (Real.exp_le_one_iff.mpr
-    (by linarith only [grid_gamma_rate_pos J]))
-  have h := Finset.sum_le_sum (s := Finset.range N) fun i hi ↦
-    mul_le_mul_of_nonneg_right (hd i (Finset.mem_range.mp hi)) (pow_nonneg hq i)
+  have hq₁ : q ≤ 1 := hu.trans (Real.exp_le_one_iff.mpr (by linarith only [grid_gamma_rate_pos J]))
+  have h :=
+    Finset.sum_le_sum (s := Finset.range N) fun i hi ↦
+      mul_le_mul_of_nonneg_right (hd i (Finset.mem_range.mp hi)) (pow_nonneg hq i)
   refine (mul_le_mul_of_nonneg_left h (sub_nonneg.mpr hq₁)).trans ?_
   rw [← Finset.mul_sum, mul_comm, mul_assoc, geom_sum_mul_neg]
   exact mul_le_of_le_one_right hD (sub_le_self _ (pow_nonneg hq _))
@@ -84,9 +84,8 @@ private theorem grid_rate_step {j : ℕ} (hj : 1 ≤ j) :
   unfold gridGammaRate
   linarith only [hj']
 
-private theorem grid_tail_sum {D : ℝ} (hJ : 1 ≤ J) (hD : 0 ≤ D)
-    (hd : GridDropBound N c J D) (m : ℕ) :
-    ∑ i ∈ Finset.range m, gridGammaTerm N c (i + J) ≤ 200 * D / (4 * (J : ℝ) - 3) := by
+private theorem grid_tail_sum {D : ℝ} (hJ : 1 ≤ J) (hD : 0 ≤ D) (hd : GridDropBound N c J D)
+    (m : ℕ) : ∑ i ∈ Finset.range m, gridGammaTerm N c (i + J) ≤ 200 * D / (4 * (J : ℝ) - 3) := by
   let a (i : ℕ) := 1 / (4 * ((i + J : ℕ) : ℝ) - 3)
   have hterm (i : ℕ) : gridGammaTerm N c (i + J) ≤ 200 * D * (a i - a (i + 1)) := by
     let r := gridGammaRate (i + J)
@@ -104,9 +103,10 @@ private theorem grid_tail_sum {D : ℝ} (hJ : 1 ≤ J) (hD : 0 ≤ D)
       rw [he]
       exact grid_rate_step (hJ.trans (Nat.le_add_left J i))
     refine le_trans ?_ (mul_le_mul_of_nonneg_left hs (mul_nonneg (by norm_num only) hD))
-    refine le_trans ?_ (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left h (by norm_num only : (0 : ℝ) ≤ 200))
-      (div_nonneg zero_le_one (sq_nonneg r)))
+    refine
+      le_trans ?_
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h (by norm_num only : (0 : ℝ) ≤ 200))
+          (div_nonneg zero_le_one (sq_nonneg r)))
     unfold gridGammaTerm
     simp only [q, r]
     exact le_of_eq (by ring)
@@ -120,8 +120,7 @@ private theorem grid_tail_sum {D : ℝ} (hJ : 1 ≤ J) (hD : 0 ≤ D)
   simp only [a, Nat.zero_add, ← mul_div_assoc, mul_one, le_refl]
 
 private theorem grid_gamma_integrand_series (z : ℝ) {y : ℝ} (hy : 0 < y) :
-    (∑' j : ℕ, Real.exp (-(gridGammaRate j) * y) * z) =
-      refinedZetaGammaKernel y * z := by
+    (∑' j : ℕ, Real.exp (-(gridGammaRate j) * y) * z) = refinedZetaGammaKernel y * z := by
   have hq : Real.exp (-2 * y) < 1 := Real.exp_lt_one_iff.mpr (by linarith only [hy])
   calc
     _ = ∑' j : ℕ, (Real.exp (-2 * y)) ^ j * (Real.exp (-y / 2) * z) := by
@@ -141,8 +140,7 @@ theorem grid_gamma_series (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2)
     compactEvenGamma (gridCorrelation N (1 / 100) c) =
       (Complex.digamma ((1 / 4 : ℝ) : ℂ)).re - Real.log Real.pi +
         ∑' j : ℕ, gridGammaTerm N c j := by
-  let f (j : ℕ) (y : ℝ) := Real.exp (-(gridGammaRate j) * y) *
-    (1 - gridCorrelation N (1 / 100) c y)
+  let f (j : ℕ) (y : ℝ) := Real.exp (-(gridGammaRate j) * y) * (1 - gridCorrelation N (1 / 100) c y)
   have hn (j : ℕ) : (∫ y in Set.Ioi (0 : ℝ), ‖f j y‖) = gridGammaTerm N c j / 2 := by
     rw [grid_gamma_term_integral hc, mul_div_cancel_left₀ _ (by norm_num only : (2 : ℝ) ≠ 0)]
     apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
@@ -158,26 +156,30 @@ theorem grid_gamma_series (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2)
   have hh : (0 : ℝ) < 1 / 100 := by norm_num only
   obtain ⟨K, hk, hf⟩ := grid_correlation_fourier_decay hh hc
   have hcont := grid_correlation_continuous N (1 / 100) c
-  have hi := hcont.integrable_of_hasCompactSupport (μ := MeasureTheory.volume)
-    (grid_correlation_compact hh c)
-  rw [compactEvenGamma, spline_gamma_pair_re_spatial (grid_correlation_even N (1 / 100) c)
-    hcont (Complex.ofRealCLM.integrable_comp hi) hk hf, grid_correlation_origin _ hc, mul_one]
+  have hi :=
+    hcont.integrable_of_hasCompactSupport (μ := MeasureTheory.volume)
+      (grid_correlation_compact hh c)
+  rw [compactEvenGamma,
+    spline_gamma_pair_re_spatial (grid_correlation_even N (1 / 100) c) hcont
+      (Complex.ofRealCLM.integrable_comp hi) hk hf,
+    grid_correlation_origin _ hc, mul_one]
   congr 1
   rw [←
     MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
-      (fun y hy ↦ grid_gamma_integrand_series (1 - gridCorrelation N (1 / 100) c y)
-        (Set.mem_Ioi.mp hy)),
+      (fun y hy ↦
+        grid_gamma_integrand_series (1 - gridCorrelation N (1 / 100) c y) (Set.mem_Ioi.mp hy)),
     ← h, ← tsum_mul_left]
   exact tsum_congr fun j ↦ (grid_gamma_term_integral hc j).symm
 
 /-- For positive energy and a drop bound starting at J ≥ 1, the gamma
 correction is at most its baseline, J finite terms and 200 D / (4 J - 3).
 A telescoping reciprocal majorant proves convergence and the tail estimate. -/
-theorem grid_gamma_truncate (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2)
-    {D : ℝ} (hJ : 1 ≤ J) (hD : 0 ≤ D) (hd : GridDropBound N c J D) :
+theorem grid_gamma_truncate (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2) {D : ℝ} (hJ : 1 ≤ J)
+    (hD : 0 ≤ D) (hd : GridDropBound N c J D) :
     compactEvenGamma (gridCorrelation N (1 / 100) c) ≤
       (Complex.digamma ((1 / 4 : ℝ) : ℂ)).re - Real.log Real.pi +
-        (∑ j ∈ Finset.range J, gridGammaTerm N c j) + 200 * D / (4 * (J : ℝ) - 3) := by
+        (∑ j ∈ Finset.range J, gridGammaTerm N c j) +
+        200 * D / (4 * (J : ℝ) - 3) := by
   have hn (i : ℕ) := grid_gamma_term_nonneg hc (i + J)
   have hb := grid_tail_sum hJ hD hd
   have hs : Summable (gridGammaTerm N c) :=

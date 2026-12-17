@@ -25,8 +25,8 @@ correction times the energy is at most the checked integer. Specialize
 the shared row certificate to the first comparison. -/
 theorem low_zero_gamma :
     (∑ i ∈ Finset.range 1600, lowGridZero i ^ 2) = 26301329439700797868320 ∧
-    26301329439700797868320 * compactEvenGamma (gridCorrelation 1600 (1 / 100) lowGridZero) ≤
-      -114689546551169065056039 := by
+      26301329439700797868320 * compactEvenGamma (gridCorrelation 1600 (1 / 100) lowGridZero) ≤
+        -114689546551169065056039 := by
   constructor
   · simpa only [lowRow0, Nat.cast_ofNat] using! low_row_0_valid.energy
   · simpa only [lowRow0, Nat.cast_ofNat, Int.cast_neg, Int.cast_ofNat] using! low_row_0_valid.gamma

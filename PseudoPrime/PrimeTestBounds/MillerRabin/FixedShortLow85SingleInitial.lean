@@ -103,8 +103,7 @@ theorem low_85_single_90379 :
   decide +kernel
 
 private theorem adjustment :
-    lowRow85.tailAdjust 1 = -1850603459324298818986677595998222518391897472 := by
-  decide +kernel
+    lowRow85.tailAdjust 1 = -1850603459324298818986677595998222518391897472 := by decide +kernel
 
 /-- The gamma and integrated tail correction for row 85 at multiplier 1
 is shared by every prime cutoff in this block. -/

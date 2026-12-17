@@ -16,20 +16,23 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMidRow53
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-private theorem point1542 : ArcPoint 1542 (21589747/5000) (223054225819/100000000) := by
-  exact arc_point _ _ _ 10 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1542 : ArcPoint 1542 (21589747 / 5000) (223054225819 / 100000000) := by
+  exact
+    arc_point _ _ _ 10 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
-private theorem point1543 : ArcPoint 1543 (43394409/10000) (224172289779/100000000) := by
-  exact arc_point _ _ _ 10 (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+private theorem point1543 : ArcPoint 1543 (43394409 / 10000) (224172289779 / 100000000) := by
+  exact
+    arc_point _ _ _ 10 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel)
 
 private theorem cell1542 (hrh : RiemannHypothesis) :
-    MassSpan SignedMassAbove ((21589747/5000 : ℚ) : ℝ) ((43394409/10000 : ℚ) : ℝ) := by
-  exact mid_row_58_valid.arc_of_points (by decide +kernel) hrh
-    (ShortRow.arc_prefix (mid_58_prefix le_rfl)) point1542 point1543
-    331 556 0 (by decide) (by decide) (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    MassSpan SignedMassAbove ((21589747 / 5000 : ℚ) : ℝ) ((43394409 / 10000 : ℚ) : ℝ) := by
+  exact
+    mid_row_58_valid.arc_of_points (by decide +kernel) hrh
+      (ShortRow.arc_prefix (mid_58_prefix le_rfl)) point1542 point1543 331 556 0 (by decide)
+      (by decide) (by decide) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
 
 /-- The two endpoint tests on each cell of row 58 give the continuous
 comparison from 4317.9494 through 4339.4409. The exponential bounds

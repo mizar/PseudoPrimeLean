@@ -29,9 +29,11 @@ private theorem power_bound {z : ℕ → ℤ} (hz : ∀ i < 800, |z (800 + i)| �
   have hl : (i : ℝ) ^ k ≤ (i + 1) ^ k :=
     pow_le_pow_left₀ (Nat.cast_nonneg _) (le_add_of_nonneg_right zero_le_one) _
   rw [abs_mul, abs_of_nonneg (sub_nonneg.mpr hl)]
-  exact mul_le_mul (by exact_mod_cast hz i h)
-    ((sub_le_self _ (pow_nonneg (Nat.cast_nonneg _) _)).trans
-      (pow_le_pow_left₀ (by positivity) hu k)) (sub_nonneg.mpr hl) (by norm_num only)
+  exact
+    mul_le_mul (by exact_mod_cast hz i h)
+      ((sub_le_self _ (pow_nonneg (Nat.cast_nonneg _) _)).trans
+        (pow_le_pow_left₀ (by positivity) hu k))
+      (sub_nonneg.mpr hl) (by norm_num only)
 
 private theorem coeff_bound {z : ℕ → ℤ} (hz : ∀ i < 800, |z (800 + i)| ≤ 10 ^ 9) (j : ℕ) :
     |bandCoeffs z j| ≤ 16 * 8 ^ (2 * j + 1) / (Nat.factorial (2 * j + 1) : ℝ) := by
@@ -60,7 +62,7 @@ private theorem factorial_step {k : ℕ} (hk : 73 ≤ k) :
   push_cast
   rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity)]
   linarith only [mul_le_mul_of_nonneg_right hm
-    (show (0 : ℝ) ≤ 8 ^ k * (Nat.factorial k : ℝ) by positivity)]
+      (show (0 : ℝ) ≤ 8 ^ k * (Nat.factorial k : ℝ) by positivity)]
 
 /-- After 36 terms the normalized cosine coefficients are bounded
 by 10^(-38) times a geometric sequence, uniformly on both low rows. -/
@@ -71,9 +73,9 @@ theorem band_coeff_tail {z : ℕ → ℤ} (hz : ∀ i < 800, |z (800 + i)| ≤ 1
   | zero =>
     rw [pow_zero, mul_one]
     norm_num only [Nat.factorial]
-  | succ j ih =>
-    rw [show 2 * (j + 1 + 36) + 1 = 2 * (j + 36) + 1 + 2 by ring, pow_succ (1 / 2 : ℝ),
-      ← mul_assoc]
+  | succ j
+    ih =>
+    rw [show 2 * (j + 1 + 36) + 1 = 2 * (j + 36) + 1 + 2 by ring, pow_succ (1 / 2 : ℝ), ← mul_assoc]
     have hk : 73 ≤ 2 * (j + 36) + 1 := by linarith only [Nat.zero_le j]
     exact (factorial_step hk).trans (mul_le_mul_of_nonneg_right ih (by norm_num only))
 

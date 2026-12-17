@@ -20,22 +20,24 @@ starting at knot k and weighted by consecutive powers of the ratio. -/
 def ShortRow.bandHorner (w : ShortRow) (q : Analysis.IntegerInterval) (k : ℕ) :
     ℕ → Analysis.IntegerInterval
   | 0 => bandRound 0
-  | n + 1 => (bandSub (w.bandNode k) (w.bandNode (k + 1))).add
-      (bandMul q (w.bandHorner q (k + 1) n))
+  | n + 1 =>
+    (bandSub (w.bandNode k) (w.bandNode (k + 1))).add (bandMul q (w.bandHorner q (k + 1) n))
 
 /-- The normalized lag identities turn the recursive enclosure
 into the exact geometric sum for any number of cells. -/
-theorem ShortRow.Valid.band_horner {w : ShortRow} (hw : w.Valid)
-    {q : Analysis.IntegerInterval} {x : ℝ} (hq : q.Contains bandScale x) (k n : ℕ) :
+theorem ShortRow.Valid.band_horner {w : ShortRow} (hw : w.Valid) {q : Analysis.IntegerInterval}
+    {x : ℝ} (hq : q.Contains bandScale x) (k n : ℕ) :
     (w.bandHorner q k n).Contains bandScale
       (∑ i ∈ Finset.range n, gridDrop (w.s * w.n) w.fine (k + i) * x ^ i) := by
   induction n generalizing k with
   | zero =>
     rw [bandHorner, Finset.sum_range_zero]
     simpa only [Rat.cast_zero] using band_round 0
-  | succ n ih =>
+  | succ n
+    ih =>
     rw [bandHorner, Finset.sum_range_succ', Nat.add_zero, pow_zero, mul_one, add_comm (∑ _ ∈ _, _)]
-    have hd : (bandSub (w.bandNode k) (w.bandNode (k + 1))).Contains bandScale
+    have hd :
+      (bandSub (w.bandNode k) (w.bandNode (k + 1))).Contains bandScale
         (gridDrop (w.s * w.n) w.fine k) := by
       rw [gridDrop, hw.knot, hw.knot]
       exact band_sub (hw.band_node k) (hw.band_node (k + 1))
@@ -48,12 +50,13 @@ theorem ShortRow.Valid.band_horner {w : ShortRow} (hw : w.Valid)
     ring
 
 /-- Rational rate of the jth gamma term. -/
-def bandRateQ (j : ℕ) : ℚ := 1 / 2 + 2 * (j : ℚ)
+def bandRateQ (j : ℕ) : ℚ :=
+  1 / 2 + 2 * (j : ℚ)
 
 /-- Rational and real rates agree under the canonical cast. -/
 theorem band_rate_cast (j : ℕ) : (bandRateQ j : ℝ) = gridGammaRate j := by
-  simp only [bandRateQ, gridGammaRate, Rat.cast_add, Rat.cast_div, Rat.cast_one,
-    Rat.cast_ofNat, Rat.cast_mul, Rat.cast_natCast]
+  simp only [bandRateQ, gridGammaRate, Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat,
+    Rat.cast_mul, Rat.cast_natCast]
 
 /-- Apply the geometrical prefactor after summing the signed drops. -/
 def ShortRow.bandMainTerm (w : ShortRow) (j : ℕ) :=

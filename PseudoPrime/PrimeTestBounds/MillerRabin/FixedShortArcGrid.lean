@@ -21,25 +21,21 @@ cuts a and b may lie strictly inside the cell. Check the exponential
 cutoffs and the two margins with the same curvature bound and psi price.
 Every intermediate height then follows by the chord estimates. -/
 theorem Valid.arc_grid {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 2100)
-    (hrh : RiemannHypothesis) {a b A B P Z U : ℝ} (k j i : ℕ)
-    (hj : 1210 + j + 1 = k) (hi : k + 1 + i = 2099)
-    (ha : (k : ℝ) / 100 ≤ a) (hab : a ≤ b) (hb : b ≤ ((k : ℝ) + 1) / 100)
-    (hp : P ≤ signedPairMass w.test 179871 179872)
-    (hz : ∀ t ∈ Set.Icc a b, Z ≤ correctedPsiError t)
-    (hA : 100 ≤ A) (hB : 100 ≤ B)
-    (hx : Real.exp a ≤ A ^ 2 * fixedShortCoeff A)
-    (hy : Real.exp b ≤ B ^ 2 * fixedShortCoeff B)
-    (hU : 0 ≤ U)
+    (hrh : RiemannHypothesis) {a b A B P Z U : ℝ} (k j i : ℕ) (hj : 1210 + j + 1 = k)
+    (hi : k + 1 + i = 2099) (ha : (k : ℝ) / 100 ≤ a) (hab : a ≤ b) (hb : b ≤ ((k : ℝ) + 1) / 100)
+    (hp : P ≤ signedPairMass w.test 179871 179872) (hz : ∀ t ∈ Set.Icc a b, Z ≤ correctedPsiError t)
+    (hA : 100 ≤ A) (hB : 100 ≤ B) (hx : Real.exp a ≤ A ^ 2 * fixedShortCoeff A)
+    (hy : Real.exp b ≤ B ^ 2 * fixedShortCoeff B) (hU : 0 ≤ U)
     (hcheck :
       let p := w.arcSlope true k
       let q := w.arcSlope false k
       let r := w.arcIntercept true k
       let s := w.arcIntercept false k
-      let C := w.arcBase P (w.arcLeft k j) (w.arcRight k i)
-        (w.arcSlope true 1210) (w.arcSlope false 2099)
+      let C :=
+        w.arcBase P (w.arcLeft k j) (w.arcRight k i) (w.arcSlope true 1210) (w.arcSlope false 2099)
       (∀ t ∈ Set.Icc a b, Real.exp (t / 2) * ((p - q) * t + (r - s) + 2 * (p - q)) ≤ U) ∧
-      2 * A + U * (b - a) ^ 2 / 8 < C + arcValue p q r s Z a ∧
-      2 * B + U * (b - a) ^ 2 / 8 < C + arcValue p q r s Z b) :
+        2 * A + U * (b - a) ^ 2 / 8 < C + arcValue p q r s Z a ∧
+        2 * B + U * (b - a) ^ 2 / 8 < C + arcValue p q r s Z b) :
     MassSpan SignedMassAbove A B := by
   obtain ⟨hc, h1, h2⟩ := hcheck
   refine arc_span hab hU hc hA hB hx hy h1 h2 ?_
@@ -55,8 +51,9 @@ theorem Valid.arc_grid {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 2100)
     rw [hl, Nat.cast_ofNat]
     linarith only [h]
   have ht' := Set.Icc_subset_Icc ha hb ht
-  exact hw.arc_piece hrh ha0 hb0 (arc_line true hn) (arc_line false hn) hp ht' hcut (hz t ht)
-    (hw.arc_left hl hrh hj (hl ▸ hn) ht') (hw.arc_right hl hrh hk hi ht') hm
+  exact
+    hw.arc_piece hrh ha0 hb0 (arc_line true hn) (arc_line false hn) hp ht' hcut (hz t ht)
+      (hw.arc_left hl hrh hj (hl ▸ hn) ht') (hw.arc_right hl hrh hk hi ht') hm
 
 end ShortRow
 

@@ -22,8 +22,7 @@ noncomputable def bandSine (n : ℕ) (x : ℝ) : ℝ :=
 
 /-- A common truncation error for all endpoints between zero and 8.
 Compare consecutive even and odd sine polynomials. -/
-theorem band_sine_error {n : ℕ} (hn : Even n) (hn' : n ≠ 0) {x : ℝ}
-    (hl : 0 ≤ x) (hh : x ≤ 8) :
+theorem band_sine_error {n : ℕ} (hn : Even n) (hn' : n ≠ 0) {x : ℝ} (hl : 0 ≤ x) (hh : x ≤ 8) :
     |Real.sin x - bandSine n x| ≤ 8 ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℝ) := by
   rcases hl.eq_or_lt with h | h
   · subst x
@@ -34,19 +33,18 @@ theorem band_sine_error {n : ℕ} (hn : Even n) (hn' : n ≠ 0) {x : ℝ}
   have hb := Real.sin_lt_sum_of_pos h hn.add_one
   rw [Finset.sum_range_succ, hn.neg_one_pow, one_mul] at hb
   rw [abs_of_pos (sub_pos.mpr ha)]
-  exact (sub_lt_iff_lt_add'.mpr hb).le.trans
-    (div_le_div_of_nonneg_right (pow_le_pow_left₀ hl hh _) (Nat.cast_nonneg _))
+  exact
+    (sub_lt_iff_lt_add'.mpr hb).le.trans
+      (div_le_div_of_nonneg_right (pow_le_pow_left₀ hl hh _) (Nat.cast_nonneg _))
 
 /-- Twice the weighted sum of endpoint differences. For sine it
 equals the centered staircase transform multiplied by the frequency. -/
 noncomputable def bandDifferences (z : ℕ → ℝ) (φ : ℝ → ℝ) (t : ℝ) : ℝ :=
-  ∑ i ∈ Finset.range 800, 2 * z (800 + i) *
-    (φ (((i : ℝ) + 1) * (t / 100)) - φ (i * (t / 100)))
+  ∑ i ∈ Finset.range 800, 2 * z (800 + i) * (φ (((i : ℝ) + 1) * (t / 100)) - φ (i * (t / 100)))
 
 /-- Integrate the cosine on each cell by differentiating sine.
 The identity holds even at zero since no frequency division occurs. -/
-theorem band_sine_eq (z : ℕ → ℝ) (t : ℝ) :
-    bandCosine z t * t = bandDifferences z Real.sin t := by
+theorem band_sine_eq (z : ℕ → ℝ) (t : ℝ) : bandCosine z t * t = bandDifferences z Real.sin t := by
   rw [bandCosine, Finset.sum_mul, bandDifferences]
   apply Finset.sum_congr rfl
   intro i _
@@ -56,8 +54,7 @@ theorem band_sine_eq (z : ℕ → ℝ) (t : ℝ) :
     (Real.continuous_cos.comp (continuous_id.mul_const t)).mul_const t
   have hd (x : ℝ) : HasDerivAt (fun y ↦ Real.sin (y * t)) (Real.cos (x * t) * t) x := by
     simpa only [one_mul] using ((hasDerivAt_id' x).mul_const t).sin
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hd x)
-    (hc.intervalIntegrable _ _)]
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hd x) (hc.intervalIntegrable _ _)]
   rw [show ((i : ℝ) / 100 + 1 / 100) * t = (i + 1) * (t / 100) by ring,
     show (i : ℝ) / 100 * t = i * (t / 100) by ring]
 

@@ -27,7 +27,10 @@ theorem entry_budget_2 (hrh : RiemannHypothesis) :
     EntryBudget midRow2 (-5758570493899212916679208182361906521908612096)
       31999999999464173528115200000000000000000000 := by
   have hl : midRow2.s * midRow2.n = 2100 := by decide +kernel
-  have ha := mid_row_2_valid.free_knot (k := 1210) (by rw [hl]; decide)
+  have ha :=
+    mid_row_2_valid.free_knot (k := 1210)
+      (by
+        rw [hl]; decide)
   rw [show (↑(1210 : ℕ) : ℝ) / 100 = 12.1 by norm_num only] at ha
   have h1 : midRow2.tailNode 3 1210 = -2421940894363072244682 := by decide +kernel
   have h2 : midRow2.midSlope false 1210 = 2022691059038423529700 := by decide +kernel
@@ -35,7 +38,11 @@ theorem entry_budget_2 (hrh : RiemannHypothesis) :
   have hw : midRow2.W = 9999999999832554227536 := by decide +kernel
   have hg : midRow2.G = -40230777833865221678170 := by decide +kernel
   intro m D hm hd B hb
-  have hp := mid_row_2_valid.signed_prefix (by rw [hl]; decide) (m := m) le_rfl
+  have hp :=
+    mid_row_2_valid.signed_prefix
+      (by
+        rw [hl]; decide)
+      (m := m) le_rfl
   rw [hd] at hp
   apply mid_row_2_valid.entry hl hrh (by exact_mod_cast hm) hp mid_2_powers
   rw [ha, h1, h2, h3, hw, hg, ticks]

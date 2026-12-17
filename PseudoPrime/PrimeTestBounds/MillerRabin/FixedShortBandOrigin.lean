@@ -25,8 +25,9 @@ structure BandOrigin where
 needed to bound the omitted gamma terms. -/
 def BandOrigin.check (o : BandOrigin) (p : BandBox) (w : ShortRow) (q : BandPhase) : Bool :=
   let z := w.bandRun p.root q 0 1600
-  decide (o.first.lower ≤ z.u.lower ∧ z.u.upper ≤ o.first.upper ∧
-    o.second.lower ≤ z.v.lower ∧ z.v.upper ≤ o.second.upper) &&
+  decide
+      (o.first.lower ≤ z.u.lower ∧
+        z.u.upper ≤ o.first.upper ∧ o.second.lower ≤ z.v.lower ∧ z.v.upper ≤ o.second.upper) &&
     bandWithin (bandSub o.first (bandRound 1)) (bandRound 1) &&
     bandWithin (bandSub o.second o.first) (bandMul (bandRound 3) p.root) &&
     bandWithin (p.constant w) (bandRound (1 / 10)) &&
@@ -44,10 +45,9 @@ structure BandOrigin.Valid (o : BandOrigin) (w : ShortRow) (a c d : ℝ) : Prop 
 
 /-- Replay the verified suffix to zero and convert each integer
 comparison to the corresponding real inequality. -/
-theorem BandBox.Valid.origin {p : BandBox} {w : ShortRow} {a : ℝ}
-    (hp : p.Valid w (a ^ 2)) (hw : w.Valid) (hl : w.s * w.n = 1600)
-    {q : BandPhase} {l r : ℚ} (hq : q.check l r) (ha : a ∈ Set.Icc (l : ℝ) (r : ℝ))
-    {o : BandOrigin} (h : o.check p w q) :
+theorem BandBox.Valid.origin {p : BandBox} {w : ShortRow} {a : ℝ} (hp : p.Valid w (a ^ 2))
+    (hw : w.Valid) (hl : w.s * w.n = 1600) {q : BandPhase} {l r : ℚ} (hq : q.check l r)
+    (ha : a ∈ Set.Icc (l : ℝ) (r : ℝ)) {o : BandOrigin} (h : o.check p w q) :
     o.Valid w a (w.bandC (a ^ 2)) (-2 * w.bandC (a ^ 2) * w.bandU (a ^ 2)) := by
   obtain ⟨hc, hs⟩ := BandPhase.bounds hq ha
   have h0 : 0 < l := (of_decide_eq_true hq).1
@@ -62,9 +62,10 @@ theorem BandBox.Valid.origin {p : BandBox} {w : ShortRow} {a : ℝ}
   have hthree := band_round 3
   rw [Rat.cast_one] at ho
   rw [Rat.cast_ofNat] at hthree
-  exact ⟨hu, hv, within_bound hx (band_sub hu ho) ho,
-    within_bound hy (band_sub hv hu) (band_mul hthree hp.1),
-    (within_bound h₃ hp.constant_mem (band_round (1 / 10))).trans (by norm_num only),
-    (within_bound h₄ hp.correction_mem (band_round (1 / 4))).trans (by norm_num only)⟩
+  exact
+    ⟨hu, hv, within_bound hx (band_sub hu ho) ho,
+      within_bound hy (band_sub hv hu) (band_mul hthree hp.1),
+      (within_bound h₃ hp.constant_mem (band_round (1 / 10))).trans (by norm_num only),
+      (within_bound h₄ hp.correction_mem (band_round (1 / 4))).trans (by norm_num only)⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

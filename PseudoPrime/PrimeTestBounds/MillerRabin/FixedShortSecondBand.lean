@@ -38,11 +38,12 @@ scores from rows one and 36 cover all other inputs at cutoff 1401. -/
 theorem fixedShort_second_band (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
     (hw : UniformCell 88.67645 89.892) : LowInterval 88.67645 89.892 := by
   have hx : 1401 ≤ fixedShortCutoff 88.67645 := by
-    have h := fixedShort_at_rat (a := 1773529 / 20000) (m := 1401) (by norm_num only)
-      4 (by decide +kernel)
+    have h :=
+      fixedShort_at_rat (a := 1773529 / 20000) (m := 1401) (by norm_num only) 4 (by decide +kernel)
     norm_num only at h ⊢
     exact h
-  exact LowInterval.band (by norm_num only) hx (single hg.riemann) (family hg.riemann)
-    fun n hn ho hl hu ht ↦ hw n hn ho hl hu ht hg
+  exact
+    LowInterval.band (by norm_num only) hx (single hg.riemann) (family hg.riemann)
+      fun n hn ho hl hu ht ↦ hw n hn ho hl hu ht hg
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

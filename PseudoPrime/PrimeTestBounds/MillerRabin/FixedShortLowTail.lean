@@ -16,12 +16,13 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The low tail has fixed endpoints. Charge the outer slopes at rate
 0.104 and retain the one-sided anchor at 12.1. The test vanishes at 16. -/
-theorem LogCellLower.low_end {v : ℝ → ℝ} {p q L : ℝ}
-    (h : LogCellLower v 0 12.1 16 p q L) (hz : v 16 = 0) (hr : RiemannHypothesis) :
-    L + min (0.02 * v 12.1) (0.04 * v 12.1) -
-      0.104 * (|2 * p - v 12.1| + |2 * q|) ≤ logCellMass v 12.1 16 := by
-  have he := h.endpoints (integratedPsiError_plain hr le_rfl).le
-    (integratedPsiError_plain hr (by norm_num only : (12.1 : ℝ) ≤ 16)).le
+theorem LogCellLower.low_end {v : ℝ → ℝ} {p q L : ℝ} (h : LogCellLower v 0 12.1 16 p q L)
+    (hz : v 16 = 0) (hr : RiemannHypothesis) :
+    L + min (0.02 * v 12.1) (0.04 * v 12.1) - 0.104 * (|2 * p - v 12.1| + |2 * q|) ≤
+      logCellMass v 12.1 16 := by
+  have he :=
+    h.endpoints (integratedPsiError_plain hr le_rfl).le
+      (integratedPsiError_plain hr (by norm_num only : (12.1 : ℝ) ≤ 16)).le
   rw [hz, sub_zero, mul_zero, shiftedPsiError_zero 12.1] at he
   rcases le_total 0 (v 12.1) with hx | hx
   · linarith only [he, min_le_left (0.02 * v 12.1) (0.04 * v 12.1),
@@ -57,8 +58,7 @@ variable {a : ShortRow}
 
 /-- The last correlation lag is zero, so the interpolated lower trace
 at log height 16 vanishes for every low row. -/
-theorem Valid.lower_end (ha : a.Valid) (hl : a.s * a.n = 1600) (r : ℕ) :
-    a.lowerTrace r 16 = 0 := by
+theorem Valid.lower_end (ha : a.Valid) (hl : a.s * a.n = 1600) (r : ℕ) : a.lowerTrace r 16 = 0 := by
   have he : a.node (a.s * a.n) = 0 := by
     rw [node, ← ha.knot, gridLag, Nat.sub_self, Finset.range_zero, Finset.sum_empty, zero_div]
   unfold lowerTrace cellSpline
@@ -74,15 +74,17 @@ theorem Valid.lower_end (ha : a.Valid) (hl : a.s * a.n = 1600) (r : ℕ) :
 
 /-- A lower estimate on the coarse tail, combined with the scaled
 integer score and the row's gamma budget, supplies a full low comparison. -/
-theorem Valid.of_integrated (ha : a.Valid) (hl : a.s * a.n = 1600)
-    (hrh : RiemannHypothesis) {r m : ℕ} (hr : 1 ≤ r) {D p q L : ℝ}
-    (hc : LogCellLower (a.lowerTrace r) 0 12.1 16 p q L)
-    (hm : D + r * ((a.G : ℝ) / a.W) < (directScore a r m : ℝ) / (32 * a.W * 10 ^ 20) +
-      (L + min (0.02 * a.lowerTrace r 12.1) (0.04 * a.lowerTrace r 12.1) -
-        0.104 * (|2 * p - a.lowerTrace r 12.1| + |2 * q|))) :
+theorem Valid.of_integrated (ha : a.Valid) (hl : a.s * a.n = 1600) (hrh : RiemannHypothesis)
+    {r m : ℕ} (hr : 1 ≤ r) {D p q L : ℝ} (hc : LogCellLower (a.lowerTrace r) 0 12.1 16 p q L)
+    (hm :
+      D + r * ((a.G : ℝ) / a.W) <
+        (directScore a r m : ℝ) / (32 * a.W * 10 ^ 20) +
+          (L + min (0.02 * a.lowerTrace r 12.1) (0.04 * a.lowerTrace r 12.1) -
+            0.104 * (|2 * p - a.lowerTrace r 12.1| + |2 * q|))) :
     a.LowBound r m D := by
-  exact ⟨ha, hl, hr, a.lowerTrace r, _, fun t _ ↦ a.lower_trace_le r t,
-    hc.low_end (ha.lower_end hl r) hrh, hm⟩
+  exact
+    ⟨ha, hl, hr, a.lowerTrace r, _, fun t _ ↦ a.lower_trace_le r t,
+      hc.low_end (ha.lower_end hl r) hrh, hm⟩
 
 end ShortRow
 

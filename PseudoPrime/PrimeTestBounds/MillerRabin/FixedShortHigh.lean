@@ -42,8 +42,8 @@ private theorem fixedShort_main {L : ℝ} (hl : 0 < L) :
   refine le_trans ?_ (le_max_right _ _)
   refine le_trans ?_ (mul_le_mul_of_nonneg_left (le_max_right _ _) (sq_nonneg _))
   unfold fixedShortCoeff
-  rw [mul_sub, ← mul_assoc (L ^ 2) (2.888 / L), sq,
-    mul_assoc L L (2.888 / L), mul_div_cancel₀ _ hl.ne']
+  rw [mul_sub, ← mul_assoc (L ^ 2) (2.888 / L), sq, mul_assoc L L (2.888 / L),
+    mul_div_cancel₀ _ hl.ne']
   exact le_of_eq (by ring)
 
 /-- From log height 6000 the affine radius with offset 123 / 10 fits the
@@ -51,9 +51,11 @@ corrected cutoff. The tangent estimate leaves a positive quadratic. -/
 private theorem affine_from_6000 {L : ℝ} (hl : 6000 ≤ L) :
     (519674 / 1000000 * L - 123 / 10) ^ 2 ≤ fixedShortCutoff L := by
   have hp : 0 < L := by linarith only [hl]
-  have he := (Analysis.rationalLogIntervalCheck_sound
-    (show Analysis.rationalLogIntervalCheck (1 + 6000 / (5569 / 1000)) 10 16 0
-      (6984 / 1000) = true from by decide +kernel)).2
+  have he :=
+    (Analysis.rationalLogIntervalCheck_sound
+        (show
+          Analysis.rationalLogIntervalCheck (1 + 6000 / (5569 / 1000)) 10 16 0 (6984 / 1000) = true
+          from by decide +kernel)).2
   simp only [Rat.cast_add, Rat.cast_one, Rat.cast_div, Rat.cast_ofNat] at he
   rw [show (5569 / 1000 : ℝ) = 5.569 by norm_num only] at he
   have ht := (fixedShort_tangent (by norm_num only) hl).trans (add_le_add_left he _)
@@ -65,9 +67,11 @@ corrected cutoff. The tangent estimate leaves a positive quadratic. -/
 private theorem affine_from_11000 {L : ℝ} (hl : 11000 ≤ L) :
     (519674 / 1000000 * L - 8) ^ 2 ≤ fixedShortCutoff L := by
   have hp : 0 < L := by linarith only [hl]
-  have he := (Analysis.rationalLogIntervalCheck_sound
-    (show Analysis.rationalLogIntervalCheck (1 + 11000 / (5569 / 1000)) 11 16 0
-      (7589 / 1000) = true from by decide +kernel)).2
+  have he :=
+    (Analysis.rationalLogIntervalCheck_sound
+        (show
+          Analysis.rationalLogIntervalCheck (1 + 11000 / (5569 / 1000)) 11 16 0 (7589 / 1000) = true
+          from by decide +kernel)).2
   simp only [Rat.cast_add, Rat.cast_one, Rat.cast_div, Rat.cast_ofNat] at he
   rw [show (5569 / 1000 : ℝ) = 5.569 by norm_num only] at he
   have ht := (fixedShort_tangent (by norm_num only) hl).trans (add_le_add_left he _)
@@ -77,32 +81,32 @@ private theorem affine_from_11000 {L : ℝ} (hl : 11000 ≤ L) :
 /-- The uniform Gaussian witness covers the gap between the two interpolated
 ranges. For the remaining composites use the nonuniform quarter estimate. -/
 theorem fixedShort_6000_8000 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hl : 6000 ≤ Real.log n) (hr : Real.log n ≤ 8000) :
-    HasRejectingPrime n (fixedShortCutoff (Real.log n)) := by
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hl : 6000 ≤ Real.log n)
+    (hr : Real.log n ≤ 8000) : HasRejectingPrime n (fixedShortCutoff (Real.log n)) := by
   by_cases hu : UniformKorseltTriple n
-  · exact (uniform_k131_gaussian_witness hn ho hu hg
-      ⟨by linarith only [hl], hr⟩).mono (affine_from_6000 hl)
+  · exact
+      (uniform_k131_gaussian_witness hn ho hu hg ⟨by linarith only [hl], hr⟩).mono
+        (affine_from_6000 hl)
   exact fixedShort_nonuniform hn ho hc hg hu (by linarith only [hl])
 
 /-- The final two constant-coefficient estimates provide witnesses from
 log height 16044 onwards. Check each coefficient at its first height. -/
 theorem fixedShort_from_16044 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
-    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hl : 16044 ≤ Real.log n) :
+    (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hl : 16044 ≤ Real.log n) :
     HasRejectingPrime n (fixedShortCutoff (Real.log n)) := by
   rcases le_total (Real.log n) 59637 with h | h
-  · have he := fixedShortCoeff_from (a := 16044) (c := 134933 / 500000) (by decide +kernel)
-      (by simpa only [Rat.cast_ofNat] using hl : ((16044 : ℚ) : ℝ) ≤ Real.log n)
-      11 (by decide +kernel)
+  · have he :=
+      fixedShortCoeff_from (a := 16044) (c := 134933 / 500000) (by decide +kernel)
+        (by simpa only [Rat.cast_ofNat] using hl : ((16044 : ℚ) : ℝ) ≤ Real.log n) 11
+        (by decide +kernel)
     simp only [Rat.cast_div, Rat.cast_ofNat] at he
     exact (witness_269866_to59637 hn ho hc hg h).fixedShort (he.trans (le_max_right _ _))
-  have he := fixedShortCoeff_from (a := 59637) (c := 27006127589021 / 100000000000000)
-    (by decide +kernel) (by simpa only [Rat.cast_ofNat] using h : ((59637 : ℚ) : ℝ) ≤ Real.log n)
-    13 (by decide +kernel)
+  have he :=
+    fixedShortCoeff_from (a := 59637) (c := 27006127589021 / 100000000000000) (by decide +kernel)
+      (by simpa only [Rat.cast_ofNat] using h : ((59637 : ℚ) : ℝ) ≤ Real.log n) 13
+      (by decide +kernel)
   simp only [Rat.cast_div, Rat.cast_ofNat] at he
-  obtain ⟨p, hp, hb, hf⟩ := refined_global_witness_27006127589021 hg hn ho hc
-    (by linarith only [h])
+  obtain ⟨p, hp, hb, hf⟩ := refined_global_witness_27006127589021 hg hn ho hc (by linarith only [h])
   have hw : HasRejectingPrime n (max 2 (0.27006127589021 * Real.log n ^ 2)) :=
     ⟨p, hp, hb.le.trans (le_max_right _ _), hf⟩
   exact hw.fixedShort (le_trans (by linarith only [he]) (le_max_right _ _))
@@ -116,8 +120,10 @@ theorem fixedShort_from_11000 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prim
   rcases le_total 16044 (Real.log n) with h | h
   · exact fixedShort_from_16044 hn ho hc hg h
   by_cases hu : UniformKorseltTriple n
-  · exact (uniform_k131_tail_affine_witness hn ho hu hg
-      ⟨by linarith only [hl], by linarith only [h]⟩).mono (affine_from_11000 hl)
+  · exact
+      (uniform_k131_tail_affine_witness hn ho hu hg
+            ⟨by linarith only [hl], by linarith only [h]⟩).mono
+        (affine_from_11000 hl)
   exact fixedShort_nonuniform hn ho hc hg hu (by linarith only [hl])
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

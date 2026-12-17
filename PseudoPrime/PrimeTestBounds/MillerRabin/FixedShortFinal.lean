@@ -37,8 +37,11 @@ The two signed mass certificates close the last exceptional intervals
 in the all-range criterion. -/
 theorem fixedShort_criterion {n : ℕ} (hn : 1 < n) (ho : Odd n)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
-    (∀ p : ℕ, p.Prime → (p : ℝ) ≤ fixedShortCutoff (Real.log n) →
-      PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔ n.Prime := by
+    (∀ p : ℕ,
+        p.Prime →
+          (p : ℝ) ≤ fixedShortCutoff (Real.log n) →
+          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
+      n.Prime := by
   exact fixedShort_criterion_of_band_mass hn ho hg first_band_mass second_band_mass
 
 /-- Under Dirichlet GRH every odd composite n greater than one has a

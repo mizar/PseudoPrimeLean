@@ -18,8 +18,10 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 left endpoint certifies the integer cutoff there. Choosing the coefficient
 as m divided by the square of a avoids any additional rounding. -/
 theorem fixedShort_at_rat {a : ℚ} {m : ℕ} (ha : 0 < a) (j : ℕ)
-    (h : Analysis.rationalLogIntervalCheck (1 + a / (5569 / 1000)) j 16 0
-      ((2713 / 10000 - m / a ^ 2) * a / (361 / 125)) = true) :
+    (h :
+      Analysis.rationalLogIntervalCheck (1 + a / (5569 / 1000)) j 16 0
+          ((2713 / 10000 - m / a ^ 2) * a / (361 / 125)) =
+        true) :
     (m : ℝ) ≤ fixedShortCutoff a := by
   have hc := fixedShortCoeff_from (c := m / a ^ 2) ha le_rfl j h
   rw [Rat.cast_div, Rat.cast_natCast, Rat.cast_pow] at hc

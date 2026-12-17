@@ -26,8 +26,11 @@ noncomputable def powerCredit (f : ℝ → ℝ) (n : ℕ) : ℝ :=
 theorem powerCredit_nonneg (f : ℝ → ℝ) (n : ℕ) : 0 ≤ powerCredit f n := by
   unfold powerCredit
   split
-  · exact mul_nonneg (mul_nonneg (by norm_num only)
-      (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.sqrt_nonneg _))) (le_max_left _ _)
+  · exact
+      mul_nonneg
+        (mul_nonneg (by norm_num only)
+          (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.sqrt_nonneg _)))
+        (le_max_left _ _)
   exact le_rfl
 
 private theorem trace_credit {m u v : ℝ} (hm : 0 ≤ m) (hv : v ≤ min (3 * u) (-u)) :
@@ -42,13 +45,13 @@ private theorem trace_credit {m u v : ℝ} (hm : 0 ≤ m) (hv : v ≤ min (3 * u
 whole tail. The lower endpoint is excluded to avoid counting it twice. -/
 theorem signed_tail_credit (f v : ℝ → ℝ) {X b : ℝ} (hx : 2000 ≤ X) (hb : 12.1 ≤ b)
     (hw : ∀ u ∈ Set.Ioc 12.1 b, v u ≤ min (3 * f u) (-f u)) :
-    signedPairMass f X 179872 + (logCellMass v 12.1 b +
-      ∑ n ∈ Finset.Ioc 179871 ⌊Real.exp b⌋₊, powerCredit f n) ≤
+    signedPairMass f X 179872 +
+        (logCellMass v 12.1 b + ∑ n ∈ Finset.Ioc 179871 ⌊Real.exp b⌋₊, powerCredit f n) ≤
       signedPairMass f X (⌊Real.exp b⌋₊ + 1) := by
   have he := Nat.succ_le_succ (Nat.floor_mono (Real.exp_le_exp.mpr hb))
   rw [anchor_floor] at he
-  have hi : Finset.Ico (179871 + 1) (⌊Real.exp b⌋₊ + 1) =
-      Finset.Ioc (179871 : ℕ) ⌊Real.exp b⌋₊ := by
+  have hi :
+    Finset.Ico (179871 + 1) (⌊Real.exp b⌋₊ + 1) = Finset.Ioc (179871 : ℕ) ⌊Real.exp b⌋₊ := by
     ext n
     simp only [Finset.mem_Ico, Finset.mem_Ioc, Nat.succ_le_iff, Nat.lt_succ_iff]
   unfold signedPairMass logCellMass

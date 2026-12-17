@@ -30,9 +30,12 @@ noncomputable def bandCoeffs (z : ℕ → ℤ) (j : ℕ) : ℝ :=
 private theorem sine_series (z : ℕ → ℤ) (t : ℝ) :
     HasSum (fun j : ℕ ↦ bandCoeffs z j * (t ^ 2) ^ j * t * 10 ^ 11)
       (bandDifferences (fun i ↦ (z i : ℝ)) Real.sin t) := by
-  have h := hasSum_sum (s := Finset.range 800) (fun i _ ↦
-    ((Real.hasSum_sin (((i : ℝ) + 1) * (t / 100))).sub
-      (Real.hasSum_sin (i * (t / 100)))).mul_left (2 * (z (800 + i) : ℝ)))
+  have h :=
+    hasSum_sum (s := Finset.range 800)
+      (fun i _ ↦
+        ((Real.hasSum_sin (((i : ℝ) + 1) * (t / 100))).sub
+              (Real.hasSum_sin (i * (t / 100)))).mul_left
+          (2 * (z (800 + i) : ℝ)))
   refine h.congr_fun ?_
   intro j
   dsimp only [bandCoeffs, bandCoefficient]

@@ -106,8 +106,7 @@ theorem low_78_triple_85313 :
   decide +kernel
 
 private theorem adjustment :
-    lowRow78.tailAdjust 3 = -2513825238499317366628402732319065760048916224 := by
-  decide +kernel
+    lowRow78.tailAdjust 3 = -2513825238499317366628402732319065760048916224 := by decide +kernel
 
 /-- The gamma and integrated tail correction for row 78 at multiplier 3
 is shared by every prime cutoff in this block. -/

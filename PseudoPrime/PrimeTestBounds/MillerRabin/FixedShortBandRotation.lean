@@ -29,8 +29,10 @@ def BandPhase.check (p : BandPhase) (l r : ℚ) : Bool :=
   let d := (p.cosine.upper : ℚ) / bandScale
   let s := (p.ratio.lower : ℚ) / bandScale
   let t := (p.ratio.upper : ℚ) / bandScale
-  decide (0 < l ∧ r ≤ 1 ∧ 0 ≤ x ∧ 0 ≤ d ∧ 0 ≤ s ∧ 0 ≤ t ∧
-    c ^ 2 + y ^ 2 ≤ 1 ∧ 1 ≤ d ^ 2 + x ^ 2 ∧ s * r ≤ x ∧ y ≤ t * l)
+  decide
+    (0 < l ∧
+      r ≤ 1 ∧
+      0 ≤ x ∧ 0 ≤ d ∧ 0 ≤ s ∧ 0 ≤ t ∧ c ^ 2 + y ^ 2 ≤ 1 ∧ 1 ≤ d ^ 2 + x ^ 2 ∧ s * r ≤ x ∧ y ≤ t * l)
 
 /-- A checked rotation contains the two real coefficients for
 every frequency in the closed bracket. -/
@@ -51,19 +53,22 @@ theorem BandPhase.bounds {p : BandPhase} {l r : ℚ} {a : ℝ} (h : p.check l r)
   constructor
   · constructor
     · apply le_of_sq_le_sq _ hp.le
-      have hc' : ((p.cosine.lower : ℝ) / bandScale) ^ 2 + (bandPhaseSum 9 r : ℝ) ^ 2 ≤ 1 :=
-        by exact_mod_cast hc
+      have hc' : ((p.cosine.lower : ℝ) / bandScale) ^ 2 + (bandPhaseSum 9 r : ℝ) ^ 2 ≤ 1 := by
+        exact_mod_cast hc
       linarith only [hc', hpy, pow_le_pow_left₀ (hx'.trans h₁) h₂ 2]
     · apply le_of_sq_le_sq _ (by exact_mod_cast hd)
-      have he' : 1 ≤ ((p.cosine.upper : ℝ) / bandScale) ^ 2 + (bandPhaseSum 8 l : ℝ) ^ 2 :=
-        by exact_mod_cast he
+      have he' : 1 ≤ ((p.cosine.upper : ℝ) / bandScale) ^ 2 + (bandPhaseSum 8 l : ℝ) ^ 2 := by
+        exact_mod_cast he
       linarith only [he', hpy, pow_le_pow_left₀ hx' h₁ 2]
   · constructor
     · rw [le_div_iff₀ h0]
-      exact (mul_le_mul_of_nonneg_left ha.2 (by exact_mod_cast hs :
-        0 ≤ (p.ratio.lower : ℝ) / bandScale)).trans (le_trans (by exact_mod_cast hf) h₁)
+      exact
+        (mul_le_mul_of_nonneg_left ha.2
+              (by exact_mod_cast hs : 0 ≤ (p.ratio.lower : ℝ) / bandScale)).trans
+          (le_trans (by exact_mod_cast hf) h₁)
     · rw [div_le_iff₀ h0]
-      exact h₂.trans (le_trans (by exact_mod_cast hg)
-        (mul_le_mul_of_nonneg_left ha.1 (by exact_mod_cast ht)))
+      exact
+        h₂.trans
+          (le_trans (by exact_mod_cast hg) (mul_le_mul_of_nonneg_left ha.1 (by exact_mod_cast ht)))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

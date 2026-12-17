@@ -35,8 +35,8 @@ private theorem gamma_packed_eq (pick : ℕ × ℕ → ℕ) (n m j : ℕ) :
     rw [gammaRatioAt] at h
     dsimp only
     rw [h]
-    simp only [gammaPack, Finset.sum_range_succ', Nat.add_zero, Nat.add_succ,
-      Nat.succ_add, add_mul, Finset.sum_add_distrib, gammaCell]
+    simp only [gammaPack, Finset.sum_range_succ', Nat.add_zero, Nat.add_succ, Nat.succ_add, add_mul,
+      Finset.sum_add_distrib, gammaCell]
     exact Nat.add_comm _ _
 
 /-- The low digits of the packed lower sum are the exact lower column
@@ -47,8 +47,7 @@ theorem gamma_packed_lower {k n : ℕ} (hk : k < n) :
   have h := gamma_packed_eq Prod.fst n 1200 0
   simp only [gammaRatioAt, Nat.zero_add] at h
   rw [h]
-  simpa only [gammaColumn, Prod.fst_sum] using
-    gamma_pack_digit (fun i ↦ (gamma_column_cap i).1) hk
+  simpa only [gammaColumn, Prod.fst_sum] using gamma_pack_digit (fun i ↦ (gamma_column_cap i).1) hk
 
 /-- The same extraction for the upper coordinate certifies the positive
 drop contributions to the signed gamma dot product. -/
@@ -58,7 +57,6 @@ theorem gamma_packed_upper {k n : ℕ} (hk : k < n) :
   have h := gamma_packed_eq Prod.snd n 1200 0
   simp only [gammaRatioAt, Nat.zero_add] at h
   rw [h]
-  simpa only [gammaColumn, Prod.snd_sum] using
-    gamma_pack_digit (fun i ↦ (gamma_column_cap i).2) hk
+  simpa only [gammaColumn, Prod.snd_sum] using gamma_pack_digit (fun i ↦ (gamma_column_cap i).2) hk
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

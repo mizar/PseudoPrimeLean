@@ -33,9 +33,11 @@ theorem grid_gamma_dot (N J : ℕ) (c : ℕ → ℝ) :
   intro k _
   apply Finset.sum_congr rfl
   intro j _
-  have hr : gridGammaRate j = (4 * (j : ℝ) + 1) / 2 := by unfold gridGammaRate; ring
-  simp only [hr, gammaGridCoeff, show -((4 * (j : ℝ) + 1) / 2) / 100 =
-    -(4 * (j : ℝ) + 1) / 200 by ring, div_pow, div_div_eq_mul_div]
+  have hr : gridGammaRate j = (4 * (j : ℝ) + 1) / 2 := by
+    unfold gridGammaRate; ring
+  simp only [hr, gammaGridCoeff,
+    show -((4 * (j : ℝ) + 1) / 2) / 100 = -(4 * (j : ℝ) + 1) / 200 by ring, div_pow,
+    div_div_eq_mul_div]
   ring
 
 /-- The bounds enclose the sum of the first J coefficients for each of M
@@ -46,13 +48,13 @@ def GammaGridBounds (J M : ℕ) (lo hi : ℕ → ℝ) : Prop :=
 /-- For nonzero energy, an enclosed table and a nonnegative tail bound D
 give an upper estimate for the gamma correction. Negative drops use the
 lower column because multiplication reverses the inequality. -/
-theorem GammaGridBounds.upper {N J M : ℕ} {lo hi c : ℕ → ℝ}
-    (hb : GammaGridBounds J M lo hi) (hn : N ≤ M)
-    (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2)
-    {D : ℝ} (hJ : 1 ≤ J) (hD : 0 ≤ D) (hd : GridDropBound N c J D) :
+theorem GammaGridBounds.upper {N J M : ℕ} {lo hi c : ℕ → ℝ} (hb : GammaGridBounds J M lo hi)
+    (hn : N ≤ M) (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2) {D : ℝ} (hJ : 1 ≤ J) (hD : 0 ≤ D)
+    (hd : GridDropBound N c J D) :
     compactEvenGamma (gridCorrelation N (1 / 100) c) ≤
-      -5.37218340 + (∑ k ∈ Finset.range N, gridDrop N c k *
-        (if 0 < gridDrop N c k then hi k else lo k)) + 200 * D / (4 * (J : ℝ) - 3) := by
+      -5.37218340 +
+        (∑ k ∈ Finset.range N, gridDrop N c k * (if 0 < gridDrop N c k then hi k else lo k)) +
+        200 * D / (4 * (J : ℝ) - 3) := by
   refine (grid_gamma_truncate hc hJ hD hd).trans ?_
   rw [grid_gamma_dot]
   refine add_le_add_left (add_le_add grid_gamma_baseline.2 (Finset.sum_le_sum ?_)) _
@@ -64,12 +66,16 @@ theorem GammaGridBounds.upper {N J M : ℕ} {lo hi c : ℕ → ℝ}
 
 /-- At J = 1200 a uniform drop bound D gives the explicit remainder
 200 D / 4797. A checked dot product thus discharges a signed mass margin. -/
-theorem GammaGridBounds.margin {N M : ℕ} {lo hi c : ℕ → ℝ}
-    (hb : GammaGridBounds 1200 M lo hi) (hn : N ≤ M)
-    (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2)
-    {D U A : ℝ} (hD : 0 ≤ D) (hd : ∀ k < N, gridDrop N c k ≤ D)
-    (ha : 2 * U + 3 * (-5.372169884 + (∑ k ∈ Finset.range N, gridDrop N c k *
-        (if 0 < gridDrop N c k then hi k else lo k)) + 200 * D / 4797) < A) :
+theorem GammaGridBounds.margin {N M : ℕ} {lo hi c : ℕ → ℝ} (hb : GammaGridBounds 1200 M lo hi)
+    (hn : N ≤ M) (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2) {D U A : ℝ} (hD : 0 ≤ D)
+    (hd : ∀ k < N, gridDrop N c k ≤ D)
+    (ha :
+      2 * U +
+          3 *
+            (-5.372169884 +
+              (∑ k ∈ Finset.range N, gridDrop N c k * (if 0 < gridDrop N c k then hi k else lo k)) +
+              200 * D / 4797) <
+        A) :
     2 * U + 3 * compactEvenGamma (gridCorrelation N (1 / 100) c) < A := by
   have h := hb.upper hn hc (by decide) hD (gridDropBound_of_le hD hd 1200)
   rw [show 4 * ((1200 : ℕ) : ℝ) - 3 = 4797 by norm_num only [Nat.cast_ofNat]] at h

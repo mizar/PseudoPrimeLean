@@ -69,19 +69,23 @@ private theorem gain811 :
 the root interval, after paying the common interpolation budget. -/
 theorem band_minus_25 {a : ℝ} (ha : a ∈ Set.Icc (bandLeft25 : ℝ) (bandRight25 : ℝ)) :
     1545701 / 10000 ≤ bandMass lowRow25 a (-1) 800 ∧
-    1553086 / 10000 ≤ bandMass lowRow25 a (-1) 811 := by
+      1553086 / 10000 ≤ bandMass lowRow25 a (-1) 811 := by
   have hl : 0 < bandLeft25 := by decide +kernel
   have hp : 0 < a := lt_of_lt_of_le (by exact_mod_cast hl) ha.1
-  have ht := (band_track_25 ha).approx low_row_25_valid (by decide +kernel) hp
-    (s := (-1)) (by norm_num only)
+  have ht :=
+    (band_track_25 ha).approx low_row_25_valid (by decide +kernel) hp (s := (-1)) (by norm_num only)
   refine ⟨?_, ?_⟩
-  · have h := ht.mass 800 (P := 1545701 / 10000) (by
-      rw [band_raw_eq, free, gain800]
-      norm_num only [lowRow25])
+  · have h :=
+      ht.mass 800 (P := 1545701 / 10000)
+        (by
+          rw [band_raw_eq, free, gain800]
+          norm_num only [lowRow25])
     simpa only [Int.cast_neg, Int.cast_one, Nat.cast_ofNat] using! h
-  · have h := ht.mass 811 (P := 1553086 / 10000) (by
-      rw [band_raw_eq, free, gain811]
-      norm_num only [lowRow25])
+  · have h :=
+      ht.mass 811 (P := 1553086 / 10000)
+        (by
+          rw [band_raw_eq, free, gain811]
+          norm_num only [lowRow25])
     simpa only [Int.cast_neg, Int.cast_one, Nat.cast_ofNat] using! h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

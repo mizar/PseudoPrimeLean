@@ -22,12 +22,11 @@ def tailRatio : ℕ → ℕ × ℕ
 
 /-- The integer recursion encloses the exact exponential by induction
 on the mesh index. This includes the origin with no rounding error. -/
-theorem tail_ratio_valid (k : ℕ) :
-    GammaRatio (tailRatio k) (Real.exp (-(k : ℝ) / 200)) := by
+theorem tail_ratio_valid (k : ℕ) : GammaRatio (tailRatio k) (Real.exp (-(k : ℝ) / 200)) := by
   induction k with
   | zero =>
-    simp only [GammaRatio, tailRatio, le_refl, Nat.cast_zero, neg_zero, zero_div,
-      Real.exp_zero, one_mul, Set.mem_Icc, and_self]
+    simp only [GammaRatio, tailRatio, le_refl, Nat.cast_zero, neg_zero, zero_div, Real.exp_zero,
+      one_mul, Set.mem_Icc, and_self]
   | succ k ih =>
     have h := ih.mul gamma_unit_valid
     rw [← Real.exp_add] at h
@@ -45,13 +44,18 @@ private theorem reciprocal_product {w : ℝ} {d : ℕ} (z : ℤ) (hd : 0 < d)
     ((z * gammaScale ^ 2 / (d : ℤ) : ℤ) : ℝ) ≤ z * Real.exp w * gammaScale := by
   apply le_of_mul_le_mul_right _ (Nat.cast_pos.mpr hd : (0 : ℝ) < d)
   have he := Int.ediv_mul_le (z * gammaScale ^ 2) (Int.natCast_ne_zero.mpr hd.ne')
-  refine le_trans (by exact_mod_cast he :
-    ((z * gammaScale ^ 2 / (d : ℤ) : ℤ) : ℝ) * d ≤ (z : ℝ) * gammaScale ^ 2) ?_
-  have ht := mul_le_mul_of_nonneg_right h
-    (mul_nonneg (Real.exp_pos w).le (Nat.cast_nonneg gammaScale))
-  rw [show (z : ℝ) * (Real.exp (-w) * gammaScale) * (Real.exp w * gammaScale) =
-    z * gammaScale ^ 2 * (Real.exp (-w) * Real.exp w) by ring, ← Real.exp_add, neg_add_cancel,
-    Real.exp_zero, mul_one] at ht
+  refine
+    le_trans
+      (by exact_mod_cast he :
+        ((z * gammaScale ^ 2 / (d : ℤ) : ℤ) : ℝ) * d ≤ (z : ℝ) * gammaScale ^ 2)
+      ?_
+  have ht :=
+    mul_le_mul_of_nonneg_right h (mul_nonneg (Real.exp_pos w).le (Nat.cast_nonneg gammaScale))
+  rw [show
+      (z : ℝ) * (Real.exp (-w) * gammaScale) * (Real.exp w * gammaScale) =
+        z * gammaScale ^ 2 * (Real.exp (-w) * Real.exp w)
+      by ring,
+    ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one] at ht
   exact ht.trans_eq (by ring)
 
 /-- Any positive lower digit suffices to certify the signed estimate.
@@ -63,12 +67,15 @@ theorem tail_product_le (k : ℕ) (z : ℤ) (hp : 0 < (tailRatio k).1) :
   unfold tailProduct
   dsimp only
   split
+  · next
+      hz =>
+      have hd := (Nat.cast_pos.mpr hp : (0 : ℝ) < (tailRatio k).1).trans_le (h.1.trans h.2)
+      exact
+        reciprocal_product z (Nat.cast_pos.mp hd)
+          (mul_le_mul_of_nonneg_left h.2 (by exact_mod_cast hz))
   · next hz =>
-    have hd := (Nat.cast_pos.mpr hp : (0 : ℝ) < (tailRatio k).1).trans_le (h.1.trans h.2)
-    exact reciprocal_product z (Nat.cast_pos.mp hd)
-      (mul_le_mul_of_nonneg_left h.2 (by exact_mod_cast hz))
-  · next hz =>
-    exact reciprocal_product z hp
-      (mul_le_mul_of_nonpos_left h.1 (by exact_mod_cast (le_of_not_ge hz)))
+      exact
+        reciprocal_product z hp
+          (mul_le_mul_of_nonpos_left h.1 (by exact_mod_cast (le_of_not_ge hz)))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -27,15 +27,15 @@ noncomputable def arcLeft (w : ShortRow) (k j : ℕ) : ℝ :=
 the remaining sum, charging the jump at the first knot to its right. -/
 noncomputable def arcRight (w : ShortRow) (k i : ℕ) : ℝ :=
   w.arcSum false (k + 1) i + w.arcSum false k 0 -
-    0.049 * |2 * (w.arcSlope false (k + 1) - w.arcSlope false k)| +
+      0.049 * |2 * (w.arcSlope false (k + 1) - w.arcSlope false k)| +
     cellMain (w.arcSlope false k) (k / 100) (w.midSpline false (k / 100))
 
 variable {w : ShortRow} {k j i : ℕ} {t : ℝ}
 
 /-- At an interior cut, use the full covered sum through the moving
 cell and subtract the primitive at its right edge. -/
-theorem Valid.arc_left (hw : w.Valid) (hl : w.s * w.n = 2100)
-    (hrh : RiemannHypothesis) (hj : 1210 + j + 1 = k) (hk : k < 2100)
+theorem Valid.arc_left (hw : w.Valid) (hl : w.s * w.n = 2100) (hrh : RiemannHypothesis)
+    (hj : 1210 + j + 1 = k) (hk : k < 2100)
     (ht : t ∈ Set.Icc ((k : ℝ) / 100) (((k : ℝ) + 1) / 100)) :
     let p := w.arcSlope true k
     LogCellLower (w.midSpline true) (Real.log (2 * Real.pi)) 12.1 t (w.arcSlope true 1210) p
@@ -54,18 +54,18 @@ theorem Valid.arc_left (hw : w.Valid) (hl : w.s * w.n = 2100)
 
 /-- At an interior cut, extend the complete free tail backwards.
 The extra segment and its jump are charged uniformly over the cell. -/
-theorem Valid.arc_right (hw : w.Valid) (hl : w.s * w.n = 2100)
-    (hrh : RiemannHypothesis) (hk : 1210 ≤ k) (hi : k + 1 + i = 2099)
+theorem Valid.arc_right (hw : w.Valid) (hl : w.s * w.n = 2100) (hrh : RiemannHypothesis)
+    (hk : 1210 ≤ k) (hi : k + 1 + i = 2099)
     (ht : t ∈ Set.Icc ((k : ℝ) / 100) (((k : ℝ) + 1) / 100)) :
     let q := w.arcSlope false k
-    LogCellLower (w.midSpline false) (Real.log (2 * Real.pi)) t
-      ((w.s * w.n : ℕ) * (1 / 100 : ℝ)) q (w.arcSlope false 2099)
-      (w.arcRight k i - cellMain q t (q * t + w.arcIntercept false k)) := by
+    LogCellLower (w.midSpline false) (Real.log (2 * Real.pi)) t ((w.s * w.n : ℕ) * (1 / 100 : ℝ)) q
+      (w.arcSlope false 2099) (w.arcRight k i - cellMain q t (q * t + w.arcIntercept false k)) := by
   have hh := (Nat.le_add_right (k + 1) i).trans hi.le
   have hp : k < 2100 := hh.trans (by decide)
   have h := hw.mid_sum hl hrh false (k + 1) i (Nat.le_succ_of_le hk) (hi.trans_lt (by decide))
-  rw [Nat.cast_succ, hi, show ((↑(2099 : ℕ) : ℝ) + 1) / 100 =
-    (w.s * w.n : ℕ) * (1 / 100 : ℝ) by rw [hl]; norm_num only] at h
+  rw [Nat.cast_succ, hi,
+    show ((↑(2099 : ℕ) : ℝ) + 1) / 100 = (w.s * w.n : ℕ) * (1 / 100 : ℝ) by
+      rw [hl]; norm_num only] at h
   have ha : (12.1 : ℝ) ≤ k / 100 := by
     have hc : (1210 : ℝ) ≤ k := by exact_mod_cast hk
     linarith only [hc]

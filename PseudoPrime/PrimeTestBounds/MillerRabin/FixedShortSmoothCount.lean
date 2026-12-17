@@ -26,8 +26,9 @@ theorem smooth_count_mono {p q h k : ℕ} (hp : p ≤ q) (hh : h ≤ k) :
   apply Finset.card_le_card
   intro x hx
   obtain ⟨hu, hs⟩ := Nat.mem_smoothNumbersUpTo.mp hx
-  exact Nat.mem_smoothNumbersUpTo.mpr
-    ⟨hu.trans (Nat.pow_le_pow_right (by decide) hh), Nat.smoothNumbers_mono hp hs⟩
+  exact
+    Nat.mem_smoothNumbersUpTo.mpr
+      ⟨hu.trans (Nat.pow_le_pow_right (by decide) hh), Nat.smoothNumbers_mono hp hs⟩
 
 private theorem prime_mem_smooth {p : ℕ} (hp : p.Prime) : p ∈ Nat.smoothNumbers (p + 1) := by
   apply Nat.mem_smoothNumbers'.mpr
@@ -37,8 +38,7 @@ private theorem prime_mem_smooth {p : ℕ} (hp : p.Prime) : p ∈ Nat.smoothNumb
 /-- Adjoin a prime p at binary cost w. Products not divisible by p and
 those obtained by adjoining one more p are disjoint. The latter may
 already contain p, so repetition is allowed. -/
-theorem smooth_count_step {p w h k : ℕ} (hp : p.Prime) (hw : p ≤ 2 ^ w)
-    (hk : w + h ≤ k) :
+theorem smooth_count_step {p w h k : ℕ} (hp : p.Prime) (hw : p ≤ 2 ^ w) (hk : w + h ≤ k) :
     smoothCount p k + smoothCount (p + 1) h ≤ smoothCount (p + 1) k := by
   let S := Nat.smoothNumbersUpTo (2 ^ k) p
   let T := Nat.smoothNumbersUpTo (2 ^ h) (p + 1)
@@ -46,8 +46,9 @@ theorem smooth_count_step {p w h k : ℕ} (hp : p.Prime) (hw : p ≤ 2 ^ w)
     apply Finset.disjoint_left.mpr
     intro x hx hy
     obtain ⟨y, _, rfl⟩ := Finset.mem_image.mp hy
-    exact (lt_irrefl p) (Nat.mem_smoothNumbers'.mp
-      (Nat.mem_smoothNumbersUpTo.mp hx).2 p hp (dvd_mul_right p y))
+    exact
+      (lt_irrefl p)
+        (Nat.mem_smoothNumbers'.mp (Nat.mem_smoothNumbersUpTo.mp hx).2 p hp (dvd_mul_right p y))
   have he : (T.image (p * ·)).card = T.card :=
     Finset.card_image_of_injective T (fun _ _ h ↦ Nat.eq_of_mul_eq_mul_left hp.pos h)
   change S.card + T.card ≤ _
@@ -60,8 +61,9 @@ theorem smooth_count_step {p w h k : ℕ} (hp : p.Prime) (hw : p ≤ 2 ^ w)
   obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hr
   obtain ⟨hu, hs⟩ := Nat.mem_smoothNumbersUpTo.mp hy
   refine Nat.mem_smoothNumbersUpTo.mpr ⟨?_, Nat.mul_mem_smoothNumbers (prime_mem_smooth hp) hs⟩
-  exact (Nat.mul_le_mul hw hu).trans
-    ((pow_add (2 : ℕ) w h).symm.le.trans (Nat.pow_le_pow_right (by decide) hk))
+  exact
+    (Nat.mul_le_mul hw hu).trans
+      ((pow_add (2 : ℕ) w h).symm.le.trans (Nat.pow_le_pow_right (by decide) hk))
 
 /-- Apply the unbounded knapsack recurrence for a single prime of cost w.
 The fuel is the maximum number of copies, sufficient at 24 for the small
@@ -80,8 +82,8 @@ private theorem add_prime_le {p w : ℕ} {f : ℕ → ℕ} (hp : p.Prime) (hw : 
     rw [addSmoothPrime]
     split
     · next he =>
-      exact (Nat.add_le_add (hf h) (ih _)).trans
-        (smooth_count_step hp hw (Nat.add_sub_of_le he).le)
+        exact
+          (Nat.add_le_add (hf h) (ih _)).trans (smooth_count_step hp hw (Nat.add_sub_of_le he).le)
     · exact hl h
 
 /-- The lower count after adjoining the first eight primes with costs
@@ -98,8 +100,8 @@ theorem eight_smooth_le (h : ℕ) : eightSmooth h ≤ smoothCount 20 h := by
     apply Finset.card_pos.mpr
     refine ⟨1, Nat.mem_smoothNumbersUpTo.mpr ⟨Nat.one_le_pow _ _ (by decide), ?_⟩⟩
     exact Nat.mem_smoothNumbers'.mpr fun _ hp hd ↦ (hp.ne_one (Nat.dvd_one.mp hd)).elim
-  have step {p q w : ℕ} {f : ℕ → ℕ} (hp : p.Prime) (hw : p ≤ 2 ^ w)
-      (hq : q ≤ p) (hf : ∀ k, f k ≤ smoothCount q k) :=
+  have step {p q w : ℕ} {f : ℕ → ℕ} (hp : p.Prime) (hw : p ≤ 2 ^ w) (hq : q ≤ p)
+    (hf : ∀ k, f k ≤ smoothCount q k) :=
     add_prime_le hp hw (fun k ↦ (hf k).trans (smooth_count_mono hq le_rfl)) 24
   have h2 := step Nat.prime_two (by decide : 2 ≤ 2 ^ 1) (by decide) (f := fun _ ↦ 1) base
   have h3 := step Nat.prime_three (by decide : 3 ≤ 2 ^ 2) (by decide) h2

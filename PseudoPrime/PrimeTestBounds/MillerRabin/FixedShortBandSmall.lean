@@ -20,12 +20,12 @@ interval. The signed test uses this for both summands separately. -/
 def bandWithin (I J : Analysis.IntegerInterval) : Bool :=
   decide (-J.lower ≤ I.lower ∧ I.upper ≤ J.lower)
 
-private theorem within_bound {I J : Analysis.IntegerInterval} {x y : ℝ}
-    (h : bandWithin I J) (hi : I.Contains bandScale x) (hj : J.Contains bandScale y) :
-    |x| ≤ y := by
+private theorem within_bound {I J : Analysis.IntegerInterval} {x y : ℝ} (h : bandWithin I J)
+    (hi : I.Contains bandScale x) (hj : J.Contains bandScale y) : |x| ≤ y := by
   obtain ⟨hl, hu⟩ := of_decide_eq_true h
-  have hx := Analysis.interval_contains_of_bounds (S := ⟨-J.lower, J.lower⟩)
-    (by decide : 0 < bandScale) hl hu hi
+  have hx :=
+    Analysis.interval_contains_of_bounds (S := ⟨-J.lower, J.lower⟩) (by decide : 0 < bandScale) hl
+      hu hi
   apply le_trans _ hj.1
   rw [abs_le, ← neg_div, ← Int.cast_neg]
   exact hx
@@ -37,13 +37,13 @@ def BandBox.scaled (p : BandBox) (w : ShortRow) (z : BandBounds) :=
 
 /-- The scaled enclosure gives a real bound for the same correction
 at every point covered by the state. -/
-theorem BandBox.Valid.scaled_mem {p : BandBox} {w : ShortRow} {a t : ℝ}
-    (hp : p.Valid w (a ^ 2)) {z : BandBounds} (hz : z.Covers (bandState w.mainTest a t)) :
+theorem BandBox.Valid.scaled_mem {p : BandBox} {w : ShortRow} {a t : ℝ} (hp : p.Valid w (a ^ 2))
+    {z : BandBounds} (hz : z.Covers (bandState w.mainTest a t)) :
     let c := w.bandC (a ^ 2)
     let d := -2 * c * w.bandU (a ^ 2)
     (p.scaled w z).Contains bandScale (bandCorrection w.mainTest a c d t * (a ^ 2 * a ^ 2)) := by
-  have hm := band_sub (band_mul hp.constant_mem hz.2.2.1)
-    (band_mul (band_mul hp.correction_mem hp.1) hz.1)
+  have hm :=
+    band_sub (band_mul hp.constant_mem hz.2.2.1) (band_mul (band_mul hp.correction_mem hp.1) hz.1)
   dsimp only [bandState] at hm
   dsimp only [bandCorrection, bandResponse]
   convert! hm using 1
@@ -58,9 +58,8 @@ def BandBox.small (p : BandBox) (w : ShortRow) (k : ℕ) (z : BandBounds) : Bool
 
 /-- Interior containment and the two integer checks bound the sum of
 absolute values, hence either choice of sign in the endpoint test. -/
-theorem BandBox.Valid.small_bound {p : BandBox} {w : ShortRow} {a t : ℝ}
-    (hp : p.Valid w (a ^ 2)) (hw : w.Valid) (hl : w.s * w.n = 1600)
-    (ha : 0 < a) (ha' : a ≤ 1) {k : ℕ} (hk : k < 1600)
+theorem BandBox.Valid.small_bound {p : BandBox} {w : ShortRow} {a t : ℝ} (hp : p.Valid w (a ^ 2))
+    (hw : w.Valid) (hl : w.s * w.n = 1600) (ha : 0 < a) (ha' : a ≤ 1) {k : ℕ} (hk : k < 1600)
     {z : BandBounds} (hz : z.Covers (w.bandAt a (k + 1))) (hs : p.small w k z)
     (ht : t ∈ Set.Icc ((k : ℝ) / 100) (((k : ℝ) + 1) / 100)) :
     let c := w.bandC (a ^ 2)
@@ -70,8 +69,8 @@ theorem BandBox.Valid.small_bound {p : BandBox} {w : ShortRow} {a t : ℝ}
   simp only [small, Bool.and_eq_true] at hs
   obtain ⟨hs₁, hs₂⟩ := hs
   have h₁ := within_bound hs₁ hf (band_round (32 / 10 ^ 9))
-  have h₂ := within_bound hs₂ (hp.scaled_mem hi)
-    (band_mul (band_round (8 / 10 ^ 9)) (band_mul hp.1 hp.1))
+  have h₂ :=
+    within_bound hs₂ (hp.scaled_mem hi) (band_mul (band_round (8 / 10 ^ 9)) (band_mul hp.1 hp.1))
   have hpos := mul_pos (sq_pos_of_pos ha) (sq_pos_of_pos ha)
   rw [abs_mul, abs_of_pos hpos] at h₂
   have h₃ := le_of_mul_le_mul_right h₂ hpos

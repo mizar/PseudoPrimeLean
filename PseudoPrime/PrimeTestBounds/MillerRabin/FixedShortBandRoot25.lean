@@ -16,21 +16,21 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow25
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The left rational endpoint of the root interval on row 25. -/
-def bandLeft25 : ℚ := 68703831894130792837074149706257325492897321 / 10 ^ 44
+def bandLeft25 : ℚ :=
+  68703831894130792837074149706257325492897321 / 10 ^ 44
 
 /-- The right endpoint is one unit in the 44th decimal place higher. -/
-def bandRight25 : ℚ := 68703831894130792837074149706257325492897322 / 10 ^ 44
+def bandRight25 : ℚ :=
+  68703831894130792837074149706257325492897322 / 10 ^ 44
 
 private theorem paired : lowRow25.Paired := by
   unfold ShortRow.Paired
   decide +kernel
 
-private theorem positive :
-    1 / 10 ^ 40 ≤ bandPolynomial lowRow25.height bandLeft25 44 := by
+private theorem positive : 1 / 10 ^ 40 ≤ bandPolynomial lowRow25.height bandLeft25 44 := by
   decide +kernel
 
-private theorem negative :
-    bandPolynomial lowRow25.height bandRight25 44 ≤ -(1 / 10 ^ 40) := by
+private theorem negative : bandPolynomial lowRow25.height bandRight25 44 ≤ -(1 / 10 ^ 40) := by
   decide +kernel
 
 /-- The main transform on row 25 has a root between two consecutive
@@ -39,7 +39,8 @@ are certified by 44 terms of the sine expansion on each cell. -/
 theorem band_root_25 :
     ∃ t ∈ Set.Icc (bandLeft25 : ℝ) (bandRight25 : ℝ),
       (splineAngularFourier lowRow25.mainTest t).re = 0 := by
-  exact low_row_25_valid.band_root (by decide +kernel) paired _ _
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) positive negative
+  exact
+    low_row_25_valid.band_root (by decide +kernel) paired _ _ (by decide +kernel)
+      (by decide +kernel) (by decide +kernel) positive negative
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

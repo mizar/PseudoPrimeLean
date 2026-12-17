@@ -30,8 +30,7 @@ private theorem coeff_endpoint {a x : ℝ} (ha : 100 ≤ a)
 it fits the full cutoff along their chord. Use concavity twice, once for
 the coefficient and once for the logarithms of the two positive factors. -/
 theorem fixedShort_chord {a b x y u v : ℝ} (ha : 100 ≤ a) (hb : 100 ≤ b)
-    (hx : Real.exp x ≤ a ^ 2 * fixedShortCoeff a)
-    (hy : Real.exp y ≤ b ^ 2 * fixedShortCoeff b)
+    (hx : Real.exp x ≤ a ^ 2 * fixedShortCoeff a) (hy : Real.exp y ≤ b ^ 2 * fixedShortCoeff b)
     (hu : 0 ≤ u) (hv : 0 ≤ v) (hs : u + v = 1) :
     Real.exp (u * x + v * y) ≤ fixedShortCutoff (u * a + v * b) := by
   obtain ⟨hca, hxa⟩ := coeff_endpoint ha hx
@@ -47,10 +46,10 @@ theorem fixedShort_chord {a b x y u v : ℝ} (ha : 100 ≤ a) (hb : 100 ≤ b)
       exact hcb
     exact add_pos_of_pos_of_nonneg (mul_pos h hca) (mul_nonneg hv hcb.le)
   have hc := fixedShortCoeff_concave.2 (Set.mem_Ici.mpr ha) (Set.mem_Ici.mpr hb) hu hv hs
-  have hl := strictConcaveOn_log_Ioi.concaveOn.2 (Set.mem_Ioi.mpr ha') (Set.mem_Ioi.mpr hb')
-    hu hv hs
-  have hg := strictConcaveOn_log_Ioi.concaveOn.2 (Set.mem_Ioi.mpr hca) (Set.mem_Ioi.mpr hcb)
-    hu hv hs
+  have hl :=
+    strictConcaveOn_log_Ioi.concaveOn.2 (Set.mem_Ioi.mpr ha') (Set.mem_Ioi.mpr hb') hu hv hs
+  have hg :=
+    strictConcaveOn_log_Ioi.concaveOn.2 (Set.mem_Ioi.mpr hca) (Set.mem_Ioi.mpr hcb) hu hv hs
   simp only [smul_eq_mul] at hc hl hg
   unfold fixedShortCutoff
   apply le_trans _ (le_max_right _ _)

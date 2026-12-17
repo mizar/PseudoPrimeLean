@@ -34,24 +34,22 @@ def tailTick (k : ℕ) (m x y : ℤ) : ℤ :=
     52000000000000000 * (2 * |m| + max |2 * m - x| |2 * m - y|)
 
 private theorem rate_scale {w : ℝ} (hw : 0 < w) (m x y : ℝ) :
-    cellRate (m / w) (x / w) (y / w) =
-      (2 * |m| + max |2 * m - x| |2 * m - y|) / w / 2 := by
+    cellRate (m / w) (x / w) (y / w) = (2 * |m| + max |2 * m - x| |2 * m - y|) / w / 2 := by
   unfold cellRate
-  rw [← mul_div_assoc, ← sub_div, ← sub_div, abs_div, abs_div, abs_div,
-    abs_of_pos hw, max_div_div_right hw.le]
+  rw [← mul_div_assoc, ← sub_div, ← sub_div, abs_div, abs_div, abs_div, abs_of_pos hw,
+    max_div_div_right hw.le]
   ring
 
 /-- Divide the rounded sum by the positive row weight and the common
 scale to recover a lower bound on the main term less the integral error. -/
 theorem tail_tick_le {k : ℕ} (hk : k < 1600) {w : ℝ} (hw : 0 < w) (m x y : ℤ) :
     (tailTick k m x y : ℝ) / gammaScale / w ≤
-      cellMain (m / w) (((k : ℝ) + 1) / 100) (y / w) -
-        cellMain (m / w) (k / 100) (x / w) -
+      cellMain (m / w) (((k : ℝ) + 1) / 100) (y / w) - cellMain (m / w) (k / 100) (x / w) -
         0.104 * cellRate (m / w) (x / w) (y / w) * (1 / 100) := by
   have h := tail_product_le (k + 1) (y - 2 * m) (tail_ratio_pos hk)
   have g := tail_product_le k (2 * m - x) (tail_ratio_pos hk.le)
-  rw [rate_scale hw, div_le_iff₀ hw, div_le_iff₀ (by norm_num only [gammaScale] :
-    (0 : ℝ) < gammaScale)]
+  rw [rate_scale hw, div_le_iff₀ hw,
+    div_le_iff₀ (by norm_num only [gammaScale] : (0 : ℝ) < gammaScale)]
   unfold cellMain tailTick
   push_cast at h g ⊢
   rw [show ((k : ℝ) + 1) / 100 / 2 = (k + 1) / 200 by ring,

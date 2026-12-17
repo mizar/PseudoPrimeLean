@@ -40,7 +40,6 @@ private theorem stair_exp_affine {r : ℝ} (hr : r ≠ 0) (a b v s : ℝ) :
   simp only [div_eq_mul_inv, ← inv_pow]
   ring
 
-
 variable {N : ℕ} {c : ℕ → ℝ}
 
 /-- Each change in normalized lag gives the negative slope divided by 100.
@@ -56,7 +55,7 @@ theorem grid_laplace_integrable {r : ℝ} (hr : 0 < r) (N : ℕ) (c : ℕ → �
   have he : Continuous (fun x : ℝ ↦ Real.exp (-r * x)) :=
     Real.continuous_exp.comp (continuous_const.mul continuous_id)
   have hi :
-      MeasureTheory.Integrable (fun x ↦ Real.exp (-r * x) * gridCorrelation N (1 / 100) c x) :=
+    MeasureTheory.Integrable (fun x ↦ Real.exp (-r * x) * gridCorrelation N (1 / 100) c x) :=
     (he.mul (grid_correlation_continuous N (1 / 100) c)).integrable_of_hasCompactSupport
       ((grid_correlation_compact (N := N) (by norm_num only : (0 : ℝ) < 1 / 100) c).mul_left)
   simp only [mul_sub, mul_one]
@@ -72,7 +71,7 @@ private theorem grid_laplace_cell (c : ℕ → ℝ) {r : ℝ} (hr : 0 < r) {k : 
     let q := Real.exp (-r / 100)
     let V (i : ℕ) := (1 - gridLag N c i) * q ^ i / r
     (∫ x in (k : ℝ) / 100..((k + 1 : ℕ) : ℝ) / 100,
-      Real.exp (-r * x) * (1 - gridCorrelation N (1 / 100) c x)) =
+        Real.exp (-r * x) * (1 - gridCorrelation N (1 / 100) c x)) =
       V k - V (k + 1) + 100 * (1 - q) / r ^ 2 * (gridDrop N c k * q ^ k) := by
   intro q V
   let a := (k : ℝ) / 100
@@ -94,10 +93,13 @@ private theorem grid_laplace_cell (c : ℕ → ℝ) {r : ℝ} (hr : 0 < r) {k : 
     intro x hx
     rw [Set.uIcc_of_le hab] at hx
     have hx₀ : 0 ≤ x := le_trans (div_nonneg (Nat.cast_nonneg _) (by norm_num only)) hx.1
-    have h := cellSpline_line (by norm_num only : (0 : ℝ) < 1 / 100) hk
-      (show (1 / 100 : ℝ) * k ≤ a by dsimp only [a]; exact le_of_eq (by ring))
-      (show b ≤ (1 / 100 : ℝ) * (k + 1) by
-        dsimp only [b]; rw [Nat.cast_succ]; exact le_of_eq (by ring)) (gridLag N c) hx
+    have h :=
+      cellSpline_line (by norm_num only : (0 : ℝ) < 1 / 100) hk
+        (show (1 / 100 : ℝ) * k ≤ a by
+          dsimp only [a]; exact le_of_eq (by ring))
+        (show b ≤ (1 / 100 : ℝ) * (k + 1) by
+          dsimp only [b]; rw [Nat.cast_succ]; exact le_of_eq (by ring))
+        (gridLag N c) hx
     rw [cellSpline_lags (by norm_num only) hx₀] at h
     change Real.exp (-r * x) * (1 - gridCorrelation N (1 / 100) c x) = _
     rw [h]
@@ -107,8 +109,7 @@ private theorem grid_laplace_cell (c : ℕ → ℝ) {r : ℝ} (hr : 0 < r) {k : 
   simp only [V, a, b, exp_grid_node]
   change
     _ =
-      (1 - gridLag N c k) * q ^ k / r -
-          (1 - gridLag N c (k + 1)) * q ^ (k + 1) / r +
+      (1 - gridLag N c k) * q ^ k / r - (1 - gridLag N c (k + 1)) * q ^ (k + 1) / r +
         100 * (1 - q) / r ^ 2 * (gridDrop N c k * q ^ k)
   simp only [q, v, s, pow_succ]
   ring
@@ -135,7 +136,9 @@ theorem grid_laplace (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2) {r : ℝ} (hr 
       apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
       intro x hx
       have h : (N : ℝ) * (1 / 100) ≤ |x| := by
-        rw [← show a N = N * (1 / 100 : ℝ) by dsimp only [a]; ring]
+        rw [←
+          show a N = N * (1 / 100 : ℝ) by
+            dsimp only [a]; ring]
         exact (Set.mem_Ioi.mp hx).le.trans (le_abs_self _)
       simp only [F, grid_correlation_zero (by norm_num only) c h, sub_zero, mul_one]
     rw [he, integral_exp_mul_Ioi (neg_lt_zero.mpr hr)]
@@ -159,8 +162,7 @@ theorem grid_laplace (hc : 0 < ∑ i ∈ Finset.range N, c i ^ 2) {r : ℝ} (hr 
     simp only [gridLag, Nat.sub_zero, Nat.add_zero, ← sq, div_self hc.ne']
   have hend : gridLag N c N = 0 := by
     simp only [gridLag, Nat.sub_self, Finset.range_zero, Finset.sum_empty, zero_div]
-  simp only [V, hz, hend, sub_self,
-    zero_mul, zero_div, sub_zero, one_mul] at hparts
+  simp only [V, hz, hend, sub_self, zero_mul, zero_div, sub_zero, one_mul] at hparts
   exact (sub_eq_iff_eq_add.mp hparts).trans (by ring)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

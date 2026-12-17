@@ -18,11 +18,13 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- All gamma rows share this denominator. Each column is accumulated
 as an integer before division by the scale. -/
-def gammaScale : ℕ := 10 ^ 20
+def gammaScale : ℕ :=
+  10 ^ 20
 
 /-- Endpoints for one step of length 1/200, rounded outwards at the
 shared scale. Four such steps move to the next rate. -/
-def gammaUnit : ℕ × ℕ := (99501247919268231335, 99501247919268231336)
+def gammaUnit : ℕ × ℕ :=
+  (99501247919268231335, 99501247919268231336)
 
 /-- The lower and upper endpoints contain the scaled ratio x and the
 upper endpoint is at most the scale. This invariant controls subtraction. -/
@@ -43,12 +45,13 @@ theorem gamma_ceil_mul (x : ℕ) {d : ℕ} (hd : 0 < d) : x ≤ (x ⌈/⌉ d) * 
 /-- A Taylor interval computed at ten extra decimal places certifies both
 endpoints of the unit step after rescaling. -/
 theorem gamma_unit_valid : GammaRatio gammaUnit (Real.exp (-1 / 200)) := by
-  have hl := Analysis.expNegFixedLower_le 1 200 (10^30) 14 (by decide) (by decide)
-    (by norm_num only [Nat.cast_add, Nat.cast_one, Nat.cast_ofNat])
-  have hu := Analysis.expNegFixedUpper_ge 1 200 (10^30) 14 (by decide) (by decide)
-  have h₁ : 99501247919268231335 * 10^10 ≤ Analysis.expNegFixedLower 1 200 (10^30) 14 := by
+  have hl :=
+    Analysis.expNegFixedLower_le 1 200 (10 ^ 30) 14 (by decide) (by decide)
+      (by norm_num only [Nat.cast_add, Nat.cast_one, Nat.cast_ofNat])
+  have hu := Analysis.expNegFixedUpper_ge 1 200 (10 ^ 30) 14 (by decide) (by decide)
+  have h₁ : 99501247919268231335 * 10 ^ 10 ≤ Analysis.expNegFixedLower 1 200 (10 ^ 30) 14 := by
     decide +kernel
-  have h₂ : Analysis.expNegFixedUpper 1 200 (10^30) 14 ≤ 99501247919268231336 * 10^10 := by
+  have h₂ : Analysis.expNegFixedUpper 1 200 (10 ^ 30) 14 ≤ 99501247919268231336 * 10 ^ 10 := by
     decide +kernel
   have h₃ := (Nat.cast_le (α := ℝ) |>.mpr h₁).trans hl
   have h₄ := hu.trans (Nat.cast_le (α := ℝ) |>.mpr h₂)
@@ -60,8 +63,8 @@ theorem gamma_unit_valid : GammaRatio gammaUnit (Real.exp (-1 / 200)) := by
 
 /-- Multiplication preserves both the enclosure and the scale cap.
 Cancel one scale factor after comparing the two integer products. -/
-theorem GammaRatio.mul {p q : ℕ × ℕ} {x y : ℝ} (hp : GammaRatio p x)
-    (hq : GammaRatio q y) : GammaRatio (gammaMul p q) (x * y) := by
+theorem GammaRatio.mul {p q : ℕ × ℕ} {x y : ℝ} (hp : GammaRatio p x) (hq : GammaRatio q y) :
+    GammaRatio (gammaMul p q) (x * y) := by
   have hs : 0 < gammaScale := by decide
   have hr : (0 : ℝ) < gammaScale := Nat.cast_pos.mpr hs
   have hx := (Nat.cast_nonneg _).trans hp.2.1
@@ -89,14 +92,17 @@ exponential addition law once for each rounded update. -/
 theorem gamma_ratio_valid (j : ℕ) :
     GammaRatio (gammaRatioAt j) (Real.exp (-(4 * (j : ℝ) + 1) / 200)) := by
   induction j with
-  | zero =>
-    simpa only [gammaRatioAt, Nat.cast_zero, mul_zero, zero_add] using gamma_unit_valid
-  | succ j ih =>
-    have h := (((ih.mul gamma_unit_valid).mul gamma_unit_valid).mul gamma_unit_valid).mul
-      gamma_unit_valid
+  | zero => simpa only [gammaRatioAt, Nat.cast_zero, mul_zero, zero_add] using gamma_unit_valid
+  | succ j
+    ih =>
+    have h :=
+      (((ih.mul gamma_unit_valid).mul gamma_unit_valid).mul gamma_unit_valid).mul gamma_unit_valid
     rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add] at h
-    rw [gammaRatioAt, Nat.cast_succ, show -(4 * ((j : ℝ) + 1) + 1) / 200 =
-      -(4 * (j : ℝ) + 1) / 200 + -1 / 200 + -1 / 200 + -1 / 200 + -1 / 200 by ring]
+    rw [gammaRatioAt, Nat.cast_succ,
+      show
+        -(4 * ((j : ℝ) + 1) + 1) / 200 =
+          -(4 * (j : ℝ) + 1) / 200 + -1 / 200 + -1 / 200 + -1 / 200 + -1 / 200
+        by ring]
     exact h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

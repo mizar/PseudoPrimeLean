@@ -23,20 +23,20 @@ noncomputable def bandMoment (f φ : ℝ → ℝ) (a R x : ℝ) : ℝ :=
 in real coordinates to permit evaluation on a rational grid. -/
 noncomputable def bandSolve (f : ℝ → ℝ) (a R x : ℝ) : ℝ :=
   (Real.cos (x * a) * bandMoment f Real.sin a R x -
-    Real.sin (x * a) * bandMoment f Real.cos a R x) / a
+      Real.sin (x * a) * bandMoment f Real.cos a R x) /
+    a
 
 /-- The derivative of the terminal solution. The two lower endpoint
 terms from differentiating the integrals cancel. -/
 noncomputable def bandSlope (f : ℝ → ℝ) (a R x : ℝ) : ℝ :=
-  -Real.sin (x * a) * bandMoment f Real.sin a R x -
-    Real.cos (x * a) * bandMoment f Real.cos a R x
+  -Real.sin (x * a) * bandMoment f Real.sin a R x - Real.cos (x * a) * bandMoment f Real.cos a R x
 
-private theorem moment_deriv {f φ : ℝ → ℝ} (hf : Continuous f) (hφ : Continuous φ)
-    (a R x : ℝ) : HasDerivAt (bandMoment f φ a R) (-(f x * φ (x * a))) x := by
-  have h : Continuous (fun y ↦ f y * φ (y * a)) :=
-    hf.mul (hφ.comp (continuous_id.mul_const a))
-  exact intervalIntegral.integral_hasDerivAt_left (h.intervalIntegrable x R)
-    (h.stronglyMeasurableAtFilter _ _) h.continuousAt
+private theorem moment_deriv {f φ : ℝ → ℝ} (hf : Continuous f) (hφ : Continuous φ) (a R x : ℝ) :
+    HasDerivAt (bandMoment f φ a R) (-(f x * φ (x * a))) x := by
+  have h : Continuous (fun y ↦ f y * φ (y * a)) := hf.mul (hφ.comp (continuous_id.mul_const a))
+  exact
+    intervalIntegral.integral_hasDerivAt_left (h.intervalIntegrable x R)
+      (h.stronglyMeasurableAtFilter _ _) h.continuousAt
 
 /-- Differentiate the terminal solution without assuming the forcing
 is differentiable. Only continuity of the main spline is needed. -/

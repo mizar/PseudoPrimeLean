@@ -61,13 +61,19 @@ higher signed mass comparisons suffice for the corrected witness criterion.
 The last triple span discharges the remaining ordinary low comparisons. -/
 theorem fixedShort_criterion_of_middle {n : ℕ} (hn : 1 < n) (ho : Odd n)
     (hg : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hs : ShortBandChecks)
-    (mid : 727.75 ≤ Real.log n → Real.log n ≤ 6000 →
-      SignedMassAbove (Real.log n) (fixedShortCutoff (Real.log n)))
-    (late : 8000 ≤ Real.log n → Real.log n ≤ 11000 →
-      SignedMassAbove (Real.log n) (fixedShortCutoff (Real.log n))) :
-    (∀ p : ℕ, p.Prime → (p : ℝ) ≤ fixedShortCutoff (Real.log n) →
-      PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔ n.Prime := by
-  exact fixedShort_criterion_after_11 hn ho hg hs
-    (fixedShort_last_triples hg.riemann (Real.log n)) mid late
+    (mid :
+      727.75 ≤ Real.log n →
+        Real.log n ≤ 6000 → SignedMassAbove (Real.log n) (fixedShortCutoff (Real.log n)))
+    (late :
+      8000 ≤ Real.log n →
+        Real.log n ≤ 11000 → SignedMassAbove (Real.log n) (fixedShortCutoff (Real.log n))) :
+    (∀ p : ℕ,
+        p.Prime →
+          (p : ℝ) ≤ fixedShortCutoff (Real.log n) →
+          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
+      n.Prime := by
+  exact
+    fixedShort_criterion_after_11 hn ho hg hs (fixedShort_last_triples hg.riemann (Real.log n)) mid
+      late
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

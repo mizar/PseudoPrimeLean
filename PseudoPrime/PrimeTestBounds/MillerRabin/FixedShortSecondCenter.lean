@@ -23,8 +23,8 @@ theorem second_band_spectrum :
       8 < (splineAngularFourier lowRow34.mainTest 0).re := by
   have hl : lowRow34.s * lowRow34.n = 1600 := by decide +kernel
   have hw : lowRow34.W = 293724914483526857338 := by decide +kernel
-  have hs : ∑ i ∈ Finset.range 1600, lowRow34.height (i / lowRow34.s) =
-      517714927902 := by decide +kernel
+  have hs : ∑ i ∈ Finset.range 1600, lowRow34.height (i / lowRow34.s) = 517714927902 := by
+    decide +kernel
   obtain ⟨_, _, _, _, _, _, _, _, _, _, hp⟩ := low_row_34_valid.low_test hl
   refine ⟨hp, ?_⟩
   rw [low_row_34_valid.central, hl, hw, hs]

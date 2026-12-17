@@ -30,8 +30,7 @@ private theorem psi_sixteen : Chebyshev.psi (Real.exp 16) ≤ 16000000 := by
   rw [Real.log_exp] at h
   linarith only [h, hs, exp_sixteen, mul_le_mul_of_nonneg_right hl (Real.exp_pos 16).le]
 
-private theorem tail_atom {f : ℝ → ℝ} (X : ℝ)
-    (hf : ∀ x ∈ Set.Icc (12.1 : ℝ) 16, |f x| ≤ 4 / 10 ^ 8)
+private theorem tail_atom {f : ℝ → ℝ} (X : ℝ) (hf : ∀ x ∈ Set.Icc (12.1 : ℝ) 16, |f x| ≤ 4 / 10 ^ 8)
     {m : ℕ} (hm : m ∈ Finset.Ico 179872 (⌊Real.exp 16⌋₊ + 1)) :
     let w := 2 * (ArithmeticFunction.vonMangoldt m / Real.sqrt m) * f (Real.log m);
     -(ArithmeticFunction.vonMangoldt m / 1600000000) ≤
@@ -43,16 +42,16 @@ private theorem tail_atom {f : ℝ → ℝ} (X : ℝ)
     have h := Nat.lt_floor_add_one (Real.exp 12.1)
     rw [anchor_floor, Nat.cast_ofNat] at h
     linarith only [h, hl]
-  have hx := hf (Real.log m) ⟨(Real.le_log_iff_exp_le hm0).mpr he,
-    (Real.log_le_iff_le_exp hm0).mpr (Nat.le_floor_iff (Real.exp_pos 16).le |>.mp
-      (Nat.le_of_lt_succ hhi))⟩
-  have hs : (400 : ℝ) ≤ Real.sqrt m :=
-    Real.le_sqrt_of_sq_le (le_trans (by norm_num only) hl)
+  have hx :=
+    hf (Real.log m)
+      ⟨(Real.le_log_iff_exp_le hm0).mpr he,
+        (Real.log_le_iff_le_exp hm0).mpr
+          (Nat.le_floor_iff (Real.exp_pos 16).le |>.mp (Nat.le_of_lt_succ hhi))⟩
+  have hs : (400 : ℝ) ≤ Real.sqrt m := Real.le_sqrt_of_sq_le (le_trans (by norm_num only) hl)
   have hn : 0 ≤ ArithmeticFunction.vonMangoldt m := ArithmeticFunction.vonMangoldt_nonneg
   have hd := div_le_div_of_nonneg_left hn (by norm_num only : (0 : ℝ) < 400) hs
   have hw := mul_le_mul_of_nonneg_left hd (by norm_num only : (0 : ℝ) ≤ 2)
-  have hp := mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2)
-    (div_nonneg hn (Real.sqrt_nonneg (m : ℝ)))
+  have hp := mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) (div_nonneg hn (Real.sqrt_nonneg (m : ℝ)))
   have hy := abs_le.mp hx
   have h₁ := mul_le_mul_of_nonneg_left hy.1 hp
   have h₂ := mul_le_mul_of_nonneg_left hy.2 hp
@@ -64,8 +63,7 @@ private theorem tail_atom {f : ℝ → ℝ} (X : ℝ)
 /-- If the signed test is at most four hundred-millionths in absolute
 value past the prefix, the entire remaining mass costs at most 0.01.
 Sum the atom bound and apply the elementary Chebyshev estimate. -/
-theorem band_tail_mass {f : ℝ → ℝ} (X : ℝ)
-    (hf : ∀ x ∈ Set.Icc (12.1 : ℝ) 16, |f x| ≤ 4 / 10 ^ 8) :
+theorem band_tail_mass {f : ℝ → ℝ} (X : ℝ) (hf : ∀ x ∈ Set.Icc (12.1 : ℝ) 16, |f x| ≤ 4 / 10 ^ 8) :
     signedPairMass f X 179872 - 0.01 ≤ signedPairMass f X (⌊Real.exp 16⌋₊ + 1) := by
   have hle : 179872 ≤ ⌊Real.exp 16⌋₊ + 1 := by
     have h := Nat.floor_mono (Real.exp_le_exp.mpr (by norm_num only : (12.1 : ℝ) ≤ 16))
@@ -75,8 +73,10 @@ theorem band_tail_mass {f : ℝ → ℝ} (X : ℝ)
     intro m hm
     obtain ⟨h₁, h₂⟩ := Finset.mem_Ico.mp hm
     exact Finset.mem_Ioc.mpr ⟨lt_of_lt_of_le (by decide) h₁, Nat.le_of_lt_succ h₂⟩
-  have hsum := (Finset.sum_le_sum_of_subset_of_nonneg hsub
-    (fun _ _ _ ↦ ArithmeticFunction.vonMangoldt_nonneg)).trans psi_sixteen
+  have hsum :=
+    (Finset.sum_le_sum_of_subset_of_nonneg hsub
+          (fun _ _ _ ↦ ArithmeticFunction.vonMangoldt_nonneg)).trans
+      psi_sixteen
   unfold signedPairMass
   rw [← Finset.sum_range_add_sum_Ico _ hle, sub_eq_add_neg]
   apply add_le_add_right

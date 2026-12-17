@@ -19,9 +19,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 through 645.606. Check each rational endpoint and join the closed cells. -/
 theorem low_85_single_span (hrh : RiemannHypothesis) :
     MassSpan (SingleMassAbove 3) 602.70754 645.606 := by
-  have p := RowBudget.single (low_85_budget_1 hrh)
-    low_85_single_90379 (30135377/50000) (322803/500) 7
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  have p :=
+    RowBudget.single (low_85_budget_1 hrh) low_85_single_90379 (30135377 / 50000) (322803 / 500) 7
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)
   norm_num only at p ⊢
   exact p
 

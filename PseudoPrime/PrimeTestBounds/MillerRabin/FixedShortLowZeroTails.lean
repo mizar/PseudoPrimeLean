@@ -20,7 +20,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 character and the three-character trace at the first low row. -/
 theorem low_zero_tails :
     lowRow0.tailSum 1 389 = -3423905689251470803910927446131127873288 ∧
-    lowRow0.tailSum 3 389 = -6334713018594750259260965135378935324576 := by
+      lowRow0.tailSum 3 389 = -6334713018594750259260965135378935324576 := by
   constructor
   · decide +kernel
   · decide +kernel

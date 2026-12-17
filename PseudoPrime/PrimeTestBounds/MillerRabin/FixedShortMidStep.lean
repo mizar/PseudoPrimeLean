@@ -19,8 +19,9 @@ namespace ShortRow
 /-- Add the first segment before a nonempty run of complete segments.
 The only extra cost is the jump between the first two slopes. -/
 theorem mid_prepend (w : ShortRow) (r : Bool) (k i : ℕ) :
-    w.midSum r k (i + 1) = w.midSum r (k + 1) i + w.midSum r k 0 -
-      9800000000000000000 * |w.midSlope r (k + 1) - w.midSlope r k| := by
+    w.midSum r k (i + 1) =
+      w.midSum r (k + 1) i + w.midSum r k 0 -
+        9800000000000000000 * |w.midSlope r (k + 1) - w.midSlope r k| := by
   induction i with
   | zero =>
     simp only [midSum, Nat.add_zero]
@@ -36,8 +37,10 @@ theorem mid_prepend (w : ShortRow) (r : Bool) (k i : ℕ) :
 The equality of numerals need only evaluate the new cell and its jump. -/
 theorem mid_forward {w : ShortRow} {k i : ℕ} {x y : ℤ} (h : w.midSum true 1210 i = x)
     (he : 1210 + i = k)
-    (hy : x + w.midSum true (k + 1) 0 -
-      9800000000000000000 * |w.midSlope true (k + 1) - w.midSlope true k| = y) :
+    (hy :
+      x + w.midSum true (k + 1) 0 -
+          9800000000000000000 * |w.midSlope true (k + 1) - w.midSlope true k| =
+        y) :
     w.midSum true 1210 (i + 1) = y := by
   rw [midSum, h, he]
   exact hy
@@ -45,8 +48,10 @@ theorem mid_forward {w : ShortRow} {k i : ℕ} {x y : ℤ} (h : w.midSum true 12
 /-- Shift the start of a previously checked free tail by one knot.
 Subtract the departing segment and restore the cost of its first jump. -/
 theorem mid_backward {w : ShortRow} {k i : ℕ} {x y : ℤ} (h : w.midSum false k (i + 1) = x)
-    (hy : x - w.midSum false k 0 +
-      9800000000000000000 * |w.midSlope false (k + 1) - w.midSlope false k| = y) :
+    (hy :
+      x - w.midSum false k 0 +
+          9800000000000000000 * |w.midSlope false (k + 1) - w.midSlope false k| =
+        y) :
     w.midSum false (k + 1) i = y := by
   rw [mid_prepend] at h
   rw [← hy, ← h]

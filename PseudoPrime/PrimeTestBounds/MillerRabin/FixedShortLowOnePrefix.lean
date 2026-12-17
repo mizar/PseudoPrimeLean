@@ -68,7 +68,7 @@ private theorem one_gain :
 will be updated to cutoff 506 before it is used in a comparison. -/
 theorem low_one_scores :
     directScore lowRow1 3 203 = 5762292709089786739033067950637283672282821559 ∧
-    directScore lowRow1 1 203 = 469662195346799745750759071955080050499893375 := by
+      directScore lowRow1 1 203 = 469662195346799745750759071955080050499893375 := by
   rw [direct_score_mesh, direct_score_mesh, one_free_three, one_free_single, one_gain]
   decide +kernel
 

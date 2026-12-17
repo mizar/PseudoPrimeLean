@@ -19,8 +19,7 @@ def bandJetStart : BandJet :=
   let b : Analysis.IntegerInterval := ⟨-200, 200⟩
   ⟨b, b, b, b⟩
 
-private theorem tail_start {f : ℕ → ℝ} {y : ℝ} (h : BandTail f 36 (1 / 10 ^ 38))
-    (hy : |y| ≤ 1) :
+private theorem tail_start {f : ℕ → ℝ} {y : ℝ} (h : BandTail f 36 (1 / 10 ^ 38)) (hy : |y| ≤ 1) :
     Analysis.IntegerInterval.Contains ⟨-200, 200⟩ bandScale (bandSeries f 36 y) := by
   have ht := h.bound hy 0
   rw [zero_add, pow_zero, mul_one] at ht
@@ -38,25 +37,29 @@ def bandSweep (z : ℕ → ℤ) (R : Analysis.IntegerInterval) (n : ℕ) : ℕ �
 /-- Start with the uniform tail at 36 and propagate the four
 enclosures backwards to any earlier index. -/
 theorem band_sweep_covers {z : ℕ → ℤ} {ρ : ℝ} {R : Analysis.IntegerInterval}
-    (ht : BandTail (bandCoeffs z) 36 (1 / 10 ^ 38)) (hr : |ρ| ≤ 1)
-    (hR : R.Contains bandScale ρ) (n m : ℕ) (he : n + m = 36) :
-    (bandSweep z R n m).Covers (bandCoeffs z) ρ n := by
+    (ht : BandTail (bandCoeffs z) 36 (1 / 10 ^ 38)) (hr : |ρ| ≤ 1) (hR : R.Contains bandScale ρ)
+    (n m : ℕ) (he : n + m = 36) : (bandSweep z R n m).Covers (bandCoeffs z) ρ n := by
   induction m generalizing n with
   | zero =>
     rw [Nat.add_zero] at he
     subst n
     have h1 := ht.shift hr
     have h2 := h1.shift hr
-    exact ⟨tail_start ht hr, tail_start h1 hr, tail_start h2 hr, fun _ hy ↦
-      tail_start (h2.shift hr) ((abs_of_nonneg hy.1).le.trans hy.2)⟩
+    exact
+      ⟨tail_start ht hr, tail_start h1 hr, tail_start h2 hr, fun _ hy ↦
+        tail_start (h2.shift hr) ((abs_of_nonneg hy.1).le.trans hy.2)⟩
   | succ m ih =>
     rw [bandSweep]
-    exact (ih (n + 1) (by rw [Nat.add_right_comm, Nat.add_assoc]; exact he)).step ht hr hR
+    exact
+      (ih (n + 1)
+            (by
+              rw [Nat.add_right_comm, Nat.add_assoc]; exact he)).step
+        ht hr hR
 
 /-- For a paired low row the full sweep uses the same height
 bound as the sine sign computation. -/
-theorem ShortRow.Paired.sweep {w : ShortRow} (hp : w.Paired)
-    {ρ : ℝ} {R : Analysis.IntegerInterval} (hr : |ρ| ≤ 1) (hR : R.Contains bandScale ρ) :
+theorem ShortRow.Paired.sweep {w : ShortRow} (hp : w.Paired) {ρ : ℝ} {R : Analysis.IntegerInterval}
+    (hr : |ρ| ≤ 1) (hR : R.Contains bandScale ρ) :
     (bandSweep w.height R 0 36).Covers (bandCoeffs w.height) ρ 0 := by
   exact band_sweep_covers (band_coeff_tail (fun i hi ↦ (hp.2 ⟨i, hi⟩).2)) hr hR _ _ rfl
 

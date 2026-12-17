@@ -27,8 +27,7 @@ def midSum (a : ShortRow) (r : Bool) (k : ℕ) : ℕ → ℤ
 
 private theorem mid_jump (w : ℝ) (hw : 0 < w) (x y p q : ℤ) :
     ((x + y - 9800000000000000000 * |p - q| : ℤ) : ℝ) / gammaScale / w =
-      x / (gammaScale : ℝ) / w + y / (gammaScale : ℝ) / w -
-        0.049 * |2 * (p / w - q / w)| := by
+      x / (gammaScale : ℝ) / w + y / (gammaScale : ℝ) / w - 0.049 * |2 * (p / w - q / w)| := by
   push_cast
   rw [← sub_div, abs_mul, abs_div, abs_of_pos hw]
   norm_num only [gammaScale, abs_of_pos (by norm_num only : (0 : ℝ) < 2)]
@@ -39,8 +38,7 @@ any nonempty run starting at or above 12.1. Joining the cells charges
 the slope changes while retaining the two outer slopes. -/
 theorem Valid.mid_sum {a : ShortRow} (ha : a.Valid) (hl : a.s * a.n = 2100)
     (hrh : RiemannHypothesis) (r : Bool) (k j : ℕ) (hk : 1210 ≤ k) (hj : k + j < 2100) :
-    LogCellLower (a.midSpline r) (Real.log (2 * Real.pi)) (k / 100)
-      ((((k + j : ℕ) : ℝ) + 1) / 100)
+    LogCellLower (a.midSpline r) (Real.log (2 * Real.pi)) (k / 100) ((((k + j : ℕ) : ℝ) + 1) / 100)
       (a.midSlope r k / (a.W : ℝ)) (a.midSlope r (k + j) / (a.W : ℝ))
       ((a.midSum r k j : ℝ) / gammaScale / a.W) := by
   induction j with
@@ -53,12 +51,11 @@ theorem Valid.mid_sum {a : ShortRow} (ha : a.Valid) (hl : a.s * a.n = 2100)
     have ha0 : (12.1 : ℝ) ≤ k / 100 := by
       have hc : (1210 : ℝ) ≤ k := by exact_mod_cast hk
       linarith only [hc]
-    have hc : (((k + j : ℕ) : ℝ) + 1) / 100 ≤ (((k + j : ℕ) : ℝ) + 1 + 1) / 100 := by
-      linarith only
+    have hc : (((k + j : ℕ) : ℝ) + 1) / 100 ≤ (((k + j : ℕ) : ℝ) + 1 + 1) / 100 := by linarith only
     have hr := ha.mid_segment hl hrh r (k + j + 1) ht hj
     rw [Nat.cast_succ] at hr
-    have h := (ih (Nat.lt_of_succ_lt hj)).join hr hb hc
-      (integratedPsiError_corrected hrh (ha0.trans hb)).le
+    have h :=
+      (ih (Nat.lt_of_succ_lt hj)).join hr hb hc (integratedPsiError_corrected hrh (ha0.trans hb)).le
     rw [midSum, mid_jump _ (Nat.cast_pos.mpr ha.positive), Nat.add_succ, Nat.cast_succ]
     exact h
 

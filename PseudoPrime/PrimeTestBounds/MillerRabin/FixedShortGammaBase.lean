@@ -20,7 +20,8 @@ set_option maxHeartbeats 3000000 in
 -- The kernel also evaluates the logarithm Taylor bounds at 2561.25.
 private theorem grid_digamma_check :
     AnalyticNumberTheory.Gamma.rationalDigammaIntervalCheck (5 / 4) 2560 11 24
-      (-227453545 / 1000000000) (-227453517 / 1000000000) = true := by
+        (-227453545 / 1000000000) (-227453517 / 1000000000) =
+      true := by
   decide +kernel
 
 /-- The digamma recurrence at 1/4 and the checked interval at 5/4
@@ -49,6 +50,5 @@ theorem grid_gamma_baseline :
   constructor
   · linarith only [he, hψ.1, hπ.2]
   · linarith only [he, hψ.2, hπ.1]
-
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

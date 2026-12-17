@@ -19,31 +19,34 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Signed Mangoldt mass of v on the logarithmic interval (a,b]. A prime
 power at the shared endpoint is counted only by the cell to its left. -/
-@[expose] noncomputable def logCellMass (v : ℝ → ℝ) (a b : ℝ) : ℝ :=
+@[expose]
+noncomputable def logCellMass (v : ℝ → ℝ) (a b : ℝ) : ℝ :=
   ∑ n ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊,
     2 * (ArithmeticFunction.vonMangoldt n / Real.sqrt n) * v (Real.log n)
 
 /-- The normalized psi error at height t with an arbitrary additive shift.
 A zero shift applies before the transition, and log(2π) after it. -/
-@[expose] noncomputable def shiftedPsiError (c t : ℝ) : ℝ :=
+@[expose]
+noncomputable def shiftedPsiError (c t : ℝ) : ℝ :=
   (Chebyshev.psi (Real.exp t) - Real.exp t + c) / Real.exp (t / 2)
 
 /-- The elementary primitive of the expected prime density on an affine
 piece with slope m and value x at t. Only endpoint differences are used. -/
-@[expose] noncomputable def cellMain (m t x : ℝ) : ℝ :=
+@[expose]
+noncomputable def cellMain (m t x : ℝ) : ℝ :=
   4 * Real.exp (t / 2) * (x - 2 * m)
 
 /-- The signed endpoint correction of the second partial summation. When
 two affine pieces agree, only the slope jump in the integrated term remains. -/
-@[expose] noncomputable def cellCorrection (c m t x : ℝ) : ℝ :=
+@[expose]
+noncomputable def cellCorrection (c m t x : ℝ) : ℝ :=
   2 * shiftedPsiError c t * x - integratedPsiError c t * (2 * m - x)
 
 /-- For any smooth weight with first and second derivatives g and h and
 a primitive F of exp times the weight, compute the primitive of the smooth
 term subtracted from the logarithmic Mangoldt sum. -/
-private theorem smooth_primitive {f g h F : ℝ → ℝ}
-    (hf : ∀ t, HasDerivAt f (g t) t) (hg : ∀ t, HasDerivAt g (h t) t)
-    (hF : ∀ t, HasDerivAt F (Real.exp t * f t) t) (c t : ℝ) :
+private theorem smooth_primitive {f g h F : ℝ → ℝ} (hf : ∀ t, HasDerivAt f (g t) t)
+    (hg : ∀ t, HasDerivAt g (h t) t) (hF : ∀ t, HasDerivAt F (Real.exp t * f t) t) (c t : ℝ) :
     HasDerivAt (fun u ↦ (Real.exp u - c * u) * g u - (Real.exp u - c) * f u + F u)
       ((Real.exp t - c * t) * h t) t := by
   have ha := (Real.hasDerivAt_exp t).sub ((hasDerivAt_id' t).const_mul c)
@@ -57,13 +60,13 @@ private theorem smooth_primitive {f g h F : ℝ → ℝ}
 summation. The signed shift c occurs both in the boundary and in the
 integrated error, so it does not change the original sum. -/
 private theorem shifted_double_sum {a b : ℝ} (hab : a ≤ b) (c : ℝ) {f g h F : ℝ → ℝ}
-    (hf : ∀ t, HasDerivAt f (g t) t) (hg : ∀ t, HasDerivAt g (h t) t)
-    (hh : Continuous h) (hF : ∀ t, HasDerivAt F (Real.exp t * f t) t) :
+    (hf : ∀ t, HasDerivAt f (g t) t) (hg : ∀ t, HasDerivAt g (h t) t) (hh : Continuous h)
+    (hF : ∀ t, HasDerivAt F (Real.exp t * f t) t) :
     let J := fun t ↦ AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum (Real.exp t)
     let W := fun t ↦ J t - Real.exp t + c * t
     let P := fun t ↦ F t + (Chebyshev.psi (Real.exp t) - Real.exp t + c) * f t - W t * g t
     (∑ n ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊,
-      ArithmeticFunction.vonMangoldt n * f (Real.log n)) =
+        ArithmeticFunction.vonMangoldt n * f (Real.log n)) =
       P b - P a + ∫ t in a..b, W t * h t := by
   intro J W P
   have hj : ContinuousOn J (Set.uIcc a b) := by
@@ -71,13 +74,15 @@ private theorem shifted_double_sum {a b : ℝ} (hab : a ≤ b) (c : ℝ) {f g h 
     exact AnalyticNumberTheory.Arithmetic.continuousOn_logWeighted_exp a b
   have hc : Continuous (fun t ↦ (Real.exp t - c * t) * h t) :=
     (Real.continuous_exp.sub (continuous_const.mul continuous_id)).mul hh
-  have hi := intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun t _ ↦ smooth_primitive hf hg hF c t) (hc.intervalIntegrable a b)
-  have he : (∫ t in a..b, W t * h t) =
+  have hi :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ smooth_primitive hf hg hF c t)
+      (hc.intervalIntegrable a b)
+  have he :
+    (∫ t in a..b, W t * h t) =
       (∫ t in a..b, J t * h t) - ∫ t in a..b, (Real.exp t - c * t) * h t := by
-    rw [← intervalIntegral.integral_sub (f := fun t ↦ J t * h t)
-      (hj.mul hh.continuousOn).intervalIntegrable
-      (hc.intervalIntegrable a b)]
+    rw [←
+      intervalIntegral.integral_sub (f := fun t ↦ J t * h t)
+        (hj.mul hh.continuousOn).intervalIntegrable (hc.intervalIntegrable a b)]
     apply intervalIntegral.integral_congr
     intro t _
     dsimp only [W]
@@ -89,8 +94,7 @@ private theorem shifted_double_sum {a b : ℝ} (hab : a ≤ b) (c : ℝ) {f g h 
 /-- An exponential times a differentiable function has the expected
 product derivative. This form avoids dividing by exponentials during
 the two differentiations of an affine weight. -/
-private theorem exp_weight_deriv {v : ℝ → ℝ} {m : ℝ} (hv : ∀ t, HasDerivAt v m t)
-    (s t : ℝ) :
+private theorem exp_weight_deriv {v : ℝ → ℝ} {m : ℝ} (hv : ∀ t, HasDerivAt v m t) (s t : ℝ) :
     HasDerivAt (fun u ↦ Real.exp (s * u) * v u) (Real.exp (s * t) * (s * v t + m)) t := by
   have h := (((hasDerivAt_id' t).const_mul s).exp.mul (hv t))
   convert h using 1
@@ -124,8 +128,7 @@ private theorem affine_derivs {v : ℝ → ℝ} {m : ℝ} (hv : ∀ t, HasDerivA
 /-- The primitive for the expected density has a closed endpoint expression
 on every affine piece. The derivative equals exp(t) times the original weight. -/
 private theorem cellMain_deriv {v : ℝ → ℝ} {m : ℝ} (hv : ∀ t, HasDerivAt v m t) (t : ℝ) :
-    HasDerivAt (fun u ↦ cellMain m u (v u))
-      (Real.exp t * (Real.exp (-t / 2) * (2 * v t))) t := by
+    HasDerivAt (fun u ↦ cellMain m u (v u)) (Real.exp t * (Real.exp (-t / 2) * (2 * v t))) t := by
   have hd := (exp_weight_deriv (fun u ↦ (hv u).sub_const (2 * m)) (1 / 2) t).const_mul 4
   simp only [one_div, inv_mul_eq_div] at hd
   have he : Real.exp t * Real.exp (-t / 2) = Real.exp (t / 2) := by
@@ -140,8 +143,8 @@ private theorem cellMain_deriv {v : ℝ → ℝ} {m : ℝ} (hv : ∀ t, HasDeriv
 root at each positive integer. No value at the excluded index zero is used. -/
 private theorem logCellMass_eq (v : ℝ → ℝ) (a b : ℝ) :
     logCellMass v a b =
-      ∑ n ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊, ArithmeticFunction.vonMangoldt n *
-        (Real.exp (-Real.log n / 2) * (2 * v (Real.log n))) := by
+      ∑ n ∈ Finset.Ioc ⌊Real.exp a⌋₊ ⌊Real.exp b⌋₊,
+        ArithmeticFunction.vonMangoldt n * (Real.exp (-Real.log n / 2) * (2 * v (Real.log n))) := by
   apply Finset.sum_congr rfl
   intro n hn
   have hp : (0 : ℝ) < n := Nat.cast_pos.mpr ((Nat.zero_le _).trans_lt (Finset.mem_Ioc.mp hn).1)
@@ -156,8 +159,8 @@ theorem logCellMass_affine {a b : ℝ} (hab : a ≤ b) (c : ℝ) {v : ℝ → �
     (hv : ∀ t, HasDerivAt v m t) :
     logCellMass v a b =
       cellMain m b (v b) - cellMain m a (v a) +
-      (cellCorrection c m b (v b) - cellCorrection c m a (v a)) +
-      ∫ t in a..b, integratedPsiError c t * (-m - (2 * m - v t) / 2) := by
+        (cellCorrection c m b (v b) - cellCorrection c m a (v a)) +
+        ∫ t in a..b, integratedPsiError c t * (-m - (2 * m - v t) / 2) := by
   obtain ⟨hf, hg, hh⟩ := affine_derivs hv
   rw [logCellMass_eq, shifted_double_sum hab c hf hg hh (cellMain_deriv hv)]
   dsimp only

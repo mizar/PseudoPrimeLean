@@ -31,15 +31,15 @@ def DirectSplit.cost (b : DirectSplit) (d n : ℕ) : ℤ :=
   if d ≤ b.i ∧ b.i + 1 < d + n then (b.x : ℤ) + b.y else 2 ^ 96
 
 private def deposit (b : DirectSplit) (d j : ℕ) : ℤ :=
-  (if b.i - d = j then (b.x : ℤ) else 0) +
-    (if b.i - d + 1 = j then (b.y : ℤ) else 0)
+  (if b.i - d = j then (b.x : ℤ) else 0) + (if b.i - d + 1 = j then (b.y : ℤ) else 0)
 
 private theorem deposit_bounds (b : DirectSplit) (d i : ℕ) :
     0 ≤ deposit b d i ∧ deposit b d i ≤ (b.x : ℤ) + b.y := by
   unfold deposit
   constructor
-  · exact add_nonneg (ite_nonneg (Int.natCast_nonneg _) le_rfl)
-      (ite_nonneg (Int.natCast_nonneg _) le_rfl)
+  · exact
+      add_nonneg (ite_nonneg (Int.natCast_nonneg _) le_rfl)
+        (ite_nonneg (Int.natCast_nonneg _) le_rfl)
   · apply add_le_add
     · split
       · exact le_rfl
@@ -48,22 +48,21 @@ private theorem deposit_bounds (b : DirectSplit) (d i : ℕ) :
       · exact le_rfl
       · exact Int.natCast_nonneg _
 
-private theorem deposit_sum {b : DirectSplit} {d n : ℕ}
-    (h : d ≤ b.i ∧ b.i + 1 < d + n) (f : ℕ → ℤ) :
+private theorem deposit_sum {b : DirectSplit} {d n : ℕ} (h : d ≤ b.i ∧ b.i + 1 < d + n)
+    (f : ℕ → ℤ) :
     ∑ j ∈ Finset.range n, deposit b d j * f j =
       (b.x : ℤ) * f (b.i - d) + b.y * f (b.i - d + 1) := by
   have hu : b.i - d + 1 < n := by linarith only [h.2, Nat.sub_add_cancel h.1]
   have hl := (Nat.lt_succ_self _).trans hu
-  simp only [deposit, add_mul, Finset.sum_add_distrib, ite_mul, zero_mul,
-    Finset.sum_ite_eq, Finset.mem_range, hl, hu, ite_true]
+  simp only [deposit, add_mul, Finset.sum_add_distrib, ite_mul, zero_mul, Finset.sum_ite_eq,
+    Finset.mem_range, hl, hu, ite_true]
 
 variable {α : Type*} {s : Finset α} {b : α → DirectSplit} {d n : ℕ}
 
-private theorem deposit_all (h : ∑ i ∈ s, (b i).cost d n < 2 ^ 96)
-    {i : α} (hi : i ∈ s) : d ≤ (b i).i ∧ (b i).i + 1 < d + n := by
+private theorem deposit_all (h : ∑ i ∈ s, (b i).cost d n < 2 ^ 96) {i : α} (hi : i ∈ s) :
+    d ≤ (b i).i ∧ (b i).i + 1 < d + n := by
   have hp (j : α) (_ : j ∈ s) : 0 ≤ (b j).cost d n :=
-    ite_nonneg (add_nonneg (Int.natCast_nonneg _) (Int.natCast_nonneg _))
-      (by norm_num only)
+    ite_nonneg (add_nonneg (Int.natCast_nonneg _) (Int.natCast_nonneg _)) (by norm_num only)
   have ht := (Finset.single_le_sum hp hi).trans_lt h
   unfold DirectSplit.cost at ht
   split at ht
@@ -81,10 +80,9 @@ private theorem deposit_small (h : ∑ i ∈ s, (b i).cost d n < 2 ^ 96) (j : �
 /-- If the total cost fits in one digit, evaluation on every signed
 sequence equals a dot product with the decoded batch. Interchange the
 two finite sums and use the carry-free digit theorem. -/
-theorem direct_batch_dot (h : ∑ i ∈ s, (b i).cost d n < 2 ^ 96)
-    {v : ℤ} (hv : ∑ i ∈ s, (b i).pack d = v) (f : ℕ → ℤ) :
-    ∑ i ∈ s, (b i).dot f =
-      ∑ j ∈ Finset.range n, v / (2 ^ 96 : ℤ) ^ j % (2 ^ 96) * f (d + j) := by
+theorem direct_batch_dot (h : ∑ i ∈ s, (b i).cost d n < 2 ^ 96) {v : ℤ}
+    (hv : ∑ i ∈ s, (b i).pack d = v) (f : ℕ → ℤ) :
+    ∑ i ∈ s, (b i).dot f = ∑ j ∈ Finset.range n, v / (2 ^ 96 : ℤ) ^ j % (2 ^ 96) * f (d + j) := by
   let c := fun j ↦ ∑ i ∈ s, deposit (b i) d j
   have he : signedPack (2 ^ 96) n c = v := by
     rw [← hv, signedPack]
@@ -95,8 +93,9 @@ theorem direct_batch_dot (h : ∑ i ∈ s, (b i).cost d n < 2 ^ 96)
     rw [deposit_sum (deposit_all h hi) (fun j ↦ (2 ^ 96 : ℤ) ^ j), DirectSplit.pack, pow_succ]
     ring
   have hd (j : ℕ) (hj : j ∈ Finset.range n) : v / (2 ^ 96 : ℤ) ^ j % (2 ^ 96) = c j := by
-    have ht := signed_pack_digit (by norm_num only : (0 : ℤ) < 2 ^ 96) (f := c)
-      (fun k _ ↦ deposit_small h k) (Finset.mem_range.mp hj) 0
+    have ht :=
+      signed_pack_digit (by norm_num only : (0 : ℤ) < 2 ^ 96) (f := c) (fun k _ ↦ deposit_small h k)
+        (Finset.mem_range.mp hj) 0
     simpa only [he, mul_zero, add_zero] using ht
   rw [Finset.sum_congr rfl (fun j hj ↦ congrArg (· * f (d + j)) (hd j hj))]
   simp only [c, Finset.sum_mul]

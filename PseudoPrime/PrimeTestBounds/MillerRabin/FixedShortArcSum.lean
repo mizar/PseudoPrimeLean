@@ -37,14 +37,13 @@ theorem arc_line {w : ShortRow} (r : Bool) {k : ℕ} (hk : k < w.s * w.n) :
       (Set.Icc (k / 100) (((k : ℝ) + 1) / 100)) := by
   exact mid_line r k hk
 
-private theorem tick_cost {w : ShortRow} (hw : w.Valid) (r : Bool) {k : ℕ}
-    (hk : k < 2100) (hl : w.s * w.n = 2100) :
+private theorem tick_cost {w : ShortRow} (hw : w.Valid) (r : Bool) {k : ℕ} (hk : k < 2100)
+    (hl : w.s * w.n = 2100) :
     let a := (k : ℝ) / 100
     let b := ((k : ℝ) + 1) / 100
     let f := w.midSpline r
     let p := w.arcSlope r k
-    (midTick k (w.midSlope r k) (w.midNode r k) (w.midNode r (k + 1)) : ℝ) /
-        gammaScale / w.W ≤
+    (midTick k (w.midSlope r k) (w.midNode r k) (w.midNode r (k + 1)) : ℝ) / gammaScale / w.W ≤
       cellMain p b (f b) - cellMain p a (f a) - 0.049 * cellRate p (f a) (f b) * (b - a) := by
   have hab : (k : ℝ) / 100 ≤ (k + 1) / 100 := by linarith only
   have he := arc_line (w := w) r (hl.symm ▸ hk)
@@ -61,14 +60,15 @@ private theorem tick_cost {w : ShortRow} (hw : w.Valid) (r : Bool) {k : ℕ}
 
 /-- Appending a segment charges its main term, its full integral error
 and the jump from the preceding segment. -/
-theorem Valid.arc_append {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 2100)
-    (r : Bool) (i j k : ℕ) (he : i + j + 1 = k) (hk : k < 2100) :
+theorem Valid.arc_append {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 2100) (r : Bool)
+    (i j k : ℕ) (he : i + j + 1 = k) (hk : k < 2100) :
     let a := (k : ℝ) / 100
     let b := ((k : ℝ) + 1) / 100
     let f := w.midSpline r
     let p := w.arcSlope r k
-    w.arcSum r i (j + 1) ≤ w.arcSum r i j +
-      (cellMain p b (f b) - cellMain p a (f a) - 0.049 * cellRate p (f a) (f b) * (b - a)) -
+    w.arcSum r i (j + 1) ≤
+      w.arcSum r i j +
+          (cellMain p b (f b) - cellMain p a (f a) - 0.049 * cellRate p (f a) (f b) * (b - a)) -
         0.049 * |2 * (p - w.arcSlope r (i + j))| := by
   dsimp only [arcSum]
   rw [midSum, he, mid_jump _ (Nat.cast_pos.mpr hw.positive)]

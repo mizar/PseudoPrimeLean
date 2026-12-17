@@ -34,11 +34,9 @@ def directPosition (p e : ℕ) : Bool :=
   let i := 3200 * e * v.1 / 10 ^ 20
   decide (i < 38720 ∧ 3200 * e * v.2 ≤ 10 ^ 20 * (i + 1))
 
-private theorem small_positions : ∀ p ∈ directSmall, directPosition p 1 = true := by
-  decide +kernel
+private theorem small_positions : ∀ p ∈ directSmall, directPosition p 1 = true := by decide +kernel
 
-private theorem power_positions :
-    ∀ x ∈ directPowers, directPosition x.2 x.1 = true := by
+private theorem power_positions : ∀ x ∈ directPowers, directPosition x.2 x.1 = true := by
   decide +kernel
 
 private def badPosition (i : ℕ) : ℕ :=
@@ -51,27 +49,27 @@ private theorem block_position {j : ℕ} (h : positionFailures j = 0) {k : ℕ} 
     (hm : directMask.testBit (4096 * j + k) = true) :
     directPosition (1001 + 2 * (4096 * j + k)) 1 = true := by
   rw [positionFailures, live_sum_eq] at h
-  have hz := (Finset.sum_eq_zero_iff_of_nonneg (fun i _ ↦ Nat.zero_le _)).mp h k
-    (Finset.mem_range.mpr hk)
+  have hz :=
+    (Finset.sum_eq_zero_iff_of_nonneg (fun i _ ↦ Nat.zero_le _)).mp h k (Finset.mem_range.mpr hk)
   rw [Nat.testBit_shiftRight, hm, ite_eq_left rfl, badPosition] at hz
   split at hz
   · assumption
   · exact (Nat.one_ne_zero hz).elim
 
-private theorem large_positions (h : ∀ j : Fin 22, positionFailures j.val = 0)
-    {p : ℕ} (hp : p.Prime) (hl : 1001 ≤ p) (hu : p < 179872) :
-    directPosition p 1 = true := by
+private theorem large_positions (h : ∀ j : Fin 22, positionFailures j.val = 0) {p : ℕ}
+    (hp : p.Prime) (hl : 1001 ≤ p) (hu : p < 179872) : directPosition p 1 = true := by
   obtain ⟨i, hi, heq⟩ := large_slot hp hl hu
   have hm := (direct_mask_iff i).mpr ⟨hi, heq.symm ▸ hp⟩
-  have hj : i / 4096 < 22 :=
-    (Nat.div_lt_iff_lt_mul (by decide)).mpr (hi.trans (by decide))
-  have hb := block_position (j := i / 4096) (h ⟨_, hj⟩) (Nat.mod_lt i (by decide : 0 < 4096))
-    (by rw [Nat.div_add_mod]; exact hm)
+  have hj : i / 4096 < 22 := (Nat.div_lt_iff_lt_mul (by decide)).mpr (hi.trans (by decide))
+  have hb :=
+    block_position (j := i / 4096) (h ⟨_, hj⟩) (Nat.mod_lt i (by decide : 0 < 4096))
+      (by
+        rw [Nat.div_add_mod]; exact hm)
   rw [Nat.div_add_mod, heq] at hb
   exact hb
 
-private theorem checked_position (h : ∀ j : Fin 22, positionFailures j.val = 0)
-    {p e : ℕ} (hp : DirectPair p e) : directPosition p e = true := by
+private theorem checked_position (h : ∀ j : Fin 22, positionFailures j.val = 0) {p e : ℕ}
+    (hp : DirectPair p e) : directPosition p e = true := by
   obtain ⟨hprime, he, hb⟩ := hp
   rcases (show 1 ≤ e from he).eq_or_lt with he | he
   · subst e
@@ -103,10 +101,8 @@ theorem direct_record_valid (p e : ℕ) (hp : DirectPair p e) :
 /-- The explicit split comparison at the common scale suffices for the
 signed direct prefix. The logarithm, position, square root and rounding
 hypotheses have all been discharged for the concrete records. -/
-theorem ShortRow.Valid.direct_prefix {a : ShortRow} (ha : a.Valid)
-    (hn : 1210 ≤ a.s * a.n) {P X : ℝ}
-    (hp : (10 : ℝ) ^ 20 * P ≤
-      directPairs (fun p e ↦ (directRecord p e).contribution a 3 X p)) :
+theorem ShortRow.Valid.direct_prefix {a : ShortRow} (ha : a.Valid) (hn : 1210 ≤ a.s * a.n) {P X : ℝ}
+    (hp : (10 : ℝ) ^ 20 * P ≤ directPairs (fun p e ↦ (directRecord p e).contribution a 3 X p)) :
     P ≤ signedPairMass a.test X 179872 := by
   apply ha.prefix_of_split (by decide : (0 : ℕ) < 10 ^ 20) direct_record_valid hn
   simpa only [Nat.cast_pow, Nat.cast_ofNat] using hp

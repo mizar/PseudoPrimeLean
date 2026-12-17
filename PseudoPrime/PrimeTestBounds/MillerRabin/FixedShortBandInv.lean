@@ -29,9 +29,8 @@ def bandInv (I : Analysis.IntegerInterval) :=
   bandHull ((bandScale : ℚ) / I.upper) ((bandScale : ℚ) / I.lower)
 
 /-- A positive lower tick certifies inversion of every enclosed value. -/
-theorem band_inv {I : Analysis.IntegerInterval} {x : ℝ}
-    (hx : I.Contains bandScale x) (hl : 0 < I.lower) :
-    (bandInv I).Contains bandScale x⁻¹ := by
+theorem band_inv {I : Analysis.IntegerInterval} {x : ℝ} (hx : I.Contains bandScale x)
+    (hl : 0 < I.lower) : (bandInv I).Contains bandScale x⁻¹ := by
   have hg : (0 : ℝ) < bandScale := Int.cast_pos.mpr (by decide)
   have hh := div_pos ((Int.cast_pos (R := ℝ)).mpr hl) hg
   have hp := hh.trans_le hx.1
@@ -52,9 +51,10 @@ theorem band_ratio (j : ℕ) :
     (bandRatio j).Contains bandScale (Real.exp (-gridGammaRate j / 100)) := by
   have hg : (0 : ℝ) < gammaScale := Nat.cast_pos.mpr (by decide)
   have h := (gamma_ratio_valid j).2
-  rw [show -gridGammaRate j / 100 = -(4 * (j : ℝ) + 1) / 200 by
-    unfold gridGammaRate
-    ring]
+  rw [show -gridGammaRate j / 100 = -(4 * (j : ℝ) + 1) / 200
+      by
+      unfold gridGammaRate
+      ring]
   apply band_hull
   · rw [Rat.cast_div, Rat.cast_natCast, Rat.cast_natCast]
     exact (div_le_iff₀ hg).mpr h.1

@@ -20,8 +20,8 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 private theorem first_data (r : ℕ) (hr : r = 1 ∨ r = 3) :
     lowRow0.tailNode r 1210 = -12061574511599570 ∧
-    lowRow0.tailSlope r 1210 = -61616623209321300 ∧
-    lowRow0.tailSlope r 1599 = 8127996149160000 := by
+      lowRow0.tailSlope r 1210 = -61616623209321300 ∧
+      lowRow0.tailSlope r 1599 = 8127996149160000 := by
   rcases hr with h | h
   · subst r
     decide +kernel
@@ -32,15 +32,17 @@ private theorem first_data (r : ℕ) (hr : r = 1 ∨ r = 3) :
 is at most 0.16 times the square of the left endpoint. -/
 theorem fixedShort_floor {L : ℝ} {m : ℕ} (h : (m : ℝ) ≤ L ^ 2 * 0.16) :
     (m : ℝ) ≤ fixedShortCutoff L := by
-  exact h.trans ((mul_le_mul_of_nonneg_left (le_max_left _ _) (sq_nonneg L)).trans
-    (le_max_right _ _))
+  exact
+    h.trans ((mul_le_mul_of_nonneg_left (le_max_left _ _) (sq_nonneg L)).trans (le_max_right _ _))
 
 /-- Charge the fixed tail and gamma terms once for multiplier 1.
 Each cutoff then needs only its direct integer score. -/
 theorem low_zero_bound_1 (hrh : RiemannHypothesis) {m : ℕ} {D : ℝ}
-    (h : D < ((directScore lowRow0 1 m : ℝ) +
-      366896940029876776084038306321723803908054784) /
-      84164254207042553178624000000000000000000000) : lowRow0.LowBound 1 m D := by
+    (h :
+      D <
+        ((directScore lowRow0 1 m : ℝ) + 366896940029876776084038306321723803908054784) /
+          84164254207042553178624000000000000000000000) :
+    lowRow0.LowBound 1 m D := by
   have hl : lowRow0.s * lowRow0.n = 1600 := by decide +kernel
   have hw : lowRow0.W = 26301329439700797868320 := by decide +kernel
   have hg : lowRow0.G = -114689546551169065056039 := by decide +kernel
@@ -55,9 +57,11 @@ theorem low_zero_bound_1 (hrh : RiemannHypothesis) {m : ℕ} {D : ℝ}
 /-- Charge the fixed tail and gamma terms once for multiplier 3.
 Each cutoff then needs only its direct integer score. -/
 theorem low_zero_bound_3 (hrh : RiemannHypothesis) {m : ℕ} {D : ℝ}
-    (h : D < ((directScore lowRow0 3 m : ℝ) +
-      1100816892122819807500116705115667874069613568) /
-      84164254207042553178624000000000000000000000) : lowRow0.LowBound 3 m D := by
+    (h :
+      D <
+        ((directScore lowRow0 3 m : ℝ) + 1100816892122819807500116705115667874069613568) /
+          84164254207042553178624000000000000000000000) :
+    lowRow0.LowBound 3 m D := by
   have hl : lowRow0.s * lowRow0.n = 1600 := by decide +kernel
   have hw : lowRow0.W = 26301329439700797868320 := by decide +kernel
   have hg : lowRow0.G = -114689546551169065056039 := by decide +kernel
@@ -73,22 +77,25 @@ theorem low_zero_bound_3 (hrh : RiemannHypothesis) {m : ℕ} {D : ℝ}
 direct scores increase at cutoffs 96, 111 and 160, with a shared tail. -/
 theorem fixedShort_first_cells (hrh : RiemannHypothesis) : LowInterval 24.5 35.69985 := by
   refine LowInterval.join (b := 26.41224) ?_ (LowInterval.join (b := 31.66829) ?_ ?_)
-  · refine LowInterval.of_rows (m := 96) (by norm_num only)
-      (fixedShort_floor (by norm_num only)) (low_zero_bound_1 hrh ?_) (low_zero_bound_3 hrh ?_)
+  · refine
+      LowInterval.of_rows (m := 96) (by norm_num only) (fixedShort_floor (by norm_num only))
+        (low_zero_bound_1 hrh ?_) (low_zero_bound_3 hrh ?_)
     · rw [low_zero_scores.2]
       norm_num only
       linarith only [Real.log_three_lt_d9]
     · rw [low_zero_scores.1]
       norm_num only
-  · refine LowInterval.of_rows (m := 111) (by norm_num only)
-      (fixedShort_floor (by norm_num only)) (low_zero_bound_1 hrh ?_) (low_zero_bound_3 hrh ?_)
+  · refine
+      LowInterval.of_rows (m := 111) (by norm_num only) (fixedShort_floor (by norm_num only))
+        (low_zero_bound_1 hrh ?_) (low_zero_bound_3 hrh ?_)
     · rw [low_zero_score_1_111]
       norm_num only
       linarith only [Real.log_three_lt_d9]
     · rw [low_zero_score_3_111]
       norm_num only
-  · refine LowInterval.of_rows (m := 160) (by norm_num only)
-      (fixedShort_floor (by norm_num only)) (low_zero_bound_1 hrh ?_) (low_zero_bound_3 hrh ?_)
+  · refine
+      LowInterval.of_rows (m := 160) (by norm_num only) (fixedShort_floor (by norm_num only))
+        (low_zero_bound_1 hrh ?_) (low_zero_bound_3 hrh ?_)
     · rw [low_zero_score_1_160]
       norm_num only
       linarith only [Real.log_three_lt_d9]

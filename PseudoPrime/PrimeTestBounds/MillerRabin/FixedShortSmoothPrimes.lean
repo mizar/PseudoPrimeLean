@@ -22,8 +22,7 @@ def smoothPrimeCount (B : ℕ) : ℕ :=
     liveSum (fun _ ↦ (1 : ℕ)) 17 0 (directMask % 2 ^ ((B - 999) / 2))
 
 private theorem clip_prime_sum (B : ℕ) :
-    liveSum (fun i ↦ if 20 ≤ 1001 + 2 * i ∧ 1001 + 2 * i ≤ B then 1 else 0)
-      17 0 directMask =
+    liveSum (fun i ↦ if 20 ≤ 1001 + 2 * i ∧ 1001 + 2 * i ≤ B then 1 else 0) 17 0 directMask =
       liveSum (fun _ ↦ (1 : ℕ)) 17 0 (directMask % 2 ^ ((B - 999) / 2)) := by
   rw [live_sum_eq, live_sum_eq]
   apply Finset.sum_congr rfl
@@ -31,14 +30,13 @@ private theorem clip_prime_sum (B : ℕ) :
   have h := le_trans (by decide : 20 ≤ 1001) (Nat.le_add_right 1001 (2 * i))
   by_cases hu : 1001 + 2 * i ≤ B <;>
     simp only [Nat.testBit_mod_two_pow, slot_lt, Nat.zero_add, h, true_and, hu, decide_true,
-      decide_false, Bool.true_and, Bool.false_and, Bool.false_eq_true,
-      ite_true, ite_false, ite_self]
+      decide_false, Bool.true_and, Bool.false_and, Bool.false_eq_true, ite_true, ite_false,
+      ite_self]
 
 /-- Every counted base is a distinct prime in the required interval.
 The equality uses the exact filtered enumeration of the direct prefix. -/
 theorem smooth_primes (B : ℕ) :
-    ∃ s : Finset ℕ, smoothPrimeCount B = s.card ∧
-      ∀ p ∈ s, p.Prime ∧ 20 ≤ p ∧ p ≤ B := by
+    ∃ s : Finset ℕ, smoothPrimeCount B = s.card ∧ ∀ p ∈ s, p.Prime ∧ 20 ≤ p ∧ p ≤ B := by
   let t := (Finset.range 179872).filter Nat.Prime
   refine ⟨t.filter (fun p ↦ 20 ≤ p ∧ p ≤ B), ?_, ?_⟩
   · have he := direct_prime_sum (fun p ↦ if 20 ≤ p ∧ p ≤ B then (1 : ℕ) else 0)

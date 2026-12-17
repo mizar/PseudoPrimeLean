@@ -21,26 +21,24 @@ def CutWindow (m : ℕ) (l h a b : ℚ) : Prop :=
 
 /-- Check a window by a rational logarithm certificate and two
 squarings. Nonnegativity of both root bounds fixes their signs. -/
-theorem cut_window (m j : ℕ) (l h a b : ℚ)
-    (hl : 0 ≤ l) (hh : 0 ≤ h) (hlm : l ^ 2 ≤ (m : ℚ)) (hmh : (m : ℚ) ≤ h ^ 2)
-    (he : Analysis.rationalLogIntervalCheck m j 32 a b = true) :
+theorem cut_window (m j : ℕ) (l h a b : ℚ) (hl : 0 ≤ l) (hh : 0 ≤ h) (hlm : l ^ 2 ≤ (m : ℚ))
+    (hmh : (m : ℚ) ≤ h ^ 2) (he : Analysis.rationalLogIntervalCheck m j 32 a b = true) :
     CutWindow m l h a b := by
   have hp := Analysis.rationalLogIntervalCheck_sound he
   rw [Rat.cast_natCast] at hp
-  exact ⟨(Real.le_sqrt (Rat.cast_nonneg.mpr hl) (Nat.cast_nonneg m)).mpr (by exact_mod_cast hlm),
-    Real.sqrt_le_iff.mpr ⟨Rat.cast_nonneg.mpr hh, by exact_mod_cast hmh⟩, hp⟩
+  exact
+    ⟨(Real.le_sqrt (Rat.cast_nonneg.mpr hl) (Nat.cast_nonneg m)).mpr (by exact_mod_cast hlm),
+      Real.sqrt_le_iff.mpr ⟨Rat.cast_nonneg.mpr hh, by exact_mod_cast hmh⟩, hp⟩
 
 /-- If m is an integer beyond the direct prefix, evaluate the moving
 estimate at log m itself. A signed lower bound for psi and a single
 rational comparison then suffice up to height B. -/
 theorem ShortRow.Valid.box_cut {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 2100)
     (hrh : RiemannHypothesis) {m : ℕ} {z : ℤ} {l h a b : ℚ}
-    (hp : (w.arcPrefix z : ℝ) ≤ signedPairMass w.test 179871 179872)
-    (hc : CutWindow m l h a b) (k j i : ℕ) (Z B : ℚ)
-    (hm : 0 < m) (hz : (Z : ℝ) ≤ correctedPsiError (Real.log m))
-    (hj : 1210 + j + 1 = k) (hi : k + 1 + i = 2099)
-    (ha : (k : ℚ) / 100 ≤ a) (hb : b ≤ ((k : ℚ) + 1) / 100)
-    (hcheck : 2 * B < w.boxBase k j i z + w.boxMinimum k l h a b Z) :
+    (hp : (w.arcPrefix z : ℝ) ≤ signedPairMass w.test 179871 179872) (hc : CutWindow m l h a b)
+    (k j i : ℕ) (Z B : ℚ) (hm : 0 < m) (hz : (Z : ℝ) ≤ correctedPsiError (Real.log m))
+    (hj : 1210 + j + 1 = k) (hi : k + 1 + i = 2099) (ha : (k : ℚ) / 100 ≤ a)
+    (hb : b ≤ ((k : ℚ) + 1) / 100) (hcheck : 2 * B < w.boxBase k j i z + w.boxMinimum k l h a b Z) :
     SignedMassAbove B m := by
   obtain ⟨hlr, hhr, hla, hhb⟩ := hc
   have h1 := (Rat.cast_le (K := ℝ)).mpr ha
@@ -58,10 +56,12 @@ theorem ShortRow.Valid.box_cut {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 2
     have h0 : (k : ℝ) + 1 < 2100 := by exact_mod_cast hh
     rw [hl, Nat.cast_ofNat]
     linarith only [h0]
-  refine hw.arc_piece hrh ha0 hb0 (ShortRow.arc_line true hn) (ShortRow.arc_line false hn) hp ht
-    (Real.exp_log (Nat.cast_pos.mpr hm)).le hz (hw.arc_left hl hrh hj (hl ▸ hn) ht)
-    (hw.arc_right hl hrh hk hi ht) ?_
-  exact lt_of_lt_of_le (by exact_mod_cast hcheck)
-    (add_le_add (hw.box_base hl hh j i z) (ShortRow.box_minimum_le hm w k Z hlr hhr hla hhb))
+  refine
+    hw.arc_piece hrh ha0 hb0 (ShortRow.arc_line true hn) (ShortRow.arc_line false hn) hp ht
+      (Real.exp_log (Nat.cast_pos.mpr hm)).le hz (hw.arc_left hl hrh hj (hl ▸ hn) ht)
+      (hw.arc_right hl hrh hk hi ht) ?_
+  exact
+    lt_of_lt_of_le (by exact_mod_cast hcheck)
+      (add_le_add (hw.box_base hl hh j i z) (ShortRow.box_minimum_le hm w k Z hlr hhr hla hhb))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -30,8 +30,8 @@ theorem ShortRow.mesh_free_coarse (a : ShortRow) (r : ℕ) :
 
 /-- When the cutoff covers the direct mesh, the projected linear
 sum suffices for the full signed prefix. -/
-theorem ShortRow.Valid.linear_prefix {a : ShortRow} (ha : a.Valid)
-    (hn : 1210 ≤ a.s * a.n) {X : ℝ} (hx : 179871 ≤ X) {z : ℤ} (hz : a.linearDot = z) :
+theorem ShortRow.Valid.linear_prefix {a : ShortRow} (ha : a.Valid) (hn : 1210 ≤ a.s * a.n) {X : ℝ}
+    (hx : 179871 ≤ X) {z : ℤ} (hz : a.linearDot = z) :
     ((3 * z - 3 * (32 * a.W) * 16394915082 : ℤ) : ℝ) / (32 * a.W * 10 ^ 20) ≤
       signedPairMass a.test X 179872 := by
   exact ha.covered_prefix hn hx (a.mesh_linear.trans hz)

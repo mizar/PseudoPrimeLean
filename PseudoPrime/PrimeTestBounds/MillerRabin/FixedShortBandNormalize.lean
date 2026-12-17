@@ -42,8 +42,8 @@ noncomputable def bandU (w : ShortRow) (ρ : ℝ) : ℝ :=
 
 /-- For a paired low row, the exact series equals the centered
 transform after scaling. Squaring gives the main spectrum. -/
-theorem Valid.series_square {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 1600)
-    (hp : w.Paired) (t : ℝ) :
+theorem Valid.series_square {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 1600) (hp : w.Paired)
+    (t : ℝ) :
     (w.W : ℝ) / 10 ^ 24 * (splineAngularFourier w.mainTest t).re =
       bandSeries (bandCoeffs w.height) 0 (t ^ 2) ^ 2 := by
   have h0 : w.fine = fun i ↦ (w.height i : ℝ) := by
@@ -69,11 +69,15 @@ theorem Valid.normalized_square {w : ShortRow} (hw : w.Valid) (hl : w.s * w.n = 
   have h := hw.series_square hl hp a
   rw [hz, mul_zero, eq_comm, sq_eq_zero_iff] at h
   have hh := band_coeff_tail (z := w.height) (fun i hi ↦ (hp.2 ⟨i, hi⟩).2)
-  have h1 := hh.at_root ((abs_of_nonneg (sq_nonneg a)).le.trans ha)
-    ((abs_of_nonneg (sq_nonneg t)).le.trans ht) h
-  change bandSeries (bandCoeffs w.height) 0 (t ^ 2) = (t ^ 2 - a ^ 2) *
-    (w.bandFirst (a ^ 2) + (t ^ 2 - a ^ 2) *
-      (w.bandSecond (a ^ 2) + (t ^ 2 - a ^ 2) * w.bandThird (a ^ 2) (t ^ 2))) at h1
+  have h1 :=
+    hh.at_root ((abs_of_nonneg (sq_nonneg a)).le.trans ha)
+      ((abs_of_nonneg (sq_nonneg t)).le.trans ht) h
+  change
+    bandSeries (bandCoeffs w.height) 0 (t ^ 2) =
+      (t ^ 2 - a ^ 2) *
+        (w.bandFirst (a ^ 2) +
+          (t ^ 2 - a ^ 2) *
+            (w.bandSecond (a ^ 2) + (t ^ 2 - a ^ 2) * w.bandThird (a ^ 2) (t ^ 2))) at h1
   dsimp only [bandC, bandU]
   rw [mul_right_comm, hw.series_square hl hp t, h1, ← mul_pow, mul_assoc, mul_pow]
   congr 2
