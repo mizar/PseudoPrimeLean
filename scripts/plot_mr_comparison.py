@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Draw the current Miller-Rabin pointwise and cumulative witness bounds.
 
-The curve combines the small-input, finite-prefix and refined quadratic bounds.
-It is nondecreasing before normalization, so it also bounds the cumulative
-maximum. The coordinates use L = ln(n) and are numerical.
+Compare the finite-prefix and refined quadratic envelope with FixedShort.
+Both bounds are nondecreasing before normalization, so their minimum also
+bounds the cumulative maximum. The coordinates use L = ln(n) and are numerical.
 """
 
 from __future__ import annotations
@@ -37,12 +37,23 @@ def gaussian_upper(L: np.ndarray) -> np.ndarray:
     return QUADRATIC_COEFFICIENT * L**2 - (53 / 4) * L * np.exp(-(L / 11000)**2)
 
 
-def pointwise_upper(L: np.ndarray) -> np.ndarray:
+def fixed_short_upper(L: np.ndarray) -> np.ndarray:
+    """FixedShort prime-base cutoff for positive logarithmic heights."""
+    coefficient = 0.2713 - (2.888 / L) * np.log1p(L / 5.569)
+    return np.maximum(2.0, L**2 * np.maximum(0.16, coefficient))
+
+
+def prefix_upper(L: np.ndarray) -> np.ndarray:
     """Use the smallest covering prefix, including the refined quadratic cutoffs."""
     coefficients = PREFIX_COEFFICIENTS[np.searchsorted(PREFIX_ENDS, L, side="left")]
     analytic = np.where(L <= QUARTER_END, coefficients, prefix_coefficient(L)) * L**2
     return np.where(L < math.log(2047), 2.0,
                     np.where(L < math.log(3000), 3.0, analytic))
+
+
+def pointwise_upper(L: np.ndarray) -> np.ndarray:
+    """Tighten the prefix envelope using the all-range logarithmic cutoff."""
+    return np.minimum(prefix_upper(L), fixed_short_upper(L))
 
 
 def load_records() -> tuple[list[int], list[int]]:
@@ -80,7 +91,7 @@ def load_records() -> tuple[list[int], list[int]]:
 
 def samples(lower: float, upper: float, count: int) -> np.ndarray:
     """Include both sides of every discontinuity inside the plotted interval."""
-    switches = np.r_[math.log(2047), math.log(3000), PREFIX_ENDS, ENDPOINTS]
+    switches = np.r_[math.log(2047), math.log(3000), PREFIX_ENDS, 663, QUARTER_END, ENDPOINTS]
     points = np.unique(np.concatenate((np.geomspace(lower, upper, count), switches,
                                       np.nextafter(switches, -np.inf),
                                       np.nextafter(switches, np.inf), [lower, upper])))
@@ -99,8 +110,14 @@ def save_figure(fig: plt.Figure, stem: Path) -> None:
 def plot_reference_bounds(
     ax: plt.Axes, x: np.ndarray, L: np.ndarray, *, normalized: bool = False
 ) -> None:
-    """Draw the two certified quadratic bounds on the selected axis."""
+    """Show both inputs to the envelope alongside the older reference curves."""
     scale = L**2 if normalized else np.ones_like(L)
+    ax.plot(x, prefix_upper(L) / scale, color="#778395", linewidth=1.4,
+            label=r"Piecewise $H(L)/L^2$" if normalized else r"Piecewise $U_{\mathrm{new}}(n)$",
+            zorder=2)
+    ax.plot(x, fixed_short_upper(L) / scale, color="#18733c", linestyle=(0, (5, 3)),
+            linewidth=1.6, label=r"FixedShort $B_*(L)/L^2$" if normalized else r"FixedShort $B_*(L)$",
+            zorder=4)
     gaussian = L >= 663
     ax.plot(x[gaussian], gaussian_upper(L[gaussian]) / scale[gaussian],
             color="#135c72", linestyle="--", linewidth=1.3, label="Gaussian bound")
@@ -122,8 +139,8 @@ def plot_cumulative(output_dir: Path) -> None:
     cumulative = pointwise_upper(L)
     assert np.all(np.diff(cumulative) >= -1e-13 * cumulative[1:])
     fig, ax = plt.subplots(figsize=(10, 5.5))
-    ax.semilogx(L, cumulative / L**2, color="#d55e00", linewidth=2.5,
-                label=r"Cumulative bound $H(L)/L^2$")
+    ax.semilogx(L, cumulative / L**2, color="#d55e00", linewidth=3, zorder=3,
+                label=r"$\min(H(L), B_*(L))/L^2$")
     plot_reference_bounds(ax, L, L, normalized=True)
     ax.set(xlabel=r"$L=\ln N$", ylabel=r"Upper bound divided by $L^2$",
            title="Cumulative bounds across logarithmic scales")
@@ -142,8 +159,8 @@ def plot_pointwise(output_dir: Path, max_power: int) -> None:
     upper = pointwise_upper(L)
     fig, ax = plt.subplots(figsize=(12, 8))
     fig.subplots_adjust(left=.09, right=.95, top=.87, bottom=.13)
-    ax.plot(np.log(L), upper, color="#d55e00", linewidth=2.5,
-            label=r"Pointwise bound $U_{\mathrm{new}}(n)$", zorder=3)
+    ax.plot(np.log(L), upper, color="#d55e00", linewidth=3,
+            label=r"$\min(U_{\mathrm{new}}(n), B_*(L))$", zorder=3)
     plot_reference_bounds(ax, np.log(L), L)
     ax.step(np.log(record_L), ps, where="post", color="#007f80", linewidth=2, zorder=5)
     ax.scatter(np.log(record_L), ps, s=27, color="#007f80", zorder=7,
@@ -163,12 +180,12 @@ def plot_pointwise(output_dir: Path, max_power: int) -> None:
     top = ax.secondary_xaxis("top")
     top.set_xticks(positions, [rf"$2^{{{k}}}$" for k in bits])
     top.tick_params(axis="x", colors="#536780", labelsize=10, pad=5)
-    ax.legend(loc="upper left", framealpha=.97, fontsize=10)
+    ax.legend(loc="upper left", framealpha=.97, fontsize=9)
     ax.set_title("Miller–Rabin: least-prime witness bounds", pad=46)
-    inset = ax.inset_axes([.06, .445, .36, .28])
+    inset = ax.inset_axes([.06, .445, .30, .245])
     inset_L = samples(math.log(3000), QUARTER_END, 2000)
     inset.semilogx(inset_L, pointwise_upper(inset_L) / inset_L**2,
-                  color="#d55e00", linewidth=2)
+                  color="#d55e00", linewidth=3, zorder=3)
     plot_reference_bounds(inset, inset_L, inset_L, normalized=True)
     inset.set_xlim(math.log(3000), QUARTER_END)
     inset.set_ylim(.15, .278)
@@ -179,7 +196,7 @@ def plot_pointwise(output_dir: Path, max_power: int) -> None:
     )
     inset.xaxis.set_minor_locator(NullLocator())
     inset.tick_params(labelsize=9)
-    inset.set_title(r"Finite prefixes: $U_{\mathrm{new}}(n)/L^2$ vs. $L=\ln n$", fontsize=10)
+    inset.set_title(r"Bounds divided by $L^2$ vs. $L=\ln n$", fontsize=10)
     inset.grid(color="#e1e5e9", linewidth=.6)
     inset.set_facecolor("#fafbfd")
     save_figure(fig, output_dir / "mr_upper_bound_comparison")
