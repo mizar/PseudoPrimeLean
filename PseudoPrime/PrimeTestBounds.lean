@@ -60,10 +60,13 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowStart
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowTail
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowUpdates
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowZero
+public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMidPrefix02
+public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMidPrefix03
+public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMidPrefix05
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortPsiError
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortRows
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortTailProduct
-public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortThrough39
+public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortThrough11
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortTickChain
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeightedBoundary
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix274
