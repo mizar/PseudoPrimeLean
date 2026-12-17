@@ -1,0 +1,4 @@
+noncomputable def oaiTrivialZeros {q : ℕ} (χ : DirichletCharacter ℂ q) : Set ℤ :=
+  letI := Classical.propDecidable χ.Odd
+  if q = 1 then {-2 * (n + 1) | (n : ℕ)}
+  else if χ.Odd then {-2 * n - 1 | (n : ℕ)} else {-2 * n | (n : ℕ)}
