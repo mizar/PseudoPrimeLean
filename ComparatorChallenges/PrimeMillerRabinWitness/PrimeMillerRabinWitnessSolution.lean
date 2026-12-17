@@ -8,6 +8,7 @@ module
 
 import OAI.NumberTheory.ExtendedRiemannHypothesis.FormalConjectures
 import PseudoPrime.AnalyticNumberTheory.GRH.EquivalentForms
+import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortFinal
 import PseudoPrime.PrimeTestBounds.MillerRabin.LogNineBridge
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStair679
 import PseudoPrime.PrimeTestBounds.MillerRabin.Gaussian027007
@@ -23,7 +24,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 namespace ComparatorChallenges.PrimeMillerRabinWitness
 
 /-- OAI's theorem gives GRH for every primitive Dirichlet character, including modulus one.
-The equivalence identifies its trivial zeros with those used by all four library criteria. -/
+The equivalence identifies its trivial zeros with those used by all five library criteria. -/
 private theorem grh : PseudoPrime.AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis :=
   PseudoPrime.AnalyticNumberTheory.GRH.oai_grh_iff_grh.mp
     OAI.NumberTheory.GRH.generalized_riemann_hypothesis
@@ -87,5 +88,15 @@ theorem prime_millerRabin_025_L67909025_criterion {n : ℕ} (hn : 1 < n)
       n.Prime := by
   exact
     PseudoPrime.PrimeTestBounds.MillerRabin.prime_millerRabin_025_L67909025_criterion grh hn hln ho
+
+/-- For odd n greater than one, put L = log n. Primality is equivalent to
+passing all prime bases through max 2 (L² max 0.16 (0.2713 − (2.888 / L) log (1 + L / 5.569))).
+The solution applies the all-range library criterion with Dirichlet GRH. -/
+theorem prime_millerRabin_fixedShort_criterion {n : ℕ} (hn : 1 < n) (ho : Odd n) :
+    (∀ p : ℕ, p.Prime →
+        (p : ℝ) ≤ max 2 (Real.log n ^ 2 *
+          max 0.16 (0.2713 - 2.888 / Real.log n * Real.log (1 + Real.log n / 5.569))) →
+        IsStrongMillerRabinProbablePrime n p) ↔ n.Prime := by
+  exact PseudoPrime.PrimeTestBounds.MillerRabin.fixedShort_criterion hn ho grh
 
 end ComparatorChallenges.PrimeMillerRabinWitness
