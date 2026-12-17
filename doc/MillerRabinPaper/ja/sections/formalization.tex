@@ -32,8 +32,9 @@ GRH の同値形 & \lean|zeros_on_line_iff_grh|、\lean|primitive_zeros_on_line_
 定理~\ref{thm:F} & \lean|quarter_witness_to67909025| \cite{MRQuarter679} & UKT の低域・階段比較と非 UKT の全域証明 \\
 \hyperref[thm:mr-main-witness]{証人上界の定理} & 定理~\ref{thm:F}・\ref{thm:G} と Gaussian 側の証人抽出 \cite{MRQuarter679,MRGlobalSpline} & 証人上界を第~\ref{proof:main-11}節で接続する \\
 系~\ref{thm:H}・主定理~\ref{thm:I} & \lean|prime_millerRabin_027006127589021_criterion| \cite{MRQuadratic,R13} & 型による上界の選択と二次上限での判定 \\
-系~\ref{thm:mr-cumulative}の全域累積上界 & 全域の判定 \cite{R13} & 点ごとの評価を非減少な \(\min\{F,B_d\}\) によって累積化する \\
-付録~\ref{app:low-mr-envelope}の低域改善 & 16係数、四分の一上界 \cite{MRQuarterCriterion663}、有限分類 \cite{R21} & 追加係数を組み合わせた包絡の単調性を紙上で示す \\
+対数補正による判定 & \lean|fixedShort_witness|, \lean|fixedShort_criterion| & 区間の接続と零点帯の評価（第~\ref{sec:fixed-short}節） \\
+系~\ref{thm:mr-cumulative}の全域累積上界 & 全域の判定 \cite{R13} & 点ごとの評価を非減少な \(\min\{F,B_d,B_*\}\) によって累積化する \\
+付録~\ref{app:low-mr-envelope}の低域改善 & 19係数、四分の一上界 \cite{MRQuarterCriterion663}、有限分類 \cite{R21} & 追加係数を組み合わせた包絡の単調性を紙上で示す \\
 有限底の存在上界（補題~\ref{prop:structural-agp-bound}） & \lean|leastPassingCarmichael_le_golden_GRH| \cite{AGPQuantLean} & 現行の定理を引用する。補題~\ref{prop:finite-base-duality}・\ref{cor:cumulative-agp-lower}は紙上の帰結 \\
 改良スプラインの判定 & \lean|refined_prime_criterion_27006127589021|、\lean|refined_global_witness_27006127589021| \cite{MRQuadratic} & \(L\ge8\) の厳密上界。小入力の評価との接続は第~\ref{sec:mr-spline-global}節 \\
 中域の上下界 & \lean|refined_prime_upper_past_support|、\lean|refined_prime_lower_log28_of_psi| \cite{MRRefinedMiddlePrimeUpper,MRRefinedMiddlePrimeLower} & 式~\eqref{eq:mr-spline-upper} と式~\eqref{eq:mr-spline-lower-jump} から導く下界を接続する \\
@@ -45,7 +46,7 @@ Gaussian 上限を下回る包絡 & \lean|exists_mr_prefix_lt_gaussian|、\lean|
 \paragraph{四分の一評価を呼び出す}
 \lean|QuarterStair679.lean| を読み込み、目的に応じて \lean|quarter_witness_to67909025|（棄却底）、\lean|quarter_stair_witness_67909025|（\(L\ge8\) での厳密上界）、\lean|prime_millerRabin_025_L67909025_criterion|（素数判定）を使う。いずれも \(L\le679.09025\) を受け取るため、より小さい上端を使う呼び出しでは不等式の推移律で範囲条件を与えられる。~\cite{MRQuarter679}
 
-2026年12月11日（日本時間）に、引用する実装版の比較課題解答を増分ビルドし、四つの判定定理の推移的公理依存を調べた。四定理はいずれも \lean|propext|、\lean|Classical.choice|、\lean|Quot.sound| に依存する。GRH は各定理の明示的な引数として残る。改良スプラインの全域判定、有限域と高域の厳密上界については、別に既存のビルド成果物を検査した際に同じ三公理を確認した。
+2026年12月18日（日本時間）に、引用する実装版の比較課題解答を増分ビルドし、五つの判定定理の推移的公理依存を調べた。五定理はいずれも \lean|propext|、\lean|Classical.choice|、\lean|Quot.sound| に依存する。Lean 4.37.0 で解答を検査した。GRH はライブラリに渡す引数であり、解答内で証明した。改良スプラインの全域判定、有限域と高域の厳密上界については、別に既存のビルド成果物を検査した際に同じ三公理を確認した。
 
 \paragraph{素因子構造の被覆}
 \lean|CompositeFactorPartition.lean| の \lean|composite_factor_cases| は、
@@ -62,11 +63,11 @@ Gaussian 上限を下回る包絡 & \lean|exists_mr_prefix_lt_gaussian|、\lean|
 \paragraph{有限認証の規模}
 K186 では \lean|k186_finite_gap_pos_grouped| が18端点の下界と閉区間の曲率上界を使い、17区間の補間で \(30\le x\le61\) の正値性を示す。\lean|k186_finite_budget| はこの正値性を使う。最小補間余裕は \(307974121379/8192000000000\) で、\([635/16,1363/32]\) で得られる。\cite{MRK186CheckedBudget}
 
-付録~\ref{app:mr-audit-target}に、公理依存の検査と外部カーネルによる再検査の手順を示す。小規模な定理でlean4leanとNanodaによる検査を確認した。両検査器による本稿の四定理の判定は未確認である。
+付録~\ref{app:mr-audit-target}に、公理依存の検査と外部カーネルによる再検査の手順を示す。小規模な定理でlean4leanとNanodaによる検査を確認した。両検査器による本稿の五定理の判定は未確認である。
 
 \subsection{短い数値証明書と有限計算}\label{ux77edux3044ux6570ux5024ux8a3cux660eux66f8ux3068ux6709ux9650ux8a08ux7b97}
 
 付録~\ref{ux63b2ux8f09ux3055ux308cux305fux6570ux5217ux306eux500bux5225ux4f8bux3092ux78baux8a8dux3059ux308bux30b3ux30fcux30c9}のコードは、掲載された A014233 の13項と A382791 の初項10個を対象に、素因数分解、Korselt 条件、2進付値、指定された底の通過・不通過を検算する。各閾値の最小性は既存の有限計算定理に依拠し、本稿の個別整数の再確認から導かない。
 
-RH の定義と GRH からの特殊化は第~\ref{sec:grh}節に示す。付録~\ref{app:mr-comparator}には、現行の比較課題の解答にある四つの判定定理を掲載する。
+RH の定義と GRH からの特殊化は第~\ref{sec:grh}節に示す。付録~\ref{app:mr-comparator}には、現行の比較課題の解答にある五つの判定定理を掲載する。
 

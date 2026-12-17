@@ -1,5 +1,9 @@
 {
-  "ReferenceRevision": "2aba7f59c4813122bcf5a2ba3d82cd3584e8d4a9",
+  "ReferenceRevision": "master",
+  "FixedFloor": "0.16",
+  "FixedLimit": "0.2713",
+  "FixedAmplitude": "2.888",
+  "FixedScale": "5.569",
   "QuarterCoefficient": "1/4",
   "QuarterLimit": "679.09025",
   "QuadraticCoefficient": "0.27006127589021",
@@ -17,7 +21,8 @@
     "prime_millerRabin_log_nine_criterion",
     "prime_millerRabin_027007_gaussian_criterion",
     "prime_millerRabin_027006127589021_criterion",
-    "prime_millerRabin_025_L67909025_criterion"
+    "prime_millerRabin_025_L67909025_criterion",
+    "prime_millerRabin_fixedShort_criterion"
   ],
   "LowRange": [
     [
@@ -29,6 +34,14 @@
       "CoefficientPrefix245.lean"
     ],
     [
+      "2489/100",
+      "24.89",
+      "33/200",
+      "0.165",
+      "PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientLowSteps.lean",
+      "CoefficientLowSteps.lean"
+    ],
+    [
       "137/5",
       "27.4",
       "17/100",
@@ -37,20 +50,36 @@
       "CoefficientPrefix274.lean"
     ],
     [
-      "153/5",
-      "30.6",
+      "6897/250",
+      "27.588",
+      "7/40",
+      "0.175",
+      "PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientLowSteps.lean",
+      "CoefficientLowSteps.lean"
+    ],
+    [
+      "767/25",
+      "30.68",
       "9/50",
       "0.18",
-      "PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix346.lean",
-      "CoefficientPrefix346.lean"
+      "PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientLowSteps.lean",
+      "CoefficientLowSteps.lean"
     ],
     [
       "173/5",
       "34.6",
-      "1/5",
-      "0.20",
-      "PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientPrefix346.lean",
-      "CoefficientPrefix346.lean"
+      "39/200",
+      "0.195",
+      "PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientLowSteps.lean",
+      "CoefficientLowSteps.lean"
+    ],
+    [
+      "907/25",
+      "36.28",
+      "41/200",
+      "0.205",
+      "PseudoPrime/PrimeTestBounds/MillerRabin/CoefficientLowSteps.lean",
+      "CoefficientLowSteps.lean"
     ],
     [
       "233/5",

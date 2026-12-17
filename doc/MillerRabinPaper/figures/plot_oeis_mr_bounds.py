@@ -25,7 +25,14 @@ def main():
     coordinates = np.log(np.asarray([n for n, _ in records], dtype=float))
     witnesses = [witness for _, witness in records]
     x = np.sort(np.r_[np.linspace(coordinates[0], coordinates[-1], 600), np.sqrt(8), np.sqrt(2 / QUADRATIC_COEFFICIENT)])
-    cutoff = gaussian_cutoff_ratio(x) * x**2
+    floor, limit, amplitude, scale = (float(BOUNDS[k]) for k in
+                                      ("FixedFloor", "FixedLimit", "FixedAmplitude", "FixedScale"))
+    x = np.sort(np.r_[x, np.sqrt(2 / floor)])
+    fixed = np.maximum(floor, limit - amplitude * np.log1p(x / scale) / x)
+    coefficient = np.minimum(np.minimum(gaussian_cutoff_ratio(x), QUADRATIC_COEFFICIENT), fixed)
+    cutoff = np.maximum(2, coefficient * x**2)
+    assert np.all(np.diff(cutoff) >= 0)
+    assert np.all(np.asarray(witnesses) <= np.interp(coordinates, x, cutoff))
 
     plt.rcParams.update({"svg.fonttype": "path", "svg.hashsalt": "mr-paper-oeis",
                          "pdf.fonttype": 42})
@@ -33,18 +40,8 @@ def main():
     ax.step(coordinates, witnesses, where="post", color="#135c72", linewidth=2.1,
             label=r"$Q_{\mathrm{MR}}(N)$ (OEIS A006945, OEIS A014233)")
     ax.scatter(coordinates, witnesses, color="#135c72", s=15, zorder=3)
-    # prime_millerRabin_027007_gaussian_criterion
-    numerator, denominator = BOUNDS["GaussianCoefficient"].split("/")
-    amplitude, amplitude_denominator = BOUNDS["GaussianAmplitude"].split("/")
-    criterion_label = (
-        "Gaussian upper bound\n"
-        r"$\max\left\{2,\frac{L^2}{4},"
-        rf"\frac{{{numerator}}}{{{denominator}}}L^2-"
-        rf"\frac{{{amplitude}}}{{{amplitude_denominator}}}L\,e^{{-(L/{BOUNDS['GaussianScale']})^2}}"
-        r"\right\}$"
-    )
-    ax.plot(x, cutoff, color="#7d3f23", linestyle="--", label=criterion_label)
-    # prime_millerRabin_0270061275890754_criterion
+    ax.plot(x, cutoff, color="#d55e00", linewidth=2,
+            label=r"$\min(F(L),B_d(L),B_*(L))$")
     quadratic_label = (
         "Quadratic upper bound\n"
         r"$\max\left\{2," + BOUNDS["QuadraticCoefficient"] + r"L^2\right\}$"

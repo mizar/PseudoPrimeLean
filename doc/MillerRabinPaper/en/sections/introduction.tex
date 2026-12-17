@@ -140,6 +140,9 @@ Symbol & Meaning\\
 \subsection{Main results in analytic context}
 \label{ux4e3bux7d50ux679cux3068ux89e3ux6790ux7684ux306aux4f4dux7f6eux3065ux3051}\label{sec:mr-main-bounds}
 
+Section~\ref{sec:oai-overview} outlines how the capacity bound in arithmetic tensor geometry \cite{OAIATG} enters the proof of ERH for Dedekind zeta functions \cite{OAIERHPaper}.
+The Comparator solution uses the Lean theorem for Dirichlet GRH to discharge the GRH assumption in the following criteria.
+
 We abbreviate the generalized Riemann hypothesis by GRH and take its
 precise assumption from the Dirichlet \(L\)-function zero condition in
 Section~\ref{sec:grh-assumption}.
@@ -175,6 +178,21 @@ Assume GRH. Let \(n>1\) be odd and put \(L=\log n\).
 
 The Lean declaration is \lean|prime_millerRabin_027006127589021_criterion|.
 
+\begin{mainwitnesstheorem}[Global criterion with a logarithmic correction]\label{thm:fixed-short}
+Assume GRH. For odd \(n>1\), put \(L=\log n\) and define
+\[
+ g_*(L)=\MRFixedLimit-\frac{\MRFixedAmplitude}{L}\log(1+L/\MRFixedScale),
+ \qquad B_*(L)=\max\{2,L^2\max\{\MRFixedFloor,g_*(L)\}\}.
+\]
+Then
+\[
+ \left(\forall p\text{ prime},\ p\le B_*(L)\Rightarrow \operatorname{Pass}(n,p)\right)
+ \quad\Longleftrightarrow\quad n\text{ is prime}.
+\]
+\end{mainwitnesstheorem}
+
+See Section~\ref{sec:fixed-short} for the proof and Appendix~\ref{app:fixed-short} for the Lean solution.
+
 \begin{mainwitnesstheorem}[Finite-range quarter-square criterion]\label{thm:mr-quarter-criterion}
 Assume GRH. Let \(n>1\) be odd and put \(L=\log n\). Assume \(L\le\MRQuarterLimit{}\).
 \[
@@ -198,7 +216,7 @@ a small divisor. This gives the quarter-square witness bound whenever the local-
 \(C\beta^2\) for the original input. For the remaining case, we use rational certifications on individual
 intervals and analytic estimates for the high range to obtain the global bound.\cite{R1,R2,R4}
 
-Section~\ref{ux4e3bux7d50ux679c} connects the witness bounds to the three primality criteria and to the cumulative bound in Corollary~\ref{thm:mr-cumulative}. Section~\ref{sec:formalization}
+Section~\ref{ux4e3bux7d50ux679c} connects the witness bounds to the four primality criteria and to the cumulative bound in Corollary~\ref{thm:mr-cumulative}. Section~\ref{sec:formalization}
 identifies the declarations in fixed source versions for the analytic
 inputs, finite certificates, and passage from witnesses to primality.
 Section~\ref{sec:sequence-comparison} gives the least strong pseudoprime
@@ -226,7 +244,7 @@ The appendices specify the scope of the paper proofs and rational
 certificates used for additional interval estimates. We distinguish
 the public theorems, their paper corollaries, and further implementation
 work. We built the Comparator solution incrementally at the cited source
-revision and checked the transitive axiom dependencies of the four
+revision and checked the transitive axiom dependencies of the five
 criteria. Section~\ref{sec:formalization} records the scope. A clean
 build of all sources and an audit of every declaration remain outstanding.
 For short Lean excerpts involving RH, we checked the statements of the

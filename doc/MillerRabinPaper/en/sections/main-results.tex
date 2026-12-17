@@ -1,7 +1,7 @@
 \section{Main results and proof outline}\label{ux4e3bux7d50ux679c}
 \subsection{Witness bounds and the main theorems}
 
-We first bound the least prime witness to derive the three criteria of Section~\ref{sec:mr-main-bounds}.
+We first bound the least prime witness to derive the four criteria of Section~\ref{sec:mr-main-bounds}.
 
 \begin{basicdefinition}[Quadratic bound functions]
 Write \(d=\MRQuadraticCoefficient<c\) for the refined spline coefficient
@@ -16,7 +16,7 @@ B_d(L)=\max\{2,dL^2\},\qquad B_c(L)=\max\{2,cL^2\}.
 Assume GRH for Dirichlet \(L\)-functions. For an odd composite \(n>1\)
 and \(L=\log n\),
 \[
-q_{\mathrm{MR}}(n)\le\min\{F(L),B_d(L)\}.
+q_{\mathrm{MR}}(n)\le\min\{F(L),B_d(L),B_*(L)\}.
 \]
 Moreover,
 \[
@@ -25,12 +25,14 @@ L\le\MRQuarterLimit\ \text{or}\ \neg\operatorname{UniformKorseltTriple}(n)
 \]
 \end{basictheorem}
 
+Section~\ref{sec:fixed-short} proves the witness bound for \(B_*\).
+
 Theorem~\ref{thm:F} gives the quarter-square bound up to \(\MRQuarterLimit\).
 For nonexceptional inputs, the all-range witness theorem gives this bound
 and Theorem~\ref{thm:C} gives its \(L\ge8\) form. Section~\ref{sec:gaussian-target}
 treats the remaining uniform triples. Section~\ref{proof:main-11} joins the
 ranges, and Section~\ref{sec:mr-spline-global} explains the library proof of
-the quadratic cutoff. Main Theorems~\ref{thm:J}, \ref{thm:I}, and \ref{thm:mr-quarter-criterion} turn the
+the quadratic cutoff. Main Theorems~\ref{thm:J}, \ref{thm:I}, \ref{thm:fixed-short}, and \ref{thm:mr-quarter-criterion} turn the
 witness bounds into primality criteria, while
 Corollary~\ref{thm:mr-cumulative} applies them to the cumulative maximum.
 
@@ -156,12 +158,11 @@ a rejecting prime base at most \(F(L)\).
 \label{thm:mr-cumulative}
 Assume GRH. For every real \(N\ge9\),
 \[
-Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N)\}.
+Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N),B_*(\log N)\}.
 \]
 \end{maincorollary}
 
-This follows from the pointwise bounds and the monotonicity of \(F\)
-and \(B_d\), as shown in Section~\ref{proof:cumulative-bound}.
+This follows from the pointwise bounds and the monotonicity of \(F\), \(B_d\) and \(B_*\), as shown in Section~\ref{proof:cumulative-bound}.
 Appendix~\ref{app:additional-coefficients} gives additional factorization
 classes and finite-range coefficient improvements.
 

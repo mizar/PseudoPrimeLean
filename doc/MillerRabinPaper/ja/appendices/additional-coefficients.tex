@@ -345,7 +345,7 @@ Q_{\mathrm{MR}}(e^L)\le H(L)
 \MRSourceLink{doc/MillerRabinBoundGrh.md}{係数表} に従う。表の各組 \((U,c)\) は、
 GRH の下で \(8\le L\le U\) を満たすすべての奇合成数 \(n\) に対し
 \(q_{\mathrm{MR}}(n)\le c L^2\) を与える。図~\ref{fig:low-mr-envelope}の (b) は
-16段階の係数と、その後の四分の一上界を示す。
+19段階の係数と、その後の四分の一上界を示す。
 
 0.005刻みの係数を検証した \lean|mr_low_step_bound| は、係数
 \(0.165,0.175,0.180,0.195,0.205\) に対して上端
@@ -370,8 +370,8 @@ GRH の下で \(8\le L\le U\) を満たすすべての奇合成数 \(n\) に対�
 
 表~\ref{tab:low-mr-coefficients}は全型に適用できる。定理~\ref{thm:D}・\ref{thm:E}の対象となる型では、
 \(24.5<L\le44\) で定理~\ref{thm:D}の係数 \(4/25\) が表より小さい。
-\(30.6<L\le34.6\) では表と定理~\ref{thm:E}の係数はともに \(1/5\) だが、定理~\ref{thm:E}は厳密不等式を与える。
-\(34.6<L\le99\) ではその係数も表より小さい。
+\(30.6<L\le34.6\) では表の係数は \(0.18\) または \(0.195\) で、定理~\ref{thm:E}の \(1/5\) より小さい。
+\(34.6<L\le99\) では定理~\ref{thm:E}の係数が表より小さい。
 両定理が使える \(20\le L\le44\) では定理~\ref{thm:D}の方が強い。
 
 表の全型上界に底2・3の有限分類と対数\MRQuarterLimit{}までの四分の一上界を加えると、\(N\ge9\) における累積上界は
@@ -423,7 +423,7 @@ H_{\mathrm{low}}(L)=
 本付録に示す定理~\ref{thm:D}の導関数と端点一つによる導出は紙上の証明である。\cite{R6,R7,R15}
 定理~\ref{thm:E}の三つの有理アンカーは \lean|half_log_shift_to_99| の \([30.6,99]\) の証明にも使う。
 
-付録~\ref{app:low-mr-envelope}の16組は、現行の文書と表~\ref{tab:low-mr-coefficients}に示した
+付録~\ref{app:low-mr-envelope}の19組は、現行の文書と表~\ref{tab:low-mr-coefficients}に示した
 Lean ファイルを照合した。包絡関数 \(H_{\mathrm{low}}\) とその累積上界は、
 これらの定理、小入力の有限分類、四分の一上界、第~\ref{sec:mr-quadratic-envelope}節の二次包絡を組み合わせると得られる。
 主要な判定定理のビルドと公理検査の対象は再現手順に記載する。

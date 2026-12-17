@@ -2,20 +2,13 @@
 \label{gaussian-ux88dcux6b63ux5f62ux306eux672aux8a3cux660eux306e-lean-ux76eeux6a19}
 \label{app:mr-comparator}
 
-The four proofs are excerpts from the current Comparator solution in
-source order. Each uses \lean|zeros_on_line_iff_grh| to convert the
-open-strip GRH hypothesis to the library formulation, then applies
-the corresponding primality theorem.\cite{R13}
+The five proofs below come from the Comparator solution. Each uses the same proof of the library GRH obtained from the OAI theorem.\cite{R13,MROAI}
 
 \subsection{Definitions in the public Comparator challenge}
 \hypertarget{proof:opening-lean-statements}{}
-The challenge and solution share the GRH assumption and the strong
-Miller--Rabin passing predicate. In the four criteria,
-\lean|p.Prime| is the prime-base condition and \lean|n.Prime|
-is primality of the input.\cite{MRDefinition}
+The first lemma is private to the solution. The challenge and solution share the following strong Miller--Rabin predicate.
 
-\PaperLeanSnippet{DirichletLZerosOnLine}
-\PaperLeanSnippet{riemann_of_zeros_on_line}
+\PaperLeanSnippet{grh}
 \PaperLeanSnippet{IsStrongMillerRabinProbablePrime}
 \subsection{Global criterion with the base-nine logarithm}\label{app:mr-log-nine}
 \PaperLeanSnippet{prime_millerRabin_log_nine_criterion}
@@ -25,6 +18,9 @@ is primality of the input.\cite{MRDefinition}
 \PaperLeanSnippet{prime_millerRabin_027006127589021_criterion}
 \subsection{Quarter-square criterion through \texorpdfstring{\(L=\MRQuarterLimit\)}{L = \MRQuarterLimit}}\label{app:mr-quarter-cutoff}
 \PaperLeanSnippet{prime_millerRabin_025_L67909025_criterion}
+
+\subsection{Global logarithmically corrected criterion}\label{app:fixed-short}
+\PaperLeanSnippet{prime_millerRabin_fixedShort_criterion}
 
 \Needspace{8\baselineskip}
 \subsection{Formal proof that each tested base passes for prime inputs}
@@ -78,9 +74,9 @@ applies the lemma to \(x=a^d\).
 
 The module is
 \lean|ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution|.
-These commands inspect the dependencies of the four current
+These commands inspect the dependencies of the five current
 criteria. The first tests the cutoff \(2(\log_9 n)^2\); the other
-three are the main criteria of this paper. See
+four are the main criteria of this paper. See
 Section~\ref{sec:formalization} for the axiom dependencies and build scope.\cite{R13}
 
 \begin{leancode}
@@ -90,9 +86,10 @@ import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolut
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_025_L67909025_criterion
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_gaussian_criterion
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027006127589021_criterion
+#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_fixedShort_criterion
 \end{leancode}
 
-To compare the four challenge statements with the solution and check the exported
+To compare the five challenge statements with the solution and check the exported
 proof terms with external kernels, run this command at the repository root on Linux
 or WSL with working \texttt{bubblewrap}.
 

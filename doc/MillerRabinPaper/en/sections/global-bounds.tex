@@ -351,6 +351,13 @@ have \(T\le\max\{2,(\log n)^2\}<n\), so \(p\le n-1\) and hence
 base is coprime to it. There are at most \(\pi(B)\) tests, in addition
 to the cost of enumerating the primes and computing the cutoff.
 
+For the logarithmic correction, certify \(L_+\ge\log n>0\) and a rational lower bound \(0\le r\le\log(1+L_+/5.569)\).
+Monotonicity from Section~\ref{sec:fixed-short} and the negative sign of the correction give
+\[
+ B_*(L)\le B_*(L_+)\le\max\{2,L_+^2\max\{0.16,0.2713-2.888r/L_+\}\}.
+\]
+The smaller of this rational bound and the rational quadratic bound can serve as \(U\).
+
 For the Gaussian cutoff, certify rational bounds
 \(0\le L_-\le\log n\le L_+\) and
 \(0\le E_-\le e^{-(L_+/\MRGaussianScale)^2}\). Monotonicity gives
@@ -376,9 +383,7 @@ to primality. The declaration
 Its Comparator statement appears in Appendix~\ref{app:mr-quarter-cutoff}.
 \cite{MRQuarter679,R13}
 
-The solution applies the forward direction of \lean|zeros_on_line_iff_grh|,
-corresponding to \(\mathcal S\Rightarrow\mathcal G\) in
-Section~\ref{sec:grh-equivalences}, then invokes the library theorem of
+The solution supplies \lean|grh| from Appendix~\ref{app:mr-comparator} to the library theorem of
 the same name. Expanding the Comparator's
 \lean|IsStrongMillerRabinProbablePrime| and the library's
 \lean|StrongMillerRabinPass| yields the same predicate.\cite{G3,R13}
@@ -529,10 +534,10 @@ Consequently
 F(L)=\max\{2,L^2\max\{1/4,G(L)/L^2\}\}
 \]
 is nondecreasing, since the inner maximum is positive and \(L^2\)
-is increasing. Applying Lemma~\ref{lem:monotone-witness-envelope}
+is increasing. Section~\ref{sec:fixed-short} proves monotonicity of \(B_*\), so the minimum of all three functions is nondecreasing. Applying Lemma~\ref{lem:monotone-witness-envelope}
 to the main theorem gives, under GRH,
 \[
-Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N)\}\qquad(N\ge9).
+Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N),B_*(\log N)\}\qquad(N\ge9).
 \]
 Appendix~\ref{proof:main-12} gives the baseline from the finite
 classification and the cumulative values for small inputs.

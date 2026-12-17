@@ -1,11 +1,9 @@
 \section{Conclusion}\label{ux7d50ux8ad6}
 
-Under GRH, the least prime witness of every odd composite \(n\) is
-bounded by both the Gaussian-corrected bound \(F(\log n)\) and the
-quadratic bound \(B_d(\log n)\) with \(d=\MRQuadraticCoefficient\).
-Testing prime bases up to the smaller bound gives a deterministic
-primality test without factoring the input (Main Theorems~\ref{thm:I}
-and~\ref{thm:J}). The quarter-square bound \(B_{1/4}(\log n)\) applies
+Under GRH, every odd composite has a prime witness at most
+\(\min\{F(L),B_d(L),B_*(L)\}\). Testing up to this minimum decides
+primality without factoring the input (Main Theorems~\ref{thm:I},
+\ref{thm:J} and~\ref{thm:fixed-short}). The quarter-square bound \(B_{1/4}(\log n)\) applies
 to every odd composite with \(\log n\le\MRQuarterLimit\) and to all
 odd composites outside the uniform Korselt triple case
 (the \hyperref[thm:mr-main-witness]{witness bound theorem}). The nondecreasing

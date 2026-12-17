@@ -89,7 +89,7 @@ GRHを仮定し、奇合成数 \(n>1\) と \(L=\log n\) を取る。
 \[
  \int_1^\infty\frac{H_\delta(S-\log t)}{\sqrt t}\,dt=\sqrt X J.
 \]
-標本和と包絡の補正から \lean|refined_appendix_mass_certified| は \(J>1.2828550359318288975508\,N\) を与える。\cite{MRRefinedSplineAppendixEnvelope}
+標本和と包絡の補正から \(J>1.2828550359318288975508\,N\) を得る。対応する定理は \lean|refined_appendix_mass_certified| である。\cite{MRRefinedSplineAppendixEnvelope}
 
 原点での跳躍の大きさを \(j=\tfrac43 F_\delta(0)\) とすると \(0<j<1.371\) である。\(H_\delta(u)\) から \(j e^{-u/2}\mathbf 1_{\{u\ge0\}}\) を引いた連続関数を \(R(u)\) と置く。分離した指数項の素数冪和は \(j\psi(X)/\sqrt X\)、指数重み付き積分は \(j\) である。
 
@@ -225,6 +225,13 @@ U=\max\{2,\MRQuadraticCoefficient{}L_+^2\},\qquad B=\min\{n-1,\lfloor U\rfloor\}
 素数入力では \(B<n\) により検査する底はすべて入力と互いに素である。
 検査回数は最大 \(\pi(B)\) 回であり、素数の列挙と上限計算にも時間がかかる。
 
+対数補正には \(L_+\ge\log n>0\) と有理下界 \(0\le r\le\log(1+L_+/5.569)\) を使う。
+第~\ref{sec:fixed-short}節の単調性と、対数項の係数が負であることから
+\[
+ B_*(L)\le B_*(L_+)\le\max\{2,L_+^2\max\{0.16,0.2713-2.888r/L_+\}\}.
+\]
+を得る。二次上限と対数補正の有理上界のうち小さい方を \(U\) に使える。
+
 Gaussian 補正付き上限を使う場合は、\(0\le L_-\le\log n\le L_+\) を有理数で認証する。さらに \(0\le E_-\le e^{-(L_+/11000)^2}\) を認証すれば、指数の単調性から \(L_-E_-\le L e^{-(L/11000)^2}\) となる。従って
 \[
  U=\max\!\left\{2,\frac{L_+^2}{4},
@@ -239,7 +246,7 @@ Gaussian 補正付き上限を使う場合は、\(0\le L_-\le\log n\le L_+\) を
 
 GRH の下で、奇数 \(n>1\) が \(L=\log n\le\MRQuarterLimit{}\) を満たすとき、\(p\le\max\{2,L^2/4\}\) のすべての素数底で強 Miller--Rabin テストを通過することと、\(n\) が素数であることは同値である。現行 Lean ソースの定理 \lean|prime_millerRabin_025_L67909025_criterion| がこの同値を与える。\cite{MRQuarter679,R13} 比較課題での宣言は付録~\ref{app:mr-quarter-cutoff}に示す。
 
-比較課題の解答は、第~\ref{sec:grh-equivalences}節の \(\mathcal S\Rightarrow\mathcal G\) に対応する \lean|zeros_on_line_iff_grh| の順方向で仮定を移し、ライブラリの同名定理を呼ぶ。比較課題の \lean|IsStrongMillerRabinProbablePrime| とライブラリの \lean|StrongMillerRabinPass| は定義を展開すると一致するため、この箇所で通過条件の同値補題を別に適用する必要はない。\cite{G3,R13}
+比較課題の解答は、付録~\ref{app:mr-comparator}の \lean|grh| をライブラリの同名定理に渡す。比較課題の \lean|IsStrongMillerRabinProbablePrime| とライブラリの \lean|StrongMillerRabinPass| は定義を展開すると一致するため、この箇所で通過条件の同値補題を別に適用する必要はない。\cite{G3,R13}
 
 \paragraph{3000未満の奇数に対する有限判定}\hypertarget{proof:small-mr-finite-classification}{}
 \lean|baseTwoClassifyBelow3000| は、奇数を \(n=2k+1\)、\(0\le k<1500\) と書き、\(k\) を256個ずつの5区間と最後の220個に分ける。各区間で \(n=1\)、底2での棄却、素数、\(n=2047\) のいずれかを証明する。棄却の枝では \lean|baseTwoRejectCheck| が \(n-1=2^sd\) の分解と \(d\) の奇性を確かめ、\(2^d\not\equiv1\pmod n\) およびすべての \(0\le j<s\) に対する \(2^{2^jd}\not\equiv-1\pmod n\) を剰余計算で検査する。\lean|baseTwoRejectCheck_sound| は \(2\nmid d\) と \(n-1\ne0\) から Mathlib の \lean|Nat.maxPowDvdDiv_of_pow_mul_eq| を使い、検査した \(s,d\) がMRテストの定義で使う分解と一致することを示す。\lean|zmodPow_eq_pow| で実行用の剰余べき乗を \(\mathbb Z/n\mathbb Z\) のべき乗に移せば、検査結果はMRテストの二つの通過条件をともに否定する。
@@ -294,9 +301,9 @@ GRH の下で、奇数 \(n>1\) が \(L=\log n\le\MRQuarterLimit{}\) を満たす
 F(L)=\max\{2,L^2\max\{1/4,G(L)/L^2\}\}
 \]
 は非減少である。内側の最大値が正であり、\(L^2\) も増加するためである。
-主定理の点ごとの上界に補題~\ref{lem:monotone-witness-envelope}を適用すると、GRH の下で
+第~\ref{sec:fixed-short}節で示すように \(B_*\) も非減少なので、三つの関数の最小値も非減少である。主定理の点ごとの上界に補題~\ref{lem:monotone-witness-envelope}を適用すると、GRH の下で
 \[
-Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N)\}\qquad(N\ge9)
+Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N),B_*(\log N)\}\qquad(N\ge9)
 \]
 を得る。
 

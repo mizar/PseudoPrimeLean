@@ -1,12 +1,11 @@
 \section{判定定理のLean宣言と認証入力}\label{gaussian-ux88dcux6b63ux5f62ux306eux672aux8a3cux660eux306e-lean-ux76eeux6a19}\label{app:mr-comparator}
 
-現行の比較課題の解答から四つの判定定理の証明を抜粋する。各定理は開臨界帯内零点形の仮定を \lean|zeros_on_line_iff_grh| でライブラリの GRH に変換し、対応する判定定理を適用する。掲載順は現行ソースに従う。\cite{R13}
+現行の比較課題の解答から五つの判定定理を掲載する。まず OAI の定理からライブラリの GRH を導き、各証明で同じ引数を渡す。\cite{R13,MROAI}
 
 \subsection{公開比較課題における定義}\hypertarget{proof:opening-lean-statements}{}
-出題と解答が共通に用いる GRH の仮定と強 Miller--Rabin テストの通過条件を示す。続く四つの定理では、素数底の条件を \lean|p.Prime|、入力の素数性を \lean|n.Prime| と書く。\cite{MRDefinition}
+最初の補題は解答内でのみ使う。続く強 Miller--Rabin テストの通過条件は出題と解答で共通である。
 
-\PaperLeanSnippet{DirichletLZerosOnLine}
-\PaperLeanSnippet{riemann_of_zeros_on_line}
+\PaperLeanSnippet{grh}
 \PaperLeanSnippet{IsStrongMillerRabinProbablePrime}
 
 \subsection{底9の対数による全域判定}\label{app:mr-log-nine}
@@ -25,6 +24,9 @@
 
 \PaperLeanSnippet{prime_millerRabin_025_L67909025_criterion}
 
+\subsection{対数補正による全域判定}\label{app:fixed-short}
+\PaperLeanSnippet{prime_millerRabin_fixedShort_criterion}
+
 \Needspace{8\baselineskip}
 \begingroup\small
 
@@ -42,7 +44,7 @@
 
 \subsection{公理依存と外部カーネルの検査}\label{app:mr-audit-target}
 
-対象モジュールは \lean|ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution| である。現行の四定理の公理依存を調べるコマンドを以下に示す。先頭の定理は、底を9とする対数を用いた上限 \(2(\log_9 n)^2\) による判定であり、続く三つが本稿の主要な判定定理である。第~\ref{sec:formalization}節に公理依存と検証の範囲を示す。\cite{R13}
+対象モジュールは \lean|ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution| である。現行の五定理の公理依存を調べるコマンドを以下に示す。先頭の定理は、底を9とする対数を用いた上限 \(2(\log_9 n)^2\) による判定であり、続く四つが本稿の主要な判定定理である。第~\ref{sec:formalization}節に公理依存と検証の範囲を示す。\cite{R13}
 
 \begin{leancode}
 import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution
@@ -51,9 +53,10 @@ import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolut
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_025_L67909025_criterion
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_gaussian_criterion
 #print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027006127589021_criterion
+#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_fixedShort_criterion
 \end{leancode}
 
-四定理の定理文を出題と解答の間で照合し、Leanが書き出す証明項を外部カーネルでも検査するには、
+五定理の定理文を出題と解答の間で照合し、Leanが書き出す証明項を外部カーネルでも検査するには、
 \texttt{bubblewrap} が動作するLinuxまたはWSLで、リポジトリのルートから次を実行する。
 
 \begin{verbatim}

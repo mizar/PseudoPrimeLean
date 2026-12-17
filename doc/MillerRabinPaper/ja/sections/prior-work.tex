@@ -228,11 +228,11 @@ n\text{ は奇合成数},\qquad n<M_k
 \begin{figure}[!hbp]
 \centering
 \includegraphics[width=\textwidth]{figures/oeis_mr_bounds.pdf}
-\caption{OEIS A006945、OEIS A014233 による累積最大値 \(Q_{\mathrm{MR}}(N)\) と、GRH の下でのGaussian補正付き上限 \(F(L)\) および二次上限 \(B_{d}(L)\) の比較。横軸は \(L=\ln N\) とする。比較範囲は、OEISに掲載されている最後の値までとする。この表示域では \(F(L)=B_{1/4}(L)\) である（補題~\ref{lem:gaussian-quarter-crossing}）。Gaussian補正枝が有効になる領域は図~\ref{fig:gaussian}に示す。}
+\caption{OEIS A006945、OEIS A014233 による累積最大値 \(Q_{\mathrm{MR}}(N)\) と、GRH の下での \(\min\{F(L),B_d(L),B_*(L)\}\) および \(B_d(L)\) の比較。横軸は \(L=\ln N\) とする。比較範囲は、OEISに掲載されている最後の値までとする。この表示域では \(F(L)=B_{1/4}(L)\) である（補題~\ref{lem:gaussian-quarter-crossing}）。Gaussian補正枝が有効になる領域は図~\ref{fig:gaussian}に示す。}
 \label{fig:oeis-mr-bounds}
 \end{figure}
 
-\hypertarget{proof:oeis-record-steps}{}図~\ref{fig:oeis-mr-bounds}の段差は、各記録点 \(m\) の最小棄却素数底が \(p_j\) であることから決まる。\(m\le N\) なら \(Q_{\mathrm{MR}}(N)\ge p_j\) である。一方、\(p_j\) までの全素数底を通過する最小の奇合成数は \(M_j\) なので、\(N<M_j\) なら式~\eqref{eq:oeis-threshold-bound}から \(Q_{\mathrm{MR}}(N)\le p_j\) となる。従って \(m\le N<M_j\) では累積最大値は \(p_j\) に等しい。最後の掲載点では、その入力の最小棄却素数底と、直前の区間の上界を合わせて点の値を得る。図に示した二つの検査上限は、第~\ref{sec:gaussian-target}節のGaussian補正形と、第~\ref{sec:mr-spline-global}節の二次上限で証明する。 いずれも尺度に対して非減少であるため、\hyperlink{proof:gaussian-cumulative-cutoff}{累積最大値の上界}として描ける。
+\hypertarget{proof:oeis-record-steps}{}図~\ref{fig:oeis-mr-bounds}の段差は、各記録点 \(m\) の最小棄却素数底が \(p_j\) であることから決まる。\(m\le N\) なら \(Q_{\mathrm{MR}}(N)\ge p_j\) である。一方、\(p_j\) までの全素数底を通過する最小の奇合成数は \(M_j\) なので、\(N<M_j\) なら式~\eqref{eq:oeis-threshold-bound}から \(Q_{\mathrm{MR}}(N)\le p_j\) となる。従って \(m\le N<M_j\) では累積最大値は \(p_j\) に等しい。最後の掲載点では、その入力の最小棄却素数底と、直前の区間の上界を合わせて点の値を得る。図では三つの全域上界の最小値と二次上限を比較する。いずれも尺度に対して非減少であるため、\hyperlink{proof:gaussian-cumulative-cutoff}{累積最大値の上界}として描ける。
 
 端点は厳密に \(n<M_k\) である。\(n=M_k\) 自身は最初の \(k\) 個の素数底をすべて通過する。これを素数判定の同値として記す場合は、検査底以下の小素数を前処理する。
 

@@ -42,11 +42,12 @@ Section~\ref{proof:main-11} combines the witness bounds. \\
 Corollary~\ref{thm:H} and Main Theorem~\ref{thm:I} &
 \lean|prime_millerRabin_027006127589021_criterion| \cite{MRQuadratic,R13} &
 Selection by type and the primality criterion with the quadratic cutoff. \\
+Logarithmic correction & \lean|fixedShort_witness|, \lean|fixedShort_criterion| & Interval joins and zero counts (Section~\ref{sec:fixed-short}) \\
 Global cumulative bound of Corollary~\ref{thm:mr-cumulative} &
 Global criterion \cite{R13} &
-The nondecreasing \(\min\{F,B_d\}\) transfers pointwise bounds to the cumulative bound. \\
+The nondecreasing \(\min\{F,B_d,B_*\}\) transfers pointwise bounds to the cumulative bound. \\
 Low-range improvement in Appendix~\ref{app:low-mr-envelope} &
-The 16 coefficients, quarter-square
+The 19 coefficients, quarter-square
 bound \cite{MRQuarterCriterion663}, and finite classification \cite{R21} &
 We prove monotonicity of the combined envelope on paper. \\
 Existence bound for finite bases (Lemma~\ref{prop:structural-agp-bound}) &
@@ -78,11 +79,11 @@ for the primality criterion. Each accepts \(L\le679.09025\), which can
 be supplied by transitivity when a caller has a smaller upper endpoint.%
 \cite{MRQuarter679}
 
-On 11 December 2026 (Japan time), we built the Comparator solution
+On 18 December 2026 (Japan time), we built the Comparator solution
 incrementally at the cited implementation revision and checked the
-transitive axiom dependencies of the four criteria. All four depend on
+transitive axiom dependencies of the five criteria. All five depend on
 \lean|propext|, \lean|Classical.choice|, and \lean|Quot.sound|.
-GRH remains an explicit argument of each theorem.
+The solution supplies GRH to the library. We checked the solution with Lean 4.37.0.
 Separate audits of existing build artifacts for the global
 refined spline criterion and the strict finite-range and high-range
 bounds reported the same three axioms.
@@ -107,7 +108,7 @@ For K186, \lean|k186_finite_gap_pos_grouped| uses lower bounds at 18 endpoints a
 
 Appendix~\ref{app:mr-audit-target} gives the axiom audit and external kernel commands.
 We tested lean4lean and Nanoda on a small theorem. The results of running
-either checker on the four criteria remain unverified.
+either checker on the five criteria remain unverified.
 
 \subsection{Short numerical certificates and finite computations}
 \label{ux77edux3044ux6570ux5024ux8a3cux660eux66f8ux3068ux6709ux9650ux8a08ux7b97}
@@ -121,5 +122,5 @@ Minimality of each threshold uses the existing finite-computation
 theorems. The code only checks the individual integers.
 
 Section~\ref{sec:grh} gives RH and its derivation by specializing GRH.
-Appendix~\ref{app:mr-comparator} prints the four criteria from the
+Appendix~\ref{app:mr-comparator} prints the five criteria from the
 current Comparator solution.

@@ -5,13 +5,14 @@ Assume the generalized Riemann hypothesis (GRH) for Dirichlet \(L\)-functions
 and set \(c=\MRGaussianCoefficient\). Then every odd composite satisfies
 \[
 \begin{aligned}
-q_{\mathrm{MR}}(n)\le \min\Bigl\{&
- \max\{2,L^2/4,cL^2-(\MRGaussianAmplitude)Le^{-(L/\MRGaussianScale)^2}\},\\
- &\max\{2,\MRQuadraticCoefficient L^2\}\Bigr\}.
+B_*(L)&=\max\{2,L^2\max\{\MRFixedFloor,\MRFixedLimit
+ -(\MRFixedAmplitude/L)\log(1+L/\MRFixedScale)\}\},\\
+q_{\mathrm{MR}}(n)&\le\min\Bigl\{B_*(L),\max\{2,\MRQuadraticCoefficient L^2\},\\
+&\hspace{3em}\max\{2,L^2/4,cL^2-(\MRGaussianAmplitude)Le^{-(L/\MRGaussianScale)^2}\}\Bigr\}.
 \end{aligned}
 \]
 For \(L\le\MRQuarterLimit\), or whenever \(n\) is outside the class of
-uniform Korselt triples, the upper bound improves to \(\max\{2,L^2/4\}\).
+uniform Korselt triples, we also have the bound \(\max\{2,L^2/4\}\).
 A uniform Korselt triple is a product of three distinct primes such that
 \(p-1\) divides \(n-1\) for each prime factor \(p\), and each of the three
 numbers \(p-1\) can be divided by 2 the same number of times. The proof for
@@ -22,7 +23,7 @@ factors and combines rational comparisons on finite intervals with a
 large-input bound. These bounds give deterministic primality criteria for
 odd integers and estimates for the cumulative maximum of the least
 witness for \(N\ge9\). The appendices give additional coefficient estimates
-for \(L=\log N\le560\). We also identify the Lean criteria and their GRH
-formulations, compare with the finite OEIS records, and give a correction
+for \(L=\log N\le560\). The public Lean criteria derive GRH from the OAI theorem.
+We relate the forms of ERH and GRH, compare with the finite OEIS records, and give a correction
 to an intermediate estimate of Lamzouri, Li, and Soundararajan.
 \end{abstract}

@@ -4,13 +4,14 @@
 奇数 \(n>1\) に対し \(L=\log n\) を自然対数とする。一般化 Riemann 予想（GRH）の下で、次の上限以下のすべての素数底で強 Miller--Rabin テストを通過することと、\(n\) が素数であることは同値である。
 
 \begin{center}
-\begin{tabular}{@{}lll@{}}
+\small\begin{tabular}{@{}lll@{}}
 \toprule
 適用範囲 & 検査する素数底の上限 & 参照先\\
 \midrule
 全域 & \(2(\log_9 n)^2\) & 付録~\ref{app:mr-log-nine}\\
 全域 & \(\max\{2,L^2/4,(9090/33659)L^2-(53/4)L e^{-(L/11000)^2}\}\) & 主定理~\ref{thm:J}\\
 全域 & \(\max\{2,\MRQuadraticCoefficient{}L^2\}\) & 主定理~\ref{thm:I}\\
+全域 & \(B_*(L)\quad\text{(対数補正)}\) & 主定理~\ref{thm:fixed-short}\\
 \(L\le\MRQuarterLimit{}\) & \(\max\{2,L^2/4\}\) & 主定理~\ref{thm:mr-quarter-criterion}\\
 \(L\le\MRLowLimit{}\) & \(\max\{2,0.27L^2\}\) & 第~\ref{sec:mr-spline-global}節\\
 \bottomrule

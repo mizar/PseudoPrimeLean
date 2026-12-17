@@ -1,0 +1,68 @@
+\section{The logarithmically corrected cutoff}\label{sec:fixed-short}
+We prove Main Theorem~\ref{thm:fixed-short} by following the interval inequalities used in Lean.
+The correction is largest at low heights. For example, \(B_*(100)/100^2\simeq0.18633\).
+Since \(g_*(L)\to0.2713>d\), the quadratic bound \(B_d\) is smaller for sufficiently large inputs.
+
+\subsection{From endpoints to intervals}
+For \(L>0\),
+\[
+ \frac{\log(1+L/5.569)}{L}=\int_0^{1/5.569}\frac{du}{1+Lu}.
+\]
+The integral decreases with \(L\). Hence \(g_*\) increases, and so does the product of \(L^2\) and the positive coefficient \(\max\{0.16,g_*(L)\}\). Taking the maximum with 2 preserves monotonicity.
+Choose an integer \(m\le B_*(l)\) at the left endpoint of \([l,h]\).
+If all prime bases through \(B_*(L)\) pass, then all primes through \(m\) pass throughout the interval. We exclude composites under this hypothesis.
+
+The reduction \lean|fixedShort_witness_of_ranges| uses the following cover.\cite{MRFixed}
+Finite classification and the coefficient \(0.16\) handle \(L\le24.5\).
+Low-range comparisons cover \([24.5,645.606]\), and existing quadratic bounds extend the result to \(727.75\).
+For \(L\ge645.606\), we have \(g_*(L)\ge1/4\), so the quarter-square bound suffices outside the uniform class.
+For uniform triples we compare prime-power sums on \([727.75,6000]\) and \([8000,11000]\), with \lean|fixedShort_6000_8000| covering the gap.
+From \(11000\) to \(16044\) we use the K131 affine bound and thereafter \lean|fixedShort_from_16044|. Adjacent estimates include their common endpoints.
+
+\subsection{Counting zeros on five exceptional intervals}\label{proof:fixed-band}
+Table~\ref{tab:fixed-short} lists the five low intervals that need another comparison.
+Each row index specifies an autocorrelation kernel \(K\) and a common pair of tests \(f_\pm=K\pm b\).
+Write \(k=\widehat K(t)\) and \(v=\widehat b(t)\) for the real Fourier transforms at angular frequency \(t\).
+The conditions of \lean|UnitBandSpectrum| give the following bounds on the indicator of the band.
+\[
+ -(k-v)\le {\bf 1}_{t^2<1}\le k+v .
+\]
+Indeed, put \(w=t^2-\rho\). Inside the band, \(k=w^2p,\ v=1+w^2r,\ |r|\le p\), which also covers \(w=0\) without division.
+Outside, \(w\ge0.52,\ k\ge0\) and \(w^2v=(c_0+d_0w)k\).
+Since \(0\le c_0\le0.084\) and \(0\le d_0\le0.23\), we have \(0\le c_0+d_0w\le w^2\), giving \(0\le v\le k\).
+
+The main zero sum is strictly below \(\widehat K(0)\), excluding a central zero. Reflection pairs \(t\) with \(-t\), so the number \(Z\) of zeros in the band across the three characters, counted with multiplicity, is even.
+If the explicit formula bounds the zero sums of \(f_-,f_+\) above by \(A,B\), summation gives \(-A\le Z\le B\).
+
+\subsection{Endpoint certificates}
+For \(s=\pm1\) define the direct sum by
+\[
+ D_s(m)=\sum_{p^e\le179871}\frac{2\log p}{\sqrt{p^e}}\,
+ T_m(p,f_s(e\log p)),\qquad
+ T_m(p,y)=\begin{cases}3y&p\le m,\\ \min(3y,-y)&p>m.\end{cases}
+\]
+Here \(p\) is prime and \(e\ge1\) is integral. Passing fixes the value at the base \(p\), so the first branch still applies when \(p\le m<p^e\).
+Bounds on the correction at the knots and on its second derivative over 1210 cells of width \(1/100\) give an interpolation error at most \(1.6\cdot10^{-6}\), including knot rounding.
+The weights use 32 subdivisions per cell. The last two columns already deduct \(0.00846\) for interpolation and weight rounding.
+
+\begin{table}[htbp]\centering
+\caption{Cutoffs and lower bounds on the direct sums}\label{tab:fixed-short}
+\begin{tabular}{crrrr}\toprule
+Row & \([l,h]\) & \(m\) & \(D_-(m)\) & \(D_+(m)\)\\\midrule
+\(25\) & \([70.18113,70.24533]\) & \(800\) & \(154.5701\) & \(98.8876\)\\
+\(25\) & \([70.6733,70.67381]\) & \(811\) & \(155.3086\) & \(99.8630\)\\
+\(34\) & \([88.67645,88.67777]\) & \(1401\) & \(190.6379\) & \(136.7051\)\\
+\(34\) & \([88.87414,89.05285]\) & \(1409\) & \(191.2622\) & \(137.5812\)\\
+\(34\) & \([89.06984,89.15966]\) & \(1423\) & \(191.4399\) & \(137.8307\)\\
+\bottomrule\end{tabular}
+\end{table}
+
+With \(G_K\) the main gamma bound and \(G_b\) the first twelve correction terms, \lean|bandFiniteScore| evaluates
+\[
+ 2h(1+s b(0))+3(G_K+sG_b)-D_s(m)+0.016 .
+\]
+The last term allows \(0.01\) for the remaining prime powers and \(3\cdot0.002\) for the gamma remainder.
+Since \(f_s(0)\ge0\), the right endpoint \(h\) gives the largest value. Substitution of the tabulated lower bounds and gamma enclosures permits \((A,B)=(-46.1,47)\) on row 25 and \((-55,55.95)\) on row 34.
+Neither \([46.1,47]\) nor \([55,55.95]\) contains an even integer. This contradiction closes all five intervals.\cite{MRFixed}
+
+Thus every odd composite has a rejecting prime base at most \(B_*(L)\). For an odd prime, \(B_*(L)\le\max\{2,L^2\}<n\), so all tested prime bases pass. This proves Main Theorem~\ref{thm:fixed-short}. In Lean, contraposition of the forward implication of \lean|fixedShort_criterion| gives \lean|fixedShort_witness|.

@@ -263,7 +263,7 @@ For every odd composite \(n\) with \(9\le n\le e^L\), Theorems~\ref{thm:F} and~\
 
 The low-range bounds for all factorization types follow the
 \MRSourceLink{doc/MillerRabinBoundGrh.md}{coefficient table}
-in PseudoPrimeLean. Each pair \((U,c)\) gives \(q_{\mathrm{MR}}(n)\le cL^2\) under GRH for every odd composite with \(8\le L\le U\). Figure~\ref{fig:low-mr-envelope}(b) shows the 16 successive coefficients and the quarter-square bound that follows.
+in PseudoPrimeLean. Each pair \((U,c)\) gives \(q_{\mathrm{MR}}(n)\le cL^2\) under GRH for every odd composite with \(8\le L\le U\). Figure~\ref{fig:low-mr-envelope}(b) shows the 19 successive coefficients and the quarter-square bound that follows.
 
 The coefficient grid in increments of \(0.005\), verified by \lean|mr_low_step_bound|,
 gives endpoints \(24.89,27.588,30.68,34.6,36.28\) for coefficients
@@ -286,7 +286,7 @@ Endpoint \(U\) & Decimal \(U\) & Coefficient \(c\) & Decimal \(c\) & Source file
 
 For \(\log3000\le L\le560\), let \(c(L)\) be the smallest coefficient among rows with \(L\le U\). At \(L=U\), use the smaller coefficient from the row that includes that upper endpoint.
 
-Table~\ref{tab:low-mr-coefficients} applies to all types. For inputs of Theorems~\ref{thm:D} and~\ref{thm:E}, the coefficient \(4/25\) of Theorem~\ref{thm:D} is smaller than the table's value for \(24.5<L\le44\). On \(30.6<L\le34.6\), the table and Theorem~\ref{thm:E} both give \(1/5\), with a strict bound from the theorem. For \(34.6<L\le99\), Theorem~\ref{thm:E} also gives a smaller coefficient than the table. On their overlap \(20\le L\le44\), Theorem~\ref{thm:D} is stronger.
+Table~\ref{tab:low-mr-coefficients} applies to all types. For inputs of Theorems~\ref{thm:D} and~\ref{thm:E}, the coefficient \(4/25\) of Theorem~\ref{thm:D} is smaller than the table's value for \(24.5<L\le44\). On \(30.6<L\le34.6\) the table gives \(0.18\) or \(0.195\), below the coefficient \(1/5\) in Theorem~\ref{thm:E}. For \(34.6<L\le99\), Theorem~\ref{thm:E} also gives a smaller coefficient than the table. On their overlap \(20\le L\le44\), Theorem~\ref{thm:D} is stronger.
 
 Combining the all-type table with the finite classification using bases 2 and 3 and the quarter-square bound through logarithm \(\MRQuarterLimit\) gives the cumulative bound for \(N\ge9\)
 \[
@@ -328,7 +328,7 @@ For the types covered by Theorems~\ref{thm:D} and~\ref{thm:E}, \lean|least_rejec
 The derivative and single-endpoint argument given here for Theorem~\ref{thm:D} is a paper proof. \cite{R6,R7,R15}
 The three rational anchors of Theorem~\ref{thm:E} also enter the proof of \lean|half_log_shift_to_99| on \([30.6,99]\).
 
-The 16 pairs in Appendix~\ref{app:low-mr-envelope} were cross-checked between the project documentation and the Lean files listed in Table~\ref{tab:low-mr-coefficients}. The envelope \(H_{\mathrm{low}}\) and its cumulative bound are paper consequences of these theorems, the finite classification for small inputs, the quarter-square bound, and the quadratic envelope in Section~\ref{sec:mr-quadratic-envelope}. The reproduction instructions identify the main criteria covered by the Lean build and axiom audit.
+The 19 pairs in Appendix~\ref{app:low-mr-envelope} were cross-checked between the project documentation and the Lean files listed in Table~\ref{tab:low-mr-coefficients}. The envelope \(H_{\mathrm{low}}\) and its cumulative bound are paper consequences of these theorems, the finite classification for small inputs, the quarter-square bound, and the quadratic envelope in Section~\ref{sec:mr-quadratic-envelope}. The reproduction instructions identify the main criteria covered by the Lean build and axiom audit.
 
 The extra numerical part of Theorem~\ref{thm:E} is three rational comparisons. The endpoint for Theorem~\ref{thm:D} uses one rational certificate with a 16-term logarithm estimate. Appendices~\ref{ux5b9aux7406-e-ux306eux6709ux7406ux6bd4ux8f03ux3092ux518dux73feux3059ux308bux77edux3044ux30b3ux30fcux30c9} and~\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8} give short code to reproduce the appendix inequalities. These computations certify the displayed rational comparisons, while the analytic theorems and large-range searches are covered by their cited sources.
 

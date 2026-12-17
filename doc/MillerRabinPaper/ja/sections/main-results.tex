@@ -3,7 +3,7 @@
 
 \subsection{証人上界と主定理への接続}
 
-第~\ref{sec:mr-main-bounds}節の三つの判定を導くため、まず最小素数底証人を評価する。
+第~\ref{sec:mr-main-bounds}節の四つの判定を導くため、まず最小素数底証人を評価する。
 
 \begin{basicdefinition}[二次上界の関数]
 改良スプラインによる二次係数を \(d=\MRQuadraticCoefficient{}<c\) とし、一般の係数 \(\alpha\) について \(B_\alpha(L)=\max\{2,\alpha L^2\}\) と書く。
@@ -18,14 +18,16 @@ B_{d}(L)=\max\left\{2,d L^2\right\},\qquad B_c(L)=\max\left\{2,cL^2\right\}.
 \begin{basictheorem}[最小素数底証人の上界]\label{thm:mr-main-witness}
 GRH を仮定する。奇合成数 \(n>1\) と \(L=\log n\) に対して
 \[
-q_{\mathrm{MR}}(n)\le\min\{F(L),B_d(L)\}
+q_{\mathrm{MR}}(n)\le\min\{F(L),B_d(L),B_*(L)\}
 \]
 が成り立つ。また、\(L\le\MRQuarterLimit{}\) を満たす場合や、\(n\) が一様 Korselt 三素数積でない場合には、\(q_{\mathrm{MR}}(n)\le B_{1/4}(L)\) である。
 \end{basictheorem}
 
+対数補正 \(B_*\) の証人上界は第~\ref{sec:fixed-short}節で証明する。
+
 四分の一上界は、\(L\le\MRQuarterLimit{}\) では定理~\ref{thm:F}、非例外型では全域の証人定理に従う。定理~\ref{thm:C}は後者の \(L\ge8\) の評価を与える。
 残る一様型を第~\ref{sec:gaussian-target}節で扱い、全域の上界を第~\ref{proof:main-11}節で得る。
-二次上限を得るライブラリの証明は第~\ref{sec:mr-spline-global}節で扱う。証人上界から素数判定同値を導く（主定理~\ref{thm:J}・\ref{thm:I}・\ref{thm:mr-quarter-criterion}）。
+二次上限を得るライブラリの証明は第~\ref{sec:mr-spline-global}節で扱う。証人上界から素数判定同値を導く（主定理~\ref{thm:J}・\ref{thm:I}・\ref{thm:fixed-short}・\ref{thm:mr-quarter-criterion}）。
 累積最大値への適用は系~\ref{thm:mr-cumulative}に示す。
 
 \subsection{非例外型の四分の一評価}\label{ux975eux4f8bux5916ux578bux306eux56dbux5206ux306eux4e00ux8a55ux4fa1}
@@ -146,12 +148,12 @@ d L^2,&L>\MRQuarterLimit{}
 \begin{maincorollary}[累積最大値の上界]\label{thm:mr-cumulative}
 GRH の下で、任意の実数 \(N\ge9\) に対して
 \[
-Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N)\}
+Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N),B_*(\log N)\}
 \]
 が成り立つ。
 \end{maincorollary}
 
-定理~\ref{thm:mr-main-witness}と定理~\ref{thm:G}の点ごとの上界と \(F\)、\(B_d\) の非減少性から従う
+定理~\ref{thm:mr-main-witness}と定理~\ref{thm:G}の点ごとの上界と \(F\)、\(B_d\)、\(B_*\) の非減少性から従う
 （第~\ref{proof:cumulative-bound}節）。
 追加の型別評価と有限区間での係数改善は付録~\ref{app:additional-coefficients}にまとめる。
 \PaperInput{sections/interval-proofs}

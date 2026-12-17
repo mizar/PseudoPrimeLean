@@ -133,6 +133,9 @@ n\in\mathbb N,\ 9\le n\le N,\ n\text{ は奇合成数}\}
 
 \subsection{主結果と解析的な位置づけ}\label{ux4e3bux7d50ux679cux3068ux89e3ux6790ux7684ux306aux4f4dux7f6eux3065ux3051}\label{sec:mr-main-bounds}
 
+数論テンソル幾何の容量評価 \cite{OAIATG} が Dedekind ゼータ関数の ERH の証明 \cite{OAIERHPaper} にどう使われるかを第~\ref{sec:oai-overview}節で概説する。
+比較課題の解答は、そこで扱う Dirichlet GRH の Lean 定理を使い、以下の判定から GRH の仮定を外す。
+
 以下、一般化 Riemann 予想を GRH と略し、その具体的な仮定は第~\ref{sec:grh-assumption}節の Dirichlet \(L\) 関数の零点条件に固定する。
 
 \begin{basicdefinition}[証人上界の関数]
@@ -171,6 +174,21 @@ GRH を仮定する。\(n>1\) を奇数とし、\(L=\log n\) とおく。この�
 
 Lean の宣言は \lean|prime_millerRabin_027006127589021_criterion| である。
 
+\begin{mainwitnesstheorem}[対数補正による全域判定]\label{thm:fixed-short}
+GRH を仮定する。奇数 \(n>1\) に対して \(L=\log n\) とし、
+\[
+ g_*(L)=\MRFixedLimit-\frac{\MRFixedAmplitude}{L}\log(1+L/\MRFixedScale),
+ \qquad B_*(L)=\max\{2,L^2\max\{\MRFixedFloor,g_*(L)\}\}.
+\]
+とおく。このとき次の同値が成り立つ。
+\[
+ \left(\forall \text{ 素数 }p\le B_*(L),\ \operatorname{Pass}(n,p)\right)
+ \quad\Longleftrightarrow\quad n\text{ は素数}.
+\]
+\end{mainwitnesstheorem}
+
+証明は第~\ref{sec:fixed-short}節、Lean の解答は付録~\ref{app:fixed-short}に示す。
+
 \begin{mainwitnesstheorem}[有限範囲の四分の一判定]\label{thm:mr-quarter-criterion}
 GRH を仮定する。\(n>1\) を奇数とし、\(L=\log n\) とおく。\(L\le\MRQuarterLimit{}\) を仮定する。このとき次の同値が成り立つ。
 \[
@@ -191,7 +209,7 @@ Lamzouri--Li--Soundararajan（以下 LLS）の部分群外の小素数に対す�
 \(\log m\le\beta L\) のもとで元の入力に対する係数は \(C\beta^2\) になる。
 残る型には、区間ごとの有理認証と高域の解析評価を使い、全域上界を得る。\cite{R1,R2,R4}
 
-第~\ref{ux4e3bux7d50ux679c}節では、証人上界を用いて三つの素数判定を導き、系~\ref{thm:mr-cumulative}の累積上界を得る。
+第~\ref{ux4e3bux7d50ux679c}節では、証人上界を用いて四つの素数判定を導き、系~\ref{thm:mr-cumulative}の累積上界を得る。
 形式化との対応では、解析入力、有限証明書、棄却証人から判定同値への移行を、
 それぞれ現行の宣言と対応づける（第~\ref{sec:formalization}節）。
 低域の無条件上界に用いる最小強擬素数の閾値は第~\ref{sec:sequence-comparison}節、
@@ -203,6 +221,6 @@ Lamzouri--Li--Soundararajan（以下 LLS）の部分群外の小素数に対す�
 
 内部の証人定理を適用する際は、\(\mathcal S\) から原始指標の非自明零点形 \(\mathcal G\) を導く。この向きの含意を、例えば\hyperlink{proof:quarter-criterion-composite}{対数\MRQuarterLimit{}までの素数判定}で用いる。各結果に対応する Lean 宣言は第~\ref{sec:formalization}節に示す。\cite{G3,R2,R7}
 
-本稿では、公開ソースの定理、そこから導く紙上の系、および追加実装の状態を区別する。追加の区間評価に用いた紙上の証明と有理証明書の範囲は、対応する付録に記す。固定実装版の比較課題解答を増分ビルドし、四つの判定定理の推移的公理依存を確認した。対象は第~\ref{sec:formalization}節に示す。全ソースのクリーンビルドと公理依存の全件監査は未実施である。RH を含む短い Lean 抜粋は、引用した補題の定理文を固定 Mathlib 版と照合した。\cite{G5,G6}
+本稿では、公開ソースの定理、そこから導く紙上の系、および追加実装の状態を区別する。追加の区間評価に用いた紙上の証明と有理証明書の範囲は、対応する付録に記す。比較課題の解答を増分ビルドし、五つの判定定理の推移的公理依存を確認した。対象は第~\ref{sec:formalization}節に示す。全ソースのクリーンビルドと公理依存の全件監査は未実施である。RH を含む短い Lean 抜粋は、引用した補題の定理文を固定 Mathlib 版と照合した。\cite{G5,G6}
 
 LLS からの解析入力については、著者による旧版訂正と、訂正版 v3 の中間評価・核条件・適用範囲の点検を区別する。後述する MR の有限区間上界は、定理1.3の小指数の結論を用いず、原始偶指標の具体的な明示公式に基づく。この依存関係と修正を要する箇所は、LLS の解析評価を扱う節で詳述する。\cite{B3,L1,R7,R15}
