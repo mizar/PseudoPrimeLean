@@ -5,8 +5,8 @@
 | 確認したいこと | 手順 | 得られる証拠 |
 | --- | --- | --- |
 | 原稿と配布物の整合 | [配布ファイルと検査記録を照合する](#配布ファイルと検査記録を照合する) | `maintain.py --check` で日英原稿と共通入力を確認し、`check-verification.py --paper-only` で配布物のハッシュと保存済みの公理検査記録を照合する。 |
-| 掲載した四つの判定を手元で検査 | [掲載した四つの判定を検証する](#掲載した四つの判定を検証する) | 解答の増分ビルドと、その環境で取得した推移的公理依存。 |
-| 四定理の出題と解答の照合・外部カーネルの検査 | [Linuxで定理文と証明を照合する](#linuxで定理文と証明を照合する) | クリーンビルド、定理文の照合、公理依存の検査、各カーネルによる判定。 |
+| 掲載した五つの判定を手元で検査 | [掲載した五つの判定を検証する](#掲載した五つの判定を検証する) | 解答の増分ビルドと、その環境で取得した推移的公理依存。 |
+| 五定理の出題と解答の照合・外部カーネルの検査 | [Linuxで定理文と証明を照合する](#linuxで定理文と証明を照合する) | クリーンビルド、定理文の照合、公理依存の検査、各カーネルによる判定。 |
 
 個別の経過時間の合計、並列実行の開始から終了までの時間、単一プロセスのピーク私有メモリは、それぞれ別の指標です。実測値の対象は [verification.json](verification.json) で確認できます。
 
@@ -32,7 +32,7 @@ Get-FileHash ./.tmp/mr-paper-build/en/MR_Paper_EN.pdf -Algorithm SHA256
 
 ## 日英の原稿を更新する
 
-章と付録の順序は `shared/contents.tex`、参考文献は `shared/references.tex`、主要係数と低域16区間の表は `shared/bounds.json` で管理します。図とLeanの抜粋は両版の共通入力です。Leanの抜粋はComparatorの解答から生成します。
+章と付録の順序は `shared/contents.tex`、参考文献は `shared/references.tex`、主要係数と低域19区間の表は `shared/bounds.json` で管理します。図とLeanの抜粋は両版の共通入力です。判定定理とGRHの証明はComparatorの解答から、GRHとERHの定義はライブラリから抜粋します。生成時には対数補正の証明で使う5区間の端点と素数冪和の下界もLeanのソースと照合します。
 
 数値やLeanの宣言を更新したら、`maintain.py --generate` で共通入力を再生成します。`--check` は日英それぞれの原稿と章から読み込まれるファイル、共通入力、抜粋した宣言を前回のハッシュと照合します。訳文と原文の主張を人が照合したあと、対象の章や共通入力を `--section` で指定して記録してください。全体を確認した場合は `--section` を省略できます。
 
@@ -64,9 +64,11 @@ CSVは OEIS A006945 と A014233 に基づく原稿用のデータです。
 
 ## Leanの参照先
 
-日英のPDFが参照する自プロジェクトの93ファイルについて、固定コミットにパスが存在することを確認しました。固定コミットは照合時点の公開ブランチの履歴に含まれます。全域二次上界の証明を含む `RefinedGapClosure.lean` は、公開URLから取得した内容が対応するGitオブジェクトと一致しました。照合した版は [verification.json](verification.json) に記録しています。
+日英のPDFでは、PseudoPrimeLeanのソースを `master` ブランチのパスで参照します。リンク先は更新されるため、検証時の実装を読むには [verification.json](verification.json) の `publication.implementation_revision` を使ってください。掲載したパスは手元のソースと照合しました。`published_reference_audit` は旧版の公開URLを調べた記録です。
 
-GRHと強Miller–Rabinテストの定義は作業ツリーの [出題](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.lean) と [解答](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean) に照合しています。判定定理と証明の抜粋は解答に従います。四分の一上限は `log n ≤ 679.09025`、全域の二次上限の係数は `0.27006127589021` です。Gaussian補正形の二次項の係数は `9090/33659` です。全域の二次判定は `log n ≥ 8` の改良スプライン評価と小入力の四分の一評価を接続します。極の下界には [RefinedFixedTail.lean](../../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedFixedTail.lean) の `refined_correlation_pole_certified` を使います。対象宣言と検証の範囲は原稿の「形式化との対応と再現性」を参照してください。
+強Miller–Rabinテストと五つの判定の定理文は [出題](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.lean) を参照してください。[解答](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean) では、OAIの定理からライブラリのGRHを導いて各判定に適用します。呼び出し側でGRHを仮定する必要はありません。対数補正を使う判定の証人上界と素数判定の同値は [FixedShortFinal.lean](../../PseudoPrime/PrimeTestBounds/MillerRabin/FixedShortFinal.lean) にあります。
+
+数論テンソル幾何の下界は [Arithmetic tensor geometry（382）](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf)、数体のERHとその帰結は [The extended Riemann hypothesis for Dedekind zeta functions（384）](https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf) の定理1.1と系1.2を参照してください。論文では、ERHの各形式の同値、Dirichlet指標に対するGRHの各形式の同値、ERHからGRHへの含意を分けて説明しています。
 
 ## 配布ファイルと検査記録を照合する
 
@@ -78,9 +80,9 @@ python ./doc/MillerRabinPaper/check-verification.py
 
 配布PDFと図のPDFはファイルのバイト列を照合します。原稿などのテキストは、チェックアウト時に改行コードだけが変わった場合も照合できます。このコマンドは保存した公理検査の出力を記録中の対象宣言と照合します。有限認証の入力を取得した後は、入力ディレクトリを引数に渡してSHA-256を照合できます。Leanを起動して公理依存を確かめる手順は次節にあります。
 
-## 掲載した四つの判定を検証する
+## 掲載した五つの判定を検証する
 
-PseudoPrimeリポジトリのルートで次のコマンドを実行すると、Comparatorの解答を対象にLakeの増分ビルドを行い、論文に掲載した四定理に対して `#print axioms` を実行します。四定理の公理依存がそれぞれ `propext`、`Classical.choice`、`Quot.sound` と一致したときに成功します。
+PseudoPrimeリポジトリのルートで次のコマンドを実行すると、Comparatorの解答を対象にLakeの増分ビルドを行い、論文に掲載した五定理に対して `#print axioms` を実行します。五定理の公理依存がそれぞれ `propext`、`Classical.choice`、`Quot.sound` と一致したときに成功します。
 
 ~~~powershell
 & ./doc/MillerRabinPaper/verify-lean.ps1
@@ -88,15 +90,15 @@ PseudoPrimeリポジトリのルートで次のコマンドを実行すると、
 
 既定の出力先は `.tmp/mr-paper-lean-audit/` です。`build.log` と `axioms.log` に実行結果を保存し、`environment.json` にソースのコミット、未コミットの変更一覧、Leanのバージョン、mathlibの固定リビジョン、実行した引数を記録します。固定版の検証記録を作るときは、そのコミットの作業ツリーで実行し、`workingTreeChanges` が空であることを確認して三つのファイルを保存してください。
 
-配布PDFと原稿のSHA-256、対象ビルドの環境と出力、公理検査の入力と出力を [verification.json](verification.json) に保存しました。4判定の増分ビルド時に作業ツリーで変更されていたのは論文のファイルです。追加のライブラリ定理8件は既存のLean成果物から公理依存を確認しました。
+配布PDFと原稿のSHA-256、ビルド環境と出力、公理検査の入力と出力を [verification.json](verification.json) に保存しました。五つの判定は、未変更の作業ツリーでLean 4.37.0を使って増分ビルドしたものです。証人上界やChebyshev評価など14件についても、公理依存を確認しました。
 
-GRH節については、四つの定式化をつなぐ三同値、法1とRHの同値、ゼータ関数によるRHの同値、GRHからRHへの帰着を型検査しました。対応する既存宣言6件の公理依存も確認し、Leanの入力と出力を同じ検査記録に保存しました。
+GRH節では、OAIの定式化を含む同値やRHへの帰着に関する7件と、数体のERHの同値やDirichlet指標への帰着に関する4件を検査しました。型検査の入力と公理依存の出力は、それぞれ `grh_formulation_audit` と `number_field_audit` にあります。
 
-四定理の証明はPseudoPrimeとMathlibのソースを使ってLeanでビルドします。外部カーネルにはLeanが書き出した証明項と依存宣言を渡して再検査します。[外部Leanライブラリの利用方針](../ReviewPolicy/architecture/placement-imports.md)
+五定理の証明はPseudoPrime、Mathlib、OAIのソースを使ってLeanでビルドします。外部カーネルにはLeanが書き出した証明項と依存宣言を渡して再検査します。[外部Leanライブラリの利用方針](../ReviewPolicy/architecture/placement-imports.md)
 
 ### Linuxで定理文と証明を照合する
 
-`bubblewrap` が使えるLinuxで、対象のコミットを新規にチェックアウトし、ビルド前に一般ユーザーで次を実行します。`lake comparator` は、設定に列挙した四定理について、問題側と解答側の定理文を照合し、解答の公理依存と証明項を検査します。`--paranoid` を付けると、標準のLeanカーネルに加え、ツールチェーン付属の検査器すべてが証明を検査します。[Lakeの検証コマンド](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/)
+`bubblewrap` が使えるLinuxで、対象のコミットを新規にチェックアウトし、ビルド前に一般ユーザーで次を実行します。`lake comparator` は、設定に列挙した五定理について、問題側と解答側の定理文を照合し、解答の公理依存と証明項を検査します。`--paranoid` を付けると、標準のLeanカーネルに加え、ツールチェーン付属の検査器すべてが証明を検査します。[Lakeの検証コマンド](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/)
 
 ~~~sh
 mkdir -p .tmp/mr-paper-comparator
@@ -107,20 +109,20 @@ lake comparator --paranoid --json \
 
 終了コードが0であることを確かめ、`report.json` と実行時のコミット、`lean --version` の出力を保存します。JSONには定理文の照合、公理依存、カーネルごとの判定が記録されます。
 
-次のコマンドで、JSONの対象が掲載した四定理と一致すること、隔離実行、定理文の照合、公理依存、六つの検査器の判定を確認できます。
+次のコマンドで、JSONの対象が掲載した五定理と一致すること、隔離実行、定理文の照合、公理依存、六つの検査器の判定を確認できます。
 
 ~~~sh
 python ./doc/MillerRabinPaper/check-verification.py --paper-only \
   --comparator-report .tmp/mr-paper-comparator/report.json
 ~~~
 
-Windowsでも、WSLのLinux環境で `bubblewrap` が動作すれば、この手順を実行できます。WSL上のUbuntuで、論文と同じLean 4.37.0-rc2を使って自然数の加法の交換法則を検査しました。定理文と公理依存の検査が通り、標準のLeanカーネルと同梱の五つの検査器が証明を受理しました。同じ名前で別の命題を証明した解答は、定理文の照合で不合格になりました。
+Windowsでも、WSLのLinux環境で `bubblewrap` が動作すれば、この手順を実行できます。WSL上のUbuntuで、旧版で使用したLean 4.37.0-rc2を使って自然数の加法の交換法則を検査しました。定理文と公理依存の検査が通り、標準のLeanカーネルと同梱の五つの検査器が証明を受理しました。同じ名前で別の命題を証明した解答は、定理文の照合で不合格になりました。
 
 ### Windowsで同梱の検査器を使う
 
-Windowsでは、上の `verify-lean.ps1` で解答をビルドして公理依存を調べた後、四定理の証明項とその依存宣言を `leanexport` でNDJSONに書き出せます。次の例はPowerShell 7.4以降で実行します。Leanとは別の実装であるlean4leanとNanodaが、同じエクスポートを読み込んで検査します。この手順の対象は解答側の証明項です。問題側との定理文の照合には、上のLinux手順を使います。[Lean配布の外部カーネル](https://lean-lang.org/doc/reference/latest/External-Kernels/)
+Windowsでは、上の `verify-lean.ps1` で解答をビルドして公理依存を調べた後、五定理の証明項とその依存宣言を `leanexport` でNDJSONに書き出せます。次の例はPowerShell 7.4以降で実行します。Leanとは別の実装であるlean4leanとNanodaが、同じエクスポートを読み込んで検査します。この手順の対象は解答側の証明項です。問題側との定理文の照合には、上のLinux手順を使います。[Lean配布の外部カーネル](https://lean-lang.org/doc/reference/latest/External-Kernels/)
 
-Windowsで小さな定理 `Nat.add_comm` を書き出し、lean4leanとNanodaの両方が受理することを確認しました。本論文の四定理をまとめた試験と、底9の判定だけを対象にした試験では、いずれも `leanexport` の私有メモリが19 GiBを超えたため途中で停止しました。本論文の四定理を外部カーネルで検査した場合の判定は未確認です。
+Windowsで小さな定理 `Nat.add_comm` を書き出し、lean4leanとNanodaの両方が受理することを確認しました。旧版の四定理をまとめた試験と、底9の判定だけを対象にした試験では、いずれも `leanexport` の私有メモリが19 GiBを超えたため途中で停止しました。本論文の五定理を外部カーネルで検査した場合の判定は未確認です。
 
 WindowsのLean 4.37.0-rc2で生成した `.olean` を、WSL上のLean 4.37.0-rc2で読み込む方法も試しました。仮想アドレス空間を12 GiBに制限した試験は、依存ファイルをメモリにマップできずに終了しました。制限を調整した再試験は、証明項を書き出す前にスレッド生成エラーで終了しました。再試験で観測した常駐メモリのピークは3.76 GiBでした。[検証記録](verification.json)
 

@@ -148,23 +148,29 @@ def main():
     source_options.add_argument("--work-source-dir", type=Path, help="check the anchor inputs extracted from PseudoPrimeWork")
     parser.add_argument("--grid-source-dir", type=Path, help="check the grid inputs extracted from PseudoPrimeWork")
     parser.add_argument("--replay-dir", type=Path, help="also check the generated Lean sources in this replay directory")
-    parser.add_argument("--comparator-report", type=Path, help="also check the JSON report for the four paper criteria")
+    parser.add_argument("--comparator-report", type=Path, help="also check the JSON report for the five paper criteria")
     args = parser.parse_args()
     record = json.loads(args.manifest.read_text(encoding="utf-8"))
     if record["schema_version"] != 1:
         raise ValueError("Unsupported verification record version")
 
     check_paper(record["publication"])
+    config = None
+    if not args.paper_only or args.comparator_report is not None:
+        config = json.loads(COMPARATOR_CONFIG.read_text(encoding="utf-8"))
     audited = 0
     for key, count in (
-        ("comparator_incremental_build", 4),
-        ("additional_library_axiom_audit", 8),
-        ("grh_formulation_audit", 6),
+        ("comparator_incremental_build", 5),
+        ("additional_library_axiom_audit", 14),
+        ("grh_formulation_audit", 7),
+        ("number_field_audit", 4),
     ):
         audit = record[key]
         declarations = re.findall(r"(?m)^#print axioms (\S+)$", audit["axiom_input"])
         if len(set(declarations)) != count or len(declarations) != count:
             raise ValueError(f"Expected {count} distinct audit declarations in {key}")
+        if key == "comparator_incremental_build" and config is not None and declarations != config["theorem_names"]:
+            raise ValueError("Audited criteria differ from the Comparator configuration")
         if namespace := audit.get("namespace"):
             declarations = [f"{namespace}.{declaration}" for declaration in declarations]
         audited += check_axioms(audit["axiom_log"], declarations, key)
@@ -215,14 +221,9 @@ def main():
     if "wsl_comparator_smoke" in record:
         check_comparator_smoke(record["wsl_comparator_smoke"])
     if args.comparator_report is not None:
-        config = json.loads(COMPARATOR_CONFIG.read_text(encoding="utf-8"))
-        audit = record["comparator_incremental_build"]
-        declarations = re.findall(r"(?m)^#print axioms (\S+)$", audit["axiom_input"])
-        if config["theorem_names"] != declarations:
-            raise ValueError("Comparator configuration differs from the paper's four audited criteria")
         report = json.loads(args.comparator_report.read_text(encoding="utf-8"))
         check_accepted_comparator(report, config)
-        print(f"Comparator report: {len(declarations)} paper criteria, {len(PARANOID_KERNELS)} passing checkers.")
+        print(f"Comparator report: {len(config['theorem_names'])} paper criteria, {len(PARANOID_KERNELS)} passing checkers.")
 
     if args.work_source_dir is not None:
         check_replay_sources(args.work_source_dir.resolve(), replay["available_source_files"], "Replay")
