@@ -57,6 +57,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortGrid
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortInterpolation
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowZero
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortPsiError
+public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortRows
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortTickChain
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeightedBoundary
 public import PseudoPrime.PrimeTestBounds.MillerRabin.CoefficientPrefix274
