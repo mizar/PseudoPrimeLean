@@ -4,7 +4,7 @@
 
 | 図 | 表す上界・比較 | 本文のまとめ | 生成スクリプト |
 |---|---|---|---|
-| [MR上界](mr_upper_bound_comparison.svg) | 区間ごとの上界とFixedShortの対数補正の小さい方を、最小拒否素数の記録やGaussian上界と比較する | [MR比較グラフ](../MillerRabinBoundGrh.md#比較グラフ) | [plot_mr_comparison.py](../../scripts/plot_mr_comparison.py) |
+| [MR上界](mr_upper_bound_comparison.svg) | 区間ごとの上界とFixedShortの対数補正の小さい方を、最小拒否素数の記録や係数 $9090/33659$ の二次上界と比較する | [MR比較グラフ](../MillerRabinBoundGrh.md#比較グラフ) | [plot_mr_comparison.py](../../scripts/plot_mr_comparison.py) |
 | [MR全域累積](mr_cumulative_high_comparison.svg) | 区間ごとの累積上界とFixedShortの小さい方を対数の二乗で割って示す | [MR累積上界](../MillerRabinBoundGrh.md#累積上界) | [plot_mr_comparison.py](../../scripts/plot_mr_comparison.py) |
 | [非1値証人](qne1_upper_bound_comparison.svg) | $Q_{\ne1}(B)$ と上界 $U_{\ne1}(B)$ | [PseudoSquare](../PseudoSquare.md#証人別の上界式の適用区間と比較)・[Selfridge](../SelfridgeBoundGrh.md#累積上界の適用区間と図) | [plot_qne1_comparison.py](../../scripts/plot_qne1_comparison.py) |
 | [負値証人](qneg1_upper_bound_comparison.svg) | $Q_{-1}(B)$ と上界 $U_{-1}(B)$ | [PseudoSquare](../PseudoSquare.md#証人別の上界式の適用区間と比較)・[Selfridge](../SelfridgeBoundGrh.md#累積上界の適用区間と図) | [plot_qneg1_comparison.py](../../scripts/plot_qneg1_comparison.py) |

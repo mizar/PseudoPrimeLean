@@ -32,11 +32,6 @@ PREFIX_COEFFICIENTS = np.array([
 ])
 
 
-def gaussian_upper(L: np.ndarray) -> np.ndarray:
-    """Active term of the Gaussian criterion for L > 663."""
-    return QUADRATIC_COEFFICIENT * L**2 - (53 / 4) * L * np.exp(-(L / 11000)**2)
-
-
 def fixed_short_upper(L: np.ndarray) -> np.ndarray:
     """FixedShort prime-base cutoff for positive logarithmic heights."""
     coefficient = 0.2713 - (2.888 / L) * np.log1p(L / 5.569)
@@ -91,7 +86,7 @@ def load_records() -> tuple[list[int], list[int]]:
 
 def samples(lower: float, upper: float, count: int) -> np.ndarray:
     """Include both sides of every discontinuity inside the plotted interval."""
-    switches = np.r_[math.log(2047), math.log(3000), PREFIX_ENDS, 663, QUARTER_END, ENDPOINTS]
+    switches = np.r_[math.log(2047), math.log(3000), PREFIX_ENDS, QUARTER_END, ENDPOINTS]
     points = np.unique(np.concatenate((np.geomspace(lower, upper, count), switches,
                                       np.nextafter(switches, -np.inf),
                                       np.nextafter(switches, np.inf), [lower, upper])))
@@ -107,31 +102,16 @@ def save_figure(fig: plt.Figure, stem: Path) -> None:
     plt.close(fig)
 
 
-def plot_reference_bounds(
+def plot_quadratic_reference(
     ax: plt.Axes, x: np.ndarray, L: np.ndarray, *, normalized: bool = False
 ) -> None:
-    """Show both inputs to the envelope alongside the older reference curves."""
+    """Compare the combined envelope with the uniform quadratic bound."""
     scale = L**2 if normalized else np.ones_like(L)
-    ax.plot(x, prefix_upper(L) / scale, color="#778395", linewidth=1.4,
-            label=r"Piecewise $H(L)/L^2$" if normalized else r"Piecewise $U_{\mathrm{new}}(n)$",
-            zorder=2)
-    ax.plot(x, fixed_short_upper(L) / scale, color="#18733c", linestyle=(0, (5, 3)),
-            linewidth=1.6, label=r"FixedShort $B_*(L)/L^2$" if normalized else r"FixedShort $B_*(L)$",
-            zorder=4)
-    gaussian = L >= 663
-    ax.plot(x[gaussian], gaussian_upper(L[gaussian]) / scale[gaussian],
-            color="#135c72", linestyle="--", linewidth=1.3, label="Gaussian bound")
     quadratic_label = (r"$9090/33659$" if normalized
                        else r"$\max\{2,\frac{9090}{33659}L^2\}$")
-    quarter_label = (rf"$1/4$, $L\leq{QUARTER_END:.5f}$" if normalized
-                     else rf"$\max\{{2,\frac{{1}}{{4}}L^2\}}$, $L\leq{QUARTER_END:.5f}$")
     ax.plot(x, np.maximum(2.0, QUADRATIC_COEFFICIENT * L**2) / scale,
             color="#333333", linestyle=":", linewidth=1.7, zorder=4,
             label=quadratic_label)
-    quarter = L <= QUARTER_END
-    ax.plot(x[quarter], np.maximum(2.0, .25 * L[quarter]**2) / scale[quarter],
-            color="#8d48a3", linestyle="-.", linewidth=1.3, zorder=5,
-            label=quarter_label)
 
 
 def plot_cumulative(output_dir: Path) -> None:
@@ -141,7 +121,7 @@ def plot_cumulative(output_dir: Path) -> None:
     fig, ax = plt.subplots(figsize=(10, 5.5))
     ax.semilogx(L, cumulative / L**2, color="#d55e00", linewidth=3, zorder=3,
                 label=r"$\min(H(L), B_*(L))/L^2$")
-    plot_reference_bounds(ax, L, L, normalized=True)
+    plot_quadratic_reference(ax, L, L, normalized=True)
     ax.set(xlabel=r"$L=\ln N$", ylabel=r"Upper bound divided by $L^2$",
            title="Cumulative bounds across logarithmic scales")
     ax.set_xlim(math.log(3000), 1e15)
@@ -161,7 +141,7 @@ def plot_pointwise(output_dir: Path, max_power: int) -> None:
     fig.subplots_adjust(left=.09, right=.95, top=.87, bottom=.13)
     ax.plot(np.log(L), upper, color="#d55e00", linewidth=3,
             label=r"$\min(U_{\mathrm{new}}(n), B_*(L))$", zorder=3)
-    plot_reference_bounds(ax, np.log(L), L)
+    plot_quadratic_reference(ax, np.log(L), L)
     ax.step(np.log(record_L), ps, where="post", color="#007f80", linewidth=2, zorder=5)
     ax.scatter(np.log(record_L), ps, s=27, color="#007f80", zorder=7,
                label=r"Record points $Q_{\mathrm{MR}}(N)$ (OEIS A006945; prime bases 2, 3, 5, …)")
@@ -182,11 +162,11 @@ def plot_pointwise(output_dir: Path, max_power: int) -> None:
     top.tick_params(axis="x", colors="#536780", labelsize=10, pad=5)
     ax.legend(loc="upper left", framealpha=.97, fontsize=9)
     ax.set_title("Miller–Rabin: least-prime witness bounds", pad=46)
-    inset = ax.inset_axes([.06, .445, .30, .245])
+    inset = ax.inset_axes([.06, .51, .34, .29])
     inset_L = samples(math.log(3000), QUARTER_END, 2000)
     inset.semilogx(inset_L, pointwise_upper(inset_L) / inset_L**2,
                   color="#d55e00", linewidth=3, zorder=3)
-    plot_reference_bounds(inset, inset_L, inset_L, normalized=True)
+    plot_quadratic_reference(inset, inset_L, inset_L, normalized=True)
     inset.set_xlim(math.log(3000), QUARTER_END)
     inset.set_ylim(.15, .278)
     inset.yaxis.set_major_locator(FixedLocator([.16, .20, .24, .27]))
