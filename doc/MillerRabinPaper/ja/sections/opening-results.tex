@@ -8,57 +8,72 @@
 \toprule
 適用範囲 & 検査する素数底の上限 & 参照先\\
 \midrule
-全域 & \(2(\log_9 n)^2\) & 付録~\ref{app:mr-log-nine}\\
-全域 & \(\max\{2,L^2/4,(9090/33659)L^2-(53/4)L e^{-(L/11000)^2}\}\) & 主定理~\ref{thm:J}\\
-全域 & \(\max\{2,\MRQuadraticCoefficient{}L^2\}\) & 主定理~\ref{thm:I}\\
-全域 & \(B_*(L)\quad\text{(対数補正)}\) & 主定理~\ref{thm:fixed-short}\\
+全域 & \(B_d(L)\)（二次上限） & 主定理~\ref{thm:I}\\
+全域 & \(F(L)\)（Gaussian 補正） & 主定理~\ref{thm:J}\\
+全域 & \(B_*(L)\)（対数補正） & 主定理~\ref{thm:fixed-short}\\
 \(L\le\MRQuarterLimit{}\) & \(\max\{2,L^2/4\}\) & 主定理~\ref{thm:mr-quarter-criterion}\\
 \(L\le\MRLowLimit{}\) & \(\max\{2,0.27L^2\}\) & 第~\ref{sec:mr-spline-global}節\\
+全域 & \(2(\log_9 n)^2\) & 付録~\ref{app:mr-log-nine}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\(L\le\MRConditionalFiniteLimit{}\) まで係数 \(0.27\) を使う公開定理は、GRH に加えて区間全体の片側 Chebyshev 評価を仮定する（第~\ref{sec:mr-spline-global}節）。
+\paragraph{上限の選び方}
+最初の三行の式は要旨にある。入力の \(L\) に適用できる行のうち、最小の上限を \(X\) とする。
+\(X\) は底の値の上限である。例えば \(9<X<10\) なら、試す素数は \(2,3,5,7\) の四つで済む。
+一つでも棄却すればそこで終了する。すべて通過すれば \(n\) は素数である。
+第~\ref{sec:roadmap-criterion}節では \(n=2047\) を例に計算する。
 
-表の上限と係数表の包絡は、具体的な検査上限の計算に使える。\(L\le\MRQuarterLimit{}\) で四分の一より小さい有理係数が存在するという結果は、係数の値を指定しない（第~\ref{sec:gaussian-target}節）。累積最大値には、それ以前の入力に対する上界も保持する（第~\ref{proof:cumulative-bound}節）。
+\paragraph{適用範囲の読み方}
+\(L>\MRQuarterLimit\) で四分の一上限まで通過しても、一様 Korselt 三素数積の可能性が残る
+（定理~\ref{thm:C}）。この場合も、適用できる行から選んだ \(X\) まで調べれば、因数分解は要らない。
+係数 \(0.27\) を \(L\le\MRConditionalFiniteLimit\) まで延ばす定理には、区間全体での片側 Chebyshev 評価が別途必要である（第~\ref{sec:mr-spline-global}節）。
 
-\(L>\MRQuarterLimit{}\) で四分の一上限以下の全素数底が通過した場合、GRH の下で残る可能性は、
-素数と一様 Korselt 三素数積である（定理~\ref{thm:C}）。三素数積の具体例と三つの条件は第~\ref{sec:ukt-details}節で説明する。
-入力の型を調べずに判定を完了するには、Gaussian 上限 \(F(L)\) まで検査を続ければよい
-（主定理~\ref{thm:J}）。Gaussian 補正は最終上限の \(L\) に対する関数形を指す。全域の二次上限は、ライブラリの改良スプラインによる判定と小入力の四分の一評価を接続して得る（第~\ref{sec:mr-spline-global}節）。四分の一上限による判定を全域に延長するために残るのは、
-\(L>\MRQuarterLimit{}\) の一様型に対する証人評価である。
-
-証明では、合成数が検査範囲の全底を通過すると仮定する。一様型以外では素因子の局所条件から小さい棄却底が得られる。一様型では全通過により三つの二次指標がそろうため、重み付き素数和に下界が生じる。GRH の下で零点を扱う明示公式から同じ和の上界を求め、両立しないことを示す。これで合成数には検査範囲内の棄却素数底が存在する。素数入力では、検査する素数底が入力より小さいことを確認できるため、そのすべてを通過する。第~\ref{sec:mr-proof-roadmap}節で一回のMRテストからこの比較までをたどる。
+\paragraph{証明の要点}
+合成数がすべての検査に通ると仮定する。一様型以外では、素因子ごとの通過条件から小さい棄却底を得る。
+一様型では、三つの二次指標が検査した素数上で一致する。この一致から重み付き素数冪和の下界を求めると、GRH の下で明示公式から得た上界を超える。
+従って、どちらの型にも検査範囲内に証人がある。
 
 \paragraph{目的別の読み方}
 \begin{center}\small
-\begin{tabular}{@{}p{.24\linewidth}p{.70\linewidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.22\linewidth}>{\raggedright\arraybackslash}p{.63\linewidth}r@{}}
 \toprule
-目的 & 読む順序 \\
+目的 & 読む順序 & 開始頁\\
 \midrule
-判定上限を使う &
+判定の手順 &
 \hyperref[ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea]{通過条件と最小証人}
 \(\to\) \hyperref[sec:mr-main-bounds]{主要な上界}
-\(\to\) \hyperref[sec:mr-integer-cutoff]{整数の検査上限}。Leanの宣言は付録~\ref{app:mr-comparator}。\\
-証明の仕組みを学ぶ &
+\(\to\) \hyperref[sec:mr-integer-cutoff]{整数の検査上限}。Leanの宣言は付録~\ref{app:mr-comparator}。 & \pageref{ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea}\\
+\addlinespace[.65em]
+証明の流れ &
 \hyperref[sec:mr-proof-roadmap]{検査の実例と証明の見取り図}
 \(\to\) \hyperref[sec:grh-assumption]{GRHの定式化}
-\(\to\) \hyperref[sec:ukt-details]{三素数積の実例と条件}。\\
-全域二次係数の導出を追う &
+\(\to\) \hyperref[sec:ukt-details]{三素数積の実例と条件}。 & \pageref{sec:mr-proof-roadmap}\\
+\addlinespace[.65em]
+ERH と GRH &
+\hyperref[sec:grh-assumption]{臨界帯の零点条件} \(\to\) \hyperref[thm:grh-of-erh]{円分体への帰着} \(\to\) \hyperref[sec:grh-external]{OAI の定理と Lean の仮定}。 & \pageref{sec:grh-assumption}\\
+\addlinespace[.65em]
+二次係数 &
 \hyperref[thm:G]{二次上界}
 \(\to\) \hyperref[sec:mr-spline-global]{改良スプラインによる三つの区間の接続}
-\(\to\) \hyperref[sec:formalization]{Leanの宣言との対応}。\\
-Gaussian補正の効果を調べる &
+\(\to\) \hyperref[sec:formalization]{Leanの宣言との対応}。 & \pageref{thm:G}\\
+\addlinespace[.65em]
+対数補正 &
+\hyperref[thm:fixed-short]{上限 \(B_*(L)\)} \(\to\) \hyperref[proof:fixed-band]{零点数の偶奇} \(\to\) \hyperref[tab:fixed-short]{五つの区間の数値}。 & \pageref{thm:fixed-short}\\
+\addlinespace[.65em]
+Gaussian 補正 &
 \hyperref[sec:mr-main-bounds]{上限 \(F(L)\) の式}
-\(\to\) \hyperref[sec:gaussian-target]{補正形の証明と区間ごとの評価}。\\
-四分の一上界の適用域を調べる &
+\(\to\) \hyperref[sec:gaussian-target]{補正形の証明と区間ごとの評価}。 & \pageref{sec:mr-main-bounds}\\
+\addlinespace[.65em]
+四分の一上界 &
 \hyperref[thm:C]{非例外型の全域上界}
 \(\to\) \hyperref[sec:quarter-uniform-intervals]{一様型の低域の接続}
-\(\to\) \hyperref[proof:main-10]{最後の階段区間と判定同値}。\\
-有限底集合で判定できる範囲を調べる &
+\(\to\) \hyperref[proof:main-10]{最後の階段区間と判定同値}。 & \pageref{thm:C}\\
+\addlinespace[.65em]
+固定した底集合 &
 \hyperref[proof:cumulative-bound]{最小証人と累積最大値の上界}
 \(\to\) \hyperref[sec:sequence-comparison]{有限範囲の記録との比較}
-\(\to\) \hyperref[sec:agp-finite-bases]{底集合を通過する合成数の構成}。\\
+\(\to\) \hyperref[sec:agp-finite-bases]{底集合を通過する合成数の構成}。 & \pageref{proof:cumulative-bound}\\
 \bottomrule
 \end{tabular}
 \end{center}

@@ -1,16 +1,17 @@
 \begin{abstract}
-Let \(q_{\mathrm{MR}}(n)\) be the least prime base that rejects an odd composite
-\(n\) in the strong Miller--Rabin test, and put \(L=\log n\).
-Assume the generalized Riemann hypothesis (GRH) for Dirichlet \(L\)-functions
-and set \(c=\MRGaussianCoefficient\). Then every odd composite satisfies
+How far must we test prime bases to decide whether an odd integer is prime?
+Let \(q_{\mathrm{MR}}(n)\) be the least prime base rejecting an odd composite \(n\)
+in the strong Miller--Rabin test. Write \(L=\log n\). Under the generalized
+Riemann hypothesis (GRH) for Dirichlet \(L\)-functions we obtain three bounds.
 \[
 \begin{aligned}
-B_*(L)&=\max\{2,L^2\max\{\MRFixedFloor,\MRFixedLimit
- -(\MRFixedAmplitude/L)\log(1+L/\MRFixedScale)\}\},\\
-q_{\mathrm{MR}}(n)&\le\min\Bigl\{B_*(L),\max\{2,\MRQuadraticCoefficient L^2\},\\
-&\hspace{3em}\max\{2,L^2/4,cL^2-(\MRGaussianAmplitude)Le^{-(L/\MRGaussianScale)^2}\}\Bigr\}.
+ B_d(L)&=\max\{2,\MRQuadraticCoefficient L^2\},\\
+ F(L)&=\max\{2,L^2/4,(\MRGaussianCoefficient)L^2-(\MRGaussianAmplitude)Le^{-(L/\MRGaussianScale)^2}\},\\
+ B_*(L)&=\max\{2,L^2\max\{\MRFixedFloor,\MRFixedLimit
+ -(\MRFixedAmplitude/L)\log(1+L/\MRFixedScale)\}\}.
 \end{aligned}
 \]
+Thus \(q_{\mathrm{MR}}(n)\le\min\{B_d(L),F(L),B_*(L)\}\) for every odd composite.
 For \(L\le\MRQuarterLimit\), or whenever \(n\) is outside the class of
 uniform Korselt triples, we also have the bound \(\max\{2,L^2/4\}\).
 A uniform Korselt triple is a product of three distinct primes such that

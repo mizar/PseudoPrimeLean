@@ -260,10 +260,10 @@ At \(v=0,T/2,T\), the overlap is \(T,T/2,0\), respectively.
 
 The spline \(w\) used for the smallest all-range coefficient gives two different weights:
 \[
- F(u)=\int_{\mathbb R}w(v)w(u-v)\,dv,\qquad
+ F_w(u)=\int_{\mathbb R}w(v)w(u-v)\,dv,\qquad
  C(u)=\int_{\mathbb R}w(v)w(u+v)\,dv.
 \]
-The convolution \(F=w*w\) transforms to \(\widehat w^2\), while the autocorrelation \(C\) transforms to \(\lvert\widehat w\rvert^2\). The former can be complex and the latter is a nonnegative real number. Translating \(F\) puts weight near the cutoff on the arithmetic side. On the zero side, \(\widehat C\) bounds the magnitude of the resulting transform. Section~\ref{sec:mr-spline-global} gives the comparison including the phase and the even test function. An analytic kernel is a weight function. Lean's kernel checks the types of proof terms.
+The convolution \(F_w=w*w\) transforms to \(\widehat w^2\), while the autocorrelation \(C\) transforms to \(\lvert\widehat w\rvert^2\). The former can be complex and the latter is a nonnegative real number. Translating \(F_w\) puts weight near the cutoff on the arithmetic side. On the zero side, \(\widehat C\) bounds the magnitude of the resulting transform. Section~\ref{sec:mr-spline-global} gives the comparison including the phase and the even test function. An analytic kernel is a weight function. Lean's kernel checks the types of proof terms.
 
 \subsection{Why the cutoff is proportional to log squared}\label{sec:roadmap-quadratic}
 
@@ -282,4 +282,18 @@ Section~\ref{proof:main-13} proves both directions, and Section~\ref{sec:mr-inte
 
 \begin{paperexample}[Integer testing cutoff from a rational upper bound]
 For \(B(n)=\max\{2,d(\log n)^2\}\) with \(d>0\), take a rational upper bound \(L_+\) on \(\log n\) and use \(U=\lfloor\max\{2,dL_+^2\}\rfloor\). The least witness is an integer, so rounding down still covers it.
+\end{paperexample}
+
+\begin{paperexample}[How many bases does 2047 require?]
+Since \(7.6<L=\log2047<7.7\) and \(\log(1+L/5.569)>1/2\),
+we have \(g_*(L)<0.2713-2.888/(2\cdot7.7)<0.16\).
+Thus \(9<B_*(L)=0.16L^2<10\), leaving the four candidates \(2,3,5,7\).
+Using only the quarter-square cutoff would add \(11,13\) since \(14<L^2/4<15\).
+
+The test actually stops at the second base. As \(2046=2\cdot1023\), each base requires just one residue.
+\[
+ 2^{1023}\equiv1,\qquad 3^{1023}\equiv1565\not\equiv\pm1\pmod{2047}.
+\]
+Base 2 passes and base 3 rejects, so \(q_{\mathrm{MR}}(2047)=3\).
+The \hyperlink{proof:small-mr-finite-classification}{finite classification} shows that 2047 is the only odd composite below 3000 that passes base 2.
 \end{paperexample}

@@ -1,17 +1,18 @@
 \begin{abstract}
+奇数の素数判定では、どの素数までを底に選べば十分か。
 奇合成数 \(n\) を強 Miller--Rabin テストで棄却する最小の素数底を
 \(q_{\mathrm{MR}}(n)\) とし、\(L=\log n\) とおく。
-Dirichlet \(L\) 関数に関する一般化 Riemann 予想（GRH）の下で、
-\(c=\MRGaussianCoefficient{}\) とすると、すべての奇合成数に対して
+Dirichlet \(L\) 関数の一般化 Riemann 予想（GRH）の下で、次の三つの上界を得た。
 \[
 \begin{aligned}
-B_*(L)&=\max\{2,L^2\max\{\MRFixedFloor,\MRFixedLimit
- -(\MRFixedAmplitude/L)\log(1+L/\MRFixedScale)\}\},\\
-q_{\mathrm{MR}}(n)&\le\min\Bigl\{B_*(L),\max\{2,\MRQuadraticCoefficient L^2\},\\
-&\hspace{3em}\max\{2,L^2/4,cL^2-(\MRGaussianAmplitude)Le^{-(L/\MRGaussianScale)^2}\}\Bigr\}
+ B_d(L)&=\max\{2,\MRQuadraticCoefficient L^2\},\\
+ F(L)&=\max\{2,L^2/4,(\MRGaussianCoefficient)L^2-(\MRGaussianAmplitude)Le^{-(L/\MRGaussianScale)^2}\},\\
+ B_*(L)&=\max\{2,L^2\max\{\MRFixedFloor,\MRFixedLimit
+ -(\MRFixedAmplitude/L)\log(1+L/\MRFixedScale)\}\}.
 \end{aligned}
 \]
-が成り立つ。\(L\le\MRQuarterLimit\) または一様 Korselt 三素数積以外では、さらに
+すべての奇合成数で \(q_{\mathrm{MR}}(n)\le\min\{B_d(L),F(L),B_*(L)\}\) が成り立つ。
+\(L\le\MRQuarterLimit\) または \(n\) が一様 Korselt 三素数積でない場合には、さらに
 \(\max\{2,L^2/4\}\) も使える。一様型とは、相異なる三素数の積で、
 すべての素因子 \(p\) について \(p-1\) が \(n-1\) を割り切り、
 各 \(p-1\) を2で割り切れる回数が等しいものをいう。
