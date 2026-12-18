@@ -1,4 +1,4 @@
-\section{Proof details}
+\section{Factorization and the quarter-square bound}
 \label{sec:proof-details}\label{ux5408ux6210ux6570ux306eux578bux3068ux5c40ux6240ux7684ux306aux969cux5bb3}
 
 Let \(n>1\) be an odd composite and put \(L=\log n\). Write
@@ -9,6 +9,16 @@ includes candidates that share a factor with \(n\). We use the
 factorization structure to find a proper subgroup containing the
 passing bases at a small modulus, then bound the logarithm of that
 modulus in terms of \(L\).
+
+\paragraph{Where the argument divides}
+We seek \(q_{\mathrm{MR}}(n)\le\max\{2,L^2/4\}\).
+If a pair of prime factors has product \(m\le\sqrt n\), then \((\log m)^2\le L^2/4\).
+Section~\ref{proof:main-2} shows why such a pair always exists with at least four factors counted with multiplicity.
+
+For a uniform Korselt triple we use all three pairs together.
+Read the \hyperref[proof:main-14]{passing condition} and the \hyperref[sec:quarter-uniform-intervals]{interval comparisons} first to see which estimates are needed.
+The \hyperref[sec:chebyshev]{Chebyshev estimates} control the prime side and the \hyperref[proof:completed-mellin-contour]{contour shift} explains the passage to zeros.
+Section~\ref{proof:main-4} collects the ranges covered by the cases.
 
 \PaperInput{sections/local-obstructions/prime-pair-localization}
 \PaperInput{sections/local-obstructions/nonuniform-triples}

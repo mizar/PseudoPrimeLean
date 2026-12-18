@@ -20,6 +20,9 @@ For uniform triples we compare prime-power sums on \([727.75,6000]\) and \([8000
 From \(11000\) to \(16044\) we use the K131 affine bound and thereafter \lean|fixedShort_from_16044|. Adjacent estimates include their common endpoints.
 
 \subsection{Counting zeros on five exceptional intervals}\label{proof:fixed-band}
+The key is that the zero count \(Z\) is even. For example, if \(46.1\le Z\le47\), the only integer left is \(47\), which is odd.
+We first construct two weights that bound the count from below and above. We then use the assumption that all tested bases pass to obtain numerical bounds.
+
 Table~\ref{tab:fixed-short} lists the five low intervals that need another comparison.
 Each row index specifies an autocorrelation kernel \(K\) and a common pair of tests \(f_\pm=K\pm b\).
 Write \(k=\widehat K(t)\) and \(v=\widehat b(t)\) for the real Fourier transforms at angular frequency \(t\).
@@ -56,6 +59,12 @@ Row & \([l,h]\) & \(m\) & \(D_-(m)\) & \(D_+(m)\)\\\midrule
 \(34\) & \([89.06984,89.15966]\) & \(1423\) & \(191.4399\) & \(137.8307\)\\
 \bottomrule\end{tabular}
 \end{table}
+
+\paragraph{Reading the first row}
+Take \(m=800\) for \(70.18113\le L\le70.24533\).
+Although \(2^{10}=1024>800\), base 2 has been tested, so \(T_m(2,y)=3y\).
+The prime \(809\) lies outside the guaranteed range, so \(T_m(809,y)=\min(3y,-y)\).
+The two lower bounds in the table give upper bounds in the next expression for \(s=-1,+1\), respectively.
 
 With \(G_K\) the main gamma bound and \(G_b\) the first twelve correction terms, \lean|bandFiniteScore| evaluates
 \[

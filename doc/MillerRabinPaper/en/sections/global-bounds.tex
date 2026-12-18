@@ -10,10 +10,14 @@ By \eqref{eq:mr-cutoff-comparison}, the base is within the Gaussian
 cutoff. For a uniform Korselt triple with \(L>663\), the
 \hyperlink{proof:gaussian-uniform-ranges}{joins for uniform triples} give
 a witness at most \(F(L)\). This proves \(q_{\mathrm{MR}}(n)\le F(L)\) in
-both cases. The independent quadratic bound of
-Section~\ref{sec:mr-spline-global} completes the global part of the
-\hyperref[thm:mr-main-witness]{witness bound theorem}. Section~\ref{proof:main-10}
-establishes the range of the quarter-square bound.
+both cases. The split at \(663\) belongs to the proof of the Gaussian bound.
+Section~\ref{proof:main-10} treats the remaining interval for uniform triples and extends the quarter-square bound itself through \(L=\MRQuarterLimit\).
+
+The refined spline in Section~\ref{sec:mr-spline-global} gives \(B_d(L)\), and the logarithmic correction in Section~\ref{sec:fixed-short} gives \(B_*(L)\).
+The three proofs may produce different witnesses. Each bounds the same least witness, so
+\[
+ q_{\mathrm{MR}}(n)\le\min\{B_d(L),F(L),B_*(L)\}.
+\]
 Sections~\ref{proof:main-13} and \ref{proof:cumulative-bound} obtain the
 primality equivalence and apply the nondecreasing bounds to the cumulative
 maximum, respectively.

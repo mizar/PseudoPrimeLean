@@ -6,7 +6,16 @@ GRHを仮定し、奇合成数 \(n>1\) と \(L=\log n\) を取る。
 その底は式~\eqref{eq:mr-cutoff-comparison}により Gaussian 上限内にある。
 残る \(L>663\) の一様 Korselt 三素数積では、
 \hyperlink{proof:gaussian-uniform-ranges}{一様型の区間接続}から \(F(L)\) 以下の証人を得る。
-どちらの場合も \(q_{\mathrm{MR}}(n)\le F(L)\) が従う。第~\ref{sec:mr-spline-global}節の独立した二次上界を合わせると、\hyperref[thm:mr-main-witness]{証人上界の定理}の全域上界を得る。四分の一上界の適用域は第~\ref{proof:main-10}節で示す。
+従って、どちらの場合も \(q_{\mathrm{MR}}(n)\le F(L)\) である。
+ここでの \(663\) は Gaussian 上限の証明を二つに分ける境目である。
+四分の一上限自体は、第~\ref{proof:main-10}節で一様型の残りの区間を調べ、\(L=\MRQuarterLimit\) まで延ばす。
+
+一方、第~\ref{sec:mr-spline-global}節の改良スプラインから \(B_d(L)\)、
+第~\ref{sec:fixed-short}節の対数補正から \(B_*(L)\) を得る。
+三つの証明が見つける証人は異なっても、それぞれが同じ最小証人を上から抑える。従って
+\[
+ q_{\mathrm{MR}}(n)\le\min\{B_d(L),F(L),B_*(L)\}.
+\]
 この証人上界から素数判定の同値を導く手順は第~\ref{proof:main-13}節、
 非減少な上界を累積最大値に適用する手順は第~\ref{proof:cumulative-bound}節に示す。
 
