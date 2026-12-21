@@ -191,6 +191,21 @@ theorem triangle_even_gamma_integral {q : ℕ} {χ : DirichletCharacter ℂ q} (
   rw [hB]
   ring
 
+/-- The origin prime correction exceeds 5.626 with the gamma term expressed
+directly as the signed vertical integral of any even character. -/
+theorem triangle_even_origin_saving_sharp {q : ℕ} {χ : DirichletCharacter ℂ q} (hχ : χ.Even) :
+    2813 / 500 <
+      2 *
+          (∑ m ∈ Finset.Ioc 0 ⌊Real.exp (5 / 2)⌋₊,
+            ArithmeticFunction.vonMangoldt m / Real.sqrt m * (1 - Real.log m / (5 / 2))) -
+        (4 / 5) *
+          ((∫ t : ℝ,
+              (logDeriv χ.gammaFactor (Complex.I * t + 1 / 2) *
+                  Analysis.triangularMellinFunction (5 / 4) (Complex.I * t)).re) /
+            (2 * Real.pi)) := by
+  rw [triangle_even_gamma_integral hχ]
+  exact triangle_origin_correction_sharp
+
 /-- The origin prime correction exceeds 28/5 with the gamma term expressed
 directly as the signed vertical integral of any even character. -/
 theorem triangle_even_origin_saving {q : ℕ} {χ : DirichletCharacter ℂ q} (hχ : χ.Even) :
@@ -203,7 +218,7 @@ theorem triangle_even_origin_saving {q : ℕ} {χ : DirichletCharacter ℂ q} (h
               (logDeriv χ.gammaFactor (Complex.I * t + 1 / 2) *
                   Analysis.triangularMellinFunction (5 / 4) (Complex.I * t)).re) /
             (2 * Real.pi)) := by
-  rw [triangle_even_gamma_integral hχ]
-  exact triangle_origin_correction
+  have h := triangle_even_origin_saving_sharp hχ
+  linarith only [h]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -76,6 +76,30 @@ theorem triangle_window_series {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ
       triangle_window_off (Nat.pos_of_ne_zero hn) hout, mul_zero]
 
 /-- The three finite character-weighted window sums inherit the uniform triple bound. -/
+theorem triangle_triple_window_sharp {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
+    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
+    (hn : 1 < n) (ho : Odd n) (hs : Squarefree n) (he : n = p * q * r) (hp : Odd p) (hq : Odd q)
+    (hr : Odd r) (hk : p - 1 ∣ n - 1) (hj : q - 1 ∣ n - 1) (hm : r - 1 ∣ n - 1)
+    (hv : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
+    (hw : padicValNat 2 (r - 1) = padicValNat 2 (p - 1))
+    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {R : ℝ} (hR : 287 ≤ R)
+    (hb :
+      ∀ b : ℕ, b.Prime → b ≤ ⌊Real.exp (5 / 2)⌋₊ → PrimeTest.StrongMillerRabinPass n (b : ZMod n)) :
+    let x := Real.exp (2 * Real.log R + 5 / 2)
+    let mass {k : ℕ} [NeZero k] (χ : DirichletCharacter ℂ k) :=
+      (2 / 5 : ℝ) *
+        |∑ b ∈ Finset.Ioc ⌊Real.exp (2 * Real.log R)⌋₊ ⌊Real.exp (2 * Real.log R + 5)⌋₊,
+            ArithmeticFunction.vonMangoldt b / Real.sqrt b * (χ (b : ZMod k)).re *
+              LLS.PaperStatements.triangularKernelProfile (5 / 4) (b / x)|
+    mass (NumberTheory.complexJacobiNumeratorCharacter _ (hp.mul hq)) +
+        mass (NumberTheory.complexJacobiNumeratorCharacter _ (hp.mul hr)) +
+        mass (NumberTheory.complexJacobiNumeratorCharacter _ (hq.mul hr)) <
+      2 * Real.log n - 8439 / 500 + 3 / 250 := by
+  have h := triangle_triple_arithmetic_sharp hn ho hs he hp hq hr hk hj hm hv hw hGRH hR hb
+  dsimp only at h ⊢
+  simpa only [triangle_window_series] using h
+
+/-- The three finite character-weighted window sums inherit the uniform triple bound. -/
 theorem triangle_triple_window {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
     [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
     (hn : 1 < n) (ho : Odd n) (hs : Squarefree n) (he : n = p * q * r) (hp : Odd p) (hq : Odd q)
@@ -95,8 +119,8 @@ theorem triangle_triple_window {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] 
         mass (NumberTheory.complexJacobiNumeratorCharacter _ (hp.mul hr)) +
         mass (NumberTheory.complexJacobiNumeratorCharacter _ (hq.mul hr)) <
       2 * Real.log n - 84 / 5 + 3 / 250 := by
-  have h := triangle_triple_arithmetic hn ho hs he hp hq hr hk hj hm hv hw hGRH hR hb
+  have h := triangle_triple_window_sharp hn ho hs he hp hq hr hk hj hm hv hw hGRH hR hb
   dsimp only at h ⊢
-  simpa only [triangle_window_series] using h
+  linarith only [h]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
