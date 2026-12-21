@@ -295,4 +295,113 @@ theorem lee_le_sinc_million {x : ℝ} (ha : 101 ≤ x) (hb : x ≤ 1000000) :
         hp.le)
       (mul_pos (by norm_num only) Real.pi_pos).le
 
+/-- Bound the scaled gap on a finite interval by the tangent at A.
+The slope may be positive, so keep the full interval length D. -/
+private theorem sinc_gap_cell {A L D z : ℝ} (ha : 0 < A) (hl : A ≤ L) (hu : L - A ≤ D)
+    (hz : 3 / 2 ≤ Real.log A - logShift) (he : Real.log A - logShift ≤ z)
+    (hs : 0 ≤ (4 * (1.03569 + 3 / 4) - 7.8) * A + 8 * z)
+    (hn :
+      ((4 * (1.03569 + 3 / 4) - 7.8) * A + 4 * (z ^ 2 + 0.900496)) * A +
+          ((4 * (1.03569 + 3 / 4) - 7.8) * A + 8 * z) * D ≤
+        0.255 * (8 * 3.1415) * A) :
+    sincMain L - sincLogBound 7.8 L ≤ 0.255 := by
+  have ht := log_square_tangent ha hl hz
+  rw [← mul_div_assoc, le_div_iff₀ ha] at ht
+  have hq := pow_le_pow_left₀ (by linarith only [hz] : 0 ≤ Real.log A - logShift) he 2
+  have hc : logShift ≤ 1.03569 := by linarith only [shift_range.2]
+  have hd := mul_le_mul_of_nonneg_right he (sub_nonneg.mpr hl)
+  have hb := mul_le_mul_of_nonneg_left hu hs
+  have hg := main_gap_eq (ha.trans_le hl) 7.8
+  apply (mul_le_mul_iff_left₀ (mul_pos (by norm_num only : (0 : ℝ) < 8) Real.pi_pos)).mp
+  apply (mul_le_mul_iff_left₀ ha).mp
+  linarith only [ht, hd, hb, hn, mul_le_mul_of_nonneg_right hq ha.le,
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hc (ha.le.trans hl)) ha.le,
+    mul_le_mul_of_nonneg_right Real.pi_gt_d4.le ha.le, congrArg (fun u : ℝ ↦ u * A) hg]
+
+/-- Certified logarithm for the tangent comparison at 26. -/
+private theorem log_at_26 : 325809 / 100000 ≤ Real.log 26 ∧ Real.log 26 ≤ 325810 / 100000 := by
+  have h :=
+    Analysis.rationalLogIntervalCheck_sound (N := 26) (j := 5) (n := 18) (lo := 325809 / 100000)
+      (hi := 325810 / 100000) (by decide +kernel)
+  simpa only [Rat.cast_div, Rat.cast_ofNat] using h
+
+/-- Certified logarithm for the tangent comparison at 28. -/
+private theorem log_at_28 : 333220 / 100000 ≤ Real.log 28 ∧ Real.log 28 ≤ 333221 / 100000 := by
+  have h :=
+    Analysis.rationalLogIntervalCheck_sound (N := 28) (j := 5) (n := 18) (lo := 333220 / 100000)
+      (hi := 333221 / 100000) (by decide +kernel)
+  simpa only [Rat.cast_div, Rat.cast_ofNat] using h
+
+/-- Certified logarithm for the tangent comparison at 66. -/
+private theorem log_at_66 : 418965 / 100000 ≤ Real.log 66 ∧ Real.log 66 ≤ 418966 / 100000 := by
+  have h :=
+    Analysis.rationalLogIntervalCheck_sound (N := 66) (j := 6) (n := 18) (lo := 418965 / 100000)
+      (hi := 418966 / 100000) (by decide +kernel)
+  simpa only [Rat.cast_div, Rat.cast_ofNat] using h
+
+/-- The tangent at 28 has nonpositive slope for the coefficient 7.8.
+Bound its value by the certified logarithm at the same endpoint. -/
+theorem sinc_gap_78_from28 {L : ℝ} (hl : 28 ≤ L) : sincMain L - sincLogBound 7.8 L ≤ 0.255 := by
+  have hz : 3 / 2 ≤ Real.log 28 - logShift := by linarith only [log_at_28.1, shift_range.2]
+  have hs :=
+    main_gap_le (b := 7.8) (by norm_num only) hl hz
+      (by linarith only [log_at_28.2, shift_range.1, shift_range.2])
+  have hq :=
+    pow_le_pow_left₀ (by linarith only [hz] : 0 ≤ Real.log 28 - logShift)
+      (by linarith only [log_at_28.2, shift_range.1] : Real.log 28 - logShift ≤ 2.29653) 2
+  apply (mul_le_mul_iff_left₀ (mul_pos (by norm_num only : (0 : ℝ) < 8) Real.pi_pos)).mp
+  linarith only [hs, hq, shift_range.2, Real.pi_gt_d4]
+
+/-- The tangent at 66 has nonpositive slope for the coefficient 7.8.
+Bound its value by the certified logarithm at the same endpoint. -/
+theorem sinc_gap_78_from66 {L : ℝ} (hl : 66 ≤ L) : sincMain L - sincLogBound 7.8 L ≤ 0.001 := by
+  have hz : 3 / 2 ≤ Real.log 66 - logShift := by linarith only [log_at_66.1, shift_range.2]
+  have hs :=
+    main_gap_le (b := 7.8) (by norm_num only) hl hz
+      (by linarith only [log_at_66.2, shift_range.1, shift_range.2])
+  have hq :=
+    pow_le_pow_left₀ (by linarith only [hz] : 0 ≤ Real.log 66 - logShift)
+      (by linarith only [log_at_66.2, shift_range.1] : Real.log 66 - logShift ≤ 3.15398) 2
+  apply (mul_le_mul_iff_left₀ (mul_pos (by norm_num only : (0 : ℝ) < 8) Real.pi_pos)).mp
+  linarith only [hs, hq, shift_range.2, Real.pi_gt_d4]
+
+/-- The 7.8 gap stays below 0.255 above log height 18. Three rising
+tangents cover the interval before the decreasing tangent at 28. -/
+theorem sinc_gap_78 {L : ℝ} (hl : 18 ≤ L) : sincMain L - sincLogBound 7.8 L ≤ 0.255 := by
+  rcases le_total L 22 with hu | h22
+  · exact
+      sinc_gap_cell (D := 4) (z := 1.8547) (by norm_num only) hl (by linarith only [hu])
+        (by linarith only [log_at_18.1, shift_range.2])
+        (by linarith only [log_at_18.2, shift_range.1]) (by norm_num only) (by norm_num only)
+  rcases le_total L 26 with hu | h26
+  · exact
+      sinc_gap_cell (D := 4) (z := 2.05537) (by norm_num only) h22 (by linarith only [hu])
+        (by linarith only [log_at_22.1, shift_range.2])
+        (by linarith only [log_at_22.2, shift_range.1]) (by norm_num only) (by norm_num only)
+  rcases le_total L 28 with hu | h28
+  · exact
+      sinc_gap_cell (D := 2) (z := 2.22242) (by norm_num only) h26 (by linarith only [hu])
+        (by linarith only [log_at_26.1, shift_range.2])
+        (by linarith only [log_at_26.2, shift_range.1]) (by norm_num only) (by norm_num only)
+  exact sinc_gap_78_from28 h28
+
+/-- Before log height 18 the original gap estimate plus the linear
+cost of lowering 8.1 to 7.8 fits within 0.236. -/
+theorem sinc_gap_78_low {L : ℝ} (hl : 13815 / 1000 ≤ L) (hu : L ≤ 18) :
+    sincMain L - sincLogBound 7.8 L ≤ 0.236 := by
+  have he : sincLogBound (81 / 10) L - sincLogBound 7.8 L ≤ 0.216 := by
+    unfold sincLogBound
+    rw [← sub_div, div_le_iff₀ (mul_pos (by norm_num only) Real.pi_pos)]
+    linarith only [hu, Real.pi_gt_d4]
+  linarith only [he, sinc_gap_13815 hl]
+
+/-- Before 15.7 the smaller linear cost fits within the early 0.22 saving. -/
+theorem sinc_gap_78_early {L : ℝ} (hl : 13815 / 1000 ≤ L) (hu : L ≤ 157 / 10) :
+    sincMain L - sincLogBound 7.8 L ≤ 0.22 := by
+  have he : sincLogBound (81 / 10) L - sincLogBound 7.8 L ≤ 0.2 := by
+    unfold sincLogBound
+    rw [← sub_div, div_le_iff₀ (mul_pos (by norm_num only) Real.pi_pos)]
+    linarith only [hu, Real.pi_gt_d4]
+  linarith only [he, sinc_gap_13815 hl]
+
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

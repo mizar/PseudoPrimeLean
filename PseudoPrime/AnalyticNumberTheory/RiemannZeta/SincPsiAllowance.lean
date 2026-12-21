@@ -148,17 +148,24 @@ theorem psi_sinc_early (hRH : RiemannHypothesis) {x : ℝ} (hx : 1000000 ≤ x)
   simp only [sincHeadCoeff, ite_eq_left hu] at h
   linarith only [h, allowance_999 (sinc_log_range hx).1]
 
-/-- On x ≥ 10^6 with 15.7 ≤ log x ≤ 18, the nine paired cells give
-a saving of 0.035. The stronger first bound applies at the common endpoint. -/
+/-- Above log height 15.7 through 66 the paired head is at most 0.9296.
+Subtract the anchor 1.1968 and allow 0.01 for the remaining errors. -/
+theorem psi_sinc_paired (hRH : RiemannHypothesis) {x : ℝ} (hx : 1000000 ≤ x)
+    (hl : 157 / 10 < Real.log x) (hu : Real.log x ≤ 66) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤ sincMain (Real.log x) - 257 / 1000 := by
+  have hk : sincHeadCoeff (Real.log x) ≤ 9296 / 10000 := by
+    unfold sincHeadCoeff
+    rw [ite_eq_right (not_le.mpr hl), ite_eq_left hu]
+  linarith only [psi_sinc_exp hRH hx, hk, allowance_2560 hl.le]
+
+/-- Restrict the paired bound to the original middle interval and
+retain the saving of 0.035 used in the Lee–Nosal comparison. -/
 theorem psi_sinc_middle (hRH : RiemannHypothesis) {x : ℝ} (hx : 1000000 ≤ x)
     (hl : 157 / 10 ≤ Real.log x) (hu : Real.log x ≤ 18) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤ sincMain (Real.log x) - 35 / 1000 := by
-  have h := psi_sinc_exp hRH hx
-  have hk : sincHeadCoeff (Real.log x) ≤ 11496 / 10000 := by
-    unfold sincHeadCoeff
-    rw [ite_eq_left hu]
-    split_ifs <;> norm_num only
-  linarith only [h, hk, allowance_2560 hl]
+  rcases hl.eq_or_lt with h | h
+  · linarith only [psi_sinc_early hRH hx h.ge]
+  · linarith only [psi_sinc_paired hRH hx h (by linarith only [hu])]
 
 /-- For x ≥ 10^6 with log x ≥ 18, the reciprocal head and the last
 allowance give a saving of 0.007 without any upper cutoff on log x. -/
@@ -169,15 +176,11 @@ theorem psi_sinc_high (hRH : RiemannHypothesis) {x : ℝ} (hx : 1000000 ≤ x) (
     split_ifs <;> norm_num only
   linarith only [psi_sinc_exp hRH hx, hk, allowance_8000 hl]
 
-/-- On the short transition band from 22 to 22.25, the extra pair of
-ordinates improves the reciprocal estimate on both windows. The resulting
-saving of 0.067 suffices for the theta margin at 22. -/
+/-- Restrict the paired saving to [22,22.25] to supply the
+0.067 saving needed for the theta transition. -/
 theorem psi_sinc_transition (hRH : RiemannHypothesis) {x : ℝ} (hx : 1000000 ≤ x)
     (hl : 22 ≤ Real.log x) (hu : Real.log x ≤ 89 / 4) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤ sincMain (Real.log x) - 67 / 1000 := by
-  have hk : sincHeadCoeff (Real.log x) = 11237 / 10000 := by
-    rw [sincHeadCoeff, ite_eq_right (by linarith only [hl] : ¬Real.log x ≤ 157 / 10),
-      ite_eq_right (by linarith only [hl] : ¬Real.log x ≤ 18), ite_eq_left (And.intro hl hu)]
-  linarith only [psi_sinc_exp hRH hx, hk, allowance_8000 (by linarith only [hl] : 18 ≤ Real.log x)]
+  linarith only [psi_sinc_paired hRH hx (by linarith only [hl]) (by linarith only [hu])]
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta
