@@ -236,7 +236,8 @@ RH の下で、\lean|psi_lower_square_twelve_of_RH| は \(x\ge25000000\) なら
 を得る。また \(u=\log x\)、\(P(u)=u(u-\log u)/(8\pi)\)、\(R_b(u)=u(u-4\log u+b)/(8\pi)\) とすると、RH の下で
 \[
 \begin{aligned}
- E_\psi(x)&\le\min\{P(u)-0.0299,R_{8.1}(u)\} &&(x\ge101),\\
+ \delta_*&=P(\log 223)-(223-\psi(222))/\sqrt{223},\\
+ E_\psi(x)&\le\min\{P(u)-\delta_*,R_{6.649}(u)\} &&(x\ge101),\\
  E_\theta(x)&\le\min\{P(u)-0.035,R_{9.25}(u)\} &&(x\ge2657).
 \end{aligned}
 \]

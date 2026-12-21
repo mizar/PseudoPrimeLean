@@ -397,7 +397,8 @@ Without assuming RH, \lean|psi_error_le_716_million| and \lean|theta_error_le_19
 For \(u=\log x\), put \(P(u)=u(u-\log u)/(8\pi)\) and \(R_b(u)=u(u-4\log u+b)/(8\pi)\). Under RH,
 \[
 \begin{aligned}
- E_\psi(x)&\le\min\{P(u)-0.0299,R_{8.1}(u)\} &&(x\ge101),\\
+ \delta_*&=P(\log 223)-(223-\psi(222))/\sqrt{223},\\
+ E_\psi(x)&\le\min\{P(u)-\delta_*,R_{6.649}(u)\} &&(x\ge101),\\
  E_\theta(x)&\le\min\{P(u)-0.035,R_{9.25}(u)\} &&(x\ge2657).
 \end{aligned}
 \]
