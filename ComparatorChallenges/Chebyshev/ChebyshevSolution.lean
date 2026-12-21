@@ -9,7 +9,7 @@ module
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpFinite
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpTheta
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiPiecewiseMillion
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincPsiBound
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TriangleBound
 import PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.Bound
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Main
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevThetaLeeNosal
@@ -51,14 +51,17 @@ theorem theta_lee_nosal {x : ℝ} (hx : 2657 ≤ x) :
   PseudoPrime.AnalyticNumberTheory.Arithmetic.theta_lee_nosal_of_RH
     OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis hx
 
-/-- For real `x ≥ 101`, the normalized absolute ψ error satisfies both the
-Lee–Nosal bound minus 299 / 10000 and the logarithmic bound with constant 81 / 10.
-Apply the simultaneous sinc estimate with the Riemann hypothesis. -/
+/-- For every real `x ≥ 101`, the normalized absolute ψ error satisfies both the
+Lee–Nosal bound with the optimal saving from the left limit at 223 and the
+logarithmic bound with constant 6.649. Use the triangular average under RH. -/
 theorem psi_sinc {x : ℝ} (hx : 101 ≤ x) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤
-      min (Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) - 299 / 10000)
-        (Real.log x * (Real.log x - 4 * Real.log (Real.log x) + 81 / 10) / (8 * Real.pi)) :=
-  PseudoPrime.AnalyticNumberTheory.RiemannZeta.psi_sinc_of_RH
+      min
+        (Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) -
+          (Real.log 223 * (Real.log 223 - Real.log (Real.log 223)) / (8 * Real.pi) -
+            (223 - Chebyshev.psi 222) / Real.sqrt 223))
+        (Real.log x * (Real.log x - 4 * Real.log (Real.log x) + 6.649) / (8 * Real.pi)) :=
+  PseudoPrime.AnalyticNumberTheory.RiemannZeta.psi_sinc_6649_of_RH
     OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis hx
 
 /-- For real `x ≥ 2657`, the normalized absolute θ error satisfies both the

@@ -68,16 +68,36 @@ The completed statements `psi_lee_nosal` and `theta_lee_nosal` hold for real `x 
 `x ≥ 2657`, respectively. The solution supplies RH to the library theorems
 `psi_lee_nosal_of_RH` and `theta_lee_nosal_of_RH`.
 
-For the next six bounds write `L = log x`, `F(L) = L * (L - log L) / (8π)` and
-`B_b(L) = L * (L - 4 log L + b) / (8π)`. Each row bounds the absolute error
-divided by `√x` for every real number in the indicated range.
+For the next six bounds, let $L=\log x$ and $E_f(x)=\vert f(x)-x\vert/\sqrt{x}$. Write
 
-The global solutions supply RH to `psi_sinc_of_RH` and `theta_sinc_of_RH`.
+$$
+F(L)=\frac{L(L-\log L)}{8\pi},\qquad
+B_b(L)=\frac{L(L-4\log L+b)}{8\pi}.
+$$
 
-| Theorem | Function | Range | Upper bound |
+The [global solutions](Chebyshev/ChebyshevSolution.lean) supply RH to
+[`psi_sinc_6649_of_RH`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/TriangleBound.lean#L375)
+and `theta_sinc_of_RH`. The bounds hold for every real $x$ in the stated range.
+
+| Theorem | Function | Range | Upper bound for $E_f(x)$ |
 | --- | --- | --- | --- |
-| `psi_sinc` | ψ | x ≥ 101 | min(F(L) − 0.0299, B_8.1(L)) |
-| `theta_sinc` | θ | x ≥ 2657 | min(F(L) − 0.035, B_9.25(L)) |
+| [`psi_sinc`](Chebyshev/ChebyshevCriterion.lean#L43) | $\psi$ | $x \ge 101$ | $\min(F(L)-\delta_*,B_{6.649}(L))$ |
+| `theta_sinc` | $\theta$ | $x \ge 2657$ | $\min(F(L)-0.035,B_{9.25}(L))$ |
+
+The largest constant that can be subtracted from $F(L)$ for $\psi$ on $x \ge 101$ is
+
+$$
+\delta_* = F(\log 223)-\frac{223-\psi(222)}{\sqrt{223}},
+\qquad 0.029968392493 < \delta_* < 0.029968392495.
+$$
+
+As $x$ approaches 223 from the left, $\psi(x)=\psi(222)$ and $F(L)-E_\psi(x)$ tends to
+$\delta_*$. Relative to the original bound with constants $0.0299$ and $8.1$, the
+first term decreases by $\delta_*-0.0299$ and the second by $1.451L/(8\pi)$.
+Both decreases are positive, so the
+[new minimum is strictly smaller](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/TrianglePsi.lean#L57)
+throughout the range. The [proof](../doc/Chebyshev.md) uses a triangular weight
+and bounds the combined contribution of 300 conjugate pairs of zeros.
 
 Four further bounds hold unconditionally through one million, including the endpoint.
 
