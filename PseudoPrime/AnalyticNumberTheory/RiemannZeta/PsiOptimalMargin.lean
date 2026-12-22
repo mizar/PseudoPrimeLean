@@ -217,64 +217,6 @@ theorem psi_optimal_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x) :
   · linarith only [psi_margin_early hRH ha (by linarith only [hl]), psiOptimalMargin_bounds.2]
   · linarith only [psi_margin_from15 hRH ha hl, psiOptimalMargin_bounds.2]
 
-/-- Up to one million the 7.8 coefficient follows from Lee–Nosal
-for log x ≤ 12. Above that point the constant bound 4/5 suffices. -/
-theorem psi_78_million {x : ℝ} (hx : 101 ≤ x) (hu : x ≤ 1000000) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤ sincLogBound 7.8 (Real.log x) := by
-  have hp := Real.log_pos (by linarith only [hx] : 1 < x)
-  have hπ := mul_pos (by norm_num only : (0 : ℝ) < 8) Real.pi_pos
-  rcases le_total (Real.log x) 12 with h | h
-  · have he :=
-      Analysis.rationalLogIntervalCheck_sound (N := 12) (j := 4) (n := 16) (lo := 0) (hi := 5 / 2)
-        (by decide +kernel)
-    norm_num only [Rat.cast_ofNat, Rat.cast_zero, Rat.cast_div] at he
-    apply (psi_optimal_million hx hu).trans
-    have hm : 0 ≤ psiOptimalMargin := by linarith only [psiOptimalMargin_bounds.1]
-    apply (sub_le_self _ hm).trans
-    unfold leeNosalPsiLog sincLogBound
-    apply div_le_div_of_nonneg_right _ hπ.le
-    exact mul_le_mul_of_nonneg_left (by linarith only [Real.log_le_log hp h, he.2]) hp.le
-  have hlog :=
-    Analysis.rationalLogIntervalCheck_sound (N := 1000000) (j := 20) (n := 12) (lo := 0) (hi := 14)
-      (by decide +kernel)
-  have ha :=
-    Analysis.rationalLogIntervalCheck_sound (N := 1423) (j := 11) (n := 16) (lo := 0) (hi := 8)
-      (by decide +kernel)
-  norm_num only [Rat.cast_ofNat, Rat.cast_zero] at hlog ha
-  have ht : 1423 ≤ x :=
-    (Real.log_le_log_iff (by norm_num only) (by linarith only [hx])).mp (by linarith only [ha.2, h])
-  have hb := Real.log_le_log hp ((Real.log_le_log (by linarith only [hx]) hu).trans hlog.2)
-  have hc : 8 ≤ Real.log x - 4 * Real.log (Real.log x) + 7.8 := by
-    linarith only [h, hb, Analysis.log_fourteen_le]
-  apply (Arithmetic.psi_normalized_1423_million ht hu).trans
-  apply (le_div_iff₀ hπ).mpr
-  linarith only [mul_le_mul h hc (by norm_num only) hp.le, Real.pi_lt_four]
-
-/-- On x ≥ 10^6 the paired ordinates cover the maximum of the 7.8 gap.
-After log height 66 the absolute reciprocal estimate suffices. -/
-theorem psi_78_high (hRH : RiemannHypothesis) {x : ℝ} (hx : 1000000 ≤ x) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤ sincLogBound 7.8 (Real.log x) := by
-  have hl := (sinc_log_range hx).1
-  rcases le_or_gt (Real.log x) (157 / 10) with h | h
-  · linarith only [psi_sinc_early hRH hx h, sinc_gap_78_early hl h]
-  rcases le_total (Real.log x) 66 with hu | hu
-  · have he := psi_sinc_paired hRH hx h hu
-    rcases le_total (Real.log x) 18 with ha | ha
-    · linarith only [he, sinc_gap_78_low hl ha]
-    · linarith only [he, sinc_gap_78 ha]
-  · linarith only [psi_sinc_high hRH hx (by linarith only [hu]), sinc_gap_78_from66 hu]
-
-/-- Under RH the normalized psi error above 101 satisfies both the
-optimal Lee–Nosal saving and the 7.8 logarithmic bound. Use the finite
-certificate through one million and paired sinc estimates thereafter. -/
-theorem psi_sinc_78_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤
-      min (leeNosalPsiLog (Real.log x) - psiOptimalMargin) (sincLogBound 7.8 (Real.log x)) := by
-  apply le_min (psi_optimal_of_RH hRH hx)
-  rcases le_total x 1000000 with hu | hu
-  · exact psi_78_million hx hu
-  · exact psi_78_high hRH hu
-
 /-- For every x ≥ 101 the improved minimum is strictly below the
 original sinc bound, since both branches decrease strictly. -/
 theorem psi_78_lt_sinc {x : ℝ} (hx : 101 ≤ x) :

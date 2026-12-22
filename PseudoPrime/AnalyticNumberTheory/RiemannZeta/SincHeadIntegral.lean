@@ -108,24 +108,6 @@ theorem sincHead_le_9448 (hRH : RiemannHypothesis) {a b : ℝ} (ha : 0 < a) (hab
   exact fun _ hm hp h₁ h₂ _ hz => phase_le_9448 hm hp h₁ h₂ (hl.trans hz.1) (hz.2.trans hu)
 
 /-- Under RH, bound the absolute real head on a positive interval
-with log endpoints in [1381/100, 1801/100] using the paired phase estimate.
-The coefficient of √b times the interval length is 11496/10000. -/
-theorem sincHead_le_11496 (hRH : RiemannHypothesis) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
-    (hl : 1381 / 100 ≤ Real.log a) (hu : Real.log b ≤ 1801 / 100) :
-    |(sincHead a b).re| ≤ Real.sqrt b * (11496 / 10000) * (b - a) := by
-  apply sincHead_le_of_phase hRH ha hab
-  exact fun _ hm hp h₁ h₂ _ hz => phase_le_11496 hm hp h₁ h₂ (hl.trans hz.1) (hz.2.trans hu)
-
-/-- Under RH, bound the absolute real head on a positive interval
-with log endpoints in [2199/100, 2226/100] using the paired phase estimate.
-The coefficient of √b times the interval length is 11237/10000. -/
-theorem sincHead_le_11237 (hRH : RiemannHypothesis) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
-    (hl : 2199 / 100 ≤ Real.log a) (hu : Real.log b ≤ 2226 / 100) :
-    |(sincHead a b).re| ≤ Real.sqrt b * (11237 / 10000) * (b - a) := by
-  apply sincHead_le_of_phase hRH ha hab
-  exact fun _ hm hp h₁ h₂ _ hz => phase_le_11237 hm hp h₁ h₂ (hl.trans hz.1) (hz.2.trans hu)
-
-/-- Under RH, bound the absolute real head on a positive interval
 using the reciprocal estimate without restrictions on the log endpoints.
 The coefficient of √b times the interval length is 11846/10000. -/
 theorem sincHead_le_11846 (hRH : RiemannHypothesis) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :

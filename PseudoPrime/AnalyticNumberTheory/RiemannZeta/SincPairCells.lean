@@ -211,42 +211,6 @@ private theorem cell1537 {g : Fin 29 → ℝ} (hm : StrictMono g) (hp : ∀ i, 0
         ⟨10, 11, 17, 136⟩, ⟨13, 14, 21, 145⟩, ⟨2, 3, 27, 177⟩, ⟨25, 26, 11, 153⟩, ⟨27, 28, 15, 177⟩]
       (by decide +kernel) hm hp hl hu ha hb
 
-/-- On [1571/100, 1652/100] the disjoint pairs save at least 357/10000.
-The kernel checks the integer tests before transfer to the real sum. -/
-private theorem cell1571 {g : Fin 29 → ℝ} (hm : StrictMono g) (hp : ∀ i, 0 < g i)
-    (hl : LowZero100LowerBounds g) (hu : LowZero100UpperBounds g) {v : ℝ} (ha : 1571 / 100 ≤ v)
-    (hb : v ≤ 1652 / 100) : |zeroHeadPhase g v| ≤ 11846 / 10000 - 357 / 10000 := by
-  exact
-    pairCheck_sound (a := 1571) (b := 1652) (k := 357) [⟨8, 9, 9, 111⟩] (by decide +kernel) hm hp hl
-      hu ha hb
-
-/-- On [1652/100, 1703/100] the disjoint pairs save at least 355/10000.
-The kernel checks the integer tests before transfer to the real sum. -/
-private theorem cell1652 {g : Fin 29 → ℝ} (hm : StrictMono g) (hp : ∀ i, 0 < g i)
-    (hl : LowZero100LowerBounds g) (hu : LowZero100UpperBounds g) {v : ℝ} (ha : 1652 / 100 ≤ v)
-    (hb : v ≤ 1703 / 100) : |zeroHeadPhase g v| ≤ 11846 / 10000 - 355 / 10000 := by
-  exact
-    pairCheck_sound (a := 1652) (b := 1703) (k := 355) [⟨6, 7, 13, 123⟩] (by decide +kernel) hm hp
-      hl hu ha hb
-
-/-- On [1703/100, 1801/100] the disjoint pairs save at least 353/10000.
-The kernel checks the integer tests before transfer to the real sum. -/
-private theorem cell1703 {g : Fin 29 → ℝ} (hm : StrictMono g) (hp : ∀ i, 0 < g i)
-    (hl : LowZero100LowerBounds g) (hu : LowZero100UpperBounds g) {v : ℝ} (ha : 1703 / 100 ≤ v)
-    (hb : v ≤ 1801 / 100) : |zeroHeadPhase g v| ≤ 11846 / 10000 - 353 / 10000 := by
-  exact
-    pairCheck_sound (a := 1703) (b := 1801) (k := 353) [⟨14, 15, 11, 124⟩, ⟨26, 27, 7, 139⟩]
-      (by decide +kernel) hm hp hl hu ha hb
-
-/-- On [2199/100, 2226/100] the disjoint pairs save at least 609/10000.
-The kernel checks the integer tests before transfer to the real sum. -/
-private theorem cell2199 {g : Fin 29 → ℝ} (hm : StrictMono g) (hp : ∀ i, 0 < g i)
-    (hl : LowZero100LowerBounds g) (hu : LowZero100UpperBounds g) {v : ℝ} (ha : 2199 / 100 ≤ v)
-    (hb : v ≤ 2226 / 100) : |zeroHeadPhase g v| ≤ 11846 / 10000 - 609 / 10000 := by
-  exact
-    pairCheck_sound (a := 2199) (b := 2226) (k := 609) [⟨6, 7, 17, 68⟩] (by decide +kernel) hm hp hl
-      hu ha hb
-
 /-- Bound the absolute phase sum for 1381/100 ≤ v ≤ 1571/100.
 The first six cells save at least 2398/10000 from the reciprocal bound. -/
 theorem phase_le_9448 {g : Fin 29 → ℝ} (hm : StrictMono g) (hp : ∀ i, 0 < g i)
@@ -263,33 +227,6 @@ theorem phase_le_9448 {g : Fin 29 → ℝ} (hm : StrictMono g) (hp : ∀ i, 0 < 
   rcases le_total v (1537 / 100) with h | h1537
   · exact (cell1514 hm hp hl hu h1514 h).trans (by norm_num only)
   exact (cell1537 hm hp hl hu h1537 hb).trans (by norm_num only)
-
-/-- Bound the absolute phase sum for 1571/100 ≤ v ≤ 1801/100.
-The next three cells save at least 350/10000 from the reciprocal bound. -/
-private theorem phase_le_11496_late {g : Fin 29 → ℝ} (hm : StrictMono g) (hp : ∀ i, 0 < g i)
-    (hl : LowZero100LowerBounds g) (hu : LowZero100UpperBounds g) {v : ℝ} (ha : 1571 / 100 ≤ v)
-    (hb : v ≤ 1801 / 100) : |zeroHeadPhase g v| ≤ 11496 / 10000 := by
-  rcases le_total v (1652 / 100) with h | h1652
-  · exact (cell1571 hm hp hl hu ha h).trans (by norm_num only)
-  rcases le_total v (1703 / 100) with h | h1703
-  · exact (cell1652 hm hp hl hu h1652 h).trans (by norm_num only)
-  exact (cell1703 hm hp hl hu h1703 hb).trans (by norm_num only)
-
-/-- Bound the absolute phase sum for 2199/100 ≤ v ≤ 2226/100.
-A single pair saves 609/10000 throughout the transition to the high theta bound. -/
-theorem phase_le_11237 {g : Fin 29 → ℝ} (hm : StrictMono g) (hp : ∀ i, 0 < g i)
-    (hl : LowZero100LowerBounds g) (hu : LowZero100UpperBounds g) {v : ℝ} (ha : 2199 / 100 ≤ v)
-    (hb : v ≤ 2226 / 100) : |zeroHeadPhase g v| ≤ 11237 / 10000 := by
-  exact (cell2199 hm hp hl hu ha hb).trans (by norm_num only)
-
-/-- Across all nine contiguous psi cells, the normalized zero head has
-absolute value at most 1.1496. Retain the stronger early bound separately. -/
-theorem phase_le_11496 {g : Fin 29 → ℝ} (hm : StrictMono g) (hp : ∀ i, 0 < g i)
-    (hl : LowZero100LowerBounds g) (hu : LowZero100UpperBounds g) {v : ℝ} (ha : 1381 / 100 ≤ v)
-    (hb : v ≤ 1801 / 100) : |zeroHeadPhase g v| ≤ 11496 / 10000 := by
-  rcases le_total v (1571 / 100) with h | h
-  · exact (phase_le_9448 hm hp hl hu ha h).trans (by norm_num only)
-  · exact phase_le_11496_late hm hp hl hu h hb
 
 /-- Decode one proposed pair from mixed-radix digits. Both indices
 are reduced modulo 29. The verifier checks every decoded field. -/
