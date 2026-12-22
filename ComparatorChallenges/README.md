@@ -76,12 +76,12 @@ B_b(L)=\frac{L(L-4\log L+b)}{8\pi}.
 $$
 
 The [global solutions](Chebyshev/ChebyshevSolution.lean) supply RH to
-[`psi_sinc_6649_of_RH`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/TriangleBound.lean#L375)
+[`psi_sinc_6598_of_RH`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/WideBound.lean#L22)
 and `theta_sinc_of_RH`. The bounds hold for every real $x$ in the stated range.
 
 | Theorem | Function | Range | Upper bound for $E_f(x)$ |
 | --- | --- | --- | --- |
-| [`psi_sinc`](Chebyshev/ChebyshevCriterion.lean#L43) | $\psi$ | $x \ge 101$ | $\min(F(L)-\delta_*,B_{6.649}(L))$ |
+| [`psi_sinc`](Chebyshev/ChebyshevCriterion.lean#L43) | $\psi$ | $x \ge 101$ | $\min(F(L)-\delta_*,B_{6.598}(L))$ |
 | `theta_sinc` | $\theta$ | $x \ge 2657$ | $\min(F(L)-0.035,B_{9.25}(L))$ |
 
 The largest constant that can be subtracted from $F(L)$ for $\psi$ on $x \ge 101$ is
@@ -93,9 +93,9 @@ $$
 
 As $x$ approaches 223 from the left, $\psi(x)=\psi(222)$ and $F(L)-E_\psi(x)$ tends to
 $\delta_*$. Relative to the original bound with constants $0.0299$ and $8.1$, the
-first term decreases by $\delta_*-0.0299$ and the second by $1.451L/(8\pi)$.
+first term decreases by $\delta_*-0.0299$ and the second by $1.502L/(8\pi)$.
 Both decreases are positive, so the
-[new minimum is strictly smaller](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/TrianglePsi.lean#L57)
+[new minimum is strictly smaller](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/WideBound.lean#L43)
 throughout the range. The [proof](../doc/Chebyshev.md) uses a triangular weight
 and bounds the combined contribution of 300 conjugate pairs of zeros.
 
