@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.Analysis.PackedMesh
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TriangleSeed
+public import Mathlib.Basic.Real.Basic
 
 /-! # Packed integer verification on a uniform mesh -/
 
@@ -132,73 +132,6 @@ theorem sine_residual_le {n c x j : ℕ} (hc : c ≤ 10 ^ 24) (h : sineResidualC
   have hu := (Nat.cast_lt (α := ℝ)).mpr he.2
   simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, sineUnit] at hl hu
   simp only [sineSample, sineUnit, Nat.cast_pow, Nat.cast_ofNat]
-  apply abs_le.mpr
-  constructor <;> linarith only [hl, hu]
-
-/-- Lower and upper comparisons on a packed sum of 300 columns.
-Drop the initial skip digits, which precede the interval of interest. -/
-def sineSumCheck (n skip x : ℕ) : Bool :=
-  let d := 885 * sineUnit / 1000
-  let lo := (300 * sineUnit - d) * Analysis.meshOnes (n - skip)
-  let hi := (300 * sineUnit + d) * Analysis.meshOnes (n - skip)
-  let u := x >>> (200 * skip)
-  Analysis.meshDiff (n - skip) (2 * sineUnit) lo u &&
-    Analysis.meshDiff (n - skip) (2 * sineUnit) u hi
-
-/-- Both comparisons hold placewise. The lower comparison also
-ensures that there is headroom for the upper comparison. -/
-private theorem sum_digit_bounds {n skip x j : ℕ} (h : sineSumCheck n skip x = true) (hs : skip ≤ j)
-    (hj : j < n) :
-    300 * sineUnit - 885 * sineUnit / 1000 ≤ Analysis.meshDigit x j ∧
-      Analysis.meshDigit x j ≤ 300 * sineUnit + 885 * sineUnit / 1000 := by
-  let u := x >>> (200 * skip)
-  let l := 300 * sineUnit - 885 * sineUnit / 1000
-  let r := 300 * sineUnit + 885 * sineUnit / 1000
-  have hm : j - skip < n - skip := Nat.sub_lt_sub_right hs hj
-  have hl (i : ℕ) (hi : i < n - skip) :
-    l ≤ Analysis.meshDigit u i ∧ Analysis.meshDigit u i < l + 2 * sineUnit := by
-    have he :=
-      Analysis.mesh_diff_bounds (by decide : 0 < 2 * sineUnit)
-        (by decide : 2 * sineUnit ≤ Analysis.meshRadix 1) (Bool.and_eq_true_iff.mp h).1 hi
-        (by
-          intro k hk
-          rw [Analysis.mesh_digit_const (hk.trans_lt hi) (by decide : l < Analysis.meshRadix 1)]
-          decide)
-    rw [Analysis.mesh_digit_const hi (by decide : l < Analysis.meshRadix 1)] at he
-    exact he
-  have hu :=
-    Analysis.mesh_diff_bounds (by decide : 0 < 2 * sineUnit)
-      (by decide : 2 * sineUnit ≤ Analysis.meshRadix 1) (Bool.and_eq_true_iff.mp h).2 hm
-      (by
-        intro i hi
-        exact (Nat.add_le_add_right (hl i (hi.trans_lt hm)).2.le _).trans (by decide))
-  rw [Analysis.mesh_digit_const hm (by decide : r < Analysis.meshRadix 1)] at hu
-  have he : Analysis.meshDigit u (j - skip) = Analysis.meshDigit x j := by
-    rw [show u = _ from rfl, next_digit, Nat.sub_add_cancel hs]
-  rw [← he]
-  exact ⟨(hl _ hm).1, hu.1⟩
-
-/-- Unpack the sum test and remove the 300 offsets. Each digit
-bounds the sum of the signed samples before taking absolute values. -/
-theorem sine_sum_le {n skip j : ℕ} (x : Fin 300 → ℕ)
-    (hx : ∀ i, Analysis.meshFits (n + 2) (2 * sineUnit) (x i) = true)
-    (h : sineSumCheck n skip (∑ i, x i) = true) (hs : skip ≤ j) (hj : j < n) :
-    |∑ i, sineSample (x i) j| ≤ 0.885 := by
-  have he := sum_digit_bounds h hs hj
-  have hf :=
-    Analysis.mesh_digit_sum Finset.univ x (j := j) (W := 2 * sineUnit)
-      (by
-        rw [Finset.card_univ, Fintype.card_fin]; decide)
-      (fun i _ k hk ↦
-        (Analysis.mesh_fits_lt (by decide) (by decide) (hx i)
-            ((hk.trans_lt hj).trans_le (Nat.le_add_right _ _))).le)
-  rw [hf] at he
-  have hl := (Nat.cast_le (α := ℝ)).mpr he.1
-  have hu := (Nat.cast_le (α := ℝ)).mpr he.2
-  simp only [sineSample, Finset.sum_sub_distrib, ← Finset.sum_div, ← Nat.cast_sum, Finset.sum_const,
-    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, Nat.cast_ofNat, sineUnit,
-    Nat.cast_pow]
-  norm_num only [sineUnit] at hl hu
   apply abs_le.mpr
   constructor <;> linarith only [hl, hu]
 

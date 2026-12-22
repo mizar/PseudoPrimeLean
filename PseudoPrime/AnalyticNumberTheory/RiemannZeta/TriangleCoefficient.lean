@@ -135,16 +135,4 @@ def TrianglePowerTest (r : ℚ) : Prop :=
       TrianglePowers (r + 1 / 1000000) q ∧
       TriangleDotTest (triangleFinite (r - 1 / 1000000) p) (triangleFinite (r + 1 / 1000000) q)
 
-/-- All coefficient bounds are discharged here. The two independent
-finite tests imply the desired half-line estimate under RH. -/
-theorem psi_6649_of_powers (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x)
-    (hz : ∀ i, TrianglePowerTest (triangleCenter i)) (hg : TriangleSineGrid) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤
-      min (leeNosalPsiLog (Real.log x) - psiOptimalMargin) (sincLogBound 6.649 (Real.log x)) := by
-  apply psi_6649_of_em8 hRH hx _ hg
-  intro i
-  obtain ⟨p, q, hp, hq, hd⟩ := hz i
-  obtain ⟨hl, hu⟩ := triangle_coefficients i
-  exact triangle_test_of_powers hp hq hl hu hd
-
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

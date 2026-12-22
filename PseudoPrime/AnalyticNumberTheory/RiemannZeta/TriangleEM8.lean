@@ -101,12 +101,4 @@ theorem triangle_endpoints_of_em8 (h : ∀ i, TriangleEM8Test (triangleCenter i)
   · exact abs_le.mpr ⟨by linarith only [hl], by linarith only [hu]⟩
   · exact abs_le.mpr ⟨by linarith only [hl], by linarith only [hu]⟩
 
-/-- Under RH the cutoff-1024 finite checks and sine grid imply the
-improved minimum, with no hypothesis about the zeros themselves. -/
-theorem psi_6649_of_em8 (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x)
-    (hz : ∀ i, TriangleEM8Test (triangleCenter i)) (hg : TriangleSineGrid) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤
-      min (leeNosalPsiLog (Real.log x) - psiOptimalMargin) (sincLogBound 6.649 (Real.log x)) := by
-  exact psi_6649_of_endpoints hRH hx (triangle_endpoints_of_em8 hz) hg
-
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

@@ -237,12 +237,4 @@ theorem triangle_power_test (i : Fin 300) (h : triangleCheck (triangleCenter i) 
   have he := of_decide_eq_true h
   exact he
 
-/-- The 300 rational checks remove all zeta-specific numerical
-hypotheses. The sine grid is the other independent computation. -/
-theorem psi_6649_of_checks (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x)
-    (hz : ∀ i, triangleCheck (triangleCenter i) = true) (hg : TriangleSineGrid) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤
-      min (leeNosalPsiLog (Real.log x) - psiOptimalMargin) (sincLogBound 6.649 (Real.log x)) := by
-  exact psi_6649_of_powers hRH hx (fun i ↦ triangle_power_test i (hz i)) hg
-
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

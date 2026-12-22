@@ -113,16 +113,6 @@ private theorem trial_low : 1.711829 - Real.log (3 * 0.952) ≤ 0.66241 := by
   rw [show (3 : ℝ) * 0.952 = 2856 / 1000 by norm_num only]
   linarith only [h.1]
 
-/-- The high trial width needs a tighter logarithm enclosure to pass
-the comparison just above log height 760. -/
-private theorem trial_high : 1.711829 - Real.log (3 * 0.9842) ≤ 0.629143 := by
-  have h :=
-    Analysis.rationalLogIntervalCheck_sound (N := 29526 / 10000) (j := 2) (n := 20) (lo :=
-      1082686 / 1000000) (hi := 2) (by decide +kernel)
-  norm_num only [Rat.cast_ofNat, Rat.cast_div] at h
-  rw [show (3 : ℝ) * 0.9842 = 29526 / 10000 by norm_num only]
-  linarith only [h.1]
-
 /-- Below log height 20 the increasing tangent at 20 costs at most 23
 after scaling by 8π. -/
 theorem triangle_gap_low {L t : ℝ} (hl : 13 ≤ L) (ht : 10 ≤ t)
@@ -137,35 +127,5 @@ theorem triangle_gap_low {L t : ℝ} (hl : 13 ≤ L) (ht : 10 ≤ t)
         (by norm_num only : (13 : ℝ) ≤ 20)
         (show Real.log 20 - 0.66241 ≤ 2.3333223 by linarith only [h.2])).trans
   linarith only [hu]
-
-/-- The tangent at 192 has a small positive slope and controls the
-entire middle range through 760. -/
-theorem triangle_gap_middle {L t : ℝ} (hl : 13 ≤ L) (ht : 10 ≤ t)
-    (hs : t + 2 * Real.log (3 * t) = L + 3.423658) (hu : L ≤ 760) :
-    t ^ 2 + 4 * t + 4 * 1.114441474759 - L * (L - 4 * Real.log L + 6.649) ≤ 52.24 := by
-  have h :=
-    Analysis.rationalLogIntervalCheck_sound (N := 192) (j := 8) (n := 18) (lo := 5) (hi :=
-      52574954 / 10000000) (by decide +kernel)
-  norm_num only [Rat.cast_ofNat, Rat.cast_div] at h
-  apply
-    (gap_majorant hl ht hs (by norm_num only) trial_low (by norm_num only)
-        (by norm_num only : (13 : ℝ) ≤ 192)
-        (show Real.log 192 - 0.66241 ≤ 4.5950854 by linarith only [h.2])).trans
-  linarith only [hu]
-
-/-- At 760 the scaled gap is negative and the tangent is decreasing,
-so no phase information is needed beyond this point. -/
-theorem triangle_gap_high {L t : ℝ} (hl : 760 ≤ L) (ht : 10 ≤ t)
-    (hs : t + 2 * Real.log (3 * t) = L + 3.423658) :
-    t ^ 2 + 4 * t + 4 * 1.114441474759 - L * (L - 4 * Real.log L + 6.649) ≤ -0.019 := by
-  have h :=
-    Analysis.rationalLogIntervalCheck_sound (N := 760) (j := 10) (n := 18) (lo := 6) (hi :=
-      66333185 / 10000000) (by decide +kernel)
-  norm_num only [Rat.cast_ofNat, Rat.cast_div] at h
-  apply
-    (gap_majorant (by linarith only [hl]) ht hs (by norm_num only) trial_high (by norm_num only)
-        (by norm_num only : (13 : ℝ) ≤ 760)
-        (show Real.log 760 - 0.629143 ≤ 6.0041755 by linarith only [h.2])).trans
-  linarith only [hl]
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

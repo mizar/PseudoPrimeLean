@@ -6,7 +6,6 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TriangleSineGrid
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TriangleInteger
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TriangleSigns00
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TriangleSigns01
@@ -39,7 +38,7 @@ import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TriangleSigns27
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TriangleSigns28
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TriangleSigns29
 
-/-! # Uniform Chebyshev psi estimate with linear coefficient 6.649 -/
+/-! # Endpoint signs for the original 300 root boxes -/
 
 public section
 
@@ -367,14 +366,5 @@ theorem triangle_signs (i : Fin 300) : triangleCheck (triangleCenter i) = true :
   have h299 := extend_sign (n := 298) (by decide) h298 endpoint_298
   have h300 := extend_sign (n := 299) (by decide) h299 endpoint_299
   exact h300 i i.isLt
-
-/-- Under RH, for every real x ≥ 101 the normalized error in Chebyshev's
-psi is bounded by the minimum of the sharp constant shift and the bound
-with linear coefficient 6.649. Use the verified endpoint signs and sine
-grid to discharge the remaining conditions in the triangular average. -/
-theorem psi_sinc_6649_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤
-      min (leeNosalPsiLog (Real.log x) - psiOptimalMargin) (sincLogBound 6.649 (Real.log x)) := by
-  exact psi_6649_of_signs hRH hx triangle_signs
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

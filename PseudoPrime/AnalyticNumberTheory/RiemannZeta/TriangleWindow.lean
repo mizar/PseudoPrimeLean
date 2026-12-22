@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TriangleDensity
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TriangleNodes
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TrianglePsi
 
 /-! # The triangular window under RH -/
 
@@ -81,21 +81,5 @@ theorem triangle_raw_window (hRH : RiemannHypothesis) {x : ℝ} (hx : 1000000 �
   apply triangle_normalize (hb.trans_le ha) hp (Real.sqrt_pos.mpr hp) (hb.symm ▸ hbig) he
   rw [sub_add_cancel]
   exact hw
-
-/-- Under RH the finite box certificate alone suffices for the
-improved minimum for every real x ≥ 101. -/
-theorem psi_6649_of_certificate (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x) {n : ℕ}
-    {l r u : Fin n → ℝ} (h : TriangleBoxes l r u) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤
-      min (leeNosalPsiLog (Real.log x) - psiOptimalMargin) (sincLogBound 6.649 (Real.log x)) := by
-  exact psi_6649_of_boxes hRH hx (triangle_raw_window hRH) h
-
-/-- Beyond log x = 760 the triangular bound needs no selected zeros.
-Together with the finite lower interval this leaves only the central
-range for the phase certificate. -/
-theorem psi_6649_high (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x) (hl : 760 < Real.log x) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤
-      min (leeNosalPsiLog (Real.log x) - psiOptimalMargin) (sincLogBound 6.649 (Real.log x)) := by
-  exact psi_6649_of_raw hRH hx (triangle_raw_window hRH) (fun _ h ↦ False.elim (not_le.mpr hl h))
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

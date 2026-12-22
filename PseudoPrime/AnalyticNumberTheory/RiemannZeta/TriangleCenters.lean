@@ -73,45 +73,6 @@ supplies candidates and carries no assertion of zeta vanishing. -/
 def triangleCenter (i : Fin 300) : ℚ :=
   (centerTable[i.val]?.getD 0 : ℕ) / (1000000000 : ℚ)
 
-/-- Every chosen center exceeds 14, so the lower endpoints are positive. -/
-private theorem centers_pos : ∀ i : Fin 300, 14 < triangleCenter i := by decide +kernel
-
-/-- The upper endpoints supply the curvature bound for interpolation. -/
-private theorem centers_sum : (∑ i : Fin 300, 2 * (triangleCenter i + 1 / 1000000)) ≤ 186000 := by
-  decide +kernel
-
-/-- Upper endpoints give a lower bound for the selected reciprocal mass. -/
-private theorem centers_recip :
-    (313 / 100 : ℚ) ≤ (∑ i : Fin 300, 2 / (triangleCenter i + 1 / 1000000)) := by decide +kernel
-
-/-- Lower endpoints control the total phase perturbation. -/
-private theorem centers_upper :
-    (∑ i : Fin 300, 2 / (triangleCenter i - 1 / 1000000)) ≤ 314 / 100 := by decide +kernel
-
-/-- The inverse squares bound the cost of replacing complex denominators. -/
-private theorem centers_sq :
-    (∑ i : Fin 300, 1 / (triangleCenter i - 1 / 1000000) ^ 2) ≤ 24 / 1000 := by decide +kernel
-
-/-- Adjacent boxes are disjoint by exact comparison of their endpoints. -/
-private theorem centers_gap :
-    ∀ i : Fin 299,
-      triangleCenter i.castSucc + 1 / 1000000 < triangleCenter i.succ - 1 / 1000000 := by
-  decide +kernel
-
-/-- Consecutive gaps imply separation of every pair of boxes.
-The argument uses strict monotonicity of the rational centers. -/
-private theorem centers_sep (i j : Fin 300) (hij : i < j) :
-    triangleCenter i + 1 / 1000000 < triangleCenter j - 1 / 1000000 := by
-  have hm : StrictMono triangleCenter := by
-    apply Fin.strictMono_iff_lt_succ.mpr
-    intro k
-    linarith only [centers_gap k]
-  have hi : i.val < 299 :=
-    Nat.lt_of_succ_lt_succ (lt_of_le_of_lt (show i.val + 1 ≤ j.val from hij) j.isLt)
-  let k : Fin 299 := ⟨i.val, hi⟩
-  have hk : k.succ ≤ j := hij
-  exact (centers_gap k).trans_le (by linarith only [hm.monotone hk])
-
 /-- The analytic part still needed at each proposed box is a critical
 zero within one millionth of its center. -/
 @[expose]
@@ -119,54 +80,5 @@ def TriangleRoots : Prop :=
   ∀ i : Fin 300,
     ∃ y ∈ Set.Icc ((triangleCenter i : ℝ) - 1 / 1000000) ((triangleCenter i : ℝ) + 1 / 1000000),
       riemannZeta (((1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) = 0
-
-/-- The sine test at the 382977 nodes uses the exact rational centers.
-The allowance includes the arithmetic error in a fixed-point recurrence. -/
-@[expose]
-def TriangleSineGrid : Prop :=
-  ∀ j : ℕ,
-    6656 ≤ j →
-      j ≤ 389632 →
-      |∑ i : Fin 300,
-            2 * Real.sin ((triangleCenter i : ℝ) * (j / 512 : ℝ)) / (triangleCenter i : ℝ)| ≤
-        0.885 + 0.00000001
-
-/-- All numerical mass and separation requirements have been checked
-in the kernel, leaving just zero existence and the finite sine test. -/
-theorem triangle_boxes (hz : TriangleRoots) (hg : TriangleSineGrid) :
-    TriangleBoxes (fun i ↦ (triangleCenter i : ℝ) - 1 / 1000000) (fun i ↦ (triangleCenter i : ℝ))
-      (fun i ↦ (triangleCenter i : ℝ) + 1 / 1000000) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, hz, ?_, ?_, ?_, ?_, hg⟩
-  · intro i
-    have h : (14 : ℝ) < triangleCenter i := by exact_mod_cast centers_pos i
-    linarith only [h]
-  · intro i
-    linarith only
-  · intro i
-    linarith only
-  · intro i
-    linarith only
-  · intro i j hij
-    simpa only [Rat.cast_add, Rat.cast_sub, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
-      (Rat.cast_lt (K := ℝ)).mpr (centers_sep i j hij)
-  · rw [show (3.13 : ℝ) = 313 / 100 by norm_num only]
-    simpa only [Rat.cast_sum, Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
-      (Rat.cast_le (K := ℝ)).mpr centers_recip
-  · simpa only [Rat.cast_sum, Rat.cast_mul, Rat.cast_add, Rat.cast_div, Rat.cast_one,
-      Rat.cast_ofNat] using (Rat.cast_le (K := ℝ)).mpr centers_sum
-  · rw [show (3.14 : ℝ) = 314 / 100 by norm_num only]
-    simpa only [Rat.cast_sum, Rat.cast_sub, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
-      (Rat.cast_le (K := ℝ)).mpr centers_upper
-  · rw [show (0.024 : ℝ) = 24 / 1000 by norm_num only]
-    simpa only [Rat.cast_sum, Rat.cast_sub, Rat.cast_pow, Rat.cast_div, Rat.cast_one,
-      Rat.cast_ofNat] using (Rat.cast_le (K := ℝ)).mpr centers_sq
-
-/-- Under RH, the 300 root brackets and the finite sine test suffice
-for the stronger minimum everywhere from 101 onward. -/
-theorem psi_6649_of_grid (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x) (hz : TriangleRoots)
-    (hg : TriangleSineGrid) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤
-      min (leeNosalPsiLog (Real.log x) - psiOptimalMargin) (sincLogBound 6.649 (Real.log x)) := by
-  exact psi_6649_of_certificate hRH hx (triangle_boxes hz hg)
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

@@ -191,12 +191,4 @@ theorem triangle_roots_of_endpoints (h : TriangleEndpointData) : TriangleRoots :
       (by linarith only [hu]) (by linarith only) (by linarith only)
   exact ⟨t, ⟨ht'.1.le, ht'.2.le⟩, hz⟩
 
-/-- Under RH the rational endpoint tests and finite sine grid imply
-the improved psi minimum on the full half-line. -/
-theorem psi_6649_of_endpoints (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x)
-    (hz : TriangleEndpointData) (hg : TriangleSineGrid) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤
-      min (leeNosalPsiLog (Real.log x) - psiOptimalMargin) (sincLogBound 6.649 (Real.log x)) := by
-  exact psi_6649_of_grid hRH hx (triangle_roots_of_endpoints hz) hg
-
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta
