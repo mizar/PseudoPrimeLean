@@ -39,14 +39,14 @@ theorem theta_lee_nosal {x : ℝ} (hx : 2657 ≤ x) :
 
 /-- For every real `x ≥ 101`, the normalized absolute ψ error satisfies both the
 Lee–Nosal bound with the optimal saving from the left limit at 223 and the
-logarithmic bound with constant 6.649. The solution proves both estimates together. -/
+logarithmic bound with constant 6.598. The solution proves both estimates together. -/
 theorem psi_sinc {x : ℝ} (hx : 101 ≤ x) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤
       min
         (Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) -
           (Real.log 223 * (Real.log 223 - Real.log (Real.log 223)) / (8 * Real.pi) -
             (223 - Chebyshev.psi 222) / Real.sqrt 223))
-        (Real.log x * (Real.log x - 4 * Real.log (Real.log x) + 6.649) / (8 * Real.pi)) := by
+        (Real.log x * (Real.log x - 4 * Real.log (Real.log x) + 6.598) / (8 * Real.pi)) := by
   sorry
 
 /-- For real `x ≥ 2657`, the normalized absolute θ error satisfies both the
