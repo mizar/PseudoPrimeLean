@@ -275,6 +275,11 @@ public import PseudoPrime.Analysis.RationalTheorem11S1
 public import PseudoPrime.Analysis.RoundedPhasePowers
 public import PseudoPrime.Analysis.ScalarPhaseWitnesses
 public import PseudoPrime.Analysis.TrigonometricTaylorError
+public import PseudoPrime.Analysis.ChirpBinaryPack
+public import PseudoPrime.Analysis.ChirpParts
+public import PseudoPrime.Analysis.EulerHarmonicBound
+public import PseudoPrime.Analysis.SignedCycle
+public import PseudoPrime.Analysis.SignedMesh
 
 /-!
 # General real and complex analysis umbrella
