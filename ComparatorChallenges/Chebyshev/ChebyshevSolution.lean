@@ -9,7 +9,7 @@ module
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpFinite
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpTheta
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiPiecewiseMillion
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.WideBound
+import PseudoPrime.AnalyticNumberTheory.RiemannZeta.OptimalBound
 import PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.Bound
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Main
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevThetaLeeNosal
@@ -53,15 +53,22 @@ theorem theta_lee_nosal {x : ℝ} (hx : 2657 ≤ x) :
 
 /-- For every real `x ≥ 101`, the normalized absolute ψ error satisfies both the
 Lee–Nosal bound with the optimal saving from the left limit at 223 and the
-logarithmic bound with constant 6.598. Use the triangular average under RH. -/
+logarithmic bound with the least admissible additive constant. Both are sharp at that limit. -/
 theorem psi_sinc {x : ℝ} (hx : 101 ≤ x) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤
       min
         (Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) -
           (Real.log 223 * (Real.log 223 - Real.log (Real.log 223)) / (8 * Real.pi) -
             (223 - Chebyshev.psi 222) / Real.sqrt 223))
-        (Real.log x * (Real.log x - 4 * Real.log (Real.log x) + 6.598) / (8 * Real.pi)) :=
-  PseudoPrime.AnalyticNumberTheory.RiemannZeta.psi_sinc_6598_of_RH
+        (Real.log x *
+            (Real.log x - 4 * Real.log (Real.log x) +
+              (3 * Real.log (Real.log 223) -
+                8 * Real.pi *
+                    (Real.log 223 * (Real.log 223 - Real.log (Real.log 223)) / (8 * Real.pi) -
+                      (223 - Chebyshev.psi 222) / Real.sqrt 223) /
+                  Real.log 223)) /
+          (8 * Real.pi)) :=
+  PseudoPrime.AnalyticNumberTheory.RiemannZeta.psi_sinc_optimal_of_RH
     OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis hx
 
 /-- For real `x ≥ 2657`, the normalized absolute θ error satisfies both the
