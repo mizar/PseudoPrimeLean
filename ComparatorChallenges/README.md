@@ -76,12 +76,12 @@ B_b(L)=\frac{L(L-4\log L+b)}{8\pi}.
 $$
 
 The [global solutions](Chebyshev/ChebyshevSolution.lean) supply RH to
-[`psi_sinc_6598_of_RH`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/WideBound.lean#L22)
+[`psi_sinc_optimal_of_RH`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalBound.lean#L35)
 and `theta_sinc_of_RH`. The bounds hold for every real $x$ in the stated range.
 
 | Theorem | Function | Range | Upper bound for $E_f(x)$ |
 | --- | --- | --- | --- |
-| [`psi_sinc`](Chebyshev/ChebyshevCriterion.lean#L43) | $\psi$ | $x \ge 101$ | $\min(F(L)-\delta_*,B_{6.598}(L))$ |
+| [`psi_sinc`](Chebyshev/ChebyshevCriterion.lean#L43) | $\psi$ | $x \ge 101$ | $\min(F(L)-\delta_*,B_{b_*}(L))$ |
 | `theta_sinc` | $\theta$ | $x \ge 2657$ | $\min(F(L)-0.035,B_{9.25}(L))$ |
 
 The largest constant that can be subtracted from $F(L)$ for $\psi$ on $x \ge 101$ is
@@ -92,12 +92,21 @@ $$
 $$
 
 As $x$ approaches 223 from the left, $\psi(x)=\psi(222)$ and $F(L)-E_\psi(x)$ tends to
-$\delta_*$. Relative to the original bound with constants $0.0299$ and $8.1$, the
-first term decreases by $\delta_*-0.0299$ and the second by $1.502L/(8\pi)$.
-Both decreases are positive, so the
-[new minimum is strictly smaller](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/WideBound.lean#L43)
-throughout the range. The [proof](../doc/Chebyshev.md) uses a triangular weight
-and bounds the combined contribution of 300 conjugate pairs of zeros.
+$\delta_*$. The same limit forces the least admissible constant in the second term,
+
+$$
+b_* = 3\log\log 223-\frac{8\pi\delta_*}{\log 223},
+\qquad 4.923884300069438785 < b_* < 4.923884300069438786.
+$$
+
+The statement uses the exact expression. The
+[necessity proof](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiSincOptimal.lean#L61)
+does not require RH. Under RH, the
+[least-constant theorem](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalBound.lean#L44)
+shows that the bound holds at this value. Compared with 6.598, the second term decreases
+by $(6.598-b_*)L/(8\pi)$, while the first term stays unchanged.
+The [proof](../doc/Chebyshev.md) uses triangular averages, a short-interval sieve
+and five phase grids with up to 5500 conjugate pairs of zeros.
 
 Four further bounds hold unconditionally through one million, including the endpoint.
 

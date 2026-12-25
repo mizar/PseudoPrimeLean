@@ -31,20 +31,27 @@ $$
 |---|---|---|---|
 | [`psi_lee_nosal`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L38) | $x \ge 101$ | $E_\psi(x) \le F(L)$ | [`psi_lee_nosal_of_RH`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevPsiLeeNosal.lean#L29) |
 | [`theta_lee_nosal`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L48) | $x \ge 2657$ | $E_\theta(x) \le F(L)$ | [`theta_lee_nosal_of_RH`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevThetaLeeNosal.lean#L21) |
-| [`psi_sinc`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L57) | $x \ge 101$ | $E_\psi(x) \le \min(F(L)-\delta_*,B_{6.598}(L))$ | [`psi_sinc_6598_of_RH`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/WideBound.lean#L22) |
-| [`theta_sinc`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L70) | $x \ge 2657$ | $E_\theta(x) \le \min(F(L)-35/1000,B_{37/4}(L))$ | [`theta_sinc_of_RH`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean#L73) |
+| [`psi_sinc`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L57) | $x \ge 101$ | $E_\psi(x) \le \min(F(L)-\delta_*,B_{b_*}(L))$ | [`psi_sinc_optimal_of_RH`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalBound.lean#L35) |
+| [`theta_sinc`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L77) | $x \ge 2657$ | $E_\theta(x) \le \min(F(L)-35/1000,B_{37/4}(L))$ | [`theta_sinc_of_RH`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean#L73) |
 
 ### RHをどこで使うか
 
 ライブラリ側の4定理は `hRH : RiemannHypothesis` を引数に取る。公開解答は [OAIの `riemannHypothesis`](https://github.com/mizar/openai-math/blob/abc_erh/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean#L28) をこの引数に渡す。OAI側では数体のデデキントゼータ関数に関する `dedekindZeta_criticalLine` を有理数体に適用している。利用者が公開定理に渡す証明は $x$ の下限だけでよい。実際に使うOAIのリビジョンは [lake-manifest.json](../lake-manifest.json) の `OAI` の項で確認できる。
 
-ここで $\delta_*=F(\log 223)-(223-\psi(222))/\sqrt{223}$ と置く。[定数の評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiOptimalMargin.lean#L83)から $0.029968392493 < \delta_* < 0.029968392495$ である。$222 \le x < 223$ では $\psi(x)=\psi(222)$ なので、左から223に近づけると $F(L)-E_\psi(x)$ は $\delta_*$ に収束する。したがって、全域で差し引ける定数は[これが最大](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiOptimalMargin.lean#L167)である。
+ここで $\delta_*=F(\log 223)-(223-\psi(222))/\sqrt{223}$ と置く。[定数の評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiOptimalMargin.lean#L83)から $0.029968392493 < \delta_* < 0.029968392495$ である。 $222 \le x < 223$ では $\psi(x)=\psi(222)$ なので、左から223に近づけると $F(L)-E_\psi(x)$ は $\delta_*$ に収束する。したがって、全域で差し引ける定数は[これが最大](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiOptimalMargin.lean#L167)である。
 
-定数が $0.0299$ と $8.1$ だった当初の上界と比べると、第1項の差は $\delta_*-0.0299$、第2項の差は $1.502L/(8\pi)$ である。どちらも正なので、[小さい方を取った後も上界は真に小さくなる](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/WideBound.lean#L43)。第1項から $\delta_*$ を除けば[Lee–Nosalの評価](https://arxiv.org/abs/2312.05628)が従う。
+第2項の加法定数も同じ左極限で決まる。 $B_b(\log 223)$ がこの極限以上になる条件を $b$ について解くと、次の下限を得る。
+
+$
+b \ge b_* = 3\log\log223-\frac{8\pi\delta_*}{\log223}
+=4.923884300069438785\ldots
+$
+
+[下限の証明](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiSincOptimal.lean#L61)にはRHを使わない。以下の評価で $b=b_*$ が全域で使えることを示すと、[最小性](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalBound.lean#L44)が従う。小数第7位で切り捨てた4.9238843では、223の直前で不等式が破れる。公開命題では $\delta_*$ と $b_*$ をどちらも厳密な式で指定した。
 
 ### ψの証明で100万を境に何が変わるか
 
-有限区間 $101 \le x \le 10^6$ では、[223の直前](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiOptimalMargin.lean#L157)を別に扱って $E_\psi(x) \le F(L)-\delta_*$ を示す。[第2項の証明](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/WideComparison.lean#L22)では、 $\log L$ を $L=4$ での接線で抑えると $L-4\log L+6.598 \ge 4.99$ となる。 $L \ge 4.5$ なので $B_{6.598}(L) \ge 22.455/(8\pi) > 0.81$ であり、有限区間の評価を使える。
+有限区間 $101 \le x \le 10^6$ では、[223の直前](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiOptimalMargin.lean#L157)を別に扱って $E_\psi(x) \le F(L)-\delta_*$ を示す。第2項の[223までの証明](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiSincOptimal.lean#L90)では $F(L)-\delta_* \le B_{b_*}(L)$ を使う。[223から100万まで](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiSincOptimalMillion.lean)は $4.9238 < b_*$ を使い、300を境に有限区間の評価を切り替える。
 
 $x \ge 10^6$ では [`sincWidth`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPsiScale.lean) から幅 $h$ を決める。
 
@@ -158,13 +165,13 @@ $$
 
 [高さ100以下の零点の評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincHeadIntegral.lean#L141)では、 $L \le 15.7$ で係数を $0.9448$ に抑える。 $15.7 < L \le 66$ では、平均区間で動く対数の範囲 $[15.69,66.01]$ を[331区間](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPairCells.lean)に分ける。各区間で29個の零点から重複のない対を選び、位相のずれによる相殺を使って $1.1846$ から $0.255$ を引く。
 
-こうして得た係数 $0.9296$ を使うと、[零点和と残差を合わせた評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPsiAllowance.lean#L153)に $0.257$ の余裕ができる。 $L > 66$ では係数 $1.1846$ のままで足りる。[各区間での比較](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiOptimalMargin.lean#L255)から $E_\psi(x) \le B_{7.8}(L)$ を得る。
+こうして得た係数 $0.9296$ を使うと、[零点和と残差を合わせた評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPsiAllowance.lean#L153)に $0.257$ の余裕ができる。 $L > 66$ では係数 $1.1846$ のままで足りる。
 
-第1項については、 $F(L)$ との差が $L \le 15$ では $0.076$ 以上、 $L \ge 15$ では $0.101$ 以上ある。どちらも $\delta_*$ より大きい。
+$x \ge 10^6$ での第1項の証明では $F(L)$ との差を[対数高さ15まで](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPsiBound.lean#L33)で0.076以上、[15以上](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPsiBound.lean#L42)で0.101以上と評価した。どちらも $\delta_*$ より大きい。[100万までの評価との結合](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiOptimalMargin.lean#L212)により、 $x \ge 101$ で $E_\psi(x) \le F(L)-\delta_*$ が従う。
 
-### 第2項の係数を6.598に下げる三角形の重み
+### 対数高さ43までの三角形の重み
 
-第1項には上のsincの評価を使う。第2項では、左右の片側平均で原点に近い値ほど重く数える。区間を $0 \le v \le 1$ に縮めると、重みは $2(1-v)$ で、平均位置は $1/3$ になる。各零点の寄与に掛かる因子の絶対値を $K(y)$ と書く。 $y > 0$ では
+第1項には上のsincの評価を使う。第2項では $x \ge 10^6$ かつ $L \le 43$ のとき、左右の片側平均で原点に近い値ほど重く数える。区間を $0 \le v \le 1$ に縮めると、重みは $2(1-v)$ で、平均位置は $1/3$ になる。各零点の寄与に掛かる因子の絶対値を $K(y)$ と書く。 $y > 0$ では
 
 $$
 K(y)=\left\vert\int_0^1 2(1-v)e^{iyv}dv\right\vert
@@ -176,7 +183,7 @@ $$
 =-\frac{16}{y^5}\left(y\cos\frac y2-2\sin\frac y2\right)^2
 $$
 
-となる。したがって $K$ は単調非増加である。 $K(0)=1$、 $\lim_{y\to\infty} K(y)=0$ なので、 $-K'(y)$ を密度として零点の逆数和を平均できる。[対数モーメントの評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/TrianglePsi.lean#L36)で使う積分は
+となる。したがって $K$ は単調非増加である。 $K(0)=1$、 $\lim_{y\to\infty} K(y)=0$ なので、 $-K'(y)$ を密度として零点の逆数和を平均できる。[対数モーメントの評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/TrianglePsi.lean#L22)で使う積分は
 
 $$
 C_j=\int_0^\infty
@@ -186,34 +193,54 @@ $$
 
 である。原点付近では $0 \le 1-K(y) \le y^2/36$、無限遠では $K(y)=O(1/y)$ なので、ともに絶対収束する。 $y=1$ で分けて部分積分すると、密度 $-K'$ に関する $\log y$ の平均は $C_0 \le 1.711829$、二乗の平均は $2C_1 \le 4.0448$ となる。
 
-#### 対数の範囲に応じて共役零点の組数を変える
+[三角形の重みによる評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiSincOptimalTriangle.lean)では対数高さ22での接線で主項の差を抑える。 $L \le 22$ では480組の共役零点から[低域の4096点](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalLowBlock.lean)を評価し、16と18で区切って平均の幅と減衰を見積もる。 $22 \le L \le 43$ では3500組に増やす。後述の最初の格子を21から始めるのは、平均のために対数高さを少し動かしても範囲に収めるためである。
 
-$10^6 \le x$ かつ $L \le 1200$ では、正の虚部 $\gamma_j$ を持つ零点を $n$ 個選び、共役と合わせて
+### 対数高さ43以上での平均と短区間の篩
+
+$[0,1]$ を48等分し、[48個の整数](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalDensity.lean)を総和100000で割った確率で区間を選ぶ。区間の選択と区間内の一様抽出を独立に2回行い、得られた値を $X_1,X_2$ とし、 $r=X_1+X_2-0.624783$ と置く。$\sigma(\psi(x)-x)=|\psi(x)-x|$ となる符号を選び、 $W=L/(2\pi K)$ とし、 $y=x\exp(\sigma Wr/\sqrt x)$ での誤差を平均する。
+
+$r \ge 0$ では $\psi$ の単調性を使える。 $r < 0$ では[短区間の篩](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalWindow.lean)で $|\psi(x)-\psi(y)| \le |x-y|/\eta+E\sqrt x$ と抑える。そこで $M=\mathbb E r$、 $S=\mathbb E\max(-r,0)$、 $P=\Pr(r < 0)$ と置くと、平均から元の点に戻す費用は $W(M+S/\eta)+PE$ と指数関数の近似誤差の和になる。
+
+| 対数高さ | $K$ | $\eta$ | $E$ |
+|---|---:|---:|---:|
+| 43～280 | 0.40 | $1/4+0.5/L$ | $232/L$ |
+| 280以上 | 0.38 | $2/7-9.5/L$ | 0.40 |
+
+[対数モーメント](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalLogIntegral.lean)は $Z_j=\mathbb E[(-\log|X_1-X_2|)^j]$ である。 $c=Z_1-\gamma$、 $v_0=Z_2-Z_1^2-\pi^2/12$ と置く。ここで $\gamma$ はオイラー定数である。零点の寄与のうち、位相の相殺で差し引ける量を $\Delta$ とすると、[平均の評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalAverages.lean)は次の形になる。
+
+$$
+E_\psi(x) \le
+\frac{(L/2-\log L+c+\log K)^2+v_0+L(M+S/\eta)/K}{2\pi}
++PE+0.01-\Delta.
+$$
+
+0.01のうち、零点和と積分の誤差に0.00999、窓の移動に0.00001を割り当てる。 [有限和の評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiOptimalDensity.lean)から $c \le 1.17105421$、 $v_0 \le 0.407$ が得られる。
+
+### 共役零点の位相を格子で抑える
+
+相異なる正の虚部 $\gamma_j$ を選び、共役と合わせた和
 
 $$
 P_n(z)=2\Re\sum_{j=1}^{n}\frac{e^{i\gamma_j z}}{1/2+i\gamma_j}
 $$
 
-を評価する。[各組の寄与](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/TriangleMode.lean)は重複度のうち1回分だけを使う。零点の単純性や、ある高さまでの全零点を列挙したことは仮定しない。
+の絶対値を抑える。各組は重複度のうち1回分だけを使う。零点の単純性や、指定した高さまでの零点をすべて数えたことは仮定しない。
 
-[零点の存在証明](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/WideRoots.lean)では、従来の300組の端点判定を再利用し、180組を追加した。各中心の両側 $10^{-6}$ の端点で、8次のEuler–Maclaurin公式を1024項で打ち切る。[追加分の判定](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/WideEndpoints.lean)では高さに応じて誤差を抑え、各区間で実数値の $\xi$ 関数の符号が変わることを示す。
+[全5500組の零点の存在証明](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalShortIntervals.lean)では各中心から左右に $10^{-6}$ 離れた端点でゼータ関数を評価する。[各端点の計算](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalShortWords.lean)では打切り項数を $N$ として第 $\lfloor N/2\rfloor$ 項までのべきを保存し、最後の項にEuler–Maclaurin公式の補正を施す。両端の近似値の内積に誤差を加えても負になることを整数で確かめる。[端点の判定から零点を得る証明](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalShortRow.lean)では、両端で実数値の $\xi$ 関数の符号が異なることを使う。
 
-[格子点の検査](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/WideGrids.lean)では $z=k/704$ とし、中心の正弦和を整数漸化式で求める。次の表は中心と零点のずれ、分母の置き換え、漸化式の誤差を含む。右端は[線形補間](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/WideInterpolation.lean)で格子点の間まで広げた上界である。
+| $z$ の範囲 | 組数 | 1単位の分割数 | 4096点のブロック数 | 標本上限 | 補間後の上限 | $\Delta$ |
+|---|---:|---:|---:|---:|---:|---:|
+| 21～200 | 3500 | 2562 | 112 | 0.899 | 1.25 | 5.35 |
+| 200～700 | 5500 | 3809 | 465 | 0.950 | 1.26 | 6.15 |
+| 700～1200 | 3500 | 2842 | 347 | 1.003 | 1.25 | 5.35 |
+| 1200～1600 | 1335 | 1146 | 112 | 0.905 | 1.29 | 3.75 |
+| 1600～2120 | 480 | 504 | 64 | 0.938 | 1.17 | 2.50 |
 
-| $L$ の範囲 | 組数 $n$ | 検査する $z$ の区間 | 格子点での $\vert P_n\vert$ | 区間全体の $\vert P_n\vert$ |
-| --- | ---: | --- | ---: | ---: |
-| $L \le 780$ | 480 | $[13,781]$ | 0.990 | 1.10 |
-| $780 < L \le 1200$ | 160 | $[779,1201]$ | 0.910 | 0.930 |
+[5区間の格子](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalChirpGrids.lean)は合計1100ブロック、4,505,600点からなる。区間ごとに初期振幅を検証し、[ブロックごとの回転](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalMixedBand.lean)で次の振幅を求める。[巡回畳み込み](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalChirpBlock.lean)で4096点ずつ計算し、丸めとテイラー展開の誤差を含めて表の標本上限を確かめる。
 
-三角平均の幅を $a$ とすると、 $0 < a \le 0.0066$ なので左右にずらした引数も表の区間に収まる。 $K(y) \ge 1-y^2/36$ より、各組を絶対値で足した上界から少なくとも
+1単位の分割数を $s$、二階微分の絶対値の上界を $D_2$ とすると、[線形補間の誤差](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalPhaseMesh.lean)は $D_2/(8s^2)$ 以下である。区間の右端を $b$ とすると、零点と中心のずれによる誤差は $10^{-6}(b+1)\cdot 7.428$ 以下になる。[補間後の上限](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalChirpBand.lean)は標本上限にこの二つの誤差を加えて求めた。
 
-$$
-\sum_{j=1}^n\frac{2}{\gamma_j}
--\frac{a^2}{36}\sum_{j=1}^n 2\gamma_j
--\sup_{\vert z-L\vert \le a}\vert P_n(z)\vert
-$$
-
-を差し引ける。[主項と残差の比較](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/WideBands.lean)では $L < 20$ で1.90、 $20 \le L \le 780$ で2.57、 $780 < L \le 1200$ で1.54を差し引く。 $L > 1200$ では接線による上界だけで $B_{6.598}(L)$ に届く。
+例えば第2区間では[重みの和](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalSecondMass.lean)が7.426以上ある。位相和の上限1.26と[平均のための移動分](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalBandSaving.lean)0.001を引いても6.15以上残る。 $L \ge 2120$ では $\Delta=0$ で足りる。最後に[各区間での比較](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalSpectral.lean)を合わせ、全域で $E_\psi(x) \le B_{b_*}(L)$ を得る。
 
 ### θの証明で誤差の符号を分ける理由
 
@@ -241,13 +268,13 @@ $$
 
 | 公開定理 | 実数の範囲 | 結論 | 証明で使う定理 |
 |---|---|---|---|
-| [`psi_error_le_ninety_four_percent_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L127) | $11 \le x \le 10^6$ | $E_\psi(x) \le 47/50$ | [`psi94_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt94Million.lean#L22) |
-| [`psi_error_le_eighty_one_percent_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L121) | $17 \le x \le 10^6$ | $E_\psi(x) \le 81/100$ | [`psi81_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt81Million.lean#L70) |
-| [`psi_error_le_four_fifths_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L115) | $1423 \le x \le 10^6$ | $E_\psi(x) \le 4/5$ | [`psi_error_le_four_fifths_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt1423toMillion.lean#L29) |
-| [`psi_error_le_716_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L80) | $1423 \le x \le 10^6$ | $E_\psi(x) \le 179/250$ | [`psi_716_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpFinite.lean#L597) |
-| [`theta_error_le_1938_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L90) | $2657 \le x \le 10^6$ | $E_\theta(x) \le 969/500$ | [`theta_1938_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpFinite.lean#L605) |
-| [`psi_lee_nosal_margin_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L100) | $101 \le x \le 10^6$ | $E_\psi(x) \le F(L)-299/10000$ | [`psi_normalized_margin_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevPsiPiecewiseMillion.lean#L22) |
-| [`theta_lee_nosal_margin_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L108) | $2657 \le x \le 10^6$ | $E_\theta(x) \le F(L)-35/1000$ | [`theta_margin_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpTheta.lean#L36) |
+| [`psi_error_le_ninety_four_percent_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L134) | $11 \le x \le 10^6$ | $E_\psi(x) \le 47/50$ | [`psi94_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt94Million.lean#L22) |
+| [`psi_error_le_eighty_one_percent_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L128) | $17 \le x \le 10^6$ | $E_\psi(x) \le 81/100$ | [`psi81_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt81Million.lean#L70) |
+| [`psi_error_le_four_fifths_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L122) | $1423 \le x \le 10^6$ | $E_\psi(x) \le 4/5$ | [`psi_error_le_four_fifths_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt1423toMillion.lean#L29) |
+| [`psi_error_le_716_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L87) | $1423 \le x \le 10^6$ | $E_\psi(x) \le 179/250$ | [`psi_716_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpFinite.lean#L597) |
+| [`theta_error_le_1938_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L97) | $2657 \le x \le 10^6$ | $E_\theta(x) \le 969/500$ | [`theta_1938_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpFinite.lean#L605) |
+| [`psi_lee_nosal_margin_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L107) | $101 \le x \le 10^6$ | $E_\psi(x) \le F(L)-299/10000$ | [`psi_normalized_margin_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevPsiPiecewiseMillion.lean#L22) |
+| [`theta_lee_nosal_margin_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L115) | $2657 \le x \le 10^6$ | $E_\theta(x) \le F(L)-35/1000$ | [`theta_margin_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpTheta.lean#L36) |
 
 ### 整数の間まで証明する仕組み
 
@@ -262,14 +289,14 @@ $\psi$ と $\theta$ は整数の間で一定だが、誤差には $x$ と $\sqrt
 
 $\psi$ の評価は $1423 \le x < 2657$ の専用区間と、 $2657 \le x \le 10^6$ の両関数を扱う区間をつなぐ。得られた係数 $179/250$ は $4/5$ と $81/100$ の両方より小さい。`psi81_million` はさらに $[17,101)$ と $[101,1423)$ の評価を接続する。`psi94_million` では $[11,17)$ を別に証明し、17以上で $81/100 \le 47/50$ を使う。
 
-対数を含む上界では区間によって必要な精度が変わる。 $\psi$ では [`psi_margin_low`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/PsiEnvelopeLow.lean#L114) が $[221,223)$ に専用の多項式評価を使う。1423以上では [定数上界との比較](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevPsiSqrtLeeNosal1423.lean#L21) で同じ余裕を確保する。 $\theta$ では2657、3100、3295、3500、6539を各区間の左端とし、そこでの対数の下界と区間ごとの誤差上界を比較する。
+対数を含む上界では区間によって必要な精度が変わる。 $\psi$ では [`psi_margin_low`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/PsiEnvelopeLow.lean#L174) が $[221,223)$ に専用の多項式評価を使う。1423以上では [定数上界との比較](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevPsiSqrtLeeNosal1423.lean#L21) で同じ余裕を確保する。 $\theta$ では2657、3100、3295、3500、6539を各区間の左端とし、そこでの対数の下界と区間ごとの誤差上界を比較する。
 
 ## 下端を下げると何が起こるか
 
 | 公開定理 | 評価点 | 結論 | ライブラリの証明 |
 |---|---|---|---|
-| [`psi_error_lower_counterexample`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L133) | $x=142299/100$ | $E_\psi(x) > 4/5$ | [1422までの最小公倍数](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevCounterexamples.lean#L34) |
-| [`psi_error_81_lower_counterexample`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L139) | $x=1699/100$ | $E_\psi(x) > 81/100$ | [16までの最小公倍数](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevCounterexamples.lean#L52) |
+| [`psi_error_lower_counterexample`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L140) | $x=142299/100$ | $E_\psi(x) > 4/5$ | [1422までの最小公倍数](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevCounterexamples.lean#L34) |
+| [`psi_error_81_lower_counterexample`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L146) | $x=1699/100$ | $E_\psi(x) > 81/100$ | [16までの最小公倍数](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevCounterexamples.lean#L52) |
 
 $n=\lfloor x\rfloor$、 $M_n=\mathrm{lcm}(1,\ldots,n)$ とすると $\psi(x)=\log M_n$ である。Leanのカーネルで次の整数不等式を検査する。
 
