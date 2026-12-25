@@ -9,6 +9,24 @@ import namespace_dependencies
 
 
 class NamespaceToolsTest(unittest.TestCase):
+    def test_meta_section_keeps_enclosing_namespace(self):
+        root = Path(__file__).resolve().parents[2]
+        path = root / 'PseudoPrime' / 'Analysis' / 'Example.lean'
+        code = (
+            'namespace PseudoPrime.Analysis\n'
+            'meta section\n'
+            'private def table := 1\n'
+            'end\n'
+            'def inside := 2\n'
+            'end PseudoPrime.Analysis\n'
+            'meta def outside := 3\n'
+        )
+        with patch.object(Path, 'read_text', return_value=code):
+            count, errors = check_namespace_layout.inspect(path, root, {})
+        self.assertEqual(count, 3)
+        self.assertEqual([(item['line'], item['declaration']) for item in errors],
+                         [(7, 'outside')])
+
     def test_collect_groups_root_level_challenge_and_imports(self):
         root = Path(__file__).resolve().parents[2]
         groups, edges, _ = namespace_dependencies.collect(root)

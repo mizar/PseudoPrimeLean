@@ -71,7 +71,7 @@ def inspect(path, root, policy):
     count = 0
     pattern = re.compile(
         r"^(?:@\[[^\n]*\]\s*)?"
-        r"(?:(?:public|private|protected|noncomputable|unsafe|partial|nonrec)\s+)*"
+        r"(?:(?:public|private|protected|noncomputable|meta|unsafe|partial|nonrec)\s+)*"
         r"(namespace|section|end|theorem|lemma|def|abbrev|structure|class|inductive|opaque|instance)"
         r"\b([^\n]*)", re.M)
     for match in pattern.finditer(masked):
