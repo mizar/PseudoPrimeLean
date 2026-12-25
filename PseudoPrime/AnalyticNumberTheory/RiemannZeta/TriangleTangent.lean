@@ -88,6 +88,21 @@ private theorem shifted_log_one {u c : ℝ} (hu : 13 ≤ u) (hc : c ≤ 1) : 1 �
     linarith only [he, hu]
   linarith only [h, hc]
 
+/-- For coefficient b the gap after multiplication by 8π is bounded by a single affine
+function of L. Choose a trial width kL before applying the tangent at A. -/
+theorem triangle_gap_majorant (b : ℝ) {L t k c A Z : ℝ} (hl : 13 ≤ L) (ht : 10 ≤ t)
+    (hs : t + 2 * Real.log (3 * t) = L + 3.423658) (hk : 0 < k)
+    (hc : 1.711829 - Real.log (3 * k) ≤ c) (hu : c ≤ 1) (ha : 13 ≤ A) (hz : Real.log A - c ≤ Z) :
+    t ^ 2 + 4 * t + 4 * 1.114441474759 - L * (L - 4 * Real.log L + b) ≤
+      (4 * (k + c) - b + 8 * Z / A) * L + 4 * (Z ^ 2 - 2 * Z + 1.114441474759) := by
+  have hp : 0 < L := by linarith only [hl]
+  have h := trial_width_le hp (by linarith only [ht] : 0 < t) hk hs hc
+  have he :=
+    square_majorant hp (by linarith only [ha] : 0 < A) (shifted_log_one hl hu)
+      (shifted_log_one ha hu) hz
+  simp only [div_eq_mul_inv] at h he ⊢
+  linarith only [h, he]
+
 /-- The gap after multiplication by 8π is bounded by a single affine
 function of L. Choose a trial width kL before applying the tangent at A. -/
 private theorem gap_majorant {L t k c A Z : ℝ} (hl : 13 ≤ L) (ht : 10 ≤ t)
