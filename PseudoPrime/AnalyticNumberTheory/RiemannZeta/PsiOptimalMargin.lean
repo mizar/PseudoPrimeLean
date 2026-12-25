@@ -217,16 +217,4 @@ theorem psi_optimal_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x) :
   · linarith only [psi_margin_early hRH ha (by linarith only [hl]), psiOptimalMargin_bounds.2]
   · linarith only [psi_margin_from15 hRH ha hl, psiOptimalMargin_bounds.2]
 
-/-- For every x ≥ 101 the improved minimum is strictly below the
-original sinc bound, since both branches decrease strictly. -/
-theorem psi_78_lt_sinc {x : ℝ} (hx : 101 ≤ x) :
-    min (leeNosalPsiLog (Real.log x) - psiOptimalMargin) (sincLogBound 7.8 (Real.log x)) <
-      min (leeNosalPsiLog (Real.log x) - 299 / 10000) (sincLogBound (81 / 10) (Real.log x)) := by
-  apply lt_min
-  · exact lt_of_le_of_lt (min_le_left _ _) (by linarith only [psiOptimalMargin_bounds.1])
-  · apply lt_of_le_of_lt (min_le_right _ _)
-    unfold sincLogBound
-    apply div_lt_div_of_pos_right _ (mul_pos (by norm_num only) Real.pi_pos)
-    exact mul_lt_mul_of_pos_left (by linarith only) (Real.log_pos (by linarith only [hx] : 1 < x))
-
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

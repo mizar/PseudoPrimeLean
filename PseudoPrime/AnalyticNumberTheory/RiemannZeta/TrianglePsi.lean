@@ -9,26 +9,12 @@ module
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TriangleMode
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TriangleTail
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TriangleMiddle
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.PsiOptimalMargin
 
 /-! # Triangular log moments and reduction of the signed window -/
 
 public section
 
 namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
-
-/-- The proposed minimum with coefficient 6.649 strictly improves the original
-sinc estimate on x ≥ 101, by comparison with the intermediate 7.8 bound. -/
-theorem psi_6649_lt_sinc {x : ℝ} (hx : 101 ≤ x) :
-    min (leeNosalPsiLog (Real.log x) - psiOptimalMargin) (sincLogBound 6.649 (Real.log x)) <
-      min (leeNosalPsiLog (Real.log x) - 299 / 10000) (sincLogBound (81 / 10) (Real.log x)) := by
-  apply lt_of_le_of_lt _ (psi_78_lt_sinc hx)
-  apply min_le_min le_rfl
-  unfold sincLogBound
-  exact
-    div_le_div_of_nonneg_right
-      (mul_le_mul_of_nonneg_left (by linarith only) (Real.log_nonneg (by linarith only [hx])))
-      (mul_pos (by norm_num only) Real.pi_pos).le
 
 /-- The triangular cutoff has integrable first and second log moments,
 bounded above by 1.711829 and 4.0448. Combine the five certified midpoint

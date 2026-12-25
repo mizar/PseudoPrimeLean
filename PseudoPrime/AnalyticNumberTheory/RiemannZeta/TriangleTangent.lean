@@ -103,22 +103,7 @@ theorem triangle_gap_majorant (b : ℝ) {L t k c A Z : ℝ} (hl : 13 ≤ L) (ht 
   simp only [div_eq_mul_inv] at h he ⊢
   linarith only [h, he]
 
-/-- The gap after multiplication by 8π is bounded by a single affine
-function of L. Choose a trial width kL before applying the tangent at A. -/
-private theorem gap_majorant {L t k c A Z : ℝ} (hl : 13 ≤ L) (ht : 10 ≤ t)
-    (hs : t + 2 * Real.log (3 * t) = L + 3.423658) (hk : 0 < k)
-    (hc : 1.711829 - Real.log (3 * k) ≤ c) (hu : c ≤ 1) (ha : 13 ≤ A) (hz : Real.log A - c ≤ Z) :
-    t ^ 2 + 4 * t + 4 * 1.114441474759 - L * (L - 4 * Real.log L + 6.649) ≤
-      (4 * (k + c) - 6.649 + 8 * Z / A) * L + 4 * (Z ^ 2 - 2 * Z + 1.114441474759) := by
-  have hp : 0 < L := by linarith only [hl]
-  have h := trial_width_le hp (by linarith only [ht] : 0 < t) hk hs hc
-  have he :=
-    square_majorant hp (by linarith only [ha] : 0 < A) (shifted_log_one hl hu)
-      (shifted_log_one ha hu) hz
-  simp only [div_eq_mul_inv] at h he ⊢
-  linarith only [h, he]
-
-/-- A common trial width for the two finite ranges. The Taylor
+/-- A trial width for the low triangular range. The Taylor
 certificate is for log(2.856), rounded down. -/
 private theorem trial_low : 1.711829 - Real.log (3 * 0.952) ≤ 0.66241 := by
   have h :=
@@ -127,20 +112,5 @@ private theorem trial_low : 1.711829 - Real.log (3 * 0.952) ≤ 0.66241 := by
   norm_num only [Rat.cast_ofNat, Rat.cast_div] at h
   rw [show (3 : ℝ) * 0.952 = 2856 / 1000 by norm_num only]
   linarith only [h.1]
-
-/-- Below log height 20 the increasing tangent at 20 costs at most 23
-after scaling by 8π. -/
-theorem triangle_gap_low {L t : ℝ} (hl : 13 ≤ L) (ht : 10 ≤ t)
-    (hs : t + 2 * Real.log (3 * t) = L + 3.423658) (hu : L ≤ 20) :
-    t ^ 2 + 4 * t + 4 * 1.114441474759 - L * (L - 4 * Real.log L + 6.649) ≤ 23 := by
-  have h :=
-    Analysis.rationalLogIntervalCheck_sound (N := 20) (j := 4) (n := 18) (lo := 2) (hi :=
-      29957323 / 10000000) (by decide +kernel)
-  norm_num only [Rat.cast_ofNat, Rat.cast_div] at h
-  apply
-    (gap_majorant hl ht hs (by norm_num only) trial_low (by norm_num only)
-        (by norm_num only : (13 : ℝ) ≤ 20)
-        (show Real.log 20 - 0.66241 ≤ 2.3333223 by linarith only [h.2])).trans
-  linarith only [hu]
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta
