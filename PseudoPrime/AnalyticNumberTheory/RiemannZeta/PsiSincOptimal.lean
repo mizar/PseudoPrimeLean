@@ -108,4 +108,16 @@ theorem psi_sinc_optimal_to223 {x : ℝ} (hx : 101 ≤ x) (hu : x ≤ 223) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤ sincLogBound psiSincOptimal (Real.log x) := by
   exact (psi_optimal_million hx (by linarith only [hu])).trans (lee_margin_le_optimal_sinc hx hu)
 
+/-- Given the simultaneous sinc bound at `x`, the normalized ψ error satisfies the
+Lee–Nosal bound at the same point. Take the first estimate and drop its positive saving.
+The implication itself requires no Riemann hypothesis or bound on `x`. -/
+theorem psi_lee_nosal_of_sinc {x : ℝ}
+    (h :
+      |Chebyshev.psi x - x| / Real.sqrt x ≤
+        min (leeNosalPsiLog (Real.log x) - psiOptimalMargin)
+          (sincLogBound psiSincOptimal (Real.log x))) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤ leeNosalPsiLog (Real.log x) := by
+  have hm : 0 ≤ psiOptimalMargin := by linarith only [psiOptimalMargin_bounds.1]
+  exact (le_min_iff.mp h).1.trans (sub_le_self _ hm)
+
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta
