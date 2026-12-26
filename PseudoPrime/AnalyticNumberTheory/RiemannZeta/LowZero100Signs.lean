@@ -13,13 +13,10 @@ public import PseudoPrime.AnalyticNumberTheory.RiemannXi.ThetaGaussianBounds
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CriticalMellinSplit
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CriticalMellinNumerics
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CriticalMellinQuadrature
-import all PseudoPrime.AnalyticNumberTheory.RiemannXi.CriticalMellinPhase
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroHeightCounting
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Bounds
 import all PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Bounds
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCount100RH
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCount100PhaseRH
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaFiniteDerivative128
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaFiniteGridApprox
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100FastBounds
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100EndpointChecksNode01Lower
@@ -126,43 +123,10 @@ theorem low_zero_signs_iff_mellin : LowZero100SignChanges ↔ LowZero100MellinSi
   simp only [LowZero100SignChanges, LowZero100MellinSigns, RiemannXi.xi_critical_neg_iff,
     RiemannXi.xi_critical_pos_iff]
 
-/-- The rational endpoint tests for the computed completed-zeta approximation.
-The strict margins include the proved uniform approximation error. -/
-private def LowZero100RationalSigns : Prop :=
-  ∀ i : Fin 29,
-    let a : ℚ := lowZero100Lower i
-    let b : ℚ := a + 1 / 100
-    let lo := fun t : ℚ ↦ (t ^ 2 + 1 / 4) * (RiemannXi.gridCompletedHalf t - 4 / 10 ^ 38)
-    let hi := fun t : ℚ ↦ (t ^ 2 + 1 / 4) * (RiemannXi.gridCompletedHalf t + 4 / 10 ^ 38)
-    (1 < lo a ∧ hi b < 1) ∨ (1 < lo b ∧ hi a < 1)
-
 /-- Each rational bracket starts at height at least 14 and ends at most at 100.
 The finite check supplies the range for the approximation and the xi sign transfer. -/
 private theorem low_zero_bracket_range :
     ∀ i : Fin 29, 14 ≤ lowZero100Lower i ∧ lowZero100Lower i + 1 / 100 ≤ 100 := by decide +kernel
-
-/-- The grid test requires absolute bounds on both endpoints. These follow from
-the positive lower limit and the common upper limit for the rational brackets. -/
-private theorem low_zero_grid_range (i : Fin 29) :
-    |lowZero100Lower i| ≤ 100 ∧ |lowZero100Lower i + 1 / 100| ≤ 100 := by
-  obtain ⟨ha, hb⟩ := low_zero_bracket_range i
-  exact
-    ⟨abs_le.mpr ⟨by linarith only [ha], by linarith only [hb]⟩,
-      abs_le.mpr ⟨by linarith only [ha], hb⟩⟩
-
-/-- The rational endpoint tests imply all critical-line xi sign changes.
-The endpoint height bounds are checked by exact finite arithmetic. -/
-private theorem low_zero_signs_of_rational (hs : LowZero100RationalSigns) :
-    LowZero100SignChanges := by
-  intro i
-  obtain ⟨ha, hb⟩ := low_zero_grid_range i
-  have hc : ((lowZero100Lower i + 1 / 100 : ℚ) : ℝ) = (lowZero100Lower i : ℝ) + 1 / 100 := by
-    simp only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat]
-  dsimp only
-  rw [← hc, Complex.ofReal_ratCast, Complex.ofReal_ratCast]
-  rcases hs i with h | h
-  · exact Or.inl ⟨RiemannXi.grid_xi_neg _ ha h.1, RiemannXi.grid_xi_pos _ hb h.2⟩
-  · exact Or.inr ⟨RiemannXi.grid_xi_neg _ hb h.1, RiemannXi.grid_xi_pos _ ha h.2⟩
 
 /-- The finite Gaussian Mellin integrals, including their rigorous error
 budget, prove opposite endpoint signs in each candidate interval. The
@@ -373,48 +337,6 @@ theorem low_zero_100_of_signs (hsign : LowZero100SignChanges) :
         LowZero100LowerBounds g ∧ LowZero100UpperBounds g := by
   obtain ⟨g, hm, hp, hh, hz, hb⟩ := low_zero_100_open_of_signs hsign
   exact ⟨g, hm, hp, hh, hz, fun i ↦ (hb i).1.le, fun i ↦ (hb i).2.le⟩
-
-/-- Under RH, the endpoint signs and the two-sided count bound construct
-29 ordered zeros that satisfy the candidate bounds, exhaust the positive
-ledger through height 100, and all have multiplicity one. This is the
-conditional bridge from the two independent certificates to Z100. -/
-private theorem low_zero_100_complete_of_signs (hRH : RiemannHypothesis) (hc : zeroCount 100 ≤ 58)
-    (hs : LowZero100SignChanges) :
-    ∃ g : Fin 29 → ℝ,
-      StrictMono g ∧
-        (∀ i, 0 < g i) ∧
-        (∀ i, g i ≤ 100) ∧
-        (∀ i, riemannZeta (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 0) ∧
-        LowZero100LowerBounds g ∧
-        LowZero100UpperBounds g ∧
-        ((zerosUpTo 100).filter (fun ρ ↦ 0 < ρ.im)) ⊆
-          Finset.univ.image (fun i ↦ ((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) ∧
-        ∀ i, riemannZetaZeroMultiplicity (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 1 := by
-  obtain ⟨g, hm, hp, hh, hz, hl, hu⟩ := low_zero_100_of_signs hs
-  have h := critical_zeros_complete_simple hRH hc g hm hp hh hz
-  exact ⟨g, hm, hp, hh, hz, hl, hu, h.1, h.2⟩
-
-/-- Under RH and the candidate endpoint signs, the constructed 29 critical
-zeros leave at most three units jointly for other positive zeros through 100
-and excess multiplicity at the selected zeros. This does not assert that the
-remaining budget vanishes. -/
-private theorem low_zero_remaining_budget_of_signs (hRH : RiemannHypothesis)
-    (hs : LowZero100SignChanges) :
-    ∃ g : Fin 29 → ℝ,
-      StrictMono g ∧
-        (∀ i, 0 < g i) ∧
-        (∀ i, g i ≤ 100) ∧
-        (∀ i, riemannZeta (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 0) ∧
-        ((∑
-              ρ ∈
-                ((zerosUpTo 100).filter (fun ρ ↦ 0 < ρ.im)) \
-                  Finset.univ.image (fun i ↦ ((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I),
-              riemannZetaZeroMultiplicity ρ) +
-            (∑ ρ ∈ Finset.univ.image (fun i ↦ ((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I),
-              (riemannZetaZeroMultiplicity ρ - 1)) ≤
-          3) := by
-  obtain ⟨g, hm, hp, hh, hz, _, _⟩ := low_zero_100_of_signs hs
-  exact ⟨g, hm, hp, hh, hz, critical_zeros_remaining_budget_le_3 hRH g hm hp hh hz⟩
 
 /-- Under RH and the 29 endpoint sign changes, the internally certified
 height-100 upper bound and the constructed zeros give the exact count 58. -/

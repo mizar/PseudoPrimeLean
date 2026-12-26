@@ -620,6 +620,7 @@ public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighMillion
 public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpTheta
 public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedPrefix
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CriticalMellinCoefficients
+public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CriticalMellinPhase
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.BacklundThetaIntervals
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.CachedShiftSums
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiCombined100RH

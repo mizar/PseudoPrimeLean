@@ -25,7 +25,7 @@ theorem psi_margin_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x) :
   exact (le_min_iff.mp (RiemannZeta.psi_sinc_of_RH hRH hx)).1
 
 /-- Under RH, the normalized Chebyshev ψ error satisfies the Lee–Nosal logarithmic bound
-for every `x ≥ 101`. The low-zero signs and height-100 count bound are proved internally. -/
+for every `x ≥ 101`. Drop the positive margin of `299 / 10000` from the sinc estimate. -/
 theorem psi_lee_nosal_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 101 ≤ x) :
     |Chebyshev.psi x - x| / Real.sqrt x ≤
       Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) := by

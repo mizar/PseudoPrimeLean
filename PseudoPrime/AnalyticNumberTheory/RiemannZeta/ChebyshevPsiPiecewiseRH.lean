@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiPiecewiseMillion
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincPsiBound
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevIntegratedMargin20RH
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiIntegrated194RH
 
 /-! # Conditional piecewise Lee–Nosal ψ envelope -/
 
@@ -50,16 +50,5 @@ theorem psi_piecewise_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ)
           (by
             have h := (Real.log_le_iff_le_exp hx).not.mpr h4
             linarith only [h])).1
-
-/-- Under RH and the stated low-zero hypotheses, the normalized ψ error
-is bounded by the Lee–Nosal logarithmic envelope for all `x ≥ 101`.
-The unconditional finite bound and integrated sinc differences establish
-this estimate under RH alone. Keep the bracket parameters for compatibility. -/
-theorem psi_lee_nosal_of_brackets (hRH : RiemannHypothesis) (g : Fin 29 → ℝ) (_hmono : StrictMono g)
-    (_hpos : ∀ i, 0 < g i) (_hheight : ∀ i, g i ≤ 100)
-    (_hzero : ∀ i, riemannZeta (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 0)
-    (_hcount : zeroCount 100 ≤ 58) (_hl : LowZero100LowerBounds g) (_hu : LowZero100UpperBounds g)
-    {x : ℝ} (ha : 101 ≤ x) : |Chebyshev.psi x - x| / Real.sqrt x ≤ leeNosalPsiLog (Real.log x) := by
-  exact (le_min_iff.mp (psi_sinc_of_RH hRH ha)).1.trans (sub_le_self _ (by norm_num only))
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta
