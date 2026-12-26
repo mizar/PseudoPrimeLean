@@ -12,8 +12,6 @@ import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiPiecewiseMillion
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.OptimalBound
 import PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.Bound
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Main
-import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevThetaLeeNosal
-import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt1423toMillion
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevCounterexamples
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevSqrt81Million
@@ -23,33 +21,13 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-! Completed comparator solutions for challenges on the Chebyshev ψ and θ functions.
 
-OAI supplies the Riemann hypothesis for the global Lee–Nosal and sinc estimates.
+OAI supplies RH to the two sinc estimates, which imply the corresponding Lee–Nosal bounds.
 The finite estimates and counterexamples are unconditional.
 -/
 
 @[expose] public section
 
 namespace ComparatorChallenges.Chebyshev
-
-/-- Every real `x ≥ 101` satisfies the Lee–Nosal bound
-`|ψ(x) - x| / √x ≤ log x * (log x - log (log x)) / (8π)`.
-The library theorem proves the bound using internally certified zero estimates.
-See Lee and Nosal, https://arxiv.org/abs/2312.05628. -/
-theorem psi_lee_nosal {x : ℝ} (hx : 101 ≤ x) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤
-      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) :=
-  PseudoPrime.AnalyticNumberTheory.Arithmetic.psi_lee_nosal_of_RH
-    OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis hx
-
-/-- Every real `x ≥ 2657` satisfies the Lee–Nosal bound
-`|θ(x) - x| / √x ≤ log x * (log x - log (log x)) / (8π)`.
-Apply the two-sided theta estimate obtained from the lower theta and upper psi bounds.
-See Lee and Nosal, https://arxiv.org/abs/2312.05628. -/
-theorem theta_lee_nosal {x : ℝ} (hx : 2657 ≤ x) :
-    |Chebyshev.theta x - x| / Real.sqrt x ≤
-      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) :=
-  PseudoPrime.AnalyticNumberTheory.Arithmetic.theta_lee_nosal_of_RH
-    OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis hx
 
 /-- For every real `x ≥ 101`, the normalized absolute ψ error satisfies both the
 Lee–Nosal bound with the optimal saving from the left limit at 223 and the
@@ -80,6 +58,24 @@ theorem theta_sinc {x : ℝ} (hx : 2657 ≤ x) :
         (Real.log x * (Real.log x - 4 * Real.log (Real.log x) + 37 / 4) / (8 * Real.pi)) :=
   PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.theta_sinc_of_RH
     OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis hx
+
+/-- Every real `x ≥ 101` satisfies the Lee–Nosal bound
+`|ψ(x) - x| / √x ≤ log x * (log x - log (log x)) / (8π)`.
+Use the first estimate in `psi_sinc` and discard the positive saving at 223.
+See Lee and Nosal, https://arxiv.org/abs/2312.05628. -/
+theorem psi_lee_nosal {x : ℝ} (hx : 101 ≤ x) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤
+      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) :=
+  PseudoPrime.AnalyticNumberTheory.RiemannZeta.psi_lee_nosal_of_sinc (psi_sinc hx)
+
+/-- Every real `x ≥ 2657` satisfies the Lee–Nosal bound
+`|θ(x) - x| / √x ≤ log x * (log x - log (log x)) / (8π)`.
+Use the first estimate in `theta_sinc` and discard the saving of `35 / 1000`.
+See Lee and Nosal, https://arxiv.org/abs/2312.05628. -/
+theorem theta_lee_nosal {x : ℝ} (hx : 2657 ≤ x) :
+    |Chebyshev.theta x - x| / Real.sqrt x ≤
+      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) :=
+  PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.theta_lee_nosal_of_sinc (theta_sinc hx)
 
 /-- For real `x` in `[1423, 1000000]`, the normalized absolute ψ error is
 at most `179 / 250`.

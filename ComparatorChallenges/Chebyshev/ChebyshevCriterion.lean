@@ -19,24 +19,6 @@ Each declaration specifies its assumptions and range.
 
 namespace ComparatorChallenges.Chebyshev
 
-/-- Every real `x ≥ 101` satisfies the Lee–Nosal bound
-`|ψ(x) - x| / √x ≤ log x * (log x - log (log x)) / (8π)`.
-This is the challenge statement; the separate solution supplies its proof.
-See Lee and Nosal, https://arxiv.org/abs/2312.05628. -/
-theorem psi_lee_nosal {x : ℝ} (hx : 101 ≤ x) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤
-      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) := by
-  sorry
-
-/-- Every real `x ≥ 2657` satisfies the Lee–Nosal bound
-`|θ(x) - x| / √x ≤ log x * (log x - log (log x)) / (8π)`.
-This is the challenge statement; the separate solution supplies its proof.
-See Lee and Nosal, https://arxiv.org/abs/2312.05628. -/
-theorem theta_lee_nosal {x : ℝ} (hx : 2657 ≤ x) :
-    |Chebyshev.theta x - x| / Real.sqrt x ≤
-      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) := by
-  sorry
-
 /-- For every real `x ≥ 101`, the normalized absolute ψ error satisfies both the
 Lee–Nosal bound with the optimal saving from the left limit at 223 and the
 logarithmic bound with the least admissible additive constant. Both are sharp at that limit. -/
@@ -63,6 +45,24 @@ theorem theta_sinc {x : ℝ} (hx : 2657 ≤ x) :
     |Chebyshev.theta x - x| / Real.sqrt x ≤
       min (Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) - 35 / 1000)
         (Real.log x * (Real.log x - 4 * Real.log (Real.log x) + 37 / 4) / (8 * Real.pi)) := by
+  sorry
+
+/-- Every real `x ≥ 101` satisfies the Lee–Nosal bound
+`|ψ(x) - x| / √x ≤ log x * (log x - log (log x)) / (8π)`.
+This is the challenge statement; the separate solution supplies its proof.
+See Lee and Nosal, https://arxiv.org/abs/2312.05628. -/
+theorem psi_lee_nosal {x : ℝ} (hx : 101 ≤ x) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤
+      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) := by
+  sorry
+
+/-- Every real `x ≥ 2657` satisfies the Lee–Nosal bound
+`|θ(x) - x| / √x ≤ log x * (log x - log (log x)) / (8π)`.
+This is the challenge statement; the separate solution supplies its proof.
+See Lee and Nosal, https://arxiv.org/abs/2312.05628. -/
+theorem theta_lee_nosal {x : ℝ} (hx : 2657 ≤ x) :
+    |Chebyshev.theta x - x| / Real.sqrt x ≤
+      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) := by
   sorry
 
 /-- For real `x` in `[1423, 1000000]`, the normalized absolute ψ error is
