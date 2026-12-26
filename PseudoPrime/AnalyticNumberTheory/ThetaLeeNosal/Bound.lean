@@ -87,11 +87,22 @@ theorem theta_sinc_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 2657 ≤ x) :
       (mul_le_mul_of_nonneg_left (add_le_add_right (by norm_num only) _) hl.le)
       (mul_pos (by norm_num only) Real.pi_pos).le
 
+/-- Given the simultaneous sinc bound at `x`, the normalized θ error satisfies the
+Lee–Nosal bound at the same point. The first estimate saves `35 / 1000`.
+Dropping this nonnegative saving requires no additional hypothesis. -/
+theorem theta_lee_nosal_of_sinc {x : ℝ}
+    (h :
+      |Chebyshev.theta x - x| / Real.sqrt x ≤
+        min (RiemannZeta.leeNosalPsiLog (Real.log x) - 35 / 1000)
+          (RiemannZeta.sincLogBound (37 / 4) (Real.log x))) :
+    |Chebyshev.theta x - x| / Real.sqrt x ≤ RiemannZeta.leeNosalPsiLog (Real.log x) := by
+  exact (le_min_iff.mp h).1.trans (sub_le_self _ (by norm_num only))
+
 /-- Under RH, the normalized absolute theta error satisfies the Lee–Nosal bound for
 every real x ≥ 2657. Drop the margin in the simultaneous estimate. -/
 theorem theta_lee_nosal_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 2657 ≤ x) :
     |Chebyshev.theta x - x| / Real.sqrt x ≤
       Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) := by
-  exact ((theta_sinc_of_RH hRH hx).trans (min_le_left _ _)).trans (sub_le_self _ (by norm_num only))
+  exact theta_lee_nosal_of_sinc (theta_sinc_of_RH hRH hx)
 
 end PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal
