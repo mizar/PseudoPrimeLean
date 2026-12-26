@@ -17,7 +17,7 @@ rev = "dev/v4.37.1"
 [[require]]
 name = "OAI"
 git = "https://github.com/mizar/openai-math"
-rev = "abc_erh"
+rev = "erh"
 subDir = "lean"
 
 [[require]]
