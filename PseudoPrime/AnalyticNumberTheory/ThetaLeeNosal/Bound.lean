@@ -57,16 +57,6 @@ theorem theta_upper_margin_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 2657 
   apply (div_le_iff₀ hs).2
   linarith only [(abs_le.mp ((div_le_iff₀ hs).1 hp)).2, square_contribution hx, hs]
 
-/-- Under RH the two-sided normalized theta error retains a margin of 35/1000
-through 42488128. Combine the analytic upper estimate with the finite sieve. -/
-theorem theta_margin_finite_of_RH (hRH : RiemannHypothesis) {x : ℝ} (hx : 2657 ≤ x)
-    (hy : x ≤ 42488128) :
-    |Chebyshev.theta x - x| / Real.sqrt x ≤
-      Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) - 35 / 1000 := by
-  rw [abs_eq_max_neg, neg_sub, ← max_div_div_right (Real.sqrt_nonneg x)]
-  exact
-    max_le (by linarith only [theta_upper_margin_of_RH hRH hx]) (theta_lower_margin_finite hx hy)
-
 /-- Under RH both normalized absolute theta bounds hold from 2657.
 For the upper half use the square contribution for the first bound and
 theta ≤ psi for the second. Combine with the lower estimates. -/

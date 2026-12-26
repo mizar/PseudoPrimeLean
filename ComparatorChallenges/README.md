@@ -69,7 +69,7 @@ The solutions derive `psi_lee_nosal` for real `x ≥ 101` from
 [`psi_lee_nosal_of_sinc`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiSincOptimal.lean#L114).
 For real `x ≥ 2657`, `theta_lee_nosal` follows from
 [`theta_sinc`](Chebyshev/ChebyshevSolution.lean#L55) using
-[`theta_lee_nosal_of_sinc`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean#L93).
+[`theta_lee_nosal_of_sinc`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean#L83).
 Both proofs keep the first term of the minimum and drop its nonnegative saving.
 
 For the next six bounds, let $L=\log x$ and $E_f(x)=\vert f(x)-x\vert/\sqrt{x}$. Write

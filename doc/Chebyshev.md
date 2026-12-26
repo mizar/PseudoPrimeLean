@@ -30,9 +30,9 @@ $$
 | 公開定理 | 実数の範囲 | 結論 | 証明で使う定理 |
 |---|---|---|---|
 | [`psi_sinc`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L35) | $x \ge 101$ | $E_\psi(x) \le \min(F(L)-\delta_*,B_{b_*}(L))$ | [`psi_sinc_optimal_of_RH`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalBound.lean#L35) |
-| [`theta_sinc`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L55) | $x \ge 2657$ | $E_\theta(x) \le \min(F(L)-35/1000,B_{37/4}(L))$ | [`theta_sinc_of_RH`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean#L73) |
+| [`theta_sinc`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L55) | $x \ge 2657$ | $E_\theta(x) \le \min(F(L)-35/1000,B_{37/4}(L))$ | [`theta_sinc_of_RH`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean#L63) |
 | [`psi_lee_nosal`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L66) | $x \ge 101$ | $E_\psi(x) \le F(L)$ | [`psi_lee_nosal_of_sinc`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiSincOptimal.lean#L114) |
-| [`theta_lee_nosal`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L75) | $x \ge 2657$ | $E_\theta(x) \le F(L)$ | [`theta_lee_nosal_of_sinc`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean#L93) |
+| [`theta_lee_nosal`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L75) | $x \ge 2657$ | $E_\theta(x) \le F(L)$ | [`theta_lee_nosal_of_sinc`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean#L83) |
 
 ### RHをどこで使うか
 
@@ -268,7 +268,7 @@ $$
 |---|---|
 | $2657 \le x \le 42488128$ | [有限篩による下界](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/ThetaFinitePrefix.lean#L51) で $F(L)-0.035$ 以下と示す。 |
 | $x \ge 42488128$ かつ $L \le 22$ | [`middleTheta_le`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/ThetaMiddleSinc.lean#L184) で、符号を保った $\psi$ の評価に素数冪の上界を加える。 |
-| $L \ge 22$ | [`theta_lower_sinc_high`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevThetaHighRH.lean#L162) で両方の上界を示す。 $22 \le L \le 22.25$ では零点を追加した評価を使う。 |
+| $L \ge 22$ | [`theta_lower_sinc_high`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevThetaHighRH.lean#L144) で両方の上界を示す。 $22 \le L \le 22.25$ では零点を追加した評価を使う。 |
 
 中間の評価は $17.5 \le L \le 22$ で使える。 $17.5 \le \log 42488128 \le 18$ を有理数の区間計算で確認しているため、有限篩の終点から切れ目なくつながる。 $L \le 22$ では $F(L)-0.035$ が2つの上界の小さい方になる。最後に、正負の誤差の最大値を取って絶対値の評価に戻す。
 
@@ -334,6 +334,8 @@ example {x : ℝ} (hx : 1423 ≤ x) (hu : x ≤ 1000000) :
 #print axioms ComparatorChallenges.Chebyshev.theta_sinc
 #print axioms ComparatorChallenges.Chebyshev.theta_lee_nosal
 ```
+
+RHを仮定した証明でLee–Nosal評価が必要なら、ψには [`Arithmetic.psi_lee_nosal_of_RH`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevPsiLeeNosal.lean#L29)、θには [`ThetaLeeNosal.theta_lee_nosal_of_RH`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean#L93) を使える。ψの証明には [`RiemannZeta.psi_sinc_of_RH`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/SincPsiBound.lean#L53) の第1項 $E_\psi(x) \le F(L)-299/10000$ で十分なので、最適定数の検証に使う格子を読み込まずに済む。
 
 解答のビルドと、課題文・解答の比較は別の検査である。`PseudoPrime` 直下で次のコマンドを実行する。
 

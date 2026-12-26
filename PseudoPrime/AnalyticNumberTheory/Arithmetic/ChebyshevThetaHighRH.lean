@@ -6,15 +6,13 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevPsiSign100RH
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevThetaHighMargin
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevLinearBound
 import Mathlib.Analysis.Real.Pi.Bounds
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPhaseDefect
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincPsiBound
 
-/-! # Lower Lee–Nosal estimate on the high half-line -/
+/-! # Simultaneous lower theta estimates from logarithmic height 22 -/
 
 public section
 
@@ -95,22 +93,6 @@ private theorem high_prime_power_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 53
   rw [← Real.exp_half]
   apply (div_le_iff₀ (Real.exp_pos _)).2
   linarith only [h, psi_half_le hRH hl, h3, h5, hc, hf, Real.exp_pos (L / 2)]
-
-/-- Under RH, theta satisfies the lower Lee–Nosal estimate whenever log x is at least 53/2. -/
-theorem theta_lower_log_half53 (hRH : RiemannHypothesis) {x : ℝ} (hx : 0 < x)
-    (hl : 53 / 2 ≤ Real.log x) :
-    (x - Chebyshev.theta x) / Real.sqrt x ≤ RiemannZeta.leeNosalPsiLog (Real.log x) := by
-  have hp := (RiemannZeta.psi_integrated_of_RH hRH hx (by linarith only [hl])).1
-  have hn := neg_le_abs (Chebyshev.psi x - x)
-  rw [neg_sub] at hn
-  have he :=
-    (div_le_div_of_nonneg_right hn (Real.sqrt_nonneg x)).trans
-      (hp.trans (RiemannZeta.integrated_envelope_margin_half53 hl))
-  have hd := high_prime_power_le hRH hl
-  rw [Real.exp_log hx] at hd
-  have h := add_le_add he hd
-  rw [← add_div, sub_add_sub_cancel] at h
-  linarith only [h]
 
 /-- For 22 ≤ L ≤ 53/2 the five secondary contributions cost less than
 32 thousandths. Bound each exponential at the left endpoint by a finite sum. -/
