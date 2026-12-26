@@ -64,9 +64,13 @@ completed ψ and θ bounds and lower-endpoint counterexamples with
 lake comparator --config=ComparatorChallenges/Chebyshev/ChebyshevCriterion.json
 ```
 
-The completed statements `psi_lee_nosal` and `theta_lee_nosal` hold for real `x ≥ 101` and
-`x ≥ 2657`, respectively. The solution supplies RH to the library theorems
-`psi_lee_nosal_of_RH` and `theta_lee_nosal_of_RH`.
+The solutions derive `psi_lee_nosal` for real `x ≥ 101` from
+[`psi_sinc`](Chebyshev/ChebyshevSolution.lean#L35) using
+[`psi_lee_nosal_of_sinc`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiSincOptimal.lean#L114).
+For real `x ≥ 2657`, `theta_lee_nosal` follows from
+[`theta_sinc`](Chebyshev/ChebyshevSolution.lean#L55) using
+[`theta_lee_nosal_of_sinc`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean#L93).
+Both proofs keep the first term of the minimum and drop its nonnegative saving.
 
 For the next six bounds, let $L=\log x$ and $E_f(x)=\vert f(x)-x\vert/\sqrt{x}$. Write
 
@@ -81,8 +85,8 @@ and `theta_sinc_of_RH`. The bounds hold for every real $x$ in the stated range.
 
 | Theorem | Function | Range | Upper bound for $E_f(x)$ |
 | --- | --- | --- | --- |
-| [`psi_sinc`](Chebyshev/ChebyshevCriterion.lean#L43) | $\psi$ | $x \ge 101$ | $\min(F(L)-\delta_*,B_{b_*}(L))$ |
-| `theta_sinc` | $\theta$ | $x \ge 2657$ | $\min(F(L)-0.035,B_{9.25}(L))$ |
+| [`psi_sinc`](Chebyshev/ChebyshevCriterion.lean#L25) | $\psi$ | $x \ge 101$ | $\min(F(L)-\delta_*,B_{b_*}(L))$ |
+| [`theta_sinc`](Chebyshev/ChebyshevCriterion.lean#L44) | $\theta$ | $x \ge 2657$ | $\min(F(L)-0.035,B_{9.25}(L))$ |
 
 The largest constant that can be subtracted from $F(L)$ for $\psi$ on $x \ge 101$ is
 

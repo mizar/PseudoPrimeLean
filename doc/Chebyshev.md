@@ -29,23 +29,33 @@ $$
 
 | 公開定理 | 実数の範囲 | 結論 | 証明で使う定理 |
 |---|---|---|---|
-| [`psi_lee_nosal`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L38) | $x \ge 101$ | $E_\psi(x) \le F(L)$ | [`psi_lee_nosal_of_RH`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevPsiLeeNosal.lean#L29) |
-| [`theta_lee_nosal`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L48) | $x \ge 2657$ | $E_\theta(x) \le F(L)$ | [`theta_lee_nosal_of_RH`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevThetaLeeNosal.lean#L21) |
-| [`psi_sinc`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L57) | $x \ge 101$ | $E_\psi(x) \le \min(F(L)-\delta_*,B_{b_*}(L))$ | [`psi_sinc_optimal_of_RH`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalBound.lean#L35) |
-| [`theta_sinc`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L77) | $x \ge 2657$ | $E_\theta(x) \le \min(F(L)-35/1000,B_{37/4}(L))$ | [`theta_sinc_of_RH`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean#L73) |
+| [`psi_sinc`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L35) | $x \ge 101$ | $E_\psi(x) \le \min(F(L)-\delta_*,B_{b_*}(L))$ | [`psi_sinc_optimal_of_RH`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalBound.lean#L35) |
+| [`theta_sinc`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L55) | $x \ge 2657$ | $E_\theta(x) \le \min(F(L)-35/1000,B_{37/4}(L))$ | [`theta_sinc_of_RH`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean#L73) |
+| [`psi_lee_nosal`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L66) | $x \ge 101$ | $E_\psi(x) \le F(L)$ | [`psi_lee_nosal_of_sinc`](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiSincOptimal.lean#L114) |
+| [`theta_lee_nosal`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L75) | $x \ge 2657$ | $E_\theta(x) \le F(L)$ | [`theta_lee_nosal_of_sinc`](../PseudoPrime/AnalyticNumberTheory/ThetaLeeNosal/Bound.lean#L93) |
 
 ### RHをどこで使うか
 
-ライブラリ側の4定理は `hRH : RiemannHypothesis` を引数に取る。公開解答は [OAIの `riemannHypothesis`](https://github.com/mizar/openai-math/blob/abc_erh/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean#L28) をこの引数に渡す。OAI側では数体のデデキントゼータ関数に関する `dedekindZeta_criticalLine` を有理数体に適用している。利用者が公開定理に渡す証明は $x$ の下限だけでよい。実際に使うOAIのリビジョンは [lake-manifest.json](../lake-manifest.json) の `OAI` の項で確認できる。
+`psi_sinc` と `theta_sinc` の証明ではライブラリの定理の引数 `hRH : RiemannHypothesis` に [OAIの `riemannHypothesis`](https://github.com/mizar/openai-math/blob/abc_erh/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean#L28) を渡す。OAI側では数体のデデキントゼータ関数に関する `dedekindZeta_criticalLine` を有理数体に適用している。利用者が公開定理に渡す証明は $x$ の下限だけでよい。実際に使うOAIのリビジョンは [lake-manifest.json](../lake-manifest.json) の `OAI` の項で確認できる。
 
 ここで $\delta_*=F(\log 223)-(223-\psi(222))/\sqrt{223}$ と置く。[定数の評価](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiOptimalMargin.lean#L83)から $0.029968392493 < \delta_* < 0.029968392495$ である。 $222 \le x < 223$ では $\psi(x)=\psi(222)$ なので、左から223に近づけると $F(L)-E_\psi(x)$ は $\delta_*$ に収束する。したがって、全域で差し引ける定数は[これが最大](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiOptimalMargin.lean#L167)である。
 
+`psi_lee_nosal` は `psi_sinc` から、`theta_lee_nosal` は `theta_sinc` から導く。どちらも最小値の第1項を使う。 $F(L)$ から差し引いた $\delta_*$ と $35/1000$ がともに正なので、次の評価を得る。
+
+$$
+E_\psi(x) \le F(L)-\delta_* \le F(L) \quad (x \ge 101),
+\qquad
+E_\theta(x) \le F(L)-35/1000 \le F(L) \quad (x \ge 2657).
+$$
+
+補題 `psi_lee_nosal_of_sinc` と `theta_lee_nosal_of_sinc` にはそれぞれのsinc評価の結論だけを渡す。RHはsinc評価の証明で使う。
+
 第2項の加法定数も同じ左極限で決まる。 $B_b(\log 223)$ がこの極限以上になる条件を $b$ について解くと、次の下限を得る。
 
-$
+$$
 b \ge b_* = 3\log\log223-\frac{8\pi\delta_*}{\log223}
 =4.923884300069438785\ldots
-$
+$$
 
 [下限の証明](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/PsiSincOptimal.lean#L61)にはRHを使わない。以下の評価で $b=b_*$ が全域で使えることを示すと、[最小性](../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalBound.lean#L44)が従う。小数第7位で切り捨てた4.9238843では、223の直前で不等式が破れる。公開命題では $\delta_*$ と $b_*$ をどちらも厳密な式で指定した。
 
@@ -268,13 +278,13 @@ $$
 
 | 公開定理 | 実数の範囲 | 結論 | 証明で使う定理 |
 |---|---|---|---|
-| [`psi_error_le_ninety_four_percent_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L134) | $11 \le x \le 10^6$ | $E_\psi(x) \le 47/50$ | [`psi94_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt94Million.lean#L22) |
-| [`psi_error_le_eighty_one_percent_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L128) | $17 \le x \le 10^6$ | $E_\psi(x) \le 81/100$ | [`psi81_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt81Million.lean#L70) |
-| [`psi_error_le_four_fifths_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L122) | $1423 \le x \le 10^6$ | $E_\psi(x) \le 4/5$ | [`psi_error_le_four_fifths_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt1423toMillion.lean#L29) |
-| [`psi_error_le_716_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L87) | $1423 \le x \le 10^6$ | $E_\psi(x) \le 179/250$ | [`psi_716_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpFinite.lean#L597) |
-| [`theta_error_le_1938_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L97) | $2657 \le x \le 10^6$ | $E_\theta(x) \le 969/500$ | [`theta_1938_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpFinite.lean#L605) |
-| [`psi_lee_nosal_margin_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L107) | $101 \le x \le 10^6$ | $E_\psi(x) \le F(L)-299/10000$ | [`psi_normalized_margin_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevPsiPiecewiseMillion.lean#L22) |
-| [`theta_lee_nosal_margin_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L115) | $2657 \le x \le 10^6$ | $E_\theta(x) \le F(L)-35/1000$ | [`theta_margin_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpTheta.lean#L36) |
+| [`psi_error_le_ninety_four_percent_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L130) | $11 \le x \le 10^6$ | $E_\psi(x) \le 47/50$ | [`psi94_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt94Million.lean#L22) |
+| [`psi_error_le_eighty_one_percent_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L124) | $17 \le x \le 10^6$ | $E_\psi(x) \le 81/100$ | [`psi81_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt81Million.lean#L70) |
+| [`psi_error_le_four_fifths_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L118) | $1423 \le x \le 10^6$ | $E_\psi(x) \le 4/5$ | [`psi_error_le_four_fifths_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevSqrt1423toMillion.lean#L29) |
+| [`psi_error_le_716_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L83) | $1423 \le x \le 10^6$ | $E_\psi(x) \le 179/250$ | [`psi_716_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpFinite.lean#L597) |
+| [`theta_error_le_1938_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L93) | $2657 \le x \le 10^6$ | $E_\theta(x) \le 969/500$ | [`theta_1938_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpFinite.lean#L605) |
+| [`psi_lee_nosal_margin_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L103) | $101 \le x \le 10^6$ | $E_\psi(x) \le F(L)-299/10000$ | [`psi_normalized_margin_million`](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevPsiPiecewiseMillion.lean#L22) |
+| [`theta_lee_nosal_margin_million`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L111) | $2657 \le x \le 10^6$ | $E_\theta(x) \le F(L)-35/1000$ | [`theta_margin_million`](../PseudoPrime/AnalyticNumberTheory/JointChebyshev/SharpTheta.lean#L36) |
 
 ### 整数の間まで証明する仕組み
 
@@ -295,8 +305,8 @@ $\psi$ の評価は $1423 \le x < 2657$ の専用区間と、 $2657 \le x \le 10
 
 | 公開定理 | 評価点 | 結論 | ライブラリの証明 |
 |---|---|---|---|
-| [`psi_error_lower_counterexample`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L140) | $x=142299/100$ | $E_\psi(x) > 4/5$ | [1422までの最小公倍数](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevCounterexamples.lean#L34) |
-| [`psi_error_81_lower_counterexample`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L146) | $x=1699/100$ | $E_\psi(x) > 81/100$ | [16までの最小公倍数](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevCounterexamples.lean#L52) |
+| [`psi_error_lower_counterexample`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L136) | $x=142299/100$ | $E_\psi(x) > 4/5$ | [1422までの最小公倍数](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevCounterexamples.lean#L34) |
+| [`psi_error_81_lower_counterexample`](../ComparatorChallenges/Chebyshev/ChebyshevSolution.lean#L142) | $x=1699/100$ | $E_\psi(x) > 81/100$ | [16までの最小公倍数](../PseudoPrime/AnalyticNumberTheory/Arithmetic/ChebyshevCounterexamples.lean#L52) |
 
 $n=\lfloor x\rfloor$、 $M_n=\mathrm{lcm}(1,\ldots,n)$ とすると $\psi(x)=\log M_n$ である。Leanのカーネルで次の整数不等式を検査する。
 
@@ -320,6 +330,9 @@ example {x : ℝ} (hx : 1423 ≤ x) (hu : x ≤ 1000000) :
   ComparatorChallenges.Chebyshev.psi_error_le_716_million hx hu
 
 #print axioms ComparatorChallenges.Chebyshev.psi_sinc
+#print axioms ComparatorChallenges.Chebyshev.psi_lee_nosal
+#print axioms ComparatorChallenges.Chebyshev.theta_sinc
+#print axioms ComparatorChallenges.Chebyshev.theta_lee_nosal
 ```
 
 解答のビルドと、課題文・解答の比較は別の検査である。`PseudoPrime` 直下で次のコマンドを実行する。
