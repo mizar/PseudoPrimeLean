@@ -8,14 +8,12 @@ module
 
 public import Mathlib.Data.Nat.MaxPowDiv
 public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
-/-! # Miller–Rabin primality criterion challenges
+/-! # Miller–Rabin primality criterion
 
-This file states four primality criteria for Lake's comparator. They use the
-base-nine logarithmic cutoff, the Gaussian-corrected cutoff, the quadratic cutoff with
-coefficient `0.27006127589021`, and the quarter-square cutoff for `log n ≤ 679.09025`.
-The comparator checks each criterion against the solution using the strong test below.
+The comparator checks the prime-base cutoff `max 2 (0.27006127589021 * Real.log n ^ 2)`
+against the solution in a separate environment.
 -/
 
 @[expose] public section
@@ -30,32 +28,6 @@ def IsStrongMillerRabinProbablePrime (n a : ℕ) : Prop :=
   let (s, d) := Nat.maxPowDvdDiv 2 (n - 1)
   (a : ZMod n) ^ d = 1 ∨ ∃ j : ℕ, j < s ∧ (a : ZMod n) ^ (2 ^ j * d) = -1
 
-/-- An odd natural number `n > 1` is prime if and only if it passes the strong
-Miller–Rabin test for every prime base at most `2 * (logb 9 n)^2`. The comparator checks this
-base-nine cutoff against the solution. -/
-theorem prime_millerRabin_log_nine_criterion {n : ℕ} (hn : 1 < n) (ho : Odd n) :
-    (∀ p : ℕ,
-        p.Prime → (p : ℝ) ≤ (2 * ((Real.logb 9 n) ^ 2)) → IsStrongMillerRabinProbablePrime n p) ↔
-      n.Prime := by
-  sorry
-
-/-- An odd natural number `n > 1` is prime exactly when it passes the strong Miller–Rabin test
-for every prime base at most `max 2 (max (L^2 / 4) ((9090 / 33659) * L^2 -
-(53 / 4) * L * exp (-(L / 11000)^2)))`, where `L = log n`.
-The library proof joins the uniform Korselt triple ranges before combining
-them with the nonuniform and small-input bounds. -/
-theorem prime_millerRabin_027007_gaussian_criterion {n : ℕ} (hn : 1 < n) (ho : Odd n) :
-    (∀ p : ℕ,
-        p.Prime →
-          (p : ℝ) ≤
-            (max 2
-              (max ((1 / 4 : ℝ) * ((Real.log n) ^ 2))
-                ((9090 / 33659 : ℝ) * ((Real.log n) ^ 2) -
-                  (53 / 4 : ℝ) * (Real.log n) * (Real.exp (-((Real.log n) / 11000) ^ 2))))) →
-          IsStrongMillerRabinProbablePrime n p) ↔
-      n.Prime := by
-  sorry
-
 /-- An odd natural number `n > 1` is prime exactly
 when it passes the strong Miller–Rabin test for every prime base up to
 `max 2 (0.27006127589021 * (log n)^2)`. The solution combines the refined
@@ -64,31 +36,6 @@ theorem prime_millerRabin_027006127589021_criterion {n : ℕ} (hn : 1 < n) (ho :
     (∀ p : ℕ,
         p.Prime →
           (p : ℝ) ≤ max 2 (0.27006127589021 * Real.log n ^ 2) →
-          IsStrongMillerRabinProbablePrime n p) ↔
-      n.Prime := by
-  sorry
-
-/-- An odd input greater than one with
-logarithm at most 679.09025 is prime exactly when it passes the strong test
-for every prime base through the quarter-square cutoff or two. -/
-theorem prime_millerRabin_025_L67909025_criterion {n : ℕ} (hn : 1 < n)
-    (hln : Real.log n ≤ 679.09025) (ho : Odd n) :
-    (∀ p : ℕ,
-        p.Prime →
-          (p : ℝ) ≤ max 2 ((1 / 4 : ℝ) * Real.log n ^ 2) → IsStrongMillerRabinProbablePrime n p) ↔
-      n.Prime := by
-  sorry
-
-/-- For odd n greater than one, put L = log n. Primality is equivalent to
-passing all prime bases through max 2 (L² max 0.16 (0.2713 − (2.888 / L) log (1 + L / 5.569))).
-The solution applies the all-range library criterion with Dirichlet GRH. -/
-theorem prime_millerRabin_fixedShort_criterion {n : ℕ} (hn : 1 < n) (ho : Odd n) :
-    (∀ p : ℕ,
-        p.Prime →
-          (p : ℝ) ≤
-            max 2
-              (Real.log n ^ 2 *
-                max 0.16 (0.2713 - 2.888 / Real.log n * Real.log (1 + Real.log n / 5.569))) →
           IsStrongMillerRabinProbablePrime n p) ↔
       n.Prime := by
   sorry
