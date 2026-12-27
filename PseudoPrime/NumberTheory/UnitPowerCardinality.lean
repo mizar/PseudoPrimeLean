@@ -48,11 +48,10 @@ is even. The gcd valuation is bounded by that of E, and the quotient retains a
 positive 2-adic valuation. This certifies an even image for a cyclic power map. -/
 theorem two_dvd_div_gcd_of_twoAdic_lt {N E : ℕ} (hE : E ≠ 0)
     (hv : padicValNat 2 E < padicValNat 2 N) : 2 ∣ N / N.gcd E := by
-  simp only [Nat.padicValNat_def] at hv
-  have hg : multiplicity 2 (N.gcd E) ≤ multiplicity 2 E :=
-    (multiplicity_dvd_iff_le hE).mp ((pow_multiplicity_dvd 2 _).trans (Nat.gcd_dvd_right N E))
-  apply dvd_of_one_le_multiplicity
-  rw [Nat.multiplicity_div_of_dvd (Nat.gcd_dvd_left N E)]
+  have hg : padicValNat 2 (N.gcd E) ≤ padicValNat 2 E :=
+    (padicValNat_dvd_iff_le hE).mp (pow_padicValNat_dvd.trans (Nat.gcd_dvd_right N E))
+  apply dvd_of_one_le_padicValNat
+  rw [padicValNat.div_of_dvd (Nat.gcd_dvd_left N E)]
   exact Nat.sub_pos_of_lt (lt_of_le_of_lt hg hv)
 
 /-- For an odd prime p not dividing E and a positive exponent a, the E-power
