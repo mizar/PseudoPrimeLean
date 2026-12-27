@@ -55,27 +55,15 @@ private theorem strong_of_pow_eq_one {F : Type*} [Field F] (x : F) (d s : ℕ)
     · exact (ih h1).imp_right fun ⟨j, hj, hj'⟩ ↦ ⟨j, Nat.lt_succ_of_lt hj, hj'⟩
     · exact Or.inr ⟨s, Nat.lt_succ_self s, hneg⟩
 
-/-- A prime modulus passes the strong test at any coprime base. Fermat's theorem
-and descent through the repeated squares give the result used for bases below the prime. -/
-theorem strongMillerRabin_of_prime_of_coprime {n a : ℕ} (hn : n.Prime) (hcop : Nat.Coprime n a) :
+/-- A prime `n` passes the strong Miller–Rabin test for every base `a` with `¬ n ∣ a`.
+The residue is nonzero, so Fermat's theorem and repeated squaring give a passing branch. -/
+theorem strongMillerRabin_of_prime_of_not_dvd {n a : ℕ} (hn : n.Prime) (ha : ¬n ∣ a) :
     IsStrongMillerRabinProbablePrime n a := by
   let _ : Fact n.Prime := ⟨hn⟩
-  have hne : (a : ZMod n) ≠ 0 := fun h ↦
-    hn.coprime_iff_not_dvd.mp hcop ((ZMod.natCast_eq_zero_iff a n).mp h)
+  have hne : (a : ZMod n) ≠ 0 := fun h ↦ ha ((ZMod.natCast_eq_zero_iff a n).mp h)
   apply strong_of_pow_eq_one (a : ZMod n) (Nat.divMaxPow (n - 1) 2) (padicValNat 2 (n - 1))
   rw [Nat.mul_comm, Nat.divMaxPow_mul_pow_padicValNat]
   exact ZMod.pow_card_sub_one_eq_one hne
-
-/-- A positive base below a prime modulus is coprime to it. Divisibility would force
-the base to be at least the modulus, contradicting the bound used in the strong test. -/
-theorem coprime_of_prime_of_pos_of_lt {n a : ℕ} (hn : n.Prime) (ha : 0 < a) (han : a < n) :
-    Nat.Coprime n a := by exact hn.coprime_iff_not_dvd.mpr fun h ↦ han.not_ge (Nat.le_of_dvd ha h)
-
-/-- Every prime passes the strong Miller–Rabin test at every base strictly between
-zero and the prime. The range gives coprimality, so the prime acceptance theorem applies. -/
-theorem strongMillerRabin_of_prime_of_lt {n a : ℕ} (hn : n.Prime) (ha : 0 < a) (han : a < n) :
-    IsStrongMillerRabinProbablePrime n a := by
-  exact strongMillerRabin_of_prime_of_coprime hn (coprime_of_prime_of_pos_of_lt hn ha han)
 
 /-- An odd natural number `n > 1` is prime if and only if it passes the strong
 Miller–Rabin test for every prime base at most `2 * (logb 9 n)^2`. The comparator checks this
