@@ -458,7 +458,7 @@ theorem section99_zero_lower_cancel {X : ℝ} (hX : 1 ≤ X) {ρ : ℂ} (hn : ρ
     rw [he, Complex.zero_re] at hre
     exact (lt_irrefl _ hre)
   have hdiff : (1 : ℂ) / s - 1 / ρ = -(13 / 25) / (ρ * s) := by
-    rw [div_sub_div _ _ hs hn, mul_comm s ρ, div_left_inj₀ (mul_ne_zero hn hs)]
+    rw [div_sub_div _ _ hs hn, mul_comm s ρ, div_left_inj' (mul_ne_zero hn hs)]
     dsimp only [s]
     ring
   let A :=

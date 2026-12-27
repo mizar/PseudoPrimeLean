@@ -373,7 +373,7 @@ theorem deriv_fullEndpointEvenGapCorrection {y : ℝ} (hy : 8 ≤ y) :
       _
   rw [hfunction, deriv_div hMFunction hscaledD hden, deriv_const_mul 18310000 hD, ← hfunction]
   rw [deriv_fullEndpointEvenGapCorrectionNumerator hy, deriv_fullEndpointEvenGapDenominator hy]
-  rw [mul_pow, ← div_div, ← div_div, div_left_inj₀ (pow_ne_zero 2 hDne), eq_div_iff hyne]
+  rw [mul_pow, ← div_div, ← div_div, div_left_inj' (pow_ne_zero 2 hDne), eq_div_iff hyne]
   unfold fullEndpointEvenGapDenominator
   unfold fullEndpointEvenGapCorrectionNumerator fullEndpointEvenCorrectionDerivativeNumerator
     fullEndpointEvenCorrectionQ2 fullEndpointEvenCorrectionQ1 fullEndpointEvenCorrectionQ0

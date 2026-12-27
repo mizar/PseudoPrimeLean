@@ -34,7 +34,7 @@ theorem target028_cube_le_telescope {c : ℝ} (hc : 0 < c) :
     nlinarith only [sq_nonneg c, hc]
   have heq : (c + 1) / (c ^ 2 * (c + 2) ^ 2) = (1 / 4 : ℝ) * (1 / c ^ 2 - 1 / (c + 2) ^ 2) := by
     rw [div_sub_div _ _ (pow_ne_zero 2 hc.ne') (pow_ne_zero 2 hc2.ne'), ← mul_div_assoc,
-      div_left_inj₀ (mul_ne_zero (pow_ne_zero 2 hc.ne') (pow_ne_zero 2 hc2.ne'))]
+      div_left_inj' (mul_ne_zero (pow_ne_zero 2 hc.ne') (pow_ne_zero 2 hc2.ne'))]
     ring
   exact hfrac.trans_eq heq
 

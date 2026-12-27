@@ -136,7 +136,7 @@ theorem differentiableAt_logKernel {x : ℝ} (hx : 0 < x) {s : ℂ} (hs0 : s ≠
 theorem mul_riemannZetaReciprocalContourKernel (x : ℝ) {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
     s * riemannZetaReciprocalContourKernel x s = riemannZetaReciprocalZeroRegularization x s := by
   unfold riemannZetaReciprocalContourKernel riemannZetaReciprocalZeroRegularization
-  rw [div_mul_eq_div_div _ s (s - 1), ← mul_div_assoc, div_left_inj₀ (sub_ne_zero.mpr hs1),
+  rw [div_mul_eq_div_div _ s (s - 1), ← mul_div_assoc, div_left_inj' (sub_ne_zero.mpr hs1),
     mul_div_cancel₀ _ hs0]
 
 /-- Multiplication by `s²` removes the logarithmic kernel's double Mellin pole away from zero. -/
@@ -322,7 +322,7 @@ theorem exists_reciprocalKernel_zeroRegularization (x : ℝ) {ρ : ℂ} (hρ0 : 
     exact hlogs
   rw [riemannZetaReciprocalContourKernel, riemannZetaReciprocalZetaZeroRegularization, hlogs']
   have hsρ' : s - ρ ≠ 0 := sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hsρ)
-  rw [← mul_div_assoc, div_left_inj₀ (mul_ne_zero hs0 (sub_ne_zero.mpr hs1)), ← mul_assoc, mul_neg,
+  rw [← mul_div_assoc, div_left_inj' (mul_ne_zero hs0 (sub_ne_zero.mpr hs1)), ← mul_assoc, mul_neg,
     mul_add, mul_div_cancel₀ _ hsρ']
 
 /--
@@ -351,7 +351,7 @@ theorem exists_logKernel_zeroRegularization (x : ℝ) {ρ : ℂ} (hρ0 : ρ ≠ 
     exact hlogs
   rw [riemannZetaLogContourKernel, riemannZetaLogZetaZeroRegularization, hlogs']
   have hsρ' : s - ρ ≠ 0 := sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hsρ)
-  rw [← mul_div_assoc, div_left_inj₀ (pow_ne_zero 2 hs0), ← mul_assoc, mul_neg, mul_add,
+  rw [← mul_div_assoc, div_left_inj' (pow_ne_zero 2 hs0), ← mul_assoc, mul_neg, mul_add,
     mul_div_cancel₀ _ hsρ']
 
 /-!

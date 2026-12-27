@@ -118,7 +118,7 @@ theorem quarter_gamma_tail_poly_zero {r : ℝ} (hr : r ≠ 0) :
     zero_div, zero_add, Nat.cast_ofNat]
   rw [div_mul_div_comm, div_mul_div_comm, div_mul_div_comm, div_mul_div_comm, div_mul_div_comm]
   rw [show r * (r * (r * (r * (r * r)))) = r ^ 6 by ring]
-  apply (div_left_inj₀ (pow_ne_zero 6 hr)).mpr
+  apply (div_left_inj' (pow_ne_zero 6 hr)).mpr
   norm_num only
 
 /-- Divide one step of the moment recurrence by the matching power of a

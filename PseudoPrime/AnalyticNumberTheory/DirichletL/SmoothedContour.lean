@@ -704,7 +704,7 @@ theorem exists_reciprocalKernel_zeroReg {N : ℕ} [NeZero N] (x : ℝ) {χ : Dir
     exact hlogs
   rw [dirichletReciprocalContourKernel, reciprocalZeroRegularization, hlogs']
   have hsρ' : s - ρ ≠ 0 := sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hsρ)
-  rw [← mul_div_assoc, div_left_inj₀ (mul_ne_zero hs0 (sub_ne_zero.mpr hs1)), ← mul_assoc, mul_neg,
+  rw [← mul_div_assoc, div_left_inj' (mul_ne_zero hs0 (sub_ne_zero.mpr hs1)), ← mul_assoc, mul_neg,
     mul_add, mul_div_cancel₀ _ hsρ']
 
 /--
@@ -737,7 +737,7 @@ theorem exists_logKernel_zeroReg {N : ℕ} [NeZero N] (x : ℝ) {χ : DirichletC
     exact hlogs
   rw [dirichletLogContourKernel, dirichletLogZeroRegularization, hlogs']
   have hsρ' : s - ρ ≠ 0 := sub_ne_zero.mpr (Set.mem_compl_singleton_iff.mp hsρ)
-  rw [← mul_div_assoc, div_left_inj₀ (pow_ne_zero 2 hs0), ← mul_assoc, mul_neg, mul_add,
+  rw [← mul_div_assoc, div_left_inj' (pow_ne_zero 2 hs0), ← mul_assoc, mul_neg, mul_add,
     mul_div_cancel₀ _ hsρ']
 
 /--
