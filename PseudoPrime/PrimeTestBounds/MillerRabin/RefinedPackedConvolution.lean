@@ -53,11 +53,9 @@ out carries in their square. Bound its degree and coefficients before specializi
 vector length, so kernel replay never has to unfold the concrete digit list. -/
 private theorem packed_square_digit {n M b : ℕ} (f : Fin (n + 1) → ℕ) (hf : ∀ i, f i ≤ M)
     (hb : (n + n + 1) * (M * M) < b) (j : ℕ) (hj : j < n + n + 1) :
-    (Nat.ofDigits b (List.ofFn f)) ^ 2 / b ^ j % b =
-      (Polynomial.ofFn (n + 1) f ^ 2).coeff j := by
+    (Nat.ofDigits b (List.ofFn f)) ^ 2 / b ^ j % b = (Polynomial.ofFn (n + 1) f ^ 2).coeff j := by
   let p := Polynomial.ofFn (n + 1) f
-  have h : p.natDegree ≤ n :=
-    Nat.le_of_lt_succ (Polynomial.ofFn_natDegree_lt (Nat.succ_pos n) f)
+  have h : p.natDegree ≤ n := Nat.le_of_lt_succ (Polynomial.ofFn_natDegree_lt (Nat.succ_pos n) f)
   have hd : (p * p).natDegree < n + n + 1 :=
     Nat.lt_succ_of_le (Polynomial.natDegree_mul_le.trans (Nat.add_le_add h h))
   have hc (i : ℕ) (hi : i < n + n + 1) : (p * p).coeff i < b :=
@@ -91,8 +89,7 @@ def refinedPackCorrection (j : ℕ) : ℤ :=
 
 /-- Above degree `n` the coefficients vanish. If `i ≤ j` is outside the interval where both
 indices can be at most `n`, one factor in the coefficient product is therefore zero. -/
-private theorem coeff_mul_off_support {R : Type*} [Semiring R] (p : Polynomial R)
-    {n j i : ℕ}
+private theorem coeff_mul_off_support {R : Type*} [Semiring R] (p : Polynomial R) {n j i : ℕ}
     (hz : ∀ {k : ℕ}, n + 1 ≤ k → p.coeff k = 0) (hi : i ∈ Finset.range (j + 1))
     (ho : i ∉ Finset.Icc (j - n) (min j n)) : p.coeff i * p.coeff (j - i) = 0 := by
   by_cases h : i ≤ n
@@ -107,9 +104,9 @@ private theorem coeff_mul_off_support {R : Type*} [Semiring R] (p : Polynomial R
 /-- If the coefficients of a polynomial are given by `f` through degree `n` and vanish above
 `n`, the coefficient of its square is the convolution over the common support. Restrict the
 coefficient sum before inserting the spline's degree bound. -/
-private theorem square_coeff_of_support {R : Type*} [Semiring R] (p : Polynomial R)
-    (n j : ℕ) (f : ℕ → R)
-    (hc : ∀ {i : ℕ}, i < n + 1 → p.coeff i = f i) (hz : ∀ {i : ℕ}, n + 1 ≤ i → p.coeff i = 0) :
+private theorem square_coeff_of_support {R : Type*} [Semiring R] (p : Polynomial R) (n j : ℕ)
+    (f : ℕ → R) (hc : ∀ {i : ℕ}, i < n + 1 → p.coeff i = f i)
+    (hz : ∀ {i : ℕ}, n + 1 ≤ i → p.coeff i = 0) :
     (p ^ 2).coeff j = ∑ i ∈ Finset.Icc (j - n) (min j n), f i * f (j - i) := by
   have hsub : Finset.Icc (j - n) (min j n) ⊆ Finset.range (j + 1) := fun _ hi ↦
     Finset.mem_range.mpr (Nat.lt_succ_of_le ((Finset.mem_Icc.mp hi).2.trans (min_le_left _ _)))
@@ -129,9 +126,10 @@ private theorem shifted_square_sum (n j : ℕ) (f : ℕ → ℤ) (a : ℤ) (hf :
         ∑ i ∈ Finset.Icc (j - n) (min j n), (a * (f i + f (j - i)) + a ^ 2) := by
   let g := fun i ↦ (f i + a).toNat
   let v : Fin (n + 1) → ℕ := fun i ↦ g i.val
-  have hsq := square_coeff_of_support (Polynomial.ofFn (n + 1) v) n j g
-    (fun hi ↦ Polynomial.ofFn_coeff_eq_val_of_lt v hi)
-    (fun hi ↦ Polynomial.ofFn_coeff_eq_zero_of_ge v hi)
+  have hsq :=
+    square_coeff_of_support (Polynomial.ofFn (n + 1) v) n j g
+      (fun hi ↦ Polynomial.ofFn_coeff_eq_val_of_lt v hi)
+      (fun hi ↦ Polynomial.ofFn_coeff_eq_zero_of_ge v hi)
   rw [hsq, Nat.cast_sum, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl (fun i _ ↦ ?_)
   dsimp only [g]
@@ -148,8 +146,9 @@ theorem refined_conv_eq_packed {j : ℕ} (hj : j < 578557) :
         refinedPackCorrection j := by
   have h (i : ℕ) : 0 ≤ refinedSplineSample (i + 1) + 2000000000000000 :=
     neg_le_iff_add_nonneg.mp (abs_le.mp (refined_spline_sample_coarse (i + 1))).1
-  exact (shifted_square_sum 289278 j (fun i ↦ refinedSplineSample (i + 1)) 2000000000000000 h).trans
-    (congrArg (fun z : ℕ ↦ (z : ℤ) - refinedPackCorrection j)
-      (refined_shifted_pack_square j hj).symm)
+  exact
+    (shifted_square_sum 289278 j (fun i ↦ refinedSplineSample (i + 1)) 2000000000000000 h).trans
+      (congrArg (fun z : ℕ ↦ (z : ℤ) - refinedPackCorrection j)
+        (refined_shifted_pack_square j hj).symm)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
