@@ -350,6 +350,22 @@ theorem neg_log_Gamma_shift_lt_one_bound {f t : ℝ} (hf0 : 0 ≤ f) (hf1 : f < 
       linarith only [this]
     linarith only [hbound, hlog_le2, hneg_log_ge]
 
+/-- Adding a natural number to a complex argument with real part at least one cannot
+decrease the Gamma norm. At each step the recurrence multiplies it by a norm at least one. -/
+private theorem norm_Gamma_le_add_nat {s : ℂ} (hs : 1 ≤ s.re) (n : ℕ) :
+    ‖Complex.Gamma s‖ ≤ ‖Complex.Gamma (s + n)‖ := by
+  induction n with
+  | zero => rw [Nat.cast_zero, add_zero]
+  | succ n
+    ih =>
+    have hre : 1 ≤ (s + n).re := by
+      rw [Complex.add_re, Complex.natCast_re]
+      exact hs.trans (le_add_of_nonneg_right (Nat.cast_nonneg n))
+    have hz := hre.trans (Complex.re_le_norm _)
+    rw [Nat.cast_succ, ← add_assoc,
+      Complex.Gamma_add_one _ (norm_pos_iff.mp (zero_lt_one.trans_le hz)), norm_mul]
+    exact ih.trans (le_mul_of_one_le_left (norm_nonneg _) hz)
+
 /-- For nonnegative `r`, split `r` into its natural and fractional parts.
 Gamma recurrence transfers the lower norm bound on fractional shifts to `1+r+it`,
 with a bound independent of `r`. -/
@@ -378,7 +394,7 @@ theorem neg_log_Gamma_shift_nonneg_bound {r t : ℝ} (hr : 0 ≤ r) :
     simp only [Complex.add_re, Complex.one_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
       Complex.I_im, Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero]
     exact le_add_of_nonneg_right hf0
-  have hstep := Complex.norm_Gamma_le_norm_Gamma_add_of_one_le_re hzre n
+  have hstep := norm_Gamma_le_add_nat hzre n
   have heq :
     (1 : ℂ) + (f : ℂ) + (t : ℂ) * Complex.I + (n : ℕ) = 1 + (r : ℂ) + (t : ℂ) * Complex.I := by
     have : ((n : ℕ) : ℂ) = (n : ℝ) := by

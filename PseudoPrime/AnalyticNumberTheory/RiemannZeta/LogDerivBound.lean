@@ -123,8 +123,7 @@ theorem exists_riemannZeta_zeroFree_factorization {z : ℂ} {R : ℝ} (hR : 0 < 
     rw [(hAn u huU).analyticOrderAt_eq_zero.mpr hne]
     simp only [ENat.map_zero, CharP.cast_eq_zero, WithTop.coe_zero, WithTop.untop₀_zero]
   refine ⟨S, m, g, hgAn, fun w hw => hgne ⟨w, hw⟩, hmpos, hSU, hSzero, hmeq, ?_⟩
-  have hfeq : Function.factorizedRational (MeromorphicOn.divisor riemannZeta U) = φ :=
-    Function.FactorizedRational.finprod_eq_fun h3f
+  have hfeq := Function.FactorizedRational.finprod_eq_fun h3f
   intro z' hz'U
   have hcontZ : ContinuousAt riemannZeta z' := (hAn z' hz'U).continuousAt
   have hcontH : ContinuousAt (fun w => P w * g w) z' :=

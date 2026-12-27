@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import PseudoPrime.AnalyticNumberTheory.Rectangle.Basic
 public import PseudoPrime.AnalyticNumberTheory.General.PoleResidueCalculus
+import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
 # Algebra of rectangular complex boundary integrals
@@ -2265,6 +2266,13 @@ theorem square_closedBox_subset_closedBall (c : ℂ) {r : ℝ} (hr : 0 ≤ r) :
       (mul_le_mul_of_nonneg_left (max_le hre him) (Real.sqrt_nonneg 2))
   simpa only [Metric.mem_closedBall, dist_eq_norm] using hnorm
 
+/-- At the center of an analytic expansion, the divided difference is analytic.
+Use the shifted series to handle repeated differences in the rectangle formulas. -/
+private theorem analytic_dslope_self {f : ℂ → ℂ} {z : ℂ} (hf : AnalyticAt ℂ f z) :
+    AnalyticAt ℂ (dslope f z) z := by
+  obtain ⟨p, hp⟩ := hf
+  exact ⟨p.fslope, hp.has_fpower_series_dslope_fslope⟩
+
 /--
 A punctured-neighborhood regularization `(z-c) * f(z) = h(z)` with analytic `h`
 yields boundary integral `2πi * h(c)` on every
@@ -2332,7 +2340,7 @@ theorem exists_radius_integral_residue {f h : ℂ → ℂ} {c : ℂ} (hh : Analy
       z ∈ Rectangle.rectangleClosedBox (centeredSquareLower c r) (centeredSquareUpper c r) :=
       Complex.mem_reProdIm.mpr ⟨hre, him⟩
     rcases eq_or_ne z c with rfl | hne
-    · exact (hh.dslope z).continuousAt
+    · exact (analytic_dslope_self hh).continuousAt
     · exact (continuousAt_dslope_of_ne hne).mpr (hganalytic z (hsquareSubsetRg hz)).continuousAt
   have hgint :
     RectangleBoundaryIntegrable (dslope h c) (centeredSquareLower c r)
@@ -2387,7 +2395,7 @@ theorem exists_radius_integral_residue {f h : ℂ → ℂ} {c : ℂ} (hh : Analy
       (Rectangle.rectangleClosedBox (centeredSquareLower c r) (centeredSquareUpper c r)) := by
     intro z hz
     rcases eq_or_ne z c with rfl | hne
-    · exact (hh.dslope z).differentiableAt.differentiableWithinAt
+    · exact (analytic_dslope_self hh).differentiableAt.differentiableWithinAt
     · exact
         ((differentiableAt_dslope_of_ne hne).mpr
             (hganalytic z (hsquareSubsetRg hz)).differentiableAt).differentiableWithinAt
@@ -2472,7 +2480,7 @@ theorem exists_radius_integral_deriv {f h : ℂ → ℂ} {c : ℂ} (hh : Analyti
       z ∈ Rectangle.rectangleClosedBox (centeredSquareLower c r) (centeredSquareUpper c r) :=
       Complex.mem_reProdIm.mpr ⟨hre, him⟩
     rcases eq_or_ne z c with rfl | hne
-    · exact ((hh.dslope z).dslope z).continuousAt
+    · exact (analytic_dslope_self (analytic_dslope_self hh)).continuousAt
     · exact
         (continuousAt_dslope_of_ne hne).mpr
           (((differentiableAt_dslope_of_ne hne).mpr
@@ -2530,7 +2538,7 @@ theorem exists_radius_integral_deriv {f h : ℂ → ℂ} {c : ℂ} (hh : Analyti
       (Rectangle.rectangleClosedBox (centeredSquareLower c r) (centeredSquareUpper c r)) := by
     intro z hz
     rcases eq_or_ne z c with rfl | hne
-    · exact ((hh.dslope z).dslope z).differentiableAt.differentiableWithinAt
+    · exact (analytic_dslope_self (analytic_dslope_self hh)).differentiableAt.differentiableWithinAt
     · exact
         ((differentiableAt_dslope_of_ne hne).mpr
             ((differentiableAt_dslope_of_ne hne).mpr
@@ -2619,7 +2627,7 @@ theorem exists_radius_integral_cubic {f h : ℂ → ℂ} {c : ℂ} (hh : Analyti
       z ∈ Rectangle.rectangleClosedBox (centeredSquareLower c r) (centeredSquareUpper c r) :=
       Complex.mem_reProdIm.mpr ⟨hre, him⟩
     rcases eq_or_ne z c with rfl | hne
-    · exact (((hh.dslope z).dslope z).dslope z).continuousAt
+    · exact (analytic_dslope_self (analytic_dslope_self (analytic_dslope_self hh))).continuousAt
     · exact
         (continuousAt_dslope_of_ne hne).mpr
           (((differentiableAt_dslope_of_ne hne).mpr
@@ -2678,7 +2686,10 @@ theorem exists_radius_integral_cubic {f h : ℂ → ℂ} {c : ℂ} (hh : Analyti
       (Rectangle.rectangleClosedBox (centeredSquareLower c r) (centeredSquareUpper c r)) := by
     intro z hz
     rcases eq_or_ne z c with rfl | hne
-    · exact (((hh.dslope z).dslope z).dslope z).differentiableAt.differentiableWithinAt
+    · exact
+        (analytic_dslope_self
+            (analytic_dslope_self
+              (analytic_dslope_self hh))).differentiableAt.differentiableWithinAt
     · exact
         ((differentiableAt_dslope_of_ne hne).mpr
             ((differentiableAt_dslope_of_ne hne).mpr
