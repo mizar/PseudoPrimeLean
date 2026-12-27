@@ -205,12 +205,6 @@ public theorem momentNode_log_range (i : Fin 97) :
   · exact_mod_cast hl.1.trans (Real.log_le_log hp ha)
   · exact_mod_cast (Real.log_le_log (hp.trans_le ha) hb).trans hr.2
 
-/-- Consecutive Simpson cells share the evaluation point at their common boundary. -/
-public theorem momentCell_adjacent (i : Fin 47) :
-    momentCellIndex i.castSucc 2 = momentCellIndex i.succ 0 := by
-  revert i
-  decide +kernel
-
 /-- The Simpson inequality at any generated cell uses the shared middle sample and
 the uniform log bound at its two ends. -/
 public theorem momentCell_integral_le (i : Fin 48) (s t : ℚ) :

@@ -53,45 +53,4 @@ def advance (ticks : Nat → Nat × Nat) (s : Edge) (p : Nat) : Edge :=
     if p = s.n then ⟨s.n + 1, s.psiLo + t.1, s.psiHi + t.2, s.powerLo, s.powerHi⟩
     else ⟨s.n + 1, s.psiLo + t.1, s.psiHi + t.2, s.powerLo + t.1, s.powerHi + t.2⟩
 
-/-- One pass updates the four tick sums, checks cell widths and guards, and
-compares the exact outgoing state. The warm-up segment ends at eleven. -/
-def batchCheck (bases : Array Nat) (ticks : Nat → Nat × Nat) (coef : Nat → Nat × Nat) (s t : Edge)
-    (widths : Array Nat) : Bool :=
-  Id.run do
-    let flags := sieve s.n t.n bases
-    let powers := lookupPower (powerEntries bases) s.n t.n
-    let mut state := s
-    let mut cell := s.n
-    let mut i := 0
-    let mut lower := 0
-    let mut theta := 0
-    for n in [s.n:t.n] do
-      let p := if (flags[n - s.n]?).getD false then n else powers n
-      state := advance ticks state p
-      if n < 11 then
-        continue
-      if n == 2657 || n == 3100 || n == 3500 then
-        let (u, v) := if n ≤ 3100 then (9, 5) else (19, 10)
-        if !within (scale * n - (state.psiLo - state.powerLo)) n u v then
-          return false
-      if n == cell then
-        lower := state.psiLo
-        theta := state.psiLo - state.powerLo
-      let some w := widths[i]? | return false
-      if w == 0 then
-        return false
-      if n + 1 == cell + w then
-        let c := coef cell
-        if
-            c.1 == 0 || c.2 == 0 ||
-              !cellCheck cell (n + 1) c.1 c.2 lower theta state.psiHi state.powerHi then
-          return false
-        i := i + 1
-        cell := n + 1
-    return s.n < t.n && (t.n ≤ 11 || cell == t.n) && i == widths.size && state.n == t.n &&
-        state.psiLo == t.psiLo &&
-        state.psiHi == t.psiHi &&
-        state.powerLo == t.powerLo &&
-        state.powerHi == t.powerHi
-
 end PseudoPrime.AnalyticNumberTheory.JointChebyshev

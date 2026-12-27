@@ -6,7 +6,10 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.EnvelopeTransfer
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.NumberTheory.Chebyshev
+public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.LogGrid
+public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.PrimeTicks
 import PseudoPrime.Analysis.LogTaylorBounds
 import Mathlib.Tactic.Linarith
 

@@ -6,7 +6,6 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.BandSound
 public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.Band3100
 public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpBatch3100
 public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SharpBatch3295

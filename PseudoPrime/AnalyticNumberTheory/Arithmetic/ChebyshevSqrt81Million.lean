@@ -30,41 +30,6 @@ theorem psi81_of_1423_le {x : ℝ} (hx : 1423 ≤ x) (hx' : x ≤ 1000000) :
     (JointChebyshev.psi_716_million hx hx').trans
       (mul_le_mul_of_nonneg_right (by norm_num only) (Real.sqrt_nonneg x))
 
-/-- The `81 / 100` estimate on `[17, 1000000]` follows from its missing half-open low interval
-`[17, 1423)`. The remaining interval uses the existing unconditional `179 / 250` estimate. -/
-theorem psi81_million_of_small
-    (hsmall : ∀ x : ℝ, 17 ≤ x → x < 1423 → |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ))
-    {x : ℝ} (hx : 17 ≤ x) (hx' : x ≤ 1000000) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ) := by
-  by_cases h : x < 1423
-  · exact hsmall x hx h
-  · exact psi81_of_1423_le (le_of_not_gt h) hx'
-
-/-- The `81 / 100` estimate on `[17, 1000000]` follows from its remaining interval
-`[23, 1423)`. Independent internal certificates prove `[17, 23)`, and the existing
-unconditional `179 / 250` estimate covers the range from 1423 onward. -/
-theorem psi81_million_of_23_1423
-    (hsmall : ∀ x : ℝ, 23 ≤ x → x < 1423 → |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ))
-    {x : ℝ} (hx : 17 ≤ x) (hx' : x ≤ 1000000) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ) := by
-  by_cases h : x < 23
-  · exact psi81_initial hx (by linarith only [h])
-  · by_cases h' : x < 1423
-    · exact hsmall x (le_of_not_gt h) h'
-    · exact psi81_of_1423_le (le_of_not_gt h') hx'
-
-/-- The `81 / 100` estimate on `[17, 1000000]` follows from its remaining interval
-`[26, 1423)`. The earlier and later ranges are supplied by unconditional certificates. -/
-theorem psi81_million_of_26_1423
-    (hsmall : ∀ x : ℝ, 26 ≤ x → x < 1423 → |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ))
-    {x : ℝ} (hx : 17 ≤ x) (hx' : x ≤ 1000000) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ) := by
-  by_cases h : x < 26
-  · exact psi81_initial hx (by linarith only [h])
-  · by_cases h' : x < 1423
-    · exact hsmall x (le_of_not_gt h) h'
-    · exact psi81_of_1423_le (le_of_not_gt h') hx'
-
 /-- The joint finite certificate gives the normalized psi estimate from 17 to one million.
 Divide its absolute-error estimate by the positive square root of the input. -/
 theorem psi81_million {x : ℝ} (hx : 17 ≤ x) (hx' : x ≤ 1000000) :

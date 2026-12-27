@@ -8,6 +8,8 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincHeadIntegral
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SelectedZeroIntegral
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.OrdinateTail
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.UnifiedZeroExhaustion
 import PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.ThetaMomentIntegral
 
 /-! # Signed sinc estimates with an unrestricted upper cutoff -/

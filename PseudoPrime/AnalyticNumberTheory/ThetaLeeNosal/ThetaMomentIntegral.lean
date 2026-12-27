@@ -14,7 +14,6 @@ public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincTailAbel
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincCountError
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincTailAnchorRH
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.IntegratedSincTail
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincSmoothingWidth
 
 /-! # Integrating the certified moment samples -/
 
@@ -245,21 +244,6 @@ theorem densityMoment_le {c : ℝ} (hc : 0 ≤ c) :
   apply add_le_add (by linarith only [momentIntegral_Ioi_bounds.2] : I true ≤ _)
   exact mul_le_mul_of_nonneg_left (by linarith only [momentIntegral_Ioi_bounds.1]) hc
 
-/-- At the actual middle-band scale, the corrected logarithmic and plain
-moments contribute at most 0.73 plus 0.748 times the phase-grid parameter. -/
-theorem middleMoment_le {L : ℝ} (hl : 35 / 2 ≤ L) (hr : L ≤ 53 / 2) :
-    let q := 2 * L / 7 - 2 / 3
-    let β := -Real.log (1 - q / Real.exp (L / 2)) / 2
-    let I := fun b ↦ ∫ z in Set.Ioi (2 / 5 : ℝ), momentIntegrand b z
-    (Real.log (2 / 5)) ^ 2 / 2 + I true +
-        (-Real.log (2 * Real.pi * β)) * (Real.log (2 / 5) + I false) ≤
-      73 / 100 + (748 / 1000) * (L / 2 - Real.log (Real.pi * q)) := by
-  intro q β I
-  have hc := RiemannZeta.sinc_log_coefficient hl hr
-  have h := mul_le_mul_of_nonneg_left momentIntegral_Ioi_bounds.1 hc.1
-  have h' := mul_le_mul_of_nonneg_right hc.2 (by norm_num only : (0 : ℝ) ≤ 748 / 1000)
-  exact add_le_add momentIntegral_Ioi_bounds.2 ((h.trans h').trans_eq (mul_comm _ _))
-
 /-- At the scaled cutoff the clamped zero sum equals its smooth endpoint,
 the two fixed moments and the reciprocal correction, up to the quadratic count error. -/
 theorem clampedTail_moments (hRH : RiemannHypothesis) {β T : ℝ} (hb : 0 < β) (hT : 100 ≤ T)
@@ -330,94 +314,5 @@ theorem anchoredTail_moment_le (hRH : RiemannHypothesis) {β T : ℝ} (hb : 0 < 
         β ^ 2 * (57 * (16 + 7 / 5 * Real.log T) + 234 / 5) := by
   intro w I
   linarith only [reciprocalHead_tail_le hRH hb hT hc, RiemannZeta.sincTail_anchor_le hRH]
-
-/-- At the middle-band cutoff the reciprocal main term and the certified density
-moments together fit the quadratic envelope used by the phase cells. -/
-theorem middleDensity_le {L : ℝ} (hl : 35 / 2 ≤ L) (hr : L ≤ 53 / 2) :
-    let q := 2 * L / 7 - 2 / 3
-    let β := -Real.log (1 - q / Real.exp (L / 2)) / 2
-    let T := (2 / 5) / β
-    let A := L / 2 - Real.log (Real.pi * q)
-    let I := fun b ↦ ∫ z in Set.Ioi (2 / 5 : ℝ), momentIntegrand b z
-    (Real.log T - Real.log (2 * Real.pi)) ^ 2 / (2 * Real.pi) +
-        (I true - Real.log (2 * Real.pi * β) * I false) / Real.pi ≤
-      (A ^ 2 + 3 / 2 * A + 3 / 2) / (2 * Real.pi) := by
-  intro q β T A I
-  have hb : 0 < β :=
-    lt_of_lt_of_le (by norm_num only : (0 : ℝ) < 1 / 300000) (RiemannZeta.sinc_beta_bounds hl hr).1
-  let c := -Real.log (2 * Real.pi * β)
-  have hc : 0 ≤ c ∧ c ≤ A := RiemannZeta.sinc_log_coefficient hl hr
-  have hs := pow_le_pow_left₀ hc.1 hc.2 2
-  have ht : Real.log T - Real.log (2 * Real.pi) = Real.log (2 / 5) + c := by
-    dsimp only [T, c]
-    rw [Real.log_div (by norm_num only) hb.ne',
-      Real.log_mul (mul_pos (by norm_num only) Real.pi_pos).ne' hb.ne']
-    ring
-  have hm :
-    (Real.log (2 / 5)) ^ 2 / 2 + I true + c * (Real.log (2 / 5) + I false) ≤
-      73 / 100 + (748 / 1000) * A :=
-    middleMoment_le hl hr
-  rw [ht, sub_eq_add_neg, ← neg_mul, show -Real.log (2 * Real.pi * β) = c from rfl]
-  rw [← div_div, ← div_div, ← add_div, div_le_div_iff_of_pos_right Real.pi_pos]
-  nlinarith only [hm, hs, hc.1.trans hc.2]
-
-/-- Throughout the middle band the anchored, damped tail fits the phase-grid
-quadratic plus the uniform count-error allowance at the actual smoothing scale. -/
-theorem middleTail_le (hRH : RiemannHypothesis) {L : ℝ} (hl : 35 / 2 ≤ L) (hr : L ≤ 53 / 2) :
-    let q := 2 * L / 7 - 2 / 3
-    let β := -Real.log (1 - q / Real.exp (L / 2)) / 2
-    let T := (2 / 5) / β
-    let A := L / 2 - Real.log (Real.pi * q)
-    let w := fun ρ : ℂ ↦
-      if riemannZeta ρ = 0 ∧ 0 ≤ ρ.re ∧ T < |ρ.im| then
-        (RiemannZeta.riemannZetaZeroMultiplicity ρ : ℝ) *
-          (Analysis.sincWeight (β * |ρ.im|) / |ρ.im|)
-      else 0
-    RiemannZeta.zeroReciprocalSum T - RiemannZeta.zeroReciprocalSum 100 + ∑' ρ, w ρ +
-        3 / 2 * RiemannZeta.ordinateTail 100 ≤
-      (A ^ 2 + 3 / 2 * A + 3 / 2) / (2 * Real.pi) - 748 / 625 + 19164 / 10 * β ^ 2 := by
-  intro q β T A w
-  have hb : 1 / 300000 ≤ β ∧ β ≤ 1 / 1998 := RiemannZeta.sinc_beta_bounds hl hr
-  have hp : 0 < β := lt_of_lt_of_le (by norm_num only) hb.1
-  have ht : 100 ≤ T ∧ Real.log T ≤ 12 := RiemannZeta.sinc_cut_height_bounds hb.1 hb.2
-  have hc : β * T = 2 / 5 := by exact mul_div_cancel₀ _ hp.ne'
-  have he := mul_le_mul_of_nonneg_left ht.2 (sq_nonneg β)
-  have hd := middleDensity_le hl hr
-  have ha := anchoredTail_moment_le hRH hp ht.1 hc
-  apply ha.trans
-  apply add_le_add (sub_le_sub_right hd _) _
-  nlinarith only [he]
-
-/-- Every finite integrated zero sum strictly above 100 satisfies the middle-band
-quadratic bound with the common endpoint factor, uniformly in the truncation. -/
-theorem middleIntegratedTail_le (hRH : RiemannHypothesis) (S : Finset ℂ)
-    (hz : ∀ ρ ∈ S, riemannZeta ρ = 0) (hr : ∀ ρ ∈ S, 0 ≤ ρ.re) (hy : ∀ ρ ∈ S, 100 < |ρ.im|)
-    {x L : ℝ} (hx : 0 < x) (hl : 35 / 2 ≤ L) (hu : L ≤ 53 / 2) :
-    let q := 2 * L / 7 - 2 / 3
-    let η := -Real.log (1 - q / Real.exp (L / 2))
-    let β := η / 2
-    let A := L / 2 - Real.log (Real.pi * q)
-    ‖∑ ρ ∈ S,
-          (RiemannZeta.riemannZetaZeroMultiplicity ρ : ℂ) *
-              ((x : ℂ) ^ (ρ + 1) - ((x * Real.exp (-η) : ℝ) : ℂ) ^ (ρ + 1)) /
-            (ρ * (ρ + 1))‖ ≤
-      x ^ (3 / 2 : ℝ) * (1 - Real.exp (-η)) *
-        ((A ^ 2 + 3 / 2 * A + 3 / 2) / (2 * Real.pi) - 748 / 625 + 19164 / 10 * β ^ 2) := by
-  intro q η β A
-  have hb : 1 / 300000 ≤ β ∧ β ≤ 1 / 1998 := RiemannZeta.sinc_beta_bounds hl hu
-  have hp : 0 < β := lt_of_lt_of_le (by norm_num only) hb.1
-  have he : 0 < η := by
-    change 0 < η / 2 at hp; linarith only [hp]
-  let T := (2 / 5) / β
-  have ht : 100 ≤ T := (RiemannZeta.sinc_cut_height_bounds hb.1 hb.2).1
-  have hc : β * T = 2 / 5 := by exact mul_div_cancel₀ _ hp.ne'
-  apply (RiemannZeta.integrated_sinc_above_hundred hRH S hz hr hy hx he).trans
-  apply
-    mul_le_mul_of_nonneg_left _
-      (mul_nonneg (Real.rpow_nonneg hx.le _)
-        (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr he.le))))
-  exact
-    (add_le_add_left (RiemannZeta.finite_sinc_split_le hRH S hz hr hy hp ht hc) _).trans
-      (middleTail_le hRH hl hu)
 
 end PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal

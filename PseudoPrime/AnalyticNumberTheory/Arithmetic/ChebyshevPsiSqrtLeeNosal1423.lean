@@ -25,12 +25,4 @@ theorem psi_margin_1423_million {x : ℝ} (ha : 1423 ≤ x) (hb : x ≤ 1000000)
     (JointChebyshev.psi_716_million ha hb).trans
       (mul_le_mul_of_nonneg_right (by norm_num only) (Real.sqrt_nonneg x))
 
-/-- The square-root certificate on `[1423, 1000000]` implies the Lee–Nosal psi
-bound on that interval. Both the finite certificate and the comparison are
-unconditional. -/
-theorem psi_lee_nosal_1423_million {x : ℝ} (ha : 1423 ≤ x) (hb : x ≤ 1000000) :
-    |Chebyshev.psi x - x| ≤
-      Real.sqrt x * (Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi)) := by
-  exact (psi_margin_1423_million ha hb).envelope
-
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

@@ -25,10 +25,4 @@ theorem psi_margin_million {x : ℝ} (ha : 101 ≤ x) (hb : x ≤ 1000000) :
   · exact JointChebyshev.psi_margin_low ha h
   · exact psi_margin_1423_million h hb
 
-/-- Dropping the margin gives the unconditional Lee–Nosal bound on [101,1000000]. -/
-theorem psi_lee_nosal_101_million {x : ℝ} (ha : 101 ≤ x) (hb : x ≤ 1000000) :
-    |Chebyshev.psi x - x| ≤
-      Real.sqrt x * (Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi)) := by
-  exact (psi_margin_million ha hb).envelope
-
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

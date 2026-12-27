@@ -600,12 +600,4 @@ public theorem psi_716_million {x : ℝ} (hl : 1423 ≤ x) (hr : x ≤ 1000000) 
   · exact ((sharpBatch1423 middle_prefix.1).2 x hl h).1
   · exact (sharp_closed_of_2657 h hr).1
 
-/-- For real x in [2657, 1000000], the theta error is at most 969/500 times
-the square root of x. Specialize the joint bound and reduce its coefficient. -/
-public theorem theta_1938_million {x : ℝ} (hl : 2657 ≤ x) (hr : x ≤ 1000000) :
-    |Chebyshev.theta x - x| ≤ (969 / 500 : ℝ) * Real.sqrt x := by
-  have h := (sharp_closed_of_2657 hl hr).2 (by decide)
-  rw [show ((1938 : ℕ) : ℝ) / 1000 = 969 / 500 by norm_num only] at h
-  exact h
-
 end PseudoPrime.AnalyticNumberTheory.JointChebyshev

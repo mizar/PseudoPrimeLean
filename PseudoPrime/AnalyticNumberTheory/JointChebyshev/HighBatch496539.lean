@@ -7,8 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.JointSharpTypes
-import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.EventReplay
-import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.PackedEventReplay
 import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.JointSharpReplay
 import all PseudoPrime.AnalyticNumberTheory.ThetaLeeNosal.JointPackedMask
 import Mathlib.Tactic.NormNum

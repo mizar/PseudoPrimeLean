@@ -34,11 +34,6 @@ theorem markerAt_sound {a b n : ℕ} (ha : a ≤ n) (hb : n < b) (hu : n ≤ 100
     · obtain ⟨hpr, k, hk, he⟩ := h.2 hz
       exact Marker.power he.symm hpr (Nat.ne_of_gt (Nat.zero_lt_of_lt hk)) hp
 
-/-- The segment classification discharges the marker hypothesis of the runtime update. -/
-theorem advance_in_segment {a b : ℕ} {s : Edge} (hs : Valid s) (ha : a ≤ s.n) (hb : s.n < b)
-    (hu : s.n ≤ 1000000) : Valid (advance certifiedTicks s (markerAt a b s.n)) := by
-  exact advance_valid hs (markerAt_sound ha hb hu)
-
 /-- On short low segments, direct primality and prime-power decisions avoid building
 the base table. Higher powers use their least prime factor as marker. -/
 def directMarker (n : ℕ) : ℕ :=

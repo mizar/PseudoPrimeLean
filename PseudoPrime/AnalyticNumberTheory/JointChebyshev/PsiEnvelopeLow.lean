@@ -16,11 +16,6 @@ import PseudoPrime.Analysis.LogTaylorBounds
 
 namespace PseudoPrime.AnalyticNumberTheory.JointChebyshev
 
-/-- The unnormalized finite Lee–Nosal estimate for psi at x. -/
-def psiEnvelope (x : ℝ) : Prop :=
-  |Chebyshev.psi x - x| ≤
-    Real.sqrt x * (Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi))
-
 /-- Away from the limiting cell, reserve 0.03 in the unnormalized
 Lee–Nosal coefficient. The extra slack permits the exact saving at 223. -/
 def psiThree (x : ℝ) : Prop :=
@@ -158,17 +153,6 @@ theorem psi_margin_of_81 {x : ℝ} (hx : 252 ≤ x)
     (hp : |Chebyshev.psi x - x| ≤ (81 / 100 : ℝ) * Real.sqrt x) : psiMargin x := by
   exact (psi_three_of_81 hx hp).margin
 
-/-- Outside [221,223), replay the three ordinary batches below 252 and
-use the middle prefix thereafter to reserve 0.03 up to 1423. -/
-theorem psi_three_low {x : ℝ} (hl : 101 ≤ x) (hr : x < 1423) (ho : x < 221 ∨ 223 ≤ x) :
-    psiThree x := by
-  obtain ⟨hs, h⟩ := segment_comp part101 part148 low_prefix.1
-  rcases ho with ha | ha
-  · exact h x hl ha
-  rcases lt_or_ge x 252 with hc | hc
-  · exact (part223 (advance_to_223 hs)).2 x ha hc
-  exact psi_three_of_81 hc (middle_prefix.2 x hl hr)
-
 /-- The 25 ordinary cells, the polynomial near 223 and the existing middle
 prefix give the sharp psi envelope on [101,1423). -/
 theorem psi_margin_low {x : ℝ} (hl : 101 ≤ x) (hr : x < 1423) : psiMargin x := by
@@ -180,15 +164,5 @@ theorem psi_margin_low {x : ℝ} (hl : 101 ≤ x) (hr : x < 1423) : psiMargin x 
   rcases lt_or_ge x 252 with hc | hc
   · exact ((part223 (advance_to_223 hs)).2 x hb hc).margin
   exact psi_margin_of_81 hc (middle_prefix.2 x hl hr)
-
-/-- Dropping the nonnegative margin recovers the classical finite envelope. -/
-theorem psiMargin.envelope {x : ℝ} (h : psiMargin x) : psiEnvelope x := by
-  unfold psiMargin at h
-  exact
-    le_trans h (mul_le_mul_of_nonneg_left (sub_le_self _ (by norm_num only)) (Real.sqrt_nonneg x))
-
-/-- The improved estimate implies the Lee–Nosal envelope on [101,1423). -/
-theorem psi_envelope_low {x : ℝ} (hl : 101 ≤ x) (hr : x < 1423) : psiEnvelope x := by
-  exact (psi_margin_low hl hr).envelope
 
 end PseudoPrime.AnalyticNumberTheory.JointChebyshev
