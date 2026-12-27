@@ -37,6 +37,17 @@ def IsStrongMillerRabinProbablePrime (n a : ℕ) : Prop :=
   let (s, d) := Nat.maxPowDvdDiv 2 (n - 1)
   (a : ZMod n) ^ d = 1 ∨ ∃ j : ℕ, j < s ∧ (a : ZMod n) ^ (2 ^ j * d) = -1
 
+/-- An odd natural number at most one is not prime. Oddness gives positivity, so the
+input is one. This settles the small odd case before the Miller–Rabin criteria. -/
+theorem not_prime_of_le_one_of_odd {n : ℕ} (hn : n ≤ 1) (ho : Odd n) : ¬n.Prime := by
+  rw [Nat.le_antisymm hn ho.pos]
+  exact Nat.not_prime_one
+
+/-- An even natural number is prime exactly when it equals two. Use primality of two
+and the parity characterization of primes to settle the even case. -/
+theorem eq_two_iff_prime_of_even {n : ℕ} (he : Even n) : n = 2 ↔ n.Prime := by
+  exact ⟨fun h ↦ h.symm ▸ Nat.prime_two, fun hp ↦ hp.even_iff.mp he⟩
+
 /-- An odd natural number `n > 1` is prime if and only if it passes the strong
 Miller–Rabin test for every prime base at most `2 * (logb 9 n)^2`. Apply the library's base-nine
 criterion using OAI's proof of GRH. -/
