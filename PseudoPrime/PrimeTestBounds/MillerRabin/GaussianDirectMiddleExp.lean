@@ -54,7 +54,7 @@ public theorem gaussian_mid_exp_fold_contains {G : ℤ} (hG : 0 < G) (n : ℕ)
     {A B : Analysis.IntegerInterval} {a b : ℝ} (ha : A.Contains G a) (hb : B.Contains G b) :
     (gaussianMidExpFold G n A B).Contains G (a * b ^ n) := by
   induction n using Nat.strong_induction_on generalizing A B a b with
-  | ind n ih =>
+  | h n ih =>
     by_cases hn : n = 0
     · rw [gaussianMidExpFold, dite_eq_left hn, hn, pow_zero, mul_one]
       exact ha

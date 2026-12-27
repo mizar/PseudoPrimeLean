@@ -389,7 +389,7 @@ private theorem group_walk_sound {a b : ℕ} {next : ℕ → ℕ → ℕ} {marke
     (h : Live s g) (ha : a ≤ s.n) (hb : s.n + len ≤ b) :
     (groupWalk next marker len s g).n = s.n + len ∧ Valid (groupWalk next marker len s g) := by
   induction len using Nat.strong_induction_on generalizing s g with
-  | ind len ih =>
+  | h len ih =>
     have hz := live_gap h _ (hgap _ _ ha hb)
     let d := next s.n len
     rw [groupWalk]
