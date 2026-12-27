@@ -17,20 +17,6 @@ public section
 
 namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
 
-/-- For `1 < x ≤ y`, the logarithmic trivial-zero series is nonincreasing.
-Compare the inverse powers term by term in the summable series. -/
-theorem triv_mono {x y : ℝ} (hx : 1 < x) (hxy : x ≤ y) :
-    riemannZetaLogTrivialZeroSeries y ≤ riemannZetaLogTrivialZeroSeries x := by
-  have hy : 1 < y := lt_of_lt_of_le hx hxy
-  rw [riemannZetaLogTrivialZeroSeries, riemannZetaLogTrivialZeroSeries]
-  apply Summable.tsum_le_tsum _ (summable_logTrivialZeroTerm hy) (summable_logTrivialZeroTerm hx)
-  intro k
-  have hx0 : 0 < x := zero_lt_one.trans hx
-  have hy0 : 0 < y := lt_of_lt_of_le hx0 hxy
-  have hinv : y⁻¹ ≤ x⁻¹ := (inv_le_inv₀ hy0 hx0).2 hxy
-  have hp := pow_le_pow_left₀ (inv_nonneg.mpr hy0.le) hinv (2 * (k + 1))
-  exact div_le_div_of_nonneg_right hp (mul_nonneg (by norm_num only) (sq_nonneg ((k : ℝ) + 1)))
-
 /-- The logarithmic trivial-zero series is nonnegative at every `x > 1`.
 Each term is a quotient of nonnegative real numbers. -/
 theorem triv_nonneg {x : ℝ} (hx : 1 < x) : 0 ≤ riemannZetaLogTrivialZeroSeries x := by

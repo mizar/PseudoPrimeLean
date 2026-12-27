@@ -145,48 +145,6 @@ theorem exists_zeta_log_extending_euler (hRH : RiemannHypothesis) {c : ℂ} {r :
   obtain ⟨f, hfc, hf, hre⟩ := exists_euler_zeta_log_on_ball hRH hr hc hball
   exact ⟨f, hf, hre, fun s hs hs1 ↦ zeta_log_eq_euler_on_ball hr hc hfc hf hs hs1⟩
 
-/-- A local primitive normalized to the Euler logarithm exponentiates to
-zeta on the entire disk. The identity theorem extends the equality from
-the part of the disk with real part greater than one. -/
-theorem exp_zeta_log_on_ball {c : ℂ} {r : ℝ} {f : ℂ → ℂ} (hr : 0 < r) (hc : 1 < c.re)
-    (hball : ∀ s ∈ Metric.ball c r, 1 / 2 < s.re ∧ 0 < s.im)
-    (hf : ∀ s ∈ Metric.ball c r, HasDerivAt f (logDeriv riemannZeta s) s)
-    (heuler : ∀ s ∈ Metric.ball c r, 1 < s.re → f s = backlundZetaLog s) :
-    ∀ s ∈ Metric.ball c r, Complex.exp (f s) = riemannZeta s := by
-  have hfd : DifferentiableOn ℂ f (Metric.ball c r) := by
-    intro s hs
-    exact (hf s hs).differentiableAt.differentiableWithinAt
-  have hfa : AnalyticOnNhd ℂ (fun s ↦ Complex.exp (f s)) (Metric.ball c r) :=
-    (hfd.analyticOnNhd Metric.isOpen_ball).cexp
-  have hza : AnalyticOnNhd ℂ riemannZeta (Metric.ball c r) := by
-    intro s hs
-    apply analyticOn_riemannZeta
-    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
-    intro he
-    have hi := (hball s hs).2
-    rw [he, Complex.one_im] at hi
-    exact lt_irrefl _ hi
-  have hnear : (fun s ↦ Complex.exp (f s)) =ᶠ[nhds c] riemannZeta := by
-    filter_upwards [Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hr),
-      (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hc] with s hs hs1
-    rw [heuler s hs hs1, exp_backlundZetaLog hs1]
-  exact
-    hfa.eqOn_of_preconnected_of_eventuallyEq hza (convex_ball c r).isPreconnected
-      (Metric.mem_ball_self hr) hnear
-
-/-- Under RH, every eligible upper-half-plane disk centered to the right of
-one has a holomorphic zeta logarithm extending the Euler logarithm. Its
-exponential equals zeta and its real part is the logarithmic norm. -/
-theorem exists_zeta_holomorphic_log (hRH : RiemannHypothesis) {c : ℂ} {r : ℝ} (hr : 0 < r)
-    (hc : 1 < c.re) (hball : ∀ s ∈ Metric.ball c r, 1 / 2 < s.re ∧ 0 < s.im) :
-    ∃ f : ℂ → ℂ,
-      (∀ s ∈ Metric.ball c r, HasDerivAt f (logDeriv riemannZeta s) s) ∧
-        (∀ s ∈ Metric.ball c r, (f s).re = Real.log ‖riemannZeta s‖) ∧
-        (∀ s ∈ Metric.ball c r, Complex.exp (f s) = riemannZeta s) ∧
-        ∀ s ∈ Metric.ball c r, 1 < s.re → f s = backlundZetaLog s := by
-  obtain ⟨f, hf, hre, heuler⟩ := exists_zeta_log_extending_euler hRH hr hc hball
-  exact ⟨f, hf, hre, exp_zeta_log_on_ball hr hc hball hf heuler, heuler⟩
-
 /-- Under RH, at every height above one the unit disk centered at
 `3/2 + it` admits a zeta logarithm extending the Euler logarithm.
 The disk stays strictly right of the critical line and above the real axis. -/

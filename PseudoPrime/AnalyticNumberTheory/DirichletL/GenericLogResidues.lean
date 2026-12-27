@@ -11,7 +11,6 @@ public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveGenericLogLef
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.ContourRegularity
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveLogExplicitFormula
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.PrimitiveFunctionalEquation
-public import PseudoPrime.AnalyticNumberTheory.Arithmetic.PrimeFactors
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.LogResidueLedger
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.LogContourRectangle
 

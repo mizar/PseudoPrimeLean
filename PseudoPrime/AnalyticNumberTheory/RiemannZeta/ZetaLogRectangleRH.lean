@@ -219,30 +219,6 @@ theorem zeta_log_rectangle_at_two {f : ℂ → ℂ} {a u v : ℝ} (ha : 1 / 2 < 
   rw [hreal v (hu.trans_le huv), hreal u hu, hright] at h
   exact h
 
-/-- Under RH, a single Euler-normalized strip logarithm satisfies the finite
-rectangle identity for all ordered heights above one and all left edges
-strictly to the right of the critical line. Its boundary imaginary part
-recovers the count-defined argument at almost every height at least 100. -/
-theorem exists_zeta_log_rectangle_with_boundary (hRH : RiemannHypothesis) :
-    ∃ f : ℂ → ℂ,
-      (∀ a u v : ℝ,
-          1 / 2 < a →
-            a ≤ 2 →
-            1 < u →
-            u ≤ v →
-            (∫ x in a..(2 : ℝ), Real.log ‖riemannZeta ((x : ℂ) + (v : ℂ) * Complex.I)‖) -
-                (∫ x in a..(2 : ℝ), Real.log ‖riemannZeta ((x : ℂ) + (u : ℂ) * Complex.I)‖) =
-              (∫ y in u..v, (f ((a : ℂ) + (y : ℂ) * Complex.I)).im) -
-                (∫ y in u..v, (backlundZetaLog (((2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)).im)) ∧
-        ∀ᵐ t : ℝ,
-          100 ≤ t →
-            Filter.Tendsto (fun a : ℝ ↦ (f ((a : ℂ) + (t : ℂ) * Complex.I)).im)
-              (nhdsWithin (1 / 2 : ℝ) (Set.Ioi (1 / 2))) (nhds (Real.pi * zetaArgCount t)) := by
-  obtain ⟨f, hf, hboundary⟩ := exists_strip_log_with_count_boundary hRH
-  refine ⟨f, ?_, hboundary⟩
-  intro a u v ha ha2 hu huv
-  exact zeta_log_rectangle_at_two ha ha2 hu huv hf
-
 /-- Under RH, at nonzero height the finite horizontal logarithmic integral
 converges as its left endpoint approaches the critical line from the right.
 The possible logarithmic singularity at the endpoint is integrable. -/

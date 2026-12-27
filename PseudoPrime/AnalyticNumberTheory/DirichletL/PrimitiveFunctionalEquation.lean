@@ -181,26 +181,6 @@ theorem completedZeroMass_eq_re_inv_RH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ 
   ring
 
 /--
-For GRH, `2 ≤ N`, primitive nontrivial `χ`, and `χ⁻¹ ≠ 1`, half the real part of the global
-genus-one sum at one equals `Z_χ = Σ' ρ, m_ρ Re(1/ρ)`.
-Proof: at every zero, critical-line reflection makes the genus term's real part twice
-`Re(1/ρ)`; terms with zero multiplicity vanish. Summability permits taking the real part
-inside the sum, and constant multiplication extracts the factor two.
-Role: converts the centered Hadamard identity into the real zero mass.
--/
-theorem completedZeroMass_eq_tsum_re_inv {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
-    {χ : DirichletCharacter ℂ N} (hGRH : GRH.GeneralizedRiemannHypothesis)
-    (hprimitive : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) :
-    (1 / 2 : ℝ) *
-        (∑' ρ : ℂ,
-            ((MeromorphicOn.divisor (DirichletCharacter.completedLFunction χ) Set.univ ρ : ℤ) : ℂ) *
-              (1 / (1 - ρ) + 1 / ρ)).re =
-      ∑' ρ : ℂ,
-        ((MeromorphicOn.divisor (DirichletCharacter.completedLFunction χ) Set.univ ρ : ℤ) : ℝ) *
-          (1 / ρ).re := by
-  exact completedZeroMass_eq_re_inv_RH hN2 (hGRH N χ hprimitive) hprimitive hne hinv
-
-/--
 Input/assumptions: a positive natural number.
 Conclusion: the log-derivative of `z ↦ (N : ℂ) ^ (z - 1 / 2)` is the constant `Complex.log N`.
 Content: `HasDerivAt.const_cpow` gives the derivative `N ^ (s - 1/2) * log N`; dividing by the
@@ -350,37 +330,6 @@ theorem BRe_add_inv_eq_neg_zeroMass_RH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ 
     (hprimitiveinv : χ⁻¹.conductor = N)]
   linarith only [hre9g, hre5, hH6]
 
-/--
-Input/assumptions: GRH, `2 ≤ N`, and a primitive complex Dirichlet character with `χ ≠ 1` and
-`χ⁻¹ ≠ 1` (no quadratic hypothesis).
-Conclusion: `DirichletL.primitiveBRe χ + DirichletL.primitiveBRe χ⁻¹ = -2 Z_χ`,
-where `Z_χ` is the real zero mass
-`Σ' ρ, m_ρ(χ) Re(1/ρ)` of `χ` itself.
-Content: take real parts of the centered identity for `χ`
-(`DirichletL.completedLogDeriv_one_sub_zero_eq`, `L₁(χ) - L₀(χ) = 2 Z_χ` via
-`DirichletL.completedZeroMass_eq_tsum_re_inv`) and of the pair-system
-functional-equation log-derivative at `s = 0`
-(`DirichletL.completedLogDeriv_functionalEq_zero`, `-L₁(χ) = log N +
-L₀(χ⁻¹)`), then
-`linarith` to eliminate `L₁(χ)` and isolate `L₀(χ⁻¹) + log N` in terms of `L₀(χ)` and `Z_χ`. Adding
-`DirichletL.primitiveBRe χ = L₀(χ) + (1/2) log N` and `DirichletL.primitiveBRe χ⁻¹
-= L₀(χ⁻¹) + (1/2) log N` (both via
-`character_isPrimitive_inv` identifying `χ⁻¹.conductor = N`) collapses
-the two
-`(1/2) log N` and `log N` terms and cancels `L₀(χ)`, leaving `-2 Z_χ`.
-Role: supplies the pair-sum identity; `primitiveBRe_inv_eq` reduces it to a single-character
-identity.
--/
-theorem BRe_add_inv_eq_neg_zeroMass_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
-    {χ : DirichletCharacter ℂ N} (hGRH : GRH.GeneralizedRiemannHypothesis)
-    (hprimitive : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) :
-    primitiveBRe χ + primitiveBRe χ⁻¹ =
-      -(2 *
-          ∑' ρ : ℂ,
-            ((MeromorphicOn.divisor (DirichletCharacter.completedLFunction χ) Set.univ ρ : ℤ) : ℝ) *
-              (1 / ρ).re) := by
-  exact BRe_add_inv_eq_neg_zeroMass_RH hN2 (hGRH N χ hprimitive) hprimitive hne hinv
-
 /-- The real inverse-zero mass is nonnegative under individual RH.
 Entire-function divisor multiplicities and critical-line inverse real parts are nonnegative.
 The character is primitive and nontrivial, with nontrivial inverse.
@@ -409,22 +358,6 @@ theorem primitiveZeroMass_nonneg_of_RH {N : ℕ} [NeZero N] {χ : DirichletChara
       rw [one_div, Complex.inv_re, hre_half]
       exact div_nonneg (by norm_num only) (Complex.normSq_nonneg ρ)
     exact mul_nonneg hDnonneg hinv_re_pos
-
-/--
-Under GRH, primitive nontrivial `χ` with `χ⁻¹ ≠ 1` has nonnegative real zero mass
-`Z_χ = Σ' ρ, m_ρ Re(1/ρ)`.
-Proof: the entire completed function has nonnegative divisor multiplicities. At every zero,
-GRH gives `Re(1/ρ) = (1/2)/normSq ρ ≥ 0`; all other summands vanish.
-Apply `tsum_nonneg`. Role: identifies the sign needed for absolute-value Hadamard bounds.
--/
-theorem primitiveZeroMass_nonneg {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N}
-    (hGRH : GRH.GeneralizedRiemannHypothesis) (hprimitive : χ.IsPrimitive) (hne : χ ≠ 1)
-    (hinv : χ⁻¹ ≠ 1) :
-    0 ≤
-      ∑' ρ : ℂ,
-        ((MeromorphicOn.divisor (DirichletCharacter.completedLFunction χ) Set.univ ρ : ℤ) : ℝ) *
-          (1 / ρ).re := by
-  exact primitiveZeroMass_nonneg_of_RH (hGRH N χ hprimitive) hprimitive hne hinv
 
 /-- Under individual RH, a primitive nonprincipal character of modulus at least two has
 summable completed-zero inverse-square divisor mass. Take real parts of the convergent
@@ -1013,12 +946,8 @@ Input/assumptions: GRH, `2 ≤ N`, and a primitive complex Dirichlet character w
 `χ⁻¹ ≠ 1` (no quadratic hypothesis).
 Conclusion: `DirichletL.primitiveBRe χ = -Z_χ`, where `Z_χ` is the real zero mass `Σ' ρ,
 m_ρ(χ) Re(1/ρ)`.
-Content: `DirichletL.BRe_add_inv_eq_neg_zeroMass_GRH` gives
-`DirichletL.primitiveBRe χ +
-DirichletL.primitiveBRe χ⁻¹ = -2 Z_χ`; substituting
-`DirichletL.primitiveBRe_inv_eq` (`DirichletL.primitiveBRe χ⁻¹ =
-DirichletL.primitiveBRe χ`) collapses this to `2 · DirichletL.primitiveBRe χ = -2
-Z_χ`.
+Specializing GRH to `χ` gives the hypothesis of `primitiveBRe_eq_neg_zeroMass_of_RH`.
+The latter combines the paired identity with invariance under inversion.
 Role: identifies the sign and value of the single-character Hadamard constant.
 -/
 theorem primitiveBRe_eq_neg_zeroMass {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : DirichletCharacter ℂ N}
@@ -1048,9 +977,8 @@ theorem abs_primitiveBRe_eq_zeroMass_of_RH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
 Input/assumptions: GRH, `2 ≤ N`, and a primitive complex Dirichlet character with `χ ≠ 1` and
 `χ⁻¹ ≠ 1` (no quadratic hypothesis).
 Conclusion: `|PseudoPrime.AnalyticNumberTheory.DirichletL.primitiveBRe χ| = Z_χ`.
-Content: combines `DirichletL.primitiveBRe_eq_neg_zeroMass` with the sign
-information from
-`PseudoPrime.AnalyticNumberTheory.DirichletL.primitiveZeroMass_nonneg`.
+Specialize GRH to `χ` and apply `abs_primitiveBRe_eq_zeroMass_of_RH`, which uses
+nonnegativity of the inverse-zero mass to remove the absolute value.
 Role: rewrites zero-sum and derivative bounds using the shared constant `|primitiveBRe χ|`.
 -/
 theorem abs_primitiveBRe_eq_zeroMass {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : DirichletCharacter ℂ N}
@@ -1075,26 +1003,6 @@ theorem tsum_invNormSq_eq_abs_BRe_RH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : 
       2 * |primitiveBRe χ| := by
   rw [abs_primitiveBRe_eq_zeroMass_of_RH hN2 hRH hprimitive hne hinv]
   exact tsum_invNormSq_eq_zeroMass_RH hN2 hRH hprimitive hne hinv
-
-/--
-Input/assumptions: GRH, `2 ≤ N`, and a primitive complex Dirichlet character with `χ ≠ 1` and
-`χ⁻¹ ≠ 1` (no quadratic hypothesis).
-Conclusion: `Σ' ρ, m_ρ(χ)/normSq ρ = 2 |DirichletL.primitiveBRe χ|`.
-Content: `DirichletL.tsum_invNormSq_eq_zeroMass_GRH` rewritten via
-`DirichletL.abs_primitiveBRe_eq_zeroMass` from the `Z_χ` witness to the
-`|DirichletL.primitiveBRe χ|` witness.
-Role: the generic application route (Cauchy–Schwarz truncated-genus-sum bound), the shared-witness
-zero-mass
-identity feeding `DirichletL.norm_completedTruncatedGenusSum_le`.
--/
-theorem tsum_invNormSq_eq_abs_BRe_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : DirichletCharacter ℂ N}
-    (hGRH : GRH.GeneralizedRiemannHypothesis) (hprimitive : χ.IsPrimitive) (hne : χ ≠ 1)
-    (hinv : χ⁻¹ ≠ 1) :
-    ∑' ρ : ℂ,
-        ((MeromorphicOn.divisor (DirichletCharacter.completedLFunction χ) Set.univ ρ : ℤ) : ℝ) /
-          Complex.normSq ρ =
-      2 * |primitiveBRe χ| := by
-  exact tsum_invNormSq_eq_abs_BRe_RH hN2 (hGRH N χ hprimitive) hprimitive hne hinv
 
 /--
 Input/assumptions: `N ≥ 2`, `χ` primitive nontrivial mod `N`, GRH, `χ⁻¹ ≠ 1` (no quadratic
@@ -1407,31 +1315,6 @@ theorem truncatedGenus_norm_bound_RH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : 
           δ :=
       by ring
 
-/--
-For GRH, `2 ≤ N`, primitive nontrivial `χ`, `χ⁻¹ ≠ 1`, and `R > 0`, assume `F(s) ≠ 0`
-and a margin `δ > 0` separating `s` from every completed zero in `ball 0 R`.
-The truncated genus sum is bounded by
-`‖s‖ √(2|primitiveBRe χ|) √(log(max 1 (completedLFunctionBallBound N (2R))/‖F(0)‖)/log 2) / δ`.
-Proof: rewrite over the finite divisor support and use the term norm
-`m_ρ ‖s‖/(‖ρ‖ ‖s-ρ‖)`. Weighted Cauchy–Schwarz bounds the inverse-square factor by
-`2|primitiveBRe χ|`; separation and the Jensen zero-count bound control the other factor.
-Role: supplies the genus term in the horizontal logarithmic-derivative estimate.
--/
-theorem norm_completedTruncatedGenusSum_le {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
-    {χ : DirichletCharacter ℂ N} (hGRH : GRH.GeneralizedRiemannHypothesis)
-    (hprimitive : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {R : ℝ} (hR : 0 < R) {s : ℂ}
-    (hsne : DirichletCharacter.completedLFunction χ s ≠ 0) {δ : ℝ} (hδ : 0 < δ)
-    (hsep : ∀ ρ : ℂ, DirichletCharacter.completedLFunction χ ρ = 0 → ‖ρ‖ < R → δ ≤ ‖s - ρ‖) :
-    ‖completedLFunctionTruncatedGenusSum χ R s‖ ≤
-      ‖s‖ * Real.sqrt (2 * |primitiveBRe χ|) *
-          Real.sqrt
-            (Real.log
-                (max 1 (completedLFunctionBallBound N (2 * R)) /
-                  ‖DirichletCharacter.completedLFunction χ 0‖) /
-              Real.log 2) /
-        δ := by
-  exact truncatedGenus_norm_bound_RH hN2 (hGRH N χ hprimitive) hprimitive hne hinv hR hsne hδ hsep
-
 /-- For N >= 2 and a primitive nonprincipal character with nonprincipal inverse under
 its individual RH, assume a zero-free sphere of radius R >= 1, norm s <= R/2,
 F(s) != 0 and a positive distance margin from every completed zero in the ball.
@@ -1482,43 +1365,5 @@ theorem centeredLogDeriv_separation_RH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ 
           ‖completedLFunctionTruncatedGenusSum χ R s‖ :=
       norm_add_le _ _
     _ ≤ _ := add_le_add hH9e hGenus
-
-/--
-For GRH, `2 ≤ N`, primitive nontrivial `χ`, and `χ⁻¹ ≠ 1`, assume a zero-free sphere
-radius `R ≥ 1`, `‖s‖ ≤ R/2`, `F(s) ≠ 0`, and a positive distance margin from zeros in `ball 0 R`.
-The centered logarithmic derivative is bounded by the two finite-radius error terms plus
-the Cauchy–Schwarz genus estimate displayed below.
-Proof: write it as the truncated genus sum plus its remainder, apply the triangle inequality,
-and combine the finite-radius remainder and separated genus-sum bounds.
-Role: prepares the quantitative horizontal bound for a chosen good height.
--/
-theorem centeredLogDeriv_separation_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N)
-    {χ : DirichletCharacter ℂ N} (hGRH : GRH.GeneralizedRiemannHypothesis)
-    (hprimitive : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {R : ℝ} (hR : 1 ≤ R)
-    (hzf : ∀ ρ : ℂ, ‖ρ‖ = R → DirichletCharacter.completedLFunction χ ρ ≠ 0) {s : ℂ}
-    (hs : ‖s‖ ≤ R / 2) (hsne : DirichletCharacter.completedLFunction χ s ≠ 0) {δ : ℝ} (hδ : 0 < δ)
-    (hsep : ∀ ρ : ℂ, DirichletCharacter.completedLFunction χ ρ = 0 → ‖ρ‖ < R → δ ≤ ‖s - ρ‖) :
-    ‖logDeriv (DirichletCharacter.completedLFunction χ) s -
-          logDeriv (DirichletCharacter.completedLFunction χ) 0‖ ≤
-      192 * ‖s‖ *
-            ((4 * (N : ℝ) + 3) * (R + 3) * Real.log (R + 3) -
-                Real.log ‖DirichletCharacter.completedLFunction χ 0‖ +
-              1) /
-          R ^ 2 +
-        2 * ‖s‖ / R ^ 2 *
-          (Real.log
-              (max 1 (completedLFunctionBallBound N (2 * R)) /
-                ‖DirichletCharacter.completedLFunction χ 0‖) /
-            Real.log 2) +
-        ‖s‖ * Real.sqrt (2 * |primitiveBRe χ|) *
-            Real.sqrt
-              (Real.log
-                  (max 1 (completedLFunctionBallBound N (2 * R)) /
-                    ‖DirichletCharacter.completedLFunction χ 0‖) /
-                Real.log 2) /
-          δ := by
-  exact
-    centeredLogDeriv_separation_RH hN2 (hGRH N χ hprimitive) hprimitive hne hinv hR hzf hs hsne hδ
-      hsep
 
 end PseudoPrime.AnalyticNumberTheory.DirichletL

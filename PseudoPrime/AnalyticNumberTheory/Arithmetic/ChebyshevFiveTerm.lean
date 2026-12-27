@@ -128,14 +128,6 @@ private theorem weighted_eq_sum (x : ℝ) :
   simp only [E, Int.cast_add, Int.cast_sub, Int.cast_natCast, mul_add, mul_sub,
     Finset.sum_add_distrib, Finset.sum_sub_distrib]
 
-/-- The weighted sum is at most `ψ x` since every weight is at most one and
-the von Mangoldt function is nonnegative. -/
-private theorem psi_ge_weighted (x : ℝ) : U x ≤ Chebyshev.psi x := by
-  rw [weighted_eq_sum, Chebyshev.psi]
-  exact
-    Finset.sum_le_sum fun _ _ ↦
-      mul_le_of_le_one_right ArithmeticFunction.vonMangoldt_nonneg (E_bound _).2
-
 /-- In the interval remaining after subtracting the first sixth, the quotient is
 positive and strictly less than six, so the corresponding weight is one. -/
 private theorem E_eq_one_of_mem_sdiff {N n : ℕ} (hn : n ∈ Finset.Ioc 0 N \ Finset.Ioc 0 (N / 6)) :
@@ -190,30 +182,10 @@ private theorem U_bounds {x : ℝ} (hx : 30 ≤ x) :
   · linarith only [h1.2, h2.1, h3.1, h5.1, h30.2, Real.log_two_gt_d9, Real.log_three_gt_d9,
       Real.log_five_gt_d9]
 
-/-- The unconditional five-term lower bound for `psi` on `x ≥ 30`.
-The periodic floor mask lies in `[0, 1]`, so its Mangoldt sum is bounded by `psi`. -/
-theorem psi_lower_fiveTerm {x : ℝ} (hx : 30 ≤ x) :
-    chebyshevSlope * x - 5 * Real.log x + 5 ≤ Chebyshev.psi x :=
-  (U_bounds hx).1.trans (psi_ge_weighted x)
-
 /-- The unconditional five-term upper bound for the scale-six increment of `psi`.
 The mask is one for quotients from 1 to 5. Retaining the constant term gives `-7`. -/
 theorem psi_diff_upper_fiveTerm {x : ℝ} (hx : 30 ≤ x) :
     Chebyshev.psi x - Chebyshev.psi (x / 6) ≤ chebyshevSlope * x + 5 * Real.log x - 7 :=
   (psi_diff_le_weighted x).trans (U_bounds hx).2
-
-/-- A linear lower bound for the main term at any positive `x`. Taking the tangent
-to the logarithm at `2^k` and using the rational slope enclosure gives one formula
-for both the prime-counting and theta lower bounds. -/
-theorem fiveTerm_tangent_lower {x : ℝ} (hx : 0 < x) (k : ℕ) :
-    92129 / 100000 * x - 5 * (k * (7 / 10 : ℝ) + x / 2 ^ k - 1) + 5 ≤
-      chebyshevSlope * x - 5 * Real.log x + 5 := by
-  have hp : (0 : ℝ) < 2 ^ k := pow_pos zero_lt_two k
-  have ht := Real.log_le_sub_one_of_pos (div_pos hx hp)
-  rw [Real.log_div hx.ne' hp.ne', Real.log_pow] at ht
-  have hlog : Real.log 2 ≤ 7 / 10 := by linarith only [Real.log_two_lt_d9]
-  have hmul := mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg k)
-  have hs := mul_le_mul_of_nonneg_right chebyshevSlope_bounds.1 hx.le
-  linarith only [ht, hmul, hs]
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

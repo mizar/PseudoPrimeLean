@@ -43,70 +43,6 @@ private theorem phase_budget_algebra (N A B K L m p k : ℝ) (hN : 0 < N) (hL : 
   rw [add_mul, add_mul, hK, hB, h5]
   nlinarith only [hmL, hj]
 
-/-- At a good height at least 17, any finite family of cosine-zero phase
-levels between the endpoint arguments admits distinct first-attainment
-zeros whose total Jensen weight is bounded by the explicit circle budget.
-The real interval must lie within `[-1/2, 3/2]`. -/
-theorem exists_backlund_level_budget {T a : ℝ} (hT : 17 ≤ T) (ha : -(1 / 2 : ℝ) ≤ a)
-    (hab : a ≤ 3 / 2) (hgood : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 ≤ ρ.re → ρ.im ≠ T) :
-    ∃ φ : ℝ → ℝ,
-      ContinuousOn φ (Set.Icc a (3 / 2)) ∧
-        ∀ N : ℕ,
-          ∀ s : Finset ℝ,
-            (∀ y ∈ s, y ∈ Set.uIcc (φ a) (φ (3 / 2)) ∧ Real.cos ((N : ℝ) * (y - φ (3 / 2))) = 0) →
-              ∃ x : ℝ → ℝ,
-                Set.InjOn x s ∧
-                  (∀ y ∈ s,
-                    x y ∈ Set.Icc a (3 / 2) ∧
-                      φ (x y) = y ∧
-                      backlundAux T N (x y : ℂ) = 0 ∧ ∀ z ∈ Set.Icc a (3 / 2), φ z = y → x y ≤ z) ∧
-                  (∑ y ∈ s, Real.log (2 * ‖(((3 / 2 : ℝ) : ℂ)) - (x y : ℂ)‖⁻¹)) ≤
-                    (N : ℝ) *
-                      ((3 / 2 : ℝ) * Real.log (14 / 5) + (1 / 2 : ℝ) * Real.log T +
-                        3 / (T - 2) ^ 2) := by
-  obtain ⟨φ, hcont, hchoose⟩ := exists_backlund_zeros_at_levels (by linarith only [hT]) hab hgood
-  refine ⟨φ, hcont, ?_⟩
-  intro N s hs
-  obtain ⟨x, hi, hx⟩ := hchoose N s hs
-  refine ⟨x, hi, hx, ?_⟩
-  apply backlundAux_indexed_weights_budget hT ha N s x hi
-  intro y hy
-  exact ⟨(hx y hy).1, (hx y hy).2.2.1⟩
-
-/-- Any injectively indexed finite family of real auxiliary zeros in
-`[1/2, 3/2]` contributes at least `log 2` per zero to the Jensen sum.
-The explicit circle budget therefore bounds the number of these zeros. -/
-theorem backlund_right_zero_count_budget {T : ℝ} (hT : 17 ≤ T) (N : ℕ) (s : Finset ℝ) (x : ℝ → ℝ)
-    (hinj : Set.InjOn x s)
-    (hx : ∀ y ∈ s, x y ∈ Set.Icc (1 / 2) (3 / 2) ∧ backlundAux T N (x y : ℂ) = 0) :
-    (s.card : ℝ) * Real.log 2 ≤
-      (N : ℝ) * ((3 / 2 : ℝ) * Real.log (14 / 5) + (1 / 2 : ℝ) * Real.log T + 3 / (T - 2) ^ 2) := by
-  have hlower :
-    (s.card : ℝ) * Real.log 2 ≤ ∑ y ∈ s, Real.log (2 * ‖(((3 / 2 : ℝ) : ℂ)) - (x y : ℂ)‖⁻¹) := by
-    calc
-      (s.card : ℝ) * Real.log 2 = ∑ _y ∈ s, Real.log 2 := by rw [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ ∑ y ∈ s, Real.log (2 * ‖(((3 / 2 : ℝ) : ℂ)) - (x y : ℂ)‖⁻¹) := by
-        apply Finset.sum_le_sum
-        intro y hy
-        have hr := (hx y hy).1
-        have hne : x y ≠ 3 / 2 := by
-          intro h
-          have hz := (hx y hy).2
-          rw [h] at hz
-          exact backlundAux_center_ne_zero T N hz
-        have hp : 0 < (3 / 2 : ℝ) - x y := by
-          have hlt : x y < 3 / 2 := lt_of_le_of_ne hr.2 hne
-          linarith only [hlt]
-        have hle : (3 / 2 : ℝ) - x y ≤ 1 := by linarith only [hr.1]
-        have hw := backlund_single_weight hp hle
-        have hnorm : ‖(((3 / 2 : ℝ) : ℂ)) - (x y : ℂ)‖ = (3 / 2 : ℝ) - x y := by
-          rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hp]
-        rw [hnorm, ← div_eq_mul_inv]
-        exact hw
-  apply hlower.trans
-  apply backlundAux_indexed_weights_budget hT (a := 1 / 2) (by norm_num only) N s x hinj
-  exact hx
-
 /-- Two injectively indexed families of auxiliary zeros on opposite sides
 of `1/2` have combined Jensen weight at most the circle budget. Their
 images are disjoint, so both families can be included in one zero sum. -/
@@ -265,30 +201,5 @@ theorem backlund_phase_bound_of_reflection {T : ℝ} (hT : 17 ≤ T) {N : ℕ} (
   apply hzero i hi (v i)
   · exact ⟨(hv i hi).1.le, le_trans (hv i hi).2.1 (hu' i hi).2⟩
   · exact (hv i hi).2.2
-
-/-- At a good height at least 17, the number of distinct cosine-zero
-levels between the arguments at `1/2` and `3/2` is bounded by the explicit
-Jensen budget divided by `log 2`. First-attainment points provide distinct
-zeros in the right half of the Jensen disk. -/
-theorem exists_right_phase_count_budget {T : ℝ} (hT : 17 ≤ T)
-    (hgood : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 ≤ ρ.re → ρ.im ≠ T) :
-    ∃ φ : ℝ → ℝ,
-      ContinuousOn φ (Set.Icc (1 / 2) (3 / 2)) ∧
-        ∀ N : ℕ,
-          ∀ s : Finset ℝ,
-            (∀ y ∈ s,
-                y ∈ Set.uIcc (φ (1 / 2)) (φ (3 / 2)) ∧ Real.cos ((N : ℝ) * (y - φ (3 / 2))) = 0) →
-              (s.card : ℝ) * Real.log 2 ≤
-                (N : ℝ) *
-                  ((3 / 2 : ℝ) * Real.log (14 / 5) + (1 / 2 : ℝ) * Real.log T +
-                    3 / (T - 2) ^ 2) := by
-  obtain ⟨φ, hcont, hselect⟩ :=
-    exists_backlund_zeros_at_levels (by linarith only [hT]) (a := 1 / 2) (by norm_num only) hgood
-  refine ⟨φ, hcont, ?_⟩
-  intro N s hs
-  obtain ⟨x, hinj, hx⟩ := hselect N s hs
-  apply backlund_right_zero_count_budget hT N s x hinj
-  intro y hy
-  exact ⟨(hx y hy).1, (hx y hy).2.2.1⟩
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

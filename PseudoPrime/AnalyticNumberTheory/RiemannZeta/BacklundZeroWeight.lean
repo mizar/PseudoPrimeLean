@@ -120,34 +120,4 @@ theorem backlundAux_zero_weights_budget {T : ℝ} (hT : 17 ≤ T) (N : ℕ) (s :
     (backlundAux_zero_weights_le (by linarith only [hT]) N s hs).trans
       (backlundAux_jensen_budget hT N)
 
-/-- An injectively indexed finite family of real auxiliary zeros in
-`[-1/2, 3/2]` has total Jensen weight at most the explicit circle budget.
-The image under the real-to-complex embedding contains distinct zeros in
-the Jensen disk, so the finite-zero estimate applies. -/
-theorem backlundAux_indexed_weights_budget {T a : ℝ} (hT : 17 ≤ T) (ha : -(1 / 2 : ℝ) ≤ a) (N : ℕ)
-    (s : Finset ℝ) (x : ℝ → ℝ) (hinj : Set.InjOn x s)
-    (hx : ∀ y ∈ s, x y ∈ Set.Icc a (3 / 2) ∧ backlundAux T N (x y : ℂ) = 0) :
-    (∑ y ∈ s, Real.log (2 * ‖(((3 / 2 : ℝ) : ℂ)) - (x y : ℂ)‖⁻¹)) ≤
-      (N : ℝ) * ((3 / 2 : ℝ) * Real.log (14 / 5) + (1 / 2 : ℝ) * Real.log T + 3 / (T - 2) ^ 2) := by
-  classical
-  let f : ℝ → ℂ := fun y => (x y : ℂ)
-  have hi : Set.InjOn f s := by
-    intro y hy z hz h
-    apply hinj hy hz
-    exact Complex.ofReal_injective h
-  have hmem :
-    ∀ u ∈ s.image f, u ∈ Metric.closedBall (((3 / 2 : ℝ) : ℂ)) 2 ∧ backlundAux T N u = 0 := by
-    intro u hu
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hu
-    have hr := (hx y hy).1
-    constructor
-    · change (x y : ℂ) ∈ Metric.closedBall (((3 / 2 : ℝ) : ℂ)) 2
-      rw [Metric.mem_closedBall, dist_eq_norm, ← Complex.ofReal_sub, Complex.norm_real,
-        Real.norm_eq_abs, abs_le]
-      constructor <;> linarith only [ha, hr.1, hr.2]
-    · exact (hx y hy).2
-  have h := backlundAux_zero_weights_budget hT N (s.image f) hmem
-  rw [Finset.sum_image hi] at h
-  exact h
-
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

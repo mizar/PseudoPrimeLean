@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.General.HorizontalLogDerivative
-public import PseudoPrime.AnalyticNumberTheory.General.ConductorGrowth
 
 /-!
 # Quadratic horizontal bounds from general completion data
@@ -103,37 +102,6 @@ theorem exists_height_with_quadratic_bound {F : ℂ → ℂ} {ε : ℂ} (hε : �
       exact mul_le_mul_of_nonneg_left hh hA.le
     refine ⟨hs0, ?_⟩
     nlinarith only [hb, hn', hM', hr, hlin, sq_nonneg (|H| + 2)]
-
-/-- Regularized completion data with general complex gamma parameters and
-an arithmetic logarithmic derivative series imply quadratic horizontal-edge
-bounds at selected heights in every unit interval. Derive the linear
-reference profile from the conductor and gamma estimates, then apply the
-zero-avoiding height construction. No separate horizontal growth premise
-or Riemann hypothesis is required. This is a fixed-completion estimate for
-the general explicit formula. -/
-theorem exists_goodHeight_of_completion {F L : ℂ → ℂ} {ε : ℂ} {q d : ℕ} (hq : 1 ≤ q) (k : ℤ)
-    (κ : Fin d → ℂ) (hκ : ∀ j, -1 < (κ j).re)
-    (hreg :
-      ∀ z,
-        z ≠ 0 →
-          z ≠ 1 → F z = (z * (1 - z)) ^ k * ((q : ℂ) ^ (z / 2) * archimedeanGammaFactor κ z * L z))
-    (hε : ε ≠ 0) (hfe : ∀ z, F z = ε * star (F (1 - star z))) (hright : ∀ s, 1 < s.re → F s ≠ 0)
-    (hF : Differentiable ℂ F) (h0 : F 0 ≠ 0) (horder : HasOrderAtMostOne F) {a : ℕ → ℂ}
-    (ha : ∀ n, ‖a n‖ ≤ (d : ℝ) * n * Real.log n)
-    (hL : ∀ T : ℝ, L (((3 : ℝ) : ℂ) + T * Complex.I) ≠ 0)
-    (hdL : ∀ T : ℝ, DifferentiableAt ℂ L (((3 : ℝ) : ℂ) + T * Complex.I))
-    (hlog :
-      ∀ T : ℝ,
-        logDeriv L (((3 : ℝ) : ℂ) + T * Complex.I) = -LSeries a (((3 : ℝ) : ℂ) + T * Complex.I)) :
-    ∃ C : ℝ,
-      0 < C ∧
-        ∀ H : ℝ,
-          ∃ T ∈ Set.Icc H (H + 1),
-            ∀ s : ℂ,
-              s.im = T → -1 ≤ s.re → s.re ≤ 2 → F s ≠ 0 ∧ ‖logDeriv F s‖ ≤ C * (|H| + 2) ^ 2 := by
-  obtain ⟨A, hA, href⟩ :=
-    exists_norm_logDeriv_at_three_le_linear_height hq k κ hκ hreg ha hL hdL hlog
-  exact exists_height_with_quadratic_bound hε hfe hright hF h0 horder hA href
 
 /-- A quadratic good-height bound in every real unit interval yields an
 upper height sequence tending to positive infinity and a lower sequence

@@ -7,7 +7,9 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaLogBoundaryBoundRH
-public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaLogFullRectangleRH
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.EulerLogTail
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaLogRectangleRH
+public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaTailDecay
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import PseudoPrime.AnalyticNumberTheory.RiemannXi.HorizontalLogZetaRH
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCountArgumentIntegralRH

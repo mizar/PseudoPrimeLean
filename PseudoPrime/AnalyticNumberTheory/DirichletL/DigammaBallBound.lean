@@ -84,16 +84,6 @@ theorem norm_digamma_le_center {c : ℂ} {R U : ℝ} (hR : 0 < R)
   have hb := le_of_tendsto_of_tendsto hs hlim hev
   simpa only [hM_def, hgRe c hccenter] using hb
 
-/-- The center estimate implies the original open-ball bound with
-coefficient four. This form retains the existing API. -/
-theorem norm_digamma_le_of_logGamma_bound {c : ℂ} {R U : ℝ} (hR : 0 < R)
-    (hball : ∀ w ∈ Metric.ball c R, 0 < w.re) (hMpos : Real.log ‖Complex.Gamma c‖ < U)
-    (hupper : ∀ w ∈ Metric.ball c R, Real.log ‖Complex.Gamma w‖ ≤ U) :
-    ‖Complex.digamma c‖ ≤ 4 * (U - Real.log ‖Complex.Gamma c‖) / R := by
-  have h := norm_digamma_le_center hR hball hMpos hupper
-  refine h.trans (div_le_div_of_nonneg_right ?_ hR.le)
-  linarith only [hMpos]
-
 /-- Absorb the large-imaginary-part constants with only real inequalities in context. -/
 private theorem largeIm_absorb {M L L₂ : ℝ} (hM : 0 ≤ M) (hL : 0 ≤ L) (hLL : L ≤ L₂) :
     (67 + 32 * M + 80 * Real.pi + 64 * L) + 2 ≤
@@ -119,7 +109,7 @@ Input/assumptions: none (existence statement).
 Conclusion: there is `C ≥ 0`, independent of `a`, such that for every `a t : ℝ` with
 `4 * (|a| + 3) ≤ |t|`, `‖digamma (a + t i)‖ ≤ C * (1 + log (|t| + 2))`.
 Content: shifts `z := a + t i` by `m := ⌈|a| + |t|⌉₊` to `c := z + m` (`c.re ≍ |t|`), applies
-`norm_digamma_le_of_logGamma_bound` on `ball c (|t|/8)` — the upper bound `U` on `log ‖Γ‖`
+`norm_digamma_le_center` on `ball c (|t|/8)` — the upper bound `U` on `log ‖Γ‖`
 over the ball comes from `PseudoPrime.AnalyticNumberTheory.Gamma.log_Gamma_le_of_one_le`
 at the ball's rightmost point `X ≍ |t|`
 (`Real.convexOn_Gamma.le_max_of_mem_Icc` plus

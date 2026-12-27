@@ -181,16 +181,6 @@ private theorem bernoulli_odd_endpoints :
 private theorem bernoulli_six_endpoints : bernoulliSix 0 = 1 / 42 ∧ bernoulliSix 1 = 1 / 42 := by
   constructor <;> norm_num only [bernoulliSix]
 
-/-- A translated third Bernoulli polynomial divided by three is an
-antiderivative of the second polynomial on each integer cell. -/
-private theorem hasDerivAt_bernoulli_three_shift (n x : ℝ) :
-    HasDerivAt (fun y ↦ bernoulliThree (y - n) / 3) (bernoulliTwo (x - n)) x := by
-  have hp :=
-    ((hasDerivAt_bernoulli_three (x - n)).comp x ((hasDerivAt_id x).sub_const n)).div_const 3
-  convert hp using 1
-  · rfl
-  · ring
-
 /-- The first cellwise integration step replaces a weight `g` by its
 primitive `f/3` when that primitive vanishes at the cell endpoints. This is
 applied below to the second and third Bernoulli polynomials. -/
@@ -858,19 +848,6 @@ private theorem cpow_tail_cancellation (s : ℂ) (hs : s.re = 1 / 2) :
     (s + 1) * (∫ x in Set.Ioi (128 : ℝ), (x : ℂ) ^ (-s - 2)) = (128 : ℂ) ^ (-s - 1) := by
   exact cpow_tail_cancellation_at s hs 128 (by norm_num only)
 
-/-- The variable-cutoff Euler–Maclaurin approximation on the critical line with
-four Bernoulli corrections. The powers are written separately so the exact
-tail identity follows directly from the telescoped endpoint terms. -/
-@[expose]
-noncomputable def finiteEM8At (N : ℕ) (t : ℝ) : ℂ :=
-  let s : ℂ := ((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I
-  (∑ k ∈ Finset.Icc (1 : ℕ) (N - 1), (k : ℂ) ^ (-s)) + (N : ℂ) ^ (1 - s) / (s - 1) +
-          (N : ℂ) ^ (-s) / 2 +
-          s * (N : ℂ) ^ (-s - 1) / 12 -
-        (s * (s + 1) * (s + 2)) * (N : ℂ) ^ (-s - 3) / 720 +
-      (s * (s + 1) * (s + 2) * (s + 3) * (s + 4)) * (N : ℂ) ^ (-s - 5) / 30240 -
-    (s * (s + 1) * (s + 2) * (s + 3) * (s + 4) * (s + 5) * (s + 6)) * (N : ℂ) ^ (-s - 7) / 1209600
-
 /-- The 128-cutoff Euler–Maclaurin approximation on the critical line with
 four Bernoulli corrections. The powers are written separately so the exact
 tail identity follows directly from the telescoped endpoint terms. -/
@@ -884,20 +861,6 @@ noncomputable def finiteEM8 (t : ℝ) : ℂ :=
       (s * (s + 1) * (s + 2) * (s + 3) * (s + 4)) * (128 : ℂ) ^ (-s - 5) / 30240 -
     (s * (s + 1) * (s + 2) * (s + 3) * (s + 4) * (s + 5) * (s + 6)) * (128 : ℂ) ^ (-s - 7) / 1209600
 
-/-- Specializing the variable cutoff to 128 recovers the existing approximation.
-The equality is definitional and preserves the old endpoint API. -/
-theorem finiteEM8At_128 (t : ℝ) : finiteEM8At 128 t = finiteEM8 t := by rfl
-
-/-- The coefficient of `(N : ℂ)^(-(1/2+it))` in the grouped four-correction
-Euler–Maclaurin approximation. It is a rational expression in the critical
-parameter and can be evaluated using rational arithmetic at rational heights. -/
-@[expose]
-noncomputable def finiteEM8CoefficientAt (N : ℕ) (t : ℝ) : ℂ :=
-  let s : ℂ := ((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I
-  (N : ℂ) / (s - 1) + 1 / 2 + s / (12 * (N : ℂ)) - s * (s + 1) * (s + 2) / (720 * (N : ℂ) ^ 3) +
-      s * (s + 1) * (s + 2) * (s + 3) * (s + 4) / (30240 * (N : ℂ) ^ 5) -
-    s * (s + 1) * (s + 2) * (s + 3) * (s + 4) * (s + 5) * (s + 6) / (1209600 * (N : ℂ) ^ 7)
-
 /-- The coefficient of `128^(-(1/2+it))` in the grouped four-correction
 Euler–Maclaurin approximation. It is a rational expression in the critical
 parameter and can be evaluated using rational arithmetic at rational heights. -/
@@ -907,37 +870,6 @@ noncomputable def finiteEM8Coefficient (t : ℝ) : ℂ :=
   128 / (s - 1) + 1 / 2 + s / (12 * 128) - s * (s + 1) * (s + 2) / (720 * 128 ^ 3) +
       s * (s + 1) * (s + 2) * (s + 3) * (s + 4) / (30240 * 128 ^ 5) -
     s * (s + 1) * (s + 2) * (s + 3) * (s + 4) * (s + 5) * (s + 6) / (1209600 * 128 ^ 7)
-
-/-- The finite approximation is the sum of (N - 1) powers plus one power at
-128 multiplied by the grouped rational coefficient. The identity uses the
-complex-power addition law at the positive nonzero base 128. -/
-theorem finiteEM8At_eq_grouped (N : ℕ) (hN : 0 < N) (t : ℝ) :
-    finiteEM8At N t =
-      (∑ k ∈ Finset.Icc (1 : ℕ) (N - 1), (k : ℂ) ^ (-((((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)))) +
-        finiteEM8CoefficientAt N t * (N : ℂ) ^ (-((((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I))) := by
-  let s : ℂ := ((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I
-  have hshift (k : ℕ) : (N : ℂ) ^ (-s - k) = (N : ℂ) ^ (-s) / (N : ℂ) ^ k := by
-    rw [Complex.cpow_sub _ _ (by exact_mod_cast hN.ne'), Complex.cpow_natCast]
-  have hpole : (N : ℂ) ^ (1 - s) = (N : ℂ) ^ (-s) * (N : ℂ) := by
-    have he : (1 - s : ℂ) = -s + 1 := by ring
-    rw [he, Complex.cpow_add _ _ (by exact_mod_cast hN.ne'), Complex.cpow_one]
-  change
-    (∑ k ∈ Finset.Icc (1 : ℕ) (N - 1), (k : ℂ) ^ (-s)) + (N : ℂ) ^ (1 - s) / (s - 1) +
-              (N : ℂ) ^ (-s) / 2 +
-              s * (N : ℂ) ^ (-s - 1) / 12 -
-            (s * (s + 1) * (s + 2)) * (N : ℂ) ^ (-s - 3) / 720 +
-          (s * (s + 1) * (s + 2) * (s + 3) * (s + 4)) * (N : ℂ) ^ (-s - 5) / 30240 -
-        (s * (s + 1) * (s + 2) * (s + 3) * (s + 4) * (s + 5) * (s + 6)) * (N : ℂ) ^ (-s - 7) /
-          1209600 =
-      _
-  have h1 := hshift 1
-  have h3 := hshift 3
-  have h5 := hshift 5
-  have h7 := hshift 7
-  norm_num only [Nat.cast_one, Nat.cast_ofNat] at h1 h3 h5 h7
-  rw [hpole, h1, h3, h5, h7]
-  dsimp only [finiteEM8CoefficientAt]
-  ring
 
 /-- The finite approximation is the sum of 127 powers plus one power at
 128 multiplied by the grouped rational coefficient. The identity uses the
@@ -969,64 +901,6 @@ theorem finiteEM8_eq_grouped (t : ℝ) :
   rw [hpole, h1, h3, h5, h7]
   dsimp only [finiteEM8Coefficient]
   ring
-
-/-- For every real height, zeta equals the four-correction finite
-Euler–Maclaurin expression minus its eighth Bernoulli tail. The identity is
-obtained from the existing sawtooth formula by six cellwise integrations and
-the limit of their telescoping endpoint terms. -/
-theorem zeta_eq_finiteEM8At (N : ℕ) (hN : 128 ≤ N) (t : ℝ) :
-    riemannZeta (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) =
-      finiteEM8At N t -
-        ((∏ j ∈ Finset.range 8, ((((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) + j)) / (40320 : ℂ)) *
-          ∫ x in Set.Ioi (N : ℝ),
-            (x : ℂ) ^ (-(((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) - 8) *
-              ((bernoulliEight (Int.fract x) : ℝ) : ℂ) := by
-  let s : ℂ := ((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I
-  have hs : s.re = 1 / 2 := by
-    simp only [s, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, mul_zero, zero_mul, sub_zero, add_zero]
-  have hs0 : s ≠ 0 := by
-    intro h
-    rw [h, Complex.zero_re] at hs
-    norm_num only at hs
-  have hs1 : s ≠ 1 := by
-    intro h
-    rw [h, Complex.one_re] at hs
-    norm_num only at hs
-  have hN1 : 1 ≤ N := le_trans (by norm_num only : 1 ≤ 128) hN
-  have hb := zeta_eq_finite_sawtooth (by linarith only [hs]) hs0 hs1 N hN1
-  have hsum :
-    (∑ k ∈ Finset.Icc 1 N, (k : ℂ) ^ (-s)) =
-      (∑ k ∈ Finset.Icc 1 (N - 1), (k : ℂ) ^ (-s)) + (N : ℂ) ^ (-s) := by
-    have hn : N - 1 + 1 = N := Nat.sub_add_cancel hN1
-    have h :=
-      Finset.sum_Icc_succ_top (a := 1) (b := N - 1) (show 1 ≤ N - 1 + 1 from hn.symm ▸ hN1)
-        (fun k : ℕ ↦ (k : ℂ) ^ (-s))
-    simpa only [hn] using h
-  rw [hsum] at hb
-  have hsign : (1 - s : ℂ) = -(s - 1) := by ring
-  rw [hsign, div_neg, ← hsign] at hb
-  have hj := cpow_tail_cancellation_at s hs N hN
-  change
-    riemannZeta s =
-      finiteEM8At N t -
-        ((∏ j ∈ Finset.range 8, (s + j)) / (40320 : ℂ)) *
-          ∫ x in Set.Ioi (N : ℝ), (x : ℂ) ^ (-s - 8) * ((bernoulliEight (Int.fract x) : ℝ) : ℂ)
-  have hf :
-    finiteEM8At N t =
-      (∑ k ∈ Finset.Icc (1 : ℕ) (N - 1), (k : ℂ) ^ (-s)) + (N : ℂ) ^ (1 - s) / (s - 1) +
-              (N : ℂ) ^ (-s) / 2 +
-              s * (N : ℂ) ^ (-s - 1) / 12 -
-            (s * (s + 1) * (s + 2)) * (N : ℂ) ^ (-s - 3) / 720 +
-          (s * (s + 1) * (s + 2) * (s + 3) * (s + 4)) * (N : ℂ) ^ (-s - 5) / 30240 -
-        (s * (s + 1) * (s + 2) * (s + 3) * (s + 4) * (s + 5) * (s + 6)) * (N : ℂ) ^ (-s - 7) /
-          1209600 :=
-    rfl
-  rw [hb, hf, sawtooth_tail_eq_bernoulli_at s hs N hN, integral_two_to_eight_tail_at s hs N hN]
-  simp only [Finset.prod_range_succ, Finset.prod_range_zero, Nat.cast_ofNat, Nat.cast_zero,
-    add_zero, one_mul, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat]
-  simp only [Complex.ofReal_neg, Complex.ofReal_one, Nat.cast_one]
-  linear_combination (s / 12) * hj
 
 /-- For every real height, zeta equals the four-correction finite
 Euler–Maclaurin expression minus its eighth Bernoulli tail. The identity is
@@ -1128,42 +1002,6 @@ private theorem em8_integral_majorant_le :
       (div_le_div_of_nonneg_right hi (show (0 : ℝ) ≤ 15 / 2 by norm_num only))
       (show (0 : ℝ) ≤ 1 / 30 by norm_num only)
 
-/-- Integrating the eighth-order power majorant from 512 gives at most the
-explicit rational bound obtained from `sqrt 512 ≥ 22`. -/
-private theorem em8_integral_majorant_512_le :
-    (∫ t in Set.Ioi (512 : ℝ), (1 / 30 : ℝ) * t ^ (-(17 / 2 : ℝ))) ≤
-      1 / (30 * (15 / 2) * 512 ^ 7 * 22) := by
-  have hs : (22 : ℝ) ≤ Real.sqrt 512 :=
-    (Real.le_sqrt (by norm_num only) (by norm_num only)).2 (by norm_num only)
-  have hp : (512 : ℝ) ^ 7 * 22 ≤ (512 : ℝ) ^ (15 / 2 : ℝ) := by
-    have he : (15 / 2 : ℝ) = 7 + 1 / 2 := by norm_num only
-    rw [he, Real.rpow_add (by norm_num only), Real.rpow_ofNat, ← Real.sqrt_eq_rpow]
-    exact mul_le_mul_of_nonneg_left hs (pow_nonneg (by norm_num only) _)
-  have hp0 : 0 < (512 : ℝ) ^ 7 * 22 := by norm_num only
-  have hi : ((512 : ℝ) ^ (15 / 2 : ℝ))⁻¹ ≤ ((512 : ℝ) ^ 7 * 22)⁻¹ :=
-    (inv_le_inv₀ (lt_of_lt_of_le hp0 hp) hp0).2 hp
-  have he :
-    (1 / (30 * (15 / 2) * 512 ^ 7 * 22) : ℝ) = (1 / 30) * (((512 : ℝ) ^ 7 * 22)⁻¹ / (15 / 2)) := by
-    norm_num only
-  rw [he, MeasureTheory.integral_const_mul,
-    integral_Ioi_rpow_of_lt (by norm_num only) (by norm_num only : (0 : ℝ) < 512)]
-  simp only [show (-(17 / 2 : ℝ)) + 1 = -(15 / 2 : ℝ) by norm_num only,
-    Real.rpow_neg (show (0 : ℝ) ≤ 512 by norm_num only), div_neg, neg_div, neg_neg]
-  exact
-    mul_le_mul_of_nonneg_left
-      (div_le_div_of_nonneg_right hi (show (0 : ℝ) ≤ 15 / 2 by norm_num only))
-      (show (0 : ℝ) ≤ 1 / 30 by norm_num only)
-
-/-- For a positive cutoff, the critical-line Bernoulli tail is bounded by
-its explicitly integrated power majorant. This supplies variable-cutoff remainders. -/
-theorem norm_em8_tail_at_le {s : ℂ} (hs : s.re = 1 / 2) (N : ℝ) (hN : 0 < N) :
-    ‖∫ t in Set.Ioi N, (t : ℂ) ^ (-s - 8) * ((bernoulliEight (Int.fract t) : ℝ) : ℂ)‖ ≤
-      (1 / 30 : ℝ) * (N ^ (-(15 / 2 : ℝ)) / (15 / 2)) := by
-  have h := norm_em8_tail_le_integral_at hs N hN
-  rw [MeasureTheory.integral_const_mul, integral_Ioi_rpow_of_lt (by norm_num only) hN] at h
-  simpa only [show (-(17 / 2 : ℝ)) + 1 = -(15 / 2 : ℝ) by norm_num only, div_neg, neg_div,
-    neg_neg] using h
-
 /-- On the critical line, the eighth-order Bernoulli tail integral from 128
 is bounded by an explicit rational constant. This is the analytic tail bound
 needed after the finite Euler–Maclaurin identity is established. -/
@@ -1171,13 +1009,6 @@ theorem norm_em8_tail_le {s : ℂ} (hs : s.re = 1 / 2) :
     ‖∫ t in Set.Ioi (128 : ℝ), (t : ℂ) ^ (-s - 8) * ((bernoulliEight (Int.fract t) : ℝ) : ℂ)‖ ≤
       1 / (30 * (15 / 2) * 128 ^ 7 * 11) := by
   exact (norm_em8_tail_le_integral hs).trans em8_integral_majorant_le
-
-/-- At cutoff 512, the critical-line eighth Bernoulli tail has the rational
-majorant obtained from `sqrt 512 ≥ 22`. It is used for extra-zero endpoints. -/
-theorem norm_em8_tail_512_le {s : ℂ} (hs : s.re = 1 / 2) :
-    ‖∫ t in Set.Ioi (512 : ℝ), (t : ℂ) ^ (-s - 8) * ((bernoulliEight (Int.fract t) : ℝ) : ℂ)‖ ≤
-      1 / (30 * (15 / 2) * 512 ^ 7 * 22) := by
-  exact (norm_em8_tail_le_integral_at hs 512 (by norm_num only)).trans em8_integral_majorant_512_le
 
 /-- For `0 ≤ t ≤ 100` and `j ≤ 7`, each factor `1/2 + it + j` has norm
 at most 101. Squaring the norm uses the sharper coordinate bounds rather than
@@ -1260,11 +1091,6 @@ theorem norm_zeta_sub_finiteEM8_le (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 100) :
   rw [zeta_eq_finiteEM8, sub_sub_cancel_left, norm_neg]
   exact (norm_em8_remainder_lt t ht0 ht).le
 
-/-- The rational majorant obtained after bounding the eighth-order remainder
-at cutoff 128 is strictly less than the required error budget. -/
-theorem em8_rational_remainder_lt :
-    (101 : ℝ) ^ 8 / (1209600 * (15 / 2) * 128 ^ 7 * 11) < 1 / 5000000 := by norm_num only
-
 private theorem norm_em8_coefficient_aux (s : ℂ) (hp : ‖(128 : ℂ) / (s - 1)‖ ≤ (128 : ℝ) / 14)
     (h1 : ‖s‖ ≤ 101) (h3 : ‖s * (s + 1) * (s + 2)‖ ≤ (101 : ℝ) ^ 3)
     (h5 : ‖s * (s + 1) * (s + 2) * (s + 3) * (s + 4)‖ ≤ (101 : ℝ) ^ 5)
@@ -1317,68 +1143,5 @@ theorem norm_finiteEM8_coefficient_le (t : ℝ) (ht : 14 ≤ t) (ht100 : t ≤ 1
   simp only [Finset.prod_range_succ, Finset.prod_range_zero, Nat.cast_zero, Nat.cast_one,
     Nat.cast_ofNat, add_zero, one_mul] at h3 h5 h7
   exact norm_em8_coefficient_aux s hp h1 h3 h5 h7
-
-/-- For `0 ≤ t ≤ 500` and `j ≤ 7`, each factor `1/2 + it + j` has norm
-at most 508. Squaring the norm uses the sharper coordinate bounds rather than
-the sum of absolute values. -/
-theorem norm_critical_shift_500_le (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 500) (j : ℕ) (hj : j ≤ 7) :
-    ‖(((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) + j‖ ≤ 508 := by
-  have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg _
-  have hj1 : (j : ℝ) ≤ 7 := by exact_mod_cast hj
-  have hn := Complex.sq_norm ((((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) + j)
-  simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.ofReal_re,
-    Complex.ofReal_im, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
-    Complex.natCast_re, Complex.natCast_im, mul_zero, mul_one, sub_zero, add_zero, zero_add] at hn
-  have ht2 : t ^ 2 ≤ 500 ^ 2 := pow_le_pow_left₀ ht0 ht 2
-  have hj2 : ((j : ℝ) + 1 / 2) ^ 2 ≤ (15 / 2 : ℝ) ^ 2 := by
-    apply pow_le_pow_left₀
-    · linarith only [hj0]
-    · linarith only [hj1]
-  have hn0 := norm_nonneg ((((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) + j)
-  nlinarith only [hn, ht2, hj2, hn0]
-
-/-- The eight rising factors in the eighth-order remainder at a critical
-height `0 ≤ t ≤ 500` have product norm at most `508^8`. -/
-theorem norm_critical_rising_500_le (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 500) :
-    ‖∏ j ∈ Finset.range 8, ((((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) + j)‖ ≤ (508 : ℝ) ^ 8 := by
-  rw [norm_prod]
-  calc
-    _ ≤ ∏ _j ∈ Finset.range 8, (508 : ℝ) := by
-      apply Finset.prod_le_prod₀
-      · intro j hj
-        exact norm_nonneg _
-      · intro j hj
-        exact norm_critical_shift_500_le t ht0 ht j (Nat.le_of_lt_succ (Finset.mem_range.mp hj))
-    _ = _ := by simp only [Finset.prod_const, Finset.card_range]
-
-/-- For `0 ≤ t ≤ 500`, the entire eighth-order Euler–Maclaurin tail at
-cutoff 512, including its rising-factorial coefficient, has norm strictly
-below `1/400000`. The finite identity connecting this tail to zeta is a
-separate requirement. -/
-theorem norm_em8_remainder_512_lt (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 500) :
-    ‖(∏ j ∈ Finset.range 8, ((((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) + j)) / (40320 : ℂ) *
-          (∫ x in Set.Ioi (512 : ℝ),
-            (x : ℂ) ^ (-(((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) - 8) *
-              ((bernoulliEight (Int.fract x) : ℝ) : ℂ))‖ <
-      1 / 400000 := by
-  have hs : ((((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) : ℂ).re = 1 / 2 := by
-    simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im, Complex.I_re,
-      Complex.I_im, mul_zero, zero_mul, sub_zero, add_zero]
-  have hfac := norm_critical_rising_500_le t ht0 ht
-  have hi := norm_em8_tail_512_le hs
-  rw [norm_mul, norm_div, Complex.norm_ofNat]
-  have hd := div_le_div_of_nonneg_right hfac (show (0 : ℝ) ≤ 40320 by norm_num only)
-  have hb := mul_le_mul hd hi (norm_nonneg _) (by norm_num only : (0 : ℝ) ≤ 508 ^ 8 / 40320)
-  have hn : (508 : ℝ) ^ 8 / 40320 * (1 / (30 * (15 / 2) * 512 ^ 7 * 22)) < 1 / 400000 := by
-    norm_num only
-  exact hb.trans_lt hn
-
-/-- At heights between zero and 500, the cutoff-512 finite EM8 expression
-approximates critical-line zeta within `1/400000`. The exact identity and
-Bernoulli tail bound supply the error used by additional zero certificates. -/
-theorem norm_zeta_sub_em8_512_lt (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 500) :
-    ‖riemannZeta (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I) - finiteEM8At 512 t‖ < 1 / 400000 := by
-  rw [zeta_eq_finiteEM8At 512 (by norm_num only) t, sub_sub_cancel_left, norm_neg]
-  exact norm_em8_remainder_512_lt t ht0 ht
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

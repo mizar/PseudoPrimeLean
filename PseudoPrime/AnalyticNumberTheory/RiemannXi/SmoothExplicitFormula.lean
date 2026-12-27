@@ -8,6 +8,8 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CenteredHadamard
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.MellinGammaPair
+public import PseudoPrime.AnalyticNumberTheory.General.MellinCompletionZeroIdentity
+public import PseudoPrime.AnalyticNumberTheory.General.MellinEndpointIntegrals
 import all PseudoPrime.AnalyticNumberTheory.RiemannXi.MellinGammaPair
 import PseudoPrime.AnalyticNumberTheory.RiemannXi.Conjugation
 import PseudoPrime.AnalyticNumberTheory.RiemannXi.VerticalLogDerivGrowth

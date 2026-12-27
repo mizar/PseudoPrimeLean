@@ -27,25 +27,6 @@ noncomputable def backlundAux (T : ℝ) (N : ℕ) (z : ℂ) : ℂ :=
       (starRingEnd ℂ) a * riemannZeta (z - (T : ℂ) * Complex.I) ^ N) /
     2
 
-/-- For any height and exponent, the Backlund auxiliary function is real on
-the real axis. The two shifted zeta values and their coefficients are
-complex conjugates. -/
-theorem backlundAux_im_zero (T : ℝ) (N : ℕ) (x : ℝ) : (backlundAux T N (x : ℂ)).im = 0 := by
-  apply Complex.conj_eq_iff_im.mp
-  have hc :
-    (starRingEnd ℂ) (riemannZeta ((x : ℂ) + (T : ℂ) * Complex.I)) =
-      riemannZeta ((x : ℂ) - (T : ℂ) * Complex.I) := by
-    rw [← riemannZeta_conj]
-    congr 1
-    simp only [map_add, map_mul, Complex.conj_ofReal, Complex.conj_I, mul_neg, sub_eq_add_neg]
-  have hc' :
-    (starRingEnd ℂ) (riemannZeta ((x : ℂ) - (T : ℂ) * Complex.I)) =
-      riemannZeta ((x : ℂ) + (T : ℂ) * Complex.I) := by
-    rw [← hc, starRingEnd_self_apply]
-  dsimp only [backlundAux]
-  simp only [map_div₀, map_add, map_mul, map_pow, starRingEnd_self_apply, map_ofNat, hc, hc']
-  ring
-
 /-- The auxiliary function at `3/2` equals the positive real number
 `‖ζ(3/2 + iT)‖^N`. The rotation cancels the phase of the nonzero center value
 for every natural exponent. -/

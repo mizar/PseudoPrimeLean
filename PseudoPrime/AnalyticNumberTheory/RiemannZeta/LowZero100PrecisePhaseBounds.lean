@@ -7,11 +7,11 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PrecisePhaseArithmetic
+public import Mathlib.Analysis.Real.Pi.Bounds
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PhaseBounds
 import PseudoPrime.Analysis.PreciseLogBounds
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PowerBounds
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.BacklundTheta
-import Mathlib.Analysis.Real.Pi.Bounds
 import PseudoPrime.Analysis.RealLog
 
 /-! # Soundness of the precise endpoint phase logarithm check -/

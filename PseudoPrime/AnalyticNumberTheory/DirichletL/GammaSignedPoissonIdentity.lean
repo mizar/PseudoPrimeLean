@@ -7,8 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaResolventZeroMass
-public import PseudoPrime.AnalyticNumberTheory.DirichletL.PoissonNumericalBounds
-public import PseudoPrime.AnalyticNumberTheory.Gamma.SignedEulerSeries
 
 /-! # Exact signed Gamma Poisson decomposition -/
 
@@ -42,59 +40,6 @@ theorem poissonSum_eq_signedOrdinary_RH {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ 
     rw [hd]
     ring
   rw [he, hf, Complex.add_re]
-  ring
-
-/-- The actual Gamma resolvent zero mass equals the finite signed combination
-of exact conductor, Gamma and ordinary derivative terms. The certified nodes
-all lie to the right of one after shifting by one half. Apply the node identity
-before any bound, retaining negative coefficients in the common combination. -/
-theorem gammaMass_eq_signedDerivs_RH {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hRH : GRH.DirichletRiemannHypothesis χ) (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) :
-    (∑' ρ : ℂ,
-        (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
-          Gamma.gammaResolventMajorant ρ.im) =
-      (Gamma.gammaResolventCoefficients.map
-          (fun ab ↦
-            (ab.2 : ℝ) *
-              (Real.log q / 2 + (logDeriv χ.gammaFactor (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re +
-                (logDeriv χ.LFunction (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re))).sum := by
-  rw [gammaMass_eq_poissonSum_RH hq hRH hp hne hinv]
-  apply congrArg List.sum
-  apply List.map_congr_left
-  intro ab hab
-  have ha := List.forall_iff_forall_mem.mp Gamma.gammaResolvent_scales_gt_half ab hab
-  have har : (1 / 2 : ℝ) < (ab.1 : ℝ) := by
-    have h : ((1 / 2 : ℚ) : ℝ) < (ab.1 : ℝ) := Rat.cast_lt.mpr ha
-    norm_num only at h
-    exact h
-  have hσ : 1 < (1 / 2 : ℝ) + (ab.1 : ℝ) := by linarith only [har]
-  have h := poissonSum_eq_signedOrdinary_RH hq hRH hp hne hinv hσ
-  have he : (1 / 2 : ℝ) + (ab.1 : ℝ) - 1 / 2 = (ab.1 : ℝ) := by ring
-  rw [he] at h
-  simp only [Complex.ofReal_add] at h
-  rw [h]
-
-/-- The signed Gamma zero mass separates into its exact conductor coefficient
-11783423/25000000, signed Gamma derivatives and signed ordinary derivatives.
-Evaluate the certified finite rational coefficients after the exact node
-identity, preserving their signs. This is the conductor-normalized Poisson
-identity to be matched with the common Euler weight and local budget. -/
-theorem gammaMass_conductor_signedDerivs_RH {q : ℕ} [NeZero q] (hq : 2 ≤ q)
-    {χ : DirichletCharacter ℂ q} (hRH : GRH.DirichletRiemannHypothesis χ) (hp : χ.IsPrimitive)
-    (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) :
-    (∑' ρ : ℂ,
-        (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
-          Gamma.gammaResolventMajorant ρ.im) =
-      (11783423 / 25000000 : ℝ) * Real.log q +
-        (Gamma.gammaResolventCoefficients.map
-            (fun ab ↦
-              (ab.2 : ℝ) * (logDeriv χ.gammaFactor (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum +
-        (Gamma.gammaResolventCoefficients.map
-            (fun ab ↦
-              (ab.2 : ℝ) * (logDeriv χ.LFunction (((1 / 2 : ℝ) + (ab.1 : ℝ)) : ℂ)).re)).sum := by
-  rw [gammaMass_eq_signedDerivs_RH hq hRH hp hne hinv]
-  norm_num only [Gamma.gammaResolventCoefficients, List.map_cons, List.map_nil, List.sum_cons,
-    List.sum_nil]
   ring
 
 end PseudoPrime.AnalyticNumberTheory.DirichletL

@@ -56,30 +56,6 @@ theorem integral_logZeroTerm {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) {ρ : ℂ}
   rw [intervalIntegral.integral_div, intervalIntegral.integral_const_mul,
     integral_cpow_pos ha hab hρ]
 
-/-- For `1 ≤ a ≤ b`, the evaluated finite sums of integrated logarithmic
-zero terms converge to the integral of the full zero sum. Apply the individual
-antiderivative formula to each zero in the finite ledger. -/
-theorem evaluated_zero_integrals_limit {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
-    Filter.Tendsto
-      (fun m : ℕ ↦
-        ∑
-          ρ ∈
-            (riemannZetaZerosInAnyRectangle (unifiedRectangleLower m)
-                  (unifiedTauRectangleUpper 2 m)).filter
-              (fun ρ ↦ ¬ρ.re < 0),
-          -(riemannZetaZeroMultiplicity ρ : ℂ) *
-              (((b : ℂ) ^ (ρ + 1) - (a : ℂ) ^ (ρ + 1)) / (ρ + 1)) /
-            ρ ^ 2)
-      Filter.atTop (nhds (∫ x in a..b, ∑' ρ : ℂ, nontrivialLogZeroTerm x ρ)) := by
-  apply (zero_integrals_limit ha hab).congr'
-  filter_upwards with m
-  apply Finset.sum_congr rfl
-  intro ρ hρ
-  have hmem := Finset.mem_filter.mp hρ
-  exact
-    integral_logZeroTerm (zero_lt_one.trans_le ha) hab
-      (mem_riemannZetaZerosInAnyRectangle_iff.mp hmem.1).2 (not_lt.mp hmem.2)
-
 /-- For a nontrivial zeta zero and positive ordered endpoints, combine the
 integrated logarithmic zero term with its two boundary terms. Algebra reduces
 the denominator to the product of the zero and its successor. -/

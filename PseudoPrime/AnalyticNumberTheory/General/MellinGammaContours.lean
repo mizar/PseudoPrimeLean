@@ -25,55 +25,6 @@ integrability and vanishing horizontal contributions are supplied.
 
 namespace PseudoPrime.AnalyticNumberTheory.General
 
-/-- For shifts with real part greater than -1, a continuous compactly supported test,
-an ordered positive-real rectangle, and interior gamma poles, the Mellin-weighted
-gamma contour equals its negative multiplicity-weighted pole sum. Apply the entire
-Mellin weight to the finite gamma residue formula. This retains poles during line shifts. -/
-theorem mellin_archimedeanGamma_finite_contour {d : ℕ} (κ : Fin d → ℂ) (hk : ∀ j, -1 < (κ j).re)
-    (g : ℝ → ℂ) (hc : HasCompactSupport g) (hg : Continuous g) {z w : ℂ} (hz : 0 < z.re)
-    (hre : z.re < w.re) (him : z.im < w.im)
-    (hop :
-      ∀ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w, s ∈ Rectangles.rectangleOpenBox z w) :
-    Rectangles.rectangleBoundaryIntegral
-        (fun s ↦ logDeriv (archimedeanGammaFactor κ) s * mellin (logarithmicTestWeight g) s) z w =
-      ∑ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w,
-        2 * Real.pi * Complex.I *
-          (-(analyticOrderNatAt (inverseArchimedeanGammaFactor κ) s : ℂ) *
-            mellin (logarithmicTestWeight g) s) := by
-  exact
-    archimedeanGamma_weighted_finite_contour κ hk hz hre him
-      (differentiable_mellin_logarithmicTestWeight g hc hg) hop
-
-/-- Under the finite gamma contour hypotheses, the oriented vertical difference is
-the pole residue sum minus the lower horizontal edge plus the upper edge. Expand
-the four-edge definition. This prepares the infinite-height Mellin contour limit. -/
-theorem gammaMellin_finite_vertical_difference {d : ℕ} (κ : Fin d → ℂ) (hk : ∀ j, -1 < (κ j).re)
-    (g : ℝ → ℂ) (hc : HasCompactSupport g) (hg : Continuous g) {z w : ℂ} (hz : 0 < z.re)
-    (hre : z.re < w.re) (him : z.im < w.im)
-    (hop :
-      ∀ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w, s ∈ Rectangles.rectangleOpenBox z w) :
-    Complex.I *
-          (∫ T in z.im..w.im,
-            logDeriv (archimedeanGammaFactor κ) ((w.re : ℂ) + T * Complex.I) *
-              mellin (logarithmicTestWeight g) ((w.re : ℂ) + T * Complex.I)) -
-        Complex.I *
-          (∫ T in z.im..w.im,
-            logDeriv (archimedeanGammaFactor κ) ((z.re : ℂ) + T * Complex.I) *
-              mellin (logarithmicTestWeight g) ((z.re : ℂ) + T * Complex.I)) =
-      (∑ s ∈ archimedeanGammaPolesInPositiveRectangle κ z w,
-            2 * Real.pi * Complex.I *
-              (-(analyticOrderNatAt (inverseArchimedeanGammaFactor κ) s : ℂ) *
-                mellin (logarithmicTestWeight g) s)) -
-          (∫ σ in z.re..w.re,
-            logDeriv (archimedeanGammaFactor κ) ((σ : ℂ) + z.im * Complex.I) *
-              mellin (logarithmicTestWeight g) ((σ : ℂ) + z.im * Complex.I)) +
-        (∫ σ in z.re..w.re,
-          logDeriv (archimedeanGammaFactor κ) ((σ : ℂ) + w.im * Complex.I) *
-            mellin (logarithmicTestWeight g) ((σ : ℂ) + w.im * Complex.I)) := by
-  rw [← mellin_archimedeanGamma_finite_contour κ hk g hc hg hz hre him hop]
-  simp only [Rectangles.rectangleBoundaryIntegral, smul_eq_mul]
-  ring
-
 /-- For nonnegative-real shifts and a continuous compactly supported test, the
 Mellin-weighted gamma contour on an ordered positive-real rectangle vanishes.
 The gamma pole ledger is empty there. This is the finite residue-free case for LLS. -/

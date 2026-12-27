@@ -93,43 +93,4 @@ theorem summable_powerMangoldtWeight {σ : ℝ} (hσ : 1 < σ) :
   rw [he]
   exact summable_vonMangoldt_div_rpow hσ
 
-/-- Positive integer prefixes of the power-weighted Mangoldt sum converge
-to its total series. Shift the range by one and remove the vanishing
-Mangoldt term at zero to match the positive-prefix convention. -/
-theorem tendsto_powerMangoldtPrefix {σ : ℝ} (hσ : 1 < σ) :
-    Filter.Tendsto
-      (fun n : ℕ ↦ ∑ m ∈ Finset.Ioc 0 n, ArithmeticFunction.vonMangoldt m * (m : ℝ) ^ (-σ))
-      Filter.atTop (nhds (∑' m : ℕ, ArithmeticFunction.vonMangoldt m * (m : ℝ) ^ (-σ))) := by
-  have ht :=
-    (summable_powerMangoldtWeight hσ).hasSum.tendsto_sum_nat.comp (Filter.tendsto_add_atTop_nat 1)
-  apply Filter.Tendsto.congr (fun n ↦ ?_) ht
-  dsimp only [Function.comp_apply]
-  rw [Nat.range_eq_Icc_zero_sub_one (n + 1) (Nat.add_one_ne_zero n), Nat.add_sub_cancel, ←
-    Finset.sum_Ioc_add_eq_sum_Icc (Nat.zero_le n)]
-  simp only [ArithmeticFunction.map_zero, zero_mul, add_zero]
-
-/-- A power-weighted tail with fixed real lower cutoff converges to the
-total series minus the retained prefix. Split the positive intervals at
-the natural floor, preserving the open lower arithmetic endpoint. -/
-theorem tendsto_powerMangoldtTailPrefix {σ : ℝ} (hσ : 1 < σ) (a : ℝ) :
-    Filter.Tendsto
-      (fun n : ℕ ↦ ∑ m ∈ Finset.Ioc ⌊a⌋₊ n, ArithmeticFunction.vonMangoldt m * (m : ℝ) ^ (-σ))
-      Filter.atTop
-      (nhds
-        ((∑' m : ℕ, ArithmeticFunction.vonMangoldt m * (m : ℝ) ^ (-σ)) -
-          ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, ArithmeticFunction.vonMangoldt m * (m : ℝ) ^ (-σ))) := by
-  have ht :=
-    (tendsto_powerMangoldtPrefix hσ).sub_const
-      (∑ m ∈ Finset.Ioc 0 ⌊a⌋₊, ArithmeticFunction.vonMangoldt m * (m : ℝ) ^ (-σ))
-  apply Filter.Tendsto.congr' ?_ ht
-  apply (Filter.eventually_ge_atTop ⌊a⌋₊).mono
-  intro n hn
-  have hd : Disjoint (Finset.Ioc 0 ⌊a⌋₊) (Finset.Ioc ⌊a⌋₊ n) :=
-    Finset.disjoint_left.mpr
-      (fun m hm ht ↦ (not_lt_of_ge (Finset.mem_Ioc.mp hm).2) (Finset.mem_Ioc.mp ht).1)
-  have he := Finset.sum_union (f := fun m ↦ ArithmeticFunction.vonMangoldt m * (m : ℝ) ^ (-σ)) hd
-  rw [Finset.Ioc_union_Ioc_eq_Ioc (Nat.zero_le _) hn] at he
-  dsimp only
-  linarith only [he]
-
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

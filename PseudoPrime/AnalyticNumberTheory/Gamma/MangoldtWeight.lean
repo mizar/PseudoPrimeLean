@@ -22,14 +22,4 @@ Role: retain the actual Euler series while zero Mangoldt values remove the small
 noncomputable def gammaResolventMangoldtWeight (n : ℕ) : ℝ :=
   ArithmeticFunction.vonMangoldt n * gammaResolventEulerWeight (n : ℝ)
 
-/-- Claim: every natural input has nonnegative signed Mangoldt weight.
-Proof: zero has zero Mangoldt value; positive inputs use Euler-weight positivity.
-Role: allow one-sided comparisons of the weighted character series. -/
-theorem gammaResolventMangoldtWeight_nonneg (n : ℕ) : 0 ≤ gammaResolventMangoldtWeight n := by
-  rcases Nat.eq_zero_or_pos n with h | h
-  · simp only [gammaResolventMangoldtWeight, h, ArithmeticFunction.map_zero, zero_mul, le_refl]
-  · exact
-      mul_nonneg ArithmeticFunction.vonMangoldt_nonneg
-        (gamma_resolvent_euler_weight_nonneg (Nat.one_le_cast.mpr h))
-
 end PseudoPrime.AnalyticNumberTheory.Gamma

@@ -293,18 +293,4 @@ theorem digamma_sub_eq_resolventSeries {s t : ℂ} (hs : 0 < s.re) (ht : 0 < t.r
   rw [hh, ← (summable_digammaResolvent hs.le).tsum_sub (summable_digammaResolvent ht.le)]
   exact tsum_congr (fun n ↦ by ring)
 
-/-- For two points with positive real parts, their translated digamma difference tends to zero.
-The reciprocal series identity identifies the limit of the finite recurrence. -/
-theorem tendsto_digamma_sub_add_nat_zero {s t : ℂ} (hs : 0 < s.re) (ht : 0 < t.re) :
-    Filter.Tendsto (fun n : ℕ ↦ Complex.digamma (s + n) - Complex.digamma (t + n)) Filter.atTop
-      (nhds 0) := by
-  have h := tendsto_digamma_sub_add_nat hs ht
-  have he :
-    Complex.digamma s - Complex.digamma t + (∑' n : ℕ, (1 / (s + n) - 1 / (t + n))) = 0 := by
-    rw [digamma_sub_eq_resolventSeries hs ht]
-    rw [show (fun n : ℕ ↦ (1 / (t + n) - 1 / (s + n))) = (fun n : ℕ ↦ -(1 / (s + n) - 1 / (t + n)))
-        from funext (fun n ↦ by ring),
-      tsum_neg, neg_add_cancel]
-  exact he ▸ h
-
 end PseudoPrime.AnalyticNumberTheory.Gamma

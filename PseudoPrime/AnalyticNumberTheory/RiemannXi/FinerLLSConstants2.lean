@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ParameterizedReciprocalLowerBound
 public import PseudoPrime.Analysis.FinerLLSConstants
+public import PseudoPrime.Analysis.PrecisePiLogBound
 
 /-! # Refined Euler, zero-mass and reciprocal constants for LLS -/
 

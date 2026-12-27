@@ -97,22 +97,4 @@ theorem ae_zeta_good_height : ∀ᵐ t : ℝ, ∀ ρ : ℂ, riemannZeta ρ = 0 �
   obtain ⟨ρ, hρ, hre, him⟩ := ht
   exact ⟨ρ, hρ, him⟩
 
-/-- Under RH, almost every height at least 100 admits an Euler-normalized
-continuous zeta phase whose central value is π times the count-defined
-argument. The exceptional zero ordinates form a null set. -/
-theorem ae_exists_euler_phase_of_count (hRH : RiemannHypothesis) :
-    ∀ᵐ t : ℝ,
-      100 ≤ t →
-        ∃ φ : ℝ → ℝ,
-          ContinuousOn φ (Set.Icc (-(1 / 2)) (3 / 2)) ∧
-            (∀ x : ℝ,
-              x ∈ Set.Icc (-(1 / 2)) (3 / 2) →
-                riemannZeta ((x : ℂ) + (t : ℂ) * Complex.I) =
-                  (‖riemannZeta ((x : ℂ) + (t : ℂ) * Complex.I)‖ : ℂ) *
-                    Complex.exp ((φ x : ℂ) * Complex.I)) ∧
-            φ (3 / 2) = (backlundZetaLog (((3 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).im ∧
-            Real.pi * zetaArgCount t = φ (1 / 2) := by
-  filter_upwards [ae_zeta_good_height] with t hgood ht
-  exact exists_euler_phase_of_count hRH ht hgood
-
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

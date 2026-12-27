@@ -203,15 +203,4 @@ theorem finite_tail_abel {a b : ℝ} (ha : 1 < a) (hab : a ≤ b) :
   rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl heq
 
-/-- Under RH, the finite Abel expressions converge to the full inverse-square
-ordinate tail. Apply the finite identity at all sufficiently large heights. -/
-theorem ordinateTail_abel_limit (hRH : RiemannHypothesis) {a : ℝ} (ha : 1 < a) :
-    Filter.Tendsto
-      (fun b : ℝ ↦
-        zeroCount b / b ^ 2 - zeroCount a / a ^ 2 + ∫ t in a..b, zeroCount t * (2 * t⁻¹ ^ 3))
-      Filter.atTop (nhds (ordinateTail a)) := by
-  apply (ordinateTail_limit hRH a).congr'
-  filter_upwards [Filter.eventually_ge_atTop a] with b hb
-  exact finite_tail_abel ha hb
-
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

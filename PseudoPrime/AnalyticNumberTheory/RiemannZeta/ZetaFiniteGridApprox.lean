@@ -89,36 +89,6 @@ private theorem grid_correction_eq (s : ℂ) :
     Complex.cpow_add 1 (-s) (by norm_num only : (512 : ℂ) ≠ 0), Complex.cpow_one]
   ring
 
-/-- Under RH, uniform approximations of the first 512 powers at each of
-the 129 grid points and a lower bound for the corresponding corrected sums
-imply `N(100) ≤ 58`. The finite values are arbitrary inputs; no table is
-assumed. The preceding analytic bounds account for all approximation errors. -/
-theorem count_100_le_58_of_power_approx (hRH : RiemannHypothesis) (q : ℕ → ℕ → ℂ)
-    (hterm :
-      ∀ k : ℕ,
-        k ≤ 128 →
-          ∀ n ∈ Finset.Icc (1 : ℕ) 512,
-            let s : ℂ := (((1 / 2 + (k : ℝ) / 128 : ℝ) : ℂ) + ((100 : ℝ) : ℂ) * Complex.I)
-            ‖(n : ℂ) ^ (-s) - q k n‖ ≤ 1 / 10000)
-    (hsum :
-      ∀ k : ℕ,
-        k ≤ 128 →
-          let s : ℂ := (((1 / 2 + (k : ℝ) / 128 : ℝ) : ℂ) + ((100 : ℝ) : ℂ) * Complex.I)
-          (6 / 5 : ℝ) ≤
-            ((∑ n ∈ Finset.Icc (1 : ℕ) 511, q k n) + ((512 : ℂ) / (s - 1) + 1 / 2) * q k 512).re) :
-    zeroCount 100 ≤ 58 := by
-  apply count_100_le_58_of_finite_grid hRH
-  intro k hk
-  let s : ℂ := (((1 / 2 + (k : ℝ) / 128 : ℝ) : ℂ) + ((100 : ℝ) : ℂ) * Complex.I)
-  have hi : s.im = 100 := by
-    simp only [s, Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
-      Complex.I_im, Complex.I_re, mul_one, mul_zero, zero_add, add_zero]
-  have h :=
-    finite_grid_re_lower s ((512 : ℂ) / (s - 1) + 1 / 2) (q k) (hterm k hk)
-      (norm_grid_coefficient s hi) (hsum k hk)
-  rw [← grid_correction_eq s] at h
-  simpa only [← add_assoc] using h
-
 /-- Grid points lie in the nonnegative half-plane and have norm at most 102.
 This controls the propagation of logarithm approximation errors. -/
 private theorem grid_point_bounds (k : ℕ) (hk : k ≤ 128) :
@@ -157,66 +127,6 @@ private theorem norm_grid_term_approx (k : ℕ) (hk : k ≤ 128) (n : ℕ) (hn :
     norm_sub_le_norm_sub_add_norm_sub ((n : ℂ) ^ (-s)) (Complex.exp ((-s) * (q : ℂ)))
       (Analysis.rationalComplexCast (gridPowerApprox k q))
   nlinarith only [ht, hlog, hexp, hs.2]
-
-/-- Under RH, certified rational logarithm approximations and the lower
-bounds for their rounded finite grid sums imply `N(100) ≤ 58`. The
-computed powers are used only within this module's proof. -/
-private theorem count_100_le_58_of_log_grid (hRH : RiemannHypothesis) (q : ℕ → ℚ)
-    (hlog :
-      ∀ n ∈ Finset.Icc (1 : ℕ) 512, 0 ≤ q n ∧ q n ≤ 7 ∧ |Real.log n - (q n : ℝ)| ≤ 1 / 10000000)
-    (hsum :
-      ∀ k : ℕ,
-        k ≤ 128 →
-          let s : ℂ := (((1 / 2 + (k : ℝ) / 128 : ℝ) : ℂ) + ((100 : ℝ) : ℂ) * Complex.I)
-          (6 / 5 : ℝ) ≤
-            ((∑ n ∈ Finset.Icc (1 : ℕ) 511,
-                  Analysis.rationalComplexCast (gridPowerApprox k (q n))) +
-                ((512 : ℂ) / (s - 1) + 1 / 2) *
-                  Analysis.rationalComplexCast (gridPowerApprox k (q 512))).re) :
-    zeroCount 100 ≤ 58 := by
-  apply
-    count_100_le_58_of_power_approx hRH
-      (fun k n => Analysis.rationalComplexCast (gridPowerApprox k (q n)))
-  · intro k hk n hn
-    have h := hlog n hn
-    exact norm_grid_term_approx k hk n (Finset.mem_Icc.mp hn).1 (q n) h.1 h.2.1 h.2.2
-  · exact hsum
-
-/-- Under RH, successful logarithm checks and lower bounds for the rounded
-finite sums imply `N(100) ≤ 58`. Both computations stay private to this
-certificate consumer; no precomputed table is part of the conclusion. -/
-private theorem count_100_le_58_of_grid_checks (hRH : RiemannHypothesis)
-    (hlog : ∀ n ∈ Finset.Icc (1 : ℕ) 512, gridLogCheck n = true)
-    (hsum :
-      ∀ k : ℕ,
-        k ≤ 128 →
-          let s : ℂ := (((1 / 2 + (k : ℝ) / 128 : ℝ) : ℂ) + ((100 : ℝ) : ℂ) * Complex.I)
-          (6 / 5 : ℝ) ≤
-            ((∑ n ∈ Finset.Icc (1 : ℕ) 511,
-                  Analysis.rationalComplexCast (gridPowerApprox k (gridLogApprox n))) +
-                ((512 : ℂ) / (s - 1) + 1 / 2) *
-                  Analysis.rationalComplexCast (gridPowerApprox k (gridLogApprox 512))).re) :
-    zeroCount 100 ≤ 58 := by
-  apply count_100_le_58_of_log_grid hRH gridLogApprox
-  · intro n hn
-    exact grid_log_check_sound n (hlog n hn)
-  · exact hsum
-
-/-- Under RH, successful rational logarithm and corrected-sum checks imply
-`N(100) ≤ 58`. Both finite computations are imported privately; only their
-checked mathematical consequences are used in this proof. -/
-private theorem count_100_le_58_of_bool_checks (hRH : RiemannHypothesis)
-    (hlog : ∀ n ∈ Finset.Icc (1 : ℕ) 512, gridLogCheck n = true)
-    (hsum : ∀ k : ℕ, k ≤ 128 → gridFiniteCheck k = true) : zeroCount 100 ≤ 58 := by
-  apply count_100_le_58_of_grid_checks hRH hlog
-  intro k hk
-  exact grid_finite_check_sound k (hsum k hk)
-
-/-- Under RH, the 129 rational finite-sum checks imply `N(100) ≤ 58`.
-The 512 logarithm checks are supplied by the internal kernel certificate. -/
-private theorem count_100_le_58_of_sum_checks (hRH : RiemannHypothesis)
-    (hsum : ∀ k : ℕ, k ≤ 128 → gridFiniteCheck k = true) : zeroCount 100 ≤ 58 := by
-  exact count_100_le_58_of_bool_checks hRH grid_log_check_all hsum
 
 /-- A successful finite-sum check at a grid point proves that the real part
 of zeta there is at least one. The logarithm certificate and all analytic
@@ -314,34 +224,5 @@ theorem zero_count_100_le_58_of_RH (hRH : RiemannHypothesis) : zeroCount 100 ≤
     count_100_le_58_of_nine hRH ZetaGridChecks.node000 ZetaGridChecks.node016 ZetaGridChecks.node032
       ZetaGridChecks.node048 ZetaGridChecks.node064 ZetaGridChecks.node080 ZetaGridChecks.node096
       ZetaGridChecks.node112 ZetaGridChecks.node128
-
-/-- At `1/2 + 100i`, the real part of zeta is at least one. The proof uses
-the internally checked finite Euler–Maclaurin approximation and its error
-bound; neither RH nor a zero table is assumed. -/
-theorem one_le_zeta_re_half_100 :
-    1 ≤ (riemannZeta (((1 / 2 : ℝ) : ℂ) + ((100 : ℝ) : ℂ) * Complex.I)).re := by
-  have h := zeta_re_grid_of_check 0 (by norm_num only) ZetaGridChecks.node000
-  norm_num only [Nat.cast_zero, zero_div, add_zero] at h
-  exact h
-
-/-- At `3/2 + 100i`, the real part of zeta is at least one. The endpoint
-value is certified by the same internally checked finite approximation. -/
-theorem one_le_zeta_re_three_halves_100 :
-    1 ≤ (riemannZeta (((3 / 2 : ℝ) : ℂ) + ((100 : ℝ) : ℂ) * Complex.I)).re := by
-  have h := zeta_re_grid_of_check 128 (by norm_num only) ZetaGridChecks.node128
-  norm_num only [Nat.cast_ofNat] at h
-  exact h
-
-/-- Under RH, height 100 contains no zeta zero with nonnegative real part.
-The critical-line value is nonzero by the internally certified finite sum,
-and RH places every such zero on that line. -/
-theorem good_height_100_of_RH (hRH : RiemannHypothesis) :
-    ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 ≤ ρ.re → ρ.im ≠ 100 := by
-  have hcenter : riemannZeta (((1 / 2 : ℝ) : ℂ) + ((100 : ℝ) : ℂ) * Complex.I) ≠ 0 := by
-    intro hz
-    have h := one_le_zeta_re_half_100
-    rw [hz, Complex.zero_re] at h
-    norm_num only at h
-  exact good_height_100_of_center_ne hRH hcenter
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

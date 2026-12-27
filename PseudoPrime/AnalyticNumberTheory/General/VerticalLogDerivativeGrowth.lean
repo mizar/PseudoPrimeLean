@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.General.NearbyZeroExpansion
-public import PseudoPrime.AnalyticNumberTheory.General.ConductorGrowth
 
 /-!
 # Outer vertical-line logarithmic derivative growth
@@ -137,37 +136,5 @@ theorem vertical_logDeriv_linear_bound {F : ℂ → ℂ} {ε : ℂ} {A : ℝ} (h
       (mul_le_mul_of_nonneg_left (href T) (by norm_num only : (0 : ℝ) ≤ 26))
   rw [← mul_assoc] at hb
   exact ⟨hb, (norm_logDeriv_at_minus_one_eq_two hε hfe hF T).trans_le hb⟩
-
-/-- General completion data with admissible complex gamma shifts, entire
-order-one regularization nonzero at zero, conjugate functional equation and
-right-half-plane nonvanishing give a positive linear-growth constant for both
-outer contour lines. Coefficient bounds and the arithmetic logarithmic
-derivative series at real part three first bound that reference line; transfer
-the bound to two and minus one. No independent outer-line growth premise
-or Riemann hypothesis is required. -/
-theorem exists_vertical_logDeriv_linear_bound {F L : ℂ → ℂ} {ε : ℂ} {q d : ℕ} (hq : 1 ≤ q) (k : ℤ)
-    (κ : Fin d → ℂ) (hκ : ∀ j, -1 < (κ j).re)
-    (hreg :
-      ∀ z,
-        z ≠ 0 →
-          z ≠ 1 → F z = (z * (1 - z)) ^ k * ((q : ℂ) ^ (z / 2) * archimedeanGammaFactor κ z * L z))
-    (hε : ε ≠ 0) (hfe : ∀ z, F z = ε * star (F (1 - star z))) (hright : ∀ s, 1 < s.re → F s ≠ 0)
-    (hF : Differentiable ℂ F) (h0 : F 0 ≠ 0) (horder : HasOrderAtMostOne F) {a : ℕ → ℂ}
-    (ha : ∀ n, ‖a n‖ ≤ (d : ℝ) * n * Real.log n)
-    (hL : ∀ T : ℝ, L (((3 : ℝ) : ℂ) + T * Complex.I) ≠ 0)
-    (hdL : ∀ T : ℝ, DifferentiableAt ℂ L (((3 : ℝ) : ℂ) + T * Complex.I))
-    (hlog :
-      ∀ T : ℝ,
-        logDeriv L (((3 : ℝ) : ℂ) + T * Complex.I) = -LSeries a (((3 : ℝ) : ℂ) + T * Complex.I)) :
-    ∃ A : ℝ,
-      0 < A ∧
-        ∀ T : ℝ,
-          ‖logDeriv F (((2 : ℝ) : ℂ) + T * Complex.I)‖ ≤ A * (1 + |T|) ∧
-            ‖logDeriv F (((-1 : ℝ) : ℂ) + T * Complex.I)‖ ≤ A * (1 + |T|) := by
-  obtain ⟨A, hA, href⟩ :=
-    exists_norm_logDeriv_at_three_le_linear_height hq k κ hκ hreg ha hL hdL hlog
-  exact
-    ⟨26 * A, mul_pos (by norm_num only) hA,
-      vertical_logDeriv_linear_bound hε hfe hright hF h0 horder href⟩
 
 end PseudoPrime.AnalyticNumberTheory.General

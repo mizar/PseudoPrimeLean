@@ -9,7 +9,6 @@ module
 public import Mathlib.NumberTheory.Chebyshev
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevRelativeRH
-import PseudoPrime.Analysis.RepeatedSqrt
 
 /-! # Explicit Chebyshev error under the Riemann hypothesis -/
 
@@ -81,48 +80,5 @@ theorem psi_error_le_three_quarter_sqrt (hRH : RiemannHypothesis) {t : ℝ} (ht 
   · nlinarith only [hm, hlower, hu]
   · simp only [div_eq_mul_inv] at hp hupper hrootComp
     nlinarith only [hp, hupper, hrootComp]
-
-/-- Under RH, a fourth-power threshold `r^4 ≤ t` with `r ≥ 5` turns the
-three-quarter error into the relative estimate `|psi t - t| ≤ t/r`.
-Compare the repeated square root with `r` and retain the exact fourth-power
-identity. Rational choices of `r` then certify whole half-lines. -/
-theorem psi_error_le_div_of_fourth_power (hRH : RiemannHypothesis) {r t : ℝ} (hr : 5 ≤ r)
-    (ht : r ^ 4 ≤ t) : |Chebyshev.psi t - t| ≤ t / r := by
-  have hr0 : 0 < r := by linarith only [hr]
-  have hr4 : (625 : ℝ) ≤ r ^ 4 := by
-    have h := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 5) hr 4
-    norm_num only at h
-    exact h
-  have ht625 := hr4.trans ht
-  have ht0 : 0 ≤ t := by linarith only [ht625]
-  have hu4 := Analysis.sqrt_sqrt_pow_four ht0
-  have hru : r ≤ Real.sqrt (Real.sqrt t) := by
-    apply (pow_le_pow_iff_left₀ hr0.le (Real.sqrt_nonneg _) (by decide : 4 ≠ 0)).mp
-    rwa [hu4]
-  have hmul :=
-    mul_le_mul_of_nonneg_left hru (mul_nonneg (Real.sqrt_nonneg t) (Real.sqrt_nonneg (Real.sqrt t)))
-  have hproduct : Real.sqrt t * Real.sqrt (Real.sqrt t) * Real.sqrt (Real.sqrt t) = t := by
-    rw [mul_assoc, ← pow_two, Real.sq_sqrt (Real.sqrt_nonneg t), ← pow_two, Real.sq_sqrt ht0]
-  rw [hproduct] at hmul
-  exact (psi_error_le_three_quarter_sqrt hRH ht625).trans ((le_div_iff₀ hr0).mpr hmul)
-
-/-- Under RH, fourth-power thresholds for two cutoffs give a lower bound for
-the Mangoldt mass between them. Subtract the two relative error estimates.
-This permits different endpoint precisions in positive Euler block bounds. -/
-theorem psi_block_lower_of_fourth_powers (hRH : RiemannHypothesis) {a b r s : ℝ} (hr : 5 ≤ r)
-    (hs : 5 ≤ s) (ha : r ^ 4 ≤ a) (hb : s ^ 4 ≤ b) :
-    b - a - a / r - b / s ≤ Chebyshev.psi b - Chebyshev.psi a := by
-  have hlo := (abs_le.mp (psi_error_le_div_of_fourth_power hRH hs hb)).1
-  have hhi := (abs_le.mp (psi_error_le_div_of_fourth_power hRH hr ha)).2
-  linarith only [hlo, hhi]
-
-/-- Under RH, the interval from `a` to `2a` has Chebyshev mass at least `a/4`
-for `a ≥ 900`. Apply the fourth-power relative error with threshold five at both endpoints. -/
-theorem psi_doubling_block_lower (hRH : RiemannHypothesis) {a : ℝ} (ha : 900 ≤ a) :
-    a / 4 ≤ Chebyshev.psi (2 * a) - Chebyshev.psi a := by
-  have h :=
-    psi_block_lower_of_fourth_powers hRH (a := a) (b := 2 * a) (r := 5) (s := 5) (by norm_num only)
-      (by norm_num only) (by nlinarith only [ha]) (by nlinarith only [ha])
-  linarith only [h, ha]
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

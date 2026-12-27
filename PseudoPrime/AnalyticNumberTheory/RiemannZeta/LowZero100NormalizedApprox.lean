@@ -36,24 +36,4 @@ theorem abs_normalized_zeta_sub_em8_le (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 100
   simp only [mul_sub, Complex.sub_re] at h0
   exact h0.trans h
 
-/-- At `14 ≤ t ≤ 100`, a finite rotated approximation above the analytic
-error budget proves that the real critical xi value is negative. -/
-theorem xi_neg_of_finite_em8 {t : ℝ} (ht : 14 ≤ t) (ht100 : t ≤ 100)
-    (h : 1 / 5000000 < normalizedFiniteEM8 t) :
-    (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re < 0 := by
-  have ht0 : 0 ≤ t := by linarith only [ht]
-  have hh := abs_le.mp (abs_normalized_zeta_sub_em8_le t ht0 ht100)
-  apply (RiemannXi.normalized_zeta_xi_sign ht).1
-  linarith only [hh.1, h]
-
-/-- At `14 ≤ t ≤ 100`, a finite rotated approximation below the negative
-analytic error budget proves that the real critical xi value is positive. -/
-theorem xi_pos_of_finite_em8 {t : ℝ} (ht : 14 ≤ t) (ht100 : t ≤ 100)
-    (h : normalizedFiniteEM8 t < -(1 / 5000000 : ℝ)) :
-    0 < (RiemannXi.riemannXi (((1 / 2 : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re := by
-  have ht0 : 0 ≤ t := by linarith only [ht]
-  have hh := abs_le.mp (abs_normalized_zeta_sub_em8_le t ht0 ht100)
-  apply (RiemannXi.normalized_zeta_xi_sign ht).2
-  linarith only [hh.2, h]
-
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

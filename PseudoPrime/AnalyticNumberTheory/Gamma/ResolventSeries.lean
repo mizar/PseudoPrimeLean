@@ -61,29 +61,4 @@ theorem not_neg_nat_of_re_pos {s : ℂ} (hs : 0 < s.re) (n : ℕ) : s ≠ -(n : 
   simp only [Complex.neg_re, Complex.natCast_re] at hr
   linarith only [hs, hr, (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
 
-/-- For two points with positive real parts, the digamma difference after a natural translation
-is the original difference plus the corresponding finite reciprocal difference sum.
-Subtract the two iterated digamma recurrence identities. -/
-theorem digamma_sub_add_nat_eq_partial_resolvent {s t : ℂ} (hs : 0 < s.re) (ht : 0 < t.re) (n : ℕ) :
-    Complex.digamma (s + n) - Complex.digamma (t + n) =
-      Complex.digamma s - Complex.digamma t +
-        ∑ k ∈ Finset.range n, (1 / (s + k) - 1 / (t + k)) := by
-  rw [Complex.digamma_apply_add_nat (not_neg_nat_of_re_pos hs) n,
-    Complex.digamma_apply_add_nat (not_neg_nat_of_re_pos ht) n, Finset.sum_sub_distrib]
-  simp only [one_div]
-  ring
-
-/-- For two points with positive real parts, translated digamma differences converge
-to the original difference plus the reciprocal difference series. The finite recurrence
-and absolute convergence give this limit. The Euler logarithmic gamma representation
-identifies this expression with zero in the corresponding zero-limit theorem. -/
-theorem tendsto_digamma_sub_add_nat {s t : ℂ} (hs : 0 < s.re) (ht : 0 < t.re) :
-    Filter.Tendsto (fun n : ℕ ↦ Complex.digamma (s + n) - Complex.digamma (t + n)) Filter.atTop
-      (nhds (Complex.digamma s - Complex.digamma t + ∑' k : ℕ, (1 / (s + k) - 1 / (t + k)))) := by
-  have h := (summable_resolventDifference hs.le ht.le).hasSum.tendsto_sum_nat
-  exact
-    ((tendsto_const_nhds (x := Complex.digamma s - Complex.digamma t)).add h).congr'
-      (Filter.Eventually.of_forall
-        (fun n ↦ (digamma_sub_add_nat_eq_partial_resolvent hs ht n).symm))
-
 end PseudoPrime.AnalyticNumberTheory.Gamma

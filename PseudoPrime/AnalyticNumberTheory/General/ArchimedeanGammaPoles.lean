@@ -6,7 +6,6 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.Gamma.InverseZeros
 public import PseudoPrime.AnalyticNumberTheory.General.ArchimedeanGammaFactor
 public import PseudoPrime.AnalyticNumberTheory.General.WeightedLogarithmicResidues
 public import PseudoPrime.AnalyticNumberTheory.Rectangles.LocalResidueAssembly
@@ -50,25 +49,6 @@ theorem inverseShiftedGamma_eq_zero_iff (κ s : ℂ) :
     refine ⟨n, ?_⟩
     ring
 
-/-- At every shifted gamma pole -kappa-2*n, the reciprocal has analytic order one.
-Its affine argument has nonzero derivative, so composition preserves the simple
-inverse-Gamma order. This determines each individual gamma residue. -/
-theorem analyticOrderAt_inverseShiftedGamma_pole (κ : ℂ) (n : ℕ) :
-    analyticOrderAt (inverseShiftedGamma κ) (-κ - 2 * (n : ℂ)) = 1 := by
-  have ha : AnalyticAt ℂ (fun s : ℂ ↦ (s + κ) / 2) (-κ - 2 * (n : ℂ)) :=
-    (analyticAt_id.add analyticAt_const).div_const
-  have hd : deriv (fun s : ℂ ↦ (s + κ) / 2) (-κ - 2 * (n : ℂ)) ≠ 0 := by
-    rw [((hasDerivAt_id' (-κ - 2 * (n : ℂ))).add_const κ).div_const 2 |>.deriv]
-    exact div_ne_zero one_ne_zero two_ne_zero
-  change
-    analyticOrderAt ((fun s : ℂ ↦ (Complex.Gamma s)⁻¹) ∘ (fun s : ℂ ↦ (s + κ) / 2))
-        (-κ - 2 * (n : ℂ)) =
-      1
-  rw [analyticOrderAt_comp_of_deriv_ne_zero ha hd]
-  have he : (-κ - 2 * (n : ℂ) + κ) / 2 = -(n : ℂ) := by ring
-  rw [he]
-  exact Gamma.analyticOrderAt_inverseGamma_neg_nat n
-
 /-- If Re kappa>-1 and Re s>0, a reciprocal Gamma zero occurs exactly at s=-kappa.
 All positive natural indices put the pole strictly in the left half-plane.
 This reduces the pole ledger for positive rectangles to the first shifted pole. -/
@@ -88,14 +68,6 @@ theorem inverseShiftedGamma_eq_zero_iff_of_re_pos {κ s : ℂ} (hk : -1 < κ.re)
     simpa only [hz, Nat.cast_zero, mul_zero, sub_zero] using hn
   · intro h
     exact ⟨0, by simpa only [Nat.cast_zero, mul_zero, sub_zero] using h⟩
-
-/-- For any shift and natural pole index, the natural multiplicity of the shifted
-reciprocal Gamma zero is one. Convert the proved finite analytic order to its
-natural value. This permits counting coincident gamma poles by multiplicity. -/
-theorem analyticOrderNatAt_inverseShiftedGamma_pole (κ : ℂ) (n : ℕ) :
-    analyticOrderNatAt (inverseShiftedGamma κ) (-κ - 2 * (n : ℂ)) = 1 := by
-  rw [analyticOrderNatAt, analyticOrderAt_inverseShiftedGamma_pole]
-  rfl
 
 /-- For ordered real corners with positive left real coordinate, each point of
 the closed rectangle has positive real part. Read its unordered real interval

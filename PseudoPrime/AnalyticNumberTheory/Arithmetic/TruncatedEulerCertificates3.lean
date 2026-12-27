@@ -8,8 +8,6 @@ module
 
 public import PseudoPrime.Analysis.RationalPowerBounds
 public import PseudoPrime.Analysis.LogTaylorBounds
-public import PseudoPrime.AnalyticNumberTheory.Arithmetic.TruncatedMangoldtBounds
-public import PseudoPrime.AnalyticNumberTheory.Arithmetic.TruncatedEulerCertificates2
 
 /-! # Rational certificates for finite Dirichlet prefixes and Euler bounds -/
 
@@ -38,27 +36,5 @@ theorem rationalPowerIntervalCheck_sound {b lo hi : ℚ} {p d : ℕ}
     Analysis.negRationalPower_mem_Icc ((Rat.cast_pos (K := ℝ)).mpr hc.1)
       ((Rat.cast_nonneg (K := ℝ)).mpr hc.2.1) ((Rat.cast_nonneg (K := ℝ)).mpr hc.2.2.1) p hc.2.2.2.1
       hl hu
-
-/-- Check a logarithm upper endpoint and a power interval for a natural base n.
-The exponent is -(p+d)/d. A true result supplies one finite term of an Euler certificate. -/
-def rationalEulerTermCheck (p d terms n : ℕ) (ell lo hi : ℚ) : Bool :=
-  Analysis.rationalLogUpperCheck n terms ell && rationalPowerIntervalCheck n lo hi (p + d) d
-
-/-- For nonzero d, a successful term check bounds log(n) above and n^(-p/d-1)
-from both sides. Combine scalar soundness and normalize the exponent.
-This supplies the real prefix inequalities consumed by Euler certification. -/
-theorem rationalEulerTermCheck_sound {p d terms n : ℕ} {ell lo hi : ℚ} (hd : d ≠ 0)
-    (h : rationalEulerTermCheck p d terms n ell lo hi = true) :
-    Real.log (n : ℝ) ≤ (ell : ℝ) ∧
-      (lo : ℝ) ≤ (n : ℝ) ^ (-(p : ℝ) / (d : ℝ) - 1) ∧
-      (n : ℝ) ^ (-(p : ℝ) / (d : ℝ) - 1) ≤ (hi : ℝ) := by
-  have hchecks := Bool.and_eq_true_iff.mp h
-  have hl := Analysis.rationalLogUpperCheck_sound hchecks.1
-  have hp := rationalPowerIntervalCheck_sound hchecks.2
-  have he : -((p + d : ℕ) : ℝ) / (d : ℝ) = -(p : ℝ) / (d : ℝ) - 1 := by
-    simp only [Nat.cast_add, neg_add, add_div, neg_div,
-      div_self (Nat.cast_ne_zero.mpr hd : (d : ℝ) ≠ 0), sub_eq_add_neg]
-  rw [he] at hp
-  simpa only [Rat.cast_natCast, Set.mem_Icc] using And.intro hl hp
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

@@ -83,17 +83,6 @@ theorem gamma_endpoint_log_difference_tendsto {z : ℂ} (hz : 0 < z.re) :
   filter_upwards [log_ratio_eventually z hz] with n hn
   rw [hn]
 
-/-- At positive real part, the imaginary part of the logarithmic endpoint
-correction vanishes in the limit. This is the endpoint form used when
-matching the finite Gamma sums to the phase remainder. -/
-theorem gamma_endpoint_im_tendsto {z : ℂ} (hz : 0 < z.re) :
-    Filter.Tendsto
-      (fun n : ℕ ↦
-        (((n : ℂ) + z - 1 / 2) * (Complex.log ((n : ℂ) + z) - Complex.log (n : ℂ)) - z).im)
-      Filter.atTop (nhds 0) := by
-  have h := (Complex.imCLM.continuous.tendsto 0).comp (gamma_endpoint_log_difference_tendsto hz)
-  simpa only [Function.comp_def, Complex.imCLM_apply, map_zero] using h
-
 /-- For `Re z > 0`, the imaginary part of the shifted Stirling main term,
 after subtracting `Im z * log n`, tends to zero. This is the endpoint
 limit required by the finite Euler–Maclaurin identity. -/

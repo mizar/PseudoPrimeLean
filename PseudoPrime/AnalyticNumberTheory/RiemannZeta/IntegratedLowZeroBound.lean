@@ -113,21 +113,4 @@ theorem low_sum (hRH : RiemannHypothesis) (S : Finset ℂ) (hz : ∀ ρ ∈ S, r
     ring
   exact hbound.trans_eq heq
 
-/-- Under RH, the normalized contribution of all nontrivial zeros through
-height `T ≥ 0` is bounded by `sqrt b` times the corresponding reciprocal
-height sum. Apply the finite estimate to the closed-height zero ledger. -/
-theorem low_sum_up_to (hRH : RiemannHypothesis) {T a b : ℝ} (hT : 0 ≤ T) (ha : 0 < a)
-    (hab : a < b) :
-    ‖∑ ρ ∈ zerosUpTo T,
-            (riemannZetaZeroMultiplicity ρ : ℂ) * ((b : ℂ) ^ (ρ + 1) - (a : ℂ) ^ (ρ + 1)) /
-              (ρ * (ρ + 1))‖ /
-        (b - a) ≤
-      Real.sqrt b * zeroReciprocalSum T := by
-  rw [zeroReciprocalSum_eq]
-  apply low_sum hRH (zerosUpTo T) _ _ ha hab
-  · intro ρ hρ
-    exact ((mem_zerosUpTo hT).1 hρ).1
-  · intro ρ hρ
-    exact ((mem_zerosUpTo hT).1 hρ).2.1
-
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

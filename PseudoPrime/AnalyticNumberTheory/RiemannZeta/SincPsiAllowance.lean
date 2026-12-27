@@ -176,11 +176,4 @@ theorem psi_sinc_high (hRH : RiemannHypothesis) {x : ℝ} (hx : 1000000 ≤ x) (
     split_ifs <;> norm_num only
   linarith only [psi_sinc_exp hRH hx, hk, allowance_8000 hl]
 
-/-- Restrict the paired saving to [22,22.25] to supply the
-0.067 saving needed for the theta transition. -/
-theorem psi_sinc_transition (hRH : RiemannHypothesis) {x : ℝ} (hx : 1000000 ≤ x)
-    (hl : 22 ≤ Real.log x) (hu : Real.log x ≤ 89 / 4) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤ sincMain (Real.log x) - 67 / 1000 := by
-  linarith only [psi_sinc_paired hRH hx (by linarith only [hl]) (by linarith only [hu])]
-
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

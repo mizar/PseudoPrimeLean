@@ -9,11 +9,11 @@ module
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.CompletedLFunctionConj
 public import PseudoPrime.AnalyticNumberTheory.DirichletL.CenteredHadamard
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.MellinGammaPair
+public import PseudoPrime.AnalyticNumberTheory.General.MellinCompletionZeroIdentity
 import all PseudoPrime.AnalyticNumberTheory.RiemannXi.MellinGammaPair
 import PseudoPrime.AnalyticNumberTheory.General.ArchimedeanGammaGrowth
 import PseudoPrime.AnalyticNumberTheory.General.CompletedProductBounds
 import PseudoPrime.AnalyticNumberTheory.General.QuadraticGoodHeights
-import PseudoPrime.AnalyticNumberTheory.General.MellinCompletionZeroIdentity
 
 /-! # Explicit formula for smooth even tests of a primitive character -/
 

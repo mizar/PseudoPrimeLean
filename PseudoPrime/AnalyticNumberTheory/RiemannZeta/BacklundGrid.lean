@@ -326,24 +326,4 @@ theorem exists_cos_reflection_shift_above (m θ E : ℝ) {N : ℕ} (hN : 0 < N) 
       nlinarith only [hk]
     rw [he, Real.cos_add_int_mul_pi, hcos y hy, mul_zero]
 
-/-- The corresponding downward shift can also absorb an arbitrary error
-allowance while adding less than two grid spacings. Negating the phase
-coordinates transfers the upward-shift result. -/
-theorem exists_cos_reflection_shift_below (m θ E : ℝ) {N : ℕ} (hN : 0 < N) :
-    ∃ D : ℝ,
-      E ≤ D ∧
-        D < E + 2 * (Real.pi / (N : ℝ)) ∧
-        ∀ y : ℝ,
-          Real.cos ((N : ℝ) * (y - θ)) = 0 → Real.cos ((N : ℝ) * ((2 * m - y - D) - θ)) = 0 := by
-  obtain ⟨D, hDE, hD, hcos⟩ := exists_cos_reflection_shift_above (-m) (-θ) E hN
-  refine ⟨D, hDE, hD, ?_⟩
-  intro y hy
-  have hy' : Real.cos ((N : ℝ) * (-y - -θ)) = 0 := by
-    have he : (N : ℝ) * (-y - -θ) = -((N : ℝ) * (y - θ)) := by ring
-    rw [he, Real.cos_neg, hy]
-  have hz := hcos (-y) hy'
-  have he : (N : ℝ) * ((2 * -m - -y + D) - -θ) = -((N : ℝ) * ((2 * m - y - D) - θ)) := by ring
-  rw [he, Real.cos_neg] at hz
-  exact hz
-
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

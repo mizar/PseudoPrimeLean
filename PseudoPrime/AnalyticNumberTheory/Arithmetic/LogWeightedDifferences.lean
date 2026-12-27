@@ -115,27 +115,6 @@ theorem logWeightedMangoldtSum_difference_bounds {x y : ℝ} (hx : 0 < x) (hxy :
       (logWeightedMangoldtTerm_difference hx hxy (Finset.mem_Ioc.mp hn).1
           ((Nat.le_floor_iff (hx.trans_le hxy).le).mp (Finset.mem_Ioc.mp hn).2)).2
 
-/-- For 0 < x < y, suppose the logarithmically weighted sum differs from its
-cutoff by at most Ex and Ey at the two endpoints. Then psi(x) and psi(y) satisfy
-the displayed upper and lower bounds, with error Ex+Ey divided by log(y/x).
-Combine the finite difference inequalities with the two absolute error bounds and
-divide by the positive logarithm. This isolates the arithmetic step in RH-based
-quantitative estimates for cutoff kernel sums. -/
-theorem psi_bounds_of_logWeighted_error {x y Ex Ey : ℝ} (hx : 0 < x) (hxy : x < y)
-    (hxE : |logWeightedMangoldtSum x - x| ≤ Ex) (hyE : |logWeightedMangoldtSum y - y| ≤ Ey) :
-    Chebyshev.psi x ≤ (y - x + Ex + Ey) / Real.log (y / x) ∧
-      (y - x - Ex - Ey) / Real.log (y / x) ≤ Chebyshev.psi y := by
-  have hl : 0 < Real.log (y / x) :=
-    Real.log_pos ((lt_div_iff₀ hx).mpr (by simpa only [one_mul] using hxy))
-  have h := logWeightedMangoldtSum_difference_bounds hx hxy.le
-  have hEx := abs_le.mp hxE
-  have hEy := abs_le.mp hyE
-  constructor
-  · apply (le_div_iff₀ hl).mpr
-    linarith only [h.1, hEx.1, hEy.2]
-  · apply (div_le_iff₀ hl).mpr
-    linarith only [h.2, hEx.2, hEy.1]
-
 /-- Under absolute smoothed errors Ex and Ey at 0 < x < y, bound psi(x) from above
 and psi(y) from below without a logarithm in the denominator. Compare log(y/x) with
 (y-x)/y and (y-x)/x, multiply by the nonnegative Chebyshev values, and cancel the
@@ -181,22 +160,6 @@ theorem psi_bounds_of_logWeighted_error_without_log {x y Ex Ey : ℝ} (hx : 0 < 
         simp only [sub_mul, div_mul_cancel₀ _ hd.ne']
         ring
       _ ≤ Chebyshev.psi y * (y - x) := hl'
-
-/-- For ordered real cutoffs, the Mangoldt sum over the natural-floor interval
-equals psi(y)-psi(x). Split the two positive finite intervals, whose overlap is
-empty, and remove the zero index. This connects endpoint Chebyshev limits with
-step-function weighted sums without analytic assumptions. -/
-theorem mangoldt_interval_sum_eq_psi_sub {x y : ℝ} (hxy : x ≤ y) :
-    (∑ n ∈ Finset.Ioc ⌊x⌋₊ ⌊y⌋₊, ArithmeticFunction.vonMangoldt n) =
-      Chebyshev.psi y - Chebyshev.psi x := by
-  have hd : Disjoint (Finset.Ioc 0 ⌊x⌋₊) (Finset.Ioc ⌊x⌋₊ ⌊y⌋₊) := by
-    apply Finset.disjoint_left.mpr
-    intro n hn hm
-    exact (not_lt_of_ge (Finset.mem_Ioc.mp hn).2) (Finset.mem_Ioc.mp hm).1
-  have he := Finset.sum_union (f := fun n ↦ ArithmeticFunction.vonMangoldt n) hd
-  rw [Finset.Ioc_union_Ioc_eq_Ioc (Nat.zero_le _) (Nat.floor_mono hxy), ← psi_eq_positive_sum, ←
-    psi_eq_positive_sum] at he
-  linarith only [he]
 
 /-- A nonnegative square-root smoothing constant C and the corresponding endpoint
 bounds imply error at most (1+6C)s³ at cutoff s⁴ for s≥2. Compare the two cubic-step

@@ -156,21 +156,6 @@ private theorem digamma_im_difference_series {a b y : ℝ} (ha : 0 < a) (hb : 0 
   rw [Complex.sub_im, Complex.im_tsum hs] at hi
   exact hi.trans (tsum_congr (resolvent_difference_im a b y))
 
-/-- If both real parts are positive and `|b| ≤ a ≤ b + 1`, the imaginary
-digamma difference at a positive height lies between zero and the first
-resolvent kernel. The Euler series and the telescoping bound supply the two
-inequalities. -/
-theorem backlund_digamma_im_positive {a b y : ℝ} (ha : 0 < a) (hb : 0 < b) (hy : 0 < y)
-    (hab : |b| ≤ a) (ha' : a ≤ b + 1) :
-    0 ≤
-        (Complex.digamma ((b : ℂ) + (y : ℂ) * Complex.I)).im -
-          (Complex.digamma ((a : ℂ) + (y : ℂ) * Complex.I)).im ∧
-      (Complex.digamma ((b : ℂ) + (y : ℂ) * Complex.I)).im -
-          (Complex.digamma ((a : ℂ) + (y : ℂ) * Complex.I)).im ≤
-        y / (b ^ 2 + y ^ 2) := by
-  rw [digamma_im_difference_series ha hb]
-  exact (backlund_resolvent_series hy hab ha').2
-
 /-- If `-1 < b`, `|b| ≤ a ≤ b + 1` and `y > 0`, the reflected digamma
 imaginary difference is between zero and its initial resolvent kernel.
 Shift both arguments by one, apply the positive-half-plane series, and use

@@ -9,7 +9,6 @@ module
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.BacklundPhaseBound
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.BacklundGammaDerivative
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.BacklundArgDerivative
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.BacklundFunctionalEquation
 
 /-! # Backlund phase bound from a logarithmic derivative -/
 
@@ -75,27 +74,5 @@ theorem backlund_phase_bound_good {T : ℝ} (hT : 17 ≤ T)
   rw [AnalyticNumberTheory.RiemannZeta.zeta_reflected_logDeriv_im hTpos
       (zeta_horizontal_ne_zero hTpos hgood)] at hf
   exact hf
-
-/-- Every good height at least `17` admits a continuous polar argument of
-zeta on the Backlund segment satisfying the explicit endpoint phase bound.
-The argument exists by the continuous-logarithm lift, and the bound follows
-from the preceding good-height theorem. -/
-theorem exists_backlund_phase_good {T : ℝ} (hT : 17 ≤ T)
-    (hgood : ∀ ρ : ℂ, riemannZeta ρ = 0 → 0 ≤ ρ.re → ρ.im ≠ T) :
-    ∃ φ : ℝ → ℝ,
-      ContinuousOn φ (Set.Icc (-(1 / 2)) (3 / 2)) ∧
-        (∀ x : ℝ,
-          x ∈ Set.Icc (-(1 / 2)) (3 / 2) →
-            riemannZeta ((x : ℂ) + (T : ℂ) * Complex.I) =
-              (‖riemannZeta ((x : ℂ) + (T : ℂ) * Complex.I)‖ : ℂ) *
-                Complex.exp ((φ x : ℂ) * Complex.I)) ∧
-        |φ (3 / 2) - φ (1 / 2)| / Real.pi ≤
-          ((3 / 2 : ℝ) * Real.log (14 / 5) + (1 / 2 : ℝ) * Real.log T + 3 / (T - 2) ^ 2) /
-              (2 * Real.log 2) +
-            ((1 / T) / Real.pi) / 2 := by
-  obtain ⟨φ, hcont, hpolar⟩ :=
-    exists_zeta_horizontal_arg (a := -(1 / 2 : ℝ)) (b := 3 / 2) (by linarith only [hT])
-      (by norm_num only) hgood
-  exact ⟨φ, hcont, hpolar, backlund_phase_bound_good hT hgood hcont hpolar⟩
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

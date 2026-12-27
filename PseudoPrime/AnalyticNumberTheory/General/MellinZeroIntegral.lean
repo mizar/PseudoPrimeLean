@@ -22,54 +22,6 @@ and archimedean terms remain separate.
 
 namespace PseudoPrime.AnalyticNumberTheory.General
 
-/-- For general completion data with an entire order-one regularization nonzero
-at zero, admissible gamma shifts, conjugate functional equation and
-right-half-plane nonvanishing, the compact-test multiplicity-weighted zero sum
-equals the right-minus-left logarithmic Mellin integrals divided by 2*pi.
-Coefficient bounds and the reference-line series supply all contour growth
-estimates. The finite residue limit and the whole-line integral limit coincide
-by uniqueness; no contour identity or convergence premise remains.
-This is the zero-side identity before evaluating the ordinary L and gamma factors. -/
-theorem mellin_zero_sum_eq_vertical_difference {F L : ℂ → ℂ} {ε : ℂ} {q d : ℕ} (hq : 1 ≤ q) (k : ℤ)
-    (κ : Fin d → ℂ) (hκ : ∀ j, -1 < (κ j).re)
-    (hreg :
-      ∀ z,
-        z ≠ 0 →
-          z ≠ 1 → F z = (z * (1 - z)) ^ k * ((q : ℂ) ^ (z / 2) * archimedeanGammaFactor κ z * L z))
-    (hε : ε ≠ 0) (hfe : ∀ z, F z = ε * star (F (1 - star z))) (hright : ∀ s, 1 < s.re → F s ≠ 0)
-    (hF : Differentiable ℂ F) (h0 : F 0 ≠ 0) (horder : HasOrderAtMostOne F) {a : ℕ → ℂ}
-    (ha : ∀ n, ‖a n‖ ≤ (d : ℝ) * n * Real.log n)
-    (hL : ∀ T : ℝ, L (((3 : ℝ) : ℂ) + T * Complex.I) ≠ 0)
-    (hdL : ∀ T : ℝ, DifferentiableAt ℂ L (((3 : ℝ) : ℂ) + T * Complex.I))
-    (hlog :
-      ∀ T : ℝ,
-        logDeriv L (((3 : ℝ) : ℂ) + T * Complex.I) = -LSeries a (((3 : ℝ) : ℂ) + T * Complex.I))
-    (g : ℝ → ℂ) (he : ∀ u : ℝ, g (-u) = g u) (hc : HasCompactSupport g)
-    (hg : ContDiff ℝ (↑(⊤ : ℕ∞)) g) :
-    (∑' ρ : ℂ, (analyticOrderNatAt F ρ : ℂ) * mellin (logarithmicTestWeight g) ρ) =
-      ((∫ T : ℝ,
-            logDeriv F (((2 : ℝ) : ℂ) + T * Complex.I) *
-              mellin (logarithmicTestWeight g) (((2 : ℝ) : ℂ) + T * Complex.I)) -
-          (∫ T : ℝ,
-            logDeriv F (((-1 : ℝ) : ℂ) + T * Complex.I) *
-              mellin (logarithmicTestWeight g) (((-1 : ℝ) : ℂ) + T * Complex.I))) /
-        (2 * Real.pi : ℂ) := by
-  obtain ⟨hr, hl⟩ :=
-    integrable_outer_logDeriv_mellin_of_completion hq k κ hκ hreg hε hfe hright hF h0 horder ha hL
-      hdL hlog g he hc hg
-  obtain ⟨U, B, hu, hb, ht⟩ :=
-    exists_mellin_vertical_difference_of_completion hq k κ hκ hreg hε hfe hright hF h0 horder ha hL
-      hdL hlog g he hc hg
-  have hi :=
-    (MeasureTheory.intervalIntegral_tendsto_integral hr hb hu).sub
-      (MeasureTheory.intervalIntegral_tendsto_integral hl hb hu)
-  have heq := tendsto_nhds_unique ht hi
-  have hp : (2 * Real.pi : ℂ) ≠ 0 := by
-    apply mul_ne_zero (by norm_num only)
-    exact Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  apply (eq_div_iff hp).mpr
-  exact (mul_comm _ _).trans heq
-
 /-- For an even logarithmic test, its Mellin transform is invariant under
 s mapping to 1-s. The corresponding complex Fourier frequencies are opposite,
 and the Fourier-Laplace transform of an even function is even.
@@ -128,42 +80,5 @@ theorem left_vertical_integral_eq_neg_reflected {F : ℂ → ℂ} {ε : ℂ} (h�
         rw [htest, mellin_logarithmicTestWeight_one_sub g he]
       simp only [Complex.ofReal_neg, Complex.ofReal_one] at hreflection hm
       rw [logDeriv_eq_neg_conjugateReflection hε hfe (hF _), hreflection, hm, neg_mul]
-
-/-- For general completion data with entire order-one regularization nonzero
-at zero, admissible gamma shifts, conjugate functional equation and
-right-half-plane nonvanishing, an even smooth compact test has its
-multiplicity-weighted zero sum equal to the sum of the original and reflected
-conjugate right-line logarithmic Mellin integrals divided by 2*pi.
-Arithmetic coefficient bounds and the reference-line series discharge growth
-and convergence. Combine the actual residue-limit identity with reflection.
-Both integrals are now in the right half-plane for subsequent arithmetic
-and archimedean evaluation. -/
-theorem mellin_zero_sum_eq_reflected_integrals {F L : ℂ → ℂ} {ε : ℂ} {q d : ℕ} (hq : 1 ≤ q) (k : ℤ)
-    (κ : Fin d → ℂ) (hκ : ∀ j, -1 < (κ j).re)
-    (hreg :
-      ∀ z,
-        z ≠ 0 →
-          z ≠ 1 → F z = (z * (1 - z)) ^ k * ((q : ℂ) ^ (z / 2) * archimedeanGammaFactor κ z * L z))
-    (hε : ε ≠ 0) (hfe : ∀ z, F z = ε * star (F (1 - star z))) (hright : ∀ s, 1 < s.re → F s ≠ 0)
-    (hF : Differentiable ℂ F) (h0 : F 0 ≠ 0) (horder : HasOrderAtMostOne F) {a : ℕ → ℂ}
-    (ha : ∀ n, ‖a n‖ ≤ (d : ℝ) * n * Real.log n)
-    (hL : ∀ T : ℝ, L (((3 : ℝ) : ℂ) + T * Complex.I) ≠ 0)
-    (hdL : ∀ T : ℝ, DifferentiableAt ℂ L (((3 : ℝ) : ℂ) + T * Complex.I))
-    (hlog :
-      ∀ T : ℝ,
-        logDeriv L (((3 : ℝ) : ℂ) + T * Complex.I) = -LSeries a (((3 : ℝ) : ℂ) + T * Complex.I))
-    (g : ℝ → ℂ) (he : ∀ u : ℝ, g (-u) = g u) (hc : HasCompactSupport g)
-    (hg : ContDiff ℝ (↑(⊤ : ℕ∞)) g) :
-    (∑' ρ : ℂ, (analyticOrderNatAt F ρ : ℂ) * mellin (logarithmicTestWeight g) ρ) =
-      ((∫ T : ℝ,
-            logDeriv F (((2 : ℝ) : ℂ) + T * Complex.I) *
-              mellin (logarithmicTestWeight g) (((2 : ℝ) : ℂ) + T * Complex.I)) +
-          (∫ T : ℝ,
-            star (logDeriv F (((2 : ℝ) : ℂ) + (-T) * Complex.I)) *
-              mellin (logarithmicTestWeight g) (((2 : ℝ) : ℂ) + T * Complex.I))) /
-        (2 * Real.pi : ℂ) := by
-  rw [mellin_zero_sum_eq_vertical_difference hq k κ hκ hreg hε hfe hright hF h0 horder ha hL hdL
-      hlog g he hc hg,
-    left_vertical_integral_eq_neg_reflected hε hfe hF g he, sub_neg_eq_add]
 
 end PseudoPrime.AnalyticNumberTheory.General

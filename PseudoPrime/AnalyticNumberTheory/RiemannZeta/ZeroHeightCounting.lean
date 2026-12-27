@@ -72,28 +72,6 @@ theorem zerosUpTo_mono {T U : ℝ} (hT : 0 ≤ T) (hTU : T ≤ U) : zerosUpTo T 
   have h := (mem_zerosUpTo hT).1 hρ
   exact (mem_zerosUpTo (hT.trans hTU)).2 ⟨h.1, h.2.1, h.2.2.trans hTU⟩
 
-/-- Under RH, the nontrivial zero ledger is empty at nonnegative heights at
-most `2π`. Apply the low-height exclusion to any hypothetical member. -/
-theorem zerosUpTo_empty (hRH : RiemannHypothesis) {T : ℝ} (hT : 0 ≤ T) (hTpi : T ≤ 2 * Real.pi) :
-    zerosUpTo T = ∅ := by
-  apply Finset.eq_empty_iff_forall_notMem.mpr
-  intro ρ hρ
-  have hh := (mem_zerosUpTo hT).1 hρ
-  have he := zero_height_gt_two_pi hRH hh.1 hh.2.1
-  linarith only [he, hh.2.2, hTpi]
-
-/-- Under RH and for positive `T`, bound the inverse-height sum minus the
-multiplicity count divided by `T`. Apply the finite shifted zero-mass estimate
-to the closed-height ledger. -/
-theorem zeroReciprocal_shift (hRH : RiemannHypothesis) {T : ℝ} (hT : 0 < T) :
-    zeroReciprocalSum T - zeroCount T / T ≤ T / 80 + 1 / (160 * Real.pi) := by
-  unfold zeroReciprocalSum zeroCount
-  apply reciprocal_sum_sub_count hRH (zerosUpTo T) hT
-  · intro ρ hρ
-    exact ((mem_zerosUpTo hT.le).1 hρ).1
-  · intro ρ hρ
-    exact ((mem_zerosUpTo hT.le).1 hρ).2.1
-
 /-- Under RH, the shifted inverse-height sum at `2πe` is at most `109/480`.
 Apply the finite zero-set entrance estimate to the closed-height ledger. -/
 theorem zeroReciprocal_at_two_pi_e (hRH : RiemannHypothesis) :
@@ -108,19 +86,5 @@ theorem zeroReciprocal_at_two_pi_e (hRH : RiemannHypothesis) :
     exact ((mem_zerosUpTo hT).1 hρ).1
   · intro ρ hρ
     exact ((mem_zerosUpTo hT).1 hρ).2.1
-
-/-- The multiplicity-weighted zero count is nondecreasing for nonnegative
-cutoffs. It is a sum of nonnegative weights over nested finite ledgers. -/
-theorem zeroCount_mono {T U : ℝ} (hT : 0 ≤ T) (hTU : T ≤ U) : zeroCount T ≤ zeroCount U := by
-  unfold zeroCount
-  exact
-    Finset.sum_le_sum_of_subset_of_nonneg (zerosUpTo_mono hT hTU) (fun _ _ _ ↦ Nat.cast_nonneg _)
-
-/-- Under RH, the zero count and reciprocal sum both vanish at heights in
-`[0, 2π]`. The closed-height ledger is empty throughout this interval. -/
-theorem zeroCount_low (hRH : RiemannHypothesis) {T : ℝ} (hT : 0 ≤ T) (hTpi : T ≤ 2 * Real.pi) :
-    zeroCount T = 0 ∧ zeroReciprocalSum T = 0 := by
-  rw [zeroCount, zeroReciprocalSum, zerosUpTo_empty hRH hT hTpi]
-  simp only [Finset.sum_empty, and_self]
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

@@ -7,9 +7,10 @@ Authors: Mizar
 module
 
 public import PseudoPrime.Analysis.SignedRationalIntervals
-public import PseudoPrime.AnalyticNumberTheory.Gamma.SmallPrimeCosts
 public import PseudoPrime.AnalyticNumberTheory.Gamma.MangoldtWeight
 public import PseudoPrime.Analysis.LogTaylorBounds
+public import Mathlib.Algebra.Order.Ring.Star
+public import PseudoPrime.Analysis.TwentiethPowerIntervals
 
 /-! # Signed finite Euler intervals and prime-power payload certificates -/
 
@@ -72,45 +73,6 @@ theorem gamma_prime_power_mangoldt_bounds {p k : ℕ} (hp : p.Prime) (hk : k ≠
   exact
     ⟨mul_le_mul hl hh ((Rat.cast_nonneg (K := ℝ)).mpr hh0) hlog,
       mul_le_mul hu hH hw (hlog.trans hu)⟩
-
-/-- A finite set of prime and exponent-minus-one pairs whose image
-is exactly the prime-power support through B gives the actual full prefix.
-Prime-power uniqueness makes the map injective; Mangoldt vanishing removes
-all remaining inputs. This verifies the mathematical meaning of a finite payload. -/
-theorem gamma_payload_eq_prefix (B : ℕ) (S : Finset (ℕ × ℕ)) (hP : ∀ pk ∈ S, pk.1.Prime)
-    (hcover : S.image (fun pk ↦ pk.1 ^ (pk.2 + 1)) = (Finset.Ioc 0 B).filter IsPrimePow) :
-    (∑ m ∈ Finset.Ioc 0 B, gammaResolventMangoldtWeight m) =
-      ∑ pk ∈ S, gammaResolventMangoldtWeight (pk.1 ^ (pk.2 + 1)) := by
-  classical
-  have he :
-    (∑ m ∈ (Finset.Ioc 0 B).filter IsPrimePow, gammaResolventMangoldtWeight m) =
-      ∑ m ∈ Finset.Ioc 0 B, gammaResolventMangoldtWeight m := by
-    apply Finset.sum_subset (Finset.filter_subset _ _)
-    intro m hmem hnot
-    have hm : ¬IsPrimePow m := fun h ↦ hnot (Finset.mem_filter.mpr ⟨hmem, h⟩)
-    rw [gammaResolventMangoldtWeight, ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hm, zero_mul]
-  rw [← he, ← hcover]
-  exact
-    Finset.sum_image
-      (fun a ha b hb hab ↦
-        Prod.ext ((hP a ha).pow_inj (hP b hb) hab).1 ((hP a ha).pow_inj (hP b hb) hab).2)
-
-/-- A prime-power payload with certified exact support and rational
-row bounds encloses the full actual finite Euler prefix through B. Reindex
-by the proved payload equality and sum the row inequalities. -/
-theorem gamma_payload_prefix_bounds (B : ℕ) (S : Finset (ℕ × ℕ)) (hP : ∀ pk ∈ S, pk.1.Prime)
-    (hcover : S.image (fun pk ↦ pk.1 ^ (pk.2 + 1)) = (Finset.Ioc 0 B).filter IsPrimePow)
-    (lo hi : ℕ × ℕ → ℚ)
-    (hr :
-      ∀ pk ∈ S,
-        (lo pk : ℝ) ≤ gammaResolventMangoldtWeight (pk.1 ^ (pk.2 + 1)) ∧
-          gammaResolventMangoldtWeight (pk.1 ^ (pk.2 + 1)) ≤ (hi pk : ℝ)) :
-    ((∑ pk ∈ S, lo pk : ℚ) : ℝ) ≤ (∑ m ∈ Finset.Ioc 0 B, gammaResolventMangoldtWeight m) ∧
-      (∑ m ∈ Finset.Ioc 0 B, gammaResolventMangoldtWeight m) ≤ ((∑ pk ∈ S, hi pk : ℚ) : ℝ) := by
-  rw [gamma_payload_eq_prefix B S hP hcover]
-  norm_num only [Rat.cast_sum]
-  exact
-    ⟨Finset.sum_le_sum (fun pk hpk ↦ (hr pk hpk).1), Finset.sum_le_sum (fun pk hpk ↦ (hr pk hpk).2)⟩
 
 /-- Check a positive rational base and both twentieth-power
 inequalities at every fixed Gamma node, including exponent identities and

@@ -120,21 +120,6 @@ theorem sincTail_sum_add_integral {β a b : ℝ} (hb : 0 < β) (ha : 0 < a) (hab
   rw [Analysis.sincWeight_div_eq_tail (hcut.trans (mul_le_mul_of_nonneg_left hab hb.le))]
   ring
 
-/-- Under RH the truncated weighted sum and the negative Abel integral have the
-same limit whenever either converges, since their difference tends to zero. -/
-theorem sincTail_abel_tendsto (hRH : RiemannHypothesis) {β a : ℝ} (hb : 0 < β) (ha : 0 < a)
-    (hcut : 2 / 5 ≤ β * a) :
-    Filter.Tendsto
-      (fun b ↦
-        (∑ ρ ∈ zerosUpTo b,
-            (riemannZetaZeroMultiplicity ρ : ℝ) *
-              (Analysis.sincWeight (β * max a |ρ.im|) / max a |ρ.im|)) +
-          ∫ t in a..b, zeroCount t * deriv (Analysis.sincTailWeight β) t)
-      Filter.atTop (nhds 0) := by
-  apply (sincTail_endpoint_tendsto hRH hb).congr'
-  filter_upwards [Filter.eventually_ge_atTop a] with b hab
-  exact (sincTail_sum_add_integral hb ha hab hcut).symm
-
 /-- The weighted tail above a positive cutoff is absolutely summable under RH.
 The inverse-square ordinate ledger includes multiplicities and both signs. -/
 theorem sincTail_summable (hRH : RiemannHypothesis) {β a : ℝ} (hb : 0 < β) (hcut : 2 / 5 ≤ β * a) :

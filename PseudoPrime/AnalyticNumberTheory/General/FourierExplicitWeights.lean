@@ -68,17 +68,6 @@ Its exponential factor is one, identifying the conductor coefficient in the expl
 theorem logarithmicTestWeight_one (g : ℝ → ℂ) : logarithmicTestWeight g 1 = g 0 := by
   simp only [logarithmicTestWeight, Real.log_one, neg_zero, zero_div, Real.exp_zero, one_smul]
 
-/-- For even g and positive x, the reflected weight x^(-1)*phi(x^(-1)) equals phi(x).
-Use log(x^(-1))=-log x and combine exponential factors.
-This combines the original and dual arithmetic sums in the Fourier explicit formula. -/
-theorem logarithmicTestWeight_reflection (g : ℝ → ℂ) (he : ∀ u : ℝ, g (-u) = g u) {x : ℝ}
-    (hx : 0 < x) : x⁻¹ • logarithmicTestWeight g x⁻¹ = logarithmicTestWeight g x := by
-  rw [logarithmicTestWeight, Real.log_inv, he, smul_smul, logarithmicTestWeight]
-  have hxexp : x⁻¹ = Real.exp (-Real.log x) := by rw [Real.exp_neg, Real.exp_log hx]
-  rw [hxexp, ← Real.exp_add]
-  congr 2
-  ring
-
 /-- For positive x, the logarithmic test weight is g(log x)/sqrt x.
 Express sqrt x as exp(log x/2) and invert the positive exponential.
 This recovers the original theorem's arithmetic weight. -/
@@ -124,23 +113,6 @@ integrability for every complex z; this definition alone does not assert converg
 noncomputable def fourierLaplace (g : ℝ → ℂ) (z : ℂ) : ℂ :=
   ∫ y : ℝ, Complex.exp (-(2 * Real.pi : ℂ) * Complex.I * z * y) * g y
 
-/-- At real frequency, the Fourier-Laplace integral equals mathlib's Fourier transform.
-Identify the exponential kernels pointwise, checking the two-pi normalization and sign. -/
-theorem fourierLaplace_real (g : ℝ → ℂ) (t : ℝ) :
-    fourierLaplace g t = FourierTransform.fourier g t := by
-  rw [fourierLaplace, Real.fourier_eq']
-  apply MeasureTheory.integral_congr_ae
-  exact
-    MeasureTheory.ae_of_all _
-      (fun y => by
-        change
-          Complex.exp (-(2 * Real.pi : ℂ) * Complex.I * t * y) * g y =
-            Complex.exp ((-2 * Real.pi * inner ℝ y t : ℝ) * Complex.I) • g y
-        rw [smul_eq_mul]
-        congr 2
-        simp only [Real.inner_apply, Complex.ofReal_mul, Complex.ofReal_neg, Complex.ofReal_ofNat]
-        ring)
-
 /-- The Fourier-Laplace transform of an even test function is even in complex frequency.
 Change y to -y using reflection invariance of real volume and compare kernels.
 This identifies the two signs of the pole's imaginary frequency. -/
@@ -161,17 +133,6 @@ theorem fourierLaplace_neg (g : ℝ → ℂ) (he : ∀ y : ℝ, g (-y) = g y) (z
         rw [he, Complex.ofReal_neg]
         congr 2
         ring)
-
-/-- A continuous compactly supported complex test function has an integrable
-Fourier-Laplace integrand at every complex frequency. The exponential multiplier is
-continuous and preserves compact support; this justifies complex-frequency evaluations. -/
-theorem integrable_fourierLaplace_integrand (g : ℝ → ℂ) (hg : Continuous g)
-    (hs : HasCompactSupport g) (z : ℂ) :
-    MeasureTheory.Integrable
-      (fun y : ℝ => Complex.exp (-(2 * Real.pi : ℂ) * Complex.I * z * y) * g y) := by
-  have hc : Continuous (fun y : ℝ => Complex.exp (-(2 * Real.pi : ℂ) * Complex.I * z * y)) :=
-    Complex.continuous_exp.comp (continuous_const.mul Complex.continuous_ofReal)
-  exact (hc.mul hg).integrable_of_hasCompactSupport hs.mul_left
 
 /-- At complex z, the Fourier-Laplace integral is the ordinary Fourier transform
 of exp(2*pi*Im(z)*y)*g(y) at Re(z). Split the complex exponential into oscillatory
@@ -233,27 +194,5 @@ theorem mellin_logarithmicTestWeight_eq_fourierLaplace (g : ℝ → ℂ) (he : �
     congr 2
     rw [mul_comm (2 * Real.pi) ((1 / 2 - s.re) / (2 * Real.pi)), hc]
   rw [hf]
-
-/-- The Mellin pole s=1 corresponds to Fourier frequency -I/(4*pi).
-Compute its real and imaginary parts; evenness permits the positive sign in the final formula. -/
-theorem mellinFourierFrequency_one :
-    mellinFourierFrequency 1 = -(Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ)) := by
-  apply Complex.ext
-  · rw [mellinFourierFrequency_re]
-    simp only [Complex.one_im, zero_div, Complex.neg_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-      Complex.ofReal_re, Complex.ofReal_im, zero_mul, mul_zero, sub_zero, neg_zero]
-  · rw [mellinFourierFrequency_im]
-    simp only [Complex.one_re, Complex.neg_im, Complex.mul_im, Complex.I_re, Complex.I_im,
-      Complex.ofReal_re, Complex.ofReal_im, zero_mul, one_mul, zero_add]
-    ring
-
-/-- For even g, the Mellin value of its logarithmic weight at s=1 equals its
-Fourier-Laplace value at I/(4*pi). Combine the complex-frequency transform identity
-with evenness. Convergence requires an appropriate test class, such as compact support. -/
-theorem mellin_logarithmicTestWeight_one (g : ℝ → ℂ) (he : ∀ y : ℝ, g (-y) = g y) :
-    mellin (logarithmicTestWeight g) 1 =
-      fourierLaplace g (Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ)) := by
-  rw [mellin_logarithmicTestWeight_eq_fourierLaplace g he, mellinFourierFrequency_one,
-    fourierLaplace_neg g he]
 
 end PseudoPrime.AnalyticNumberTheory.General

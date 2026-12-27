@@ -113,40 +113,4 @@ theorem mellinInv_resolventKernel_eq_of_pos {α : ℂ} (hα : α.re < 0) {τ t :
   filter_upwards with y
   rw [he]
 
-/-- For a pole with negative real part and positive line and scale,
-the normalized vertical resolvent integral equals its weight at inverse scale.
-Apply positive-argument inversion and invert the real-base complex power.
-This supports all three translated terms of a triangular kernel. -/
-theorem integral_resolventKernel_eq_weight_of_pos {α : ℂ} (hα : α.re < 0) {τ x : ℝ} (hτ : 0 < τ)
-    (hx : 0 < x) :
-    (2 * Real.pi)⁻¹ •
-        (∫ y : ℝ,
-          (x : ℂ) ^ ((τ : ℂ) + y * Complex.I) /
-            (((τ : ℂ) + y * Complex.I) ^ 2 * ((τ : ℂ) + y * Complex.I - α))) =
-      mellinResolventWeight α x⁻¹ := by
-  have hm := mellinInv_resolventKernel_eq_of_pos hα hτ (inv_pos.mpr hx)
-  rw [← hm]
-  unfold mellinInv
-  rw [one_div]
-  congr 1
-  apply MeasureTheory.integral_congr_ae
-  apply Filter.Eventually.of_forall
-  intro y
-  dsimp only
-  rw [Complex.ofReal_inv, Complex.inv_cpow_ofReal_nonneg hx.le, Complex.cpow_neg, inv_inv,
-    smul_eq_mul, div_eq_mul_inv, one_div]
-
-/-- For a pole with negative real part, positive line, and scale strictly between zero and one,
-the normalized resolvent integral vanishes. Its inverse argument lies outside the support.
-This identifies the zero terms among translated triangular resolvents. -/
-theorem integral_resolventKernel_eq_zero_of_lt_one {α : ℂ} (hα : α.re < 0) {τ x : ℝ} (hτ : 0 < τ)
-    (hx : 0 < x) (hx1 : x < 1) :
-    (2 * Real.pi)⁻¹ •
-        (∫ y : ℝ,
-          (x : ℂ) ^ ((τ : ℂ) + y * Complex.I) /
-            (((τ : ℂ) + y * Complex.I) ^ 2 * ((τ : ℂ) + y * Complex.I - α))) =
-      0 := by
-  rw [integral_resolventKernel_eq_weight_of_pos hα hτ hx]
-  exact mellinResolventWeight_eq_zero_of_one_lt α ((one_lt_inv₀ hx).mpr hx1)
-
 end PseudoPrime.AnalyticNumberTheory.General

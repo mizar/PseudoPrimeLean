@@ -91,31 +91,4 @@ theorem positiveZeroCount_bound_of_good {a t : ℝ} {M E : ℝ → ℝ} (ha : 0 
   filter_upwards [zero_ordinate_eventually_ne ht, hright] with u hu htu
   exact hgood u (hat.trans htu) hu
 
-/-- If the logarithmic zero-count error holds at all nonzero ordinates above
-`2πe`, it also holds at every zero ordinate. Continuity of the main term and
-of the logarithm lets the closed count be approached from the right. -/
-theorem positiveZeroCount_log_of_good
-    (hgood :
-      ∀ t : ℝ,
-        2 * Real.pi * Real.exp 1 ≤ t →
-          (∀ ρ : ℂ, riemannZeta ρ = 0 → 0 ≤ ρ.re → ρ.im ≠ t) →
-          |positiveZeroCount t -
-                (t / (2 * Real.pi) * Real.log (t / (2 * Real.pi)) - t / (2 * Real.pi) + 7 / 8)| ≤
-            Real.log t) :
-    ∀ t ∈ Set.Ici (2 * Real.pi * Real.exp 1),
-      |positiveZeroCount t -
-            (t / (2 * Real.pi) * Real.log (t / (2 * Real.pi)) - t / (2 * Real.pi) + 7 / 8)| ≤
-        Real.log t := by
-  intro t ht
-  have ha : 0 < 2 * Real.pi * Real.exp 1 :=
-    mul_pos (mul_pos (by norm_num only) Real.pi_pos) (Real.exp_pos 1)
-  have ht0 : 0 < t := lt_of_lt_of_le ha ht
-  have hpi : (2 * Real.pi : ℝ) ≠ 0 := ne_of_gt (mul_pos (by norm_num only) Real.pi_pos)
-  have hv : t / (2 * Real.pi) ≠ 0 := div_ne_zero ht0.ne' hpi
-  have hdiv : ContinuousAt (fun u : ℝ ↦ u / (2 * Real.pi)) t := continuousAt_id.div_const _
-  apply
-    positiveZeroCount_bound_of_good ha.le ht
-      (((hdiv.mul (hdiv.log hv)).sub hdiv).add continuousAt_const) (Real.continuousAt_log ht0.ne')
-  exact hgood
-
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

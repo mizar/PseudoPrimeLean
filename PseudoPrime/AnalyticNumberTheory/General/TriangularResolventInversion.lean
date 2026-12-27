@@ -156,19 +156,4 @@ theorem mellinInv_triangular_resolvent {α : ℂ} (hα : α.re < 0) {a c u : ℝ
   simp only [div_eq_mul_inv, one_mul, smul_sub, smul_add, Complex.real_smul, Complex.ofReal_mul]
   ring
 
-/-- For positive parameter and line and a pole with negative real part, the inverse
-transform vanishes beyond exp(2a). All three translated regularized weights are outside
-their support. This supplies the exterior branch of the Gamma-pole evaluation. -/
-theorem mellinInv_triangular_resolvent_zero_of_large {α : ℂ} (hα : α.re < 0) {a c u : ℝ}
-    (ha : 0 < a) (hc : 0 < c) (hu : Real.exp (2 * a) < u) :
-    mellinInv c (fun s : ℂ ↦ Analysis.triangularMellinFunction a s / (s - α)) u = 0 := by
-  have hu0 : 0 < u := (Real.exp_pos _).trans hu
-  have he : Real.exp (-2 * a) ≤ Real.exp (2 * a) := Real.exp_le_exp.mpr (by linarith only [ha])
-  have h0 : 1 < u := (Real.one_le_exp (by linarith only [ha] : 0 ≤ 2 * a)).trans_lt hu
-  rw [mellinInv_triangular_resolvent hα ha.ne' hc hu0,
-    mellinResolventWeight_eq_zero_of_one_lt α ((one_lt_div (Real.exp_pos _)).mpr hu),
-    mellinResolventWeight_eq_zero_of_one_lt α ((one_lt_div (Real.exp_pos _)).mpr (he.trans_lt hu)),
-    mellinResolventWeight_eq_zero_of_one_lt α h0]
-  simp only [add_zero, mul_zero, sub_zero]
-
 end PseudoPrime.AnalyticNumberTheory.General

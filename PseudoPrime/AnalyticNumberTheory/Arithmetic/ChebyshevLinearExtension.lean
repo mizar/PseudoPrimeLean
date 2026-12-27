@@ -16,13 +16,6 @@ import Mathlib.Algebra.Order.Floor.Semifield
 
 namespace PseudoPrime.AnalyticNumberTheory.Arithmetic
 
-/-- On a closed interval, an upper bound for `psi` at the right endpoint implies a linear
-bound throughout the interval if it fits the linear budget at the left endpoint. This lets
-finite certificates cover many arguments with one endpoint check. -/
-theorem psi_le_linear_on_interval {C a b x : ℝ} (hC : 0 ≤ C) (ha : a ≤ x) (hb : x ≤ b)
-    (hpoint : Chebyshev.psi b ≤ C * a) : Chebyshev.psi x ≤ C * x := by
-  exact (Chebyshev.psi_mono hb).trans (hpoint.trans (mul_le_mul_of_nonneg_left ha hC))
-
 /-- A bound at an integer endpoint controls the cell ending just before the next integer.
 The Chebyshev function is constant between consecutive integers, so one endpoint
 certificate proves the linear bound throughout this half-open interval. -/

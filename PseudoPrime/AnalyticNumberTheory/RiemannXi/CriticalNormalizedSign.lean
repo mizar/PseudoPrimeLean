@@ -248,15 +248,6 @@ private theorem rotated_re (a b : ℝ) (z : ℂ) (hz : (Complex.exp ((b : ℂ) *
     ring
   rw [he, mul_assoc, Complex.mul_re, Complex.exp_ofReal_mul_I_re, hz, mul_zero, sub_zero]
 
-/-- The elementary-phase rotation and exact Gamma-phase rotation have the
-same sign at heights at least 14, provided the latter is real. The exact
-phase error gives the strict positivity of the cosine factor. -/
-theorem normalized_rotation_sign {t : ℝ} (ht : 14 ≤ t) (z : ℂ)
-    (hz : (Complex.exp ((RiemannZeta.backlundTheta t : ℂ) * Complex.I) * z).im = 0) :
-    0 < (Complex.exp ((RiemannZeta.backlundThetaMain t : ℂ) * Complex.I) * z).re ↔
-      0 < (Complex.exp ((RiemannZeta.backlundTheta t : ℂ) * Complex.I) * z).re := by
-  rw [rotated_re _ _ z hz, mul_pos_iff_of_pos_left (phase_difference_cos_pos ht)]
-
 /-- The real part of zeta on the critical line after rotation by the
 elementary Gamma phase. Its sign can be certified from a finite approximation
 without numerically evaluating the small positive xi amplitude. -/

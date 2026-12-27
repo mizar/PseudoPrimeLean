@@ -24,32 +24,6 @@ integrals vanish simultaneously; vertical-edge evaluation remains separate.
 namespace PseudoPrime.AnalyticNumberTheory.General
 
 /-- For an entire function nonzero at zero of order at most one, with conjugate
-functional equation and no zeros right of the critical strip, the finite Mellin
-zero sums converge along any heights tending to opposite infinities.
-An even smooth compactly supported logarithmic test supplies absolute convergence,
-and reflection locates the zeros. This specializes finite exhaustion to the
-test functions used by the explicit formula. -/
-theorem tendsto_rectangle_mellin_zero_sum {F : ℂ → ℂ} {ε : ℂ} (hF : Differentiable ℂ F)
-    (h0 : F 0 ≠ 0) (horder : HasOrderAtMostOne F) (hε : ε ≠ 0)
-    (hfe : ∀ s, F s = ε * star (F (1 - star s))) (hright : ∀ s, 1 < s.re → F s ≠ 0) (g : ℝ → ℂ)
-    (he : ∀ u : ℝ, g (-u) = g u) (hc : HasCompactSupport g) (hg : ContDiff ℝ (↑(⊤ : ℕ∞)) g)
-    (U B : ℕ → ℝ) (hU : Filter.Tendsto U Filter.atTop Filter.atTop)
-    (hB : Filter.Tendsto B Filter.atTop Filter.atBot) :
-    Filter.Tendsto
-      (fun n ↦
-        ∑
-          ρ ∈
-            entireZerosInRectangle hF h0 (((-1 : ℝ) : ℂ) + B n * Complex.I)
-              (((2 : ℝ) : ℂ) + U n * Complex.I),
-          (analyticOrderNatAt F ρ : ℂ) * mellin (logarithmicTestWeight g) ρ)
-      Filter.atTop
-      (nhds (∑' ρ : ℂ, (analyticOrderNatAt F ρ : ℂ) * mellin (logarithmicTestWeight g) ρ)) := by
-  exact
-    tendsto_rectangle_zero_sum hF h0
-      (fun ρ hz ↦ zero_re_mem_Icc_of_functionalEquation hε hfe hright hz) _
-      (summable_mellin_zero_terms_of_orderAtMostOne hF h0 horder hε hfe hright g he hc hg) U B hU hB
-
-/-- For an entire function nonzero at zero of order at most one, with conjugate
 functional equation and right-half-plane nonvanishing, good-height rectangles
 have logarithmic Mellin boundary integrals tending to -2*pi*i times the
 multiplicity-weighted infinite zero sum. The logarithmic test is even, smooth
@@ -260,48 +234,5 @@ theorem exists_goodHeight_mellin_vertical_difference {F : ℂ → ℂ} {ε : ℂ
   obtain ⟨U, B, hu, hb', htop, hbot, hboundary⟩ :=
     exists_goodHeight_mellin_boundary_limit hF h0 horder hε hfe hright hC hb g he hc hg
   exact ⟨U, B, hu, hb', tendsto_mellin_vertical_difference g U B htop hbot hboundary⟩
-
-/-- General completion data with complex gamma shifts of real part greater
-than -1, entire order-one regularization nonzero at zero, conjugate functional
-equation and right-half-plane nonvanishing supply the zero-side contour limit
-for an even smooth compact logarithmic test. Arithmetic coefficient bounds
-and the logarithmic derivative series on the reference line give the required
-good-height bounds. The right-minus-left Mellin integral tends to 2*pi times
-the weighted zero sum without an independent height-selection, residue-limit
-or zero-sum convergence premise. Vertical-line evaluation is the next step. -/
-theorem exists_mellin_vertical_difference_of_completion {F L : ℂ → ℂ} {ε : ℂ} {q d : ℕ} (hq : 1 ≤ q)
-    (k : ℤ) (κ : Fin d → ℂ) (hκ : ∀ j, -1 < (κ j).re)
-    (hreg :
-      ∀ z,
-        z ≠ 0 →
-          z ≠ 1 → F z = (z * (1 - z)) ^ k * ((q : ℂ) ^ (z / 2) * archimedeanGammaFactor κ z * L z))
-    (hε : ε ≠ 0) (hfe : ∀ z, F z = ε * star (F (1 - star z))) (hright : ∀ s, 1 < s.re → F s ≠ 0)
-    (hF : Differentiable ℂ F) (h0 : F 0 ≠ 0) (horder : HasOrderAtMostOne F) {a : ℕ → ℂ}
-    (ha : ∀ n, ‖a n‖ ≤ (d : ℝ) * n * Real.log n)
-    (hL : ∀ T : ℝ, L (((3 : ℝ) : ℂ) + T * Complex.I) ≠ 0)
-    (hdL : ∀ T : ℝ, DifferentiableAt ℂ L (((3 : ℝ) : ℂ) + T * Complex.I))
-    (hlog :
-      ∀ T : ℝ,
-        logDeriv L (((3 : ℝ) : ℂ) + T * Complex.I) = -LSeries a (((3 : ℝ) : ℂ) + T * Complex.I))
-    (g : ℝ → ℂ) (he : ∀ u : ℝ, g (-u) = g u) (hc : HasCompactSupport g)
-    (hg : ContDiff ℝ (↑(⊤ : ℕ∞)) g) :
-    ∃ U B : ℕ → ℝ,
-      Filter.Tendsto U Filter.atTop Filter.atTop ∧
-        Filter.Tendsto B Filter.atTop Filter.atBot ∧
-        Filter.Tendsto
-          (fun n ↦
-            (∫ y in B n..U n,
-                logDeriv F (((2 : ℝ) : ℂ) + y * Complex.I) *
-                  mellin (logarithmicTestWeight g) (((2 : ℝ) : ℂ) + y * Complex.I)) -
-              (∫ y in B n..U n,
-                logDeriv F (((-1 : ℝ) : ℂ) + y * Complex.I) *
-                  mellin (logarithmicTestWeight g) (((-1 : ℝ) : ℂ) + y * Complex.I)))
-          Filter.atTop
-          (nhds
-            ((2 * Real.pi : ℂ) *
-              ∑' ρ : ℂ, (analyticOrderNatAt F ρ : ℂ) * mellin (logarithmicTestWeight g) ρ)) := by
-  obtain ⟨C, hC, hb⟩ :=
-    exists_goodHeight_of_completion hq k κ hκ hreg hε hfe hright hF h0 horder ha hL hdL hlog
-  exact exists_goodHeight_mellin_vertical_difference hF h0 horder hε hfe hright hC hb g he hc hg
 
 end PseudoPrime.AnalyticNumberTheory.General

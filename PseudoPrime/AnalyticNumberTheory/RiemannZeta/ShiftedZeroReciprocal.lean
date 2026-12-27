@@ -141,16 +141,4 @@ theorem reciprocal_sum_at_two_pi_e (hRH : RiemannHypothesis) (S : Finset ℂ)
     nlinarith only [Real.pi_gt_three]
   linarith only [h, hH, hinv]
 
-/-- Under RH, the finite shifted inverse-height contribution at `2πe`,
-plus the remaining rational budget `39 / 64`, is strictly less than one.
-This is the initial constant needed in the reciprocal zero-sum estimate. -/
-theorem reciprocal_initial_lt_one (hRH : RiemannHypothesis) (S : Finset ℂ)
-    (hz : ∀ ρ ∈ S, riemannZeta ρ = 0) (hre : ∀ ρ ∈ S, 0 ≤ ρ.re) :
-    (∑ ρ ∈ S, (riemannZetaZeroMultiplicity ρ : ℝ) / |ρ.im|) -
-          (∑ ρ ∈ S, (riemannZetaZeroMultiplicity ρ : ℝ)) / (2 * Real.pi * Real.exp 1) +
-        39 / 64 <
-      1 := by
-  have h := reciprocal_sum_at_two_pi_e hRH S hz hre
-  linarith only [h]
-
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

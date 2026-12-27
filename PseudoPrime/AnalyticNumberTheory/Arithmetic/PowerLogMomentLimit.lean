@@ -59,19 +59,4 @@ theorem summable_mangoldt_moment {σ : ℝ} (hσ : 1 < σ) (k : ℕ) :
   dsimp only [mangoldtMomentWeight]
   nlinarith only [hm]
 
-/-- For `σ > 1`, finite von Mangoldt moment tails converge to the complete
-series minus the prefix through the lower cutoff. The open lower endpoint is
-preserved, so this is the limit required by the finite Abel estimates. -/
-theorem tendsto_mangoldt_moment_tail {σ : ℝ} (hσ : 1 < σ) (k : ℕ) (a : ℝ) :
-    Filter.Tendsto
-      (fun n : ℕ ↦
-        ∑ m ∈ Finset.Ioc ⌊a⌋₊ n, mangoldtMomentWeight σ k m * ArithmeticFunction.vonMangoldt m)
-      Filter.atTop
-      (nhds
-        ((∑' m : ℕ, mangoldtMomentWeight σ k m * ArithmeticFunction.vonMangoldt m) -
-          ∑ m ∈ Finset.Ioc 0 ⌊a⌋₊,
-            mangoldtMomentWeight σ k m * ArithmeticFunction.vonMangoldt m)) := by
-  apply tendsto_tail_prefix _ ?_ (summable_mangoldt_moment hσ k) a
-  simp only [ArithmeticFunction.map_zero, mul_zero]
-
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

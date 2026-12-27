@@ -84,21 +84,3 @@ theorem summable_vertical_digamma_correction {a t : ℝ} (ha : 0 < a) :
   exact (Complex.reCLM.summable hs).congr (vertical_resolvent_re_add_nat ha)
 
 end PseudoPrime.AnalyticNumberTheory.Gamma
-
-namespace PseudoPrime.AnalyticNumberTheory.Gamma
-
-/-- For positive a, the real digamma value at height t is at least its value
-on the real axis. The convergent correction series has nonnegative summands.
-This is the sign interface needed before integrating against a positive kernel. -/
-theorem digamma_vertical_re_ge_real {a t : ℝ} (ha : 0 < a) :
-    (Complex.digamma (a : ℂ)).re ≤ (Complex.digamma ((a : ℂ) + Complex.I * t)).re := by
-  apply sub_nonneg.mp
-  rw [digamma_vertical_re_sub_eq_tsum ha]
-  exact
-    tsum_nonneg
-      (fun n ↦
-        div_nonneg (sq_nonneg t)
-          (mul_nonneg (add_nonneg ha.le (Nat.cast_nonneg n))
-            (add_nonneg (sq_nonneg _) (sq_nonneg t))))
-
-end PseudoPrime.AnalyticNumberTheory.Gamma

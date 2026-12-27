@@ -14,7 +14,6 @@ import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCountInverseSquare
 import PseudoPrime.Analysis.LogLinearIntegral
 import PseudoPrime.Analysis.LogBudgetIntegral
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroCountBudgetRH
-import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroReciprocalFrom40
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic.LinearCombination
 
@@ -284,53 +283,5 @@ theorem zeroReciprocalConstant_tendsto (hRH : RiemannHypothesis) :
   have he : zeroReciprocalConstant = h := hh.limUnder_eq
   rw [he]
   exact hh
-
-/-- Under RH, the reciprocal-sum limiting constant is at most `2 / 5`.
-This follows from the existing table-free height-40 bound by taking its
-limit; it does not use a low-zero enumeration. -/
-theorem zeroReciprocalConstant_le_two_fifths (hRH : RiemannHypothesis) :
-    zeroReciprocalConstant ≤ 2 / 5 := by
-  apply le_of_tendsto (zeroReciprocalConstant_tendsto hRH)
-  filter_upwards [Filter.eventually_ge_atTop (40 : ℝ)] with R hR
-  have hR0 : 0 < R := by linarith only [hR]
-  have hp : (2 * Real.pi : ℝ) ≠ 0 := mul_ne_zero (by norm_num only) Real.pi_ne_zero
-  have h := zeroReciprocal_bound_two_fifths hRH hR
-  rw [Real.log_div hR0.ne' hp] at h
-  linarith only [h]
-
-/-- Under RH and for `T ≥ 100`, the combined reciprocal zero sum and
-inverse-square tail differ from the explicit quadratic main term plus the
-same limiting constant by at most the integrated-count remainder. -/
-theorem combined_zero_constant_error (hRH : RiemannHypothesis) {T : ℝ} (hT : 100 ≤ T) :
-    |zeroReciprocalSum T + T * ordinateTail T -
-          ((Real.log T - Real.log (2 * Real.pi)) ^ 2 + 2 * (Real.log T - Real.log (2 * Real.pi)) +
-              2) /
-            (2 * Real.pi) -
-          zeroReciprocalConstant| ≤
-      ((29 / 27 : ℝ) * (16 + (7 / 5 : ℝ) * Real.log T) +
-          (7 / 5 : ℝ) * (37 / 162 + 2 * Real.log 3 / 27) +
-          1 / 10) /
-        T ^ 2 := by
-  obtain ⟨h, hh, hb⟩ := combined_zero_exists_constant hRH hT
-  have he : zeroReciprocalConstant = h := hh.limUnder_eq
-  rw [he]
-  exact hb
-
-/-- Under RH and for `T ≥ 100`, the combined reciprocal zero sum and
-inverse-square tail are bounded by their logarithmic main term, the
-reciprocal-sum limiting constant, and the explicit integrated remainder. -/
-theorem combined_zero_integrated_bound (hRH : RiemannHypothesis) {T : ℝ} (hT : 100 ≤ T) :
-    zeroReciprocalSum T + T * ordinateTail T ≤
-      ((Real.log (T / (2 * Real.pi))) ^ 2 + 2 * Real.log (T / (2 * Real.pi)) + 2) / (2 * Real.pi) +
-        zeroReciprocalConstant +
-        ((29 / 27 : ℝ) * (16 + (7 / 5 : ℝ) * Real.log T) +
-            (7 / 5 : ℝ) * (37 / 162 + 2 * Real.log 3 / 27) +
-            1 / 10) /
-          T ^ 2 := by
-  have hT0 : 0 < T := by linarith only [hT]
-  have hp : (2 * Real.pi : ℝ) ≠ 0 := mul_ne_zero (by norm_num only) Real.pi_ne_zero
-  rw [Real.log_div hT0.ne' hp]
-  have h := (abs_le.mp (combined_zero_constant_error hRH hT)).2
-  linarith only [h]
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

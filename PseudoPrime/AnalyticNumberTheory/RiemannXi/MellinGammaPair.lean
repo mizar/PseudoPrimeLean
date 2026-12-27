@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 public import PseudoPrime.AnalyticNumberTheory.General.FourierExplicitWeights
-public import PseudoPrime.AnalyticNumberTheory.General.MellinCentralGammaIdentity
+public import PseudoPrime.AnalyticNumberTheory.General.MellinGammaContours
 
 /-! # Mellin Gamma pair for the Riemann zeta function -/
 

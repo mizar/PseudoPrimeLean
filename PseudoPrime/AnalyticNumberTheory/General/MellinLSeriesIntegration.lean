@@ -166,30 +166,4 @@ theorem summable_logarithmicTestWeight_coefficients (a : ℕ → ℂ) (ha : a 0 
     (hh.const_smul (1 / (2 * Real.pi) : ℝ)).congr
       (fun n ↦ (logTest_coefficient_term_integral a ha g he hc hg σ n).symm)
 
-/-- If an ordinary logarithmic derivative equals the negative coefficient
-L-series on an absolutely convergent vertical line, an even smooth compact
-logarithmic test gives its arithmetic sum as the negative normalized
-logarithmic-derivative integral. Apply the proved L-series evaluation and
-retain the minus sign. The input series identity must still be derived
-from Euler-product data; this theorem does not assume an explicit formula. -/
-theorem logTest_tsum_neg_logDeriv_integral (L : ℂ → ℂ) (a : ℕ → ℂ) (ha : a 0 = 0) (g : ℝ → ℂ)
-    (he : ∀ u : ℝ, g (-u) = g u) (hc : HasCompactSupport g) (hg : ContDiff ℝ (↑(⊤ : ℕ∞)) g) (σ : ℝ)
-    (hs : LSeriesSummable a (σ : ℂ))
-    (hlog : ∀ T : ℝ, logDeriv L ((σ : ℂ) + T * Complex.I) = -LSeries a ((σ : ℂ) + T * Complex.I)) :
-    (∑' n : ℕ, a n * logarithmicTestWeight g n) =
-      -(1 / (2 * Real.pi) : ℝ) •
-        (∫ T : ℝ,
-          logDeriv L ((σ : ℂ) + T * Complex.I) *
-            mellin (logarithmicTestWeight g) ((σ : ℂ) + T * Complex.I)) := by
-  have hi :
-    (∫ T : ℝ,
-        logDeriv L ((σ : ℂ) + T * Complex.I) *
-          mellin (logarithmicTestWeight g) ((σ : ℂ) + T * Complex.I)) =
-      -(∫ T : ℝ,
-          LSeries a ((σ : ℂ) + T * Complex.I) *
-            mellin (logarithmicTestWeight g) ((σ : ℂ) + T * Complex.I)) := by
-    simp only [hlog, neg_mul, MeasureTheory.integral_neg]
-  rw [hi, neg_smul, smul_neg, neg_neg]
-  exact logarithmicTestWeight_tsum_eq_integral_LSeries a ha g he hc hg σ hs
-
 end PseudoPrime.AnalyticNumberTheory.General

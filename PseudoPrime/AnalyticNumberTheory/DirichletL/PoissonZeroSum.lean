@@ -95,39 +95,4 @@ theorem hasSum_completed_poisson {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : Diric
   intro ρ
   rw [genusTerm_re_poisson_inverse_RH hRH hp hne hinv, mul_add, add_sub_cancel_right]
 
-/-- At every fixed real part in (1,2], the Poisson zero mass of a primitive nonprincipal
-character satisfying individual RH differs from log q / 2 by a logarithmic height bound.
-The positive constant is independent of the modulus and character. Substitute the real
-Hadamard identity and apply the uniform completed logarithmic-derivative estimate.
-This is the conductor-uniform resolvent input for sharp kernel-mass asymptotics. -/
-theorem uniform_poissonError_log_bound_RH {σ : ℝ} (hσ : 1 < σ) (hσ' : σ ≤ 2) :
-    ∃ A : ℝ,
-      0 < A ∧
-        ∀ (q : ℕ) [NeZero q],
-          2 ≤ q →
-            ∀ (χ : DirichletCharacter ℂ q),
-              GRH.DirichletRiemannHypothesis χ →
-                χ.IsPrimitive →
-                χ ≠ 1 →
-                χ⁻¹ ≠ 1 →
-                ∀ t : ℝ,
-                  |(∑' ρ : ℂ,
-                          (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
-                            ((σ - 1 / 2) / Complex.normSq (((σ : ℂ) + Complex.I * t) - ρ))) -
-                        Real.log q / 2| ≤
-                    A * (Real.log (4 + |t|) + 1) := by
-  obtain ⟨A, hA, hb⟩ := uniform_completedLogDeriv_right hσ hσ'
-  refine ⟨A, hA, ?_⟩
-  intro q _ hq χ hRH hp hne hinv t
-  have hr : ((σ : ℂ) + Complex.I * t).re = σ := by
-    simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-      Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero]
-  have hs : 1 / 2 < ((σ : ℂ) + Complex.I * t).re := by
-    rw [hr]
-    linarith only [hσ]
-  have he := (hasSum_completed_poisson hq hRH hp hne hinv hs).tsum_eq
-  rw [hr] at he
-  rw [he, add_sub_cancel_right]
-  exact (Complex.abs_re_le_norm _).trans (hb q χ hne t)
-
 end PseudoPrime.AnalyticNumberTheory.DirichletL

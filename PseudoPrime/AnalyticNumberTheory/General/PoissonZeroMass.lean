@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.General.AnalyticConductor
+public import PseudoPrime.AnalyticNumberTheory.General.ReflectedZeroCount
 
 /-!
 # Quadratic height-weighted zero mass

@@ -8,11 +8,6 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CriticalLineZeros
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CriticalNormalizedSign
-public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CriticalLineMellin
-public import PseudoPrime.AnalyticNumberTheory.RiemannXi.ThetaGaussianBounds
-public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CriticalMellinSplit
-public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CriticalMellinNumerics
-public import PseudoPrime.AnalyticNumberTheory.RiemannXi.CriticalMellinQuadrature
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroHeightCounting
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Bounds
 import all PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Bounds
@@ -106,173 +101,10 @@ def LowZero100SignMargins : Prop :=
     else
       (9 / 100000 : ℝ) < RiemannXi.normalizedZeta a ∧ RiemannXi.normalizedZeta b < -(9 / 100000 : ℝ)
 
-/-- At each candidate interval, the regularized completed-zeta values lie on
-opposite sides of the algebraic xi-sign threshold. This is an equivalent
-finite certificate condition using an absolutely convergent Mellin integral. -/
-def LowZero100MellinSigns : Prop :=
-  ∀ i : Fin 29,
-    let a : ℝ := lowZero100Lower i
-    let b : ℝ := a + 1 / 100
-    let h := fun t : ℝ ↦ (t ^ 2 + 1 / 4) * RiemannXi.criticalCompletedZeta t
-    (1 < h a ∧ h b < 1) ∨ (1 < h b ∧ h a < 1)
-
-/-- The candidate xi-sign condition is equivalent to the Mellin threshold
-condition. Both endpoints retain strict inequalities, so either certificate
-can be used to construct the same critical-line zero intervals. -/
-theorem low_zero_signs_iff_mellin : LowZero100SignChanges ↔ LowZero100MellinSigns := by
-  simp only [LowZero100SignChanges, LowZero100MellinSigns, RiemannXi.xi_critical_neg_iff,
-    RiemannXi.xi_critical_pos_iff]
-
 /-- Each rational bracket starts at height at least 14 and ends at most at 100.
 The finite check supplies the range for the approximation and the xi sign transfer. -/
 private theorem low_zero_bracket_range :
     ∀ i : Fin 29, 14 ≤ lowZero100Lower i ∧ lowZero100Lower i + 1 / 100 ≤ 100 := by decide +kernel
-
-/-- The finite Gaussian Mellin integrals, including their rigorous error
-budget, prove opposite endpoint signs in each candidate interval. The
-parameters select a common number of terms and a common integral cutoff. -/
-def LowZero100FiniteSigns (N : ℕ) (A : ℝ) : Prop :=
-  ∀ i : Fin 29,
-    let a : ℝ := lowZero100Lower i
-    let b : ℝ := a + 1 / 100
-    let lo := fun t : ℝ ↦
-      (t ^ 2 + 1 / 4) *
-        (RiemannXi.criticalCompletedFinite t N A - RiemannXi.criticalMellinError N A)
-    let hi := fun t : ℝ ↦
-      (t ^ 2 + 1 / 4) *
-        (RiemannXi.criticalCompletedFinite t N A + RiemannXi.criticalMellinError N A)
-    (1 < lo a ∧ hi b < 1) ∨ (1 < lo b ∧ hi a < 1)
-
-/-- A finite Gaussian-integral certificate proves all candidate xi endpoint
-sign changes. The explicit analytic error is already included in the
-certificate, so no unproved approximation is used in the transfer. -/
-theorem low_zero_signs_of_finite {A : ℝ} (hA : 1 ≤ A) (N : ℕ) (h : LowZero100FiniteSigns N A) :
-    LowZero100SignChanges := by
-  intro i
-  have hi := h i
-  rcases hi with hneg | hpos
-  · exact
-      Or.inl
-        ⟨RiemannXi.critical_xi_negative_of_finite hA N hneg.1,
-          RiemannXi.critical_xi_positive_of_finite hA N hneg.2⟩
-  · exact
-      Or.inr
-        ⟨RiemannXi.critical_xi_negative_of_finite hA N hpos.1,
-          RiemannXi.critical_xi_positive_of_finite hA N hpos.2⟩
-
-/-- The compact Gaussian integrals at the candidate endpoints satisfy the
-opposite-sign tests with the rational margin `10⁻⁵²`. The common parameters
-are eight Gaussian terms and integration cutoff sixty. -/
-def LowZero100CompactSigns : Prop :=
-  ∀ i : Fin 29,
-    let a : ℝ := lowZero100Lower i
-    let b : ℝ := a + 1 / 100
-    let lo := fun t : ℝ ↦
-      (t ^ 2 + 1 / 4) * (RiemannXi.criticalCompletedFinite t 8 60 - 1 / (10 : ℝ) ^ 52)
-    let hi := fun t : ℝ ↦
-      (t ^ 2 + 1 / 4) * (RiemannXi.criticalCompletedFinite t 8 60 + 1 / (10 : ℝ) ^ 52)
-    (1 < lo a ∧ hi b < 1) ∨ (1 < lo b ∧ hi a < 1)
-
-/-- A compact-integral certificate with the rational error margin proves
-all 29 xi endpoint sign changes. The transcendental truncation errors have
-already been bounded, so the remaining checks concern finite integrals. -/
-theorem low_zero_signs_of_compact (h : LowZero100CompactSigns) : LowZero100SignChanges := by
-  intro i
-  have hi := h i
-  rcases hi with hneg | hpos
-  · exact
-      Or.inl
-        ⟨RiemannXi.critical_xi_neg_eight_sixty hneg.1, RiemannXi.critical_xi_pos_eight_sixty hneg.2⟩
-  · exact
-      Or.inr
-        ⟨RiemannXi.critical_xi_neg_eight_sixty hpos.1, RiemannXi.critical_xi_pos_eight_sixty hpos.2⟩
-
-/-- The explicit 200th-order Taylor sums on the fixed rational grid prove
-opposite signs at the candidate endpoints with the common rigorous error
-`10⁻⁵² + 10⁻⁶⁰`. The remaining comparisons involve finite sums of endpoint
-derivatives and do not require any external zero table. -/
-def LowZero100TaylorSigns : Prop :=
-  ∀ i : Fin 29,
-    let a : ℝ := lowZero100Lower i
-    let b : ℝ := a + 1 / 100
-    let E : ℝ := 1 / (10 : ℝ) ^ 52 + 1 / (10 : ℝ) ^ 60
-    let q := fun t : ℝ ↦
-      RiemannXi.criticalThetaQuadrature t 8 200 944 RiemannXi.criticalQuadratureGrid
-    (1 < (a ^ 2 + 1 / 4) * (q a - E) ∧ (b ^ 2 + 1 / 4) * (q b + E) < 1) ∨
-      (1 < (b ^ 2 + 1 / 4) * (q b - E) ∧ (a ^ 2 + 1 / 4) * (q a + E) < 1)
-
-/-- The endpoint sign certificate expressed using finite sums of explicit
-coefficients, without iterated derivatives or external numerical tables. -/
-def LowZero100ExplicitSigns : Prop :=
-  ∀ i : Fin 29,
-    let a : ℝ := lowZero100Lower i
-    let b : ℝ := a + 1 / 100
-    let E : ℝ := 1 / (10 : ℝ) ^ 52 + 1 / (10 : ℝ) ^ 60
-    let q := fun t : ℝ ↦
-      RiemannXi.criticalExplicitQuadrature t 8 200 944 RiemannXi.criticalQuadratureGrid
-    (1 < (a ^ 2 + 1 / 4) * (q a - E) ∧ (b ^ 2 + 1 / 4) * (q b + E) < 1) ∨
-      (1 < (b ^ 2 + 1 / 4) * (q b - E) ∧ (a ^ 2 + 1 / 4) * (q a + E) < 1)
-
-/-- Explicit coefficient comparisons supply the derivative-based endpoint
-certificate by the proven equality of the two quadrature forms. -/
-theorem low_zero_taylor_of_explicit (h : LowZero100ExplicitSigns) : LowZero100TaylorSigns := by
-  simpa only [LowZero100ExplicitSigns, LowZero100TaylorSigns,
-    RiemannXi.critical_fixed_quadrature_explicit] using h
-
-/-- A certificate for the explicit Taylor sums proves all 29 endpoint
-sign changes. The rational endpoint bounds place both sides within the
-height range of the uniform quadrature theorem. -/
-theorem low_zero_signs_of_taylor (h : LowZero100TaylorSigns) : LowZero100SignChanges := by
-  have hpa : ∀ i : Fin 29, (0 : ℚ) ≤ lowZero100Lower i := by decide +kernel
-  have hbu : ∀ i : Fin 29, lowZero100Lower i + (1 / 100 : ℚ) ≤ 100 := by decide +kernel
-  intro i
-  let a : ℝ := lowZero100Lower i
-  let b : ℝ := a + 1 / 100
-  have ha0 : 0 ≤ a := by
-    dsimp only [a]
-    exact_mod_cast hpa i
-  have hb0 : 0 ≤ b := by
-    dsimp only [b]; linarith only [ha0]
-  have hb100 : b ≤ 100 := by
-    dsimp only [a, b]
-    have hr : ((lowZero100Lower i + (1 / 100 : ℚ) : ℚ) : ℝ) ≤ ((100 : ℚ) : ℝ) :=
-      Rat.cast_le.mpr (hbu i)
-    norm_num only [Rat.cast_add, Rat.cast_div, Rat.cast_ofNat] at hr
-    exact hr
-  have ha100 : |a| ≤ 100 := by
-    rw [abs_of_nonneg ha0]
-    dsimp only [b] at hb100
-    linarith only [hb100]
-  have hb100' : |b| ≤ 100 := by rwa [abs_of_nonneg hb0]
-  have hEa := RiemannXi.critical_quadrature_error ha100
-  have hEb := RiemannXi.critical_quadrature_error hb100'
-  have hi := h i
-  change
-    (1 <
-          (a ^ 2 + 1 / 4) *
-            (RiemannXi.criticalThetaQuadrature a 8 200 944 RiemannXi.criticalQuadratureGrid -
-              (1 / (10 : ℝ) ^ 52 + 1 / (10 : ℝ) ^ 60)) ∧
-        (b ^ 2 + 1 / 4) *
-            (RiemannXi.criticalThetaQuadrature b 8 200 944 RiemannXi.criticalQuadratureGrid +
-              (1 / (10 : ℝ) ^ 52 + 1 / (10 : ℝ) ^ 60)) <
-          1) ∨
-      (1 <
-          (b ^ 2 + 1 / 4) *
-            (RiemannXi.criticalThetaQuadrature b 8 200 944 RiemannXi.criticalQuadratureGrid -
-              (1 / (10 : ℝ) ^ 52 + 1 / (10 : ℝ) ^ 60)) ∧
-        (a ^ 2 + 1 / 4) *
-            (RiemannXi.criticalThetaQuadrature a 8 200 944 RiemannXi.criticalQuadratureGrid +
-              (1 / (10 : ℝ) ^ 52 + 1 / (10 : ℝ) ^ 60)) <
-          1) at hi
-  rcases hi with hneg | hpos
-  · exact
-      Or.inl
-        ⟨RiemannXi.critical_xi_neg_of_approx hEa hneg.1,
-          RiemannXi.critical_xi_pos_of_approx hEb hneg.2⟩
-  · exact
-      Or.inr
-        ⟨RiemannXi.critical_xi_neg_of_approx hEb hpos.1,
-          RiemannXi.critical_xi_pos_of_approx hEa hpos.2⟩
 
 /-- The ordinates belong to the open intervals used in the height-100 sign certificate. -/
 def LowZero100OpenBoxes (g : Fin 29 → ℝ) : Prop :=
@@ -344,22 +176,6 @@ theorem count_100_eq_58_of_signs (hRH : RiemannHypothesis) (hs : LowZero100SignC
     zeroCount 100 = 58 := by
   obtain ⟨g, hm, hp, hh, hz, _, _⟩ := low_zero_100_of_signs hs
   exact critical_zeros_count_eq_58 hRH (zero_count_100_le_58_of_RH hRH) g hm hp hh hz
-
-/-- Under RH and the 29 endpoint sign changes, there are 29 ordered positive
-critical-line zeros through height 100, they exhaust the positive ledger, and
-each is simple. The count bound is supplied by the internal certificate. -/
-theorem low_zeros_complete_of_signs (hRH : RiemannHypothesis) (hs : LowZero100SignChanges) :
-    ∃ g : Fin 29 → ℝ,
-      StrictMono g ∧
-        (∀ i, 0 < g i) ∧
-        (∀ i, g i ≤ 100) ∧
-        (∀ i, riemannZeta (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 0) ∧
-        ((zerosUpTo 100).filter (fun ρ ↦ 0 < ρ.im)) ⊆
-          Finset.univ.image (fun i ↦ ((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) ∧
-        ∀ i, riemannZetaZeroMultiplicity (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 1 := by
-  obtain ⟨g, hm, hp, hh, hz, _, _⟩ := low_zero_100_of_signs hs
-  have h := critical_zeros_complete_simple hRH (zero_count_100_le_58_of_RH hRH) g hm hp hh hz
-  exact ⟨g, hm, hp, hh, hz, h.1, h.2⟩
 
 /-- The phase check succeeds at the rational height and its finite value is below
 the negative threshold needed to certify the normalized zeta margin. -/
@@ -488,19 +304,5 @@ is exactly 58. The certified 29 positive zeros and the independently proved uppe
 force equality. -/
 theorem count_100_eq_58_of_RH (hRH : RiemannHypothesis) : zeroCount 100 = 58 := by
   exact count_100_eq_58_of_signs hRH low_zero_100_sign_changes
-
-/-- Under RH, the 29 internally certified positive critical-line zeros through height 100
-exhaust the positive zero ledger and each has multiplicity one. The independent count bound
-and endpoint sign proofs supply all hypotheses. -/
-theorem low_zeros_complete_of_RH (hRH : RiemannHypothesis) :
-    ∃ g : Fin 29 → ℝ,
-      StrictMono g ∧
-        (∀ i, 0 < g i) ∧
-        (∀ i, g i ≤ 100) ∧
-        (∀ i, riemannZeta (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 0) ∧
-        ((zerosUpTo 100).filter (fun ρ ↦ 0 < ρ.im)) ⊆
-          Finset.univ.image (fun i ↦ ((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) ∧
-        ∀ i, riemannZetaZeroMultiplicity (((1 / 2 : ℝ) : ℂ) + (g i : ℂ) * Complex.I) = 1 := by
-  exact low_zeros_complete_of_signs hRH low_zero_100_sign_changes
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

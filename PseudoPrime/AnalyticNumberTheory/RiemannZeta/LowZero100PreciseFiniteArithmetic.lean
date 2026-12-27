@@ -16,11 +16,6 @@ public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PreciseLogA
 
 namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
 
-/-- Compute a half-open block of rational power terms using the precise shared logarithms.
-Small blocks let the endpoint checks verify a large finite sum in separate reductions. -/
-def endpointPreciseBlock (t : ℚ) (a b : ℕ) : ℚ × ℚ :=
-  ∑ n ∈ Finset.Ico a b, endpointPowerApprox t (endpointPreciseLog n)
-
 /-- Compute the exact correction coefficient times the rounded 128th power obtained from
 the precise logarithm. It is checked separately from the ordinary finite-sum blocks. -/
 def endpointPreciseCorrection (t : ℚ) : ℚ × ℚ :=

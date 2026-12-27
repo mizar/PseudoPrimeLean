@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.Analysis.ScaledRationalExp
 public import PseudoPrime.Analysis.ScaledRationalPhase
+public import Mathlib.Algebra.Order.Ring.Star
 
 /-! # Rational exponential approximations for the height-100 grid -/
 

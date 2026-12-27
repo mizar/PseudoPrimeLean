@@ -170,44 +170,4 @@ theorem logDeriv_nearZero_error_le {F : ℂ → ℂ} {ε : ℂ} (hε : ε ≠ 0)
       (6 + 10 * ‖t - s‖) * ‖logDeriv F t‖
   nlinarith only [htri, htri', he, hrightnear.2, hr, hh]
 
-/-- Under the regularized completion hypotheses, complex gamma parameter
-range, and coefficient and Dirichlet-series logarithmic derivative bounds,
-the nearby simple-pole approximation has an explicit logarithmic analytic
-conductor error. Combine the order-one nearby-zero expansion with the
-right-line conductor norm bound. The endpoint order remains explicit; this
-is a quantitative completion estimate for contour shifts, not the full
-ordinary-L-function statement with separately removed gamma poles. -/
-theorem logDeriv_nearZero_error_le_logConductor {F L : ℂ → ℂ} {ε : ℂ} {q d : ℕ} (hq : 1 ≤ q) (k : ℤ)
-    (κ : Fin d → ℂ) (hκ : ∀ j, -1 < (κ j).re)
-    (hreg :
-      ∀ z,
-        z ≠ 0 →
-          z ≠ 1 → F z = (z * (1 - z)) ^ k * ((q : ℂ) ^ (z / 2) * archimedeanGammaFactor κ z * L z))
-    (hε : ε ≠ 0) (hfe : ∀ z, F z = ε * star (F (1 - star z))) (hright : ∀ s, 1 < s.re → F s ≠ 0)
-    (hF : Differentiable ℂ F) (h0 : F 0 ≠ 0) (horder : HasOrderAtMostOne F) {a : ℕ → ℂ}
-    (ha : ∀ n, ‖a n‖ ≤ (d : ℝ) * n * Real.log n) (s : ℂ) (hs : F s ≠ 0)
-    (hL : L (((3 : ℝ) : ℂ) + s.im * Complex.I) ≠ 0)
-    (hdL : DifferentiableAt ℂ L (((3 : ℝ) : ℂ) + s.im * Complex.I))
-    (hlog :
-      logDeriv L (((3 : ℝ) : ℂ) + s.im * Complex.I) =
-        -LSeries a (((3 : ℝ) : ℂ) + s.im * Complex.I)) :
-    Summable (nearZeroResolventTerm F s.im s) ∧
-      ‖logDeriv F s - ∑' ρ : ℂ, nearZeroResolventTerm F s.im s ρ‖ ≤
-        (6 + 10 * ‖(((3 : ℝ) : ℂ) + s.im * Complex.I) - s‖) *
-          (2 * |(k : ℝ)| + Real.log (analyticConductor q κ (((3 : ℝ) : ℂ) + s.im * Complex.I)) / 2 +
-            (d : ℝ) *
-              ((‖Complex.log (Real.pi : ℂ)‖ + Real.pi + Gamma.digammaLogErrorBound) / 2 +
-                ∑' n : ℕ, Real.log n / (n : ℝ) ^ 2)) := by
-  have hs3 : ((((3 : ℝ) : ℂ) + s.im * Complex.I)).re = 3 := by
-    simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im, Complex.I_re,
-      Complex.I_im, mul_zero]
-    norm_num only
-  have hb := logDeriv_nearZero_error_le hε hfe hright hF h0 horder s hs
-  have hc := norm_logDeriv_le_log_analyticConductor_at_three hq k κ hκ hreg ha hs3 hL hdL hlog
-  exact
-    ⟨hb.1,
-      hb.2.trans
-        (mul_le_mul_of_nonneg_left hc
-          (by nlinarith only [norm_nonneg ((((3 : ℝ) : ℂ) + s.im * Complex.I) - s)]))⟩
-
 end PseudoPrime.AnalyticNumberTheory.General

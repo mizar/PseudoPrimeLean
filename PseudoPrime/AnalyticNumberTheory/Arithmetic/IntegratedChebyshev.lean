@@ -38,15 +38,6 @@ theorem psi1_diff {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
   dsimp only [psiIntegralSum]
   linarith only [h, hsplit]
 
-/-- Express the integrated Chebyshev function as the finite sum of the
-von Mangoldt weights times `x - m`. Distribute the defining sums. -/
-theorem psi1_eq_sum (x : ℝ) :
-    psiIntegralSum x = ∑ m ∈ Finset.Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt m * (x - m) := by
-  rw [psiIntegralSum, psi_eq_positive_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro m hm
-  ring
-
 /-- For `0 < a ≤ b`, bound the integrated Chebyshev difference above and
 below by the interval length times the endpoint values of `ψ`. Positivity of
 the Mangoldt weights gives the bounds term by term. -/
@@ -84,28 +75,6 @@ theorem psi1_bounds {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
   have hpb := congrArg (fun x : ℝ ↦ b * x) hpsi
   dsimp only [psiIntegralSum]
   constructor <;> nlinarith only [hpa, hpb, hweight, haTail, hbTail]
-
-/-- Given error bounds for the integrated Chebyshev function at positive
-endpoints `a < b`, bound `ψ` at both endpoints. The proof combines the
-finite-sum sandwich with the endpoint errors and divides by `b - a`. -/
-theorem psi1_squeeze {a b Ea Eb : ℝ} (ha : 0 < a) (hab : a < b)
-    (hea : |psiIntegralSum a - a ^ 2 / 2| ≤ Ea) (heb : |psiIntegralSum b - b ^ 2 / 2| ≤ Eb) :
-    Chebyshev.psi a ≤ (a + b) / 2 + (Ea + Eb) / (b - a) ∧
-      (a + b) / 2 - (Ea + Eb) / (b - a) ≤ Chebyshev.psi b := by
-  have bounds := psi1_bounds ha hab.le
-  have hea' := abs_le.mp hea
-  have heb' := abs_le.mp heb
-  have hh : 0 < b - a := sub_pos.mpr hab
-  have hupper : (b - a) * Chebyshev.psi a ≤ (b ^ 2 - a ^ 2) / 2 + (Ea + Eb) := by
-    linarith only [bounds.1, hea'.1, heb'.2]
-  have hlower : (b ^ 2 - a ^ 2) / 2 - (Ea + Eb) ≤ (b - a) * Chebyshev.psi b := by
-    linarith only [bounds.2, hea'.2, heb'.1]
-  have hu : Chebyshev.psi a - (a + b) / 2 ≤ (Ea + Eb) / (b - a) :=
-    (le_div_iff₀ hh).2 (by nlinarith only [hupper])
-  have hl : -(Ea + Eb) / (b - a) ≤ Chebyshev.psi b - (a + b) / 2 :=
-    (div_le_iff₀ hh).2 (by nlinarith only [hlower])
-  rw [neg_div] at hl
-  constructor <;> linarith only [hu, hl]
 
 /-- For positive endpoints `a < b`, a bound for the centered integrated
 Chebyshev difference gives upper and lower bounds for the endpoint values of

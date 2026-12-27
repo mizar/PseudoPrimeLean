@@ -329,27 +329,6 @@ theorem normalized_integral_regularization_endpoint (k : ℤ) (g : ℝ → ℂ) 
   rw [MeasureTheory.integral_const_mul, ← mul_smul_comm,
     normalized_integral_mellin_endpoint_kernel g he hc hg σ hs]
 
-/-- For an integer regularization order and an even smooth compact test on a line
-above one, the original and reflected dual endpoint integrals sum to
-2*k*Mellin(phi)(1). Conjugation identifies the dual rational kernel with the
-original, then evaluate each integral. This tracks both endpoint contributions
-before comparing the completed and ordinary zero sets in the source formula. -/
-theorem pairedRegularization_integral_endpoints (k : ℤ) (g : ℝ → ℂ) (he : ∀ u : ℝ, g (-u) = g u)
-    (hc : HasCompactSupport g) (hg : ContDiff ℝ (↑(⊤ : ℕ∞)) g) (σ : ℝ) (hs : 1 < σ) :
-    (1 / (2 * Real.pi) : ℝ) •
-        ((∫ T : ℝ,
-            ((k : ℂ) * (1 / ((σ : ℂ) + T * Complex.I) + 1 / (((σ : ℂ) + T * Complex.I) - 1))) *
-              mellin (logarithmicTestWeight g) ((σ : ℂ) + T * Complex.I)) +
-          (∫ T : ℝ,
-            star
-                ((k : ℂ) *
-                  (1 / ((σ : ℂ) + (-T) * Complex.I) + 1 / (((σ : ℂ) + (-T) * Complex.I) - 1))) *
-              mellin (logarithmicTestWeight g) ((σ : ℂ) + T * Complex.I))) =
-      (2 * (k : ℂ)) * mellin (logarithmicTestWeight g) 1 := by
-  simp only [star_reflected_endpoint_kernel]
-  rw [smul_add, normalized_integral_regularization_endpoint k g he hc hg σ hs]
-  ring
-
 /-- For an integer regularization order and an even smooth compact test, the
 endpoint-weighted Mellin integrand is integrable on a real line above one.
 Combine the two integrable resolvents and multiply by the integer coefficient.

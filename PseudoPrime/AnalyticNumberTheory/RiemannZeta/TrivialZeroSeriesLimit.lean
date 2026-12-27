@@ -95,25 +95,6 @@ theorem sum_logTrivialZeros_unifiedRectangle_eq {x τ : ℝ} (hx : 0 < x) (hτ :
     Finset.sum_image (fun a _ b _ h ↦ trivialZeroLocation_injective h), Complex.re_sum]
   simp only [logZeroTerm_neg_two_succ hx, Complex.neg_re, Complex.ofReal_re, Finset.sum_neg_distrib]
 
-/-- For x > 0 and right abscissa tau > 1, the real reciprocal trivial-zero ledger is
-the negative sum of the first m natural reciprocal correction terms. Identify the
-negative-even zero locations in the rectangle and evaluate their multiplicity-one residues.
-This finite identity needs no convergence of the full series; x > 1 is used for its limit. -/
-theorem reciprocalTrivialSum_unified_eq {x τ : ℝ} (hx : 0 < x) (hτ : 1 < τ) (m : ℕ) :
-    (∑
-          ρ ∈
-            (riemannZetaZerosInAnyRectangle (unifiedRectangleLower m)
-                  (unifiedTauRectangleUpper τ m)).filter
-              (fun ρ ↦ ρ.re < 0),
-          riemannZetaReciprocalZeroContribution x ρ).re =
-      -(∑ k ∈ Finset.range m,
-          x⁻¹ ^ (2 * (k + 1) + 1) / ((2 * (k + 1) : ℝ) * (2 * (k + 1) + 1))) := by
-  classical
-  rw [trivialZeros_unifiedRectangle_eq_image hτ,
-    Finset.sum_image (fun a _ b _ h ↦ trivialZeroLocation_injective h), Complex.re_sum]
-  simp only [reciprocalZeroTerm_neg_two_succ hx, Complex.neg_re, Complex.ofReal_re,
-    Finset.sum_neg_distrib]
-
 /-- For `x > 1`, logarithmic trivial-zero residue sums converge to the negative full series. -/
 theorem tendsto_logTrivialSum_unified {x τ : ℝ} (hx : 1 < x) (hτ : 1 < τ) :
     Filter.Tendsto
@@ -129,21 +110,5 @@ theorem tendsto_logTrivialSum_unified {x τ : ℝ} (hx : 1 < x) (hτ : 1 < τ) :
     (summable_logTrivialZeroTerm hx).hasSum.tendsto_sum_nat.neg.congr'
       (Filter.Eventually.of_forall fun m ↦
         (sum_logTrivialZeros_unifiedRectangle_eq (lt_trans zero_lt_one hx) hτ m).symm)
-
-/-- For `x > 1`, reciprocal trivial-zero residue sums converge to the negative full series. -/
-theorem tendsto_reciprocalTrivialSum_unified {x τ : ℝ} (hx : 1 < x) (hτ : 1 < τ) :
-    Filter.Tendsto
-      (fun m ↦
-        (∑
-            ρ ∈
-              (riemannZetaZerosInAnyRectangle (unifiedRectangleLower m)
-                    (unifiedTauRectangleUpper τ m)).filter
-                (fun ρ ↦ ρ.re < 0),
-            riemannZetaReciprocalZeroContribution x ρ).re)
-      Filter.atTop (nhds (-riemannReciprocalTrivialZeroSeries x)) := by
-  exact
-    (summable_recipTrivialZero_of_one_lt hx).hasSum.tendsto_sum_nat.neg.congr'
-      (Filter.Eventually.of_forall fun m ↦
-        (reciprocalTrivialSum_unified_eq (lt_trans zero_lt_one hx) hτ m).symm)
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

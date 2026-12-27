@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ReciprocalWeightedLowerBound
-public import PseudoPrime.AnalyticNumberTheory.RiemannXi.PreciseZeroMassBounds
 public import PseudoPrime.Analysis.ParameterizedReciprocalLowerBound
 
 /-! # Parameterized reciprocal remainder and its precise uniform bound -/
@@ -63,17 +62,5 @@ theorem reciprocalMangoldtSum_lower_of_RH (hRH : RiemannHypothesis) {x G B P : �
   have hformula := reciprocal_integral_two_re_lower_RH hRH hx1
   have hrem := riemannReciprocalRemainder_ge_of_parameters hx hG hB hP ha
   linarith only [hformula, hrem]
-
-/-- Under RH, the reciprocal weighted Mangoldt sum is at least log x minus
-789/500 for every x at least two. Instantiate the parameterized remainder with
-the certified Euler and Riemann zero-mass bounds. This sharpens the former
-8/5 loss without changing the weight or enumerating cutoffs. -/
-theorem reciprocalMangoldt_ge_log_sub_789_500 (hRH : RiemannHypothesis) {x : ℝ} (hx : 2 ≤ x) :
-    Real.log x - (789 / 500 : ℝ) ≤ Arithmetic.reciprocalWeightedMangoldtSum x := by
-  have h :=
-    reciprocalMangoldtSum_lower_of_RH hRH hx Analysis.eulerMascheroniConstant_le_5773_div_10000
-      RiemannXi.riemannZeroMass_le_233_div_10000 Analysis.log_two_mul_pi_gt.le
-      (by norm_num only : (1 / 18 : ℝ) < 1837 / 1000)
-  linarith only [h]
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta

@@ -183,40 +183,6 @@ theorem logSum_even_exact {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : DirichletCh
     exact logBoundary_even_exact hN2 hGRH hprimitive hne hinv heven hx A hA
   exact le_of_tendsto htendScaled hev
 
-/--
-Input/assumptions: the generic residue ledger hypotheses, with an even primitive
-character and `x ≥ 64`.
-Conclusion: the residue sum is bounded by the zero-mass and conductor terms plus
-`π²/24 - (γ/2) log x - (log x)²/2`.
-Content: use the raw even zero-residue formula together with the completed-L derivative bound,
-then add the unchanged erased-zero ledger estimate.
-Role: refined residue input for the even square-radius upper bound.
--/
-theorem logResidue_sum_re_even_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : DirichletCharacter ℂ N}
-    (hGRH : GRH.GeneralizedRiemannHypothesis) (hprimitive : χ.IsPrimitive) (hne : χ ≠ 1)
-    (hinv : χ⁻¹ ≠ 1) (heven : χ.Even) {x : ℝ} (hx : 64 ≤ x) {z w : ℂ}
-    (h0 : (0 : ℂ) ∈ LFunctionSingularitiesInRectangle χ hne z w)
-    (h1 : (1 : ℂ) ∈ LFunctionSingularitiesInRectangle χ hne z w) :
-    (∑ s ∈ LFunctionSingularitiesInRectangle χ hne z w, dirichletLogResidueAt hne x s).re ≤
-      (2 * Real.sqrt x + 2 + Real.log x) * |primitiveBRe χ| +
-        (1 / 2) * (Real.log N - Real.log Real.pi) * Real.log x +
-        Analysis.primitiveLogEvenMainError x := by
-  exact logResidues_even_exact hN2 hGRH hprimitive hne hinv heven (by linarith only [hx]) h0 h1
-
-/-- Fixed-`A` contour bound retaining the even main-error term. -/
-theorem logWeighted_sub_left_even_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : DirichletCharacter ℂ N}
-    (hGRH : GRH.GeneralizedRiemannHypothesis) (hprimitive : χ.IsPrimitive) (hne : χ ≠ 1)
-    (hinv : χ⁻¹ ≠ 1) (heven : χ.Even) {x : ℝ} (hx : 64 ≤ x) (A : ℕ) (hA : 2 ≤ A) :
-    (Arithmetic.characterLogWeightedSum x χ).re -
-        (2 * Real.pi)⁻¹ *
-          (∫ t : ℝ,
-              dirichletLogContourKernel x χ
-                (((primitiveReciprocalLeftRe A : ℝ) : ℂ) + (t : ℂ) * Complex.I)).re ≤
-      (2 * Real.sqrt x + 2 + Real.log x) * |primitiveBRe χ| +
-        (1 / 2) * (Real.log N - Real.log Real.pi) * Real.log x +
-        Analysis.primitiveLogEvenMainError x := by
-  exact logBoundary_even_exact hN2 hGRH hprimitive hne hinv heven (by linarith only [hx]) A hA
-
 /-- Whole-line logarithmic upper bound retaining the even main-error term. -/
 theorem logWeighted_upper_even_GRH {N : ℕ} [NeZero N] (hN2 : 2 ≤ N) {χ : DirichletCharacter ℂ N}
     (hGRH : GRH.GeneralizedRiemannHypothesis) (hprimitive : χ.IsPrimitive) (hne : χ ≠ 1)

@@ -8,6 +8,7 @@ module
 
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.LogShiftStencilBounds
+public import Mathlib.Analysis.Real.Pi.Bounds
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.WeightedExplicitBounds
 import PseudoPrime.AnalyticNumberTheory.RiemannXi.ZeroMassBounds
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.TrivialZeroMultiplicity

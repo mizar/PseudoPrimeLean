@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100PowerArithmetic
+public import Mathlib.Algebra.Order.Ring.Star
 
 /-! # Error bounds for the low-zero rational power evaluator -/
 

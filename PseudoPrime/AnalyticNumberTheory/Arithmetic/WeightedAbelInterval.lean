@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedAbel
+public import Mathlib.NumberTheory.Chebyshev
 import Mathlib.Analysis.Calculus.FDeriv.Measurable
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.NaturalTailLimit
 
@@ -134,50 +134,6 @@ theorem mangoldt_centered_abel_tsum {a M E : ℝ} (ha : 0 ≤ a) {f : ℝ → �
     tendsto_nhds_unique
       (tendsto_tail_prefix _ (by simp only [ArithmeticFunction.map_zero, zero_mul]) hs a) hnat'
 
-/-- An absolute upper bound `K` for the centered error integral gives a tail upper bound
-with the exact lower Chebyshev boundary term. All other assumptions match the infinite
-centered Abel identity; this avoids discarding information already certified at the cutoff. -/
-theorem mangoldt_centered_abel_tsum_le {a M E K : ℝ} (ha : 0 ≤ a) {f : ℝ → ℝ}
-    (hd : ∀ b : ℝ, a ≤ b → ∀ t ∈ Set.Icc a b, DifferentiableAt ℝ f t)
-    (hi : ∀ b : ℝ, a ≤ b → MeasureTheory.IntegrableOn (deriv f) (Set.Icc a b))
-    (hmain : Filter.Tendsto (fun b : ℝ ↦ ∫ t : ℝ in a..b, f t) Filter.atTop (nhds M))
-    (herr :
-      Filter.Tendsto (fun b : ℝ ↦ ∫ t : ℝ in a..b, (Chebyshev.psi t - t) * deriv f t) Filter.atTop
-        (nhds E))
-    (hboundary : Filter.Tendsto (fun b : ℝ ↦ (Chebyshev.psi b - b) * f b) Filter.atTop (nhds 0))
-    (hs : Summable (fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * f n)) (hE : |E| ≤ K) :
-    (∑' n : ℕ, ArithmeticFunction.vonMangoldt n * f n) -
-        (∑ n ∈ Finset.Ioc 0 ⌊a⌋₊, ArithmeticFunction.vonMangoldt n * f n) ≤
-      M - (Chebyshev.psi a - a) * f a + K := by
-  have h := mangoldt_centered_abel_tsum ha hd hi hmain herr hboundary hs
-  linarith only [h, (abs_le.mp hE).1]
-
-/-- If `K` bounds the absolute centered error integral, then the full Mangoldt sum differs
-from the finite prefix plus main-integral limit and exact boundary correction by at most `K`.
-This applies to signed weights without assuming that the weight or its derivative has a sign. -/
-theorem mangoldt_centered_abel_tsum_abs {a M E K : ℝ} (ha : 0 ≤ a) {f : ℝ → ℝ}
-    (hd : ∀ b : ℝ, a ≤ b → ∀ t ∈ Set.Icc a b, DifferentiableAt ℝ f t)
-    (hi : ∀ b : ℝ, a ≤ b → MeasureTheory.IntegrableOn (deriv f) (Set.Icc a b))
-    (hmain : Filter.Tendsto (fun b : ℝ ↦ ∫ t : ℝ in a..b, f t) Filter.atTop (nhds M))
-    (herr :
-      Filter.Tendsto (fun b : ℝ ↦ ∫ t : ℝ in a..b, (Chebyshev.psi t - t) * deriv f t) Filter.atTop
-        (nhds E))
-    (hboundary : Filter.Tendsto (fun b : ℝ ↦ (Chebyshev.psi b - b) * f b) Filter.atTop (nhds 0))
-    (hs : Summable (fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * f n)) (hE : |E| ≤ K) :
-    |(∑' n : ℕ, ArithmeticFunction.vonMangoldt n * f n) -
-          ((∑ n ∈ Finset.Ioc 0 ⌊a⌋₊, ArithmeticFunction.vonMangoldt n * f n) + M -
-            (Chebyshev.psi a - a) * f a)| ≤
-      K := by
-  have h := mangoldt_centered_abel_tsum ha hd hi hmain herr hboundary hs
-  have he :
-    (∑' n : ℕ, ArithmeticFunction.vonMangoldt n * f n) -
-        ((∑ n ∈ Finset.Ioc 0 ⌊a⌋₊, ArithmeticFunction.vonMangoldt n * f n) + M -
-          (Chebyshev.psi a - a) * f a) =
-      -E := by
-    linarith only [h]
-  rw [he, abs_neg]
-  exact hE
-
 /-- If the weight and centered error kernel are integrable on `(a,∞)`, the full Mangoldt
 sum is the finite prefix plus the improper main integral, minus the exact boundary correction
 and the improper centered error integral. This form applies to signed differentiable weights. -/
@@ -197,58 +153,5 @@ theorem mangoldt_centered_abel_integral {a : ℝ} (ha : 0 ≤ a) {f : ℝ → �
   · exact MeasureTheory.intervalIntegral_tendsto_integral_Ioi a herr Filter.tendsto_id
   · exact hboundary
   · exact hs
-
-/-- A pointwise Chebyshev error envelope bounds the norm of the centered improper integral.
-The majorant `B * |f'|` is integrable; no sign condition on the weight is needed. -/
-private theorem centered_integral_abs_le {a : ℝ} {f B : ℝ → ℝ}
-    (hB : MeasureTheory.IntegrableOn (fun t : ℝ ↦ B t * |deriv f t|) (Set.Ioi a))
-    (hpoint : ∀ t ∈ Set.Ioi a, |Chebyshev.psi t - t| ≤ B t) :
-    |∫ t in Set.Ioi a, (Chebyshev.psi t - t) * deriv f t| ≤
-      ∫ t in Set.Ioi a, B t * |deriv f t| := by
-  have h :=
-    MeasureTheory.norm_integral_le_of_norm_le hB
-      (by
-        filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with t ht
-        rw [Real.norm_eq_abs, abs_mul]
-        exact mul_le_mul_of_nonneg_right (hpoint t ht) (abs_nonneg _))
-  simpa only [Real.norm_eq_abs] using h
-
-/-- An integrable pointwise envelope for the centered error kernel supplies its
-integrability. Measurability follows from monotonicity of psi and measurability of derivatives. -/
-private theorem centered_integrable_of_majorant {a : ℝ} {f B : ℝ → ℝ}
-    (hB : MeasureTheory.IntegrableOn (fun t : ℝ ↦ B t * |deriv f t|) (Set.Ioi a))
-    (hpoint : ∀ t ∈ Set.Ioi a, |Chebyshev.psi t - t| ≤ B t) :
-    MeasureTheory.IntegrableOn (fun t : ℝ ↦ (Chebyshev.psi t - t) * deriv f t) (Set.Ioi a) := by
-  apply hB.mono' ?_ ?_
-  · exact
-      ((Chebyshev.psi_mono.measurable.sub measurable_id).mul
-          (measurable_deriv f)).aestronglyMeasurable
-  · filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with t ht
-    rw [Real.norm_eq_abs, abs_mul]
-    exact mul_le_mul_of_nonneg_right (hpoint t ht) (abs_nonneg _)
-
-/-- An integrable pointwise psi-error envelope bounds the deviation of the full Mangoldt
-sum from its finite prefix, main integral, and exact lower boundary correction. This is
-valid for signed weights and retains the derivative of the combined weight. -/
-theorem mangoldt_centered_abel_error {a : ℝ} (ha : 0 ≤ a) {f B : ℝ → ℝ}
-    (hd : ∀ b : ℝ, a ≤ b → ∀ t ∈ Set.Icc a b, DifferentiableAt ℝ f t)
-    (hi : ∀ b : ℝ, a ≤ b → MeasureTheory.IntegrableOn (deriv f) (Set.Icc a b))
-    (hmain : MeasureTheory.IntegrableOn f (Set.Ioi a))
-    (hboundary : Filter.Tendsto (fun b : ℝ ↦ (Chebyshev.psi b - b) * f b) Filter.atTop (nhds 0))
-    (hs : Summable (fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * f n))
-    (hB : MeasureTheory.IntegrableOn (fun t : ℝ ↦ B t * |deriv f t|) (Set.Ioi a))
-    (hpoint : ∀ t ∈ Set.Ioi a, |Chebyshev.psi t - t| ≤ B t) :
-    |(∑' n : ℕ, ArithmeticFunction.vonMangoldt n * f n) -
-          ((∑ n ∈ Finset.Ioc 0 ⌊a⌋₊, ArithmeticFunction.vonMangoldt n * f n) +
-              (∫ t in Set.Ioi a, f t) -
-            (Chebyshev.psi a - a) * f a)| ≤
-      ∫ t in Set.Ioi a, B t * |deriv f t| := by
-  have herr := centered_integrable_of_majorant hB hpoint
-  apply mangoldt_centered_abel_tsum_abs ha hd hi
-  · exact MeasureTheory.intervalIntegral_tendsto_integral_Ioi a hmain Filter.tendsto_id
-  · exact MeasureTheory.intervalIntegral_tendsto_integral_Ioi a herr Filter.tendsto_id
-  · exact hboundary
-  · exact hs
-  · exact centered_integral_abs_le hB hpoint
 
 end PseudoPrime.AnalyticNumberTheory.Arithmetic

@@ -19,19 +19,6 @@ public section
 
 namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
 
-/-- On an interval starting at least at one, the finite partial sums of the
-nontrivial logarithmic zero terms converge uniformly. The endpoint `b` times
-the inverse-square zero mass gives a summable majorant. -/
-theorem zero_uniform {a b : ℝ} (ha : 1 ≤ a) :
-    TendstoUniformlyOn (fun s : Finset ℂ ↦ fun x : ℝ ↦ ∑ ρ ∈ s, nontrivialLogZeroTerm x ρ)
-      (fun x : ℝ ↦ ∑' ρ : ℂ, nontrivialLogZeroTerm x ρ) Filter.atTop (Set.Icc a b) := by
-  have hs := (RiemannXi.summable_inversePowerZeroWeight (by norm_num only : (1 : ℝ) < 2)).mul_left b
-  apply tendstoUniformlyOn_tsum hs
-  intro ρ x hx
-  exact
-    (norm_nontrivialLogZeroTerm_le (ha.trans hx.1) ρ).trans
-      (mul_le_mul_of_nonneg_right hx.2 (RiemannXi.inversePowerZeroWeight_nonneg 2 ρ))
-
 /-- Each logarithmic zero term is continuous on a strictly positive closed
 interval. When it is nonzero, continuity follows from the complex power. -/
 theorem zero_term_continuous {a b : ℝ} (ha : 0 < a) (ρ : ℂ) :
