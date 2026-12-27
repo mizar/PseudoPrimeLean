@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxiliary656
 public import PseudoPrime.LLS.PaperStatements.MellinKernelExplicitFormula
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterPrimeTriviality

@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import Mathlib.Analysis.Complex.Exponential
 public import PseudoPrime.Analysis.IntegerIntervalComputed
 import PseudoPrime.Analysis.ExponentialFixedPointBounds

@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import PseudoPrime.Analysis.ExponentialTaylorRatio
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianLogPolyCurvature
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianBridgeAffine

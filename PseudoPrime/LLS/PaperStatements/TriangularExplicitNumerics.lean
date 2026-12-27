@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import PseudoPrime.LLS.PaperStatements.TriangularKernel
 public import Mathlib.Analysis.Complex.ExponentialBounds
 

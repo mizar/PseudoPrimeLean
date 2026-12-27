@@ -10,6 +10,7 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 import PseudoPrime.Analysis.ContinuousLogInterval
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.GoodHeight
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.BacklundAuxiliary
+import PseudoPrime.Compat.Exponential
 
 /-! # Continuous zeta arguments at good heights -/
 

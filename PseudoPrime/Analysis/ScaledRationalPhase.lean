@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import PseudoPrime.Analysis.RationalPhaseTaylor
 
 /-! # Certified range reduction with rounded phase squaring -/

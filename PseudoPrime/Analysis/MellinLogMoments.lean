@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.ComplexPower
 public import PseudoPrime.Analysis.MellinLogPowers
 
 /-! # Exact shifted logarithmic moments on the unit interval -/

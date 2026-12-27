@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.ComplexPower
 public import PseudoPrime.AnalyticNumberTheory.General.WeightedDirichletIntegrals
 
 /-! # Exact reflected Euler integrals for the adjustable two-pole kernel -/

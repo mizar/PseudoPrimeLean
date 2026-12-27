@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalLimit656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhaseCorrection656
 

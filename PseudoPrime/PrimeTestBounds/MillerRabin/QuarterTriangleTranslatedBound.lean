@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTriangleTranslatedSeries
 
 /-! # Uniform bound for the translated even digamma correction -/

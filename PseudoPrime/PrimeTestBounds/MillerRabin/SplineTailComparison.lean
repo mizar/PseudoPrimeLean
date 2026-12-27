@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal

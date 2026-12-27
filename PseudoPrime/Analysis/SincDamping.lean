@@ -8,6 +8,8 @@ module
 
 public import PseudoPrime.Analysis.SineMajorant
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import PseudoPrime.Compat.Exponential
+import PseudoPrime.Compat.ComplexPower
 
 /-! # Damped chord bound for the integrated zero term -/
 

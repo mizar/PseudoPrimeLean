@@ -12,6 +12,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaHalfStripLeftBoundary
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaHalfStripRight
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaEntireGrowth
+import PseudoPrime.Compat.Exponential
 
 /-! # Uniform zeta bound on a vertical strip -/
 

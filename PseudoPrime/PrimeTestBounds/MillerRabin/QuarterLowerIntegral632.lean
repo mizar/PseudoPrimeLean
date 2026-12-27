@@ -7,6 +7,7 @@ Authors: Mizar
 module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMain570
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMain570
+import PseudoPrime.Compat.Exponential
 
 /-! # The omitted lower integral in the quarter-square comparison -/
 

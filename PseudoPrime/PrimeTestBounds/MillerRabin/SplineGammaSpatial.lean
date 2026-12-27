@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineGammaFourier
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineGammaFourier
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineGammaTail

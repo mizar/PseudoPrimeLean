@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSquarePrefix
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareRecoveryWindow
+import PseudoPrime.Compat.Exponential
 
 /-! # Six-pole square recovery by partial summation -/
 

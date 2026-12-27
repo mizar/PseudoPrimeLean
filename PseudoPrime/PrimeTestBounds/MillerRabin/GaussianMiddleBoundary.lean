@@ -12,6 +12,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Log.Monotone
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import PseudoPrime.Compat.Exponential
 
 /-! # Chebyshev boundary errors for the middle Gaussian range -/
 

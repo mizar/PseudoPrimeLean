@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleMap
 
 /-! # Exact quarter-turn decomposition of a complex phase -/

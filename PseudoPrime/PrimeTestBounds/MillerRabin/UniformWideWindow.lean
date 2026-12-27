@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import PseudoPrime.PrimeTestBounds.MillerRabin.KorseltParameters
 

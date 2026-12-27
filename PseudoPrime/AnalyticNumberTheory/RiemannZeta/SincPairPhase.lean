@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZeroHeadOrdinateInterpolation
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 

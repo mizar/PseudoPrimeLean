@@ -9,6 +9,7 @@ module
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ChebyshevScale43
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.Real.Pi.Bounds
+import PseudoPrime.Compat.Exponential
 
 /-! # Explicit-formula scale conditions from logarithmic height 23.5 -/
 

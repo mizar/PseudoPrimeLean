@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import PseudoPrime.Analysis.BernsteinMoments
 public import PseudoPrime.Analysis.GammaExpRationalBounds
 public import Mathlib.Analysis.Calculus.Taylor

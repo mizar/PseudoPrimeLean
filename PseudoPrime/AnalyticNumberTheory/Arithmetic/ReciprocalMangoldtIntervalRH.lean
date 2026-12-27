@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedAbelInterval
 import Mathlib.Analysis.Complex.ExponentialBounds

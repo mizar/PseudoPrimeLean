@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.Exponential
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianLaplaceMoment
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianLaplaceMoment
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma

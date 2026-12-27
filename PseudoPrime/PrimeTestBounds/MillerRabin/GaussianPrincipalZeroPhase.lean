@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Compat.ComplexPower
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPrincipalZeroSum
 import Mathlib.Tactic.Ring
 
