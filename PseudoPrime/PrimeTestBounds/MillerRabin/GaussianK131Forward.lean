@@ -353,7 +353,7 @@ private theorem k131_log_psi_parts {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) {P
     exact Set.Icc_subset_Icc_left ha
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hD
   have hLip : LipschitzOnWith ⟨max C 0, le_max_right _ _⟩ P (Set.Icc a b) :=
-    Convex.lipschitzOnWith_of_nnNorm_deriv_le hP
+    Convex.lipschitzOnWith_of_nnnorm_deriv_le hP
       (fun t ht ↦ NNReal.coe_le_coe.mp ((hC t ht).trans (le_max_left _ _))) (convex_Icc _ _)
   have hPac : AbsolutelyContinuousOnInterval P a b :=
     LipschitzOnWith.absolutelyContinuousOnInterval (Set.uIcc_of_le hab ▸ hLip)

@@ -34,7 +34,8 @@ private theorem weighted_ordinate_integrable {a b : ℝ} (ha : 0 < a) (hab : a �
   apply ContinuousOn.intervalIntegrable_of_Icc hab
   intro t ht
   have h := Complex.continuousAt_ofReal_cpow_const t ρ (Or.inr (ha.trans_le ht.1).ne')
-  exact continuousWithinAt_const.mul (h.div_const ρ).continuousWithinAt.re
+  have hr := Complex.continuous_re.continuousAt.comp' (h.div_const ρ)
+  exact continuousWithinAt_const.mul hr.continuousWithinAt
 
 /-- A zero of nonnegative real part cannot equal -1. This supplies the
 nonvanishing hypothesis of the power antiderivative for each head term. -/
