@@ -122,7 +122,6 @@ private theorem retained_square_atom {r : ℝ} (hr : r ∈ Set.Icc 1028 1046) {n
   rw [ArithmeticFunction.vonMangoldt_apply_pow (by decide : 2 ≠ 0),
     ArithmeticFunction.vonMangoldt_apply_prime hprime, quarterWeight656, Nat.cast_pow,
     Real.sqrt_sq hp₀.le]
-  dsimp only
   have hh :=
     mul_le_mul hi (div_le_div_of_nonneg_right hshape (by norm_num only : (0 : ℝ) ≤ 120))
       (by norm_num only) (one_div_nonneg.mpr hp₀.le)

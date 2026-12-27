@@ -63,9 +63,7 @@ private theorem rising_slope :
 
 /-- The offset-corrected word evaluates the square of the signed sample polynomial. -/
 private theorem centered_eval : (centered : ℤ) = (refinedSamplePoly ^ 2).eval (2 ^ 128) := by
-  rw [centered]
-  dsimp only
-  simp only [spreadSamples, lane_spread_eq]
+  simp only [centered, spreadSamples, lane_spread_eq]
   exact refined_centered_eq refined_computed_input_eq rfl
 
 /-- Adding the same guard in each lane adds a repunit multiple to the evaluation. -/

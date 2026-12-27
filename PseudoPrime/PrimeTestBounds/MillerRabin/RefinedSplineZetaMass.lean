@@ -102,10 +102,11 @@ theorem refined_appendix_remainder_mass
     funext u
     dsimp only [g]
     by_cases hu : 0 ≤ u
-    · rw [refinedAppendixRemainder, ite_eq_left hu, Set.indicator_of_mem hu, mul_sub,
-        mul_left_comm (Real.exp _) refinedAppendixJump, ← Real.exp_add,
+    · rw [refinedAppendixRemainder, ite_eq_left hu, Set.indicator_of_mem (s := Set.Ici 0) hu,
+        mul_sub, mul_left_comm (Real.exp _) refinedAppendixJump, ← Real.exp_add,
         show -u / 2 + -u / 2 = -u by ring, sub_add_cancel]
-    · rw [refinedAppendixRemainder, ite_eq_right hu, Set.indicator_of_notMem hu, sub_zero, add_zero]
+    · rw [refinedAppendixRemainder, ite_eq_right hu, Set.indicator_of_notMem (s := Set.Ici 0) hu,
+        sub_zero, add_zero]
   rw [refinedAppendixMass, he,
     MeasureTheory.integral_add (weighted_refined_appendix_remainder_integrable hcontrols) hgi,
     hgint, add_sub_cancel_right]

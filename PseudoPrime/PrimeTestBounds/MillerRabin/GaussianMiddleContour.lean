@@ -867,7 +867,7 @@ public theorem middle_gamma_forward_moment (Q : Polynomial ℚ) {N : ℕ} (hQ : 
       MeasureTheory.integral_indicator measurableSet_Ioc]
     apply MeasureTheory.integral_congr_ae
     refine MeasureTheory.ae_of_all _ fun u ↦ ?_
-    by_cases hu : 0 < u
+    by_cases hu : u ∈ Set.Ioi (0 : ℝ)
     · rw [Set.indicator_of_mem hu]
       by_cases hu₂ : u ≤ 2 * z
       · rw [Set.indicator_of_mem (show u ∈ Set.Ioc 0 (2 * z) from ⟨hu, hu₂⟩),

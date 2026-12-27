@@ -565,7 +565,6 @@ private theorem refined_energy_block_eq (i n : ℕ) :
   | zero => simp only [refinedEnergyBlock, Finset.sum_range_zero, Nat.add_zero]
   | succ n ih =>
     rw [refinedEnergyBlock, refined_energy_next_eq]
-    dsimp only
     rw [ih, Finset.sum_range_succ']
     simp only [Nat.add_zero, Nat.add_right_comm i 1, Nat.add_assoc, add_comm]
     congr 1

@@ -243,7 +243,8 @@ lower-end correction to the zero sum. -/
 public theorem gaussian_six_pole_endpoint_weight {y : ℝ} (hy : 331 ≤ y) :
     quarterWeight656 (y ^ 2) 1 ≤ 1 / 600 := by
   have he := six_pole_endpoint_budget (six_pole_coord_ge_fourteen hy)
-  rw [quarterWeight656, one_div, Real.log_inv, sub_neg_eq_add, Real.sqrt_one, div_one, one_mul]
+  rw [quarterWeight656, one_div (y ^ 2), Real.log_inv, sub_neg_eq_add, Real.sqrt_one, div_one,
+    one_mul]
   have h := mul_le_mul_of_nonneg_left he (by norm_num only : (0 : ℝ) ≤ 5 / 3)
   convert h using 1 <;> ring
 

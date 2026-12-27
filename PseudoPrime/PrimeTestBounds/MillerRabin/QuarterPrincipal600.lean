@@ -726,7 +726,6 @@ theorem quarter_unit_weight_power {u : ℝ} (hu : 0 < u) :
     rw [← Real.exp_add, ← Real.exp_add]
     congr 1
     ring
-  dsimp only
   rw [he]
   norm_num only [show (2 * (7 / 5) : ℝ) = 14 / 5 by norm_num only,
     show (2 * (25 / 51) : ℝ) = 50 / 51 by norm_num only]
