@@ -36,37 +36,43 @@ theorem refined_sample_poly_coeff_zero {i : ℕ} (hi : 289279 ≤ i) : refinedSa
 theorem refined_sample_poly_degree : refinedSamplePoly.natDegree < 289279 :=
   Polynomial.ofFn_natDegree_lt (by decide) _
 
-/-- Squaring the signed sample polynomial gives the signed spline convolution coefficients. -/
+/-- Above degree `n` the coefficients vanish. If `i ≤ j` is outside the interval where both
+indices can be at most `n`, one factor in the coefficient product is therefore zero. -/
+private theorem coeff_mul_off_support (p : Polynomial ℤ) {n j i : ℕ}
+    (hz : ∀ {k : ℕ}, n + 1 ≤ k → p.coeff k = 0) (hi : i ∈ Finset.range (j + 1))
+    (ho : i ∉ Finset.Icc (j - n) (min j n)) : p.coeff i * p.coeff (j - i) = 0 := by
+  by_cases h : i ≤ n
+  · have hj : n < j - i :=
+      lt_of_not_ge fun hji ↦
+        ho
+          (Finset.mem_Icc.mpr
+            ⟨tsub_le_iff_tsub_le.mpr hji, le_min (Nat.le_of_lt_succ (Finset.mem_range.mp hi)) h⟩)
+    rw [hz hj, mul_zero]
+  · rw [hz (lt_of_not_ge h), zero_mul]
+
+/-- If the coefficients of a polynomial are given by `f` through degree `n` and vanish above
+`n`, the coefficient of its square is the convolution over the common support. Restrict the
+coefficient sum before inserting the spline's degree bound. -/
+private theorem square_coeff_of_support (p : Polynomial ℤ) (n j : ℕ) (f : ℕ → ℤ)
+    (hc : ∀ {i : ℕ}, i < n + 1 → p.coeff i = f i) (hz : ∀ {i : ℕ}, n + 1 ≤ i → p.coeff i = 0) :
+    (p ^ 2).coeff j = ∑ i ∈ Finset.Icc (j - n) (min j n), f i * f (j - i) := by
+  have hsub : Finset.Icc (j - n) (min j n) ⊆ Finset.range (j + 1) := fun _ hi ↦
+    Finset.mem_range.mpr (Nat.lt_succ_of_le ((Finset.mem_Icc.mp hi).2.trans (min_le_left _ _)))
+  rw [pow_two, Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, ←
+    Finset.sum_subset hsub (fun _ hi ho ↦ coeff_mul_off_support p hz hi ho)]
+  refine Finset.sum_congr rfl (fun i hi ↦ ?_)
+  obtain ⟨hl, hr⟩ := Finset.mem_Icc.mp hi
+  rw [hc (Nat.lt_succ_of_le (hr.trans (min_le_right _ _))),
+    hc (Nat.lt_succ_of_le (tsub_le_iff_tsub_le.mp hl))]
+
+/-- Squaring the signed sample polynomial gives the signed spline convolution coefficients.
+Specialize the support bound only after proving the identity, so kernel replay does not need
+to expand the sample range. -/
 theorem refined_sample_poly_square_coeff (j : ℕ) :
     (refinedSamplePoly ^ 2).coeff j = refinedSplineConvCoeff j := by
-  let s := Finset.Icc (j - 289278) (min j 289278)
-  have hsub : s ⊆ Finset.range (j + 1) := by
-    intro i hi
-    apply Finset.mem_range.mpr
-    exact Nat.lt_succ_of_le ((Finset.mem_Icc.mp hi).2.trans (min_le_left _ _))
-  have hzero (i : ℕ) (hi : i ∈ Finset.range (j + 1)) (his : i ∉ s) :
-    refinedSamplePoly.coeff i * refinedSamplePoly.coeff (j - i) = 0 := by
-    by_cases h : i < 289279
-    · have hj : 289279 ≤ j - i := by
-        refine Nat.le_of_not_gt (fun hn ↦ his ?_)
-        refine
-          Finset.mem_Icc.mpr
-            ⟨?_, le_min (Nat.le_of_lt_succ (Finset.mem_range.mp hi)) (Nat.le_of_lt_succ h)⟩
-        have hji : j ≤ 289278 + i :=
-          (Nat.sub_add_cancel (Nat.le_of_lt_succ (Finset.mem_range.mp hi))).ge.trans
-            (Nat.add_le_add_right (Nat.le_of_lt_succ hn) _)
-        exact (Nat.sub_le_iff_le_add).mpr (hji.trans_eq (Nat.add_comm _ _))
-      rw [refined_sample_poly_coeff_zero hj, mul_zero]
-    · rw [refined_sample_poly_coeff_zero (Nat.le_of_not_gt h), zero_mul]
-  rw [pow_two, Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, ←
-    Finset.sum_subset hsub hzero]
-  refine Finset.sum_congr rfl (fun i hi ↦ ?_)
-  have hI := Finset.mem_Icc.mp hi
-  have hr := hI.2.trans (min_le_right _ _)
-  have hl : j - i ≤ 289278 :=
-    (Nat.sub_le_iff_le_add).mpr (by simpa only [Nat.add_comm] using (Nat.sub_le_iff_le_add.mp hI.1))
-  rw [refined_sample_poly_coeff (Nat.lt_succ_of_le hr),
-    refined_sample_poly_coeff (Nat.lt_succ_of_le hl)]
+  exact
+    square_coeff_of_support refinedSamplePoly 289278 j (fun i ↦ refinedSplineSample (i + 1))
+      refined_sample_poly_coeff refined_sample_poly_coeff_zero
 
 /-- The guard offset used to pack the original signed sample heights. -/
 private theorem lifted_sample_nonneg (i : ℕ) :
