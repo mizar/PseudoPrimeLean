@@ -14,25 +14,14 @@ public import PseudoPrime.NumberTheory.Lindemann.RealLog
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- A nonzero rational multiple of the square of the logarithm of a natural
-number at least two is different from every natural number. An equality would
-give the transcendental logarithm a quadratic polynomial over the rationals. -/
+number at least two differs from every natural number. Dividing an equality
+by the coefficient would express the square as a rational number. -/
 public theorem rat_log_sq_ne_nat {n : ℕ} (hn : 2 ≤ n) {c : ℚ} (hc : c ≠ 0) (p : ℕ) :
     (c : ℝ) * Real.log n ^ 2 ≠ (p : ℝ) := by
   intro he
-  let q : Polynomial ℚ := Polynomial.monomial 2 c - Polynomial.C (p : ℚ)
-  have hq : q ≠ 0 := by
-    intro hz
-    have ht := congrArg (fun f : Polynomial ℚ ↦ f.coeff 2) hz
-    exact
-      hc
-        (by
-          simpa only [q, Polynomial.coeff_sub, Polynomial.coeff_monomial_same, Polynomial.coeff_C,
-            Nat.reduceEqDiff, ite_false, sub_zero, Polynomial.coeff_zero] using ht)
-  apply NumberTheory.Lindemann.transcendental_log_nat hn
-  refine ⟨q, hq, ?_⟩
-  simp only [q, map_sub, Polynomial.aeval_monomial, Polynomial.aeval_C]
-  change (c : ℝ) * Real.log n ^ 2 - ((p : ℚ) : ℝ) = 0
-  rw [Rat.cast_natCast, he, sub_self]
+  apply (NumberTheory.Lindemann.irrational_log_sq_nat hn).ne_rat ((p : ℚ) / c)
+  rw [Rat.cast_div, Rat.cast_natCast, eq_div_iff (Rat.cast_ne_zero.mpr hc), mul_comm]
+  exact he
 
 /-- For a nonzero rational coefficient, a rejecting prime within the quadratic
 logarithmic cutoff belongs to its strict interior. -/
