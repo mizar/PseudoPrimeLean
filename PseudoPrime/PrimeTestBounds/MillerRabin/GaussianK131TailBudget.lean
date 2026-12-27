@@ -10,8 +10,9 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131EndpointTails
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131EndpointBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import PseudoPrime.Analysis.ExponentialDyadic
 meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
-meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Log
+meta import PseudoPrime.Analysis.ExponentialDyadic
 
 /-! # Rational endpoint budget for the raw K131 interval -/
 
@@ -51,6 +52,16 @@ theorem k131_raw_tail_budget_sound {u b c cost : ℚ} (ha : 0 < 2 * Real.log (u 
     Rat.cast_ofNat] at h
   linarith only [h, raw_principal_error_lower ha hlog hc]
 
+/-- Three exponential comparisons imply the doubled log bounds at the endpoints and
+the nested lower bound at the right endpoint. The last comparison also gives positivity. -/
+private theorem tail_logs_of_exp {a b c l u : ℝ} (ha : Real.exp (a * 0.5) ≤ l)
+    (hb : u ≤ Real.exp (b * 0.5)) (hc : Real.exp (Real.exp c * 0.5) ≤ u) :
+    a ≤ 2 * Real.log l ∧ 2 * Real.log u ≤ b ∧ c ≤ Real.log (2 * Real.log u) := by
+  exact
+    ⟨Analysis.le_twice_log_of_exp ha,
+      Analysis.twice_log_le_of_exp ((Real.exp_pos _).trans_le hc) hb,
+      Analysis.le_log_twice_log_of_exp hc⟩
+
 /-- Rational enclosures for the added K131 cell from log 42410 to 42411. -/
 theorem k131_raw_extension_box :
     let l : ℚ := 1101568717 / 50000
@@ -63,12 +74,8 @@ theorem k131_raw_extension_box :
       (a : ℝ) ≤ 2 * Real.log (l : ℝ) ∧
       2 * Real.log (u : ℝ) ≤ (b : ℝ) ∧ (c : ℝ) ≤ Real.log (2 * Real.log (u : ℝ)) := by
   intro l u a b r c
-  refine ⟨by decide +kernel, ?_, ?_, ?_⟩
-  · dsimp only [a, l]
-    dyadic_interval [prec := 70]
-  · dsimp only [b, u]
-    dyadic_interval [prec := 70]
-  · dsimp only [c, u]
-    dyadic_interval [prec := 70]
+  refine ⟨by decide +kernel, ?_⟩
+  dsimp only [a, b, c, l, u]
+  apply tail_logs_of_exp <;> dyadic_interval [prec := 70]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

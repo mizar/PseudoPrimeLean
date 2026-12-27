@@ -17,8 +17,9 @@ import PseudoPrime.Analysis.ExponentialMomentTail
 import PseudoPrime.Analysis.ExponentialTaylorRatio
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic
+import PseudoPrime.Analysis.ExponentialDyadic
 meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
-meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Exp
+meta import PseudoPrime.Analysis.ExponentialDyadic
 
 /-! # Rational logarithm and root bounds at the K131 bridge endpoints -/
 

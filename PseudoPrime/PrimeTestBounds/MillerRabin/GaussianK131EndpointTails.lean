@@ -13,8 +13,9 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131CoeffCheck
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Constants
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Polynomials
 import Mathlib.Tactic
+import PseudoPrime.Analysis.ExponentialDyadic
 meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
-meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Log
+meta import PseudoPrime.Analysis.ExponentialDyadic
 
 /-! # Endpoint estimates for the two main K131 tail polynomials -/
 
@@ -29,7 +30,10 @@ private theorem left_endpoint_log :
   have hy : (465644807 / 400000 : ℝ) = ((465644807 / 400000 : ℚ) : ℝ) := by
     norm_num only [Rat.cast_div, Rat.cast_ofNat]
   rw [hy]
-  constructor <;> dyadic_interval [prec := 100]
+  constructor
+  · apply Analysis.le_twice_log_of_exp
+    dyadic_interval [prec := 100]
+  · apply Analysis.twice_log_le_of_exp <;> dyadic_interval [prec := 100]
 
 private theorem right_endpoint_log :
     2 * Real.log (1036273 / 250) ∈
@@ -38,7 +42,10 @@ private theorem right_endpoint_log :
   have hy : (1036273 / 250 : ℝ) = ((1036273 / 250 : ℚ) : ℝ) := by
     norm_num only [Rat.cast_div, Rat.cast_ofNat]
   rw [hy]
-  constructor <;> dyadic_interval [prec := 100]
+  constructor
+  · apply Analysis.le_twice_log_of_exp
+    dyadic_interval [prec := 100]
+  · apply Analysis.twice_log_le_of_exp <;> dyadic_interval [prec := 100]
 
 private def endpointVariationTerm (C : ℕ → ℚ) (a b : ℚ) (j : ℕ) : ℚ :=
   (if 0 ≤ C j then C j else 0) * (b ^ j - a ^ j)

@@ -15,8 +15,9 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.NumberTheory.DirichletCharacter.Basic
 import Mathlib.Tactic
+import PseudoPrime.Analysis.ExponentialDyadic
 meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
-meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Exp
+meta import PseudoPrime.Analysis.ExponentialDyadic
 
 /-! # Principal and square-recovery Chebyshev inputs for the affine K131 radius -/
 

@@ -11,8 +11,9 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131RoundedTail
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131RoundedTail
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131TailBudget
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131EndpointTails
+import PseudoPrime.Analysis.ExponentialDyadic
 meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
-meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Log
+meta import PseudoPrime.Analysis.ExponentialDyadic
 
 /-! # Logarithm and radius enclosures for the K131 tail partition -/
 
@@ -73,8 +74,8 @@ private theorem tail_boxes_geometry (row : TailBox) (h : row ∈ tailBoxes) :
     rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals
     dsimp only [tailBoxGeometry, tailBoxRadius]
-    refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, ?_, ?_, ?_⟩
-    all_goals dyadic_interval [prec := 70]
+    refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
+    apply tail_logs_of_exp <;> dyadic_interval [prec := 70]
 
 private def tailBoxesJoin (a b : ℕ) : List TailBox → Bool
   | [] => a == b
