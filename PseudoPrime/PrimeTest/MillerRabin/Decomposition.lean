@@ -117,18 +117,6 @@ theorem strongMillerRabinPass_not_of_prime_dvd {n p : ℕ} (hn : 1 < n) (hnOdd :
   have hcop : Nat.Coprime p n := (ZMod.isUnit_iff_coprime p n).mp hunit
   exact (hp.coprime_iff_not_dvd.mp hcop) hdiv
 
-/-- Every odd `n > 1` has a prime divisor whose residue violates both canonical pass
-branches. Choose a prime factor and apply `strongMillerRabinPass_not_of_prime_dvd`, then
-expand the negated pass condition. This is the unbounded factor-witness interface. -/
-theorem exists_prime_factor_strongMillerRabin_witness {n : ℕ} (hn : 1 < n) (hnOdd : Odd n) :
-    let (s, d) := Nat.maxPowDvdDiv 2 (n - 1)
-    ∃ p : ℕ,
-      Nat.Prime p ∧
-        p ∣ n ∧ (p : ZMod n) ^ d ≠ 1 ∧ ∀ j : ℕ, j < s → (p : ZMod n) ^ (2 ^ j * d) ≠ -1 := by
-  obtain ⟨p, hp, hdiv⟩ := Nat.exists_prime_and_dvd (Nat.ne_of_gt hn)
-  refine ⟨p, hp, hdiv, ?_⟩
-  exact not_strongMillerRabinPass_iff.mp (strongMillerRabinPass_not_of_prime_dvd hn hnOdd hp hdiv)
-
 /-- The executable single-base test returns `false` exactly when the canonical pass
 predicate fails. The proof uses the accepted-case equivalence and Boolean case analysis;
 finite certificates and explicit witness bounds consume this rejection interface. -/

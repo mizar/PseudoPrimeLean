@@ -26,18 +26,4 @@ theorem not_pass_of_outside_subgroup {n : ℕ} {H : Subgroup (ZMod n)ˣ}
   intro hpass
   exact houtside (hpassImage x hpass)
 
-/--
-A complete finite base range can certify primality of `n`.
-`hwitness` must supply a failing base `a ≤ bound` for every non-prime input, and `hpass` states
-that all bases in that range pass. Under an assumed non-primality, the supplied witness
-contradicts the distinct Boolean results. Analytic witness-bound theorems may discharge
-`hwitness`, but no GRH or range-completeness assumption is implicit in this theorem.
--/
-theorem prime_of_bounded_witnesses {n bound : ℕ}
-    (hwitness : ¬Nat.Prime n → ∃ a ≤ bound, strongMillerRabinWithBase n a = false)
-    (hpass : ∀ a ≤ bound, strongMillerRabinWithBase n a = true) : Nat.Prime n := by
-  by_contra h
-  obtain ⟨a, ha, hfalse⟩ := hwitness h
-  exact Bool.noConfusion ((hpass a ha).symm.trans hfalse)
-
 end PseudoPrime.PrimeTest

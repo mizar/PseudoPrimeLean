@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTest.MillerRabin.KorseltHalfExponent
-public import PseudoPrime.PrimeTest.MillerRabin.WitnessSubgroupCardinality
 
 /-! # Exact index four for three local half-exponent sign factors
 
@@ -43,47 +42,5 @@ theorem card_unitPowerImage_eq_two_of_local_half_odd {p E k : ℕ} [Fact p.Prime
     Nat.card (powMonoidHom E : (ZMod p)ˣ →* (ZMod p)ˣ).range = 2 := by
   rw [IsCyclic.card_powMonoidHom_range, Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
     totient_div_gcd_eq_two_of_local_half_odd hpOdd hk hE]
-
-/-- At an odd prime, a local half-exponent odd multiple has a negative-one preimage.
-The signs are distinct and the cyclic image has even cardinality two.
-This supplies the common negative fiber in the global index calculation. -/
-theorem exists_neg_one_root_of_local_half_odd {p E k : ℕ} [Fact p.Prime] [Fact (2 < p)]
-    (hpOdd : Odd p) (hk : Odd k) (hE : E = (p / 2) * k) : ∃ u : (ZMod p)ˣ, u ^ E = -1 := by
-  have hne : (-1 : (ZMod p)ˣ) ≠ 1 := fun h ↦ ZMod.neg_one_ne_one (congrArg Units.val h)
-  apply NumberTheory.exists_unit_pow_eq_neg_one_of_even_image hne
-  rw [totient_div_gcd_eq_two_of_local_half_odd hpOdd hk hE]
-
-/-- For three pairwise coprime odd primes, an exponent that is an odd multiple
-of every local half exponent has sign-subgroup index exactly four. Combine
-local negative roots by CRT and multiply the three two-element power images;
-the global sign fiber contributes one factor of two. This is the exact
-arithmetic index needed by the Gaussian three-prime witness branch. -/
-theorem signSubgroup_index_three_primes_eq_four {p q r E kp kq kr : ℕ} [Fact p.Prime] [Fact q.Prime]
-    [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)] (hpOdd : Odd p) (hqOdd : Odd q)
-    (hrOdd : Odd r) (hkp : Odd kp) (hkq : Odd kq) (hkr : Odd kr) (hEp : E = (p / 2) * kp)
-    (hEq : E = (q / 2) * kq) (hEr : E = (r / 2) * kr) (hpq : p.Coprime q) (hpr : p.Coprime r)
-    (hqr : q.Coprime r) : (signSubgroup (p * q * r) E).index = 4 := by
-  let : NeZero (p * q) := ⟨mul_ne_zero (NeZero.ne p) (NeZero.ne q)⟩
-  let : NeZero (p * q * r) := ⟨mul_ne_zero (NeZero.ne (p * q)) (NeZero.ne r)⟩
-  have hp : p.Prime := Fact.out
-  have hq : q.Prime := Fact.out
-  have hr : r.Prime := Fact.out
-  have hprod : 2 < p * q * r :=
-    (Fact.out : 2 < p).trans_le
-      ((Nat.le_mul_of_pos_right p hq.pos).trans (Nat.le_mul_of_pos_right (p * q) hr.pos))
-  let : Fact (2 < p * q * r) := ⟨hprod⟩
-  have hne : (-1 : (ZMod (p * q * r))ˣ) ≠ 1 := fun h ↦ ZMod.neg_one_ne_one (congrArg Units.val h)
-  have hrootpq :=
-    NumberTheory.exists_unit_pow_eq_neg_one_coprime_mul hpq
-      (exists_neg_one_root_of_local_half_odd hpOdd hkp hEp)
-      (exists_neg_one_root_of_local_half_odd hqOdd hkq hEq)
-  have hi :=
-    two_mul_index_signSubgroup_coprime_mul (hpr.mul_left hqr) hne hrootpq
-      (exists_neg_one_root_of_local_half_odd hrOdd hkr hEr)
-  rw [NumberTheory.card_unitPowerImage_coprime_mul hpq,
-    card_unitPowerImage_eq_two_of_local_half_odd hpOdd hkp hEp,
-    card_unitPowerImage_eq_two_of_local_half_odd hqOdd hkq hEq,
-    card_unitPowerImage_eq_two_of_local_half_odd hrOdd hkr hEr] at hi
-  linarith only [hi]
 
 end PseudoPrime.PrimeTest

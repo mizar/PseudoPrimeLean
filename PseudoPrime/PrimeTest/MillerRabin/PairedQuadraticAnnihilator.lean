@@ -75,16 +75,4 @@ theorem paired_quadraticCharacter_conductor {n p q : ℕ} [NeZero n] [Fact p.Pri
   · rw [hcp, hcq]
     exact hcop
 
-/-- Under the local half-exponent odd-multiple conditions, the actual
-common-sign annihilator contains a character with conductor p*q. Package the
-lifted quadratic product with its proved membership and exact conductor.
-This avoids passing externally supplied characters to the three-prime MR branch. -/
-theorem exists_paired_sign_annihilator_with_conductor {n p q E kp kq : ℕ} [NeZero n] [Fact p.Prime]
-    [Fact q.Prime] [Fact (2 < p)] [Fact (2 < q)] (hpOdd : Odd p) (hqOdd : Odd q) (hpn : p ∣ n)
-    (hqn : q ∣ n) (hkp : Odd kp) (hkq : Odd kq) (hEp : E = (p / 2) * kp) (hEq : E = (q / 2) * kq)
-    (hpq : p ≠ q) :
-    ∃ a : NumberTheory.subgroupAnnihilator (signSubgroup n E), a.val.conductor = p * q := by
-  refine ⟨⟨_, pairedQuadratic_sign_annihilator hpOdd hqOdd hpn hqn hkp hkq hEp hEq⟩, ?_⟩
-  exact paired_quadraticCharacter_conductor hpOdd hqOdd hpn hqn hpq
-
 end PseudoPrime.PrimeTest

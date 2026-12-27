@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTest.MillerRabin.LocalFermatIndexSize
+public import PseudoPrime.NumberTheory.UnitPowerCardinality
 
 /-! # Prime-square local arithmetic for finite-index MR bounds -/
 
@@ -38,18 +39,5 @@ theorem prime_le_local_square_powerKernel_index {n p : ℕ} (hn : 1 < n) (hp : p
     rw [hzero, zero_mul] at hkg
     exact Nat.sub_ne_zero_of_lt hp.one_lt hkg.symm
   exact (by rw [Nat.mul_one] : p = p * 1).trans_le (Nat.mul_le_mul_left p hk)
-
-/-- For p≤10^9 and n≥10^141, the prime-square local modulus satisfies
-(p²)²≤10^9*n. Compare fourth powers and use n≥10^27.
-This supplies the explicit arithmetic size gate for the local LLS transfer. -/
-theorem local_prime_square_size_of_finite_index {n p : ℕ} (hp : p ≤ 10 ^ 9) (hn : 10 ^ 141 ≤ n) :
-    (p ^ 2) ^ 2 ≤ 10 ^ 9 * n := by
-  have hb := Nat.pow_le_pow_left hp 4
-  have hn27 : 10 ^ 27 ≤ n :=
-    (Nat.pow_le_pow_right (by decide : 0 < 10) (by decide : 27 ≤ 141)).trans hn
-  have hm := Nat.mul_le_mul_left (10 ^ 9) hn27
-  rw [← pow_mul]
-  norm_num only at hb hm ⊢
-  exact hb.trans hm
 
 end PseudoPrime.PrimeTest

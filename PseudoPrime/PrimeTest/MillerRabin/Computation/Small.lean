@@ -300,23 +300,4 @@ theorem base_two_rejects_of_lt_3000_of_ne_2047 {n : ℕ} (hn : 1 < n) (hnOdd : O
   · exact (hnNotPrime hprime).elim
   · exact (hne hexception).elim
 
-/--
-For odd `n` with `1 < n < 2047`, the base-`2` Strong Miller–Rabin test accepts exactly
-the primes. The finite classification below `3000` supplies composite rejection, and the prime
-case follows from the general theorem for prime inputs.
--/
-theorem base_two_decides_prime_of_lt_2047 {n : ℕ} (hn : 1 < n) (hnOdd : Odd n) (hlt : n < 2047) :
-    strongMillerRabinWithBase n 2 = true ↔ Nat.Prime n := by
-  constructor
-  · intro hpass
-    by_contra hnot
-    have hrejected :=
-      base_two_rejects_of_lt_3000_of_ne_2047 hn hnOdd hnot (Nat.lt_trans hlt (by norm_num only))
-        (Nat.ne_of_lt hlt)
-    rw [hrejected] at hpass
-    contradiction
-  · intro hp
-    apply strongMillerRabinBase2_of_prime_of_ne_two hp
-    exact fun h ↦ (by decide : ¬Odd (2 : ℕ)) (h ▸ hnOdd)
-
 end PseudoPrime.PrimeTest

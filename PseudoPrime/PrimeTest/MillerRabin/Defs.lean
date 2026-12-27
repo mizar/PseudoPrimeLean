@@ -9,7 +9,6 @@ module
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Data.ZMod.Basic
-public import PseudoPrime.PrimeTest.Precheck
 
 /-!
 # Strong Miller–Rabin definitions
@@ -61,21 +60,6 @@ theorem zmodPow_eq_pow (n a r : ℕ) : zmodPow n a r = (a : ZMod n) ^ r := by
   | zero => rw [npowBinRec_zero, pow_zero]
   | succ r ih => rw [npowBinRec_succ, pow_succ, ih]
 
-/--
-For any n,a,r, executable and proof-side exponentiation agree.
-Rewrite both to ordinary power; this transfers the finite Miller-Rabin condition.
--/
-theorem zmodPow_eq_zmodPowProof (n a r : ℕ) : zmodPow n a r = zmodPowProof n a r := by
-  rw [zmodPow_eq_pow, zmodPowProof_eq_pow]
-
-/--
-For every m, 2^(padicValNat 2 m) times Nat.divMaxPow m 2 equals m.
-Apply the natural factorization theorem, including m=0.
-Nonzero-input oddness is supplied separately when decomposing Miller-Rabin exponents.
--/
-theorem twoAdicPart_mul_oddPart (m : ℕ) : 2 ^ padicValNat 2 m * Nat.divMaxPow m 2 = m := by
-  exact (Nat.mul_comm _ _).trans (Nat.divMaxPow_mul_pow_padicValNat 2 m)
-
 /-- For nonzero m, removing its maximal power of two leaves an odd quotient.
 Use coprimality with two and the maximal-power nondivisibility theorem.
 This establishes the odd-part premise used in Miller-Rabin exponent decompositions. -/
@@ -94,15 +78,6 @@ def IsStrongMillerRabinProbablePrime (n a : ℕ) : Prop :=
   zmodPowProof n a d = 1 ∨ ∃ r ∈ List.range s, zmodPowProof n a (d * 2 ^ r) = n - 1
 
 /--
-Executable finite strong condition using zmodPow in place of proof-side power.
-The alternatives are a^d=1 or a^(d*2^r)=n-1 for r in List.range s, where n-1=2^s d.
-No small-input guard is included; the equivalence lemma connects this to the specification.
--/
-def IsStrongMillerRabinProbablePrimeFast (n a : ℕ) : Prop :=
-  let (s, d) := Nat.maxPowDvdDiv 2 (n - 1)
-  zmodPow n a d = 1 ∨ ∃ r ∈ List.range s, zmodPow n a (d * 2 ^ r) = n - 1
-
-/--
 Decide the finite strong Miller-Rabin condition for the explicit natural base a.
 Binary modular powers test a^d=1 or a^(d*2^r)=n-1 over r<s in n-1=2^s d.
 A true result is a probable-prime pass; small-input classification is provided by wrappers.
@@ -112,30 +87,10 @@ def strongMillerRabinWithBase (n a : ℕ) : Bool :=
   decide (zmodPow n a d = 1 ∨ ∃ r ∈ List.range s, zmodPow n a (d * 2 ^ r) = n - 1)
 
 /--
-For any n and a, fast and proof-side finite strong conditions are equivalent.
-Rewrite every executable power with its correctness theorem.
-This permits the executable Boolean contract to use the algebraic specification.
--/
-theorem isStrongMillerRabinProbablePrimeFast_iff {n a : ℕ} :
-    IsStrongMillerRabinProbablePrimeFast n a ↔ IsStrongMillerRabinProbablePrime n a := by
-  simp only [IsStrongMillerRabinProbablePrimeFast, IsStrongMillerRabinProbablePrime,
-    zmodPow_eq_zmodPowProof]
-
-/--
 Specialize the unguarded strong Miller-Rabin Boolean condition to base two.
 This component is used by BPSW; its prechecked wrapper handles exceptional small inputs.
 -/
 def strongMillerRabinBase2 (n : ℕ) : Bool :=
   strongMillerRabinWithBase n 2
-
-/--
-Apply the common primality precheck, then run base-two Miller-Rabin only on none.
-A precheck result is returned directly; otherwise a probable-prime pass remains uncertified.
-The wrapper supplies the one-sided primality-test interface.
--/
-def strongMillerRabinBase2WithPrecheck (n : ℕ) : Bool :=
-  match primalityPrecheck n with
-  | some result => result
-  | none => strongMillerRabinBase2 n
 
 end PseudoPrime.PrimeTest

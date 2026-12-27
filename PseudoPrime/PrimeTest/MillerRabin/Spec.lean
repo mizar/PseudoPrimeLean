@@ -28,14 +28,4 @@ theorem strongMillerRabinWithBase_eq_true_iff {n a : ℕ} :
   simp only [strongMillerRabinWithBase, IsStrongMillerRabinProbablePrime, zmodPow_eq_pow,
     zmodPowProof_eq_pow, decide_eq_true_eq]
 
-/--
-The base-two executable accepts `n` exactly when the finite Strong condition holds at base `2`.
-No primality or parity hypothesis is needed for this totalized equivalence. The proof is the
-general-base specification specialized to `a = 2`. Prechecked wrappers use this bridge to
-connect their arithmetic branch with the mathematical Strong Miller–Rabin condition.
--/
-theorem strongMillerRabinBase2_eq_true_iff {n : ℕ} :
-    strongMillerRabinBase2 n = true ↔ IsStrongMillerRabinProbablePrime n 2 := by
-  exact strongMillerRabinWithBase_eq_true_iff
-
 end PseudoPrime.PrimeTest

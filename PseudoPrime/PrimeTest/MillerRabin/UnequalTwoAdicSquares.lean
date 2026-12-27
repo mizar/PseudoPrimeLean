@@ -6,8 +6,9 @@ Authors: Mizar
 
 module
 
-import PseudoPrime.NumberTheory.TwoAdic
 public import PseudoPrime.PrimeTest.MillerRabin.KorseltSignIndex
+public import PseudoPrime.NumberTheory.TwoAdic
+public import PseudoPrime.NumberTheory.UnitPowerCardinality
 
 /-! # Passing residues at prime factors with unequal two-adic valuations
 

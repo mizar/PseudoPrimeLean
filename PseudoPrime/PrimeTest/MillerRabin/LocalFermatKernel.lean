@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTest.MillerRabin.WitnessSubgroupCardinality
+public import PseudoPrime.PrimeTest.MillerRabin.Decomposition
 
 /-! # Local power-kernel transfer for strong MR passes
 

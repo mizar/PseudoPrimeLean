@@ -39,21 +39,6 @@ private theorem pow_two_adic_eq_one_or_neg_one {F : Type*} [Field F] (x : F) :
             ⟨r, List.mem_range.mpr (Nat.lt_trans (List.mem_range.mp hr) (Nat.lt_succ_self s)), hxr⟩
     · exact Or.inr ⟨s, List.mem_range.mpr (Nat.lt_succ_self s), hneg⟩
 
-/--
-For every natural `p`, decompose `p-1` as its odd-part quotient times its power of
-two. No primality assumption is required for this identity. Commuting the standard decomposition
-puts it in the exponent order used by prime-modulus acceptance.
--/
-theorem sub_eq_oddPart_mul_twoAdicPart {p : ℕ} :
-    p - 1 = Nat.divMaxPow (p - 1) 2 * 2 ^ padicValNat 2 (p - 1) := by
-  rw [Nat.mul_comm]
-  exact (twoAdicPart_mul_oddPart (p - 1)).symm
-
-/-- The odd exponent in the prime decomposition is genuinely odd. -/
-theorem prime_oddPart_odd {p : ℕ} (hp : p.Prime) : Odd (Nat.divMaxPow (p - 1) 2) := by
-  apply oddPart_odd
-  exact Nat.sub_ne_zero_of_lt hp.one_lt
-
 /-- A base coprime to prime `p` satisfies the proof-side strong condition.
 Fermat's power equation and `pow_two_adic_eq_one_or_neg_one` give an accepted stage;
 the executable prime-acceptance theorem consumes this result. -/
@@ -97,28 +82,5 @@ theorem strongMillerRabinBase2_of_prime_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 
   rcases (Nat.dvd_prime (by decide : Nat.Prime 2)).mp hdiv with hone | htwo
   · exact hp.ne_one hone
   · exact hp2 htwo
-
-/-- The prechecked base-2 test accepts every prime, including `2`. -/
-theorem strongMillerRabinBase2WithPrecheck_of_prime {p : ℕ} (hp : p.Prime) :
-    strongMillerRabinBase2WithPrecheck p = true := by
-  rcases eq_or_ne p 2 with rfl | hp2
-  · rw [strongMillerRabinBase2WithPrecheck, primalityPrecheck_two]
-  · have hlt : 2 < p := lt_of_le_of_ne hp.two_le (Ne.symm hp2)
-    have hodd : Odd p := hp.odd_iff.mpr hlt
-    rw [strongMillerRabinBase2WithPrecheck,
-      primalityPrecheck_none_of_odd (by exact hlt) hodd hp.not_isSquare]
-    exact strongMillerRabinBase2_of_prime_of_ne_two hp hp2
-
-/-- The prechecked base-2 test satisfies the common primality-test interface. -/
-theorem strongMillerRabinBase2WithPrecheck_spec :
-    PrimalityTestSpec strongMillerRabinBase2WithPrecheck := by
-  constructor
-  · rw [strongMillerRabinBase2WithPrecheck, primalityPrecheck_zero]
-  · rw [strongMillerRabinBase2WithPrecheck, primalityPrecheck_one]
-  · rw [strongMillerRabinBase2WithPrecheck, primalityPrecheck_two]
-  · intro n hn2 heven
-    rw [strongMillerRabinBase2WithPrecheck, primalityPrecheck_even_false hn2 heven]
-  · intro n hn
-    exact strongMillerRabinBase2WithPrecheck_of_prime hn
 
 end PseudoPrime.PrimeTest

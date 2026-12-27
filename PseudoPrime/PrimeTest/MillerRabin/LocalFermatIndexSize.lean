@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTest.MillerRabin.LocalFermatKernel
 public import PseudoPrime.NumberTheory.ProductFermatKernel
+public import PseudoPrime.PrimeTest.MillerRabin.WitnessSubgroup
 
 /-! # Local Fermat index controls prime-factor size
 
@@ -51,21 +52,6 @@ theorem primeFactor_sq_le_powerKernel_index {p m : ℕ} [Fact p.Prime] (hm : 1 <
   rw [Subgroup.index_ker, IsCyclic.card_powMonoidHom_range, Nat.card_eq_fintype_card,
     ZMod.card_units_eq_totient, Nat.totient_prime (Fact.out : p.Prime)]
   exact prime_factor_square_le_local_gcd_quotient_mul (Fact.out : p.Prime).one_lt hm
-
-/-- A sign subgroup lies in the ambient Fermat subgroup when twice its
-exponent divides n-1. A common sign raised to an even multiple is one.
-This supplies the containment needed by the local index transfer. -/
-theorem signSubgroup_le_fermatSubgroup_of_two_mul_dvd {n E : ℕ} (hdiv : 2 * E ∣ n - 1) :
-    signSubgroup n E ≤ fermatSubgroup n := by
-  intro u hu
-  change u ^ E = 1 ∨ u ^ E = -1 at hu
-  obtain ⟨k, hk⟩ := hdiv
-  change u ^ (n - 1) = 1
-  rw [hk, Nat.mul_comm 2 E, Nat.mul_assoc, pow_mul]
-  rcases hu with h | h
-  · rw [h, one_pow]
-  · rw [h]
-    exact Even.neg_one_pow ⟨k, two_mul k⟩
 
 /-- At any nonzero divisor modulus, the ambient-predecessor power-kernel
 index is at most the index of an ambient subgroup lying in the Fermat subgroup.

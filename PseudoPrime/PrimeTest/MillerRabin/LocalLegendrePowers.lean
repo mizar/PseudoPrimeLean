@@ -53,21 +53,4 @@ theorem legendre_eq_sign_of_half_mul_odd_power {p k : ℕ} [Fact p.Prime] [Fact 
       exact False.elim (hne hpow.symm)
     · exact h
 
-/-- If one exponent is an odd multiple of both local half exponents and gives
-the same sign at two odd primes, the product of their Legendre symbols is one.
-Identify each symbol with the shared sign and square the sign.
-This supplies triviality of paired local quadratic characters on common-sign inputs. -/
-theorem legendre_pair_mul_eq_one_of_common_sign_power {p q E kp kq : ℕ} [Fact p.Prime]
-    [Fact q.Prime] [Fact (2 < p)] [Fact (2 < q)] {a σ : ℤ} (ha : (a : ZMod p) ≠ 0)
-    (hb : (a : ZMod q) ≠ 0) (hkp : Odd kp) (hkq : Odd kq) (hσ : σ = 1 ∨ σ = -1)
-    (hEp : E = (p / 2) * kp) (hEq : E = (q / 2) * kq) (hpowp : (a : ZMod p) ^ E = (σ : ZMod p))
-    (hpowq : (a : ZMod q) ^ E = (σ : ZMod q)) : legendreSym p a * legendreSym q a = 1 := by
-  rw [hEp] at hpowp
-  rw [hEq] at hpowq
-  rw [legendre_eq_sign_of_half_mul_odd_power ha hkp hσ hpowp,
-    legendre_eq_sign_of_half_mul_odd_power hb hkq hσ hpowq]
-  rcases hσ with hσ | hσ
-  · rw [hσ, one_mul]
-  · rw [hσ, neg_mul_neg, one_mul]
-
 end PseudoPrime.PrimeTest
