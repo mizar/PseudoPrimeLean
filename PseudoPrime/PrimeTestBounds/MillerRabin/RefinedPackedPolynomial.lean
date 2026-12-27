@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.PackedLaneMask
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedConvolutionWindow
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedConvolutionWindow
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedConvolution
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineHeightBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -35,35 +36,6 @@ theorem refined_sample_poly_coeff_zero {i : ℕ} (hi : 289279 ≤ i) : refinedSa
 /-- All sample terms have degree strictly less than the number of interior knots. -/
 theorem refined_sample_poly_degree : refinedSamplePoly.natDegree < 289279 :=
   Polynomial.ofFn_natDegree_lt (by decide) _
-
-/-- Above degree `n` the coefficients vanish. If `i ≤ j` is outside the interval where both
-indices can be at most `n`, one factor in the coefficient product is therefore zero. -/
-private theorem coeff_mul_off_support (p : Polynomial ℤ) {n j i : ℕ}
-    (hz : ∀ {k : ℕ}, n + 1 ≤ k → p.coeff k = 0) (hi : i ∈ Finset.range (j + 1))
-    (ho : i ∉ Finset.Icc (j - n) (min j n)) : p.coeff i * p.coeff (j - i) = 0 := by
-  by_cases h : i ≤ n
-  · have hj : n < j - i :=
-      lt_of_not_ge fun hji ↦
-        ho
-          (Finset.mem_Icc.mpr
-            ⟨tsub_le_iff_tsub_le.mpr hji, le_min (Nat.le_of_lt_succ (Finset.mem_range.mp hi)) h⟩)
-    rw [hz hj, mul_zero]
-  · rw [hz (lt_of_not_ge h), zero_mul]
-
-/-- If the coefficients of a polynomial are given by `f` through degree `n` and vanish above
-`n`, the coefficient of its square is the convolution over the common support. Restrict the
-coefficient sum before inserting the spline's degree bound. -/
-private theorem square_coeff_of_support (p : Polynomial ℤ) (n j : ℕ) (f : ℕ → ℤ)
-    (hc : ∀ {i : ℕ}, i < n + 1 → p.coeff i = f i) (hz : ∀ {i : ℕ}, n + 1 ≤ i → p.coeff i = 0) :
-    (p ^ 2).coeff j = ∑ i ∈ Finset.Icc (j - n) (min j n), f i * f (j - i) := by
-  have hsub : Finset.Icc (j - n) (min j n) ⊆ Finset.range (j + 1) := fun _ hi ↦
-    Finset.mem_range.mpr (Nat.lt_succ_of_le ((Finset.mem_Icc.mp hi).2.trans (min_le_left _ _)))
-  rw [pow_two, Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, ←
-    Finset.sum_subset hsub (fun _ hi ho ↦ coeff_mul_off_support p hz hi ho)]
-  refine Finset.sum_congr rfl (fun i hi ↦ ?_)
-  obtain ⟨hl, hr⟩ := Finset.mem_Icc.mp hi
-  rw [hc (Nat.lt_succ_of_le (hr.trans (min_le_right _ _))),
-    hc (Nat.lt_succ_of_le (tsub_le_iff_tsub_le.mp hl))]
 
 /-- Squaring the signed sample polynomial gives the signed spline convolution coefficients.
 Specialize the support bound only after proving the identity, so kernel replay does not need
