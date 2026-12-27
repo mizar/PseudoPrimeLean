@@ -461,33 +461,29 @@ private theorem weaken_edge {s t : Edge}
     rw [← hn] at hy
     exact (not_lt_of_ge hx hy).elim
 
-/-- At every index below the first set bit, the bit is false. -/
-private theorem bit_before_first {n i : ℕ} (h : i < n.trailingZeros) : n.testBit i = false := by
-  induction n using Nat.div2Induction generalizing i with
-  | ind n ih =>
-    by_cases hn : n = 0
-    · rw [hn, Nat.zero_testBit]
-    rw [Nat.trailingZeros_def, ite_eq_right hn] at h
-    by_cases he : n % 2 = 0
+/-- Search at most `k` bits of `z` for the first set bit. An empty mask skips the whole
+window. Otherwise a zero low bit consumes one position and halves the remaining mask. -/
+private def nextBit : ℕ → ℕ → ℕ
+  | _, 0 => 0
+  | z, k + 1 => if z = 0 then k + 1 else if z % 2 = 0 then nextBit (z / 2) k + 1 else 0
+
+/-- A bounded bit search excludes all earlier indices. -/
+private theorem bit_before_next {z k i : ℕ} (h : i < nextBit z k) : z.testBit i = false := by
+  induction k generalizing z i with
+  | zero => exact (Nat.not_lt_zero i h).elim
+  | succ k ih =>
+    by_cases hz : z = 0
+    · rw [hz, Nat.zero_testBit]
+    rw [nextBit, ite_eq_right hz] at h
+    by_cases he : z % 2 = 0
     · rw [ite_eq_left he] at h
       cases i with
       | zero => exact Nat.mod_two_eq_zero_iff_testBit_zero.mp he
       | succ i =>
         rw [Nat.testBit_succ]
-        exact ih (Nat.pos_of_ne_zero hn) (Nat.lt_of_succ_lt_succ h)
+        exact ih (Nat.lt_of_succ_lt_succ h)
     · rw [ite_eq_right he] at h
-      exact False.elim (Nat.not_lt_zero i h)
-
-/-- Return the first set-bit index capped by the remaining width. -/
-private def nextBit (z k : ℕ) : ℕ :=
-  if z = 0 then k else min k z.trailingZeros
-
-/-- A bounded bit search excludes all earlier indices. -/
-private theorem bit_before_next {z k i : ℕ} (h : i < nextBit z k) : z.testBit i = false := by
-  by_cases hz : z = 0
-  · rw [hz, Nat.zero_testBit]
-  rw [nextBit, ite_eq_right hz] at h
-  exact bit_before_first (Nat.lt_of_lt_of_le h (Nat.min_le_right _ _))
+      exact (Nat.not_lt_zero i h).elim
 
 /-- Searching a shifted mask certifies each intervening position in the original mask. -/
 private theorem shifted_bit_before_next {z start k i : ℕ} (h : i < nextBit (z >>> start) k) :
