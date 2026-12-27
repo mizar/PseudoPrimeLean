@@ -9,7 +9,8 @@ module
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LogResidueBoundGeneral
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ReciprocalResidueBoundGeneral
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ReciprocalWeightedLowerBound
-public import PseudoPrime.LLS.ExplicitFormula
+public import PseudoPrime.LLS.Lemma21
+public import PseudoPrime.LLS.Lemma23
 
 /-!
 # RH-conditional Riemann weighted-sum bounds

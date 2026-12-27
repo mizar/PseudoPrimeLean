@@ -115,41 +115,6 @@ theorem summable_kernelZeroTerm (K : MellinKernel) {q : ℕ} [NeZero q] (hq : 2 
   have hs := AnalyticNumberTheory.DirichletL.summable_divisor_div_normSq hq hGRH hp hne hinv
   exact (hs.mul_left C).of_norm_bounded (norm_kernelZeroTerm_le K hGRH hp hne hinv hC hb)
 
-/-- Under GRH, let q ≥ 2 and let χ be primitive with χ ≠ 1 and χ⁻¹ ≠ 1.
-A positive constant C bounding the imaginary-axis kernel by `C / (1 + t²)` bounds
-the total sum of term norms by C times the inverse-norm-square divisor sum.
-Sum the pointwise inequality using the two absolute convergence results.
-This retains the chosen decay constant in the quantitative zero estimate. -/
-theorem tsum_norm_kernelZeroTerm_le (K : MellinKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
-    {χ : DirichletCharacter ℂ q} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {C : ℝ} (hC : 0 < C)
-    (hb : ∀ t : ℝ, ‖K.function (Complex.I * t)‖ ≤ C / (1 + t ^ 2)) :
-    ∑' ρ : ℂ, ‖K.kernelZeroTerm χ ρ‖ ≤
-      C *
-        ∑' ρ : ℂ,
-          (MeromorphicOn.divisor (DirichletCharacter.completedLFunction χ) Set.univ ρ : ℝ) /
-            Complex.normSq ρ := by
-  have hs := AnalyticNumberTheory.DirichletL.summable_divisor_div_normSq hq hGRH hp hne hinv
-  have ht :=
-    Summable.tsum_le_tsum (norm_kernelZeroTerm_le K hGRH hp hne hinv hC hb)
-      (summable_kernelZeroTerm K hq hGRH hp hne hinv).norm (hs.mul_left C)
-  simpa only [tsum_mul_left] using ht
-
-open PseudoPrime.AnalyticNumberTheory.DirichletL in
-/-- Under GRH, for q ≥ 2 and a primitive χ with χ ≠ 1 and χ⁻¹ ≠ 1, a positive
-imaginary-axis decay constant C gives absolute kernel zero mass at most
-`2 C abs (primitiveBRe χ)`. Apply the divisor-mass comparison and rewrite the
-inverse-norm-square sum by the Hadamard identity. This gives the zero estimate
-in terms of the character's Hadamard constant. -/
-theorem tsum_norm_kernelZeroTerm_le_BRe (K : MellinKernel) {q : ℕ} [NeZero q] (hq : 2 ≤ q)
-    {χ : DirichletCharacter ℂ q} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {C : ℝ} (hC : 0 < C)
-    (hb : ∀ t : ℝ, ‖K.function (Complex.I * t)‖ ≤ C / (1 + t ^ 2)) :
-    ∑' ρ : ℂ, ‖K.kernelZeroTerm χ ρ‖ ≤ C * (2 * |primitiveBRe χ|) := by
-  have h := tsum_norm_kernelZeroTerm_le K hq hGRH hp hne hinv hC hb
-  rw [tsum_invNormSq_eq_abs_BRe_GRH hq hGRH hp hne hinv] at h
-  exact h
-
 /-- The divisor-weighted kernel value at `i Im ρ`, multiplied by the phase `x^(i Im ρ)`.
 It is defined for every real x, character of nonzero modulus, and complex point.
 For x > 0 the phase has norm one; for nonprincipal characters the divisor weights

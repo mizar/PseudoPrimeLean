@@ -12,6 +12,7 @@ public import PseudoPrime.AnalyticNumberTheory.General.TriangularMellinInversion
 public import PseudoPrime.AnalyticNumberTheory.General.TriangularMellinContour
 public import PseudoPrime.LLS.PaperStatements.TheoreticalKernelProfiles
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import PseudoPrime.LLS.PaperStatements.PaperDefinitions
 
 /-! # Triangular kernel mass from its Mellin transform
 

@@ -128,40 +128,4 @@ theorem weightedComparison_core_bounds (h21 : LLSRiemannWeightedLowerBound)
     re_characterReciprocalSum_ge_of_defect_le h24 ψ hX2 hcore.reciprocalDefect_le,
     hcore.zeroMass_le, hcore.logWeighted_le⟩
 
-/-!
-## Comparison at the Part 2 cutoff
-
-At X = (log q)², nonpositive defects suffice to use the Riemann lower bounds without a loss.
-The specialization below takes both defect-bound parameters to be zero.
--/
-
-/-- For a character χ modulo nonzero q, both defects at X = (log q)² are nonpositive.
-This predicate supplies the defect fields of the Part 2 core with dS = dR = 0;
-it requires upper bounds by zero rather than equality of the defects to zero. -/
-def LLSWeightedComparisonS2Defects (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) : Prop :=
-  weightedLogDefect χ ((Real.log q) ^ 2) ≤ 0 ∧ weightedReciprocalDefect χ ((Real.log q) ^ 2) ≤ 0
-
-/-- Given the two Riemann lower bounds, 1 < (log q)², 2 ≤ (log q)², and a comparison core
-with zero defect bounds, obtain the logarithmic and reciprocal lower bounds, the inequality
-for b, and the logarithmic upper bound at the Part 2 cutoff. The proof specializes the general
-comparison and simplifies subtraction of the zero defect-bound parameters. -/
-theorem weightedComparison_core_bounds_S2 (h21 : LLSRiemannWeightedLowerBound)
-    (h24 : LLSRiemannReciprocalLowerBound) {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
-    (hq1 : 1 < (Real.log q) ^ 2) (hq2 : 2 ≤ (Real.log q) ^ 2) {b eS : ℝ}
-    (hcore : LLSWeightedComparisonCore χ ((Real.log q) ^ 2) b 0 0 eS) :
-    riemannLogLowerAt ((Real.log q) ^ 2) ≤
-        (AnalyticNumberTheory.Arithmetic.characterLogWeightedSum ((Real.log q) ^ 2) χ).re ∧
-      Real.log ((Real.log q) ^ 2) - 8 / 5 ≤
-        (AnalyticNumberTheory.Arithmetic.characterReciprocalWeightedSum ((Real.log q) ^ 2) χ).re ∧
-      (1 - 1 / Real.sqrt ((Real.log q) ^ 2)) ^ 2 * b ≤
-        (1 / 2) * (1 - 1 / (Real.log q) ^ 2) * Real.log ((q : ℝ) / Real.pi) -
-          (AnalyticNumberTheory.Arithmetic.characterReciprocalWeightedSum ((Real.log q) ^ 2) χ).re -
-          1 / 4 ∧
-      (AnalyticNumberTheory.Arithmetic.characterLogWeightedSum ((Real.log q) ^ 2) χ).re ≤
-        (2 * Real.sqrt ((Real.log q) ^ 2) + 2 + Real.log ((Real.log q) ^ 2)) * b +
-          (1 / 2) * Real.log ((q : ℝ) / Real.pi) * Real.log ((Real.log q) ^ 2) +
-          eS := by
-  have h := weightedComparison_core_bounds h21 h24 hq1 hq2 hcore
-  simpa only [Real.log_pow, Nat.cast_ofNat, tsub_le_iff_right, one_div, sub_zero] using h
-
 end PseudoPrime.LLS

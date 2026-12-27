@@ -82,33 +82,6 @@ theorem summable_zetaOscillatingZeroTerm (K : MellinKernel) (hRH : RiemannHypoth
     (summable_zetaKernelZeroTerm K hRH).norm.of_norm_bounded
       (fun ρ => (norm_zetaOscillatingZeroTerm K hx ρ).le)
 
-/-- Under RH, a positive constant bounds the norm of the oscillatory xi zero sum
-at every positive scale. Absolute summability and the triangle inequality bound it
-by the fixed unmodulated absolute mass. This supplies a bounded zero contribution
-to the principal-character remainder in Lemma 6.1. -/
-theorem exists_norm_tsum_zetaOscillatingZeroTerm_le (K : MellinKernel) (hRH : RiemannHypothesis) :
-    ∃ C : ℝ, 0 < C ∧ ∀ {x : ℝ}, 0 < x → ‖∑' ρ, K.zetaOscillatingZeroTerm x ρ‖ ≤ C := by
-  let M := ∑' ρ, ‖K.zetaKernelZeroTerm ρ‖
-  have hM : 0 ≤ M := tsum_nonneg (fun ρ => norm_nonneg _)
-  refine ⟨M + 1, add_pos_of_nonneg_of_pos hM zero_lt_one, ?_⟩
-  intro x hx
-  have h : ‖∑' ρ, K.zetaOscillatingZeroTerm x ρ‖ ≤ M := by
-    calc
-      _ ≤ ∑' ρ, ‖K.zetaOscillatingZeroTerm x ρ‖ :=
-        norm_tsum_le_tsum_norm (summable_zetaOscillatingZeroTerm K hRH hx).norm
-      _ = M := tsum_congr (norm_zetaOscillatingZeroTerm K hx)
-  exact h.trans (le_add_of_nonneg_right zero_le_one)
-
-/-- To the right of one, the weighted negative zeta logarithmic derivative splits
-into the xi part and the pole and shifted-gamma terms. Rewrite the existing xi
-completion identity and distribute the weight. This identifies the principal contour. -/
-theorem zeta_logDeriv_xi_pole_gamma {s : ℂ} (hs : 1 < s.re) (w : ℂ) :
-    -logDeriv riemannZeta s * w =
-      -logDeriv PseudoPrime.AnalyticNumberTheory.RiemannXi.riemannXi s * w +
-        (1 / (s - 1) - Complex.log (Real.pi : ℂ) / 2 + Complex.digamma (s / 2 + 1) / 2) * w := by
-  rw [PseudoPrime.AnalyticNumberTheory.RiemannXi.logDeriv_eq_pole_gamma_zeta_of_one_lt_re hs]
-  ring
-
 /-- For a positive scale and a right strip line above one half, the level-one
 principal arithmetic sum is the normalized weighted zeta logarithmic derivative
 integral. Identify the level-one L-function with zeta in the general arithmetic

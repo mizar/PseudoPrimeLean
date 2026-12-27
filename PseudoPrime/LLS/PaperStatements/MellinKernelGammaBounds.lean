@@ -23,66 +23,6 @@ modulus and positive scale. Kernel decay makes the logarithmic growth majorant i
 namespace PseudoPrime.LLS.PaperStatements.MellinKernel
 
 open AnalyticNumberTheory.DirichletL in
-/-- For any Mellin kernel there is a positive constant bounding the normalized central-line
-gamma integral for every character, modulus and positive scale. The two parity factors
-have a common logarithmic bound; kernel decay supplies an integrable inverse-square
-majorant. The phase has norm one. This gives the central-line archimedean error bound
-needed after shifting the right gamma contour. -/
-theorem exists_norm_central_gammaIntegral_le (K : MellinKernel) :
-    ∃ C : ℝ,
-      0 < C ∧
-        ∀ (N : ℕ) (χ : DirichletCharacter ℂ N) {x : ℝ},
-          0 < x →
-            ‖((1 / (2 * Real.pi) : ℝ) : ℂ) *
-                  (∫ t : ℝ,
-                    logDeriv χ.gammaFactor (Complex.I * t + 1 / 2) *
-                      (K.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t)))‖ ≤
-              C := by
-  obtain ⟨A, hA, hbA⟩ :=
-    uniform_gammaLogDeriv_vertical (σ := 1 / 2) (by norm_num only) (by norm_num only)
-  obtain ⟨B, hB, hbB⟩ := exists_vertical_decay_bound K
-  let H := fun t : ℝ => (Real.log (4 + |t|) + 1) / (1 + t ^ 2)
-  let D := (A * B) * (∫ t : ℝ, H t)
-  let d : ℂ := ((1 / (2 * Real.pi) : ℝ) : ℂ)
-  refine ⟨1 + ‖d‖ * max D 0, ?_, fun N χ x hx => ?_⟩
-  · exact add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg (norm_nonneg _) (le_max_right _ _))
-  · let F := fun t : ℝ =>
-      logDeriv χ.gammaFactor (Complex.I * t + 1 / 2) *
-        (K.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t))
-    have hiF : MeasureTheory.Integrable F := by
-      have hc' : (0 : ℝ) ≤ 1 / 2 + K.delta := by linarith only [K.delta_pos]
-      have hi :=
-        integrable_gammaFactor_power_line K χ (c := 0) (by norm_num only) hc' (by norm_num only) hx
-      simpa only [F, Complex.ofReal_zero, zero_add, mul_assoc] using hi
-    have hb (t : ℝ) : ‖F t‖ ≤ (A * B) * H t := by
-      have hL : 0 ≤ Real.log (4 + |t|) + 1 := by
-        have hl := Real.log_nonneg (show (1 : ℝ) ≤ 4 + |t| from by linarith only [abs_nonneg t])
-        linarith only [hl]
-      have hγ := hbA N χ t
-      rw [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat, add_comm (1 / 2 : ℂ)] at hγ
-      dsimp only [F]
-      rw [norm_mul, norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hx]
-      simp only [Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
-        zero_mul, mul_zero, sub_zero, Real.rpow_zero, mul_one]
-      calc
-        _ ≤ (A * (Real.log (4 + |t|) + 1)) * (B / (1 + t ^ 2)) :=
-          mul_le_mul hγ (hbB t) (norm_nonneg _) (mul_nonneg hA.le hL)
-        _ = _ := by
-          dsimp only [H]; ring
-    have hiH : MeasureTheory.Integrable (fun t : ℝ => (A * B) * H t) :=
-      Analysis.integrable_log_add_abs_div_one_add_sq.const_mul (A * B)
-    have hi :=
-      (MeasureTheory.norm_integral_le_integral_norm F).trans
-        (MeasureTheory.integral_mono hiF.norm hiH hb)
-    rw [MeasureTheory.integral_const_mul] at hi
-    change ‖∫ t : ℝ, F t‖ ≤ D at hi
-    change ‖d * ∫ t : ℝ, F t‖ ≤ _
-    rw [norm_mul]
-    exact
-      (mul_le_mul_of_nonneg_left (hi.trans (le_max_left D 0)) (norm_nonneg d)).trans
-        (le_add_of_nonneg_left zero_le_one)
-
-open AnalyticNumberTheory.DirichletL in
 /-- For a nonnegative horizontal interval in the kernel strip below real part three halves,
 the weighted gamma logarithmic derivative has vanishing horizontal integrals at signed
 heights `n+1`. The universal logarithmic strip bound becomes a logarithm divided by the
@@ -213,28 +153,5 @@ theorem gammaIntegral_eq_central (K : MellinKernel) {N : ℕ} (χ : DirichletCha
   have he := tendsto_nhds_unique ht (tendsto_const_nhds.congr (fun n => (hz n).symm))
   have hi := sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_left Complex.I_ne_zero)
   simpa only [F, Complex.ofReal_zero, zero_add, mul_comm, mul_assoc, mul_left_comm] using hi
-
-/-- A kernel-dependent positive constant bounds every right gamma Mellin integral at scale
-at least one, uniformly in the modulus, character and admissible nonnegative line below
-three halves. Shift the line to the center and apply the proved central bound.
-This supplies the bounded archimedean error in the arithmetic explicit formula. -/
-theorem exists_norm_gammaIntegral_le (K : MellinKernel) :
-    ∃ C : ℝ,
-      0 < C ∧
-        ∀ (N : ℕ) (χ : DirichletCharacter ℂ N) {x b : ℝ},
-          1 ≤ x →
-            0 ≤ b →
-            b ≤ 1 / 2 + K.delta →
-            b ≤ 3 / 2 →
-            ‖((1 / (2 * Real.pi) : ℝ) : ℂ) *
-                  (∫ t : ℝ,
-                    logDeriv χ.gammaFactor (((b : ℂ) + Complex.I * t) + 1 / 2) *
-                      (K.function ((b : ℂ) + Complex.I * t) *
-                        (x : ℂ) ^ ((b : ℂ) + Complex.I * t)))‖ ≤
-              C := by
-  obtain ⟨C, hC, hb⟩ := exists_norm_central_gammaIntegral_le K
-  refine ⟨C, hC, fun N χ x b hx hb0 hbK hb2 => ?_⟩
-  rw [gammaIntegral_eq_central K χ hb0 hbK hb2 hx]
-  exact hb N χ (zero_lt_one.trans_le hx)
 
 end PseudoPrime.LLS.PaperStatements.MellinKernel

@@ -71,59 +71,6 @@ theorem tendsto_pole_horizontalIntegral (K : MellinKernel) {a b x : ℝ} (hab : 
     rw [one_div, norm_inv, hsq, ← mul_pow, inv_mul_cancel₀ (hpos n).ne', one_pow]
     exact hn
 
-/-- At every nonzero real pole location, a positive constant bounds the normalized
-central-line pole integral for all positive scales. The Mellin phase has unit norm;
-the real-part distance bounds the pole factor. Integrate against the absolutely
-integrable kernel norm. This gives the residual term after a pole contour shift. -/
-theorem exists_norm_central_poleIntegral_le (K : MellinKernel) {p : ℝ} (hp : p ≠ 0) :
-    ∃ C : ℝ,
-      0 < C ∧
-        ∀ {x : ℝ},
-          0 < x →
-            ‖((1 / (2 * Real.pi) : ℝ) : ℂ) *
-                  (∫ t : ℝ,
-                    (1 / (Complex.I * t - (p : ℂ))) *
-                      (K.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t)))‖ ≤
-              C := by
-  have hc : -1 / 2 - K.delta < (0 : ℝ) := by linarith only [K.delta_pos]
-  have hc' : (0 : ℝ) ≤ 1 / 2 + K.delta := by linarith only [K.delta_pos]
-  have hn : (0 : ℝ) ≠ -1 / 2 := by norm_num only
-  have hiK := integrable_line_in_strip K hc hc' hn
-  let D := (1 / |p|) * (∫ t : ℝ, ‖K.function (Complex.I * t)‖)
-  let d : ℂ := ((1 / (2 * Real.pi) : ℝ) : ℂ)
-  refine ⟨1 + ‖d‖ * max D 0, ?_, ?_⟩
-  · exact add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg (norm_nonneg _) (le_max_right _ _))
-  · intro x hx
-    let F := fun t : ℝ =>
-      (1 / (Complex.I * t - (p : ℂ))) * (K.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t))
-    have hiF : MeasureTheory.Integrable F := by
-      simpa only [F, Complex.ofReal_zero, zero_add, mul_assoc] using
-        integrable_pole_power_line K hc hc' hn (Ne.symm hp) hx
-    have hb (t : ℝ) : ‖F t‖ ≤ (1 / |p|) * ‖K.function (Complex.I * t)‖ := by
-      have hden := Complex.abs_re_le_norm (Complex.I * t - (p : ℂ))
-      simp only [Complex.sub_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re,
-        Complex.ofReal_im, zero_mul, mul_zero, sub_zero, zero_sub, abs_neg] at hden
-      have hi := one_div_le_one_div_of_le (abs_pos.mpr hp) hden
-      dsimp only [F]
-      rw [norm_mul, norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hx]
-      simp only [Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
-        zero_mul, mul_zero, sub_zero, Real.rpow_zero, mul_one]
-      rw [one_div, norm_inv, ← one_div]
-      exact mul_le_mul_of_nonneg_right hi (norm_nonneg _)
-    have hiH :
-      MeasureTheory.Integrable (fun t : ℝ => (1 / |p|) * ‖K.function (Complex.I * t)‖) := by
-      simpa only [Complex.ofReal_zero, zero_add] using hiK.norm.const_mul (1 / |p|)
-    have hi :=
-      (MeasureTheory.norm_integral_le_integral_norm F).trans
-        (MeasureTheory.integral_mono hiF.norm hiH hb)
-    rw [MeasureTheory.integral_const_mul] at hi
-    change ‖∫ t : ℝ, F t‖ ≤ D at hi
-    change ‖d * ∫ t : ℝ, F t‖ ≤ _
-    rw [norm_mul]
-    exact
-      (mul_le_mul_of_nonneg_left (hi.trans (le_max_left D 0)) (norm_nonneg d)).trans
-        (le_add_of_nonneg_left zero_le_one)
-
 /-- For a negative real pole, the right vertical pole integral at `x ≥ 1` equals
 its central-line integral. The pole and kernel pole lie outside the intervening
 nonnegative strip, so Cauchy's theorem gives zero finite boundaries. The horizontal
@@ -368,52 +315,5 @@ theorem poleIntegral_sub_residue_central (K : MellinKernel) {p b x : ℝ} (hp : 
       inv_mul_cancel₀ (mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))]
   rw [poleIntegral_eq_central_add_residue K hp hpb hbK hx, mul_add, ← mul_assoc, hd, one_mul,
     add_sub_cancel_left]
-
-/-- For a fixed positive real pole, the normalized right integral minus
-`K(p)x^p` is uniformly bounded for every admissible line above the pole and
-`x ≥ 1`. Move the line to the center and apply its uniform bound.
-This supplies the main-pole error in the principal explicit formula. -/
-theorem exists_norm_poleIntegral_sub_residue_le (K : MellinKernel) {p : ℝ} (hp : 0 < p) :
-    ∃ C : ℝ,
-      0 < C ∧
-        ∀ {b x : ℝ},
-          p < b →
-            b ≤ 1 / 2 + K.delta →
-            1 ≤ x →
-            ‖((1 / (2 * Real.pi) : ℝ) : ℂ) *
-                    (∫ t : ℝ,
-                      (1 / (((b : ℂ) + Complex.I * t) - (p : ℂ))) *
-                        (K.function ((b : ℂ) + Complex.I * t) *
-                          (x : ℂ) ^ ((b : ℂ) + Complex.I * t))) -
-                  K.function (p : ℂ) * (x : ℂ) ^ (p : ℂ)‖ ≤
-              C := by
-  obtain ⟨C, hC, hb⟩ := exists_norm_central_poleIntegral_le K hp.ne'
-  refine ⟨C, hC, ?_⟩
-  intro b x hpb hbK hx
-  rw [poleIntegral_sub_residue_central K hp hpb hbK hx]
-  exact hb (zero_lt_one.trans_le hx)
-
-/-- For a fixed negative real pole, the normalized pole integral is uniformly
-bounded for every admissible nonnegative line and `x ≥ 1`. No pole is crossed
-when moving to the center; apply line independence and the central bound.
-This supplies the elementary completion error without a main contribution. -/
-theorem exists_norm_poleIntegral_le_of_neg (K : MellinKernel) {p : ℝ} (hp : p < 0) :
-    ∃ C : ℝ,
-      0 < C ∧
-        ∀ {b x : ℝ},
-          0 ≤ b →
-            b ≤ 1 / 2 + K.delta →
-            1 ≤ x →
-            ‖((1 / (2 * Real.pi) : ℝ) : ℂ) *
-                  (∫ t : ℝ,
-                    (1 / (((b : ℂ) + Complex.I * t) - (p : ℂ))) *
-                      (K.function ((b : ℂ) + Complex.I * t) *
-                        (x : ℂ) ^ ((b : ℂ) + Complex.I * t)))‖ ≤
-              C := by
-  obtain ⟨C, hC, hb⟩ := exists_norm_central_poleIntegral_le K hp.ne
-  refine ⟨C, hC, ?_⟩
-  intro b x hb0 hbK hx
-  rw [poleIntegral_eq_central_of_neg K hp hb0 hbK hx]
-  exact hb (zero_lt_one.trans_le hx)
 
 end PseudoPrime.LLS.PaperStatements.MellinKernel

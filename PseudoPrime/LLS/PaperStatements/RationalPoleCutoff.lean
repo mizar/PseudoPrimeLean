@@ -74,28 +74,4 @@ theorem rationalPole_cutoff_moment (m : ℕ) {a c : ℝ} (hm : 1 ≤ m) (ha : 0 
         (Analysis.shifted_log_moment (2 * m - 1) (2 * c)
             (div_pos (by linarith only [ha]) (mul_pos (by norm_num only) ha))).2]
 
-/-- The actual fixed fourth-order kernel has unit cutoff
-(484820459/528581976) exp(-14/13). Evaluate its four rational moment terms exactly.
-This is the principal integral used in the quadratic coefficient certificate. -/
-theorem rationalPole_four_cutoff :
-    (∫ u : ℝ in (0 : ℝ)..1, (rationalPoleFourKernel.transform u).re / Real.sqrt u) =
-      (484820459 / 528581976 : ℝ) * Real.exp (-(14 / 13)) := by
-  rw [rationalPoleFourKernel, rationalPole_cutoff_moment _ _ _ _ (by norm_num only)]
-  norm_num only [Nat.reduceMul, Nat.reduceSub, Nat.reduceAdd, Finset.sum_range_succ,
-    Finset.sum_range_zero, Nat.choose_zero_right, Nat.choose_self, Nat.choose_one_right, Nat.choose,
-    Nat.factorial, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one]
-  ring
-
-/-- The actual fixed sixth-order kernel has unit cutoff (80993/14580) exp(-3).
-Evaluate its six rational moment terms exactly. The shared index-four, five and six
-coefficient certificates use this actual truncated integral. -/
-theorem rationalPole_six_cutoff :
-    (∫ u : ℝ in (0 : ℝ)..1, (rationalPoleSixKernel.transform u).re / Real.sqrt u) =
-      (80993 / 14580 : ℝ) * Real.exp (-3) := by
-  rw [rationalPoleSixKernel, rationalPole_cutoff_moment _ _ _ _ (by norm_num only)]
-  norm_num only [Nat.reduceMul, Nat.reduceSub, Nat.reduceAdd, Finset.sum_range_succ,
-    Finset.sum_range_zero, Nat.choose_zero_right, Nat.choose_self, Nat.choose_one_right, Nat.choose,
-    Nat.factorial, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one]
-  ring
-
 end PseudoPrime.LLS.PaperStatements

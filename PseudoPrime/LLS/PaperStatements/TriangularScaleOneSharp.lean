@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevRelativeRH
-public import PseudoPrime.LLS.PaperStatements.TriangularScaleOneAbel
 
 /-! # Relative Chebyshev input for the sharper scale-one bound -/
 
@@ -65,27 +64,5 @@ theorem scaleOne_psi_lower (hRH : RiemannHypothesis) {t : ℝ} (ht : 16 ≤ t) :
   have hmain : (1 - h) * t = t - (1 / 3 : ℝ) * t ^ (3 / 4 : ℝ) := by nlinarith only [hprod]
   rw [hmain, herr] at hb
   exact (by linarith only [hb])
-
-/-- The inverse-fourth-root error profile has the explicit primitive needed for
-the sharper Abel bound. Differentiate the logarithmic power expression on positive inputs. -/
-theorem scaleOne_quarter_deriv {u : ℝ} (hu : 0 < u) :
-    HasDerivAt (fun z : ℝ ↦ z ^ (-1 / 4 : ℝ) * (-68 + 2 * Real.log z))
-      (u ^ (-5 / 4 : ℝ) * (19 - Real.log u / 2)) u := by
-  have h :=
-    (Real.hasDerivAt_rpow_const (p := -1 / 4) (Or.inl hu.ne')).mul
-      ((Real.hasDerivAt_log hu.ne').const_mul 2 |>.const_add (-68))
-  have hp : u ^ (-1 / 4 : ℝ) = u ^ (-5 / 4 : ℝ) * u := by
-    have e := Real.rpow_add hu (-5 / 4) 1
-    norm_num only [Real.rpow_one] at e
-    simpa only [neg_div] using e
-  apply h.congr_deriv
-  norm_num only
-  simp only [neg_div] at hp
-  rw [hp]
-  have hm : u⁻¹ * u = 1 := inv_mul_cancel₀ hu.ne'
-  have hr : u * (2 * u⁻¹) = 2 := by nlinarith only [hm]
-  have he : u ^ (-(5 / 4 : ℝ)) * u * (2 * u⁻¹) = u ^ (-(5 / 4 : ℝ)) * 2 := by rw [mul_assoc, hr]
-  rw [he]
-  ring
 
 end PseudoPrime.LLS.PaperStatements

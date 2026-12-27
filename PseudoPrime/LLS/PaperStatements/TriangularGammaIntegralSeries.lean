@@ -9,6 +9,7 @@ module
 public import PseudoPrime.Analysis.InverseMellin
 public import PseudoPrime.LLS.PaperStatements.TriangularSignedGammaBounds
 public import PseudoPrime.LLS.PaperStatements.TriangularDigammaIntegralExchange
+public import PseudoPrime.LLS.PaperStatements.MellinKernelVerticalIntegrability
 
 /-! # Complex Gamma-factor parity and central triangular integral series -/
 

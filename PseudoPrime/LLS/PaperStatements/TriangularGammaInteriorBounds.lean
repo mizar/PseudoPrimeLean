@@ -6,9 +6,10 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.LLS.PaperStatements.TriangularGammaPositiveScale
 public import PseudoPrime.LLS.PaperStatements.TriangularSignedGammaBounds
 public import PseudoPrime.AnalyticNumberTheory.General.TriangularGammaInteriorBounds
+public import PseudoPrime.Analysis.TriangularDigammaCorrection
+public import PseudoPrime.LLS.PaperStatements.TriangularGammaWeightSeries
 
 /-!
 # Signed Gamma bounds inside the triangular logarithmic support
@@ -182,62 +183,5 @@ theorem triangular_central_gamma_exp_re_le_profile {q : ℕ} (χ : DirichletChar
     zero_div, zero_mul, sub_zero]
   have hscaled := mul_le_mul_of_nonneg_right hbase (sub_nonneg.mpr hla)
   linarith only [hscaled, hseries]
-
-/-- For every character, 1≤x with log x≤36 and a line between zero and five eighths,
-the normalized alpha-18 Gamma integral has real part at most -3(36-log x)/4+9/2.
-Shift to the center and use the signed interior series bound. No GRH is required. -/
-theorem triangular18_gammaIntegral_re_le_interior {q : ℕ} (χ : DirichletCharacter ℂ q) {b x : ℝ}
-    (hb : 0 ≤ b) (hbK : b ≤ 5 / 8) (hx : 1 ≤ x) (hlog : Real.log x ≤ 36) :
-    let K := triangularMellinKernel (by norm_num only : (0 : ℝ) < 18)
-    (((1 / (2 * Real.pi) : ℝ) : ℂ) *
-          (∫ t : ℝ,
-            logDeriv χ.gammaFactor (((b : ℂ) + Complex.I * t) + 1 / 2) *
-              (K.function ((b : ℂ) + Complex.I * t) * (x : ℂ) ^ ((b : ℂ) + Complex.I * t)))).re ≤
-      -(3 / 4) * (36 - Real.log x) + 9 / 2 := by
-  let K := triangularMellinKernel (by norm_num only : (0 : ℝ) < 18)
-  have hxpos := zero_lt_one.trans_le hx
-  have he :=
-    MellinKernel.gammaIntegral_eq_central_of_pos K χ hb
-      (by
-        change b ≤ 1 / 2 + 1 / 8; linarith only [hbK])
-      (by linarith only [hbK]) hxpos
-  have h :=
-    triangular_central_gamma_exp_re_le_profile χ (a := 18) (by norm_num only) (Real.log_nonneg hx)
-      (by
-        norm_num only at hlog ⊢; exact hlog)
-      1 (Or.inl rfl)
-  change (((1 / (2 * Real.pi) : ℝ) : ℂ) * _).re ≤ _
-  rw [he]
-  simpa only [K, triangularMellinKernel, one_mul, Real.exp_log hxpos,
-    show (2 : ℝ) * 18 = 36 by norm_num only] using h
-
-/-- For every character, 1≤x with log x≤36 and an admissible right line, the
-inverse-scale alpha-18 Gamma integral has real part at most -3(36-log x)/4+9/2.
-The positive-scale contour shift and negative logarithmic coordinate give this bound. -/
-theorem triangular18_inverseGamma_interior_bound {q : ℕ} (χ : DirichletCharacter ℂ q) {b x : ℝ}
-    (hb : 0 ≤ b) (hbK : b ≤ 5 / 8) (hx : 1 ≤ x) (hlog : Real.log x ≤ 36) :
-    let K := triangularMellinKernel (by norm_num only : (0 : ℝ) < 18)
-    (((1 / (2 * Real.pi) : ℝ) : ℂ) *
-          (∫ t : ℝ,
-            logDeriv χ.gammaFactor (((b : ℂ) + Complex.I * t) + 1 / 2) *
-              (K.function ((b : ℂ) + Complex.I * t) * (x⁻¹ : ℂ) ^ ((b : ℂ) + Complex.I * t)))).re ≤
-      -(3 / 4) * (36 - Real.log x) + 9 / 2 := by
-  let K := triangularMellinKernel (by norm_num only : (0 : ℝ) < 18)
-  have hxpos := zero_lt_one.trans_le hx
-  have he :=
-    MellinKernel.gammaIntegral_eq_central_of_pos K χ hb
-      (by
-        change b ≤ 1 / 2 + 1 / 8; linarith only [hbK])
-      (by linarith only [hbK]) (inv_pos.mpr hxpos)
-  have h :=
-    triangular_central_gamma_exp_re_le_profile χ (a := 18) (by norm_num only) (Real.log_nonneg hx)
-      (by
-        norm_num only at hlog ⊢; exact hlog)
-      (-1) (Or.inr rfl)
-  change (((1 / (2 * Real.pi) : ℝ) : ℂ) * _).re ≤ _
-  simp only [Complex.ofReal_inv] at he
-  rw [he]
-  simpa only [K, triangularMellinKernel, neg_one_mul, Real.exp_neg, Real.exp_log hxpos,
-    Complex.ofReal_inv, show (2 : ℝ) * 18 = 36 by norm_num only] using h
 
 end PseudoPrime.LLS.PaperStatements

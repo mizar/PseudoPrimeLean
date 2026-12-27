@@ -58,22 +58,4 @@ theorem gamma_even_baseline_lt :
   have hl := log_nine_fourths_sub_log_pi_le
   linarith only [hd, hl]
 
-/-- The real logarithmic derivative of the Gamma factor of an even Dirichlet
-character at the central point is below `-8 / 3`. The even Gamma-factor formula
-reduces the claim to the quarter-digamma baseline bound. -/
-theorem gamma_central_even_baseline_lt {q : ℕ} (χ : DirichletCharacter ℂ q) (hχ : χ.Even) :
-    (logDeriv χ.gammaFactor (1 / 2)).re < -(8 / 3 : ℝ) := by
-  have hz : ((1 / 2 : ℂ) / 2) = ((1 / 4 : ℝ) : ℂ) := by
-    norm_num only [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat]
-  have hp : 0 < (((1 / 2 : ℂ)) / 2).re := by
-    rw [hz]
-    norm_num only [Complex.ofReal_re]
-  have he :=
-    AnalyticNumberTheory.DirichletL.gammaLogDeriv_even_eq_digamma hχ (s := 1 / 2)
-      (fun n ↦ AnalyticNumberTheory.Gamma.not_neg_nat_of_re_pos hp n)
-  rw [he, hz, ← Complex.ofReal_log Real.pi_pos.le]
-  simp only [Complex.add_re, Complex.div_ofNat_re, Complex.neg_re, Complex.ofReal_re]
-  have hb := gamma_even_baseline_lt
-  linarith only [hb]
-
 end PseudoPrime.LLS.PaperStatements

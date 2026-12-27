@@ -6,7 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.LLS.Below64MainErrorBounds
+public import PseudoPrime.Analysis.EulerMascheroniBounds
+public import PseudoPrime.Analysis.LogarithmicMainTerms
 
 /-! # Retained even reciprocal error at small analytic scales -/
 
@@ -47,35 +48,5 @@ theorem reciprocalEvenError_le_exactEnvelope {y : ℝ} (hy : 8 ≤ y) :
     Analysis.primitiveReciprocalEvenMainError (y ^ 2) ≤
       -(1961 / 2000 : ℝ) + (2 * Real.log y + 103 / 80) / y ^ 2 := by
   exact evenReciprocalError_le_exact (by linarith only [hy])
-
-/-- For x at least 64, the even reciprocal main error is at most -179/200.
-Use the exact half-ratio identity for the tail, monotonicity of the logarithmic
-ratio, and the Euler-constant lower bound 23/40. This retains the improvement
-needed by the parity-conditional contour API at finite analytic scales. -/
-theorem reciprocalEvenError_le_neg_179_200 {x : ℝ} (hx : 64 ≤ x) :
-    Analysis.primitiveReciprocalEvenMainError x ≤ -(179 / 200 : ℝ) := by
-  have hxp : 0 < x := by linarith only [hx]
-  have hi : 1 / x ≤ (1 / 64 : ℝ) :=
-    div_le_div_of_nonneg_left (by norm_num only) (by norm_num only) hx
-  have hc : 0 ≤ 1 - 1 / x := by linarith only [hi]
-  have hg :=
-    mul_le_mul_of_nonneg_right Analysis.twentyThree_fortieths_lt_eulerMascheroniConstant.le hc
-  have hm : Analysis.logLinearRatio x ≤ Analysis.logLinearRatio 64 :=
-    Analysis.strictAntiOn_logLinearRatio.antitoneOn (by norm_num only [Set.mem_Ici])
-      (by
-        simp only [Set.mem_Ici]; linarith only [hx])
-      hx
-  have h64 : Analysis.logLinearRatio 64 = (12 * Real.log 2 + 1) / 64 := by
-    unfold Analysis.logLinearRatio
-    rw [show (64 : ℝ) = 2 ^ 6 by norm_num only, Real.log_pow]
-    norm_num only [Nat.cast_ofNat]
-    ring
-  rw [h64] at hm
-  have he : (Real.log x + 1) / x = Analysis.logLinearRatio x / 2 + (1 / x) / 2 := by
-    unfold Analysis.logLinearRatio
-    ring
-  unfold Analysis.primitiveReciprocalEvenMainError
-  rw [he]
-  nlinarith only [hi, hg, hm, Real.log_two_gt_d9, Real.log_two_lt_d9]
 
 end PseudoPrime.LLS

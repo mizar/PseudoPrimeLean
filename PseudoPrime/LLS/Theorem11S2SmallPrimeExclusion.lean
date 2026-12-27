@@ -159,15 +159,6 @@ theorem weightedReciprocalDefect_eq_zero_of_trivialBelow {q : ℕ} [NeZero q]
   rw [sub_eq_zero, Complex.re_sum]
   exact Finset.sum_congr rfl fun n hn ↦ (re_recipCharTerm_eq_of_trivialBelow hX hn htrivial).symm
 
-/-- `LLSWeightedComparisonS2Defects` follows from the counterexample hypothesis alone: no
-separate arithmetic small-prime-factor input on `q` is needed once `χ` is trivial below `X`. -/
-theorem llsWeightedComparisonS2Defects_of_trivialBelow {q : ℕ} [NeZero q]
-    {χ : DirichletCharacter ℂ q} (hq1 : 0 < (Real.log q) ^ 2)
-    (htrivial : LLSCharacterTrivialBelow χ ((Real.log q) ^ 2)) :
-    LLSWeightedComparisonS2Defects q χ :=
-  ⟨(weightedLogDefect_eq_zero_of_trivialBelow hq1 htrivial).le,
-    (weightedReciprocalDefect_eq_zero_of_trivialBelow hq1 htrivial).le⟩
-
 /-- Triviality at every prime strictly below `X` passes to the primitive character.
 The counterexample assumption excludes those primes from the original modulus;
 the inducing character therefore has the same value. The strict cutoff is preserved. -/

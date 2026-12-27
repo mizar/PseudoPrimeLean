@@ -62,37 +62,4 @@ theorem triangular_zeroSum_one_eq_absoluteMass {a : ℝ} (ha : 0 < a) {q : ℕ} 
   simp only [MellinKernel.oscillatingZeroTerm, Complex.ofReal_one, Complex.one_cpow, mul_one]
   exact triangular_kernelZeroSum_eq_ofReal_absoluteMass ha hne
 
-/-- For primitive nonprincipal GRH data of modulus at least two, the actual
-alpha-18 absolute zero mass plus the scale-one arithmetic sum equals the pole
-and the completed left-line and gamma-factor right-line integrals. Specialize
-the exact contour formula to lines -9/16 and 9/16 and use zero-term positivity.
-This is the identity from which an explicit finite-conductor mass bound is derived. -/
-theorem triangular18_absoluteMass_explicit_formula {q : ℕ} [NeZero q] (hq : 2 ≤ q)
-    {χ : DirichletCharacter ℂ q} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) :
-    let K := triangularMellinKernel (by norm_num only : (0 : ℝ) < 18)
-    (∑' n : ℕ, K.summand χ 1 n) + ((∑' ρ : ℂ, ‖K.kernelZeroTerm χ ρ‖ : ℝ) : ℂ) =
-      MellinKernel.weightedResidue K (fun z : ℂ ↦ χ.completedLFunction (z + 1 / 2)) 1 (-1 / 2) +
-        ((1 / (2 * Real.pi) : ℝ) : ℂ) *
-          (∫ t : ℝ,
-            -logDeriv χ.completedLFunction (((-9 / 16 : ℝ) : ℂ) + Complex.I * t + 1 / 2) *
-              K.function (((-9 / 16 : ℝ) : ℂ) + Complex.I * t)) +
-        ((1 / (2 * Real.pi) : ℝ) : ℂ) *
-          (∫ t : ℝ,
-            logDeriv (DirichletCharacter.gammaFactor χ)
-                (((9 / 16 : ℝ) : ℂ) + Complex.I * t + 1 / 2) *
-              K.function (((9 / 16 : ℝ) : ℂ) + Complex.I * t)) := by
-  let K := triangularMellinKernel (by norm_num only : (0 : ℝ) < 18)
-  have he :=
-    MellinKernel.tsum_summand_eq_completed_residue_formula K hq hGRH hp hne hinv (a := -9 / 16)
-      (b := 9 / 16) (x := 1) (by norm_num only)
-      (by
-        change (-1 / 2 - 1 / 8 : ℝ) < -9 / 16; norm_num only)
-      (by
-        change (9 / 16 : ℝ) ≤ 1 / 2 + 1 / 8; norm_num only)
-      (by norm_num only) (by norm_num only) le_rfl (by norm_num only) (by norm_num only)
-  simp only [Complex.ofReal_one, Complex.one_cpow, mul_one] at he
-  rw [triangular_zeroSum_one_eq_absoluteMass (by norm_num only : (0 : ℝ) < 18) hne] at he
-  linear_combination he
-
 end PseudoPrime.LLS.PaperStatements

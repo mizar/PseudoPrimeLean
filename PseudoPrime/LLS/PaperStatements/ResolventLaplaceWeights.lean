@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.LLS.PaperStatements.GammaResolventFubini
+public import PseudoPrime.LLS.PaperStatements.GammaResolventLaplace
 
 /-! # Kernel-independent Laplace and Fubini representation of vertical resolvents -/
 

@@ -9,7 +9,6 @@ module
 public import PseudoPrime.LLS.PaperStatements.TriangularKernel
 public import PseudoPrime.LLS.TriangularCutoffBounds
 public import PseudoPrime.LLS.PaperStatements.MellinKernelBounds
-public import PseudoPrime.LLS.PaperStatements.MellinKernelCharacterBounds
 
 /-! # Finite alpha-18 principal cutoff identities -/
 
@@ -76,35 +75,5 @@ theorem triangular18_level_one_cutoff_sum {x : ℝ} (hx : 0 < x) :
   have hl := (Nat.floor_lt ha.le).mp hm.1
   have hr : (k : ℝ) ≤ x := (Nat.cast_le.mpr hm.2).trans (Nat.floor_le hx.le)
   exact triangular18_level_one_cutoff_term hx hl.le hr
-
-/-- Under RH the actual finite level-one triangular kernel cutoff sum has
-lower bound sqrt x times its cutoff mass minus 1456 x^(1/4).
-Transfer the normalized Mangoldt bound through the finite-sum identity. -/
-theorem triangular18_level_one_cutoff_sum_lower_of_rh (hRH : RiemannHypothesis) {x : ℝ}
-    (hx : 0 < x) :
-    Real.sqrt x * (68 + 4 * Real.exp (-18)) - 1456 * x ^ (1 / 4 : ℝ) ≤
-      ∑ k ∈ Finset.Ioc ⌊Real.exp (-36) * x⌋₊ ⌊x⌋₊,
-        ((triangularMellinKernel (by norm_num only : (0 : ℝ) < 18)).summand
-            (1 : DirichletCharacter ℂ 1) x k).re := by
-  rw [triangular18_level_one_cutoff_sum hx]
-  exact triangular18_cutoff_mangoldt_lower_of_RH hRH hx
-
-/-- Under RH the full level-one triangular arithmetic sum is bounded below
-by its explicit cutoff mass minus the normalized truncation error.
-Summability and nonnegative principal terms transfer the finite cutoff lower bound. -/
-theorem triangular18_level_one_arithmetic_lower_of_rh (hRH : RiemannHypothesis) {x : ℝ}
-    (hx : 0 < x) :
-    Real.sqrt x * (68 + 4 * Real.exp (-18)) - 1456 * x ^ (1 / 4 : ℝ) ≤
-      (∑' n : ℕ,
-          (triangularMellinKernel (by norm_num only : (0 : ℝ) < 18)).summand
-            (1 : DirichletCharacter ℂ 1) x n).re := by
-  let K := triangularMellinKernel (by norm_num only : (0 : ℝ) < 18)
-  have hs := MellinKernel.summable_summand K (1 : DirichletCharacter ℂ 1) hx
-  have hr := Complex.hasSum_re hs.hasSum
-  have hb :=
-    Summable.sum_le_tsum (Finset.Ioc ⌊Real.exp (-36) * x⌋₊ ⌊x⌋₊)
-      (fun n _ ↦ MellinKernel.principal_summand_re_nonneg K hx n) hr.summable
-  rw [hr.tsum_eq] at hb
-  exact (triangular18_level_one_cutoff_sum_lower_of_rh hRH hx).trans hb
 
 end PseudoPrime.LLS.PaperStatements

@@ -65,25 +65,4 @@ theorem logWeightedMangoldtSum_error_le_refined_global (hRH : RiemannHypothesis)
       max_eq_left hsmall, Real.log_one, mul_zero, add_zero]
     linarith only [hsmall, Real.sqrt_nonneg x]
 
-/-- Under RH, x>=1 and 0<=u<=99/40, bound the arithmetic error at xu by
-sqrt(x)sqrt(u)/20 plus the logarithmic term at the common endpoint (99/40)x.
-Apply the global sharp error, monotonicity of log, and sqrt(xu)=sqrt(x)sqrt(u).
-At u=0 the sum vanishes. This is the input integrated against both ramp densities. -/
-theorem logWeightedMangoldtSum_scaled_ramp_error (hRH : RiemannHypothesis) {x u : ℝ} (hx : 1 ≤ x)
-    (hu : 0 ≤ u) (hub : u ≤ 99 / 40) :
-    |AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum (x * u) - x * u| ≤
-      Real.sqrt x / 20 * Real.sqrt u + (1839 / 1000 : ℝ) * Real.log (x * (99 / 40)) + 21 / 20 := by
-  have hx0 : 0 < x := zero_lt_one.trans_le hx
-  have hX : 1 ≤ x * (99 / 40) := by nlinarith only [hx]
-  by_cases hu0 : 0 < u
-  · have he := logWeightedMangoldtSum_error_le_refined_global hRH (mul_pos hx0 hu0)
-    have hmax : max 1 (x * u) ≤ x * (99 / 40) := max_le hX (mul_le_mul_of_nonneg_left hub hx0.le)
-    have hl := Real.log_le_log (zero_lt_one.trans_le (le_max_left (1 : ℝ) (x * u))) hmax
-    rw [Real.sqrt_mul hx0.le] at he
-    linarith only [he, hl]
-  · have heq : u = 0 := le_antisymm (le_of_not_gt hu0) hu
-    rw [heq, mul_zero, logWeightedMangoldtSum_eq_zero_of_le_one (by norm_num only), sub_self,
-      abs_zero, Real.sqrt_zero, mul_zero]
-    linarith only [Real.log_nonneg hX]
-
 end PseudoPrime.LLS

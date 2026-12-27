@@ -47,26 +47,6 @@ theorem unitGenerationBoundedOr_support {bound depth start r : ℕ} {f : ℕ →
     · rw [unitGenerationBoundedOr, ite_eq_right hs, Nat.testBit_lor, Bool.or_eq_true] at h
       exact h.elim ih ih
 
-/-- Every eligible leaf bit appears in a bounded union covering that leaf.
-Input: interval bounds, an index below the exclusive bound and a true leaf bit.
-Claim: the union bit is true; induction selects the half containing the index.
-Role: supply each coprime residue to the exact unit mask. -/
-theorem unitGenerationBoundedOr_cover {bound depth start i r : ℕ} {f : ℕ → ℕ} (hl : start ≤ i)
-    (hu : i < start + 2 ^ depth) (hi : i < bound) (h : (f i).testBit r = true) :
-    (unitGenerationBoundedOr bound f depth start).testBit r = true := by
-  induction depth generalizing start
-  case zero =>
-    have he : i = start := Nat.le_antisymm (Nat.le_of_lt_succ hu) hl
-    rw [← he, unitGenerationBoundedOr, ite_eq_left hi]
-    exact h
-  case succ depth ih =>
-    have hs : ¬bound ≤ start := Nat.not_le_of_lt (hl.trans_lt hi)
-    rw [unitGenerationBoundedOr, ite_eq_right hs, Nat.testBit_lor, Bool.or_eq_true]
-    by_cases hm : i < start + 2 ^ depth
-    · exact Or.inl (ih hl hm)
-    · rw [Nat.pow_succ, Nat.mul_two, ← Nat.add_assoc] at hu
-      exact Or.inr (ih (Nat.le_of_not_gt hm) hu)
-
 /-- Products of represented generators remain represented inside the subgroup.
 Input: a subgroup, generator/radix rows with subgroup representatives, and an index.
 Claim: the mixed-radix product has a subgroup representative.

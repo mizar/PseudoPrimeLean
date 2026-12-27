@@ -156,24 +156,6 @@ theorem tsum_arithmeticMellinTerm (K : MellinKernel) {q : ℕ} (χ : DirichletCh
   rw [tsum_congr (fun n ↦ arithmeticMellinTerm_eq_LSeries_term K χ hx c n t), tsum_mul_right]
   rfl
 
-/-- For a positive cutoff and an admissible line `c>1/2`, the smoothed
-Mangoldt sum equals the vertical integral of its twisted L-series times
-`K(s)x^s`. Combine termwise inversion, absolute convergence, and the series identity. -/
-theorem tsum_summand_eq_integral_LSeries (K : MellinKernel) {q : ℕ} [NeZero q]
-    (χ : DirichletCharacter ℂ q) {x c : ℝ} (hx : 0 < x) (hc : 1 / 2 < c)
-    (hc' : c ≤ 1 / 2 + K.delta) :
-    (∑' n : ℕ, K.summand χ x n) =
-      ((1 / (2 * Real.pi) : ℝ) : ℂ) *
-        ∫ t : ℝ,
-          LSeries (fun n ↦ χ n * (ArithmeticFunction.vonMangoldt n : ℂ))
-              (((c : ℂ) + Complex.I * t) + 1 / 2) *
-            (K.function ((c : ℂ) + Complex.I * t) * (x : ℂ) ^ ((c : ℂ) + Complex.I * t)) := by
-  rw [tsum_summand_eq_integral_tsum K χ hx hc hc']
-  congr 1
-  exact
-    MeasureTheory.integral_congr_ae
-      (Filter.Eventually.of_forall (tsum_arithmeticMellinTerm K χ hx c))
-
 open AnalyticNumberTheory.DirichletL in
 /-- For a positive cutoff and a line `c>1/2`, the coefficient series equals
 `-L'/L(s+1/2)K(s)x^s`. The Euler-product identity rewrites the shifted

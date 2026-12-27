@@ -134,21 +134,4 @@ theorem norm_transform_le_mass (K : MellinKernel) {u : ℝ} (hu : 0 < u) :
   simpa only [Complex.ofReal_zero, zero_add, neg_zero, Real.rpow_zero, mul_one, MellinKernel.mass,
     div_eq_mul_inv, mul_comm, one_mul] using hb
 
-/-- Every admissible kernel has strictly positive mass. A nonzero nonnegative real
-transform value is bounded by its norm and then by the imaginary-axis mass.
-This justifies division by the kernel mass in subsequent comparisons. -/
-theorem mass_pos (K : MellinKernel) : 0 < K.mass := by
-  obtain ⟨u, hu, hne⟩ := K.mellin_nonzero
-  have hp : 0 < (K.transform u).re := lt_of_le_of_ne (K.mellin_nonneg u hu) hne.symm
-  exact lt_of_lt_of_le hp ((Complex.re_le_norm (K.transform u)).trans (norm_transform_le_mass K hu))
-
-/-- For a positive cutoff, the finite smoothed Mangoldt sums converge to the actual
-infinite sum. Absolute convergence proved above supplies the `HasSum` interface,
-so later contour formulas can pass from partial sums to the paper's `tsum`. -/
-theorem tendsto_sum_summand (K : MellinKernel) {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    {x : ℝ} (hx : 0 < x) :
-    Filter.Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.range N, K.summand χ x n) Filter.atTop
-      (nhds (∑' n : ℕ, K.summand χ x n)) := by
-  exact (summable_summand K χ hx).hasSum.tendsto_sum_nat
-
 end PseudoPrime.LLS.PaperStatements.MellinKernel

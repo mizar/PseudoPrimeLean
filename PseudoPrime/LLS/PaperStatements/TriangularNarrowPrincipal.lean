@@ -98,35 +98,4 @@ theorem triangular8_principal_upper (hRH : RiemannHypothesis) {x : ℝ} (hx : 0 
     (triangular8_principal_le_shift hx).trans
       (triangular18_level_one_arithmetic_upper_of_rh hRH (mul_pos (Real.exp_pos _) hx))
 
-/-- Under RH the principal sum at width `0 < a ≤ 18` and positive scale `x`
-has the explicit square-root and fourth-root bounds obtained by shifting the
-width-18 estimate. The square-root coefficient is relaxed to `4 * exp a`. -/
-theorem triangular_principal_upper_precise (hRH : RiemannHypothesis) {a x : ℝ} (ha : 0 < a)
-    (hcap : a ≤ 18) (hx : 0 < x) :
-    (∑' n : ℕ, (triangularMellinKernel ha).summand (1 : DirichletCharacter ℂ 1) x n).re ≤
-      4 * Real.exp a * Real.sqrt x +
-        (156 * Real.exp (a / 2) + 832 * Real.exp (a / 2 - 9)) * x ^ (1 / 4 : ℝ) := by
-  let t := -(2 * (18 - a))
-  have hs : Real.sqrt (Real.exp t * x) = Real.exp (a - 18) * Real.sqrt x := by
-    rw [Real.sqrt_mul (Real.exp_pos t).le, Real.sqrt_eq_rpow (Real.exp t), ← Real.exp_mul]
-    congr 2
-    dsimp only [t]
-    ring
-  have hq : (Real.exp t * x) ^ (1 / 4 : ℝ) = Real.exp (a / 2 - 9) * x ^ (1 / 4 : ℝ) := by
-    rw [Real.mul_rpow (Real.exp_pos t).le hx.le, ← Real.exp_mul]
-    congr 2
-    dsimp only [t]
-    ring
-  have he : Real.exp (a - 18) * Real.exp 18 = Real.exp a := by rw [← Real.exp_add, sub_add_cancel]
-  have hf : Real.exp (a / 2 - 9) * Real.exp 9 = Real.exp (a / 2) := by
-    rw [← Real.exp_add, sub_add_cancel]
-  have hc : Real.exp (-18) ≤ 1 := Real.exp_le_one_iff.mpr (by norm_num only)
-  have hm :=
-    mul_le_mul_of_nonneg_right hc (mul_nonneg (Real.exp_pos (a - 18)).le (Real.sqrt_nonneg x))
-  refine
-    (triangular_principal_le_shift ha hcap hx).trans
-      ((triangular18_level_one_upper_precise_of_RH hRH (mul_pos (Real.exp_pos t) hx)).trans ?_)
-  rw [hs, hq, ← he, ← hf]
-  nlinarith only [hm, mul_nonneg (Real.exp_pos (a - 18)).le (Real.sqrt_nonneg x)]
-
 end PseudoPrime.LLS.PaperStatements
