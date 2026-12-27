@@ -99,4 +99,30 @@ theorem weightedPrimeRowScan_indexed (p N : ℕ) (old new : Array ℕ)
     intro h hh
     exact decide_eq_true (hs.2 h (Nat.lt_succ_iff.mp (List.mem_range.mp hh)))
 
+/-- Verify a weighted-count table through budget `N` by scanning adjacent rows.
+The first row belongs to the full weight list. At each step the scan compares that
+row with its predecessor and its own delayed entries. Keep the original base check
+for the final all-one row. This avoids repeated indexed lookups in large certificates. -/
+def weightedPrimeTableScan (N : ℕ) : List ℕ → List (Array ℕ) → Bool
+  | [], rows => weightedPrimeTableCheck N [] rows
+  | p :: ps, row :: old :: rows =>
+    weightedPrimeRowScanCheck p N old row && weightedPrimeTableScan N ps (old :: rows)
+  | _, _ => false
+
+/-- A successful table scan implies the original indexed certificate at the same
+budget and weights. Induction on the weights converts each row independently, so
+the existing count and family bounds can use their original soundness theorem. -/
+theorem weightedPrimeTableScan_indexed (N : ℕ) (weights : List ℕ) (row : Array ℕ)
+    (rows : List (Array ℕ)) (hc : weightedPrimeTableScan N weights (row :: rows) = true) :
+    weightedPrimeTableCheck N weights (row :: rows) = true := by
+  induction weights generalizing row rows with
+  | nil => exact hc
+  | cons p ps ih =>
+    cases rows with
+    | nil => cases hc
+    | cons old rest =>
+      have hs := (Bool.and_eq_true _ _).mp hc
+      exact
+        (Bool.and_eq_true _ _).mpr ⟨weightedPrimeRowScan_indexed p N old row hs.1, ih old rest hs.2⟩
+
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeCount
-import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeTable
+import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeRowScan
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed43Weight
 
@@ -115,6 +115,7 @@ set_option maxRecDepth 8192 in
 private theorem primeSeed43Table133_checked :
     weightedPrimeTableCheck 133 primeSeed43Weights (primeSeed43Row133 :: primeSeed43Tail133) =
       true := by
+  apply weightedPrimeTableScan_indexed
   decide +kernel
 
 -- Reduction traverses the certified count row.

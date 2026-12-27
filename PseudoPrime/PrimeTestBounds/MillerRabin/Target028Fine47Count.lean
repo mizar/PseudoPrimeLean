@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028ElevenCount
+import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeRowScan
 
 /-! # Refined fifteen-prime weighted count -/
 
@@ -177,6 +178,7 @@ set_option maxRecDepth 65536 in
 private theorem target028_fine47_checked :
     weightedPrimeTableCheck 180 target028Fine47Weights (target028Fine47Row :: target028Fine47Tail) =
       true := by
+  apply weightedPrimeTableScan_indexed
   decide +kernel
 
 /-- The prime labels are distinct and carry the listed positive weights. -/

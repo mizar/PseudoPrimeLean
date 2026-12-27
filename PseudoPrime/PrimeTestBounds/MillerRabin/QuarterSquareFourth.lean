@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.HasRejectingPrime
 
-import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeTable
+import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeRowScan
 
 import PseudoPrime.Analysis.LogTaylorBounds
 import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeCount
@@ -93,8 +93,12 @@ private def tail : List (Array ℕ) :=
       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]
 
+/-- Scanning the nine-weight table through budget 140 verifies each recurrence
+and the all-one base row for the family cardinality calculation. -/
 private theorem checked :
-    weightedPrimeTableCheck 140 target028NineWeights (row :: tail) = true := by decide +kernel
+    weightedPrimeTableCheck 140 target028NineWeights (row :: tail) = true := by
+  apply weightedPrimeTableScan_indexed
+  decide +kernel
 
 -- Reducing the final entry of the 141-element count row exceeds the default depth.
 set_option maxRecDepth 8192 in

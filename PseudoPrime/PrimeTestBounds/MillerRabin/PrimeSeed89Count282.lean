@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeCount
-import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeTable
+import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeRowScan
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed89Weight
 
@@ -421,6 +421,7 @@ private def primeSeed89Tail282 : List (Array ℕ) :=
 private theorem primeSeed89_checked282 :
     weightedPrimeTableCheck 282 primeSeed89Weights (primeSeed89Row282 :: primeSeed89Tail282) =
       true := by
+  apply weightedPrimeTableScan_indexed
   decide +kernel
 
 set_option maxRecDepth 32768 in
