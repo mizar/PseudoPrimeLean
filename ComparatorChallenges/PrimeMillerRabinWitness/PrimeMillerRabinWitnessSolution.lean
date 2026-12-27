@@ -13,6 +13,8 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.LogNineBridge
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterStair679
 import PseudoPrime.PrimeTestBounds.MillerRabin.Gaussian027007
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedGapClosure
+import PseudoPrime.PrimeTest.MillerRabin.Decomposition
+import PseudoPrime.PrimeTest.MillerRabin.Prime
 public import Mathlib.Data.Nat.MaxPowDiv
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -47,6 +49,25 @@ theorem not_prime_of_le_one_of_odd {n : ℕ} (hn : n ≤ 1) (ho : Odd n) : ¬n.P
 and the parity characterization of primes to settle the even case. -/
 theorem eq_two_iff_prime_of_even {n : ℕ} (he : Even n) : n = 2 ↔ n.Prime := by
   exact ⟨fun h ↦ h.symm ▸ Nat.prime_two, fun hp ↦ hp.even_iff.mp he⟩
+
+/-- A prime modulus passes the strong test at any coprime base. Translate the library's
+Boolean prime acceptance theorem to the predicate used for bases below the prime. -/
+theorem strongMillerRabin_of_prime_of_coprime {n a : ℕ} (hn : n.Prime) (hcop : Nat.Coprime n a) :
+    IsStrongMillerRabinProbablePrime n a := by
+  exact
+    PseudoPrime.PrimeTest.strongMillerRabinWithBase_eq_true_iff_pass.mp
+      (PseudoPrime.PrimeTest.strongMillerRabinWithBase_of_prime hn hcop.symm)
+
+/-- A positive base below a prime modulus is coprime to it. Divisibility would force
+the base to be at least the modulus, contradicting the bound used in the strong test. -/
+theorem coprime_of_prime_of_pos_of_lt {n a : ℕ} (hn : n.Prime) (ha : 0 < a) (han : a < n) :
+    Nat.Coprime n a := by exact hn.coprime_iff_not_dvd.mpr fun h ↦ han.not_ge (Nat.le_of_dvd ha h)
+
+/-- Every prime passes the strong Miller–Rabin test at every base strictly between
+zero and the prime. The range gives coprimality, so the prime acceptance theorem applies. -/
+theorem strongMillerRabin_of_prime_of_lt {n a : ℕ} (hn : n.Prime) (ha : 0 < a) (han : a < n) :
+    IsStrongMillerRabinProbablePrime n a := by
+  exact strongMillerRabin_of_prime_of_coprime hn (coprime_of_prime_of_pos_of_lt hn ha han)
 
 /-- An odd natural number `n > 1` is prime if and only if it passes the strong
 Miller–Rabin test for every prime base at most `2 * (logb 9 n)^2`. Apply the library's base-nine

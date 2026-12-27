@@ -6,6 +6,8 @@ Authors: Mizar
 
 module
 
+import Mathlib.Data.Nat.PadicValNat
+import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Data.Nat.MaxPowDiv
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -40,6 +42,40 @@ theorem not_prime_of_le_one_of_odd {n : ℕ} (hn : n ≤ 1) (ho : Odd n) : ¬n.P
 and the parity characterization of primes to settle the even case. -/
 theorem eq_two_iff_prime_of_even {n : ℕ} (he : Even n) : n = 2 ↔ n.Prime := by
   exact ⟨fun h ↦ h.symm ▸ Nat.prime_two, fun hp ↦ hp.even_iff.mp he⟩
+
+/-- If a power with exponent `2^s * d` is one in a field, the initial power is one or
+an earlier square root is minus one. Induction gives the two strong-test branches. -/
+private theorem strong_of_pow_eq_one {F : Type*} [Field F] (x : F) (d s : ℕ)
+    (h : x ^ (2 ^ s * d) = 1) : x ^ d = 1 ∨ ∃ j < s, x ^ (2 ^ j * d) = -1 := by
+  induction s with
+  | zero => exact Or.inl (by simpa only [pow_zero, one_mul] using h)
+  | succ s ih =>
+    rw [pow_succ', Nat.mul_assoc, Nat.mul_comm 2, pow_mul, pow_two] at h
+    rcases mul_self_eq_one_iff.mp h with h1 | hneg
+    · exact (ih h1).imp_right fun ⟨j, hj, hj'⟩ ↦ ⟨j, Nat.lt_succ_of_lt hj, hj'⟩
+    · exact Or.inr ⟨s, Nat.lt_succ_self s, hneg⟩
+
+/-- A prime modulus passes the strong test at any coprime base. Fermat's theorem
+and descent through the repeated squares give the result used for bases below the prime. -/
+theorem strongMillerRabin_of_prime_of_coprime {n a : ℕ} (hn : n.Prime) (hcop : Nat.Coprime n a) :
+    IsStrongMillerRabinProbablePrime n a := by
+  let _ : Fact n.Prime := ⟨hn⟩
+  have hne : (a : ZMod n) ≠ 0 := fun h ↦
+    hn.coprime_iff_not_dvd.mp hcop ((ZMod.natCast_eq_zero_iff a n).mp h)
+  apply strong_of_pow_eq_one (a : ZMod n) (Nat.divMaxPow (n - 1) 2) (padicValNat 2 (n - 1))
+  rw [Nat.mul_comm, Nat.divMaxPow_mul_pow_padicValNat]
+  exact ZMod.pow_card_sub_one_eq_one hne
+
+/-- A positive base below a prime modulus is coprime to it. Divisibility would force
+the base to be at least the modulus, contradicting the bound used in the strong test. -/
+theorem coprime_of_prime_of_pos_of_lt {n a : ℕ} (hn : n.Prime) (ha : 0 < a) (han : a < n) :
+    Nat.Coprime n a := by exact hn.coprime_iff_not_dvd.mpr fun h ↦ han.not_ge (Nat.le_of_dvd ha h)
+
+/-- Every prime passes the strong Miller–Rabin test at every base strictly between
+zero and the prime. The range gives coprimality, so the prime acceptance theorem applies. -/
+theorem strongMillerRabin_of_prime_of_lt {n a : ℕ} (hn : n.Prime) (ha : 0 < a) (han : a < n) :
+    IsStrongMillerRabinProbablePrime n a := by
+  exact strongMillerRabin_of_prime_of_coprime hn (coprime_of_prime_of_pos_of_lt hn ha han)
 
 /-- An odd natural number `n > 1` is prime if and only if it passes the strong
 Miller–Rabin test for every prime base at most `2 * (logb 9 n)^2`. The comparator checks this
