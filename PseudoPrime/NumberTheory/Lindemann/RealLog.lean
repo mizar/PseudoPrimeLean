@@ -56,14 +56,4 @@ public theorem transcendental_log_nat {n : ℕ} (hn : 2 ≤ n) :
     transcendental_log_of_algebraic (isAlgebraic_natCast n) (lt_trans zero_lt_one hn1)
       (ne_of_gt hn1)
 
-/-- The natural logarithm of any natural number at least two is irrational,
-as a consequence of its transcendence over the rationals. -/
-public theorem irrational_log_nat {n : ℕ} (hn : 2 ≤ n) : Irrational (Real.log (n : ℝ)) :=
-  (transcendental_log_nat hn).irrational
-
-/-- The natural logarithm of a natural number at least two differs from
-every rational real cast. This excludes equality at a rational cutoff. -/
-public theorem log_nat_ne_rat {n : ℕ} (hn : 2 ≤ n) (q : ℚ) : Real.log (n : ℝ) ≠ (q : ℝ) :=
-  (irrational_log_nat hn).ne_rat q
-
 end PseudoPrime.NumberTheory.Lindemann

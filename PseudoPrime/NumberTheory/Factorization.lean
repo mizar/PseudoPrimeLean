@@ -19,14 +19,6 @@ construction: a nonzero nonsquare has a prime factor occurring to an odd exponen
 
 namespace PseudoPrime.NumberTheory
 
-/-- Four is coprime to every odd natural number. -/
-theorem four_coprime_of_odd {n : ℕ} (hn : Odd n) : Nat.Coprime 4 n := by
-  have hnot : ¬2 ∣ n := by
-    intro htwo
-    exact (Nat.not_even_iff_odd.mpr hn) (even_iff_two_dvd.mpr htwo)
-  have htwo : Nat.Coprime 2 n := Nat.prime_two.coprime_iff_not_dvd.mpr hnot
-  simpa only [show 2 ^ 2 = 4 by decide] using htwo.pow_left 2
-
 /-- A nonzero nonsquare has a prime factor whose factorization exponent is odd.
 If every exponent were even, halving the exponents in the prime-factor product would construct a
 square root. This supplies the distinguished prime for the CRT Jacobi numerator construction. -/

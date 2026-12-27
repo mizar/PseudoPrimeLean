@@ -43,45 +43,6 @@ theorem mem_subgroupAnnihilator_iff (H : Subgroup (ZMod q)ˣ) (χ : DirichletCha
     χ ∈ subgroupAnnihilator H ↔ annihilatesSubgroup χ H := by
   exact MulChar.mem_subgroupOrderIsoSubgroupMulChar_iff
 
-/-- The annihilator of the identity subgroup contains every complex character.
-Each unit in the identity subgroup is one, where a character takes value one.
-This identifies residue-class averages with full-character averages. -/
-theorem subgroupAnnihilator_bot : subgroupAnnihilator (⊥ : Subgroup (ZMod q)ˣ) = ⊤ := by
-  apply eq_top_iff.mpr
-  intro χ _
-  apply (mem_subgroupAnnihilator_iff ⊥ χ).mpr
-  intro u hu
-  rw [Subgroup.mem_bot.mp hu, Units.val_one, χ.map_one]
-
-/-- Summing over the identity subgroup's annihilator equals summing over all characters.
-The subtype projection is a bijection because its subgroup is the full character group.
-Transport the finite sum through that projection.
-This applies to any additive commutative monoid. -/
-theorem sum_subgroupAnnihilator_bot {R : Type*} [AddCommMonoid R] (f : DirichletCharacter ℂ q → R) :
-    (∑ χ : subgroupAnnihilator (⊥ : Subgroup (ZMod q)ˣ), f χ.val) =
-      ∑ χ : DirichletCharacter ℂ q, f χ := by
-  have hs :
-    Function.Surjective
-      (Subtype.val : subgroupAnnihilator (⊥ : Subgroup (ZMod q)ˣ) → DirichletCharacter ℂ q) := by
-    intro χ
-    refine ⟨⟨χ, ?_⟩, rfl⟩
-    rw [subgroupAnnihilator_bot]
-    exact Subgroup.mem_top χ
-  exact Fintype.sum_bijective Subtype.val ⟨Subtype.val_injective, hs⟩ _ _ (fun _ ↦ rfl)
-
-open Classical in
-/-- Removing the principal character from the identity annihilator gives the
-same finite sum as removing it from the full character group.
-Express each erased sum as the total sum minus the principal value and use the full-sum identity.
-This connects parity averages to the nonprincipal sums in residue-class criteria. -/
-theorem sum_nonprincipal_subgroupAnnihilator_bot {R : Type*} [AddCommGroup R]
-    (f : DirichletCharacter ℂ q → R) :
-    (∑ χ ∈ Finset.univ.erase (1 : subgroupAnnihilator (⊥ : Subgroup (ZMod q)ˣ)), f χ.val) =
-      ∑ χ ∈ Finset.univ.erase (1 : DirichletCharacter ℂ q), f χ := by
-  rw [Finset.sum_erase_eq_sub (Finset.mem_univ (1 : subgroupAnnihilator (⊥ : Subgroup (ZMod q)ˣ))),
-    Finset.sum_erase_eq_sub (Finset.mem_univ (1 : DirichletCharacter ℂ q)),
-    sum_subgroupAnnihilator_bot f, Subgroup.coe_one]
-
 /-- The annihilator has exactly `H.index` characters. Finite duality identifies its
 cardinality with that of the quotient of units. This counts the principal and
 nonprincipal contributions in the averaged estimate. -/
@@ -122,16 +83,5 @@ theorem sum_subgroupAnnihilator_eq_zero (H : Subgroup (ZMod q)ˣ) {u : (ZMod q)�
   exact
     Fintype.sum_bijective (fun ψ : subgroupAnnihilator H ↦ χ * ψ) (Group.mulLeft_bijective χ) _ _
       (fun ψ ↦ (MulChar.mul_apply χ.val ψ.val u).symm)
-
-/-- On every unit of `H`, the annihilator character sum equals `H.index`.
-All summands are one, and finite duality supplies their number. Together with
-cancellation outside `H`, this is the subgroup orthogonality formula. -/
-theorem sum_subgroupAnnihilator_eq_index (H : Subgroup (ZMod q)ˣ) {u : (ZMod q)ˣ} (hu : u ∈ H) :
-    ∑ χ : subgroupAnnihilator H, χ.val (u : ZMod q) = (H.index : ℂ) := by
-  calc
-    _ = ∑ _ : subgroupAnnihilator H, (1 : ℂ) :=
-      Finset.sum_congr rfl (fun χ _ ↦ (mem_subgroupAnnihilator_iff H χ.val).mp χ.property u hu)
-    _ = _ := by
-      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one, card_subgroupAnnihilator]
 
 end PseudoPrime.NumberTheory

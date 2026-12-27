@@ -15,46 +15,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 namespace PseudoPrime.NumberTheory
 
-/-- A finite family of fixed-length multisets over the prime supply augmented
-with a padding symbol encodes an equally large family of prime multisets.
-Removing padding is injective because the original length is fixed and no
-prime equals one. This supports selecting the family by a weight budget. -/
-theorem exists_prime_family_of_padded (S : Finset ℕ) (k : ℕ) (G : Finset (Sym (Option ↥S) k))
-    (hp : ∀ p ∈ S, Nat.Prime p) :
-    ∃ F : Finset (Multiset ℕ),
-      F.card = G.card ∧
-        (∀ T ∈ F, ∀ p ∈ T, p ∈ S) ∧
-        ∀ T ∈ F,
-          ∃ t ∈ G, T = (((t.map (fun x ↦ x.elim 1 Subtype.val)).filterNe 1).2 : Multiset ℕ) := by
-  classical
-  let f : Option ↥S → ℕ := fun x ↦ x.elim 1 Subtype.val
-  let g (t : Sym (Option ↥S) k) : Multiset ℕ := (((t.map f).filterNe 1).2 : Multiset ℕ)
-  have hf : Function.Injective f := by
-    intro x y h
-    cases x with
-    | none =>
-      cases y with
-      | none => rfl
-      | some y => exact False.elim ((hp y y.property).ne_one h.symm)
-    | some x =>
-      cases y with
-      | none => exact False.elim ((hp x x.property).ne_one h)
-      | some y => exact congrArg some (Subtype.ext h)
-  have hg : Function.Injective g := by
-    intro x y he
-    apply Sym.map_injective hf k
-    have hm : (x.map f).filterNe 1 = (y.map f).filterNe 1 := Sym.sigma_sub_ext he
-    exact
-      ((Sym.fill_filterNe 1 (x.map f)).symm.trans
-        ((congrArg (fun z ↦ z.2.fill 1 z.1) hm).trans (Sym.fill_filterNe 1 (y.map f))))
-  refine ⟨G.image g, Finset.card_image_of_injective G hg, ?_, ?_⟩
-  · intro T hT p hpT
-    obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hT
-    exact mem_of_padded_prime_part S t hpT
-  · intro T hT
-    obtain ⟨t, ht, he⟩ := Finset.mem_image.mp hT
-    exact ⟨t, ht, he.symm⟩
-
 /-- The logarithm of a product of positive natural factors is bounded by the
 sum of their integer weights divided by `d` when each weight bounds the
 corresponding logarithm. Multiplicity is retained in the multiset sum. -/

@@ -20,16 +20,6 @@ Nonunits are outside this image. Used for the subgroup prime bounds. -/
 def residueInSubgroup (q : ℕ) (H : Subgroup (ZMod q)ˣ) (n : ℕ) : Prop :=
   ∃ u : (ZMod q)ˣ, u ∈ H ∧ (u : ZMod q) = (n : ZMod q)
 
-/-- The eligible primes outside `H`: prime divisors of the modulus are excluded.
-Its least element is the prime appearing in Theorems 1.1--1.3. -/
-def primesOutside (q : ℕ) (H : Subgroup (ZMod q)ˣ) : Set ℕ :=
-  {p | p.Prime ∧ ¬p ∣ q ∧ ¬residueInSubgroup q H p}
-
-/-- Prime residues in the coset `aH`, described by the quotient of units.
-Used to express the least prime in Theorem 1.4. -/
-def primesInCoset (q : ℕ) (H : Subgroup (ZMod q)ˣ) (a : (ZMod q)ˣ) : Set ℕ :=
-  {p | p.Prime ∧ ∃ u : (ZMod q)ˣ, a⁻¹ * u ∈ H ∧ (u : ZMod q) = (p : ZMod q)}
-
 variable {q : ℕ} [NeZero q]
 
 omit [NeZero q] in
@@ -45,33 +35,12 @@ theorem residueInSubgroup_iff_unit_mem (H : Subgroup (ZMod q)ˣ) {n : ℕ} (hn :
   · intro hu
     exact ⟨hn.unit, hu, hn.unit_spec⟩
 
-omit [NeZero q] in
-/-- A nonunit natural residue cannot belong to the image of `H`.
-A witness would express it as the value of a unit. This handles primes dividing
-the modulus when the character average is written as a subgroup indicator. -/
-theorem not_residueInSubgroup_of_not_isUnit (H : Subgroup (ZMod q)ˣ) {n : ℕ}
-    (hn : ¬IsUnit (n : ZMod q)) : ¬residueInSubgroup q H n := by
-  rintro ⟨u, _, he⟩
-  apply hn
-  rw [← he]
-  exact u.isUnit
-
 /-- The annihilator sum vanishes at every nonunit natural residue.
 Every Dirichlet character vanishes there. This removes nonunits from the
 smoothed sum, independently of subgroup membership or GRH. -/
 theorem sum_subgroupAnnihilator_eq_zero_of_not_isUnit (H : Subgroup (ZMod q)ˣ) {n : ℕ}
     (hn : ¬IsUnit (n : ZMod q)) : ∑ χ : subgroupAnnihilator H, χ.val (n : ZMod q) = 0 := by
   exact Finset.sum_eq_zero (fun χ _ ↦ χ.val.map_nonunit hn)
-
-/-- At a natural residue in `H`, the annihilator sum equals the subgroup index.
-Use its witness unit and the unit orthogonality formula. This is the selected
-part of the arithmetic sum in Proposition 6.1. -/
-theorem sum_subgroupAnnihilator_eq_index_of_residue (H : Subgroup (ZMod q)ˣ) {n : ℕ}
-    (hn : residueInSubgroup q H n) :
-    ∑ χ : subgroupAnnihilator H, χ.val (n : ZMod q) = (H.index : ℂ) := by
-  obtain ⟨u, hu, he⟩ := hn
-  rw [← he]
-  exact sum_subgroupAnnihilator_eq_index H hu
 
 /-- At a natural residue outside the image of `H`, the annihilator sum is zero.
 For a unit, use character cancellation; for a nonunit, every character vanishes.
@@ -83,19 +52,6 @@ theorem sum_subgroupAnnihilator_eq_zero_of_not_residue (H : Subgroup (ZMod q)ˣ)
     exact
       sum_subgroupAnnihilator_eq_zero H (fun hu ↦ hm ((residueInSubgroup_iff_unit_mem H hn).mpr hu))
   · exact sum_subgroupAnnihilator_eq_zero_of_not_isUnit H hn
-
-/-- The complete subgroup orthogonality relation at every natural index: the
-annihilator sum is the index times the subgroup indicator. Combine the membership
-and cancellation clauses. This identity is valid without GRH. -/
-theorem sum_subgroupAnnihilator_eq_indicator (H : Subgroup (ZMod q)ˣ) (n : ℕ) :
-    ∑ χ : subgroupAnnihilator H, χ.val (n : ZMod q) =
-      {m : ℕ | residueInSubgroup q H m}.indicator (fun _ ↦ (H.index : ℂ)) n := by
-  classical
-  by_cases hm : residueInSubgroup q H n
-  · rw [Set.indicator_of_mem (s := {m : ℕ | residueInSubgroup q H m}) hm]
-    exact sum_subgroupAnnihilator_eq_index_of_residue H hm
-  · rw [Set.indicator_of_notMem (s := {m : ℕ | residueInSubgroup q H m}) hm]
-    exact sum_subgroupAnnihilator_eq_zero_of_not_residue H hm
 
 omit [NeZero q] in
 /-- Subgroup membership of a natural residue is preserved by taking any natural power.
