@@ -103,8 +103,8 @@ private theorem gamma_half_weight_bound :
   obtain ⟨A, hA, hb⟩ :=
     AnalyticNumberTheory.DirichletL.gammaLogDeriv_vertical_log χ (σ := 1 / 2) (by norm_num only)
       (by norm_num only)
-  have hEq : χ.gammaFactor = Complex.Gammaℝ := by
-    exact funext DirichletCharacter.even_one.gammaFactor_def
+  have hEq : χ.gammaFactor = Complex.Gammaℝ :=
+    funext AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def
   rw [hEq] at hb
   refine ⟨A, hA, fun t ↦ (hb t).trans ?_⟩
   have h1 : 1 ≤ Real.sqrt (1 + |t|) := by
@@ -165,9 +165,8 @@ theorem spline_gamma_pair_re {f : ℝ → ℝ} (he : Function.Even f)
       VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar (innerSL ℝ).continuous₂
         hi
   let χ : DirichletCharacter ℂ 1 := 1
-  have hEq : χ.gammaFactor = Complex.Gammaℝ := by
-    funext z
-    simp only [χ, DirichletCharacter.gammaFactor, DirichletCharacter.even_one, ite_true]
+  have hEq : χ.gammaFactor = Complex.Gammaℝ :=
+    funext AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def
   have hG :=
     AnalyticNumberTheory.DirichletL.continuous_gammaLogDeriv_vertical χ (σ := 1 / 2)
       (by norm_num only)

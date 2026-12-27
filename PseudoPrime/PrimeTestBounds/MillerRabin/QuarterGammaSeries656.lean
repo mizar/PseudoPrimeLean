@@ -1281,7 +1281,7 @@ theorem quarter_principal_gamma_upper_656 {r : ℝ} (hr : 322 ≤ r) :
   have hz : 14 ≤ Real.log (r ^ 2) + 21 / 8 := by
     rw [Real.log_pow]
     linarith only [hL, Real.log_le_log (by norm_num only : (0 : ℝ) < 322) hr]
-  have he : (1 : DirichletCharacter ℂ 1).Even := DirichletCharacter.even_one
+  have he := AnalyticNumberTheory.DirichletL.principal_modulus_one_even
   have h := quarter_gamma_density_upper_656 (1 : DirichletCharacter ℂ 1) he (sq_pos_of_pos hpos) hz
   dsimp only at h
   unfold quarterWeight656

@@ -118,9 +118,8 @@ theorem spline_gamma_integral_tendsto {f : ℝ → ℝ} (he : Function.Even f) (
   have hs : Continuous s := by
     unfold s; fun_prop
   let χ : DirichletCharacter ℂ 1 := 1
-  have hEq : χ.gammaFactor = Complex.Gammaℝ := by
-    funext z
-    simp only [χ, DirichletCharacter.gammaFactor, DirichletCharacter.even_one, ite_true]
+  have hEq : χ.gammaFactor = Complex.Gammaℝ :=
+    funext AnalyticNumberTheory.DirichletL.principal_modulus_one_even.gammaFactor_def
   have hG :=
     AnalyticNumberTheory.DirichletL.continuous_gammaLogDeriv_vertical χ (σ := 1 / 2)
       (by norm_num only)
