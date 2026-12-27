@@ -88,7 +88,7 @@ theorem quarter_mass_tail_cap_656 {p q s : ℕ} (a : DirichletCharacter ℂ p)
     (⟨k.val, fun h ↦ (not_lt_of_ge (Finset.mem_Ioc.mp h).2) k.property⟩ : { n : ℕ // n ∉ S })
   have hi : Function.Injective e := fun _ _ h ↦
     Subtype.ext (congrArg (fun k : { n : ℕ // n ∉ S } ↦ k.val) h)
-  have hs :=
+  have hs : (∑' k : N, W k.val) ≤ ∑' k : { n : ℕ // n ∉ S }, W k.val :=
     Summable.tsum_le_tsum_of_inj e hi
       (fun k _ ↦ by
         change 0 ≤ W k.val

@@ -272,14 +272,11 @@ private theorem prefix_sum_cap (s : Finset ℕ) {L W : ℕ → ℝ} (hl : Summab
     (∑' n, L n) ≤ 4 * ((∑' n, W n) - ∑ n ∈ s, W n) := by
   have hL := hl.sum_add_tsum_compl (s := s)
   have hW := hw.sum_add_tsum_compl (s := s)
-  have he :=
-    (hl.subtype fun n : ℕ ↦ n ∉ s).tsum_le_tsum (g := fun n ↦ 4 * W n.val) (fun n ↦ h n.val)
-      ((hw.mul_left 4).subtype _)
-  rw [tsum_mul_left] at he
-  rw [hp, zero_add] at hL
-  exact
-    hL.symm.le.trans
-      (he.trans (mul_le_mul_of_nonneg_left (eq_sub_of_add_eq' hW).le (by norm_num only)))
+  rw [← hL, ← hW, hp, zero_add, add_sub_cancel_left, ← tsum_mul_left]
+  apply Summable.tsum_le_tsum
+  · exact fun n ↦ h n.val
+  · exact hl.subtype _
+  · exact (hw.subtype _).mul_left 4
 
 /-- Under RH, agreement through B bounds the shifted reflected deficit
 by the six shared moment integrals. The trace lies between zero and four. -/
