@@ -48,6 +48,23 @@ theorem refined_shifted_sample_le (i : Fin 289279) : refinedShiftedSample i ≤ 
   have h := (abs_le.mp (refined_spline_sample_coarse (i.val + 1))).2
   exact Int.toNat_le.mpr (Int.add_le_add_right h 2000000000000000)
 
+/-- For `n + 1` digits bounded by `M`, a base larger than `(n + n + 1) * (M * M)` rules
+out carries in their square. Bound its degree and coefficients before specializing the
+vector length, so kernel replay never has to unfold the concrete digit list. -/
+private theorem packed_square_digit {n M b : ℕ} (f : Fin (n + 1) → ℕ) (hf : ∀ i, f i ≤ M)
+    (hb : (n + n + 1) * (M * M) < b) (j : ℕ) (hj : j < n + n + 1) :
+    (Nat.ofDigits b (List.ofFn f)) ^ 2 / b ^ j % b =
+      (Polynomial.ofFn (n + 1) f ^ 2).coeff j := by
+  let p := Polynomial.ofFn (n + 1) f
+  have h : p.natDegree ≤ n :=
+    Nat.le_of_lt_succ (Polynomial.ofFn_natDegree_lt (Nat.succ_pos n) f)
+  have hd : (p * p).natDegree < n + n + 1 :=
+    Nat.lt_succ_of_le (Polynomial.natDegree_mul_le.trans (Nat.add_le_add h h))
+  have hc (i : ℕ) (hi : i < n + n + 1) : (p * p).coeff i < b :=
+    (packed_mul_coeff_le f f hf hf i).trans_lt ((Nat.mul_le_mul_right _ hi).trans_lt hb)
+  rw [pow_two, pow_two, packed_ofFn_eval]
+  exact packed_poly_mul_coeff (Nat.zero_lt_of_lt hb) p p hd hc hj
+
 /-- If the base exceeds the largest possible antidiagonal sum, the square has no carries.
 Each digit below 578557 is the corresponding polynomial coefficient. The degree bound and
 the shifted sample bound apply to both the decimal and the binary encoding. -/
@@ -55,18 +72,7 @@ private theorem refined_shifted_digit {b : ℕ}
     (hb : 578557 * (4000000000000000 * 4000000000000000) < b) (j : ℕ) (hj : j < 578557) :
     (Nat.ofDigits b (List.ofFn refinedShiftedSample)) ^ 2 / b ^ j % b =
       (Polynomial.ofFn 289279 refinedShiftedSample ^ 2).coeff j := by
-  let p := Polynomial.ofFn 289279 refinedShiftedSample
-  have hd : (p * p).natDegree < 578557 := by
-    have hp : p.natDegree < 289279 := Polynomial.ofFn_natDegree_lt (by decide) _
-    have hdeg : p.natDegree ≤ 289278 := Nat.le_of_lt_succ hp
-    exact Nat.lt_succ_of_le (Polynomial.natDegree_mul_le.trans (Nat.add_le_add hdeg hdeg))
-  have hc (i : ℕ) (hi : i < 578557) : (p * p).coeff i < b := by
-    have h :=
-      packed_mul_coeff_le refinedShiftedSample refinedShiftedSample refined_shifted_sample_le
-        refined_shifted_sample_le i
-    exact h.trans_lt ((Nat.mul_le_mul_right _ hi).trans_lt hb)
-  rw [pow_two, pow_two, packed_ofFn_eval]
-  exact packed_poly_mul_coeff (Nat.zero_lt_of_lt hb) p p hd hc hj
+  exact packed_square_digit (n := 289278) refinedShiftedSample refined_shifted_sample_le hb j hj
 
 /-- The concrete shifted sample vector can be squared without carrying
 between digits in base ten to the fortieth power. -/
@@ -83,6 +89,55 @@ def refinedPackCorrection (j : ℕ) : ℤ :=
     (2000000000000000 * (refinedSplineSample (i + 1) + refinedSplineSample (j - i + 1)) +
       2000000000000000 ^ 2)
 
+/-- Above degree `n` the coefficients vanish. If `i ≤ j` is outside the interval where both
+indices can be at most `n`, one factor in the coefficient product is therefore zero. -/
+private theorem coeff_mul_off_support {R : Type*} [Semiring R] (p : Polynomial R)
+    {n j i : ℕ}
+    (hz : ∀ {k : ℕ}, n + 1 ≤ k → p.coeff k = 0) (hi : i ∈ Finset.range (j + 1))
+    (ho : i ∉ Finset.Icc (j - n) (min j n)) : p.coeff i * p.coeff (j - i) = 0 := by
+  by_cases h : i ≤ n
+  · have hj : n < j - i :=
+      lt_of_not_ge fun hji ↦
+        ho
+          (Finset.mem_Icc.mpr
+            ⟨tsub_le_iff_tsub_le.mpr hji, le_min (Nat.le_of_lt_succ (Finset.mem_range.mp hi)) h⟩)
+    rw [hz hj, mul_zero]
+  · rw [hz (lt_of_not_ge h), zero_mul]
+
+/-- If the coefficients of a polynomial are given by `f` through degree `n` and vanish above
+`n`, the coefficient of its square is the convolution over the common support. Restrict the
+coefficient sum before inserting the spline's degree bound. -/
+private theorem square_coeff_of_support {R : Type*} [Semiring R] (p : Polynomial R)
+    (n j : ℕ) (f : ℕ → R)
+    (hc : ∀ {i : ℕ}, i < n + 1 → p.coeff i = f i) (hz : ∀ {i : ℕ}, n + 1 ≤ i → p.coeff i = 0) :
+    (p ^ 2).coeff j = ∑ i ∈ Finset.Icc (j - n) (min j n), f i * f (j - i) := by
+  have hsub : Finset.Icc (j - n) (min j n) ⊆ Finset.range (j + 1) := fun _ hi ↦
+    Finset.mem_range.mpr (Nat.lt_succ_of_le ((Finset.mem_Icc.mp hi).2.trans (min_le_left _ _)))
+  rw [pow_two, Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, ←
+    Finset.sum_subset hsub (fun _ hi ho ↦ coeff_mul_off_support p hz hi ho)]
+  refine Finset.sum_congr rfl (fun i hi ↦ ?_)
+  obtain ⟨hl, hr⟩ := Finset.mem_Icc.mp hi
+  rw [hc (Nat.lt_succ_of_le (hr.trans (min_le_right _ _))),
+    hc (Nat.lt_succ_of_le (tsub_le_iff_tsub_le.mp hl))]
+
+/-- If the offset `a` makes every sample `f i` nonnegative, the original convolution
+is the coefficient of the shifted square minus the linear and constant terms in `a`.
+Compute this identity with a symbolic degree bound before inserting the spline length. -/
+private theorem shifted_square_sum (n j : ℕ) (f : ℕ → ℤ) (a : ℤ) (hf : ∀ i, 0 ≤ f i + a) :
+    (∑ i ∈ Finset.Icc (j - n) (min j n), f i * f (j - i)) =
+      (((Polynomial.ofFn (n + 1) (fun i ↦ (f i.val + a).toNat)) ^ 2).coeff j : ℤ) -
+        ∑ i ∈ Finset.Icc (j - n) (min j n), (a * (f i + f (j - i)) + a ^ 2) := by
+  let g := fun i ↦ (f i + a).toNat
+  let v : Fin (n + 1) → ℕ := fun i ↦ g i.val
+  have hsq := square_coeff_of_support (Polynomial.ofFn (n + 1) v) n j g
+    (fun hi ↦ Polynomial.ofFn_coeff_eq_val_of_lt v hi)
+    (fun hi ↦ Polynomial.ofFn_coeff_eq_zero_of_ge v hi)
+  rw [hsq, Nat.cast_sum, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl (fun i _ ↦ ?_)
+  dsimp only [g]
+  rw [Nat.cast_mul, Int.toNat_of_nonneg (hf i), Int.toNat_of_nonneg (hf (j - i))]
+  ring
+
 /-- A digit of the packed square, after subtraction of the offset
 correction, gives the original signed spline convolution coefficient. -/
 theorem refined_conv_eq_packed {j : ℕ} (hj : j < 578557) :
@@ -91,45 +146,10 @@ theorem refined_conv_eq_packed {j : ℕ} (hj : j < 578557) :
             ℕ) :
           ℤ) -
         refinedPackCorrection j := by
-  let p := Polynomial.ofFn 289279 refinedShiftedSample
-  let s := Finset.Icc (j - 289278) (min j 289278)
-  have hsub : s ⊆ Finset.range (j + 1) := by
-    intro i hi
-    have hi' := (Finset.mem_Icc.mp hi).2.trans (min_le_left _ _)
-    exact Finset.mem_range.mpr (Nat.lt_succ_of_le hi')
-  have hpoly (i : ℕ) (hi : i ≤ 289278) :
-    (p.coeff i : ℤ) = refinedSplineSample (i + 1) + 2000000000000000 := by
-    rw [Polynomial.ofFn_coeff_eq_val_of_lt _ (Nat.lt_succ_of_le hi)]
-    change ((refinedSplineSample (i + 1) + 2000000000000000).toNat : ℤ) = _
-    have h := (abs_le.mp (refined_spline_sample_coarse (i + 1))).1
-    exact Int.toNat_of_nonneg (neg_le_iff_add_nonneg.mp h)
-  have hzero (i : ℕ) (hi : i ∈ Finset.range (j + 1)) (his : i ∉ s) :
-    p.coeff i * p.coeff (j - i) = 0 := by
-    have hi' := Finset.mem_range.mp hi
-    by_cases h : i < 289279
-    · have hji : 289279 ≤ j - i := by
-        change i ∉ Finset.Icc (j - 289278) (min j 289278) at his
-        rw [Finset.mem_Icc] at his
-        apply Nat.lt_of_not_ge
-        intro hsmall
-        exact
-          his
-            ⟨Nat.sub_le_iff_le_add'.mpr (Nat.sub_le_iff_le_add.mp hsmall),
-              le_min (Nat.le_of_lt_succ hi') (Nat.le_of_lt_succ h)⟩
-      rw [Polynomial.ofFn_coeff_eq_zero_of_ge _ hji, mul_zero]
-    · rw [Polynomial.ofFn_coeff_eq_zero_of_ge _ (Nat.le_of_not_gt h), zero_mul]
-  rw [refined_shifted_pack_square j hj, pow_two, Polynomial.coeff_mul,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun ij : ℕ × ℕ ↦ p.coeff ij.1 * p.coeff ij.2),
-    ← Finset.sum_subset hsub hzero, Nat.cast_sum]
-  unfold refinedSplineConvCoeff refinedPackCorrection
-  change (∑ i ∈ s, _) = (∑ i ∈ s, _) - ∑ i ∈ s, _
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have ⟨hl, hr⟩ := Finset.mem_Icc.mp hi
-  have hi' := hr.trans (min_le_right _ _)
-  have hji : j - i ≤ 289278 := Nat.sub_le_iff_le_add'.mpr (Nat.sub_le_iff_le_add.mp hl)
-  rw [Nat.cast_mul, hpoly i hi', hpoly (j - i) hji]
-  ring
+  have h (i : ℕ) : 0 ≤ refinedSplineSample (i + 1) + 2000000000000000 :=
+    neg_le_iff_add_nonneg.mp (abs_le.mp (refined_spline_sample_coarse (i + 1))).1
+  exact (shifted_square_sum 289278 j (fun i ↦ refinedSplineSample (i + 1)) 2000000000000000 h).trans
+    (congrArg (fun z : ℕ ↦ (z : ℤ) - refinedPackCorrection j)
+      (refined_shifted_pack_square j hj).symm)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
