@@ -55,14 +55,4 @@ theorem jacobi_product_sum_ge_neg_one (a : ℤ) (p q r : ℕ) [NeZero p] [NeZero
     Int.cast_mul]
   exact jacobi_pair_sum_ge_neg_one a p q r
 
-/-- For a nonnegative common weight, the negative local pair contributions sum
-to at most that weight, including nonunits. Multiply the simultaneous sign bound
-and rearrange. This controls the Euler tail outside the certified prefix. -/
-theorem jacobi_weighted_pair_sum_le (a : ℤ) (p q r : ℕ) (w : ℝ) (hw : 0 ≤ w) :
-    -(jacobiSym a p : ℝ) * jacobiSym a q * w - (jacobiSym a p : ℝ) * jacobiSym a r * w -
-        (jacobiSym a q : ℝ) * jacobiSym a r * w ≤
-      w := by
-  have h := mul_le_mul_of_nonneg_right (jacobi_pair_sum_ge_neg_one a p q r) hw
-  linarith only [h]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

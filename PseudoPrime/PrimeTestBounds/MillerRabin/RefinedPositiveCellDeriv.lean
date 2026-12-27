@@ -224,20 +224,4 @@ theorem hasDerivAt_refined_pos_ref_model {S x : ℝ} {j : ℕ} (hj : j < 578560)
   rcases he : refinedSplineControls j with ⟨a, b, c, d⟩
   simpa only [refinedPosRefSlope, refinedPositiveSlope, refinedPosRefCoord, he] using h
 
-/-- Inside a positive reflected cell, the derivative of the residual slope
-is the scaled Bernstein curvature minus the exponential correction. -/
-theorem hasDerivAt_refined_reflected_pos_slope {S x : ℝ} {j : ℕ} (hj : j < 578560) (hx : 0 < S - x)
-    (hlo : 0 < refinedPosRefCoord S j x) (hhi : refinedPosRefCoord S j x < 1) :
-    HasDerivAt (deriv (fun y ↦ refinedAppendixRemainder (S - y))) (refinedPosRefCurvature S j x)
-      x := by
-  apply (hasDerivAt_refined_pos_ref_slope S j x).congr_of_eventuallyEq
-  have hc : Continuous (refinedPosRefCoord S j) := by
-    unfold refinedPosRefCoord
-    fun_prop
-  have hs : Continuous (fun y : ℝ ↦ S - y) := continuous_const.sub continuous_id'
-  filter_upwards [(isOpen_lt continuous_const hs).mem_nhds hx,
-    (isOpen_lt continuous_const hc).mem_nhds hlo, (isOpen_lt hc continuous_const).mem_nhds hhi] with
-    y hy hyl hyr
-  exact (hasDerivAt_refined_pos_ref_model hj hy hyl hyr).deriv
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

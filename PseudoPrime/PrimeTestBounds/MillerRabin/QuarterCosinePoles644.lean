@@ -128,16 +128,4 @@ theorem quarter_cosine_residue_644 {x p : ℝ} (hx : 1 ≤ x) (hlP : -9 / 16 < p
     (symmetric_diff hz.1.le hz.2.le).differentiableWithinAt
   exact fun z hl hu ↦ (hD.analyticOnNhd hU) z ⟨by linarith only [hl], by linarith only [hu]⟩
 
-/-- At scale at least one, shifting both xi poles from the right comparison
-line to the left contributes the sum of their two weighted residues. -/
-theorem quarter_cosine_xi_poles_644 {x : ℝ} (hx : 1 ≤ x) :
-    let P := quarterCosinePole quarterSymmetricMellin644
-    P (9 / 16) (1 / 2) x + P (9 / 16) (-1 / 2) x -
-        (P (-9 / 16) (1 / 2) x + P (-9 / 16) (-1 / 2) x) =
-      quarterSymmetricKernel644 ((1 / 2 : ℝ) : ℂ) * (x : ℂ) ^ ((1 / 2 : ℝ) : ℂ) +
-        quarterSymmetricKernel644 ((-1 / 2 : ℝ) : ℂ) * (x : ℂ) ^ ((-1 / 2 : ℝ) : ℂ) := by
-  dsimp only
-  rw [add_sub_add_comm, quarter_cosine_residue_644 hx (by norm_num only) (by norm_num only),
-    quarter_cosine_residue_644 hx (by norm_num only) (by norm_num only)]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

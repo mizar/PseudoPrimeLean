@@ -56,15 +56,6 @@ theorem refined_input_low_digits {n : ℕ} (hn : n ≤ 289279) :
   rw [refined_binary_input_eq_interval, h, Nat.add_mul_mod_self_left]
   exact Nat.mod_eq_of_lt (refined_pack_interval_lt 0 n)
 
-/-- Recover the signed sum of the first `n` samples from their packed interval
-by taking the digit-sum residue and subtracting the offset of each digit.
-Curvature certificates use this equality to verify their initial prefix sums. -/
-theorem refined_prefix_from_interval {n : ℕ} (hn : n ≤ 289279) :
-    refinedPrefixFromWord refinedBinaryInput n =
-      ((refinedPackInterval 0 n % ((2 ^ 128) - 1) : ℕ) : ℤ) - (n : ℤ) * 2000000000000000 := by
-  unfold refinedPrefixFromWord
-  rw [refined_input_low_digits hn]
-
 /-- A packed remainder through digit `n` gives every signed sample sum
 ending at or before that digit. Local certificates use it for the prefix seeds. -/
 theorem refined_prefix_of_residue {word low k n : ℕ} (h : word % (2 ^ 128) ^ n = low) (hk : k ≤ n) :
@@ -99,12 +90,6 @@ theorem refined_square_window_of_residue {word low start len n : ℕ} (h : word 
   have hm := (Nat.pow_mod word 2 B).trans (congrArg (fun x : ℕ ↦ x ^ 2 % B) h)
   have hl := refined_digit_window_of_residue (word := low ^ 2) rfl hn
   exact (refined_digit_window_of_residue hm hn).trans hl.symm
-
-/-- A square window depends only on the input prefix ending at its right edge. -/
-theorem refined_square_window_of_prefix {start len : ℕ} (h : start + len ≤ 289279) :
-    refinedDigitWindow (refinedBinaryInput ^ 2) start len =
-      refinedDigitWindow ((refinedPackInterval 0 (start + len)) ^ 2) start len :=
-  refined_square_window_of_residue (refined_input_low_digits h) le_rfl
 
 /-- Read one signed coefficient before the end of a packed input prefix. Its lower
 prefix sum is zero and its upper prefix sum is decoded from the same word. -/

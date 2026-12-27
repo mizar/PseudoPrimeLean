@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPolePaperNecessary
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleMass
 
 /-! # Certified principal constants for the refined paper bound -/
 
@@ -48,22 +48,5 @@ theorem refined_paper_delta_lower :
   have hT := refined_half_upper_precise
   norm_num only at ⊢
   linarith only [hI, hT]
-
-/-- The unit-cutoff weight is at most `8974/100000`. Evaluate the explicit weight
-and apply the certified exponential upper bound. -/
-theorem refined_unit_weight_precise : refinedWeight 1 ≤ (8974 / 100000 : ℝ) := by
-  have he := refined_exp_neg_unit_le
-  norm_num only [refinedWeight, refinedCoord, Real.log_one, Real.sqrt_one, mul_zero, sub_zero,
-    mul_one]
-  nlinarith only [he]
-
-/-- The square-root boundary cost is strictly below the normalized paper constant
-`(27/25)^5 * (53/500)`. Apply the improved unit-weight certificate. -/
-theorem refined_paper_sqrt_cost :
-    4 * refinedWeight 1 * ((32 / 63 : ℝ) * (3 / 7) + (231 / 2500 : ℝ) * (7 / 3)) <
-      (27 / 25 : ℝ) ^ 5 * (53 / 500) := by
-  have hw := refined_unit_weight_precise
-  norm_num only at ⊢
-  linarith only [hw]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

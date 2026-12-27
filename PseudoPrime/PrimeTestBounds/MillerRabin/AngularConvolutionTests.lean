@@ -183,29 +183,6 @@ theorem abs_spline_signed_frequency_le (f : ℝ → ℝ) (S t : ℝ) :
     (Complex.abs_re_le_norm _).trans_eq
       (by rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_pow])
 
-/-- Summing over any summable enumeration of real zeros, with indices
-retaining multiplicity, transfers the pointwise domination to the bound
-needed when subtracting the zeta zero sum. -/
-theorem spline_signed_zero_sum_le {ι : Type*} (γ : ι → ℝ) (f : ℝ → ℝ) (S : ℝ)
-    (hm : Summable (fun i ↦ ‖splineAngularFourier f (γ i)‖ ^ 2)) :
-    -(∑' i, splineSignedFrequency f S (γ i)) ≤ ∑' i, ‖splineAngularFourier f (γ i)‖ ^ 2 := by
-  have hs : Summable (fun i ↦ splineSignedFrequency f S (γ i)) :=
-    hm.of_norm_bounded
-      (fun i ↦ by simpa only [Real.norm_eq_abs] using abs_spline_signed_frequency_le f S (γ i))
-  rw [← tsum_neg]
-  exact
-    hs.neg.tsum_le_tsum (fun i ↦ (neg_le_abs _).trans (abs_spline_signed_frequency_le f S (γ i))) hm
-
-/-- The two real-space tests satisfy the corresponding comparison of
-their angular transforms summed over the same enumerated real zeros. -/
-theorem spline_test_zero_sum_le {ι : Type*} (γ : ι → ℝ) {f : ℝ → ℝ}
-    (hf : MeasureTheory.Integrable f) (S : ℝ)
-    (hm : Summable (fun i ↦ ‖splineAngularFourier f (γ i)‖ ^ 2)) :
-    -(∑' i, (splineAngularFourier (splineSignedTest f S) (γ i)).re) ≤
-      ∑' i, (splineAngularFourier (fun x ↦ ∫ y, f (-y) * f (x - y)) (γ i)).re := by
-  simp only [spline_signed_test_fourier hf, spline_angular_correlation hf, Complex.ofReal_re]
-  exact spline_signed_zero_sum_le γ f S hm
-
 /-- Nonnegative zero weights, such as multiplicities divided by the
 number of characters being averaged, preserve the test comparison. -/
 theorem spline_weighted_test_zero_sum_le {ι : Type*} (γ : ι → ℝ) (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i)

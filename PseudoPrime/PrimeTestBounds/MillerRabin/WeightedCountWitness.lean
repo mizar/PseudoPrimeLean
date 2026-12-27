@@ -59,23 +59,4 @@ theorem exists_prime_reject_of_weight_list {n q : ℕ} [NeZero q] (H : Subgroup 
       hcount)
     hpass
 
-/-- A checked finite table can supply the weighted count needed for an MR
-rejecting prime. Its first row is used at the requested budget after the table
-checker establishes equality with the mathematical recurrence. -/
-theorem exists_prime_reject_of_weight_table {n q : ℕ} [NeZero q] (H : Subgroup (ZMod q)ˣ)
-    (xs weights : List ℕ) (B budget N : ℕ) (w : ℕ → ℕ) (d : ℝ) (hd : 0 < d) (hq : 0 < q)
-    (hnodup : xs.Nodup) (hp : ∀ p ∈ xs, Nat.Prime p) (hbound : ∀ p ∈ xs, p ≤ B)
-    (hwpos : ∀ p ∈ xs, 0 < w p) (hw : ∀ p ∈ xs, Real.log p ≤ (w p : ℝ) / d)
-    (he : xs.map w = weights) (hbudget : (budget : ℝ) / d < Real.log q) (hN : budget ≤ N)
-    (row : Array ℕ) (rows : List (Array ℕ))
-    (hc : weightedPrimeTableCheck N weights (row :: rows) = true)
-    (hcount : Nat.card H < row.getD budget 0)
-    (hpass :
-      ∀ a : ℕ,
-        PrimeTest.StrongMillerRabinPass n (a : ZMod n) →
-          ∃ u : (ZMod q)ˣ, u ∈ H ∧ (u : ZMod q) = (a : ZMod q)) :
-    ∃ p : ℕ, p.Prime ∧ p ≤ B ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) :=
-  exists_prime_reject_of_weight_list H xs weights B budget w d hd hq hnodup hp hbound hwpos hw he
-    hbudget ((weightedPrimeTableCheck_sound N weights row rows hc budget hN) ▸ hcount) hpass
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

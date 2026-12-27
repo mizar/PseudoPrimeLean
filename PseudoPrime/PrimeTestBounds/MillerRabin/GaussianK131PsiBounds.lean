@@ -53,14 +53,6 @@ private theorem recovery_support_bounds {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 
     (mul_le_mul h.2 exp_nine_eighths_le_four (Real.exp_pos _).le (by norm_num only)).trans
       (by norm_num only)
 
-/-- Throughout the K131 square-recovery support the normalized psi
-error is at most 81/100 by the existing finite certificate. -/
-theorem k131_square_recovery_psi {L t : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000)
-    (ht : t ∈ Set.Icc (gaussianBridgeScale L) (gaussianBridgeScale L * Real.exp (9 / 8))) :
-    |Chebyshev.psi t - t| / Real.sqrt t ≤ (81 / 100 : ℝ) := by
-  have h := recovery_support_bounds hL
-  exact AnalyticNumberTheory.Arithmetic.psi81_million (h.1.trans ht.1) (ht.2.trans h.2.2)
-
 /-- Abel summation on the K131 square-recovery interval, with the lower
 endpoint error and the signed square-root density both retained. -/
 theorem k131_square_recovery_abel {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) (f : ℝ → ℝ) :
@@ -452,96 +444,6 @@ theorem k131_square_recovery_lower {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ
   simp only [div_eq_mul_inv]
   linear_combination 2 * (81 / 100) * 4 * gaussianK131UnitWeight * hs
 
-/-- The normalized principal Chebyshev boundary is bounded below by the
-actual principal RH term in the scalar K131 gap. -/
-theorem k131_principal_boundary_lower (hRH : RiemannHypothesis) {L : ℝ}
-    (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
-    let y := gaussianBridgeScale L
-    k131PrincipalError gaussianK131RhCoeff y ≤
-      -4 * gaussianK131UnitWeight * ((Chebyshev.psi (y ^ 2) - y ^ 2) / y) := by
-  intro y
-  have hy : 0 < y := affine_radius_pos hL
-  have hy₂ : (101 : ℝ) ≤ y ^ 2 :=
-    (by norm_num only : (101 : ℝ) ≤ 1000000).trans (k131_principal_arg_gt_million hL).le
-  have h := AnalyticNumberTheory.Arithmetic.psi_lee_nosal_of_RH hRH hy₂
-  rw [Real.sqrt_sq hy.le, Real.log_pow] at h
-  norm_num only [Nat.cast_ofNat] at h
-  let v := 2 * Real.log y
-  let N := v * (v - Real.log v)
-  change |Chebyshev.psi (y ^ 2) - y ^ 2| / y ≤ N / (8 * Real.pi) at h
-  have hN : 0 ≤ N := by
-    have hw := (div_nonneg (abs_nonneg _) hy.le).trans h
-    simpa only [zero_mul] using (le_div_iff₀ (mul_pos (by norm_num only) Real.pi_pos)).mp hw
-  have hp : (314159 / 100000 : ℝ) ≤ Real.pi := by linarith only [Real.pi_gt_d20]
-  have hd : (0 : ℝ) < 8 * (314159 / 100000) := by norm_num only
-  have hbound :=
-    (div_le_div_of_nonneg_right (le_abs_self (Chebyshev.psi (y ^ 2) - y ^ 2)) hy.le).trans
-      (h.trans (div_le_div_of_nonneg_left hN hd (mul_le_mul_of_nonneg_left hp (by norm_num only))))
-  have hm :=
-    mul_le_mul_of_nonpos_left hbound
-      (mul_nonpos_of_nonpos_of_nonneg (by norm_num only : (-4 : ℝ) ≤ 0) unit_weight_nonneg)
-  refine le_trans ?_ hm
-  unfold k131PrincipalError gaussianK131RhCoeff
-  change
-    -(gaussianK131UnitWeight / (2 * (314159 / 100000))) * N ≤
-      -4 * gaussianK131UnitWeight * (N / (8 * (314159 / 100000)))
-  apply le_of_eq
-  ring
-
-/-- Combine the K131 principal boundary and recovered square contribution.
-This is the principal Chebyshev part of the comparison with the scalar gap. -/
-theorem k131_principal_recovery_lower (hRH : RiemannHypothesis) {L : ℝ}
-    (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
-    let y := gaussianBridgeScale L
-    let v := y * Real.exp (9 / 8)
-    k131PrincipalError gaussianK131RhCoeff y +
-        (2 * (gaussianK131Amplitude : ℝ) * gaussianK131Moment (27 / 16) -
-          (81 / 100) * gaussianK131RecoveryVariation / Real.sqrt y) ≤
-      -4 * gaussianK131UnitWeight * ((Chebyshev.psi (y ^ 2) - y ^ 2) / y) +
-        ∑ k ∈ Finset.Ioc ⌊y⌋₊ ⌊v⌋₊, k131RecoveryWeight y k * ArithmeticFunction.vonMangoldt k := by
-  exact add_le_add (k131_principal_boundary_lower hRH hL) (k131_square_recovery_lower hL)
-
-private theorem recovery_index_le_cutoff {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) {k : ℕ}
-    (hk : k ≤ ⌊gaussianBridgeScale L * Real.exp (9 / 8)⌋₊) :
-    (k : ℝ) ≤ gaussianBridgeScale L ^ 2 := by
-  let y := gaussianBridgeScale L
-  have hy : 0 < y := affine_radius_pos hL
-  have hfour : (4 : ℝ) ≤ y :=
-    (by norm_num only : (4 : ℝ) ≤ 465644807 / 400000).trans (gaussian_bridge_scale_mem hL).1
-  have hk' := (Nat.le_floor_iff (mul_nonneg hy.le (Real.exp_pos _).le)).mp hk
-  have h := mul_le_mul_of_nonneg_left (exp_nine_eighths_le_four.trans hfour) hy.le
-  rw [← pow_two] at h
-  exact hk'.trans h
-
-private theorem recovery_char_eq_one {q k : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {X : ℝ}
-    (hk : (k : ℝ) ≤ X) (hΛ : ArithmeticFunction.vonMangoldt k ≠ 0)
-    (hχ : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → χ p = 1) : χ (k ^ 2 : ℕ) = 1 := by
-  obtain ⟨p, j, hp, hj, rfl⟩ :=
-    (isPrimePow_nat_iff k).mp (ArithmeticFunction.vonMangoldt_ne_zero_iff.mp hΛ)
-  have hp' : p ≤ p ^ j := by
-    simpa only [pow_one] using (pow_le_pow_right₀ hp.one_lt.le (Nat.succ_le_of_lt hj))
-  have he := hχ p hp ((Nat.cast_le.mpr hp').trans hk)
-  simp only [Nat.cast_pow, map_pow, he, one_pow]
-
-/-- On K131 recovery squares, agreement on primes up to the affine cutoff
-allows insertion of a character value without changing the weighted sum. -/
-theorem k131_recovery_char_sum {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) {q : ℕ} [NeZero q]
-    (χ : DirichletCharacter ℂ q)
-    (hχ : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ gaussianBridgeScale L ^ 2 → χ p = 1) :
-    let y := gaussianBridgeScale L
-    let v := y * Real.exp (9 / 8)
-    (∑ k ∈ Finset.Ioc ⌊y⌋₊ ⌊v⌋₊,
-        k131RecoveryWeight y k * ArithmeticFunction.vonMangoldt (k ^ 2) * (χ (k ^ 2 : ℕ)).re) =
-      ∑ k ∈ Finset.Ioc ⌊y⌋₊ ⌊v⌋₊, k131RecoveryWeight y k * ArithmeticFunction.vonMangoldt k := by
-  intro y v
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [ArithmeticFunction.vonMangoldt_apply_pow (by decide : (2 : ℕ) ≠ 0)]
-  by_cases hΛ : ArithmeticFunction.vonMangoldt k = 0
-  · simp only [hΛ, mul_zero, zero_mul]
-  · rw [recovery_char_eq_one χ (recovery_index_le_cutoff hL (Finset.mem_Ioc.mp hk).2) hΛ hχ,
-      Complex.one_re, mul_one]
-
 /-- The forward K131 Mellin weight in the original prime-power variable. -/
 noncomputable def k131ForwardWeight (y x : ℝ) : ℝ :=
   let v := 9 / 4 - Real.log (x / y ^ 2)
@@ -556,31 +458,6 @@ private theorem recovery_weight_at_square {y t : ℝ} (ht : 0 < t) :
   unfold k131RecoveryWeight k131ForwardWeight
   simp only [Real.sqrt_sq ht.le, hlog]
   ring
-
-/-- Express the finite square recovery in the original prime-power
-variable, with the character factor inserted using agreement at the cutoff. -/
-theorem k131_recovery_square_sum_lower {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) {q : ℕ}
-    [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hχ : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ gaussianBridgeScale L ^ 2 → χ p = 1) :
-    let y := gaussianBridgeScale L
-    let v := y * Real.exp (9 / 8)
-    2 * (gaussianK131Amplitude : ℝ) * gaussianK131Moment (27 / 16) -
-        (81 / 100) * gaussianK131RecoveryVariation / Real.sqrt y ≤
-      ∑ n ∈ (Finset.Ioc ⌊y⌋₊ ⌊v⌋₊).image (fun k : ℕ ↦ k ^ 2),
-        4 * k131ForwardWeight y n * ArithmeticFunction.vonMangoldt n * (χ n).re := by
-  intro y v
-  have hinj : Function.Injective (fun k : ℕ ↦ k ^ 2) := by
-    intro a b h
-    exact (pow_left_inj₀ (Nat.zero_le a) (Nat.zero_le b) (by decide : (2 : ℕ) ≠ 0)).mp h
-  rw [Finset.sum_image (fun _ _ _ _ h ↦ hinj h)]
-  refine (k131_square_recovery_lower hL).trans ?_
-  apply le_of_eq
-  rw [← k131_recovery_char_sum hL χ hχ]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hk₀ : 0 < (k : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_of_lt (Finset.mem_Ioc.mp hk).1)
-  simp only [Nat.cast_pow, recovery_weight_at_square hk₀]
-  rfl
 
 /-- Every recovered square lies strictly above the affine cutoff and at
 or below the upper endpoint of the forward kernel support. -/
@@ -601,20 +478,5 @@ theorem k131_recovery_square_support {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : �
     norm_num only [Nat.cast_ofNat]
   rw [Nat.cast_pow, ← he]
   exact ⟨pow_lt_pow_left₀ hl hy.le (by decide), pow_le_pow_left₀ (Nat.cast_nonneg _) hu 2⟩
-
-/-- The principal boundary and recovered powers in the character sum
-jointly dominate the corresponding terms of the K131 comparison. -/
-theorem k131_boundary_square_lower (hRH : RiemannHypothesis) {L : ℝ}
-    (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hχ : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ gaussianBridgeScale L ^ 2 → χ p = 1) :
-    let y := gaussianBridgeScale L
-    let v := y * Real.exp (9 / 8)
-    k131PrincipalError gaussianK131RhCoeff y +
-        (2 * (gaussianK131Amplitude : ℝ) * gaussianK131Moment (27 / 16) -
-          (81 / 100) * gaussianK131RecoveryVariation / Real.sqrt y) ≤
-      -4 * gaussianK131UnitWeight * ((Chebyshev.psi (y ^ 2) - y ^ 2) / y) +
-        ∑ n ∈ (Finset.Ioc ⌊y⌋₊ ⌊v⌋₊).image (fun k : ℕ ↦ k ^ 2),
-          4 * k131ForwardWeight y n * ArithmeticFunction.vonMangoldt n * (χ n).re := by
-  exact add_le_add (k131_principal_boundary_lower hRH hL) (k131_recovery_square_sum_lower hL χ hχ)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

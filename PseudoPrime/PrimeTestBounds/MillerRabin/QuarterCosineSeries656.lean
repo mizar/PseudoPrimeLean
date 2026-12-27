@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxAbel656
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterPrimeTriviality
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCosine656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTwoShiftZeta
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxEuler656
@@ -242,19 +243,6 @@ theorem quarter_trace_tail_hasSum_656 {p q r : ℕ} [NeZero p] [NeZero q] [NeZer
   apply (((hE a).hasSum.add (hE b).hasSum).add (hE c).hasSum).congr_fun
   intro k
   ring
-
-/-- Summing the trace-weighted series recovers the three individual tails. -/
-theorem quarter_trace_tail_eq_656 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) (X : ℝ)
-    {y : ℝ} (hy : 0 < y) :
-    let W := fun n : ℕ ↦
-      ArithmeticFunction.vonMangoldt n / Real.sqrt n * quarterSymmetricProfile656 (n / y)
-    let E := fun {m : ℕ} (χ : DirichletCharacter ℂ m) ↦
-      ∑' k : { k : ℕ // ⌊X⌋₊ < k }, (1 - (χ k.val).re) * W k.val
-    E a + E b + E c =
-      ∑' k : { k : ℕ // ⌊X⌋₊ < k },
-        (3 - ((a k.val).re + (b k.val).re + (c k.val).re)) * W k.val := by
-  exact (quarter_trace_tail_hasSum_656 a b c X hy).tsum_eq.symm
 
 private theorem symmetric_profile_value {u : ℝ} (hu : 0 < u) :
     quarterSymmetricProfile656 u =

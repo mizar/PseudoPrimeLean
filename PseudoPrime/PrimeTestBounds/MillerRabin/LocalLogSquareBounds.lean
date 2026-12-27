@@ -6,8 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.LocalSubgroupEnvelope
 public import PseudoPrime.LLS.Part2FromFive
+public import PseudoPrime.PrimeTest.MillerRabin.Decomposition
 
 /-! # Local MR log-square bounds without a fixed finite envelope -/
 

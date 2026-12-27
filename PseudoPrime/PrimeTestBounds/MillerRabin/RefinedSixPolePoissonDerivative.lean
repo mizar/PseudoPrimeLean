@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleDerivativeBounds
 public import Mathlib.Analysis.Calculus.SmoothSeries
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaResolventZeroMass
 
 /-! # Local differentiation of the completed Poisson zero sum -/
 

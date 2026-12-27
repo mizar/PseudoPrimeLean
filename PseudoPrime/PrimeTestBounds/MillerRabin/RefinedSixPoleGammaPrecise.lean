@@ -11,6 +11,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedDigammaSquarePrefix
 public import PseudoPrime.AnalyticNumberTheory.Gamma.RealDigammaTrapezoid
 public import PseudoPrime.Analysis.LogTaylorBounds
 public import PseudoPrime.Analysis.PrecisePiLogBound
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleTripleMass
 
 /-! # Sharper sixth-pole even Gamma bound -/
 

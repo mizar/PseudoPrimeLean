@@ -67,17 +67,6 @@ theorem refined_spline_clip_subcell_le {j : ℕ} (hj : j < 578560) {x y t : ℝ}
         dsimp only [q]
         ring)
 
-/-- At every point of a translated refined subcell, the clipped cubic is
-a lower bound for the convolution weighted by an admissible pair trace. -/
-theorem refined_spline_clip_subcell_le_trace {j : ℕ} (hj : j < 578560) {x y t T : ℝ}
-    (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1) (ht : t ∈ Set.Icc (0 : ℝ) 1) (e : ℝ)
-    (hlo : -1 / 3 ≤ T) (hhi : T ≤ 1) :
-    let s := (1 - t) * x + t * y
-    let u := ((j : ℝ) + s) / 10240 - 13 / 2 + e
-    refinedSplineClipSubcell j x y t ≤
-      T * (∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - e - v)) :=
-  (refined_spline_clip_subcell_le hj hx hy ht e).trans (spline_knot_envelope_le hlo hhi)
-
 /-- Translate the actual refined self-convolution by `e` in the physical coordinate. -/
 noncomputable def refinedSplineTranslatedKernel (e u : ℝ) : ℝ :=
   ∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - e - v)
@@ -129,16 +118,6 @@ theorem continuous_refined_spline_clip_subcell (j : ℕ) (x y : ℝ) :
   simp only [refinedSplineClipSubcell, hc, cubicBernstein]
   fun_prop
 
-/-- Two subcells meeting at the same physical coordinate have the same
-clipped value there. This includes a finely subdivided cell meeting a
-coarse cell. -/
-theorem refined_spline_clip_subcell_glue {j k : ℕ} (hj : j < 578560) (hk : k < 578560) {a b c d : ℝ}
-    (ha : a ∈ Set.Icc (0 : ℝ) 1) (hb : b ∈ Set.Icc (0 : ℝ) 1) (hc : c ∈ Set.Icc (0 : ℝ) 1)
-    (hd : d ∈ Set.Icc (0 : ℝ) 1) (hjoin : (j : ℝ) + b = (k : ℝ) + c) :
-    refinedSplineClipSubcell j a b 1 = refinedSplineClipSubcell k c d 0 := by
-  rw [(refined_spline_clip_subcell_endpoints hj ha hb 0).2,
-    (refined_spline_clip_subcell_endpoints hk hc hd 0).1, hjoin]
-
 /-- Outside the sum of the two translated supports, one factor of the convolution
 vanishes at every integration point. -/
 theorem refined_spline_translated_kernel_zero {e u : ℝ} (hu : u - e ≤ -13 / 2 ∨ 50 ≤ u - e) :
@@ -157,26 +136,6 @@ theorem refined_spline_translated_kernel_zero {e u : ℝ} (hu : u - e ≤ -13 / 
       · have hw : 25 ≤ u - e - v := by linarith only [hu, hv]
         rw [refined_spline_linear_zero (Or.inr hw), mul_zero]
   rw [hz, MeasureTheory.integral_zero]
-
-/-- The outermost clipped values are zero at both support endpoints,
-so the first and last polynomials also glue to the zero exterior. -/
-theorem refined_spline_clip_support_endpoints {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1)
-    (hy : y ∈ Set.Icc (0 : ℝ) 1) :
-    refinedSplineClipSubcell 0 0 y 0 = 0 ∧ refinedSplineClipSubcell 578559 x 1 1 = 0 := by
-  have hl :=
-    (refined_spline_clip_subcell_endpoints (by decide : 0 < 578560)
-        (Set.left_mem_Icc.mpr (by norm_num only)) hy 0).1
-  have hr :=
-    (refined_spline_clip_subcell_endpoints (by decide : 578559 < 578560) hx
-        (Set.right_mem_Icc.mpr (by norm_num only)) 0).2
-  have hleft : refinedSplineTranslatedKernel 0 (-(13 / 2)) = 0 :=
-    refined_spline_translated_kernel_zero (Or.inl (by norm_num only))
-  have hright : refinedSplineTranslatedKernel 0 50 = 0 :=
-    refined_spline_translated_kernel_zero (Or.inr (by norm_num only))
-  norm_num only [Nat.cast_zero, Nat.cast_ofNat, zero_add, zero_div, add_zero] at hl hr
-  rw [hleft, splineLowerControl, neg_zero, zero_div, min_self] at hl
-  rw [hright, splineLowerControl, neg_zero, zero_div, min_self] at hr
-  exact ⟨hl, hr⟩
 
 /-- The translated Appendix A envelope. On the negative side choose the
 containing grid cell and divide it into 128 subcells exactly for the cells
@@ -244,19 +203,6 @@ theorem refined_spline_clip_kernel_at_left {fine : Finset ℕ} {e : ℝ} {j k n 
   rw [refined_spline_clip_kernel_on_subcell hj hn hk le_rfl hab hu,
     show (n : ℝ) * ((k : ℝ) / n) - k = 0 by rw [mul_comm, div_mul_cancel₀ _ hn₀.ne', sub_self]]
   exact (refined_spline_clip_subcell_endpoints hj ⟨ha, hab.le.trans hb⟩ ⟨ha.trans hab.le, hb⟩ e).1
-
-/-- On each selected half-open subcell below zero, the assembled envelope
-is continuous as a function of the parent cell coordinate. -/
-theorem continuousOn_refined_spline_clip_subcell {fine : Finset ℕ} {e : ℝ} {j k n : ℕ}
-    (hj : j < 578560) (hn : n = if j ∈ fine then 128 else 1) (hk : k < n) :
-    ContinuousOn (fun s : ℝ ↦ refinedSplineClipKernel fine e (((j : ℝ) + s) / 10240 - 13 / 2 + e))
-      (Set.Ico ((k : ℝ) / n) (((k : ℝ) + 1) / n) ∩
-        {s | ((j : ℝ) + s) / 10240 - 13 / 2 + e < 0}) := by
-  have harg : Continuous (fun s : ℝ ↦ (n : ℝ) * s - k) :=
-    (continuous_const.mul continuous_id).sub continuous_const
-  exact
-    ((continuous_refined_spline_clip_subcell j _ _).comp harg).continuousOn.congr
-      (fun _ hs ↦ refined_spline_clip_kernel_on_subcell hj hn hk hs.1.1 hs.1.2 hs.2)
 
 /-- A finite chain of continuous restrictions to closed adjacent
 intervals gives continuity on the full interval. Repeated cuts are allowed. -/

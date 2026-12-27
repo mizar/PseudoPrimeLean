@@ -117,38 +117,6 @@ private theorem refined_prime_lower_of_zeta {n p q r : ℕ} [NeZero p] [NeZero q
       (refined_prime_lower_with_jump hn ho hu hprod hp hq hr
         ((by norm_num only : (0 : ℝ) < 101).trans_le hX) hpass hlow)
 
-/-- Under RH and the all-pass hypothesis for a uniform Korselt triple,
-weighted remainder estimates imply the signed prime-sum lower bound at
-any `X ≥ 101`. The reflected Fourier budget is certified on that range. -/
-theorem refined_prime_lower_of_weighted_bounds {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    [NeZero n] [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)]
-    [Fact (2 < r)] (hRH : RiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X M K : ℝ} (hX : 101 ≤ X)
-    (hK : 0 ≤ K) (hE : 2 * M + K / 2 ≤ 156)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
-    (hsize : ∀ u ≥ Real.log X, |refinedAppendixRemainder u| ≤ M * Real.exp (-u / 2))
-    (hdiff :
-      ∀ y > 0,
-        |refinedAppendixRemainder (Real.log X) - refinedAppendixRemainder (Real.log X - y)| ≤
-          2 * K * Real.exp (-Real.log X / 2) * (Real.exp (y / 2) - 1)) :
-    refinedAppendixMass * Real.sqrt X - refinedMidEnvelopeError (Real.log X) ≤
-      refinedMidPrimeSum hp hq hr X := by
-  refine
-    (sub_le_sub_left (le_of_eq (add_zero _)) _).trans
-      (refined_prime_lower_of_zeta (b := 0) hRH hn ho hu hprod hp hq hr hX hpass ?_)
-  have hX₀ : 0 < X := (by norm_num only : (0 : ℝ) < 101).trans_le hX
-  have hS : (155 / 10 ^ 8 : ℝ) ≤ Real.log X := by
-    apply (Real.le_log_iff_exp_le hX₀).mpr
-    exact
-      ((Real.exp_le_exp.mpr (by norm_num only : (155 / 10 ^ 8 : ℝ) ≤ 1)).trans
-            (Real.exp_one_lt_three.le.trans (by norm_num only))).trans
-        hX
-  have hlow :=
-    refined_zeta_lower_of_weighted_bounds hRH hX₀ hK hsize hdiff
-      (refined_angular_fourier_from_origin hS)
-  have he := mul_le_mul_of_nonneg_right hE (Real.exp_nonneg (-Real.log X / 2))
-  linarith only [hlow, he]
-
 /-- Above 28.251, an overlap length bound gives a weighted remainder
 height after allowing for the translation and the removed jump. -/
 private theorem refined_remainder_height_overlap {u D M : ℝ} (hu : 28.251 ≤ u)
@@ -192,27 +160,6 @@ private theorem refined_remainder_height_edge {u : ℝ} (hu : 28.251 ≤ u) :
   refined_remainder_height_overlap hu
     (max_le (by linarith only [hu] : 50 + 155 / 10 ^ 8 - u ≤ (22 : ℝ)) (by norm_num only))
     (by norm_num only)
-
-/-- From cutoff 28.251 the signed prime-sum lower bound follows from a
-weighted difference bound with constant 80. The certified overlap supplies
-the weighted height and the clipped partition supplies Fourier decay. -/
-theorem refined_prime_lower_of_edge_bounds {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hRH : RiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ} (hX : 101 ≤ X)
-    (hS : 28.251 ≤ Real.log X)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
-    (hdiff :
-      ∀ y > 0,
-        |refinedAppendixRemainder (Real.log X) - refinedAppendixRemainder (Real.log X - y)| ≤
-          160 * Real.exp (-Real.log X / 2) * (Real.exp (y / 2) - 1)) :
-    refinedAppendixMass * Real.sqrt X - refinedMidEnvelopeError (Real.log X) ≤
-      refinedMidPrimeSum hp hq hr X := by
-  refine
-    refined_prime_lower_of_weighted_bounds (M := 58) (K := 80) hRH hn ho hu hprod hp hq hr hX
-      (by norm_num only) (by norm_num only) hpass
-      (fun _ h ↦ refined_remainder_height_edge (hS.trans h)) ?_
-  simpa only [show (2 : ℝ) * 80 = 160 by norm_num only] using hdiff
 
 /-- Turn a short kernel difference into a remainder difference by allowing
 for the exponential jump and comparing both exponentials at the right endpoint. -/
@@ -477,32 +424,6 @@ theorem refined_prime_lower_log28_of_psi {n p q r : ℕ} [NeZero p] [NeZero q] [
       (refined_appendix_jump_bounds refined_boundary_controls_certified) hB hpsi hpass
       (by simpa only [add_zero] using refined_zeta_at_log28 hRH hX hS)
 
-/-- The Lee–Nosal deficit under RH enters the signed lower bound with
-coefficient 1.37021, using the sharper bound for the certified boundary. -/
-theorem refined_prime_lower_log28_sharp {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hRH : RiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ} (hX : 0 < X)
-    (hS : 28.251 ≤ Real.log X)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
-    let S := Real.log X
-    refinedAppendixMass * Real.sqrt X -
-        (0.38 + 156 * Real.exp (-S / 2) + 1.37021 * (S * (S - Real.log S) / (8 * Real.pi))) ≤
-      refinedMidPrimeSum hp hq hr X := by
-  let S := Real.log X
-  let B := S * (S - Real.log S) / (8 * Real.pi)
-  have h101 := prime_cutoff_ge_101 hX ((by norm_num only : (7 : ℝ) ≤ 28.251).trans hS)
-  have ha : |Chebyshev.psi X - X| / Real.sqrt X ≤ B :=
-    AnalyticNumberTheory.Arithmetic.psi_lee_nosal_of_RH hRH h101
-  have hB := (div_nonneg (abs_nonneg _) (Real.sqrt_nonneg X)).trans ha
-  have hdef := (div_le_iff₀ (Real.sqrt_pos.mpr hX)).mp ha
-  have hpsi : X - B * Real.sqrt X ≤ Chebyshev.psi X := by
-    linarith only [hdef, neg_le_abs (Chebyshev.psi X - X)]
-  simpa only [add_zero] using
-    refined_prime_lower_from_psi (b := 0) hn ho hu hprod hp hq hr hX
-      (refined_appendix_jump_sharp refined_boundary_controls_certified) hB hpsi hpass
-      (by simpa only [add_zero] using refined_zeta_at_log28 hRH hX hS)
-
 /-- From cutoff 23 the low kernel bound and the jump give weighted height 76.
 From cutoff 28.251 the existing overlap estimate is stronger. -/
 private theorem refined_remainder_height_log23 {u : ℝ} (hu : 23 ≤ u) :
@@ -564,48 +485,6 @@ theorem refined_prime_lower_log23_tight {n p q r : ℕ} [NeZero p] [NeZero q] [N
   refined_prime_lower_of_zeta hRH hn ho hu hprod hp hq hr
     (prime_cutoff_ge_101 hX ((by norm_num only : (7 : ℝ) ≤ 23).trans hS)) hpass
     (refined_zeta_at_log23 hRH hX hS)
-
-/-- The same low-cutoff lower bound with a supplied one-sided Chebyshev
-deficit replaces the Lee–Nosal jump error by 1.371 times that deficit. -/
-theorem refined_prime_lower_log23_of_psi {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hRH : RiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X B : ℝ} (hX : 0 < X)
-    (hS : 23 ≤ Real.log X) (hB : 0 ≤ B) (hpsi : X - B * Real.sqrt X ≤ Chebyshev.psi X)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
-    refinedAppendixMass * Real.sqrt X -
-        (0.38 + 156 * Real.exp (-Real.log X / 2) + 0.001 + 1.371 * B) ≤
-      refinedMidPrimeSum hp hq hr X :=
-  refined_prime_lower_from_psi hn ho hu hprod hp hq hr hX
-    (refined_appendix_jump_bounds refined_boundary_controls_certified) hB hpsi hpass
-    (refined_zeta_at_log23 hRH hX hS)
-
-/-- The signed prime-sum lower bound with a half-unit allowance follows
-from the stronger bound at the same cutoff. -/
-theorem refined_prime_lower_log23 {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hRH : RiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ} (hX : 0 < X)
-    (hS : 23 ≤ Real.log X)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
-    refinedAppendixMass * Real.sqrt X - (refinedMidEnvelopeError (Real.log X) + 0.5) ≤
-      refinedMidPrimeSum hp hq hr X := by
-  exact
-    le_trans (by linarith only)
-      (refined_prime_lower_log23_tight hRH hn ho hu hprod hp hq hr hX hS hpass)
-
-/-- The signed prime-sum lower bound at cutoff 29.001 follows from the
-bound at cutoff 28.251. -/
-theorem refined_prime_lower_log29 {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hRH : RiemannHypothesis) (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r) {X : ℝ} (hX : 0 < X)
-    (hS : 29.001 ≤ Real.log X)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
-    refinedAppendixMass * Real.sqrt X - refinedMidEnvelopeError (Real.log X) ≤
-      refinedMidPrimeSum hp hq hr X :=
-  refined_prime_lower_log28 hRH hn ho hu hprod hp hq hr hX
-    ((by norm_num only : (28.251 : ℝ) ≤ 29.001).trans hS) hpass
 
 /-- Under RH and the uniform all-pass hypothesis, the signed prime-sum
 lower bound is certified from the exact right support endpoint onward. -/

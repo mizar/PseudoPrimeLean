@@ -97,22 +97,6 @@ theorem quarter_main_reflection_656 {q : ℕ} [NeZero q] {χ : DirichletCharacte
       quarter_left_kernel_656 hx]
   rw [hcint]
 
-/-- The main contour remainder splits into the inverse-scale conductor,
-reflected completed logarithmic derivative and forward gamma integral. -/
-theorem quarter_main_contour_reflect_656 {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
-    (hp : χ.IsPrimitive) (hn : χ ≠ 1) {x : ℝ} (hx : 0 < x) :
-    let W := fun z : ℂ ↦ quarterKernel656.function z * (x : ℂ) ^ z
-    let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
-    let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
-    let w := fun t : ℝ ↦ ((17 / 16 : ℝ) : ℂ) - Complex.I * t
-    let d : ℂ := ((1 / (2 * Real.pi) : ℝ) : ℂ)
-    contourRemainder656 χ x =
-      Complex.log q * (Analysis.rationalPoleProfile 3 (5 / 11) (21 / 16) x⁻¹ : ℂ) +
-        d * (∫ t : ℝ, logDeriv χ⁻¹.completedLFunction (w t) * W (l t)) +
-        d * (∫ t : ℝ, logDeriv χ.gammaFactor (r t + 1 / 2) * W (r t)) := by
-  dsimp only
-  rw [contour_no_residue_656, quarter_main_reflection_656 hp hn (inv_ne_one.mpr hn) hx]
-
 /-- The ordinary reflected logarithmic derivative against the sixth-pole
 left-line weight is integrable at every positive scale. Sum the integrable
 Dirichlet terms using the absolute integrated-norm bound. -/
@@ -194,17 +178,6 @@ theorem quarter_arch_eq_gamma_656 {q : ℕ} [NeZero q] (χ : DirichletCharacter 
   change (logDeriv χ.completedLFunction z - logDeriv χ.LFunction z) * _ = _
   rw [he]
   ring
-
-/-- The reflected archimedean integral is the same for any two even
-nonprincipal characters. Their Gamma factors are the same real Gamma factor. -/
-theorem quarter_arch_even_eq_656 {p q : ℕ} [NeZero p] [NeZero q] (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (ha : a ≠ 1) (hb : b ≠ 1) (hea : a.Even) (heb : b.Even) (x : ℝ) :
-    quarterMainArch656 a x = quarterMainArch656 b x := by
-  rw [quarter_arch_eq_gamma_656 a ha x, quarter_arch_eq_gamma_656 b hb x]
-  have hγ : a.gammaFactor = b.gammaFactor := by
-    funext z
-    rw [hea.gammaFactor_def, heb.gammaFactor_def]
-  rw [hγ]
 
 /-- Split the primitive completed left contour into the exact conductor term,
 the inverse character's ordinary Euler integral, and its archimedean remainder. -/
@@ -307,22 +280,5 @@ theorem quarter_even_level_gamma_656 {q : ℕ} [NeZero q] (χ : DirichletCharact
   rw [quarter_arch_eq_gamma_656 χ hn x]
   unfold quarterLevelGamma656 quarterRightGamma656
   rw [hg]
-
-/-- For even characters, the sum of the two Gamma contour integrals is
-independent of the modulus. This combines parity invariance under inversion with
-the common even Gamma factor on both vertical lines. -/
-theorem quarter_even_gamma_eq_656 {p q : ℕ} [NeZero p] [NeZero q] (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (ha : a⁻¹ ≠ 1) (hb : b⁻¹ ≠ 1) (hea : a.Even) (heb : b.Even)
-    (x : ℝ) :
-    quarterMainArch656 a⁻¹ x + quarterRightGamma656 a x =
-      quarterMainArch656 b⁻¹ x + quarterRightGamma656 b x := by
-  have heA : a⁻¹.Even := AnalyticNumberTheory.DirichletL.character_even_inv_iff.mpr hea
-  have heB : b⁻¹.Even := AnalyticNumberTheory.DirichletL.character_even_inv_iff.mpr heb
-  rw [quarter_arch_even_eq_656 a⁻¹ b⁻¹ ha hb heA heB x]
-  unfold quarterRightGamma656
-  have hγ : a.gammaFactor = b.gammaFactor := by
-    funext z
-    rw [hea.gammaFactor_def, heb.gammaFactor_def]
-  rw [hγ]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

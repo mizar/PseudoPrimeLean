@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTriangularInterior
 public import PseudoPrime.LLS.PaperStatements.ConductorSumComparison
+public import PseudoPrime.NumberTheory.DirichletCharacterSmallLevels
 
 /-! # Interior triangular annihilator bounds -/
 

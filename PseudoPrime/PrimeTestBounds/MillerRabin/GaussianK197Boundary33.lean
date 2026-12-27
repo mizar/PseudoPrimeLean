@@ -812,33 +812,6 @@ public theorem gaussian_k197_cell17_boundary_le {L : ℝ} (hL : L ∈ Set.Icc (1
       (by norm_num only) (by norm_num only) hL (by norm_num only) (by norm_num only)
       (by norm_num only) (fun _ hl hu ↦ psi_k197_cell17 hl hu) (by norm_num only)
 
-/-- Abel boundary cost on compressed K197 cell 18. -/
-public theorem gaussian_k197_cell18_boundary_le {L : ℝ} (hL : L ∈ Set.Icc 676 (2705 / 4)) :
-    let y := (1001069013851 / 1000000000000 : ℝ) * L / 2
-    (-4 : ℝ) * (Chebyshev.psi (y ^ 2) - y ^ 2) * quarterWeight656 (y ^ 2) (y ^ 2) ≤ 0.155 := by
-  apply
-    k197_boundary_from_row (s := 1001069013851 / 1000000000000) (A := 114488) (B := 114574) (e :=
-      137) (by norm_num only) (by norm_num only) hL (by norm_num only) (by norm_num only)
-      (by norm_num only) (fun _ hl hu ↦ psi_k197_cell18 hl hu) (by norm_num only)
-
-/-- Abel boundary cost on compressed K197 cell 19. -/
-public theorem gaussian_k197_cell19_boundary_le {L : ℝ} (hL : L ∈ Set.Icc (2705 / 4) (1353 / 2)) :
-    let y := (1001083544773 / 1000000000000 : ℝ) * L / 2
-    (-4 : ℝ) * (Chebyshev.psi (y ^ 2) - y ^ 2) * quarterWeight656 (y ^ 2) (y ^ 2) ≤ 0.153 := by
-  apply
-    k197_boundary_from_row (s := 1001083544773 / 1000000000000) (A := 114576) (B := 114662) (e :=
-      136) (by norm_num only) (by norm_num only) hL (by norm_num only) (by norm_num only)
-      (by norm_num only) (fun _ hl hu ↦ psi_k197_cell19 hl hu) (by norm_num only)
-
-/-- Abel boundary cost on compressed K197 cell 20. -/
-public theorem gaussian_k197_cell20_boundary_le {L : ℝ} (hL : L ∈ Set.Icc (1353 / 2) 677) :
-    let y := (200219612957 / 200000000000 : ℝ) * L / 2
-    (-4 : ℝ) * (Chebyshev.psi (y ^ 2) - y ^ 2) * quarterWeight656 (y ^ 2) (y ^ 2) ≤ 0.125 := by
-  apply
-    k197_boundary_from_row (s := 200219612957 / 200000000000) (A := 114664) (B := 114835) (e := 111)
-      (by norm_num only) (by norm_num only) hL (by norm_num only) (by norm_num only)
-      (by norm_num only) (fun _ hl hu ↦ psi_k197_cell20 hl hu) (by norm_num only)
-
 /-- Abel boundary cost on compressed K197 cell 21. -/
 public theorem gaussian_k197_cell21_boundary_le {L : ℝ} (hL : L ∈ Set.Icc 677 (1355 / 2)) :
     let y := (7821305251 / 7812500000 : ℝ) * L / 2
@@ -874,51 +847,6 @@ public theorem gaussian_k197_cell24_boundary_le {L : ℝ} (hL : L ∈ Set.Icc (1
     k197_boundary_from_row (s := 1001213833581 / 1000000000000) (A := 115370) (B := 115456) (e :=
       125) (by norm_num only) (by norm_num only) hL (by norm_num only) (by norm_num only)
       (by norm_num only) (fun _ hl hu ↦ psi_k197_cell24 hl hu) (by norm_num only)
-
-/-- Abel boundary cost on compressed K197 cell 25. -/
-public theorem gaussian_k197_cell25_boundary_le {L : ℝ} (hL : L ∈ Set.Icc (2715 / 4) 679) :
-    let y := (1001228255951 / 1000000000000 : ℝ) * L / 2
-    (-4 : ℝ) * (Chebyshev.psi (y ^ 2) - y ^ 2) * quarterWeight656 (y ^ 2) (y ^ 2) ≤ 0.161 := by
-  apply
-    k197_boundary_from_row (s := 1001228255951 / 1000000000000) (A := 115458) (B := 115544) (e :=
-      143) (by norm_num only) (by norm_num only) hL (by norm_num only) (by norm_num only)
-      (by norm_num only) (fun _ hl hu ↦ psi_k197_cell25 hl hu) (by norm_num only)
-
-/-- Abel boundary cost on compressed K197 cell 26. -/
-public theorem gaussian_k197_cell26_boundary_le {L : ℝ} (hL : L ∈ Set.Icc 679 (5433 / 8)) :
-    let y := (1001228255951 / 1000000000000 : ℝ) * L / 2
-    (-4 : ℝ) * (Chebyshev.psi (y ^ 2) - y ^ 2) * quarterWeight656 (y ^ 2) (y ^ 2) ≤ 0.165 := by
-  apply
-    k197_boundary_from_row (s := 1001228255951 / 1000000000000) (A := 115543) (B := 115587) (e :=
-      146) (by norm_num only) (by norm_num only) hL (by norm_num only) (by norm_num only)
-      (by norm_num only) (fun _ hl hu ↦ psi_k197_cell26 hl hu) (by norm_num only)
-
-/-- Abel boundary cost on compressed K197 cell 27. -/
-public theorem gaussian_k197_cell27_boundary_le {L : ℝ} (hL : L ∈ Set.Icc (5433 / 8) (2717 / 4)) :
-    let y := (1001228255951 / 1000000000000 : ℝ) * L / 2
-    (-4 : ℝ) * (Chebyshev.psi (y ^ 2) - y ^ 2) * quarterWeight656 (y ^ 2) (y ^ 2) ≤ 0.159 := by
-  apply
-    k197_boundary_from_row (s := 1001228255951 / 1000000000000) (A := 115586) (B := 115629) (e :=
-      141) (by norm_num only) (by norm_num only) hL (by norm_num only) (by norm_num only)
-      (by norm_num only) (fun _ hl hu ↦ psi_k197_cell27 hl hu) (by norm_num only)
-
-/-- Abel boundary cost on compressed K197 cell 28. -/
-public theorem gaussian_k197_cell28_boundary_le {L : ℝ} (hL : L ∈ Set.Icc (2717 / 4) (1359 / 2)) :
-    let y := (50062853417 / 50000000000 : ℝ) * L / 2
-    (-4 : ℝ) * (Chebyshev.psi (y ^ 2) - y ^ 2) * quarterWeight656 (y ^ 2) (y ^ 2) ≤ 0.164 := by
-  apply
-    k197_boundary_from_row (s := 50062853417 / 50000000000) (A := 115635) (B := 115721) (e := 145)
-      (by norm_num only) (by norm_num only) hL (by norm_num only) (by norm_num only)
-      (by norm_num only) (fun _ hl hu ↦ psi_k197_cell28 hl hu) (by norm_num only)
-
-/-- Abel boundary cost on compressed K197 cell 29. -/
-public theorem gaussian_k197_cell29_boundary_le {L : ℝ} (hL : L ∈ Set.Icc (1359 / 2) (5437 / 8)) :
-    let y := (50062853417 / 50000000000 : ℝ) * L / 2
-    (-4 : ℝ) * (Chebyshev.psi (y ^ 2) - y ^ 2) * quarterWeight656 (y ^ 2) (y ^ 2) ≤ 0.170 := by
-  apply
-    k197_boundary_from_row (s := 50062853417 / 50000000000) (A := 115720) (B := 115764) (e := 151)
-      (by norm_num only) (by norm_num only) hL (by norm_num only) (by norm_num only)
-      (by norm_num only) (fun _ hl hu ↦ psi_k197_cell29 hl hu) (by norm_num only)
 
 /-- Abel boundary cost on compressed K197 cell 30. -/
 public theorem gaussian_k197_cell30_boundary_le {L : ℝ} (hL : L ∈ Set.Icc (5437 / 8) (2719 / 4)) :

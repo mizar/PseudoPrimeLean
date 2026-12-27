@@ -6,8 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformPairSharp
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformGammaPrefix
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformClosedGap
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedReflectedPrefix
 
 /-! Sharp uniform witness bounds with the reflected Euler prefix. -/
 

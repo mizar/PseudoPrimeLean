@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028SevenSupply
 public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed19
+public import Mathlib.Algebra.Order.Ring.Star
 import PseudoPrime.Analysis.LogTaylorBounds
 
 /-! # Nine-prime weighted count certificates -/

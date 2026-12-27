@@ -7,6 +7,8 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleDerivativeBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaResolventZeroMass
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleMass
 
 /-! # Summed sixth-order Poisson identity -/
 

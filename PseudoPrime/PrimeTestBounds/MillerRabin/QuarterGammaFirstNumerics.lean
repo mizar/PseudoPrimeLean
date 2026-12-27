@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaConvolutionIntegral
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaExpLower
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaExpUpper
 import PseudoPrime.Analysis.NumericalLogBounds
 
@@ -64,32 +63,6 @@ theorem quarter_first_correction_interval {a z b : ℝ} (ha : 0 ≤ a) (haz : a 
   have hprod := mul_le_mul hexp hm hM (Real.exp_pos _).le
   have hh := mul_le_mul_of_nonneg_left hprod (show 0 ≤ (27 / 25 : ℝ) ^ 5 / 120 by norm_num only)
   simpa only [quarterGammaFirstCorrection, mul_assoc] using hh
-
-/-- For shifted scales from `13` through `53/4`, the first Gamma pole
-contributes at least `19/500`. The two exponential endpoints are certified
-independently, and the fifth-moment endpoint comparison covers the interval. -/
-theorem quarter_first_correction_13_1325 {z : ℝ} (hz : 13 ≤ z) (hZ : z ≤ 53 / 4) :
-    (19 / 500 : ℝ) ≤ quarterGammaFirstCorrection z := by
-  have h := quarter_first_correction_interval (a := 13) (b := 53 / 4) (by norm_num only) hz hZ
-  have hpoly : 0 ≤ Analysis.logPowerTailPoly (29 / 50 : ℝ) 5 13 := by
-    norm_num only [Analysis.logPowerTailPoly]
-  have hm := mul_le_mul_of_nonneg_right quarter_gamma_exp_upper hpoly
-  have hM :
-    Analysis.logPowerTailPoly (29 / 50 : ℝ) 5 0 -
-        (54 / 100000 : ℝ) * Analysis.logPowerTailPoly (29 / 50) 5 13 ≤
-      Analysis.logPowerTailPoly (29 / 50) 5 0 -
-        Real.exp (-(377 / 50 : ℝ)) * Analysis.logPowerTailPoly (29 / 50) 5 13 := by
-    linarith only [hm]
-  have hM0 :
-    0 ≤
-      Analysis.logPowerTailPoly (29 / 50 : ℝ) 5 0 -
-        (54 / 100000 : ℝ) * Analysis.logPowerTailPoly (29 / 50) 5 13 := by
-    norm_num only [Analysis.logPowerTailPoly]
-  have he := quarter_gamma_exp_lower
-  have hp := mul_le_mul he hM hM0 (Real.exp_pos _).le
-  have hs := mul_le_mul_of_nonneg_left hp (show 0 ≤ (27 / 25 : ℝ) ^ 5 / 120 by norm_num only)
-  norm_num only [Analysis.logPowerTailPoly] at hs h ⊢
-  linarith only [hs, h]
 
 /-- The first Gamma pole contributes at least 0.026 throughout the shifted interval [13,14]. -/
 theorem quarter_first_correction_13_14 {z : ℝ} (hz : 13 ≤ z) (hZ : z ≤ 14) :

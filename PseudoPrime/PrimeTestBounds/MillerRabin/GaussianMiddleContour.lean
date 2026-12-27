@@ -9,12 +9,12 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddlePoleRows
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddlePrincipalAbel
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK141LowerCharge
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK156LowerCharge
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleEulerLower
+public import PseudoPrime.LLS.PaperStatements.QuadraticDigammaIntegralExchange
+public import PseudoPrime.LLS.PaperStatements.ResolventLaplaceWeights
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianGammaCoefficients
 public import PseudoPrime.LLS.PaperStatements.ShiftedPoleArithmetic
 import PseudoPrime.LLS.PaperStatements.GammaReflectedEulerIntegral
-import PseudoPrime.LLS.PaperStatements.ResolventLaplaceWeights
 import PseudoPrime.LLS.PaperStatements.ReciprocalGapReflectedDigamma
 import PseudoPrime.LLS.PaperStatements.ShiftedPoleExplicitFormula
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleConductors
@@ -94,58 +94,6 @@ public theorem middle_pole_forward_sum (Q : Polynomial ℚ) {N : ℕ} (hQ : 2 * 
     ((κ : ℂ) * (ArithmeticFunction.vonMangoldt n : ℂ) * χ n *
         (((middlePoleProfile N Q).eval₂ (Rat.castHom ℝ) (x + b - Real.log n) : ℝ) : ℂ)) *
       hs
-
-/-- The K141 forward contour term equals the finite sum using its certified
-Euler profile and mass normalization. -/
-public theorem middle_k141_contour_forward (x : ℝ) {q : ℕ} (χ : DirichletCharacter ℂ q) :
-    let a : ℝ := ((2 : ℚ) : ℝ)
-    let z := x + 7 / 2
-    let κ := (middleK141Norm : ℝ)
-    let W :=
-      middlePrincipalWeight (middleK141Profile.map (Rat.castHom ℝ)) (κ * Real.exp (-a * z)) z
-        (a - 1 / 2)
-    (κ : ℂ) *
-        (∑' n,
-          ∑ i ∈ Finset.Ico 3 (31 + 1),
-            ((middleK141Kernel ^ 2).coeff (31 - i) : ℂ) *
-              (LLS.PaperStatements.shiftedPoleKernel (max 1 i) a (7 / 2) (le_max_left _ _)
-                    (by norm_num only [Rat.cast_div, Rat.cast_ofNat])).summand
-                χ (Real.exp x) n) =
-      ∑ n ∈ Finset.Ioc 0 ⌊Real.exp z⌋₊,
-        ((ArithmeticFunction.vonMangoldt n * W n : ℝ) : ℂ) * χ n := by
-  have hd : 2 * middleK141Kernel.natDegree + 3 ≤ 31 :=
-    Nat.add_le_add_right (Nat.mul_le_mul_left 2 middle_k141_kernel_degree) 3
-  have h :=
-    middle_pole_forward_sum middleK141Kernel hd (b := 7 / 2) (x := x) (a := ((2 : ℚ) : ℝ))
-      (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (middleK141Norm : ℝ) χ
-  rw [← middle_k141_profile_eq_pole] at h
-  exact h
-
-/-- The K156 forward contour term equals the finite sum using its certified
-Euler profile and mass normalization. -/
-public theorem middle_k156_contour_forward (x : ℝ) {q : ℕ} (χ : DirichletCharacter ℂ q) :
-    let a : ℝ := ((49 / 20 : ℚ) : ℝ)
-    let z := x + 7 / 2
-    let κ := (middleK156Norm : ℝ)
-    let W :=
-      middlePrincipalWeight (middleK156Profile.map (Rat.castHom ℝ)) (κ * Real.exp (-a * z)) z
-        (a - 1 / 2)
-    (κ : ℂ) *
-        (∑' n,
-          ∑ i ∈ Finset.Ico 3 (51 + 1),
-            ((middleK156Kernel ^ 2).coeff (51 - i) : ℂ) *
-              (LLS.PaperStatements.shiftedPoleKernel (max 1 i) a (7 / 2) (le_max_left _ _)
-                    (by norm_num only [Rat.cast_div, Rat.cast_ofNat])).summand
-                χ (Real.exp x) n) =
-      ∑ n ∈ Finset.Ioc 0 ⌊Real.exp z⌋₊,
-        ((ArithmeticFunction.vonMangoldt n * W n : ℝ) : ℂ) * χ n := by
-  have hd : 2 * middleK156Kernel.natDegree + 3 ≤ 51 :=
-    Nat.add_le_add_right (Nat.mul_le_mul_left 2 middle_k156_kernel_degree) 3
-  have h :=
-    middle_pole_forward_sum middleK156Kernel hd (b := 7 / 2) (x := x) (a := ((49 / 20 : ℚ) : ℝ))
-      (by norm_num only [Rat.cast_div, Rat.cast_ofNat]) (middleK156Norm : ℝ) χ
-  rw [← middle_k156_profile_eq_pole] at h
-  exact h
 
 /-- The reciprocal-scale kernel transforms into the reflected physical weight. -/
 private theorem middle_reciprocal_scale {t a b x : ℝ} (ht : 0 < t) :
@@ -398,27 +346,6 @@ public theorem middle_pole_conductor_integral (Q : Polynomial ℚ) {N : ℕ}
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero, zero_mul]
   rw [show (-x + -b) * a = -a * (x + b) from by ring]
   ring
-
-/-- The three pair levels of a triple product contribute `2 * log n` times
-one physical profile value. This gives the conductor term in the middle residual. -/
-public theorem middle_pair_conductor (Q : Polynomial ℚ) {N : ℕ} (hQ : 2 * Q.natDegree + 3 ≤ N)
-    {a b x : ℝ} (ha : 9 / 16 < a) (hb : 0 ≤ b) (hx : 0 ≤ x) (κ : ℝ) {n p q r : ℕ} [NeZero p]
-    [NeZero q] [NeZero r] (hn : n = p * q * r) :
-    let ha' : 1 / 2 < a := (by norm_num only : (1 / 2 : ℝ) < 9 / 16).trans ha
-    let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
-    let F := fun z ↦
-      ∑ i ∈ Finset.Ico 3 (N + 1),
-        ((Q ^ 2).coeff (N - i) : ℂ) *
-          (LLS.PaperStatements.shiftedPoleKernel (max 1 i) a b (le_max_left _ _) ha').function z
-    let L := Real.log (p * q : ℕ) + Real.log (p * r : ℕ) + Real.log (q * r : ℕ)
-    ((κ : ℂ) *
-          (((1 / (2 * Real.pi) : ℝ) : ℂ) *
-            (∫ t : ℝ, (L : ℂ) * (F (l t) * (Real.exp x : ℂ) ^ l t)))).re =
-      (2 * Real.log n) * (κ * Real.exp (-a * (x + b))) *
-        (middlePoleProfile N Q).eval₂ (Rat.castHom ℝ) (x + b) := by
-  dsimp only
-  rw [pair_level_log_sum hn]
-  exact middle_pole_conductor_integral Q hQ ha hb hx κ (2 * Real.log n)
 
 /-- On either Gamma contour the inverse squared kernel is the physical
 polynomial times the exponential on its logarithmic support. -/
@@ -1073,72 +1000,6 @@ public theorem middle_gamma_forward_series (Q : Polynomial ℚ) {N : ℕ} (hQ : 
   rw [div_mul_eq_div_div (P.eval z) (2 : ℝ) (β + m + n)]
   dsimp only [z]
   ring
-
-/-- Bound the origin series of the middle forward tail uniformly for
-physical heights from a positive cutoff, using only derivatives at zero. -/
-public theorem middle_gamma_origin_le (Q : Polynomial ℚ) (N m : ℕ) {a c β z z₀ : ℝ}
-    (hm : a + c < 2 * (β + m)) (hz₀ : 0 < z₀) (hz : z₀ ≤ z) :
-    let P := (middlePoleProfile N Q).map (Rat.castHom ℝ)
-    let d := 2 * (β + (m : ℝ)) - a - c
-    |∑' n : ℕ,
-          Real.exp (-(d + 2 * n) * z) *
-            ∑ j ∈ Finset.range (P.natDegree + 1),
-              (-1 : ℝ) ^ j * ((Polynomial.derivative^[j]) P).eval 0 / (d + 2 * n) ^ (j + 1)| ≤
-      (∑ j ∈ Finset.range (P.natDegree + 1),
-          |((Polynomial.derivative^[j]) P).eval 0| * (Real.exp (-d * z₀) / d ^ (j + 1))) /
-        (1 - Real.exp (-2 * z₀)) := by
-  intro P d
-  have hd : 0 < d := by
-    dsimp only [d]
-    linarith only [hm]
-  simpa only [abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul] using
-    gamma_origin_tsum_abs_le_from hd hz₀ hz (P.natDegree + 1)
-      (fun j ↦ (-1 : ℝ) ^ j * ((Polynomial.derivative^[j]) P).eval 0)
-
-/-- Isolate the first two forward poles for a middle-kernel pole between
-one half and five halves. The first contributes a full residue at one half. -/
-public theorem middle_gamma_head_moments (P : Polynomial ℝ) {a z : ℝ} (ha₀ : 1 / 2 < a)
-    (ha₁ : a < 5 / 2) (hz : 0 ≤ z) :
-    let M := fun y : ℝ ↦
-      ∑ j ∈ Finset.range (P.natDegree + 1),
-        ((Polynomial.derivative^[j]) P).eval y / (a - 1 / 2) ^ (j + 1)
-    let V := fun y : ℝ ↦
-      ∑ j ∈ Finset.range (P.natDegree + 1),
-        (-1 : ℝ) ^ j * ((Polynomial.derivative^[j]) P).eval y / (5 / 2 - a) ^ (j + 1)
-    Real.exp (-a * z) *
-        ((∫ v in (0 : ℝ)..z, Real.exp ((a - 1 / 2) * (z - v)) * P.eval v) +
-          ∫ v in (0 : ℝ)..z, Real.exp ((a - 5 / 2) * (z - v)) * P.eval v) =
-      Real.exp (-(1 / 2) * z) * M 0 +
-        Real.exp (-a * z) * (V z - M z - Real.exp (-(5 / 2 - a) * z) * V 0) := by
-  intro M V
-  rw [mul_add, gamma_growing_moment ha₀ hz, show a - 5 / 2 = -(5 / 2 - a) by ring,
-    gamma_forward_decay_derivatives P (sub_pos.mpr ha₁) hz]
-  change
-    Real.exp (-(1 / 2) * z) * M 0 - Real.exp (-a * z) * M z +
-        Real.exp (-a * z) * (V z - Real.exp (-(5 / 2 - a) * z) * V 0) =
-      _
-  ring
-
-/-- On the K156 physical height range through `135/4`, bound the second
-forward pole with a Taylor polynomial and a uniform factorial remainder. -/
-public theorem middle_k156_second_pole_error (P : Polynomial ℝ) {z M : ℝ} (hz : 0 ≤ z)
-    (hz' : z ≤ 135 / 4) (hM : ∀ v ∈ Set.Icc 0 z, |P.eval v| ≤ M) (m : ℕ) :
-    let T := fun v : ℝ ↦
-      ∑ j ∈ Finset.range (m + 1), ((-(1 / 20 : ℝ)) ^ j / (j.factorial : ℝ)) * (z - v) ^ j
-    |(∫ v in (0 : ℝ)..z, Real.exp (-(1 / 20 : ℝ) * (z - v)) * P.eval v) -
-          ∫ v in (0 : ℝ)..z, T v * P.eval v| ≤
-      (((27 / 16 : ℝ)) ^ (m + 1) / ((m + 1).factorial : ℝ)) * M * (135 / 4) := by
-  intro T
-  have hM₀ := (abs_nonneg (P.eval 0)).trans (hM 0 ⟨le_rfl, hz⟩)
-  refine (gamma_forward_taylor_error P (d := 1 / 20) (by norm_num only) hz hM m).trans ?_
-  refine mul_le_mul_of_nonneg_right ?_ hz |>.trans (mul_le_mul_of_nonneg_left hz' ?_)
-  · exact
-      mul_le_mul_of_nonneg_right
-        (div_le_div_of_nonneg_right
-          (pow_le_pow_left₀ (mul_nonneg (by norm_num only) hz) (by linarith only [hz']) _)
-          (Nat.cast_nonneg _))
-        hM₀
-  · exact mul_nonneg (div_nonneg (pow_nonneg (by norm_num only) _) (Nat.cast_nonneg _)) hM₀
 
 /-- Each forward contour pole with positive real denominator is integrable
 and contributes a finite physical convolution. -/

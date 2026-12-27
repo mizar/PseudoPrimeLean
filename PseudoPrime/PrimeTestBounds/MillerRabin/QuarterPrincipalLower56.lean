@@ -33,71 +33,12 @@ def quarterPrefix56 : Finset ℕ :=
 def quarterLowerRow56 (n : ℕ) : LowerRow 1000 1000000 :=
   (quarterLowerRows56.find? (fun r ↦ r.b == n)).getD ⟨56, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
-/-- The rational lower principal weight selected at a prefix index. -/
-def quarterLowerWeight56 (n : ℕ) : ℚ :=
-  ((quarterLowerRow56 n).weight : ℚ) / 1000000
-
 /-- Every prefix index selects a row with the matching index and cutoff. -/
 theorem quarter_lower_rows56_select :
     ∀ n ∈ quarterPrefix56,
       quarterLowerRow56 n ∈ quarterLowerRows56 ∧
         (quarterLowerRow56 n).b = n ∧ (quarterLowerRow56 n).cut = 56 := by
   decide +kernel
-
-/-- The principal lower weights are nonnegative. -/
-theorem quarter_lower_weight56_nonneg (n : ℕ) : 0 ≤ quarterLowerWeight56 n := by
-  exact div_nonneg (Nat.cast_nonneg _) (by norm_num only)
-
-set_option maxRecDepth 4096 in
--- Elaboration traverses the finite prefix definition.
-/-- Every selected lower weight is bounded by the actual principal weight. -/
-theorem quarter_lower_weight56_sound {n : ℕ} (hn : n ∈ quarterPrefix56) :
-    (quarterLowerWeight56 n : ℝ) ≤ refinedScaledWeight 56 n := by
-  obtain ⟨hm, hb, hc⟩ := quarter_lower_rows56_select n hn
-  have hcheck := List.all_eq_true.mp quarter_lower_rows56_check (quarterLowerRow56 n) hm
-  have h := (quarterLowerRow56 n).sound hcheck
-  rw [hc, hb] at h
-  simpa only [quarterLowerWeight56, Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat,
-    Nat.cast_ofNat] using h
-
--- Applying the certified prime-power prefix traverses its finite definition.
-set_option maxRecDepth 4096 in
-/-- The rational row sum is a lower bound for the finite principal sum. -/
-theorem quarter_principal_lower56 :
-    ((∑ n ∈ quarterPrefix56, refinedPsiLower n (refinedEulerData n) * quarterLowerWeight56 n : ℚ) :
-        ℝ) ≤
-      ∑ n ∈ Finset.Ioc 0 ⌊(56 : ℝ)⌋₊,
-        (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) 56 n).re := by
-  apply target028_principal_rows_lower (by norm_num only) quarterPrefix56 quarterLowerWeight56
-  · intro n hn
-    exact (Finset.mem_filter.mp hn).1
-  · intro n hn
-    have h := quarter_lower_rows56_select n hn
-    have hc := List.all_eq_true.mp quarter_lower_rows56_check _ h.1
-    simp only [Nat.floor_ofNat, Finset.mem_Ioc]
-    exact ⟨by simpa only [h.2.1] using (LowerRow.bounds _ hc).1, (Finset.mem_filter.mp hn).2⟩
-  · intro n hn
-    exact quarter_lower_weight56_nonneg n
-  · intro n hn
-    exact quarter_lower_weight56_sound hn
-
--- Kernel evaluation traverses the certified prime-power rows and their rational values.
-set_option maxRecDepth 4096 in
--- Exact rational reduction checks the finite row sum.
-/-- The selected rational principal row sum is greater than 1.761. -/
-theorem quarter_lower_rows56_sum :
-    (1761 / 1000 : ℚ) <
-      ∑ n ∈ quarterPrefix56, refinedPsiLower n (refinedEulerData n) * quarterLowerWeight56 n := by
-  decide +kernel
-
-/-- The finite principal sum at cutoff 56 exceeds 1.761. -/
-theorem quarter_principal_lower56_explicit :
-    (1761 / 1000 : ℝ) ≤
-      ∑ n ∈ Finset.Ioc 0 ⌊(56 : ℝ)⌋₊,
-        (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) 56 n).re := by
-  have h := (Rat.cast_lt (K := ℝ)).mpr quarter_lower_rows56_sum
-  simp only [Rat.cast_div, Rat.cast_ofNat] at h
-  exact h.le.trans quarter_principal_lower56
 
 -- Kernel evaluation traverses the certified Euler-prefix rows and their rational values.
 set_option maxRecDepth 4096 in

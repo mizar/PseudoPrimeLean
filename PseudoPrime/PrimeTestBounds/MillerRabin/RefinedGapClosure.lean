@@ -283,30 +283,6 @@ public theorem refined_global_witness_27006127589021 {n : ℕ}
   have hpos := (by norm_num only : (0 : ℝ) < 8).trans_le hL
   exact ⟨p, hp, hb.trans_lt (mul_lt_mul_of_pos_right (by norm_num only) (sq_pos_of_pos hpos)), hf⟩
 
-/-- Under GRH, monotonicity of the quadratic cutoff gives a strict witness
-at coefficient 0.270061275890734 from the sharper global result. -/
-public theorem refined_global_witness_270061275890734 {n : ℕ}
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
-    (hc : ¬n.Prime) (hL : 8 ≤ Real.log n) :
-    ∃ p : ℕ,
-      p.Prime ∧
-        (p : ℝ) < 0.270061275890734 * Real.log n ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  obtain ⟨p, hp, hb, hf⟩ := refined_global_witness_27006127589021 hGRH hn ho hc hL
-  exact ⟨p, hp, hb.trans_le (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)), hf⟩
-
-/-- Under GRH, monotonicity of the quadratic cutoff gives a strict witness
-at coefficient 0.27006127589074 from the sharper global result. -/
-public theorem refined_global_witness_27006127589074 {n : ℕ}
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
-    (hc : ¬n.Prime) (hL : 8 ≤ Real.log n) :
-    ∃ p : ℕ,
-      p.Prime ∧
-        (p : ℝ) < 0.27006127589074 * Real.log n ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  obtain ⟨p, hp, hb, hf⟩ := refined_global_witness_27006127589021 hGRH hn ho hc hL
-  exact ⟨p, hp, hb.trans_le (mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg _)), hf⟩
-
 /-- Any coefficient from the sharpened global value through one gives a
 primality criterion. The small-input quarter-square estimate supplies the
 composite direction before log eight. -/
@@ -343,29 +319,5 @@ public theorem refined_prime_criterion_27006127589021 {n : ℕ}
           PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
       n.Prime :=
   refined_criterion_of_le hGRH hn ho le_rfl (by norm_num only)
-
-/-- Under GRH an odd integer greater than one is prime exactly when it
-passes strong Miller–Rabin up to coefficient 0.270061275890734 times
-the squared logarithm, with a cutoff of at least two. -/
-public theorem refined_prime_criterion_270061275890734 {n : ℕ}
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n) :
-    (∀ p : ℕ,
-        p.Prime →
-          (p : ℝ) ≤ max 2 (0.270061275890734 * Real.log n ^ 2) →
-          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
-      n.Prime :=
-  refined_criterion_of_le hGRH hn ho (by norm_num only) (by norm_num only)
-
-/-- Under GRH an odd integer greater than one is prime exactly when it
-passes strong Miller–Rabin up to coefficient 0.27006127589074 times
-the squared logarithm, with a cutoff of at least two. -/
-public theorem refined_prime_criterion_27006127589074 {n : ℕ}
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n) :
-    (∀ p : ℕ,
-        p.Prime →
-          (p : ℝ) ≤ max 2 (0.27006127589074 * Real.log n ^ 2) →
-          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
-      n.Prime :=
-  refined_criterion_of_le hGRH hn ho (by norm_num only) (by norm_num only)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

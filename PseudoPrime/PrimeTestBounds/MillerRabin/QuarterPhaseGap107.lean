@@ -126,25 +126,6 @@ theorem phase_closed_lower107 {a r c : ℝ} (ha : 300 ≤ a) (har : a ≤ r) (hr
     (hc : c ≤ phaseClosed107 a) : c ≤ phaseClosed107 r := by
   exact hc.trans (phase_closed_increasing_314 ⟨ha, har.trans hr⟩ ⟨ha.trans har, hr⟩ har)
 
-/-- The four certified left endpoints lower-bound the closed phase remainder
-throughout the section 107 radius range. -/
-theorem phase_remainder_lower107 {r : ℝ} (hr : r ∈ Set.Icc 300 313) :
-    (if 312 ≤ r then 0.01478
-      else if 308 ≤ r then 0.01113 else if 304 ≤ r then 0.00745 else 0.00375) ≤
-      phaseClosed107 r := by
-  have hmax : r ≤ 314 := hr.2.trans (by norm_num only)
-  by_cases h₁ : 312 ≤ r
-  · simpa only [ite_eq_left h₁] using
-      phase_closed_lower107 (by norm_num only) h₁ hmax phase_remainder107_312
-  by_cases h₂ : 308 ≤ r
-  · simpa only [ite_eq_right h₁, ite_eq_left h₂] using
-      phase_closed_lower107 (by norm_num only) h₂ hmax phase_remainder107_308
-  by_cases h₃ : 304 ≤ r
-  · simpa only [ite_eq_right h₁, ite_eq_right h₂, ite_eq_left h₃] using
-      phase_closed_lower107 (by norm_num only) h₃ hmax phase_remainder107_304
-  simpa only [ite_eq_right h₁, ite_eq_right h₂, ite_eq_right h₃] using
-    phase_closed_lower107 (le_refl _) hr.1 hmax phase_remainder107_300
-
 /-- The certified left endpoint bounds the closed two-frequency remainder on [313,314]. -/
 theorem phase_remainder_lower_628 {r : ℝ} (hr : r ∈ Set.Icc 313 314) :
     0.01569 ≤ phaseClosed107 r := by

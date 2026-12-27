@@ -82,27 +82,4 @@ theorem refined_sqrt_variation_integral_eq {a : ℝ} (ha : 1 ≤ a) :
   norm_num only
   ring
 
-/-- Under RH, evaluate both improper integrals in the Euler upper bound at 1000. -/
-theorem refined_euler_upper_1000_closed (hRH : RiemannHypothesis) :
-    (∑' m : ℕ, ArithmeticFunction.vonMangoldt m * refinedSixEulerWeight m) <
-      (13107 / 5000 : ℝ) + refinedEulerRealWeight 1000 * (1000 - Chebyshev.psi 1000) +
-        refinedEulerSlope 1000 *
-          (AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum 1000 - 1000) +
-        (1000 : ℝ) ^ (-(29 / 50 : ℝ)) / 8 *
-          (3 / (29 / 50 : ℝ) +
-            (81 / 25 : ℝ) * (Real.log 1000 / (29 / 50 : ℝ) + 1 / (29 / 50 : ℝ) ^ 2) +
-            (729 / 625 : ℝ) *
-              ((Real.log 1000) ^ 2 / (29 / 50 : ℝ) + 2 * Real.log 1000 / (29 / 50 : ℝ) ^ 2 +
-                2 / (29 / 50 : ℝ) ^ 3)) +
-        (1 / 20 : ℝ) *
-          ((1000 : ℝ) ^ (-(27 / 25 : ℝ)) / 8 *
-            ((4549689 / 1562500 : ℝ) *
-                  ((Real.log 1000) ^ 2 / (27 / 25 : ℝ) + 2 * Real.log 1000 / (27 / 25 : ℝ) ^ 2 +
-                    2 / (27 / 25 : ℝ) ^ 3) +
-                (44793 / 62500 : ℝ) * (Real.log 1000 / (27 / 25 : ℝ) + 1 / (27 / 25 : ℝ) ^ 2) -
-              (1041 / 2500 : ℝ) / (27 / 25 : ℝ))) := by
-  have h := refined_euler_upper_1000_explicit hRH
-  rw [refined_sqrt_variation_integral_eq (by norm_num only : (1 : ℝ) ≤ 1000)] at h
-  exact h
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

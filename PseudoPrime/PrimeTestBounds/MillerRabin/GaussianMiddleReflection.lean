@@ -76,48 +76,6 @@ public theorem middle_profile_sign_of_row (P : Polynomial ℚ) (N : ℕ) (b H : 
   rw [he, Polynomial.coeff_map, Rat.coe_castHom, Rat.cast_nonneg]
   exact hsign i
 
-/-- A single executable array check supplies both sign hypotheses for the
-reflection moment bound at any anchor beyond the checked translation. -/
-public theorem middle_profile_signs {N : ℕ} {b H : ℤ} (q : ℕ → ℤ) (hH : 0 < H)
-    (hs : (gaussianAffineIntRow N b 1 q).all (fun c ↦ decide (0 ≤ c)) = true) {z : ℝ}
-    (hz : (b : ℝ) ≤ z) :
-    let P := (gaussianIntProfile N H q).map (Rat.castHom ℝ)
-    (∀ x, z ≤ x → 0 ≤ P.eval x) ∧ (∀ x, z ≤ x → 0 ≤ P.derivative.eval x) := by
-  have hrow (i : ℕ) (hi : i ≤ N) : 0 ≤ (gaussianAffineIntRow N b 1 q)[i]?.getD 0 := by
-    have hlt : i < (gaussianAffineIntRow N b 1 q).size := by
-      simpa only [gaussianAffineIntRow, Array.size_ofFn] using Nat.lt_succ_of_le hi
-    rw [Array.getElem?_eq_getElem hlt, Option.getD_some]
-    exact of_decide_eq_true ((Array.all_eq_true.mp hs) i hlt)
-  have h j {x : ℝ} (hx : z ≤ x) :=
-    middle_profile_sign_of_row _ N b H q hH (gaussian_int_profile_degree N H q)
-      (fun _ hi ↦ gaussian_int_profile_coeff N H q hH.ne' hi) hrow j (hz.trans hx)
-  exact ⟨fun x hx ↦ h 0 hx, fun x hx ↦ h 1 hx⟩
-
-/-- A checked sign row gives the scaled reflection bound at `z = b + ℓ`.
-The prefactor carries the original kernel scale and exponential decay. -/
-public theorem middle_reflection_le_moment {N : ℕ} {origin H : ℤ} (q : ℕ → ℤ) (hH : 0 < H)
-    (hs : (gaussianAffineIntRow N origin 1 q).all (fun c ↦ decide (0 ≤ c)) = true) (τ : ℕ → ℝ)
-    (hτ : ∀ n, |τ n| ≤ 3) {a b ℓ κ : ℝ} (ha : 1 / 2 < a) (hκ : 0 ≤ κ) (hz : (origin : ℝ) ≤ b + ℓ) :
-    let P := (gaussianIntProfile N H q).map (Rat.castHom ℝ)
-    let σ := a + 1 / 2
-    let K := κ * Real.exp (-a * b - a * ℓ)
-    let Q := (Polynomial.C σ * P + P.derivative).comp (Polynomial.X + Polynomial.C (b + ℓ))
-    |K *
-          (∑' n : ℕ,
-            ArithmeticFunction.vonMangoldt n * τ n *
-              ((n : ℝ) ^ (-σ) * P.eval (b + ℓ + Real.log n)))| ≤
-      K *
-        (6 *
-          ∑ i ∈ Finset.range (Q.natDegree + 1),
-            Q.coeff i * ((i.factorial : ℝ) / (σ - 1) ^ (i + 1))) := by
-  intro P σ K Q
-  have hσ : 1 < σ := by
-    dsimp only [σ]; linarith only [ha]
-  have hK : 0 ≤ K := mul_nonneg hκ (Real.exp_nonneg _)
-  have h := middle_profile_signs q hH hs hz
-  rw [abs_mul, abs_of_nonneg hK]
-  exact mul_le_mul_of_nonneg_left (reflected_log_poly_moment τ hτ P hσ _ h.1 h.2) hK
-
 /-- Integer coefficient of the square of a numerator row. -/
 @[expose]
 public def middleSquareCoeff (q : ℕ → ℤ) (i : ℕ) : ℤ :=
@@ -163,28 +121,6 @@ public theorem middle_pole_profile_eq (N : ℕ) (D H : ℤ) (q v : ℕ → ℤ) 
   apply (div_eq_div_iff hh (mul_ne_zero (pow_ne_zero 2 hd) hf)).mpr
   simpa only [Int.cast_mul, Int.cast_pow, Int.cast_natCast, mul_assoc, mul_comm (H : ℚ)] using
     congrArg (fun x : ℤ ↦ (x : ℚ)) (h i hin)
-
-/-- The reflected term of the original squared kernel is bounded by the
-Laplace moment of its inverse-transform polynomial, with both integer checks shared. -/
-public theorem middle_pole_reflection_le {N : ℕ} {origin H D : ℤ} (q v : ℕ → ℤ) (hH : 0 < H)
-    (hD : D ≠ 0) (he : ∀ i ≤ N, v i * D ^ 2 * (i.factorial : ℤ) = H * middleSquareCoeff q (N - i))
-    (hs : (gaussianAffineIntRow N origin 1 v).all (fun c ↦ decide (0 ≤ c)) = true) (τ : ℕ → ℝ)
-    (hτ : ∀ n, |τ n| ≤ 3) {a b ℓ κ : ℝ} (ha : 1 / 2 < a) (hκ : 0 ≤ κ) (hz : (origin : ℝ) ≤ b + ℓ) :
-    let P := (middlePoleProfile N (gaussianIntProfile N D q)).map (Rat.castHom ℝ)
-    let σ := a + 1 / 2
-    let K := κ * Real.exp (-a * b - a * ℓ)
-    let Q := (Polynomial.C σ * P + P.derivative).comp (Polynomial.X + Polynomial.C (b + ℓ))
-    |K *
-          (∑' n : ℕ,
-            ArithmeticFunction.vonMangoldt n * τ n *
-              ((n : ℝ) ^ (-σ) * P.eval (b + ℓ + Real.log n)))| ≤
-      K *
-        (6 *
-          ∑ i ∈ Finset.range (Q.natDegree + 1),
-            Q.coeff i * ((i.factorial : ℝ) / (σ - 1) ^ (i + 1))) := by
-  have h := middle_reflection_le_moment v hH hs τ hτ ha hκ hz
-  rw [middle_pole_profile_eq N D H q v hD hH.ne' he] at h
-  exact h
 
 /-- The translated Laplace moment as a polynomial in the cutoff logarithm.
 Hasse derivatives give its coefficients without repeating translations at endpoints. -/
@@ -295,25 +231,6 @@ public theorem middle_reflection_le_scaled_poly (τ : ℕ → ℝ) (hτ : ∀ n,
       mul_le_mul_of_nonneg_right hK (mul_nonneg (by norm_num only) hM)
     _ = _ := by ring
 
-/-- The original squared kernel uses the same rational reflection cap after
-the coefficient and sign checks for its inverse-transform row. -/
-public theorem middle_pole_reflection_le_scaled {N : ℕ} {origin H D : ℤ} (q v : ℕ → ℤ) (hH : 0 < H)
-    (hD : D ≠ 0) (he : ∀ i ≤ N, v i * D ^ 2 * (i.factorial : ℤ) = H * middleSquareCoeff q (N - i))
-    (hs : (gaussianAffineIntRow N origin 1 v).all (fun c ↦ decide (0 ≤ c)) = true) (τ : ℕ → ℝ)
-    (hτ : ∀ n, |τ n| ≤ 3) {a b ℓ κ p : ℝ} (ha : 1 / 2 < a) (hκ : 0 ≤ κ)
-    (hp : κ * Real.exp (-a * b) ≤ p) (hz : (origin : ℝ) ≤ b + ℓ) :
-    let P := (middlePoleProfile N (gaussianIntProfile N D q)).map (Rat.castHom ℝ)
-    let σ := a + 1 / 2
-    let K := κ * Real.exp (-a * b - a * ℓ)
-    |K *
-          (∑' n : ℕ,
-            ArithmeticFunction.vonMangoldt n * τ n *
-              ((n : ℝ) ^ (-σ) * P.eval (b + ℓ + Real.log n)))| ≤
-      Real.exp (-a * ℓ) * (6 * p * (middleReflectionPoly P σ b).eval ℓ) := by
-  have h := middle_profile_signs v hH hs hz
-  rw [middle_pole_profile_eq N D H q v hD hH.ne' he] at h
-  exact middle_reflection_le_scaled_poly τ hτ _ ha hκ hp h.1 h.2
-
 /-- Compute one Laplace-moment coefficient from a bounded rational power row.
 The input row is zero beyond the polynomial degree. -/
 @[expose]
@@ -347,28 +264,6 @@ public theorem middle_moment_degree (P : Polynomial ℚ) (r : ℚ) :
   exact
     (Polynomial.natDegree_mul_C_le _ _).trans
       ((Polynomial.natDegree_hasseDeriv_le P j).trans (Nat.sub_le _ _))
-
-/-- The executable row computes the Laplace transform once, then translates
-it once for the common cutoff offset. -/
-@[expose]
-public def middleMomentRow (N : ℕ) (r b : ℚ) (q : ℕ → ℚ) : Array ℚ :=
-  let row := Array.ofFn (fun i : Fin (N + 1) ↦ middleMomentCoeff N r q i.val)
-  gaussianShiftRatRow N b (fun i ↦ row[i]?.getD 0)
-
-/-- The two shared coefficient transformations give the exact cutoff moment. -/
-public theorem middle_moment_row_eq (P : Polynomial ℚ) (N : ℕ) (r b : ℚ) (q : ℕ → ℚ)
-    (hP : P.natDegree ≤ N) (hq : ∀ i, q i = P.coeff i) {i : ℕ} (hi : i ≤ N) :
-    (middleMomentRow N r b q)[i]?.getD 0 = (middleMomentPoly P r b).coeff i := by
-  have hq' (j : ℕ) (hj : j ≤ N) :
-    (Array.ofFn (fun k : Fin (N + 1) ↦ middleMomentCoeff N r q k.val))[j]?.getD 0 =
-      (middleMomentPoly P r 0).coeff j := by
-    simpa only [Array.getElem?_ofFn, dite_eq_left (Nat.lt_succ_of_le hj), Option.getD_some] using
-      middle_moment_coeff_eq P N r q hP hq j
-  have he :=
-    gaussian_shift_rat_coeff (middleMomentPoly P r 0) N b _ ((middle_moment_degree P r).trans hP)
-      hq' hi
-  simpa only [middleMomentRow, middleMomentPoly, Polynomial.C_0, add_zero, Polynomial.comp_X] using
-    he
 
 /-- Clear all powers of the positive Laplace-rate numerator before forming
 one coefficient. The original source denominator is kept separately. -/

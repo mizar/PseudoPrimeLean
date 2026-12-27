@@ -6,17 +6,92 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighMassInversion
-import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighMassInversion
-import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighMassMellin
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighMassPole
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Kernel
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Kernel
 import PseudoPrime.LLS.PaperStatements.ReciprocalKernel
+import PseudoPrime.Analysis.TriangularDigammaMoments
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.LinearCombination
 
 /-! # Balanced reciprocal components for the high Gaussian mass -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
+
+/-- The normalized balanced profile contributes a single opposite-pole product. -/
+private theorem balanced_mellin {a : ℝ} {z : ℂ} (hl : -a < z.re) (hr : z.re < a) (m : ℕ)
+    (hm : 0 < m) (c : ℝ) :
+    HasMellin (fun u ↦ ((c / 2 * k131SymmetricProfile a m m u : ℝ) : ℂ)) z
+      ((c : ℂ) / (((a : ℂ) + z) ^ m * ((a : ℂ) - z) ^ m)) := by
+  have h := k131_symmetric_profile_mellin hl hr m m (Nat.add_pos_left hm _)
+  have h' := hasMellin_const_smul h.1 (((c / 2 : ℝ) : ℂ))
+  rw [h.2] at h'
+  have he :
+    ((c / 2 : ℝ) : ℂ) •
+        (1 / (((a : ℂ) + z) ^ m * ((a : ℂ) - z) ^ m) +
+          1 / (((a : ℂ) + z) ^ m * ((a : ℂ) - z) ^ m)) =
+      (c : ℂ) / (((a : ℂ) + z) ^ m * ((a : ℂ) - z) ^ m) := by
+    simp only [smul_eq_mul, Complex.ofReal_div, Complex.ofReal_ofNat]
+    simp only [div_eq_mul_inv]
+    ring
+  rw [he] at h'
+  simpa only [smul_eq_mul, Complex.ofReal_mul] using h'
+
+/-- Squared norm of a vertical complex coordinate in the orientation used for Mellin inversion. -/
+private theorem vertical_norm_sq (b t : ℝ) :
+    ‖(b : ℂ) + (t : ℂ) * Complex.I‖ ^ 2 = b ^ 2 + t ^ 2 := by
+  rw [Complex.sq_norm, Complex.normSq_apply]
+  simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
+    Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, sub_zero, zero_add, mul_one, add_zero,
+    pow_two]
+
+/-- Taking the smaller of the two distances to the poles gives a Cauchy denominator. -/
+private theorem vertical_product_bound {b d e t : ℝ} (hb : 0 < b) (hd : b ≤ d) (he : b ≤ e) :
+    b ^ 2 + t ^ 2 ≤ ‖(d : ℂ) + (t : ℂ) * Complex.I‖ * ‖(e : ℂ) + (-t : ℝ) * Complex.I‖ := by
+  let r := ‖(b : ℂ) + (t : ℂ) * Complex.I‖
+  have h₁ : r ≤ ‖(d : ℂ) + (t : ℂ) * Complex.I‖ := by
+    apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    rw [vertical_norm_sq, vertical_norm_sq]
+    exact add_le_add (pow_le_pow_left₀ hb.le hd 2) le_rfl
+  have h₂ : r ≤ ‖(e : ℂ) + (-t : ℝ) * Complex.I‖ := by
+    apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    rw [vertical_norm_sq, vertical_norm_sq, neg_sq]
+    exact add_le_add (pow_le_pow_left₀ hb.le he 2) le_rfl
+  rw [← vertical_norm_sq b t, pow_two]
+  exact mul_le_mul h₁ h₂ (norm_nonneg _) (norm_nonneg _)
+
+/-- The two shifted poles on a vertical line give an integrable reciprocal product
+for every positive common order. -/
+private theorem integrable_vertical_pair {d e : ℝ} (hd : 0 < d) (he : 0 < e) (m : ℕ) :
+    MeasureTheory.Integrable
+      (fun t : ℝ ↦
+        1 /
+          (((d : ℂ) + (t : ℂ) * Complex.I) ^ (m + 1) *
+            ((e : ℂ) + (-t : ℝ) * Complex.I) ^ (m + 1))) := by
+  let b := min d e
+  have hb : 0 < b := lt_min hd he
+  have hB (t : ℝ) := vertical_product_bound hb (min_le_left d e) (min_le_right d e) (t := t)
+  have hs (t : ℝ) : 0 < b ^ 2 + t ^ 2 := add_pos_of_pos_of_nonneg (pow_pos hb 2) (sq_nonneg t)
+  have nz (t : ℝ) :
+    ((d : ℂ) + (t : ℂ) * Complex.I) ^ (m + 1) * ((e : ℂ) + (-t : ℝ) * Complex.I) ^ (m + 1) ≠ 0 := by
+    apply norm_pos_iff.mp
+    rw [norm_mul, norm_pow, norm_pow, ← mul_pow]
+    exact pow_pos ((hs t).trans_le (hB t)) _
+  apply ((Analysis.integrable_cauchy_of_pos hb).const_mul ((b ^ 2) ^ m)⁻¹).mono'
+  · apply Continuous.aestronglyMeasurable
+    apply continuous_const.div _ nz
+    fun_prop
+  · apply Filter.Eventually.of_forall
+    intro t
+    simp only [one_div, norm_inv, norm_mul, norm_pow, ← mul_pow, ← mul_inv_rev]
+    rw [mul_comm (b ^ 2 + t ^ 2) ((b ^ 2) ^ m)]
+    apply inv_anti₀ (mul_pos (pow_pos (pow_pos hb 2) m) (hs t))
+    rw [pow_succ]
+    exact
+      mul_le_mul
+        (pow_le_pow_left₀ (sq_nonneg b) ((le_add_of_nonneg_right (sq_nonneg t)).trans (hB t)) m)
+        (hB t) (hs t).le (pow_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _)) _)
 
 /-- The balanced pole profile is nonnegative, and positive away from log frequency zero. -/
 private theorem symmetric_profile_pos {a u : ℝ} (ha : 0 < a) (hu : 0 < |Real.log u|) (p q : ℕ)
@@ -217,28 +292,6 @@ public theorem balanced_pole_function (a : ℝ) (ha : 2 ≤ a) (n : ℕ) (s : �
 /-- The balanced component uses the fixed contour width. -/
 public theorem balanced_pole_delta (a : ℝ) (ha : 2 ≤ a) (n : ℕ) :
     (balancedPoleKernel a ha n).delta = 1 / 8 := by rfl
-
-/-- Both high Gaussian pole locations are in the admissible balanced-kernel range. -/
-public theorem high_gaussian_pole_ge_two (K : KernelId) : 2 ≤ (K.pole : ℝ) := by
-  cases K <;> norm_num only [KernelId.pole, Rat.cast_div, Rat.cast_ofNat]
-
-/-- The rational extension is a signed sum of admissible balanced Mellin kernels. -/
-public theorem high_gaussian_balanced_sum (K : KernelId) {z : ℂ} (hl : -(K.pole : ℝ) < z.re)
-    (hr : z.re < (K.pole : ℝ)) :
-    K.massExtension z =
-      ∑ j ∈ Finset.range (K.degree + 1),
-        ((K.normalization : ℂ) * ((normSqPolynomial K.pole K.polynomial).coeff j : ℂ)) *
-          (balancedPoleKernel K.pole (high_gaussian_pole_ge_two K) (K.degree + 1 - j)).function
-            z := by
-  rw [high_gaussian_mass_extension_sum K hl hr]
-  apply Finset.sum_congr rfl
-  intro j hj
-  have hj' := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-  have hm : K.degree + 1 - j + 1 = K.degree + 2 - j :=
-    (Nat.sub_add_comm (hj'.trans (Nat.le_succ K.degree))).symm
-  have hprod : ((K.pole : ℂ) + z) * ((K.pole : ℂ) - z) = (K.pole : ℂ) ^ 2 - z ^ 2 := by ring
-  rw [balanced_pole_function, hm, ← mul_pow, hprod, mul_one_div]
-  simp only [Complex.ofReal_ratCast]
 
 /-- The inverse of an admissible balanced component is its half-normalized symmetric profile. -/
 public theorem balanced_pole_inverse {a c u : ℝ} (ha : 2 ≤ a) (n : ℕ) (hl : -a < c) (hr : c < a)

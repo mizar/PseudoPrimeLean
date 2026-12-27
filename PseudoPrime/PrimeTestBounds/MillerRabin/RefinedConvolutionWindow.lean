@@ -9,15 +9,30 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBinaryConvolution
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBinaryConvolution
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedConvolution
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBoundaryPieces
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineCubicEnergy
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
 import Mathlib.Data.Fin.Tuple.Take
 import Mathlib.Data.List.OfFn
+import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 /-! # Local windows of packed spline convolution coefficients -/
 
 public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
+
+/-- Evaluate a cubic height with its piece index fixed before traversing a block. -/
+private def boundaryPieceHeight (k : ℕ) : ℕ → ℤ :=
+  refinedLocalHeight k (refinedKnots[k]?.getD 0) (refinedKnots[k + 1]?.getD 0)
+    (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0)
+
+/-- A cubic interval with matching endpoint piece indices uses one local evaluator. -/
+private theorem boundary_piece_height_eq {a b k i : ℕ} (ha : 0 < a) (hb : b ≤ 66560)
+    (hl : refinedCubicPieceIndex a = k) (hr : refinedCubicPieceIndex b = k) (hlower : a ≤ i)
+    (hupper : i ≤ b) : boundaryPieceHeight k i = refinedSplineSample i :=
+  refined_local_height_eq (ha.trans_le hlower) (hupper.trans hb)
+    (le_antisymm ((refined_cubic_index_monotone hupper).trans_eq hr)
+      (hl.ge.trans (refined_cubic_index_monotone hlower)))
 
 /-- Pack an interval of shifted samples from the least significant digit. -/
 def refinedPackInterval (start len : ℕ) : ℕ :=
@@ -149,23 +164,6 @@ theorem refined_prefix_from_word_eq {n : ℕ} (hn : n ≤ 289279) :
     exact Int.toNat_of_nonneg (neg_le_iff_add_nonneg.mp h)
   simp only [hCast, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
     add_sub_cancel_right]
-
-/-- The packed input can replace the full prefix table at any valid index. -/
-theorem refined_window_prefix_lookup {n : ℕ} (hn : n ≤ 289279) :
-    (refinedSignedTable 289279)[n]?.getD 0 = refinedPrefixFromWord refinedBinaryInput n := by
-  rw [refined_signed_table_get le_rfl hn, Option.getD_some, refined_prefix_from_word_eq hn]
-
-/-- A digit window and the packed input suffice to recover any signed coefficient in support. -/
-theorem refined_signed_window_from_input {start len i bits word : ℕ} (hi : i < len)
-    (hj : start + i < 578557) (hBits : refinedDigitWindow (refinedBinaryInput ^ 2) start len = bits)
-    (hWord : refinedBinaryInput = word) :
-    let j := start + i
-    refinedRestoreWindowDigit (refinedBinaryDigit bits i) j
-        (refinedPrefixFromWord word (j - 289278)) (refinedPrefixFromWord word (min j 289278 + 1)) =
-      refinedSplineConvCoeff j := by
-  refine refined_window_signed_of_values hi hj hBits ?_ ?_
-  · rw [refined_window_prefix_lookup (Nat.sub_le_iff_le_add.mpr hj.le), hWord]
-  · rw [refined_window_prefix_lookup (Nat.succ_le_succ (min_le_right _ _)), hWord]
 
 private theorem refined_input_digit {j : ℕ} (hj : j < 289279) :
     refinedBinaryDigit refinedBinaryInput j =

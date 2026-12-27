@@ -29,21 +29,4 @@ theorem prime_pass_of_log_sq {n p : ℕ} (ho : Odd n) (hn : n.Prime) (hp : p.Pri
       no_prime_millerRabin_witness_le_log_sq_of_prime ho hn
         ⟨p, hp, hlarge, PrimeTest.not_strongMillerRabinPass_iff.mp hnot⟩
 
-/-- A quarter-square rejecting prime for each composite input gives a
-primality criterion at the same cutoff. The prime direction uses the
-existing prime test at the larger log-square cutoff. -/
-theorem quarter_criterion_of_witness {n : ℕ} (ho : Odd n)
-    (hw : ¬n.Prime → HasRejectingPrime n (max 2 ((1 / 4 : ℝ) * Real.log n ^ 2))) :
-    (∀ p : ℕ,
-        p.Prime →
-          (p : ℝ) ≤ max 2 ((1 / 4 : ℝ) * Real.log n ^ 2) →
-          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
-      n.Prime := by
-  refine ⟨fun h ↦ Classical.byContradiction fun hc ↦ ?_, fun hp p hprime hb ↦ ?_⟩
-  · obtain ⟨p, hp, hb, hfail⟩ := hw hc
-    exact hfail (h p hp hb)
-  · exact
-      prime_pass_of_log_sq ho hp hprime
-        (hb.trans (max_le_max_left _ (by nlinarith only [sq_nonneg (Real.log n)])))
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

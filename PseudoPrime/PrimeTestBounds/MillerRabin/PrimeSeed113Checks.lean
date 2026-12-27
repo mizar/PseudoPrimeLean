@@ -15,13 +15,6 @@ public import Mathlib.Data.Nat.Prime.Basic
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- The labels are distinct and match the positive weight list. -/
-theorem primeSeed113_labels :
-    primeSeed113Primes.Nodup ∧
-      primeSeed113Primes.map primeSeed113Weight = primeSeed113Weights ∧
-      ∀ p ∈ primeSeed113Primes, 0 < primeSeed113Weight p := by
-  decide +kernel
-
 /-- Every listed label is prime and at most 113. -/
 theorem primeSeed113_prime_supply : ∀ p ∈ primeSeed113Primes, p.Prime ∧ p ≤ 113 := by decide +kernel
 

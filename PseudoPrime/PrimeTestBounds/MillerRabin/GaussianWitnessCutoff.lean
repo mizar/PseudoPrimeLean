@@ -25,43 +25,6 @@ noncomputable def gaussianWitnessCutoff (L : ℝ) : ℝ :=
     (max ((1 / 4 : ℝ) * L ^ 2)
       ((9090 / 33659 : ℝ) * L ^ 2 - (53 / 4 : ℝ) * L * Real.exp (-(L / 11000) ^ 2)))
 
-/-- For a positive logarithm, the Gaussian cutoff equals the squared half-logarithm
-exactly when both the floor two and the Gaussian branch lie below it. Cancelling the
-positive logarithm gives the scalar inequality that determines the upper endpoint. -/
-theorem gaussianCutoff_quarter_iff {L : ℝ} (hL : 0 < L) :
-    gaussianWitnessCutoff L = (L / 2) ^ 2 ↔
-      2 ≤ (L / 2) ^ 2 ∧ (9090 / 33659 - 1 / 4 : ℝ) * L ≤ 53 / 4 * Real.exp (-(L / 11000) ^ 2) := by
-  have he : (1 / 4 : ℝ) * L ^ 2 = (L / 2) ^ 2 := by ring
-  have hb : (L / 2) ^ 2 ≤ gaussianWitnessCutoff L := by
-    rw [← he]
-    exact (le_max_left _ _).trans (le_max_right _ _)
-  rw [le_antisymm_iff, and_iff_left hb]
-  unfold gaussianWitnessCutoff
-  rw [max_le_iff, max_le_iff, he, and_iff_right (le_refl _)]
-  apply and_congr_right
-  intro _
-  conv_rhs => rw [← mul_le_mul_iff_left₀ hL]
-  constructor <;> intro h <;> linarith only [h]
-
-/-- The quarter branch is active throughout the interval from 3 to 658.
-The exponential tangent at zero supplies a uniform lower bound for the deficit. -/
-theorem gaussianCutoff_quarter_to658 {L : ℝ} (hl : 3 ≤ L) (hu : L ≤ 658) :
-    gaussianWitnessCutoff L = (L / 2) ^ 2 := by
-  have hp : 0 < L := by linarith only [hl]
-  apply (gaussianCutoff_quarter_iff hp).mpr
-  constructor
-  · nlinarith only [hl, sq_nonneg (L - 3)]
-  · have ht := Real.add_one_le_exp (-((L / 11000) ^ 2))
-    nlinarith only [ht, hu, mul_nonneg hp.le (sub_nonneg.mpr hu)]
-
-/-- Every positive log input at which the quarter branch is active is below 663.
-Thus the closed quarter-witness interval in the manuscript covers the switch itself. -/
-theorem log_lt_663_of_gaussian_quarter {L : ℝ} (hl : 0 < L)
-    (hq : gaussianWitnessCutoff L = (L / 2) ^ 2) : L < 663 := by
-  have he := (gaussianCutoff_quarter_iff hl).mp hq
-  have hb := Real.exp_le_one_iff.mpr (neg_nonpos.mpr (sq_nonneg (L / 11000)))
-  linarith only [he.2, hb]
-
 /-- From log 663 onward the Gaussian quadratic exceeds both cutoff floors.
 This gives the explicit cutoff used in the large-radius comparisons. -/
 theorem gaussianCutoff_eq_quadratic {L : ℝ} (hL : 663 ≤ L) :
@@ -152,17 +115,6 @@ theorem gaussianCutoff_k137_first {L : ℝ} (hL : 663 ≤ L) :
   all_goals
     norm_num only [E, Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial, Nat.cast_ofNat,
       Nat.cast_zero, Nat.cast_one]
-
-/-- On nonnegative logarithms the Gaussian cutoff is at most the three-elevenths
-cutoff. The correction is nonnegative and both quadratic coefficients are smaller. -/
-theorem gaussianCutoff_le_threeEleven {L : ℝ} (hL : 0 ≤ L) :
-    gaussianWitnessCutoff L ≤ max 2 ((3 / 11 : ℝ) * L ^ 2) := by
-  apply max_le_max_left
-  apply max_le
-  · exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg L)
-  · apply
-      le_trans (sub_le_self _ (mul_nonneg (mul_nonneg (by norm_num only) hL) (Real.exp_pos _).le))
-    exact mul_le_mul_of_nonneg_right (by norm_num only) (sq_nonneg L)
 
 /-- For every log input at least 8000 the previous Gaussian envelope with parameters
 8 and one million is below the target cutoff. The difference of the two squared

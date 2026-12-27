@@ -8,15 +8,35 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMellinPhase656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMellinPhase656
-import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhaseRemainder656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalCorrection644
 import PseudoPrime.Analysis.LogTaylorBounds
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhaseScalar656
 
 /-! # Lower-end cancellation for the section 132 Mellin moment -/
 
 public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
+
+private theorem log_322_bounds :
+    (5774551543203 / 1000000000000 : ℝ) ≤ Real.log 322 ∧
+      Real.log 322 ≤ 5774551547707 / 1000000000000 := by
+  have h :=
+    Analysis.rationalLogIntervalCheck_sound (N := 322) (j := 9) (n := 27) (lo :=
+      5774551543203 / 1000000000000) (hi := 5774551547707 / 1000000000000) (by decide +kernel)
+  simpa only [Rat.cast_div, Rat.cast_ofNat] using h
+
+/-- A rational Taylor estimate for the exponential at the left endpoint
+gives a bound for the exponentially decaying remainder term. -/
+private theorem rem_exp_322 {z : ℝ} (hz : 14.174103 ≤ z) :
+    Real.exp (-(11 / 10) * z) ≤ 169314 / 1000000000000 := by
+  have hx : (-(11 / 10 : ℝ)) * z ≤ -(11 / 10 * 14.174103) := by linarith only [hz]
+  apply (Real.exp_le_exp.mpr hx).trans
+  rw [Real.exp_neg, inv_eq_one_div, div_le_iff₀ (Real.exp_pos _)]
+  have h := Real.sum_le_exp_of_nonneg (by norm_num only : (0 : ℝ) ≤ 11 / 10 * 14.174103) 46
+  norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial, Nat.cast_ofNat,
+    Nat.cast_zero, Nat.cast_one] at h
+  linarith only [h]
 
 /-- The two physical lower-cutoff corrections for a zero at squared radius
 `X`. The first restores the omitted moment and the second retains the

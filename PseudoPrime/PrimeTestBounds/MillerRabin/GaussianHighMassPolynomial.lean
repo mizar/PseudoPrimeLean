@@ -6,7 +6,9 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighKernelSquare
+public import Mathlib.Algebra.Polynomial.BigOperators
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.Basic.Complex.BigOperators
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 
@@ -87,23 +89,6 @@ public theorem norm_sq_polynomial_eval (a : ℚ) (P : Polynomial ℚ) (t : ℝ) 
     Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
     Complex.ofReal_re, Complex.ofReal_im]
   ring
-
-/-- The critical-line absolute value is a rational function of
-`u = (K.pole : ℝ)² + t²`, with the polynomial numerator used in the mass transform. -/
-public theorem high_gaussian_norm_rational (K : KernelId) (t : ℝ) :
-    ‖∑ j ∈ Finset.range (2 * K.degree + 1),
-          (K.expandedCoeff j : ℂ) * Complex.exp (5 * (Complex.I * (t : ℂ))) /
-            (Complex.I * (t : ℂ) + (K.pole : ℂ)) ^ (K.logPower j + 1)‖ =
-      let u := (K.pole : ℝ) ^ 2 + t ^ 2
-      (K.normalization : ℝ) * (normSqPolynomial K.pole K.polynomial).eval₂ (Rat.castHom ℝ) u /
-        u ^ (K.degree + 2) := by
-  rw [high_gaussian_kernel_norm, ← norm_sq_polynomial_eval]
-  have hn : ‖Complex.I * (t : ℂ) + (K.pole : ℂ)‖ ^ 2 = (K.pole : ℝ) ^ 2 + t ^ 2 := by
-    rw [Complex.sq_norm, Complex.normSq_apply]
-    simp only [← Complex.ofReal_ratCast, Complex.add_re, Complex.add_im, Complex.mul_re,
-      Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
-    ring
-  rw [show 2 * K.degree + 4 = 2 * (K.degree + 2) by ring, pow_mul, hn]
 
 /-- A common bound for twice the degrees also bounds the degree of the sum. -/
 private theorem add_degree_twice {A B : Polynomial ℚ} {n : ℕ} (ha : 2 * A.natDegree ≤ n)
@@ -187,35 +172,5 @@ public theorem norm_sq_polynomial_degree (a : ℚ) (P : Polynomial ℚ) {N : ℕ
   exact
     (Nat.add_le_add_left (Polynomial.natDegree_pow_le.trans hb) 1).trans_eq
       ((Nat.add_comm 1 _).trans (Nat.sub_add_cancel hN))
-
-/-- The absolute kernel is a finite signed sum of reciprocal quadratic powers,
-all of order at least two. This is the input to the mass Fourier transform. -/
-public theorem high_gaussian_norm_reciprocal (K : KernelId) (t : ℝ) :
-    ‖∑ j ∈ Finset.range (2 * K.degree + 1),
-          (K.expandedCoeff j : ℂ) * Complex.exp (5 * (Complex.I * (t : ℂ))) /
-            (Complex.I * (t : ℂ) + (K.pole : ℂ)) ^ (K.logPower j + 1)‖ =
-      ∑ j ∈ Finset.range (K.degree + 1),
-        (K.normalization : ℝ) * ((normSqPolynomial K.pole K.polynomial).coeff j : ℝ) /
-          ((K.pole : ℝ) ^ 2 + t ^ 2) ^ (K.degree + 2 - j) := by
-  have hd : 1 ≤ K.degree := by cases K <;> decide
-  have hp := norm_sq_polynomial_degree K.pole K.polynomial hd (high_gaussian_polynomial_degree K)
-  have ha := (by norm_num only : (0 : ℝ) < 1 / 2).trans (high_gaussian_pole_gt K)
-  let u : ℝ := (K.pole : ℝ) ^ 2 + t ^ 2
-  have hu : u ≠ 0 := (add_pos_of_pos_of_nonneg (pow_pos ha 2) (sq_nonneg t)).ne'
-  rw [high_gaussian_norm_rational]
-  change
-    (K.normalization : ℝ) * (normSqPolynomial K.pole K.polynomial).eval₂ (Rat.castHom ℝ) u /
-        u ^ (K.degree + 2) =
-      _
-  rw [Polynomial.eval₂_eq_sum_range' _ (Nat.lt_succ_of_le hp)]
-  simp only [Rat.coe_castHom, Finset.mul_sum, Finset.sum_div]
-  apply Finset.sum_congr rfl
-  intro j hj
-  have hj' : j ≤ K.degree + 2 :=
-    (Nat.le_of_lt_succ (Finset.mem_range.mp hj)).trans (Nat.le_add_right _ _)
-  have he : u ^ j / u ^ (K.degree + 2) = 1 / u ^ (K.degree + 2 - j) := by
-    apply (div_eq_div_iff (pow_ne_zero _ hu) (pow_ne_zero _ hu)).mpr
-    rw [← pow_add, Nat.add_comm j, Nat.sub_add_cancel hj', one_mul]
-  rw [← mul_assoc, mul_div_assoc, he, mul_one_div]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

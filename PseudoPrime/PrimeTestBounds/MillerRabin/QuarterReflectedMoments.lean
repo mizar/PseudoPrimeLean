@@ -6,7 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028ReflectedMoments
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleDualSigns
+public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028LogMoments
 
 /-! # Mangoldt moments for the reflected Euler term -/
 

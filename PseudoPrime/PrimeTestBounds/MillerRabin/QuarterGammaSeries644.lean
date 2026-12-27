@@ -335,31 +335,6 @@ theorem phase_resolvent_644 (y : ℝ) {c : ℝ} (hc : 0 < c) :
   simp only [one_div]
   rfl
 
-/-- On the section 122 radius interval, the actual gamma contour pair
-is bounded above by its baseline and complementary pole series minus the
-certified first-pole contribution. -/
-theorem quarter_gamma_tail_reduce_644 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hn : χ ≠ 1)
-    (hi : χ⁻¹ = χ) (he : χ.Even) {r : ℝ} (hr : r ∈ Set.Icc 316 322) :
-    let y := 2 * Real.log r
-    let B := (Complex.digamma (1 / 4 : ℂ)).re - Real.log Real.pi + 4
-    (quarterMainArch644 χ (r ^ 2) + quarterRightGamma644 χ (r ^ 2)).re ≤
-      (1 / (2 * Real.pi)) *
-          (B * (∫ t : ℝ, gammaPhase644 y t) + ∑' n : ℕ, ∫ t : ℝ, gammaTailTerm644 y n t) -
-        0.02712 := by
-  intro y B
-  have hr₁ : 1 ≤ r := by linarith only [hr.1]
-  have hx : (1 : ℝ) ≤ r ^ 2 := one_le_pow₀ hr₁
-  have hp := quarter_first_resolvent_rows_644 hr
-  have hphase := phase_resolvent_644 y (c := (1 / 2 : ℝ)) (by norm_num only)
-  norm_num only at hphase
-  have hs := quarter_gamma_first_split_644 χ he (zero_lt_one.trans_le hx)
-  dsimp only at hs
-  rw [Real.log_pow, Nat.cast_ofNat] at hs
-  rw [quarter_gamma_contours_central_644 χ hn hi he hx, hs]
-  dsimp only [y, B] at hphase ⊢
-  rw [hphase]
-  linarith only [hp]
-
 /-- Each complementary pole integral is the normalized density contribution
 minus the corresponding positive-support convolution. -/
 theorem quarter_gamma_tail_conv_644 (y : ℝ) (n : ℕ) :

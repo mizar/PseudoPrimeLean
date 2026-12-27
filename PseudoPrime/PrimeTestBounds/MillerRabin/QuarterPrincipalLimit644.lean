@@ -84,16 +84,6 @@ theorem quarter_zero_abel_limit_644 {X : ℝ} (hX : 1 ≤ X) :
       (AnalyticNumberTheory.RiemannZeta.log_zero_tsum_limit_closed (le_refl (1 : ℝ)))
   exact (((hi.const_mul 4).sub ho).sub (hcut.const_mul _)).add (hone.const_mul _)
 
-/-- An eventual lower bound for the physical Abel actions of the rectangular
-zero ledgers yields the same lower bound for the full principal zero term.
-This is the limit step after including the physical cutoff correction. -/
-theorem quarter_zero_abel_lower_644 {X B : ℝ} (hX : 1 ≤ X)
-    (hB : ∀ᶠ k : ℕ in Filter.atTop, B ≤ quarterAbelAction644 X (quarterZeroLedger644 k)) :
-    B ≤
-      quarterAbelAction644 X
-        (fun t ↦ (∑' ρ : ℂ, AnalyticNumberTheory.RiemannZeta.nontrivialLogZeroTerm t ρ).re) := by
-  exact ge_of_tendsto (quarter_zero_abel_limit_644 hX) hB
-
 /-- At the upper support endpoint the fifth-order zero kills both boundary terms. -/
 theorem quarter_support_jet_644 {X : ℝ} (hx : 0 < X) :
     let B := X * Real.exp (2687 / 1000)

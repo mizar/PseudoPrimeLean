@@ -73,16 +73,6 @@ theorem pair_character_nat_eq_one {n p q : ℕ} [NeZero n] [NeZero p] [NeZero q]
   rw [hvk] at he
   exact he
 
-/-- An odd pair level congruent to one modulo four has even Jacobi
-character. Evaluate at minus one using the supplementary law. This supplies
-the parity needed by the even Gamma resolvent comparison. -/
-theorem pair_character_even {p q : ℕ} (hpq : Odd (p * q)) (hmod : (p * q) % 4 = 1) :
-    (NumberTheory.complexJacobiNumeratorCharacter (p * q) hpq).Even := by
-  change NumberTheory.complexJacobiNumeratorCharacter (p * q) hpq (-1 : ZMod (p * q)) = 1
-  have h := NumberTheory.complexJacobiNumeratorCharacter_apply_int (p * q) hpq (-1)
-  rw [jacobiSym.at_neg_one hpq, ZMod.χ₄_nat_one_mod_four hmod] at h
-  simpa only [Int.cast_neg, Int.cast_one] using h
-
 /-- A pair dividing a squarefree ambient modulus has primitive original
 Jacobi character at its odd pair level. Squarefreeness descends along the
 divisibility relation, so the existing exact-conductor theorem applies.

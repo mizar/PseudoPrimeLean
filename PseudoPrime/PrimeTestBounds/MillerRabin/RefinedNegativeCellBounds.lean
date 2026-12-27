@@ -93,18 +93,6 @@ theorem refined_clip_physical_mass_le (j : ℕ) (a b s : ℝ) {w : ℝ} (hw : 0 
     ring
   · ring
 
-/-- The two physical endpoint slopes are the first and last clipped
-control differences multiplied by the same cell-dependent factor. -/
-theorem refined_clip_physical_slopes (j : ℕ) (a b : ℝ) (w : ℝ) :
-    let c := refinedClipControls j a b
-    refinedClipSlope j a b 0 / w = (3 / (w * (6 * 10240 * (10 ^ 15) ^ 2))) * (c.2.1 - c.1) ∧
-      refinedClipSlope j a b 1 / w =
-        (3 / (w * (6 * 10240 * (10 ^ 15) ^ 2))) * (c.2.2.2 - c.2.2.1) := by
-  rcases he : refinedClipControls j a b with ⟨p, q, r, t⟩
-  obtain ⟨h₀, h₁⟩ := cubicBernsteinSlope_endpoints p q r t
-  simp only [refinedClipSlope, he, h₀, h₁]
-  constructor <;> ring
-
 /-- Number of subcells in the Appendix A partition at parent cell j. -/
 def refinedAppendixDivisions (j : ℕ) : ℕ := by
   exact if j ∈ refinedGainCells.toFinset then 128 else 1
@@ -320,18 +308,5 @@ theorem refined_reflected_cos_le_mass_at_support {S : ℝ} (hS : 50 + 155 / 10 ^
     (refined_reflected_mass_le hS hcontrols (refined_neg_remainder_mass_total_le hcontrols)
       refined_pos_envelope_mass_le)
     t
-
-/-- The large-tail mass allowance is the allowance at the right support endpoint. -/
-theorem refined_reflected_cos_le_mass_budget {S : ℝ} (hS : 53 ≤ S)
-    (hcontrols :
-      refinedSplineControls 66559 =
-        (63133706173457548083536370178480405, 63135521918439741270570670135080546,
-          63137337658093746726095595679475616, 63139153392409262845109844402159978))
-    (t : ℝ) :
-    |∫ x in (0 : ℝ)..(S + 13 / 2 - 155 / 10 ^ 8),
-          refinedAppendixRemainder (S - x) * Real.cos (x * t)| ≤
-      refinedRefMassBudget :=
-  refined_reflected_cos_le_mass_at_support
-    ((by norm_num only : (50 + 155 / 10 ^ 8 : ℝ) ≤ 53).trans hS) hcontrols t
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

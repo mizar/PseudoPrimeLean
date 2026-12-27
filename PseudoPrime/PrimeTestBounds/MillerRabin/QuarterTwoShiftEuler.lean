@@ -487,17 +487,6 @@ theorem twoShiftEuler_deriv_neg {v : ℝ} (hv : 4 ≤ v) :
     linarith only [hcoeff.1, hlin, hquad]
   linear_combination Real.exp (-(38 / 25 : ℝ) * v) * hneg
 
-/-- The combined Euler density decreases throughout the logarithmic tail. -/
-theorem twoShiftEuler_antitone :
-    AntitoneOn (fun u : ℝ ↦ Real.exp (-(38 / 25 : ℝ) * u) * twoShiftEulerPoly u) (Set.Ici 4) := by
-  apply antitoneOn_of_deriv_nonpos (convex_Ici _)
-  · unfold twoShiftEulerPoly combine shift poly
-    fun_prop
-  · unfold twoShiftEulerPoly combine shift poly
-    fun_prop
-  · intro v hv
-    exact (twoShiftEuler_deriv_neg (interior_subset hv)).le
-
 /-- Continuous-variable Euler weight used in centered Abel summation. -/
 noncomputable def twoShiftEulerDensity (t : ℝ) : ℝ :=
   Real.exp (-(38 / 25 : ℝ) * Real.log t) * twoShiftEulerPoly (Real.log t)
@@ -577,29 +566,6 @@ theorem twoShiftEuler_boundary_zero :
   rw [Real.rpow_def_of_pos hx]
   rw [show Real.log x * -(38 / 25 : ℝ) = -(38 / 25 : ℝ) * Real.log x by ring]
   ring
-
-/-- Given limits for the main and centered error integrals, the combined
-Mangoldt sums converge to the Abel expression with only the lower boundary. -/
-theorem twoShiftEuler_abel_limit {a M E : ℝ} (ha : 0 < a)
-    (hm :
-      Filter.Tendsto (fun b : ℝ ↦ ∫ t : ℝ in a..b, twoShiftEulerDensity t) Filter.atTop (nhds M))
-    (he :
-      Filter.Tendsto
-        (fun b : ℝ ↦ ∫ t : ℝ in a..b, (Chebyshev.psi t - t) * deriv twoShiftEulerDensity t)
-        Filter.atTop (nhds E)) :
-    Filter.Tendsto
-      (fun b : ℝ ↦
-        ∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊, ArithmeticFunction.vonMangoldt n * twoShiftEulerDensity n)
-      Filter.atTop (nhds (M - (Chebyshev.psi a - a) * twoShiftEulerDensity a - E)) := by
-  apply
-    AnalyticNumberTheory.Arithmetic.mangoldt_centered_abel_tendsto ha.le _ _ hm he
-      twoShiftEuler_boundary_zero
-  · exact fun _ _ _ ht ↦ (density_analytic (ha.trans_le ht.1)).differentiableAt
-  · intro b _
-    exact
-      (show ContinuousOn (deriv twoShiftEulerDensity) (Set.Icc a b) from fun t ht ↦
-          (density_analytic
-              (ha.trans_le ht.1)).deriv.continuousAt.continuousWithinAt).integrableOn_Icc
 
 /-- The three coefficients of the common Euler polynomial in increasing order. -/
 private noncomputable def mainCoeff : Fin 3 → ℝ :=
@@ -900,24 +866,6 @@ theorem three_trace_tail_residual {p q s : ℕ} (a : DirichletCharacter ℂ p)
       -(∑' n : { n : ℕ // ⌊X⌋₊ < n }, D n.val * f n.val) at hl
   linarith only [hp, hl]
 
-/-- At any real cutoff at least 101, the three-character Euler correction is
-bounded below by minus four times the explicit unsigned tail cap. Integer
-indices strictly beyond the floor are exactly the omitted Euler terms. -/
-theorem three_trace_tail_closed {p q s : ℕ} (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ s) {X : ℝ} (hX : 101 ≤ X)
-    (hRH : RiemannHypothesis) (ht : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re) :
-    let f := fun n : ℕ ↦
-      ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (38 / 25 : ℝ) * twoShiftEulerPoly (Real.log n)
-    let D := fun n : ℕ ↦ 3 - ((a n).re + (b n).re + (c n).re)
-    (-4 : ℝ) *
-        (twoShiftEulerMain X + Real.sqrt X * (Real.log X ^ 2 / 24) * twoShiftEulerDensity X +
-          twoShiftEulerError X) ≤
-      -(∑' n : { n : ℕ // ⌊X⌋₊ < n }, D n.val * f n.val) := by
-  intro f D
-  have htau := three_trace_tail_residual a b c hX ht
-  have hc := twoShiftEuler_tail_closed hRH hX
-  linarith only [htau, hc]
-
 /-- Rational upper endpoints of the three coefficients after translation by four. -/
 private theorem shifted_coeff_upper :
     combine poly 4 ≤ 26562 / 100000 ∧
@@ -1197,31 +1145,6 @@ theorem pair_twoShift_fixed_lower (p q r : ℕ) [NeZero p] [NeZero q] [NeZero r]
   have h := pair_twoShift_tail_quarter p q r hp hq hr hL hX hRH
   change (-327988 / 1000000 : ℝ) < -(∑' n : { n : ℕ // ⌊X⌋₊ < n }, D n.val * f n.val) at h
   linarith only [h, twoShiftPoleConstant_lower]
-
-/-- For log input at least 584, combine the pole, signed Jacobi tail and conductor
-terms of (96.25), retaining the positive reciprocal-radius correction. -/
-theorem pair_twoShift_unreflected_lower (p q r : ℕ) [NeZero p] [NeZero q] [NeZero r] (hp : Odd p)
-    (hq : Odd q) (hr : Odd r) {L X : ℝ} (hL : 584 ≤ L) (hX : L ^ 2 / 4 ≤ X)
-    (hRH : RiemannHypothesis) :
-    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
-    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let f := fun n : ℕ ↦
-      ArithmeticFunction.vonMangoldt n / (n : ℝ) ^ (38 / 25 : ℝ) * twoShiftEulerPoly (Real.log n)
-    let D := fun n : ℕ ↦ 3 - ((a n).re + (b n).re + (c n).re)
-    (-149672 / 1000000 : ℝ) + (88098 / 10000) / (L / 2) <
-      twoShiftPoleConstant - (∑' n : { n : ℕ // ⌊X⌋₊ < n }, D n.val * f n.val) +
-        twoShiftConductor (2 * Real.log (L / 2)) +
-        twoShiftReciprocalCoeff / (L / 2) := by
-  intro a b c f D
-  have h := pair_twoShift_fixed_lower p q r hp hq hr hL hX hRH
-  change
-    (1006328 / 1000000 : ℝ) <
-      twoShiftPoleConstant - (∑' n : { n : ℕ // ⌊X⌋₊ < n }, D n.val * f n.val) at h
-  have hc := twoShiftConductor_lower (show 292 ≤ L / 2 by linarith only [hL])
-  have hpole :=
-    div_lt_div_of_pos_right twoShiftReciprocalCoeff_lower (show 0 < L / 2 by linarith only [hL])
-  linarith only [h, hc, hpole]
 
 /-- Above radius 475, a reflected tail at most 0.0053 suffices for the −1/8 bound
 on the remainder formed with the three actual Jacobi characters under RH. -/

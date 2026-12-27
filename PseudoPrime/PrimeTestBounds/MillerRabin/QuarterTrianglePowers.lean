@@ -14,33 +14,6 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrimeWindow576
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- On the section 86 radius interval, the prime base of every square in the
-wide triangle belongs to the fixed range from 288 through 3600. -/
-theorem triangle_square_base_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) {p : ℕ} (hp : p.Prime)
-    (hlo : r ^ 2 < (p : ℝ) ^ 2) (hhi : (p : ℝ) ^ 2 ≤ Real.exp 5 * r ^ 2) :
-    p ∈ (Finset.Ioc 287 3600).filter Nat.Prime := by
-  have hr : 0 ≤ r := by linarith only [hl]
-  have hsmall := lt_of_pow_lt_pow_left₀ 2 (Nat.cast_nonneg p) hlo
-  have he : Real.exp 5 < (25 / 2 : ℝ) ^ 2 := by
-    have h :=
-      pow_lt_pow_left₀ Real.exp_one_lt_d9 (Real.exp_pos 1).le (by norm_num only : (5 : ℕ) ≠ 0)
-    rw [← Real.exp_natCast_mul] at h
-    norm_num only [Nat.cast_ofNat, mul_one] at h
-    exact h.trans (by norm_num only)
-  have hb :=
-    hhi.trans
-      ((mul_le_mul_of_nonneg_right he.le (sq_nonneg r)).trans
-        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr hu 2) (sq_nonneg _)))
-  have hpu : (p : ℝ) ≤ 3600 := by
-    apply le_of_not_gt
-    intro hgt
-    have hsq :=
-      pow_lt_pow_left₀ hgt (by norm_num only : (0 : ℝ) ≤ 3600) (by norm_num only : (2 : ℕ) ≠ 0)
-    linarith only [hsq, hb]
-  exact
-    Finset.mem_filter.mpr
-      ⟨Finset.mem_Ioc.mpr ⟨by exact_mod_cast hl.trans_lt hsmall, by exact_mod_cast hpu⟩, hp⟩
-
 /-- The shifted triangle weight of a prime square never exceeds its
 unweighted reciprocal-prime contribution. -/
 theorem triangle_square_weight_le (p : ℕ) (x : ℝ) :
@@ -52,25 +25,9 @@ theorem triangle_square_weight_le (p : ℕ) (x : ℝ) :
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg p)
   simpa only [mul_one] using mul_le_mul_of_nonneg_left ht (Real.log_natCast_nonneg p)
 
-/-- The square part of the wide triangle is bounded by a fixed sum over
-prime bases, uniformly in the radius and in the triangle coordinates. -/
-theorem triangle_square_majorant_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) (s : Finset ℕ)
-    (x : ℕ → ℝ) (hp : ∀ p ∈ s, p.Prime) (hlo : ∀ p ∈ s, r ^ 2 < (p : ℝ) ^ 2)
-    (hhi : ∀ p ∈ s, (p : ℝ) ^ 2 ≤ Real.exp 5 * r ^ 2) :
-    (∑ p ∈ s, Real.log p * (shiftedTriangle (5 / 2) (x p) / Real.sqrt ((p : ℝ) ^ 2))) ≤
-      ∑ p ∈ (Finset.Ioc 287 3600).filter Nat.Prime, Real.log p / p := by
-  apply (Finset.sum_le_sum (fun p _ => triangle_square_weight_le p (x p))).trans
-  apply Finset.sum_le_sum_of_subset_of_nonneg
-  · exact fun p h => triangle_square_base_576 hl hu (hp p h) (hlo p h) (hhi p h)
-  · exact fun p _ _ => div_nonneg (Real.log_natCast_nonneg p) (Nat.cast_nonneg p)
-
 /-- Integer upper weight for candidates coprime to the product of primes through 59. -/
 private def squareSieve (p : ℕ) : ℕ :=
   if p.gcd 1922760350154212639070 = 1 then 90000 / p + 1 else 0
-
-/-- The enclosing interval has total integer weight at most 32500. -/
-private theorem square_sieve_total : ∑ p ∈ Finset.Ioc 287 3600, squareSieve p ≤ 32500 := by
-  decide +kernel
 
 /-- The square contribution on the section 86 window is bounded using
 an integer majorant for each reciprocal prime in its fixed enclosing interval. -/
@@ -115,23 +72,6 @@ private theorem triangle_square_sum_of_sieve (s : Finset ℕ) (N C : ℕ) (hN : 
   apply hsub.trans ((Finset.sum_le_sum hh).trans _)
   rw [← Finset.sum_div, ← Nat.cast_sum]
   exact div_le_div_of_nonneg_right (Nat.cast_le.mpr hc) (by norm_num only)
-
-/-- The section 86 reciprocal-prime sum is at most 13/4 by the square sieve. -/
-theorem triangle_square_sum_576 (s : Finset ℕ) (hs : s ⊆ (Finset.Ioc 287 3600).filter Nat.Prime) :
-    ∑ p ∈ s, Real.log p / p ≤ 13 / 4 := by
-  exact
-    (triangle_square_sum_of_sieve s 3600 32500 (by decide) square_sieve_total hs).trans
-      (by norm_num only)
-
-/-- On section 86 the prime-square contribution to the wide triangle is at
-most 13/4, by the fixed reciprocal-prime certificate. -/
-theorem triangle_square_bound_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) (s : Finset ℕ) (x : ℕ → ℝ)
-    (hp : ∀ p ∈ s, p.Prime) (hlo : ∀ p ∈ s, r ^ 2 < (p : ℝ) ^ 2)
-    (hhi : ∀ p ∈ s, (p : ℝ) ^ 2 ≤ Real.exp 5 * r ^ 2) :
-    (∑ p ∈ s, Real.log p * (shiftedTriangle (5 / 2) (x p) / Real.sqrt ((p : ℝ) ^ 2))) ≤ 13 / 4 := by
-  exact
-    (triangle_square_majorant_576 hl hu s x hp hlo hhi).trans
-      (triangle_square_sum_576 _ (fun _ h => h))
 
 /-- Scaled integer majorant for one higher power in the fixed enclosing window. -/
 private def higherWeight (p k : ℕ) : ℕ :=
@@ -210,132 +150,6 @@ private theorem triangle_higher_bound_wide (s : Finset (ℕ × ℕ)) (x : ℕ ×
     exact_mod_cast ha.trans higher_total
   linarith only [hb]
 
-/-- The total contribution of any set of distinct higher powers indexed by
-base and exponent in the enclosing window is at most 17/10. -/
-theorem triangle_higher_bound_300 (s : Finset (ℕ × ℕ)) (x : ℕ × ℕ → ℝ) (hp : ∀ q ∈ s, 2 ≤ q.1)
-    (hk : ∀ q ∈ s, 3 ≤ q.2) (hn : ∀ q ∈ s, 82369 < q.1 ^ q.2 ∧ q.1 ^ q.2 ≤ 14062500) :
-    (∑ q ∈ s, Real.log q.1 * (shiftedTriangle (5 / 2) (x q) / Real.sqrt (q.1 ^ q.2 : ℕ))) ≤
-      17 / 10 := by
-  exact
-    (triangle_higher_bound_wide s x hp hk
-          (fun q h => ⟨(hn q h).1, (hn q h).2.trans (by decide)⟩)).trans
-      (by norm_num only)
-
-/-- Through radius 300 the square sieve in the enclosing base interval costs at most 3.29. -/
-private theorem triangle_square_sum_300 (s : Finset ℕ)
-    (hs : s ⊆ (Finset.Ioc 287 3750).filter Nat.Prime) : ∑ p ∈ s, Real.log p / p ≤ 329 / 100 := by
-  exact
-    (triangle_square_sum_of_sieve s 3750 32900 (by decide) (by decide +kernel) hs).trans
-      (by norm_num only)
-
-/-- On the radii 287 through 300 radius interval, the prime base of every square in the
-wide triangle belongs to the fixed range from 288 through 3750. -/
-theorem triangle_square_base_300 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 300) {p : ℕ} (hp : p.Prime)
-    (hlo : r ^ 2 < (p : ℝ) ^ 2) (hhi : (p : ℝ) ^ 2 ≤ Real.exp 5 * r ^ 2) :
-    p ∈ (Finset.Ioc 287 3750).filter Nat.Prime := by
-  have hr : 0 ≤ r := by linarith only [hl]
-  have hsmall := lt_of_pow_lt_pow_left₀ 2 (Nat.cast_nonneg p) hlo
-  have he : Real.exp 5 < (25 / 2 : ℝ) ^ 2 := by
-    have h :=
-      pow_lt_pow_left₀ Real.exp_one_lt_d9 (Real.exp_pos 1).le (by norm_num only : (5 : ℕ) ≠ 0)
-    rw [← Real.exp_natCast_mul] at h
-    norm_num only [Nat.cast_ofNat, mul_one] at h
-    exact h.trans (by norm_num only)
-  have hb :=
-    hhi.trans
-      ((mul_le_mul_of_nonneg_right he.le (sq_nonneg r)).trans
-        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr hu 2) (sq_nonneg _)))
-  have hpu : (p : ℝ) ≤ 3750 := by
-    apply le_of_not_gt
-    intro hgt
-    have hsq :=
-      pow_lt_pow_left₀ hgt (by norm_num only : (0 : ℝ) ≤ 3750) (by norm_num only : (2 : ℕ) ≠ 0)
-    linarith only [hsq, hb]
-  exact
-    Finset.mem_filter.mpr
-      ⟨Finset.mem_Ioc.mpr ⟨by exact_mod_cast hl.trans_lt hsmall, by exact_mod_cast hpu⟩, hp⟩
-
-/-- The square part of the wide triangle is bounded by a fixed sum over
-prime bases, uniformly in the radius and in the triangle coordinates. -/
-theorem triangle_square_majorant_300 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 300) (s : Finset ℕ)
-    (x : ℕ → ℝ) (hp : ∀ p ∈ s, p.Prime) (hlo : ∀ p ∈ s, r ^ 2 < (p : ℝ) ^ 2)
-    (hhi : ∀ p ∈ s, (p : ℝ) ^ 2 ≤ Real.exp 5 * r ^ 2) :
-    (∑ p ∈ s, Real.log p * (shiftedTriangle (5 / 2) (x p) / Real.sqrt ((p : ℝ) ^ 2))) ≤
-      ∑ p ∈ (Finset.Ioc 287 3750).filter Nat.Prime, Real.log p / p := by
-  apply (Finset.sum_le_sum (fun p _ => triangle_square_weight_le p (x p))).trans
-  apply Finset.sum_le_sum_of_subset_of_nonneg
-  · exact fun p h => triangle_square_base_300 hl hu (hp p h) (hlo p h) (hhi p h)
-  · exact fun p _ _ => div_nonneg (Real.log_natCast_nonneg p) (Nat.cast_nonneg p)
-
-/-- On radii 287 through 300 the prime-square contribution to the wide triangle is at
-most 329/100, by the fixed reciprocal-prime certificate. -/
-theorem triangle_square_bound_300 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 300) (s : Finset ℕ) (x : ℕ → ℝ)
-    (hp : ∀ p ∈ s, p.Prime) (hlo : ∀ p ∈ s, r ^ 2 < (p : ℝ) ^ 2)
-    (hhi : ∀ p ∈ s, (p : ℝ) ^ 2 ≤ Real.exp 5 * r ^ 2) :
-    (∑ p ∈ s, Real.log p * (shiftedTriangle (5 / 2) (x p) / Real.sqrt ((p : ℝ) ^ 2))) ≤
-      329 / 100 := by
-  exact
-    (triangle_square_majorant_300 hl hu s x hp hlo hhi).trans
-      (triangle_square_sum_300 _ (fun _ h => h))
-
-/-- For radii 287 through 300 every power in the real triangle window belongs to the
-integer interval used by the higher-power certificate. -/
-theorem triangle_power_window_300 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 300) {n : ℕ} (ha : r ^ 2 < n)
-    (hb : (n : ℝ) ≤ Real.exp 5 * r ^ 2) : 82369 < n ∧ n ≤ 14062500 := by
-  have hr : 0 ≤ r := by linarith only [hl]
-  have he :=
-    pow_lt_pow_left₀ Real.exp_one_lt_d9 (Real.exp_pos 1).le (by norm_num only : (5 : ℕ) ≠ 0)
-  rw [← Real.exp_natCast_mul] at he
-  norm_num only [Nat.cast_ofNat, mul_one] at he
-  have ht : Real.exp 5 ≤ (25 / 2 : ℝ) ^ 2 := he.le.trans (by norm_num only)
-  constructor
-  · exact_mod_cast
-      (show (82369 : ℝ) < n from
-        (by norm_num only : (82369 : ℝ) ≤ 287 ^ 2).trans_lt
-          ((pow_le_pow_left₀ (by norm_num only) hl 2).trans_lt ha))
-  · exact_mod_cast
-      (show (n : ℝ) ≤ 14062500 from
-        hb.trans
-          ((mul_le_mul ht (pow_le_pow_left₀ hr hu 2) (sq_nonneg _) (sq_nonneg _)).trans
-            (by norm_num only)))
-
-/-- For section 86 every power in the real triangle window belongs to the
-integer interval used by the higher-power certificate. -/
-theorem triangle_power_window_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) {n : ℕ} (ha : r ^ 2 < n)
-    (hb : (n : ℝ) ≤ Real.exp 5 * r ^ 2) : 82369 < n ∧ n ≤ 12960000 := by
-  have hr : 0 ≤ r := by linarith only [hl]
-  have he :=
-    pow_lt_pow_left₀ Real.exp_one_lt_d9 (Real.exp_pos 1).le (by norm_num only : (5 : ℕ) ≠ 0)
-  rw [← Real.exp_natCast_mul] at he
-  norm_num only [Nat.cast_ofNat, mul_one] at he
-  have ht : Real.exp 5 ≤ (25 / 2 : ℝ) ^ 2 := he.le.trans (by norm_num only)
-  constructor
-  · exact_mod_cast
-      (show (82369 : ℝ) < n from
-        (by norm_num only : (82369 : ℝ) ≤ 287 ^ 2).trans_lt
-          ((pow_le_pow_left₀ (by norm_num only) hl 2).trans_lt ha))
-  · exact_mod_cast
-      (show (n : ℝ) ≤ 12960000 from
-        hb.trans
-          ((mul_le_mul ht (pow_le_pow_left₀ hr hu 2) (sq_nonneg _) (sq_nonneg _)).trans
-            (by norm_num only)))
-
-/-- Throughout radii 287 through 300 the sum of the square and higher-power contributions
-is strictly below five for any sets of eligible bases and exponents. -/
-theorem triangle_nonprime_bound_300 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 300) (s : Finset ℕ)
-    (u : Finset (ℕ × ℕ)) (x : ℕ → ℝ) (y : ℕ × ℕ → ℝ) (hp : ∀ p ∈ s, p.Prime)
-    (ha : ∀ p ∈ s, r ^ 2 < (p : ℝ) ^ 2) (hb : ∀ p ∈ s, (p : ℝ) ^ 2 ≤ Real.exp 5 * r ^ 2)
-    (hq : ∀ q ∈ u, 2 ≤ q.1) (hk : ∀ q ∈ u, 3 ≤ q.2) (hc : ∀ q ∈ u, r ^ 2 < (q.1 ^ q.2 : ℕ))
-    (hd : ∀ q ∈ u, ((q.1 ^ q.2 : ℕ) : ℝ) ≤ Real.exp 5 * r ^ 2) :
-    (∑ p ∈ s, Real.log p * (shiftedTriangle (5 / 2) (x p) / Real.sqrt ((p : ℝ) ^ 2))) +
-        (∑ q ∈ u, Real.log q.1 * (shiftedTriangle (5 / 2) (y q) / Real.sqrt (q.1 ^ q.2 : ℕ))) <
-      5 := by
-  have h2 := triangle_square_bound_300 hl hu s x hp ha hb
-  have h3 :=
-    triangle_higher_bound_300 u y hq hk
-      (fun q h => triangle_power_window_300 hl hu (hc q h) (hd q h))
-  linarith only [h2, h3]
-
 /-- Every nonprime index with nonzero Mangoldt coefficient is a prime power
 with exponent at least two. Its coefficient is the logarithm of the prime base. -/
 private theorem nonprime_power_rep {n : ℕ} (hn : ¬n.Prime)
@@ -383,39 +197,6 @@ private theorem nonprime_mangoldt_reindex (s : Finset ℕ) (hn : ∀ n ∈ s, ¬
       Finset.sum_filter_of_ne (fun _ _ h => left_ne_zero_of_mul h)
     rw [← he]
     exact Finset.sum_congr rfl (fun n h => by rw [(hf n h).2.2.1, (hf n h).2.2.2])
-
-/-- Under the radii 287 through 300 radius limits the nonprime part of any finite
-triangle-weighted Mangoldt sum supported in the window is strictly below five. -/
-theorem triangle_mangoldt_nonprime_300 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 300) (s : Finset ℕ)
-    (hn : ∀ n ∈ s, ¬n.Prime) (x : ℕ → ℝ) (ha : ∀ n ∈ s, r ^ 2 < n)
-    (hb : ∀ n ∈ s, (n : ℝ) ≤ Real.exp 5 * r ^ 2) :
-    (∑ n ∈ s, ArithmeticFunction.vonMangoldt n * (shiftedTriangle (5 / 2) (x n) / Real.sqrt n)) <
-      5 := by
-  obtain ⟨u, hmem, he⟩ :=
-    nonprime_mangoldt_reindex s hn (fun n => shiftedTriangle (5 / 2) (x n) / Real.sqrt n)
-  let t := u.filter (fun q => q.2 = 2)
-  let z := u.filter (fun q => q.2 ≠ 2)
-  have ht (q : ℕ × ℕ) (h : q ∈ t) := Finset.mem_filter.mp h
-  have hz (q : ℕ × ℕ) (h : q ∈ z) := Finset.mem_filter.mp h
-  have hs (p : ℕ) (h : p ∈ t.image Prod.fst) : p.Prime ∧ p ^ 2 ∈ s := by
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp h
-    have hh := hmem q (ht q hq).1
-    exact ⟨hh.1, (ht q hq).2 ▸ hh.2.2⟩
-  have hbound :=
-    triangle_nonprime_bound_300 hl hu (t.image Prod.fst) z (fun p => x (p ^ 2))
-      (fun q => x (q.1 ^ q.2)) (fun p h => (hs p h).1)
-      (fun p h => by exact_mod_cast ha _ (hs p h).2) (fun p h => by exact_mod_cast hb _ (hs p h).2)
-      (fun q h => (hmem q (hz q h).1).1.two_le)
-      (fun q h => Nat.succ_le_of_lt (lt_of_le_of_ne (hmem q (hz q h).1).2.1 (Ne.symm (hz q h).2)))
-      (fun q h => ha _ (hmem q (hz q h).1).2.2) (fun q h => hb _ (hmem q (hz q h).1).2.2)
-  rw [Finset.sum_image
-      (fun i hi j hj hij => Prod.ext hij ((ht i hi).2.trans (ht j hj).2.symm))] at hbound
-  rw [he, ← Finset.sum_filter_add_sum_filter_not u (fun q => q.2 = 2)]
-  apply lt_of_eq_of_lt _ hbound
-  congr 1
-  apply Finset.sum_congr rfl
-  intro q hq
-  simp only [(ht q hq).2, Nat.cast_pow]
 
 /-- On the radii 287 through 316 radius interval, the prime base of every square in the
 wide triangle belongs to the fixed range from 288 through 3913. -/

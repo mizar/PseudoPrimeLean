@@ -8,7 +8,6 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterEuler570
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterEulerBoundary570
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleMain
 
 /-! # Three-character zero-mass bound for section 31 -/
 

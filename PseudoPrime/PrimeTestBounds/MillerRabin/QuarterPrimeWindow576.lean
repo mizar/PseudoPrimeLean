@@ -14,78 +14,6 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTriangleAbel
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Across the section 86 prime window the sixth-pole Euler weight dominates the
-shifted triangle divided by the square root, with a common radius-dependent coefficient. -/
-theorem prime_window_euler_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) {p : ℕ} (hp : r ^ 2 ≤ p)
-    (hw : Real.log p - 2 * Real.log r ≤ 5) :
-    (13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ))) *
-        (shiftedTriangle (5 / 2) (Real.log p - 2 * Real.log r) / Real.sqrt p) ≤
-      quarterEulerWeight570 p := by
-  have hr : 0 < r := by linarith only [hl]
-  have hpos := (sq_pos_of_pos hr).trans_le hp
-  have hlog := Real.log_le_log (sq_pos_of_pos hr) hp
-  rw [Real.log_pow, Nat.cast_ofNat] at hlog
-  have h288 :=
-    (Analysis.rationalLogIntervalCheck_sound (N := 288) (j := 8) (n := 24) (lo := 5) (hi := 17 / 3)
-        (by decide +kernel)).2
-  norm_num only [Rat.cast_ofNat, Rat.cast_div] at h288
-  have ht :=
-    window_weight_lower_600 (v := 2 * Real.log r) (x := Real.log p - 2 * Real.log r)
-      (mul_nonneg (by norm_num only) (Real.log_nonneg (by linarith only [hl])))
-      (sub_nonneg.mpr hlog) (by linarith only [hw, Real.log_le_log hr hu, h288])
-  exact window_euler_transfer hr hpos ht
-
-/-- Summing the pointwise comparison with nonnegative logarithmic weights bounds
-the triangle mass of any finite subset of the window by its Euler contribution. -/
-theorem sum_window_euler_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) (s : Finset ℕ)
-    (hp : ∀ p ∈ s, r ^ 2 ≤ (p : ℝ)) (hw : ∀ p ∈ s, Real.log p - 2 * Real.log r ≤ 5) :
-    (13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ))) *
-        ∑ p ∈ s,
-          Real.log p * (shiftedTriangle (5 / 2) (Real.log p - 2 * Real.log r) / Real.sqrt p) ≤
-      ∑ p ∈ s, Real.log p * quarterEulerWeight570 p := by
-  rw [Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro p h
-  rw [mul_left_comm]
-  exact
-    mul_le_mul_of_nonneg_left (prime_window_euler_576 hl hu (hp p h) (hw p h))
-      (Real.log_natCast_nonneg p)
-
-/-- On radii from 287 to 288, a triangle mass of 1.46 times the radius yields
-a fourfold Euler contribution strictly above 0.02238. -/
-theorem window_factor_gt_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) :
-    1119 / 50000 <
-      4 * (13 / 200 * eulerLogPoly (2 * Real.log r) * r ^ (-(51 / 25 : ℝ))) * (73 / 50 * r) := by
-  have hr : 0 < r := by linarith only [hl]
-  have h :=
-    (Analysis.rationalLogIntervalCheck_sound (N := 287) (j := 8) (n := 24) (lo := 113 / 20) (hi :=
-        6) (by decide +kernel)).1
-  norm_num only [Rat.cast_div, Rat.cast_ofNat] at h
-  have hv : 113 / 10 ≤ 2 * Real.log r := by
-    linarith only [h, Real.log_le_log (by norm_num only : (0 : ℝ) < 287) hl]
-  have hb :=
-    (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 288) (p := 26) (d := 25)
-        (lo := 27684 / 10000000) (hi := 1) (by decide +kernel)).1
-  norm_num only [Rat.cast_div, Rat.cast_ofNat] at hb
-  have ha : 27684 / 10000000 ≤ r ^ (-(26 / 25 : ℝ)) := by
-    apply le_trans _ (Real.rpow_le_rpow_of_nonpos hr hu (by norm_num only))
-    linarith only [hb]
-  apply lt_of_lt_of_le _ (window_factor_endpoint hr (by norm_num only) hv (by norm_num only) ha)
-  norm_num only [eulerLogPoly]
-
-/-- A finite window with triangle mass at least 1.46 times the radius saves more
-than 0.02238 in the fourfold Euler sum on section 86. -/
-theorem window_euler_saving_576 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) (s : Finset ℕ)
-    (hp : ∀ p ∈ s, r ^ 2 ≤ (p : ℝ)) (hw : ∀ p ∈ s, Real.log p - 2 * Real.log r ≤ 5)
-    (hm :
-      73 / 50 * r ≤
-        ∑ p ∈ s,
-          Real.log p * (shiftedTriangle (5 / 2) (Real.log p - 2 * Real.log r) / Real.sqrt p)) :
-    1119 / 50000 < 4 * ∑ p ∈ s, Real.log p * quarterEulerWeight570 p := by
-  have ha := mul_le_mul_of_nonneg_left hm (window_scale_nonneg (by linarith only [hl] : 1 ≤ r))
-  have hb := ha.trans (sum_window_euler_576 hl hu s hp hw)
-  linarith only [window_factor_gt_576 hl hu, hb]
-
 /-- On the section 86 interval the explicit psi error of the wide triangle
 is below one sixteenth of the radius, by the upper logarithm at 300. -/
 theorem triangle_psi_error_300 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 300) :
@@ -109,64 +37,6 @@ theorem triangle_psi_error_313 {r : ℝ} (hl : 300 ≤ r) (hu : r ≤ 313) :
   have hv := (Real.log_le_log (show 0 < r by linarith only [hl]) hu).trans h
   have hs := pow_le_pow_left₀ (Real.log_nonneg (show 1 ≤ r by linarith only [hl])) hv 2
   linarith only [hl, hv, hs]
-
-/-- The total triangle mass, three character estimates and the prime-power loss
-in section 76 imply its linear lower bound for the identity prime mass. -/
-theorem triangle_prime_lower_576 {r W I D J B : ℝ} (hl : 287 ≤ r) (hw : 3943 / 400 * r ≤ W)
-    (hi : W - 4 * r + 3 * D - 3 * J ≤ 4 * I) (hd : 28 / 5 ≤ D) (hj : J ≤ 1 / 250) (hb : B ≤ 5) :
-    73 / 50 * r < I - B := by linarith only [hl, hw, hi, hd, hj, hb]
-
-/-- The logarithmic triangle on the interval from zero to five has main mass
-strictly above 248/25 after removing the radius factor. -/
-theorem triangle_main_mass_576 :
-    248 / 25 < ∫ x in (0 : ℝ)..5, Real.exp (x / 2) * shiftedTriangle (5 / 2) x := by
-  let f (x : ℝ) := Real.exp (x / 2) * shiftedTriangle (5 / 2) x
-  have hc : Continuous f := by
-    unfold f shiftedTriangle; fun_prop
-  have he (x : ℝ) : HasDerivAt (fun t : ℝ => Real.exp (t / 2)) (Real.exp (x / 2) / 2) x := by
-    convert (((hasDerivAt_id x).div_const 2).exp) using 1 <;>
-      simp only [id_eq, div_eq_mul_inv, one_mul]
-  have ha :
-    ∫ x in (0 : ℝ)..(5 / 2), f x =
-      (4 / 5) * (5 / 2 - 2) * Real.exp ((5 / 2) / 2) - (4 / 5) * (0 - 2) * Real.exp (0 / 2) := by
-    apply
-      intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t : ℝ =>
-        (4 / 5) * (t - 2) * Real.exp (t / 2)) _ (hc.intervalIntegrable _ _)
-    intro x hx
-    rw [Set.uIcc_of_le (by norm_num only)] at hx
-    have ht := (((hasDerivAt_id x).sub_const 2).const_mul (4 / 5)).mul (he x)
-    convert ht using 1
-    · rfl
-    · unfold f shiftedTriangle
-      rw [abs_of_nonpos (sub_nonpos.mpr hx.2), max_eq_right (by linarith only [hx.1])]
-      simp only [id_eq]
-      ring
-  have hb :
-    ∫ x in (5 / 2 : ℝ)..5, f x =
-      (4 / 5) * (7 - 5) * Real.exp (5 / 2) - (4 / 5) * (7 - 5 / 2) * Real.exp ((5 / 2) / 2) := by
-    apply
-      intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t : ℝ =>
-        (4 / 5) * (7 - t) * Real.exp (t / 2)) _ (hc.intervalIntegrable _ _)
-    intro x hx
-    rw [Set.uIcc_of_le (by norm_num only)] at hx
-    have ht := (((hasDerivAt_id x).const_sub 7).const_mul (4 / 5)).mul (he x)
-    convert ht using 1
-    · rfl
-    · unfold f shiftedTriangle
-      rw [abs_of_nonneg (sub_nonneg.mpr hx.1), max_eq_right (by linarith only [hx.2])]
-      simp only [id_eq]
-      ring
-  change _ < ∫ x in (0 : ℝ)..5, f x
-  rw [←
-    intervalIntegral.integral_add_adjacent_intervals (b := (5 / 2 : ℝ)) (hc.intervalIntegrable _ _)
-      (hc.intervalIntegrable _ _),
-    ha, hb]
-  have ht := Real.sum_le_exp_of_nonneg (by norm_num only : (0 : ℝ) ≤ 5 / 4) 9
-  norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one] at ht
-  rw [show (5 / 2 : ℝ) / 2 = 5 / 4 by ring, show (5 / 2 : ℝ) = 5 / 4 + 5 / 4 by ring, Real.exp_add,
-    zero_div, Real.exp_zero]
-  nlinarith only [ht, sq_nonneg (Real.exp (5 / 4) - 349 / 100)]
 
 /-- Integrating a squared logarithmic coordinate against an affine density gives
 the endpoint difference used on each of the three triangle segments. -/
@@ -233,18 +103,6 @@ theorem triangle_abs_variation_of_bound {r : ℝ}
     rw [abs_of_nonpos (show x / 5 - 7 / 5 ≤ 0 by linarith only [hx.2])]
     ring
 
-/-- The absolute variation of the two differentiable branches, weighted by the
-squared logarithm, costs less than one sixteenth of the radius for radii from 287 to 313. -/
-theorem triangle_abs_variation_313 {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 313) :
-    ((∫ x in (0 : ℝ)..(5 / 2), (2 * Real.log r + x) ^ 2 * |2 / 5 - x / 5|) +
-          (∫ x in (5 / 2 : ℝ)..5, (2 * Real.log r + x) ^ 2 * |x / 5 - 7 / 5|)) /
-        24 <
-      r / 16 := by
-  exact
-    triangle_abs_variation_of_bound
-      (if h : r ≤ 300 then triangle_psi_error_300 hl h
-      else triangle_psi_error_313 (le_of_not_ge h) hu)
-
 /-- On a logarithmic subinterval above 101, monotone substitution turns the
 centered Abel error into an integral bounded by the affine variation density. -/
 theorem triangle_branch_integral_error (hRH : RiemannHypothesis) (a b v l u : ℝ) (hlu : l ≤ u)
@@ -309,38 +167,6 @@ theorem triangle_joined_error_of_bound (hRH : RiemannHypothesis) {r : ℝ} (hl :
       (by
         rw [← add_div]
         exact triangle_abs_variation_of_bound hbound)
-
-/-- Under RH the sum of the two absolute centered Abel errors over the
-actual triangle window is less than r/16 for radii from 287 to 313. -/
-theorem triangle_joined_error_313 (hRH : RiemannHypothesis) {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 313) :
-    let v := 2 * Real.log r
-    let E := fun a b l u : ℝ =>
-      ∫ t in Real.exp (v + l)..Real.exp (v + u),
-        deriv (triangleLogBranch a b) t * (Chebyshev.psi t - t)
-    |E (-(2 * v / 5)) (2 / 5) 0 (5 / 2)| + |E (2 + 2 * v / 5) (-(2 / 5)) (5 / 2) 5| < r / 16 := by
-  exact
-    triangle_joined_error_of_bound hRH hl
-      (if h : r ≤ 300 then triangle_psi_error_300 hl h
-      else triangle_psi_error_313 (le_of_not_ge h) hu)
-
-/-- Under RH the sum of the two absolute centered Abel errors over the
-actual triangle window is less than r/16 for radii from 287 to 300. -/
-theorem triangle_joined_error_300 (hRH : RiemannHypothesis) {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 300) :
-    let v := 2 * Real.log r
-    let E := fun a b l u : ℝ =>
-      ∫ t in Real.exp (v + l)..Real.exp (v + u),
-        deriv (triangleLogBranch a b) t * (Chebyshev.psi t - t)
-    |E (-(2 * v / 5)) (2 / 5) 0 (5 / 2)| + |E (2 + 2 * v / 5) (-(2 / 5)) (5 / 2) 5| < r / 16 := by
-  exact triangle_joined_error_313 hRH hl (hu.trans (by norm_num only))
-
-/-- Restrict the estimate through radius 300 to section 86. -/
-theorem triangle_joined_error_576 (hRH : RiemannHypothesis) {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) :
-    let v := 2 * Real.log r
-    let E := fun a b l u : ℝ =>
-      ∫ t in Real.exp (v + l)..Real.exp (v + u),
-        deriv (triangleLogBranch a b) t * (Chebyshev.psi t - t)
-    |E (-(2 * v / 5)) (2 / 5) 0 (5 / 2)| + |E (2 + 2 * v / 5) (-(2 / 5)) (5 / 2) 5| < r / 16 := by
-  exact triangle_joined_error_300 hRH hl (hu.trans (by norm_num only))
 
 /-- On a positive interval the centered psi integral is the difference of
 the full Abel integral and its main term. Monotonicity makes psi integrable. -/
@@ -416,35 +242,6 @@ theorem triangle_mangoldt_lower_313 (hRH : RiemannHypothesis) {r : ℝ} (hl : 28
     triangle_mangoldt_lower_of_bound hRH hl
       (if h : r ≤ 300 then triangle_psi_error_300 hl h
       else triangle_psi_error_313 (le_of_not_ge h) hu)
-
-/-- Under RH the two halves of the wide-window Mangoldt sum have total mass
-strictly above 3943r/400 for radii from 287 to 300. -/
-theorem triangle_mangoldt_lower_300 (hRH : RiemannHypothesis) {r : ℝ} (hl : 287 ≤ r)
-    (hu : r ≤ 300) :
-    let v := 2 * Real.log r
-    let l := Real.exp v
-    let m := Real.exp (v + 5 / 2)
-    let u := Real.exp (v + 5)
-    let f := triangleLogBranch (-(2 * v / 5)) (2 / 5)
-    let g := triangleLogBranch (2 + 2 * v / 5) (-(2 / 5))
-    3943 / 400 * r <
-      (∑ n ∈ Finset.Ioc ⌊l⌋₊ ⌊m⌋₊, f n * ArithmeticFunction.vonMangoldt n) +
-        (∑ n ∈ Finset.Ioc ⌊m⌋₊ ⌊u⌋₊, g n * ArithmeticFunction.vonMangoldt n) := by
-  exact triangle_mangoldt_lower_313 hRH hl (hu.trans (by norm_num only))
-
-/-- Restrict the estimate through radius 300 to section 86. -/
-theorem triangle_mangoldt_lower_576 (hRH : RiemannHypothesis) {r : ℝ} (hl : 287 ≤ r)
-    (hu : r ≤ 288) :
-    let v := 2 * Real.log r
-    let l := Real.exp v
-    let m := Real.exp (v + 5 / 2)
-    let u := Real.exp (v + 5)
-    let f := triangleLogBranch (-(2 * v / 5)) (2 / 5)
-    let g := triangleLogBranch (2 + 2 * v / 5) (-(2 / 5))
-    3943 / 400 * r <
-      (∑ n ∈ Finset.Ioc ⌊l⌋₊ ⌊m⌋₊, f n * ArithmeticFunction.vonMangoldt n) +
-        (∑ n ∈ Finset.Ioc ⌊m⌋₊ ⌊u⌋₊, g n * ArithmeticFunction.vonMangoldt n) := by
-  exact triangle_mangoldt_lower_300 hRH hl (hu.trans (by norm_num only))
 
 /-- Under RH the two halves of the translated Mangoldt sum have total mass strictly above
 3943r/400 for radii from 313 to 316. Use the certified logarithm bound at radius 316. -/

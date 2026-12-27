@@ -134,14 +134,4 @@ theorem three_shift_gain_lower122 : 0.00063602 < threeShiftGain122 := by
   linarith only [m0.1, m0.2, m1.1, m1.2, j0.1, j0.2, j1.1, j1.2, j2.1, j2.2, j3.1, j3.2, j4.1, j4.2,
     j5.1, j5.2]
 
-/-- Subtracting the principal and auxiliary linear recoveries from the
-three-character mass slope gives the section 122 comparison coefficient. -/
-theorem quarter_effective_slope_644 :
-    (3 / 4 : ℝ) -
-        (4 * (∫ u : ℝ in (0 : ℝ)..1, (quarterKernel644.transform u).re / Real.sqrt u) -
-          (quarterKernel644.function (1 / 2)).re) -
-        threeShiftGain122 <
-      0.03138163 := by
-  linarith only [quarter_principal_delta_644, three_shift_gain_lower122]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

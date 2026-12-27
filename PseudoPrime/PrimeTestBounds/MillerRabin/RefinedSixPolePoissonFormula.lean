@@ -74,25 +74,4 @@ theorem refined_six_pole_poisson_formula {q : ℕ} [NeZero q] (hq : 2 ≤ q)
     refined_poisson_deriv_two hq hRH hp hne hinv (by norm_num only)]
   simpa only [refinedPoissonZeroSum] using refined_six_pole_zero_identity hq hRH hp hne hinv
 
-/-- Under individual RH, the completed-zero Poisson sum at a positive
-distance equals the real completed logarithmic derivative at `1/2+a` plus
-half the conductor logarithm. Convert the ordinate resolvent to the completed
-Poisson kernel using the critical-line zero condition. -/
-theorem refined_poisson_eq_logDeriv {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
-    (hinv : χ⁻¹ ≠ 1) {a : ℝ} (ha : 0 < a) :
-    refinedPoissonZeroSum χ a =
-      (logDeriv χ.completedLFunction (((1 / 2 : ℝ) + a : ℝ) : ℂ)).re + Real.log q / 2 := by
-  have hs : (1 / 2 : ℝ) < (((1 / 2 + a : ℝ) : ℂ)).re := by
-    simp only [Complex.ofReal_re]
-    linarith only [ha]
-  have h := (AnalyticNumberTheory.DirichletL.hasSum_completed_poisson hq hRH hp hne hinv hs).tsum_eq
-  have hn : (1 / 2 : ℝ) + a - 1 / 2 = a := by ring
-  simp only [Complex.ofReal_re, hn] at h
-  unfold refinedPoissonZeroSum
-  rw [tsum_congr
-      (fun ρ ↦
-        AnalyticNumberTheory.DirichletL.completed_resolventTerm_eq_poisson hRH hp hne hinv a ρ)]
-  simpa only [Complex.ofReal_add] using h
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

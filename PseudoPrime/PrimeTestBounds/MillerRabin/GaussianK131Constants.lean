@@ -167,17 +167,6 @@ theorem gaussian_k131_rh_coeff_mem : gaussianK131RhCoeff ∈ Set.Icc 0 (7 / 480)
   norm_num only [Rat.cast_div, Rat.cast_ofNat]
   linarith only [he]
 
-/-- On the K131 bridge the actual principal RH error has normalized
-curvature bounded by 4/5. -/
-theorem gaussian_k131_rh_curvature {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
-    let y := gaussianBridgeScale L
-    y ^ 2 * deriv (deriv (k131PrincipalError gaussianK131RhCoeff)) y ≤ 4 / 5 := by
-  intro y
-  have hy := gaussian_bridge_scale_mem hL
-  exact
-    k131_principal_curvature_le gaussian_k131_rh_coeff_mem
-      ((by norm_num only : (1 : ℝ) < 465644807 / 400000).trans_le hy.1) (k131_radius_log_mem hL)
-
 /-- The truncated exponential moment of the K131 inverse Mellin polynomial.
 The square-recovery coefficients use rates 27/16 and 23/16. -/
 @[expose]
@@ -213,18 +202,6 @@ theorem gaussian_k131_recovery_nonneg : 0 ≤ gaussianK131RecoveryVariation := b
   exact
     add_nonneg (mul_nonneg (by norm_num only) unit_weight_nonneg)
       (mul_nonneg (mul_nonneg k131_amplitude_pos.le (Real.exp_pos _).le) (moment_nonneg _))
-
-/-- The bundle's actual finite square-recovery term has nonpositive
-normalized curvature throughout the affine bridge. -/
-theorem gaussian_k131_recovery_curvature {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
-    let y := gaussianBridgeScale L
-    let D := (81 / 100 : ℝ) * gaussianK131RecoveryVariation
-    y ^ 2 * deriv (deriv (logPowerPoly (-(1 / 2 : ℝ)) (Polynomial.C (-D)))) y ≤ 0 := by
-  intro y D
-  have hy := gaussian_bridge_scale_mem hL
-  exact
-    k131_recovery_curvature_le (mul_nonneg (by norm_num only) gaussian_k131_recovery_nonneg)
-      ((by norm_num only : (0 : ℝ) < 465644807 / 400000).trans_le hy.1)
 
 private def gammaIntegralZero : ℚ :=
   ∑ j : Fin 9, inverseCoeffs j * ((2 * j.val + 3).factorial : ℚ) / (19 / 16 : ℚ) ^ (2 * j.val + 4)
@@ -290,14 +267,6 @@ theorem gaussian_k131_reciprocal_le : gaussianK131Reciprocal ≤ 81 := by
   have hlog : reciprocalLogLower ≤ 2 := by norm_num only [reciprocalLogLower]
   unfold gaussianK131Reciprocal
   linarith only [pole_cap, gamma_cap, hw₁, mul_le_mul_of_nonneg_left hlog hw₀]
-
-/-- The reciprocal term of the K131 comparison contributes at most 7/50
-to the normalized curvature on the whole bridge. -/
-theorem gaussian_k131_reciprocal_curvature {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
-    logPowerPoly (-1 : ℝ) (logPowerCurvature 1 (Polynomial.C gaussianK131Reciprocal))
-        (gaussianBridgeScale L) ≤
-      7 / 50 := by
-  exact k131_reciprocal_curvature_le gaussian_k131_reciprocal_le (gaussian_bridge_scale_mem hL).1
 
 /-- With the analytic K131 coefficients fixed, the remaining scalar inputs
 are the polynomial curvature budget and the two endpoint comparisons. -/

@@ -72,20 +72,4 @@ theorem quarter_physical_euler_663 {r t a : ℝ} (hr : 328 ≤ r) (ht : r ^ 2 �
   dsimp only [g]
   linear_combination h + (4 - a) * hf
 
-/-- On a finite part of the unknown support, each Mangoldt weight
-preserves the common Euler inequality, with a single trace deficit for
-the forward and reflected terms. -/
-theorem quarter_euler_tail_sum_663 (s : Finset ℕ) (a : ℕ → ℝ) {r : ℝ} (hr : 328 ≤ r)
-    (hs : ∀ n ∈ s, r ^ 2 ≤ (n : ℝ)) (ha : ∀ n ∈ s, a n ∈ Set.Icc 0 4) :
-    let f := fun n : ℕ ↦
-      if Real.log ((n : ℝ) / r ^ 2) ≤ 21 / 8 then quarterWeight656 (r ^ 2) n else 0
-    let g := fun n : ℕ ↦ (n : ℝ) ^ (-(8 / 5) : ℝ) * quarterProfile663 (Real.log n)
-    (∑ n ∈ s, ArithmeticFunction.vonMangoldt n * (-4 * g n)) ≤
-      ∑ n ∈ s, ArithmeticFunction.vonMangoldt n * ((4 - a n) * f n - a n * g n) := by
-  intro f g
-  exact
-    Finset.sum_le_sum fun n hn ↦
-      mul_le_mul_of_nonneg_left (quarter_physical_euler_663 hr (hs n hn) (ha n hn))
-        ArithmeticFunction.vonMangoldt_nonneg
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

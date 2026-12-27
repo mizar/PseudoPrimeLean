@@ -6,12 +6,15 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformFiniteBudget
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCenteredResidual
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMomentTailClosed
 import PseudoPrime.PrimeTestBounds.MillerRabin.SquareRecoveryGap
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformClosedNegative
 import PseudoPrime.Analysis.NumericalLogBounds
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SquarePrincipalWindow
 import PseudoPrime.PrimeTestBounds.MillerRabin.SquareRadiusBoxes
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterEulerTailInterval
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFiniteMajorant
 
 /-! # Uniform witnesses from the certified principal lower bound -/
 

@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterEuler644
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleMain
 
 /-! # Three-character zero-mass bound for section 122 -/
 
@@ -97,68 +96,6 @@ noncomputable def quarterGamma644 {q : ℕ} [NeZero q] (χ : DirichletCharacter 
   let G : ℝ → ℝ := fun u ↦ (logDeriv χ.gammaFactor (((1 / 2 : ℝ) + u : ℝ) : ℂ)).re
   3 * G (107 / 100) - (321 / 100 : ℝ) * deriv G (107 / 100) +
     (11449 / 10000 : ℝ) * deriv (deriv G) (107 / 100)
-
-/-- Under individual RH for three primitive nonprincipal characters, their
-sixth-pole zero masses satisfy an upper bound retaining a fourfold Euler
-prefix. The pointwise sign and prefix hypotheses permit the signed Euler
-series to be combined before applying the three exact zero formulas. This is
-the zero-mass estimate needed for the refined witness inequality. -/
-theorem quarter_three_mass_644 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r)
-    (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hRA : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis a)
-    (hRB : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis b)
-    (hRC : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis c) (hpA : a.IsPrimitive)
-    (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1) (hnC : c ≠ 1)
-    (hiA : a⁻¹ ≠ 1) (hiB : b⁻¹ ≠ 1) (hiC : c⁻¹ ≠ 1) (s : Finset ℕ)
-    (ht : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re)
-    (hs : ∀ n ∈ s, ArithmeticFunction.vonMangoldt n ≠ 0 → (a n).re + (b n).re + (c n).re = 3) :
-    8 * (quarterMass644 a + quarterMass644 b + quarterMass644 c) ≤
-      (3 / 2 : ℝ) * (Real.log p + Real.log q + Real.log r) +
-          (quarterGamma644 a + quarterGamma644 b + quarterGamma644 c) +
-          8 * (∑' n : ℕ, ArithmeticFunction.vonMangoldt n * quarterEulerWeight644 n) -
-        32 * (∑ n ∈ s, ArithmeticFunction.vonMangoldt n * quarterEulerWeight644 n) := by
-  have hA := quarter_zero_euler_644 hP hRA hpA hnA hiA
-  have hB := quarter_zero_euler_644 hQ hRB hpB hnB hiB
-  have hC := quarter_zero_euler_644 hR hRC hpC hnC hiC
-  have he := quarter_separate_euler_644 a b c s ht hs
-  dsimp only [quarterMass644, quarterGamma644] at *
-  linarith only [hA, hB, hC, he]
-
-/-- If the three characters equal one on all primes through the cutoff,
-the refined zero-mass bound retains every finite prefix below that cutoff.
-Nonzero von Mangoldt support reduces each prefix index to a prime power, so
-the prime hypotheses imply the required character values. This is the form
-used when no smaller rejecting prime exists. -/
-theorem quarter_mass_of_prime_one_644 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r)
-    (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hRA : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis a)
-    (hRB : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis b)
-    (hRC : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis c) (hpA : a.IsPrimitive)
-    (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1) (hnC : c ≠ 1)
-    (hiA : a⁻¹ ≠ 1) (hiB : b⁻¹ ≠ 1) (hiC : c⁻¹ ≠ 1) {X : ℝ} (s : Finset ℕ)
-    (hS : ∀ k ∈ s, (k : ℝ) ≤ X) (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1) :
-    8 * (quarterMass644 a + quarterMass644 b + quarterMass644 c) ≤
-      (3 / 2 : ℝ) * (Real.log p + Real.log q + Real.log r) +
-          (quarterGamma644 a + quarterGamma644 b + quarterGamma644 c) +
-          8 * (∑' n : ℕ, ArithmeticFunction.vonMangoldt n * quarterEulerWeight644 n) -
-        32 * (∑ n ∈ s, ArithmeticFunction.vonMangoldt n * quarterEulerWeight644 n) := by
-  apply quarter_three_mass_644 a b c hP hQ hR hRA hRB hRC hpA hpB hpC hnA hnB hnC hiA hiB hiC s ht
-  intro k hk hΛ
-  have h1 :=
-    AnalyticNumberTheory.Arithmetic.character_eq_one_of_ambient_mangoldt (N := 1) a
-      (fun l hl hlX _ ↦ hA l hl hlX) (hS k hk) (Nat.coprime_one_right k) hΛ
-  have h2 :=
-    AnalyticNumberTheory.Arithmetic.character_eq_one_of_ambient_mangoldt (N := 1) b
-      (fun l hl hlX _ ↦ hB l hl hlX) (hS k hk) (Nat.coprime_one_right k) hΛ
-  have h3 :=
-    AnalyticNumberTheory.Arithmetic.character_eq_one_of_ambient_mangoldt (N := 1) c
-      (fun l hl hlX _ ↦ hC l hl hlX) (hS k hk) (Nat.coprime_one_right k) hΛ
-  rw [h1, h2, h3, Complex.one_re]
-  norm_num only
 
 /-- The three signed Euler contributions equal three copies of the universal
 Euler mass less a single sum weighted by the real trace deficit. -/

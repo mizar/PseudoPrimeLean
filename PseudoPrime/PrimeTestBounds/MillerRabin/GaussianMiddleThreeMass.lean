@@ -8,9 +8,9 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleMassDifference
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPairCharacterData
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterPrimeTriviality
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleMassContour
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleConductors
-import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterPrimeTriviality
 
 /-! # Three-character middle mass and its signed Euler tail -/
 

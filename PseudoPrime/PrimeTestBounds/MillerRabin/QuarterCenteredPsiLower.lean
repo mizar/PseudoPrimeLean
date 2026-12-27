@@ -54,20 +54,4 @@ theorem quarter_combined_of_psi (hRH : RiemannHypothesis) {r M : ℝ} (hr : 1 �
   ring_nf at hother hmain h hdiv ⊢
   linarith only [hother, hmain, h, hdiv]
 
-/-- Under RH, a lower bound `psi(r²) ≥ r² - 600` gives the explicit combined
-principal-sum lower bound used by the uniform quarter-bound interval certificates. -/
-theorem quarter_combined_of_psi600 (hRH : RiemannHypothesis) {r : ℝ} (hr : 1 ≤ r)
-    (hpsi : r ^ 2 - 600 ≤ Chebyshev.psi (r ^ 2)) :
-    (27 / 25 : ℝ) ^ 5 * ((24439 / 50000 : ℝ) * r - 7 / 200 - (29631 / 200 : ℝ) / r) -
-        3 * Real.log (2 * Real.pi) * refinedWeight (1 / r ^ 2) / r ≤
-      4 *
-          (∑ n ∈ Finset.Ioc 0 ⌊r ^ 2⌋₊,
-            (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) (r ^ 2) n).re) -
-        (∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) (r ^ 2) n).re := by
-  have h :=
-    quarter_combined_of_psi hRH hr (show (0 : ℝ) ≤ 600 by norm_num only)
-      (show -(600 : ℝ) ≤ Chebyshev.psi (r ^ 2) - r ^ 2 by linarith only [hpsi])
-  norm_num only at h ⊢
-  exact h
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

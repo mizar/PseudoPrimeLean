@@ -36,22 +36,6 @@ theorem refined_pos_cost_conv (j : ℕ) :
   simp only [h]
   apply congrArg₂ (· + ·) <;> apply congrArg abs <;> ring
 
-/-- Each cell cost is obtained from four adjacent signed coefficients in a certified block. -/
-theorem refined_pos_cost_window_sum (start count : ℕ) (coeff : ℕ → ℤ)
-    (hCoeff : ∀ i < count + 3, coeff i = refinedSplineConvCoeff (start + i)) :
-    (∑ k ∈ Finset.range count, refinedPosCostInt (start + k + 3)) =
-      ∑ k ∈ Finset.range count,
-        (|coeff k - 2 * coeff (k + 1) + coeff (k + 2)| +
-          |coeff (k + 1) - 2 * coeff (k + 2) + coeff (k + 3)|) := by
-  refine Finset.sum_congr rfl (fun k hk ↦ ?_)
-  have h := Finset.mem_range.mp hk
-  have h3 := Nat.add_lt_add_right h 3
-  have h2 : k + 2 < count + 3 := Nat.lt_trans (Nat.lt_succ_self _) h3
-  have h1 : k + 1 < count + 3 := Nat.lt_trans (Nat.lt_succ_self _) h2
-  rw [refined_pos_cost_conv, hCoeff k (Nat.lt_trans (Nat.lt_succ_self _) h1), hCoeff (k + 1) h1,
-    hCoeff (k + 2) h2, hCoeff (k + 3) h3]
-  simp only [Nat.add_assoc]
-
 /-- Recover a signed convolution block from one output window, two input windows and their seeds. -/
 def refinedSignedWindowCoeff (start bits lowBits highBits : ℕ) (lowSeed highSeed : ℤ) (i : ℕ) : ℤ :=
   let j := start + i
@@ -100,25 +84,6 @@ theorem refined_signed_window_coeff_eq {start len bits lowBits highBits : ℕ} {
       rw [Nat.add_right_comm (min start _) 1 len, ← Nat.add_min_add_right start 289278 len]
       exact Nat.succ_le_succ (min_le_min (Nat.add_le_add_left hi.le start) (Nat.le_add_right _ _))
   · rw [ite_eq_right hj, refined_conv_right_zero (Nat.le_of_not_lt hj)]
-
-/-- A verified local computation gives the exact curvature contribution of the whole block. -/
-theorem refined_window_curvature_certificate {start count bits lowBits highBits : ℕ}
-    {lowSeed highSeed cost : ℤ}
-    (hSquare : refinedDigitWindow (refinedBinaryInput ^ 2) start (count + 3) = bits)
-    (hLow : refinedDigitWindow refinedBinaryInput (start - 289278) (count + 3) = lowBits)
-    (hHigh : refinedDigitWindow refinedBinaryInput (min start 289278 + 1) (count + 3) = highBits)
-    (hLowSeed : refinedPrefixFromWord refinedBinaryInput (start - 289278) = lowSeed)
-    (hHighSeed : refinedPrefixFromWord refinedBinaryInput (min start 289278 + 1) = highSeed)
-    (hCost :
-      let f := refinedSignedWindowCoeff start bits lowBits highBits lowSeed highSeed
-      (∑ k ∈ Finset.range count,
-          (|f k - 2 * f (k + 1) + f (k + 2)| + |f (k + 1) - 2 * f (k + 2) + f (k + 3)|)) =
-        cost) :
-    (∑ k ∈ Finset.range count, refinedPosCostInt (start + k + 3)) = cost := by
-  rw [refined_pos_cost_window_sum start count
-      (refinedSignedWindowCoeff start bits lowBits highBits lowSeed highSeed)
-      (fun _ hi ↦ refined_signed_window_coeff_eq hSquare hLow hHigh hLowSeed hHighSeed hi)]
-  exact hCost
 
 private theorem digit_after_shift (bits m n : ℕ) :
     refinedBinaryDigit (bits >>> (128 * m)) n = refinedBinaryDigit bits (m + n) := by
@@ -186,78 +151,5 @@ theorem refined_stream_coefficients_eq (n start bits lowBits highBits : ℕ) (lo
     apply congrArg List.ofFn
     funext i
     exact signed_window_step start bits lowBits highBits lowSeed highSeed i.val
-
-/-- Sum cell costs by retaining three coefficients and reading one new coefficient per cell. -/
-def refinedCurvatureFromList (a b c : ℤ) : List ℤ → ℤ
-  | [] => 0
-  | d :: ds => (|a - 2 * b + c| + |b - 2 * c + d|) + refinedCurvatureFromList b c d ds
-
-/-- The streaming list evaluator gives the sum of all four-coefficient cell costs. -/
-theorem refined_curvature_from_list_eq (f : ℕ → ℤ) (n : ℕ) :
-    refinedCurvatureFromList (f 0) (f 1) (f 2) (List.ofFn fun i : Fin n ↦ f (i.val + 3)) =
-      ∑ k ∈ Finset.range n,
-        (|f k - 2 * f (k + 1) + f (k + 2)| + |f (k + 1) - 2 * f (k + 2) + f (k + 3)|) := by
-  induction n generalizing f with
-  | zero => rw [List.ofFn_zero, refinedCurvatureFromList, Finset.sum_range_zero]
-  | succ n ih =>
-    rw [List.ofFn_succ, refinedCurvatureFromList, Finset.sum_range_succ']
-    simp only [Fin.val_zero, Fin.val_succ, Nat.zero_add]
-    have h := ih (fun i ↦ f (i + 1))
-    simp only [Nat.reduceAdd] at h
-    simp only [Nat.add_right_comm _ 1 3] at ⊢ h
-    rw [h]
-    simp only [Nat.add_right_comm _ 2 1, add_comm]
-
-/-- The exact curvature of a block can be computed from its certified signed coefficients. -/
-theorem refined_curvature_from_signed_list {start count : ℕ} {f : ℕ → ℤ}
-    (hCoeff : ∀ i < count + 3, f i = refinedSplineConvCoeff (start + i)) :
-    (∑ k ∈ Finset.range count, refinedPosCostInt (start + k + 3)) =
-      refinedCurvatureFromList (f 0) (f 1) (f 2) (List.ofFn fun i : Fin count ↦ f (i.val + 3)) := by
-  rw [refined_curvature_from_list_eq]
-  exact refined_pos_cost_window_sum start count f hCoeff
-
-/-- Compute local curvature by reading the packed words and signed coefficients in order. -/
-def refinedStreamCurvature (start count bits lowBits highBits : ℕ) (lowSeed highSeed : ℤ) : ℤ :=
-  match refinedStreamCoefficients (count + 3) start bits lowBits highBits lowSeed highSeed with
-  | a :: b :: c :: tail => refinedCurvatureFromList a b c tail
-  | _ => 0
-
-/-- With certified local words and seed values, the streaming computation proves the block sum. -/
-theorem refined_stream_curvature_eq {start count bits lowBits highBits : ℕ} {lowSeed highSeed : ℤ}
-    (hSquare : refinedDigitWindow (refinedBinaryInput ^ 2) start (count + 3) = bits)
-    (hLow : refinedDigitWindow refinedBinaryInput (start - 289278) (count + 3) = lowBits)
-    (hHigh : refinedDigitWindow refinedBinaryInput (min start 289278 + 1) (count + 3) = highBits)
-    (hLowSeed : refinedPrefixFromWord refinedBinaryInput (start - 289278) = lowSeed)
-    (hHighSeed : refinedPrefixFromWord refinedBinaryInput (min start 289278 + 1) = highSeed) :
-    (∑ k ∈ Finset.range count, refinedPosCostInt (start + k + 3)) =
-      refinedStreamCurvature start count bits lowBits highBits lowSeed highSeed := by
-  unfold refinedStreamCurvature
-  rw [refined_stream_coefficients_eq, List.ofFn_succ, List.ofFn_succ, List.ofFn_succ]
-  exact
-    refined_curvature_from_signed_list
-      (fun _ hi ↦ refined_signed_window_coeff_eq hSquare hLow hHigh hLowSeed hHighSeed hi)
-
-/-- Exact packed input and square values supply all digit windows and
-prefix seeds needed by a local curvature certificate. -/
-theorem refined_curvature_block_of_words {word square : ℕ} (start count : ℕ)
-    (hInput : refinedBinaryInput = word) (hSquare : word ^ 2 = square) :
-    (∑ k ∈ Finset.range count, refinedPosCostInt (start + k + 3)) =
-      refinedStreamCurvature start count (refinedDigitWindow square start (count + 3))
-        (refinedDigitWindow word (start - 289278) (count + 3))
-        (refinedDigitWindow word (min start 289278 + 1) (count + 3))
-        (refinedPrefixFromWord word (start - 289278))
-        (refinedPrefixFromWord word (min start 289278 + 1)) := by
-  subst word
-  subst square
-  exact refined_stream_curvature_eq rfl rfl rfl rfl rfl
-
-/-- Adjacent curvature certificates can be added without expanding their
-cell sums. -/
-theorem refined_curvature_sum_add (start m n : ℕ) :
-    (∑ k ∈ Finset.range (m + n), refinedPosCostInt (start + k + 3)) =
-      (∑ k ∈ Finset.range m, refinedPosCostInt (start + k + 3)) +
-        ∑ k ∈ Finset.range n, refinedPosCostInt (start + m + k + 3) := by
-  rw [Finset.sum_range_add]
-  simp only [Nat.add_assoc]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

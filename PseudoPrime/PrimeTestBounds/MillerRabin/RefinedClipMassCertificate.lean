@@ -114,35 +114,6 @@ theorem refined_clip_horner_contains {control : ℕ → ℤ × ℤ × ℤ × ℤ
     refined_mass_block_contains (by decide +kernel) refined_mass_ratio_contains _ _ start len
       (fun j hj ↦ (hcontrol j hj).symm ▸ clip_row_contains (start + j)) hz
 
-/-- Evaluate a clipping block with coefficients decoded from a certified prefix. -/
-def refinedClipPrefixHorner (word start len : ℕ) (acc : Analysis.IntegerInterval) :
-    Analysis.IntegerInterval :=
-  let origin := start - 3
-  let coeff := refinedCoeffWindow word (word ^ 2) origin (len + 4)
-  refinedClipHorner (refinedLocalControls coeff origin) start len acc
-
-/-- A prefix containing all requested digits and both initial sums gives
-the correct controls on the interior of a clipping block. -/
-theorem refined_clip_prefix_contains {word start len n : ℕ}
-    (hword : refinedBinaryInput % (2 ^ 128) ^ n = word) (hsquare : start - 3 + (len + 4) ≤ n)
-    (hlow : start - 3 - 289278 + (len + 4) ≤ n) (hhigh : min (start - 3) 289278 + 1 + (len + 4) ≤ n)
-    {acc : Analysis.IntegerInterval} {z : ℝ} (hz : acc.Contains refinedMassScale z) :
-    (refinedClipPrefixHorner word start len acc).Contains refinedMassScale
-      (refinedClipWeight start len + Real.exp (-(1 / 20480 : ℝ)) ^ len * z) := by
-  let origin := start - 3
-  have htable :
-    refinedCoeffWindow refinedBinaryInput (refinedBinaryInput ^ 2) origin (len + 4) =
-      refinedCoeffWindow word (word ^ 2) origin (len + 4) := by
-    unfold refinedCoeffWindow
-    rw [refined_square_window_of_residue hword hsquare, refined_digit_window_of_residue hword hlow,
-      refined_digit_window_of_residue hword hhigh,
-      refined_prefix_of_residue hword ((Nat.le_add_right _ _).trans hlow),
-      refined_prefix_of_residue hword ((Nat.le_add_right _ _).trans hhigh)]
-  apply refined_clip_horner_contains _ hz
-  intro j hj
-  rw [← htable]
-  exact refined_local_controls_eq (Nat.le_add_right _ _) (Nat.add_le_add_left hj.le start) rfl rfl
-
 /-- Four consecutive padded coefficients give the cubic Bernstein controls. -/
 private def controlsFromCoeffs (a b c d : ℤ) : ℤ × ℤ × ℤ × ℤ :=
   (a + 4 * b + c, 4 * b + 2 * c, 2 * b + 4 * c, b + 4 * c + d)

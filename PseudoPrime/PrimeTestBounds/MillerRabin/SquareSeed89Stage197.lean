@@ -6,36 +6,18 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.PrimeTest.MillerRabin.Decomposition
 import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimePowerCount
 
 import PseudoPrime.Analysis.LogTaylorBounds
 
 import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed89Count197
-public import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimePowerTable
 
 /-! # Weighted square-divisor supply and factor bounds -/
 
 @[expose] public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
-
-/-- A prime-square divisor at logarithmic scale at most 28 has base at most
-1372508, by a rational logarithm certificate. -/
-theorem square_factor_le_1372508 {n p : ℕ} (hn : 1 < n) (hdiv : p ^ 2 ∣ n)
-    (hU : Real.log n ≤ (28 : ℝ)) : p ≤ 1372508 := by
-  have hcert :=
-    (Analysis.rationalLogIntervalCheck_sound
-        (show Analysis.rationalLogIntervalCheck 1883778210064 41 32 28 30 = true from by
-          decide +kernel)).1
-  norm_num only [Rat.cast_ofNat] at hcert
-  have hnle : n ≤ 1883778210064 := by
-    have hlog : Real.log (n : ℝ) ≤ Real.log (1883778210064 : ℝ) := hU.trans hcert
-    exact_mod_cast
-      (Real.log_le_log_iff (Nat.cast_pos.mpr (Nat.zero_lt_of_lt hn))
-            (by norm_num only : (0 : ℝ) < 1883778210064)).mp
-        hlog
-  have hpsq : p ^ 2 ≤ 1883778210064 := (Nat.le_of_dvd (Nat.zero_lt_of_lt hn) hdiv).trans hnle
-  nlinarith only [hpsq]
 
 set_option maxRecDepth 16384 in
 /-- The checked 89-prime supply gives a rejecting prime when the square

@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquare570
+public import PseudoPrime.Analysis.LogTaylorBounds
 
 /-! # Recovery of the odd prime powers in section 62 -/
 
@@ -389,44 +390,6 @@ theorem odd_gain_lower_584 {r : ℝ} (hl : 285 ≤ r) (hu : r ≤ 292) :
   rw [← Finset.sum_div]
   have hh : (107700000 : ℝ) < ∑ a ∈ rows.toFinset, (a.credit : ℝ) := by exact_mod_cast credit_total
   linarith only [hh]
-
-/-- On the section 62 radius interval, prime triviality and the trace lower bound
-recover both the chosen squares and the odd prime powers above the prefix. -/
-theorem square_odd_lower_574 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) {R : ℝ}
-    (hl : 285 ≤ R) (hu : R ≤ 287) (S : Finset ℕ)
-    (hs : ∀ k ∈ S, (k : ℝ) ≤ R ^ 2 ∧ R ^ 2 < (k : ℝ) ^ 2)
-    (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ R ^ 2 → a l = 1)
-    (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ R ^ 2 → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ R ^ 2 → c l = 1) :
-    let X := R ^ 2
-    let f := fun k : ℕ ↦ (quarterKernel570.summand (1 : DirichletCharacter ℂ 1) X k).re
-    4 * (∑ k ∈ Finset.Ioc 0 ⌊X⌋₊, f k) + 4 * (∑ k ∈ S, f (k ^ 2)) + oddGain574 R -
-        (∑' k : ℕ, quarterKernel570.summand (1 : DirichletCharacter ℂ 1) X k).re ≤
-      (∑' k : ℕ, quarterKernel570.summand a X k).re +
-        (∑' k : ℕ, quarterKernel570.summand b X k).re +
-        (∑' k : ℕ, quarterKernel570.summand c X k).re := by
-  exact square_odd_lower_584 a b c hl (hu.trans (by norm_num only)) S hs ht hA hB hC
-
-/-- On the radius interval from 285 to 288, prime triviality and the trace lower bound
-recover both the chosen squares and the odd prime powers above the prefix. -/
-theorem square_odd_lower_576 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) {R : ℝ}
-    (hl : 285 ≤ R) (hu : R ≤ 288) (S : Finset ℕ)
-    (hs : ∀ k ∈ S, (k : ℝ) ≤ R ^ 2 ∧ R ^ 2 < (k : ℝ) ^ 2)
-    (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ R ^ 2 → a l = 1)
-    (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ R ^ 2 → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ R ^ 2 → c l = 1) :
-    let X := R ^ 2
-    let f := fun k : ℕ ↦ (quarterKernel570.summand (1 : DirichletCharacter ℂ 1) X k).re
-    4 * (∑ k ∈ Finset.Ioc 0 ⌊X⌋₊, f k) + 4 * (∑ k ∈ S, f (k ^ 2)) + oddGain574 R -
-        (∑' k : ℕ, quarterKernel570.summand (1 : DirichletCharacter ℂ 1) X k).re ≤
-      (∑' k : ℕ, quarterKernel570.summand a X k).re +
-        (∑' k : ℕ, quarterKernel570.summand b X k).re +
-        (∑' k : ℕ, quarterKernel570.summand c X k).re := by
-  exact square_odd_lower_584 a b c hl (hu.trans (by norm_num only)) S hs ht hA hB hC
 
 /-- Sum the certified credits over the common set of prime-power indices. -/
 private theorem endpoint_rows_lower {R : ℕ} (hR : 0 < R) (data : List Row)

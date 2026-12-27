@@ -361,44 +361,4 @@ theorem refined_euler_prefix_1000_lower :
   norm_num only [Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow] at hl ⊢
   exact hl.trans_le hc
 
-/-- The first four buckets contain exactly the checked rows at or below 252. -/
-private theorem early_rows_eq :
-    refinedEulerRows.filter (fun r ↦ decide (r.1 ≤ 252)) =
-      ((List.finRange 16).take 4).flatMap refinedEulerBucket := by
-  decide +kernel
-
-/-- Filtering the certified support through 252 yields the first four bucket keys. -/
-private theorem early_support_eq :
-    refinedEulerPrefixSet.filter (fun n ↦ n ≤ 252) =
-      ((((List.finRange 16).take 4).flatMap refinedEulerBucket).map Prod.fst).toFinset := by
-  rw [← early_rows_eq]
-  ext n
-  simp only [refinedEulerPrefixSet, Finset.mem_filter, List.mem_toFinset, List.mem_map,
-    List.mem_filter, decide_eq_true_eq]
-  constructor
-  · rintro ⟨⟨r, hr, rfl⟩, hk⟩
-    exact ⟨r, ⟨hr, hk⟩, rfl⟩
-  · rintro ⟨r, ⟨hr, hk⟩, rfl⟩
-    exact ⟨⟨r, hr, rfl⟩, hk⟩
-
-/-- The checked rational sum through 252 uses the first four Euler buckets. -/
-theorem refined_euler_prefix252_rational :
-    (39 / 25 : ℚ) * (27 / 25 : ℚ) ^ 5 <
-      ∑ n ∈ refinedEulerPrefixSet.filter (fun n ↦ n ≤ 252),
-        refinedEulerAtomLower n (refinedEulerData n) := by
-  rw [early_support_eq]
-  have hsubset :
-    ∀ r ∈ ((List.finRange 16).take 4).flatMap refinedEulerBucket, r ∈ refinedEulerRows := by
-    rw [← early_rows_eq]
-    exact fun _ hr ↦ (List.mem_filter.mp hr).1
-  have hd : (((((List.finRange 16).take 4).flatMap refinedEulerBucket)).map Prod.fst).Nodup := by
-    decide +kernel
-  rw [refined_euler_direct_sum _ refinedEulerData hd (terms := 24)
-      (fun r hr ↦ by
-        obtain ⟨i, hi, _, _⟩ := row_bucket (hsubset r hr)
-        exact List.all_eq_true.mp (bucket_check i) r hi)
-      (fun r hr ↦ row_lookup r (hsubset r hr)),
-    grouped_sum]
-  decide +kernel
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

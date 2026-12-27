@@ -219,12 +219,6 @@ theorem reflected_tail_cap_from_644 (hRH : RiemannHypothesis) {B : ℕ} (hB : 27
 noncomputable def reflectedCap644 (j : ℕ) : ℝ :=
   reflectedCapFrom644 2701 j
 
-/-- The complementary reflected moment above 2701 obeys the original cap. -/
-theorem reflected_tail_cap_644 (hRH : RiemannHypothesis) (j : ℕ) (hj : j ≤ 5) :
-    (∑' n, reflectedMoment644 j n) - (∑ n ∈ Finset.Ioc 0 2701, reflectedMoment644 j n) ≤
-      reflectedCap644 j := by
-  exact reflected_tail_cap_from_644 hRH (B := 2701) (by norm_num only) (by norm_num only) j hj
-
 private theorem moment_summable (j : ℕ) : Summable (reflectedMoment644 j) := by
   apply
     (AnalyticNumberTheory.LogFreeDensity.summable_mangoldt_log (σ := 157 / 100) (by norm_num only)
@@ -273,18 +267,6 @@ its sign for both the tail and deficit bounds. -/
 private theorem shifted_scale_nonneg {r : ℝ} (hr : 0 < r) (h : ℝ) :
     0 ≤ (107 / 100 : ℝ) ^ 5 / 120 * r ^ (-(107 / 50) : ℝ) * Real.exp ((107 / 100) * h) := by
   exact mul_nonneg (quarter_reflected_scale_nonneg hr) (Real.exp_pos _).le
-
-/-- For a nonnegative shifted logarithm, the reflected weight above the
-fixed prefix obeys the same six tail caps at the shifted main scale. -/
-theorem quarter_shift_reflected_tail_644 (hRH : RiemannHypothesis) {r h : ℝ} (hr : 0 < r)
-    (hz : 0 ≤ 2 * Real.log r - h) :
-    let z := 2 * Real.log r - h
-    let D := (107 / 100 : ℝ) ^ 5 / 120 * r ^ (-(107 / 50) : ℝ) * Real.exp ((107 / 100) * h)
-    let W := fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * quarterReflectedWeight z n
-    D * ((∑' n, W n) - ∑ n ∈ Finset.Ioc 0 2701, W n) ≤
-      D * ∑ j ∈ Finset.range 6, (Nat.choose 5 j : ℝ) * z ^ (5 - j) * reflectedCap644 j := by
-  intro z D W
-  exact mul_le_mul_of_nonneg_left (reflected_weight_tail_644 hRH hz) (shifted_scale_nonneg hr h)
 
 /-- Removing a nonnegative shift only increases the reflected power-log
 weight, provided the smaller logarithmic argument is nonnegative. -/

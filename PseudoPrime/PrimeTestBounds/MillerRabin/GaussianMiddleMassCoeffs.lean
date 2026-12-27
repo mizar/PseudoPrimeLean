@@ -8,13 +8,98 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleMassProfile
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianOppositeCoeffFast
-import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighMassRational
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleMassProfile
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighMassPolynomial
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighMassCoefficients
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianOppositeCoeffFast
 
 /-! # Shared coefficient computation for the middle Gaussian mass -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
+
+/-- Rational coefficient recurrence for the even and odd parts of one power. -/
+private def partCoeff (a : ℚ) : ℕ → ℕ → ℚ × ℚ
+  | 0, i => (if i = 0 then 1 else 0, 0)
+  | k + 1, i =>
+    let (A, B) := partCoeff a k i
+    let T := if 1 ≤ i then (partCoeff a k (i - 1)).2 else 0
+    (a * A + (a ^ 2 * B - T), A + a * B)
+
+/-- The two scalar recurrences reproduce the polynomial coefficients. -/
+private theorem part_coeff_eq (a : ℚ) (k i : ℕ) :
+    ((powerParts a k).1.coeff i, (powerParts a k).2.coeff i) = partCoeff a k i := by
+  induction k generalizing i with
+  | zero => simp only [powerParts, partCoeff, Polynomial.coeff_one, Polynomial.coeff_zero]
+  | succ k ih =>
+    rcases h : powerParts a k with ⟨A, B⟩
+    have ih₁ (j : ℕ) := congrArg Prod.fst (ih j)
+    have ih₂ (j : ℕ) := congrArg Prod.snd (ih j)
+    simp only [h] at ih₁ ih₂
+    rw [powerParts, h, partCoeff]
+    rcases hr : partCoeff a k i with ⟨x, y⟩
+    have hx := Polynomial.coeff_X_pow_mul' B 1 i
+    simp only [pow_one] at hx
+    dsimp only
+    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, sub_mul, Polynomial.coeff_sub, hx, ih₁,
+      ih₂, hr]
+
+/-- Each row stores the two coefficients at every index below the chosen width. -/
+private def partRow (a : ℚ) (width : ℕ) : ℕ → Array (ℚ × ℚ)
+  | 0 => Array.ofFn (fun i : Fin width ↦ (if i.val = 0 then 1 else 0, 0))
+  | k + 1 =>
+    let prev := partRow a width k
+    Array.ofFn
+      (fun i : Fin width ↦
+        let (A, B) := prev[i.val]?.getD (0, 0)
+        let T := if 1 ≤ i.val then (prev[i.val - 1]?.getD (0, 0)).2 else 0
+        (a * A + (a ^ 2 * B - T), A + a * B))
+
+/-- Every stored entry agrees with the scalar recurrence. -/
+private theorem part_row_eq (a : ℚ) (width k i : ℕ) (hi : i < width) :
+    (partRow a width k)[i]?.getD (0, 0) = partCoeff a k i := by
+  induction k generalizing i with
+  | zero => simp only [partRow, partCoeff, Array.getElem?_ofFn, dite_eq_left hi, Option.getD_some]
+  | succ k ih =>
+    simp only [partRow, partCoeff, Array.getElem?_ofFn, dite_eq_left hi, Option.getD_some, ih i hi,
+      ih (i - 1) ((Nat.sub_le i 1).trans_lt hi)]
+
+/-- Store all rows of a recurrence, using only the immediately preceding row at each step. -/
+private def recurrenceRows {α : Type} (start fallback : α) (step : ℕ → α → α) : ℕ → Array α
+  | 0 => #[start]
+  | n + 1 =>
+    let rows := recurrenceRows start fallback step n
+    rows.push (step n (rows[n]?.getD fallback))
+
+/-- The table stores exactly one entry for each index up to its last index. -/
+private theorem recurrence_rows_size {α : Type} (start fallback : α) (step : ℕ → α → α) (n : ℕ) :
+    (recurrenceRows start fallback step n).size = n + 1 := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [recurrenceRows, Array.size_push, ih]
+
+/-- The table agrees with any sequence satisfying its initialization and step equations. -/
+private theorem recurrence_rows_eq {α : Type} (start fallback : α) (step : ℕ → α → α) (f : ℕ → α)
+    (h0 : f 0 = start) (hs : ∀ n, f (n + 1) = step n (f n)) (N i : ℕ) (hi : i ≤ N) :
+    (recurrenceRows start fallback step N)[i]?.getD fallback = f i := by
+  induction N generalizing i with
+  | zero =>
+    have hz := Nat.eq_zero_of_le_zero hi
+    subst i
+    exact h0.symm
+  | succ N ih =>
+    rw [recurrenceRows, Array.getElem?_push, recurrence_rows_size]
+    rcases lt_or_eq_of_le hi with hlt | he
+    · simpa only [ite_eq_right hlt.ne] using ih i (Nat.lt_succ_iff.mp hlt)
+    subst i
+    simp only [ite_true, Option.getD_some, ih N le_rfl, hs]
+
+/-- Bounded convolution only reads valid coefficient entries. -/
+private theorem convolution_congr {n : ℕ} {f g : ℕ → ℚ} (h : ∀ j ≤ n, f j = g j) :
+    (∑ v ∈ Finset.antidiagonal n, f v.1 * f v.2) = ∑ v ∈ Finset.antidiagonal n, g v.1 * g v.2 := by
+  apply Finset.sum_congr rfl
+  intro v hv
+  have he := Finset.mem_antidiagonal.mp hv
+  rw [h v.1 ((Nat.le_add_right _ _).trans_eq he), h v.2 ((Nat.le_add_left _ _).trans_eq he)]
 
 /-- Store all powers of the compact numerator's two coefficient parts. -/
 private def middlePartRows (a : ℚ) (d : ℕ) (width : ℕ) : Array (Array (ℚ × ℚ)) :=

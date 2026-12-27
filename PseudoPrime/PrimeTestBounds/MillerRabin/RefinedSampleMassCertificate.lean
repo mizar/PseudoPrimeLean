@@ -122,17 +122,6 @@ theorem refined_sample_horner_contains {bits start len : ℕ}
       refined_mass_ratio_contains _ (fun j ↦ (refinedSplineSample (start + j + 1) : ℝ)) 0 len
       (fun j hj ↦ by simpa only [Nat.zero_add] using hrow j hj) hz
 
-/-- A prefix residue can supply the same digit window without evaluating
-the missing suffix. In particular the cubic sample certificate can be reused. -/
-theorem refined_sample_horner_of_prefix {word start len : ℕ}
-    (hword : refinedBinaryInput % (2 ^ 128) ^ 66560 = word) (hend : start + len ≤ 66560)
-    {acc : Analysis.IntegerInterval} {z : ℝ} (hz : acc.Contains refinedMassScale z) :
-    (refinedSampleHorner (refinedDigitWindow word start len) len acc).Contains refinedMassScale
-      (refinedSampleWeight start len + Real.exp (-(1 / 20480 : ℝ)) ^ len * z) := by
-  exact
-    refined_sample_horner_contains (refined_digit_window_of_residue hword hend)
-      (hend.trans (by decide)) hz
-
 /-- Adjacent sample sums compose using the geometric weight at the join. -/
 theorem refined_sample_weight_append (start m n : ℕ) :
     refinedSampleWeight start (m + n) =
@@ -143,53 +132,6 @@ theorem refined_sample_weight_append (start m n : ℕ) :
   apply Finset.sum_congr rfl
   intro j _
   rw [pow_add, Nat.add_assoc start m j, mul_assoc]
-
-/-- A separately certified packing of a block is sufficient to run its
-Horner check, without rebuilding the packed input for other blocks. -/
-theorem refined_sample_horner_of_interval {bits start len : ℕ}
-    (hbits : refinedPackInterval start len = bits) (hend : start + len ≤ 289279)
-    {acc : Analysis.IntegerInterval} {z : ℝ} (hz : acc.Contains refinedMassScale z) :
-    (refinedSampleHorner bits len acc).Contains refinedMassScale
-      (refinedSampleWeight start len + Real.exp (-(1 / 20480 : ℝ)) ^ len * z) :=
-  refined_sample_horner_contains ((refined_input_window_eq_interval hend).trans hbits) hend hz
-
-/-- Evaluate consecutive decay samples without building or decoding an intermediate word. -/
-def refinedDecayWeightFold : ℕ → ℤ → Analysis.IntegerInterval → Analysis.IntegerInterval
-  | 0, _, acc => acc
-  | n + 1, seed, acc =>
-    (massPoint seed).add
-      (Analysis.roundedProduct refinedMassScale refinedMassRatio
-        (refinedDecayWeightFold n (refinedRoundQuotient (40959 * seed) 40961) acc))
-
-/-- The decay recurrence supplies the Horner rows from the first interior sample. -/
-theorem refined_decay_weight_fold_contains {start len : ℕ} {seed : ℤ} (hstart : 66561 ≤ start + 1)
-    (hend : start + len + 1 < 289280) (hseed : refinedSplineSample (start + 1) = seed)
-    {acc : Analysis.IntegerInterval} {z : ℝ} (hz : acc.Contains refinedMassScale z) :
-    (refinedDecayWeightFold len seed acc).Contains refinedMassScale
-      (refinedSampleWeight start len + Real.exp (-(1 / 20480 : ℝ)) ^ len * z) := by
-  induction len generalizing start seed with
-  | zero =>
-    simpa only [refinedDecayWeightFold, refinedSampleWeight, Finset.range_zero, Finset.sum_empty,
-      pow_zero, one_mul, zero_add] using hz
-  | succ n ih =>
-    have hs : 66561 ≤ (start + 1) + 1 := hstart.trans (Nat.le_succ _)
-    have he : start + 1 + n + 1 < 289280 := by
-      rw [show start + 1 + n + 1 = start + (n + 1) + 1 by ac_rfl]
-      exact hend
-    have hn : start + 1 + 1 < 289280 :=
-      (Nat.add_le_add_right (Nat.le_add_right (start + 1) n) 1).trans_lt he
-    have hnext := refined_spline_sample_decay hstart hn
-    rw [hseed] at hnext
-    have htail := ih hs he hnext
-    have hp :=
-      Analysis.roundedProduct_contains (by decide +kernel : 0 < refinedMassScale)
-        refined_mass_ratio_contains htail
-    have hhead := (mass_point_contains seed)
-    have hsum := Analysis.IntegerInterval.add_contains hhead hp
-    rw [show n + 1 = 1 + n by exact Nat.add_comm n 1, refined_sample_weight_append]
-    simpa only [show 1 + n = n + 1 by exact Nat.add_comm 1 n, refinedDecayWeightFold,
-      refinedSampleWeight, Finset.sum_range_one, Nat.add_zero, pow_zero, one_mul, hseed, pow_one,
-      pow_succ', mul_add, mul_assoc, add_assoc] using hsum
 
 /-- Multiply the interval for the sample sum squared by the moment factor
 and left endpoint weight, leaving out the final positive grid denominator. -/

@@ -78,38 +78,6 @@ theorem quarter_phase_split_656 (t : ℝ) :
   unfold quarterPhasePole656
   ring
 
-/-- The two coefficients multiply cosine and sine at the unshifted and
-shifted angles. This real form is used by the finite endpoint certificates. -/
-theorem quarter_phase_scalar_656 (x t : ℝ) :
-    (Complex.exp (Complex.I * ((x * t : ℝ) : ℂ)) * quarterPhaseKernel656 t).re =
-      (quarterPhaseRational656 t).re * Real.cos (x * t) -
-          (quarterPhaseRational656 t).im * Real.sin (x * t) +
-        ((quarterPhasePole656 t).re * Real.cos ((x + 21 / 8) * t) -
-          (quarterPhasePole656 t).im * Real.sin ((x + 21 / 8) * t)) := by
-  rw [quarter_phase_split_656, mul_add, Complex.add_re]
-  rw [mul_comm (Complex.exp (Complex.I * ((x * t : ℝ) : ℂ))),
-    mul_left_comm (Complex.exp (Complex.I * ((x * t : ℝ) : ℂ))), ← Complex.exp_add]
-  have he :
-    Complex.I * ((x * t : ℝ) : ℂ) + Complex.I * ((21 / 8 : ℝ) * t : ℝ) =
-      (((x + 21 / 8) * t : ℝ) : ℂ) * Complex.I := by
-    simp only [Complex.ofReal_mul, Complex.ofReal_add]
-    ring
-  rw [he, mul_comm Complex.I ((x * t : ℝ) : ℂ), complex_phase_re, complex_phase_re]
-  ring
-
-/-- Sum the section 132 scalar identity over both signs of each
-ordinate. The result uses the same unshifted and shifted terms as the
-endpoint enclosure. -/
-theorem quarter_phase_sum_scalar_656 {n : ℕ} (g : Fin n → ℝ) (x : ℝ) :
-    pairedPhase g (fun i ↦ quarterPhaseKernel656 (g i)) x =
-      2 *
-        ∑ i : Fin n,
-          ((quarterPhaseRational656 (g i)).re * Real.cos (x * g i) -
-              (quarterPhaseRational656 (g i)).im * Real.sin (x * g i) +
-            ((quarterPhasePole656 (g i)).re * Real.cos ((x + 21 / 8) * g i) -
-              (quarterPhasePole656 (g i)).im * Real.sin ((x + 21 / 8) * g i))) := by
-  simp only [pairedPhase, quarter_phase_scalar_656]
-
 /-- Taylor bounds on the exponential give an outward enclosure of the
 normalization of the unshifted section 132 phase coefficient. -/
 theorem quarter_phase_normalization_656 :

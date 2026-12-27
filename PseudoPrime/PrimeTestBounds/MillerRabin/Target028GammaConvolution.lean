@@ -17,57 +17,6 @@ public import PseudoPrime.Analysis.ExponentialFourierProduct
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- The product of an integrable continuous frequency weight with the Laplace
-Fourier kernel is absolutely integrable. Its norm is bounded by the product of
-the frequency norm and the positive exponential weight. -/
-theorem target028_laplace_product_integrable (F : ℝ → ℂ) (hF : Continuous F)
-    (hi : MeasureTheory.Integrable F) :
-    MeasureTheory.Integrable
-      (fun p : ℝ × ℝ ↦ F p.1 * Analysis.ExponentialMeanSquare.kernelIntegrand (4 * p.1) p.2)
-      (MeasureTheory.volume.prod MeasureTheory.volume) := by
-  exact Analysis.exponential_fourier_product_integrable F hF hi 4
-
-/-- The first-pole resolvent integral is a Laplace-weighted average of Fourier
-transforms of `F`. Absolute product integrability justifies the exchange, and
-the explicit Laplace transform supplies the rational factor. -/
-theorem target028_first_pole_integral_eq (F : ℝ → ℂ) (hF : Continuous F)
-    (hi : MeasureTheory.Integrable F) :
-    (∫ t : ℝ, F t * ((1 / (1 / 4 + t ^ 2) : ℝ) : ℂ)) =
-      4 * ∫ v : ℝ, ∫ t : ℝ, F t * Analysis.ExponentialMeanSquare.kernelIntegrand (4 * t) v := by
-  have heq (t : ℝ) :
-    ((1 / (1 / 4 + t ^ 2) : ℝ) : ℂ) = 4 * ((4 : ℂ) / (4 + ((4 * t : ℝ) : ℂ) ^ 2)) := by
-    have hpos : 0 < (1 / 4 : ℝ) + t ^ 2 := by nlinarith only [sq_nonneg t]
-    have hne : (4 : ℂ) + ((4 * t : ℝ) : ℂ) ^ 2 ≠ 0 :=
-      Analysis.ExponentialMeanSquare.kernel_denominator_ne_zero (4 * t)
-    have hd := Complex.ofReal_ne_zero.mpr hpos.ne'
-    simp only [Complex.ofReal_add, Complex.ofReal_one, Complex.ofReal_ofNat, Complex.ofReal_mul,
-      Complex.ofReal_pow, Complex.ofReal_div] at hd hne ⊢
-    rw [← mul_div_assoc, div_eq_div_iff hd hne]
-    ring
-  calc
-    _ = 4 * ∫ t : ℝ, F t * ((4 : ℂ) / (4 + ((4 * t : ℝ) : ℂ) ^ 2)) := by
-      rw [← MeasureTheory.integral_const_mul]
-      apply MeasureTheory.integral_congr_ae
-      apply Filter.Eventually.of_forall
-      intro t
-      dsimp only
-      rw [heq]
-      ring
-    _ = _ := by rw [Analysis.exponential_fourier_resolvent_eq F hF hi 4]
-
-/-- If every Fourier transform of an integrable continuous frequency weight
-has nonnegative real part, then its first-pole resolvent integral also has
-nonnegative real part. The Laplace density is everywhere positive. -/
-theorem target028_first_pole_integral_nonneg (F : ℝ → ℂ) (hF : Continuous F)
-    (hi : MeasureTheory.Integrable F)
-    (hpos : ∀ v : ℝ, 0 ≤ (∫ t : ℝ, F t * Complex.exp (Complex.I * (4 * (t : ℂ)) * v)).re) :
-    0 ≤ (∫ t : ℝ, F t * ((1 / (1 / 4 + t ^ 2) : ℝ) : ℂ)).re := by
-  rw [target028_first_pole_integral_eq F hF hi]
-  rw [← Analysis.exponential_fourier_resolvent_eq F hF hi 4]
-  change 0 ≤ (((4 : ℝ) : ℂ) * _).re
-  simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-  exact mul_nonneg (by norm_num only) (Analysis.exponential_fourier_resolvent_nonneg F hF hi 4 hpos)
-
 /-- The Fourier transform of the sixth-pole kernel is its inverse Mellin
 profile at `exp (-y)`, with the exact Fourier normalization. This identity
 also supplies the profile inside the scaled resolvent convolution. -/
@@ -282,53 +231,5 @@ theorem quarter_kernel_pole_centered (y : ℝ) {c : ℝ} (hc : 0 < c) :
       (Real.exp (-c * |v - y|) : ℂ)
   have h := MeasureTheory.integral_add_left_eq_self (μ := MeasureTheory.volume) f y
   simpa only [f, add_sub_cancel_left] using h
-
-/-- For every logarithmic scale, the first even-Gamma pole contributes a
-nonnegative resolvent integral. The positive Laplace convolution of the
-nonnegative inverse-Mellin profile proves the sign for the actual kernel. -/
-theorem target028_first_pole_kernel_nonneg (y : ℝ) :
-    0 ≤
-      (∫ t : ℝ,
-          (refinedSixPoleKernel.function (Complex.I * t) * Complex.exp (Complex.I * (t : ℂ) * y)) *
-            ((1 / (1 / 4 + t ^ 2) : ℝ) : ℂ)).re := by
-  let F : ℝ → ℂ := fun t ↦
-    refinedSixPoleKernel.function (Complex.I * t) * Complex.exp (Complex.I * (t : ℂ) * y)
-  have hf : Continuous F := (quarter_kernel_phase_regular y).1
-  have hi : MeasureTheory.Integrable F := (quarter_kernel_phase_regular y).2
-  apply target028_first_pole_integral_nonneg F hf hi
-  intro v
-  have h := target028_kernel_fourier_nonneg (y + 4 * v)
-  apply h.trans_eq
-  congr 2
-  funext t
-  dsimp only [F]
-  conv_rhs => rw [mul_assoc, ← Complex.exp_add]
-  congr 2
-  push_cast
-  ring
-
-/-- Every real resolvent scale has nonnegative contribution for the shifted
-sixth-pole kernel. The inverse Mellin profile supplies the nonnegative Fourier
-transforms, and the general exponential convolution transfers their sign. -/
-theorem quarter_scaled_pole_kernel_nonneg (y s : ℝ) :
-    0 ≤
-      (∫ t : ℝ,
-          (refinedSixPoleKernel.function (Complex.I * t) * Complex.exp (Complex.I * (t : ℂ) * y)) *
-            ((4 : ℂ) / (4 + ((s * t : ℝ) : ℂ) ^ 2))).re := by
-  let F : ℝ → ℂ := fun t ↦
-    refinedSixPoleKernel.function (Complex.I * t) * Complex.exp (Complex.I * (t : ℂ) * y)
-  have hf : Continuous F := (quarter_kernel_phase_regular y).1
-  have hi : MeasureTheory.Integrable F := (quarter_kernel_phase_regular y).2
-  apply Analysis.exponential_fourier_resolvent_nonneg F hf hi s
-  intro v
-  have h := target028_kernel_fourier_nonneg (y + s * v)
-  apply h.trans_eq
-  congr 2
-  funext t
-  dsimp only [F]
-  conv_rhs => rw [mul_assoc, ← Complex.exp_add]
-  congr 2
-  push_cast
-  ring
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

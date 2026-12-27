@@ -65,55 +65,7 @@ theorem quarter_even_mass_upper_644 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero 
           (3 - ((a n).re + (b n).re + (c n).re)) *
             (ArithmeticFunction.vonMangoldt n * quarterEulerWeight644 n) := by
   have h := quarter_even_mass_644 a b c hP hQ hR hG hRH hpA hpB hpC hnA hnB hnC heA heB heC
-  linarith only [h, hlog, quarter_zeta_mass_644 hRH, quarter_mass_constant_644]
-
-/-- When every prime up to the cutoff has value one in the three even
-characters and the real trace is at least minus one, the section 122 mass
-is bounded by the conductor term, the fixed saving, and four times the
-Euler mass outside the chosen finite prefix. -/
-theorem quarter_even_prefix_mass_644 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r)
-    (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hRH : RiemannHypothesis)
-    (hpA : a.IsPrimitive) (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1)
-    (hnC : c ≠ 1) (heA : a.Even) (heB : b.Even) (heC : c.Even) {R X : ℝ}
-    (hlog : Real.log p + Real.log q + Real.log r ≤ 4 * R) (s : Finset ℕ) (hS : ∀ k ∈ s, (k : ℝ) ≤ X)
-    (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1) :
-    let W := fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * quarterEulerWeight644 n
-    quarterMass644 a + quarterMass644 b + quarterMass644 c ≤
-      3 / 4 * R - 11.7421197 + 4 * ((∑' n, W n) - ∑ n ∈ s, W n) := by
-  intro W
-  have h :=
-    quarter_mass_of_prime_one_644 a b c hP hQ hR (hG _ a hpA) (hG _ b hpB) (hG _ c hpC) hpA hpB hpC
-      hnA hnB hnC (inv_ne_one.mpr hnA) (inv_ne_one.mpr hnB) (inv_ne_one.mpr hnC) s hS ht hA hB hC
-  rw [quarter_even_gamma_eq heA, quarter_even_gamma_eq heB, quarter_even_gamma_eq heC] at h
-  change _ ≤ _ + _ + 8 * (∑' n, W n) - 32 * (∑ n ∈ s, W n) at h
-  linarith only [h, hlog, quarter_xi_gamma_644 hRH, quarter_zeta_mass_644 hRH,
-    quarter_mass_constant_644]
-
-/-- For three even primitive nonprincipal characters satisfying the trace
-and prime hypotheses at the cutoff, the section 122 mass is bounded by
-the conductor, the fixed saving and the explicit centered Abel tail. -/
-theorem quarter_even_cutoff_mass_644 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r)
-    (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hRH : RiemannHypothesis)
-    (hpA : a.IsPrimitive) (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1)
-    (hnC : c ≠ 1) (heA : a.Even) (heB : b.Even) (heC : c.Even) {R X : ℝ}
-    (hlog : Real.log p + Real.log q + Real.log r ≤ 4 * R) (hlo : 2701 ≤ X) (hhi : X ≤ 1000000)
-    (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1) :
-    quarterMass644 a + quarterMass644 b + quarterMass644 c ≤
-      3 / 4 * R - 11.7421197 + 4 * positiveTail644 X := by
-  have hX : 0 ≤ X := by linarith only [hlo]
-  have h :=
-    quarter_even_prefix_mass_644 a b c hP hQ hR hG hRH hpA hpB hpC hnA hnB hnC heA heB heC hlog
-      (Finset.Ioc 0 ⌊X⌋₊) (fun _ hk ↦ (Nat.le_floor_iff hX).mp (Finset.mem_Ioc.mp hk).2) ht hA hB hC
-  dsimp only at h
-  linarith only [h, positive_tail_upper_644 hRH hlo hhi]
+  linarith only [h, hlog, quarter_zeta_mass_644 hRH]
 
 /-- Additional primes beyond the cutoff with trace three reduce the
 section 122 mass bound by four times their Euler contribution. The two

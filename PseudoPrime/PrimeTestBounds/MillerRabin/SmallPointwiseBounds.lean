@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SmallWitnessBounds
-public import PseudoPrime.PrimeTestBounds.MillerRabin.LeastRejectingPrime
 
 /-! # Pointwise small-input witness bound -/
 
@@ -35,18 +34,6 @@ theorem exists_prime_smallPointwise {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬
     refine ⟨2, Nat.prime_two, ?_, hr⟩
     simp only [smallPointwiseBound, ite_eq_right he, Nat.cast_ofNat, le_refl]
 
-/-- Every odd composite 1<n<3000 has a least rejecting prime within the pointwise cutoff. Apply
-least-prime extraction to the actual witness theorem; no GRH is required. -/
-theorem exists_least_smallPointwise {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
-    (hN : n < 3000) :
-    ∃ p : ℕ,
-      p.Prime ∧
-        (p : ℝ) ≤ smallPointwiseBound n ∧
-        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) ∧
-        ∀ q : ℕ, q.Prime → ¬PrimeTest.StrongMillerRabinPass n (q : ZMod n) → p ≤ q := by
-  let : NeZero n := ⟨Nat.ne_zero_of_lt hn⟩
-  exact exists_least_prime_reject_of_exists_prime_reject (exists_prime_smallPointwise hn ho hc hN)
-
 /-- The small interval cutoff: two below 2047 and three from 2047 onward.
 The public envelope uses this uniform value on 2047<=n<3000 to match its interval table. -/
 def smallIntervalBound (n : ℕ) : ℝ :=
@@ -66,17 +53,5 @@ theorem exists_prime_smallInterval {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n
       exists_prime_smallPointwise hn ho hc hN
   · rw [ite_eq_right h]
     exact exists_prime_small_three hn ho hc hN
-
-/-- Every odd composite 1<n<3000 has a least rejecting prime within the interval
-cutoff. Extract the least prime from the actual witness; no GRH is required. -/
-theorem exists_least_smallInterval {n : ℕ} (hn : 1 < n) (ho : Odd n) (hc : ¬n.Prime)
-    (hN : n < 3000) :
-    ∃ p : ℕ,
-      p.Prime ∧
-        (p : ℝ) ≤ smallIntervalBound n ∧
-        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) ∧
-        ∀ q : ℕ, q.Prime → ¬PrimeTest.StrongMillerRabinPass n (q : ZMod n) → p ≤ q := by
-  let : NeZero n := ⟨Nat.ne_zero_of_lt hn⟩
-  exact exists_least_prime_reject_of_exists_prime_reject (exists_prime_smallInterval hn ho hc hN)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

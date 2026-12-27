@@ -122,31 +122,6 @@ theorem zero_re_eq_contour_sub_prime {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : D
   unfold contourNonEuler570 rightGamma570
   linarith only [he]
 
-/-- Applying the explicit formula at the main cutoff and both shifted cutoffs
-bounds the arithmetic sum with the signed two-frequency correction. -/
-theorem two_shift_arithmetic_upper {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hn : χ ≠ 1)
-    (hi : χ⁻¹ ≠ 1) {x : ℝ} (hx : 1 ≤ x) (b t k : ℝ) (hb : 1 ≤ x * Real.exp (-b))
-    (ht : 1 ≤ x * Real.exp (-t)) :
-    let W := fun s : ℝ ↦
-      ∑' ρ : ℂ, ‖quarterKernel570.oscillatingZeroTerm χ x ρ‖ * Real.cos (s * ρ.im)
-    let C := fun y : ℝ ↦ contourNonEuler570 χ y - reflectedIntegral570 χ y
-    let S := fun y : ℝ ↦ (∑' n : ℕ, quarterKernel570.summand χ y n).re
-    S x ≤
-      C x + quarterMass570 χ -
-          k *
-            (W b - W t + (C (x * Real.exp (-b)) - S (x * Real.exp (-b))) -
-              (C (x * Real.exp (-t)) - S (x * Real.exp (-t)))) +
-        k ^ 2 * (quarterMass570 χ - W (t - b)) := by
-  intro W C S
-  have h := quarter_zero_shifted_lower hq hG hp hn hi (zero_lt_one.trans_le hx) b t k
-  dsimp only at h
-  rw [zero_re_eq_contour_sub_prime hq hG hp hn hi hb,
-    zero_re_eq_contour_sub_prime hq hG hp hn hi ht,
-    zero_re_eq_contour_sub_prime hq hG hp hn hi hx] at h
-  dsimp only [W, C, S]
-  linarith only [h]
-
 /-- At frequency s ≥ 14/5 the forward sixth-pole prime sum at the shifted
 cutoff equals its level-one sum if the character is trivial at primes through X. -/
 theorem twoShift_forward_eq_principal {q : ℕ} (χ : DirichletCharacter ℂ q) {X s : ℝ} (hX : 0 < X)

@@ -326,71 +326,14 @@ theorem refined_spline_sample_decay {i : ℕ} (hi : 66561 ≤ i) (hj : i + 1 < 2
     hnext, hcur, or_false, ite_false, Nat.sub_add_comm hi, Function.iterate_succ_apply']
   rfl
 
-/-- The first interior sample evaluates the half-step shifted cubic. -/
-theorem refined_spline_first_sample : refinedSplineSample 1 = 754651876 := by decide +kernel
-
 /-- The left endpoint has zero height. -/
 theorem refined_spline_start_zero : refinedSplineSample 0 = 0 := by decide +kernel
 
 /-- The right endpoint has zero height. -/
 theorem refined_spline_end_zero : refinedSplineSample 289280 = 0 := by decide +kernel
 
-/-- The final sample evaluated by the four-control interpolation branch. -/
-theorem refined_spline_last_cubic : refinedSplineSample 66560 = 304711249552554 := by decide +kernel
-
 /-- The first sample after the last control uses the rational bridge. -/
 theorem refined_spline_bridge : refinedSplineSample 66561 = 304696347018533 := by decide +kernel
-
-/-- The first recurrence sample follows the bridge immediately. -/
-theorem refined_spline_first_decay : refinedSplineSample 66562 = 304681469630431 := by
-  decide +kernel
-
-/-- Clearing the denominator of the four Lagrange basis polynomials
-gives the integer numerator used for each interpolated height. -/
-private theorem refined_cubic_num_eq (a b c d t : ℤ) :
-    let z : ℚ := (t : ℚ) / 256
-    ((1000 *
-              (-a * (t - 256) * (t - 512) * (t - 768) + 3 * b * t * (t - 512) * (t - 768) -
-                  3 * c * t * (t - 256) * (t - 768) +
-                d * t * (t - 256) * (t - 512)) :
-            ℤ) :
-          ℚ) /
-        (6 * 256 ^ 3) =
-      1000 *
-        (-(a : ℚ) * (z - 1) * (z - 2) * (z - 3) / 6 + (b : ℚ) * z * (z - 2) * (z - 3) / 2 -
-            (c : ℚ) * z * (z - 1) * (z - 3) / 2 +
-          (d : ℚ) * z * (z - 1) * (z - 2) / 6) := by
-  simp only [Int.cast_add, Int.cast_sub, Int.cast_mul, Int.cast_neg, Int.cast_ofNat]
-  ring
-
-/-- In the interior before the bridge, the executable sample equals the
-four-point rational interpolant rounded to nearest with ties to even. -/
-private theorem refined_spline_cubic_spec {i : ℕ} (hi : 0 < i) (hj : i ≤ 66560) :
-    let k := min ((i + 127) / 128 - 2) (refinedKnots.size - 4)
-    let z : ℚ := ((i : ℚ) - 1 / 2 - 128 * (k : ℚ)) / 128
-    let a := (refinedKnots[k]?.getD 0 : ℚ)
-    let b := (refinedKnots[k + 1]?.getD 0 : ℚ)
-    let c := (refinedKnots[k + 2]?.getD 0 : ℚ)
-    let d := (refinedKnots[k + 3]?.getD 0 : ℚ)
-    let v :=
-      1000 *
-        (-a * (z - 1) * (z - 2) * (z - 3) / 6 + b * z * (z - 2) * (z - 3) / 2 -
-            c * z * (z - 1) * (z - 3) / 2 +
-          d * z * (z - 1) * (z - 2) / 6)
-    refinedSplineSample i =
-      let q := ⌊v⌋
-      let r := v - q
-      if r < 1 / 2 then q else if 1 / 2 < r then q + 1 else q + q % 2 := by
-  have hlast : ¬289280 ≤ i := (hj.trans_lt (by decide : 66560 < 289280)).not_ge
-  simp only [refinedSplineSample, hi.ne', hlast, or_false, ite_false, hj, ite_true]
-  unfold refinedCubicSample refinedCubicNumerator
-  rw [round_quotient_eq _ (by decide : 0 < 6 * 256 ^ 3)]
-  simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
-  rw [refined_cubic_num_eq]
-  simp only [Int.cast_sub, Int.cast_mul, Int.cast_ofNat, Int.cast_one, Int.cast_natCast]
-  have he (k : ℕ) :
-    (2 * (i : ℚ) - 1 - 256 * (k : ℚ)) / 256 = ((i : ℚ) - 1 / 2 - 128 * (k : ℚ)) / 128 := by ring
-  rw [he]
 
 /-- Integer convolution of the interior refined samples, indexed from zero.
 The endpoints have height zero, so they contribute no terms. -/
@@ -642,52 +585,5 @@ private theorem refined_energy_block_append (i m n : ℕ) (a : ℤ) :
     dsimp only
     rw [ih]
     simp only [refinedEnergyBlock, Nat.add_right_comm i 1, add_assoc]
-
-/-- A certificate row supplies a block length, its energy, and the next height. -/
-private abbrev RefinedEnergyRow :=
-  ℕ × ℤ × ℤ
-
-/-- Verify each block independently against its stated energy and next height. -/
-private def checkRefinedEnergy (i : ℕ) (a : ℤ) : List RefinedEnergyRow → Bool
-  | [] => true
-  | (n, e, b) :: rest =>
-    decide (refinedEnergyBlock i a n = (e, b)) && checkRefinedEnergy (i + n) b rest
-
-/-- The total length, energy, and final height recorded by the rows. -/
-private def refinedEnergySummary (a : ℤ) : List RefinedEnergyRow → RefinedEnergyRow
-  | [] => (0, 0, a)
-  | (n, e, b) :: rest =>
-    let (m, f, c) := refinedEnergySummary b rest
-    (n + m, e + f, c)
-
-/-- Checked block rows compose to a single exact energy and final height. -/
-private theorem check_refined_energy_sound (rows : List RefinedEnergyRow) (i : ℕ) (a : ℤ)
-    (h : checkRefinedEnergy i a rows = true) :
-    let (n, e, b) := refinedEnergySummary a rows
-    refinedEnergyBlock i a n = (e, b) := by
-  induction rows generalizing i a with
-  | nil => rfl
-  | cons row rest ih =>
-    rcases row with ⟨m, e, b⟩
-    simp only [checkRefinedEnergy, Bool.and_eq_true, decide_eq_true_eq] at h
-    have ht := ih (i + m) b h.2
-    rcases hsum : refinedEnergySummary b rest with ⟨n, f, c⟩
-    rw [hsum] at ht
-    simp only [refinedEnergySummary, hsum, refined_energy_block_append, h.1, ht]
-
-/-- The first two checked blocks give the exact energy prefix through the
-1024th interior sample, including its product with the next sample. -/
-theorem refined_spline_energy_prefix :
-    (∑ i ∈ Finset.range 1024,
-        (2 * refinedSplineSample (i + 1) ^ 2 +
-          refinedSplineSample (i + 1) * refinedSplineSample (i + 2))) =
-      24138012175468993883457 := by
-  have hc : refinedEnergyBlock 1 754651876 1024 = (24138012175468993883457, -186269327) :=
-    check_refined_energy_sound
-      [(512, 17063315382261879502764, 3082586592), (512, 7074696793207114380693, -186269327)] 1
-      754651876 (by decide +kernel)
-  have h := congrArg Prod.fst (refined_energy_block_eq 1 1024)
-  rw [refined_spline_first_sample, hc] at h
-  simpa only [Nat.add_comm 1, Nat.add_assoc] using h.symm
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

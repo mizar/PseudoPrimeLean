@@ -63,43 +63,6 @@ theorem gaussian_third_boundary_le {L : ℝ} (hL : L ∈ Set.Icc 664 (2657 / 4))
       (by norm_num only : (0 : ℝ) ≤ 65) hψ
   linarith only [h]
 
-/-- Under RH, the signed boundary and principal Abel integral for the
-second K137 cell together cost at most 0.123. -/
-theorem gaussian_second_abel_le (hRH : RiemannHypothesis) {L : ℝ}
-    (hL : L ∈ Set.Icc (1327 / 2) 664) :
-    let y := (1000328278743 / 1000000000000 : ℝ) * L / 2
-    (-4 : ℝ) * (Chebyshev.psi (y ^ 2) - y ^ 2) * quarterWeight656 (y ^ 2) (y ^ 2) -
-        4 *
-          (∫ t in y ^ 2..y ^ 2 * Real.exp (21 / 8),
-            (Chebyshev.psi t - t) * deriv (quarterWeight656 (y ^ 2)) t) ≤
-      0.123 := by
-  intro y
-  have hy : y ∈ Set.Icc (663 / 2) (1329 / 4) :=
-    ⟨by
-      dsimp only [y]; linarith only [hL.1], by
-      dsimp only [y]; linarith only [hL.2]⟩
-  have hb := gaussian_second_boundary_le hL
-  change -4 * (Chebyshev.psi (y ^ 2) - y ^ 2) * quarterWeight656 (y ^ 2) (y ^ 2) ≤ 0.070 at hb
-  linarith only [hb, gaussian_first_integral_le hRH hy]
-
-/-- Under RH, the signed boundary and principal Abel integral for the
-third K137 cell together cost at most 0.127. -/
-theorem gaussian_third_abel_le (hRH : RiemannHypothesis) {L : ℝ} (hL : L ∈ Set.Icc 664 (2657 / 4)) :
-    let y := (125044806547 / 125000000000 : ℝ) * L / 2
-    (-4 : ℝ) * (Chebyshev.psi (y ^ 2) - y ^ 2) * quarterWeight656 (y ^ 2) (y ^ 2) -
-        4 *
-          (∫ t in y ^ 2..y ^ 2 * Real.exp (21 / 8),
-            (Chebyshev.psi t - t) * deriv (quarterWeight656 (y ^ 2)) t) ≤
-      0.127 := by
-  intro y
-  have hy : y ∈ Set.Icc (663 / 2) (1329 / 4) :=
-    ⟨by
-      dsimp only [y]; linarith only [hL.1], by
-      dsimp only [y]; linarith only [hL.2]⟩
-  have hb := gaussian_third_boundary_le hL
-  change -4 * (Chebyshev.psi (y ^ 2) - y ^ 2) * quarterWeight656 (y ^ 2) (y ^ 2) ≤ 0.074 at hb
-  linarith only [hb, gaussian_first_integral_le hRH hy]
-
 /-- Transfer the first K197 cell's signed psi bound to the Abel boundary. -/
 theorem gaussian_k197_first_boundary_le {L : ℝ} (hL : L ∈ Set.Icc (2657 / 4) (2659 / 4)) :
     let y := (500186760939 / 500000000000 : ℝ) * L / 2

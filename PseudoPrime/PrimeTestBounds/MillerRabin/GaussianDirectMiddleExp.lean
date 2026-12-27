@@ -127,13 +127,4 @@ public theorem gaussian_mid_scaled_inv {G k : ℤ} {I : Analysis.IntegerInterval
       _ = ((k : ℝ) * G) / I.lower := div_div_eq_mul_div _ _ _
       _ ≤ (R.upper : ℝ) / G := (div_le_div_iff₀ a g).mpr hru
 
-/-- A positive grid enclosure also supplies the normalized decaying factor
-used with the shared polynomial coefficient rows. -/
-public theorem gaussian_mid_exp_decay (n : ℕ) (k : ℤ) (hk : 0 ≤ k)
-    (hn : 0 < (gaussianMidExpGrid n).lower) :
-    (gaussianMidScaledInv 100000000 k (gaussianMidExpGrid n)).Contains 100000000
-      ((k : ℝ) * Real.exp (-((n : ℝ) / 80))) := by
-  rw [Real.exp_neg, ← div_eq_mul_inv]
-  exact gaussian_mid_scaled_inv (by decide) hk hn (gaussian_mid_exp_grid n)
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

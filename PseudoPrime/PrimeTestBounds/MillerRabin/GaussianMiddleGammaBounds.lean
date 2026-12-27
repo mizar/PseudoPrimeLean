@@ -159,35 +159,6 @@ theorem middle_gamma_mul_le {g l u v : ℝ} (hl : l ≤ g) (hu : g ≤ u) :
     rw [max_eq_right (neg_nonneg.mpr hv')]
     exact (mul_le_mul_of_nonpos_right hl hv').trans_eq (by ring)
 
-/-- The K141 coefficient enclosure bounds the entire signed derivative
-sum; its certified odd orders contribute no interval-width correction. -/
-theorem middle_k141_gamma_sum_le (P : Polynomial ℝ) (z : ℝ) (N D : ℕ) (hD : 0 < D) :
-    let v := fun j : ℕ ↦ ((Polynomial.derivative^[j]) P).eval z
-    let b := middleK141GammaBounds N D
-    (∑ j ∈ Finset.range (P.natDegree + 1), middleGammaDerivCoeff 2 true j * v j) ≤
-      ∑ j ∈ Finset.range (P.natDegree + 1),
-        (((b j).2 : ℝ) * v j + (((b j).2 : ℝ) - ((b j).1 : ℝ)) * max 0 (-v j)) := by
-  intro v b
-  apply Finset.sum_le_sum
-  intro j _
-  obtain ⟨hl, hu⟩ := middle_k141_gamma_bounds N D j hD
-  exact middle_gamma_mul_le hl hu
-
-/-- The K156 coefficient enclosure bounds the entire signed derivative
-sum, with the second forward pole handled separately. -/
-theorem middle_k156_gamma_sum_le (P : Polynomial ℝ) (z : ℝ) (N D : ℕ) (hD : 0 < D) :
-    let v := fun j : ℕ ↦ ((Polynomial.derivative^[j]) P).eval z
-    let b := middleGammaDerivBounds (49 / 20) false N D
-    (∑ j ∈ Finset.range (P.natDegree + 1), middleGammaDerivCoeff (49 / 20) false j * v j) ≤
-      ∑ j ∈ Finset.range (P.natDegree + 1),
-        (((b j).2 : ℝ) * v j + (((b j).2 : ℝ) - ((b j).1 : ℝ)) * max 0 (-v j)) := by
-  intro v b
-  apply Finset.sum_le_sum
-  intro j _
-  obtain ⟨hl, hu⟩ :=
-    middle_gamma_deriv_bounds (a := 49 / 20) (by norm_num only) (by norm_num only) false N D j hD
-  exact middle_gamma_mul_le hl hu
-
 /-- Bound the absolute profile on a centered interval by one Taylor
 coefficient row at the center. This is used for coefficient-width budgets. -/
 theorem middle_poly_center_cap (P : Polynomial ℝ) {c z h : ℝ} (hz : |z - c| ≤ h) :
@@ -205,25 +176,11 @@ even derivative order and no reciprocal-power checks at odd orders. -/
 def middleK141GammaRow (j : ℕ) : ℚ × ℚ :=
   middleK141GammaBounds 16 (10 ^ 16) j
 
-/-- The fixed coefficient grid for K156 bounds both reciprocal spacings,
-with the second pole handled by its independent Taylor polynomial. -/
-@[expose]
-def middleK156GammaRow (j : ℕ) : ℚ × ℚ :=
-  middleGammaDerivBounds (49 / 20) false 16 (10 ^ 16) j
-
 /-- The fixed K141 row encloses every coefficient of the derivative sum. -/
 theorem middle_k141_gamma_row_sound (j : ℕ) :
     ((middleK141GammaRow j).1 : ℝ) ≤ middleGammaDerivCoeff 2 true j ∧
       middleGammaDerivCoeff 2 true j ≤ ((middleK141GammaRow j).2 : ℝ) := by
   exact middle_k141_gamma_bounds 16 (10 ^ 16) j (by norm_num only)
-
-/-- The fixed K156 row encloses every coefficient of the derivative sum. -/
-theorem middle_k156_gamma_row_sound (j : ℕ) :
-    ((middleK156GammaRow j).1 : ℝ) ≤ middleGammaDerivCoeff (49 / 20) false j ∧
-      middleGammaDerivCoeff (49 / 20) false j ≤ ((middleK156GammaRow j).2 : ℝ) := by
-  exact
-    middle_gamma_deriv_bounds (by norm_num only) (by norm_num only) false 16 (10 ^ 16) j
-      (by norm_num only)
 
 /-- Centering a polynomial commutes with every ordinary derivative,
 allowing all derivative bounds on a cell to use the same translated row. -/
@@ -371,17 +328,6 @@ theorem middle_gamma_width_dot_le (P : Polynomial ℚ) (c h : ℚ) (b : ℕ → 
     Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.succ_le_succ hN))
       (fun k hk _ ↦ mul_nonneg (abs_nonneg _) (hw₀ k (Nat.le_of_lt_succ (Finset.mem_range.mp hk))))
 
-/-- The width of the K156 coefficient interval can be checked from the
-two tail widths alone at each positive order. -/
-theorem middle_k156_gamma_width_succ (j : ℕ) :
-    (middleK156GammaRow (j + 1)).2 - (middleK156GammaRow (j + 1)).1 ≤
-      gammaPoleGridWidth (9 / 2 - 49 / 20) j 16 (10 ^ 16) +
-        gammaPoleGridWidth (49 / 20 + 1 / 2) j 16 (10 ^ 16) := by
-  have h := gamma_higher_grid_width (49 / 20) j 16 (10 ^ 16) (by norm_num only) (by norm_num only)
-  simp only [middleK156GammaRow, middleGammaDerivBounds]
-  rw [add_sub_add_right_eq_sub, ← sub_div]
-  simpa only [Int.cast_sub] using h
-
 /-- The width of the K141 coefficient interval vanishes at odd order
 and is bounded by twice the single tail width at even order. -/
 theorem middle_k141_gamma_width_succ (j : ℕ) :
@@ -401,15 +347,6 @@ def middleK141GammaWidth : ℕ → ℚ
   | 0 => gammaZeroWidth 2
   | j + 1 => if Odd (j + 1) then 0 else 2 * gammaPoleGridWidth (5 / 2) j 16 (10 ^ 16)
 
-/-- Cheap width majorants for K156. The two reciprocal-power tail widths
-are added at each positive order. -/
-@[expose]
-def middleK156GammaWidth : ℕ → ℚ
-  | 0 => gammaZeroWidth (49 / 20)
-  | j + 1 =>
-    gammaPoleGridWidth (9 / 2 - 49 / 20) j 16 (10 ^ 16) +
-      gammaPoleGridWidth (49 / 20 + 1 / 2) j 16 (10 ^ 16)
-
 /-- The K141 width majorant covers every checked coefficient. -/
 theorem middle_k141_gamma_width_le (j : ℕ) :
     (middleK141GammaRow j).2 - (middleK141GammaRow j).1 ≤ middleK141GammaWidth j := by
@@ -418,15 +355,6 @@ theorem middle_k141_gamma_width_le (j : ℕ) :
     simp only [middleK141GammaRow, middleK141GammaBounds, middleGammaDerivBounds,
       middleK141GammaWidth, add_sub_add_right_eq_sub, gamma_zero_width_eq, le_refl]
   | succ j => exact middle_k141_gamma_width_succ j
-
-/-- The K156 width majorant covers every checked coefficient. -/
-theorem middle_k156_gamma_width_le (j : ℕ) :
-    (middleK156GammaRow j).2 - (middleK156GammaRow j).1 ≤ middleK156GammaWidth j := by
-  cases j with
-  | zero =>
-    simp only [middleK156GammaRow, middleGammaDerivBounds, middleK156GammaWidth,
-      add_sub_add_right_eq_sub, gamma_zero_width_eq, le_refl]
-  | succ j => exact middle_k156_gamma_width_succ j
 
 /-- Compute radius weights from width majorants, with no evaluation of
 the reciprocal or digamma prefixes used in the original coefficient endpoints. -/

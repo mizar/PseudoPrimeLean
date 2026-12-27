@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK141LowerCharge
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK156LowerCharge
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleTailCert
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianDirectMiddleRange
 
@@ -74,42 +73,6 @@ public theorem middle_k141_remainder_le (hRH : RiemannHypothesis) {x : ℝ} (hl 
         simpa only [Rat.cast_one] using
           (Rat.cast_le (K := ℝ)).mpr (by decide +kernel : middleK141Norm ≤ 1))
       (by norm_num only) (by norm_num only) hl hv
-  rw [hd] at he
-  dsimp only
-  linarith only [hh, he]
-
-/-- The K156 nonspectral remainder on its cutoff interval uses the checked lower,
-upper and cutoff-boundary caps. -/
-public theorem middle_k156_remainder_le (hRH : RiemannHypothesis) {x : ℝ} (hl : 24 ≤ x)
-    (hr : x ≤ 121 / 4) :
-    let B := middleK156Profile.map (Rat.castHom ℝ)
-    let V := fun u : ℝ ↦ u ^ (39 / 20 : ℝ) * B.eval (7 / 2 - Real.log u)
-    let F := fun u ↦ u * deriv V u
-    let c :=
-      (middleK156Norm : ℝ) * Real.exp (-(49 / 20 : ℝ) * (x + 7 / 2)) * Real.exp ((39 / 20 : ℝ) * x)
-    let X := Real.exp x
-    c *
-        |principalErrorFunctional (deriv F) gaussianLogZetaRemainder (F 1) X (Real.exp (7 / 2)) +
-            3 * (∫ u in (0 : ℝ)..X⁻¹, (X * u - gaussianLogZetaConstant) * deriv F u)| ≤
-      41 / 1000 := by
-  have hκ : 0 ≤ (middleK156Norm : ℝ) := Rat.cast_nonneg.mpr (by decide +kernel)
-  have h :=
-    middle_physical_remainder_le (middleK156Profile.map (Rat.castHom ℝ)) hRH (s := 49 / 20) (b :=
-      7 / 2) (L := 1 / 10 ^ 6) (U := 1 / 25) hκ (by norm_num only) (by norm_num only)
-      ((by norm_num only : (0 : ℝ) ≤ 24).trans hl)
-  have hd : (49 / 20 - 1 / 2 : ℝ) = 39 / 20 := by norm_num only
-  dsimp only at h
-  rw [hd] at h
-  have hh :=
-    h (by simpa only [hd] using middle_k156_lower_charge hl)
-      (by simpa only [hd] using middle_k156_upper_charge hl hr)
-  have he :=
-    middle_cutoff_charge_le (s := 49 / 20) (b := 7 / 2) hκ
-      (by
-        simpa only [Rat.cast_one] using
-          (Rat.cast_le (K := ℝ)).mpr (by decide +kernel : middleK156Norm ≤ 1))
-      (by norm_num only) (by norm_num only) ((by norm_num only : (20 : ℝ) ≤ 24).trans hl)
-      middle_k156_edge_le
   rw [hd] at he
   dsimp only
   linarith only [hh, he]
@@ -185,33 +148,6 @@ public theorem middle_k141_principal_le (hRH : RiemannHypothesis) {x : ℝ} (hl 
   rw [hd, he] at h
   exact
     (h (middle_k141_spectral_le hRH (Real.exp_pos x)) (middle_k141_remainder_le hRH hl hr)).trans
-      (by norm_num only)
-
-/-- The K156 principal Abel error, with the lower boundary shown separately,
-is bounded uniformly on the physical cutoff interval under RH. -/
-public theorem middle_k156_principal_le (hRH : RiemannHypothesis) {x : ℝ} (hl : 24 ≤ x)
-    (hr : x ≤ 121 / 4) :
-    let B := middleK156Profile.map (Rat.castHom ℝ)
-    let X := Real.exp x
-    let k := (middleK156Norm : ℝ) * Real.exp (-(49 / 20 : ℝ) * (x + 7 / 2))
-    let P := fun t ↦ t * deriv (middlePrincipalWeight B k (x + 7 / 2) (39 / 20)) t
-    let H := fun t ↦
-      AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t -
-          (t - Real.log (2 * Real.pi) * Real.log t) +
-        1
-    |middleTruncPrincipal P H X (X * Real.exp (7 / 2)) - 3 * (gaussianLogZetaConstant - 1) * P 1| ≤
-      94703 / 10 ^ 6 := by
-  have hd : (49 / 20 - 1 / 2 : ℝ) = 39 / 20 := by norm_num only
-  have he : (-(49 / 20) * (7 / 2) : ℝ) = -(343 / 40) := by norm_num only
-  have h :=
-    middle_principal_of_caps _ hRH (κ := (middleK156Norm : ℝ)) (s := 49 / 20) (b := 7 / 2) (x := x)
-      (A := 53703 / 10 ^ 6) (R := 41 / 1000) (Rat.cast_nonneg.mpr (by decide +kernel))
-      (by norm_num only) (by norm_num only) ((by norm_num only : (0 : ℝ) ≤ 24).trans hl)
-      middle_k156_profile_jet.1 middle_k156_profile_jet.2
-  dsimp only at h
-  rw [hd, he] at h
-  exact
-    (h (middle_k156_spectral_le hRH (Real.exp_pos x)) (middle_k156_remainder_le hRH hl hr)).trans
       (by norm_num only)
 
 /-- Transfer a scalar Abel error bound to the weighted principal prime-power
@@ -298,71 +234,6 @@ public theorem middle_k141_principal_sum (hRH : RiemannHypothesis) {x : ℝ} (hl
   have hb : ((7 / 2 : ℝ) / 2) = 7 / 4 := by norm_num only
   rw [he, hb] at hs
   have hδ := mul_le_mul_of_nonneg_left (k141_delta_of_caps hp hK) (Real.exp_nonneg (x / 2))
-  rw [hs] at hh
-  dsimp only
-  linarith only [hh, hδ]
-
-/-- The K156 principal prime-power sum has the stated lower bound throughout
-its physical cutoff interval under RH. -/
-public theorem middle_k156_principal_sum (hRH : RiemannHypothesis) {x : ℝ} (hl : 24 ≤ x)
-    (hr : x ≤ 121 / 4) :
-    let z := x + 7 / 2
-    let X := Real.exp x
-    let Z := Real.exp z
-    let k := (middleK156Norm : ℝ) * Real.exp (-(49 / 20 : ℝ) * z)
-    let W := middlePrincipalWeight (middleK156Profile.map (Rat.castHom ℝ)) k z (39 / 20)
-    let c := Real.log (2 * Real.pi)
-    let M := (middleMomentPoly middleK156Profile (59 / 20) 0).map (Rat.castHom ℝ)
-    (Real.exp (x / 2) * (72170932589 / 10 ^ 11) - 3 * (k * M.eval z)) +
-          4 * (W X * (Chebyshev.psi X - X + c)) +
-          3 * (1 - c) * W 1 +
-          3 * (gaussianLogZetaConstant - 1) * (1 * deriv W 1) -
-        94703 / 10 ^ 6 ≤
-      4 * (∑ n ∈ Finset.Ioc 0 ⌊X⌋₊, ArithmeticFunction.vonMangoldt n * W n) -
-        (∑ n ∈ Finset.Ioc 0 ⌊Z⌋₊, ArithmeticFunction.vonMangoldt n * W n) := by
-  have hx := (by norm_num only : (0 : ℝ) ≤ 24).trans hl
-  have hz : Real.exp (x + 7 / 2) = Real.exp x * Real.exp (7 / 2) := Real.exp_add _ _
-  have h :=
-    middle_principal_sum_lower (middleK156Profile.map (Rat.castHom ℝ))
-      ((middleK156Norm : ℝ) * Real.exp (-(49 / 20 : ℝ) * (x + 7 / 2))) (x + 7 / 2) (39 / 20)
-      (Real.exp x) (94703 / 10 ^ 6) (Real.one_le_exp hx)
-      (Real.exp_le_exp.mpr (le_add_of_nonneg_right (by norm_num only))) middle_k156_profile_jet.1
-      middle_k156_profile_jet.2
-  dsimp only at h
-  have hh := h (by simpa only [hz] using middle_k156_principal_le hRH hl hr)
-  have hs :=
-    middle_principal_main_slope middleK156Profile (middleK156Norm : ℝ) (7 / 2) x (σ := 59 / 20)
-      (by norm_num only) hx (by norm_num only)
-  dsimp only at hs
-  have ha : (((59 / 20 : ℚ) : ℝ) - 1 / 2) = 49 / 20 := by
-    norm_num only [Rat.cast_div, Rat.cast_ofNat]
-  have hd : (((59 / 20 : ℚ) : ℝ) - 1) = 39 / 20 := by norm_num only [Rat.cast_div, Rat.cast_ofNat]
-  rw [ha, hd] at hs
-  let M := (middleMomentPoly middleK156Profile (59 / 20) 0).map (Rat.castHom ℝ)
-  have hp : (212966675878402 / 10 ^ 9 : ℝ) ≤ M.eval (7 / 2) := by
-    have hm :=
-      Polynomial.eval_map_apply (p := middleMomentPoly middleK156Profile (59 / 20) 0)
-        (Rat.castHom ℝ) (7 / 2 : ℚ)
-    have he :
-      M.eval (7 / 2) =
-        (((middleMomentPoly middleK156Profile (59 / 20) 0).eval (7 / 2) : ℚ) : ℝ) := by
-      simpa only [Rat.coe_castHom, Rat.cast_div, Rat.cast_ofNat] using hm
-    rw [he]
-    simpa only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow] using
-      (Rat.cast_le (K := ℝ)).mpr middle_k156_principal_slope.1
-  have hK : (middleK156Norm : ℝ) * M.eval 0 ≤ 60114635943415 / 10 ^ 15 := by
-    have hm :=
-      Polynomial.eval_map_apply (p := middleMomentPoly middleK156Profile (59 / 20) 0)
-        (Rat.castHom ℝ) (0 : ℚ)
-    have he : M.eval 0 = (((middleMomentPoly middleK156Profile (59 / 20) 0).eval (0) : ℚ) : ℝ) := by
-      simpa only [Rat.coe_castHom, Rat.cast_zero] using hm
-    rw [he]
-    simpa only [Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow] using
-      (Rat.cast_le (K := ℝ)).mpr middle_k156_principal_slope.2
-  have he : (-(49 / 20 : ℝ) * (7 / 2)) = -(343 / 40) := by norm_num only
-  have hb : ((7 / 2 : ℝ) / 2) = 7 / 4 := by norm_num only
-  rw [he, hb] at hs
-  have hδ := mul_le_mul_of_nonneg_left (k156_delta_of_caps hp hK) (Real.exp_nonneg (x / 2))
   rw [hs] at hh
   dsimp only
   linarith only [hh, hδ]

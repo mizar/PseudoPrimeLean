@@ -34,44 +34,6 @@ theorem spline_knot_envelope_le {T F : ℝ} (hlo : -1 / 3 ≤ T) (hhi : T ≤ 1)
           linarith only [h])
   · exact (min_le_left _ _).trans (by simpa only [one_mul] using mul_le_mul_of_nonpos_right hhi hF)
 
-/-- Interpolating the worst endpoint multiples gives a lower bound on the
-trace times the interpolated spline value throughout a grid cell. This is
-the signed envelope needed for arguments below the cutoff. -/
-theorem spline_cell_envelope_le {T A B t : ℝ} (hlo : -1 / 3 ≤ T) (hhi : T ≤ 1) (ht₀ : 0 ≤ t)
-    (ht₁ : t ≤ 1) : (1 - t) * min A (-A / 3) + t * min B (-B / 3) ≤ T * ((1 - t) * A + t * B) := by
-  calc
-    _ ≤ (1 - t) * (T * A) + t * (T * B) :=
-      add_le_add (mul_le_mul_of_nonneg_left (spline_knot_envelope_le hlo hhi) (sub_nonneg.mpr ht₁))
-        (mul_le_mul_of_nonneg_left (spline_knot_envelope_le hlo hhi) ht₀)
-    _ = _ := by rw [mul_add, mul_left_comm T (1 - t), mul_left_comm T t]
-
-/-- In a finite prime-power sum, points at or below the cutoff keep their
-original spline values. Above the cutoff, the signed cell envelope gives a
-lower bound after multiplication by any nonnegative prime-power weight. -/
-theorem spline_prime_sum_lower (M : Finset ℕ) (X : ℝ) (F H : ℝ → ℝ) (T W : ℕ → ℝ)
-    (hW : ∀ m ∈ M, 0 ≤ W m) (hT : ∀ m ∈ M, -1 / 3 ≤ T m ∧ T m ≤ 1)
-    (hpass :
-      ∀ m ∈ M, (m : ℝ) ≤ X → T m = 1 ∧ H (Real.log X - Real.log m) = F (Real.log X - Real.log m))
-    (hcell :
-      ∀ m ∈ M,
-        X < (m : ℝ) →
-          ∃ A B t : ℝ,
-            0 ≤ t ∧
-              t ≤ 1 ∧
-              F (Real.log X - Real.log m) = (1 - t) * A + t * B ∧
-              H (Real.log X - Real.log m) ≤ (1 - t) * min A (-A / 3) + t * min B (-B / 3)) :
-    (∑ m ∈ M, W m * H (Real.log X - Real.log m)) ≤
-      ∑ m ∈ M, W m * (T m * F (Real.log X - Real.log m)) := by
-  apply Finset.sum_le_sum
-  intro m hm
-  apply mul_le_mul_of_nonneg_left _ (hW m hm)
-  rcases le_or_gt (m : ℝ) X with hle | hgt
-  · obtain ⟨ht, hF⟩ := hpass m hm hle
-    rw [ht, one_mul, hF]
-  · obtain ⟨A, B, t, ht₀, ht₁, hF, hH⟩ := hcell m hm hgt
-    rw [hF]
-    exact hH.trans (spline_cell_envelope_le (hT m hm).1 (hT m hm).2 ht₀ ht₁)
-
 /-- The mean of the three pair characters at their original levels. This
 trace retains the character values at nonunits of the full triple modulus. -/
 noncomputable def splinePairTrace {p q r : ℕ} (hp : Odd p) (hq : Odd q) (hr : Odd r) (m : ℕ) : ℝ :=
@@ -113,34 +75,6 @@ theorem spline_pair_trace_one {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [
   have hc := character_one_on_initial_interval (fun l hl hle ↦ (h l hl (hnat l hle)).2.2) m hm hB
   rw [splinePairTrace, ha, hb, hc, Complex.one_re]
   norm_num only
-
-/-- The prime-power sum for a passing uniform triple dominates the unsigned
-envelope sum. The von Mangoldt weight divided by the square root is
-nonnegative, and the three pair characters supply the required trace bounds. -/
-theorem spline_ukt_prime_sum_lower {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p)
-    (hq : Odd q) (hr : Odd r) (X : ℝ) (M : Finset ℕ) (F H : ℝ → ℝ)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
-    (hM : ∀ m ∈ M, 0 < m) (heq : ∀ u : ℝ, 0 ≤ u → H u = F u) (hX : 0 < X)
-    (hcell :
-      ∀ u : ℝ,
-        u < 0 →
-          ∃ A B t : ℝ,
-            0 ≤ t ∧
-              t ≤ 1 ∧
-              F u = (1 - t) * A + t * B ∧ H u ≤ (1 - t) * min A (-A / 3) + t * min B (-B / 3)) :
-    (∑ m ∈ M, (ArithmeticFunction.vonMangoldt m / Real.sqrt m) * H (Real.log X - Real.log m)) ≤
-      ∑ m ∈ M,
-        (ArithmeticFunction.vonMangoldt m / Real.sqrt m) *
-          (splinePairTrace hp hq hr m * F (Real.log X - Real.log m)) := by
-  apply spline_prime_sum_lower M X F H (splinePairTrace hp hq hr)
-  · exact fun m _ ↦ div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.sqrt_nonneg m)
-  · exact fun m _ ↦ spline_pair_trace_bounds hp hq hr m
-  · exact fun m hm hle ↦
-      ⟨spline_pair_trace_one hn ho hu hprod hp hq hr hpass (hM m hm) hle,
-        heq _ (sub_nonneg.mpr (Real.log_le_log (Nat.cast_pos.mpr (hM m hm)) hle))⟩
-  · exact fun m _ hlt ↦ hcell _ (sub_neg.mpr (Real.log_lt_log hX hlt))
 
 /-- For a passing uniform triple, a pointwise clipped envelope bounds
 the signed prime-power sum below. This applies to cubic and refined
@@ -281,18 +215,6 @@ theorem cubic_bernstein_refined_lower (a b c d x y t : ℝ) (hx : x ∈ Set.Icc 
         (mul_le_mul_of_nonneg_left (cubic_blossom_lower a b c d y y y hy hy hy) (pow_nonneg ht.1 _))
   · rw [cubic_bernstein_restrict]
     exact cubic_bernstein_lower _ _ _ _ t ht
-
-/-- The refined negative-side cubic is a pointwise lower bound for the
-signed spline value for every admissible three-character trace. -/
-theorem cubic_bernstein_refined_trace (a b c d x y t T : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1)
-    (hy : y ∈ Set.Icc (0 : ℝ) 1) (ht : t ∈ Set.Icc (0 : ℝ) 1) (hlo : -1 / 3 ≤ T) (hhi : T ≤ 1) :
-    cubicBernstein (splineLowerControl (cubicBlossom a b c d x x x))
-        (splineLowerControl (cubicBlossom a b c d x x y))
-        (splineLowerControl (cubicBlossom a b c d x y y))
-        (splineLowerControl (cubicBlossom a b c d y y y)) t ≤
-      T * cubicBernstein a b c d ((1 - t) * x + t * y) := by
-  exact
-    (cubic_bernstein_refined_lower a b c d x y t hx hy ht).2.trans (spline_knot_envelope_le hlo hhi)
 
 /-- All four cubic Bernstein basis functions have integral one quarter
 on the unit interval. -/
@@ -677,31 +599,6 @@ theorem cubic_gain_dyadic_block {a b c d sign slope : ℚ} (first len : ℕ) (hl
   change (∑ i ∈ Finset.range len, cubicRefinementGain a b c d (x i) (x (i + 1))) = _
   linear_combination -128 * h
 
-/-- Clipping after restriction cannot decrease any control compared with
-restricting the already clipped controls. -/
-private theorem rat_blossom_gain_nonneg (a b c d p q r : ℚ) (hp : (p : ℝ) ∈ Set.Icc (0 : ℝ) 1)
-    (hq : (q : ℝ) ∈ Set.Icc (0 : ℝ) 1) (hr : (r : ℝ) ∈ Set.Icc (0 : ℝ) 1) :
-    0 ≤
-      ratLowerControl (ratCubicBlossom a b c d p q r) -
-        ratCubicBlossom (ratLowerControl a) (ratLowerControl b) (ratLowerControl c)
-          (ratLowerControl d) p q r := by
-  apply (Rat.cast_nonneg (K := ℝ)).mp
-  simp only [Rat.cast_sub, rat_lower_control_cast, rat_cubic_blossom_cast]
-  exact sub_nonneg.mpr (cubic_blossom_lower a b c d p q r hp hq hr)
-
-/-- Every exact control gain on a subcell of the unit interval is
-nonnegative. This permits dropping unchecked cells in a lower certificate. -/
-theorem cubic_refinement_gain_nonneg (a b c d x y : ℚ) (hx : (x : ℝ) ∈ Set.Icc (0 : ℝ) 1)
-    (hy : (y : ℝ) ∈ Set.Icc (0 : ℝ) 1) : 0 ≤ cubicRefinementGain a b c d x y := by
-  unfold cubicRefinementGain
-  exact
-    add_nonneg
-      (add_nonneg
-        (add_nonneg (rat_blossom_gain_nonneg a b c d x x x hx hx hx)
-          (rat_blossom_gain_nonneg a b c d x x y hx hx hy))
-        (rat_blossom_gain_nonneg a b c d x y y hx hy hy))
-      (rat_blossom_gain_nonneg a b c d y y y hy hy hy)
-
 /-- The exact rational gain computes the control sum in the weighted
 integral estimate on a normalized subcell. -/
 theorem cubic_refinement_rat_integral (a b c d x y : ℚ) (hx : (x : ℝ) ∈ Set.Icc (0 : ℝ) 1)
@@ -730,30 +627,6 @@ theorem spline_exp_taylor_le {v : ℚ} (hv : 0 ≤ v) (n : ℕ) :
     (splineExpTaylor v n : ℝ) ≤ Real.exp v := by
   simpa only [splineExpTaylor, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast] using
     (Real.sum_le_exp_of_nonneg ((Rat.cast_nonneg (K := ℝ)).mpr hv) n)
-
-/-- On a unit subcell, the rational exponential series at its lower
-exponent bounds the weight everywhere, so it can multiply the
-rational control gain in the integral estimate. -/
-theorem cubic_refinement_exp_integral (a b c d x y u v : ℚ) (n : ℕ)
-    (hx : (x : ℝ) ∈ Set.Icc (0 : ℝ) 1) (hy : (y : ℝ) ∈ Set.Icc (0 : ℝ) 1) (hv : 0 ≤ v)
-    (hvu : v ≤ u) :
-    let H (t : ℝ) :=
-      cubicBernstein (splineLowerControl a) (splineLowerControl b) (splineLowerControl c)
-        (splineLowerControl d) ((1 - t) * (x : ℝ) + t * (y : ℝ))
-    let K (t : ℝ) :=
-      cubicBernstein (splineLowerControl (cubicBlossom a b c d x x x))
-        (splineLowerControl (cubicBlossom a b c d x x y))
-        (splineLowerControl (cubicBlossom a b c d x y y))
-        (splineLowerControl (cubicBlossom a b c d y y y)) t
-    ((splineExpTaylor v n * cubicRefinementGain a b c d x y / 4 : ℚ) : ℝ) ≤
-      ∫ t in (0 : ℝ)..1, Real.exp ((1 - t) * (u : ℝ) + t * (v : ℝ)) * (K t - H t) := by
-  have hw : Continuous (fun t : ℝ ↦ Real.exp ((1 - t) * (u : ℝ) + t * (v : ℝ))) := by fun_prop
-  have hm (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
-    (splineExpTaylor v n : ℝ) ≤ Real.exp ((1 - t) * (u : ℝ) + t * (v : ℝ)) := by
-    have he := mul_nonneg (sub_nonneg.mpr ht.2) (sub_nonneg.mpr ((Rat.cast_le (K := ℝ)).mpr hvu))
-    exact (spline_exp_taylor_le hv n).trans (Real.exp_le_exp.mpr (by nlinarith only [he]))
-  simpa only [Rat.cast_div, Rat.cast_mul, Rat.cast_ofNat] using
-    cubic_refinement_rat_integral a b c d x y hx hy _ hw hm
 
 /-- A negative grid cell ends at `-13/2 + (j+1)/10240`.
 The Taylor sum at that endpoint bounds the exponential weight at every

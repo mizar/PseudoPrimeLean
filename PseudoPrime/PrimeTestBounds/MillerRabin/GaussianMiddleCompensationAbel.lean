@@ -74,60 +74,6 @@ private theorem middle_log_mem {X b l r t : ℝ} (hX : 0 < X)
     (Real.le_log_iff_exp_le hp).mpr ((le_div_iff₀ hX).mpr (by simpa only [mul_comm] using ht.1))
   exact ⟨by linarith only [hu], by linarith only [hl]⟩
 
-/-- Sum the RH Abel bound over matching log polynomial pieces with vanishing
-outer endpoints and one common variation coefficient. -/
-public theorem middle_comp_poly_partition (hRH : RiemannHypothesis) (k : ℕ) (u : ℕ → ℝ)
-    (hu : Antitone u) (Q : ℕ → Polynomial ℝ) {X b a : ℝ} (hX : 0 < X)
-    (ha : 1000000 ≤ X * Real.exp (b - u 0)) (C : ℝ → ℝ)
-    (hm : ∀ j < k, ∀ v ∈ Set.Icc (u (j + 1)) (u j), (Q j).eval v = C v) (h0 : C (u 0) = 0)
-    (hk : C (u k) = 0) :
-    let x := fun j ↦ X * Real.exp (b - u j)
-    let F := fun t : ℝ ↦
-      t ^ (-(1 / 2) : ℝ) * Real.exp (-a * (b - Real.log (t / X))) * C (b - Real.log (t / X))
-    (∑ n ∈ Finset.Ioc ⌊x 0⌋₊ ⌊x k⌋₊, ArithmeticFunction.vonMangoldt n * F n) ≤
-      ∑ j ∈ Finset.range k,
-        ((Real.sqrt X * Real.exp (b / 2)) *
-            (∫ v in u (j + 1)..u j, Real.exp (-(a + 1 / 2) * v) * (Q j).eval v) +
-          Real.log (x k) ^ 2 / 24 *
-            (∫ v in u (j + 1)..u j,
-              Real.exp (-a * v) * |(a - 1 / 2) * (Q j).eval v - (Q j).derivative.eval v|)) := by
-  intro x F
-  let f := fun j ↦ gaussianCompensationWeight (Q j) X b a
-  have hx : Monotone x := fun i j hij ↦
-    mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (sub_le_sub_left (hu hij) b)) hX.le
-  have hp (j : ℕ) : 0 < x j := mul_pos hX (Real.exp_pos _)
-  have he (j : ℕ) : b - Real.log (x j / X) = u j := by
-    dsimp only [x]
-    rw [mul_div_cancel_left₀ _ hX.ne', Real.log_exp, sub_sub_cancel]
-  have hm' : ∀ j < k, ∀ t ∈ Set.Icc (x j) (x (j + 1)), f j t = F t := by
-    intro j hj t ht
-    simp only [f, F, gaussianCompensationWeight, hm j hj _ (middle_log_mem hX ht)]
-  have hz (j : ℕ) (hj : C (u j) = 0) : F (x j) = 0 := by simp only [F, he, hj, mul_zero]
-  have H :=
-    gaussian_compensation_partition hRH k x hx ha F f hm'
-      (fun j _ t ht ↦
-        (gaussian_compensation_hasDerivAt (Q j) (b := b) (a := a) hX
-            ((hp j).trans_le ht.1)).differentiableAt)
-      (fun j _ ↦ gaussian_compensation_deriv_integrable (Q j) hX (hp j)) (hz 0 h0) (hz k hk)
-  refine H.trans (Finset.sum_le_sum fun j hj ↦ ?_)
-  have hstep := hu (Nat.le_succ j)
-  have hB := hx (Nat.succ_le_of_lt (Finset.mem_range.mp hj))
-  have h1 : 1 ≤ x (j + 1) :=
-    (by norm_num only : (1 : ℝ) ≤ 1000000).trans (ha.trans (hx (Nat.zero_le _)))
-  have hlog0 := Real.log_nonneg h1
-  have hlog := Real.log_le_log (hp _) hB
-  have hsq := (sq_le_sq₀ hlog0 (hlog0.trans hlog)).mpr hlog
-  have hv :
-    0 ≤
-      ∫ v in u (j + 1)..u j,
-        Real.exp (-a * v) * |(a - 1 / 2) * (Q j).eval v - (Q j).derivative.eval v| :=
-    intervalIntegral.integral_nonneg hstep (fun v _ ↦ mul_nonneg (Real.exp_pos _).le (abs_nonneg _))
-  dsimp only [x, f] at hsq ⊢
-  rw [gaussian_compensation_main_cell _ hX hstep, gaussian_compensation_variation_cell _ hX hstep]
-  exact
-    add_le_add le_rfl
-      (mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hsq (by norm_num only)) hv)
-
 /-- The physical Mangoldt weight of a log-coordinate compensation function. -/
 @[expose]
 public noncomputable def middleCompWeight (C : ℝ → ℝ) (X b a t : ℝ) : ℝ :=

@@ -57,21 +57,4 @@ theorem refined_weight_integral_eq {a : ℝ} (ha : 1 ≤ a) :
   norm_num only
   ring
 
-/-- Under RH, evaluate the weight integral in the Euler upper bound at 1000. -/
-theorem refined_euler_upper_1000_explicit (hRH : RiemannHypothesis) :
-    (∑' m : ℕ, ArithmeticFunction.vonMangoldt m * refinedSixEulerWeight m) <
-      (13107 / 5000 : ℝ) + refinedEulerRealWeight 1000 * (1000 - Chebyshev.psi 1000) +
-        refinedEulerSlope 1000 *
-          (AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum 1000 - 1000) +
-        (1000 : ℝ) ^ (-(29 / 50 : ℝ)) / 8 *
-          (3 / (29 / 50 : ℝ) +
-            (81 / 25 : ℝ) * (Real.log 1000 / (29 / 50 : ℝ) + 1 / (29 / 50 : ℝ) ^ 2) +
-            (729 / 625 : ℝ) *
-              ((Real.log 1000) ^ 2 / (29 / 50 : ℝ) + 2 * Real.log 1000 / (29 / 50 : ℝ) ^ 2 +
-                2 / (29 / 50 : ℝ) ^ 3)) +
-        (1 / 20 : ℝ) * (∫ t in Set.Ioi (1000 : ℝ), Real.sqrt t * refinedEulerVariation t) := by
-  have h := refined_euler_upper_1000 hRH
-  rw [refined_weight_integral_eq (by norm_num only : (1 : ℝ) ≤ 1000)] at h
-  exact h
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

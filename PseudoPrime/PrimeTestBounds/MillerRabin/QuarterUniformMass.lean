@@ -6,8 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerMassCertified
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleGammaPrecise
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerTotal
 
 /-! # Three-character zero mass with the full variable Euler prefix -/
 

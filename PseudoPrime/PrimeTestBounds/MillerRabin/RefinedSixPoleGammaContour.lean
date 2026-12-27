@@ -16,45 +16,6 @@ public import PseudoPrime.LLS.PaperStatements.MellinKernelGammaPositiveScale
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- The Gamma-factor logarithmic derivative times the sixth-pole kernel and
-positive scale power is differentiable throughout the closed nonnegative strip.
-The Gamma argument has positive real part and the kernel pole lies to the left. -/
-theorem refined_gamma_integrand_differentiable {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    {x : ℝ} (hx : 0 < x) {z : ℂ} (hz : 0 ≤ z.re) :
-    DifferentiableAt ℂ
-      (fun s : ℂ ↦
-        logDeriv χ.gammaFactor (s + 1 / 2) * (refinedSixPoleKernel.function s * (x : ℂ) ^ s))
-      z := by
-  have hh : (1 / 2 : ℂ) = (((1 / 2 : ℝ)) : ℂ) := by
-    push_cast; ring
-  have hpos : 0 < (z + 1 / 2).re := by
-    rw [hh, Complex.add_re, Complex.ofReal_re]
-    linarith only [hz]
-  have ha := AnalyticNumberTheory.DirichletL.analyticAt_gammaFactor_of_re_pos χ hpos
-  have hn := AnalyticNumberTheory.DirichletL.gammaFactor_ne_zero_of_re_pos χ hpos
-  have hg : DifferentiableAt ℂ (fun s : ℂ ↦ logDeriv χ.gammaFactor (s + 1 / 2)) z :=
-    (ha.deriv.div ha hn).differentiableAt.comp z (differentiableAt_id.add_const _)
-  have hden : z + (27 / 25 : ℂ) ≠ 0 := by
-    intro h
-    have h27 : (27 / 25 : ℂ) = (((27 / 25 : ℝ)) : ℂ) := by
-      push_cast; ring
-    rw [h27] at h
-    have h' := congrArg Complex.re h
-    simp only [Complex.add_re, Complex.ofReal_re, Complex.zero_re] at h'
-    linarith only [hz, h']
-  have hk : DifferentiableAt ℂ refinedSixPoleKernel.function z := by
-    have he :
-      refinedSixPoleKernel.function = fun s : ℂ ↦
-        ((27 / 25 : ℂ) ^ 5) * (Complex.exp ((21 / 8 : ℂ) * s) / (s + 27 / 25) ^ 6) :=
-      funext refined_six_pole_function
-    rw [he]
-    fun_prop (disch := exact pow_ne_zero 6 hden)
-  exact
-    hg.mul
-      (hk.mul
-        ((differentiable_id.const_cpow
-            (Or.inl (Complex.ofReal_ne_zero.mpr hx.ne'))).differentiableAt))
-
 /-- On every vertical line between the center and `9/16`, the Gamma-factor
 integrand is absolutely integrable. The admissible Mellin-kernel estimate
 controls the logarithmic Gamma growth. -/
@@ -82,81 +43,6 @@ and the positive scale power. Its vertical integrals form the Gamma contour cost
 noncomputable def refinedGammaIntegrand {q : ℕ} (χ : DirichletCharacter ℂ q) (x : ℝ) (s : ℂ) : ℂ :=
   logDeriv χ.gammaFactor (s + 1 / 2) * (refinedSixPoleKernel.function s * (x : ℂ) ^ s)
 
-/-- The `9/16` Gamma line equals the central line when both horizontal edges
-vanish along integer heights. Analyticity and vertical integrability follow from
-the refined kernel; only the horizontal decay remains to be supplied. -/
-theorem refined_gamma_shift_of_horizontal {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {x : ℝ}
-    (hx : 0 < x)
-    (hbottom :
-      Filter.Tendsto
-        (fun n : ℕ ↦
-          ∫ u in (0 : ℝ)..(9 / 16 : ℝ), refinedGammaIntegrand χ x ((u : ℂ) - (n : ℝ) * Complex.I))
-        Filter.atTop (nhds 0))
-    (htop :
-      Filter.Tendsto
-        (fun n : ℕ ↦
-          ∫ u in (0 : ℝ)..(9 / 16 : ℝ), refinedGammaIntegrand χ x ((u : ℂ) + (n : ℝ) * Complex.I))
-        Filter.atTop (nhds 0)) :
-    (∫ t : ℝ, refinedGammaIntegrand χ x (((9 / 16 : ℝ) : ℂ) + t * Complex.I)) =
-      ∫ t : ℝ, refinedGammaIntegrand χ x ((0 : ℂ) + t * Complex.I) := by
-  have hi0 :
-    MeasureTheory.Integrable (fun t : ℝ ↦ refinedGammaIntegrand χ x ((0 : ℂ) + t * Complex.I)) := by
-    simpa only [refinedGammaIntegrand, mul_comm Complex.I, Complex.ofReal_zero] using
-      (refined_gamma_line_integrable χ (c := 0) hx (by norm_num only) (by norm_num only))
-  have hi1 :
-    MeasureTheory.Integrable
-      (fun t : ℝ ↦ refinedGammaIntegrand χ x (((9 / 16 : ℝ) : ℂ) + t * Complex.I)) := by
-    simpa only [refinedGammaIntegrand, mul_comm Complex.I] using
-      (refined_gamma_line_integrable χ (c := 9 / 16) hx (by norm_num only) (by norm_num only))
-  have ht :=
-    AnalyticNumberTheory.Rectangles.tendsto_boundaryIntegral (K := refinedGammaIntegrand χ x) (a :=
-      0) (b := 9 / 16) (fun n : ℕ ↦ (n : ℝ)) tendsto_natCast_atTop_atTop hbottom htop hi0 hi1
-  have hz (n : ℕ) :
-    AnalyticNumberTheory.Rectangles.rectangleBoundaryIntegral (refinedGammaIntegrand χ x)
-        ((0 : ℂ) - n * Complex.I) (((9 / 16 : ℝ) : ℂ) + n * Complex.I) =
-      0 := by
-    apply AnalyticNumberTheory.Rectangles.boundaryIntegral_zero_of_holomorphic
-    intro s hs
-    have hr := hs.1
-    change s.re ∈ Set.uIcc _ _ at hr
-    simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
-      Complex.natCast_im, Complex.I_re, mul_zero, zero_mul, sub_zero, add_zero,
-      Complex.zero_re] at hr
-    have hsr : 0 ≤ s.re := by
-      rcases Set.mem_uIcc.mp hr with h | h
-      · exact h.1
-      · exact (by norm_num only : (0 : ℝ) ≤ 9 / 16).trans h.1
-    exact (refined_gamma_integrand_differentiable χ hx hsr).differentiableWithinAt
-  have he := tendsto_nhds_unique ht (tendsto_const_nhds.congr (fun n ↦ (hz n).symm))
-  exact sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_left Complex.I_ne_zero)
-
-/-- Under the horizontal-edge limits, the actual right Gamma contour equals
-its central-line integral. This applies the vertical shift to the Gamma term in
-the three-character cutoff inequality. -/
-theorem refined_right_gamma_eq_central_of_horizontal {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    {x : ℝ} (hx : 0 < x)
-    (hbottom :
-      Filter.Tendsto
-        (fun n : ℕ ↦
-          ∫ u in (0 : ℝ)..(9 / 16 : ℝ), refinedGammaIntegrand χ x ((u : ℂ) - (n : ℝ) * Complex.I))
-        Filter.atTop (nhds 0))
-    (htop :
-      Filter.Tendsto
-        (fun n : ℕ ↦
-          ∫ u in (0 : ℝ)..(9 / 16 : ℝ), refinedGammaIntegrand χ x ((u : ℂ) + (n : ℝ) * Complex.I))
-        Filter.atTop (nhds 0)) :
-    refinedRightGamma χ x =
-      ((1 / (2 * Real.pi) : ℝ) : ℂ) *
-        (∫ t : ℝ, refinedGammaIntegrand χ x ((0 : ℂ) + t * Complex.I)) := by
-  have h := refined_gamma_shift_of_horizontal χ hx hbottom htop
-  unfold refinedRightGamma
-  rw [← h]
-  congr 1
-  apply MeasureTheory.integral_congr_ae
-  apply MeasureTheory.ae_of_all
-  intro t
-  simp only [refinedGammaIntegrand, mul_comm Complex.I]
-
 /-- The actual right Gamma contour equals its central-line integral at every
 positive scale. The general positive-scale Gamma contour theorem supplies the
 horizontal decay and the line shift for the sixth-pole Mellin kernel. -/
@@ -182,41 +68,6 @@ theorem refined_right_gamma_eq_central {q : ℕ} [NeZero q] (χ : DirichletChara
   apply MeasureTheory.ae_of_all
   intro t
   simp only [refinedGammaIntegrand, zero_add, mul_comm Complex.I]
-
-/-- The three-character cutoff inequality with its right Gamma contribution
-shifted to the central line, retaining the actual reflected Gamma term. -/
-theorem refined_cutoff_central_right {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hpA : a.IsPrimitive) (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1)
-    (hnC : c ≠ 1) (hiA : a⁻¹ ≠ 1) (hiB : b⁻¹ ≠ 1) (hiC : c⁻¹ ≠ 1) (heA : a.Even) (heB : b.Even)
-    (heC : c.Even) {X : ℝ} (hX : 1000 ≤ X) (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1) :
-    4 *
-          (∑ n ∈ Finset.Ioc 0 ⌊X⌋₊,
-            (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X n).re) -
-        (∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X n).re <
-      (Real.log p + Real.log q + Real.log r) *
-            (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) *
-              X ^ (-(27 / 25 : ℝ)) *
-              ((21 / 8 : ℝ) + Real.log X) ^ 5) +
-          3 *
-            (refinedReflectedArchimedean a⁻¹ X +
-                (((1 / (2 * Real.pi) : ℝ) : ℂ) *
-                  (∫ t : ℝ, refinedGammaIntegrand a X ((0 : ℂ) + t * Complex.I)))).re +
-          (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8)))) * 16 *
-            X ^ (-(27 / 25 : ℝ)) *
-            (((21 / 8 : ℝ) + Real.log X) ^ 5 * ((50 / 29 : ℝ) ^ 2 + 50 / 79) +
-              (25 / 2 : ℝ) ^ 5 * ((50 / 9 : ℝ) ^ 2 + 50 / 59)) +
-          (3 / 16 : ℝ) * (Real.log p + Real.log q + Real.log r) -
-        (6366 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-  have h :=
-    refined_cutoff_explicit_costs hGRH a b c hP hQ hR hpA hpB hpC hnA hnB hnC hiA hiB hiC heA heB
-      heC hX ht hA hB hC
-  have hx : 0 < X := by linarith only [hX]
-  rw [refined_right_gamma_eq_central a hx] at h
-  exact h
 
 /-- On every vertical line from `-9/16` to zero, the reflected Gamma-factor
 integrand is absolutely integrable. Gamma's logarithmic growth is absorbed by
@@ -448,42 +299,6 @@ theorem refined_reflected_arch_eq_central {q : ℕ} [NeZero q] (χ : DirichletCh
   push_cast
   ring
 
-/-- The three-character cutoff inequality with both actual Gamma contours
-moved to the central line and with explicit conductor and reflected Euler costs. -/
-theorem refined_cutoff_central_both {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hpA : a.IsPrimitive) (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1)
-    (hnC : c ≠ 1) (hiA : a⁻¹ ≠ 1) (hiB : b⁻¹ ≠ 1) (hiC : c⁻¹ ≠ 1) (heA : a.Even) (heB : b.Even)
-    (heC : c.Even) {X : ℝ} (hX : 1000 ≤ X) (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1) :
-    4 *
-          (∑ n ∈ Finset.Ioc 0 ⌊X⌋₊,
-            (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X n).re) -
-        (∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X n).re <
-      (Real.log p + Real.log q + Real.log r) *
-            (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) *
-              X ^ (-(27 / 25 : ℝ)) *
-              ((21 / 8 : ℝ) + Real.log X) ^ 5) +
-          3 *
-            ((((1 / (2 * Real.pi) : ℝ) : ℂ) *
-                  (∫ t : ℝ, refinedReflectedGammaIntegrand a⁻¹ X ((0 : ℂ) + t * Complex.I))) +
-                (((1 / (2 * Real.pi) : ℝ) : ℂ) *
-                  (∫ t : ℝ, refinedGammaIntegrand a X ((0 : ℂ) + t * Complex.I)))).re +
-          (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8)))) * 16 *
-            X ^ (-(27 / 25 : ℝ)) *
-            (((21 / 8 : ℝ) + Real.log X) ^ 5 * ((50 / 29 : ℝ) ^ 2 + 50 / 79) +
-              (25 / 2 : ℝ) ^ 5 * ((50 / 9 : ℝ) ^ 2 + 50 / 59)) +
-          (3 / 16 : ℝ) * (Real.log p + Real.log q + Real.log r) -
-        (6366 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-  have h :=
-    refined_cutoff_central_right hGRH a b c hP hQ hR hpA hpB hpC hnA hnB hnC hiA hiB hiC heA heB heC
-      hX ht hA hB hC
-  have hx1 : (1 : ℝ) ≤ X := (by norm_num only : (1 : ℝ) ≤ 1000).trans hX
-  rw [refined_reflected_arch_eq_central a⁻¹ hiA hx1] at h
-  exact h
-
 /-- The normalized central Gamma integral containing both reflected and
 right logarithmic derivatives for an even character. -/
 noncomputable def refinedCentralGammaPair {q : ℕ} (χ : DirichletCharacter ℂ q) (x : ℝ) : ℂ :=
@@ -527,38 +342,6 @@ theorem refined_central_gamma_pair_eq {q : ℕ} [NeZero q] (χ : DirichletCharac
     hγ]
   ring
 
-/-- The refined cutoff bound with both central Gamma terms combined into
-one integral, while retaining the explicit conductor and Euler costs. -/
-theorem refined_cutoff_central_pair {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hpA : a.IsPrimitive) (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1)
-    (hnC : c ≠ 1) (hiA : a⁻¹ ≠ 1) (hiB : b⁻¹ ≠ 1) (hiC : c⁻¹ ≠ 1) (heA : a.Even) (heB : b.Even)
-    (heC : c.Even) {X : ℝ} (hX : 1000 ≤ X) (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1) :
-    4 *
-          (∑ n ∈ Finset.Ioc 0 ⌊X⌋₊,
-            (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X n).re) -
-        (∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X n).re <
-      (Real.log p + Real.log q + Real.log r) *
-            (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) *
-              X ^ (-(27 / 25 : ℝ)) *
-              ((21 / 8 : ℝ) + Real.log X) ^ 5) +
-          3 * (refinedCentralGammaPair a X).re +
-          (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8)))) * 16 *
-            X ^ (-(27 / 25 : ℝ)) *
-            (((21 / 8 : ℝ) + Real.log X) ^ 5 * ((50 / 29 : ℝ) ^ 2 + 50 / 79) +
-              (25 / 2 : ℝ) ^ 5 * ((50 / 9 : ℝ) ^ 2 + 50 / 59)) +
-          (3 / 16 : ℝ) * (Real.log p + Real.log q + Real.log r) -
-        (6366 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-  have h :=
-    refined_cutoff_central_both hGRH a b c hP hQ hR hpA hpB hpC hnA hnB hnC hiA hiB hiC heA heB heC
-      hX ht hA hB hC
-  have hx : 0 < X := by linarith only [hX]
-  rw [refined_central_gamma_pair_eq a heA hx] at h
-  exact h
-
 /-- The logarithmic derivative of an even character's Gamma factor commutes
 with complex conjugation, including at points where the totalized quotient vanishes. -/
 theorem refined_even_gamma_logDeriv_conj {q : ℕ} (χ : DirichletCharacter ℂ q) (he : χ.Even)
@@ -575,32 +358,6 @@ theorem refined_even_gamma_logDeriv_conj {q : ℕ} (χ : DirichletCharacter ℂ 
   rw [heq] at hd
   simp only [logDeriv_apply, Complex.star_def, map_div₀]
   rw [hd, Complex.Gammaℝ_conj]
-
-/-- For an even character, the paired central Gamma contribution is the
-integral of twice the real logarithmic derivative against the complex kernel. -/
-theorem refined_central_gamma_pair_real {q : ℕ} (χ : DirichletCharacter ℂ q) (he : χ.Even) (x : ℝ) :
-    refinedCentralGammaPair χ x =
-      ((1 / (2 * Real.pi) : ℝ) : ℂ) *
-        (∫ t : ℝ,
-          (((2 : ℝ) * (logDeriv χ.gammaFactor (Complex.I * t + 1 / 2)).re : ℝ) : ℂ) *
-            (refinedSixPoleKernel.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t))) := by
-  unfold refinedCentralGammaPair
-  congr 1
-  apply MeasureTheory.integral_congr_ae
-  apply MeasureTheory.ae_of_all
-  intro t
-  dsimp only
-  have hs : star (Complex.I * (t : ℂ) + 1 / 2) = 1 / 2 - Complex.I * t := by
-    simp only [Complex.star_def, map_add, map_mul, Complex.conj_I, Complex.conj_ofReal, map_div₀,
-      map_one, map_ofNat]
-    ring
-  rw [← hs, refined_even_gamma_logDeriv_conj χ he]
-  congr 1
-  apply Complex.ext
-  · simp only [Complex.add_re, Complex.star_def, Complex.conj_re, Complex.ofReal_re]
-    ring
-  · simp only [Complex.add_im, Complex.star_def, Complex.conj_im, Complex.ofReal_im]
-    ring
 
 /-- The paired real Gamma logarithmic derivative on the critical line is the
 real digamma value at `1/4 + it/2` minus `log π`. -/
@@ -621,24 +378,5 @@ theorem refined_even_gamma_real_digamma {q : ℕ} (χ : DirichletCharacter ℂ q
   rw [harg, ← Complex.ofReal_log Real.pi_pos.le]
   simp only [Complex.add_re, Complex.neg_re, Complex.div_ofNat_re, Complex.ofReal_re]
   ring
-
-/-- The even central Gamma pair is exactly the digamma integral appearing in
-the refined paper formula, with the kernel's normalization retained. -/
-theorem refined_central_gamma_pair_digamma {q : ℕ} (χ : DirichletCharacter ℂ q) (he : χ.Even)
-    (x : ℝ) :
-    refinedCentralGammaPair χ x =
-      ((1 / (2 * Real.pi) : ℝ) : ℂ) *
-        (∫ t : ℝ,
-          (((Complex.digamma (((1 / 4 : ℝ) : ℂ) + Complex.I * (t / 2 : ℝ))).re - Real.log Real.pi :
-                ℝ) :
-              ℂ) *
-            (refinedSixPoleKernel.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t))) := by
-  rw [refined_central_gamma_pair_real χ he x]
-  congr 1
-  apply MeasureTheory.integral_congr_ae
-  apply MeasureTheory.ae_of_all
-  intro t
-  dsimp only
-  rw [refined_even_gamma_real_digamma χ he t]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

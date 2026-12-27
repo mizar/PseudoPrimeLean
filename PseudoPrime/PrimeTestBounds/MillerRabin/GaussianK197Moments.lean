@@ -372,19 +372,6 @@ theorem gaussian_moment_upper_197 (hRH : RiemannHypothesis) {r : ℝ} (hx : 1423
   dsimp only [gaussianMomentUpper197] at ha hm he ⊢
   linarith only [ha, hm, (abs_le.mp he).1]
 
-/-- Under RH, combine the evaluated moment upper bounds with a certified
-log-radius interval to bound the six K197 reflected shifts together. -/
-theorem gaussian_joint_rh_lower_197 (hRH : RiemannHypothesis) {l u : ℚ} {r : ℝ} (hr : 1 ≤ r)
-    (hx : 1423 ≤ r ^ 2) (hl : 5 ≤ Real.log (r ^ 2)) (hl₀ : 0 ≤ l)
-    (hlog : 4 * Real.log r - 23 / 2 ∈ Set.Icc (l : ℝ) (u : ℝ)) (α : ℕ → ℝ)
-    (hα : ∀ n, 0 ≤ α n ∧ α n ≤ 4)
-    (hprefix : ∀ n : ℕ, (n : ℝ) ≤ r ^ 2 → ArithmeticFunction.vonMangoldt n ≠ 0 → α n = 0) :
-    -4 * ((11 / 10 : ℝ) ^ 5 / 120 * r ^ (-(11 / 5) : ℝ)) *
-        (∑ j : Fin 6, (↑(max 0 (jointShiftUpper197 l u j)) : ℝ) * gaussianMomentUpper197 r j) ≤
-      ∑ i, (gaussianCoeff197 i : ℝ) * quarterAuxReflection656 α r (quarterShift663 i : ℝ) := by
-  exact
-    gaussian_joint_moment_lower_197 hr hl₀ hlog α hα hprefix _ (gaussian_moment_upper_197 hRH hx hl)
-
 /-- The lower endpoint contributes only to the degree-zero moment. -/
 theorem gaussian_moment_weight_cutoff_197 (x : ℝ) (j : Fin 6) :
     gaussianMomentWeight197 x j x = (if j = 0 then x ^ (-(8 / 5) : ℝ) else 0) := by

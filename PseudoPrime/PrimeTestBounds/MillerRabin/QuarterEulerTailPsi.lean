@@ -27,34 +27,6 @@ theorem quarter_psi_error_rpow (hRH : RiemannHypothesis) {t : ℝ} (ht : 625 ≤
   rw [← he]
   exact AnalyticNumberTheory.Arithmetic.psi_error_le_three_quarter_sqrt hRH ht
 
-/-- Under RH, a decreasing power-log Mangoldt moment has a finite-tail upper bound using the
-Chebyshev envelope `t + t^(3/4)`. The lower endpoint keeps its exact psi value. -/
-theorem quarter_moment_tail_upper (hRH : RiemannHypothesis) (σ : ℝ) (k : ℕ) {a b : ℝ} (ha : 625 ≤ a)
-    (hab : a ≤ b) (hσ : 0 ≤ σ) (hk : ∀ t ∈ Set.Icc a b, (k : ℝ) ≤ σ * Real.log t) :
-    (∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊,
-        AnalyticNumberTheory.Arithmetic.mangoldtMomentWeight σ k n *
-          ArithmeticFunction.vonMangoldt n) ≤
-      AnalyticNumberTheory.Arithmetic.mangoldtMomentWeight σ k b * (b + b ^ (3 / 4 : ℝ)) -
-        AnalyticNumberTheory.Arithmetic.mangoldtMomentWeight σ k a * Chebyshev.psi a -
-        ∫ t in Set.Ioc a b,
-          AnalyticNumberTheory.Arithmetic.mangoldtMomentWeightDeriv σ k t *
-            (t + t ^ (3 / 4 : ℝ)) := by
-  apply
-    AnalyticNumberTheory.Arithmetic.mangoldt_moment_tail_upper σ k (by linarith only [ha]) hab
-      (fun t ↦ t + t ^ (3 / 4 : ℝ))
-  · apply ContinuousOn.add continuousOn_id
-    intro t ht
-    have ht0 : 0 < t := by linarith only [ha, ht.1]
-    exact (Real.continuousAt_rpow_const t (3 / 4 : ℝ) (Or.inl ht0.ne')).continuousWithinAt
-  · intro t ht
-    have ht625 : 625 ≤ t := ha.trans ht.1
-    have h := (abs_le.mp (quarter_psi_error_rpow hRH ht625)).2
-    linarith only [h]
-  · intro t ht
-    exact
-      AnalyticNumberTheory.Arithmetic.mangoldt_moment_deriv_nonpos k hσ
-        (by linarith only [ha, ht.1]) (hk t ht)
-
 /-- Integrating the quarter-power Chebyshev envelope by parts replaces the upper endpoint
 an explicit tail integral while retaining the cutoff correction. This prepares the infinite
 limit. -/

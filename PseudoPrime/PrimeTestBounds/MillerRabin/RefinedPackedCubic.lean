@@ -9,7 +9,6 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedConvolutionWindow
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedConvolutionWindow
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBinaryConvolution
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBoundaryPieces
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineCubicEnergy
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
 

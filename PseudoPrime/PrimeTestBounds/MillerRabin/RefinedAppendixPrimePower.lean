@@ -166,31 +166,4 @@ theorem refined_zeta_identity_of_complex (hRH : RiemannHypothesis) {S : ℝ} {G 
   rw [refined_zeta_zero_term_fourier_laplace hRH S]
   linarith only [hReal, hGamma]
 
-/-- The certified Fourier majorant and weighted size estimate turn the real
-Appendix A explicit formula into its continuous prime-power lower bound. -/
-theorem refined_zeta_prime_power_lower (hRH : RiemannHypothesis) {X : ℝ} (hX : 0 < X)
-    (hS : 53 ≤ Real.log X)
-    (hcontrols :
-      refinedSplineControls 66559 =
-        (63133706173457548083536370178480405, 63135521918439741270570670135080546,
-          63137337658093746726095595679475616, 63139153392409262845109844402159978))
-    (hsize : ∀ u : ℝ, |refinedAppendixRemainder u| ≤ 150 * Real.exp (-u / 2))
-    (hF :
-      ∀ t : ℝ,
-        ‖splineAngularFourier (refinedAppendixZetaTest (Real.log X)) t‖ ≤
-          (3800 / 231) / (1 / 4 + t ^ 2)) :
-    (refinedAppendixMass - refinedAppendixJump) * Real.sqrt X -
-        (0.38 + 156 * Real.exp (-Real.log X / 2)) ≤
-      ∑' m : ℕ,
-        (ArithmeticFunction.vonMangoldt m / Real.sqrt m) *
-          refinedAppendixZetaTest (Real.log X) (Real.log m) := by
-  have hc := continuous_refined_appendix_zeta_test (Real.log X) hcontrols
-  have hK : (0 : ℝ) ≤ 3800 / 231 := by norm_num only
-  have hId :=
-    refined_zeta_identity_of_complex hRH (refined_appendix_gamma_pair_re hc hK hF)
-      (refined_appendix_complex_formula hRH hc hK hF)
-  have hz := (le_abs_self _).trans (abs_refined_zeta_zero_term_le hRH hK hF)
-  exact
-    refined_appendix_zeta_lower_of_identity hX hS (hz.trans (by norm_num only)) hcontrols hsize hId
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

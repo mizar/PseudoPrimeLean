@@ -53,24 +53,4 @@ theorem quarter_interior_gap68 :
   norm_num only [Nat.cast_ofNat]
   nlinarith only [hlog, hs, hslo, hinv, hlog16, hprod]
 
-/-- Under GRH, an odd input whose logarithm is at most 68 and whose Fermat
-index is at least 33000 has a rejecting prime at most 34 squared. The
-interior no-witness inequality contradicts the certified endpoint gap. -/
-theorem quarter_interior_witness68 {n : ℕ} (hn : 1 < n) (ho : Odd n) (hscale : Real.log n ≤ 68)
-    (hindex : 33000 ≤ (PrimeTest.fermatSubgroup n).index)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
-    ∃ p : ℕ, p.Prime ∧ (p : ℝ) ≤ 34 ^ 2 ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  let : NeZero n := ⟨Nat.ne_zero_of_lt hn⟩
-  have hlog : Real.log ((34 : ℝ) ^ 2) ≤ 16 := by
-    have hm :=
-      Real.log_le_log (by norm_num only : (0 : ℝ) < 34) (by norm_num only : (34 : ℝ) ≤ 2 ^ (6 : ℕ))
-    rw [Real.log_pow] at hm ⊢
-    norm_num only [Nat.cast_ofNat] at hm ⊢
-    linarith only [hm, Real.log_two_lt_d9]
-  by_contra hnone
-  have h :=
-    quarter_interior_reduced hn ho (r := 34) (T := 68) (by norm_num only) hlog (by norm_num only)
-      hscale hindex hGRH hnone
-  exact (not_lt_of_ge h) quarter_interior_gap68
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

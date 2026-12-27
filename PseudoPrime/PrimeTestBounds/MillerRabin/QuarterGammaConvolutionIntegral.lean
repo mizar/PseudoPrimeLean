@@ -109,23 +109,6 @@ theorem quarter_gamma_convolution_lower {z c : ℝ} (hc : 0 ≤ c) :
   rw [← he]
   exact hb
 
-/-- The explicit initial piece of a positive-pole convolution is a lower
-bound for the real resolvent integral. This is the finite integral used to
-retain the first even-Gamma pole. -/
-theorem quarter_pole_initial_lower (y : ℝ) {c : ℝ} (hc : 0 < c) :
-    (c / 2) *
-        (∫ v in Set.Ioc (0 : ℝ) (y + 21 / 8),
-          quarterGammaDensity v * Real.exp (-c * (y + 21 / 8 - v))) ≤
-      (1 / (2 * Real.pi)) * c ^ 2 *
-        (∫ t : ℝ,
-            (refinedSixPoleKernel.function (Complex.I * t) *
-                Complex.exp (Complex.I * (t : ℂ) * y)) *
-              ((1 / (c ^ 2 + t ^ 2) : ℝ) : ℂ)).re := by
-  rw [quarter_pole_convolution_real y hc]
-  exact
-    mul_le_mul_of_nonneg_left (quarter_gamma_convolution_lower hc.le)
-      (div_nonneg hc.le (by norm_num only))
-
 /-- On the initial interval, the density and pole exponential combine into
 one fifth exponential moment with rate `27/25 - c`. The scale-dependent
 factor is constant and can be evaluated separately. -/

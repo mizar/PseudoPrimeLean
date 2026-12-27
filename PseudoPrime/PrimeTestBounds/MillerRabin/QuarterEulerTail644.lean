@@ -267,34 +267,6 @@ theorem positive_tail_upper_644 (hRH : RiemannHypothesis) {a : ℝ} (ha : 2701 �
   unfold signedTail644 positiveTail644
   linarith only [he]
 
-/-- Between cutoffs from 2701 through one million, the signed envelope
-decreases by at least the Euler sum removed from the tail. The finite
-Abel error is bounded by the difference of the low error moments. -/
-theorem signed_tail_drop_644 {a b : ℝ} (ha : 2701 ≤ a) (hab : a ≤ b) (hb : b ≤ 1000000) :
-    (∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊, ArithmeticFunction.vonMangoldt n * quarterEulerWeight644 n) ≤
-      signedTail644 a - signedTail644 b := by
-  have ha₁ : 1 ≤ a := by linarith only [ha]
-  have h := euler644_abel (zero_lt_one.trans_le ha₁) hab
-  have he := (abs_le.mp (euler644_error_million (by linarith only [ha]) hab hb)).1
-  rw [mainDiff ha₁ hab] at h
-  rw [lowDiff ha₁ hab] at he
-  unfold signedTail644
-  linarith only [h, he]
-
-/-- The signed Euler tail envelope is antitone even at the jumps of psi
-throughout the finite Abel range. Each removed Euler summand is nonnegative. -/
-theorem signed_tail_antitone_644 : AntitoneOn signedTail644 (Set.Icc 2701 1000000) := by
-  intro a ha b hb hab
-  have h₀ :
-    0 ≤ ∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊, ArithmeticFunction.vonMangoldt n * quarterEulerWeight644 n := by
-    apply Finset.sum_nonneg
-    intro n hn
-    exact
-      mul_nonneg ArithmeticFunction.vonMangoldt_nonneg
-        (quarter_euler_weight_nonneg_644
-          (Nat.succ_le_of_lt (Nat.zero_lt_of_lt (Finset.mem_Ioc.mp hn).1)))
-  exact sub_nonneg.mp (h₀.trans (signed_tail_drop_644 ha.1 hab hb.2))
-
 /-- For positive x the square-root boundary is a positive combination of moments of
 degrees one and two. The constant coefficient cancels after expanding the tail polynomials. -/
 theorem euler644_boundary_moments {x : ℝ} (hx : 0 < x) :

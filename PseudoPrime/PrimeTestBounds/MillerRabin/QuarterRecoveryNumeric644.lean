@@ -129,27 +129,4 @@ theorem quarter_recovery_lower_644 {r : ℝ} (hr : r ∈ Set.Icc 316 322) :
       by norm_num only
     _ ≤ _ := by gcongr
 
-/-- For three characters satisfying the trace bound and the prime-passing
-hypothesis, the finite reflected tail pays the unsigned cost minus the
-certified section 122 recovery, uniformly on all four rows. -/
-theorem quarter_reflected_saving_644 {p q s N : ℕ} (hN : 99000 ≤ N) {r : ℝ}
-    (hr : r ∈ Set.Icc 316 322) (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q)
-    (c : DirichletCharacter ℂ s) (ht : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ r ^ 2 → a l = 1)
-    (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ r ^ 2 → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ r ^ 2 → c l = 1) :
-    let C := (107 / 100 : ℝ) ^ 5 * Real.exp (-(107 / 100) * (2687 / 1000)) / 120
-    let W := fun m : ℕ ↦
-      (ArithmeticFunction.vonMangoldt m * (m : ℝ) ^ (-(157 / 100) : ℝ)) *
-        quarterRecoveryFactor (2687 / 1000 + Real.log m) r
-    C * (∑ m ∈ Finset.Ioc 2701 N, -((a m).re + (b m).re + (c m).re) * W m) ≤
-      C * (∑ m ∈ Finset.Ioc 2701 N, W m) - 0.0013281 := by
-  intro C W
-  have h :=
-    quarter_reflected_recovery_644 hr hN (fun m ↦ (a m).re + (b m).re + (c m).re) ht
-      (fun _ hm hΛ ↦ quarter_recovery_trace_644 hr a b c hA hB hC hm hΛ)
-  change _ ≤ C * (∑ m ∈ Finset.Ioc 2701 N, W m) - quarterRecovery644 322 at h
-  have h322 : (322 : ℝ) ∈ Set.Icc 316 322 := by norm_num only [Set.mem_Icc, and_self]
-  exact h.trans (sub_le_sub_left (quarter_recovery_lower_644 h322) _)
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

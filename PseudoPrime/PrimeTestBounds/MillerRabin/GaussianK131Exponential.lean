@@ -9,7 +9,6 @@ module
 public import PseudoPrime.Analysis.ExponentialTaylorRatio
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianLogPolyCurvature
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianBridgeAffine
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Bernstein
 import PseudoPrime.Analysis.LogTaylorBounds
 
 /-! # Exponential majorant for the dominant K131 curvature term -/
@@ -78,26 +77,5 @@ theorem k131_radius_log_mem {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000)
   exact
     ⟨by linarith only [hlo, Real.log_le_log (by norm_num only) hy.1], by
       linarith only [hhi, Real.log_le_log hpos hy.2]⟩
-
-/-- The first Bernstein row delivers the dominant curvature bound once the
-expanded coefficients of the corrected polynomial are enclosed by that row. -/
-theorem k131_dominant_of_bernstein {y : ℝ} (hy : 0 < y)
-    (hlog : (2 * Real.log y : ℝ) ∈ Set.Icc 14 17) (Q : Polynomial ℝ)
-    (c : Fin (k131BernsteinDegree 0 + 1) → ℝ) (hc : ∀ j, c j ≤ (k131BernsteinUpper 0 j : ℝ))
-    (hrep :
-      ∀ t : Set.Icc (0 : ℝ) 1,
-        Q.eval (14 + 3 * (t : ℝ)) + (2 : ℝ) ^ 24 * k131ExpUpper (3 * (t : ℝ)) =
-          ∑ j, c j * bernstein (k131BernsteinDegree 0) j t) :
-    logPowerPoly (-(19 / 8 : ℝ)) Q y < -1 := by
-  apply k131_dominant_curvature_lt hy hlog Q
-  have hu : 2 * Real.log y - 14 ∈ Set.Icc (0 : ℝ) 3 :=
-    ⟨by linarith only [hlog.1], by linarith only [hlog.2]⟩
-  have hn :=
-    k131_bernstein_interval_neg 0 (by norm_num only : (0 : ℝ) < 3) hu
-      (fun u ↦ Q.eval (14 + u) + (2 : ℝ) ^ 24 * k131ExpUpper u) c hc
-      (fun t ↦ by simpa only [sub_zero, zero_add] using hrep t)
-  have he : 14 + (2 * Real.log y - 14) = 2 * Real.log y := by ring
-  rw [he] at hn
-  exact hn.le
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

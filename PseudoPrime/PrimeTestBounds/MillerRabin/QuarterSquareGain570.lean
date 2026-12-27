@@ -206,24 +206,6 @@ theorem quarter_square_gain_strong_570 {p q s : ℕ} [NeZero p] [NeZero q] [NeZe
   dsimp only at h
   linarith only [hc, hw, h]
 
-attribute [local irreducible] squarePrimes in
-/-- For radii from 278 to 285, prime squares with roots between 285 and 600
-raise the section 31 principal lower bound by more than 0.0916. The proof sums
-rational lower estimates that hold uniformly throughout the radius interval. -/
-theorem quarter_square_gain_570 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero s]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ s) {r : ℝ}
-    (hl : 278 ≤ r) (hu : r ≤ 285) (hRH : RiemannHypothesis)
-    (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ r ^ 2 → a l = 1)
-    (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ r ^ 2 → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ r ^ 2 → c l = 1) :
-    717289 / 1000000 * r - 21 / 100 + 916 / 10000 <
-      (∑' k : ℕ, quarterKernel570.summand a (r ^ 2) k).re +
-        (∑' k : ℕ, quarterKernel570.summand b (r ^ 2) k).re +
-        (∑' k : ℕ, quarterKernel570.summand c (r ^ 2) k).re := by
-  have h := quarter_square_gain_strong_570 a b c hl hu hRH ht hA hB hC
-  linarith only [h]
-
 private theorem square_prime_above_292 : ∀ k ∈ squarePrimes, 292 < k := by decide +kernel
 
 attribute [local irreducible] squarePrimes in

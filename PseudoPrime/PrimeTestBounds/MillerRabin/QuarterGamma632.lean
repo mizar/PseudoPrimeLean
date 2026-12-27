@@ -72,17 +72,6 @@ theorem first_gamma_lower_from_313 {r : ℝ} (hr : 313 ≤ r) :
   have hj := mul_le_mul_of_nonneg_left hq (by norm_num only : (0 : ℝ) ≤ 18 / 17)
   linarith only [h, hj]
 
-/-- The Gamma recovery at radius 313 transfers to radii through 316.
-The logarithmic length bound makes the loss at most (3/313) of the
-left-endpoint recovery. -/
-theorem first_gamma_lower_632 {r : ℝ} (hr : r ∈ Set.Icc 313 316) :
-    0.03466 ≤
-      ∫ v in Set.Ioi (0 : ℝ),
-        gammaDensity570 v * Real.exp (-(1 / 2) * |v - (Real.log (r ^ 2) + 14 / 5)|) := by
-  exact
-    (show 0.03466 ≤ 0.035 * (1 - (r - 313) / 313) by linarith only [hr.2]).trans
-      (first_gamma_lower_from_313 hr.1)
-
 /-- The contour estimate retains the radius-dependent first Gamma recovery. -/
 theorem even_contour_upper_from_313 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hi : χ⁻¹ ≠ 1)
     (he : χ.Even) {r : ℝ} (hr : r ∈ Set.Icc 313 316) :
@@ -111,16 +100,6 @@ theorem even_contour_upper_from_313 {q : ℕ} [NeZero q] (χ : DirichletCharacte
     ← Complex.ofReal_mul, Complex.ofReal_re]
   linarith only [hn, hc]
 
-/-- For an even nonprincipal inverse character on the radius interval from 313 to 316,
-the contour contribution retains the local density and the first Gamma recovery. -/
-theorem even_contour_upper_632 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hi : χ⁻¹ ≠ 1)
-    (he : χ.Even) {r : ℝ} (hr : r ∈ Set.Icc 313 316) :
-    contourNonEuler570 χ (r ^ 2) ≤
-      Real.log q * Analysis.rationalPoleProfile 3 (25 / 51) (7 / 5) (r ^ 2)⁻¹ - 0.03466 -
-        (4 / 3 : ℝ) * gammaDensity570 (Real.log (r ^ 2) + 14 / 5) := by
-  have h := even_contour_upper_from_313 χ hi he hr
-  linarith only [h, hr.2]
-
 /-- The contour estimate retains the radius-dependent first Gamma recovery. -/
 theorem triple_contour_upper_from_313 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero s]
     (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ s)
@@ -138,16 +117,5 @@ theorem triple_contour_upper_from_313 {p q s : ℕ} [NeZero p] [NeZero q] [NeZer
   rw [section99_profile_eq_density hr₁] at ha hb hc
   rw [section99_conductor_eq_density hr₁, section99_weight_eq_density hr₁]
   linarith only [ha, hb, hc, hm]
-
-/-- Sum the three even contour estimates using their common log-conductor
-bound and keep the exact density term for later cancellation. -/
-theorem triple_contour_upper_632 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero s]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ s)
-    (ia : a⁻¹ ≠ 1) (ib : b⁻¹ ≠ 1) (ic : c⁻¹ ≠ 1) (ea : a.Even) (eb : b.Even) (ec : c.Even) {r : ℝ}
-    (hr : r ∈ Set.Icc 313 316) (hlog : Real.log p + Real.log q + Real.log s ≤ 4 * r) :
-    contourNonEuler570 a (r ^ 2) + contourNonEuler570 b (r ^ 2) + contourNonEuler570 c (r ^ 2) ≤
-      section99Conductor r - 3 * 0.03466 - 4 * quarterWeight570 (r ^ 2) 1 := by
-  have h := triple_contour_upper_from_313 a b c ia ib ic ea eb ec hr hlog
-  linarith only [h, hr.2]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

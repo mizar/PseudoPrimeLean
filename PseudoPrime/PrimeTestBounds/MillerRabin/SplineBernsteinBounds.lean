@@ -66,29 +66,6 @@ theorem cubicBernsteinSlope_endpoints (a b c d : ℝ) :
     simp only [cubicBernsteinSlope, sub_zero, one_pow, mul_one, mul_zero,
       zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero, zero_add, sub_self]
 
-/-- Physical or reflected grid coordinates scale the slope by the affine
-coordinate derivative. The normalization factor commutes with differentiation. -/
-theorem hasDerivAt_scaled_cubic (a b c d A B E x : ℝ) :
-    HasDerivAt (fun y ↦ A * cubicBernstein a b c d (B * y + E))
-      (A * B * cubicBernsteinSlope a b c d (B * x + E)) x := by
-  have hl := ((hasDerivAt_id' x).const_mul B).add_const E
-  have hp := (hasDerivAt_cubicBernstein a b c d (B * x + E)).comp x hl
-  convert hp.const_mul A using 1
-  · funext y
-    rw [Function.comp_apply]
-  · ring
-
-/-- The second derivative scales by the square of the affine coordinate slope. -/
-theorem hasDerivAt_scaled_cubicSlope (a b c d A B E x : ℝ) :
-    HasDerivAt (fun y ↦ A * B * cubicBernsteinSlope a b c d (B * y + E))
-      (A * B ^ 2 * cubicBernsteinCurvature a b c d (B * x + E)) x := by
-  have hl := ((hasDerivAt_id' x).const_mul B).add_const E
-  have hp := (hasDerivAt_cubicBernsteinSlope a b c d (B * x + E)).comp x hl
-  convert hp.const_mul (A * B) using 1
-  · funext y
-    rw [Function.comp_apply]
-  · ring
-
 /-- The absolute integral of an affine function on the unit interval is
 bounded by the average of its two endpoint absolute values. -/
 theorem abs_affine_integral_le (p q : ℝ) :

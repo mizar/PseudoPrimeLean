@@ -41,26 +41,4 @@ theorem refined_pack_decay_eq {start n : ℕ} (hStart : 66561 ≤ start + 1)
     rw [refinedPackInterval, refinedPackInterval, List.ofFn_succ, Nat.ofDigits_cons]
     simp only [Fin.val_zero, Fin.val_succ, Nat.add_zero, Nat.add_left_comm, Nat.add_comm]
 
-/-- Adjacent decay blocks concatenate their digits and pass along the
-sample immediately after the joined interval. -/
-theorem refined_pack_decay_append (m n : ℕ) (seed : ℤ) :
-    refinedPackDecay (m + n) seed =
-      let left := refinedPackDecay m seed
-      let right := refinedPackDecay n left.2
-      (left.1 + (2 ^ 128) ^ m * right.1, right.2) := by
-  induction m generalizing seed with
-  | zero => simp only [Nat.zero_add, refinedPackDecay, pow_zero, one_mul]
-  | succ m ih =>
-    rw [Nat.succ_add, refinedPackDecay, refinedPackDecay, ih]
-    rw [pow_succ' (2 ^ 128) m]
-    simp only [Nat.mul_add, Nat.add_assoc, Nat.mul_assoc]
-
-/-- The certified cubic samples and the decay samples concatenate to
-the input used by binary convolution. -/
-theorem refined_binary_input_of_intervals {cubic decay : ℕ}
-    (hc : refinedPackInterval 0 66560 = cubic) (hd : refinedPackInterval 66560 222719 = decay) :
-    refinedBinaryInput = cubic + (2 ^ 128) ^ 66560 * decay := by
-  rw [refined_binary_input_eq_interval, show (289279 : ℕ) = 66560 + 222719 by decide,
-    refined_pack_interval_add, Nat.zero_add, hc, hd]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

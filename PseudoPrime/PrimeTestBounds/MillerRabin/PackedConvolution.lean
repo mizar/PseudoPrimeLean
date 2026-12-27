@@ -66,15 +66,4 @@ theorem packed_poly_mul_coeff {b m i : ℕ} (hb : 0 < b) (p q : Polynomial ℕ)
     packed_nat_digit hb (List.ofFn f) hdigits (i := i) (by simpa only [List.length_ofFn] using hi)
   rwa [packed_ofFn_eval, hp, Polynomial.eval_mul, List.getElem_ofFn] at h
 
-/-- Extraction from the product of two packed vectors recovers the usual
-sum over pairs of indices adding to the requested index. -/
-theorem packed_vector_mul_conv {b m i n r : ℕ} (hb : 0 < b) (f : Fin n → ℕ) (g : Fin r → ℕ)
-    (hm : (Polynomial.ofFn n f * Polynomial.ofFn r g).natDegree < m)
-    (hc : ∀ j < m, (Polynomial.ofFn n f * Polynomial.ofFn r g).coeff j < b) (hi : i < m) :
-    (Nat.ofDigits b (List.ofFn f) * Nat.ofDigits b (List.ofFn g)) / b ^ i % b =
-      ∑ ij ∈ Finset.antidiagonal i,
-        (Polynomial.ofFn n f).coeff ij.1 * (Polynomial.ofFn r g).coeff ij.2 := by
-  rw [packed_ofFn_eval, packed_ofFn_eval, packed_poly_mul_coeff hb _ _ hm hc hi,
-    Polynomial.coeff_mul]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

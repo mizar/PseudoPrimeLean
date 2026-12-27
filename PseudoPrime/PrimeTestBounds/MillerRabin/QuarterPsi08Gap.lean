@@ -9,7 +9,6 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPsi08Concavity
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMomentTailClosed
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterReflectedMoments
-import PseudoPrime.PrimeTestBounds.MillerRabin.UniformSmallCurvature
 
 /-! # The central comparison with the four-fifths Chebyshev bound -/
 
@@ -99,14 +98,6 @@ theorem uniform_conductor_convex {τ : ℝ} (hτ : 0 ≤ τ) :
       _ = r ^ (-(29 / 25 : ℝ)) := by
         rw [← Real.rpow_add hp, show 1 + -(54 / 25 : ℝ) = -(29 / 25 : ℝ) by norm_num only]
   simp only [Pi.add_apply, smul_eq_mul, add_mul, mul_assoc, he]
-
-/-- The quarter conductor term uses twice the radius in place of the logarithm. -/
-theorem quarter_psi08_conductor_convex :
-    ConvexOn ℝ (Set.Ici 42)
-      (fun r : ℝ ↦
-        (4 * r + 5517 / 1000) * r ^ (-(54 / 25 : ℝ)) * (21 / 8 + 2 * Real.log r) ^ 5) := by
-  simpa only [show (2 : ℝ) * 2 = 4 by norm_num only] using
-    uniform_conductor_convex (τ := 2) (by norm_num only)
 
 /-- Multiplying a positive-rate tail polynomial by a decaying real power
 preserves convexity for the three degrees used in the Euler estimate. -/
@@ -214,40 +205,5 @@ theorem quarter_psi08_gap_concave : ConcaveOn ℝ (Set.Ici 42) quarterPsi08Gap :
   exact
     (uniform_analytic_gap_concave (η := 4 / 5) (τ := 2) (by norm_num only)).congr
       (fun r _ ↦ uniform_analytic_gap_quarter r)
-
-/-- The uniform comparison is concave from radius 25 for all slopes used
-by the analytic cells. The two reflected errors are treated jointly. -/
-theorem uniform_analytic_gap_concave_25 {η τ : ℝ} (hτ : 2 ≤ τ) (hτ' : τ ≤ 5 / 2) :
-    ConcaveOn ℝ (Set.Ici 25) (uniformAnalyticGap η τ) := by
-  let a : ℝ := 27 / 25
-  let C : ℝ := a ^ 5 / 120 * (58721 / 10 ^ 6)
-  let c : ℝ := 3 * τ / 8 - a ^ 5 * (24439 / 50000)
-  have hc : 0 ≤ c := by
-    unfold c a
-    linarith only [hτ]
-  have hlin :=
-    (concaveOn_const (𝕜 := ℝ) (a ^ 5 * (3117 / 400 - 7 / 200 - 61 / 250 * η) - 39 / 1000 * a ^ 2)
-          (convex_Ici (25 : ℝ))).sub
-      ((convexOn_id (𝕜 := ℝ) (convex_Ici (25 : ℝ))).smul hc)
-  have hinv : ConvexOn ℝ (Set.Ici 25) (fun r : ℝ ↦ r⁻¹) := by
-    have h :=
-      quarter_logPower_convex (a := 25) (p := 1) (b := 1) (by norm_num only) 0
-        (fun r hr ↦ by
-          have hn := Real.log_nonneg ((show (1 : ℝ) ≤ 25 by norm_num only).trans hr)
-          linarith only [hn])
-        (fun r _ ↦ by
-          rw [Nat.cast_zero]
-          unfold quarterPsi08LogCurvature
-          nlinarith only [sq_nonneg (1 + 2 * Real.log r)])
-    simpa only [pow_zero, mul_one, Real.rpow_neg_one] using h
-  have hi := hinv.smul (show 0 ≤ a ^ 5 * (351 / 200) by norm_num only [a])
-  have herr :=
-    (uniform_errors_convex (zero_le_two.trans hτ) hτ').smul (show 0 ≤ C by norm_num only [C, a])
-  have hE := uniform_euler_convex.smul (show (0 : ℝ) ≤ 4 by norm_num only)
-  refine (((hlin.sub hi).sub herr).sub hE).congr ?_
-  intro r _
-  simp only [Pi.sub_apply, smul_eq_mul, id_eq, uniformAnalyticGap, a, C, c]
-  rw [← div_div (351 : ℝ) 200 r, div_eq_mul_inv _ r]
-  ring
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

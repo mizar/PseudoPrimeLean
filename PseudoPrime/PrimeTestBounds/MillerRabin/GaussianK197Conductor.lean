@@ -161,17 +161,6 @@ theorem gaussian_shift_early_lower_197 {r s : ℝ} (hr : r ∈ Set.Icc 332.15 33
     (le_div_iff₀ hp).mpr (by linarith only [hr.2, gaussian_neg_pole_lower_197])
   linarith only [hθ, hn]
 
-/-- Combine the early conductor, pole, and joint reflection bounds in
-the sign needed by the K197 three-character comparison. -/
-theorem gaussian_aux_early_lower_197 (hRH : RiemannHypothesis) {r s : ℝ}
-    (hr : r ∈ Set.Icc 332.15 334) (hs : 1 ≤ s) (α : ℕ → ℝ) (hα : ∀ n, 0 ≤ α n ∧ α n ≤ 4)
-    (hprefix : ∀ n : ℕ, (n : ℝ) ≤ r ^ 2 → ArithmeticFunction.vonMangoldt n ≠ 0 → α n = 0) :
-    (-2.90805 : ℝ) ≤
-      gaussianTheta197 r / s + gaussianNegPole197 / r +
-        ∑ i, (gaussianCoeff197 i : ℝ) * quarterAuxReflection656 α r (quarterShift663 i : ℝ) := by
-  linarith only [gaussian_shift_early_lower_197 hr hs,
-    gaussian_joint_early_lower_197 hRH ⟨hr.1, hr.2.trans (by norm_num only)⟩ α hα hprefix]
-
 /-- The first K197 radius interval gives a sharper conductor bound
 by enclosing the common polynomial and decay at its exact endpoints. -/
 theorem gaussian_theta_first_lower_197 {r : ℝ} (hr : r ∈ Set.Icc 332.249 332.5) :

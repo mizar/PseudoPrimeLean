@@ -509,15 +509,6 @@ private theorem decay_total :
 
 public section
 
-/-- The checked decay prefix identifies the initial height of the final
-decay block without reevaluating the preceding recurrence. -/
-theorem refined_last_decay_start : refinedSplineSample 287745 = 6215654177 := by
-  have hd := decay_before_final
-  unfold refinedDecayEnergyBlock at hd
-  have h := refined_energy_block_eq 66561 221184
-  rw [refined_decay_energy_start, hd] at h
-  simpa only [Nat.reduceAdd] using (congrArg Prod.snd h).symm
-
 /-- Exact squared norm from the certified cubic samples and certified
 rounded decay recurrence. -/
 theorem refined_spline_norm_exact :

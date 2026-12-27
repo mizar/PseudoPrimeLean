@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK141MassNumeric
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK156MassNumeric
 
 /-! # Fixed lower cutoffs for the middle Euler tails -/
 
@@ -54,21 +53,5 @@ public theorem middle_k141_tail_from (hRH : RiemannHypothesis) {A X : ℝ} (hA :
       (fun n ↦
         ArithmeticFunction.vonMangoldt n / Real.sqrt n * middleMassProfile middleK141Kernel 2 14 n)
       hAX (middle_k141_mass_tail_le hRH hA ha) α hα
-
-/-- For K156 an admissible lower cutoff controls every larger cutoff by one RH moment. -/
-public theorem middle_k156_tail_from (hRH : RiemannHypothesis) {A X : ℝ} (hA : 101 ≤ A)
-    (ha : 24 ≤ Real.log A) (hAX : A ≤ X) (α : ℕ → ℝ) (hα : ∀ n, α n ∈ Set.Icc 0 4) :
-    2 *
-        (∑' n : { n : ℕ // ⌊X⌋₊ < n },
-          α n.val *
-            (ArithmeticFunction.vonMangoldt n.val / Real.sqrt n.val *
-              middleMassProfile middleK156Kernel (49 / 20) 24 n.val)) ≤
-      4 * middleMassTailCost middleK156Kernel (49 / 20) 24 A := by
-  exact
-    tail_cutoff_le
-      (fun n ↦
-        ArithmeticFunction.vonMangoldt n / Real.sqrt n *
-          middleMassProfile middleK156Kernel (49 / 20) 24 n)
-      hAX (middle_k156_mass_tail_le hRH hA ha) α hα
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

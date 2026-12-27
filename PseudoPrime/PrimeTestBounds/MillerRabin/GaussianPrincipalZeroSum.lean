@@ -94,21 +94,4 @@ public theorem principal_zero_hasSum (Q : ℝ → ℝ) (edge : ℝ) (hRH : Riema
   have he := (Complex.reCLM.hasSum (gaussian_log_zero_summable hRH hX).hasSum).mul_left (4 * edge)
   exact ((hi.mul_left 3).sub hj).sub he
 
-/-- For either high kernel, integrate the centered logarithmic zero series term by term. -/
-public theorem high_principal_zero_hasSum (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
-    (hX : 0 < X) :
-    let d := (K.pole : ℝ) - 1 / 2
-    let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)
-    let F := fun u : ℝ ↦ u * deriv W u
-    HasSum
-      (fun ρ : ℂ ↦
-        principalErrorFunctional (deriv F)
-          (fun t ↦ (AnalyticNumberTheory.RiemannZeta.nontrivialLogZeroTerm t ρ).re) (F 1) X
-          (Real.exp 5))
-      (principalErrorFunctional (deriv F) gaussianLogZetaZeroSum (F 1) X (Real.exp 5)) := by
-  intro d W F
-  have hb : (0 : ℝ) < 5 := by norm_num only
-  have hi := reflected_principal_integrable K.realProfile (sub_pos.mpr (high_gaussian_pole_gt K)) hb
-  exact principal_zero_hasSum (deriv F) (F 1) hRH hX (Real.one_le_exp hb.le) hi.1 hi.2
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

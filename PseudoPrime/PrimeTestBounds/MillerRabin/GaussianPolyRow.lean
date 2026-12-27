@@ -141,37 +141,4 @@ public theorem PolyRow.poly_deriv (r : PolyRow) (N : ℕ) :
     Option.getD_some, Int.cast_mul, Int.cast_add, Int.cast_natCast, Int.cast_one]
   rw [mul_div_assoc, mul_comm ((i : ℚ) + 1)]
 
-/-- Shift powers up by two, padding the constant and linear coefficients. -/
-@[expose]
-public def PolyRow.mulX2 (r : PolyRow) (N : ℕ) : PolyRow :=
-  ⟨r.den, Array.ofFn fun i : Fin (N + 3) ↦ if 2 ≤ i.val then r.num (i.val - 2) else 0⟩
-
-/-- A two-place coefficient shift represents multiplication by `X^2`. -/
-public theorem PolyRow.poly_mulX2 (r : PolyRow) (N : ℕ) :
-    (r.mulX2 N).poly (N + 2) = Polynomial.X ^ 2 * r.poly N := by
-  apply PolyRow.poly_eq_of_coeff
-  · exact
-      Polynomial.natDegree_mul_le.trans
-        ((Nat.add_le_add (Polynomial.natDegree_X_pow 2).le (r.poly_degree_le N)).trans_eq
-          (Nat.add_comm 2 N))
-  intro i hi
-  rw [Polynomial.coeff_X_pow_mul']
-  simp only [PolyRow.mulX2, PolyRow.num, Array.getElem?_ofFn, dite_eq_left (Nat.lt_succ_of_le hi),
-    Option.getD_some]
-  by_cases h : 2 ≤ i
-  · rw [ite_eq_left h, ite_eq_left h, r.poly_coeff (Nat.sub_le_iff_le_add.mpr hi)]
-    rfl
-  · rw [ite_eq_right h, ite_eq_right h, Int.cast_zero, zero_div]
-
-/-- A zero entry above the degree limit does not change the row polynomial. -/
-public theorem PolyRow.poly_succ_of_zero (r : PolyRow) (N : ℕ) (h : r.num (N + 1) = 0) :
-    r.poly (N + 1) = r.poly N := by
-  apply r.poly_eq_of_coeff ((r.poly_degree_le N).trans (Nat.le_succ N))
-  intro i hi
-  rcases Nat.eq_or_lt_of_le hi with he | he
-  · subst i
-    rw [h, Int.cast_zero, zero_div]
-    exact (Polynomial.ofFn_coeff_eq_zero_of_ge _ le_rfl).symm
-  · exact (r.poly_coeff (Nat.le_of_lt_succ he)).symm
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

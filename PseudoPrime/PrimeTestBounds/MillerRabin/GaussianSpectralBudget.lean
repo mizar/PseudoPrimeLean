@@ -263,22 +263,6 @@ public theorem gaussian_spectral_finite_lt (hRH : RiemannHypothesis) (S : Finset
     (add_le_add hhead htail).trans_lt
       (gaussian_spectral_ordinate_budget hRH (fun i ↦ ⟨hlo i, hhi i⟩))
 
-/-- Passing to the limit of finite explicit-formula sums preserves the
-closed spectral allowance. -/
-public theorem gaussian_spectral_limit_le {Z : ℝ} (hRH : RiemannHypothesis) (S : ℕ → Finset ℂ)
-    (f : ℂ → ℝ) (hz : ∀ m ρ, ρ ∈ S m → riemannZeta ρ = 0) (hr : ∀ m ρ, ρ ∈ S m → 0 ≤ ρ.re)
-    (hf :
-      ∀ m ρ,
-        ρ ∈ S m →
-          |f ρ| ≤
-            (AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℝ) *
-              (gaussianSpectralHeightReal |ρ.im| / |ρ.im| ^ 2))
-    (hlim : Filter.Tendsto (fun m ↦ ∑ ρ ∈ S m, f ρ) Filter.atTop (nhds Z)) : |Z| ≤ 1 / 40 := by
-  apply le_of_tendsto hlim.abs
-  exact
-    Filter.Eventually.of_forall fun m ↦
-      (gaussian_spectral_finite_lt hRH (S m) f (hz m) (hr m) (hf m)).le
-
 /-- The common principal spectral coefficient before its radius-dependent
 phase and the physical endpoint correction. -/
 public noncomputable def gaussianSpectralCoeff (γ : ℝ) : ℂ :=
@@ -440,16 +424,5 @@ private theorem gaussian_spectral_contribution_le (hRH : RiemannHypothesis) {y :
   refine (Complex.abs_re_le_norm _).trans ?_
   rw [norm_mul, spectral_exp_norm, one_mul]
   exact gaussian_spectral_coeff_norm hγ
-
-/-- The limit of the common phased coefficient sums has cost at most 1/40
-under RH. This bound is uniform in the physical radius. -/
-public theorem gaussian_spectral_contribution_limit_le {y Z : ℝ} (hRH : RiemannHypothesis)
-    (S : ℕ → Finset ℂ) (hz : ∀ m ρ, ρ ∈ S m → riemannZeta ρ = 0) (hr : ∀ m ρ, ρ ∈ S m → 0 ≤ ρ.re)
-    (hlim :
-      Filter.Tendsto (fun m ↦ ∑ ρ ∈ S m, gaussianSpectralContribution y ρ) Filter.atTop (nhds Z)) :
-    |Z| ≤ 1 / 40 := by
-  exact
-    gaussian_spectral_limit_le hRH S _ hz hr
-      (fun m ρ hρ ↦ gaussian_spectral_contribution_le hRH (hz m ρ hρ) (hr m ρ hρ)) hlim
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

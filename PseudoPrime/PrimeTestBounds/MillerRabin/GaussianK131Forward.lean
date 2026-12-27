@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131PsiBounds
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Polynomials
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Polynomials
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.LogWeightedDifferences
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ExponentialLogWeightedSummation
@@ -23,7 +24,6 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131PsiBounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Constants
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131EndpointBounds
 import Mathlib.Tactic
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 
@@ -73,21 +73,6 @@ private theorem forward_support_square (y : ℝ) :
   rw [mul_pow, ← Real.exp_natCast_mul]
   norm_num only [Nat.cast_ofNat]
 
-private theorem forward_slope_nonpos {y x : ℝ} (hy : 0 < y)
-    (hx : x ∈ Set.Icc (y ^ 2) (y ^ 2 * Real.exp (9 / 4))) : deriv (k131ForwardWeight y) x ≤ 0 := by
-  have hp := (pow_pos hy 2).trans_le hx.1
-  have hs : Real.sqrt x ∈ Set.Icc y (y * Real.exp (9 / 8)) := by
-    refine ⟨Real.le_sqrt_of_sq_le hx.1, ?_⟩
-    have h := Real.sqrt_le_sqrt hx.2
-    rw [← forward_support_square, Real.sqrt_sq (mul_nonneg hy.le (Real.exp_pos _).le)] at h
-    exact h
-  rw [(forward_weight_deriv hy hp).deriv]
-  exact
-    div_nonpos_of_nonpos_of_nonneg
-      (mul_nonpos_of_nonpos_of_nonneg (recovery_slope_nonpos hy hs)
-        (div_nonneg zero_le_one (mul_nonneg (by norm_num only) (Real.sqrt_nonneg _))))
-      (by norm_num only)
-
 private theorem forward_weight_left {y : ℝ} (hy : 0 < y) :
     k131ForwardWeight y (y ^ 2) = gaussianK131UnitWeight / y := by
   rw [forward_weight_sqrt (pow_pos hy 2), Real.sqrt_sq hy.le, k131_recovery_weight_left hy]
@@ -97,75 +82,6 @@ private theorem forward_weight_right {y : ℝ} (hy : 0 < y) :
     k131ForwardWeight y (y ^ 2 * Real.exp (9 / 4)) = 0 := by
   rw [forward_weight_sqrt (mul_pos (pow_pos hy 2) (Real.exp_pos _)), ← forward_support_square,
     Real.sqrt_sq (mul_nonneg hy.le (Real.exp_pos _).le), k131_recovery_weight_right hy, zero_div]
-
-/-- Exact Abel formula for the prime terms of the K131 forward deficit.
-The weight vanishes at the right endpoint. -/
-theorem k131_prime_tail_abel {y : ℝ} (hy : 0 < y) :
-    let x := y ^ 2
-    let u := x * Real.exp (9 / 4)
-    (∑ n ∈ Finset.Ioc ⌊x⌋₊ ⌊u⌋₊,
-        if n.Prime then k131ForwardWeight y n * ArithmeticFunction.vonMangoldt n else 0) =
-      -(gaussianK131UnitWeight / y * Chebyshev.theta x) -
-        ∫ t in x..u, deriv (k131ForwardWeight y) t * Chebyshev.theta t := by
-  intro x u
-  let g : ℕ → ℝ := fun n ↦ if n.Prime then Real.log n else 0
-  have hx : 0 < x := pow_pos hy 2
-  have hxu : x ≤ u := le_mul_of_one_le_right hx.le (Real.one_le_exp (by norm_num only))
-  have hc : ContinuousOn (deriv (k131ForwardWeight y)) (Set.Icc x u) := fun t ht ↦
-    (forward_slope_continuous hy (hx.trans_le ht.1)).continuousWithinAt
-  have hprefix (t : ℝ) : ∑ n ∈ Finset.Icc 0 ⌊t⌋₊, g n = Chebyshev.theta t := by
-    rw [Chebyshev.theta_eq_sum_Icc, Finset.sum_filter]
-  have h :=
-    sum_mul_eq_sub_sub_integral_mul g hx.le hxu
-      (fun t ht ↦ (forward_weight_deriv hy (hx.trans_le ht.1)).differentiableAt) hc.integrableOn_Icc
-  simp only [hprefix, show k131ForwardWeight y u = 0 from forward_weight_right hy,
-    show k131ForwardWeight y x = gaussianK131UnitWeight / y from forward_weight_left hy, zero_mul,
-    zero_sub] at h
-  rw [← intervalIntegral.integral_of_le hxu] at h
-  refine (Finset.sum_congr rfl ?_).trans h
-  intro n _
-  by_cases hp : n.Prime
-  · simp only [hp, ite_true, g, ArithmeticFunction.vonMangoldt_apply_prime hp]
-  · simp only [g, hp, ite_false, mul_zero]
-
-/-- The Mangoldt tail, with its principal boundary canceled, equals the
-forward mass and a signed Chebyshev error integral. -/
-theorem k131_centered_forward_abel {y : ℝ} (hy : 0 < y) :
-    let x := y ^ 2
-    let u := x * Real.exp (9 / 4)
-    let f := k131ForwardWeight y
-    (∑ n ∈ Finset.Ioc ⌊x⌋₊ ⌊u⌋₊, f n * ArithmeticFunction.vonMangoldt n) +
-        (gaussianK131UnitWeight / y) * (Chebyshev.psi x - x) =
-      (∫ t in x..u, f t) - ∫ t in x..u, deriv f t * (Chebyshev.psi t - t) := by
-  intro x u f
-  have hx : 0 < x := pow_pos hy 2
-  have hxu : x ≤ u := le_mul_of_one_le_right hx.le (Real.one_le_exp (by norm_num only))
-  have hf (t : ℝ) (ht : t ∈ Set.Icc x u) : DifferentiableAt ℝ f t :=
-    (forward_weight_deriv hy (hx.trans_le ht.1)).differentiableAt
-  have hc : ContinuousOn (deriv f) (Set.Icc x u) := fun t ht ↦
-    (forward_slope_continuous hy (hx.trans_le ht.1)).continuousWithinAt
-  have hd : ContinuousOn (deriv f) (Set.uIcc x u) := by rwa [Set.uIcc_of_le hxu]
-  have h :=
-    sum_mul_eq_sub_sub_integral_mul ArithmeticFunction.vonMangoldt hx.le hxu hf hc.integrableOn_Icc
-  simp only [← Chebyshev.psi_eq_sum_Icc, show f u = 0 from forward_weight_right hy,
-    show f x = gaussianK131UnitWeight / y from forward_weight_left hy, zero_mul, zero_sub] at h
-  rw [← intervalIntegral.integral_of_le hxu] at h
-  have hi :=
-    intervalIntegral.integral_mul_deriv_eq_deriv_mul
-      (fun t ht ↦ (hf t (Set.uIcc_of_le hxu ▸ ht)).hasDerivAt) (fun t _ ↦ hasDerivAt_id t)
-      hd.intervalIntegrable (continuous_const.intervalIntegrable x u)
-  simp only [id_eq, mul_one, show f u = 0 from forward_weight_right hy, zero_mul, zero_sub,
-    show f x = gaussianK131UnitWeight / y from forward_weight_left hy] at hi
-  have hm := (Chebyshev.psi_mono.intervalIntegrable (μ := MeasureTheory.volume)).continuousOn_mul hd
-  have ht : IntervalIntegrable (fun t ↦ deriv f t * t) MeasureTheory.volume x u :=
-    (hd.mul continuous_id.continuousOn).intervalIntegrable
-  rw [show
-      (fun t ↦ deriv f t * (Chebyshev.psi t - t)) = fun t ↦
-        deriv f t * Chebyshev.psi t - deriv f t * t
-      by
-      funext t; exact mul_sub ..,
-    intervalIntegral.integral_sub hm ht]
-  linarith only [h, hi]
 
 /-- The forward smooth mass is the rate-35/16 moment after the
 square-root substitution. -/
@@ -203,49 +119,6 @@ theorem k131_forward_mass {y : ℝ} (hy : 0 < y) :
   change (∫ t in y..v, k131ForwardWeight y (t ^ 2) * (2 * t)) = _
   rw [he, hm]
   ring
-
-/-- Under RH, the centered forward tail is bounded by its exact smooth mass plus
-the integral of the Lee–Nosal error against the nonnegative variation weight. -/
-theorem k131_centered_forward_upper (hRH : RiemannHypothesis) {y : ℝ} (hy : 0 < y)
-    (hx101 : 101 ≤ y ^ 2) :
-    let x := y ^ 2
-    let u := x * Real.exp (9 / 4)
-    let f := k131ForwardWeight y
-    (∑ n ∈ Finset.Ioc ⌊x⌋₊ ⌊u⌋₊, f n * ArithmeticFunction.vonMangoldt n) +
-        (gaussianK131UnitWeight / y) * (Chebyshev.psi x - x) ≤
-      (gaussianK131Amplitude : ℝ) * y * Real.exp (9 / 8) * gaussianK131Moment (35 / 16) +
-        ∫ t in x..u,
-          -deriv f t *
-            (Real.log t * (Real.log t - Real.log (Real.log t)) / (8 * Real.pi) * Real.sqrt t) := by
-  intro x u f
-  have hx : 0 < x := pow_pos hy 2
-  have hxu : x ≤ u := le_mul_of_one_le_right hx.le (Real.one_le_exp (by norm_num only))
-  have hpos (t : ℝ) (ht : t ∈ Set.uIcc x u) : 1 < t :=
-    (by norm_num only : (1 : ℝ) < 101).trans_le (hx101.trans (Set.uIcc_of_le hxu ▸ ht).1)
-  have hd : ContinuousOn (fun t ↦ -deriv f t) (Set.uIcc x u) := fun t ht ↦
-    (forward_slope_continuous hy (zero_lt_one.trans (hpos t ht))).neg.continuousWithinAt
-  have hl : ContinuousOn Real.log (Set.uIcc x u) := fun t ht ↦
-    (Real.continuousAt_log (zero_lt_one.trans (hpos t ht)).ne').continuousWithinAt
-  have hll : ContinuousOn (fun t ↦ Real.log (Real.log t)) (Set.uIcc x u) := fun t ht ↦
-    ((Real.continuousAt_log (Real.log_pos (hpos t ht)).ne').comp
-        (Real.continuousAt_log (zero_lt_one.trans (hpos t ht)).ne')).continuousWithinAt
-  have hc := ((hl.mul (hl.sub hll)).div_const (8 * Real.pi)).mul Real.continuous_sqrt.continuousOn
-  have he : IntervalIntegrable (fun t ↦ Chebyshev.psi t - t) MeasureTheory.volume x u :=
-    Chebyshev.psi_mono.intervalIntegrable.sub (continuous_id.intervalIntegrable x u)
-  rw [k131_centered_forward_abel hy, k131_forward_mass hy]
-  apply add_le_add_right
-  rw [← intervalIntegral.integral_neg]
-  apply
-    intervalIntegral.integral_mono_on hxu ((he.continuousOn_mul hd).congr (fun t _ ↦ neg_mul _ _))
-      (hd.mul hc).intervalIntegrable
-  intro t ht
-  have hs := Real.sqrt_pos.mpr (hx.trans_le ht.1)
-  have hb :=
-    (div_le_iff₀ hs).mp (AnalyticNumberTheory.Arithmetic.psi_lee_nosal_of_RH hRH (hx101.trans ht.1))
-  rw [← neg_mul]
-  exact
-    mul_le_mul_of_nonneg_left ((le_abs_self _).trans hb)
-      (neg_nonneg.mpr (forward_slope_nonpos hy ht))
 
 private theorem forward_power_base_le {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) {p k : ℕ}
     (hp : p.Prime) (hk : 2 ≤ k) (hpk : (p : ℝ) ^ k ≤ gaussianBridgeScale L ^ 2 * Real.exp (9 / 4)) :
@@ -319,29 +192,6 @@ theorem k131_prime_square_tail_le {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ)
   exact
     mul_nonneg (forward_weight_nonneg hy ((sq_nonneg y).trans_lt hl) hr)
       ArithmeticFunction.vonMangoldt_nonneg
-
-/-- The RH upper bound for the centered forward prime tail retains a
-separate subtraction for the Mangoldt mass on the recovered squares. -/
-theorem k131_centered_prime_upper (hRH : RiemannHypothesis) {L : ℝ}
-    (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
-    let y := gaussianBridgeScale L
-    let x := y ^ 2
-    let u := x * Real.exp (9 / 4)
-    let f := k131ForwardWeight y
-    let U := (Finset.Ioc ⌊y⌋₊ ⌊y * Real.exp (9 / 8)⌋₊).image (fun k : ℕ ↦ k ^ 2)
-    (∑ n ∈ Finset.Ioc ⌊x⌋₊ ⌊u⌋₊, if n.Prime then f n * ArithmeticFunction.vonMangoldt n else 0) +
-        (gaussianK131UnitWeight / y) * (Chebyshev.psi x - x) +
-        (∑ n ∈ U, f n * ArithmeticFunction.vonMangoldt n) ≤
-      (gaussianK131Amplitude : ℝ) * y * Real.exp (9 / 8) * gaussianK131Moment (35 / 16) +
-        ∫ t in x..u,
-          -deriv f t *
-            (Real.log t * (Real.log t - Real.log (Real.log t)) / (8 * Real.pi) * Real.sqrt t) := by
-  intro y x u f U
-  have h := k131_prime_square_tail_le hL
-  have h101 : (101 : ℝ) ≤ y ^ 2 :=
-    (by norm_num only : (101 : ℝ) ≤ 1000000).trans (k131_principal_arg_gt_million hL).le
-  have hu := k131_centered_forward_upper hRH (affine_radius_pos hL) h101
-  simpa only [add_right_comm] using (add_le_add_left h _).trans hu
 
 private theorem forward_nonprime_one {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) {q n : ℕ}
     (χ : DirichletCharacter ℂ q) (hn : ¬n.Prime)
@@ -1291,23 +1141,6 @@ private theorem trivial_abs_integral_le {y a b : ℝ} (hy : 0 < y) (ha : 1 ≤ a
     (mul_le_mul_of_nonneg_left he hK).trans_eq
       (by
         dsimp only [K, k131Prefactor]; ring)
-
-/-- On any subinterval above 1 in the forward support, the trivial-zero
-integral costs at most the principal polynomial times `5/(12(2-d))`. -/
-theorem k131_trivial_integral_le {y a b : ℝ} (hy : 0 < y) (ha : 1 ≤ a) (hab : a ≤ b)
-    (hb : b ≤ y ^ 2 * Real.exp (9 / 4)) :
-    let P := fun u ↦ u * deriv (k131ForwardWeight y) u
-    let z := 9 / 4 + 2 * Real.log y
-    |∫ t in a..b, deriv P t * AnalyticNumberTheory.RiemannZeta.riemannZetaLogTrivialZeroSeries t| ≤
-      ((5 / 12 : ℝ) / (2 - 19 / 16)) *
-        ((gaussianK131Amplitude : ℝ) * Real.exp (-(27 / 16 : ℝ) * (9 / 4))) *
-        y ^ (-(27 / 8 : ℝ)) *
-        k131RemainderPoly.eval z := by
-  intro P z
-  let F := fun t ↦ deriv P t * AnalyticNumberTheory.RiemannZeta.riemannZetaLogTrivialZeroSeries t
-  have h := intervalIntegral.norm_integral_le_integral_norm (μ := MeasureTheory.volume) (f := F) hab
-  simp only [Real.norm_eq_abs] at h
-  exact h.trans (trivial_abs_integral_le hy ha hab hb)
 
 /-- The two trivial-zero integrals and the cutoff contribution share the
 single remainder allowance of formula (4.8). -/
@@ -3309,70 +3142,5 @@ theorem k131_euler_formula_lower (hRH : RiemannHypothesis) {L : ℝ}
   have h₄ := k131_raw_square_lower hL
   dsimp only [y, u, z, p₀, c₀] at *
   linarith only [h₁, h₂, h₃, h₄]
-
-/-- The raw forward deficit, the centered boundary, and the recovered square
-mass together fit below four times the full RH tail envelope. -/
-theorem k131_centered_deficit_upper (hRH : RiemannHypothesis) {L : ℝ}
-    (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) {p q r : ℕ} (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r)
-    (ht : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re)
-    (ha : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ gaussianBridgeScale L ^ 2 → a l = 1)
-    (hb : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ gaussianBridgeScale L ^ 2 → b l = 1)
-    (hc : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ gaussianBridgeScale L ^ 2 → c l = 1) :
-    let y := gaussianBridgeScale L
-    let x := y ^ 2
-    let u := x * Real.exp (9 / 4)
-    let f := k131ForwardWeight y
-    let U := (Finset.Ioc ⌊y⌋₊ ⌊y * Real.exp (9 / 8)⌋₊).image (fun k : ℕ ↦ k ^ 2)
-    (∑ n ∈ Finset.Ioc ⌊x⌋₊ ⌊u⌋₊,
-          (3 - ((a n).re + (b n).re + (c n).re)) * (f n * ArithmeticFunction.vonMangoldt n)) +
-        4 * ((gaussianK131UnitWeight / y) * (Chebyshev.psi x - x)) +
-        4 * (∑ n ∈ U, f n * ArithmeticFunction.vonMangoldt n) ≤
-      4 *
-        ((gaussianK131Amplitude : ℝ) * y * Real.exp (9 / 8) * gaussianK131Moment (35 / 16) +
-          ∫ t in x..u,
-            -deriv f t *
-              (Real.log t * (Real.log t - Real.log (Real.log t)) / (8 * Real.pi) *
-                Real.sqrt t)) := by
-  intro y x u f U
-  have hd := k131_forward_deficit_le hL a b c ht ha hb hc
-  have hp :=
-    mul_le_mul_of_nonneg_left (k131_centered_prime_upper hRH hL) (by norm_num only : (0 : ℝ) ≤ 4)
-  have hite (n : ℕ) :
-    (if n.Prime then 4 * (f n * ArithmeticFunction.vonMangoldt n) else 0) =
-      4 * (if n.Prime then f n * ArithmeticFunction.vonMangoldt n else 0) := by
-    rw [mul_ite, mul_zero]
-  change
-    (∑ n ∈ Finset.Ioc ⌊x⌋₊ ⌊u⌋₊, _) ≤
-      ∑ n ∈ Finset.Ioc ⌊x⌋₊ ⌊u⌋₊,
-        if n.Prime then 4 * (f n * ArithmeticFunction.vonMangoldt n) else 0 at hd
-  simp only [hite, ← Finset.mul_sum] at hd
-  dsimp only [U, f, u, x, y] at hd ⊢
-  linarith only [hd, hp]
-
-/-- The forward deficit less the normalized principal boundary and
-recovered squares is bounded by the prime tail less both scalar gains. -/
-theorem k131_forward_budget (hRH : RiemannHypothesis) {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000)
-    {p q r : ℕ} [NeZero p] (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q)
-    (c : DirichletCharacter ℂ r) (ht : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re)
-    (ha : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ gaussianBridgeScale L ^ 2 → a l = 1)
-    (hb : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ gaussianBridgeScale L ^ 2 → b l = 1)
-    (hc : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ gaussianBridgeScale L ^ 2 → c l = 1) :
-    let y := gaussianBridgeScale L
-    let S := Finset.Ioc ⌊y ^ 2⌋₊ ⌊y ^ 2 * Real.exp (9 / 4)⌋₊
-    let U := (Finset.Ioc ⌊y⌋₊ ⌊y * Real.exp (9 / 8)⌋₊).image (fun k : ℕ ↦ k ^ 2)
-    (∑ n ∈ S,
-          (3 - ((a n).re + (b n).re + (c n).re)) *
-            (k131ForwardWeight y n * ArithmeticFunction.vonMangoldt n)) -
-        (-4 * gaussianK131UnitWeight * ((Chebyshev.psi (y ^ 2) - y ^ 2) / y) +
-          ∑ n ∈ U, 4 * k131ForwardWeight y n * ArithmeticFunction.vonMangoldt n * (a n).re) ≤
-      (∑ n ∈ S,
-          if n.Prime then 4 * (k131ForwardWeight y n * ArithmeticFunction.vonMangoldt n) else 0) -
-        (k131PrincipalError gaussianK131RhCoeff y +
-          (2 * (gaussianK131Amplitude : ℝ) * gaussianK131Moment (27 / 16) -
-            (81 / 100) * gaussianK131RecoveryVariation / Real.sqrt y)) := by
-  exact
-    sub_le_sub (k131_forward_deficit_le hL a b c ht ha hb hc)
-      (k131_boundary_square_lower hRH hL a ha)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

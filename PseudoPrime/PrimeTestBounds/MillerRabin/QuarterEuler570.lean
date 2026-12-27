@@ -39,16 +39,6 @@ noncomputable def quarterEulerWeight570 (n : ℕ) : ℝ :=
   (3 + (153 / 50 : ℝ) * Real.log n + (2601 / 2500 : ℝ) * (Real.log n) ^ 2) /
     (8 * (n : ℝ) ^ (38 / 25 : ℝ))
 
-/-- For positive natural indices, the refined Euler weight is nonnegative.
-Its numerator is a positive polynomial in the nonnegative logarithm. -/
-theorem quarter_euler_weight_nonneg_570 {n : ℕ} (hn : 1 ≤ n) : 0 ≤ quarterEulerWeight570 n := by
-  have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hl := Real.log_nonneg hnR
-  unfold quarterEulerWeight570
-  apply div_nonneg
-  · nlinarith only [hl, sq_nonneg (Real.log n)]
-  · exact mul_nonneg (by norm_num only) (Real.rpow_nonneg (Nat.cast_nonneg n) _)
-
 /-- The universal von Mangoldt series weighted by the refined Euler weight
 is summable. Expand the polynomial into the established convergent logarithmic
 moments of orders zero, one and two. This supplies convergence for later

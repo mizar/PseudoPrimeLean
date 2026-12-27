@@ -417,43 +417,6 @@ private theorem common_tail_summable {r : ℝ} (hr : 328 ≤ r) (a : ℕ → ℝ
       (fun n ↦ by
         dsimp only [f, Pi.sub_apply]; ring)
 
-/-- The finite common Euler comparison passes to the infinite tail.
-For a common trace combination with deficit between zero and four, the reflected tail
-therefore costs at most four times 0.002704. -/
-theorem quarter_euler_tail_lower_663 (hRH : RiemannHypothesis) {r : ℝ}
-    (hr : r ∈ Set.Icc 328 (663 / 2)) (a : ℕ → ℝ) (ha : ∀ n, a n ∈ Set.Icc 0 4) :
-    let w := fun n : ℕ ↦
-      ArithmeticFunction.vonMangoldt n *
-        ((4 - a n) *
-            (if Real.log ((n : ℝ) / r ^ 2) ≤ 21 / 8 then quarterWeight656 (r ^ 2) n else 0) -
-          a n * quarterDensity663 n)
-    (-0.010816 : ℝ) ≤ (∑' n : ℕ, w n) - ∑ n ∈ Finset.Ioc 0 ⌊r ^ 2⌋₊, w n := by
-  intro w
-  let g := fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * quarterDensity663 n
-  have hg :=
-    AnalyticNumberTheory.Arithmetic.tendsto_tail_prefix g
-      (by simp only [g, ArithmeticFunction.map_zero, zero_mul]) quarter_profile_summable_663 (r ^ 2)
-  have hw :=
-    AnalyticNumberTheory.Arithmetic.tendsto_tail_prefix w
-      (by simp only [w, ArithmeticFunction.map_zero, zero_mul]) (common_tail_summable hr.1 a ha)
-      (r ^ 2)
-  have h :=
-    le_of_tendsto_of_tendsto (hg.const_mul (-4)) hw
-      (Filter.Eventually.of_forall fun N ↦ by
-        dsimp only
-        have hb :=
-          quarter_euler_tail_sum_663 (Finset.Ioc ⌊r ^ 2⌋₊ N) a hr.1
-            (fun n hn ↦ (Nat.lt_of_floor_lt (Finset.mem_Ioc.mp hn).1).le) (fun n _ ↦ ha n)
-        dsimp only [w, g, quarterDensity663] at *
-        convert hb using 1
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro n _
-        ring)
-  have htail := quarter_signed_tail_663 hRH hr
-  dsimp only [g] at h
-  linarith only [h, htail]
-
 /-- Every retained atom above the cutoff has the full forward contribution.
 Its signed reflected contribution is bounded below using F > -20. -/
 private theorem retained_atom_lower {r : ℝ} (hr : 328 ≤ r) {n : ℕ} (hn : r ^ 2 ≤ (n : ℝ)) :
@@ -545,20 +508,5 @@ theorem quarter_euler_retained_of_tail {r T : ℝ} (hr : 328 ≤ r) (a : ℕ →
     ring
   simp only [hc, Finset.sum_sub_distrib, g] at hs
   linarith only [hs, hmain]
-
-/-- Use the certified tail budget on the original quarter-square interval. -/
-theorem quarter_euler_retained_663 (hRH : RiemannHypothesis) {r : ℝ}
-    (hr : r ∈ Set.Icc 328 (663 / 2)) (a : ℕ → ℝ) (ha : ∀ n, a n ∈ Set.Icc 0 4) (K : Finset ℕ)
-    (hK : ∀ n ∈ K, r ^ 2 < (n : ℝ)) (hpass : ∀ n ∈ K, a n = 0) :
-    let f := fun n : ℕ ↦
-      if Real.log ((n : ℝ) / r ^ 2) ≤ 21 / 8 then quarterWeight656 (r ^ 2) n else 0
-    let w := fun n : ℕ ↦
-      ArithmeticFunction.vonMangoldt n * ((4 - a n) * f n - a n * quarterDensity663 n)
-    (-0.010816 : ℝ) + (∑ n ∈ K, 4 * (ArithmeticFunction.vonMangoldt n * f n)) -
-        (∑ n ∈ K, 80 * (ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-(8 / 5) : ℝ))) ≤
-      (∑' n : ℕ, w n) - ∑ n ∈ Finset.Ioc 0 ⌊r ^ 2⌋₊, w n := by
-  have h := quarter_euler_retained_of_tail hr.1 a ha K hK hpass (quarter_signed_tail_663 hRH hr)
-  dsimp only at h ⊢
-  linarith only [h]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

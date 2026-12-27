@@ -148,17 +148,6 @@ public theorem polynomial_abs_laplace_le (P : Polynomial ℝ) {s : ℝ} (hs : 0 
       ∑ k ∈ Finset.range (P.natDegree + 1), |P.coeff k| * ((k.factorial : ℝ) / s ^ (k + 1)) :=
   (abs_laplace_integrable_and_le P hs).2
 
-/-- A finite nonnegative cutoff has the same upper bound as the complete absolute moment. -/
-public theorem polynomial_abs_laplace_interval_le (P : Polynomial ℝ) {s z : ℝ} (hs : 0 < s)
-    (hz : 0 ≤ z) :
-    (∫ t : ℝ in 0..z, Real.exp (-s * t) * |P.eval t|) ≤
-      ∑ k ∈ Finset.range (P.natDegree + 1), |P.coeff k| * ((k.factorial : ℝ) / s ^ (k + 1)) := by
-  rw [intervalIntegral.integral_of_le hz]
-  have h := abs_laplace_integrable_and_le P hs
-  refine (MeasureTheory.setIntegral_mono_set h.1 ?_ ?_).trans h.2
-  · exact Filter.Eventually.of_forall fun t ↦ mul_nonneg (Real.exp_nonneg _) (abs_nonneg _)
-  · exact Filter.Eventually.of_forall fun _ ht ↦ ht.1
-
 /-- Translate the absolute polynomial before estimating its complete exponential moment. -/
 public theorem polynomial_abs_laplace_shift_le (P : Polynomial ℝ) (z : ℝ) {s : ℝ} (hs : 0 < s) :
     let Q := P.comp (Polynomial.X + Polynomial.C z)
@@ -184,43 +173,6 @@ public theorem abs_laplace_tail_mono (P : Polynomial ℝ) {s a b : ℝ} (hs : 0 
       (Filter.Eventually.of_forall fun _ ↦ mul_nonneg (Real.exp_nonneg _) (abs_nonneg _))
       (Filter.Eventually.of_forall fun _ ht ↦ hab.trans_lt ht)
 
-/-- An increased finite cutoff enlarges the weighted absolute integral. -/
-public theorem abs_laplace_interval_mono (P : Polynomial ℝ) {s a b : ℝ} (hs : 0 < s) (ha : 0 ≤ a)
-    (hab : a ≤ b) :
-    (∫ t in (0 : ℝ)..a, Real.exp (-s * t) * |P.eval t|) ≤
-      ∫ t in (0 : ℝ)..b, Real.exp (-s * t) * |P.eval t| := by
-  rw [intervalIntegral.integral_of_le ha, intervalIntegral.integral_of_le (ha.trans hab)]
-  have hsub : Set.Ioc (0 : ℝ) b ⊆ Set.Ioi 0 := fun _ ht ↦ ht.1
-  have h := (abs_laplace_integrable_and_le P hs).1.mono_set hsub
-  exact
-    MeasureTheory.setIntegral_mono_set h
-      (Filter.Eventually.of_forall fun _ ↦ mul_nonneg (Real.exp_nonneg _) (abs_nonneg _))
-      (Filter.Eventually.of_forall fun _ ht ↦ ⟨ht.1, ht.2.trans hab⟩)
-
-/-- Transfer the lower H27 moment to a tail whose endpoints can be compared directly. -/
-public theorem normalized_abs_laplace_tail (P : Polynomial ℝ) (d z : ℝ) :
-    Real.exp (-(d + 1 / 2) * z) *
-        (∫ t in Set.Ioi (0 : ℝ), Real.exp (-d * t) * |P.eval (5 + z + t)|) =
-      Real.exp (5 * d - z / 2) * (∫ t in Set.Ioi (5 + z), Real.exp (-d * t) * |P.eval t|) := by
-  rw [← integral_translate_Ioi (fun t ↦ Real.exp (-d * t) * |P.eval t|) (5 + z)]
-  have h (t : ℝ) :
-    Real.exp (-d * (5 + z + t)) * |P.eval (5 + z + t)| =
-      Real.exp (-d * (5 + z)) * (Real.exp (-d * t) * |P.eval (5 + z + t)|) := by
-    rw [mul_add, Real.exp_add, mul_assoc]
-  have hf := funext h
-  change _ = _ * ∫ t in Set.Ioi (0 : ℝ), Real.exp (-d * (5 + z + t)) * |P.eval (5 + z + t)|
-  rw [hf, MeasureTheory.integral_const_mul, ← mul_assoc, ← Real.exp_add]
-  rw [show 5 * d - z / 2 + -d * (5 + z) = -(d + 1 / 2) * z by ring]
-
-/-- Split an absolute Laplace tail at a finite endpoint for interval certification. -/
-public theorem abs_laplace_tail_split (P : Polynomial ℝ) {s a b : ℝ} (hs : 0 < s) (ha : 0 ≤ a)
-    (hab : a ≤ b) :
-    (∫ t in Set.Ioi a, Real.exp (-s * t) * |P.eval t|) =
-      (∫ t in a..b, Real.exp (-s * t) * |P.eval t|) +
-        ∫ t in Set.Ioi b, Real.exp (-s * t) * |P.eval t| := by
-  have h := (abs_laplace_integrable_and_le P hs).1.mono_set (Set.Ioi_subset_Ioi ha)
-  rw [← intervalIntegral.integral_Ioi_sub_Ioi h hab, sub_add_cancel]
-
 /-- Bound the tail beyond the last interval by the shifted absolute coefficients. -/
 public theorem abs_laplace_tail_le_coeffs (P : Polynomial ℝ) {s : ℝ} (hs : 0 < s) (a : ℝ) :
     let Q := P.comp (Polynomial.X + Polynomial.C a)
@@ -236,99 +188,6 @@ public theorem abs_laplace_tail_le_coeffs (P : Polynomial ℝ) {s : ℝ} (hs : 0
   change (∫ t in Set.Ioi (0 : ℝ), Real.exp (-s * (a + t)) * |P.eval (a + t)|) ≤ _
   rw [funext h, MeasureTheory.integral_const_mul]
   exact mul_le_mul_of_nonneg_left (polynomial_abs_laplace_shift_le P a hs) (Real.exp_nonneg _)
-
-/-- Bound the absolute tail by the signed tail and twice the full negative
-moment. The latter can be certified independently of the cutoff. -/
-public theorem abs_laplace_tail_le_signed (P : Polynomial ℝ) {s a : ℝ} (hs : 0 < s) {a₀ : ℝ}
-    (h₀ : 0 ≤ a₀) (ha : a₀ ≤ a) :
-    (∫ t in Set.Ioi a, Real.exp (-s * t) * |P.eval t|) ≤
-      (∫ t in Set.Ioi a, Real.exp (-s * t) * P.eval t) +
-        2 * ∫ t in Set.Ioi a₀, Real.exp (-s * t) * max 0 (-P.eval t) := by
-  let w := fun t : ℝ ↦ Real.exp (-s * t)
-  let f := fun t : ℝ ↦ w t * |P.eval t|
-  let g := fun t : ℝ ↦ w t * P.eval t
-  let h := fun t : ℝ ↦ w t * max 0 (-P.eval t)
-  have hf : MeasureTheory.IntegrableOn f (Set.Ioi 0) := (abs_laplace_integrable_and_le P hs).1
-  have hg : MeasureTheory.IntegrableOn g (Set.Ioi 0) := by
-    refine
-      hf.mono'
-        ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
-            P.continuous).aestronglyMeasurable
-        ?_
-    exact
-      Filter.Eventually.of_forall fun t ↦ by
-        simp only [g, f, w, Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _), le_refl]
-  have he (t : ℝ) : f t = g t + 2 * h t := by
-    by_cases ht : 0 ≤ P.eval t
-    · simp only [f, g, h, abs_of_nonneg ht, max_eq_left (neg_nonpos.mpr ht), mul_zero, add_zero]
-    · have ht' := le_of_not_ge ht
-      simp only [f, g, h, abs_of_nonpos ht', max_eq_right (neg_nonneg.mpr ht')]
-      ring
-  have hh : MeasureTheory.IntegrableOn h (Set.Ioi 0) := by
-    have hh' : h = fun t ↦ (1 / 2 : ℝ) * (f t - g t) := by
-      funext t
-      rw [he]
-      ring
-    rw [hh']
-    exact (hf.sub hg).const_mul _
-  have hsub := Set.Ioi_subset_Ioi (h₀.trans ha)
-  change (∫ t in Set.Ioi a, f t) ≤ (∫ t in Set.Ioi a, g t) + 2 * ∫ t in Set.Ioi a₀, h t
-  rw [funext he, MeasureTheory.integral_add (hg.mono_set hsub) ((hh.mono_set hsub).const_mul 2),
-    MeasureTheory.integral_const_mul]
-  exact
-    add_le_add_right
-      (mul_le_mul_of_nonneg_left
-        (MeasureTheory.setIntegral_mono_set (hh.mono_set (Set.Ioi_subset_Ioi h₀))
-          (Filter.Eventually.of_forall fun t ↦ mul_nonneg (Real.exp_nonneg _) (le_max_left _ _))
-          (Filter.Eventually.of_forall (Set.Ioi_subset_Ioi ha)))
-        zero_le_two)
-      _
-
-/-- Evaluate the signed part of the absolute tail bound by finitely many
-polynomial moments, leaving a cutoff-independent negative correction. -/
-public theorem abs_laplace_tail_le_moments (P : Polynomial ℝ) {s a a₀ : ℝ} (hs : 0 < s)
-    (h₀ : 0 ≤ a₀) (ha : a₀ ≤ a) :
-    let Q := P.comp (Polynomial.X + Polynomial.C a)
-    (∫ t in Set.Ioi a, Real.exp (-s * t) * |P.eval t|) ≤
-      Real.exp (-s * a) *
-          (∑ k ∈ Finset.range (Q.natDegree + 1), Q.coeff k * ((k.factorial : ℝ) / s ^ (k + 1))) +
-        2 * ∫ t in Set.Ioi a₀, Real.exp (-s * t) * max 0 (-P.eval t) := by
-  intro Q
-  refine (abs_laplace_tail_le_signed P hs h₀ ha).trans_eq ?_
-  congr 1
-  simpa only [mul_comm (Real.exp (-s * _)) (P.eval _)] using polynomial_exp_tail P a hs
-
-/-- If the profile is eventually nonnegative, its weighted negative moment
-is supported on the finite interval ending at that sign boundary. -/
-public theorem negative_laplace_eq_interval (P : Polynomial ℝ) (s : ℝ) {a₀ b : ℝ} (hb : a₀ ≤ b)
-    (hP : ∀ t > b, 0 ≤ P.eval t) :
-    (∫ t in Set.Ioi a₀, Real.exp (-s * t) * max 0 (-P.eval t)) =
-      ∫ t in a₀..b, Real.exp (-s * t) * max 0 (-P.eval t) := by
-  let f := fun t : ℝ ↦ Real.exp (-s * t) * max 0 (-P.eval t)
-  rw [intervalIntegral.integral_of_le hb]
-  have he : (∫ t in Set.Ioi a₀, f t) = ∫ t in Set.Ioi a₀, (Set.Iic b).indicator f t := by
-    apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
-    intro t _
-    by_cases ht : t ≤ b
-    · exact (Set.indicator_of_mem ht f).symm
-    · rw [Set.indicator_of_notMem (fun h ↦ ht h),
-        show f t = 0 by
-          simp only [f, max_eq_left (neg_nonpos.mpr (hP t (lt_of_not_ge ht))), mul_zero]]
-  rw [he, MeasureTheory.setIntegral_indicator measurableSet_Iic]
-  rfl
-
-/-- An eventual sign bound reduces the H28 correction to a bounded
-interval, while the signed tail keeps its exact polynomial moment. -/
-public theorem abs_laplace_tail_le_finite (P : Polynomial ℝ) {s a a₀ b : ℝ} (hs : 0 < s)
-    (h₀ : 0 ≤ a₀) (ha : a₀ ≤ a) (hb : a₀ ≤ b) (hP : ∀ t > b, 0 ≤ P.eval t) :
-    let Q := P.comp (Polynomial.X + Polynomial.C a)
-    (∫ t in Set.Ioi a, Real.exp (-s * t) * |P.eval t|) ≤
-      Real.exp (-s * a) *
-          (∑ k ∈ Finset.range (Q.natDegree + 1), Q.coeff k * ((k.factorial : ℝ) / s ^ (k + 1))) +
-        2 * ∫ t in a₀..b, Real.exp (-s * t) * max 0 (-P.eval t) := by
-  intro Q
-  rw [← negative_laplace_eq_interval P s hb hP]
-  exact abs_laplace_tail_le_moments P hs h₀ ha
 
 /-- Nonnegative coefficients at a translated origin certify the sign of the
 profile and every derivative on the ray starting there. -/

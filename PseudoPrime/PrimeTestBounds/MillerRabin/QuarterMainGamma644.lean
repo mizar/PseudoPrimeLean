@@ -7,6 +7,9 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMainEuler644
+public import PseudoPrime.Analysis.PrecisePiLogBound
+public import PseudoPrime.AnalyticNumberTheory.Gamma.RealDigammaTrapezoid
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleGammaDerivative
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMainEuler644
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrimeContour570
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSlope644
@@ -115,17 +118,6 @@ theorem quarter_arch_eq_gamma_644 {q : ℕ} [NeZero q] (χ : DirichletCharacter 
   change (logDeriv χ.completedLFunction z - logDeriv χ.LFunction z) * _ = _
   rw [he]
   ring
-
-/-- The reflected archimedean integral is the same for any two even
-nonprincipal characters. Their Gamma factors are the same real Gamma factor. -/
-theorem quarter_arch_even_eq_644 {p q : ℕ} [NeZero p] [NeZero q] (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (ha : a ≠ 1) (hb : b ≠ 1) (hea : a.Even) (heb : b.Even) (x : ℝ) :
-    quarterMainArch644 a x = quarterMainArch644 b x := by
-  rw [quarter_arch_eq_gamma_644 a ha x, quarter_arch_eq_gamma_644 b hb x]
-  have hγ : a.gammaFactor = b.gammaFactor := by
-    funext z
-    rw [hea.gammaFactor_def, heb.gammaFactor_def]
-  rw [hγ]
 
 /-- Split the primitive completed left contour into the exact conductor term,
 the inverse character's ordinary Euler integral, and its archimedean remainder. -/
@@ -261,23 +253,6 @@ theorem quarter_even_level_gamma_644 {q : ℕ} [NeZero q] (χ : DirichletCharact
   rw [quarter_arch_eq_gamma_644 χ hn x]
   unfold quarterLevelGamma644 quarterRightGamma644
   rw [hg]
-
-/-- For even characters, the sum of the two Gamma contour integrals is
-independent of the modulus. This combines parity invariance under inversion with
-the common even Gamma factor on both vertical lines. -/
-theorem quarter_even_gamma_eq_644 {p q : ℕ} [NeZero p] [NeZero q] (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (ha : a⁻¹ ≠ 1) (hb : b⁻¹ ≠ 1) (hea : a.Even) (heb : b.Even)
-    (x : ℝ) :
-    quarterMainArch644 a⁻¹ x + quarterRightGamma644 a x =
-      quarterMainArch644 b⁻¹ x + quarterRightGamma644 b x := by
-  have heA : a⁻¹.Even := AnalyticNumberTheory.DirichletL.character_even_inv_iff.mpr hea
-  have heB : b⁻¹.Even := AnalyticNumberTheory.DirichletL.character_even_inv_iff.mpr heb
-  rw [quarter_arch_even_eq_644 a⁻¹ b⁻¹ ha hb heA heB x]
-  unfold quarterRightGamma644
-  have hγ : a.gammaFactor = b.gammaFactor := by
-    funext z
-    rw [hea.gammaFactor_def, heb.gammaFactor_def]
-  rw [hγ]
 
 /-- The 48-term trapezoid estimate bounds digamma at the lower reflected
 argument of the section 122 gamma kernel. -/
@@ -485,14 +460,6 @@ private theorem first_gamma_scale_nonneg (z : ℝ) :
     0 ≤ (107 / 100 : ℝ) ^ 5 / 120 * Real.exp (-(1 / 2) * z) := by
   exact mul_nonneg (by norm_num only) (Real.exp_pos _).le
 
-/-- The first gamma pole contribution is nonnegative on its support. -/
-theorem quarter_gamma_first_nonneg_644 {z : ℝ} (hz : 0 ≤ z) : 0 ≤ quarterGammaFirst644 z := by
-  unfold quarterGammaFirst644
-  exact
-    mul_nonneg (first_gamma_scale_nonneg z)
-      (intervalIntegral.integral_nonneg hz fun t ht ↦
-        mul_nonneg (Real.exp_pos _).le (pow_nonneg ht.1 _))
-
 /-- Differentiating the first gamma pole contribution yields the endpoint
 weight minus one half of the same contribution. -/
 theorem quarter_gamma_first_deriv_644 (z : ℝ) :
@@ -518,24 +485,6 @@ theorem quarter_gamma_first_deriv_644 (z : ℝ) :
       ring
     rw [h]
     ring
-
-/-- In radius coordinates `z = 2.687 + 2 log r`, the derivative of the
-first gamma pole times `r` is twice the endpoint weight minus the pole term. -/
-theorem quarter_gamma_first_radius_644 {r : ℝ} (hr : 0 < r) :
-    let z := 2687 / 1000 + 2 * Real.log r
-    r * deriv (fun u ↦ quarterGammaFirst644 (2687 / 1000 + 2 * Real.log u)) r =
-      2 * ((107 / 100 : ℝ) ^ 5 / 120 * Real.exp (-(107 / 100) * z) * z ^ 5) -
-        quarterGammaFirst644 z := by
-  intro z
-  have hz := ((Real.hasDerivAt_log hr.ne').const_mul 2).const_add (2687 / 1000)
-  have hd := ((quarter_gamma_first_deriv_644 z).comp r hz).deriv
-  simp only [Function.comp_def] at hd
-  rw [hd]
-  have h : r * r⁻¹ = 1 := mul_inv_cancel₀ hr.ne'
-  linear_combination
-    (2 * ((107 / 100 : ℝ) ^ 5 / 120 * Real.exp (-(107 / 100) * z) * z ^ 5) -
-        quarterGammaFirst644 z) *
-      h
 
 /-- The first gamma pole is a difference of two exponential moment
 endpoint values. This formula allows rational endpoint certification. -/

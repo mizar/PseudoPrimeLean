@@ -92,47 +92,6 @@ theorem exists_prime_reject_of_weight_budget {n q : ℕ} [NeZero q] (H : Subgrou
   · exact hcount
   · exact hpass
 
-/-- A weighted family of fixed-length padded prime multisets gives the same
-local counting criterion as the unpadded family. Removing padding preserves
-its cardinality, so a certified count can feed the rejecting-prime transfer. -/
-theorem exists_prime_reject_of_padded_family {n q : ℕ} [NeZero q] (H : Subgroup (ZMod q)ˣ)
-    (S : Finset ℕ) (k : ℕ) (G : Finset (Sym (Option ↥S) k)) (B budget : ℕ) (w : ℕ → ℕ) (d : ℝ)
-    (hd : 0 < d) (hq : 0 < q) (hp : ∀ p ∈ S, Nat.Prime p) (hbound : ∀ p ∈ S, p ≤ B)
-    (hw : ∀ p ∈ S, Real.log p ≤ (w p : ℝ) / d)
-    (hcost :
-      ∀ t ∈ G,
-        ((((t.map (fun x ↦ x.elim 1 Subtype.val)).filterNe 1).2 : Multiset ℕ).map w).sum ≤ budget)
-    (hbudget : (budget : ℝ) / d < Real.log q) (hcount : Nat.card H < G.card)
-    (hpass :
-      ∀ a : ℕ,
-        PrimeTest.StrongMillerRabinPass n (a : ZMod n) →
-          ∃ u : (ZMod q)ˣ, u ∈ H ∧ (u : ZMod q) = (a : ZMod q)) :
-    ∃ p : ℕ, p.Prime ∧ p ≤ B ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  obtain ⟨F, hcard, hsub, hrepr⟩ := NumberTheory.exists_prime_family_of_padded S k G hp
-  apply exists_prime_reject_of_weighted_family H S F B budget w d hd hq hsub hp hbound hw
-  · intro T hT
-    obtain ⟨t, ht, rfl⟩ := hrepr T hT
-    exact hcost t ht
-  · exact hbudget
-  · exact hcard ▸ hcount
-  · exact hpass
-
-/-- For an odd input divisible by an odd prime power, a family of prime
-multisets with products below that power yields a rejecting prime when its
-size exceeds `p - 1`. The ambient Fermat kernel has at most that cardinality. -/
-theorem exists_prime_reject_prime_pow_family {n p a : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
-    (hp2 : p ≠ 2) (ha : 0 < a) (hdiv : p ^ a ∣ n) (S : Finset ℕ) (F : Finset (Multiset ℕ)) (B : ℕ)
-    (hsub : ∀ T ∈ F, ∀ r ∈ T, r ∈ S) (hprime : ∀ r ∈ S, Nat.Prime r) (hbound : ∀ r ∈ S, r ≤ B)
-    (hsize : ∀ T ∈ F, T.prod < p ^ a) (hcount : p - 1 < F.card) :
-    ∃ r : ℕ, r.Prime ∧ r ≤ B ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
-  let : NeZero (p ^ a) := ⟨pow_ne_zero a hp.ne_zero⟩
-  apply
-    exists_prime_reject_of_multiset_family
-      (powMonoidHom (n - 1) : (ZMod (p ^ a))ˣ →* (ZMod (p ^ a))ˣ).ker S F B hsub hprime hbound hsize
-  · rw [NumberTheory.card_local_fermat_kernel_prime_pow hn hp hp2 ha hdiv]
-    exact (Nat.gcd_le_left (n - 1) (Nat.sub_pos_of_lt hp.one_lt)).trans_lt hcount
-  · exact fun r hr ↦ PrimeTest.strongMR_local_divisorKernel hn ho hdiv hr
-
 /-- For an odd input divisible by an odd prime power, a weighted family whose
 budget lies below the logarithm of the power gives a rejecting prime when the
 family has more than `p - 1` elements. This uses the original input's Fermat
@@ -152,62 +111,5 @@ theorem exists_prime_reject_prime_pow_weighted {n p a : ℕ} (hn : 1 < n) (ho : 
   · rw [NumberTheory.card_local_fermat_kernel_prime_pow hn hp hp2 ha hdiv]
     exact (Nat.gcd_le_left (n - 1) (Nat.sub_pos_of_lt hp.one_lt)).trans_lt hcount
   · exact fun r hr ↦ PrimeTest.strongMR_local_divisorKernel hn ho hdiv hr
-
-/-- A logarithmic lower certificate for a natural count implies that the
-count exceeds `p - 1` whenever it is at least `log p`. Positivity excludes the
-zero-count case before logarithmic monotonicity is inverted. -/
-theorem pred_lt_count_of_log {p C : ℕ} (hp : p.Prime) {D : ℝ} (hpD : Real.log p ≤ D)
-    (hD : D ≤ Real.log (C : ℝ)) : p - 1 < C := by
-  have hpos : 0 < C := by
-    by_contra h
-    have hz : C = 0 := Nat.eq_zero_of_not_pos h
-    rw [hz, Nat.cast_zero, Real.log_zero] at hD
-    have hpLog : 0 < Real.log p := Real.log_pos (Nat.one_lt_cast.mpr hp.one_lt)
-    exact (not_le_of_gt hpLog) (hpD.trans hD)
-  have hle : p ≤ C := by
-    exact_mod_cast
-      (Real.log_le_log_iff (Nat.cast_pos.mpr hp.pos) (Nat.cast_pos.mpr hpos)).mp (hpD.trans hD)
-  exact (Nat.sub_lt hp.pos (by decide : 0 < 1)).trans_le hle
-
-/-- A weighted family with a logarithmic count certificate gives a rejecting
-prime for every odd input divisible by the indicated odd prime power. The
-budget is strictly below the power's logarithm, while the count certificate
-reaches the logarithm of the underlying prime. -/
-theorem exists_prime_reject_prime_pow_log_count {n p a : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
-    (hp2 : p ≠ 2) (ha : 0 < a) (hdiv : p ^ a ∣ n) (S : Finset ℕ) (F : Finset (Multiset ℕ))
-    (B budget : ℕ) (w : ℕ → ℕ) (d : ℝ) (hd : 0 < d) (hsub : ∀ T ∈ F, ∀ r ∈ T, r ∈ S)
-    (hprime : ∀ r ∈ S, Nat.Prime r) (hbound : ∀ r ∈ S, r ≤ B)
-    (hw : ∀ r ∈ S, Real.log r ≤ (w r : ℝ) / d) (hcost : ∀ T ∈ F, (T.map w).sum ≤ budget)
-    (hbudget : (budget : ℝ) / d < Real.log ((p ^ a : ℕ) : ℝ)) {D : ℝ} (hpD : Real.log p ≤ D)
-    (hD : D ≤ Real.log (F.card : ℝ)) :
-    ∃ r : ℕ, r.Prime ∧ r ≤ B ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) :=
-  exists_prime_reject_prime_pow_weighted hn ho hp hp2 ha hdiv S F B budget w d hd hsub hprime hbound
-    hw hcost hbudget (pred_lt_count_of_log hp hpD hD)
-
-/-- A weighted family of repeated prime products yields an MR rejecting
-prime for `n = p * q` when its budget is below `log q` and its count exceeds
-`p`. The ambient Fermat kernel modulo `q` has cardinality at most `p - 1`. -/
-theorem exists_prime_reject_semiprime_weighted {n p q : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
-    (hq : q.Prime) (hprod : n = p * q) (S : Finset ℕ) (F : Finset (Multiset ℕ)) (B budget : ℕ)
-    (w : ℕ → ℕ) (d : ℝ) (hd : 0 < d) (hsub : ∀ T ∈ F, ∀ r ∈ T, r ∈ S)
-    (hprime : ∀ r ∈ S, Nat.Prime r) (hbound : ∀ r ∈ S, r ≤ B)
-    (hw : ∀ r ∈ S, Real.log r ≤ (w r : ℝ) / d) (hcost : ∀ T ∈ F, (T.map w).sum ≤ budget)
-    (hbudget : (budget : ℝ) / d < Real.log q) (hcount : p < F.card) :
-    ∃ r : ℕ, r.Prime ∧ r ≤ B ∧ ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
-  have hqn : q ∣ n := hprod ▸ dvd_mul_left q p
-  have hq2 : q ≠ 2 := ho.ne_two_of_dvd_nat hqn
-  let : NeZero (q ^ 1) := ⟨pow_ne_zero 1 hq.ne_zero⟩
-  have hqpow : q ^ 1 ∣ n := by simpa only [pow_one] using hqn
-  have hcard :
-    Nat.card (powMonoidHom (n - 1) : (ZMod (q ^ 1))ˣ →* (ZMod (q ^ 1))ˣ).ker < F.card := by
-    rw [NumberTheory.card_local_fermat_kernel_prime_pow hn hq hq2 (by decide : 0 < 1) hqpow, hprod,
-      Nat.mul_comm p q]
-    exact
-      (NumberTheory.gcd_predecessor_product_le_cofactor hq.pos hp.one_lt).trans_lt
-        ((Nat.sub_le p 1).trans_lt hcount)
-  exact
-    exists_prime_reject_of_weighted_family _ S F B budget w d hd (pow_pos hq.pos 1) hsub hprime
-      hbound hw hcost (by simpa only [pow_one] using hbudget) hcard
-      (fun a ha ↦ PrimeTest.strongMR_local_divisorKernel hn ho hqpow ha)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

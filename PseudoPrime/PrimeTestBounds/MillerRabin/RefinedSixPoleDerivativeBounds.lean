@@ -63,25 +63,6 @@ theorem poisson_deriv_summable {m : ℂ → ℝ} {a : ℝ} (ha : 0 < a) (hn : �
   rw [he]
   exact mul_le_mul_of_nonneg_left (poisson_distance_deriv_abs_le ha ρ.im) (hn ρ)
 
-/-- Under individual RH, the first pole-distance derivative summed over
-completed zeros is absolutely summable at every positive distance. The
-pointwise derivative bound is dominated by the summable Poisson resolvent,
-with the reciprocal distance as a constant factor. -/
-theorem poisson_deriv_zero_summable {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
-    (hinv : χ⁻¹ ≠ 1) {a : ℝ} (ha : 0 < a) :
-    Summable
-      (fun ρ : ℂ ↦
-        (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
-          ((ρ.im ^ 2 - a ^ 2) / (a ^ 2 + ρ.im ^ 2) ^ 2)) := by
-  have hA : AnalyticOnNhd ℂ χ.completedLFunction Set.univ := fun z _ ↦
-    (DirichletCharacter.differentiable_completedLFunction hne).analyticAt z
-  have hn (ρ : ℂ) : (0 : ℝ) ≤ (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) := by
-    exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hA ρ
-  exact
-    poisson_deriv_summable ha hn
-      (AnalyticNumberTheory.DirichletL.summable_completed_resolvent_terms hq hRH hp hne hinv ha)
-
 /-- The second derivative series is summable at a positive anchor with nonnegative weights.
 The anchor sum supplies the majorant. -/
 theorem poisson_second_summable {m : ℂ → ℝ} {a : ℝ} (ha : 0 < a) (hn : ∀ ρ, 0 ≤ m ρ)
@@ -103,24 +84,6 @@ theorem poisson_second_summable {m : ℂ → ℝ} {a : ℝ} (ha : 0 < a) (hn : �
         rw [hc]; ring
   rw [he]
   exact mul_le_mul_of_nonneg_left (poisson_distance_second_abs_le ha ρ.im) (hn ρ)
-
-/-- Under individual RH, the second pole-distance derivative summed over
-completed zeros is absolutely summable at every positive distance. Its
-pointwise bound is dominated by the Poisson resolvent times `6/a^2`. -/
-theorem poisson_second_zero_summable {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ) (hp : χ.IsPrimitive) (hne : χ ≠ 1)
-    (hinv : χ⁻¹ ≠ 1) {a : ℝ} (ha : 0 < a) :
-    Summable
-      (fun ρ : ℂ ↦
-        (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
-          (2 * a * (a ^ 2 - 3 * ρ.im ^ 2) / (a ^ 2 + ρ.im ^ 2) ^ 3)) := by
-  have hA : AnalyticOnNhd ℂ χ.completedLFunction Set.univ := fun z _ ↦
-    (DirichletCharacter.differentiable_completedLFunction hne).analyticAt z
-  have hn (ρ : ℂ) : (0 : ℝ) ≤ (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) := by
-    exact_mod_cast MeromorphicOn.AnalyticOnNhd.divisor_nonneg hA ρ
-  exact
-    poisson_second_summable ha hn
-      (AnalyticNumberTheory.DirichletL.summable_completed_resolvent_terms hq hRH hp hne hinv ha)
 
 /-- On the half-line above half a positive anchor, the first derivative of
 any Poisson resolvent is bounded by four times the inverse anchor denominator.

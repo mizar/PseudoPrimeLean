@@ -77,16 +77,23 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block65536
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedComputedInput
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedDecayMatchFirst
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedDecayMatchSecond
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedDecayTerminal
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedInputMatch
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedConvolutionWindow
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedDecay
 
 /-! # Exact packed input for the refined spline convolution -/
 
 public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
+
+/-- Packing just one sample gives its shifted nonnegative digit. -/
+theorem refined_pack_interval_singleton (start : ℕ) :
+    refinedPackInterval start 1 = (refinedSplineSample (start + 1) + 2000000000000000).toNat := by
+  unfold refinedPackInterval
+  rw [List.ofFn_succ, List.ofFn_zero, Nat.ofDigits_cons, Nat.ofDigits_nil]
+  simp only [Fin.val_zero, Nat.add_zero, mul_zero]
 
 /-- The low 66,560 digits of the candidate word match the verified cubic samples. -/
 private theorem checked_cubic_prefix :
@@ -121,34 +128,5 @@ private theorem refined_computed_input_eq : refinedBinaryInput = computedSampleW
   have hp := refined_input_prefix_join before_last.residue hw
   rw [show (289278 : ℕ) + 1 = 289279 from rfl, Nat.mod_eq_of_lt computed_word_lt] at hp
   exact refined_binary_input_eq_interval.trans ((refined_input_low_digits le_rfl).symm.trans hp)
-
-/-- The recurrence supplies the packed digits of a decay interval beginning at
-its verified seed. Its terminal sample is treated separately. -/
-private theorem decay_packed_matches {start len : ℕ} {seed : ℤ} (hstart : 66561 ≤ start + 1)
-    (hend : start + len + 1 < 289280) (hseed : refinedSplineSample (start + 1) = seed) :
-    refinedPackInterval start len = (refinedPackDecay len seed).1 := by
-  have h := refined_pack_decay_eq hstart hend
-  rw [hseed] at h
-  exact (congrArg (fun p : ℕ × ℤ ↦ p.1) h).symm
-
-/-- Append the checked final digit to the packed interval of decay samples. -/
-private theorem decay_interval_matches :
-    refinedPackInterval 66560 222719 =
-      (refinedPackDecay 222718 304696347018533).1 + (2 ^ 128) ^ 222718 * 2000005767095838 := by
-  have hp :=
-    decay_packed_matches (start := 66560) (len := 222718) (by decide) (by decide)
-      refined_spline_bridge
-  exact
-    (refined_pack_interval_add 66560 222718 1).trans
-      (congrArg₂ (fun x y : ℕ ↦ x + (2 ^ 128) ^ 222718 * y) hp final_digit)
-
-/-- The certified cubic word, rounded decay sequence, and terminal digit
-give all 289,279 shifted samples used in the binary convolution. -/
-theorem refined_packed_input_certified :
-    refinedBinaryInput =
-      Cubic.cubicWord +
-        (2 ^ 128) ^ 66560 *
-          ((refinedPackDecay 222718 304696347018533).1 + (2 ^ 128) ^ 222718 * 2000005767095838) :=
-  refined_binary_input_of_intervals Cubic.cubic_interval_full decay_interval_matches
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerDerivatives
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleMain
 
 /-! # Three-character refined Euler prefix comparison -/
 
@@ -59,34 +58,5 @@ theorem refined_six_euler_three_prefix {p q r : ℕ} (a : DirichletCharacter ℂ
       nlinarith only [hsign]
   rw [he] at h
   exact h
-
-/-- If three quadratic characters equal one at every prime through a cutoff,
-the refined signed Euler series retains four times any finite prefix below
-that cutoff, provided their real values sum to at least minus one. Prime-power
-reduction supplies the prefix condition on the nonzero Mangoldt support. -/
-theorem refined_six_euler_of_prime_one {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) {X : ℝ}
-    (s : Finset ℕ) (hS : ∀ k ∈ s, (k : ℝ) ≤ X) (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1) :
-    4 * (∑ n ∈ s, ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n) ≤
-      ∑' n : ℕ,
-        (ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n +
-          ((a n).re * (ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n) +
-            (b n).re * (ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n) +
-            (c n).re * (ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n))) := by
-  apply refined_six_euler_three_prefix a b c s ht
-  intro k hk hΛ
-  have h1 :=
-    AnalyticNumberTheory.Arithmetic.character_eq_one_of_ambient_mangoldt (N := 1) a
-      (fun l hl hlX _ ↦ hA l hl hlX) (hS k hk) (Nat.coprime_one_right k) hΛ
-  have h2 :=
-    AnalyticNumberTheory.Arithmetic.character_eq_one_of_ambient_mangoldt (N := 1) b
-      (fun l hl hlX _ ↦ hB l hl hlX) (hS k hk) (Nat.coprime_one_right k) hΛ
-  have h3 :=
-    AnalyticNumberTheory.Arithmetic.character_eq_one_of_ambient_mangoldt (N := 1) c
-      (fun l hl hlX _ ↦ hC l hl hlX) (hS k hk) (Nat.coprime_one_right k) hΛ
-  rw [h1, h2, h3, Complex.one_re]
-  norm_num only
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

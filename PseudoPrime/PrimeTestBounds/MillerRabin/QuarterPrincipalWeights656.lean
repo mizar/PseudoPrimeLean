@@ -8,7 +8,6 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalLimit656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhaseCorrection656
-import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhaseRemainder656
 
 /-! # Integrated principal weights for the section 132 kernel -/
 

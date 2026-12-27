@@ -82,28 +82,6 @@ theorem quarter_gamma_phase_with_pole (P : ℝ → ℝ) (hP : MeasureTheory.Inte
     linarith only [heint, hneg]
   exact (div_le_div_of_nonneg_right hle (mul_nonneg (by norm_num only) Real.pi_pos.le)).trans hmain
 
-/-- A real kernel phase with nonnegative total mass and first-pole resolvent
-has a small one-sided even-Gamma integral. The baseline cancels the first-pole
-constant; the remaining nonnegative tail is controlled by the second moment.
-The integrability and sign hypotheses are supplied by inverse Mellin inversion. -/
-theorem target028_gamma_one_sided_of_phase (P : ℝ → ℝ) (hP : MeasureTheory.Integrable P)
-    (hR : MeasureTheory.Integrable (fun t ↦ P t / (1 / 4 + t ^ 2)))
-    (hG :
-      MeasureTheory.Integrable
-        (fun t ↦
-          ((Complex.digamma ((1 / 4 : ℂ) + Complex.I * (t / 2 : ℝ))).re - Real.log Real.pi) * P t))
-    (hPint : 0 ≤ ∫ t : ℝ, P t) (hRint : 0 ≤ ∫ t : ℝ, P t / (1 / 4 + t ^ 2))
-    (hPk : ∀ t : ℝ, P t ≤ ‖refinedSixPoleKernel.function (Complex.I * t)‖) :
-    (∫ t : ℝ,
-          ((Complex.digamma ((1 / 4 : ℂ) + Complex.I * (t / 2 : ℝ))).re - Real.log Real.pi) * P t) /
-        (2 * Real.pi) ≤
-      (13 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 2 := by
-  have h := quarter_gamma_phase_with_pole P hP hR hG hPint hPk
-  have hp : 0 ≤ (∫ t : ℝ, P t / (1 / 4 + t ^ 2)) / (2 * Real.pi) :=
-    div_nonneg hRint (mul_nonneg (by norm_num only) Real.pi_pos.le)
-  rw [add_div] at h
-  linarith only [h, hp]
-
 /-- The real oscillatory phase of the sixth-pole kernel at logarithmic scale
 `y`. Its integral is the nonnegative inverse-Mellin profile. -/
 noncomputable def target028GammaPhase (y t : ℝ) : ℝ :=
@@ -217,13 +195,6 @@ theorem quarter_phase_resolvent_eq (y : ℝ) :
   simp only [one_div]
   rfl
 
-/-- The first-pole resolvent integral of the actual real phase is nonnegative.
-The complex statement follows from the positive Laplace convolution. -/
-theorem target028_gamma_resolvent_mass_nonneg (y : ℝ) :
-    0 ≤ ∫ t : ℝ, target028GammaPhase y t / (1 / 4 + t ^ 2) := by
-  rw [quarter_phase_resolvent_eq]
-  simpa only [one_div] using target028_first_pole_kernel_nonneg y
-
 /-- The even central Gamma integral and its normalized first-pole phase
 integral satisfy the one-sided second-moment bound. This retains the pole
 contribution for sharper bounds on a specified scale range. -/
@@ -297,27 +268,5 @@ theorem quarter_gamma_central_with_pole {q : ℕ} [NeZero q] (χ : DirichletChar
     ring
   rw [add_div, ← hpair] at hb
   exact hb
-
-/-- The paired even central Gamma integral has the sharp uniform one-sided
-bound `13(27/25)^2/1000`. Inverse Mellin inversion supplies the two positive
-phase integrals, and the second moment controls the remaining digamma tail. -/
-theorem target028_central_gamma_pair_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (he : χ.Even) {x : ℝ} (hx : 0 < x) :
-    (refinedCentralGammaPair χ x).re ≤ (13 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 2 := by
-  have h := quarter_gamma_central_with_pole χ he hx
-  have hp : 0 ≤ (∫ t : ℝ, target028GammaPhase (Real.log x) t / (1 / 4 + t ^ 2)) / (2 * Real.pi) :=
-    div_nonneg (target028_gamma_resolvent_mass_nonneg (Real.log x))
-      (mul_nonneg (by norm_num only) Real.pi_pos.le)
-  linarith only [h, hp]
-
-/-- Three common even Gamma terms fit the explicit scaled budget `21/50`.
-The stronger bound from the second moment is compared by rational arithmetic. -/
-theorem target028_three_gamma_lt {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (he : χ.Even)
-    {x : ℝ} (hx : 0 < x) :
-    3 * (refinedCentralGammaPair χ x).re < (21 / 50 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-  have h := target028_central_gamma_pair_le χ he hx
-  have hc : 3 * ((13 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 2) < (21 / 50 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-    norm_num only
-  linarith only [h, hc]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

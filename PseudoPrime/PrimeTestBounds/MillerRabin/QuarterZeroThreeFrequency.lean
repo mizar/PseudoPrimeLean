@@ -104,32 +104,4 @@ theorem quarter_zero_three_frequency {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : D
     shifted_phase_eq_zero_sum hq hG hp hn hi hx c] at h
   exact h
 
-/-- When the character is trivial at primes through the cutoff, apply the
-explicit formula at each of the three shifted cutoffs and retain all mixed terms. -/
-theorem three_frequency_contour_lower {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hn : χ ≠ 1)
-    (hi : χ⁻¹ ≠ 1) {x : ℝ} (hx : 0 < x) (a b c p v s : ℝ) (ha : 14 / 5 ≤ a) (hb : 14 / 5 ≤ b)
-    (hc : 14 / 5 ≤ c) (hxa : 1 ≤ x * Real.exp (-a)) (hxb : 1 ≤ x * Real.exp (-b))
-    (hxc : 1 ≤ x * Real.exp (-c)) (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ x → χ l = 1) :
-    let Z := quarterKernel570.oscillatingZeroTerm χ x
-    let W := fun t : ℝ ↦ ∑' ρ : ℂ, ‖Z ρ‖ * Real.cos (t * ρ.im)
-    let T := fun t : ℝ ↦
-      let y := x * Real.exp (-t)
-      contourNonEuler570 χ y - reflectedIntegral570 χ y -
-        (∑' n : ℕ, quarterKernel570.summand (1 : DirichletCharacter ℂ 1) y n).re
-    p * (W a + T a) + v * (W b + T b) + s * (W c + T c) -
-        ((p ^ 2 + v ^ 2 + s ^ 2) / 2) * quarterMass570 χ -
-        p * v * W (a - b) -
-        p * s * W (a - c) -
-        v * s * W (b - c) ≤
-      quarterMass570 χ + (∑' ρ : ℂ, Z ρ).re := by
-  intro Z W T
-  have h := quarter_zero_three_frequency hq hG hp hn hi hx a b c p v s
-  dsimp only at h
-  rw [zero_re_eq_contour_sub_prime hq hG hp hn hi hxa,
-    zero_re_eq_contour_sub_prime hq hG hp hn hi hxb,
-    zero_re_eq_contour_sub_prime hq hG hp hn hi hxc, twoShift_forward_eq_principal χ hx ha hpass,
-    twoShift_forward_eq_principal χ hx hb hpass, twoShift_forward_eq_principal χ hx hc hpass] at h
-  exact h
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

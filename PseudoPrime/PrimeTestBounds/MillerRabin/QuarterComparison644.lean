@@ -101,55 +101,6 @@ theorem quarter_comparison_644 (hRH : RiemannHypothesis) {r M A : ℝ} (hr : r �
   have hv := comparison_row he (hP.2.2.2 r hr') hs' hM hC
   linarith only [hv, hA, reflected_envelope_644_322]
 
-/-- Apply the four comparisons to the sum of the three even primitive
-character masses. Agreement on primes through the cutoff also supplies
-the trace-three hypothesis on the reflected prefix. -/
-theorem quarter_character_comparison_644 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero s]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ s)
-    (hq : 2 ≤ p) (hs : 2 ≤ q) (ht : 2 ≤ s)
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (pa : a.IsPrimitive)
-    (pb : b.IsPrimitive) (pc : c.IsPrimitive) (na : a ≠ 1) (nb : b ≠ 1) (nc : c ≠ 1) (ea : a.Even)
-    (eb : b.Even) (ec : c.Even) {r A : ℝ} (hr : r ∈ Set.Icc 316 322)
-    (hlog : Real.log p + Real.log q + Real.log s ≤ 4 * r)
-    (htr : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re)
-    (ha : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ r ^ 2 → a l = 1)
-    (hb : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ r ^ 2 → b l = 1)
-    (hc : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ r ^ 2 → c l = 1)
-    (hA :
-      (if r ≤ 320 then 0.783042
-        else if r ≤ 1287 / 4 then 0.809968 else if r ≤ 1609 / 5 then 0.823698 else 0.816491) ≤
-        A)
-    (hC :
-      quarterAdjustedGap644 r + 0.00063602 * r + A ≤
-        quarterMass644 a + quarterMass644 b + quarterMass644 c + quarterConductor644 r +
-          quarterSignedReflected644 r (fun n ↦ (a n).re + (b n).re + (c n).re)) :
-    False := by
-  let τ := fun n : ℕ ↦ (a n).re + (b n).re + (c n).re
-  have hX : 99000 ≤ r ^ 2 :=
-    (by norm_num only : (99000 : ℝ) ≤ 316 ^ 2).trans (pow_le_pow_left₀ (by norm_num only) hr.1 2)
-  have hhi : r ^ 2 ≤ 1000000 :=
-    (pow_le_pow_left₀ (by linarith only [hr.1]) hr.2 2).trans (by norm_num only)
-  have hsmall : ∀ l : ℕ, l ≤ 99000 → (l : ℝ) ≤ r ^ 2 := fun l hl ↦
-    (show (l : ℝ) ≤ 99000 by exact_mod_cast hl).trans hX
-  have hM :=
-    quarter_even_cutoff_mass_644 a b c hq hs ht hG hG.riemann pa pb pc na nb nc ea eb ec hlog
-      ((by norm_num only : (2701 : ℝ) ≤ 99000).trans hX) hhi htr ha hb hc
-  apply quarter_comparison_644 hG.riemann hr τ _ _ hM hA hC
-  · intro n
-    exact
-      ⟨htr n, by
-        dsimp only [τ]
-        linarith only [(Complex.re_le_norm _).trans (a.norm_le_one n),
-          (Complex.re_le_norm _).trans (b.norm_le_one n),
-          (Complex.re_le_norm _).trans (c.norm_le_one n)]⟩
-  · intro n hn _
-    have ⟨hn₀, hn₁⟩ := Finset.mem_Ioc.mp hn
-    dsimp only [τ]
-    rw [character_one_on_initial_interval (fun l hl h ↦ ha l hl (hsmall l h)) n hn₀ hn₁,
-      character_one_on_initial_interval (fun l hl h ↦ hb l hl (hsmall l h)) n hn₀ hn₁,
-      character_one_on_initial_interval (fun l hl h ↦ hc l hl (hsmall l h)) n hn₀ hn₁]
-    norm_num only [Complex.one_re]
-
 /-- The three main contour remainders absorb the principal logarithmic
 adjustment and retain the certified gamma recovery on the section 122 interval. -/
 theorem quarter_main_remainders_644 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero s]
@@ -266,26 +217,6 @@ theorem quarter_main_left_xi_644 (t : ℝ) :
   rw [h₁, AnalyticNumberTheory.RiemannXi.logDeriv_one_sub, neg_neg,
     AnalyticNumberTheory.RiemannXi.logDeriv_eq_poles_gamma_zeta_of_re_gt_one hw]
   rw [h₃, h₂, div_neg, div_neg]
-  ring
-
-/-- On the main right contour, separate the positive xi logarithmic
-derivative into Gamma, zeta and the two shifted simple poles. -/
-theorem quarter_main_right_xi_644 (t : ℝ) :
-    let z : ℂ := ((9 / 16 : ℝ) : ℂ) + Complex.I * t
-    let w : ℂ := z + 1 / 2
-    logDeriv AnalyticNumberTheory.RiemannXi.riemannXi w =
-      logDeriv (1 : DirichletCharacter ℂ 1).gammaFactor w + logDeriv riemannZeta w +
-        1 / (z - 1 / 2) +
-        1 / (z + 1 / 2) := by
-  intro z w
-  have hw : 1 < w.re := by
-    simp only [z, w, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-      Complex.ofReal_im, zero_mul, Complex.div_ofNat_re, Complex.one_re]
-    norm_num only
-  have h : w - 1 = z - 1 / 2 := by
-    dsimp only [w]
-    ring
-  rw [AnalyticNumberTheory.RiemannXi.logDeriv_eq_poles_gamma_zeta_of_re_gt_one hw, h]
   ring
 
 /-- The normalized negative xi logarithmic derivative integral of the main

@@ -75,16 +75,4 @@ theorem refined_signed_gamma_pair_spatial {e S K : ℝ} (hS : 50 + e ≤ S) (hK 
   rw [refined_signed_test_eq_half hS hy.le]
   ring
 
-/-- At the refined UKT shift and logarithmic cutoff, the absolute Gamma
-contribution is less than one. -/
-theorem refined_signed_gamma_pair_abs_lt_one {S K : ℝ} (hS : 113 ≤ S) (hK : 0 ≤ K)
-    (hFourier : ∀ t : ℝ, ‖splineAngularFourier refinedSplineCorrelation t‖ ≤ K / (1 / 4 + t ^ 2)) :
-    let f := splineSignedTest (fun u ↦ refinedSplineLinear (u - (155 / 10 ^ 8) / 2)) S
-    |((1 / (2 * Real.pi) : ℝ) •
-            AnalyticNumberTheory.RiemannXi.zetaGammaPair (fun x ↦ (f x : ℂ)) (1 / 2)).re| <
-      1 := by
-  dsimp only
-  rw [refined_signed_gamma_pair_spatial (by linarith only [hS]) hK hFourier, abs_neg]
-  exact refined_signed_gamma_integral_abs_lt_one hS
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

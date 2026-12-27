@@ -55,32 +55,6 @@ theorem refined_reflected_prefix {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
     refined_reflected_logDeriv_real c hx]
   linarith only [h]
 
-/-- Prime-level triviality through a cutoff gives the reflected Euler saving
-for every finite set below that cutoff. Reduction to prime powers supplies
-character triviality on the nonzero Mangoldt support. -/
-theorem refined_reflected_of_prime_one {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) {x X : ℝ}
-    (hx : 0 < x) (s : Finset ℕ) (hS : ∀ k ∈ s, (k : ℝ) ≤ X)
-    (ht : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1) :
-    -(refinedReflectedEuler a x + refinedReflectedEuler b x + refinedReflectedEuler c x) ≤
-      refinedReflectedEuler (1 : DirichletCharacter ℂ 1) x -
-        4 * ∑ n ∈ s, refinedDualWeight x n := by
-  apply refined_reflected_prefix a b c hx s ht
-  intro k hk hΛ
-  have h1 :=
-    AnalyticNumberTheory.Arithmetic.character_eq_one_of_ambient_mangoldt (N := 1) a
-      (fun l hl hlX _ ↦ hA l hl hlX) (hS k hk) (Nat.coprime_one_right k) hΛ
-  have h2 :=
-    AnalyticNumberTheory.Arithmetic.character_eq_one_of_ambient_mangoldt (N := 1) b
-      (fun l hl hlX _ ↦ hB l hl hlX) (hS k hk) (Nat.coprime_one_right k) hΛ
-  have h3 :=
-    AnalyticNumberTheory.Arithmetic.character_eq_one_of_ambient_mangoldt (N := 1) c
-      (fun l hl hlX _ ↦ hC l hl hlX) (hS k hk) (Nat.coprime_one_right k) hΛ
-  rw [h1, h2, h3, Complex.one_re]
-  norm_num only
-
 /-- The three contour remainders retain the finite reflected Euler saving.
 The inverse characters have the same real values, so their prefix condition
 is inherited from the original characters. -/

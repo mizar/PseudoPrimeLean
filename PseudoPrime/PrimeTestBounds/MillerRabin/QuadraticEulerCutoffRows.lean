@@ -59,20 +59,4 @@ theorem centerRowsBelow_sum (f : ℕ → ℝ) (hf : ∀ n, ¬IsPrimePow n → f 
   simp only [centerRowsBelow, List.sum_map_ite, List.map_const', List.sum_replicate, smul_zero,
     add_zero]
 
-/-- A rational lower endpoint sum on the filtered rows bounds the actual
-Euler prefix at any cutoff at most 50000. Exact support and inherited row
-checks discharge all arithmetic hypotheses of the numerical cell input. -/
-theorem centerRowsBelow_euler_lower {B : ℕ} (hB : B ≤ 50000) (L : ℚ)
-    (hl :
-      L ≤
-        ((centerRowsBelow B).map
-            (fun r ↦ r.lo * AnalyticNumberTheory.Gamma.gammaFiniteEulerLower r.ratios)).sum) :
-    (L : ℝ) ≤ ∑ n ∈ Finset.Ioc 0 B, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n := by
-  have hz : ∀ n, ¬IsPrimePow n → AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight n = 0 := by
-    intro n hn
-    rw [AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight,
-      ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hn, zero_mul]
-  rw [centerRowsBelow_sum _ hz hB]
-  exact euler_rows_lower_of_rational_sum _ L (centerRowsBelow_check B) hl
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

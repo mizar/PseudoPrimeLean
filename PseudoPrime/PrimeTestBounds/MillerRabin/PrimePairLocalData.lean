@@ -6,7 +6,10 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.ThreeFactorLocalEnvelope
+public import PseudoPrime.NumberTheory.UnitPowerKernelProperness
+public import PseudoPrime.PrimeTest.MillerRabin.PairedLocalSign
+public import PseudoPrime.PrimeTest.MillerRabin.SquareFactorLocalBounds
+public import PseudoPrime.PrimeTest.MillerRabin.UnequalTwoAdicSquares
 
 /-! # Proper local subgroups from two prime factors -/
 

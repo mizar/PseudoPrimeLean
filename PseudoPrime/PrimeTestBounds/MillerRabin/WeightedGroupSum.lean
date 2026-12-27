@@ -125,18 +125,4 @@ theorem weightedGroupRows_lower (p r N m : ℕ) (ps : List ℕ) (base row : Arra
   rw [hgrid]
   exact weightedGroupGrid_le p r ps (fun k ↦ base.getD k 0) hp hr N hbase m N (le_refl N)
 
-/-- Check that a short base grid samples a long count row at budgets
-`min cap (r + k*p)` for every grid index through `N`. -/
-def weightedGroupBaseCheck (p r cap N : ℕ) (row base : Array ℕ) : Bool :=
-  (List.range (N + 1)).all fun k ↦ decide (base.getD k 0 = row.getD (min cap (r + k * p)) 0)
-
-/-- A successful base-grid check gives each sampled equality. This connects
-the finite grouped table to an independently certified long count row. -/
-theorem weightedGroupBaseCheck_sound (p r cap N : ℕ) (row base : Array ℕ)
-    (hc : weightedGroupBaseCheck p r cap N row base = true) :
-    ∀ k ≤ N, base.getD k 0 = row.getD (min cap (r + k * p)) 0 := by
-  intro k hk
-  have hm : k ∈ List.range (N + 1) := List.mem_range.mpr (Nat.lt_succ_iff.mpr hk)
-  exact of_decide_eq_true ((List.all_eq_true.mp hc) k hm)
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

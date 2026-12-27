@@ -275,28 +275,6 @@ theorem quarter_main_euler_trace_644 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero
         rw [quarter_main_euler_weight_644 hx]
         ring)
 
-/-- Under RH and the trace prefix conditions, the negative sum of the
-three reflected main integrals is bounded by the certified right endpoint. -/
-theorem quarter_main_euler_endpoint_644 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero s]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ s)
-    (hRH : RiemannHypothesis) {r u : ℝ} (hr : r ∈ Set.Icc 316 322) (hu : u ∈ Set.Icc 316 322)
-    (hru : r ≤ u)
-    (ht : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re ∧ (a n).re + (b n).re + (c n).re ≤ 3)
-    (hp :
-      ∀ n ∈ Finset.Ioc 0 99000,
-        ArithmeticFunction.vonMangoldt n ≠ 0 → (a n).re + (b n).re + (c n).re = 3) :
-    -(quarterMainEuler644 a (r ^ 2) + quarterMainEuler644 b (r ^ 2) +
-          quarterMainEuler644 c (r ^ 2)) ≤
-      reflectedEnvelope644 u - 0.0013281 := by
-  have hr₁ : 1 ≤ r := by linarith only [hr.1]
-  have hx : (1 : ℝ) ≤ r ^ 2 := one_le_pow₀ hr₁
-  rw [quarter_main_euler_trace_644 a b c hx]
-  rw [← Real.rpow_natCast_mul (zero_le_one.trans hr₁), Real.log_pow]
-  have h := quarter_reflected_endpoint_644 hRH hr hu hru _ ht hp
-  dsimp only at h
-  norm_num only [Nat.cast_ofNat, zero_sub] at h ⊢
-  exact h
-
 /-- At a shifted scale still at least one, the three reflected integrals
 share one trace series. The main shift cancels from the logarithmic weight. -/
 theorem quarter_shift_euler_trace_644 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero s]

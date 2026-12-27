@@ -72,35 +72,4 @@ public theorem middle_k141_scale_le :
           Nat.cast_pow, Nat.cast_zero] using hc)
   simpa only [Nat.cast_ofNat, Nat.cast_one, div_one] using h
 
-/-- The rational Fourier mass normalization for kernel K156. -/
-@[expose]
-public def middleK156Norm : ℚ :=
-  13160960115218627860845326763 / 1982243918942918689610607040000
-
-/-- The rational coefficient multiplying the decaying profile in the K156 residual. -/
-@[expose]
-public def middleK156Scale : ℚ :=
-  (310543471561848907696595029276642698601476891684550873 * 10 ^ 60 +
-      542785150476426609608154727941149473783733096190057985624901) /
-    (247780489867864836201325880000000000000000000000000000000000 * 10 ^ 60 + 0)
-
-/-- K156's rational profile coefficient bounds its normalization times `exp(-a*b)`. -/
-public theorem middle_k156_scale_le :
-    (middleK156Norm : ℝ) * Real.exp (-(343 / 40)) ≤ (middleK156Scale : ℝ) := by
-  have h :=
-    middle_exp_scale_le (a := 343) (b := 40) (S := 10 ^ 110) (n := 118) (k := middleK156Norm) (p :=
-      middleK156Scale) (by decide) (by decide +kernel)
-      (by
-        have hc :=
-          middle_scale_cross (a := 13160960115218627860845326763) (b :=
-            1982243918942918689610607040000) (c :=
-            (310543471561848907696595029276642698601476891684550873 * 10 ^ 60 +
-              542785150476426609608154727941149473783733096190057985624901))
-            (d := (247780489867864836201325880000000000000000000000000000000000 * 10 ^ 60 + 0))
-            (S := 10 ^ 110) (T := Analysis.expFixedPointLowerSumFast 343 40 (10 ^ 110) 118)
-            (by decide) (by decide) (by decide +kernel)
-        simpa only [middleK156Norm, middleK156Scale, Nat.cast_ofNat, Nat.cast_mul, Nat.cast_add,
-          Nat.cast_pow, Nat.cast_zero] using hc)
-  simpa only [Nat.cast_ofNat] using h
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -9,114 +9,13 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddlePrincipalAbel
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPrincipalZeroCancel
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPrincipalLogMoments
+public import PseudoPrime.LLS.RiemannWeightedErrorBounds
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianLaplaceMoment
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LogZeroIntegration
 
 /-! # Integrals of the anchored logarithmic zero terms -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
-
-/-- The real nontrivial-zero contribution to the logarithmically weighted Mangoldt sum. -/
-@[expose]
-public noncomputable def middleZeroPart (t : ℝ) : ℝ :=
-  (∑' ρ : ℂ, AnalyticNumberTheory.RiemannZeta.nontrivialLogZeroTerm t ρ).re
-
-/-- Separate the nontrivial and trivial zero contributions in the anchored weighted error. -/
-public theorem middle_anchored_integral_split {T : ℝ} (hT : 1 ≤ T) {Q : ℝ → ℝ}
-    (hQ : ContinuousOn Q (Set.Icc 1 T)) :
-    (∫ t in (1 : ℝ)..T,
-        (AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t -
-              (t - Real.log (2 * Real.pi) * Real.log t) +
-            1) *
-          Q t) =
-      (∫ t in (1 : ℝ)..T, (middleZeroPart t - middleZeroPart 1) * Q t) -
-        ∫ t in (1 : ℝ)..T,
-          (AnalyticNumberTheory.RiemannZeta.riemannZetaLogTrivialZeroSeries t -
-              AnalyticNumberTheory.RiemannZeta.riemannZetaLogTrivialZeroSeries 1) *
-            Q t := by
-  have hz : ContinuousOn middleZeroPart (Set.Icc 1 T) :=
-    Complex.continuous_re.continuousOn.comp
-      (AnalyticNumberTheory.RiemannZeta.zero_sum_continuous le_rfl) (fun _ _ ↦ Set.mem_univ _)
-  have ht := AnalyticNumberTheory.RiemannZeta.trivial_cont_closed (b := T) le_rfl
-  have hi :
-    IntervalIntegrable (fun t ↦ (middleZeroPart t - middleZeroPart 1) * Q t) MeasureTheory.volume 1
-      T :=
-    ((hz.sub continuousOn_const).mul hQ).intervalIntegrable_of_Icc hT
-  have hj :
-    IntervalIntegrable
-      (fun t ↦
-        (AnalyticNumberTheory.RiemannZeta.riemannZetaLogTrivialZeroSeries t -
-            AnalyticNumberTheory.RiemannZeta.riemannZetaLogTrivialZeroSeries 1) *
-          Q t)
-      MeasureTheory.volume 1 T :=
-    ((ht.sub continuousOn_const).mul hQ).intervalIntegrable_of_Icc hT
-  rw [←
-    intervalIntegral.integral_sub (f := fun t ↦ (middleZeroPart t - middleZeroPart 1) * Q t) hi hj]
-  apply intervalIntegral.integral_congr
-  intro t ht'
-  have ha := (Set.uIcc_of_le hT ▸ ht').1
-  simp only [middle_anchored_explicit ha, sub_mul, middleZeroPart]
-
-/-- The existing finite zero ledgers converge after multiplying by a continuous
-weight, integrating over `[1,T]`, and subtracting the fixed anchoring term. -/
-public theorem middle_anchored_zero_integral_limit {T : ℝ} (hT : 1 ≤ T) {Q : ℝ → ℝ}
-    (hQ : ContinuousOn Q (Set.Icc 1 T)) :
-    Filter.Tendsto
-      (fun m : ℕ ↦
-        ∫ x in (1 : ℝ)..T,
-          ((∑
-                  ρ ∈
-                    (AnalyticNumberTheory.RiemannZeta.riemannZetaZerosInAnyRectangle
-                          (AnalyticNumberTheory.RiemannZeta.unifiedRectangleLower m)
-                          (AnalyticNumberTheory.RiemannZeta.unifiedTauRectangleUpper 2 m)).filter
-                      (fun ρ ↦ ¬ρ.re < 0),
-                  AnalyticNumberTheory.RiemannZeta.riemannZetaLogZeroContribution x ρ).re -
-              middleZeroPart 1) *
-            Q x)
-      Filter.atTop (nhds (∫ x in (1 : ℝ)..T, (middleZeroPart x - middleZeroPart 1) * Q x)) := by
-  classical
-  let S : ℕ → Finset ℂ := fun m ↦
-    (AnalyticNumberTheory.RiemannZeta.riemannZetaZerosInAnyRectangle
-          (AnalyticNumberTheory.RiemannZeta.unifiedRectangleLower m)
-          (AnalyticNumberTheory.RiemannZeta.unifiedTauRectangleUpper 2 m)).filter
-      (fun ρ ↦ ¬ρ.re < 0)
-  let F (m : ℕ) (x : ℝ) : ℝ :=
-    (∑ ρ ∈ S m, AnalyticNumberTheory.RiemannZeta.riemannZetaLogZeroContribution x ρ).re
-  have hF (m : ℕ) : ContinuousOn (F m) (Set.Icc 1 T) := by
-    apply Complex.continuous_re.continuousOn.comp _ (fun _ _ ↦ Set.mem_univ _)
-    apply continuousOn_finsetSum
-    intro ρ hρ
-    have hm := Finset.mem_filter.mp hρ
-    have hz := (AnalyticNumberTheory.RiemannZeta.mem_riemannZetaZerosInAnyRectangle_iff.mp hm.1).2
-    simpa only [AnalyticNumberTheory.RiemannZeta.nontrivialLogZeroTerm, hz, true_and,
-      not_lt.mp hm.2, ite_true] using
-      (AnalyticNumberTheory.RiemannZeta.zero_term_continuous (a := 1) (b := T) zero_lt_one ρ)
-  have hz : ContinuousOn middleZeroPart (Set.Icc 1 T) :=
-    Complex.continuous_re.continuousOn.comp
-      (AnalyticNumberTheory.RiemannZeta.zero_sum_continuous le_rfl) (fun _ _ ↦ Set.mem_univ _)
-  have hc : IntervalIntegrable (fun x ↦ middleZeroPart 1 * Q x) MeasureTheory.volume 1 T :=
-    (continuousOn_const.mul hQ).intervalIntegrable_of_Icc hT
-  have h :=
-    (AnalyticNumberTheory.RiemannZeta.weighted_zero_integral_limit le_rfl hT hQ).sub
-      (tendsto_const_nhds (x := ∫ x in (1 : ℝ)..T, middleZeroPart 1 * Q x))
-  change
-    Filter.Tendsto
-      (fun m ↦ (∫ x in (1 : ℝ)..T, F m x * Q x) - ∫ x in (1 : ℝ)..T, middleZeroPart 1 * Q x)
-      Filter.atTop
-      (nhds
-        ((∫ x in (1 : ℝ)..T, middleZeroPart x * Q x) -
-          ∫ x in (1 : ℝ)..T, middleZeroPart 1 * Q x)) at h
-  rw [←
-    intervalIntegral.integral_sub (f := fun x ↦ middleZeroPart x * Q x)
-      ((hz.mul hQ).intervalIntegrable_of_Icc hT) hc] at h
-  simp only [← sub_mul] at h
-  apply h.congr'
-  filter_upwards with m
-  rw [←
-    intervalIntegral.integral_sub (f := fun x ↦ F m x * Q x)
-      (((hF m).mul hQ).intervalIntegrable_of_Icc hT) hc]
-  simp only [← sub_mul]
-  rfl
 
 /-- Remove a fixed anchoring value from the principal functional on `[1,Z]`.
 Only the lower edge remains when the differentiated weight vanishes at `Z`. -/
@@ -152,38 +51,6 @@ shared cutoff boundary value of the logarithmic remainder. -/
 @[expose]
 public noncomputable def middleTruncPrincipal (P g : ℝ → ℝ) (X Z : ℝ) : ℝ :=
   4 * (∫ t in (1 : ℝ)..X, g t * deriv P t) - (∫ t in (1 : ℝ)..Z, g t * deriv P t) - 4 * (P X * g X)
-
-/-- Split the truncated anchored principal error into unanchored spectral
-contributions and one explicit correction at the lower edge. -/
-public theorem middle_trunc_principal_split {P : ℝ → ℝ} {X Z : ℝ} (hX : 1 ≤ X) (hXZ : X ≤ Z)
-    (hP : ∀ t ∈ Set.Icc 1 Z, DifferentiableAt ℝ P t) (hQ : ContinuousOn (deriv P) (Set.Icc 1 Z))
-    (hZ : P Z = 0) :
-    let H := fun t ↦
-      AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t -
-          (t - Real.log (2 * Real.pi) * Real.log t) +
-        1
-    let G := AnalyticNumberTheory.RiemannZeta.riemannZetaLogTrivialZeroSeries
-    middleTruncPrincipal P H X Z =
-      middleTruncPrincipal P middleZeroPart X Z - middleTruncPrincipal P G X Z +
-        3 * (P 1 * (middleZeroPart 1 - G 1)) := by
-  intro H G
-  have hz : ContinuousOn middleZeroPart (Set.Icc 1 Z) :=
-    Complex.continuous_re.continuousOn.comp
-      (AnalyticNumberTheory.RiemannZeta.zero_sum_continuous le_rfl) (fun _ _ ↦ Set.mem_univ _)
-  have hg : ContinuousOn G (Set.Icc 1 Z) :=
-    AnalyticNumberTheory.RiemannZeta.trivial_cont_closed le_rfl
-  have hx :=
-    middle_anchored_integral_split hX
-      (hQ.mono (show Set.Icc 1 X ⊆ Set.Icc 1 Z from Set.Icc_subset_Icc_right hXZ))
-  have hu := middle_anchored_integral_split (hX.trans hXZ) hQ
-  have ha := middle_principal_deanchor hX hXZ hP hQ hz hZ
-  have hb := middle_principal_deanchor hX hXZ hP hQ hg hZ
-  have he : H X = (middleZeroPart X - middleZeroPart 1) - (G X - G 1) := middle_anchored_explicit hX
-  change (∫ t in (1 : ℝ)..X, H t * deriv P t) = _ at hx
-  change (∫ t in (1 : ℝ)..Z, H t * deriv P t) = _ at hu
-  rw [middleTruncPrincipal, hx, hu, he, middleTruncPrincipal, middleTruncPrincipal]
-  simp only [mul_sub]
-  linarith only [ha, hb]
 
 /-- Changing variables from the physical scale to the unit cutoff in an
 integral with a derivative weight. -/
@@ -237,76 +104,6 @@ public theorem middle_trunc_principal_scale {P F g : ℝ → ℝ} {X y k : ℝ} 
   dsimp only [f] at hd he
   rw [← hd, ← he]
   ring
-
-/-- The physical nontrivial-zero functional is the cancelled zero series,
-scaled by the physical weight and with its integral below one removed. -/
-public theorem middle_principal_zero_series (B : Polynomial ℝ) (k : ℝ) (hRH : RiemannHypothesis)
-    {d b X : ℝ} (hd : 0 < d) (hb : 0 < b) (hX : 1 ≤ X) (hB : B.eval 0 = 0)
-    (hB' : B.derivative.eval 0 = 0) :
-    let W := middlePrincipalWeight B k (Real.log X + b) d
-    let P := fun t ↦ t * deriv W t
-    let V := fun u : ℝ ↦ u ^ d * B.eval (b - Real.log u)
-    let F := fun u ↦ u * deriv V u
-    middleTruncPrincipal P middleZeroPart X (X * Real.exp b) =
-      (k * X ^ d) *
-        (Real.sqrt X * (∑' ρ, principalCancelledTerm B d b X ρ) -
-          3 * ∫ u in (0 : ℝ)..1 / X, middleZeroPart (X * u) * deriv F u) := by
-  intro W P V F
-  have hp := zero_lt_one.trans_le hX
-  have hy := Real.one_le_exp hb.le
-  have hs := middle_principal_weight_scale B k d b hp
-  have hi := reflected_principal_integrable B hd hb
-  change
-    IntervalIntegrable (deriv F) MeasureTheory.volume 0 1 ∧
-      IntervalIntegrable (deriv F) MeasureTheory.volume 1 (Real.exp b) at hi
-  have hc : ContinuousOn (fun u ↦ middleZeroPart (X * u)) (Set.Icc 0 (Real.exp b)) :=
-    gaussian_log_zero_scaled_continuous hRH hp _
-  have ha :=
-    hi.1.mul_continuousOn
-      (by
-        rw [Set.uIcc_of_le zero_le_one]; exact hc.mono (Set.Icc_subset_Icc_right hy))
-  have hz :=
-    hi.2.mul_continuousOn
-      (by
-        rw [Set.uIcc_of_le hy]; exact hc.mono (Set.Icc_subset_Icc_left zero_le_one))
-  have ht :=
-    middle_trunc_principal_scale (P := P) (F := F) (g := middleZeroPart) hX hy
-      (by simpa only [mul_one] using hs.1 1 zero_lt_one) hs.2
-      (by simpa only [mul_comm (deriv F _)] using ha)
-      (by simpa only [mul_comm (deriv F _)] using hz)
-  have he := (principal_cancelled_hasSum B hRH hd hb hp hB hB').tsum_eq
-  change
-    (∑' ρ, principalCancelledTerm B d b X ρ) =
-      principalErrorFunctional (deriv F) middleZeroPart (F 1) X (Real.exp b) / Real.sqrt X at he
-  rw [ht, he, mul_div_cancel₀ _ (Real.sqrt_pos.2 hp).ne']
-
-/-- The correction below the physical endpoint one is bounded by the absolute
-derivative moment on the corresponding reciprocal-cutoff interval. -/
-public theorem middle_zero_lower_moment (Q : ℝ → ℝ) (hRH : RiemannHypothesis) {X : ℝ} (hX : 0 < X)
-    (hQ : IntervalIntegrable Q MeasureTheory.volume 0 (1 / X)) :
-    |∫ u in (0 : ℝ)..1 / X, middleZeroPart (X * u) * Q u| ≤
-      (231 / 5000 : ℝ) * ∫ u in (0 : ℝ)..1 / X, |Q u| := by
-  rw [← Real.norm_eq_abs, ← intervalIntegral.integral_const_mul]
-  refine
-    intervalIntegral.norm_integral_le_of_norm_le (one_div_nonneg.mpr hX.le) ?_ (hQ.abs.const_mul _)
-  filter_upwards with u hu
-  rw [Real.norm_eq_abs, abs_mul]
-  have hle : X * u ≤ 1 := by
-    calc
-      X * u ≤ X * (1 / X) := mul_le_mul_of_nonneg_left hu.2 hX.le
-      _ = 1 := mul_one_div_cancel hX.ne'
-  have hz := gaussian_log_zero_abs_le hRH (mul_pos hX hu.1)
-  have hs : Real.sqrt (X * u) ≤ 1 := by
-    rw [← Real.sqrt_one]
-    exact Real.sqrt_le_sqrt hle
-  exact
-    mul_le_mul_of_nonneg_right
-      (hz.trans
-        (by
-          calc
-            _ ≤ (231 / 5000 : ℝ) * 1 := mul_le_mul_of_nonneg_left hs (by norm_num only)
-            _ = _ := mul_one _))
-      (abs_nonneg _)
 
 /-- At the omitted physical arguments between zero and one, the clipped
 arithmetic remainder is exactly minus its argument. -/

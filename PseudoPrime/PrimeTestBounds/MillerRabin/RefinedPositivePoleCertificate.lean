@@ -299,8 +299,4 @@ public theorem refined_positive_cubic_moment_certified : 5.1794 ≤ refinedPosit
                 cubic_block_65536))))))
     (by norm_num only [refinedPoleScale, Int.cast_pow, Int.cast_ofNat])
 
-/-- The full positive pole moment includes the analytically bounded decay tail. -/
-public theorem refined_positive_pole_certified : 38.83625 ≤ refinedSplineExpSum (1 / 2) :=
-  refined_positive_pole_of_cubic refined_positive_cubic_moment_certified
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

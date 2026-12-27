@@ -97,22 +97,6 @@ theorem conductor_radius_upper_570 {r : ℝ} (hl : 278 ≤ r) :
   have ht := (quarter_reflected_weight_570 (le_refl 278) (by norm_num only)).2
   linarith only [he, ht]
 
-/-- Throughout the section 31 interval, the numerical lower expression in (31.8.2)
-exceeds 0.003. Uniform tail and conductor estimates suffice without differentiating the gap. -/
-theorem radius_gap_570 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 285) :
-    let R := (quarterKernel570.transform (1 / r ^ 2)).re
-    let E := 4 * (r * R) + 4 * positiveTail570 (r ^ 2)
-    3 / 1000 <
-      -(32711 / 1000000) * r + 13386 / 1000 - 29136 / 100000 - E + 916 / 10000 +
-        3 * (3575 / 100000) +
-        (1113 / 1000) * R +
-        234 / 100000 := by
-  dsimp only
-  have hc := conductor_radius_upper_570 hl
-  have ht := radius_tail_numeric hl hu
-  have hr := (quarter_reflected_weight_570 hl hu).1
-  linarith only [hc, ht, hr, hu]
-
 /-- From radius 288 onward the conductor term is less than 0.824. Evaluate
 the monotone radius-weight product at 288 using the explicit kernel estimate. -/
 theorem conductor_radius_upper_of_288 {r : ℝ} (hl : 288 ≤ r) :

@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleCutoffComparison
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleContourBound
 
 /-! Vanishing pole residue for the refined sixth-pole kernel. -/
 

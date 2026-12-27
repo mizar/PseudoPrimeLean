@@ -139,18 +139,6 @@ theorem triangle_zero_mass_upper_sharp {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ :
   dsimp only at ha
   linarith only [ha, triangle_origin_gamma_upper]
 
-/-- For primitive nontrivial even self-inverse characters agreeing with one on
-the origin cutoff, the explicit formula saves more than 28/5 from the log conductor. -/
-theorem triangle_zero_mass_upper {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive)
-    (hne : χ ≠ 1) (hi : χ⁻¹ = χ) (hev : χ.Even)
-    (hc : ∀ n ∈ Finset.Ioc 0 ⌊Real.exp (5 / 2)⌋₊, χ (n : ZMod q) = 1) :
-    let K := LLS.PaperStatements.triangularMellinKernel (by norm_num only : (0 : ℝ) < 5 / 4)
-    (2 / 5) * (∑' ρ : ℂ, ‖K.kernelZeroTerm χ ρ‖) < Real.log q - 28 / 5 := by
-  have h := triangle_zero_mass_upper_sharp hq hGRH hp hne hi hev hc
-  dsimp only at h ⊢
-  linarith only [h]
-
 /-- Multiplicativity extends agreement with one on primes through a cutoff
 to every positive integer in the same interval. -/
 theorem character_one_on_initial_interval {q B : ℕ} {χ : DirichletCharacter ℂ q}
@@ -178,17 +166,5 @@ theorem triangle_zero_mass_of_prime_pass_sharp {q : ℕ} [NeZero q] (hq : 2 ≤ 
   apply triangle_zero_mass_upper_sharp hq hGRH hp hne hi hev
   intro n hn
   exact character_one_on_initial_interval hc n (Finset.mem_Ioc.mp hn).1 (Finset.mem_Ioc.mp hn).2
-
-/-- Under the hypotheses of the origin formula, agreement on small primes
-suffices for the conductor saving, by multiplicativity. -/
-theorem triangle_zero_mass_of_prime_pass {q : ℕ} [NeZero q] (hq : 2 ≤ q)
-    {χ : DirichletCharacter ℂ q} (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hi : χ⁻¹ = χ) (hev : χ.Even)
-    (hc : ∀ p : ℕ, p.Prime → p ≤ ⌊Real.exp (5 / 2)⌋₊ → χ (p : ZMod q) = 1) :
-    let K := LLS.PaperStatements.triangularMellinKernel (by norm_num only : (0 : ℝ) < 5 / 4)
-    (2 / 5) * (∑' ρ : ℂ, ‖K.kernelZeroTerm χ ρ‖) < Real.log q - 28 / 5 := by
-  have h := triangle_zero_mass_of_prime_pass_sharp hq hGRH hp hne hi hev hc
-  dsimp only at h ⊢
-  linarith only [h]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

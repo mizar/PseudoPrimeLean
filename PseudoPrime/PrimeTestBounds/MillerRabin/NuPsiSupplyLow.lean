@@ -20,9 +20,4 @@ public theorem psi81_abs_before1423 {x : ℝ} (hl : 17 ≤ x) (hr : x < 1423) :
   · exact AnalyticNumberTheory.JointChebyshev.low_prefix.2.2 x hl hx
   · exact AnalyticNumberTheory.JointChebyshev.middle_prefix.2 x hx hr
 
-/-- The lower side of the low and middle certificate segments on [17, 1423). -/
-public theorem psi81_before1423 {x : ℝ} (hl : 17 ≤ x) (hr : x < 1423) :
-    x - (81 / 100 : ℝ) * Real.sqrt x ≤ Chebyshev.psi x := by
-  linarith only [(abs_le.mp (psi81_abs_before1423 hl hr)).1]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

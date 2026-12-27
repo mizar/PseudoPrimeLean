@@ -7,7 +7,12 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterEuler570
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterReflectedLowerBound
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMomentLowerCap0
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMomentLowerCap1
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMomentLowerCap2
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMomentLowerCap3
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMomentLowerCap4
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMomentLowerCap5
 
 /-! # Lower bound for the finite Euler sum in the 570 kernel -/
 
@@ -66,15 +71,5 @@ theorem quarter_euler_prefix_lower_570 :
   linarith only [h, quarter_moment_lower_real0, quarter_moment_lower_real1,
     quarter_moment_lower_real2, quarter_moment_lower_real3, quarter_moment_lower_real4,
     quarter_moment_lower_real5]
-
-/-- A lower bound on the Euler remainder beyond 2701 supplies the total-weight hypothesis
-of the three-character mass estimate by adding the certified prefix. -/
-theorem quarter_euler_lower_of_tail_570
-    (h :
-      (1335906798741 / 2500000000000 : ℝ) ≤
-        (∑' n : ℕ, ArithmeticFunction.vonMangoldt n * quarterEulerWeight570 n) -
-          ∑ n ∈ Finset.Ioc 0 2701, ArithmeticFunction.vonMangoldt n * quarterEulerWeight570 n) :
-    37275 / 10000 ≤ ∑' n : ℕ, ArithmeticFunction.vonMangoldt n * quarterEulerWeight570 n := by
-  linarith only [h, quarter_euler_prefix_lower_570]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -91,24 +91,4 @@ theorem common_triple_mass_upper_to632 {n p q r : ℕ} [NeZero n] [NeZero p] [Ne
       (section99_euler_recovery ea eb ec) htail
   exact hmain.trans_lt (sub_lt_sub_left hsave _)
 
-/-- For radii 300 through 313, the three pair characters of a passing uniform
-Korselt triple retain the sharp Euler and Gamma recovery and the identity-prime saving. -/
-theorem common_triple_mass_upper_626 {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hn : 1 < n) (ho : Odd n) (hs : Squarefree n) (he : n = p * q * r) (hp : Odd p) (hq : Odd q)
-    (hr : Odd r) (hk : p - 1 ∣ n - 1) (hj : q - 1 ∣ n - 1) (hm : r - 1 ∣ n - 1)
-    (hv : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
-    (hw : padicValNat 2 (r - 1) = padicValNat 2 (p - 1))
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {R : ℝ} (hR : 300 ≤ R)
-    (hU : R ≤ 313) (hL : Real.log n = 2 * R) (hP : R ^ 4 < p) (hQ : R ^ 4 < q) (hT : R ^ 4 < r)
-    (hb : ∀ b : ℕ, b.Prime → (b : ℝ) ≤ R ^ 2 → PrimeTest.StrongMillerRabinPass n (b : ZMod n)) :
-    let a := NumberTheory.complexJacobiNumeratorCharacter _ (hp.mul hq)
-    let b := NumberTheory.complexJacobiNumeratorCharacter _ (hp.mul hr)
-    let c := NumberTheory.complexJacobiNumeratorCharacter _ (hq.mul hr)
-    quarterMass570 a + quarterMass570 b + quarterMass570 c <
-      3 / 4 * R - 134154 / 10000 + 4 * positiveTail570 (R ^ 2) - 0.02085 := by
-  exact
-    common_triple_mass_upper_to632 hn ho hs he hp hq hr hk hj hm hv hw hGRH hR
-      (hU.trans (by norm_num only)) hL hP hQ hT hb
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

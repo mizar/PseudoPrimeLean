@@ -136,24 +136,6 @@ theorem refined_weighted_moment_bounds {i : ℕ} (hi : i ≤ 3) (m : ℕ) :
                   ht.1 m)
             (hp t ht))
 
-/-- The lower endpoint is selected according to the sign of the control.
-Negative controls use the upper moment bound. -/
-def refinedMomentProductLower (a : ℚ) (i : ℕ) : ℚ :=
-  a * (if 0 ≤ a then refinedMomentTrunc i 22 else refinedMomentTrunc i 21)
-
-/-- The signed rational product is a lower bound on the actual weighted
-contribution of the Bernstein control. -/
-theorem refined_moment_product_lower (a : ℚ) {i : ℕ} (hi : i ≤ 3) :
-    (refinedMomentProductLower a i : ℝ) ≤ (a : ℝ) * refinedWeightedMoment i := by
-  obtain ⟨hl, hu⟩ := refined_weighted_moment_bounds hi 10
-  unfold refinedMomentProductLower
-  rw [Rat.cast_mul]
-  by_cases ha : 0 ≤ a
-  · rw [ite_eq_left ha]
-    exact mul_le_mul_of_nonneg_left hl ((Rat.cast_nonneg (K := ℝ)).mpr ha)
-  · rw [ite_eq_right ha]
-    exact mul_le_mul_of_nonpos_left hu ((Rat.cast_nonpos (K := ℝ)).mpr (le_of_not_ge ha))
-
 /-- Left endpoint weights form a geometric sequence. This factors the
 single common weight from the signed sum over the entire grid. -/
 theorem refined_conv_knot_exp (j : ℕ) :
@@ -161,94 +143,6 @@ theorem refined_conv_knot_exp (j : ℕ) :
   rw [← Real.exp_natCast_mul, ← Real.exp_add, refinedConvKnot]
   congr 1
   ring
-
-/-- The rational lower score before multiplying by the left endpoint
-weight and applying the grid and height scales. -/
-def refinedBaseMomentScore (clip : Bool) (j : ℕ) : ℚ :=
-  let (a, b, c, d) := refinedSplineControls j
-  let C (x : ℚ) := if clip then min x (-x / 3) else x
-  refinedMomentProductLower (C a) 0 + refinedMomentProductLower (C b) 1 +
-    refinedMomentProductLower (C c) 2 +
-    refinedMomentProductLower (C d) 3
-
-/-- Replacing the four moments by sign-aware rational endpoints gives a
-lower bound for each cell integral. -/
-theorem refined_base_moment_score_le (clip : Bool) (j : ℕ) :
-    Real.exp (-refinedConvKnot j / 2) * (refinedBaseMomentScore clip j : ℝ) /
-        (6 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
-      refinedBaseCell clip j := by
-  have he := refined_base_cell_eval clip j
-  rw [refined_base_moments_eq] at he
-  unfold refinedBaseMomentScore
-  rcases hc : refinedSplineControls j with ⟨a, b, c, d⟩
-  rw [hc] at he
-  dsimp only at he ⊢
-  rw [he]
-  apply div_le_div_of_nonneg_right _ (by norm_num only)
-  apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
-  let C (x : ℚ) := if clip then min x (-x / 3) else x
-  have hC (x : ℤ) : ((C x : ℚ) : ℝ) = (if clip then splineLowerControl (x : ℝ) else (x : ℝ)) := by
-    cases clip <;>
-      simp only [C, Bool.false_eq_true, ite_false, ite_true, Rat.cast_min, Rat.cast_intCast,
-        Rat.cast_div, Rat.cast_neg, Rat.cast_ofNat, splineLowerControl]
-  have hb (x : ℤ) {i : ℕ} (hi : i ≤ 3) := refined_moment_product_lower (C x) hi
-  simp only [Rat.cast_add]
-  have h₀ := hb a (by decide : 0 ≤ 3)
-  have h₁ := hb b (by decide : 1 ≤ 3)
-  have h₂ := hb c (by decide : 2 ≤ 3)
-  have h₃ := hb d (by decide : 3 ≤ 3)
-  rw [hC] at h₀ h₁ h₂ h₃
-  exact add_le_add (add_le_add (add_le_add h₀ h₁) h₂) h₃
-
-/-- If both endpoints of the exponential weight are certified, the sign
-of the rational moment score selects the endpoint for the cell lower bound. -/
-theorem refined_base_cell_rational_le (clip : Bool) (j : ℕ) {lo hi : ℚ}
-    (hl : (lo : ℝ) ≤ Real.exp (-refinedConvKnot j / 2))
-    (hu : Real.exp (-refinedConvKnot j / 2) ≤ (hi : ℝ)) :
-    (((if 0 ≤ refinedBaseMomentScore clip j then lo else hi) * refinedBaseMomentScore clip j : ℚ) :
-          ℝ) /
-        (6 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
-      refinedBaseCell clip j := by
-  refine le_trans ?_ (refined_base_moment_score_le clip j)
-  apply div_le_div_of_nonneg_right _ (by norm_num only)
-  rw [Rat.cast_mul]
-  by_cases h : 0 ≤ refinedBaseMomentScore clip j
-  · rw [ite_eq_left h]
-    exact mul_le_mul_of_nonneg_right hl ((Rat.cast_nonneg (K := ℝ)).mpr h)
-  · rw [ite_eq_right h]
-    exact mul_le_mul_of_nonpos_right hu ((Rat.cast_nonpos (K := ℝ)).mpr (le_of_not_ge h))
-
-/-- Sum the signed cell scores with outward rational weight bounds. Only
-cells before zero use clipped controls. -/
-def refinedBaseRationalSum (lo hi : ℕ → ℚ) : ℚ :=
-  ∑ j ∈ Finset.range 578560,
-    let s := refinedBaseMomentScore (decide (j < 66560)) j
-    (if 0 ≤ s then lo j else hi j) * s
-
-/-- A certificate for the geometric weights turns the rational cell sum
-into a lower bound on the actual untranslated mass. -/
-theorem refined_base_rational_sum_le (lo hi : ℕ → ℚ)
-    (hl : ∀ j < 578560, (lo j : ℝ) ≤ Real.exp (-refinedConvKnot j / 2))
-    (hu : ∀ j < 578560, Real.exp (-refinedConvKnot j / 2) ≤ (hi j : ℝ)) :
-    (refinedBaseRationalSum lo hi : ℝ) / (6 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
-      splineTranslatedMass (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t))
-        (-13 / 2) 50 0 := by
-  apply le_trans _ refined_base_mass_lower
-  unfold refinedBaseRationalSum
-  rw [Rat.cast_sum, Finset.sum_div, show 578560 = 66560 + 512000 by rfl, Finset.sum_range_add]
-  apply add_le_add
-  · apply Finset.sum_le_sum
-    intro j hj
-    have hj' := Finset.mem_range.mp hj
-    have hb : j < 578560 := hj'.trans (by decide)
-    simpa only [decide_eq_true hj'] using
-      refined_base_cell_rational_le (decide (j < 66560)) j (hl j hb) (hu j hb)
-  · apply Finset.sum_le_sum
-    intro j hj
-    have hb : 66560 + j < 578560 := Nat.add_lt_add_left (Finset.mem_range.mp hj) _
-    have he : ¬66560 + j < 66560 := not_lt_of_ge (Nat.le_add_right _ _)
-    simpa only [decide_eq_false he] using
-      refined_base_cell_rational_le (decide (66560 + j < 66560)) (66560 + j) (hl _ hb) (hu _ hb)
 
 /-- The left endpoint weight lower bound uses a positive Taylor truncation
 at the first knot and an odd truncation for the geometric ratio. -/
@@ -294,15 +188,5 @@ theorem refined_base_weight_bounds (j : ℕ) :
     ⟨mul_le_mul h₀ (pow_le_pow_left₀ hrpos hr₀ _) (pow_nonneg hrpos _) (Real.exp_pos _).le,
       mul_le_mul h₁ (pow_le_pow_left₀ (Real.exp_pos _).le hr₁ _) (pow_nonneg (Real.exp_pos _).le _)
         ((Real.exp_pos _).le.trans h₁)⟩
-
-/-- The entire coarse mass has a closed rational lower certificate, with
-the size of its numerical sum left to the computational check. -/
-theorem refined_base_certified_sum_le :
-    (refinedBaseRationalSum refinedBaseWeightLower refinedBaseWeightUpper : ℝ) /
-        (6 * 10240 ^ 2 * (10 ^ 15) ^ 2) ≤
-      splineTranslatedMass (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t))
-        (-13 / 2) 50 0 :=
-  refined_base_rational_sum_le _ _ (fun j _ ↦ (refined_base_weight_bounds j).1)
-    (fun j _ ↦ (refined_base_weight_bounds j).2)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

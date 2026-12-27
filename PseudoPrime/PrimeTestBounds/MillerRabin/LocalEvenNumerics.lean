@@ -54,35 +54,4 @@ theorem localCorrectionCheck_sound {q a : ℚ} {j : ℕ} (h : localCorrectionChe
       LLS.PaperStatements.endpointCorrectionNum_cast] using hr
   exact (mul_le_mul_of_nonneg_left hdhi haR).trans (hr'.trans hnlo)
 
-set_option maxRecDepth 8192 in
-/-- The even endpoint correction at radius eight exceeds `324969/100000`.
-A kernel-checked rational logarithm enclosure gives a slightly stronger lower
-bound. This is the first anchor for the local witness envelope. -/
-theorem local_even_correction_eight :
-    (324969 / 100000 : ℝ) < LLS.PaperStatements.fullEndpointEvenGapCorrection 8 := by
-  have hc : LLS.PaperStatements.endpointCorrectionCheck 8 (32496901 / 10000000) 100 = true := by
-    decide +kernel
-  have h := (LLS.PaperStatements.endpointCorrectionCheck_sound hc).1
-  norm_num only [Rat.cast_ofNat, Rat.cast_div] at h
-  linarith only [h]
-
-/-- Under GRH, the radius-eight correction bounds a prime rejecting odd `n > 1`
-whenever a proper subgroup at a divisor `q` contains every local passing residue
-and `log q ≤ s`. Apply the certified correction to the general local witness
-theorem. This gives the first concrete candidate in the local envelope. -/
-theorem exists_prime_reject_local_eight {n q : ℕ} [NeZero q] (hn : 1 < n) (ho : Odd n) (hqn : q ∣ n)
-    (H : Subgroup (ZMod q)ˣ) (hH : H ≠ ⊤)
-    (hpass :
-      ∀ a : ℕ,
-        PrimeTest.StrongMillerRabinPass n (a : ZMod n) →
-          ∃ u : (ZMod q)ˣ, u ∈ H ∧ (u : ZMod q) = (a : ZMod q))
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {s : ℝ} (hs : Real.log q ≤ s) :
-    ∃ p : ℕ,
-      p.Prime ∧
-        (p : ℝ) ≤ (max 8 (s - 324969 / 100000)) ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  exact
-    exists_prime_reject_of_local_shift hn ho hqn H hH hpass hGRH (by norm_num only)
-      local_even_correction_eight hs
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.Analysis.LogTaylorBounds
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Polynomials
+public import Mathlib.Algebra.Polynomial.Eval.SMul
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Polynomials
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Constants
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Reflection
@@ -286,17 +287,6 @@ private theorem eval_gamma_moment (a x : ℝ) (m : ℕ) :
   simp only [k131MomentPoly, gammaMainPoly, Polynomial.iterate_derivative_sub,
     Polynomial.iterate_derivative_C_mul, Polynomial.eval_finsetSum, Polynomial.eval_sub,
     Polynomial.eval_mul, Polynomial.eval_C, Function.iterate_succ_apply]
-
-private theorem eval_reflect_moment (a x : ℝ) (m : ℕ) (j : Fin 2) :
-    (reflectPoly (k131MomentPoly gaussianK131InversePoly a m) j).eval x =
-      ∑ d ∈ Finset.range 20,
-        (((d + m).factorial : ℝ) / (d.factorial : ℝ) / a ^ (d + m + 1)) *
-          ∑ i : Fin 9,
-            (inverseCoeffs i : ℝ) *
-              (((2 * i.val + 3).descFactorial d : ℝ) *
-                (2 * x - reflectionOffsets j) ^ (2 * i.val + 3 - d)) := by
-  simp only [reflectPoly, Polynomial.eval_comp, Polynomial.eval_sub, Polynomial.eval_mul,
-    Polynomial.eval_C, Polynomial.eval_X, eval_inverse_moment]
 
 private theorem eval_reflection_23 (x : ℝ) :
     gaussianK131Poly23.eval x =

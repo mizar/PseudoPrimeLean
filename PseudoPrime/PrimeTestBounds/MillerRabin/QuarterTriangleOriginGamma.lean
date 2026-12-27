@@ -113,25 +113,4 @@ theorem triangle_origin_gamma_upper : triangleOriginGamma < -(284 / 100) := by
   linarith only [Analysis.twentyThree_fortieths_lt_eulerMascheroniConstant, Real.pi_gt_d6,
     Real.log_two_gt_d9, hlog, hl, triangle_origin_series_upper]
 
-/-- Combining the origin prime mass with the signed gamma series yields the
-strict saving 5.626 per character before translating the triangle. -/
-theorem triangle_origin_correction_sharp :
-    2813 / 500 <
-      2 *
-          (∑ m ∈ Finset.Ioc 0 ⌊Real.exp (5 / 2)⌋₊,
-            ArithmeticFunction.vonMangoldt m / Real.sqrt m * (1 - Real.log m / (5 / 2))) -
-        triangleOriginGamma := by
-  linarith only [triangle_center_mass_lower, triangle_origin_gamma_upper]
-
-/-- Combining the origin prime mass with the signed gamma series yields the
-strict correction used in each of the three character bounds of section 76. -/
-theorem triangle_origin_correction :
-    28 / 5 <
-      2 *
-          (∑ m ∈ Finset.Ioc 0 ⌊Real.exp (5 / 2)⌋₊,
-            ArithmeticFunction.vonMangoldt m / Real.sqrt m * (1 - Real.log m / (5 / 2))) -
-        triangleOriginGamma := by
-  have h := triangle_origin_correction_sharp
-  linarith only [h]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

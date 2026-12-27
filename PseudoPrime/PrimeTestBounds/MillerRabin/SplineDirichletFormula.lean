@@ -127,37 +127,4 @@ theorem refined_signed_test_zero_outside (e S : ℝ) {y : ℝ} (hy : |S - e| + 5
   rw [splineSignedTest, refined_shifted_self_convolution, refined_shifted_self_convolution, h y rfl,
     sub_eq_add_neg, h (-y) (abs_neg _), zero_add, zero_div]
 
-/-- The signed spline satisfies the primitive even character explicit formula.
-The value at the origin is zero, so the conductor term vanishes. -/
-theorem refined_signed_dirichlet_formula {q : ℕ} [NeZero q] (hq : 2 ≤ q)
-    {χ : DirichletCharacter ℂ q} (hRH : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis χ)
-    (hEven : χ.Even) (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {e S K : ℝ}
-    (hS : 50 + e ≤ S) (hK : 0 ≤ K)
-    (hFourier : ∀ t : ℝ, ‖splineAngularFourier refinedSplineCorrelation t‖ ≤ K / (1 / 4 + t ^ 2)) :
-    let f := splineSignedTest (fun u ↦ refinedSplineLinear (u - e / 2)) S
-    splinePairedArithmetic (fun m ↦ χ m * (ArithmeticFunction.vonMangoldt m : ℂ)) f =
-      (1 / (2 * Real.pi) : ℝ) •
-          AnalyticNumberTheory.RiemannXi.zetaGammaPair (fun x ↦ (f x : ℂ)) (1 / 2) -
-        splineDirichletMellinZeros χ f := by
-  let f := splineSignedTest (fun u ↦ refinedSplineLinear (u - e / 2)) S
-  have he : Function.Even f := spline_signed_test_even _ _
-  have hc : Continuous f := continuous_refined_signed_test e S
-  have hsupp : HasCompactSupport f := refined_signed_test_compact hS
-  have hR : ∀ y : ℝ, |S - e| + 51 < |y| → f y = 0 := fun _ hy ↦
-    refined_signed_test_zero_outside e S hy
-  obtain ⟨C, hC⟩ := hc.norm.bddAbove_range_of_hasCompactSupport hsupp.norm
-  have hb (x : ℝ) : |f x| ≤ C := by
-    rw [← Real.norm_eq_abs]
-    exact hC (Set.mem_range_self x)
-  have h :=
-    spline_dirichlet_explicit_formula hq hRH hEven hp hne hinv he hc
-      (hc.integrable_of_hasCompactSupport hsupp) hsupp hR hb hK
-      (fun t ↦ (refined_signed_fourier_le_corr e S t).trans (hFourier t))
-  rw [show f 0 = 0 from refined_signed_test_at_zero hS, Complex.ofReal_zero, mul_zero,
-    zero_add] at h
-  exact
-    eq_sub_of_add_eq
-      (by
-        rw [add_comm]; exact h)
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -33,37 +33,6 @@ theorem prime_support_of_no_reject {n : ℕ} (hn : 1 < n) (ho : Odd n) {X : ℝ}
   have hnot : ¬p ∣ n := fun hd ↦ PrimeTest.strongMillerRabinPass_not_of_prime_dvd hn ho hp hd hpass
   exact ⟨hnot, PrimeTest.strongMillerRabinPass_mem_fermatSubgroup hn ho hpass⟩
 
-/-- If a strict comparison reverses the scale-one arithmetic credit for a
-Mellin kernel at cutoff `X ≥ 0`, an odd input above one has a rejecting prime
-at most `X`. Assuming otherwise supplies the support conditions for the
-general scale-one inequality, yielding a contradiction. -/
-theorem exists_reject_of_scale_one_gap {n : ℕ} [NeZero n] (hn : 1 < n) (ho : Odd n)
-    (K : LLS.PaperStatements.MellinKernel) {X : ℝ} (hX : 0 ≤ X)
-    (hgap :
-      letI := Classical.propDecidable
-      (∑ χ ∈ Finset.univ.erase (1 : NumberTheory.subgroupAnnihilator (PrimeTest.fermatSubgroup n)),
-          ((∑' m : ℕ, K.summand χ.val.primitiveCharacter 1 m).re +
-            (∑' m : ℕ, K.summand (χ.val.primitiveCharacter)⁻¹ 1 m).re)) <
-        (2 : ℝ) * ((PrimeTest.fermatSubgroup n).index : ℝ) *
-            (∑ m ∈ Finset.Icc 1 ⌊X⌋₊, (K.summand (1 : DirichletCharacter ℂ 1) 1 m).re) -
-          2 * (∑' m : ℕ, K.summand (1 : DirichletCharacter ℂ 1) 1 m).re) :
-    ∃ p : ℕ, p.Prime ∧ (p : ℝ) ≤ X ∧ ¬PrimeTest.StrongMillerRabinPass n (p : ZMod n) := by
-  classical
-  by_contra hnone
-  have hs := prime_support_of_no_reject hn ho hnone
-  have hlarge : ∀ p : ℕ, p.Prime → p ∣ n → X < (p : ℝ) := by
-    intro p hp hd
-    by_contra h
-    exact (hs p hp (le_of_not_gt h)).1 hd
-  have hsmall :
-    ∀ p : ℕ,
-      p.Prime →
-        ¬p ∣ n → (p : ℝ) ≤ X → NumberTheory.residueInSubgroup n (PrimeTest.fermatSubgroup n) p := by
-    intro p hp _ hpX
-    exact (hs p hp hpX).2
-  have hcredit := K.scaleOne_pair_lower (PrimeTest.fermatSubgroup n) hX hlarge hsmall
-  exact (not_lt_of_ge hcredit) hgap
-
 /-- If an odd input has no rejecting prime through the endpoint of a
 positive-width triangular kernel, the nonprincipal scale-one pair sum is at
 least twice the number of nonprincipal annihilator characters times the full

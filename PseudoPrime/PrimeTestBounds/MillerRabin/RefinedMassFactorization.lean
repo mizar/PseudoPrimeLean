@@ -207,18 +207,6 @@ theorem refined_coarse_mass_factorized :
     Finset.sum_sub_distrib]
   ring
 
-/-- A lower bound for the sample factorization and an upper bound for
-the clipping correction suffice for the untranslated mass with refinements. -/
-theorem refined_mass_gain_of_factors {lower correction : ℝ} (hbase : lower ≤ refinedUnclippedMass)
-    (hclip :
-      (∑ j ∈ Finset.range 66560, (refinedBaseCell false j - refinedBaseCell true j)) ≤ correction) :
-    lower - correction + (refinedSplineMassGain : ℝ) ≤
-      splineTranslatedMass (fun u ↦ ∫ t : ℝ, refinedSplineLinear t * refinedSplineLinear (u - t))
-        (-13 / 2) 50 0 := by
-  have hmass := (sub_le_sub hbase hclip).trans_eq refined_coarse_mass_factorized.symm
-  have hgain := refined_spline_mass_gain_le.trans refined_spline_gain_le_actual
-  exact (add_le_add hmass hgain).trans refined_base_mass_add_gain
-
 end
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

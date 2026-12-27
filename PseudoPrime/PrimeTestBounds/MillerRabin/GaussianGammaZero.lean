@@ -59,32 +59,6 @@ theorem gamma_zero_bounds {a : ℚ} (ha₀ : 1 / 2 ≤ a) (ha₁ : a ≤ 7 / 2) 
   simp only [U, V, Rat.cast_sub, Rat.cast_div, Rat.cast_add, Rat.cast_ofNat] at hU hV hpi
   exact ⟨by linarith only [hU.1, hV.1, hpi.2], by linarith only [hU.2, hV.2, hpi.1]⟩
 
-/-- The shared rational enclosure applies to both middle-kernel pole rates. -/
-theorem middle_gamma_zero_bounds {a : ℚ} (ha : a = 2 ∨ a = 49 / 20) :
-    ((gammaZeroBounds a).1 : ℝ) ≤ gammaZeroCoeff a ∧
-      gammaZeroCoeff a ≤ ((gammaZeroBounds a).2 : ℝ) := by
-  rcases ha with rfl | rfl <;> exact gamma_zero_bounds (by norm_num only) (by norm_num only)
-
-/-- Recombine the forward and reflected reciprocal differences with their
-digamma baselines. The forward baseline starts after the two isolated terms. -/
-theorem gamma_zero_from_differences {a : ℚ} (ha : -(1 / 2) < a) (ha' : a < 9 / 2) :
-    let b : ℝ := 17 / 32
-    let f : ℝ := ((9 / 2 - a : ℚ) : ℝ)
-    let r : ℝ := ((a + 1 / 2 : ℚ) : ℝ)
-    ((Complex.digamma (((b + 2 : ℝ) : ℂ))).re + (Complex.digamma (b : ℂ)).re) / 2 -
-          Real.log Real.pi +
-        (∑' n : ℕ, (1 / (2 * (b + 2 + n)) - 1 / (f + 2 * n))) +
-        (∑' n : ℕ, (1 / (2 * (b + n)) - 1 / (r + 2 * n))) =
-      gammaZeroCoeff a := by
-  intro b f r
-  have hf : 0 < f := Rat.cast_pos.mpr (sub_pos.mpr ha')
-  have hr : 0 < r := Rat.cast_pos.mpr (neg_lt_iff_pos_add.mp ha)
-  have hb : 0 < b := by norm_num only [b]
-  rw [gamma_pole_diff_tsum (add_pos hb (by norm_num only)) hf, gamma_pole_diff_tsum hb hr]
-  simp only [gammaZeroCoeff, f, r, Rat.cast_div, Rat.cast_ofNat, Complex.ofReal_div,
-    Complex.ofReal_ofNat, Complex.ofReal_ratCast]
-  ring
-
 /-- The exact width of the shifted rational digamma enclosure. The
 reciprocal prefix and logarithmic polynomial cancel between the endpoints. -/
 @[expose]

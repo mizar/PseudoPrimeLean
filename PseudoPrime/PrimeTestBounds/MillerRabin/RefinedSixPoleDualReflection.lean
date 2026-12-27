@@ -29,30 +29,6 @@ theorem refined_left_kernel_integral {x : ℝ} (hx : 0 < x) :
     inv_inv] at h
   exact h
 
-/-- The reflected kernel has the original inverse-scale profile as its inverse Mellin transform. -/
-theorem refined_reflected_inversion {u : ℝ} (hu : 0 < u) :
-    Analysis.inverseMellin (fun z : ℂ ↦ refinedSixPoleKernel.function (-z)) (9 / 16) u =
-      (Analysis.rationalPoleProfile 3 (25 / 54) (21 / 16) u⁻¹ : ℂ) := by
-  have h := refined_left_kernel_integral (x := u) hu
-  unfold Analysis.inverseMellin
-  rw [← h]
-  congr 1
-  let F : ℝ → ℂ := fun t ↦
-    refinedSixPoleKernel.function (((-9 / 16 : ℝ) : ℂ) + Complex.I * t) *
-      (u : ℂ) ^ (((-9 / 16 : ℝ) : ℂ) + Complex.I * t)
-  have he (t : ℝ) :
-    refinedSixPoleKernel.function (-(((9 / 16 : ℝ) : ℂ) + Complex.I * t)) *
-        (u : ℂ) ^ (-(((9 / 16 : ℝ) : ℂ) + Complex.I * t)) =
-      F (-t) := by
-    dsimp only [F]
-    have hz : -(((9 / 16 : ℝ) : ℂ) + Complex.I * t) = (((-9 / 16 : ℝ) : ℂ) + Complex.I * (-t)) := by
-      simp only [Complex.ofReal_neg, Complex.ofReal_div, Complex.ofReal_ofNat]
-      ring
-    rw [hz, Complex.ofReal_neg]
-  change (∫ t : ℝ, _) = ∫ t : ℝ, F t
-  rw [MeasureTheory.integral_congr_ae (MeasureTheory.ae_of_all _ he)]
-  exact MeasureTheory.integral_neg_eq_self F MeasureTheory.volume
-
 /-- Reflect the completed left contour and identify the exact inverse-scale conductor term. -/
 theorem refined_left_reflection {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hp : χ.IsPrimitive)
     (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {x : ℝ} (hx : 0 < x) :
@@ -118,55 +94,5 @@ theorem refined_left_reflection {q : ℕ} [NeZero q] {χ : DirichletCharacter �
     rw [← mul_assoc, mul_comm (((1 / (2 * Real.pi) : ℝ) : ℂ)) (Complex.log q), mul_assoc,
       refined_left_kernel_integral hx]
   rw [hcint]
-
-/-- Reflect the contour using the reflected kernel and inverse scale. -/
-theorem refined_reflected_integral (f : ℂ → ℂ) {x : ℝ} (hx : 0 < x) :
-    (∫ t : ℝ,
-        f (((17 / 16 : ℝ) : ℂ) - Complex.I * t) *
-          (refinedSixPoleKernel.function (((-9 / 16 : ℝ) : ℂ) + Complex.I * t) *
-            (x : ℂ) ^ (((-9 / 16 : ℝ) : ℂ) + Complex.I * t))) =
-      (∫ t : ℝ,
-        f ((((9 / 16 : ℝ) : ℂ) + Complex.I * t) + 1 / 2) *
-          (refinedSixPoleKernel.function (-(((9 / 16 : ℝ) : ℂ) + Complex.I * t)) *
-            ((x⁻¹ : ℝ) : ℂ) ^ (((9 / 16 : ℝ) : ℂ) + Complex.I * t))) := by
-  let F := fun t : ℝ ↦
-    f ((((9 / 16 : ℝ) : ℂ) + Complex.I * t) + 1 / 2) *
-      (refinedSixPoleKernel.function (-(((9 / 16 : ℝ) : ℂ) + Complex.I * t)) *
-        ((x⁻¹ : ℝ) : ℂ) ^ (((9 / 16 : ℝ) : ℂ) + Complex.I * t))
-  have he (t : ℝ) :
-    f (((17 / 16 : ℝ) : ℂ) - Complex.I * t) *
-        (refinedSixPoleKernel.function (((-9 / 16 : ℝ) : ℂ) + Complex.I * t) *
-          (x : ℂ) ^ (((-9 / 16 : ℝ) : ℂ) + Complex.I * t)) =
-      F (-t) := by
-    have hz : (((-9 / 16 : ℝ) : ℂ) + Complex.I * t) = -(((9 / 16 : ℝ) : ℂ) + Complex.I * (-t)) := by
-      simp only [Complex.ofReal_neg, Complex.ofReal_div, Complex.ofReal_ofNat]
-      ring
-    have hw :
-      (((17 / 16 : ℝ) : ℂ) - Complex.I * t) = (((9 / 16 : ℝ) : ℂ) + Complex.I * (-t)) + 1 / 2 := by
-      simp only [Complex.ofReal_div, Complex.ofReal_ofNat]
-      ring
-    dsimp only [F]
-    rw [hz, hw, Complex.cpow_neg, Complex.ofReal_inv, Complex.inv_cpow_ofReal_nonneg hx.le]
-    simp only [Complex.ofReal_neg]
-  change (∫ t : ℝ, _) = ∫ t : ℝ, F t
-  rw [MeasureTheory.integral_congr_ae (MeasureTheory.ae_of_all _ he)]
-  exact MeasureTheory.integral_neg_eq_self F MeasureTheory.volume
-
-/-- Reflect the completed left integral to the dual kernel on the inverse scale. -/
-theorem refined_left_reflection_dual {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
-    (hp : χ.IsPrimitive) (hne : χ ≠ 1) (hinv : χ⁻¹ ≠ 1) {x : ℝ} (hx : 0 < x) :
-    ((1 / (2 * Real.pi) : ℝ) : ℂ) *
-        (∫ t : ℝ,
-          -logDeriv χ.completedLFunction (((-9 / 16 : ℝ) : ℂ) + Complex.I * t + 1 / 2) *
-            (refinedSixPoleKernel.function (((-9 / 16 : ℝ) : ℂ) + Complex.I * t) *
-              (x : ℂ) ^ (((-9 / 16 : ℝ) : ℂ) + Complex.I * t))) =
-      Complex.log q * (Analysis.rationalPoleProfile 3 (25 / 54) (21 / 16) x⁻¹ : ℂ) +
-        ((1 / (2 * Real.pi) : ℝ) : ℂ) *
-          (∫ t : ℝ,
-            logDeriv χ⁻¹.completedLFunction ((((9 / 16 : ℝ) : ℂ) + Complex.I * t) + 1 / 2) *
-              (refinedSixPoleKernel.function (-(((9 / 16 : ℝ) : ℂ) + Complex.I * t)) *
-                ((x⁻¹ : ℝ) : ℂ) ^ (((9 / 16 : ℝ) : ℂ) + Complex.I * t))) := by
-  rw [refined_left_reflection hp hne hinv hx]
-  rw [refined_reflected_integral (logDeriv χ⁻¹.completedLFunction) hx]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

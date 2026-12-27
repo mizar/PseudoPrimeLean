@@ -6,13 +6,13 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPositiveMassBlocks
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPositiveSigns
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedComputedInput
 import all PseudoPrime.PrimeTestBounds.MillerRabin.PackedLaneMask
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPositiveCurvature
 import PseudoPrime.PrimeTestBounds.MillerRabin.PackedLaneSums
 import PseudoPrime.PrimeTestBounds.MillerRabin.PackedLaneSums
-public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPositiveBudgetStream
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPositiveCellDeriv
 
 /-! # Recover the positive mass sum from packed coefficient blocks -/

@@ -10,31 +10,12 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimePowerCount
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SquareSeed43Bounds
 import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed43Count133
-public import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimePowerTable
 
 /-! # Weighted square-divisor supply and factor bounds -/
 
 @[expose] public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
-
-/-- A prime-square divisor of an input with logarithm at most 19 has base at
-most 19639. The rational logarithm certificate bounds the input by its square. -/
-theorem square_factor_le_19639 {n p : ℕ} (hn : 1 < n) (hdiv : p ^ 2 ∣ n)
-    (hU : Real.log n ≤ (19 : ℝ)) : p ≤ 19639 := by
-  have hcert :=
-    (Analysis.rationalLogIntervalCheck_sound
-        (show Analysis.rationalLogIntervalCheck 385690321 29 32 19 21 = true from by
-          decide +kernel)).1
-  norm_num only [Rat.cast_ofNat] at hcert
-  have hnle : n ≤ 385690321 := by
-    have hlog : Real.log (n : ℝ) ≤ Real.log (385690321 : ℝ) := hU.trans hcert
-    exact_mod_cast
-      (Real.log_le_log_iff (Nat.cast_pos.mpr (Nat.zero_lt_of_lt hn))
-            (by norm_num only : (0 : ℝ) < 385690321)).mp
-        hlog
-  have hpsq : p ^ 2 ≤ 385690321 := (Nat.le_of_dvd (Nat.zero_lt_of_lt hn) hdiv).trans hnle
-  nlinarith only [hpsq]
 
 /-- The square of an integer at least 810 has logarithm strictly above the
 second-stage budget 133/10, by a rational lower bound for `log 810`. -/

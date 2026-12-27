@@ -6,12 +6,12 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterChebyshev
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTriangularSupport
 public import PseudoPrime.LLS.PaperStatements.TriangularJointCutoffBounds
 public import Mathlib.NumberTheory.AbelSummation
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevBounds
 
 /-! # Variable-width scale-one Abel summation -/
 

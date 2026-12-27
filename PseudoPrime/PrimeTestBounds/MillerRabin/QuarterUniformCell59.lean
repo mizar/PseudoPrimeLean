@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleUnitPrincipal
 import PseudoPrime.Analysis.LogTaylorBounds
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalUpper59

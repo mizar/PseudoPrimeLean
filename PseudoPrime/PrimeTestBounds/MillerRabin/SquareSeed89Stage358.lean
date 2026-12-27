@@ -6,37 +6,19 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.PrimeTest.MillerRabin.Decomposition
 import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimePowerCount
 
 import PseudoPrime.Analysis.LogTaylorBounds
 
 import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed373Bounds
 import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed89Weight
-public import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimePowerTable
 
 /-! # Weighted square-divisor supply and factor bounds -/
 
 @[expose] public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
-
-/-- A prime-square divisor at logarithmic scale at most 39.4 has base at
-most 1054033525, by a rational logarithm certificate. -/
-theorem square_factor_le_1054033525 {n p : ℕ} (hn : 1 < n) (hdiv : p ^ 2 ∣ n)
-    (hU : Real.log n ≤ (197 / 5 : ℝ)) : p ≤ 1054033525 := by
-  have hcert :=
-    (Analysis.rationalLogIntervalCheck_sound
-        (show Analysis.rationalLogIntervalCheck 1110986671823925625 60 32 (197 / 5) 43 = true from
-          by decide +kernel)).1
-  norm_num only [Rat.cast_ofNat, Rat.cast_div] at hcert
-  have hnle : n ≤ 1110986671823925625 := by
-    have hlog : Real.log (n : ℝ) ≤ Real.log (1110986671823925625 : ℝ) := hU.trans hcert
-    exact_mod_cast
-      (Real.log_le_log_iff (Nat.cast_pos.mpr (Nat.zero_lt_of_lt hn))
-            (by norm_num only : (0 : ℝ) < 1110986671823925625)).mp
-        hlog
-  have hpsq : p ^ 2 ≤ 1110986671823925625 := (Nat.le_of_dvd (Nat.zero_lt_of_lt hn) hdiv).trans hnle
-  nlinarith only [hpsq]
 
 /-- The square of an integer at least 59789535 exceeds budget 358/10
 logarithmically, by a rational logarithm lower bound. -/

@@ -30,17 +30,4 @@ theorem centerPrimes50000_Ioc :
   · rintro ⟨⟨_, hb⟩, hp⟩
     exact ⟨hb, hp⟩
 
-/-- The actual Euler prefix through 50000 is the sum of its checked prime
-payload and its 84 higher-power entries. Combine the support split with
-the two exact payload identities. Numerical bounds for these two pieces
-therefore bound the full finite prefix without an unverified support input. -/
-theorem center50000_prefix_split :
-    (∑ m ∈ Finset.Ioc 0 50000, AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight m) =
-      (∑ p ∈ centerPrimes50000.toFinset,
-          AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight p) +
-        ∑ pk ∈ centerHigherPowers.toFinset,
-          AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight (pk.1 ^ (pk.2 + 1)) := by
-  rw [gamma_prefix_split_primes, ← centerPrimes50000_Ioc,
-    higher_payload_sum AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

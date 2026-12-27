@@ -160,26 +160,4 @@ theorem quarter_mellin_cutoff_phase_656 {r : ℝ} (hr : 0 < r) {ρ : ℂ} (hρ :
       quarter_cutoff_phase_exp (t := ρ.im) hr
   rw [he, hK]
 
-/-- Under RH, the normalized Mellin zero sum at every complete height
-truncation has the certified section 132 lower bound after the scalar allowance. -/
-theorem quarter_mellin_truncations_656 (hRH : RiemannHypothesis) {r T : ℝ}
-    (hr : r ∈ Set.Icc 322 328) (hT : 100 ≤ T) :
-    -(201 / 40000 : ℝ) ≤
-      (∑ ρ ∈ AnalyticNumberTheory.RiemannZeta.zerosUpTo T,
-          (AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℝ) *
-            ((((r ^ 2 : ℝ) : ℂ) ^ ρ / (Real.sqrt (r ^ 2) : ℂ)) * quarterMellinPhase656 ρ).re) -
-        quarterPhaseRem656 r := by
-  have h := quarter_phase_with_rem_656 hRH hr hT
-  apply h.trans_eq
-  congr 1
-  apply Finset.sum_congr rfl
-  intro ρ hρ
-  have hzero :=
-    (AnalyticNumberTheory.RiemannZeta.mem_zerosUpTo
-          (show 0 ≤ T from (by norm_num only : (0 : ℝ) ≤ 100).trans hT)).mp
-      hρ
-  have hxi := AnalyticNumberTheory.RiemannXi.xi_zero_of_zeta_zero_of_re_nonneg hzero.1 hzero.2.1
-  rw [quarter_mellin_cutoff_phase_656 ((by norm_num only : (0 : ℝ) < 322).trans_le hr.1)
-      (AnalyticNumberTheory.RiemannXi.xi_zero_re_eq_half_of_riemannHypothesis hRH hxi)]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -284,33 +284,6 @@ theorem refined_mid_overlap_mass_certified :
       exact_mod_cast overlap_ticks_le
     exact h.trans_eq (by norm_num only)
 
-/-- With the negative half-weight, shorter overlap intervals have smaller
-certified masses. The three cutoffs are used when the correlation argument
-is at least 24, 25, or 26, respectively. -/
-theorem refined_overlap_prefix_masses :
-    (∫ v in Set.Icc (-(13 / 4) : ℝ) 1, |refinedSplineLinear v| * Real.exp (-v / 2)) ≤ 1.575 ∧
-      (∫ v in Set.Icc (-(13 / 4) : ℝ) 0, |refinedSplineLinear v| * Real.exp (-v / 2)) ≤ 0.75625 ∧
-      (∫ v in Set.Icc (-(13 / 4) : ℝ) (-1), |refinedSplineLinear v| * Real.exp (-v / 2)) ≤
-        0.0375 := by
-  have h (k : ℕ) {U M : ℝ} (hk : k ≤ 420) (hU : (k : ℝ) / 80 - 13 / 4 = U)
-    (hB :
-      ((∑ j ∈ Finset.range k, overlapCap j * overlapWeight (j / 20) : ℕ) : ℝ) ≤
-        M * (80 * 10 ^ 15)) :
-    (∫ v in Set.Icc (-(13 / 4) : ℝ) U, |refinedSplineLinear v| * Real.exp (-v / 2)) ≤ M :=
-    overlap_mass_of_ticks hk hU (Real.continuous_exp.comp (continuous_neg.div_const 2))
-      (fun _ ↦ Real.exp_nonneg _)
-      (fun j _ _ hv ↦ (Real.exp_le_exp.mpr (by linarith only [hv.1])).trans (overlap_weight_le j))
-      hB
-  refine
-    ⟨h 340 (by decide) (by norm_num only) ?_, h 260 (by decide) (by norm_num only) ?_,
-      h 180 (by decide) (by norm_num only) ?_⟩
-  · rw [show (1.575 : ℝ) * (80 * 10 ^ 15) = 126000000000000000 by norm_num only]
-    exact_mod_cast overlap_prefix_ticks_le.2.2
-  · rw [show (0.75625 : ℝ) * (80 * 10 ^ 15) = 60500000000000000 by norm_num only]
-    exact_mod_cast overlap_prefix_ticks_le.2.1
-  · rw [show (0.0375 : ℝ) * (80 * 10 ^ 15) = 3000000000000000 by norm_num only]
-    exact_mod_cast overlap_prefix_ticks_le.1
-
 /-- At the right edge of each block, the positive half-weight equals
 one of the exponential weights already certified in reverse order. -/
 private theorem overlap_positive_weight_le {j : ℕ} (hj : j < 420) {v : ℝ}

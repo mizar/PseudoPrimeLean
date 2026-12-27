@@ -6,14 +6,14 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedUKTFourierBudget
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPositiveCurvatureBound
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedNegativeCurvatureBound
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedAppendixSlopeJumps
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCosineDerivativeBound
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPositiveCurvatureBound
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCosineDerivativeBound
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedNegativeCurvatureBound
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedNegativeCellBounds
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCosineDerivativeBound
 
 /-! # Finite cell bounds for the Appendix A Fourier estimate -/
 
@@ -126,19 +126,5 @@ theorem refined_pos_cost_of_integer
   simp only [refined_pos_cost_cast]
   rw [← Finset.mul_sum, ← Int.cast_sum, refined_origin_pos_cost_eq hcontrols]
   linarith only [hsumR]
-
-/-- Under RH, the Appendix A Fourier budget bounds the absolute value of
-the halved multiplicity-weighted zeta zero sum by 0.38. -/
-theorem refined_zeta_zero_of_budgets (hRH : RiemannHypothesis) {S : ℝ} (hS : 53 ≤ S)
-    (hcontrols :
-      refinedSplineControls 66559 =
-        (63133706173457548083536370178480405, 63135521918439741270570670135080546,
-          63137337658093746726095595679475616, 63139153392409262845109844402159978))
-    (hbudget : refinedRefDerivativeBudget S + refinedRefMassBudget / 4 ≤ 1900 / 231) :
-    |refinedAppendixZetaZeroTerm S| ≤ 0.38 := by
-  have h :=
-    abs_refined_zeta_zero_term_le hRH (by norm_num only : (0 : ℝ) ≤ 3800 / 231)
-      (refined_angular_fourier_of_budgets hS hcontrols hbudget)
-  exact h.trans (by norm_num only)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

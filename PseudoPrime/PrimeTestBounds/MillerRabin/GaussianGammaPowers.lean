@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianGammaCoefficients
-public import PseudoPrime.Analysis.EulerCorrectionTailBounds
+public import Mathlib.Analysis.SumIntegralComparisons
 
 /-! # Rational bounds for the Gaussian gamma reciprocal powers -/
 
@@ -229,36 +229,5 @@ theorem gamma_pole_grid_width_le (d : ℚ) (j N D : ℕ) (hD : 0 < D) :
   dsimp only [f, t] at h
   simp only [Nat.cast_add, Nat.cast_one] at h ⊢
   linear_combination h
-
-/-- Applying the forward parity sign and subtracting the reflected interval
-preserves the sum of the two interval widths. -/
-theorem gamma_higher_grid_width (a : ℚ) (j N D : ℕ) (hD : 0 < D) (ha : a < 9 / 2) :
-    ((gammaHigherGrid a j N D).2 - (gammaHigherGrid a j N D).1 : ℤ) / (D : ℚ) ≤
-      gammaPoleGridWidth (9 / 2 - a) j N D + gammaPoleGridWidth (a + 1 / 2) j N D := by
-  let F := gammaPolePowerGrid (9 / 2 - a) j N D
-  let R := gammaPolePowerGrid (a + 1 / 2) j N D
-  let p := (-1 : ℤ) ^ (j + 1)
-  have h :=
-    add_le_add (gamma_pole_grid_width_le (9 / 2 - a) j N D hD)
-      (gamma_pole_grid_width_le (a + 1 / 2) j N D hD)
-  have hF := gamma_pole_power_grid_cast (sub_pos.mpr ha) j N D hD
-  have hD' : (0 : ℝ) < D := Nat.cast_pos.mpr hD
-  have hle : F.1 ≤ F.2 := by
-    have hc : (F.1 : ℝ) ≤ F.2 := (div_le_div_iff_of_pos_right hD').mp (hF.1.trans hF.2)
-    exact_mod_cast hc
-  change ((-min (p * F.1) (p * F.2) - R.1 - (-max (p * F.1) (p * F.2) - R.2) : ℤ) : ℚ) / (D : ℚ) ≤ _
-  have he : max (p * F.1) (p * F.2) - min (p * F.1) (p * F.2) = F.2 - F.1 := by
-    by_cases ho : Odd (j + 1)
-    · simp only [p, ho.neg_one_pow, neg_one_mul, max_eq_left (neg_le_neg hle),
-        min_eq_right (neg_le_neg hle)]
-      ring
-    · have hEven : Even (j + 1) := Nat.not_odd_iff_even.mp ho
-      simp only [p, hEven.neg_one_pow, one_mul, max_eq_right hle, min_eq_left hle]
-  have he' :
-    -min (p * F.1) (p * F.2) - R.1 - (-max (p * F.1) (p * F.2) - R.2) =
-      (F.2 - F.1) + (R.2 - R.1) := by
-    linear_combination he
-  rw [he', Int.cast_add, add_div]
-  exact h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

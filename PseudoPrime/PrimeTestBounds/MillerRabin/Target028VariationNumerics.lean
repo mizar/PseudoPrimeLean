@@ -134,27 +134,6 @@ theorem target028_unweighted_variation_bound :
     norm_num only
   nlinarith only [hbound, hrat]
 
-/-- Under RH, the principal-sum error integral admits the sharper unweighted
-variation allowance from the exact sign split. The square-root-weighted
-variation still uses its existing majorant until its endpoint bound is proved. -/
-theorem target028_sharp_integral_unweighted (hRH : RiemannHypothesis) {x y : ℝ} (hx : 1 ≤ x)
-    (hy : 0 ≤ y) (hyb : y ≤ Real.exp (21 / 8 : ℝ)) :
-    |∫ u : ℝ in (0 : ℝ)..y,
-          (AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum (x * u) - x * u) *
-            refinedSecondDensity u| ≤
-      (231 / 5000 : ℝ) * Real.sqrt x * (6889 / 2700) +
-        ((1839 / 1000 : ℝ) * (Real.log x + 21 / 8) + 2) *
-          ((251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5) := by
-  have h := refined_sharp_integral_bound hRH hx hy hyb
-  have hc : 0 ≤ (1839 / 1000 : ℝ) * (Real.log x + 21 / 8) + 2 := by
-    linarith only [Real.log_nonneg hx]
-  have hV :
-    (∫ u : ℝ in Set.Ioc 0 (Real.exp (21 / 8 : ℝ)), |refinedSecondDensity u|) ≤
-      (251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-    rw [← intervalIntegral.integral_of_le (Real.exp_pos _).le]
-    exact target028_unweighted_variation_bound
-  exact h.trans (add_le_add (le_refl _) (mul_le_mul_of_nonneg_left hV hc))
-
 /-- At either quadratic root, the square-root-weighted primitive reduces to
 a linear expression in the signed square root times one exponential. -/
 theorem target028_primitive_at_root (s : ℝ) (hs : s ^ 2 = 5) :

@@ -7,6 +7,8 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformLow
+public import PseudoPrime.NumberTheory.PrimeFactorLogMean
+public import PseudoPrime.PrimeTestBounds.MillerRabin.LocalEvenWitness
 
 /-! # Variable local anchors for quarter-square witnesses -/
 

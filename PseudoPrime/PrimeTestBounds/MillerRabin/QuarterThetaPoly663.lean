@@ -208,34 +208,6 @@ theorem quarter_conductor_profile_eq_663 (s : ℚ) :
     Rat.cast_abs]
   ring
 
-/-- At total log conductor four times the radius, the mixed symmetric
-transform contributes the conductor coefficient times the radius. -/
-theorem quarter_aux_conductor_sum_663 {L r : ℝ} (hL : L = 4 * r) :
-    L * quarterAuxMix663 (fun s ↦ quarterSymmetricProfile656 (Real.exp (s : ℝ))⁻¹) =
-      quarterAuxMix663 quarterConductorProfile663 * r := by
-  subst L
-  unfold quarterAuxMix663
-  simp only [quarter_conductor_profile_eq_663, ← Finset.mul_sum, mul_left_comm]
-  ring
-
-/-- The six shifted conductor and negative half-point terms factor into
-the two contributions used in the residual estimate. -/
-theorem quarter_aux_shift_signed_663 {r : ℝ} (hr : 328 ≤ r) :
-    let x := fun i : Fin 6 ↦ r ^ 2 * Real.exp (-(quarterFreq663 i : ℝ))
-    (∑ i,
-        (quarterCoeff663 i : ℝ) *
-          (4 * r * (quarterKernel656.transform (x i)⁻¹).re -
-            3 *
-              (quarterKernel656.function ((-1 / 2 : ℝ) : ℂ) * (x i : ℂ) ^ ((-1 / 2 : ℝ) : ℂ)).re)) =
-      quarterAuxTheta663 r + quarterAuxNegPole663 / r := by
-  intro x
-  have hc := quarter_aux_theta_sum_663 hr
-  have hp := quarter_aux_neg_pole_sum_663 (by linarith only [hr] : 0 < r)
-  simp only [mul_sub, Finset.sum_sub_distrib, mul_left_comm (quarterCoeff663 _ : ℝ) 3,
-    ← Finset.mul_sum]
-  dsimp only [x]
-  linarith only [hc, hp]
-
 /-- The centered polynomial upper bound on a logarithmic interval. Negative
 coefficients use the left endpoint and nonnegative coefficients the right. -/
 noncomputable def thetaIntervalUpper663 (l u : ℝ) : ℝ :=

@@ -270,26 +270,6 @@ theorem quarter_gamma_phase_baseline {y : ℝ} (hy : 12 ≤ y + 21 / 8)
   dsimp only [P] at heint
   linarith only [heint, hb, hneg]
 
-/-- Above shifted scale twelve, the even-Gamma phase integral and the first-pole
-resolvent have a nonpositive sum. The negative baseline and signed tail provide
-the estimate. -/
-theorem quarter_gamma_phase_negative {y : ℝ} (hy : 12 ≤ y + 21 / 8)
-    (hG :
-      MeasureTheory.Integrable
-        (fun t : ℝ ↦
-          ((Complex.digamma ((1 / 4 : ℂ) + Complex.I * (t / 2 : ℝ))).re - Real.log Real.pi) *
-            target028GammaPhase y t)) :
-    (∫ t : ℝ,
-          ((Complex.digamma ((1 / 4 : ℂ) + Complex.I * (t / 2 : ℝ))).re - Real.log Real.pi) *
-            target028GammaPhase y t) +
-        (∫ t : ℝ, target028GammaPhase y t / (1 / 4 + t ^ 2)) ≤
-      0 := by
-  have h := quarter_gamma_phase_baseline hy hG
-  have hm := target028_gamma_phase_mass_nonneg y
-  have hn : -(4 / 3 : ℝ) * (∫ t : ℝ, target028GammaPhase y t) ≤ 0 :=
-    mul_nonpos_of_nonpos_of_nonneg (by norm_num only) hm
-  exact h.trans hn
-
 /-- For an even character at shifted scale at least twelve, the central Gamma
 integral and first-pole resolvent retain the negative baseline times the density.
 This transfers the signed phase estimate through the central-line representation. -/
@@ -360,27 +340,6 @@ theorem quarter_gamma_central_baseline {q : ℕ} [NeZero q] (χ : DirichletChara
   rw [he] at h
   exact h
 
-/-- The phase mass formula expresses the shifted density as a positive
-multiple of a nonnegative mass. This sign controls the two baseline bounds. -/
-private theorem quarter_shift_density_nonneg (y : ℝ) : 0 ≤ quarterGammaDensity (y + 21 / 8) := by
-  rw [← quarter_phase_mass_eq_density]
-  exact
-    mul_nonneg (one_div_nonneg.mpr (mul_pos zero_lt_two Real.pi_pos).le)
-      (target028_gamma_phase_mass_nonneg _)
-
-/-- For an even character at shifted scale at least twelve, the central Gamma
-integral plus its first-pole resolvent is nonpositive. -/
-theorem quarter_gamma_central_negative {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (he : χ.Even)
-    {x : ℝ} (hx : 0 < x) (hy : 12 ≤ Real.log x + 21 / 8) :
-    (refinedCentralGammaPair χ x).re +
-        (∫ t : ℝ, target028GammaPhase (Real.log x) t / (1 / 4 + t ^ 2)) / (2 * Real.pi) ≤
-      0 := by
-  have h := quarter_gamma_central_baseline χ he hx hy
-  have hm := quarter_shift_density_nonneg (Real.log x)
-  have hn : -(4 / 3 : ℝ) * quarterGammaDensity (Real.log x + 21 / 8) ≤ 0 :=
-    mul_nonpos_of_nonpos_of_nonneg (by norm_num only) hm
-  exact h.trans hn
-
 /-- For an even character, the first-pole correction and the negative baseline
 are both retained in the central Gamma estimate above shifted scale twelve. -/
 theorem quarter_gamma_first_baseline {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (he : χ.Even)
@@ -399,16 +358,5 @@ theorem quarter_gamma_first_baseline {q : ℕ} [NeZero q] (χ : DirichletCharact
     ring
   rw [hh] at h
   linarith only [h, hl]
-
-/-- For an even character at shifted scale at least twelve, the central Gamma
-term and explicit first-pole correction have a nonpositive sum. -/
-theorem quarter_gamma_first_negative {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (he : χ.Even)
-    {x : ℝ} (hx : 0 < x) (hy : 12 ≤ Real.log x + 21 / 8) :
-    (refinedCentralGammaPair χ x).re + quarterGammaFirstCorrection (Real.log x + 21 / 8) ≤ 0 := by
-  have h := quarter_gamma_first_baseline χ he hx hy
-  have hm := quarter_shift_density_nonneg (Real.log x)
-  have hn : -(4 / 3 : ℝ) * quarterGammaDensity (Real.log x + 21 / 8) ≤ 0 :=
-    mul_nonpos_of_nonpos_of_nonneg (by norm_num only) hm
-  exact h.trans hn
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

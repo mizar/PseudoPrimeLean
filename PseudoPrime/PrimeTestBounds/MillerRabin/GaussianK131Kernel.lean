@@ -24,6 +24,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Constants
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131PsiBounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Constants
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131PsiBounds
+import Mathlib.Analysis.SumIntegralComparisons
 
 /-! # Mellin inversion for the K131 forward kernel -/
 
@@ -2436,19 +2437,6 @@ theorem k131_central_first_moment {a z : ℝ} (ha : 0 < a) (hz : 0 ≤ z) :
     mul_sub, ← mul_assoc (Real.exp (a * (2 * z))), ← Real.exp_add]
   rw [show a * (2 * z) + -a * (2 * z) = 0 by ring, Real.exp_zero, one_mul]
 
-/-- The first central Gamma term is bounded below by the negative
-reflected moment because the contribution from its support endpoint is nonnegative. -/
-theorem k131_first_moment_lower {a z : ℝ} (ha : 0 < a) (hz : 0 ≤ z) :
-    -k131ReflectMoment a z ≤ k131CentralMoment (-a) z := by
-  have hM : 0 ≤ k131ReflectMoment a 0 := by
-    rw [← k131_reflect_inverse_moment ha]
-    apply MeasureTheory.setIntegral_nonneg measurableSet_Ioi
-    intro u hu
-    have hv : 0 ≤ u / 2 := div_nonneg (Set.mem_Ioi.mp hu).le (by norm_num only)
-    exact mul_nonneg (Real.exp_pos _).le (k131_inverse_nonneg (add_nonneg le_rfl hv))
-  rw [k131_central_first_moment ha hz]
-  linarith only [mul_nonneg (Real.exp_pos (a * (2 * z))).le hM]
-
 private theorem k131_tail_poly_zero {a : ℝ} (ha : a ≠ 0) (j : ℕ) :
     Analysis.logPowerTailPoly a j 0 = (j.factorial : ℝ) / a ^ (j + 1) := by
   induction j with
@@ -2500,41 +2488,6 @@ theorem k131_central_corr_summable {x : ℝ} (hx : 0 < x) (hz : 0 ≤ 9 / 4 + Re
   rw [hr]
   simp only [← Complex.ofReal_mul, integral_complex_ofReal, k131_central_gamma_moment hx hz,
     ← Complex.ofReal_div, ← Complex.ofReal_sub, Complex.ofReal_re, A, z]
-
-/-- The even reflected Gamma correction is absolutely convergent after
-substituting the finite inverse polynomial moments. -/
-theorem k131_reflect_corr_summable {x : ℝ} (hx : 0 < x) (hz : 0 ≤ 9 / 4 + Real.log x) :
-    let z := 9 / 4 + Real.log x
-    let A := (gaussianK131Amplitude : ℝ) * Real.exp (-(27 / 16 : ℝ) * z)
-    Summable
-      (fun n : ℕ ↦
-        k131MellinProfile x⁻¹ / (17 / 32 + n) - A * k131ReflectMoment (35 / 32 + n) z) := by
-  intro z A
-  obtain ⟨C, hC⟩ := k131_left_weight_quadratic hx
-  let W := fun t : ℝ ↦ k131LeftWeight x (-t)
-  have h :=
-    k131_resolvent_corr_summable (by norm_num only : (0 : ℝ) < 17 / 32) W
-      ((k131_left_weight_continuous hx).comp continuous_neg)
-      (fun t ↦ by simpa only [W, neg_sq] using hC (-t))
-  refine (Complex.reCLM.summable h).congr (fun n ↦ ?_)
-  let b : ℝ := 17 / 32 + n
-  have hsubst :=
-    MeasureTheory.integral_neg_eq_self
-      (fun t : ℝ ↦ (1 / (b : ℂ) - 1 / ((b : ℂ) + Complex.I * ((t : ℂ) / 2))) * W t)
-      MeasureTheory.volume
-  simp only [W, neg_neg, Complex.ofReal_neg, neg_div, mul_neg, ← sub_eq_add_neg] at hsubst
-  have hr := k131_left_resolvent_diff hx (show 0 < b from k131_shift_pos n (by norm_num only))
-  rw [show (9 / 32 - b : ℝ) = -(1 / 4 + n) by
-      dsimp only [b]; ring] at hr
-  change
-    (((1 / (2 * Real.pi) : ℝ) : ℂ) *
-          (∫ t : ℝ,
-            (1 / (b : ℂ) - 1 / ((b : ℂ) + Complex.I * ((t : ℂ) / 2))) * k131LeftWeight x (-t))).re =
-      _
-  simp only [mul_div_assoc] at hr
-  rw [← hsubst, hr]
-  simp only [← Complex.ofReal_mul, integral_complex_ofReal, k131_reflect_gamma_moment hx hz,
-    ← Complex.ofReal_div, ← Complex.ofReal_sub, Complex.ofReal_re, A, z, b]
 
 private noncomputable def k131PowerWeight (d z : ℝ) (i : Fin 9) (j : ℕ) : ℝ :=
   (inverseCoeffs i : ℝ) * (z ^ (2 * i.val + 3 - j) * ((2 * i.val + 3).choose j : ℝ) / d ^ j) *
@@ -2928,24 +2881,6 @@ theorem k131_gamma_first_radius {y : ℝ} (hy : 1 ≤ y) :
   rw [mul_sub, sub_div, mul_assoc A, ← mul_assoc (Real.exp (-(27 / 16 : ℝ) * z)), h₁, h₂]
   rw [div_mul_eq_mul_div, ← mul_div_assoc, div_div, mul_comm y (2 : ℝ), ← mul_assoc A, ←
     mul_assoc A]
-
-/-- The three Gamma profile savings absorb the logarithmic boundary
-cost in the principal lower comparison, leaving at most 2L times the profile. -/
-theorem k131_conductor_absorb {y L : ℝ} (hy : 1 ≤ y) :
-    (2 * L - 6) * k131MellinProfile (y ^ 2)⁻¹ +
-        3 * Real.log (2 * Real.pi) * k131MellinProfile (y ^ 2)⁻¹ ≤
-      2 * L * k131MellinProfile (y ^ 2)⁻¹ := by
-  have hR : 0 ≤ k131MellinProfile (y ^ 2)⁻¹ := by
-    rw [k131_conductor_profile hy]
-    have hz : 0 ≤ 9 / 4 + 2 * Real.log y := by linarith only [Real.log_nonneg hy]
-    have hA : 0 ≤ (gaussianK131Amplitude : ℝ) := Rat.cast_nonneg.mpr (by decide +kernel)
-    have hB := k131_inverse_nonneg hz
-    exact
-      mul_nonneg
-        (mul_nonneg (mul_nonneg hA (Real.exp_pos _).le) (Real.rpow_nonneg (zero_le_one.trans hy) _))
-        hB
-  have hc : 3 * Real.log (2 * Real.pi) ≤ 6 := by linarith only [Analysis.log_two_mul_pi_lt]
-  nlinarith only [mul_le_mul_of_nonneg_right hc hR]
 
 /-- The degree-eight numerator whose square gives the full K131 kernel. -/
 noncomputable def k131Numerator (s : ℂ) : ℂ :=

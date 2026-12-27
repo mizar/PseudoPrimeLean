@@ -7,10 +7,12 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedAppendixRationalCosts
+public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineTailComparison
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedAppendixRationalCosts
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedNegativeCellBounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineEnvelope
 import Mathlib.Tactic.FieldSimp
+import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineTailComparison
 
 /-! # Integer numerators of clipped spline cell costs -/
 

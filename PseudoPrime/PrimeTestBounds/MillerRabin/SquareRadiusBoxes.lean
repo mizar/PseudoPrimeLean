@@ -6,9 +6,8 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.TruncatedEulerCertificates3
 import PseudoPrime.Analysis.LogTaylorBounds
-import PseudoPrime.AnalyticNumberTheory.Arithmetic.TruncatedEulerCertificates3
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFiniteCell
 
 /-! # Endpoint certificates for square recovery -/
 
@@ -22,38 +21,6 @@ public structure PowerBox (a b L P Q V : ℝ) : Prop where
   pow27_le : (a ^ 2) ^ (-(27 / 25 : ℝ)) ≤ P
   pow29_le : (a ^ 2) ^ (-(29 / 50 : ℝ)) ≤ Q
   pow83_le : (a ^ 2) ^ (-(83 / 100 : ℝ)) ≤ V
-
-/-- The endpoint inequalities bound the three analytic costs on the whole box. -/
-public theorem PowerBox.costs {a b L P Q V r : ℝ} (h : PowerBox a b L P Q V) (ha : 1 ≤ a)
-    (hr : r ∈ Set.Icc a b) :
-    let c := (27 / 25 : ℝ) ^ 5 / 120 * (58721 / 1000000) * P
-    let z := 21 / 8 + L
-    quarterReflectedScale r ≤ c * z ^ 5 ∧
-      quarterMomentScale r ≤ c * quarterMomentPolynomial z ∧
-      quarterEulerClosedTailCap (r ^ 2) ≤ quarterEulerClosedUpper L Q V := by
-  have ha0 : 0 < a := by linarith only [ha]
-  have hr1 : 1 ≤ r := ha.trans hr.1
-  have hmin : a ^ 2 ≤ r ^ 2 := pow_le_pow_left₀ (by linarith only [ha]) hr.1 2
-  have hmax : r ^ 2 ≤ b ^ 2 := pow_le_pow_left₀ (by linarith only [hr1]) hr.2 2
-  have hlogr := (Real.log_le_log (sq_pos_of_pos (by linarith only [hr1])) hmax).trans h.log_le
-  have hp :=
-    (Real.rpow_le_rpow_of_nonpos (sq_pos_of_pos ha0) hmin
-          (by norm_num only : (-(27 / 25 : ℝ)) ≤ 0)).trans
-      h.pow27_le
-  have hq :=
-    (Real.rpow_le_rpow_of_nonpos (sq_pos_of_pos ha0) hmin
-          (by norm_num only : (-(29 / 50 : ℝ)) ≤ 0)).trans
-      h.pow29_le
-  have hv :=
-    (Real.rpow_le_rpow_of_nonpos (sq_pos_of_pos ha0) hmin
-          (by norm_num only : (-(83 / 100 : ℝ)) ≤ 0)).trans
-      h.pow83_le
-  have hq0 : 0 ≤ Q := (Real.rpow_nonneg (sq_nonneg r) _).trans hq
-  have hv0 : 0 ≤ V := (Real.rpow_nonneg (sq_nonneg r) _).trans hv
-  have hru := quarter_finite_reflected_upper hr1 hlogr hp
-  have hju :=
-    quarter_euler_closed_upper (show (1 : ℝ) ≤ r ^ 2 by nlinarith only [hr1]) hlogr hq0 hv0 hq hv
-  exact ⟨hru.1, hru.2, hju⟩
 
 /-- The checked endpoint inputs for square recovery on [266, 268]. -/
 public theorem square_box_266 :
@@ -208,84 +175,6 @@ public theorem square_box_277 :
   · have h :=
       (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 76729) (p := 83) (d :=
           100) (lo := 0) (hi := (882032 / 10000000000)) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-
-/-- The checked endpoint inputs for square recovery on [256, 260]. -/
-public theorem square_box_256 :
-    PowerBox 256 260 (1112137 / 100000) (62836 / 10000000000) (16085763 / 10000000000)
-      (1005361 / 10000000000) := by
-  constructor
-  · have h :=
-      (Analysis.rationalLogIntervalCheck_sound (N := 67600) (j := 16) (n := 32) (lo := 0) (hi :=
-          1112137 / 100000) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 65536) (p := 27) (d :=
-          25) (lo := 0) (hi := 62836 / 10000000000) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 65536) (p := 29) (d :=
-          50) (lo := 0) (hi := 16085763 / 10000000000) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 65536) (p := 83) (d :=
-          100) (lo := 0) (hi := 1005361 / 10000000000) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-
-/-- The checked endpoint inputs for square recovery on [260, 263]. -/
-public theorem square_box_260 :
-    PowerBox 260 263 (1114431 / 100000) (60766 / 10000000000) (15799048 / 10000000000)
-      (979816 / 10000000000) := by
-  constructor
-  · have h :=
-      (Analysis.rationalLogIntervalCheck_sound (N := 69169) (j := 16) (n := 32) (lo := 0) (hi :=
-          1114431 / 100000) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 67600) (p := 27) (d :=
-          25) (lo := 0) (hi := 60766 / 10000000000) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 67600) (p := 29) (d :=
-          50) (lo := 0) (hi := 15799048 / 10000000000) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 67600) (p := 83) (d :=
-          100) (lo := 0) (hi := 979816 / 10000000000) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-
-/-- The checked endpoint inputs for square recovery on [263, 266]. -/
-public theorem square_box_263 :
-    PowerBox 263 266 (1116700 / 100000) (59279 / 10000000000) (15590188 / 10000000000)
-      (961333 / 10000000000) := by
-  constructor
-  · have h :=
-      (Analysis.rationalLogIntervalCheck_sound (N := 70756) (j := 16) (n := 32) (lo := 0) (hi :=
-          1116700 / 100000) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 69169) (p := 27) (d :=
-          25) (lo := 0) (hi := 59279 / 10000000000) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 69169) (p := 29) (d :=
-          50) (lo := 0) (hi := 15590188 / 10000000000) (by decide +kernel)).2
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
-    exact h
-  · have h :=
-      (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 69169) (p := 83) (d :=
-          100) (lo := 0) (hi := 961333 / 10000000000) (by decide +kernel)).2
     norm_num only [Rat.cast_div, Rat.cast_ofNat] at h ⊢
     exact h
 

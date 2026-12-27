@@ -137,14 +137,4 @@ theorem refined_prefix_controls_eq {m j : ℕ} (hj : j < m) (hm : m ≤ 289279) 
   rw [hcoeff _ (Nat.le_add_right j 3), hcoeff _ (Nat.add_le_add_left (by decide : 1 ≤ 3) j),
     hcoeff _ (Nat.add_le_add_left (by decide : 2 ≤ 3) j), hcoeff _ le_rfl]
 
-/-- Compute the four controls of the cell immediately to the left of zero
-from one square of the first 66,560 heights. -/
-def refinedBoundaryControls : ℤ × ℤ × ℤ × ℤ :=
-  refinedPrefixControls 66560 66559
-
-/-- The controls obtained from the shared prefix square agree exactly with
-the controls of the real convolution on the translation boundary cell. -/
-theorem refined_boundary_controls_eq : refinedBoundaryControls = refinedSplineControls 66559 :=
-  refined_prefix_controls_eq (by decide) (by decide)
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

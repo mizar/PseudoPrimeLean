@@ -65,33 +65,6 @@ theorem mass_identity_primes_of_recovery {p q r : ℕ} [NeZero p] [NeZero q] [Ne
           (ArithmeticFunction.vonMangoldt_apply_prime (hw l hl).2.1))
   linarith only [hm, he, hlog, htail, hrec]
 
-/-- Specialize finite identity-prime recovery to the section 86 constants. -/
-theorem mass_identity_primes_576 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r)
-    (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hRA : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis a)
-    (hRB : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis b)
-    (hRC : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis c) (hpA : a.IsPrimitive)
-    (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1) (hnC : c ≠ 1)
-    (hiA : a⁻¹ ≠ 1) (hiB : b⁻¹ ≠ 1) (hiC : c⁻¹ ≠ 1) {X : ℝ} (s : Finset ℕ)
-    (hS : ∀ k ∈ s, (k : ℝ) ≤ X) (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1) (w : Finset ℕ)
-    (hw : ∀ l ∈ w, X < (l : ℝ) ∧ l.Prime ∧ a l = 1 ∧ b l = 1 ∧ c l = 1) {R T : ℝ}
-    (hlog : Real.log p + Real.log q + Real.log r ≤ 4 * R) (hRH : RiemannHypothesis) (heA : a.Even)
-    (heB : b.Even) (heC : c.Even)
-    (htail :
-      (∑' n : ℕ, ArithmeticFunction.vonMangoldt n * quarterEulerWeight570 n) -
-          (∑ n ∈ s, ArithmeticFunction.vonMangoldt n * quarterEulerWeight570 n) ≤
-        T) :
-    quarterMass570 a + quarterMass570 b + quarterMass570 c ≤
-      3 / 4 * R - 13386 / 1000 + 4 * T - 4 * ∑ l ∈ w, Real.log l * quarterEulerWeight570 l := by
-  apply
-    mass_identity_primes_of_recovery a b c hP hQ hR hRA hRB hRC hpA hpB hpC hnA hnB hnC hiA hiB hiC
-      s hS ht hA hB hC w hw hlog _ htail
-  linarith only [euler570_total_lower hRH, quarter_gamma_even_7346 heA, quarter_gamma_even_7346 heB,
-    quarter_gamma_even_7346 heC]
-
 /-- Euler mass at a prime above X where all three characters equal one, and zero elsewhere. -/
 noncomputable def identityWeight576 {p q r : ℕ} (a : DirichletCharacter ℂ p)
     (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) (X : ℝ) (l : ℕ) : ℝ := by
@@ -158,31 +131,5 @@ theorem mass_identity_series_of_recovery {p q r : ℕ} [NeZero p] [NeZero q] [Ne
     · rfl
   apply ge_of_tendsto (tendsto_const_nhds.sub (tendsto_const_nhds.mul hsum.hasSum))
   exact Filter.Eventually.of_forall (fun t ↦ (he t) ▸ hf t)
-
-/-- Specialize identity-prime recovery to the section 86 Gamma and Euler constants. -/
-theorem mass_identity_series_576 {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r)
-    (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hRA : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis a)
-    (hRB : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis b)
-    (hRC : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis c) (hpA : a.IsPrimitive)
-    (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1) (hnC : c ≠ 1)
-    (hiA : a⁻¹ ≠ 1) (hiB : b⁻¹ ≠ 1) (hiC : c⁻¹ ≠ 1) {X : ℝ} (s : Finset ℕ)
-    (hS : ∀ k ∈ s, (k : ℝ) ≤ X) (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1) {R T : ℝ}
-    (hlog : Real.log p + Real.log q + Real.log r ≤ 4 * R) (hRH : RiemannHypothesis) (heA : a.Even)
-    (heB : b.Even) (heC : c.Even)
-    (htail :
-      (∑' n : ℕ, ArithmeticFunction.vonMangoldt n * quarterEulerWeight570 n) -
-          (∑ n ∈ s, ArithmeticFunction.vonMangoldt n * quarterEulerWeight570 n) ≤
-        T) :
-    quarterMass570 a + quarterMass570 b + quarterMass570 c ≤
-      3 / 4 * R - 13386 / 1000 + 4 * T - 4 * ∑' l : ℕ, identityWeight576 a b c X l := by
-  apply
-    mass_identity_series_of_recovery a b c hP hQ hR hRA hRB hRC hpA hpB hpC hnA hnB hnC hiA hiB hiC
-      s hS ht hA hB hC hlog _ htail
-  linarith only [euler570_total_lower hRH, quarter_gamma_even_7346 heA, quarter_gamma_even_7346 heB,
-    quarter_gamma_even_7346 heC]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

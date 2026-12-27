@@ -254,10 +254,4 @@ theorem uniform_tail_convex {p : ℝ} (hp : 29 / 25 ≤ p) {k : ℕ} (hk : k ≤
             (by simpa only [zero_add] using hlog r hr)).le)
   simpa only [zero_add] using h
 
-/-- Restrict the Euler tail convexity to the original quarter radius ray. -/
-theorem quarter_psi08_tail_convex {p : ℝ} (hp : 29 / 25 ≤ p) {k : ℕ} (hk : k ≤ 2) :
-    ConvexOn ℝ (Set.Ici 42) (fun r : ℝ ↦ r ^ (-p) * (2 * Real.log r) ^ k) := by
-  exact
-    (uniform_tail_convex hp hk).subset (Set.Ici_subset_Ici.mpr (by norm_num only)) (convex_Ici 42)
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

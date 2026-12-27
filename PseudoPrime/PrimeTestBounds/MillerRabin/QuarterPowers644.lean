@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterComparison644
+public import PseudoPrime.LLS.PaperStatements.SubgroupKernelComparison
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterOdd574
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquareGain570
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipal644

@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTriple644
 public import PseudoPrime.LLS.PaperStatements.MellinKernelZeros
 public import PseudoPrime.LLS.PaperStatements.MellinKernelExplicitFormula
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterPrimeTriviality
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTriple644
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterZeroThreeFrequency
 

@@ -111,42 +111,6 @@ private theorem conductor_poly_mono : MonotoneOn gaussianConductorPoly197 (Set.I
         (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hz hzw 2) (by norm_num only : (0 : ℝ) ≤ 870)))
       (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hz hzw 5) (by norm_num only : (0 : ℝ) ≤ 1.41))
 
-/-- For every radius at least 334, the K197 conductor contribution is
-bounded below by -2.948. Only the endpoint needs numerical certification. -/
-theorem gaussian_theta_from334_197 {r : ℝ} (hr : 334 ≤ r) : (-2.948 : ℝ) ≤ gaussianTheta197 r := by
-  have hlo :=
-    Analysis.rationalLogIntervalCheck_sound (N := 334) (j := 9) (n := 27) (lo := 5.81) (hi :=
-      5.81115) (by decide +kernel)
-  norm_num only [Rat.cast_ofNat, Rat.cast_ofScientific] at hlo
-  have hlog : (23 / 2 : ℝ) ≤ 2 * Real.log 334 := by linarith only [hlo.1]
-  have hp :=
-    (AnalyticNumberTheory.Arithmetic.rationalPowerIntervalCheck_sound (b := 334) (p := 6) (d := 5)
-        (lo := 0) (hi := 0.000936493) (by decide +kernel)).2
-  norm_num only [Rat.cast_ofNat, Rat.cast_ofScientific, Nat.cast_ofNat, neg_div] at hp
-  have hP :=
-    conductor_poly_mono (sub_nonneg.mpr hlog) (by norm_num only : (0 : ℝ) ≤ 0.1223)
-      (show 2 * Real.log 334 - 23 / 2 ≤ 0.1223 by linarith only [hlo.2])
-  have hprod :=
-    (mul_le_mul_of_nonneg_left hP (Real.rpow_nonneg (by norm_num only) _)).trans
-      (mul_le_mul_of_nonneg_right hp (by norm_num only [gaussianConductorPoly197]))
-  apply gaussian_theta_endpoint_197 (by norm_num only) hr hlog
-  rw [mul_assoc]
-  refine
-    (mul_le_mul_of_nonneg_left hprod (by norm_num only : (0 : ℝ) ≤ (11 / 10) ^ 5 / 30)).trans ?_
-  norm_num only [gaussianConductorPoly197]
-
-/-- On radii from 334 through 337, the conductor and half-point term
-together cost at most 2.8865 for every Gaussian scale at least one. -/
-theorem gaussian_shift_from334_197 {r s : ℝ} (hr : r ∈ Set.Icc 334 337) (hs : 1 ≤ s) :
-    (-2.8865 : ℝ) ≤ gaussianTheta197 r / s + gaussianNegPole197 / r := by
-  have hp : 0 < r := (by norm_num only : (0 : ℝ) < 334).trans_le hr.1
-  have hθ : (-2.948 : ℝ) ≤ gaussianTheta197 r / s :=
-    (le_div_iff₀ (zero_lt_one.trans_le hs)).mpr
-      ((by linarith only [hs] : (-2.948 : ℝ) * s ≤ -2.948).trans (gaussian_theta_from334_197 hr.1))
-  have hn : (0.0615 : ℝ) ≤ gaussianNegPole197 / r :=
-    (le_div_iff₀ hp).mpr (by linarith only [hr.2, gaussian_neg_pole_lower_197])
-  linarith only [hθ, hn]
-
 /-- For every radius at least 333.8, the K197 conductor contribution is
 bounded below by -2.949. Only the endpoint needs numerical certification. -/
 theorem gaussian_theta_from3338_197 {r : ℝ} (hr : 333.8 ≤ r) :

@@ -76,36 +76,4 @@ theorem quarter_phase_split_644 (t : ℝ) :
   unfold quarterPhasePole644
   ring
 
-/-- The two coefficients multiply cosine and sine at the unshifted and
-shifted angles. This real form is used by the finite endpoint certificates. -/
-theorem quarter_phase_scalar_644 (x t : ℝ) :
-    (Complex.exp (Complex.I * ((x * t : ℝ) : ℂ)) * quarterPhaseKernel644 t).re =
-      (quarterPhaseRational644 t).re * Real.cos (x * t) -
-          (quarterPhaseRational644 t).im * Real.sin (x * t) +
-        ((quarterPhasePole644 t).re * Real.cos ((x + 2687 / 1000) * t) -
-          (quarterPhasePole644 t).im * Real.sin ((x + 2687 / 1000) * t)) := by
-  rw [quarter_phase_split_644, mul_add, Complex.add_re]
-  rw [mul_comm (Complex.exp (Complex.I * ((x * t : ℝ) : ℂ))),
-    mul_left_comm (Complex.exp (Complex.I * ((x * t : ℝ) : ℂ))), ← Complex.exp_add]
-  have he :
-    Complex.I * ((x * t : ℝ) : ℂ) + Complex.I * ((2687 / 1000 : ℝ) * t : ℝ) =
-      (((x + 2687 / 1000) * t : ℝ) : ℂ) * Complex.I := by
-    simp only [Complex.ofReal_mul, Complex.ofReal_add]
-    ring
-  rw [he, mul_comm Complex.I ((x * t : ℝ) : ℂ), complex_phase_re, complex_phase_re]
-  ring
-
-/-- The paired phase sum is a real finite sum of the two scalar terms
-at each ordinate. This equality allows the endpoint checker to supply
-a scalar lower bound directly to the curvature interpolation theorem. -/
-theorem quarter_phase_sum_scalar_644 (g : Fin 29 → ℝ) (x : ℝ) :
-    pairedPhase g (fun i ↦ quarterPhaseKernel644 (g i)) x =
-      2 *
-        ∑ i : Fin 29,
-          ((quarterPhaseRational644 (g i)).re * Real.cos (x * g i) -
-              (quarterPhaseRational644 (g i)).im * Real.sin (x * g i) +
-            ((quarterPhasePole644 (g i)).re * Real.cos ((x + 2687 / 1000) * g i) -
-              (quarterPhasePole644 (g i)).im * Real.sin ((x + 2687 / 1000) * g i))) := by
-  simp only [pairedPhase, quarter_phase_scalar_644]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

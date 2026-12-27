@@ -149,38 +149,6 @@ theorem quarter_bridge_phase_trunc (hRH : RiemannHypothesis) {r T : ℝ}
   have ht := quarter_phase_truncation_lower_656 hRH hm hp hu hz hT (2 * Real.log r) (Z r) le_rfl
   linarith only [hhead, ht]
 
-/-- The oscillating sum still has a uniform lower bound after charging
-the scalar remainder over all three bridge intervals. -/
-theorem quarter_bridge_phase_lower (hRH : RiemannHypothesis) {r T : ℝ}
-    (hr : r ∈ Set.Icc 328 (663 / 2)) (hT : 100 ≤ T) :
-    (-0.00555 : ℝ) ≤
-      (∑ ρ ∈ AnalyticNumberTheory.RiemannZeta.zerosUpTo T,
-          (AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℝ) *
-            (Complex.exp (Complex.I * ((2 * Real.log r * ρ.im : ℝ) : ℂ)) *
-                quarterPhaseKernel656 ρ.im).re) -
-        quarterPhaseRem656 r := by
-  have hrem := quarter_phase_rem_le_656 ((by norm_num only : (322 : ℝ) ≤ 328).trans hr.1)
-  linarith only [quarter_bridge_phase_trunc hRH hr hT, hrem]
-
-/-- Express the bridge lower bound in Mellin normalization, so it can
-be used with the centered principal Abel formula. -/
-theorem quarter_bridge_mellin_lower (hRH : RiemannHypothesis) {r T : ℝ}
-    (hr : r ∈ Set.Icc 328 (663 / 2)) (hT : 100 ≤ T) :
-    (-0.00555 : ℝ) ≤
-      (∑ ρ ∈ AnalyticNumberTheory.RiemannZeta.zerosUpTo T,
-          (AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℝ) *
-            ((((r ^ 2 : ℝ) : ℂ) ^ ρ / (Real.sqrt (r ^ 2) : ℂ)) * quarterMellinPhase656 ρ).re) -
-        quarterPhaseRem656 r := by
-  apply (quarter_bridge_phase_lower hRH hr hT).trans_eq
-  congr 1
-  apply Finset.sum_congr rfl
-  intro ρ hρ
-  have hT₀ := (by norm_num only : (0 : ℝ) ≤ 100).trans hT
-  have hzero := (AnalyticNumberTheory.RiemannZeta.mem_zerosUpTo hT₀).mp hρ
-  have hxi := AnalyticNumberTheory.RiemannXi.xi_zero_of_zeta_zero_of_re_nonneg hzero.1 hzero.2.1
-  rw [quarter_mellin_cutoff_phase_656 ((by norm_num only : (0 : ℝ) < 328).trans_le hr.1)
-      (AnalyticNumberTheory.RiemannXi.xi_zero_re_eq_half_of_riemannHypothesis hRH hxi)]
-
 private theorem bridge_weight_one {r : ℝ} (hr : 328 ≤ r) : quarterWeight656 (r ^ 2) 1 ≤ 0.0014 := by
   have hr₀ := (by norm_num only : (0 : ℝ) < 328).trans_le hr
   have hx : 1 ≤ r ^ 2 := one_le_pow₀ ((by norm_num only : (1 : ℝ) ≤ 328).trans hr)
@@ -283,15 +251,6 @@ theorem quarter_bridge_zero_abel_lower (hRH : RiemannHypothesis) {r : ℝ}
       quarterAbelAction656 (r ^ 2)
         (fun t ↦ (∑' ρ : ℂ, AnalyticNumberTheory.RiemannZeta.nontrivialLogZeroTerm t ρ).re) := by
   have h := zero_abel_of_phase hRH hr.1 (fun _ hT ↦ quarter_bridge_phase_trunc hRH hr hT)
-  linarith only [h]
-
-/-- Under RH, the phase-independent bound and the lower-end correction give
-a uniform lower bound for the complete nontrivial-zero Abel action. -/
-theorem quarter_zero_abel_uniform_656 (hRH : RiemannHypothesis) {r : ℝ} (hr : 328 ≤ r) :
-    (-0.025234 : ℝ) ≤
-      quarterAbelAction656 (r ^ 2)
-        (fun t ↦ (∑' ρ : ℂ, AnalyticNumberTheory.RiemannZeta.nontrivialLogZeroTerm t ρ).re) := by
-  have h := zero_abel_of_phase hRH hr (fun _ hT ↦ quarter_phase_uniform_lower_656 hRH hT _)
   linarith only [h]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

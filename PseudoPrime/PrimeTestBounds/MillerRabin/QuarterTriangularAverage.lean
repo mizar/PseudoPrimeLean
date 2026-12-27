@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTriangularGamma
 public import PseudoPrime.LLS.PaperStatements.ConductorSumComparison
+public import PseudoPrime.NumberTheory.DirichletCharacterSmallLevels
 
 /-! # Variable-width triangular averages over subgroup annihilators -/
 

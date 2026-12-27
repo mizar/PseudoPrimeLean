@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Kernel
 public import PseudoPrime.LLS.PaperStatements.MellinKernelZeta
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterFullTriviality
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Kernel
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Polynomials
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Polynomials
@@ -17,7 +18,6 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCosinePoles644
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTwoShiftZeta
 import PseudoPrime.LLS.PaperStatements.MellinKernelGammaPositiveScale
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCosinePoles644
-import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterFullTriviality
 import PseudoPrime.AnalyticNumberTheory.RiemannXi.FinerLLSConstants2
 import PseudoPrime.AnalyticNumberTheory.RiemannXi.ZeroMellin
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZeroExclusion
@@ -467,18 +467,6 @@ theorem k131_cosine_residue {x p : ℝ} (hx : 1 ≤ x) (hlP : -9 / 16 < p) (huP 
     (k131_mass_differentiable hz.1.le hz.2.le).differentiableWithinAt
   exact fun z hl hu ↦ (hD.analyticOnNhd hU) z ⟨by linarith only [hl], by linarith only [hu]⟩
 
-/-- At scale at least one, shifting both xi poles from the right comparison
-line to the left contributes the sum of their two weighted residues. -/
-theorem k131_cosine_xi_poles {x : ℝ} (hx : 1 ≤ x) :
-    let P := quarterCosinePole k131MassKernel
-    P (9 / 16) (1 / 2) x + P (9 / 16) (-1 / 2) x -
-        (P (-9 / 16) (1 / 2) x + P (-9 / 16) (-1 / 2) x) =
-      k131MassFn ((1 / 2 : ℝ) : ℂ) * (x : ℂ) ^ ((1 / 2 : ℝ) : ℂ) +
-        k131MassFn ((-1 / 2 : ℝ) : ℂ) * (x : ℂ) ^ ((-1 / 2 : ℝ) : ℂ) := by
-  dsimp only
-  rw [add_sub_add_comm, k131_cosine_residue hx (by norm_num only) (by norm_num only),
-    k131_cosine_residue hx (by norm_num only) (by norm_num only)]
-
 /-- The left comparison integral splits into the conductor, the reflected
 Euler difference, and the two simple-pole integrals at positive scale. -/
 theorem k131_cosine_left_split {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {x : ℝ}
@@ -808,17 +796,6 @@ theorem k131_trace_tail_hasSum {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
   apply (((hE a).hasSum.add (hE b).hasSum).add (hE c).hasSum).congr_fun
   intro k
   ring
-
-/-- Summing the trace-weighted series recovers the three individual tails. -/
-theorem k131_trace_tail_eq {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) (X : ℝ) {y : ℝ} (hy : 0 < y) :
-    let W := fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n / Real.sqrt n * k131MassProfile (n / y)
-    let E := fun {m : ℕ} (χ : DirichletCharacter ℂ m) ↦
-      ∑' k : { k : ℕ // ⌊X⌋₊ < k }, (1 - (χ k.val).re) * W k.val
-    E a + E b + E c =
-      ∑' k : { k : ℕ // ⌊X⌋₊ < k },
-        (3 - ((a k.val).re + (b k.val).re + (c k.val).re)) * W k.val := by
-  exact (k131_trace_tail_hasSum a b c X hy).tsum_eq.symm
 
 /-- The trace-weighted Euler tail for a signed frequency uses both reciprocal
 scales and only those integers beyond the tested cutoff. -/
@@ -1219,28 +1196,6 @@ theorem k131_xi_cosine (hRH : RiemannHypothesis) {b : ℝ} (hb : 0 ≤ b) :
         (Real.exp_pos b))]
   exact (congrArg Complex.re (k131_symmetric_xi hRH hb)).symm
 
-/-- Every K131 xi cosine moment is bounded in absolute value by the
-nonnegative mass at frequency zero. -/
-theorem k131_xi_cosine_abs_le (hRH : RiemannHypothesis) {b : ℝ} (hb : 0 ≤ b) :
-    |k131CosineXi b| ≤ k131CosineXi 0 := by
-  let K := k131MassKernel
-  have hs :=
-    LLS.PaperStatements.MellinKernel.summable_zetaOscillatingZeroTerm K hRH (Real.exp_pos b)
-  have he (ρ : AnalyticNumberTheory.RiemannXi.Zero) :
-    ‖K.zetaOscillatingZeroTerm (Real.exp b) ρ‖ = (K.zetaOscillatingZeroTerm (Real.exp 0) ρ).re := by
-    rw [LLS.PaperStatements.MellinKernel.norm_zetaOscillatingZeroTerm K (Real.exp_pos b)]
-    simp only [LLS.PaperStatements.MellinKernel.zetaOscillatingZeroTerm, Real.exp_zero,
-      Complex.ofReal_one, Complex.one_cpow, mul_one]
-    unfold LLS.PaperStatements.MellinKernel.zetaKernelZeroTerm
-    change ‖_ * k131MassFn (Complex.I * (ρ : ℂ).im)‖ = (_ * k131MassFn (Complex.I * (ρ : ℂ).im)).re
-    simp only [k131_mass_central, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (norm_nonneg _), ← Complex.ofReal_natCast, ← Complex.ofReal_mul,
-      Complex.ofReal_re,
-      abs_of_nonneg
-          (Nat.cast_nonneg (α := ℝ) (AnalyticNumberTheory.RiemannXi.riemannXiZeroMultiplicity ρ))]
-  rw [k131_xi_cosine hRH hb, ← Complex.re_tsum hs, k131_xi_cosine hRH le_rfl]
-  exact (Complex.abs_re_le_norm _).trans ((norm_tsum_le_tsum_norm hs.norm).trans_eq (tsum_congr he))
-
 /-- Under RH, the K131 xi contribution is at most 231/500000
 in absolute value, uniformly in the nonnegative frequency. -/
 theorem k131_xi_cosine_cap (hRH : RiemannHypothesis) {b : ℝ} (hb : 0 ≤ b) :
@@ -1431,34 +1386,6 @@ theorem k131_shift_xi_cap (hRH : RiemannHypothesis) {L : ℝ} (hL : L ∈ Set.Ic
   change |3 * ∑ j : Fin 4, k131GramCoeff j * F j| ≤ _
   rw [abs_mul, abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 3)]
   linarith only [hs]
-
-/-- The common symmetric xi terms and all shifted principal terms together
-cost at most `27/10000` on the affine K131 bridge. -/
-theorem k131_total_xi_cap (hRH : RiemannHypothesis) {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
-    let X := gaussianBridgeScale L ^ 2
-    |3 * (k131CosineXi 0 + k131GramMix (fun s ↦ k131CosineXi |s|)) -
-          3 *
-            (∑ j : Fin 4,
-              k131GramCoeff j *
-                (∑' ρ,
-                    k131MellinKernel.zetaOscillatingZeroTerm (X * Real.exp (-(k131GramFreq j)))
-                      ρ).re)| ≤
-      (27 / 10000 : ℝ) := by
-  intro X
-  let A := 3 * (k131CosineXi 0 + k131GramMix (fun s ↦ k131CosineXi |s|))
-  let B :=
-    3 *
-      (∑ j : Fin 4,
-        k131GramCoeff j *
-          (∑' ρ, k131MellinKernel.zetaOscillatingZeroTerm (X * Real.exp (-(k131GramFreq j))) ρ).re)
-  have h := abs_add_le A (-B)
-  simp only [← sub_eq_add_neg, abs_neg] at h
-  have hs := k131_shift_xi_cap hRH hL
-  dsimp only at hs
-  change |A - B| ≤ _
-  have ha : |A| ≤ 21 / 10000 := k131_xi_gram_cap hRH
-  have hb : |B| ≤ 3 / 5000 := hs
-  linarith only [ha, hb, h]
 
 /-- The right-line principal xi term and its two pole integrals for K131. -/
 noncomputable def k131RightXiPoles (x : ℝ) : ℂ :=

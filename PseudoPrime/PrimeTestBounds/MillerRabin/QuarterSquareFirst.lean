@@ -6,13 +6,13 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.Analysis.LogTaylorBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeProductFamilyTransfer
 import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeTable
 
-import PseudoPrime.Analysis.LogTaylorBounds
 import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeCount
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed19
-public import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedSemiprimeWitness
 
 /-! # Initial square-factor certificate for coefficient one quarter -/
 

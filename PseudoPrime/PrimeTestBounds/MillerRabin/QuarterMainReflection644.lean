@@ -108,20 +108,4 @@ theorem quarter_main_reflection_644 {q : ℕ} [NeZero q] {χ : DirichletCharacte
       quarter_left_kernel_644 hx]
   rw [hcint]
 
-/-- The main contour remainder splits into the inverse-scale conductor,
-reflected completed logarithmic derivative and forward gamma integral. -/
-theorem quarter_main_contour_reflect_644 {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
-    (hp : χ.IsPrimitive) (hn : χ ≠ 1) {x : ℝ} (hx : 0 < x) :
-    let W := fun z : ℂ ↦ quarterKernel644.function z * (x : ℂ) ^ z
-    let l := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
-    let r := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
-    let w := fun t : ℝ ↦ ((17 / 16 : ℝ) : ℂ) - Complex.I * t
-    let d : ℂ := ((1 / (2 * Real.pi) : ℝ) : ℂ)
-    contourRemainder644 χ x =
-      Complex.log q * (Analysis.rationalPoleProfile 3 (50 / 107) (2687 / 2000) x⁻¹ : ℂ) +
-        d * (∫ t : ℝ, logDeriv χ⁻¹.completedLFunction (w t) * W (l t)) +
-        d * (∫ t : ℝ, logDeriv χ.gammaFactor (r t + 1 / 2) * W (r t)) := by
-  dsimp only
-  rw [contour_no_residue_644, quarter_main_reflection_644 hp hn (inv_ne_one.mpr hn) hx]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

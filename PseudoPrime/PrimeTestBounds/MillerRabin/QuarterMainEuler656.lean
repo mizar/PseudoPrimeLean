@@ -313,32 +313,4 @@ theorem quarter_shift_euler_deficit_656 {p q s : ℕ} [NeZero p] [NeZero q] [NeZ
         (n : ℝ) ^ (8 / 5 : ℝ)) *
       hp
 
-/-- Under RH and agreement on primes through the squared radius, the seven
-shifted reflected contour deficits have weighted sum at least -0.00327.
-Identify each contour deficit before applying the shared tail estimate. -/
-theorem quarter_shift_euler_lower_656 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero s]
-    (hRH : RiemannHypothesis) (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q)
-    (c : DirichletCharacter ℂ s) {r : ℝ} (hr : r ∈ Set.Icc 322 328)
-    (ht : ∀ n : ℕ, (a n).re + (b n).re + (c n).re ∈ Set.Icc (-1) 3)
-    (ha : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → a n = 1)
-    (hb : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → b n = 1)
-    (hc : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → c n = 1) :
-    let x := fun i ↦ r ^ 2 * Real.exp (-(quarterAuxFrequency656 i))
-    (-(0.00327 : ℝ)) ≤
-      ∑ i,
-        quarterAuxCoeff656 i *
-          (3 * quarterMainEuler656 (1 : DirichletCharacter ℂ 1) (x i) -
-            (quarterMainEuler656 a (x i) + quarterMainEuler656 b (x i) +
-              quarterMainEuler656 c (x i))) := by
-  intro x
-  have hr₀ := (by norm_num only : (0 : ℝ) < 322).trans_le hr.1
-  have hX := pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 322) hr.1 2
-  have h (i : Fin 7) :=
-    quarter_shift_euler_deficit_656 a b c hr₀ (h := (quarterAuxShift656 i : ℝ))
-      (quarter_aux_scale_ge_one_656 hX i)
-  refine (quarter_aux_character_reflect_656 hRH a b c hr ht ha hb hc).trans_eq ?_
-  apply Finset.sum_congr rfl
-  intro i _
-  exact congrArg (quarterAuxCoeff656 i * ·) (h i).symm
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

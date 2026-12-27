@@ -74,13 +74,6 @@ theorem quarter_power_in_window_663 {r : ℝ} (hr : r ∈ Set.Icc 328 337) {p k 
   simp only [quarterCorrectionSet663, Finset.mem_image]
   exact ⟨(p, k), hm, rfl⟩
 
-/-- At the quarter-square radii through 663/2, every retained power inside
-the support and above the tested cutoff belongs to the correction set. -/
-theorem quarter_power_in_correction_663 {r : ℝ} (hr : r ∈ Set.Icc 328 (663 / 2)) {p k : ℕ}
-    (hp : p.Prime) (hk : 2 ≤ k) (hlo : r ^ 2 < ((p ^ k : ℕ) : ℝ))
-    (hhi : Real.log (((p ^ k : ℕ) : ℝ) / r ^ 2) ≤ 21 / 8) : p ^ k ∈ quarterCorrectionSet663 := by
-  exact quarter_power_in_window_663 ⟨hr.1, hr.2.trans (by norm_num only)⟩ hp hk hlo hhi
-
 /-- Since the reflected correction is nonnegative as a cost, any retained
 set contained in the fixed power window can pay the same uniform cost. -/
 theorem quarter_correction_mono_663 {K : Finset ℕ} (hK : K ⊆ quarterCorrectionSet663) :
@@ -153,29 +146,6 @@ theorem quarter_power_recovery_of_tail {r : ℝ} (hr : r ∈ Set.Icc 328 337) (a
   rw [hf] at h
   dsimp only [w]
   linarith only [h, hcap]
-
-/-- Recover prime powers with the certified quarter-square tail bound. -/
-theorem quarter_power_recovery_663 (hRH : RiemannHypothesis) {r : ℝ}
-    (hr : r ∈ Set.Icc 328 (663 / 2)) (a : ℕ → ℝ) (ha : ∀ n, a n ∈ Set.Icc 0 4) (K : Finset ℕ)
-    (hK : ∀ n ∈ K, r ^ 2 < (n : ℝ)) (hU : ∀ n ∈ K, Real.log ((n : ℝ) / r ^ 2) ≤ 21 / 8)
-    (hpow : ∀ n ∈ K, ∃ p k : ℕ, p.Prime ∧ 2 ≤ k ∧ n = p ^ k) (hpass : ∀ n ∈ K, a n = 0) {E : ℝ}
-    (hE :
-      (∑ n ∈ quarterCorrectionSet663,
-          80 * (ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-(8 / 5) : ℝ))) ≤
-        E) :
-    let w := fun n : ℕ ↦
-      ArithmeticFunction.vonMangoldt n *
-        ((4 - a n) *
-            (if Real.log ((n : ℝ) / r ^ 2) ≤ 21 / 8 then quarterWeight656 (r ^ 2) n else 0) -
-          a n * quarterDensity663 n)
-    (-0.010816 : ℝ) - E +
-        (∑ n ∈ K, 4 * (ArithmeticFunction.vonMangoldt n * quarterWeight656 (r ^ 2) n)) ≤
-      (∑' n : ℕ, w n) - ∑ n ∈ Finset.Ioc 0 ⌊r ^ 2⌋₊, w n := by
-  have h :=
-    quarter_power_recovery_of_tail ⟨hr.1, hr.2.trans (by norm_num only)⟩ a ha K hK hU hpow hpass
-      (quarter_signed_tail_663 hRH hr) hE
-  dsimp only at h ⊢
-  linarith only [h]
 
 /-- Integer lower bounds on bases in each exponent fiber. -/
 private def baseLo : ℕ → ℕ
@@ -411,36 +381,6 @@ theorem quarter_retained_window_663 {p q s : ℕ} (a : DirichletCharacter ℂ p)
   exact
     ⟨fun _ hn ↦ quarter_correction_trace_663 a b c hr.1 ha hb hc (hsub hn),
       (quarter_correction_mono_663 hsub).trans quarter_correction_upper_663⟩
-
-/-- For pair characters agreeing on the tested primes, the explicit
-correction gives a numerical lower bound while retaining the forward gains. -/
-theorem quarter_recovery_trace_663 (hRH : RiemannHypothesis) {r : ℝ}
-    (hr : r ∈ Set.Icc 328 (663 / 2)) {p q s : ℕ} (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ s)
-    (ht : ∀ n : ℕ, (a n).re + (b n).re + (c n).re ∈ Set.Icc (-1) 3)
-    (ha : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → a n = 1)
-    (hb : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → b n = 1)
-    (hc : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → c n = 1) (K : Finset ℕ)
-    (hK : ∀ n ∈ K, r ^ 2 < (n : ℝ)) (hU : ∀ n ∈ K, Real.log ((n : ℝ) / r ^ 2) ≤ 21 / 8)
-    (hpow : ∀ n ∈ K, ∃ p k : ℕ, p.Prime ∧ 2 ≤ k ∧ n = p ^ k) :
-    let d := fun n : ℕ ↦ 3 - ((a n).re + (b n).re + (c n).re)
-    let w := fun n : ℕ ↦
-      ArithmeticFunction.vonMangoldt n *
-        ((4 - d n) *
-            (if Real.log ((n : ℝ) / r ^ 2) ≤ 21 / 8 then quarterWeight656 (r ^ 2) n else 0) -
-          d n * quarterDensity663 n)
-    (-0.013786 : ℝ) +
-        (∑ n ∈ K, 4 * (ArithmeticFunction.vonMangoldt n * quarterWeight656 (r ^ 2) n)) ≤
-      (∑' n : ℕ, w n) - ∑ n ∈ Finset.Ioc 0 ⌊r ^ 2⌋₊, w n := by
-  intro d w
-  have hd (n : ℕ) : d n ∈ Set.Icc 0 4 :=
-    ⟨sub_nonneg.mpr (ht n).2, by
-      dsimp only [d]; linarith only [(ht n).1]⟩
-  have hwide : r ∈ Set.Icc 328 337 := ⟨hr.1, hr.2.trans (by norm_num only)⟩
-  have hpass := (quarter_retained_window_663 a b c hwide ha hb hc K hK hU hpow).1
-  have h := quarter_power_recovery_663 hRH hr d hd K hK hU hpow hpass quarter_correction_upper_663
-  have he : (-0.010816 : ℝ) - 0.00297 = -0.013786 := by norm_num only
-  simpa only [he] using h
 
 /-- Recover prime powers on the quarter-square bridge using the sharper
 correction obtained by counting the candidates in the fixed window. -/

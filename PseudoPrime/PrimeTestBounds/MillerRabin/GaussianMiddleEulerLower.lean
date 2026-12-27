@@ -116,52 +116,6 @@ private theorem k141_euler_raw (hRH : RiemannHypothesis) {x : ℝ} (hl : 20 ≤ 
   simp only [one_mul] at hm
   linarith only [hm]
 
-/-- The K156 compensated Euler sum admits the reduced slope and the certified
-variation budget throughout its cutoff interval. -/
-private theorem k156_euler_raw (hRH : RiemannHypothesis) {x : ℝ} (hl : 24 ≤ x) (hu : x ≤ 121 / 4)
-    (τ : ℕ → ℝ) (hτ : ∀ m, -1 ≤ τ m ∧ τ m ≤ 3)
-    (hknown : ∀ m ≤ ⌊Real.exp x⌋₊, ArithmeticFunction.vonMangoldt m ≠ 0 → τ m = 3) :
-    let z := x + 7 / 2
-    let X := Real.exp x
-    let k := (middleK156Norm : ℝ) * Real.exp (-(((49 / 20 : ℚ) : ℝ)) * z)
-    let W :=
-      middlePrincipalWeight (middleK156Profile.map (Rat.castHom ℝ)) k z
-        (((49 / 20 : ℚ) : ℝ) - 1 / 2)
-    let M := (middleMomentPoly middleK156Profile (59 / 20) 0).map (Rat.castHom ℝ)
-    let c := Real.log (2 * Real.pi)
-    let E :=
-      -3 * (k * M.eval z) + 4 * (W X * (Chebyshev.psi X - X + c)) + 3 * (1 - c) * W 1 +
-          3 * (gaussianLogZetaConstant - 1) * deriv W 1 -
-        94703 / 10 ^ 6
-    Real.exp (x / 2) * (721603265 / 10 ^ 9) + E -
-        4 * (middleK156Norm : ℝ) * (z ^ 2 / 24 * (12114503414883903 / 10 ^ 18)) ≤
-      ∑ n ∈ Finset.Ioc 0 ⌊Real.exp z⌋₊, ArithmeticFunction.vonMangoldt n * (τ n * W n) := by
-  intro z X k W M c E
-  obtain ⟨hs, hw, hb, hI, hV⟩ := middle_k156_comp_budgets
-  have hd : ((49 / 20 : ℚ) - 1 / 2) = 39 / 20 := by norm_num only
-  have hz : (hs.sum : ℝ) = 7 / 2 := by rw [hb, Rat.cast_div, Rat.cast_ofNat, Rat.cast_ofNat]
-  have h0 : 0 ≤ middleK156Profile.eval₂ (Rat.castHom ℝ) 0 := by
-    rw [← Polynomial.eval_map]
-    exact middle_k156_profile_jet.1.ge
-  have h :=
-    middle_euler_lower_of_principal hRH middleK156Profile 51 middle_k156_comp_profile.1 hs hw
-      (49 / 20) (κ := (middleK156Norm : ℝ)) (s := x) (I := 693849645969795 / 10 ^ 18) (V :=
-      12114503414883903 / 10 ^ 18) (Δ := 72170932589 / 10 ^ 11) (D := 721603265 / 10 ^ 9) (E := E)
-      (Rat.cast_nonneg.mpr (by decide +kernel)) ((by norm_num only : (20 : ℝ) ≤ 24).trans hl) h0
-      (by
-        rw [hz]; exact middle_k156_comp_profile.2)
-      (by rwa [hz]) (by rwa [hd]) τ hτ hknown
-  dsimp only at h
-  rw [hz] at h
-  have he : ((7 / 2 : ℝ) / 2) = 7 / 4 := by norm_num only
-  rw [he] at h
-  refine h (k156_comp_slope_le le_rfl (Δ := _) le_rfl) ?_
-  have hm := middle_k156_principal_sum hRH hl hu
-  dsimp only [E, W, M, c, k, z, X] at *
-  norm_num only [Rat.cast_div, Rat.cast_ofNat, one_mul]
-  simp only [one_mul] at hm
-  linarith only [hm]
-
 /-- At the cutoff the physical weight is its scalar coefficient divided
 by the square root of the cutoff. -/
 private theorem principal_weight_at_cutoff (B : Polynomial ℚ) (κ a b x : ℝ) :
@@ -259,44 +213,6 @@ public theorem middle_k141_euler_lower_through24 (hRH : RiemannHypothesis) {x : 
   have h := k141_euler_raw hRH hl (hu.trans (by norm_num only)) τ hτ hknown
   have hg :=
     lower_endpoint_group (middleK141Profile.map (Rat.castHom ℝ)) M k z (((2 : ℚ) : ℝ) - 1 / 2)
-  dsimp only [z, k, W, M, P] at *
-  linarith only [h, hb, hg]
-
-/-- On the K156 interval, the cutoff and variation terms cost at most
-`61/1000` times the squared half-logarithm in the Euler lower bound. -/
-public theorem middle_k156_euler_lower (hRH : RiemannHypothesis) {x : ℝ} (hl : 24 ≤ x)
-    (hu : x ≤ 121 / 4) (τ : ℕ → ℝ) (hτ : ∀ m, -1 ≤ τ m ∧ τ m ≤ 3)
-    (hknown : ∀ m ≤ ⌊Real.exp x⌋₊, ArithmeticFunction.vonMangoldt m ≠ 0 → τ m = 3) :
-    let z := x + 7 / 2
-    let k := (middleK156Norm : ℝ) * Real.exp (-(((49 / 20 : ℚ) : ℝ)) * z)
-    let W :=
-      middlePrincipalWeight (middleK156Profile.map (Rat.castHom ℝ)) k z
-        (((49 / 20 : ℚ) : ℝ) - 1 / 2)
-    let M := (middleMomentPoly middleK156Profile (59 / 20) 0).map (Rat.castHom ℝ)
-    let P :=
-      middleLowerEndpointPoly (middleK156Profile.map (Rat.castHom ℝ)) M
-        (((49 / 20 : ℚ) : ℝ) - 1 / 2)
-    Real.exp (x / 2) * (721603265 / 10 ^ 9) - (61 / 1000) * (x / 2) ^ 2 + k * P.eval z -
-        94703 / 10 ^ 6 ≤
-      ∑ n ∈ Finset.Ioc 0 ⌊Real.exp z⌋₊, ArithmeticFunction.vonMangoldt n * (τ n * W n) := by
-  intro z k W M P
-  have hκ0 : 0 ≤ (middleK156Norm : ℝ) := Rat.cast_nonneg.mpr (by decide +kernel)
-  have hκ : (middleK156Norm : ℝ) ≤ 7 / 1000 := by
-    norm_num only [middleK156Norm, Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow]
-  have hx : 20 ≤ x := (by norm_num only : (20 : ℝ) ≤ 24).trans hl
-  have hW :=
-    principal_weight_at_cutoff middleK156Profile (middleK156Norm : ℝ) (((49 / 20 : ℚ) : ℝ)) (7 / 2)
-      x
-  have he : (-(((49 / 20 : ℚ) : ℝ)) * (7 / 2)) = -(343 / 40) := by
-    norm_num only [Rat.cast_div, Rat.cast_ofNat]
-  rw [he] at hW
-  have hw0 := mul_nonneg (mul_nonneg hκ0 (Real.exp_nonneg (-(343 / 40)))) middle_k156_comp_profile.2
-  have hb :=
-    middle_signed_boundary hRH hx hw0 middle_k156_cutoff_weight_le hκ0 hκ (v :=
-      12114503414883903 / 10 ^ 18) (by norm_num only) (by norm_num only) hW
-  have h := k156_euler_raw hRH hl hu τ hτ hknown
-  have hg :=
-    lower_endpoint_group (middleK156Profile.map (Rat.castHom ℝ)) M k z (((49 / 20 : ℚ) : ℝ) - 1 / 2)
   dsimp only [z, k, W, M, P] at *
   linarith only [h, hb, hg]
 
@@ -450,42 +366,5 @@ public theorem middle_k141_euler_reflected_adaptive (hRH : RiemannHypothesis) {x
       middle_k141_euler_reflected_through24 hRH hl hx τ τr hτ hτr hknown
   · simpa only [k141BoundaryCost, ite_eq_right hx] using
       middle_k141_euler_reflected hRH hl hu τ τr hτ hτr hknown
-
-/-- The K156 Euler lower bound with the reflected series included in the decay
-polynomial, on the same cutoff interval under RH. -/
-public theorem middle_k156_euler_reflected (hRH : RiemannHypothesis) {x : ℝ} (hl : 24 ≤ x)
-    (hu : x ≤ 121 / 4) (τ τr : ℕ → ℝ) (hτ : ∀ m, -1 ≤ τ m ∧ τ m ≤ 3) (hτr : ∀ m, |τr m| ≤ 3)
-    (hknown : ∀ m ≤ ⌊Real.exp x⌋₊, ArithmeticFunction.vonMangoldt m ≠ 0 → τ m = 3) :
-    let B := middleK156Profile.map (Rat.castHom ℝ)
-    let M := (middleMomentPoly middleK156Profile (59 / 20) 0).map (Rat.castHom ℝ)
-    let a := ((49 / 20 : ℚ) : ℝ)
-    let κ := (middleK156Norm : ℝ)
-    let z := x + 7 / 2
-    let W := middlePrincipalWeight B (κ * Real.exp (-a * z)) z (a - 1 / 2)
-    let P := middleLowerEndpointPoly B M (a - 1 / 2)
-    let E := middleEulerDecay B P κ a (7 / 2) (middleK156Scale : ℝ)
-    (Real.exp (x / 2) * (721603265 / 10 ^ 9) - (61 / 1000) * (x / 2) ^ 2 - 94703 / 10 ^ 6) +
-        Real.exp (-a * x) * E.eval x ≤
-      (∑ n ∈ Finset.Ioc 0 ⌊Real.exp z⌋₊, ArithmeticFunction.vonMangoldt n * (τ n * W n)) -
-        |middleReflectedSum B τr κ a (7 / 2) x| := by
-  intro B M a κ z W P E
-  have ha : 1 / 2 < a := by
-    dsimp only [a]; norm_num only [Rat.cast_div, Rat.cast_ofNat]
-  have hκ : 0 ≤ κ := Rat.cast_nonneg.mpr (by decide +kernel : 0 ≤ middleK156Norm)
-  have hz : (25 : ℝ) ≤ 7 / 2 + x := by linarith only [hl]
-  have he : -a * (7 / 2) = -(343 / 40) := by
-    dsimp only [a]
-    norm_num only [Rat.cast_div, Rat.cast_ofNat]
-  have hp : κ * Real.exp (-a * (7 / 2)) ≤ (middleK156Scale : ℝ) := by
-    rw [he]
-    exact middle_k156_scale_le
-  apply euler_sub_reflected B P τr ha hκ hp hτr
-  · intro t ht
-    exact middle_k156_tail_sign 0 (hz.trans ht)
-  · intro t ht
-    exact middle_k156_tail_sign 1 (hz.trans ht)
-  · have h := middle_k156_euler_lower hRH hl hu τ hτ hknown
-    dsimp only [W, P, B, M, κ, z, a] at *
-    linarith only [h]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

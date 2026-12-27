@@ -7,7 +7,8 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleGammaSecond
-public import PseudoPrime.AnalyticNumberTheory.Arithmetic.TruncatedEulerCertificates
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.TruncatedEulerCertificates3
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerDerivatives
 
 /-! # Exact rational certificates for the refined Euler prefix -/
 

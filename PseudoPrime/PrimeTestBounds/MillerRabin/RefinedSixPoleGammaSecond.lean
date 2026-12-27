@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleGammaDerivative
 public import Mathlib.Analysis.Calculus.SmoothSeries
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaPrincipalEulerBudget
 
 /-! # Second derivative and certified even Gamma correction -/
 
@@ -203,17 +204,6 @@ theorem refined_digamma_second_prefix (N : ℕ) :
   rw [hd]
   exact neg_le_neg hsum
 
-/-- At `79/100`, the second real derivative of digamma is strictly below
-`-4573/1000`. The first eight nonnegative reciprocal-cube terms give an exact
-rational lower bound for the positive series. This bounds the final signed
-term in the sixth-pole Gamma operator. -/
-theorem refined_digamma_second_upper :
-    deriv (deriv digammaReal) (79 / 100) < -(4573 / 1000 : ℝ) := by
-  have hsum := refined_digamma_second_prefix 8
-  norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.cast_ofNat, Nat.cast_zero,
-    Nat.cast_one] at hsum
-  linarith only [hsum]
-
 /-- For an even character and distance above `1/2`, the first derivative of
 the shifted Gamma logarithmic derivative is one quarter of the derivative of
 real digamma at the half-argument. The even Gamma formula holds locally and
@@ -237,81 +227,5 @@ theorem gamma_even_deriv_identity {q : ℕ} {χ : DirichletCharacter ℂ q} (he 
     exact AnalyticNumberTheory.DirichletL.re_gammaFactor_even he hv0
   rw [heq.deriv_eq, ht.deriv, hd]
   ring
-
-/-- For an even character, the second derivative of the shifted real Gamma
-logarithmic derivative at `27/25` is below `-4573/8000`. Differentiate the
-local half-argument formula and apply the certified digamma bound. -/
-theorem refined_gamma_even_second_upper {q : ℕ} {χ : DirichletCharacter ℂ q} (he : χ.Even) :
-    deriv (deriv (fun u : ℝ ↦ (logDeriv χ.gammaFactor (((1 / 2 : ℝ) + u : ℝ) : ℂ)).re)) (27 / 25) <
-      -(4573 / 8000 : ℝ) := by
-  have ha : (1 / 2 : ℝ) < 27 / 25 := by norm_num only
-  have hz : (1 / 2 : ℝ) < 79 / 100 := by norm_num only
-  have hc : (((1 / 2 : ℝ) + 27 / 25) / 2 : ℝ) = 79 / 100 := by norm_num only
-  have heq :
-    deriv
-        (fun u : ℝ ↦ (logDeriv χ.gammaFactor (((1 / 2 : ℝ) + u : ℝ) : ℂ)).re) =ᶠ[nhds (27 / 25 : ℝ)]
-      (fun u : ℝ ↦ deriv digammaReal (((1 / 2 : ℝ) + u) / 2) / 4) := by
-    filter_upwards [Ioi_mem_nhds ha] with u hu
-    exact gamma_even_deriv_identity he hu
-  have hd := digammaReal_second_series hz
-  rw [← hc] at hd
-  have hd' :=
-    (hd.comp (27 / 25 : ℝ)
-          (((hasDerivAt_id (27 / 25 : ℝ)).const_add (1 / 2 : ℝ)).div_const 2)).div_const
-      4
-  simp only [Function.comp_def, id_eq, hc] at hd'
-  have hnum := refined_digamma_second_upper
-  have hsecond : deriv (deriv digammaReal) (79 / 100) = ∑' n : ℕ, -2 * ((79 / 100 : ℝ) + n)⁻¹ ^ 3 :=
-    (digammaReal_second_series hz).deriv
-  rw [heq.deriv_eq, hd'.deriv]
-  linarith only [hnum, hsecond]
-
-/-- The full normalized sixth-pole Gamma correction of an even character
-is strictly below `-(18/5)(27/25)^5`. The point, first derivative and second
-derivative bounds give an exact rational inequality. This removes the Gamma
-numerical hypothesis from the three-character zero-mass bound when all three
-characters are even. -/
-theorem refined_gamma_even_upper {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (he : χ.Even) :
-    sixGamma χ < -(18 / 5 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-  have h0 := refined_gamma_even_point_lt he
-  have h1 := refined_gamma_even_deriv_lower he
-  have h2 := refined_gamma_even_second_upper he
-  unfold sixGamma
-  norm_num only at h0 h1 h2 ⊢
-  linarith only [h0, h1, h2]
-
-/-- For three even primitive nonprincipal characters under individual RH,
-the refined zero-mass bound has the numerical correction `6.366`, provided
-the stated universal Euler-total and finite-prefix estimates hold. The
-certified even Gamma bound discharges the former Gamma hypothesis. -/
-theorem refined_three_mass_even_numeric {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r)
-    (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hRA : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis a)
-    (hRB : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis b)
-    (hRC : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis c) (hpA : a.IsPrimitive)
-    (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1) (hnC : c ≠ 1)
-    (hiA : a⁻¹ ≠ 1) (hiB : b⁻¹ ≠ 1) (hiC : c⁻¹ ≠ 1) (heA : a.Even) (heB : b.Even) (heC : c.Even)
-    {X : ℝ} (s : Finset ℕ) (hS : ∀ k ∈ s, (k : ℝ) ≤ X)
-    (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1)
-    (hE :
-      (∑' n : ℕ, ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n) <
-        (53 / 25 : ℝ) * (27 / 25 : ℝ) ^ 5)
-    (hprefix :
-      (223 / 125 : ℝ) * (27 / 25 : ℝ) ^ 5 <
-        ∑ n ∈ s, ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n) :
-    sixMass a + sixMass b + sixMass c <
-      (3 / 16 : ℝ) * (Real.log p + Real.log q + Real.log r) -
-        (6366 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-  have hΓA := refined_gamma_even_upper heA
-  have hΓB := refined_gamma_even_upper heB
-  have hΓC := refined_gamma_even_upper heC
-  have hΓ : sixGamma a + sixGamma b + sixGamma c ≤ -(54 / 5 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-    linarith only [hΓA, hΓB, hΓC]
-  exact
-    refined_three_mass_numeric a b c hP hQ hR hRA hRB hRC hpA hpB hpC hnA hnB hnC hiA hiB hiC s hS
-      ht hA hB hC hΓ hE hprefix
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -115,18 +115,4 @@ theorem gaussian_log_error_of_credit (hRH : RiemannHypothesis) {x : ℝ} (hx : 1
   dsimp only [z]
   linarith only [hz, log_pole_trivial_bound hRH hx]
 
-/-- On the radius range of the first compressed cell, a selected-zero
-credit of 8.65 is enough for the signed Abel cutoff requirement. -/
-theorem gaussian_first_cutoff_of_credit (hRH : RiemannHypothesis) {y : ℝ}
-    (hy : y ∈ Set.Icc (663 / 2 : ℝ) 332) (S : Finset ℂ)
-    (hS :
-      let z := AnalyticNumberTheory.RiemannZeta.nontrivialLogZeroTerm (y ^ 2)
-      8.65 ≤ ∑ ρ ∈ S, ((z ρ).re + ‖z ρ‖)) :
-    -9 ≤ gaussianLogError (Real.log (y ^ 2)) := by
-  have hy₀ : 1 < y := by linarith only [hy.1]
-  have hz := gaussian_log_error_of_credit hRH (one_lt_pow₀ hy₀ (by decide : 2 ≠ 0)) S
-  dsimp only at hz hS
-  rw [Real.sqrt_sq (zero_le_one.trans hy₀.le)] at hz
-  linarith only [hz, hS, hy.2]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

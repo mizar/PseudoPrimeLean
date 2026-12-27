@@ -6,8 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerMassCertified
 public import PseudoPrime.LLS.PaperStatements.MellinKernelZeros
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleTripleMass
 
 /-! Three-character oscillatory zero bound for the refined kernel. -/
 
@@ -43,37 +43,5 @@ theorem refined_oscillating_zero_le_mass {q : ℕ} [NeZero q] (hq : 2 ≤ q)
       (refined_kernel_zero_norm hne ρ)
   rw [tsum_congr he] at hn
   exact hn
-
-/-- Under GRH and the prime-prefix assumptions, the three oscillatory zero sums
-satisfy the certified mass bound. -/
-theorem refined_three_phase_upper {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hpA : a.IsPrimitive) (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1)
-    (hnC : c ≠ 1) (hiA : a⁻¹ ≠ 1) (hiB : b⁻¹ ≠ 1) (hiC : c⁻¹ ≠ 1) (heA : a.Even) (heB : b.Even)
-    (heC : c.Even) {X : ℝ} (hX : 1000 ≤ X) (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1) {x : ℝ} (hx : 0 < x) :
-    -(∑' ρ : ℂ, refinedSixPoleKernel.oscillatingZeroTerm a x ρ).re -
-        (∑' ρ : ℂ, refinedSixPoleKernel.oscillatingZeroTerm b x ρ).re -
-        (∑' ρ : ℂ, refinedSixPoleKernel.oscillatingZeroTerm c x ρ).re <
-      (3 / 16 : ℝ) * (Real.log p + Real.log q + Real.log r) -
-        (6366 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-  have hm :=
-    refined_three_mass_even_certified hGRH.riemann a b c hP hQ hR (hGRH p a hpA) (hGRH q b hpB)
-      (hGRH r c hpC) hpA hpB hpC hnA hnB hnC hiA hiB hiC heA heB heC hX ht hA hB hC
-  have hza := refined_oscillating_zero_le_mass hP hGRH hpA hnA hiA hx
-  have hzb := refined_oscillating_zero_le_mass hQ hGRH hpB hnB hiB hx
-  have hzc := refined_oscillating_zero_le_mass hR hGRH hpC hnC hiC hx
-  have hra :=
-    (abs_le.mp
-        (Complex.abs_re_le_norm (∑' ρ : ℂ, refinedSixPoleKernel.oscillatingZeroTerm a x ρ))).1
-  have hrb :=
-    (abs_le.mp
-        (Complex.abs_re_le_norm (∑' ρ : ℂ, refinedSixPoleKernel.oscillatingZeroTerm b x ρ))).1
-  have hrc :=
-    (abs_le.mp
-        (Complex.abs_re_le_norm (∑' ρ : ℂ, refinedSixPoleKernel.oscillatingZeroTerm c x ρ))).1
-  linarith only [hm, hza, hzb, hzc, hra, hrb, hrc]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

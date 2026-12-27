@@ -29,36 +29,6 @@ theorem quarter_weight_smooth_644 (n : ℕ) {X t : ℝ} (hX : 0 < X) (ht : 0 < t
     | exact div_ne_zero ht.ne' hX.ne'
     | exact hX.ne')
 
-/-- On any positive subinterval of the support, the principal sum has an exact
-Abel formula with both endpoint atoms and the psi-weighted derivative integral. -/
-theorem quarter_principal_abel_644 {X a b : ℝ} (hX : 0 < X) (ha : 0 < a) (hab : a ≤ b)
-    (hb : Real.log (b / X) ≤ 2687 / 1000) :
-    (∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊, (quarterKernel644.summand (1 : DirichletCharacter ℂ 1) X n).re) =
-      quarterWeight644 X b * Chebyshev.psi b - quarterWeight644 X a * Chebyshev.psi a -
-        ∫ t in a..b, deriv (quarterWeight644 X) t * Chebyshev.psi t := by
-  have hc {t : ℝ} (ht : 0 < t) : ContDiffAt ℝ 1 (quarterWeight644 X) t :=
-    quarter_weight_smooth_644 1 hX ht
-  have hd (t : ℝ) (ht : t ∈ Set.Icc a b) := hc (ha.trans_le ht.1)
-  have hder : ContinuousOn (deriv (quarterWeight644 X)) (Set.Icc a b) := by
-    have hu : ContDiffOn ℝ 1 (quarterWeight644 X) (Set.Ioi 0) := fun t ht ↦ (hc ht).contDiffWithinAt
-    exact
-      (hu.continuousOn_deriv_of_isOpen isOpen_Ioi (by decide)).mono (fun t ht ↦ ha.trans_le ht.1)
-  have hh :=
-    sum_mul_eq_sub_sub_integral_mul ArithmeticFunction.vonMangoldt ha.le hab
-      (fun t ht ↦ (hd t ht).differentiableAt (by decide)) hder.integrableOn_Icc
-  rw [← intervalIntegral.integral_of_le hab] at hh
-  simp only [← Chebyshev.psi_eq_sum_Icc] at hh
-  rw [← hh]
-  apply Finset.sum_congr rfl
-  intro n hn
-  have hn0 := Nat.zero_lt_of_lt (Finset.mem_Ioc.mp hn).1
-  have hnb := (Nat.le_floor_iff (ha.le.trans hab)).mp (Finset.mem_Ioc.mp hn).2
-  exact
-    quarter_summand_644 hX hn0
-      ((Real.log_le_log (div_pos (Nat.cast_pos.mpr hn0) hX)
-            (div_le_div_of_nonneg_right hnb hX.le)).trans
-        hb)
-
 /-- Terms beyond X exp(2687/1000) vanish, so the full real principal series is a finite sum. -/
 theorem quarter_principal_finite_644 {X : ℝ} (hX : 0 < X) :
     (∑' n : ℕ, (quarterKernel644.summand (1 : DirichletCharacter ℂ 1) X n).re) =

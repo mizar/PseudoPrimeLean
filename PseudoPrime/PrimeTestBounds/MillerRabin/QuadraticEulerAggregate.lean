@@ -29,7 +29,6 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticEulerRowBlock4750
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticEulerRowBlock5000
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticEulerPrimeSupport
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticEulerHigherData
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticEulerRowSum
 
 /-! # Exact support matching for all finite Euler-center rows -/
 

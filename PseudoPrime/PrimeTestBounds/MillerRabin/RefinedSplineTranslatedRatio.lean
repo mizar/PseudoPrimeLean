@@ -99,24 +99,6 @@ theorem refined_translated_ratio_with_offset {N D : ℝ} (hN : 0 ≤ N) (hNmax :
       rw [add_right_comm _ D G, mul_add]
       exact add_le_add_left hshift _
 
-/-- With zero offset the translated lower bound is the pointwise-clipped
-mass of the refined convolution. -/
-theorem refined_translated_ratio_lower {N : ℝ} (hN : 0 ≤ N) (hNmax : N ≤ 2.136181259672741)
-    (hcontrols :
-      refinedSplineControls 66559 =
-        (63133706173457548083536370178480405, 63135521918439741270570670135080546,
-          63137337658093746726095595679475616, 63139153392409262845109844402159978))
-    (hbase :
-      1.28285503593114652655 * N ≤
-        splineTranslatedMass (fun u ↦ ∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v))
-          (-13 / 2) 50 0) :
-    1.2828550359318288975508 * N <
-      splineTranslatedMass (fun u ↦ ∫ v : ℝ, refinedSplineLinear v * refinedSplineLinear (u - v))
-        (-13 / 2) 50 (155 / 10 ^ 8) := by
-  simpa only [mul_zero, add_zero] using
-    refined_translated_ratio_with_offset (D := 0) hN hNmax hcontrols
-      (by simpa only [add_zero] using hbase)
-
 /-- The four certified controls at the translated clipping point imply that
 the jump `F(-e) - (-F(-e)/3)` lies strictly between zero and the Appendix A
 error coefficient. The check evaluates the Bernstein cubic at a rational point. -/

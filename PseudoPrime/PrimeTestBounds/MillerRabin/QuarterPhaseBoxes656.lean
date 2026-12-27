@@ -93,18 +93,6 @@ theorem phase_rational_box_sound_656 {G : ℤ} (hG : 0 < G) {t : ℝ}
       (Analysis.roundedComplexProduct_contains hG (phase_numerator_box_sound_656 hG hQ hB)
         (Analysis.roundedComplexProduct_contains hG hU (phase_pow_box_sound hG hV 6)))
 
-private theorem phase_term_split (x t : ℝ) :
-    Complex.exp (Complex.I * ((x * t : ℝ) : ℂ)) * quarterPhaseKernel656 t =
-      quarterPhaseRational656 t * Complex.exp (Complex.I * ((x * t : ℝ) : ℂ)) +
-        quarterPhasePole656 t * Complex.exp (Complex.I * (((x + 21 / 8) * t : ℝ) : ℂ)) := by
-  rw [quarter_phase_split_656, mul_add, mul_left_comm (Complex.exp (Complex.I * ((x * t : ℝ) : ℂ))),
-    ← Complex.exp_add]
-  congr 1
-  · rw [mul_comm]
-  · congr 2
-    simp only [Complex.ofReal_mul, Complex.ofReal_add]
-    ring
-
 private def poleBox656 : Analysis.IntegerInterval :=
   Analysis.roundedConstant scale 11 10
 
@@ -503,34 +491,5 @@ theorem quarter_phase_curvature_656 {g : Fin 29 → ℝ}
     (mul_le_mul_of_nonneg_left h (by norm_num only : (0 : ℝ) ≤ 2)).trans
       (by
         rw [← mul_div_assoc]; exact (div_le_iff₀ (pow_pos hs 3)).mpr ht')
-
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
--- Reuse the 29 rounded rectangles to check their unweighted absolute mass.
-/-- The absolute coordinate mass of the 29 low pairs is at most 0.018.
-This bound is independent of the logarithmic phase. -/
-theorem quarter_low_phase_mass_656 {g : Fin 29 → ℝ}
-    (hl : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
-    (hu : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) :
-    2 *
-        ∑ i : Fin 29,
-          ((|(quarterPhaseRational656 (g i)).re| + |(quarterPhaseRational656 (g i)).im|) +
-            (|(quarterPhasePole656 (g i)).re| + |(quarterPhasePole656 (g i)).im|)) ≤
-      0.018 := by
-  let ticks (i : Fin 29) := phaseBoxAbs (unshiftedBoxes656 i) + phaseBoxAbs (shiftedBoxes656 i)
-  have h :=
-    Finset.sum_le_sum (s := Finset.univ)
-      (fun i _ ↦
-        (add_le_add (phase_box_abs_le (unshifted_boxes_sound656 hl hu i))
-              (phase_box_abs_le (shifted_boxes_sound656 hl hu i))).trans_eq
-          (by rw [← add_div, Int.cast_add] : _ = ((ticks i : ℤ) : ℝ) / (scale : ℝ)))
-  rw [← Finset.sum_div, ← Int.cast_sum] at h
-  have ht : 1000 * (2 * ∑ i : Fin 29, ticks i) ≤ 18 * scale := by decide +kernel
-  have ht' : (1000 : ℝ) * (2 * ((∑ i : Fin 29, ticks i : ℤ) : ℝ)) ≤ 18 * scale := by
-    exact_mod_cast ht
-  refine (mul_le_mul_of_nonneg_left h (by norm_num only : (0 : ℝ) ≤ 2)).trans ?_
-  rw [← mul_div_assoc]
-  apply (div_le_iff₀ (Int.cast_pos.mpr scale_pos)).mpr
-  linarith only [ht']
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

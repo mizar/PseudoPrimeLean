@@ -39,43 +39,6 @@ theorem quarter_psi_row_upper {n : ℕ} {r : RefinedEulerAtom}
   · have hz := ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hn
     simp only [quarterPsiUpper, ite_eq_right hn, Rat.cast_zero, hz, le_refl]
 
-/-- Checked upper logarithm and weight rows bound the full principal sum at
-positive scale. The integer endpoint covers the kernel support, and each row
-is compared using nonnegative von Mangoldt and rational weight bounds. -/
-theorem quarter_principal_rows_upper {X : ℝ} (hX : 0 < X) (N : ℕ) (hN : ⌊14 * X⌋₊ ≤ N)
-    (data : ℕ → RefinedEulerAtom) (w : ℕ → ℚ)
-    (hc : ∀ n ∈ Finset.Ioc 0 N, IsPrimePow n → refinedEulerAtomCheck 24 n (data n) = true)
-    (hw0 : ∀ n ∈ Finset.Ioc 0 N, 0 ≤ w n)
-    (hw : ∀ n ∈ Finset.Ioc 0 N, IsPrimePow n → refinedScaledWeight X n ≤ (w n : ℝ)) :
-    (∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X n).re ≤
-      ((∑ n ∈ Finset.Ioc 0 N, quarterPsiUpper n (data n) * w n : ℚ) : ℝ) := by
-  have hsub : Finset.Ioc 0 ⌊14 * X⌋₊ ⊆ Finset.Ioc 0 N := by
-    intro n hn
-    have hn' := Finset.mem_Ioc.mp hn
-    exact Finset.mem_Ioc.mpr ⟨hn'.1, hn'.2.trans hN⟩
-  have hsum :
-    (∑ n ∈ Finset.Ioc 0 ⌊14 * X⌋₊,
-        (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X n).re) ≤
-      ∑ n ∈ Finset.Ioc 0 N, (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X n).re :=
-    Finset.sum_le_sum_of_subset_of_nonneg hsub
-      (fun n _ _ ↦
-        LLS.PaperStatements.MellinKernel.principal_summand_re_nonneg refinedSixPoleKernel hX n)
-  apply (quarter_principal_support_upper hX).trans (hsum.trans ?_)
-  rw [Rat.cast_sum]
-  apply Finset.sum_le_sum
-  intro n hn
-  rw [Rat.cast_mul, refined_principal_summand_eq hX (Nat.ne_of_gt (Finset.mem_Ioc.mp hn).1)]
-  by_cases hpow : IsPrimePow n
-  · calc
-      ArithmeticFunction.vonMangoldt n * refinedScaledWeight X n ≤
-          ArithmeticFunction.vonMangoldt n * (w n : ℝ) :=
-        mul_le_mul_of_nonneg_left (hw n hn hpow) ArithmeticFunction.vonMangoldt_nonneg
-      _ ≤ (quarterPsiUpper n (data n) : ℝ) * (w n : ℝ) :=
-        mul_le_mul_of_nonneg_right (quarter_psi_row_upper (hc n hn))
-          (Rat.cast_nonneg.mpr (hw0 n hn))
-  · have hz := ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hpow
-    simp only [hz, quarterPsiUpper, ite_eq_right hpow, Rat.cast_zero, zero_mul, le_refl]
-
 /-- The real principal sum at cutoff X over indices a < n ≤ b. The endpoints let
 independent certificates specify their contributions without exporting their input rows. -/
 noncomputable def principalSegment (X a b : ℕ) : ℝ :=

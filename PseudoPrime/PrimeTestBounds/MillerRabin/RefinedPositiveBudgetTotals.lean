@@ -7,8 +7,8 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedAppendixExactTotals
-public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPositiveBudgetStream
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBoundaryCertificate
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPositiveMassBlocks
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPositiveMassBlocks
 
 /-! # Consume the joint positive-cell totals in the fixed Fourier budget -/

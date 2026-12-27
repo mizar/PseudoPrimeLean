@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleContourBound
-public import PseudoPrime.LLS.PaperStatements.MellinKernelTruncatedComparison
+public import PseudoPrime.LLS.PaperStatements.SubgroupKernelComparison
 
 /-! Three-character principal-prefix comparison for the refined kernel. -/
 
@@ -101,41 +101,5 @@ theorem refined_three_principal_prefix {p q r : ℕ} [NeZero p] [NeZero q] [NeZe
     Complex.re_tsum (LLS.PaperStatements.MellinKernel.summable_summand refinedSixPoleKernel b hx),
     Complex.re_tsum (LLS.PaperStatements.MellinKernel.summable_summand refinedSixPoleKernel c hx)]
   exact h
-
-/-- Under GRH and prime-prefix hypotheses, bound the principal deficit by the
-contour and zero terms. -/
-theorem refined_principal_prefix_upper {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hpA : a.IsPrimitive) (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1)
-    (hnC : c ≠ 1) (hiA : a⁻¹ ≠ 1) (hiB : b⁻¹ ≠ 1) (hiC : c⁻¹ ≠ 1) (heA : a.Even) (heB : b.Even)
-    (heC : c.Even) {X : ℝ} (hX : 1000 ≤ X) (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1) {x : ℝ} (hx : 1 ≤ x) (s : Finset ℕ)
-    (hS : ∀ n ∈ s, (n : ℝ) ≤ X) :
-    4 * (∑ n ∈ s, (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) x n).re) -
-        (∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) x n).re <
-      (refinedContourRemainder a x).re + (refinedContourRemainder b x).re +
-          (refinedContourRemainder c x).re +
-          (3 / 16 : ℝ) * (Real.log p + Real.log q + Real.log r) -
-        (6366 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-  have hp : ∀ n ∈ s, ArithmeticFunction.vonMangoldt n ≠ 0 → (a n).re + (b n).re + (c n).re = 3 := by
-    intro n hn hΛ
-    have ha :=
-      AnalyticNumberTheory.Arithmetic.character_eq_one_of_ambient_mangoldt (N := 1) a
-        (fun l hl hlX _ ↦ hA l hl hlX) (hS n hn) (Nat.coprime_one_right n) hΛ
-    have hb :=
-      AnalyticNumberTheory.Arithmetic.character_eq_one_of_ambient_mangoldt (N := 1) b
-        (fun l hl hlX _ ↦ hB l hl hlX) (hS n hn) (Nat.coprime_one_right n) hΛ
-    have hc :=
-      AnalyticNumberTheory.Arithmetic.character_eq_one_of_ambient_mangoldt (N := 1) c
-        (fun l hl hlX _ ↦ hC l hl hlX) (hS n hn) (Nat.coprime_one_right n) hΛ
-    rw [ha, hb, hc, Complex.one_re]
-    norm_num only
-  have hpref := refined_three_principal_prefix a b c (zero_lt_one.trans_le hx) s ht hp
-  have hup :=
-    refined_three_summand_upper hGRH a b c hP hQ hR hpA hpB hpC hnA hnB hnC hiA hiB hiC heA heB heC
-      hX ht hA hB hC hx
-  linarith only [hpref, hup]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -39,16 +39,6 @@ noncomputable def refinedSixEulerWeight (n : ℕ) : ℝ :=
   (3 + (81 / 25 : ℝ) * Real.log n + (729 / 625 : ℝ) * (Real.log n) ^ 2) /
     (8 * (n : ℝ) ^ (79 / 50 : ℝ))
 
-/-- For positive natural indices, the refined Euler weight is nonnegative.
-Its numerator is a positive polynomial in the nonnegative logarithm. -/
-theorem refined_six_euler_weight_nonneg {n : ℕ} (hn : 1 ≤ n) : 0 ≤ refinedSixEulerWeight n := by
-  have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hl := Real.log_nonneg hnR
-  unfold refinedSixEulerWeight
-  apply div_nonneg
-  · nlinarith only [hl, sq_nonneg (Real.log n)]
-  · exact mul_nonneg (by norm_num only) (Real.rpow_nonneg (Nat.cast_nonneg n) _)
-
 /-- The universal von Mangoldt series weighted by the refined Euler weight
 is summable. Expand the polynomial into the established convergent logarithmic
 moments of orders zero, one and two. This supplies convergence for later

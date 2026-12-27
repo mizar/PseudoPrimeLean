@@ -62,12 +62,6 @@ theorem quarter_unit_weight_656 :
   have hh := one_div_le_one_div_of_le (by norm_num only) hb
   constructor <;> linarith only [hl, hh]
 
-/-- The constant pole recovery, after allowing three zeta masses of size
-10⁻⁶, exceeds the rational mass saving in section 132. -/
-theorem quarter_mass_constant_656 :
-    (10.9219669 : ℝ) < 6 * (11 / 10) ^ 5 / ((11 / 10) ^ 2 - 1 / 4) ^ 3 - 3 / 1000000 := by
-  norm_num only
-
 /-- The new inverse transform on its support is the sixth-pole profile
 with pole magnitude 11/10 and logarithmic shift 21/8. -/
 theorem quarter_transform_656 {t : ℝ} (ht : 0 < t) (hs : Real.log t ≤ 21 / 8) :

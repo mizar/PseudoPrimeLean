@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhaseTransfer656
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhaseTail656
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhaseRemainder656
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhaseScalar656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhasePairs644
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhaseTransfer656
 
@@ -137,54 +137,5 @@ theorem quarter_phase_truncations_656 (hRH : RiemannHypothesis) {r T : ℝ} (hr 
     quarter_phase_truncation_lower_656 hRH hm hp hu hz hT (2 * Real.log r)
       (pairedPhase g (fun i ↦ quarterPhaseKernel656 (g i)) (2 * Real.log r)) le_rfl
   linarith only [h, ht]
-
-/-- For every complete height truncation, the phase sum less the scalar
-section 132 remainder satisfies the uniform lower bound. -/
-theorem quarter_phase_with_rem_656 (hRH : RiemannHypothesis) {r T : ℝ} (hr : r ∈ Set.Icc 322 328)
-    (hT : 100 ≤ T) :
-    -(201 / 40000 : ℝ) ≤
-      (∑ ρ ∈ AnalyticNumberTheory.RiemannZeta.zerosUpTo T,
-          (AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℝ) *
-            (Complex.exp (Complex.I * ((2 * Real.log r * ρ.im : ℝ) : ℂ)) *
-                quarterPhaseKernel656 ρ.im).re) -
-        quarterPhaseRem656 r := by
-  exact
-    (quarter_phase_truncations_656 hRH hr hT).trans
-      (sub_le_sub_left (quarter_phase_rem_le_656 hr.1) _)
-
-private theorem phase_re_ge_neg_norm (x t : ℝ) :
-    -‖quarterPhaseKernel656 t‖ ≤
-      (Complex.exp (Complex.I * ((x * t : ℝ) : ℂ)) * quarterPhaseKernel656 t).re := by
-  have h :=
-    (abs_le.mp
-        (Complex.abs_re_le_norm
-          (Complex.exp (Complex.I * ((x * t : ℝ) : ℂ)) * quarterPhaseKernel656 t))).1
-  have hn : ‖Complex.exp (Complex.I * ((x * t : ℝ) : ℂ))‖ = 1 := by
-    rw [Complex.norm_exp]
-    simp only [Complex.mul_re, Complex.I_re, Complex.ofReal_im, zero_mul, mul_zero, sub_zero,
-      Real.exp_zero]
-  simpa only [norm_mul, hn, one_mul] using h
-
-/-- Under RH, the common principal kernel has a phase-independent lower
-bound of minus one fortieth at every complete height truncation above 100. -/
-theorem quarter_phase_uniform_lower_656 (hRH : RiemannHypothesis) {T : ℝ} (hT : 100 ≤ T) (x : ℝ) :
-    (-1 / 40 : ℝ) ≤
-      ∑ ρ ∈ AnalyticNumberTheory.RiemannZeta.zerosUpTo T,
-        (AnalyticNumberTheory.RiemannZeta.riemannZetaZeroMultiplicity ρ : ℝ) *
-          (Complex.exp (Complex.I * ((x * ρ.im : ℝ) : ℂ)) * quarterPhaseKernel656 ρ.im).re := by
-  obtain ⟨g, hm, hp, hu, hz, hlo, hhi⟩ := AnalyticNumberTheory.RiemannZeta.low_zero_100_exists
-  have hs :=
-    Finset.sum_le_sum (s := Finset.univ)
-      (fun i (_ : i ∈ Finset.univ) ↦
-        (neg_le_neg (phase_kernel_norm (g i))).trans (phase_re_ge_neg_norm x (g i)))
-  rw [Finset.sum_neg_distrib] at hs
-  have hlow :
-    (-0.018 : ℝ) ≤
-      2 *
-        ∑ i : Fin 29,
-          (Complex.exp (Complex.I * ((x * g i : ℝ) : ℂ)) * quarterPhaseKernel656 (g i)).re := by
-    linarith only [hs, quarter_low_phase_mass_656 hlo hhi]
-  have h := quarter_phase_truncation_lower_656 hRH hm hp hu hz hT x _ hlow
-  linarith only [h]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

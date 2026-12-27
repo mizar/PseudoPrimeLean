@@ -373,21 +373,4 @@ theorem refined_spline_norm_ge_of_prefix {m : ℕ} (hm : m ≤ 289280) {N₀ : �
     spline_energy_sum refinedSplineSample 289279 refined_spline_start_zero refined_spline_end_zero]
   exact hN.trans (div_le_div_of_nonneg_right (Int.cast_le.mpr h) (by norm_num only))
 
-/-- Summing certified lower bounds for the energies of the first `m`
-cells gives a lower bound on the norm. The certificate may assign zero to
-any skipped cell, including cells crossing a polynomial-piece boundary. -/
-theorem refined_spline_norm_ge_of_cells {m : ℕ} (hm : m ≤ 289280) (lower : ℕ → ℤ)
-    (hcell :
-      ∀ i ∈ Finset.range m,
-        lower i ≤
-          refinedSplineSample i ^ 2 + refinedSplineSample i * refinedSplineSample (i + 1) +
-            refinedSplineSample (i + 1) ^ 2)
-    {N₀ : ℝ}
-    (hbound : N₀ ≤ (↑(∑ i ∈ Finset.range m, lower i : ℤ) : ℝ) / (3 * 10240 * (10 ^ 15 : ℝ) ^ 2)) :
-    N₀ ≤ ∫ u : ℝ, refinedSplineLinear u ^ 2 := by
-  apply refined_spline_norm_ge_of_prefix hm
-  exact
-    hbound.trans
-      (div_le_div_of_nonneg_right (Int.cast_le.mpr (Finset.sum_le_sum hcell)) (by norm_num only))
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

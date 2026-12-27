@@ -7,8 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformPrefixSharp
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformPrefixBounds
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformNarrowBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformKorseltTriple
 
 /-! # Uniform Korselt witnesses with an arbitrary closed cutoff -/
 

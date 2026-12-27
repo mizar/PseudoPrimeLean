@@ -319,38 +319,4 @@ theorem squareRecovery_sum_lower_280 {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤
   have hm := mul_le_mul hc squareMoment_lower.le (by norm_num only) (by linarith only [hc])
   linarith only [hm, hb, h]
 
-/-- The radius-278 specialization of `squareRootWeight_abel_280`. -/
-theorem squareRootWeight_abel {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278) :
-    let V := Real.exp (21 / 16) * r;
-    let f := squareRootWeight r;
-    -(f r * (r + 81 / 100 * Real.sqrt r)) -
-        (∫ t in r..V, deriv f t * (t - 81 / 100 * Real.sqrt t)) ≤
-      ∑ k ∈ Finset.Ioc ⌊r⌋₊ ⌊V⌋₊, f k * ArithmeticFunction.vonMangoldt k :=
-  squareRootWeight_abel_280 hr (hr'.trans (by norm_num only))
-
-/-- The radius-278 specialization of `squareRootWeight_integral_lower_280`. -/
-theorem squareRootWeight_integral_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278) :
-    let V := Real.exp (21 / 16) * r;
-    let f := squareRootWeight r;
-    (∫ t in r..V, f t * (1 - 81 / 100 * (1 / (2 * Real.sqrt t)))) -
-        2 * (81 / 100) * Real.sqrt r * f r ≤
-      ∑ k ∈ Finset.Ioc ⌊r⌋₊ ⌊V⌋₊, f k * ArithmeticFunction.vonMangoldt k :=
-  squareRootWeight_integral_lower_280 hr (hr'.trans (by norm_num only))
-
-/-- The radius-278 specialization of `squareRootWeight_moment_lower_280`. -/
-theorem squareRootWeight_moment_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278) :
-    let V := Real.exp (21 / 16) * r;
-    let f := squareRootWeight r;
-    (1 - 81 / 100 * (1 / (2 * Real.sqrt r))) * (∫ t in r..V, f t) -
-        2 * (81 / 100) * Real.sqrt r * f r ≤
-      ∑ k ∈ Finset.Ioc ⌊r⌋₊ ⌊V⌋₊, f k * ArithmeticFunction.vonMangoldt k :=
-  squareRootWeight_moment_lower_280 hr (hr'.trans (by norm_num only))
-
-/-- The radius-278 specialization of `squareRecovery_sum_lower_280`. -/
-theorem squareRecovery_sum_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278) :
-    21 / 1000 <
-      ∑ k ∈ Finset.Ioc ⌊r⌋₊ ⌊Real.exp (21 / 16) * r⌋₊,
-        squareRootWeight r k * ArithmeticFunction.vonMangoldt k :=
-  squareRecovery_sum_lower_280 hr (hr'.trans (by norm_num only))
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -174,23 +174,6 @@ theorem section99_euler_300 : section99Conductor 300 + 4 * positiveTail570 (300 
     Nat.reduceAdd] at ht
   linarith only [section99_conductor_300, ht]
 
-/-- At square cutoff and radius at least one, the conductor term in the contour formula
-is exactly the closed conductor contribution in (99.12). -/
-private theorem section99_conductor_profile {r : ℝ} (hr : 1 ≤ r) :
-    4 * r * Analysis.rationalPoleProfile 3 (25 / 51) (7 / 5) (r ^ 2)⁻¹ = section99Conductor r := by
-  have hp := zero_lt_one.trans_le hr
-  have hs := sq_pos_of_pos hp
-  rw [quarter_profile_below_one (inv_pos.mpr hs) ((inv_le_one₀ hs).mpr (one_le_pow₀ hr)),
-    Real.log_inv, Real.log_pow, Nat.cast_ofNat, Real.inv_rpow hs.le, ← Real.rpow_neg hs.le, ←
-    Real.rpow_natCast_mul hp.le]
-  have he : r * r ^ ((2 : ℕ) * (-(51 / 50) : ℝ)) = r ^ (-(26 / 25) : ℝ) := by
-    rw [mul_comm, ← Real.rpow_add_one hp.ne']
-    norm_num only
-  unfold section99Conductor
-  linear_combination
-    (4 * (51 / 50) ^ 5 * Real.exp (-(51 / 50) * (14 / 5)) / 120 * (14 / 5 + 2 * Real.log r) ^ 5) *
-      he
-
 /-- The logarithmic slope of the conductor term factors into a positive
 weight and an affine function of the shifted logarithm. -/
 theorem section99_conductor_deriv {r : ℝ} (hr : 0 < r) :
@@ -250,27 +233,6 @@ theorem section99_conductor_slope {r : ℝ} (hr : 292 ≤ r) :
       div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos hW (by linarith only [hl]))
         hp.le
 
-/-- The two rational rows of section 99 give a positive comparison gap
-through radius 300 when the Euler remainder obeys its endpoint slope envelope.
-The bound on E is a hypothesis to be supplied by the analytic estimates. -/
-theorem section99_gap_positive {r E : ℝ} (hu : r ≤ 300)
-    (hE :
-      E ≤
-        if r ≤ 299 then 3.85168 + (2.04 * 3.88866 / 292) * (299 - r)
-        else 3.84649 + (2.04 * 3.85168 / 299) * (300 - r)) :
-    let C : ℝ :=
-      if r ≤ 299 then
-        -0.13 + 0.02549 + 0.09184 + 3 * 0.03434 + 1.113 * 0.002720 + 0.002237 + 0.01154 + 0.02169
-      else
-        -0.125 + 0.02537 + 0.09239 + 3 * 0.03424 + 1.113 * 0.002708 + 0.002229 + 0.01232 + 0.02179
-    0 < -0.0312773 * r + 13.4154 - 0.29136 - 0.0273 - E + C := by
-  intro C
-  by_cases hr : r ≤ 299
-  · simp only [C, ite_eq_left hr] at hE ⊢
-    linarith only [hr, hE]
-  · simp only [C, ite_eq_right hr] at hE ⊢
-    linarith only [hu, hE]
-
 /-- The logarithmic slope inequality in (99.12) bounds E at any interior
 radius by its right endpoint plus a linear correction from the left endpoint. -/
 theorem euler_row_envelope {E : ℝ → ℝ} {a b r M U c : ℝ} (hc : 0 ≤ c) (ha : 0 < a)
@@ -293,85 +255,6 @@ theorem euler_row_envelope {E : ℝ → ℝ} {a b r M U c : ℝ} (hc : 0 ≤ c) 
       (fun t ht ↦ (hd t (interior_subset ht)).differentiableWithinAt) hder r hr b
       (Set.right_mem_Icc.mpr hab) hr.2
   linarith only [h, hu]
-
-/-- Endpoint certificates at 292, 299 and 300 suffice for both affine
-Euler envelopes when E is decreasing and obeys its logarithmic slope bound. -/
-theorem section99_euler_envelope {E : ℝ → ℝ} {r : ℝ} (hr : r ∈ Set.Icc 292 300)
-    (hmono : AntitoneOn E (Set.Icc 292 300)) (hd : ∀ t ∈ Set.Icc 292 300, DifferentiableAt ℝ E t)
-    (hs : ∀ t ∈ Set.Icc 292 300, -(2.04 * E t) ≤ t * deriv E t) (h292 : E 292 ≤ 3.88866)
-    (h299 : E 299 ≤ 3.85168) (h300 : E 300 ≤ 3.84649) :
-    E r ≤
-      if r ≤ 299 then 3.85168 + (2.04 * 3.88866 / 292) * (299 - r)
-      else 3.84649 + (2.04 * 3.85168 / 299) * (300 - r) := by
-  by_cases h : r ≤ 299
-  · rw [ite_eq_left h]
-    have hi : Set.Icc (292 : ℝ) 299 ⊆ Set.Icc 292 300 := Set.Icc_subset_Icc_right (by norm_num only)
-    exact
-      euler_row_envelope (c := 2.04) (by norm_num only) (by norm_num only) ⟨hr.1, h⟩
-        (by norm_num only) h299 h292 (hmono.mono hi) (fun t ht ↦ hd t (hi ht))
-        (fun t ht ↦ hs t (hi ht))
-  · rw [ite_eq_right h]
-    have hi : Set.Icc (299 : ℝ) 300 ⊆ Set.Icc 292 300 := Set.Icc_subset_Icc_left (by norm_num only)
-    exact
-      euler_row_envelope (c := 2.04) (by norm_num only) (by norm_num only) ⟨le_of_not_ge h, hr.2⟩
-        (by norm_num only) h300 h299 (hmono.mono hi) (fun t ht ↦ hd t (hi ht))
-        (fun t ht ↦ hs t (hi ht))
-
-/-- With the section 99 endpoint and slope bounds, the comparison is positive
-on the full closed radius interval, including the common endpoint 299. -/
-theorem section99_gap_of_endpoints {E : ℝ → ℝ} {r : ℝ} (hr : r ∈ Set.Icc 292 300)
-    (hmono : AntitoneOn E (Set.Icc 292 300)) (hd : ∀ t ∈ Set.Icc 292 300, DifferentiableAt ℝ E t)
-    (hs : ∀ t ∈ Set.Icc 292 300, -(2.04 * E t) ≤ t * deriv E t) (h292 : E 292 ≤ 3.88866)
-    (h299 : E 299 ≤ 3.85168) (h300 : E 300 ≤ 3.84649) :
-    let C : ℝ :=
-      if r ≤ 299 then
-        -0.13 + 0.02549 + 0.09184 + 3 * 0.03434 + 1.113 * 0.002720 + 0.002237 + 0.01154 + 0.02169
-      else
-        -0.125 + 0.02537 + 0.09239 + 3 * 0.03424 + 1.113 * 0.002708 + 0.002229 + 0.01232 + 0.02179
-    0 < -0.0312773 * r + 13.4154 - 0.29136 - 0.0273 - E r + C := by
-  exact section99_gap_positive hr.2 (section99_euler_envelope hr hmono hd hs h292 h299 h300)
-
-/-- For a cutoff X above A in the finite psi range, bound its unsigned Euler tail
-by the Abel envelope at A. Taking A = X retains the radius in section 99. -/
-theorem unshifted_tail_upper {A X : ℝ} (hAX : A ≤ X) (ha : 2701 ≤ A) (hbnd : A ≤ 1000000)
-    (hRH : RiemannHypothesis) :
-    (∑' k : { n : ℕ // ⌊X⌋₊ < n },
-        ArithmeticFunction.vonMangoldt k.val * quarterEulerWeight570 k.val) ≤
-      positiveTail570 A := by
-  let s := Finset.Ioc 0 ⌊A⌋₊
-  let w := fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n * quarterEulerWeight570 n
-  let e := fun k : { n : ℕ // ⌊X⌋₊ < n } ↦
-    (⟨k.val, fun h ↦
-        (not_lt_of_ge (Finset.mem_Ioc.mp h).2) ((Nat.floor_mono hAX).trans_lt k.property)⟩ :
-      { n : ℕ // n ∉ s })
-  have hi : Function.Injective e := fun _ _ h ↦
-    Subtype.ext (congrArg (fun k : { n : ℕ // n ∉ s } ↦ k.val) h)
-  have ht : (∑' k : { n : ℕ // ⌊X⌋₊ < n }, w k.val) ≤ ∑' k : { n : ℕ // n ∉ s }, w k.val :=
-    Summable.tsum_le_tsum_of_inj e hi
-      (fun k _ ↦
-        mul_nonneg ArithmeticFunction.vonMangoldt_nonneg
-          (quarter_euler_weight_nonneg_570_all k.val))
-      (fun _ ↦ le_rfl) (quarter_euler_weight_summable_570.subtype _)
-      (quarter_euler_weight_summable_570.subtype _)
-  have hs := quarter_euler_weight_summable_570.sum_add_tsum_subtype_compl s
-  have hb := positive_tail_upper_570 hRH ha hbnd
-  change (∑' n, w n) - (∑ n ∈ s, w n) ≤ positiveTail570 A at hb
-  change (∑ n ∈ s, w n) + (∑' k : { n : ℕ // n ∉ s }, w k.val) = ∑' n, w n at hs
-  exact ht.trans ((le_of_eq (eq_sub_of_add_eq' hs)).trans hb)
-
-/-- At radii from 292 to 300 the conductor and unsigned Euler tail at the square cutoff
-are bounded by the variable-radius envelope of (99.12). -/
-theorem section99_euler_upper {r : ℝ} (hl : 292 ≤ r) (hu : r ≤ 300) (hRH : RiemannHypothesis) :
-    4 * r * Analysis.rationalPoleProfile 3 (25 / 51) (7 / 5) (r ^ 2)⁻¹ +
-        4 *
-          (∑' k : { n : ℕ // ⌊r ^ 2⌋₊ < n },
-            ArithmeticFunction.vonMangoldt k.val * quarterEulerWeight570 k.val) ≤
-      section99Conductor r + 4 * positiveTail570 (r ^ 2) := by
-  have hb : 2701 ≤ r ^ 2 := by nlinarith only [hl, sq_nonneg (r - 292)]
-  have hh := pow_le_pow_left₀ (by linarith only [hl] : 0 ≤ r) hu 2
-  have ht := unshifted_tail_upper (le_refl (r ^ 2)) hb (by linarith only [hh]) hRH
-  rw [section99_conductor_profile (by linarith only [hl])]
-  exact add_le_add_right (mul_le_mul_of_nonneg_left ht (by norm_num only : (0 : ℝ) ≤ 4)) _
 
 /-- For positive x the square-root boundary is a positive combination of moments of
 degrees one and two. The constant coefficient cancels after expanding the tail polynomials. -/
@@ -542,20 +425,6 @@ theorem section99_full_envelope {r : ℝ} (hr : r ∈ Set.Icc 292 300) :
     exact
       quarter_euler_row (by norm_num only) ⟨le_of_not_ge h, hr.2⟩ (by norm_num only)
         section99_euler_299 section99_euler_300
-
-/-- The two section 99 comparisons are positive with the actual conductor
-and closed positive Euler-tail envelope on the full radius interval. -/
-theorem section99_closed_gap {r : ℝ} (hr : r ∈ Set.Icc 292 300) :
-    let C : ℝ :=
-      if r ≤ 299 then
-        -0.13 + 0.02549 + 0.09184 + 3 * 0.03434 + 1.113 * 0.002720 + 0.002237 + 0.01154 + 0.02169
-      else
-        -0.125 + 0.02537 + 0.09239 + 3 * 0.03424 + 1.113 * 0.002708 + 0.002229 + 0.01232 + 0.02179
-    0 <
-      -0.0312773 * r + 13.4154 - 0.29136 - 0.0273 -
-          (section99Conductor r + 4 * positiveTail570 (r ^ 2)) +
-        C := by
-  exact section99_gap_positive hr.2 (section99_full_envelope hr)
 
 /-- With the full first Gamma convolution, the two section 99 scalar
 comparisons close using the signed boundary coefficient -1.517. The low

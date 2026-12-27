@@ -33,22 +33,4 @@ theorem checked_row_mangoldt_eq_log {r : EulerCenterRow} (h : eulerCenterRowChec
   rw [ArithmeticFunction.vonMangoldt_apply_pow (Nat.succ_ne_zero r.k),
     ArithmeticFunction.vonMangoldt_apply_prime (eulerCenterRowCheck_sound h).1]
 
-/-- At a checked prime-power row, a lower logarithm bound for the cutoff
-and a nonnegative retained logarithmic factor give a lower bound for the
-actual weighted Mangoldt term. Use the row's lower and upper log endpoints,
-the exact prime-power Mangoldt value and the logarithm power identity.
-This supplies certified boundary sums for the finite Euler center. -/
-theorem checked_row_weighted_log_lower {r : EulerCenterRow} (h : eulerCenterRowCheck r = true)
-    {x C : ℝ} (hx : 0 < x) (hC : C ≤ Real.log x) (hb : 0 ≤ C - ((r.k + 1 : ℕ) : ℝ) * r.hi) :
-    (r.lo : ℝ) * (C - ((r.k + 1 : ℕ) : ℝ) * r.hi) ≤
-      AnalyticNumberTheory.Arithmetic.logWeightedMangoldtTerm x (r.p ^ (r.k + 1)) := by
-  have hp := (eulerCenterRowCheck_sound h).1
-  have hl := checked_row_log_bounds h
-  have hdiff := sub_le_sub hC (mul_le_mul_of_nonneg_left hl.2 (Nat.cast_nonneg (r.k + 1)))
-  have hm := mul_le_mul hl.1 hdiff hb (Real.log_nonneg (Nat.one_le_cast.mpr hp.one_lt.le))
-  unfold AnalyticNumberTheory.Arithmetic.logWeightedMangoldtTerm
-  rw [checked_row_mangoldt_eq_log h, Nat.cast_pow,
-    Real.log_div hx.ne' (pow_ne_zero _ (Nat.cast_ne_zero.mpr hp.ne_zero)), Real.log_pow]
-  exact hm
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

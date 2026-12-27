@@ -78,18 +78,6 @@ private theorem primeSeed43_checked :
     weightedPrimeTableCheck 77 primeSeed43Weights (primeSeed43Row :: primeSeed43Tail) = true := by
   decide +kernel
 
-/-- The weighted multiset family through budget 77 has exactly 809 members.
-The table and label-invariance theorem provide its cardinality. -/
-theorem primeSeed43_family_card :
-    (weightedPrimeFamily primeSeed43Primes.toFinset primeSeed43Weight 77).card = 809 := by
-  have h :=
-    (weightedPrimeCount_weights_eq_card primeSeed43Weight 77 primeSeed43Primes primeSeed43Weights
-          primeSeed43_labels.1 primeSeed43_labels.2.2 primeSeed43_labels.2.1).symm.trans
-      ((weightedPrimeTableCheck_sound 77 primeSeed43Weights primeSeed43Row primeSeed43Tail
-          primeSeed43_checked 77 (by decide)).symm)
-  change (weightedPrimeFamily primeSeed43Primes.toFinset primeSeed43Weight 77).card = 809 at h
-  exact h
-
 /-- The weighted count through 43 at budget 77 is at least 809. -/
 theorem primeSeed43_count_77 : 809 ≤ weightedPrimeCount id primeSeed43Weights 77 := by
   have h :=

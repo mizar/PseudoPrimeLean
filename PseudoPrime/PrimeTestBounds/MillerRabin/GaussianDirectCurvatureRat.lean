@@ -41,163 +41,6 @@ public theorem gaussian_shift_rat_coeff (Q : Polynomial ℚ) (N : ℕ) (o : ℚ)
   have hji := (Nat.sub_le j i).trans_lt hj'
   simp only [dite_eq_left hji, Option.getD_some, hq j (Nat.le_of_lt_succ hj')]
 
-/-- Reuse the translated row to evaluate the absolute coefficient sum at a width.
-The scan does not reconstruct the translated polynomial. -/
-@[expose]
-public def gaussianAbsRatRow (N : ℕ) (row : Array ℚ) (w : ℚ) : ℚ :=
-  ∑ i ∈ Finset.range (N + 1), |row[i]?.getD 0| * w ^ i
-
-/-- A single translated rational row evaluates all cell-width caps for its polynomial. -/
-private theorem gaussian_abs_rat_row_cast (Q : Polynomial ℚ) (N : ℕ) (o b : ℚ) (q : ℕ → ℚ)
-    (hQ : Q.natDegree ≤ N) (hq : ∀ j ≤ N, q j = Q.coeff j) :
-    (gaussianAbsRatRow N (gaussianShiftRatRow N o q) (b - o) : ℝ) =
-      gaussianShiftedAbsSum (Q.map (Rat.castHom ℝ)) o b := by
-  let P := Q.comp (Polynomial.X + Polynomial.C o)
-  have hp : P.natDegree ≤ N := by
-    refine Polynomial.natDegree_comp_le.trans ?_
-    simpa only [Polynomial.natDegree_X_add_C, mul_one] using hQ
-  have hm :
-    P.map (Rat.castHom ℝ) = (Q.map (Rat.castHom ℝ)).comp (Polynomial.X + Polynomial.C (o : ℝ)) := by
-    simp only [P, Polynomial.map_comp, Polynomial.map_add, Polynomial.map_X, Polynomial.map_C,
-      Rat.coe_castHom]
-  have hr (i : ℕ) (hi : i ∈ Finset.range (N + 1)) :
-    ((gaussianShiftRatRow N o q)[i]?.getD 0 : ℝ) = (P.map (Rat.castHom ℝ)).coeff i := by
-    rw [gaussian_shift_rat_coeff Q N o q hQ hq (Nat.le_of_lt_succ (Finset.mem_range.mp hi)),
-      Polynomial.coeff_map, Rat.coe_castHom]
-  rw [gaussianShiftedAbsSum, ← hm]
-  simp only [gaussianAbsRatRow, Rat.cast_sum, Rat.cast_mul, Rat.cast_abs, Rat.cast_pow,
-    Rat.cast_sub]
-  have he :
-    (∑ i ∈ Finset.range (N + 1),
-        |((gaussianShiftRatRow N o q)[i]?.getD 0 : ℝ)| * ((b : ℝ) - (o : ℝ)) ^ i) =
-      ∑ i ∈ Finset.range (N + 1), |(P.map (Rat.castHom ℝ)).coeff i| * ((b : ℝ) - (o : ℝ)) ^ i := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [hr i hi]
-  rw [he]
-  symm
-  have hd : (P.map (Rat.castHom ℝ)).natDegree ≤ N := Polynomial.natDegree_map_le.trans hp
-  apply Finset.sum_subset (Finset.range_subset_range.mpr (Nat.succ_le_succ hd))
-  intro j _ hj
-  have hz : (P.map (Rat.castHom ℝ)).natDegree < j :=
-    Nat.lt_of_succ_le (Nat.le_of_not_lt fun h ↦ hj (Finset.mem_range.mpr h))
-  rw [Polynomial.coeff_eq_zero_of_natDegree_lt hz, abs_zero, zero_mul]
-
-/-- Compute the signed curvature polynomial coefficient without constructing derivatives. -/
-@[expose]
-public def gaussianCurvRatCoeff (r : ℚ) (p : ℕ → ℚ) (i : ℕ) : ℚ :=
-  (i + 2 : ℕ) * (i + 1 : ℕ) * p (i + 2) - 2 * r * ((i + 1 : ℕ) * p (i + 1)) + r ^ 2 * p i
-
-/-- The fixed-degree curvature compiler computes the second derivative polynomial. -/
-private theorem gaussian_curv_rat_coeff_eq (P : Polynomial ℚ) (r : ℚ) (p : ℕ → ℚ)
-    (hp : ∀ i, p i = P.coeff i) (i : ℕ) :
-    gaussianCurvRatCoeff r p i =
-      (P.derivative.derivative - Polynomial.C (2 * r) * P.derivative +
-            Polynomial.C (r ^ 2) * P).coeff
-        i := by
-  simp only [gaussianCurvRatCoeff, hp, Polynomial.coeff_add, Polynomial.coeff_sub,
-    Polynomial.coeff_C_mul, Polynomial.coeff_derivative, Nat.add_assoc, Nat.cast_add,
-    Nat.cast_ofNat, Nat.cast_one]
-  ring
-
-/-- The rational curvature polynomial maps to the real curvature term of the residual. -/
-private theorem gaussian_curv_poly_map (P : Polynomial ℚ) (r : ℚ) :
-    (P.derivative.derivative - Polynomial.C (2 * r) * P.derivative + Polynomial.C (r ^ 2) * P).map
-        (Rat.castHom ℝ) =
-      gaussianDecayDeriv (r : ℝ) (gaussianDecayDeriv (r : ℝ) (P.map (Rat.castHom ℝ))) := by
-  rw [gaussian_decay_deriv_twice]
-  simp only [Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C,
-    Polynomial.derivative_map, Rat.coe_castHom, Rat.cast_mul, Rat.cast_pow, Rat.cast_ofNat]
-
-/-- The rational scan of a shared curvature row is exactly the real
-coefficient majorant used in the middle-cell proof. -/
-public theorem gaussian_curv_row_cast (P : Polynomial ℚ) (N : ℕ) (r o b : ℚ) (p : ℕ → ℚ)
-    (hP : P.natDegree ≤ N) (hp : ∀ i, p i = P.coeff i) :
-    (gaussianAbsRatRow N (gaussianShiftRatRow N o (gaussianCurvRatCoeff r p)) (b - o) : ℝ) =
-      gaussianShiftedAbsSum (gaussianDecayDeriv r (gaussianDecayDeriv r (P.map (Rat.castHom ℝ)))) o
-        b := by
-  let Q := P.derivative.derivative - Polynomial.C (2 * r) * P.derivative + Polynomial.C (r ^ 2) * P
-  have hd := (Polynomial.natDegree_derivative_le P).trans ((Nat.sub_le _ _).trans hP)
-  have hdd := (Polynomial.natDegree_derivative_le P.derivative).trans ((Nat.sub_le _ _).trans hd)
-  have hQ : Q.natDegree ≤ N := by
-    apply Polynomial.natDegree_add_le_of_degree_le
-    · exact
-        (Polynomial.natDegree_sub_le_of_le hdd ((Polynomial.natDegree_C_mul_le _ _).trans hd)).trans
-          (max_le le_rfl le_rfl)
-    · exact (Polynomial.natDegree_C_mul_le _ _).trans hP
-  have h :=
-    gaussian_abs_rat_row_cast Q N o b (gaussianCurvRatCoeff r p) hQ
-      (fun i _ ↦ gaussian_curv_rat_coeff_eq P r p hp i)
-  simpa only [Q, gaussian_curv_poly_map] using h
-
-/-- A rational bound for the sum of weighted curvature scans is a real
-curvature cap on the cell. The exponential caps are supplied separately. -/
-public theorem gaussian_mid_curv_le_rat {m : ℕ} {s β x : ℝ} {o a b C : ℚ} (hs : s ≤ 0) (hβ : 0 ≤ β)
-    (r E : Fin m → ℚ) (P : Fin m → Polynomial ℚ) (N : ℕ) (p : Fin m → ℕ → ℚ)
-    (hP : ∀ i, (P i).natDegree ≤ N) (hp : ∀ i j, p i j = (P i).coeff j) (hr : ∀ i, 0 ≤ r i)
-    (ho : o ≤ a) (hx : x ∈ Set.Icc (a : ℝ) (b : ℝ)) (hE : ∀ i, Real.exp (-(r i : ℝ) * a) ≤ E i)
-    (hC :
-      (∑ i,
-          E i *
-            gaussianAbsRatRow N (gaussianShiftRatRow N o (gaussianCurvRatCoeff (r i) (p i)))
-              (b - o)) ≤
-        C) :
-    gaussianMidResidualCurv s β (fun i ↦ (r i : ℝ)) (fun i ↦ (P i).map (Rat.castHom ℝ)) x ≤ C := by
-  let B := fun i ↦
-    gaussianAbsRatRow N (gaussianShiftRatRow N o (gaussianCurvRatCoeff (r i) (p i))) (b - o)
-  refine
-    (gaussian_mid_curvature_le hs hβ _ _ (fun i ↦ (E i : ℝ)) (fun i ↦ (B i : ℝ))
-          (fun i ↦ Rat.cast_nonneg.mpr (hr i)) (Rat.cast_le.mpr ho) hx hE ?_).trans
-      ?_
-  · exact fun i ↦ (gaussian_curv_row_cast (P i) N (r i) o b (p i) (hP i) (hp i)).ge
-  · have h : ((∑ i, E i * B i : ℚ) : ℝ) ≤ (C : ℝ) := Rat.cast_le.mpr hC
-    simpa only [Rat.cast_sum, Rat.cast_mul] using h
-
-/-- Fixed-point Horner evaluation encloses the evaluation of the real polynomial
-formed from the same ascending coefficient row. -/
-public theorem gaussian_ratio_horner_contains {G p d : ℤ} {row : List Analysis.IntegerInterval}
-    {coeff : List ℝ} (hG : 0 < G) (hd : 0 < d)
-    (h : List.Forall₂ (fun I x ↦ Analysis.IntegerInterval.Contains I G x) row coeff) :
-    (Analysis.intervalRatioHorner p d row).Contains G
-      ((coeff.foldr (fun c P ↦ Polynomial.C c + Polynomial.X * P) 0).eval ((p : ℝ) / d)) := by
-  have he :
-    ((coeff.foldr (fun c P ↦ Polynomial.C c + Polynomial.X * P) 0).eval ((p : ℝ) / d)) =
-      coeff.foldr (fun c acc ↦ c + (p : ℝ) * acc / d) 0 := by
-    clear h
-    induction coeff with
-    | nil => simp only [List.foldr_nil, Polynomial.eval_zero]
-    | cons c cs ih =>
-      simp only [List.foldr_cons, Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul,
-        Polynomial.eval_X, ih, div_mul_eq_mul_div]
-  rw [he]
-  exact Analysis.interval_ratio_horner_contains hG hd h
-
-/-- Round a common-denominator row outwards at the working integer scale. -/
-@[expose]
-public def gaussianRoundRow (G D : ℤ) (row : List ℤ) : List Analysis.IntegerInterval :=
-  row.map fun c ↦ Analysis.roundedConstant G c D
-
-/-- Each rounded coefficient encloses its value over the common denominator. -/
-private theorem gaussian_round_row_contains {G D : ℤ} (hG : 0 < G) (hD : 0 < D) (row : List ℤ) :
-    List.Forall₂ (fun I x ↦ Analysis.IntegerInterval.Contains I G x) (gaussianRoundRow G D row)
-      (row.map fun c ↦ (c : ℝ) / D) := by
-  induction row with
-  | nil => exact List.Forall₂.nil
-  | cons c cs ih => exact List.Forall₂.cons (Analysis.roundedConstant_contains hG hD) ih
-
-/-- Evaluate a denominator-cleared affine row at the exact local coordinate.
-The row identity connects the rounded calculation to the original polynomial. -/
-public theorem gaussian_affine_horner_contains {G D p d : ℤ} {o w : ℝ} (hG : 0 < G) (hD : 0 < D)
-    (hd : 0 < d) (row : List ℤ) (P : Polynomial ℝ)
-    (hrow :
-      ((row.map fun c ↦ (c : ℝ) / D).foldr (fun c Q ↦ Polynomial.C c + Polynomial.X * Q) 0) =
-        P.comp (Polynomial.X * Polynomial.C w + Polynomial.C o)) :
-    (Analysis.intervalRatioHorner p d (gaussianRoundRow G D row)).Contains G
-      (P.eval (((p : ℝ) / d) * w + o)) := by
-  have h := gaussian_ratio_horner_contains (p := p) hG hd (gaussian_round_row_contains hG hD row)
-  simpa only [hrow, Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_mul,
-    Polynomial.eval_X, Polynomial.eval_C] using h
-
 /-- Build the integer coefficients of substitution by `a + w * X`.
 The powers of both coordinates are computed once for the entire row. -/
 @[expose]
@@ -277,67 +120,6 @@ public theorem gaussian_affine_ratio_coeff (P : Polynomial ℚ) (N : ℕ) (a w d
   · rw [← Nat.choose_eq_fast_choose, Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hij)]
     simp only [Nat.cast_zero, zero_mul, mul_zero]
 
-/-- A checked integer margin gives a lower bound on the real residual
-throughout a cell. The separately rounded loss must bound the chord penalty. -/
-public theorem gaussian_mid_ticks_lower {m : ℕ} {a c x s b β : ℝ} {G l u M loss target : ℤ}
-    (hG : 0 < G) (hM : 0 ≤ M) (r : Fin m → ℝ) (P : Fin m → Polynomial ℝ) (hx : x ∈ Set.Icc a c)
-    (hl : (l : ℝ) / G ≤ gaussianMidResidual s b β r P a)
-    (hu : (u : ℝ) / G ≤ gaussianMidResidual s b β r P c)
-    (hc : ∀ y ∈ Set.Ioo a c, gaussianMidResidualCurv s β r P y ≤ (M : ℝ) / G)
-    (hLoss : (M : ℝ) / G * (c - a) ^ 2 / 8 ≤ (loss : ℝ) / G) (hcheck : target < min l u - loss) :
-    (target : ℝ) / G < gaussianMidResidual s b β r P x := by
-  have hg : (0 : ℝ) < G := Int.cast_pos.mpr hG
-  have hm : (0 : ℝ) ≤ M := Int.cast_nonneg_iff.mpr hM
-  have hcast : (target : ℝ) < min (l : ℝ) (u : ℝ) - (loss : ℝ) := by
-    simpa only [Int.cast_sub, Int.cast_min] using (Int.cast_lt (R := ℝ)).mpr hcheck
-  have hmargin := (div_lt_div_iff_of_pos_right hg).mpr hcast
-  rw [sub_div, ← min_div_div_right hg.le] at hmargin
-  refine hmargin.trans_le ((sub_le_sub_left hLoss _).trans ?_)
-  exact
-    Analysis.cell_lower_of_curvature hx (div_nonneg hm hg.le)
-      (fun y _ ↦ (gaussian_mid_residual_deriv s b β r P y).continuousAt.continuousWithinAt)
-      (fun y _ ↦ gaussian_mid_residual_deriv s b β r P y)
-      (fun y _ ↦ gaussian_mid_residual_curv s β r P y) hc ((min_le_left _ _).trans hl)
-      ((min_le_right _ _).trans hu)
-
-/-- The upper endpoint of the exact-ratio rounding bounds the scaled
-curvature loss in the integer cell comparison. -/
-public theorem gaussian_mid_rounded_loss {G M p d : ℤ} {a c : ℝ} (hG : 0 < G) (hd : 0 < d)
-    (h : (p : ℝ) / d = (c - a) ^ 2 / 8) :
-    (M : ℝ) / G * (c - a) ^ 2 / 8 ≤
-      (((Analysis.IntegerInterval.mk M M).scaleRatio p d).upper : ℝ) / G := by
-  have hm : (Analysis.IntegerInterval.mk M M).Contains G ((M : ℝ) / G) := ⟨le_rfl, le_rfl⟩
-  have hu := (Analysis.IntegerInterval.scaleRatio_contains (p := p) hG hd hm).2
-  rw [mul_comm (p : ℝ), mul_div_assoc, h, ← mul_div_assoc] at hu
-  exact hu
-
-/-- The fixed-point endpoint margin subtracts upper ticks for the costs
-from lower ticks for the conductor contribution and intercept. -/
-@[expose]
-public def gaussianMidEndpointTicks {m : ℕ} (s b Q : ℤ) (T : Fin m → ℤ) : ℤ :=
-  s + b - Q - ∑ i, T i
-
-/-- A normalized decay factor and an inversely normalized polynomial value
-enclose their original product at the working scale. -/
-public theorem gaussian_mid_cost_contains {G : ℤ} {E V : Analysis.IntegerInterval} {k r x v : ℝ}
-    (hG : 0 < G) (hk : k ≠ 0) (he : E.Contains G (k * Real.exp (-r * x)))
-    (hv : V.Contains G (v / k)) :
-    (Analysis.roundedProduct G E V).Contains G (Real.exp (-r * x) * v) := by
-  have h := Analysis.roundedProduct_contains hG he hv
-  rw [← mul_div_assoc, mul_assoc k, mul_comm k, mul_div_cancel_right₀ _ hk] at h
-  exact h
-
-/-- Integer endpoint ticks bound the analytic residual from below, provided
-each of the four groups of ticks has its stated real bound. -/
-public theorem gaussian_mid_endpoint_ticks_le {m : ℕ} {G S B Q : ℤ} {s b β x : ℝ} (r : Fin m → ℝ)
-    (P : Fin m → Polynomial ℝ) (T : Fin m → ℤ) (hs : (S : ℝ) / G ≤ s * Real.exp (x / 2))
-    (hb : (B : ℝ) / G ≤ b) (hq : (β / 4) * x ^ 2 ≤ (Q : ℝ) / G)
-    (ht : ∀ i, Real.exp (-r i * x) * (P i).eval x ≤ (T i : ℝ) / G) :
-    (gaussianMidEndpointTicks S B Q T : ℝ) / G ≤ gaussianMidResidual s b β r P x := by
-  simp only [gaussianMidEndpointTicks, Int.cast_sub, Int.cast_add, Int.cast_sum, sub_div, add_div,
-    Finset.sum_div, gaussianMidResidual, gaussianDecaySum]
-  exact sub_le_sub (sub_le_sub (add_le_add hs hb) hq) (Finset.sum_le_sum fun i _ ↦ ht i)
-
 /-- Compute an upper enclosure for a nonnegative Horner majorant.
 Only the upward rounded endpoint is needed for the curvature penalty. -/
 @[expose]
@@ -370,52 +152,6 @@ public theorem gaussian_abs_horner_le {G p d : ℤ} {row : List ℤ} {coeff : Li
     simp only [gaussianAbsHorner, List.foldr_cons, Int.cast_add, add_div, m,
       Analysis.IntegerInterval.scaleRatio, Analysis.IntegerInterval.scale, ite_eq_left hp,
       mul_comm (p : ℤ), le_refl]
-
-/-- Round a fixed-point product upwards when only an upper bound is needed. -/
-@[expose]
-public def gaussianUpperProduct (G E B : ℤ) : ℤ :=
-  (Analysis.roundInterval G (E * B) (E * B)).upper
-
-/-- Multiply the left exponential cap and the absolute polynomial cap,
-cancelling the common normalization before comparison with the signed term. -/
-private theorem gaussian_curvature_term_le {G E B : ℤ} {k r a x v : ℝ} (hG : 0 < G) (hk : 0 < k)
-    (hr : 0 ≤ r) (ha : a ≤ x) (he : k * Real.exp (-r * a) ≤ (E : ℝ) / G)
-    (hv : |v / k| ≤ (B : ℝ) / G) :
-    -(Real.exp (-r * x) * v) ≤ (gaussianUpperProduct G E B : ℝ) / G := by
-  have hx := Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left ha (neg_nonpos.mpr hr))
-  have he' := (mul_le_mul_of_nonneg_left hx hk.le).trans he
-  have he₀ := (mul_pos hk (Real.exp_pos _)).le.trans he'
-  have hm := mul_le_mul he' hv (abs_nonneg _) he₀
-  rw [abs_div, abs_of_pos hk, ← mul_div_assoc,
-    show k * Real.exp (-r * x) * |v| = Real.exp (-r * x) * |v| * k by ring,
-    mul_div_cancel_right₀ _ hk.ne'] at hm
-  have hp := mul_le_mul_of_nonneg_left (neg_le_abs v) (Real.exp_pos (-r * x)).le
-  rw [mul_neg] at hp
-  have hi : (Analysis.IntegerInterval.mk B B).Contains G ((B : ℝ) / G) := ⟨le_rfl, le_rfl⟩
-  have hu := (Analysis.IntegerInterval.scaleRatio_contains (p := E) hG hG hi).2
-  rw [div_mul_div_comm] at hm
-  rw [← mul_div_assoc, div_div] at hu
-  refine hp.trans (hm.trans ?_)
-  by_cases hE : 0 ≤ E
-  · simpa only [Analysis.IntegerInterval.scaleRatio, Analysis.IntegerInterval.scale, ite_eq_left hE,
-      gaussianUpperProduct] using hu
-  · simpa only [Analysis.IntegerInterval.scaleRatio, Analysis.IntegerInterval.scale,
-      ite_eq_right hE, gaussianUpperProduct] using hu
-
-/-- Upper-rounded normalized term products bound the signed residual curvature
-everywhere to the right of the cell's left endpoint, given the polynomial caps. -/
-public theorem gaussian_mid_curv_le_ticks {m : ℕ} {G : ℤ} {s β a x : ℝ} (hG : 0 < G) (hs : s ≤ 0)
-    (hβ : 0 ≤ β) (ha : a ≤ x) (r k : Fin m → ℝ) (P : Fin m → Polynomial ℝ) (E B : Fin m → ℤ)
-    (hk : ∀ i, 0 < k i) (hr : ∀ i, 0 ≤ r i) (he : ∀ i, k i * Real.exp (-r i * a) ≤ (E i : ℝ) / G)
-    (hv :
-      ∀ i,
-        |(gaussianDecayDeriv (r i) (gaussianDecayDeriv (r i) (P i))).eval x / k i| ≤
-          (B i : ℝ) / G) :
-    gaussianMidResidualCurv s β r P x ≤
-      ((∑ i, gaussianUpperProduct G (E i) (B i) : ℤ) : ℝ) / G := by
-  refine (gaussian_mid_curv_le_decay hs hβ r P x).trans ?_
-  rw [gaussianDecaySum, ← Finset.sum_neg_distrib, Int.cast_sum, Finset.sum_div]
-  exact Finset.sum_le_sum fun i _ ↦ gaussian_curvature_term_le hG (hk i) (hr i) ha (he i) (hv i)
 
 /-- Reconstruct original-coordinate curvature from a polynomial in the
 local coordinate. The factors of `w⁻¹` implement the chain rule. -/
@@ -540,19 +276,6 @@ public theorem gaussian_abs_horner_poly {G p d : ℤ} {N : ℕ} {t : ℝ} (hG : 
   rw [gaussian_horner_ofFn, ← Polynomial.eval_eq_sum_range' hQ] at hbound
   exact hbound
 
-/-- A checked local curvature row bounds the original decay curvature
-at every local coordinate between zero and the rational scan endpoint. -/
-public theorem gaussian_curv_horner_poly {G p d : ℤ} {N : ℕ} {r o w t : ℝ} (hG : 0 < G) (hp : 0 ≤ p)
-    (hd : 0 < d) (ht₀ : 0 ≤ t) (ht₁ : t ≤ (p : ℝ) / d) (P : Polynomial ℝ) (hw : w ≠ 0)
-    (Q : Polynomial ℝ)
-    (hQ : Q = gaussianLocalCurv (P.comp (Polynomial.X * Polynomial.C w + Polynomial.C o)) r w)
-    (hN : Q.natDegree < N) (u : Fin N → ℤ) (hu : ∀ i, |Q.coeff i.val| ≤ (u i : ℝ) / G) :
-    |(gaussianDecayDeriv r (gaussianDecayDeriv r P)).eval (t * w + o)| ≤
-      (gaussianAbsHorner p d (List.ofFn u) : ℝ) / G := by
-  have h := gaussian_abs_horner_poly hG hp hd ht₀ ht₁ Q hN u hu
-  rw [hQ, gaussian_local_curv_eval P r o w t hw] at h
-  exact h
-
 /-- Compute one absolute curvature tick directly from the integer rate and
 width ratios, without reducing a rational number for each coefficient. -/
 @[expose]
@@ -597,65 +320,6 @@ public theorem gaussian_curv_row_eval_le {G rn rd wn wd p d : ℤ} {N : ℕ} {t 
     gaussian_abs_horner_poly hG hp hd ht₀ ht₁ _ hN _
       (fun i ↦ gaussian_curv_row_tick_le hG hrd hwn hwd row Q i.val h)
 
-/-- Round the integer affine numerators at scale `G`, retaining indexed
-access to the complete enclosure row for the curvature calculation. -/
-@[expose]
-public def gaussianAffineRound (G H k : ℤ) (N : ℕ) (a w d : ℤ) (q : ℕ → ℤ) :
-    Array Analysis.IntegerInterval :=
-  (gaussianAffineRatioRow N a w d q).map (fun c ↦ Analysis.roundedConstant G c (H * d ^ N * k))
-
-/-- The shared integer row encloses each normalized affine coefficient,
-including the zero coefficients beyond the degree bound. -/
-public theorem gaussian_affine_round_contains (P : Polynomial ℚ) (N : ℕ) (a w d H k G : ℤ)
-    (q : ℕ → ℤ) (hd : 0 < d) (hH : 0 < H) (hk : 0 < k) (hG : 0 < G) (hP : P.natDegree ≤ N)
-    (hq : ∀ j ≤ N, (q j : ℚ) = (H : ℚ) * P.coeff j) (A : Polynomial ℚ)
-    (hA : A = P.comp (Polynomial.C ((w : ℚ) / d) * Polynomial.X + Polynomial.C ((a : ℚ) / d)))
-    (hN : A.natDegree ≤ N) (i : ℕ) :
-    Analysis.IntegerInterval.Contains ((gaussianAffineRound G H k N a w d q)[i]?.getD ⟨0, 0⟩) G
-      ((A.coeff i : ℝ) / k) := by
-  have hD := mul_pos hH (pow_pos hd N)
-  by_cases hi : i ≤ N
-  · have hi' := Nat.lt_succ_of_le hi
-    have hc := gaussian_affine_ratio_coeff P N a w d H q hd.ne' hP hq hi
-    rw [← hA] at hc
-    have he :
-      (↑((gaussianAffineRatioRow N a w d q)[i]?.getD 0) : ℝ) =
-        ((H : ℝ) * (d : ℝ) ^ N) * (A.coeff i : ℝ) := by
-      have h := congrArg (fun x : ℚ ↦ (x : ℝ)) hc
-      simpa only [Rat.cast_intCast, Rat.cast_mul, Rat.cast_pow] using h
-    have hh :=
-      Analysis.roundedConstant_contains (p := (gaussianAffineRatioRow N a w d q)[i]?.getD 0) hG
-        (mul_pos hD hk)
-    have hDr : (H : ℝ) * (d : ℝ) ^ N ≠ 0 :=
-      mul_ne_zero (Int.cast_ne_zero.mpr hH.ne') (pow_ne_zero _ (Int.cast_ne_zero.mpr hd.ne'))
-    rw [he, Int.cast_mul, Int.cast_mul, Int.cast_pow, mul_div_mul_left _ _ hDr] at hh
-    simpa only [gaussianAffineRound, gaussianAffineRatioRow, gaussianAffineIntRow,
-      Array.getElem?_map, Array.getElem?_ofFn, dite_eq_left hi', Option.map_some,
-      Option.getD_some] using hh
-  · have hn := Nat.lt_of_not_ge hi
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hN.trans_lt hn)]
-    simp only [gaussianAffineRound, gaussianAffineRatioRow, gaussianAffineIntRow,
-      Array.getElem?_map, Array.getElem?_ofFn,
-      dite_eq_right (Nat.not_lt.mpr (Nat.succ_le_of_lt hn)), Option.map_none, Option.getD_none,
-      Rat.cast_zero, zero_div, Analysis.IntegerInterval.Contains, Int.cast_zero, le_refl, and_self]
-
-/-- Multiplying a profile by a constant commutes with the decay derivative. -/
-private theorem gaussian_decay_deriv_C_mul (r k : ℝ) (P : Polynomial ℝ) :
-    gaussianDecayDeriv r (Polynomial.C k * P) = Polynomial.C k * gaussianDecayDeriv r P := by
-  simp only [gaussianDecayDeriv, Polynomial.derivative_mul, Polynomial.derivative_C, zero_mul,
-    zero_add]
-  ring
-
-/-- A normalized local curvature row bounds the original decay curvature
-divided by the same positive normalizing constant. -/
-public theorem gaussian_normal_curv_eval (P : Polynomial ℝ) (k r o w t : ℝ) (hw : w ≠ 0) :
-    (gaussianLocalCurv
-            ((Polynomial.C k⁻¹ * P).comp (Polynomial.X * Polynomial.C w + Polynomial.C o)) r w).eval
-        t =
-      (gaussianDecayDeriv r (gaussianDecayDeriv r P)).eval (t * w + o) / k := by
-  rw [gaussian_local_curv_eval _ r o w t hw, gaussian_decay_deriv_C_mul, gaussian_decay_deriv_C_mul,
-    Polynomial.eval_mul, Polynomial.eval_C, inv_mul_eq_div]
-
 /-- Taking local curvature preserves the degree bound of its source polynomial. -/
 public theorem gaussian_local_curv_degree (Q : Polynomial ℝ) (r w : ℝ) :
     (gaussianLocalCurv Q r w).natDegree ≤ Q.natDegree := by
@@ -667,24 +331,6 @@ public theorem gaussian_local_curv_degree (Q : Polynomial ℝ) (r w : ℝ) :
   exact
     Polynomial.natDegree_add_le_of_degree_le
       ((Polynomial.natDegree_sub_le_of_le hC hD).trans (max_le le_rfl le_rfl)) hDD
-
-/-- Map the rational affine row to the corresponding normalized real profile. -/
-public theorem gaussian_affine_round_real (P : Polynomial ℚ) (N : ℕ) (a w d H k G : ℤ) (q : ℕ → ℤ)
-    (hd : 0 < d) (hH : 0 < H) (hk : 0 < k) (hG : 0 < G) (hP : P.natDegree ≤ N)
-    (hq : ∀ j ≤ N, (q j : ℚ) = (H : ℚ) * P.coeff j) (A : Polynomial ℚ)
-    (hA : A = P.comp (Polynomial.C ((w : ℚ) / d) * Polynomial.X + Polynomial.C ((a : ℚ) / d)))
-    (hN : A.natDegree ≤ N) (i : ℕ) :
-    Analysis.IntegerInterval.Contains ((gaussianAffineRound G H k N a w d q)[i]?.getD ⟨0, 0⟩) G
-      (((Polynomial.C ((k : ℝ)⁻¹) * P.map (Rat.castHom ℝ)).comp
-            (Polynomial.X * Polynomial.C ((w : ℝ) / d) + Polynomial.C ((a : ℝ) / d))).coeff
-        i) := by
-  have h := gaussian_affine_round_contains P N a w d H k G q hd hH hk hG hP hq A hA hN i
-  have hmap := congrArg (Polynomial.map (Rat.castHom ℝ)) hA
-  simp only [Polynomial.map_comp, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C,
-    Polynomial.map_X, Rat.coe_castHom, Rat.cast_div, Rat.cast_intCast] at hmap
-  rw [mul_comm Polynomial.X, Polynomial.C_mul_comp, ← hmap, Polynomial.coeff_C_mul,
-    Polynomial.coeff_map, Rat.coe_castHom, inv_mul_eq_div]
-  exact h
 
 /-- Evaluate a shared array at one rational local coordinate. This is the
 endpoint computation paired with the absolute curvature scan. -/
@@ -714,25 +360,10 @@ public theorem gaussian_row_horner_contains {G p d : ℤ} {N : ℕ} (hG : 0 < G)
   rw [heq, gaussian_horner_ofFn, ← Polynomial.eval_eq_sum_range' hQ] at he
   exact he
 
-/-- The shared coordinate evaluation gives the normalized original profile
-value used in the fixed-point endpoint product. -/
-public theorem gaussian_normal_eval (P : Polynomial ℝ) (k o w t : ℝ) :
-    ((Polynomial.C k⁻¹ * P).comp (Polynomial.X * Polynomial.C w + Polynomial.C o)).eval t =
-      P.eval (t * w + o) / k := by
-  simp only [Polynomial.eval_comp, Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_C,
-    Polynomial.eval_X, inv_mul_eq_div]
-
 /-- Form a rational profile from its integer numerators and common denominator. -/
 @[expose]
 public noncomputable def gaussianIntProfile (N : ℕ) (H : ℤ) (q : ℕ → ℤ) : Polynomial ℚ :=
   ∑ i ∈ Finset.range (N + 1), Polynomial.monomial i ((q i : ℚ) / H)
-
-/-- The profile's degree is bounded by the last index in its source row. -/
-public theorem gaussian_int_profile_degree (N : ℕ) (H : ℤ) (q : ℕ → ℤ) :
-    (gaussianIntProfile N H q).natDegree ≤ N := by
-  apply Polynomial.natDegree_sum_le_of_forall_le
-  intro i hi
-  exact (Polynomial.natDegree_monomial_le _).trans (Nat.le_of_lt_succ (Finset.mem_range.mp hi))
 
 /-- The common-denominator coefficient identity holds without reducing the
 source integer array or evaluating the polynomial. -/
@@ -746,78 +377,5 @@ public theorem gaussian_int_profile_coeff (N : ℕ) (H : ℤ) (q : ℕ → ℤ) 
   · intro b _ hb
     rw [ite_eq_right (Ne.symm hb)]
   · exact fun hn ↦ False.elim (hn (Finset.mem_range.mpr (Nat.lt_succ_of_le hi)))
-
-/-- An integer source row supplies both the endpoint enclosure and the
-curvature enclosure in the shared affine coordinate. -/
-public theorem gaussian_profile_row_bounds (N : ℕ) (G H k a w d rn rd : ℤ) (q : ℕ → ℤ) (hG : 0 < G)
-    (hH : 0 < H) (hk : 0 < k) (hw : 0 < w) (hd : 0 < d) (hrd : 0 < rd) :
-    let P := (gaussianIntProfile N H q).map (Rat.castHom ℝ)
-    let row := gaussianAffineRound G H k N a w d q
-    let o := (a : ℝ) / d
-    let v := (w : ℝ) / d
-    let r := (rn : ℝ) / rd
-    (∀ (p e : ℤ),
-        0 < e → (gaussianRowHorner (N + 1) p e row).Contains G (P.eval ((p : ℝ) / e * v + o) / k)) ∧
-      (∀ (p e : ℤ) (t : ℝ),
-        0 ≤ p →
-          0 < e →
-          0 ≤ t →
-          t ≤ (p : ℝ) / e →
-          |(gaussianDecayDeriv r (gaussianDecayDeriv r P)).eval (t * v + o) / k| ≤
-            (gaussianAbsHorner p e
-                  (List.ofFn fun i : Fin (N + 1) ↦ gaussianCurvRowTick rn rd w d row i.val) :
-                ℝ) /
-              G) := by
-  let R := gaussianIntProfile N H q
-  let P := R.map (Rat.castHom ℝ)
-  let A := R.comp (Polynomial.C ((w : ℚ) / d) * Polynomial.X + Polynomial.C ((a : ℚ) / d))
-  let Q :=
-    (Polynomial.C ((k : ℝ)⁻¹) * P).comp
-      (Polynomial.X * Polynomial.C ((w : ℝ) / d) + Polynomial.C ((a : ℝ) / d))
-  let row := gaussianAffineRound G H k N a w d q
-  have hR := gaussian_int_profile_degree N H q
-  have hP : P.natDegree ≤ N := Polynomial.natDegree_map_le.trans hR
-  have hA : A.natDegree ≤ N := by
-    apply Polynomial.natDegree_comp_le.trans
-    have hf :
-      (Polynomial.C ((w : ℚ) / d) * Polynomial.X + Polynomial.C ((a : ℚ) / d)).natDegree ≤ 1 :=
-      Polynomial.natDegree_add_le_of_degree_le
-        (Polynomial.natDegree_C_mul_le ((w : ℚ) / d) Polynomial.X |>.trans
-          Polynomial.natDegree_X.le)
-        (by
-          rw [Polynomial.natDegree_C]; exact Nat.zero_le 1)
-    exact (Nat.mul_le_mul hR hf).trans_eq (Nat.mul_one N)
-  have hQ : Q.natDegree ≤ N := by
-    apply Polynomial.natDegree_comp_le.trans
-    have hf :
-      (Polynomial.X * Polynomial.C ((w : ℝ) / d) + Polynomial.C ((a : ℝ) / d)).natDegree ≤ 1 :=
-      Polynomial.natDegree_add_le_of_degree_le
-        (Polynomial.natDegree_mul_C_le Polynomial.X ((w : ℝ) / d) |>.trans
-          Polynomial.natDegree_X.le)
-        (by
-          rw [Polynomial.natDegree_C]; exact Nat.zero_le 1)
-    exact
-      (Nat.mul_le_mul ((Polynomial.natDegree_C_mul_le _ P).trans hP) hf).trans_eq (Nat.mul_one N)
-  have hc : ∀ i : ℕ, Analysis.IntegerInterval.Contains (row[i]?.getD ⟨0, 0⟩) G (Q.coeff i) :=
-    gaussian_affine_round_real R N a w d H k G q hd hH hk hG hR
-      (fun j hj ↦ gaussian_int_profile_coeff N H q hH.ne' hj) A rfl hA
-  constructor
-  · intro p e he
-    have h := gaussian_row_horner_contains (p := p) hG he row Q (Nat.lt_succ_of_le hQ) hc
-    rw [show Q.eval ((p : ℝ) / e) = P.eval ((p : ℝ) / e * ((w : ℝ) / d) + (a : ℝ) / d) / k from
-        gaussian_normal_eval _ _ _ _ _] at h
-    exact h
-  · intro p e t hp he ht hte
-    have hn := (gaussian_local_curv_degree Q ((rn : ℝ) / rd) ((w : ℝ) / d)).trans hQ
-    have h := gaussian_curv_row_eval_le hG hrd hw hd hp he ht hte row Q (Nat.lt_succ_of_le hn) hc
-    rw [show
-        (gaussianLocalCurv Q ((rn : ℝ) / rd) ((w : ℝ) / d)).eval t =
-          (gaussianDecayDeriv ((rn : ℝ) / rd) (gaussianDecayDeriv ((rn : ℝ) / rd) P)).eval
-              (t * ((w : ℝ) / d) + (a : ℝ) / d) /
-            k
-        from
-        gaussian_normal_curv_eval _ _ _ _ _ _
-          (div_pos (Int.cast_pos.mpr hw) (Int.cast_pos.mpr hd)).ne'] at h
-    exact h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

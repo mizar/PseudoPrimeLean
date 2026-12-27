@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleSecondMoment
-public import PseudoPrime.LLS.PaperStatements.RationalPoleDoubleAbel
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.LogWeightedSummationByParts
 
 /-! # Double Abel identity for the refined principal sum -/
 

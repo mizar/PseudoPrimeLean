@@ -9,7 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianEulerPolyAbel
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianLaplaceMoment
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevPsiLeeNosal
-import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic.Linarith
 
 /-! # RH upper bounds for polynomial Euler tails -/

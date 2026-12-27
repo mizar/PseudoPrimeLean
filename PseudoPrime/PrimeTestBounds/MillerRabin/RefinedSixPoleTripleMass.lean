@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleZeroEuler
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerTriple
+public import PseudoPrime.AnalyticNumberTheory.Arithmetic.CharacterAmbientTriviality
 
 /-! # Three-character refined zero-mass bound -/
 
@@ -112,35 +113,5 @@ theorem refined_three_mass_of_prime_one {p q r : ℕ} [NeZero p] [NeZero q] [NeZ
       (fun l hl hlX _ ↦ hC l hl hlX) (hS k hk) (Nat.coprime_one_right k) hΛ
   rw [h1, h2, h3, Complex.one_re]
   norm_num only
-
-/-- Given explicit Gamma, universal Euler and finite-prefix bounds, the
-three-character zero-mass estimate has the numerical correction `6.366`
-after accounting for the kernel normalization. The hypotheses isolate the
-remaining numerical certificates needed for the high-range witness bound. -/
-theorem refined_three_mass_numeric {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r)
-    (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hRA : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis a)
-    (hRB : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis b)
-    (hRC : AnalyticNumberTheory.GRH.DirichletRiemannHypothesis c) (hpA : a.IsPrimitive)
-    (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1) (hnC : c ≠ 1)
-    (hiA : a⁻¹ ≠ 1) (hiB : b⁻¹ ≠ 1) (hiC : c⁻¹ ≠ 1) {X : ℝ} (s : Finset ℕ)
-    (hS : ∀ k ∈ s, (k : ℝ) ≤ X) (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1)
-    (hΓ : sixGamma a + sixGamma b + sixGamma c ≤ -(54 / 5 : ℝ) * (27 / 25 : ℝ) ^ 5)
-    (hE :
-      (∑' n : ℕ, ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n) <
-        (53 / 25 : ℝ) * (27 / 25 : ℝ) ^ 5)
-    (hprefix :
-      (223 / 125 : ℝ) * (27 / 25 : ℝ) ^ 5 <
-        ∑ n ∈ s, ArithmeticFunction.vonMangoldt n * refinedSixEulerWeight n) :
-    sixMass a + sixMass b + sixMass c <
-      (3 / 16 : ℝ) * (Real.log p + Real.log q + Real.log r) -
-        (6366 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 5 := by
-  have h :=
-    refined_three_mass_of_prime_one a b c hP hQ hR hRA hRB hRC hpA hpB hpC hnA hnB hnC hiA hiB hiC s
-      hS ht hA hB hC
-  linarith only [h, hΓ, hE, hprefix]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -183,42 +183,6 @@ theorem first_convolution_lower_584 {z : ℝ} (hl : 1412 / 100 ≤ z) (hu : z �
         (show _ ≤ (1750000 : ℝ) by norm_num only [Analysis.logPowerTailPoly, Nat.cast_ofNat]))
       (by norm_num only) (by norm_num only)
 
-/-- For shifted logarithms between 14.12 and 14.22 the first resolvent
-convolution exceeds 0.031. The positive endpoint term dominates the negative
-fifth tail polynomial, bounded at the right endpoint by monotonicity. -/
-theorem first_convolution_lower_600 {z : ℝ} (hl : 1412 / 100 ≤ z) (hu : z ≤ 1422 / 100) :
-    31 / 1000 < ∫ v in Set.Ioi (0 : ℝ), gammaDensity570 v * Real.exp (-(1 / 2) * |v - z|) := by
-  let u := (17 / 18 : ℝ) * z
-  have h0 : 0 ≤ u := by
-    dsimp only [u]; linarith only [hl]
-  have h1 : u ≤ (17 / 18 : ℝ) * (1422 / 100) := by
-    dsimp only [u]; linarith only [hu]
-  have hp :=
-    Analysis.log_power_tail_poly_mono (by norm_num only : (0 : ℝ) < 27 / 25 - 9 / 17) h0 h1 5
-  have hlog :=
-    (Analysis.rationalLogIntervalCheck_sound (N := 1250) (j := 10) (n := 24) (lo := 711 / 100)
-        (hi := 8) (by decide +kernel)).1
-  have hlog' :=
-    (Analysis.rationalLogIntervalCheck_sound (N := 1750000) (j := 21) (n := 24) (lo := 14) (hi :=
-        1439 / 100) (by decide +kernel)).2
-  norm_num only [Rat.cast_div, Rat.cast_ofNat] at hlog hlog'
-  have he :=
-    (Real.le_log_iff_exp_le (by norm_num only : (0 : ℝ) < 1250)).mp
-      (show 9 / 17 * u ≤ Real.log 1250 by
-        dsimp only [u]; linarith only [hu, hlog])
-  have he' :=
-    (Real.log_le_iff_le_exp (by norm_num only : (0 : ℝ) < 1750000)).mp
-      (show Real.log 1750000 ≤ 27 / 25 * u by
-        dsimp only [u]; linarith only [hl, hlog'])
-  have ha := one_div_le_one_div_of_le (Real.exp_pos _) he
-  have hb := one_div_le_one_div_of_le (by norm_num only) he'
-  rw [one_div (Real.exp _), ← Real.exp_neg, ← neg_mul] at ha hb
-  apply
-    convolution_lower_of_endpoints (by linarith only [hl]) ha hb
-      (hp.trans
-        (show _ ≤ (1800000 : ℝ) by norm_num only [Analysis.logPowerTailPoly, Nat.cast_ofNat]))
-      (by norm_num only) (by norm_num only)
-
 /-- The section 99 shifted logarithms admit a common first-convolution
 lower bound. Retaining both signs of the split tail improves the coarse bound. -/
 theorem first_convolution_sharp_600 {z : ℝ} (hl : 14.15 ≤ z) (hu : z ≤ 14.21) :

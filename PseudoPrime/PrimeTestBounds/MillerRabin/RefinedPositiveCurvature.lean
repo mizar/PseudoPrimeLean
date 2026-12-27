@@ -6,10 +6,9 @@ Authors: Mizar
 
 module
 
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCurvatureWindow
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPositiveSigns
 import PseudoPrime.PrimeTestBounds.MillerRabin.PackedLaneSums
-public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPositiveBudgetStream
-import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCurvatureWindow
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPositiveCellDeriv
 
 /-! # Determine the full positive curvature from the slope at five endpoints -/

@@ -64,39 +64,6 @@ theorem quarter_unit_weight_570 :
   have hh := one_div_le_one_div_of_le (by norm_num only) hb
   constructor <;> linarith only [hl, hh]
 
-/-- At radii from 278 to 285 the normalized psi boundary exceeds -0.1191.
-The one-third finite psi estimate applies on the whole square-radius interval. -/
-theorem quarter_psi_boundary_570 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 285) :
-    -(1191 / 10000) <
-      4 * (quarterKernel570.transform 1).re *
-          (Chebyshev.psi (r ^ 2) - r ^ 2 + Real.log (2 * Real.pi)) /
-        r := by
-  have hr : 0 < r := by linarith only [hl]
-  have hp :=
-    AnalyticNumberTheory.JointChebyshev.psi_third_window (x := r ^ 2)
-      ((by norm_num only : (71539 : ℝ) ≤ 278 ^ 2).trans (pow_le_pow_left₀ (by norm_num only) hl 2))
-      ((pow_le_pow_left₀ hr.le hu 2).trans_lt (by norm_num only))
-  rw [Real.sqrt_sq hr.le] at hp
-  obtain ⟨hw, hW⟩ := quarter_unit_weight_570
-  have hw0 : 0 ≤ (quarterKernel570.transform 1).re := by linarith only [hw]
-  have hpsi := mul_le_mul_of_nonneg_left hp hw0
-  have hlog := mul_le_mul hw.le Analysis.log_two_mul_pi_gt.le (by norm_num only) hw0
-  apply (lt_div_iff₀ hr).mpr
-  nlinarith only [hpsi, hlog, mul_lt_mul_of_pos_right hW hr, hu]
-
-/-- The main term together with the psi boundary exceeds 0.717289 r - 0.1191
-throughout the radius interval used for log 556 to 570. -/
-theorem quarter_principal_boundary_570 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 285) :
-    717289 / 1000000 * r - 1191 / 10000 <
-      r *
-          (4 * (∫ u : ℝ in (0 : ℝ)..1, (quarterKernel570.transform u).re / Real.sqrt u) -
-            (quarterKernel570.function (1 / 2)).re) +
-        4 * (quarterKernel570.transform 1).re *
-            (Chebyshev.psi (r ^ 2) - r ^ 2 + Real.log (2 * Real.pi)) /
-          r := by
-  have hm := mul_lt_mul_of_pos_right quarter_principal_delta_570 (by linarith only [hl] : 0 < r)
-  linarith only [hm, quarter_psi_boundary_570 hl hu]
-
 private theorem fifth_profile_antitone :
     AntitoneOn (fun t : ℝ ↦ t ^ 5 * Real.exp (-t)) (Set.Ici 5) := by
   have hd (t : ℝ) :=
@@ -164,22 +131,6 @@ theorem quarter_reflected_weight_570 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 285)
   norm_num only [Nat.factorial, Nat.reduceMul, Nat.reduceSub, Nat.cast_ofNat]
   change _ < t ^ 5 * Real.exp (-t) / 120 ∧ t ^ 5 * Real.exp (-t) / 120 < _
   constructor <;> linarith only [h1, h2, hA, hB]
-
-/-- Including the reflected logarithmic boundary costs less than 0.135651 in total
-relative to the certified linear main term at every radius from 278 to 285. -/
-theorem quarter_main_reflected_570 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 285) :
-    717289 / 1000000 * r - 135651 / 1000000 <
-      r *
-            (4 * (∫ u : ℝ in (0 : ℝ)..1, (quarterKernel570.transform u).re / Real.sqrt u) -
-              (quarterKernel570.function (1 / 2)).re) +
-          4 * (quarterKernel570.transform 1).re *
-              (Chebyshev.psi (r ^ 2) - r ^ 2 + Real.log (2 * Real.pi)) /
-            r -
-        3 * Real.log (2 * Real.pi) * (quarterKernel570.transform (1 / r ^ 2)).re := by
-  obtain ⟨hb, hB⟩ := quarter_reflected_weight_570 hl hu
-  have h :=
-    mul_le_mul Analysis.log_two_mul_pi_lt.le hB.le (by linarith only [hb]) (by norm_num only)
-  linarith only [quarter_principal_boundary_570 hl hu, h]
 
 /-- At radii from 278 to 285 the normalized psi boundary exceeds -0.1191.
 The one-third finite psi estimate applies on the whole square-radius interval. -/

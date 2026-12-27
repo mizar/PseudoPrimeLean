@@ -59,35 +59,6 @@ private theorem appendix_gamma_kernel_quarter {y : ℝ} (hy : 0 < y) :
   have hm := mul_le_mul_of_nonneg_right hgeom (mul_nonneg (sq_nonneg x) (sub_nonneg.mpr hx₁.le))
   linarith only [hm]
 
-/-- A weighted difference bound with constant `K` bounds the absolute
-Gamma remainder by `K / 2` times the decay at the cutoff. -/
-private theorem appendix_gamma_integral_half {G : ℝ → ℝ} {K S : ℝ} (hK : 0 ≤ K)
-    (hdiff : ∀ y > 0, |G S - G (S - y)| ≤ 2 * K * Real.exp (-S / 2) * (Real.exp (y / 2) - 1)) :
-    |∫ y in Set.Ioi (0 : ℝ), splineGammaRemainderKernel y * (G S - G (S - y))| ≤
-      K / 2 * Real.exp (-S / 2) := by
-  let a := 2 * K * Real.exp (-S / 2)
-  have ha : 0 ≤ a := mul_nonneg (mul_nonneg zero_le_two hK) (Real.exp_nonneg _)
-  have hdom :
-    ∀ᵐ y ∂MeasureTheory.volume.restrict (Set.Ioi (0 : ℝ)),
-      ‖splineGammaRemainderKernel y * (G S - G (S - y))‖ ≤ (a / 4) * Real.exp (-y) :=
-    (MeasureTheory.ae_restrict_mem measurableSet_Ioi).mono fun y hy ↦ by
-      have hk := (spline_gamma_kernel_mul_le hy).1
-      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hk]
-      calc
-        _ ≤ splineGammaRemainderKernel y * (a * (Real.exp (y / 2) - 1)) :=
-          mul_le_mul_of_nonneg_left (hdiff y hy) hk
-        _ = a * (splineGammaRemainderKernel y * (Real.exp (y / 2) - 1)) := by ring
-        _ ≤ a * (Real.exp (-y) / 4) :=
-          mul_le_mul_of_nonneg_left (appendix_gamma_kernel_quarter hy) ha
-        _ = _ := by ring
-  have hb :=
-    MeasureTheory.norm_integral_le_of_norm_le ((integrableOn_exp_neg_Ioi 0).const_mul (a / 4)) hdom
-  rw [Real.norm_eq_abs, MeasureTheory.integral_const_mul, integral_exp_neg_Ioi_zero, mul_one] at hb
-  exact
-    hb.trans_eq
-      (by
-        dsimp only [a]; ring)
-
 /-- The omitted positive pole tail is bounded by the weighted remainder
 height times the exponential decay at the cutoff. -/
 private theorem appendix_pole_tail_le {M S : ℝ}
@@ -224,40 +195,5 @@ theorem refined_zeta_lower_of_gamma_bound (hRH : RiemannHypothesis) {X M B : ℝ
   rw [hroot] at ht
   dsimp only [S] at ht hb ⊢
   linarith only [hz, ht, hg, hb]
-
-/-- The Appendix A prime-power lower bound at an arbitrary positive cutoff
-follows from a weighted height, a weighted difference bound, and the
-inverse-square Fourier budget. The pole and Gamma error is `(2 * M + K / 2) / sqrt X`. -/
-theorem refined_zeta_lower_of_weighted_bounds (hRH : RiemannHypothesis) {X M K : ℝ} (hX : 0 < X)
-    (hK : 0 ≤ K) (hsize : ∀ u ≥ Real.log X, |refinedAppendixRemainder u| ≤ M * Real.exp (-u / 2))
-    (hdiff :
-      ∀ y > 0,
-        |refinedAppendixRemainder (Real.log X) - refinedAppendixRemainder (Real.log X - y)| ≤
-          2 * K * Real.exp (-Real.log X / 2) * (Real.exp (y / 2) - 1))
-    (hF :
-      ∀ t : ℝ,
-        ‖splineAngularFourier (refinedAppendixZetaTest (Real.log X)) t‖ ≤
-          (3800 / 231) / (1 / 4 + t ^ 2)) :
-    (refinedAppendixMass - refinedAppendixJump) * Real.sqrt X -
-        (0.38 + (2 * M + K / 2) * Real.exp (-Real.log X / 2)) ≤
-      ∑' m : ℕ,
-        (ArithmeticFunction.vonMangoldt m / Real.sqrt m) *
-          refinedAppendixZetaTest (Real.log X) (Real.log m) := by
-  refine
-    refined_zeta_lower_of_gamma_bound hRH hX hsize ?_ (appendix_gamma_integral_half hK hdiff) hF
-  let S := Real.log X
-  let d (y : ℝ) := refinedAppendixRemainder S - refinedAppendixRemainder (S - y)
-  have hG := continuous_refined_appendix_remainder refined_boundary_controls_certified
-  have hq : Measurable splineGammaRemainderKernel := by
-    unfold splineGammaRemainderKernel; fun_prop
-  have hd : Continuous d := continuous_const.sub (hG.comp (continuous_const.sub continuous_id))
-  have hdom :
-    MeasureTheory.IntegrableOn (fun y ↦ (2 * K * Real.exp (-S / 2)) * Real.exp (-2 * y))
-      (Set.Ioi 0) :=
-    (integrableOn_exp_mul_Ioi (by norm_num only : (-2 : ℝ) < 0) 0).const_mul _
-  exact
-    hdom.mono' (hq.mul hd.measurable).aestronglyMeasurable
-      ((MeasureTheory.ae_restrict_mem measurableSet_Ioi).mono fun y hy ↦
-        spline_gamma_dom hK hy (hdiff y hy))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

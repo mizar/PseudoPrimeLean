@@ -125,22 +125,4 @@ theorem refined_full_error_identity {x : ℝ} (hx : 0 < x) :
     ← sq, Real.sq_sqrt hx.le]
   ring
 
-/-- Under RH and at scale at least one, the full principal series differs from its
-half-point main term by at most the explicit sharp error. Apply the integral bound and
-normalize by the positive square root of the scale. -/
-theorem refined_full_sharp_error (hRH : RiemannHypothesis) {x : ℝ} (hx : 1 ≤ x) :
-    |(∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) x n).re -
-          Real.sqrt x * (refinedSixPoleKernel.function (1 / 2)).re| ≤
-      (231 / 5000 : ℝ) * (6889 / 2700) +
-        ((1839 / 1000 : ℝ) * (Real.log x + 21 / 8) + 2) *
-            ((918330048 / 17682025 : ℝ) * Real.exp (-(21 / 16 : ℝ))) /
-          Real.sqrt x := by
-  have hx0 : 0 < x := zero_lt_one.trans_le hx
-  have hs : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx0
-  rw [refined_full_error_identity hx0, abs_div, abs_of_pos hs]
-  apply (div_le_iff₀ hs).mpr
-  have h := refined_sharp_integral_explicit hRH hx (Real.exp_pos (21 / 8 : ℝ)).le le_rfl
-  convert h using 1
-  rw [add_mul, div_mul_cancel₀ _ hs.ne', mul_right_comm]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

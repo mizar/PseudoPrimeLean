@@ -140,26 +140,6 @@ private theorem tail_mass_split :
     intervalIntegral.integral_of_le hb]
   exact hfull
 
-/-- A rational lower bound for the normalized principal tail mass,
-obtained from the exact cutoff moment and two exponential Taylor bounds. -/
-theorem quarter_tail_mass_lower_663 : (0.088044185448 : ℝ) ≤ quarterTailMass663 := by
-  have hp := profile_exp_error (21 / 16 : ℚ) (by norm_num only)
-  have hn := profile_exp_error (-(231 / 80 : ℚ)) (by norm_num only)
-  have hpQ : (3.71545073794110 : ℚ) ≤ profileExpTaylor (21 / 16) - 1 / 10 ^ 16 := by decide +kernel
-  have hnQ : profileExpTaylor (-(231 / 80)) + 1 / 10 ^ 16 ≤ (0.05571532696350 : ℚ) := by
-    decide +kernel
-  have hpR := (Rat.cast_le (K := ℝ)).mpr hpQ
-  have hnR := (Rat.cast_le (K := ℝ)).mpr hnQ
-  norm_num only [Rat.cast_ofScientific, Rat.cast_add, Rat.cast_sub, Rat.cast_neg, Rat.cast_div,
-    Rat.cast_pow, Rat.cast_ofNat] at hp hn hpR hnR
-  have h := tail_mass_split
-  rw [quarterKernel656, LLS.PaperStatements.rationalPole_half_value,
-    LLS.PaperStatements.rationalPole_cutoff_moment _ _ _ _ (by norm_num only)] at h
-  norm_num only [Nat.reduceMul, Nat.reduceSub, Nat.reduceAdd, Finset.sum_range_succ,
-    Finset.sum_range_zero, Nat.choose_zero_right, Nat.choose_self, Nat.choose_one_right, Nat.choose,
-    Nat.factorial, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one] at h
-  linarith only [h, hpR, hnR, (abs_le.mp hp).1, (abs_le.mp hn).2]
-
 /-- The normalized forward mass is at most 0.089. The normalized total
 mass and the same Taylor certificates give the opposite side of the enclosure. -/
 theorem quarter_tail_mass_upper_663 : quarterTailMass663 ≤ (0.089 : ℝ) := by
@@ -179,69 +159,6 @@ theorem quarter_tail_mass_upper_663 : quarterTailMass663 ≤ (0.089 : ℝ) := by
     Finset.sum_range_zero, Nat.choose_zero_right, Nat.choose_self, Nat.choose_one_right, Nat.choose,
     Nat.factorial, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one] at h
   linarith only [h, hpR, hnR, (abs_le.mp hp).2, (abs_le.mp hn).1]
-
-/-- The principal integral cancels the positive half-point residue and
-the linear principal coefficient, leaving only the signed Abel errors. -/
-theorem quarter_principal_integral_cancel_663 {r : ℝ} (hr : 0 < r) :
-    let x := r ^ 2
-    4 * (∫ t in x..x * Real.exp (21 / 8), quarterWeight656 x t) -
-          3 * ((11 / 10 : ℝ) ^ 5 / (8 / 5) ^ 6 * Real.exp (21 / 16)) * r +
-        0.71780481 * r <
-      0 := by
-  intro x
-  let b := Real.exp (21 / 8 : ℝ)
-  have hb : 1 ≤ b := Real.one_le_exp (by norm_num only)
-  have hx : 0 < x := sq_pos_of_pos hr
-  have hs := quarter_scale_integral_656 hx hx (le_mul_of_one_le_right hx.le hb) le_rfl
-  rw [div_self hx.ne', mul_div_cancel_left₀ _ hx.ne', Real.sqrt_sq hr.le] at hs
-  change _ = r * quarterTailMass663 at hs
-  have hδ := mul_lt_mul_of_pos_right quarter_principal_delta_656 hr
-  have hhalf :
-    (quarterKernel656.function (1 / 2)).re * r =
-      ((11 / 10 : ℝ) ^ 5 / (8 / 5) ^ 6 * Real.exp (21 / 16)) * r := by
-    rw [quarterKernel656, LLS.PaperStatements.rationalPole_half_value]
-    norm_num only [Nat.reduceMul, Nat.reduceSub, Nat.reduceAdd]
-    ring
-  dsimp only [x] at hs ⊢
-  nlinarith only [hs, hδ, hhalf, congrArg (fun z : ℝ ↦ r * z) tail_mass_split]
-
-/-- The final arithmetic comparison retains the signed cutoff and
-derivative terms, the inverse-scale conductor and the negative pole. -/
-theorem quarter_signed_comparison_663 {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
-    {a : DirichletCharacter ℂ p} {b : DirichletCharacter ℂ q} {c : DirichletCharacter ℂ k}
-    (ha : a.IsPrimitive ∧ a ≠ 1 ∧ a⁻¹ = a ∧ a.Even) (hb : b.IsPrimitive ∧ b ≠ 1 ∧ b⁻¹ = b ∧ b.Even)
-    (hc : c.IsPrimitive ∧ c ≠ 1 ∧ c⁻¹ = c ∧ c.Even) (hp : 2 ≤ p) (hq : 2 ≤ q) (hk : 2 ≤ k)
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {r : ℝ}
-    (hr : r ∈ Set.Icc 328 (663 / 2)) (hL : Real.log p + Real.log q + Real.log k = 4 * r)
-    (ht : ∀ n : ℕ, (a n).re + (b n).re + (c n).re ∈ Set.Icc (-1) 3)
-    (hpa : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → a n = 1)
-    (hpb : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → b n = 1)
-    (hpc : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → c n = 1) (K : Finset ℕ)
-    (hK : ∀ n ∈ K, r ^ 2 < (n : ℝ)) (hU : ∀ n ∈ K, Real.log ((n : ℝ) / r ^ 2) ≤ 21 / 8)
-    (hpow : ∀ n ∈ K, ∃ p k : ℕ, p.Prime ∧ 2 ≤ k ∧ n = p ^ k) :
-    let x := r ^ 2
-    let z := (11 / 10 : ℝ) * (21 / 8 + 2 * Real.log r)
-    (∑ n ∈ K, 4 * (ArithmeticFunction.vonMangoldt n * quarterWeight656 x n)) <
-      -4 * (Chebyshev.psi x - x) * quarterWeight656 x x -
-            4 *
-              (∫ t in x..x * Real.exp (21 / 8),
-                (Chebyshev.psi t - t) * deriv (quarterWeight656 x) t) +
-          4 * r * (z ^ 5 * Real.exp (-z) / 120) -
-        3 * (((11 / 10 : ℝ) ^ 5 / (3 / 5) ^ 6) * Real.exp (-(21 / 16)) / r) -
-        1.49369637 -
-        0.0219746789 * (663 / 2 - r) := by
-  intro x z
-  have hr₀ : 0 < r := by linarith only [hr.1]
-  have hr₁ : 1 ≤ r := by linarith only [hr.1]
-  have hs := quarter_scalar_comparison_663 ha hb hc hp hq hk hG hr hL ht hpa hpb hpc K hK hU hpow
-  have hA := quarter_principal_abel_663 (sq_pos_of_pos hr₀)
-  have hI := quarter_principal_integral_cancel_663 hr₀
-  have hP := main_poles_656 hr₀
-  have hC := main_conductor_656 hr₁
-  dsimp only at hs hA hI hP hC
-  rw [hA, hC, hP.1, hP.2] at hs
-  dsimp only [x, z]
-  linarith only [hs, hI]
 
 private theorem main_conductor_antitone :
     AntitoneOn (fun r : ℝ ↦ 4 * r * (quarterKernel656.transform (r ^ 2)⁻¹).re) (Set.Ici 328) := by
@@ -315,53 +232,6 @@ private theorem negative_pole_lower :
   norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_sub, Rat.cast_pow, Rat.cast_ofNat] at h hc
   linarith only [(abs_le.mp h).1, hc]
 
-/-- On all section 137 radii, the conductor, negative half-point pole
-and constant term together cost at most 0.081415. -/
-theorem quarter_main_scalar_box_663 {r : ℝ} (hr : r ∈ Set.Icc 328 (663 / 2)) :
-    let z := (11 / 10 : ℝ) * (21 / 8 + 2 * Real.log r)
-    4 * r * (z ^ 5 * Real.exp (-z) / 120) -
-        3 * (((11 / 10 : ℝ) ^ 5 / (3 / 5) ^ 6) * Real.exp (-(21 / 16)) / r) -
-        1.49369637 ≤
-      0.081415 - (if 1319 / 4 ≤ r then 0.004377 else 0) := by
-  intro z
-  have hr₀ : 0 < r := by linarith only [hr.1]
-  have hp :=
-    (div_le_div_of_nonneg_left (by norm_num only : (0 : ℝ) ≤ 9.29061) hr₀ hr.2).trans
-      (div_le_div_of_nonneg_right negative_pole_lower hr₀.le)
-  have hc := quarter_main_conductor_box_663 hr.1
-  rw [main_conductor_656 (by linarith only [hr.1] : 1 ≤ r)] at hc
-  dsimp only [z]
-  linarith only [hc, hp]
-
-/-- The main kernel constants are absorbed into a uniform scalar cost.
-Only the signed Abel contribution remains to be compared with the recovered powers. -/
-theorem quarter_numeric_comparison_663 {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
-    {a : DirichletCharacter ℂ p} {b : DirichletCharacter ℂ q} {c : DirichletCharacter ℂ k}
-    (ha : a.IsPrimitive ∧ a ≠ 1 ∧ a⁻¹ = a ∧ a.Even) (hb : b.IsPrimitive ∧ b ≠ 1 ∧ b⁻¹ = b ∧ b.Even)
-    (hc : c.IsPrimitive ∧ c ≠ 1 ∧ c⁻¹ = c ∧ c.Even) (hp : 2 ≤ p) (hq : 2 ≤ q) (hk : 2 ≤ k)
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {r : ℝ}
-    (hr : r ∈ Set.Icc 328 (663 / 2)) (hL : Real.log p + Real.log q + Real.log k = 4 * r)
-    (ht : ∀ n : ℕ, (a n).re + (b n).re + (c n).re ∈ Set.Icc (-1) 3)
-    (hpa : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → a n = 1)
-    (hpb : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → b n = 1)
-    (hpc : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → c n = 1) (K : Finset ℕ)
-    (hK : ∀ n ∈ K, r ^ 2 < (n : ℝ)) (hU : ∀ n ∈ K, Real.log ((n : ℝ) / r ^ 2) ≤ 21 / 8)
-    (hpow : ∀ n ∈ K, ∃ p k : ℕ, p.Prime ∧ 2 ≤ k ∧ n = p ^ k) :
-    let x := r ^ 2
-    (∑ n ∈ K, 4 * (ArithmeticFunction.vonMangoldt n * quarterWeight656 x n)) <
-      -4 * (Chebyshev.psi x - x) * quarterWeight656 x x -
-            4 *
-              (∫ t in x..x * Real.exp (21 / 8),
-                (Chebyshev.psi t - t) * deriv (quarterWeight656 x) t) +
-          0.081415 -
-        0.0219746789 * (663 / 2 - r) -
-        (if 1319 / 4 ≤ r then 0.004377 else 0) := by
-  intro x
-  have h := quarter_signed_comparison_663 ha hb hc hp hq hk hG hr hL ht hpa hpb hpc K hK hU hpow
-  have hB := quarter_main_scalar_box_663 hr
-  dsimp only [x] at h hB ⊢
-  linarith only [h, hB]
-
 /-- On the forward tail the shifted coordinate is at most 231/80.
 The fifth-power term therefore cannot outweigh the negative fourth-power term. -/
 theorem quarter_tail_weight_deriv_nonpos_663 {x t : ℝ} (hx : 0 < x)
@@ -385,56 +255,6 @@ theorem quarter_tail_weight_deriv_nonpos_663 {x t : ℝ} (hx : 0 < x)
     have h := mul_nonpos_of_nonneg_of_nonpos (pow_nonneg hv.1 4) hpoly
     nlinarith only [mul_nonpos_of_nonneg_of_nonpos hf h]
   exact nonpos_of_mul_nonpos_right hh ht₀
-
-/-- The signed derivative contribution is bounded by the integral of a
-majorant for the Chebyshev error, weighted by the negative kernel derivative. -/
-theorem quarter_tail_error_majorant_663 {x : ℝ} (hx : 0 < x) {E : ℝ → ℝ}
-    (hE : ∀ t ∈ Set.Icc x (x * Real.exp (21 / 8)), Chebyshev.psi t - t ≤ E t)
-    (hi :
-      IntervalIntegrable (fun t ↦ (Chebyshev.psi t - t) * deriv (quarterWeight656 x) t)
-        MeasureTheory.volume x (x * Real.exp (21 / 8)))
-    (hI :
-      IntervalIntegrable (fun t ↦ E t * deriv (quarterWeight656 x) t) MeasureTheory.volume x
-        (x * Real.exp (21 / 8))) :
-    -(∫ t in x..x * Real.exp (21 / 8), (Chebyshev.psi t - t) * deriv (quarterWeight656 x) t) ≤
-      -(∫ t in x..x * Real.exp (21 / 8), E t * deriv (quarterWeight656 x) t) := by
-  have hy := le_mul_of_one_le_right hx.le (Real.one_le_exp (by norm_num only : (0 : ℝ) ≤ 21 / 8))
-  apply neg_le_neg
-  exact
-    intervalIntegral.integral_mono_on hy hI hi fun t ht ↦
-      mul_le_mul_of_nonpos_right (hE t ht) (quarter_tail_weight_deriv_nonpos_663 hx ht)
-
-/-- A constant signed Chebyshev bound on a subinterval costs that constant
-times the drop in the kernel weight. This applies to each certified interval. -/
-theorem quarter_tail_error_cell_663 {x a b C : ℝ} (hx : 0 < x) (ha : x ≤ a) (hab : a ≤ b)
-    (hb : b ≤ x * Real.exp (21 / 8)) (hψ : ∀ t ∈ Set.Icc a b, Chebyshev.psi t - t ≤ C) :
-    -(∫ t in a..b, (Chebyshev.psi t - t) * deriv (quarterWeight656 x) t) ≤
-      C * (quarterWeight656 x a - quarterWeight656 x b) := by
-  have hsub : Set.Icc a b ⊆ Set.Ioi 0 := fun _ h ↦ hx.trans_le (ha.trans h.1)
-  have hs := weight_smooth_656 hx
-  have hc : ContinuousOn (deriv (quarterWeight656 x)) (Set.Icc a b) :=
-    (hs.continuousOn_deriv_of_isOpen isOpen_Ioi (by decide)).mono hsub
-  have hψI : IntervalIntegrable Chebyshev.psi MeasureTheory.volume a b :=
-    Chebyshev.psi_mono.intervalIntegrable
-  have hi := hψI.sub (continuous_id.intervalIntegrable a b)
-  have hI := hi.mul_continuousOn (by simpa only [Set.uIcc_of_le hab] using hc)
-  have hD : IntervalIntegrable (deriv (quarterWeight656 x)) MeasureTheory.volume a b :=
-    (intervalIntegrable_iff_integrableOn_Icc_of_le hab).2 hc.integrableOn_Icc
-  have hC := hD.const_mul C
-  have hm :=
-    intervalIntegral.integral_mono_on hab hC hI fun t ht ↦
-      mul_le_mul_of_nonpos_right (hψ t ht)
-        (quarter_tail_weight_deriv_nonpos_663 hx ⟨ha.trans ht.1, ht.2.trans hb⟩)
-  have hd :
-    (∫ t in a..b, deriv (quarterWeight656 x) t) = quarterWeight656 x b - quarterWeight656 x a := by
-    apply intervalIntegral.integral_deriv_eq_sub
-    · intro t ht
-      have ht' := hsub ((Set.uIcc_of_le hab) ▸ ht)
-      exact (hs.differentiableOn (by decide) t ht').differentiableAt (isOpen_Ioi.mem_nhds ht')
-    · exact (intervalIntegrable_iff_integrableOn_Icc_of_le hab).2 hc.integrableOn_Icc
-  rw [intervalIntegral.integral_const_mul, hd] at hm
-  simp only [id_eq] at hm
-  linarith only [hm]
 
 private theorem main_conductor_k197_endpoint :
     4 * (6643 / 20 : ℝ) * (quarterKernel656.transform ((6643 / 20 : ℝ) ^ 2)⁻¹).re ≤ 1.64886 := by

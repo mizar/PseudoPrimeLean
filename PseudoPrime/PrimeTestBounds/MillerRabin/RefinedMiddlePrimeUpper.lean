@@ -962,41 +962,4 @@ theorem refined_mid_arch_of_gamma {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero 
   have hm := refined_mid_mirror_nonneg hn ho hu hprod hp hq hr hX₀ hS hpass
   exact refined_mid_arch_of_gamma_mirror hp hq hr hX hL hc hS ((sub_le_self _ hm).trans hΓ)
 
-/-- Above logarithmic cutoff 28.251, the certified tail and Gamma bound
-give a signed prime-sum correction of `-153.949 + 3.164 max (50 - log X) 0`.
-The mirror is nonnegative and the correlation deficit vanishes. -/
-theorem refined_mid_prime_upper_high_sharp {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
-    (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    {X c : ℝ} (hX : X = c * Real.log n ^ 2) (hL : 0 < Real.log n) (hc : 0.2699 ≤ c)
-    (hS : 28.251 ≤ Real.log X)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n))
-    (hF : ∀ t : ℝ, ‖splineAngularFourier refinedSplineCorrelation t‖ ≤ 7.44 / (1 / 4 + t ^ 2))
-    (hpole :
-      (154.19 : ℝ) <
-        2 *
-          (AnalyticNumberTheory.General.fourierLaplace (fun x ↦ (refinedSplineCorrelation x : ℂ))
-              (Complex.I * ((1 / (4 * Real.pi) : ℝ) : ℂ))).re)
-    (hΓ :
-      let f := splineSignedTest (fun u ↦ refinedSplineLinear (u - (155 / 10 ^ 8) / 2)) (Real.log X)
-      ((1 / (2 * Real.pi) : ℝ) •
-            AnalyticNumberTheory.RiemannXi.zetaGammaPair (fun x ↦ (f x : ℂ)) (1 / 2)).re ≤
-        0.045) :
-    refinedMidPrimeSum hp hq hr X ≤
-      2 * (∫ u : ℝ, refinedSplineLinear u ^ 2) * Real.log n / 3 - 153.949 +
-        3.164 * max (50 - Real.log X) 0 := by
-  have hX₀ : 0 < X :=
-    hX ▸ mul_pos ((by norm_num only : (0 : ℝ) < 0.2699).trans_le hc) (sq_pos_of_pos hL)
-  have hm := refined_mid_mirror_nonneg hn ho hu hprod hp hq hr hX₀ hS hpass
-  have hd :=
-    refined_mid_corr_deficit_zero hn ho hu hprod hp hq hr hX₀
-      ((by norm_num only : (113 / 4 : ℝ) ≤ 28.251).trans hS) hpass
-  have hk := refined_mid_conductor_edge_sharp hL hc (hX ▸ hS)
-  dsimp only at hk hΓ
-  rw [← hX] at hk
-  have hmain := refined_mid_prime_upper_terms_sharp hGRH hn ho hu hprod hp hq hr hpass hF hpole
-  dsimp only at hmain
-  linarith only [hmain, hm, hd, hk, hΓ]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

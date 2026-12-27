@@ -151,23 +151,6 @@ theorem quarter_reflect_lower_box_663 {r : ℝ} (hr : r ∈ Set.Icc 328 (1329 / 
   norm_num only [Rat.cast_div, Rat.cast_pow, Rat.cast_neg, Rat.cast_ofNat]
   linarith only [h₁, h₂, h₃, h₅]
 
-/-- With the common prefix through 322 squared, the residual comparison
-can charge a fixed amount for all six shifted reflections. -/
-theorem quarter_shift_residual_box_663 (hRH : RiemannHypothesis) (α : ℕ → ℝ)
-    (hα : ∀ n, 0 ≤ α n ∧ α n ≤ 4)
-    (hp : ∀ n ∈ Finset.Ioc 0 103684, ArithmeticFunction.vonMangoldt n ≠ 0 → α n = 0) {r R l u M : ℝ}
-    (hr : r ∈ Set.Icc 328 (1329 / 4)) (hR : r ≤ R) (hl : 0 ≤ l)
-    (hv : 2 * Real.log r - 23 / 2 ∈ Set.Icc l u) (hM : r ^ (-(6 / 5) : ℝ) ≤ M)
-    (hP : 0 ≤ thetaIntervalUpper663 l u) :
-    -(11 / 10) ^ 5 / 30 * M * thetaIntervalUpper663 l u + 18.29172549 / R - 0.003326 ≤
-      quarterAuxTheta663 r + quarterAuxNegPole663 / r +
-        ∑ i, (quarterCoeff663 i : ℝ) * quarterAuxReflection656 α r (quarterShift663 i : ℝ) := by
-  have hlog : 7 ≤ 2 * Real.log r := by linarith only [hl, hv.1]
-  have h :=
-    quarter_shift_residual_lower_663 hRH (by norm_num only) (by norm_num only) α hα hp hr.1 hR hl hv
-      hM hP
-  linarith only [h, quarter_reflect_lower_box_663 hr hlog]
-
 private theorem theta_radius_box {r : ℝ} (hr : r ∈ Set.Icc 328 (1329 / 4)) :
     0.086 ≤ 2 * Real.log r - 23 / 2 ∧ quarterAuxConductorPoly663 (2 * Real.log r) ≤ 49404 := by
   have hr₀ : 0 < r := by linarith only [hr.1]
@@ -218,71 +201,6 @@ theorem quarter_theta_lower_from663 {r : ℝ} (hr : r ∈ Set.Icc (663 / 2) (132
       (mul_le_mul_of_nonneg_right hd (by norm_num only))
   unfold quarterAuxTheta663
   nlinarith only [hm]
-
-/-- Over the entire section 137 interval, the conductor contribution is
-bounded by its certified right-endpoint estimate with an affine correction. -/
-theorem quarter_theta_affine_663 {r : ℝ} (hr : r ∈ Set.Icc 328 (663 / 2)) :
-    -2.507 - 0.01 * (663 / 2 - r) ≤ quarterAuxTheta663 r := by
-  have hd :=
-    (theta_decay_affine (by linarith only [hr.1]) hr.2).trans (add_le_add right_decay_box le_rfl)
-  have hR : r ∈ Set.Icc 328 (1329 / 4) := ⟨hr.1, hr.2.trans (by norm_num only)⟩
-  have hm :=
-    (mul_le_mul_of_nonneg_left (theta_radius_box hR).2
-          (Real.rpow_nonneg (by linarith only [hr.1]) (-(6 / 5) : ℝ))).trans
-      (mul_le_mul_of_nonneg_right hd (by norm_num only))
-  have hs := sub_nonneg.mpr hr.2
-  unfold quarterAuxTheta663
-  nlinarith only [hm, hs]
-
-/-- The linear deficit and the shifted conductor, pole and reflection terms
-have a common lower bound on all radii of section 137. -/
-theorem quarter_shift_comparison_lower_663 (hRH : RiemannHypothesis) (α : ℕ → ℝ)
-    (hα : ∀ n, 0 ≤ α n ∧ α n ≤ 4)
-    (hp : ∀ n ∈ Finset.Ioc 0 103684, ArithmeticFunction.vonMangoldt n ≠ 0 → α n = 0) {r : ℝ}
-    (hr : r ∈ Set.Icc 328 (663 / 2)) :
-    -13.054754 + 0.0219746789 * (663 / 2 - r) ≤
-      -(3 / 4 - 0.71780481 + quarterAuxMix663 quarterConductorProfile663 + quarterAuxHalfCoeff663) *
-          r +
-        quarterAuxTheta663 r +
-        quarterAuxNegPole663 / r +
-        ∑ i, (quarterCoeff663 i : ℝ) * quarterAuxReflection656 α r (quarterShift663 i : ℝ) := by
-  have hr₀ : 0 < r := by linarith only [hr.1]
-  have hR : r ∈ Set.Icc 328 (1329 / 4) := ⟨hr.1, hr.2.trans (by norm_num only)⟩
-  have hlog : 7 ≤ 2 * Real.log r := by linarith only [(theta_radius_box hR).1]
-  have href :=
-    (quarter_reflect_lower_box_663 hR hlog).trans
-      (quarter_reflection_tail_663 hRH (by norm_num only) (by norm_num only) α hα hp hr₀ hlog)
-  have hP :=
-    (div_le_div_of_nonneg_left (by norm_num only : (0 : ℝ) ≤ 18.29172549) hr₀ hr.2).trans
-      (div_le_div_of_nonneg_right quarter_aux_neg_pole_box_663.1 hr₀.le)
-  linarith only [quarter_theta_affine_663 hr, quarter_aux_deficit_663 hr₀.le, hr.2, href, hP]
-
-/-- The section 137 lower bound written directly in terms of the symmetric
-conductor transform and the shifted kernel residues. -/
-theorem quarter_shift_transform_lower_663 (hRH : RiemannHypothesis) (α : ℕ → ℝ)
-    (hα : ∀ n, 0 ≤ α n ∧ α n ≤ 4)
-    (hp : ∀ n ∈ Finset.Ioc 0 103684, ArithmeticFunction.vonMangoldt n ≠ 0 → α n = 0) {r : ℝ}
-    (hr : r ∈ Set.Icc 328 (663 / 2)) :
-    let x := fun i : Fin 6 ↦ r ^ 2 * Real.exp (-(quarterFreq663 i : ℝ))
-    (-13.054754 : ℝ) + 0.0219746789 * (663 / 2 - r) ≤
-      -(3 / 4 - 0.71780481) * r -
-          (4 * r) * quarterAuxMix663 (fun s ↦ quarterSymmetricProfile656 (Real.exp (s : ℝ))⁻¹) -
-          3 *
-            (∑ i,
-              (quarterCoeff663 i : ℝ) *
-                (quarterKernel656.function (1 / 2) * (x i : ℂ) ^ (1 / 2 : ℂ)).re) +
-        (∑ i,
-          (quarterCoeff663 i : ℝ) *
-            (4 * r * (quarterKernel656.transform (x i)⁻¹).re -
-              3 *
-                (quarterKernel656.function ((-1 / 2 : ℝ) : ℂ) *
-                    (x i : ℂ) ^ ((-1 / 2 : ℝ) : ℂ)).re)) +
-        ∑ i, (quarterCoeff663 i : ℝ) * quarterAuxReflection656 α r (quarterShift663 i : ℝ) := by
-  intro x
-  dsimp only [x]
-  rw [quarter_aux_conductor_sum_663 rfl, quarter_aux_half_pole_sum_663 (by linarith only [hr.1]),
-    quarter_aux_shift_signed_663 hr.1]
-  linarith only [quarter_shift_comparison_lower_663 hRH α hα hp hr]
 
 /-- The same moment bounds apply at the unshifted scale throughout the
 section 137 radius range. -/

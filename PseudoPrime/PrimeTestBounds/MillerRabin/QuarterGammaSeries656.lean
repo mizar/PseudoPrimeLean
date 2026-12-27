@@ -414,21 +414,6 @@ theorem phase_resolvent_656 (y : ℝ) {c : ℝ} (hc : 0 < c) :
   simp only [one_div]
   rfl
 
-/-- In the two broad comparisons the level-one Gamma term is the
-baseline integral minus the first resolvent plus the convergent tail. -/
-theorem quarter_level_gamma_split_656 {x : ℝ} (hx : 1 ≤ x) :
-    let y := Real.log x
-    let P := gammaPhase656 y
-    let B := (Complex.digamma (1 / 4 : ℂ)).re - Real.log Real.pi + 4
-    (quarterLevelGamma656 x).re =
-      (1 / (2 * Real.pi)) *
-        (B * (∫ t : ℝ, P t) - (∫ t : ℝ, P t / (1 / 4 + t ^ 2)) +
-          ∑' n : ℕ, ∫ t : ℝ, gammaTailTerm656 y n t) := by
-  rw [quarter_level_gamma_central_656 hx]
-  exact
-    quarter_gamma_first_split_656 (1 : DirichletCharacter ℂ 1)
-      AnalyticNumberTheory.DirichletL.principal_modulus_one_even (zero_lt_one.trans_le hx)
-
 /-- The normalized resolvent integral of the shifted sixth-pole kernel is the
 exponential convolution of its inverse Mellin profile. This exact identity
 holds at every real resolvent scale and is the starting point for estimating
@@ -1168,25 +1153,6 @@ theorem quarter_first_interval_lower_656 {l z u : ℝ} (hl : 0 ≤ l) (hlz : l �
   exact
     mul_le_mul (mul_le_mul_of_nonneg_left he (by norm_num only)) hm hnon
       (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
-
-/-- The upper bound for the central Gamma pair also bounds the sum of the
-two contour contributions for an even self-inverse nonprincipal character. -/
-theorem quarter_gamma_contours_upper_656 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even) {x : ℝ} (hx : 1 ≤ x) :
-    let z := Real.log x + 21 / 8
-    let A := (11 / 10 : ℝ) ^ 5 / 120 * Real.exp (-(11 / 10) * z)
-    (quarterMainArch656 χ x + quarterRightGamma656 χ x).re ≤
-      A *
-          (((digammaReal (7 / 10) + digammaReal (4 / 5)) / 2 - Real.log Real.pi) * z ^ 5 +
-            5 * quarterGammaOdd656 1 * z ^ 4 +
-            10 * quarterGammaOdd656 3 * z ^ 2 +
-            quarterGammaOdd656 5) -
-        quarterGammaFirst656 z := by
-  dsimp only
-  rw [quarter_gamma_contours_central_656 χ hn hi he hx]
-  exact
-    quarter_gamma_pair_upper_656 χ he (zero_lt_one.trans_le hx)
-      (add_nonneg (Real.log_nonneg hx) (by norm_num only))
 
 /-- The baseline coefficient of the section 132 central Gamma bound is at
 most -2.237. The two digamma enclosures use 48 reciprocal terms each. -/

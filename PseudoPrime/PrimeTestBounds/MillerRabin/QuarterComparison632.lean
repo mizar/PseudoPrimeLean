@@ -61,29 +61,6 @@ theorem signed_zero_upper_radius_632 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero
     linarith only [h, ha, hf, hb, hb']
   · linarith only [h, ha, hz, hb, hb']
 
-/-- On the radius interval [313, 316], the signed oscillating sum is
-controlled by the arithmetic lower bound, reflected recovery and Gamma terms. -/
-theorem signed_zero_upper_632 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero s]
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ s) (hp : 2 ≤ p) (hq : 2 ≤ q) (hs : 2 ≤ s)
-    (pa : a.IsPrimitive) (pb : b.IsPrimitive) (pc : c.IsPrimitive) (na : a ≠ 1) (nb : b ≠ 1)
-    (nc : c ≠ 1) (ea : a.Even) (eb : b.Even) (ec : c.Even) {r : ℝ} (hr : r ∈ Set.Icc 313 316)
-    (hlog : Real.log p + Real.log q + Real.log s ≤ 4 * r)
-    (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ r ^ 2 → a l = 1)
-    (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ r ^ 2 → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ r ^ 2 → c l = 1) :
-    let X := r ^ 2
-    0.717289 * r + quarterArithmeticTerm632 r + 0.12337 +
-        ((∑' ρ : ℂ, quarterKernel570.oscillatingZeroTerm a X ρ).re +
-          (∑' ρ : ℂ, quarterKernel570.oscillatingZeroTerm b X ρ).re +
-          (∑' ρ : ℂ, quarterKernel570.oscillatingZeroTerm c X ρ).re) <
-      section99Conductor r := by
-  have h :=
-    signed_zero_upper_radius_632 hG a b c hp hq hs pa pb pc na nb nc ea eb ec hr hlog ht hA hB hC
-  dsimp only at h ⊢
-  split_ifs at h <;> linarith only [h, hr.1, hr.2]
-
 /-- The two-frequency radius interval uses the sharper Gamma and reflection recovery
 of its two arithmetic rows to bound the signed oscillating zero sum. -/
 theorem signed_zero_upper_628 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero s]

@@ -7,15 +7,31 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleMassLeft
+public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighMassPolynomial
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleMassGammaCancel
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleMassContour
-import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighMassPoleShift
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCosinePoles644
 import PseudoPrime.LLS.PaperStatements.MellinKernelArithmeticMellin
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianHighMassPolynomial
+import PseudoPrime.LLS.PaperStatements.MellinKernelVerticalIntegrability
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianBalancedPoleKernel
+import Mathlib.Tactic.Linarith
 
 /-! # Pole and Euler evaluations of the middle mass contour formula -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
+
+/-- A balanced reciprocal power is analytic between the two contour lines. -/
+private theorem balanced_pole_analytic {a : ℝ} (ha : 2 ≤ a) (n : ℕ) (z : ℂ) (hl : -9 / 16 ≤ z.re)
+    (hr : z.re ≤ 9 / 16) : AnalyticAt ℂ (balancedPoleKernel a ha n).function z := by
+  let U := Complex.re ⁻¹' Set.Ioo (-(3 / 4 : ℝ)) (3 / 4)
+  have hU : IsOpen U := isOpen_Ioo.preimage Complex.continuous_re
+  have hd : DifferentiableOn ℂ (balancedPoleKernel a ha n).function U := by
+    intro w hw
+    exact
+      (balanced_diff ha n
+          (abs_le.mpr ⟨by linarith only [hw.1], by linarith only [hw.2]⟩)).differentiableWithinAt
+  exact (hd.analyticOnNhd hU) z ⟨by linarith only [hl], by linarith only [hr]⟩
 
 /-- The normalized simple-pole integral of the combined middle Gaussian mass. -/
 public noncomputable def middleMassPoleIntegral (Q : Polynomial ℚ) (a : ℚ) (d₀ : ℕ) (b p : ℝ) : ℂ :=

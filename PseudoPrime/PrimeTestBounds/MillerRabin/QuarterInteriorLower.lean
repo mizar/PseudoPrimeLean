@@ -31,68 +31,6 @@ theorem quarter_interior_integrand_lower (hRH : RiemannHypothesis) {a X t : ℝ}
     mul_nonneg (Real.rpow_nonneg hp.le _) (by linarith only [hl, hbound, ha])
   exact mul_le_mul_of_nonneg_left (LLS.PaperStatements.scaleOne_psi_lower hRH ht) hd
 
-/-- Keep the entire low part of the Abel integral while substituting a
-pointwise Chebyshev lower bound on the upper interval. -/
-theorem interior_integral_keep_low {a u X : ℝ} {g : ℝ → ℝ} (hu : 1 ≤ u) (hX : u ≤ X)
-    (hbound : Real.log X ≤ 2 * a) (hg : ContinuousOn g (Set.Icc u X))
-    (hpsi : ∀ t ∈ Set.Icc u X, g t ≤ Chebyshev.psi t) :
-    (∫ t in (1 : ℝ)..u, (t ^ (-3 / 2 : ℝ) * (2 * a + 1 - Real.log t / 2)) * Chebyshev.psi t) +
-        (∫ t in u..X, (t ^ (-3 / 2 : ℝ) * (2 * a + 1 - Real.log t / 2)) * g t) ≤
-      ∫ t in (1 : ℝ)..X, (t ^ (-3 / 2 : ℝ) * (2 * a + 1 - Real.log t / 2)) * Chebyshev.psi t := by
-  let d := fun t : ℝ ↦ t ^ (-3 / 2 : ℝ) * (2 * a + 1 - Real.log t / 2)
-  have ha : 0 ≤ a := by
-    have h := Real.log_nonneg (hu.trans hX)
-    linarith only [h, hbound]
-  have hd0 {t : ℝ} (ht : 1 ≤ t) (htX : t ≤ X) : 0 ≤ d t := by
-    have hp : 0 < t := zero_lt_one.trans_le ht
-    have hl := Real.log_le_log hp htX
-    exact mul_nonneg (Real.rpow_nonneg hp.le _) (by linarith only [hl, hbound, ha])
-  have hdcont {v w : ℝ} (hv : 1 ≤ v) : ContinuousOn d (Set.Icc v w) := by
-    intro t ht
-    have hp : 0 < t := zero_lt_one.trans_le (hv.trans ht.1)
-    exact
-      ((Real.continuousAt_rpow_const t (-3 / 2) (Or.inl hp.ne')).mul
-          (continuousAt_const.sub ((Real.continuousAt_log hp.ne').div_const 2))).continuousWithinAt
-  have hint {v w : ℝ} (hv : 1 ≤ v) (hvw : v ≤ w) :
-    IntervalIntegrable (fun t ↦ d t * Chebyshev.psi t) MeasureTheory.volume v w := by
-    apply (intervalIntegrable_iff_integrableOn_Ioc_of_le hvw).mpr
-    have h :=
-      integrableOn_mul_sum_Icc ArithmeticFunction.vonMangoldt (m := 0) (by linarith only [hv])
-        (hdcont (v := v) (w := w) hv).integrableOn_Icc
-    simp only [← Chebyshev.psi_eq_sum_Icc] at h
-    exact h.mono_set Set.Ioc_subset_Icc_self
-  have hhi : (∫ t in u..X, d t * g t) ≤ ∫ t in u..X, d t * Chebyshev.psi t := by
-    apply
-      intervalIntegral.integral_mono_on hX (((hdcont hu).mul hg).intervalIntegrable_of_Icc hX)
-        (hint hu hX)
-    intro t ht
-    exact mul_le_mul_of_nonneg_left (hpsi t ht) (hd0 (hu.trans ht.1) ht.2)
-  have hsum := intervalIntegral.integral_add_adjacent_intervals (hint le_rfl hu) (hint hu hX)
-  rw [← hsum]
-  exact add_le_add_right hhi _
-
-/-- A continuous lower bound on Chebyshev's psi from u to X gives a lower
-bound for the weighted Abel integral. The nonnegative part below u can be dropped. -/
-theorem interior_integral_of_psi {a u X : ℝ} {g : ℝ → ℝ} (hu : 1 ≤ u) (hX : u ≤ X)
-    (hbound : Real.log X ≤ 2 * a) (hg : ContinuousOn g (Set.Icc u X))
-    (hpsi : ∀ t ∈ Set.Icc u X, g t ≤ Chebyshev.psi t) :
-    (∫ t in u..X, (t ^ (-3 / 2 : ℝ) * (2 * a + 1 - Real.log t / 2)) * g t) ≤
-      ∫ t in (1 : ℝ)..X, (t ^ (-3 / 2 : ℝ) * (2 * a + 1 - Real.log t / 2)) * Chebyshev.psi t := by
-  let d := fun t : ℝ ↦ t ^ (-3 / 2 : ℝ) * (2 * a + 1 - Real.log t / 2)
-  have hlow {t : ℝ} (ht : t ∈ Set.Icc (1 : ℝ) u) : 0 ≤ d t * Chebyshev.psi t := by
-    have hl := Real.log_le_log (zero_lt_one.trans_le ht.1) (ht.2.trans hX)
-    have h0 := Real.log_nonneg (hu.trans hX)
-    exact
-      mul_nonneg
-        (mul_nonneg (Real.rpow_nonneg (zero_le_one.trans ht.1) _)
-          (by linarith only [hbound, hl, h0]))
-        (Chebyshev.psi_nonneg t)
-  have hnonneg : 0 ≤ ∫ t in (1 : ℝ)..u, d t * Chebyshev.psi t :=
-    intervalIntegral.integral_nonneg hu (fun _ ht ↦ hlow ht)
-  have h := interior_integral_keep_low hu hX hbound hg hpsi
-  dsimp only [d] at hnonneg
-  linarith only [h, hnonneg]
-
 /-- Under RH, the joint Abel integral is at least the explicit Chebyshev
 lower-bound integral from 16 to the support endpoint. The omitted interval
 from one to 16 contributes nonnegatively. -/

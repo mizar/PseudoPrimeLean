@@ -6,9 +6,10 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028FinitePair252
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerPsi
 public import PseudoPrime.Analysis.ExponentialFixedPointConversions
+public import PseudoPrime.LLS.PaperStatements.SubgroupKernelComparison
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleDoubleAbel
 
 /-! # Rational row bounds for the finite principal sum -/
 

@@ -124,56 +124,10 @@ theorem refined_appendix_jump_bounds
   simpa only [refinedAppendixJump, refinedSplineTranslatedKernel, hzero] using
     refined_translated_jump_bounds hcontrols
 
-/-- The rational evaluation at the same boundary gives a tighter jump cap
-for scalar comparisons close to the maximum error. -/
-theorem refined_appendix_jump_sharp
-    (hcontrols :
-      refinedSplineControls 66559 =
-        (63133706173457548083536370178480405, 63135521918439741270570670135080546,
-          63137337658093746726095595679475616, 63139153392409262845109844402159978)) :
-    0 < refinedAppendixJump ∧ refinedAppendixJump < 1.37021 := by
-  simpa only [refinedAppendixJump, refinedSplineTranslatedKernel, zero_sub] using
-    refined_translated_jump_sharp hcontrols
-
 /-- Remove the right-sided exponential with the same height as the
 Appendix A jump. The remainder is the function used in the zeta test. -/
 noncomputable def refinedAppendixRemainder (u : ℝ) : ℝ :=
   refinedAppendixEnvelope u - if 0 ≤ u then refinedAppendixJump * Real.exp (-u / 2) else 0
-
-/-- The two formulas immediately to the left and right of zero match
-after subtraction of the one-sided exponential. -/
-theorem continuousAt_refined_appendix_remainder_zero
-    (hcontrols :
-      refinedSplineControls 66559 =
-        (63133706173457548083536370178480405, 63135521918439741270570670135080546,
-          63137337658093746726095595679475616, 63139153392409262845109844402159978)) :
-    ContinuousAt refinedAppendixRemainder 0 := by
-  let F := refinedSplineTranslatedKernel (155 / 10 ^ 8)
-  let L (u : ℝ) := -F u / 3
-  let R (u : ℝ) := F u - refinedAppendixJump * Real.exp (-u / 2)
-  have hF : Continuous F := by
-    unfold F refinedSplineTranslatedKernel
-    exact continuous_refined_self_convolution.comp (continuous_id.sub continuous_const)
-  have hL : Continuous L := hF.neg.div_const _
-  have hExp : Continuous (fun u : ℝ ↦ Real.exp (-u / 2)) :=
-    Real.continuous_exp.comp ((continuous_id : Continuous (fun u : ℝ ↦ u)).neg.div_const 2)
-  have hR : Continuous R := hF.sub (continuous_const.mul hExp)
-  have hpatch : Continuous (fun u : ℝ ↦ if 0 ≤ u then R u else L u) :=
-    hR.if_le hL continuous_const continuous_id
-      (fun u hu ↦ by
-        have hu0 : u = 0 := hu.symm
-        subst u
-        dsimp only [R, L, F]
-        rw [neg_zero, zero_div, Real.exp_zero, mul_one]
-        simpa only [refinedAppendixEnvelope, refined_spline_clip_kernel_eq le_rfl] using
-          refined_appendix_jump_matches)
-  apply hpatch.continuousAt.congr
-  filter_upwards [Ioi_mem_nhds (show (155 / 10 ^ 8 - 1 / 10240 : ℝ) < 0 by norm_num only)] with u hu
-  by_cases hp : 0 ≤ u
-  · simp only [ite_eq_left hp, R, F, refinedAppendixRemainder, refinedAppendixEnvelope,
-      refined_spline_clip_kernel_eq hp]
-  · simp only [ite_eq_right hp, refinedAppendixRemainder, sub_zero, L, F,
-      refined_appendix_envelope_before_origin hu.le (lt_of_not_ge hp) hcontrols]
 
 /-- After removing the specified jump, the Appendix A envelope is continuous
 on the real line. Closed parent cells cover the negative range up to the
@@ -469,21 +423,6 @@ theorem refined_appendix_remainder_exp_right {u : ℝ} (hu : 51 ≤ u) :
   have hzero : refinedAppendixEnvelope u = 0 :=
     refined_spline_clip_kernel_zero (Or.inr (by linarith only [hu] : 50 ≤ u - 155 / 10 ^ 8))
   rw [refinedAppendixRemainder, ite_eq_left hpos, hzero, zero_sub, neg_mul]
-
-/-- The removed exponential accounts exactly for the weighted
-right-hand tail of the remainder above a logarithmic cutoff of at least 51. -/
-theorem refined_appendix_remainder_tail {S : ℝ} (hS : 51 ≤ S) :
-    (∫ u in Set.Ioi S, Real.exp (-u / 2) * refinedAppendixRemainder u) =
-      -refinedAppendixJump * Real.exp (-S) := by
-  have he :
-    (∫ u in Set.Ioi S, Real.exp (-u / 2) * refinedAppendixRemainder u) =
-      ∫ u in Set.Ioi S, -refinedAppendixJump * Real.exp (-u) := by
-    apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioi
-    intro u hu
-    change Real.exp (-u / 2) * refinedAppendixRemainder u = -refinedAppendixJump * Real.exp (-u)
-    rw [refined_appendix_remainder_exp_right (hS.trans hu.le), mul_left_comm, ← Real.exp_add,
-      show -u / 2 + -u / 2 = -u by ring]
-  rw [he, MeasureTheory.integral_const_mul, integral_exp_neg_Ioi]
 
 /-- If every prime through the cutoff passes for a uniform Korselt triple,
 the Appendix A noncharacter sum is a lower bound for the actual signed

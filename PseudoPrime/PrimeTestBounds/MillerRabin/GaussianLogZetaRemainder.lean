@@ -146,16 +146,6 @@ public theorem gaussian_log_remainder_eq {x : ℝ} (hx : 1 ≤ x) :
   rw [gaussianLogZetaRemainder, max_eq_right hx, gaussianLogZetaConstant]
   linarith only [h]
 
-/-- The small-argument bound of H22 uses only the mass bound and the logarithmic constant. -/
-public theorem gaussian_log_remainder_small (hRH : RiemannHypothesis) {x : ℝ} (hx : 0 < x)
-    (hx₁ : x ≤ 1) : |gaussianLogZetaRemainder x| < 17 / 10 := by
-  rw [gaussianLogZetaRemainder, max_eq_left hx₁, Real.log_one, mul_zero, add_zero,
-    LLS.logWeightedMangoldtSum_eq_zero_of_le_one hx₁, zero_sub]
-  have hz := abs_le.mp (gaussian_log_zero_abs_le hRH hx)
-  have hs : Real.sqrt x ≤ 1 := by simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt hx₁
-  have h0 := gaussian_log_zeta_constant_bounds hRH
-  exact abs_lt.mpr ⟨by linarith only [hz.2, hs, h0.1, hx₁], by linarith only [hz.1, hs, h0.2, hx]⟩
-
 /-- The large-argument bound of H22 is quadratic decay of the trivial-zero series. -/
 public theorem gaussian_log_remainder_large {x : ℝ} (hx : 1 ≤ x) :
     |gaussianLogZetaRemainder x| ≤ (5 / 12 : ℝ) * x⁻¹ ^ 2 := by

@@ -100,16 +100,6 @@ public theorem PolyRow.poly_moment (r : PolyRow) (N : ℕ) (a b : ℤ) (hr : r.d
     middle_moment_int_row_eq N a b r.num hi]
   exact middle_moment_int_coeff_eq (r.poly N) N a b r.den r.num ha hr hP hq i
 
-/-- The two integer transforms represent the Laplace polynomial at the
-common cutoff offset `u / v`. -/
-public theorem PolyRow.poly_moment_shift (r : PolyRow) (N : ℕ) (a b u v : ℤ) (hr : r.den ≠ 0)
-    (ha : a ≠ 0) (hv : v ≠ 0) (hs : r.nums.size ≤ N + 1) :
-    ((r.moment N a b).shift N u v).poly N =
-      middleMomentPoly (r.poly N) ((a : ℚ) / b) ((u : ℚ) / v) := by
-  have hden : (r.moment N a b).den ≠ 0 := mul_ne_zero hr (pow_ne_zero _ ha)
-  rw [PolyRow.poly_shift _ _ _ _ hden hv, r.poly_moment N a b hr ha hs]
-  simp only [middleMomentPoly, Polynomial.C_0, add_zero, Polynomial.comp_X]
-
 /-- The polynomial Laplace equation at a nonzero rate determines its solution uniquely. -/
 public theorem middle_moment_unique {r : ℚ} (hr : r ≠ 0) (P Q : Polynomial ℚ)
     (h : Polynomial.C r * P - P.derivative = Polynomial.C r * Q - Q.derivative) : P = Q := by
@@ -185,15 +175,6 @@ public theorem PolyRow.moment_head (r : PolyRow) (N : ℕ) (a b : ℤ) (hr : r.d
   rw [← Polynomial.coeff_zero_eq_eval_zero]
   exact (middle_moment_int_coeff_eq (r.poly N) N a b r.den r.num ha hr hd hq 0).symm
 
-/-- Coefficient recurrences identify a candidate with the unshifted Laplace moment. -/
-public theorem middle_moment_eq_of_coeff {r : ℚ} (hr : r ≠ 0) {P M : Polynomial ℚ}
-    (h : ∀ i : ℕ, r * M.coeff i - M.coeff (i + 1) * (i + 1 : ℕ) = P.coeff i) :
-    M = middleMomentPoly P r 0 := by
-  apply middle_moment_eq_of_ode hr
-  refine AddMonoidAlgebra.ext (Finsupp.ext fun i ↦ ?_)
-  simpa only [Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_derivative,
-    Nat.cast_add, Nat.cast_one] using h i
-
 /-- Check the coefficient row of the twice-reflected derivative by integer
 cross-products. The source rate is `a/b`. -/
 @[expose]
@@ -256,41 +237,6 @@ public theorem PolyRow.poly_of_secondMatches {N : ℕ} {a b : ℤ} {p q : PolyRo
         ((hN p).trans_lt (hn.trans ((Nat.lt_succ_self i).trans (Nat.lt_succ_self (i + 1)))))
     simp only [Polynomial.coeff_eq_zero_of_natDegree_lt ((hN q).trans_lt hn), h0, h1, h2, zero_mul,
       mul_zero, sub_zero, add_zero]
-
-/-- Check the Laplace equation coefficientwise by cross-multiplying integer rows. -/
-@[expose]
-public def PolyRow.momentMatches (N : ℕ) (a b : ℤ) (p m : PolyRow) : Bool :=
-  (List.range (N + 1)).all
-    (fun i ↦ decide (p.den * (a * m.num i - b * (i + 1 : ℕ) * m.num (i + 1)) = b * m.den * p.num i))
-
-/-- A matching integer row represents the unshifted Laplace moment at rate `a / b`. -/
-public theorem PolyRow.poly_of_momentMatches {N : ℕ} {a b : ℤ} {p m : PolyRow} (ha : a ≠ 0)
-    (hb : b ≠ 0) (hp : p.den ≠ 0) (hm : m.den ≠ 0) (hs : m.nums.size ≤ N + 1)
-    (h : p.momentMatches N a b m = true) :
-    m.poly N = middleMomentPoly (p.poly N) ((a : ℚ) / b) 0 := by
-  have ha' : (a : ℚ) ≠ 0 := Int.cast_ne_zero.mpr ha
-  have hb' : (b : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hb
-  have hp' : (p.den : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hp
-  have hm' : (m.den : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hm
-  apply middle_moment_eq_of_coeff (div_ne_zero ha' hb')
-  intro i
-  by_cases hi : i ≤ N
-  · have he :=
-      of_decide_eq_true (List.all_eq_true.mp h i (List.mem_range.mpr (Nat.lt_succ_of_le hi)))
-    have hr := congrArg (fun x : ℤ => (x : ℚ)) he
-    simp only [Int.cast_mul, Int.cast_sub, Int.cast_natCast] at hr
-    rw [m.poly_coeff hi, m.poly_coeff_all N hs, p.poly_coeff hi]
-    conv_lhs =>
-      rhs
-      rw [div_mul_eq_mul_div, ← mul_div_mul_left _ _ hb']
-    rw [div_mul_div_comm, ← sub_div, div_eq_div_iff (mul_ne_zero hb' hm') hp']
-    linear_combination hr
-  · have hN (r : PolyRow) : (r.poly N).natDegree ≤ N :=
-      Nat.le_of_lt_succ (Polynomial.ofFn_natDegree_lt (Nat.succ_pos N) _)
-    have hn := Nat.lt_of_not_ge hi
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt ((hN m).trans_lt hn),
-      Polynomial.coeff_eq_zero_of_natDegree_lt ((hN m).trans_lt (Nat.lt_succ_of_lt hn)),
-      Polynomial.coeff_eq_zero_of_natDegree_lt ((hN p).trans_lt hn), mul_zero, zero_mul, sub_zero]
 
 /-- Evaluate the row at `a / b` by taking the constant coefficient after translation. -/
 public theorem PolyRow.eval_eq_shift_head (r : PolyRow) (N : ℕ) (a b : ℤ) (hr : r.den ≠ 0)

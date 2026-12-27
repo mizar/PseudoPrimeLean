@@ -16,11 +16,6 @@ public import PseudoPrime.Analysis.ExponentialFixedPointBounds
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- The admissible normalized sixth-pole kernel has mass `3/16`.
-The general sixth-order Cauchy integral is independent of the parameters. -/
-theorem refined_six_pole_mass : refinedSixPoleKernel.mass = 3 / 16 := by
-  exact LLS.PaperStatements.rationalPole_six_mass (by norm_num only) (by norm_num only)
-
 /-- The refined kernel's value at one half has the displayed exact rational
 coefficient of `exp(21/16)`. This is the subtracted endpoint contribution. -/
 theorem refined_six_pole_half :
@@ -63,18 +58,6 @@ theorem refined_six_pole_exp_half : Real.exp (21 / 16 : ℝ) ≤ 185773 / 50000 
     Nat.cast_zero, Nat.cast_one] at ht
   linarith only [ht]
 
-/-- The actual normalized unit-cutoff integral is at least 0.26727. -/
-theorem refined_six_pole_cutoff_lower :
-    (26727 / 100000 : ℝ) ≤
-      ∫ u : ℝ in (0 : ℝ)..1, (refinedSixPoleKernel.transform u).re / Real.sqrt u := by
-  rw [refined_six_pole_cutoff, Real.exp_neg, ← one_div]
-  have h := one_div_le_one_div_of_le (Real.exp_pos (567 / 200 : ℝ)) refined_six_pole_exp_cutoff
-  have hm :=
-    mul_le_mul_of_nonneg_left h
-      (by norm_num only : (0 : ℝ) ≤ 283259032134555769153731 / 62230388613376000000000)
-  norm_num only at hm ⊢
-  linarith only [hm]
-
 /-- The actual normalized value at one half is at most 0.35091. -/
 theorem refined_six_pole_half_upper :
     (refinedSixPoleKernel.function (1 / 2)).re ≤ (35091 / 100000 : ℝ) := by
@@ -84,31 +67,6 @@ theorem refined_six_pole_half_upper :
       (by norm_num only : (0 : ℝ) ≤ 22958251200 / 243087455521)
   norm_num only at h ⊢
   linarith only [h]
-
-/-- The normalized leading coefficient obtained from the actual sixth-pole
-mass, cutoff integral and endpoint is strictly below 0.273. This certifies
-only the asymptotic principal ratio; finite-scale error terms require separate
-bounds before it can yield a witness theorem. -/
-theorem refined_six_pole_leading_ratio :
-    (2 * refinedSixPoleKernel.mass /
-          (4 * (∫ u : ℝ in (0 : ℝ)..1, (refinedSixPoleKernel.transform u).re / Real.sqrt u) -
-            (refinedSixPoleKernel.function (1 / 2)).re)) ^
-        2 <
-      (273 / 1000 : ℝ) := by
-  let D : ℝ :=
-    4 * (∫ u : ℝ in (0 : ℝ)..1, (refinedSixPoleKernel.transform u).re / Real.sqrt u) -
-      (refinedSixPoleKernel.function (1 / 2)).re
-  have hD : (71817 / 100000 : ℝ) ≤ D := by
-    dsimp only [D]
-    linarith only [refined_six_pole_cutoff_lower, refined_six_pole_half_upper]
-  have hratio : (3 / 8 : ℝ) / D ≤ (3 / 8 : ℝ) / (71817 / 100000) :=
-    div_le_div_of_nonneg_left (by norm_num only) (by norm_num only) hD
-  have hnonneg : 0 ≤ (3 / 8 : ℝ) / D :=
-    div_nonneg (by norm_num only) ((by norm_num only : (0 : ℝ) ≤ 71817 / 100000).trans hD)
-  have hs := pow_le_pow_left₀ hnonneg hratio 2
-  rw [refined_six_pole_mass]
-  norm_num only
-  exact hs.trans_lt (by norm_num only)
 
 /-- On the critical line the refined kernel norm is the sixth-order
 resolvent with pole `27/25`, including the exact normalization factor.

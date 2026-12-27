@@ -241,23 +241,4 @@ theorem twoShiftRemainder_from299 (p q r : ℕ) [NeZero p] [NeZero q] [NeZero r]
   rw [show 2 * R / 2 = R by ring] at ht
   exact ht
 
-/-- Under RH the signed remainder exceeds −0.13 for every radius at least 292. -/
-theorem twoShiftRemainder_from292 (p q r : ℕ) [NeZero p] [NeZero q] [NeZero r] (hp : Odd p)
-    (hq : Odd q) (hr : Odd r) {R X : ℝ} (hR : 292 ≤ R) (hX : R ^ 2 ≤ X) (hRH : RiemannHypothesis) :
-    (-13 / 100 : ℝ) < twoShiftSignedRemainder p q r hp hq hr R X := by
-  by_cases h : R ≤ 299
-  · exact twoShiftRemainder_low p q r hp hq hr hR h hX hRH
-  exact
-    lt_trans (by norm_num only : (-13 / 100 : ℝ) < -1 / 8)
-      (twoShiftRemainder_from299 p q r hp hq hr (le_of_not_ge h) hX hRH)
-
-/-- The explicit phase-recovery lower expression exceeds 0.000988 times the radius
-throughout the half-line in (96.4), using the conductor coefficient and signed remainder. -/
-theorem twoShiftPhase_lower (p q r : ℕ) [NeZero p] [NeZero q] [NeZero r] (hp : Odd p) (hq : Odd q)
-    (hr : Odd r) {R X : ℝ} (hR : 292 ≤ R) (hX : R ^ 2 ≤ X) (hRH : RiemannHypothesis) :
-    (988 / 1000000 : ℝ) * R <
-      twoShiftPhaseCoeff * R + twoShiftSignedRemainder p q r hp hq hr R X := by
-  have hc := mul_lt_mul_of_pos_right twoShiftPhaseCoeff_lower (show 0 < R by linarith only [hR])
-  linarith only [hc, hR, twoShiftRemainder_from292 p q r hp hq hr hR hX hRH]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

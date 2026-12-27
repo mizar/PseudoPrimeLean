@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMainGamma656
+public import PseudoPrime.AnalyticNumberTheory.RiemannXi.LogDerivGammaFactor
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMainGamma656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMainEuler656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCosinePoles644

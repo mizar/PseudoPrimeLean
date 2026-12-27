@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerDerivatives
-public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaSignedEulerIdentity
 
 /-! # Signed Euler series for the refined sixth-pole operator -/
 

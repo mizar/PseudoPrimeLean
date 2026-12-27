@@ -56,25 +56,4 @@ theorem eulerCenterRowCheck_sound {r : EulerCenterRow} (h : eulerCenterRowCheck 
       AnalyticNumberTheory.Gamma.gamma_prime_power_row_check_bounds hprime hc hl
         (of_decide_eq_true hh)⟩
 
-/-- A list whose rows all pass the checker has its actual Mangoldt sum
-between the sums of the rational row endpoints. Apply row soundness at
-each list member and sum the inequalities. This aggregates finite numerical
-certificates without changing their exact prime-power interpretation. -/
-theorem euler_checked_rows_sum_bounds (rows : List EulerCenterRow)
-    (h : rows.all eulerCenterRowCheck = true) :
-    (rows.map
-            (fun r ↦
-              ((r.lo * AnalyticNumberTheory.Gamma.gammaFiniteEulerLower r.ratios : ℚ) : ℝ))).sum ≤
-        (rows.map
-            (fun r ↦
-              AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight (r.p ^ (r.k + 1)))).sum ∧
-      (rows.map
-            (fun r ↦
-              AnalyticNumberTheory.Gamma.gammaResolventMangoldtWeight (r.p ^ (r.k + 1)))).sum ≤
-        (rows.map
-            (fun r ↦
-              ((r.hi * AnalyticNumberTheory.Gamma.gammaFiniteEulerUpper r.ratios : ℚ) : ℝ))).sum :=
-  ⟨List.sum_le_sum (fun r hr ↦ (eulerCenterRowCheck_sound (List.all_eq_true.mp h r hr)).2.1),
-    List.sum_le_sum (fun r hr ↦ (eulerCenterRowCheck_sound (List.all_eq_true.mp h r hr)).2.2)⟩
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

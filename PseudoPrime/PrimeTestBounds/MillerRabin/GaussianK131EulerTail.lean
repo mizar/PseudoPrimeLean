@@ -80,18 +80,6 @@ private theorem tail_deriv_continuous {a b : ℝ} (ha : 0 < a) :
     ContinuousOn (deriv k131TailWeight) (Set.Icc a b) :=
   tail_poly_deriv_continuous _ ha
 
-/-- The exact centered Abel formula for the K131 tail on a finite positive interval.
-It retains both lower and upper Chebyshev error terms. -/
-theorem k131_tail_centered_abel {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
-    (∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊, ArithmeticFunction.vonMangoldt n * k131TailWeight n) -
-        (∫ t in a..b, k131TailWeight t) =
-      (Chebyshev.psi b - b) * k131TailWeight b - (Chebyshev.psi a - a) * k131TailWeight a -
-        ∫ t in a..b, (Chebyshev.psi t - t) * deriv k131TailWeight t := by
-  exact
-    AnalyticNumberTheory.Arithmetic.mangoldt_centered_abel_interval ha.le hab
-      (fun _ ht ↦ (k131_tail_weight_deriv (ha.trans_le ht.1)).differentiableAt)
-      (tail_deriv_continuous ha).integrableOn_Icc
-
 /-- In logarithmic coordinates, the main Euler-tail integral is the
 difference of the two exponential moments used in the scalar comparison. -/
 theorem k131_tail_main_integral (a b : ℝ) :
@@ -330,22 +318,6 @@ theorem k131_tail_rh_error (hRH : RiemannHypothesis) {a : ℝ} (ha : 101 ≤ a) 
   ring_nf
   rw [← hp]
   ring
-
-/-- Under RH, the main moment plus the derivative majorant bounds the infinite
-Mangoldt tail, with the lower Chebyshev boundary retained exactly. -/
-theorem k131_mangoldt_tail_rh_le (hRH : RiemannHypothesis) {a : ℝ} (ha : 101 ≤ a)
-    (hl : 1 ≤ Real.log a) :
-    let P := gaussianK131Fourier + k131GramEulerPoly
-    let Q := Polynomial.X ^ 2 * (P.derivative - Polynomial.C (35 / 16 : ℝ) * P)
-    (∑' n : ℕ, ArithmeticFunction.vonMangoldt n * k131TailWeight n) -
-        (∑ n ∈ Finset.Ioc 0 ⌊a⌋₊, ArithmeticFunction.vonMangoldt n * k131TailWeight n) ≤
-      Real.exp (-(19 / 16 : ℝ) * Real.log a) * (k131MomentPoly P (19 / 16) 0).eval (Real.log a) -
-          (Chebyshev.psi a - a) * k131TailWeight a +
-        ∫ t in Set.Ioi a, |t ^ (-(43 / 16 : ℝ)) * Q.eval (Real.log t)| / 24 := by
-  intro P Q
-  have he := k131_tail_centered_integral ((by norm_num only : (1 : ℝ) ≤ 101).trans ha)
-  have h := k131_tail_rh_error hRH ha hl
-  linarith only [he, (abs_le.mp h).1]
 
 /-- A polynomial of degree below twenty has a closed-form logarithmic
 power moment on a tail starting at or above one. -/
@@ -827,97 +799,6 @@ private theorem k131_affine_conductor (L : ℝ) :
   rw [gaussianBridgeScale]
   ring
 
-/-- The unsigned forward sum at a shifted radius is its smooth mass plus
-the lower endpoint weight, with the centered Chebyshev derivative integral subtracted. -/
-theorem k131_shift_forward_abel {y : ℝ} (hy : 0 < y) (hy₁ : 1 ≤ y ^ 2) :
-    let u := y ^ 2 * Real.exp (9 / 4)
-    let f := k131ForwardWeight y
-    (∑ n ∈ Finset.Icc 0 ⌊u⌋₊, f n * ArithmeticFunction.vonMangoldt n) =
-      (∫ t in (1 : ℝ)..u, f t) + f 1 - ∫ t in (1 : ℝ)..u, (Chebyshev.psi t - t) * deriv f t := by
-  intro u f
-  have hu : 1 ≤ u :=
-    hy₁.trans
-      (le_mul_of_one_le_right (sq_nonneg _) (Real.one_le_exp (by norm_num only : (0 : ℝ) ≤ 9 / 4)))
-  have hd (t : ℝ) (ht : t ∈ Set.Icc (1 : ℝ) u) :=
-    forward_weight_deriv hy (zero_lt_one.trans_le ht.1)
-  have hc : ContinuousOn (deriv f) (Set.Icc (1 : ℝ) u) := fun t ht ↦
-    (forward_slope_continuous hy (zero_lt_one.trans_le ht.1)).continuousWithinAt
-  have h :=
-    AnalyticNumberTheory.Arithmetic.mangoldt_centered_abel_interval (f := f)
-      (by norm_num only : (0 : ℝ) ≤ 1) hu (fun t ht ↦ (hd t ht).differentiableAt)
-      hc.integrableOn_Icc
-  have hfloor : (1 : ℕ) ≤ ⌊u⌋₊ := Nat.le_floor (by simpa only [Nat.cast_one] using hu)
-  rw [Nat.floor_one, Chebyshev.psi_one, show f u = 0 from forward_weight_right hy] at h
-  rw [sum_prefix_tail hfloor]
-  have hs : Finset.Icc (0 : ℕ) 1 = {0, 1} := by decide
-  simp only [hs, Finset.sum_insert (by decide : (0 : ℕ) ∉ ({1} : Finset ℕ)), Finset.sum_singleton,
-    ArithmeticFunction.map_zero, ArithmeticFunction.vonMangoldt_apply_one, mul_zero, add_zero,
-    zero_add]
-  have he :
-    (∑ n ∈ Finset.Ioc 1 ⌊u⌋₊, f n * ArithmeticFunction.vonMangoldt n) =
-      ∑ n ∈ Finset.Ioc 1 ⌊u⌋₊, ArithmeticFunction.vonMangoldt n * f n :=
-    Finset.sum_congr rfl (fun _ _ ↦ mul_comm _ _)
-  rw [he]
-  linarith only [h]
-
-/-- The shifted forward sum has a closed-form smooth mass at its support
-endpoint and at one, with the remaining Chebyshev error retained as an integral. -/
-theorem k131_shift_forward_eval {y : ℝ} (hy : 0 < y) (hy₁ : 1 ≤ y ^ 2) :
-    let u := y ^ 2 * Real.exp (9 / 4)
-    let z := 9 / 4 + 2 * Real.log y
-    let f := k131ForwardWeight y
-    let Q := k131MomentPoly gaussianK131InversePoly (35 / 16) 0
-    (∑ n ∈ Finset.Icc 0 ⌊u⌋₊, f n * ArithmeticFunction.vonMangoldt n) =
-      (gaussianK131Amplitude : ℝ) * y * Real.exp (9 / 8) *
-            (Q.eval 0 - Real.exp (-(35 / 16 : ℝ) * z) * Q.eval z) +
-          f 1 -
-        ∫ t in (1 : ℝ)..u, (Chebyshev.psi t - t) * deriv f t := by
-  intro u z f Q
-  have hu : 1 ≤ u :=
-    hy₁.trans
-      (le_mul_of_one_le_right (sq_nonneg _) (Real.one_le_exp (by norm_num only : (0 : ℝ) ≤ 9 / 4)))
-  have h0 : forwardCoord y u = 0 := by
-    dsimp only [u, forwardCoord]
-    rw [mul_div_cancel_left₀ _ (pow_pos hy 2).ne', Real.log_exp, sub_self]
-  have hz : forwardCoord y 1 = z := by
-    dsimp only [forwardCoord, z]
-    rw [one_div, Real.log_inv, Real.log_pow, Nat.cast_ofNat, sub_neg_eq_add]
-  have h := k131_shift_forward_abel hy hy₁
-  dsimp only at h
-  change _ = (∫ t in (1 : ℝ)..u, k131ForwardWeight y t) + _ - _ at h
-  rw [k131_mass_log_interval hy zero_lt_one hu, h0, hz] at h
-  simp only [← gaussian_k131_inverse_eval] at h
-  rw [k131_exp_poly_integral forward_inverse_degree (by norm_num only : (35 / 16 : ℝ) ≠ 0),
-    mul_zero, Real.exp_zero, one_mul] at h
-  exact h
-
-/-- At each K131 Gram frequency the shifted forward sum can be removed
-from the contour difference in favor of its moment and Chebyshev error. -/
-theorem k131_shifted_difference_eval {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {L : ℝ}
-    (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000) (i : Fin 4) :
-    let x := gaussianBridgeScale L ^ 2 * Real.exp (-(k131GramFreq i))
-    let y := Real.sqrt x
-    let z := 9 / 4 + 2 * Real.log y
-    let f := k131ForwardWeight y
-    let Q := k131MomentPoly gaussianK131InversePoly (35 / 16) 0
-    k131ShiftedDifference χ L i =
-      (Complex.log q * (k131MellinProfile x⁻¹ : ℂ)).re + (k131ReflectedIntegral χ x).re +
-          (k131GammaIntegral χ x).re -
-        ((gaussianK131Amplitude : ℝ) * y * Real.exp (9 / 8) *
-              (Q.eval 0 - Real.exp (-(35 / 16 : ℝ) * z) * Q.eval z) +
-            f 1 -
-          ∫ t in (1 : ℝ)..x * Real.exp (9 / 4), (Chebyshev.psi t - t) * deriv f t) := by
-  intro x y z f Q
-  have hx : 1 ≤ x := k131_gram_shifted_scale hL i
-  have hy : 0 < y := Real.sqrt_pos.2 (zero_lt_one.trans_le hx)
-  have hs : y ^ 2 = x := Real.sq_sqrt (zero_le_one.trans hx)
-  have he := k131_shift_forward_eval hy (hs.symm ▸ hx)
-  dsimp only at he
-  rw [hs] at he
-  unfold k131ShiftedDifference
-  dsimp only [x, y, z, f, Q] at he ⊢
-  rw [he]
-
 /-- The shifted reflected Euler trace deficit based at the main cutoff
 `X` with logarithmic displacement `h`. -/
 @[expose]
@@ -1104,35 +985,6 @@ private theorem char_gap_mem {q : ℕ} (χ : DirichletCharacter ℂ q) (n : ℕ)
   have h := abs_le.mp ((Complex.abs_re_le_norm (χ n)).trans (χ.norm_le_one n))
   exact ⟨sub_nonneg.mpr h.2, by linarith only [h.1]⟩
 
-/-- At a shifted scale the three reflected integrals share one principal
-Euler series and one trace deficit above the tested prime range. -/
-theorem k131_three_aux_reflected_split {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    {a : DirichletCharacter ℂ p} {b : DirichletCharacter ℂ q} {c : DirichletCharacter ℂ r}
-    (ha : a.IsPrimitive ∧ a ≠ 1 ∧ a⁻¹ = a) (hb : b.IsPrimitive ∧ b ≠ 1 ∧ b⁻¹ = b)
-    (hc : c.IsPrimitive ∧ c ≠ 1 ∧ c⁻¹ = c) {X h : ℝ} (hX : 0 < X)
-    (hx : 1 ≤ X * Real.exp (-(9 / 4 + h)))
-    (ht : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1 ∧ b l = 1 ∧ c l = 1) :
-    let x := X * Real.exp (-(9 / 4 + h))
-    let W := fun n : ℕ ↦
-      ArithmeticFunction.vonMangoldt n * (k131MellinProfile (((n : ℝ) * x)⁻¹) / Real.sqrt n)
-    (k131ReflectedIntegral a x + k131ReflectedIntegral b x + k131ReflectedIntegral c x).re =
-      (k131ReflectedGamma a x + k131ReflectedGamma b x + k131ReflectedGamma c x).re -
-          3 * (∑' n : ℕ, W n) +
-        k131AuxReflect (fun n ↦ 3 - ((a n).re + (b n).re + (c n).re)) X h := by
-  intro x W
-  have h₁ := k131_aux_reflected_split ha.1 ha.2.1 ha.2.2 hX hx (fun l hl hle ↦ (ht l hl hle).1)
-  have h₂ := k131_aux_reflected_split hb.1 hb.2.1 hb.2.2 hX hx (fun l hl hle ↦ (ht l hl hle).2.1)
-  have h₃ := k131_aux_reflected_split hc.1 hc.2.1 hc.2.2 hX hx (fun l hl hle ↦ (ht l hl hle).2.2)
-  have hsum := k131_aux_reflect_add_three (char_gap_mem a) (char_gap_mem b) (char_gap_mem c) X h
-  have he :
-    (fun n : ℕ ↦ 3 - ((a n).re + (b n).re + (c n).re)) = fun n : ℕ ↦
-      (1 - (a n).re) + (1 - (b n).re) + (1 - (c n).re) := by
-    funext n
-    ring
-  rw [he, hsum]
-  simp only [Complex.add_re, x, W]
-  linarith only [h₁, h₂, h₃]
-
 /-- The signed sum of the four reflected trace deficits in the Gram
 comparison is bounded below by the two effective negative terms. -/
 theorem k131_gram_aux_reflect_lower {α : ℕ → ℝ} (hα : ∀ n, α n ∈ Set.Icc (0 : ℝ) 4) {X : ℝ}
@@ -1146,54 +998,6 @@ theorem k131_gram_aux_reflect_lower {α : ℕ → ℝ} (hα : ∀ n, α n ∈ Se
   simp only [he, k131GramCoeff, gram, offsets, Fin.sum_univ_succ, Fin.sum_univ_zero,
     Matrix.cons_val_zero, Matrix.cons_val_succ, add_zero]
   linarith only [k131_aux_reflect_pair_le hα hX]
-
-/-- On the K131 bridge the reflected parts of all four shifted contours
-share the two-term deficit lower bound, after subtracting their principal parts. -/
-theorem k131_gram_reflected_lower {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    {a : DirichletCharacter ℂ p} {b : DirichletCharacter ℂ q} {c : DirichletCharacter ℂ r}
-    (ha : a.IsPrimitive ∧ a ≠ 1 ∧ a⁻¹ = a) (hb : b.IsPrimitive ∧ b ≠ 1 ∧ b⁻¹ = b)
-    (hc : c.IsPrimitive ∧ c ≠ 1 ∧ c⁻¹ = c) {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000)
-    (ht : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ gaussianBridgeScale L ^ 2 → a l = 1 ∧ b l = 1 ∧ c l = 1)
-    (htrace : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re) :
-    let X := gaussianBridgeScale L ^ 2
-    let x := fun i ↦ X * Real.exp (-(k131GramFreq i))
-    let α := fun n : ℕ ↦ 3 - ((a n).re + (b n).re + (c n).re)
-    (-(973 / 5000 - 1831 / 10000 * Real.exp (-(27 / 16 : ℝ) * (1 / 10))) *
-          k131AuxReflect α X (1 / 10) -
-        (13 / 1250 - 1 / 80 * Real.exp (-(27 / 16 : ℝ) * (12 / 5))) * k131AuxReflect α X (9 / 2) ≤
-      ∑ i : Fin 4,
-        k131GramCoeff i *
-          ((k131ReflectedIntegral a (x i) + k131ReflectedIntegral b (x i) +
-                  k131ReflectedIntegral c (x i)).re -
-              (k131ReflectedGamma a (x i) + k131ReflectedGamma b (x i) +
-                  k131ReflectedGamma c (x i)).re +
-            3 *
-              ∑' n : ℕ,
-                ArithmeticFunction.vonMangoldt n *
-                  (k131MellinProfile (((n : ℝ) * x i)⁻¹) / Real.sqrt n))) := by
-  intro X x α
-  have hy : 0 < gaussianBridgeScale L :=
-    (by norm_num only : (0 : ℝ) < 465644807 / 400000).trans_le (gaussian_bridge_scale_mem hL).1
-  have hl : 9 / 2 ≤ Real.log X := by
-    dsimp only [X]
-    rw [Real.log_pow, Nat.cast_ofNat]
-    exact (by norm_num only : (9 / 2 : ℝ) ≤ 14).trans (k131_radius_log_mem hL).1
-  have hα (n : ℕ) : α n ∈ Set.Icc (0 : ℝ) 4 := by
-    dsimp only [α]
-    exact
-      ⟨by linarith only [(char_gap_mem a n).1, (char_gap_mem b n).1, (char_gap_mem c n).1], by
-        linarith only [htrace n]⟩
-  refine (k131_gram_aux_reflect_lower hα hl).trans_eq (Finset.sum_congr rfl (fun i _ ↦ ?_))
-  have he : 9 / 4 + (k131GramFreq i - 9 / 4) = k131GramFreq i := by ring
-  have hx : 1 ≤ X * Real.exp (-(9 / 4 + (k131GramFreq i - 9 / 4))) := by
-    rw [he]
-    exact k131_gram_shifted_scale hL i
-  have h := k131_three_aux_reflected_split ha hb hc (pow_pos hy 2) hx ht
-  dsimp only at h
-  rw [he] at h
-  dsimp only [x, α]
-  congr 1
-  linarith only [h]
 
 /-- A nonnegative trace deficit bounded by four costs at most four times
 the unsigned Mangoldt tail with the shifted inverse polynomial. -/
@@ -1367,54 +1171,6 @@ theorem k131_aux_reflect_rh_le {α : ℕ → ℝ} (hα : ∀ n, α n ∈ Set.Icc
       (mul_le_mul_of_nonneg_left hmain
         (mul_nonneg (by norm_num only)
           (mul_nonneg (Rat.cast_nonneg.mpr (by decide +kernel)) (Real.exp_pos _).le)))
-
-/-- A logarithmic power tail with polynomial weight is the finite sum
-of the monomial logarithmic moments, with no degree restriction. -/
-theorem k131_tail_finite_moments (P : Polynomial ℝ) {a r : ℝ} (ha : 1 ≤ a) (hr : 0 < r) :
-    (∫ t in Set.Ioi a, t ^ (-r - 1) * P.eval (Real.log t)) =
-      ∑ k ∈ Finset.range (P.natDegree + 1),
-        P.coeff k * (a ^ (-r) * Analysis.logPowerTailPoly r k (Real.log a)) := by
-  have hP :
-    ∀ t : ℝ,
-      P.eval (Real.log t) = ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * Real.log t ^ k := by
-    intro t
-    conv_lhs => rw [P.as_sum_range_C_mul_X_pow' (Nat.lt_succ_self _)]
-    simp only [Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_pow, Polynomial.eval_X]
-  simp only [hP, Finset.mul_sum]
-  have he (k : ℕ) (t : ℝ) :
-    t ^ (-r - 1) * (P.coeff k * Real.log t ^ k) = P.coeff k * (Real.log t ^ k * t ^ (-r - 1)) := by
-    ring
-  simp only [he]
-  rw [MeasureTheory.integral_finsetSum _
-      (fun k _ ↦ (Analysis.log_power_tail_integrable hr ha k).const_mul (P.coeff k))]
-  apply Finset.sum_congr rfl
-  intro k _
-  rw [MeasureTheory.integral_const_mul, Analysis.log_power_tail_integral hr ha]
-
-/-- The RH bound for the shifted reflected deficit contains only finite
-logarithmic moments and the exact Chebyshev boundary value. -/
-theorem k131_aux_reflect_moments_le {α : ℕ → ℝ} (hα : ∀ n, α n ∈ Set.Icc (0 : ℝ) 4)
-    (hRH : RiemannHypothesis) {X h : ℝ} (hX : 101 ≤ X) (hl : 1 ≤ Real.log X)
-    (hh : 0 ≤ Real.log X - h) (hz : 9 ≤ 2 * Real.log X - h) :
-    let P := gaussianK131InversePoly.comp (Polynomial.C (Real.log X - h) + Polynomial.X)
-    let D := Polynomial.X ^ 2 * (Polynomial.C (35 / 16 : ℝ) * P - P.derivative)
-    k131AuxReflect α X h ≤
-      4 * ((gaussianK131Amplitude : ℝ) * Real.exp (-(27 / 16 : ℝ) * (Real.log X - h))) *
-        (Real.exp (-(19 / 16 : ℝ) * Real.log X) * (k131MomentPoly P (19 / 16) 0).eval (Real.log X) -
-            (Chebyshev.psi X - X) * (X ^ (-(35 / 16 : ℝ)) * P.eval (Real.log X)) +
-          (∑ k ∈ Finset.range (D.natDegree + 1),
-              D.coeff k *
-                (X ^ (-(27 / 16 : ℝ)) * Analysis.logPowerTailPoly (27 / 16) k (Real.log X))) /
-            24) := by
-  intro P D
-  have hh' := k131_aux_reflect_rh_le hα hRH hX hl hh hz
-  have hm :=
-    k131_tail_finite_moments D ((by norm_num only : (1 : ℝ) ≤ 101).trans hX)
-      (by norm_num only : (0 : ℝ) < 27 / 16)
-  rw [show -(27 / 16 : ℝ) - 1 = -(43 / 16) by norm_num only] at hm
-  rw [← hm, ← MeasureTheory.integral_div]
-  exact hh'
 
 private theorem tail_monomial_moment_zero {r : ℝ} (hr : r ≠ 0) (k : ℕ) :
     Analysis.logPowerTailPoly r k 0 = (k.factorial : ℝ) / r ^ (k + 1) := by
@@ -1736,43 +1492,6 @@ private theorem aux_bound_scalar_le_pair {α : ℕ → ℝ} (hα : ∀ n, α n �
   have hm := mul_le_mul_of_nonpos_left h (neg_nonpos.mpr (reflection_weight_nonneg j))
   dsimp only [y]
   nlinarith only [hm]
-
-/-- On the K131 bridge the two certified reflection polynomials bound
-the weighted reflected contour deficit under RH. -/
-theorem k131_gram_reflected_moment_lower {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    {a : DirichletCharacter ℂ p} {b : DirichletCharacter ℂ q} {c : DirichletCharacter ℂ r}
-    (ha : a.IsPrimitive ∧ a ≠ 1 ∧ a⁻¹ = a) (hb : b.IsPrimitive ∧ b ≠ 1 ∧ b⁻¹ = b)
-    (hc : c.IsPrimitive ∧ c ≠ 1 ∧ c⁻¹ = c) {L : ℝ} (hL : L ∈ Set.Icc (9055 / 4 : ℝ) 8000)
-    (ht : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ gaussianBridgeScale L ^ 2 → a l = 1 ∧ b l = 1 ∧ c l = 1)
-    (hRH : RiemannHypothesis) (htrace : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re) :
-    let X := gaussianBridgeScale L ^ 2
-    let x := fun i ↦ X * Real.exp (-(k131GramFreq i))
-    logPowerPoly (-(23 / 4 : ℝ)) gaussianK131Poly23 (gaussianBridgeScale L) +
-        logPowerPoly (-(27 / 4 : ℝ)) gaussianK131PolyHigher (gaussianBridgeScale L) ≤
-      ∑ i : Fin 4,
-        k131GramCoeff i *
-          ((k131ReflectedIntegral a (x i) + k131ReflectedIntegral b (x i) +
-                  k131ReflectedIntegral c (x i)).re -
-              (k131ReflectedGamma a (x i) + k131ReflectedGamma b (x i) +
-                  k131ReflectedGamma c (x i)).re +
-            3 *
-              ∑' n : ℕ,
-                ArithmeticFunction.vonMangoldt n *
-                  (k131MellinProfile (((n : ℝ) * x i)⁻¹) / Real.sqrt n)) := by
-  intro X x
-  let α := fun n : ℕ ↦ 3 - ((a n).re + (b n).re + (c n).re)
-  have hα (n : ℕ) : α n ∈ Set.Icc (0 : ℝ) 4 := by
-    dsimp only [α]
-    exact
-      ⟨by linarith only [(char_gap_mem a n).1, (char_gap_mem b n).1, (char_gap_mem c n).1], by
-        linarith only [htrace n]⟩
-  have hbound := aux_bound_scalar_le_pair hα hRH hL
-  dsimp only at hbound
-  have hg := k131_gram_reflected_lower ha hb hc hL ht htrace
-  refine hbound.trans ?_
-  simpa only [reflectionWeights, reflectionOffsets, Fin.sum_univ_succ, Fin.sum_univ_zero,
-    Matrix.cons_val_zero, Matrix.cons_val_succ, add_zero, neg_mul, ← sub_eq_add_neg, α, X, x] using
-    hg
 
 /-- On the left line the K131 principal xi and pole terms equal the
 reflected Gamma integral minus the unsigned reflected Euler series. -/

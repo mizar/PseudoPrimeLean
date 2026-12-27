@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalWeights644
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalWeights644
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalLimit644
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalCorrection644

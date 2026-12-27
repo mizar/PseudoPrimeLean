@@ -204,20 +204,6 @@ theorem refined_tail_boundary_budget (S : ℝ) :
     abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 2), abs_of_pos (Real.exp_pos _)]
   ring
 
-/-- The curvature of a continuous slope extension has the same
-absolute integral as the actual second derivative on the open cell. -/
-theorem integral_abs_curvature_model {f d q : ℝ → ℝ} {l r : ℝ} (hlr : l ≤ r)
-    (hfd : ∀ x ∈ Set.Ioo l r, HasDerivAt f (d x) x)
-    (hdq : ∀ x ∈ Set.Ioo l r, HasDerivAt d (q x) x) :
-    (∫ x in l..r, |q x|) = ∫ x in l..r, |deriv (deriv f) x| := by
-  apply intervalIntegral.integral_congr_Ioo_of_le hlr
-  intro x hx
-  have h : HasDerivAt (deriv f) (q x) x := by
-    apply (hdq x hx).congr_of_eventuallyEq
-    filter_upwards [isOpen_Ioo.mem_nhds hx] with y hy
-    exact (hfd y hy).deriv
-  exact congrArg abs h.deriv.symm
-
 /-- The exponential tail, the full positive cells, and the positive part
 of the origin cell have a total derivative cost given by the integer
 control costs and one half of the exponential jump. -/

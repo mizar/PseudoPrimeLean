@@ -89,145 +89,6 @@ theorem k131_pair_zero_lower_sharp {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero
   dsimp only [a, b, c] at h ⊢
   nlinarith only [h, hR']
 
-/-- Prime triviality for the three K131 pair characters forces their
-combined zero sum to dominate the principal comparison with square recovery. -/
-theorem k131_pair_zero_lower {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] (hn : n = p * q * r)
-    (hp : Odd p) (hq : Odd q) (hr : Odd r) (hpq : 2 ≤ p * q) (hpr : 2 ≤ p * r) (hqr : 2 ≤ q * r)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hL : Real.log n ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
-    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
-    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let y := gaussianBridgeScale (Real.log n)
-    let x := y ^ 2
-    let z := 9 / 4 + Real.log x
-    a.IsPrimitive →
-      b.IsPrimitive →
-      c.IsPrimitive →
-      a ≠ 1 →
-      b ≠ 1 →
-      c ≠ 1 →
-      a.Even →
-      b.Even →
-      c.Even →
-      (∀ l : ℕ, l.Prime → (l : ℝ) ≤ x → a l = 1 ∧ b l = 1 ∧ c l = 1) →
-      k131PrincipalDelta * y + k131PrincipalError gaussianK131RhCoeff y +
-                4 * (gaussianK131UnitWeight / y) * Real.log (2 * Real.pi) -
-              25329 / 1000000 -
-              k131PrincipalRem y +
-            (2 * (gaussianK131Amplitude : ℝ) * gaussianK131Moment (27 / 16) -
-              (81 / 100) * gaussianK131RecoveryVariation / Real.sqrt y) +
-            3 *
-              (((gaussianK131Amplitude : ℝ) * Real.exp (-(27 / 16 : ℝ) * z)) *
-                  k131CentralMoment (-(19 / 32 : ℝ)) z /
-                2) -
-          2 * Real.log n * k131MellinProfile x⁻¹ ≤
-        -(∑' ρ : ℂ, k131MellinKernel.oscillatingZeroTerm a x ρ).re -
-          (∑' ρ : ℂ, k131MellinKernel.oscillatingZeroTerm b x ρ).re -
-          (∑' ρ : ℂ, k131MellinKernel.oscillatingZeroTerm c x ρ).re := by
-  intro a b c y x z ha hb hc ha₁ hb₁ hc₁ hea heb hec hsmall
-  have h :=
-    k131_pair_zero_lower_sharp hn hp hq hr hpq hpr hqr hGRH hL ha hb hc ha₁ hb₁ hc₁ hea heb hec
-      hsmall
-  have hy : 1 ≤ y :=
-    (by norm_num only : (1 : ℝ) ≤ 465644807 / 400000).trans (gaussian_bridge_scale_mem hL).1
-  have hcost := k131_conductor_absorb (L := Real.log n) hy
-  dsimp only [y, x, z, a, b, c] at h hcost ⊢
-  linarith only [h, hcost]
-
-/-- If every prime up to the squared K131 radius passes Miller–Rabin for an
-odd uniform Korselt triple, its pair-character zero sum must meet the principal bound. -/
-theorem k131_zero_lower_of_pass {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p)
-    (hq : Odd q) (hr : Odd r) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hL : Real.log n ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
-    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
-    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let y := gaussianBridgeScale (Real.log n)
-    let x := y ^ 2
-    let z := 9 / 4 + Real.log x
-    (∀ l : ℕ, l.Prime → (l : ℝ) ≤ x → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
-      k131PrincipalDelta * y + k131PrincipalError gaussianK131RhCoeff y +
-                4 * (gaussianK131UnitWeight / y) * Real.log (2 * Real.pi) -
-              25329 / 1000000 -
-              k131PrincipalRem y +
-            (2 * (gaussianK131Amplitude : ℝ) * gaussianK131Moment (27 / 16) -
-              (81 / 100) * gaussianK131RecoveryVariation / Real.sqrt y) +
-            3 *
-              (((gaussianK131Amplitude : ℝ) * Real.exp (-(27 / 16 : ℝ) * z)) *
-                  k131CentralMoment (-(19 / 32 : ℝ)) z /
-                2) -
-          2 * Real.log n * k131MellinProfile x⁻¹ ≤
-        -(∑' ρ : ℂ, k131MellinKernel.oscillatingZeroTerm a x ρ).re -
-          (∑' ρ : ℂ, k131MellinKernel.oscillatingZeroTerm b x ρ).re -
-          (∑' ρ : ℂ, k131MellinKernel.oscillatingZeroTerm c x ρ).re := by
-  intro a b c y x z hpass
-  obtain ⟨hpq, hpr, hqr, ha, hb, hc, hsmall⟩ :=
-    pair_data_of_uniform_pass hn ho hu hprod hp hq hr x hpass
-  exact
-    k131_pair_zero_lower hprod hp hq hr hpq hpr hqr hGRH hL ha.1 hb.1 hc.1 ha.2.1 hb.2.1 hc.2.1
-      ha.2.2.2 hb.2.2.2 hc.2.2.2 hsmall
-
-/-- On the K131 bridge, if all tested primes pass for an odd uniform Korselt
-triple, the principal lower bound must fit below the Euler, pole, and Gram upper bound. -/
-theorem k131_comparison_of_pass {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n) (hprod : n = p * q * r) (hp : Odd p)
-    (hq : Odd q) (hr : Odd r) (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hL : Real.log n ∈ Set.Icc (9055 / 4 : ℝ) 8000) :
-    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
-    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    let y := gaussianBridgeScale (Real.log n)
-    let x := y ^ 2
-    let z := 9 / 4 + Real.log x
-    (∀ l : ℕ, l.Prime → (l : ℝ) ≤ x → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
-      k131PrincipalDelta * y + k131PrincipalError gaussianK131RhCoeff y +
-                4 * (gaussianK131UnitWeight / y) * Real.log (2 * Real.pi) -
-              25329 / 1000000 -
-              k131PrincipalRem y +
-            (2 * (gaussianK131Amplitude : ℝ) * gaussianK131Moment (27 / 16) -
-              (81 / 100) * gaussianK131RecoveryVariation / Real.sqrt y) +
-            3 *
-              (((gaussianK131Amplitude : ℝ) * Real.exp (-(27 / 16 : ℝ) * z)) *
-                  k131CentralMoment (-(19 / 32 : ℝ)) z /
-                2) -
-          2 * Real.log n * k131MellinProfile x⁻¹ ≤
-        k131PoleConductor (2 * Real.log n) 0 + k131GramMix (k131PoleConductor (2 * Real.log n)) +
-              21 / 10000 -
-            (k131ShiftedGram a (Real.log n) + k131ShiftedGram b (Real.log n) +
-              k131ShiftedGram c (Real.log n)) +
-          4 * Real.exp (-(19 / 16 : ℝ) * Real.log x) *
-            (k131MomentPoly (gaussianK131Fourier + k131GramEulerPoly) (19 / 16) 0).eval
-              (Real.log x) +
-          Real.exp (-(27 / 16 : ℝ) * Real.log x) *
-              (Real.log x ^ 2 * (gaussianK131Fourier + k131GramEulerPoly).eval (Real.log x) +
-                (k131MomentPoly
-                      (Polynomial.X ^ 2 *
-                        (Polynomial.C (35 / 16 : ℝ) * (gaussianK131Fourier + k131GramEulerPoly) -
-                          (gaussianK131Fourier + k131GramEulerPoly).derivative))
-                      (27 / 16) 0).eval
-                  (Real.log x)) /
-            6 := by
-  intro a b c y x z hpass
-  obtain ⟨hpq, hpr, hqr, ha, hb, hc, hsmall⟩ :=
-    pair_data_of_uniform_pass hn ho hu hprod hp hq hr x hpass
-  have ht (k : ℕ) : -1 ≤ (a k).re + (b k).re + (c k).re := by
-    simpa only [a, b, c, Int.cast_natCast] using
-      pair_character_sum_ge_neg_one (k : ℤ) p q r (hp.mul hq) (hp.mul hr) (hq.mul hr)
-  have hlo :=
-    k131_pair_zero_lower hprod hp hq hr hpq hpr hqr hGRH hL ha.1 hb.1 hc.1 ha.2.1 hb.2.1 hc.2.1
-      ha.2.2.2 hb.2.2.2 hc.2.2.2 hsmall
-  have hhi :=
-    k131_three_zero_upper ha hb hc hpq hpr hqr hGRH hL (fun l hl hle ↦ (hsmall l hl hle).1)
-      (fun l hl hle ↦ (hsmall l hl hle).2.1) (fun l hl hle ↦ (hsmall l hl hle).2.2) ht
-  dsimp only at hlo hhi
-  rw [pair_level_log_sum hprod] at hhi
-  dsimp only [x, y, z, a, b, c] at hhi ⊢
-  linarith only [hlo, hhi, k131_core_le_poles hGRH.riemann (2 * Real.log n)]
-
 /-- On the K131 bridge, if all tested primes pass for an odd uniform Korselt
 triple, the full comparison includes the shifted conductor, pole, and reflection terms. -/
 theorem k131_scalar_comparison_of_pass {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
@@ -288,79 +149,6 @@ theorem k131_scalar_comparison_of_pass {n p q r : ℕ} [NeZero p] [NeZero q] [Ne
   dsimp only [x, y, z, a, b, c] at hhi hshift ⊢
   linarith only [hlo, hhi, hshift, k131_core_le_poles hGRH.riemann (2 * Real.log n)]
 
-/-- On the K131 log interval, a comparison that bounds the scalar gap
-by zero under all prime passes yields a rejecting prime at the affine cutoff.
-The certified scalar gap supplies the contradiction. -/
-theorem gaussian_k131_witness_of_comparison {n : ℕ} (hL : Real.log n ∈ Set.Icc (9055 / 4 : ℝ) 8000)
-    (hcompare :
-      (∀ p : ℕ,
-          p.Prime →
-            (p : ℝ) ≤ gaussianBridgeScale (Real.log n) ^ 2 →
-            PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
-        gaussianK131Gap (gaussianBridgeScale (Real.log n)) ≤ 0) :
-    HasRejectingPrime n (gaussianBridgeScale (Real.log n) ^ 2) := by
-  by_contra h
-  have hpass (p : ℕ) (hp : p.Prime) (hb : (p : ℝ) ≤ gaussianBridgeScale (Real.log n) ^ 2) :
-    PrimeTest.StrongMillerRabinPass n (p : ZMod n) :=
-    Classical.byContradiction (fun hf ↦ h ⟨p, hp, hb, hf⟩)
-  exact
-    (not_lt_of_ge (hcompare hpass))
-      ((by norm_num only : (0 : ℝ) < 1 / 200).trans (gaussian_k131_gap hL))
-
-/-- On the affine bridge, prime passes cannot force the scalar gap below the
-three-character xi correction plus a residual budget of 29/10000. -/
-theorem k131_witness_of_xi_comparison {n : ℕ} (hRH : RiemannHypothesis)
-    (hL : Real.log n ∈ Set.Icc (9055 / 4 : ℝ) 8000)
-    (hcompare :
-      (∀ p : ℕ,
-          p.Prime →
-            (p : ℝ) ≤ gaussianBridgeScale (Real.log n) ^ 2 →
-            PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
-        gaussianK131Gap (gaussianBridgeScale (Real.log n)) ≤
-          |3 * (k131CosineXi 0 + k131GramMix (fun s ↦ k131CosineXi |s|))| + 29 / 10000) :
-    HasRejectingPrime n (gaussianBridgeScale (Real.log n) ^ 2) := by
-  by_contra h
-  have hpass (p : ℕ) (hp : p.Prime) (hb : (p : ℝ) ≤ gaussianBridgeScale (Real.log n) ^ 2) :
-    PrimeTest.StrongMillerRabinPass n (p : ZMod n) :=
-    Classical.byContradiction (fun hf ↦ h ⟨p, hp, hb, hf⟩)
-  linarith only [hcompare hpass, k131_xi_gram_cap hRH, gaussian_k131_gap hL]
-
-/-- The Gaussian assembly can use the K131 analytic comparison directly.
-The scalar certificates discharge the bridge positivity requirement. -/
-theorem gaussian_criterion_of_k131_comparison {n : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hcell :
-      UniformKorseltTriple n →
-        2657 / 4 < Real.log n →
-        ∀ i : Fin 166,
-          gaussianCompressedLeft i ≤ Real.log n →
-            Real.log n ≤ gaussianCompressedRight i →
-            HasRejectingPrime n ((gaussianCompressedScale i * Real.log n / 2) ^ 2))
-    (hcompare :
-      UniformKorseltTriple n →
-        Real.log n ∈ Set.Icc (9055 / 4 : ℝ) 8000 →
-        (∀ p : ℕ,
-          p.Prime →
-            (p : ℝ) ≤ gaussianBridgeScale (Real.log n) ^ 2 →
-            PrimeTest.StrongMillerRabinPass n (p : ZMod n)) →
-        gaussianK131Gap (gaussianBridgeScale (Real.log n)) ≤ 0)
-    (htail :
-      UniformKorseltTriple n →
-        8000 ≤ Real.log n →
-        HasRejectingPrime n
-          (max 2
-            (max ((1 / 4 : ℝ) * Real.log n ^ 2)
-              ((9090 / 33659 : ℝ) * Real.log n ^ 2 -
-                8 * Real.log n * Real.exp (-(Real.log n / 1000000) ^ 2))))) :
-    (∀ p : ℕ,
-        p.Prime →
-          (p : ℝ) ≤ gaussianWitnessCutoff (Real.log n) →
-          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
-      n.Prime := by
-  apply gaussian_criterion_of_uniform hn ho hGRH hcell _ htail
-  intro hu hl hr
-  exact gaussian_k131_witness_of_comparison ⟨hl, hr⟩ (hcompare hu ⟨hl, hr⟩)
-
 /-- Under GRH, an odd uniform Korselt triple on the affine K131 bridge
 has a rejecting prime at or below the squared bridge radius. -/
 theorem uniform_k131_gaussian_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
@@ -394,34 +182,6 @@ theorem uniform_k131_gaussian_witness {n : ℕ} (hn : 1 < n) (ho : Odd n)
   have hc := k131_scalar_comparison_of_pass hn ho hu hnprod hpO hqO hrO hGRH hL hpass
   have hg := k131_gap_le_of_comparison hL hc
   linarith only [hg, gaussian_k131_gap hL]
-
-/-- The Gaussian criterion with the K131 bridge discharged. The intermediate
-compressed cells and the final half-line witness are the remaining inputs. -/
-theorem gaussian_criterion_of_cells_tail {n : ℕ} (hn : 1 < n) (ho : Odd n)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hcell :
-      UniformKorseltTriple n →
-        2657 / 4 < Real.log n →
-        ∀ i : Fin 166,
-          gaussianCompressedLeft i ≤ Real.log n →
-            Real.log n ≤ gaussianCompressedRight i →
-            HasRejectingPrime n ((gaussianCompressedScale i * Real.log n / 2) ^ 2))
-    (htail :
-      UniformKorseltTriple n →
-        8000 ≤ Real.log n →
-        HasRejectingPrime n
-          (max 2
-            (max ((1 / 4 : ℝ) * Real.log n ^ 2)
-              ((9090 / 33659 : ℝ) * Real.log n ^ 2 -
-                8 * Real.log n * Real.exp (-(Real.log n / 1000000) ^ 2))))) :
-    (∀ p : ℕ,
-        p.Prime →
-          (p : ℝ) ≤ gaussianWitnessCutoff (Real.log n) →
-          PrimeTest.StrongMillerRabinPass n (p : ZMod n)) ↔
-      n.Prime := by
-  exact
-    gaussian_criterion_of_uniform hn ho hGRH hcell
-      (fun hu hlo hhi ↦ uniform_k131_gaussian_witness hn ho hu hGRH ⟨hlo, hhi⟩) htail
 
 /-- All prime Miller–Rabin passes below the squared radius force the raw K131 comparison. -/
 theorem k131_raw_comparison_of_pass {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] [NeZero n]
@@ -497,13 +257,6 @@ theorem k131_tail_scale_sq_le {L : ℝ} (hL : 8000 ≤ L) :
   unfold gaussianK131TailScale
   nlinarith only [hL, hsq, he]
 
-/-- The raw K131 interval maps to rational radius endpoints used for its
-scalar estimates. -/
-theorem k131_tail_scale_mem {L : ℝ} (hL : L ∈ Set.Icc (8000 : ℝ) 42410) :
-    gaussianK131TailScale L ∈ Set.Icc (518674 / 125 : ℝ) (1101568717 / 50000) := by
-  unfold gaussianK131TailScale
-  exact ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
-
 /-- From log 8000 onward, the tail scale meets the radius and logarithm
 requirements of the raw K131 comparison. -/
 private theorem k131_tail_scale_admissible {L : ℝ} (hL : 8000 ≤ L) :
@@ -571,22 +324,6 @@ theorem k131_tail_cell_lower {y b m : ℝ} (hy : 1 < y) (hl : 1 ≤ 2 * Real.log
   dsimp only [gaussianK131TailRemainder]
   linarith only [hb, hm, he]
 
-/-- A polynomial lower bound on a positive radius interval gives a lower
-bound on its product with a nonincreasing real power. The smaller endpoint
-product handles both signs of the polynomial lower bound. -/
-theorem k131_tail_power_cell_lower {P : Polynomial ℝ} {e a b y m : ℝ} (he : e ≤ 0) (ha : 0 < a)
-    (hy : y ∈ Set.Icc a b) (hm : m ≤ P.eval (2 * Real.log y)) :
-    min (a ^ e * m) (b ^ e * m) ≤ logPowerPoly e P y := by
-  have hpos := ha.trans_le hy.1
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left hm (Real.rpow_nonneg hpos.le e))
-  by_cases h : 0 ≤ m
-  · exact
-      (min_le_right _ _).trans
-        (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_nonpos hpos hy.2 he) h)
-  · exact
-      (min_le_left _ _).trans
-        (mul_le_mul_of_nonpos_right (Real.rpow_le_rpow_of_nonpos ha hy.1 he) (le_of_not_ge h))
-
 /-- A certified lower bound for the power terms in one radius interval,
 with a strict endpoint budget, supplies the rejecting prime at the squared affine tail radius. -/
 theorem k131_tail_witness_of_cell {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
@@ -637,27 +374,6 @@ private theorem k131_power_concave {p a b : ℝ} {P : Polynomial ℝ} (ha : 0 < 
       (fun y _ ↦ hasDerivAt_const y 0)
       (fun y hy ↦ by simpa only [Finset.sum_singleton, mul_zero, add_zero] using hc y hy)
   simpa only [Finset.sum_singleton, add_zero] using h
-
-/-- The sum of the two reflected terms on a radius cell is bounded below
-by the smaller of its two endpoint values. -/
-theorem k131_tail_reflection_cell_lower {a b y : ℝ} (ha : 0 < a) (hl : 141 / 10 ≤ 2 * Real.log a)
-    (hy : y ∈ Set.Icc a b) :
-    let R := fun t ↦
-      logPowerPoly (-(23 / 4 : ℝ)) gaussianK131Poly23 t +
-        logPowerPoly (-(27 / 4 : ℝ)) gaussianK131PolyHigher t
-    min (R a) (R b) ≤ R y := by
-  intro R
-  have hlog (t : ℝ) (ht : t ∈ Set.Ioo a b) : 141 / 10 ≤ 2 * Real.log t :=
-    hl.trans (mul_le_mul_of_nonneg_left (Real.log_le_log ha ht.1.le) (by norm_num only))
-  have h₁ :=
-    k131_power_concave (b := b) ha fun t ht ↦
-      gaussian_k131_poly23_curvature (ha.trans ht.1)
-        ((by norm_num only : (14 : ℝ) ≤ 141 / 10).trans (hlog t ht))
-  have h₂ :=
-    k131_power_concave (b := b) ha fun t ht ↦
-      gaussian_k131_poly_higher_curvature (ha.trans ht.1) (hlog t ht)
-  have hab := hy.1.trans hy.2
-  exact (h₁.add h₂).min_le_of_mem_Icc ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hy
 
 private theorem k131_mono_of_concave_cells {f : ℝ → ℝ} {a : ℝ}
     (hc : ∀ b, ConcaveOn ℝ (Set.Icc a b) f) (hf : Filter.Tendsto f Filter.atTop (nhds 0)) :
@@ -754,27 +470,6 @@ theorem k131_tail_witness_of_main {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unif
         dsimp only [gaussianK131TailVariable]; linarith only [hm, hr])
       hgap
 
-/-- A rational enclosure of the doubled logarithm and a lower eighth-root
-bound give the main-term hypothesis of the K131 tail witness theorem. -/
-theorem k131_tail_witness_of_cap {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hL : Real.log n ∈ Set.Icc (8000 : ℝ) 42411) {a b r : ℚ} {u : ℝ} (ha : 0 ≤ a) (hr : 0 < r)
-    (hroot : (r : ℝ) ≤ gaussianK131TailScale (Real.log n) ^ (1 / 8 : ℝ))
-    (hlog : 2 * Real.log (gaussianK131TailScale (Real.log n)) ∈ Set.Icc (a : ℝ) (b : ℝ))
-    (hupp : gaussianK131TailScale (Real.log n) ≤ u)
-    (hgap :
-      27 / 10000 <
-        12020425 / 1000000 - 228016 / 1000000000 * u +
-          (-(k131RawTailCap a b r : ℝ) - 151 / 25000000 + 3 / 1000) +
-          k131PrincipalError gaussianK131RhCoeff u) :
-    HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
-  have hy : 0 ≤ gaussianK131TailScale (Real.log n) := by
-    dsimp only [gaussianK131TailScale]
-    linarith only [hL.1]
-  exact
-    k131_tail_witness_of_main hn ho hu hGRH hL hupp (k131_raw_tail_cap_sound hy ha hr hroot hlog)
-      hgap
-
 /-- A raw K131 radius box with rational logarithm and eighth-power bounds
 supplies the prime witness once its rational budget is strict. -/
 theorem k131_tail_witness_of_box {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
@@ -811,22 +506,6 @@ theorem k131_tail_witness_of_box {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Unifo
   exact
     k131_tail_witness_of_main hn ho hu hGRH hL hy.2 (hcap hy₀.le hroot hlog)
       (k131_raw_tail_budget_sound hpos hupp hc hgap)
-
-/-- Under GRH the last raw K131 cell supplies a rejecting prime at the squared affine tail radius
-for odd uniform triples with log in [42409.99, 42410]. -/
-theorem k131_raw_last_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hL : Real.log n ∈ Set.Icc (4240999 / 100 : ℝ) 42410) :
-    HasRejectingPrime n (gaussianK131TailScale (Real.log n) ^ 2) := by
-  obtain ⟨hp, hl, hb, hc⟩ := k131_raw_last_box
-  refine
-    k131_tail_witness_of_box hn ho hu hGRH ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
-      (cost := k131RawTailCap (2000044517 / 100000000) (2000044565 / 100000000) (349044 / 100000))
-      ?_ (by norm_num only) (by norm_num only) hp hl hb hc ?_ ?_
-  · norm_num only [Rat.cast_div, Rat.cast_ofNat, gaussianK131TailScale]
-    exact ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
-  · exact fun hy hr hx ↦ k131_raw_tail_cap_sound hy (by norm_num only) (by norm_num only) hr hx
-  · decide +kernel
 
 /-- The final added K131 cell retains its affine witness radius through log 42411. -/
 theorem k131_extension_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformKorseltTriple n)

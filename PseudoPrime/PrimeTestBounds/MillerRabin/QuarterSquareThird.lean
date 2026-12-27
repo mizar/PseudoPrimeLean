@@ -67,39 +67,4 @@ theorem square_witness_23_le2292 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.P
         (by norm_num only) hsub hprime hbound hw hcost hbudget hcount
     exact ⟨r, hr, Nat.cast_le.mpr hb, hf⟩
 
-/-- A prime square divisor at most 2292 supplies a quarter-square rejecting prime
-when the input logarithm is at least 9.6. The preceding factor bound and a
-checked family of signed weighted products cover the two factor ranges. -/
-theorem quarter_square_factor_le2292 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
-    (hdiv : p ^ 2 ∣ n) (hL : (48 / 5 : ℝ) ≤ Real.log n) (hp2292 : p ≤ 2292) :
-    ∃ r : ℕ,
-      r.Prime ∧
-        (r : ℝ) ≤ (1 / 4 : ℝ) * (Real.log n) ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
-  exact (square_witness_23_le2292 hn ho hp hdiv hp2292).mono (by nlinarith only [hL])
-
-/-- A prime square divisor on logarithmic scales 9.6 through 15.47 supplies a
-quarter-square rejecting prime. Factors through 390 use the preceding cell;
-the remaining factors use a separately checked family of 1146 products. -/
-theorem quarter_square_third {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime) (hdiv : p ^ 2 ∣ n)
-    (hL : (48 / 5 : ℝ) ≤ Real.log n) (hU : Real.log n ≤ 1547 / 100) :
-    ∃ r : ℕ,
-      r.Prime ∧
-        (r : ℝ) ≤ (1 / 4 : ℝ) * (Real.log n) ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
-  have hcert :=
-    (Analysis.rationalLogIntervalCheck_sound
-        (show Analysis.rationalLogIntervalCheck 5253264 22 64 (1547 / 100) 16 = true from by
-          decide +kernel)).1
-  norm_num only [Rat.cast_ofNat, Rat.cast_div] at hcert
-  have hnle : n ≤ 5253264 := by
-    have hlog : Real.log (n : ℝ) ≤ Real.log (5253264 : ℝ) := hU.trans hcert
-    exact_mod_cast
-      (Real.log_le_log_iff (Nat.cast_pos.mpr (Nat.zero_lt_of_lt hn))
-            (by norm_num only : (0 : ℝ) < 5253264)).mp
-        hlog
-  have hpsq : p ^ 2 ≤ 5253264 := (Nat.le_of_dvd (Nat.zero_lt_of_lt hn) hdiv).trans hnle
-  have hp2292 : p ≤ 2292 := by nlinarith only [hpsq]
-  exact quarter_square_factor_le2292 hn ho hp hdiv hL hp2292
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

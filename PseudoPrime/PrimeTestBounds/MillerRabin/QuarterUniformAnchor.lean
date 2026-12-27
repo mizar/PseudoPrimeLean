@@ -7,6 +7,8 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformLow
+public import PseudoPrime.AnalyticNumberTheory.GRH.Definition
+public import PseudoPrime.NumberTheory.PrimeFactorLogMean
 
 import PseudoPrime.PrimeTestBounds.MillerRabin.LocalEvenAnchors
 

@@ -28,24 +28,4 @@ theorem pair_level_log_sum {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] (hn 
     Real.log_mul hp hr, Real.log_mul hq hr]
   ring
 
-/-- For odd pair levels dividing a squarefree three-factor modulus, the
-actual Jacobi character conductors have logarithm sum twice the ambient
-logarithm. Primitivity fixes each conductor exactly, then the pair-level
-identity applies. This discharges the conductor price in the Gamma branch. -/
-theorem pair_conductor_log_sum {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r] (hn : n = p * q * r)
-    (hsq : Squarefree n) (hp : Odd p) (hq : Odd q) (hr : Odd r) (hpqn : p * q ∣ n)
-    (hprn : p * r ∣ n) (hqrn : q * r ∣ n) :
-    Real.log (NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)).conductor +
-        Real.log (NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)).conductor +
-        Real.log (NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)).conductor =
-      2 * Real.log n := by
-  have hA := pair_character_primitive hsq hpqn (hp.mul hq)
-  have hB := pair_character_primitive hsq hprn (hp.mul hr)
-  have hC := pair_character_primitive hsq hqrn (hq.mul hr)
-  change (NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)).conductor = p * q at hA
-  change (NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)).conductor = p * r at hB
-  change (NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)).conductor = q * r at hC
-  rw [hA, hB, hC]
-  exact pair_level_log_sum hn
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

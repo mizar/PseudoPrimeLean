@@ -6,8 +6,9 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTriangleOriginIntegral
 public import PseudoPrime.LLS.PaperStatements.TriangularSignedGammaBounds
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorLogDeriv
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTriangleOriginGamma
 
 /-! # Even character baseline for the wide triangle -/
 
@@ -73,17 +74,6 @@ theorem triangle_even_baseline {q : ℕ} {χ : DirichletCharacter ℂ q} (hχ : 
     hhalf, ← Complex.ofReal_log Real.pi_pos.le]
   simp only [Complex.add_re, Complex.div_ofNat_re, Complex.neg_re, Complex.ofReal_re,
     triangle_digamma_quarter]
-  ring
-
-/-- For an even character the central logarithmic derivative plus the actual
-half-line correction equals the certified origin series constant. -/
-theorem triangle_even_origin_eq {q : ℕ} {χ : DirichletCharacter ℂ q} (hχ : χ.Even) :
-    2 * (logDeriv χ.gammaFactor (1 / 2)).re +
-        2 *
-          (∫ x in Set.Ioi (0 : ℝ),
-            Real.exp (-x / 2) * min (x / (5 / 2)) 1 / (1 - Real.exp (-2 * x))) =
-      triangleOriginGamma := by
-  rw [triangle_even_baseline hχ, triangle_origin_integral_series, triangleOriginGamma]
   ring
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

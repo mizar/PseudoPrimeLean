@@ -103,22 +103,4 @@ theorem uniformKorselt_candidate_mem {n p q r a N : ℕ} (hu : UniformKorseltTri
   rw [hgood]
   rfl
 
-/-- Every uniform Korselt triple at most `2^22` is represented in the finite
-candidate list. The parameters reconstruct its ordered prime factors and the
-original product, so checking the list covers every such input. -/
-theorem uniformKorselt_mem_candidates {n : ℕ} (hu : UniformKorseltTriple n) (hbound : n ≤ 2 ^ 22) :
-    ∃ p q r a : ℕ,
-      p.Prime ∧
-        q.Prime ∧
-        r.Prime ∧
-        p < q ∧
-        q < r ∧
-        n = p * q * r ∧ r = (p * q - 1) / a + 1 ∧ (p, a, q - 1) ∈ korseltCandidateRows 162 := by
-  obtain ⟨p, q, r, a, hp, hq, hr, hpq, hqr, hn, hpbound, ha, hap, hdiv, hadiv, hrform⟩ :=
-    uniformKorselt_search_complete hu hbound
-  exact
-    ⟨p, q, r, a, hp, hq, hr, hpq, hqr, hn, hrform,
-      uniformKorselt_candidate_mem hu hn hp hq hr hpq hqr hbound (by linarith only [hpbound]) ha hap
-        hdiv hadiv hrform⟩
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

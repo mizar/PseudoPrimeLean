@@ -295,16 +295,6 @@ theorem quarter_principal_lower_574 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 287)
   dsimp only [X, S] at hc hdle hwhi ⊢
   linarith only [hi, hp, hc, hdle, hwhi]
 
-/-- The principal integrals and the actual psi cutoff term together exceed
-0.717289 times the radius minus 0.1311 for radii between 278 and 285. -/
-theorem quarter_integral_boundary_570 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 285) :
-    let X := r ^ 2
-    717289 / 1000000 * r - 1311 / 10000 <
-      4 * (∫ t in (1 : ℝ)..X, quarterWeight570 X t) -
-          (∫ t in (1 : ℝ)..X * Real.exp (14 / 5), quarterWeight570 X t) +
-        4 * quarterWeight570 X X * (Chebyshev.psi X - X + Real.log (2 * Real.pi)) := by
-  exact quarter_integral_boundary_574 hl (hu.trans (by norm_num only))
-
 /-- Under RH the principal difference exceeds 0.717289 r minus 0.21
 on the entire radius interval used in section 31. -/
 theorem quarter_principal_lower_570 {r : ℝ} (hl : 278 ≤ r) (hu : r ≤ 285)

@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleFullPrincipal
-public import PseudoPrime.LLS.PaperStatements.RationalPolePrincipalSharp
 
 /-! # Unit-cutoff principal main term for the refined sixth-pole kernel -/
 
@@ -87,24 +86,6 @@ theorem refined_unit_main_eq :
     mul_zero, sub_zero, mul_one, one_pow]
   ring
 
-/-- Under RH, the actual unit-cutoff principal sum differs from the kernel cutoff
-mass by the explicit integral allowance and the two genuine endpoint errors. -/
-theorem refined_unit_sharp_error (hRH : RiemannHypothesis) {x : ℝ} (hx : 1 ≤ x) :
-    |(∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) x n).re) -
-          Real.sqrt x *
-            (∫ u : ℝ in (0 : ℝ)..1, (refinedSixPoleKernel.transform u).re / Real.sqrt u)| ≤
-      ((231 / 5000 : ℝ) * (6889 / 2700) +
-          ((1839 / 1000 : ℝ) * (Real.log x + 21 / 8) + 2) *
-              ((918330048 / 17682025 : ℝ) * Real.exp (-(21 / 16 : ℝ))) /
-            Real.sqrt x) +
-        (|refinedWeightDeriv 1| * |AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum x - x| +
-            |refinedWeight 1| * |Chebyshev.psi x - x|) /
-          Real.sqrt x := by
-  have hb : (1 : ℝ) ≤ Real.exp (21 / 8 : ℝ) := Real.one_le_exp_iff.mpr (by norm_num only)
-  have h := refined_principal_sharp_error hRH hx zero_le_one hb
-  rw [refined_unit_main_eq] at h
-  simpa only [mul_one, one_mul] using h
-
 /-- A finite exponential Taylor sum bounds the unit-cutoff exponential factor.
 The reciprocal inequality gives the explicit rational upper bound. -/
 theorem refined_exp_neg_unit_le : Real.exp (-(567 / 200 : ℝ)) ≤ (588 / 10000 : ℝ) := by
@@ -117,16 +98,6 @@ theorem refined_exp_neg_unit_le : Real.exp (-(567 / 200 : ℝ)) ≤ (588 / 10000
   norm_num only at hi ⊢
   exact hi
 
-/-- The unit-cutoff principal weight has absolute value below `9/100`. Evaluate its
-explicit formula and apply the rational exponential bound. -/
-theorem refined_weight_unit_lt : |refinedWeight 1| < (9 / 100 : ℝ) := by
-  have he := refined_exp_neg_unit_le
-  norm_num only [refinedWeight, refinedCoord, Real.log_one, Real.sqrt_one, mul_zero, sub_zero,
-    mul_one]
-  rw [abs_div, abs_mul, abs_of_pos (Real.exp_pos _)]
-  norm_num only
-  nlinarith only [he]
-
 /-- The absolute unit-cutoff derivative is below `119/1000`. Evaluate its explicit
 formula and apply the rational exponential bound. -/
 theorem refined_deriv_unit_lt : |refinedWeightDeriv 1| < (119 / 1000 : ℝ) := by
@@ -136,52 +107,5 @@ theorem refined_deriv_unit_lt : |refinedWeightDeriv 1| < (119 / 1000 : ℝ) := b
   rw [abs_mul, abs_div, abs_of_pos (Real.exp_pos _)]
   norm_num only
   nlinarith only [he]
-
-/-- Under RH, the unit-cutoff principal error is bounded using explicit rational
-endpoint coefficients. The remaining endpoint arithmetic errors are kept for the
-one-sided Chebyshev estimates used at the target scale. -/
-theorem refined_unit_rational_error (hRH : RiemannHypothesis) {x : ℝ} (hx : 1 ≤ x) :
-    |(∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) x n).re) -
-          Real.sqrt x *
-            (∫ u : ℝ in (0 : ℝ)..1, (refinedSixPoleKernel.transform u).re / Real.sqrt u)| ≤
-      ((231 / 5000 : ℝ) * (6889 / 2700) +
-          ((1839 / 1000 : ℝ) * (Real.log x + 21 / 8) + 2) *
-              ((918330048 / 17682025 : ℝ) * Real.exp (-(21 / 16 : ℝ))) /
-            Real.sqrt x) +
-        ((119 / 1000 : ℝ) * |AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum x - x| +
-            (9 / 100 : ℝ) * |Chebyshev.psi x - x|) /
-          Real.sqrt x := by
-  have h := refined_unit_sharp_error hRH hx
-  have h1 :=
-    mul_le_mul_of_nonneg_right refined_deriv_unit_lt.le
-      (abs_nonneg (AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum x - x))
-  have h2 := mul_le_mul_of_nonneg_right refined_weight_unit_lt.le (abs_nonneg (Chebyshev.psi x - x))
-  have h3 := div_le_div_of_nonneg_right (add_le_add h1 h2) (Real.sqrt_nonneg x)
-  linarith only [h, h3]
-
-/-- Under RH, the actual cutoff-minus-full principal gap is bounded below by its
-kernel main mass minus the explicit sharp integral and cutoff endpoint errors. Combine
-the finite lower estimate and the full-series upper estimate at the same scale. -/
-theorem refined_principal_gap_lower (hRH : RiemannHypothesis) {x : ℝ} (hx : 1 ≤ x) :
-    Real.sqrt x *
-          (4 * (∫ u : ℝ in (0 : ℝ)..1, (refinedSixPoleKernel.transform u).re / Real.sqrt u) -
-            (refinedSixPoleKernel.function (1 / 2)).re) -
-        5 *
-          ((231 / 5000 : ℝ) * (6889 / 2700) +
-            ((1839 / 1000 : ℝ) * (Real.log x + 21 / 8) + 2) *
-                ((918330048 / 17682025 : ℝ) * Real.exp (-(21 / 16 : ℝ))) /
-              Real.sqrt x) -
-        4 *
-            ((119 / 1000 : ℝ) * |AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum x - x| +
-              (9 / 100 : ℝ) * |Chebyshev.psi x - x|) /
-          Real.sqrt x ≤
-      4 *
-          (∑ n ∈ Finset.Ioc 0 ⌊x⌋₊,
-            (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) x n).re) -
-        (∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) x n).re := by
-  have hf := (abs_le.mp (refined_unit_rational_error hRH hx)).1
-  have ht := (abs_le.mp (refined_full_sharp_error hRH hx)).2
-  ring_nf at hf ht ⊢
-  linarith only [hf, ht]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

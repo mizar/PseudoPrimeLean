@@ -54,31 +54,6 @@ theorem section99_principal_boundary {r : ℝ} (hl : 292 ≤ r) (hu : r ≤ 300)
   · linarith only [he, hm, hp, h]
   · linarith only [he, hm, hp, hu]
 
-/-- The missing principal integral costs less than 0.003 from radius 292 onward. -/
-theorem quarter_missing_mass_lt_600 {r : ℝ} (hl : 292 ≤ r) :
-    r * (∫ u in (0 : ℝ)..1 / r ^ 2, (quarterKernel570.transform u).re / Real.sqrt u) <
-      3 / 1000 := by
-  have hr : 0 < r := by linarith only [hl]
-  have hx : (77284 : ℝ) ≤ r ^ 2 :=
-    (by norm_num only : (77284 : ℝ) = 278 ^ 2) ▸
-      pow_le_pow_left₀ (by norm_num only) ((by norm_num only : (278 : ℝ) ≤ 292).trans hl) 2
-  have hm := quarter_missing_mass_570 hx
-  rw [Real.sqrt_sq hr.le] at hm
-  apply hm.trans_lt
-  have h := reflected_weight_upper_of_288 ((by norm_num only : (288 : ℝ) ≤ 292).trans hl)
-  have hx0 := sq_pos_of_pos hr
-  have hlog := Real.log_nonneg (one_le_pow₀ (show 1 ≤ r by linarith only [hl]) (n := 2))
-  have hw : quarterWeight570 (r ^ 2) 1 = (quarterKernel570.transform (1 / r ^ 2)).re := by
-    rw [quarterKernel570, LLS.PaperStatements.rationalPole_transform _ _ _ _ (one_div_pos.mpr hx0),
-      Complex.ofReal_re, Analysis.rationalPoleProfile,
-      ite_eq_left
-        ⟨one_div_pos.mpr hx0, by
-          rw [one_div, Real.log_inv]; linarith only [hlog]⟩]
-    norm_num only [quarterWeight570, Real.sqrt_one, div_one, Nat.reduceMul, Nat.reduceSub,
-      Nat.factorial, Nat.cast_ofNat, one_mul]
-  rw [hw]
-  linarith only [h]
-
 /-- Retain the lower cutoff integral exactly in the principal comparison. -/
 private theorem integral_difference_exact {r : ℝ} (hl : 292 ≤ r) :
     let X := r ^ 2
@@ -113,30 +88,6 @@ private theorem integral_difference_exact {r : ℝ} (hl : 292 ≤ r) :
   change _ < (4 * (∫ u in (0 : ℝ)..1, K u) - _) * r at hd
   nlinarith only [hshort, hfull, hd, congrArg (fun z : ℝ ↦ r * z) hsplit]
 
-/-- The principal integral difference exceeds 0.717289r minus 0.012 from radius 292 onward. -/
-theorem quarter_integral_difference_600 {r : ℝ} (hl : 292 ≤ r) :
-    let X := r ^ 2
-    717289 / 1000000 * r - 12 / 1000 <
-      4 * (∫ t in (1 : ℝ)..X, quarterWeight570 X t) -
-        ∫ t in (1 : ℝ)..X * Real.exp (14 / 5), quarterWeight570 X t := by
-  have hi := integral_difference_exact hl
-  have hm := quarter_missing_mass_lt_600 hl
-  dsimp only at hi ⊢
-  linarith only [hi, hm]
-
-/-- The supported integrals and certified cutoff boundary give the main
-part of the section 99 principal lower bound. -/
-theorem section99_integral_boundary {r : ℝ} (hl : 292 ≤ r) (hu : r ≤ 300) :
-    let X := r ^ 2
-    0.717289 * r - 0.012 - 0.29136 + (if r ≤ 299 then 0.002237 else 0.002229) <
-      4 * (∫ t in (1 : ℝ)..X, quarterWeight570 X t) -
-          (∫ t in (1 : ℝ)..X * Real.exp (14 / 5), quarterWeight570 X t) +
-        4 * quarterWeight570 X X * (Chebyshev.psi X - X + Real.log (2 * Real.pi)) := by
-  dsimp only
-  have hi := quarter_integral_difference_600 hl
-  dsimp only at hi
-  linarith only [hi, section99_principal_boundary hl hu]
-
 /-- The centered Abel remainder including the lower-end terms. The missing
 integral from zero to one is accounted for separately by the main integral bound. -/
 noncomputable def section99PrincipalRemainder (X : ℝ) : ℝ :=
@@ -149,22 +100,6 @@ noncomputable def section99PrincipalRemainder (X : ℝ) : ℝ :=
       4 * P X * E X -
       3 * P 1 +
     3 * (1 - c) * W 1
-
-/-- The Abel identity and the certified boundary reduce the section 99
-principal sum to its centered remainder on the physical support. -/
-theorem section99_principal_of_remainder {r : ℝ} (hl : 292 ≤ r) (hu : r ≤ 300) :
-    let X := r ^ 2
-    let S := fun n : ℕ ↦ (quarterKernel570.summand (1 : DirichletCharacter ℂ 1) X n).re
-    0.717289 * r - 0.012 - 0.29136 + (if r ≤ 299 then 0.002237 else 0.002229) +
-        section99PrincipalRemainder X <
-      4 * (∑ n ∈ Finset.Ioc 0 ⌊X⌋₊, S n) - (∑' n : ℕ, S n) := by
-  dsimp only
-  have hx : 1 ≤ r ^ 2 := by nlinarith only [hl, sq_nonneg (r - 292)]
-  have h := quarter_centered_difference_570 hx
-  have hg := section99_integral_boundary hl hu
-  dsimp only at h hg
-  unfold section99PrincipalRemainder
-  linarith only [h, hg]
 
 /-- The principal error at radius r includes the exact missing integral and
 normalizes the lower boundary by the logarithmic term in the paper comparison. -/
@@ -255,23 +190,6 @@ theorem section99_remainder_eq_action (X : ℝ) :
   dsimp only [section99PrincipalRemainder, section99AbelAction]
   rw [LLS.logWeightedMangoldtSum_eq_zero_of_le_one (le_refl (1 : ℝ)), Real.log_one, mul_zero,
     sub_zero, zero_sub]
-  ring
-
-/-- The Abel action distributes over a sum when both weighted inputs are
-integrable on the two support intervals. -/
-theorem section99_abel_add {X : ℝ} (F G : ℝ → ℝ) :
-    let P := fun t ↦ t * deriv (quarterWeight570 X) t
-    let B := X * Real.exp (14 / 5)
-    IntervalIntegrable (fun t ↦ F t * deriv P t) MeasureTheory.volume 1 X →
-      IntervalIntegrable (fun t ↦ G t * deriv P t) MeasureTheory.volume 1 X →
-      IntervalIntegrable (fun t ↦ F t * deriv P t) MeasureTheory.volume 1 B →
-      IntervalIntegrable (fun t ↦ G t * deriv P t) MeasureTheory.volume 1 B →
-      section99AbelAction X (fun t ↦ F t + G t) =
-        section99AbelAction X F + section99AbelAction X G := by
-  intro P B hF hG hF' hG'
-  unfold section99AbelAction
-  dsimp only [P, B] at hF hG hF' hG'
-  simp only [add_mul, intervalIntegral.integral_add hF hG, intervalIntegral.integral_add hF' hG']
   ring
 
 /-- After normalizing the lower boundary, the centered error consists of the
@@ -910,32 +828,6 @@ theorem section99_zero_integral_extended {X : ℝ} (hX : 1 ≤ X) {ρ : ℂ} (h�
   dsimp only [F, m] at *
   linarith only [hm]
 
-/-- The logarithmic substitution at the unit cutoff turns the power
-weight and its Jacobian into an exponential times a degree-five polynomial. -/
-theorem section99_log_moment_integrand (v : ℝ) (c ρ : ℂ) :
-    Real.exp (-v) * ((c * (Real.exp (-v) : ℂ) ^ (ρ - 1)).re * quarterWeight570 1 (Real.exp (-v))) =
-      (Real.exp (-(14 / 5 * (51 / 50))) / ((50 / 51) ^ 5 * 120)) *
-        ((14 / 5 + v) ^ 5 * (c * Complex.exp (-(ρ + (13 / 25 : ℂ)) * (v : ℂ))).re) := by
-  have hp := Real.exp_pos (-v)
-  rw [quarter_unit_weight_power hp, Real.rpow_def_of_pos hp, Real.log_exp, sub_neg_eq_add]
-  have hpow : (Real.exp (-v) : ℂ) ^ (ρ - 1) = Complex.exp ((-(v : ℂ)) * (ρ - 1)) := by
-    rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hp.ne'), ← Complex.ofReal_log hp.le,
-      Real.log_exp, Complex.ofReal_neg]
-  rw [hpow]
-  have he :
-    Complex.exp (-(ρ + (13 / 25 : ℂ)) * (v : ℂ)) =
-      (Real.exp (-v) : ℂ) *
-        ((Real.exp (-v * (13 / 25)) : ℂ) * Complex.exp (-(v : ℂ) * (ρ - 1))) := by
-    rw [Complex.ofReal_exp, Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_neg, ←
-      Complex.exp_add, ← Complex.exp_add]
-    push_cast
-    congr 1
-    ring
-  rw [he]
-  simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
-    sub_zero, add_zero]
-  ring
-
 /-- The zero moment up to a positive cutoff is a six-term rational function of the
 effective Mellin exponent, multiplied by the fixed kernel normalization. -/
 theorem section99_mellin_moment {ρ : ℂ} (hρ : 0 < ρ.re + 13 / 25) (c : ℂ) {y : ℝ} (hy : 0 < y) :
@@ -983,20 +875,6 @@ theorem section99_mellin_moment {ρ : ℂ} (hρ : 0 < ρ.re + 13 / 25) (c : ℂ)
   rw [hr, MeasureTheory.integral_const_mul]
   change C * (c * ∫ u in Set.Ioc (0 : ℝ) y, f u).re = _
   rw [show (∫ u in Set.Ioc (0 : ℝ) y, f u) = _ from hm]
-
-/-- The unit-cutoff zero moment is a six-term rational function of the
-effective Mellin exponent, multiplied by the fixed kernel normalization. -/
-theorem section99_unit_mellin_moment {ρ : ℂ} (hρ : 0 < ρ.re + 13 / 25) (c : ℂ) :
-    let s := ρ + (13 / 25 : ℂ)
-    (∫ u in (0 : ℝ)..1, (c * (u : ℂ) ^ (ρ - 1)).re * quarterWeight570 1 u) =
-      (Real.exp (-(14 / 5 * (51 / 50))) / ((50 / 51) ^ 5 * 120)) *
-        (c *
-            (∑ j ∈ Finset.range 6,
-              (((5 : ℕ).choose j : ℂ) * (14 / 5 : ℂ) ^ (5 - j)) *
-                ((j.factorial : ℂ) / s ^ (j + 1)))).re := by
-  simpa only [Complex.ofReal_one, Complex.one_cpow, one_mul, Real.log_one, sub_zero,
-    Complex.ofReal_div, Complex.ofReal_ofNat] using
-    section99_mellin_moment hρ c (y := 1) zero_lt_one
 
 /-- The six logarithmic moments at a positive endpoint y form the
 polynomial in inverse powers of the effective exponent s. -/
@@ -1207,61 +1085,6 @@ theorem section99_phase_kernel_expand {ρ : ℂ} (hρ : ρ ≠ 0) (hs : ρ + (13
       by ring
     _ = _ := by
       rw [he]; ring
-
-/-- Bound the fixed phase kernel by a sum of reciprocal powers, exposing
-the inverse-square decay needed for the high-zero tail. -/
-theorem section99_phase_kernel_tail {ρ : ℂ} (hρ : ρ ≠ 0) (hs : ρ + (13 / 25 : ℂ) ≠ 0) :
-    let s := ρ + (13 / 25 : ℂ)
-    let C := (Real.exp (-(14 / 5 * (51 / 50))) / ((50 / 51) ^ 5 * 120) : ℝ)
-    ‖section99PhaseKernel ρ‖ ≤
-      C *
-        ((4 * (14 / 5) ^ 5 * (13 / 25)) / (‖ρ‖ * ‖s‖) +
-          4 *
-            (∑ j ∈ Finset.range 5,
-              (((5 : ℕ).choose (j + 1) : ℝ) * (14 / 5 : ℝ) ^ (5 - (j + 1))) *
-                (((j + 1).factorial : ℝ) / ‖s‖ ^ ((j + 1) + 1))) +
-          Real.exp ((14 / 5) * s.re) * (120 / ‖s‖ ^ 6)) := by
-  intro s C
-  let A := 4 * (14 / 5 : ℂ) ^ 5 * (13 / 25) / (ρ * s)
-  let F := fun j : ℕ ↦
-    (((5 : ℕ).choose (j + 1) : ℂ) * (14 / 5 : ℂ) ^ (5 - (j + 1))) *
-      (((j + 1).factorial : ℂ) / s ^ ((j + 1) + 1))
-  let D := (Real.exp (14 / 5) : ℂ) ^ s * (120 / s ^ 6)
-  have he : section99PhaseKernel ρ = (C : ℂ) * (A - 4 * (∑ j ∈ Finset.range 5, F j) + D) :=
-    section99_phase_kernel_expand hρ hs
-  rw [he, norm_mul, Complex.norm_real, Real.norm_of_nonneg phase_coeff_nonneg]
-  apply mul_le_mul_of_nonneg_left _ phase_coeff_nonneg
-  have hfour : ‖(4 : ℂ)‖ = (4 : ℝ) := Complex.norm_ofNat _
-  have h :
-    ‖A - 4 * (∑ j ∈ Finset.range 5, F j) + D‖ ≤ ‖A‖ + 4 * (∑ j ∈ Finset.range 5, ‖F j‖) + ‖D‖ := by
-    calc
-      _ ≤ ‖A - 4 * (∑ j ∈ Finset.range 5, F j)‖ + ‖D‖ := norm_add_le _ _
-      _ ≤ (‖A‖ + ‖(4 : ℂ) * (∑ j ∈ Finset.range 5, F j)‖) + ‖D‖ :=
-        add_le_add_left (norm_sub_le _ _) _
-      _ ≤ _ := by
-        rw [norm_mul, hfour]
-        exact
-          add_le_add_left
-            (add_le_add_right
-              (mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by norm_num only : (0 : ℝ) ≤ 4)) _)
-            _
-  apply h.trans
-  have hD : ‖D‖ = Real.exp ((14 / 5) * s.re) * (120 / ‖s‖ ^ 6) := by
-    dsimp only [D]
-    rw [norm_mul, norm_div, norm_pow, Complex.norm_ofNat,
-      Complex.norm_cpow_eq_rpow_re_of_pos (Real.exp_pos _), Real.rpow_def_of_pos (Real.exp_pos _),
-      Real.log_exp]
-  rw [hD]
-  apply add_le_add_left
-  have heA : ‖A‖ = (4 * (14 / 5 : ℝ) ^ 5 * (13 / 25)) / (‖ρ‖ * ‖s‖) := by
-    simp only [A, norm_div, norm_mul, norm_pow, Complex.norm_ofNat]
-  rw [heA]
-  apply add_le_add_right
-  apply le_of_eq
-  congr 1
-  apply Finset.sum_congr rfl
-  intro j _
-  simp only [F, norm_mul, norm_div, norm_pow, Complex.norm_ofNat, Complex.norm_natCast]
 
 /-- Numerator of the rational part of the phase kernel in Section 104.
 Its argument is the effective Mellin exponent. -/
@@ -1549,17 +1372,6 @@ theorem section104_kernel_le_abs_endpoint {l t : ℝ} (hl : 14 ≤ l) (hlt : l �
       add_pos_of_nonneg_of_pos (sq_nonneg _) (by norm_num only)
     apply div_le_div_of_nonneg_left (by norm_num only) (pow_pos hp _)
     exact pow_le_pow_left₀ hp.le (add_le_add_left hlt2 _) _
-
-/-- A certified lower endpoint at least fourteen gives a uniform bound on
-the fixed kernel at every greater ordinate. -/
-theorem section104_kernel_le_endpoint {l t : ℝ} (hl : 14 ≤ l) (hlt : l ≤ t) :
-    let C := (Real.exp (-(14 / 5 * (51 / 50))) / ((50 / 51) ^ 5 * 120) : ℝ)
-    ‖section99PhaseKernel ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ≤
-      4 * C *
-          Real.sqrt
-            (section104NormPolynomial (l ^ 2) / ((l ^ 2 + 1 / 4) * (l ^ 2 + (51 / 50) ^ 2) ^ 6)) +
-        (51 / 50) ^ 5 / (l ^ 2 + (51 / 50) ^ 2) ^ 3 := by
-  exact section104_kernel_le_abs_endpoint hl (hlt.trans (le_abs_self t))
 
 /-- Above height one hundred, the numerator polynomial is bounded by
 220 squared times the fifth power of the squared ordinate. -/

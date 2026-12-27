@@ -92,21 +92,6 @@ private def slopeTerm (C : ℕ → ℚ) (k : ℕ) : ℚ :=
 private def slopeBlock (C : ℕ → ℚ) (i : ℕ) : ℚ :=
   ∑ j ∈ Finset.range 5, slopeTerm C (i + j)
 
-private theorem slope_term_le {C : ℕ → ℚ} {k : ℕ} {M : ℚ} (hk : 0 < k) (hM : 0 ≤ M)
-    (h : C k ≤ M / ((k : ℚ) * 17 ^ (k - 1))) : slopeTerm C k ≤ M := by
-  unfold slopeTerm
-  split
-  · exact (le_div_iff₀ (mul_pos (Nat.cast_pos.mpr hk) (pow_pos (by decide +kernel) _))).mp h
-  · rw [zero_mul]
-    exact hM
-
-private theorem slope_block_le {C : ℕ → ℚ} {i : ℕ} {M : ℚ}
-    (h : ∀ j : Fin 5, slopeTerm C (i + j.val) ≤ M) : slopeBlock C i ≤ 5 * M := by
-  unfold slopeBlock
-  calc
-    _ ≤ ∑ _ ∈ Finset.range 5, M := Finset.sum_le_sum (fun j hj ↦ h ⟨j, Finset.mem_range.mp hj⟩)
-    _ = _ := by simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_ofNat]
-
 private theorem block_le_slope {C : ℕ → ℚ} {a b : ℚ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 17)
     (i : ℕ) : variationBlock C a b i ≤ (b - a) * slopeBlock C i := by
   simp only [variationBlock, slopeBlock, slopeTerm, Finset.mul_sum, endpointVariationTerm]
@@ -233,21 +218,6 @@ private theorem tail_poly27_linear_le {ι : Type*} (s : Finset ι) (k : ι → �
   intro i _
   ring
 
-private def rawTail27Cap (a b : ℚ) : ℚ :=
-  tailPoly27LinearUpper (Finset.range 20) id (fun j ↦ -a ^ j) +
-    endpointVariation 20 (fun j ↦ tailPoly27LinearUpper {j} id (fun _ ↦ -1)) a b
-
-private theorem raw_tail27_eval_neg_upper {a b : ℚ} {x : ℝ} (ha : 0 ≤ a)
-    (hx : x ∈ Set.Icc (a : ℝ) (b : ℝ)) :
-    -gaussianK131TailPoly27.eval x ≤ (rawTail27Cap a b : ℝ) := by
-  unfold rawTail27Cap
-  apply eval_neg_upper (n := 20) (Nat.lt_succ_of_le tail_poly27_degree) ha hx
-  · intro j _
-    simpa only [Finset.sum_singleton, id_eq, Rat.cast_neg, Rat.cast_one, neg_one_mul] using
-      tail_poly27_linear_le {j} id (fun _ ↦ -1)
-  · simpa only [Rat.cast_neg, Rat.cast_pow, neg_mul, mul_neg, mul_comm, id_eq] using
-      tail_poly27_linear_le (Finset.range 20) id (fun j ↦ -a ^ j)
-
 private def shiftedNegWeight (a : ℚ) (j k : ℕ) : ℚ :=
   -(a ^ (k - j) * (k.choose j : ℚ))
 
@@ -351,22 +321,6 @@ private theorem raw_tail_power_cap_sound {y : ℝ} {A B r : ℚ} (hy : 0 ≤ y) 
   have e27 : ((-(27 : ℕ) : ℤ) : ℝ) / 8 = -(27 / 8 : ℝ) := by norm_num only
   rw [e19, e27, ← neg_add] at h
   simpa only [rawTailPowerCap, Rat.cast_add, Rat.cast_div, Rat.cast_pow, logPowerPoly] using h
-
-/-- The rational upper bound on the cost of the two main tail terms on a
-logarithmic interval, given a lower bound on the eighth root of the radius. -/
-def k131RawTailCap (a b r : ℚ) : ℚ :=
-  rawTailPowerCap (tail19EndpointCap a b) (rawTail27Cap a b) r
-
-/-- The rational tail cost bounds the two real power-polynomial terms
-uniformly over the specified interval. -/
-theorem k131_raw_tail_cap_sound {y : ℝ} {a b r : ℚ} (hy : 0 ≤ y) (ha : 0 ≤ a) (hr : 0 < r)
-    (hroot : (r : ℝ) ≤ y ^ (1 / 8 : ℝ)) (hx : 2 * Real.log y ∈ Set.Icc (a : ℝ) (b : ℝ)) :
-    -(k131RawTailCap a b r : ℝ) ≤
-      logPowerPoly (-(19 / 8 : ℝ)) gaussianK131Poly19 y +
-        logPowerPoly (-(27 / 8 : ℝ)) gaussianK131TailPoly27 y := by
-  exact
-    raw_tail_power_cap_sound hy hr hroot (tail19_eval_neg_upper ha hx)
-      (raw_tail27_eval_neg_upper ha hx)
 
 /-- The two main tail terms bounded using coefficients translated to the
 left logarithmic endpoint before estimating their variation. -/

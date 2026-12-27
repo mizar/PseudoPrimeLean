@@ -6,7 +6,6 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Bernstein
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131ReflectionHigher
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Polynomials
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Constants
@@ -24,95 +23,12 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Upper rational bound for an affine polynomial coefficient. Choosing
-the larger product makes the rule valid for either sign of the basis
-coefficient, including negative corrections in the K131 Gram expression. -/
-def affineCoeffUpper {ι : Type*} (s : Finset ι) (P : ι → Polynomial ℚ) (lo hi : ι → ℚ) (n : ℕ) :
-    ℚ :=
-  ∑ i ∈ s, max (lo i * (P i).coeff n) (hi i * (P i).coeff n)
-
-/-- Enclose the n-th coefficient of a real linear combination of rational
-polynomials using bounds for its scalar weights. -/
-theorem affine_coeff_le {ι : Type*} (s : Finset ι) (P : ι → Polynomial ℚ) (lo hi : ι → ℚ)
-    (w : ι → ℝ) (hw : ∀ i ∈ s, (lo i : ℝ) ≤ w i ∧ w i ≤ (hi i : ℝ)) (n : ℕ) :
-    (∑ i ∈ s, Polynomial.C (w i) * (P i).map (Rat.castHom ℝ)).coeff n ≤
-      (affineCoeffUpper s P lo hi n : ℝ) := by
-  simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_map,
-    Rat.coe_castHom, affineCoeffUpper, Rat.cast_sum, Rat.cast_max, Rat.cast_mul]
-  apply Finset.sum_le_sum
-  intro i hi'
-  by_cases h : 0 ≤ ((P i).coeff n : ℝ)
-  · exact (mul_le_mul_of_nonneg_right (hw i hi').2 h).trans (le_max_right _ _)
-  · exact (mul_le_mul_of_nonpos_right (hw i hi').1 (le_of_not_ge h)).trans (le_max_left _ _)
-
-/-- A coefficientwise power upper bound transfers to Bernstein upper
-bounds. The weights of the basis conversion are all nonnegative. -/
-theorem bernstein_transform_mono {n : ℕ} {c d : Fin (n + 1) → ℝ} (h : ∀ j, c j ≤ d j)
-    (k : Fin (n + 1)) :
-    (∑ j : Fin (n + 1), c j * ((k.val.choose j.val : ℝ) / (n.choose j.val : ℝ))) ≤
-      ∑ j : Fin (n + 1), d j * ((k.val.choose j.val : ℝ) / (n.choose j.val : ℝ)) := by
-  apply Finset.sum_le_sum
-  intro j _
-  exact mul_le_mul_of_nonneg_right (h j) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
-
-/-- Bound a Bernstein coefficient after collecting each uncertain scalar's
-entire contribution. This retains cancellation within each rational basis row. -/
-theorem bernstein_affine_le {ι : Type*} (s : Finset ι) (n : ℕ) (c : ι → Fin (n + 1) → ℚ)
-    (lo hi : ι → ℚ) (w : ι → ℝ) (hw : ∀ i ∈ s, (lo i : ℝ) ≤ w i ∧ w i ≤ (hi i : ℝ))
-    (k : Fin (n + 1)) :
-    (∑ j : Fin (n + 1),
-        (∑ i ∈ s, w i * (c i j : ℝ)) * ((k.val.choose j.val : ℝ) / (n.choose j.val : ℝ))) ≤
-      ((∑ i ∈ s,
-            let b := ∑ j : Fin (n + 1), c i j * ((k.val.choose j.val : ℚ) / (n.choose j.val : ℚ))
-            max (lo i * b) (hi i * b) :
-          ℚ) :
-        ℝ) := by
-  simp only [Finset.sum_mul, mul_assoc, Rat.cast_sum, Rat.cast_max, Rat.cast_mul, Rat.cast_div,
-    Rat.cast_natCast]
-  rw [Finset.sum_comm]
-  apply Finset.sum_le_sum
-  intro i hi'
-  rw [← Finset.mul_sum]
-  let b := ∑ j : Fin (n + 1), (c i j : ℝ) * ((k.val.choose j.val : ℝ) / (n.choose j.val : ℝ))
-  by_cases hb : 0 ≤ b
-  · exact (mul_le_mul_of_nonneg_right (hw i hi').2 hb).trans (le_max_right _ _)
-  · exact (mul_le_mul_of_nonpos_right (hw i hi').1 (le_of_not_ge hb)).trans (le_max_left _ _)
-
 private theorem coeff_eval_fin (P : Polynomial ℝ) {n : ℕ} (hdeg : P.natDegree ≤ n) (t : ℝ) :
     P.eval t = ∑ j : Fin (n + 1), P.coeff j.val * t ^ j.val := by
   let f (j : ℕ) := P.coeff j * t ^ j
   change P.eval t = ∑ j : Fin (n + 1), f j.val
   rw [Fin.sum_univ_eq_sum_range]
   exact Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hdeg) t
-
-/-- The degree and power-coefficient bounds of a normalized polynomial
-are enough to check one K131 Bernstein row. No independent Bernstein
-representation of the real polynomial is needed. -/
-theorem k131_bernstein_of_coeff {a b x : ℝ} (hab : a < b) (hx : x ∈ Set.Icc a b) (i : Fin 5)
-    (P : Polynomial ℝ)
-    (hdeg :
-      (P.comp (Polynomial.C a + Polynomial.C (b - a) * Polynomial.X)).natDegree ≤
-        k131BernsteinDegree i)
-    (A : Fin (k131BernsteinDegree i + 1) → ℚ)
-    (hA :
-      ∀ j : Fin (k131BernsteinDegree i + 1),
-        (P.comp (Polynomial.C a + Polynomial.C (b - a) * Polynomial.X)).coeff j.val ≤ (A j : ℝ))
-    (hcheck :
-      ∀ k : Fin (k131BernsteinDegree i + 1),
-        (∑ j : Fin (k131BernsteinDegree i + 1),
-            A j * ((k.val.choose j.val : ℚ) / ((k131BernsteinDegree i).choose j.val : ℚ))) ≤
-          k131BernsteinUpper i k) :
-    P.eval x < 0 := by
-  let Q := P.comp (Polynomial.C a + Polynomial.C (b - a) * Polynomial.X)
-  apply k131_power_interval_neg i hab hx (fun t ↦ P.eval t) (fun j ↦ Q.coeff j.val)
-  · intro k
-    apply (bernstein_transform_mono hA k).trans
-    simpa only [Rat.cast_sum, Rat.cast_mul, Rat.cast_div, Rat.cast_natCast] using
-      (Rat.cast_le (K := ℝ)).mpr (hcheck k)
-  · intro t
-    have h := coeff_eval_fin Q hdeg (t : ℝ)
-    simpa only [Q, Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_mul,
-      Polynomial.eval_C, Polynomial.eval_X] using h
 
 /-- Polynomial representation of the degree-seventeen Taylor upper bound,
 ready for the affine coefficient checks. -/
@@ -535,20 +451,6 @@ private theorem offset_cast (j : Fin 4) : offsets j = (offsetRat j : ℝ) := by
   · change (9 / 2 : ℝ) = ((9 / 2 : ℚ) : ℝ)
     norm_num only [Rat.cast_div, Rat.cast_ofNat]
 
-private theorem exp_fourier_weights (h : ℚ) (hh : |h| ≤ 7) :
-    let t : ℚ := (27 / 16) * |h|
-    ((expWeightLower (-t) : ℝ) ≤ Real.exp (-(27 / 16 : ℝ) * (|h| : ℚ)) ∧
-        Real.exp (-(27 / 16 : ℝ) * (|h| : ℚ)) ≤ (expWeightUpper (-t) : ℝ)) ∧
-      ((expWeightLower t : ℝ) ≤ Real.exp ((27 / 16 : ℝ) * (|h| : ℚ)) ∧
-        Real.exp ((27 / 16 : ℝ) * (|h| : ℚ)) ≤ (expWeightUpper t : ℝ)) := by
-  dsimp only
-  have ht : 0 ≤ (27 / 16 : ℚ) * |h| := mul_nonneg (by norm_num only) (abs_nonneg _)
-  have hmax : (27 / 16 : ℚ) * |h| ≤ 16 := by linarith only [hh]
-  have hpos := exp_weight_bounds (t := (27 / 16) * |h|) (by rwa [abs_of_nonneg ht])
-  have hneg := exp_weight_bounds (t := -((27 / 16) * |h|)) (by rwa [abs_neg, abs_of_nonneg ht])
-  simpa only [Rat.cast_mul, Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat, neg_mul] using
-    And.intro hneg hpos
-
 private theorem offset_bounds (j : Fin 4) : 0 ≤ offsetRat j ∧ offsetRat j ≤ 9 / 2 := by
   fin_cases j
   · change (0 : ℚ) ≤ 0 ∧ (0 : ℚ) ≤ 9 / 2
@@ -559,30 +461,6 @@ private theorem offset_bounds (j : Fin 4) : 0 ≤ offsetRat j ∧ offsetRat j �
     exact ⟨by norm_num only, by norm_num only⟩
   · change (0 : ℚ) ≤ 9 / 2 ∧ (9 / 2 : ℚ) ≤ 9 / 2
     exact ⟨by norm_num only, le_rfl⟩
-
-private theorem exp_conductor_weights (j : Fin 4) :
-    let h := 9 / 4 + offsetRat j
-    let t := (27 / 16) * |h|
-    ((expWeightLower (-t) : ℝ) ≤ Real.exp (-(27 / 16 : ℝ) * (|h| : ℚ)) ∧
-        Real.exp (-(27 / 16 : ℝ) * (|h| : ℚ)) ≤ (expWeightUpper (-t) : ℝ)) ∧
-      ((expWeightLower t : ℝ) ≤ Real.exp ((27 / 16 : ℝ) * (|h| : ℚ)) ∧
-        Real.exp ((27 / 16 : ℝ) * (|h| : ℚ)) ≤ (expWeightUpper t : ℝ)) := by
-  apply exp_fourier_weights
-  rw [abs_le]
-  exact ⟨by linarith only [(offset_bounds j).1], by linarith only [(offset_bounds j).2]⟩
-
-private theorem exp_gram_weights (i j : Fin 4) :
-    let h := offsetRat i - offsetRat j
-    let t := (27 / 16) * |h|
-    ((expWeightLower (-t) : ℝ) ≤ Real.exp (-(27 / 16 : ℝ) * (|h| : ℚ)) ∧
-        Real.exp (-(27 / 16 : ℝ) * (|h| : ℚ)) ≤ (expWeightUpper (-t) : ℝ)) ∧
-      ((expWeightLower t : ℝ) ≤ Real.exp ((27 / 16 : ℝ) * (|h| : ℚ)) ∧
-        Real.exp ((27 / 16 : ℝ) * (|h| : ℚ)) ≤ (expWeightUpper t : ℝ)) := by
-  apply exp_fourier_weights
-  rw [abs_le]
-  exact
-    ⟨by linarith only [(offset_bounds i).1, (offset_bounds j).2], by
-      linarith only [(offset_bounds i).2, (offset_bounds j).1]⟩
 
 private noncomputable def shiftedFourierCoeff (h : ℚ) (k : ℕ) : ℝ :=
   (1 / 2) *
@@ -1206,17 +1084,6 @@ private theorem coeff_dominant_le (k : ℕ) :
   apply Finset.sum_congr rfl
   intro r _
   ring
-
-private theorem coeff_dominant_from_main (k : ℕ) :
-    (k131DominantCheckPoly.comp (Polynomial.C 0 + Polynomial.C 3 * Polynomial.X)).coeff k =
-      ((∑ j ∈ Finset.range 20,
-            ((19 / 8 * (19 / 8 + 1)) * poly19Coeff j -
-                  (2 * (2 * (19 / 8) + 1)) * (poly19Coeff (j + 1) * ((j : ℝ) + 1)) +
-                4 * ((poly19Coeff (j + 2) * ((j : ℝ) + 2)) * ((j : ℝ) + 1))) *
-              ((14 : ℝ) ^ (j - k) * (j.choose k : ℝ))) +
-          2 ^ 24 * (k131ExpUpperCoeff k : ℝ)) *
-        3 ^ k := by
-  simp only [coeff_k131_dominant_normalized, coeff_log_power_curvature, coeff_k131_poly19]
 
 private theorem coeff_moment_from {P : Polynomial ℝ} {c : ℕ → ℝ} (hc : ∀ j, P.coeff j = c j) (a : ℝ)
     (m k : ℕ) : (k131MomentPoly P a m).coeff k = momentCoeff c a m k := by
@@ -1911,86 +1778,6 @@ private theorem coeff_secondary_high_nonpos (k : Fin 20) (hk : 12 ≤ k.val) :
   rw [he] at h
   exact (coeff_secondary_upper k.val).trans ((Rat.cast_nonpos (K := ℝ)).mpr h)
 
-private theorem coeff_secondary_from_main (k : ℕ) :
-    ((logPowerCurvature (27 / 8) gaussianK131Poly27).comp
-            (Polynomial.C 14 + Polynomial.C 3 * Polynomial.X)).coeff
-        k =
-      (∑ j ∈ Finset.range 20,
-          ((27 / 8 * (27 / 8 + 1)) * poly27Coeff j -
-                (2 * (2 * (27 / 8) + 1)) * (poly27Coeff (j + 1) * ((j : ℝ) + 1)) +
-              4 * ((poly27Coeff (j + 2) * ((j : ℝ) + 2)) * ((j : ℝ) + 1))) *
-            ((14 : ℝ) ^ (j - k) * (j.choose k : ℝ))) *
-        3 ^ k := by
-  simp only [coeff_k131_secondary_normalized, coeff_log_power_curvature, coeff_k131_poly27]
-
-/-- The two coefficient checks for the remaining K131 curvature signs.
-The normalized power coefficients must admit rational upper bounds whose
-Bernstein transform passes the selected certificate row. -/
-def K131Cert (i : Fin 5) (a b : ℝ) (P : Polynomial ℝ) : Prop :=
-  ∃ A : Fin (k131BernsteinDegree i + 1) → ℚ,
-    (∀ j, (P.comp (Polynomial.C a + Polynomial.C (b - a) * Polynomial.X)).coeff j.val ≤ (A j : ℝ)) ∧
-      ∀ k,
-        (∑ j : Fin (k131BernsteinDegree i + 1),
-            A j * ((k.val.choose j.val : ℚ) / ((k131BernsteinDegree i).choose j.val : ℚ))) ≤
-          k131BernsteinUpper i k
-
-/-- A direct Bernstein comparison with the selected rational row, with the
-normalized power coefficients taken from the polynomial itself. -/
-def K131BernsteinCheck (i : Fin 5) (a b : ℝ) (P : Polynomial ℝ) : Prop :=
-  ∀ k : Fin (k131BernsteinDegree i + 1),
-    (∑ j : Fin (k131BernsteinDegree i + 1),
-        (P.comp (Polynomial.C a + Polynomial.C (b - a) * Polynomial.X)).coeff j.val *
-          ((k.val.choose j.val : ℝ) / ((k131BernsteinDegree i).choose j.val : ℝ))) ≤
-      (k131BernsteinUpper i k : ℝ)
-
-/-- Componentwise power upper bounds also certify the direct Bernstein comparison. -/
-theorem K131Cert.toBernstein {i : Fin 5} {a b : ℝ} {P : Polynomial ℝ} (h : K131Cert i a b P) :
-    K131BernsteinCheck i a b P := by
-  obtain ⟨A, hA, hcheck⟩ := h
-  intro k
-  apply (bernstein_transform_mono hA k).trans
-  simpa only [Rat.cast_sum, Rat.cast_mul, Rat.cast_div, Rat.cast_natCast] using
-    (Rat.cast_le (K := ℝ)).mpr (hcheck k)
-
-/-- A rational affine decomposition of normalized power coefficients
-reduces the direct check to a rational comparison for each Bernstein index. -/
-theorem k131_bernstein_check_of_affine {ι : Type*} (s : Finset ι) (i : Fin 5) (a b : ℝ)
-    (P : Polynomial ℝ) (c : ι → Fin (k131BernsteinDegree i + 1) → ℚ) (lo hi : ι → ℚ) (w : ι → ℝ)
-    (hw : ∀ r ∈ s, (lo r : ℝ) ≤ w r ∧ w r ≤ (hi r : ℝ))
-    (hc :
-      ∀ j : Fin (k131BernsteinDegree i + 1),
-        (P.comp (Polynomial.C a + Polynomial.C (b - a) * Polynomial.X)).coeff j.val =
-          ∑ r ∈ s, w r * (c r j : ℝ))
-    (hcheck :
-      ∀ k : Fin (k131BernsteinDegree i + 1),
-        (∑ r ∈ s,
-            let v :=
-              ∑ j : Fin (k131BernsteinDegree i + 1),
-                c r j * ((k.val.choose j.val : ℚ) / ((k131BernsteinDegree i).choose j.val : ℚ))
-            max (lo r * v) (hi r * v)) ≤
-          k131BernsteinUpper i k) :
-    K131BernsteinCheck i a b P := by
-  intro k
-  simp only [hc]
-  exact
-    (bernstein_affine_le s (k131BernsteinDegree i) c lo hi w hw k).trans
-      ((Rat.cast_le (K := ℝ)).mpr (hcheck k))
-
-/-- The dominant row is certified by rational comparisons using the
-explicit upper bounds on its twenty normalized power coefficients. -/
-private theorem k131_dominant_check_of_rational
-    (hc :
-      ∀ k : Fin 20,
-        (∑ j : Fin 20,
-            dominantCoeffUpper j.val * ((k.val.choose j.val : ℚ) / ((19 : ℕ).choose j.val : ℚ))) ≤
-          k131BernsteinUpper 0 k) :
-    K131BernsteinCheck 0 0 3 k131DominantCheckPoly := by
-  apply K131Cert.toBernstein
-  refine ⟨fun j ↦ dominantCoeffUpper j.val, ?_, hc⟩
-  intro j
-  rw [sub_zero]
-  exact coeff_dominant_le j.val
-
 private def dominantRoundedUpper (k : Fin 20) : ℚ :=
   ![-12365715, -45091596, -87223840, -112808674, -101942679, -64050182, -26940122, -6594133,
       -184739, 565719, 284018, 106973, 43411, 17935, 6469, 1943, 494, 138, 0, 0]
@@ -2098,40 +1885,6 @@ theorem k131_dominant_negative {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 3) :
       ?_
   simpa only [Rat.cast_add, Rat.cast_sum, Rat.cast_max, Rat.cast_zero] using
     (Rat.cast_lt (K := ℝ)).mpr dominant_rounded_sum_neg
-
-private theorem bernstein_check_sound {i : Fin 5} {a b x : ℝ} {P : Polynomial ℝ}
-    (h : K131BernsteinCheck i a b P) (hab : a < b) (hx : x ∈ Set.Icc a b)
-    (hd : P.natDegree ≤ k131BernsteinDegree i) : P.eval x < 0 := by
-  let Q := P.comp (Polynomial.C a + Polynomial.C (b - a) * Polynomial.X)
-  have h_aff :
-    (Polynomial.C a + Polynomial.C (b - a) * Polynomial.X : Polynomial ℝ).natDegree ≤ 1 := by
-    apply Polynomial.natDegree_add_le_of_degree_le _ (degree_mul_C Polynomial.natDegree_X_le _)
-    rw [Polynomial.natDegree_C]
-    exact Nat.zero_le _
-  apply k131_power_interval_neg i hab hx (fun t ↦ P.eval t) (fun j ↦ Q.coeff j.val) h
-  intro t
-  simpa only [Q, Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-    Polynomial.eval_X] using coeff_eval_fin Q (degree_comp_affine hd h_aff) (t : ℝ)
-
-/-- The certificate can be supplied directly from upper bounds on finite
-binomial sums in the original power basis. -/
-theorem k131_coeff_check_of_power {i : Fin 5} {a b : ℝ} {P : Polynomial ℝ}
-    (hd : P.natDegree ≤ k131BernsteinDegree i) (A : Fin (k131BernsteinDegree i + 1) → ℚ)
-    (hA :
-      ∀ k : Fin (k131BernsteinDegree i + 1),
-        (∑ j ∈ Finset.range (k131BernsteinDegree i + 1),
-              P.coeff j * (a ^ (j - k.val) * (j.choose k.val : ℝ))) *
-            (b - a) ^ k.val ≤
-          (A k : ℝ))
-    (hB :
-      ∀ k,
-        (∑ j : Fin (k131BernsteinDegree i + 1),
-            A j * ((k.val.choose j.val : ℚ) / ((k131BernsteinDegree i).choose j.val : ℚ))) ≤
-          k131BernsteinUpper i k) :
-    K131Cert i a b P := by
-  refine ⟨A, fun k ↦ ?_, hB⟩
-  rw [coeff_affine_variable (Nat.lt_succ_of_le hd)]
-  exact hA k
 
 private noncomputable def secondaryNormalized : Polynomial ℝ :=
   (logPowerCurvature (27 / 8) gaussianK131Poly27).comp

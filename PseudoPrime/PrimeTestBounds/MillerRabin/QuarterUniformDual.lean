@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformCutoff
-public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028LogSixIntegral
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleDualSigns
 
 /-! # Variable-prefix three-character dual contour comparison -/
 

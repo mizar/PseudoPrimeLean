@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformAbel
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterReflectedMoments
-import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleUnitPrincipal
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleUnitPrincipal
 
 /-! # Rational endpoint envelope for quarter-square cells -/
 

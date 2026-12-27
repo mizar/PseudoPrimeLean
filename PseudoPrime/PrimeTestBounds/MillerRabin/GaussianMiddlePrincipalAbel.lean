@@ -208,32 +208,6 @@ public theorem middle_principal_moment_cont (B : Polynomial ℝ) (c z d : ℝ) :
     he.continuousWithinAt.congr (fun x hx ↦ (middle_principal_moment_deriv B c z d hx).deriv)
       (middle_principal_moment_deriv B c z d ht).deriv
 
-/-- Apply second Abel summation at the cutoff and the support endpoint, leaving
-only the two boundary terms at the cutoff. -/
-public theorem middle_principal_difference (B : Polynomial ℝ) (c z d X : ℝ) (hX : 1 ≤ X)
-    (hXZ : X ≤ Real.exp z) (hB : B.eval 0 = 0) (hB' : B.derivative.eval 0 = 0) :
-    let W := middlePrincipalWeight B c z d
-    let P := fun t ↦ t * deriv W t
-    let L := AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum
-    (4 * (∑ n ∈ Finset.Ioc 0 ⌊X⌋₊, ArithmeticFunction.vonMangoldt n * W n) -
-        (∑ n ∈ Finset.Ioc 0 ⌊Real.exp z⌋₊, ArithmeticFunction.vonMangoldt n * W n)) =
-      4 * (∫ t in (1 : ℝ)..X, L t * deriv P t) - (∫ t in (1 : ℝ)..Real.exp z, L t * deriv P t) -
-          4 * (P X * L X) +
-        4 * (W X * Chebyshev.psi X) := by
-  intro W P L
-  have hW t ht := (middle_principal_weight_deriv B c z d (t := t) ht).differentiableAt
-  have hP t ht := (middle_principal_moment_deriv B c z d (t := t) ht).differentiableAt
-  have hQ := middle_principal_moment_cont B c z d
-  have h1 := middle_mangoldt_log_integral W hX hW hP hQ
-  have h2 := middle_mangoldt_log_integral W (hX.trans hXZ) hW hP hQ
-  obtain ⟨hw, hp⟩ := middle_principal_upper_jet B c z d hB hB'
-  change W (Real.exp z) = 0 at hw
-  change deriv W (Real.exp z) = 0 at hp
-  dsimp only at h1 h2
-  rw [h1, h2, hw, hp, mul_zero, zero_mul, zero_mul, sub_zero, add_zero]
-  dsimp only [P, L]
-  ring
-
 /-- Integrate the linear and logarithmic terms of the centered formula. -/
 private theorem middle_centering_integral (W : ℝ → ℝ) {b : ℝ} (hb : 1 ≤ b) (c : ℝ)
     (hW : ∀ t > 0, DifferentiableAt ℝ W t)
@@ -503,29 +477,6 @@ public theorem middle_centered_anchored (B : Polynomial ℝ) (k z d X c : ℝ) (
   dsimp only [H, E, P, W] at h ⊢
   rw [h]
   ring
-
-/-- The anchored log-weighted error is the difference of the zero series at `t`
-and at one, with the corresponding trivial-zero difference subtracted. -/
-public theorem middle_anchored_explicit {t : ℝ} (ht : 1 ≤ t) :
-    AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum t -
-          (t - Real.log (2 * Real.pi) * Real.log t) +
-        1 =
-      ((∑' ρ : ℂ, AnalyticNumberTheory.RiemannZeta.nontrivialLogZeroTerm t ρ).re -
-          (∑' ρ : ℂ, AnalyticNumberTheory.RiemannZeta.nontrivialLogZeroTerm 1 ρ).re) -
-        (AnalyticNumberTheory.RiemannZeta.riemannZetaLogTrivialZeroSeries t -
-          AnalyticNumberTheory.RiemannZeta.riemannZetaLogTrivialZeroSeries 1) := by
-  have h0 : AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum 1 = 0 := by
-    rw [AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum, Nat.floor_one]
-    apply Finset.sum_eq_zero
-    intro n hn
-    have hn' : n = 1 := le_antisymm (Finset.mem_Ioc.mp hn).2 (Finset.mem_Ioc.mp hn).1
-    simp only [hn', AnalyticNumberTheory.Arithmetic.logWeightedMangoldtTerm, Nat.cast_one, div_one,
-      Real.log_one, mul_zero]
-  rcases eq_or_lt_of_le ht with rfl | ht'
-  · simp only [h0, Real.log_one, mul_zero, sub_zero, zero_sub, neg_add_cancel, sub_self]
-  have h1 := AnalyticNumberTheory.RiemannZeta.log_weighted_exact_one
-  rw [h0, Real.log_one, mul_zero, sub_zero] at h1
-  linarith only [AnalyticNumberTheory.RiemannZeta.log_weighted_exact ht', h1]
 
 /-- The first logarithmic derivative of a physical profile rescales to the
 unit-cutoff profile. Its ordinary derivative gains an inverse cutoff factor. -/

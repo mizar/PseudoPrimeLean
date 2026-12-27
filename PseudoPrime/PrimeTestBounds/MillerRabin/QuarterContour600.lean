@@ -114,20 +114,6 @@ private theorem section99_density_of_endpoint {r b z B d : ℝ} (hl : 292 ≤ r)
   rw [gammaDensity570, ite_eq_left hz, div_eq_mul_one_div]
   exact mul_le_mul_of_nonneg_left hi (mul_nonneg (by norm_num only) (pow_nonneg hz _))
 
-/-- The section 99 density exceeds the required lower bound through radius 299. -/
-theorem section99_density_299 {r : ℝ} (hl : 292 ≤ r) (hu : r ≤ 299) :
-    0.002720 ≤ gammaDensity570 (Real.log (r ^ 2) + 14 / 5) := by
-  have h₁ :=
-    (Analysis.rationalLogIntervalCheck_sound (N := 299) (j := 8) (n := 20) (lo := 5) (hi :=
-        570045 / 100000) (by decide +kernel)).2
-  have h₂ :=
-    (Analysis.rationalLogIntervalCheck_sound (N := 1953100) (j := 21) (n := 24) (lo :=
-        51 / 50 * 14.2009) (hi := 15) (by decide +kernel)).1
-  norm_num only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_mul, Rat.cast_ofScientific] at h₁ h₂
-  exact
-    section99_density_of_endpoint hl hu (by linarith only [h₁]) (B := 1953100) (z := 14.2009)
-      (by norm_num only) (by linarith only [h₂]) (by norm_num only)
-
 /-- The section 99 density exceeds the required lower bound through radius 300. -/
 theorem section99_density_300 {r : ℝ} (hl : 292 ≤ r) (hu : r ≤ 300) :
     0.002708 ≤ gammaDensity570 (Real.log (r ^ 2) + 14 / 5) := by

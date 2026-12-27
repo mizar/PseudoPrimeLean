@@ -7,12 +7,12 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTwoShiftReflected
-public import PseudoPrime.Analysis.CauchyWeightedIntegrals
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZeroExclusion
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquare570
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterTwoShiftPairZeros
+public import PseudoPrime.LLS.PaperStatements.MellinKernelPoleIntegrals
+public import PseudoPrime.LLS.PaperStatements.MellinKernelZetaContourLimits
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleConductors
-public import PseudoPrime.LLS.PaperStatements.MellinKernelPrincipalBounds
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.ZeroMellin
 public import PseudoPrime.AnalyticNumberTheory.RiemannXi.FinerLLSConstants2
 
@@ -129,26 +129,6 @@ theorem twoShift_even_zeta_cancel {q : ℕ} [NeZero q] (χ : DirichletCharacter 
   rw [hg]
   ring
 
-/-- For a primitive even character trivial on primes through X, subtracting
-the two shifted zero sums cancels the right Gamma contribution at both scales. -/
-theorem twoShift_even_zero_difference {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hprim : χ.IsPrimitive)
-    (hn : χ ≠ 1) (hi : χ⁻¹ ≠ 1) (he : χ.Even) {X : ℝ} (hx : 0 < X) (hcut : 1 ≤ X * Real.exp (-3))
-    (hp : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → χ p = 1) :
-    let Z := fun y : ℝ ↦ (∑' ρ : ℂ, quarterKernel570.oscillatingZeroTerm χ y ρ).re
-    let R := fun y : ℝ ↦
-      (Complex.log q * (Analysis.rationalPoleProfile 3 (25 / 51) (7 / 5) y⁻¹ : ℂ)).re +
-          (reflectedArch570 χ⁻¹ y).re -
-        reflectedIntegral570 χ y -
-        (twoShiftXiPoles y).re
-    Z (X * Real.exp (-(14 / 5))) - Z (X * Real.exp (-3)) =
-      R (X * Real.exp (-(14 / 5))) - R (X * Real.exp (-3)) := by
-  intro Z R
-  exact
-    (twoShift_zero_difference hq hG hprim hn hi hx hcut hp).trans
-      (congrArg₂ (· - ·) (twoShift_even_zeta_cancel χ he (mul_pos hx (Real.exp_pos _)))
-        (twoShift_even_zeta_cancel χ he (mul_pos hx (Real.exp_pos _))))
-
 /-- The positive zeta pole contributes the explicit main term at scale x.
 Moving its remaining integral to the imaginary axis leaves the xi and negative
 pole terms on the right line. This identity applies at both shifted scales. -/
@@ -177,183 +157,6 @@ theorem twoShift_xi_poles_sub_main {x : ℝ} (hx : 1 ≤ x) :
   dsimp only [s, W, p, d]
   linear_combination h
 
-/-- Since pi is positive, the Mellin normalization is nonnegative.
-This removes its absolute value and preserves order in the pole and xi bounds. -/
-private theorem twoShift_normalizer_nonneg : 0 ≤ 1 / (2 * Real.pi) := by
-  exact one_div_nonneg.mpr (mul_pos zero_lt_two Real.pi_pos).le
-
-/-- At either half-unit pole the normalized central integral has norm at most
-3/8 for every positive scale. The pole factor has norm at most two and the
-sixth-order kernel has normalized mass 3/16. -/
-theorem twoShift_central_pole_bound {p x : ℝ} (hpabs : |p| = 1 / 2) (hx : 0 < x) :
-    ‖((1 / (2 * Real.pi) : ℝ) : ℂ) *
-          (∫ t : ℝ,
-            (1 / (Complex.I * t - (p : ℂ))) *
-              (quarterKernel570.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t)))‖ ≤
-      3 / 8 := by
-  let K := quarterKernel570
-  have hp : p ≠ 0 := abs_pos.mp (hpabs.trans_gt (by norm_num only))
-  have hc : -1 / 2 - K.delta < (0 : ℝ) := by linarith only [K.delta_pos]
-  have hc' : (0 : ℝ) ≤ 1 / 2 + K.delta := by linarith only [K.delta_pos]
-  have hn : (0 : ℝ) ≠ -1 / 2 := by norm_num only
-  have hiK := LLS.PaperStatements.MellinKernel.integrable_line_in_strip K hc hc' hn
-  let D := (1 / |p|) * (∫ t : ℝ, ‖K.function (Complex.I * t)‖)
-  let d : ℂ := ((1 / (2 * Real.pi) : ℝ) : ℂ)
-  let F := fun t : ℝ =>
-    (1 / (Complex.I * t - (p : ℂ))) * (K.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t))
-  have hiF : MeasureTheory.Integrable F := by
-    simpa only [F, Complex.ofReal_zero, zero_add, mul_assoc] using
-      LLS.PaperStatements.MellinKernel.integrable_pole_power_line K hc hc' hn (Ne.symm hp) hx
-  have hb (t : ℝ) : ‖F t‖ ≤ (1 / |p|) * ‖K.function (Complex.I * t)‖ := by
-    have hden := Complex.abs_re_le_norm (Complex.I * t - (p : ℂ))
-    simp only [Complex.sub_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re,
-      Complex.ofReal_im, zero_mul, mul_zero, sub_zero, zero_sub, abs_neg] at hden
-    have hi := one_div_le_one_div_of_le (abs_pos.mpr hp) hden
-    dsimp only [F]
-    rw [norm_mul, norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hx]
-    simp only [Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
-      zero_mul, mul_zero, sub_zero, Real.rpow_zero, mul_one]
-    rw [one_div, norm_inv, ← one_div]
-    exact mul_le_mul_of_nonneg_right hi (norm_nonneg _)
-  have hiH : MeasureTheory.Integrable (fun t : ℝ => (1 / |p|) * ‖K.function (Complex.I * t)‖) := by
-    simpa only [Complex.ofReal_zero, zero_add] using hiK.norm.const_mul (1 / |p|)
-  have hi :=
-    (MeasureTheory.norm_integral_le_integral_norm F).trans
-      (MeasureTheory.integral_mono hiF.norm hiH hb)
-  rw [MeasureTheory.integral_const_mul] at hi
-  change ‖∫ t : ℝ, F t‖ ≤ D at hi
-  change ‖d * ∫ t : ℝ, F t‖ ≤ _
-  rw [norm_mul]
-  have hm : K.mass = 3 / 16 :=
-    LLS.PaperStatements.rationalPole_six_mass (by norm_num only) (by norm_num only)
-  change (∫ t : ℝ, ‖K.function (Complex.I * t)‖) / (2 * Real.pi) = 3 / 16 at hm
-  apply (mul_le_mul_of_nonneg_left hi (norm_nonneg d)).trans_eq
-  dsimp only [d, D]
-  rw [Complex.norm_real, Real.norm_of_nonneg twoShift_normalizer_nonneg, hpabs]
-  calc
-    _ = 2 * ((∫ t : ℝ, ‖K.function (Complex.I * t)‖) / (2 * Real.pi)) := by ring
-    _ = _ := by
-      rw [hm]; norm_num only
-
-/-- At scales at least one, the two zeta poles contribute their explicit
-main term with error at most 3/4 after the xi integral is removed.
-Move both errors to the central line and add their half-unit pole bounds. -/
-theorem twoShift_xi_pole_error {x : ℝ} (hx : 1 ≤ x) :
-    let s := fun t : ℝ ↦ ((9 / 16 : ℝ) : ℂ) + Complex.I * t
-    let W := fun z : ℂ ↦ quarterKernel570.function z * (x : ℂ) ^ z
-    let d := ((1 / (2 * Real.pi) : ℝ) : ℂ)
-    ‖twoShiftXiPoles x - W ((1 / 2 : ℝ) : ℂ) -
-          d *
-            (∫ t : ℝ, -logDeriv AnalyticNumberTheory.RiemannXi.riemannXi (s t + 1 / 2) * W (s t))‖ ≤
-      3 / 4 := by
-  intro s W d
-  let C := fun p : ℝ ↦ ∫ t : ℝ, (1 / (Complex.I * t - (p : ℂ))) * W (Complex.I * t)
-  have hd : quarterKernel570.delta = (1 / 8 : ℝ) := by
-    norm_num only [quarterKernel570, LLS.PaperStatements.rationalPoleMellinKernel]
-    apply min_eq_right
-    norm_num only
-  have hn :=
-    LLS.PaperStatements.MellinKernel.poleIntegral_eq_central_of_neg quarterKernel570 (p := -1 / 2)
-      (b := 9 / 16) (by norm_num only) (by norm_num only)
-      (by
-        rw [hd]; norm_num only)
-      hx
-  have he := twoShift_xi_poles_sub_main hx
-  dsimp only at he
-  rw [hn] at he
-  have hbound (p : ℝ) (hp : |p| = 1 / 2) : ‖d * C p‖ ≤ 3 / 8 :=
-    twoShift_central_pole_bound hp (zero_lt_one.trans_le hx)
-  have hsum :=
-    (norm_add_le (d * C (-1 / 2)) (d * C (1 / 2))).trans
-      (add_le_add (hbound _ (by norm_num only [abs_neg, abs_div, abs_one]))
-        (hbound _ (by norm_num only [abs_div, abs_one])))
-  dsimp only [W, s, d]
-  rw [he]
-  rw [mul_add, mul_add, add_assoc, add_sub_cancel_left]
-  exact hsum.trans_eq (by norm_num only)
-
-/-- At positive scales the Mellin phase difference is bounded by the absolute
-logarithmic separation times the height. Factor out the unit phase at y and
-apply the chord bound on the unit circle. -/
-theorem twoShift_phase_gap {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (t : ℝ) :
-    ‖(x : ℂ) ^ (Complex.I * t) - (y : ℂ) ^ (Complex.I * t)‖ ≤ |Real.log x - Real.log y| * |t| := by
-  let z := (y : ℂ) ^ (Complex.I * t)
-  have hz : ‖z‖ = 1 := by
-    rw [show z = (y : ℂ) ^ (Complex.I * t) from rfl, Complex.norm_cpow_eq_rpow_re_of_pos hy]
-    simp only [Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im, zero_mul, mul_zero,
-      sub_zero, Real.rpow_zero]
-  have he :
-    (x : ℂ) ^ (Complex.I * t) =
-      z * Complex.exp (Complex.I * (((Real.log x - Real.log y) * t : ℝ) : ℂ)) := by
-    dsimp only [z]
-    rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hx.ne'),
-      Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hy.ne'), ← Complex.ofReal_log hx.le, ←
-      Complex.ofReal_log hy.le, ← Complex.exp_add, Complex.ofReal_mul, Complex.ofReal_sub]
-    congr 1
-    ring
-  rw [he, show (y : ℂ) ^ (Complex.I * t) = z from rfl, ← mul_sub_one, norm_mul, hz, one_mul]
-  simpa only [Real.norm_eq_abs, abs_mul] using
-    (Real.norm_exp_I_mul_ofReal_sub_one_le (x := (Real.log x - Real.log y) * t))
-
-/-- The imaginary part of the pole denominator cancels the height in the
-phase difference. The resulting bound holds uniformly at every real pole. -/
-theorem twoShift_pole_phase_gap {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (p t : ℝ) :
-    ‖((x : ℂ) ^ (Complex.I * t) - (y : ℂ) ^ (Complex.I * t)) / (Complex.I * t - (p : ℂ))‖ ≤
-      |Real.log x - Real.log y| := by
-  have hd := Complex.abs_im_le_norm (Complex.I * t - (p : ℂ))
-  simp only [Complex.sub_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re, Complex.I_im,
-    Complex.ofReal_re, zero_mul, one_mul, zero_add, sub_zero] at hd
-  rw [norm_div]
-  by_cases h : ‖Complex.I * t - (p : ℂ)‖ = 0
-  · rw [h, div_zero]
-    exact abs_nonneg _
-  exact
-    (div_le_iff₀ (lt_of_le_of_ne (norm_nonneg _) (Ne.symm h))).mpr
-      ((twoShift_phase_gap hx hy t).trans (mul_le_mul_of_nonneg_left hd (abs_nonneg _)))
-
-/-- For the shifts 14/5 and 3 the normalized integral of the differenced
-pole phases costs at most 3/80 per pole. Integrate the uniform log-gap
-bound 1/5 against the exact normalized sixth-order mass 3/16. -/
-theorem twoShift_pole_integral_gap {X : ℝ} (hX : 0 < X) (p : ℝ) :
-    let B := X * Real.exp (-(14 / 5))
-    let T := X * Real.exp (-3)
-    let z := fun t : ℝ ↦ Complex.I * t
-    ‖((1 / (2 * Real.pi) : ℝ) : ℂ) *
-          ∫ t : ℝ,
-            quarterKernel570.function (z t) * (((B : ℂ) ^ z t - (T : ℂ) ^ z t) / (z t - (p : ℂ)))‖ ≤
-      3 / 80 := by
-  intro B T z
-  have hg : |Real.log B - Real.log T| = 1 / 5 := by
-    dsimp only [B, T]
-    rw [Real.log_mul hX.ne' (Real.exp_pos _).ne', Real.log_mul hX.ne' (Real.exp_pos _).ne',
-      Real.log_exp, Real.log_exp, show Real.log X + -(14 / 5) - (Real.log X + -3) = 1 / 5 by ring,
-      abs_of_pos (by norm_num only)]
-  have hi :=
-    LLS.PaperStatements.MellinKernel.integrable_line_in_strip quarterKernel570 (c := 0)
-      (by linarith only [quarterKernel570.delta_pos])
-      (by linarith only [quarterKernel570.delta_pos]) (by norm_num only)
-  simp only [Complex.ofReal_zero, zero_add] at hi
-  have hb :=
-    MeasureTheory.norm_integral_le_of_norm_le (hi.norm.mul_const (1 / 5 : ℝ))
-      (Filter.Eventually.of_forall
-        (fun t : ℝ ↦
-          (norm_mul _ _).le.trans
-            (mul_le_mul_of_nonneg_left
-              ((twoShift_pole_phase_gap (mul_pos hX (Real.exp_pos _)) (mul_pos hX (Real.exp_pos _))
-                    p t).trans
-                hg.le)
-              (norm_nonneg (quarterKernel570.function (z t))))))
-  rw [MeasureTheory.integral_mul_const] at hb
-  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg twoShift_normalizer_nonneg]
-  apply (mul_le_mul_of_nonneg_left hb twoShift_normalizer_nonneg).trans_eq
-  have hm : quarterKernel570.mass = 3 / 16 :=
-    LLS.PaperStatements.rationalPole_six_mass (by norm_num only) (by norm_num only)
-  change (∫ t : ℝ, ‖quarterKernel570.function (Complex.I * t)‖) / (2 * Real.pi) = 3 / 16 at hm
-  calc
-    _ = ((∫ t : ℝ, ‖quarterKernel570.function (Complex.I * t)‖) / (2 * Real.pi)) / 5 := by ring
-    _ = _ := by
-      rw [hm]; norm_num only
-
 /-- The normalized central pole integral at scale x and real pole p. At each
 nonzero pole its difference across the two shifted scales is absolutely convergent. -/
 noncomputable def twoShiftCentralPole (p x : ℝ) : ℂ :=
@@ -361,47 +164,6 @@ noncomputable def twoShiftCentralPole (p x : ℝ) : ℂ :=
     ∫ t : ℝ,
       (1 / (Complex.I * t - (p : ℂ))) *
         (quarterKernel570.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t))
-
-/-- Subtracting the actual integrals for a nonzero pole costs at most 3/80.
-Absolute integrability at both scales permits subtraction inside the integral. -/
-theorem twoShift_central_pole_diff {X p : ℝ} (hX : 0 < X) (hp : p ≠ 0) :
-    ‖twoShiftCentralPole p (X * Real.exp (-(14 / 5))) - twoShiftCentralPole p (X * Real.exp (-3))‖ ≤
-      3 / 80 := by
-  let z := fun t : ℝ ↦ Complex.I * t
-  let F := fun (x t : ℝ) ↦ (1 / (z t - (p : ℂ))) * (quarterKernel570.function (z t) * (x : ℂ) ^ z t)
-  have hi {x : ℝ} (hx : 0 < x) : MeasureTheory.Integrable (F x) := by
-    simpa only [F, z, Complex.ofReal_zero, zero_add, mul_assoc] using
-      LLS.PaperStatements.MellinKernel.integrable_pole_power_line quarterKernel570 (c := 0)
-        (by linarith only [quarterKernel570.delta_pos])
-        (by linarith only [quarterKernel570.delta_pos]) (by norm_num only) hp.symm hx
-  let B := X * Real.exp (-(14 / 5))
-  let T := X * Real.exp (-3)
-  have he (t : ℝ) :
-    F B t - F T t =
-      quarterKernel570.function (z t) * (((B : ℂ) ^ z t - (T : ℂ) ^ z t) / (z t - (p : ℂ))) := by
-    dsimp only [F]
-    simp only [div_eq_mul_inv]
-    ring
-  unfold twoShiftCentralPole
-  rw [← mul_sub, ←
-    MeasureTheory.integral_sub (hi (mul_pos hX (Real.exp_pos (-(14 / 5)))))
-      (hi (mul_pos hX (Real.exp_pos (-3)))),
-    MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall he)]
-  exact twoShift_pole_integral_gap hX p
-
-/-- After the main term is removed, the sum of the two central pole errors
-changes by at most 3/40 across the two scales. -/
-theorem twoShift_both_poles_diff {X : ℝ} (hX : 0 < X) :
-    let P := fun x ↦ twoShiftCentralPole (-1 / 2) x + twoShiftCentralPole (1 / 2) x
-    ‖P (X * Real.exp (-(14 / 5))) - P (X * Real.exp (-3))‖ ≤ 3 / 40 := by
-  intro P
-  dsimp only [P]
-  rw [add_sub_add_comm]
-  exact
-    (norm_add_le _ _).trans
-      ((add_le_add (twoShift_central_pole_diff hX (by norm_num only : (-1 / 2 : ℝ) ≠ 0))
-            (twoShift_central_pole_diff hX (by norm_num only : (1 / 2 : ℝ) ≠ 0))).trans_eq
-        (by norm_num only))
 
 /-- The normalized xi integral on the right contour at scale x. -/
 noncomputable def twoShiftXiRight (x : ℝ) : ℂ :=
@@ -432,24 +194,6 @@ theorem twoShift_xi_error_exact {x : ℝ} (hx : 1 ≤ x) :
   rw [he, hn]
   unfold twoShiftXiRight twoShiftCentralPole
   ring
-
-/-- At the shifted cutoffs with the smaller cutoff at least one, the change
-in the actual xi-and-poles sum, after subtracting the changes of its main
-term and xi integral, has norm at most 3/40. -/
-theorem twoShift_xi_error_diff {X : ℝ} (hX : 0 < X) (hT : 1 ≤ X * Real.exp (-3)) :
-    let E := fun x : ℝ ↦
-      twoShiftXiPoles x -
-        quarterKernel570.function ((1 / 2 : ℝ) : ℂ) * (x : ℂ) ^ ((1 / 2 : ℝ) : ℂ) -
-        twoShiftXiRight x
-    ‖E (X * Real.exp (-(14 / 5))) - E (X * Real.exp (-3))‖ ≤ 3 / 40 := by
-  intro E
-  have hB :=
-    hT.trans
-      (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by norm_num only : (-3 : ℝ) ≤ -(14 / 5)))
-        hX.le)
-  dsimp only [E]
-  rw [twoShift_xi_error_exact hB, twoShift_xi_error_exact hT]
-  exact twoShift_both_poles_diff hX
 
 /-- The normalized xi integral on the left line at scale x. The power of x
 has absolute value x^(-9/16) on this contour. -/
@@ -489,24 +233,6 @@ theorem twoShift_xi_right_eq_left (hRH : RiemannHypothesis) {x : ℝ} (hx : 1 �
   unfold twoShiftXiRight twoShiftXiLeft
   rw [sub_eq_add_neg, add_comm]
   exact sub_eq_iff_eq_add.mp hh
-
-/-- At both shifted cutoffs under RH the non-pole correction consists of the
-left xi integral and the oscillating zero sum, with combined pole error 3/40. -/
-theorem twoShift_zeta_zero_error (hRH : RiemannHypothesis) {X : ℝ} (hX : 0 < X)
-    (hT : 1 ≤ X * Real.exp (-3)) :
-    let E := fun x : ℝ ↦
-      twoShiftXiPoles x -
-        quarterKernel570.function ((1 / 2 : ℝ) : ℂ) * (x : ℂ) ^ ((1 / 2 : ℝ) : ℂ) -
-        (twoShiftXiLeft x - ∑' ρ, quarterKernel570.zetaOscillatingZeroTerm x ρ)
-    ‖E (X * Real.exp (-(14 / 5))) - E (X * Real.exp (-3))‖ ≤ 3 / 40 := by
-  have hB :=
-    hT.trans
-      (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by norm_num only : (-3 : ℝ) ≤ -(14 / 5)))
-        hX.le)
-  have h := twoShift_xi_error_diff hX hT
-  dsimp only at h ⊢
-  rw [twoShift_xi_right_eq_left hRH hB, twoShift_xi_right_eq_left hRH hT] at h
-  exact h
 
 /-- Every xi zero lies above height six in absolute value under RH. There
 the sixth-order kernel is bounded by one thousandth of the inverse-square
@@ -582,513 +308,6 @@ theorem twoShift_zeta_sum_diff_bound (hRH : RiemannHypothesis) {x y : ℝ} (hx :
     (norm_sub_le _ _).trans
       ((add_le_add (twoShift_zeta_sum_bound hRH hx) (twoShift_zeta_sum_bound hRH hy)).trans_eq
         (by norm_num only))
-
-/-- Under RH the sum of the pole and zero corrections in the two-scale
-comparison has norm at most 1879/25000. Only the main term and the left
-xi integral remain explicit. -/
-theorem twoShift_zeta_left_error (hRH : RiemannHypothesis) {X : ℝ} (hX : 0 < X)
-    (hT : 1 ≤ X * Real.exp (-3)) :
-    let E := fun x : ℝ ↦
-      twoShiftXiPoles x -
-        quarterKernel570.function ((1 / 2 : ℝ) : ℂ) * (x : ℂ) ^ ((1 / 2 : ℝ) : ℂ) -
-        twoShiftXiLeft x
-    ‖E (X * Real.exp (-(14 / 5))) - E (X * Real.exp (-3))‖ ≤ 1879 / 25000 := by
-  intro E
-  let Z := fun x : ℝ ↦ ∑' ρ, quarterKernel570.zetaOscillatingZeroTerm x ρ
-  let B := X * Real.exp (-(14 / 5))
-  let T := X * Real.exp (-3)
-  have hz : ‖Z B - Z T‖ ≤ 1 / 6250 :=
-    twoShift_zeta_sum_diff_bound hRH (mul_pos hX (Real.exp_pos _)) (mul_pos hX (Real.exp_pos _))
-  have he := twoShift_zeta_zero_error hRH hX hT
-  dsimp only at he
-  have hh : ‖(E B - E T) + (Z B - Z T)‖ ≤ 3 / 40 := by
-    convert he using 2
-    dsimp only [E, Z, B, T]
-    ring
-  have h := norm_sub_le ((E B - E T) + (Z B - Z T)) (Z B - Z T)
-  rw [add_sub_cancel_right] at h
-  exact h.trans ((add_le_add hh hz).trans_eq (by norm_num only))
-
-/-- The absolute xi integral on the left line at unit scale, normalized by
-two pi. It is independent of both shifted cutoffs. -/
-noncomputable def twoShiftXiLeftMass : ℝ :=
-  let s := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
-  (1 / (2 * Real.pi)) *
-    ∫ t : ℝ,
-      ‖-logDeriv AnalyticNumberTheory.RiemannXi.riemannXi (s t + 1 / 2) *
-          quarterKernel570.function (s t)‖
-
-/-- For positive x the left xi integral decays as x^(-9/16) times its
-unit-scale absolute mass. The real part of the contour exponent is constant. -/
-theorem twoShift_xi_left_decay {x : ℝ} (hx : 0 < x) :
-    ‖twoShiftXiLeft x‖ ≤ twoShiftXiLeftMass * x ^ (-9 / 16 : ℝ) := by
-  let s := fun t : ℝ ↦ ((-9 / 16 : ℝ) : ℂ) + Complex.I * t
-  let A := fun t : ℝ ↦ -logDeriv AnalyticNumberTheory.RiemannXi.riemannXi (s t + 1 / 2)
-  let F := fun t : ℝ ↦ A t * (quarterKernel570.function (s t) * (x : ℂ) ^ s t)
-  have he (t : ℝ) : ‖F t‖ = ‖A t * quarterKernel570.function (s t)‖ * x ^ (-9 / 16 : ℝ) := by
-    dsimp only [F]
-    rw [← mul_assoc, norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hx]
-    simp only [s, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-      Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero]
-  have hi := MeasureTheory.norm_integral_le_integral_norm (μ := MeasureTheory.volume) F
-  rw [MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall he),
-    MeasureTheory.integral_mul_const] at hi
-  unfold twoShiftXiLeft twoShiftXiLeftMass
-  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg twoShift_normalizer_nonneg, mul_assoc]
-  exact mul_le_mul_of_nonneg_left hi twoShift_normalizer_nonneg
-
-/-- Removing the explicit main term from the two-scale xi-and-poles difference
-costs at most the certified pole and zero errors plus the decaying left mass
-at the two specified scales. -/
-theorem twoShift_zeta_main_error (hRH : RiemannHypothesis) {X : ℝ} (hX : 0 < X)
-    (hT : 1 ≤ X * Real.exp (-3)) :
-    let B := X * Real.exp (-(14 / 5))
-    let T := X * Real.exp (-3)
-    let E := fun x : ℝ ↦
-      twoShiftXiPoles x - quarterKernel570.function ((1 / 2 : ℝ) : ℂ) * (x : ℂ) ^ ((1 / 2 : ℝ) : ℂ)
-    ‖E B - E T‖ ≤ 1879 / 25000 + twoShiftXiLeftMass * (B ^ (-9 / 16 : ℝ) + T ^ (-9 / 16 : ℝ)) := by
-  intro B T E
-  have hb := twoShift_xi_left_decay (mul_pos hX (Real.exp_pos (-(14 / 5))))
-  have ht := twoShift_xi_left_decay (mul_pos hX (Real.exp_pos (-3)))
-  have hl := (norm_sub_le (twoShiftXiLeft B) (twoShiftXiLeft T)).trans (add_le_add hb ht)
-  have he := twoShift_zeta_left_error hRH hX hT
-  change ‖(E B - twoShiftXiLeft B) - (E T - twoShiftXiLeft T)‖ ≤ _ at he
-  rw [sub_sub_sub_comm] at he
-  have hh :=
-    (norm_add_le ((E B - E T) - (twoShiftXiLeft B - twoShiftXiLeft T))
-          (twoShiftXiLeft B - twoShiftXiLeft T)).trans
-      (add_le_add he hl)
-  rw [sub_add_cancel] at hh
-  rw [mul_add]
-  exact hh
-
-/-- To the right of the critical line, RH bounds the xi logarithmic
-derivative by a quadratic norm envelope with explicit coefficient 231/10000.
-Use the genus-one expansion and sum its inverse-square mass. -/
-theorem twoShift_xi_deriv_bound (hRH : RiemannHypothesis) {s : ℂ} (hs : 1 / 2 < s.re) :
-    ‖logDeriv AnalyticNumberTheory.RiemannXi.riemannXi s‖ ≤
-      (231 / 10000) * (1 + 2 * ‖s‖ * (1 + ‖s‖ / (s.re - 1 / 2))) := by
-  let D := ‖s‖ * (1 + ‖s‖ / (s.re - 1 / 2))
-  let G := fun ρ : ℂ ↦
-    (analyticOrderNatAt AnalyticNumberTheory.RiemannXi.riemannXi ρ : ℂ) * (1 / (s - ρ) + 1 / ρ)
-  have hsub : (∑' ρ : AnalyticNumberTheory.RiemannXi.Zero, G ρ) = ∑' ρ : ℂ, G ρ := by
-    apply
-      tsum_subtype_eq_of_support_subset (f := G) (s :=
-        {ρ | AnalyticNumberTheory.RiemannXi.riemannXi ρ = 0})
-    intro ρ hρ
-    by_contra hn
-    have ho : analyticOrderNatAt AnalyticNumberTheory.RiemannXi.riemannXi ρ = 0 := by
-      rw [analyticOrderNatAt, analyticOrderAt_eq_zero.mpr (Or.inr hn), ENat.toNat_zero]
-    exact hρ (by simp only [G, ho, Nat.cast_zero, zero_mul])
-  have hm := (AnalyticNumberTheory.RiemannXi.summable_inverse_square_mass_RH hRH).mul_left D
-  have hb (ρ : AnalyticNumberTheory.RiemannXi.Zero) :
-    ‖G ρ‖ ≤
-      D *
-        ((AnalyticNumberTheory.RiemannXi.riemannXiZeroMultiplicity (ρ : ℂ) : ℝ) /
-          ‖(ρ : ℂ)‖ ^ 2) := by
-    dsimp only [G]
-    rw [norm_mul, Complex.norm_natCast]
-    have h :=
-      AnalyticNumberTheory.General.norm_genusTerm_le_inverseSquare
-        (AnalyticNumberTheory.RiemannXi.xi_zero_re_eq_half_of_riemannHypothesis hRH ρ.property) hs
-    exact
-      (mul_le_mul_of_nonneg_left h (Nat.cast_nonneg _)).trans_eq
-        (by
-          unfold AnalyticNumberTheory.RiemannXi.riemannXiZeroMultiplicity D
-          ring)
-  have hz :=
-    (norm_tsum_le_tsum_norm (hm.of_norm_bounded hb).norm).trans
-      ((hm.of_norm_bounded hb).norm.tsum_le_tsum hb hm)
-  rw [tsum_mul_left, AnalyticNumberTheory.RiemannXi.tsum_zeroInvSq_eq_two_mass_RH hRH, hsub] at hz
-  have hc :
-    ‖logDeriv AnalyticNumberTheory.RiemannXi.riemannXi 0‖ =
-      AnalyticNumberTheory.RiemannXi.riemannZeroMass := by
-    rw [AnalyticNumberTheory.RiemannXi.logDeriv_riemannXi_zero_eq]
-    unfold AnalyticNumberTheory.RiemannXi.riemannZeroMass
-    rw [← Real.norm_eq_abs, ← Complex.norm_real]
-    congr 1
-    push_cast
-    rw [Complex.ofReal_log (mul_nonneg (by norm_num only) Real.pi_pos.le)]
-    push_cast
-    rfl
-  have hne : AnalyticNumberTheory.RiemannXi.riemannXi s ≠ 0 := fun hz ↦
-    hs.ne' (AnalyticNumberTheory.RiemannXi.xi_zero_re_eq_half_of_riemannHypothesis hRH hz)
-  have he := (AnalyticNumberTheory.RiemannXi.hasSum_xi_genus hne).tsum_eq.symm
-  have ht :=
-    (norm_add_le (∑' ρ : ℂ, G ρ) (logDeriv AnalyticNumberTheory.RiemannXi.riemannXi 0)) |>.trans
-      (add_le_add hz hc.le)
-  rw [← eq_add_of_sub_eq he] at ht
-  have hD : 0 ≤ D :=
-    mul_nonneg (norm_nonneg _)
-      (add_nonneg zero_le_one (div_nonneg (norm_nonneg _) (sub_pos.mpr hs).le))
-  have hmass := AnalyticNumberTheory.RiemannXi.riemannZeroMass_le_231_div_10000
-  change _ ≤ 231 / 10000 * (1 + 2 * ‖s‖ * (1 + ‖s‖ / (s.re - 1 / 2)))
-  dsimp only [D] at ht hD
-  nlinarith only [ht, hmass, mul_le_mul_of_nonneg_left hmass hD]
-
-/-- On the left xi contour, reflection and the inverse-square mass give a
-quadratic envelope in the height. The reflected real part is 17/16 and
-its horizontal distance from the zero line is 9/16. -/
-theorem twoShift_left_deriv_bound (hRH : RiemannHypothesis) (t : ℝ) :
-    let s := ((-9 / 16 : ℝ) : ℂ) + Complex.I * t + 1 / 2
-    let r := 17 / 16 + |t|
-    ‖logDeriv AnalyticNumberTheory.RiemannXi.riemannXi s‖ ≤
-      (231 / 10000) * (1 + 2 * r * (1 + r / (9 / 16))) := by
-  intro s r
-  let w := ((17 / 16 : ℝ) : ℂ) - Complex.I * t
-  have hr : w.re = 17 / 16 := by
-    simp only [w, Complex.sub_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-      Complex.ofReal_im, zero_mul, mul_zero, sub_zero]
-  have hw : 1 - w = s := by
-    dsimp only [s, w]
-    push_cast
-    ring
-  have hn : ‖w‖ ≤ r := by
-    apply (norm_sub_le _ _).trans_eq
-    rw [Complex.norm_real, Real.norm_of_nonneg (by norm_num only : (0 : ℝ) ≤ 17 / 16), norm_mul,
-      Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
-  have h :=
-    twoShift_xi_deriv_bound hRH (s := w)
-      (by
-        rw [hr]; norm_num only)
-  rw [hr, show (17 / 16 - 1 / 2 : ℝ) = 9 / 16 by norm_num only] at h
-  rw [← hw, AnalyticNumberTheory.RiemannXi.logDeriv_one_sub, norm_neg]
-  exact h.trans (by gcongr)
-
-/-- On the left line the denominator is a cubed Cauchy denominator of width 183/400. -/
-private theorem quarter_left_norm (t : ℝ) :
-    ‖quarterKernel570.function ((-9 / 16 : ℂ) + Complex.I * t)‖ =
-      (51 / 50 : ℝ) ^ 5 * Real.exp (-(63 / 40)) / ((183 / 400 : ℝ) ^ 2 + t ^ 2) ^ 3 := by
-  have hn :
-    ‖((-9 / 16 : ℂ) + Complex.I * t) + ((2 * (25 / 51 : ℝ))⁻¹ : ℝ)‖ ^ 2 =
-      (183 / 400 : ℝ) ^ 2 + t ^ 2 := by
-    rw [Complex.sq_norm, Complex.normSq_apply]
-    norm_num only [Complex.add_re, Complex.add_im, Complex.neg_re, Complex.neg_im, Complex.div_re,
-      Complex.div_im, Complex.re_ofNat, Complex.im_ofNat, Complex.normSq_apply, Complex.one_re,
-      Complex.one_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_re, Complex.mul_im,
-      Complex.I_re, Complex.I_im]
-    ring
-  have he :
-    ‖Complex.exp (2 * ((7 / 5 : ℝ) : ℂ) * ((-9 / 16 : ℂ) + Complex.I * t))‖ =
-      Real.exp (-(63 / 40)) := by
-    rw [Complex.norm_exp]
-    congr 1
-    norm_num only [Complex.add_re, Complex.add_im, Complex.neg_re, Complex.neg_im, Complex.div_re,
-      Complex.div_im, Complex.re_ofNat, Complex.im_ofNat, Complex.normSq_apply, Complex.one_re,
-      Complex.one_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_re, Complex.mul_im,
-      Complex.I_re, Complex.I_im]
-    ring
-  change ‖Analysis.rationalPoleFunction 3 (25 / 51) (7 / 5) ((-9 / 16 : ℂ) + Complex.I * t)‖ = _
-  rw [Analysis.rationalPole_eq_shifted_power 3 (by norm_num only) (7 / 5), norm_mul, norm_div,
-    norm_pow, norm_div, norm_pow, he]
-  simp only [pow_mul, hn]
-  norm_num only [norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs]
-  ring
-
-/-- Under RH the absolute left xi mass of the sixth-order kernel is at most
-11. Dominate the integrand by four times the squared Cauchy density at the
-actual pole distance and integrate that density exactly. -/
-theorem twoShift_xi_mass_le (hRH : RiemannHypothesis) : twoShiftXiLeftMass ≤ 11 := by
-  let d : ℝ := 183 / 400
-  have hd : 0 < d := by norm_num only [d]
-  have hb (t : ℝ) :
-    ‖-logDeriv AnalyticNumberTheory.RiemannXi.riemannXi
-              (((-9 / 16 : ℝ) : ℂ) + Complex.I * t + 1 / 2) *
-          quarterKernel570.function (((-9 / 16 : ℝ) : ℂ) + Complex.I * t)‖ ≤
-      4 * (1 / (d ^ 2 + t ^ 2) ^ 2) := by
-    have h := twoShift_left_deriv_bound hRH t
-    dsimp only at h
-    have h1 :
-      (231 / 10000 : ℝ) * (1 + 2 * (17 / 16 + |t|) * (1 + (17 / 16 + |t|) / (9 / 16))) ≤
-        2 * (d ^ 2 + t ^ 2) := by
-      dsimp only [d]
-      nlinarith only [sq_abs t, sq_nonneg (|t| - 1 / 4)]
-    have he := Real.exp_le_one_iff.mpr (by norm_num only : -(63 / 40 : ℝ) ≤ 0)
-    have h2 : (51 / 50 : ℝ) ^ 5 * Real.exp (-(63 / 40)) ≤ 2 := by linarith only [he]
-    rw [norm_mul, norm_neg,
-      show (((-9 / 16 : ℝ) : ℂ)) = (-9 / 16 : ℂ) by
-        push_cast; rfl,
-      quarter_left_norm]
-    rw [show (((-9 / 16 : ℝ) : ℂ)) = (-9 / 16 : ℂ) by
-        push_cast; rfl] at h
-    have hq : 0 < d ^ 2 + t ^ 2 := add_pos_of_pos_of_nonneg (sq_pos_of_pos hd) (sq_nonneg t)
-    have hd3 := pow_nonneg hq.le 3
-    apply
-      (mul_le_mul (h.trans h1) (div_le_div_of_nonneg_right h2 hd3)
-          (div_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le) hd3)
-          (mul_nonneg zero_lt_two.le hq.le)).trans_eq
-    rw [pow_succ _ 2, div_mul_eq_div_div, mul_assoc, mul_div_cancel₀ _ hq.ne']
-    ring
-  have hi :=
-    MeasureTheory.integral_mono_of_nonneg (Filter.Eventually.of_forall (fun _ ↦ norm_nonneg _))
-      ((Analysis.integrable_scaled_cauchy_two hd).const_mul 4) (Filter.Eventually.of_forall hb)
-  rw [MeasureTheory.integral_const_mul, Analysis.integral_scaled_cauchy_two hd] at hi
-  unfold twoShiftXiLeftMass
-  apply (mul_le_mul_of_nonneg_left hi twoShift_normalizer_nonneg).trans
-  rw [mul_left_comm, ← mul_div_assoc, one_div, inv_mul_eq_div,
-    show Real.pi / (2 * Real.pi) = 1 / 2
-      by
-      rw [div_eq_iff (mul_pos zero_lt_two Real.pi_pos).ne']
-      ring]
-  norm_num only [d]
-
-/-- Throughout the high cutoff range the difference of the two xi-and-poles
-terms differs from the difference of their main terms by at most 13/25.
-Both scales exceed 2500, so the left errors each cost at most 11/50. -/
-theorem twoShift_high_zeta_error (hRH : RiemannHypothesis) {X : ℝ} (hX : 85264 ≤ X) :
-    let B := X * Real.exp (-(14 / 5))
-    let T := X * Real.exp (-3)
-    let E := fun x : ℝ ↦
-      twoShiftXiPoles x - quarterKernel570.function ((1 / 2 : ℝ) : ℂ) * (x : ℂ) ^ ((1 / 2 : ℝ) : ℂ)
-    ‖E B - E T‖ ≤ 13 / 25 := by
-  intro B T E
-  have hx : 0 < X := by linarith only [hX]
-  have hex := pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_three.le 3
-  have ht : 2500 ≤ T := by
-    dsimp only [T]
-    rw [Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀ (Real.exp_pos _),
-      show (3 : ℝ) = (3 : ℕ) * (1 : ℝ) by norm_num only, Real.exp_natCast_mul]
-    linarith only [hex, hX]
-  have hb : 2500 ≤ B :=
-    ht.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by norm_num only)) hx.le)
-  have hp {x : ℝ} (h : 2500 ≤ x) : x ^ (-9 / 16 : ℝ) ≤ 1 / 50 := by
-    have h1 : 1 ≤ x := by linarith only [h]
-    have hs : 50 ≤ Real.sqrt x :=
-      (Real.le_sqrt (by norm_num only) (zero_le_one.trans h1)).mpr (by linarith only [h])
-    apply (Real.rpow_le_rpow_of_exponent_le h1 (by norm_num only : (-9 / 16 : ℝ) ≤ -(1 / 2))).trans
-    rw [Real.rpow_neg (zero_le_one.trans h1), ← Real.sqrt_eq_rpow, ← one_div]
-    exact one_div_le_one_div_of_le (by norm_num only) hs
-  have hh := twoShift_zeta_main_error hRH hx (show 1 ≤ T by linarith only [ht])
-  change ‖E B - E T‖ ≤ _ at hh
-  have hc :=
-    mul_le_mul_of_nonneg_right (twoShift_xi_mass_le hRH)
-      (add_nonneg (Real.rpow_nonneg (by linarith only [hb] : 0 ≤ B) (-9 / 16))
-        (Real.rpow_nonneg (by linarith only [ht] : 0 ≤ T) (-9 / 16)))
-  change
-    ‖E B - E T‖ ≤ 1879 / 25000 + twoShiftXiLeftMass * (B ^ (-9 / 16 : ℝ) + T ^ (-9 / 16 : ℝ)) at hh
-  linarith only [hh, hc, hp hb, hp ht]
-
-/-- The main-term approximation to the even-character contour at one scale:
-the conductor, reflected archimedean and reflected prime integrals minus the
-principal pole main term. The high-range two-scale error is at most 13/25. -/
-noncomputable def twoShiftEvenMain {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (y : ℝ) : ℝ :=
-  (Complex.log q * (Analysis.rationalPoleProfile 3 (25 / 51) (7 / 5) y⁻¹ : ℂ)).re +
-      (reflectedArch570 χ⁻¹ y).re -
-    reflectedIntegral570 χ y -
-    (quarterKernel570.function ((1 / 2 : ℝ) : ℂ) * (y : ℂ) ^ ((1 / 2 : ℝ) : ℂ)).re
-
-/-- Under GRH a primitive even nonprincipal character trivial on primes up to
-X has a two-scale zero difference within 13/25 of the explicit even contour
-difference whenever X is at least 85264. -/
-theorem twoShift_even_main_error {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hprim : χ.IsPrimitive)
-    (hn : χ ≠ 1) (hi : χ⁻¹ ≠ 1) (he : χ.Even) {X : ℝ} (hX : 85264 ≤ X)
-    (hp : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → χ p = 1) :
-    let B := X * Real.exp (-(14 / 5))
-    let T := X * Real.exp (-3)
-    let Z := fun y : ℝ ↦ (∑' ρ : ℂ, quarterKernel570.oscillatingZeroTerm χ y ρ).re
-    |Z B - Z T - (twoShiftEvenMain χ B - twoShiftEvenMain χ T)| ≤ 13 / 25 := by
-  intro B T Z
-  have hx : 0 < X := by linarith only [hX]
-  have hex := pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_three.le 3
-  have ht : 1 ≤ T := by
-    dsimp only [T]
-    rw [Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀ (Real.exp_pos _), one_mul,
-      show (3 : ℝ) = (3 : ℕ) * (1 : ℝ) by norm_num only, Real.exp_natCast_mul]
-    linarith only [hex, hX]
-  have h := twoShift_even_zero_difference hq hG hprim hn hi he hx ht hp
-  have hz := twoShift_high_zeta_error hG.riemann hX
-  dsimp only at h hz
-  have hr := (Complex.abs_re_le_norm _).trans hz
-  simp only [Complex.sub_re] at hr
-  dsimp only [Z, B, T, twoShiftEvenMain]
-  rw [h]
-  apply le_trans (le_of_eq _) hr
-  rw [← abs_neg]
-  congr 1
-  ring
-
-/-- For a primitive even character trivial through the high cutoff, the
-two-frequency phase lower bound loses at most 13/50 when replacing both
-shifted zero sums by the conductor, reflected terms and principal main term. -/
-theorem twoShift_even_phase_lower {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hprim : χ.IsPrimitive)
-    (hn : χ ≠ 1) (hi : χ⁻¹ ≠ 1) (he : χ.Even) {X : ℝ} (hX : 85264 ≤ X)
-    (hp : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → χ p = 1) :
-    let W := fun s : ℝ ↦
-      ∑' ρ : ℂ, ‖quarterKernel570.oscillatingZeroTerm χ X ρ‖ * Real.cos (s * ρ.im)
-    (W (14 / 5) - W 3 + twoShiftEvenMain χ (X * Real.exp (-(14 / 5))) -
-            twoShiftEvenMain χ (X * Real.exp (-3))) /
-          2 -
-        (quarterMass570 χ - W (1 / 5)) / 4 -
-        13 / 50 ≤
-      twoShiftZeroPhase χ X := by
-  intro W
-  have ha := (abs_le.mp (twoShift_even_main_error hq hG hprim hn hi he hX hp)).1
-  have hb :=
-    quarter_zero_shifted_lower hq hG hprim hn hi (by linarith only [hX] : 0 < X) (14 / 5) 3 (1 / 2)
-  dsimp only at ha hb
-  rw [show (3 : ℝ) - 14 / 5 = 1 / 5 by norm_num only] at hb
-  dsimp only [W, twoShiftZeroPhase]
-  linarith only [ha, hb]
-
-/-- The two-frequency lower approximation before the principal error is
-deducted. Its cosine terms and shifted main terms are explicit for each
-pair character of a uniform Korselt triple. -/
-@[expose]
-noncomputable def twoShiftPhaseApprox {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (X : ℝ) : ℝ :=
-  let W := fun s : ℝ ↦ ∑' ρ : ℂ, ‖quarterKernel570.oscillatingZeroTerm χ X ρ‖ * Real.cos (s * ρ.im)
-  (W (14 / 5) - W 3 + twoShiftEvenMain χ (X * Real.exp (-(14 / 5))) -
-        twoShiftEvenMain χ (X * Real.exp (-3))) /
-      2 -
-    (quarterMass570 χ - W (1 / 5)) / 4
-
-private theorem pair_phase_approx_lower {n p q : ℕ} [NeZero n] [NeZero p] [NeZero q] [Fact p.Prime]
-    [Fact q.Prime] [Fact (2 < p)] [Fact (2 < q)] (hsq : Squarefree n) (hn : 1 < n) (ho : Odd n)
-    (hp : Odd p) (hq : Odd q) (hd : p * q ∣ n) (hpk : p - 1 ∣ n - 1) (hqk : q - 1 ∣ n - 1)
-    (hv : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hX : 85264 ≤ X)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
-    let χ := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-    twoShiftPhaseApprox χ X - 13 / 50 ≤ twoShiftZeroPhase χ X := by
-  intro χ
-  have hpq : 2 ≤ p * q :=
-    ((Fact.out : p.Prime).two_le).trans (Nat.le_mul_of_pos_right p (Fact.out : q.Prime).pos)
-  have hne := pair_character_ne_one hsq hd (hp.mul hq) hpq
-  exact
-    twoShift_even_phase_lower hpq hG (pair_character_primitive hsq hd (hp.mul hq)) hne
-      (inv_ne_one.mpr hne) (pair_character_even_of_korselt hn ho hp hq hpk hqk hv) hX
-      (fun l hl hlX ↦
-        pair_character_nat_eq_one hn ho hp hq ((dvd_mul_right p q).trans hd)
-          ((dvd_mul_left q p).trans hd) hd hpk hqk hv l (hpass l hl hlX))
-
-/-- Under universal prime-base passage, the three Jacobi zero phases dominate the sum
-of their explicit two-frequency approximations minus the combined error 39/50. -/
-theorem twoShift_triple_phase_lower {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hsq : Squarefree n) (hn : 1 < n) (ho : Odd n) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hpq : p * q ∣ n) (hpr : p * r ∣ n) (hqr : q * r ∣ n) (hpk : p - 1 ∣ n - 1)
-    (hqk : q - 1 ∣ n - 1) (hrk : r - 1 ∣ n - 1)
-    (hvq : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
-    (hvr : padicValNat 2 (r - 1) = padicValNat 2 (p - 1))
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hX : 85264 ≤ X)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
-    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
-    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    twoShiftPhaseApprox a X + twoShiftPhaseApprox b X + twoShiftPhaseApprox c X - 39 / 50 ≤
-      twoShiftZeroPhase a X + twoShiftZeroPhase b X + twoShiftZeroPhase c X := by
-  intro a b c
-  have ha := pair_phase_approx_lower hsq hn ho hp hq hpq hpk hqk hvq hG hX hpass
-  have hb := pair_phase_approx_lower hsq hn ho hp hr hpr hpk hrk hvr hG hX hpass
-  have hc := pair_phase_approx_lower hsq hn ho hq hr hqr hqk hrk (hvr.trans hvq.symm) hG hX hpass
-  dsimp only at ha hb hc
-  dsimp only [a, b, c]
-  linarith only [ha, hb, hc]
-
-/-- The high-cutoff prime-sum budget before adding the common zeta error.
-The phase approximation subtracts the part of the zero mass recovered by
-the two shifted explicit formulas. -/
-@[expose]
-noncomputable def twoShiftPrimeBudget {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (X : ℝ) : ℝ :=
-  contourNonEuler570 χ X - reflectedIntegral570 χ X + quarterMass570 χ - twoShiftPhaseApprox χ X
-
-private theorem pair_prime_budget_upper {n p q : ℕ} [NeZero n] [NeZero p] [NeZero q] [Fact p.Prime]
-    [Fact q.Prime] [Fact (2 < p)] [Fact (2 < q)] (hsq : Squarefree n) (hn : 1 < n) (ho : Odd n)
-    (hp : Odd p) (hq : Odd q) (hd : p * q ∣ n) (hpk : p - 1 ∣ n - 1) (hqk : q - 1 ∣ n - 1)
-    (hv : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hX : 85264 ≤ X)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
-    let χ := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-    (∑' n : ℕ, quarterKernel570.summand χ X n).re ≤ twoShiftPrimeBudget χ X + 13 / 50 := by
-  intro χ
-  have hpq : 2 ≤ p * q :=
-    ((Fact.out : p.Prime).two_le).trans (Nat.le_mul_of_pos_right p (Fact.out : q.Prime).pos)
-  have hne := pair_character_ne_one hsq hd (hp.mul hq) hpq
-  have ha := pair_phase_approx_lower hsq hn ho hp hq hd hpk hqk hv hG hX hpass
-  change twoShiftPhaseApprox χ X - 13 / 50 ≤ twoShiftZeroPhase χ X at ha
-  unfold twoShiftZeroPhase at ha
-  rw [zero_re_eq_contour_sub_prime hpq hG (pair_character_primitive hsq hd (hp.mul hq)) hne
-      (inv_ne_one.mpr hne) (by linarith only [hX])] at ha
-  unfold twoShiftPrimeBudget
-  linarith only [ha]
-
-/-- Universal prime-base passage bounds the sum of the three actual Jacobi prime sums
-by their high-cutoff budgets plus the combined zeta error. -/
-theorem twoShift_triple_prime_upper {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hsq : Squarefree n) (hn : 1 < n) (ho : Odd n) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hpq : p * q ∣ n) (hpr : p * r ∣ n) (hqr : q * r ∣ n) (hpk : p - 1 ∣ n - 1)
-    (hqk : q - 1 ∣ n - 1) (hrk : r - 1 ∣ n - 1)
-    (hvq : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
-    (hvr : padicValNat 2 (r - 1) = padicValNat 2 (p - 1))
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hX : 85264 ≤ X)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
-    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
-    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    (∑' n : ℕ, quarterKernel570.summand a X n).re + (∑' n : ℕ, quarterKernel570.summand b X n).re +
-        (∑' n : ℕ, quarterKernel570.summand c X n).re ≤
-      twoShiftPrimeBudget a X + twoShiftPrimeBudget b X + twoShiftPrimeBudget c X + 39 / 50 := by
-  intro a b c
-  have ha := pair_prime_budget_upper hsq hn ho hp hq hpq hpk hqk hvq hG hX hpass
-  have hb := pair_prime_budget_upper hsq hn ho hp hr hpr hpk hrk hvr hG hX hpass
-  have hc := pair_prime_budget_upper hsq hn ho hq hr hqr hqk hrk (hvr.trans hvq.symm) hG hX hpass
-  dsimp only at ha hb hc
-  dsimp only [a, b, c]
-  linarith only [ha, hb, hc]
-
-/-- A strict gap between the three-character contour budget and the principal
-prefix including all eligible squares gives a rejecting prime base through X.
-Universal passage would bound the same prime sum on both sides. -/
-theorem twoShift_witness_of_gap {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hsq : Squarefree n) (hn : 1 < n) (ho : Odd n) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hpq : p * q ∣ n) (hpr : p * r ∣ n) (hqr : q * r ∣ n) (hpk : p - 1 ∣ n - 1)
-    (hqk : q - 1 ∣ n - 1) (hrk : r - 1 ∣ n - 1)
-    (hvq : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
-    (hvr : padicValNat 2 (r - 1) = padicValNat 2 (p - 1))
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hX : 85264 ≤ X)
-    (hgap :
-      (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
-        let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-        let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
-        let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-        let f := fun k : ℕ ↦ (quarterKernel570.summand (1 : DirichletCharacter ℂ 1) X k).re
-        let S := (Finset.Ioc 0 ⌊X⌋₊).filter (fun k : ℕ ↦ X < (k : ℝ) ^ 2)
-        twoShiftPrimeBudget a X + twoShiftPrimeBudget b X + twoShiftPrimeBudget c X + 39 / 50 <
-          4 * (∑ k ∈ Finset.Ioc 0 ⌊X⌋₊, f k) + 4 * (∑ k ∈ S, f (k ^ 2)) -
-            (∑' k : ℕ, quarterKernel570.summand (1 : DirichletCharacter ℂ 1) X k).re) :
-    ∃ l : ℕ, l.Prime ∧ (l : ℝ) ≤ X ∧ ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
-  by_contra hnone
-  have hpass (l : ℕ) (hl : l.Prime) (hx : (l : ℝ) ≤ X) :
-    PrimeTest.StrongMillerRabinPass n (l : ZMod n) :=
-    Classical.byContradiction (fun hf ↦ hnone ⟨l, hl, hx, hf⟩)
-  have hu :=
-    twoShift_triple_prime_upper hsq hn ho hp hq hr hpq hpr hqr hpk hqk hrk hvq hvr hG hX hpass
-  let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-  let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
-  let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-  have hx : 0 < X := by linarith only [hX]
-  let S := (Finset.Ioc 0 ⌊X⌋₊).filter (fun k : ℕ ↦ X < (k : ℝ) ^ 2)
-  have hs (k : ℕ) (hk : k ∈ S) : (k : ℝ) ≤ X ∧ X < (k : ℝ) ^ 2 :=
-    ⟨(Nat.le_floor_iff hx.le).mp (Finset.mem_Ioc.mp (Finset.mem_filter.mp hk).1).2,
-      (Finset.mem_filter.mp hk).2⟩
-  have ht (k : ℕ) : -1 ≤ (a k).re + (b k).re + (c k).re := by
-    simpa only [a, b, c, Int.cast_natCast] using
-      pair_character_sum_ge_neg_one (k : ℤ) p q r (hp.mul hq) (hp.mul hr) (hq.mul hr)
-  have hl :=
-    kernel_prefix_add_squares quarterKernel570 a b c hx S hs ht
-      (fun l hl hlX ↦
-        pair_character_nat_eq_one hn ho hp hq ((dvd_mul_right p q).trans hpq)
-          ((dvd_mul_left q p).trans hpq) hpq hpk hqk hvq l (hpass l hl hlX))
-      (fun l hl hlX ↦
-        pair_character_nat_eq_one hn ho hp hr ((dvd_mul_right p r).trans hpr)
-          ((dvd_mul_left r p).trans hpr) hpr hpk hrk hvr l (hpass l hl hlX))
-      (fun l hl hlX ↦
-        pair_character_nat_eq_one hn ho hq hr ((dvd_mul_right q r).trans hqr)
-          ((dvd_mul_left r q).trans hqr) hqr hqk hrk (hvr.trans hvq.symm) l (hpass l hl hlX))
-  exact (not_lt_of_ge (hl.trans hu)) (hgap hpass)
 
 /-- Subtracting the left xi integral from the reflected archimedean term
 cancels the even gamma factor exactly. Only the two reflected pole integrals
@@ -1171,28 +390,6 @@ noncomputable def twoShiftReflectedZeta (x : ℝ) : ℂ :=
     ∫ t : ℝ,
       -(1 / w t + 1 / (w t - 1) + logDeriv riemannZeta (w t)) *
         (quarterKernel570.function (s t) * (x : ℂ) ^ s t)
-
-/-- At the two positive shifted scales, the reflected gamma and xi-and-poles
-difference is approximated by the reflected zeta correction minus the main
-term with error at most 1879/25000, uniformly for nonprincipal even characters. -/
-theorem twoShift_reflected_diff_error {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hn : χ ≠ 1)
-    (he : χ.Even) (hRH : RiemannHypothesis) {X : ℝ} (hx : 0 < X) (hT : 1 ≤ X * Real.exp (-3)) :
-    let E := fun x : ℝ ↦
-      reflectedArch570 χ x - twoShiftXiPoles x -
-        (twoShiftReflectedZeta x -
-          quarterKernel570.function ((1 / 2 : ℝ) : ℂ) * (x : ℂ) ^ ((1 / 2 : ℝ) : ℂ))
-    ‖E (X * Real.exp (-(14 / 5))) - E (X * Real.exp (-3))‖ ≤ 1879 / 25000 := by
-  intro E
-  have hz {x : ℝ} (h : 0 < x) : reflectedArch570 χ x = twoShiftReflectedZeta x + twoShiftXiLeft x :=
-    eq_add_of_sub_eq (twoShift_reflected_gamma_cancel χ hn he h)
-  have h := twoShift_zeta_left_error hRH hx hT
-  dsimp only at h
-  dsimp only [E]
-  rw [hz (mul_pos hx (Real.exp_pos _)), hz (mul_pos hx (Real.exp_pos _))]
-  apply le_trans (le_of_eq _) h
-  rw [← norm_neg]
-  congr 1
-  ring
 
 /-- The normalized left-line integral for the pole p at scale x. Subtracting
 this from its central-line counterpart isolates the residue between the lines. -/
@@ -1405,45 +602,6 @@ theorem twoShift_dual_density {X : ℝ} (hx : 0 < X) (hy : 1 ≤ X * Real.exp (-
     ((51 / 50 : ℝ) ^ 5 / 120 * ArithmeticFunction.vonMangoldt n * (n : ℝ) ^ (-(38 / 25 : ℝ)) *
         (Real.log n + (Real.log X - 1 / 5)) ^ 5) *
       he
-
-/-- At all high cutoffs under RH the unsigned dual tail at the shift by
-three costs less than 0.005262. The exact density identity permits direct
-use of the certified reflected Abel estimate. -/
-theorem twoShift_dual_tail_numeric (hRH : RiemannHypothesis) {X : ℝ} (hX : 85264 ≤ X) :
-    (∑' n : { n : ℕ // ⌊X⌋₊ < n }, twoShiftDualWeight (X * Real.exp (-3)) n.val) <
-      5262 / 1000000 := by
-  have hx : 0 < X := by linarith only [hX]
-  have hex := pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_three.le 3
-  have hy : 1 ≤ X * Real.exp (-3) := by
-    rw [Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀ (Real.exp_pos _), one_mul,
-      show (3 : ℝ) = (3 : ℕ) * (1 : ℝ) by norm_num only, Real.exp_natCast_mul]
-    linarith only [hex, hX]
-  rw [tsum_congr (fun n : { n : ℕ // ⌊X⌋₊ < n } ↦ twoShift_dual_density hx hy n.val), tsum_mul_left,
-    mul_assoc]
-  exact twoShiftReflectedTail_numeric hRH hX
-
-/-- For three prefix-trivial characters with trace at least minus one, the
-half-weighted change of their reflected Euler deficits exceeds -0.010524.
-Keep the nonnegative first scale and apply (96.22) at the second scale. -/
-theorem twoShift_dual_difference_lower {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r)
-    (hRH : RiemannHypothesis) {X : ℝ} (hX : 85264 ≤ X)
-    (ht : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re)
-    (ha : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ X → a n = 1) (hb : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ X → b n = 1)
-    (hc : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ X → c n = 1) :
-    let D := fun (y : ℝ) ↦
-      3 * reflectedIntegral570 (1 : DirichletCharacter ℂ 1) y -
-        (reflectedIntegral570 a y + reflectedIntegral570 b y + reflectedIntegral570 c y)
-    (-10524 / 1000000 : ℝ) < (D (X * Real.exp (-(14 / 5))) - D (X * Real.exp (-3))) / 2 := by
-  intro D
-  have hx : 0 < X := by linarith only [hX]
-  have h1 :=
-    (twoShift_reflected_three_tail a b c hx.le (mul_pos hx (Real.exp_pos (-(14 / 5)))) ht ha hb
-        hc).1
-  have h2 :=
-    (twoShift_reflected_three_tail a b c hx.le (mul_pos hx (Real.exp_pos (-3))) ht ha hb hc).2
-  dsimp only [D]
-  linarith only [h1, h2, twoShift_dual_tail_numeric hRH hX]
 
 /-- Moving the positive pole integral from the left line to the imaginary
 axis crosses no pole. The sixth-order kernel is regular at -1/2; its actual
@@ -1669,174 +827,6 @@ noncomputable def twoShiftResidueValue {q : ℕ} [NeZero q] (χ : DirichletChara
       (quarterKernel570.function ((-1 / 2 : ℝ) : ℂ) * (y : ℂ) ^ ((-1 / 2 : ℝ) : ℂ)).re -
       (quarterKernel570.function ((1 / 2 : ℝ) : ℂ) * (y : ℂ) ^ ((1 / 2 : ℝ) : ℂ)).re)
 
-/-- Under GRH the two shifted zero sums of a primitive even self-inverse nonprincipal
-character trivial on primes through X differ by the exact residue-value difference,
-provided the smaller shifted scale is at least one. -/
-theorem twoShift_zero_residue_difference {q : ℕ} [NeZero q] (hq : 2 ≤ q)
-    {χ : DirichletCharacter ℂ q} (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis)
-    (hprim : χ.IsPrimitive) (hn : χ ≠ 1) (hi : χ⁻¹ = χ) (he : χ.Even) {X : ℝ} (hx : 0 < X)
-    (hcut : 1 ≤ X * Real.exp (-3)) (hp : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ X → χ p = 1) :
-    let B := X * Real.exp (-(14 / 5))
-    let T := X * Real.exp (-3)
-    let Z := fun y : ℝ ↦ (∑' ρ : ℂ, quarterKernel570.oscillatingZeroTerm χ y ρ).re
-    Z B - Z T = twoShiftResidueValue χ B - twoShiftResidueValue χ T := by
-  intro B T Z
-  have hb : 1 ≤ B :=
-    hcut.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by norm_num only)) hx.le)
-  have hz := twoShift_even_zero_difference hq hG hprim hn (hi.trans_ne hn) he hx hcut hp
-  dsimp only at hz
-  rw [hi] at hz
-  dsimp only [twoShiftResidueValue, B, T, Z]
-  linarith only [hz, twoShift_reflected_residues χ hn he hG.riemann hb,
-    twoShift_reflected_residues χ hn he hG.riemann hcut]
-
-/-- For an odd prime pair in a squarefree Korselt integer, equal two-adic valuations
-and passage of every eligible prime identify the pair's shifted zero difference
-with the explicit residue difference under GRH. -/
-theorem pair_twoShift_residue_difference {n p q : ℕ} [NeZero n] [NeZero p] [NeZero q]
-    [NeZero (p * q)] [Fact p.Prime] [Fact q.Prime] [Fact (2 < p)] [Fact (2 < q)] (hn : 1 < n)
-    (ho : Odd n) (hs : Squarefree n) (hp : Odd p) (hq : Odd q) (hd : p * q ∣ n) (hk : p - 1 ∣ n - 1)
-    (hj : q - 1 ∣ n - 1) (hv : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hx : 0 < X)
-    (hcut : 1 ≤ X * Real.exp (-3))
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
-    let χ := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-    let B := X * Real.exp (-(14 / 5))
-    let T := X * Real.exp (-3)
-    let Z := fun y : ℝ ↦ (∑' ρ : ℂ, quarterKernel570.oscillatingZeroTerm χ y ρ).re
-    Z B - Z T = twoShiftResidueValue χ B - twoShiftResidueValue χ T := by
-  have hprod :=
-    (Fact.out : p.Prime).one_lt.trans_le (Nat.le_mul_of_pos_right p (Fact.out : q.Prime).pos)
-  apply
-    twoShift_zero_residue_difference hprod hG (pair_character_primitive hs hd (hp.mul hq))
-      (pair_character_ne_one hs hd (hp.mul hq) hprod)
-      (NumberTheory.complexJacobiNumeratorCharacter_isQuadratic _ _).inv
-      (pair_character_even_of_korselt hn ho hp hq hk hj hv) hx hcut
-  intro l hl hbound
-  exact
-    pair_character_nat_eq_one hn ho hp hq ((dvd_mul_right p q).trans hd)
-      ((dvd_mul_left q p).trans hd) hd hk hj hv l (hpass l hl hbound)
-
-/-- The prime-sum upper bound obtained by inserting the exact shifted residues
-into the two-frequency inequality. Both cosine sums and the mass term use X. -/
-noncomputable def twoShiftResidueBudget {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (X : ℝ) :
-    ℝ :=
-  let W := fun s : ℝ ↦ ∑' ρ : ℂ, ‖quarterKernel570.oscillatingZeroTerm χ X ρ‖ * Real.cos (s * ρ.im)
-  contourNonEuler570 χ X - reflectedIntegral570 χ X + quarterMass570 χ -
-      (W (14 / 5) - W 3 + twoShiftResidueValue χ (X * Real.exp (-(14 / 5))) -
-          twoShiftResidueValue χ (X * Real.exp (-3))) /
-        2 +
-    (quarterMass570 χ - W (1 / 5)) / 4
-
-/-- Under GRH and prime passage through X, the arithmetic sum for a pair Jacobi
-character is bounded by its residue budget, with no approximation of the poles. -/
-theorem pair_twoShift_residue_upper {n p q : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero (p * q)]
-    [Fact p.Prime] [Fact q.Prime] [Fact (2 < p)] [Fact (2 < q)] (hn : 1 < n) (ho : Odd n)
-    (hs : Squarefree n) (hp : Odd p) (hq : Odd q) (hd : p * q ∣ n) (hk : p - 1 ∣ n - 1)
-    (hj : q - 1 ∣ n - 1) (hv : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hx : 0 < X)
-    (hcut : 1 ≤ X * Real.exp (-3))
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
-    let χ := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-    (∑' k : ℕ, quarterKernel570.summand χ X k).re ≤ twoShiftResidueBudget χ X := by
-  intro χ
-  have hm :=
-    (Fact.out : p.Prime).one_lt.trans_le (Nat.le_mul_of_pos_right p (Fact.out : q.Prime).pos)
-  have hprim := pair_character_primitive hs hd (hp.mul hq)
-  have hne := pair_character_ne_one hs hd (hp.mul hq) hm
-  have hX : 1 ≤ X :=
-    hcut.trans (mul_le_of_le_one_right hx.le (Real.exp_le_one_iff.mpr (by norm_num only)))
-  have hz := pair_twoShift_residue_difference hn ho hs hp hq hd hk hj hv hG hx hcut hpass
-  have hw := quarter_zero_shifted_lower hm hG hprim hne (inv_ne_one.mpr hne) hx (14 / 5) 3 (1 / 2)
-  dsimp only at hw hz
-  rw [show (3 : ℝ) - 14 / 5 = 1 / 5 by norm_num only,
-    zero_re_eq_contour_sub_prime hm hG hprim hne (inv_ne_one.mpr hne) hX] at hw
-  dsimp only [twoShiftResidueBudget, χ]
-  linarith only [hw, hz]
-
-/-- Under universal prime passage, the sum for the three pair characters is bounded by
-the sum of the exact residue budgets at the common cutoff. -/
-theorem twoShift_triple_residue_upper {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hsq : Squarefree n) (hn : 1 < n) (ho : Odd n) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hpq : p * q ∣ n) (hpr : p * r ∣ n) (hqr : q * r ∣ n) (hpk : p - 1 ∣ n - 1)
-    (hqk : q - 1 ∣ n - 1) (hrk : r - 1 ∣ n - 1)
-    (hvq : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
-    (hvr : padicValNat 2 (r - 1) = padicValNat 2 (p - 1))
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hx : 0 < X)
-    (hcut : 1 ≤ X * Real.exp (-3))
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
-    let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-    let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
-    let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-    (∑' n : ℕ, quarterKernel570.summand a X n).re + (∑' n : ℕ, quarterKernel570.summand b X n).re +
-        (∑' n : ℕ, quarterKernel570.summand c X n).re ≤
-      twoShiftResidueBudget a X + twoShiftResidueBudget b X + twoShiftResidueBudget c X := by
-  intro a b c
-  have ha := pair_twoShift_residue_upper hn ho hsq hp hq hpq hpk hqk hvq hG hx hcut hpass
-  have hb := pair_twoShift_residue_upper hn ho hsq hp hr hpr hpk hrk hvr hG hx hcut hpass
-  have hc :=
-    pair_twoShift_residue_upper hn ho hsq hq hr hqr hqk hrk (hvr.trans hvq.symm) hG hx hcut hpass
-  dsimp only at ha hb hc
-  dsimp only [a, b, c]
-  linarith only [ha, hb, hc]
-
-/-- A strict gap between the exact residue budgets and the principal prefix with squares
-forces a rejecting prime at or below X for the three uniform Korselt pairs. -/
-theorem twoShift_witness_of_residue_gap {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hsq : Squarefree n) (hn : 1 < n) (ho : Odd n) (hp : Odd p) (hq : Odd q) (hr : Odd r)
-    (hpq : p * q ∣ n) (hpr : p * r ∣ n) (hqr : q * r ∣ n) (hpk : p - 1 ∣ n - 1)
-    (hqk : q - 1 ∣ n - 1) (hrk : r - 1 ∣ n - 1)
-    (hvq : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
-    (hvr : padicValNat 2 (r - 1) = padicValNat 2 (p - 1))
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hX : 85264 ≤ X)
-    (hgap :
-      (∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) →
-        let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-        let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
-        let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-        let f := fun k : ℕ ↦ (quarterKernel570.summand (1 : DirichletCharacter ℂ 1) X k).re
-        let S := (Finset.Ioc 0 ⌊X⌋₊).filter (fun k : ℕ ↦ X < (k : ℝ) ^ 2)
-        twoShiftResidueBudget a X + twoShiftResidueBudget b X + twoShiftResidueBudget c X <
-          4 * (∑ k ∈ Finset.Ioc 0 ⌊X⌋₊, f k) + 4 * (∑ k ∈ S, f (k ^ 2)) -
-            (∑' k : ℕ, quarterKernel570.summand (1 : DirichletCharacter ℂ 1) X k).re) :
-    ∃ l : ℕ, l.Prime ∧ (l : ℝ) ≤ X ∧ ¬PrimeTest.StrongMillerRabinPass n (l : ZMod n) := by
-  by_contra hnone
-  have hpass (l : ℕ) (hl : l.Prime) (hx : (l : ℝ) ≤ X) :
-    PrimeTest.StrongMillerRabinPass n (l : ZMod n) :=
-    Classical.byContradiction (fun hf ↦ hnone ⟨l, hl, hx, hf⟩)
-  have hx : 0 < X := by linarith only [hX]
-  have hex := pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_three.le 3
-  have ht : 1 ≤ X * Real.exp (-3) := by
-    rw [Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀ (Real.exp_pos _), one_mul,
-      show (3 : ℝ) = (3 : ℕ) * (1 : ℝ) by norm_num only, Real.exp_natCast_mul]
-    linarith only [hex, hX]
-  have hu :=
-    twoShift_triple_residue_upper hsq hn ho hp hq hr hpq hpr hqr hpk hqk hrk hvq hvr hG hx ht hpass
-  let a := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-  let b := NumberTheory.complexJacobiNumeratorCharacter (p * r) (hp.mul hr)
-  let c := NumberTheory.complexJacobiNumeratorCharacter (q * r) (hq.mul hr)
-  let S := (Finset.Ioc 0 ⌊X⌋₊).filter (fun k : ℕ ↦ X < (k : ℝ) ^ 2)
-  have hs (k : ℕ) (hk : k ∈ S) : (k : ℝ) ≤ X ∧ X < (k : ℝ) ^ 2 :=
-    ⟨(Nat.le_floor_iff hx.le).mp (Finset.mem_Ioc.mp (Finset.mem_filter.mp hk).1).2,
-      (Finset.mem_filter.mp hk).2⟩
-  have ht (k : ℕ) : -1 ≤ (a k).re + (b k).re + (c k).re := by
-    simpa only [a, b, c, Int.cast_natCast] using
-      pair_character_sum_ge_neg_one (k : ℤ) p q r (hp.mul hq) (hp.mul hr) (hq.mul hr)
-  have hl :=
-    kernel_prefix_add_squares quarterKernel570 a b c hx S hs ht
-      (fun l hl hlX ↦
-        pair_character_nat_eq_one hn ho hp hq ((dvd_mul_right p q).trans hpq)
-          ((dvd_mul_left q p).trans hpq) hpq hpk hqk hvq l (hpass l hl hlX))
-      (fun l hl hlX ↦
-        pair_character_nat_eq_one hn ho hp hr ((dvd_mul_right p r).trans hpr)
-          ((dvd_mul_left r p).trans hpr) hpr hpk hrk hvr l (hpass l hl hlX))
-      (fun l hl hlX ↦
-        pair_character_nat_eq_one hn ho hq hr ((dvd_mul_right q r).trans hqr)
-          ((dvd_mul_left r q).trans hqr) hqr hqk hrk (hvr.trans hvq.symm) l (hpass l hl hlX))
-  exact (not_lt_of_ge (hl.trans hu)) (hgap hpass)
-
 /-- The common part of the three residue values at scale y for a triple of product n.
 The pair conductors contribute twice log n, and each zeta zero and pole occurs three times. -/
 noncomputable def twoShiftTripleMain (n : ℕ) (y : ℝ) : ℝ :=
@@ -1874,56 +864,6 @@ theorem twoShift_triple_residue_error {n p q r : ℕ} [NeZero p] [NeZero q] [NeZ
   rw [he]
   exact h
 
-/-- Under RH, for X at least 85264, replacing the three half-weighted residue differences
-by the common main difference loses less than 0.010524. Only the smaller scale needs
-a numerical tail bound, since the error at the larger scale is nonnegative. -/
-theorem twoShift_triple_residue_lower {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (hn : n = p * q * r) (a : DirichletCharacter ℂ (p * q)) (b : DirichletCharacter ℂ (p * r))
-    (c : DirichletCharacter ℂ (q * r)) (hRH : RiemannHypothesis) {X : ℝ} (hX : 85264 ≤ X)
-    (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (ha : ∀ k : ℕ, k.Prime → (k : ℝ) ≤ X → a k = 1) (hb : ∀ k : ℕ, k.Prime → (k : ℝ) ≤ X → b k = 1)
-    (hc : ∀ k : ℕ, k.Prime → (k : ℝ) ≤ X → c k = 1) :
-    let B := X * Real.exp (-(14 / 5))
-    let T := X * Real.exp (-3)
-    let R := fun y ↦ twoShiftResidueValue a y + twoShiftResidueValue b y + twoShiftResidueValue c y
-    (twoShiftTripleMain n B - twoShiftTripleMain n T) / 2 - 10524 / 1000000 < (R B - R T) / 2 := by
-  intro B T R
-  have hx : 0 < X := by linarith only [hX]
-  have hB :=
-    (twoShift_triple_residue_error hn a b c hx.le (mul_pos hx (Real.exp_pos (-(14 / 5)))) ht ha hb
-        hc).1
-  have hT :=
-    (twoShift_triple_residue_error hn a b c hx.le (mul_pos hx (Real.exp_pos (-3))) ht ha hb hc).2
-  dsimp only [B, T, R]
-  linarith only [hB, hT, twoShift_dual_tail_numeric hRH hX]
-
-/-- The part of the two-frequency prime-sum bound independent of shifted residue values.
-The cosine sums at 14/5, 3 and 1/5 use the zero mass at the original scale X. -/
-noncomputable def twoShiftCosineBudget {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (X : ℝ) :
-    ℝ :=
-  let W := fun s : ℝ ↦ ∑' ρ : ℂ, ‖quarterKernel570.oscillatingZeroTerm χ X ρ‖ * Real.cos (s * ρ.im)
-  contourNonEuler570 χ X - reflectedIntegral570 χ X + quarterMass570 χ - (W (14 / 5) - W 3) / 2 +
-    (quarterMass570 χ - W (1 / 5)) / 4
-
-/-- The three residue budgets are strictly below the three cosine budgets less the
-common shifted main contribution plus 0.010524 at every high cutoff under RH. -/
-theorem twoShift_triple_budget_lt {n p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (hn : n = p * q * r) (a : DirichletCharacter ℂ (p * q)) (b : DirichletCharacter ℂ (p * r))
-    (c : DirichletCharacter ℂ (q * r)) (hRH : RiemannHypothesis) {X : ℝ} (hX : 85264 ≤ X)
-    (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (ha : ∀ k : ℕ, k.Prime → (k : ℝ) ≤ X → a k = 1) (hb : ∀ k : ℕ, k.Prime → (k : ℝ) ≤ X → b k = 1)
-    (hc : ∀ k : ℕ, k.Prime → (k : ℝ) ≤ X → c k = 1) :
-    twoShiftResidueBudget a X + twoShiftResidueBudget b X + twoShiftResidueBudget c X <
-      twoShiftCosineBudget a X + twoShiftCosineBudget b X + twoShiftCosineBudget c X -
-          (twoShiftTripleMain n (X * Real.exp (-(14 / 5))) -
-              twoShiftTripleMain n (X * Real.exp (-3))) /
-            2 +
-        10524 / 1000000 := by
-  have h := twoShift_triple_residue_lower hn a b c hRH hX ht ha hb hc
-  dsimp only at h
-  dsimp only [twoShiftResidueBudget, twoShiftCosineBudget]
-  linarith only [h]
-
 private theorem twoShift_kernel_real (s : ℝ) :
     (quarterKernel570.function (s : ℂ)).re =
       (50 / 51) * Real.exp (2 * (7 / 5) * s) / (1 + 2 * (25 / 51) * s) ^ 6 := by
@@ -1955,82 +895,10 @@ theorem twoShift_triple_main_eq (n : ℕ) {y : ℝ} (hy : 0 < y) :
   norm_num only
   ring
 
-/-- Under RH the weighted zeta contribution at two positive scales costs at most
-0.00024. Including the reflected tail gives the combined allowance 0.010764. -/
-theorem twoShift_real_budget_le (n : ℕ) (C : ℝ) (hRH : RiemannHypothesis) {x y : ℝ} (hx : 0 < x)
-    (hy : 0 < y) :
-    C - (twoShiftTripleMain n x - twoShiftTripleMain n y) / 2 + 10524 / 1000000 ≤
-      C - (twoShiftRealMain n x - twoShiftRealMain n y) / 2 + 10764 / 1000000 := by
-  have h := (Complex.abs_re_le_norm _).trans (twoShift_zeta_sum_diff_bound hRH hx hy)
-  rw [Complex.sub_re] at h
-  rw [twoShift_triple_main_eq n hx, twoShift_triple_main_eq n hy]
-  linarith only [(abs_le.mp h).1]
-
 /-- The fixed cosine multiplier on the sixth-pole zero mass after the two-frequency
 phase estimate. Its four frequencies are zero, 1/5, 14/5 and 3. -/
 noncomputable def twoShiftCosineWeight (t : ℝ) : ℝ :=
   1 - (Real.cos (14 / 5 * t) - Real.cos (3 * t)) / 2 + (1 - Real.cos (1 / 5 * t)) / 4
-
-/-- The signed sixth-pole zero mass weighted by the fixed cosine multiplier.
-Each ordinate is counted with the divisor multiplicity of the completed L-function. -/
-noncomputable def twoShiftCosineMass {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) : ℝ :=
-  ∑' ρ : ℂ,
-    (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
-      ((51 / 50 : ℝ) ^ 5 / ((51 / 50 : ℝ) ^ 2 + ρ.im ^ 2) ^ 3) *
-      twoShiftCosineWeight ρ.im
-
-/-- The cosine budget consists of the original contour correction and one
-cutoff-independent zero sum with divisor multiplicities and the fixed cosine weight. -/
-theorem twoShift_cosine_budget_eq {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hn : χ ≠ 1)
-    {X : ℝ} (hx : 0 < X) :
-    twoShiftCosineBudget χ X =
-      contourNonEuler570 χ X - reflectedIntegral570 χ X + twoShiftCosineMass χ := by
-  let f := fun ρ : ℂ ↦ ‖quarterKernel570.oscillatingZeroTerm χ X ρ‖
-  let w := fun (s : ℝ) (ρ : ℂ) ↦ f ρ * Real.cos (s * ρ.im)
-  have hf : Summable f :=
-    (LLS.PaperStatements.MellinKernel.summable_oscillatingZeroTerm quarterKernel570 hq hG hp hn
-        (inv_ne_one.mpr hn) hx).norm
-  have hw (s : ℝ) : Summable (w s) := by
-    apply hf.of_norm_bounded
-    intro ρ
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (norm_nonneg _)]
-    exact
-      mul_le_of_le_one_right (norm_nonneg _) (abs_le.mpr ⟨Real.neg_one_le_cos _, Real.cos_le_one _⟩)
-  have he (ρ : ℂ) : f ρ = _ :=
-    (LLS.PaperStatements.MellinKernel.norm_oscillatingZeroTerm quarterKernel570 χ hx ρ).trans
-      (kernel_zero_norm_570 hn ρ)
-  have hm : quarterMass570 χ = ∑' ρ, f ρ := (tsum_congr he).symm
-  have hsplit (ρ : ℂ) :
-    f ρ * twoShiftCosineWeight ρ.im =
-      f ρ - (w (14 / 5) ρ - w 3 ρ) * (1 / 2) + (f ρ - w (1 / 5) ρ) * (1 / 4) := by
-    dsimp only [w, twoShiftCosineWeight]
-    ring
-  unfold twoShiftCosineMass
-  simp_rw [← quarter_zero_norm_570, ← he, hsplit]
-  rw [(((hf.sub (((hw (14 / 5)).sub (hw 3)).mul_right (1 / 2)))).tsum_add
-      ((hf.sub (hw (1 / 5))).mul_right (1 / 4))),
-    hf.tsum_sub, tsum_mul_right, tsum_mul_right, (hw (14 / 5)).tsum_sub (hw 3),
-    hf.tsum_sub (hw (1 / 5))]
-  · unfold twoShiftCosineBudget
-    rw [hm]
-    dsimp only [w, f]
-    ring
-  · exact ((hw (14 / 5)).sub (hw 3)).mul_right _
-
-/-- For a pair of odd prime factors of a squarefree integer, the exact contour budget
-uses the fixed cosine mass at every positive cutoff under GRH. -/
-theorem pair_twoShift_cosine_budget {n p q : ℕ} [NeZero p] [NeZero q] [Fact p.Prime] [Fact q.Prime]
-    (hs : Squarefree n) (hd : p * q ∣ n) (ho : Odd (p * q))
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hx : 0 < X) :
-    let χ := NumberTheory.complexJacobiNumeratorCharacter (p * q) ho
-    twoShiftCosineBudget χ X =
-      contourNonEuler570 χ X - reflectedIntegral570 χ X + twoShiftCosineMass χ := by
-  have hm :=
-    (Fact.out : p.Prime).one_lt.trans_le (Nat.le_mul_of_pos_right p (Fact.out : q.Prime).pos)
-  exact
-    twoShift_cosine_budget_eq hm hG (pair_character_primitive hs hd ho)
-      (pair_character_ne_one hs hd ho hm) hx
 
 /-- Zeta contribution of the cosine correction after the unmodulated mass has
 been removed. The same correction occurs for each of the three characters. -/
@@ -2061,12 +929,6 @@ theorem twoShift_zeta_cosine_bound (hRH : RiemannHypothesis) :
   change
     |twoShiftZetaCosineCorrection| ≤ (∑' ρ, ‖quarterKernel570.zetaKernelZeroTerm ρ‖) * (3 / 2) at h
   linarith only [h, twoShift_zeta_mass_small hRH]
-
-/-- Replacing the fixed-frequency zeta correction by its certified bound costs
-0.00036 across the three pairs, giving 0.011124 together with the shifted terms. -/
-theorem twoShift_zeta_comparison_le (hRH : RiemannHypothesis) (C : ℝ) :
-    C + 10764 / 1000000 ≤ C - 3 * twoShiftZetaCosineCorrection + 11124 / 1000000 := by
-  linarith only [(abs_lt.mp (twoShift_zeta_cosine_bound hRH)).2]
 
 /-- The even rational function whose restriction to the imaginary axis equals the
 sixth-pole norm. Its only poles are the two real points ±51/50, each of order three. -/
@@ -2120,19 +982,6 @@ private theorem twoShift_exp_axis (s t : ℝ) :
   simp only [Complex.exp_re, Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
     Complex.I_re, Complex.I_im, mul_zero, zero_mul, sub_zero, zero_add, add_zero, one_mul,
     Real.exp_zero]
-
-/-- The character spectral term is the divisor sum of the real part of one
-analytic test function, in the form needed for the zeta contour comparison. -/
-theorem twoShift_cosine_mass_kernel {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) :
-    twoShiftCosineMass χ =
-      ∑' ρ : ℂ,
-        (MeromorphicOn.divisor χ.completedLFunction Set.univ ρ : ℝ) *
-          (twoShiftCosineKernel (Complex.I * ρ.im)).re := by
-  apply tsum_congr
-  intro ρ
-  rw [twoShiftCosineKernel, twoShift_symmetric_axis, Complex.re_ofReal_mul]
-  simp only [twoShiftCosineWeight, Complex.add_re, Complex.sub_re, Complex.one_re,
-    Complex.div_ofNat_re, twoShift_exp_axis, mul_assoc]
 
 /-- On the principal side the same analytic shifts are used with the unshifted
 symmetric kernel subtracted. This expresses the zeta correction with its actual
@@ -2218,45 +1067,6 @@ theorem twoShift_symmetric_hasMellin {s : ℂ} (hl : -(51 / 50 : ℝ) < s.re) (h
       (by
         rw [add_comm]; exact fun hz ↦ hp.ne' (by rw [hz, Complex.zero_re]))]
   simp only [sub_eq_neg_add, add_comm s (51 / 50 : ℂ)]
-  ring
-
-/-- The translated bilateral profile, scaled by a complex coefficient. Its Mellin
-transform acquires the factor exp(b s) for a translation by b on the log axis. -/
-noncomputable def twoShiftTranslatedProfile (c : ℂ) (b u : ℝ) : ℂ :=
-  let v := Real.exp (-b) * u
-  c • (twoShiftHalfProfile v + twoShiftHalfProfile v⁻¹)
-
-private theorem twoShift_translated_hasMellin (c : ℂ) (b : ℝ) {s : ℂ} (hl : -(51 / 50 : ℝ) < s.re)
-    (hu : s.re < 51 / 50) :
-    HasMellin (twoShiftTranslatedProfile c b) s
-      (c * (Complex.exp ((b : ℂ) * s) * twoShiftSymmetricKernel s)) := by
-  let f := fun u : ℝ ↦ twoShiftHalfProfile u + twoShiftHalfProfile u⁻¹
-  have h : HasMellin f s (twoShiftSymmetricKernel s) := twoShift_symmetric_hasMellin hl hu
-  have hc := (MellinConvergent.comp_mul_left (Real.exp_pos (-b))).mpr h.1
-  have hm := hasMellin_const_smul hc c
-  rw [mellin_comp_mul_left f s (Real.exp_pos _), h.2,
-    Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr (Real.exp_pos _).ne'), ←
-    Complex.ofReal_log (Real.exp_pos _).le, Real.log_exp, Complex.ofReal_neg, neg_mul_neg] at hm
-  exact hm
-
-/-- The four translated profiles have Mellin transform equal to the analytic cosine
-kernel throughout its pole-free strip. Each translated summand is integrable there. -/
-theorem twoShift_cosine_hasMellin {s : ℂ} (hl : -(51 / 50 : ℝ) < s.re) (hu : s.re < 51 / 50) :
-    HasMellin
-      (fun u ↦
-        twoShiftTranslatedProfile (5 / 4) 0 u + twoShiftTranslatedProfile (-1 / 2) (14 / 5) u +
-          twoShiftTranslatedProfile (1 / 2) 3 u +
-          twoShiftTranslatedProfile (-1 / 4) (1 / 5) u)
-      s (twoShiftCosineKernel s) := by
-  have h :=
-    twoShift_mellin_add
-      (twoShift_mellin_add
-        (twoShift_mellin_add (twoShift_translated_hasMellin (5 / 4) 0 hl hu)
-          (twoShift_translated_hasMellin (-1 / 2) (14 / 5) hl hu))
-        (twoShift_translated_hasMellin (1 / 2) 3 hl hu))
-      (twoShift_translated_hasMellin (-1 / 4) (1 / 5) hl hu)
-  refine ⟨h.1, h.2.trans ?_⟩
-  simp only [twoShiftCosineKernel, Complex.ofReal_zero, zero_mul, Complex.exp_zero, one_mul]
   ring
 
 /-- The symmetric Mellin kernel is absolutely integrable on the imaginary axis.
@@ -2534,24 +1344,6 @@ theorem twoShift_inverse_tail_eq {p q r : ℕ} (a : DirichletCharacter ℂ p)
         ArithmeticFunction.vonMangoldt k.val / Real.sqrt k.val * (D k.val + D (k.val : ℝ)⁻¹) = _
       from hh]
 
-/-- Under RH, the signed sum of the actual paired inverse transforms above a cutoff
-of at least 85264 costs less than 0.327988 for three characters of trace at least -1.
-The pointwise profile identity permits the certified Euler estimate on the entire tail. -/
-theorem twoShift_inverse_tail_bound {p q r : ℕ} (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) {X : ℝ} (hX : 85264 ≤ X)
-    (hRH : RiemannHypothesis) (ht : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re) :
-    let D := fun u : ℝ ↦
-      (Analysis.inverseMellin twoShiftCosineKernel 0 u).re - twoShiftSymmetricProfile u
-    (∑' k : { n : ℕ // ⌊X⌋₊ < n },
-        (3 - ((a k.val).re + (b k.val).re + (c k.val).re)) *
-          (ArithmeticFunction.vonMangoldt k.val / Real.sqrt k.val * (D k.val + D (k.val : ℝ)⁻¹))) <
-      327988 / 1000000 := by
-  intro D
-  have h := three_trace_tail_large a b c hX hRH ht
-  dsimp only at h
-  rw [twoShift_inverse_tail_eq a b c hX]
-  linarith only [h]
-
 private theorem twoShift_den_re {z : ℂ} :
     (((51 / 50 : ℂ) - z) * (51 / 50 + z)).re = (51 / 50 : ℝ) ^ 2 - z.re ^ 2 + z.im ^ 2 := by
   rw [mul_comm, ← sq_sub_sq]
@@ -2761,34 +1553,6 @@ private theorem twoShift_symmetric_zero_re {q : ℕ} [NeZero q] (χ : DirichletC
   rw [twoShift_symmetric_axis, ← Complex.ofReal_intCast, ← Complex.ofReal_mul,
     Complex.re_ofReal_mul, twoShift_exp_axis]
 
-/-- Under GRH the fixed cosine mass is exactly the combination of the four real
-zero sums covered by the admissible symmetric-kernel contour formula. -/
-theorem twoShift_mass_four_contours {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hn : χ ≠ 1) :
-    let Z := fun b : ℝ ↦ (∑' ρ, twoShiftSymmetricMellin.oscillatingZeroTerm χ (Real.exp b) ρ).re
-    twoShiftCosineMass χ = 5 / 4 * Z 0 - 1 / 2 * Z (14 / 5) + 1 / 2 * Z 3 - 1 / 4 * Z (1 / 5) := by
-  intro Z
-  let f := fun (b : ℝ) (ρ : ℂ) ↦ (twoShiftSymmetricMellin.oscillatingZeroTerm χ (Real.exp b) ρ).re
-  have hs (b : ℝ) :=
-    LLS.PaperStatements.MellinKernel.summable_oscillatingZeroTerm twoShiftSymmetricMellin hq hG hp
-      hn (inv_ne_one.mpr hn) (Real.exp_pos b)
-  have hf (b : ℝ) : Summable (f b) :=
-    (hs b).norm.of_norm_bounded
-      (fun ρ ↦ by
-        simpa only [f, Real.norm_eq_abs] using
-          Complex.abs_re_le_norm (twoShiftSymmetricMellin.oscillatingZeroTerm χ (Real.exp b) ρ))
-  have hZ (b : ℝ) : Z b = ∑' ρ, f b ρ := Complex.re_tsum (hs b)
-  have hA := (hf 0).mul_left (5 / 4)
-  have hB := (hf (14 / 5)).mul_left (1 / 2)
-  have hC := (hf 3).mul_left (1 / 2)
-  have hD := (hf (1 / 5)).mul_left (1 / 4)
-  simp only [hZ, ← tsum_mul_left]
-  rw [← hA.tsum_sub hB, ← (hA.sub hB).tsum_add hC, ← ((hA.sub hB).add hC).tsum_sub hD]
-  apply tsum_congr
-  intro ρ
-  simp only [f, twoShift_symmetric_zero_re, twoShiftCosineWeight, zero_mul, Real.cos_zero, mul_one]
-  ring
-
 /-- The contour expression for a single frequency: the completed left integral
 and the right gamma integral, less the forward symmetric-profile arithmetic sum. -/
 noncomputable def twoShiftContourValue {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (b : ℝ) :
@@ -2801,41 +1565,6 @@ noncomputable def twoShiftContourValue {q : ℕ} [NeZero q] (χ : DirichletChara
   (d * ∫ t : ℝ, -logDeriv χ.completedLFunction (l t + 1 / 2) * W (l t)).re +
       (d * ∫ t : ℝ, logDeriv χ.gammaFactor (r t + 1 / 2) * W (r t)).re -
     (∑' n, twoShiftSymmetricMellin.summand χ x n).re
-
-/-- Under GRH the fixed-frequency cosine mass of a primitive nonprincipal character
-equals four explicit contour and arithmetic expressions with no remaining character zero sum. -/
-theorem twoShift_mass_eq_contours {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hn : χ ≠ 1) :
-    twoShiftCosineMass χ =
-      5 / 4 * twoShiftContourValue χ 0 - 1 / 2 * twoShiftContourValue χ (14 / 5) +
-          1 / 2 * twoShiftContourValue χ 3 -
-        1 / 4 * twoShiftContourValue χ (1 / 5) := by
-  have h (b : ℝ) (hb : 0 ≤ b) :
-    (∑' ρ, twoShiftSymmetricMellin.oscillatingZeroTerm χ (Real.exp b) ρ).re =
-      twoShiftContourValue χ b :=
-    twoShift_symmetric_contour hq hG hp hn hb
-  have hm := twoShift_mass_four_contours hq hG hp hn
-  dsimp only at hm
-  simpa only [h 0 (le_refl _), h (14 / 5) (by norm_num only), h 3 (by norm_num only),
-    h (1 / 5) (by norm_num only)] using hm
-
-/-- For the Jacobi character of a prime pair in a squarefree integer, the original
-cosine budget reduces to the main-scale contour and the four symmetric-kernel contours. -/
-theorem pair_twoShift_contour_budget {n p q : ℕ} [NeZero p] [NeZero q] [Fact p.Prime] [Fact q.Prime]
-    (hs : Squarefree n) (hd : p * q ∣ n) (ho : Odd (p * q))
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {X : ℝ} (hx : 0 < X) :
-    let χ := NumberTheory.complexJacobiNumeratorCharacter (p * q) ho
-    twoShiftCosineBudget χ X =
-      contourNonEuler570 χ X - reflectedIntegral570 χ X +
-        (5 / 4 * twoShiftContourValue χ 0 - 1 / 2 * twoShiftContourValue χ (14 / 5) +
-            1 / 2 * twoShiftContourValue χ 3 -
-          1 / 4 * twoShiftContourValue χ (1 / 5)) := by
-  intro χ
-  have hm :=
-    (Fact.out : p.Prime).one_lt.trans_le (Nat.le_mul_of_pos_right p (Fact.out : q.Prime).pos)
-  rw [pair_twoShift_cosine_budget hs hd ho hG hx,
-    twoShift_mass_eq_contours hm hG (pair_character_primitive hs hd ho)
-      (pair_character_ne_one hs hd ho hm)]
 
 /-- At each nonnegative frequency the symmetric zeta zero sum is the normalized
 left xi integral minus the right xi integral. This uses the same lines and kernel
@@ -3068,38 +1797,6 @@ theorem twoShift_even_difference_eq {q : ℕ} [NeZero q] {χ : DirichletCharacte
   unfold twoShiftLeftDifference twoShiftEvenDifference
   dsimp only
   rw [h', mul_sub, Complex.sub_re]
-
-/-- The residual cosine mass after the shared zeta correction is removed.
-The zero-frequency xi term occurs once because the character mass includes
-the unshifted kernel while the zeta correction excludes it. -/
-noncomputable def twoShiftComparedMass {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) : ℝ :=
-  twoShiftXiContourValue 0 + 5 / 4 * twoShiftEvenDifference χ 0 -
-        1 / 2 * twoShiftEvenDifference χ (14 / 5) +
-      1 / 2 * twoShiftEvenDifference χ 3 -
-    1 / 4 * twoShiftEvenDifference χ (1 / 5)
-
-/-- For each odd prime pair of a squarefree uniform Korselt integer, the full
-cosine mass splits into the common zeta correction and the gamma-free remainder. -/
-theorem pair_twoShift_compared_mass {n p q : ℕ} [NeZero p] [NeZero q] [Fact p.Prime] [Fact q.Prime]
-    [Fact (2 < p)] [Fact (2 < q)] (hn : 1 < n) (ho : Odd n) (hs : Squarefree n) (hp : Odd p)
-    (hq : Odd q) (hd : p * q ∣ n) (hk : p - 1 ∣ n - 1) (hj : q - 1 ∣ n - 1)
-    (hv : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) :
-    let χ := NumberTheory.complexJacobiNumeratorCharacter (p * q) (hp.mul hq)
-    twoShiftCosineMass χ = twoShiftComparedMass χ + twoShiftZetaCosineCorrection := by
-  intro χ
-  have hm :=
-    (Fact.out : p.Prime).one_lt.trans_le (Nat.le_mul_of_pos_right p (Fact.out : q.Prime).pos)
-  have hprim := pair_character_primitive hs hd (hp.mul hq)
-  have hne := pair_character_ne_one hs hd (hp.mul hq) hm
-  have he :=
-    twoShift_even_difference_eq hprim hne
-      (NumberTheory.complexJacobiNumeratorCharacter_isQuadratic _ _).inv
-      (pair_character_even_of_korselt hn ho hp hq hk hj hv)
-  change ∀ b, twoShiftContourValue χ b - twoShiftXiContourValue b = twoShiftEvenDifference χ b at he
-  rw [twoShift_mass_eq_contours hm hG hprim hne, twoShift_zeta_eq_contours hG.riemann]
-  unfold twoShiftComparedMass
-  linarith only [he 0, he (14 / 5), he 3, he (1 / 5)]
 
 private theorem twoShift_symmetric_neg (z : ℂ) :
     twoShiftSymmetricKernel (-z) = twoShiftSymmetricKernel z := by
@@ -3542,20 +2239,6 @@ theorem twoShift_even_difference_profile {q : ℕ} [NeZero q] (χ : DirichletCha
   simp only [twoShiftProfileDifference, twoShiftProfileSum, div_inv_eq_mul] at h ⊢
   linarith only [h]
 
-/-- The four-frequency mass comparison retains only the common xi term at
-zero frequency and the four explicit real profile differences. -/
-theorem twoShift_compared_mass_profile {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) :
-    twoShiftComparedMass χ =
-      twoShiftXiContourValue 0 + 5 / 4 * twoShiftProfileDifference χ 0 -
-            1 / 2 * twoShiftProfileDifference χ (14 / 5) +
-          1 / 2 * twoShiftProfileDifference χ 3 -
-        1 / 4 * twoShiftProfileDifference χ (1 / 5) := by
-  unfold twoShiftComparedMass
-  rw [twoShift_even_difference_profile χ (le_refl 0),
-    twoShift_even_difference_profile χ (b := 14 / 5) (by norm_num only),
-    twoShift_even_difference_profile χ (b := 3) (by norm_num only),
-    twoShift_even_difference_profile χ (b := 1 / 5) (by norm_num only)]
-
 /-- When the character is one on primes through X, its symmetric Euler deficit
 is supported above floor X at every positive scale. -/
 theorem twoShift_profile_tail_eq {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {X y : ℝ}
@@ -3658,30 +2341,6 @@ theorem twoShift_tail_cosine_eq {u : ℝ} (hu : 0 < u) :
     twoShift_cosine_inversion (inv_pos.mpr hu), Complex.ofReal_re, neg_zero, Real.exp_zero, mul_one]
   ring
 
-/-- For the actual pair of reciprocal scales, the four-frequency Euler tail
-in excess of the unshifted tail costs less than 0.327988 under RH. -/
-theorem twoShift_tail_cosine_bound {p q r : ℕ} (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) {X : ℝ} (hX : 85264 ≤ X)
-    (hRH : RiemannHypothesis) (ht : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re) :
-    let P := fun (u s : ℝ) ↦
-      twoShiftSymmetricProfile (u / (Real.exp s)⁻¹) + twoShiftSymmetricProfile (u / Real.exp s)
-    (∑' k : { n : ℕ // ⌊X⌋₊ < n },
-        (3 - ((a k.val).re + (b k.val).re + (c k.val).re)) *
-          (ArithmeticFunction.vonMangoldt k.val / Real.sqrt k.val *
-            (5 / 4 * P k.val 0 - 1 / 2 * P k.val (14 / 5) + 1 / 2 * P k.val 3 -
-              1 / 4 * P k.val (1 / 5) -
-              P k.val 0))) <
-      327988 / 1000000 := by
-  intro P
-  apply lt_of_eq_of_lt _ (twoShift_inverse_tail_bound a b c hX hRH ht)
-  apply tsum_congr
-  intro k
-  have hk : 0 < (k.val : ℝ) := Nat.cast_pos.mpr ((Nat.zero_le _).trans_lt k.property)
-  have h := twoShift_tail_cosine_eq hk
-  dsimp only at h
-  dsimp only [P]
-  rw [h, add_sub_cancel_left]
-
 /-- At one positive scale the three absolutely convergent character tails
 combine into one series weighted by three minus the trace. -/
 theorem twoShift_trace_tail_hasSum {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
@@ -3768,83 +2427,6 @@ theorem twoShift_paired_tail_eq {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
       (ArithmeticFunction.vonMangoldt k.val / Real.sqrt k.val) *
       hk
 
-/-- At four frequencies the signed sum of the paired Euler series exceeds
-its zero-frequency value by less than the certified cosine correction. -/
-theorem twoShift_paired_tail_bound {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) {X : ℝ}
-    (hX : 85264 ≤ X) (hRH : RiemannHypothesis) (ht : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re) :
-    let F := fun (y : ℝ) (k : { k : ℕ // ⌊X⌋₊ < k }) ↦
-      (3 - ((a k.val).re + (b k.val).re + (c k.val).re)) *
-        (ArithmeticFunction.vonMangoldt k.val / Real.sqrt k.val *
-          twoShiftSymmetricProfile (k.val / y))
-    let S := fun s : ℝ ↦ (∑' k, F (Real.exp s)⁻¹ k) + ∑' k, F (Real.exp s) k
-    5 / 4 * S 0 - 1 / 2 * S (14 / 5) + 1 / 2 * S 3 - 1 / 4 * S (1 / 5) <
-      S 0 + 327988 / 1000000 := by
-  intro F S
-  rw [twoShift_paired_tail_eq a b c hX]
-  have h := three_trace_tail_large a b c hX hRH ht
-  dsimp only at h
-  linarith only [h]
-
-/-- At scale one the three-character deficit is at most four times the
-unsigned tail. Nonnegativity of the symmetric profile preserves the trace bound. -/
-theorem twoShift_unshifted_tail_le {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (a : DirichletCharacter ℂ p) (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) (X : ℝ)
-    (ht : ∀ n : ℕ, -1 ≤ (a n).re + (b n).re + (c n).re) :
-    let W := fun n : ℕ ↦ ArithmeticFunction.vonMangoldt n / Real.sqrt n * twoShiftSymmetricProfile n
-    (∑' k : { n : ℕ // ⌊X⌋₊ < n }, (3 - ((a k.val).re + (b k.val).re + (c k.val).re)) * W k.val) ≤
-      4 * ∑' k : { n : ℕ // ⌊X⌋₊ < n }, W k.val := by
-  intro W
-  have h := (twoShift_trace_tail_hasSum a b c X (y := 1) zero_lt_one).summable
-  simp only [div_one] at h
-  have hW : Summable W := by
-    have h1 :=
-      LLS.PaperStatements.MellinKernel.summable_summand twoShiftSymmetricMellin
-        (1 : DirichletCharacter ℂ 1) (x := 1) zero_lt_one
-    apply (Complex.hasSum_re h1.hasSum).summable.congr
-    intro n
-    simpa only [MulChar.one_apply (isUnit_of_subsingleton (n : ZMod 1)), Complex.one_re, one_mul,
-      div_one] using twoShift_symmetric_summand (1 : DirichletCharacter ℂ 1) zero_lt_one n
-  rw [← tsum_mul_left]
-  apply h.tsum_le_tsum _ ((hW.subtype _).mul_left 4)
-  intro k
-  apply mul_le_mul_of_nonneg_right (by linarith only [ht k.val])
-  exact
-    mul_nonneg (div_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.sqrt_nonneg _))
-      (twoShift_profile_nonneg _)
-
-/-- At scale one, the two equal symmetric weights reproduce the section 31
-Euler weight, including the vanishing von Mangoldt term at zero. -/
-theorem twoShift_unshifted_euler_weight (n : ℕ) :
-    ArithmeticFunction.vonMangoldt n / Real.sqrt n * twoShiftSymmetricProfile n =
-      (1 / 2 : ℝ) * (ArithmeticFunction.vonMangoldt n * quarterEulerWeight570 n) := by
-  by_cases hn : n = 0
-  · subst n
-    simp only [ArithmeticFunction.map_zero, zero_div, zero_mul, mul_zero]
-  have hp : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
-  have hd : (n : ℝ) ^ (38 / 25 : ℝ) = (n : ℝ) ^ (1 / 2 : ℝ) * (n : ℝ) ^ (51 / 50 : ℝ) := by
-    rw [← Real.rpow_add hp]
-    norm_num only
-  unfold twoShiftSymmetricProfile quarterEulerWeight570
-  dsimp only
-  rw [abs_of_nonneg (Real.log_natCast_nonneg n), mul_comm (-(51 / 50)) (Real.log n), ←
-    Real.rpow_def_of_pos hp, Real.rpow_neg hp.le, Real.sqrt_eq_rpow, hd]
-  simp only [div_eq_mul_inv, mul_inv_rev]
-  ring
-
-/-- The unsigned budget at frequency zero is four times the section 31 Euler
-tail, with the same strict integer cutoff. -/
-theorem twoShift_unshifted_euler_tail (X : ℝ) :
-    8 *
-        (∑' k : { n : ℕ // ⌊X⌋₊ < n },
-          ArithmeticFunction.vonMangoldt k.val / Real.sqrt k.val * twoShiftSymmetricProfile k.val) =
-      4 *
-        (∑' k : { n : ℕ // ⌊X⌋₊ < n },
-          ArithmeticFunction.vonMangoldt k.val * quarterEulerWeight570 k.val) := by
-  simp_rw [twoShift_unshifted_euler_weight]
-  rw [tsum_mul_left]
-  ring
-
 /-- At both half-unit poles the symmetric kernel has the same rational
 value. The two real residues depend on the scale only through its powers. -/
 theorem twoShift_real_residue_pair {x : ℝ} (hx : 0 ≤ x) :
@@ -3871,24 +2453,6 @@ theorem twoShift_conductor_profile {b : ℝ} (hb : 0 ≤ b) :
         (3 / 16 + (3 * (51 / 50) / 16) * b + ((51 / 50) ^ 2 / 16) * b ^ 2) := by
   simp only [twoShiftSymmetricProfile, Real.log_inv, Real.log_exp, abs_neg, abs_of_nonneg hb]
 
-/-- Under RH the zero-frequency xi contour is the absolute sixth-pole zeta
-mass, so the section 96 allowance also bounds this contour. -/
-theorem twoShift_xi_zero_small (hRH : RiemannHypothesis) :
-    twoShiftXiContourValue 0 < 1 / 12500 := by
-  have hs :=
-    LLS.PaperStatements.MellinKernel.summable_zetaOscillatingZeroTerm twoShiftSymmetricMellin hRH
-      (Real.exp_pos 0)
-  have h :=
-    (congrArg Complex.re (twoShift_symmetric_xi_contour hRH (le_refl 0))).symm.trans
-      (Complex.re_tsum hs)
-  apply lt_of_eq_of_lt (h.trans (tsum_congr fun ρ ↦ ?_)) (twoShift_zeta_mass_small hRH)
-  simp only [LLS.PaperStatements.MellinKernel.zetaOscillatingZeroTerm, Real.exp_zero,
-    Complex.ofReal_one, Complex.one_cpow, mul_one,
-    LLS.PaperStatements.MellinKernel.zetaKernelZeroTerm, norm_mul, Complex.norm_natCast]
-  change ((_ : ℂ) * twoShiftSymmetricKernel (Complex.I * (ρ : ℂ).im)).re = _
-  rw [twoShift_symmetric_axis, ← Complex.ofReal_natCast, ← Complex.ofReal_mul, Complex.ofReal_re,
-    quarter_zero_norm_570]
-
 /-- At unshifted scale at least one, the contour contribution of an even,
 self-inverse nonprincipal character equals the principal prime sum plus
 the two-pole residue expression under RH. -/
@@ -3901,69 +2465,6 @@ theorem twoShift_unshifted_contour_eq {q : ℕ} [NeZero q] (χ : DirichletCharac
   rw [hi] at h
   unfold twoShiftResidueValue
   linarith only [h, twoShift_reflected_residues χ hn he hRH hx]
-
-/-- At the same cutoff X, the unshifted reflected tail costs at most the
-tail at scale X exp(-3), by monotonicity of the scaled fifth power. -/
-theorem twoShift_dual_unshifted_numeric (hRH : RiemannHypothesis) {X : ℝ} (hX : 85264 ≤ X) :
-    (∑' n : { n : ℕ // ⌊X⌋₊ < n }, twoShiftDualWeight X n.val) < 5262 / 1000000 := by
-  have hx : 1 ≤ X := by linarith only [hX]
-  have hx0 := zero_lt_one.trans_le hx
-  have he (k : ℕ) : Real.exp (k * (1 : ℝ)) ≤ (3 : ℝ) ^ k := by
-    rw [Real.exp_natCast_mul]
-    exact pow_le_pow_left₀ (Real.exp_pos _).le Real.exp_one_lt_three.le k
-  have h6 : 6 ≤ Real.log X := by
-    apply (Real.le_log_iff_exp_le hx0).mpr
-    have h := he 6
-    norm_num only at h
-    linarith only [h, hX]
-  have hy : 1 ≤ X * Real.exp (-3) := by
-    rw [Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀ (Real.exp_pos _), one_mul]
-    have h := he 3
-    norm_num only at h
-    linarith only [h, hX]
-  let Y := X * Real.exp 3
-  have hY : 0 < Y := mul_pos hx0 (Real.exp_pos _)
-  have hYX : Y * Real.exp (-3) = X := by
-    rw [show Y = X * Real.exp 3 from rfl, mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero,
-      mul_one]
-  have hlog : Real.log X ≤ Real.log Y := by
-    rw [show Y = X * Real.exp 3 from rfl, Real.log_mul hx0.ne' (Real.exp_pos _).ne', Real.log_exp]
-    linarith only
-  apply lt_of_le_of_lt _ (twoShift_dual_tail_numeric hRH hX)
-  apply
-    ((dual_weight_hasSum hx0).summable.subtype _).tsum_le_tsum _
-      ((dual_weight_hasSum (zero_lt_one.trans_le hy)).summable.subtype _)
-  intro k
-  have hd := twoShift_dual_density hY (hYX.symm ▸ hx) k.val
-  rw [hYX] at hd
-  simp only [Function.comp_apply, hd, twoShift_dual_density hx0 hy]
-  unfold twoShiftReflectedDensity
-  have hmono := reflected_shift_antitone (Real.log_natCast_nonneg k.val) h6 (h6.trans hlog) hlog
-  dsimp only at hmono
-  have hc :
-    0 ≤
-      (51 / 50 : ℝ) ^ 5 / 120 * Real.exp ((51 / 50) * (1 / 5)) *
-        ArithmeticFunction.vonMangoldt k.val *
-        (k.val : ℝ) ^ (-(38 / 25 : ℝ)) := by
-    exact
-      mul_nonneg
-        (mul_nonneg (mul_nonneg (by norm_num only) (Real.exp_pos _).le)
-          ArithmeticFunction.vonMangoldt_nonneg)
-        (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-  convert mul_le_mul_of_nonneg_left hmono hc using 1 <;> ring
-
-/-- The positive half-pole cancels the full-kernel part of the outer mass
-bound at X, leaving the conductor and the negative half-pole. -/
-theorem twoShift_principal_mass_cancel (n : ℕ) (X : ℝ) :
-    4 * (Real.sqrt X * ((3 * (quarterKernel570.function (1 / 2)).re - 717289 / 1000000) / 4)) +
-        twoShiftRealMain n X =
-      2 * Real.log n * Analysis.rationalPoleProfile 3 (25 / 51) (7 / 5) X⁻¹ -
-        3 * ((50 / 51) * Real.exp (-(7 / 5)) / (1 - 25 / 51) ^ 6 * X ^ (-1 / 2 : ℝ)) -
-        717289 / 1000000 * Real.sqrt X := by
-  rw [quarterKernel570, LLS.PaperStatements.rationalPole_half_value, twoShiftRealMain,
-    Real.sqrt_eq_rpow]
-  norm_num only [Nat.reduceMul]
-  ring
 
 /-- At a nonnegative fixed frequency the absolute sixth-pole zero mass
 weighted by the cosine equals the corresponding real symmetric contour. -/
@@ -3991,20 +2492,6 @@ theorem twoShift_mass_eq_zero_contour {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : 
   simp only [zero_mul, Real.cos_zero, mul_one,
     LLS.PaperStatements.MellinKernel.norm_oscillatingZeroTerm quarterKernel570 χ zero_lt_one]
   exact tsum_congr (fun ρ ↦ (kernel_zero_norm_570 hn ρ).symm)
-
-/-- For an even self-inverse primitive character which is one on primes
-through X, a fixed-frequency cosine sum equals the common xi contour,
-its conductor and poles, and the two Euler tails above X. -/
-theorem twoShift_cosine_eq_tail {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hn : χ ≠ 1)
-    (hi : χ⁻¹ = χ) (he : χ.Even) {X b : ℝ} (hx : 0 < X) (hb : 0 ≤ b)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → χ l = 1) :
-    (∑' ρ : ℂ, ‖quarterKernel570.oscillatingZeroTerm χ X ρ‖ * Real.cos (b * ρ.im)) =
-      twoShiftXiContourValue b + twoShiftTailDifference χ X b := by
-  rw [twoShift_cosine_contour hq hG hp hn hx hb]
-  have hc := twoShift_even_difference_eq hp hn hi he b
-  rw [twoShift_even_difference_profile χ hb, twoShift_difference_eq_tail χ hx.le hpass] at hc
-  linarith only [hc]
 
 /-- The two reciprocal Euler tails at a fixed frequency, combined before
 applying the common three-character trace. -/

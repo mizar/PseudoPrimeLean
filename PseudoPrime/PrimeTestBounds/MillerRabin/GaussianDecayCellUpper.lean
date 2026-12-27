@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianDirectMiddleResidual
+public import PseudoPrime.Analysis.CellCurvature
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianDirectMiddleResidual
 
 /-! # Interpolation of a signed decay term on a closed cell -/

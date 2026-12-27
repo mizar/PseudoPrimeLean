@@ -8,11 +8,11 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineMellinLimits
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineGammaFourier
+public import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorVerticalGrowth
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineGammaFourier
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplinePairArithmetic
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplinePairArithmetic
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineSmoothing
-import PseudoPrime.AnalyticNumberTheory.DirichletL.GammaFactorVerticalGrowth
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! # Arithmetic and Gamma limits for the smoothed spline tests -/
@@ -93,17 +93,6 @@ theorem spline_paired_arithmetic_tendsto (a : ℕ → ℂ) {f : ℝ → ℝ} (hc
           (Complex.continuous_ofReal.continuousAt.tendsto.comp
             (spline_smooth_tendsto hc (Real.log (n + 1))))).div_const
       _
-
-/-- Smoothing the logarithmic test also preserves the character-twisted arithmetic sum. -/
-theorem spline_dirichlet_arithmetic_tendsto {q : ℕ} (χ : DirichletCharacter ℂ q) {f : ℝ → ℝ}
-    (hc : Continuous f) {R : ℝ} (hR : ∀ x, R < |x| → f x = 0) :
-    Filter.Tendsto
-      (fun j : ℕ ↦
-        splinePairedArithmetic (fun m ↦ χ m * (ArithmeticFunction.vonMangoldt m : ℂ))
-          (splineSmooth f j))
-      Filter.atTop
-      (nhds (splinePairedArithmetic (fun m ↦ χ m * (ArithmeticFunction.vonMangoldt m : ℂ)) f)) :=
-  spline_paired_arithmetic_tendsto _ hc hR
 
 /-- The original critical-line Gamma integral converges along the smooth approximants. -/
 theorem spline_gamma_integral_tendsto {f : ℝ → ℝ} (he : Function.Even f) (hc : Continuous f)

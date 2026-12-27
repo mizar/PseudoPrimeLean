@@ -75,39 +75,4 @@ theorem square_witness_23_le390 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Pr
         (by norm_num only) hsub hprime hbound hw hcost hbudget hcount
     exact ⟨r, hr, Nat.cast_le.mpr hb, hf⟩
 
-/-- For logarithmic scale at least 9.6, a prime square factor at most 390
-gives a quarter-square rejecting prime. The 195 weighted products and their
-negatives exceed the local Fermat kernel when the factor exceeds 23. -/
-theorem quarter_square_factor_le390 {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
-    (hdiv : p ^ 2 ∣ n) (hL : (48 / 5 : ℝ) ≤ Real.log n) (hp390 : p ≤ 390) :
-    ∃ r : ℕ,
-      r.Prime ∧
-        (r : ℝ) ≤ (1 / 4 : ℝ) * (Real.log n) ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
-  exact (square_witness_23_le390 hn ho hp hdiv hp390).mono (by nlinarith only [hL])
-
-/-- A prime square divisor of an odd input with logarithm between 9.6 and
-11.93 yields a quarter-square rejecting prime. A rational logarithm
-certificate bounds the square factor, and the preceding result supplies it. -/
-theorem quarter_square_second {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime) (hdiv : p ^ 2 ∣ n)
-    (hL : (48 / 5 : ℝ) ≤ Real.log n) (hU : Real.log n ≤ 1193 / 100) :
-    ∃ r : ℕ,
-      r.Prime ∧
-        (r : ℝ) ≤ (1 / 4 : ℝ) * (Real.log n) ^ 2 ∧
-        ¬PrimeTest.StrongMillerRabinPass n (r : ZMod n) := by
-  have hcert :=
-    (Analysis.rationalLogIntervalCheck_sound
-        (show Analysis.rationalLogIntervalCheck 152100 17 64 (1193 / 100) 12 = true from by
-          decide +kernel)).1
-  norm_num only [Rat.cast_ofNat, Rat.cast_div] at hcert
-  have hnle : n ≤ 152100 := by
-    have hlog : Real.log (n : ℝ) ≤ Real.log (152100 : ℝ) := hU.trans hcert
-    exact_mod_cast
-      (Real.log_le_log_iff (Nat.cast_pos.mpr (Nat.zero_lt_of_lt hn))
-            (by norm_num only : (0 : ℝ) < 152100)).mp
-        hlog
-  have hpsq : p ^ 2 ≤ 152100 := (Nat.le_of_dvd (Nat.zero_lt_of_lt hn) hdiv).trans hnle
-  have hp390 : p ≤ 390 := by nlinarith only [hpsq]
-  exact quarter_square_factor_le390 hn ho hp hdiv hL hp390
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

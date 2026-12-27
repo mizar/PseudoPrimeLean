@@ -42,34 +42,6 @@ private theorem tsum_above_eq {f : ℕ → ℝ} (hf : Summable f) (h₀ : f 0 = 
   rw [he] at hs
   linarith only [hs]
 
-/-- The common signed Euler series above the tested range retains the
-selected prime powers, with the same numerical correction as the prefix-subtracted sum. -/
-theorem quarter_recovery_above_663 (hRH : RiemannHypothesis) {r : ℝ}
-    (hr : r ∈ Set.Icc 328 (663 / 2)) {p q s : ℕ} (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ s)
-    (ht : ∀ n : ℕ, (a n).re + (b n).re + (c n).re ∈ Set.Icc (-1) 3)
-    (ha : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → a n = 1)
-    (hb : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → b n = 1)
-    (hc : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → c n = 1) (K : Finset ℕ)
-    (hK : ∀ n ∈ K, r ^ 2 < (n : ℝ)) (hU : ∀ n ∈ K, Real.log ((n : ℝ) / r ^ 2) ≤ 21 / 8)
-    (hpow : ∀ n ∈ K, ∃ p k : ℕ, p.Prime ∧ 2 ≤ k ∧ n = p ^ k) :
-    let d := fun n : ℕ ↦ 3 - ((a n).re + (b n).re + (c n).re)
-    (-0.013786 : ℝ) +
-        (∑ n ∈ K, 4 * (ArithmeticFunction.vonMangoldt n * quarterWeight656 (r ^ 2) n)) ≤
-      ∑' n : { n : ℕ // ⌊r ^ 2⌋₊ < n },
-        ArithmeticFunction.vonMangoldt n.val *
-          ((4 - d n.val) *
-              (if Real.log ((n.val : ℝ) / r ^ 2) ≤ 21 / 8 then quarterWeight656 (r ^ 2) n.val
-              else 0) -
-            d n.val * quarterDensity663 n.val) := by
-  intro d
-  have hd (n : ℕ) : d n ∈ Set.Icc 0 4 :=
-    ⟨sub_nonneg.mpr (ht n).2, by
-      dsimp only [d]; linarith only [(ht n).1]⟩
-  rw [tsum_above_eq (common_tail_summable hr.1 d hd)
-      (by simp only [ArithmeticFunction.map_zero, zero_mul])]
-  exact quarter_recovery_trace_663 hRH hr a b c ht ha hb hc K hK hU hpow
-
 private theorem q_summable :
     Summable
       (fun n : ℕ ↦
@@ -132,51 +104,6 @@ theorem quarter_euler_split_above_663 {r : ℝ} (hr : 328 ≤ r) (d : ℕ → �
   simp only [h₂] at hs
   change (∑' n : N, g n.val) = _
   linarith only [hs]
-
-/-- Join the three forward inequalities to the recovered prime-power
-mass. The mixed cosine tail cancels against the common signed Euler series. -/
-theorem quarter_forward_recovered_663 {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
-    {a : DirichletCharacter ℂ p} {b : DirichletCharacter ℂ q} {c : DirichletCharacter ℂ k}
-    (ha : a.IsPrimitive ∧ a ≠ 1 ∧ a⁻¹ = a ∧ a.Even) (hb : b.IsPrimitive ∧ b ≠ 1 ∧ b⁻¹ = b ∧ b.Even)
-    (hc : c.IsPrimitive ∧ c ≠ 1 ∧ c⁻¹ = c ∧ c.Even) (hp : 2 ≤ p) (hq : 2 ≤ q) (hk : 2 ≤ k)
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {r : ℝ}
-    (hr : r ∈ Set.Icc 328 (663 / 2)) (hL : Real.log p + Real.log q + Real.log k = 4 * r)
-    (ht : ∀ n : ℕ, (a n).re + (b n).re + (c n).re ∈ Set.Icc (-1) 3)
-    (hpa : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → a n = 1)
-    (hpb : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → b n = 1)
-    (hpc : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → c n = 1) (K : Finset ℕ)
-    (hK : ∀ n ∈ K, r ^ 2 < (n : ℝ)) (hU : ∀ n ∈ K, Real.log ((n : ℝ) / r ^ 2) ≤ 21 / 8)
-    (hpow : ∀ n ∈ K, ∃ p k : ℕ, p.Prime ∧ 2 ≤ k ∧ n = p ^ k) :
-    let d := fun n : ℕ ↦ 3 - ((a n).re + (b n).re + (c n).re)
-    let N := { n : ℕ // ⌊r ^ 2⌋₊ < n }
-    let f := fun n : ℕ ↦
-      if Real.log ((n : ℝ) / r ^ 2) ≤ 21 / 8 then quarterWeight656 (r ^ 2) n else 0
-    let Q := fun n : ℕ ↦ (n : ℝ) ^ (-(8 / 5) : ℝ) * quarterAuxProfile656 (Real.log n)
-    (∑' n, quarterKernel656.summand a (r ^ 2) n).re +
-        (∑' n, quarterKernel656.summand b (r ^ 2) n).re +
-        (∑' n, quarterKernel656.summand c (r ^ 2) n).re +
-        (quarterShiftedForward663 a r + quarterShiftedForward663 b r +
-          quarterShiftedForward663 c r) +
-        3.62673593 +
-        (∑ n ∈ K, 4 * (ArithmeticFunction.vonMangoldt n * quarterWeight656 (r ^ 2) n)) ≤
-      quarterCosineContour656 a 0 + quarterCosineContour656 b 0 + quarterCosineContour656 c 0 +
-        ((contourRemainder656 a (r ^ 2)).re + (contourRemainder656 b (r ^ 2)).re +
-          (contourRemainder656 c (r ^ 2)).re) +
-        quarterAuxMix663 quarterConductorProfile663 * r +
-        ∑' n : N,
-          ArithmeticFunction.vonMangoldt n.val * ((4 - d n.val) * f n.val - d n.val * Q n.val) := by
-  intro d N f Q
-  have hd (n : ℕ) : d n ∈ Set.Icc 0 4 :=
-    ⟨sub_nonneg.mpr (ht n).2, by
-      dsimp only [d]; linarith only [(ht n).1]⟩
-  have h := quarter_recovery_above_663 hG.riemann hr a b c ht hpa hpb hpc K hK hU hpow
-  dsimp only at h
-  have he := quarter_euler_split_above_663 hr.1 d hd
-  dsimp only at he
-  dsimp only [d] at he
-  rw [he] at h
-  dsimp only [d, N, f, Q]
-  linarith only [h, quarter_three_forward_663 ha hb hc hp hq hk hG hr.1 hL hpa hpb hpc]
 
 private theorem principal_summand_eq {x : ℝ} (hx : 0 < x) (n : ℕ) :
     (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) x n).re =
@@ -297,49 +224,6 @@ theorem quarter_forward_quadratic_split_663 {x : ℝ} (hx : 0 < x) (d : ℕ → 
   rw [principal_summand_eq hx]
   ring
 
-/-- The three-character comparison retains both the tested prefix and
-the recovered prime powers, with one reflected quadratic term. -/
-theorem quarter_recovered_prefix_663 {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
-    {a : DirichletCharacter ℂ p} {b : DirichletCharacter ℂ q} {c : DirichletCharacter ℂ k}
-    (ha : a.IsPrimitive ∧ a ≠ 1 ∧ a⁻¹ = a ∧ a.Even) (hb : b.IsPrimitive ∧ b ≠ 1 ∧ b⁻¹ = b ∧ b.Even)
-    (hc : c.IsPrimitive ∧ c ≠ 1 ∧ c⁻¹ = c ∧ c.Even) (hp : 2 ≤ p) (hq : 2 ≤ q) (hk : 2 ≤ k)
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {r : ℝ}
-    (hr : r ∈ Set.Icc 328 (663 / 2)) (hL : Real.log p + Real.log q + Real.log k = 4 * r)
-    (ht : ∀ n : ℕ, (a n).re + (b n).re + (c n).re ∈ Set.Icc (-1) 3)
-    (hpa : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → a n = 1)
-    (hpb : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → b n = 1)
-    (hpc : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → c n = 1) (K : Finset ℕ)
-    (hK : ∀ n ∈ K, r ^ 2 < (n : ℝ)) (hU : ∀ n ∈ K, Real.log ((n : ℝ) / r ^ 2) ≤ 21 / 8)
-    (hpow : ∀ n ∈ K, ∃ p k : ℕ, p.Prime ∧ 2 ≤ k ∧ n = p ^ k) :
-    let d := fun n : ℕ ↦ 3 - ((a n).re + (b n).re + (c n).re)
-    let W := fun n ↦ (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) (r ^ 2) n).re
-    let Q := fun n : ℕ ↦ (n : ℝ) ^ (-(8 / 5) : ℝ) * quarterAuxProfile656 (Real.log n)
-    4 * (∑ n ∈ Finset.Ioc 0 ⌊r ^ 2⌋₊, W n) +
-        (quarterShiftedForward663 a r + quarterShiftedForward663 b r +
-          quarterShiftedForward663 c r) +
-        3.62673593 +
-        (∑ n ∈ K, 4 * (ArithmeticFunction.vonMangoldt n * quarterWeight656 (r ^ 2) n)) +
-        (∑' n : { n : ℕ // ⌊r ^ 2⌋₊ < n },
-          d n.val * (ArithmeticFunction.vonMangoldt n.val * Q n.val)) ≤
-      quarterCosineContour656 a 0 + quarterCosineContour656 b 0 + quarterCosineContour656 c 0 +
-        ((contourRemainder656 a (r ^ 2)).re + (contourRemainder656 b (r ^ 2)).re +
-          (contourRemainder656 c (r ^ 2)).re) +
-        quarterAuxMix663 quarterConductorProfile663 * r +
-        (∑' n, W n) := by
-  intro d W Q
-  have hx : 0 < r ^ 2 := sq_pos_of_pos (by linarith only [hr.1])
-  have hd (n : ℕ) : d n ∈ Set.Icc 0 4 :=
-    ⟨sub_nonneg.mpr (ht n).2, by
-      dsimp only [d]; linarith only [(ht n).1]⟩
-  have h := quarter_forward_recovered_663 ha hb hc hp hq hk hG hr hL ht hpa hpb hpc K hK hU hpow
-  have he := quarter_forward_quadratic_split_663 hx d hd
-  dsimp only at he h
-  dsimp only [d] at he
-  rw [he] at h
-  have hf := quarter_forward_prefix_663 a b c hx ht hpa hpb hpc
-  dsimp only [d, W, Q] at hf ⊢
-  linarith only [h, hf]
-
 /-- At Gaussian K137 radii, the tested prefix and recovered powers obey
 the forward comparison with an independent conductor radius. -/
 theorem quarter_scaled_recovered_prefix {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
@@ -409,45 +293,5 @@ theorem quarter_scaled_recovered_prefix {p q k : ℕ} [NeZero p] [NeZero q] [NeZ
       linarith only [h, hf, hm]
     · rw [ite_eq_right hs] at h ⊢
       linarith only [h, hf, hm]
-
-/-- The common recovered-prefix comparison on the first Gaussian radii. -/
-theorem quarter_gaussian_recovered_prefix {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
-    {a : DirichletCharacter ℂ p} {b : DirichletCharacter ℂ q} {c : DirichletCharacter ℂ k}
-    (ha : a.IsPrimitive ∧ a ≠ 1 ∧ a⁻¹ = a ∧ a.Even) (hb : b.IsPrimitive ∧ b ≠ 1 ∧ b⁻¹ = b ∧ b.Even)
-    (hc : c.IsPrimitive ∧ c ≠ 1 ∧ c⁻¹ = c ∧ c.Even) (hp : 2 ≤ p) (hq : 2 ≤ q) (hk : 2 ≤ k)
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {r t : ℝ}
-    (hr : r ∈ Set.Icc (663 / 2) 332) (hL : Real.log p + Real.log q + Real.log k = 4 * t)
-    (ht : ∀ n : ℕ, (a n).re + (b n).re + (c n).re ∈ Set.Icc (-1) 3)
-    (hpa : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → a n = 1)
-    (hpb : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → b n = 1)
-    (hpc : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → c n = 1) (K : Finset ℕ)
-    (hK : ∀ n ∈ K, r ^ 2 < (n : ℝ)) (hU : ∀ n ∈ K, Real.log ((n : ℝ) / r ^ 2) ≤ 21 / 8)
-    (hpow : ∀ n ∈ K, ∃ p k : ℕ, p.Prime ∧ 2 ≤ k ∧ n = p ^ k) :
-    let d := fun n : ℕ ↦ 3 - ((a n).re + (b n).re + (c n).re)
-    let W := fun n ↦ (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) (r ^ 2) n).re
-    let Q := fun n : ℕ ↦ (n : ℝ) ^ (-(8 / 5) : ℝ) * quarterAuxProfile656 (Real.log n)
-    4 * (∑ n ∈ Finset.Ioc 0 ⌊r ^ 2⌋₊, W n) +
-        (quarterShiftedForward663 a r + quarterShiftedForward663 b r +
-          quarterShiftedForward663 c r) +
-        3.62649593 +
-        (∑ n ∈ K, 4 * (ArithmeticFunction.vonMangoldt n * quarterWeight656 (r ^ 2) n)) +
-        (∑' n : { n : ℕ // ⌊r ^ 2⌋₊ < n },
-          d n.val * (ArithmeticFunction.vonMangoldt n.val * Q n.val)) ≤
-      quarterCosineContour656 a 0 + quarterCosineContour656 b 0 + quarterCosineContour656 c 0 +
-        ((contourRemainder656 a (r ^ 2)).re + (contourRemainder656 b (r ^ 2)).re +
-          (contourRemainder656 c (r ^ 2)).re) +
-        quarterAuxMix663 quarterConductorProfile663 * t +
-        (∑' n, W n) := by
-  intro d W Q
-  have h :=
-    quarter_scaled_recovered_prefix ha hb hc hp hq hk hG
-      ⟨(by norm_num only : (328 : ℝ) ≤ 663 / 2).trans hr.1, hr.2.trans (by norm_num only)⟩ hL ht hpa
-      hpb hpc K hK hU hpow
-  dsimp only [d, W, Q] at h ⊢
-  by_cases hb : r ≤ 663 / 2
-  · rw [ite_eq_left hb] at h
-    linarith only [h]
-  · rw [ite_eq_right hb, ite_eq_left hr.2] at h
-    exact h
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

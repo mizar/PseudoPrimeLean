@@ -157,21 +157,4 @@ theorem section107_gap_margin {r : ℝ} (hr : r ∈ Set.Icc 300 313) :
         4 * quarterWeight570 (r ^ 2) (r ^ 2) * (Chebyshev.psi (r ^ 2) - r ^ 2) := by
   linarith only [section107_linear_lower hr, section107_euler_row hr, hr.2]
 
-/-- The positive section 107 gap after paying the additional 0.00095
-of the certified centered principal error budget. -/
-theorem section107_gap_with_error {r : ℝ} (hr : r ∈ Set.Icc 300 313) :
-    0 <
-      -0.0315745 * r + 13.641295167 - (section99Conductor r + 4 * positiveTail570 (r ^ 2)) +
-        phaseClosed107 r +
-        4 * quarterWeight570 (r ^ 2) (r ^ 2) * (Chebyshev.psi (r ^ 2) - r ^ 2) := by
-  linarith only [section107_gap_margin hr]
-
-/-- The original section 107 comparison is positive on the same interval. -/
-theorem section107_gap_pos {r : ℝ} (hr : r ∈ Set.Icc 300 313) :
-    0 <
-      -0.0315745 * r + 13.642245167 - (section99Conductor r + 4 * positiveTail570 (r ^ 2)) +
-        phaseClosed107 r +
-        4 * quarterWeight570 (r ^ 2) (r ^ 2) * (Chebyshev.psi (r ^ 2) - r ^ 2) := by
-  linarith only [section107_gap_margin hr]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -41,14 +41,4 @@ theorem square_window_abel_lower_280 {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤
       (fun _ ht ↦ psi81_abs_before2657 (by linarith only [hr, ht.1]) (ht.2.trans_lt hhi)) hf hd hn
       hfr hend
 
-/-- The radius-278 specialization of `square_window_abel_lower_280`. -/
-theorem square_window_abel_lower {r : ℝ} (hr : 465 / 2 ≤ r) (hr' : r ≤ 278) {f : ℝ → ℝ} (V : ℝ)
-    (hV : V = Real.exp (21 / 16) * r) (hf : ∀ t ∈ Set.Icc r V, DifferentiableAt ℝ f t)
-    (hd : ContinuousOn (deriv f) (Set.Icc r V)) (hn : ∀ t ∈ Set.Icc r V, deriv f t ≤ 0)
-    (hfr : 0 ≤ f r) (hend : f V = 0) :
-    -(f r * (r + 81 / 100 * Real.sqrt r)) -
-        (∫ t in r..V, deriv f t * (t - 81 / 100 * Real.sqrt t)) ≤
-      ∑ k ∈ Finset.Ioc ⌊r⌋₊ ⌊V⌋₊, f k * ArithmeticFunction.vonMangoldt k :=
-  square_window_abel_lower_280 hr (hr'.trans (by norm_num only)) V hV hf hd hn hfr hend
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

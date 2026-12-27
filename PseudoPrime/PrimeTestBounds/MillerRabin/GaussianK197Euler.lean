@@ -340,29 +340,6 @@ theorem gaussian_euler_retained_signed_197 {r T : ℝ} (hr : 332.15 ≤ r) (a : 
   dsimp only [c, g] at hs
   linarith only [hs, hmain]
 
-/-- Combine the signed Abel estimate with the full Euler tail and any
-retained finite set of passing atoms above the K197 witness cutoff. -/
-theorem gaussian_euler_abel_signed_197 (hRH : RiemannHypothesis) {r : ℝ} (hr : 332.15 ≤ r)
-    (a : ℕ → ℝ) (ha : ∀ n, a n ∈ Set.Icc 0 4) (K : Finset ℕ) (hK : ∀ n ∈ K, r ^ 2 < (n : ℝ))
-    (hpass : ∀ n ∈ K, a n = 0) :
-    let x := r ^ 2
-    let f := fun n : ℕ ↦ if Real.log ((n : ℝ) / x) ≤ 21 / 8 then quarterWeight656 x n else 0
-    let w := fun n : ℕ ↦
-      ArithmeticFunction.vonMangoldt n * ((4 - a n) * f n - a n * gaussianDensity197 n)
-    let T :=
-      (∫ t in Set.Ioi x, gaussianDensity197 t) - (Chebyshev.psi x - x) * gaussianDensity197 x +
-        gaussianAbelError197 x
-    (-4 * T) + (∑ n ∈ K, 4 * (ArithmeticFunction.vonMangoldt n * (f n + gaussianDensity197 n))) ≤
-      (∑' n : ℕ, w n) - ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, w n := by
-  have hx : (1423 : ℝ) ≤ r ^ 2 :=
-    (by norm_num only : (1423 : ℝ) ≤ 332.15 ^ 2).trans (pow_le_pow_left₀ (by norm_num only) hr 2)
-  have hl : 23 / 2 ≤ Real.log (r ^ 2) := by
-    rw [Real.log_pow, Nat.cast_ofNat]
-    linarith only [radius_log_lower hr]
-  exact
-    gaussian_euler_retained_signed_197 hr a ha K hK hpass
-      (gaussian_profile_tail_upper_197 hRH hx hl)
-
 /-- Retain the known passing atoms in the common Euler comparison while
 charging their reflected negative parts. The finite retained set and the
 remaining infinite tail use the same trace deficit. -/

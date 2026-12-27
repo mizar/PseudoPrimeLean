@@ -71,12 +71,4 @@ theorem refined_abs_block_append (i m n : ℕ) (a : ℤ) :
     rw [ih]
     simp only [Nat.add_right_comm i 1, add_assoc]
 
-/-- Join two evaluated blocks using their common endpoint height. -/
-theorem refined_abs_block_join {i m n : ℕ} {a b c v w s t : ℤ}
-    (h₁ : refinedAbsBlock i a m = (v, s, b)) (h₂ : refinedAbsBlock (i + m) b n = (w, t, c)) :
-    refinedAbsBlock i a (m + n) = (v + w, s + t, c) := by
-  rw [refined_abs_block_append, h₁]
-  dsimp only
-  rw [h₂]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -87,27 +87,4 @@ theorem quarter_centered_gap_of_endpoint {a b r L Q s t : ℝ} (ha : 34 ≤ a) (
       (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 * (108 / 1000) by norm_num only)
   linarith only [hres, hend, hlin, hroot, hcert]
 
-/-- An improved Euler-prefix bound shifts the endpoint residual by a constant.
-The same monotonicity argument certifies the shifted gap throughout `[a,b]`. -/
-theorem quarter_centered_gap_of_prefix {a b r L Q s t P : ℝ} (ha : 34 ≤ a) (har : a ≤ r)
-    (hrb : r ≤ b) (hlog : Real.log (a ^ 2) ≤ L) (hpow : (a ^ 2) ^ (-(27 / 25 : ℝ)) ≤ Q) (hs : 0 < s)
-    (hsqrt : s ≤ Real.sqrt a) (ht : Real.sqrt b ≤ t)
-    (hcert :
-      quarterCenteredEndpoint a L Q s - 4 * (P - (223 / 125 : ℝ) * (27 / 25 : ℝ) ^ 5) ≤
-        (27 / 25 : ℝ) ^ 5 * (24439 / 50000 : ℝ) * b - (3 / 4 : ℝ) * b -
-          (27 / 25 : ℝ) ^ 5 * (108 / 1000 : ℝ) * t) :
-    quarterCenteredResidual r - 4 * (P - (223 / 125 : ℝ) * (27 / 25 : ℝ) ^ 5) ≤
-      (27 / 25 : ℝ) ^ 5 * (24439 / 50000 : ℝ) * r - (3 / 4 : ℝ) * r -
-        (27 / 25 : ℝ) ^ 5 * (108 / 1000 : ℝ) * Real.sqrt r := by
-  have hr : (34 : ℝ) ≤ r := ha.trans har
-  have hres := quarter_centered_residual_antitone ha hr har
-  have hend := quarter_centered_endpoint ha hlog hpow hs hsqrt
-  have hlin :=
-    mul_le_mul_of_nonpos_left hrb
-      (show (27 / 25 : ℝ) ^ 5 * (24439 / 50000 : ℝ) - 3 / 4 ≤ 0 by norm_num only)
-  have hroot :=
-    mul_le_mul_of_nonneg_left ((Real.sqrt_le_sqrt hrb).trans ht)
-      (show (0 : ℝ) ≤ (27 / 25 : ℝ) ^ 5 * (108 / 1000) by norm_num only)
-  linarith only [hres, hend, hlin, hroot, hcert]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

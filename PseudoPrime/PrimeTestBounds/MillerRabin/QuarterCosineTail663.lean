@@ -139,24 +139,4 @@ theorem quarter_scaled_cosine_cap_663 {p q k : ℕ} [NeZero p] [NeZero q] [NeZer
   rw [hadd, quarter_cosine_tail_eq_663 a b c hX]
   exact add_le_add (quarter_cosine_core_cap_663 hRH t) le_rfl
 
-/-- Specialize the independent conductor radius to the quarter-square radius. -/
-theorem quarter_three_cosine_cap_663 {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
-    {a : DirichletCharacter ℂ p} {b : DirichletCharacter ℂ q} {c : DirichletCharacter ℂ k}
-    (ha : a.IsPrimitive ∧ a ≠ 1 ∧ a⁻¹ = a ∧ a.Even) (hb : b.IsPrimitive ∧ b ≠ 1 ∧ b⁻¹ = b ∧ b.Even)
-    (hc : c.IsPrimitive ∧ c ≠ 1 ∧ c⁻¹ = c ∧ c.Even) (hRH : RiemannHypothesis) {r : ℝ} (hr : 328 ≤ r)
-    (hL : Real.log p + Real.log q + Real.log k = 4 * r)
-    (hpa : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → a n = 1)
-    (hpb : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → b n = 1)
-    (hpc : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → c n = 1) :
-    quarterAuxMix663
-        (fun t ↦
-          quarterCosineContour656 a |(t : ℝ)| + quarterCosineContour656 b |(t : ℝ)| +
-            quarterCosineContour656 c |(t : ℝ)|) ≤
-      quarterAuxMix663 quarterConductorProfile663 * r - 3.64052193 +
-        ∑' n : { n : ℕ // ⌊r ^ 2⌋₊ < n },
-          (3 - ((a n.val).re + (b n.val).re + (c n.val).re)) *
-            (ArithmeticFunction.vonMangoldt n.val / (n.val : ℝ) ^ (8 / 5 : ℝ)) *
-            (quarterProfile663 (Real.log n.val) - quarterAuxProfile656 (Real.log n.val)) := by
-  exact quarter_scaled_cosine_cap_663 ha hb hc hRH hr hL hpa hpb hpc
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

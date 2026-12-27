@@ -110,30 +110,4 @@ theorem quarter_scaled_forward_663 {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k
     quarter_single_forward_663 hq hG hb.1 hb.2.1 hr hpb,
     quarter_single_forward_663 hk hG hc.1 hc.2.1 hr hpc]
 
-/-- Specialize the independent conductor radius to the quarter-square radius. -/
-theorem quarter_three_forward_663 {p q k : ℕ} [NeZero p] [NeZero q] [NeZero k]
-    {a : DirichletCharacter ℂ p} {b : DirichletCharacter ℂ q} {c : DirichletCharacter ℂ k}
-    (ha : a.IsPrimitive ∧ a ≠ 1 ∧ a⁻¹ = a ∧ a.Even) (hb : b.IsPrimitive ∧ b ≠ 1 ∧ b⁻¹ = b ∧ b.Even)
-    (hc : c.IsPrimitive ∧ c ≠ 1 ∧ c⁻¹ = c ∧ c.Even) (hp : 2 ≤ p) (hq : 2 ≤ q) (hk : 2 ≤ k)
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) {r : ℝ} (hr : 328 ≤ r)
-    (hL : Real.log p + Real.log q + Real.log k = 4 * r)
-    (hpa : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → a n = 1)
-    (hpb : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → b n = 1)
-    (hpc : ∀ n : ℕ, n.Prime → (n : ℝ) ≤ r ^ 2 → c n = 1) :
-    (∑' n, quarterKernel656.summand a (r ^ 2) n).re +
-        (∑' n, quarterKernel656.summand b (r ^ 2) n).re +
-        (∑' n, quarterKernel656.summand c (r ^ 2) n).re +
-        (quarterShiftedForward663 a r + quarterShiftedForward663 b r +
-          quarterShiftedForward663 c r) +
-        3.64052193 ≤
-      quarterCosineContour656 a 0 + quarterCosineContour656 b 0 + quarterCosineContour656 c 0 +
-        ((contourRemainder656 a (r ^ 2)).re + (contourRemainder656 b (r ^ 2)).re +
-          (contourRemainder656 c (r ^ 2)).re) +
-        quarterAuxMix663 quarterConductorProfile663 * r +
-        ∑' n : { n : ℕ // ⌊r ^ 2⌋₊ < n },
-          (3 - ((a n.val).re + (b n.val).re + (c n.val).re)) *
-            (ArithmeticFunction.vonMangoldt n.val / (n.val : ℝ) ^ (8 / 5 : ℝ)) *
-            (quarterProfile663 (Real.log n.val) - quarterAuxProfile656 (Real.log n.val)) := by
-  exact quarter_scaled_forward_663 ha hb hc hp hq hk hG hr hL hpa hpb hpc
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -55,42 +55,6 @@ theorem quarter_profile_smooth (n : ℕ) {v : ℝ → ℝ} {t : ℝ} (ht : 0 < t
     | exact ht.ne'
     | exact (Real.sqrt_pos.mpr ht).ne')
 
-/-- On any positive subinterval of the support, the principal sum has an exact
-Abel formula with both endpoint atoms and the psi-weighted derivative integral. -/
-theorem quarter_principal_abel_570 {X a b : ℝ} (hX : 0 < X) (ha : 0 < a) (hab : a ≤ b)
-    (hb : Real.log (b / X) ≤ 14 / 5) :
-    (∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊, (quarterKernel570.summand (1 : DirichletCharacter ℂ 1) X n).re) =
-      quarterWeight570 X b * Chebyshev.psi b - quarterWeight570 X a * Chebyshev.psi a -
-        ∫ t in a..b, deriv (quarterWeight570 X) t * Chebyshev.psi t := by
-  have hc {t : ℝ} (ht : 0 < t) : ContDiffAt ℝ 1 (quarterWeight570 X) t := by
-    unfold quarterWeight570
-    dsimp only
-    apply quarter_profile_smooth 1 ht
-    fun_prop (disch :=
-      first
-      | exact div_ne_zero ht.ne' hX.ne'
-      | exact hX.ne')
-  have hd (t : ℝ) (ht : t ∈ Set.Icc a b) := hc (ha.trans_le ht.1)
-  have hder : ContinuousOn (deriv (quarterWeight570 X)) (Set.Icc a b) := by
-    have hu : ContDiffOn ℝ 1 (quarterWeight570 X) (Set.Ioi 0) := fun t ht ↦ (hc ht).contDiffWithinAt
-    exact
-      (hu.continuousOn_deriv_of_isOpen isOpen_Ioi (by decide)).mono (fun t ht ↦ ha.trans_le ht.1)
-  have hh :=
-    sum_mul_eq_sub_sub_integral_mul ArithmeticFunction.vonMangoldt ha.le hab
-      (fun t ht ↦ (hd t ht).differentiableAt (by decide)) hder.integrableOn_Icc
-  rw [← intervalIntegral.integral_of_le hab] at hh
-  simp only [← Chebyshev.psi_eq_sum_Icc] at hh
-  rw [← hh]
-  apply Finset.sum_congr rfl
-  intro n hn
-  have hn0 := Nat.zero_lt_of_lt (Finset.mem_Ioc.mp hn).1
-  have hnb := (Nat.le_floor_iff (ha.le.trans hab)).mp (Finset.mem_Ioc.mp hn).2
-  exact
-    quarter_summand_570 hX hn0
-      ((Real.log_le_log (div_pos (Nat.cast_pos.mpr hn0) hX)
-            (div_le_div_of_nonneg_right hnb hX.le)).trans
-        hb)
-
 /-- Terms beyond X exp(14/5) vanish, so the full real principal series is a finite sum. -/
 theorem quarter_principal_finite_570 {X : ℝ} (hX : 0 < X) :
     (∑' n : ℕ, (quarterKernel570.summand (1 : DirichletCharacter ℂ 1) X n).re) =
@@ -113,41 +77,6 @@ theorem quarter_principal_finite_570 {X : ℝ} (hX : 0 < X) :
     LLS.PaperStatements.rationalPole_transform _ _ _ _ hp, Analysis.rationalPoleProfile,
     ite_eq_right (fun h ↦ (not_lt_of_ge h.2) (by linarith only [hlog]))]
   simp only [Complex.ofReal_zero, mul_zero, Complex.zero_re]
-
-/-- For scales at least one, the difference between four cutoff sums and the full series
-is exactly a psi boundary and two first-derivative integrals on the kernel support. -/
-theorem quarter_combined_abel_570 {X : ℝ} (hX : 1 ≤ X) :
-    let B := X * Real.exp (14 / 5)
-    let S := fun n : ℕ ↦ (quarterKernel570.summand (1 : DirichletCharacter ℂ 1) X n).re
-    4 * (∑ n ∈ Finset.Ioc 0 ⌊X⌋₊, S n) - (∑' n : ℕ, S n) =
-      4 * quarterWeight570 X X * Chebyshev.psi X -
-          4 * (∫ t in (1 / 2 : ℝ)..X, deriv (quarterWeight570 X) t * Chebyshev.psi t) +
-        ∫ t in (1 / 2 : ℝ)..B, deriv (quarterWeight570 X) t * Chebyshev.psi t := by
-  intro B S
-  have hx := zero_lt_one.trans_le hX
-  have hxB : X ≤ B := le_mul_of_one_le_right hx.le (Real.one_le_exp (by norm_num only))
-  have hlog : Real.log (B / X) = 14 / 5 := by
-    rw [show B / X = Real.exp (14 / 5) by
-        dsimp only [B]; rw [mul_div_cancel_left₀ _ hx.ne'],
-      Real.log_exp]
-  have hu :=
-    quarter_principal_abel_570 hx (by norm_num only : (0 : ℝ) < 1 / 2)
-      ((by norm_num only : (1 / 2 : ℝ) ≤ 1).trans hX)
-      (by
-        rw [div_self hx.ne', Real.log_one]; norm_num only)
-  have hf :=
-    quarter_principal_abel_570 hx (by norm_num only : (0 : ℝ) < 1 / 2)
-      ((by norm_num only : (1 / 2 : ℝ) ≤ 1).trans (hX.trans hxB)) hlog.le
-  have hfloor : ⌊(1 / 2 : ℝ)⌋₊ = 0 := Nat.floor_eq_zero.mpr (by norm_num only)
-  have hz : Chebyshev.psi (1 / 2 : ℝ) = 0 := by
-    rw [Chebyshev.psi_eq_sum_Icc]
-    simp only [hfloor, Finset.Icc_self, Finset.sum_singleton, ArithmeticFunction.map_zero]
-  have hw : quarterWeight570 X B = 0 := by
-    norm_num only [quarterWeight570, hlog, zero_pow, zero_mul, mul_zero, zero_div]
-  dsimp only [S]
-  rw [quarter_principal_finite_570 hx]
-  norm_num only [hfloor, hw, hz, zero_mul, mul_zero, sub_zero, zero_sub] at hu hf
-  linarith only [hu, hf]
 
 private theorem quarter_weight_smooth {X : ℝ} (hX : 0 < X) :
     let W := quarterWeight570 X
@@ -343,37 +272,6 @@ theorem quarter_support_jet_570 {X : ℝ} (hx : 0 < X) :
     first
     | exact div_ne_zero hb.ne' hx.ne'
     | exact hx.ne')
-
-/-- The difference of four cutoff sums and the full series equals two log-weighted
-Mangoldt integrals with only the endpoint terms at X surviving. -/
-theorem quarter_combined_log_570 {X : ℝ} (hX : 1 ≤ X) :
-    let B := X * Real.exp (14 / 5)
-    let S := fun n : ℕ ↦ (quarterKernel570.summand (1 : DirichletCharacter ℂ 1) X n).re
-    let W := quarterWeight570 X
-    let P := fun t ↦ t * deriv W t
-    let M := AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum
-    4 * (∑ n ∈ Finset.Ioc 0 ⌊X⌋₊, S n) - (∑' n : ℕ, S n) =
-      4 * (∫ t in (1 : ℝ)..X, M t * deriv P t) - (∫ t in (1 : ℝ)..B, M t * deriv P t) -
-          4 * P X * M X +
-        4 * W X * Chebyshev.psi X := by
-  intro B S W P M
-  have hx := zero_lt_one.trans_le hX
-  have hb :=
-    hX.trans (le_mul_of_one_le_right hx.le (Real.one_le_exp (by norm_num only : (0 : ℝ) ≤ 14 / 5)))
-  have hlog : Real.log (B / X) = 14 / 5 := by
-    dsimp only [B]
-    rw [mul_div_cancel_left₀ _ hx.ne', Real.log_exp]
-  have hf := quarter_log_integral_570 hx hb hlog.le
-  obtain ⟨hw, hd⟩ := quarter_support_jet_570 hx
-  dsimp only at hf
-  rw [hd, hw, mul_zero, zero_mul, sub_zero, zero_mul, add_zero] at hf
-  have hu :=
-    quarter_log_integral_570 hx hX
-      (by
-        rw [div_self hx.ne', Real.log_one]; norm_num only)
-  dsimp only [S, W, P, M, B]
-  rw [quarter_principal_finite_570 hx, hf, hu]
-  ring
 
 /-- Evaluate the linear and logarithmic main terms in the double Abel integral.
 The free coefficient c can be specialized to log(2 pi) for the centered remainder. -/

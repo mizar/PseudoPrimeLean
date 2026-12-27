@@ -8,6 +8,8 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedAbelInterval
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import PseudoPrime.Analysis.LogPowerTailIntegral
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.PowerLogMomentLimit
@@ -45,18 +47,6 @@ private theorem euler_poly_deriv_continuous (P : Polynomial ℝ) (σ : ℝ) {a b
     h.neg.continuousWithinAt.congr
       (fun v hv ↦ (euler_poly_weight_deriv P σ (ha.trans_le hv.1)).deriv)
       (euler_poly_weight_deriv P σ hp).deriv
-
-/-- Centered Abel summation over a finite positive interval for the polynomial weight. -/
-public theorem euler_poly_centered_abel (P : Polynomial ℝ) (σ : ℝ) {a b : ℝ} (ha : 0 < a)
-    (hab : a ≤ b) :
-    let f := fun t : ℝ ↦ t ^ (-σ) * P.eval (Real.log t)
-    (∑ n ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊, ArithmeticFunction.vonMangoldt n * f n) - (∫ t in a..b, f t) =
-      (Chebyshev.psi b - b) * f b - (Chebyshev.psi a - a) * f a -
-        ∫ t in a..b, (Chebyshev.psi t - t) * deriv f t := by
-  exact
-    AnalyticNumberTheory.Arithmetic.mangoldt_centered_abel_interval ha.le hab
-      (fun _ ht ↦ (euler_poly_weight_deriv P σ (ha.trans_le ht.1)).differentiableAt)
-      (euler_poly_deriv_continuous P σ ha).integrableOn_Icc
 
 /-- The polynomial tail weight is integrable at a cutoff at least one when `r > 0`. -/
 public theorem euler_poly_integrable (P : Polynomial ℝ) {a r : ℝ} (ha : 1 ≤ a) (hr : 0 < r) :

@@ -460,15 +460,6 @@ theorem refined_appendix_unshifted_mass_eq :
       refined_appendix_positive_mass.1,
     refined_appendix_negative_mass.2, refined_appendix_positive_mass.2, add_right_comm]
 
-/-- The integer Horner bound and rational gain certificate jointly bound
-the unshifted weighted integral of the Appendix A envelope. -/
-theorem refined_appendix_unshifted_mass_lower :
-    (refinedMassFixedInterval.lower : ℝ) / refinedMassScale / (18 * 10240 ^ 2 * (10 ^ 15) ^ 2) +
-        (refinedSplineMassGain : ℝ) ≤
-      ∫ u in (-13 / 2 : ℝ)..50, Real.exp (-u / 2) * refinedAppendixUnshifted u := by
-  rw [refined_appendix_unshifted_mass_eq, ← refined_appendix_gain_parent_eq]
-  exact add_le_add refined_mass_fixed_sum_lower refined_appendix_mass_gain_le
-
 /-- The left edge has the zero value of the original convolution. -/
 private theorem refined_appendix_left_zero :
     refinedAppendixEnvelope (155 / 10 ^ 8 - 13 / 2) = 0 := by

@@ -528,22 +528,6 @@ private theorem high_major_integral :
   rw [MeasureTheory.integral_const_mul]
   rw [← major_integral_formula (by norm_num only : (1 : ℝ) ≤ 1000000) 2]
 
-/-- Evaluate both K197 majorants at their exact cutoffs below one million.
-Only logarithms and rational powers remain in the resulting error bound. -/
-theorem gaussian_abel_error_formula_197 {x : ℝ} (hx : 1 ≤ x) (hU : x ≤ 1000000) :
-    gaussianAbelError197 x =
-      (4 / 5) *
-          (x ^ (-(11 / 10) : ℝ) *
-            (3.299 * Analysis.logPowerTailPoly (11 / 10) 2 (Real.log x) -
-                60.513 * Analysis.logPowerTailPoly (11 / 10) 1 (Real.log x) +
-              273.07875 * Analysis.logPowerTailPoly (11 / 10) 0 (Real.log x))) +
-        (1 / 24) *
-          ((1000000 : ℝ) ^ (-(11 / 10) : ℝ) *
-            (3.299 * Analysis.logPowerTailPoly (11 / 10) 4 (Real.log 1000000) -
-                60.513 * Analysis.logPowerTailPoly (11 / 10) 3 (Real.log 1000000) +
-              273.07875 * Analysis.logPowerTailPoly (11 / 10) 2 (Real.log 1000000))) := by
-  rw [gaussianAbelError197, max_eq_right hU, finite_major_integral hx, high_major_integral]
-
 private theorem abel_major_poly_bound {z l u : ℝ} (hl : 0 ≤ l) (hz : z ∈ Set.Icc l u) (k : ℕ) :
     3.299 * Analysis.logPowerTailPoly (11 / 10) (k + 2) z -
           60.513 * Analysis.logPowerTailPoly (11 / 10) (k + 1) z +

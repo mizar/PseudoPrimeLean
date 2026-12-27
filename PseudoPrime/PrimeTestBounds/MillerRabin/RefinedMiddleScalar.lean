@@ -55,23 +55,6 @@ private theorem mid_log_left : (4.04502125 : ℝ) ≤ Real.log 57.1124 := by
     _ ≤ (1.658025864233909353 : ℝ) ^ 8 := pow_le_pow_left₀ (Real.exp_pos _).le h 8
     _ ≤ _ := by norm_num only
 
-private theorem mid_log_right_lo : (4.04502300 : ℝ) ≤ Real.log 57.1125 := by
-  apply (Real.le_log_iff_exp_le (by norm_num only)).mpr
-  let x : ℝ := 4.04502300 / 8
-  have hx : 0 ≤ x := by norm_num only [x]
-  have h :=
-    mid_exp_upper (x := x) (u := 1.658026226927106824)
-      (by
-        rw [abs_of_nonneg hx]; norm_num only [x])
-      (by
-        rw [midExpError, abs_of_nonneg hx]
-        norm_num only [x, midExp24, Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial])
-  calc
-    _ = Real.exp ((8 : ℕ) * x) := congrArg Real.exp (by norm_num only [x])
-    _ = Real.exp x ^ 8 := Real.exp_natCast_mul 8 x
-    _ ≤ (1.658026226927106824 : ℝ) ^ 8 := pow_le_pow_left₀ (Real.exp_pos _).le h 8
-    _ ≤ _ := by norm_num only
-
 private theorem mid_log_right_hi : Real.log 57.1125 ≤ (4.04502301 : ℝ) := by
   apply (Real.log_le_iff_le_exp (by norm_num only)).mpr
   let x : ℝ := 4.04502301 / 8
@@ -149,45 +132,6 @@ private theorem mid_slope_right_neg : refinedMidTailSlope 57.1125 < 0 := by
         (by norm_num only [midK] : midK 57.1125 4.04502301 ≤ 0))
   unfold midK at hp ⊢
   nlinarith only [hp, (Real.exp_pos (-(57.1125 : ℝ) / 2)).le]
-
-private theorem mid_quadratic_mono {s u : ℝ} (hs : 0 < s) (hsu : s ≤ u) :
-    s * (s - Real.log s) ≤ u * (u - Real.log u) := by
-  have hu := hs.trans_le hsu
-  have hlog := Real.log_le_sub_one_of_pos (div_pos hu hs)
-  rw [Real.log_div hu.ne' hs.ne'] at hlog
-  have hmul := mul_le_mul_of_nonneg_left hlog hs.le
-  rw [mul_sub s, mul_sub s, mul_div_left_comm, div_self hs.ne', mul_one] at hmul
-  have hfac : 0 ≤ u + s - Real.log u - 1 := by linarith only [Real.log_le_sub_one_of_pos hu, hs]
-  have hprod := mul_nonneg (sub_nonneg.mpr hsu) hfac
-  nlinarith only [hmul, hprod]
-
-private theorem mid_peak_band {s : ℝ} (hs : s ∈ Set.Icc (57.1124 : ℝ) 57.1125) :
-    refinedMidTailValue s < 0.000000000004722681 := by
-  have hs0 : 0 < s := (by norm_num only : (0 : ℝ) < 57.1124).trans_le hs.1
-  have hE :=
-    (Real.exp_le_exp.mpr (by linarith only [hs.1] : -s / 2 ≤ -(57.1124 : ℝ) / 2)).trans
-      mid_exp_left_hi
-  have hslog : (57.1125 : ℝ) * (57.1125 - Real.log 57.1125) ≤ 57.1125 * (57.1125 - 4.04502300) := by
-    linarith only [mid_log_right_lo]
-  have hA : 0 ≤ refinedMidScalarA :=
-    (by norm_num only : (0 : ℝ) ≤ 0.05455035674474712633).trans mid_a_lower
-  have hprod :=
-    (mul_le_mul_of_nonneg_left ((mid_quadratic_mono hs0 hs.2).trans hslog) hA).trans
-      (mul_le_mul_of_nonneg_right mid_a_upper (by norm_num only))
-  have hB : refinedMidTailFactor s ≤ 11.9121094 := by
-    unfold refinedMidTailFactor
-    linarith only [hE, hprod]
-  calc
-    _ ≤ Real.exp (-s / 2) * 11.9121094 := mul_le_mul_of_nonneg_left hB (Real.exp_pos _).le
-    _ ≤ 0.0000000000003964605 * 11.9121094 := mul_le_mul_of_nonneg_right hE (by norm_num only)
-    _ < _ := by norm_num only
-
-/-- On `S ≥ 50`, the damped upper factor is below `4.722681 × 10⁻¹²`.
-The rational band `[57.1124, 57.1125]` brackets the change in sign of its derivative. -/
-theorem refined_mid_tail_scalar_lt {s : ℝ} (hs : 50 ≤ s) :
-    refinedMidTailValue s < 0.000000000004722681 :=
-  refined_mid_tail_lt_of_peak_band (by norm_num only) (by norm_num only) hs mid_slope_left_pos.le
-    mid_slope_right_neg.le (fun _ hx ↦ mid_peak_band hx)
 
 /-- The certified slope at `57.1125` gives the decreasing side of the
 tail comparison used to transfer an entrance comparison to a half-line. -/
@@ -275,18 +219,6 @@ noncomputable def refinedMidFactor (s : ℝ) : ℝ :=
     -153.32 + 120 / (3 * Real.sqrt 0.2699) + 8.96 * (28.252 - s) + 156 * Real.exp (-s / 2) +
       refinedMidScalarA * (s * (s - Real.log s))
   else refinedMidTailFactor s + (5.12 / (3 * Real.sqrt 0.2699)) * max (50 - s) 0
-
-private theorem mid_low_factor_lt {s : ℝ} (hs : 23 ≤ s) (ht : s < 28.25) :
-    refinedMidFactor s < -3.7 := by
-  rw [refinedMidFactor, ite_eq_left ht]
-  have hterm : (120 : ℝ) / (3 * Real.sqrt 0.2699) ≤ 77.1 := by
-    apply
-      (div_le_iff₀
-          (mul_pos (by norm_num only)
-            ((by norm_num only : (0 : ℝ) < 0.519).trans_le mid_sqrt_bound))).mpr
-    linarith only [mid_sqrt_bound]
-  have hchord := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hs) (sub_nonpos.mpr ht.le)
-  nlinarith only [hterm, hchord, hs, mid_exp_small hs, mid_quadratic_upper hs]
 
 private theorem mid_conductor_rate_le : (5.12 : ℝ) / (3 * Real.sqrt 0.2699) ≤ 3.3 := by
   apply
@@ -446,42 +378,6 @@ theorem refined_scaled_gap_of_root_lower {c L N r E : ℝ} (hc : 0 < c) (hL : 0 
     _ = _ := by
       rw [← hDiv]; ring
 
-/-- For every `S ≥ 23`, the damped piecewise factor is below `4.722681 × 10⁻¹²`.
-It is negative below `50`; above `50` the certified peak band gives the bound. -/
-theorem refined_mid_scalar_lt {s : ℝ} (hs : 23 ≤ s) :
-    Real.exp (-s / 2) * refinedMidFactor s < 0.000000000004722681 := by
-  rcases lt_or_ge s 28.25 with h28 | h28
-  · exact
-      (mul_neg_of_pos_of_neg (Real.exp_pos _)
-            ((mid_low_factor_lt hs h28).trans (by norm_num only : (-3.7 : ℝ) < 0))).trans
-        (by norm_num only)
-  rcases le_or_gt s 50 with h50 | h50
-  · exact
-      (mul_neg_of_pos_of_neg (Real.exp_pos _)
-            ((mid_between_factor_lt h28 h50).trans (by norm_num only : (-20 : ℝ) < 0))).trans
-        (by norm_num only)
-  rw [refinedMidFactor, ite_eq_right (not_lt.mpr h28), max_eq_right (sub_nonpos.mpr h50.le),
-    mul_zero, add_zero]
-  exact refined_mid_tail_scalar_lt h50.le
-
-/-- For `S ≥ 23` and the exact squared norm of the refined spline, the scalar comparison
-is strict at coefficient `0.270061275890754`. The left side uses the uniform peak bound;
-a rational lower bound for the square root suffices on the right. -/
-theorem refined_mid_global_gap {s N : ℝ} (hs : 23 ≤ s)
-    (hN : N = 10937248049524429650639079311813681 / 5120000000000000000000000000000000) :
-    Real.exp (-s / 2) * refinedMidFactor s <
-      N * (1.28285503593182889755 - 2 / (3 * Real.sqrt 0.270061275890754)) := by
-  apply (refined_mid_scalar_lt hs).trans
-  have hsqrt : (0.51967420167904621509092024155 : ℝ) ≤ Real.sqrt 0.270061275890754 := by
-    apply (Real.le_sqrt (by norm_num only) (by norm_num only)).mpr
-    norm_num only
-  have hcut :
-    (2 : ℝ) / (3 * Real.sqrt 0.270061275890754) ≤ 2 / (3 * 0.51967420167904621509092024155) :=
-    div_le_div_of_nonneg_left (by norm_num only) (by norm_num only)
-      (mul_le_mul_of_nonneg_left hsqrt (by norm_num only))
-  rw [hN]
-  linarith only [hcut]
-
 /-- The logarithmic prime cutoff is at least `23` for coefficients at least `0.270061`
 and log-inputs at least `245354`. An upper bound for `exp 23` proves this at the left endpoints. -/
 theorem refined_mid_log_ge {c L : ℝ} (hc : 0.270061 ≤ c) (hL : 245354 ≤ L) :
@@ -495,15 +391,6 @@ theorem refined_mid_log_ge {c L : ℝ} (hc : 0.270061 ≤ c) (hL : 245354 ≤ L)
     _ ≤ (2.7182818286 : ℝ) ^ 23 := pow_le_pow_left₀ (Real.exp_pos _).le Real.exp_one_lt_d9.le 23
     _ ≤ (0.270061 : ℝ) * (245354 : ℝ) ^ 2 := by norm_num only
     _ ≤ _ := mul_le_mul hc (pow_le_pow_left₀ (by norm_num only) hL 2) (sq_nonneg _) hc0.le
-
-/-- The strict comparison at the refined global coefficient holds at the logarithmic prime
-cutoff whenever `L ≥ 245354` and `N` is the certified squared norm. -/
-theorem refined_mid_global_log_gap {L N : ℝ} (hL : 245354 ≤ L)
-    (hN : N = 10937248049524429650639079311813681 / 5120000000000000000000000000000000) :
-    let s := Real.log ((0.270061275890754 : ℝ) * L ^ 2)
-    Real.exp (-s / 2) * refinedMidFactor s <
-      N * (1.28285503593182889755 - 2 / (3 * Real.sqrt 0.270061275890754)) :=
-  refined_mid_global_gap (refined_mid_log_ge (by norm_num only) hL) hN
 
 private theorem mid_exp_at_left_bound : Real.exp (28.25 / 2 : ℝ) ≤ 1370000 := by
   let x : ℝ := 28.25 / 32
@@ -521,14 +408,6 @@ private theorem mid_exp_at_left_bound : Real.exp (28.25 / 2 : ℝ) ≤ 1370000 :
     _ ≤ (2.418 : ℝ) ^ 16 := pow_le_pow_left₀ (Real.exp_pos _).le h 16
     _ ≤ _ := by norm_num only
 
-private theorem mid_left_factor_lt {s : ℝ} (hs : 23 ≤ s) (ht : s ≤ 28.25) :
-    refinedMidFactor s < -3.7 := by
-  rcases lt_or_ge s 28.25 with h | h
-  · exact mid_low_factor_lt hs h
-  exact
-    (mid_between_factor_lt h (ht.trans (by norm_num only))).trans
-      (by norm_num only : (-20 : ℝ) < -3.7)
-
 private theorem mid_left_margin_ge {c N : ℝ} (hc : 0.270061 ≤ c) (hN0 : 0 ≤ N) (hNhi : N ≤ 2.2) :
     (-0.000001452 : ℝ) ≤ N * (1.28285503593182889755 - 2 / (3 * Real.sqrt c)) := by
   have hroot : (0.51967393623 : ℝ) ≤ Real.sqrt c := by
@@ -542,26 +421,6 @@ private theorem mid_left_margin_ge {c N : ℝ} (hc : 0.270061 ≤ c) (hN0 : 0 �
   have hp := mul_le_mul_of_nonpos_left hNhi (by norm_num only : (-0.00000066 : ℝ) ≤ 0)
   have hmul := mul_le_mul_of_nonneg_left hm hN0
   linarith only [hp, hmul]
-
-/-- For `23 ≤ S ≤ 28.25`, the scalar comparison holds for every coefficient at least
-`0.270061` and each norm in `[0, 2.2]`. A uniform negative bound for the damped
-factor suffices even when the normalized mass margin is negative. -/
-theorem refined_mid_left_gap {s c N : ℝ} (hs : 23 ≤ s) (ht : s ≤ 28.25) (hc : 0.270061 ≤ c)
-    (hN0 : 0 ≤ N) (hNhi : N ≤ 2.2) :
-    Real.exp (-s / 2) * refinedMidFactor s <
-      N * (1.28285503593182889755 - 2 / (3 * Real.sqrt c)) := by
-  have he : 1 / (1370000 : ℝ) ≤ Real.exp (-s / 2) := by
-    rw [neg_div, Real.exp_neg, ← one_div]
-    exact
-      one_div_le_one_div_of_le (Real.exp_pos _)
-        ((Real.exp_le_exp.mpr (div_le_div_of_nonneg_right ht (by norm_num only))).trans
-          mid_exp_at_left_bound)
-  calc
-    _ < Real.exp (-s / 2) * (-3.7) :=
-      mul_lt_mul_of_pos_left (mid_left_factor_lt hs ht) (Real.exp_pos _)
-    _ ≤ 1 / (1370000 : ℝ) * (-3.7) := mul_le_mul_of_nonpos_right he (by norm_num only)
-    _ < -0.000001452 := by norm_num only
-    _ ≤ _ := mid_left_margin_ge hc hN0 hNhi
 
 private theorem mid_low_credit_le {s B E : ℝ} (hB : Real.exp (s / 2) ≤ B)
     (hE : -0.999 - 3 * (s - 23) ≤ E) (hE₀ : E ≤ 0) :

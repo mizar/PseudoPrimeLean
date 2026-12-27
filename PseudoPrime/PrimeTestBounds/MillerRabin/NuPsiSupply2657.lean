@@ -22,9 +22,4 @@ public theorem psi81_abs_before2657 {x : ℝ} (hl : 17 ≤ x) (hr : x < 2657) :
   have h := AnalyticNumberTheory.JointChebyshev.theta_entry.2 x hx hr
   linarith only [h, Real.sqrt_nonneg x]
 
-/-- The lower side of the two-sided Chebyshev error on [17, 2657). -/
-public theorem psi81_before2657 {x : ℝ} (hl : 17 ≤ x) (hr : x < 2657) :
-    x - (81 / 100 : ℝ) * Real.sqrt x ≤ Chebyshev.psi x := by
-  linarith only [(abs_le.mp (psi81_abs_before2657 hl hr)).1]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

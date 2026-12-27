@@ -291,21 +291,6 @@ theorem quarter_cosine_decompose_644 {q : ℕ} [NeZero q] {χ : DirichletCharact
   simp only [quarterPairedEuler644, quarterSymmetricSum644, div_inv_eq_mul, H] at h ⊢
   linarith only [h, hd]
 
-/-- Under GRH, the cosine-weighted zero mass for an even primitive
-self-inverse nonprincipal character equals the xi contour, conductor,
-and paired Euler difference after subtracting the two residues. -/
-theorem quarter_cosine_zero_split_644 {q : ℕ} [NeZero q] (hq : 2 ≤ q) {χ : DirichletCharacter ℂ q}
-    (hG : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hp : χ.IsPrimitive) (hn : χ ≠ 1)
-    (hi : χ⁻¹ = χ) (he : χ.Even) {X b : ℝ} (hx : 0 < X) (hb : 0 ≤ b) :
-    let H := fun p : ℝ ↦ (quarterSymmetricKernel644 (p : ℂ) * (Real.exp b : ℂ) ^ (p : ℂ)).re
-    (∑' ρ, ‖quarterKernel644.oscillatingZeroTerm χ X ρ‖ * Real.cos (b * ρ.im)) =
-      quarterCosineXi644 b + Real.log q * threeShiftG122 b / 4 + quarterPairedEuler644 χ b -
-        H (-1 / 2) -
-        H (1 / 2) := by
-  exact
-    (quarter_cosine_contour_644 hq hG hp hn hx hb).trans
-      (quarter_cosine_decompose_644 hp hn hi he hb)
-
 /-- At a common frequency, three even primitive self-inverse nonprincipal
 characters that are one on primes through `X` have one combined Euler tail.
 The common xi and residue terms occur three times. -/

@@ -347,50 +347,6 @@ theorem central_gamma_pair_eq_570 {q : ℕ} [NeZero q] (χ : DirichletCharacter 
   simp only [reflectedGammaIntegrand570, gammaIntegrand570, zero_add, mul_comm Complex.I, hγ]
   ring
 
-/-- For an even character, the paired central Gamma contribution is the
-integral of twice the real logarithmic derivative against the complex kernel. -/
-theorem central_gamma_pair_real_570 {q : ℕ} (χ : DirichletCharacter ℂ q) (he : χ.Even) (x : ℝ) :
-    centralGammaPair570 χ x =
-      ((1 / (2 * Real.pi) : ℝ) : ℂ) *
-        (∫ t : ℝ,
-          (((2 : ℝ) * (logDeriv χ.gammaFactor (Complex.I * t + 1 / 2)).re : ℝ) : ℂ) *
-            (quarterKernel570.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t))) := by
-  unfold centralGammaPair570
-  apply congrArg (fun z : ℂ ↦ ((1 / (2 * Real.pi) : ℝ) : ℂ) * z)
-  apply MeasureTheory.integral_congr_ae
-  apply MeasureTheory.ae_of_all
-  intro t
-  dsimp only
-  have hs : star (Complex.I * (t : ℂ) + 1 / 2) = 1 / 2 - Complex.I * t := by
-    simp only [Complex.star_def, map_add, map_mul, Complex.conj_I, Complex.conj_ofReal, map_div₀,
-      map_one, map_ofNat]
-    ring
-  rw [← hs, refined_even_gamma_logDeriv_conj χ he]
-  congr 1
-  apply Complex.ext
-  · simp only [Complex.add_re, Complex.star_def, Complex.conj_re, Complex.ofReal_re]
-    ring
-  · simp only [Complex.add_im, Complex.star_def, Complex.conj_im, Complex.ofReal_im]
-    ring
-
-/-- The even central Gamma pair is exactly the digamma integral appearing in
-the refined paper formula, with the kernel's normalization retained. -/
-theorem central_gamma_pair_digamma_570 {q : ℕ} (χ : DirichletCharacter ℂ q) (he : χ.Even) (x : ℝ) :
-    centralGammaPair570 χ x =
-      ((1 / (2 * Real.pi) : ℝ) : ℂ) *
-        (∫ t : ℝ,
-          (((Complex.digamma (((1 / 4 : ℝ) : ℂ) + Complex.I * (t / 2 : ℝ))).re - Real.log Real.pi :
-                ℝ) :
-              ℂ) *
-            (quarterKernel570.function (Complex.I * t) * (x : ℂ) ^ (Complex.I * t))) := by
-  rw [central_gamma_pair_real_570 χ he x]
-  apply congrArg (fun z : ℂ ↦ ((1 / (2 * Real.pi) : ℝ) : ℂ) * z)
-  apply MeasureTheory.integral_congr_ae
-  apply MeasureTheory.ae_of_all
-  intro t
-  dsimp only
-  rw [refined_even_gamma_real_digamma χ he t]
-
 /-- Under the section 31 counterexample hypotheses the central even Gamma pair
 inherits the positive lower bound for the original contour cost. -/
 theorem central_gamma_positive_570 {p q s : ℕ} [NeZero p] [NeZero q] [NeZero s]

@@ -6,8 +6,8 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerPrefixBound
 public import PseudoPrime.Analysis.PowerLogKernel
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerDerivatives
 
 /-! # Logarithmic variation of the refined Euler weight -/
 

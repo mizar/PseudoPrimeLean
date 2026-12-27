@@ -140,21 +140,4 @@ noncomputable def quarterReflectLower663 (r : ℝ) (B : ℕ) : ℝ :=
   (-0.07452037560) * C 1 + (quarterCoeff663 2 : ℝ) * C 2 + (quarterCoeff663 3 : ℝ) * C 3 -
     0.00000002449 * C 5
 
-/-- Combine the conductor and pole interval bounds with the four Abel tail
-charges in (137.31), for radii at least 328 and a zero-deficit prefix. -/
-theorem quarter_shift_residual_lower_663 (hRH : RiemannHypothesis) {B : ℕ} (hB : 103684 ≤ (B : ℝ))
-    (hU : (B : ℝ) ≤ 1000000) (α : ℕ → ℝ) (hα : ∀ n, 0 ≤ α n ∧ α n ≤ 4)
-    (hprefix : ∀ n ∈ Finset.Ioc 0 B, ArithmeticFunction.vonMangoldt n ≠ 0 → α n = 0) {r R l u M : ℝ}
-    (hr : 328 ≤ r) (hR : r ≤ R) (hl : 0 ≤ l) (hv : 2 * Real.log r - 23 / 2 ∈ Set.Icc l u)
-    (hM : r ^ (-(6 / 5) : ℝ) ≤ M) (hP : 0 ≤ thetaIntervalUpper663 l u) :
-    -(11 / 10) ^ 5 / 30 * M * thetaIntervalUpper663 l u + 18.29172549 / R +
-        quarterReflectLower663 r B ≤
-      quarterAuxTheta663 r + quarterAuxNegPole663 / r +
-        ∑ i, (quarterCoeff663 i : ℝ) * quarterAuxReflection656 α r (quarterShift663 i : ℝ) := by
-  have hr₀ : 0 < r := by linarith only [hr]
-  have hlog : 7 ≤ 2 * Real.log r := by linarith only [hl, hv.1]
-  exact
-    add_le_add (theta_pole_lower_663 hr₀ hR hl hv hM hP)
-      (quarter_reflection_tail_663 hRH hB hU α hα hprefix hr₀ hlog)
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

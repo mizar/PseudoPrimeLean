@@ -7,7 +7,6 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleSecondVariation
-public import PseudoPrime.LLS.RiemannWeightedErrorGlobal
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ExponentialLogWeightedSummation
 
 /-! # Refined principal sum and logarithmic Mangoldt error -/
@@ -25,57 +24,6 @@ private theorem refined_density_mul_integrable {f : ℝ → ℝ} {y : ℝ} (hy :
       (Set.Ioc_subset_Icc_self : Set.Ioc (0 : ℝ) y ⊆ _)
   apply (intervalIntegrable_iff_integrableOn_Ioc_of_le hy).mpr
   simpa only [mul_comm] using hprod
-
-/-- Under RH and positive scale, the actual logarithmic Mangoldt error integral
-through any supported nonnegative cutoff is at most (6889/1350)*sqrt(x) in absolute value.
-Use the global 2*sqrt(t) arithmetic bound and the actual second variation certificate.
-This supplies both the unit-cutoff and full-support principal error estimates. -/
-theorem refined_error_integral_le (hRH : RiemannHypothesis) {x y : ℝ} (hx : 0 < x) (hy : 0 ≤ y)
-    (hyb : y ≤ Real.exp (21 / 8 : ℝ)) :
-    |∫ u : ℝ in (0 : ℝ)..y,
-          (AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum (x * u) - x * u) *
-            refinedSecondDensity u| ≤
-      (6889 / 1350 : ℝ) * Real.sqrt x := by
-  let E : ℝ → ℝ := fun u ↦ AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum (x * u) - x * u
-  have hEc : ContinuousOn E (Set.Icc 0 y) :=
-    (AnalyticNumberTheory.Arithmetic.continuousOn_logWeightedMangoldtSum_scaled hx y).sub
-      (continuous_const.mul continuous_id).continuousOn
-  have hiE := refined_density_mul_integrable hy hyb hEc
-  have hiF := (intervalIntegrable_iff_integrableOn_Ioc_of_le hy).mp hiE
-  have hiAbs :
-    MeasureTheory.IntegrableOn (fun u : ℝ ↦ |E u * refinedSecondDensity u|) (Set.Ioc 0 y) := by
-    change
-      MeasureTheory.Integrable (fun u : ℝ ↦ |E u * refinedSecondDensity u|)
-        (MeasureTheory.volume.restrict (Set.Ioc 0 y))
-    simpa only [Real.norm_eq_abs] using hiF.norm
-  have hsub : Set.Ioc (0 : ℝ) y ⊆ Set.Ioc 0 (Real.exp (21 / 8 : ℝ)) := Set.Ioc_subset_Ioc le_rfl hyb
-  have hiV := refined_second_variation.1.mono_set hsub
-  have hiG := hiV.const_mul (2 * Real.sqrt x)
-  have hn :=
-    MeasureTheory.norm_integral_le_integral_norm (f := fun u : ℝ ↦ E u * refinedSecondDensity u)
-      (μ := MeasureTheory.volume.restrict (Set.Ioc 0 y))
-  simp only [Real.norm_eq_abs] at hn
-  have hm :
-    (∫ u : ℝ in Set.Ioc 0 y, |E u * refinedSecondDensity u|) ≤
-      ∫ u : ℝ in Set.Ioc 0 y, (2 * Real.sqrt x) * (Real.sqrt u * |refinedSecondDensity u|) := by
-    apply MeasureTheory.integral_mono_ae hiAbs hiG
-    filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc] with u hu
-    have he := LLS.mangoldt_log_error_le_two_sqrt hRH (mul_nonneg hx.le hu.1.le)
-    rw [Real.sqrt_mul hx.le] at he
-    rw [abs_mul]
-    exact (mul_le_mul_of_nonneg_right he (abs_nonneg _)).trans_eq (by ring)
-  have hV :=
-    MeasureTheory.setIntegral_mono_set refined_second_variation.1
-      (Filter.Eventually.of_forall
-        (fun u : ℝ ↦ mul_nonneg (Real.sqrt_nonneg u) (abs_nonneg (refinedSecondDensity u))))
-      (Filter.Eventually.of_forall (fun u hu ↦ hsub hu))
-  have hVbound := hV.trans refined_second_variation.2
-  have hscaled :=
-    mul_le_mul_of_nonneg_left hVbound
-      (mul_nonneg (by norm_num only : (0 : ℝ) ≤ 2) (Real.sqrt_nonneg x))
-  rw [MeasureTheory.integral_const_mul] at hm
-  rw [intervalIntegral.integral_of_le hy]
-  exact hn.trans (hm.trans (hscaled.trans_eq (by ring)))
 
 /-- Split the actual logarithmic Mangoldt integral into its linear main term
 and genuine arithmetic error. Continuity times the integrable density justifies
@@ -135,45 +83,5 @@ theorem refined_principal_error_identity {x y : ℝ} (hx : 0 < x) (hy : 0 ≤ y)
   rw [sub_eq_iff_eq_add, div_eq_iff hs, add_mul, div_mul_cancel₀ _ hs, mul_right_comm (Real.sqrt x),
     ← sq, Real.sq_sqrt hx.le]
   ring
-
-/-- Under RH, the principal error has an explicit integral allowance `6889/1350`
-plus the actual two endpoint errors. Apply the global logarithmic Mangoldt error and the
-second-density variation, retaining endpoint terms for sharper cutoff estimates. -/
-theorem refined_principal_error_bound (hRH : RiemannHypothesis) {x y : ℝ} (hx : 0 < x) (hy : 0 ≤ y)
-    (hyb : y ≤ Real.exp (21 / 8 : ℝ)) :
-    |(∑ n ∈ Finset.Ioc 0 ⌊x * y⌋₊,
-            (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) x n).re) -
-          Real.sqrt x * refinedPrincipalMain y| ≤
-      (6889 / 1350 : ℝ) +
-        (|y * refinedWeightDeriv y| *
-              |AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum (x * y) - x * y| +
-            |refinedWeight y| * |Chebyshev.psi (x * y) - x * y|) /
-          Real.sqrt x := by
-  rw [refined_principal_error_identity hx hy hyb, abs_div, abs_of_nonneg (Real.sqrt_nonneg x)]
-  have hi := refined_error_integral_le hRH hx hy hyb
-  have hs : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx
-  let A : ℝ :=
-    ∫ u : ℝ in (0 : ℝ)..y,
-      (AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum (x * u) - x * u) *
-        refinedSecondDensity u
-  let B : ℝ :=
-    y * refinedWeightDeriv y *
-      (AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum (x * y) - x * y)
-  let C : ℝ := refinedWeight y * (Chebyshev.psi (x * y) - x * y)
-  have ht := abs_add_le (A - B) C
-  have ht2 : |A - B| ≤ |A| + |B| := by
-    simpa only [sub_eq_add_neg, abs_neg] using (abs_add_le A (-B))
-  have htri : |A - B + C| ≤ |A| + |B| + |C| := by linarith only [ht, ht2]
-  change |A - B + C| / Real.sqrt x ≤ _
-  calc
-    _ ≤ (|A| + |B| + |C|) / Real.sqrt x := div_le_div_of_nonneg_right htri hs.le
-    _ ≤ ((6889 / 1350 : ℝ) * Real.sqrt x + |B| + |C|) / Real.sqrt x := by
-      apply div_le_div_of_nonneg_right _ hs.le
-      change |A| ≤ _ at hi
-      linarith only [hi]
-    _ = _ := by
-      dsimp only [B, C]
-      simp only [abs_mul, add_div, mul_div_cancel_right₀ _ hs.ne']
-      ring
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

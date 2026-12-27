@@ -29,22 +29,6 @@ theorem two_frequency_phase_le (θ b t k : ℝ) :
     congrArg (fun u : ℝ ↦ k ^ 2 * u) (Real.sin_sq_add_cos_sq b),
     congrArg (fun u : ℝ ↦ k ^ 2 * u) (Real.sin_sq_add_cos_sq t)]
 
-/-- Summing the pointwise estimate with nonnegative weights gives the phase
-bound over a finite multiset of zero indices, including repeated ordinates. -/
-theorem two_frequency_sum_le {ι : Type*} (s : Finset ι) (w θ g : ι → ℝ) (hw : ∀ i ∈ s, 0 ≤ w i)
-    (b t k : ℝ) :
-    (∑ i ∈ s,
-        w i *
-          (k *
-              (Real.cos (b * g i) - Real.cos (t * g i) + Real.cos (θ i - b * g i) -
-                Real.cos (θ i - t * g i)) -
-            k ^ 2 * (1 - Real.cos ((t - b) * g i)))) ≤
-      ∑ i ∈ s, w i * (1 + Real.cos (θ i)) := by
-  apply Finset.sum_le_sum
-  intro i hi
-  rw [sub_mul]
-  exact mul_le_mul_of_nonneg_left (two_frequency_phase_le _ _ _ _) (hw i hi)
-
 /-- For any summable nonnegative zero weights, the two-shift lower bound holds
 for the full sums. All five cosine series converge by domination by the mass. -/
 theorem two_frequency_tsum_le {ι : Type*} (w θ g : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hs : Summable w)

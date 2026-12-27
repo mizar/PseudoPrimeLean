@@ -62,40 +62,4 @@ theorem triangle_branch_sum (v : ℝ) (w : ℕ → ℝ) :
     rw [abs_of_nonneg (by linarith only [ha]), max_eq_right (by linarith only [hb])]
     ring
 
-/-- Under RH the prime indices alone contribute more than 3943r/400 minus five
-to the normalized translated triangle throughout the radius interval [287,288]. -/
-theorem triangle_prime_mass_576 (hRH : RiemannHypothesis) {r : ℝ} (hl : 287 ≤ r) (hu : r ≤ 288) :
-    let v := 2 * Real.log r
-    let s := Finset.Ioc ⌊Real.exp v⌋₊ ⌊Real.exp (v + 5)⌋₊
-    3943 / 400 * r - 5 <
-      ∑ n ∈ s.filter Nat.Prime,
-        shiftedTriangle (5 / 2) (Real.log n - v) / Real.sqrt n *
-          ArithmeticFunction.vonMangoldt n := by
-  intro v s
-  let f (n : ℕ) :=
-    shiftedTriangle (5 / 2) (Real.log n - v) / Real.sqrt n * ArithmeticFunction.vonMangoldt n
-  have ha := triangle_mangoldt_lower_576 hRH hl hu
-  have he := triangle_branch_sum v (fun n => ArithmeticFunction.vonMangoldt n)
-  have ht : 3943 / 400 * r < ∑ n ∈ s, f n := ha.trans_eq he.symm
-  have hr : 0 < r := by linarith only [hl]
-  have heq : Real.exp v = r ^ 2 := by
-    dsimp only [v]
-    rw [two_mul, Real.exp_add, Real.exp_log hr, sq]
-  have hn :=
-    triangle_mangoldt_nonprime_316 hl (hu.trans (by norm_num only)) (s.filter (fun n => ¬n.Prime))
-      (fun n h => (Finset.mem_filter.mp h).2) (fun n => Real.log n - v)
-      (fun n h =>
-        heq ▸
-          (Nat.floor_lt (Real.exp_pos _).le).mp (Finset.mem_Ioc.mp (Finset.mem_filter.mp h).1).1)
-      (fun n h => by
-        rw [← heq, mul_comm, ← Real.exp_add]
-        exact
-          (Nat.le_floor_iff (Real.exp_pos _).le).mp
-            (Finset.mem_Ioc.mp (Finset.mem_filter.mp h).1).2)
-  have hsplit := Finset.sum_filter_add_sum_filter_not s Nat.Prime f
-  change _ < ∑ n ∈ s.filter Nat.Prime, f n
-  simp_rw [mul_comm (ArithmeticFunction.vonMangoldt _) _] at hn
-  change (∑ n ∈ s.filter (fun n => ¬n.Prime), f n) < 5 at hn
-  linarith only [hsplit, ht, hn]
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

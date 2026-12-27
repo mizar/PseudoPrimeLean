@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedAbelInterval
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianPrincipalWeightDeriv
+public import Mathlib.Topology.Algebra.Polynomial
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevLinearBound
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.NaturalTailLimit
 import PseudoPrime.AnalyticNumberTheory.DirichletL.HalfScaleBudgetPowerBounds
@@ -271,26 +272,6 @@ public theorem summable_reflected_complex (c : ℕ → ℂ) (hc : ∀ n, ‖c n�
   intro n
   rw [norm_mul, Complex.norm_real]
   exact mul_le_mul_of_nonneg_right (hc n) (norm_nonneg _)
-
-/-- Bound the real part of the reflected Euler series for complex coefficients
-of norm at most three, including the sum of three Dirichlet characters. -/
-public theorem reflected_complex_abel_bound (c : ℕ → ℂ) (hc : ∀ n, ‖c n‖ ≤ 3) (P : Polynomial ℝ)
-    {σ : ℝ} (hσ : 1 < σ) (z : ℝ) :
-    |(∑' n : ℕ,
-            c n *
-              ((ArithmeticFunction.vonMangoldt n * ((n : ℝ) ^ (-σ) * P.eval (z + Real.log n)) : ℝ) :
-                ℂ)).re| ≤
-      ∫ t in Set.Ioi (1 : ℝ),
-        6 * t ^ (-σ) * (σ * |P.eval (z + Real.log t)| + |P.derivative.eval (z + Real.log t)|) := by
-  rw [Complex.re_tsum (summable_reflected_complex c hc P hσ z)]
-  convert
-    reflected_log_abel_bound (fun n ↦ (c n).re)
-      (fun n ↦ (Complex.abs_re_le_norm (c n)).trans (hc n)) P hσ z using
-    2
-  apply tsum_congr
-  intro n
-  simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
-  ring
 
 /-- In log coordinates the H29 envelope has decay rate σ minus one.
 This form allows the absolute polynomial moments to be bounded on the half-line. -/

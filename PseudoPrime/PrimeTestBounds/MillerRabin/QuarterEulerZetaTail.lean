@@ -8,12 +8,12 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterEulerZeta94
 public import PseudoPrime.Analysis.LogPowerTailIntegral
+public import Mathlib.Analysis.SumIntegralComparisons
 import PseudoPrime.Analysis.CorrectedTrapezoid
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.PowerLogMomentAbel
 import PseudoPrime.Analysis.LogTaylorBounds
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.TruncatedEulerCertificates3
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Analysis.SumIntegralComparisons
 
 /-! # Corrected tails of the four zeta moments in section 94 -/
 

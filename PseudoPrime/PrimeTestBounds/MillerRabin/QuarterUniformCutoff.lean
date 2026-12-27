@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformMass
-public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028PairSharp
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPolePrefixComparison
 
 /-! # Variable-prefix three-character principal deficit -/
 

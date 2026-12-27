@@ -80,22 +80,6 @@ private theorem principal_zero_coeff_scale (Q : ℝ → ℝ) (hRH : RiemannHypot
       Complex.ofReal_im, Complex.mul_im, mul_zero, zero_mul, sub_zero, add_zero]
     ring
 
-/-- The high-kernel principal zero sum is a cutoff-power series with coefficients
-given by the unscaled centered complex integrals. -/
-public theorem high_principal_coeff_hasSum (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
-    (hX : 0 < X) :
-    let d := (K.pole : ℝ) - 1 / 2
-    let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)
-    let F := fun u : ℝ ↦ u * deriv W u
-    HasSum (fun ρ : ℂ ↦ ((X : ℂ) ^ ρ * principalZeroCoeff (deriv F) (F 1) (Real.exp 5) ρ).re)
-      (principalErrorFunctional (deriv F) gaussianLogZetaZeroSum (F 1) X (Real.exp 5)) := by
-  intro d W F
-  have hb : (0 : ℝ) < 5 := by norm_num only
-  have hi := reflected_principal_integrable K.realProfile (sub_pos.mpr (high_gaussian_pole_gt K)) hb
-  exact
-    (high_principal_zero_hasSum K hRH hX).congr_fun
-      (fun ρ ↦ (principal_zero_coeff_scale (deriv F) hRH hX.le hi.1 hi.2 ρ).symm)
-
 /-- On the critical line the cutoff power separates into a positive scale and a unit phase. -/
 private theorem crit_cpow_phase {X : ℝ} (hX : 0 < X) {ρ : ℂ} (hρ : ρ.re = 1 / 2) :
     (X : ℂ) ^ ρ = (Real.sqrt X : ℂ) * Complex.exp ((Real.log X : ℂ) * (ρ.im : ℂ) * Complex.I) := by
@@ -144,23 +128,5 @@ public theorem principal_phase_hasSum (Q : ℝ → ℝ) (edge : ℝ) (hRH : Riem
   refine h.congr_fun (fun ρ ↦ ?_)
   rw [principal_zero_coeff_scale Q hRH hX.le h₁ h₂ ρ]
   exact (principal_zero_normalized Q edge y hRH hX ρ).symm
-
-/-- On RH, the normalized high principal zero sum is the series of unit phases
-times cutoff-independent coefficients. -/
-public theorem high_principal_phase_hasSum (K : KernelId) (hRH : RiemannHypothesis) {X : ℝ}
-    (hX : 0 < X) :
-    let d := (K.pole : ℝ) - 1 / 2
-    let W := fun u : ℝ ↦ u ^ d * K.realProfile.eval (5 - Real.log u)
-    let F := fun u : ℝ ↦ u * deriv W u
-    HasSum
-      (fun ρ : ℂ ↦
-        (Complex.exp ((Real.log X : ℂ) * (ρ.im : ℂ) * Complex.I) *
-            principalZeroCoeff (deriv F) (F 1) (Real.exp 5) ρ).re)
-      (principalErrorFunctional (deriv F) gaussianLogZetaZeroSum (F 1) X (Real.exp 5) /
-        Real.sqrt X) := by
-  intro d W F
-  have hb : (0 : ℝ) < 5 := by norm_num only
-  have hi := reflected_principal_integrable K.realProfile (sub_pos.mpr (high_gaussian_pole_gt K)) hb
-  exact principal_phase_hasSum (deriv F) (F 1) hRH hX (Real.one_le_exp hb.le) hi.1 hi.2
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

@@ -14,11 +14,6 @@ public import Mathlib.Data.List.Basic
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Integer weights for the eight supplied primes up to 19, including four
-small seeds. Distinct primes 17 and 19 carry the same weight. -/
-def primeSeed19Weights : List ℕ :=
-  [7, 11, 17, 20, 24, 26, 30, 30]
-
 /-- The eight primes needed by the first half-open supply cutoff. Each is
 listed once, so these labels support repeated products without merging primes
 that have the same logarithmic weight. -/
@@ -34,13 +29,5 @@ def primeSeed19Weight (p : ℕ) : ℕ :=
     if p ≤ 3 then 11
     else
       if p ≤ 5 then 17 else if p ≤ 7 then 20 else if p ≤ 11 then 24 else if p ≤ 13 then 26 else 30
-
-/-- The first explicit prime list has no duplicate labels and maps to the
-certified weight list. Kernel reduction checks the finite list. -/
-theorem primeSeed19_labels :
-    primeSeed19Primes.Nodup ∧
-      primeSeed19Primes.map primeSeed19Weight = primeSeed19Weights ∧
-      ∀ p ∈ primeSeed19Primes, 0 < primeSeed19Weight p := by
-  decide +kernel
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

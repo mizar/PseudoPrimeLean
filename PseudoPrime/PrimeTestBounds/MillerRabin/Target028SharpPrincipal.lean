@@ -102,28 +102,6 @@ theorem target028_sharp_integral_bound (hRH : RiemannHypothesis) {x y : ℝ} (hx
   dsimp only [D] at h2 hm
   nlinarith only [hn, hm, h1, h2]
 
-/-- Under RH, the finite principal sum differs from its main term by the
-sign-split variation allowance and the two retained cutoff endpoint errors.
-Divide the sharp integral bound by the positive square root of the scale. -/
-theorem target028_principal_sharp_error (hRH : RiemannHypothesis) {x y : ℝ} (hx : 1 ≤ x)
-    (hy : 0 ≤ y) (hyb : y ≤ Real.exp (21 / 8 : ℝ)) :
-    |(∑ n ∈ Finset.Ioc 0 ⌊x * y⌋₊,
-            (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) x n).re) -
-          Real.sqrt x * refinedPrincipalMain y| ≤
-      ((231 / 5000 : ℝ) * ((203 / 1000) * (27 / 25 : ℝ) ^ 5) +
-          ((1839 / 1000 : ℝ) * (Real.log x + 21 / 8) + 2) * ((251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5) /
-            Real.sqrt x) +
-        (|y * refinedWeightDeriv y| *
-              |AnalyticNumberTheory.Arithmetic.logWeightedMangoldtSum (x * y) - x * y| +
-            |refinedWeight y| * |Chebyshev.psi (x * y) - x * y|) /
-          Real.sqrt x := by
-  have hx0 : 0 < x := zero_lt_one.trans_le hx
-  have hs := (Real.sqrt_pos.mpr hx0).ne'
-  apply refined_principal_error_of_integral hx0 hy hyb
-  have h := target028_sharp_integral_bound hRH hx hy hyb
-  convert h using 1
-  rw [add_mul, div_mul_cancel₀ _ hs, mul_right_comm]
-
 /-- Under RH, the full principal series differs from the half-point main
 term by the two sign-split variation allowances. The endpoint terms vanish
 at the support boundary, leaving the improved explicit global estimate. -/
@@ -140,17 +118,5 @@ theorem target028_full_principal_error (hRH : RiemannHypothesis) {x : ℝ} (hx :
   have h := target028_sharp_integral_bound hRH hx (Real.exp_pos (21 / 8 : ℝ)).le le_rfl
   convert h using 1
   rw [add_mul, div_mul_cancel₀ _ hs.ne', mul_right_comm]
-
-/-- Under RH, the full principal series has an explicit lower bound with the
-sharp sign-split variation allowances. This is the principal-side input for
-the refined cutoff comparison. -/
-theorem target028_full_principal_lower (hRH : RiemannHypothesis) {x : ℝ} (hx : 1 ≤ x) :
-    Real.sqrt x * (refinedSixPoleKernel.function (1 / 2)).re -
-        ((231 / 5000 : ℝ) * ((203 / 1000) * (27 / 25 : ℝ) ^ 5) +
-          ((1839 / 1000 : ℝ) * (Real.log x + 21 / 8) + 2) * ((251 / 500 : ℝ) * (27 / 25 : ℝ) ^ 5) /
-            Real.sqrt x) ≤
-      (∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) x n).re := by
-  have h := (abs_le.mp (target028_full_principal_error hRH hx)).1
-  linarith only [h]
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

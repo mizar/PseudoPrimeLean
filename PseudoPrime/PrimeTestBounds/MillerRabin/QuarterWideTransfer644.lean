@@ -76,23 +76,6 @@ theorem quarter_wide_ratio_left_644 {x : ℝ} (hx : x ∈ Set.Icc 0 (5 / 2)) :
   have h₃ : (0.0584 : ℝ) * (x / (5 / 2)) ≤ 0.0584 := by linarith only [hx.2]
   exact h₃.trans (h₁.trans (le_mul_of_one_le_right (Real.exp_pos _).le h₂))
 
-/-- The physical exponential-polynomial weight dominates the left half of
-the section 122 triangular window after normalization at the base logarithm. -/
-theorem quarter_wide_left_644 {v x : ℝ} (hv : v ∈ Set.Icc 0 (231 / 20))
-    (hx : x ∈ Set.Icc 0 (5 / 2)) :
-    quarterWidePoly644 v * (0.0584 * (x / (5 / 2))) ≤
-      Real.exp (-(107 / 100) * x) * quarterWidePoly644 (v + x) := by
-  have hq : 0 ≤ quarterWidePoly644 v := by
-    unfold quarterWidePoly644
-    exact
-      add_nonneg (add_nonneg (by norm_num only) (mul_nonneg (by norm_num only) hv.1))
-        (mul_nonneg (by norm_num only) (sq_nonneg v))
-  exact
-    (mul_le_mul_of_nonneg_left (quarter_wide_ratio_left_644 hx) hq).trans
-      (by
-        rw [mul_left_comm]
-        exact mul_le_mul_of_nonneg_left (quarter_wide_poly_lower_644 hv hx.1) (Real.exp_pos _).le)
-
 set_option linter.longDeclaration.maxLines 247 in
 /-- The Taylor polynomial for the exponential dominates the right triangular
 branch. Three Bernstein expansions certify positivity on the closed half-window. -/

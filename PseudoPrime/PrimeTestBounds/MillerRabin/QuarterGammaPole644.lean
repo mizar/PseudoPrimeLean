@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterMainGamma644
+public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028GammaConvolution
 import all PseudoPrime.PrimeTestBounds.MillerRabin.Target028GammaConvolution
 
 /-! # Gamma resolvent convolution for the section 122 main kernel -/
@@ -350,35 +351,6 @@ theorem quarter_gamma_pole_real_644 (y : ℝ) {c : ℝ} (hc : 0 < c) :
   simpa only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
     mul_zero, add_zero, sub_zero] using hr
 
-/-- The part of the convolution on `(0, z]` is a lower bound for the whole
-convolution when the decay rate is nonnegative. On this interval the absolute
-value simplifies to `z - v`, preparing the first-pole estimate. -/
-theorem quarter_gamma_conv_lower_644 {z c : ℝ} (hc : 0 ≤ c) :
-    (∫ v in Set.Ioc (0 : ℝ) z, quarterGammaDensity644 v * Real.exp (-c * (z - v))) ≤
-      quarterGammaConvolution644 z c := by
-  have hi := quarter_gamma_conv_integrable_644 z hc
-  have hn : ∀ v : ℝ, 0 ≤ quarterGammaDensity644 v * Real.exp (-c * |v - z|) := by
-    intro v
-    have hd : 0 ≤ quarterGammaDensity644 v := by
-      by_cases hv : 0 ≤ v
-      · rw [quarterGammaDensity644, ite_eq_left hv]
-        exact gamma_density_factor_nonneg hv
-      · rw [quarterGammaDensity644, ite_eq_right hv]
-    exact mul_nonneg hd (Real.exp_pos _).le
-  have hb :=
-    MeasureTheory.setIntegral_mono_set hi (Filter.Eventually.of_forall hn)
-      (Filter.Eventually.of_forall (fun v (hv : v ∈ Set.Ioc (0 : ℝ) z) ↦ hv.1))
-  have he :
-    (∫ v in Set.Ioc (0 : ℝ) z, quarterGammaDensity644 v * Real.exp (-c * |v - z|)) =
-      ∫ v in Set.Ioc (0 : ℝ) z, quarterGammaDensity644 v * Real.exp (-c * (z - v)) := by
-    apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioc
-    intro v hv
-    dsimp only
-    rw [abs_of_nonpos (sub_nonpos.mpr hv.2), neg_sub]
-  change _ ≤ quarterGammaConvolution644 z c
-  rw [← he]
-  exact hb
-
 /-- On the initial interval, the density and pole exponential combine into
 one fifth exponential moment with rate `27/25 - c`. The scale-dependent
 factor is constant and can be evaluated separately. -/
@@ -398,39 +370,6 @@ theorem quarter_gamma_initial_644 (z c : ℝ) :
     rw [← Real.exp_add, he, Real.exp_add]
   have hm := congrArg (fun x : ℝ ↦ ((107 / 100 : ℝ) ^ 5 / 120) * v ^ 5 * x) hexp
   nlinarith only [hm]
-
-/-- The first even-Gamma pole of the main kernel contributes at least
-the certified truncated moment when the shifted logarithm is nonnegative. -/
-theorem quarter_first_resolvent_644 {y : ℝ} (hy : 0 ≤ y + 2687 / 1000) :
-    quarterGammaFirst644 (y + 2687 / 1000) ≤
-      (1 / (2 * Real.pi)) *
-        (∫ t : ℝ,
-            (quarterKernel644.function (Complex.I * t) * Complex.exp (Complex.I * (t : ℂ) * y)) *
-              ((1 / (1 / 4 + t ^ 2) : ℝ) : ℂ)).re := by
-  have h :=
-    quarter_gamma_conv_lower_644 (z := y + 2687 / 1000) (c := (1 / 2 : ℝ)) (by norm_num only)
-  rw [quarter_gamma_initial_644] at h
-  have hd : (107 / 100 : ℝ) - 1 / 2 = 57 / 100 := by norm_num only
-  rw [hd, Analysis.exponential_moment_interval_ne (by norm_num only) hy 5] at h
-  rw [quarter_gamma_first_closed_644 hy]
-  have he := quarter_gamma_pole_real_644 y (c := (1 / 2 : ℝ)) (by norm_num only)
-  norm_num only at h he ⊢
-  nlinarith only [h, he]
-
-/-- The first even-Gamma resolvent of the section 122 main kernel is
-at least 0.02712 throughout the four certified comparison intervals. -/
-theorem quarter_first_resolvent_rows_644 {r : ℝ} (hr : r ∈ Set.Icc 316 322) :
-    0.02712 ≤
-      (1 / (2 * Real.pi)) *
-        (∫ t : ℝ,
-            (quarterKernel644.function (Complex.I * t) *
-                Complex.exp (Complex.I * (t : ℂ) * (2 * Real.log r : ℝ))) *
-              ((1 / (1 / 4 + t ^ 2) : ℝ) : ℂ)).re := by
-  have hr₁ : 1 ≤ r := by linarith only [hr.1]
-  have hz : 0 ≤ 2 * Real.log r + 2687 / 1000 := by linarith only [Real.log_nonneg hr₁]
-  have h := quarter_gamma_first_rows_644 hr
-  rw [add_comm (2687 / 1000 : ℝ)] at h
-  exact h.trans (quarter_first_resolvent_644 hz)
 
 /-- For nonnegative shift and pole parameter, split the Gamma convolution at the shift.
 Absolute-value simplification gives the left and right exponential integrals. -/

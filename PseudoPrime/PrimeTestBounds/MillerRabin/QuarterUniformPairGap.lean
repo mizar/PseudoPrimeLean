@@ -7,8 +7,9 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterUniformDual
-public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028ReflectedMoments
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterGammaConvolutionIntegral
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleCharacters
+public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticTripleConductors
 
 /-! # Variable-prefix criterion for uniform Korselt triples -/
 
@@ -59,40 +60,6 @@ theorem quarter_uniform_gamma_first {p q r : ℕ} [NeZero p] [NeZero q] [NeZero 
     (refinedCentralGammaPair a X).re + quarterGammaFirstCorrection (Real.log X + 21 / 8) ≤
       (13 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 2 at hg
   linarith only [h, hg, hH]
-
-/-- The certified Gamma and reflected Euler bounds make the finite principal deficit explicit. -/
-theorem quarter_uniform_gamma_moment {p q r : ℕ} [NeZero p] [NeZero q] [NeZero r]
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (a : DirichletCharacter ℂ p)
-    (b : DirichletCharacter ℂ q) (c : DirichletCharacter ℂ r) (hP : 2 ≤ p) (hQ : 2 ≤ q) (hR : 2 ≤ r)
-    (hpA : a.IsPrimitive) (hpB : b.IsPrimitive) (hpC : c.IsPrimitive) (hnA : a ≠ 1) (hnB : b ≠ 1)
-    (hnC : c ≠ 1) (hiA : a⁻¹ ≠ 1) (hiB : b⁻¹ ≠ 1) (hiC : c⁻¹ ≠ 1) (heA : a.Even) (heB : b.Even)
-    (heC : c.Even) {X H : ℝ} (hX : 1 ≤ X)
-    (hH : refinedReflectedEuler (1 : DirichletCharacter ℂ 1) X ≤ H)
-    (ht : ∀ k : ℕ, -1 ≤ (a k).re + (b k).re + (c k).re)
-    (hA : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → a l = 1) (hB : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → b l = 1)
-    (hC : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → c l = 1) :
-    4 *
-          (∑ n ∈ Finset.Ioc 0 ⌊X⌋₊,
-            (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X n).re) -
-        (∑' n : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X n).re <
-      (Real.log p + Real.log q + Real.log r) *
-            (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) *
-              X ^ (-(27 / 25 : ℝ)) *
-              ((21 / 8 : ℝ) + Real.log X) ^ 5) +
-          (39 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 2 +
-          H +
-          (3 / 16 : ℝ) * (Real.log p + Real.log q + Real.log r) +
-          (65 / 100 : ℝ) * (27 / 25 : ℝ) ^ 5 -
-        4 *
-          ∑ k ∈ Finset.Ioc 0 ⌊X⌋₊, ArithmeticFunction.vonMangoldt k * refinedSixEulerWeight k := by
-  have h :=
-    quarter_uniform_gamma_first hGRH a b c hP hQ hR hpA hpB hpC hnA hnB hnC hiA hiB hiC heA heB heC
-      hX hH ht hA hB hC
-  have hy : 0 ≤ Real.log X + 21 / 8 := by
-    have hh := Real.log_nonneg hX
-    linarith only [hh]
-  have hc := quarter_gamma_first_nonneg hy
-  linarith only [h, hc]
 
 /-- For a uniform three-prime Korselt product, acceptance through the cutoff
 forces a principal gap with the first Gamma-pole correction retained. -/
@@ -161,42 +128,6 @@ theorem quarter_uniform_pair_gap_first {n p q r : ℕ} [NeZero n] [NeZero p] [Ne
   rw [pair_level_log_sum hnprod] at h
   convert h using 1
   ring
-
-/-- For a uniform three-prime Korselt product, acceptance through the cutoff forces the explicit
-principal gap. -/
-theorem quarter_uniform_pair_gap {n p q r : ℕ} [NeZero n] [NeZero p] [NeZero q] [NeZero r]
-    [Fact p.Prime] [Fact q.Prime] [Fact r.Prime] [Fact (2 < p)] [Fact (2 < q)] [Fact (2 < r)]
-    (hsq : Squarefree n) (hnprod : n = p * q * r)
-    (hGRH : AnalyticNumberTheory.GRH.GeneralizedRiemannHypothesis) (hn : 1 < n) (ho : Odd n)
-    (hp : Odd p) (hq : Odd q) (hr : Odd r) (hpn : p ∣ n) (hqn : q ∣ n) (hrn : r ∣ n)
-    (hpqn : p * q ∣ n) (hprn : p * r ∣ n) (hqrn : q * r ∣ n) (hpK : p - 1 ∣ n - 1)
-    (hqK : q - 1 ∣ n - 1) (hrK : r - 1 ∣ n - 1)
-    (hvq : padicValNat 2 (q - 1) = padicValNat 2 (p - 1))
-    (hvr : padicValNat 2 (r - 1) = padicValNat 2 (p - 1)) {X H : ℝ} (hX : 1 ≤ X)
-    (hH : refinedReflectedEuler (1 : DirichletCharacter ℂ 1) X ≤ H)
-    (hpass : ∀ l : ℕ, l.Prime → (l : ℝ) ≤ X → PrimeTest.StrongMillerRabinPass n (l : ZMod n)) :
-    4 *
-          (∑ k ∈ Finset.Ioc 0 ⌊X⌋₊,
-            (refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X k).re) -
-        (∑' k : ℕ, refinedSixPoleKernel.summand (1 : DirichletCharacter ℂ 1) X k).re <
-      (2 * Real.log n) *
-            (((27 / 25 : ℝ) ^ 5 / 120) * Real.exp (-((27 / 25 : ℝ) * (21 / 8))) *
-              X ^ (-(27 / 25 : ℝ)) *
-              ((21 / 8 : ℝ) + Real.log X) ^ 5) +
-          (39 / 1000 : ℝ) * (27 / 25 : ℝ) ^ 2 +
-          H +
-          (3 / 8 : ℝ) * Real.log n +
-          (65 / 100 : ℝ) * (27 / 25 : ℝ) ^ 5 -
-        4 *
-          ∑ k ∈ Finset.Ioc 0 ⌊X⌋₊, ArithmeticFunction.vonMangoldt k * refinedSixEulerWeight k := by
-  have h :=
-    quarter_uniform_pair_gap_first hsq hnprod hGRH hn ho hp hq hr hpn hqn hrn hpqn hprn hqrn hpK hqK
-      hrK hvq hvr hX hH hpass
-  have hy : 0 ≤ Real.log X + 21 / 8 := by
-    have hh := Real.log_nonneg hX
-    linarith only [hh]
-  have hc := quarter_gamma_first_nonneg hy
-  linarith only [h, hc]
 
 /-- For a uniform Korselt triple, a principal gap exceeding the refined
 budget with the first Gamma-pole correction yields a rejecting prime. -/

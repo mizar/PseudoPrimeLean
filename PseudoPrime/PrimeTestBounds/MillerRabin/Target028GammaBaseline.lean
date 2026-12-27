@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleGammaCentral
+public import PseudoPrime.AnalyticNumberTheory.Gamma.DigammaVerticalCorrection
 
 /-! # Signed baseline and pole-tail budget for the even Gamma term -/
 

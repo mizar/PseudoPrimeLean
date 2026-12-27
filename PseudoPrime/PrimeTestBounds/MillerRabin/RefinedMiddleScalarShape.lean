@@ -168,22 +168,4 @@ theorem refined_mid_tail_anti {t : ℝ} (ht : 50 ≤ t) (hD : refinedMidTailSlop
       mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le
         ((refined_mid_slope_strictAnti.antitoneOn ht h50 hm).trans hD)
 
-/-- A uniform strict bound on a band containing the slope sign change holds on all of `S ≥ 50`.
-Outside the band, compare to an endpoint using the corresponding monotonicity. -/
-theorem refined_mid_tail_lt_of_peak_band {left right cap s : ℝ} (hleft : 50 ≤ left)
-    (hband : left ≤ right) (hs : 50 ≤ s) (hl : 0 ≤ refinedMidTailSlope left)
-    (hr : refinedMidTailSlope right ≤ 0)
-    (hcap : ∀ x ∈ Set.Icc left right, refinedMidTailValue x < cap) :
-    refinedMidTailValue s < cap := by
-  rcases le_or_gt s left with hsl | hsl
-  · exact
-      ((refined_mid_tail_mono hleft hl) ⟨hs, hsl⟩ ⟨hleft, le_rfl⟩ hsl).trans_lt
-        (hcap left ⟨le_rfl, hband⟩)
-  rcases le_or_gt s right with hsr | hsr
-  · exact hcap s ⟨hsl.le, hsr⟩
-  have hanti := refined_mid_tail_anti (hleft.trans hband) hr
-  exact
-    (hanti (Set.mem_Ici.mpr (le_refl right)) (Set.mem_Ici.mpr hsr.le) hsr.le).trans_lt
-      (hcap right ⟨hband, le_rfl⟩)
-
 end PseudoPrime.PrimeTestBounds.MillerRabin

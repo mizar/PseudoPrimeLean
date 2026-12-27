@@ -400,10 +400,6 @@ theorem three_shift_main_limit644 {a : ℝ} (ha : 1 ≤ a) :
   filter_upwards [Filter.eventually_ge_atTop a] with b hb
   exact (three_shift_main_interval644 ha hb).symm
 
-private noncomputable def errorCoeff117 : Fin 3 → ℝ :=
-  ![(157 / 100 * mainCoeff644 0 - mainCoeff644 1) / 24,
-    (157 / 100 * mainCoeff644 1 - 2 * mainCoeff644 2) / 24, (157 / 100 * mainCoeff644 2) / 24]
-
 /-- RH bounds the centered finite Abel error by its explicit square-root
 envelope wherever the section 122 Euler density is decreasing. -/
 theorem three_shift_euler_error_RH_644 (hRH : RiemannHypothesis) {a b : ℝ} (ha : 101 ≤ a)

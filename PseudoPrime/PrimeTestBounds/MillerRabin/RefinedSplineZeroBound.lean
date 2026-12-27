@@ -59,27 +59,6 @@ private theorem refined_zero_le_of_ordinates {K : ℝ} (hK : 0 ≤ K) (hRH : Rie
       mul_le_mul_of_nonneg_left
         (by linarith only [AnalyticNumberTheory.RiemannXi.riemannZeroMass_le_231_div_10000]) hK
 
-/-- A rational Fourier decay constant bounds the correlation contribution of
-all xi zeros under RH, including their multiplicities. -/
-theorem refined_correlation_zero_le {K : ℝ} (hK : 0 ≤ K) (hRH : RiemannHypothesis)
-    (hFourier : ∀ t : ℝ, ‖splineAngularFourier refinedSplineCorrelation t‖ ≤ K / (1 / 4 + t ^ 2)) :
-    (∑' ρ : AnalyticNumberTheory.RiemannXi.Zero,
-        (AnalyticNumberTheory.RiemannXi.riemannXiZeroMultiplicity (ρ : ℂ) : ℝ) *
-          (splineAngularFourier refinedSplineCorrelation (ρ : ℂ).im).re) ≤
-      K * (462 / 10000) :=
-  refined_zero_le_of_ordinates hK hRH fun ρ ↦ hFourier (ρ : ℂ).im
-
-/-- The numerical zero budget follows from a uniform decay constant of
-`7.44` for the refined spline correlation. -/
-theorem refined_correlation_zero_le_budget (hRH : RiemannHypothesis)
-    (hFourier :
-      ∀ t : ℝ, ‖splineAngularFourier refinedSplineCorrelation t‖ ≤ 7.44 / (1 / 4 + t ^ 2)) :
-    (∑' ρ : AnalyticNumberTheory.RiemannXi.Zero,
-        (AnalyticNumberTheory.RiemannXi.riemannXiZeroMultiplicity (ρ : ℂ) : ℝ) *
-          (splineAngularFourier refinedSplineCorrelation (ρ : ℂ).im).re) <
-      0.344 :=
-  (refined_correlation_zero_le (by norm_num only) hRH hFourier).trans_lt (by norm_num only)
-
 /-- The actual xi ordinates lie in the range with Fourier constant 4.2.
 This gives a correlation zero budget of 0.195 under RH. -/
 theorem refined_correlation_zero_sharp (hRH : RiemannHypothesis) :

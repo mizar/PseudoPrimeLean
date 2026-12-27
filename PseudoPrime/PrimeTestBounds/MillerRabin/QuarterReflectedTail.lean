@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-import PseudoPrime.Analysis.LogTaylorBounds
+public import PseudoPrime.Analysis.LogTaylorBounds
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterReflectedMoments
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.ChebyshevRHError
@@ -53,50 +53,6 @@ theorem quarter_sqrt_times_power {t : ℝ} (ht : 0 < t) (d : ℝ) :
     Real.sqrt t * t ^ (-(d + 1 / 2)) = t ^ (-d) := by
   rw [Real.sqrt_eq_rpow, ← Real.rpow_add ht]
   congr 1
-  ring
-
-/-- Under RH, every finite tail of the first six reflected Mangoldt moments
-is bounded by the Chebyshev `t + t^(3/4)` envelope. The lower boundary term
-at 2701 remains explicit for the limiting tail calculation. -/
-theorem quarter_moment_tail_finite (hRH : RiemannHypothesis) {k : ℕ} (hk : k < 6) {b : ℝ}
-    (hb : (2701 : ℝ) ≤ b) :
-    (∑ n ∈ Finset.Ioc ⌊(2701 : ℝ)⌋₊ ⌊b⌋₊, quarterMangoldtMoment k n) ≤
-      AnalyticNumberTheory.Arithmetic.mangoldtMomentWeight (79 / 50) k b *
-          (b + Real.sqrt b * Real.sqrt (Real.sqrt b)) -
-        AnalyticNumberTheory.Arithmetic.mangoldtMomentWeight (79 / 50) k 2701 * Chebyshev.psi 2701 -
-        ∫ t in Set.Ioc (2701 : ℝ) b,
-          AnalyticNumberTheory.Arithmetic.mangoldtMomentWeightDeriv (79 / 50) k t *
-            (t + Real.sqrt t * Real.sqrt (Real.sqrt t)) := by
-  let E : ℝ → ℝ := fun t ↦ t + Real.sqrt t * Real.sqrt (Real.sqrt t)
-  have hE : ContinuousOn E (Set.Icc 2701 b) := by
-    dsimp only [E]
-    fun_prop
-  have hψ : ∀ t ∈ Set.Icc (2701 : ℝ) b, Chebyshev.psi t ≤ E t := by
-    intro t ht
-    have h :=
-      (abs_le.mp
-          (AnalyticNumberTheory.Arithmetic.psi_error_le_three_quarter_sqrt hRH
-            (show (625 : ℝ) ≤ t by linarith only [ht.1]))).2
-    dsimp only [E]
-    linarith only [h]
-  have hd :
-    ∀ t ∈ Set.Icc (2701 : ℝ) b,
-      AnalyticNumberTheory.Arithmetic.mangoldtMomentWeightDeriv (79 / 50) k t ≤ 0 := by
-    intro t ht
-    have hlog := Real.log_le_log (show (0 : ℝ) < 2701 by norm_num only) ht.1
-    have hk' : (k : ℝ) ≤ 5 := by exact_mod_cast (Nat.le_of_lt_succ hk)
-    apply
-      AnalyticNumberTheory.Arithmetic.mangoldt_moment_deriv_nonpos k (by norm_num only)
-        (by linarith only [ht.1])
-    nlinarith only [quarter_log2701_lower, hlog, hk']
-  have h :=
-    AnalyticNumberTheory.Arithmetic.mangoldt_moment_tail_upper (79 / 50) k
-      (show (1 : ℝ) ≤ 2701 by norm_num only) hb E hE hψ hd
-  dsimp only [E] at h
-  convert h using 1
-  apply Finset.sum_congr rfl
-  intro n hn
-  dsimp only [quarterMangoldtMoment, AnalyticNumberTheory.Arithmetic.mangoldtMomentWeight]
   ring
 
 /-- On the nonnegative half-line, the product of the first two repeated
