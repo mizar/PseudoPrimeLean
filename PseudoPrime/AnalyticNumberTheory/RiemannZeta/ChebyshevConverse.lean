@@ -366,4 +366,59 @@ theorem riemannHypothesis_of_psiError
   refine riemannHypothesis_of_halfPlane_nonzero fun s hs h₁ hz ↦ ?_
   exact zeta₁_ne_zero_of_psiError hbound hs (by rw [zeta₁_eq_mul h₁, hz, mul_zero])
 
+/-- If the Chebyshev error is bounded by `C * √x * log x ^ 2` for all real `x ≥ X₀`,
+its Mellin integral from one converges absolutely at `-s` for `1/2 < s.re` and equals
+`(-1 - logDeriv riemannZeta₁ s) / s`. Divide the continued differential equation by
+the nonvanishing regularized zeta function. This also covers `s = 1` and supplies
+the transform for integration on vertical lines. -/
+theorem psi_error_mellin {C X₀ : ℝ}
+    (h : ∀ x ≥ X₀, |Chebyshev.psi x - x| ≤ C * Real.sqrt x * Real.log x ^ 2) {s : ℂ}
+    (hs : 1 / 2 < s.re) :
+    MeasureTheory.IntegrableOn
+        (fun t : ℝ ↦ ((Chebyshev.psi t : ℂ) - (t : ℂ)) * (t : ℂ) ^ (-(s + 1))) (Set.Ioi 1) ∧
+      (∫ t in Set.Ioi (1 : ℝ), ((Chebyshev.psi t : ℂ) - (t : ℂ)) * (t : ℂ) ^ (-(s + 1))) =
+        (-1 - logDeriv riemannZeta₁ s) / s := by
+  refine ⟨integrableOn_psiError_kernel (psiErrorCut_mellin h hs).1, ?_⟩
+  have he : logDeriv riemannZeta₁ s = psiErrorFactor s :=
+    (div_eq_iff (zeta₁_ne_zero_of_psiError h hs)).mpr (deriv_zeta₁_eq h hs)
+  rw [← mellin_psiErrorCut_eq, he, psiErrorFactor,
+    eq_div_iff (Complex.ne_zero_of_re_pos ((half_pos zero_lt_one).trans hs))]
+  ring
+
+/-- For real part above one the linear majorant already implies
+convergence of the Mellin integral at −s. At zero the cutoff vanishes.
+This supplies the unconditional input for the fixed integration line. -/
+private theorem psiErrorCut_mellin_one_lt {s : ℂ} (hs : 1 < s.re) :
+    MellinConvergent psiErrorCut (-s) := by
+  have htop : (-s).re < -1 := by
+    rw [Complex.neg_re]
+    exact neg_lt_neg hs
+  have hg : Asymptotics.IsBigO Filter.atTop psiErrorCut (fun x : ℝ ↦ x ^ (-(-1 : ℝ))) := by
+    apply Asymptotics.IsBigO.of_bound (Real.log 4 + 5)
+    exact
+      Filter.Eventually.of_forall fun x ↦ by
+        simpa only [neg_neg, Real.rpow_one, Real.norm_eq_abs] using norm_psiErrorCut_le x
+  exact
+    mellinConvergent_of_isBigO_rpow psiErrorCut_locallyIntegrable hg htop
+      (psiErrorCut_isBigO_zero _) (sub_lt_self _ zero_lt_one)
+
+/-- For every complex s with real part above one, the Mellin integral
+of the signed Chebyshev error on (1,∞) converges absolutely at −s
+and equals −ζ'(s)/(s ζ(s)) − 1/(s−1), without an error estimate of RH
+strength. Use the Euler product and partial summation on their common
+domain. This identity allows a fixed vertical line for all arguments. -/
+theorem psi_error_mellin_one_lt {s : ℂ} (hs : 1 < s.re) :
+    MeasureTheory.IntegrableOn
+        (fun t : ℝ ↦ ((Chebyshev.psi t : ℂ) - (t : ℂ)) * (t : ℂ) ^ (-(s + 1))) (Set.Ioi 1) ∧
+      (∫ t in Set.Ioi (1 : ℝ), ((Chebyshev.psi t : ℂ) - (t : ℂ)) * (t : ℂ) ^ (-(s + 1))) =
+        -deriv riemannZeta s / (s * riemannZeta s) - 1 / (s - 1) := by
+  have hi := psiErrorCut_mellin_one_lt hs
+  refine ⟨integrableOn_psiError_kernel hi, ?_⟩
+  have h := ArithmeticFunction.LSeries_vonMangoldt_eq_deriv_riemannZeta_div hs
+  rw [vonMangoldt_LSeries_mellin hs hi] at h
+  rw [← mellin_psiErrorCut_eq, mul_comm s (riemannZeta s), div_mul_eq_div_div, eq_sub_iff_add_eq,
+    eq_div_iff (Complex.ne_zero_of_re_pos (zero_lt_one.trans hs)), add_mul,
+    mul_comm (mellin psiErrorCut (-s)), div_mul_eq_mul_div, one_mul]
+  exact h
+
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta
