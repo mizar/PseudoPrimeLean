@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.KorseltSearch
+import PseudoPrime.PrimeTestBounds.MillerRabin.KorseltFastSearch
 
 /-! # Uniform Korselt search for smallest factors from 20 to 39 -/
 
@@ -15,9 +16,11 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.KorseltSearch
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 set_option maxRecDepth 32768 in
--- The kernel evaluates the bounded parameters in this factor range.
+-- The kernel checks the reordered search before transferring emptiness to the original range.
 /-- There are no candidates whose smallest factor is between 20 and 39.
-The finite checker evaluates all admissible quotient and divisor parameters. -/
-theorem korselt_candidates_20to40 : korseltCandidateRange 20 20 = [] := by decide +kernel
+The reordered check tests each middle prime before the quotient parameters. -/
+theorem korselt_candidates_20to40 : korseltCandidateRange 20 20 = [] := by
+  apply korselt_range_empty_of_fast
+  decide +kernel
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

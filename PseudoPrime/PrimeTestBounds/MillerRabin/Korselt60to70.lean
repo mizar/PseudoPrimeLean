@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.KorseltSearch
+import PseudoPrime.PrimeTestBounds.MillerRabin.KorseltFastSearch
 
 /-! # Uniform Korselt search for smallest factors from 60 to 69 -/
 
@@ -15,8 +16,10 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.KorseltSearch
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 set_option maxRecDepth 32768 in
--- The kernel evaluates the bounded parameters in this factor range.
+-- The kernel checks the reordered search before transferring emptiness to the original range.
 /-- No candidate has smallest factor between 60 and 69. -/
-theorem korselt_candidates_60to70 : korseltCandidateRange 60 10 = [] := by decide +kernel
+theorem korselt_candidates_60to70 : korseltCandidateRange 60 10 = [] := by
+  apply korselt_range_empty_of_fast
+  decide +kernel
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
