@@ -14,12 +14,6 @@ public import PseudoPrime.Analysis.SignedRationalIntervals
 
 namespace PseudoPrime.Analysis
 
-/-- Check whether integer endpoints at positive scale enclose the rational `p/d`.
-The denominator is positive and cross-products certify both bounds. This is the
-constant-leaf checker for real interval certificates. -/
-def integerConstantCheck (G p d l u : ℤ) : Bool :=
-  decide (0 < G ∧ 0 < d ∧ l * d ≤ p * G ∧ p * G ≤ u * d)
-
 /-- Positive scale and denominator turn the checked integer cross-products into
 real division bounds. Cast the witnesses and use the ordered-field division laws. -/
 theorem integer_constant_bounds {G p d l u : ℤ} (hG : 0 < G) (hd : 0 < d) (hl : l * d ≤ p * G)
@@ -29,13 +23,6 @@ theorem integer_constant_bounds {G p d l u : ℤ} (hG : 0 < G) (hd : 0 < d) (hl 
   have hl' : (l : ℝ) * d ≤ (p : ℝ) * G := by exact_mod_cast hl
   have hu' : (p : ℝ) * G ≤ (u : ℝ) * d := by exact_mod_cast hu
   exact ⟨(div_le_div_iff₀ hg hd').2 hl', (div_le_div_iff₀ hd' hg).2 hu'⟩
-
-/-- Successful constant checking supplies real interval containment, with no
-assumption about the algorithm that generated the integer endpoints. -/
-theorem integerConstantCheck_sound {G p d l u : ℤ} (h : integerConstantCheck G p d l u = true) :
-    (l : ℝ) / G ≤ (p : ℝ) / d ∧ (p : ℝ) / d ≤ (u : ℝ) / G := by
-  have hc := of_decide_eq_true h
-  exact integer_constant_bounds hc.1 hc.2.1 hc.2.2.1 hc.2.2.2
 
 /-- Check reciprocal containment at a positive integer scale. The input lower
 endpoint is positive and the cross-products bound both reciprocal endpoints. -/
@@ -68,22 +55,6 @@ theorem integerReciprocalCheck_sound {G a b l u : ℤ} {x : ℝ}
     (l : ℝ) / G ≤ x⁻¹ ∧ x⁻¹ ≤ (u : ℝ) / G := by
   have hc := of_decide_eq_true h
   exact integer_reciprocal_bounds hc.1 hc.2.1 hc.2.2.2.2.1 hc.2.2.2.2.2 hx
-
-/-- Reflect a negative input and its output through zero and check the
-positive reciprocal. This avoids a separate signed division implementation. -/
-def integerNegReciprocalCheck (G a b l u : ℤ) : Bool :=
-  integerReciprocalCheck G (-b) (-a) (-u) (-l)
-
-/-- A successful reflected check encloses the reciprocal of a negative input.
-Negate the source interval, apply positive reciprocal soundness, and negate back. -/
-theorem integerNegReciprocalCheck_sound {G a b l u : ℤ} {x : ℝ}
-    (h : integerNegReciprocalCheck G a b l u = true) (hx : (a : ℝ) / G ≤ x ∧ x ≤ (b : ℝ) / G) :
-    (l : ℝ) / G ≤ x⁻¹ ∧ x⁻¹ ≤ (u : ℝ) / G := by
-  have hn : ((-b : ℤ) : ℝ) / G ≤ -x ∧ -x ≤ ((-a : ℤ) : ℝ) / G := by
-    simpa only [Int.cast_neg, neg_div] using ⟨neg_le_neg hx.2, neg_le_neg hx.1⟩
-  have hr := integerReciprocalCheck_sound h hn
-  simpa only [Int.cast_neg, neg_div, inv_neg, neg_neg] using
-    And.intro (neg_le_neg hr.2) (neg_le_neg hr.1)
 
 /-- Multiplication by any signed scalar preserves bounds verified at both
 endpoints. Split on the scalar sign to account for order reversal. -/

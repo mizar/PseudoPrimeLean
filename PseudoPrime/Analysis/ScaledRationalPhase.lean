@@ -157,31 +157,4 @@ theorem norm_scaled_phase_error {G : ℕ} (hG : 0 < G) (v : ℚ) (n k : ℕ)
   rw [hp]
   exact h
 
-/-- Input: a rational phase with absolute value at most 128.
-Claim: length 16 and seven squares on grid 10^12 have error at most 8747/10^12.
-Proof: bound the reduced phase by one and certify the finite budgets.
-Role: provide uniform numerical parameters for low-frequency endpoint certificates. -/
-theorem norm_scaled_phase_grid12_error (v : ℚ) (hv : |(v : ℝ)| ≤ 128) :
-    ‖Complex.exp (Complex.I * (v : ℂ)) -
-          rationalComplexCast (rationalScaledPhase (10 ^ 12) v 16 7)‖ ≤
-      (8747 / 1000000000000 : ℝ) := by
-  have hq : |((v / (2 : ℚ) ^ 7 : ℚ) : ℝ)| ≤ 1 := by
-    norm_num only [Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat, abs_div, abs_of_pos]
-    linarith only [hv]
-  have hp := pow_le_pow_left₀ (abs_nonneg ((v / (2 : ℚ) ^ 7 : ℚ) : ℝ)) hq 16
-  have h :=
-    norm_scaled_phase_error (by norm_num only : 0 < 10 ^ 12) v 16 7
-      (by
-        norm_num only; linarith only [hq])
-      (by
-        norm_num only [Nat.factorial] at hp ⊢; nlinarith only [hp])
-      (by
-        intro j hj
-        interval_cases j <;>
-          norm_num only [roundedSquareBudget, Rat.cast_div, Rat.cast_sub, Rat.cast_mul,
-            Rat.cast_pow, Rat.cast_ofNat, Rat.cast_natCast])
-  norm_num only [roundedSquareBudget, Rat.cast_div, Rat.cast_sub, Rat.cast_mul, Rat.cast_pow,
-    Rat.cast_ofNat, Rat.cast_natCast] at h
-  exact h
-
 end PseudoPrime.Analysis

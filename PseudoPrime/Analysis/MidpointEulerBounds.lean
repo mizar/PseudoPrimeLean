@@ -84,20 +84,4 @@ theorem eulerMascheroniConstant_le_midpoint (n : ℕ) :
     Real.eulerMascheroniConstant ≤ midpointEulerSequence n := by
   exact midpointEulerSequence_antitone.le_of_tendsto midpointEulerSequence_tendsto n
 
-/-- The Euler constant is at most 5773/10000.
-Use H_32 and a six-term rational logarithm certificate at 65/2.
-This precision is sufficient for the improved LLS correction constants. -/
-theorem eulerMascheroniConstant_le_5773_div_10000 :
-    Real.eulerMascheroniConstant ≤ (5773 / 10000 : ℝ) := by
-  have hh : harmonic 32 = (586061125622639 / 144403552893600 : ℚ) := by
-    norm_num only [harmonic, Finset.sum_range_succ]
-  have hc : rationalLogIntervalCheck (65 / 2) 5 6 (348124 / 100000) (348125 / 100000) = true := by
-    decide +kernel
-  have hl := (rationalLogIntervalCheck_sound hc).1
-  norm_num only [Rat.cast_div, Rat.cast_ofNat] at hl
-  have hg := eulerMascheroniConstant_le_midpoint 31
-  norm_num only [midpointEulerSequence, hh, Rat.cast_div, Rat.cast_ofNat, Nat.reduceAdd,
-    Nat.cast_ofNat] at hg
-  linarith only [hl, hg]
-
 end PseudoPrime.Analysis

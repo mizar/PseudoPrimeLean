@@ -79,22 +79,6 @@ theorem sineMajorantShift_bounds : 0 < sineMajorantShift ∧ sineMajorantShift <
 noncomputable def sincWeight (z : ℝ) : ℝ :=
   if z ≤ 2 / 5 then 1 else (sineMajorant z + sineMajorantShift) / z
 
-/-- The exact shift makes the two branches of the weight agree continuously at the cutoff. -/
-theorem continuous_sincWeight : Continuous sincWeight := by
-  apply continuous_if_le continuous_id continuous_const continuousOn_const
-  · apply ContinuousOn.div
-    · change ContinuousOn (fun z ↦ sineMajorant z + sineMajorantShift) _
-      unfold sineMajorant
-      fun_prop
-    · exact continuous_id.continuousOn
-    · intro z hz
-      exact ne_of_gt (lt_of_lt_of_le (by norm_num only : (0 : ℝ) < 2 / 5) hz)
-  · intro z hz
-    change z = 2 / 5 at hz
-    subst z
-    unfold sineMajorantShift
-    ring
-
 /-- For positive phases the continuous weight bounds the absolute sinc. -/
 theorem abs_sin_div_le_sincWeight {z : ℝ} (hz : 0 < z) : |Real.sin z| / z ≤ sincWeight z := by
   unfold sincWeight

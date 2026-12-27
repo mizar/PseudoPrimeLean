@@ -111,13 +111,6 @@ theorem eight_lt_log_level {q : ℕ} (hq : 3000 ≤ q) : (8 : ℝ) < Real.log q 
   apply (Real.lt_log_iff_exp_lt hqpos).mpr
   exact hexp.trans_le (by exact_mod_cast hq)
 
-/-- On `[12, ∞)`, `log 2` is at most twice `log y`. -/
-theorem log_two_le_two_mul_log {y : ℝ} (hy : 12 ≤ y) : Real.log 2 ≤ 2 * Real.log y := by
-  have hlog : Real.log 2 ≤ Real.log y :=
-    Real.log_le_log (by norm_num only) (le_trans (by norm_num only : (2 : ℝ) ≤ 12) hy)
-  have hnonneg : 0 ≤ Real.log y := Real.log_nonneg (le_trans (by norm_num only : (1 : ℝ) ≤ 12) hy)
-  linarith only [hlog, hnonneg]
-
 /-- A rational upper certificate for `log 12`, obtained from the bounds for `log 2` and `log 3`. -/
 theorem log_twelve_le : Real.log 12 ≤ (248491 : ℝ) / 100000 := by
   have hlogTwo := Real.log_two_lt_d9
@@ -156,13 +149,6 @@ theorem log_fourteen_le : Real.log 14 ≤ (264518 : ℝ) / 100000 := by
     log_le_log_add_sub_div (a := (13 : ℝ)) (y := 14) (by norm_num only) (by norm_num only)
   norm_num only at htangent ⊢
   linarith only [htangent, log_thirteen_le]
-
-/-- A rational upper certificate for `log 15`, propagated from the tangent at `14`. -/
-theorem log_fifteen_le : Real.log 15 ≤ (271661 : ℝ) / 100000 := by
-  have htangent :=
-    log_le_log_add_sub_div (a := (14 : ℝ)) (y := 15) (by norm_num only) (by norm_num only)
-  norm_num only at htangent ⊢
-  linarith only [htangent, log_fourteen_le]
 
 /-- A rational upper certificate for the logarithm of `2π`. -/
 theorem log_two_mul_pi_lt : Real.log (2 * Real.pi) < (1839 / 1000 : ℝ) := by

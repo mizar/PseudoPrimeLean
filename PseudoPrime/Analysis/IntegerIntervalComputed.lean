@@ -78,15 +78,6 @@ theorem roundedConstant_contains {G p d : ℤ} (hg : 0 < G) (hd : 0 < d) :
   have hc := round_corner (G := d) (l := p * G) (u := p * G) hd le_rfl le_rfl
   exact integer_constant_bounds hg hd hc.1 hc.2
 
-/-- Containment survives enlargement of integer endpoints at positive scale.
-Cast the endpoint inequalities and divide by the common scale. -/
-theorem interval_contains_of_bounds {G : ℤ} {R S : IntegerInterval} {x : ℝ} (hg : 0 < G)
-    (hl : S.lower ≤ R.lower) (hu : R.upper ≤ S.upper) (hx : R.Contains G x) : S.Contains G x := by
-  have h : (0 : ℝ) ≤ G := le_of_lt ((Int.cast_pos (R := ℝ)).mpr hg)
-  have lo := div_le_div_of_nonneg_right ((Int.cast_le (R := ℝ)).mpr hl) h
-  have up := div_le_div_of_nonneg_right ((Int.cast_le (R := ℝ)).mpr hu) h
-  exact ⟨lo.trans hx.1, hx.2.trans up⟩
-
 /-- Multiply by the exact integer ratio `p/d`, rounding the two endpoints
 outwards. The containment theorem requires a positive denominator. -/
 def IntegerInterval.scaleRatio (I : IntegerInterval) (p d : ℤ) : IntegerInterval :=

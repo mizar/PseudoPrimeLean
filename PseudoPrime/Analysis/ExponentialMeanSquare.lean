@@ -75,13 +75,6 @@ theorem integrableOn_kernelIntegrand_Iic (t : ℝ) :
     (integrableOn_exp_mul_complex_Iic hr 0).congr_fun
       (fun v hv ↦ (kernelIntegrand_of_nonpos t hv).symm) measurableSet_Iic
 
-/-- For every real frequency, the weighted phase is integrable on the real line.
-Join the half-lines; finite sums can then be integrated term by term. -/
-theorem integrable_kernelIntegrand (t : ℝ) : MeasureTheory.Integrable (kernelIntegrand t) := by
-  have h := (integrableOn_kernelIntegrand_Iic t).union (integrableOn_kernelIntegrand_Ioi t)
-  rw [Set.Iic_union_Ioi, MeasureTheory.integrableOn_univ] at h
-  exact h
-
 /-- The positive half-line Fourier integral is a negative reciprocal.
 Evaluate the decaying exponential to obtain one half of the rational kernel. -/
 theorem integral_kernelIntegrand_Ioi (t : ℝ) :

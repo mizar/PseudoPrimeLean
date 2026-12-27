@@ -73,17 +73,4 @@ theorem phase_cell_contains {C S D SD CD : IntegerInterval} {G error : ℤ} {c x
   · rw [Complex.exp_ofReal_mul_I_im]
     exact IntegerInterval.widen_contains hs' es
 
-/-- A successful integer radius check supplies the phase-cell remainder
-automatically. Together with center and product certificates, it certifies
-every phase in the specified radius without list indexing or point sampling. -/
-theorem phase_cell_radius_contains {C S D SD CD : IntegerInterval} {G radius error : ℤ} {c x : ℝ}
-    (hc : complexIntervalContains C S G (Complex.exp ((c : ℂ) * Complex.I)))
-    (hd : D.Contains G (x - c))
-    (hsd : integerProductCheck G S.lower S.upper D.lower D.upper SD.lower SD.upper = true)
-    (hcd : integerProductCheck G C.lower C.upper D.lower D.upper CD.lower CD.upper = true)
-    (hr : phaseRadiusCheck G radius error = true) (hx : |x - c| ≤ (radius : ℝ) / G) :
-    complexIntervalContains ((C.add SD.neg).widen error) ((S.add CD).widen error) G
-      (Complex.exp ((x : ℂ) * Complex.I)) := by
-  exact phase_cell_contains hc hd hsd hcd (phaseRadiusCheck_sound hr hx)
-
 end PseudoPrime.Analysis

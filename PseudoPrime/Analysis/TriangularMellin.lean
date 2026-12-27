@@ -70,24 +70,6 @@ theorem triangularMellinFunction_of_ne_zero {a : ℝ} (ha : a ≠ 0) {s : ℂ} (
     _ = _ := by
       rw [mul_assoc (2 : ℂ) (a : ℂ) (a : ℂ)⁻¹, mul_inv_cancel₀ han]; norm_num only; ring
 
-/-- For a nonzero parameter, the real endpoint value is four times the
-square of `exp(a/2)-exp(-a/2)`. Evaluate the exponential quotient at one half
-and use compatibility with real casts. This fixes the coefficient
-subtracted in Proposition 6.1. -/
-theorem triangularMellinFunction_half {a : ℝ} (ha : a ≠ 0) :
-    (triangularMellinFunction a (1 / 2)).re = 4 * (Real.exp (a / 2) - Real.exp (-a / 2)) ^ 2 := by
-  rw [triangularMellinFunction_of_ne_zero ha (by norm_num only)]
-  have he :
-    (Complex.exp ((a : ℂ) * (1 / 2)) - Complex.exp (-((a : ℂ) * (1 / 2)))) / (1 / 2) =
-      ((2 * (Real.exp (a / 2) - Real.exp (-a / 2)) : ℝ) : ℂ) := by
-    rw [show (a : ℂ) * (1 / 2) = ((a / 2 : ℝ) : ℂ) by
-        simp only [Complex.ofReal_div, Complex.ofReal_ofNat]; ring]
-    simp only [← Complex.ofReal_neg, ← Complex.ofReal_exp, Complex.ofReal_sub, Complex.ofReal_mul,
-      Complex.ofReal_ofNat]
-    ring_nf
-  rw [he, ← Complex.ofReal_pow, Complex.ofReal_re]
-  ring
-
 /-- On the imaginary axis, the triangular kernel is the real square
 `(2*a*sinc(a*t))²`, for a nonzero parameter. Treat the origin separately
 and use sinh on imaginary arguments elsewhere. The nonnegative value

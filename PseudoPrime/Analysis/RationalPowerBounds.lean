@@ -54,29 +54,4 @@ theorem negRationalPower_mem_Icc {b lo hi : ℝ} (hb : 0 < b) (hlo : 0 ≤ lo) (
     ⟨le_negRationalPower_of_mul_pow_le hb hlo p hd hl,
       negRationalPower_le_of_one_le_mul_pow hb hhi p hd hu⟩
 
-/-- For a finite set of bases at least one, upper log endpoints and nonnegative power
-endpoints satisfying integer-power checks bound the logarithmic Dirichlet prefix.
-Apply the scalar power upper bound termwise. This is the numerator certificate interface. -/
-theorem sum_log_mul_negRationalPower_le {ι : Type*} (S : Finset ι) (b u ell : ι → ℝ) (p : ℕ) {d : ℕ}
-    (hd : d ≠ 0) (hb : ∀ i ∈ S, 1 ≤ b i) (hu : ∀ i ∈ S, 0 ≤ u i)
-    (hl : ∀ i ∈ S, Real.log (b i) ≤ ell i) (hc : ∀ i ∈ S, 1 ≤ (u i) ^ d * (b i) ^ p) :
-    (∑ i ∈ S, Real.log (b i) * (b i) ^ (-(p : ℝ) / (d : ℝ))) ≤ ∑ i ∈ S, ell i * u i := by
-  refine Finset.sum_le_sum (fun i hi ↦ ?_)
-  have hbi := zero_lt_one.trans_le (hb i hi)
-  have hpow := negRationalPower_le_of_one_le_mul_pow hbi (hu i hi) p hd (hc i hi)
-  exact
-    mul_le_mul (hl i hi) hpow (Real.rpow_pos_of_pos hbi _).le
-      ((Real.log_nonneg (hb i hi)).trans (hl i hi))
-
-/-- For positive bases and nonnegative lower endpoints on a finite set, integer-power
-checks bound the Dirichlet prefix from below. The natural denominator d is nonzero.
-Apply the scalar lower bound termwise. This is the denominator certificate interface. -/
-theorem sum_lower_le_sum_negRationalPower {ι : Type*} (S : Finset ι) (b lo : ι → ℝ) (p : ℕ) {d : ℕ}
-    (hd : d ≠ 0) (hb : ∀ i ∈ S, 0 < b i) (hlo : ∀ i ∈ S, 0 ≤ lo i)
-    (hc : ∀ i ∈ S, (lo i) ^ d * (b i) ^ p ≤ 1) :
-    (∑ i ∈ S, lo i) ≤ ∑ i ∈ S, (b i) ^ (-(p : ℝ) / (d : ℝ)) := by
-  exact
-    Finset.sum_le_sum
-      (fun i hi ↦ le_negRationalPower_of_mul_pow_le (hb i hi) (hlo i hi) p hd (hc i hi))
-
 end PseudoPrime.Analysis

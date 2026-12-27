@@ -40,25 +40,4 @@ theorem exp_quarter_turn (r : ℝ) (k : ℤ) :
     ring
   rw [h, Complex.exp_add, Complex.exp_intCast_mul, Complex.exp_pi_div_two_mul_I]
 
-/-- The exponential of a real phase equals two successive squares of the phase at one quarter
-of the argument. The exponential multiplication law proves this exact identity. A certified
-small phase can therefore be transported to the full reduced phase with two interval squares. -/
-theorem exp_phase_two_squares (r : ℝ) :
-    Complex.exp ((r : ℂ) * Complex.I) = (Complex.exp (((r / 4 : ℝ) : ℂ) * Complex.I) ^ 2) ^ 2 := by
-  have h : (r : ℂ) * Complex.I = (4 : ℂ) * (((r / 4 : ℝ) : ℂ) * Complex.I) := by
-    push_cast
-    ring
-  rw [h, ← pow_mul]
-  simpa only [Nat.cast_ofNat] using (Complex.exp_natCast_mul 4 (((r / 4 : ℝ) : ℂ) * Complex.I))
-
-/-- A phase equals the two-square expression at one quarter of its exact quarter-turn remainder,
-multiplied by the corresponding power of `I`. The remainder relation may use any integer and
-does not assume that it was chosen by rounding. This is the analytic identity required by the
-quarter-turn interval checker. -/
-theorem exp_reduced_phase (x r : ℝ) (k : ℤ) (h : r = x - k * (Real.pi / 2)) :
-    Complex.exp ((x : ℂ) * Complex.I) =
-      (Complex.exp (((r / 4 : ℝ) : ℂ) * Complex.I) ^ 2) ^ 2 * Complex.I ^ k := by
-  have hx : x = r + k * (Real.pi / 2) := by rw [h, sub_add_cancel]
-  rw [hx, exp_quarter_turn, exp_phase_two_squares]
-
 end PseudoPrime.Analysis

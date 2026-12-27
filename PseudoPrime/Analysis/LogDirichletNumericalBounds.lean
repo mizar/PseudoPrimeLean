@@ -204,22 +204,4 @@ theorem one_add_two_rpow_div_le_tsum {r : ℝ} (hr : 0 < r) :
   rw [← he]
   linarith only [h]
 
-/-- A nonnegative d with d^20 times 2^m at most one is at most 2^(-m/20).
-Compare twentieth powers and use the real-power multiplication rule. This turns
-small rational data into certified lower bounds for Euler-ratio denominators. -/
-theorem le_two_rpow_neg_twentieth {d : ℝ} (hd : 0 ≤ d) (m : ℕ) (hcheck : d ^ 20 * (2 : ℝ) ^ m ≤ 1) :
-    d ≤ (2 : ℝ) ^ (-(m : ℝ) / 20) := by
-  have hpow : 0 < (2 : ℝ) ^ m := pow_pos (by norm_num only) _
-  have ht : d ^ 20 ≤ ((2 : ℝ) ^ m)⁻¹ := by
-    rw [← one_div]
-    exact (le_div_iff₀ hpow).mpr hcheck
-  apply
-    (pow_le_pow_iff_left₀ hd (Real.rpow_nonneg (by norm_num only : (0 : ℝ) ≤ 2) _)
-        (by decide : (20 : ℕ) ≠ 0)).mp
-  rw [← Real.rpow_mul_natCast (by norm_num only : (0 : ℝ) ≤ 2)]
-  norm_num only [Nat.cast_ofNat]
-  rw [show -(m : ℝ) / 20 * 20 = -(m : ℝ) by ring, Real.rpow_neg (by norm_num only : (0 : ℝ) ≤ 2),
-    Real.rpow_natCast]
-  exact ht
-
 end PseudoPrime.Analysis

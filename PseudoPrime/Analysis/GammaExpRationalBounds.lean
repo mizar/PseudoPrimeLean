@@ -44,25 +44,4 @@ theorem gamma_exp_taylor_upper_valid {t : ℚ} (ht : 0 ≤ t) :
   simpa only [gammaExpTaylorUpper, Rat.cast_inv, Rat.cast_sum, Rat.cast_div, Rat.cast_pow,
     Rat.cast_natCast] using gamma_exp_neg_le_reciprocal_taylor (by exact_mod_cast ht : (0 : ℝ) ≤ t)
 
-/-- Rational upper bound for the first m dyadic exponential terms at scale b.
-Sum the validated Taylor reciprocal at each rational height 2^(k+1)/b.
-This expression is evaluated by exact arithmetic in interval certificates. -/
-def gammaDyadicExpPrefixUpper (b : ℚ) (m : ℕ) : ℚ :=
-  ∑ k ∈ Finset.range m, gammaExpTaylorUpper ((2 : ℚ) ^ (k + 1) / b)
-
-/-- The rational dyadic prefix bounds its actual real finite exponential sum
-at every positive rational scale. Apply the negative-exponential bound to
-each term and cast the sum. This connects exact certificate data to the
-previously proved actual signed-series interval interface. -/
-theorem gamma_dyadic_exp_prefix_upper_valid {b : ℚ} (hb : 0 < b) (m : ℕ) :
-    (∑ k ∈ Finset.range m, Real.exp (-((2 : ℝ) ^ (k + 1) / (b : ℝ)))) ≤
-      (gammaDyadicExpPrefixUpper b m : ℝ) := by
-  simp only [gammaDyadicExpPrefixUpper, Rat.cast_sum]
-  apply Finset.sum_le_sum
-  intro k hk
-  have h :=
-    gamma_exp_taylor_upper_valid
-      (div_nonneg (pow_nonneg (by norm_num only : (0 : ℚ) ≤ 2) (k + 1)) hb.le)
-  simpa only [Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat] using h
-
 end PseudoPrime.Analysis

@@ -114,66 +114,6 @@ theorem antitoneOn_logPower_envelope {r : ℝ} (hr : 0 < r) :
   have hb : 1 - (r + 1) * (Real.log x + 1) ≤ 0 := by nlinarith only [hr, hl]
   exact mul_nonpos_of_nonneg_of_nonpos (Real.rpow_nonneg (zero_le_one.trans hx1) _) hb
 
-/-- For positive r, the sum of the logarithmic-power envelope over integers at least two
-is at most r^(-2)+r^(-1). Apply the decreasing integral test and the explicit integral.
-This bounds von Mangoldt Dirichlet series without a prime-number-theorem input. -/
-theorem tsum_logPower_envelope_le {r : ℝ} (hr : 0 < r) :
-    (∑' n : ℕ, (Real.log (n + 2 : ℕ) + 1) * (n + 2 : ℕ) ^ (-r - 1)) ≤ r⁻¹ ^ 2 + r⁻¹ := by
-  have ht :=
-    AntitoneOn.tsum_comp_add_le_integral 1
-      (by simpa only [Nat.cast_one] using antitoneOn_logPower_envelope hr)
-      (by simpa only [Nat.cast_one] using integrableOn_logPower_envelope hr)
-      (fun x hx ↦
-        logPower_envelope_nonneg (r := r) (x := x)
-          (by simpa only [Nat.cast_one] using (Set.mem_Ioi.mp hx).le))
-  simp only [Nat.cast_one] at ht
-  rw [integral_logPower_envelope hr] at ht
-  simpa only [Nat.add_assoc] using ht
-
-/-- The logarithmic inverse-square envelope past an integer cutoff is bounded by its
-explicit integral. Use the logarithmic-power primitive with exponent one and the
-decreasing integral comparison on the shifted natural sequence. This supplies the
-quantitative logarithmic-over-height tail needed for zero-height bins. -/
-theorem tsum_logPower_envelope_tail_le (N : ℕ) (hN : 1 ≤ N) :
-    (∑' n : ℕ, (Real.log ((n + N + 1 : ℕ) : ℝ) + 1) * ((n + N + 1 : ℕ) : ℝ) ^ (-(2 : ℝ))) ≤
-      (Real.log (N : ℝ) + 2) / N := by
-  have hNr : (0 : ℝ) < N := by exact_mod_cast (Nat.zero_lt_of_lt hN)
-  have hNreal : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
-  have hbase := antitoneOn_logPower_envelope (r := (1 : ℝ)) (by norm_num only)
-  have hanti :
-    AntitoneOn (fun x : ℝ ↦ (Real.log x + 1) * x ^ (-(1 : ℝ) - 1)) (Set.Ici (N : ℝ)) := by
-    intro x hx y hy hxy
-    apply hbase
-    · exact hNreal.trans hx
-    · exact hNreal.trans hy
-    · exact hxy
-  have hi :=
-    (integrableOn_logPower_envelope (by norm_num only : (0 : ℝ) < 1)).mono_set
-      (Set.Ioi_subset_Ioi hNreal)
-  have htail :=
-    hanti.tsum_comp_add_le_integral N hi
-      (fun x hx ↦
-        logPower_envelope_nonneg (r := (1 : ℝ)) (by exact hNreal.trans (Set.mem_Ioi.mp hx).le))
-  have hderiv :
-    ∀ x ∈ Set.Ici (N : ℝ),
-      HasDerivAt (fun t : ℝ ↦ -(Real.log t / 1 + (1 : ℝ)⁻¹ ^ 2 + (1 : ℝ)⁻¹) * t ^ (-(1 : ℝ)))
-        ((Real.log x + 1) * x ^ (-(1 : ℝ) - 1)) x := by
-    intro x hx
-    have hx0 : 0 < x := lt_of_lt_of_le hNr hx
-    exact hasDerivAt_logPower_primitive (r := (1 : ℝ)) (by norm_num only) hx0
-  have hlim := tendsto_logPower_primitive_zero (r := (1 : ℝ)) (by norm_num only)
-  have hint := MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto' hderiv hi hlim
-  have hbound :
-    (∫ x : ℝ in Set.Ioi (N : ℝ), (Real.log x + 1) * x ^ (-(1 : ℝ) - 1)) =
-      (Real.log (N : ℝ) + 2) / N := by
-    rw [hint]
-    norm_num only
-    rw [Real.rpow_neg (le_of_lt hNr)]
-    rw [Real.rpow_one]
-    ring
-  rw [show (-(2 : ℝ)) = (-(1 : ℝ) - 1) by norm_num only]
-  exact htail.trans_eq hbound
-
 /-- For positive r, the logarithmic-power envelope evaluated on natural numbers is summable.
 Apply the integral test past one; the finitely many earlier terms do not affect convergence.
 This supplies absolute convergence for the von Mangoldt comparison. -/

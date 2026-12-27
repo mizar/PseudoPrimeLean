@@ -63,28 +63,6 @@ theorem exists_continuous_log_Icc_with_value {f : ℝ → ℂ} {a b : ℝ} (hab 
   · dsimp only [g]
     ring
 
-/-- A continuous nonzero complex-valued function on a nonempty closed real
-interval admits a continuous real argument. Taking the imaginary part of a
-continuous logarithm yields the polar identity on the whole interval. -/
-theorem exists_continuous_arg_Icc {f : ℝ → ℂ} {a b : ℝ} (hab : a ≤ b)
-    (hf : ContinuousOn f (Set.Icc a b)) (hne : ∀ x ∈ Set.Icc a b, f x ≠ 0) :
-    ∃ φ : ℝ → ℝ,
-      ContinuousOn φ (Set.Icc a b) ∧
-        ∀ x ∈ Set.Icc a b, f x = (‖f x‖ : ℂ) * Complex.exp ((φ x : ℂ) * Complex.I) := by
-  obtain ⟨g, hg, he⟩ := exists_continuous_log_Icc hab hf hne
-  refine ⟨fun x ↦ (g x).im, Complex.continuous_im.comp_continuousOn hg, ?_⟩
-  intro x hx
-  have hnorm : ‖f x‖ = Real.exp (g x).re := by rw [← he x hx, Complex.norm_exp]
-  calc
-    f x = Complex.exp (g x) := (he x hx).symm
-    _ = (Real.exp (g x).re : ℂ) * Complex.exp (((g x).im : ℂ) * Complex.I) := by
-      calc
-        Complex.exp (g x) = Complex.exp (((g x).re : ℂ) + ((g x).im : ℂ) * Complex.I) :=
-          congrArg Complex.exp (Complex.re_add_im (g x)).symm
-        _ = (Real.exp (g x).re : ℂ) * Complex.exp (((g x).im : ℂ) * Complex.I) := by
-          rw [Complex.exp_add, Complex.ofReal_exp]
-    _ = (‖f x‖ : ℂ) * Complex.exp (((g x).im : ℂ) * Complex.I) := by rw [hnorm]
-
 /-- A nonzero continuous path on a nonempty closed interval admits a
 continuous polar argument whose right-end value is the imaginary part of a
 prescribed logarithm of that endpoint. Normalize the continuous logarithm

@@ -132,15 +132,4 @@ theorem exp_le_taylor_add_two_next {x : ℝ} {n : ℕ} (hx : 0 ≤ x) (hsize : x
   have hl := le_abs_self (Real.exp x - ∑ k ∈ Finset.range n, x ^ k / (k.factorial : ℝ))
   linarith only [hl, hr]
 
-/-- With at least one Taylor term, the lower fixed-point sum is at least scale.
-The constant term is scale and all natural terms are nonnegative.
-For positive scale this ensures the reciprocal cutoff denominator is nonzero. -/
-theorem scale_le_expFixedPointLowerSum (a b scale n : ℕ) (hn : 0 < n) :
-    scale ≤ expFixedPointLowerSum a b scale n := by
-  have h :=
-    Finset.single_le_sum
-      (fun k (_hk : k ∈ Finset.range n) ↦ Nat.zero_le (expFixedPointLowerTerm a b scale k))
-      (Finset.mem_range.mpr hn : 0 ∈ Finset.range n)
-  simpa only [expFixedPointLowerSum, expFixedPointLowerTerm] using h
-
 end PseudoPrime.Analysis

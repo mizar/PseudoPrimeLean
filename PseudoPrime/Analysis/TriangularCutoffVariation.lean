@@ -134,12 +134,6 @@ theorem triangular18_cutoff_lower_endpoint :
   rw [Real.log_exp]
   norm_num only [zero_mul]
 
-/-- The logarithmic variation and upper endpoint give the explicit error budget 1456. -/
-theorem triangular18_cutoff_error_budget :
-    (13 : ℝ) * (36 + (∫ v : ℝ in Set.Ioi 0, |v / 2 - 17| * Real.exp (-((1 / 4) * v)))) ≤ 1456 := by
-  have h := triangular18_cutoff_variation_integral_le
-  linarith only [h]
-
 /-- The weighted variation in the original variable is at most 76, by exponential substitution. -/
 theorem triangular18_cutoff_original_variation_le :
     (∫ u in Real.exp (-36)..(1 : ℝ),
@@ -195,17 +189,5 @@ theorem triangular18_cutoff_original_variation_le :
   change (∫ u in Real.exp (-36)..(1 : ℝ), g u) ≤ _
   rw [hEq, intervalIntegral.integral_of_le (by norm_num only : (0 : ℝ) ≤ 36)]
   exact hb.trans triangular18_cutoff_variation_integral_le
-
-/-- The upper endpoint and weighted variation together give budget 1456
-for a Chebyshev error constant 13. -/
-theorem triangular18_cutoff_endpoint_variation_budget :
-    (13 : ℝ) *
-        (|(36 + Real.log 1) * (1 : ℝ) ^ (-1 / 2 : ℝ)| +
-          (∫ u in Real.exp (-36)..(1 : ℝ),
-            |u ^ (-3 / 2 : ℝ) * (1 - (36 + Real.log u) / 2)| * u ^ (3 / 4 : ℝ))) ≤
-      1456 := by
-  norm_num only [Real.log_one, Real.one_rpow]
-  have h := triangular18_cutoff_original_variation_le
-  linarith only [h]
 
 end PseudoPrime.Analysis

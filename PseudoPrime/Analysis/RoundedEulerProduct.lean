@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Analysis.StableEulerProduct
+public import Mathlib.Analysis.Complex.Norm
 
 /-! # Certified rational rounding of finite Euler products -/
 
@@ -81,84 +81,5 @@ theorem norm_rationalComplexRound_error {G : ℕ} (hG : 0 < G) (z : ℚ × ℚ) 
   have he : (2 : ℝ) / G = 1 / G + 1 / G := by ring
   rw [he]
   exact hn.trans (add_le_add hr hi)
-
-/-- Input: a rational ordinate and natural index n.
-Output: the rational real and imaginary parts of (n+1)/(n+3/2+i*t).
-Role: evaluate every normalized half-line Euler factor exactly. -/
-def eulerHalfRationalFactor (t : ℚ) (n : ℕ) : ℚ × ℚ :=
-  let j : ℚ := n + 1
-  let a := j + 1 / 2
-  (j * a / (a ^ 2 + t ^ 2), -j * t / (a ^ 2 + t ^ 2))
-
-/-- Input: a rational ordinate and natural index.
-Claim: the rational component formula equals the complex normalized factor.
-Proof: expand complex division and compare the two components.
-Role: connect executable factors to the analytic product. -/
-theorem eulerHalfRationalFactor_cast (t : ℚ) (n : ℕ) :
-    rationalComplexCast (eulerHalfRationalFactor t n) =
-      ((n + 1 : ℕ) : ℂ) / ((1 / 2 : ℂ) + Complex.I * (t : ℂ) + ((n + 1 : ℕ) : ℂ)) := by
-  apply Complex.ext
-  · norm_num only [rationalComplexCast, eulerHalfRationalFactor, Rat.cast_div, Rat.cast_mul,
-      Rat.cast_add, Rat.cast_pow, Rat.cast_natCast, Rat.cast_one, Rat.cast_ofNat, Complex.div_re,
-      Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.natCast_re, Complex.natCast_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.div_ofNat_re, Complex.div_ofNat_im,
-      Complex.one_re, Complex.one_im, Complex.re_ofNat, Complex.im_ofNat, Complex.mul_re,
-      Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ratCast_re, Complex.ratCast_im,
-      Nat.cast_add, Nat.cast_one, zero_mul, mul_zero, one_mul, mul_one, sub_zero, zero_sub,
-      add_zero, zero_add, zero_div]
-    ring
-  · norm_num only [rationalComplexCast, eulerHalfRationalFactor, Rat.cast_div, Rat.cast_mul,
-      Rat.cast_add, Rat.cast_pow, Rat.cast_natCast, Rat.cast_one, Rat.cast_ofNat, Rat.cast_neg,
-      Complex.div_im, Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.natCast_re,
-      Complex.natCast_im, Complex.ofReal_re, Complex.ofReal_im, Complex.div_ofNat_re,
-      Complex.div_ofNat_im, Complex.one_re, Complex.one_im, Complex.re_ofNat, Complex.im_ofNat,
-      Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ratCast_re,
-      Complex.ratCast_im, Nat.cast_add, Nat.cast_one, zero_mul, mul_zero, one_mul, mul_one,
-      sub_zero, zero_sub, add_zero, zero_add, zero_div]
-    ring
-
-/-- Input: a grid denominator, rational ordinate and finite order.
-Output: a product starting at one and rounded after every factor multiplication.
-Role: calculate nodes without storing full exact product numerators and denominators. -/
-def roundedEulerUnitProduct (G : ℕ) (t : ℚ) : ℕ → ℚ × ℚ
-  | 0 => (1, 0)
-  | n + 1 =>
-    rationalComplexRound G
-      (rationalComplexMul (roundedEulerUnitProduct G t n) (eulerHalfRationalFactor t n))
-
-/-- Input: a positive grid denominator, rational ordinate and finite order.
-Claim: the rounded product differs from the analytic normalized product by at most 2*n/G.
-Proof: combine exact rational-factor casts with local rounding and contractivity.
-Role: provide a fully proved error allowance for Gamma phase node certificates. -/
-theorem roundedEulerUnitProduct_error {G : ℕ} (hG : 0 < G) (t : ℚ) (n : ℕ) :
-    ‖rationalComplexCast (roundedEulerUnitProduct G t n) -
-          eulerUnitProduct ((1 / 2 : ℂ) + Complex.I * (t : ℂ)) n‖ ≤
-      (n : ℝ) * (2 / (G : ℝ)) := by
-  apply
-    norm_approx_eulerUnitProduct_le
-      (by
-        norm_num only [Complex.add_re, Complex.div_ofNat_re, Complex.one_re, Complex.mul_re,
-          Complex.I_re, Complex.I_im, Complex.ratCast_re, Complex.ratCast_im, zero_mul, mul_zero,
-          sub_zero, add_zero] :
-        0 ≤ ((1 / 2 : ℂ) + Complex.I * (t : ℂ)).re)
-      (fun j ↦ rationalComplexCast (roundedEulerUnitProduct G t j))
-      (by
-        apply Complex.ext <;>
-          norm_num only [roundedEulerUnitProduct, rationalComplexCast, Rat.cast_one, Rat.cast_zero,
-            Complex.one_re, Complex.one_im])
-  intro j
-  have h :=
-    norm_rationalComplexRound_error hG
-      (rationalComplexMul (roundedEulerUnitProduct G t j) (eulerHalfRationalFactor t j))
-  rw [rationalComplexCast_mul, eulerHalfRationalFactor_cast] at h
-  exact h
-
-/-- Claim: the rounded order-256 product at t=109/50 on the 10^12 grid has these components.
-Proof: kernel evaluation of all 256 exact rational factors and rounding steps.
-Role: check executable node evaluation at the previously observed smallest-gap ordinate. -/
-theorem roundedEulerUnitProduct_grid12_at_109_div_50 :
-    roundedEulerUnitProduct (10 ^ 12) (109 / 50) 256 =
-      ((2485413517 / 1000000000000 : ℚ), (11230133857 / 1000000000000 : ℚ)) := by
-  decide +kernel
 
 end PseudoPrime.Analysis

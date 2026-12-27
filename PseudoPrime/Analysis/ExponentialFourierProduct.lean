@@ -76,37 +76,6 @@ theorem exponential_fourier_resolvent_eq (F : ℝ → ℂ) (hF : Continuous F)
       rw [MeasureTheory.integral_const_mul, ExponentialMeanSquare.integral_kernelIntegrand]
     _ = _ := MeasureTheory.integral_integral_swap hprod
 
-/-- If every Fourier transform of an integrable continuous weight has
-nonnegative real part, then its exponential resolvent integral has
-nonnegative real part at every real frequency scale. -/
-theorem exponential_fourier_resolvent_nonneg (F : ℝ → ℂ) (hF : Continuous F)
-    (hi : MeasureTheory.Integrable F) (s : ℝ)
-    (hpos : ∀ v : ℝ, 0 ≤ (∫ t : ℝ, F t * Complex.exp (Complex.I * (s * (t : ℂ)) * v)).re) :
-    0 ≤ (∫ t : ℝ, F t * ((4 : ℂ) / (4 + ((s * t : ℝ) : ℂ) ^ 2))).re := by
-  rw [exponential_fourier_resolvent_eq F hF hi s]
-  have hprod := exponential_fourier_product_integrable F hF hi s
-  have hout := hprod.integral_prod_right
-  have hre := Complex.reCLM.integral_comp_comm hout
-  change
-    (∫ v : ℝ, (∫ t : ℝ, F t * ExponentialMeanSquare.kernelIntegrand (s * t) v).re) =
-      (∫ v : ℝ, ∫ t : ℝ, F t * ExponentialMeanSquare.kernelIntegrand (s * t) v).re at hre
-  rw [← hre]
-  apply MeasureTheory.integral_nonneg
-  intro v
-  have he :
-    (∫ t : ℝ, F t * ExponentialMeanSquare.kernelIntegrand (s * t) v) =
-      (∫ t : ℝ, F t * Complex.exp (Complex.I * (s * (t : ℂ)) * v)) *
-        (ExponentialMeanSquare.weight v : ℂ) := by
-    rw [← MeasureTheory.integral_mul_const]
-    apply MeasureTheory.integral_congr_ae
-    apply Filter.Eventually.of_forall
-    intro t
-    simp only [ExponentialMeanSquare.kernelIntegrand, Complex.ofReal_mul]
-    ring
-  change 0 ≤ (∫ t : ℝ, F t * ExponentialMeanSquare.kernelIntegrand (s * t) v).re
-  rw [he, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
-  exact mul_nonneg (hpos v) (Real.exp_pos _).le
-
 /-- The resolvent integral is an exponentially weighted integral of Fourier
 transforms at the scaled frequencies. The product-integrability theorem
 justifies this representation for every real scale. -/

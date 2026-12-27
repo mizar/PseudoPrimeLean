@@ -37,19 +37,4 @@ theorem norm_exp_sub_one_le_of_re_nonpos {z : ℂ} (hz : z.re ≤ 0) : ‖Comple
   have h := norm_image_sub_le_of_norm_deriv_le_segment_01' (fun t _ ↦ (hd t).hasDerivWithinAt) hb
   simpa only [Complex.ofReal_one, one_mul, Complex.ofReal_zero, zero_mul, Complex.exp_zero] using h
 
-/-- For a shift with nonnegative real part and a real cutoff greater than one,
-the norm of the negative complex power minus one is at most the logarithm of the cutoff
-times the shift norm. Express the power as an exponential and use the left-half-plane
-mean-value bound. This supplies a uniform estimate near the repeated gamma pole. -/
-theorem norm_cpow_neg_sub_one_le {κ : ℂ} (hκ : 0 ≤ κ.re) {x : ℝ} (hx : 1 < x) :
-    ‖(x : ℂ) ^ (-κ) - 1‖ ≤ Real.log x * ‖κ‖ := by
-  have hz : ((Real.log x : ℂ) * (-κ)).re ≤ 0 := by
-    rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, Complex.neg_re]
-    exact mul_nonpos_of_nonneg_of_nonpos (Real.log_pos hx).le (neg_nonpos.mpr hκ)
-  rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr (zero_lt_one.trans hx).ne'), ←
-    Complex.ofReal_log (zero_lt_one.trans hx).le]
-  have hb := norm_exp_sub_one_le_of_re_nonpos hz
-  simpa only [norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_pos (Real.log_pos hx)] using hb
-
 end PseudoPrime.Analysis

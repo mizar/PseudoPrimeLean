@@ -130,43 +130,6 @@ public theorem exp_abs_bernstein_cell (f : ℝ → ℝ) (hf : Continuous f) {a l
   exact
     mul_le_mul_of_nonneg_left (bernstein_abs_integral _ (hf.comp haff).continuousOn n c hrep) hd.le
 
-/-- A decreasing exponential attains its maximum at the left endpoint. -/
-public theorem weighted_abs_bernstein_cell (f : ℝ → ℝ) (hf : Continuous f) {a l r : ℝ} (ha : 0 ≤ a)
-    (hlr : l < r) (n : ℕ) (c : Fin (n + 1) → ℝ)
-    (hrep :
-      ∀ x : Set.Icc (0 : ℝ) 1, f ((r - l) * x + l) = ∑ k : Fin (n + 1), c k * bernstein n k x) :
-    (∫ x in l..r, Real.exp (-a * x) * |f x|) ≤
-      Real.exp (-a * l) * ((r - l) * ((∑ k : Fin (n + 1), |c k|) / ((n : ℝ) + 1))) := by
-  simpa only [max_eq_left (mul_le_mul_of_nonpos_left hlr.le (neg_nonpos.mpr ha))] using
-    exp_abs_bernstein_cell (a := -a) f hf hlr n c hrep
-
-/-- A finite partition bounds the weighted absolute integral by a sum of cell charges.
-The exponential upper bounds may be supplied as rational certificates. -/
-public theorem weighted_abs_bernstein_partition (f : ℝ → ℝ) (hf : Continuous f) {a : ℝ} (ha : 0 ≤ a)
-    (N n : ℕ) (p : ℕ → ℝ) (c : ℕ → Fin (n + 1) → ℝ) (e : ℕ → ℝ) (hp : ∀ j < N, p j < p (j + 1))
-    (he : ∀ j < N, Real.exp (-a * p j) ≤ e j)
-    (hrep :
-      ∀ j < N,
-        ∀ x : Set.Icc (0 : ℝ) 1,
-          f ((p (j + 1) - p j) * x + p j) = ∑ k : Fin (n + 1), c j k * bernstein n k x) :
-    (∫ x in p 0..p N, Real.exp (-a * x) * |f x|) ≤
-      ∑ j ∈ Finset.range N,
-        e j * ((p (j + 1) - p j) * ((∑ k : Fin (n + 1), |c j k|) / ((n : ℝ) + 1))) := by
-  have h : Continuous (fun x ↦ Real.exp (-a * x) * |f x|) :=
-    (Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul hf.abs
-  rw [←
-    intervalIntegral.sum_integral_adjacent_intervals
-      (fun j _ ↦ h.intervalIntegrable (p j) (p (j + 1)))]
-  apply Finset.sum_le_sum
-  intro j hj
-  have hj' := Finset.mem_range.mp hj
-  refine (weighted_abs_bernstein_cell f hf ha (hp j hj') n (c j) (hrep j hj')).trans ?_
-  apply mul_le_mul_of_nonneg_right (he j hj')
-  exact
-    mul_nonneg (sub_nonneg.mpr (hp j hj').le)
-      (div_nonneg (Finset.sum_nonneg (fun _ _ ↦ abs_nonneg _))
-        (add_nonneg (Nat.cast_nonneg _) zero_le_one))
-
 /-- Degree elevation expresses a monomial by Bernstein coefficients given by
 ratios of binomial coefficients. -/
 private theorem monomial_bernstein (n k : ℕ) (hk : k ≤ n) (x : Set.Icc (0 : ℝ) 1) :
@@ -287,32 +250,5 @@ public theorem bernstein_rat_affine_eval (P : Polynomial ℚ) (n : ℕ) (hP : P.
   rw [Polynomial.eval₂_comp] at h
   simpa only [q, Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_X,
     Rat.coe_castHom] using h
-
-/-- A weighted absolute integral of a rational polynomial reduces to a rational
-sum of mean absolute Bernstein coefficients and exponential upper bounds. -/
-public theorem weighted_abs_rat_bernstein (P : Polynomial ℚ) (N n : ℕ) (hP : P.natDegree ≤ n)
-    {a : ℝ} (ha : 0 ≤ a) (p e : ℕ → ℚ) (hp : ∀ j < N, p j < p (j + 1))
-    (he : ∀ j < N, Real.exp (-a * (p j : ℝ)) ≤ (e j : ℝ)) :
-    (∫ x in (p 0 : ℝ)..(p N : ℝ), Real.exp (-a * x) * |P.eval₂ (Rat.castHom ℝ) x|) ≤
-      ((∑ j ∈ Finset.range N,
-          e j *
-            ((p (j + 1) - p j) *
-              ((∑ k : Fin (n + 1),
-                  |bernsteinRatCoeff
-                      (P.comp (Polynomial.C (p (j + 1) - p j) * Polynomial.X + Polynomial.C (p j)))
-                      n k|) /
-                ((n : ℚ) + 1)))) :
-        ℚ) := by
-  let c := fun (j : ℕ) (k : Fin (n + 1)) ↦
-    bernsteinRatCoeff (P.comp (Polynomial.C (p (j + 1) - p j) * Polynomial.X + Polynomial.C (p j)))
-      n k
-  have hf : Continuous (fun x ↦ P.eval₂ (Rat.castHom ℝ) x) := Polynomial.continuous_eval₂ _ _
-  have h :=
-    weighted_abs_bernstein_partition _ hf ha N n (fun j ↦ (p j : ℝ)) (fun j k ↦ (c j k : ℝ))
-      (fun j ↦ (e j : ℝ)) (fun j hj ↦ Rat.cast_lt.mpr (hp j hj)) he
-      (fun j _ x ↦ by
-        simpa only [Rat.cast_sub] using bernstein_rat_affine_eval P n hP (p j) (p (j + 1)) x)
-  simpa only [Rat.cast_sum, Rat.cast_mul, Rat.cast_sub, Rat.cast_div, Rat.cast_abs, Rat.cast_add,
-    Rat.cast_natCast, Rat.cast_one, c] using h
 
 end PseudoPrime.Analysis

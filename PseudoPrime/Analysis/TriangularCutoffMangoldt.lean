@@ -16,39 +16,6 @@ public import Mathlib.NumberTheory.Chebyshev
 
 namespace PseudoPrime.Analysis
 
-/-- On a positive compact interval, the finite weighted Mangoldt sum equals
-its Chebyshev boundary terms minus the explicit derivative integral.
-Apply Abel summation; this supplies the identity for the cutoff error estimate. -/
-theorem triangular18_cutoff_mangoldt_abel {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
-    ∑ k ∈ Finset.Ioc ⌊a⌋₊ ⌊b⌋₊,
-        ((36 + Real.log k) * (k : ℝ) ^ (-1 / 2 : ℝ)) * ArithmeticFunction.vonMangoldt k =
-      ((36 + Real.log b) * b ^ (-1 / 2 : ℝ)) * Chebyshev.psi b -
-        ((36 + Real.log a) * a ^ (-1 / 2 : ℝ)) * Chebyshev.psi a -
-        ∫ t in Set.Ioc a b, (t ^ (-3 / 2 : ℝ) * (1 - (36 + Real.log t) / 2)) * Chebyshev.psi t := by
-  let f := fun t : ℝ ↦ (36 + Real.log t) * t ^ (-1 / 2 : ℝ)
-  have hd (t : ℝ) (ht : t ∈ Set.Icc a b) :=
-    triangular18_cutoff_weight_deriv (lt_of_lt_of_le ha ht.1)
-  have he :
-    Set.EqOn (deriv f) (fun t : ℝ ↦ t ^ (-3 / 2 : ℝ) * (1 - (36 + Real.log t) / 2)) (Set.Icc a b) :=
-    fun t ht ↦ (hd t ht).deriv
-  have hc :
-    ContinuousOn (fun t : ℝ ↦ t ^ (-3 / 2 : ℝ) * (1 - (36 + Real.log t) / 2)) (Set.Icc a b) := by
-    intro t ht
-    have hp := lt_of_lt_of_le ha ht.1
-    exact
-      ((Real.continuousAt_rpow_const t (-3 / 2) (Or.inl hp.ne')).mul
-          (continuousAt_const.sub
-            ((continuousAt_const.add (Real.continuousAt_log hp.ne')).div_const
-              2))).continuousWithinAt
-  have hi : MeasureTheory.IntegrableOn (deriv f) (Set.Icc a b) := (hc.congr he).integrableOn_Icc
-  have h :=
-    sum_mul_eq_sub_sub_integral_mul ArithmeticFunction.vonMangoldt ha.le hab
-      (fun t ht ↦ (hd t ht).differentiableAt) hi
-  simp only [← Chebyshev.psi_eq_sum_Icc] at h
-  rw [MeasureTheory.setIntegral_congr_fun measurableSet_Ioc
-      (fun t ht ↦ congrArg (fun z : ℝ ↦ z * Chebyshev.psi t) (he ⟨ht.1.le, ht.2⟩))] at h
-  exact h
-
 /-- At positive scale and input, the rescaled cutoff weight has the stated derivative.
 The chain rule provides the factor inverse to the scale. Used in finite Abel summation. -/
 theorem triangular18_cutoff_scaled_weight_deriv {x t : ℝ} (hx : 0 < x) (ht : 0 < t) :

@@ -39,28 +39,4 @@ theorem roundedComplexProduct_contains {G : ℤ} {A B : IntegerInterval × Integ
       (roundedProduct_check G A.2 B.2 hG) (roundedProduct_check G A.1 B.2 hG)
       (roundedProduct_check G A.2 B.1 hG)
 
-/-- Compute a rectangle for the ninth power using three squares followed by one multiplication.
-The input rectangle and the positive common scale are shared by all four product steps. This
-supplies the cutoff power in the initial power-of-two Euler–Maclaurin certificate. -/
-def roundedComplexPow9 (G : ℤ) (Q : IntegerInterval × IntegerInterval) :
-    IntegerInterval × IntegerInterval :=
-  let Q2 := roundedComplexProduct G Q Q
-  let Q4 := roundedComplexProduct G Q2 Q2
-  let Q8 := roundedComplexProduct G Q4 Q4
-  roundedComplexProduct G Q8 Q
-
-/-- At positive scale, the computed ninth-power rectangle contains the ninth power of every
-complex number in the input rectangle. Four applications of computed product containment prove
-the result, with the exponent identity checked algebraically. -/
-theorem roundedComplexPow9_contains {G : ℤ} {Q : IntegerInterval × IntegerInterval} {z : ℂ}
-    (hG : 0 < G) (hq : complexIntervalContains Q.1 Q.2 G z) :
-    complexIntervalContains (roundedComplexPow9 G Q).1 (roundedComplexPow9 G Q).2 G (z ^ 9) := by
-  have h2 := roundedComplexProduct_contains hG hq hq
-  have h4 := roundedComplexProduct_contains hG h2 h2
-  have h8 := roundedComplexProduct_contains hG h4 h4
-  have h9 := roundedComplexProduct_contains hG h8 hq
-  have he : ((z * z) * (z * z)) * ((z * z) * (z * z)) * z = z ^ 9 := by ring
-  rw [he] at h9
-  exact h9
-
 end PseudoPrime.Analysis

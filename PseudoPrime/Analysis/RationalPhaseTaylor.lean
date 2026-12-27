@@ -136,38 +136,4 @@ theorem norm_phaseTaylor_error (v : ℚ) (n : ℕ) (hv : |(v : ℝ)| / (n + 1 : 
   rw [hn] at h
   exact h
 
-/-- Input: a phase within epsilon of a rational center and a valid Taylor length.
-Claim: the total error is at most epsilon+2*|v|^n/n!.
-Proof: combine unit-phase stability and the Taylor remainder by the triangle inequality.
-Role: allow a logarithmic interval rather than an exact phase value. -/
-theorem norm_phaseTaylor_interval_error {θ : ℝ} (v : ℚ) (n : ℕ) {ε : ℝ}
-    (hv : |(v : ℝ)| / (n + 1 : ℕ) ≤ 1 / 2) (hε : |θ - (v : ℝ)| ≤ ε) :
-    ‖Complex.exp (Complex.I * θ) - rationalComplexCast (rationalPhaseTaylor v n)‖ ≤
-      ε + |(v : ℝ)| ^ n / (n.factorial : ℝ) * 2 := by
-  have htri :=
-    norm_sub_le_norm_sub_add_norm_sub (Complex.exp (Complex.I * θ))
-      (Complex.exp (Complex.I * (v : ℂ))) (rationalComplexCast (rationalPhaseTaylor v n))
-  have hphase := norm_phase_exp_sub_le θ (v : ℝ)
-  simp only [Complex.ofReal_ratCast] at hphase
-  exact htri.trans (add_le_add (hphase.trans hε) (norm_phaseTaylor_error v n hv))
-
-/-- Input: a coefficient norm cap and a certified phase center and Taylor length.
-Claim: the Taylor product real part minus the full error is a lower bound for the phase.
-Proof: bound the real part by the complex norm and multiply the error allowance.
-Role: certify Gamma-resolvent node inequalities using rational arithmetic. -/
-theorem phase_product_re_lower_of_taylor {C : ℂ} {K θ ε : ℝ} (v : ℚ) (n : ℕ) (hK : ‖C‖ ≤ K)
-    (hv : |(v : ℝ)| / (n + 1 : ℕ) ≤ 1 / 2) (hε : |θ - (v : ℝ)| ≤ ε) :
-    (C * rationalComplexCast (rationalPhaseTaylor v n)).re -
-        K * (ε + |(v : ℝ)| ^ n / (n.factorial : ℝ) * 2) ≤
-      (C * Complex.exp (Complex.I * θ)).re := by
-  have h := norm_phaseTaylor_interval_error v n hv hε
-  have hE : 0 ≤ ε + |(v : ℝ)| ^ n / (n.factorial : ℝ) * 2 := le_trans (norm_nonneg _) h
-  have hm := mul_le_mul hK h (norm_nonneg _) (le_trans (norm_nonneg _) hK)
-  have hr :=
-    Complex.abs_re_le_norm
-      (C * (Complex.exp (Complex.I * θ) - rationalComplexCast (rationalPhaseTaylor v n)))
-  rw [norm_mul, mul_sub, Complex.sub_re] at hr
-  have hab := (abs_le.mp (hr.trans hm)).1
-  linarith only [hab]
-
 end PseudoPrime.Analysis

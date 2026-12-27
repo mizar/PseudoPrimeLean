@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.Analysis.IntegerIntervalComputed
-public import PseudoPrime.Analysis.IntegerIntervalPhaseTaylor
+public import PseudoPrime.Analysis.IntegerIntervalPhase
 import Mathlib.Tactic.Ring
 
 /-! # Computed angle doubling after a small Taylor certificate -/
@@ -34,23 +34,5 @@ theorem rounded_phase_double_contains {G : ℤ} {R I : IntegerInterval} {x : ℝ
   exact
     phase_double_contains hx (roundedProduct_check G R R hG) (roundedProduct_check G I I hG)
       (roundedProduct_check G R I hG)
-
-/-- A Taylor certificate at half of a rational angle and its analytic remainder
-enclose the full phase after one computed square. This supports rotation angles
-up to one half while retaining the quarter-angle Taylor certificate. -/
-theorem rational_phase_double_contains {q : ℚ} {R I : IntegerInterval} {G r : ℤ} (hG : 0 < G)
-    (hcheck : rationalPhaseTaylorCheck (q / 2) R I G = true)
-    (hr : (1 / 2 ^ 120 : ℝ) ≤ (r : ℝ) / G) :
-    complexIntervalContains (roundedPhaseDouble G (R.widen r) (I.widen r)).1
-      (roundedPhaseDouble G (R.widen r) (I.widen r)).2 G (Complex.exp ((q : ℂ) * Complex.I)) := by
-  have ht :
-    complexIntervalContains (R.widen r) (I.widen r) G
-      (Complex.exp (((((q / 2 : ℚ) : ℝ)) : ℂ) * Complex.I)) := by
-    simpa only [Complex.ofReal_ratCast] using rational_phase_taylor_contains hcheck hr
-  have hd := rounded_phase_double_contains hG ht
-  have heq : ((q / 2 : ℚ) : ℝ) + ((q / 2 : ℚ) : ℝ) = (q : ℝ) := by
-    norm_num only [Rat.cast_div, Rat.cast_ofNat]
-    ring
-  simpa only [heq, Complex.ofReal_ratCast] using hd
 
 end PseudoPrime.Analysis

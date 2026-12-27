@@ -154,17 +154,4 @@ theorem geometricTail_le_one_div_eighteen_mul {x : ℝ} (hx : 2 ≤ x) :
   nlinarith only [mul_le_mul_of_nonneg_right (show 4 ≤ x ^ 2 by nlinarith only [hx])
       (pow_pos hxpos 3).le]
 
-/-- Square completion balances the zero-mass term against `1/50 + 9/(8x)`. -/
-theorem three_tenths_div_sqrt_le {x : ℝ} (hx : 2 ≤ x) :
-    3 / (10 * Real.sqrt x) ≤ 1 / 50 + 9 / (8 * x) := by
-  have hxpos : 0 < x := by exact lt_of_lt_of_le (by norm_num only) hx
-  have hsqrt : 0 < Real.sqrt x := Real.sqrt_pos.2 hxpos
-  have hsquare : (Real.sqrt x) ^ 2 = x := Real.sq_sqrt hxpos.le
-  rw [div_add_div _ _ (by norm_num only) (mul_pos (by norm_num only) hxpos).ne']
-  apply
-    (div_le_div_iff₀ (mul_pos (by norm_num only) hsqrt)
-        (mul_pos (by norm_num only) (mul_pos (by norm_num only) hxpos))).2
-  rw [← hsquare, Real.sqrt_sq hsqrt.le]
-  nlinarith only [mul_nonneg hsqrt.le (sq_nonneg (2 * Real.sqrt x - 15))]
-
 end PseudoPrime.Analysis
