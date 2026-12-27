@@ -6,22 +6,12 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.Order
-public import PseudoPrime.Combinatorics
-public import PseudoPrime.NumberTheory
-public import PseudoPrime.Analysis
-public import PseudoPrime.AnalyticNumberTheory
-public import PseudoPrime.LLS
-public import PseudoPrime.LLS.Extensions
-public import PseudoPrime.PseudoSquare
-public import PseudoPrime.PrimeTest
-public import PseudoPrime.PrimeTestBounds
+public import PseudoPrime.AnalyticNumberTheory.GRH.EquivalentForms
+public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedGapClosure
 
 /-!
-# PseudoPrime public library
+# Refined Miller–Rabin criterion
 
-Re-export the arithmetic and analytic foundations, LLS bounds, pseudosquare estimates,
-and certified primality-testing APIs.
+The library proves the prime-base criterion under GRH. The comparator solution supplies GRH
+and uses the equivalence of the two formulations of the hypothesis.
 -/
-
-@[expose] public section
