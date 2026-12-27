@@ -190,8 +190,9 @@ private theorem middle_taylor_derivatives (P : Polynomial ℝ) (c : ℝ) (j : �
   induction j with
   | zero => rw [Function.iterate_zero_apply, Function.iterate_zero_apply]
   | succ j ih =>
-    rw [Function.iterate_succ_apply', Polynomial.taylor_derivative, ih,
-      Function.iterate_succ_apply']
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← ih]
+    simp only [Polynomial.taylor_apply, Polynomial.derivative_comp, map_add,
+      Polynomial.derivative_X, Polynomial.derivative_C, add_zero, one_mul]
 
 /-- Read the centered cap for derivative order `j` from one polynomial
 row, using zero padding and descending factorial weights. -/

@@ -66,7 +66,7 @@ public theorem PolyRow.poly_coeff_all (r : PolyRow) (N : ℕ) (hs : r.nums.size 
 /-- Enlarging a degree bound past the stored row adds only zero coefficients. -/
 public theorem PolyRow.poly_eq_of_size_le (r : PolyRow) {N M : ℕ} (hN : r.nums.size ≤ N + 1)
     (hM : r.nums.size ≤ M + 1) : r.poly N = r.poly M := by
-  refine AddMonoidAlgebra.ext (Finsupp.ext fun i ↦ ?_)
+  refine Polynomial.ext fun i ↦ ?_
   rw [r.poly_coeff_all N hN, r.poly_coeff_all M hM]
 
 /-- Check the common-denominator equalities using only integer products. -/

@@ -370,12 +370,12 @@ source integer array or evaluating the polynomial. -/
 public theorem gaussian_int_profile_coeff (N : ℕ) (H : ℤ) (q : ℕ → ℤ) (hH : H ≠ 0) {i : ℕ}
     (hi : i ≤ N) : (q i : ℚ) = (H : ℚ) * (gaussianIntProfile N H q).coeff i := by
   rw [gaussianIntProfile, Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_monomial_apply]
+  simp only [Polynomial.coeff_monomial]
   rw [Finset.sum_eq_single i]
   · rw [ite_eq_left rfl, ← mul_div_assoc, mul_comm (H : ℚ),
       mul_div_cancel_right₀ _ (Int.cast_ne_zero.mpr hH)]
   · intro b _ hb
-    rw [ite_eq_right (Ne.symm hb)]
+    rw [ite_eq_right hb]
   · exact fun hn ↦ False.elim (hn (Finset.mem_range.mpr (Nat.lt_succ_of_le hi)))
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

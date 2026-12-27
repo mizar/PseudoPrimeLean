@@ -2590,7 +2590,7 @@ theorem k131_gamma_high_series (z : ℝ) :
     · intro j _ hj
       have hn : 2 * j.val + 3 ≠ 2 * i.val + 3 := fun he ↦
         hj (Fin.ext (Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) (Nat.add_right_cancel he)))
-      rw [Polynomial.coeff_monomial, Finsupp.single_eq_of_ne (Ne.symm hn)]
+      rw [Polynomial.coeff_monomial, ite_eq_right hn]
     · intro h
       exact (h (Finset.mem_univ i)).elim
   simp only [hc]
@@ -2658,7 +2658,7 @@ private theorem k131_gamma_poly_split (z : ℝ) :
     · intro j _ hj
       have hn : 2 * j.val + 3 ≠ 2 * i.val + 3 := fun he ↦
         hj (Fin.ext (Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) (Nat.add_right_cancel he)))
-      rw [Polynomial.coeff_monomial, Finsupp.single_eq_of_ne (Ne.symm hn)]
+      rw [Polynomial.coeff_monomial, ite_eq_right hn]
     · intro h
       exact (h (Finset.mem_univ i)).elim
   simp only [hc, neg_div, neg_mul] at h

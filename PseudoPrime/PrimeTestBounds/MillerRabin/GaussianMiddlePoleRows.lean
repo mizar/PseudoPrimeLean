@@ -15,11 +15,9 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- The sum and indexed representations give the same rational polynomial. -/
 private theorem row_eq_profile (r : PolyRow) (N : ℕ) :
     r.poly N = gaussianIntProfile N r.den r.num := by
-  apply AddMonoidAlgebra.ext
-  apply Finsupp.ext
-  intro i
+  refine Polynomial.ext fun i ↦ ?_
   simp only [gaussianIntProfile, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial,
-    Finsupp.single_apply, Finset.sum_ite_eq, Finset.mem_range]
+    Finset.sum_ite_eq', Finset.mem_range]
   by_cases hi : i < N + 1
   · rw [ite_eq_left hi]
     exact r.poly_coeff (Nat.le_of_lt_succ hi)

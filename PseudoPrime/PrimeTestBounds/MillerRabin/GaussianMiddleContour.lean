@@ -1287,9 +1287,9 @@ private theorem middle_origin_derivative (Q : Polynomial ℚ) {N j : ℕ} (hj : 
   have h : (middlePoleProfile N Q).coeff j = (Q ^ 2).coeff (N - j) / j.factorial := by
     simp only [middlePoleProfile, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
     rw [Finset.sum_eq_single_of_mem j (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))]
-    · rw [Finsupp.single_eq_same]
+    · rw [ite_eq_left rfl]
     · intro k _ hk
-      rw [Finsupp.single_eq_of_ne hk.symm]
+      rw [ite_eq_right hk]
   rw [h, Rat.cast_div, Rat.cast_natCast, mul_div_cancel₀]
   exact (Nat.cast_pos.mpr (Nat.factorial_pos j)).ne'
 

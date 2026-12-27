@@ -146,12 +146,16 @@ private theorem polynomial_parts_degree (a : ℚ) (P : Polynomial ℚ) {N : ℕ}
     2 * (polynomialParts a P).1.natDegree ≤ N ∧ 2 * (polynomialParts a P).2.natDegree ≤ N - 1 := by
   unfold polynomialParts
   constructor
-  · apply sum_degree_twice
+  · refine
+      sum_degree_twice (Finset.range (P.natDegree + 1))
+        (fun i ↦ Polynomial.C (P.coeff i) * (powerParts a i).1) ?_
     intro i hi
     exact
       (Nat.mul_le_mul_left 2 (Polynomial.natDegree_C_mul_le _ _)).trans
         ((power_parts_degree a i).1.trans ((Nat.le_of_lt_succ (Finset.mem_range.mp hi)).trans hP))
-  · apply sum_degree_twice
+  · refine
+      sum_degree_twice (Finset.range (P.natDegree + 1))
+        (fun i ↦ Polynomial.C (P.coeff i) * (powerParts a i).2) ?_
     intro i hi
     have hle : i ≤ N := (Nat.le_of_lt_succ (Finset.mem_range.mp hi)).trans hP
     apply (Nat.mul_le_mul_left 2 (Polynomial.natDegree_C_mul_le _ _)).trans
