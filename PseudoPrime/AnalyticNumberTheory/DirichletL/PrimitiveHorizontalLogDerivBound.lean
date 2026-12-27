@@ -662,7 +662,6 @@ noncomputable def primitiveHorizontalStripEpsilon {N : ℕ} [NeZero N] (hN2 : 2 
         d.δ) /
     d.T ^ 2
 
-set_option linter.longDeclaration.maxLines 317 in
 /--
 Under GRH, for `N ≥ 2`, a primitive nontrivial character with nontrivial inverse,
 and `|σ| ≤ 2`, both signed-height normalized logarithmic derivative bounds

@@ -76,7 +76,6 @@ theorem quarter_wide_ratio_left_644 {x : ℝ} (hx : x ∈ Set.Icc 0 (5 / 2)) :
   have h₃ : (0.0584 : ℝ) * (x / (5 / 2)) ≤ 0.0584 := by linarith only [hx.2]
   exact h₃.trans (h₁.trans (le_mul_of_one_le_right (Real.exp_pos _).le h₂))
 
-set_option linter.longDeclaration.maxLines 247 in
 /-- The Taylor polynomial for the exponential dominates the right triangular
 branch. Three Bernstein expansions certify positivity on the closed half-window. -/
 private theorem wide_right_polynomial {y : ℝ} (hy : y ∈ Set.Icc 0 (5 / 2)) :
