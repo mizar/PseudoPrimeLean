@@ -6,13 +6,16 @@ of Dirichlet \(L\)-functions lie on a single vertical line, the critical line.
 A zero is a point where the function takes the value zero. The real part
 \(\sigma\) of \(s=\sigma+it\) gives its horizontal position, and the critical
 line is at \(\sigma=1/2\). To distinguish the nontrivial zeros, we first build
-an \(L\)-function from a character and extend it beyond the region where its
-series converges.
+an \(L\)-function from a character on \(\Re s>1\) and continue it
+meromorphically to the whole complex plane.
 
 The four propositions in this section differ in the characters they quantify
 over, the region of the complex plane they cover, and whether they locate zeros
 or rule them out. They are equivalent, so any one of the four implies the
-other three.\cite{G3,G4}
+other three~\cite{G3,G4}. The formulations \(\mathcal S,\mathcal P,\mathcal A\)
+also appear in the public statement file of the Riemann hypothesis
+project~\cite{G1}. The external theorem used by the Comparator solution
+is identified in Section~\ref{sec:grh-external}.
 
 \paragraph{What the primality test needs}
 The witness bounds use the \hyperref[sec:grh-assumption]{open-strip condition} for Dirichlet characters.
@@ -86,7 +89,7 @@ To reach the whole plane, one can group terms by residue class and use the Hurwi
  L(s,\chi)=q^{-s}\sum_{a=1}^{q}\chi(a)\,\zeta(s,a/q)
  \qquad(\Re s>1),
 \]
-the zero period sum cancels the pole for nonprincipal characters, giving a holomorphic function on the whole plane. A principal character takes value 1 on every unit, so its period sum is positive and the simple pole remains. In Mathlib, \lean|DirichletCharacter.LFunction_eq_LSeries| gives agreement with the series and \lean|DirichletCharacter.differentiableAt_LFunction| gives holomorphy after continuation.\cite{G5,G6}
+the zero period sum cancels the pole for nonprincipal characters, giving a holomorphic function on the whole plane. A principal character takes value 1 on every unit, so its period sum is positive and the simple pole remains. In Mathlib, \lean|DirichletCharacter.LFunction_eq_LSeries| gives agreement with the series and \lean|DirichletCharacter.differentiableAt_LFunction| gives holomorphy after continuation~\cite{G5,G6}.
 
 \begin{basicdefinition}[Open critical strip and critical line]
 The \textbf{open critical strip} consists of the points \(0<\Re s<1\). Its central line \(\Re s=1/2\) is the \textbf{critical line}.
@@ -247,7 +250,7 @@ The propositions \(\mathcal S,\mathcal P,\mathcal G,\mathcal A\) are equivalent.
 \end{prooflemma}
 
 \begin{proof}
-We use analytic continuation, the functional equations, and known nonvanishing for Dirichlet \(L\)-functions.\cite{G3,G4}
+We use analytic continuation, the functional equations, and known nonvanishing for Dirichlet \(L\)-functions~\cite{G3,G4}.
 
 \paragraph{\(\mathcal S\Longleftrightarrow\mathcal P\).}
 Restricting \(\mathcal S\) to primitive characters gives \(\mathcal P\). Conversely, each character \(\chi\) modulo \(q\) is induced from a primitive character \(\chi^*\) whose modulus is the conductor. Away from the poles,
@@ -268,6 +271,7 @@ The implication from \(\mathcal P\) to \(\mathcal S\) excludes zeros with \(1/2<
 Conversely, under \(\mathcal A\) a primitive character cannot have an open-strip zero in the right half. For a zero in the left half, the functional equation of a completed primitive nonprincipal \(L\)-function gives a zero at \(1-s\) for \(\chi^{-1}\). The gamma factor at that point is finite and nonzero, so \(L(1-s,\chi^{-1})=0\). At modulus one, both \(s\) and \(1-s\) are outside \(\{0,1\}\), and the completed zeta function gives the same reflection. In both cases \(\mathcal A\) excludes the reflected zero. Hence any open-strip zero lies on the line.
 \end{proof}
 
+\Needspace{11\baselineskip}
 \subsection{Formulation of RH}
 \label{rh-ux306eux5b9aux5f0fux5316ux3068ux6cd51ux3078ux306eux7279ux6b8aux5316}
 The zeta zero condition is
@@ -331,13 +335,24 @@ Z_K(s)=(s-1)\zeta_K(s)\quad(\Re s>1),
 \]
 \end{basicdefinition}
 
+\Needspace{15\baselineskip}
+\paragraph{Lean definition}\label{def:alpoge-erh-lean}
+The abbreviation \lean|AlpogeERH| expands to \lean|ExtendedRiemannHypothesis|,
+the Lean statement of Definition~\ref{def:erh}~\cite{MRNF}.
+\PaperLeanSnippet{ExtendedRiemannHypothesis}
+\PaperLeanSnippet{AlpogeERH}
+Here \lean|F| denotes the number field \(K\) and \lean|Z| the pole-removed
+function \(Z_K\). The condition \lean|Differentiable| requires holomorphy
+on all of \(\mathbb C\). The identity involving the series holds for
+\(\Re s>1\), while the zero condition covers all of \(\Re s>0\).
+
 \paragraph{The two OAI forms of ERH and Definition~\ref{def:erh}}\label{proof:oai-erh}
 Write \(\mathcal E_c\) for the assertion of \lean|dedekindZeta_criticalLine|. For each number field \(K\) there exists an entire \(g\) with \(g(1)\ne0\) and \(g(s)=(s-1)\zeta_K(s)\) for \(\Re s>1\), and each zero of \(g\) in the open strip has real part \(1/2\).
 In contrast, \lean|OAI.NumberTheory.ERH.extended_riemann_hypothesis| asserts \(\mathcal E_z(K)\): for every \(Z\) holomorphic on \(\mathbb C\setminus\{1\}\) and equal to the series on \(\Re s>1\),
 \[
  0<\Re s<1,\quad Z(s)=0\quad\Longrightarrow\quad \Re s=1/2 .
 \]
-The value \(Z(1)\) is immaterial. Only the convergence half-plane uses the series.\cite{MROAI}
+The value \(Z(1)\) is immaterial. Only the convergence half-plane uses the series~\cite{MROAI}.
 The library represents these propositions as follows.
 \PaperLeanSnippet{OAICriticalLine}
 \PaperLeanSnippet{IsDedekindZeta}
@@ -351,7 +366,8 @@ The library represents these propositions as follows.
 For the first forward implication, a zero at one would force \(1=1/2\). The converse uses nonvanishing of the pole-removed function for \(\Re s\ge1\).
 For the second forward implication the identity theorem identifies \(Z(s)\) with \(g(s)/(s-1)\) off one.
 The reverse implication needs existence of a continuation. Take \(g\) from \lean|hasDedekindContinuation| and use \lean|continuation_one_ne_zero| to obtain \(g(1)\ne0\). Apply \(\mathcal E_z(K)\) to \(Z(s)=g(s)/(s-1)\).
-These are the arguments of \lean|alpoge_erh_iff_oai_criticalLine| and \lean|oai_criticalLine_iff_erh|.\cite{MRNF}
+In Lean, composing \lean|alpoge_erh_iff_oai_criticalLine| with \lean|oai_criticalLine_iff_erh|
+gives \lean|alpoge_erh_iff_erh|~\cite{MRNF}.
 
 \begin{basictheorem}[From ERH to Dirichlet GRH]\label{thm:grh-of-erh}
 ERH in Definition~\ref{def:erh} implies GRH for Dirichlet L-functions.
@@ -363,7 +379,7 @@ On \(\Re s>1\), cyclotomic zeta factorization gives
 \[
 \zeta_K(s)=\prod_{\psi\bmod q}L(s,\psi^{\mathrm{prim}}),
 \]
-where \(\psi^{\mathrm{prim}}\) is the primitive character inducing \(\psi\). This product includes the Euler factors at primes dividing \(q\).\cite[Theorem 19.15]{GERH}
+where \(\psi^{\mathrm{prim}}\) is the primitive character inducing \(\psi\). This product includes the Euler factors at primes dividing \(q\)~\cite[Theorem 19.15]{GERH}.
 
 For each rational prime \(p\), write \(q=p^a m\) with \(p\nmid m\). The factors with conductor coprime to \(p\) are indexed by the characters modulo \(m\). If \(f\) is the order of \(p\) in \((\mathbb Z/m\mathbb Z)^\times\), their values at \(p\) take each \(f\)-th root of unity \(\varphi(m)/f\) times. There are also \(\varphi(m)/f\) prime ideals above \(p\), each of norm \(p^f\). Thus both local factors are \((1-p^{-fs})^{-\varphi(m)/f}\).
 
@@ -372,7 +388,7 @@ If \(L(\rho,\chi)=0\) and \(0<\Re\rho<1\), then \(\chi\) is itself primitive and
 ERH gives \(\Re\rho=1/2\). This proves the primitive open-strip condition \(\mathcal P\), which is equivalent to \(\mathcal G\).
 \end{proof}
 
-In Lean, \lean|NumberField.dedekindZeta| is the series on its half-plane of convergence, and \lean|ExtendedRiemannHypothesis| expresses Definition~\ref{def:erh}. The theorem \lean|cyclotomicZetaFactorization| proves the product formula by matching the local factors, including the ramified primes. The theorem \lean|grh_of_erh| uses this factorization to transfer the zeros and derive Dirichlet GRH from ERH.
+In Lean, \lean|cyclotomicZetaFactorization| proves the product formula by matching the local factors, including those at ramified primes. The theorem \lean|grh_of_erh| transfers zeros from character \(L\)-functions to the cyclotomic zeta function and derives Dirichlet GRH from ERH.
 
 \paragraph{Scope of the converse}
 ERH restricted to all cyclotomic fields is equivalent to Dirichlet GRH. Indeed, at a strip zero of a cyclotomic zeta function the product identity forces at least one holomorphic factor to vanish. Thus \(\mathcal P\) gives real part \(1/2\). This converse is a consequence on paper. The Lean theorem \lean|grh_of_erh| proves the forward implication.
@@ -384,7 +400,7 @@ For all number fields the equivalent strip statement concerns finite-order Hecke
 \(\mathcal R_\zeta\Longleftrightarrow\mathrm{RH}\), and each of the four forms implies RH.
 \end{prooflemma}
 \begin{proof}
-The condition \(\mathcal R_\zeta\) is the zero condition of RH. By Lemma~\ref{lem:grh-four-formulations}, each of the four forms gives \(\mathcal G\). Apply it to the unique primitive character modulo one. Its \(L\)-function is \(\zeta\) and its trivial zeros are the negative even integers, so the remaining zeros satisfy \(\mathcal R_\zeta\).\cite{G4,G5}
+The condition \(\mathcal R_\zeta\) is the zero condition of RH. By Lemma~\ref{lem:grh-four-formulations}, each of the four forms gives \(\mathcal G\). Apply it to the unique primitive character modulo one. Its \(L\)-function is \(\zeta\) and its trivial zeros are the negative even integers, so the remaining zeros satisfy \(\mathcal R_\zeta\)~\cite{G4,G5}.
 \end{proof}
 
 \subsection{Lean definitions and proof correspondence}\label{sec:grh-lean-correspondence}
@@ -429,11 +445,11 @@ RH & \texttt{Riemann\allowbreak{}Hypothesis} & Mathlib's RH \\
 
 The restriction to primitive characters is \lean|primitive_zeros_of_all_zeros|. The \hyperlink{proof:grh-open-strip-zero-transfer}{transfer of zeros to the inducing primitive character} uses \lean|DirichletL.L_zero_iff_primitive_of_re_pos| for nonprincipal characters. The principal case of \lean|zeros_on_line_of_grh| reduces to modulus one using \lean|DirichletCharacter.LFunction_changeLevel|.
 
-The \hyperlink{proof:grh-strip-boundary-classification}{classification outside and on the boundary of the strip} is handled by \lean|dirichletRH_of_primitive_zeros| and, at modulus one, by \lean|zeta_zeros_of_primitive_zeros|. The \hyperlink{proof:grh-right-half-reflection}{reflection from \(\mathcal A\) to \(\mathcal P\)} is \lean|primitive_zeros_of_nonvanishing|, with cases for the inverse character and modulus one. For \hyperlink{proof:grh-right-half-nonvanishing}{nonvanishing on the right}, \lean|nonvanishing_right_of_grh| uses \lean|DirichletCharacter.LFunction_ne_zero_of_one_le_re| on and beyond the boundary. The specialization to modulus one is \lean|GeneralizedRiemannHypothesis.riemann|.\cite{G3,G4,G4T}
+The \hyperlink{proof:grh-strip-boundary-classification}{classification outside and on the boundary of the strip} is handled by \lean|dirichletRH_of_primitive_zeros| and, at modulus one, by \lean|zeta_zeros_of_primitive_zeros|. The \hyperlink{proof:grh-right-half-reflection}{reflection from \(\mathcal A\) to \(\mathcal P\)} is \lean|primitive_zeros_of_nonvanishing|, with cases for the inverse character and modulus one. For \hyperlink{proof:grh-right-half-nonvanishing}{nonvanishing on the right}, \lean|nonvanishing_right_of_grh| uses \lean|DirichletCharacter.LFunction_ne_zero_of_one_le_re| on and beyond the boundary. The specialization to modulus one is \lean|GeneralizedRiemannHypothesis.riemann|~\cite{G3,G4,G4T}.
 
-In the excerpts below, \lean|[NeZero q]| supplies the condition \(q\ne0\). The equality \lean|χ = 1| refers to the principal character. The point \(s=1\) and the value of a character at 1 are separate expressions. The cast \lean|(n : ℂ)| sends a natural number to a complex number. Classically, zeta has a pole at \(s=1\). Lean's \lean|riemannZeta| is total, and \lean|riemannZeta_one_ne_zero| shows that its value there is nonzero.\cite{G5}
+In the excerpts below, \lean|[NeZero q]| supplies the condition \(q\ne0\). The equality \lean|χ = 1| refers to the principal character. The point \(s=1\) and the value of a character at 1 are separate expressions. The cast \lean|(n : ℂ)| sends a natural number to a complex number. Classically, zeta has a pole at \(s=1\). Lean's \lean|riemannZeta| is total, and \lean|riemannZeta_one_ne_zero| shows that its value there is nonzero~\cite{G5}.
 
-The predicate \lean|DirichletRiemannHypothesis χ| applies to one character. The proposition \(\mathcal G\) requires it for every primitive character. The image notation \lean|(Int.cast : ℤ → ℂ) ''| maps the set of integers into the complex plane. At modulus one, \lean|riemannZeta_one_ne_zero| keeps the point corresponding to the pole out of the zero condition in \(\mathcal G\). Lean's total \lean|gammaFactor| takes the value zero at points corresponding to poles. Classically these points are poles of the meromorphic gamma factor.\cite{G4,G4T,G5}
+The predicate \lean|DirichletRiemannHypothesis χ| applies to one character. The proposition \(\mathcal G\) requires it for every primitive character. The image notation \lean|(Int.cast : ℤ → ℂ) ''| maps the set of integers into the complex plane. At modulus one, \lean|riemannZeta_one_ne_zero| keeps the point corresponding to the pole out of the zero condition in \(\mathcal G\). Lean's total \lean|gammaFactor| takes the value zero at points corresponding to poles. Classically these points are poles of the meromorphic gamma factor~\cite{G4,G4T,G5}.
 
 \begin{leancode}
 have hG : GeneralizedRiemannHypothesis :=
@@ -442,7 +458,7 @@ have hRH : RiemannHypothesis :=
   hG.riemann
 \end{leancode}
 
-Here \lean|hS| is the supplied \(\mathcal S\) hypothesis. Unfolding the zeta zero condition \(\mathcal R_\zeta\) and Mathlib's RH gives the same definition, so their equivalence is proved by \lean|Iff.rfl|. The four GRH formulations require the analytic argument of Lemma~\ref{lem:grh-four-formulations}.\cite{G3,G4}
+Here \lean|hS| is the supplied \(\mathcal S\) hypothesis. Unfolding the zeta zero condition \(\mathcal R_\zeta\) and Mathlib's RH gives the same definition, so their equivalence is proved by \lean|Iff.rfl|. The four GRH formulations require the analytic argument of Lemma~\ref{lem:grh-four-formulations}~\cite{G3,G4}.
 
 \PaperLeanSnippet{DirichletLZerosOnLine}
 
@@ -513,9 +529,11 @@ For a primitive character \(\chi\) of modulus \(q\ge1\), write \(T_\chi\) for th
  \qquad (j\in\mathbb Z)
 \]
 \[
- \mathrm{OAIGRH}:\quad
- \forall q,\chi,\ \forall s\in\mathbb C,\quad
- L(s,\chi)=0,\ s\notin T_\chi\ \Longrightarrow\ \Re s=1/2 .
+ \begin{aligned}
+ \mathrm{OAIGRH}:\quad&
+ \forall q\ge1,\ \forall\chi\pmod q\text{ primitive},\ \forall s\in\mathbb C,\\
+ & L(s,\chi)=0,\ s\notin T_\chi\ \Longrightarrow\ \Re s=1/2 .
+ \end{aligned}
 \]
 The definition \lean|oaiTrivialZeros| gives the integer set \(T_\chi\). The proposition \lean|OAIGRH| excludes its image in \(\mathbb C\).
 \PaperLeanSnippet{oaiTrivialZeros}
@@ -526,9 +544,9 @@ The definition \lean|oaiTrivialZeros| gives the integer set \(T_\chi\). The prop
  \ \Longleftrightarrow\ \mathcal S
  \ \Longleftrightarrow\ \mathcal A .
 \]
-The OAI theorem \lean|generalized_riemann_hypothesis| places every nontrivial zero on the critical line for primitive characters of positive modulus, including modulus one.\cite{MROAI}
+The OAI theorem \lean|generalized_riemann_hypothesis| places every nontrivial zero on the critical line for primitive characters of positive modulus, including modulus one~\cite{MROAI}.
 The library proposition \lean|OAIGRH| repeats its quantifiers and exclusion of trivial zeros.
-The equivalence \lean|oai_grh_iff_grh| identifies this exclusion with the complex image of the integer set of trivial zeros used in \(\mathcal G\).\cite{G3}
+The equivalence \lean|oai_grh_iff_grh| identifies this exclusion with the complex image of the integer set of trivial zeros used in \(\mathcal G\)~\cite{G3}.
 The forward implication gives the private proof \lean|grh| in Appendix~\ref{app:mr-comparator}. None of the five public criteria requires a GRH argument from the caller.
 
 \paragraph{From the zero condition to a witness bound}

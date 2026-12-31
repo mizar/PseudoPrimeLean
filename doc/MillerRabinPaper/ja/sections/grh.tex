@@ -4,10 +4,12 @@
 一般化リーマン予想（GRH）は、Dirichlet \(L\) 関数の\textbf{非自明零点}が臨界線という
 一本の縦線上にあるという予想である。零点とは関数の値が0になる点で、複素数 \(s=\sigma+it\)
 の実部 \(\sigma\) が横の位置を表す。臨界線は \(\sigma=1/2\) にある。非自明零点を区別するため、
-まず指標から \(L\) 関数を作り、級数が収束する範囲の外へ関数を延長する。
+まず指標から \(\Re s>1\) で \(L\) 関数を定め、複素平面全体に有理型接続する。
 
 本節で扱う四つの命題は、調べる指標、複素平面上の範囲、零点を位置づけるか非消滅を述べるかが異なる。
 互いに同値なので、四つのうちどれを仮定しても残りの三つを導ける。\cite{G3,G4}
+\(\mathcal S,\mathcal P,\mathcal A\) の三つはリーマン予想の形式化プロジェクトでも定義されている。\cite{G1}
+Comparatorの解答で使う外部定理は第~\ref{sec:grh-external}節に示す。
 
 \paragraph{素数判定に必要な部分}
 証人上界の証明で使うのは、Dirichlet 指標に対する\hyperref[sec:grh-assumption]{開臨界帯の零点条件}である。
@@ -17,6 +19,7 @@
 数体から出発する場合は、\hyperref[proof:oai-erh]{ERH の二つの表現}を確認してから、定理~\ref{thm:grh-of-erh}で円分体に特殊化する。
 この帰着を理解すれば、\hyperref[sec:oai-overview]{数論テンソル幾何を用いる証明の概要}と本稿の判定との関係が分かる。
 
+\Needspace{5\baselineskip}
 \subsection{一つの指標とその L 関数}\label{sec:grh-characters}
 
 \begin{basicdefinition}[単元群の準同型によるDirichlet指標]
@@ -334,6 +337,16 @@ Z_K(s)=(s-1)\zeta_K(s)\quad(\Re s>1),
 を満たすという主張である。
 \end{basicdefinition}
 
+\Needspace{15\baselineskip}
+\paragraph{Leanでの定義}\label{def:alpoge-erh-lean}
+\lean|AlpogeERH| は、定義~\ref{def:erh}に対応する
+\lean|ExtendedRiemannHypothesis| の別名である。\cite{MRNF}
+\PaperLeanSnippet{ExtendedRiemannHypothesis}
+\PaperLeanSnippet{AlpogeERH}
+ここで \lean|F| は数体 \(K\)、\lean|Z| は極を除いた整関数 \(Z_K\) を表す。
+\lean|Differentiable| は複素平面全体での正則性を要求する。
+級数との一致を課すのは \(\Re s>1\) に限るが、零点の条件は \(\Re s>0\) 全体に及ぶ。
+
 \paragraph{OAI の二つの ERH と定義~\ref{def:erh}の同値性}\label{proof:oai-erh}
 OAI の \lean|dedekindZeta_criticalLine| は、各数体 \(K\) に整関数 \(g\) が存在して
 \(g(1)\ne0\)、\(\Re s>1\) で \(g(s)=(s-1)\zeta_K(s)\) となり、
@@ -358,7 +371,8 @@ OAI の \lean|dedekindZeta_criticalLine| は、各数体 \(K\) に整関数 \(g\
 次の同値の順方向では \(Z(s)\) と \(g(s)/(s-1)\) を恒等定理で同一視する。
 逆方向には解析接続の存在が要る。\lean|hasDedekindContinuation| から \(g\) を取り、\lean|continuation_one_ne_zero| で \(g(1)\ne0\) を得る。
 そこで \(Z(s)=g(s)/(s-1)\) に \(\mathcal E_z(K)\) を適用できる。
-これが \lean|alpoge_erh_iff_oai_criticalLine| と \lean|oai_criticalLine_iff_erh| の証明である。\cite{MRNF}
+Leanでは \lean|alpoge_erh_iff_oai_criticalLine| と \lean|oai_criticalLine_iff_erh| を
+この順に適用し、\lean|alpoge_erh_iff_erh| を得る。\cite{MRNF}
 
 \begin{basictheorem}[ERHからDirichlet GRHへの帰着]\label{thm:grh-of-erh}
 定義~\ref{def:erh}のERHが成り立つならば、Dirichlet L関数に対するGRHが成り立つ。
@@ -379,7 +393,9 @@ OAI の \lean|dedekindZeta_criticalLine| は、各数体 \(K\) に整関数 \(g\
 ERHから \(\Re\rho=1/2\) が従い、原始指標に対する開臨界帯の条件 \(\mathcal P\) が得られる。既出の同値 \(\mathcal P\Longleftrightarrow\mathcal G\) によりGRHが従う。
 \end{proof}
 
-Leanでは \lean|NumberField.dedekindZeta| が収束半平面での級数を、\lean|ExtendedRiemannHypothesis| が定義~\ref{def:erh}を表す。\lean|cyclotomicZetaFactorization| は分岐素数を含めて局所因子を照合し、円分体のゼータ因子分解を証明する。\lean|grh_of_erh| はこの分解と零点の移送を接続し、ERHからDirichlet GRHを導く。
+Leanでは \lean|cyclotomicZetaFactorization| が分岐素数を含む局所因子を照合し、
+円分体のゼータ因子分解を証明する。\lean|grh_of_erh| はこの分解を使って
+指標の零点を円分体の零点に移し、ERHからDirichlet GRHを導く。
 
 \paragraph{逆向きに得られる範囲}
 円分体すべてに限れば、ERH と Dirichlet GRH は同値である。実際、積の恒等式を逆向きに使うと、開臨界帯での円分体の零点では、正則な因子の少なくとも一つが消える。従って \(\mathcal P\) から実部が \(1/2\) となる。この逆向きは紙上の帰結で、\lean|grh_of_erh| が証明するのは順方向である。
@@ -519,9 +535,11 @@ OpenAI のプレプリント \emph{Arithmetic tensor geometry} \cite{OAIATG} は
  \qquad (j\in\mathbb Z)
 \]
 \[
- \mathrm{OAIGRH}:\quad
- \forall q,\chi,\ \forall s\in\mathbb C,\quad
- L(s,\chi)=0,\ s\notin T_\chi\ \Longrightarrow\ \Re s=1/2 .
+ \begin{aligned}
+ \mathrm{OAIGRH}:\quad&
+ \forall q\ge1,\ \forall\chi\pmod q\text{ 原始},\ \forall s\in\mathbb C,\\
+ & L(s,\chi)=0,\ s\notin T_\chi\ \Longrightarrow\ \Re s=1/2 .
+ \end{aligned}
 \]
 この整数集合 \(T_\chi\) を \lean|oaiTrivialZeros| で定義し、\lean|OAIGRH| ではその複素数への像を除く。
 \PaperLeanSnippet{oaiTrivialZeros}

@@ -46,7 +46,7 @@ L & s & X\text{ の認証区間} & \psi(X)-X\text{ の下界}\\ \hline
 {}[664,2657/4] & 125044806547/125000000000 & [110303,110387] & -65
 \end{array}
 \]
-\lean|psi_gaussian_k137_second| と \lean|psi_gaussian_k137_third| は、\hyperlink{proof:psi-quarter-bridge}{整数の検査を実区間に移す方法}でこの下界を与える。\hyperlink{proof:bridge663-boundary-transfer}{境界項の評価}に \(y\ge663/2\) と各下界を入れると、\lean|gaussian_second_boundary_le| と \lean|gaussian_third_boundary_le| の損失 \(0.070\)、\(0.074\) を得る。後半二区間の共通比較では \(0.074\) を用いる。
+\lean|psi_k137_second| と \lean|psi_k137_third| は、\hyperlink{proof:psi-quarter-bridge}{整数の検査を実区間に移す方法}でこの下界を与える。\hyperlink{proof:bridge663-boundary-transfer}{境界項の評価}に \(y\ge663/2\) と各下界を入れると、\lean|gaussian_second_boundary_le| と \lean|gaussian_third_boundary_le| の損失 \(0.070\)、\(0.074\) を得る。後半二区間の共通比較では \(0.074\) を用いる。
 
 \lean|k137_later_pair_false| では、三つの対指標の導手の対数の和が \(2L=4y/s\) となる。\lean|quarter_scaled_comparison_upper| にこの和と、\hyperlink{proof:bridge663-power-transfer}{前区間で用いた素数冪集合} \lean|fixedPowers663| の支持条件を渡す。\lean|k137_later_power_data| は \(663/2\le y\le1329/4<337\) でこの集合を再利用し、共通の回収量 \(0.137116529\) を得る。主指標側の \lean|k137_principal_lower| は、六重極核の主項とGamma項に境界損失 \(0.074\) を入れる。これらを反射項と\hyperlink{proof:gaussian-k137-later-linear}{導手項を含む一次比較}と合わせて、全通過から矛盾を得る。三つの結果を \lean|gaussian_k137_witness| が結合し、\hyperlink{proof:gaussian-low-prefix}{対数8000までの接続}に渡す。
 

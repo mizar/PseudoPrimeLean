@@ -1,0 +1,2 @@
+abbrev AlpogeERH : Prop :=
+  ExtendedRiemannHypothesis

@@ -18,6 +18,8 @@
 \newcommand{\PaperInlineLeanFont}{%
   \ifPaperJapanese\ltjsetparameter{jacharrange={-2,-3}}\fi\leanmonofont}
 \newmintinline[lean]{lean4}{formatcom=\PaperInlineLeanFont,breaklines,breakanywhere}
+% Short names that readers can search for verbatim in the PDF.
+\newmintinline[leanname]{lean4}{formatcom=\PaperInlineLeanFont}
 \newminted[leancode]{lean4}{
   fontsize=\footnotesize,breaklines,breakanywhere,formatcom=\leanmonofont}
 

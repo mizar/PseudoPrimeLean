@@ -54,7 +54,7 @@ Sum the \hyperlink{proof:kernel570-triangle-euler-transfer}{termwise weight comp
  4\cdot\frac{13}{200}\cdot\frac{73}{50}\,
  P(2\log r)\,r^{-26/25}.
 \]
-The theorem \lean|window_factor_endpoint_626| uses the nonnegative coefficients of \(P\) for a lower bound at the left endpoint and Mathlib's \lean|Real.rpow_le_rpow_of_nonpos| for a lower bound on the negative power at the right endpoint. The rational bounds in \lean|window_factor_gt_626| and \lean|window_factor_gt_316| are
+The theorem \lean|window_factor_endpoint| uses the nonnegative coefficients of \(P\) for a lower bound at the left endpoint and Mathlib's \lean|Real.rpow_le_rpow_of_nonpos| for a lower bound on the negative power at the right endpoint. The rational bounds in \lean|window_factor_gt_626| and \lean|window_factor_gt_316| are
 \[
  \begin{array}{c|c|c}
  \text{Radius range}&2\log r&r^{-26/25}\\ \hline
@@ -302,7 +302,7 @@ Keeping \(24t\) in the denominator gives a factor of \(1/24\) when changing vari
 \paragraph{Gamma factor on the central line}\hypertarget{proof:triangle-gamma-central-log}{}
 Let \(s=1/2+it\) and take \(a=0,1\) according to parity. The logarithmic derivative of the gamma factor is \(-\tfrac12\log\pi+\tfrac12\psi_\Gamma((s+a)/2)\), where \(\psi_\Gamma=\Gamma'/\Gamma\) is the digamma function. For \(z=(s+a)/2\), the real part is \(1/4\) or \(3/4\). Apply the \hyperlink{proof:digamma-linear-positive}{linear digamma estimate} with \(\delta=1/4\). Substituting \(|z|\le3/4+|t|/2\), \(\log\pi\le3\) and \(\pi<4\), \lean|gammaLogDeriv_central_linear| bounds the absolute logarithmic derivative by \(10+|t|\), hence by 11 for \(|t|\le1\).
 
-For \(|t|\ge1\), \lean|norm_digamma_central_strip_le_log| uses the recurrence to shift from \(z=(s+a)/2\) to \(z+2\). The two reciprocals contribute at most 4 because \(|\operatorname{Im}z|\ge1/2\). The logarithm approximation error at the shifted point is at most 8 by Section~\ref{proof:digamma-log-error}. Bound the absolute argument by \(\pi\) and use \(|z+2|\le7/2+|t|/2\le4+|t|\). With \(\log\pi\le3\) and \(\pi<4\), the bound \(11+\tfrac12\log(4+|t|)\) in \lean|triangular_gamma_central_log_bound| applies in both ranges. It enters the \hyperlink{proof:refined-width24-gamma-central}{width-24 gamma integral}.
+For \(|t|\ge1\), \lean|norm_digamma_strip_le_log| uses the recurrence to shift from \(z=(s+a)/2\) to \(z+2\). The two reciprocals contribute at most 4 because \(|\operatorname{Im}z|\ge1/2\). The logarithm approximation error at the shifted point is at most 8 by Section~\ref{proof:digamma-log-error}. Bound the absolute argument by \(\pi\) and use \(|z+2|\le7/2+|t|/2\le4+|t|\). With \(\log\pi\le3\) and \(\pi<4\), the bound \(11+\tfrac12\log(4+|t|)\) in \lean|triangular_gamma_central_log_bound| applies in both ranges. It enters the \hyperlink{proof:refined-width24-gamma-central}{width-24 gamma integral}.
 
 \paragraph{Gamma integral on the central line}\hypertarget{proof:refined-width24-gamma-central}{}
 For \(x>0\), \(|x^{it}|=1\), so the norm estimate on the central line is independent of scale. Multiply the \hyperlink{proof:refined-width24-central-decay}{kernel decay} by the \hyperlink{proof:triangle-gamma-central-log}{logarithmic gamma factor bound} and use \(|t|\le|24t|\). The integrand norm is at most

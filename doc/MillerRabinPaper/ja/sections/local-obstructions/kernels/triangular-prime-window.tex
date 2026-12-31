@@ -54,7 +54,7 @@ Mathlibの \lean|Complex.sinh_mul_I| を用いると、虚軸上では
  4\cdot\frac{13}{200}\cdot\frac{73}{50}\,
  P(2\log r)\,r^{-26/25}
 \]
-以上となる。\lean|window_factor_endpoint_626| は \(P\) の非負の係数により多項式を左端から、Mathlibの \lean|Real.rpow_le_rpow_of_nonpos| により負の冪を右端から下から抑える。\lean|window_factor_gt_626| と \lean|window_factor_gt_316| が使う有理下界は次のとおりである。
+以上となる。\lean|window_factor_endpoint| は \(P\) の非負の係数により多項式を左端から、Mathlibの \lean|Real.rpow_le_rpow_of_nonpos| により負の冪を右端から下から抑える。\lean|window_factor_gt_626| と \lean|window_factor_gt_316| が使う有理下界は次のとおりである。
 \[
  \begin{array}{c|c|c}
  \text{半径の範囲}&2\log r&r^{-26/25}\\ \hline
@@ -297,7 +297,7 @@ RH の下で\hyperlink{proof:refined-width18-principal-upper}{幅18の法1の上
 \paragraph{中心線での Gamma 因子}\hypertarget{proof:triangle-gamma-central-log}{}
 \(s=1/2+it\) とする。偶奇に応じて \(a=0,1\) を選ぶと、Gamma 因子の対数微分は \(-\tfrac12\log\pi+\tfrac12\psi_\Gamma((s+a)/2)\) となる。ここで \(\psi_\Gamma=\Gamma'/\Gamma\) はディガンマ関数である。\(z=(s+a)/2\) の実部は \(1/4\) または \(3/4\) なので、\hyperlink{proof:digamma-linear-positive}{ディガンマ関数の線形上界}を \(\delta=1/4\) で適用する。\(|z|\le3/4+|t|/2\)、\(\log\pi\le3\)、\(\pi<4\) を代入して、\lean|gammaLogDeriv_central_linear| は対数微分の絶対値を \(10+|t|\) 以下とする。従って \(|t|\le1\) では上界 \(11\) を使える。
 
-\(|t|\ge1\) では \lean|norm_digamma_central_strip_le_log| が \(z=(s+a)/2\) を漸化式で \(z+2\) に移す。二つの逆数項は \(|\operatorname{Im}z|\ge1/2\) より合わせて4以下である。移した点での対数近似の誤差を第~\ref{proof:digamma-log-error}節の評価で8、偏角の絶対値を \(\pi\) で抑え、\(|z+2|\le7/2+|t|/2\le4+|t|\) を使う。\(\log\pi\le3\)、\(\pi<4\) を加えると、\lean|triangular_gamma_central_log_bound| の上界 \(11+\tfrac12\log(4+|t|)\) が両方の範囲で成り立つ。この上界を\hyperlink{proof:refined-width24-gamma-central}{幅24の Gamma 積分}に渡す。
+\(|t|\ge1\) では \lean|norm_digamma_strip_le_log| が \(z=(s+a)/2\) を漸化式で \(z+2\) に移す。二つの逆数項は \(|\operatorname{Im}z|\ge1/2\) より合わせて4以下である。移した点での対数近似の誤差を第~\ref{proof:digamma-log-error}節の評価で8、偏角の絶対値を \(\pi\) で抑え、\(|z+2|\le7/2+|t|/2\le4+|t|\) を使う。\(\log\pi\le3\)、\(\pi<4\) を加えると、\lean|triangular_gamma_central_log_bound| の上界 \(11+\tfrac12\log(4+|t|)\) が両方の範囲で成り立つ。この上界を\hyperlink{proof:refined-width24-gamma-central}{幅24の Gamma 積分}に渡す。
 
 \paragraph{中心線上の Gamma 積分}\hypertarget{proof:refined-width24-gamma-central}{}中心線では \(x>0\) に対して \(|x^{it}|=1\) なので、積分の絶対値を取ると尺度が消える。\hyperlink{proof:refined-width24-central-decay}{三角核の減衰}と\hyperlink{proof:triangle-gamma-central-log}{Gamma 因子の対数上界}を掛け合わせ、\(|t|\le|24t|\) を使うと、被積分関数のノルムは
 \[
