@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerPrefixUpper
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerBuckets
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerPrefix1000
 
 /-! Certified lower bound for Chebyshev psi at 1000. -/
 
@@ -57,7 +58,12 @@ private def refinedPsiTotals : Fin 16 → ℚ
 /-- Verify each stored total by computing its direct row sum. -/
 private theorem refinedPsi_total_eq (i : Fin 16) :
     refinedEulerBucketSum RefinedEulerAtom.lo i = refinedPsiTotals i := by
-  fin_cases i <;> decide +kernel
+  refine
+    prefix_total i RefinedEulerAtom.lo (fun r ↦ prefixTicks (10 ^ 9) r.lo) (10 ^ 9)
+      (by decide +kernel) ?_ ?_
+  · intro r hr
+    rw [prefix_ticks_eq hr.1, Nat.cast_pow, Nat.cast_ofNat]
+  · fin_cases i <;> decide +kernel
 
 /-- The rational lower row sum is greater than 24917/25. -/
 theorem refined_psi_rational_lower :

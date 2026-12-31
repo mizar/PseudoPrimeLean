@@ -9,6 +9,8 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerPsi
 public import PseudoPrime.AnalyticNumberTheory.Arithmetic.WeightedMangoldt
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerBuckets
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerPrefix1000
+import Mathlib.Tactic.Ring
 
 /-! Certified lower bound for the smoothed Mangoldt sum at 1000. -/
 
@@ -82,9 +84,26 @@ private def refinedSmoothTotals : Fin 16 → ℚ
   | 14 => 986170069801661337 / 250000000000000000
   | _ => 931146005840837231 / 1000000000000000000
 
+/-- The smoothed term has denominator dividing 10^18. Its numerator
+uses the original logarithm endpoints and the given constant in billionths. -/
+private def smoothNumerator (r : RefinedEulerAtom) : ℤ :=
+  prefixTicks (10 ^ 9) r.lo * 6907755000 - r.k * prefixTicks (10 ^ 9) r.hi ^ 2
+
+/-- Multiplication by the common denominator gives the stated integer
+even when the smoothed contribution is negative. -/
+private theorem smooth_num_eq (r : RefinedEulerAtom) (h : prefixScaleOk r) :
+    refinedSmoothContribution r * 10 ^ 18 = (smoothNumerator r : ℚ) := by
+  simp only [smoothNumerator, Int.cast_sub, Int.cast_mul, Int.cast_pow, Int.cast_ofNat,
+    Int.cast_natCast, prefix_ticks_eq h.1, prefix_ticks_eq h.2.1, Nat.cast_pow, Nat.cast_ofNat,
+    refinedSmoothContribution]
+  ring
+
 /-- Verify each stored total by computing its direct row sum. -/
 private theorem refinedSmooth_total_eq (i : Fin 16) :
     refinedEulerBucketSum refinedSmoothContribution i = refinedSmoothTotals i := by
+  refine
+    prefix_total i refinedSmoothContribution smoothNumerator (10 ^ 18) (by decide +kernel)
+      smooth_num_eq ?_
   fin_cases i <;> decide +kernel
 
 /-- The rational lower row sum is greater than 24659/25. -/

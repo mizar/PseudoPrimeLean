@@ -8,6 +8,10 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerCertificate
 
+import PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalLog
+import PseudoPrime.PrimeTestBounds.MillerRabin.TablePrime
+import Mathlib.Tactic.Ring
+
 /-! # Kernel-checked Euler prefix through one thousand -/
 
 @[expose] public section
@@ -251,6 +255,7 @@ private theorem bucket_keys (i : Fin 16) :
 /-- Every bucket passes the exact Euler atom checker. -/
 private theorem bucket_check (i : Fin 16) :
     ((refinedEulerBucket i).all fun r ↦ refinedEulerAtomCheck 24 r.1 r.2) = true := by
+  simp only [refinedEulerAtomCheck, ← principal_log_eq (10 ^ 9), decide_prime_table]
   fin_cases i <;> decide +kernel
 
 /-- An occurrence in the prefix belongs to a bucket selected by its key. -/
@@ -311,9 +316,81 @@ private def bucketTotal : Fin 16 → ℚ
   | 14 => 55530384111671554904514704656172188250493 / 5000000000000000000000000000000000000000000
   | _ => 42430253080782153252377968322926533355761 / 5000000000000000000000000000000000000000000
 
+/-- The original rational inputs lie on two decimal grids. Divisibility
+lets all four contributions share the same exact integer coordinates. -/
+private def prefixScaleOk (r : RefinedEulerAtom) : Prop :=
+  r.lo.den ∣ 10 ^ 9 ∧ r.hi.den ∣ 10 ^ 9 ∧ r.v.den ∣ 10 ^ 12
+
+private instance (r : RefinedEulerAtom) : Decidable (prefixScaleOk r) := by
+  unfold prefixScaleOk
+  infer_instance
+
+/-- Express x as an integer in units of 1/D. The caller checks the denominator
+before using this integer in place of the rational input. -/
+private def prefixTicks (D : ℕ) (x : ℚ) : ℤ :=
+  x.num * (D / x.den : ℕ)
+
+/-- The denominator divides the specified scale, so converting back multiplies
+the exact input by D, with no truncation or sign restriction. -/
+private theorem prefix_ticks_eq {D : ℕ} {x : ℚ} (h : x.den ∣ D) :
+    (prefixTicks D x : ℚ) = x * D := by
+  rw [prefixTicks, Int.cast_mul, Int.cast_natCast,
+    Nat.cast_div h (Nat.cast_ne_zero.mpr x.den_ne_zero), ← mul_div_assoc, mul_comm _ (D : ℚ),
+    mul_div_assoc, Rat.num_div_den, mul_comm]
+
+/-- With logarithm l in billionths and power v in trillionths, this is
+the Euler polynomial multiplied by 5000 times 10^39. The same numerator
+is used at either end of the interval. -/
+private def eulerNumerator (k : ℕ) (l v : ℤ) : ℤ :=
+  let t := k * l
+  l * v * (1875 * 10 ^ 18 + 2025 * 10 ^ 9 * t + 729 * t ^ 2)
+
+/-- Specializing the scaled polynomial at the lower inputs recovers
+the complete lower Euler term, including its positive power factor. -/
+private theorem euler_num_lower (r : RefinedEulerAtom) (h : prefixScaleOk r) :
+    refinedEulerContribution r * (5000 * 10 ^ 39) =
+      (eulerNumerator r.k (prefixTicks (10 ^ 9) r.lo) (prefixTicks (10 ^ 12) r.v) : ℚ) := by
+  simp only [eulerNumerator, Int.cast_mul, Int.cast_add, Int.cast_pow, Int.cast_ofNat,
+    Int.cast_natCast, prefix_ticks_eq h.1, prefix_ticks_eq h.2.2, Nat.cast_pow, Nat.cast_ofNat,
+    refinedEulerContribution]
+  ring
+
+/-- For a list of on-grid atoms, multiply the rational sum by the common
+denominator once. Induction reduces the result to a sum of integer numerators. -/
+private theorem prefix_list_scaled (f : RefinedEulerAtom → ℚ) (g : RefinedEulerAtom → ℤ) (D : ℚ)
+    (h : ∀ r, prefixScaleOk r → f r * D = (g r : ℚ)) (rows : List (ℕ × RefinedEulerAtom))
+    (hc : (rows.all fun r ↦ decide (prefixScaleOk r.2)) = true) :
+    (rows.map fun r ↦ f r.2).sum * D = ((rows.map fun r ↦ g r.2).sum : ℤ) := by
+  induction rows with
+  | nil => rw [List.map_nil, List.sum_nil, zero_mul, List.map_nil, List.sum_nil, Int.cast_zero]
+  | cons r rows ih =>
+    rw [List.all_cons, Bool.and_eq_true_iff] at hc
+    rw [List.map_cons, List.sum_cons, add_mul, ih hc.2, h _ (of_decide_eq_true hc.1), List.map_cons,
+      List.sum_cons, Int.cast_add]
+
+/-- All 193 rows have logarithms in billionths and powers in trillionths.
+Each of the sixteen local checks applies to its own bucket. -/
+private theorem prefix_scale_ok (i : Fin 16) :
+    ((refinedEulerBucket i).all fun r ↦ decide (prefixScaleOk r.2)) = true := by
+  fin_cases i <;> decide +kernel
+
+/-- A positive common denominator reduces each prescribed subtotal to one
+integer sum and one rational comparison. All four prefix sums use this step. -/
+private theorem prefix_total (i : Fin 16) (f : RefinedEulerAtom → ℚ) (g : RefinedEulerAtom → ℤ)
+    (D : ℚ) (hD : D ≠ 0) (h : ∀ r, prefixScaleOk r → f r * D = (g r : ℚ)) {total : ℚ}
+    (ht : (((refinedEulerBucket i).map fun r ↦ g r.2).sum : ℤ) = total * D) :
+    ((refinedEulerBucket i).map fun r ↦ f r.2).sum = total := by
+  apply mul_right_cancel₀ hD
+  rw [prefix_list_scaled f g D h _ (prefix_scale_ok i)]
+  exact ht
+
 /-- Each stored total agrees with the sum over its checked rows. -/
 private theorem bucket_total_eq (i : Fin 16) :
     ((refinedEulerBucket i).map fun r ↦ refinedEulerContribution r.2).sum = bucketTotal i := by
+  refine
+    prefix_total i refinedEulerContribution
+      (fun r ↦ eulerNumerator r.k (prefixTicks (10 ^ 9) r.lo) (prefixTicks (10 ^ 12) r.v))
+      (5000 * 10 ^ 39) (by decide +kernel) euler_num_lower ?_
   fin_cases i <;> decide +kernel
 
 /-- Adding the sums of the buckets agrees with summing the concatenated rows. -/
