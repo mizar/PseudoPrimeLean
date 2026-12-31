@@ -1,77 +1,579 @@
 \section{The logarithmically corrected cutoff}\label{sec:fixed-short}
-We prove Main Theorem~\ref{thm:fixed-short} by following the interval inequalities used in Lean.
+Assume GRH. We prove Main Theorem~\ref{thm:fixed-short} using the interval inequalities in the Lean proof.
 The correction is largest at low heights. For example, \(B_*(100)/100^2\simeq0.18633\).
-Since \(g_*(L)\to0.2713>d\), the quadratic bound \(B_d\) is smaller for sufficiently large inputs.
+Among the three global cutoffs, \(B_*\) attains the minimum for
+\(0<L\le\lambda_1\) and \(\lambda_2\le L\le\lambda_3\)
+(Proposition~\ref{prop:cutoff-switches}). The proof below covers every
+\(L>0\), including the ranges where \(F\) or \(B_d\) is smaller.
 
-\subsection{From endpoints to intervals}
+\subsection{Passing bases and low intervals}\label{sec:fixed-low}
 For \(L>0\),
 \[
  \frac{\log(1+L/5.569)}{L}=\int_0^{1/5.569}\frac{du}{1+Lu}.
 \]
 The integral decreases with \(L\). Hence \(g_*\) increases, and so does the product of \(L^2\) and the positive coefficient \(\max\{0.16,g_*(L)\}\). Taking the maximum with 2 preserves monotonicity.
-Choose an integer \(m\le B_*(l)\) at the left endpoint of \([l,h]\).
-If all prime bases through \(B_*(L)\) pass, then all primes through \(m\) pass throughout the interval. We exclude composites under this hypothesis.
+For an interval \([l,h]\) with \(l>0\), choose an integer \(m\le B_*(l)\).
+Fix an input \(n\) with \(L=\log n\in[l,h]\). If it passes through
+\(B_*(L)\), it passes through \(m\) because \(m\le B_*(l)\le B_*(L)\).
+We show that no composite in the interval can satisfy this hypothesis.
 
-The reduction \lean|fixedShort_witness_of_ranges| uses the following cover.\cite{MRFixed}
-Finite classification and the coefficient \(0.16\) handle \(L\le24.5\).
-Low-range comparisons cover \([24.5,645.606]\), and existing quadratic bounds extend the result to \(727.75\).
-For \(L\ge645.606\), we have \(g_*(L)\ge1/4\), so the quarter-square bound suffices outside the uniform class.
-For uniform triples we compare prime-power sums on \([727.75,6000]\) and \([8000,11000]\), with \lean|fixedShort_6000_8000| covering the gap.
-From \(11000\) to \(16044\) we use the K131 affine bound and thereafter \lean|fixedShort_from_16044|. Adjacent estimates include their common endpoints.
+Following \lean|fixedShort_witness_of_ranges|, we first treat
+\(L\le645.606\)~\cite{MRFixed,MRFSLow}. If \(L\le8\), then \(n<3000\).
+Apply the \hyperlink{def:mr-pass}{passing condition} to the 1070 odd composites below
+3000, identified by trial division. Only \(2047=23\cdot89\) passes base 2.
+Here \(0.16L^2>3\), and base 3 rejects it since \(2046=2\cdot1023\) and
+\(3^{1023}\equiv1565\not\equiv\pm1\pmod{2047}\). On \(8\le L\le24.5\)
+use the coefficient \(4/25=0.16\) from \lean|bound_eight_to_245|.
+Suppose now that \(24.5\le L\le645.606\) and that an odd composite \(n\)
+passes all prime bases through \(X=B_*(L)\).
+
+\paragraph{Restrictions from products of small primes}
+For \(M\mid n\), let \(H_M\) be the subgroup of units modulo \(M\)
+satisfying \(x^{n-1}=1\). It contains the images of all primes \(p\le X\)
+and also \(-1\). If \(M\ge8192\), more than \(\sqrt M/2\) positive integers
+up to \(M/2\) have all prime factors at most \(X\). Taking both signs
+gives distinct residues since \(M\) is odd. Thus \(|H_M|>\sqrt M\).
+
+To see the count, take \(2^s\le M<2^u\) and assign the primes
+\(2,3,5,7,11,13,17,19\) the respective weights \(1,2,3,3,4,4,5,5\).
+A prime of weight \(w\) is at most \(2^w\). To count products of total
+weight at most \(k\), start with the empty product, setting \(A(j)=1\)
+for \(0\le j\le k\). For each \(w\), update \(A(j)\gets A(j)+A(j-w)\) in
+increasing order \(j=w,\ldots,k\). Put
+\[
+ P=\min\{2^t,\max\{96,\lfloor0.16(0.69s)^2\rfloor\}\}\le X,
+\]
+using \(L\ge s\log2>0.69s\) and \(0.16L^2\ge96\).
+Fix \(N\) primes in \(19<p\le P\), and take \(i\) of them with repetition.
+If \(k+ti+1\le s\), multiplying by the products counted above gives
+\(C=A(k)\binom{N+i-1}{i}\) distinct integers at most \(M/2\), by unique
+factorization. The proof of \lean|fixedShort_smooth| checks
+\((2C)^2>2^u\) on 87 consecutive intervals from \(s=13\) to \(u=949\).
+For example, on the first interval \((s,u)=(13,19)\), taking \(k=12\)
+and \(i=0\) gives \(C=483\) and \(966^2=933156>2^{19}\).
+Since \(L\le645.606<949\log2\), the intervals reach every required
+\(M\le n\)~\cite{MRFSLow}.
+
+Each prime factor \(p\) of \(n\) exceeds \(X\ge96\). If \(p^2\mid n\),
+then \(p\nmid n-1\) gives \(|H_{p^2}|=\gcd(p(p-1),n-1)\le p\),
+contradicting the lower bound. Thus \(n\) is squarefree. Writing \(n=pv\),
+we also have
+\[
+ |H_p|=\gcd(p-1,n-1)=\gcd(p-1,v-1)\le v-1.
+\]
+If \(p^3\ge n^2\), then \(p\ge n^{2/3}>8192\) and \(v\le\sqrt p\),
+again a contradiction.
+
+\paragraph{Choice of characters and conductor bounds}
+Take \(J=3\) except on two bands specified below, where \(J=4\).
+If some prime factor satisfies \(p-1\nmid n-1\), consider the index
+\(i=(p-1)/|H_p|>1\). For \(i\le J\), the inequality \(p-1\le i(v-1)\)
+gives \(p^2\le in\le Jn\). Use one nonprincipal character of the quotient.
+For \(i>J\), sum all nonprincipal characters of the quotient and multiply
+by \(J/(i-1)\). By orthogonality the unscaled sum is \(i-1\) on \(H_p\),
+\(-1\) on other units and zero on nonunits. Its scaled value therefore
+lies in \([-1,J]\). Each conductor is \(p<n^{2/3}\)~\cite{MRFSLow}.
+
+If every prime factor satisfies \(p-1\mid n-1\), Korselt's criterion
+makes \(n\) a Carmichael number. Apply the
+\hyperlink{proof:quarter-finite-index-structure}{finite-index structure theorem}
+with index one. Outside the uniform class it gives \(q\mid n\), \(q^2\le n\),
+and a proper subgroup modulo \(q\) containing the images of all passing
+bases. Again one character suffices. In each quotient \(-1\) maps to the
+identity, so the characters are even. The inducing primitive characters
+still take the value one on all tested primes. For uniform triples use
+the \hyperlink{proof:uniform-pair-pass-one}{three pair characters}.
+Their conductors multiply to \(n^2\), and their sum lies in \([-1,3]\)
+at every prime power.
+
+\paragraph{The cutoff at the left endpoint and conductors at the right}
+Let \(f\) be the autocorrelation of a compactly supported real even step
+function, normalized by \(f(0)=1\). Its Fourier transform is a positive
+multiple of the squared modulus of the transform of the step function.
+The latter is \(O(1/|t|)\) at infinity, so \(\widehat f\ge0\) and
+\(\widehat f(t)=O((1+t^2)^{-1})\). For a primitive even character \(\chi\)
+of conductor \(q>1\), the explicit formula gives
+\[
+ \sum_{\rho_\chi=1/2+it}\widehat f(t)
+ +\sum_{p,e}\frac{2\log p}{\sqrt{p^e}}\Re\chi(p^e)\,f(e\log p)
+ =\log q+\mathcal G(f),
+\]
+counting nontrivial zeros with multiplicity. The gamma term \(\mathcal G(f)\)
+is \(G_{b,12}\) of Section~\ref{sec:fixed-endpoint} with \(b\) replaced by
+\(f\) and the sum extended to all \(i\ge0\). For total character weight
+\(r\), a prime \(p\) and an integer \(e\ge1\), put
+\[
+ T_{r,m}(p,y)=
+ \begin{cases}ry&p\le m,\\ \min(ry,-y)&p>m,\end{cases}
+ \qquad
+ \mathcal M_{r,m}(f)=\sum_{p,e}\frac{2\log p}{\sqrt{p^e}}T_{r,m}(p,f(e\log p)).
+\]
+If \(p\le m\), the character sum equals \(r\) even at \(p^e\). Otherwise
+its real part lies in \([-1,r]\). Hence \(\mathcal M_{r,m}\) bounds the
+arithmetic term from below even where \(f\) is negative. Under GRH the
+zero term is nonnegative since \(\widehat f\ge0\). The explicit formula
+therefore gives \(\mathcal M_{r,m}(f)-r\mathcal G(f)\le D\), where \(D\)
+bounds the weighted sum of log conductors. For \(L\le h\) we can take
+the following values~\cite{MRSplineDirichletFormula,MRFSLow}.
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}\toprule
+Characters & \(r\) & \(D\)\\\midrule
+One character with \(q^2\le Jn\) & \(1\) & \((h+\log J)/2\)\\
+Quotient characters for \(i>J\) & \(J\) & \(2Jh/3\)\\
+Three pair characters on a uniform triple & \(3\) & \(2h\)\\
+\bottomrule\end{tabular}
+\end{center}
+For \(J=3\) the same inequality handles the last two rows.
+
+In row \(j\) let \(W\) be the sum of the squares of the integer heights
+on the mesh of width \(1/100\). The autocorrelation is linear between
+knots, with knot values in \(W^{-1}\mathbb Z\). Divide each cell into
+32 equal parts. For \(\log(p^e)\le12.1\) let \(u\in[0,1]\) be its
+relative position within a subinterval. Write the two endpoint values
+as \(z_0/(32W),z_1/(32W)\) with \(z_i\in\mathbb Z\), and put
+\(P=10^{20}\cdot2\log p/\sqrt{p^e}\). Integer square roots and bounds
+on logarithms give nonnegative integers \(A,B,\varepsilon\) such that
+\[
+ |A-P(1-u)|+|B-Pu|\le\varepsilon .
+\]
+Since \(T_{r,m}(p,y)\) is concave in \(y\), linear interpolation of its
+endpoint values gives a lower bound. Also \(|f|\le1\) implies
+\(|T_{r,m}(p,z_i)|\le32Wr\). Thus each summand in
+\(\mathcal M_{r,m}(f)\), scaled by \(32W\cdot10^{20}\), is at least
+\[
+ A\,T_{r,m}(p,z_0)+B\,T_{r,m}(p,z_1)-32Wr\varepsilon .
+\]
+Let \(x\) be the sum of these integers, \leanname|directScore|.
+On \(12.1<\log(p^e)\le16\) use a minorant of \(\min(rf,-f)\).
+Combining this lower bound and the gamma correction in an integer \(d\)
+on the same scale gives~\cite{MRFSLow,MRFSNumeric}
+\[
+ S_{j,r}(m)=\frac{x+d}{w}\le\mathcal M_{r,m}(f)-r\mathcal G(f),
+ \qquad w=32W\cdot10^{20}.
+\]
+Thus \(m\le B_*(l)\) and \(S_{j,r}(m)>D\) contradict simultaneous
+passage. The two comparisons need only hold for the same input, so the
+rows and partitions can be chosen independently.
+
+\paragraph{Coverage of the ordinary comparisons}
+Set aside the bands \([70.18113,73.194]\) and \([88.67645,89.892]\).
+From \(24.5\) to \(102.90993\) both comparisons use the same 105 intervals.
+From there to \(645.606\) we use 31 intervals for \(r=1\) and 685 for
+\(r=3\). For \(r=1\) replace \(D=(h+\log3)/2\) by the rational upper
+bound \(D^+=(h+1.0986122888)/2\). For \(r=3\) take \(D^+=D=2h\).
+The last column encloses the minimum of \(10^{11}(S_{j,r}(m)-D^+)\).
+\begin{center}\small
+\begin{tabular}{@{}crcrrc@{}}\toprule
+\(r\)&Intervals&Minimizing \([l,h]\)&\(j\)&\(m\)&\(10^{11}(S_{j,r}(m)-D^+)\)\\\midrule
+\input{shared/fixed-low-minima}\\
+\bottomrule\end{tabular}
+\end{center}
+In the first row, subtracting \(10^{11}D^+=15245502114440\) from
+\(\lfloor10^{11}(x+d)/w\rfloor=15245502119559\) gives 5119.
+Using \(1.09861228866810<\log3<1.09861228866812\) instead gives
+\(\lfloor10^{11}(S_{j,1}(m)-D)\rfloor=5126\).
+In the second row the difference is
+\(72980252001175-72980252000000=1175\).
+Rational arithmetic thus suffices to decide both signs.
+
+In the two bands take \(J=4\). On the first band use \(m=800\) for
+the single character. For the quotient family use \(m=800\) up to
+\(L=71\) and \(m=809\) from there on. On the second band use \(1286\)
+and \(1401\), respectively. For uniform triples retain \(r=3\) and
+split the two bands into 13 and 10 intervals. In 11 and 7 of these,
+respectively, \(S_{j,3}(m)>2h\). On the five remaining intervals in
+Table~\ref{tab:fixed-short} we have \(2l<S_{j,3}(m)<2h\).
+For example, at \(m=811\),
+\[
+ 2l=141.3466 < S_{25,3}(811) < 141.346602 < 141.34762=2h .
+\]
+This lower bound falls short at the right endpoint. We now retain the
+zero term, so far used only for its sign, and restrict the possible
+values of the zero count~\cite{MRFSLow,MRFixed}.
 
 \subsection{Counting zeros on five exceptional intervals}\label{proof:fixed-band}
-The key is that the zero count \(Z\) is even. For example, if \(46.1\le Z\le47\), the only integer left is \(47\), which is odd.
-We first construct two weights that bound the count from below and above. We then use the assumption that all tested bases pass to obtain numerical bounds.
+Five low intervals in the comparison for uniform Korselt triples require
+the parity of a zero count (Table~\ref{tab:fixed-short}). For instance,
+the only integer in \([46.1,47]\) is odd. Suppose all prime bases through
+\(m\) pass. Write the nontrivial zeros of the three pair characters as
+\(1/2+it\). Counting multiplicities throughout, put
+\(\mathcal Z(f)=\sum_t\widehat f(t)\) and \(Z=\#\{t:|t|<1\}\).
 
-Table~\ref{tab:fixed-short} lists the five low intervals that need another comparison.
-Each row index specifies an autocorrelation kernel \(K\) and a common pair of tests \(f_\pm=K\pm b\).
-Write \(k=\widehat K(t)\) and \(v=\widehat b(t)\) for the real Fourier transforms at angular frequency \(t\).
-The conditions of \lean|UnitBandSpectrum| give the following bounds on the indicator of the band.
+\paragraph{Excluding a central zero}
+For \(j=25,34\) take the even step function \(H\) on \([-8,8]\) with
+1600 heights from \lean|lowRow25| or \lean|lowRow34|, respectively.
+The cells have width \(1/100\) and \(H\) vanishes off the interval. Write
+\(W\) for the sum of the squared heights. At angular frequency \(t\) the
+normalization is~\cite{MRFSKernel}
 \[
- -(k-v)\le {\bf 1}_{t^2<1}\le k+v .
+ K(x)=\frac{100}{W}\int_{\mathbb R} H(y)H(y+x)\,dy,\qquad
+ P(y)=10^{-11}\widehat H(\sqrt y),\qquad
+ k(t)=\widehat K(t)=\frac{10^{24}}{W}P(t^2)^2 .
 \]
-Indeed, put \(w=t^2-\rho\). Inside the band, \(k=w^2p,\ v=1+w^2r,\ |r|\le p\), which also covers \(w=0\) without division.
-Outside, \(w\ge0.52,\ k\ge0\) and \(w^2v=(c_0+d_0w)k\).
-Since \(0\le c_0\le0.084\) and \(0\le d_0\le0.23\), we have \(0\le c_0+d_0w\le w^2\), giving \(0\le v\le k\).
+Then \(K(0)=1\) and \(k(t)\ge0\). Applying
+\leanname|ShortRow.LowBound.band| with \(D=2l\) on \([l,h]\) gives
+\(\mathcal Z(K)\le2L-2l\le2(h-l)\le0.35742\). Both rows have \(k(0)>8\),
+which excludes a central zero~\cite{MRFixed,MRFSKernel}. The characters
+are real, so conjugation pairs each \(t\) with \(-t\). Thus \(Z\) is even.
 
-The main zero sum is strictly below \(\widehat K(0)\), excluding a central zero. Reflection pairs \(t\) with \(-t\), so the number \(Z\) of zeros in the band across the three characters, counted with multiplicity, is even.
-If the explicit formula bounds the zero sums of \(f_-,f_+\) above by \(A,B\), summation gives \(-A\le Z\le B\).
+\paragraph{Two weights for counting zeros}
+Choose \(a>0\) with \(P(a^2)=0\), and put \(\rho=a^2\), \(w=t^2-\rho\).
+To find the root, write \(a\widehat H(a)\) as a sum of sine differences
+over the cells. Both rows have \(|H|\le10^9\). For \(0<a\le1\) the error
+after 44 terms in each sine series is bounded in total by
+\(3200\cdot10^9\cdot 8^{89}/89!<10^{-40}\).
+The proofs of \lean|band_root_25| and \lean|band_root_34| use a rational
+bracket of width \(10^{-44}\) on each row. The polynomial is at least
+\(10^{-40}\) at the left endpoint and at most \(-10^{-40}\) at the
+right~\cite{MRFSKernel}.
 
-\subsection{Endpoint certificates}
-For \(s=\pm1\) define the direct sum by
+On \(0\le x\le16\) set
+\[
+ S_a f(x)=\frac1a\int_x^{16}f(y)\sin(a(y-x))\,dy,\qquad
+ U=S_a K,\quad V=S_a U,\quad b=c_0 V-d_0 U .
+\]
+Extend evenly and set the functions to zero for \(|x|>16\).
+The function \(Y=S_a f\) solves \(Y''+\rho Y=f\), with \(Y(16)=Y'(16)=0\).
+If \(\widehat f(a)=0\), then \(Y'(0)=-\widehat f(a)/2=0\), and integration
+by parts gives \((\rho-t^2)\widehat Y(t)=\widehat f(t)\).
+Since \(k\ge0\) and \(k(a)=0\), also \(k'(a)=0\), whence \(\widehat U(a)=0\).
+A second application yields \(w^2 v(t)=(c_0+d_0w)k(t)\), where
+\(v(t)=\widehat b(t)\).
+
+The interval computation below gives \(P'(\rho)\ne0\). For \(0\le t^2\le1\)
+write
+\[
+ P(t^2)=P'(\rho)wR,\qquad
+ R=1+wq,\quad q=u+z w,\quad
+ u=\frac{P''(\rho)}{2P'(\rho)} .
+\]
+Here \(z\) is the third divided difference of \(P\) at \(\rho,\rho,\rho,t^2\)
+divided by \(P'(\rho)\). The choices
+\[
+ c_0=\frac{W}{10^{24}P'(\rho)^2},\qquad d_0=-2c_0 u,\qquad
+ E=z(R+1)-u q(2R+1).
+\]
+give \(c_0k(t)=w^2R^2\) and \(v(t)=(1-2uw)R^2=1+w^2E\), including
+\(w=0\) by continuity.
+
+Use the first 36 terms of the series for \(P\). Its coefficient of
+degree \(36+i\) has absolute value at most \(10^{-38}2^{-i}\).
+Taking a divided difference at \(\rho\) preserves this bound, since the
+new coefficient is a sum starting one degree higher with weights
+\(1,\rho,\rho^2,\ldots\). Thus we can start interval Horner evaluation
+of the series and its first three divided differences with tails in
+\([-2,2]\cdot10^{-38}\). The following enclosures round
+\lean|bandBox25| and \lean|bandBox34| outwards~\cite{MRFSKernel}.
+\begin{center}\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}crrrrc@{}}\toprule
+\(j\) & \(\rho\) & \(c_0\) & \(u\) & \(z\) & \(\eta_j\)\\\midrule
+\input{shared/fixed-band-spectrum}\\
+\bottomrule\end{tabular}
+\end{center}
+Partition the range of \(t^2\) at \(0,16,24,28,30,31,32\), all divided
+by \(32\). On each of these six closed cells, use interval arithmetic in
+the order \(w,q,R,c_0E\). Subtract the upper endpoint for \(|c_0E|\)
+from the lower endpoint for \(R^2\). The floor of \(10^4\) times the least
+of these differences is \(\eta_j\). Positivity on both rows gives
+\(|v(t)-1|\le k(t)\). Outside the band, \(w\ge0.52\), \(0<c_0\le0.084\)
+and \(0\le d_0\le0.23\) imply \(0\le c_0+d_0w\le w^2\), hence
+\(0\le v(t)\le k(t)\). Therefore \(f_\pm=K\pm b\) satisfy, for every
+\(t\)~\cite{MRFixed},
+\[
+  -\widehat f_-(t)=v(t)-k(t)\le{\bf1}_{t^2<1}
+  \le k(t)+v(t)=\widehat f_+(t).
+\]
+Summing over zeros gives \(-\mathcal Z(f_-)\le Z\le\mathcal Z(f_+)\).
+
+\subsection{Endpoint certificates}\label{sec:fixed-endpoint}
+\paragraph{Prime powers}
+For \(s=\pm1\) put \(f_s=K+s b\). Use the following lower bound for
+the directly enumerated part of the prime-power sum in the explicit formula.
 \[
  D_s(m)=\sum_{p^e\le179871}\frac{2\log p}{\sqrt{p^e}}\,
  T_m(p,f_s(e\log p)),\qquad
- T_m(p,y)=\begin{cases}3y&p\le m,\\ \min(3y,-y)&p>m.\end{cases}
+ T_m(p,y)=T_{3,m}(p,y).
 \]
-Here \(p\) is prime and \(e\ge1\) is integral. Passing fixes the value at the base \(p\), so the first branch still applies when \(p\le m<p^e\).
-Bounds on the correction at the knots and on its second derivative over 1210 cells of width \(1/100\) give an interpolation error at most \(1.6\cdot10^{-6}\), including knot rounding.
-The weights use 32 subdivisions per cell. The last two columns already deduct \(0.00846\) for interpolation and weight rounding.
+The sum is over primes \(p\) and integers \(e\ge1\). At a tested prime
+\(p\le m\) the three pair characters equal \(1\), even if \(p^e>m\).
+Otherwise the local values \(z_i\in\{-1,0,1\}\) give
+\(-1\le z_1z_2+z_2z_3+z_3z_1\le3\), explaining the second branch.
+For \(m=800\), for instance, \(2^{10}=1024\) uses the first branch and
+the prime \(809\) uses the second.
 
-\begin{table}[htbp]\centering
-\caption{Cutoffs and lower bounds on the direct sums}\label{tab:fixed-short}
-\begin{tabular}{crrrr}\toprule
-Row & \([l,h]\) & \(m\) & \(D_-(m)\) & \(D_+(m)\)\\\midrule
-\(25\) & \([70.18113,70.24533]\) & \(800\) & \(154.5701\) & \(98.8876\)\\
-\(25\) & \([70.6733,70.67381]\) & \(811\) & \(155.3086\) & \(99.8630\)\\
-\(34\) & \([88.67645,88.67777]\) & \(1401\) & \(190.6379\) & \(136.7051\)\\
-\(34\) & \([88.87414,89.05285]\) & \(1409\) & \(191.2622\) & \(137.5812\)\\
-\(34\) & \([89.06984,89.15966]\) & \(1423\) & \(191.4399\) & \(137.8307\)\\
+The main kernel \(K\) is affine on each cell of width \(1/100\).
+Propagating the two solutions and their derivatives back from 16 gives
+\(|b''|\le1/8\) on the 1210 cells in \([0,12.1]\) and knot errors at
+most \(10^{-8}\). The chord error including rounding is therefore at
+most \((1/8)(1/100)^2/8+10^{-8}<1.6\cdot10^{-6}\)~\cite{MRFSNumeric}.
+Split each cell into 32 parts and allocate each weight to its two
+adjacent mesh points. Concavity and the Lipschitz bound 3 for
+\(T_m(p,\cdot)\) limit the loss to \(5\cdot10^{-6}\) times the weight.
+The knot magnitudes are at most 2, so the weight-rounding error has
+multiplier at most \(6+5\cdot10^{-6}<7\).
+The total weight error and total rounded weight, both scaled by
+\(10^{20}\), give the deduction
+\[
+ 10^{-20}\bigl(7\cdot16394915082+5\cdot10^{-6}\cdot169104319879509791709185\bigr)
+ <0.00846 .
+\]
+The resulting lower bounds \(M_s\) for \(D_s(m)\) are in
+Table~\ref{tab:fixed-short}~\cite{MRFixed,MRFSNumeric}.
+For the remaining powers in the support, \(12.1\le\log(p^e)\le16\),
+\(|f_s|\le4\cdot10^{-8}\) and \(\sqrt{p^e}\ge400\). Using
+\(\psi(e^{16})\le16000000\) bounds the loss by
+\(6\cdot4\cdot10^{-8}\psi(e^{16})/400<0.01\).
+
+\paragraph{Gamma terms and signs}
+Put \(r_i=1/2+2i\). Retain the constant and twelve centered terms of
+the gamma contribution of \(b\).
+\[
+ \begin{aligned}
+ \Delta_r(f)&=2\int_0^\infty(f(0)-f(x))e^{-rx}\,dx,\\
+ G_{b,12}&=\left(\frac{\Gamma'(1/4)}{\Gamma(1/4)}-\log\pi\right)b(0)
+    +\sum_{i=0}^{11}\Delta_{r_i}(b).
+ \end{aligned}
+\]
+The differential equation and boundary conditions give, by integration by parts,
+\[
+ \Delta_r(S_a f)=\frac{\Delta_r(f)+2(\rho S_a f(0)-f(0))/r}{r^2+\rho}.
+\]
+With \(z_r=e^{-r/100}\), integrating the affine pieces of \(K\) gives
+\[
+ \Delta_r(K)=\frac{200(1-z_r)}{r^2}
+   \sum_{i=0}^{1599}\bigl(K(i/100)-K((i+1)/100)\bigr)z_r^i .
+\]
+Apply the recurrence twice to obtain
+\(\Delta_r(b)=c_0\Delta_r(V)-d_0\Delta_r(U)\).
+Both rows have \(|\rho U(0)-1|\le1\) and \(|\rho V(0)-U(0)|\le3\).
+For \(r\ge24\) this gives
+\(|\Delta_r(b)|\le\Delta_r(K)/1000+2/r^3\).
+Since \(K(0)=1\ge K(x)\), the terms \(\Delta_r(K)\) are nonnegative.
+The main gamma contribution is at most \(-4.38\) and the baseline is
+at least \(-5.38\), so \(\sum_{i\ge0}\Delta_{r_i}(K)\le1\). Summing
+\(2/r^3\le1/(2(r-2)^2)-1/(2r^2)\) from \(i=12\) gives at most \(0.001\).
+Thus the absolute remainder for \(b\) is at most \(0.002\)~\cite{MRFSGamma}.
+
+Enclose \(b(0)\) and \(G_{b,12}\) on each row. Round the upper bound
+\(G/W\) for the main gamma contribution up to
+\(G_K^+=10^{-8}\lceil10^8G/W\rceil\), using the integer \(G\) stored with
+the heights~\cite{MRFSKernel,MRFSGamma}.
+\begin{center}\small
+\begin{tabular}{@{}crrr@{}}\toprule
+\(j\) & \(I_0\ni b(0)\) & \(I_\Gamma\ni G_{b,12}\) & \(G_K^+\)\\\midrule
+\input{shared/fixed-band-limits}\\
+\bottomrule\end{tabular}
+\end{center}
+Write \(u_s([x,y])=\max\{sx,sy\}\). Since \(f_s(0)=1+s b(0)>0\), the
+right endpoint \(h\) maximizes the conductor term. The explicit formula
+for the three characters now bounds \(\mathcal Z(f_s)\) above by
+\[
+ A_s=2h\bigl(1+u_s(I_0)\bigr)+3\bigl(G_K^++u_s(I_\Gamma)\bigr)-M_s+0.016 .
+\]
+The allowance is \(0.01+3\cdot0.002\). Define the targets and margins by
+\[
+ (T_-,T_+)=
+ \begin{cases}
+ (-46.1,47)&j=25,\\
+ (-55,55.95)&j=34,
+ \end{cases}
+ \qquad \delta_s=\lfloor10^6(T_s-A_s)\rfloor .
+\]
+Table~\ref{tab:fixed-short} lists the lower bounds \(M_s\) used in Lean,
+the corresponding margins \(\delta_s\) and the independently computed
+values \(\underline D_s=10^{-6}\lfloor10^6D_s(m)\rfloor\).
+
+\begin{table}[htbp]\centering\footnotesize
+\caption{Lower bounds, margins and recalculated sums on the five intervals}\label{tab:fixed-short}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}crrrrrrrr@{}}\toprule
+\(j\) & \([l,h]\) & \(m\) & \(M_-\) & \(M_+\) & \(\delta_-\) & \(\delta_+\)
+ & \(\underline D_-\) & \(\underline D_+\)\\\midrule
+\input{shared/fixed-band-rows}\\
 \bottomrule\end{tabular}
 \end{table}
 
-\paragraph{Reading the first row}
-Take \(m=800\) for \(70.18113\le L\le70.24533\).
-Although \(2^{10}=1024>800\), base 2 has been tested, so \(T_m(2,y)=3y\).
-The prime \(809\) lies outside the guaranteed range, so \(T_m(809,y)=\min(3y,-y)\).
-The two lower bounds in the table give upper bounds in the next expression for \(s=-1,+1\), respectively.
-
-With \(G_K\) the main gamma bound and \(G_b\) the first twelve correction terms, \lean|bandFiniteScore| evaluates
+The smallest margin occurs at \(m=811,\ s=-1\), using the lower
+endpoints of both enclosures.
 \[
- 2h(1+s b(0))+3(G_K+sG_b)-D_s(m)+0.016 .
+ \begin{aligned}
+ A_-&=2(70.67381)(1-0.13819154)+3(-4.44261736+0.235291)\\
+    &\qquad -155.3086+0.016=-46.1000043631348 .
+ \end{aligned}
 \]
-The last term allows \(0.01\) for the remaining prime powers and \(3\cdot0.002\) for the gamma remainder.
-Since \(f_s(0)\ge0\), the right endpoint \(h\) gives the largest value. Substitution of the tabulated lower bounds and gamma enclosures permits \((A,B)=(-46.1,47)\) on row 25 and \((-55,55.95)\) on row 34.
-Neither \([46.1,47]\) nor \([55,55.95]\) contains an even integer. This contradiction closes all five intervals.\cite{MRFixed}
+Thus \(\delta_-=4\). The script \texttt{check-arithmetic.py} recomputes the
+six spectral comparisons per kernel and both margins in each row of
+Table~\ref{tab:fixed-short} with rational arithmetic.
+Since \(A_s<T_s\) throughout, \(-T_-\le Z\le T_+\) puts \(Z\) in
+\([46.1,47]\) or \([55,55.95]\). Neither contains an even integer,
+contradicting passage at all tested primes~\cite{MRFixed}.
 
-Thus every odd composite has a rejecting prime base at most \(B_*(L)\). For an odd prime, \(B_*(L)\le\max\{2,L^2\}<n\), so all tested prime bases pass. This proves Main Theorem~\ref{thm:fixed-short}. In Lean, contraposition of the forward implication of \lean|fixedShort_criterion| gives \lean|fixedShort_witness|.
+\paragraph{Recomputing the sums from the heights}
+The last two columns give an independent calculation of \(D_s(m)\) by
+\texttt{check-fixed-short.py}. Starting with the two lists of heights
+and the rational brackets for \(a\), the script rechecks the existence of
+a root and the divided differences. In each cell with right endpoint
+\(x_0\), put \(x=x_0-\tau/100\) for \(0\le\tau\le1\). Use subscript \(r\)
+for the coefficient of \(\tau^r\) in \(K,U,V\). The equations give
+\[
+ U_{r+2}=\frac{K_r-\rho U_r}{10^4(r+1)(r+2)},\qquad
+ V_{r+2}=\frac{U_r-\rho V_r}{10^4(r+1)(r+2)} .
+\]
+Here \(K_r=0\) for \(r\ge2\). Start with the terminal data at 16 and
+pass the values and first derivatives at the left endpoint to the
+next cell. The integral formula with \(|\sin(ay)|\le a|y|\) and
+\(|K|\le1\) gives \(|U|\le16^2/2\), \(|V|\le16^4/24\), \(|U'|\le16\)
+and \(|V'|\le16^3/6\). The recurrence therefore yields
+\[
+ \max\{|U_r|,|V_r|\}\le\frac{3000(2\cdot10^{-4})^{\lfloor r/2\rfloor}}{r!}.
+\]
+The tails from degree 20 onwards are each below \(10^{-40}\), including
+those for the first two derivatives in \(\tau\). Even after multiplication
+by \(r^2\), successive majorants have ratio less than \(1/2\) for \(r\ge20\).
+Interval arithmetic including this error gives \(f_s(e\log p)\) at all
+16459 prime powers. For every sum, the two endpoints have the same floor
+after scaling by \(10^6\), and \(\underline D_s>M_s\) for both signs.
+
+\Needspace{6\baselineskip}
+\subsection{From the quarter-square bound to large inputs}\label{sec:fixed-ranges}
+An upper bound on the logarithm gives \(g_*(645.606)>0.25000002\).
+By Theorem~\ref{thm:C} only uniform triples remain above this point.
+Theorem~\ref{thm:F} covers even these through \(L=\MRQuarterLimit\).
+Up to \(727.75\) use the cumulative quadratic bounds of
+Section~\ref{sec:mr-quadratic-envelope}. Let \(i\) run through the rows
+selected by \leanname|fixedShort_transition|, with right endpoints \(h_i\).
+The first left endpoint is \(679.09025\), and each subsequent \(l_i\)
+is the preceding right endpoint. Set \(c_i=(s_i/2)^2\) for multiplier
+\(s_i\). Enclosing the logarithm gives the same floor at both ends of
+the enclosure in the last column~\cite{MRFSRanges}.
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}\toprule
+\(i\)&\(h_i\)&\(s_i\)&\(\lfloor10^8(g_*(l_i)-c_i)\rfloor\)\\\midrule
+\input{shared/fixed-transition-rows}\\
+\bottomrule\end{tabular}
+\end{center}
+All nine entries in the last column are positive. Thus the bound
+\(\max\{2,c_iL^2\}\), valid through \(h_i\), is at most \(B_*(L)\) on
+\([l_i,h_i]\).
+
+\paragraph{Where to split the prime-power sum}
+For the remaining uniform triples we first use the comparison with \(r=3\)
+from Section~\ref{sec:fixed-low} on \([727.75,6000]\) and \([8000,11000]\).
+The table counts subintervals according to whether the log cutoff \(t\)
+for the prime bases is fixed or varies linearly with \(L\)~\cite{MRFixed,MRFSRanges}.
+\begin{center}\small
+\begin{tabular}{@{}crr@{}}\toprule
+Range of \(L\) & Fixed \(t\) & Interpolated \(t\)\\\midrule
+\input{shared/fixed-middle-spans}\\
+\bottomrule\end{tabular}
+\end{center}
+The first 122 intervals use three rows, switching at \(782.88833\) and
+\(822.28095\). Add the tail and gamma corrections to the direct sum
+and compare with \(2h\) at the right endpoint. The next short interval
+uses \(t=12.10033\), with \(\lfloor e^t\rfloor=179931\).
+For the 573 integer cuts take \(t=\log m\) and enclose \(\sqrt m\)
+and \(\log m\) between rationals. There is an overlap since
+\(4264.6881<4264.93246\), and the last row contains all of \([8000,11000]\).
+
+\paragraph{Why interpolation works}
+For \(L\in[l,h]\) interpolate \(t\) linearly between its endpoint values
+\(a,b\). The integrand in Section~\ref{sec:fixed-low} is convex in \(L\),
+so \(g_*\) is concave. Here \(g_*>0\), so \(2\log L+\log g_*(L)\)
+is concave as well. Checking \(e^t\le L^2g_*(L)\) at both ends thus
+gives \(e^t\le B_*(L)\) throughout.
+
+We next bound the loss in the lower estimate for the arithmetic term.
+Write \(c=\log(2\pi)\) and for \(u\ge12.1\) set
+\[
+ E(u)=e^{-u/2}\bigl(\psi(e^u)-e^u+c\bigr),\quad
+ I(u)=e^{-u/2}\left(\sum_{k\le e^u}\Lambda(k)(u-\log k)-e^u+cu\right).
+\]
+Under RH the \hyperlink{proof:psi-weighted-residue-bound}{residue error}
+is at most \(2M(e^{u/2}+1)\), where
+\hyperlink{proof:psi-weighted-sharp-error}{\(M\le231/10000\)} gives
+\(2M\le0.0462\). The \hyperlink{proof:psi-log-shift-error}{constant
+and trivial-zero terms} together lie in \([-1,0]\). Thus
+\(|I(u)|\le0.0462+1.0462e^{-u/2}<0.049\), since
+\(e^{u/2}\ge420\)~\cite{MRFSRanges}. Away from the logarithms
+of prime powers, \(I'=E-I/2\). Applying partial summation twice to an
+affine function \(v(u)=pu+r\) gives
+\[
+\begin{aligned}
+ \sum_{e^\alpha<k\le e^\beta}\frac{2\Lambda(k)}{\sqrt k}v(\log k)
+ &=\bigl[4e^{u/2}(v-2p)+2Ev-I(2p-v)\bigr]_\alpha^\beta\\
+ &\quad+\int_\alpha^\beta I(u)\bigl(v(u)/2-2p\bigr)\,du .
+\end{aligned}
+\]
+The integral has absolute value at most
+\(0.049\int_\alpha^\beta |v(u)/2-2p|\,du\).
+
+On the cell of width at most \(1/100\) in which \(t\) moves, take
+\(v_1=3f\) to the left of the cut. To the right use the linear
+interpolant \(v_2\) of the nodal values of \(\min(3f,-f)\). Concavity of
+the minimum of two affine functions gives \(v_2\le\min(3f,-f)\).
+Write \(p_i\) for the slopes of \(v_i\), \(v=v_1-v_2\ge0\) and \(p=p_1-p_2\).
+Given a common lower bound \(Z_0\) for \(E(t)\), the difference between
+the boundary terms at the cut is at least
+\[
+ A(t)=4e^{t/2}\bigl(v(t)-2p\bigr)+2Z_0v(t)
+       -0.049\sum_{i=1}^{2}|2p_i-v_i(t)|.
+\]
+For instance, \(12.1\le t\le13.8155\) gives \(179871<e^t<10^6\).
+The finite estimate for \(\psi\) allows \(Z_0=-0.716\)~\cite{MRFSRanges}.
+Here is a direct check. Put \(R=10^{20}\) and, for \(0<b\le a\le2b\), set
+\[
+ z=\frac{a-b}{a+b},\quad Q_0=\lfloor Rz\rfloor,\quad
+ Q_{i+1}=\lfloor Q_i z^2\rfloor,\quad
+ \ell(a/b)=\sum_{i=0}^{23}\left\lfloor\frac{2Q_i}{2i+1}\right\rfloor.
+\]
+The series for \(\log(a/b)=2\operatorname{arctanh}z\) has nonnegative
+terms, so \(\ell(a/b)\le R\log(a/b)\). For each prime \(p\) take \(k\)
+with \(2^k\le p<2^{k+1}\). Summing \(k\ell(2)+\ell(p/2^k)\) over
+\(p^e<q\) gives \(H\le R\psi(q-)\). At each of the 62275 prime powers
+\(179871<q<10^6\) and at \(q=10^6\), check
+\[
+ \bigl(250\max\{qR-H,0\}\bigr)^2<179^2qR^2.
+\]
+Between prime powers \((\psi(x)-x)/\sqrt x\) decreases, and the jumps
+are upwards. The left limits and the right endpoint therefore give
+\(E(t)>-179/250=-0.716\) throughout.
+
+Bound the two integral errors over the full cell. Include them in a
+constant \(C\) together with the contributions of the other cells and
+the gamma term. The first term of \(A\) has second derivative
+\(e^{t/2}(v(t)+2p)\). The remaining terms are concave. If \(U\ge0\)
+bounds this derivative from above, the chord estimate in the proof
+of Lemma~\ref{lem:cell-curvature} shows that
+\[
+ C+A(a)>2l+U(b-a)^2/8,\qquad C+A(b)>2h+U(b-a)^2/8
+\]
+imply \(C+A(t)>2L\) throughout. This is the comparison in
+\leanname|arc_span|. If \(a=b\), the loss vanishes and only the
+right endpoint needs to be checked.
+
+\paragraph{The K131 bounds and the final intervals}
+On \([6000,8000]\) and \([11000,16044]\) use the K131 bounds
+\((0.519674L-c)^2\) in Table~\ref{tab:gaussian-reserves}. Take
+\((a,c,q)=(6000,12.3,6.984)\) and \((11000,8,7.589)\), respectively.
+For \(y=L-a\ge0\), the upper bound \(q\) at the left endpoint and the
+tangent slope give \(\log(1+L/5.569)\le q+y/a\).
+Substituting \(L=a+y\) and expanding gives in both cases
+\[
+\begin{aligned}
+ L^2g_*(L)-(0.519674L-c)^2
+ &\ge 0.2713L^2-2.888L(q+y/a)-(0.519674L-c)^2\\
+ &>135+4.59y+0.00075y^2>0 .
+\end{aligned}
+\]
+Finally \(g_*(16044)>0.269866\) and \(g_*(59637)>\MRQuadraticCoefficient\).
+By monotonicity we can use the coefficient \(0.269866\) from
+Section~\ref{sec:mr-quadratic-envelope} through \(59637\), then the
+global coefficient in Theorem~\ref{thm:G}~\cite{MRFSRanges,MRQuadratic}.
+
+\paragraph{From witnesses to the criterion}
+Every odd composite therefore has a rejecting prime base at most
+\(B_*(L)\). For an odd prime, \(B_*(L)\le\max\{2,L^2\}<n\), so all tested
+prime bases pass. This proves Main Theorem~\ref{thm:fixed-short}. In Lean,
+\leanname|fixedShort_witness| is the contrapositive of the implication
+from passing all the tests to primality in \leanname|fixedShort_criterion|.

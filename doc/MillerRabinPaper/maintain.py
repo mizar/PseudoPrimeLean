@@ -56,8 +56,33 @@ def declarations(source, names):
     return result
 
 
+def check_band_spectrum(j, energy, line):
+    """Round the committed divided differences outwards, including the slope's sign."""
+    name = "bandBox" + j
+    block = declarations(read(MR / f"FixedShortBandBox{j}.lean"), [name])[name]
+    pairs = re.findall(r"⟨(-?\d+), (-?\d+)⟩", block)
+    rho, slope, second, third, inv = [
+        (Fraction(int(a), 10**40), Fraction(int(b), 10**40)) for a, b in pairs
+    ]
+    if not inv[0] <= 1/slope[1] <= 1/slope[0] <= inv[1] < 0:
+        raise ValueError(f"Unexpected reciprocal of slope on row {j}")
+    root_source = read(MR / f"FixedShortBandRoot{j}.lean")
+    a, b = [Fraction(int(x), 10**44) for x in re.findall(r"(\d+) / 10 \^ 44", root_source)]
+    if not (b-a == Fraction(1, 10**44) and 0 < rho[0] <= a*a < b*b <= rho[1]):
+        raise ValueError(f"Inconsistent spectral root for row {j}")
+    c = [Fraction(energy, 10**24)*v*v for v in inv]
+    u = [x*y for x in second for y in inv]
+    v = [x*y for x in third for y in inv]
+    expected = [int(j)]
+    for interval in (rho, c, u, v):
+        expected += [Fraction((min(interval)*1000)//1, 1000),
+                     Fraction(-((-max(interval)*1000)//1), 1000)]
+    if list(map(Fraction, re.findall(r"-?\d+(?:\.\d+)?", line)))[:-1] != expected:
+        raise ValueError(f"Stale spectral enclosures for FixedShort row {j}")
+
+
 def check_fixed_short_table():
-    """Match each interval and both signed thresholds to the corresponding Lean row."""
+    """Match the intervals, signed masses and outward rounding to the committed inputs."""
     intervals = re.findall(
         r"BandAux lowRow(\d+)\.mainTest ([\d.]+) ([\d.]+) (\d+) ",
         read(MR / "FixedShortThroughBands.lean"),
@@ -68,7 +93,9 @@ def check_fixed_short_table():
     )
     if len(intervals) != 5 or len(bounds) != 10:
         raise ValueError("Expected five FixedShort intervals and ten signed bounds")
-    rows = []
+    table = read(SHARED / "fixed-band-rows.tex").splitlines()
+    if len(table) != len(intervals):
+        raise ValueError("Wrong number of band comparisons")
     for i, (row, left, right, cutoff) in enumerate(intervals):
         values = []
         for offset, sign in enumerate(("(-1)", "1")):
@@ -78,11 +105,40 @@ def check_fixed_short_table():
             whole, fraction = divmod(int(numerator), 10000)
             values.append(f"{whole}.{fraction:04d}")
         fields = [row, f"[{left},{right}]", cutoff, *values]
-        rows.append(" & ".join(rf"\({field}\)" for field in fields) + r"\\")
+        if table[i].split(" & ")[:5] != [rf"\({field}\)" for field in fields]:
+            raise ValueError(f"Stale FixedShort interval or mass at {cutoff}")
+
+    # bandScale converts the integer endpoints to reals. The fields W and G
+    # are the energy and the upper bound for W times the main gamma contribution.
+    if not re.search(r"def bandScale : ℤ :=\s*10 \^ 40\b", read(MR / "FixedShortBandJet.lean")):
+        raise ValueError("Unexpected FixedShort interval scale")
+    fields = re.findall(r"^  (\w+) : [ℕℤ]$", read(MR / "FixedShortRow.lean"), re.M)
+    if fields[:8] != ["n", "s", "packed", "A", "W", "D", "m", "G"]:
+        raise ValueError("Unexpected ShortRow layout")
+    limits = read(SHARED / "fixed-band-limits.tex").splitlines()
+    spectrum = read(SHARED / "fixed-band-spectrum.tex").splitlines()
+    if len(limits) != 2 or len(spectrum) != 2:
+        raise ValueError("Expected two band enclosures")
+    for j, line, spectral_row in zip(("25", "34"), limits, spectrum):
+        name = "bandLimits" + j
+        block = declarations(read(MR / f"FixedShortBandLimits{j}.lean"), [name])[name]
+        center_gamma = [Fraction(int(n)*10**int(e), 10**40)
+                        for n, e in re.findall(r"(-?\d+) \* 10 \^ (\d+)", block)]
+        row_name = "lowRow" + j
+        source = read(MR / f"FixedShortLowRow{j}.lean")
+        definition = declarations(source, [row_name])[row_name]
+        values = definition.split("⟨")[1].split("⟩")[0].split(",")
+        check_band_spectrum(j, int(values[4]), spectral_row)
+        gamma = Fraction(int(values[7]), int(values[4]))
+        upper = Fraction(-((-gamma*10**8)//1), 10**8)
+        expected = [int(j), *center_gamma, upper]
+        if len(expected) != 6 or list(map(Fraction, re.findall(r"-?\d+(?:\.\d+)?", line))) != expected:
+            raise ValueError(f"Stale origin or gamma bound for FixedShort row {j}")
     for edition in ("ja", "en"):
         source = read(ROOT / edition / "sections/fixed-short.tex")
-        if "\n".join(rows) not in source:
-            raise ValueError(f"Stale FixedShort table in {edition}")
+        for part in ("spectrum", "limits", "rows"):
+            if source.count(r"\input{shared/fixed-band-" + part + "}") != 1:
+                raise ValueError(f"Missing FixedShort {part} in {edition}")
 
 
 def check_one_fifth_table():
