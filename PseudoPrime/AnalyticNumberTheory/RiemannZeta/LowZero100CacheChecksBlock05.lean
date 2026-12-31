@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100CachedLogs
+import PseudoPrime.Analysis.LogTaylorInteger
 
 /-! # Cached logarithm identities for the terms 81 through 96 -/
 
@@ -14,14 +15,12 @@ public section
 
 namespace PseudoPrime.AnalyticNumberTheory.RiemannZeta
 
--- The exact 64-term rational logarithm calculations require a deeper recursion stack.
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 12000000 in
--- The kernel checks each cached value against its internal Taylor calculation.
 /-- For `81 ≤ n ≤ 96`, the cached rational logarithm equals the internally computed value.
 The identities are used to avoid recomputing a logarithm at every endpoint. -/
 theorem endpoint_cached_log_block05 :
     ∀ n : Fin 16, endpointCachedLog (n.val + 81) = endpointPreciseLog (n.val + 81) := by
+  simp only [endpointPreciseLog, Analysis.rationalPreciseLogUpper,
+    ← Analysis.rational_log_series_fast_eq]
   decide +kernel
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta
