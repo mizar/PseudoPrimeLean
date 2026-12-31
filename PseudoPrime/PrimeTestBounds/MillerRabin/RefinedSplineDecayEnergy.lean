@@ -24,7 +24,8 @@ def refinedDecayEnergyBlock (i : ℕ) (a : ℤ) (n : ℕ) : ℤ × ℤ :=
 
 /-- The declared bridge height supplies the starting value of the
 decay energy certificate. -/
-theorem refined_decay_energy_start : refinedSplineSample 66561 = 304696347018533 := by decide_cbv
+theorem refined_decay_energy_start : refinedSplineSample 66561 = 304696347018533 :=
+  refined_spline_bridge
 
 /-- Two checked energy blocks concatenate when the terminal height of
 the first is the starting height of the second. -/

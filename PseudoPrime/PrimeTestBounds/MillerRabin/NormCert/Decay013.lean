@@ -7,28 +7,21 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineDecayEnergy
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineDecayEnergy
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
+import all PseudoPrime.PrimeTestBounds.MillerRabin.DecayEnergyCheck
 
 /-! # Kernel certificates for consecutive blocks of the rounded decay recurrence. -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin.NormCert
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 250000 in
 private theorem block0 :
     refinedDecayEnergyBlock 119809 22630887950154 512 =
-      (767355159515499399084983364393, 22072129335684) := by
-  decide_cbv
+      (767355159515499399084983364393, 22072129335684) :=
+  decayEnergy% 119809 22630887950154 512
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 250000 in
 private theorem block1 :
     refinedDecayEnergyBlock 120321 22072129335684 512 =
-      (729930806766425373982688016120, 21527166520552) := by
-  decide_cbv
+      (729930806766425373982688016120, 21527166520552) :=
+  decayEnergy% 120321 22072129335684 512
 
 private theorem through1 :
     refinedDecayEnergyBlock 119809 22630887950154 1024 =
@@ -37,13 +30,10 @@ private theorem through1 :
     22072129335684) (c := 21527166520552) (x := 767355159515499399084983364393) (y :=
     729930806766425373982688016120) block0 block1
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 250000 in
 private theorem block2 :
     refinedDecayEnergyBlock 120833 21527166520552 512 =
-      (694331661238601310284664526831, 20995658885273) := by
-  decide_cbv
+      (694331661238601310284664526831, 20995658885273) :=
+  decayEnergy% 120833 21527166520552 512
 
 private theorem through2 :
     refinedDecayEnergyBlock 119809 22630887950154 1536 =
@@ -52,13 +42,10 @@ private theorem through2 :
     21527166520552) (c := 20995658885273) (x := 1497285966281924773067671380513) (y :=
     694331661238601310284664526831) through1 block2
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 250000 in
 private theorem block3 :
     refinedDecayEnergyBlock 121345 20995658885273 512 =
-      (660468706526039979866570052536, 20477274220274) := by
-  decide_cbv
+      (660468706526039979866570052536, 20477274220274) :=
+  decayEnergy% 121345 20995658885273 512
 
 private theorem through3 :
     refinedDecayEnergyBlock 119809 22630887950154 2048 =
@@ -67,13 +54,10 @@ private theorem through3 :
     20995658885273) (c := 20477274220274) (x := 2191617627520526083352335907344) (y :=
     660468706526039979866570052536) through2 block3
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 250000 in
 private theorem block4 :
     refinedDecayEnergyBlock 121857 20477274220274 512 =
-      (628257267603355827658291966446, 19971688518252) := by
-  decide_cbv
+      (628257267603355827658291966446, 19971688518252) :=
+  decayEnergy% 121857 20477274220274 512
 
 private theorem through4 :
     refinedDecayEnergyBlock 119809 22630887950154 2560 =
@@ -82,13 +66,10 @@ private theorem through4 :
     20477274220274) (c := 19971688518252) (x := 2852086334046566063218905959880) (y :=
     628257267603355827658291966446) through3 block4
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 250000 in
 private theorem block5 :
     refinedDecayEnergyBlock 122369 19971688518252 512 =
-      (597616799094535572506365189462, 19478585771689) := by
-  decide_cbv
+      (597616799094535572506365189462, 19478585771689) :=
+  decayEnergy% 122369 19971688518252 512
 
 private theorem through5 :
     refinedDecayEnergyBlock 119809 22630887950154 3072 =
@@ -97,13 +78,10 @@ private theorem through5 :
     19971688518252) (c := 19478585771689) (x := 3480343601649921890877197926326) (y :=
     597616799094535572506365189462) through4 block5
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 250000 in
 private theorem block6 :
     refinedDecayEnergyBlock 122881 19478585771689 512 =
-      (568470683868840129477598261262, 18997657775337) := by
-  decide_cbv
+      (568470683868840129477598261262, 18997657775337) :=
+  decayEnergy% 122881 19478585771689 512
 
 private theorem through6 :
     refinedDecayEnergyBlock 119809 22630887950154 3584 =
@@ -112,13 +90,10 @@ private theorem through6 :
     19478585771689) (c := 18997657775337) (x := 4077960400744457463383563115788) (y :=
     568470683868840129477598261262) through5 block6
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 250000 in
 private theorem block7 :
     refinedDecayEnergyBlock 123393 18997657775337 512 =
-      (540746041456916981540758890932, 18528603933517) := by
-  decide_cbv
+      (540746041456916981540758890932, 18528603933517) :=
+  decayEnergy% 123393 18997657775337 512
 
 private theorem through7 :
     refinedDecayEnergyBlock 119809 22630887950154 4096 =
