@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxEuler656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxEuler656
+import PseudoPrime.PrimeTestBounds.MillerRabin.RatExpTaylor
 import PseudoPrime.Analysis.LogTaylorBounds
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.TruncatedEulerCertificates3
 
@@ -53,7 +54,13 @@ private noncomputable def pairCoeff (j : Fin 3) (s : ℚ) : ℝ :=
 /-- The rational Taylor polynomial is shared by positive and negative
 exponential arguments in the auxiliary profile. -/
 private def profileExpTaylor (x : ℚ) : ℚ :=
-  ∑ j ∈ Finset.range 60, x ^ j / (j.factorial : ℚ)
+  ratExpTaylor 59 x
+
+/-- The integer recurrence includes powers zero through 59. This identifies the
+computed value with the polynomial in the analytic remainder estimate. -/
+private theorem profile_exp_taylor_eq (x : ℚ) :
+    profileExpTaylor x = ∑ j ∈ Finset.range 60, x ^ j / (j.factorial : ℚ) := by
+  exact rat_exp_taylor_eq 59 x
 
 /-- A uniform remainder of at most 10⁻¹⁶ encloses the signed exponential
 arguments in the six-frequency polynomial. -/
@@ -67,7 +74,7 @@ private theorem profile_exp_error (x : ℚ) (hx : |(x : ℝ)| ≤ 11) :
   have hc :
     ((profileExpTaylor x : ℚ) : ℂ) =
       ∑ j ∈ Finset.range 60, ((x : ℝ) : ℂ) ^ j / (j.factorial : ℂ) := by
-    simp only [profileExpTaylor, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast,
+    simp only [profile_exp_taylor_eq, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast,
       Complex.ofReal_ratCast]
   rw [← hc, ← Complex.ofReal_ratCast, ← Complex.ofReal_exp, ← Complex.ofReal_sub, Complex.norm_real,
     Real.norm_eq_abs] at h
@@ -192,23 +199,35 @@ private theorem profile_coeff_error (k : Fin 3) :
         rw [abs_div, abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 2)]
         linarith only [hlinear, hquad])
 
+/-- The rational approximation to coefficient 0 lies inside its box after both
+endpoints are moved inward by 10⁻¹². The kernel evaluates only this coefficient. -/
+private theorem profile_constant_bounds_663 :
+    profileApprox 0 ∈ Set.Icc (-9.917282 + 1 / 10 ^ 12) (-9.917281 - 1 / 10 ^ 12) := by
+  decide +kernel
+
+/-- The rational approximation to coefficient 1 lies inside its box after both
+endpoints are moved inward by 10⁻¹². The kernel evaluates only this coefficient. -/
+private theorem profile_linear_bounds_663 :
+    profileApprox 1 ∈ Set.Icc (-5.446822 + 1 / 10 ^ 12) (-5.446821 - 1 / 10 ^ 12) := by
+  decide +kernel
+
+/-- The rational approximation to coefficient 2 lies inside its box after both
+endpoints are moved inward by 10⁻¹². The kernel evaluates only this coefficient. -/
+private theorem profile_quadratic_bounds_663 :
+    profileApprox 2 ∈ Set.Icc (3.549579 + 1 / 10 ^ 12) (3.549580 - 1 / 10 ^ 12) := by decide +kernel
+
 /-- Evaluate the centered real quadratic coefficients using exact
 rational Taylor sums with the certified error. -/
 private theorem profile_coeff_bounds :
     profileCoeff 0 ∈ Set.Icc (-9.917282) (-9.917281) ∧
       profileCoeff 1 ∈ Set.Icc (-5.446822) (-5.446821) ∧
       profileCoeff 2 ∈ Set.Icc 3.549579 3.549580 := by
-  have h :
-    profileApprox 0 ∈ Set.Icc (-9.917282 + 1 / 10 ^ 12) (-9.917281 - 1 / 10 ^ 12) ∧
-      profileApprox 1 ∈ Set.Icc (-5.446822 + 1 / 10 ^ 12) (-5.446821 - 1 / 10 ^ 12) ∧
-      profileApprox 2 ∈ Set.Icc (3.549579 + 1 / 10 ^ 12) (3.549580 - 1 / 10 ^ 12) := by
-    decide +kernel
   have hb := fun k ↦ abs_le.mp (profile_coeff_error k)
   have cast_box {x l u : ℚ} (hx : x ∈ Set.Icc l u) : (x : ℝ) ∈ Set.Icc (l : ℝ) (u : ℝ) :=
     ⟨(Rat.cast_le (K := ℝ)).mpr hx.1, (Rat.cast_le (K := ℝ)).mpr hx.2⟩
-  have h₀ := cast_box h.1
-  have h₁ := cast_box h.2.1
-  have h₂ := cast_box h.2.2
+  have h₀ := cast_box profile_constant_bounds_663
+  have h₁ := cast_box profile_linear_bounds_663
+  have h₂ := cast_box profile_quadratic_bounds_663
   norm_num only [Set.mem_Icc, Rat.cast_add, Rat.cast_sub, Rat.cast_div, Rat.cast_pow,
     Rat.cast_ofNat, Rat.cast_one, Rat.cast_neg, Rat.cast_ofScientific] at h₀ h₁ h₂
   exact

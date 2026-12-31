@@ -27,7 +27,8 @@ private noncomputable def expTaylor (x : ℝ) : ℝ :=
   ∑ j ∈ Finset.range 54, x ^ j / (j.factorial : ℝ)
 
 private theorem exp_taylor_cast (x : ℚ) : (auxExpTaylor656 x : ℝ) = expTaylor x := by
-  simp only [auxExpTaylor656, expTaylor, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast]
+  simp only [aux_exp_taylor_eq_656, expTaylor, Rat.cast_sum, Rat.cast_div, Rat.cast_pow,
+    Rat.cast_natCast]
 
 private theorem exp_taylor_error (x : ℚ) (hx : |x| ≤ 10) :
     |Real.exp (x : ℝ) - expTaylor x| ≤ 1 / 10 ^ 16 := by

@@ -115,23 +115,36 @@ private theorem profile_coeff_error_197 (k : Fin 3) :
         rw [abs_div, abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 2)]
         linarith only [hlinear, hquad])
 
+/-- The rational approximation to coefficient 0 lies inside its box after both
+endpoints are moved inward by 10⁻¹². The kernel evaluates only this coefficient. -/
+private theorem profile_constant_bounds_197 :
+    profileApprox197 0 ∈ Set.Icc (4.028662 + 1 / 10 ^ 12) (4.028663 - 1 / 10 ^ 12) := by
+  decide +kernel
+
+/-- The rational approximation to coefficient 1 lies inside its box after both
+endpoints are moved inward by 10⁻¹². The kernel evaluates only this coefficient. -/
+private theorem profile_linear_bounds_197 :
+    profileApprox197 1 ∈ Set.Icc (-7.025620 + 1 / 10 ^ 12) (-7.025619 - 1 / 10 ^ 12) := by
+  decide +kernel
+
+/-- The rational approximation to coefficient 2 lies inside its box after both
+endpoints are moved inward by 10⁻¹². The kernel evaluates only this coefficient. -/
+private theorem profile_quadratic_bounds_197 :
+    profileApprox197 2 ∈ Set.Icc (2.061370 + 1 / 10 ^ 12) (2.061371 - 1 / 10 ^ 12) := by
+  decide +kernel
+
 /-- Evaluate the centered real quadratic coefficients using exact
 rational Taylor sums with the certified error. -/
 private theorem profile_coeff_bounds_197 :
     profileCoeff197 0 ∈ Set.Icc 4.028662 4.028663 ∧
       profileCoeff197 1 ∈ Set.Icc (-7.025620) (-7.025619) ∧
       profileCoeff197 2 ∈ Set.Icc 2.061370 2.061371 := by
-  have h :
-    profileApprox197 0 ∈ Set.Icc (4.028662 + 1 / 10 ^ 12) (4.028663 - 1 / 10 ^ 12) ∧
-      profileApprox197 1 ∈ Set.Icc (-7.025620 + 1 / 10 ^ 12) (-7.025619 - 1 / 10 ^ 12) ∧
-      profileApprox197 2 ∈ Set.Icc (2.061370 + 1 / 10 ^ 12) (2.061371 - 1 / 10 ^ 12) := by
-    decide +kernel
   have hb := fun k ↦ abs_le.mp (profile_coeff_error_197 k)
   have cast_box {x l u : ℚ} (hx : x ∈ Set.Icc l u) : (x : ℝ) ∈ Set.Icc (l : ℝ) (u : ℝ) :=
     ⟨(Rat.cast_le (K := ℝ)).mpr hx.1, (Rat.cast_le (K := ℝ)).mpr hx.2⟩
-  have h₀ := cast_box h.1
-  have h₁ := cast_box h.2.1
-  have h₂ := cast_box h.2.2
+  have h₀ := cast_box profile_constant_bounds_197
+  have h₁ := cast_box profile_linear_bounds_197
+  have h₂ := cast_box profile_quadratic_bounds_197
   norm_num only [Set.mem_Icc, Rat.cast_add, Rat.cast_sub, Rat.cast_div, Rat.cast_pow,
     Rat.cast_ofNat, Rat.cast_one, Rat.cast_neg, Rat.cast_ofScientific] at h₀ h₁ h₂
   exact
