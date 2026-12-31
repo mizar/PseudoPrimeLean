@@ -2,9 +2,9 @@
 
 ## 最初に確認すること
 
-[日本語版PDF](MR_Paper_JA.pdf) と [英語版PDF](MR_Paper_EN.pdf) の冒頭の表では、Leanで形式化した五つの判定と、紙上で導いた二つの系を分けています。英語の概要と検証手順は [README](README.md) にまとめました。以下のコマンドは `lakefile.toml` があるPseudoPrimeリポジトリのルートで実行します。
+[日本語版PDF](MR_Paper_JA.pdf) と [英語版PDF](MR_Paper_EN.pdf) の冒頭の表では、Leanで形式化した六つの判定と、紙上で導いた二つの系を分けています。英語の概要と検証手順は [README](README.md) にまとめました。以下のコマンドは `lakefile.toml` があるPseudoPrimeリポジトリのルートで実行します。
 
-この改訂では2026年12月27日時点のコミット済みのLeanソースと原稿を照合しました。原稿、図表、計算結果の確認にはLeanのビルドは不要です。表の最後の3項目は、別途ビルドやカーネル検査を行う場合の手順です。
+[検証記録](verification.json) には原稿と照合したLeanソースのSHA-256を記載しています。原稿、図表、計算結果はLeanをビルドせずに確認できます。表の最後の3項目はビルドやカーネル検査の手順です。
 
 | 確認する内容 | コマンドまたは手順 | 検査の範囲 |
 | --- | --- | --- |
@@ -20,12 +20,12 @@
 | 階段関数の高さからの検算 | `python -B doc/MillerRabinPaper/check-fixed-short.py` | 二つの核の零点と差商、ガンマ項、五区間での素数冪和を両符号について再計算 |
 | 原稿の共通入力 | `python doc/MillerRabinPaper/maintain.py --check-generated` | 係数表、Leanの抜粋、出題と解答の定理文 |
 | 図と生成スクリプトの一致 | `python -B doc/MillerRabinPaper/maintain.py --check-figures` | 全4図のPDFとSVGを再描画して配布物と照合 |
-| 組版した日英のPDF | `python doc/MillerRabinPaper/check-pdfs.py` | 表題、文献、図中の文字、通過底の個数、第8節の数表6点、命題9.1の条件と計算例、二つの系による検査回数の差、篩を使わない場合の計算例、累積上界の9行、最小証人の分布、定理9の表と掲載コード、係数表111行の数値とリンク先、一様型の比較表9行 |
+| 組版した日英のPDF | `python doc/MillerRabinPaper/check-pdfs.py` | 表題、文献、図中の文字、通過底の個数、第8節の数表6点、命題9.1の条件、Lean宣言と計算例、二つの系による検査回数の差、篩を使わない場合の計算例、累積上界の9行、最小証人の分布、定理9の表と掲載コード、係数表111行の数値とリンク先、一様型の比較表9行 |
 | 配布物と保存記録 | `python doc/MillerRabinPaper/check-verification.py --paper-only` | 配布物のハッシュと保存した公理検査の出力 |
 | コミット済みのLeanソース | `python doc/MillerRabinPaper/check-verification.py` | PDFで参照したすべてのLeanファイル、依存設定と出題設定を照合 |
-| Miller–Rabinの五つの判定 | `pwsh -File ./doc/MillerRabinPaper/verify-lean.ps1` | 解答の増分ビルドと各定理の公理依存 |
+| Miller–Rabinの六つの判定 | `pwsh -File ./doc/MillerRabinPaper/verify-lean.ps1` | 解答の増分ビルドと各定理の公理依存 |
 | Chebyshev関数の二つの評価 | `pwsh -File ./doc/MillerRabinPaper/verify-lean.ps1 -Chebyshev` | `psi_sinc` と `theta_sinc` の解答の増分ビルドと公理依存 |
-| 五定理の独立検査 | [Linuxで定理文と証明を照合する](#linuxで定理文と証明を照合する) | 隔離環境でのビルド、定理文の照合、各カーネルによる検査 |
+| 六定理の独立検査 | [Linuxで定理文と証明を照合する](#linuxで定理文と証明を照合する) | 隔離環境でのビルド、定理文の照合、各カーネルによる検査 |
 
 ## 論文中の数値を検算する
 
@@ -36,13 +36,25 @@
 - 全域の二次係数は、公開済みのMiller–Rabin判定では $0.27006127589021$ です。[RHを仮定した最適評価](../../PseudoPrime/AnalyticNumberTheory/RiemannZeta/OptimalBound.lean) と符号付き素数冪和の上下界を紙上で組み合わせると、係数を $0.27006127588995$ に下げられます。
 - 係数 $0.27$ を $\ln n \le 300000$ に適用する系では、[Bütheの定理2の式(1.5)](https://arxiv.org/pdf/1511.02032v2#page=2) から必要な片側評価を得ます。[有限認証の記録](#係数027の公開結果と認証費用) には、同じ片側評価を別途Leanで調べた範囲と費用を記載しています。
 
-二つの系を導く最後の推論は論文で示しています。`verify-lean.ps1` で公理依存を調べられるのは、Miller–Rabinの五つの判定とChebyshev関数の二つの評価です。
+二つの系を導く最後の推論は論文で示しています。`verify-lean.ps1` で公理依存を調べられるのは、Miller–Rabinの六つの判定とChebyshev関数の二つの評価です。
 
 ### 命題9.1の判定例を再現する
 
-自然数 $k$ と $2^{k-1} < n < 2^k$ を満たす奇数 $n$ を取ります。主定理1.3の係数を $d$ とおくと、 $\ln n < k\ln 2$ かつ $0.1297517539 < d(\ln 2)^2 < 0.1297517540$ です。したがって、 $\max(2,0.13 k^2)$ 以下の素数を順に調べれば十分です。この主張は命題9.1で紙上で導きました。
+自然数 $k$ と $2^{k-1} < n < 2^k$ を満たす奇数 $n$ を取ります。[命題9.1のLean宣言](shared/generated/prime_millerRabin_criterion_of_lt_two_pow.lean.txt) は `prime_millerRabin_criterion_of_lt_two_pow` です。下端の条件から $1 < n$ が、上端の条件から $\ln n < k\ln 2$ が従います。
+
+主定理1.3の係数を $d$ とします。Leanの証明で使うのは $\ln 2 < 0.6931471808$ と $100d(0.6931471808)^2 < 13$ です。後者は $d$ と $0.6931471808$ を小数第4位まで切り上げても成り立ちます。
+
+$$
+d(0.6931471808)^2 < 0.2701\cdot(0.6932)^2 = 0.129790137424 < 0.13.
+$$
+
+命題9.1の整数上限は $V_k=\max(2,\lfloor 0.13k^2\rfloor)$ です。素数 $p$ が $p \le d(\ln n)^2$ を満たすとき、 $100p \le 13k^2$ なので $p \le \lfloor 0.13k^2\rfloor$ です。Leanでは $\lfloor 0.13k^2\rfloor=\lfloor 13k^2/100\rfloor$ を自然数の除算で求めます。
+
+帰納法で得られる $k^2+2 \le 2\cdot 2^k$ と下端の条件 $2^{k-1} < n$ から、 $13k^2 < 52\cdot 2^{k-1} < 100n$ が従います。したがって、切り捨てる前から $0.13k^2 < n$ です。奇数 $n > 1$ は $2 < n$ も満たすので、 $V_k < n$ です。これで、素数入力がすべての検査を通過することが定理1.1から分かります。
 
 [判定例のプログラム](shared/bit_criterion.py) は先頭のゼロを除いた二進表示の桁数 $k$ から、整数の上限 $V_k$ を `max(2, (13*k*k)//100)` で求めます。入力は1より大きい奇数に限ります。
+
+実際のビット長より小さい $k$ を選ぶと、必要な底を見落とすことがあります。例えば $2047=23\cdot89$ に $k=4$ を使うと、 $V_4=2$ です。底2では $2^{11}\equiv1\pmod{2047}$ なので、 $2^{1023}=(2^{11})^{93}\equiv1\pmod{2047}$ となり、2047は通過します。逆に、素数3を先頭のゼロも数えて5ビットとすると、 $V_5=3$ となり、底3で棄却されます。
 
 ```sh
 python -B doc/MillerRabinPaper/shared/bit_criterion.py 2039 2047
@@ -69,7 +81,7 @@ python -B doc/MillerRabinPaper/check-arithmetic.py --bits 128 979 980
 python -B doc/MillerRabinPaper/check-arithmetic.py --all-floors
 ```
 
-検査の対象は2ビットから43693ビットまでの43692通りです。各ビット長で上限を有理区間に収め、両端の床が一致することと $U_k \le V_k$ を確かめます。932ビットから949ビットでは四分の一上限とGaussian補正が同じ値です。43694ビット以上を `--bits` に指定すると、二次式の床が確定するまで $\ln 2$ の級数の項数を倍増します。
+検査の対象は2ビットから43693ビットまでの43692通りです。各ビット長で上限を有理区間に収め、両端の床が一致することを確かめます。そのビット長で最小の奇数 $n=2^{k-1}+1$ について、 $13k^2 < 100n$ と $U_k \le V_k < n$ も検査します。932ビットから949ビットでは四分の一上限とGaussian補正が同じ値です。43694ビット以上を `--bits` に指定すると、二次式の床が確定するまで $\ln 2$ の級数の項数を倍増します。
 
 ### 紙上の二つの系を使うと何個の素数底を省けるか
 
@@ -281,7 +293,11 @@ python -B doc/MillerRabinPaper/shared/one_fifth.py
 | `OAIERHPaper` | [384] |
 | `G3`、`B6`、`R1`、`G4`、`G5`、`G4T` | 各キーと同じ文字列 |
 
-[PDFの検査スクリプト](check-pdfs.py) で使うのはPopplerの `pdfinfo`、`pdftotext`、`pdftohtml` です。表題と文献のリンク先をTeXと照合し、4図の凡例と目盛りを本文中の図と比べます。第6節では29341の通過底数と部分群の位数を確認します。命題9.1ではビット長の不等式と整数の上限、11ビットの乗算回数を確認します。分布表では12行の数値を共通のTeXと照合します。
+[PDFの検査スクリプト](check-pdfs.py) で使うのはPopplerの `pdfinfo`、`pdftotext`、`pdftohtml` です。表題、文献のリンク先、分布表12行の数値をTeXと照合し、4図の凡例と目盛りを本文中の図と比べます。第6節の検査対象は29341の通過底数と部分群の位数です。
+
+命題9.1で確認するのはビット長の条件、床関数の位置、係数 $0.13$ の計算と二つの不等式 $0.13k^2 < n$、 $V_k < n$ です。ビット長の条件を一つずつ外した反例と、11ビットの判定例の乗算回数も調べます。
+
+付録D.5では公開定理の主張と証明をLeanの抜粋と照合します。解説の検査対象は、解答にある五つの補題と自然数の除算に使う二つの補題の名前です。
 
 係数表の検査対象は各行の四つの数値、計算法を示す右肩の記号とそのリンク先です。数値をCSVと照合し、リンクが該当の計算法に飛ぶことを確認します。
 
@@ -301,13 +317,13 @@ Get-FileHash ./.tmp/mr-paper-build/en/MR_Paper_EN.pdf -Algorithm SHA256
 
 ## 日英の原稿を更新する
 
-章と付録の順序は `shared/contents.tex`、参考文献は `shared/references.tex`、主要係数は `shared/bounds.json`、111係数の表は `shared/coefficient-intervals.csv` で管理します。図とLeanの抜粋は日英共通です。素数入力の通過定理、五つの判定定理、外部定理からGRHを導く証明、`psi_sinc` と `theta_sinc` はComparatorの解答から、GRHとERHの定義はライブラリから抽出します。
+章と付録の順序は `shared/contents.tex`、参考文献は `shared/references.tex`、主要係数は `shared/bounds.json`、111係数の表は `shared/coefficient-intervals.csv` で管理します。図とLeanの抜粋は日英共通です。素数入力の通過定理、六つの判定定理、外部定理からGRHを導く証明、`psi_sinc` と `theta_sinc` はComparatorの解答から、GRHとERHの定義はライブラリから抽出します。
 
 `maintain.py` は実行開始時に `HEAD` を一度だけ解決し、同じコミットからLeanソースと出題設定を読み取ります。作業中のLeanファイルを変更しても、コミットされるまでは論文の抜粋に反映されません。
 
 ERHの定義は [ERH.lean](../../PseudoPrime/AnalyticNumberTheory/NumberField/ERH.lean) の `ExtendedRiemannHypothesis` です。[EquivalentForms.lean](../../PseudoPrime/AnalyticNumberTheory/NumberField/EquivalentForms.lean) の `AlpogeERH` はその別名なので、本文では定義本体と別名の宣言を続けて示します。
 
-共通入力の再生成には `--generate`、書き換えずに照合するには `--check-generated` を使ってください。どちらもMiller–Rabinの五定理とChebyshevの二定理について出題と解答の定理文を比較します。対数補正で照合するのは五区間の端点、素数冪和の下界、二つの核の差商とガンマ項の区間です。`--check-generated` は両版で実際に読み込む章と付録の引用キーも文献定義と照合します。
+共通入力の再生成には `--generate`、書き換えずに照合するには `--check-generated` を使ってください。どちらもMiller–Rabinの六定理とChebyshevの二定理について出題と解答の定理文を比較します。命題9.1ではコミット済みの解答から五つの補題を読み取り、付録D.5で説明した式と補題の参照関係を確かめます。対数補正で照合するのは五区間の端点、素数冪和の下界、二つの核の差商とガンマ項の区間です。`--check-generated` は両版で実際に読み込む章と付録の引用キーも文献定義と照合します。
 
 ~~~powershell
 $maintain = './doc/MillerRabinPaper/maintain.py'
@@ -352,7 +368,7 @@ foreach ($figure in 'gaussian_bounds', 'oeis_mr_bounds', 'low_mr_envelope', 'coe
 
 - `log_limit` は対数補正から導いた $U_{\mathrm f}$ です。 $g_*(U_{\mathrm f}) < c < g_*(U_{\mathrm f}+0.001)$ の両側を有理数で確かめます。[行別の検算値](shared/coefficient-checks.csv) の `g_upper` は左辺の上界を小数第14位まで切り上げた値です。`g_next_lower` は右辺の下界を同じ桁まで切り下げた値です。
 - `join_from` は最後の延長を始める $U_{\mathrm a}$、 `reported_limit` はその到達点 $U_{\mathrm w}$ です。接続点までは先行する計算が必要です。追加区間は端点間の実数全体を覆います。 $U_{\mathrm w}$ は、適用可能な最大値を意味しません。
-- 橙線 $H_{111}$ には、有限分類と全域上限のほかに研究資料の111行を使います。各行を上端まで含め、同じ上端なら小さい係数を選びます。この有限比較は五つの公開判定定理からは独立です。
+- 橙線 $H_{111}$ には有限分類と全域上限のほかに研究資料の111行を使います。各行を上端まで含め、同じ上端なら小さい係数を選びます。この有限比較は六つの公開判定定理からは独立です。
 
 [日本語版の計算方法](ja/appendices/coefficient-intervals.tex) と [英語版](en/appendices/coefficient-intervals.tex) に、各行で使う不等式、丸め方向、区間の接続を記載しました。 `calculation` 列の読み方は次のとおりです。
 
@@ -413,7 +429,7 @@ Aでは初期区間、一帯、異なる高さ列、細分後の計算を順に�
 
 日英のPDFは [PseudoPrimeLean](https://github.com/mizar/PseudoPrimeLean) の `master` を参照します。リンク先は更新されるため、[検証記録](verification.json) の `revision_audit.lean_sources` に、参照したLeanファイルと [lean-toolchain](../../lean-toolchain)、[lake-manifest.json](../../lake-manifest.json)、二つの比較課題の設定ファイルのSHA-256を記録しました。`previous_publication.implementation_revision` は以前の増分ビルドの対象、`published_reference_audit` は旧版で公開URLを確認した記録です。
 
-強Miller–Rabinテストの定義と五つの判定の定理文は [出題](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.lean) にあります。[解答](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean) は、OAIの定理からライブラリのGRHを導いて各判定に適用します。呼び出し側でGRHを仮定する必要はありません。対数補正を使う判定は [FixedShortFinal.lean](../../PseudoPrime/PrimeTestBounds/MillerRabin/FixedShortFinal.lean) に基づきます。
+強Miller–Rabinテストの定義と六つの判定の定理文は [出題](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.lean) にあります。証人の上界を導く際にライブラリで仮定するのはGRHです。[公開判定定理の証明](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessSolution.lean) ではOAIの定理から [ライブラリで使うGRH](shared/generated/grh.lean.txt) を導いてこの仮定を外します。命題9.1の根拠は、この手順で得た主定理1.3です。対数補正を使う判定は [FixedShortFinal.lean](../../PseudoPrime/PrimeTestBounds/MillerRabin/FixedShortFinal.lean) に基づきます。
 
 定義1.2と定理1.1は、整数 $n > 1$ と整数底 $a$ を対象とします。 $n$ が偶数なら、 $n-1=2^s d$ の分解で $s=0$ となるため、通過条件は $a^{n-1}\equiv1\pmod n$ です。[付録Cのコード](shared/sequence_checks.py) では、 $n=2,4$ がともに底1を通過することを確かめます。棄却の例は $(n,a)=(2,2),(4,3)$ です。
 
@@ -441,17 +457,17 @@ PDFはバイト単位で照合し、テキストでは改行コードだけの�
 
 対数補正の区間比較には275ファイルを使います。PDFの参照先などと重複するものを除き、追加分のSHA-256を `revision_audit.fixed_range_comparisons.additional_source_sha256_lf` に記録しました。
 
-`revision_audit` では、今回のPDFと行別の検算を以前の検証記録から分けています。隣のリポジトリに研究資料がある場合は、次のコマンドで論文に使った数表、計算プログラム、原稿のうち主なファイルの内容も照合できます。
+`revision_audit` に日英のPDFの照合結果と数表の行ごとの検算結果を記録しています。隣のリポジトリに研究資料がある場合は、次のコマンドで論文に使った数表、計算プログラム、原稿のうち主なファイルの内容も照合できます。
 
 ~~~powershell
 python ./doc/MillerRabinPaper/check-verification.py --interval-source-dir ../PseudoPrimeWork/20261212_MR
 ~~~
 
-## 掲載した五つの判定を検証する
+## 掲載した六つの判定を検証する
 
 `check-verification.py` はGitにコミットしたソースを照合します。以下の再ビルドで読み込むのは作業中のファイルです。本稿と同じ条件で検証する場合は、Leanソースや設定に未コミットの変更がないことを確認してください。
 
-リポジトリのルートで次のコマンドを実行すると、Comparatorの解答を増分ビルドし、課題の設定にある五定理について `#print axioms` を実行します。各定理の公理依存が `propext`、`Classical.choice`、`Quot.sound` と一致したときに成功します。
+リポジトリのルートで次のコマンドを実行すると、Comparatorの解答を増分ビルドし、課題の設定にある六定理について `#print axioms` を実行します。各定理の公理依存が `propext`、`Classical.choice`、`Quot.sound` と一致したときに成功します。
 
 ~~~powershell
 & ./doc/MillerRabinPaper/verify-lean.ps1
@@ -461,15 +477,17 @@ python ./doc/MillerRabinPaper/check-verification.py --interval-source-dir ../Pse
 
 どちらも `build.log` と `axioms.log` に実行結果を保存します。`environment.json` には実装のリビジョン、未コミットの変更、Lean、Mathlib、OAIのバージョン、実行時の引数を記録します。固定版の記録を作るときは `workingTreeChanges` が空であることを確認してください。
 
-[verification.json](verification.json) は配布物のSHA-256と過去の検査結果を分けて記録しています。2026年12月18日には、未変更の作業ツリーでLean 4.37.0を使い、五つの判定を増分ビルドしました。証人上界やChebyshev評価など14件についても公理依存を調べました。
+[比較課題の設定](../../ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.json) にある六つの判定のうち、4番目が命題9.1です。コミット済みの出題と解答で六つの定理文が一致します。
+
+[検証記録](verification.json) の2026年12月18日の増分ビルドでは、未変更の作業ツリーでLean 4.37.0を使いました。公理依存を調べたのは底9の対数による判定と四つの主定理です。証人上界やChebyshev評価など14件の公理依存も別に調べました。
 
 GRH節では、OAIの定式化を含む同値やRHへの帰着に関する7件と、数体のERHの同値やDirichlet指標への帰着に関する4件を検査しました。型検査の入力と公理依存の出力は、それぞれ `grh_formulation_audit` と `number_field_audit` にあります。
 
-五定理の証明はPseudoPrime、Mathlib、OAIのソースを使ってLeanでビルドします。外部カーネルにはLeanが書き出した証明項と依存宣言を渡して再検査します。[外部Leanライブラリの利用方針](../ReviewPolicy/architecture/placement-imports.md)
+六定理の証明はPseudoPrime、Mathlib、OAIのソースを使ってLeanでビルドします。外部カーネルにはLeanが書き出した証明項と依存宣言を渡して再検査します。[外部Leanライブラリの利用方針](../ReviewPolicy/architecture/placement-imports.md)
 
 ### Linuxで定理文と証明を照合する
 
-`bubblewrap` が使えるLinuxで対象のコミットを新規にチェックアウトし、ビルド前に一般ユーザーで次のコマンドを実行してください。`lake comparator` は、設定に列挙した五定理について、問題側と解答側の定理文を照合し、解答の公理依存と証明項を検査します。`--paranoid` を付けると、標準のLeanカーネルに加え、ツールチェーン付属の検査器すべてが証明を検査します。[Lakeの検証コマンド](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/)
+`bubblewrap` が使えるLinuxで対象のコミットを新規にチェックアウトし、ビルド前に一般ユーザーで次のコマンドを実行してください。`lake comparator` は、設定に列挙した六定理について、問題側と解答側の定理文を照合し、解答の公理依存と証明項を検査します。`--paranoid` を付けると、標準のLeanカーネルに加え、ツールチェーン付属の検査器すべてが証明を検査します。[Lakeの検証コマンド](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/)
 
 ~~~sh
 mkdir -p .tmp/mr-paper-comparator
@@ -480,7 +498,7 @@ lake comparator --paranoid --json \
 
 終了コードが0であることを確かめ、`report.json` と実行時のコミット、`lean --version` の出力を保存します。JSONには定理文の照合、公理依存、カーネルごとの判定が記録されます。
 
-次のコマンドで、JSONの対象が掲載した五定理と一致すること、隔離実行、定理文の照合、公理依存、六つの検査器の判定を確認できます。
+次のコマンドで、JSONの対象が掲載した六定理と一致すること、隔離実行、定理文の照合、公理依存、六つの検査器の判定を確認できます。
 
 ~~~sh
 python ./doc/MillerRabinPaper/check-verification.py --paper-only \
@@ -491,9 +509,9 @@ Windowsでも、WSLのLinux環境で `bubblewrap` が動作すれば、この手
 
 ### Windowsで同梱の検査器を使う
 
-Windowsでは、上の `verify-lean.ps1` で解答をビルドして公理依存を調べた後、五定理の証明項とその依存宣言を `leanexport` でNDJSONに書き出せます。次の例にはPowerShell 7.4以降が必要です。lean4leanとNanodaは、どちらもこのNDJSONを読み込んで解答側の証明項を検査します。問題側との定理文の照合には、上のLinux手順を使います。[Lean配布の外部カーネル](https://lean-lang.org/doc/reference/latest/External-Kernels/)
+Windowsでは上の `verify-lean.ps1` で解答をビルドして公理依存を調べた後、六定理の証明項とその依存宣言を `leanexport` でNDJSONに書き出せます。次の例にはPowerShell 7.4以降が必要です。lean4leanとNanodaは、どちらもこのNDJSONを読み込んで解答側の証明項を検査します。問題側との定理文の照合には上のLinux手順を使います。[Lean配布の外部カーネル](https://lean-lang.org/doc/reference/latest/External-Kernels/)
 
-Windowsで小さな定理 `Nat.add_comm` を書き出し、lean4leanとNanodaの両方が受理することを確認しました。旧版の四定理をまとめた試験と、底9の判定だけを対象にした試験では、いずれも `leanexport` の私有メモリが19 GiBを超えたため途中で停止しました。本論文の五定理を外部カーネルで検査した場合の判定は未確認です。
+Windowsで小さな定理 `Nat.add_comm` を書き出し、lean4leanとNanodaの両方が受理することを確認しました。旧版の四定理をまとめた試験と、底9の判定だけを対象にした試験では、いずれも `leanexport` の私有メモリが19 GiBを超えたため途中で停止しました。本論文の六定理を外部カーネルで検査した場合の判定は未確認です。
 
 Windowsで生成した `.olean` をWSLで読み込む試験では、双方でLean 4.37.0-rc2を使いました。仮想アドレス空間を12 GiBに制限すると、依存ファイルをメモリにマップできませんでした。制限を調整した再試験は、証明項を書き出す前にスレッド生成エラーで終了しました。再試験で観測した常駐メモリのピークは3.76 GiBでした。[検証記録](verification.json)
 
@@ -530,7 +548,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Nanoda failed' }
 
 [RefinedFinite027.lean](../../PseudoPrime/PrimeTestBounds/MillerRabin/RefinedFinite027.lean) では、GRHと片側Chebyshev評価の下で、奇数 $n > 1$ の判定を $\ln n \le 300000$ まで証明しています。厳密な証人上界 $p < 0.27(\ln n)^2$ の対象は $8 \le \ln n \le 300000$ の奇合成数です。公開ライブラリでGRHだけを仮定した場合の上端は $\ln n = 245354$ です。
 
-残りの区間で $X=0.27(\ln n)^2$ と置くと、 $X$ は $406340450883/25$ から $24300000000$ まで動きます。今回の紙上の系では、この閉区間全体でBütheの評価から必要な片側不等式を導きます。
+残りの区間で $X=0.27(\ln n)^2$ と置くと、 $X$ は $406340450883/25$ から $24300000000$ まで動きます。系9.2ではBütheの評価を使ってこの閉区間全体で必要な片側不等式を導きます。
 
 片側評価を有限認証で証明する作業用のLean定理は `PseudoPrimeWork/20261129_MR/Finite027CriterionReplay.lean` にあります。先行区間と残区間のブロックおよび結合の個別ビルド時間を合計すると110059.2秒（約30時間34分）でした。この合計に素数計数、ソース生成、始点のビルド、最終接続は含まれません。成果物を再利用した残区間の再開実行は16647.2秒でした。共通検査器を変更した場合の再検査範囲は、importをたどった見積もりで830件です。[検証記録](verification.json)
 
