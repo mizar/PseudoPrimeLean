@@ -6,7 +6,7 @@ The constructions in this appendix give the existence of the thresholds in Secti
 
 For a finite set \(A\) of positive integers, let \(m(A)\) be the least odd composite satisfying \(\operatorname{Pass}(n,a)\) for every \(a\in A\), and \(m_{\mathrm C}(A)\) the least Carmichael number with the same property.
 
-For any natural numbers \(B,C\), there exists a Carmichael number greater than \(C\) passing all integer bases \(1,\ldots,B\). This unconditional theorem is formalized in the Lean sources cited in Appendix~\ref{app:agp-initial-bases}. It gives existence of every \(M_k\) from Section~\ref{sec:sequence-comparison} and implies \(Q_{\mathrm{MR}}(N)\to\infty\). \cite{AGP94,AGPLean}
+For any natural numbers \(B,C\), there exists a Carmichael number greater than \(C\) passing all integer bases \(1,\ldots,B\). This unconditional theorem is formalized in the Lean sources cited in Appendix~\ref{app:agp-initial-bases}. It gives existence of every \(M_k\) from Section~\ref{sec:sequence-comparison} and implies \(Q_{\mathrm{MR}}(N)\to\infty\)~\cite{AGP94,AGPLean}.
 
 By the same theorem both minima are defined, with \(m(A)\le m_{\mathrm C}(A)\), and both are nondecreasing under \(A\subseteq A'\). The inequality \(m_{\mathrm C}(A)\le X\) is equivalent to existence of a Carmichael number up to \(X\) that passes every base. Passing depends on the residue of the base modulo \(n\). If \(n\mid a\), every positive power is zero modulo \(n\), so the base rejects.
 
@@ -55,7 +55,7 @@ Assume GRH and let \(\phi=(1+\sqrt5)/2\). For every \(\gamma>1/\log\phi\), some 
  \exp\!\left(H_{C_\gamma}(A)^{\gamma\log\log H_{C_\gamma}(A)}\right).
 \]
 \end{prooflemma}
-We cite \lean|leastPassingCarmichael_le_golden_GRH|. The theorem supplies an existential constant \(C_\gamma\), uniform in \(A\). Appendix~\ref{app:agp-product-certificate} gives product bounds from concrete candidate primes. \cite{AGPQuantLean}
+We cite \lean|leastPassingCarmichael_le_golden_GRH|. The theorem supplies an existential constant \(C_\gamma\), uniform in \(A\). Appendix~\ref{app:agp-product-certificate} gives product bounds from concrete candidate primes~\cite{AGPQuantLean}.
 
 \paragraph{Applying AGP Theorem 3 to prime bases}
 AGP requires \(n\nmid a\) as well as failure of the strong Miller--Rabin
@@ -64,7 +64,7 @@ A composite \(n\) cannot divide a prime base \(p\), so the absence of
 witnesses in a set of prime bases means that \(n\) passes our test at
 every base in the set. For a general integer base, \(n\mid a\) is
 possible. AGP excludes such a base from its witnesses, and our test
-rejects at that base. \cite[definition preceding Theorem~3]{AGP94}
+rejects at that base~\cite[definition preceding Theorem~3]{AGP94}.
 
 \begin{prooflemma}[Quantitative lower bound for the cumulative maximum]\label{cor:cumulative-agp-lower}
 For all sufficiently large integers \(X\), unconditionally,
@@ -74,13 +74,13 @@ For all sufficiently large integers \(X\), unconditionally,
 Under GRH, for any \(\kappa>1/\log\phi\), the 3 in the denominator can be replaced by \(\kappa\) for sufficiently large \(X\).
 \end{prooflemma}
 \begin{proof}
-Unconditionally, write \(h_3(X)\) for the right side and apply AGP Theorem 3 to the first \(k=\lfloor h_3(X)\rfloor\) prime bases. A Carmichael number up to \(X\) passes them all, so \(Q_{\mathrm{MR}}(X)\ge p_{k+1}\ge k+1>h_3(X)\). \cite{AGP94}
+Unconditionally, write \(h_3(X)\) for the right side and apply AGP Theorem 3 to the first \(k=\lfloor h_3(X)\rfloor\) prime bases. A Carmichael number up to \(X\) passes them all, so \(Q_{\mathrm{MR}}(X)\ge p_{k+1}\ge k+1>h_3(X)\)~\cite{AGP94}.
 
 Under GRH choose \(1/\log\phi<\gamma<\kappa\) and fix \(C_\gamma\) of Lemma~\ref{prop:structural-agp-bound}. Put \(T=\log\log X\) and \(k=\lfloor\exp(T/(\kappa\log T))\rfloor\). The first \(k\) prime bases have independent square classes, and at most \(k\) are \(3\bmod4\). Thus the structural parameter is at most \(h=C_\gamma+k+\log(k+2)\). As \(\log h\sim T/(\kappa\log T)\) and \(\log\log h\sim\log T\), \(\gamma\log h\log\log h<T\) for sufficiently large \(X\). Hence \(\exp(h^{\gamma\log\log h})<X\), and \(Q_{\mathrm{MR}}(X)\ge p_{k+1}\ge k+1\) again gives the result.
 \end{proof}
 
 \paragraph{Number of bases needed in an arbitrary prime set}
-Put \(h_\kappa(X)=(\log X)^{1/(\kappa\log\log\log X)}\). For sufficiently large \(X\), any prime-base set \(A\) rejecting every odd composite up to \(X\) must have \(|A|>h_3(X)\) unconditionally, by applying AGP Theorem 3 to \(A\). Under GRH, for each \(\kappa>1/\log\phi\), it must have \(|A|>h_\kappa(X)\). Indeed, if \(|A|\le\lfloor h_\kappa(X)\rfloor=k\), independence of prime square classes gives \(r(A)=|A|\le k\), and \(\nu_3(A)\le k\). The inversion of the structural parameter above is uniform over the selection of bases, giving \(m_{\mathrm C}(A)<X\). \cite{AGP94}
+Put \(h_\kappa(X)=(\log X)^{1/(\kappa\log\log\log X)}\). For sufficiently large \(X\), any prime-base set \(A\) rejecting every odd composite up to \(X\) must have \(|A|>h_3(X)\) unconditionally, by applying AGP Theorem 3 to \(A\). Under GRH, for each \(\kappa>1/\log\phi\), it must have \(|A|>h_\kappa(X)\). Indeed, if \(|A|\le\lfloor h_\kappa(X)\rfloor=k\), independence of prime square classes gives \(r(A)=|A|\le k\), and \(\nu_3(A)\le k\). The inversion of the structural parameter above is uniform over the selection of bases, giving \(m_{\mathrm C}(A)<X\)~\cite{AGP94}.
 
 More generally, under GRH and for fixed \(\kappa>1/\log\phi\), there is \(X_0(\kappa)\) independent of \(A\). For every integer \(X\ge X_0(\kappa)\) and finite set \(A\) of positive integers, \(r(A)+\log(\nu_3(A)+2)\le h_\kappa(X)\) implies \(m_{\mathrm C}(A)<X\). In Lemma~\ref{prop:structural-agp-bound}, choose \(1/\log\phi<\gamma<\kappa\). The structural parameter is at most \(C_\gamma+h_\kappa(X)\) and the same inversion applies. Rejecting all odd composites up to \(X\) therefore requires this structural quantity to exceed \(h_\kappa(X)\).
 
@@ -100,14 +100,13 @@ def AGPInitialBasesUnbounded : Prop :=
                 (b : ZMod a) ^ d = 1 ∨ ∃ j < s, (b : ZMod a) ^ (2 ^ j * d) = -1
 \end{leancode}
 
-For every fixed finite initial interval of positive integer bases, there
-are arbitrarily large Carmichael numbers that pass the MR test at
-all of those bases. The construction supplies a congruence condition on
-the factors that makes the strong conditions agree across the factors.
-The cited formalization relates that construction to the least common
-passing Carmichael number. Its quantitative GRH estimate and the
-Larsen-type conditional construction in Appendix~\ref{app:mr-larsen-construction}
-are separate results. \cite{AGP94,AGPLean,AGPQuantLean,Larsen2023}
+For every fixed \(B\), the assertion above gives arbitrarily large
+Carmichael numbers passing the MR test at every base \(1,\ldots,B\).
+The theorem \lean|agp_initial_bases_unbounded| proves it
+unconditionally~\cite{AGP94,AGPLean}.
+The quantitative bound for the least Carmichael number passing all
+specified bases and the Larsen-type construction in
+Appendix~\ref{app:mr-larsen-construction} assume GRH~\cite{AGPQuantLean,Larsen2023}.
 
 \subsection{A Larsen-type construction of Carmichael numbers}\label{app:mr-larsen-construction}
 

@@ -143,6 +143,12 @@ def AGPInitialBasesUnbounded : Prop :=
                 (b : ZMod a) ^ d = 1 ∨ ∃ j < s, (b : ZMod a) ^ (2 ^ j * d) = -1
 \end{leancode}
 
+この定義は、どの \(B\) を固定しても、\(1,\ldots,B\) の全底を通過するCarmichael数が
+いくらでも大きくなり得るという命題を表す。
+\lean|agp_initial_bases_unbounded| はこの命題を無条件で証明する。\cite{AGP94,AGPLean}
+これに対し、指定した底をすべて通過する最小のCarmichael数の上界と、
+付録~\ref{app:mr-larsen-construction}のLarsen型の構成にはGRHを仮定する。\cite{AGPQuantLean,Larsen2023}
+
 \subsection{Larsen 型の Carmichael 数構成}\label{app:mr-larsen-construction}
 現行の \lean|larsen_mr_bounds_of_GRH| は、Dirichlet の GRH の下で、固定した \(p>2\)、\(K>0\) と十分大きい各実数 \(X\) に対し、
 \[

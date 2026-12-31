@@ -8,13 +8,13 @@ Let \(n\) be Carmichael with every prime factor congruent to \(3\bmod4\), and le
 \begin{proof}
 For every prime factor \(p_i\), the Korselt condition gives \(p_i-1\mid n-1\) and \(p_i\equiv3\pmod4\) gives \(v_2(p_i-1)=1\). Writing \(n-1=2^sd\) with \(d\) odd, \((p_i-1)/2\) divides \(d\) with odd quotient. For \(\gcd(a,n)=1\), Euler's criterion gives \(a^d\bmod p_i=(a/p_i)\). The initial values of the squaring chain are locally \(\pm1\), and the next values are all 1. Hence the strong Miller--Rabin test passes exactly when all initial local values agree.
 \end{proof}
-For \(\gcd(a,n)>1\), some local value is zero and \(a\) rejects. \cite{AGP94,AGPQuantLean}
+For \(\gcd(a,n)>1\), some local value is zero and \(a\) rejects~\cite{AGP94,AGPQuantLean}.
 
 \begin{prooflemma}[Criterion by local orders]\label{lem:agp-order-pass}
 For Carmichael \(n\) and \(\gcd(a,n)=1\), the base \(a\) passes exactly when \(v_2(\operatorname{ord}_p(a))\) agrees over all prime factors.
 \end{prooflemma}
 \begin{proof}
-Each order divides \(n-1=2^sd\), so its odd part divides \(d\). For local valuation \(e_p=0\), \(a^d=1\bmod p\). For \(e_p>0\), stage \(e_p-1\) is the stage at which the chain reaches \(-1\bmod p\). The Chinese remainder theorem gives the passing condition by agreement over all prime factors. \cite{AGP94}
+Each order divides \(n-1=2^sd\), so its odd part divides \(d\). For local valuation \(e_p=0\), \(a^d=1\bmod p\). For \(e_p>0\), stage \(e_p-1\) is the stage at which the chain reaches \(-1\bmod p\). The Chinese remainder theorem gives the passing condition by agreement over all prime factors~\cite{AGP94}.
 \end{proof}
 With common valuation \(t=v_2(p-1)\), the test \(a^{(p-1)/2^j}\equiv1\pmod p\) is equivalent to \(e_p\le t-j\), so it suffices to compare the answers for \(1\le j\le t\).
 
@@ -37,7 +37,7 @@ Assume that for every admissible triple \(a_i z+b_i\) with \(1\le b_i<a_i\), som
 \end{equation}
 \end{prooflemma}
 \begin{proof}
-Substitute \(m=N_Bz+r_B\) into the three forms. For a prime \(q\mid N_B\) the three forms are \(1\bmod q\), and otherwise \(q>B\ge5\), so the at most three forbidden classes cannot cover all classes modulo \(q\). The triple is admissible. For simultaneous primality use the uniform prime-tuple hypothesis of the form considered by AGP. \cite{AGP94} The construction has \(r_B\le N_B-30\), giving the required range for the constant terms, and the leading coefficients have product \(45N_B^3\). Consequently
+Substitute \(m=N_Bz+r_B\) into the three forms. For a prime \(q\mid N_B\) the three forms are \(1\bmod q\), and otherwise \(q>B\ge5\), so the at most three forbidden classes cannot cover all classes modulo \(q\). The triple is admissible. For simultaneous primality use the uniform prime-tuple hypothesis of the form considered by AGP~\cite{AGP94}. The construction has \(r_B\le N_B-30\), giving the required range for the constant terms, and the leading coefficients have product \(45N_B^3\). Consequently
 \[
  n\le45(1+\gamma_3 45^{A_3})^3N_B^{9A_3+3}
    =\exp\bigl((9A_3+3+o(1))B\bigr).
@@ -88,7 +88,9 @@ Primes \(3\bmod4\) that only appear to even exponent affect the count of forbidd
 \(A=\{(331\cdot2551)^2\}\) gives \(N_0=180\), \(r_0=150\), \(J=\{1,2\}\). At \(j=1\), \(5m+1=1651=13\cdot127\), and at \(j=2\), \(m+1=511=7\cdot73\). Thus \(J_{\rm eff}=\varnothing\) and one can take \(M=1\), \(N_*=180\) and \(r_*=150\). The free parameter 6 gives \(m=1230\). At the same conjectural constants, compared with \(N_*=540\), the right side of \eqref{eq:agp-ukt-general-size} is multiplied by \(3^{-(9A_3+3)}\). The three factors in the example below are coprime to the original base, so the square base also passes. The same base set passes at \(8911\), giving the separate unconditional bound \(m_{\mathrm C}(A)\le8911\). Reducing the modulus improves the conditional bound from this family. For \(A=\{1231^2\}\), the same basic modulus gives \(J=\{6\}\). All three factors at this value are prime, and the base is divisible by 1231, so the forbidden value remains.
 \end{paperexample}
 
+\begin{paperexample}[Reducing the modulus by choosing the initial residue]
 For \(A=\{19,57571^2\}\) we have \(N_0=3420\). Choosing residue 0 modulo 19 gives basic residue 2850. The forbidden \(j=16\) gives three primes \(57571,287851,518131\), so it remains. The least additional modulus is \(M=2\) and the construction uses modulus 6840. The basic residues from \(\mathcal T_{19}=\{0,3,14,17\}\) are \(\{150,1230,1770,2850\}\). At 1230 the forbidden set is empty, so \(M=1\) and the modulus is 3420. The product \(1231\cdot6151\cdot11071\) at \(m=1230\) passes both bases. For an initial range containing all primes up to its endpoint, \(E(A)=\varnothing\), so \(M=1\) and the modulus returns to \(N_B=6R_B\).
+\end{paperexample}
 
 \begin{paperexample}[Passing and rejecting base five in two triple families]
 For the \((1,5,13)\) family at \(m=4242\), the prime factors are \(4243,21211,55147\). The product passes bases 2 and 3 and rejects at base 5. For the \((1,5,9)\) family at \(m=1230\), the prime factors are \(1231,6151,11071\), and the product passes every integer base from 1 through 5. This gives the unconditional bound \(m_{\mathrm C}(\{1,\ldots,5\})\le83828294551\). The theorem \lean|initial_bases_3215031751| proves that \(3215031751=151\cdot751\cdot28351\) passes every integer base from 1 through 10, giving a smaller upper bound for the same five bases.
@@ -147,7 +149,11 @@ and for each \(a\in A\) the symbol \((a/p)\) is constant over \(p\in U\).
 A Carmichael number is squarefree, satisfies the Korselt conditions, and by the passing criterion has equal local signs. Conversely \(N(U)\) is odd composite, and divisibility by the least common multiple gives the Korselt conditions. Every base is coprime to the product and has equal local signs, so all bases pass.
 \end{proof}
 
-In a construction with \(p=d_pk+1\), \(d_p\mid D\), the required divisibility is \(k\operatorname{lcm}_{p\in U}d_p\mid N(U)-1\). For \(D=396\), \(k=1\), and \(U=\{7,19,67\}\), the product is \(8911\) and the least common multiple of the chosen \(p-1\) is 198, with \(198\mid8910\). But \(8911\equiv199\pmod{396}\), so seeking a subproduct equal to 1 modulo the fixed \(D\) misses it. The seven nonempty subproducts modulo 396 are \(7,19,67,133,73,85,199\). Base 4 passes \(8911\) as a square coprime to it.
+In a construction with \(p=d_pk+1\), \(d_p\mid D\), the required divisibility is \(k\operatorname{lcm}_{p\in U}d_p\mid N(U)-1\).
+
+\begin{paperexample}[Why the fixed modulus 396 misses 8911]
+For \(D=396\), \(k=1\), and \(U=\{7,19,67\}\), the product is \(8911\) and the least common multiple of the chosen \(p-1\) is 198, with \(198\mid8910\). But \(8911\equiv199\pmod{396}\), so seeking a subproduct equal to 1 modulo the fixed \(D\) misses it. The seven nonempty subproducts modulo 396 are \(7,19,67,133,73,85,199\). Base 4 passes \(8911\) as a square coprime to it.
+\end{paperexample}
 
 \paragraph{Certifying the least product among the candidates}
 To exhaust Lemma~\ref{lem:finite-candidate-iff}, work separately by signature and fix \(\mathcal M=\operatorname{lcm}_{p\in P_A}(p-1)\). For a selected subset \(U\), use state \((d,r,c)=(M(U),N(U)\bmod\mathcal M,\min(2,|U|))\), keeping only the smallest actual product \(w=N(U)\) at each state. Start at \((1,1\bmod\mathcal M,0)\) with product 1. Process candidates \(p\) once, in order, with one transition omitting \(p\) and the other
@@ -176,7 +182,7 @@ If \(\lvert P'\rvert>\tau(A,P')\,(K(D)-1)\), one can take \(V\subseteq P'\) cons
 Alternatively one can directly specify \(K(D)\) candidates in a single signature class.
 \end{prooflemma}
 \begin{proof}
-Use the pigeonhole principle to find the equal-signature candidates. The subproduct lemma in the group of units modulo \(D\) gives a nonempty subset \(U\subseteq V\) whose product is 1. \cite{AGPQuantLean} An individual candidate can equal 1 modulo \(D\) only when \(D\mid d_p\). The sole such candidate \(kD+1\) was removed, so the product over \(U\) is composite. It is 1 modulo \(D\) and modulo \(k\), and hence every \(p-1=d_pk\) divides the product minus 1. The Korselt condition and agreement of the local signs give a Carmichael number passing all bases.
+Use the pigeonhole principle to find the equal-signature candidates. The subproduct lemma in the group of units modulo \(D\) gives a nonempty subset \(U\subseteq V\) whose product is 1~\cite{AGPQuantLean}. An individual candidate can equal 1 modulo \(D\) only when \(D\mid d_p\). The sole such candidate \(kD+1\) was removed, so the product over \(U\) is composite. It is 1 modulo \(D\) and modulo \(k\), and hence every \(p-1=d_pk\) divides the product minus 1. The Korselt condition and agreement of the local signs give a Carmichael number passing all bases.
 \end{proof}
 
 Relations among square classes give \(\tau(A,P')\le2^{r(A)}\). For a concrete candidate list, select the smallest \(K(D)\) members of each sufficiently large signature class and use the least resulting product as an existence upper bound. Other subproducts or candidate sets can still yield a witness when these sufficient conditions are unavailable.
@@ -205,7 +211,11 @@ The residues of \(p=d_pk+1\) are distinct modulo \(D\). Indeed, congruent candid
 
 Sometimes a subproduct can be exhibited directly. For \(D=198\), \(k=1\), \(P=\{7,19,67\}\), \(A=\{4\}\), we have \(19\equiv7^9\) and \(67\equiv7^{20}\pmod{198}\). Since 7 has order 30, the three factors multiply to 1 modulo 198. The counts fall below both the full-group threshold 50 and the generated subgroup threshold 30, while their product \(8911\) is a Carmichael number passing \(A\).
 
-The signature determines the sign at a coordinate \(q\) if its square class lies in the span of \(A\). For \(A=\{15,21,35\}\), none of the individual square classes of 3, 5, 7 is in that span. The declaration \lean|sharedSignProducts| handles this case using independent products of symbols. For \(D=105\) and \(S=\{3,5,7\}\), the threshold is 28 for the full group, 6 for the subgroup containing the all-positive signature, and 12 for the subgroup containing the all-negative signature. Both subgroups are cyclic, so candidates of this construction cannot reach their thresholds. The full group threshold 28 also exceeds the seven proper divisors.
+The signature determines the sign at a coordinate \(q\) if its square class lies in the span of \(A\).
+
+\begin{paperexample}[Independent products of symbols and subgroup thresholds]
+For \(A=\{15,21,35\}\), none of the individual square classes of 3, 5, 7 is in that span. The declaration \lean|sharedSignProducts| handles this case using independent products of symbols. For \(D=105\) and \(S=\{3,5,7\}\), the threshold is 28 for the full group, 6 for the subgroup containing the all-positive signature, and 12 for the subgroup containing the all-negative signature. Both subgroups are cyclic, so candidates of this construction cannot reach their thresholds. The full group threshold 28 also exceeds the seven proper divisors.
+\end{paperexample}
 
 \begin{paperexample}[Candidate primes 167 and 499 with the same base signature]
 at \(k=166\) the candidate primes 167 and 499 have
@@ -262,7 +272,7 @@ Suppose the square class of a prime \(q\) is in the span of the square classes o
 
 \subsection{Lean declarations for finite base sets}\label{app:agp-quantitative-lean}
 
-The unconditional existence theorems \lean|agp_initial_bases_unbounded| and \lean|agp_finite_prime_bases| are cited in the main text. \cite{AGPLean} The declarations below give the minimum and its quantitative upper bounds. \cite{AGPQuantLean}
+The unconditional existence theorems \lean|agp_initial_bases_unbounded| and \lean|agp_finite_prime_bases| are cited in the main text~\cite{AGPLean}. The declarations below give the minimum and its quantitative upper bounds~\cite{AGPQuantLean}.
 
 \begin{description}
 \item[Minimum and existence below a bound]
@@ -288,7 +298,7 @@ The unconditional existence theorems \lean|agp_initial_bases_unbounded| and \lea
   The theorem \lean|leastPassingCarmichael_le_230131| obtains coefficient \(2.30131\) assuming the two \(\theta\)-supply conditions \lean|SmoothPrimorialTheta| and \lean|SeedDivisorTheta|.
   Small moduli are covered unconditionally and \lean|leastPassingCarmichael_230131_above_power| reduces the remaining inputs to two large-modulus estimates.
 \item[Upper bound assuming first-stage supply]
-  The theorem \lean|leastPassingCarmichael_le_225088| uses \(u_0=358709/10^6\), \(\theta=433333/10^6\) and \(\rho=u_0/\theta+10^{-7}\). \cite{AGPMRNext}
+  The theorem \lean|leastPassingCarmichael_le_225088| uses \(u_0=358709/10^6\), \(\theta=433333/10^6\) and \(\rho=u_0/\theta+10^{-7}\)~\cite{AGPMRNext}.
   If some \(D\in\mathbb N\) satisfies \(\operatorname{SmoothPrimorialTheta}(\rho,\theta,D,z)\) for all sufficiently large integers \(z\), there is \(C>e^e\), uniform in the base set, such that for each finite set \(A\) of positive integers,
   \[
    m_{\mathrm C}(A)\le\exp\!\left(H_C(A)^{2.25088\log\log H_C(A)}\right),
