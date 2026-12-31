@@ -12,6 +12,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterOdd574
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquareGain570
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipal644
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalCorrection644
+import PseudoPrime.PrimeTestBounds.MillerRabin.RatExpTaylor
 
 /-! # Prime-power recovery on the common section 122 window -/
 
@@ -43,7 +44,9 @@ private theorem fixed_power_data_644 {m : ℕ} (hm : m ∈ fixedPowers644) :
       (show
           ∀ u ∈ insert (113, 3) (insert (17, 5) oddData574),
             Nat.Prime u.1 ∧ u.1 ≤ 316 ^ 2 ∧ 322 ^ 2 < u.1 ^ u.2 ∧ u.1 ^ u.2 ≤ 1202 ^ 2
-          by decide +kernel)
+          by
+          simp only [← table_prime_iff]
+          decide +kernel)
         (p, k) hk
     exact ⟨h.2.2.1, h.2.2.2, p, k, h.1, h.2.1, rfl⟩
 
@@ -149,22 +152,21 @@ theorem quarter_power_row_lower_644 {p k : ℕ} (hp : p.Prime) (hk : k ≠ 0) {r
   dsimp only [v]
   ring
 
-private theorem log_box {n : ℕ} {j : ℕ} {l u : ℚ}
-    (h : Analysis.rationalLogIntervalCheck n j 27 l u = true) :
+private theorem log_box {n : ℕ} {j : ℕ} {l u : ℚ} (h : rowLogCheck n j 12 l u = true) :
     (l : ℝ) ≤ Real.log n ∧ Real.log n ≤ (u : ℝ) := by
-  simpa only [Rat.cast_natCast] using Analysis.rationalLogIntervalCheck_sound h
+  simpa only [Rat.cast_natCast] using row_log_sound h
 
-private theorem exp_neg_lower {z e : ℝ} (hz : 0 ≤ z) (hs : z / 17 ≤ 1 / 2)
+private theorem exp_neg_lower {z e : ℝ} (hz : 0 ≤ z) (hs : z / 13 ≤ 1 / 2)
     (h :
       e *
-          ((∑ k ∈ Finset.range 16, z ^ k / (k.factorial : ℝ)) +
-            z ^ 16 / ((16 : ℕ).factorial : ℝ) * 2) ≤
+          ((∑ k ∈ Finset.range 12, z ^ k / (k.factorial : ℝ)) +
+            z ^ 12 / ((12 : ℕ).factorial : ℝ) * 2) ≤
         1) :
     e ≤ Real.exp (-z) := by
   by_cases he : 0 ≤ e
   · rw [Real.exp_neg, ← one_div, le_div_iff₀ (Real.exp_pos _)]
     exact
-      (mul_le_mul_of_nonneg_left (Analysis.exp_le_taylor_add_two_next (n := 16) hz hs) he).trans h
+      (mul_le_mul_of_nonneg_left (Analysis.exp_le_taylor_add_two_next (n := 12) hz hs) he).trans h
   · exact (le_of_not_ge he).trans (Real.exp_pos _).le
 
 /-- A certified lower bound for the exponential at the original profile argument
@@ -333,16 +335,15 @@ private def ShiftRow.Valid (a : ShiftRow) : Prop :=
     a.k ≠ 0 ∧
       322 ^ 2 < a.p ^ a.k ∧
         a.Eligible ∧
-          Analysis.rationalLogIntervalCheck a.p a.scale 27 (a.logLo / 1000000) (a.logHi / 1000000) =
-              true ∧
+          rowLogCheck a.p a.scale 12 (a.logLo / 1000000) (a.logHi / 1000000) = true ∧
             a.p ^ a.k * 1000000 ≤ a.rootHi ^ 2 ∧
               let z : ℚ := a.profileLo / 1000000
               let e : ℚ := a.expLo / 1000000
               z ≤ (107 / 100) * (2687 / 1000 - (a.k * (a.logHi / 1000000) - 2 * (57557 / 10000))) ∧
-                z / 17 ≤ 1 / 2 ∧
+                z / 13 ≤ 1 / 2 ∧
                 e *
-                    ((∑ i ∈ Finset.range 16, z ^ i / (i.factorial : ℚ)) +
-                      z ^ 16 / ((16 : ℕ).factorial : ℚ) * 2) ≤
+                    ((∑ i ∈ Finset.range 12, z ^ i / (i.factorial : ℚ)) +
+                      z ^ 12 / ((12 : ℕ).factorial : ℚ) * 2) ≤
                   1 ∧
                 (a.credit : ℚ) / 1000000 ≤
                   4 * ((a.logLo / 1000000) / (a.rootHi / 1000)) * (z ^ 5 * e / 120)
@@ -397,10 +398,31 @@ private theorem power_row_sound (a : ShiftRow) (h : a.Valid) :
   simp only [Rat.cast_div, Rat.cast_mul, Rat.cast_ofNat, Rat.cast_natCast, Rat.cast_pow] at hC
   exact hC.trans (by simpa only [add_zero, sub_zero, mul_one] using hs)
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000 in
--- The finite list uses one bounded check of its endpoint certificates.
-private theorem power_rows_valid : ∀ a ∈ powerRows644, a.Valid := by decide +kernel
+/-- Check the first 64 rows with at most eight rows per kernel reduction. -/
+private theorem power_rows_valid_head : ∀ a ∈ powerRows644.take 64, a.Valid := by
+  simp only [ShiftRow.Valid, ← table_prime_iff, ← rat_exp_cap_eq]
+  refine checked_row_blocks (powerRows644.take 64) _ 8 ?_
+  exact
+    ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+      by decide +kernel, by decide +kernel, by decide +kernel, row_blocks_end (by decide +kernel)⟩
+
+/-- Check the last 54 rows with at most eight rows per kernel reduction. -/
+private theorem power_rows_valid_tail : ∀ a ∈ powerRows644.drop 64, a.Valid := by
+  simp only [ShiftRow.Valid, ← table_prime_iff, ← rat_exp_cap_eq]
+  refine checked_row_blocks (powerRows644.drop 64) _ 7 ?_
+  exact
+    ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+      by decide +kernel, by decide +kernel, row_blocks_end (by decide +kernel)⟩
+
+/-- Check the 95 even and 23 odd powers in blocks of eight, with six rows at the end.
+The original validity predicate follows by equality of the integer Taylor sums. -/
+private theorem power_rows_valid : ∀ a ∈ powerRows644, a.Valid := by
+  intro a ha
+  rw [← List.take_append_drop 64 powerRows644, List.mem_append] at ha
+  exact ha.elim (power_rows_valid_head a) (power_rows_valid_tail a)
+
+/-- The combined list has distinct prime-power indices across the even and odd parts. -/
+private theorem power_keys_nodup : (powerRows644.map fun a ↦ a.p ^ a.k).Nodup := by decide +kernel
 
 private def powerIndices644 : Finset ℕ :=
   powerRows644.toFinset.image (fun a ↦ a.p ^ a.k)
@@ -431,6 +453,30 @@ private def shiftedPowerUnits644 (d : ℚ) (a : ShiftRow) : ℤ :=
       (4 * ((a.logLo / 1000000 : ℚ) / (a.rootHi / 1000)) *
         (((a.profileLo / 1000000 : ℚ) + d) ^ 5 * (a.expLo / 1000000 * (1 - d)) / 120)))
 
+/-- The shift t is in ten-thousandths. Clear the powers of ten in a single
+row before flooring. The integer division still rounds each individual credit down. -/
+private def shiftUnitsInt (t : ℤ) (a : ShiftRow) : ℤ :=
+  ((a.logLo : ℤ) * (a.profileLo + 100 * t) ^ 5 * a.expLo * (10000 - t)) /
+    ((3 * 10 ^ 36 * a.rootHi : ℕ) : ℤ)
+
+/-- Clearing the fixed scales gives the same floor, including for signed shifts.
+The rational identity is independent of the table and its validity test. -/
+private theorem shift_units_int_eq (t : ℤ) (a : ShiftRow) :
+    shiftedPowerUnits644 ((t : ℚ) / 10000) a = shiftUnitsInt t a := by
+  rw [shiftedPowerUnits644, shiftUnitsInt, ← Rat.floor_intCast_div_natCast]
+  congr 1
+  simp only [Int.cast_mul, Int.cast_pow, Int.cast_add, Int.cast_sub, Int.cast_ofNat,
+    Int.cast_natCast, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, div_eq_mul_inv, mul_inv_rev]
+  ring
+
+/-- Summing the individually floored integer credits preserves the exact shifted sum.
+Distinct prime powers ensure that conversion to a finite set removes no row. -/
+private theorem shift_table_eq (t : ℤ) :
+    (∑ a ∈ powerRows644.toFinset, shiftedPowerUnits644 ((t : ℚ) / 10000) a) =
+      (powerRows644.map (shiftUnitsInt t)).sum := by
+  rw [List.sum_toFinset _ power_keys_nodup.of_map]
+  exact congrArg List.sum (List.map_congr_left (fun a _ ↦ shift_units_int_eq t a))
+
 private theorem shifted_power_units_le (d : ℚ) (a : ShiftRow) (h : a.Valid) {r : ℝ} (hr : 0 < r)
     (hU : r ≤ 322) (hd₀ : 0 ≤ (d : ℝ)) (hd : (d : ℝ) ≤ (107 / 50) * (Real.log r - 57557 / 10000)) :
     (shiftedPowerUnits644 d a : ℝ) / 100000000 ≤
@@ -456,8 +502,7 @@ private theorem shifted_power_sum_le (d : ℚ) {r : ℝ} (hr : r ∈ Set.Icc 316
     (hd : (d : ℝ) ≤ (107 / 50) * (Real.log r - 57557 / 10000)) :
     ((∑ a ∈ powerRows644.toFinset, shiftedPowerUnits644 d a : ℤ) : ℝ) / 100000000 ≤
       fixedPowerGain644 r := by
-  have hcard : powerIndices644.card = powerRows644.toFinset.card := by decide +kernel
-  have hinj := Finset.injOn_of_card_image_eq hcard
+  have hinj := row_key_injective power_keys_nodup
   have hrow :=
     Finset.sum_le_sum (s := powerRows644.toFinset)
       (fun a ha ↦
@@ -487,9 +532,6 @@ private theorem power_log_shift_lower_644 {r : ℝ} (hr : 0 < r) :
   rw [Real.log_div (by norm_num only) hr.ne'] at h
   linarith only [h, hb]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000 in
--- Kernel reduction evaluates the rounded credits of the shared rows at radius 320.
 /-- The fixed prime-power sum supplies the required credit for the second
 section 122 comparison, by a shared certificate at radius 320. -/
 theorem fixed_power_gain_320_644 {r : ℝ} (hr : r ∈ Set.Icc 320 322) :
@@ -501,6 +543,9 @@ theorem fixed_power_gain_320_644 {r : ℝ} (hr : r ∈ Set.Icc 320 322) :
             ((267 / 10000 : ℚ) : ℝ) ≤ (107 / 50) * (1 - 316 / 320)).trans
         (power_log_shift_lower_644 (by norm_num only : (0 : ℝ) < 320)))
   have hc : (14274902 : ℤ) ≤ ∑ a ∈ powerRows644.toFinset, shiftedPowerUnits644 (267 / 10000) a := by
+    have h := shift_table_eq 267
+    rw [Int.cast_ofNat] at h
+    rw [h]
     decide +kernel
   have hR :
     (14274902 : ℝ) ≤
@@ -511,9 +556,6 @@ theorem fixed_power_gain_320_644 {r : ℝ} (hr : r ∈ Set.Icc 320 322) :
       (fixed_power_gain_mono_644 (by constructor <;> norm_num only)
         ⟨(by norm_num only : (316 : ℝ) ≤ 320).trans hr.1, hr.2⟩ hr.1)
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000 in
--- Kernel reduction evaluates the rounded credits of the shared rows at radius 321.75.
 /-- The same prime-power rows supply the required credit for the third
 section 122 comparison from radius 321.75 onward. -/
 theorem fixed_power_gain_32175_644 {r : ℝ} (hr : r ∈ Set.Icc (1287 / 4) 322) :
@@ -525,6 +567,9 @@ theorem fixed_power_gain_32175_644 {r : ℝ} (hr : r ∈ Set.Icc (1287 / 4) 322)
             ((382 / 10000 : ℚ) : ℝ) ≤ (107 / 50) * (1 - 316 / (1287 / 4))).trans
         (power_log_shift_lower_644 (by norm_num only : (0 : ℝ) < 1287 / 4)))
   have hc : (14524702 : ℤ) ≤ ∑ a ∈ powerRows644.toFinset, shiftedPowerUnits644 (382 / 10000) a := by
+    have h := shift_table_eq 382
+    rw [Int.cast_ofNat] at h
+    rw [h]
     decide +kernel
   have hR :
     (14524702 : ℝ) ≤
@@ -535,9 +580,6 @@ theorem fixed_power_gain_32175_644 {r : ℝ} (hr : r ∈ Set.Icc (1287 / 4) 322)
       (fixed_power_gain_mono_644 (by constructor <;> norm_num only)
         ⟨(by norm_num only : (316 : ℝ) ≤ 1287 / 4).trans hr.1, hr.2⟩ hr.1)
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000 in
--- Kernel reduction evaluates the rounded credits of the shared rows at radius 321.8.
 /-- The same prime-power rows supply the required credit for the final
 section 122 comparison from radius 321.8 onward. -/
 theorem fixed_power_gain_3218_644 {r : ℝ} (hr : r ∈ Set.Icc (1609 / 5) 322) :
@@ -549,6 +591,9 @@ theorem fixed_power_gain_3218_644 {r : ℝ} (hr : r ∈ Set.Icc (1609 / 5) 322) 
             ((385 / 10000 : ℚ) : ℝ) ≤ (107 / 50) * (1 - 316 / (1609 / 5))).trans
         (power_log_shift_lower_644 (by norm_num only : (0 : ℝ) < 1609 / 5)))
   have hc : (14326402 : ℤ) ≤ ∑ a ∈ powerRows644.toFinset, shiftedPowerUnits644 (385 / 10000) a := by
+    have h := shift_table_eq 385
+    rw [Int.cast_ofNat] at h
+    rw [h]
     decide +kernel
   have hR :
     (14326402 : ℝ) ≤
@@ -564,8 +609,7 @@ the section 122 radius interval. An injectivity check prevents double counting. 
 theorem fixed_power_gain_lower_644 {r : ℝ} (hr : r ∈ Set.Icc 316 322) :
     (0.13825 : ℝ) ≤ fixedPowerGain644 r := by
   apply le_trans _ (fixed_power_gain_left_644 hr)
-  have hcard : powerIndices644.card = powerRows644.toFinset.card := by decide +kernel
-  have hinj := Finset.injOn_of_card_image_eq hcard
+  have hinj := row_key_injective power_keys_nodup
   have hrow :=
     Finset.sum_le_sum (s := powerRows644.toFinset)
       (fun a ha ↦ power_row_sound a (power_rows_valid a (List.mem_toFinset.mp ha)))
@@ -575,7 +619,9 @@ theorem fixed_power_gain_lower_644 {r : ℝ} (hr : r ∈ Set.Icc 316 322) :
   unfold powerIndices644 at h
   rw [Finset.sum_image (fun _ ha _ hb he ↦ hinj ha hb he)] at h
   rw [← Finset.sum_div, ← Nat.cast_sum] at hrow
-  have hN : 138250 ≤ ∑ a ∈ powerRows644.toFinset, a.credit := by decide +kernel
+  have hN : 138250 ≤ ∑ a ∈ powerRows644.toFinset, a.credit := by
+    rw [List.sum_toFinset _ power_keys_nodup.of_map]
+    decide +kernel
   have hR : (138250 : ℝ) ≤ ((∑ a ∈ powerRows644.toFinset, a.credit : ℕ) : ℝ) := by exact_mod_cast hN
   unfold fixedPowerGain644
   rw [Finset.mul_sum]

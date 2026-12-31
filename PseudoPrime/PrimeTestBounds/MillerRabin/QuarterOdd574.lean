@@ -8,6 +8,9 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquare570
 public import PseudoPrime.Analysis.LogTaylorBounds
+import PseudoPrime.Analysis.LogTaylorInteger
+import PseudoPrime.PrimeTestBounds.MillerRabin.RatExpTaylor
+public import PseudoPrime.PrimeTestBounds.MillerRabin.TablePrime
 
 /-! # Recovery of the odd prime powers in section 62 -/
 
@@ -29,7 +32,9 @@ private theorem odd_data (p j : ℕ) (h : (p, j) ∈ oddData574) :
     (show
         ∀ u ∈ oddData574,
           Nat.Prime u.1 ∧ u.1 ≤ 285 ^ 2 ∧ 313 ^ 2 < u.1 ^ u.2 ∧ (u.1 ^ u.2).sqrt ^ 2 ≠ u.1 ^ u.2
-        by decide +kernel)
+        by
+        simp only [← table_prime_iff]
+        decide +kernel)
       (p, j) h
 
 private theorem prefix_add_powers_574 (K : LLS.PaperStatements.MellinKernel) {p q r : ℕ} [NeZero p]
@@ -242,8 +247,10 @@ theorem odd_gain_mono_600 {a r : ℝ} (ha : 285 ≤ a) (h : a ≤ r) (hr : r ≤
   apply mul_le_mul_of_nonneg_left _ (by norm_num only : (0 : ℝ) ≤ 4)
   exact Finset.sum_le_sum (fun _ hk ↦ term_mono hk ha h (hr.trans (by norm_num only)))
 
+/-- Evaluate the sixteen-term exponential bound with two copies of the
+next term using one rational quotient. -/
 private def expCap (v : ℚ) : ℚ :=
-  (∑ k ∈ Finset.range 16, v ^ k / (k.factorial : ℚ)) + v ^ 16 / ((16 : ℕ).factorial : ℚ) * 2
+  ratExpCap 16 v
 
 private theorem exp_cap_sound {v : ℚ} (hv : 0 ≤ v) (hu : v ≤ 3) :
     Real.exp (v : ℝ) ≤ (expCap v : ℝ) := by
@@ -253,8 +260,8 @@ private theorem exp_cap_sound {v : ℚ} (hv : 0 ≤ v) (hu : v ≤ 3) :
     Analysis.exp_le_taylor_add_two_next (n := 16) h0
       (by
         norm_num only [Nat.reduceAdd, Nat.cast_ofNat]; linarith only [h3])
-  simpa only [expCap, Rat.cast_add, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_mul,
-    Rat.cast_natCast, Rat.cast_ofNat] using h
+  simpa only [expCap, rat_exp_cap_eq, Rat.cast_add, Rat.cast_sum, Rat.cast_div, Rat.cast_pow,
+    Rat.cast_mul, Rat.cast_natCast, Rat.cast_ofNat] using h
 
 private theorem credit_lower {R p j : ℕ} (hR : 0 < R) (hp : p.Prime) (hj : j ≠ 0)
     {lo hi vl vu root credit : ℝ} (hpLog : lo ≤ Real.log p)
@@ -303,12 +310,47 @@ private structure Row where
 private def Row.v (n : ℕ) : ℚ :=
   (14 / 5 - n / 1000000) * (51 / 50)
 
+/-- Choose among the stored power of two and its two neighbors.
+For a positive input the comparisons minimize the absolute displacement
+from one. Every selected index is checked by the logarithm certificate. -/
+private def rowLogIndex (x : ℚ) (j : ℕ) : ℕ :=
+  let a := 3 * x.num.natAbs
+  let b := x.den * 2 ^ j
+  if a < 2 * b then j - 1 else if 4 * b < a then j + 1 else j
+
+/-- Select a short polynomial using the absolute displacement from one.
+The cutoffs are sufficient for these rows. The full remainder test below
+rejects an insufficient length on any new row. -/
+private def rowLogLength (x : ℚ) (k limit : ℕ) : ℕ :=
+  let a := x.num.natAbs
+  let b := x.den * 2 ^ k
+  let d := (a - b) + (b - a)
+  min limit <|
+    if d = 0 then 0
+    else
+      if 32 * d ≤ b then 4
+      else if 8 * d ≤ b then 7 else if 5 * d ≤ b then 10 else if 4 * d ≤ b then 12 else limit
+
+/-- Test both stored endpoints using a single choice of index and length.
+The data and their required accuracy are independent of these choices. -/
+private def rowLogCheck (x : ℚ) (j limit : ℕ) (lo hi : ℚ) : Bool :=
+  let k := rowLogIndex x j
+  Analysis.rationalLogIntervalCheckFast x k (rowLogLength x k limit) lo hi
+
+/-- Each successful test encloses the real logarithm. The integer-series
+identity transfers the result to the analytic remainder theorem. -/
+private theorem row_log_sound {x lo hi : ℚ} {j limit : ℕ} (h : rowLogCheck x j limit lo hi = true) :
+    (lo : ℝ) ≤ Real.log (x : ℝ) ∧ Real.log (x : ℝ) ≤ (hi : ℝ) := by
+  unfold rowLogCheck at h
+  dsimp only at h
+  rw [Analysis.rational_log_check_fast_eq] at h
+  exact Analysis.rationalLogIntervalCheck_sound h
+
 private def Row.Valid (a : Row) (R : ℕ) : Prop :=
-  a.p.Prime ∧
+  tablePrime a.p = true ∧
     a.j ≠ 0 ∧
-    Analysis.rationalLogIntervalCheck a.p a.jp 32 (a.lp / 1000000) 7 = true ∧
-    Analysis.rationalLogIntervalCheck ((a.p : ℚ) ^ a.j / (R : ℚ) ^ 2) a.jm 32 (a.low / 1000000)
-        (a.high / 1000000) =
+    rowLogCheck a.p a.jp 14 (a.lp / 1000000) 7 = true ∧
+    rowLogCheck ((a.p : ℚ) ^ a.j / (R : ℚ) ^ 2) a.jm 15 (a.low / 1000000) (a.high / 1000000) =
       true ∧
     (a.high : ℚ) / 1000000 ≤ 14 / 5 ∧
     0 ≤ Row.v a.high ∧
@@ -319,14 +361,16 @@ private def Row.Valid (a : Row) (R : ℕ) : Prop :=
       4 * (a.lp / 1000000) * Row.v a.high ^ 5
 
 private instance (a : Row) (R : ℕ) : Decidable (a.Valid R) := by
-  unfold Row.Valid; infer_instance
+  unfold Row.Valid
+  infer_instance
 
 private theorem row_sound (a : Row) {R : ℕ} (hR : 0 < R) (ha : a.Valid R) :
     (a.credit : ℝ) / 10000000000 ≤
       4 * (quarterKernel570.summand (1 : DirichletCharacter ℂ 1) ((R : ℝ) ^ 2) (a.p ^ a.j)).re := by
   obtain ⟨hp, hj, h1, h2, h3, h4, h5, h6, h7, h8⟩ := ha
-  have hl := (Analysis.rationalLogIntervalCheck_sound h1).1
-  have hm := Analysis.rationalLogIntervalCheck_sound h2
+  have hp := (table_prime_iff a.p).mp hp
+  have hl := (row_log_sound h1).1
+  have hm := row_log_sound h2
   have ht := exp_cap_sound h5 h6
   have hn := (Rat.cast_le (K := ℝ)).mpr h8
   have hs := (Rat.cast_le (K := ℝ)).mpr h7
@@ -365,15 +409,66 @@ private def rows : List Row :=
     ⟨2, 17, 1, 1, 693147, 478523, 478524, 362039, 4450428⟩,
     ⟨2, 19, 1, 3, 693147, 1864818, 1864819, 724078, 97080⟩]
 
-private theorem rows_valid : ∀ a ∈ rows, a.Valid 285 := by decide +kernel
+/-- Each step checks at most eight rows against the original predicate.
+The last length check rejects any unchecked suffix, including a single extra row. -/
+private def rowBlocks {α : Type} (p : α → Prop) [DecidablePred p] : ℕ → List α → Prop
+  | 0, rs => rs.length = 0
+  | n + 1, rs => (rs.take 8).all (fun a ↦ decide (p a)) = true ∧ rowBlocks p n (rs.drop 8)
+
+/-- Closing a block certificate requires the unprocessed suffix to be empty. -/
+private theorem row_blocks_end {α : Type} {p : α → Prop} [DecidablePred p] {rs : List α}
+    (h : rs.length = 0) : rowBlocks p 0 rs := by exact h
+
+/-- Membership in a table reduces to membership in a checked block or its tail.
+Induction recovers the full row predicate without reducing earlier checks. -/
+private theorem checked_row_blocks {α : Type} (rs : List α) (p : α → Prop) [DecidablePred p] (n : ℕ)
+    (h : rowBlocks p n rs) : ∀ a ∈ rs, p a := by
+  induction n generalizing rs with
+  | zero =>
+    rw [rowBlocks, List.length_eq_zero_iff] at h
+    rw [h]
+    exact fun _ ha ↦ False.elim (List.not_mem_nil ha)
+  | succ n ih =>
+    rw [rowBlocks] at h
+    intro a ha
+    rw [← List.take_append_drop 8 rs, List.mem_append] at ha
+    exact ha.elim (fun ha ↦ of_decide_eq_true (List.all_eq_true.mp h.1 a ha)) (ih _ h.2 a)
+
+/-- Distinct integer keys make the index map injective on the finite set.
+Only the keys of the original list have to be compared. -/
+private theorem row_key_injective {α : Type} [DecidableEq α] {rs : List α} {key : α → ℕ}
+    (h : (rs.map key).Nodup) : Set.InjOn key (rs.toFinset : Set α) := by
+  intro a ha b hb he
+  exact List.inj_on_of_nodup_map h (List.mem_toFinset.mp ha) (List.mem_toFinset.mp hb) he
+
+/-- The 21 odd-power rows at radius 285 meet the original log, root and credit tests.
+The three independent blocks use integer Taylor numerators. -/
+private theorem rows_valid : ∀ a ∈ rows, a.Valid 285 := by
+  refine checked_row_blocks rows _ 3 ?_
+  exact
+    ⟨by decide +kernel, by decide +kernel, by decide +kernel, row_blocks_end (by decide +kernel)⟩
+
+/-- Each prime power occurs once. This test is shared by the three odd-power tables. -/
+private theorem odd_keys_nodup : (rows.map fun a ↦ a.p ^ a.j).Nodup := by decide +kernel
+
+/-- Taking the set of mapped keys gives the image of the original finite set.
+The two membership tests have the same witness. -/
+private theorem row_finset_map {α β : Type} [DecidableEq α] [DecidableEq β] (f : α → β)
+    (xs : List α) : (xs.map f).toFinset = xs.toFinset.image f := by
+  ext x
+  simp only [List.mem_toFinset, List.mem_map, Finset.mem_image]
 
 private theorem indices_eq : oddIndices574 = rows.toFinset.image (fun a ↦ a.p ^ a.j) := by
+  rw [← row_finset_map]
   decide +kernel
 
 private theorem rows_inj :
-    ∀ a ∈ rows.toFinset, ∀ b ∈ rows.toFinset, a.p ^ a.j = b.p ^ b.j → a = b := by decide +kernel
+    ∀ a ∈ rows.toFinset, ∀ b ∈ rows.toFinset, a.p ^ a.j = b.p ^ b.j → a = b := by
+  exact row_key_injective odd_keys_nodup
 
-private theorem credit_total : (107700000 : ℕ) < ∑ a ∈ rows.toFinset, a.credit := by decide +kernel
+private theorem credit_total : (107700000 : ℕ) < ∑ a ∈ rows.toFinset, a.credit := by
+  rw [List.sum_toFinset _ odd_keys_nodup.of_map]
+  decide +kernel
 
 attribute [local irreducible] rows oddIndices574 in
 /-- On the radius interval from 285 to 292 the selected odd prime powers contribute
@@ -393,9 +488,15 @@ theorem odd_gain_lower_584 {r : ℝ} (hl : 285 ≤ r) (hu : r ≤ 292) :
 
 /-- Sum the certified credits over the common set of prime-power indices. -/
 private theorem endpoint_rows_lower {R : ℕ} (hR : 0 < R) (data : List Row)
-    (hv : ∀ a ∈ data, a.Valid R) (he : oddIndices574 = data.toFinset.image (fun a ↦ a.p ^ a.j))
-    (hi : ∀ a ∈ data.toFinset, ∀ b ∈ data.toFinset, a.p ^ a.j = b.p ^ b.j → a = b) {M : ℕ}
-    (hm : M < ∑ a ∈ data.toFinset, a.credit) : (M : ℝ) / 10000000000 < oddGain574 R := by
+    (hv : ∀ a ∈ data, a.Valid R) (hk : data.map (fun a ↦ a.p ^ a.j) = rows.map (fun a ↦ a.p ^ a.j))
+    {M : ℕ} (hm : M < (data.map Row.credit).sum) : (M : ℝ) / 10000000000 < oddGain574 R := by
+  have hd : (data.map fun a ↦ a.p ^ a.j).Nodup := by
+    rw [hk]
+    exact odd_keys_nodup
+  have he : oddIndices574 = data.toFinset.image (fun a ↦ a.p ^ a.j) := by
+    rw [indices_eq, ← row_finset_map, ← row_finset_map, hk]
+  have hi := row_key_injective hd
+  rw [← List.sum_toFinset _ hd.of_map] at hm
   have hs :=
     Finset.sum_le_sum (s := data.toFinset)
       (fun a ha ↦ row_sound a hR (hv a (List.mem_toFinset.mp ha)))
@@ -429,11 +530,17 @@ private def rows292 : List Row :=
     ⟨2, 17, 1, 1, 693147, 429993, 429996, 362039, 4697082⟩,
     ⟨2, 19, 1, 3, 693147, 1816287, 1816290, 724078, 118982⟩]
 
+/-- Verify all 21 odd-power rows at radius 292, including the final five. -/
+private theorem rows_valid_292 : ∀ a ∈ rows292, a.Valid 292 := by
+  refine checked_row_blocks rows292 _ 3 ?_
+  exact
+    ⟨by decide +kernel, by decide +kernel, by decide +kernel, row_blocks_end (by decide +kernel)⟩
+
 /-- The section 99 odd-power gain clears 0.01154 from radius 292 through 300. -/
 theorem odd_gain_lower_292_300 {r : ℝ} (hl : 292 ≤ r) (hu : r ≤ 300) : 0.01154 < oddGain574 r := by
   have h :=
-    endpoint_rows_lower (R := 292) (by decide) rows292 (by decide +kernel) (by decide +kernel)
-      (by decide +kernel) (M := 115400000) (by decide +kernel)
+    endpoint_rows_lower (R := 292) (by decide) rows292 rows_valid_292 (by decide +kernel) (M :=
+      115400000) (by decide +kernel)
   apply lt_of_lt_of_le _ (odd_gain_mono_600 (by norm_num only : (285 : ℝ) ≤ 292) hl hu)
   norm_num only [Nat.cast_ofNat] at h
   linarith only [h]
@@ -461,11 +568,17 @@ private def rows299 : List Row :=
     ⟨2, 17, 1, 1, 693147, 382613, 382616, 362039, 4941088⟩,
     ⟨2, 19, 1, 3, 693147, 1768908, 1768911, 724078, 143430⟩]
 
+/-- Verify all 21 odd-power rows at radius 299, including the final five. -/
+private theorem rows_valid_299 : ∀ a ∈ rows299, a.Valid 299 := by
+  refine checked_row_blocks rows299 _ 3 ?_
+  exact
+    ⟨by decide +kernel, by decide +kernel, by decide +kernel, row_blocks_end (by decide +kernel)⟩
+
 /-- The section 99 odd-power gain clears 0.01232 from radius 299 through 300. -/
 theorem odd_gain_lower_299_300 {r : ℝ} (hl : 299 ≤ r) (hu : r ≤ 300) : 0.01232 < oddGain574 r := by
   have h :=
-    endpoint_rows_lower (R := 299) (by decide) rows299 (by decide +kernel) (by decide +kernel)
-      (by decide +kernel) (M := 123200000) (by decide +kernel)
+    endpoint_rows_lower (R := 299) (by decide) rows299 rows_valid_299 (by decide +kernel) (M :=
+      123200000) (by decide +kernel)
   apply lt_of_lt_of_le _ (odd_gain_mono_600 (by norm_num only : (285 : ℝ) ≤ 299) hl hu)
   norm_num only [Nat.cast_ofNat] at h
   linarith only [h]
@@ -532,11 +645,23 @@ private def squareRows600 : List Row :=
 private def squareRoots600 : Finset ℕ :=
   squareRows600.toFinset.image Row.p
 
-private theorem square_rows_valid : ∀ a ∈ squareRows600, a.Valid 292 := by decide +kernel
+/-- The 25 square rows pass the original predicate at radius 292. -/
+private theorem square_rows_valid : ∀ a ∈ squareRows600, a.Valid 292 := by
+  refine checked_row_blocks squareRows600 _ 4 ?_
+  exact
+    ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+      row_blocks_end (by decide +kernel)⟩
 
-private theorem square_row_degrees : ∀ a ∈ squareRows600.toFinset, a.j = 2 := by decide +kernel
+/-- Distinct roots identify the square rows and preserve their credit sum. -/
+private theorem square_keys_nodup : (squareRows600.map Row.p).Nodup := by decide +kernel
 
-private theorem square_roots_range : ∀ k ∈ squareRoots600, 300 < k ∧ k ≤ 449 := by decide +kernel
+private theorem square_row_degrees : ∀ a ∈ squareRows600.toFinset, a.j = 2 := by
+  have h : ∀ a ∈ squareRows600, a.j = 2 := by decide +kernel
+  exact fun a ha ↦ h a (List.mem_toFinset.mp ha)
+
+private theorem square_roots_range : ∀ k ∈ squareRoots600, 300 < k ∧ k ≤ 449 := by
+  rw [squareRoots600, ← row_finset_map]
+  decide +kernel
 
 /-- The same 25 squares clear both section 99 square budgets. Their
 weights are bounded at radius 292 and increase on the whole radius interval. -/
@@ -553,16 +678,15 @@ private theorem square_gain_600 {r : ℝ} (hl : 292 ≤ r) (hu : r ≤ 300) :
     exact ⟨Nat.pow_lt_pow_left h₁ (by decide), (Nat.pow_le_pow_left h₂ 2).trans (by decide)⟩
   apply lt_of_lt_of_le _ (mul_le_mul_of_nonneg_left (Finset.sum_le_sum hmono) (by norm_num only))
   unfold squareRoots600
-  rw [Finset.sum_image
-      (show ∀ a ∈ squareRows600.toFinset, ∀ b ∈ squareRows600.toFinset, a.p = b.p → a = b by
-        decide +kernel),
-    Finset.mul_sum]
+  rw [Finset.sum_image (row_key_injective square_keys_nodup), Finset.mul_sum]
   have hs :=
     Finset.sum_le_sum (s := squareRows600.toFinset)
       (fun a ha ↦ by
         have h := row_sound a (by decide : 0 < 292) (square_rows_valid a (List.mem_toFinset.mp ha))
         simpa only [square_row_degrees a ha, Nat.cast_ofNat] using h)
-  have ht : 923900000 < ∑ a ∈ squareRows600.toFinset, a.credit := by decide +kernel
+  have ht : 923900000 < ∑ a ∈ squareRows600.toFinset, a.credit := by
+    rw [List.sum_toFinset _ square_keys_nodup.of_map]
+    decide +kernel
   have hh : (923900000 : ℝ) < ∑ a ∈ squareRows600.toFinset, (a.credit : ℝ) := by exact_mod_cast ht
   rw [← Finset.sum_div] at hs
   linarith only [hh, hs]

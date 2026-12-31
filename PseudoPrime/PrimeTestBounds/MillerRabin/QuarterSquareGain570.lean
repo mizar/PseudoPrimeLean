@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterOdd574
+import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterOdd574
 
 /-! # Uniform finite lower bound for the section 31 square contribution -/
 
@@ -49,12 +50,36 @@ private def squareCredit (k : ℕ) : ℚ :=
 private def squarePrimes :=
   (Finset.Ioc 285 600).filter Nat.Prime
 
-private theorem credit_sum : 982 / 10000 < ∑ k ∈ squarePrimes, squareCredit k := by decide +kernel
+/-- Replace the decider in the finite filter by the verified remainder test.
+The resulting set is exactly the same, including both endpoints. -/
+private theorem square_primes_eq :
+    squarePrimes = (Finset.Ioc 285 600).filter (fun k ↦ tablePrime k = true) := by
+  exact Finset.filter_congr fun k _ ↦ (table_prime_iff k).symm
+
+/-- Round each square credit down independently in units of 2⁻¹⁸.
+The integer total suffices for the lower bound without adding unlike denominators. -/
+private def squareUnits (k : ℕ) : ℤ :=
+  Int.floor (squareCredit k * 262144)
+
+/-- The integer total exceeds the required threshold after rescaling.
+The floor inequality transfers this strict lower bound to the original sum. -/
+private theorem credit_sum : 982 / 10000 < ∑ k ∈ squarePrimes, squareCredit k := by
+  have h : 982 / 10000 < ((∑ k ∈ squarePrimes, squareUnits k : ℤ) : ℚ) / 262144 := by
+    rw [square_primes_eq]
+    decide +kernel
+  refine h.trans_le ((div_le_iff₀ (by norm_num only : (0 : ℚ) < 262144)).mpr ?_)
+  rw [Int.cast_sum, Finset.sum_mul]
+  exact Finset.sum_le_sum fun k _ ↦ Int.floor_le (squareCredit k * 262144)
+
+/-- Every root in the table lies above 292 and has an admissible drop.
+Checking both cheap bounds in one pass shares the small prime filter. -/
+private theorem square_bounds :
+    ∀ k ∈ squarePrimes, 292 < k ∧ 0 ≤ dropBound k ∧ dropBound k ≤ 357 / 125 := by
+  rw [square_primes_eq]
+  decide +kernel
 
 private theorem drop_bounds (k : ℕ) (hk : k ∈ squarePrimes) :
-    0 ≤ dropBound k ∧ dropBound k ≤ 357 / 125 := by
-  exact
-    (show ∀ j ∈ squarePrimes, 0 ≤ dropBound j ∧ dropBound j ≤ 357 / 125 from by decide +kernel) k hk
+    0 ≤ dropBound k ∧ dropBound k ≤ 357 / 125 := by exact (square_bounds k hk).2
 
 private theorem log_square_upper {r : ℝ} (hl : 278 ≤ r) {k : ℕ} (hk : k ∈ squarePrimes) :
     51 / 50 * Real.log ((k : ℝ) ^ 2 / r ^ 2) ≤ (dropBound k : ℝ) := by
@@ -150,7 +175,7 @@ private theorem credit_le_term {r : ℝ} (hl : 278 ≤ r) {k : ℕ} (hk : k ∈ 
     ArithmeticFunction.vonMangoldt_apply_prime hp, quarterWeight570, Nat.cast_pow,
     Real.sqrt_sq hk0.le]
   have h285log :=
-    (Analysis.rationalLogIntervalCheck_sound (N := 285) (j := 8) (n := 32) (lo := 565 / 100) (hi :=
+    (Analysis.rationalLogIntervalCheck_sound (N := 285) (j := 8) (n := 2) (lo := 565 / 100) (hi :=
         6) (by decide +kernel)).1
   norm_num only [Rat.cast_div, Rat.cast_ofNat] at h285log
   have hkl := h285log.trans (Real.log_le_log (by norm_num only) h285.le)
@@ -206,7 +231,8 @@ theorem quarter_square_gain_strong_570 {p q s : ℕ} [NeZero p] [NeZero q] [NeZe
   dsimp only at h
   linarith only [hc, hw, h]
 
-private theorem square_prime_above_292 : ∀ k ∈ squarePrimes, 292 < k := by decide +kernel
+private theorem square_prime_above_292 : ∀ k ∈ squarePrimes, 292 < k := by
+  exact fun k hk ↦ (square_bounds k hk).1
 
 attribute [local irreducible] squarePrimes in
 /-- On the radius interval from 285 to 292 the square and odd-power terms together improve the

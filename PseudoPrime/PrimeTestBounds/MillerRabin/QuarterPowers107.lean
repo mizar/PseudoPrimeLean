@@ -73,16 +73,37 @@ private def odds : List Row :=
 private def roots : Finset ℕ :=
   squares.toFinset.image Row.p
 
-private theorem square_valid : ∀ a ∈ squares, a.Valid 300 := by decide +kernel
+/-- Check the 30 square rows at radius 300 in three groups of eight and
+a final group of six, with the signed exponential and logarithm recurrences. -/
+private theorem square_valid : ∀ a ∈ squares, a.Valid 300 := by
+  refine checked_row_blocks squares _ 4 ?_
+  exact
+    ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+      row_blocks_end (by decide +kernel)⟩
 
-private theorem square_degrees : ∀ a ∈ squares.toFinset, a.j = 2 := by decide +kernel
+/-- The 21 odd powers pass the same row checks. The last group covers five
+rows and the length check rules out an unprocessed suffix. -/
+private theorem odds_valid : ∀ a ∈ odds, a.Valid 300 := by
+  refine checked_row_blocks odds _ 3 ?_
+  exact
+    ⟨by decide +kernel, by decide +kernel, by decide +kernel, row_blocks_end (by decide +kernel)⟩
 
-private theorem roots_range : ∀ k ∈ roots, 313 < k ∧ k ≤ 499 := by decide +kernel
+/-- The prime roots distinguish all square rows. This also justifies
+summing credits directly over the list without removing duplicates. -/
+private theorem roots_nodup : (squares.map Row.p).Nodup := by decide +kernel
+
+private theorem square_degrees : ∀ a ∈ squares.toFinset, a.j = 2 := by
+  have h : ∀ a ∈ squares, a.j = 2 := by decide +kernel
+  exact fun a ha ↦ h a (List.mem_toFinset.mp ha)
+
+private theorem roots_range : ∀ k ∈ roots, 313 < k ∧ k ≤ 499 := by
+  rw [roots, ← row_finset_map]
+  decide +kernel
 
 private theorem odd_gain107 {r : ℝ} (hr : r ∈ Set.Icc 300 313) : 0.01243 < oddGain574 r := by
   have h :=
-    endpoint_rows_lower (R := 300) (by decide) odds (by decide +kernel) (by decide +kernel)
-      (by decide +kernel) (M := 124300000) (by decide +kernel)
+    endpoint_rows_lower (R := 300) (by decide) odds odds_valid (by decide +kernel) (M := 124300000)
+      (by decide +kernel)
   have hm : oddGain574 300 ≤ oddGain574 r :=
     mul_le_mul_of_nonneg_left
       (Finset.sum_le_sum (fun _ hk ↦ term_mono hk (by norm_num only) hr.1 hr.2)) (by norm_num only)
@@ -102,15 +123,15 @@ private theorem square_gain107 {r : ℝ} (hr : r ∈ Set.Icc 300 313) :
     exact ⟨Nat.pow_lt_pow_left hl (by decide), (Nat.pow_le_pow_left hu 2).trans (by decide)⟩
   apply lt_of_lt_of_le _ (mul_le_mul_of_nonneg_left (Finset.sum_le_sum hm) (by norm_num only))
   unfold roots
-  rw [Finset.sum_image
-      (show ∀ a ∈ squares.toFinset, ∀ b ∈ squares.toFinset, a.p = b.p → a = b by decide +kernel),
-    Finset.mul_sum]
+  rw [Finset.sum_image (row_key_injective roots_nodup), Finset.mul_sum]
   have hs :=
     Finset.sum_le_sum (s := squares.toFinset)
       (fun a ha ↦ by
         have h := row_sound a (by decide : 0 < 300) (square_valid a (List.mem_toFinset.mp ha))
         simpa only [square_degrees a ha, Nat.cast_ofNat] using h)
-  have ht : 919600000 < ∑ a ∈ squares.toFinset, a.credit := by decide +kernel
+  have ht : 919600000 < ∑ a ∈ squares.toFinset, a.credit := by
+    rw [List.sum_toFinset _ roots_nodup.of_map]
+    decide +kernel
   have hh : (919600000 : ℝ) < ∑ a ∈ squares.toFinset, (a.credit : ℝ) := by exact_mod_cast ht
   rw [← Finset.sum_div] at hs
   linarith only [hh, hs]
