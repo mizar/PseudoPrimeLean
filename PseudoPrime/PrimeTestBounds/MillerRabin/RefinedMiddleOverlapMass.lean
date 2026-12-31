@@ -9,7 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineNorm
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddleOverlapTicks
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineHeightBounds
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSampleData
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedMiddleScalar
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
