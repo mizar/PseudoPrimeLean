@@ -76,12 +76,13 @@ theorem prime_millerRabin_027006127589021_criterion {n : ℕ} (hn : 1 < n) (ho :
   sorry
 
 /-- For odd n with 2^(k-1) < n < 2^k, primality is equivalent
-to passing every prime base up to max 2 (13*k^2/100) with natural division.
+to passing every prime base up to max 2 (129751754*k^2/10^9) with natural division.
 The refined logarithmic criterion supplies the forward direction. The bit-length
 hypothesis keeps all tested bases below n for the prime acceptance direction. -/
 theorem prime_millerRabin_criterion_of_lt_two_pow {n k : ℕ} (hk1 : 2 ^ (k - 1) < n) (hk : n < 2 ^ k)
     (ho : Odd n) :
-    (∀ p : ℕ, p.Prime → p ≤ max 2 (k * k * 13 / 100) → IsStrongMillerRabinProbablePrime n p) ↔
+    (∀ p : ℕ,
+        p.Prime → p ≤ max 2 (k * k * 129751754 / 10 ^ 9) → IsStrongMillerRabinProbablePrime n p) ↔
       n.Prime := by
   sorry
 
