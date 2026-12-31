@@ -8,6 +8,8 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerPrefix1000
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerBuckets
+import PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalLog
+import PseudoPrime.PrimeTestBounds.MillerRabin.TablePrime
 
 /-! # Euler atoms for the full support through cutoff 97 -/
 
@@ -74,12 +76,50 @@ public def uniformEulerTail : List (ℕ × RefinedEulerAtom) :=
 public def uniformEulerAtom (n : ℕ) : RefinedEulerAtom :=
   if n ≤ 1000 then refinedEulerData n else refinedEulerLookup uniformEulerTail n default
 
+/-- Each of the six consecutive groups of 64 candidate indices contributes
+all prime powers through 1358. The last group is clipped at the cutoff. -/
+private theorem tail_slice (i : Fin 6) :
+    ∀ j : Fin 64,
+      1001 + (j.val + 64 * i.val) ≤ 1358 →
+        IsPrimePow (1001 + (j.val + 64 * i.val)) →
+        1001 + (j.val + 64 * i.val) ∈ uniformEulerTail.map Prod.fst := by
+  fin_cases i <;> decide +kernel
+
+/-- Quotient and remainder select the group and position of any prime
+power in the uncovered interval, proving the key list is complete. -/
+private theorem tail_keys {n : ℕ} (hn : n ∈ Finset.Ioc 1000 1358) (hp : IsPrimePow n) :
+    n ∈ uniformEulerTail.map Prod.fst := by
+  obtain ⟨hl, hu⟩ := Finset.mem_Ioc.mp hn
+  have hi : (n - 1001) / 64 < 6 :=
+    (Nat.div_lt_iff_lt_mul (by decide : 0 < 64)).mpr
+      ((Nat.sub_le_sub_right hu 1001).trans_lt (by decide))
+  have h := tail_slice ⟨_, hi⟩ ⟨_, Nat.mod_lt (n - 1001) (by decide : 0 < 64)⟩
+  dsimp only at h
+  rw [Nat.mod_add_div, Nat.add_sub_of_le (show 1001 ≤ n from hl)] at h
+  exact h hu hp
+
+/-- Each key selects at most one atom. This permits checking each row
+directly, without repeating the search for its own key. -/
+private theorem tail_nodup : (uniformEulerTail.map Prod.fst).Nodup := by decide +kernel
+
+/-- Check all 51 atoms at their own keys. The shorter logarithm test
+agrees with the original test, including the fallback to 24 terms. -/
+private theorem tail_rows :
+    (uniformEulerTail.all fun row ↦ refinedEulerAtomCheck 24 row.1 row.2) = true := by
+  simp only [refinedEulerAtomCheck, ← principal_log_eq (10 ^ 6), decide_prime_table]
+  decide +kernel
+
 /-- Each tail prime power through 1358 has a valid numerical row. -/
 private theorem tail_checked :
     ∀ n ∈ Finset.Ioc 1000 1358,
       IsPrimePow n →
         refinedEulerAtomCheck 24 n (refinedEulerLookup uniformEulerTail n default) = true := by
-  decide +kernel
+  intro n hn hp
+  exact
+    refined_euler_direct_check uniformEulerTail
+      (fun k ↦ refinedEulerLookup uniformEulerTail k default) (List.all_eq_true.mp tail_rows)
+      (fun _ hr ↦ refined_euler_lookup_mem tail_nodup hr _)
+      (List.mem_toFinset.mpr (tail_keys hn hp))
 
 /-- A prime-power index covered by the extended support has a certified atom. -/
 public theorem uniform_euler_atom_check {n : ℕ} (hn : n ∈ Finset.Ioc 0 1358) (hp : IsPrimePow n) :

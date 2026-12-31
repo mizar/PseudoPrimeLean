@@ -8,6 +8,8 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerPrefix1000
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerBuckets
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSixPoleEulerPrefix1000
+import Mathlib.Tactic.Ring
 
 /-! Certified upper bound for the refined Euler prefix through 1000. -/
 
@@ -122,9 +124,23 @@ private def refinedUpperTotals : Fin 16 → ℚ
   | 14 => 55530386962900595780298285800220759301857 / 5000000000000000000000000000000000000000000
   | _ => 21215127717380683658505422133271108648329 / 2500000000000000000000000000000000000000000
 
+/-- At the upper endpoint add one trillionth to the power before forming
+the common numerator. The grid identities keep the contribution exact. -/
+private theorem euler_num_upper (r : RefinedEulerAtom) (h : prefixScaleOk r) :
+    refinedEulerUpperContribution r * (5000 * 10 ^ 39) =
+      (eulerNumerator r.k (prefixTicks (10 ^ 9) r.hi) (prefixTicks (10 ^ 12) r.v + 1) : ℚ) := by
+  simp only [eulerNumerator, Int.cast_mul, Int.cast_add, Int.cast_pow, Int.cast_ofNat,
+    Int.cast_natCast, Int.cast_one, prefix_ticks_eq h.2.1, prefix_ticks_eq h.2.2, Nat.cast_pow,
+    Nat.cast_ofNat, refinedEulerUpperContribution]
+  ring
+
 /-- Verify each stored total by computing its direct row sum. -/
 private theorem refinedUpper_total_eq (i : Fin 16) :
     refinedEulerBucketSum refinedEulerUpperContribution i = refinedUpperTotals i := by
+  refine
+    prefix_total i refinedEulerUpperContribution
+      (fun r ↦ eulerNumerator r.k (prefixTicks (10 ^ 9) r.hi) (prefixTicks (10 ^ 12) r.v + 1))
+      (5000 * 10 ^ 39) (by decide +kernel) euler_num_upper ?_
   fin_cases i <;> decide +kernel
 
 /-- The rational upper row sum is strictly below 13107/5000. -/
