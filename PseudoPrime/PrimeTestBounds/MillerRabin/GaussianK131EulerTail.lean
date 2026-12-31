@@ -430,14 +430,44 @@ theorem k131_tail_rh_error_moment (hRH : RiemannHypothesis) {a : ℝ} (ha : 101 
 private def tailShiftWeight (s d : ℚ) (k j : ℕ) : ℚ :=
   -(s * (14 : ℚ) ^ (j - k) * j.choose k - d * (k + 1) * (14 : ℚ) ^ (j - (k + 1)) * j.choose (k + 1))
 
+/-- Downward dyadic bounds for the ten combined Fourier coefficients.
+Only the last four entries need fractional bits. They serve both tail signs. -/
+private def tailLower (j : ℕ) : ℚ :=
+  if hj : j < 10 then
+    (![(-70400 : ℚ), 84864, -49120, 17392, -4068, 645, -2217 / 32, 2491 / 512, -1665 / 8192,
+          63 / 16384] :
+        Fin 10 → ℚ)
+      ⟨j, hj⟩
+  else 0
+
+/-- Check each unshifted coefficient once using its negative Gram contribution.
+The singleton linear bound controls the rounding direction. -/
+private theorem tail_lower_le (j : Fin 10) :
+    (tailLower j : ℝ) ≤ (fourierCoeff j : ℝ) + gramFourierCoeff j := by
+  have hc : tailLower j ≤ fourierCoeff j - gramLinearUpper {j.val} id (fun _ ↦ -1) := by
+    fin_cases j <;> decide +kernel
+  have hg := gram_fourier_linear_le {j.val} id (fun _ ↦ -1)
+  simp only [Finset.sum_singleton, id_eq, Rat.cast_neg, Rat.cast_one, neg_one_mul] at hg
+  have hr := (Rat.cast_le (K := ℝ)).mpr hc
+  rw [Rat.cast_sub] at hr
+  exact hr.trans (by linarith only [hg])
+
+/-- The two translated sign tests now use the same short list of dyadic bounds. -/
 private def tailShiftUpper (s d : ℚ) (k : ℕ) : ℚ :=
-  (∑ j ∈ Finset.range 10, tailShiftWeight s d k j * fourierCoeff j) +
-    gramLinearUpper (Finset.range 10) id (tailShiftWeight s d k)
+  ∑ j ∈ Finset.range 10, tailShiftWeight s d k j * tailLower j
 
+/-- At each of the ten degrees, the shift weights are nonpositive and the
+rounded sum is nonpositive. This certifies both the value and the slope. -/
 private theorem tail_shift_cert (k : Fin 10) :
-    tailShiftUpper 1 0 k ≤ 0 ∧ tailShiftUpper (35 / 16) 1 k ≤ 0 := by fin_cases k <;> decide +kernel
+    (tailShiftUpper 1 0 k ≤ 0 ∧ ∀ j ∈ Finset.range 10, tailShiftWeight 1 0 k j ≤ 0) ∧
+      (tailShiftUpper (35 / 16) 1 k ≤ 0 ∧
+        ∀ j ∈ Finset.range 10, tailShiftWeight (35 / 16) 1 k j ≤ 0) := by
+  fin_cases k <;> decide +kernel
 
-private theorem tail_shift_coeff_le (s d : ℚ) (k : ℕ) :
+/-- For nonpositive shift weights the lower dyadics give an upper bound on
+the negated coefficient of the shifted linear combination. -/
+private theorem tail_shift_coeff_le (s d : ℚ) (k : ℕ)
+    (hw : ∀ j ∈ Finset.range 10, tailShiftWeight s d k j ≤ 0) :
     let P := gaussianK131Fourier + k131GramEulerPoly
     let S := shiftPoly P 14
     (-((s : ℝ) * S.coeff k - (d : ℝ) * S.derivative.coeff k) ≤ (tailShiftUpper s d k : ℝ)) := by
@@ -449,21 +479,23 @@ private theorem tail_shift_coeff_le (s d : ℚ) (k : ℕ) :
   have hcoeff (j : ℕ) : P.coeff j = (fourierCoeff j : ℝ) + gramFourierCoeff j := by
     simp only [P, Polynomial.coeff_add, k131GramEulerPoly, coeff_gram_fourier, coeff_fourier]
   have he (j : ℕ) := coeff_shift_real hP hcoeff 14 j
-  have h := gram_fourier_linear_le (Finset.range 10) id (tailShiftWeight s d k)
-  simp only [tailShiftUpper, Rat.cast_add]
-  refine le_trans ?_ (add_le_add_right h _)
-  apply le_of_eq
-  change -((s : ℝ) * (shiftPoly P 14).coeff k - (d : ℝ) * (shiftPoly P 14).derivative.coeff k) = _
+  change -((s : ℝ) * (shiftPoly P 14).coeff k - (d : ℝ) * (shiftPoly P 14).derivative.coeff k) ≤ _
   rw [Polynomial.coeff_derivative, he k, he (k + 1)]
-  simp only [shiftedRealCoeff, Rat.cast_sum, Rat.cast_mul, ← Finset.sum_add_distrib, Finset.mul_sum,
+  simp only [shiftedRealCoeff, tailShiftUpper, Rat.cast_sum, Rat.cast_mul, Finset.mul_sum,
     Finset.sum_mul, ← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
-  apply Finset.sum_congr rfl
-  intro j _
+  apply Finset.sum_le_sum
+  intro j hj
+  have hweight := (Rat.cast_nonpos (K := ℝ)).mpr (hw j hj)
+  refine
+    le_trans (le_of_eq ?_)
+      (mul_le_mul_of_nonpos_left (tail_lower_le ⟨j, Finset.mem_range.mp hj⟩) hweight)
   simp only [tailShiftWeight, Rat.cast_neg, Rat.cast_sub, Rat.cast_mul, Rat.cast_pow,
-    Rat.cast_natCast, Rat.cast_ofNat, Rat.cast_add, Rat.cast_one, id_eq]
+    Rat.cast_natCast, Rat.cast_ofNat, Rat.cast_add, Rat.cast_one]
   ring
 
-private theorem tail_shift_eval_nonneg (s d : ℚ) (hc : ∀ k : Fin 10, tailShiftUpper s d k ≤ 0)
+private theorem tail_shift_eval_nonneg (s d : ℚ)
+    (hc :
+      ∀ k : Fin 10, tailShiftUpper s d k ≤ 0 ∧ ∀ j ∈ Finset.range 10, tailShiftWeight s d k j ≤ 0)
     {v : ℝ} (hv : 14 ≤ v) :
     let P := gaussianK131Fourier + k131GramEulerPoly
     0 ≤ (s : ℝ) * P.eval v - (d : ℝ) * P.derivative.eval v := by
@@ -478,9 +510,9 @@ private theorem tail_shift_eval_nonneg (s d : ℚ) (hc : ∀ k : Fin 10, tailShi
     degree_sub (degree_mul_C hS _)
       (degree_mul_C ((Polynomial.natDegree_derivative_le S).trans ((Nat.sub_le _ _).trans hS)) _)
   have hn (k : ℕ) (hk : k ∈ Finset.range 10) : 0 ≤ Q.coeff k := by
-    have hr : tailShiftUpper s d k ≤ 0 := hc ⟨k, Finset.mem_range.mp hk⟩
+    obtain ⟨hr, hw⟩ := hc ⟨k, Finset.mem_range.mp hk⟩
     have hr' : (tailShiftUpper s d k : ℝ) ≤ 0 := by exact_mod_cast hr
-    have h := (tail_shift_coeff_le s d k).trans hr'
+    have h := (tail_shift_coeff_le s d k hw).trans hr'
     simpa only [Q, Polynomial.coeff_sub, Polynomial.coeff_C_mul, neg_nonpos] using h
   have hval : 0 ≤ Q.eval (v - 14) := by
     conv_rhs => rw [Q.as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le hQ)]
@@ -2178,16 +2210,32 @@ private theorem k131_gamma_zero_eval :
   simp only [gammaIntegralZero, Rat.cast_sum, Rat.cast_div, Rat.cast_mul, Rat.cast_natCast,
     Rat.cast_pow, Rat.cast_ofNat]
 
+/-- For nonzero rational x the nine moments sum to the square of the
+kernel numerator divided by the twentieth power. Reuse the polynomial identity
+over the complex numbers instead of reducing the nine fractions at a point. -/
+private theorem inverse_sum_sq (x : ℚ) (hx : x ≠ 0) :
+    ∑ j : Fin 9, inverseCoeffs j * ((2 * j.val + 3).factorial : ℚ) / x ^ (2 * j.val + 4) =
+      kernelNumerator x ^ 2 / x ^ 20 := by
+  apply Rat.cast_injective (α := ℂ)
+  simp only [kernelNumerator, Rat.cast_sum, Rat.cast_div, Rat.cast_mul, Rat.cast_natCast,
+    Rat.cast_pow, Rat.cast_add, Rat.cast_ofNat]
+  change _ = k131Numerator x ^ 2 / (x : ℂ) ^ 20
+  rw [← k131_num_sum, Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro i _
+  have hm : 2 * i.val + 4 ≤ 20 :=
+    Nat.add_le_add_right (Nat.mul_le_mul_left 2 (Nat.le_of_lt_succ i.isLt)) 4
+  have hd : (x : ℂ) ≠ 0 := Rat.cast_ne_zero.mpr hx
+  have he : (x : ℂ) ^ 20 = (x : ℂ) ^ (20 - (2 * i.val + 4)) * (x : ℂ) ^ (2 * i.val + 4) := by
+    rw [← pow_add, Nat.sub_add_cancel hm]
+  rw [he, mul_comm ((x : ℂ) ^ (20 - (2 * i.val + 4))), mul_div_mul_right _ _ (pow_ne_zero _ hd)]
+
 private theorem k131_delta_scalar :
     k131PrincipalDelta - 3 * positivePole * (∑ j : Fin 4, gram j * Real.exp (-(offsets j) / 2)) =
       k131Alpha := by
   dsimp only [k131PrincipalDelta]
   rw [inverse_moment_zero (by norm_num only : (0 : ℝ) < 35 / 16)]
-  have hq :
-    ∑ j : Fin 9,
-        inverseCoeffs j * ((2 * j.val + 3).factorial : ℚ) / (35 / 16 : ℚ) ^ (2 * j.val + 4) =
-      kernelNumerator (35 / 16) ^ 2 / (35 / 16 : ℚ) ^ 20 := by
-    decide +kernel
+  have hq := inverse_sum_sq (35 / 16) (by norm_num only)
   have hq' := congrArg (fun t : ℚ ↦ (t : ℝ)) hq
   simp only [Rat.cast_sum, Rat.cast_div, Rat.cast_mul, Rat.cast_natCast, Rat.cast_pow,
     Rat.cast_ofNat] at hq'
@@ -2205,7 +2253,7 @@ private theorem k131_delta_scalar :
 
 private theorem log_two_pi_lower : reciprocalLogLower ≤ Real.log (2 * Real.pi) := by
   have h :=
-    (Analysis.rationalLogIntervalCheck_sound (N := 6.283184) (j := 3) (n := 40) (lo := 1.8378765)
+    (Analysis.rationalLogIntervalCheck_sound (N := 6.283184) (j := 3) (n := 9) (lo := 1.8378765)
         (hi := 1.837878) (by decide +kernel)).1
   have hπ : (392699 / 62500 : ℝ) ≤ 2 * Real.pi := by linarith only [Real.pi_gt_d6]
   norm_num only [Rat.cast_ofScientific] at h
@@ -2217,7 +2265,7 @@ private theorem log_two_pi_upper :
     (486361785475175632772883470102367621 / 1000000000000000000000000000000000000 : ℝ) ≤
       6 - 3 * Real.log (2 * Real.pi) := by
   have h :=
-    (Analysis.rationalLogIntervalCheck_sound (N := 6.283186) (j := 3) (n := 40) (lo := 1.8378765)
+    (Analysis.rationalLogIntervalCheck_sound (N := 6.283186) (j := 3) (n := 9) (lo := 1.8378765)
         (hi := 1.837878) (by decide +kernel)).2
   have hπ : 2 * Real.pi ≤ (3141593 / 500000 : ℝ) := by linarith only [Real.pi_lt_d6]
   norm_num only [Rat.cast_ofScientific] at h
@@ -2528,7 +2576,7 @@ theorem k131_tail_gap_le_of_comparison {n : ℕ} (hL : 8000 ≤ Real.log n)
       dsimp only [y, L, gaussianK131TailScale]; linarith only [hL]
     have hlo :=
       (Analysis.rationalLogIntervalCheck_sound
-          (show Analysis.rationalLogIntervalCheck 4000 12 12 8 9 = true by decide +kernel)).1
+          (show Analysis.rationalLogIntervalCheck 4000 12 0 8 9 = true by decide +kernel)).1
     norm_num only [Rat.cast_ofNat] at hlo
     have hlog := hlo.trans (Real.log_le_log (by norm_num only : (0 : ℝ) < 4000) h4)
     linarith only [hlog]

@@ -23,6 +23,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Polynomials
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131EndpointBounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131EndpointTails
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131TailBudget
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131RoundedTail
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Raw
 
 /-! # Reduction of the K131 witness to its analytic comparison -/
@@ -821,11 +822,12 @@ theorem k131_raw_last_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : UniformK
   obtain ⟨hp, hl, hb, hc⟩ := k131_raw_last_box
   refine
     k131_tail_witness_of_box hn ho hu hGRH ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
-      (cost := k131RawTailCap (2000044517 / 100000000) (2000044565 / 100000000) (349044 / 100000))
-      ?_ (by norm_num only) (by norm_num only) hp hl hb hc ?_ ?_
+      (cost :=
+      k131RoundedTailCap (2000044517 / 100000000) (2000044565 / 100000000) (349044 / 100000)) ?_
+      (by norm_num only) (by norm_num only) hp hl hb hc ?_ ?_
   · norm_num only [Rat.cast_div, Rat.cast_ofNat, gaussianK131TailScale]
     exact ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
-  · exact fun hy hr hx ↦ k131_raw_tail_cap_sound hy (by norm_num only) (by norm_num only) hr hx
+  · exact fun hy hr hx ↦ k131_rounded_tail_cap_sound hy (by norm_num only) (by norm_num only) hr hx
   · decide +kernel
 
 /-- The final added K131 cell retains its affine witness radius through log 42411. -/
@@ -836,11 +838,11 @@ theorem k131_extension_witness {n : ℕ} (hn : 1 < n) (ho : Odd n) (hu : Uniform
   obtain ⟨hp, hl, hb, hc⟩ := k131_raw_extension_box
   refine
     k131_tail_witness_of_box hn ho hu hGRH ⟨by linarith only [hL.1], hL.2⟩ (cost :=
-      k131ShiftedTailCap (2000044564 / 100000000) (2000049283 / 100000000) (349044 / 100000)) ?_
+      k131RoundedTailCap (2000044564 / 100000000) (2000049283 / 100000000) (349044 / 100000)) ?_
       (by norm_num only) (by norm_num only) hp hl hb hc ?_ ?_
   · norm_num only [Rat.cast_div, Rat.cast_ofNat, gaussianK131TailScale]
     exact ⟨by linarith only [hL.1], by linarith only [hL.2]⟩
-  · exact fun hy hr hx ↦ k131_shifted_tail_cap_sound hy (by norm_num only) hr hx
+  · exact fun hy hr hx ↦ k131_rounded_tail_cap_sound hy (by norm_num only) (by norm_num only) hr hx
   · decide +kernel
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

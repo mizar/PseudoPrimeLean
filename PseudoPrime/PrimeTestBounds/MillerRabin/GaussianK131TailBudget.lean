@@ -10,8 +10,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131EndpointTails
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131EndpointBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
-meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Log
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianExpTicks
 
 /-! # Rational endpoint budget for the raw K131 interval -/
 
@@ -59,6 +58,17 @@ theorem k131_raw_tail_budget_sound {u b c cost : ℚ} (ha : 0 < 2 * Real.log (u 
     Rat.cast_ofNat] at h
   linarith only [h, raw_principal_error_lower ha hlog hc]
 
+/-- In a tail box, two half-log comparisons give the horizontal endpoints.
+A separate pair of outward bounds handles the logarithm at the right endpoint.
+Nine terms at scale 2⁴⁴ suffice for all these boxes. -/
+private theorem tail_logs_sound {l u a b c : ℚ} (h : twiceLogCheck (2 ^ 44) 9 l u a b = true)
+    (hc : logLogCheck (2 ^ 44) 9 u c = true) :
+    (a : ℝ) ≤ 2 * Real.log (l : ℝ) ∧
+      2 * Real.log (u : ℝ) ≤ (b : ℝ) ∧ (c : ℝ) ≤ Real.log (2 * Real.log (u : ℝ)) := by
+  have hs : 0 < (2 : ℕ) ^ 44 := by decide
+  have ht := twice_log_sound hs h
+  exact ⟨ht.1, ht.2, log_log_sound hs hc⟩
+
 /-- The rational certificate for the interval from log 42409.99 to 42410.
 The two radius endpoints are the images under the K131 tail scale. -/
 theorem k131_raw_last_box :
@@ -72,13 +82,8 @@ theorem k131_raw_last_box :
       (a : ℝ) ≤ 2 * Real.log (l : ℝ) ∧
       2 * Real.log (u : ℝ) ≤ (b : ℝ) ∧ (c : ℝ) ≤ Real.log (2 * Real.log (u : ℝ)) := by
   intro l u a b r c
-  refine ⟨by decide +kernel, ?_, ?_, ?_⟩
-  · dsimp only [a, l]
-    dyadic_interval [prec := 70]
-  · dsimp only [b, u]
-    dyadic_interval [prec := 70]
-  · dsimp only [c, u]
-    dyadic_interval [prec := 70]
+  refine ⟨by decide +kernel, ?_⟩
+  exact tail_logs_sound (by decide +kernel) (by decide +kernel)
 
 /-- Rational enclosures for the added K131 cell from log 42410 to 42411. -/
 theorem k131_raw_extension_box :
@@ -92,12 +97,7 @@ theorem k131_raw_extension_box :
       (a : ℝ) ≤ 2 * Real.log (l : ℝ) ∧
       2 * Real.log (u : ℝ) ≤ (b : ℝ) ∧ (c : ℝ) ≤ Real.log (2 * Real.log (u : ℝ)) := by
   intro l u a b r c
-  refine ⟨by decide +kernel, ?_, ?_, ?_⟩
-  · dsimp only [a, l]
-    dyadic_interval [prec := 70]
-  · dsimp only [b, u]
-    dyadic_interval [prec := 70]
-  · dsimp only [c, u]
-    dyadic_interval [prec := 70]
+  refine ⟨by decide +kernel, ?_⟩
+  exact tail_logs_sound (by decide +kernel) (by decide +kernel)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

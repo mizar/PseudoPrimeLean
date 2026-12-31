@@ -11,13 +11,12 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Polynomials
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Polynomials
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Constants
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Reflection
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianExpTicks
 import PseudoPrime.Analysis.PositiveTaylorTransport
 import PseudoPrime.Analysis.ExponentialMomentTail
 import PseudoPrime.Analysis.ExponentialTaylorRatio
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic
-meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
-meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Exp
 
 /-! # Rational logarithm and root bounds at the K131 bridge endpoints -/
 
@@ -369,6 +368,26 @@ private theorem right_moment_upper (z M : ℚ) {x : ℝ} (hx : 0 ≤ x) (hu : x 
   rw [he] at h
   exact h.trans ((Rat.cast_le (K := ℝ)).mpr hM)
 
+/-- For a nonnegative exponent, a positive scale and seven Taylor terms
+give a rational upper test for the small endpoint constants. -/
+private theorem small_exp_upper {s : ℕ} (hs : 0 < s) {x y : ℚ}
+    (h : 0 ≤ x ∧ x ≤ 16 ∧ expTickHigh s 7 x ≤ y) : Real.exp (x : ℝ) ≤ (y : ℝ) := by
+  exact (exp_tick_bounds hs 7 h.1 h.2.1).2.trans (Rat.cast_le.mpr h.2.2)
+
+/-- The reciprocal step allows negative exponents in a lower test.
+The positive lower tick is verified before the signed enclosure is used. -/
+private theorem small_exp_lower {s : ℕ} (hs : 0 < s) {x y : ℚ}
+    (h :
+      |x| ≤ 16 ∧
+        0 < (gaussianExpTicks s 7 |x|).lower ∧
+        y ≤ ((expSignedTicks s x (gaussianExpTicks s 7 |x|)).lower : ℚ) / s) :
+    (y : ℝ) ≤ Real.exp (x : ℝ) := by
+  have hv := (exp_signed_ticks_sound hs 7 h.1 h.2.1).1
+  have hq := (Rat.cast_le (K := ℝ)).mpr h.2.2
+  rw [Rat.cast_div, Rat.cast_intCast, Rat.cast_natCast] at hq
+  rw [Int.cast_natCast] at hv
+  exact hq.trans hv
+
 private theorem reflect_factor_short_lower : -(28 / 1000 : ℝ) ≤ reflectFactor 0 := by
   change
     _ ≤
@@ -377,7 +396,9 @@ private theorem reflect_factor_short_lower : -(28 / 1000 : ℝ) ≤ reflectFacto
         Real.exp ((27 / 16 : ℝ) * (1 / 10))
   rw [k131_amplitude_eq]
   norm_num only [Rat.cast_div, Rat.cast_ofNat]
-  have he : Real.exp (0.16875 : ℝ) ≤ 1.184 := by dyadic_interval [prec := 24]
+  have he : Real.exp (0.16875 : ℝ) ≤ 1.184 := by
+    simpa only [Rat.cast_ofScientific] using
+      small_exp_upper (by decide : 0 < (2 : ℕ) ^ 22) (x := 0.16875) (y := 1.184) (by decide +kernel)
   have he' : Real.exp ((27 / 16 : ℝ) * (1 / 10)) ≤ 1.184 := by
     convert he using 2
     norm_num only
@@ -394,8 +415,12 @@ private theorem reflect_factor_long_lower : -(116 / 10 : ℝ) ≤ reflectFactor 
         Real.exp ((27 / 16 : ℝ) * (9 / 2))
   rw [k131_amplitude_eq]
   norm_num only [Rat.cast_div, Rat.cast_ofNat]
-  have he : Real.exp (7.59375 : ℝ) ≤ 1986 := by dyadic_interval [prec := 26]
-  have hb : (34 : ℝ) ≤ Real.exp 3.54375 := by dyadic_interval [prec := 26]
+  have he : Real.exp (7.59375 : ℝ) ≤ 1986 := by
+    simpa only [Rat.cast_ofScientific, Rat.cast_ofNat] using
+      small_exp_upper (by decide : 0 < (2 : ℕ) ^ 22) (x := 7.59375) (y := 1986) (by decide +kernel)
+  have hb : (34 : ℝ) ≤ Real.exp 3.54375 := by
+    simpa only [Rat.cast_ofScientific, Rat.cast_ofNat] using
+      small_exp_lower (by decide : 0 < (2 : ℕ) ^ 22) (x := 3.54375) (y := 34) (by decide +kernel)
   have he' : Real.exp ((27 / 16 : ℝ) * (9 / 2)) ≤ 1986 := by
     convert he using 2
     norm_num only
@@ -629,11 +654,26 @@ private theorem endpoint_reciprocal_lower : (7603577 / 100000 : ℝ) ≤ gaussia
   have hg : gammaIntegralZero = 16137535984833796448326844416 / 37589973457545958193355601 := by
     decide +kernel
   rw [gaussianK131Reciprocal, gaussianK131UnitWeight, inverse_at_edge, hg]
-  have h₁ : (1.051271096 : ℝ) ≤ Real.exp 0.05 := by dyadic_interval [prec := 45]
-  have h₂ : Real.exp (1.05 : ℝ) ≤ 2.857651119 := by dyadic_interval [prec := 45]
-  have h₃ : (9.487735836 : ℝ) ≤ Real.exp 2.25 := by dyadic_interval [prec := 45]
-  have h₄ : (0.324652467 : ℝ) ≤ Real.exp (-1.125) := by dyadic_interval [prec := 45]
-  have h₅ : (0.022440789 : ℝ) ≤ Real.exp (-3.796875) := by dyadic_interval [prec := 45]
+  have h₁ : (1.051271096 : ℝ) ≤ Real.exp 0.05 := by
+    simpa only [Rat.cast_ofScientific] using
+      small_exp_lower (by decide : 0 < (2 : ℕ) ^ 42) (x := 0.05) (y := 1.051271096)
+        (by decide +kernel)
+  have h₂ : Real.exp (1.05 : ℝ) ≤ 2.857651119 := by
+    simpa only [Rat.cast_ofScientific] using
+      small_exp_upper (by decide : 0 < (2 : ℕ) ^ 42) (x := 1.05) (y := 2.857651119)
+        (by decide +kernel)
+  have h₃ : (9.487735836 : ℝ) ≤ Real.exp 2.25 := by
+    simpa only [Rat.cast_ofScientific] using
+      small_exp_lower (by decide : 0 < (2 : ℕ) ^ 42) (x := 2.25) (y := 9.487735836)
+        (by decide +kernel)
+  have h₄ : (0.324652467 : ℝ) ≤ Real.exp (-1.125) := by
+    simpa only [Rat.cast_ofScientific, Rat.cast_neg] using
+      small_exp_lower (by decide : 0 < (2 : ℕ) ^ 42) (x := -1.125) (y := 0.324652467)
+        (by decide +kernel)
+  have h₅ : (0.022440789 : ℝ) ≤ Real.exp (-3.796875) := by
+    simpa only [Rat.cast_ofScientific, Rat.cast_neg] using
+      small_exp_lower (by decide : 0 < (2 : ℕ) ^ 42) (x := -3.796875) (y := 0.022440789)
+        (by decide +kernel)
   have e₁ : (0.05 : ℝ) = 1 / 20 := by norm_num only
   have e₂ : (1.05 : ℝ) = 21 / 20 := by norm_num only
   have e₃ : (2.25 : ℝ) = 9 / 4 := by norm_num only
@@ -1018,9 +1058,66 @@ private theorem alpha_eval_expanded :
     Rat.cast_ofNat, Rat.cast_one]
   ring_nf
 
-private theorem alpha_lower : (0.72086441 : ℝ) ≤ k131Alpha := by
+/-- Domain and reciprocal test for the exponential terms of the K131
+endpoints. Seven Taylor terms at scale 2⁴¹ suffice for these constants. -/
+private def endpointExpOk (x : ℚ) : Bool :=
+  decide (|x| ≤ 16 ∧ 0 < (gaussianExpTicks (2 ^ 41) 7 |x|).lower)
+
+/-- Lower bound for w times exp x. Select the endpoint using the sign
+of the multiplier so the comparison also covers the negative Gram weights. -/
+private def endpointExp (w x : ℚ) : ℚ :=
+  let I := gaussianExpTicks (2 ^ 41) 7 |x|
+  let J := expSignedTicks (2 ^ 41) x I
+  w * (if 0 ≤ w then (J.lower : ℚ) / 2 ^ 41 else (J.upper : ℚ) / 2 ^ 41)
+
+/-- A checked argument gives a lower bound for any signed weight.
+Multiplication by a negative weight reverses the upper exponential estimate. -/
+private theorem endpoint_exp_le (w x : ℚ) (h : endpointExpOk x = true) :
+    (endpointExp w x : ℝ) ≤ (w : ℝ) * Real.exp (x : ℝ) := by
+  obtain ⟨hx, hp⟩ := of_decide_eq_true h
+  have hv := exp_signed_ticks_sound (by decide : 0 < (2 : ℕ) ^ 41) 7 hx hp
+  rw [Analysis.IntegerInterval.Contains, Int.cast_natCast, Nat.cast_pow, Nat.cast_ofNat] at hv
+  dsimp only [endpointExp]
+  rw [Rat.cast_mul]
+  split
+  · rename_i hw
+    rw [Rat.cast_div, Rat.cast_intCast, Rat.cast_pow, Rat.cast_ofNat]
+    exact mul_le_mul_of_nonneg_left hv.1 (Rat.cast_nonneg.mpr hw)
+  · rename_i hw
+    rw [Rat.cast_div, Rat.cast_intCast, Rat.cast_pow, Rat.cast_ofNat]
+    exact mul_le_mul_of_nonpos_left hv.2 (Rat.cast_nonpos.mpr (le_of_not_ge hw))
+
+/-- The five signed exponential contributions to the principal coefficient.
+The rational constant between them needs no exponential evaluation. -/
+private def alphaBound : ℚ :=
+  endpointExp (4 * gaussianK131Amplitude * inverseMomentRat (35 / 16) (9 / 4)) (-243 / 64) +
+        endpointExp (-positivePoleRat) (9 / 8) -
+      3 * positivePoleRat * (1831 / 10000) +
+    endpointExp (3 * positivePoleRat * (973 / 5000)) (-1 / 20) +
+    endpointExp (-3 * positivePoleRat * (1 / 80)) (-21 / 20) +
+    endpointExp (3 * positivePoleRat * (13 / 1250)) (-9 / 4)
+
+/-- The principal coefficient dominates the rational sum of its separately
+bounded terms. The sign of each pole coefficient selects the exponential endpoint. -/
+private theorem alpha_bound_le : (alphaBound : ℝ) ≤ k131Alpha := by
   rw [alpha_eval_expanded]
-  dyadic_interval [prec := 66]
+  simp only [alphaBound, Rat.cast_add, Rat.cast_sub]
+  have h₁ :=
+    endpoint_exp_le (4 * gaussianK131Amplitude * inverseMomentRat (35 / 16) (9 / 4)) (-243 / 64)
+      (by decide +kernel)
+  have h₂ := endpoint_exp_le (-positivePoleRat) (9 / 8) (by decide +kernel)
+  have h₃ := endpoint_exp_le (3 * positivePoleRat * (973 / 5000)) (-1 / 20) (by decide +kernel)
+  have h₄ := endpoint_exp_le (-3 * positivePoleRat * (1 / 80)) (-21 / 20) (by decide +kernel)
+  have h₅ := endpoint_exp_le (3 * positivePoleRat * (13 / 1250)) (-9 / 4) (by decide +kernel)
+  have h := sub_le_sub (add_le_add h₁ h₂) (le_refl ((3 * positivePoleRat * (1831 / 10000) : ℚ) : ℝ))
+  refine (add_le_add (add_le_add (add_le_add h h₃) h₄) h₅).trans_eq ?_
+  simp only [Rat.cast_neg, Rat.cast_mul]
+  ring
+
+private theorem alpha_lower : (0.72086441 : ℝ) ≤ k131Alpha := by
+  have h : (0.72086441 : ℚ) ≤ alphaBound := by decide +kernel
+  rw [← Rat.cast_ofScientific]
+  exact (Rat.cast_le.mpr h).trans alpha_bound_le
 
 private def endpointOffset : Fin 4 → ℚ :=
   ![0, 1 / 10, 21 / 10, 9 / 2]
@@ -1087,12 +1184,40 @@ private theorem conductor_expanded :
     intro j _
     ring
 
+/-- Sum lower estimates for the four shifted and sixteen paired Fourier
+contributions. The paired coefficients include the subtraction sign. -/
+private def conductorBound : ℚ :=
+  (∑ j : Fin 4,
+      let h := 9 / 4 + endpointOffset j
+      endpointExp (2 * endpointGram j * fourierEvalRat |h|) (-(27 / 16) * |h|)) +
+    ∑ i : Fin 4,
+      ∑ j : Fin 4,
+        let h := endpointOffset i - endpointOffset j
+        endpointExp (-(endpointGram i * endpointGram j * fourierEvalRat |h|)) (-(27 / 16) * |h|)
+
+/-- Check the four single arguments and sixteen differences once.
+The signed sum then gives a lower bound on the shifted conductor. -/
+private theorem conductor_bound_le : (conductorBound : ℝ) ≤ shiftedConductor := by
+  have h₁ : ∀ j, endpointExpOk (-(27 / 16) * |9 / 4 + endpointOffset j|) = true := by decide +kernel
+  have h₂ : ∀ i j, endpointExpOk (-(27 / 16) * |endpointOffset i - endpointOffset j|) = true := by
+    decide +kernel
+  rw [conductor_expanded, sub_eq_add_neg, ← Finset.sum_neg_distrib]
+  simp only [conductorBound, Rat.cast_add, Rat.cast_sum]
+  refine add_le_add (Finset.sum_le_sum fun j _ ↦ endpoint_exp_le _ _ (h₁ j)) ?_
+  refine Finset.sum_le_sum fun i _ ↦ ?_
+  rw [← Finset.sum_neg_distrib]
+  refine Finset.sum_le_sum fun j _ ↦ ?_
+  simpa only [Rat.cast_neg, neg_mul] using
+    endpoint_exp_le
+      (-(endpointGram i * endpointGram j * fourierEvalRat |endpointOffset i - endpointOffset j|)) _
+      (h₂ i j)
+
 private theorem beta_upper : k131Beta ≤ 0.74946597 := by
-  rw [k131Beta, conductor_expanded]
-  simp only [Fin.sum_univ_four]
-  have h : (3 / 4 : ℝ) = 0.75 := by norm_num only
-  rw [h]
-  dyadic_interval [prec := 66]
+  have h : (53403 / 100000000 : ℚ) ≤ conductorBound := by decide +kernel
+  have hb := ((Rat.cast_le (K := ℝ)).mpr h).trans conductor_bound_le
+  rw [Rat.cast_div, Rat.cast_ofNat, Rat.cast_ofNat] at hb
+  rw [k131Beta]
+  linarith only [hb]
 
 private theorem endpoint_leading_lower {y : ℝ} (hy : 0 ≤ y) :
     y * (0.72086441 - 0.74946597 / (2 * (519674 / 1000000))) ≤
@@ -1204,10 +1329,50 @@ private theorem reflected_expanded :
     norm_num only [Rat.cast_ofNat]
     ring
 
+/-- The weighted hyperbolic cosine is the sum of two signed exponential
+terms at half weight. Both share the same reduced argument in absolute value. -/
+private def endpointCoshBound (w x : ℚ) : ℚ :=
+  endpointExp (w / 2) x + endpointExp (w / 2) (-x)
+
+/-- Add the exponential bounds for opposite arguments. The common
+domain test handles both and the factor one half is exact. -/
+private theorem endpoint_cosh_bound_le (w x : ℚ) (h : endpointExpOk x = true) :
+    (endpointCoshBound w x : ℝ) ≤ (w : ℝ) * endpointCosh x := by
+  have hn : endpointExpOk (-x) = true := by simpa only [endpointExpOk, abs_neg] using h
+  rw [endpointCoshBound, Rat.cast_add]
+  refine (add_le_add (endpoint_exp_le _ _ h) (endpoint_exp_le _ _ hn)).trans_eq ?_
+  rw [Rat.cast_div, Rat.cast_ofNat, endpointCosh]
+  ring
+
+/-- Replace the weighted hyperbolic cosines by rational lower estimates.
+The final absolute-mass allowance is left exact. -/
+private def reflectedBound : ℚ :=
+  (∑ j : Fin 4,
+        endpointCoshBound (-6 * halfLineRat * endpointGram j) ((9 / 4 + endpointOffset j) / 2)) +
+      (∑ i : Fin 4,
+        ∑ j : Fin 4,
+          endpointCoshBound (3 * halfLineRat * endpointGram i * endpointGram j)
+            ((endpointOffset i - endpointOffset j) / 2)) -
+    3 * (2 * (∑ j : Fin 4, |endpointGram j|) + (∑ j : Fin 4, |endpointGram j|) ^ 2 / 2) / 100000
+
+/-- The two finite sums use the same lower-bound rule with independently
+checked arguments, including all sixteen pairs and the diagonal. -/
+private theorem reflected_bound_le : (reflectedBound : ℝ) ≤ reflectedConstant := by
+  have h₁ : ∀ j, endpointExpOk ((9 / 4 + endpointOffset j) / 2) = true := by decide +kernel
+  have h₂ : ∀ i j, endpointExpOk ((endpointOffset i - endpointOffset j) / 2) = true := by
+    decide +kernel
+  rw [reflected_expanded, reflectedBound, Rat.cast_sub, Rat.cast_add]
+  refine sub_le_sub (add_le_add ?_ ?_) le_rfl
+  · rw [Rat.cast_sum]
+    exact Finset.sum_le_sum fun j _ ↦ endpoint_cosh_bound_le _ _ (h₁ j)
+  · simp only [Rat.cast_sum]
+    exact
+      Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ endpoint_cosh_bound_le _ _ (h₂ i j)
+
 private theorem reflected_lower : (2.04623332 : ℝ) ≤ reflectedConstant := by
-  rw [reflected_expanded]
-  simp only [Fin.sum_univ_four, endpointCosh]
-  dyadic_interval [prec := 66]
+  have h : (2.04623332 : ℚ) ≤ reflectedBound := by decide +kernel
+  rw [← Rat.cast_ofScientific]
+  exact (Rat.cast_le.mpr h).trans reflected_bound_le
 
 private def momentAt (a z : ℚ) : ℚ :=
   ∑ j : Fin 9, inverseCoeffs j * tailRat a (2 * j.val + 3) z
@@ -1224,15 +1389,22 @@ private theorem moment_expanded {a : ℚ} (ha : 0 < a) :
   ring
 
 private theorem constant_moment_lower : (0.42491945 : ℝ) ≤ gaussianK131Moment (27 / 16) := by
-  have hm := moment_expanded (a := 27 / 16) (by decide +kernel)
-  have he : (27 / 16 : ℝ) = ((27 / 16 : ℚ) : ℝ) := by norm_num only [Rat.cast_div, Rat.cast_ofNat]
-  rw [he, hm]
-  dyadic_interval [prec := 66]
+  let a : ℚ := 27 / 16
+  have h :
+    (0.42491945 : ℚ) ≤ momentAt a 0 + endpointExp (-(momentAt a (9 / 4))) (-a * (9 / 4)) := by
+    decide +kernel
+  have he : (27 / 16 : ℝ) = (a : ℝ) := by norm_num only [a, Rat.cast_div, Rat.cast_ofNat]
+  rw [he, moment_expanded (by decide +kernel : 0 < a), ← Rat.cast_ofScientific]
+  refine (Rat.cast_le.mpr h).trans ?_
+  rw [Rat.cast_add, sub_eq_add_neg]
+  refine add_le_add le_rfl ((endpoint_exp_le _ _ (by decide +kernel)).trans_eq ?_)
+  rw [Rat.cast_neg, neg_mul, mul_comm]
 
 private theorem constant_term_lower (x : ℝ) : (9.04129 : ℝ) ≤ (gaussianK131GapPoly 1).eval x := by
   have hh : (2.62804849 : ℝ) ≤ halfLineMass := by
     change _ ≤ (halfLineRat : ℝ)
-    dyadic_interval [prec := 66]
+    rw [← Rat.cast_ofScientific, Rat.cast_le]
+    decide +kernel
   have ha : (0.14305492 : ℝ) ≤ (gaussianK131Amplitude : ℝ) := by
     rw [k131_amplitude_eq]
     norm_num only [Rat.cast_div, Rat.cast_ofNat]
