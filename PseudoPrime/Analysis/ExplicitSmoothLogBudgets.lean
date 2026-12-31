@@ -116,116 +116,33 @@ theorem mul_32_le_exp_gap_1000000_of_ge_100000000000 {z : ℝ} (hz : 10000000000
     32 * z ≤ Real.exp (z * (1 / 1000000 : ℝ)) := by
   exact thirty_two_mul_le_exp_gap_million_of_two_billion (by linarith only [hz])
 
-/-- A rational binomial lower bound gives exp(25.31964)≥98,688,000,000. -/
-theorem exp_632991_over_25000_ge_98688000000 :
-    (98688000000 : ℝ) ≤ Real.exp (632991 / 25000 : ℝ) := by
-  let x0 : ℝ := (3084000000 : ℝ) * (821 / 100000000000 : ℝ)
-  let y : ℝ := x0 / 100000
-  have hx00 : (632991 / 25000 : ℝ) = x0 := by
-    dsimp only [x0]; norm_num only
-  have hy : (2531964 / 10000000000 : ℝ) ≤ y := by
-    rw [show y = x0 / 100000 by rfl, ← hx00]
-    norm_num only
-  have hbase : (250063299 / 250000000 : ℝ) ≤ 1 + y := by linarith only [hy]
-  have hbaseExp : (250063299 / 250000000 : ℝ) ≤ Real.exp y := by
-    calc
-      _ ≤ 1 + y := hbase
-      _ = y + 1 := by ring
-      _ ≤ Real.exp y := Real.add_one_le_exp y
-  have h100 : (1025639 / 1000000 : ℝ) ≤ (250063299 / 250000000 : ℝ) ^ 100 := by
-    norm_num only [pow_succ]
-  have h10 : (1288087 / 1000000 : ℝ) ≤ (1025639 / 1000000 : ℝ) ^ 10 := by norm_num only [pow_succ]
-  have hfinal : (98688000000 : ℝ) ≤ (1288087 / 1000000 : ℝ) ^ 100 := by norm_num only [pow_succ]
-  have h1000 : (1288087 / 1000000 : ℝ) ≤ (250063299 / 250000000 : ℝ) ^ 1000 := by
-    calc
-      _ ≤ ((1025639 / 1000000 : ℝ) ^ 10) := h10
-      _ ≤ (((250063299 / 250000000 : ℝ) ^ 100) ^ 10) :=
-        pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 1025639 / 1000000) h100 10
-      _ = (250063299 / 250000000 : ℝ) ^ 1000 := by rw [← pow_mul]
-  have hpow : (98688000000 : ℝ) ≤ (250063299 / 250000000 : ℝ) ^ 100000 := by
-    calc
-      _ ≤ ((1288087 / 1000000 : ℝ) ^ 100) := hfinal
-      _ ≤ (((250063299 / 250000000 : ℝ) ^ 1000) ^ 100) :=
-        pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 1288087 / 1000000) h1000 100
-      _ = (250063299 / 250000000 : ℝ) ^ 100000 := by rw [← pow_mul]
-  have hbasePow : (98688000000 : ℝ) ≤ Real.exp y ^ 100000 := by
-    exact
-      le_trans hpow
-        (pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 250063299 / 250000000) hbaseExp 100000)
-  have hexp0 : Real.exp x0 = Real.exp y ^ 100000 := by
-    rw [← Real.exp_natCast_mul]
-    congr 1
-    dsimp only [y]
-    ring
-  rw [hx00, hexp0]
-  exact hbasePow
-
-/-- A million-step rational binomial lower bound for the refined exponent-gap anchor. -/
+/-- For the refined exponent gap, prove the required lower bound by factoring
+off 35 powers of two and using the quadratic estimate only at 10/181.
+Both smooth-product thresholds use this smaller exponent. -/
 theorem exp_158222307_over_6250000_ge_98688000000 :
     (98688000000 : ℝ) ≤ Real.exp (158222307 / 6250000 : ℝ) := by
-  let x0 : ℝ := (3084000000 : ℝ) * (820868 / 100000000000000 : ℝ)
-  let y : ℝ := x0 / 1000000
-  have hx00 : (158222307 / 6250000 : ℝ) = x0 := by
-    dsimp only [x0]
-    norm_num only
-  have hbase : (100002531556912 / 100000000000000 : ℝ) ≤ 1 + y := by
-    dsimp only [y, x0]
-    norm_num only
-  have hbaseExp : (100002531556912 / 100000000000000 : ℝ) ≤ Real.exp y := by
-    calc
-      _ ≤ 1 + y := hbase
-      _ = y + 1 := by ring
-      _ ≤ Real.exp y := Real.add_one_le_exp y
-  have h100 :
-    (1002534731883 / 1000000000000 : ℝ) ≤ (100002531556912 / 100000000000000 : ℝ) ^ 100 := by
-    norm_num only [pow_succ]
-  have h1000small :
-    (1025638400719 / 1000000000000 : ℝ) ≤ (1002534731883 / 1000000000000 : ℝ) ^ 10 := by
-    norm_num only [pow_succ]
-  have h10000small :
-    (1288079677034 / 1000000000000 : ℝ) ≤ (1025638400719 / 1000000000000 : ℝ) ^ 10 := by
-    norm_num only [pow_succ]
-  have hfinal : (98688000000 : ℝ) ≤ (1288079677034 / 1000000000000 : ℝ) ^ 100 := by
-    norm_num only [pow_succ]
-  have h1000 :
-    (1025638400719 / 1000000000000 : ℝ) ≤ (100002531556912 / 100000000000000 : ℝ) ^ 1000 := by
-    calc
-      _ ≤ ((1002534731883 / 1000000000000 : ℝ) ^ 10) := h1000small
-      _ ≤ (((100002531556912 / 100000000000000 : ℝ) ^ 100) ^ 10) :=
-        pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 1002534731883 / 1000000000000) h100 10
-      _ = (100002531556912 / 100000000000000 : ℝ) ^ 1000 := by rw [← pow_mul]
-  have h10000 :
-    (1288079677034 / 1000000000000 : ℝ) ≤ (100002531556912 / 100000000000000 : ℝ) ^ 10000 := by
-    calc
-      _ ≤ ((1025638400719 / 1000000000000 : ℝ) ^ 10) := h10000small
-      _ ≤ (((100002531556912 / 100000000000000 : ℝ) ^ 1000) ^ 10) :=
-        pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 1025638400719 / 1000000000000) h1000 10
-      _ = (100002531556912 / 100000000000000 : ℝ) ^ 10000 := by rw [← pow_mul]
-  have hpow : (98688000000 : ℝ) ≤ (100002531556912 / 100000000000000 : ℝ) ^ 1000000 := by
-    calc
-      _ ≤ ((1288079677034 / 1000000000000 : ℝ) ^ 100) := hfinal
-      _ ≤ (((100002531556912 / 100000000000000 : ℝ) ^ 10000) ^ 100) :=
-        pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 1288079677034 / 1000000000000) h10000 100
-      _ = (100002531556912 / 100000000000000 : ℝ) ^ 1000000 := by rw [← pow_mul]
-  have hb100000 : (100002531556912 / 100000000000000 : ℝ) ^ 100000 ≤ Real.exp y ^ 100000 :=
-    pow_le_pow_left₀ (by norm_num only : (0 : ℝ) ≤ 100002531556912 / 100000000000000) hbaseExp
-      100000
-  have hbasePow : (98688000000 : ℝ) ≤ Real.exp y ^ 1000000 := by
-    calc
-      _ ≤ (100002531556912 / 100000000000000 : ℝ) ^ 1000000 := hpow
-      _ = ((100002531556912 / 100000000000000 : ℝ) ^ 100000) ^ 10 := by rw [← pow_mul]
-      _ ≤ (Real.exp y ^ 100000) ^ 10 :=
-        pow_le_pow_left₀ (pow_nonneg (by norm_num only) 100000) hb100000 10
-      _ = Real.exp y ^ 1000000 := by rw [← pow_mul]
-  have hexp0 : Real.exp x0 = Real.exp y ^ 1000000 := by
-    rw [← Real.exp_natCast_mul]
-    congr 1
-    dsimp only [y]
-    ring
-  rw [hx00, hexp0]
-  exact hbasePow
+  have he : (106 / 39 : ℝ) ≤ Real.exp 1 := le_trans (by norm_num only) Real.exp_one_gt_d9.le
+  have hq := Real.quadratic_le_exp_of_nonneg (by norm_num only : (0 : ℝ) ≤ 10 / 181)
+  have hr : (1 : ℝ) + 10 / 181 + (35 : ℕ) * Real.log 2 ≤ 158222307 / 6250000 := by
+    norm_num only [Nat.cast_ofNat]
+    linarith only [Real.log_two_lt_d9]
+  calc
+    _ ≤ 106 / 39 * (1 + 10 / 181 + (10 / 181) ^ 2 / 2) * 2 ^ 35 := by norm_num only
+    _ ≤ Real.exp 1 * Real.exp (10 / 181) * 2 ^ 35 := by
+      exact
+        mul_le_mul_of_nonneg_right (mul_le_mul he hq (by norm_num only) (Real.exp_pos _).le)
+          (by norm_num only)
+    _ = Real.exp (1 + 10 / 181 + (35 : ℕ) * Real.log 2) := by
+      rw [Real.exp_add, Real.exp_add, Real.exp_natCast_mul, Real.exp_log (by norm_num only)]
+    _ ≤ _ := Real.exp_le_exp.mpr hr
 
-/-- For z≥3,084,000,000, a million-step rational binomial bound absorbs 32z
+/-- At the larger rational exponent, monotonicity suffices for the same
+lower bound used in the smooth-product estimate with gap 821/10^11. -/
+theorem exp_632991_over_25000_ge_98688000000 :
+    (98688000000 : ℝ) ≤ Real.exp (632991 / 25000 : ℝ) := by
+  exact exp_158222307_over_6250000_ge_98688000000.trans (Real.exp_le_exp.mpr (by norm_num only))
+
+/-- For z≥3,084,000,000, the exponential lower bound absorbs 32z
 at exponent gap 820868/100000000000000. -/
 theorem thirty_two_mul_le_exp_gap_820868 {z : ℝ} (hz : 3084000000 ≤ z) :
     32 * z ≤ Real.exp (z * (820868 / 100000000000000 : ℝ)) := by
@@ -255,7 +172,7 @@ theorem thirty_two_mul_le_exp_gap_820868 {z : ℝ} (hz : 3084000000 ≤ z) :
     _ ≤ Real.exp x0 * Real.exp (x - x0) := by simpa only [add_comm] using hright
     _ = Real.exp x := hexp.symm
 
-/-- For z≥3,084,000,000, a rational binomial lower bound absorbs 32z at
+/-- For z≥3,084,000,000, the exponential lower bound absorbs 32z at
 exponent gap 821/100000000000. -/
 theorem thirty_two_mul_le_exp_gap_821 {z : ℝ} (hz : 3084000000 ≤ z) :
     32 * z ≤ Real.exp (z * (821 / 100000000000 : ℝ)) := by
