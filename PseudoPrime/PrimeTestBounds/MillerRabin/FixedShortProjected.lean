@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortFreeMesh
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLinearWeights
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLinearWeights
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortPageRead
 
 /-! # Projected mesh comparisons for the direct prefix -/
 
@@ -19,14 +20,15 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- Evaluate the minimum on the projected mesh. Only blocks crossing
 zero need all 32 fine weights, even for rows with oscillating lags. -/
 def ShortRow.freeDot (a : ShortRow) (r : ℕ) : ℤ :=
-  coarseFree a r 11 0 meshData.2.1 coarseLeft coarseRight
+  pageFree a r 6 0 savedMeshPages coarseLeft coarseRight
 
 /-- The checked projection preserves the exact signed minimum for
 every row and multiplier, allowing evaluation in the initial comparisons. -/
 theorem ShortRow.mesh_free_coarse (a : ShortRow) (r : ℕ) :
     meshDot (a.meshFree r) = a.freeDot r := by
   rw [mesh_dot_read]
-  exact coarse_free_sound a r 11 0 _ _ _ weights_checked
+  rw [mesh_data_pages]
+  exact (page_tests_sound a r 6 0 _ _ saved_mesh_bounds weights_checked).2
 
 /-- When the cutoff covers the direct mesh, the projected linear
 sum suffices for the full signed prefix. -/

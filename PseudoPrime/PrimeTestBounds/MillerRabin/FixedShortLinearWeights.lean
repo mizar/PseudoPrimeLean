@@ -7,6 +7,12 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortCoarseMesh
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortPageData
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortPageRead
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortPageSum
+import all PseudoPrime.PrimeTestBounds.MillerRabin.PackedBlockProduct
+meta import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortPageData
+import Mathlib.Tactic.Eval
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMesh
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights00
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights01
@@ -899,8 +905,35 @@ private def coarseRight : ℤ :=
     ((coarseRightPart6 + (coarseRightPart7 + coarseRightPart8)) +
       ((coarseRightPart9 + coarseRightPart10) + (coarseRightPart11 + coarseRightPart12))))
 
-private theorem weights_checked :
-    coarseMeshCheck 11 0 meshData.2.1 coarseLeft coarseRight = true := by decide +kernel
+/-- Cache each nonnegative mesh page in six pieces of 16384 bits.
+The kernel compares the reconstructed pages to the exact batch data.
+Later projections reuse the small pieces without re-evaluating logarithms. -/
+private def savedMeshPages : List ℤ :=
+  let chunks : List (List ℕ) :=
+    eval%
+      allMeshPages.map fun v ↦
+        (List.range 6).map fun i ↦ (v.toNat >>> (16384 * i)) &&& ((1 <<< 16384) - 1)
+  chunks.map fun parts ↦ ((parts.foldr (fun x r ↦ x + (r <<< 16384)) 0 : ℕ) : ℤ)
+
+/-- Every page, including the zero padding after the last knot, agrees
+with the sum of its contributions from all twenty-four batches. -/
+private theorem saved_mesh_eq : savedMeshPages = allMeshPages := by decide +kernel
+
+/-- No carry leaves a page in the merged data. The bound also excludes
+negative integers lost by the candidate generator's natural conversion. -/
+private theorem saved_mesh_bounds : pagesFit savedMeshPages := by
+  unfold pagesFit
+  decide +kernel
+
+/-- The original direct-summary integer serves only as a specification.
+Its exact digits are available through the checked page list. -/
+private theorem mesh_data_pages : meshData.2.1 = blockEval meshPageBase savedMeshPages := by
+  rw [saved_mesh_eq, all_pages_eq]
+
+/-- Each group of 32 coarse knots passes both projection tests.
+At this depth the leaves of the binary tree receive at most one fine page. -/
+private theorem weights_checked : pageTests 6 0 savedMeshPages coarseLeft coarseRight = true := by
+  decide +kernel
 
 /-- The projected linear dot product for a row. Each digit uses one
 hundredth-grid lag and its successor with no change of normalization. -/
@@ -911,6 +944,7 @@ def ShortRow.linearDot (a : ShortRow) : ℤ :=
 for every row, including negative knots and the partially filled last block. -/
 theorem ShortRow.mesh_linear (a : ShortRow) : meshDot a.meshLag = a.linearDot := by
   rw [mesh_dot_read]
-  exact coarse_check_sound a 11 0 _ _ _ weights_checked
+  rw [mesh_data_pages]
+  exact (page_tests_sound a 0 6 0 _ _ saved_mesh_bounds weights_checked).1
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
