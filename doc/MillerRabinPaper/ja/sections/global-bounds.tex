@@ -719,7 +719,10 @@ Leanでは \leanname|prime_millerRabin_025_L67909025_criterion| がこの同値�
 
 \subsection{累積最大値の上界}\label{ux7d2fux7a4dux6700ux5927ux5024ux3068ux5207ux66ffux70b9ux4ee5ux524dux306eux5165ux529b}\label{proof:cumulative-bound}
 
-\(Q_{\mathrm{MR}}(N)\) は、\(9\le n\le N\) を満たす奇合成数についての \(q_{\mathrm{MR}}(n)\) の最大値であり、その集合が空なら0である。従って \(N\) の増大とともに減少しない。この性質に対し、個別の入力における \(q_{\mathrm{MR}}(n)\) や、そのために選んだ点ごとの上界は、前の入力で必要だった底の大きさを保持しない。
+\(Q_{\mathrm{MR}}(N)\) は、\(9\le n\le N\) を満たす奇合成数についての \(q_{\mathrm{MR}}(n)\) の最大値であり、
+該当する奇合成数がなければ0とする。\(N\) を増やしても、すでに調べた入力は範囲に残る。
+従って \(Q_{\mathrm{MR}}(N)\) は非減少である。個々の入力に対する最小証人やその上界は、
+以前の入力で必要だった証人より小さくなることがある。
 
 \hypertarget{proof:cumulative-from-monotone}{}
 \begin{prooflemma}[点ごとの上界から累積上界へ]\label{lem:monotone-witness-envelope}
@@ -734,37 +737,80 @@ Leanでは \leanname|prime_millerRabin_025_L67909025_criterion| がこの同値�
 従って有限集合の最大値を取れば結論を得る。
 \end{proof}
 
-\paragraph{二つの判定上限を累積最大値に適用する}\hypertarget{proof:gaussian-cumulative-cutoff}{}
+\paragraph{三つの全域上限を累積最大値に適用する}\hypertarget{proof:gaussian-cumulative-cutoff}{}
 図~\ref{fig:oeis-mr-bounds}では、判定上限を累積最大値と比較する。
 そのために、まず判定上限が非減少であることを示す。二次上限 \(B_d\) は \(L\ge0\) で非減少である。Gaussian 補正を含む式 \(G\) については、\(L>0\) で \(G(L)/L^2=c-(53/4)e^{-(L/11000)^2}/L\) が非減少である（\hyperlink{proof:gaussian-cutoff-ratio}{指数因子と分母の比較}）。従って
 \[
 F(L)=\max\{2,L^2\max\{1/4,G(L)/L^2\}\}
 \]
-は非減少である。内側の最大値が正であり、\(L^2\) も増加するためである。
+は非減少となる。内側の最大値が正で、\(L^2\) も増加するからである。
 第~\ref{sec:fixed-short}節で示すように \(B_*\) も非減少なので、三つの関数の最小値も非減少である。主定理の点ごとの上界に補題~\ref{lem:monotone-witness-envelope}を適用すると、GRH の下で
 \[
 Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N),B_*(\log N)\}\qquad(N\ge9)
 \]
 を得る。
 
+同様に、系~\ref{cor:mr-sinc}から \(B_d\) を \(B_{d_s}\) に置き換えられる。
+また \(9\le N\le\exp(\MRConditionalFiniteLimit)\) なら、系~\ref{cor:mr-027-buthe}から
+\(Q_{\mathrm{MR}}(N)\le\max\{2,0.27(\log N)^2\}\) を得る。
 有限分類を使う基準上界と小入力での累積値は付録~\ref{proof:main-12}に示す。
 
-\paragraph{高域で係数を下げる場合}
-既存の累積上界を \(B(L)\) とする。
-\(T=\MRTailLimit\) 以上では係数 \(a_\infty=\MRTailCoefficient\) の二次上界を使う。
-\(L=\log N\ge T\) なら、\(\log n<T\) の入力は \(B(T)\) で覆える。
-\(T\le\log n\le L\) の入力には \(a_\infty(\log n)^2\le a_\infty L^2\) を使えるので、
+\paragraph{高域で係数を下げる場合}\hypertarget{proof:cumulative-steps}{}
+GRHの下で、\(\log n\ge T_i\) の奇合成数について
+\(q_{\mathrm{MR}}(n)\le a_i(\log n)^2\) が分かっても、
+\(\log n<T_i\) の入力で得た証人は累積最大値に残る。
+\(L=\log N\)、\(a_0=d\)、\(R_0(L)=B_d(L)\) と置く。
+Leanの \leanname|quadraticHistoryStep| に従い、下端 \(T_i\) の小さい順に
 \[
- Q_{\mathrm{MR}}(N)\le \min\{B(L),\max\{B(T),a_\infty L^2\}\}.
+ R_i(L)=\min\{R_{i-1}(L),\max\{R_{i-1}(T_i),a_iL^2\}\}
 \]
-ここで半直線上界とは、入口 \(U\) を定め、\(\log n\ge U\) を満たす奇合成数 \(n\) の最小棄却素数底を \(c(\log n)^2\) 以下に抑える評価をいう。
-Leanの \lean|cumulative_refined_bound| は、\(B_0(L)=\max\{2,\MRQuadraticCoefficient L^2\}\)
-を出発点とし、9件の半直線上界を入口の昇順に接続する。
-最初の係数 \(0.2700612758902\) は \(L\ge4\cdot10^{13}+1\) で入口までの上界を吸収する。
-最後の入口 \(T=\MRTailLimit\) では、その一つ前の半直線上界を使うと
-\(B(T)\le0.270061275889821752 T^2\) となる。
-\(L\ge10^{25}+7198367\) では \(a_\infty L^2\) がこの値に達するため、
-その二次式だけで累積最大値を抑えられる（\lean|cumulative_refined_tail_sharp|）。
-実数の上端 \(N\ge0\) に対して \(n\le N\) と \(n\le\lfloor N\rfloor\) は
-整数 \(n\) について同値なので、論文の \(Q_{\mathrm{MR}}(N)\) は
+と定める。\(\log n<T_i\) なら \(R_{i-1}(T_i)\) が、
+\(T_i\le\log n\le L\) なら \(a_iL^2\) がその入力を覆う。
+従って帰納的に \(Q_{\mathrm{MR}}(N)\le R_i(L)\) である。
+\(R_i\) は非減少で、\(L\le T_i\) では \(R_i(L)=R_{i-1}(L)\) となる。
+
+\Needspace{17\baselineskip}
+\leanname|cumulative_refined_bound| が使う九つの組 \((T_i,a_i)\) に対し、
+前の区間の上界を新しい二次式だけで覆えるまでの最小の整数増分を \(h_i\) とした\cite{MRFixedTail}。
+\[
+ \begin{array}{r|rcr}
+ \toprule
+ i&T_i&a_i&h_i\\
+ \midrule
+ \input{shared/cumulative-steps}\\
+ \bottomrule
+ \end{array}
+\]
+各行の計算には整数平方根を使った。正整数 \(x,y\) で \(a_{i-1}T_i^2/a_i=x/y\) と表す。
+整数 \(m\ge0\) に対して \(ym^2<x\) と \(m^2\le\lfloor(x-1)/y\rfloor\) は同値なので、
+\[
+ h_i=1+\left\lfloor\sqrt{\lfloor(x-1)/y\rfloor}\right\rfloor-T_i.
+\]
+この値と一つ小さい値を代入すると、次の二つの不等式を得る。
+\[
+ a_i(T_i+h_i-1)^2<a_{i-1}T_i^2\le a_i(T_i+h_i)^2.
+\]
+この計算で前の区間をすべて覆えることを確かめる。
+各行で \(T_i+h_i<T_{i+1}\)（\(i<9\)）かつ \(a_i<a_{i-1}\) である。
+初めは \(L\ge T_1\) で \(R_0(L)=a_0L^2\) であり、
+\(L\ge T_i\) で \(R_{i-1}(L)=a_{i-1}L^2\) とすれば
+\[
+ R_i(L)=\max\{a_{i-1}T_i^2,a_iL^2\}\qquad(L\ge T_i)
+\]
+となる。従って \(L\ge T_i+h_i\) で \(R_i(L)=a_iL^2\) となり、次の行の仮定も満たす。\(h_i\) の最小性はこの上界同士の比較に限る。
+
+最後の行では \(L\ge10^{25}+7198367\) なら \(Q_{\mathrm{MR}}(N)\le\MRTailCoefficient L^2\) となる。
+これはLeanの \leanname|cumulative_refined_tail_sharp| の閾値である。
+
+系~\ref{cor:mr-sinc}も使うときは \(a_0=d_s\) として \(R_0=B_{d_s}\) から始める。
+\(a_1>a_2>d_s>a_3\) なので、最初の二行は省ける。第3行で
+\[
+ a_3(T_3+31)^2<d_sT_3^2\le a_3(T_3+32)^2
+\]
+となり、必要な増分は63から32に減る。\(T_3+32<T_4\) なので第4行以降は変わらない。
+
+この比較と表の九つの増分は \mbox{\texttt{check-arithmetic.py --tail-steps}} で再計算できる。
+
+整数 \(n\) に対し \(n\le N\) と \(n\le\lfloor N\rfloor\) は同値なので、
+実数 \(N\ge9\) での \(Q_{\mathrm{MR}}(N)\) は
 Leanの \lean|cumulativeLeastPrime| を \(\lfloor N\rfloor\) に適用した値に等しい。

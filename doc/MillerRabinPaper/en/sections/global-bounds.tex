@@ -972,7 +972,7 @@ If \(N\ge9\), the range includes \(9\) and has at least one positive
 witness value. Take the maximum over the finite set.
 \end{proof}
 
-\paragraph{Applying the two primality cutoffs to the cumulative maximum}
+\paragraph{Applying the three global cutoffs to the cumulative maximum}
 \hypertarget{proof:gaussian-cumulative-cutoff}{}
 Figure~\ref{fig:oeis-mr-bounds} compares the primality cutoffs with the
 cumulative maximum. The quadratic cutoff \(B_d\) is nondecreasing
@@ -989,25 +989,76 @@ to the main theorem gives, under GRH,
 \[
 Q_{\mathrm{MR}}(N)\le\min\{F(\log N),B_d(\log N),B_*(\log N)\}\qquad(N\ge9).
 \]
+By the same argument, Corollary~\ref{cor:mr-sinc} permits replacing
+\(B_d\) by \(B_{d_s}\), and Corollary~\ref{cor:mr-027-buthe} gives
+\(Q_{\mathrm{MR}}(N)\le\max\{2,0.27(\log N)^2\}\) for
+\(9\le N\le\exp(\MRConditionalFiniteLimit)\).
 Appendix~\ref{proof:main-12} gives the baseline from the finite
 classification and the cumulative values for small inputs.
 
-\paragraph{Using the smaller coefficient in the tail}
-Let \(B(L)\) be the existing cumulative bound, and use the pointwise
-quadratic coefficient \(a_\infty=\MRTailCoefficient\) from \(T=\MRTailLimit\) onward.
-For \(L=\log N\ge T\), the bound \(B(T)\) covers inputs with \(\log n<T\).
-For \(T\le\log n\le L\), use \(a_\infty(\log n)^2\le a_\infty L^2\). Thus
+\paragraph{Using smaller coefficients in the tail}\hypertarget{proof:cumulative-steps}{}
+Suppose that under GRH we have \(q_{\mathrm{MR}}(n)\le a_i(\log n)^2\)
+for odd composites with \(\log n\ge T_i\). The cumulative maximum still
+includes inputs with \(\log n<T_i\). Put \(L=\log N\), \(a_0=d\) and
+\(R_0(L)=B_d(L)\). Following \leanname|quadraticHistoryStep| in Lean, take
+the thresholds \(T_i\) in increasing order and set
 \[
- Q_{\mathrm{MR}}(N)\le \min\{B(L),\max\{B(T),a_\infty L^2\}\}.
+ R_i(L)=\min\{R_{i-1}(L),\max\{R_{i-1}(T_i),a_iL^2\}\}.
 \]
-Here a tail bound with threshold \(U\) bounds the least rejecting prime base by \(c(\log n)^2\) for every odd composite \(n\) with \(\log n\ge U\).
-In Lean, \lean|cumulative_refined_bound| starts with
-\(B_0(L)=\max\{2,\MRQuadraticCoefficient L^2\}\) and incorporates nine tail bounds
-in order of increasing entrance. The first coefficient, \(0.2700612758902\),
-covers its entrance history at \(L\ge4\cdot10^{13}+1\). At the final entrance
-\(T=\MRTailLimit\), the preceding tail gives \(B(T)\le0.270061275889821752 T^2\).
-The term \(a_\infty L^2\) reaches this value by \(L=10^{25}+7198367\) and bounds
-the cumulative maximum from then on (\lean|cumulative_refined_tail_sharp|).
-For real \(N\ge0\),
-the conditions \(n\le N\) and \(n\le\lfloor N\rfloor\) are equivalent for integer \(n\),
-so \(Q_{\mathrm{MR}}(N)\) equals Lean's \lean|cumulativeLeastPrime| evaluated at \(\lfloor N\rfloor\).
+The term \(R_{i-1}(T_i)\) covers \(\log n<T_i\), and \(a_iL^2\) covers
+\(T_i\le\log n\le L\). Thus \(Q_{\mathrm{MR}}(N)\le R_i(L)\) by induction.
+Each \(R_i\) is nondecreasing and equals \(R_{i-1}\) on \(L\le T_i\).
+
+\Needspace{17\baselineskip}
+For the nine pairs \((T_i,a_i)\) in \leanname|cumulative_refined_bound|,
+let \(h_i\) be the least integer increase in \(L\) from \(T_i\) at which
+the new quadratic covers the bound for the preceding range~\cite{MRFixedTail}.
+\[
+ \begin{array}{r|rcr}
+ \toprule
+ i&T_i&a_i&h_i\\
+ \midrule
+ \input{shared/cumulative-steps}\\
+ \bottomrule
+ \end{array}
+\]
+To compute each row with integer square roots, write
+\(a_{i-1}T_i^2/a_i=x/y\) for positive integers \(x,y\).
+For an integer \(m\ge0\), we have \(ym^2<x\) exactly when
+\(m^2\le\lfloor(x-1)/y\rfloor\). Thus
+\[
+ h_i=1+\left\lfloor\sqrt{\lfloor(x-1)/y\rfloor}\right\rfloor-T_i.
+\]
+Substitution at this integer and its predecessor gives
+\[
+ a_i(T_i+h_i-1)^2<a_{i-1}T_i^2\le a_i(T_i+h_i)^2.
+\]
+To see why these comparisons suffice, observe that \(T_i+h_i<T_{i+1}\)
+for \(i<9\) and that \(a_i<a_{i-1}\) throughout.
+Initially \(R_0(L)=a_0L^2\) for \(L\ge T_1\). If
+\(R_{i-1}(L)=a_{i-1}L^2\) for \(L\ge T_i\), then
+\[
+ R_i(L)=\max\{a_{i-1}T_i^2,a_iL^2\}\qquad(L\ge T_i).
+\]
+Hence \(R_i(L)=a_iL^2\) for \(L\ge T_i+h_i\), proving the hypothesis for the next row. Minimality of \(h_i\)
+concerns only this comparison of bounds.
+
+For \(L\ge10^{25}+7198367\) the last row gives
+\(Q_{\mathrm{MR}}(N)\le\MRTailCoefficient L^2\).
+This is the threshold in Lean's \leanname|cumulative_refined_tail_sharp|.
+
+With Corollary~\ref{cor:mr-sinc} we can instead start at \(a_0=d_s\)
+with \(R_0=B_{d_s}\). Since \(a_1>a_2>d_s>a_3\), the first two rows
+can be skipped. In the third row we have
+\[
+ a_3(T_3+31)^2<d_sT_3^2\le a_3(T_3+32)^2.
+\]
+This reduces the increment from 63 to 32. Since \(T_3+32<T_4\), the
+remaining increments are unchanged.
+
+To reproduce the table and this comparison, run
+\mbox{\texttt{check-arithmetic.py --tail-steps}}.
+
+For integer \(n\), the conditions \(n\le N\) and \(n\le\lfloor N\rfloor\)
+are equivalent. Thus for real \(N\ge9\), \(Q_{\mathrm{MR}}(N)\) equals
+Lean's \lean|cumulativeLeastPrime| evaluated at \(\lfloor N\rfloor\).

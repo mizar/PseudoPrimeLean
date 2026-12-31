@@ -1,56 +1,48 @@
 \subsection{係数と適用範囲の一覧}\label{ux4fc2ux6570ux3068ux9069ux7528ux7bc4ux56f2ux306eux4e00ux89a7}
 
-\(L=\log n\) とする。公開定理、定理~\ref{thm:D}、定理~\ref{thm:E} を組み合わせた掲載表は次のとおりである。「全域」は \(\log n\ge8\) の追加条件も不要であることを表す。
+GRHを仮定し、奇合成数 \(n\) に対して \(L=\log n\) と置く。
+主定理~\ref{thm:fixed-short}の対数補正を使うと、一様Korselt三素数積を含むすべての型で
+\[
+ \begin{aligned}
+ 8\le L\le66.401 &\quad\Longrightarrow\quad q_{\mathrm{MR}}(n)\le 4L^2/25,\\
+ 8\le L\le129.003 &\quad\Longrightarrow\quad q_{\mathrm{MR}}(n)<L^2/5
+ \end{aligned}
+\]
+が成り立つ。実際、\(2<0.16\cdot8^2\) であり、\(g_*\) は単調増加する。
+従って、有理数で評価した \(g_*(66.401)<0.15999912\) と
+\(g_*(129.003)<0.19999977\) から結論を得る。
+付録~\ref{app:coefficient-intervals}に計算方法と次の格子点での値を示す。
+この二つの上界には、同付録で扱う追加区間の検算は不要である。
 
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2400}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2800}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2400}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2400}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-型
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\(L\ge8\) の基本上界
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-係数 \(4/25\) を保証する範囲
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-係数 \(1/5\) 以下を保証する範囲
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\(\Omega=2\)：\(p^2,pq\) & \(L^2/4\) & この解析経路では未確定 & この解析経路では未確定 \\
-\(\Omega=3\)：\(p^3,p^2q\) & \(L^2/4\) & この解析経路では未確定 & この解析経路では未確定 \\
-\(\Omega=3\)：平方自由、非 Korselt & \(L^2/4\) & \(20\le L\le44\) & \(18\le L\le99\) \\
-\(\Omega=3\)：非一様 Korselt & \(L^2/4\) & \(20\le L\le44\) & \(18\le L\le99\) \\
-\(\Omega=3\)：一様 Korselt & \(L\le\MRQuarterLimit{}\) では \(L^2/4\)、\(L>\MRQuarterLimit{}\) では \(0.27006127589021L^2\) & この解析経路では未確定 & この解析経路では未確定 \\
-\(\Omega=4\)：全体 & \(L^2/4\) & \(20\le L\le44\) & \(18\le L\le99\) \\
-\(\Omega=4\)：平方自由、非 Korselt または付値非一様 & \((4/25)L^2\) & 全域 & 全域 \\
-\(\Omega\ge5\) & \(4L^2/\Omega^2\le(4/25)L^2\) & 全域 & 全域 \\
-\end{longtable}
+\begin{table}[htbp]
+\centering
+\caption{型ごとに併用できる上界。適用できるもののうち最小の値を使う。}
+\label{tab:factorization-cutoffs}
+\begin{tabular}{@{}p{.50\linewidth}p{.24\linewidth}p{.20\linewidth}@{}}
+\toprule
+型 & 上界 & 範囲\\
+\midrule
+すべての奇合成数 & \(L^2/4\) & \(8\le L\le\MRQuarterLimit\)\\
+一様Korselt三素数積以外 & \(L^2/4\) & \(L\ge8\)\\
+一様Korselt三素数積 & \(d_sL^2\) & \(L>\MRQuarterLimit\)\\
+平方自由な \(\Omega=4\) で、Korseltの整除条件が破れるか \(2\) 進付値が一様でないもの
+ & \(4L^2/25\) & 全域\\
+\(\Omega\ge5\) & \(4L^2/\Omega^2\) & 全域\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-特に、非例外の平方自由三素数積と \(\Omega=4\) 全体に共通する、\(L\ge8\) で定義する表示用の係数関数として
+表の最初の3行では、定理~\ref{thm:F}、非例外型の定理~\ref{thm:C}、系~\ref{cor:mr-sinc}を順に使う。
+さらに \(8\le L\le\MRConditionalFiniteLimit\) では、系~\ref{cor:mr-027-buthe}から
+\(0.27L^2\) も使える。最後の2行は付録~\ref{app:additional-coefficients}で扱う
+素因子数と局所障害の評価による。
+第1行の一様型に用いる有理比較と、係数 \(0.250\) の各上端との関係は
+付録~\ref{app:quarter-certificates}に示す。
 
-\begin{equation}
-\begin{gathered}
-q_{\mathrm{MR}}(n)\le c(L)L^2,\\[3pt]
-c(L)=
-\begin{cases}
-\dfrac4{25},&20\le L\le44,\\
-\dfrac15,&18\le L<20\ \text{または}\ 44<L\le99,\\
-\dfrac14,&8\le L<18\ \text{または}\ 99<L
-\end{cases}
-\end{gathered}
-\end{equation}
-
-を得る。\(18\le L\le99\) の定理~\ref{thm:E} 自体は厳密な不等号 \(q_{\mathrm{MR}}(n)<L^2/5\) を与える。四素因子のうち全域 \(4/25\) が使える部分族では、その強い上界を優先する。
-
-定理~\ref{thm:D}と同じ型には、式~\eqref{eq:four-twenty-fifths-witness}から係数 \(4/25\) を \(20\le L\le221/5\) まで適用できる。さらに \(64/3\le L\le30\) では係数 \(9/64\)、\(200/9\le L\le24\) では係数 \(81/625\) が使える。これらは端点を厳密な有理比較で確かめた紙上の系である。
-
-低域での既知の無条件有限結果は第~\ref{sec:sequence-comparison}節に別表で示す。特に \([20,44]\) の範囲は既存有限探索の保証範囲に含まれる。
-
-この表は最適な全区間の確定を意味しない。「未確定」の欄はその係数の評価が偽という意味でもない。また、\(20\le L\le44\) の \(4/25\) を、全奇合成数に対する一律の係数と読まない。一様 Korselt 三素数積など、別の評価が必要な型が残る。
-
-一様三素数積にも、定理~\ref{thm:F} の四分の一評価と定理~\ref{thm:G} の全域 \(9090/33659\) 評価を明示的に適用する。全型に対する Gaussian 補正形と係数 \(9090/33659\) の上界は主定理~\ref{thm:J}に示す。
+非例外の平方自由三素数積と \(\Omega\ge4\) に対しては、定理~\ref{thm:D}・\ref{thm:E}からも
+それぞれ \([20,44]\)、\([18,99]\) で冒頭の評価を導ける。
+定理~\ref{thm:D}の対象には、式~\eqref{eq:four-twenty-fifths-witness}から
+係数 \(4/25\) を \(20\le L\le221/5\) まで適用できる。
+同じ端点の有理比較で、\([64/3,30]\) では係数 \(9/64\)、
+\([200/9,24]\) では係数 \(81/625\) まで下げられる。
+\([20,44]\) を含む無条件の有限探索については第~\ref{sec:sequence-comparison}節を参照されたい。
