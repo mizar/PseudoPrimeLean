@@ -74,14 +74,10 @@ private def clipRow (control : ℤ × ℤ × ℤ × ℤ) : Analysis.IntegerInter
 
 private theorem clip_row_contains (j : ℕ) :
     (clipRow (refinedSplineControls j)).Contains refinedMassScale (clipScore j) := by
-  have hA : refinedMassMomentA.Contains refinedMassScale (refinedWeightedMoment 0) :=
-    refined_mass_moment_interval (by decide) (by decide +kernel) (by decide +kernel)
-  have hB : refinedMassMomentB.Contains refinedMassScale (refinedWeightedMoment 1) :=
-    refined_mass_moment_interval (by decide) (by decide +kernel) (by decide +kernel)
-  have hC : refinedMassMomentC.Contains refinedMassScale (refinedWeightedMoment 2) :=
-    refined_mass_moment_interval (by decide) (by decide +kernel) (by decide +kernel)
-  have hD : refinedMassMomentD.Contains refinedMassScale (refinedWeightedMoment 3) :=
-    refined_mass_moment_interval (by decide) (by decide +kernel) (by decide +kernel)
+  have hA : refinedMassMomentA.Contains refinedMassScale (refinedWeightedMoment 0) := mass_moment_a
+  have hB : refinedMassMomentB.Contains refinedMassScale (refinedWeightedMoment 1) := mass_moment_b
+  have hC : refinedMassMomentC.Contains refinedMassScale (refinedWeightedMoment 2) := mass_moment_c
+  have hD : refinedMassMomentD.Contains refinedMassScale (refinedWeightedMoment 3) := mass_moment_d
   unfold clipRow clipScore
   rcases refinedSplineControls j with ⟨a, b, c, d⟩
   have ha := Analysis.IntegerInterval.scale_contains (k := max 0 (4 * a)) hA

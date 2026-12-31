@@ -44,7 +44,7 @@ private theorem gap_log_lower {s : ℝ} (hs : 55 ≤ s) (hU : s ≤ 62) :
   have hs₀ : 0 < s := (by norm_num only : (0 : ℝ) < 55).trans_le hs
   have h55 :=
     (Analysis.rationalLogIntervalCheck_sound
-        (show Analysis.rationalLogIntervalCheck (275 / 6 : ℚ) 6 32 3.82501 3.82502 = true by
+        (show Analysis.rationalLogIntervalCheck (275 / 6 : ℚ) 6 10 3.82501 3.82502 = true by
           decide +kernel)).1
   have h₁ : (3.82501 : ℝ) ≤ Real.log (275 / 6) := by
     simpa only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_ofScientific] using h55
@@ -62,7 +62,7 @@ private theorem gap_log_lower {s : ℝ} (hs : 55 ≤ s) (hU : s ≤ 62) :
 private theorem gap_exp_anchor : (5894250000000 : ℝ) ≤ Real.exp (58.81 / 2) := by
   have h :=
     (Analysis.rationalLogIntervalCheck_sound
-        (show Analysis.rationalLogIntervalCheck (5894250000000 : ℚ) 43 32 29.404 29.405 = true by
+        (show Analysis.rationalLogIntervalCheck (5894250000000 : ℚ) 43 12 29.404 29.405 = true by
           decide +kernel)).2
   apply (Real.log_le_iff_le_exp (by norm_num only : (0 : ℝ) < 5894250000000)).mp
   norm_num only [Rat.cast_ofNat, Rat.cast_ofScientific] at h ⊢
@@ -155,7 +155,7 @@ private theorem gap_cutoff_band {L : ℝ} (hL : 2 * 10 ^ 12 ≤ L) (hU : L ≤ 4
   have h₀ :=
     (Analysis.rationalLogIntervalCheck_sound
         (show
-          Analysis.rationalLogIntervalCheck ((0.27006127589021 : ℚ) * (2 * 10 ^ 12) ^ 2) 80 8 55
+          Analysis.rationalLogIntervalCheck ((0.27006127589021 : ℚ) * (2 * 10 ^ 12) ^ 2) 80 0 55
               56 =
             true
           by decide +kernel)).1
@@ -165,7 +165,7 @@ private theorem gap_cutoff_band {L : ℝ} (hL : 2 * 10 ^ 12 ≤ L) (hU : L ≤ 4
   have h₁ :=
     (Analysis.rationalLogIntervalCheck_sound
         (show
-          Analysis.rationalLogIntervalCheck ((0.27006127589021 : ℚ) * (4 * 10 ^ 13) ^ 2) 89 16 61
+          Analysis.rationalLogIntervalCheck ((0.27006127589021 : ℚ) * (4 * 10 ^ 13) ^ 2) 89 1 61
               62 =
             true
           by decide +kernel)).2
@@ -183,13 +183,13 @@ private theorem gap_cutoff_band {L : ℝ} (hL : 2 * 10 ^ 12 ≤ L) (hU : L ≤ 4
             (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hL₀.le hU 2) hc.le)).trans
         hhi⟩
 
-/-- The exact norm and a rational square-root enclosure put the mass
-margin strictly above the improved scalar cap. -/
+/-- The ratio 9562565 / 18401077 lies below the square root and above the
+threshold required by the mass comparison. Both inequalities are exact. -/
 private theorem gap_mass_margin :
     0.000000000001960 <
       (∫ u : ℝ, refinedSplineLinear u ^ 2) *
         (1.28285503593182889755 - 2 / (3 * Real.sqrt 0.27006127589021)) := by
-  let r : ℝ := 0.519674201678522810236260695
+  let r : ℝ := 9562565 / 18401077
   have hr : 0 < r := by norm_num only [r]
   have hs : r ≤ Real.sqrt 0.27006127589021 :=
     (Real.le_sqrt hr.le (by norm_num only)).mpr (by norm_num only [r])

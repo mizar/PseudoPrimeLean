@@ -58,14 +58,10 @@ private theorem mass_basis_contains :
         refinedWeightedMoment 3 * (x ^ 2 + 4 * x + 1)) := by
   let G := refinedMassScale
   let hG : 0 < G := by decide +kernel
-  have ha : refinedMassMomentA.Contains G (refinedWeightedMoment 0) :=
-    refined_mass_moment_interval (by decide) (by decide +kernel) (by decide +kernel)
-  have hb : refinedMassMomentB.Contains G (refinedWeightedMoment 1) :=
-    refined_mass_moment_interval (by decide) (by decide +kernel) (by decide +kernel)
-  have hc : refinedMassMomentC.Contains G (refinedWeightedMoment 2) :=
-    refined_mass_moment_interval (by decide) (by decide +kernel) (by decide +kernel)
-  have hd : refinedMassMomentD.Contains G (refinedWeightedMoment 3) :=
-    refined_mass_moment_interval (by decide) (by decide +kernel) (by decide +kernel)
+  have ha : refinedMassMomentA.Contains G (refinedWeightedMoment 0) := mass_moment_a
+  have hb : refinedMassMomentB.Contains G (refinedWeightedMoment 1) := mass_moment_b
+  have hc : refinedMassMomentC.Contains G (refinedWeightedMoment 2) := mass_moment_c
+  have hd : refinedMassMomentD.Contains G (refinedWeightedMoment 3) := mass_moment_d
   have hx := refined_mass_ratio_contains
   have h2 := Analysis.roundedProduct_contains hG hx hx
   have h3 := Analysis.roundedProduct_contains hG hx h2
