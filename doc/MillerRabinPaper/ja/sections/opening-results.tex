@@ -1,11 +1,11 @@
 \section*{主要成果と Lean での定式化}
 \label{sec:opening-results}
 
-奇数 \(n>1\) に対し、\(L=\ln n=\log n\) を自然対数とする。
-次の表の各行で、適用範囲内の \(n\) が素数であることと、
+奇数 \(n>1\) に対し、\(L=\ln n=\log n\) とおく。
+表の各行の範囲で、\(n\) が素数であることと、
 上限以下のすべての素数底で強Miller--Rabinテストを通過することは同値である。
-証明ではGRHを仮定として明示し、第~\ref{sec:grh-external}節で
-OAIの定理からこの仮定を導く。\cite{MROAI,R13}
+証人上界の証明で仮定するGRHは、公開定理の証明でOAIの定理から導く
+（第~\ref{sec:grh-external}節~\cite{MROAI,R13}）。
 
 \begin{center}
 \small\begin{tabular}{@{}lllc@{}}
@@ -62,12 +62,12 @@ Bütheの定理から導く。
 \(\to\) \hyperlink{proof:bit-simple}{ビット長別の上限}（表~\ref{tab:bit-counts}）。Leanの宣言は付録~\ref{app:mr-comparator}。 & \pageref{thm:prime-pass}\\
 \addlinespace[.65em]
 証明の流れ &
-\hyperref[sec:mr-proof-roadmap]{検査の実例と証明の見取り図}
+\hyperref[sec:mr-proof-roadmap]{検査例と証明の概要}
 \(\to\) \hyperref[sec:grh-assumption]{GRHの定式化}
-\(\to\) \hyperref[sec:ukt-details]{三素数積の実例と条件}。 & \pageref{sec:mr-proof-roadmap}\\
+\(\to\) \hyperref[sec:ukt-details]{三素数積の条件}。 & \pageref{sec:mr-proof-roadmap}\\
 \addlinespace[.65em]
 ERH と GRH &
-\hyperref[sec:grh-assumption]{臨界帯の零点条件} \(\to\) \hyperref[thm:grh-of-erh]{円分体への帰着} \(\to\) \hyperref[sec:grh-external]{OAI の定理と Lean の仮定}。 & \pageref{sec:grh-assumption}\\
+\hyperref[sec:grh-assumption]{臨界帯の零点} \(\to\) \hyperref[thm:grh-of-erh]{円分体への帰着} \(\to\) \hyperref[sec:grh-external]{OAIの定理から導くGRH}。 & \pageref{sec:grh-assumption}\\
 \addlinespace[.65em]
 二次係数 &
 \hyperref[thm:G]{二次上界}
@@ -84,8 +84,8 @@ Gaussian 補正 &
 \addlinespace[.65em]
 四分の一上界 &
 \hyperref[thm:C]{非例外型の全域上界}
-\(\to\) \hyperref[sec:quarter-uniform-intervals]{一様型の低域の接続}
-\(\to\) \hyperref[proof:main-10]{最後の階段区間と判定同値}。 & \pageref{thm:C}\\
+\(\to\) \hyperref[sec:quarter-uniform-intervals]{一様型の低域}
+\(\to\) \hyperref[proof:main-10]{最終区間と判定同値}。 & \pageref{thm:C}\\
 \addlinespace[.65em]
 固定した底集合 &
 \hyperref[proof:cumulative-bound]{最小証人と累積最大値の上界}

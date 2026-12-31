@@ -43,18 +43,29 @@ python -B doc/MillerRabinPaper/check-fixed-short.py
 \MRSourceLink{doc/MillerRabinPaper/REPRODUCIBILITY.md}{再現手順}では、
 この検算、保存したビルドの記録、外部カーネルでの検査を区別している。
 
-\paragraph{AIの利用}
-2026年9月から12月の作業記録によると、OpenAI Codexは通過する底を含む真部分群の構成を
-Leanで形式化し、三指標の同時評価と対数補正に必要な区間比較に取り組んだ。\cite{G6}
-研究者は、四分の一上界について一様Korselt三素数積の反例候補を優先して調べるよう指定した。
-過去の指示は作業記録から要約した。プロンプトの逐語記録は保存していない。
+\paragraph{研究の経緯とAIの利用}
+本研究は、著者がAIと共同でLamzouri、Li、Soundararajan（LLS）の論文の
+主要な評価をLeanで形式化する過程で始まった。\cite{B3,L1}
+奇合成数 \(n\) について、MRテストを通過する底の剰余類を含む
+単数群の真部分群を構成すれば、その外にある素数は \(n\) を棄却する。
+GRHの下でLLSの定理1.1を使い、\(p<(\log n)^2\) を満たす素因子 \(p\) がある場合と \(n<3000\) の場合を
+別に扱うと、\((\log n)^2\) までの素数底で足りる（第~\ref{sec:mr-prior-work}節）。
+そこで、決定的な素数判定の上限 \(\max\{2,C(\log n)^2\}\) について、
+GRHの下で係数 \(C\) を1からどこまで下げられるかを調べた。
 
-今回の改訂では、研究者がChebyshev関数の評価を指定し、Bachとの比較と
-Millerの決定的判定の位置づけを求めた。Codex（GPT-6）は日英の原稿とコミット済みの
-Lean宣言を照合し、既存の評価から二つの系を紙上で導いた。さらに検算コードを作成し、
-対数補正の証明を補い、図表を改訂した。
-研究者が示した最小証人の分布表については、公開一覧から最小証人を再計算し、
-表~\ref{tab:mr-distribution}の各行を照合した。
+2026年11月、AnthropicのLevent AlpögeはClaudeと共同で、RHとDirichlet \(L\) 関数の
+GRHのLean証明を公表した。\cite{AlpogeClaude,G1}
+同年12月にはOpenAIがDedekindゼータ関数のERHと、
+原始Dirichlet指標に対するGRHのLean証明を公表した。\cite{OAIERHPaper,MROAI}
+12月15日、当時の四つの判定定理にOpenAIのGRH定理を適用し、
+上限を変えずにGRHを仮定から外した。六つの判定定理が使うGRHの導出は
+第~\ref{sec:grh-external}節に示す。\cite{R13}
+
+OpenAI Codexを用いて、上の真部分群の構成、三つの二次指標の同時評価、
+対数補正に必要な区間比較をLeanで形式化した。\cite{G6}
+また、Codex（GPT-6）を用いて系~\ref{cor:mr-sinc}・\ref{cor:mr-027-buthe}を導き、
+有理数による検算コードを作成した。詳しくは
+\MRSourceLink{doc/MillerRabinPaper/research-summary.md}{研究過程の要約}を参照されたい。
 
 \subsection{数学的証明と実装状態}\label{ux6570ux5b66ux7684ux8a3cux660eux3068ux5b9fux88c5ux72b6ux614b}
 

@@ -56,25 +56,33 @@ Table~\ref{tab:fixed-short} directly from the step heights.
 The \MRSourceLink{doc/MillerRabinPaper/REPRODUCIBILITY.md}{reproduction guide}
 separates these checks from the archived build and external kernel checks.
 
-\paragraph{AI assistance}
-The project log for September through December 2026 records work by
-OpenAI Codex on the Lean construction of a proper subgroup containing
-the passing bases, the joint estimate for three characters and the
-interval comparisons for the logarithmic correction~\cite{G6}.
-For the quarter-square bound the researcher prioritized ruling out
-candidate counterexamples among uniform Korselt triples.
-This account of earlier instructions draws on the work log.
-No verbatim prompt history was kept.
+\paragraph{Origins of the project and AI assistance}
+This research grew out of the author's work with AI on formalizing
+results of Lamzouri, Li and Soundararajan (LLS) in Lean~\cite{B3,L1}.
+For an odd composite \(n\), a proper subgroup of the unit group contains
+all residue classes that pass the MR test. A prime outside it rejects \(n\).
+Under GRH, Theorem~1.1 of LLS gives the cutoff \((\log n)^2\) after
+separate treatment of prime factors \(p<(\log n)^2\) and \(n<3000\)
+(Section~\ref{sec:mr-prior-work}). This led to the question of how far
+below 1 we could take \(C\) in a deterministic primality test with cutoff
+\(\max\{2,C(\log n)^2\}\) under GRH.
 
-For this revision the researcher identified the Chebyshev estimates,
-requested comparison with Bach and emphasized the deterministic aim of
-Miller's original test. Codex (GPT-6) compared both manuscripts with the
-committed Lean declarations, derived two more corollaries on paper,
-wrote the rational checks, expanded the proof of the logarithmic
-correction and revised the figures and tables.
-For the distribution identified by the researcher, Codex recomputed
-the least witnesses from the public list and checked every row of
-Table~\ref{tab:mr-distribution}.
+In November 2026 Levent Alpöge of Anthropic, working with Claude,
+released Lean proofs of RH and GRH for Dirichlet \(L\)-functions~\cite{AlpogeClaude,G1}.
+In December OpenAI released Lean proofs of ERH for Dedekind zeta functions
+and GRH for primitive Dirichlet characters~\cite{OAIERHPaper,MROAI}.
+On December 15 we used OpenAI's GRH theorem to discharge the GRH
+hypothesis in the four primality criteria then available, preserving
+their cutoffs. Section~\ref{sec:grh-external} explains how all six
+criteria obtain GRH~\cite{R13}.
+
+We used OpenAI Codex to formalize the subgroup construction, the joint
+estimate for three quadratic characters and the interval comparisons
+for the logarithmic correction in Lean~\cite{G6}. We used Codex (GPT-6)
+to derive Corollaries~\ref{cor:mr-sinc} and~\ref{cor:mr-027-buthe} and
+to write the rational checks. The
+\MRSourceLink{doc/MillerRabinPaper/research-summary.md}{research summary}
+gives further details.
 
 \subsection{Mathematical proofs and implementation status}
 \label{ux6570ux5b66ux7684ux8a3cux660eux3068ux5b9fux88c5ux72b6ux614b}

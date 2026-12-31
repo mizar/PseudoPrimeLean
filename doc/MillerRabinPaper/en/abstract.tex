@@ -14,11 +14,10 @@ Gaussian and logarithmic corrections give the combined bound
 \end{aligned}
 \]
 For \(L\le\MRQuarterLimit\), the cutoff \(\max\{2,L^2/4\}\) also suffices.
-The proof combines bounds for primes outside a proper subgroup
-with explicit formulas for Dirichlet \(L\)-functions. We compare the
-resulting upper bounds on weighted sums over prime powers with lower
-bounds forced by the passing conditions. In Lean the external OAI library
-supplies the generalized Riemann hypothesis (GRH) used in the analysis.
-The public Lean criteria for the three displayed cutoffs and the finite
-quarter-square cutoff have no GRH hypothesis in their statements.
+We use bounds for primes outside a proper subgroup. For weighted sums
+over prime powers we compare lower bounds from the passing conditions
+with upper bounds from explicit formulas for Dirichlet \(L\)-functions.
+For odd \(k\)-bit inputs \(n>1\), \(\max\{2,\lfloor 0.13\,k^2\rfloor\}\) suffices. The analytic proofs of the witness bounds assume the generalized
+Riemann hypothesis (GRH). The proofs of the public Lean criteria
+discharge this assumption using a theorem from OpenAI's Lean library.
 \end{abstract}

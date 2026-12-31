@@ -2,7 +2,7 @@
 \section{一般化リーマン予想}\label{sec:grh}
 
 一般化リーマン予想（GRH）は、Dirichlet \(L\) 関数の\textbf{非自明零点}が臨界線という
-一本の縦線上にあるという予想である。零点とは関数の値が0になる点で、複素数 \(s=\sigma+it\)
+一本の縦線上にあるという命題である。零点とは関数の値が0になる点で、複素数 \(s=\sigma+it\)
 の実部 \(\sigma\) が横の位置を表す。臨界線は \(\sigma=1/2\) にある。非自明零点を区別するため、
 まず指標から \(\Re s>1\) で \(L\) 関数を定め、複素平面全体に有理型接続する。
 
@@ -524,7 +524,7 @@ OpenAI のプレプリント \emph{Arithmetic tensor geometry} \cite{OAIATG} は
 数論テンソル幾何による下界と、臨界線を外れる零点を仮定したときの上界が両立しない。定理1.1は全数体の ERH、系1.2は有限位数 Hecke \(L\) 関数の零点と Artin \(L\) 関数の零点・極の位置を与える。\(K=\mathbb Q\) で RH を得る。
 本稿の MR 判定で必要なのは Dirichlet 指標に対する結論である。
 
-\subsection{外部資料と GRH の仮定}\label{sec:grh-external}
+\subsection{OpenAIの定理からGRHを導く}\label{sec:grh-external}
 法 \(q\ge1\) の原始指標 \(\chi\) に対し、自明零点の集合 \(T_\chi\) を次のように書く。
 \[
  T_\chi=\begin{cases}
@@ -553,7 +553,11 @@ OpenAI のプレプリント \emph{Arithmetic tensor geometry} \cite{OAIATG} は
 OAI の \lean|generalized_riemann_hypothesis| は、法1を含む正の法の原始指標について非自明零点の実部を \(1/2\) とする定理である。\cite{MROAI}
 ライブラリの \lean|OAIGRH| は同じ量化と自明零点の除外条件を使う。
 \lean|oai_grh_iff_grh| は、自明零点の整数集合を複素数へ写した条件と照合し、\(\mathcal G\) との同値を示す。\cite{G3}
-比較課題の解答でこの同値の順方向を適用したものが付録~\ref{app:mr-comparator}の \lean|grh| である。五つの判定定理はいずれも呼び出し側に GRH の証明を求めない。
+ライブラリの証人上界と判定定理は \(\mathcal G\) を仮定する。
+比較課題の解答では、この同値の順方向をOAIの定理に適用して
+\(\mathcal G\) の証明 \lean|grh| を得る（付録~\ref{app:mr-comparator}）。
+底9の対数による判定と四つの主定理ではこの証明をライブラリの定理に渡す。
+命題~\ref{prop:bit-criterion}では、こうして得た主定理~\ref{thm:I}を用いる。
 
 \paragraph{零点条件を証人の上界に使う}
 原始指標について \(\mathcal G\) を用いると、非自明零点を \(\rho=\tfrac12+i\gamma\) と書ける。

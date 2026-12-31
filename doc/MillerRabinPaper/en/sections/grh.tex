@@ -518,7 +518,7 @@ The resulting geometric lower bound contradicts the upper bound that would follo
 Theorem~1.1 gives ERH over all number fields. Corollary~1.2 locates the zeros of finite-order Hecke \(L\)-functions and the zeros and poles of Artin \(L\)-functions in the strip. Taking \(K=\mathbb Q\) gives RH.
 The MR criteria use the conclusion for Dirichlet characters.
 
-\subsection{External references and the GRH hypothesis}\label{sec:grh-external}
+\subsection{Deriving GRH from the OpenAI theorem}\label{sec:grh-external}
 For a primitive character \(\chi\) of modulus \(q\ge1\), write \(T_\chi\) for the following set of trivial zeros.
 \[
  T_\chi=\begin{cases}
@@ -547,7 +547,12 @@ The definition \lean|oaiTrivialZeros| gives the integer set \(T_\chi\). The prop
 The OAI theorem \lean|generalized_riemann_hypothesis| places every nontrivial zero on the critical line for primitive characters of positive modulus, including modulus one~\cite{MROAI}.
 The library proposition \lean|OAIGRH| repeats its quantifiers and exclusion of trivial zeros.
 The equivalence \lean|oai_grh_iff_grh| identifies this exclusion with the complex image of the integer set of trivial zeros used in \(\mathcal G\)~\cite{G3}.
-The forward implication gives the private proof \lean|grh| in Appendix~\ref{app:mr-comparator}. None of the five public criteria requires a GRH argument from the caller.
+The library's witness bounds and primality criteria assume \(\mathcal G\).
+The Comparator solution applies the forward implication to the OAI
+theorem to obtain a proof \lean|grh| of \(\mathcal G\)
+(Appendix~\ref{app:mr-comparator}). The base-nine criterion and the
+four main theorems pass this proof to the library theorems.
+Proposition~\ref{prop:bit-criterion} then uses Main Theorem~\ref{thm:I}.
 
 \paragraph{From the zero condition to a witness bound}
 Under \(\mathcal G\), each nontrivial zero of a primitive character's
