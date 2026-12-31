@@ -14,9 +14,9 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-! # Miller–Rabin primality criterion challenges
 
-This file states four primality criteria for Lake's comparator. They use the
-base-nine logarithmic cutoff, the Gaussian-corrected cutoff, the quadratic cutoff with
-coefficient `0.27006127589021`, and the quarter-square cutoff for `log n ≤ 679.09025`.
+This file states six primality criteria for Lake's comparator. They include cutoffs in terms
+of the natural logarithm, a cutoff using only the bit length, and the quarter-square cutoff
+for `log n ≤ 679.09025`.
 The comparator checks each criterion against the solution using the strong test below.
 -/
 
@@ -100,6 +100,16 @@ theorem prime_millerRabin_027006127589021_criterion {n : ℕ} (hn : 1 < n) (ho :
         p.Prime →
           (p : ℝ) ≤ max 2 (0.27006127589021 * Real.log n ^ 2) →
           IsStrongMillerRabinProbablePrime n p) ↔
+      n.Prime := by
+  sorry
+
+/-- For odd n with 2^(k-1) < n < 2^k, primality is equivalent
+to passing every prime base up to max 2 (13*k^2/100) with natural division.
+The refined logarithmic criterion supplies the forward direction. The bit-length
+hypothesis keeps all tested bases below n for the prime acceptance direction. -/
+theorem prime_millerRabin_criterion_of_lt_two_pow {n k : ℕ} (hk1 : 2 ^ (k - 1) < n) (hk : n < 2 ^ k)
+    (ho : Odd n) :
+    (∀ p : ℕ, p.Prime → p ≤ max 2 (k * k * 13 / 100) → IsStrongMillerRabinProbablePrime n p) ↔
       n.Prime := by
   sorry
 
