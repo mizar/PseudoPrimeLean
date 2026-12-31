@@ -2100,10 +2100,147 @@ private def k131ShiftGammaCoeff (c : ℚ) (k : ℕ) : ℚ :=
           ((2 * i.val + 3 - j).choose k : ℚ) *
           14 ^ (2 * i.val + 3 - j - k)
 
-/-- The 32-term upper certificate shifted to coordinate 14 has strictly
-negative coefficients after adding twice the inverse polynomial. -/
+/-- One signed pair from the gamma series. The shift between its two
+positive denominators is less than one. -/
+private def gammaPair (j n : ℕ) : ℚ :=
+  -((-1 : ℚ) ^ j / (13 / 32 + n) ^ (j + 1) + 1 / (35 / 32 + n) ^ (j + 1))
+
+/-- The first reciprocal power majorizes the positive part of a pair.
+Its consecutive differences telescope over the remaining indices. -/
+private def gammaMajorant (j n : ℕ) : ℚ :=
+  1 / (13 / 32 + n : ℚ) ^ (j + 1)
+
+/-- For either parity, replacing the second denominator by the next
+first denominator bounds the pair from above by a first difference. -/
+private theorem gamma_pair_le (j n : ℕ) :
+    gammaPair j n ≤ gammaMajorant j n - gammaMajorant j (n + 1) := by
+  have h : 0 < (13 / 32 + n : ℚ) := add_pos_of_pos_of_nonneg (by norm_num only) (Nat.cast_nonneg _)
+  have h' : 0 < (35 / 32 + n : ℚ) := add_pos_of_pos_of_nonneg (by norm_num only) (Nat.cast_nonneg _)
+  rw [gammaPair, neg_add, ← neg_div, gammaMajorant, gammaMajorant, sub_eq_add_neg]
+  apply add_le_add
+  · apply div_le_div_of_nonneg_right _ (pow_nonneg h.le _)
+    exact (neg_le_abs _).trans_eq (abs_neg_one_pow (α := ℚ) j)
+  · apply neg_le_neg
+    apply one_div_le_one_div_of_le (pow_pos h' _)
+    apply pow_le_pow_left₀ h'.le
+    rw [Nat.cast_add, Nat.cast_one]
+    linarith only
+
+/-- Keep the zeroth pair and bound the sum from 1 to 31 by one reciprocal
+power. Dropping the last nonnegative term gives the stated upper bound. -/
+private theorem gamma_sum_le (j : ℕ) :
+    ∑ n ∈ Finset.range 32, gammaPair j n ≤ gammaPair j 0 + gammaMajorant j 1 := by
+  rw [Finset.sum_range_succ' (gammaPair j) 31, add_comm]
+  apply add_le_add_right
+  refine (Finset.sum_le_sum (fun n _ ↦ gamma_pair_le j (n + 1))).trans ?_
+  rw [Finset.sum_range_sub' (fun n ↦ gammaMajorant j (n + 1))]
+  exact
+    sub_le_self _
+      (div_nonneg zero_le_one (pow_nonneg (add_nonneg (by norm_num only) (Nat.cast_nonneg _)) _))
+
+/-- A single pair and the telescope replace the 32-term sum in degrees
+above zero. The constant and the odd-degree tail are unchanged. -/
+private def gammaShort (j : ℕ) : ℚ :=
+  if j = 0 then -13 / 5
+  else
+    (gammaPair j 0 + gammaMajorant j 1 + (if j % 2 = 0 then 0 else 1 / ((j : ℚ) * 31 ^ j))) /
+      2 ^ (j + 1)
+
+/-- The shorter expression bounds the original gamma entry before
+rounding. Its denominator is positive at every degree. -/
+private theorem gamma_le_short (j : ℕ) : k131GammaUpper j ≤ gammaShort j := by
+  rw [k131GammaUpper, gammaShort]
+  split
+  · exact le_refl _
+  · apply div_le_div_of_nonneg_right _ (pow_nonneg (by norm_num only) _)
+    exact add_le_add_left (gamma_sum_le j) _
+
+/-- Upper gamma ticks in sixty-fourths for degrees zero through nineteen.
+The checked range below excludes the default entry. -/
+private def gammaTicks (j : ℕ) : ℤ :=
+  [-166, 93, -122, 146, -181, 222, -274, 337, -414, 511, -628, 774, -951, 1172, -1441, 1775, -2183,
+        2688, -3307, 4072].getD
+    j 0
+
+/-- All twenty upward roundings are checked against the one-pair bound.
+Each argument used by the shifted polynomial is in the checked range. -/
+private theorem gamma_tick_le {j : ℕ} (hj : j < 20) :
+    k131GammaUpper j ≤ (gammaTicks j : ℚ) / 64 := by
+  have h : ∀ i : Fin 20, gammaShort i ≤ (gammaTicks i : ℚ) / 64 := by decide +kernel
+  exact (gamma_le_short j).trans (h ⟨j, hj⟩)
+
+/-- Integer units for the nine inverse coefficients at their common denominator.
+These units are also used for the scalar moment at the principal pole. -/
+private def inverseTicks : Fin 9 → ℕ :=
+  ![62574640128000, 90733228185600, 15662283436800, 24831206400, 4289026560, 94419360, 41344, 1368,
+    9]
+
+/-- Dividing the integer units by their common scale recovers each original
+inverse coefficient. The finite check does not use any gamma terms. -/
+private theorem inverse_ticks_eq :
+    ∀ i : Fin 9, inverseCoeffs i = (inverseTicks i : ℚ) / 375447840768000 := by decide +kernel
+
+/-- The numerator of the upper bound for one term of the shifted polynomial.
+The constant 2 adds 128 units at degree zero. Binomial coefficients use the
+multiplicative formula and the common denominator is 64 times the inverse scale. -/
+private def gammaShiftTerm (k : ℕ) (i : Fin 9) (j : ℕ) : ℤ :=
+  inverseTicks i * ((j.factorial : ℤ) * gammaTicks j + if j = 0 then 128 else 0) *
+    Nat.fast_choose (2 * i.val + 3) j *
+    Nat.fast_choose (2 * i.val + 3 - j) k *
+    14 ^ (2 * i.val + 3 - j - k)
+
+/-- The shift weights and the inverse coefficients are nonnegative. Thus an
+upper gamma tick also gives an upper bound after multiplying by these factors. -/
+private theorem gamma_shift_term_le (k : ℕ) (i : Fin 9) (j : ℕ) (hj : j < 20) :
+    inverseCoeffs i *
+        (((j.factorial : ℚ) * k131GammaUpper j + if j = 0 then 2 else 0) *
+          ((2 * i.val + 3).choose j : ℚ) *
+          ((2 * i.val + 3 - j).choose k : ℚ) *
+          14 ^ (2 * i.val + 3 - j - k)) ≤
+      (gammaShiftTerm k i j : ℚ) / (375447840768000 * 64) := by
+  rw [inverse_ticks_eq]
+  have ht := mul_le_mul_of_nonneg_left (gamma_tick_le hj) (Nat.cast_nonneg j.factorial)
+  have hh := add_le_add_left ht (if j = 0 then 2 else 0)
+  have hb := mul_le_mul_of_nonneg_right hh (Nat.cast_nonneg ((2 * i.val + 3).choose j))
+  have hc := mul_le_mul_of_nonneg_right hb (Nat.cast_nonneg ((2 * i.val + 3 - j).choose k))
+  have hd :=
+    mul_le_mul_of_nonneg_right hc
+      (pow_nonneg (by norm_num only : (0 : ℚ) ≤ 14) (2 * i.val + 3 - j - k))
+  have hi : 0 ≤ (inverseTicks i : ℚ) / 375447840768000 :=
+    div_nonneg (Nat.cast_nonneg _) (by norm_num only)
+  refine (mul_le_mul_of_nonneg_left hd hi).trans_eq ?_
+  simp only [gammaShiftTerm, Int.cast_mul, Int.cast_add, Int.cast_pow, Int.cast_ite, Int.cast_ofNat,
+    Int.cast_natCast, Int.cast_zero, Nat.choose_eq_fast_choose]
+  split <;> ring
+
+/-- Sum the integer upper numerators for a single output degree.
+The summation ranges are exactly the original nine shifted monomials. -/
+private def gammaShiftTicks (k : ℕ) : ℤ :=
+  ∑ i : Fin 9, ∑ j ∈ Finset.range (2 * i.val + 4 - k), gammaShiftTerm k i j
+
+/-- Every coefficient is bounded by its integer certificate divided by the
+common denominator. The degree restriction needed at each term follows
+from the nine input indices. -/
+private theorem gamma_shift_bound (k : ℕ) :
+    k131ShiftGammaCoeff 2 k ≤ (gammaShiftTicks k : ℚ) / (375447840768000 * 64) := by
+  simp only [k131ShiftGammaCoeff, gammaShiftTicks, Int.cast_sum, Finset.sum_div, Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro i _
+  apply Finset.sum_le_sum
+  intro j hj
+  apply gamma_shift_term_le
+  exact
+    (Finset.mem_range.mp hj).trans_le
+      ((Nat.sub_le _ _).trans ((by decide : ∀ u : Fin 9, 2 * u.val + 4 ≤ 20) i))
+
+/-- The signed integer numerators are strictly negative in all twenty degrees.
+The checked positive denominator transports the comparison to the 32-term bound. -/
 private theorem k131_gamma_shift_check : ∀ k : Fin 20, k131ShiftGammaCoeff 2 k < 0 := by
-  decide +kernel
+  have h : ∀ k : Fin 20, gammaShiftTicks k < 0 := by decide +kernel
+  intro k
+  exact
+    (gamma_shift_bound k).trans_lt
+      (div_neg_of_neg_of_pos (Int.cast_lt_zero.mpr (h k)) (by norm_num only))
 
 /-- The real high-degree coefficients are bounded by the rational
 32-term certificate, with the integral remainder used at odd degrees. -/
@@ -3429,11 +3566,92 @@ private def k131SymCoeff (m n k : ℕ) : ℚ :=
   | 0, j + 1 | j + 1, 0 => if k = j then 1 / (j.factorial : ℚ) else 0
   | m + 1, n + 1 => k131OnePoleCoeff (m + 1) (n + 1) k + k131OnePoleCoeff (n + 1) (m + 1) k
 
+/-- Separate the contribution of the first pole. At a zero second order
+only the coefficient at degree m − 1 survives, as in the one-pole profile. -/
+private def leftPole (m n k : ℕ) : ℚ :=
+  match n with
+  | 0 => if m = k + 1 then 1 / (k.factorial : ℚ) else 0
+  | n + 1 => k131OnePoleCoeff m (n + 1) k
+
+/-- An order at most k contributes nothing to degree k, including the boundary
+with zero second order. This supplies the zero terms in the recurrence. -/
+private theorem left_pole_zero {m k : ℕ} (n : ℕ) (h : m ≤ k) : leftPole m n k = 0 := by
+  cases n with
+  | zero => exact ite_eq_right (Nat.ne_of_lt (Nat.lt_succ_of_le h))
+  | succ n => exact ite_eq_right (Nat.not_lt.mpr h)
+
+/-- For positive orders, writing m = k + a + 1 removes the truncated
+subtractions. The numerator is the binomial coefficient for the two excess orders. -/
+private theorem left_pole_pos (k a n : ℕ) :
+    leftPole (k + a + 1) (n + 1) k =
+      ((a + n).choose n : ℚ) / ((k.factorial : ℚ) * (27 / 8 : ℚ) ^ (a + n + 1)) := by
+  have h : k + a + 1 + (n + 1) = k + (a + n + 2) := by ring
+  rw [leftPole, k131OnePoleCoeff, ite_eq_left (Nat.lt_succ_of_le (Nat.le_add_right k a)), h,
+    Nat.add_sub_cancel_left, Nat.add_sub_cancel, Nat.succ_sub_one, Nat.succ_sub_one]
+
+/-- The first active order gives the single boundary term for every n.
+For a positive second order this uses the diagonal binomial coefficient. -/
+private theorem left_pole_edge (k n : ℕ) :
+    leftPole (k + 1) n k = 1 / ((k.factorial : ℚ) * (27 / 8 : ℚ) ^ n) := by
+  cases n with
+  | zero => rw [leftPole, ite_eq_left rfl, pow_zero, mul_one]
+  | succ n => rw [left_pole_pos k 0 n, Nat.zero_add, Nat.choose_self, Nat.cast_one]
+
+/-- With k fixed, Pascal's identity gives one step for each pole.
+The boundary rows reduce to a single binomial coefficient equal to one. -/
+private theorem left_pole_step (m n k : ℕ) :
+    leftPole (m + 1) (n + 1) k = (leftPole m (n + 1) k + leftPole (m + 1) n k) / (27 / 8) := by
+  rcases lt_or_ge m k with h | h
+  · rw [left_pole_zero _ (Nat.succ_le_of_lt h), left_pole_zero _ h.le,
+      left_pole_zero _ (Nat.succ_le_of_lt h), add_zero, zero_div]
+  obtain ⟨a, rfl⟩ := Nat.le.dest h
+  cases a with
+  | zero =>
+    change leftPole (k + 1) (n + 1) k = (leftPole k (n + 1) k + leftPole (k + 1) n k) / _
+    rw [left_pole_edge, left_pole_zero _ (le_refl k), zero_add, left_pole_edge, pow_succ, div_div,
+      mul_assoc]
+  | succ
+    a =>
+    change
+      leftPole (k + (a + 1) + 1) (n + 1) k =
+        (leftPole (k + a + 1) (n + 1) k + leftPole (k + (a + 1) + 1) n k) / _
+    rw [left_pole_pos k (a + 1) n, left_pole_pos k a n]
+    cases n with
+    | zero =>
+      have hn : k + (a + 1) + 1 ≠ k + 1 := fun e ↦
+        (Nat.ne_of_gt (Nat.lt_succ_of_le (Nat.le_add_right k a))) (Nat.succ.inj e)
+      rw [leftPole, ite_eq_right hn, add_zero (_ : ℚ), Nat.add_zero, Nat.add_zero,
+        Nat.choose_zero_right, Nat.choose_zero_right, pow_succ, div_div, mul_assoc]
+    | succ n =>
+      rw [left_pole_pos k (a + 1) n, Nat.succ_add a (n + 1), Nat.add_succ a n, Nat.succ_add a n,
+        Nat.choose_succ_succ (a + n).succ n, Nat.cast_add, ← add_div, add_comm _ (_ : ℚ), pow_succ,
+        div_div, mul_assoc]
+
+/-- Summing the two one-sided contributions recovers the symmetric coefficient
+also when one or both orders vanish. -/
+private theorem sym_coeff_split (m n k : ℕ) :
+    k131SymCoeff m n k = leftPole m n k + leftPole n m k := by
+  cases m <;> cases n
+  · rw [k131SymCoeff, left_pole_zero _ (Nat.zero_le k), zero_add]
+  · rw [k131SymCoeff, left_pole_zero _ (Nat.zero_le k), zero_add, leftPole]
+    split
+    · next h => rw [h, ite_eq_left rfl]
+    · next h => rw [ite_eq_right (fun he ↦ h (Nat.succ.inj he).symm)]
+  · rw [k131SymCoeff, left_pole_zero _ (Nat.zero_le k), add_zero, leftPole]
+    split
+    · next h => rw [h, ite_eq_left rfl]
+    · next h => rw [ite_eq_right (fun he ↦ h (Nat.succ.inj he).symm)]
+  · rfl
+
+/-- Each side of the symmetric profile satisfies the same Pascal recurrence.
+Adding the identities proves all thousand entries without enumerating triples. -/
 private theorem k131_sym_coeff_recur :
     ∀ (m n k : Fin 10),
       k131SymCoeff (m.val + 1) (n.val + 1) k =
         (k131SymCoeff m (n.val + 1) k + k131SymCoeff (m.val + 1) n k) / (27 / 8) := by
-  decide +kernel
+  intro m n k
+  rw [sym_coeff_split, sym_coeff_split, sym_coeff_split, left_pole_step, left_pole_step]
+  ring
 
 private theorem k131_sym_profile_coeff (m n : ℕ) (hm : m ≤ 10) (hn : n ≤ 10) (u : ℝ) :
     k131SymmetricProfile (27 / 16) m n u =
@@ -3473,12 +3691,56 @@ private theorem k131_sym_profile_coeff (m n : ℕ) (hm : m ≤ 10) (hn : n ≤ 1
     simp only [h, div_mul_eq_mul_div, ← Finset.sum_div, add_mul, Finset.sum_add_distrib]
     ring
 
+/-- On a diagonal the two one-pole contributions coincide. Clearing their
+positive denominators leaves the factorial identity for a binomial coefficient. -/
+private theorem sym_diag_factor (m k : ℕ) (hk : k ≤ m) :
+    k131SymCoeff (m + 1) (m + 1) k =
+      ((2 * m - k).factorial : ℚ) * (27 / 16 : ℚ) ^ k /
+        ((k.factorial : ℚ) * ((m - k).factorial : ℚ) * 2 ^ (2 * m - k) * (m.factorial : ℚ) *
+          (27 / 16 : ℚ) ^ (2 * m + 1)) := by
+  have hd : 2 * m - k = m + (m - k) := by rw [two_mul, Nat.add_sub_assoc hk]
+  have hle : m ≤ 2 * m - k := hd.symm ▸ Nat.le_add_right _ _
+  have hc := Nat.choose_mul_factorial_mul_factorial hle
+  rw [show 2 * m - k - m = m - k by rw [hd, Nat.add_sub_cancel_left]] at hc
+  have hkm : k ≤ 2 * m :=
+    hk.trans
+      (by
+        rw [two_mul]; exact Nat.le_add_right _ _)
+  have hs : m + 1 + (m + 1) - k = 2 * m - k + 2 := by
+    rw [show m + 1 + (m + 1) = 2 * m + 2 by ring, Nat.sub_add_comm hkm]
+  have hpow : 2 * m + 1 = 2 * m - k + 1 + k := by
+    rw [Nat.add_right_comm _ 1 k, Nat.sub_add_cancel hkm]
+  rw [k131SymCoeff, k131OnePoleCoeff, ite_eq_left (Nat.lt_succ_of_le hk), hs, Nat.add_sub_cancel,
+    Nat.succ_sub_one, Nat.succ_sub_one, ← add_div, ← hc, Nat.cast_mul, Nat.cast_mul]
+  have hf (n : ℕ) : (n.factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
+  apply
+    (div_eq_div_iff (mul_ne_zero (hf k) (pow_ne_zero _ (by norm_num only : (27 / 8 : ℚ) ≠ 0)))
+        (mul_ne_zero
+          (mul_ne_zero
+            (mul_ne_zero (mul_ne_zero (hf k) (hf _))
+              (pow_ne_zero _ (by norm_num only : (2 : ℚ) ≠ 0)))
+            (hf m))
+          (pow_ne_zero _ (by norm_num only : (27 / 16 : ℚ) ≠ 0)))).mpr
+  rw [show (27 / 8 : ℚ) = 2 * (27 / 16) by norm_num only, mul_pow, hpow, pow_add (27 / 16 : ℚ) _ k,
+    pow_succ (2 : ℚ) (2 * m - k)]
+  ring
+
+/-- Specializing the diagonal formula at m = 9 − i removes the common
+gamma factor without dividing by it. Terms beyond the degree are zero. -/
 private theorem k131_sym_diagonal_coeff :
     ∀ (i : Fin 9) (k : Fin 10),
       gammaCoeffs i / 2 * k131SymCoeff (10 - i.val) (10 - i.val) k =
         if k.val < 10 - i.val then fourierTerm i k / 2 else 0 := by
-  unfold fourierTerm
-  decide +kernel
+  intro i k
+  have hi :=
+    (by decide : ∀ j : Fin 9, 10 - j.val = 9 - j.val + 1 ∧ 19 - 2 * j.val = 2 * (9 - j.val) + 1) i
+  rw [hi.1]
+  by_cases h : k.val < 9 - i.val + 1
+  · rw [ite_eq_left h, sym_diag_factor _ _ (Nat.lt_succ_iff.mp h)]
+    dsimp only [fourierTerm]
+    rw [hi.2]
+    ring
+  · rw [ite_eq_right h, k131SymCoeff, k131OnePoleCoeff, ite_eq_right h, add_zero, mul_zero]
 
 private def k131FourierCoeff (k : ℕ) : ℚ :=
   ∑ i : Fin 9, if k < 10 - i.val then fourierTerm i k else 0

@@ -13,9 +13,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131CoeffCheck
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Constants
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Polynomials
 import Mathlib.Tactic
-import PseudoPrime.Analysis.ExponentialDyadic
-meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
-meta import PseudoPrime.Analysis.ExponentialDyadic
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianExpTicks
 
 /-! # Endpoint estimates for the two main K131 tail polynomials -/
 
@@ -30,10 +28,7 @@ private theorem left_endpoint_log :
   have hy : (465644807 / 400000 : ℝ) = ((465644807 / 400000 : ℚ) : ℝ) := by
     norm_num only [Rat.cast_div, Rat.cast_ofNat]
   rw [hy]
-  constructor
-  · apply Analysis.le_twice_log_of_exp
-    dyadic_interval [prec := 100]
-  · apply Analysis.twice_log_le_of_exp <;> dyadic_interval [prec := 100]
+  exact twice_log_sound (n := 12) (by decide : 0 < (2 : ℕ) ^ 62) (by decide +kernel)
 
 private theorem right_endpoint_log :
     2 * Real.log (1036273 / 250) ∈
@@ -42,10 +37,7 @@ private theorem right_endpoint_log :
   have hy : (1036273 / 250 : ℝ) = ((1036273 / 250 : ℚ) : ℝ) := by
     norm_num only [Rat.cast_div, Rat.cast_ofNat]
   rw [hy]
-  constructor
-  · apply Analysis.le_twice_log_of_exp
-    dyadic_interval [prec := 100]
-  · apply Analysis.twice_log_le_of_exp <;> dyadic_interval [prec := 100]
+  exact twice_log_sound (n := 12) (by decide : 0 < (2 : ℕ) ^ 62) (by decide +kernel)
 
 private def endpointVariationTerm (C : ℕ → ℚ) (a b : ℚ) (j : ℕ) : ℚ :=
   (if 0 ≤ C j then C j else 0) * (b ^ j - a ^ j)
@@ -201,8 +193,7 @@ private theorem tail_poly27_degree : gaussianK131TailPoly27.natDegree ≤ 19 := 
 
 private def tailPoly27LinearUpper {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) : ℚ :=
   poly27LinearUpper s k c +
-    prefactorLinearUpper
-      (∑ i ∈ s, c i * tailInterceptDelta * shiftedCoeff 20 inverseCoeff (9 / 4) (k i)) +
+    prefactorLinearUpper (∑ i ∈ s, c i * tailInterceptDelta * inverseShift (9 / 4) (k i)) +
     inverseLinearUpper s k (fun i ↦ c i * tailInterceptDelta * gaussianK131Amplitude)
 
 private theorem tail_poly27_linear_le {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) :
@@ -217,7 +208,7 @@ private theorem tail_poly27_linear_le {ι : Type*} (s : Finset ι) (k : ι → �
     (shiftPoly gaussianK131InversePoly (9 / 4)).coeff j =
       (shiftedCoeff 20 inverseCoeff (9 / 4) j : ℝ) := by
     simpa only [Rat.cast_div, Rat.cast_ofNat] using coeff_shift_inverse (9 / 4) j
-  rw [tailPoly27LinearUpper, Rat.cast_add, Rat.cast_add]
+  simp only [tailPoly27LinearUpper, inverse_fast_eq, Rat.cast_add]
   refine le_trans (le_of_eq ?_) (add_le_add (add_le_add h₁ h₂) h₃)
   simp only [gaussianK131TailPoly27, Polynomial.coeff_add, Polynomial.coeff_C_mul, hs,
     coeff_shifted_inverse, Rat.cast_sum, Rat.cast_mul, Finset.mul_sum, ← Finset.sum_add_distrib]

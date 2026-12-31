@@ -53,14 +53,39 @@ private theorem rounded27_sound (j : Fin 20) :
     (tail_poly27_linear_le {j.val} id (fun _ ↦ -1)).trans (Rat.cast_le.mpr (rounded27_check j))
   simpa only [Finset.sum_singleton, id_eq, Rat.cast_neg, Rat.cast_one, neg_one_mul] using h
 
+/-- Sum the translated integer numerators before restoring the shared
+denominator. Indices below j contribute zero by the binomial formula. -/
 private def roundedShift (table : Fin 20 → ℤ) (a : ℚ) (j : ℕ) : ℚ :=
-  ∑ k : Fin 20, roundedCoeff table k * (a ^ (k.val - j) * (k.val.choose j : ℚ))
+  let z :=
+    ∑ k : Fin 20,
+      if j ≤ k.val then
+        table k * a.num ^ (k.val - j) * (a.den : ℤ) ^ (19 - (k.val - j)) *
+          ((k.val.descFactorial j / j.factorial : ℕ) : ℤ)
+      else 0
+  (z : ℚ) / (1000000000000000000 * (a.den : ℚ) ^ 19)
+
+/-- The integer transform gives exactly the old shifted coefficient.
+The binomial factors and the decimal scale are unchanged in every cell. -/
+private theorem rounded_shift_eq (table : Fin 20 → ℤ) (a : ℚ) (j : ℕ) :
+    roundedShift table a j =
+      ∑ k : Fin 20, roundedCoeff table k * (a ^ (k.val - j) * (k.val.choose j : ℚ)) := by
+  dsimp only [roundedShift]
+  rw [Int.cast_sum, Finset.sum_div]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  split
+  · have he : k.val - j ≤ 19 := (Nat.sub_le k.val j).trans (Nat.le_pred_of_lt k.isLt)
+    simp only [Int.cast_mul, Int.cast_pow, Int.cast_natCast,
+      ← Nat.choose_eq_descFactorial_div_factorial]
+    exact rescale_power _ _ _ a he
+  · rename_i hk
+    rw [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hk), Nat.cast_zero, mul_zero, mul_zero,
+      Int.cast_zero, zero_div]
 
 private theorem rounded_shift_sound {P : Polynomial ℝ} (hP : P.natDegree < 20) {table : Fin 20 → ℤ}
     (h : ∀ k : Fin 20, -P.coeff k.val ≤ (roundedCoeff table k : ℝ)) {a : ℚ} (ha : 0 ≤ a) (j : ℕ) :
     -((shiftPoly P (a : ℝ)).coeff j) ≤ (roundedShift table a j : ℝ) := by
   rw [shifted_coeff_neg_eq hP, ← Fin.sum_univ_eq_sum_range]
-  simp only [roundedShift, Rat.cast_sum]
+  rw [rounded_shift_eq, Rat.cast_sum]
   apply Finset.sum_le_sum
   intro k _
   simp only [Rat.cast_mul, Rat.cast_pow, Rat.cast_natCast, shiftedNegWeight, Rat.cast_neg]

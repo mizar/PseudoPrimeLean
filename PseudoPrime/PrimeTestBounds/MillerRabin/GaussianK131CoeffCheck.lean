@@ -12,8 +12,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Constants
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK131Reflection
 import PseudoPrime.Analysis.PositiveTaylorTransport
 import PseudoPrime.Analysis.ExponentialTaylorRatio
-import PseudoPrime.Analysis.ExponentialFixedPointUpperBounds
-import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianDirectMiddleExp
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianExpTicks
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic
 
@@ -498,123 +497,10 @@ private theorem gram_cast (j : Fin 4) : gram j = (gramRat j : ℝ) := by
   · change (-13 / 1250 : ℝ) = ((-13 / 1250 : ℚ) : ℝ)
     norm_num only [Rat.cast_div, Rat.cast_neg, Rat.cast_ofNat]
 
-/-- Working scale for the range-reduced exponential computed by the row checker. -/
+/-- Working scale for the 21 range-reduced exponentials. The 19-term check
+below proves that these internal ticks suffice for the recorded 22 decimal places. -/
 private def expTickScale : ℕ :=
-  10 ^ 32
-
-/-- Accumulate each Taylor term once and keep the sum of the preceding terms. -/
-private def expTaylorAccum (next : ℕ → ℕ → ℕ) (initial : ℕ) : ℕ → ℕ × ℕ
-  | 0 => (initial, 0)
-  | j + 1 =>
-    let p := expTaylorAccum next initial j
-    (next j p.1, p.2 + p.1)
-
-/-- The accumulator agrees with the term recurrence and its partial sum. -/
-private theorem exp_taylor_accum_eq (next : ℕ → ℕ → ℕ) (f : ℕ → ℕ)
-    (hf : ∀ j, f (j + 1) = next j (f j)) (n : ℕ) :
-    expTaylorAccum next (f 0) n = (f n, ∑ j ∈ Finset.range n, f j) := by
-  induction n with
-  | zero => simp only [expTaylorAccum, Finset.range_zero, Finset.sum_empty]
-  | succ n ih => simp only [expTaylorAccum, ih, Finset.sum_range_succ, hf]
-
-/-- Round the next scaled Taylor term down by natural division. -/
-private def expLowerStep (a b j x : ℕ) : ℕ :=
-  x * a / (b * (j + 1))
-
-/-- Round the next scaled Taylor term up by ceiling division. -/
-private def expUpperStep (a b j x : ℕ) : ℕ :=
-  (x * a + b * (j + 1) - 1) / (b * (j + 1))
-
-/-- The scaled lower and upper Taylor sums at the reduced nonnegative argument. -/
-private def expTickSeed (a b : ℕ) : Analysis.IntegerInterval :=
-  let L := expTaylorAccum (expLowerStep a b) expTickScale 24
-  let U := expTaylorAccum (expUpperStep a b) expTickScale 24
-  ⟨L.2, (U.2 + 2 * U.1 : ℕ)⟩
-
-/-- The shared recurrence computes the existing lower and upper Taylor sums. -/
-private theorem exp_tick_seed_eq (a b : ℕ) :
-    expTickSeed a b =
-      ⟨Analysis.expFixedPointLowerSum a b expTickScale 24,
-        Analysis.expFixedPointUpperSum a b expTickScale 24⟩ := by
-  have hl :=
-    exp_taylor_accum_eq (expLowerStep a b) (Analysis.expFixedPointLowerTerm a b expTickScale)
-      (fun _ ↦ rfl) 24
-  have hu :=
-    exp_taylor_accum_eq (expUpperStep a b) (Analysis.expFixedPointUpperTerm a b expTickScale)
-      (fun _ ↦ rfl) 24
-  change expTaylorAccum (expLowerStep a b) expTickScale 24 = _ at hl
-  change expTaylorAccum (expUpperStep a b) expTickScale 24 = _ at hu
-  simp only [expTickSeed, hl, hu, Analysis.expFixedPointLowerSum, Analysis.expFixedPointUpperSum]
-
-/-- At a reduced argument at most one, the 24-term integer sums enclose the exponential. -/
-private theorem exp_tick_seed_sound (a b : ℕ) (hb : 0 < b) (h : (a : ℝ) / b ≤ 1) :
-    (expTickSeed a b).Contains expTickScale (Real.exp ((a : ℝ) / b)) := by
-  have hs : (0 : ℝ) < expTickScale := Nat.cast_pos.mpr (by decide)
-  have hsize : ((a : ℝ) / b) / (24 + 1 : ℕ) ≤ 1 / 2 := by
-    norm_num only at *
-    linarith only [h]
-  exact
-    ⟨(div_le_iff₀ hs).mpr
-        (by
-          simpa only [exp_tick_seed_eq, Int.cast_natCast, mul_comm] using
-            Analysis.expFixedPointLowerSum_le_exp a b expTickScale 24),
-      (le_div_iff₀ hs).mpr
-        (by
-          simpa only [exp_tick_seed_eq, Int.cast_natCast, mul_comm] using
-            Analysis.expFixedPointUpperSum_ge_exp a b expTickScale 24 hb hsize)⟩
-
-/-- Enclose a nonnegative rational argument by raising the reduced enclosure to the 64th power. -/
-private def expPositiveTicks (t : ℚ) : Analysis.IntegerInterval :=
-  gaussianMidExpFold expTickScale 64 ⟨expTickScale, expTickScale⟩
-    (expTickSeed t.num.natAbs (64 * t.den))
-
-/-- For a rational argument in [0,16], the binary interval evaluation encloses its exponential. -/
-private theorem exp_positive_ticks_sound {t : ℚ} (ht : 0 ≤ t) (htmax : t ≤ 16) :
-    (expPositiveTicks t).Contains expTickScale (Real.exp (t : ℝ)) := by
-  have hnum : 0 ≤ t.num := Rat.num_nonneg.mpr ht
-  have hden : 0 < 64 * t.den := Nat.mul_pos (by decide) t.den_pos
-  have htR : (t : ℝ) ≤ 16 := by exact_mod_cast htmax
-  have hx : (t.num.natAbs : ℝ) / ((64 * t.den : ℕ) : ℝ) = (t : ℝ) / 64 := by
-    rw [← Int.cast_natCast, Int.natAbs_of_nonneg hnum]
-    simp only [Nat.cast_mul, Nat.cast_ofNat, Rat.cast_def, div_div]
-    rw [mul_comm (64 : ℝ)]
-  have hseed :=
-    exp_tick_seed_sound t.num.natAbs (64 * t.den) hden
-      (by
-        rw [hx]; linarith only [htR])
-  have hG : (0 : ℤ) < (expTickScale : ℤ) := by decide
-  have hs : (0 : ℝ) < expTickScale := Nat.cast_pos.mpr (by decide)
-  have hone : (Analysis.IntegerInterval.mk expTickScale expTickScale).Contains expTickScale 1 := by
-    simp only [Analysis.IntegerInterval.Contains, Int.cast_natCast, div_self hs.ne', le_refl,
-      and_self]
-  have hf := gaussian_mid_exp_fold_contains hG 64 hone hseed
-  have he : (64 : ℝ) * ((t : ℝ) / 64) = (t : ℝ) := by
-    rw [mul_comm, div_mul_cancel₀ _ (by norm_num only)]
-  simpa only [expPositiveTicks, hx, one_mul, ← Real.exp_natCast_mul, Nat.cast_ofNat, he] using hf
-
-/-- Enclose a signed exponent, using a reciprocal for the negative case. -/
-private def expSignedTicks (t : ℚ) (I : Analysis.IntegerInterval) : Analysis.IntegerInterval :=
-  if 0 ≤ t then I else gaussianMidScaledInv expTickScale 1 I
-
-/-- For absolute argument at most 16 and positive input ticks, the signed enclosure is sound. -/
-private theorem exp_signed_ticks_sound {t : ℚ} (ht : |t| ≤ 16)
-    (hp : 0 < (expPositiveTicks |t|).lower) :
-    (expSignedTicks t (expPositiveTicks |t|)).Contains expTickScale (Real.exp (t : ℝ)) := by
-  unfold expSignedTicks
-  split
-  · rename_i h
-    rw [abs_of_nonneg h]
-    exact exp_positive_ticks_sound h ((le_abs_self t).trans ht)
-  · rename_i h
-    have hn : 0 ≤ -t := neg_nonneg.mpr (le_of_not_ge h)
-    have hh := exp_positive_ticks_sound hn ((neg_le_abs t).trans ht)
-    have hl : 0 < (expPositiveTicks (-t)).lower := by
-      simpa only [abs_of_neg (lt_of_not_ge h)] using hp
-    have hv :=
-      gaussian_mid_scaled_inv (by decide : (0 : ℤ) < (expTickScale : ℤ)) (by decide : (0 : ℤ) ≤ 1)
-        hl hh
-    rw [abs_of_neg (lt_of_not_ge h)]
-    simpa only [Int.cast_one, Rat.cast_neg, one_div, ← Real.exp_neg, neg_neg] using hv
+  10 ^ 31
 
 private def expRoundedRows : List (ℚ × ℕ) :=
   [(-729 / 64, 113009360431463080), (-243 / 32, 5035890497369525153),
@@ -634,14 +520,16 @@ private def expRoundScale : ℚ :=
 
 /-- Verify that the computed enclosure fits inside the recorded adjacent decimal ticks. -/
 private def expRoundValid (r : ℚ × ℕ) : Bool :=
-  let I := expPositiveTicks |r.1|
-  let J := expSignedTicks r.1 I
+  let I := gaussianExpTicks expTickScale 19 |r.1|
+  let J := expSignedTicks expTickScale r.1 I
   decide
     (|r.1| ≤ 16 ∧
       0 < I.lower ∧
       (r.2 : ℤ) * expTickScale ≤ J.lower * (10 ^ 22 : ℤ) ∧
       J.upper * (10 ^ 22 : ℤ) ≤ ((r.2 : ℤ) + 1) * expTickScale)
 
+/-- All 21 exponentials lie in their original pairs of adjacent output ticks.
+The kernel verifies each reduced Taylor enclosure and both outward comparisons. -/
 private theorem exp_rounded_valid : expRoundedRows.all expRoundValid = true := by decide +kernel
 
 /-- A checked decimal row encloses the exponential at its recorded argument. -/
@@ -649,7 +537,7 @@ private theorem exp_round_sound (r : ℚ × ℕ) (h : expRoundValid r = true) :
     (r.2 : ℝ) / expRoundScale ≤ Real.exp (r.1 : ℝ) ∧
       Real.exp (r.1 : ℝ) ≤ ((r.2 : ℝ) + 1) / expRoundScale := by
   obtain ⟨ht, hp, hlo, hhi⟩ := of_decide_eq_true h
-  obtain ⟨hl, hu⟩ := exp_signed_ticks_sound ht hp
+  obtain ⟨hl, hu⟩ := exp_signed_ticks_sound (by decide : 0 < expTickScale) 19 ht hp
   have hD : (0 : ℝ) < (10 : ℝ) ^ 22 := by norm_num only
   have hG : (0 : ℝ) < (expTickScale : ℝ) := Nat.cast_pos.mpr (by decide)
   have hloR := (Int.cast_le (R := ℝ)).mpr hlo
@@ -721,9 +609,93 @@ private theorem shifted_fourier_linear_le {ι : Type*} (s : Finset ι) (k : ι �
   simp only [neg_mul]
   ring
 
+/-- Sum the translated coefficient numerators at a single denominator.
+For a common multiple D of the source denominators, the last division is exact
+as a rational number. There is no rounding in this change of representation. -/
+private def fastShiftInt (d : ℕ) (c : ℕ → ℚ) (D : ℕ) (h : ℚ) (k : ℕ) : ℚ :=
+  let n :=
+    ∑ j ∈ Finset.Ico k d,
+      (c j).num * ((D / (c j).den : ℕ) : ℤ) * h.num ^ (j - k) * (h.den : ℤ) ^ (d - 1 - (j - k)) *
+        ((j.descFactorial k / k.factorial : ℕ) : ℤ)
+  (n : ℚ) / ((D : ℚ) * (h.den : ℚ) ^ (d - 1))
+
+/-- Moving the common denominator through one term recovers its exact coefficient.
+The divisibility assumption justifies natural division before the cast. -/
+private theorem rescale_coeff (x : ℚ) {D : ℕ} (hD : D ≠ 0) (hx : x.den ∣ D) :
+    (x.num : ℚ) * ((D / x.den : ℕ) : ℚ) / D = x := by
+  rw [Nat.cast_div hx (Nat.cast_ne_zero.mpr x.den_ne_zero), ← mul_div_assoc, mul_div_right_comm,
+    mul_div_cancel_right₀ _ (Nat.cast_ne_zero.mpr hD), Rat.num_div_den]
+
+/-- The factors clearing a power of h's denominator cancel for every exponent
+up to the chosen degree bound. Thus the binomial weight w remains exact. -/
+private theorem rescale_power (x d w h : ℚ) {e b : ℕ} (he : e ≤ b) :
+    x * h.num ^ e * (h.den : ℚ) ^ (b - e) * w / (d * (h.den : ℚ) ^ b) = x / d * (h ^ e * w) := by
+  have hn : (h.den : ℚ) ^ (b - e) ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr h.den_ne_zero)
+  have hd : d * (h.den : ℚ) ^ b = (d * (h.den : ℚ) ^ e) * (h.den : ℚ) ^ (b - e) := by
+    rw [mul_assoc, mul_comm ((h.den : ℚ) ^ e), pow_sub_mul_pow _ he]
+  rw [hd, mul_right_comm _ _ w, mul_div_mul_right _ _ hn, ← mul_assoc, ← div_mul_eq_mul_div, ←
+    div_mul_div_comm, ← div_pow, Rat.num_div_den, mul_assoc]
+
+/-- Integer evaluation computes the same binomial transform as the rational sum.
+Each term uses the same denominator and the usual descending-factorial formula. -/
+private theorem fast_shift_eq (d : ℕ) (c : ℕ → ℚ) (D : ℕ) (hD : D ≠ 0)
+    (hc : ∀ j : Fin d, (c j.val).den ∣ D) (h : ℚ) (k : ℕ) :
+    fastShiftInt d c D h k = shiftedCoeff d c h k := by
+  dsimp only [fastShiftInt, shiftedCoeff]
+  rw [Int.cast_sum, Finset.sum_div]
+  refine Finset.sum_congr rfl fun j hj ↦ ?_
+  have hu := (Finset.mem_Ico.mp hj).2
+  have he : j - k ≤ d - 1 := (Nat.sub_le j k).trans (Nat.le_pred_of_lt hu)
+  simp only [Int.cast_mul, Int.cast_pow, Int.cast_natCast,
+    ← Nat.choose_eq_descFactorial_div_factorial]
+  rw [rescale_power _ _ _ h he, rescale_coeff _ hD (hc ⟨j, hu⟩)]
+
+/-- Evaluate the inverse shift using the common denominator of its twenty
+coefficients. The resulting rational is used in the inverse Gram terms. -/
+private def inverseShift (h : ℚ) (k : ℕ) : ℚ :=
+  fastShiftInt 20 inverseCoeff 375447840768000 h k
+
+/-- Evaluate the ten-term Fourier shift at the common denominator.
+Both signs of the argument enter the Fourier Gram estimates. -/
+private def fourierShift (h : ℚ) (k : ℕ) : ℚ :=
+  fastShiftInt 10 fourierCoeff 790388283277393569708728320 h k
+
+/-- For the inverse polynomial, the least common denominator of the
+twenty coefficients lets every shift share a single rational division. -/
+private theorem inverse_fast_eq (h : ℚ) (k : ℕ) :
+    inverseShift h k = shiftedCoeff 20 inverseCoeff h k := by
+  unfold inverseShift
+  exact fast_shift_eq _ _ _ (by decide) (by decide +kernel) h k
+
+/-- For the Fourier polynomial, the ten denominator divisibilities certify
+the same integer evaluation for positive and negative shifts. -/
+private theorem fourier_fast_eq (h : ℚ) (k : ℕ) :
+    fourierShift h k = shiftedCoeff 10 fourierCoeff h k := by
+  unfold fourierShift
+  exact fast_shift_eq _ _ _ (by decide) (by decide +kernel) h k
+
+/-- A vanishing weight contributes zero. Degrees at least ten are also zero,
+since the translated Fourier polynomial has degree at most nine. -/
+private def weightedFourierShift (w h : ℚ) (k : ℕ) : ℚ :=
+  if k < 10 then if w = 0 then 0 else w / 2 * fourierShift h k else 0
+
+/-- The sparse coefficient check agrees with direct evaluation. For a high
+degree the sum for the translated coefficient has an empty index interval. -/
+private theorem weighted_fourier_eq (w h : ℚ) (k : ℕ) :
+    weightedFourierShift w h k = w / 2 * fourierShift h k := by
+  by_cases hk : k < 10
+  · rw [weightedFourierShift, ite_eq_left hk]
+    by_cases hw : w = 0
+    · rw [ite_eq_left hw, hw, zero_div, zero_mul]
+    · rw [ite_eq_right hw]
+  · rw [weightedFourierShift, ite_eq_right hk, fourier_fast_eq, shiftedCoeff,
+      Finset.Ico_eq_empty_of_le (Nat.le_of_not_gt hk), Finset.sum_empty, mul_zero]
+
+/-- Bound the pair of signed Fourier shifts after applying each weight.
+The two sums share the same degree and weight functions. -/
 private def fourierLinearUpper {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) (h : ℚ) : ℚ :=
-  shiftedFourierUpper h (∑ j ∈ s, c j / 2 * shiftedCoeff 10 fourierCoeff |h| (k j))
-    (∑ j ∈ s, c j / 2 * shiftedCoeff 10 fourierCoeff (-|h|) (k j))
+  shiftedFourierUpper h (∑ j ∈ s, weightedFourierShift (c j) |h| (k j))
+    (∑ j ∈ s, weightedFourierShift (c j) (-|h|) (k j))
 
 /-- The seven distinct shifts of the quadratic Gram part, including the diagonal. -/
 private def gramPairOffset : Fin 7 → ℚ :=
@@ -776,13 +748,13 @@ private theorem gram_fourier_linear_le {ι : Type*} (s : Finset ι) (k : ι → 
     have hh : |9 / 4 + offsetRat j| ≤ (7 : ℚ) := by
       rw [abs_le]
       exact ⟨by linarith only [(offset_bounds j).1], by linarith only [(offset_bounds j).2]⟩
-    simpa only [fourierLinearUpper, Rat.cast_mul, Rat.cast_neg] using
-      shifted_fourier_linear_le s k (fun r ↦ c r * -gramRat j) _ hh
+    simpa only [fourierLinearUpper, weighted_fourier_eq, fourier_fast_eq, Rat.cast_mul,
+      Rat.cast_neg] using shifted_fourier_linear_le s k (fun r ↦ c r * -gramRat j) _ hh
   · rw [Finset.sum_comm]
     apply Finset.sum_le_sum
     intro j _
     have hh : |gramPairOffset j| ≤ (7 : ℚ) := by fin_cases j <;> decide +kernel
-    simpa only [fourierLinearUpper, Rat.cast_mul] using
+    simpa only [fourierLinearUpper, weighted_fourier_eq, fourier_fast_eq, Rat.cast_mul] using
       shifted_fourier_linear_le s k (fun r ↦ c r * gramPairWeight j) _ hh
 
 private noncomputable def shiftedInverseCoeff (k : ℕ) : ℝ :=
@@ -797,11 +769,12 @@ private theorem coeff_shifted_inverse (k : ℕ) : shiftedInverse.coeff k = shift
 private def inverseLinearUpper {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) : ℚ :=
   ∑ j : Fin 4,
     expContributionUpper ((27 / 16) * offsetRat j)
-      (∑ r ∈ s, c r * (-gramRat j) * shiftedCoeff 20 inverseCoeff (-offsetRat j) (k r))
+      (∑ r ∈ s, c r * (-gramRat j) * inverseShift (-offsetRat j) (k r))
 
 private theorem inverse_linear_le {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) :
     (∑ r ∈ s, (c r : ℝ) * shiftedInverseCoeff (k r)) ≤ (inverseLinearUpper s k c : ℝ) := by
-  simp only [shiftedInverseCoeff, inverseLinearUpper, Finset.mul_sum, Rat.cast_sum, gram_cast]
+  simp only [shiftedInverseCoeff, inverseLinearUpper, inverse_fast_eq, Finset.mul_sum, Rat.cast_sum,
+    gram_cast]
   rw [Finset.sum_comm]
   apply Finset.sum_le_sum
   intro j _
@@ -935,7 +908,7 @@ private theorem coeff_k131_poly19 (k : ℕ) : gaussianK131Poly19.coeff k = poly1
 
 private def poly19LinearUpper {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) : ℚ :=
   let scale : ℚ := 519674 / 1000000
-  prefactorLinearUpper (∑ r ∈ s, c r * (-2 / scale) * shiftedCoeff 20 inverseCoeff (9 / 4) (k r)) +
+  prefactorLinearUpper (∑ r ∈ s, c r * (-2 / scale) * inverseShift (9 / 4) (k r)) +
     inverseLinearUpper s k (fun r ↦ c r * (-2 * gaussianK131Amplitude / scale)) +
     (∑ j ∈ Finset.range 10,
       momentGramWeight s k (fun r ↦ c r * -4) (19 / 16) 0 j * fourierCoeff j) +
@@ -966,7 +939,7 @@ private theorem poly19_linear_le {ι : Type*} (s : Finset ι) (k : ι → ℕ) (
     exact le_of_eq (by simpa only [Rat.cast_mul] using hf)
   have he := add_le_add (add_le_add (add_le_add h₁ h₂) hf') h₃
   dsimp only [scale] at he
-  simp only [poly19LinearUpper, Rat.cast_add]
+  simp only [poly19LinearUpper, inverse_fast_eq, Rat.cast_add]
   refine le_trans ?_ he
   apply le_of_eq
   simp only [coeff_k131_poly19, poly19Coeff, ha, moment_coeff_weights]
@@ -1015,7 +988,7 @@ private theorem coeff_poly19_tail (k : ℕ) (hk : 10 ≤ k) :
 
 private def poly19TailUpper {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) : ℚ :=
   let scale : ℚ := 519674 / 1000000
-  prefactorLinearUpper (∑ r ∈ s, c r * (-2 / scale) * shiftedCoeff 20 inverseCoeff (9 / 4) (k r)) +
+  prefactorLinearUpper (∑ r ∈ s, c r * (-2 / scale) * inverseShift (9 / 4) (k r)) +
     inverseLinearUpper s k (fun r ↦ c r * (-2 * gaussianK131Amplitude / scale))
 
 private theorem poly19_tail_le {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ)
@@ -1025,7 +998,7 @@ private theorem poly19_tail_le {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c 
   have h₁ :=
     prefactor_linear_le (∑ r ∈ s, c r * (-2 / scale) * shiftedCoeff 20 inverseCoeff (9 / 4) (k r))
   have h₂ := inverse_linear_le s k (fun r ↦ c r * (-2 * gaussianK131Amplitude / scale))
-  simp only [poly19TailUpper, Rat.cast_add]
+  simp only [poly19TailUpper, inverse_fast_eq, Rat.cast_add]
   refine le_trans ?_ (add_le_add h₁ h₂)
   apply le_of_eq
   simp only [scale, Rat.cast_sum, Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, Rat.cast_neg,
@@ -1035,24 +1008,78 @@ private theorem poly19_tail_le {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c 
   rw [coeff_poly19_tail _ (hk r hr)]
   ring
 
+/-- A row bound for each curvature coefficient transfers to every translated
+coefficient because the translation weights are nonnegative. No input
+coefficient is recomputed for different output degrees. -/
+private theorem weighted_curvature_le (P : Polynomial ℝ) (p : ℚ) (b : ℕ → ℚ)
+    (h :
+      ∀ j : Fin 20,
+        (∑ r : Fin 3, (curvatureWeight p j.val r : ℝ) * P.coeff (j.val + r.val)) ≤ (b j.val : ℝ))
+    (k : ℕ) :
+    (∑ r ∈ Finset.Ico k 20 ×ˢ (Finset.univ : Finset (Fin 3)),
+        ((translatedWeight r.1 k * curvatureWeight p r.1 r.2 : ℚ) : ℝ) * P.coeff (r.1 + r.2.val)) ≤
+      ((∑ j ∈ Finset.Ico k 20, translatedWeight j k * b j : ℚ) : ℝ) := by
+  rw [Finset.sum_product, Rat.cast_sum]
+  refine Finset.sum_le_sum fun j hj ↦ ?_
+  simp only [Rat.cast_mul, mul_assoc, ← Finset.mul_sum]
+  refine mul_le_mul_of_nonneg_left (h ⟨j, (Finset.mem_Ico.mp hj).2⟩) (Rat.cast_nonneg.mpr ?_)
+  unfold translatedWeight
+  exact
+    mul_nonneg (mul_nonneg (pow_nonneg (by norm_num only) _) (Nat.cast_nonneg _))
+      (pow_nonneg (by norm_num only) _)
+
+/-- Integer upper endpoints for the twenty curvature coefficients before
+translation. All magnitudes fit in 48 bits. The certificate below checks
+each coefficient independently, including the transition at degree 10. -/
+private def ticks19 (j : Fin 20) : ℤ :=
+  ![67183756, -1344871726, 12866894527, -77635936576, 336469905201, -1154057699786, 3357794072816,
+      -8495011197055, 18558824848055, -35088223241326, 59499410116106, -95010811637655,
+      143483585202752, -193589141742192, 217422490615575, -192801844290625, 129136602556979,
+      -61392603169049, 18392075155590, -324341691953]
+    j
+
+/-- Restore the dyadic scale for degree j. Higher degrees need more
+fractional bits because the shift by 14 amplifies their error. -/
+private def bound19 (j : ℕ) : ℚ :=
+  if h : j < 20 then (ticks19 ⟨j, h⟩ : ℚ) / 2 ^ min 77 (4 * j + 4) else 0
+
+/-- Compute a rational upper bound for the three curvature terms at j.
+At degree 10 and above, the lower-degree polynomial has vanished. -/
+private def row19 (j : ℕ) : ℚ :=
+  let index := fun r : Fin 3 ↦ j + r.val
+  let weight := curvatureWeight (19 / 8) j
+  if 10 ≤ j then poly19TailUpper Finset.univ index weight
+  else poly19LinearUpper Finset.univ index weight
+
+/-- Each recorded dyadic value bounds its three-term rational enclosure.
+Verify the rows separately so no shifted sum expands their computations. -/
+private theorem row19_check (j : Fin 20) : row19 j.val ≤ bound19 j.val := by
+  fin_cases j <;> decide +kernel
+
+/-- Bound the curvature coefficient before the translation by 14.
+Use the tail formula only where all three indices exceed its cutoff. -/
+private theorem row19_le (j : Fin 20) :
+    (∑ r : Fin 3,
+        (curvatureWeight (19 / 8) j.val r : ℝ) * gaussianK131Poly19.coeff (j.val + r.val)) ≤
+      (bound19 j.val : ℝ) := by
+  refine le_trans ?_ (Rat.cast_le.mpr (row19_check j))
+  dsimp only [row19]
+  split
+  · rename_i hj
+    exact poly19_tail_le _ _ _ fun r _ ↦ hj.trans (Nat.le_add_right _ _)
+  · exact poly19_linear_le _ _ _
+
+/-- Translate the previously checked upper coefficients to degree k.
+All weights are nonnegative so rounding each row upward is sufficient. -/
 private def dominantCoreUpper (k : ℕ) : ℚ :=
-  let s := Finset.Ico k 20 ×ˢ (Finset.univ : Finset (Fin 3))
-  let index := fun r : ℕ × Fin 3 ↦ r.1 + r.2.val
-  let weight := fun r : ℕ × Fin 3 ↦ translatedWeight r.1 k * curvatureWeight (19 / 8) r.1 r.2
-  if 10 ≤ k then poly19TailUpper s index weight else poly19LinearUpper s index weight
+  ∑ j ∈ Finset.Ico k 20, translatedWeight j k * bound19 j
 
 private theorem dominant_core_le (k : ℕ) :
     (∑ r ∈ Finset.Ico k 20 ×ˢ (Finset.univ : Finset (Fin 3)),
         ((translatedWeight r.1 k * curvatureWeight (19 / 8) r.1 r.2 : ℚ) : ℝ) *
           gaussianK131Poly19.coeff (r.1 + r.2.val)) ≤
       (dominantCoreUpper k : ℝ) := by
-  unfold dominantCoreUpper
-  split
-  · rename_i hk
-    apply poly19_tail_le
-    intro r hr
-    exact hk.trans ((Finset.mem_Ico.mp (Finset.mem_product.mp hr).1).1.trans (Nat.le_add_right _ _))
-  · exact poly19_linear_le _ _ _
+  exact weighted_curvature_le _ _ _ row19_le k
 
 private def dominantCoeffUpper (k : ℕ) : ℚ :=
   dominantCoreUpper k + 2 ^ 24 * k131ExpUpperCoeff k * 3 ^ k
@@ -1465,13 +1492,46 @@ private def savedGammaMoment : List ℚ :=
     796883 / 90599378688000, 1129 / 1942676736000, 41 / 1283582361600, 1 / 731867136000,
     1 / 35129622528000]
 
-/-- Verify each complete backward row once. -/
-private theorem saved_inverse_moment_eq :
-    momentSuffix inverseCoeff (19 / 16) 20 0 = savedInverseMoment := by decide +kernel
+/-- Test the local moment equations from the first index k. Each entry uses
+the following stored value, or zero at the end. No suffix is recomputed. -/
+private noncomputable def momentSteps (c : ℕ → ℚ) (a : ℚ) : ℕ → List ℚ → Bool
+  | _, [] => true
+  | k, x :: xs => decide (c k + ((k : ℚ) + 1) * xs.getD 0 0 = x * a) && momentSteps c a (k + 1) xs
 
-/-- Verify the complete Gamma backward row before the coefficient checks. -/
+/-- For nonzero a the local test recovers the original divided expression.
+It permits either sign of input and of the next moment. -/
+private theorem moment_step_eq {a u v w x : ℚ} (ha : a ≠ 0) (h : u + v * w = x * a) :
+    u / a + v / a * w = x := by
+  rw [div_mul_eq_mul_div, ← add_div]
+  exact (div_eq_iff ha).mpr h
+
+/-- Induct on the stored list, rewriting the tail before using the local
+equation. The length argument fixes the last index and excludes omissions. -/
+private theorem moment_steps_eq (c : ℕ → ℚ) {a : ℚ} (ha : a ≠ 0) (k : ℕ) (xs : List ℚ)
+    (h : momentSteps c a k xs = true) : momentSuffix c a xs.length k = xs := by
+  induction xs generalizing k with
+  | nil => rfl
+  | cons x xs ih =>
+    rw [momentSteps] at h
+    obtain ⟨hx, ht⟩ := Bool.and_eq_true_iff.mp h
+    rw [List.length_cons, momentSuffix, ih (k + 1) ht]
+    exact congrArg (fun y ↦ y :: xs) (moment_step_eq ha (of_decide_eq_true hx))
+
+/-- The twenty stored inverse moments satisfy the local equations through
+the last entry. This fixes the input to the prefactor for every index. -/
+private theorem saved_inverse_moment_eq :
+    momentSuffix inverseCoeff (19 / 16) 20 0 = savedInverseMoment := by
+  exact
+    moment_steps_eq inverseCoeff (a := 19 / 16) (div_ne_zero (by decide) (by decide)) 0
+      savedInverseMoment (by decide +kernel)
+
+/-- The twenty stored gamma moments have the same terminal convention and
+use their own differentiated inputs. -/
 private theorem saved_gamma_moment_eq :
-    momentSuffix gammaInputRat (19 / 16) 20 0 = savedGammaMoment := by decide +kernel
+    momentSuffix gammaInputRat (19 / 16) 20 0 = savedGammaMoment := by
+  exact
+    moment_steps_eq gammaInputRat (a := 19 / 16) (div_ne_zero (by decide) (by decide)) 0
+      savedGammaMoment (by decide +kernel)
 
 /-- The stored inverse row provides the original moment at every index. -/
 private theorem inverse_moment_ready :
@@ -1548,9 +1608,108 @@ private def poly27PrefCoeff (k : ℕ) : ℚ :=
         List ℚ).getD
     k 0
 
-/-- Check each stored prefactor coefficient against the cached formula. -/
-private theorem poly27_pref_check (k : Fin 20) : poly27PrefCoeff k.val = poly27PrefReady k.val := by
+/-- Linearity allows a shared set of weights w to be applied once to three
+coefficient rows. The two multipliers may have either sign. -/
+private theorem sum_shift_weights (s : Finset ℕ) (a b : ℚ) (x y z w : ℕ → ℚ) :
+    (∑ j ∈ s, (a * x j - b * (y j + z j)) * w j) =
+      a * (∑ j ∈ s, x j * w j) - b * ((∑ j ∈ s, y j * w j) + (∑ j ∈ s, z j * w j)) := by
+  simp only [sub_mul, mul_assoc, add_mul, Finset.sum_sub_distrib, Finset.sum_add_distrib,
+    ← Finset.mul_sum]
+
+/-- The exact factor for the inverse polynomial in the original prefactor. -/
+private noncomputable def prefactorWeight : ℚ :=
+  -2 * (123 / 10) / (519674 / 1000000) +
+    486361785475175632772883470102367621 / 1000000000000000000000000000000000000
+
+/-- Combine the inverse and the two verified moment rows before translation.
+The coefficients of the shifted polynomial are evaluated below. -/
+private noncomputable def prefactorRow (j : ℕ) : ℚ :=
+  prefactorWeight * inverseCoeff j - 3 * (savedInverseMoment.getD j 0 + gammaRemainderReady j)
+
+/-- A single shift of the linear combination has all three original shifted
+values with the correct signs. The data are used only at indices below 20. -/
+private theorem prefactor_row_eq (k : ℕ) :
+    shiftedCoeff 20 prefactorRow (9 / 4) k = poly27PrefReady k := by
+  exact
+    sum_shift_weights (Finset.Ico k 20) prefactorWeight 3 inverseCoeff
+      (fun j ↦ savedInverseMoment.getD j 0) gammaRemainderReady
+      (fun j ↦ (9 / 4) ^ (j - k) * (j.choose k : ℚ))
+
+/-- Express the e-th power of 9/4 with a common denominator for degrees up to 19.
+The missing power of four is an exact factor and costs no rounding. -/
+private theorem shift_prefactor_term (x d w : ℚ) {e : ℕ} (h : e ≤ 19) :
+    x * 9 ^ e * w * 4 ^ (19 - e) / (d * 4 ^ 19) = x / d * ((9 / 4) ^ e * w) := by
+  have hn : (4 : ℚ) ^ (19 - e) ≠ 0 := pow_ne_zero _ (by decide)
+  have hd : d * 4 ^ 19 = (d * 4 ^ e) * 4 ^ (19 - e) := by
+    rw [mul_assoc, mul_comm ((4 : ℚ) ^ e), pow_sub_mul_pow _ h]
+  rw [hd, mul_div_mul_right _ _ hn, div_pow, ← mul_div_right_comm ((9 : ℚ) ^ e), div_mul_div_comm,
+    mul_assoc x]
+
+/-- Common denominator for the 20 unshifted rational coefficients. -/
+private noncomputable def prefactorDen : ℤ :=
+  2509067671746290150160954715333241189087232000000000000000000000000000000000000000
+
+/-- Candidate numerators in ascending degree order. Each is separately
+checked against the source before the translated coefficients are used. -/
+private noncomputable def prefactorNum (j : ℕ) : ℤ :=
+  ([-34218135820303024898781932114324480354680622284800000000000000000000000000000000000000,
+          -40637896390720220975226868931476217715320296243200000000000000000000000000000000000000,
+          -24124644796242715640737516942558718521833131212800000000000000000000000000000000000000,
+          -9581615387708519578028862517501590005680059872462331765945567218979399814816447488000,
+          -2827467565192353728765075438475344903798299852800000000000000000000000000000000000000,
+          -698035267170216265986610761773250285653134766430381060621072467520129731483848857600,
+          -128841839973230400584244371552333546124659404800000000000000000000000000000000000000,
+          -25284445934370476073032486200520363213786424685244349750066080702879536982331052800,
+          -2853304855917141249672914446319551754622320640000000000000000000000000000000000000,
+          -386733008044019545984510001963036795888070732881877684899034610706111037625574400,
+          -43757452391349006025970713502390803595403264000000000000000000000000000000000000,
+          -5808779926388196317471151088309430921287795679597054664378705485600997408053760,
+          -384590792042432726437343637933410168815104000000000000000000000000000000000000,
+          -55770954230282608416227210976983611582901461570076861285664822177957179782560,
+          -1633997614290551157596444483126907033600000000000000000000000000000000000000,
+          -142182495264562044897588483642037420047828992477318822675715302540977418624,
+          -8862686521181929743777957612209932108800000000000000000000000000000000000,
+          -948482032119236204257085439673992378594341662852461044417050451723517528,
+          -24091045298484552492484060899443203200000000000000000000000000000000000,
+          -3464580925008980556110446992545609680225931992450401608006910866602089] :
+        List ℤ).getD
+    j 0
+
+/-- Each cached numerator divided by the common denominator recovers the
+corresponding linear combination of the three original rows. -/
+private theorem prefactor_num_eq (j : Fin 20) :
+    prefactorRow j.val = (prefactorNum j.val : ℚ) / prefactorDen := by
+  fin_cases j <;> decide +kernel
+
+/-- Integer numerator for one translated coefficient over prefactorDen times 4^19.
+The exponent j-k is between 0 and 19 on the summation interval. -/
+private noncomputable def translatedNum (k : ℕ) : ℤ :=
+  ∑ j ∈ Finset.Ico k 20, prefactorNum j * 9 ^ (j - k) * (j.choose k : ℤ) * 4 ^ (19 - (j - k))
+
+/-- A finite sum of translated integers over the shared denominator gives
+exactly the original rational translation. All powers are nonnegative. -/
+private theorem translated_num_eq (k : ℕ) :
+    (translatedNum k : ℚ) / ((prefactorDen : ℚ) * 4 ^ 19) =
+      shiftedCoeff 20 prefactorRow (9 / 4) k := by
+  rw [translatedNum, Int.cast_sum, Finset.sum_div, shiftedCoeff]
+  refine Finset.sum_congr rfl ?_
+  intro j hj
+  have hj' := (Finset.mem_Ico.mp hj).2
+  have he := (Nat.sub_le j k).trans (Nat.le_of_lt_succ hj')
+  rw [show prefactorRow j = _ from prefactor_num_eq ⟨j, hj'⟩]
+  simp only [Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_natCast]
+  exact shift_prefactor_term _ _ _ he
+
+/-- Check the 20 stored coefficients by reducing one integer dot product
+per index, preserving exact rational equality to the recorded value. -/
+private theorem translated_coeff_eq (k : Fin 20) :
+    poly27PrefCoeff k.val = (translatedNum k.val : ℚ) / ((prefactorDen : ℚ) * 4 ^ 19) := by
   fin_cases k <;> decide +kernel
+
+/-- Translate the checked linear combination once. The common denominator
+gives the same prefactor coefficient as the three separate translations. -/
+private theorem poly27_pref_check (k : Fin 20) : poly27PrefCoeff k.val = poly27PrefReady k.val := by
+  exact (translated_coeff_eq k).trans ((translated_num_eq k.val).trans (prefactor_row_eq k.val))
 
 private theorem poly27_pref_small (k : Fin 20) : poly27PrefCoeff k.val = poly27PrefFormula k.val :=
   (poly27_pref_check k).trans (poly27_pref_ready_eq k.val)
@@ -1654,24 +1813,56 @@ private theorem poly27_linear_le {ι : Type*} (s : Finset ι) (k : ι → ℕ) (
   intro r _
   ring
 
+/-- Integer upper endpoints for the twenty curvature coefficients before
+translation. All magnitudes fit in 25 bits. The certificate below checks
+each coefficient independently, including the transition at degree 12. -/
+private def ticks27 (j : Fin 20) : ℤ :=
+  ![15915652, -24623098, 18872676, -9548068, 3556259, -2029392, 3586072, -4945387, 5427917,
+      -4949772, 4023087, -3128606, 2350332, -1603844, 920347, -419623, 145262, -35975, 5673, -53]
+    j
+
+/-- Restore the dyadic scale for degree j. Higher degrees need more
+fractional bits because the shift by 14 amplifies their error. -/
+private def bound27 (j : ℕ) : ℚ :=
+  if h : j < 20 then (ticks27 ⟨j, h⟩ : ℚ) / 2 ^ min 40 (3 * j - 14) else 0
+
+/-- Compute a rational upper bound for the three curvature terms at j.
+At degree 12 and above, the lower-degree polynomial has vanished. -/
+private def row27 (j : ℕ) : ℚ :=
+  let index := fun r : Fin 3 ↦ j + r.val
+  let weight := curvatureWeight (27 / 8) j
+  if 12 ≤ j then poly27TailUpper Finset.univ index weight
+  else poly27LinearUpper Finset.univ index weight
+
+/-- Each recorded dyadic value bounds its three-term rational enclosure.
+Verify the rows separately so no shifted sum expands their computations. -/
+private theorem row27_check (j : Fin 20) : row27 j.val ≤ bound27 j.val := by
+  fin_cases j <;> decide +kernel
+
+/-- Bound the curvature coefficient before the translation by 14.
+Use the tail formula only where all three indices exceed its cutoff. -/
+private theorem row27_le (j : Fin 20) :
+    (∑ r : Fin 3,
+        (curvatureWeight (27 / 8) j.val r : ℝ) * gaussianK131Poly27.coeff (j.val + r.val)) ≤
+      (bound27 j.val : ℝ) := by
+  refine le_trans ?_ (Rat.cast_le.mpr (row27_check j))
+  dsimp only [row27]
+  split
+  · rename_i hj
+    exact poly27_tail_le _ _ _ fun r _ ↦ hj.trans (Nat.le_add_right _ _)
+  · exact poly27_linear_le _ _ _
+
+/-- Translate the previously checked upper coefficients to degree k.
+All weights are nonnegative so rounding each row upward is sufficient. -/
 private def secondaryTailUpper (k : ℕ) : ℚ :=
-  let s := Finset.Ico k 20 ×ˢ (Finset.univ : Finset (Fin 3))
-  let index := fun r : ℕ × Fin 3 ↦ r.1 + r.2.val
-  let weight := fun r : ℕ × Fin 3 ↦ translatedWeight r.1 k * curvatureWeight (27 / 8) r.1 r.2
-  if 12 ≤ k then poly27TailUpper s index weight else poly27LinearUpper s index weight
+  ∑ j ∈ Finset.Ico k 20, translatedWeight j k * bound27 j
 
 private theorem secondary_linear_le (k : ℕ) :
     (∑ r ∈ Finset.Ico k 20 ×ˢ (Finset.univ : Finset (Fin 3)),
         ((translatedWeight r.1 k * curvatureWeight (27 / 8) r.1 r.2 : ℚ) : ℝ) *
           gaussianK131Poly27.coeff (r.1 + r.2.val)) ≤
       (secondaryTailUpper k : ℝ) := by
-  unfold secondaryTailUpper
-  split
-  · rename_i hk
-    apply poly27_tail_le
-    intro r hr
-    exact hk.trans ((Finset.mem_Ico.mp (Finset.mem_product.mp hr).1).1.trans (Nat.le_add_right _ _))
-  · exact poly27_linear_le _ _ _
+  exact weighted_curvature_le _ _ _ row27_le k
 
 private theorem coeff_secondary_upper (k : ℕ) :
     ((logPowerCurvature (27 / 8) gaussianK131Poly27).comp
