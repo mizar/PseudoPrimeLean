@@ -120,10 +120,10 @@ private def quarterNewton (n : ℕ) : ℕ → ℕ → ℕ
   | 0, r => r
   | k + 1, r => quarterNewton n k (min r ((r + n / r) / 2))
 
-/-- Compute a candidate integer square root with bounded Newton iteration.
-Two integer squarings validate the candidate; the exact root is the fallback. -/
+/-- Compute a candidate integer square root with six Newton steps.
+Two squarings validate the result. Fall back to the exact root if either check fails. -/
 def quarterCheckedRoot (n : ℕ) : ℕ :=
-  let r := quarterNewton n 8 (1 <<< (n.log2 / 2 + 1))
+  let r := quarterNewton n 6 (1 <<< (n.log2 / 2 + 1))
   if r ^ 2 ≤ n ∧ n < (r + 1) ^ 2 then r else n.sqrt
 
 /-- The checked root agrees with `Nat.sqrt`, including at zero and at
@@ -152,14 +152,30 @@ private theorem quarter_grid_log_contains {i : ℕ} (hi : i < 33) :
   simpa only [quarterGridLog, quarterLogScale, Analysis.IntegerInterval.Contains,
     Int.cast_natCast] using AnalyticNumberTheory.JointChebyshev.gridTicks_sound hi
 
+/-- Round the quartic correction for the residual `r/d`. Its four
+monomials and denominator are nonnegative. Subtract in the integers
+so the calculation is exact even when the numerator is negative. -/
 private def quarticLogTick (r d : ℕ) : Analysis.IntegerInterval :=
-  let x : ℤ := r
-  let y : ℤ := d
-  Analysis.roundedConstant quarterLogScale
-    (x * (12 * y ^ 3 - 6 * x * y ^ 2 + 4 * x ^ 2 * y - 3 * x ^ 3)) (12 * y ^ 4)
+  let a : ℕ := 12 * d ^ 3 + 4 * r ^ 2 * d
+  let b : ℕ := 6 * r * d ^ 2 + 3 * r ^ 3
+  Analysis.roundedConstant quarterLogScale (r * ((a : ℤ) - b)) (12 * d ^ 4 : ℕ)
 
+/-- For the upper logarithm tick, round the error `r^5 / (5*d^5)`.
+Only the final division requires signed rounding. -/
 private def quinticLogErrorTick (r d : ℕ) : Analysis.IntegerInterval :=
-  Analysis.roundedConstant quarterLogScale ((r : ℤ) ^ 5) (5 * (d : ℤ) ^ 5)
+  Analysis.roundedConstant quarterLogScale (r ^ 5 : ℕ) (5 * d ^ 5 : ℕ)
+
+/-- Reordering the unsigned monomials leaves the quartic numerator
+unchanged, so the same real error estimate still applies. -/
+private theorem quartic_log_tick_eq (r d : ℕ) :
+    quarticLogTick r d =
+      Analysis.roundedConstant quarterLogScale
+        ((r : ℤ) *
+          (12 * (d : ℤ) ^ 3 - 6 * (r : ℤ) * (d : ℤ) ^ 2 + 4 * (r : ℤ) ^ 2 * d - 3 * (r : ℤ) ^ 3))
+        (12 * (d : ℤ) ^ 4) := by
+  simp only [quarticLogTick, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_pow]
+  congr 1
+  ring
 
 /-- Compute the logarithm enclosure at scale `10^12` using the
 certified binary grid and the quartic residual. The interval endpoints
@@ -188,7 +204,7 @@ private theorem quarter_residual_ticks {r d : ℕ} (hd : 0 < d) :
     Analysis.roundedConstant_contains (G := quarterLogScale) (by decide)
       (show 0 < 5 * (d : ℤ) ^ 5 from mul_pos (by norm_num only) (pow_pos hd₀ _)) (p := (r : ℤ) ^ 5)
   constructor
-  · rw [quarticLogTick]
+  · rw [quartic_log_tick_eq]
     convert hP using 1
     simp only [quarticLogResidual, Int.cast_mul, Int.cast_add, Int.cast_sub, Int.cast_pow,
       Int.cast_ofNat, Int.cast_natCast]
@@ -204,7 +220,7 @@ private theorem quarter_residual_ticks {r d : ℕ} (hd : 0 < d) :
         div_mul_eq_mul_div _ 2, step 4 (by decide), step 3 (by decide), step 2 (by decide), ←
         pow_one ((r : ℝ) / d), step 1 (by decide)]
     ring
-  · rw [quinticLogErrorTick]
+  · simp only [quinticLogErrorTick, Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat]
     convert hR using 1
     simp only [Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_natCast]
     rw [div_pow, div_div, mul_comm (_ ^ 5 : ℝ)]

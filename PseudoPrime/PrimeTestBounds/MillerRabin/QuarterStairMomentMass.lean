@@ -35,89 +35,140 @@ private theorem moment_packed_group_eq (M : Finset ℕ) (a B : ℕ) :
   simp only [moment_packed_row_eq, Finset.sum_mul]
   exact Finset.sum_comm
 
-private theorem moment_digit_bound {M : Finset ℕ} {a b j : ℕ} (hM : M ⊆ Finset.Ico a b)
-    (hw : b - a ≤ 32768) (hj : j < 7) : (∑ m ∈ M, (m - a) ^ j) < 2 ^ 128 := by
-  have hc : M.card ≤ 32768 := (Finset.card_le_card hM).trans (by simpa only [Nat.card_Ico] using hw)
-  have hs : (∑ m ∈ M, (m - a) ^ j) ≤ ∑ _m ∈ M, 32768 ^ j := by
+/-- In a nonempty cell of width `w = b - a` each of the first seven
+moments sums at most `w` terms of size at most `w ^ 6`. Hence the base
+`w ^ 7 + 1` separates the digits without rounding. -/
+private theorem moment_digit_bound {M : Finset ℕ} {a b j : ℕ} (hM : M ⊆ Finset.Ico a b) (hw : a < b)
+    (hj : j < 7) : (∑ m ∈ M, (m - a) ^ j) < (b - a) ^ 7 + 1 := by
+  have hc : M.card ≤ b - a := (Finset.card_le_card hM).trans_eq (Nat.card_Ico a b)
+  have hs : (∑ m ∈ M, (m - a) ^ j) ≤ ∑ _m ∈ M, (b - a) ^ j := by
     apply Finset.sum_le_sum
     intro m hm
-    exact Nat.pow_le_pow_left ((Nat.sub_le_sub_right (Finset.mem_Ico.mp (hM hm)).2.le a).trans hw) _
+    exact Nat.pow_le_pow_left (Nat.sub_le_sub_right (Finset.mem_Ico.mp (hM hm)).2.le a) _
+  apply Nat.lt_succ_of_le
   calc
-    _ ≤ M.card * 32768 ^ j := by simpa only [Finset.sum_const, Nat.nsmul_eq_mul] using hs
-    _ ≤ 32768 * 32768 ^ j := Nat.mul_le_mul_right _ hc
-    _ = 32768 ^ (j + 1) := by rw [Nat.pow_succ']
-    _ ≤ 32768 ^ 7 := Nat.pow_le_pow_right (by decide) (Nat.succ_le_of_lt hj)
-    _ < 2 ^ 128 := by decide
+    _ ≤ M.card * (b - a) ^ j := by simpa only [Finset.sum_const, Nat.nsmul_eq_mul] using hs
+    _ ≤ (b - a) * (b - a) ^ j := Nat.mul_le_mul_right _ hc
+    _ = (b - a) ^ (j + 1) := by rw [Nat.pow_succ']
+    _ ≤ _ := Nat.pow_le_pow_right (Nat.sub_pos_of_lt hw) (Nat.succ_le_of_lt hj)
 
-/-- On a cell of width at most 32768, decode each of the seven moments
-without carries from the single packed natural sum. -/
+/-- The width-dependent base lets us recover all seven prime moments
+from a single natural sum on the cell. -/
 private theorem moment_packed_digit {M : Finset ℕ} {a b j : ℕ} (hM : M ⊆ Finset.Ico a b)
-    (hw : b - a ≤ 32768) (hj : j < 7) :
-    (∑ m ∈ M, momentPackedRow (2 ^ 128) (m - a)) / (2 ^ 128) ^ j % 2 ^ 128 =
+    (hw : a < b) (hj : j < 7) :
+    (∑ m ∈ M, momentPackedRow ((b - a) ^ 7 + 1) (m - a)) / ((b - a) ^ 7 + 1) ^ j %
+        ((b - a) ^ 7 + 1) =
       ∑ m ∈ M, (m - a) ^ j := by
   rw [moment_packed_group_eq]
   exact
-    spline_packed_digit (fun i ↦ ∑ m ∈ M, (m - a) ^ i) (by decide) hj
+    spline_packed_digit (fun i ↦ ∑ m ∈ M, (m - a) ^ i) (Nat.succ_pos _) hj
       (fun _ hi ↦ moment_digit_bound hM hw hi)
 
-private theorem quarter_sum_upper_eq (tick : ℕ → Analysis.IntegerInterval) (a n : ℕ) :
-    (quarterSumTicks tick a n).upper = ∑ m ∈ Finset.Ico a (a + n), (tick m).upper := by
-  induction n with
-  | zero => simp only [Nat.add_zero, Finset.Ico_self, Finset.sum_empty, quarterSumTicks]
-  | succ n ih =>
-    simp only [quarterSumTicks, Analysis.IntegerInterval.add, ih, Nat.add_succ,
-      Finset.sum_Ico_succ_top (Nat.le_add_right a n)]
+/-- Sum the contributions of `n` odd indices starting at index `u`.
+Each leaf of the split sum uses one natural number per moment word. -/
+private def momentNatSum (f : ℕ → ℕ) (u : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => momentNatSum f u n + f (u + n)
 
-private theorem quarter_split_upper_eq (tick : ℕ → Analysis.IntegerInterval) (fuel a n : ℕ) :
-    (quarterSplitTicks tick fuel a n).upper = ∑ m ∈ Finset.Ico a (a + n), (tick m).upper := by
-  induction fuel generalizing a n with
-  | zero => exact quarter_sum_upper_eq tick a n
+/-- Add a block of `n` terms in two halves while fuel remains.
+At zero fuel, the leaf sum handles the entire remaining block. -/
+private def momentNatSplit (f : ℕ → ℕ) : ℕ → ℕ → ℕ → ℕ
+  | 0, u, n => momentNatSum f u n
+  | fuel + 1, u, n =>
+    let h := n / 2
+    momentNatSplit f fuel u h + momentNatSplit f fuel (u + h) (n - h)
+
+/-- For `a > 2` only the odd indices in the cell can contribute.
+Use the seventh power of its width plus one to separate the seven moments. -/
+private def quarterMomentWord (a b : ℕ) : ℕ :=
+  let flag := AnalyticNumberTheory.JointChebyshev.extendedPrimeFlag a b
+  let n := b / 2 - a / 2
+  momentNatSplit
+    (fun i ↦
+      let m := 2 * i + 1
+      if flag m then momentPackedRow ((b - a) ^ 7 + 1) (m - a) else 0)
+    (n.log2 - 7) (a / 2) n
+
+/-- A leaf sums the `n` natural contributions indexed by `[u,u+n)`.
+This supplies the base case for the balanced sum. -/
+private theorem moment_nat_sum_eq (f : ℕ → ℕ) (u n : ℕ) :
+    momentNatSum f u n = ∑ i ∈ Finset.Ico u (u + n), f i := by
+  induction n with
+  | zero => simp only [Nat.add_zero, Finset.Ico_self, Finset.sum_empty, momentNatSum]
+  | succ n ih =>
+    simp only [momentNatSum, ih, Nat.add_succ, Finset.sum_Ico_succ_top (Nat.le_add_right u n)]
+
+/-- Splitting preserves the exact sum for arbitrary depths, including
+a final uneven division of the block. -/
+private theorem moment_nat_split_eq (f : ℕ → ℕ) (fuel u n : ℕ) :
+    momentNatSplit f fuel u n = ∑ i ∈ Finset.Ico u (u + n), f i := by
+  induction fuel generalizing u n with
+  | zero => exact moment_nat_sum_eq f u n
   | succ fuel ih =>
     let h := n / 2
     have hw : h ≤ n := Nat.div_le_self n 2
-    have hend : a + h + (n - h) = a + n := by rw [Nat.add_assoc, Nat.add_sub_of_le hw]
-    change
-      (quarterSplitTicks tick fuel a h).upper +
-          (quarterSplitTicks tick fuel (a + h) (n - h)).upper =
-        _
+    have hend : u + h + (n - h) = u + n := by rw [Nat.add_assoc, Nat.add_sub_of_le hw]
+    change momentNatSplit f fuel u h + momentNatSplit f fuel (u + h) (n - h) = _
     rw [ih, ih, hend,
       Finset.sum_Ico_consecutive _ (Nat.le_add_right _ _) (Nat.add_le_add_left hw _)]
 
-private def quarterMomentWord (a b : ℕ) : ℕ :=
-  let flag := AnalyticNumberTheory.JointChebyshev.extendedPrimeFlag a b
-  let n := b - a
-  (quarterSplitTicks (fun m ↦ ⟨0, if flag m then momentPackedRow (2 ^ 128) (m - a) else 0⟩)
-      (n.log2 - 7) a n).upper.toNat
+/-- The odd integer `2*i + 1` lies above the lower endpoint `m` exactly
+when the index reaches `m / 2`. The same test determines the other endpoint. -/
+private theorem half_index_le_iff (m i : ℕ) : m / 2 ≤ i ↔ m ≤ 2 * i + 1 := by
+  rw [← Nat.lt_succ_iff, Nat.div_lt_iff_lt_mul (by decide : 0 < 2), Nat.succ_mul, Nat.mul_comm i]
+  exact Nat.lt_succ_iff
 
-private theorem quarter_moment_word_eq {a b : ℕ} (hab : a ≤ b) (hb : b ≤ 1600000) :
+/-- Halving both endpoints of a cell selects exactly its odd integers,
+for either parity of each endpoint. -/
+private theorem odd_index_mem (a b i : ℕ) :
+    i ∈ Finset.Ico (a / 2) (b / 2) ↔ 2 * i + 1 ∈ Finset.Ico a b := by
+  rw [Finset.mem_Ico, Finset.mem_Ico, half_index_le_iff, ← not_le, half_index_le_iff, not_le]
+
+/-- Every prime in a cell starting above 2 is recovered by its half index. -/
+private theorem odd_index_prime {a b p : ℕ} (ha : 2 < a)
+    (hp : p ∈ (Finset.Ico a b).filter Nat.Prime) : 2 * (p / 2) + 1 = p := by
+  obtain ⟨h, hprime⟩ := Finset.mem_filter.mp hp
+  have hne := (ha.trans_le (Finset.mem_Ico.mp h).1).ne'
+  rw [← hprime.mod_two_eq_one_iff_ne_two.mpr hne, Nat.div_add_mod]
+
+/-- The odd-index enumeration visits each prime once. Its inverse is
+division by two, so any natural contribution `f` yields the same sum. -/
+private theorem odd_prime_sum {a b : ℕ} (ha : 2 < a) (f : ℕ → ℕ) :
+    (∑ i ∈ Finset.Ico (a / 2) (b / 2), if (2 * i + 1).Prime then f (2 * i + 1) else 0) =
+      ∑ p ∈ (Finset.Ico a b).filter Nat.Prime, f p := by
+  rw [← Finset.sum_filter]
+  refine Finset.sum_bij' (fun i _ ↦ 2 * i + 1) (fun p _ ↦ p / 2) ?_ ?_ ?_ ?_ (fun _ _ ↦ rfl)
+  · intro i hi
+    obtain ⟨h, hp⟩ := Finset.mem_filter.mp hi
+    exact Finset.mem_filter.mpr ⟨(odd_index_mem a b i).mp h, hp⟩
+  · intro p hp
+    rw [Finset.mem_filter, odd_index_mem, odd_index_prime ha hp]
+    exact Finset.mem_filter.mp hp
+  · intro i _
+    rw [Nat.mul_add_div (by decide : 0 < 2), Nat.div_eq_of_lt (by decide : 1 < 2), Nat.add_zero]
+  · exact fun _ hp ↦ odd_index_prime ha hp
+
+/-- The prime flag is exact in the checked range. Together with the
+odd enumeration this identifies the integer fed to the digit decoder. -/
+private theorem quarter_moment_word_eq {a b : ℕ} (ha : 2 < a) (hab : a ≤ b) (hb : b ≤ 1600000) :
     quarterMomentWord a b =
-      ∑ m ∈ (Finset.Ico a b).filter Nat.Prime, momentPackedRow (2 ^ 128) (m - a) := by
+      ∑ m ∈ (Finset.Ico a b).filter Nat.Prime, momentPackedRow ((b - a) ^ 7 + 1) (m - a) := by
   unfold quarterMomentWord
   dsimp only
-  rw [quarter_split_upper_eq, Nat.add_sub_of_le hab, Finset.sum_filter]
-  have h :
-    (∑ m ∈ Finset.Ico a b,
-        if AnalyticNumberTheory.JointChebyshev.extendedPrimeFlag a b m then
-          (momentPackedRow (2 ^ 128) (m - a) : ℤ)
-        else 0) =
-      ((∑ m ∈ Finset.Ico a b, if m.Prime then momentPackedRow (2 ^ 128) (m - a) else 0 : ℕ) :
-        ℤ) := by
-    rw [Nat.cast_sum]
-    apply Finset.sum_congr rfl
-    intro m hm
-    obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp hm
-    simp only [AnalyticNumberTheory.JointChebyshev.extended_prime_flag_iff hlo hhi
-          (hhi.le.trans hb)]
-    split <;> rfl
-  rw [h]
-  rfl
+  rw [moment_nat_split_eq, Nat.add_sub_of_le (Nat.div_le_div_right hab), ←
+    odd_prime_sum ha (fun m ↦ momentPackedRow ((b - a) ^ 7 + 1) (m - a))]
+  apply Finset.sum_congr rfl
+  intro i hi
+  obtain ⟨hlo, hhi⟩ := Finset.mem_Ico.mp ((odd_index_mem a b i).mp hi)
+  simp only [AnalyticNumberTheory.JointChebyshev.extended_prime_flag_iff hlo hhi (hhi.le.trans hb)]
 
 private def quarterCellValue (k : ℕ) : ℚ :=
   let a := quarterCellStart k
   let b := quarterCellStart (k + 1)
+  let B := (b - a) ^ 7 + 1
   let w := quarterMomentWord a b
   let p := quarterCellPolynomial k
-  ∑ j ∈ Finset.range 7, p.getD j 0 * ((w / (2 ^ 128) ^ j % 2 ^ 128 : ℕ) : ℚ) / (a : ℚ) ^ j
+  ∑ j ∈ Finset.range 7, p.getD j 0 * ((w / B ^ j % B : ℕ) : ℚ) / (a : ℚ) ^ j
 
 /-- Round the rational prime moment bound for one logarithmic cell up
 to an integer tick at the shared scale. -/
@@ -149,7 +200,9 @@ private theorem quarter_cell_moment_eval {k : ℕ} (hl : 580 ≤ k) (hu : k < 70
     Rat.cast_pow]
   apply Finset.sum_congr rfl
   intro j hj
-  rw [quarter_moment_word_eq hw.2.1.le hb, moment_packed_digit hall hw.2.2 (Finset.mem_range.mp hj)]
+  have ha := (by decide : 2 < 109893).trans_le hw.1
+  rw [quarter_moment_word_eq ha hw.2.1.le hb,
+    moment_packed_digit hall hw.2.1 (Finset.mem_range.mp hj)]
   simp only [Nat.cast_sum, Finset.mul_sum, div_eq_mul_inv, Finset.sum_mul, Nat.cast_pow, mul_pow,
     inv_pow, mul_assoc, p, a]
 

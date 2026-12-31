@@ -215,13 +215,15 @@ private theorem quarter_round_weight_sound {G : ℤ} (hG : 0 < G) {L K : Analysi
   exact h
 
 /-- Enclose the weight of `m` with Mangoldt base `p` at the logarithm
-scale. Zero bases and zero indices contribute exactly zero. -/
+scale. Zero bases and zero indices contribute exactly zero. For a prime
+index the two logarithm arguments coincide, so the interval is reused. -/
 public def quarterWeightTicks (p m : ℕ) : Analysis.IntegerInterval :=
   if p = 0 ∨ m = 0 then ⟨0, 0⟩
   else
     let G := quarterLogScale
     let r := quarterCheckedRoot (m * G.toNat ^ 2)
-    quarterRoundedWeight (quarterLogTicks p) (quarterKernelTicks G (quarterLogTicks m)) r
+    let L := quarterLogTicks m
+    quarterRoundedWeight (if p = m then L else quarterLogTicks p) (quarterKernelTicks G L) r
 
 private theorem quarter_weight_ticks_log {p m : ℕ} (hp : p ≠ 0) (hm : m ≠ 0) :
     (quarterWeightTicks p m).Contains quarterLogScale
@@ -237,7 +239,12 @@ private theorem quarter_weight_ticks_log {p m : ℕ} (hp : p ≠ 0) (hm : m ≠ 
     exact_mod_cast (Int.toNat_of_nonneg hG.le)
   rw [hcast] at h
   have hG' : (0 : ℝ) < quarterLogScale := Int.cast_pos.mpr hG
-  simp only [quarterWeightTicks, hp, hm, false_or, ite_false, quarter_checked_root_eq]
+  have hs : (if p = m then quarterLogTicks m else quarterLogTicks p) = quarterLogTicks p := by
+    split
+    · rename_i he
+      exact congrArg quarterLogTicks he.symm
+    · rfl
+  simp only [quarterWeightTicks, hp, hm, false_or, ite_false, quarter_checked_root_eq, hs]
   have hlog := Real.log_nonneg (Nat.one_le_cast.mpr (Nat.one_le_iff_ne_zero.mpr hp))
   exact
     quarter_round_weight_sound hG hr hlog (quarter_test_nonneg _) (quarter_log_ticks_sound hp)
@@ -327,7 +334,10 @@ prime, so it can select all weights or just the terms of a prime prefix. -/
 public def quarterBlockTicks (keep : ℕ → Bool) (a b : ℕ) : Analysis.IntegerInterval :=
   let base := AnalyticNumberTheory.JointChebyshev.extendedMangoldtBase a b
   let n := b - a
-  quarterSplitTicks (fun m ↦ if keep (base m) then quarterWeightTicks (base m) m else ⟨0, 0⟩)
+  quarterSplitTicks
+    (fun m ↦
+      let p := base m
+      if keep p then quarterWeightTicks p m else ⟨0, 0⟩)
     (n.log2 - 7) a n
 
 private theorem quarter_zero_ticks :
