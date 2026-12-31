@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows58Block0
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows58Block1
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows58Block2
+import all PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalRowSelection
 
 /-! # Principal and Euler lower bounds at cutoff 58 -/
 
@@ -42,7 +43,9 @@ theorem quarter_fine_rows58_select :
     ∀ n ∈ quarterPrefix58,
       quarterFineRow58 n ∈ quarterFineRows58 ∧
         (quarterFineRow58 n).b = n ∧ (quarterFineRow58 n).cut = 58 := by
-  decide +kernel
+  exact
+    principal_prefix_lookup 58 quarterFineRows58 LowerRow.b LowerRow.cut
+      ⟨58, 0, 0, 0, 0, 0, 0, 0, 0⟩ (by decide +kernel) (by decide +kernel)
 
 /-- The principal lower weights are nonnegative. -/
 theorem quarter_fine_weight58_nonneg (n : ℕ) : 0 ≤ quarterFineWeight58 n := by

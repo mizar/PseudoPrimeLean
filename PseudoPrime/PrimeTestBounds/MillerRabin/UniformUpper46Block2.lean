@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.UniformPrincipalUpperRows
+import all PseudoPrime.PrimeTestBounds.MillerRabin.UniformPrincipalUpperRows
 
 /-! # Principal upper bound at 46 on (125, 227] -/
 
@@ -41,7 +42,7 @@ the checked logarithm and weight products. Only the left interval includes a sha
 public theorem uniform_segment46_2 :
     principalSegment 46 125 227 ≤ ((4910762006601063 / 50000000000000000 : ℚ) : ℝ) := by
   exact
-    principalSegment_lookup_le (by decide) (by decide) rows (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)
+    principal_segment_of_keys (by decide) (by decide) rows (by decide +kernel) (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

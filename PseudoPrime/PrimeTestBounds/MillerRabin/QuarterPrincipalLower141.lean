@@ -12,6 +12,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows141Block2
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows141Block3
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows141Block4
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows141Block5
+import all PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalRowSelection
 
 /-! # Principal and Euler lower bounds at cutoff 141 -/
 
@@ -50,7 +51,9 @@ theorem quarter_fine_rows141_select :
     ∀ n ∈ quarterPrefix141,
       quarterFineRow141 n ∈ quarterFineRows141 ∧
         (quarterFineRow141 n).b = n ∧ (quarterFineRow141 n).cut = 141 := by
-  decide +kernel
+  exact
+    principal_prefix_lookup 141 quarterFineRows141 LowerRow.b LowerRow.cut
+      ⟨141, 0, 0, 0, 0, 0, 0, 0, 0⟩ (by decide +kernel) (by decide +kernel)
 
 /-- The principal lower weights are nonnegative. -/
 theorem quarter_fine_weight141_nonneg (n : ℕ) : 0 ≤ quarterFineWeight141 n := by

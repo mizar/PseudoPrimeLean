@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterLowerRows56Block0
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterLowerRows56Block1
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterLowerRows56Block2
+import all PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalRowSelection
 
 /-! # Principal and Euler lower bounds at cutoff 56 -/
 
@@ -42,7 +43,9 @@ theorem quarter_lower_rows56_select :
     ∀ n ∈ quarterPrefix56,
       quarterLowerRow56 n ∈ quarterLowerRows56 ∧
         (quarterLowerRow56 n).b = n ∧ (quarterLowerRow56 n).cut = 56 := by
-  decide +kernel
+  exact
+    principal_prefix_lookup 56 quarterLowerRows56 LowerRow.b LowerRow.cut
+      ⟨56, 0, 0, 0, 0, 0, 0, 0, 0⟩ (by decide +kernel) (by decide +kernel)
 
 /-- The principal lower weights are nonnegative. -/
 theorem quarter_lower_weight56_nonneg (n : ℕ) : 0 ≤ quarterLowerWeight56 n := by

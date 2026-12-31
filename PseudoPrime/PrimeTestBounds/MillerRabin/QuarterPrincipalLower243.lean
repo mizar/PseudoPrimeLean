@@ -14,6 +14,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows243Block4
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows243Block5
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows243Block6
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows243Block7
+import all PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalRowSelection
 
 /-! # Principal and Euler lower bounds at cutoff 243 -/
 
@@ -55,7 +56,9 @@ theorem quarter_fine_rows243_select :
     ∀ n ∈ quarterPrefix243,
       quarterFineRow243 n ∈ quarterFineRows243 ∧
         (quarterFineRow243 n).b = n ∧ (quarterFineRow243 n).cut = 243 := by
-  decide +kernel
+  exact
+    principal_prefix_lookup 243 quarterFineRows243 LowerRow.b LowerRow.cut
+      ⟨243, 0, 0, 0, 0, 0, 0, 0, 0⟩ (by decide +kernel) (by decide +kernel)
 
 /-- The principal lower weights are nonnegative. -/
 theorem quarter_fine_weight243_nonneg (n : ℕ) : 0 ≤ quarterFineWeight243 n := by

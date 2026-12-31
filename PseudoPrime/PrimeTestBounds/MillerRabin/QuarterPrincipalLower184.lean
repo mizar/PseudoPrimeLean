@@ -13,6 +13,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows184Block3
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows184Block4
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows184Block5
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterFineRows184Block6
+import all PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalRowSelection
 
 /-! # Principal and Euler lower bounds at cutoff 184 -/
 
@@ -52,7 +53,9 @@ theorem quarter_fine_rows184_select :
     ∀ n ∈ quarterPrefix184,
       quarterFineRow184 n ∈ quarterFineRows184 ∧
         (quarterFineRow184 n).b = n ∧ (quarterFineRow184 n).cut = 184 := by
-  decide +kernel
+  exact
+    principal_prefix_lookup 184 quarterFineRows184 LowerRow.b LowerRow.cut
+      ⟨184, 0, 0, 0, 0, 0, 0, 0, 0⟩ (by decide +kernel) (by decide +kernel)
 
 /-- The principal lower weights are nonnegative. -/
 theorem quarter_fine_weight184_nonneg (n : ℕ) : 0 ≤ quarterFineWeight184 n := by
