@@ -15,8 +15,9 @@ public import Mathlib.Tactic.IntervalCases
 /-!
 # Finite Strong Miller–Rabin classification below `3000`
 
-The certificate checks explicit decompositions and binary modular powers. Its blocks classify every
-odd input below `3000` as rejected by base `2`, prime, or the exceptional value `2047`.
+The certificate checks explicit decompositions, one binary modular power and successive squares.
+Its blocks classify every odd input below `3000` as rejected by base `2`, prime, or
+the exceptional value `2047`.
 -/
 
 @[expose] public section
@@ -33,17 +34,37 @@ private def splitTwo (fuel m : ℕ) : ℕ × ℕ :=
         (s + 1, d)
     else (0, m)
 
-/--
-Check a proposed decomposition and the binary modular-power inequalities that reject base `2`.
-The list contains precisely the exponents below the supplied two-adic exponent.
--/
+/-- Check the first s residues of a squaring chain. The first comparison
+uses x itself. Every later comparison reuses the preceding modular square. -/
+private def rejectSquares {n : ℕ} : ℕ → ZMod n → Bool
+  | 0, _ => true
+  | s + 1, x => decide (x ≠ -1) && rejectSquares s (x * x)
+
+/-- Successful checking excludes minus one at every exponent below s.
+Induct on the remaining length and absorb each doubling into the new base. -/
+private theorem reject_squares_sound {n s : ℕ} {x : ZMod n} (h : rejectSquares s x = true) {j : ℕ}
+    (hj : j < s) : x ^ (2 ^ j : ℕ) ≠ -1 := by
+  induction s generalizing x j with
+  | zero => exact (Nat.not_lt_zero _ hj).elim
+  | succ s ih =>
+    rw [rejectSquares, Bool.and_eq_true] at h
+    cases j with
+    | zero =>
+      rw [pow_zero, pow_one]
+      exact of_decide_eq_true h.1
+    | succ j =>
+      rw [pow_succ' (2 : ℕ), pow_mul, sq x]
+      exact ih h.2 (Nat.lt_of_succ_lt_succ hj)
+
+/-- Check the decomposition of n - 1 and the base-two rejection.
+Compute the odd power once, then compare successive squares to minus one. -/
 private def baseTwoRejectCheckData (n s d : ℕ) : Bool :=
-  decide (n - 1 = 2 ^ s * d ∧ Odd d ∧ zmodPow n 2 d ≠ 1) &&
-    (List.range s).all (fun j => decide (zmodPow n 2 (2 ^ j * d) ≠ -1))
+  let x := zmodPow n 2 d
+  decide (n - 1 = 2 ^ s * d ∧ Odd d ∧ x ≠ 1) && rejectSquares s x
 
 /-- Run the finite certificate checker using a bounded, executable split of `n - 1`. -/
 private def baseTwoRejectCheck (n : ℕ) : Bool :=
-  let (s, d) := splitTwo 12 (n - 1)
+  let (s, d) := splitTwo 11 (n - 1)
   baseTwoRejectCheckData n s d
 
 /-- A successful certificate is a proof that the existing base-`2` test rejects `n`. -/
@@ -52,7 +73,6 @@ private theorem baseTwoRejectCheckData_sound {n s d : ℕ} (hn : 1 < n)
   rw [baseTwoRejectCheckData, Bool.and_eq_true] at hcheck
   rcases hcheck with ⟨hbase, hsteps⟩
   have hbase := of_decide_eq_true hbase
-  have hsteps := List.all_eq_true.mp hsteps
   obtain ⟨hdecomp, hdOdd, hodd⟩ := hbase
   have hdvd : ¬2 ∣ d := by
     intro hdiv
@@ -76,11 +96,9 @@ private theorem baseTwoRejectCheckData_sound {n s d : ℕ} (hn : 1 < n)
     rcases h with hone | ⟨j, hj, hminus⟩
     · have hodd' : (2 : ZMod n) ^ d ≠ 1 := by simpa only [zmodPow_eq_pow, Nat.cast_ofNat] using hodd
       exact hodd' hone
-    · have hjmem : j ∈ List.range s := List.mem_range.mpr hj
-      have hstep := of_decide_eq_true (hsteps j hjmem)
-      have hstep' : (2 : ZMod n) ^ (2 ^ j * d) ≠ -1 := by
-        simpa only [zmodPow_eq_pow, Nat.cast_ofNat] using hstep
-      exact hstep' hminus
+    · have hstep := reject_squares_sound hsteps hj
+      rw [zmodPow_eq_pow, Nat.cast_ofNat, ← pow_mul, Nat.mul_comm d] at hstep
+      exact hstep hminus
   exact hnot hpass'
 
 /-- The bounded checker inherits soundness from its verified decomposition and power checks. -/
@@ -113,142 +131,186 @@ private theorem baseThreeRejects_2047 : strongMillerRabinWithBase 2047 3 = false
     subst j
     exact hpow.2
 
+/-- For this finite check test primality before the base-two powers.
+Reordering the alternatives avoids modular powers for every prime and
+preserves the classification consumed by both rejection proofs. -/
+private theorem classify_prime_first (n : ℕ) :
+    (baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047) ↔
+      (Nat.Prime n ∨ baseTwoRejectCheck n = true ∨ n = 2047) := by
+  exact or_left_comm
+
+/-- A classification through index a and a block of length b beginning
+there cover the first a + b indices. Reindex the second block by subtraction
+to include the possibly shorter final block without padding. -/
+private theorem join_small {a b : ℕ}
+    (tail :
+      ∀ i : Fin b,
+        let n := 2 * (a + i.val) + 1
+        n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047)
+    (head :
+      ∀ i : Fin a,
+        let n := 2 * i.val + 1
+        n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047) :
+    ∀ i : Fin (a + b),
+      let n := 2 * i.val + 1
+      n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
+  intro k
+  rcases Nat.lt_or_ge k.val a with h | h
+  · exact head ⟨k.val, h⟩
+  · have hi : k.val - a < b := Nat.sub_lt_left_of_lt_add h k.isLt
+    have ht := tail ⟨k.val - a, hi⟩
+    simpa only [Nat.add_sub_of_le h] using ht
+
 -- BEGIN GENERATED baseTwoClassifyBelow3000
-/--
-Classify the 256 odd inputs from 1 through 511 as one, rejected by the
-base-two certificate checker, prime, or 2047. Exhaust the finite index, prove direct arithmetic
-cases by normalization, and evaluate the unfolded decomposition and modular-power checks for
-remaining cases. The full classification selects this block by quotient and remainder.
--/
+/-- Classify the 128 odd inputs starting at 1. The kernel checks
+base two, a least-factor test, and the two exceptional values.
+Join the blocks by their endpoints to get the full classification. -/
 private theorem baseTwoClassifyBelow3000_block_0 :
-    ∀ i : Fin 256,
-      let n := 2 * (256 * 0 + i.val) + 1
+    ∀ i : Fin 128,
+      let n := 2 * (128 * 0 + i.val) + 1
       n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
-  intro i
-  fin_cases i <;>
-    first
-    | (norm_num only [or_true, true_or, or_false, false_or]; done)
-    | (unfold baseTwoRejectCheck baseTwoRejectCheckData splitTwo; decide)
+  simp only [classify_prime_first]
+  simp only [Nat.prime_def_minFac]
+  decide +kernel
 
-/--
-Classify the 256 odd inputs from 513 through 1023 as one, rejected by the
-base-two certificate checker, prime, or 2047. Exhaust the finite index, prove direct arithmetic
-cases by normalization, and evaluate the unfolded decomposition and modular-power checks for
-remaining cases. The full classification selects this block by quotient and remainder.
--/
+/-- Classify the 128 odd inputs starting at 257. The kernel checks
+base two, a least-factor test, and the two exceptional values.
+Join the blocks by their endpoints to get the full classification. -/
 private theorem baseTwoClassifyBelow3000_block_1 :
-    ∀ i : Fin 256,
-      let n := 2 * (256 * 1 + i.val) + 1
+    ∀ i : Fin 128,
+      let n := 2 * (128 * 1 + i.val) + 1
       n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
-  intro i
-  fin_cases i <;>
-    first
-    | (norm_num only [or_true, true_or, or_false, false_or]; done)
-    | (unfold baseTwoRejectCheck baseTwoRejectCheckData splitTwo; decide)
+  simp only [classify_prime_first]
+  simp only [Nat.prime_def_minFac]
+  decide +kernel
 
-/--
-Classify the 256 odd inputs from 1025 through 1535 as one, rejected by the
-base-two certificate checker, prime, or 2047. Exhaust the finite index, prove direct arithmetic
-cases by normalization, and evaluate the unfolded decomposition and modular-power checks for
-remaining cases. The full classification selects this block by quotient and remainder.
--/
+/-- Classify the 128 odd inputs starting at 513. The kernel checks
+base two, a least-factor test, and the two exceptional values.
+Join the blocks by their endpoints to get the full classification. -/
 private theorem baseTwoClassifyBelow3000_block_2 :
-    ∀ i : Fin 256,
-      let n := 2 * (256 * 2 + i.val) + 1
+    ∀ i : Fin 128,
+      let n := 2 * (128 * 2 + i.val) + 1
       n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
-  intro i
-  fin_cases i <;>
-    first
-    | (norm_num only [or_true, true_or, or_false, false_or]; done)
-    | (unfold baseTwoRejectCheck baseTwoRejectCheckData splitTwo; decide)
+  simp only [classify_prime_first]
+  simp only [Nat.prime_def_minFac]
+  decide +kernel
 
-/--
-Classify the 256 odd inputs from 1537 through 2047 as one, rejected by the
-base-two certificate checker, prime, or 2047. Exhaust the finite index, prove direct arithmetic
-cases by normalization, and evaluate the unfolded decomposition and modular-power checks for
-remaining cases. The full classification selects this block by quotient and remainder.
--/
+/-- Classify the 128 odd inputs starting at 769. The kernel checks
+base two, a least-factor test, and the two exceptional values.
+Join the blocks by their endpoints to get the full classification. -/
 private theorem baseTwoClassifyBelow3000_block_3 :
-    ∀ i : Fin 256,
-      let n := 2 * (256 * 3 + i.val) + 1
+    ∀ i : Fin 128,
+      let n := 2 * (128 * 3 + i.val) + 1
       n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
-  intro i
-  fin_cases i <;>
-    first
-    | (norm_num only [or_true, true_or, or_false, false_or]; done)
-    | (unfold baseTwoRejectCheck baseTwoRejectCheckData splitTwo; decide)
+  simp only [classify_prime_first]
+  simp only [Nat.prime_def_minFac]
+  decide +kernel
 
-/--
-Classify the 256 odd inputs from 2049 through 2559 as one, rejected by the
-base-two certificate checker, prime, or 2047. Exhaust the finite index, prove direct arithmetic
-cases by normalization, and evaluate the unfolded decomposition and modular-power checks for
-remaining cases. The full classification selects this block by quotient and remainder.
--/
+/-- Classify the 128 odd inputs starting at 1025. The kernel checks
+base two, a least-factor test, and the two exceptional values.
+Join the blocks by their endpoints to get the full classification. -/
 private theorem baseTwoClassifyBelow3000_block_4 :
-    ∀ i : Fin 256,
-      let n := 2 * (256 * 4 + i.val) + 1
+    ∀ i : Fin 128,
+      let n := 2 * (128 * 4 + i.val) + 1
       n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
-  intro i
-  fin_cases i <;>
-    first
-    | (norm_num only [or_true, true_or, or_false, false_or]; done)
-    | (unfold baseTwoRejectCheck baseTwoRejectCheckData splitTwo; decide)
+  simp only [classify_prime_first]
+  simp only [Nat.prime_def_minFac]
+  decide +kernel
 
-/--
-Classify the 220 odd inputs from 2561 through 2999 as one, rejected by the
-base-two certificate checker, prime, or 2047. Exhaust the finite index, prove direct arithmetic
-cases by normalization, and evaluate the unfolded decomposition and modular-power checks for
-remaining cases. The full classification selects this block by quotient and remainder.
--/
+/-- Classify the 128 odd inputs starting at 1281. The kernel checks
+base two, a least-factor test, and the two exceptional values.
+Join the blocks by their endpoints to get the full classification. -/
 private theorem baseTwoClassifyBelow3000_block_5 :
-    ∀ i : Fin 220,
-      let n := 2 * (256 * 5 + i.val) + 1
+    ∀ i : Fin 128,
+      let n := 2 * (128 * 5 + i.val) + 1
       n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
-  intro i
-  fin_cases i <;>
-    first
-    | (norm_num only [or_true, true_or, or_false, false_or]; done)
-    | (unfold baseTwoRejectCheck baseTwoRejectCheckData splitTwo; decide)
+  simp only [classify_prime_first]
+  simp only [Nat.prime_def_minFac]
+  decide +kernel
 
-/-- The generated blocks cover all 1500 odd-index values below `3000`. -/
+/-- Classify the 128 odd inputs starting at 1537. The kernel checks
+base two, a least-factor test, and the two exceptional values.
+Join the blocks by their endpoints to get the full classification. -/
+private theorem baseTwoClassifyBelow3000_block_6 :
+    ∀ i : Fin 128,
+      let n := 2 * (128 * 6 + i.val) + 1
+      n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
+  simp only [classify_prime_first]
+  simp only [Nat.prime_def_minFac]
+  decide +kernel
+
+/-- Classify the 128 odd inputs starting at 1793. The kernel checks
+base two, a least-factor test, and the two exceptional values.
+Join the blocks by their endpoints to get the full classification. -/
+private theorem baseTwoClassifyBelow3000_block_7 :
+    ∀ i : Fin 128,
+      let n := 2 * (128 * 7 + i.val) + 1
+      n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
+  simp only [classify_prime_first]
+  simp only [Nat.prime_def_minFac]
+  decide +kernel
+
+/-- Classify the 128 odd inputs starting at 2049. The kernel checks
+base two, a least-factor test, and the two exceptional values.
+Join the blocks by their endpoints to get the full classification. -/
+private theorem baseTwoClassifyBelow3000_block_8 :
+    ∀ i : Fin 128,
+      let n := 2 * (128 * 8 + i.val) + 1
+      n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
+  simp only [classify_prime_first]
+  simp only [Nat.prime_def_minFac]
+  decide +kernel
+
+/-- Classify the 128 odd inputs starting at 2305. The kernel checks
+base two, a least-factor test, and the two exceptional values.
+Join the blocks by their endpoints to get the full classification. -/
+private theorem baseTwoClassifyBelow3000_block_9 :
+    ∀ i : Fin 128,
+      let n := 2 * (128 * 9 + i.val) + 1
+      n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
+  simp only [classify_prime_first]
+  simp only [Nat.prime_def_minFac]
+  decide +kernel
+
+/-- Classify the 128 odd inputs starting at 2561. The kernel checks
+base two, a least-factor test, and the two exceptional values.
+Join the blocks by their endpoints to get the full classification. -/
+private theorem baseTwoClassifyBelow3000_block_10 :
+    ∀ i : Fin 128,
+      let n := 2 * (128 * 10 + i.val) + 1
+      n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
+  simp only [classify_prime_first]
+  simp only [Nat.prime_def_minFac]
+  decide +kernel
+
+/-- Classify the 92 odd inputs starting at 2817. The kernel checks
+base two, a least-factor test, and the two exceptional values.
+Join the blocks by their endpoints to get the full classification. -/
+private theorem baseTwoClassifyBelow3000_block_11 :
+    ∀ i : Fin 92,
+      let n := 2 * (128 * 11 + i.val) + 1
+      n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
+  simp only [classify_prime_first]
+  simp only [Nat.prime_def_minFac]
+  decide +kernel
+
+/-- Join the generated blocks to classify all 1500 odd numbers below 3000. -/
 private theorem baseTwoClassifyBelow3000 :
     ∀ k : Fin 1500,
       let n := 2 * k.val + 1
       n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
-  intro k
-  let b := k.val / 256
-  let i := k.val % 256
-  have hb : b < 6 := by
-    dsimp only [b]
-    exact
-      (Nat.div_lt_iff_lt_mul (by decide : 0 < 256)).2
-        (Nat.lt_of_lt_of_le k.isLt (by decide : 1500 ≤ 6 * 256))
-  have hi : i < 256 := by
-    dsimp only [i]
-    exact Nat.mod_lt _ (by decide : 0 < 256)
-  have hk : k.val = 256 * b + i := by
-    dsimp only [b, i]
-    calc
-      k.val = k.val % 256 + 256 * (k.val / 256) := (Nat.mod_add_div k.val 256).symm
-      _ = 256 * (k.val / 256) + k.val % 256 := Nat.add_comm _ _
-  have hblock :
-      let n := 2 * (256 * b + i) + 1
-      n = 1 ∨ baseTwoRejectCheck n = true ∨ Nat.Prime n ∨ n = 2047 := by
-    interval_cases b
-    · exact baseTwoClassifyBelow3000_block_0 ⟨i, hi⟩
-    · exact baseTwoClassifyBelow3000_block_1 ⟨i, hi⟩
-    · exact baseTwoClassifyBelow3000_block_2 ⟨i, hi⟩
-    · exact baseTwoClassifyBelow3000_block_3 ⟨i, hi⟩
-    · exact baseTwoClassifyBelow3000_block_4 ⟨i, hi⟩
-    · have hiLast : i < 220 := by
-        have htail : 256 * 5 + i < 256 * 5 + 220 := by
-          calc
-            256 * 5 + i < 1500 := by
-              rw [← hk]; exact k.isLt
-            _ = 256 * 5 + 220 := by decide
-        exact Nat.add_lt_add_iff_left.mp htail
-      exact baseTwoClassifyBelow3000_block_5 ⟨i, hiLast⟩
-  simpa only [hk] using hblock
+  refine join_small baseTwoClassifyBelow3000_block_11 ?_
+  refine join_small baseTwoClassifyBelow3000_block_10 ?_
+  refine join_small baseTwoClassifyBelow3000_block_9 ?_
+  refine join_small baseTwoClassifyBelow3000_block_8 ?_
+  refine join_small baseTwoClassifyBelow3000_block_7 ?_
+  refine join_small baseTwoClassifyBelow3000_block_6 ?_
+  refine join_small baseTwoClassifyBelow3000_block_5 ?_
+  refine join_small baseTwoClassifyBelow3000_block_4 ?_
+  refine join_small baseTwoClassifyBelow3000_block_3 ?_
+  refine join_small baseTwoClassifyBelow3000_block_2 ?_
+  refine join_small baseTwoClassifyBelow3000_block_1 ?_
+  simpa only [Nat.mul_zero, Nat.zero_add] using baseTwoClassifyBelow3000_block_0
 
 -- END GENERATED baseTwoClassifyBelow3000
 
