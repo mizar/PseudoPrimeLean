@@ -7,9 +7,12 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortBandGain
+public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortBandPages
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortBandTrack25
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortBandThreshold
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow25
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortBandPages
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLinearWeights
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMesh
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights00
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights01
@@ -50,7 +53,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 private theorem free :
     meshDot (bandFree (lowRow25.bandKnots bandSamples25 1)) =
       -5240317810190783981880535010496091565619811611213312 := by
-  rw [mesh_dot_read]
+  rw [mesh_band_free]
   decide +kernel
 
 private theorem gain800 :

@@ -9,9 +9,12 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortSmallGain
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMeshMass
-public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortReadMesh
+public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortProjected
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow34
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow34
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortProjected
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLinearWeights
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortPrefixGain
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMesh
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights00
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights01
@@ -51,7 +54,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 private theorem free_score :
     meshDot (lowRow34.meshFree 3) = -82333995510169673012375208242317099374535303 := by
-  rw [mesh_dot_read]
+  rw [ShortRow.mesh_free_coarse]
   decide +kernel
 
 /-- Initial score of row 34 at multiplier 3. Count each prime power
@@ -59,6 +62,7 @@ whose base is at most 1128 in the covered part of the mesh. -/
 theorem low_34_score_1128 :
     directScore lowRow34 3 1128 = 140130775361582625619824002069678974332739629 := by
   have h : directGain lowRow34 0 1128 = 55616192718053648938780005811133166552539917 := by
+    rw [direct_gain_prefix]
     decide +kernel
   rw [direct_score_mesh, free_score, h]
   decide +kernel

@@ -9,9 +9,11 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortSmallGain
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMeshMass
-public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortReadMesh
+public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortProjected
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow27
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow27
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortProjected
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLinearWeights
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMesh
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights00
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights01
@@ -51,7 +53,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 private theorem free_three :
     meshDot (lowRow27.meshFree 3) = -6620956989558695577138361763561003487107763229 := by
-  rw [mesh_dot_read]
+  rw [ShortRow.mesh_free_coarse]
   decide +kernel
 
 /-- Start the ordinary comparisons at 73.194 using the row 27 triple

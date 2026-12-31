@@ -10,9 +10,12 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMassSpan
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortTailAdjust
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortSmallGain
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMeshMass
-public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortReadMesh
+public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortProjected
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow36
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow36
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortProjected
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLinearWeights
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortPrefixGain
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMesh
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights00
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights01
@@ -52,7 +55,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 private theorem free_score :
     meshDot (lowRow46.meshFree 3) = -11856010815856418991262860411024696094515300503 := by
-  rw [mesh_dot_read]
+  rw [ShortRow.mesh_free_coarse]
   decide +kernel
 
 /-- Initial triple score for row 46. Add the gain for all covered
@@ -60,6 +63,7 @@ prime bases through 3469 to the uncovered mesh and subtract rounding costs. -/
 theorem low_46_triple_3469 :
     directScore lowRow46 3 3469 = 21913910097538137978216497851788063436343938601 := by
   have h : directGain lowRow46 0 3469 = 8442480228359378830943255018453956337745406576 := by
+    rw [direct_gain_prefix]
     decide +kernel
   rw [direct_score_mesh, free_score, h]
   decide +kernel

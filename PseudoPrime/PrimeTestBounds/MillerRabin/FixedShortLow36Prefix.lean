@@ -9,9 +9,12 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortSmallGain
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMeshMass
-public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortReadMesh
+public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortProjected
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow36
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow36
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortProjected
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLinearWeights
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortPrefixGain
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMesh
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights00
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights01
@@ -51,7 +54,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 private theorem free_three :
     meshDot (lowRow36.meshFree 3) = -9012064622018388214556926095245475010934046611 := by
-  rw [mesh_dot_read]
+  rw [ShortRow.mesh_free_coarse]
   decide +kernel
 
 /-- The triple test on row 36 begins with all bases through 1575.
@@ -59,6 +62,7 @@ The gain includes their higher powers below the direct mesh limit. -/
 theorem low_36_score_1575 :
     directScore lowRow36 3 1575 = 16118089063695284323303144057236368919664431853 := by
   have h : directGain lowRow36 0 1575 = 6282538421439813430221532136291494694352598176 := by
+    rw [direct_gain_prefix]
     decide +kernel
   rw [direct_score_mesh, free_three, h]
   decide +kernel

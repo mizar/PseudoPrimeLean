@@ -9,9 +9,12 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortSmallGain
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMeshMass
-public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortReadMesh
+public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortProjected
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow36
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow36
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortProjected
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLinearWeights
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortPrefixGain
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMesh
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights00
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights01
@@ -51,7 +54,7 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 private theorem free_four :
     meshDot (lowRow36.meshFree 4) = -9012318400447594243174064444237844454222539776 := by
-  rw [mesh_dot_read]
+  rw [ShortRow.mesh_free_coarse]
   decide +kernel
 
 /-- At cutoff 1401 row 36 supplies the initial four-character score
@@ -59,6 +62,7 @@ for all nonuniform large-index tests in the second band. -/
 theorem low_36_four_1401 :
     directScore lowRow36 4 1401 = 21094375626368195897623798292115941214879739094 := by
   have h : directGain lowRow36 0 1401 = 6021338805375313010299854785319859759636966238 := by
+    rw [direct_gain_prefix]
     decide +kernel
   rw [direct_score_mesh, free_four, h]
   decide +kernel

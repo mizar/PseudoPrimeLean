@@ -7,9 +7,12 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMeshMass
-public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortReadMesh
+public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortProjected
 public import PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow00
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLowRow00
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortProjected
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortLinearWeights
+import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortPrefixGain
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortMesh
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights00
 import all PseudoPrime.PrimeTestBounds.MillerRabin.FixedShortWeights01
@@ -51,20 +54,22 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 from the common direct mesh before the rounding allowance. -/
 theorem low_zero_free_three :
     meshDot (lowRow0.meshFree 3) = -2344074494719420646781539349481154206067737287 := by
-  rw [mesh_dot_read]
+  rw [ShortRow.mesh_free_coarse]
   decide +kernel
 
 /-- The same uncovered sum for the single-character comparison, evaluated
 on precisely the same digits. -/
 theorem low_zero_free_one :
     meshDot (lowRow0.meshFree 1) = -2343543236775424298989712858154985152009840653 := by
-  rw [mesh_dot_read]
+  rw [ShortRow.mesh_free_coarse]
   decide +kernel
 
 /-- Gains at the first cutoff 96, including higher powers of every
 covered prime. Both comparisons use this single value. -/
 theorem low_zero_gain :
-    directGain lowRow0 0 96 = 1567181888277975852041886109478337650901562633 := by decide +kernel
+    directGain lowRow0 0 96 = 1567181888277975852041886109478337650901562633 := by
+  rw [direct_gain_prefix]
+  decide +kernel
 
 /-- Both initial integer scores at log height 24.5. Use the common
 gain, the two worst traces, and the kernel-checked rounding allowance. -/
