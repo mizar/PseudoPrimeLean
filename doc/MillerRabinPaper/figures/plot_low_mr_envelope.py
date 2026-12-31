@@ -1,130 +1,100 @@
-"""Plot the documented low-range MR envelope and the paper's OEIS snapshot."""
+"""Plot the envelope from the 111 updated bounds against global cutoffs and OEIS records."""
 
 import csv
-from math import log
 from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
 from plot_gaussian_bounds import (
-    BOUNDS, QUADRATIC_COEFFICIENT, QUARTER_END, save_svg, step_plot_data,
+    BOUNDS, GAUSSIAN, FIXED, ORANGE, QUADRATIC, TEAL, LOG_3000, LOG_2047, COEFFICIENTS,
+    REPORTED_LIMITS, fixed_short_ratio, gaussian_cutoff_ratio, study_ratio, profile_mesh,
+    quadratic_ratio, save_figure,
 )
 
 
 DIRECTORY = Path(__file__).resolve().parent
-PREFIXES = tuple((float(u), float(c)) for _, u, _, c, _, _ in BOUNDS["LowRange"]) + (
-    (QUARTER_END, 0.25),
-)
-ORANGE = "#b65019"
-TEAL = "#176578"
-PURPLE = "#725695"
 
 
-def main():
+def plot_profiles(ax, x):
+    ax.plot(x, study_ratio(x), color=ORANGE, lw=2.15, label=r"$H_{111}/L^2$")
+    ax.plot(x, fixed_short_ratio(x), color=FIXED, lw=1.3, ls="-.", label=r"$B_*/L^2$")
+
+
+def main(output=DIRECTORY):
     with (DIRECTORY / "oeis_mr_records.csv").open(encoding="utf-8", newline="") as f:
-        records = [(log(int(row["n"])), int(row["witness"])) for row in csv.DictReader(f)]
-    positions, witnesses = zip(*records)
-    last = positions[-1]
+        records = [(np.log(float(row["n"])), int(row["witness"])) for row in csv.DictReader(f)]
+    positions, witnesses = map(np.asarray, zip(*records))
+    start, last = positions[0], positions[-1]
     fig, (zoom, coefficients, wide) = plt.subplots(
-        3, 1, figsize=(7.1, 9.7), height_ratios=(1, 1, 2), layout="constrained"
+        3, 1, figsize=(7.1, 9.4), height_ratios=(1, 1.12, 1.42), layout="constrained"
     )
 
-    lower = log(3000)
-    small_intervals = ((log(9), log(2047), 2), (log(2047), lower, 3))
-    for left, right, bound in small_intervals:
-        zoom.plot([left, right], [bound, bound], color=ORANGE, lw=2)
-    zoom.vlines([log(2047), lower], [2, 3], [3, PREFIXES[0][1] * lower**2],
-                colors=ORANGE, lw=1, linestyles=":")
-
-    for index, (upper, coefficient) in enumerate(PREFIXES):
-        right = min(upper, last)
-        if lower >= right:
-            break
-        values = np.linspace(lower, right, 120)
-        zoom.plot(values, coefficient * values**2, color=ORANGE, lw=2,
-                  label="Low-range envelope (GRH)" if index == 0 else None)
-        if upper < last:
-            zoom.vlines(upper, coefficient * upper**2, PREFIXES[index + 1][1] * upper**2,
-                        colors=ORANGE, lw=1, linestyles=":")
-        lower = upper
-    zoom.step(positions, witnesses, where="post", color=TEAL, lw=1.5,
-              label="OEIS A006945 records")
+    x = profile_mesh(start, last)
+    assert np.all(witnesses <= study_ratio(positions) * positions**2 + 1e-9)
+    zoom.plot(x, gaussian_cutoff_ratio(x) * x**2, color=GAUSSIAN, lw=1.35,
+              ls="--", label=r"$F$")
+    zoom.plot(x, study_ratio(x) * x**2, color=ORANGE, lw=2.4,
+              label=r"$H_{111}$")
+    zoom.plot(x, fixed_short_ratio(x) * x**2, color=FIXED, lw=1.25, ls="-.", label=r"$B_*$")
+    zoom.step(positions, witnesses, where="post", color=TEAL, lw=1.5, label=r"$Q_{\rm MR}$ (OEIS)")
     zoom.scatter(positions, witnesses, color=TEAL, s=13, zorder=3)
-    reference = np.linspace(log(9), last, 400)
-    zoom.plot(reference, reference**2 / 4, color=PURPLE, ls="--", lw=1.2,
-              label=r"$L^2/4$ (reference)")
-    zoom.set(xlim=(log(9) - 0.45, last + 0.45), ylim=(1.1, 1100), yscale="log",
-             xlabel=r"$L=\log N$", ylabel="Prime base",
-             title="(a) Comparison over the listed OEIS range")
-    zoom.legend(loc="upper left", frameon=False, fontsize=9)
+    zoom.set(xlim=(start - 0.45, last + 0.45), ylim=(1.35, 1250), yscale="log",
+             xlabel=r"$L=\ln N$", ylabel="Prime base", title="(a) Listed OEIS records")
+    zoom.legend(loc="upper left", frameon=False, fontsize=9, handlelength=2.15, ncol=2,
+                columnspacing=1.2)
 
-    edges = [log(3000), *(upper for upper, _ in PREFIXES)]
-    coefficients.stairs([c for _, c in PREFIXES], edges, baseline=None, color=ORANGE,
-                        lw=2, label=r"$H_{\mathrm{low}}(L)/L^2$")
-    coefficients.axhline(0.25, color=PURPLE, ls="--", lw=1.2, label=r"$1/4$")
-    coefficients.axvspan(log(3000), last, color=TEAL, alpha=0.08,
-                         label="Range shown in (a), above 3000")
-    coefficients.set(xscale="log", xlim=(log(3000), QUARTER_END), ylim=(0.15, 0.26),
-                     xlabel=r"$L=\log N$ (log scale)", ylabel="Coefficient",
-                     title=f"(b) Coefficient transitions through {QUARTER_END}")
-    coefficients.set_xticks([10, 20, 50, 130, 280, QUARTER_END],
-                            labels=["10", "20", "50", "130", "280", BOUNDS["QuarterLimit"]])
+    x = profile_mesh(LOG_3000, 800)
+    plot_profiles(coefficients, x)
+    coefficients.plot(x, gaussian_cutoff_ratio(x), color=GAUSSIAN, ls="--", lw=1.25,
+                      label=r"$F/L^2$")
+    coefficients.axvspan(LOG_3000, last, color=TEAL, alpha=0.065)
+    coefficients.set(xscale="log", xlim=(LOG_3000, 800), ylim=(0.15, 0.267),
+                     xlabel=r"$L=\ln N$", ylabel="Coefficient",
+                     title="(b) Small and intermediate inputs")
+    coefficients.set_xticks([10, 20, 40, 70, 100, 200, 400, 800],
+                            labels=["10", "20", "40", "70", "100", "200", "400", "800"])
     coefficients.minorticks_off()
     coefficients.legend(loc="lower right", frameon=False, fontsize=9)
 
-    wide_min, wide_max = log(9), 10**5
-    for left, right, bound in small_intervals:
-        values = np.geomspace(left, right, 120)
-        wide.plot(values, bound / values**2, color=ORANGE, lw=2,
-                  label=r"$H_{\mathrm{low}}(L)/L^2$" if left == wide_min else None)
-    wide.vlines([log(2047), edges[0]], [2 / log(2047)**2, 3 / edges[0]**2],
-                [3 / log(2047)**2, PREFIXES[0][1]],
-                colors=ORANGE, lw=1, linestyles=":")
-    wide.stairs([c for _, c in PREFIXES], edges, baseline=None, color=ORANGE, lw=2)
-    profile, step_edges = step_plot_data(edges[-1], wide_max)
-    wide.vlines(edges[-1], PREFIXES[-1][1], profile[0],
-                colors=ORANGE, lw=1, linestyles=":")
-    wide.stairs(profile, step_edges, baseline=None, color=ORANGE, lw=2)
-    # The cumulative witness is constant between records. Normalize the
-    # interval itself so the curve falls as L increases between jumps.
+    end = 10**6
+    x = profile_mesh(start, end)
+    plot_profiles(wide, x)
+    bound = study_ratio(x) * x**2
+    assert np.all(np.diff(bound) >= -1e-12 * bound[:-1])
+    assert np.all(study_ratio(x) <= fixed_short_ratio(x))
+    assert np.all(study_ratio(x) <= gaussian_cutoff_ratio(x))
+    endpoints, first = np.unique(REPORTED_LIMITS, return_index=True)
+    assert np.array_equal(study_ratio(endpoints), COEFFICIENTS[first])
+    assert study_ratio(np.array([float(BOUNDS["ConditionalFiniteLimit"])]))[0] == 0.27
+    assert study_ratio(np.array([end]))[0] == float(BOUNDS["SincCoefficient"])
+    assert study_ratio(np.array([LOG_2047]))[0] == 3 / LOG_2047**2
+
+    # The cumulative witness is constant between records. Normalize each
+    # interval before drawing the jump to the next record.
     cumulative_x, cumulative_y = [], []
     for (left, witness), (right, _) in zip(records, records[1:]):
-        left, right = max(left, wide_min), min(right, wide_max)
-        if left < right:
-            values = np.geomspace(left, right, 80)
-            cumulative_x.extend(values)
-            cumulative_y.extend(witness / values**2)
-    if wide_min <= last <= wide_max:
-        cumulative_x.append(last)
-        cumulative_y.append(witnesses[-1] / last**2)
+        values = np.geomspace(left, right, 80)
+        cumulative_x.extend(values)
+        cumulative_y.extend(witness / values**2)
+    cumulative_x.append(last)
+    cumulative_y.append(witnesses[-1] / last**2)
     wide.plot(cumulative_x, cumulative_y, color=TEAL, lw=1.3,
-              label=r"$Q_{\mathrm{MR}}(N)/L^2$")
-
-    record_x, record_y = zip(*(
-        (position, witness / position**2)
-        for position, witness in records
-        if wide_min <= position <= wide_max
-    ))
-    wide.scatter(record_x, record_y, color=TEAL, s=16, zorder=3,
-                 label="OEIS A006945 records")
-    wide.axhline(QUADRATIC_COEFFICIENT, color="#454545", ls=":", lw=1.2,
-                 label="$" + BOUNDS["QuadraticCoefficient"] + "$")
-    wide.axhline(0.25, color=PURPLE, ls="--", lw=1.2, label=r"$1/4$")
-    wide.set(xscale="log", xlim=(wide_min, wide_max), ylim=(0, 0.43),
-             xlabel=r"$L=\log N$ (log scale)", ylabel="Normalized bound",
-             title="(c) Cumulative upper bound through $L=10^5$")
-    wide.legend(loc="lower right", frameon=False, fontsize=9)
-
+              label=r"$Q_{\rm MR}(N)/L^2$")
+    wide.scatter(positions, witnesses / positions**2, color=TEAL, s=16, zorder=3)
+    wide.plot(x, gaussian_cutoff_ratio(x), color=GAUSSIAN, lw=1.3, ls="--", label=r"$F/L^2$")
+    wide.plot(x, quadratic_ratio(x), color=QUADRATIC, ls=":", lw=1.45, label=r"$B_d/L^2$")
+    wide.set(xscale="log", xlim=(start, end), ylim=(0, 0.43),
+             xlabel=r"$L=\ln N$", ylabel="Normalized bound",
+             title=r"(c) Cumulative bounds through $L=10^6$")
+    wide.legend(loc="lower right", frameon=False, fontsize=9, ncol=2, handlelength=2.3)
     for ax in (zoom, coefficients, wide):
         ax.grid(axis="y", color="#e4e7eb", linewidth=0.7)
         ax.set_axisbelow(True)
         ax.spines[["right", "top"]].set_visible(False)
-
-    fig.savefig(DIRECTORY / "low_mr_envelope.pdf", metadata={"CreationDate": None})
-    with plt.rc_context({"svg.hashsalt": "mr-paper-low-mr-envelope"}):
-        save_svg(fig, DIRECTORY / "low_mr_envelope.svg")
-    plt.close(fig)
+    save_figure(fig, output, "low_mr_envelope")
 
 
 if __name__ == "__main__":

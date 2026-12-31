@@ -108,34 +108,134 @@ primality criteria. The known bound \(q_{\mathrm{MR}}(n)\le B_c(L)\)
 and \(F(L)\le B_c(L)\) alone do not imply \(q_{\mathrm{MR}}(n)\le F(L)\).
 \cite{MRGlobalSpline,R13}
 
-\begin{figure}[!hbp]
+\subsection{Choosing between the Gaussian and logarithmic corrections}
+\label{sec:cutoff-comparison}
+
+The public solution proves both \lean|prime_millerRabin_027007_gaussian_criterion|
+and \lean|prime_millerRabin_fixedShort_criterion| for every odd \(n>1\)~\cite{R13}.
+The corrections favor different ranges. For example, evaluating the
+two cutoffs at \(L=700\) gives
+\((\lfloor F\rfloor,\lfloor B_*\rfloor)=(123092,123148)\).
+At \(L=1000\) the order reverses, giving \((256920,256293)\).
+The integers here bound the values of the prime bases.
+
+\begin{paperproposition}[Switches among the three global cutoffs]\label{prop:cutoff-switches}
+For \(L>0\), one can attain the minimum of \(B_*(L), F(L), B_d(L)\)
+by starting with \(B_*\) and switching as follows. The two indicated
+cutoffs agree at each switch. For sufficiently small \(L\), all three equal \(2\).
+\[
+\begin{array}{clc}
+\toprule
+ & \text{Interval containing the switch} & \text{Change of cutoff}\\
+\midrule
+\lambda_1 & (645.605,645.606) & B_* \longrightarrow F\\
+\lambda_2 & (727.384,727.385) & F \longrightarrow B_*\\
+\lambda_3 & (18165.966,18165.967) & B_* \longrightarrow F\\
+\lambda_4 & (30285.927,30285.928) & F \longrightarrow B_d\\
+\bottomrule
+\end{array}
+\]
+\end{paperproposition}
+
+\begin{proof}
+The function \(g_*\) is strictly increasing by the integral in
+Section~\ref{sec:fixed-short}. It crosses \(1/4\) at \(\lambda_1<L_*\).
+Up to \(L_*\), \(F=B_{1/4}\) by Lemma~\ref{lem:gaussian-quarter-crossing}.
+Beyond \(L_*\), \(F(L)/L^2=c-(a/L)e^{-(L/b)^2}\) increases strictly to
+\(c>d\). It crosses \(d\) exactly once, at \(\lambda_4\).
+
+For \(L\ge L_*\), put \(u=\MRFixedAmplitude\), \(v=\MRFixedScale\)
+and \(k=\MRFixedLimit-c\). Then
+\[
+ \begin{aligned}
+ D(L)&=\frac{B_*(L)-F(L)}{L}
+      =kL-u\log(1+L/v)+a e^{-(L/b)^2},\\
+ D'(L)&=k-\frac{u}{L+v}-\frac{2aL}{b^2}e^{-(L/b)^2}.
+ \end{aligned}
+\]
+Here \(0<k<0.001239\). Up to \(7000\), the sum subtracted from \(k\)
+is, by the arithmetic--geometric mean inequality, at least
+\[
+ 2\sqrt{u\frac{2a}{b^2}\frac{656}{656+v}\,0.66}>0.00128.
+\]
+For \(7000\le L\le8000\) it is at least
+\(u/(8000+v)+(2a\cdot7000/b^2)\,0.58>0.00124\).
+We used \(e^{-(7000/b)^2}>0.66\) and \(e^{-(8000/b)^2}>0.58\).
+Thus \(D'<0\) up to \(8000\). Thereafter both subtracted terms
+decrease strictly since \(8000>b/\sqrt2\). Hence \(D'\) increases
+strictly to \(k>0\) and \(D\) has only one minimum.
+
+At the endpoints of the second interval \(D\) has signs \(+,-\),
+and at the endpoints of the third it has signs \(-,+\).
+These give exactly two zeros. The signs for \(g_*-1/4\) in the first
+interval and \(F(L)/L^2-d\) in the fourth are both \(-,+\).
+For these endpoint checks, use the \hyperlink{proof:rational-log-certificate}{rational logarithm bounds}.
+For \(0\le x\le8\), the remainder after degree 64 in the series for
+\(e^x\) is bounded by \(x^{65}/(65!(1-x/66))\).
+Taking reciprocals bounds \(e^{-x}\).
+The comparisons are reproduced by \texttt{check-arithmetic.py}.
+\end{proof}
+
+In Figure~\ref{fig:gaussian} the positive part of
+\[
+ \Delta(L)=\frac{\min\{F(L),B_d(L)\}-B_*(L)}{L^2}
+\]
+measures the saving from the logarithmic correction. At \(\lambda_4\)
+the smaller of \(F\) and \(B_d\) changes while \(\Delta\) stays negative.
+For a test, evaluate the cutoffs directly. Finite-range bounds can improve
+their minimum, as \(B_{1/4}\) does for \(L_*<L\le\MRQuarterLimit\).
+
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/gaussian_bounds.pdf}
-\caption{The Gaussian bound, global quadratic bound, and interval-by-interval
-quadratic envelope divided by \(L^2\). Orange uses the coefficients in
-Appendix~\ref{app:low-mr-envelope} and Section~\ref{sec:mr-quadratic-envelope}.
-Values below the vertical display range lie outside the plot.
-The Gaussian quadratic branch crosses \(1/4\) at \(L_*\approx658.1092265\).}
+\caption{(a) The three public global cutoffs and \(H_{111}\), divided by \(L^2\).
+The orange curve uses the 111 finite comparisons in Appendix~\ref{app:coefficient-intervals}.
+(b) and (c) show the signed difference \(10^3\Delta(L)\).
+The letters in the shaded regions identify the smallest global cutoff.
+The horizontal scale is logarithmic in (a) and (c).}
 \label{fig:gaussian}
 \end{figure}
 
 \subsection{Quadratic bounds below the Gaussian envelope}\label{sec:mr-quadratic-envelope}
 
-Under GRH, every logarithm \(L\ge663\) admits a quadratic bound strictly below
-the Gaussian cutoff \(F(L)\). A pair \((c,U)\) gives a prime rejecting base
-at most \(\max\{2,cL^2\}\) for every odd composite with \(L\le U\).
-Let \(C(L)\) be the smallest certified coefficient whose endpoint contains \(L\),
-including the global library coefficient \(0.27006127589021\).
-In \lean|CoefficientRefinement.lean|, the theorem \lean|exists_mr_prefix_lt_gaussian|
-supplies a pair proving \(\max\{2,C(L)L^2\}<F(L)\) for every \(L\ge663\).
+Under GRH, each \(L\ge663\) admits a quadratic bound strictly below
+the Gaussian cutoff \(F(L)\). For rational \(\alpha,U\), the Lean
+proposition \leanname|MRPrefixBound| asserts that
+\(q_{\mathrm{MR}}(n)\le\max\{2,\alpha L^2\}\) for all odd composites
+with \(L\le U\)~\cite{MRFSRanges}.
 
-The theorem \lean|exists_prefix_lt_quarter| gives a common rational coefficient
-\(c<1/4\) for odd composites with \(L\le\MRQuarterLimit\). The candidate inputs
-\(n\) and bases \(p\) are bounded. A rational coefficient can therefore bound
-the finite set of ratios \(p/L^2\) that lie strictly below one quarter.
-The theorem \lean|exists_prefix_lt_gaussian_from_eight| joins this estimate to
-the result for \(L\ge663\) and gives a bound below \(F(L)\) for every \(L\ge8\).
-The figure and coefficient tables use explicitly evaluated coefficients. Table~\ref{tab:coefficient-result-kinds} gives the information available from each result.
+From the finite list of explicit pairs below, keep the coefficients of
+pairs with \(L\le U\) and include \(d=\MRQuadraticCoefficient\), valid
+globally. Denote the minimum of these candidates by \(C(L)\).
+The proof of \lean|exists_mr_prefix_lt_gaussian| provides one such
+candidate improving on \(F(L)\) for every \(L\ge663\). Hence
+\(\max\{2,C(L)L^2\}<F(L)\).
+
+\paragraph{Existence of a coefficient strictly below one quarter}
+The theorem \lean|exists_prefix_lt_quarter| supplies a single rational
+\(\alpha<1/4\) through \(L=\MRQuarterLimit\)~\cite{MRFSRanges}.
+Let \(p\) be a rejecting prime base given by
+Main Theorem~\ref{thm:mr-quarter-criterion}. If \(p=2\), the first
+term in \(\max\{2,\alpha L^2\}\) suffices. Otherwise \(p\le L^2/4\).
+By Lindemann's theorem the logarithm of an integer \(n>1\) is
+transcendental, so \(L^2/4\) cannot be an integer. Thus \(p/L^2<1/4\).
+
+Here \(n\le\lceil\exp(\MRQuarterLimit)\rceil\) and \(p\le680^2/4=115600\).
+For \(n>1\) and \(p>2\) in these finite ranges, collect all ratios
+\(p/(\log n)^2<1/4\) and adjoin \(0\). Choose a rational \(\alpha\)
+between the maximum of this set and \(1/4\). This works for every
+input in the range without enumerating the candidates. Since
+\(2<L^2/4\) for \(L\ge8\), on \(8\le L\le\MRQuarterLimit\) we have
+\[
+ \max\{2,\alpha L^2\}<L^2/4\le F(L).
+\]
+The theorem \lean|exists_prefix_lt_gaussian_from_eight| combines
+this inequality with the result for \(L\ge663\).
+The construction of \(C(L)\) uses only explicit values and omits the
+unspecified \(\alpha\). The orange curve \(H_{111}\) in
+Figure~\ref{fig:gaussian} additionally uses the finite comparisons in
+Appendix~\ref{app:coefficient-intervals}. Table~\ref{tab:coefficient-result-kinds}
+summarizes the uses of these bounds.
 
 \begin{longtable}{@{}p{.25\linewidth}p{.67\linewidth}@{}}
 \caption{What the coefficient bounds provide for the test}\label{tab:coefficient-result-kinds}\\
@@ -149,19 +249,20 @@ Result & How to obtain a cutoff\\
 \endhead
 \bottomrule
 \endlastfoot
-Explicit coefficient & Choose a coefficient \(c\) valid in the given range and compute \(\max\{2,cL^2\}\).\\
-Existence of a coefficient & A common rational \(c<1/4\) exists through \(\MRQuarterLimit{}\). The statement provides no value for \(c\).\\
-Pointwise coefficient selection & Choose the least \(c\) among certified pairs \((c,U)\) with \(L\le U\). Appendix~\ref{app:additional-coefficients} gives the coefficients and ranges.\\
+Explicit coefficient & Choose a valid \(\alpha\) and compute \(\max\{2,\alpha L^2\}\).\\
+Existence of a coefficient & A common rational \(\alpha<1/4\) exists through \(\MRQuarterLimit{}\). The proof gives no specific value.\\
+Pointwise coefficient selection & Use the minimum \(C(L)\) of \(d\) and the coefficients of the pairs \((\alpha,U)\) with \(L\le U\).\\
 Cumulative upper bound & Retain the bound at the switch and take its maximum with the bound for subsequent inputs. See Section~\ref{proof:cumulative-bound} for the construction.\\
 \end{longtable}
 
 \begin{paperexample}[Finite-range cutoff with coefficient 0.27]
-For \(L\le\MRLowLimit{}\), one may use \(c=0.27\), giving the cutoff \(\max\{2,0.27L^2\}\).
+For \(L\le\MRLowLimit{}\), one may use \(\alpha=0.27\), giving the cutoff \(\max\{2,0.27L^2\}\).
 \end{paperexample}
 
-The quarter-square estimate applies through \(\MRQuarterLimit\).
-The compressed Gaussian cells then cover through \(2263.75\).
-A radius \(sL/2\) gives the rational coefficient \((s/2)^2\). The order of the
+\paragraph{Intervals with explicit coefficients}
+Use the quarter-square bound through \(L=\MRQuarterLimit\). On the
+166 compressed Gaussian intervals up to \(2263.75\), the radius
+\(sL/2\) gives the rational coefficient \((s/2)^2\). The order of the
 multipliers and the joins between cells extend each coefficient to the preceding
 intervals. Another 47 intervals reach \(14000\) using the K131 radius \(aL-b\).
 Here \(a=0.519674\), and an interval with right endpoint \(U\) uses the
@@ -174,12 +275,12 @@ From \(14000\) onward, \(0.269866\) covers through \(59637\) and \(0.270\)
 through \(245354\). The coefficients \(0.270061\), \(0.2700612\), and
 \(0.2700612758898\) then reach \(67150000\), \(241000000\), and
 \(1.7\cdot10^{12}\), respectively. The library coefficient
-\(0.27006127589021\) covers the remaining half-line. Between the finite endpoint
+\(d=\MRQuadraticCoefficient\) covers the remaining half-line. Between the finite endpoint
 at \(2\cdot10^{12}\) and the tail entrance at \(4\cdot10^{13}\), a squared
 exponential tangent and a linear lower bound on the logarithm keep the signed
 error below \(1.960\cdot10^{-12}\). In Lean,
 \lean|refined_prime_criterion_27006127589021| gives the global criterion at
-this coefficient.\cite{MRFiniteEndpoints,MRQuadratic}
+this coefficient~\cite{MRFiniteEndpoints,MRQuadratic}.
 
 \subsection{Common principles for obtaining uniform-triple witnesses}
 \label{sec:uniform-proof-principles}
@@ -583,7 +684,7 @@ The supremum of \(2\pi I(f)/\|f\|_1\) over admissible functions is
 the extremal problem \(\mathcal C(1/3)\) of Carneiro, Milinovich,
 Quesada-Herrera, and Ramos. Their Theorem 4(i) shows that the
 supremum is unchanged by restricting the Fourier transform to
-smooth compact support.\cite{CMQR}
+smooth compact support~\cite{CMQR}.
 Hence the threshold coefficient for a positive leading margin
 is \(\bigl(2/(3\mathcal C(1/3))\bigr)^2\).
 
@@ -593,7 +694,7 @@ For the dual bound, take a step function with
 Then \(I(f)\le\int g(t)h(t)\,dt\). Fourier duality gives
 \(\mathcal C(1/3)\le2\pi\|\widehat h\|_\infty\).
 Appendix~\ref{app:fixed-kernel-dual} describes the step weight and the frequency bound certified in Lean.
-The theorem \lean|refined_dual_certified_bound| gives a
+The theorem \leanname|refined_dual_certified_bound| gives a
 common bound \(0<B<320717/250000\). It proves \(2\pi I(f)\le B\|f\|_1\)
 when \(f\) is integrable, \(g=\widehat f\) is real valued, and the
 integrand defining \(I(f)\) is integrable. The smooth, compactly supported
@@ -605,7 +706,7 @@ Consequently,
 \left(\frac2{3\mathcal C(1/3)}\right)^2>
  0.27005581768975627061.
 \end{equation}
-The dual theorem requires no GRH assumption.\cite{MRRefinedDual}
+The dual theorem requires no GRH assumption~\cite{MRRefinedDual}.
 Thus varying the kernel, including separate kernels for each
 character, cannot make this comparison cover the balanced high
 range uniformly at coefficient \(0.27\). Refining lower-order

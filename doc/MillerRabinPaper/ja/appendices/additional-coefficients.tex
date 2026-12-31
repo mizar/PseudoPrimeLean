@@ -342,79 +342,58 @@ Q_{\mathrm{MR}}(e^L)\le H(L)
 
 \subsection{低域の包絡評価と OEIS の記録}\label{app:low-mr-envelope}
 
-全型の低域評価は、PseudoPrimeLean の
-\MRSourceLink{doc/MillerRabinBoundGrh.md}{係数表} に従う。表の各組 \((U,c)\) は、
-GRH の下で \(8\le L\le U\) を満たすすべての奇合成数 \(n\) に対し
-\(q_{\mathrm{MR}}(n)\le c L^2\) を与える。図~\ref{fig:low-mr-envelope}の (b) は
-19段階の係数と、その後の四分の一上界を示す。
-
-0.005刻みの係数を検証した \lean|mr_low_step_bound| は、係数
-\(0.165,0.175,0.180,0.195,0.205\) に対して上端
-\(24.89,27.588,30.68,34.6,36.28\) を与える。
-係数\(0.195\)の証明では、半素数に底181、199、211、227を区間ごとに使い、一様型には底181以下の証人を使う。
-
-表~\ref{tab:low-mr-coefficients}に係数と上端、および対応するソースファイルを示す。
-
-\begin{table}[htbp]
-\centering
-\caption{GRH の下で \(8\le L\le U\) に適用する低域の係数}\label{tab:low-mr-coefficients}
-\begin{tabular}{rrrrl}
-\toprule
-上端 \(U\) & \(U\) の小数表示 & 係数 \(c\) & \(c\) の小数表示 & ソースファイル\\
-\midrule
-\PaperLowRangeRows
-\bottomrule
-\end{tabular}
-\end{table}
-
-\(\log 3000\le L\le560\) では、表の \(L\le U\) を満たす行のうち最小の係数を \(c(L)\) とする。上端 \(L=U\) では、その上端を含む小さい係数を使う。
-
-表~\ref{tab:low-mr-coefficients}は全型に適用できる。定理~\ref{thm:D}・\ref{thm:E}の対象となる型では、
-\(24.5<L\le44\) で定理~\ref{thm:D}の係数 \(4/25\) が表より小さい。
-\(30.6<L\le34.6\) では表の係数は \(0.18\) または \(0.195\) で、定理~\ref{thm:E}の \(1/5\) より小さい。
-\(34.6<L\le99\) では定理~\ref{thm:E}の係数が表より小さい。
-両定理が使える \(20\le L\le44\) では定理~\ref{thm:D}の方が強い。
-
-表の全型上界に底2・3の有限分類と対数\MRQuarterLimit{}までの四分の一上界を加えると、\(N\ge9\) における累積上界は
+表~\ref{tab:coefficient-intervals}の111組 \((c,U_{\mathrm w})\) を集めた集合を
+\(\mathcal T\) とする。図~\ref{fig:gaussian}・\ref{fig:low-mr-envelope}では
+\(L=\log N\) ごとに使える上限のうち、最小の値を選ぶ。
+\begin{equation}\label{eq:low-combined}
+\begin{aligned}
+ \mathcal C(L)&=\{B_*(L),F(L),B_{d_s}(L)\}
+      \cup\{cL^2:(c,U_{\mathrm w})\in\mathcal T,\ L\le U_{\mathrm w}\},\\
+ H_{111}(L)&=
+ \begin{cases}
+  2,&\log 9\le L<\log 2047,\\
+  3,&\log 2047\le L<\log 3000,\\
+  \min\mathcal C(L),&L\ge\log3000.
+ \end{cases}
+\end{aligned}
+\end{equation}
+最初の二つの範囲では有限分類を使う。\cite{R21}
+第3の場合には、GRHと付録~\ref{app:coefficient-intervals}で述べる
+\(\mathcal T\) の各行の有限比較を仮定する。全域上限の根拠は
+定理~\ref{thm:mr-main-witness}と系~\ref{cor:mr-sinc}である。
+各候補は適用範囲内で非減少であり、\(\log3000\) では\(0.16\cdot8^2>3\) よりどの候補も3を超える。
+上端を過ぎた行を候補から外すときも、最小値は小さくならない。
+従って補題~\ref{lem:monotone-witness-envelope}より
 \[
-Q_{\mathrm{MR}}(N)\le H_{\mathrm{low}}(\log N),\qquad
-H_{\mathrm{low}}(L)=
-\begin{cases}
- 2,&\log 9\le L<\log 2047,\\
- 3,&\log 2047\le L<\log 3000,\\
- c(L)L^2,&\log 3000\le L\le560,\\
- L^2/4,&560<L\le\MRQuarterLimit{},\\
- C(L)L^2,&L>\MRQuarterLimit{}
-\end{cases}
+ Q_{\mathrm{MR}}(N)\le H_{111}(\log N)\qquad(N\ge9)
 \]
-となる。小入力の上界は2から3に増える。\(L=\log3000\) では \((4/25)(\log3000)^2>3\) である。
-表の係数は上端とともに増加し、最後の係数 \(4999/20000\) は \(1/4\) より小さい。
-\(L>\MRQuarterLimit{}\) では第~\ref{sec:mr-quadratic-envelope}節の \(C(L)\) を使う。
-上端を越えた係数は候補から外れるので \(C(L)\) は非減少であり、全候補が \(1/4\) 以上である。
-従って \(H_{\mathrm{low}}\) は非減少であり、補題~\ref{lem:monotone-witness-envelope}から累積上界が従う。
+が従う。追加の有限比較を使うのは \(\mathcal T\) の部分だけである。
+五つの公開判定定理はこの表に依存しない。
 
-付録~\ref{proof:main-12}の \(U_0\) を基準にすると、\(n\ge9\) で
-\(H_{\mathrm{low}}(\log n)\le U_0(n)\) である。\(3000\le n\) かつ \(L\le560\)
-では表の係数がすべて \(1/4\) より小さい。\(L>\MRQuarterLimit{}\) では \(C(L)L^2\le d L^2\)
-である。小入力の有限分類と \(560<L\le\MRQuarterLimit{}\) の四分の一上界は両方の式に共通する。
+例えば \(\log3000\le L\le66.401\) では \(B_*(L)=0.16L^2\) となる。
+表の第1行を使うと、係数 \(0.16\) を \(69.680391\) まで保てる。
+同じ上端なら小さい係数を選ぶ。\(0.161\) と \(0.162\) の上端はともに
+\(69.693802\) なので、この端点でも \(0.161\) を使える。
+\(L>477722.81\) では \(\mathcal C(L)\) に三つの全域上限だけが残る。
 
-図~\ref{fig:low-mr-envelope}(a) は本稿で採録した最後の記録までを表示する。青緑の階段線は、
-次の記録が現れる直前まで、現在の記録の最小棄却素数底が累積最大値として続くことを表す。
-この区間で値が一定となる理由は、第~\ref{sec:sequence-comparison}節の
-\hyperlink{proof:oeis-record-steps}{閾値による段差の説明}に示す。\cite{O1,O2}
-(a) の縦軸は対数目盛なので、橙線と青緑線の間隔は、保証上界が累積最大値の何倍かを表す。
-(b) は \(\log 3000\le L\le\MRQuarterLimit{}\) での保証上界の係数の切替を示す。
-(c) は \(L=\ln N\) を対数目盛で取り、\(\ln 9\le L\le10^5\) で
-保証上界を \(L^2\) で割った値を示す。OEIS の掲載範囲では、同じ尺度で
-累積最大値 \(Q_{\mathrm{MR}}(N)/L^2\) と各記録点の \(q_{\mathrm{MR}}(N)/L^2\) を比較できる。
+図~\ref{fig:low-mr-envelope}(a) では、各記録が次の記録の直前まで累積最大値となる。
+第~\ref{sec:sequence-comparison}節の\hyperlink{proof:oeis-record-steps}{閾値による説明}を参照されたい。\cite{O1,O2}
+掲載した最後の記録も \(L<57\) なので、(a) には追加の有限比較を要しない。
+縦軸は対数目盛であり、上界と記録を表す線の間隔から両者の比を読める。
+(c) の \(Q_{\mathrm{MR}}(N)/L^2\) は、記録の間で分子が一定のため減少する。
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\textwidth]{figures/low_mr_envelope.pdf}
-\caption{累積上界と OEIS の記録。(a) 橙線は \(H_{\mathrm{low}}(L)\)、青緑の点は OEIS A006945 の掲載記録と最小棄却素数底を表す。青緑の階段線は掲載範囲内の記録をつなぎ、紫の破線は参考値 \(L^2/4\) を示す。(b) \(L=\log 3000\) から\MRQuarterLimit{}までの係数の切替。淡色部分は (a) のうち \(N\ge3000\) の範囲である。(c) 橙線は \(\ln 9\le L\le10^5\) での \(H_{\mathrm{low}}(L)/L^2\)、青緑の線は OEIS A006945 の掲載範囲での \(Q_{\mathrm{MR}}(N)/L^2\)、点は記録点での \(q_{\mathrm{MR}}(N)/L^2\) を示す。\(L=\ln N\) を対数目盛で表示し、黒の点線は係数 \(d=0.27006127589021\) を示す。}\label{fig:low-mr-envelope}
+\caption{式~\eqref{eq:low-combined}の包絡 \(H_{111}\)（橙）。
+(a) 掲載した最後のOEIS記録までの素数底。
+(b) \(\ln3000\le L\le800\) での正規化した上限。淡色部分は (a) と重なる。
+(c) \(L=10^6\) までの正規化した上界。
+(b)、(c) の横軸は対数目盛であり、包絡には表~\ref{tab:coefficient-intervals}の111行の有限比較を使う。}\label{fig:low-mr-envelope}
 \end{figure}
 
 \FloatBarrier
+\PaperInput{appendices/coefficient-intervals}
 \PaperInput{appendices/local-witness-proof-dependencies}
 
 \subsection{追加評価の形式化の範囲}\label{app:additional-formalization}
@@ -424,10 +403,8 @@ H_{\mathrm{low}}(L)=
 本付録に示す定理~\ref{thm:D}の導関数と端点一つによる導出は紙上の証明である。\cite{R6,R7,R15}
 定理~\ref{thm:E}の三つの有理アンカーは \lean|half_log_shift_to_99| の \([30.6,99]\) の証明にも使う。
 
-付録~\ref{app:low-mr-envelope}の19組は、現行の文書と表~\ref{tab:low-mr-coefficients}に示した
-Lean ファイルを照合した。包絡関数 \(H_{\mathrm{low}}\) とその累積上界は、
-これらの定理、小入力の有限分類、四分の一上界、第~\ref{sec:mr-quadratic-envelope}節の二次包絡を組み合わせると得られる。
-主要な判定定理のビルドと公理検査の対象は再現手順に記載する。
+式~\eqref{eq:low-combined}で使う全域上限と表~\ref{tab:coefficient-intervals}の有限比較は、検証の範囲が異なる。
+付録~\ref{app:coefficient-intervals}に有限計算の入力と再計算した区間を示す。
 
 定理~\ref{thm:E}の\hyperlink{code:one-fifth}{検算コード}は公開済みの局所評価を前提に
 三つの区間で端点の差を計算する。定理~\ref{thm:D}では対数の級数を16項まで使い、

@@ -114,12 +114,37 @@ def chebyshev_excerpts():
     return solution
 
 
+def interval_table():
+    """Typeset the 111 comparison rows in two columns, in coefficient order."""
+    with (SHARED / "coefficient-intervals.csv").open(encoding="utf-8", newline="") as stream:
+        data = list(csv.DictReader(stream))
+    if [r["coefficient"] for r in data] != [f"0.{k}" for k in range(160, 271)]:
+        raise ValueError("Expected one row for each coefficient from 0.160 to 0.270")
+    columns = ("coefficient", "log_limit", "join_from", "reported_limit")
+    methods = dict(zip(("nested", "location", "five", "four", "cutoff"), "ABCDE"))
+    rows = []
+    for row in data:
+        fields = [row[key] for key in columns]
+        if not all(re.fullmatch(r"\d+(?:\.\d+)?", s) for s in fields):
+            raise ValueError(f"Invalid interval record: {row}")
+        key = row["method"]
+        fields[-1] += rf"\hyperlink{{calc:{key}}}{{\textsuperscript{{{methods[key]}}}}}"
+        rows.append(" & ".join(fields))
+    split = len(rows) // 2
+    left = rows[:split] + [" & " * (len(columns) - 1)]
+    lines = []
+    for i, (first, second) in enumerate(zip(left, rows[split:]), 1):
+        lines.append(first + " & " + second + r"\\%")
+        if i % 5 == 0:
+            lines.append(r"\addlinespace[1.5pt]%")
+    return "\\newcommand{\\PaperCoefficientRows}{%\n" + "\n".join(lines) + "\n}\n"
+
+
 def generated_files():
     check_fixed_short_table()
     check_one_fifth_table()
     bounds = json.loads(read(SHARED / "bounds.json"))
     declarations_to_print = bounds.pop("ComparatorTheorems")
-    low_range = bounds.pop("LowRange")
     names = [
         "IsStrongMillerRabinProbablePrime",
         "strongMillerRabin_of_prime_of_not_dvd",
@@ -160,14 +185,9 @@ def generated_files():
         "\\newcommand{\\MR" + key + "}{" + value + "}\n"
         for key, value in bounds.items()
     )
-    rows = "\\newcommand{\\PaperLowRangeRows}{%\n" + "".join(
-        rf"\({endpoint}\) & \({decimal_endpoint}\) & \({coefficient}\) & "
-        rf"\({decimal_coefficient}\) & \MRSourceLink{{{path}}}{{\texttt{{{file}}}}}\\%" + "\n"
-        for endpoint, decimal_endpoint, coefficient, decimal_coefficient, path, file in low_range
-    ) + "}\n"
     generated = {
         SHARED / "generated-results.tex": macros,
-        SHARED / "low-range-rows.tex": rows,
+        SHARED / "coefficient-rows.tex": interval_table(),
     }
     fixed = "prime_millerRabin_fixedShort_criterion"
     signature = criterion[fixed].split(":= by", 1)[0].rstrip()

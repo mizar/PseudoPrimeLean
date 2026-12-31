@@ -1,0 +1,284 @@
+\subsection{係数ごとの上端と有限計算の根拠}\label{app:coefficient-intervals}
+
+GRHを仮定する。奇合成数 \(n\) の型を問わずに使える次の主張を \(P(c,U)\) と書く。
+\[
+ P(c,U):\qquad 8\le L=\log n\le U
+ \ \Longrightarrow\ q_{\mathrm{MR}}(n)\le cL^2.
+\]
+表~\ref{tab:coefficient-intervals}には \(c=k/1000\)（\(160\le k\le270\)）の各行に、
+対数補正から得る上端 \(U_{\mathrm f}\)、最後の延長の接続点 \(U_{\mathrm a}\)、
+研究資料の到達点 \(U_{\mathrm w}\) を示す。いずれも \(L\) の値であり、
+底の上限は \(cL^2\) である。右肩のAからEは各行の計算法へのリンクである。
+
+\subsubsection{対数補正による上端}
+\(U_{\mathrm f}\) は \(0.001\) 刻みで次の条件を満たす点とする。
+\begin{equation}\label{eq:fixed-endpoint}
+ g_*(U_{\mathrm f})<c<g_*(U_{\mathrm f}+0.001),\qquad
+ g_*(L)=0.2713-\frac{2.888}{L}\log(1+L/5.569).
+\end{equation}
+第~\ref{sec:fixed-short}節の積分表示より \(g_*\) は単調増加する。
+また \(c\ge0.16\) かつ \(8^2\cdot0.16>2\) なので、
+\(8\le L\le U_{\mathrm f}\) では \(B_*(L)\le cL^2\) となる。
+従って主定理~\ref{thm:fixed-short}から \(P(c,U_{\mathrm f})\) を得る。
+次の格子点では対数補正だけから同じ係数を導けなくなる。
+
+各点で \(1+L/5.569=2^h y\)、\(1\le y<2\) と分解し、\(z=(y-1)/(y+1)\) と置く。
+逆双曲線正接の級数で、残りの項の分母を65にそろえて等比級数で抑えると
+\[
+ A(z)=2\sum_{j=0}^{31}\frac{z^{2j+1}}{2j+1},\qquad
+ A(z)\le\log y\le A(z)+\frac{2z^{65}}{65(1-z^2)}.
+\]
+を得る。\(\log2\) にも \(z=1/3\) で同じ評価を使う。
+\(h\log2+\log y\) の上下界を \(10^{-20}\) 刻みで外向きに丸める。
+\(g_*\) では対数の係数が負なので、左の点で対数の下界を、右の点で上界を使う。
+例えば \texttt{check-arithmetic.py} の有理比較は
+\[
+\begin{aligned}
+ g_*(66.401)&<0.15999912<0.160<0.16000019<g_*(66.402),\\
+ g_*(129.003)&<0.19999977<0.200<0.20000014<g_*(129.004).
+\end{aligned}
+\]
+を与える。表の全111行で式~\eqref{eq:fixed-endpoint}の両辺を確認した。
+
+\begin{table}[p]
+\centering
+\caption{係数 \(c\) ごとの対数補正の上端 \(U_{\mathrm f}\) と追加区間
+\([U_{\mathrm a},U_{\mathrm w}]\)。右肩の文字は計算法を示す。
+\(U_{\mathrm w}\) には研究資料の有限比較も用いる。}\label{tab:coefficient-intervals}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{0.94}
+\begin{tabular}{@{}rrrr@{\hspace{1.8em}}rrrr@{}}
+\toprule
+\(c\) & \(U_{\mathrm f}\) & \(U_{\mathrm a}\) & \(U_{\mathrm w}\) &
+\(c\) & \(U_{\mathrm f}\) & \(U_{\mathrm a}\) & \(U_{\mathrm w}\)\\
+\midrule
+\PaperCoefficientRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{追加区間の読み方}
+\texttt{20261212\_MR} の \texttt{BeyondPseudoPrime.md} 第2節、
+\texttt{Endpoints.md}、\texttt{NextBounds.md}、\texttt{next\_bounds.csv} を照合した。
+\(c=0.250\) には後続の \texttt{NextLocation.md} 第1節から第6節の結果を使う。
+\(P(c,U_{\mathrm a})\) と、\(U_{\mathrm a}<L\le U_{\mathrm w}\) で全通過を排除する計算を
+つないで \(P(c,U_{\mathrm w})\) を得る。右端1点の検査では区間を覆えないため、
+各計算では以下のように区間全体で成り立つ不等式を使う。
+
+すべての行で \(U_{\mathrm w}>U_{\mathrm f}+0.001\) となり、
+異なる \(U_{\mathrm w}\) は107個ある。これらは各手法で到達した値であり、最適性は主張しない。
+図~\ref{fig:coefficient-intervals}は同じ係数での二つの上端を比較する。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/coefficient_intervals.pdf}
+\caption{111係数の上端。縦軸は対数目盛である。
+丸は \(B_*\) で導いた \(U_{\mathrm f}\)、三角は追加の有限比較による \(U_{\mathrm w}\)、
+菱形は系~\ref{cor:mr-027-buthe}による \(c=0.270\) の上端を示す。}\label{fig:coefficient-intervals}
+\end{figure}
+
+\FloatBarrier
+\subsubsection{各行で使う必要条件}
+\([a,b]\) を検査区間とし、\(cL^2\) 以下の全素数底が通過したと仮定する。
+一様Korselt三素数積では、三つのLegendre記号を二つずつ掛けて得る指標の和を \(T\) とする。
+通過した素数 \(p\) では三つの符号が等しいので、すべての \(e\ge1\) について
+\(T(p^e)=3\) となる。一般には \(-1\le T(p^e)\le3\) である。
+従って節点値 \(v\) に対して使う \(vT(p^e)\) の下界と、
+導手項に現れる一次式の上界は次のとおりである。
+\[
+ \begin{gathered}
+ v\longmapsto
+ \begin{cases}3v,&p\le ca^2,\\ \min(3v,-v),&p>ca^2,\end{cases}
+ \qquad
+ \max_{a\le L\le b}(sL+t)=t+\max(sa,sb).
+ \end{gathered}
+\]
+符号を固定する基準は底 \(p\) であり、\(p^e>ca^2\) の場合にも使える。
+\(c\ge1/4\) なら定理~\ref{thm:C}で一様型以外を除ける。
+それより小さな係数では次のAでこの部分も調べる。
+
+\medskip
+\noindent\hypertarget{calc:nested}{\textbf{A \(\boldsymbol{0.160\le c\le0.249}\)　異なる高さ列で零点数を挟む。}}
+\texttt{Low.md} と \texttt{LowBand.md} に従い、正規化自己相関 \(K\) について
+\(B_r(K)\) を次のように計算する。素数冪 \(p^e\) ごとに \(K(e\log p)\) に
+\(2\log p/p^{e/2}\) を掛けて足し、ガンマ項を引く。未確定の底では節点値 \(v\) を
+\(h_r(v)=\min(v,-v/r)\) に替える。\(cL^2\) が次の素数に達するたびに、その底の符号を固定する。
+初期の計算では、全通過を仮定すると \(B_r\) は導手の対数の平均以下になる。
+この平均の上界は \(r=1\) で \((L+\log3)/2\)、\(r=3\) で \(2L/3\) なので、
+それぞれ適切な自己相関を選んで
+\[
+ L<2B_1-\log3,\qquad L<3B_3/2.
+\]
+を確かめる。一様Korselt三素数積以外を除く段階では \(L<2B_1-\log4\) と \(L<3B_4/2\) を使う。
+一つ目の右辺は \(\log(4/3)<0.3\) だけ減る。二つ目では符号が未確定の節点ごとに
+\(\tfrac32(h_4(v)-h_3(v))=\max(v,0)/8\) を加える。
+
+一様型では \(0\le Z(K)\le2(L-3B_3/2)\) なので、右辺が負なら全通過は起こらない。
+それ以外では、三つの指標を固定し、\(\gamma^2<x\) を満たす零点の総数を重複度込みで \(m(x)\) とする。
+中心零点を除けば共役対により偶数となる。\(y\le x\) または
+\([x,y)\) に零点がないことから \(m(y)\le m(x)\) を確認し、二つの高さ列で
+\begin{equation}\label{eq:low-band}
+ m(x)\le A_+(L),\quad -m(y)\le A_-(L),\quad
+ \left\lfloor\frac{A_+(L)}2\right\rfloor+
+ \left\lfloor\frac{A_-(L)}2\right\rfloor<0.
+\end{equation}
+を調べる。左の二つの上界から床の和は \((m(x)-m(y))/2\) 以上になるので、負なら矛盾する。
+各上界は一次式であり、左端で決めた床の値が増えない範囲を先の端点比較で求める。
+
+\texttt{Nested.md} の比較を、候補を最大12本、通常の帯の \(\gamma^2\) の刻みを \(1/2000\)、
+補助係数の切上げ単位を \(10^{-6}\) として再計算した。
+補助関数の二階微分の絶対値は \(0.41\) 以下なので、幅 \(\delta\) の線形補間の誤差は
+\(0.41\delta^2/8\) 以下である。素数冪とガンマ項にはそれぞれ幅 \(1/3200\)、\(1/400\) を使う。
+\(S=10^{20}\) とし、\(1/S\) 単位の丸めを含めると、\texttt{Nested.md} の誤差の合計を次のように評価できる。
+\[
+ \begin{aligned}
+ &36000\left(\frac{4}{S}+\frac{0.41}{8\cdot3200^2}\right)
+   +\frac{51\cdot10^{10}}{S}+\frac{5600}{S}\\
+ &\qquad+3\left(\frac{24}{S}+22\cdot10^{-9}
+    +26\left(\frac{8}{S}+\frac{0.41}{8\cdot400^2}\right)\right)<0.00021.
+ \end{aligned}
+\]
+\(c=0.161,0.162\) では第2の根を囲む同じ帯の偶数条件も使う。
+例えば \(c=0.164\) では \(x=y=2908/2000\) で \(m(x)/2\le24\) と
+\(m(x)/2\ge25\) が両立せず、\(74.217538\) まで延びる。\(c=0.249\) では
+\(m(1649/2000)/2\ge138\) と \(m(1715/2000)/2\le137\) から \(655.172767\) までを覆う。
+
+\medskip
+\noindent\hypertarget{calc:location}{\textbf{B \(\boldsymbol{c=0.250}\)　共役対の所属と位置を調べる。}}
+定理~\ref{thm:F}による四分の一上界の適用範囲は付録~\ref{app:quarter-certificates}で比較する。
+\texttt{Reordered.md} の上端 \(724.589723896876\) から先では
+\(2\sqrt{131249}<2\sqrt{131251}<724.574<L\) なので、
+二つの素数の符号を第五帯の候補を絞る段階から固定できる。
+三つの節点値の和を \(s\)、最小値を \(m\) とする。
+可能な符号はすべて正か二つが負なので、符号を固定すると負号付きの和の上界は
+\(\max(-s,s-2m)\) から \(-s\) に下がる。
+素数 \(p\) の重みのうち節点 \(j\) への配分を \(w_{pj}\) とすると、
+\(g=\sum_{p,j}w_{pj}\max(0,s_j-m_j)\) とおいて上界から \(2g\) を引ける。
+
+\texttt{PrimeStep.md} の総質量の核では、行を \(p=131249,131251\)、
+列を \(j=37711,37712\) の順に並べると、重みと核の値は次の通りである。
+\[
+ \begin{aligned}
+ 10^{15}(w_{pj})&=\begin{pmatrix}
+ 30903168208080 & 34155641111219\\
+ 27730601319120 & 37327796437847
+ \end{pmatrix},\\
+ 10^{20}(K_j)_j&=(24234177473363941889,24227886313731784313).
+ \end{aligned}
+\]
+三指標に共通の \(K_j>0\) を使うので \(s_j=3K_j\)、\(m_j=K_j\) となり、
+\[
+ 0.063056675498\le g=2\sum_{p,j}w_{pj}K_j<0.063056675499.
+\]
+基準点からの増分を \(h=724.590777383930-724.574=0.016777383930\) とすると、
+総質量の比較で導手項の増加 \(2h\) を一度引いた後に残るのは
+\[
+ 2\cdot0.063056675498-2(724.590777383930-724.574)
+ =0.092558583136>0.092
+\]
+であり、このうち \(0.092\) を使う。他の不等式では行ごとに利得が異なる。
+\texttt{NextLocation.md} の射影に使う431行のうち426行で \(g\ge h\) となる。
+残る5行を含む三つの表を再計算すると、指定の帯に一対ある場合には33組2257通りの位置が残る。
+従来の集合に含まれない8通りは、該当区画を十等分して
+\texttt{next\_location.txt} の不等式を適用するとすべて除ける。
+
+零点の位置は \(\gamma^2\) で測る。個数と三指標への割当てを比較しても残る40組では、
+\([4.85,5.02)\) に対がないと仮定すると、隣の \([4.75,4.85)\) の検査で
+最後の369通りと129通りを除ける。次に \([4.91,5.02)\) に対がある場合の
+最後の1056通りを2行の不等式で、右側が空で \([4.85,4.91)\) に対がある場合の
+最後の979通りを4行で除く。これで \(724.590777383930\) までを覆う。
+\(1045\log2<724.590777383930<1046\log2\) なので、この有限比較を前提とすれば
+1045ビットまで四分の一上界を使える。公開定理~\ref{thm:F}の上端は \(\MRQuarterLimit\) である。
+
+\medskip
+\noindent\hypertarget{calc:five}{\textbf{C \(\boldsymbol{c=0.251}\)　五つの帯で同じ共役対を追う。}}
+\(765.6135\le L\le765.613920\) では
+\(147107\le0.251L^2<147137\) であり、両端の素数は隣り合う。
+従って \texttt{Fine.md} 第4節と同じ底の範囲で符号を固定できる。
+最初の四帯の零点数を固定し、第五帯の個数を \(2z\) とする。
+各方向 \(d\) の一次制約を \(2f_dz\le G_d\) と書く。
+ある共役対が区画 \(i\) 内の小区画 \(j\) にあるとき、質量を \([l_j,h_j]\) で挟み、
+その対の質量当たりの寄与を \(b_{dj}\) 以下、残る質量の係数を \(t_d\) とする。
+\[
+ P_{dj}=\max\{l_j(b_{dj}-t_d),h_j(b_{dj}-t_d)\},\qquad
+ 2f_dz\le G_d-\max_{k\subset i}P_{dk}+P_{dj}.
+\]
+これは質量についての一次式を両端で評価し、区画内の最大寄与を
+同じ \(j\) の寄与に置き換えたものである。全190方向で同じ \(j,z\) が必要となる。
+四帯に残った7組はいずれもこの条件を満たさない。1組当たりの再帰呼出しは最大13003回だった。
+
+\medskip
+\noindent\hypertarget{calc:four}{\textbf{D \(\boldsymbol{0.252\le c\le0.268}\)　四帯に共通の素数和を使う。}}
+\texttt{FourShared.md} の各行で \(a=U_{\mathrm a}\)、\(b=U_{\mathrm w}\) として符号を再計算する。
+試験関数 \(H_d=F_d K+\sum_{j=1}^4d_j g_j\) の節点値を合成してから、
+各節点で一度だけ \(T(p^e)\) の下界評価を適用する。
+\(Z(K)\le W\)、\(Z(H_d)\le B_d^{\prime}\) とし、\(W<0\) なら終了する。
+残る場合も \(W<10\) から各帯の個数 \(m_j\) は偶数となる。
+共役対 \(\nu\) の質量を \(s_\nu\)、帯の指示関数を近似したときの
+質量当たりの誤差ベクトルを \(E_\nu\) と書く。必要条件は
+\[
+ d\cdot m-B_d^{\prime}+F_d W
+ \le\sum_\nu s_\nu(d\cdot E_\nu)+F_d\Bigl(W-\sum_\nu s_\nu\Bigr).
+\]
+である。座標軸の正負両方向から \(m=(m_1,\ldots,m_4)\) の候補を列挙し、
+残る方向にも共通する配置がないことを調べる。この計算で17行すべてが延びる。
+例えば \(c=0.264\) では \(2940.1\) から \(2941.1\) までを一つの閉区間で覆う。
+
+\medskip
+\noindent\hypertarget{calc:cutoff}{\textbf{E \(\boldsymbol{c=0.269,0.270}\)　切断点での跳びとゼータ零点の位相を使う。}}
+\texttt{Cutoff.md} の補題1を使う。\(X=cL^2\)、\(S=\log X\)、
+\(i=\lfloor1280S\rfloor\) とする。\texttt{Endpoints.md} 第3節の階段関数 \(f\) に対して
+\(F_0=f*f\)、\(\rho=f*\widetilde f\)、\(\widetilde f(t)=f(-t)\)、\(N_0=\rho(0)\) と置く。
+\(H\) は非負の側で \(F_0\) と等しく、負の側で節点値 \(\min(F_0,-F_0/3)\) を線形補間した関数とする。
+原点での跳びを \(j\) とし、次の量を使う。
+\[
+ \begin{gathered}
+ J=\int_{\mathbb R}e^{-u/2}H(u)\,du,\qquad J_+=\int_{\mathbb R}e^{u/2}H(u)\,du,\\
+ g(t)=H(S-t)+H(S+t)-je^{-(S-|t|)/2}\mathbf1_{|t|\le S}.
+ \end{gathered}
+\]
+\(B\) を極の寄与、\(Q_i\) を素数冪による補正の下界、\(Z_\zeta\) をゼータ零点和とする。
+三指標の明示公式とゼータ関数の明示公式で素数冪和を両側から挟むと、全通過には
+\begin{equation}\label{eq:cutoff-gap}
+\begin{aligned}
+ \mathcal M(L)={}& B+Q_i+\frac{J_++j}{\sqrt X}
+       +j\frac{\psi(X)-X}{\sqrt X}-\frac{2L}3F_0(S)\\
+ &-\left(\frac{2N_0}{3\sqrt c}-J\right)\sqrt X
+ -Z_\zeta(\rho)-\tfrac12 Z_\zeta(g)\le0 .
+\end{aligned}
+\end{equation}
+が必要となる。従って左辺の正の下界が得られればよい。
+
+各小区間 \(I=[u,v]\) で \(\psi(X)-X\) の下界 \(w_I\) を求める。
+素数冪の間では傾きが \(-1\) なので、各跳びの直前と右端を調べれば足りる。
+\(w_I<0\) なら \(\sqrt c\,u\)、それ以外なら \(\sqrt c\,v\) で割る。
+零点和には、臨界線上で符号変化を確認した100組の共役零点を使い、
+各対の \(2\cos(\gamma S)/\gamma^2\) を区間で評価する。
+\(1280S\) が複数の格子区画を通るときは \(F_0(S)\) の補間上界の最大値と \(Q_i\) の最小値を取る。
+次表の \(\# I\) は小区間の個数で、最終列の \(\mathcal M_{\min}\) は式~\eqref{eq:cutoff-gap}の左辺の下限より小さな値である。
+\[
+\begin{array}{crrrr}
+\toprule
+ c & [a,b] & b-a & \# I & \mathcal M_{\min}\\
+\midrule
+ 0.269 & [20103,20707] &604&604&0.00318\\
+       &[20707,20707.37]&0.37&37&0.002399\\
+ 0.270 & [469090,477722]&8632&8632&0.00560\\
+       &[477722,477722.81]&0.81&81&0.000739\\
+\bottomrule
+\end{array}
+\]
+幅1で覆った区間の直後を幅 \(0.01\) に細分した。
+両係数とも次の小区間では計算した下界が負になる。ここから反例の存在は結論できない。
+
+\medskip
+\noindent\textbf{検算の範囲。}
+\texttt{shared/coefficient-intervals.csv} から表と図を生成した。
+\texttt{shared/coefficient-checks.csv} の各行に \(g_*(U_{\mathrm f})\) の上界、
+\(g_*(U_{\mathrm f}+0.001)\) の下界、最後の比較に使った数値を記載した。
+Aでは初期の90区間から順に検算した。BからEでは研究資料の先行区間や解析評価を入力とし、
+Bの位置の比較、Cの五帯、Dの17行、Eの上表の4区間を再計算した。
+これらの有限比較はLeanの公開定理に含まれない。
+\texttt{REPRODUCIBILITY.md} に入力ファイルと実行手順を示す。
+\FloatBarrier

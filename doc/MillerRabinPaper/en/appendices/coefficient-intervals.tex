@@ -1,0 +1,324 @@
+\subsection{Endpoints by coefficient and how they are computed}\label{app:coefficient-intervals}
+
+Assume GRH. For odd composites \(n\) of any factorization type, consider the assertion
+\[
+ P(c,U):\qquad 8\le L=\log n\le U
+ \ \Longrightarrow\ q_{\mathrm{MR}}(n)\le cL^2.
+\]
+For each \(c=k/1000\), \(160\le k\le270\), Table~\ref{tab:coefficient-intervals}
+gives the endpoint \(U_{\mathrm f}\) from the logarithmic correction, the start
+\(U_{\mathrm a}\) of the final extension and the endpoint \(U_{\mathrm w}\)
+reported in the companion study. All three are values of \(L\). The bound
+on the prime base is \(cL^2\). Superscripts A to E link each row to its calculation.
+
+\subsubsection{Endpoint from the logarithmic correction}
+Choose \(U_{\mathrm f}\) on the grid of spacing \(0.001\) by the test
+\begin{equation}\label{eq:fixed-endpoint}
+ g_*(U_{\mathrm f})<c<g_*(U_{\mathrm f}+0.001),\qquad
+ g_*(L)=0.2713-\frac{2.888}{L}\log(1+L/5.569).
+\end{equation}
+The integral in Section~\ref{sec:fixed-short} shows that \(g_*\) is increasing.
+Since \(c\ge0.16\) and \(8^2\cdot0.16>2\), we have \(B_*(L)\le cL^2\)
+on \([8,U_{\mathrm f}]\). Main Theorem~\ref{thm:fixed-short} thus proves
+\(P(c,U_{\mathrm f})\). At the next grid point the logarithmic correction
+alone no longer suffices for that coefficient.
+
+At either point write \(1+L/5.569=2^h y\), \(1\le y<2\), and put
+\(z=(y-1)/(y+1)\). Replacing the denominators in the tail of the inverse
+hyperbolic tangent series by 65 and summing a geometric series gives
+\[
+ A(z)=2\sum_{j=0}^{31}\frac{z^{2j+1}}{2j+1},\qquad
+ A(z)\le\log y\le A(z)+\frac{2z^{65}}{65(1-z^2)}.
+\]
+Use the same bounds at \(z=1/3\) for \(\log2\). Round the two bounds on
+\(h\log2+\log y\) outwards to multiples of \(10^{-20}\). The logarithm has
+a negative coefficient in \(g_*\), so use its lower bound at the left point
+and its upper bound at the right point. For example, the rational comparisons
+in \texttt{check-arithmetic.py} give
+\[
+\begin{aligned}
+ g_*(66.401)&<0.15999912<0.160<0.16000019<g_*(66.402),\\
+ g_*(129.003)&<0.19999977<0.200<0.20000014<g_*(129.004).
+\end{aligned}
+\]
+Both inequalities in \eqref{eq:fixed-endpoint} were checked for all 111 rows.
+
+\begin{table}[p]
+\centering
+\caption{Logarithmic endpoints \(U_{\mathrm f}\) and additional intervals
+\([U_{\mathrm a},U_{\mathrm w}]\) for each \(c\). Superscripts identify the
+method. The \(U_{\mathrm w}\) column requires the study's finite comparisons.}\label{tab:coefficient-intervals}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{0.94}
+\begin{tabular}{@{}rrrr@{\hspace{1.8em}}rrrr@{}}
+\toprule
+\(c\) & \(U_{\mathrm f}\) & \(U_{\mathrm a}\) & \(U_{\mathrm w}\) &
+\(c\) & \(U_{\mathrm f}\) & \(U_{\mathrm a}\) & \(U_{\mathrm w}\)\\
+\midrule
+\PaperCoefficientRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{How to read the additional intervals}
+We checked the endpoints against the files in \texttt{20261212\_MR}.
+The sources are Section~2 of \texttt{BeyondPseudoPrime.md},
+\texttt{Endpoints.md}, \texttt{NextBounds.md} and \texttt{next\_bounds.csv}
+for the original comparison. For \(c=0.250\) we used the later calculation
+in Sections~1--6 of \texttt{NextLocation.md}.
+Combining \(P(c,U_{\mathrm a})\) with the exclusion of simultaneous passage
+on \(U_{\mathrm a}<L\le U_{\mathrm w}\) gives \(P(c,U_{\mathrm w})\).
+Testing just the right endpoint would leave a gap. The estimates below
+cover the intervening real intervals.
+
+Every row has \(U_{\mathrm w}>U_{\mathrm f}+0.001\).
+There are 107 distinct values of \(U_{\mathrm w}\).
+These values record the intervals reached by the indicated methods.
+Their optimality is unknown. Figure~\ref{fig:coefficient-intervals}
+compares the two endpoints at each coefficient.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/coefficient_intervals.pdf}
+\caption{Endpoints for 111 coefficients on a logarithmic vertical scale.
+Circles show \(U_{\mathrm f}\) from \(B_*\), triangles show \(U_{\mathrm w}\)
+from the additional comparisons and the diamond shows the endpoint at
+\(c=0.270\) from Corollary~\ref{cor:mr-027-buthe}.}\label{fig:coefficient-intervals}
+\end{figure}
+
+\FloatBarrier
+\subsubsection{Necessary conditions used in each row}
+On a test interval \([a,b]\), suppose all prime bases through \(cL^2\) pass.
+For a uniform Korselt triple, let \(T\) be the sum of the three pairwise
+products of the Legendre symbols. At a passing prime \(p\) all three signs
+agree, so \(T(p^e)=3\) for every \(e\ge1\). In general
+\(-1\le T(p^e)\le3\). Thus a lower bound for \(vT(p^e)\) at a node of value
+\(v\), and an upper bound for an affine conductor term, are given by
+\[
+ \begin{gathered}
+ v\longmapsto
+ \begin{cases}3v,&p\le ca^2,\\ \min(3v,-v),&p>ca^2,\end{cases}
+ \qquad
+ \max_{a\le L\le b}(sL+t)=t+\max(sa,sb).
+ \end{gathered}
+\]
+The sign test concerns the base \(p\), so it also applies when \(p^e>ca^2\).
+For \(c\ge1/4\), Theorem~\ref{thm:C} already excludes the other types.
+For smaller coefficients, method A checks those types as well.
+
+\medskip
+\noindent\hypertarget{calc:nested}{\textbf{A. \(\boldsymbol{0.160\le c\le0.249}\). Bounds on a common zero count.}}
+Following \texttt{Low.md} and \texttt{LowBand.md}, compute \(B_r(K)\) for a normalized
+autocorrelation \(K\) by summing \(K(e\log p)\) with weights
+\(2\log p/p^{e/2}\) over prime powers \(p^e\), then subtracting the gamma term.
+For a base of unknown sign replace its node value \(v\) by
+\(h_r(v)=\min(v,-v/r)\). Each time \(cL^2\) reaches the next prime, its sign
+becomes known. In the initial calculation simultaneous passage would force
+\(B_r\) to be at most the mean log conductor, bounded by \((L+\log3)/2\)
+or \(2L/3\) for \(r=1\) or \(3\), respectively. We therefore test
+\[
+ L<2B_1-\log3,\qquad L<3B_3/2.
+\]
+The two tests may use different autocorrelations. To exclude all cases except
+uniform Korselt triples, use \(L<2B_1-\log4\) and \(L<3B_4/2\) instead.
+The first right-hand side decreases by \(\log(4/3)<0.3\). For the second,
+\(\tfrac32(h_4(v)-h_3(v))=\max(v,0)/8\) at each unknown node.
+
+For a uniform triple, \(0\le Z(K)\le2(L-3B_3/2)\), so a negative upper bound
+already gives a contradiction. Otherwise fix the three characters and let
+\(m(x)\) count their zeros with \(\gamma^2<x\), with multiplicity.
+Excluding central zeros makes this count even by conjugation.
+Use \(y\le x\) or the absence of zeros in \([x,y)\) to ensure \(m(y)\le m(x)\).
+For two choices of heights test
+\begin{equation}\label{eq:low-band}
+ m(x)\le A_+(L),\quad -m(y)\le A_-(L),\quad
+ \left\lfloor\frac{A_+(L)}2\right\rfloor+
+ \left\lfloor\frac{A_-(L)}2\right\rfloor<0.
+\end{equation}
+The first two inequalities force the sum of floors to be at least
+\((m(x)-m(y))/2\), contradicting the last inequality.
+The bounds are affine. The endpoint test above determines how far to the right
+the floors can be kept at most their values at the left endpoint.
+
+We repeated the comparison in \texttt{Nested.md} using up to 12 candidates,
+mesh \(1/2000\) in \(\gamma^2\) on ordinary bands and upward rounding of the
+auxiliary coefficient in units of \(10^{-6}\).
+For the auxiliary test function, a bound of \(0.41\) on the second derivative
+gives a linear interpolation error of at most \(0.41\delta^2/8\) at spacing
+\(\delta\). Using spacings \(1/3200\) and \(1/400\) for the prime powers and
+the gamma term, and rounding in units of \(1/S\) with \(S=10^{20}\), gives
+the error budget of \texttt{Nested.md},
+\[
+ \begin{aligned}
+ &36000\left(\frac{4}{S}+\frac{0.41}{8\cdot3200^2}\right)
+   +\frac{51\cdot10^{10}}{S}+\frac{5600}{S}\\
+ &\qquad+3\left(\frac{24}{S}+22\cdot10^{-9}
+    +26\left(\frac{8}{S}+\frac{0.41}{8\cdot400^2}\right)\right)<0.00021.
+ \end{aligned}
+\]
+At \(c=0.161,0.162\) the computation also uses parity on a single band about
+the second root. For instance, at \(c=0.164\) and \(x=y=2908/2000\),
+the incompatible bounds \(m(x)/2\le24\) and \(m(x)/2\ge25\) extend the
+range through \(74.217538\). At \(c=0.249\) the inequalities
+\(m(1649/2000)/2\ge138\) and \(m(1715/2000)/2\le137\) give \(655.172767\).
+
+\medskip
+\noindent\hypertarget{calc:location}{\textbf{B. \(\boldsymbol{c=0.250}\). Assigning conjugate pairs to characters and intervals.}}
+Appendix~\ref{app:quarter-certificates} compares this extension with the range of Theorem~\ref{thm:F}.
+Beyond \(724.589723896876\), the endpoint in \texttt{Reordered.md}, we have
+\(2\sqrt{131249}<2\sqrt{131251}<724.574<L\). Thus both signs can be fixed
+already when selecting candidates for the fifth band.
+If the three node values have sum \(s\) and minimum \(m\), then either all
+three signs are positive or two are negative. Fixing the signs lowers the
+upper bound for the negated sum from \(\max(-s,s-2m)\) to \(-s\).
+Hence the gain is \(2g\), where \(g=\sum_{p,j}w_{pj}\max(0,s_j-m_j)\)
+and \(w_{pj}\) is the weight of prime \(p\) assigned to node \(j\).
+
+For the mass kernel in \texttt{PrimeStep.md}, rows are indexed by
+\(p=131249,131251\) and columns by \(j=37711,37712\). The weights and
+kernel values are
+\[
+ \begin{aligned}
+ 10^{15}(w_{pj})&=\begin{pmatrix}
+ 30903168208080 & 34155641111219\\
+ 27730601319120 & 37327796437847
+ \end{pmatrix},\\
+ 10^{20}(K_j)_j&=(24234177473363941889,24227886313731784313).
+ \end{aligned}
+\]
+All three characters use the same positive \(K_j\), so \(s_j=3K_j\),
+\(m_j=K_j\), and
+\[
+ 0.063056675498\le g=2\sum_{p,j}w_{pj}K_j<0.063056675499.
+\]
+The conductor term increases by \(2h\), where
+\(h=724.590777383930-724.574=0.016777383930\).
+Subtracting this increase once from the mass gain leaves
+\[
+ 2\cdot0.063056675498-2(724.590777383930-724.574)
+ =0.092558583136>0.092.
+\]
+Only \(0.092\) is used. For the other inequalities the gains depend on the
+row. Of the 431 rows in the projection in \texttt{NextLocation.md}, 426
+satisfy \(g\ge h\). Recomputing the three tables containing the five exceptions
+gives 33 assignments with 2257 possible locations in the case of one pair in the specified band.
+Eight locations are new. The inequality in \texttt{next\_location.txt}
+excludes all eight after subdividing the relevant cell into ten parts.
+
+Positions are measured in \(\gamma^2\). Of the 40 assignments left by
+comparing counts and characters, consider those with no pair in \([4.85,5.02)\).
+The adjacent interval \([4.75,4.85)\) excludes the last 369 and 129 possibilities
+in the two branches. If \([4.91,5.02)\) contains a pair, two inequalities
+exclude the last 1056 possibilities. If that interval is empty and
+\([4.85,4.91)\) contains a pair, four inequalities exclude the last 979.
+This gives \(724.590777383930\). Since
+\(1045\log2<724.590777383930<1046\log2\), the finite comparisons would
+give the quarter-square bound through 1045 bits. The public endpoint in
+Theorem~\ref{thm:F} remains \(\MRQuarterLimit\).
+
+\medskip
+\noindent\hypertarget{calc:five}{\textbf{C. \(\boldsymbol{c=0.251}\). Common locations in five bands.}}
+For \(765.6135\le L\le765.613920\) we have
+\(147107\le0.251L^2<147137\). The two primes are consecutive, so the same
+bases have known signs as in Section~4 of \texttt{Fine.md}.
+Fix the counts in the first four bands and write the fifth count as \(2z\).
+In each direction \(d\) write the linear constraint as \(2f_dz\le G_d\).
+Suppose that a pair is in subcell \(j\) of cell \(i\), its mass lies in
+\([l_j,h_j]\) and its contribution per unit mass is at most \(b_{dj}\).
+Writing \(t_d\) for the coefficient of the remaining mass gives
+\[
+ P_{dj}=\max\{l_j(b_{dj}-t_d),h_j(b_{dj}-t_d)\},\qquad
+ 2f_dz\le G_d-\max_{k\subset i}P_{dk}+P_{dj}.
+\]
+This evaluates an affine function of mass at both endpoints and replaces
+the maximum contribution in the cell by the bound for the chosen subcell.
+All 190 directions require the same \(j,z\). None of the seven count vectors
+left by the first four bands satisfies these constraints. The maximum number
+of recursive calls per vector was 13003.
+
+\medskip
+\noindent\hypertarget{calc:four}{\textbf{D. \(\boldsymbol{0.252\le c\le0.268}\). One prime sum for four bands.}}
+For each row in \texttt{FourShared.md}, reset the signs using \(a=U_{\mathrm a}\),
+\(b=U_{\mathrm w}\). Form the node values of
+\(H_d=F_d K+\sum_{j=1}^4d_j g_j\) first and apply the lower bound involving
+\(T(p^e)\) once per node. Write \(Z(K)\le W\) and \(Z(H_d)\le B_d^{\prime}\).
+If \(W<0\) the comparison is complete. In the remaining cases \(W<10\) implies
+that every band count \(m_j\) is even. Write \(s_\nu\) for the mass of a conjugate
+pair and \(E_\nu\) for the vector of errors per unit mass in approximating
+the band indicators. A necessary condition is
+\[
+ d\cdot m-B_d^{\prime}+F_d W
+ \le\sum_\nu s_\nu(d\cdot E_\nu)+F_d\Bigl(W-\sum_\nu s_\nu\Bigr).
+\]
+The positive and negative coordinate directions enumerate candidates
+\(m=(m_1,\ldots,m_4)\). The remaining directions rule out any common configuration.
+This extends all 17 rows. For example, at \(c=0.264\) a single closed interval
+runs from \(2940.1\) to \(2941.1\).
+
+\medskip
+\noindent\hypertarget{calc:cutoff}{\textbf{E. \(\boldsymbol{c=0.269,0.270}\). Jumps at the cutoff and phases of zeta zeros.}}
+We use Lemma~1 of \texttt{Cutoff.md}. Set \(X=cL^2\), \(S=\log X\) and
+\(i=\lfloor1280S\rfloor\). With the step function \(f\) of Section~3
+of \texttt{Endpoints.md}, put \(F_0=f*f\), \(\rho=f*\widetilde f\),
+\(\widetilde f(t)=f(-t)\) and \(N_0=\rho(0)\). Let \(H=F_0\) on the nonnegative
+axis and linearly interpolate the node values \(\min(F_0,-F_0/3)\) on the
+negative axis. Write \(j\) for the jump at zero and set
+\[
+ \begin{gathered}
+ J=\int_{\mathbb R}e^{-u/2}H(u)\,du,\qquad J_+=\int_{\mathbb R}e^{u/2}H(u)\,du,\\
+ g(t)=H(S-t)+H(S+t)-je^{-(S-|t|)/2}\mathbf1_{|t|\le S}.
+ \end{gathered}
+\]
+Let \(B\) denote the pole contribution, \(Q_i\) a lower bound for the prime
+power correction and \(Z_\zeta\) the zeta zero sum. Bounding the prime power
+sum from both sides by the explicit formulae for the three characters and
+the zeta function makes simultaneous passage imply
+\begin{equation}\label{eq:cutoff-gap}
+\begin{aligned}
+ \mathcal M(L)={}& B+Q_i+\frac{J_++j}{\sqrt X}
+       +j\frac{\psi(X)-X}{\sqrt X}-\frac{2L}3F_0(S)\\
+ &-\left(\frac{2N_0}{3\sqrt c}-J\right)\sqrt X
+ -Z_\zeta(\rho)-\tfrac12 Z_\zeta(g)\le0 .
+\end{aligned}
+\end{equation}
+It therefore suffices to find a positive lower bound for the left side.
+
+On each subinterval \(I=[u,v]\) obtain a lower bound \(w_I\) for \(\psi(X)-X\).
+Between prime powers the slope is \(-1\), so check the left limit at every
+jump and the right endpoint. Divide by \(\sqrt c\,u\) if \(w_I<0\), and by
+\(\sqrt c\,v\) otherwise. For the zero sum use 100 conjugate pairs located
+by sign changes on the critical line, enclosing \(2\cos(\gamma S)/\gamma^2\)
+for each pair. When \(1280S\) crosses grid cells use the largest interpolation
+upper bound for \(F_0(S)\) and the smallest \(Q_i\). Below, \(\# I\) counts
+the subintervals and \(\mathcal M_{\min}\) is a strict lower bound for
+the left side of \eqref{eq:cutoff-gap}.
+\[
+\begin{array}{crrrr}
+\toprule
+ c & [a,b] & b-a & \# I & \mathcal M_{\min}\\
+\midrule
+ 0.269 & [20103,20707] &604&604&0.00318\\
+       &[20707,20707.37]&0.37&37&0.002399\\
+ 0.270 & [469090,477722]&8632&8632&0.00560\\
+       &[477722,477722.81]&0.81&81&0.000739\\
+\bottomrule
+\end{array}
+\]
+The extensions use subintervals of length \(0.01\) after those of length 1.
+In both cases the computed lower bound becomes negative on the next subinterval.
+This leaves that interval unresolved.
+
+\medskip
+\noindent\textbf{Scope of the replay.}
+We generated the table and figure from \texttt{shared/coefficient-intervals.csv}.
+For each row, \texttt{shared/coefficient-checks.csv} gives an upper bound for
+\(g_*(U_{\mathrm f})\), a lower bound for \(g_*(U_{\mathrm f}+0.001)\)
+and details of the last comparison. For A we repeated the computations
+from the initial 90 intervals onwards.
+For B through E we used the study's earlier ranges and analytic estimates,
+repeating the location comparisons in B, the five-band test in C, the 17 rows
+in D and the four intervals above in E. The public Lean theorems do not
+include these finite comparisons. See \texttt{REPRODUCIBILITY.md} for the
+input files and commands.
+\FloatBarrier
