@@ -239,15 +239,16 @@ for alpha, limit in [(F(2, 5), F(221, 5)), (F(3, 8), F(30)), (F(9, 25), F(24))]:
 print("All rational endpoint conditions hold.")
 \end{Verbatim}
 
-The corresponding proposed Lean check is
+The rational comparison corresponds to the following Lean proposition.
 
 \begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
 localCorrectionCheck (88 / 5) (44000001 / 10000000) 4 = true
 \end{Verbatim}
 
-This revision does not kernel-certify the proposed check with the
-existing checker or pass it to
+A proof of this equality would give \(a\le h_{\mathrm{end}}(88/5)\) by
 \texttt{local\allowbreak{}Correction\allowbreak{}Check\_\allowbreak{}sound}.
+The argument for Theorem~\ref{thm:D} given here proves that bound directly
+by the rational calculation above.
 
 \subsection{Finite anchors for the common local envelope}
 \label{ux5171ux901aux5c40ux6240ux5305ux7d61ux7ddaux306bux7528ux3044ux308bux6709ux9650ux30a2ux30f3ux30abux30fc}

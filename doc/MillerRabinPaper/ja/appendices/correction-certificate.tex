@@ -114,7 +114,7 @@ a\,18310000D_{\mathrm{loc}}(q,u_{\log})\le N_{\mathrm{loc}}(q,\ell)
 
 を確認する。\cite{R17} その健全性定理は、これらから \(a\le h_{\mathrm{end}}(q)\) を与える。
 
-今回は
+端点 \(q=88/5\) には次の値を使う。
 
 \begin{equation}
 q=\frac{88}{5},\quad
@@ -122,7 +122,7 @@ a=\frac{44000001}{10000000},\quad
 j=4,\quad x=1-\frac{q}{2^j}=-\frac1{10}
 \end{equation}
 
-を選ぶ。対数の有限和と余項を
+対数の有限和と余項を
 
 \begin{equation}
 S_{16}(x)=\sum_{i=1}^{16}\frac{x^i}{i},
@@ -213,13 +213,15 @@ for alpha, limit in [(F(2, 5), F(221, 5)), (F(3, 8), F(30)), (F(9, 25), F(24))]:
 print("All rational endpoint conditions hold.")
 \end{Verbatim}
 
-Lean で対応させる新しい有限チェックの命題は
+この有理比較に対応するLeanの命題は次のとおりである。
 
 \begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
 localCorrectionCheck (88 / 5) (44000001 / 10000000) 4 = true
 \end{Verbatim}
 
-である。この命題を既存チェッカーでカーネル認証し、\texttt{local\allowbreak{}Correction\allowbreak{}Check\_\allowbreak{}sound} に渡す実装は本改訂では行っていない。
+この等式を証明すれば、\texttt{local\allowbreak{}Correction\allowbreak{}Check\_\allowbreak{}sound}
+により \(a\le h_{\mathrm{end}}(88/5)\) が従う。定理~\ref{thm:D}のここでの証明は、
+上の有理数の計算でこの下界を直接示す。
 
 \subsection{共通局所包絡線に用いる有限アンカー}\label{ux5171ux901aux5c40ux6240ux5305ux7d61ux7ddaux306bux7528ux3044ux308bux6709ux9650ux30a2ux30f3ux30abux30fc}\label{proof:even-anchors}
 

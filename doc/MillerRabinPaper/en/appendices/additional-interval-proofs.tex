@@ -180,7 +180,7 @@ Taking \(\alpha=2/5\) and \(U=44\) gives Theorem~\ref{thm:D} from \eqref{eq:endp
  81/625 &[200/9,24]&216/25&33600001/10^7
 \end{array}
 \]
-At each endpoint use binary scale 4 and 16 Taylor terms to obtain logarithm bounds \(z_-,z_+\). Evaluate the numerator of the correction at \(z_-\) and its denominator at \(z_+\), then verify the lower bound by clearing the positive denominator in a rational inequality. Each bound exceeds the required value \((1/2-\alpha)U\) by \(10^{-7}\). The three additional rows are paper corollaries checked by rational arithmetic. No corresponding new Lean declarations were checked.
+At each endpoint use binary scale 4 and 16 Taylor terms to obtain logarithm bounds \(z_-,z_+\). Evaluate the numerator of the correction at \(z_-\) and its denominator at \(z_+\), then verify the lower bound by clearing the positive denominator in a rational inequality. Each bound exceeds the required value \((1/2-\alpha)U\) by \(10^{-7}\). The three additional rows are corollaries proved on paper by rational comparisons.
 
 Sections~\ref{proof:main-8} and~\ref{proof:main-9} supply the arithmetic constructions of the moduli and subgroups. Feed the subgroups from the selection step directly into \eqref{eq:local-shift-witness}, which gives a bound in place of the final \lean|localFullEnvelope| estimate in those sections~\cite{R9,R10,R4}.
 

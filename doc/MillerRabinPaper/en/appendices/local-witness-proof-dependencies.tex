@@ -119,4 +119,6 @@ This proof uses the verified even-character inequalities directly. In particular
 
 The \(1/5\) estimate of Theorem~\ref{thm:E} follows by applying the general local shift theorem at the three certified anchors. The theorem \lean|exists_prime_reject_local_envelope| in \texttt{LocalEvenEnvelope.lean} also selects an anchor attaining the finite minimum and uses the same route~\cite{R6,L12}. For the \(4/25\) estimate in Theorem~\ref{thm:D}, reuse the arithmetic construction of the local subgroup and apply the general theorem with \(b=2L/5\) and \(d=L/10\) chosen continuously. Check the shift conditions of Section~\ref{proof:main-5} for the new radius and the witness transfer in Section~\ref{proof:main-6}.
 
-The checking here compares theorem statements and proofs at the fixed Lean version. The revision has not completed a rebuild of all transitive dependencies or an axiom audit. Appendix~\ref{app:additional-formalization} reports the status of the Lean declarations for Theorem~\ref{thm:D}, including the new endpoint certificate and connecting lemmas.
+Appendix~\ref{app:additional-formalization} identifies the Lean witness
+bounds for Theorems~\ref{thm:D} and~\ref{thm:E} and the endpoint estimates
+used to derive their coefficients on paper.

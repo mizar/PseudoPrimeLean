@@ -125,8 +125,9 @@ S_1(y^2)&\ge y^2-\frac{y}{20}-\frac{1839}{500}z-\frac{21}{20}
 \]
 である。これは\hyperlink{proof:endpoint-gap-affine}{局所半径から得た正の比較差}と矛盾する。よって指標値が1と異なる素数が \(y^2\) 以下に存在する。
 
-この確認した経路には、定理1.3の小指数の結論や、補題6.1の原文にある法に一様な残積分評価の適用はない。\hyperlink{proof:even-gap-conductor-transfer}{非主偶指標から原始指標への移行}では、導手での比較差も正であることを示し、得られた素数証人を元の法に戻す。式~\eqref{eq:lls-primitive-correction}の補正を無視した和の置換も使わない。\cite{R15}
+この証明は、LLSの定理1.3の小指数の結論にも、同論文の補題6.1にある法に一様な残積分評価にも依存しない。\hyperlink{proof:even-gap-conductor-transfer}{非主偶指標から原始指標への移行}では、導手での比較差も正であることを示し、得られた素数証人を元の法に戻す。式~\eqref{eq:lls-primitive-correction}の補正を無視した和の置換も使わない。\cite{R15}
 
 定理~\ref{thm:E} の \(1/5\) は、三つの認証済みアンカーを同じ一般局所 shift 定理へ入れれば導ける。\texttt{Local\allowbreak{}Even\allowbreak{}Envelope.\allowbreak{}lean} の \texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}local\_\allowbreak{}envelope} も、有限最小値を達成するアンカーを選んで同じ経路へ戻る。\cite{R6,L12} 定理~\ref{thm:D} の \(4/25\) では、局所部分群の算術構成を再使用し、連続的に選んだ \(b=2L/5\)、\(d=L/10\) を一般定理へ適用する。新しい半径を使うには、第~\ref{proof:main-5}節の局所 shift の条件と、第~\ref{proof:main-6}節の証人転送を確認する。
 
-従って、今回指摘した原文の箇所を引用して定理~\ref{thm:D}・\ref{thm:E} を正当化する必要はない。ただし、以上は現行の定理文と証明本体の照合による説明である。本改訂で全推移的依存関係の再ビルドや公理依存検査を完了したとは主張しない。定理~\ref{thm:D} の新しい端点認証・接続補題を含む Lean 宣言の完成状態も、付録~\ref{app:additional-formalization}に記す。
+付録~\ref{app:additional-formalization}に、定理~\ref{thm:D}・\ref{thm:E}に対応する
+Leanの証人上界と、各係数を紙上で導く際に使う端点評価を示す。

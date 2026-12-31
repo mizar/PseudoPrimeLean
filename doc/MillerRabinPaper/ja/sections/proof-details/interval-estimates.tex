@@ -31,7 +31,7 @@ h_{\mathrm{end}}(y)
 
 と置く。この範囲では \(D_{\mathrm{loc}}(y,z)>0\) である。\(h_{\mathrm{end}}\) は公開ソースの \texttt{full\allowbreak{}Endpoint\allowbreak{}Even\allowbreak{}Gap\allowbreak{}Correction} と一致する。\cite{R15,R16} 付録~\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8}では、この式の微分と有理数による評価を示す。局所添字は、先行する区分上界で使う係数との混同を避けるために付けた。
 
-付録~\ref{proof:even-anchors}の20行から第3列を除いた有理数対 \((b,d)\) の集合を \(\mathcal A\) と定義する。各組は \(b\ge8\) と \(d<h_{\mathrm{end}}(b)\) を満たし、局所アンカーと呼ぶ。表の補助整数 \(j\) は、\(b/2^j\) を用いる対数の Taylor 評価の尺度であり、証人上界自体には現れない。本稿の「認証済みアンカー」は、より強い不等式 \(d+10^{-7}\le h_{\mathrm{end}}(b)\) を導く有理数の有限計算が、公開ソースの \texttt{local\allowbreak{}Correction\allowbreak{}Check\_\allowbreak{}sound} と \texttt{local\allowbreak{}Even\allowbreak{}Anchors\_\allowbreak{}checked} に接続されていることを指す。後者の証明は \texttt{decide +kernel} による。この呼称は、本改訂で新たに全体を再ビルドしたという意味ではない。\cite{R6,R17}
+付録~\ref{proof:even-anchors}の20行から第3列を除いた有理数対 \((b,d)\) の集合を \(\mathcal A\) と定義する。各組は \(b\ge8\) と \(d<h_{\mathrm{end}}(b)\) を満たし、局所アンカーと呼ぶ。表の補助整数 \(j\) は、\(b/2^j\) を用いる対数の Taylor 評価の尺度であり、証人上界自体には現れない。本稿の「認証済みアンカー」は、より強い不等式 \(d+10^{-7}\le h_{\mathrm{end}}(b)\) を導く有理数の有限計算が、公開ソースの \texttt{local\allowbreak{}Correction\allowbreak{}Check\_\allowbreak{}sound} と \texttt{local\allowbreak{}Even\allowbreak{}Anchors\_\allowbreak{}checked} に接続されていることを指す。後者の証明は \texttt{decide +kernel} による。\cite{R6,R17}
 
 公開定理 \texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}of\_\allowbreak{}local\_\allowbreak{}anchor} は、\(\log m\le s\) の下で、各 \((b,d)\in\mathcal A\) に対して
 
