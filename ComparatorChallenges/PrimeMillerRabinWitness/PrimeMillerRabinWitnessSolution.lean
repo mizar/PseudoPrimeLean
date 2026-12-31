@@ -103,22 +103,24 @@ theorem prime_millerRabin_027006127589021_criterion {n : ℕ} (hn : 1 < n) (ho :
 
 /-- If an integer greater than one is below two to the power k, then
 its natural logarithm is at most k times a rational upper bound for log 2.
-This estimate converts the real cutoff to a bound using only k. -/
+Use the error bound in log_two_near_10 to round log 2 up to ten decimal places. -/
 private theorem log_le_of_lt_two_pow {n k : ℕ} (hn : 1 < n) (hk : n < 2 ^ k) :
-    Real.log n ≤ (k : ℝ) * 0.6931471808 := by
+    Real.log n ≤ (k : ℝ) * 0.6931471807 := by
   have hn' : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_of_lt hn)
   have hk' : (n : ℝ) ≤ 2 ^ k := by exact_mod_cast hk.le
   have h := Real.log_le_log hn' hk'
   rw [Real.log_pow] at h
-  exact h.trans (mul_le_mul_of_nonneg_left Real.log_two_lt_d9.le (Nat.cast_nonneg k))
+  have htwo : Real.log 2 ≤ 0.6931471807 := by linarith only [(abs_le.mp Real.log_two_near_10).2]
+  exact h.trans (mul_le_mul_of_nonneg_left htwo (Nat.cast_nonneg k))
 
-/-- From the real quadratic cutoff obtain the integer one. Multiply the
-bound on the integer base by 100 before taking the natural quotient. -/
+/-- If n < 2^k, every base under the refined real cutoff lies under the integer cutoff.
+Multiply by 10^9 before taking the natural quotient to preserve the rounded upper bound. -/
 private theorem base_le_bit_cutoff {n k p : ℕ} (hn : 1 < n) (hk : n < 2 ^ k)
-    (hp : (p : ℝ) ≤ 0.27006127589021 * Real.log n ^ 2) : p ≤ k * k * 13 / 100 := by
+    (hp : (p : ℝ) ≤ 0.27006127589021 * Real.log n ^ 2) : p ≤ k * k * 129751754 / 10 ^ 9 := by
   have hlog : 0 ≤ Real.log n := Real.log_nonneg (Nat.one_le_cast.mpr hn.le)
   have hs := pow_le_pow_left₀ hlog (log_le_of_lt_two_pow hn hk) 2
-  have he : (p : ℝ) * 100 ≤ (k : ℝ) * k * 13 := by linarith only [hp, hs, sq_nonneg (k : ℝ)]
+  have he : (p : ℝ) * 10 ^ 9 ≤ (k : ℝ) * k * 129751754 := by
+    linarith only [hp, hs, sq_nonneg (k : ℝ)]
   exact (Nat.le_div_iff_mul_le (by decide)).mpr (by exact_mod_cast he)
 
 /-- Twice the power of two dominates the square of its exponent plus two.
@@ -132,7 +134,7 @@ private theorem bit_square_bound (k : ℕ) : (k : ℤ) ^ 2 + 2 ≤ 2 * 2 ^ k := 
 
 /-- If the preceding power of two is below n, the integer cutoff is smaller
 than n. The estimate uses only integer arithmetic, including the last division. -/
-private theorem bit_bound_lt {n k : ℕ} (hk : 2 ^ (k - 1) < n) : k * k * 13 / 100 < n := by
+private theorem bit_bound_lt {n k : ℕ} (hk : 2 ^ (k - 1) < n) : k * k * 129751754 / 10 ^ 9 < n := by
   have hs : k * k + 2 ≤ 2 * 2 ^ k := by
     have h := bit_square_bound k
     rw [sq] at h
@@ -144,17 +146,18 @@ private theorem bit_bound_lt {n k : ℕ} (hk : 2 ^ (k - 1) < n) : k * k * 13 / 1
 /-- Both branches of the integer cutoff lie below the modulus for odd n
 greater than one when the preceding power of two is below n. -/
 private theorem bit_cutoff_lt {n k : ℕ} (hn : 1 < n) (hk1 : 2 ^ (k - 1) < n) (ho : Odd n) :
-    max 2 (k * k * 13 / 100) < n := by
+    max 2 (k * k * 129751754 / 10 ^ 9) < n := by
   have h2 : 2 < n := lt_of_le_of_ne (show 2 ≤ n from hn) (ho.ne_two_of_dvd_nat dvd_rfl).symm
   exact max_lt h2 (bit_bound_lt hk1)
 
 /-- For odd n with 2^(k-1) < n < 2^k, primality is equivalent
-to passing every prime base up to max 2 (13*k^2/100) with natural division.
+to passing every prime base up to max 2 (129751754*k^2/10^9) with natural division.
 The refined logarithmic criterion supplies the forward direction. The bit-length
 hypothesis keeps all tested bases below n for the prime acceptance direction. -/
 theorem prime_millerRabin_criterion_of_lt_two_pow {n k : ℕ} (hk1 : 2 ^ (k - 1) < n) (hk : n < 2 ^ k)
     (ho : Odd n) :
-    (∀ p : ℕ, p.Prime → p ≤ max 2 (k * k * 13 / 100) → IsStrongMillerRabinProbablePrime n p) ↔
+    (∀ p : ℕ,
+        p.Prime → p ≤ max 2 (k * k * 129751754 / 10 ^ 9) → IsStrongMillerRabinProbablePrime n p) ↔
       n.Prime := by
   have hn : 1 < n := Nat.one_le_two_pow.trans_lt hk1
   constructor
