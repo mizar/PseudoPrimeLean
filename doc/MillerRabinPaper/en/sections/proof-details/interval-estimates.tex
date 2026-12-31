@@ -1,3 +1,4 @@
+\Needspace{10\baselineskip}
 \subsection{Local corrections and witness bounds}\label{proof:interval-details}
 
 \subsubsection{Local witness bounds}
@@ -51,7 +52,7 @@ via the public declarations
 \texttt{local\allowbreak{}Correction\allowbreak{}Check\_\allowbreak{}sound}
 and \texttt{local\allowbreak{}Even\allowbreak{}Anchors\_\allowbreak{}checked}.
 The latter uses \texttt{decide +kernel}. The term refers to those
-source declarations.\cite{R6,R17}
+source declarations~\cite{R6,R17}.
 
 Under \(\log m\le s\), the public theorem
 \texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}of\_\allowbreak{}local\_\allowbreak{}anchor}
@@ -69,7 +70,7 @@ Because base \(n-1\) passes, \(-1\in H\), which gives the needed
 even character. The lemma
 \texttt{neg\_\allowbreak{}one\_\allowbreak{}mem\_\allowbreak{}of\_\allowbreak{}local\_\allowbreak{}pass}
 in \texttt{Local\allowbreak{}Even\allowbreak{}Witness.\allowbreak{}lean}
-makes this implication explicit.\cite{R7}
+makes this implication explicit~\cite{R7}.
 
 Define the smallest bound from the finite anchors by
 \[
@@ -78,7 +79,7 @@ E_{\mathrm{even}}(s)=\min_{(b,d)\in\mathcal A}\max\{b,s-d\}^{2}.
 This is the public function \lean|localEvenEnvelope|. In Lean the
 minimum of the nonempty finite set of twenty anchors is formed with
 \lean|Finset.inf'|. The lemma \lean|Finset.inf'_le| bounds it by each
-candidate, as used in \eqref{eq:one-fifth-anchor-bound}.\cite{L12}
+candidate, as used in \eqref{eq:one-fifth-anchor-bound}~\cite{L12}.
 For real \(u\ge7\), define
 \[
 T_{\mathrm{loc}}(u)=u-2\log u+\frac{45571}{10000},
@@ -109,7 +110,7 @@ J_{\mathrm{loc}}(s)=\max\left\{61,
 The weight is zero for \(s\le25\) and one for \(s\ge26\).
 The bound \(J_{\mathrm{loc}}\) joins the bounds for intermediate
 logarithmic scales and is defined by
-\texttt{local\allowbreak{}Interpolated\allowbreak{}Guard s}.\cite{R25}
+\texttt{local\allowbreak{}Interpolated\allowbreak{}Guard s}~\cite{R25}.
 The common local envelope is
 \[
 E_{\mathrm{loc}}(s)=\min\left\{
@@ -121,7 +122,7 @@ this function is
 \texttt{local\allowbreak{}Full\allowbreak{}Envelope}. If \(m\ge5\)
 and the local hypotheses hold, the public theorem
 \texttt{exists\_\allowbreak{}prime\_\allowbreak{}reject\_\allowbreak{}local\_\allowbreak{}full}
-gives \(q_{\mathrm{MR}}(n)\le E_{\mathrm{loc}}(s)\).\cite{R8}
+gives \(q_{\mathrm{MR}}(n)\le E_{\mathrm{loc}}(s)\)~\cite{R8}.
 For each \((b,d)\in\mathcal A\), the finite minimum also gives
 \begin{equation}
 \label{eq:local-envelope-bound}

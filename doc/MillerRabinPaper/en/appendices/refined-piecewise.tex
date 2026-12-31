@@ -23,7 +23,7 @@ B_K(L)=
 
 The quantity inside the parentheses is the positive root of \(Dz^2-Vz-(AL+K)=0\), and its fourth power is the witness cutoff.
 
-The root and cutoff agree with the public definitions \lean|refinedPaperRoot| and \lean|refinedPaperBound|. \cite{R22}
+The root and cutoff agree with the public definitions \lean|refinedPaperRoot| and \lean|refinedPaperBound|~\cite{R22}.
 
 For \(L\ge1000\), set the correction to
 
@@ -46,7 +46,7 @@ B_{K(L)}(L)/L^2 & 1000\le L
 \end{cases}
 \]
 
-The public theorem \lean|refined_piecewise_branches| unfolds the cases and their endpoints directly from the definition. \cite{R23} The theorem \lean|refined_piecewise_witness| states that, under GRH, an odd composite \(n>1\) with \(L=\log n\ge8\) has a prime witness \(p\) satisfying
+The public theorem \lean|refined_piecewise_branches| unfolds the cases and their endpoints directly from the definition~\cite{R23}. The theorem \lean|refined_piecewise_witness| states that, under GRH, an odd composite \(n>1\) with \(L=\log n\ge8\) has a prime witness \(p\) satisfying
 
 \[
 p\le C_{\mathrm{ref}}(L)L^2
@@ -154,4 +154,4 @@ h_F(n)=[(\mathbb Z/n\mathbb Z)^\times:\mathcal F(n)]
 =\frac{\varphi(n)}{|\mathcal F(n)|}
 \]
 
-The subgroup \(\mathcal F(n)\) contains the unit images of all strong Miller--Rabin passing bases. The published large-input proof combines the cases \(h_F(n)\le10^{16}\) and \(h_F(n)>10^{16}\). The final theorem \lean|refined_piecewise_witness| incorporates both cases without additional assumptions on either the subgroup index or the residual bound. \cite{R24}
+The subgroup \(\mathcal F(n)\) contains the unit images of all strong Miller--Rabin passing bases. The published large-input proof combines the cases \(h_F(n)\le10^{16}\) and \(h_F(n)>10^{16}\). The final theorem \lean|refined_piecewise_witness| incorporates both cases without additional assumptions on either the subgroup index or the residual bound~\cite{R24}.

@@ -25,7 +25,7 @@ Let \(\zeta_1(s)\) be the holomorphic extension of \((s-1)\zeta(s)\)
 and set \(f(s)=\zeta_1(s)/(s+2)^2\). The numerator removes the pole
 at \(s=1\), while the denominator is nonzero on the closed strip
 \(-1/2\le\Re s\le3/2\). The Lean theorem \lean|norm_zeta_strip_aux|
-uses the boundary bound \(4/5\) and the polynomial-growth bound
+uses the \hyperlink{proof:backlund-strip-boundaries}{boundary bound \(4/5\)} and the polynomial-growth bound
 from the sawtooth remainder in Mathlib's
 \lean|PhragmenLindelof.vertical_strip|. Thus \(|f(s)|\le4/5\) throughout
 the strip, and for \(s\ne1\),

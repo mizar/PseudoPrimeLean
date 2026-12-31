@@ -24,7 +24,7 @@ The correction may have either sign. The exact relation is
 \end{equation}
 For indices coprime to \(q/f\) the two characters agree. At all
 other indices the character modulo \(q\) vanishes. Splitting the
-finite sum gives \eqref{eq:lls-primitive-correction}.\cite{L6}
+finite sum gives \eqref{eq:lls-primitive-correction}~\cite{L6}.
 
 Assume \(x\ge2\). Take a prime \(p\le x\) with \(p\mid q/f\),
 \(p\nmid f\), and set \(r=1/p\), \(c=1/x\), and \(z=\chi^*(p)\).
@@ -50,12 +50,12 @@ telescope to its original value. The Lean theorem
 \lean|fejer_general_identity| includes the endpoint terms.
 Substitute the second differences \(r^j(1-r)^2\) of the geometric
 weights \(r^j-c\) and collect the last terms to get
-\eqref{eq:primitive-correction-fejer}.\cite{L14}
+\eqref{eq:primitive-correction-fejer}~\cite{L14}.
 The Lean theorem
 \texttt{re\_\allowbreak{}sum\_\allowbreak{}reciprocalWeight\_\allowbreak{}ge\_\allowbreak{}neg\_\allowbreak{}half}
 uses the decomposition to bound the contribution of \(p\) below by
 \(-\tfrac12(1-1/x)\log p\). The bound also holds for \(p\mid f\),
-where the contribution is zero.\cite{L6}
+where the contribution is zero~\cite{L6}.
 
 Summing the lower bounds and using that the product of the distinct
 prime factors divides \(q/f\) gives
@@ -92,4 +92,4 @@ The theorem \lean|part1ZeroMassFullLevelRaw_of_GRH| applies the two
 inequalities in that order, giving an upper bound in terms of the
 original modulus \(q\).
 Appendix~\ref{lls-ux306eux8a3cux660eux306bux304aux3051ux308bux4e2dux9593ux8a55ux4fa1ux306eux7834ux7dbbux4feeux6b63ux3068ux9069ux7528ux7bc4ux56f2}
-discusses the corresponding formula in LLS.\cite{L6,L3}
+discusses the corresponding formula in LLS~\cite{L6,L3}.
