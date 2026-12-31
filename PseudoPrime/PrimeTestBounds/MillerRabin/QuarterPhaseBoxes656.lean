@@ -13,6 +13,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhaseArithmetic644
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhaseRotation644
 import all PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Bounds
 import PseudoPrime.Analysis.ComputedScalarPhase
+import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPhaseShort
 
 /-! # Fixed-point rectangles for the two section 132 phase coefficients -/
 
@@ -125,40 +126,96 @@ private theorem coefficient_cast656 (j : ℕ) :
     simp only [Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, Rat.cast_natCast, Rat.cast_pow,
       Rat.cast_zero]
 
+/-- Store the six outward-rounded coefficients once. For larger
+indices the definition retains the general rational formula. -/
 private def coefficientBoxes656 (j : ℕ) : Analysis.IntegerInterval :=
-  Analysis.roundedConstant scale (coefficientRat656 j).num (coefficientRat656 j).den
+  if hj : j < 6 then
+    (![⟨-1364167527, -1364167526⟩, ⟨-1839753216, -1839753216⟩, ⟨-1647378432, -1647378432⟩,
+          ⟨-561512448, -561512448⟩, ⟨578813952, 578813952⟩, ⟨603979776, 603979776⟩] :
+        Fin 6 → Analysis.IntegerInterval)
+      ⟨j, hj⟩
+  else Analysis.roundedConstant scale (coefficientRat656 j).num (coefficientRat656 j).den
 
+/-- The stored dyadic endpoints coincide with outward rounding for every index.
+Checking each of the six pairs avoids rational arithmetic in the recurrence. -/
 private theorem coefficientBoxes_sound656 (j : ℕ) :
     (coefficientBoxes656 j).Contains scale (quarterPhaseCoeff656 j) := by
-  rw [← coefficient_cast656]
+  let box (i : ℕ) :=
+    Analysis.roundedConstant scale (coefficientRat656 i).num (coefficientRat656 i).den
+  have he : coefficientBoxes656 j = box j := by
+    by_cases h : j < 6
+    · have hc :
+        ∀ k : Fin 6,
+          (coefficientBoxes656 k).lower = (box k).lower ∧
+            (coefficientBoxes656 k).upper = (box k).upper := by
+        decide +kernel
+      exact congrArg₂ Analysis.IntegerInterval.mk (hc ⟨j, h⟩).1 (hc ⟨j, h⟩).2
+    · exact dite_eq_right h
+  rw [he, ← coefficient_cast656]
   exact rational_box _
 
+/-- Round the validated normalization interval outwards to 23 fractional bits. -/
 private def normalizationBox656 : Analysis.IntegerInterval :=
-  ⟨299100304093266000, 299100304093269000⟩
+  ⟨25090, 25091⟩
 
 private theorem normalization_sound656 :
     normalizationBox656.Contains scale
       (4 * ((11 / 10 : ℝ) ^ 5 * Real.exp (-(11 / 10) * (21 / 8)) / 120)) := by
+  have h := quarter_phase_normalization_656
   unfold normalizationBox656 scale Analysis.IntegerInterval.Contains
-  have hG : (10 : ℝ) ^ 20 = 100000000000000000000 := by norm_num only
-  simpa only [Int.cast_ofNat, hG, Set.mem_Icc] using quarter_phase_normalization_656
+  refine ⟨le_trans ?_ h.1, le_trans h.2 ?_⟩ <;> norm_num only [Int.cast_ofNat]
 
-private def shiftedBoxes656 (i : Fin 29) :=
+/-- Compute the pole coefficient from the sixth power of its reciprocal. -/
+private def shiftedBoxes656Raw (i : Fin 29) :=
   phasePoleBox656 scale poleBox656 (ordinates i) (inversePole656 i)
 
-private def unshiftedBoxes656 (i : Fin 29) :=
-  let Q := (poleBox656, ordinates i)
+/-- Evaluate the rational coefficient in inverse powers, cancelling the
+positive powers before any rounding. -/
+private def unshiftedBoxes656Raw (i : Fin 29) :=
   let U := phaseInverseBox scale halfBox (ordinates i) (inverseHalf i)
   let V := phaseInverseBox scale poleBox656 (ordinates i) (inversePole656 i)
   Analysis.roundedComplexProduct scale (normalizationBox656, ⟨0, 0⟩)
-    (Analysis.roundedComplexProduct scale (phaseNumeratorBox scale Q coefficientBoxes656)
-      (Analysis.roundedComplexProduct scale U (phasePowBox scale V 6)))
+    (Analysis.roundedComplexProduct scale U (recipHorner scale V coefficientBoxes656 6 0))
+
+/-- Rounded shifted rectangles shared by the 29-ordinate endpoint sums. -/
+private def shiftedBoxes656 : Fin 29 → Analysis.IntegerInterval × Analysis.IntegerInterval :=
+  ![(⟨-4, 2⟩, ⟨-4, 0⟩), (⟨-2, 2⟩, ⟨-4, 0⟩), (⟨-2, 4⟩, ⟨-4, 2⟩), (⟨-2, 4⟩, ⟨-4, 2⟩),
+    (⟨-2, 4⟩, ⟨-4, 2⟩), (⟨-2, 4⟩, ⟨-4, 2⟩), (⟨-2, 4⟩, ⟨-4, 2⟩), (⟨-2, 4⟩, ⟨-4, 2⟩),
+    (⟨-2, 4⟩, ⟨-4, 2⟩), (⟨-2, 4⟩, ⟨-4, 2⟩), (⟨-2, 4⟩, ⟨-4, 2⟩), (⟨-4, 4⟩, ⟨-4, 4⟩),
+    (⟨-4, 4⟩, ⟨-4, 4⟩), (⟨-4, 4⟩, ⟨-4, 4⟩), (⟨-4, 4⟩, ⟨-4, 4⟩), (⟨-4, 4⟩, ⟨-4, 4⟩),
+    (⟨-4, 4⟩, ⟨-4, 4⟩), (⟨-4, 4⟩, ⟨-4, 4⟩), (⟨-4, 4⟩, ⟨-4, 4⟩), (⟨-4, 4⟩, ⟨-4, 4⟩),
+    (⟨-4, 4⟩, ⟨-4, 4⟩), (⟨-4, 4⟩, ⟨-4, 4⟩), (⟨-4, 4⟩, ⟨-4, 4⟩), (⟨-4, 4⟩, ⟨-4, 4⟩),
+    (⟨-4, 4⟩, ⟨-4, 4⟩), (⟨-4, 4⟩, ⟨-4, 4⟩), (⟨-4, 4⟩, ⟨-4, 4⟩), (⟨-4, 4⟩, ⟨-4, 4⟩),
+    (⟨-4, 4⟩, ⟨-4, 4⟩)]
+
+/-- Verify each shifted rectangle against the interval expression once.
+Both coordinates and both ends are checked before the table is reused. -/
+private theorem shifted_checked656 (i : Fin 29) : shiftedBoxes656 i = shiftedBoxes656Raw i := by
+  fin_cases i <;> exact phase_rectangle_eq (by decide +kernel)
+
+/-- Rounded unshifted rectangles shared by the 29-ordinate endpoint sums. -/
+private def unshiftedBoxes656 : Fin 29 → Analysis.IntegerInterval × Analysis.IntegerInterval :=
+  ![(⟨20409, 20500⟩, ⟨357, 372⟩), (⟨9224, 9253⟩, ⟨109, 113⟩), (⟨6516, 6534⟩, ⟨64, 67⟩),
+    (⟨4403, 4414⟩, ⟨36, 37⟩), (⟨3758, 3767⟩, ⟨28, 30⟩), (⟨2885, 2891⟩, ⟨19, 20⟩),
+    (⟨2435, 2440⟩, ⟨14, 16⟩), (⟨2171, 2176⟩, ⟨12, 13⟩), (⟨1768, 1773⟩, ⟨9, 10⟩),
+    (⟨1645, 1649⟩, ⟨8, 9⟩), (⟨1452, 1456⟩, ⟨6, 7⟩), (⟨1279, 1282⟩, ⟨5, 6⟩), (⟨1157, 1160⟩, ⟨4, 5⟩),
+    (⟨1101, 1104⟩, ⟨4, 5⟩), (⟨961, 964⟩, ⟨3, 4⟩), (⟨905, 908⟩, ⟨3, 4⟩), (⟨842, 845⟩, ⟨3, 4⟩),
+    (⟨784, 787⟩, ⟨2, 3⟩), (⟨711, 713⟩, ⟨2, 3⟩), (⟨684, 687⟩, ⟨2, 3⟩), (⟨647, 649⟩, ⟨2, 3⟩),
+    (⟨592, 595⟩, ⟨1, 2⟩), (⟨567, 570⟩, ⟨1, 2⟩), (⟨533, 535⟩, ⟨1, 2⟩), (⟨516, 518⟩, ⟨1, 2⟩),
+    (⟨476, 478⟩, ⟨1, 2⟩), (⟨455, 457⟩, ⟨1, 2⟩), (⟨443, 445⟩, ⟨1, 2⟩), (⟨417, 419⟩, ⟨1, 2⟩)]
+
+/-- Verify each unshifted rectangle against the interval expression once.
+Both coordinates and both ends are checked before the table is reused. -/
+private theorem unshifted_checked656 (i : Fin 29) :
+    unshiftedBoxes656 i = unshiftedBoxes656Raw i := by
+  fin_cases i <;> exact phase_rectangle_eq (by decide +kernel)
 
 private theorem shifted_boxes_sound656 {g : Fin 29 → ℝ}
     (hl : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hu : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) (i : Fin 29) :
     Analysis.complexIntervalContains (shiftedBoxes656 i).1 (shiftedBoxes656 i).2 scale
       (quarterPhasePole656 (g i)) := by
+  rw [shifted_checked656]
   have h :=
     line_box (11 / 10) (g i)
       (show poleBox656.Contains scale (11 / 10 : ℝ) by
@@ -173,6 +230,7 @@ private theorem unshifted_boxes_sound656 {g : Fin 29 → ℝ}
     (hu : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) (i : Fin 29) :
     Analysis.complexIntervalContains (unshiftedBoxes656 i).1 (unshiftedBoxes656 i).2 scale
       (quarterPhaseRational656 (g i)) := by
+  rw [unshifted_checked656]
   have hp :=
     line_box (11 / 10) (g i)
       (show poleBox656.Contains scale (11 / 10 : ℝ) by
@@ -187,10 +245,9 @@ private theorem unshifted_boxes_sound656 {g : Fin 29 → ℝ}
       (ordinates_sound hl hu i)
   simp only [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat] at hp hh
   exact
-    phase_rational_box_sound_656 scale_pos hp
-      (phase_inverse_box_sound scale_pos hh (inverse_half_valid i))
-      (phase_inverse_box_sound scale_pos hp (inverse_pole_valid656 i))
-      (fun j _ ↦ coefficientBoxes_sound656 j) normalization_sound656
+    phase_recip_sound scale_pos (phase_inverse_box_sound scale_pos hh (inverse_half_valid i))
+      (phase_inverse_box_sound scale_pos hp (inverse_pole_valid656 i)) coefficientBoxes_sound656
+      normalization_sound656
 
 private theorem phase_term_split_656 (x t : ℝ) :
     Complex.exp (Complex.I * ((x * t : ℝ) : ℂ)) * quarterPhaseKernel656 t =
@@ -268,13 +325,13 @@ each of the 29 ordinate brackets. The only angle witnesses are the integer
 quarter turns and the checks that their centers lie in the Taylor domain. -/
 private theorem phase_endpoint_rotations_lower_656 {G : ℤ} (hG : 0 < G)
     {A P : Analysis.IntegerInterval} {x : ℝ} (hx : A.Contains G x) (hpi : P.Contains G Real.pi)
-    (he : (1 / 2 ^ 120 : ℝ) ≤ 1 / (G : ℝ)) (g : Fin 29 → ℝ) (T : Fin 29 → Analysis.IntegerInterval)
+    (he : (1 / 61440 : ℝ) ≤ 137 / (G : ℝ)) (g : Fin 29 → ℝ) (T : Fin 29 → Analysis.IntegerInterval)
     (ht : ∀ i, (T i).Contains G (g i)) (k : Fin 29 → Bool → ℤ)
     (hc : ∀ i f, |phaseCenter644 G (k i f) (phaseAngle656 G A (T i) f) P| ≤ G)
     (R S : Fin 29 → Analysis.IntegerInterval × Analysis.IntegerInterval)
     (hR : ∀ i, Analysis.complexIntervalContains (R i).1 (R i).2 G (quarterPhaseRational656 (g i)))
     (hS : ∀ i, Analysis.complexIntervalContains (S i).1 (S i).2 G (quarterPhasePole656 (g i))) :
-    let E := fun i f ↦ phaseRotationBox644 G (k i f) (phaseAngle656 G A (T i) f) P
+    let E := fun i f ↦ shortRotation G (k i f) (phaseAngle656 G A (T i) f) P
     let W :=
       Analysis.intervalFinsetSum Finset.univ
         (fun i ↦ phaseTermBox G (R i) (S i) (E i false) (E i true))
@@ -287,7 +344,7 @@ private theorem phase_endpoint_rotations_lower_656 {G : ℤ} (hG : 0 < G)
       cases f
       · exact (phase_angle_boxes_656 hG hx (ht i)).1
       · exact (phase_angle_boxes_656 hG hx (ht i)).2
-    exact phase_rotation_box_sound hG hA hpi (abs_le.mp (hc i f)).1 (abs_le.mp (hc i f)).2 he
+    exact short_rotation_sound hG hA hpi (hc i f) he
   exact
     phase_endpoint_boxes_lower_656 hG g x R S (fun i ↦ E i false) (fun i ↦ E i true) hR hS
       (fun i ↦ h i false) (fun i ↦ h i true)
@@ -300,22 +357,23 @@ private def quarterTurn656 (A : Analysis.IntegerInterval) (i : Fin 29) (b : Bool
   (X.lower + X.upper + piBox.lower / 2) / piBox.lower
 
 private def rotations656 (A : Analysis.IntegerInterval) (i : Fin 29) (b : Bool) :=
-  phaseRotationBox644 scale (quarterTurn656 A i b) (angle656 A i b) piBox
+  shortRotation scale (quarterTurn656 A i b) (angle656 A i b) piBox
 
-private def endpointSum656 (A : Analysis.IntegerInterval) : Analysis.IntegerInterval :=
-  Analysis.intervalFinsetSum Finset.univ
+/-- Sum only the 29 lower integer coordinates needed for the endpoint inequality. -/
+private def endpointSum656 (A : Analysis.IntegerInterval) : ℤ :=
+  phaseTicks 29
     (fun i ↦
-      phaseTermBox scale (unshiftedBoxes656 i) (shiftedBoxes656 i) (rotations656 A i false)
-        (rotations656 A i true))
+      (phaseTermBox scale (unshiftedBoxes656 i) (shiftedBoxes656 i) (rotations656 A i false)
+          (rotations656 A i true)).lower)
 
 private theorem endpoint_sound656 {g : Fin 29 → ℝ}
     (hl : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hu : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) {A : Analysis.IntegerInterval}
     {x : ℝ} (hA : A.Contains scale x)
     (hc : ∀ i b, |phaseCenter644 scale (quarterTurn656 A i b) (angle656 A i b) piBox| ≤ scale) :
-    2 * ((endpointSum656 A).lower : ℝ) / (scale : ℝ) ≤
+    2 * (endpointSum656 A : ℝ) / (scale : ℝ) ≤
       pairedPhase g (fun i ↦ quarterPhaseKernel656 (g i)) x := by
-  rw [mul_div_assoc]
+  rw [mul_div_assoc, endpointSum656, phase_ticks_eq]
   exact
     phase_endpoint_rotations_lower_656 scale_pos hA pi_box_sound
       (by norm_num only [scale, Int.cast_ofNat]) g ordinates (ordinates_sound hl hu)
@@ -326,101 +384,71 @@ private theorem endpoint_rational_lower656 {g : Fin 29 → ℝ} {x : ℝ} {A : A
     (hl : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hu : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) (hbox : A.Contains scale x)
     (hc : ∀ i b, |phaseCenter644 scale (quarterTurn656 A i b) (angle656 A i b) piBox| ≤ scale)
-    {B : ℚ} (hb : B ≤ 2 * ((endpointSum656 A).lower : ℚ) / (scale : ℚ)) :
+    {B : ℚ} (hb : B ≤ 2 * (endpointSum656 A : ℚ) / (scale : ℚ)) :
     (B : ℝ) ≤ pairedPhase g (fun i ↦ quarterPhaseKernel656 (g i)) x := by
   have h := (Rat.cast_le (K := ℝ)).2 hb
   simp only [Rat.cast_div, Rat.cast_mul, Rat.cast_ofNat, Rat.cast_intCast] at h
   exact h.trans (endpoint_sound656 hl hu hbox hc)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
--- Check the rotations and the rounded sum at 29 positive ordinates.
 /-- The paired low-zero phase at radius 322 is at least 4313522/10^9. -/
 theorem quarter_phase_endpoint_656_322 {g : Fin 29 → ℝ}
     (hl : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hu : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) :
     4313522 / 1000000000 ≤
       pairedPhase g (fun i ↦ quarterPhaseKernel656 (g i)) (2 * Real.log (322)) := by
-  have hx :=
-    radius_log_box (r := 322) (lo := 5774551543203 / 1000000000000) (hi :=
-      5774551547707 / 1000000000000) (a := 1154910308640600000000) (b := 1154910309541400000000)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  have hx := radius_log_box (r := 322) (a := 96880777) (b := 96881005) (by decide +kernel)
   simp only [Rat.cast_ofNat] at hx
   have h :=
     endpoint_rational_lower656 hl hu hx (by decide +kernel) (B := 4313522 / 1000000000)
       (by decide +kernel)
   simpa only [Rat.cast_div, Rat.cast_ofNat] using h
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
--- Check the rotations and the rounded sum at 29 positive ordinates.
 /-- The paired low-zero phase at radius 1291 / 4 is at least 4563762/10^9. -/
 theorem quarter_phase_endpoint_656_32275 {g : Fin 29 → ℝ}
     (hl : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hu : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) :
     4563762 / 1000000000 ≤
       pairedPhase g (fun i ↦ quarterPhaseKernel656 (g i)) (2 * Real.log (1291 / 4)) := by
-  have hx :=
-    radius_log_box (r := 1291 / 4) (lo := 5776878027386 / 1000000000000) (hi :=
-      5776878031889 / 1000000000000) (a := 1155375605477200000000) (b := 1155375606377800000000)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  have hx := radius_log_box (r := 1291 / 4) (a := 96919795) (b := 96920049) (by decide +kernel)
   simp only [Rat.cast_div, Rat.cast_ofNat] at hx
   have h :=
     endpoint_rational_lower656 hl hu hx (by decide +kernel) (B := 4563762 / 1000000000)
       (by decide +kernel)
   simpa only [Rat.cast_div, Rat.cast_ofNat] using h
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
--- Check the rotations and the rounded sum at 29 positive ordinates.
 /-- The paired low-zero phase at radius 1297 / 4 is at least 4875145/10^9. -/
 theorem quarter_phase_endpoint_656_32425 {g : Fin 29 → ℝ}
     (hl : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hu : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) :
     4875145 / 1000000000 ≤
       pairedPhase g (fun i ↦ quarterPhaseKernel656 (g i)) (2 * Real.log (1297 / 4)) := by
-  have hx :=
-    radius_log_box (r := 1297 / 4) (lo := 5781514820856 / 1000000000000) (hi :=
-      5781514825359 / 1000000000000) (a := 1156302964171200000000) (b := 1156302965071800000000)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  have hx := radius_log_box (r := 1297 / 4) (a := 96997557) (b := 96997869) (by decide +kernel)
   simp only [Rat.cast_div, Rat.cast_ofNat] at hx
   have h :=
     endpoint_rational_lower656 hl hu hx (by decide +kernel) (B := 4875145 / 1000000000)
       (by decide +kernel)
   simpa only [Rat.cast_div, Rat.cast_ofNat] using h
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
--- Check the rotations and the rounded sum at 29 positive ordinates.
 /-- The paired low-zero phase at radius 1305 / 4 is at least 4909557/10^9. -/
 theorem quarter_phase_endpoint_656_32625 {g : Fin 29 → ℝ}
     (hl : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hu : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) :
     4909557 / 1000000000 ≤
       pairedPhase g (fun i ↦ quarterPhaseKernel656 (g i)) (2 * Real.log (1305 / 4)) := by
-  have hx :=
-    radius_log_box (r := 1305 / 4) (lo := 5787663956296 / 1000000000000) (hi :=
-      5787663960799 / 1000000000000) (a := 1157532791259200000000) (b := 1157532792159800000000)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  have hx := radius_log_box (r := 1305 / 4) (a := 97100671) (b := 97101080) (by decide +kernel)
   simp only [Rat.cast_div, Rat.cast_ofNat] at hx
   have h :=
     endpoint_rational_lower656 hl hu hx (by decide +kernel) (B := 4909557 / 1000000000)
       (by decide +kernel)
   simpa only [Rat.cast_div, Rat.cast_ofNat] using h
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
--- Check the rotations and the rounded sum at 29 positive ordinates.
 /-- The paired low-zero phase at radius 328 is at least 4706101/10^9. -/
 theorem quarter_phase_endpoint_656_328 {g : Fin 29 → ℝ}
     (hl : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hu : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) :
     4706101 / 1000000000 ≤
       pairedPhase g (fun i ↦ quarterPhaseKernel656 (g i)) (2 * Real.log (328)) := by
-  have hx :=
-    radius_log_box (r := 328) (lo := 5793013606044 / 1000000000000) (hi :=
-      5793013610546 / 1000000000000) (a := 1158602721208800000000) (b := 1158602722109200000000)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  have hx := radius_log_box (r := 328) (a := 97190367) (b := 97190882) (by decide +kernel)
   simp only [Rat.cast_ofNat] at hx
   have h :=
     endpoint_rational_lower656 hl hu hx (by decide +kernel) (B := 4706101 / 1000000000)
@@ -467,9 +495,6 @@ private theorem phase_curv_term {g : Fin 29 → ℝ}
   simp only [phaseCurvTicks, Int.cast_mul, Int.cast_pow, Int.cast_add, div_pow]
   rw [div_mul_div_comm, ← pow_succ]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
--- Evaluate the 29 rounded coefficient rectangles once for the curvature bound.
 /-- All admissible heights satisfy the curvature budget of 29 for the
 unshifted and shifted phases together, including both conjugate signs. -/
 theorem quarter_phase_curvature_656 {g : Fin 29 → ℝ}
@@ -483,7 +508,9 @@ theorem quarter_phase_curvature_656 {g : Fin 29 → ℝ}
       29 := by
   have h := Finset.sum_le_sum (s := Finset.univ) (fun i _ ↦ phase_curv_term hl hu i)
   rw [← Finset.sum_div, ← Int.cast_sum] at h
-  have ht : 2 * (∑ i : Fin 29, phaseCurvTicks i) ≤ 29 * scale ^ 3 := by decide +kernel
+  have ht : 2 * (∑ i : Fin 29, phaseCurvTicks i) ≤ 29 * scale ^ 3 := by
+    rw [← phase_ticks_eq]
+    decide +kernel
   have hs : (0 : ℝ) < scale := Int.cast_pos.mpr scale_pos
   have ht' : 2 * ((∑ i : Fin 29, phaseCurvTicks i : ℤ) : ℝ) ≤ 29 * (scale : ℝ) ^ 3 := by
     exact_mod_cast ht

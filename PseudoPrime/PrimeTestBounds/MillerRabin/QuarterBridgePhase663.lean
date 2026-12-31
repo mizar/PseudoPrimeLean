@@ -23,57 +23,39 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
--- Check the rotations and the rounded sum at 29 positive ordinates.
 /-- The paired low-zero phase at radius 329 is at least 4500000/10^9. -/
 theorem quarter_bridge_phase_329 {g : Fin 29 → ℝ}
     (hl : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hu : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) :
     4500000 / 1000000000 ≤
       pairedPhase g (fun i ↦ quarterPhaseKernel656 (g i)) (2 * Real.log (329)) := by
-  have hx :=
-    radius_log_box (r := 329) (lo := 5796057740765 / 1000000000000) (hi :=
-      5796057760766 / 1000000000000) (a := 1159211548153000000000) (b := 1159211552153200000000)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  have hx := radius_log_box (r := 329) (a := 97241401) (b := 97241987) (by decide +kernel)
   simp only [Rat.cast_ofNat] at hx
   have h :=
     endpoint_rational_lower656 hl hu hx (by decide +kernel) (B := 4500000 / 1000000000)
       (by decide +kernel)
   simpa only [Rat.cast_div, Rat.cast_ofNat] using h
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
--- Check the rotations and the rounded sum at 29 positive ordinates.
 /-- The paired low-zero phase at radius 330 is at least 4320000/10^9. -/
 theorem quarter_bridge_phase_330 {g : Fin 29 → ℝ}
     (hl : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hu : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) :
     4320000 / 1000000000 ≤
       pairedPhase g (fun i ↦ quarterPhaseKernel656 (g i)) (2 * Real.log (330)) := by
-  have hx :=
-    radius_log_box (r := 330) (lo := 5799092644460 / 1000000000000) (hi :=
-      5799092664461 / 1000000000000) (a := 1159818528892000000000) (b := 1159818532892200000000)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  have hx := radius_log_box (r := 330) (a := 97292276) (b := 97292942) (by decide +kernel)
   simp only [Rat.cast_ofNat] at hx
   have h :=
     endpoint_rational_lower656 hl hu hx (by decide +kernel) (B := 4320000 / 1000000000)
       (by decide +kernel)
   simpa only [Rat.cast_div, Rat.cast_ofNat] using h
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
--- Check the rotations and the rounded sum at 29 positive ordinates.
 /-- The paired low-zero phase at radius 663 / 2 is at least 4020000/10^9. -/
 theorem quarter_bridge_phase_33150 {g : Fin 29 → ℝ}
     (hl : AnalyticNumberTheory.RiemannZeta.LowZero100LowerBounds g)
     (hu : AnalyticNumberTheory.RiemannZeta.LowZero100UpperBounds g) :
     4020000 / 1000000000 ≤
       pairedPhase g (fun i ↦ quarterPhaseKernel656 (g i)) (2 * Real.log (663 / 2)) := by
-  have hx :=
-    radius_log_box (r := 663 / 2) (lo := 5803627799625 / 1000000000000) (hi :=
-      5803627819626 / 1000000000000) (a := 1160725559925000000000) (b := 1160725563925200000000)
-      (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  have hx := radius_log_box (r := 663 / 2) (a := 97368290) (b := 97369095) (by decide +kernel)
   simp only [Rat.cast_div, Rat.cast_ofNat] at hx
   have h :=
     endpoint_rational_lower656 hl hu hx (by decide +kernel) (B := 4020000 / 1000000000)
