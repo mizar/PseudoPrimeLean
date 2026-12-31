@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalLowerCertificate
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Target028Scan
 
 /-! # Uniform analytic cell 15 -/
 
@@ -92,8 +93,16 @@ def target028Cell15RowFor (n : ℕ) : LowerRow 1000 1000000 :=
 def target028Cell15Weight (n : ℕ) : ℚ :=
   ((target028Cell15RowFor n).weight : ℚ) / 1000000
 
--- Kernel reduction traverses the existing 193-row prime-power table.
--- Each selected index is matched with the finite table of endpoints.
+/-- One integer certificate supplies the first valid row and the rational
+lower bound for cell 15. The source table and the default are unchanged. -/
+private theorem cell15_checked :
+    CellResult 651 refinedEulerData target028Cell15Prefix target028Cell15Rows
+      ⟨651, 647, 0, 4, 9, 2845, 25437, 58134266, 3514⟩ (65353 / 10000) := by
+  exact
+    cell_result 651 refinedEulerData target028Cell15Rows
+      ⟨651, 647, 0, 4, 9, 2845, 25437, 58134266, 3514⟩ (65353 / 10000) 6535307015490737
+      (selected_eq 651) (selected_exact 651) (by decide +kernel) (by decide +kernel)
+
 /-- Each retained prime power has a checked endpoint and a valid monotone range. -/
 theorem target028_cell15_select :
     ∀ n ∈ target028Cell15Prefix,
@@ -101,16 +110,14 @@ theorem target028_cell15_select :
         target028Cell15RowFor n ∈ target028Cell15Rows ∧
         n ≤ (target028Cell15RowFor n).b ∧
         (11 ≤ n ∨ n = (target028Cell15RowFor n).b) ∧ (target028Cell15RowFor n).cut = 651 := by
-  decide +kernel
+  exact cell15_checked.1
 
--- The selected rational contributions are reduced by the kernel.
--- The prefix uses the previously checked prime-power logarithm data.
 /-- The rational principal prefix exceeds the cell's lower endpoint. -/
 theorem target028_cell15_sum_check :
     (65353 / 10000 : ℚ) <
       ∑ n ∈ target028Cell15Prefix,
         refinedPsiLower n (refinedEulerData n) * target028Cell15Weight n := by
-  decide +kernel
+  exact cell15_checked.2
 
 set_option maxRecDepth 2000 in
 -- Applying the certified prime-power prefix exceeds the default recursion depth.
