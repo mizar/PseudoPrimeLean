@@ -12,6 +12,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPoleDecayLower
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPolePackedEval
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplinePoleCertificate
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedComputedInput
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSampleGroups
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedInputCertificate
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedConvolutionWindow
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBinaryConvolution
@@ -30,7 +31,7 @@ private theorem pole_packed_row_contains {bits start len j : ℕ}
   have ha := (abs_le.mp (refined_spline_sample_coarse (start + j + 1))).1
   have hn : 0 ≤ refinedSplineSample (start + j + 1) + 2000000000000000 := by
     simpa only [neg_add_cancel] using add_le_add ha (le_refl (2000000000000000 : ℤ))
-  rw [polePackedRow, ← hbits, refined_digit_window_get _ _ _ _ hj,
+  rw [polePackedRow, polePoint, ← hbits, refined_digit_window_get _ _ _ _ hj,
     refined_input_digit ((Nat.add_lt_add_left hj start).trans_le hend), Int.toNat_of_nonneg hn,
     add_sub_cancel_right]
   simp only [Analysis.IntegerInterval.Contains, Int.cast_mul]
@@ -77,11 +78,14 @@ theorem refined_pole_cubic_checked {start len : ℕ} (hend : start + len ≤ 665
   have hr := refined_pole_ratio_contains true
   norm_num only [ite_true] at hr
   change (refinedPoleRatio true).Contains refinedPoleScale (Real.exp (1 / 20480)) at hr
-  simpa only [refinedPoleCheckPacked, refinedPoleSampleWeight, Nat.zero_add] using
-    refined_mass_block_contains (by decide +kernel : 0 < refinedPoleScale) hr _
+  simpa only [refinedPoleCheckPacked, sampled_horner_eq, refinedPoleSampleWeight, samplePoint,
+    polePoint, Nat.zero_add] using
+    refined_mass_block_contains (by decide +kernel : 0 < refinedPoleScale) hr
+      (fun j ↦ polePoint (refinedBinaryDigit (refinedDigitWindow computedSampleWord start len) j))
       (fun j ↦ (refinedSplineSample (start + j + 1) : ℝ)) 0 len
       (fun j hj ↦ by
-        simpa only [Nat.zero_add] using pole_packed_row_contains hbits (hend.trans (by decide)) hj)
+        simpa only [Nat.zero_add, polePackedRow] using
+          pole_packed_row_contains hbits (hend.trans (by decide)) hj)
       hz
 
 /-- The real weighted sum of adjacent intervals factors at the shared endpoint. -/

@@ -8,18 +8,22 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplinePoleCertificate
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplinePoleCertificate
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedComputedInput
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedConvolutionWindow
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSampleGroups
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBinaryConvolution
 
 /-! # Evaluate candidate windows for the positive pole moment -/
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- The integer height read from digit `j`, at the pole's fixed-point scale. -/
-def polePackedRow (bits j : ℕ) : Analysis.IntegerInterval :=
-  let z := ((refinedBinaryDigit bits j : ℤ) - 2000000000000000) * refinedPoleScale
+/-- Shift one sample back to its signed height and represent it at the pole scale.
+Both endpoints are exact because the height is an integer. -/
+private def polePoint (d : ℕ) : Analysis.IntegerInterval :=
+  let z := ((d : ℤ) - 2000000000000000) * refinedPoleScale
   ⟨z, z⟩
+
+/-- The scaled height of the digit at local index j in the specified window. -/
+def polePackedRow (bits j : ℕ) : Analysis.IntegerInterval :=
+  polePoint (refinedBinaryDigit bits j)
 
 public section
 
@@ -27,8 +31,7 @@ public section
 Soundness uses the separate proof that the computed word matches the spline input. -/
 noncomputable def refinedPoleCheckPacked (start len : ℕ) (acc : Analysis.IntegerInterval) :
     Analysis.IntegerInterval :=
-  refinedMassBlock refinedPoleScale (refinedPoleRatio true)
-    (polePackedRow (refinedDigitWindow computedSampleWord start len)) 0 len acc
+  sampledHorner refinedPoleScale (refinedPoleRatio true) start len acc
 
 end
 
