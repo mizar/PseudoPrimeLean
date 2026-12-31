@@ -1,8 +1,20 @@
 \section{掲載された数列の個別例を確認するコード}\label{ux63b2ux8f09ux3055ux308cux305fux6570ux5217ux306eux500bux5225ux4f8bux3092ux78baux8a8dux3059ux308bux30b3ux30fcux30c9}
 
-以下は A014233 の13項と A382791 の初項10個について、掲載整数自身の素因数分解、必要な構造条件、MR の通過・不通過を確認する短い再現コードである。各 \(M_k\) より小さい全合成数の探索を行うものではなく、\(M_k\) の最小性や A382791 の列挙の完全性を証明するコードではない。それらは第~\ref{sec:sequence-comparison}節に挙げた出典に依拠する。
+次の検算は A014233 の13項と A382791 の先頭10項を対象とする。
+掲載された素因子の素数性を試し割りで確かめ、積と最小棄却素数底を各行で照合する。
+三素数積ではKorselt条件と2進付値も調べる。
+さらに \(8911\) と \(29341\) の例で、二次指標の符号とMRテストの平方鎖を再計算する。
+各 \(M_k\) の最小性と A382791 の列挙の完全性は、第~\ref{sec:sequence-comparison}節などに挙げた文献による。\cite{O2,O4,O5,O6}
 
-素因子の素数性は掲載例に限って試し割りで確認する。Lean で同じ総当たりを採用するという実装方針は含まない。
+論文のディレクトリで次の二つのコマンドを実行する。
+\begin{verbatim}
+python -B shared/sequence_checks.py
+python -B check-arithmetic.py --passing-counts
+\end{verbatim}
+一つ目は以下のコードで、上の各項と式~\eqref{eq:finite-versus-analytic}の数値比較を検算する。
+二つ目は \(9\le n<3000\) の奇合成数1070個について、各 \(n\) で \(1\le a<n\) の底をすべて試す。
+全1655108組の検査結果から、各 \(n\) の通過底数を\hyperlink{proof:monier-count}{Monierの公式}と照合する。
+\(8911,29341,410041\) では、\hyperlink{proof:uniform-generated-subgroup}{通過底が生成する部分群}の位数も照合する。
 
 \input{shared/sequence-checks-code.tex}
 

@@ -82,16 +82,18 @@ Return \textbf{composite}.
 occurs first, or if the sequence ends without reaching \(n-1\), return
 \textbf{composite}.
 \end{enumerate}
-The squaring chain evaluates \eqref{eq:strong-mr-pass}. Rejection
-proves compositeness. If all selected bases pass, the output is
-\textbf{probable prime}.
+The squaring chain evaluates \eqref{eq:strong-mr-pass}. A single rejection
+proves compositeness. If all sampled bases pass, the randomized test
+returns \textbf{probable prime}. If every prime base through an applicable
+witness bound passes, we can conclude that \(n\) is prime.
 
 The randomized version draws each base uniformly and independently
 from \(\{2,\ldots,n-2\}\). Rabin's Theorem 1 gives the bound
 \[
 \#\{1\le a<n:\operatorname{Pass}(n,a)\}\le\frac{n-1}{4}
 \]
-for each fixed odd composite \(n\), counting all integer bases.\cite{B6}
+for each fixed odd composite \(n\), counting all integer bases~\cite{B6}.
+We derive this inequality below by \hyperlink{proof:monier-count}{counting passing classes from the factorization}.
 The bases \(1\) and \(n-1\) always pass. Removing them leaves at most
 \((n-1)/4-2\) passing bases among \(n-3\) candidates. The one-run
 passing probability is at most \(\bigl((n-1)/4-2\bigr)/(n-3)\le1/4\).
@@ -101,20 +103,17 @@ For \(r\) independent runs,
 \bigwedge_{i=1}^r\operatorname{Pass}(n,a_i)\right]\le4^{-r}
 \qquad(n\text{ a fixed odd composite}).
 \]
-This is the independent repetition argument of Rabin's Theorem 2.
-The count and probability bounds hold unconditionally. The randomness
-is in the bases. A posterior probability of compositeness requires
-a distribution on inputs.\cite{B6}
+Both bounds hold unconditionally. Rabin's independent trials randomize
+the base for a fixed composite. The probability that an accepted input
+is composite also depends on the distribution of inputs~\cite[Theorems~1--2]{B6}.
 
-The unit group \((\mathbb Z/n\mathbb Z)^\times\) has order
-\(\varphi(n)\). The quarter bound cannot in general be divided by
-\(\varphi(n)\) in place of \(n-1\). The quarter bound also gives no
-such guarantee when sampling only from small prime bases.
-
-\begin{paperexample}[Fractions of passing bases for 9]
-For \(n=9\), the passing bases
-are \(1,8\), giving \(2/8=1/4\) among integer bases and
-\(2/\varphi(9)=2/6=1/3\) among units.
+\begin{paperexample}[How the choice of bases changes the probability]
+For \(n=9\) only \(1,8\) pass among \(1\le a<9\). Indeed, \(8=2^3\cdot1\)
+and the squares of units modulo \(9\) are \(1,4,7\), so no squaring
+can produce \(-1\). Uniform sampling gives a passing probability of
+\(1/4\) among all eight bases and \(1/3\) among the \(\varphi(9)=6\) units.
+For \(2047\), sampling uniformly from the first two primes gives a
+probability of \(1/2\), since \(2\) passes and \(3\) rejects as shown above.
 \end{paperexample}
 
 \paragraph{Connection to the GRH-based deterministic test}
@@ -166,6 +165,64 @@ Different letters denote distinct odd primes. The class
 bound. Appendix~\ref{app:additional-coefficients} gives the four-factor
 types and further coefficient estimates.
 
+\paragraph{Counting passing classes from the factorization}
+\hypertarget{proof:monier-count}{}
+To see how \(\omega(n)\) and the multiplicities enter the randomized
+bound, put \(G_n=(\mathbb Z/n\mathbb Z)^\times\), \(\varphi(n)=|G_n|\), and
+\(\mathcal P_n=\{a\in G_n:\operatorname{Pass}(n,a)\}\).
+Every passing class is a unit, so \(|\mathcal P_n|\) also counts all
+passing integers \(1\le a<n\). Write \(r=\omega(n)\) and
+\(n=\prod_{i=1}^r p_i^{e_i}\). With \(n-1=2^s d\), put
+\[
+ p_i-1=2^{t_i}u_i\quad(u_i\text{ odd}),\qquad
+ h=\min_i t_i,\qquad c_i=\gcd(u_i,d).
+\]
+Each \(p_i\equiv1\pmod{2^h}\), so \(h\le s\). In this notation
+Monier's formula~\cite{Monier} reads as follows
+(see also~\cite[Prop.~2.1]{BachShallue}).
+\[
+ |\mathcal P_n|=\left(1+\sum_{j=0}^{h-1}2^{rj}\right)\prod_{i=1}^r c_i.
+\]
+
+The units modulo \(p_i^{e_i}\) form a cyclic group of order
+\(N_i=2^{t_i}u_i p_i^{e_i-1}\). Since \(p_i\nmid d\), the equation
+\(x^d=1\) has \(\gcd(d,N_i)=c_i\) solutions. Writing \(x\) as the \(k\)-th
+power of a generator turns \(x^{2^jd}=-1\) into
+\(2^jd k\equiv N_i/2\pmod{N_i}\).
+The divisor \(\gcd(2^jd,N_i)=2^{\min(j,t_i)}c_i\) divides \(N_i/2\)
+exactly when \(j<t_i\), in which case there are \(2^jc_i\) solutions.
+The Chinese remainder theorem multiplies the local counts at the same
+stage \(j\), which must satisfy \(j<h\). After a value of \(-1\)
+all further squares are one, so the stages are disjoint from one
+another and from \(x^d=1\). Adding the counts proves the formula.
+
+\paragraph{Bounds among all bases and among units}
+For \(r=1\) we have \(n=p^e\) with \(e\ge2\). Then \(p-1\mid n-1\)
+gives \(|\mathcal P_n|=p-1\), a fraction \(p^{1-e}\) of the units.
+This exceeds \(1/4\) only for \(n=9\). For \(r\ge2\), summing the
+geometric progression gives
+\[
+ \frac{|\mathcal P_n|}{\varphi(n)}
+ =\frac{1+(2^r-2)2^{-rh}}{2^r-1}
+   \prod_{i=1}^r\left(2^{h-t_i}p_i^{1-e_i}\frac{c_i}{u_i}\right).
+\]
+The leading fraction is largest at \(h=1\), where it equals \(2^{1-r}\).
+Each factor in the product is at most one. This gives the bound \(1/4\)
+for \(r\ge3\).
+
+For \(r=2\) the product is at most \(1/2\) if the valuations differ,
+and at most \(1/3\) if a prime occurs twice or more. It remains to take
+\(n=p_1p_2\) with \(p_1<p_2\) and \(t_1=t_2\).
+Then \(n-1\equiv p_1-1\not\equiv0\pmod{p_2-1}\).
+As \(t_2=h\le s\), this forces \(u_2\nmid d\), so \(u_2/c_2\) is an
+odd integer at least three. Thus \(|\mathcal P_n|\le\varphi(n)/4<(n-1)/4\)
+for \(n>9\), and \(|\mathcal P_9|=2=(9-1)/4\).
+
+In particular, for \(r=3\) exactly one quarter of the units pass if and
+only if \(h=1\) and every factor in the product equals one, or equivalently
+\(e_i=t_i=1\) and \(u_i\mid d\) for every \(i\). These are precisely the
+uniform Korselt triples of common valuation one in the next subsection.
+
 \subsection{Uniform Korselt triples}
 \label{ux4e00ux69d8-korselt-ux4e09ux7d20ux6570ux7a4d}\label{sec:ukt-details}
 
@@ -179,7 +236,16 @@ We state squarefreeness separately. For an odd composite, the
 conjunction of squarefreeness and these divisibilities is equivalent
 to \(a^{n-1}\equiv1\pmod n\) for every integer \(a\) coprime to \(n\).
 A composite satisfying this congruence condition is a Carmichael number.
-This is Korselt's criterion.\cite{O7}
+This is Korselt's criterion. Indeed, if \(p^2\mid n\), then
+\(a=1+n/p\) is a unit and
+\(a^{n-1}\equiv1+(n-1)n/p\not\equiv1\pmod n\), since \(n\mid(n/p)^2\)
+and \(p\nmid n-1\). Thus a Carmichael number is squarefree.
+For each \(p\mid n\), lift a generator of the units modulo \(p\) to a unit
+modulo \(n\) by choosing residue \(1\) at the other primes.
+Its order modulo \(p\) forces \(p-1\mid n-1\).
+Conversely, these divisibilities give the congruence at each prime by
+Fermat's little theorem and hence modulo their product by the Chinese
+remainder theorem.
 
 For distinct odd primes ordered as \(p_1<p_2<p_3\), the conditions are
 
@@ -191,11 +257,13 @@ n=p_1p_2p_3,\qquad p_i-1\mid n-1\quad(i=1,2,3),
 \label{eq:uniform-two-adic}
 v_2(p_1-1)=v_2(p_2-1)=v_2(p_3-1).
 \end{equation}
-These are the conditions in the public \lean|UniformKorseltTriple|
-definition. Equation~\eqref{eq:korselt-triple} is the Korselt condition
-for a squarefree triple. Equation~\eqref{eq:uniform-two-adic} requires
-the same 2-adic structure at each prime factor.\cite{R1}
+Equation~\eqref{eq:korselt-triple} is the Korselt condition for a
+squarefree triple. Equation~\eqref{eq:uniform-two-adic} requires the
+three valuations to agree.
 
+\Needspace{9\baselineskip}
+The Lean definition \lean|UniformKorseltTriple| avoids ordering the
+factors by requiring equality for every pair of primes dividing \(n\)~\cite{R1}.
 \begin{leancode}
 def UniformKorseltTriple (n : ℕ) : Prop :=
   Squarefree n ∧
@@ -241,16 +309,38 @@ The pair characters in this case are \(\chi_{ij}=\chi_i\chi_j\) for \(1\le i<j\l
 (-,+,+)&(-,-,+)&-1/3
 \end{array}
 \]
-If all prime bases in the test range pass, each pair character is 1 at these primes and their powers. These values give a lower bound for the weighted prime sum. The logarithms of the conductors \(p_1p_2,p_1p_3,p_2p_3\) sum to \(2\log n\), which enters the upper bound for the same sum (Section~\ref{sec:mr-spline-scalar}).
+Write \(T(m)\) for this mean. If \(m\) shares a prime factor with \(n\),
+at least two pair characters vanish, so \(T(m)\ge-1/3\) still holds.
+If the prime base \(p\) passes, multiplicativity gives \(T(p^e)=1\)
+for every \(e\ge1\).
+
+\hypertarget{proof:mr-averaged-tail}{}
+Suppose every prime base up to \(X\) passes. For any finitely supported
+family of nonnegative weights on prime powers,
+\[
+ \sum_p\sum_{e\ge1}w_{p^e}T(p^e)
+ \ \ge\ \sum_{p\le X}\sum_{e\ge1}w_{p^e}
+       -\frac13\sum_{p>X}\sum_{e\ge1}w_{p^e}.
+\]
+The split is by the base \(p\). For instance, if \(p\le X<p^2\), the
+term at \(p^2\) belongs to the first sum on the right. Multiplying by
+three gives the prime-side estimate in~\eqref{eq:mr-stair-compact-mass}.
+For signed weights in Section~\ref{sec:mr-spline-scalar} we use both
+ends of \(-1/3\le T(p^e)\le1\) for \(p>X\), giving
+\(wT(p^e)\ge\min\{w,-w/3\}\). The upper bound for the same sum involves
+the mean \(2(\log n)/3\) of the logarithms of the three conductors
+\(p_1p_2,p_1p_3,p_2p_3\).
 
 \begin{paperexample}[Korselt conditions for 8911 and 561]
 The factorization \(8911=7\cdot19\cdot67\) gives T. Dividing \(8910\) by \(6,18,66\) gives integer quotients \(1485,495,135\), so K holds. The factorizations \(6=2\cdot3\), \(18=2\cdot9\), and \(66=2\cdot33\) give U. For \(561=3\cdot11\cdot17\), T and K hold since \(2,10,16\) divide \(560\), but their valuations \(1,1,4\) violate U.
 \end{paperexample}
 
-\begin{paperexample}[Testing uniform Korselt triples at base two]
+\begin{paperexample}[What local signs can decide]
 For \(8911=7\cdot19\cdot67\) at base two the local signs are \((+,-,-)\). A pair character is \(-1\), so this base cannot pass. Indeed \(8910=2\cdot4455\) and \(2^{4455}\equiv6364\not\equiv\pm1\pmod{8911}\).
 
-Base three has all three signs equal to 1 for \(29341=13\cdot37\cdot61\), yet \(3^{7335}\equiv22569\) and \(3^{14670}\equiv1\pmod{29341}\), so it is rejected.
+For \(29341=13\cdot37\cdot61\) all three signs at base three are \(+1\),
+yet this base rejects. Section~\ref{proof:uniform-pair-characters} gives the
+\hyperlink{proof:uniform-example-29341}{local orders and squaring chain}.
 \end{paperexample}
 
 \subsection{The sequence of uniform Korselt triples}
@@ -260,7 +350,7 @@ The increasing sequence of uniform Korselt triples is OEIS A382791.
 It lists the Carmichael numbers with exactly three distinct prime
 factors and common \(v_2(p-1)\) over the factors. By Korselt's criterion,
 this is precisely \eqref{eq:korselt-triple} and
-\eqref{eq:uniform-two-adic}.\cite{O5,O7} Thus
+\eqref{eq:uniform-two-adic}~\cite{O5,O7}. Thus
 \begin{equation}
 \{n:\operatorname{UniformKorseltTriple}(n)\}
 =\{n:n\text{ is a term of A382791}\}.
@@ -302,18 +392,20 @@ valuations \(1,2,3\), respectively.
 \end{paperexample}
 
 The published table associated with A382791 contains \(12{,}071\)
-terms below \(2^{64}\).\cite{O5,O6} The count and range come from the
+terms below \(2^{64}\)~\cite{O5,O6}. The count and range come from the
 source. We check the individual examples above and rely on the source
 for the full enumeration.
 
-A087788 lists all Carmichael numbers with three prime factors.
+A002997 lists the Carmichael numbers. A087788 and A074379 restrict
+their number of prime factors to three and four, respectively, without
+a condition on the valuations \(v_2(p-1)\)~\cite{O9,O7,O11}.
 A329799 lists the odd squarefree composites \(n\) such that every
 prime factor \(p\) satisfies
 \begin{equation}
 \label{eq:carmichael-half-exponent}
 p-1\mid n-1,\qquad p-1\nmid\frac{n-1}{2}.
 \end{equation}
-The latter sequence allows more than three prime factors.\cite{O7,O8}
+The latter sequence allows more than three prime factors~\cite{O8}.
 
 \begin{paperproposition}[Set description of the sequence]
 As sets of entries, A382791 is the intersection of A087788 and A329799.
@@ -345,7 +437,7 @@ number with three prime factors in A329799, every factor satisfies
 The number \(561=3\cdot11\cdot17\) belongs to A087788. Its valuations
 are \((1,1,4)\), so it is outside A382791. The 36th term of A329799,
 \(1419339691=7\cdot11\cdot19\cdot103\cdot9419\), has common valuation
-\(1\) and five prime factors, so it too lies outside A382791.\cite{O5,O8}
+\(1\) and five prime factors, so it too lies outside A382791~\cite{O5,O8}.
 \end{paperexample}
 
 Section~\ref{sec:chebyshev} gives the analytic estimates

@@ -63,7 +63,29 @@ n\equiv1+2^t\pmod{2^{t+1}}
 \chi_{12}(a)=\chi_{13}(a)=\chi_{23}(a)=1
 \]
 
-を満たす。共通の単元群 \((\mathbb Z/n\mathbb Z)^\times\) へ引き戻した三指標の間には \(\chi_{12}\chi_{13}=\chi_{23}\) という関係があり、独立な条件は二つである。中国剰余定理により三つの Legendre 符号は独立に指定できるため、同符号条件が定める群は \((\mathbb Z/n\mathbb Z)^\times\) の指数4の部分群である。Leanの計算は\hyperlink{proof:uniform-sign-index-four}{冪写像による指数の証明}に示す。
+を満たす。\(G_n=(\mathbb Z/n\mathbb Z)^\times\) に引き戻すと
+\(\chi_{12}\chi_{13}=\chi_{23}\) である。中国剰余定理で三つのLegendre符号を独立に指定できるため、
+\((\chi_{12},\chi_{13})\colon G_n\to\{1,-1\}^2\) は全射である。
+その核 \(H\) は三つの符号が一致する単元全体で、指数は4である。
+Leanでの計算は\hyperlink{proof:uniform-sign-index-four}{冪写像による指数の証明}に示す。
+
+\paragraph{通過底が生成する部分群}\hypertarget{proof:uniform-generated-subgroup}{}
+通過する剰余類の集合を \(\mathcal P_n\) とすると、\(\mathcal P_n\subseteq H\) であり、さらに
+\[
+ \langle\mathcal P_n\rangle=H.
+\]
+実際、三つの符号がすべて \(-1\) なら局所位数の2進付値はすべて \(t\) なので、
+第~\ref{proof:main-14}節の同値により通過する。そのような \(b\) を一つ固定する。
+三つとも \(+1\) の任意の \(a\) について、\(ab\) の符号はすべて \(-1\) だから、
+\(a=(ab)b^{-1}\) は通過底二つの商である。これで逆の包含も従う。
+
+従って、すべての通過底で値が1の法 \(n\) の指標は \(G_n/H\simeq\{1,-1\}^2\) を経由する。
+二つの生成元での値をそれぞれ \(\pm1\) から選べば指標が定まるので、
+該当するのは主指標と三つの対指標の引き戻しに尽きる。
+ここでの同一視は単元上に限る。\(n\) と共通の素因子を持つ整数では、
+\hyperlink{proof:uniform-pair-sum-all-integers}{それぞれの法 \(p_ip_j\) での値}を使う。
+
+\paragraph{対指標の値と導手}
 
 \hypertarget{proof:uniform-pair-pass-one}{}\lean|pair_character_nat_eq_one| は、Korselt整除条件と共通付値から \lean|canonical_sign_exponent_local_half| で、共通指数 \(E\) を各局所半指数の奇数倍として表す。第~\ref{proof:main-1}節の共通符号条件 \(a^E=\sigma\)、\(\sigma\in\{1,-1\}\) を \lean|ZMod.castHom| で二つの素数法に移す。\lean|legendre_unit_eq_sign_of_prime_factor_power| は、単元の半指数の冪が \(\pm1\) であり、奇数乗しても符号が変わらないこととEulerの規準から、各Legendre記号が \(\sigma\) に等しいと示す。\lean|legendre_pair_mul_eq_one_on_signSubgroup| により、その積は \(\sigma^2=1\) となる。Mathlib の \lean|jacobiSym.legendreSym.to_jacobiSym| と \lean|jacobiSym.mul_right| で積を法 \(p_ip_j\) の Jacobi 記号にまとめる。法 \(n\) の代表元から自然数底へ戻す際には、\(p_ip_j\mid n\) と \lean|ZMod.cast_natCast| を使う。
 
@@ -75,7 +97,22 @@ n\equiv1+2^t\pmod{2^{t+1}}
 \log(p_1p_2)+\log(p_1p_3)+\log(p_2p_3)=2L.
 \]
 
-一つの対指標だけを選び、その導手を対数平均で抑えると得られるのは \(\log(p_ip_j)\le2L/3\) であり、単純な局所対数二乗評価は係数 \(4/9\) となる。四分の一以上の改善では、これらの指標を同時に扱う解析的比較が必要になる。指数4という整数だけから、LLS の漸近的な定理を有限尺度に代入することはできない。
+\paragraph{単一の約数を法とする方法の限界}\hypertarget{proof:uniform-minimal-modulus}{}
+\(p_1<p_2<p_3\) と並べる。\(m\mid n\) とし、法 \(m\) で通過底の像を含む真部分群を探す。
+\(m=1\) では真部分群がなく、\(m=p_i\) では第~\ref{proof:main-14}節の射影が全射になる。
+二つの素因子を含む \(m\) なら対応する対指標の核を使える。従って最小の法は \(p_1p_2\) であり、
+\[
+ \frac L2 < \log(p_1p_2)=\min_{i<j}\log(p_ip_j)<\frac{2L}{3}.
+\]
+右の不等式は、相異なる三つの対数の最小値が平均より小さいことから従う。
+左はKorselt条件 \(p_3-1\mid n-1\) から分かる。法 \(p_3-1\) で \(p_3\equiv1\) なので
+\(p_3-1\mid p_1p_2-1\) である。従って \(p_1p_2\ge p_3\) で、合成数と素数は等しくない。
+ゆえに \((p_1p_2)^2>n\) となる。
+
+第~\ref{proof:main-1}節で最小の対を選べば \(q_{\mathrm{MR}}(n)<4L^2/9\) を得る。
+一方、どの法を選んでも、通過底の像が真部分群に入るなら \((\log m)^2>L^2/4\) となる。
+この比較が制限するのは局所上界の大きさだけで、最小証人への下界は得られない。
+本稿では三つの指標を同時に使い、次の恒等式から有限区間での比較を導く。
 
 \hypertarget{proof:uniform-triangle-indicator}{}三指標を同時に扱うときは、全素因子と互いに素な底 \(a\) に限り、\(\varepsilon_i=\chi_i(a)\in\lbrace1,-1\rbrace\) とおく。\lean|triangle_pair_indicator| は次の恒等式を符号の場合分けで示す。
 \[
@@ -87,17 +124,27 @@ n\equiv1+2^t\pmod{2^{t+1}}
 
 \hypertarget{proof:uniform-pair-sum-all-integers}{}Euler和には素因子と共通因子を持つ整数も現れる。\lean|pair_character_sum_ge_neg_one| は \lean|complexJacobiNumeratorCharacter_apply_int| と Mathlib の \lean|jacobiSym.mul_right| で、三指標の実部の和を \(xy+xz+yz\) に直す。ここで \(x,y,z\) は三つの局所Jacobi値であり、\lean|jacobiSym.trichotomy| により各値は \(-1,0,1\) のいずれかである。零がなければ上の同符号の恒等式から和は \(3\) または \(-1\) である。零があれば高々一つの積だけが残るので、やはり和は \(-1\) 以上である。この下界を\hyperlink{proof:gaussian-uniform-ranges}{一様型の区間接続}で用いる。
 
-共通付値 \(t=1\) の場合には、同符号条件は MR 合格と同値である。\(\chi_i(a)=1\) なら \(\nu_{p_i}(a)=0\)、\(\chi_i(a)=-1\) なら \(\nu_{p_i}(a)=1\) であり、符号の一致が位数の同期を完全に指定するためである。\(t\ge2\) では、符号 \(+1\) が複数の付値 \(0,\ldots,t-1\) をまとめるので、同符号条件は十分ではない。
+共通付値 \(t=1\) では、符号 \(+1,-1\) がそれぞれ付値 \(0,1\) に対応するので
+\(\mathcal P_n=H\) である。\(t\ge2\) では、符号 \(+1\) に複数の付値 \(0,\ldots,t-1\) が対応する。
+例えば、\hyperlink{proof:uniform-local-signature-count}{各付値の元}を選び、
+中国剰余定理で付値が \(0,1,1\) の単元を作ると、これは \(H\) に属するが通過しない。
 
-\begin{paperexample}[29341を底3で棄却する局所位数]
-\(29341=13\cdot37\cdot61\) は一様 Korselt 三素数積で、共通付値は2である。底3の局所位数は順に \(3,18,10\) であり、三つの Legendre 記号はすべて \(1\) だが、位数の2進付値は \(0,1,1\) と一致しない。実際、\(29340=4\cdot7335\) で
+\begin{paperexample}[通過底二つの商が棄却する例]\hypertarget{proof:uniform-example-29341}{}
+一様Korselt三素数積 \(29341=13\cdot37\cdot61\) では \(t=2\) である。
+底3の局所位数は \(3,18,10\) である。実際、法13では \(3^3\equiv1\)、
+法37では \(3^9\equiv-1\)、\(3^6\equiv26\)、法61では \(3^5\equiv-1\) となる。
+位数の2進付値は \(0,1,1\) なので、三つの符号がすべて \(+1\) でも底3は棄却する。
+\(29340=4\cdot7335\) と分解して確かめると、
 
 \[
 3^{7335}\equiv22569\pmod{29341},\qquad
 3^{14670}\equiv1\pmod{29341}
 \]
 
-なので底3は不合格となる。一方、\(2^{14670}\equiv-1\pmod{29341}\) で底2は合格するから、\(q_{\mathrm{MR}}(29341)=3\) である。この例は A382791 の第2項に当たり、二次指標の条件と強 MR 条件を区別する具体例となる。\cite{O5}
+である。一方、\(2^{14670}\equiv-1\pmod{29341}\) なので
+\(6^{14670}\equiv 2^{14670}3^{14670}\equiv-1\pmod{29341}\) となる。
+従って底2と底6は通過し、どちらも含む部分群は商 \(6\cdot2^{-1}=3\) も含む。
+この例はA382791の第2項であり、\(q_{\mathrm{MR}}(29341)=3\) である。\cite{O5}
 \end{paperexample}
 
 \paragraph{冪写像で数える符号部分群の指数}\hypertarget{proof:uniform-sign-index-four}{}
@@ -107,55 +154,51 @@ n\equiv1+2^t\pmod{2^{t+1}}
 
 \subsubsection{通過底の個数}\label{ux5408ux683cux5e95ux306eux500bux6570}
 
-Euler のトーシェント関数 \(\varphi(n)\) は、\(1\le a<n\) かつ \(\gcd(a,n)=1\) を満たす整数 \(a\) の個数、すなわち単元群 \((\mathbb Z/n\mathbb Z)^\times\) の位数を表す。
+一様型では、\hyperlink{proof:monier-count}{Monierの公式}の記号で
+\(r=3\)、\(h=t\)、\(c_i=u_i\) となる。
+\(U=u_1u_2u_3\) とおき、局所位数の同期からも通過底の個数を求める。
 
-同じ位数の記述から、この型における合格単元の個数を求められる。\(U=u_1u_2u_3\) とおく。\hypertarget{proof:uniform-local-signature-count}{}各素数法の単元群は位数 \(2^tu_i\) の巡回群である。Mathlib の \lean|isCyclic_iff_exists_orderOf_eq_natCard| で位数 \(2^tu_i\) の元 \(g_i\) を取り、\lean|orderOf_pow| を使うと、\(g_i^{2^{t-r}u_i}\) は \(0\le r\le t\) の各 \(r\) について位数 \(2^r\) を持つ。従って第~\ref{proof:main-14}節の射影の証明に必要な各付値が実現する。
+\hypertarget{proof:uniform-local-signature-count}{}各素数法の単元群は位数 \(2^tu_i\) の巡回群である。Mathlib の \lean|isCyclic_iff_exists_orderOf_eq_natCard| で位数 \(2^tu_i\) の元 \(g_i\) を取り、\lean|orderOf_pow| を使うと、\(g_i^{2^{t-r}u_i}\) は \(0\le r\le t\) の各 \(r\) について位数 \(2^r\) を持つ。従って第~\ref{proof:main-14}節の射影の証明に必要な各付値が実現する。
 指数 \(k\) を \(0\le k<2^tu_i\) の範囲で動かすと、\(\mathrm{ord}(g_i^k)\) の2進付値が \(r\) 以下であることは \(2^{t-r}\mid k\) と同値である。該当する指数は \(2^ru_i\) 個なので、付値が0の元は \(u_i\) 個、付値が \(r\ge1\) の元は差を取って \(2^{r-1}u_i\) 個である。従って
 
 \[
-\#\{a\in(\mathbb Z/n\mathbb Z)^\times:\operatorname{Pass}(n,a)\}
+|\mathcal P_n|
 =U\left(1+\sum_{r=1}^{t}2^{3(r-1)}\right)
 =\frac{8^t+6}{7}U.
 \]
 
-\(\varphi(n)=8^tU\) で割れば合格割合は
-
+\Needspace{7\baselineskip}
+単元群の位数 \(\varphi(n)=8^tU\) で割ると、通過する単元の割合は
 \[
-\frac17+\frac{6}{7\cdot8^t}
+ \frac{|\mathcal P_n|}{\varphi(n)}
+ =\frac17+\frac{6}{7\cdot8^t}.
 \]
+従って \(t=1\) なら単元の \(1/4\)、\(t=2\) なら \(5/32\) が通過する。
+例えば \(29341\) では \(\varphi(n)=12\cdot36\cdot60=25920\) なので、
+\(|\mathcal P_n|=4050\) だが、\hyperlink{proof:uniform-generated-subgroup}{通過底が生成する部分群}の位数は
+\(|H|=25920/4=6480\) である。指数4は単元の個数に関する情報であり、
+最初の棄却素数底が \(L^2/4\) 以下にあることを示すには、素数の大きさも考慮する必要がある。
 
-となる。\(t=1\) では \(1/4\)、\(t=2\) では \(5/32\) である。この群論的な割合は、最小の素数底証人の大きさとは別の量である。素数底の存在を有限の切断値で保証するには、指標和に対する解析評価が必要となる。
+\subsubsection{一様型の証人上界と区間の接続}\label{ux4e00ux69d8ux578bux306bux9069ux7528ux3059ux308bux56dbux5206ux306eux4e00ux304aux3088ux3073ux4fc2ux6570-311-ux306eux4e0aux754c}
 
-\subsubsection{\texorpdfstring{一様型に適用する四分の一および係数 \(9090/33659\) の上界}{一様型に適用する四分の一および係数 9090/33659 の上界}}\label{ux4e00ux69d8ux578bux306bux9069ux7528ux3059ux308bux56dbux5206ux306eux4e00ux304aux3088ux3073ux4fc2ux6570-311-ux306eux4e0aux754c}
-
-ここで一様型について本稿が採用する上界を明記する。GRH の下で
-
+GRHの下で一様型に適用する上界をまとめる。一様型では \(n\ge3\cdot5\cdot7=105>e^4\) なので
+\(L^2/4>2\) である。定理~\ref{thm:F}と定理~\ref{thm:mr-main-witness}から
 \[
-\operatorname{UniformKorseltTriple}(n),\quad L\le663
-\quad\Longrightarrow\quad
-q_{\mathrm{MR}}(n)\le\frac14L^2,
+ \begin{aligned}
+ L\le\MRQuarterLimit{} &\quad\Longrightarrow\quad q_{\mathrm{MR}}(n)\le L^2/4,\\
+ \text{全域} &\qquad q_{\mathrm{MR}}(n)\le\min\{F(L),dL^2,B_*(L)\}.
+ \end{aligned}
 \]
+ここで \(d=\MRQuadraticCoefficient{}\) は二次上界の係数である。
 
-および
-
-\[
-\operatorname{UniformKorseltTriple}(n)
-\quad\Longrightarrow\quad
-q_{\mathrm{MR}}(n)\le\frac{9090}{33659}L^2
-\]
-
-が得られる。\cite{MRQuarterCriterion663,R13} Gaussian 補正付きの上界は第~\ref{sec:gaussian-target}節に示す。
-
-第一式の入力となる現行の証人定理 \lean|quarter_witness_to663| は、実際にはすべての奇合成数について
-
-\[
-L\le663\quad\Longrightarrow\quad
-q_{\mathrm{MR}}(n)\le\max\{2,L^2/4\}
-\]
-
-を与える。\cite{MRQuarterCriterion663} 一様三素数積は少なくとも \(3\cdot5\cdot7=105\) であり、\(e<3\) より \(\log105>4\) である。従って \(L^2/4>2\) となり、一様型では最大値の2を除ける。第二式も同様に、後述する全域の最大値付き定理から2を除いて得られる。
-
-本稿では \(L>663\) の一様型に対して全域係数 \(9090/33659\) を用いる。四分の一評価の適用域は第~\ref{proof:main-4}節にまとめる。
+この後の区間比較では、まず \(L\le663\) まで四分の一上界を示す。
+\lean|quarter_witness_to663| は小入力を含むすべての奇合成数について、この範囲で
+\(\max\{2,L^2/4\}\) 以下の証人を与える。\cite{MRQuarterCriterion663}
+第~\ref{sec:gaussian-target}節では \(L>663\) の一様型を別に評価して
+\(F(L)\) を得る。式~\eqref{eq:mr-cutoff-comparison}の \(c=9090/33659\) は
+\(F(L)\le cL^2\) を与えるが、全域の二次係数には \(d<c\) を使える。\cite{R13,MRQuadratic}
+四分の一上界を \(663<L\le\MRQuarterLimit{}\) に延ばす証明は
+第~\ref{proof:main-10}節に示す。\cite{MRQuarter679}
 
 
 
