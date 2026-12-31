@@ -13,11 +13,19 @@ cumulative maximum, and the factorization types of the inputs.
 Both \(\log x\) and \(\ln x\) denote the natural logarithm of a positive
 real \(x\). For an integer input \(n>1\), write \(L=\log n=\ln n\).
 
+\begin{basicdefinition}[Divisibility and nondivisibility]\label{def:divisibility}
+Let \(u,v\in\mathbb Z\).
+\[
+  u\mid v \quad\Longleftrightarrow\quad \exists k\in\mathbb Z\;(v=uk),
+  \qquad
+  u\nmid v \quad\Longleftrightarrow\quad \forall k\in\mathbb Z\;(v\ne uk).
+\]
+\end{basicdefinition}
+
 \hypertarget{def:mr-pass}{}
 \begin{basicdefinition}[Passing the MR test, \(\operatorname{Pass}(n,a)\)]
-Let \(n>1\) be odd.
-Write \(n-1=2^sd\) uniquely with integer \(s\ge1\) and positive odd
-\(d\). For an integer base \(a\),
+For each integer \(n>1\), there are unique integers \(s\ge0\) and \(d>0\)
+with \(d\) odd and \(n-1=2^s d\). For an integer base \(a\), define
 \[
 \operatorname{Pass}(n,a)
 \iff
@@ -25,24 +33,51 @@ Write \(n-1=2^sd\) uniquely with integer \(s\ge1\) and positive odd
 \ \text{or}\
 \left(\exists\,j\in\mathbb N,\ 0\le j<s,\ a^{2^jd}\equiv-1\pmod n\right).
 \]
+For even \(n\), \(s=0\) and \(d=n-1\). No \(j\) satisfies \(0\le j<s\),
+leaving only \mbox{\(a^{n-1}\equiv1\pmod n\)}.
 \end{basicdefinition}
 
-A failing base is an MR witness. A composite that passes at a specified
-base is a strong pseudoprime to that base. The definition includes
-noncoprime bases, which fail because of a common factor.
+For example, \(3^3\equiv-1\pmod4\), but base \(3\) rejects \(4\) since \(s=0\).
+For a composite, a failing base is an MR witness. An odd composite that
+passes at a specified base is a strong pseudoprime to that base.
+In \(n-1=2^s d\), \(d\) denotes the odd part. In a cutoff \(B_d\),
+the subscript denotes a real coefficient.
 
-\begin{basictheorem}[Passing bases for primes and witnesses for composites]
-Let \(n>1\) be odd. If \(n\) is prime, then \(\operatorname{Pass}(n,a)\) holds for every natural number \(a\) with \(1\le a<n\).
-If \(n\) is composite, then some base \(a\) in the same range fails \(\operatorname{Pass}(n,a)\) and is an MR witness.
+\Needspace{18\baselineskip}
+\begin{basictheorem}[Passing bases for primes and witnesses for composites]\label{thm:prime-pass}
+Let \(n>1\) be an integer. For every integer base \(a\),
+\[
+  n\mid a \quad\Longrightarrow\quad \neg\operatorname{Pass}(n,a).
+\]
+If \(n\) is prime, then for every integer base \(a\),
+\[
+  \operatorname{Pass}(n,a)\quad\Longleftrightarrow\quad n\nmid a.
+\]
+If \(n\) is composite, at least one integer base \(a\) with \(n\nmid a\) rejects \(n\).
 \end{basictheorem}
 
 \begin{proof}
-Write \(n-1=2^s d\). If \(n\) is prime and \(1\le a<n\), Fermat's little theorem gives \(a^{2^s d}\equiv1\pmod n\).
-If \(a^d\equiv1\pmod n\), the base passes. Otherwise, the least \(j\) for which \(a^{2^j d}\equiv1\pmod n\) satisfies \(1\le j\le s\).
-The preceding value \(a^{2^{j-1}d}\) is a square root of 1 modulo \(n\) distinct from 1. The residue field has only the two square roots \(1,-1\), so this value is \(-1\) and the base passes.
+Suppose \(n\) and \(a\) have a common divisor \(m>1\). Every exponent in
+the test is positive, so each power of \(a\) in the test is zero modulo \(m\).
+A congruence to \(1\) or \(-1\) modulo \(n\) would also hold modulo \(m\),
+so neither passing condition holds. In particular, if \(n\mid a\), take \(m=n\).
 
-If \(n\) is composite, take a proper prime factor \(p<n\) as the base. Every positive power of \(p\) is zero modulo \(p\), so none is congruent to \(1\) or \(-1\) modulo \(n\). Thus \(p\) is an MR witness.
+For prime \(n\) with \(n\nmid a\), Fermat's little theorem gives
+\(a^{2^s d}=a^{n-1}\equiv1\pmod n\). If \mbox{\(a^d\equiv1\pmod n\)}, the base
+passes. This always happens for \(n=2\), since \(s=0\).
+If \(a^d\not\equiv1\pmod n\), the least \(j\) for which \(a^{2^j d}\equiv1\pmod n\) satisfies \(1\le j\le s\).
+Put \(x=a^{2^{j-1}d}\). Since \(x^2\equiv1\pmod n\), we have \(n\mid(x-1)(x+1)\).
+As \(n\) is prime, it divides \(x-1\) or \(x+1\), so \(x\equiv\pm1\pmod n\).
+Minimality of \(j\) rules out \(x\equiv1\pmod n\), leaving \(x\equiv-1\pmod n\).
+Since \(0\le j-1<s\), the base passes.
+
+If \(n\) is composite, take a proper prime factor \(p\) and set \(a=p\).
+Then \(1<p<n\) gives \(n\nmid a\). Since \(n\) and \(a\) share the prime
+factor \(p\), this base rejects \(n\).
 \end{proof}
+
+Appendix~\ref{app:mr-prime-proof} gives the Lean proof that a prime \(n\)
+passes at every natural-number base \(a\) with \(n\nmid a\).
 
 \begin{basicdefinition}[Least prime witness]
 For an odd composite \(n\), define
@@ -50,11 +85,10 @@ For an odd composite \(n\), define
 q_{\mathrm{MR}}(n)=
 \min\{p\in\mathbb N:\ p\text{ is prime},\ \neg\operatorname{Pass}(n,p)\}.
 \]
-This notation is defined only for odd composites. If \(p<n\) is a prime
-factor, the positive powers of base \(p\) are zero modulo \(p\) and
-thus cannot be \(1\) or \(-1\) modulo \(n\). The set is nonempty, and
-well-ordering gives its least element. Adding \(p<n\) to the set
-leaves its minimum unchanged. The candidate bases include \(2\).
+The proof of Theorem~\ref{thm:prime-pass} takes a proper prime factor \(p<n\)
+as a witness. Thus the set is nonempty, and its minimum exists by
+well-ordering and is unchanged if we impose \(p<n\).
+The primes tested as bases include \(2\).
 \end{basicdefinition}
 
 \begin{basicdefinition}[Cumulative maximum]

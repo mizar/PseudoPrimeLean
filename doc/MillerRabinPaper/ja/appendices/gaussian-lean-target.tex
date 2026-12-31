@@ -16,7 +16,7 @@
 
 \PaperLeanSnippet{prime_millerRabin_027007_gaussian_criterion}
 
-\subsection{係数 0.27006127589021 による全域判定（主定理~\ref{thm:I}）}\label{app:mr-quadratic}
+\subsection{係数 \MRQuadraticCoefficient{} による全域判定（主定理~\ref{thm:I}）}\label{app:mr-quadratic}
 
 \PaperLeanSnippet{prime_millerRabin_027006127589021_criterion}
 
@@ -31,6 +31,14 @@
 \begingroup\small
 
 \subsection{素数入力が各底を通過することの形式化}\label{app:mr-prime-proof}
+定理~\ref{thm:prime-pass}で、素数 \(n\) と \(n\nmid a\) から通過を導く部分は、
+自然数底について次のように形式化されている。\cite{R13}
+\PaperLeanSnippet{strongMillerRabin_of_prime_of_not_dvd}
+ここで \lean|ha| は \(n\nmid a\) を表す。底 \(a\) の素数性も \(a<n\) も仮定しない。
+\lean|Nat.Prime.coprime_iff_not_dvd| から \(\gcd(a,n)=1\) を得て、
+互いに素な底に対する通過定理を使う。Leanの定理は \(n=2\) も含み、GRHを使わない。
+
+\paragraph{上限を設けた判定への適用}
 \hypertarget{proof:mr-prime-direction}{}Lean の \lean|criterion_027007_of_gaussian| は素数側で \lean|prime_pass_of_log_sq| を使う。この補題は上限を \lean|le_max_iff| で分ける。\(p\le2\) の枝では素数の下界から \(p=2\) として \lean|PrimeTest.strongMillerRabinBase2_of_prime_of_ne_two| を適用する。もう一方の枝では \(p\le L^2\) とし、\lean|no_prime_millerRabin_witness_le_log_sq_of_prime| を使う。この補題では\hyperlink{proof:mr-prime-support}{対数二乗の上界} \lean|log_sq_lt_of_odd_prime| により \(p<n\) となる。Mathlibの \lean|Nat.Prime.coprime_iff_not_dvd| から \(p\) と \(n\) の互いに素性を得て、\lean|PrimeTest.strongMillerRabinWithBase_of_prime| に渡す。
 
 \paragraph{素数方向を支える二つの補題}\hypertarget{proof:mr-prime-support}{}

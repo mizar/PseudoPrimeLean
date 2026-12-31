@@ -230,6 +230,7 @@ Under GRH, every zero in the open critical strip has the form \(\rho=\tfrac12+i\
 
 A character can sometimes take its values on the units from a smaller modulus. The smallest such modulus is the conductor. Section~\ref{sec:grh-primitive-character} gives the example from modulus 5 to modulus 10. The completed function \(L_\chi^*\), in the Mathlib convention, includes the Gamma factor. The conductor power is handled separately and contributes \((\log f_\chi)/2\) to the logarithmic derivative. We call the logarithmic derivative of Gamma the digamma function. Chebyshev's \(\psi\) denotes the prime-power sum defined in Section~1.
 
+\Needspace{5\baselineskip}
 \subsection{Autocorrelation and the triangular kernel}\label{sec:roadmap-autocorrelation}
 
 \begin{basicdefinition}[Autocorrelation]
@@ -281,7 +282,10 @@ Capping the range at \(n-1\) excludes the prime input itself as a base.
 Section~\ref{proof:main-13} proves both directions, and Section~\ref{sec:mr-integer-cutoff} gives the integer cutoff in detail.
 
 \begin{paperexample}[Integer testing cutoff from a rational upper bound]
-For \(B(n)=\max\{2,d(\log n)^2\}\) with \(d>0\), take a rational upper bound \(L_+\) on \(\log n\) and use \(U=\lfloor\max\{2,dL_+^2\}\rfloor\). The least witness is an integer, so rounding down still covers it.
+Let \(d\) be a positive rational and \(B(n)=\max\{2,d(\log n)^2\}\) a
+witness bound. Given a rational \(L_+\ge\log n\), test prime bases
+up to \(\min\{n-1,\lfloor\max\{2,dL_+^2\}\rfloor\}\). The least witness
+is an integer below \(n\), so this rounding keeps it in range.
 \end{paperexample}
 
 \begin{paperexample}[How many bases does 2047 require?]
@@ -295,5 +299,7 @@ The test actually stops at the second base. As \(2046=2\cdot1023\), each base re
  2^{1023}\equiv1,\qquad 3^{1023}\equiv1565\not\equiv\pm1\pmod{2047}.
 \]
 Base 2 passes and base 3 rejects, so \(q_{\mathrm{MR}}(2047)=3\).
-The \hyperlink{proof:small-mr-finite-classification}{finite classification} shows that 2047 is the only odd composite below 3000 that passes base 2.
+The \hyperlink{proof:small-mr-finite-classification}{finite classification}
+shows that \(2047\), the first term of A001262~\cite{O10}, is the only
+odd composite below \(3000\) that passes base \(2\).
 \end{paperexample}

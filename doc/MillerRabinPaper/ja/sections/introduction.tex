@@ -6,10 +6,19 @@
 
 本稿の \(\log x\) と \(\ln x\) は、ともに正の実数 \(x\) の自然対数を表す。入力整数を \(n>1\) とし、その対数を \(L=\log n=\ln n\) と書く。
 
+\begin{basicdefinition}[整除と非整除]\label{def:divisibility}
+\(u,v\in\mathbb Z\) とする。
+\[
+  u\mid v \quad\Longleftrightarrow\quad \exists k\in\mathbb Z\;(v=uk),
+  \qquad
+  u\nmid v \quad\Longleftrightarrow\quad \forall k\in\mathbb Z\;(v\ne uk).
+\]
+\end{basicdefinition}
+
 \hypertarget{def:mr-pass}{}
 \begin{basicdefinition}[MRテストの通過条件 \(\operatorname{Pass}(n,a)\)]
-奇数 \(n>1\) を取る。\(n-1=2^s d\) を \(s\ge1\) が整数、\(d\) が正の奇数となるよう一意に分解し、整数底 \(a\) に対して
-
+整数 \(n>1\) に対し、\(n-1=2^s d\) を満たす整数 \(s\ge0\) と正の奇数 \(d\) は一意に定まる。
+整数底 \(a\) に対して
 \[
 \operatorname{Pass}(n,a)
 \iff
@@ -17,24 +26,45 @@
 \ \text{または}\
 \left(\exists\,j\in\mathbb N,\ 0\le j<s,\ a^{2^jd}\equiv-1\pmod n\right)
 \]
-
-とする。
+と定める。\(n\) が偶数なら \(s=0\)、\(d=n-1\) であり、\(0\le j<s\) を満たす \(j\) はない。
+このとき通過条件は \(a^{n-1}\equiv1\pmod n\) である。
 \end{basicdefinition}
 
-通過しない底を MR 証人という。合成数がある指定された底を通過する場合、その底に対する強擬素数という。底と入力の互いに素を通過条件の前提に加えず、共通因子のために不合格となる底も証人に含める。
+例えば \(3^3\equiv-1\pmod4\) だが、\(s=0\) なので底3は4を棄却する。
+合成数を棄却する底をMR証人といい、ある底で通過する奇合成数をその底に対する強擬素数という。
+\(n-1=2^s d\) の \(d\) は奇数部分を、上限 \(B_d\) の添字 \(d\) は実数の係数を表す。
 
-\begin{basictheorem}[素数入力の通過と合成数入力の証人]
-\(n>1\) を奇数とする。\(n\) が素数なら、\(1\le a<n\) を満たすすべての自然数 \(a\) について \(\operatorname{Pass}(n,a)\) が成り立つ。
-\(n\) が合成数なら、同じ範囲に \(\operatorname{Pass}(n,a)\) が成り立たない底 \(a\)、すなわちMR証人が存在する。
+\Needspace{18\baselineskip}
+\begin{basictheorem}[素数入力の通過と合成数入力の証人]\label{thm:prime-pass}
+整数 \(n>1\) を取る。任意の整数底 \(a\) について
+\[
+  n\mid a \quad\Longrightarrow\quad \neg\operatorname{Pass}(n,a).
+\]
+\(n\) が素数なら、任意の整数底 \(a\) について
+\[
+  \operatorname{Pass}(n,a)\quad\Longleftrightarrow\quad n\nmid a.
+\]
+\(n\) が合成数なら、\(n\nmid a\) を満たす整数底 \(a\) のうち少なくとも一つは \(n\) を棄却する。
 \end{basictheorem}
 
 \begin{proof}
-\(n-1=2^s d\) と書く。\(n\) が素数で \(1\le a<n\) なら、Fermatの小定理により \(a^{2^s d}\equiv1\pmod n\) である。
-\(a^d\equiv1\pmod n\) なら通過する。それ以外では、\(a^{2^j d}\equiv1\pmod n\) となる最小の \(j\) は \(1\le j\le s\) を満たす。
-直前の値 \(a^{2^{j-1}d}\) は法 \(n\) で1の平方根であり、1とは異なる。法 \(n\) の剰余体で1の平方根は \(1,-1\) に限られるので、直前の値は \(-1\) となり、通過条件を満たす。
+\(n\) と \(a\) が公約数 \(m>1\) をもつとする。通過条件に現れる \(a\) の冪は指数がすべて正なので、
+法 \(m\) で \(0\) となる。法 \(n\) で \(1\) または \(-1\) に合同なら法 \(m\) でもそうなるから、
+どちらの通過条件も成り立たない。特に \(n\mid a\) なら \(m=n\) と取れる。
 
-\(n\) が合成数なら、真の素因子 \(p<n\) を底に取る。\(p\) の正の冪はすべて法 \(p\) で0なので、法 \(n\) では \(1\) にも \(-1\) にも合同にならない。よって底 \(p\) はMR証人である。
+\(n\) が素数で \(n\nmid a\) とする。Fermatの小定理より \(a^{2^s d}=a^{n-1}\equiv1\pmod n\) である。
+\mbox{\(a^d\equiv1\pmod n\)} なら通過する。特に \(n=2\) では \(s=0\)、\(d=1\) で、奇数底 \(a\) はこの条件を満たす。
+\(a^d\not\equiv1\pmod n\) なら、\(a^{2^j d}\equiv1\pmod n\) となる最小の \(j\) は \(1\le j\le s\) を満たす。
+直前の値を \(x=a^{2^{j-1}d}\) と置く。\(x^2\equiv1\pmod n\) より \(n\mid(x-1)(x+1)\) である。
+\(n\) は素数なので \(n\mid(x-1)\) または \(n\mid(x+1)\) であり、従って \(x\equiv\pm1\pmod n\) である。
+\(j\) の最小性から \(x\not\equiv1\pmod n\) なので、\(x\equiv-1\pmod n\) を得る。
+\(0\le j-1<s\) より通過条件を満たす。
+
+\(n\) が合成数なら、真の素因子 \(p\) を取り、\(a=p\) と置く。
+\(1<p<n\) より \(n\nmid a\) である。\(n\) と \(a\) は素因子 \(p\) を共有するので、底 \(a\) は \(n\) を棄却する。
 \end{proof}
+
+付録~\ref{app:mr-prime-proof}に、素数 \(n\) と自然数底 \(a\) について \(n\nmid a\) から通過を導くLeanの定理を示す。
 
 \begin{basicdefinition}[最小素数底証人]
 
@@ -46,7 +76,9 @@ q_{\mathrm{MR}}(n)
 \neg\operatorname{Pass}(n,p)\}
 \]
 
-と定義する。素数 \(n\) には、この記号を定義しない。奇合成数の真の素因子 \(p<n\) を取ると、底 \(p\) の正の冪は法 \(p\) で0となるため、通過条件の \(1\) または \(-1\) にはなれない。従って候補の集合は空でなく、自然数の整列性により最小値が存在する。定義に \(p<n\) を追加しても同じ最小値となり、素数底2も候補に含まれる。
+と定義する。定理~\ref{thm:prime-pass}の証明では、真の素因子 \(p<n\) を証人に選んだ。
+従ってこの集合は空でなく、自然数の整列性から最小値が存在する。
+定義に \(p<n\) を加えても値は変わらない。底として調べる素数には2も含める。
 
 \end{basicdefinition}
 

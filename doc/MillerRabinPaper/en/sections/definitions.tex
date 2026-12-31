@@ -4,8 +4,8 @@
 \subsection{The MR test, witnesses, and the cumulative maximum}
 \label{ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea}
 
-Let \(n>1\) be odd and write \(n-1=2^s d\), where \(s\ge1\) and
-\(d\) is positive and odd. The passing condition is
+For an integer \(n>1\), write \(n-1=2^s d\), where \(s\ge0\) is an integer
+and \(d\) is positive and odd. The passing condition is
 \begin{equation}
 \label{eq:strong-mr-pass}
 \operatorname{Pass}(n,a)
@@ -13,16 +13,14 @@ Let \(n>1\) be odd and write \(n-1=2^s d\), where \(s\ge1\) and
 \quad\text{or}\quad
 \exists\,0\le j<s,\quad a^{2^j d}\equiv-1\pmod n.
 \end{equation}
-If \(a\) and \(n\) have a common prime factor \(r\), every positive
-power of \(a\) is zero modulo \(r\), distinct from both \(1\) and
-\(-1\). Hence a noncoprime base is always a witness.
+The proof of Theorem~\ref{thm:prime-pass} shows that every passing base \(a\) is coprime to \(n\).
 
 Lean defines the passing condition as follows.
 \PaperLeanSnippet{IsStrongMillerRabinProbablePrime}
 
 The expression \lean|Nat.maxPowDvdDiv 2 (n - 1)| gives the pair \((s,d)\).
 Equalities in \lean|ZMod n| express the congruences in
-\eqref{eq:strong-mr-pass}. The public criteria quantify over natural
+\eqref{eq:strong-mr-pass}. For odd \(n>1\), the public criteria quantify over natural
 numbers \(p\) satisfying \lean|p.Prime| and assert that passing at all
 such bases up to the specified bound is equivalent to \lean|n.Prime|.
 Appendix~\ref{app:mr-comparator} gives the current declarations.
@@ -35,14 +33,9 @@ q_{\mathrm{MR}}(n)=
 Every prime factor \(p<n\) of \(n\) is a witness, so this set is
 nonempty and the minimum exists without analytic assumptions.
 
-When \(n\) is prime, every base \(1\le a<n\) passes. Fermat's little
-theorem gives \(a^{2^sd}\equiv1\pmod n\). If \(a^d\not\equiv1\), the
-value just before the first occurrence of \(1\) under repeated squaring
-is a square root of \(1\) different from \(1\) in the field
-\(\mathbb Z/n\mathbb Z\). It is therefore \(-1\), as required by the
-second condition in \eqref{eq:strong-mr-pass}. To obtain a primality
-equivalence we must check separately that the tested bases are less
-than \(n\). Preprocessing handles \(n=2\), even composites and \(n\le1\).
+For prime \(n\), Theorem~\ref{thm:prime-pass} shows that a base \(a\)
+satisfies \eqref{eq:strong-mr-pass} if and only if \(n\nmid a\).
+In particular, a prime base \(p\) fails exactly when \(p=n\).
 
 \paragraph{Nonmonotonicity of the least witness}
 The least witness can decrease as the input increases.

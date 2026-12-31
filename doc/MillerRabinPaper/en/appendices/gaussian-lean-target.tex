@@ -2,7 +2,7 @@
 \label{gaussian-ux88dcux6b63ux5f62ux306eux672aux8a3cux660eux306e-lean-ux76eeux6a19}
 \label{app:mr-comparator}
 
-The five proofs below come from the Comparator solution. Each uses the same proof of the library GRH obtained from the OAI theorem.\cite{R13,MROAI}
+The five proofs below come from the Comparator solution. Each uses the same proof of the library GRH obtained from the OAI theorem~\cite{R13,MROAI}.
 
 \subsection{Definitions in the public Comparator challenge}
 \hypertarget{proof:opening-lean-statements}{}
@@ -25,6 +25,15 @@ The first lemma is private to the solution. The challenge and solution share the
 \Needspace{8\baselineskip}
 \subsection{Formal proof that each tested base passes for prime inputs}
 \label{app:mr-prime-proof}
+For natural-number bases, the following declaration proves the implication
+from \(n\nmid a\) to passage for a prime \(n\) in Theorem~\ref{thm:prime-pass}~\cite{R13}.
+\PaperLeanSnippet{strongMillerRabin_of_prime_of_not_dvd}
+The hypothesis \lean|ha| means \(n\nmid a\). There is no primality or size
+restriction on \(a\). The proof uses \lean|Nat.Prime.coprime_iff_not_dvd|
+to obtain \(\gcd(a,n)=1\), then applies the theorem for coprime bases.
+This Lean declaration includes \(n=2\) and uses no GRH assumption.
+
+\paragraph{Application to a bounded test}
 \hypertarget{proof:mr-prime-direction}{}
 The prime direction of \lean|criterion_027007_of_gaussian| uses
 \lean|prime_pass_of_log_sq|. The lemma splits the maximum by
@@ -77,7 +86,7 @@ The module is
 These commands inspect the dependencies of the five current
 criteria. The first tests the cutoff \(2(\log_9 n)^2\); the other
 four are the main criteria of this paper. See
-Section~\ref{sec:formalization} for the axiom dependencies and build scope.\cite{R13}
+Section~\ref{sec:formalization} for the axiom dependencies and build scope~\cite{R13}.
 
 \begin{leancode}
 import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution

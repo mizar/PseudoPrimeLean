@@ -1,0 +1,6 @@
+theorem strongMillerRabin_of_prime_of_not_dvd {n a : ℕ} (hn : n.Prime) (ha : ¬n ∣ a) :
+    IsStrongMillerRabinProbablePrime n a := by
+  have hcop : Nat.Coprime a n := (hn.coprime_iff_not_dvd.mpr ha).symm
+  exact
+    PseudoPrime.PrimeTest.strongMillerRabinWithBase_eq_true_iff_pass.mp
+      (PseudoPrime.PrimeTest.strongMillerRabinWithBase_of_prime hn hcop)

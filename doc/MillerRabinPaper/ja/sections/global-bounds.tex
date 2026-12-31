@@ -203,21 +203,21 @@ GRH の下で \(L\le245354\) なら、上で使った係数 \(0.2699999999\) の
 \(T\) 以下のすべての素数底が強 Miller--Rabin テストを通過することは同値である。
 \end{prooflemma}
 \begin{proof}
-合成数なら仮定の証人で棄却される。素数なら各検査底 \(p\) は \(0<p<n\) なので
-法 \(n\) で非零である。\(n-1=2^sd\) と書くと、Fermat の小定理により
-\((p^d)^{2^s}=1\) である。\(p^d\ne1\) なら、反復平方で初めて1になる直前の値は
-体 \(\mathbb Z/n\mathbb Z\) で \(y^2=1\) と \(y\ne1\) を満たす。\((y-1)(y+1)=0\) より \(y=-1\) である。
-従って各検査底は強 MR 条件を満たす。
+合成数なら仮定の証人で棄却される。素数なら、各検査底 \(p\) は \(0<p\le T<n\) を満たす。
+従って \(n\nmid p\) であり、定理~\ref{thm:prime-pass}によりすべての検査底で通過する。
 \end{proof}
 
-\(L=\log n\) とする。指数級数より \(n=e^L\ge1+L+L^2/2>cL^2\) であり、奇数 \(n>1\) では \(2<n\) でもある。式~\eqref{eq:mr-cutoff-comparison}と \(1/4<d<c\) を合わせると
+奇数 \(n>1\) では \(2<n\) かつ \(L^2/2<e^L=n\) である。
+\(1/4<d_s<d<c<0.2713\) であり、\(F\) と \(B_*\) では主項から補正項を引く。
+さらに \(0.16<0.2713\) なので
 \begin{equation}\label{eq:mr-cutoff-below-input}
- B_{1/4}(L)\le \min\{F(L),B_{d}(L)\}\le \max\{F(L),B_{d}(L)\}<n.
+ \max\{B_{1/4}(L),B_{d_s}(L),B_d(L),F(L),B_*(L)\}
+ \le\max\{2,0.2713L^2\}<n.
 \end{equation}
-\(B_{1/4}(L)\le B_d(L)\) なので、これらの上限はいずれも補題の条件を満たす。
-主定理の証人上界を補題~\ref{lem:witness-to-criterion}に入れると、
-\(B_{d}(L)\) では主定理~\ref{thm:I}、\(F(L)\) では主定理~\ref{thm:J}が従う。
-\(L\le\MRQuarterLimit{}\) なら \(B_{1/4}(L)\) を使える。
+また式~\eqref{eq:mr-cutoff-comparison}より \(B_{1/4}(L)\le\min\{F(L),B_d(L)\}\) である。
+各全域上界に補題~\ref{lem:witness-to-criterion}を適用すると、
+主定理~\ref{thm:I}、\ref{thm:J}、\ref{thm:fixed-short}が従う。
+\(L\le\MRQuarterLimit\) の \(B_{1/4}\) と、紙上で導いた二つの系にも同じ議論を使える。
 
 素数側の Lean 証明で使う補題は付録~\ref{app:mr-prime-proof}に示す。
 

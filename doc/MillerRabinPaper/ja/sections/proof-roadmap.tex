@@ -93,6 +93,7 @@ a\bmod5&0&1&2&3&4\\
 
 異なる二つの素因子 \(p,q\) がこの条件を満たすとする。同じ底 \(a\) を二つの指標に入れ、値を掛ける。こうして作る関数 \(\chi_p\chi_q\) を法 \(pq\) の対指標と呼ぶ。底 \(a\) での値は \(\chi_p(a)\chi_q(a)\) であり、通過する底では1になる。ここで使う法は、入力 \(n\) の素因子 \(p,q\) によって決まる。共通の符号がどちらでも積は1で、符号が異なると積は \(-1\) になる。ある素数底で対指標の値が1なら、指標の乗法性により、その素数の冪でも値は1である。このように確定した素数冪の値を、後で重み付き素数和の下界に使う。具体的な適用は第~\ref{sec:ukt-details}節に示す。
 
+\Needspace{8\baselineskip}
 \subsection{Dirichlet L 関数とEuler積}\label{sec:roadmap-euler-product}
 
 \begin{basicdefinition}[Dirichlet L 関数]
@@ -282,7 +283,10 @@ GRH の下で、奇合成数 \(n\) の最小素数底証人が \(B(n)\) 以下�
 判定の両方向は第~\ref{proof:main-13}節、整数の検査範囲の作り方は第~\ref{sec:mr-integer-cutoff}節に示す。
 
 \begin{paperexample}[有理上界から整数の検査上限を作る方法]
-証人上界が \(B(n)=\max\{2,d(\log n)^2\}\)（\(d>0\)）なら、\(\log n\) の有理上界 \(L_+\) を取り、\(U=\lfloor\max\{2,dL_+^2\}\rfloor\) とできる。最小証人は整数なので、切り捨ててもこの範囲に入る。
+正の有理数 \(d\) に対して \(B(n)=\max\{2,d(\log n)^2\}\) が証人上界であるとする。
+\(\log n\) の有理上界 \(L_+\) を取り、
+\(\min\{n-1,\lfloor\max\{2,dL_+^2\}\rfloor\}\) 以下の素数底を調べる。
+最小証人は \(n\) より小さい整数なので、この範囲に入る。
 \end{paperexample}
 
 \begin{paperexample}[2047では何個の底を試すか]
@@ -296,5 +300,6 @@ GRH の下で、奇合成数 \(n\) の最小素数底証人が \(B(n)\) 以下�
  2^{1023}\equiv1,\qquad 3^{1023}\equiv1565\not\equiv\pm1\pmod{2047}.
 \]
 底2は通過し、底3で棄却する。従って \(q_{\mathrm{MR}}(2047)=3\) である。
-\hyperlink{proof:small-mr-finite-classification}{小入力の有限判定}では、この例が底2だけで判定できない唯一の奇合成数となる（\(n<3000\)）。
+\hyperlink{proof:small-mr-finite-classification}{小入力の有限判定}によれば、
+\(3000\) 未満の奇合成数で底2を通過するのはA001262の初項 \(2047\) だけである。\cite{O10}
 \end{paperexample}

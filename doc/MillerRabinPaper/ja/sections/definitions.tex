@@ -2,7 +2,7 @@
 
 \subsection{強 MR 判定と証人・累積最大値の基本性質}\label{ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea}
 
-序論の定義を用いて、証人の存在と累積値への移行を確認する。\(n>1\) を奇数とし、\(n-1=2^s d\)、\(s\ge1\)、\(d\) は正の奇数、と書く。通過条件は
+序論の定義に従い、整数 \(n>1\) に対して \(n-1=2^s d\) と書く。\(s\ge0\) は整数、\(d\) は正の奇数である。通過条件は
 
 \begin{equation}
 \label{eq:strong-mr-pass}
@@ -13,31 +13,30 @@ a^d\equiv1\pmod n
 \exists\,0\le j<s,\quad a^{2^j d}\equiv-1\pmod n
 \end{equation}
 
-である。底 \(a\) と \(n\) が共通の素因子 \(r\) をもつとき、どの正の冪も法 \(r\) で0となり、\(1\) にも \(-1\) にも一致しない。従って非互素な底は必ず MR 証人となる。
+である。定理~\ref{thm:prime-pass}の証明で示したように、通過する底 \(a\) は必ず \(n\) と互いに素である。
 
 Leanでは、強Miller--Rabinテストの通過条件を次のように定義する。
 
 \PaperLeanSnippet{IsStrongMillerRabinProbablePrime}
 
-ここで \lean|Nat.maxPowDvdDiv 2 (n - 1)| が組 \((s,d)\) を与え、\lean|ZMod n| の等式が式~\eqref{eq:strong-mr-pass}の合同式に対応する。公開判定では \lean|p.Prime| を満たす自然数 \(p\) を底に取り、指定の上限以下の全素数底がこの条件を満たすことと \lean|n.Prime| の同値を述べる。現行の宣言は付録~\ref{app:mr-comparator}に掲載する。
+ここで \lean|Nat.maxPowDvdDiv 2 (n - 1)| が組 \((s,d)\) を与え、\lean|ZMod n| の等式が式~\eqref{eq:strong-mr-pass}の合同式に対応する。公開判定では奇数 \(n>1\) に対し、\lean|p.Prime| を満たす自然数 \(p\) を底に取り、指定の上限以下の全素数底がこの条件を満たすことと \lean|n.Prime| の同値を述べる。現行の宣言は付録~\ref{app:mr-comparator}に掲載する。
 
+\Needspace{5\baselineskip}
 奇合成数 \(n\) の最小素数底証人は
-
 \begin{equation}
 q_{\mathrm{MR}}(n)
 =
 \min\{p:\ p\text{ は素数},\ \neg\operatorname{Pass}(n,p)\}
 \end{equation}
-
 である。\(n\) の任意の素因子 \(p<n\) が証人となるので、この集合は空でなく、最小値の存在が保証される。この議論は解析的な仮定を必要としない。
 
-素数 \(n\) では、\(1\le a<n\) のすべての底が \eqref{eq:strong-mr-pass} を満たす。実際、Fermat の小定理から \(a^{2^s d}\equiv1\pmod n\) である。\(a^d\not\equiv1\) なら、最初に平方して1に達する直前の値は、体 \(\mathbb Z/n\mathbb Z\) における \(1\) の平方根のうち \(1\) でないもの、すなわち \(-1\) である。このことが \eqref{eq:strong-mr-pass} の第二の条件を与える。従って素数判定の同値を述べる際には、試験する素数底が \(n\) 未満にあることを別途確認する。\(n=2\)、偶合成数、\(n\le1\) は前処理として扱う。
+素数 \(n\) については、定理~\ref{thm:prime-pass}により、底 \(a\) が式~\eqref{eq:strong-mr-pass}を満たす必要十分条件は \(n\nmid a\) である。
+特に素数底 \(p\) で棄却されるのは \(p=n\) の場合に限る。
 
 \textbf{最小証人の非単調性。} \(q_{\mathrm{MR}}(n)\) は \(n\) とともに増加するとは限らない。
 
 \begin{paperexample}[2047の底2と底3における判定]
 \(2047=23\cdot89\) では \(2046=2\cdot1023\) であり、
-\end{paperexample}
 
 \[
 2^{1023}\equiv1\pmod{2047},
@@ -45,7 +44,8 @@ q_{\mathrm{MR}}(n)
 3^{1023}\equiv1565\not\equiv\pm1\pmod{2047}
 \]
 
-から \(q_{\mathrm{MR}}(2047)=3\) である。一方、\(2049=3\cdot683\) では \(2048=2^{11}\) なので奇数部分は1である。底2の最初の値は \(1\) でも \(-1\) でもなく、一回以上平方した値は法3で1となるため、法2049で \(-1\) にはならない。従って底2は不合格となり、\(q_{\mathrm{MR}}(2049)=2\) である。
+より \(q_{\mathrm{MR}}(2047)=3\) である。一方、\(2049=3\cdot683\) では \(2048=2^{11}\) なので奇数部分は1である。底2の最初の値は \(1\) でも \(-1\) でもなく、一回以上平方した値は法3で1となるため、法2049で \(-1\) にはならない。従って \(q_{\mathrm{MR}}(2049)=2\) である。
+\end{paperexample}
 
 \textbf{累積値の単調性と上界。} \(0\le N_1\le N_2\) なら、\(Q_{\mathrm{MR}}(N_1)\) の定義で最大値を取る集合は \(Q_{\mathrm{MR}}(N_2)\) の集合に含まれる。従って
 

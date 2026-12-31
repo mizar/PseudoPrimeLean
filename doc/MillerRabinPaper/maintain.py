@@ -92,6 +92,7 @@ def generated_files():
     low_range = bounds.pop("LowRange")
     names = [
         "IsStrongMillerRabinProbablePrime",
+        "strongMillerRabin_of_prime_of_not_dvd",
         *declarations_to_print,
     ]
     config = json.loads(read(CRITERION.with_suffix(".json")))
