@@ -246,7 +246,7 @@ q_{\mathrm{MR}}(n)\le\frac4{25}L^2.
 
 ここで \(e^{17}<M_3\) は、例えば \(e<\sum_{j=0}^{6}1/j!+(8/7)/7!=31967/11760<68/25\) と \((68/25)^{17}<25326001\) という有理比較で確認できる。この系の追加部分に多数の計算区間は必要ない。ただし、引用している \(M_3,M_{13}\) の最小性は、もとの文献の有限探索定理である。
 
-さらに、今回の解析的な定理~\ref{thm:D} の区間 \(20\le L\le44\) では、
+定理~\ref{thm:D}が扱う区間 \(20\le L\le44\) では、
 
 \begin{equation}
 \label{eq:finite-versus-analytic}
@@ -255,9 +255,14 @@ n\le e^{44}<2^{64}<M_{12},
 q_{\mathrm{MR}}(n)\le37<64\le\frac4{25}L^2.
 \end{equation}
 
-従って、\textbf{この有限区間では、既知の有限結果による証人上界の方が数値的に強い。} 定理~\ref{thm:D} はこの区間での数値記録の更新としてではなく、素因子構造から短い法と局所真部分群を作り、共通の解析定理と小さな証明書で係数を導く結果として位置づける。全域の一般形、型別の改善、解析部分の再利用性、形式化に必要な計算量を、数値比較とともに評価する。
+この有限区間では既知の有限探索による証人上界の方が小さい。
+定理~\ref{thm:D}では、素因子構造から短い法と局所真部分群を作り、
+共通の解析定理と小さな証明書で係数を導く。この方法は他の素因子型にも適用できる。
 
-\eqref{eq:oeis-threshold-bound}、\eqref{eq:finite-four-twenty-fifths}、\eqref{eq:finite-versus-analytic} は既存文献の計算定理を引用する無条件の結果である。今回、これらの最小性を確かめる巨大な有限探索を再実行したわけではなく、プロジェクト内で Lean カーネル検証済みの結果とも区別する。掲載された各整数の通過・不通過を再確認する短いコードは付録~\ref{ux63b2ux8f09ux3055ux308cux305fux6570ux5217ux306eux500bux5225ux4f8bux3092ux78baux8a8dux3059ux308bux30b3ux30fcux30c9}に置く。
+式~\eqref{eq:oeis-threshold-bound}、\eqref{eq:finite-four-twenty-fifths}、
+\eqref{eq:finite-versus-analytic} は文献の有限探索定理から無条件に従う。
+各 \(M_k\) の最小性はこの定理に依拠する。付録~\ref{ux63b2ux8f09ux3055ux308cux305fux6570ux5217ux306eux500bux5225ux4f8bux3092ux78baux8a8dux3059ux308bux30b3ux30fcux30c9}のコードが検算するのは、
+掲載した各整数での通過と棄却である。
 
 \subsection{有限区間と高域を接続する点ごとの上界}\label{ux6709ux9650ux533aux9593ux3068ux9ad8ux57dfux3092ux63a5ux7d9aux3059ux308bux70b9ux3054ux3068ux306eux4e0aux754c}\label{proof:main-12}
 
