@@ -11,76 +11,10 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineTailComparison
 import Mathlib.Data.Rat.Cast.Lemmas
 import Mathlib.Tactic.NormNum
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedGain
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedPrefixWindow
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Full
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineEnvelope
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedBinaryConvolution
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedConvolutionWindow
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block0
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block1024
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block2048
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block3072
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block4096
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block5120
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block6144
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block7168
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block8192
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block9216
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block10240
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block11264
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block12288
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block13312
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block14336
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block15360
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block16384
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block17408
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block18432
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block19456
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block20480
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block21504
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block22528
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block23552
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block24576
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block25600
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block26624
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block27648
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block28672
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block29696
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block30720
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block31744
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block32768
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block33792
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block34816
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block35840
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block36864
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block37888
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block38912
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block39936
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block40960
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block41984
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block43008
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block44032
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block45056
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block46080
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block47104
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block48128
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block49152
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block50176
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block51200
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block52224
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block53248
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block54272
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block55296
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block56320
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block57344
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block58368
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block59392
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block60416
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block61440
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block62464
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block63488
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block64512
-import all PseudoPrime.PrimeTestBounds.MillerRabin.Cubic.Block65536
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedCoefficientProof
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedControlLookup
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplinePrefixConvolution
 
 /-! # Kernel certificate for the selected spline refinements -/
 
@@ -271,9 +205,11 @@ private theorem grouped_chunk_check (controls : ℕ → ℤ × ℤ × ℤ × ℤ
   intro row hrow
   exact decide_eq_true (gain_check_grouped_sound controls row (List.all_eq_true.mp hg row hrow))
 
-/-- The existing exact cubic certificate supplies the input word for every check below. -/
-private theorem cubic_word_eq : refinedBinaryInput % (2 ^ 128) ^ 66560 = Cubic.cubicWord := by
-  exact (refined_input_low_digits (n := 66560) (by decide)).trans Cubic.cubic_interval_full
+/-- Throughout the certified prefix, a single local window gives the same
+controls as the convolution of the entire prefix. -/
+private theorem gain_controls_eq (j : ℕ) (_hj : 3 ≤ j) (he : j < 66560) :
+    checkedControls j = refinedPrefixControls 66560 j := by
+  rw [refined_prefix_controls_eq he (by decide), checked_controls_eq]
 
 /-- Cell indices, integer lower bounds, and split positions for one group of eight. -/
 private def splits0 : List (ℕ × ℤ × ℕ) :=
@@ -285,9 +221,8 @@ private def splits0 : List (ℕ × ℤ × ℕ) :=
 private def rows0 : List (ℕ × ℤ) :=
   eraseSplits splits0
 
-/-- Check the grouped gains and lower bounds against the certified cubic word. -/
-private theorem check0 :
-    refinedGainChunkCheck (refinedControlsFromPrefix Cubic.cubicWord) 0 rows0 = true := by
+/-- Check the grouped gains and lower bounds using four coefficients per cell. -/
+private theorem check0 : refinedGainChunkCheck checkedControls 0 rows0 = true := by
   apply grouped_chunk_check _ _ splits0
   decide +kernel
 
@@ -296,8 +231,7 @@ private theorem gain_chunk_0 : (448738029840064245859759 : ℚ) ≤ refinedGainC
   change (448738029840064245859759 : ℚ) ≤ refinedGainChunk 0 rows0.length
   calc
     (448738029840064245859759 : ℚ) ≤ (((rows0.map Prod.snd).sum : ℤ) : ℚ) := by decide +kernel
-    _ ≤ refinedGainChunk 0 rows0.length :=
-      @refined_gain_chunk_of_prefix Cubic.cubicWord 0 rows0 cubic_word_eq check0
+    _ ≤ refinedGainChunk 0 rows0.length := refined_gain_chunk_sound gain_controls_eq check0
 
 /-- Cell indices, integer lower bounds, and split positions for one group of eight. -/
 private def splits8 : List (ℕ × ℤ × ℕ) :=
@@ -309,9 +243,8 @@ private def splits8 : List (ℕ × ℤ × ℕ) :=
 private def rows8 : List (ℕ × ℤ) :=
   eraseSplits splits8
 
-/-- Check the grouped gains and lower bounds against the certified cubic word. -/
-private theorem check8 :
-    refinedGainChunkCheck (refinedControlsFromPrefix Cubic.cubicWord) 8 rows8 = true := by
+/-- Check the grouped gains and lower bounds using four coefficients per cell. -/
+private theorem check8 : refinedGainChunkCheck checkedControls 8 rows8 = true := by
   apply grouped_chunk_check _ _ splits8
   decide +kernel
 
@@ -320,8 +253,7 @@ private theorem gain_chunk_8 : (3471155443529061724195408 : ℚ) ≤ refinedGain
   change (3471155443529061724195408 : ℚ) ≤ refinedGainChunk 8 rows8.length
   calc
     (3471155443529061724195408 : ℚ) ≤ (((rows8.map Prod.snd).sum : ℤ) : ℚ) := by decide +kernel
-    _ ≤ refinedGainChunk 8 rows8.length :=
-      @refined_gain_chunk_of_prefix Cubic.cubicWord 8 rows8 cubic_word_eq check8
+    _ ≤ refinedGainChunk 8 rows8.length := refined_gain_chunk_sound gain_controls_eq check8
 
 /-- Cell indices, integer lower bounds, and split positions for one group of eight. -/
 private def splits16 : List (ℕ × ℤ × ℕ) :=
@@ -333,9 +265,8 @@ private def splits16 : List (ℕ × ℤ × ℕ) :=
 private def rows16 : List (ℕ × ℤ) :=
   eraseSplits splits16
 
-/-- Check the grouped gains and lower bounds against the certified cubic word. -/
-private theorem check16 :
-    refinedGainChunkCheck (refinedControlsFromPrefix Cubic.cubicWord) 16 rows16 = true := by
+/-- Check the grouped gains and lower bounds using four coefficients per cell. -/
+private theorem check16 : refinedGainChunkCheck checkedControls 16 rows16 = true := by
   apply grouped_chunk_check _ _ splits16
   decide +kernel
 
@@ -344,8 +275,7 @@ private theorem gain_chunk_16 : (29259544838911666523605835 : ℚ) ≤ refinedGa
   change (29259544838911666523605835 : ℚ) ≤ refinedGainChunk 16 rows16.length
   calc
     (29259544838911666523605835 : ℚ) ≤ (((rows16.map Prod.snd).sum : ℤ) : ℚ) := by decide +kernel
-    _ ≤ refinedGainChunk 16 rows16.length :=
-      @refined_gain_chunk_of_prefix Cubic.cubicWord 16 rows16 cubic_word_eq check16
+    _ ≤ refinedGainChunk 16 rows16.length := refined_gain_chunk_sound gain_controls_eq check16
 
 /-- Cell indices, integer lower bounds, and split positions for one group of eight. -/
 private def splits24 : List (ℕ × ℤ × ℕ) :=
@@ -357,9 +287,8 @@ private def splits24 : List (ℕ × ℤ × ℕ) :=
 private def rows24 : List (ℕ × ℤ) :=
   eraseSplits splits24
 
-/-- Check the grouped gains and lower bounds against the certified cubic word. -/
-private theorem check24 :
-    refinedGainChunkCheck (refinedControlsFromPrefix Cubic.cubicWord) 24 rows24 = true := by
+/-- Check the grouped gains and lower bounds using four coefficients per cell. -/
+private theorem check24 : refinedGainChunkCheck checkedControls 24 rows24 = true := by
   apply grouped_chunk_check _ _ splits24
   decide +kernel
 
@@ -369,8 +298,7 @@ private theorem gain_chunk_24 : (3463133453402400331049038463009 : ℚ) ≤ refi
   calc
     (3463133453402400331049038463009 : ℚ) ≤ (((rows24.map Prod.snd).sum : ℤ) : ℚ) := by
       decide +kernel
-    _ ≤ refinedGainChunk 24 rows24.length :=
-      @refined_gain_chunk_of_prefix Cubic.cubicWord 24 rows24 cubic_word_eq check24
+    _ ≤ refinedGainChunk 24 rows24.length := refined_gain_chunk_sound gain_controls_eq check24
 
 /-- The selected subcells contribute at least this rational amount to the weighted mass.
 The four checked integer sums are joined before applying the grid and control scales. -/
