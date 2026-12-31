@@ -1,6 +1,60 @@
 \section{形式化との対応と再現性}\label{ux5f62ux5f0fux5316ux3068ux306eux5bfeux5fdcux3068ux518dux73feux6027}\label{sec:formalization}
 
-ソースリンクは現行のPseudoPrimeLeanを参照する。LeanとMathlibの版は \texttt{lean-toolchain} と \texttt{lake-manifest.json} で指定する。\cite{G6}
+本稿で参照するLeanの定義と定理は、2026年12月27日時点でPseudoPrimeLeanにコミット済みのものである。
+リンク先の \texttt{master} は更新されるため、照合したLeanファイルのSHA-256を同梱の
+\texttt{verification.json} に記録した。
+Leanと依存パッケージのバージョンは \texttt{lean-toolchain} と \texttt{lake-manifest.json} で指定する。\cite{G6}
+次のコマンドをリポジトリのルートで実行する。
+一つ目はコミット済みのソースを記録と照合する。二つ目は作業中のファイルを使い、
+Miller--Rabin判定の解答を増分ビルドして、比較課題の設定で指定した五つの宣言の公理依存を表示する。
+本稿と同じ条件で検査するには、Leanソースと設定に未コミットの変更がないことを確認しておく。
+\begin{verbatim}
+python -B doc/MillerRabinPaper/check-verification.py
+pwsh -File ./doc/MillerRabinPaper/verify-lean.ps1
+\end{verbatim}
+\texttt{-Chebyshev} を付けて実行すると、Chebyshevの解答をビルドし、
+\lean|psi_sinc| と \lean|theta_sinc| の公理依存を別途検査する。
+系~\ref{cor:mr-sinc}と系~\ref{cor:mr-027-buthe}の数値比較はPython 3.9以降で次のように再現できる。
+\begin{verbatim}
+python doc/MillerRabinPaper/check-arithmetic.py
+\end{verbatim}
+このスクリプトは解析的不等式を前提とし、対数級数の剰余を含めて有理数で比較する。
+表~\ref{tab:bit-counts}の素数底の個数は篩で数え直す。
+\hyperlink{proof:bit-corollaries}{紙上の二つの系を加えた上限}については、区間 \((W_k,U_k]\) の素数を数える。
+命題~\ref{prop:bit-criterion}は主定理~\ref{thm:I}から紙上で導いた。
+同じスクリプトで \(3\) から \(999999\) までの奇数を調べ、
+判定を篩と、最初に棄却する素数底を付録~\ref{ux63b2ux8f09ux3055ux308cux305fux6570ux5217ux306eux500bux5225ux4f8bux3092ux78baux8a8dux3059ux308bux30b3ux30fcux30c9}の計算と照合する。
+\hyperlink{proof:monier-count}{Monierの公式の導出}と
+\hyperlink{proof:uniform-generated-subgroup}{通過底が生成する部分群の同定}は紙上の議論である。
+付録~\ref{ux63b2ux8f09ux3055ux308cux305fux6570ux5217ux306eux500bux5225ux4f8bux3092ux78baux8a8dux3059ux308bux30b3ux30fcux30c9}に、これらの個数を有限範囲で照合する手順も示した。
+第~\ref{proof:fixed-band}節では、
+Leanで求めた区間と直接集計の下界を入力に、二つの核の不等式と表~\ref{tab:fixed-short}の余裕を検算する。
+次の二つの検算ではGitからコミット済みのLeanソースを読み出す。
+\begin{verbatim}
+python -B doc/MillerRabinPaper/check-fixed-ranges.py
+python -B doc/MillerRabinPaper/check-fixed-short.py
+\end{verbatim}
+前者は39組の階段関数の高さから低域の955件と中域の127件の整数和を計算し直す。
+各素数冪について、二つの補間係数の丸め誤差を別の区間演算で確かめる。
+また第~\ref{sec:fixed-low}節の積の個数と不等式、
+第~\ref{sec:fixed-ranges}節の区間の接続と上限の大小を調べる。
+尾部とガンマ項の補正、切断位置を動かしたときの区間内の評価は入力とする。
+後者は表~\ref{tab:fixed-short}の末尾二列を階段関数の高さから直接再計算する。
+\MRSourceLink{doc/MillerRabinPaper/REPRODUCIBILITY.md}{再現手順}では、
+この検算、保存したビルドの記録、外部カーネルでの検査を区別している。
+
+\paragraph{AIの利用}
+2026年9月から12月の作業記録によると、OpenAI Codexは通過する底を含む真部分群の構成を
+Leanで形式化し、三指標の同時評価と対数補正に必要な区間比較に取り組んだ。\cite{G6}
+研究者は、四分の一上界について一様Korselt三素数積の反例候補を優先して調べるよう指定した。
+過去の指示は作業記録から要約した。プロンプトの逐語記録は保存していない。
+
+今回の改訂では、研究者がChebyshev関数の評価を指定し、Bachとの比較と
+Millerの決定的判定の位置づけを求めた。Codex（GPT-6）は日英の原稿とコミット済みの
+Lean宣言を照合し、既存の評価から二つの系を紙上で導いた。さらに検算コードを作成し、
+対数補正の証明を補い、図表を改訂した。
+研究者が示した最小証人の分布表については、公開一覧から最小証人を再計算し、
+表~\ref{tab:mr-distribution}の各行を照合した。
 
 \subsection{数学的証明と実装状態}\label{ux6570ux5b66ux7684ux8a3cux660eux3068ux5b9fux88c5ux72b6ux614b}
 
@@ -30,23 +84,40 @@
 GRH の同値形 & \lean|zeros_on_line_iff_grh|、\lean|primitive_zeros_on_line_iff_grh|、\lean|nonvanishing_right_iff_grh| \cite{G3} & 同値性と法1への特殊化を第~\ref{sec:grh}節で説明する \\
 定理~\ref{thm:C} & \lean|quarter_nonuniform_log8|、\lean|quarter_nonuniform_witness| \cite{R5} & \(L\ge8\) の形と小入力を含む全域形 \\
 定理~\ref{thm:F} & \lean|quarter_witness_to67909025| \cite{MRQuarter679} & UKT の低域・階段比較と非 UKT の全域証明 \\
-\hyperref[thm:mr-main-witness]{証人上界の定理} & 定理~\ref{thm:F}・\ref{thm:G} と Gaussian 側の証人抽出 \cite{MRQuarter679,MRGlobalSpline} & 証人上界を第~\ref{proof:main-11}節で接続する \\
+\hyperref[thm:mr-main-witness]{証人上界の定理} & 定理~\ref{thm:F}・\ref{thm:G}、Gaussian側の証人抽出、対数補正 \cite{MRQuarter679,MRQuadratic,MRFixed,R13} & 証人上界を第~\ref{proof:main-11}節で接続する \\
 系~\ref{thm:H}・主定理~\ref{thm:I} & \lean|prime_millerRabin_027006127589021_criterion| \cite{MRQuadratic,R13} & 型による上界の選択と二次上限での判定 \\
 主定理~\ref{thm:fixed-short} & \lean|prime_millerRabin_fixedShort_criterion|, \lean|fixedShort_witness|, \lean|fixedShort_criterion| & 区間の接続と零点帯の評価（第~\ref{sec:fixed-short}節） \\
 系~\ref{thm:mr-cumulative}の全域累積上界 & 全域の判定 \cite{R13} & 点ごとの評価を非減少な \(\min\{F,B_d,B_*\}\) によって累積化する \\
-付録~\ref{app:low-mr-envelope}の低域改善 & 19係数、四分の一上界 \cite{MRQuarterCriterion663}、有限分類 \cite{R21} & 追加係数を組み合わせた包絡の単調性を紙上で示す \\
+\hyperlink{proof:cumulative-steps}{高域の累積上界} &
+\lean|cumulative_refined_bound|、\lean|cumulative_refined_tail_sharp| \cite{MRFixedTail} &
+九つの上界の接続と最終段の閾値はLeanで証明済み。各整数増分の最小性は紙上で示す。\\
+付録~\ref{app:low-mr-envelope}の包絡 &
+有限分類 \cite{R21}、\(B_*,F\)、系~\ref{cor:mr-sinc} &
+単調性を紙上で示す。付録~\ref{app:coefficient-intervals}の111行の有限比較を別途仮定する。 \\
 有限底の存在上界（補題~\ref{prop:structural-agp-bound}） & \lean|leastPassingCarmichael_le_golden_GRH| \cite{AGPQuantLean} & 現行の定理を引用する。補題~\ref{prop:finite-base-duality}・\ref{cor:cumulative-agp-lower}は紙上の帰結 \\
 改良スプラインの判定 & \lean|refined_prime_criterion_27006127589021|、\lean|refined_global_witness_27006127589021| \cite{MRQuadratic} & \(L\ge8\) の厳密上界。小入力の評価との接続は第~\ref{sec:mr-spline-global}節 \\
 中域の上下界 & \lean|refined_prime_upper_past_support|、\lean|refined_prime_lower_log28_of_psi| \cite{MRRefinedMiddlePrimeUpper,MRRefinedMiddlePrimeLower} & 式~\eqref{eq:mr-spline-upper} と式~\eqref{eq:mr-spline-lower-jump} から導く下界を接続する \\
-係数 \(0.27\) の有限判定 & \lean|refined_prime_027_of_psi|、\lean|refined_strict_witness_027_of_psi| \cite{MRRefinedFinite027} & \(L\le300000\) で GRH と片側 Chebyshev 評価を仮定する \\
+定理~\ref{thm:chebyshev-sinc} & \lean|psi_sinc|、\lean|theta_sinc| \cite{MRCurrentCheb} & ライブラリが仮定するRHをChebyshevの二つの解答ではOAIから得る \\
+系~\ref{cor:mr-sinc} & \lean|psi_sinc_optimal_of_RH|、\lean|refined_finite_2700612758898| \cite{MRCurrentCheb,MRFiniteEndpoints} & 符号付き和の上下界と合わせ、係数 \(d_s\) を紙上で導く \\
+系~\ref{cor:mr-027-buthe} & \lean|refined_prime_027_of_psi|、\lean|refined_strict_witness_027_of_psi| \cite{MRRefinedFinite027} & Leanの仮定である式~\eqref{eq:mr-027-allowance}をBütheの定理から紙上で導く \\
 主定理~\ref{thm:J} & \lean|prime_millerRabin_027007_gaussian_criterion| \cite{R13} & 全域の Gaussian 補正形の判定同値 \\
 Gaussian 上限を下回る包絡 & \lean|exists_mr_prefix_lt_gaussian|、\lean|mr_compressed_prefix|、\lean|mr_affine_prefix| & \(L\ge663\) を覆う二次上界の選択。係数と上端は \lean|CoefficientRefinement.lean| にある \\
 \end{longtable}
 
 \paragraph{四分の一評価を呼び出す}
-\lean|QuarterStair679.lean| を読み込み、目的に応じて \lean|quarter_witness_to67909025|（棄却底）、\lean|quarter_stair_witness_67909025|（\(L\ge8\) での厳密上界）、\lean|prime_millerRabin_025_L67909025_criterion|（素数判定）を使う。いずれも \(L\le679.09025\) を受け取るため、より小さい上端を使う呼び出しでは不等式の推移律で範囲条件を与えられる。~\cite{MRQuarter679}
+ライブラリの \lean|QuarterStair679.lean| には、棄却底の存在を示す \lean|quarter_witness_to67909025|、
+\(L\ge8\) で厳密上界を与える \lean|quarter_stair_witness_67909025|、
+素数判定の \lean|prime_millerRabin_025_L67909025_criterion| がある。
+いずれもGRHと \(L\le\MRQuarterLimit\) を仮定する。
+最後の宣言と同じ短縮名を持つComparator側の定理では、GRHをOAIから得る。\cite{MRQuarter679,R13}
 
-2026年12月18日（日本時間）に、引用する実装版の比較課題解答を増分ビルドし、五つの判定定理の推移的公理依存を調べた。五定理はいずれも \lean|propext|、\lean|Classical.choice|、\lean|Quot.sound| に依存する。Lean 4.37.0 で解答を検査した。GRH はライブラリに渡す引数であり、解答内で証明した。改良スプラインの全域判定、有限域と高域の厳密上界については、別に既存のビルド成果物を検査した際に同じ三公理を確認した。
+\paragraph{検査記録の範囲}
+2026年12月18日の記録では、Lean 4.37.0でComparatorの解答を増分ビルドした。
+五つの判定定理の推移的な公理依存はいずれも
+\lean|propext|、\lean|Classical.choice|、\lean|Quot.sound| の三つだった。
+改良スプラインの全域判定、有限域と高域の厳密上界については、
+別途、既存のビルド成果物を検査して同じ三公理を確認した。
+記録は検査時点のソースに対応し、リンク先の現行ソースは更新されうる。
 
 \paragraph{素因子構造の被覆}
 \lean|CompositeFactorPartition.lean| の \lean|composite_factor_cases| は、
@@ -68,6 +139,17 @@ K186 では \lean|k186_finite_gap_pos_grouped| が18端点の下界と閉区間�
 \subsection{短い数値証明書と有限計算}\label{ux77edux3044ux6570ux5024ux8a3cux660eux66f8ux3068ux6709ux9650ux8a08ux7b97}
 
 付録~\ref{ux63b2ux8f09ux3055ux308cux305fux6570ux5217ux306eux500bux5225ux4f8bux3092ux78baux8a8dux3059ux308bux30b3ux30fcux30c9}のコードは、掲載された A014233 の13項と A382791 の初項10個を対象に、素因数分解、Korselt 条件、2進付値、指定された底の通過・不通過を検算する。各閾値の最小性は既存の有限計算定理に依拠し、本稿の個別整数の再確認から導かない。
+
+表~\ref{tab:mr-distribution}を再現するには、\url{https://miller-rabin.appspot.com/}
+の「Links」節~\cite{SPRP64}から \texttt{2-SPRP-2-to-64.zip} を取得する。
+論文のディレクトリにZIPファイルを置き、そこで次を実行する。
+\begin{verbatim}
+python -B check-witness-counts.py --archive 2-SPRP-2-to-64.zip
+\end{verbatim}
+スクリプトはZIPファイルのSHA-256を同ページの公表値と照合し、
+一覧の厳密な昇順と各入力の範囲を確認する。
+最小証人を入力順に1バイトずつ記録する。この列はC++で別に求めた列と全件一致した。
+引数を省くと、表の数値の整合性、図~\ref{fig:oeis-mr-bounds}の例と \(10^6\) 未満の奇合成数だけを検査する。
 
 RH の定義と GRH からの特殊化は第~\ref{sec:grh}節に示す。付録~\ref{app:mr-comparator}には、現行の比較課題の解答にある五つの判定定理を掲載する。
 

@@ -1,19 +1,34 @@
-param([string]$OutputDirectory)
+param(
+    [string]$OutputDirectory,
+    [switch]$Chebyshev
+)
 
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 if (!$OutputDirectory) {
-    $OutputDirectory = Join-Path $project '.tmp/mr-paper-lean-audit'
+    $OutputDirectory = if ($Chebyshev) {
+        Join-Path $project '.tmp/mr-paper-chebyshev-audit'
+    } else {
+        Join-Path $project '.tmp/mr-paper-lean-audit'
+    }
 }
 $output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
 $null = New-Item -ItemType Directory -Path $output -Force
-$manifestPath = Join-Path $project 'ComparatorChallenges/PrimeMillerRabinWitness/PrimeMillerRabinWitnessCriterion.json'
+$name = if ($Chebyshev) { 'Chebyshev' } else { 'PrimeMillerRabinWitness' }
+$manifestPath = Join-Path $project "ComparatorChallenges/$name/${name}Criterion.json"
 $challenge = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json
 if (!$challenge.solution_module -or !$challenge.theorem_names) {
     throw 'The Comparator manifest must specify the solution module and the criterion names.'
 }
 $target = $challenge.solution_module.Replace('.', '/') + '.lean'
 $criteria = @($challenge.theorem_names)
+if ($Chebyshev) {
+    $selected = @('ComparatorChallenges.Chebyshev.psi_sinc', 'ComparatorChallenges.Chebyshev.theta_sinc')
+    foreach ($declaration in $selected) {
+        if ($criteria -cnotcontains $declaration) { throw "Missing Chebyshev declaration: $declaration." }
+    }
+    $criteria = $selected
+}
 
 Push-Location -LiteralPath $project
 try {
@@ -21,14 +36,26 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Could not read the source revision.' }
     $sourceStatus = @(git status --porcelain=v1 --untracked-files=all)
     if ($LASTEXITCODE -ne 0) { throw 'Could not identify working tree changes.' }
-    $mathlib = (Get-Content -Raw -LiteralPath 'lake-manifest.json' | ConvertFrom-Json).packages |
-        Where-Object { $_.name -eq 'mathlib' }
+    $packages = (Get-Content -Raw -LiteralPath 'lake-manifest.json' | ConvertFrom-Json).packages
+    $mathlib = $packages | Where-Object { $_.name -ceq 'mathlib' }
+    $oai = $packages | Where-Object { $_.name -ceq 'OAI' }
     if (!$mathlib.rev) { throw 'No mathlib revision in lake-manifest.json.' }
+    if (!$oai.rev) { throw 'No OAI revision in lake-manifest.json.' }
     $leanVersion = lake env lean --version
     if ($LASTEXITCODE -ne 0) { throw 'Could not read the Lean version.' }
     $auditSource = Join-Path $output 'PaperAxioms.lean'
-    $auditLines = @('module', '', "import $($challenge.solution_module)", '') +
-        @($criteria | ForEach-Object { "#print axioms $_" })
+    $auditLines = @(
+        '/-'
+        'Copyright (c) 2026 Mizar. All rights reserved.'
+        'Released under Apache 2.0 license as described in the file LICENSE.'
+        'Authors: Mizar'
+        '-/'
+        ''
+        'module'
+        ''
+        "import $($challenge.solution_module)"
+        ''
+    ) + @($criteria | ForEach-Object { "#print axioms $_" })
     Set-Content -LiteralPath $auditSource -Value $auditLines -Encoding utf8
 
     [ordered]@{
@@ -39,6 +66,7 @@ try {
         leanVersion = $leanVersion
         lakeManifestSha256 = (Get-FileHash -LiteralPath 'lake-manifest.json').Hash
         mathlibRevision = $mathlib.rev
+        oaiRevision = $oai.rev
         operatingSystem = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
         leanNumThreads = $env:LEAN_NUM_THREADS
         lakeBuildMode = 'incremental'
