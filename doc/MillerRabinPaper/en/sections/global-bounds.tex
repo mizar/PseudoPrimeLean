@@ -103,7 +103,7 @@ The common Gamma term is
  \frac{\Gamma'}{\Gamma}\left(\tfrac14+\tfrac{it}{2}\right)\,dt.
 \]
 These are \lean|spline_dirichlet_explicit_formula| and
-\lean|spline_zeta_explicit_formula|. \cite{MRSplineDirichletFormula,MRSplineZetaFormula}
+\lean|spline_zeta_explicit_formula|~\cite{MRSplineDirichletFormula,MRSplineZetaFormula}.
 
 Use the even test \(\phi_S(y)=(F_\delta(S+y)+F_\delta(S-y))/2\).
 Writing \(W=\widehat w\) gives
@@ -154,7 +154,7 @@ With \(t=Xe^{-u}\), the support lies in the integration range when \(S\ge50+\del
  \int_1^\infty\frac{H_\delta(S-\log t)}{\sqrt t}\,dt=\sqrt X J.
 \]
 The sample sum and envelope correction in \lean|refined_appendix_mass_certified|
-give \(J>1.2828550359318288975508\,N\). \cite{MRRefinedSplineAppendixEnvelope}
+give \(J>1.2828550359318288975508\,N\)~\cite{MRRefinedSplineAppendixEnvelope}.
 
 The jump at the origin is \(j=\tfrac43 F_\delta(0)\), with \(0<j<1.371\).
 Write \(R(u)\) for the continuous function obtained by subtracting
@@ -228,12 +228,38 @@ errors. At the chosen \(d=\MRQuadraticCoefficient\), we check that the
 positive difference exceeds the error. Dividing the inequalities implied
 by the all-passing hypothesis by \(\sqrt X=\sqrt d\,L>0\) gives
 \(J-2N/(3\sqrt d)\le E_{\mathrm{gap}}(S)e^{-S/2}\).
-The function \(D(S)\) adds the remainder bound \(1/500\) to the explicit Chebyshev main term. For \(55\le S\le62\), use \(\log(5S/6)\ge3.82501+(S-55)/62\).
-Squaring the exponential tangent at \(t=(S-58.81)/4\), where \(1+t>0\),
-gives \(e^{S/2}\ge5894250000000(1+t)^2\).
-The resulting quadratic comparison in \lean|gap_scalar_lt| bounds the
-right-hand side strictly below \(1.960\cdot10^{-12}\).
-The exact squared norm and the rational lower bound for \(\sqrt d\) are
+The Chebyshev estimate \lean|refined_psi_budget_le| includes a remainder
+of \(1/500\) in \(D(S)\)~\cite{MRFiniteEndpoints}.
+To see that the error fits in the available margin, put
+\(h=3.82501+(S-55)/62\) and \(t=(S-58.81)/4\).
+The \hyperlink{proof:rational-log-certificate}{rational logarithm bounds}
+give \(\log(275/6)>3.82501\) and \(\log(5894250000000)<29.405\).
+Since \(1/S\ge1/62\) and \(1+t>0\) on this interval,
+\[
+ h\le\log(5S/6),\qquad
+ e^{S/2}=e^{29.405}(e^t)^2\ge5894250000000(1+t)^2.
+\]
+Here \(S/2-\log(5S/6)+1>0\), \(156e^{-S/2}<10^{-9}\), and
+\(1.371/(2\pi)<0.218201427\). Thus \(E_{\mathrm{gap}}(S)\le U(S)\), where
+\[
+ U(S)=-153.569+10^{-9}+1.371(0.532)
+       +0.218201427\left[(S/2-h+1)^2+1+5S/6\right].
+\]
+After clearing the exponential, it suffices to show that \(W(S)>0\), where
+\[
+ \begin{aligned}
+ W(S)&=1.960\cdot10^{-12}\cdot5894250000000(1+t)^2-U(S)\\
+     &=a_2 z^2+a_1 z+a_0,\qquad z=S-58.814.
+ \end{aligned}
+\]
+Expansion over the rationals gives \(a_2>0.67\),
+\(\lvert a_1\rvert<0.00018\) and \(a_0>0.034\).
+As \(\lvert z\rvert<4\), we have \(W(S)>0.033\).
+This proves \(E_{\mathrm{gap}}(S)e^{-S/2}<1.960\cdot10^{-12}\)
+throughout the interval, as in \lean|gap_scalar_lt|.
+
+For the other side of the comparison we use the exact squared norm and
+a rational lower bound for \(\sqrt d\),
 \[
  N=\frac{10937248049524429650639079311813681}
          {5120000000000000000000000000000000},\qquad
@@ -253,7 +279,79 @@ Section~\ref{proof:main-10} and \(d>1/4\) give
 \(q_{\mathrm{MR}}(n)\le B_d(L)\). Thus \(B_d\) applies on the whole
 range. On the finite range \(8\le L\le\MRRefinedFiniteLimit\),
 \lean|refined_finite_2700612758898| gives the smaller strict
-coefficient \(\MRRefinedFiniteCoefficient\).\cite{MRFiniteEndpoints}
+coefficient \(\MRRefinedFiniteCoefficient\)~\cite{MRFiniteEndpoints}.
+
+\begin{papercorollary}[Quadratic cutoff using the sharp Chebyshev estimate]\label{cor:mr-sinc}
+Assume GRH. Put \(d_s=\MRSincCoefficient\) and
+\(B_{d_s}(L)=\max\{2,d_sL^2\}\). For every odd composite \(n>1\),
+\(q_{\mathrm{MR}}(n)\le B_{d_s}(\log n)\). Hence an odd \(n>1\) is
+prime if and only if it passes at every prime base up to this cutoff.
+\end{papercorollary}
+\begin{proof}
+For \(L<8\) use the small-input bound. For
+\(8\le L\le\MRRefinedFiniteLimit\) use
+\(\MRRefinedFiniteCoefficient<d_s\) and the finite theorem just cited.
+Outside the UKT case the quarter-square bound suffices. For a remaining
+triple put \(X=d_sL^2\) and \(S=\log X\). Already
+\(\log(d_s(\MRRefinedFiniteLimit)^2)>55\), so both support conditions
+hold on the entire remaining half-line.
+
+Suppose every prime base through \(X\) passes. GRH implies RH, so
+Theorem~\ref{thm:chebyshev-sinc} gives
+\(\psi(X)\ge X-R_{b_*}(S)\sqrt X\).
+Substitute this into \eqref{eq:mr-spline-lower-jump} and use
+\eqref{eq:mr-spline-upper}. The only change to the previous comparison
+is the bound for the jump term. We obtain
+\[
+ J-\frac{2N}{3\sqrt{d_s}}\le E_s(S)e^{-S/2},\qquad
+ E_s(S)=-153.569+156e^{-S/2}+1.371 R_{b_*}(S).
+\]
+Using \(J/N>\kappa_0\) and the same norm as above gives
+\[
+ \begin{gathered}
+ r_s=0.519674201678272653504254108<\sqrt{d_s},\\
+ J-\frac{2N}{3\sqrt{d_s}}>
+ N\left(1.28285503593182889755-\frac{2}{3r_s}\right)
+      >0.6506\cdot10^{-12}.
+ \end{gathered}
+\]
+
+We show that the right side is less than \(0.65\cdot10^{-12}\).
+Use \(b_*<4.924\), \(1.371/(8\pi)<0.054551\) and \(156e^{-S/2}<10^{-9}\).
+For \(55\le S\le60\), use \(\log S>4\) and the tangent of the
+exponential at \(S=60\), with \(e^{30}>1.06\cdot10^{13}\). Then
+\[
+ E_s(S)<0.054551S(S-11)-153.568
+       <6.89\left(1+\frac{S-60}{2}\right)
+       \le0.65\cdot10^{-12} e^{S/2}.
+\]
+For \(S\le58\) the line is nonpositive, so the last inequality follows
+from positivity alone. The quadratic minus the line is increasing on this interval and is
+negative at \(60\), where the quadratic is \(6.81194\).
+
+For \(S\ge60\), put \(z=S-61\). Now \(\log S>4.094\),
+\(e^{30.5}>1.76\cdot10^{13}\) and \(e^{z/4}\ge1+z/4>0\). Thus
+\[
+ \begin{aligned}
+ E_s(S)&<0.054551S(S-11.45)-153.568,\\
+ 0.65\cdot10^{-12}e^{S/2}&\ge11.44(1+z/4)^2.
+ \end{aligned}
+\]
+The second polynomial minus the first is
+\[
+ 0.660449z^2-0.31061305z+0.12487495>0
+\]
+because its leading coefficient is positive and its discriminant is
+negative. This contradicts the mass comparison in both ranges.
+The primality statement follows from Lemma~\ref{lem:witness-to-criterion},
+since \(B_{d_s}\le B_d<n\).
+\end{proof}
+
+This corollary combines the library's signed-sum estimates with
+\lean|psi_sinc_optimal_of_RH| on paper. The public Miller--Rabin
+Comparator theorem uses \(d=\MRQuadraticCoefficient\).
+The accompanying script \texttt{check-arithmetic.py} reproduces the rational
+computations for both comparisons. See Section~\ref{sec:formalization} for the command.
 
 \paragraph{Pole lower bound common to the middle and high ranges}
 \label{sec:mr-spline-pole}
@@ -279,25 +377,84 @@ one to obtain
 The corresponding argument is \(i/(4\pi)\) in Lean's \(2\pi\)
 Fourier--Laplace convention. The declaration \lean|refined_correlation_pole_certified| supplies this
 comparison to the upper bound on the middle-range signed prime sum and
-to the large-input witness theorem.\cite{MRFixedTail}
+to the large-input witness theorem~\cite{MRFixedTail}.
 
 \paragraph{Finite range for the coefficient \(0.27\)}
-Under GRH, for \(L\le\MRLowLimit\) the witness bound with coefficient
-\(\MRLowCoefficient\) also gives the criterion with coefficient \(0.27\).
-The public theorem \lean|refined_prime_027_of_psi| gives the criterion
-through \(L=\MRConditionalFiniteLimit\) under GRH and the hypothesis
-\[
+The library theorem \lean|refined_prime_027_of_psi| assumes GRH and
+the following one-sided estimate on a closed real interval~\cite{MRRefinedFinite027,MRFinite027Cutoff}.
+\begin{equation}\label{eq:mr-027-allowance}
  \begin{gathered}
- \psi(X)\ge X-A(X)\sqrt X
- \quad\left(\frac{406340450883}{25}\le X\le24300000000\right),\\
- A(X)=5+\frac{24300000000-X}{1380000000}.
+ \psi(X)\ge X-A(X)\sqrt X\quad(X\in I),\qquad
+ A(X)=5+\frac{24300000000-X}{1380000000},\\
+ I=\left[\frac{406340450883}{25},24300000000\right].
  \end{gathered}
+\end{equation}
+The interval is exactly the image of
+\([\MRLowLimit,\MRConditionalFiniteLimit]\) under \(L\mapsto X=0.27L^2\).
+Below this range the coefficient \(\MRLowCoefficient\) suffices.
+For a nonexceptional composite the quarter-square bound suffices at
+every \(L\). Consider a UKT in the remaining interval and assume that all
+prime bases through \(X\) pass. Here \(23.51\le S=\log X\le23.914\).
+The support argument for \eqref{eq:mr-spline-upper} no longer applies.
+
+We retain both the mirror sum and the correlation deficit.
+Split \(S<\log m\le113/4\) at \(24,25,26\). On these four intervals
+\(e^{u/2}|C(u)|\) is bounded respectively by \(3.36,2.52,1.21,0.06\).
+For \(23\le a\le b\le113/4\), RH gives
+\(\sum_{a<\log m\le b}\Lambda(m)/m\le b-a+0.002\).
+The character average satisfies \(1-T(m)\le4/3\).
+Thus twice the correlation deficit is at most
+\[
+ \frac83\big(3.36\cdot0.502+2.52\cdot1.002
+       +1.21\cdot1.002+0.06\cdot2.252\big)=14.8248<15.
 \]
-It applies the estimate at \(X=0.27L^2\) and compares the signed prime
-sum by splitting the correlation overlap into four intervals.
-\lean|refined_strict_witness_027_of_psi| gives the strict bound for
-\(8\le L\le\MRConditionalFiniteLimit\) under the same hypotheses.%
-\cite{MRRefinedFinite027,MRFinite027Cutoff}
+The conductor correction, Gamma term and mirror sum together contribute
+at most \(1.285(61+2.47(S-23))+1.7\).
+Combining \lean|refined_mid_prime_upper_with_terms|,
+\lean|refined_mid_arch_low_le| and \lean|refined_corr_deficit_le_fifteen|
+gives~\cite{MRRefinedMiddlePrimeUpper,MRRefinedFinite027}
+\[
+ \begin{aligned}
+ P-2NL/3
+ &<1.285\big(61+2.47(S-23)\big)+1.7+15-153.846\\
+ &\le-55.8600097.
+ \end{aligned}
+\]
+
+On the other side, \(N\le2.14\), \(J/N>\kappa_0\) and
+\(\sqrt{0.27}>0.51961524\) give \(2NL/3-J\sqrt X\le0.000162L\).
+Since \(24300000000-X=0.27(300000-L)(300000+L)\), we have
+\(A(X)\le5+0.000118(300000-L)\).
+Use \eqref{eq:mr-027-allowance} in \lean|refined_prime_lower_log23_of_psi|
+with \(e^{-S/2}\le1/90000\)~\cite{MRRefinedMiddlePrimeLower}. Then
+\[
+ \begin{aligned}
+ 2NL/3-P&\le0.000162L+0.381+156/90000+1.371 A(X)\\
+ &\le0.000162\cdot300000+0.381+156/90000+1.371\cdot5
+ <55.838.
+ \end{aligned}
+\]
+The affine upper bound takes its maximum at \(L=300000\) because
+\(0.000162-1.371\cdot0.000118>0\). The two estimates contradict one another.
+
+\begin{papercorollary}[The coefficient \(0.27\) through \(\log n=\MRConditionalFiniteLimit\)]\label{cor:mr-027-buthe}
+Assume GRH. Let \(n>1\) be odd and \(L=\log n\le\MRConditionalFiniteLimit\).
+Then \(n\) is prime if and only if it passes at every prime base up to
+\(\max\{2,0.27L^2\}\). For a composite with \(L\ge8\) one has
+\(q_{\mathrm{MR}}(n)<0.27L^2\).
+\end{papercorollary}
+\begin{proof}
+Büthe's unconditional estimate \cite[Theorem~2, (1.5)]{Buthe1511} gives
+\(\lvert\psi(X)-X\rvert\le0.94\sqrt X\) for \(11<X\le10^{19}\).
+This covers \(I\), and \(A(X)\ge5>0.94\) on \(I\).
+Thus \eqref{eq:mr-027-allowance} holds for every required real \(X\).
+The criterion follows by the preceding argument and
+Lemma~\ref{lem:witness-to-criterion}. The strict version follows from
+\lean|refined_strict_witness_027_of_psi| with the same estimate~\cite{MRRefinedFinite027}.
+\end{proof}
+The extra hypothesis is discharged here by a published theorem.
+It remains explicit in the cited Lean statements. Neither this corollary
+nor Corollary~\ref{cor:mr-sinc} is one of the five Comparator criteria.
 
 \subsection{Passing from witnesses to primality}
 \label{ux7d20ux6570ux5224ux5b9aux540cux5024ux3078ux306eux79fbux884c}

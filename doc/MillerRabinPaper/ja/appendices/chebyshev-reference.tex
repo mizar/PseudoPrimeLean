@@ -1,14 +1,44 @@
-\section{Chebyshev 関数の長い有限区間に関する参考宣言}\label{app:chebyshev-reference}
-Büthe は \(11<x\le10^{19}\) で \(|\psi(x)-x|\le(47/50)\sqrt{x}\) を得た。\cite{Buthe1511}
-次の三つの Lean 宣言はいずれも本プロジェクトでは未証明であり、参考情報として掲載する。本稿の証明には第~\ref{sec:chebyshev}節に示した既存の公開定理を用いる。各宣言案の証明は \lean|sorry| としている。最初の二つの上端は宣言案で指定した値である。第三の宣言案は文献の範囲に端点 \(x=11\) を加えている。
+\section{Chebyshev評価の使い分け}\label{app:chebyshev-reference}
+\(E_\psi(X)=|\psi(X)-X|/\sqrt X\) と置く。
+系~\ref{cor:mr-sinc}では \(S=\log X\ge55\) であり、
+定理~\ref{thm:chebyshev-sinc}の対数項を使って二次係数を改善できる。
+一方、系~\ref{cor:mr-027-buthe}で必要な式~\eqref{eq:mr-027-allowance}の区間 \(I\) では、
+\(23.5<S<24\) なので \(\log S<3.2\) となる。
+\(X>223\) だから、式~\eqref{eq:chebyshev-sinc}にある \(E_\psi(X)\) の二つの上界のうち、
+小さい方は \(R_{b_*}(S)\) である。しかし \(b_*>4.9238\)、\(\pi<4\)、
+\(A(X)\le A(\min I)<11\) より
+\[
+ R_{b_*}(S)>\frac{23.5(23.5-4\cdot3.2+4.9238)}{32}>11
+      > A(X)\ge5.
+\]
+となる。ここで比較したのは誤差の上界である。
+Bütheの定理を使えば \(I\) 全体で \(E_\psi(X)\le47/50\) となり、必要な片側評価を得られる。\cite{Buthe1511}
 
-\begin{leancode}
-theorem psi_error_le_four_fifths {x : ℝ} (hx : 1423 ≤ x) (hx' : x ≤ 36076580711678) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤ (4 / 5 : ℝ) := by sorry
+\paragraph{Chebyshev関数に関する二つの解答}
+次の抜粋は名前空間 \lean|ComparatorChallenges.Chebyshev| の解答から生成し、
+別ファイルの出題と定理文を照合した。\cite{MRCurrentCheb}
+一つ目は \(223\) の左極限で決まる最適定数を使う。
+二つ目は \(\theta\) に対して \(35/1000\) と \(37/4\) を使う。
+\PaperLeanSnippet{psi_sinc}
+\PaperLeanSnippet{theta_sinc}
 
-theorem psi_error_le_eighty_one_percent {x : ℝ} (hx : 17 ≤ x) (hx' : x ≤ 36076729684088) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ) := by sorry
-
-theorem psi_buthe_bound {x : ℝ} (hx : 11 ≤ x) (hx' : x ≤ 10 ^ 19) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤ (47 / 50 : ℝ) := by sorry
-\end{leancode}
+\paragraph{より長い有限区間の形式化状況}
+第~\ref{sec:chebyshev}節の有限証明書は \(10^6\) までを覆う。
+次の三つは \MRSourceLink{ComparatorChallenges/Chebyshev/ChebyshevOpenCriterion.lean}{\texttt{ChebyshevOpenCriterion.lean}}
+にある \(E_\psi(x)\le c\) の宣言案で、いずれもLeanでは未証明である。
+本稿の証明ではこれらの宣言を使っていない。
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+宣言案 & \(c\) & 実区間\\
+\midrule
+\lean|psi_error_le_four_fifths| & \(4/5\) & \([1423,36076580711678]\)\\
+\lean|psi_error_le_eighty_one_percent| & \(81/100\) & \([17,36076729684088]\)\\
+\lean|psi_buthe_bound| & \(47/50\) & \([11,10^{19}]\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+最後の行はBütheの定理の範囲に \(x=11\) を加えている。
+この端点では \(\psi(11)=\log27720\in(10,11)\) より、
+\(\lvert\psi(11)-11\rvert<1<(47/50)\sqrt{11}\) となる。従って紙上では閉区間全体で成り立つ。
+上の二行の右端は宣言案が指定する値である。

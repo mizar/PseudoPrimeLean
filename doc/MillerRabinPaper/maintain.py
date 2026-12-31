@@ -85,6 +85,20 @@ def check_fixed_short_table():
             raise ValueError(f"Stale FixedShort table in {edition}")
 
 
+def chebyshev_excerpts():
+    """Print both committed proofs, checking their statements against the challenge."""
+    names = ("psi_sinc", "theta_sinc")
+    solution = declarations(read(CHEBYSHEV / "ChebyshevSolution.lean"), names)
+    criterion = declarations(read(CHEBYSHEV / "ChebyshevCriterion.lean"), names)
+    for name in names:
+        # These two proofs are direct terms, without a 'by' block.
+        signature, marker, proof = solution[name].partition(":=")
+        expected, delimiter, _ = criterion[name].partition(":=")
+        if not (marker and delimiter and proof.strip()) or signature.split() != expected.split():
+            raise ValueError(f"Chebyshev criterion and solution differ for {name}")
+    return solution
+
+
 def generated_files():
     check_fixed_short_table()
     bounds = json.loads(read(SHARED / "bounds.json"))
@@ -118,6 +132,7 @@ def generated_files():
             if bounds[key] not in compact_statement:
                 raise ValueError(f"{theorem} no longer agrees with {key}")
     solution.update(declarations(read(SOLUTION), ["grh"]))
+    solution.update(chebyshev_excerpts())
     forms = PROJECT / "PseudoPrime/AnalyticNumberTheory/GRH/EquivalentForms.lean"
     solution.update(declarations(read(forms), ["DirichletLZerosOnLine", "oaiTrivialZeros", "OAIGRH"]))
     fields = forms.parents[1] / "NumberField/EquivalentForms.lean"

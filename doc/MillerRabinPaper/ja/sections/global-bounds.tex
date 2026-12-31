@@ -148,11 +148,37 @@ D(S)=\frac{(a+1)^2+1+5S/6}{2\pi}+0.532,\qquad a=S/2-\log(5S/6)
 実際には係数 \(d=\MRQuadraticCoefficient{}\) を使い、正の差が誤差を上回ることを確かめる。
 全通過の仮定から得た不等式を \(\sqrt X=\sqrt d\,L>0\) で割ると、
 \(J-2N/(3\sqrt d)\le E_{\mathrm{gap}}(S)e^{-S/2}\) が従う。
-\(D(S)\) は既存のChebyshev誤差式の主項に剰余上界 \(1/500\) を足したものである。\(55\le S\le62\) では \(\log(5S/6)\ge3.82501+(S-55)/62\) である。
-指数関数の接線を \(t=(S-58.81)/4\) に適用し、正の両辺を二乗すると
-\(e^{S/2}\ge5894250000000(1+t)^2\) を得る。
-両式を使った二次式の比較により、\lean|gap_scalar_lt| は右辺を
-\(1.960\cdot10^{-12}\) 未満に抑える。二乗積分と \(\sqrt d\) の有理下界は
+\(D(S)\) には、\lean|refined_psi_budget_le| で得たChebyshev評価の剰余上界
+\(1/500\) を含めた。\cite{MRFiniteEndpoints}
+誤差が主項の差を下回ることを次のように確かめる。
+\(h=3.82501+(S-55)/62\)、\(t=(S-58.81)/4\) と置く。
+\hyperlink{proof:rational-log-certificate}{対数の有理区間評価}から
+\(\log(275/6)>3.82501\)、\(\log(5894250000000)<29.405\) を得る。
+区間 \(55\le S\le62\) では \(1/S\ge1/62\)、\(1+t>0\) なので、
+対数の導関数と指数関数の接線から
+\[
+ h\le\log(5S/6),\qquad
+ e^{S/2}=e^{29.405}(e^t)^2\ge5894250000000(1+t)^2
+\]
+が従う。ここで \(S/2-\log(5S/6)+1>0\)、\(156e^{-S/2}<10^{-9}\)、
+\(1.371/(2\pi)<0.218201427\) である。従って \(E_{\mathrm{gap}}(S)\) は次の \(U(S)\) 以下である。
+\[
+ U(S)=-153.569+10^{-9}+1.371(0.532)
+       +0.218201427\left[(S/2-h+1)^2+1+5S/6\right].
+\]
+目標値に \(e^{S/2}\) の下界を掛け、\(U(S)\) を引いた差を二次式で表す。
+\[
+ \begin{aligned}
+ W(S)&=1.960\cdot10^{-12}\cdot5894250000000(1+t)^2-U(S)\\
+     &=a_2 z^2+a_1 z+a_0,\qquad z=S-58.814.
+ \end{aligned}
+\]
+有理数で展開すると \(a_2>0.67\)、\(\lvert a_1\rvert<0.00018\)、
+\(a_0>0.034\) となる。\(\lvert z\rvert<4\) なので \(W(S)>0.033\) である。
+これで \lean|gap_scalar_lt| と同じく、区間全体で
+\(E_{\mathrm{gap}}(S)e^{-S/2}<1.960\cdot10^{-12}\) を得た。
+
+一方、二乗積分と \(\sqrt d\) の有理下界は
 \[
  N=\frac{10937248049524429650639079311813681}
          {5120000000000000000000000000000000},\qquad
@@ -166,7 +192,78 @@ D(S)=\frac{(a+1)^2+1+5S/6}{2\pi}+0.532,\qquad a=S/2-\log(5S/6)
 と比較する。左辺は \(r\le\sqrt d\) により \(J-2N/(3\sqrt d)\) の下界である。
 従ってすべての素数底が通過するという仮定に矛盾する。\cite{MRQuadratic}
 
-\(L<8\) では第~\ref{proof:main-10}節の小入力評価と \(d>1/4\) から \(q_{\mathrm{MR}}(n)\le B_d(L)\) が従う。従って本稿の全域上界では常に \(B_d(L)\) を使える。また、有限域 \(8\le L\le1.7\cdot10^{12}\) では \lean|refined_finite_2700612758898| が、さらに小さい係数 \(0.2700612758898\) の厳密上界を与える。\cite{MRFiniteEndpoints}
+\(L<8\) では第~\ref{proof:main-10}節の小入力評価と \(d>1/4\) から
+\(q_{\mathrm{MR}}(n)\le B_d(L)\) が従う。これで \(B_d\) は全域で使える。
+さらに \(8\le L\le\MRRefinedFiniteLimit\) では
+\lean|refined_finite_2700612758898| により
+\(q_{\mathrm{MR}}(n)<\MRRefinedFiniteCoefficient L^2\) となる。\cite{MRFiniteEndpoints}
+
+\begin{papercorollary}[Chebyshev関数の最適評価を使った二次上限]\label{cor:mr-sinc}
+GRHを仮定する。\(d_s=\MRSincCoefficient\)、
+\(B_{d_s}(L)=\max\{2,d_sL^2\}\) と置く。
+すべての奇合成数 \(n>1\) に対し、\(q_{\mathrm{MR}}(n)\le B_{d_s}(\log n)\) が成り立つ。
+従って、奇数 \(n>1\) が素数であることと、この上限以下のすべての素数底で通過することは同値である。
+\end{papercorollary}
+\begin{proof}
+\(L<8\) では小入力評価を、\(8\le L\le\MRRefinedFiniteLimit\) では
+直前の有限域の定理と \(\MRRefinedFiniteCoefficient<d_s\) を使う。
+非例外型には四分の一上界を使える。
+残る一様Korselt三素数積について \(X=d_sL^2\)、\(S=\log X\) と置く。
+\(\log(d_s(\MRRefinedFiniteLimit)^2)>55\) なので、ここから先は二つの台の条件を常に満たす。
+
+\(X\) 以下のすべての素数底で通過すると仮定する。
+GRHからRHが従うので、定理~\ref{thm:chebyshev-sinc}より
+\(\psi(X)\ge X-R_{b_*}(S)\sqrt X\) である。
+これを式~\eqref{eq:mr-spline-lower-jump}に代入し、式~\eqref{eq:mr-spline-upper}と合わせる。
+先の比較で変わるのは跳びの項の評価だけであり、
+\[
+ J-\frac{2N}{3\sqrt{d_s}}\le E_s(S)e^{-S/2},\qquad
+ E_s(S)=-153.569+156e^{-S/2}+1.371 R_{b_*}(S).
+\]
+を得る。二乗積分と質量は先と同じなので、左辺には次の有理下界を使える。
+\[
+ \begin{gathered}
+ r_s=0.519674201678272653504254108<\sqrt{d_s},\\
+ J-\frac{2N}{3\sqrt{d_s}}>
+ N\left(1.28285503593182889755-\frac{2}{3r_s}\right)
+      >0.6506\cdot10^{-12}.
+ \end{gathered}
+\]
+
+右辺が \(0.65\cdot10^{-12}\) 未満であることを示す。
+\(b_*<4.924\)、\(1.371/(8\pi)<0.054551\)、\(156e^{-S/2}<10^{-9}\) を使う。
+\(55\le S\le60\) では \(\log S>4\)、\(e^{30}>1.06\cdot10^{13}\) と
+\(S=60\) での指数関数の接線から
+\[
+ E_s(S)<0.054551S(S-11)-153.568
+       <6.89\left(1+\frac{S-60}{2}\right)
+       \le0.65\cdot10^{-12} e^{S/2}.
+\]
+となる。最後の不等式は、接線の値が非正となる \(S\le58\) では右辺が正なので成り立つ。
+二次式から一次式を引いた差はこの区間で増加し、
+右端 \(60\) でも二次式の値は \(6.81194\) で一次式の値を下回る。
+
+\(S\ge60\) では \(z=S-61\) と置く。\(\log S>4.094\)、
+\(e^{30.5}>1.76\cdot10^{13}\)、\(e^{z/4}\ge1+z/4>0\) より、
+\[
+ \begin{aligned}
+ E_s(S)&<0.054551S(S-11.45)-153.568,\\
+ 0.65\cdot10^{-12}e^{S/2}&\ge11.44(1+z/4)^2.
+ \end{aligned}
+\]
+下段の二次式から上段の二次式を引くと
+\[
+ 0.660449z^2-0.31061305z+0.12487495>0
+\]
+となる。二次の係数が正で判別式が負だからである。
+いずれの区間でも質量から得た下界に矛盾する。
+\(B_{d_s}\le B_d<n\) なので、補題~\ref{lem:witness-to-criterion}から素数判定の同値も従う。
+\end{proof}
+
+この系ではライブラリの符号付き和の評価と \lean|psi_sinc_optimal_of_RH| を紙上で組み合わせた。
+Miller--Rabin判定の公開Comparator定理が使う係数は \(d=\MRQuadraticCoefficient\) である。
+二つの比較に使った有理数計算は、第~\ref{sec:formalization}節の手順に従い、
+同梱の \texttt{check-arithmetic.py} で再現できる。
 
 \paragraph{中域と高域で共通の極の下界}\label{sec:mr-spline-pole}
 整数標本 \(q_i=\mathrm{refinedSplineSample}(i)\) に対し、
@@ -183,17 +280,76 @@ D(S)=\frac{(a+1)^2+1+5S/6}{2\pi}+0.532,\qquad a=S/2-\log(5S/6)
 を与える。Lean の Fourier--Laplace 変換は \(2\pi\) を含む周波数規約を使うため、対応する引数は \(i/(4\pi)\) である。この比較を \lean|refined_correlation_pole_certified| が中域の符号付き素数和の上界と高域の証人定理へ渡す。\cite{MRFixedTail}
 
 \paragraph{係数0.27の有限域}
-GRH の下で \(L\le245354\) なら、上で使った係数 \(0.2699999999\) の証人上界から係数 \(0.27\) の判定も従う。
-公開定理 \lean|refined_prime_027_of_psi| は、\(L\le300000\) の判定に GRH と次の仮定を使う。
-\[
+ライブラリの定理 \lean|refined_prime_027_of_psi| は、GRHに加えて、
+次の閉区間上のすべての実数に対する片側評価を仮定する。\cite{MRRefinedFinite027,MRFinite027Cutoff}
+\begin{equation}\label{eq:mr-027-allowance}
  \begin{gathered}
- \psi(X)\ge X-A(X)\sqrt X
- \quad\left(\frac{406340450883}{25}\le X\le24300000000\right),\\
- A(X)=5+\frac{24300000000-X}{1380000000}.
+ \psi(X)\ge X-A(X)\sqrt X\quad(X\in I),\qquad
+ A(X)=5+\frac{24300000000-X}{1380000000},\\
+ I=\left[\frac{406340450883}{25},24300000000\right].
  \end{gathered}
+\end{equation}
+区間 \(I\) は \(L\in[\MRLowLimit,\MRConditionalFiniteLimit]\) を
+\(X=0.27L^2\) で写した像に等しい。
+これより小さい \(L\) では係数 \(\MRLowCoefficient\) を使える。
+非例外型の合成数には全域で四分の一上界を使える。
+残る区間の一様Korselt三素数積について、\(X\) 以下のすべての素数底で通過すると仮定する。
+このとき \(23.51\le S=\log X\le23.914\) なので、
+台の条件を使った式~\eqref{eq:mr-spline-upper}の導出はここでは使えない。
+
+そこで鏡像和と相関差を残して評価する。
+\(S<\log m\le113/4\) を \(24,25,26\) で区切る。
+四つの区間で \(e^{u/2}|C(u)|\) は順に \(3.36,2.52,1.21,0.06\) 以下である。
+また \(23\le a\le b\le113/4\) なら、RHから
+\(\sum_{a<\log m\le b}\Lambda(m)/m\le b-a+0.002\) を得る。
+指標の平均は \(1-T(m)\le4/3\) を満たすので、相関差の2倍は次の値以下である。
+\[
+ \frac83\big(3.36\cdot0.502+2.52\cdot1.002
+       +1.21\cdot1.002+0.06\cdot2.252\big)=14.8248<15.
 \]
-この評価を \(X=0.27L^2\) に適用し、相関の重なりを四区間に分けて符号付き素数和を比較する。
-\lean|refined_strict_witness_027_of_psi| は同じ仮定から \(8\le L\le300000\) の厳密上界を与える。~\cite{MRRefinedFinite027,MRFinite027Cutoff}
+導手の補正、ガンマ項、鏡像和を合わせた寄与は \(1.285(61+2.47(S-23))+1.7\) 以下である。
+従って \lean|refined_mid_prime_upper_with_terms|、\lean|refined_mid_arch_low_le|、
+\lean|refined_corr_deficit_le_fifteen| を合わせると次の上界を得る。\cite{MRRefinedMiddlePrimeUpper,MRRefinedFinite027}
+\[
+ \begin{aligned}
+ P-2NL/3
+ &<1.285\big(61+2.47(S-23)\big)+1.7+15-153.846\\
+ &\le-55.8600097.
+ \end{aligned}
+\]
+
+一方、\(N\le2.14\)、\(J/N>\kappa_0\)、\(\sqrt{0.27}>0.51961524\) より
+\(2NL/3-J\sqrt X\le0.000162L\) である。
+\(24300000000-X=0.27(300000-L)(300000+L)\) から
+\(A(X)\le5+0.000118(300000-L)\) を得る。
+式~\eqref{eq:mr-027-allowance}と \(e^{-S/2}\le1/90000\) を
+\lean|refined_prime_lower_log23_of_psi| に適用する。\cite{MRRefinedMiddlePrimeLower}
+\[
+ \begin{aligned}
+ 2NL/3-P&\le0.000162L+0.381+156/90000+1.371 A(X)\\
+ &\le0.000162\cdot300000+0.381+156/90000+1.371\cdot5
+ <55.838.
+ \end{aligned}
+\]
+最後の不等式では \(0.000162-1.371\cdot0.000118>0\) より、
+一次式の上界が右端 \(L=300000\) で最大になることを使った。
+これは先の \(P\) の上界と矛盾する。
+
+\begin{papercorollary}[対数\MRConditionalFiniteLimit{}までの係数 \(0.27\)]\label{cor:mr-027-buthe}
+GRHを仮定する。奇数 \(n>1\) が \(L=\log n\le\MRConditionalFiniteLimit\) を満たすとする。
+このとき、\(n\) が素数であることと、\(\max\{2,0.27L^2\}\) 以下のすべての素数底で通過することは同値である。
+合成数で \(L\ge8\) なら \(q_{\mathrm{MR}}(n)<0.27L^2\) である。
+\end{papercorollary}
+\begin{proof}
+Bütheの定理2の式(1.5)によれば、\(11<X\le10^{19}\) で
+\(\lvert\psi(X)-X\rvert\le0.94\sqrt X\) が無条件に成り立つ。\cite{Buthe1511}
+この範囲は \(I\) を含み、\(I\) 上では \(A(X)\ge5>0.94\) である。
+従って必要なすべての実数 \(X\) で式~\eqref{eq:mr-027-allowance}が成り立つ。
+先の議論と補題~\ref{lem:witness-to-criterion}から素数判定の同値を得る。
+厳密不等式は同じ評価を \lean|refined_strict_witness_027_of_psi| に適用して得る。\cite{MRRefinedFinite027}
+\end{proof}
+この系では、引用したLean定理が明示的に仮定する片側評価を文献の定理から紙上で導いた。
+この系と系~\ref{cor:mr-sinc}は、いずれもComparatorの五つの判定定理には含まれない。
 
 \subsection{素数判定同値への移行}\label{ux7d20ux6570ux5224ux5b9aux540cux5024ux3078ux306eux79fbux884c}\label{proof:main-13}
 

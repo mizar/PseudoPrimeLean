@@ -1,7 +1,9 @@
 \subsubsection{Chebyshev functions and their estimates}\label{sec:chebyshev}
 
-For the \hyperlink{def:chebyshev-functions}{Chebyshev functions} defined in Section~1, we give the least-common-multiple identity, unconditional
-finite-interval estimates, and the Lee--Nosal bounds under RH.
+For the \hyperlink{def:chebyshev-functions}{Chebyshev functions} we first
+record the Lee--Nosal bounds and their refinements under RH. We use
+the sharper logarithmic term for \(\psi\) in Corollary~\ref{cor:mr-sinc}.
+We also give unconditional bounds on finite intervals.
 The lower bounds for \(\psi\) enter the principal-character comparisons
 from Section~\ref{proof:quarter-early} onward. The finite sum itself is
 also needed at the
@@ -32,12 +34,66 @@ Assume the Riemann hypothesis. For real \(x\), the following bounds hold.
 \]
 \end{basictheorem}
 
-These bounds are Lee--Nosal Theorem 1.2.\cite{B4}
+These bounds are Lee--Nosal Theorem 1.2~\cite{B4}.
 For \(x\ge101\), the first right-hand side also bounds
 \(|\log\operatorname{lcm}(1,\ldots,\lfloor x\rfloor)-x|\).
-In the cited PseudoPrimeLean version,
-\lean|psi_lee_nosal_of_RH| and \lean|theta_lee_nosal_of_RH| state
-the corresponding inequalities after dividing by \(\sqrt x\).
+The Lean declarations \lean|psi_lee_nosal_of_RH| and
+\lean|theta_lee_nosal_of_RH| divide both sides by \(\sqrt x\).
+
+\paragraph{Two bounds for each normalized error}
+Write \(E_f(x)=|f(x)-x|/\sqrt{x}\), \(u=\log x\) and \(v=\log223\). Set
+\[
+ \begin{aligned}
+ P(u)&=\frac{u(u-\log u)}{8\pi},&
+ R_b(u)&=\frac{u(u-4\log u+b)}{8\pi},\\
+ \delta_*&=P(v)-\frac{223-\psi(222)}{\sqrt{223}},&
+ b_*&=3\log v-\frac{8\pi\delta_*}{v}.
+ \end{aligned}
+\]
+\begin{basictheorem}[Simultaneous Chebyshev bounds under RH]\label{thm:chebyshev-sinc}
+Assume RH. For real \(x\) in the indicated ranges,
+\begin{equation}\label{eq:chebyshev-sinc}
+ \begin{aligned}
+ E_\psi(x)&\le\min\{P(u)-\delta_*,R_{b_*}(u)\} &&(x\ge101),\\
+ E_\theta(x)&\le\min\{P(u)-35/1000,R_{37/4}(u)\} &&(x\ge2657).
+ \end{aligned}
+\end{equation}
+For \(\psi\), the largest constant that can be subtracted from \(P\)
+is \(\delta_*\), and the least admissible \(b\) in \(R_b\) is \(b_*\).
+\end{basictheorem}
+
+The inequalities are \lean|psi_sinc_optimal_of_RH| and
+\lean|theta_sinc_of_RH| in the library~\cite{MRCurrentCheb}.
+The former combines endpoint estimates with five certified grids for
+the phases of the zero terms. For \(\theta\), the upper estimate uses
+\(\psi(x)-\theta(x)\ge\psi(\sqrt x)\ge(13/20)\sqrt x\)
+for the first term and \(\theta(x)\le\psi(x)\) for the second.
+The lower estimate is \lean|theta_lower_sinc_of_RH|.
+The Comparator solutions \lean|psi_sinc| and \lean|theta_sinc| supply RH
+from OAI. The constants for \(\theta\) are \(35/1000=0.035\) and
+\(37/4=9.25\). We make no optimality claim for these two constants.
+
+For \(\psi\), the enclosures in \lean|psiOptimalMargin_bounds| and
+\lean|psiSincOptimal_bounds| are
+\[
+ 0.029968392493<\delta_*<0.029968392495,\qquad
+ 4.9238<b_*<4.924.
+\]
+To see necessity, use \(\psi(x)=\psi(222)\) on \([222,223)\).
+Taking the limit before the jump at the prime \(223\) gives
+\[
+ \lim_{x\uparrow223}E_\psi(x)
+  =\frac{223-\psi(222)}{\sqrt{223}}=P(v)-\delta_*=R_{b_*}(v).
+\]
+Increasing the saving or decreasing \(b\) violates the corresponding
+bound sufficiently close to \(223\) from the left. This proves sharpness
+in the two stated families, as in \lean|le_psiOptimalMargin| and
+\lean|psiSincOptimal_isLeast|~\cite{MRCurrentCheb}.
+Moreover \(8\pi(R_{b_*}(u)-P(u)+\delta_*)\) has derivative
+\(b_*-3\log u-3<0\) for \(u\ge\log101\). The first bound is smaller
+for \(101\le x<223\) and the second for \(x>223\).
+Discarding the positive savings in \eqref{eq:chebyshev-sinc} recovers
+Theorem~\ref{thm:lee-nosal-rh}.
 
 \begin{papercorollary}[The Lee--Nosal \(\psi\) bound and RH]\label{cor:rh-iff-psi-lee-nosal}
 The Riemann hypothesis is equivalent to the following estimate for every real \(x\ge101\).
@@ -348,7 +404,7 @@ For every real \(x\) in the closed interval of each row,
 \[
 |\psi(x)-x|\le c\sqrt x
 \]
-holds unconditionally.\cite{P1,P2,P3}
+holds unconditionally~\cite{P1,P2,P3}.
 
 \begin{longtable}{@{}p{.19\linewidth}p{.35\linewidth}p{.40\linewidth}@{}}
 \toprule
@@ -387,25 +443,14 @@ and \lean|high_closed| in order. In the last segment,
 separately. This estimate enters the
 \hyperlink{proof:kernel570-positive-tail}{complementary Euler tail} and
 the \hyperlink{proof:bridge663-reflected-moments}{reflected tail in the final bridge}.
-\paragraph{Bounds through one million and logarithmic corrections}
-Write \(E_f(x)=|f(x)-x|/\sqrt{x}\).
+\paragraph{Stronger unconditional estimates through one million}
 Without assuming RH, \lean|psi_error_le_716_million| and \lean|theta_error_le_1938_million| give
 \[
  E_\psi(x)\le0.716\quad(1423\le x\le10^6),\qquad
  E_\theta(x)\le1.938\quad(2657\le x\le10^6).
 \]
-For \(u=\log x\), put \(P(u)=u(u-\log u)/(8\pi)\) and \(R_b(u)=u(u-4\log u+b)/(8\pi)\). Under RH,
-\[
-\begin{aligned}
- \delta_*&=P(\log 223)-(223-\psi(222))/\sqrt{223},\\
- E_\psi(x)&\le\min\{P(u)-\delta_*,R_{6.649}(u)\} &&(x\ge101),\\
- E_\theta(x)&\le\min\{P(u)-0.035,R_{9.25}(u)\} &&(x\ge2657).
-\end{aligned}
-\]
-The solutions \lean|psi_sinc| and \lean|theta_sinc| obtain RH directly from OAI. The earlier individual estimates remain valid independently of these improvements.\cite{MRCurrentCheb}
-
-Appendix~\ref{app:chebyshev-reference} gives the reference declaration
-\lean|psi_error_le_four_fifths| with a longer interval.
+These bounds concern the whole real intervals. They can be used
+where the weaker finite estimates above suffice~\cite{MRCurrentCheb}.
 
 \paragraph{From integer certificates to half-open real intervals}
 \hypertarget{proof:psi-halfopen-certificate}{}

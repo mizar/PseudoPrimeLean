@@ -1,0 +1,16 @@
+theorem psi_sinc {x : ℝ} (hx : 101 ≤ x) :
+    |Chebyshev.psi x - x| / Real.sqrt x ≤
+      min
+        (Real.log x * (Real.log x - Real.log (Real.log x)) / (8 * Real.pi) -
+          (Real.log 223 * (Real.log 223 - Real.log (Real.log 223)) / (8 * Real.pi) -
+            (223 - Chebyshev.psi 222) / Real.sqrt 223))
+        (Real.log x *
+            (Real.log x - 4 * Real.log (Real.log x) +
+              (3 * Real.log (Real.log 223) -
+                8 * Real.pi *
+                    (Real.log 223 * (Real.log 223 - Real.log (Real.log 223)) / (8 * Real.pi) -
+                      (223 - Chebyshev.psi 222) / Real.sqrt 223) /
+                  Real.log 223)) /
+          (8 * Real.pi)) :=
+  PseudoPrime.AnalyticNumberTheory.RiemannZeta.psi_sinc_optimal_of_RH
+    OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis hx

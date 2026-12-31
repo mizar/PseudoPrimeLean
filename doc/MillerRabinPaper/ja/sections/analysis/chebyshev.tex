@@ -1,6 +1,11 @@
 \subsubsection{Chebyshev 関数とその評価}\label{sec:chebyshev}
 
-第1節で定義した\hyperlink{def:chebyshev-functions}{Chebyshev 関数}について、最小公倍数表示、無条件の有限区間評価、RH の下での Lee--Nosal 評価を示す。\(\psi\) の下界は第~\ref{proof:quarter-early}節以降の主指標側の比較に用いる。有限和そのものは、最終区間の\hyperlink{proof:bridge663-abel-atom}{部分和公式で現れる端点}にも使う。
+第1節で定義した\hyperlink{def:chebyshev-functions}{Chebyshev関数}について、
+RHの下でのLee--Nosal評価とその改良を示す。
+系~\ref{cor:mr-sinc}では \(\psi\) の改良した対数項を使う。
+続いて、有限区間で無条件に成り立つ評価を示す。
+\(\psi\) の下界は第~\ref{proof:quarter-early}節以降の主指標側の比較に、
+有限和は最終区間の\hyperlink{proof:bridge663-abel-atom}{部分和公式の端点}に使う。
 
 \paragraph{最小公倍数による \texorpdfstring{\(\psi\)}{psi} の評価}
 実数 \(x\ge0\) に対し、\(m=\lfloor x\rfloor\) とおく。空列の最小公倍数を1と約束すると、
@@ -22,7 +27,63 @@
 \end{basictheorem}
 
 Lee--Nosal の定理1.2による。\cite{B4}
-従って \(x\ge101\) では同じ右辺で \(\lvert\log\operatorname{lcm}(1,\ldots,\lfloor x\rfloor)-x\rvert\) を抑えられる。現行のPseudoPrimeLeanでは、この二つの評価を \lean|psi_lee_nosal_of_RH| と \lean|theta_lee_nosal_of_RH| が \(\sqrt{x}\) で割った形で述べる。
+従って \(x\ge101\) では、同じ右辺で
+\(\lvert\log\operatorname{lcm}(1,\ldots,\lfloor x\rfloor)-x\rvert\) を抑えられる。
+Leanの \lean|psi_lee_nosal_of_RH| と \lean|theta_lee_nosal_of_RH| は
+両辺を \(\sqrt{x}\) で割った形で述べている。
+
+\paragraph{正規化誤差に対する二つの上界}
+\(E_f(x)=|f(x)-x|/\sqrt{x}\)、\(u=\log x\)、\(v=\log223\) とし、次の記号を使う。
+\[
+ \begin{aligned}
+ P(u)&=\frac{u(u-\log u)}{8\pi},&
+ R_b(u)&=\frac{u(u-4\log u+b)}{8\pi},\\
+ \delta_*&=P(v)-\frac{223-\psi(222)}{\sqrt{223}},&
+ b_*&=3\log v-\frac{8\pi\delta_*}{v}.
+ \end{aligned}
+\]
+\begin{basictheorem}[RHの下でのChebyshev関数の同時評価]\label{thm:chebyshev-sinc}
+RHを仮定する。次の各範囲に属するすべての実数 \(x\) について
+\begin{equation}\label{eq:chebyshev-sinc}
+ \begin{aligned}
+ E_\psi(x)&\le\min\{P(u)-\delta_*,R_{b_*}(u)\} &&(x\ge101),\\
+ E_\theta(x)&\le\min\{P(u)-35/1000,R_{37/4}(u)\} &&(x\ge2657).
+ \end{aligned}
+\end{equation}
+が成り立つ。\(\psi\) については、\(P\) から引ける定数の最大値が
+\(\delta_*\) であり、\(R_b\) の定数 \(b\) の最小値が \(b_*\) である。
+\end{basictheorem}
+
+二つの不等式にはライブラリの \lean|psi_sinc_optimal_of_RH| と
+\lean|theta_sinc_of_RH| を用いる。\cite{MRCurrentCheb}
+前者の証明では、端点の評価に加え、零点項の位相を五つの格子で検証する。
+\(\theta(x)-x\) を上から抑えるとき、第一項には
+\(\psi(x)-\theta(x)\ge\psi(\sqrt x)\ge(13/20)\sqrt x\) を、
+第二項には \(\theta(x)\le\psi(x)\) を使う。
+逆向きの評価は \lean|theta_lower_sinc_of_RH| による。
+Comparatorの解答 \lean|psi_sinc| と \lean|theta_sinc| はOAIの定理からRHを得る。
+\(\theta\) の定数は \(35/1000=0.035\) と \(37/4=9.25\) であり、
+この二つの最適性は主張しない。
+
+\(\psi\) については \lean|psiOptimalMargin_bounds| と
+\lean|psiSincOptimal_bounds| から次の範囲が分かる。
+\[
+ 0.029968392493<\delta_*<0.029968392495,\qquad
+ 4.9238<b_*<4.924.
+\]
+定数の最適性を確認する。区間 \([222,223)\) では \(\psi(x)=\psi(222)\) であり、
+素数 \(223\) で値が跳ぶ。そこで左極限を取ると
+\[
+ \lim_{x\uparrow223}E_\psi(x)
+  =\frac{223-\psi(222)}{\sqrt{223}}=P(v)-\delta_*=R_{b_*}(v).
+\]
+となる。\(P\) から引く定数を増やしても、\(b\) を小さくしても、
+\(223\) の直前で対応する不等式が破れる。これで二つの関数族での最適性が従う。
+Leanでは \lean|le_psiOptimalMargin| と \lean|psiSincOptimal_isLeast| が対応する。\cite{MRCurrentCheb}
+さらに、\(8\pi(R_{b_*}(u)-P(u)+\delta_*)\) の導関数は
+\(u\ge\log101\) で \(b_*-3\log u-3<0\) である。
+従って \(101\le x<223\) では第一項が、\(x>223\) では第二項が小さい。
+式~\eqref{eq:chebyshev-sinc}の第一項で正の定数の差し引きを省くと、定理~\ref{thm:lee-nosal-rh}を得る。
 
 \begin{papercorollary}[Lee--Nosal の \(\psi\) 評価とRH]\label{cor:rh-iff-psi-lee-nosal}
 リーマン予想は、すべての実数 \(x\ge101\) に対する次の評価と同値である。
@@ -204,7 +265,7 @@ RH の下で、\lean|psi_lower_square_twelve_of_RH| は \(x\ge25000000\) なら
 この \(x\) は解析核の内部に現れる変数であり、入力整数の対数 \(L=\log n\) とは異なる。これらを用いる評価は、代入した \(x\) が対応する有効域に入る場合に限られる。同じ係数による平方根型評価を \(x>10^6\) へ延長する主張は含まない。
 
 \paragraph{\(1423\le x\le10^6\) の五分の四評価}\hypertarget{proof:psi-local-four-fifths}{}
-形式化済みの \lean|psi_four_fifths_1423_million| は、この実区間で \(|\psi(x)-x|\le(4/5)\sqrt x\) を無条件に与える。\lean|psi_four_fifths_of_segment| は \(2657,3100,3500\) を境に、順に \lean|theta_entry|、\lean|prefix3100|、\lean|prefix3500|、\lean|high_closed| を適用する。最後の区間では \lean|high_million| が \(3500\) から \(10^6\) までの証明書を供給し、\hyperlink{proof:psi-halfopen-certificate}{閉じた上端 \(x=10^6\) の確認}も行う。この有限評価を\hyperlink{proof:kernel570-positive-tail}{補完側のEuler尾部}と\hyperlink{proof:bridge663-reflected-moments}{最終接続区間の反射側の尾部}に使う。付録~\ref{app:chebyshev-reference}の参考宣言 \lean|psi_error_le_four_fifths| は、さらに長い区間を対象とする。
+形式化済みの \lean|psi_four_fifths_1423_million| は、この実区間で \(|\psi(x)-x|\le(4/5)\sqrt x\) を無条件に与える。\lean|psi_four_fifths_of_segment| は \(2657,3100,3500\) を境に、順に \lean|theta_entry|、\lean|prefix3100|、\lean|prefix3500|、\lean|high_closed| を適用する。最後の区間では \lean|high_million| が \(3500\) から \(10^6\) までの証明書を供給し、\hyperlink{proof:psi-halfopen-certificate}{閉じた上端 \(x=10^6\) の確認}も行う。この有限評価を\hyperlink{proof:kernel570-positive-tail}{補完側のEuler尾部}と\hyperlink{proof:bridge663-reflected-moments}{最終接続区間の反射側の尾部}に使う。
 
 \paragraph{整数の証明書から半開実区間への移行}\hypertarget{proof:psi-halfopen-certificate}{}
 整数 \(1\le a<b\) に対して \(a\le x<b\) とする。Mathlibの \lean|Chebyshev.psi_eq_psi_coe_floor| と \lean|Chebyshev.psi_mono| により、整数の上下界 \(\ell\le\psi(a)\)、\(\psi(b-1)\le h\) は \(\ell\le\psi(x)\le h\) を与える。係数 \(0\le c\le2\) に対し、証明書が
@@ -226,21 +287,13 @@ RH の下で、\lean|psi_lower_square_twelve_of_RH| は \(x\ge25000000\) なら
 \]
 と示す。そのため整数の検査から両端を含む実区間が覆われる。この接続では整数106539から3586回の検査を \lean|decide +kernel| で認証する。\lean|clipped_bridge_bound| は整数 \(a<b\) に対し \(x\in[a,b]\) なら \(j=\min\{\lfloor x\rfloor+1,b\}\) と選ぶ。これで \(a+1\le j\le b\) と \(j-1\le x\le j\) が同時に成り立つ。特に整数の右端 \(x=b\) では \(j=b\) となり、次の区間の下界を使う必要がない。三つの \(\psi\) 下界が使う検査番号は順に \(107585\) から \(108241\)、\(108242\) から \(108900\)、\(108901\) から \(109893\) である。最後は \(439569/4\le109893\) を使って実数の右端まで覆う。\hypertarget{proof:psi-gaussian-first}{}同じ検査は番号 \(109958\) から \(110124\) に対して \(c_j=-6S\) を使う。\lean|psi_gaussian_first| はこれを \([109957,110124]\) の下界 \(\psi(x)-x\ge-6\) に移し、\hyperlink{proof:gaussian-k137-first-boundary}{K137の初期区間の境界項}に渡す。
 
-\paragraph{百万までの評価と対数補正}
-公開定理 \lean|psi_error_le_716_million| と \lean|theta_error_le_1938_million| では
-\(E_f(x)=|f(x)-x|/\sqrt{x}\) として、RH を仮定せずに
+\paragraph{百万までの無条件評価の改良}
+公開定理 \lean|psi_error_le_716_million| と \lean|theta_error_le_1938_million| から、
+RHを仮定せずに
 \[
  E_\psi(x)\le0.716\quad(1423\le x\le10^6),\qquad
  E_\theta(x)\le1.938\quad(2657\le x\le10^6)
 \]
-を得る。また \(u=\log x\)、\(P(u)=u(u-\log u)/(8\pi)\)、\(R_b(u)=u(u-4\log u+b)/(8\pi)\) とすると、RH の下で
-\[
-\begin{aligned}
- \delta_*&=P(\log 223)-(223-\psi(222))/\sqrt{223},\\
- E_\psi(x)&\le\min\{P(u)-\delta_*,R_{6.649}(u)\} &&(x\ge101),\\
- E_\theta(x)&\le\min\{P(u)-0.035,R_{9.25}(u)\} &&(x\ge2657).
-\end{aligned}
-\]
-が成り立つ。\lean|psi_sinc| と \lean|theta_sinc| の解答は OAI から RH を直接得る。これらの定数で先の個別計算を置き換える必要はない。\cite{MRCurrentCheb}
+を得る。これらの評価は両端を含む実区間全体に適用できる。\cite{MRCurrentCheb}
 
 より長い区間に関する文献の評価と未証明の宣言案は付録~\ref{app:chebyshev-reference}にまとめる。

@@ -1,21 +1,46 @@
-\section{Reference Lean declarations for long finite ranges of Chebyshev's function}
-\label{app:chebyshev-reference}
+\section{Which Chebyshev estimate is needed?}\label{app:chebyshev-reference}
+For \(E_\psi(X)=|\psi(X)-X|/\sqrt X\), the logarithmic estimate
+of Theorem~\ref{thm:chebyshev-sinc} is effective in
+Corollary~\ref{cor:mr-sinc}, where \(S=\log X\ge55\).
+The finite range in Corollary~\ref{cor:mr-027-buthe} calls for a
+different comparison. On the interval \(I\) of \eqref{eq:mr-027-allowance},
+\(23.5<S<24\), so \(\log S<3.2\). Since \(X>223\), the smaller
+of the two upper bounds for \(E_\psi(X)\) in \eqref{eq:chebyshev-sinc}
+is \(R_{b_*}(S)\). But \(b_*>4.9238\), \(\pi<4\) and
+\(A(X)\le A(\min I)<11\) give
+\[
+ R_{b_*}(S)>\frac{23.5(23.5-4\cdot3.2+4.9238)}{32}>11
+      > A(X)\ge5.
+\]
+This compares upper bounds only. Büthe's theorem gives
+\(E_\psi(X)\le47/50\) on all of \(I\), which suffices~\cite{Buthe1511}.
 
-Büthe proved that \(|\psi(x)-x|\le(47/50)\sqrt{x}\) for
-\(11<x\le10^{19}\).\cite{Buthe1511}
-The following three Lean declarations are proposed reference statements with
-open proofs in this project. The proofs in this paper use the public
-theorems in Section~\ref{sec:chebyshev}. The first two upper endpoints
-are those specified in the proposed statements. The third statement adds
-the endpoint \(x=11\) to the range in the literature.
+\paragraph{The two Chebyshev solutions}
+The following excerpts are generated from the solution in namespace
+\lean|ComparatorChallenges.Chebyshev|. Their statements are checked
+against the separate challenge file~\cite{MRCurrentCheb}.
+The first proof uses the optimal constants at \(223^-\). The second
+uses \(35/1000\) and \(37/4\) for \(\theta\).
+\PaperLeanSnippet{psi_sinc}
+\PaperLeanSnippet{theta_sinc}
 
-\begin{leancode}
-theorem psi_error_le_four_fifths {x : ℝ} (hx : 1423 ≤ x) (hx' : x ≤ 36076580711678) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤ (4 / 5 : ℝ) := by sorry
-
-theorem psi_error_le_eighty_one_percent {x : ℝ} (hx : 17 ≤ x) (hx' : x ≤ 36076729684088) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤ (81 / 100 : ℝ) := by sorry
-
-theorem psi_buthe_bound {x : ℝ} (hx : 11 ≤ x) (hx' : x ≤ 10 ^ 19) :
-    |Chebyshev.psi x - x| / Real.sqrt x ≤ (47 / 50 : ℝ) := by sorry
-\end{leancode}
+\paragraph{Status of the longer finite intervals}
+The finite certificates of Section~\ref{sec:chebyshev} reach \(10^6\).
+The following three proposed bounds \(E_\psi(x)\le c\) have open proofs
+in \MRSourceLink{ComparatorChallenges/Chebyshev/ChebyshevOpenCriterion.lean}{\texttt{ChebyshevOpenCriterion.lean}}.
+No argument here invokes those declarations.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Proposed declaration & \(c\) & Real interval\\
+\midrule
+\lean|psi_error_le_four_fifths| & \(4/5\) & \([1423,36076580711678]\)\\
+\lean|psi_error_le_eighty_one_percent| & \(81/100\) & \([17,36076729684088]\)\\
+\lean|psi_buthe_bound| & \(47/50\) & \([11,10^{19}]\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last proposal adds \(x=11\) to Büthe's stated range.
+At that endpoint \(\psi(11)=\log27720\in(10,11)\), so the error is
+less than \(1<(47/50)\sqrt{11}\). Thus the closed interval follows on
+paper. The first two endpoints above are the proposed limits only.
