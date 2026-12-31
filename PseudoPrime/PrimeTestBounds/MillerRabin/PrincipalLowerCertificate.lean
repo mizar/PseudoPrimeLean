@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-import PseudoPrime.Analysis.LogTaylorBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalLog
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.Target028FiniteRows
 public import PseudoPrime.Analysis.ExponentialFixedPointExecution
@@ -44,7 +44,7 @@ def LowerRow.lowerCoord (r : LowerRow scale weightScale) : ℚ :=
 the logarithm interval, the coordinate and root bounds, the fixed-point
 exponential, and the final rational weight comparison. -/
 def LowerRow.check (r : LowerRow scale weightScale) : Bool :=
-  Analysis.rationalLogIntervalCheck ((r.cut : ℚ) / (r.b : ℚ)) r.j 32 ((r.lo : ℚ) / scale)
+  principalLogCheck scale ((r.cut : ℚ) / (r.b : ℚ)) r.j 32 ((r.lo : ℚ) / scale)
       ((r.hi : ℚ) / scale) &&
     decide
       (0 < r.b ∧
@@ -76,7 +76,7 @@ theorem scaled_exp_lower (hs : 0 < scale) (u : ℕ) (hu : u ≤ 16 * scale) {c :
 /-- Read the positive endpoint and its cutoff bound from the check. -/
 theorem LowerRow.bounds (r : LowerRow scale weightScale) (hc : r.check = true) :
     0 < r.b ∧ r.b ≤ r.cut := by
-  simp only [LowerRow.check, Bool.and_eq_true, decide_eq_true_eq] at hc
+  simp only [LowerRow.check, principal_log_eq, Bool.and_eq_true, decide_eq_true_eq] at hc
   exact ⟨hc.2.1, hc.2.2.1⟩
 
 variable [NeZero scale]
@@ -86,7 +86,7 @@ The logarithm and fixed-point exponential checkers provide analytic bounds;
 the remaining comparisons are rational and transfer through the casts. -/
 theorem LowerRow.sound (r : LowerRow scale weightScale) (hc : r.check = true) :
     (r.weight : ℝ) / weightScale ≤ refinedScaledWeight r.cut r.b := by
-  simp only [LowerRow.check, Bool.and_eq_true, decide_eq_true_eq] at hc
+  simp only [LowerRow.check, principal_log_eq, Bool.and_eq_true, decide_eq_true_eq] at hc
   obtain ⟨hb, hb', hu, hL0, hU, hroot, hexp, hw⟩ := hc.2
   have hb0 : (0 : ℝ) < r.b := Nat.cast_pos.mpr hb
   have hbR : (r.b : ℝ) ≤ r.cut := by exact_mod_cast hb'

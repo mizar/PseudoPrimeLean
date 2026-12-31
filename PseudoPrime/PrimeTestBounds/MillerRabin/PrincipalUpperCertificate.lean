@@ -6,10 +6,10 @@ Authors: Mizar
 
 module
 
-import PseudoPrime.Analysis.LogTaylorBounds
+public import PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalLog
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalWeightUpper
-public import PseudoPrime.Analysis.ExponentialFixedPointExecution
+public import PseudoPrime.Analysis.ExponentialFixedPointShort
 public import PseudoPrime.Analysis.ExponentialFixedPointConversions
 
 /-! # Rational upper certificates for principal weights -/
@@ -57,7 +57,7 @@ def UpperRow.coordUpperBound (r : UpperRow scale weightScale) : ℚ :=
 /-- Check the logarithm interval, coordinate and root bounds, the fixed-point
 exponential denominator and the final rational weight inequality. -/
 def UpperRow.check (r : UpperRow scale weightScale) : Bool :=
-  Analysis.rationalLogIntervalCheck r.logArg r.j 32 ((r.lo : ℚ) / scale) ((r.hi : ℚ) / scale) &&
+  principalLogCheck scale r.logArg r.j 32 ((r.lo : ℚ) / scale) ((r.hi : ℚ) / scale) &&
     decide
       (0 < scale ∧
         0 < weightScale ∧
@@ -70,7 +70,7 @@ def UpperRow.check (r : UpperRow scale weightScale) : Bool :=
         (r.coordLo : ℚ) / scale ≤ r.coordLowerBound ∧
         r.coordUpperBound ≤ (r.coordHi : ℚ) / scale ∧
         ((r.rootLo : ℚ) / scale) ^ 2 ≤ r.index ∧
-        r.expDen ≤ Analysis.expFixedPointSignedLowerFast r.coordLo scale 1000000000 32 ∧
+        r.expDen ≤ Analysis.expFixedPointSignedLowerShort r.coordLo scale 1000000000 32 ∧
         ((r.coordHi : ℚ) / scale) ^ 5 * ((1000000000 : ℚ) / r.expDen) /
             (120 * ((r.rootLo : ℚ) / scale)) ≤
           (r.weight : ℚ) / weightScale)
@@ -130,7 +130,8 @@ interval controls the coordinate, the fixed-point lower exponential controls
 its reciprocal, and the positive square-root endpoint controls division. -/
 theorem UpperRow.sound (r : UpperRow scale weightScale) (hc : r.check = true) :
     refinedScaledWeight r.cut r.index ≤ (r.weight : ℝ) / weightScale := by
-  simp only [UpperRow.check, Bool.and_eq_true, decide_eq_true_eq] at hc
+  simp only [UpperRow.check, principal_log_eq, Analysis.exp_signed_lower_short_eq, Bool.and_eq_true,
+    decide_eq_true_eq] at hc
   obtain ⟨hs, _, ht, hX, hR0, hD0, hlo, hhi, hcl, hcu, hroot, hden, hw⟩ := hc.2
   have htR : (0 : ℝ) < r.index := Nat.cast_pos.mpr ht
   have hXR : (0 : ℝ) < r.cut := Nat.cast_pos.mpr hX
