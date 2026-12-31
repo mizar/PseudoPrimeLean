@@ -1,34 +1,49 @@
 \section*{主要成果と Lean での定式化}
 \label{sec:opening-results}
 
-奇数 \(n>1\) に対し \(L=\log n\) を自然対数とする。一般化 Riemann 予想（GRH）の下で、次の上限以下のすべての素数底で強 Miller--Rabin テストを通過することと、\(n\) が素数であることは同値である。
+奇数 \(n>1\) に対し、\(L=\ln n=\log n\) を自然対数とする。
+次の表の各行で、適用範囲内の \(n\) が素数であることと、
+上限以下のすべての素数底で強Miller--Rabinテストを通過することは同値である。
+証明ではGRHを仮定として明示し、第~\ref{sec:grh-external}節で
+OAIの定理からこの仮定を導く。\cite{MROAI,R13}
 
 \begin{center}
-\small\begin{tabular}{@{}lll@{}}
+\small\begin{tabular}{@{}lllc@{}}
 \toprule
-適用範囲 & 検査する素数底の上限 & 参照先\\
+適用範囲 & 検査する素数底の上限 & 参照先 & Lean\\
 \midrule
-全域 & \(B_d(L)\)（二次上限） & 主定理~\ref{thm:I}\\
-全域 & \(F(L)\)（Gaussian 補正） & 主定理~\ref{thm:J}\\
-全域 & \(B_*(L)\)（対数補正） & 主定理~\ref{thm:fixed-short}\\
-\(L\le\MRQuarterLimit{}\) & \(\max\{2,L^2/4\}\) & 主定理~\ref{thm:mr-quarter-criterion}\\
-\(L\le\MRLowLimit{}\) & \(\max\{2,0.27L^2\}\) & 第~\ref{sec:mr-spline-global}節\\
-全域 & \(2(\log_9 n)^2\) & 付録~\ref{app:mr-log-nine}\\
+全域 & \(B_d(L)\)（二次上限） & 主定理~\ref{thm:I} & 形式化済み\\
+全域 & \(F(L)\)（Gaussian 補正） & 主定理~\ref{thm:J} & 形式化済み\\
+全域 & \(B_*(L)\)（対数補正） & 主定理~\ref{thm:fixed-short} & 形式化済み\\
+\(L\le\MRQuarterLimit{}\) & \(\max\{2,L^2/4\}\) & 主定理~\ref{thm:mr-quarter-criterion} & 形式化済み\\
+全域 & \(2(\log_9 n)^2\) & 付録~\ref{app:mr-log-nine} & 形式化済み\\
+\midrule
+全域 & \(\max\{2,\MRSincCoefficient L^2\}\) & 系~\ref{cor:mr-sinc} & 未形式化\\
+\(L\le\MRConditionalFiniteLimit{}\) & \(\max\{2,0.27L^2\}\) & 系~\ref{cor:mr-027-buthe} & 未形式化\\
 \bottomrule
 \end{tabular}
 \end{center}
 
+表の上五行はLeanの公開Comparator定理に対応する。
+系~\ref{cor:mr-sinc}と系~\ref{cor:mr-027-buthe}は紙上で証明したが、いずれもLeanでは形式化していない。
+
 \paragraph{上限の選び方}
-最初の三行の式は要旨にある。入力の \(L\) に適用できる行のうち、最小の上限を \(X\) とする。
-\(X\) は底の値の上限である。例えば \(9<X<10\) なら、試す素数は \(2,3,5,7\) の四つで済む。
-一つでも棄却すればそこで終了する。すべて通過すれば \(n\) は素数である。
-第~\ref{sec:roadmap-criterion}節では \(n=2047\) を例に計算する。
+\(k\) を自然数とし、\(2^{k-1}<n<2^k\) を満たす奇数 \(n\) を取る。
+\(n\) が素数であることと、\hyperlink{proof:bit-simple}{\(\max\{2,0.13\,k^2\}\) 以下のすべての素数底}で
+強Miller--Rabinテストを通過することは同値である（命題~\ref{prop:bit-criterion}）。
+図~\ref{fig:gaussian}の三式と有限域の上限を使うと、さらに検査範囲を絞れる。
+128ビットで最後まで試す素数底は、Bachの定理2で1836個、この簡便な式で320個、
+\(B_*\) で223個である（表~\ref{tab:bit-counts}）。\cite{B2}
 
 \paragraph{適用範囲の読み方}
-\(L>\MRQuarterLimit\) で四分の一上限まで通過しても、一様 Korselt 三素数積の可能性が残る
-（定理~\ref{thm:C}）。この場合も、適用できる行から選んだ \(X\) まで調べれば、因数分解は要らない。
-係数 \(0.27\) を \(L\le\MRConditionalFiniteLimit\) まで延ばす定理には、区間全体での片側 Chebyshev 評価が別途必要である（第~\ref{sec:mr-spline-global}節）。
+GRHの下で四分の一上限まで通過する奇合成数があるとすれば、
+\(L>\MRQuarterLimit\) の一様Korselt三素数積に限られる（定理~\ref{thm:C}、\ref{thm:F}）。
+そのような例の存在は主張しない。ほかの上限も因数分解をせずに使える。
+係数 \(0.27\) は \(L=\MRLowLimit\) までライブラリでGRHだけから従う。
+\(L=\MRConditionalFiniteLimit\) まで延ばす際に必要な式~\eqref{eq:mr-027-allowance}は、
+Bütheの定理から導く。
 
+\Needspace{5\baselineskip}
 \paragraph{証明の要点}
 合成数がすべての検査に通ると仮定する。一様型以外では、素因子ごとの通過条件から小さい棄却底を得る。
 一様型では、三つの二次指標が検査した素数上で一致する。この一致から重み付き素数冪和の下界を求めると、GRH の下で明示公式から得た上界を超える。
@@ -41,9 +56,9 @@
 目的 & 読む順序 & 開始頁\\
 \midrule
 判定の手順 &
-\hyperref[ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea]{通過条件と最小証人}
-\(\to\) \hyperref[sec:mr-main-bounds]{主要な上界}
-\(\to\) \hyperref[sec:mr-integer-cutoff]{整数の検査上限}。Leanの宣言は付録~\ref{app:mr-comparator}。 & \pageref{ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea}\\
+\hyperlink{def:mr-pass}{通過条件}と\hyperref[thm:prime-pass]{証人の存在}
+\(\to\) \hyperref[sec:mr-main-bounds]{主定理}
+\(\to\) \hyperlink{proof:bit-simple}{ビット長別の上限}（表~\ref{tab:bit-counts}）。Leanの宣言は付録~\ref{app:mr-comparator}。 & \pageref{thm:prime-pass}\\
 \addlinespace[.65em]
 証明の流れ &
 \hyperref[sec:mr-proof-roadmap]{検査の実例と証明の見取り図}
@@ -55,11 +70,12 @@ ERH と GRH &
 \addlinespace[.65em]
 二次係数 &
 \hyperref[thm:G]{二次上界}
-\(\to\) \hyperref[sec:mr-spline-global]{改良スプラインによる三つの区間の接続}
+\(\to\) \hyperref[sec:mr-spline-global]{改良スプライン}
+\(\to\) \hyperref[cor:mr-sinc]{Chebyshev評価による改良}
 \(\to\) \hyperref[sec:formalization]{Leanの宣言との対応}。 & \pageref{thm:G}\\
 \addlinespace[.65em]
 対数補正 &
-\hyperref[thm:fixed-short]{上限 \(B_*(L)\)} \(\to\) \hyperref[proof:fixed-band]{零点数の偶奇} \(\to\) \hyperref[tab:fixed-short]{五つの区間の数値}。 & \pageref{thm:fixed-short}\\
+\hyperref[thm:fixed-short]{\(B_*(L)\)} \(\to\) \hyperref[sec:fixed-low]{低域} \(\to\) \hyperref[proof:fixed-band]{零点数の偶奇}と\hyperref[tab:fixed-short]{五区間} \(\to\) \hyperref[sec:fixed-ranges]{中域・高域}。 & \pageref{thm:fixed-short}\\
 \addlinespace[.65em]
 Gaussian 補正 &
 \hyperref[sec:mr-main-bounds]{上限 \(F(L)\) の式}

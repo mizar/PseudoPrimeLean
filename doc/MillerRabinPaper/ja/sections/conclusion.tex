@@ -7,6 +7,10 @@ GRHの下で、奇合成数の最小素数底証人に対する全域上界 \(F(
 一様Korselt三素数積以外の全域に適用できる（\hyperref[thm:mr-main-witness]{証人上界の定理}）。
 非減少な点ごとの上界は累積最大値 \(Q_{\mathrm{MR}}(N)\) にも適用できる
 （系~\ref{thm:mr-cumulative}）。
+\(k\) ビットの入力なら、\hyperlink{proof:bit-simple}{\(\max\{2,0.13\,k^2\}\)} を上限にすれば対数を計算せずに済む。
+四つの主定理から選んだ上限 \(U_k\) とBachの定理2の上限 \(U_{\rm B}\) までの
+素数底の個数の比 \(\pi(U_k)/\pi(U_{\rm B})\) は \(d/2\) に収束する
+（第~\ref{sec:mr-integer-cutoff}節、表~\ref{tab:bit-counts}）。
 
 この判定を支えるのは、検査範囲のすべての素数底を通過したと仮定したときに、
 素因子間に生じる条件である。非例外型では、小さい法における局所条件から棄却底を得る。
@@ -14,16 +18,16 @@ GRHの下で、奇合成数の最小素数底証人に対する全域上界 \(F(
 GRHの下で明示公式から導く解析上界がこの下界を下回れば、すべての素数底を通過するという
 仮定と矛盾する。
 
-主要な判定命題に対応するLean宣言は第~\ref{sec:formalization}節に示す。
-係数 \(0.27\) は \(L\le\MRLowLimit{}\) ではGRHから従う。
-\(L\le\MRConditionalFiniteLimit{}\) までの公開定理には片側Chebyshev評価も必要である
-（第~\ref{sec:mr-spline-global}節）。付録では、素因子数に応じた追加上界と、
-有限底集合を通過するCarmichael数の構造的なサイズ上界も示した
-（付録~\ref{app:additional-coefficients}・\ref{sec:agp-finite-bases}）。
+主要な判定に対応するLean宣言は第~\ref{sec:formalization}節に示した。
+紙上で導いた二つの系では、\(\psi\) の評価を使い分けた。
+大きい切断値では、対数項の最適評価により全域の係数を
+\(\MRQuadraticCoefficient\) から \(\MRSincCoefficient\) に下げた（系~\ref{cor:mr-sinc}）。
+小さい切断値では、Bütheの有限区間評価で必要な片側評価を補い、
+係数 \(0.27\) の範囲を \(L=\MRLowLimit\) から
+\(L=\MRConditionalFiniteLimit\) まで延ばした（系~\ref{cor:mr-027-buthe}）。
+対数項の評価だけではこの延長に足りない理由は付録~\ref{app:chebyshev-reference}に示した。
 
-四分の一上界を全域に延長するには、\(\log n>\MRQuarterLimit{}\) の一様Korselt三素数積に
-対して同じ上限以下の棄却素数底を得る必要がある。均衡した導手配分では、各指標の零点和を
-個別に絶対評価する固定核の比較に制約がある
-（第~\ref{sec:fixed-kernel-coefficient-barrier}節）。
-有限区間を \(L=\MRConditionalFiniteLimit{}\) まで検証するには、片側Chebyshev評価の
-認証入力から最終宣言までを通して再検査する作業が残る。
+四分の一上界を全域に延ばす問題は、\(L>\MRQuarterLimit\) の一様Korselt三素数積で残る。
+導手の配分が均衡すると、第~\ref{sec:fixed-kernel-coefficient-barrier}節の固定核による比較では、
+指標ごとの零点和を別々に絶対値で抑える段階で情報を失う。
+この制約は比較方法に関するものであり、最小証人自体の下界は導けない。

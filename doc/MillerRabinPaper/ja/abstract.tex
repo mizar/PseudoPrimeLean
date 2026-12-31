@@ -1,8 +1,10 @@
 \begin{abstract}
-奇数の素数判定では、どの素数までを底に選べば十分か。
-奇合成数 \(n\) を強 Miller--Rabin テストで棄却する最小の素数底を
-\(q_{\mathrm{MR}}(n)\) とし、\(L=\log n\) とおく。
-Dirichlet \(L\) 関数の一般化 Riemann 予想（GRH）の下で、次の三つの上界を得た。
+奇合成数 \(n\) を強Miller--Rabinテストで棄却する最小の素数底を
+\(q_{\mathrm{MR}}(n)\) とし、\(L=\ln n\) と置く。
+Bachの定理2から得られる検査上限 \(2L^2\) を、すべての奇合成数に対して
+\(\max\{2,\MRQuadraticCoefficient L^2\}\) に下げる。
+さらにGaussian補正と対数補正を使い、
+\(q_{\mathrm{MR}}(n)\le\min\{B_d(L),F(L),B_*(L)\}\) を示す。ここで
 \[
 \begin{aligned}
  B_d(L)&=\max\{2,\MRQuadraticCoefficient L^2\},\\
@@ -11,17 +13,9 @@ Dirichlet \(L\) 関数の一般化 Riemann 予想（GRH）の下で、次の三�
  -(\MRFixedAmplitude/L)\log(1+L/\MRFixedScale)\}\}.
 \end{aligned}
 \]
-すべての奇合成数で \(q_{\mathrm{MR}}(n)\le\min\{B_d(L),F(L),B_*(L)\}\) が成り立つ。
-\(L\le\MRQuarterLimit\) または \(n\) が一様 Korselt 三素数積でない場合には、さらに
-\(\max\{2,L^2/4\}\) も使える。一様型とは、相異なる三素数の積で、
-すべての素因子 \(p\) について \(p-1\) が \(n-1\) を割り切り、
-各 \(p-1\) を2で割り切れる回数が等しいものをいう。
-非例外型の証明では、通過底の像を小さい約数法の真部分群に含める。
-一様型では三つの素因子対に対応する指標に重み付き明示公式を適用し、
-区間ごとの有理比較と高域評価を組み合わせる。
-これらの上界から、奇数の決定的素数判定と、\(N\ge9\) での
-最小証人の累積最大値の上界を得る。付録では \(L=\log N\le560\) の低域に
-追加の係数評価を与える。Lean の公開判定では OAI の定理から GRH を導く。
-ERH と GRH の各定式化の対応、OEIS の有限記録との比較、および Lamzouri--Li--Soundararajan の
-中間評価に対する修正を示す。
+とする。\(L\le\MRQuarterLimit\) なら、\(\max\{2,L^2/4\}\) も上界になる。
+証明では真部分群の外にある素数の評価を使い、重み付き素数冪和について、
+通過条件から得た下界とDirichlet \(L\) 関数の明示公式から得た上界を比較する。
+解析に用いる一般化Riemann予想（GRH）は、Leanでは外部ライブラリOAIの定理から従う。
+上の三式と有限域の四分の一上限に対応する公開判定は、GRHを仮定に含まない。
 \end{abstract}

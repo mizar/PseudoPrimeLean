@@ -8,7 +8,12 @@ to every odd composite with \(\log n\le\MRQuarterLimit\) and to all
 odd composites outside the uniform Korselt triple case
 (the \hyperref[thm:mr-main-witness]{witness bound theorem}). The nondecreasing
 pointwise bounds also apply to the cumulative maximum \(Q_{\mathrm{MR}}(N)\)
-(Corollary~\ref{thm:mr-cumulative}).
+(Corollary~\ref{thm:mr-cumulative}). For a \(k\)-bit input the cutoff
+\hyperlink{proof:bit-simple}{\(\max\{2,0.13\,k^2\}\)} requires no logarithms.
+If \(U_k\) is chosen from the four main criteria and \(U_{\rm B}\) from
+Bach's Theorem~2, the ratio of full test counts
+\(\pi(U_k)/\pi(U_{\rm B})\) tends to \(d/2\)
+(Section~\ref{sec:mr-integer-cutoff}, Table~\ref{tab:bit-counts}).
 
 The proof starts with the conditions that passing every prime base up
 to the cutoff imposes on the prime factors of the input. Outside the
@@ -19,20 +24,20 @@ powers. Under GRH, the explicit formula gives an analytic upper bound
 on the same sum. When the upper bound is smaller than the lower bound,
 some prime base up to the cutoff must reject.
 
-Section~\ref{sec:formalization} lists the Lean declarations for the main
-criteria. The coefficient \(0.27\) follows from GRH through
-\(L=\MRLowLimit\). The public theorem through
-\(L=\MRConditionalFiniteLimit\) also assumes a one-sided Chebyshev
-estimate (Section~\ref{sec:mr-spline-global}). The appendices give
-additional bounds by number of prime factors and a structural size
-bound for Carmichael numbers passing a finite set of bases
-(Appendices~\ref{app:additional-coefficients} and~\ref{sec:agp-finite-bases}).
+Section~\ref{sec:formalization} links the Lean declarations. Two
+consequences on paper use different estimates for \(\psi\). For large
+cutoffs the sharp logarithmic bound lowers the global coefficient from
+\(\MRQuadraticCoefficient\) to \(\MRSincCoefficient\)
+(Corollary~\ref{cor:mr-sinc}). For smaller cutoffs Büthe's finite
+estimate supplies the additional hypothesis needed to extend the
+coefficient \(0.27\) from \(L=\MRLowLimit\) to
+\(L=\MRConditionalFiniteLimit\) (Corollary~\ref{cor:mr-027-buthe}).
+Appendix~\ref{app:chebyshev-reference} explains why the logarithmic
+estimate alone does not give that extension.
 
-To extend the quarter-square bound to all odd composites, it remains
-to find a rejecting prime base within that cutoff for uniform Korselt
-triples with \(\log n>\MRQuarterLimit\). For balanced conductors,
-separate absolute bounds on character zero sums limit the fixed-kernel
-comparison (Section~\ref{sec:fixed-kernel-coefficient-barrier}).
-Verification of the finite range through \(L=\MRConditionalFiniteLimit\)
-still requires a fresh check from the certificate inputs for the
-one-sided Chebyshev estimate through the final Lean declarations.
+An all-range quarter-square bound remains open here for uniform Korselt
+triples with \(L>\MRQuarterLimit\). For balanced conductors the fixed-kernel
+comparison of Section~\ref{sec:fixed-kernel-coefficient-barrier} loses
+information by bounding the character zero sums separately in absolute
+value. Its limitation concerns that method. It gives no lower bound on
+the least witness itself.

@@ -1,8 +1,10 @@
 \begin{abstract}
-How far must we test prime bases to decide whether an odd integer is prime?
-Let \(q_{\mathrm{MR}}(n)\) be the least prime base rejecting an odd composite \(n\)
-in the strong Miller--Rabin test. Write \(L=\log n\). Under the generalized
-Riemann hypothesis (GRH) for Dirichlet \(L\)-functions we obtain three bounds.
+For an odd composite \(n\), let \(q_{\mathrm{MR}}(n)\) be the least prime
+base that rejects \(n\) in the strong Miller--Rabin test. Put \(L=\ln n\).
+We reduce the prime-base cutoff \(2L^2\) from Bach's Theorem~2 to
+\(\max\{2,\MRQuadraticCoefficient L^2\}\) for every odd composite.
+Gaussian and logarithmic corrections give the combined bound
+\(q_{\mathrm{MR}}(n)\le\min\{B_d(L),F(L),B_*(L)\}\), where
 \[
 \begin{aligned}
  B_d(L)&=\max\{2,\MRQuadraticCoefficient L^2\},\\
@@ -11,20 +13,12 @@ Riemann hypothesis (GRH) for Dirichlet \(L\)-functions we obtain three bounds.
  -(\MRFixedAmplitude/L)\log(1+L/\MRFixedScale)\}\}.
 \end{aligned}
 \]
-Thus \(q_{\mathrm{MR}}(n)\le\min\{B_d(L),F(L),B_*(L)\}\) for every odd composite.
-For \(L\le\MRQuarterLimit\), or whenever \(n\) is outside the class of
-uniform Korselt triples, we also have the bound \(\max\{2,L^2/4\}\).
-A uniform Korselt triple is a product of three distinct primes such that
-\(p-1\) divides \(n-1\) for each prime factor \(p\), and each of the three
-numbers \(p-1\) can be divided by 2 the same number of times. The proof for
-the other types maps the passing bases into a proper subgroup modulo a
-small divisor. For uniform triples, it applies
-weighted explicit formulas to the characters of the three pairs of prime
-factors and combines rational comparisons on finite intervals with a
-large-input bound. These bounds give deterministic primality criteria for
-odd integers and estimates for the cumulative maximum of the least
-witness for \(N\ge9\). The appendices give additional coefficient estimates
-for \(L=\log N\le560\). The public Lean criteria derive GRH from the OAI theorem.
-We relate the forms of ERH and GRH, compare with the finite OEIS records, and give a correction
-to an intermediate estimate of Lamzouri, Li, and Soundararajan.
+For \(L\le\MRQuarterLimit\), the cutoff \(\max\{2,L^2/4\}\) also suffices.
+The proof combines bounds for primes outside a proper subgroup
+with explicit formulas for Dirichlet \(L\)-functions. We compare the
+resulting upper bounds on weighted sums over prime powers with lower
+bounds forced by the passing conditions. In Lean the external OAI library
+supplies the generalized Riemann hypothesis (GRH) used in the analysis.
+The public Lean criteria for the three displayed cutoffs and the finite
+quarter-square cutoff have no GRH hypothesis in their statements.
 \end{abstract}

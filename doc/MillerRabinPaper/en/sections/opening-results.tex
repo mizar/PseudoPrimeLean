@@ -1,35 +1,51 @@
 \section*{Main results and their Lean formulations}
 \label{sec:opening-results}
 
-For an odd integer \(n>1\), let \(L=\log n\) denote the natural logarithm.
-Under GRH, \(n\) is prime if and only if it passes the strong Miller--Rabin
-test at every prime base up to the bound in the applicable row.
+For an odd integer \(n>1\), put \(L=\ln n=\log n\).
+In each applicable row, \(n\) is prime if and only if it passes the
+strong Miller--Rabin test at every prime base up to the stated bound.
+We display GRH as an input to the proofs. Section~\ref{sec:grh-external}
+explains how the OAI theorem supplies it~\cite{MROAI,R13}.
 
 \begin{center}
-\small\begin{tabular}{@{}lll@{}}
+\small\begin{tabular}{@{}lllc@{}}
 \toprule
-Range & Upper bound on the tested prime bases & Reference\\
+Range & Prime-base cutoff & Reference & Lean\\
 \midrule
-All \(n\) & \(B_d(L)\) (quadratic) & Main Theorem~\ref{thm:I}\\
-All \(n\) & \(F(L)\) (Gaussian correction) & Main Theorem~\ref{thm:J}\\
-All \(n\) & \(B_*(L)\) (logarithmic correction) & Main Theorem~\ref{thm:fixed-short}\\
-\(L\le\MRQuarterLimit\) & \(\max\{2,L^2/4\}\) & Main Theorem~\ref{thm:mr-quarter-criterion}\\
-\(L\le\MRLowLimit\) & \(\max\{2,0.27L^2\}\) & Section~\ref{sec:mr-spline-global}\\
-All \(n\) & \(2(\log_9 n)^2\) & Appendix~\ref{app:mr-log-nine}\\
+All \(n\) & \(B_d(L)\) (quadratic) & Main Theorem~\ref{thm:I} & Formalized\\
+All \(n\) & \(F(L)\) (Gaussian correction) & Main Theorem~\ref{thm:J} & Formalized\\
+All \(n\) & \(B_*(L)\) (logarithmic correction) & Main Theorem~\ref{thm:fixed-short} & Formalized\\
+\(L\le\MRQuarterLimit\) & \(\max\{2,L^2/4\}\) & Main Theorem~\ref{thm:mr-quarter-criterion} & Formalized\\
+All \(n\) & \(2(\log_9 n)^2\) & Appendix~\ref{app:mr-log-nine} & Formalized\\
+\midrule
+All \(n\) & \(\max\{2,\MRSincCoefficient L^2\}\) & Corollary~\ref{cor:mr-sinc} & Not formalized\\
+\(L\le\MRConditionalFiniteLimit\) & \(\max\{2,0.27L^2\}\) & Corollary~\ref{cor:mr-027-buthe} & Not formalized\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\paragraph{Choosing a cutoff}
-The abstract gives the formulas in the first three rows. Take the smallest cutoff \(X\) among the rows that apply to \(L\).
-The cutoff limits the value of a base. For example, \(9<X<10\) calls for just four tests at \(2,3,5,7\).
-Stop at the first rejection. If every base passes, \(n\) is prime.
-Section~\ref{sec:roadmap-criterion} works through \(n=2047\).
+The first five rows correspond to public Lean Comparator theorems.
+We prove Corollaries~\ref{cor:mr-sinc} and~\ref{cor:mr-027-buthe} on paper.
+Neither corollary has been formalized in Lean.
 
+\paragraph{Choosing a cutoff}
+Let \(k\) be a natural number and \(n\) an odd integer with \(2^{k-1}<n<2^k\).
+Then \(n\) is prime if and only if it passes the strong Miller--Rabin test
+at every prime base through \hyperlink{proof:bit-simple}{\(\max\{2,0.13\,k^2\}\)}
+(Proposition~\ref{prop:bit-criterion}). The three bounds
+in Figure~\ref{fig:gaussian} and the finite criterion can reduce this range.
+At 128 bits a full run tests 1836 prime bases by Bach's Theorem~2~\cite{B2},
+320 by this simple rule and 223 by \(B_*\) (Table~\ref{tab:bit-counts}).
+
+\Needspace{7\baselineskip}
 \paragraph{Reading the range restrictions}
-For \(L>\MRQuarterLimit\), a uniform Korselt triple could still pass every test through the quarter-square cutoff (Theorem~\ref{thm:C}).
-Testing through \(X\) settles the question without factoring \(n\).
-Extending the coefficient \(0.27\) to \(L\le\MRConditionalFiniteLimit\) requires an additional one-sided Chebyshev estimate over an interval (Section~\ref{sec:mr-spline-global}).
+Under GRH any composite passing through the quarter-square cutoff
+would have to be a uniform Korselt triple with \(L>\MRQuarterLimit\)
+(Theorems~\ref{thm:C} and~\ref{thm:F}). No example is asserted. The other applicable
+cutoffs require no factorization. The library gives the coefficient
+\(0.27\) through \(L=\MRLowLimit\) under GRH alone. To reach
+\(L=\MRConditionalFiniteLimit\), we use Büthe's theorem to supply the
+additional estimate in \eqref{eq:mr-027-allowance}.
 
 \paragraph{Why a witness must exist}
 Suppose a composite passes every test. Outside the uniform case, local conditions at the prime factors give a small rejecting base.
@@ -43,9 +59,9 @@ Either way, a composite must have a witness in the tested range.
 Topic & Reading order & Start\\
 \midrule
 Testing a number &
-\hyperref[ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea]{Passing bases and least witnesses}
+\hyperlink{def:mr-pass}{Passing bases} and \hyperref[thm:prime-pass]{witnesses}
 \(\to\) \hyperref[sec:mr-main-bounds]{main bounds}
-\(\to\) \hyperref[sec:mr-integer-cutoff]{integer test cutoffs}. Appendix~\ref{app:mr-comparator} gives the Lean declarations. & \pageref{ux5f37-mr-ux5224ux5b9aux3068ux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux306eux57faux672cux6027ux8cea}\\
+\(\to\) \hyperlink{proof:bit-simple}{cutoffs by bit length} (Table~\ref{tab:bit-counts}). Appendix~\ref{app:mr-comparator} gives the Lean declarations. & \pageref{thm:prime-pass}\\
 \addlinespace[.65em]
 Proof outline &
 \hyperref[sec:mr-proof-roadmap]{Worked tests and proof overview}
@@ -57,11 +73,12 @@ ERH and GRH &
 \addlinespace[.65em]
 Quadratic bound &
 \hyperref[thm:G]{Quadratic bound}
-\(\to\) \hyperref[sec:mr-spline-global]{refined spline across the three ranges}
+\(\to\) \hyperref[sec:mr-spline-global]{refined spline}
+\(\to\) \hyperref[cor:mr-sinc]{sharper Chebyshev estimate}
 \(\to\) \hyperref[sec:formalization]{corresponding Lean declarations}. & \pageref{thm:G}\\
 \addlinespace[.65em]
 Logarithmic term &
-\hyperref[thm:fixed-short]{Cutoff \(B_*(L)\)} \(\to\) \hyperref[proof:fixed-band]{parity of the zero count} \(\to\) \hyperref[tab:fixed-short]{five interval checks}. & \pageref{thm:fixed-short}\\
+\hyperref[thm:fixed-short]{Cutoff \(B_*(L)\)} \(\to\) \hyperref[sec:fixed-low]{low intervals} \(\to\) \hyperref[proof:fixed-band]{parity} and \hyperref[tab:fixed-short]{five exceptions} \(\to\) \hyperref[sec:fixed-ranges]{remaining ranges}. & \pageref{thm:fixed-short}\\
 \addlinespace[.65em]
 Gaussian term &
 \hyperref[sec:mr-main-bounds]{Formula for \(F(L)\)}
