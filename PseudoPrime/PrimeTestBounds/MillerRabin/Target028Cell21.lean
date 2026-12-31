@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.PrincipalLowerCertificate
+import all PseudoPrime.PrimeTestBounds.MillerRabin.Target028Scan
 
 /-! # Uniform analytic cell 21 -/
 
@@ -116,8 +117,46 @@ def target028Cell21RowFor (n : ℕ) : LowerRow 1000 1000000 :=
 def target028Cell21Weight (n : ℕ) : ℚ :=
   ((target028Cell21RowFor n).weight : ℚ) / 1000000
 
--- Kernel reduction traverses the existing 193-row prime-power table.
--- Each selected index is matched with the finite table of endpoints.
+/-- For the last cell the two further prime powers use their own logarithms. -/
+private noncomputable def lastKeys : List ℕ :=
+  allKeys ++ [1009, 1013]
+
+/-- The last support adds precisely the two further keys to the common set.
+No endpoint after the final weight is needed. -/
+private theorem last_eq : target028Cell21Prefix = lastKeys.toFinset := by
+  ext n
+  simp only [target028Cell21Prefix, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
+    refinedEulerPrefixSet, List.mem_toFinset, lastKeys, allKeys, List.mem_append, List.mem_cons,
+    List.not_mem_nil, or_false]
+
+/-- Only the two new indices need a fresh test. Old indices are at most 1000,
+so their lookup and the original lower logarithms are unchanged. -/
+private theorem last_exact : ExactInputs target028Cell21Data lastKeys := by
+  have hc : lastKeys.IsChain (· < ·) := by decide +kernel
+  refine ⟨List.isChain_iff_pairwise.mp hc, ?_⟩
+  intro n hn
+  rcases List.mem_append.mp hn with ho | he
+  · have hl := refinedEulerPrefixSet_le n (List.mem_toFinset.mpr ho)
+    rw [target028Cell21Data, ite_eq_right (ne_of_lt (Nat.lt_of_le_of_lt hl (by decide))),
+      ite_eq_right (ne_of_lt (Nat.lt_of_le_of_lt hl (by decide)))]
+    exact all_exact.2 n ho
+  · rcases List.mem_cons.mp he with he | he
+    · subst n
+      decide +kernel
+    · have hn' := List.mem_singleton.mp he
+      subst n
+      decide +kernel
+
+/-- One integer certificate supplies the first valid row and the rational
+lower bound for cell 21. The source table and the default are unchanged. -/
+private theorem cell21_checked :
+    CellResult 1015 target028Cell21Data target028Cell21Prefix target028Cell21Rows
+      ⟨1015, 1015, 0, -2, 2, 2838, 31860, 58542634, 2793⟩ (40643 / 5000) := by
+  exact
+    cell_result 1015 target028Cell21Data target028Cell21Rows
+      ⟨1015, 1015, 0, -2, 2, 2838, 31860, 58542634, 2793⟩ (40643 / 5000) 8128665879840977 last_eq
+      last_exact (by decide +kernel) (by decide +kernel)
+
 /-- Each retained prime power has a checked endpoint and a valid monotone range. -/
 theorem target028_cell21_select :
     ∀ n ∈ target028Cell21Prefix,
@@ -125,16 +164,14 @@ theorem target028_cell21_select :
         target028Cell21RowFor n ∈ target028Cell21Rows ∧
         n ≤ (target028Cell21RowFor n).b ∧
         (11 ≤ n ∨ n = (target028Cell21RowFor n).b) ∧ (target028Cell21RowFor n).cut = 1015 := by
-  decide +kernel
+  exact cell21_checked.1
 
--- The selected rational contributions are reduced by the kernel.
--- The prefix uses the previously checked prime-power logarithm data.
 /-- The rational principal prefix exceeds the cell's lower endpoint. -/
 theorem target028_cell21_sum_check :
     (40643 / 5000 : ℚ) <
       ∑ n ∈ target028Cell21Prefix,
         refinedPsiLower n (target028Cell21Data n) * target028Cell21Weight n := by
-  decide +kernel
+  exact cell21_checked.2
 
 set_option maxRecDepth 2000 in
 -- Applying the certified prime-power prefix exceeds the default recursion depth.
