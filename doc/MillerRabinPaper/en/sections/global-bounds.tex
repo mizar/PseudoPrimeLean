@@ -454,7 +454,7 @@ Lemma~\ref{lem:witness-to-criterion}. The strict version follows from
 \end{proof}
 The extra hypothesis is discharged here by a published theorem.
 It remains explicit in the cited Lean statements. Neither this corollary
-nor Corollary~\ref{cor:mr-sinc} is one of the five Comparator criteria.
+nor Corollary~\ref{cor:mr-sinc} is one of the six Comparator criteria.
 
 \subsection{Passing from witnesses to primality}
 \label{ux7d20ux6570ux5224ux5b9aux540cux5024ux3078ux306eux79fbux884c}
@@ -545,10 +545,9 @@ satisfies \(2^{k-1}<n\). Write \(L_k=k\log 2\).
 \begin{paperproposition}[Primality criterion by bit length]\label{prop:bit-criterion}\hypertarget{proof:bit-simple}{}
 Let \(k\) be a natural number and \(n\) an odd integer with \(2^{k-1}<n<2^k\). Put
 \[
- V_k=\left\lfloor\max\{2,0.13\,k^2\}\right\rfloor
-    =\max\left\{2,\left\lfloor\frac{13k^2}{100}\right\rfloor\right\}.
+ V_k=\max\{2,\lfloor 0.13\,k^2\rfloor\}.
 \]
-Then
+Then \(0.13\,k^2<n\), \(V_k<n\), and
 \[
  \bigl(\forall\text{ prime }p\le V_k,\ \operatorname{Pass}(n,p)\bigr)
  \quad\Longleftrightarrow\quad n\text{ is prime}.
@@ -556,24 +555,50 @@ Then
 \end{paperproposition}
 
 \begin{proof}
-The hypotheses imply \(k\ge2\) and \(n>1\).
-Suppose first that \(n\) passes at every prime base through \(V_k\).
-We have \(L=\log n<L_k\). The \hyperlink{proof:rational-log-certificate}{rational
-logarithm bounds} give \(0.6931471805<\log2<0.6931471806\), so
-for \(d=\MRQuadraticCoefficient\) we have
-\[
- 0.1297517539<d(\log 2)^2<0.1297517540<0.13.
-\]
-Thus \(B_d(L)\le\max\{2,0.13\,k^2\}\), and every prime through \(B_d(L)\)
-is at most \(V_k\). The external theorem in Section~\ref{sec:grh-external}
-supplies GRH, so Main Theorem~\ref{thm:I} implies that \(n\) is prime.
+For \(k=0,1\) the open interval contains no integer. Thus \(k\ge2\), and the lower bound gives \(n>1\).
+For every integer \(j\ge0\) we have \(j^2+2\le 2\cdot 2^j\).
+Equality holds at \(j=0\), and the induction step follows from
+\(2(j^2+2)-((j+1)^2+2)=(j-1)^2\ge0\).
+Taking \(j=k\) gives \(k^2<4\cdot 2^{k-1}\), and hence
+\(13k^2<52\cdot 2^{k-1}<100n\). Dividing by 100 gives
+\(0.13\,k^2<n\) even before rounding down. Also \(2<n\) since
+\(n>1\) is odd, so \(V_k<n\).
 
-Conversely, let \(n\) be prime. For \(k=2,3\) we have \(V_k=2<n\).
-At \(k=4\), \(0.13\,k^2=2.08<2^{k-1}\). Since \((k+1)^2/k^2\le25/16<2\)
-for \(k\ge4\), induction gives \(V_k<2^{k-1}<n\) throughout this range.
-Hence \(n\nmid p\) for each prime \(p\le V_k\), so
-Theorem~\ref{thm:prime-pass} gives \(\operatorname{Pass}(n,p)\).
+Suppose that \(n\) passes at every prime base through \(V_k\).
+Put \(d=\MRQuadraticCoefficient\) and \(r=0.6931471808\).
+The bound \(\log 2<r\) used in Lean (\lean|Real.log_two_lt_d9|) and \(n<2^k\)
+give \(0\le L=\log n<L_k=k\log2<kr\).
+Rounding \(d\) and \(r\) up to four decimal places gives
+\[
+ d r^2<0.2701\cdot(0.6932)^2=0.129790137424<0.13.
+\]
+Hence \(100dL^2\le 100d r^2 k^2<13k^2\).
+Every prime \(p\le B_d(L)\) therefore satisfies \(p\le2\) or \(100p\le13k^2\).
+In the second case, since \(p\) is an integer,
+\(p\le\lfloor 0.13\,k^2\rfloor=\lfloor 13k^2/100\rfloor\).
+Thus \(p\le V_k\) in either case.
+The external theorem in Section~\ref{sec:grh-external} supplies GRH,
+so Main Theorem~\ref{thm:I} implies that \(n\) is prime.
+
+Conversely, if \(n\) is prime, every prime \(p\le V_k\) satisfies
+\(0<p<n\), so \(n\nmid p\). Theorem~\ref{thm:prime-pass} gives \(\operatorname{Pass}(n,p)\).
 \end{proof}
+
+Appendix~\ref{app:mr-bit-cutoff} gives the Lean statement and proof of
+the equivalence in Proposition~\ref{prop:bit-criterion}. The sharper
+\hyperlink{proof:rational-log-certificate}{rational bounds}
+\(0.6931471805<\log2<0.6931471806\) give
+\(0.1297517539<d(\log 2)^2<0.1297517540\).
+
+\paragraph{Why both bounds on the bit length matter}
+Drop \(n<2^k\) and take \(k=4\) for \(n=2047=23\cdot89\) from
+Example~\ref{ex:bit-11}. Then \(2^3<n\), but \(V_4=2\).
+Since \(2^{11}\equiv1\pmod{2047}\), we have
+\(2^{1023}=(2^{11})^{93}\equiv1\pmod{2047}\), so this composite passes
+at the only tested base, \(2\).
+Conversely, drop \(2^{k-1}<n\) and take \(n=3\), \(k=5\).
+Then \(3<2^5\), but \(V_5=3\), so the prime \(3\) fails at base \(3\)
+by Theorem~\ref{thm:prime-pass}.
 
 \paragraph{Tests and modular multiplications}
 Computing \(V_k\) takes only integer arithmetic. A full run over prime

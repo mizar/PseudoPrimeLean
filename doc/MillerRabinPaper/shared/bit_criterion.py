@@ -6,7 +6,7 @@ from math import gcd, isqrt
 
 
 def cutoff(k):
-    """Floor of max(2, 0.13 k^2) for a k-bit input."""
+    """Return max(2, floor(0.13 k^2)) by natural-number division."""
     if k < 2:
         raise ValueError("k must be at least 2")
     return max(2, 13 * k * k // 100)

@@ -1,6 +1,7 @@
 \section{判定定理のLean宣言と認証入力}\label{gaussian-ux88dcux6b63ux5f62ux306eux672aux8a3cux660eux306e-lean-ux76eeux6a19}\label{app:mr-comparator}
 
-現行の比較課題の解答から五つの判定定理を掲載する。まず OAI の定理からライブラリの GRH を導き、各証明で同じ引数を渡す。\cite{R13,MROAI}
+比較課題の解答から六つの判定定理を掲載する。OAIの定理からライブラリのGRHを導き、
+ビット長による判定では主定理~\ref{thm:I}を通じてこの結果を使う。\cite{R13,MROAI}
 
 \subsection{公開比較課題における定義}\hypertarget{proof:opening-lean-statements}{}
 最初の補題は解答内でのみ使う。続く強 Miller--Rabin テストの通過条件は出題と解答で共通である。
@@ -19,6 +20,29 @@
 \subsection{係数 \MRQuadraticCoefficient{} による全域判定（主定理~\ref{thm:I}）}\label{app:mr-quadratic}
 
 \PaperLeanSnippet{prime_millerRabin_027006127589021_criterion}
+
+\Needspace{12\baselineskip}
+\subsection{ビット長による整数上限（命題~\ref{prop:bit-criterion}）}\label{app:mr-bit-cutoff}
+公開定理の結論は命題~\ref{prop:bit-criterion}の同値である。
+\lean|hk1| から \(1\le 2^{k-1}<n\) が従う。
+自然数の除算 \(k\cdot k\cdot 13\,/\,100\) の値は \(\lfloor0.13\,k^2\rfloor\) である。
+\PaperLeanSnippet{prime_millerRabin_criterion_of_lt_two_pow}
+
+\paragraph{通過から素数性へ}
+解答~\cite{R13}の補題 \lean|log_le_of_lt_two_pow| は \lean|hk| から
+\(\log n\le k\cdot0.6931471808\) を導く。
+\lean|base_le_bit_cutoff| はこの評価を二乗し、\(p\le d(\log n)^2\) なら
+\(100p\le13k^2\) を得る。\lean|Nat.le_div_iff_mul_le| により、
+これは \(p\le\lfloor13k^2/100\rfloor\) と同値である。
+\(p\le2\) の場合と合わせると、主定理~\ref{thm:I}の要求する素数底をすべて検査したことになる。
+
+\paragraph{素数性から通過へ}
+\lean|bit_square_bound| は \(k^2+2\le2\cdot2^k\) を整数の不等式として帰納法で示す。
+\lean|bit_bound_lt| はこれと \lean|hk1| から \(13k^2<100n\) を得て、
+\lean|Nat.div_lt_iff_lt_mul| により \(\lfloor13k^2/100\rfloor<n\) を導く。
+\lean|bit_cutoff_lt| は奇数性 \lean|ho| と \(1<n\) から得る \(2<n\) を合わせて \(V_k<n\) を示す。
+従って、素数 \(p\le V_k\) は \(n\nmid p\) を満たし、
+付録~\ref{app:mr-prime-proof}の通過定理が使える。
 
 \subsection{対数\MRQuarterLimit{}までの四分の一判定}\label{app:mr-quarter-cutoff}
 
@@ -50,21 +74,26 @@
 \lean|pow_two_adic_eq_one_or_neg_one| は、体の元 \(x\) が \(x^{2^s}=1\) を満たすとき、\(x=1\) か、ある \(j<s\) で \(x^{2^j}=-1\) になることを \(s\) の帰納法で示す。\(s=0\) なら \(x=1\) である。\(s+1\) の段階では \(y=x^{2^s}\) とおくと \(y^2=1\) となる。Mathlib の \lean|mul_self_eq_one_iff| により \(y=1\) または \(y=-1\) である。\(y=1\) の枝は \(s\) の帰納法の仮定を使い、\(y=-1\) の枝は \(j=s\) を選ぶ。Leanでは \lean|List.mem_range| で反復回数の条件を \(j<s\) の形に直す。この補題を\hyperlink{proof:mr-prime-support}{互いに素な底の通過証明}で \(x=a^d\) に適用する。
 
 
+\Needspace{19\baselineskip}
 \subsection{公理依存と外部カーネルの検査}\label{app:mr-audit-target}
 
-対象モジュールは \lean|ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution| である。現行の五定理の公理依存を調べるコマンドを以下に示す。先頭の定理は、底を9とする対数を用いた上限 \(2(\log_9 n)^2\) による判定であり、続く四つが本稿の主要な判定定理である。第~\ref{sec:formalization}節に公理依存と検証の範囲を示す。\cite{R13}
+底9の対数による判定、四つの主定理、命題~\ref{prop:bit-criterion}に対応する
+計六定理の公理依存を、次のコマンドで出題設定の順に表示する。第~\ref{sec:formalization}節に検査記録の範囲を示す。\cite{R13}
 
 \begin{leancode}
 import ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution
 
-#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_log_nine_criterion
-#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_025_L67909025_criterion
-#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027007_gaussian_criterion
-#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027006127589021_criterion
-#print axioms ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_fixedShort_criterion
+namespace ComparatorChallenges.PrimeMillerRabinWitness
+#print axioms prime_millerRabin_log_nine_criterion
+#print axioms prime_millerRabin_027007_gaussian_criterion
+#print axioms prime_millerRabin_027006127589021_criterion
+#print axioms prime_millerRabin_criterion_of_lt_two_pow
+#print axioms prime_millerRabin_025_L67909025_criterion
+#print axioms prime_millerRabin_fixedShort_criterion
+end ComparatorChallenges.PrimeMillerRabinWitness
 \end{leancode}
 
-五定理の定理文を出題と解答の間で照合し、Leanが書き出す証明項を外部カーネルでも検査するには、
+六つの定理文を出題と解答の間で照合し、Leanが書き出す証明項を外部カーネルでも検査するには、
 \texttt{bubblewrap} が動作するLinuxまたはWSLで、リポジトリのルートから次を実行する。
 
 \begin{verbatim}

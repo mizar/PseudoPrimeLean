@@ -22,6 +22,7 @@
     "prime_millerRabin_log_nine_criterion",
     "prime_millerRabin_027007_gaussian_criterion",
     "prime_millerRabin_027006127589021_criterion",
+    "prime_millerRabin_criterion_of_lt_two_pow",
     "prime_millerRabin_025_L67909025_criterion",
     "prime_millerRabin_fixedShort_criterion"
   ]

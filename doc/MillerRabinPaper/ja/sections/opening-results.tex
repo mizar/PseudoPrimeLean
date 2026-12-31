@@ -17,6 +17,7 @@ OAIの定理からこの仮定を導く。\cite{MROAI,R13}
 全域 & \(B_*(L)\)（対数補正） & 主定理~\ref{thm:fixed-short} & 形式化済み\\
 \(L\le\MRQuarterLimit{}\) & \(\max\{2,L^2/4\}\) & 主定理~\ref{thm:mr-quarter-criterion} & 形式化済み\\
 全域 & \(2(\log_9 n)^2\) & 付録~\ref{app:mr-log-nine} & 形式化済み\\
+\(2^{k-1}<n<2^k\) & \(V_k=\max\{2,\lfloor 0.13\,k^2\rfloor\}\) & 命題~\ref{prop:bit-criterion} & 形式化済み\\
 \midrule
 全域 & \(\max\{2,\MRSincCoefficient L^2\}\) & 系~\ref{cor:mr-sinc} & 未形式化\\
 \(L\le\MRConditionalFiniteLimit{}\) & \(\max\{2,0.27L^2\}\) & 系~\ref{cor:mr-027-buthe} & 未形式化\\
@@ -24,8 +25,8 @@ OAIの定理からこの仮定を導く。\cite{MROAI,R13}
 \end{tabular}
 \end{center}
 
-表の上五行はLeanの公開Comparator定理に対応する。
-系~\ref{cor:mr-sinc}と系~\ref{cor:mr-027-buthe}は紙上で証明したが、いずれもLeanでは形式化していない。
+上の六つの判定はLeanで形式化した（付録~\ref{app:mr-comparator}）。
+系~\ref{cor:mr-sinc}と系~\ref{cor:mr-027-buthe}は未形式化である。
 
 \paragraph{上限の選び方}
 \(k\) を自然数とし、\(2^{k-1}<n<2^k\) を満たす奇数 \(n\) を取る。

@@ -17,6 +17,7 @@ All \(n\) & \(F(L)\) (Gaussian correction) & Main Theorem~\ref{thm:J} & Formaliz
 All \(n\) & \(B_*(L)\) (logarithmic correction) & Main Theorem~\ref{thm:fixed-short} & Formalized\\
 \(L\le\MRQuarterLimit\) & \(\max\{2,L^2/4\}\) & Main Theorem~\ref{thm:mr-quarter-criterion} & Formalized\\
 All \(n\) & \(2(\log_9 n)^2\) & Appendix~\ref{app:mr-log-nine} & Formalized\\
+\(2^{k-1}<n<2^k\) & \(V_k=\max\{2,\lfloor 0.13\,k^2\rfloor\}\) & Proposition~\ref{prop:bit-criterion} & Formalized\\
 \midrule
 All \(n\) & \(\max\{2,\MRSincCoefficient L^2\}\) & Corollary~\ref{cor:mr-sinc} & Not formalized\\
 \(L\le\MRConditionalFiniteLimit\) & \(\max\{2,0.27L^2\}\) & Corollary~\ref{cor:mr-027-buthe} & Not formalized\\
@@ -24,9 +25,7 @@ All \(n\) & \(\max\{2,\MRSincCoefficient L^2\}\) & Corollary~\ref{cor:mr-sinc} &
 \end{tabular}
 \end{center}
 
-The first five rows correspond to public Lean Comparator theorems.
-We prove Corollaries~\ref{cor:mr-sinc} and~\ref{cor:mr-027-buthe} on paper.
-Neither corollary has been formalized in Lean.
+Appendix~\ref{app:mr-comparator} gives the six Lean criteria. Corollaries~\ref{cor:mr-sinc} and~\ref{cor:mr-027-buthe} are proved only on paper.
 
 \paragraph{Choosing a cutoff}
 Let \(k\) be a natural number and \(n\) an odd integer with \(2^{k-1}<n<2^k\).

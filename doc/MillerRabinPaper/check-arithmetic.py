@@ -146,7 +146,7 @@ LOG2_GRID = log_interval(2)
 
 
 def simple_cutoff(k):
-    """Floor of max(2, 0.13 k^2), computed without floating point."""
+    """Return max(2, floor(0.13 k^2)) using integer arithmetic."""
     if k < 2:
         raise ValueError("The bit length of n > 1 must be at least 2")
     return max(2, 13*k*k//100)
@@ -158,8 +158,20 @@ def check_bit_switches():
     assert lo < log2[0] < log2[1] < hi
     d = F(bounds["QuadraticCoefficient"])
     assert F("0.1297517539") < d*lo**2 < d*hi**2 < F("0.1297517540") < F(13, 100)
+    # The Lean proof uses the weaker upper endpoint from Real.log_two_lt_d9.
+    lean_upper = F("0.6931471808")
+    assert hi < lean_upper and 100*d*lean_upper**2 < 13
+    # Proposition 9.1 rounds both factors upward for a short exact check.
+    assert d < F("0.2701") and lean_upper < F("0.6932")
+    assert F("0.2701") * F("0.6932")**2 == F("0.129790137424") < F(13, 100)
     assert simple_cutoff(2) == simple_cutoff(3) == 2
-    assert 2 < F(13, 100)*4**2 == F("2.08") < 2**3 and F(5, 4)**2 < 2
+    # For k ≥ 2 the induction k² + 2 ≤ 2·2^k gives k² < 4·2^(k−1).
+    assert 4*13 < 100
+    for k in range(2, 2049):
+        assert k*k + 2 <= 2 * 2**k
+        assert 13*k*k < 52 * 2**(k-1) < 100 * 2**(k-1)
+        assert simple_cutoff(k) <= 2**(k-1)
+        assert 100*(13*k*k//100) <= 13*k*k < 100*(13*k*k//100 + 1)
     labels, intervals, start = [], [], 2
     for label, k, a, b in BIT_SWITCHES:
         assert start <= k and k*hi < a <= b < (k+1)*lo
@@ -516,6 +528,11 @@ def check_small_odd_inputs(sieve, passes):
     assert run(3) == (None, 1, 0)
     assert run(2039) == (None, 6, 102)
     assert run(2047) == (3, 2, 36)
+    # Drop one bound on k at a time. The implementation always uses the true length.
+    assert 2**3 < 2047 == 23*89 and 2047 >= 2**4
+    assert program["bases"](4) == (2,) and passes(2047, 2)
+    assert 3 < 2**5 and 2**4 >= 3 and sieve[3]
+    assert program["bases"](5) == (2, 3) and passes(3, 2) and not passes(3, 3)
     for invalid in (-3, 0, 1, 2, 4):
         try:
             run(invalid)
@@ -1165,7 +1182,10 @@ if __name__ == "__main__":
             last = BIT_SWITCHES[-1][1]
             for k in range(2, last+1):
                 _, certified = cutoff_for_bits(k)
-                assert certified <= simple_cutoff(k), k
+                # The smallest admissible odd n is 2^(k-1) + 1.
+                minimum = (1 << (k-1)) + 1
+                assert 13*k*k < 100*minimum, k
+                assert certified <= simple_cutoff(k) < minimum, k
             print(f"OK: unique floors for all {last-1} lengths from 2 to {last} bits")
         sys.exit(0)
     for check in (check_chebyshev, check_cutoff_switches, check_bit_counts, check_sequence_examples,

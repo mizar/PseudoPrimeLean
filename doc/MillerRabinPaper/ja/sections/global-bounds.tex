@@ -349,7 +349,7 @@ Bütheの定理2の式(1.5)によれば、\(11<X\le10^{19}\) で
 厳密不等式は同じ評価を \lean|refined_strict_witness_027_of_psi| に適用して得る。\cite{MRRefinedFinite027}
 \end{proof}
 この系では、引用したLean定理が明示的に仮定する片側評価を文献の定理から紙上で導いた。
-この系と系~\ref{cor:mr-sinc}は、いずれもComparatorの五つの判定定理には含まれない。
+この系と系~\ref{cor:mr-sinc}は、いずれもComparatorの六つの判定定理には含まれない。
 
 \subsection{素数判定同値への移行}\label{ux7d20ux6570ux5224ux5b9aux540cux5024ux3078ux306eux79fbux884c}\label{proof:main-13}
 
@@ -422,10 +422,9 @@ Gaussian補正付き上限を使う場合は、\(0\le L_-\le\log n\le L_+\) を�
 \begin{paperproposition}[ビット長による素数判定]\label{prop:bit-criterion}\hypertarget{proof:bit-simple}{}
 \(k\) を自然数とし、\(2^{k-1}<n<2^k\) を満たす奇数 \(n\) を取る。
 \[
- V_k=\left\lfloor\max\{2,0.13\,k^2\}\right\rfloor
-    =\max\left\{2,\left\lfloor\frac{13k^2}{100}\right\rfloor\right\}
+ V_k=\max\{2,\lfloor 0.13\,k^2\rfloor\}
 \]
-とおくと、次の同値が成り立つ。
+とおく。\(0.13\,k^2<n\) かつ \(V_k<n\) であり、次の同値が成り立つ。
 \[
  \bigl(\forall\text{ 素数 }p\le V_k,\ \operatorname{Pass}(n,p)\bigr)
  \quad\Longleftrightarrow\quad n\text{ は素数}.
@@ -433,23 +432,45 @@ Gaussian補正付き上限を使う場合は、\(0\le L_-\le\log n\le L_+\) を�
 \end{paperproposition}
 
 \begin{proof}
-仮定より \(k\ge2\) かつ \(n>1\) である。まず、\(V_k\) 以下のすべての素数底で通過したとする。
-\(L=\log n<L_k\) であり、\hyperlink{proof:rational-log-certificate}{対数の有理評価}から
-\(0.6931471805<\log2<0.6931471806\) なので、\(d=\MRQuadraticCoefficient\) に対して
-\[
- 0.1297517539<d(\log 2)^2<0.1297517540<0.13.
-\]
-従って \(B_d(L)\le\max\{2,0.13\,k^2\}\) であり、\(B_d(L)\) 以下の素数はすべて
-\(V_k\) 以下である。第~\ref{sec:grh-external}節の外部定理からGRHを得て、
-主定理~\ref{thm:I}を適用すると、\(n\) は素数である。
+\(k=0,1\) では両端の間に整数がないので \(k\ge2\) であり、下端の仮定から \(n>1\) が従う。
+任意の整数 \(j\ge0\) に対して \(j^2+2\le 2\cdot 2^j\) が成り立つ。
+実際、\(j=0\) では等号であり、
+\(2(j^2+2)-((j+1)^2+2)=(j-1)^2\ge0\) から帰納法で従う。
+\(j=k\) とすると \(k^2<4\cdot 2^{k-1}\) なので、
+\(13k^2<52\cdot 2^{k-1}<100n\) となる。100で割ると、切り捨てる前から
+\(0.13\,k^2<n\) である。奇数 \(n>1\) では \(2<n\) でもあるから \(V_k<n\) を得る。
 
-逆に \(n\) が素数だとする。\(k=2,3\) では \(V_k=2<n\) である。
-\(k=4\) では \(0.13\,k^2=2.08<2^{k-1}\) であり、
-\(k\ge4\) では \((k+1)^2/k^2\le25/16<2\) なので、
-帰納的に \(V_k<2^{k-1}<n\) が従う。
-従ってどの素数 \(p\le V_k\) に対しても \(n\nmid p\) であり、
-定理~\ref{thm:prime-pass}から \(\operatorname{Pass}(n,p)\) が従う。
+\(n\) が \(V_k\) 以下のすべての素数底で通過すると仮定する。
+\(d=\MRQuadraticCoefficient\)、\(r=0.6931471808\) とおく。
+Leanで用いる \(\log 2<r\)（\lean|Real.log_two_lt_d9|）と \(n<2^k\) から
+\(0\le L=\log n<L_k=k\log2<kr\) を得る。
+係数は \(d<0.2701\)、\(r<0.6932\) と切り上げても
+\[
+ d r^2<0.2701\cdot(0.6932)^2=0.129790137424<0.13
+\]
+を満たす。よって \(100dL^2\le 100d r^2 k^2<13k^2\) である。
+従って、素数 \(p\le B_d(L)\) は \(p\le2\) または \(100p\le13k^2\) を満たす。
+後者では \(p\) が整数なので
+\(p\le\lfloor 0.13\,k^2\rfloor=\lfloor 13k^2/100\rfloor\) である。
+いずれの場合も \(p\le V_k\) となる。
+第~\ref{sec:grh-external}節の外部定理からGRHを得て、主定理~\ref{thm:I}を適用すると \(n\) は素数である。
+
+逆に \(n\) が素数なら、素数 \(p\le V_k\) に対し \(0<p<n\) だから \(n\nmid p\) である。
+定理~\ref{thm:prime-pass}により \(\operatorname{Pass}(n,p)\) が従う。
 \end{proof}
+
+付録~\ref{app:mr-bit-cutoff}に、この判定の同値を述べるLeanの定理とその証明を示す。
+なお、\hyperlink{proof:rational-log-certificate}{対数の有理評価}で
+\(0.6931471805<\log2<0.6931471806\) を使うと
+\(0.1297517539<d(\log 2)^2<0.1297517540\) まで絞れる。
+
+\paragraph{ビット長の条件が果たす役割}
+上端の条件 \(n<2^k\) を外し、例~\ref{ex:bit-11}の \(n=2047=23\cdot89\) に
+\(k=4\) を使うと、\(2^3<n\) だが \(V_4=2\) である。
+\(2^{11}\equiv1\pmod{2047}\) なので \(2^{1023}=(2^{11})^{93}\equiv1\pmod{2047}\) となり、
+唯一の底 \(2\) でこの合成数は通過する。
+一方、下端の条件 \(2^{k-1}<n\) を外して \(n=3\)、\(k=5\) とすると、
+\(3<2^5\) だが \(V_5=3\) である。素数 \(3\) は底 \(3\) で棄却される（定理~\ref{thm:prime-pass}）。
 
 \paragraph{検査回数と法 \(n\) での乗算回数}
 \(V_k\) は整数演算だけで求まる。素数だけを底に選べば、途中で棄却しない場合の検査回数は

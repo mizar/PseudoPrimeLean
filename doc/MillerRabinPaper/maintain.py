@@ -242,6 +242,27 @@ def interval_table():
     return "\\newcommand{\\PaperCoefficientRows}{%\n" + "\n".join(lines) + "\n}\n"
 
 
+def check_bit_lemmas(source, theorem, coefficient):
+    """Check the two proof paths described in Appendix D.5 in the committed solution."""
+    dependencies = {
+        "log_le_of_lt_two_pow": ("0.6931471808", "Real.log_two_lt_d9"),
+        "base_le_bit_cutoff": (coefficient, "log_le_of_lt_two_pow", "Nat.le_div_iff_mul_le"),
+        "bit_square_bound": ("(k : ℤ) ^ 2 + 2 ≤ 2 * 2 ^ k",),
+        "bit_bound_lt": ("bit_square_bound", "Nat.div_lt_iff_lt_mul"),
+        "bit_cutoff_lt": ("bit_bound_lt",),
+    }
+    helpers = declarations(source, dependencies)
+    for name, terms in dependencies.items():
+        body = "".join(helpers[name].split())
+        for term in terms:
+            if "".join(term.split()) not in body:
+                raise ValueError(f"Appendix D.5: {name} no longer uses {term}")
+    for name in ("prime_millerRabin_027006127589021_criterion", "base_le_bit_cutoff",
+                 "bit_cutoff_lt", "strongMillerRabin_of_prime_of_not_dvd"):
+        if name not in theorem:
+            raise ValueError(f"Proposition 9.1 no longer uses {name}")
+
+
 def generated_files():
     check_fixed_short_table()
     check_one_fifth_table()
@@ -257,25 +278,36 @@ def generated_files():
     if config["theorem_names"] != [f'{config["solution_module"].rsplit(".", 1)[0]}.{n}'
                                    for n in declarations_to_print]:
         raise ValueError("Paper criteria differ from the Comparator configuration")
-    solution = declarations(read(SOLUTION), names)
+    source = read(SOLUTION)
+    solution = declarations(source, names)
     criterion = declarations(read(CRITERION), names)
     for name in names:
         solution_claim = solution[name].split(":= by", 1)[0]
         criterion_claim = criterion[name].split(":= by", 1)[0]
         if re.sub(r"\s+", "", solution_claim) != re.sub(r"\s+", "", criterion_claim):
             raise ValueError(f"Criterion and solution differ for {name}")
+    bit = "prime_millerRabin_criterion_of_lt_two_pow"
+    bit_claim = (
+        f"theorem {bit} {{n k : ℕ}} (hk1 : 2 ^ (k - 1) < n) (hk : n < 2 ^ k) (ho : Odd n) : "
+        "(∀ p : ℕ, p.Prime → p ≤ max 2 (k * k * 13 / 100) → IsStrongMillerRabinProbablePrime n p) ↔ "
+        "n.Prime"
+    )
+    if "".join(solution[bit].split(":= by", 1)[0].split()) != "".join(bit_claim.split()):
+        raise ValueError("Proposition 9.1 differs from the Lean bit-length criterion")
     for theorem, expected in (
-        (declarations_to_print[1], ("GaussianCoefficient", "GaussianAmplitude", "GaussianScale")),
-        (declarations_to_print[2], ("QuadraticCoefficient",)),
-        (declarations_to_print[3], ("QuarterLimit", "QuarterCoefficient")),
-        (declarations_to_print[4], ("FixedFloor", "FixedLimit", "FixedAmplitude", "FixedScale")),
+        ("prime_millerRabin_027007_gaussian_criterion",
+         ("GaussianCoefficient", "GaussianAmplitude", "GaussianScale")),
+        ("prime_millerRabin_027006127589021_criterion", ("QuadraticCoefficient",)),
+        ("prime_millerRabin_025_L67909025_criterion", ("QuarterLimit", "QuarterCoefficient")),
+        ("prime_millerRabin_fixedShort_criterion", ("FixedFloor", "FixedLimit", "FixedAmplitude", "FixedScale")),
     ):
         statement = solution[theorem].split(":= by", 1)[0]
         compact_statement = re.sub(r"\s+", "", statement)
         for key in expected:
             if bounds[key] not in compact_statement:
                 raise ValueError(f"{theorem} no longer agrees with {key}")
-    solution.update(declarations(read(SOLUTION), ["grh"]))
+    check_bit_lemmas(source, solution[bit], bounds["QuadraticCoefficient"])
+    solution.update(declarations(source, ["grh"]))
     solution.update(chebyshev_excerpts())
     forms = PROJECT / "PseudoPrime/AnalyticNumberTheory/GRH/EquivalentForms.lean"
     solution.update(declarations(read(forms), ["DirichletLZerosOnLine", "oaiTrivialZeros", "OAIGRH"]))
