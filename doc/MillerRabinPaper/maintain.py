@@ -386,18 +386,57 @@ def revisions(generated):
     return result
 
 
+def check_figures():
+    """Redraw every published plot without replacing the distributed vector files."""
+    from importlib import import_module
+    import os
+    import sys
+    from tempfile import TemporaryDirectory
+
+    figures = ROOT / "figures"
+    directory = PROJECT / ".tmp"
+    directory.mkdir(exist_ok=True)
+    sys.path.insert(0, str(figures))
+    stale = []
+    with TemporaryDirectory(prefix="mr-figures-", dir=directory) as name:
+        target = Path(name)
+        os.environ.setdefault("MPLCONFIGDIR", str(target / "matplotlib"))
+        for stem in ("gaussian_bounds", "oeis_mr_bounds", "low_mr_envelope", "coefficient_intervals"):
+            import_module("plot_" + stem).main(target)
+            for suffix in (".svg", ".pdf"):
+                output = target / (stem + suffix)
+                saved = figures / output.name
+                if not saved.is_file():
+                    stale.append(saved.name)
+                    continue
+                if suffix == ".svg":
+                    same = saved.read_text(encoding="utf-8") == output.read_text(encoding="utf-8")
+                else:
+                    same = saved.read_bytes() == output.read_bytes()
+                if not same:
+                    stale.append(saved.name)
+    if stale:
+        raise SystemExit("Figure output differs: " + ", ".join(stale))
+    print("All four pairs of PDF and SVG figures agree with the plotting scripts.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--generate", action="store_true")
     mode.add_argument("--check-generated", action="store_true",
                       help="check generated files without changing or certifying the human review record")
+    mode.add_argument("--check-figures", action="store_true",
+                      help="redraw the four figures under .tmp and compare both PDF and SVG")
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--record-review", action="store_true")
     parser.add_argument("--section", action="append", default=[])
     args = parser.parse_args()
     if args.section and not args.record_review:
         parser.error("--section requires --record-review")
+    if args.check_figures:
+        check_figures()
+        return
     files = generated_files()
     if args.generate:
         for path, source in files.items():

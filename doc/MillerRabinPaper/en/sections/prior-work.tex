@@ -195,7 +195,7 @@ Connects direct witnesses from prime factors to local subgroup estimates\\
 
 \subsection{Low-range finite computations: A006945 and A014233}\label{ux4f4eux57dfux306eux6709ux9650ux8a08ux7b97ux3068ux306eux6bd4ux8f03a006945-ux3068-a014233}\label{sec:sequence-comparison}
 
-Use OEIS A006945 and A014233 for low-range numerical comparison. Let \(p_k\) be the \(k\)-th prime. We write \(M_k\) for the threshold denoted by \(\psi_k\) in the literature, reserving \(\psi(x)\) for the Chebyshev function. \cite{O1,O2}
+Use OEIS A006945 and A014233 for low-range numerical comparison. Let \(p_k\) be the \(k\)-th prime. We write \(M_k\) for the threshold denoted by \(\psi_k\) in the literature, reserving \(\psi(x)\) for the Chebyshev function~\cite{O1,O2}.
 \begin{equation}
 M_k=\min\left\{n:\begin{array}{l}
  n\text{ is odd composite},\\
@@ -208,7 +208,7 @@ A006945 gives the least odd composite requiring \emph{at least} the specified nu
  \mathrm{A006945}(1)=9,\qquad
  \mathrm{A006945}(k+1)=M_k\quad(k\ge1).
 \end{equation}
-Thus the two sequences record the same thresholds with a shift in indexing. \cite{O1,O2}
+Thus the two sequences record the same thresholds with a shift in indexing~\cite{O1,O2}.
 
 \textbf{Guaranteed finite-range bounds.} Once the minimality of \(M_k\) is known, the following holds unconditionally:
 \begin{equation}
@@ -231,15 +231,26 @@ Indeed \(M_k>p_k\), since if \(M_k\le p_k\) then a proper prime divisor of \(M_k
 \begin{figure}[!hbp]
 \centering
 \includegraphics[width=\textwidth]{figures/oeis_mr_bounds.pdf}
-\caption{Cumulative maximum \(Q_{\mathrm{MR}}(N)\) from OEIS A006945 and A014233, compared with the combined GRH bound \(\min\{F(L),B_d(L),B_*(L)\}\) and \(B_d(L)\). The horizontal axis is \(L=\ln N\), and the comparison extends to the last published OEIS value. In this range \(F(L)=B_{1/4}(L)\) by Lemma~\ref{lem:gaussian-quarter-crossing}. Figure~\ref{fig:gaussian} shows the range where the Gaussian-corrected branch is active.}
+\caption{Cumulative maximum \(Q_{\mathrm{MR}}(N)\) from OEIS A006945 and A014233
+and GRH bounds, with \(L=\ln N\) and logarithmic vertical scale.
+Of Bach's Theorem~2, LLS and our three bounds, \(B_*\) is smallest
+in this range. The open diamond marks the least witness for
+\(n_0=4498414682539051\). The open square marks the cumulative maximum
+at \(N=2^{64}\) (Table~\ref{tab:mr-distribution}).}
 \label{fig:oeis-mr-bounds}
 \end{figure}
 
-\hypertarget{proof:oeis-record-steps}{}The steps in Figure~\ref{fig:oeis-mr-bounds} are determined by the least rejecting prime base \(p_j\) of each record \(m\). For \(m\le N\), \(Q_{\mathrm{MR}}(N)\ge p_j\). The smallest odd composite passing all prime bases through \(p_j\) is \(M_j\), so for \(N<M_j\) the bound \eqref{eq:oeis-threshold-bound} gives \(Q_{\mathrm{MR}}(N)\le p_j\). Thus \(Q_{\mathrm{MR}}(N)=p_j\) on \(m\le N<M_j\). At the last recorded input, combine its least rejecting prime base with the upper bound just below it to obtain the value at that point. The figure compares the minimum of the three global bounds with the quadratic bound. Both are nondecreasing as the scale grows, so they give \hyperlink{proof:gaussian-cumulative-cutoff}{cumulative upper bounds}.
+\hypertarget{proof:oeis-record-steps}{}The steps in Figure~\ref{fig:oeis-mr-bounds} are determined by the least rejecting prime base \(p_j\) of each record \(m\). For \(m\le N\), \(Q_{\mathrm{MR}}(N)\ge p_j\). The smallest odd composite passing all prime bases through \(p_j\) is \(M_j\), so for \(N<M_j\) the bound \eqref{eq:oeis-threshold-bound} gives \(Q_{\mathrm{MR}}(N)\le p_j\). Thus \(Q_{\mathrm{MR}}(N)=p_j\) on \(m\le N<M_j\). At the last recorded input, combine its least rejecting prime base with the upper bound just below it to obtain the value at that point. All three cutoffs are nondecreasing, so each gives a \hyperlink{proof:gaussian-cumulative-cutoff}{cumulative upper bound}.
+
+For the last recorded input \(L<57\). Since \(g_*(57)<0.16\) and \(g_*\)
+is increasing, the whole plot has \(B_*(L)=\max\{2,0.16L^2\}\).
+Lemma~\ref{lem:gaussian-quarter-crossing} gives \(F(L)=B_{1/4}(L)\) here.
+Thus \(B_*(L)\le F(L)\le B_d(L)<L^2<2L^2\) throughout the plot.
+Figure~\ref{fig:gaussian} compares our three cutoffs beyond this range.
 
 The strict threshold \(n<M_k\) is essential because \(n=M_k\) passes every one of the first \(k\) prime bases. To state an equivalence for primality testing, first handle the small primes up to the tested bases.
 
-The A014233 data consulted on November 25, 2026, cover \(k=1,\ldots,13\). The minimality of the listed \(M_k\) comes from the literature. The least rejecting prime bases and factorization types of these specific integers were also checked by individual computations for this paper. \cite{O2,O3,O4}
+The A014233 data consulted on November 25, 2026, cover \(k=1,\ldots,13\). The minimality of the listed \(M_k\) comes from the literature. The least rejecting prime bases and factorization types of these specific integers were also checked by individual computations for this paper~\cite{O2,O3,O4}.
 
 \begin{longtable}{@{}rrlrp{.31\linewidth}@{}}
 \caption{Least odd composites passing the first prime bases}\label{tab:mr-thresholds}\\
@@ -275,13 +286,99 @@ An A006945 index on a repeated entry can differ from the prime index of its actu
 Some thresholds repeat, as in \(M_7=M_8\) and \(M_9=M_{10}=M_{11}\). The least failing prime bases of \(341550071728321\) and \(3825123056546413051\) are 23 and 37, respectively.
 \end{paperexample}
 
-\textbf{Sources of minimality.} Earlier finite searches for strong pseudoprimes establish the small entries. Jiang--Deng establish \(M_9=M_{10}=M_{11}\), while Theorem 1.1 of Sorenson--Webster establishes \(M_{12},M_{13}\). The heuristic assumptions in the latter work concern the computational complexity of the search. Its reported minima are unconditional. \cite{O3,O4}
+\paragraph{Sources for minimality}
+Testing the odd composites through 2047 at base 2 gives \(M_1=2047\).
+Pomerance, Selfridge and Wagstaff computed \(M_2\) through \(M_4\),
+and Jaeschke computed \(M_5\) through \(M_8\)~\cite{PSW,Jaeschke,O4P}.
+Jiang and Deng established \(M_9=M_{10}=M_{11}\)~\cite{O3}. Sorenson and
+Webster verified those three entries and determined \(M_{12}\) and
+\(M_{13}\) in Theorem~1.1~\cite{O4,O4P}. Their heuristic assumptions
+concern the cost of the search. The reported minima are unconditional.
+
+Consider the 82-bit row of Table~\ref{tab:bit-counts}.
+Since \(2^{81}<M_{13}<2^{82}\), the first 13 prime bases suffice for
+odd \(n\) in \(2^{81}\le n<M_{13}\). Yet \(M_{13}\) itself passes all
+13 and first fails at the fourteenth prime, \(43\)
+(see the \hyperlink{code:sequence-checks}{appendix computation}).
+Thus these 13 primes cannot cover the full bit length.
+The 97 bases in the table suffice for that entire length by our four
+main criteria. We make no claim of minimality.
 
 A candidate \(C\) known to pass the first \(k\) bases gives \(M_k\le C\). To use \eqref{eq:oeis-threshold-bound} for every input \(n<C\), a lower bound \(C\le M_k\) is needed. The comparison here uses established minima or independently proved lower bounds \(B\le M_k\).
 
 
 
 The existence of composites passing any prescribed finite set of bases gives the record thresholds and the divergence of the cumulative maximum. Appendix~\ref{app:mr-finite-base-constructions} gives the constructions and size bounds.
+
+\Needspace{9\baselineskip}
+\paragraph{Distribution of least witnesses through 64 bits}
+Count the odd composites \(9\le n\le 2^{64}\) by the first prime base
+that rejects them. The upper endpoint is even, so its inclusion has no
+effect. Among the \(2^{63}\) positive odd integers through \(2^{64}\),
+remove \(1\) and the \(\pi(2^{64})-1\) odd primes. This leaves
+\[
+ C=2^{63}-\pi(2^{64})
+  =2^{63}-425\,656\,284\,035\,217\,743
+  =8\,797\,715\,752\,819\,558\,065
+\]
+odd composites. Baillie, Fiori and Wagstaff give the odd-prime count and
+the number of odd composites passing base \(2\)~\cite[Sections~2.1--2.2]{BFW}.
+
+Write \(p_i\) for the \(i\)th prime, \(C_i\) for the count with least
+witness \(p_i\), and \(T_i\) for the count passing the first \(i\) prime
+bases. With \(T_0=C\) we have \(C_i=T_{i-1}-T_i\).
+In Feitsma's table of base-\(2\) Fermat pseudoprimes, edited by
+Galway~\cite{FeitsmaGalway}, column~2 of the annotated file marks
+strong pseudoprimes with an \texttt{S}. It is blank for \(341\)
+and contains an \texttt{S} for \(2047\).
+
+For our count we used \mbox{\texttt{2-SPRP-2-to-64.zip}}, linked from
+Izykowski's page~\cite{SPRP64}. According to the enclosed \texttt{readme.txt},
+the list retains only the strong pseudoprimes to base \(2\) from that table. We counted \(T_1=31\,894\,014\) entries,
+so \(C_1=C-T_1\). For each entry we rechecked base \(2\) and tested
+successive primes from \(3\) until rejection. This gives \(C_i\) for
+\(i\ge2\). We rely on the source for completeness of the list.
+
+\Needspace{22\baselineskip}
+\begin{table}[!htbp]\centering\small
+\caption{Least prime witnesses for odd composites \(9\le n\le 2^{64}\)}\label{tab:mr-distribution}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\(i\) & \(p_i\) & First rejected at \(p_i\), \(C_i\) & Still passing, \(T_i\)\\
+\midrule
+\input{shared/witness-counts}\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+Since \(C_{12}=1\) and \(T_{12}=0\), we have \(Q_{\mathrm{MR}}(2^{64})=p_{12}=37\)
+(open square in Figure~\ref{fig:oeis-mr-bounds}).
+\end{table}
+
+In Table~\ref{tab:mr-distribution}, \(C_8=40\) inputs have least
+witness \(19\). The smallest is \(n_0=4498414682539051\). Here \(M_8<n_0<M_9\), so
+\(q_{\mathrm{MR}}(n_0)=19\) while \(Q_{\mathrm{MR}}(n_0)=23\).
+Since \(M_7=M_8\), the cumulative maximum in
+Figure~\ref{fig:oeis-mr-bounds} jumps directly from \(17\) to \(23\).
+Only \(M_9=M_{10}=M_{11}\) passes all prime bases through \(23\).
+The inequalities \(M_{11}<2^{64}<M_{12}\) independently give
+\(Q_{\mathrm{MR}}(2^{64})=37\).
+
+Start at base \(2\) and stop at the first rejection. Every input needs
+one test, and each input passing through \(p_i\) needs one more. Thus
+the mean number of tests is
+\[
+ \frac{\sum_{i=1}^{12}iC_i}{C}
+ =1+\frac{\sum_{i=1}^{11}T_i}{C}
+ =1+\frac{33\,546\,522}{C}.
+\]
+This average samples the odd composites uniformly. Rabin's bound
+samples bases for a fixed composite.
+
+Below \(10^6\) we also tested all \(421\,502\) odd composites found
+by a sieve. Base \(2\) rejected \(421\,456\). The remaining \(46\)
+matched the entries in the same range of the list, and base \(3\)
+rejected all of them. Section~\ref{ux77edux3044ux6570ux5024ux8a3cux660eux66f8ux3068ux6709ux9650ux8a08ux7b97} gives the verification procedure.
+\FloatBarrier
 
 \subsection{Uniform Korselt triples among Miller--Rabin records}\label{ux4e00ux69d8-korselt-ux4e09ux91cdux7a4dux3068-mr-ux306eux8a18ux9332ux4f8bux306eux63a5ux70b9}
 
@@ -293,6 +390,7 @@ They satisfy all Korselt conditions and have common valuation \(t=1\), connectin
 
 The numerical comparisons use A006945 and A014233 as finite thresholds for all odd composites, and A382791 as a sample of uniform Korselt triples. The overall worst-case records and records restricted to a type are distinguished in comparisons with analytic bounds.
 
+\Needspace{13\baselineskip}
 \subsection{Reduction to prime bases}\label{ux7d20ux6570ux5e95ux3078ux306eux9084ux5143ux306bux95a2ux3059ux308bux6ce8ux610f}
 
 In the \hyperlink{proof:base-wheel}{sieve-free test}, rejection at any base
