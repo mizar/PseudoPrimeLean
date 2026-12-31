@@ -9,7 +9,11 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPowerNumerics656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPowerNumerics656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPowerSupport656
+import Mathlib.Data.List.Chain
+import Mathlib.Data.List.Nodup
 import PseudoPrime.Analysis.ExpTaylorCap16
+import PseudoPrime.Analysis.LogTaylorInteger
+import PseudoPrime.PrimeTestBounds.MillerRabin.TablePrime
 
 /-! # Transfer of certified prime-power rows from radius 322 -/
 
@@ -110,6 +114,8 @@ private theorem shifted_row_le {r d f : ℕ} (h : PowerShift r d f) (a : PowerRo
     (shiftedCredit d f a : ℝ) / 100000000000 ≤
       4 * (quarterKernel656.summand (1 : DirichletCharacter ℂ 1) ((r : ℝ) ^ 2) (a.p ^ a.k)).re := by
   obtain ⟨hp, hk, hlog, hroot, harg, ht, he⟩ := ha
+  rw [table_prime_iff] at hp
+  rw [Analysis.rational_log_check_fast_eq] at hlog
   have hlogs := Analysis.rationalLogIntervalCheck_sound hlog
   simp only [Rat.cast_natCast, Rat.cast_div, Rat.cast_ofNat] at hlogs
   have hs := (Analysis.scaledRoot_check_iff (G := 1000) (by decide) _ _).mp hroot
@@ -128,10 +134,19 @@ private theorem shifted_row_le {r d f : ℕ} (h : PowerShift r d f) (a : PowerRo
         (div_nonneg (Nat.cast_nonneg _) (by norm_num only)) hlogs.1 hsqrt
         (shifted_exp_le h (power_exp_lower ht he)))
 
-/-- For the fixed endpoint at 322, certify the image and injectivity once.
-Subsequent cuts restrict the same injection. -/
+/-- At radius 322 the prime powers are strictly increasing. Check only
+adjacent keys and use transitivity to exclude all repetitions, including
+those across blocks. This supplies injectivity for each later cut. -/
+private theorem rows322_keys_nodup : (powerRows322.map fun a ↦ a.p ^ a.k).Nodup := by
+  have h : (powerRows322.map fun a ↦ a.p ^ a.k).IsChain (· < ·) := by decide +kernel
+  exact (List.isChain_iff_pairwise.mp h).nodup
+
+/-- Check the image of all rows at radius 322 on the projected keys,
+so the finite-set computation never compares entire rows. -/
 private theorem rows322_image :
-    powerRows322.toFinset.image (fun a ↦ a.p ^ a.k) = fixedPowers656 false := by decide +kernel
+    powerRows322.toFinset.image (fun a ↦ a.p ^ a.k) = fixedPowers656 false := by
+  rw [← List.toFinset_map]
+  decide +kernel
 
 /-- Both support sets contain the image at 322. The larger support at 325
 also contains two powers whose credits we can omit by nonnegativity. -/
@@ -140,13 +155,15 @@ private theorem base_subset (right : Bool) : fixedPowers656 false ⊆ fixedPower
   · exact Finset.Subset.refl _
   · decide +kernel
 
-/-- The card check excludes repeated indices at 322, including across blocks. -/
+/-- Distinct keys in the list give injectivity on the corresponding set. -/
 private theorem rows322_inj : Set.InjOn (fun a : PowerRow ↦ a.p ^ a.k) ↑powerRows322.toFinset := by
-  apply Finset.injOn_of_card_image_eq
-  decide +kernel
+  intro a ha b hb he
+  exact
+    List.inj_on_of_nodup_map rows322_keys_nodup (List.mem_toFinset.mp ha) (List.mem_toFinset.mp hb)
+      he
 
 /-- The list sum agrees with the row set sum because no row occurs twice. -/
-private theorem rows322_nodup : powerRows322.Nodup := by decide +kernel
+private theorem rows322_nodup : powerRows322.Nodup := by exact rows322_keys_nodup.of_map
 
 /-- Integer credit of all rows with index at least b². Evaluating the list
 directly avoids reconstructing a finite set for each numerical check. -/
