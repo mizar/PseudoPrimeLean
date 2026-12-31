@@ -2,7 +2,8 @@
   "challenge_module": "ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessCriterion",
   "solution_module": "ComparatorChallenges.PrimeMillerRabinWitness.PrimeMillerRabinWitnessSolution",
   "theorem_names": [
-    "ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027006127589021_criterion"
+    "ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_027006127589021_criterion",
+    "ComparatorChallenges.PrimeMillerRabinWitness.prime_millerRabin_criterion_of_lt_two_pow"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -6,14 +6,16 @@ Authors: Mizar
 
 module
 
+import Mathlib.Data.Nat.PadicValNat
+import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Data.Nat.MaxPowDiv
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
-/-! # Miller–Rabin primality criterion
+/-! # Miller–Rabin primality criteria
 
-The comparator checks the prime-base cutoff `max 2 (0.27006127589021 * Real.log n ^ 2)`
-against the solution in a separate environment.
+The comparator checks the logarithmic cutoff and the integer cutoff in terms of bit length.
+Both claims use the same strong test for prime bases.
 -/
 
 @[expose] public section
@@ -28,6 +30,39 @@ def IsStrongMillerRabinProbablePrime (n a : ℕ) : Prop :=
   let (s, d) := Nat.maxPowDvdDiv 2 (n - 1)
   (a : ZMod n) ^ d = 1 ∨ ∃ j : ℕ, j < s ∧ (a : ZMod n) ^ (2 ^ j * d) = -1
 
+/-- An odd natural number at most one is not prime. Oddness gives positivity, so the
+input is one. This settles the small odd case before the Miller–Rabin criteria. -/
+theorem not_prime_of_le_one_of_odd {n : ℕ} (hn : n ≤ 1) (ho : Odd n) : ¬n.Prime := by
+  rw [Nat.le_antisymm hn ho.pos]
+  exact Nat.not_prime_one
+
+/-- An even natural number is prime exactly when it equals two. Use primality of two
+and the parity characterization of primes to settle the even case. -/
+theorem eq_two_iff_prime_of_even {n : ℕ} (he : Even n) : n = 2 ↔ n.Prime := by
+  exact ⟨fun h ↦ h.symm ▸ Nat.prime_two, fun hp ↦ hp.even_iff.mp he⟩
+
+/-- If a power with exponent `2^s * d` is one in a field, the initial power is one or
+an earlier square root is minus one. Induction gives the two strong-test branches. -/
+private theorem strong_of_pow_eq_one {F : Type*} [Field F] (x : F) (d s : ℕ)
+    (h : x ^ (2 ^ s * d) = 1) : x ^ d = 1 ∨ ∃ j < s, x ^ (2 ^ j * d) = -1 := by
+  induction s with
+  | zero => exact Or.inl (by simpa only [pow_zero, one_mul] using h)
+  | succ s ih =>
+    rw [pow_succ', Nat.mul_assoc, Nat.mul_comm 2, pow_mul, pow_two] at h
+    rcases mul_self_eq_one_iff.mp h with h1 | hneg
+    · exact (ih h1).imp_right fun ⟨j, hj, hj'⟩ ↦ ⟨j, Nat.lt_succ_of_lt hj, hj'⟩
+    · exact Or.inr ⟨s, Nat.lt_succ_self s, hneg⟩
+
+/-- A prime `n` passes the strong Miller–Rabin test for every base `a` with `¬ n ∣ a`.
+The residue is nonzero, so Fermat's theorem and repeated squaring give a passing branch. -/
+theorem strongMillerRabin_of_prime_of_not_dvd {n a : ℕ} (hn : n.Prime) (ha : ¬n ∣ a) :
+    IsStrongMillerRabinProbablePrime n a := by
+  let _ : Fact n.Prime := ⟨hn⟩
+  have hne : (a : ZMod n) ≠ 0 := fun h ↦ ha ((ZMod.natCast_eq_zero_iff a n).mp h)
+  apply strong_of_pow_eq_one (a : ZMod n) (Nat.divMaxPow (n - 1) 2) (padicValNat 2 (n - 1))
+  rw [Nat.mul_comm, Nat.divMaxPow_mul_pow_padicValNat]
+  exact ZMod.pow_card_sub_one_eq_one hne
+
 /-- An odd natural number `n > 1` is prime exactly
 when it passes the strong Miller–Rabin test for every prime base up to
 `max 2 (0.27006127589021 * (log n)^2)`. The solution combines the refined
@@ -37,6 +72,16 @@ theorem prime_millerRabin_027006127589021_criterion {n : ℕ} (hn : 1 < n) (ho :
         p.Prime →
           (p : ℝ) ≤ max 2 (0.27006127589021 * Real.log n ^ 2) →
           IsStrongMillerRabinProbablePrime n p) ↔
+      n.Prime := by
+  sorry
+
+/-- For odd n with 2^(k-1) < n < 2^k, primality is equivalent
+to passing every prime base up to max 2 (13*k^2/100) with natural division.
+The refined logarithmic criterion supplies the forward direction. The bit-length
+hypothesis keeps all tested bases below n for the prime acceptance direction. -/
+theorem prime_millerRabin_criterion_of_lt_two_pow {n k : ℕ} (hk1 : 2 ^ (k - 1) < n) (hk : n < 2 ^ k)
+    (ho : Odd n) :
+    (∀ p : ℕ, p.Prime → p ≤ max 2 (k * k * 13 / 100) → IsStrongMillerRabinProbablePrime n p) ↔
       n.Prime := by
   sorry
 
