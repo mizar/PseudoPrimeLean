@@ -29,7 +29,7 @@ For \(L\le\MRQuarterLimit\), apply \lean|quarter_witness_to67909025|. For a
 nonexceptional input, apply \lean|quarter_nonuniform_witness|. Both give
 a rejecting prime base up to \(\max\{2,L^2/4\}\).
 For the remaining uniform Korselt triples with \(L>\MRQuarterLimit\), use
-the all-range bound of Theorem~\ref{thm:G}.\cite{MRQuarter679,MRGlobalSpline}
+the all-range bound of Theorem~\ref{thm:G}~\cite{MRQuarter679,MRQuadratic,MRFixed}.
 \end{proof}
 
 \subsection{The library's global refined spline bound}
@@ -379,15 +379,14 @@ prime base. If \(L_+\le\MRQuarterLimit\), one can use
 
 Under GRH, for every odd \(n>1\) with \(L=\log n\le\MRQuarterLimit\),
 passing at all prime bases up to \(\max\{2,L^2/4\}\) is equivalent
-to primality. The declaration
-\lean|prime_millerRabin_025_L67909025_criterion| gives this equivalence.
-Its Comparator statement appears in Appendix~\ref{app:mr-quarter-cutoff}.
-\cite{MRQuarter679,R13}
+to primality. In Lean this is \leanname|prime_millerRabin_025_L67909025_criterion|.
+The Comparator statement appears in Appendix~\ref{app:mr-quarter-cutoff}~\cite{MRQuarter679,R13}.
 
-The solution supplies \lean|grh| from Appendix~\ref{app:mr-comparator} to the library theorem of
-the same name. Expanding the Comparator's
-\lean|IsStrongMillerRabinProbablePrime| and the library's
-\lean|StrongMillerRabinPass| yields the same predicate.\cite{G3,R13}
+The solution uses \leanname|grh| from Appendix~\ref{app:mr-comparator} to discharge
+the hypothesis of the library theorem. The Comparator calls the passing
+condition \leanname|IsStrongMillerRabinProbablePrime|.
+Unfolding the definitions gives the library predicate
+\leanname|StrongMillerRabinPass|~\cite{G3,R13}.
 
 \paragraph{Finite classification for odd inputs below 3000}
 \hypertarget{proof:small-mr-finite-classification}{}
@@ -412,7 +411,7 @@ so only \(j=0\) needs checking. The residue
 \(3^{1023}\equiv1565\pmod{2047}\) is neither \(1\) nor \(-1\), so
 base three rejects. The theorem \lean|exists_prime_small_three| uses
 \lean|strongMillerRabinWithBase_eq_false_iff_not_pass| to turn these
-executable checks into a prime witness for the proposition.\cite{R21}
+executable checks into a prime witness for the proposition~\cite{R21}.
 
 \hypertarget{proof:quarter-criterion-composite}{}
 If a composite passed all the bases up to the cutoff,
@@ -420,7 +419,7 @@ If a composite passed all the bases up to the cutoff,
 within it. The theorem \lean|quarter_witness_of_ukt| dispatches UKT
 inputs to \lean|quarter_ukt_witness_to67909025| and the remaining inputs
 to \lean|quarter_nonuniform_witness|. The latter theorem covers the
-whole range, including the following small-input branch.\cite{MRQuarter679,R5}
+whole range, including the following small-input branch~\cite{MRQuarter679,R5}.
 
 \hypertarget{proof:quarter-small-inputs}{}
 For \(L\le8\), \lean|lt_3000_of_log_le_eight| applies the
@@ -438,17 +437,17 @@ For \(L>8\), the
 \hyperlink{proof:quarter-nonuniform-dispatch}{nonexceptional branch}
 uses \lean|quarter_nonuniform_log8|. Uniform inputs up to \(L=663\) use
 \lean|quarter_ukt_witness_to663|, whose interval partition is in
-Section~\ref{sec:quarter-uniform-intervals}.\cite{MRQuarterUniform663,R5}
+Section~\ref{sec:quarter-uniform-intervals}~\cite{MRQuarterUniform663,R5}.
 
 \paragraph{The comparison used by the staircase kernel}
-Let \(K\) be a continuous, compactly supported, real even kernel with
-\(K(0)=1\), \(K\ge0\), and \(\widehat K\ge0\). Assume
-\(\lvert\widehat K(t)\rvert=O((1+t^2)^{-1})\) and put
+For a uniform Korselt triple, take a continuous, compactly supported,
+real even kernel \(K\) with \(K(0)=1\), \(K\ge0\) and \(\widehat K\ge0\).
+Assume \(\lvert\widehat K(t)\rvert=O((1+t^2)^{-1})\) and put
 \(w_m=2\Lambda(m)K(\log m)/\sqrt m\).
-If all prime bases at most \(X\) pass, the sum of the three pair
-characters is 3 at prime powers with least prime factor at most \(X\)
-and at least \(-1\) at other prime powers. Thus the three weighted
-sums together are at least \(4\sum_{\operatorname{minFac}(m)\le X}w_m-\sum_m w_m\).
+If all prime bases at most \(X\) pass, the three weighted sums total
+at least \(4\sum_{\operatorname{minFac}(m)\le X}w_m-\sum_m w_m\).
+This follows by multiplying the \hyperlink{proof:mr-averaged-tail}{bound
+for the mean of the pair characters} by three.
 Under GRH the three zero contributions in the explicit formula are
 nonnegative, giving an upper bound \(2L+3G_{\mathrm{even}}(K)\), where
 \(G_{\mathrm{even}}(K)\) is the even-character Gamma term in
@@ -479,7 +478,7 @@ with \(4\cdot339.541+643.5854733039\). Between consecutive primes the
 sum is constant, and \(4y+643.5854733039\) increases. The crossing
 checks and the right endpoint therefore cover the entire real
 interval. The explicit-formula comparison then gives a rejecting prime
-base \(p<L^2/4\).\cite{MRQuarter679}
+base \(p<L^2/4\)~\cite{MRQuarter679}.
 
 From \(679.082<L\le\MRQuarterLimit\), fix the prime cutoff at \(115288\).
 The certified weight sum over least prime factors below \(115289\) is at least
@@ -490,14 +489,14 @@ At the upper endpoint, the margin in the reverse of~\eqref{eq:mr-stair-compact-m
  =0.000003810876>0.
 \]
 This gives a rejecting prime at most
-\(115288\), and \(115288<679.082^2/4<L^2/4\).\cite{MRQuarter679}
+\(115288\), and \(115288<679.082^2/4<L^2/4\)~\cite{MRQuarter679}.
 
 For prime inputs, use \(\max\{2,L^2/4\}\le\max\{2,L^2\}\) and
 \lean|prime_pass_of_log_sq|. The lemma uses the same two branches as the
 \hyperlink{proof:mr-prime-direction}{prime direction of the global criterion}.
 For all types with \(8\le L\le\MRQuarterLimit\),
 \lean|quarter_stair_witness_67909025| uses the transcendence of \(L^2/4\)
-to make the witness bound strict.\cite{MRQuarter679}
+to make the witness bound strict~\cite{MRQuarter679}.
 
 \subsection{Upper bounds for the cumulative maximum}
 \label{ux7d2fux7a4dux6700ux5927ux5024ux3068ux5207ux66ffux70b9ux4ee5ux524dux306eux5165ux529b}

@@ -6,15 +6,23 @@
 
 一様Korselt三素数積には、\(L\le663\) で \lean|quarter_ukt_witness_to663| を使う。\cite{MRQuarterUniform663}
 \(663<L\le\MRQuarterLimit\) では第~\ref{proof:main-10}節の階段核を使う。
-非一様型には、下で述べる全域の \lean|quarter_nonuniform_witness| を適用する。
+それ以外のすべての奇合成数（非例外型）には、全域の \lean|quarter_nonuniform_witness| を適用する。
 \lean|quarter_witness_to67909025| はこれらを合わせて上限内の棄却素数底を与える。
 
 \end{proof}
 
-特に \(8\le L\le663\) では、型によらず \(q_{\mathrm{MR}}(n)\le L^2/4\) となる。非例外型では \(L\ge8\) の上端を制限しない。小入力まで一律に述べるときは最大値の2が必要である。 底2・3による小入力の有限分類は \cite{R21} に対応する。第~\ref{proof:main-10}節で、663から \(\MRQuarterLimit\) までの延長を接続する。
+従って \(8\le L\le\MRQuarterLimit{}\) では、型によらず \(q_{\mathrm{MR}}(n)\le L^2/4\) となる。
+非例外型では \(L\ge8\) の上端を制限しない。
+\(L\le8\) では底2と3による有限検査を使い、最大値の2を残す。\cite{R21}
 
-\begin{paperexample}[9の最小証人と四分の一上界の下限]
-\(n=9\) では最小証人は2だが \(\log^2(9)/4<2\) である。
+\begin{paperexample}[上限に2を残す必要がある奇合成数]
+\(B_{1/4}(L)=\max\{2,L^2/4\}\) で2の方が大きい奇合成数は \(9,15\) に限る。
+実際、\(\sum_{j=0}^5(14/5)^j/j!>15\) なので、どちらも \(L^2/4<49/25<2\) となる。
+法9では底2の平方鎖が \(2,4,7\)、法15では \(2^7\equiv8\pmod{15}\) なので、
+いずれも最小証人は2である。
+次の奇合成数は21である。指数級数の第4次以降を等比級数で抑えると
+\(e\le8/3+5/(4\cdot4!)<11/4\) で、\(e^3<(11/4)^3<21\) となる。
+従って \(n\ge21\) なら \(L^2/4>9/4>2\) である。
 \end{paperexample}
 
 \paragraph{非例外型の四分の一上界}\hypertarget{proof:quarter-nonuniform-dispatch}{}

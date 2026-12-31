@@ -2,23 +2,30 @@
 \label{ux56dbux5206ux306eux4e00ux4e0aux754cux306eux6b63ux78baux306aux9069ux7528ux57df}
 \label{proof:main-4}
 
-The quarter-square estimate in Theorem~\ref{thm:F} splits by input type.\cite{MRQuarter679}
+The quarter-square estimate in Theorem~\ref{thm:F} splits by input type~\cite{MRQuarter679}.
 
 \begin{proof}
-For uniform Korselt triples, \lean|quarter_ukt_witness_to663| covers \(L\le663\).\cite{MRQuarterUniform663}
+For uniform Korselt triples, \lean|quarter_ukt_witness_to663| covers \(L\le663\)~\cite{MRQuarterUniform663}.
 The staircase kernel in Section~\ref{proof:main-10} covers \(663<L\le\MRQuarterLimit\).
-For non-uniform inputs, apply the unrestricted \lean|quarter_nonuniform_witness| described below.
+For all odd composites outside the uniform Korselt triple case, apply
+\lean|quarter_nonuniform_witness| without a restriction on \(L\).
 The theorem \lean|quarter_witness_to67909025| combines these cases to give a rejecting prime base within the cutoff.
 \end{proof}
 
-In particular, \(q_{\mathrm{MR}}(n)\le L^2/4\) for every type on
-\(8\le L\le663\). For nonexceptional types there is no upper bound on
-\(L\). A statement including small inputs needs the maximum with two. The finite classification of small inputs by bases two and three
-is from \cite{R21}. Section~\ref{proof:main-10} joins the extension
-from 663 to \(\MRQuarterLimit\).
+Thus \(q_{\mathrm{MR}}(n)\le L^2/4\) for every type on
+\(8\le L\le\MRQuarterLimit{}\). For nonexceptional types there is no
+upper restriction on \(L\ge8\). For \(L\le8\) we use the finite check
+at bases two and three and retain the maximum with two~\cite{R21}.
 
-\begin{paperexample}[The least witness for 9 and the minimum cutoff of two]
-\(q_{\mathrm{MR}}(9)=2\) but \(\log^2(9)/4<2\).
+\begin{paperexample}[Odd composites requiring the cutoff of two]
+The only odd composites for which two dominates \(L^2/4\) in
+\(B_{1/4}(L)=\max\{2,L^2/4\}\) are \(9,15\).
+Indeed, \(\sum_{j=0}^5(14/5)^j/j!>15\), so \(L^2/4<49/25<2\) for both.
+The base-two chain modulo nine is \(2,4,7\), and \(2^7\equiv8\pmod{15}\).
+Thus the least witness is two in both cases.
+The next odd composite is 21. Bounding the exponential series from
+degree four on by a geometric series gives \(e\le8/3+5/(4\cdot4!)<11/4\),
+so \(e^3<(11/4)^3<21\). Hence \(L^2/4>9/4>2\) for \(n\ge21\).
 \end{paperexample}
 
 \paragraph{Quarter-square bound for nonexceptional types}

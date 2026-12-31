@@ -25,7 +25,7 @@ GRHを仮定し、奇合成数 \(n>1\) と \(L=\log n\) を取る。
 
 \begin{proof}[証明]
 
-\(L\le\MRQuarterLimit{}\) なら \lean|quarter_witness_to67909025| を、非例外型なら \lean|quarter_nonuniform_witness| を適用する。いずれも \(\max\{2,L^2/4\}\) 以下に棄却素数底を与える。残る \(L>\MRQuarterLimit{}\) の一様 Korselt 三素数積には、定理~\ref{thm:G} の全域上界を用いる。\cite{MRQuarter679,MRGlobalSpline}
+\(L\le\MRQuarterLimit{}\) なら \lean|quarter_witness_to67909025| を、非例外型なら \lean|quarter_nonuniform_witness| を適用する。いずれも \(\max\{2,L^2/4\}\) 以下に棄却素数底を与える。残る \(L>\MRQuarterLimit{}\) の一様 Korselt 三素数積には、定理~\ref{thm:G} の全域上界を用いる。\cite{MRQuarter679,MRQuadratic,MRFixed}
 
 \end{proof}
 
@@ -253,9 +253,14 @@ Gaussian 補正付き上限を使う場合は、\(0\le L_-\le\log n\le L_+\) を
 
 \subsection{対数\MRQuarterLimit{}までの素数判定同値}\label{proof:main-10}
 
-GRH の下で、奇数 \(n>1\) が \(L=\log n\le\MRQuarterLimit{}\) を満たすとき、\(p\le\max\{2,L^2/4\}\) のすべての素数底で強 Miller--Rabin テストを通過することと、\(n\) が素数であることは同値である。現行 Lean ソースの定理 \lean|prime_millerRabin_025_L67909025_criterion| がこの同値を与える。\cite{MRQuarter679,R13} 比較課題での宣言は付録~\ref{app:mr-quarter-cutoff}に示す。
+GRHの下で、\(L=\log n\le\MRQuarterLimit{}\) を満たす奇数 \(n>1\) が素数であることと、
+\(p\le\max\{2,L^2/4\}\) のすべての素数底でMRテストを通過することは同値である。
+Leanでは \leanname|prime_millerRabin_025_L67909025_criterion| がこの同値を与える。
+比較課題での宣言は付録~\ref{app:mr-quarter-cutoff}に示す\cite{MRQuarter679,R13}。
 
-比較課題の解答は、付録~\ref{app:mr-comparator}の \lean|grh| をライブラリの同名定理に渡す。比較課題の \lean|IsStrongMillerRabinProbablePrime| とライブラリの \lean|StrongMillerRabinPass| は定義を展開すると一致するため、この箇所で通過条件の同値補題を別に適用する必要はない。\cite{G3,R13}
+比較課題の解答では、付録~\ref{app:mr-comparator}の \leanname|grh| を使ってライブラリの定理の仮定を満たす。
+比較課題では通過条件を \leanname|IsStrongMillerRabinProbablePrime| と呼ぶ。
+定義を展開するとライブラリの \leanname|StrongMillerRabinPass| と一致する\cite{G3,R13}。
 
 \paragraph{3000未満の奇数に対する有限判定}\hypertarget{proof:small-mr-finite-classification}{}
 \lean|baseTwoClassifyBelow3000| は、奇数を \(n=2k+1\)、\(0\le k<1500\) と書き、\(k\) を256個ずつの5区間と最後の220個に分ける。各区間で \(n=1\)、底2での棄却、素数、\(n=2047\) のいずれかを証明する。棄却の枝では \lean|baseTwoRejectCheck| が \(n-1=2^sd\) の分解と \(d\) の奇性を確かめ、\(2^d\not\equiv1\pmod n\) およびすべての \(0\le j<s\) に対する \(2^{2^jd}\not\equiv-1\pmod n\) を剰余計算で検査する。\lean|baseTwoRejectCheck_sound| は \(2\nmid d\) と \(n-1\ne0\) から Mathlib の \lean|Nat.maxPowDvdDiv_of_pow_mul_eq| を使い、検査した \(s,d\) がMRテストの定義で使う分解と一致することを示す。\lean|zmodPow_eq_pow| で実行用の剰余べき乗を \(\mathbb Z/n\mathbb Z\) のべき乗に移せば、検査結果はMRテストの二つの通過条件をともに否定する。
@@ -267,7 +272,13 @@ GRH の下で、奇数 \(n>1\) が \(L=\log n\le\MRQuarterLimit{}\) を満たす
 \hypertarget{proof:quarter-small-inputs}{}\(L\le8\) では、\lean|lt_3000_of_log_le_eight| が\hyperlink{proof:rational-log-certificate}{対数の有理区間認証}を \(3000\) に尺度 \(12\)、展開次数 \(12\) で適用し、\(\log3000\ge8001/1000>8\) を得る。もし \(n\ge3000\) なら Mathlib の \lean|Real.log_le_log| により \(L\ge\log3000>8\) となるので、\(n<3000\) である。\hyperlink{proof:small-mr-finite-classification}{有限判定}を使う \lean|exists_prime_smallInterval| は \(n<2047\) で底2、\(2047\le n<3000\) で底2または3の棄却証人を与える。前者では外側の最大値の枝 \(2\) が底を覆う。後者では \(2047\) に同じ対数認証を尺度 \(11\)、展開次数 \(12\) で適用し、\(\log2047\ge7\) を得る。従って \(L\ge7\) であり、\(3\le7^2/4\le L^2/4\) となる。これが \lean|exists_prime_reject_quarter_small| の小入力分岐である。\(L>8\) の\hyperlink{proof:quarter-nonuniform-dispatch}{非例外型}には \lean|quarter_nonuniform_log8| を適用する。一様型の \(L\le663\) は \lean|quarter_ukt_witness_to663| が扱う。この区間の分割は第~\ref{sec:quarter-uniform-intervals}節に示す。\cite{MRQuarterUniform663,R5}
 
 \paragraph{階段核で用いる一般比較}
-実偶の連続なコンパクト台核 \(K\) を取り、\(K(0)=1\)、\(K\ge0\)、\(\widehat K\ge0\) とする。変換には \(\lvert\widehat K(t)\rvert=O((1+t^2)^{-1})\) を仮定する。\(w_m=2\Lambda(m)K(\log m)/\sqrt m\) とおく。切断 \(X\) 以下のすべての素数底が通過すれば、最小素因子が \(X\) 以下の素数冪では三対指標の和が3になり、他の素数冪でも \(-1\) 以上である。したがって三つの重み付き和の合計は \(4\sum_{\operatorname{minFac}(m)\le X}w_m-\sum_m w_m\) 以上である。一方、明示公式ではGRHの下で三つの零点項が非負で、合計の上界は \(2L+3G_{\mathrm{even}}(K)\) になる。ここで \(G_{\mathrm{even}}(K)\) は \lean|compactEvenGamma| の偶指標の Gamma 項である。従って全通過には
+一様Korselt三素数積に対し、連続でコンパクトな台をもつ実偶関数 \(K\) を使う。
+\(K(0)=1\)、\(K\ge0\)、\(\widehat K\ge0\)、\(\lvert\widehat K(t)\rvert=O((1+t^2)^{-1})\) とする。
+\(w_m=2\Lambda(m)K(\log m)/\sqrt m\) とおく。
+\(X\) 以下の全素数底が通過すると、\hyperlink{proof:mr-averaged-tail}{対指標の平均に対する下界}を
+3倍して、三つの重み付き和の合計は \(4\sum_{\operatorname{minFac}(m)\le X}w_m-\sum_m w_m\) 以上となる。
+明示公式ではGRHの下で三つの零点項が非負なので、合計は \(2L+3G_{\mathrm{even}}(K)\) 以下である。
+ここで \(G_{\mathrm{even}}(K)\) は \lean|compactEvenGamma| の偶指標のGamma項である。従って全通過には
 \begin{equation}\label{eq:mr-stair-compact-mass}
  4\sum_{\operatorname{minFac}(m)\le X}w_m\le 2L+3G_{\mathrm{even}}(K)+\sum_m w_m
 \end{equation}

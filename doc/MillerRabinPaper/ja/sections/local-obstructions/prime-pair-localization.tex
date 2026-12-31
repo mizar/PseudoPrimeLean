@@ -51,7 +51,7 @@ q_{\mathrm{MR}}(n)\le\log^2(pq).
 
 まず \(p=3\) または \(q=3\) なら、底3自身が \(n\) を棄却する。また \(pq\ge9\) なので \(3<\log^2(pq)\) である。以下では \(p,q\ge5\) とする。
 
-\hypertarget{proof:pair-square-kernel}{}\(p=q\) の場合、\(p\mid n\) なので \(p\nmid n-1\) である。\lean|Subgroup.index_ker| により、\(F_{p^2}(n)\) の指数は \((n-1)\) 乗写像の像の位数である。法 \(p^2\) の単元群は巡回群で、その位数は \(\varphi(p^2)=p(p-1)\) である。Mathlib の \lean|IsCyclic.card_powMonoidHom_range| で像の位数を計算し、\(\gcd(p(p-1),n-1)=\gcd(p-1,n-1)\) を使うと、
+\hypertarget{proof:pair-square-kernel}{}\(p=q\) の場合、\(p\mid n\) なので \(p\nmid n-1\) である。\lean|Subgroup.index_ker| により、\(F_{p^2}(n)\) の指数は \((n-1)\) 乗写像の像の位数である。法 \(p^2\) の単元群は位数 \(\varphi(p^2)=p(p-1)\) の巡回群なので、Mathlib の \lean|IsCyclic.card_powMonoidHom_range| で像の位数を計算できる。さらに\(\gcd(p(p-1),n-1)=\gcd(p-1,n-1)\) を使うと、
 \[
 [(\mathbb Z/p^2\mathbb Z)^\times:F_{p^2}(n)]
 =p\frac{p-1}{\gcd(p-1,n-1)}\ge p
@@ -128,5 +128,10 @@ q_{\mathrm{MR}}(n)\le\frac14L^2.
 
 公開証明は、\(8\le L\le200\) で平方因子・二素数積・三素数積・四素因子以上の各場合を処理し、\(L\ge200\) では Fermat 部分群の指数に応じた二つの評価を接続する。高指数の枝では切断半径 \(r=L/2\) における明示公式と Abel 型の積分評価を比較し、低指数の枝では非例外型の局所構造を用いる。これらの解析評価の結論を \texttt{quarter\_\allowbreak{}nonuniform\_\allowbreak{}log8} が統合している。\cite{R5}
 
-従って \(p^2,pq,p^3,p^2q\) のすべてに、\(L\ge8\) で係数 \(1/4\) が適用される。この結論には、後述する平方自由三素数積の単一素因子と補完積の選択を適用していない。とくに \(p^3\) では \(p^2=n^{2/3}\) であり、平方因子の法が自動的に \(\sqrt n\) 以下になるわけではない。
+従って \(p^2,pq,p^3,p^2q\) のすべてに、\(L\ge8\) で係数 \(1/4\) が適用される。
+この結論には、後述する平方自由な三素数積で単一素因子と補完積のどちらかを選ぶ議論を使わない。
+
+\begin{paperexample}[素数の三乗に対する平方因子の法]
+\(n=p^3\) なら、平方因子の法は \(p^2=n^{2/3}>\sqrt n\) である。
+\end{paperexample}
 
