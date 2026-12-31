@@ -15,13 +15,10 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin.NormCert
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 1000000 in
 private theorem check336 :
     refinedCubicEnergyDiff 336 43137 128 (refinedSplineSample 43265) =
       338317153728291695648235410018488 := by
-  decide_cbv
+  decide +kernel
 
 private theorem row336 :
     (∑ j ∈ Finset.range 128,
@@ -33,13 +30,10 @@ private theorem row336 :
           (by decide +kernel))).symm.trans
     check336
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 1000000 in
 private theorem check337 :
     refinedCubicEnergyDiff 337 43265 128 (refinedSplineSample 43393) =
       335430887535989965786080226362711 := by
-  decide_cbv
+  decide +kernel
 
 private theorem row337 :
     (∑ j ∈ Finset.range 128,
@@ -60,13 +54,10 @@ private theorem through337 :
   simp only [← Nat.add_assoc, Nat.reduceAdd, row337]
   rfl
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 1000000 in
 private theorem check338 :
     refinedCubicEnergyDiff 338 43393 128 (refinedSplineSample 43521) =
       332481310970148162457139092336216 := by
-  decide_cbv
+  decide +kernel
 
 private theorem row338 :
     (∑ j ∈ Finset.range 128,
@@ -87,13 +78,10 @@ private theorem through338 :
   simp only [← Nat.add_assoc, Nat.reduceAdd, row338]
   rfl
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 1000000 in
 private theorem check339 :
     refinedCubicEnergyDiff 339 43521 128 (refinedSplineSample 43649) =
       329472197902216687903483239180846 := by
-  decide_cbv
+  decide +kernel
 
 private theorem row339 :
     (∑ j ∈ Finset.range 128,
@@ -114,13 +102,10 @@ private theorem through339 :
   simp only [← Nat.add_assoc, Nat.reduceAdd, row339]
   rfl
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 1000000 in
 private theorem check340 :
     refinedCubicEnergyDiff 340 43649 128 (refinedSplineSample 43777) =
       326407451521095203252734438715138 := by
-  decide_cbv
+  decide +kernel
 
 private theorem row340 :
     (∑ j ∈ Finset.range 128,
@@ -141,13 +126,10 @@ private theorem through340 :
   simp only [← Nat.add_assoc, Nat.reduceAdd, row340]
   rfl
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 1000000 in
 private theorem check341 :
     refinedCubicEnergyDiff 341 43777 128 (refinedSplineSample 43905) =
       323291086646943496979472017620362 := by
-  decide_cbv
+  decide +kernel
 
 private theorem row341 :
     (∑ j ∈ Finset.range 128,
@@ -168,13 +150,10 @@ private theorem through341 :
   simp only [← Nat.add_assoc, Nat.reduceAdd, row341]
   rfl
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 1000000 in
 private theorem check342 :
     refinedCubicEnergyDiff 342 43905 128 (refinedSplineSample 44033) =
       320127211318941769027380839991382 := by
-  decide_cbv
+  decide +kernel
 
 private theorem row342 :
     (∑ j ∈ Finset.range 128,
@@ -195,13 +174,10 @@ private theorem through342 :
   simp only [← Nat.add_assoc, Nat.reduceAdd, row342]
   rfl
 
--- The kernel evaluates a whole integer block before composing adjacent certificates.
-set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 1000000 in
 private theorem check343 :
     refinedCubicEnergyDiff 343 44033 128 (refinedSplineSample 44161) =
       316920010899638916581276578184205 := by
-  decide_cbv
+  decide +kernel
 
 private theorem row343 :
     (∑ j ∈ Finset.range 128,
