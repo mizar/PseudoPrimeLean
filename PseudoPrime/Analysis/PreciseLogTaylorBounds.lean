@@ -7,6 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.Analysis.LogTaylorBounds
+import PseudoPrime.Analysis.LogTwoPrecise
 
 /-! # Higher-precision rational logarithm certificates -/
 
@@ -14,25 +15,12 @@ public import PseudoPrime.Analysis.LogTaylorBounds
 
 namespace PseudoPrime.Analysis
 
-set_option maxRecDepth 8192 in
-/-- The logarithm of two lies in the displayed rational interval of width
-`10⁻¹⁵`. A 64-term Taylor certificate for `log (1/2)` and `log_inv` provide
-the bound without floating-point computation. These bounds support rational
-logarithm certificates whose required precision exceeds the coarse constants. -/
+/-- The 52-term certificate for log(1/2) gives the stated endpoints for log 2.
+Reuse it for the higher-precision logarithm bounds. -/
 theorem log_two_precise_bounds :
     (693147180559945 / 1000000000000000 : ℝ) ≤ Real.log 2 ∧
       Real.log 2 ≤ (693147180559946 / 1000000000000000 : ℝ) := by
-  have hc :
-    rationalLogIntervalCheck (1 / 2) 0 64 (-693147180559946 / 1000000000000000)
-        (-693147180559945 / 1000000000000000) =
-      true := by
-    decide +kernel
-  have h := rationalLogIntervalCheck_sound hc
-  norm_num only [Rat.cast_div, Rat.cast_one, Rat.cast_neg, Rat.cast_ofNat] at h
-  rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num only, Real.log_inv] at h
-  constructor
-  · linarith only [h.2]
-  · linarith only [h.1]
+  exact log_two_precise
 
 /-- The refined rational lower endpoint for `log N` at binary scale `j` and
 Taylor length `n`. It combines the precise lower bound for `log 2` with the
