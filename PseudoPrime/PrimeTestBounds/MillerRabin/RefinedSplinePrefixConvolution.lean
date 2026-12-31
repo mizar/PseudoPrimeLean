@@ -8,6 +8,8 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.SplineConvolution
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineConvolution
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSampleData
+import all PseudoPrime.PrimeTestBounds.MillerRabin.SplinePackedPages
 import Mathlib.Tactic.Linarith
 
 /-! # Prefix extraction for refined spline convolution coefficients -/
@@ -16,105 +18,125 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- A packed prefix of exactly `m` interior heights, encoded with
-200-bit digits and a positive offset for the signed sample values. -/
-private def refinedPrefixWord (m : ℕ) : ℕ :=
-  packSplineTree 200 12 m (fun i ↦ (refinedSplineSample (i + 1) + 10 ^ 27).toNat)
+/-- Cache a height at an interior index. Beyond the grid the sample is zero,
+so unrestricted prefix queries do not need a longer sample table. -/
+private def prefixHeight (i : ℕ) : ℤ :=
+  if i < 289279 then refinedSplineCachedSample i else 0
 
-/-- The balanced word has the mathematical digit expansion of the
-requested prefix. -/
-private theorem refined_prefix_word_eq (m : ℕ) :
-    refinedPrefixWord m =
-      ∑ i ∈ Finset.range m, (refinedSplineSample (i + 1) + 10 ^ 27).toNat * (2 ^ 200 : ℕ) ^ i := by
-  unfold refinedPrefixWord
-  rw [pack_spline_tree_eq, pack_spline_digits_eq]
+/-- The cache is exact at every index, including the zero extension. -/
+private theorem prefix_height_eq (i : ℕ) : prefixHeight i = refinedSplineSample (i + 1) := by
+  by_cases hi : i < 289279
+  · rw [prefixHeight, ite_eq_left hi, refined_spline_cached_sample_eq hi]
+  · have ht : 289280 ≤ i + 1 := Nat.succ_le_succ (Nat.le_of_not_gt hi)
+    rw [prefixHeight, ite_eq_right hi, refinedSplineSample, ite_eq_left (Or.inr ht)]
 
-/-- Sum a consecutive block of signed heights. Balanced subdivision
-keeps the kernel evaluator's list recursion local to each leaf. -/
-private def refinedHeightSumTree : ℕ → ℕ → ℕ → ℤ
-  | 0, start, len => ((List.range len).map (fun i ↦ refinedSplineSample (start + i + 1))).sum
-  | depth + 1, start, len =>
-    let left := len / 2
-    refinedHeightSumTree depth start left + refinedHeightSumTree depth (start + left) (len - left)
+/-- Read the sum needed for an offset correction. Truncate the lookup at
+the end of the table because later samples vanish. -/
+private def prefixHeightSum (m : ℕ) : ℤ :=
+  refinedPrefixSum (min m 289279)
 
-/-- The tree evaluates the sum over the specified interval at every
-subdivision depth. -/
-private theorem refined_height_sum_tree_eq (depth start len : ℕ) :
-    refinedHeightSumTree depth start len =
-      ∑ i ∈ Finset.range len, refinedSplineSample (start + i + 1) := by
-  induction depth generalizing start len with
-  | zero =>
-    change ((List.range len).map (fun i ↦ refinedSplineSample (start + i + 1))).sum = _
-    induction len with
-    | zero => rfl
-    | succ n ih =>
-      rw [List.range_succ, List.map_append, List.sum_append, List.map_cons, List.map_nil,
-        List.sum_cons, List.sum_nil, add_zero, Finset.sum_range_succ, ih]
-  | succ depth ih =>
-    let left := len / 2
-    have h : left + (len - left) = len := Nat.add_sub_of_le (Nat.div_le_self _ _)
-    calc
-      refinedHeightSumTree (depth + 1) start len =
-          ∑ i ∈ Finset.range (left + (len - left)), refinedSplineSample (start + i + 1) :=
-        by simp only [refinedHeightSumTree, ih, Finset.sum_range_add, Nat.add_assoc, left]
-      _ = _ := by rw [h]
+/-- The clamped lookup equals the sum over all m sample positions.
+Every omitted summand has index beyond the support. -/
+private theorem prefix_height_sum_eq (m : ℕ) :
+    prefixHeightSum m = ∑ i ∈ Finset.range m, refinedSplineSample (i + 1) := by
+  rw [prefixHeightSum, refined_prefix_sum_eq (min_le_right _ _)]
+  apply Finset.sum_subset (Finset.range_mono (min_le_left _ _))
+  intro i hi hn
+  have he : 289279 ≤ i :=
+    Nat.le_of_not_gt (fun h ↦ hn (Finset.mem_range.mpr (lt_min (Finset.mem_range.mp hi) h)))
+  rw [refinedSplineSample, ite_eq_left (Or.inr (Nat.succ_le_succ he))]
 
-/-- Sum the signed heights for the offset correction, subdividing at
-the same depth as the packed word. -/
-private def refinedPrefixHeightSum (m : ℕ) : ℤ :=
-  refinedHeightSumTree 12 0 m
+/-- For m samples with offset a, compute the digits of their square in base B
+in pages of `step` digits. The prefix sum removes both linear offset terms at index k. -/
+private def prefixReader (m B step : ℕ) (a : ℤ) : ℕ → ℤ :=
+  let read := squareReader B m step (fun i ↦ (prefixHeight i + a).toNat)
+  fun k ↦ (read k : ℤ) - (2 * a * prefixHeightSum (k + 1) + ((k + 1 : ℕ) : ℤ) * a ^ 2)
 
-/-- The executable height sum visits precisely the requested prefix. -/
-private theorem refined_prefix_height_sum_eq (m : ℕ) :
-    refinedPrefixHeightSum m = ∑ i ∈ Finset.range m, refinedSplineSample (i + 1) := by
-  simp only [refinedPrefixHeightSum, refined_height_sum_tree_eq, Nat.zero_add]
+/-- Expand the reader as a mathematical digit and the original correction.
+The bound on a single digit is sufficient even if some columns carry. -/
+private theorem prefix_reader_eq {B step : ℕ} {a : ℤ} (hB : 0 < B) (hs : 0 < step)
+    (hd : 2000000000000000 + a < (B : ℤ)) (m k : ℕ) :
+    prefixReader m B step a k =
+      (((∑ i ∈ Finset.range m, (refinedSplineSample (i + 1) + a).toNat * B ^ i) ^ 2 / B ^ k % B :
+            ℕ) :
+          ℤ) -
+        (2 * a * (∑ i ∈ Finset.range (k + 1), refinedSplineSample (i + 1)) +
+          ((k + 1 : ℕ) : ℤ) * a ^ 2) := by
+  have h (i : ℕ) : (prefixHeight i + a).toNat < B := by
+    apply (Int.toNat_lt_of_ne_zero hB.ne').mpr
+    rw [prefix_height_eq]
+    exact (add_le_add_left (abs_le.mp (refined_spline_sample_coarse (i + 1))).2 a).trans_lt hd
+  unfold prefixReader
+  rw [square_reader_eq hB hs _ h]
+  simp only [prefix_height_eq, prefix_height_sum_eq]
 
-/-- Decode one digit and remove the known offset from all terms with
-index sum `k`. The caller supplies the square so several digits can share it. -/
-private def refinedPrefixDecode (square k : ℕ) : ℤ :=
-  let digit : ℕ := (square >>> (200 * k)) &&& (2 ^ 200 - 1)
-  (digit : ℤ) - (2 * 10 ^ 27 * refinedPrefixHeightSum (k + 1) + ((k + 1 : ℕ) : ℤ) * (10 ^ 27) ^ 2)
+/-- Use pages of 1024 digits of 118 bits for the supported prefix. On other indices
+retain the 200-bit digit formula and its original offset in pages of 512 digits. -/
+private def prefixCoefficients (m : ℕ) : ℕ → ℤ :=
+  if m ≤ 289279 then
+    let read := prefixReader m (2 ^ 118) 1024 20000000000000
+    fun k ↦ if k < m then read k else prefixReader m (2 ^ 200) 512 (10 ^ 27) k
+  else prefixReader m (2 ^ 200) 512 (10 ^ 27)
 
-/-- Decode a coefficient below the length of a packed prefix. The
-correction uses only the first `k + 1` heights, since no pair with sum `k`
-can reach a later index. -/
+/-- Recover coefficient k from m heights. For k below m on the grid this
+equals the full convolution. Using the reader keeps all arithmetic local. -/
 def refinedPrefixCoefficient (m k : ℕ) : ℤ :=
-  refinedPrefixDecode (refinedPrefixWord m ^ 2) k
+  prefixCoefficients m k
+
+/-- Even outside the certified range the value is the same digit minus the
+same correction as in the original 200-bit formula. No global word is evaluated. -/
+private theorem prefix_outside_eq {m k : ℕ} (h : ¬(k < m ∧ m ≤ 289279)) :
+    refinedPrefixCoefficient m k =
+      (((∑ i ∈ Finset.range m, (refinedSplineSample (i + 1) + 10 ^ 27).toNat * (2 ^ 200 : ℕ) ^ i) ^
+                  2 /
+                (2 ^ 200 : ℕ) ^ k %
+              (2 ^ 200) :
+            ℕ) :
+          ℤ) -
+        (2 * 10 ^ 27 * (∑ i ∈ Finset.range (k + 1), refinedSplineSample (i + 1)) +
+          ((k + 1 : ℕ) : ℤ) * (10 ^ 27) ^ 2) := by
+  rw [refinedPrefixCoefficient, prefixCoefficients]
+  rw [←
+    prefix_reader_eq (B := 2 ^ 200) (step := 512) (a := 10 ^ 27) (by decide) (by decide)
+      (by decide)]
+  by_cases hm : m ≤ 289279
+  · simp only [ite_eq_left hm, ite_eq_right (fun hk ↦ h ⟨hk, hm⟩)]
+  · rw [ite_eq_right hm]
 
 /-- A packed prefix computes the same coefficient as the full refined
 convolution whenever it contains the first `k + 1` interior heights. -/
 theorem refined_prefix_coeff_eq {m k : ℕ} (hk : k < m) (hm : m ≤ 289279) :
     refinedPrefixCoefficient m k = refinedSplineConvCoeff k := by
+  simp only [refinedPrefixCoefficient, prefixCoefficients, ite_eq_left hm, ite_eq_left hk]
+  rw [prefix_reader_eq (by decide) (by decide) (by decide)]
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt (Nat.zero_lt_of_lt hk))
   have hkn : k ≤ n := Nat.le_of_lt_succ hk
   have hfull : k ≤ 289278 := Nat.le_of_lt_succ (hk.trans_le hm)
   have hkk : k < 2 * n + 1 := by
     rw [two_mul]
     exact Nat.lt_succ_of_le (hkn.trans (Nat.le_add_right _ _))
-  have hB : (n + 1) * (2 * 10 ^ 27 : ℕ) ^ 2 < 2 ^ 200 :=
+  have hB : (n + 1) * (1040000000000000 : ℕ) ^ 2 < 2 ^ 118 :=
     (Nat.mul_le_mul_right _ hm).trans_lt (by decide)
-  have hlo (i : ℕ) (_ : i < n + 1) : 0 ≤ refinedSplineSample (i + 1) + 10 ^ 27 :=
-    neg_le_iff_add_nonneg.mp (abs_le.mp (refined_spline_sample_abs_le (i + 1))).1
+  have hlo (i : ℕ) (_ : i < n + 1) : 0 ≤ refinedSplineSample (i + 1) + 20000000000000 :=
+    neg_le_iff_add_nonneg.mp (refined_sample_between (i + 1)).1
   have hhi (i : ℕ) (_ : i < n + 1) :
-    (refinedSplineSample (i + 1) + 10 ^ 27).toNat ≤ 2 * 10 ^ 27 := by
+    (refinedSplineSample (i + 1) + 20000000000000).toNat ≤ 1040000000000000 := by
     apply Int.toNat_le.mpr
-    have h := (abs_le.mp (refined_spline_sample_abs_le (i + 1))).2
-    norm_num only at h ⊢
+    have h := (refined_sample_between (i + 1)).2
+    norm_num only at ⊢
     linarith only [h]
   have h := signed_conv_from_packed_prefix (fun i ↦ refinedSplineSample (i + 1)) hkk hB hlo hhi
   dsimp only at h
   rw [Nat.sub_eq_zero_of_le hkn, min_eq_left hkn, Finset.range_zero, Finset.sum_empty, sub_zero,
-    Nat.sub_zero, ← refined_prefix_word_eq, ← refined_prefix_height_sum_eq] at h
-  rw [refinedSplineConvCoeff, Nat.sub_eq_zero_of_le hfull, min_eq_left hfull, h,
-    refinedPrefixCoefficient, refinedPrefixDecode, Nat.and_two_pow_sub_one_eq_mod,
-    Nat.shiftRight_eq_div_pow, pow_mul]
+    Nat.sub_zero] at h
+  rw [refinedSplineConvCoeff, Nat.sub_eq_zero_of_le hfull, min_eq_left hfull, h]
 
-/-- Compute controls from a square of the first `m` heights. The square
-can be shared across requests for several cells of the same prefix. -/
+/-- Share the prefix pages among cells. Each cell consumes four consecutive
+coefficients, padding with zeros before the first coefficient. -/
 def refinedPrefixControls (m : ℕ) : ℕ → ℤ × ℤ × ℤ × ℤ :=
-  let square := refinedPrefixWord m ^ 2
+  let read := prefixCoefficients m
   fun j ↦
-  let coeff (i : ℕ) := if i < 3 then 0 else refinedPrefixDecode square (i - 3)
+  let coeff (i : ℕ) := if i < 3 then 0 else read (i - 3)
   let u := coeff j
   let v := coeff (j + 1)
   let w := coeff (j + 2)
@@ -126,7 +148,7 @@ convolution. The statement includes the leading zero padding. -/
 theorem refined_prefix_controls_eq {m j : ℕ} (hj : j < m) (hm : m ≤ 289279) :
     refinedPrefixControls m j = refinedSplineControls j := by
   have hcoeff (i : ℕ) (hi : i ≤ j + 3) :
-    (if i < 3 then 0 else refinedPrefixDecode (refinedPrefixWord m ^ 2) (i - 3)) =
+    (if i < 3 then 0 else prefixCoefficients m (i - 3)) =
       (if i < 3 then 0 else refinedSplineConvCoeff (i - 3)) := by
     by_cases h : i < 3
     · rw [ite_eq_left h, ite_eq_left h]
@@ -138,7 +160,7 @@ theorem refined_prefix_controls_eq {m j : ℕ} (hj : j < m) (hm : m ≤ 289279) 
     hcoeff _ (Nat.add_le_add_left (by decide : 2 ≤ 3) j), hcoeff _ le_rfl]
 
 /-- Compute the four controls of the cell immediately to the left of zero
-from one square of the first 66,560 heights. -/
+from the paged square of the first 66,560 heights. -/
 def refinedBoundaryControls : ℤ × ℤ × ℤ × ℤ :=
   refinedPrefixControls 66560 66559
 

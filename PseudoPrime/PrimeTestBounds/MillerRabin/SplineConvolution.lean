@@ -12,6 +12,9 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSampleData
+import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineSamples
+import all PseudoPrime.PrimeTestBounds.MillerRabin.SplinePackedPages
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.Linarith
 
@@ -623,148 +626,56 @@ private theorem spline_prefix_totals_get {n i : ℕ} (hn : n ≤ 36160) (hi : i 
         spline_sample_prefix_get le_rfl ((Nat.lt_succ_self n).trans_le hn), Option.getD_some,
         Option.getD_some, Finset.sum_range_succ]
 
-/-- Encode a finite sample prefix by Horner evaluation in ascending digit
-order. The fold avoids computing a separate power of the base for each digit. -/
-private def packSplineDigits (B n : ℕ) (d : ℕ → ℕ) : ℕ :=
-  (List.range n).foldr (fun i acc ↦ d i + B * acc) 0
-
-/-- The Horner encoding equals the finite sum of digits times base powers. -/
-private theorem pack_spline_digits_eq (B n : ℕ) (d : ℕ → ℕ) :
-    packSplineDigits B n d = ∑ i ∈ Finset.range n, d i * B ^ i := by
-  induction n generalizing d with
-  | zero => rfl
-  | succ n ih =>
-    rw [packSplineDigits, List.range_succ_eq_map, List.foldr_cons, List.foldr_map]
-    change d 0 + B * packSplineDigits B n (fun i ↦ d (i + 1)) = _
-    rw [ih, Finset.sum_range_succ', pow_zero, mul_one, add_comm (d 0), Finset.mul_sum]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [pow_succ]
-    ac_rfl
-
 /-- Pack the shifted fixed samples using the shared sample table. -/
 private def splinePackedSamples (B : ℕ) (offset : ℤ) : ℕ :=
   packSplineDigits B 36160 (fun i ↦ (fixedSplineSampleCache[i]?.getD 0 + offset).toNat)
 
-/-- Concatenate two little-endian sample blocks, shifting only the block
-with larger indices. This lets checked packed blocks be combined arithmetically. -/
-private theorem pack_spline_digits_append (B m n : ℕ) (d : ℕ → ℕ) :
-    packSplineDigits B (m + n) d =
-      packSplineDigits B m d + B ^ m * packSplineDigits B n (fun j ↦ d (m + j)) := by
-  simp only [pack_spline_digits_eq]
-  rw [Finset.sum_range_add, Finset.mul_sum]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [pow_add]
-  ac_rfl
-
-/-- Pack base-`2^w` digits in a balanced tree. Leaves use Horner
-evaluation, and each internal node shifts its upper half as one block. -/
-private def packSplineTree (w : ℕ) : ℕ → ℕ → (ℕ → ℕ) → ℕ
-  | 0, n, digit => packSplineDigits (2 ^ w) n digit
-  | fuel + 1, n, digit =>
-    let m := n / 2
-    packSplineTree w fuel m digit +
-      (packSplineTree w fuel (n - m) (fun i ↦ digit (m + i)) <<< (w * m))
-
-/-- Balanced packing preserves the little-endian digit representation. -/
-private theorem pack_spline_tree_eq (w fuel n : ℕ) (digit : ℕ → ℕ) :
-    packSplineTree w fuel n digit = packSplineDigits (2 ^ w) n digit := by
-  induction fuel generalizing n digit with
-  | zero => rfl
-  | succ fuel ih =>
-    let m := n / 2
-    have hm : m ≤ n := Nat.div_le_self _ _
-    rw [packSplineTree]
-    change
-      packSplineTree w fuel m digit +
-          (packSplineTree w fuel (n - m) (fun i ↦ digit (m + i)) <<< (w * m)) =
-        _
-    rw [ih, ih, Nat.shiftLeft_eq, pow_mul]
-    rw [mul_comm (packSplineDigits (2 ^ w) (n - m) _), ← pack_spline_digits_append,
-      Nat.add_sub_of_le hm]
-
-/-- Encode the fixed refined grid with the certified 200-bit digits.
-Twelve tree levels keep the Horner blocks short. -/
-@[irreducible]
-private def refinedPackedWord : ℕ :=
-  packSplineTree 200 12 289279 (fun i ↦ (refinedSplineCachedSample i + 10 ^ 27).toNat)
-
-/-- The executable word encodes exactly the declared refined sample sequence. -/
-private theorem refined_packed_word_eq :
-    refinedPackedWord =
+/-- A refined digit needs only 118 bits. The signed sample bound gives a
+nonnegative encoding whose squared coefficients fit below the base. -/
+private theorem refined_conv_base118 {k : ℕ} (hk : k < 578557) :
+    let packed :=
       ∑ i ∈ Finset.range 289279,
-        (refinedSplineSample (i + 1) + 10 ^ 27).toNat * (2 ^ 200 : ℕ) ^ i := by
-  unfold refinedPackedWord
-  exact
-    (pack_spline_tree_eq _ _ _ _).trans
-      ((pack_spline_digits_eq _ _ _).trans
-        (Finset.sum_congr rfl
-          (fun i hi ↦ by rw [refined_spline_cached_sample_eq (Finset.mem_range.mp hi)])))
+        (refinedSplineSample (i + 1) + 20000000000000).toNat * (2 ^ 118 : ℕ) ^ i
+    let l := k - 289278
+    let h := min k 289278 + 1
+    refinedSplineConvCoeff k =
+      ((packed ^ 2 / (2 ^ 118 : ℕ) ^ k % (2 ^ 118) : ℕ) : ℤ) -
+        (2 * 20000000000000 *
+            ((∑ i ∈ Finset.range h, refinedSplineSample (i + 1)) -
+              ∑ i ∈ Finset.range l, refinedSplineSample (i + 1)) +
+          ((h - l : ℕ) : ℤ) * (20000000000000) ^ 2) := by
+  apply refined_conv_from_packed hk (M := 1040000000000000) (by norm_num only)
+  · intro i _
+    exact neg_le_iff_add_nonneg.mp (refined_sample_between (i + 1)).1
+  · intro i _
+    apply Int.toNat_le.mpr
+    have h := (refined_sample_between (i + 1)).2
+    norm_num only at ⊢
+    linarith only [h]
 
-/-- Append the sum of the first `i + 1` samples to the prefix table. -/
-private def pushRefinedTotal (totals : Array ℤ) (i : ℕ) : Array ℤ :=
-  totals.push (totals[i]?.getD 0 + refinedSplineCachedSample i)
-
-/-- Cache the sample prefix sums, including the empty sum at index zero. -/
-private def refinedPrefixTotals (n : ℕ) : Array ℤ :=
-  (List.range n).foldl pushRefinedTotal #[0]
-
-/-- A prefix table extends by one new sum when one sample is processed. -/
-private theorem refined_prefix_totals_succ (n : ℕ) :
-    refinedPrefixTotals (n + 1) = pushRefinedTotal (refinedPrefixTotals n) n := by
-  rw [refinedPrefixTotals, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-  rfl
-
-/-- Each prefix length from zero to `n` is stored in the table. -/
-private theorem refined_prefix_totals_size (n : ℕ) : (refinedPrefixTotals n).size = n + 1 := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [refined_prefix_totals_succ, pushRefinedTotal, Array.size_push, ih]
-
-/-- Read a prefix sum from the table. The result agrees with the sum of
-the mathematical samples up to that prefix length. -/
-private theorem refined_prefix_totals_get {n i : ℕ} (hn : n ≤ 289279) (hi : i ≤ n) :
-    (refinedPrefixTotals n)[i]? = some (∑ j ∈ Finset.range i, refinedSplineSample (j + 1)) := by
-  induction n generalizing i with
-  | zero =>
-    rw [Nat.le_zero.mp hi, Finset.sum_range_zero]
-    rfl
-  | succ n ih =>
-    have hn' : n ≤ 289279 := (Nat.le_succ n).trans hn
-    rw [refined_prefix_totals_succ, pushRefinedTotal, Array.getElem?_push,
-      refined_prefix_totals_size]
-    rcases lt_or_eq_of_le hi with hl | rfl
-    · rw [ite_eq_right hl.ne, ih hn' (Nat.le_of_lt_succ hl)]
-    · rw [ite_eq_left rfl, ih hn' le_rfl,
-        refined_spline_cached_sample_eq ((Nat.lt_succ_self n).trans_le hn), Option.getD_some,
-        Finset.sum_range_succ]
-
-/-- The shared packed square, computed once before extracting its digits. -/
+/-- The refined grid has 282 full pages of 1024 digits and a final page of 511.
+The square is computed by rows of block products with all cross terms included. -/
 @[irreducible]
-private def refinedPackedSquare : { n : ℕ // n = refinedPackedWord ^ 2 } :=
-  ⟨_, rfl⟩
+private def refinedPages : Array ℕ :=
+  splineSquarePages (2 ^ 118) 1024 282 511
+    (fun i ↦ (refinedSplineCachedSample i + 20000000000000).toNat)
 
-/-- The executable square equals the square of the packed digit sum. -/
-private theorem refined_packed_square_eq :
-    refinedPackedSquare.val =
+/-- Extract one indexed digit of the refined square. The proof uses the
+cached sample identity and the page lookup, even for a partial final page. -/
+private theorem refined_page_digit {k : ℕ} (hk : k < 578557) :
+    splinePageDigit (2 ^ 118) 1024 refinedPages k =
       (∑ i ∈ Finset.range 289279,
-          (refinedSplineSample (i + 1) + 10 ^ 27).toNat * (2 ^ 200 : ℕ) ^ i) ^
-        2 := by
-  exact refinedPackedSquare.property.trans (congrArg (fun n : ℕ ↦ n ^ 2) refined_packed_word_eq)
-
-/-- Look up a partial sum in the one-pass table. -/
-@[irreducible]
-private def refinedPrefixSum (i : ℕ) : ℤ :=
-  (refinedPrefixTotals 289279)[i]?.getD 0
-
-/-- Each in-range partial sum agrees with the specification. -/
-private theorem refined_prefix_sum_eq {i : ℕ} (hi : i ≤ 289279) :
-    refinedPrefixSum i = ∑ j ∈ Finset.range i, refinedSplineSample (j + 1) := by
-  unfold refinedPrefixSum
-  exact congrArg (fun a : Option ℤ ↦ a.getD 0) (refined_prefix_totals_get le_rfl hi)
+              (refinedSplineSample (i + 1) + 20000000000000).toNat * (2 ^ 118 : ℕ) ^ i) ^
+            2 /
+          (2 ^ 118) ^ k %
+        (2 ^ 118) := by
+  have hi : k < 2 * (282 + 1) * 1024 := hk.trans_le (by decide)
+  rw [refinedPages, square_page_digit_eq _ (Nat.pow_pos Nat.zero_lt_two) (by decide) hi,
+    show 1024 * 282 + 511 = 289279 from rfl, pack_spline_digits_eq]
+  exact
+    congrArg (fun u : ℕ ↦ u ^ 2 / (2 ^ 118) ^ k % (2 ^ 118))
+      (Finset.sum_congr rfl
+        (fun i h ↦ by rw [refined_spline_cached_sample_eq (Finset.mem_range.mp h)]))
 
 /-- Read an interior convolution coefficient with one digit extraction
 and two prefix lookups. Out-of-range indices have value zero. -/
@@ -772,9 +683,10 @@ def refinedSplinePackedCoeff (k : ℕ) : ℤ :=
   if k < 578557 then
     let l := k - 289278
     let h := min k 289278 + 1
-    let digit : ℕ := (refinedPackedSquare.val >>> (200 * k)) &&& (2 ^ 200 - 1)
+    let digit : ℕ := splinePageDigit (2 ^ 118) 1024 refinedPages k
     (digit : ℤ) -
-      (2 * 10 ^ 27 * (refinedPrefixSum h - refinedPrefixSum l) + ((h - l : ℕ) : ℤ) * (10 ^ 27) ^ 2)
+      (2 * 20000000000000 * (refinedPrefixSum h - refinedPrefixSum l) +
+        ((h - l : ℕ) : ℤ) * 20000000000000 ^ 2)
   else 0
 
 /-- The executable extraction agrees with the signed convolution
@@ -783,11 +695,10 @@ theorem refined_spline_packed_coeff_eq {k : ℕ} (hk : k < 578557) :
     refinedSplinePackedCoeff k = refinedSplineConvCoeff k := by
   have hh : min k 289278 + 1 ≤ 289279 := Nat.succ_le_succ (min_le_right _ _)
   have hl : k - 289278 ≤ 289279 := Nat.sub_le_of_le_add ((Nat.le_of_lt_succ hk).trans (by decide))
-  have h := refined_conv_base200 hk
+  have h := refined_conv_base118 hk
   dsimp only at h
-  rw [← refined_packed_square_eq, ← refined_prefix_sum_eq hh, ← refined_prefix_sum_eq hl] at h
-  rw [refinedSplinePackedCoeff, ite_eq_left hk, Nat.and_two_pow_sub_one_eq_mod,
-    Nat.shiftRight_eq_div_pow, pow_mul]
+  rw [← refined_prefix_sum_eq hh, ← refined_prefix_sum_eq hl] at h
+  rw [refinedSplinePackedCoeff, ite_eq_left hk, refined_page_digit hk]
   exact h.symm
 
 /-- Both the packed and direct convolutions vanish past the final digit. -/
@@ -802,7 +713,7 @@ theorem refined_spline_packed_eq (k : ℕ) :
     rw [refinedSplinePackedCoeff, ite_eq_right hk, refinedSplineConvCoeff,
       Finset.Icc_eq_empty_of_lt h, Finset.sum_empty]
 
-/-- Compute the four cell controls using the shared packed square. -/
+/-- Compute the four cell controls from the normalized pages of the square. -/
 def refinedSplinePackedControls (j : ℕ) : ℤ × ℤ × ℤ × ℤ :=
   let coeff (i : ℕ) := if i < 3 then 0 else refinedSplinePackedCoeff (i - 3)
   let u := coeff j
@@ -1445,46 +1356,174 @@ theorem spline_conv_last : splineConvCoeff 72318 = 5768199869 ^ 2 := by
   change (∑ i ∈ Finset.Icc 36159 36159, splineSample i * splineSample (72318 - i)) = _
   rw [Finset.Icc_self, Finset.sum_singleton, show (72318 : ℕ) - 36159 = 36159 from rfl, he, sq]
 
-/-- A bound for each sample follows from the exact full square sum and
-nonnegativity of the other squares. The bound allows a common positive offset. -/
-private theorem spline_sample_abs_bound {i : ℕ} (hi : i < 36160) : |splineSample i| ≤ 10 ^ 17 := by
-  have hsq :=
-    Finset.single_le_sum (f := fun j ↦ splineSample j ^ 2) (fun j _ ↦ sq_nonneg (splineSample j))
-      (Finset.mem_range.mpr hi)
-  rw [spline_full_square_sum] at hsq
-  apply (sq_le_sq₀ (abs_nonneg _) (by norm_num only)).mp
-  rw [sq_abs]
-  exact hsq.trans (by norm_num only)
+/-- Check the four integer controls of piece k in the original knot units.
+The interval provides slack for scaling and the final integer rounding. -/
+private def fixedControlCheck (k : ℕ) : Prop :=
+  cubicBracket (-15000000) 1010000000 (controlKnots[k]?.getD 0) (controlKnots[k + 1]?.getD 0)
+    (controlKnots[k + 2]?.getD 0) (controlKnots[k + 3]?.getD 0)
 
-/-- Square the fixed encoded digits once for all coefficient queries. -/
+private instance (k : ℕ) : Decidable (fixedControlCheck k) := by
+  unfold fixedControlCheck cubicBracket
+  infer_instance
+
+/-- Verify the 64 pieces starting at knot 0 by integer comparisons. -/
+private theorem fixedBlock0 : ∀ i : Fin 64, fixedControlCheck (0 + i.val) := by decide +kernel
+
+/-- Verify the 64 pieces starting at knot 64 by integer comparisons. -/
+private theorem fixedBlock64 : ∀ i : Fin 64, fixedControlCheck (64 + i.val) := by decide +kernel
+
+/-- Verify the 64 pieces starting at knot 128 by integer comparisons. -/
+private theorem fixedBlock128 : ∀ i : Fin 64, fixedControlCheck (128 + i.val) := by decide +kernel
+
+/-- Verify the 64 pieces starting at knot 192 by integer comparisons. -/
+private theorem fixedBlock192 : ∀ i : Fin 64, fixedControlCheck (192 + i.val) := by decide +kernel
+
+/-- Verify the 2 pieces starting at knot 256 by integer comparisons. -/
+private theorem fixedBlock256 : ∀ i : Fin 2, fixedControlCheck (256 + i.val) := by decide +kernel
+
+/-- Combine the consecutive checks, including the last 2 pieces. -/
+private theorem fixed_all_controls (k : ℕ) (hk : k < 258) : fixedControlCheck k := by
+  revert k
+  refine extendControlCaps fixedBlock256 ?_
+  refine extendControlCaps fixedBlock192 ?_
+  refine extendControlCaps fixedBlock128 ?_
+  refine extendControlCaps fixedBlock64 ?_
+  intro k hk
+  simpa only [Nat.zero_add] using fixedBlock0 ⟨k, hk⟩
+
+/-- The selected piece has local coordinate between zero and three mesh
+steps. Use the quotient bounds inside the grid and clamp the final piece. -/
+private theorem fixed_piece_position {i : ℕ} (hmax : i ≤ 8320) :
+    let k := min ((i + 31) / 32 - 2) (controlKnots.size - 4)
+    let t : ℤ := (i : ℤ) - 32 * (k : ℤ)
+    0 ≤ t ∧ t ≤ 3 * 32 := by
+  rw [show controlKnots.size = 261 by decide +kernel]
+  let q := (i + 31) / 32
+  let j := min (q - 2) 257
+  have hl : 32 * j ≤ i := by
+    rcases Nat.le_total 2 q with h | h
+    · have hq : q * 32 ≤ i + 31 := Nat.div_mul_le_self _ _
+      have hj : j + 2 ≤ q :=
+        (Nat.add_le_add_right (min_le_left _ _) 2).trans_eq (Nat.sub_add_cancel h)
+      linarith only [hq, hj]
+    · have hj : j = 0 :=
+        Nat.eq_zero_of_le_zero ((min_le_left _ _).trans (Nat.sub_eq_zero_of_le h).le)
+      rw [hj]
+      exact Nat.zero_le _
+  have hr : i ≤ 32 * j + 96 := by
+    rcases le_total (q - 2) 257 with h | h
+    · have hj : j = q - 2 := min_eq_left h
+      have hq : q ≤ j + 2 := Nat.sub_le_iff_le_add.mp hj.ge
+      have hd : (i + 31) % 32 + 32 * q = i + 31 := Nat.mod_add_div _ _
+      linarith only [hq, hd, Nat.mod_lt (i + 31) (by decide : 0 < 32)]
+    · rw [show j = 257 from min_eq_right h]
+      linarith only [hmax]
+  have hL : (32 : ℤ) * j ≤ i := by exact_mod_cast hl
+  have hR : (i : ℤ) ≤ 32 * (j : ℤ) + 96 := by exact_mod_cast hr
+  change 0 ≤ (i : ℤ) - 32 * (j : ℤ) ∧ (i : ℤ) - 32 * (j : ℤ) ≤ 3 * 32
+  exact ⟨by linarith only [hL], by linarith only [hR]⟩
+
+/-- Convert the checked knots to integer sample units by the fixed scale
+of one million. Rounding adds at most one to the floor quotient. -/
+private theorem fixed_cubic_between {i : ℕ} (hm : i ≤ 8320) :
+    -20000000000000 ≤ cubicSample i ∧ cubicSample i ≤ 1020000000000000 := by
+  let k := min ((i + 31) / 32 - 2) (controlKnots.size - 4)
+  have hk : k < 258 := by
+    unfold k
+    rw [show controlKnots.size = 261 by decide +kernel]
+    exact (min_le_right _ _).trans_lt (by decide)
+  have hc := fixed_all_controls k hk
+  unfold fixedControlCheck at hc
+  obtain ⟨hl, hu⟩ := fixed_piece_position hm
+  have hp := cubic_bracket_bound hc hl hu
+  dsimp only at hp
+  have hs := scale_cubic_bounds hp (by decide : (0 : ℤ) ≤ 10 ^ 6) (by decide) (by decide)
+  unfold cubicSample roundCubicNumerator
+  apply sample_round_between (by decide : (0 : ℤ) < 196608)
+  · exact hs.1
+  · exact hs.2
+
+/-- The decay step preserves both signed bounds after integer division
+by 5121, including the rounding correction of 2560. -/
+private theorem fixed_decay_between {a : ℤ} (h : -20000000000000 ≤ a ∧ a ≤ 1020000000000000) :
+    -20000000000000 ≤ decaySample a ∧ decaySample a ≤ 1020000000000000 := by
+  unfold decaySample
+  have hd : (0 : ℤ) < 5121 := by decide
+  refine ⟨(Int.le_ediv_iff_mul_le hd).mpr ?_, le_of_lt ((Int.ediv_lt_iff_lt_mul hd).mpr ?_)⟩
+  · linarith only [h.1]
+  · linarith only [h.2]
+
+/-- Each stored fixed sample stays inside the two signed endpoints. Induct
+from the final cubic point to cover the decay, then include the zero extension. -/
+private theorem fixed_sample_between (i : ℕ) :
+    -20000000000000 ≤ splineSample i ∧ splineSample i ≤ 1020000000000000 := by
+  have h (n : ℕ) :
+    -20000000000000 ≤ (decaySample^[n]) (cubicSample 8320) ∧
+      (decaySample^[n]) (cubicSample 8320) ≤ 1020000000000000 := by
+    induction n with
+    | zero =>
+      rw [Function.iterate_zero_apply]
+      exact fixed_cubic_between (i := 8320) le_rfl
+    | succ n ih =>
+      rw [Function.iterate_succ_apply']
+      exact fixed_decay_between ih
+  unfold splineSample
+  split_ifs with _ hm
+  · exact fixed_cubic_between hm
+  · exact h _
+  · decide
+
+/-- The fixed grid takes 70 pages of 512 digits and one page of 320.
+Only the normalized pages are stored for subsequent coefficient queries. -/
 @[irreducible]
-private def fixedSplinePackedSquare :
-    { n : ℕ // n = splinePackedSamples (2 ^ 136) (10 ^ 17) ^ 2 } :=
-  ⟨_, rfl⟩
+private def fixedSplinePages : Array ℕ :=
+  splineSquarePages (2 ^ 115) 512 70 320
+    (fun i ↦ (fixedSplineSampleCache[i]?.getD 0 + 20000000000000).toNat)
 
-/-- Decode the fixed convolution at base `2^136`, using an offset of
-`10^17` to make the input digits nonnegative. Beyond the last digit the
+/-- Read the digit at an explicitly given total length. Substitute that
+length before specializing the digit function, keeping the full packed
+value out of definitional equality tests. -/
+private theorem square_digit_of_length {B step n last m i : ℕ} (d : ℕ → ℕ) (hB : 0 < B)
+    (hs : 0 < step) (hi : i < 2 * (n + 1) * step) (hm : step * n + last = m) :
+    splinePageDigit B step (splineSquarePages B step n last d) i =
+      packSplineDigits B m d ^ 2 / B ^ i % B := by
+  rw [square_page_digit_eq _ hB hs hi, hm]
+
+/-- Each in-range digit equals the corresponding digit of the fixed square.
+Page normalization keeps the carry at every boundary, including the short tail. -/
+private theorem fixed_page_digit {k : ℕ} (hk : k < 72319) :
+    splinePageDigit (2 ^ 115) 512 fixedSplinePages k =
+      splinePackedSamples (2 ^ 115) (20000000000000) ^ 2 / (2 ^ 115) ^ k % (2 ^ 115) := by
+  have hi : k < 2 * (70 + 1) * 512 := hk.trans_le (by decide)
+  rw [fixedSplinePages, splinePackedSamples]
+  exact
+    square_digit_of_length (B := 2 ^ 115) (last := 320) (m := 36160)
+      (fun i ↦ (fixedSplineSampleCache[i]?.getD 0 + 20000000000000).toNat)
+      (Nat.pow_pos Nat.zero_lt_two) (by decide) hi rfl
+
+/-- Decode the fixed convolution at base `2^115`, using an offset of
+`2 * 10^13` to make the input digits nonnegative. Beyond the last digit the
 coefficient is zero. -/
 def fixedSplinePackedCoeff (k : ℕ) : ℤ :=
   if k < 72319 then
-    splineCorrectDigit (10 ^ 17) ((fixedSplinePackedSquare.val >>> (136 * k)) &&& (2 ^ 136 - 1)) k
+    splineCorrectDigit (20000000000000) (splinePageDigit (2 ^ 115) 512 fixedSplinePages k) k
   else 0
 
-/-- The exact norm bounds all shifted digits, so the chosen base has no
+/-- The signed interval bounds all shifted digits, so the chosen base has no
 carries and the packed decoder computes the signed coefficient. -/
 theorem fixed_spline_packed_coeff_eq (k : ℕ) : fixedSplinePackedCoeff k = splineConvCoeff k := by
   by_cases hk : k < 72319
-  · have hlo (i : ℕ) (hi : i < 36160) : 0 ≤ splineSample i + 10 ^ 17 :=
-      neg_le_iff_add_nonneg.mp (abs_le.mp (spline_sample_abs_bound hi)).1
-    have hhi (i : ℕ) (hi : i < 36160) : (splineSample i + 10 ^ 17).toNat ≤ 2 * 10 ^ 17 := by
+  · have hlo (i : ℕ) (_ : i < 36160) : 0 ≤ splineSample i + 20000000000000 :=
+      neg_le_iff_add_nonneg.mp (fixed_sample_between i).1
+    have hhi (i : ℕ) (_ : i < 36160) :
+      (splineSample i + 20000000000000).toNat ≤ 1040000000000000 := by
       apply Int.toNat_le.mpr
-      have hu := (abs_le.mp (spline_sample_abs_bound hi)).2
-      norm_num only at hu ⊢
+      have hu := (fixed_sample_between i).2
+      norm_num only at ⊢
       linarith only [hu]
-    have hbase : (36160 : ℕ) * (2 * 10 ^ 17) ^ 2 < 2 ^ 136 := by norm_num only
-    rw [fixedSplinePackedCoeff, ite_eq_left hk, Nat.and_two_pow_sub_one_eq_mod,
-      Nat.shiftRight_eq_div_pow, pow_mul]
-    exact spline_decode_coeff_eq hk hbase hlo hhi fixedSplinePackedSquare.property
+    have hbase : (36160 : ℕ) * 1040000000000000 ^ 2 < 2 ^ 115 := by norm_num only
+    rw [fixedSplinePackedCoeff, ite_eq_left hk, fixed_page_digit hk]
+    exact spline_decode_coeff_eq hk hbase hlo hhi rfl
   · have he : min k 36159 < k - 36159 :=
       (min_le_right _ _).trans_lt
         (Nat.lt_sub_of_add_lt ((by decide : 36159 + 36159 < 72319).trans_le (Nat.le_of_not_gt hk)))
