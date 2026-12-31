@@ -127,9 +127,13 @@ The randomized bound controls the fraction of passing sampled bases.
 The deterministic bound controls how far the search must go to find
 the first rejecting prime base.
 
-\begin{paperexample}[A global cutoff for testing prime bases]
-\(\max\{2,(\MRGaussianCoefficient)(\log n)^2\}\) covers a prime witness
-for every odd composite.
+\begin{paperexample}[Two inputs of the same bit length]\label{ex:bit-11}
+Both \(2039\) and \(2047\) lie strictly between \(2^{10}\) and \(2^{11}\).
+Proposition~\ref{prop:bit-criterion} gives a cutoff of
+\(\lfloor0.13\cdot11^2\rfloor=15\), hence the bases \(2,3,5,7,11,13\).
+Since \(\sqrt{2039}<46\) and no prime through \(43\) divides \(2039\),
+it is prime and passes all six tests. For \(2047\) we stop at the
+second base, \(3\).
 \end{paperexample}
 
 In what follows, \(n\) denotes an odd composite and \(L=\log n\),

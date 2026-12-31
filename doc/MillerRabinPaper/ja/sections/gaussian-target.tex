@@ -128,21 +128,14 @@ e^z=\sum_{k=0}^{\infty}\frac{z^k}{k!}
 
 \end{proof}
 
-方程式の数値的な解は
-
+ビット長による\hyperlink{proof:bit-selection}{上限の選択}には、より狭い区間
 \[
-L_*\approx658.109226509479
+ 658.109226509478<L_*<658.109226509480
 \]
-
-である。この近似値は関数の形を説明するためのものであり、上の \(L\le656\) の結論は近似解を用いずに証明した。特に
-
-\[
-0\le L\le656
-\quad\Longrightarrow\quad
-F(L)=\max\left\{2,\frac14L^2\right\}
-\]
-
-は初等的に確定するが、それだけから同区間のすべての合成数に対する四分の一の証人上界が得られるわけではない。
+を使う。命題~\ref{prop:cutoff-switches}の証明と同じ指数級数の剰余評価を両端で使うと、
+\(c-(a/L)e^{-(L/b)^2}-1/4\) は左端で負、右端で正となる。
+この比較が定めるのは \(F=B_{1/4}\) の範囲である。
+奇合成数の証人がその上限以下にあることは、別に証明する。
 
 \hypertarget{proof:gaussian-to-quadratic}{}\hypertarget{proof:gaussian-composite-dispatch}{}
 四分の一上界と本節の証人評価を第~\ref{proof:main-11}節で接続し、第~\ref{proof:main-13}節で素数判定同値を導く。

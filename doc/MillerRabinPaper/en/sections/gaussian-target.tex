@@ -91,14 +91,16 @@ For \(L>L_*\), \(G(L)>L^2/4>2\) since \(L>656\).
 This gives the asserted strict comparison.
 \end{proof}
 
-Numerically \(L_*\approx658.109226509479\).
-The approximation illustrates the shape. The proof that
+For the \hyperlink{proof:bit-selection}{choice of cutoff by bit length}
+we use a tighter enclosure,
 \[
-0\le L\le656\quad\Longrightarrow\quad
- F(L)=\max\{2,L^2/4\}
+ 658.109226509478<L_*<658.109226509480.
 \]
-used only elementary comparisons. The shape of \(F\) by itself
-does not establish a witness cutoff for the composites in that range.
+The exponential remainder estimate in the proof of
+Proposition~\ref{prop:cutoff-switches} shows that
+\(c-(a/L)e^{-(L/b)^2}-1/4\) is negative at the left endpoint and
+positive at the right. This comparison locates the interval where
+\(F=B_{1/4}\). The witness bound on that interval requires a separate proof.
 
 \hypertarget{proof:gaussian-to-quadratic}{}
 \hypertarget{proof:gaussian-composite-dispatch}{}

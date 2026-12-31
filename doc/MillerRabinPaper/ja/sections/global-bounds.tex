@@ -391,21 +391,285 @@ U=\max\{2,\MRQuadraticCoefficient{}L_+^2\},\qquad B=\min\{n-1,\lfloor U\rfloor\}
 検査回数は最大 \(\pi(B)\) 回であり、素数の列挙と上限計算にも時間がかかる。
 
 対数補正には \(L_+\ge\log n>0\) と有理下界 \(0\le r\le\log(1+L_+/5.569)\) を使う。
-第~\ref{sec:fixed-short}節の単調性と、対数項の係数が負であることから
+第~\ref{sec:fixed-short}節の単調性と対数項の係数の符号から
 \[
- B_*(L)\le B_*(L_+)\le\max\{2,L_+^2\max\{0.16,0.2713-2.888r/L_+\}\}.
+ B_*(L)\le B_*(L_+)\le\max\{2,L_+^2\max\{0.16,0.2713-2.888r/L_+\}\}
 \]
-を得る。二次上限と対数補正の有理上界のうち小さい方を \(U\) に使える。
+を得る。二次上限には \(\max\{2,dL_+^2\}\) を使う。
 
-Gaussian 補正付き上限を使う場合は、\(0\le L_-\le\log n\le L_+\) を有理数で認証する。さらに \(0\le E_-\le e^{-(L_+/11000)^2}\) を認証すれば、指数の単調性から \(L_-E_-\le L e^{-(L/11000)^2}\) となる。従って
+Gaussian補正付き上限を使う場合は、\(0\le L_-\le\log n\le L_+\) を有理数で認証する。
+さらに \(0\le E_-\le e^{-(L_+/\MRGaussianScale)^2}\) を認証すれば、
+指数の単調性から \(L_-E_-\le L e^{-(L/\MRGaussianScale)^2}\) となる。従って
 \[
  U=\max\!\left\{2,\frac{L_+^2}{4},
        \frac{9090}{33659}L_+^2-\frac{53}{4}L_-E_-\right\}
 \]
 は \(F(L)\) の有理上界である。加算される二次項には上端を、差し引く補正項には下端を使う。この \(U\) で同じ \(B\) を計算すれば、検査に必要な素数底をすべて含む。
 
-対数の上端 \(L_+\le\MRQuarterLimit{}\) が認証できた場合は、\(U=\max\{2,L_+^2/4\}\) を使える。
-下端と上端が\MRQuarterLimit{}を挟む場合にも、全域の二次上限または Gaussian 上限で判定できる。
+適用できる上限ごとに有理上界を求め、その最小値を \(U\) に選べる。
+三つの全域上限はすべての入力に使えるので、\(L\) の区間が
+命題~\ref{prop:cutoff-switches}の切替点をまたいでもこの方法が使える。
+二次式の係数は、系~\ref{cor:mr-sinc}から全域で \(d_s\)、
+系~\ref{cor:mr-027-buthe}から \(L_+\le\MRConditionalFiniteLimit\) で \(0.27\) にできる。
+\(1/4\) を使うには \(L_+\le\MRQuarterLimit\) を確認するか、入力の型による根拠が要る。
+対数の区間が閾値をまたぐとき、下端が閾値以下というだけでは小さい係数を選べない。
+
+\Needspace{26\baselineskip}
+\subsubsection{Bachの上限とビット長ごとの検査回数}
+奇数 \(n>1\) は2の冪ではないので、ビット長が \(k\) なら \(2^{k-1}<n\) である。
+以下、\(L_k=k\log 2\) とおく。
+
+\begin{paperproposition}[ビット長による素数判定]\label{prop:bit-criterion}\hypertarget{proof:bit-simple}{}
+\(k\) を自然数とし、\(2^{k-1}<n<2^k\) を満たす奇数 \(n\) を取る。
+\[
+ V_k=\left\lfloor\max\{2,0.13\,k^2\}\right\rfloor
+    =\max\left\{2,\left\lfloor\frac{13k^2}{100}\right\rfloor\right\}
+\]
+とおくと、次の同値が成り立つ。
+\[
+ \bigl(\forall\text{ 素数 }p\le V_k,\ \operatorname{Pass}(n,p)\bigr)
+ \quad\Longleftrightarrow\quad n\text{ は素数}.
+\]
+\end{paperproposition}
+
+\begin{proof}
+仮定より \(k\ge2\) かつ \(n>1\) である。まず、\(V_k\) 以下のすべての素数底で通過したとする。
+\(L=\log n<L_k\) であり、\hyperlink{proof:rational-log-certificate}{対数の有理評価}から
+\(0.6931471805<\log2<0.6931471806\) なので、\(d=\MRQuadraticCoefficient\) に対して
+\[
+ 0.1297517539<d(\log 2)^2<0.1297517540<0.13.
+\]
+従って \(B_d(L)\le\max\{2,0.13\,k^2\}\) であり、\(B_d(L)\) 以下の素数はすべて
+\(V_k\) 以下である。第~\ref{sec:grh-external}節の外部定理からGRHを得て、
+主定理~\ref{thm:I}を適用すると、\(n\) は素数である。
+
+逆に \(n\) が素数だとする。\(k=2,3\) では \(V_k=2<n\) である。
+\(k=4\) では \(0.13\,k^2=2.08<2^{k-1}\) であり、
+\(k\ge4\) では \((k+1)^2/k^2\le25/16<2\) なので、
+帰納的に \(V_k<2^{k-1}<n\) が従う。
+従ってどの素数 \(p\le V_k\) に対しても \(n\nmid p\) であり、
+定理~\ref{thm:prime-pass}から \(\operatorname{Pass}(n,p)\) が従う。
+\end{proof}
+
+\paragraph{検査回数と法 \(n\) での乗算回数}
+\(V_k\) は整数演算だけで求まる。素数だけを底に選べば、途中で棄却しない場合の検査回数は
+\(\pi(V_k)\) である。\hyperlink{proof:base-wheel}{篩を使わずに底を選ぶ方法}では、合成数の底も一部調べる。
+各検査での二乗も乗算に数える。ここでは \(n-1=2^s d\) の奇数部分を \(d\) と書き、
+二進表示での \(1\) の個数を \(w(d)\) とする。
+\(2^{k-1}\le n-1<2^k\) なので、\(d\) のビット長は \(k-s\) である。
+\(a\) を初期値として \(d\) の先頭の \(1\) を除く各桁を上位から読むと、
+\(a^d\bmod n\) を求めるのに二乗が \(k-s-1\) 回、底 \(a\) を掛ける操作が \(w(d)-1\) 回要る。
+その後の二乗は \(s-1\) 回までなので、一つの底での乗算は高々
+\[
+ (k-s-1)+(w(d)-1)+(s-1)=k+w(d)-3\le 2k-4
+\]
+回である。ここで \(w(d)\le k-s\)、\(s\ge1\) を用いた。
+素数の列挙や最大公約数の計算は含まない。
+
+\Needspace{7\baselineskip}
+例~\ref{ex:bit-11}の二つの入力はともに \(s=1\) を満たす。
+\(2039\) では \(d=1019\)、\(w(d)=9\) なので、六つの底で \(6\cdot17=102\) 回、
+\(2047\) では \(d=1023\)、\(w(d)=10\) なので、棄却までに \(2\cdot18=36\) 回となる。
+論文のディレクトリで次のコマンドを実行すると、判定、上限、検査回数と乗算回数を確かめられる。
+\begin{verbatim}
+python -B shared/bit_criterion.py 2039 2047
+\end{verbatim}
+
+\paragraph{四つの主定理から上限を選ぶ}
+第~\ref{sec:mr-prior-work}節で導くBachの定理2とLLSの定理1.1に基づく上限を
+それぞれ \(U_{\rm B}=\lfloor 2L_k^2\rfloor\)、\(U_{\rm L}=\lfloor L_k^2\rfloor\) とする。\cite{B2,B3}
+表~\ref{tab:bit-counts}の右端では、主定理~\ref{thm:I}、\ref{thm:J}、\ref{thm:fixed-short}の
+\(B_d,F,B_*\) を \(L_k\) で評価する。\(L_k\le\MRQuarterLimit\) なら
+主定理~\ref{thm:mr-quarter-criterion}の \(B_{1/4}\) も加える。
+各式は非減少なので、その最小値の床 \(U_k\) を同じ長さの全入力に使える。
+ここでは未形式化の系~\ref{cor:mr-sinc}・\ref{cor:mr-027-buthe}は比較に含めない。
+
+\hypertarget{proof:bit-selection}{}
+\(k\ge2\) に対し、最小値を与える関数 \(C_k\) を次のように一つ選べる。
+\(U_k=\lfloor C_k(L_k)\rfloor\) とする。候補に必ず \(B_d\) を含むので、
+命題~\ref{prop:bit-criterion}の証明より
+\(U_k\le\lfloor B_d(L_k)\rfloor\le V_k<n\) である。
+従って \(U_k\) 以下の素数をすべて試せる。
+{\small\setlength{\arraycolsep}{4pt}
+\[
+ \begin{array}{c|cccccc}
+ \input{shared/bit-selection}
+ \end{array}
+\]}
+
+命題~\ref{prop:cutoff-switches}の四つの切替点に、四分の一上限の適用端 \(\MRQuarterLimit\) を加える。
+上の \(\log 2\) の有理区間を使うと、
+\(\lambda_1,\MRQuarterLimit,\lambda_2,\lambda_3,\lambda_4\) は順に
+\(j=931,979,1049,26207,43693\) に対する \(j\log 2\) と \((j+1)\log 2\) の間にある。
+\(\lambda_1\le L\le\MRQuarterLimit\) では \(B_{1/4}\) が最小で、
+\(949\log2<L_*<950\log2\) より、932から949ビットでは \(F\) も同じ値を取る。
+980ビットでは \(L_{980}>\MRQuarterLimit\) なので共通の上限には \(F\) を選ぶ。
+個々の入力で \(L\le\MRQuarterLimit\) が分かれば、引き続き \(B_{1/4}\) を使える。
+
+表~\ref{tab:bit-counts}の最初の六つのビット長はFLINTの解説に合わせた。\cite{FLINTMiller}
+
+\begin{table}[htbp]\centering\small
+\caption{ビット長ごとの検査上限と素数底の個数}\label{tab:bit-counts}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}r rr rr rr crr@{}}\toprule
+ & \multicolumn{2}{c}{Bach（定理2）} & \multicolumn{2}{c}{LLS}
+ & \multicolumn{2}{c}{\(\max\{2,0.13\,k^2\}\)}
+ & \multicolumn{3}{c}{四つの主定理}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-10}
+\(k\) & \(U_{\rm B}\) & \(\pi(U_{\rm B})\) & \(U_{\rm L}\) & \(\pi(U_{\rm L})\)
+ & \(V_k\) & \(\pi(V_k)\) & 式 & \(U_k\) & \(\pi(U_k)\)\\\midrule
+\input{shared/bit-counts}\\
+\bottomrule\end{tabular}
+\end{table}
+
+各行で \(U_k<V_k<U_{\rm L}<U_{\rm B}<2^{k-1}\) だから、上限 \(U\) までの全素数を試すと
+検査回数は \(\pi(U)\) となる。途中での棄却や前処理は考慮していない。
+\hyperlink{proof:rational-log-certificate}{対数の有理評価}と命題~\ref{prop:cutoff-switches}の証明で使った
+指数関数の剰余評価から各式を上下に挟み、両端の床が一致することを確かめた。
+例えば128ビットでは \(V_{128}=\lfloor 13\cdot128^2/100\rfloor=2129\) であり、
+\(88.72283911<L_{128}<88.72283912\) から
+\(1410.6786<B_*(L_{128})<1410.6787\) を得る。
+エラトステネスの篩で \(4030331\) まで数えると、
+\(\pi(15743)=1836\)、\(\pi(7871)=993\)、\(\pi(2129)=320\)、\(\pi(1410)=223\) となる。
+表の全行を \mbox{\texttt{check-arithmetic.py}} で再計算できる。
+
+\paragraph{任意のビット長での床の認証}
+\texttt{check-arithmetic.py --bits 979 980} は、順に \(115121,115647\) を返す。
+\texttt{--all-floors} では \(2\le k\le43693\) の各 \(k\) について
+\(C_k(L_k)\) を有理区間に収め、両端の床が一致することを確かめる。
+対数には尺度を2の冪で調整した後の級数を32項使い、上下端を小数第20位で外向きに丸める。
+\(F\) を選ぶ範囲では \((L_k/\MRGaussianScale)^2<8\) なので上記の指数関数の評価が使える。
+\(k\ge43694\) では \(C_k(L_k)=d k^2(\log 2)^2\) であり、
+\(\log 2\) の級数の項数を必要に応じて倍増する。
+Lindemannの定理より \(\log 2\) は超越数なので、この値は整数にならない。
+従って上下端の床は有限回で一致する。
+
+この四つの主定理で比較を続けると、\(k\to\infty\) で
+\(U_k/U_{\rm B}\to d/2=0.135030637945105\) となる。
+命題~\ref{prop:cutoff-switches}により最終的には \(B_d\) を選ぶからである。
+検査回数の比 \(\pi(U_k)/\pi(U_{\rm B})\) も同じ値に収束する。
+実際、定理~\ref{thm:chebyshev-sinc}から \(\theta(x)\sim x\) であり、
+\(0<\varepsilon<1\) に対して素数を \(x^{1-\varepsilon}\) で分けると
+\[
+ \frac{\theta(x)}{\log x}\le\pi(x)
+ \le x^{1-\varepsilon}+\frac{\theta(x)}{(1-\varepsilon)\log x}.
+\]
+\(x\to\infty\)、次いで \(\varepsilon\downarrow0\) とすれば \(\pi(x)\sim x/\log x\) が従う。
+従って \(\log U_k/\log U_{\rm B}\to1\) と合わせて検査回数の比の極限を得る。
+実行時間には素数の列挙や各底での計算の費用も関わる。
+
+\Needspace{14\baselineskip}
+\subsubsection{紙上の二つの系を加えた場合}\hypertarget{proof:bit-corollaries}{}
+整数の上限が下がっても、検査する素数の個数が減るとは限らない。
+そこで表~\ref{tab:bit-counts}と同じく、途中で棄却しない場合の個数を比較する。
+\(U_k\) の候補に系~\ref{cor:mr-sinc}の \(B_{d_s}\) を加え、
+\(L_k\le\MRConditionalFiniteLimit\) なら系~\ref{cor:mr-027-buthe}の \(B_{0.27}\) も加える。
+\(L_k=k\log 2\) での最小値の床を \(W_k\) とすると、
+\[
+ W_k=
+ \begin{cases}
+ U_k,&2\le k\le25890,\\
+ \lfloor0.27 L_k^2\rfloor,&25891\le k\le432808,\\
+ \lfloor d_s L_k^2\rfloor,&k\ge432809.
+ \end{cases}
+\]
+各上限は適用範囲内で非減少なので、合成数の最小証人は \(W_k\) 以下である。
+素数入力では \(W_k\le U_k\le V_k<n\) である。従って命題~\ref{prop:bit-criterion}で
+\(V_k\) を \(W_k\) に替えてもよい。この比較と二つの系は紙上での結果である。
+
+\paragraph{式が変わる境目}
+\hyperlink{proof:rational-log-certificate}{対数の有理評価}により
+\[
+ \begin{gathered}
+ L_{25890}<17946.080<17946.081<L_{25891},\\
+ g_*(17946.080)<0.27<g_*(17946.081),\\
+ L_{432808}<\MRConditionalFiniteLimit<L_{432809}.
+ \end{gathered}
+\]
+\(g_*\) は狭義単調増加するので、最初の範囲では \(B_*\le B_{0.27}\le B_{d_s}\) である。
+\(L_{25891}\) は命題~\ref{prop:cutoff-switches}の \(\lambda_2\) と \(\lambda_3\) の間にあり、
+この点では \(B_*\) が三つの全域上限のうち最小である。ここで
+\[
+ 3.951330<B_*(L_{25891})-0.27L_{25891}^2<3.951331.
+\]
+この点以降、各全域上限を \(L^2\) で割った比は非減少である。
+従って \(B_{0.27}\) の適用端まで、三式と \(0.27L^2\) の差はすべて1を超える。
+この範囲では \(W_k<U_k\) である。適用端を過ぎると \(L_k>\lambda_4\) なので、
+三式の最小値 \(dL_k^2\) を \(d_sL_k^2\) に下げられる。
+
+\Needspace{17\baselineskip}
+\paragraph{省ける素数底}
+最後の列は区間 \((W_k,U_k]\) に含まれる素数の個数である。
+\[
+ \begin{array}{r|rrrr}
+ \toprule
+ k&U_k&W_k&U_k-W_k&\pi(U_k)-\pi(W_k)\\
+ \midrule
+ \input{shared/bit-corollaries}\\
+ \bottomrule
+ \end{array}
+\]
+各行で \(\sqrt{U_k}\) 以下の素数 \(p\) を篩で求め、区間内で \(p^2\) 以上の
+\(p\) の倍数を消した。残るのは素数だけである。初めて個数が減るのは \(25893\) ビットで、
+省けるのは \(86971999,86972021\) である。
+一方、\(432809\le k\le435518\) では
+\(0<(d-d_s)L_k^2<0.024\) より床の差は0か1である。
+この2710通りの床を有理区間で求め、差が1のとき \(U_k\) を試し割りした。
+この範囲で初めて床が異なるのは \(432817\) ビットで、
+初めて素数底を省けるのは \(435518\) ビットである。
+\mbox{\texttt{check-arithmetic.py --corollaries}} で再計算できる。
+
+この比較の対象は四つの主定理と二つの系に限る。
+例えば \(353970\) ビットまでは \(L_k<\MRLowLimit\) なので、
+第~\ref{sec:mr-quadratic-envelope}節の有限域の評価からも係数 \(0.27\) が得られる。
+\(L_{353971}>\MRLowLimit\) なので、系~\ref{cor:mr-027-buthe}はこの範囲を
+\(432808\) ビットまで延ばす。付録~\ref{app:coefficient-intervals}の111行の有限比較は使っていない。
+
+\Needspace{12\baselineskip}
+\subsubsection{篩を使わずに底を選ぶ方法}\hypertarget{proof:base-wheel}{}
+命題~\ref{prop:bit-criterion}を使うとき、底の一つ一つが素数かどうかを判定する必要はない。
+\(V_k\) 以下の素数をすべて含む整数の集合 \(A\subseteq\{2,\ldots,V_k\}\) を取れば、
+\[
+ \bigl(\forall a\in A,\ \operatorname{Pass}(n,a)\bigr)
+ \quad\Longleftrightarrow\quad n\text{ は素数}
+\]
+が成り立つ。実際、左辺なら命題の条件を満たす。逆に \(n\) が素数なら、
+\(a\le V_k<n\) より \(n\nmid a\) なので、定理~\ref{thm:prime-pass}からすべての底で通過する。
+
+\paragraph{上限を整数で求める}
+\(k^2=100q+r\)、\(0\le r<100\) と分けると
+\[
+ V_k=\max\{2,13q+\lfloor13r/100\rfloor\}.
+\]
+\(k<2^{64}\) なら \(k^2<2^{128}\) だが、先に13を掛けると128ビットを超えうる。
+商と余りに分ければ、\(13r\le1287\) かつ
+\(13q+\lfloor13r/100\rfloor\le13k^2/100<2^{126}\) なので、
+途中の値も符号なし128ビットに収まる。
+
+\paragraph{30を法とする底の列挙}
+まず30未満の素数を、続いて
+\[
+ 30j+r,\qquad j\ge1,\qquad r\in D=\{1,7,11,13,17,19,23,29\}
+\]
+を小さい順に試す。どちらも \(V_k\) 以下に限り、上端も含める。
+\(D\) は30と互いに素な剰余類の代表なので、30を超える素数はすべてこの形を持つ。
+\(49=30+19\) のような合成数も残るが、上の同値は保たれる。
+
+\(V_k<30\) なら、途中で棄却しない場合の検査回数は \(\pi(V_k)\) である。
+\(V_k=30t+u\)、\(t\ge1\)、\(0\le u<30\) なら、その回数は
+\[
+ 10+8(t-1)+\#\{r\in D:r\le u\}
+\]
+となる。30未満の素数が10個、\(1\le j<t\) で各8個、\(j=t\) では \(r\le u\) のものだけを数える。
+例えば \(V_{128}=2129=30\cdot70+29\) では \(10+8\cdot69+8=570\) 回となる。
+表~\ref{tab:bit-counts}の素数底だけを試す場合と比べて、篩を省く代わりに \(570-320=250\) 回多く検査する。
+
+\paragraph{各底で使う指数}
+\(n-1=2^s m\) とし、\(m\) を奇数とする。\(s\ge1\) より
+\(\lfloor n/2^s\rfloor=m\) なので、\(n\) の下位 \(s\) ビットを除けば指数 \(m\) が得られる。
+どの底でもこのビット列を使い、\(a^m\bmod n\) から平方鎖を調べる。
+\mbox{\texttt{check-arithmetic.py --wheel}} はこの方法による判定を
+\(0\le n<2^{20}\) でエラトステネスの篩と照合する。
 
 \subsection{対数\MRQuarterLimit{}までの素数判定同値}\label{proof:main-10}
 

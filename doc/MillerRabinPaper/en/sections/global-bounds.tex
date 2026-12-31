@@ -514,7 +514,7 @@ Monotonicity from Section~\ref{sec:fixed-short} and the negative sign of the cor
 \[
  B_*(L)\le B_*(L_+)\le\max\{2,L_+^2\max\{0.16,0.2713-2.888r/L_+\}\}.
 \]
-The smaller of this rational bound and the rational quadratic bound can serve as \(U\).
+For the quadratic cutoff, use \(\max\{2,dL_+^2\}\).
 
 For the Gaussian cutoff, certify rational bounds
 \(0\le L_-\le\log n\le L_+\) and
@@ -527,9 +527,302 @@ U=\max\!\left\{2,\frac{L_+^2}{4},
 is a rational upper bound for \(F(L)\). Use the upper endpoint for
 the positive quadratic term and the lower bounds for the correction
 being subtracted. The same formula for \(B\) includes every required
-prime base. If \(L_+\le\MRQuarterLimit\), one can use
-\(U=\max\{2,L_+^2/4\}\). If the interval straddles
-\(\MRQuarterLimit\), either global cutoff still applies.
+prime base. One can take the minimum of all certified upper bounds
+for the applicable cutoffs. This also works when the interval for \(L\)
+straddles a switch in Proposition~\ref{prop:cutoff-switches}, since all
+three cutoffs are global. Corollary~\ref{cor:mr-sinc} allows the
+coefficient \(d_s\) in the quadratic formula. If
+\(L_+\le\MRConditionalFiniteLimit\), Corollary~\ref{cor:mr-027-buthe}
+allows \(0.27\). Use \(1/4\) only when \(L_+\le\MRQuarterLimit\)
+or the input type justifies it. An interval straddling a threshold
+does not by itself justify the smaller coefficient.
+
+\Needspace{26\baselineskip}
+\subsubsection{Comparison with Bach by input length}
+An odd \(n>1\) cannot be a power of two, so its bit length \(k\)
+satisfies \(2^{k-1}<n\). Write \(L_k=k\log 2\).
+
+\begin{paperproposition}[Primality criterion by bit length]\label{prop:bit-criterion}\hypertarget{proof:bit-simple}{}
+Let \(k\) be a natural number and \(n\) an odd integer with \(2^{k-1}<n<2^k\). Put
+\[
+ V_k=\left\lfloor\max\{2,0.13\,k^2\}\right\rfloor
+    =\max\left\{2,\left\lfloor\frac{13k^2}{100}\right\rfloor\right\}.
+\]
+Then
+\[
+ \bigl(\forall\text{ prime }p\le V_k,\ \operatorname{Pass}(n,p)\bigr)
+ \quad\Longleftrightarrow\quad n\text{ is prime}.
+\]
+\end{paperproposition}
+
+\begin{proof}
+The hypotheses imply \(k\ge2\) and \(n>1\).
+Suppose first that \(n\) passes at every prime base through \(V_k\).
+We have \(L=\log n<L_k\). The \hyperlink{proof:rational-log-certificate}{rational
+logarithm bounds} give \(0.6931471805<\log2<0.6931471806\), so
+for \(d=\MRQuadraticCoefficient\) we have
+\[
+ 0.1297517539<d(\log 2)^2<0.1297517540<0.13.
+\]
+Thus \(B_d(L)\le\max\{2,0.13\,k^2\}\), and every prime through \(B_d(L)\)
+is at most \(V_k\). The external theorem in Section~\ref{sec:grh-external}
+supplies GRH, so Main Theorem~\ref{thm:I} implies that \(n\) is prime.
+
+Conversely, let \(n\) be prime. For \(k=2,3\) we have \(V_k=2<n\).
+At \(k=4\), \(0.13\,k^2=2.08<2^{k-1}\). Since \((k+1)^2/k^2\le25/16<2\)
+for \(k\ge4\), induction gives \(V_k<2^{k-1}<n\) throughout this range.
+Hence \(n\nmid p\) for each prime \(p\le V_k\), so
+Theorem~\ref{thm:prime-pass} gives \(\operatorname{Pass}(n,p)\).
+\end{proof}
+
+\paragraph{Tests and modular multiplications}
+Computing \(V_k\) takes only integer arithmetic. A full run over prime
+bases takes \(\pi(V_k)\) tests. The \hyperlink{proof:base-wheel}{sieve-free
+method} also tests some composite bases.
+Count each squaring as one modular multiplication.
+Here \(d\) denotes the odd part of \(n-1=2^s d\), and \(w(d)\) counts
+the ones in its binary expansion. Since \(2^{k-1}\le n-1<2^k\), the
+bit length of \(d\) is \(k-s\). Start with \(a\) and scan the bits of
+\(d\) after the leading one, from left to right. Computing \(a^d\bmod n\)
+takes \(k-s-1\) squarings and \(w(d)-1\) multiplications by \(a\).
+At most \(s-1\) further squarings are needed, so the number of modular
+multiplications per base is at most
+\[
+ (k-s-1)+(w(d)-1)+(s-1)=k+w(d)-3\le 2k-4,
+\]
+using \(w(d)\le k-s\) and \(s\ge1\). This count excludes prime
+enumeration and gcd computations.
+
+\Needspace{7\baselineskip}
+Both inputs in Example~\ref{ex:bit-11} have \(s=1\). For \(2039\),
+\(d=1019\) and \(w(d)=9\), giving \(6\cdot17=102\) products over six
+bases. For \(2047\), \(d=1023\) and \(w(d)=10\), giving \(2\cdot18=36\)
+products through rejection. From the paper directory, run the following
+command to reproduce the verdicts, cutoffs and counts.
+\begin{verbatim}
+python -B shared/bit_criterion.py 2039 2047
+\end{verbatim}
+
+\paragraph{Selecting among the four main criteria}
+The cutoffs from Bach's Theorem~2 and LLS Theorem~1.1, derived in
+Section~\ref{sec:mr-prior-work}, give \(U_{\rm B}=\lfloor2L_k^2\rfloor\)
+and \(U_{\rm L}=\lfloor L_k^2\rfloor\), respectively~\cite{B2,B3}.
+For the last group of columns in Table~\ref{tab:bit-counts} evaluate
+\(B_d,F,B_*\) from Main Theorems~\ref{thm:I},
+\ref{thm:J} and~\ref{thm:fixed-short} at \(L_k\). Include \(B_{1/4}\)
+from Main Theorem~\ref{thm:mr-quarter-criterion} if \(L_k\le\MRQuarterLimit\).
+Let \(U_k\) be the floor of the minimum. Monotonicity makes it valid for
+the entire bit length. This comparison excludes the two unformalized
+Corollaries~\ref{cor:mr-sinc} and~\ref{cor:mr-027-buthe}.
+
+\hypertarget{proof:bit-selection}{}
+For \(k\ge2\), the following choice of \(C_k\) attains the minimum.
+Set \(U_k=\lfloor C_k(L_k)\rfloor\). Since \(B_d\) is always a candidate,
+the proof of Proposition~\ref{prop:bit-criterion} gives
+\(U_k\le\lfloor B_d(L_k)\rfloor\le V_k<n\). Thus every prime through
+\(U_k\) is an admissible base.
+{\small\setlength{\arraycolsep}{4pt}
+\[
+ \begin{array}{c|cccccc}
+ \input{shared/bit-selection}
+ \end{array}
+\]}
+
+Add the endpoint \(\MRQuarterLimit\) of the quarter-square criterion to
+the four switches in Proposition~\ref{prop:cutoff-switches}. The bounds
+on \(\log 2\) above show that \(\lambda_1,\MRQuarterLimit,\lambda_2,\lambda_3,\lambda_4\)
+lie strictly between \(j\log2\) and \((j+1)\log2\) for
+\(j=931,979,1049,26207,43693\), respectively.
+On \(\lambda_1\le L\le\MRQuarterLimit\), \(B_{1/4}\) attains the
+minimum. Since \(949\log2<L_*<950\log2\), \(F\) ties it for 932
+through 949 bits. At 980 bits we use \(F\) for the whole length
+because \(L_{980}>\MRQuarterLimit\). Individual inputs known to satisfy
+\(L\le\MRQuarterLimit\) still admit \(B_{1/4}\).
+
+The first six lengths in Table~\ref{tab:bit-counts} follow the
+examples in the FLINT manual~\cite{FLINTMiller}.
+
+\begin{table}[htbp]\centering\small
+\caption{Integer cutoffs and numbers of prime bases by input length}\label{tab:bit-counts}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}r rr rr rr crr@{}}\toprule
+ & \multicolumn{2}{c}{Bach (Thm.~2)} & \multicolumn{2}{c}{LLS}
+ & \multicolumn{2}{c}{\(\max\{2,0.13\,k^2\}\)}
+ & \multicolumn{3}{c}{Four main criteria}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-10}
+\(k\) & \(U_{\rm B}\) & \(\pi(U_{\rm B})\) & \(U_{\rm L}\) & \(\pi(U_{\rm L})\)
+ & \(V_k\) & \(\pi(V_k)\) & Bound & \(U_k\) & \(\pi(U_k)\)\\\midrule
+\input{shared/bit-counts}\\
+\bottomrule\end{tabular}
+\end{table}
+
+Every row satisfies \(U_k<V_k<U_{\rm L}<U_{\rm B}<2^{k-1}\). Thus a full run
+through \(U\) tests \(\pi(U)\) primes, without preprocessing or early
+rejection. We used the \hyperlink{proof:rational-log-certificate}{rational
+logarithm bounds} and the exponential remainder in the proof of
+Proposition~\ref{prop:cutoff-switches} to enclose each cutoff, checking
+that the endpoints have the same floor. For instance,
+\(V_{128}=\lfloor13\cdot128^2/100\rfloor=2129\), while
+\(88.72283911<L_{128}<88.72283912\) gives
+\(1410.6786<B_*(L_{128})<1410.6787\).
+A sieve of Eratosthenes through \(4030331\) gives \(\pi(15743)=1836\),
+\(\pi(7871)=993\), \(\pi(2129)=320\) and \(\pi(1410)=223\).
+The script \mbox{\texttt{check-arithmetic.py}} recomputes every row.
+
+\paragraph{Certifying the floor at any bit length}
+Running \texttt{check-arithmetic.py --bits 979 980} gives \(115121\)
+and \(115647\), respectively. The option \texttt{--all-floors} encloses
+\(C_k(L_k)\) in a rational interval for each \(2\le k\le43693\) and
+checks that both endpoints have the same floor.
+For the logarithms we rescale by powers of two, use 32 terms of the
+series and round the endpoints outwards to 20 decimal places.
+Where \(F\) is selected, \((L_k/\MRGaussianScale)^2<8\), so the
+exponential estimate above applies. For \(k\ge43694\) we have
+\(C_k(L_k)=d k^2(\log 2)^2\). We double the number of terms in the
+series for \(\log 2\) as needed. By Lindemann's theorem, \(\log 2\)
+is transcendental, so this value cannot be an integer. The endpoint
+floors therefore agree after finitely many refinements.
+
+For these four criteria, \(U_k/U_{\rm B}\to d/2=0.135030637945105\)
+as \(k\to\infty\), since \(B_d\) is eventually the minimum by
+Proposition~\ref{prop:cutoff-switches}. The ratio of full test counts
+\(\pi(U_k)/\pi(U_{\rm B})\) has the same limit.
+Indeed Theorem~\ref{thm:chebyshev-sinc} gives \(\theta(x)\sim x\).
+Splitting the primes at \(x^{1-\varepsilon}\) for \(0<\varepsilon<1\) gives
+\[
+ \frac{\theta(x)}{\log x}\le\pi(x)
+ \le x^{1-\varepsilon}+\frac{\theta(x)}{(1-\varepsilon)\log x}.
+\]
+Letting \(x\to\infty\) and then \(\varepsilon\downarrow0\) yields
+\(\pi(x)\sim x/\log x\). Together with
+\(\log U_k/\log U_{\rm B}\to1\), this gives the asserted limit for
+the counts. Running times also depend on enumeration and the work per base.
+
+\Needspace{14\baselineskip}
+\subsubsection{Including the two corollaries proved on paper}\hypertarget{proof:bit-corollaries}{}
+A smaller integer cutoff may leave the set of prime bases unchanged.
+As in Table~\ref{tab:bit-counts}, count the tests in a full run.
+Add \(B_{d_s}\) from Corollary~\ref{cor:mr-sinc} to the candidates for \(U_k\).
+When \(L_k\le\MRConditionalFiniteLimit\), also add \(B_{0.27}\) from
+Corollary~\ref{cor:mr-027-buthe}. The floor \(W_k\) of the resulting
+minimum at \(L_k=k\log 2\) is
+\[
+ W_k=
+ \begin{cases}
+ U_k,&2\le k\le25890,\\
+ \lfloor0.27 L_k^2\rfloor,&25891\le k\le432808,\\
+ \lfloor d_s L_k^2\rfloor,&k\ge432809.
+ \end{cases}
+\]
+Each cutoff is nondecreasing on its domain, so the least prime witness
+for a composite input is at most \(W_k\). For prime inputs,
+\(W_k\le U_k\le V_k<n\). Thus \(W_k\) can replace \(V_k\) in
+Proposition~\ref{prop:bit-criterion}. This comparison, like the two
+corollaries, is a paper result.
+
+\paragraph{Where the formula changes}
+The \hyperlink{proof:rational-log-certificate}{rational logarithm bounds} give
+\[
+ \begin{gathered}
+ L_{25890}<17946.080<17946.081<L_{25891},\\
+ g_*(17946.080)<0.27<g_*(17946.081),\\
+ L_{432808}<\MRConditionalFiniteLimit<L_{432809}.
+ \end{gathered}
+\]
+Since \(g_*\) is strictly increasing, \(B_*\le B_{0.27}\le B_{d_s}\)
+in the first range. The point \(L_{25891}\) lies between \(\lambda_2\)
+and \(\lambda_3\) in Proposition~\ref{prop:cutoff-switches}, where
+\(B_*\) is the least of the three global cutoffs. At this point
+\[
+ 3.951330<B_*(L_{25891})-0.27L_{25891}^2<3.951331.
+\]
+From here on, each global cutoff divided by \(L^2\) is nondecreasing.
+All three therefore exceed \(0.27L^2\) by more than one throughout the
+second range, giving \(W_k<U_k\). Beyond the endpoint of \(B_{0.27}\)
+we have \(L_k>\lambda_4\), so \(d_sL_k^2\) improves on the minimum
+\(dL_k^2\) of the three global cutoffs.
+
+\Needspace{17\baselineskip}
+\paragraph{Prime bases saved}
+The last column counts primes in \((W_k,U_k]\).
+\[
+ \begin{array}{r|rrrr}
+ \toprule
+ k&U_k&W_k&U_k-W_k&\pi(U_k)-\pi(W_k)\\
+ \midrule
+ \input{shared/bit-corollaries}\\
+ \bottomrule
+ \end{array}
+\]
+For each row, sieve the primes \(p\le\sqrt{U_k}\) and strike out their
+multiples at least \(p^2\) in the interval. Exactly the primes remain.
+The first saving occurs at \(25893\) bits, where the two omitted bases
+are \(86971999\) and \(86972021\). For \(432809\le k\le435518\),
+\(0<(d-d_s)L_k^2<0.024\), so the floors differ by at most one.
+We certified both floors for all \(2710\) lengths by rational intervals
+and tested \(U_k\) by trial division when the difference was one.
+In this range the first difference in floors occurs at \(432817\) bits
+and the first saving of a prime base at \(435518\) bits.
+Run \mbox{\texttt{check-arithmetic.py --corollaries}} to reproduce the comparison.
+
+The comparison covers only the four main theorems and the two corollaries.
+For instance, the finite bounds in Section~\ref{sec:mr-quadratic-envelope}
+already give the coefficient \(0.27\) through \(353970\) bits, since
+\(L_{353970}<\MRLowLimit<L_{353971}\).
+Corollary~\ref{cor:mr-027-buthe} extends this range to \(432808\) bits.
+We use none of the 111 finite comparisons in Appendix~\ref{app:coefficient-intervals}.
+
+\Needspace{12\baselineskip}
+\subsubsection{Selecting bases without a sieve}\hypertarget{proof:base-wheel}{}
+Proposition~\ref{prop:bit-criterion} does not require us to decide whether
+each candidate base is prime. For any set of integers
+\(A\subseteq\{2,\ldots,V_k\}\) containing every prime up to \(V_k\),
+\[
+ \bigl(\forall a\in A,\ \operatorname{Pass}(n,a)\bigr)
+ \quad\Longleftrightarrow\quad n\text{ is prime}.
+\]
+Indeed, the left side implies the hypothesis of the proposition.
+Conversely, if \(n\) is prime, then \(a\le V_k<n\) gives \(n\nmid a\),
+so Theorem~\ref{thm:prime-pass} applies to every base in \(A\).
+
+\paragraph{Computing the cutoff with integers}
+Write \(k^2=100q+r\), where \(0\le r<100\). Then
+\[
+ V_k=\max\{2,13q+\lfloor13r/100\rfloor\}.
+\]
+If \(k<2^{64}\), then \(k^2<2^{128}\), but multiplying the square by
+13 first can overflow. Splitting the square gives \(13r\le1287\) and
+\(13q+\lfloor13r/100\rfloor\le13k^2/100<2^{126}\).
+All intermediate values therefore fit in unsigned 128-bit arithmetic.
+
+\paragraph{Enumerating bases modulo 30}
+Take the primes below 30 followed by
+\[
+ 30j+r,\qquad j\ge1,\qquad r\in D=\{1,7,11,13,17,19,23,29\},
+\]
+in increasing order, stopping at the inclusive limit \(V_k\) in both cases.
+Every prime above 30 occurs in this sequence because \(D\) represents
+all invertible residue classes modulo 30. Composite bases such as
+\(49=30+19\) also occur, and the equivalence still holds.
+
+For \(V_k<30\) a full run takes \(\pi(V_k)\) tests.
+For \(V_k=30t+u\), with \(t\ge1\) and \(0\le u<30\), it takes
+\[
+ 10+8(t-1)+\#\{r\in D:r\le u\}
+\]
+tests. There are ten primes below 30, eight bases for each \(1\le j<t\)
+and only the residues \(r\le u\) for \(j=t\).
+For example, \(V_{128}=2129=30\cdot70+29\) gives \(10+8\cdot69+8=570\)
+tests. Avoiding the sieve costs \(570-320=250\) extra tests compared
+with the prime bases alone in Table~\ref{tab:bit-counts}.
+
+\paragraph{Reusing the exponent}
+Write \(n-1=2^s m\) with \(m\) odd. Since \(s\ge1\),
+\(\lfloor n/2^s\rfloor=m\). Dropping the lowest \(s\) bits of \(n\)
+therefore gives the bits of the exponent for every base. Start the
+squaring chain at \(a^m\bmod n\).
+The command \mbox{\texttt{check-arithmetic.py --wheel}} compares the resulting
+test with the sieve of Eratosthenes for \(0\le n<2^{20}\).
 
 \subsection{The primality criterion through \texorpdfstring{\(L=\MRQuarterLimit\)}{L = \MRQuarterLimit{}}}
 \label{proof:main-10}

@@ -139,6 +139,9 @@ def check_fixed_short_table():
         for part in ("spectrum", "limits", "rows"):
             if source.count(r"\input{shared/fixed-band-" + part + "}") != 1:
                 raise ValueError(f"Missing FixedShort {part} in {edition}")
+        source = read(ROOT / edition / "sections/global-bounds.tex")
+        if source.count(r"\input{shared/bit-counts}") != 1:
+            raise ValueError(f"Missing prime-base counts in {edition}")
 
 
 def check_one_fifth_table():
