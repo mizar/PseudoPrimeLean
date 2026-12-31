@@ -1,8 +1,11 @@
 \section{Earlier work, finite computations and the analytic inputs}\label{ux5148ux884cux7814ux7a76ux6709ux9650ux8a08ux7b97ux3068ux306eux6bd4ux8f03ux3068ux89e3ux6790ux5165ux529bux306eux70b9ux691c}\label{sec:mr-prior-work}
 
-This work builds on Miller's conditional deterministic primality test, Bach's explicit bounds and the small-prime bounds outside a subgroup of Lamzouri--Li--Soundararajan (LLS). \cite{B1,B2,B3}
+We take Bach's Theorem~2 as the benchmark for the prime-base cutoff in
+Miller's deterministic test~\cite{B1,B2}. We also explain how this cutoff
+relates to Rabin's probability bound and to the bound of Lamzouri, Li and
+Soundararajan (LLS) on a prime outside a subgroup~\cite{B6,B3}.
 
-A comparison must specify the quantity bounded, whether bases are integers or primes, the coprimality convention, the scope of GRH and whether the bound is global, interval-specific or asymptotic. We use arXiv:1309.3595v3, revised December 8, 2016, for LLS. The authors announced that an error in Lemma 6.1 of an earlier version affected the asymptotic bounds in Theorems 1.2 and 1.3. The project's observations on the intermediate estimates, kernel conditions and small-index derivation in v3 are described with their repairs and surviving conclusions in Appendix~\ref{lls-ux306eux8a3cux660eux306bux304aux3051ux308bux4e2dux9593ux8a55ux4fa1ux306eux7834ux7dbbux4feeux6b63ux3068ux9069ux7528ux7bc4ux56f2}. \cite{B3,B3P,L1}
+A comparison must specify the quantity bounded, whether bases are integers or primes, the coprimality convention, the scope of GRH and whether the bound is global, interval-specific or asymptotic. We use arXiv:1309.3595v3, revised December 8, 2016, for LLS. The authors announced that an error in Lemma 6.1 of an earlier version affected the asymptotic bounds in Theorems 1.2 and 1.3. The project's observations on the intermediate estimates, kernel conditions and small-index derivation in v3 are described with their repairs and surviving conclusions in Appendix~\ref{lls-ux306eux8a3cux660eux306bux304aux3051ux308bux4e2dux9593ux8a55ux4fa1ux306eux7834ux7dbbux4feeux6b63ux3068ux9069ux7528ux7bc4ux56f2}~\cite{B3,B3P,L1}.
 
 To compare the LLS asymptotic coefficient with ours, relate the analytic modulus or conductor \(m\) to the composite input \(n\). Choose a real \(\beta_{\mathrm{loc}}>0\) that bounds the log ratio obtained by localization:
 \begin{equation}
@@ -19,11 +22,21 @@ Sections~\ref{ux5bfeux8c61ux6700ux5c0fux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024
 
 \subsubsection{Miller's conditional deterministic test}\label{miller-ux306eux6761ux4ef6ux4ed8ux304dux6c7aux5b9aux7684ux5224ux5b9a}
 
-In 1976 Miller gave a deterministic primality test under ERH for Dirichlet \(L\)-functions that runs in polynomial time in the binary length of the input. The base cutoff in his proof is \(Cb^2=O((\log n)^2)\) for binary length \(b\) and an absolute constant \(C>0\). It supplies no numerical coefficient for implementation. \cite[pp. 301, 304--306]{B1}
+In 1976 Miller gave a deterministic primality test under ERH for Dirichlet \(L\)-functions that runs in polynomial time in the binary length of the input. The base cutoff in his proof is \(Cb^2=O((\log n)^2)\) for binary length \(b\) and an absolute constant \(C>0\). It supplies no numerical coefficient for implementation~\cite[pp. 301, 304--306]{B1}.
 
-The original algorithm detects and removes perfect powers \(n=u^v\) with integers \(u,v>1\). Its initial version uses Fermat congruences and gcd tests. The later refinement enumerates only small prime bases and uses a chain of squarings. At a base \(a\) it checks \(a^{n-1}\equiv1\pmod n\). It passes when \(a^d\equiv1\), or when the last value different from \(1\) in the squaring chain is \(-1\). This agrees with the MR test above, and the original full algorithm also includes the perfect-power preprocessing. \cite[pp. 302--303, 308--309]{B1}
+The original algorithm detects and removes perfect powers \(n=u^v\) with integers \(u,v>1\). Its initial version uses Fermat congruences and gcd tests. The later refinement enumerates only small prime bases and uses a chain of squarings. At a base \(a\) it checks \(a^{n-1}\equiv1\pmod n\). It passes when \(a^d\equiv1\), or when the last value different from \(1\) in the squaring chain is \(-1\). This agrees with the MR test above, and the original full algorithm also includes the perfect-power preprocessing~\cite[pp. 302--303, 308--309]{B1}.
 
-Theorem 2 of the original paper states \(O(b^4\log\log b)\) steps on a deterministic Turing machine. The separate \(O((\log n)^2)\) estimate describes the maximum base. The hypothesis called ERH there is formulated for the family of Dirichlet characters used in the paper. Dirichlet GRH in Section~\ref{sec:grh-assumption} includes the zero hypothesis for this family. We use the latter formulation throughout. \cite[pp. 301, 308, 316]{B1}
+Miller's Theorem~2 bounds the number of steps on a deterministic
+Turing machine by \(O(b^4\log\log b)\). Dirichlet GRH as stated in
+Section~\ref{sec:grh-assumption} covers the family of characters in
+Miller's ERH~\cite[pp.~301, 308, 316]{B1}.
+
+For a recent bit-complexity bound, Qin and Sun give a deterministic test
+under GRH using \(k^3\exp\!\bigl(O(\sqrt{\ln k\,\ln\ln k})\bigr)\) bit
+operations on a \(k\)-bit input~\cite[Theorem~1.1]{QinSun}. Their algorithm
+follows a short Miller test with Frobenius tests in cyclic CM fields.
+Table~\ref{tab:bit-counts} compares the numbers of prime bases sufficient
+to decide primality using the strong MR test alone.
 
 \subsubsection{Bach's explicit coefficient 2}\label{bach-ux306eux660eux793aux7684ux306aux4fc2ux65702}
 
@@ -35,13 +48,13 @@ This convention includes integers with a nontrivial gcd with \(m\) among those o
 \[
  \ell(H,m)<2(\log m)^2.
 \]
-The original statement is that if every positive integer \(a<x\) belongs to \(H\) modulo \(m\), then \(x<2(\log m)^2\). The explicit bound includes small moduli. \cite[Section 6, Theorem 2]{B2}
+The original statement is that if every positive integer \(a<x\) belongs to \(H\) modulo \(m\), then \(x<2(\log m)^2\). The explicit bound includes small moduli~\cite[Section 6, Theorem 2]{B2}.
 
-When the search is restricted to integers coprime to \(m\), Theorem 3 of the same paper gives coefficient 3. Our witness definition includes rejection by a nonunit base, matching the convention for the coefficient 2. Bach's paper treats ERH for Hecke \(L\)-functions over number fields, and Section 6, containing these two theorems, specializes to the rationals and Dirichlet characters. \cite[pp. 356, 360, 369, 372--373]{B2}
+When the search is restricted to integers coprime to \(m\), Theorem 3 of the same paper gives coefficient 3. Our witness definition includes rejection by a nonunit base, matching the convention for the coefficient 2. Bach's paper treats ERH for Hecke \(L\)-functions over number fields, and Section 6, containing these two theorems, specializes to the rationals and Dirichlet characters~\cite[pp. 356, 360, 369, 372--373]{B2}.
 
 The least integer \(\ell(H,m)\) is prime. If \(\ell(H,m)=uv\) with \(1<u,v<\ell(H,m)\), minimality puts both factors in \(H\) modulo \(m\), and closure under multiplication puts \(uv\) there too, a contradiction. This argument uses closure of the subgroup \(H\).
 
-\begin{prooflemma}[proper subgroup containing the passing bases]
+\begin{prooflemma}[A proper subgroup containing the passing bases]\label{lem:passing-subgroup}
 For every odd composite \(n\), there is a proper subgroup \(H<G_n\) that contains the residue class of every base with \(\operatorname{Pass}(n,a)\).
 \end{prooflemma}
 
@@ -82,9 +95,28 @@ Consequently for odd \(n>1\), under GRH, deterministic testing can use
  \end{gathered}
  \right].
 \]
-Testing all integer bases up to the same cutoff is also correct. The subgroup argument proves that testing just the prime bases suffices.
+Testing just the primes suffices. The Bach column in Table~\ref{tab:bit-counts}
+and the Bach curve in Figure~\ref{fig:oeis-mr-bounds} use the coefficient
+\(2\) in the statement of Theorem~2.
 
+At the end of Section~6, Bach reports that including the computations for
+small moduli allows the sharper bound
+\(\ell(H,m)\le[2/(\log 3)^2](\log m)^2\)~\cite[p.~374]{B2}.
+In the subgroup problem equality occurs at \(m=3,\ H=\{1\}\), since
+\(\ell(H,3)=2\). For witnesses to odd composites the smallest input is
+\(9\), with \(q_{\mathrm{MR}}(9)=2\). The bound \(2(\log_9 n)^2\)
+in Appendix~\ref{app:mr-log-nine} attains equality there.
 
+\paragraph{A formalization using Bach's cutoff}
+For odd \(n\ge3\), Mennillo formalized in Lean the equivalence between
+primality and passing every integer base in
+\(2\le a\le\min\{n-1,\lfloor2(\log n)^2\rfloor\}\)~\cite[Definition~2.1, Theorems~1.3 and~6.5]{MennilloMiller}.
+His Theorem~6.5 takes two hypotheses, \leanname|TettiPrimitivi|, from which
+he derives Dirichlet GRH, and \leanname|BachConstants|, an upper bound on
+the Chebyshev function \(\psi\). Table~\ref{tab:bit-counts} compares
+cutoffs valid for an entire bit length. Since \(\ell(H,n)\) is prime
+by the argument above, we count only prime bases for Bach as well.
+This isolates the effect of reducing the cutoff.
 
 \subsubsection{LLS bounds for primes outside a subgroup and the transfer to witnesses}\label{lls-ux306eux90e8ux5206ux7fa4ux5916ux7d20ux6570ux8a55ux4fa1ux3068ux8a3cux4ebaux3078ux306eux79fbux884c}
 
@@ -110,15 +142,30 @@ If every prime \(p<(\log q)^2\) fails to divide \(q\), there is a prime \(\ell\)
 \[
  \ell\le(\log q)^2,\qquad\ell\bmod q\notin\overline H.
 \]
-Here the hypothesis is strict and the conclusion weak. The latter prime can be a nonunit. \cite{B3P,L2}
+Here the hypothesis is strict and the conclusion weak. The latter prime can be a nonunit~\cite{B3P,L2}.
 
-To obtain a strong Miller--Rabin witness, prove arithmetically that a residue outside the subgroup signifies rejection. For an odd composite \(n\) with \(3\nmid n\), pull back the local subgroup of Section~\ref{proof:main-1} under reduction on units to get a proper subgroup \(H\subsetneq G_n\) containing all strong MR passing bases. The reduction to a divisor modulus is surjective, which preserves properness of the inverse image. \cite{R3}
+For any odd composite \(n\), take the subgroup \(H\) from
+Lemma~\ref{lem:passing-subgroup}. If \(n\ge3000\) has a prime factor
+\(p<(\log n)^2\), that factor rejects directly. Otherwise apply the second
+part of LLS Theorem~1.1 with \(q=n\) and this \(H\).
+The resulting prime has residue outside \(H\), so cannot pass.
+For \(9\le n<3000\) the finite check supplies base \(2\) or \(3\), and
+\(3<(\log9)^2\)~\cite{R21}. Combining the two ranges gives
+\(q_{\mathrm{MR}}(n)\le(\log n)^2\) under GRH.
 
-Suppose \(n\ge3000\). A prime \(p<(\log n)^2\) dividing \(n\) rejects directly since it is a nonunit. In particular this covers \(3\mid n\). Otherwise \(3\nmid n\), and apply the second half of the cited theorem with \(q=n\) and \(H\) above. The prime \(\ell\) is a witness whether it is a nonunit or a unit outside \(H\). Hence under GRH there is a prime witness at most \((\log n)^2\). For \(9\le n<3000\), the finite check gives a witness at base 2 or 3, and \(3<(\log9)^2\). The small-input argument supplements the range of LLS Theorem 1.1. \cite{R21}
+With \(q=n\) the coefficient is \(1\). A proper subgroup modulo a
+divisor \(m\mid n\) containing all passing residues permits the reduction
+to \(\beta_{\mathrm{loc}}^2\) in \eqref{eq:local-log-ratio} when the local
+bound is \((\log m)^2\). With at least four prime factors counted with
+multiplicity, the product of the two smallest is at most \(\sqrt n\),
+yielding \(1/4\) by Section~\ref{proof:main-2}.
+For uniform Korselt triples even the
+\hyperlink{proof:uniform-minimal-modulus}{smallest such modulus} exceeds
+\(\sqrt n\). We estimate all three pair characters together and combine
+this bound with the other cases to obtain the global coefficient
+\(\MRQuadraticCoefficient\) of Theorem~\ref{thm:G}~\cite{R3,R5,MRQuadratic}.
 
-With \(q=n\), the coefficient relative to the log input is 1. If a proper subgroup modulo a smaller divisor \(m\mid n\) contains the passing residues, \eqref{eq:local-log-ratio} reduces the coefficient of the local \((\log m)^2\) bound to \(\beta_{\mathrm{loc}}^2\). For example, with four or more factors the product of the two smallest prime factors counted with multiplicity has \(\beta_{\mathrm{loc}}\le1/2\), yielding \(1/4\) by Section~\ref{proof:main-2}. A uniform Korselt triple requires considering the three pair characters together. The global quadratic coefficient \(\MRQuadraticCoefficient\) in Theorem~\ref{thm:G} combines that estimate with the witness bounds for the other types. \cite{R3,R5,MRGlobalSpline}
-
-LLS Theorems 1.2 and 1.3 are asymptotic in the modulus at a given subgroup index. Using them for finite intervals requires an effective range. Appendix~\ref{lls-ux306eux8a3cux660eux306bux304aux3051ux308bux4e2dux9593ux8a55ux4fa1ux306eux7834ux7dbbux4feeux6b63ux3068ux9069ux7528ux7bc4ux56f2} discusses the proof and scope of Theorem 1.3. The \hyperlink{proof:lls-part1-reciprocal-absorption}{public proof retaining the finite correction for primitive induction} preserves the conclusion and constants of Theorem 1.1. \cite{L1,L3,L6}
+LLS Theorems 1.2 and 1.3 are asymptotic in the modulus at a given subgroup index. Using them for finite intervals requires an effective range. Appendix~\ref{lls-ux306eux8a3cux660eux306bux304aux3051ux308bux4e2dux9593ux8a55ux4fa1ux306eux7834ux7dbbux4feeux6b63ux3068ux9069ux7528ux7bc4ux56f2} discusses the proof and scope of Theorem 1.3. The \hyperlink{proof:lls-part1-reciprocal-absorption}{public proof retaining the finite correction for primitive induction} preserves the conclusion and constants of Theorem 1.1~\cite{L1,L3,L6}.
 
 \begin{longtable}{@{}p{.18\linewidth}p{.23\linewidth}p{.25\linewidth}p{.25\linewidth}@{}}
 \toprule
@@ -248,13 +295,29 @@ The numerical comparisons use A006945 and A014233 as finite thresholds for all o
 
 \subsection{Reduction to prime bases}\label{ux7d20ux6570ux5e95ux3078ux306eux9084ux5143ux306bux95a2ux3059ux308bux6ce8ux610f}
 
-A rejecting integer base can have only passing prime factors.
+In the \hyperlink{proof:base-wheel}{sieve-free test}, rejection at any base
+proves compositeness. To find \(q_{\mathrm{MR}}(n)\), one can test prime
+bases in increasing order. Factoring a rejecting base can leave us with
+prime factors that all pass.
 
 \begin{paperexample}[Two passing bases for 85 and their rejecting product]
-At \(n=85\), the bases 13 and 47 pass while their product 611 rejects.
+At \(n=85\), the bases \(13\) and \(47\) pass and their product \(611\) rejects.
 
-Indeed \(n-1=4\cdot21\) and \(13^2\equiv47^2\equiv-1\pmod{85}\), so 13 and 47 pass. For the product, \(611\equiv16\pmod{85}\), while \(16^2\equiv1\) and \(16\ne\pm1\), so it rejects.
+Since \(85-1=2^2\cdot21\), the terms to check for each base \(a\) are
+\(a^{21},a^{42}\). Raising \(13^2\equiv47^2\equiv-1\pmod{85}\) to the
+power \(21\) gives \(a^{42}\equiv-1\pmod{85}\) for either prime base.
+For the product, \(611\equiv16\pmod{85}\) and \(16^2\equiv1\pmod{85}\), so
+\[
+ (611^{21},611^{42})\equiv(16,1)\pmod{85}.
+\]
+The first term is not \(1\), and neither term is \(-1\).
 \end{paperexample}
 
-To obtain a prime base, use a theorem supplying a prime outside the local subgroup, or use multiplicativity of a character to transfer a nontrivial value to a prime factor and then to a witness.
+The passing classes need not form a subgroup. Even for a uniform triple
+a quotient of two passing classes can reject, as in the
+\hyperlink{proof:uniform-example-29341}{example of \(29341\)}.
+To obtain a prime witness, we either find a prime outside a subgroup containing the passing classes,
+or use multiplicativity of a character. If a character is 1 on every
+passing base and differs from 1 at a positive integer, it must differ from 1
+at some prime factor of that integer.
 

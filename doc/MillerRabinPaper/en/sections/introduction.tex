@@ -1,11 +1,48 @@
 \section{Introduction}
 \label{ux5e8fux8ad6ux3068ux4e00ux822cux5316ux30eaux30fcux30deux30f3ux4e88ux60f3}
 
-The strong Miller--Rabin (MR) test can prove an input composite by checking
-congruences at one integer base. We study how far the prime bases must
-be searched to guarantee rejection of an odd composite. To analyze the
-criteria stated at the beginning, we define the least witness, its
-cumulative maximum, and the factorization types of the inputs.
+If an odd integer \(n>1\) fails the strong Miller--Rabin (MR) test at
+a base \(a\) with \(a\not\equiv0\pmod n\), then \(n\) is composite. How far must one
+search among prime bases to guarantee a failure for every odd composite?
+
+\paragraph{Why we say Miller--Rabin}
+Miller's original aim was deterministic primality testing. Under the
+extended Riemann hypothesis (ERH) he gave a deterministic polynomial-time
+algorithm~\cite[pp.~301, 308--309]{B1}. Rabin bounded the fraction of bases
+at which an odd composite passes and gave a randomized test by sampling
+bases~\cite[Theorems~1--2]{B6}. We use \emph{Miller--Rabin test} for the
+single-base squaring test common to Miller's refinement and Rabin's
+algorithm. We follow Miller's refinement in testing successive prime
+bases. Our improvement concerns how far this deterministic search must go.
+
+\paragraph{Prime-base cutoffs}
+Under GRH, Bach's Theorem~2 at modulus \(n\) gives the cutoff
+\(2(\log n)^2\). We count rejection by a nonunit and test only prime
+bases in every comparison. Theorem~1.1 of Lamzouri, Li and
+Soundararajan (LLS), together with a check of small inputs, reduces the
+cutoff to \((\log n)^2\)~\cite{B2,B3}. Section~\ref{sec:mr-prior-work}
+derives both bounds. Table~\ref{tab:bit-counts} compares the numbers of
+tests at the same input lengths.
+
+A smaller modulus can reduce the coefficient further. For example, if
+\(m\mid n\) is a product of two primes counted with multiplicity,
+Section~\ref{proof:main-1} gives the bound \((\log m)^2\), with coefficient
+at most \(1/4\) when \(m\le\sqrt n\).
+A uniform Korselt triple \(n=pqr\), with \(p<q<r\), shows the limitation.
+At a single prime factor the passing bases project onto the entire unit
+group. The \hyperlink{proof:uniform-minimal-modulus}{smallest divisor}
+for which they project into a proper subgroup is \(pq\).
+Korselt's condition gives \(r-1\mid pq-1\), so \(pq>r\)
+and hence \(pq>\sqrt n\). If the three prime logarithms are close
+to \((\log n)/3\), the coefficient in \((\log(pq))^2\) is close to \(4/9\).
+
+We therefore use all three pairwise products of the Legendre symbols.
+Their conductors \(pq,qr,rp\) have mean logarithm \(2(\log n)/3\).
+All three characters equal \(1\) on each
+passing prime. At any untested prime power coprime to \(n\), their values
+multiply to \(1\), so at most two are negative. At a power of a prime
+dividing \(n\), two values vanish. In both cases the sum is at least
+\(-1\), giving a lower bound of \(-1/3\) for the mean.
 
 \subsection{Inputs, least witnesses, the cumulative maximum, and factorization types}
 \label{ux5bfeux8c61ux6700ux5c0fux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux578bux306eux57faux672cux5b9aux7fa9}
@@ -174,12 +211,14 @@ Symbol & Meaning\\
 \subsection{Main results in analytic context}
 \label{ux4e3bux7d50ux679cux3068ux89e3ux6790ux7684ux306aux4f4dux7f6eux3065ux3051}\label{sec:mr-main-bounds}
 
-Section~\ref{sec:oai-overview} outlines how the capacity bound in arithmetic tensor geometry \cite{OAIATG} enters the proof of ERH for Dedekind zeta functions \cite{OAIERHPaper}.
-The Comparator solution uses the Lean theorem for Dirichlet GRH to discharge the GRH assumption in the following criteria.
-
-We abbreviate the generalized Riemann hypothesis by GRH and take its
-precise assumption from the Dirichlet \(L\)-function zero condition in
-Section~\ref{sec:grh-assumption}.
+Throughout the paper GRH means the open-strip condition for Dirichlet
+\(L\)-functions in Section~\ref{sec:grh-assumption}. It is used to obtain
+witnesses for composites. The implication from primality to passing is
+unconditional. The public Lean solution supplies GRH from an external
+OAI theorem (Section~\ref{sec:grh-external})~\cite{R13}.
+Section~\ref{sec:oai-overview} describes the role of the capacity bound
+in arithmetic tensor geometry in the proof for Dedekind zeta
+functions~\cite{OAIATG,OAIERHPaper}.
 
 \begin{basicdefinition}[Witness-bound functions]
 For \(L\ge0\), define
@@ -213,7 +252,7 @@ Assume GRH. Let \(n>1\) be odd and put \(L=\log n\).
 The Lean declaration is \lean|prime_millerRabin_027006127589021_criterion|.
 
 \begin{mainwitnesstheorem}[Global criterion with a logarithmic correction]\label{thm:fixed-short}
-For odd \(n>1\), put \(L=\log n\) and define
+Assume GRH. Let \(n>1\) be odd, put \(L=\log n\), and define
 \[
  g_*(L)=\MRFixedLimit-\frac{\MRFixedAmplitude}{L}\log(1+L/\MRFixedScale),
  \qquad B_*(L)=\max\{2,L^2\max\{\MRFixedFloor,g_*(L)\}\}.
@@ -223,11 +262,12 @@ Then
  \left(\forall p\text{ prime},\ p\le B_*(L)\Rightarrow \operatorname{Pass}(n,p)\right)
  \quad\Longleftrightarrow\quad n\text{ is prime}.
 \]
-The Lean solution supplies GRH, so the public theorem assumes only that \(1<n\) and \(n\) is odd.
-\PaperLeanSnippet{prime_millerRabin_fixedShort_criterion.statement}
 \end{mainwitnesstheorem}
 
-See Section~\ref{sec:fixed-short} for the proof and Appendix~\ref{app:fixed-short} for the Lean solution.
+The corresponding public declaration has only the two input hypotheses.
+The solution supplies GRH as explained above~\cite{MRDefinition,R13}.
+\PaperLeanSnippet{prime_millerRabin_fixedShort_criterion.statement}
+Section~\ref{sec:fixed-short} gives the proof and Appendix~\ref{app:fixed-short} the Lean solution.
 
 \begin{mainwitnesstheorem}[Finite-range quarter-square criterion]\label{thm:mr-quarter-criterion}
 Assume GRH. Let \(n>1\) be odd and put \(L=\log n\). Assume \(L\le\MRQuarterLimit{}\).
@@ -239,26 +279,22 @@ Assume GRH. Let \(n>1\) be odd and put \(L=\log n\). Assume \(L\le\MRQuarterLimi
 
 The Lean declaration is \lean|prime_millerRabin_025_L67909025_criterion|.
 
-Miller and Bach studied deterministic primality tests and small
-witnesses under GRH. The bound of Lamzouri, Li, and Soundararajan
-(LLS) for a small prime outside a subgroup is the analytic starting
-point for our local-modulus argument.\cite{B1,B2,B3}
-Section~\ref{sec:mr-prior-work} compares constants with the conditions
-on the modulus and the base made explicit.
-
-We first put the image of the passing bases in a proper subgroup modulo
-a small divisor. This gives the quarter-square witness bound whenever the local-modulus argument applies. If the witness bound modulo \(m\) is
-\(C(\log m)^2\), then \(\log m\le\beta L\) gives the coefficient
-\(C\beta^2\) for the original input. For the remaining case, we use rational certifications on individual
-intervals and analytic estimates for the high range to obtain the global bound.\cite{R1,R2,R4}
+Miller and Bach give the historical context for deterministic tests
+under GRH~\cite{B1,B2}. A bound \(C(\log m)^2\) at a local modulus with
+\(\log m\le\beta L\) contributes \(C\beta^2\) to the coefficient of
+\(L^2\)~\cite{R1,R2,R4}. For uniform triples the decisive estimates are
+instead for a signed sum. Corollary~\ref{cor:mr-sinc} improves its
+arithmetic lower bound using Theorem~\ref{thm:chebyshev-sinc}.
+Corollary~\ref{cor:mr-027-buthe} uses a finite-interval estimate for the
+same Chebyshev function.
 
 Section~\ref{ux4e3bux7d50ux679c} connects the witness bounds to the four primality criteria and to the cumulative bound in Corollary~\ref{thm:mr-cumulative}. Section~\ref{sec:formalization}
-identifies the declarations in fixed source versions for the analytic
-inputs, finite certificates, and passage from witnesses to primality.
+links the current Lean sources for the analytic inputs, finite
+certificates and passage from witnesses to primality.
 Section~\ref{sec:sequence-comparison} gives the least strong pseudoprime
 thresholds used for unconditional bounds at small inputs.
 Appendix~\ref{app:additional-coefficients} gives the general
-factor-count coefficients and further interval bounds.\cite{O1,O2,O3,O4}
+factor-count coefficients and further interval bounds~\cite{O1,O2,O3,O4}.
 
 GRH in the main text is \(\mathcal S\), the open-strip zero condition
 for all characters. Section~\ref{sec:grh} proves its equivalence with
@@ -274,17 +310,15 @@ nontrivial-zero formulation for primitive characters, from
 \(\mathcal S\). The
 \hyperlink{proof:quarter-criterion-composite}{criterion through \(L=\MRQuarterLimit{}\)}
 uses this implication. Section~\ref{sec:formalization} identifies the
-source versions and the Lean declarations for each result.\cite{G3,R2,R7}
+Lean declarations for each result~\cite{G3,R2,R7}.
 
-The appendices specify the scope of the paper proofs and rational
-certificates used for additional interval estimates. We distinguish
-the public theorems, their paper corollaries, and further implementation
-work. We built the Comparator solution incrementally at the cited source
-revision and checked the transitive axiom dependencies of the five
-criteria. Section~\ref{sec:formalization} records the scope. A clean
-build of all sources and an audit of every declaration remain outstanding.
-For short Lean excerpts involving RH, we checked the statements of the
-cited lemmas against a fixed Mathlib version.\cite{G5,G6}
+The appendices distinguish the public theorems from deductions made on
+paper and describe the finite certificates. The archived audit records
+an incremental build of the Comparator solution and the transitive axiom
+dependencies of its five criteria. It does not establish a clean build
+of the entire repository or an audit of every declaration.
+The Mathlib references for the RH excerpts identify the versions used
+for those checks~\cite{G5,G6}.
 
 For the analytic input from LLS, we discuss the authors' correction of
 the earlier version separately from the audit of intermediate
@@ -293,4 +327,4 @@ corrected v3. The finite-interval MR bounds below use the explicit
 formula for primitive even characters. They do not require the
 small-exponent conclusion of Theorem 1.3. The section on the LLS analytic
 estimates specifies the dependencies and where corrections are
-needed.\cite{B3,L1,R7,R15}
+needed~\cite{B3,L1,R7,R15}.

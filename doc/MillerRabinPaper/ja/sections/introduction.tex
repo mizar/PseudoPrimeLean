@@ -1,6 +1,40 @@
 \section{序論}\label{ux5e8fux8ad6ux3068ux4e00ux822cux5316ux30eaux30fcux30deux30f3ux4e88ux60f3}
 
-強Miller--Rabinテスト（以下、MRテスト）は、一つの整数を底として合同式を調べ、与えられた入力が合成数であることを証明し得る。本稿では、奇合成数を必ず棄却するために、素数を底としてどこまで調べれば十分かを研究する。冒頭で示した判定を分析するため、最小証人、累積最大値、合成数の分類を定義する。
+奇数 \(n>1\) が \(a\not\equiv0\pmod n\) を満たすある底 \(a\) で強Miller--Rabinテスト（MRテスト）に失敗すれば、
+\(n\) は合成数である。では、どの素数までを底として調べれば、すべての奇合成数を棄却できるか。
+
+\paragraph{Miller--Rabinという呼称}
+Millerが当初から目指したのは、素数性を決定的に判定することである。
+実際、拡張Riemann予想（ERH）の下で多項式時間の決定的判定法を与えた。\cite[pp.~301, 308--309]{B1}
+Rabinは奇合成数を通過させる底の割合を評価し、底を無作為に選ぶ確率的判定法を示した。\cite[Theorems~1--2]{B6}
+本稿では、Millerの改良法とRabinの方法に共通する、一つの底での反復平方による検査を
+「Miller--Rabinテスト」と呼ぶ。底の選び方はMillerの改良法に従い、小さい素数から順に調べる。
+本稿で改良するのは、決定的な判定に必要な素数底の上限である。
+
+\paragraph{素数底の上限}
+GRHの下で、Bachの定理2を法 \(n\) に適用すると \(2(\log n)^2\) までで足りる。
+この比較では \(n\) と公約数をもつ底も棄却に使い、各手法で素数だけを試す。
+Lamzouri、Li、Soundararajan（LLS）の定理1.1と小さい入力の検査を組み合わせると、
+上限は \((\log n)^2\) になる。\cite{B2,B3}
+第~\ref{sec:mr-prior-work}節で両者を導き、表~\ref{tab:bit-counts}で同じビット長に対する検査回数を比べる。
+
+法 \(n\) をその約数 \(m\) に替えると、さらに係数を下げられる。
+例えば、重複を許して素因子を二つ取り、その積を \(m\) とすれば、
+第~\ref{proof:main-1}節の上界は \((\log m)^2\) となる。
+\(m\le\sqrt n\) なら係数は \(1/4\) 以下である。
+一様Korselt三素数積 \(n=pqr\)（\(p<q<r\)）では、この方法に限界がある。
+一つの素因子を法に取ると、通過底の像は単元群全体になる。
+通過底の像を真部分群に含められる最小の約数は \(pq\) である。
+Korselt条件から \(r-1\mid pq-1\) なので \(pq>r\)、従って \(pq>\sqrt n\) となる
+（\hyperlink{proof:uniform-minimal-modulus}{最小の法の証明}）。
+三つの素因子の対数がいずれも \((\log n)/3\) に近いと、\((\log(pq))^2\) の係数は \(4/9\) に近い。
+
+そこで三つのLegendre記号を二つずつ掛けた対指標をすべて使う。
+導手は \(pq,qr,rp\) で、その対数の平均は \(2(\log n)/3\) である。
+通過した素数では三つの対指標がすべて \(1\) になる。
+検査範囲外の素数冪でも、\(n\) と互いに素なら三つの値の積は \(1\) で、負の値は高々二つである。
+\(n\) と素因子を共有すれば二つの値が \(0\) になる。
+いずれの場合も和は \(-1\) 以上なので、平均の下限は単独の指標の \(-1\) から \(-1/3\) に上がる。
 
 \subsection{対象・最小証人・累積最大値・型の基本定義}\label{ux5bfeux8c61ux6700ux5c0fux8a3cux4ebaux7d2fux7a4dux6700ux5927ux5024ux578bux306eux57faux672cux5b9aux7fa9}
 
@@ -165,10 +199,11 @@ n\in\mathbb N,\ 9\le n\le N,\ n\text{ は奇合成数}\}
 
 \subsection{主結果と解析的な位置づけ}\label{ux4e3bux7d50ux679cux3068ux89e3ux6790ux7684ux306aux4f4dux7f6eux3065ux3051}\label{sec:mr-main-bounds}
 
-数論テンソル幾何の容量評価 \cite{OAIATG} が Dedekind ゼータ関数の ERH の証明 \cite{OAIERHPaper} にどう使われるかを第~\ref{sec:oai-overview}節で概説する。
-比較課題の解答は、そこで扱う Dirichlet GRH の Lean 定理を使い、以下の判定から GRH の仮定を外す。
-
-以下、一般化 Riemann 予想を GRH と略し、その具体的な仮定は第~\ref{sec:grh-assumption}節の Dirichlet \(L\) 関数の零点条件に固定する。
+本稿のGRHは、第~\ref{sec:grh-assumption}節で定めるDirichlet \(L\) 関数の開臨界帯内の零点条件を指す。
+GRHは合成数の棄却証人を得るために使う。素数が検査を通過することは無条件に示せる。
+Leanの公開解答は外部のOAI定理からGRHを得る（第~\ref{sec:grh-external}節）。\cite{R13}
+数論テンソル幾何の容量評価がDedekindゼータ関数のERHの証明に果たす役割は
+第~\ref{sec:oai-overview}節で概説する。\cite{OAIATG,OAIERHPaper}
 
 \begin{basicdefinition}[証人上界の関数]
 主定理で用いる上界を定める。\(L\ge0\) に対して
@@ -207,7 +242,7 @@ GRH を仮定する。\(n>1\) を奇数とし、\(L=\log n\) とおく。この�
 Lean の宣言は \lean|prime_millerRabin_027006127589021_criterion| である。
 
 \begin{mainwitnesstheorem}[対数補正による全域判定]\label{thm:fixed-short}
-奇数 \(n>1\) に対して \(L=\log n\) とし、
+GRHを仮定する。奇数 \(n>1\) に対して \(L=\log n\) とし、
 \[
  g_*(L)=\MRFixedLimit-\frac{\MRFixedAmplitude}{L}\log(1+L/\MRFixedScale),
  \qquad B_*(L)=\max\{2,L^2\max\{\MRFixedFloor,g_*(L)\}\}.
@@ -217,11 +252,12 @@ Lean の宣言は \lean|prime_millerRabin_027006127589021_criterion| である�
  \left(\forall \text{ 素数 }p\le B_*(L),\ \operatorname{Pass}(n,p)\right)
  \quad\Longleftrightarrow\quad n\text{ は素数}.
 \]
-Lean の公開定理では、解答側で GRH を証明するため、仮定は \(1<n\) と \(n\) が奇数であることの二つである。
-\PaperLeanSnippet{prime_millerRabin_fixedShort_criterion.statement}
 \end{mainwitnesstheorem}
 
-証明は第~\ref{sec:fixed-short}節、Lean の解答は付録~\ref{app:fixed-short}に示す。
+対応する公開宣言の仮定は入力に関する二つである。
+上で述べたとおり、解答側で外部定理からGRHを得る。\cite{MRDefinition,R13}
+\PaperLeanSnippet{prime_millerRabin_fixedShort_criterion.statement}
+証明は第~\ref{sec:fixed-short}節、Leanの解答は付録~\ref{app:fixed-short}に示す。
 
 \begin{mainwitnesstheorem}[有限範囲の四分の一判定]\label{thm:mr-quarter-criterion}
 GRH を仮定する。\(n>1\) を奇数とし、\(L=\log n\) とおく。\(L\le\MRQuarterLimit{}\) を仮定する。このとき次の同値が成り立つ。
@@ -233,15 +269,12 @@ GRH を仮定する。\(n>1\) を奇数とし、\(L=\log n\) とおく。\(L\le\
 
 Lean の宣言は \lean|prime_millerRabin_025_L67909025_criterion| である。
 
-Miller と Bach は GRH に基づく決定的素数判定と小さい証人を研究した。
-Lamzouri--Li--Soundararajan（以下 LLS）の部分群外の小素数に対する評価は、
-本稿で局所法を用いる際の解析的な出発点となる。\cite{B1,B2,B3}
-法と底の条件をそろえた定数比較は第~\ref{sec:mr-prior-work}節に示す。
-
-本稿ではまず、MR の通過底の像を小さい約数法の真部分群に含め、
-この方法が適用できる型では、証人を四分の一上界以下に取る。法 \(m\) の証人上界が \(C(\log m)^2\) なら、
-\(\log m\le\beta L\) のもとで元の入力に対する係数は \(C\beta^2\) になる。
-残る型には、区間ごとの有理認証と高域の解析評価を使い、全域上界を得る。\cite{R1,R2,R4}
+GRHに基づく決定的素数判定の先行研究にMillerとBachの結果がある。\cite{B1,B2}
+局所的な法 \(m\) での証人上界が \(C(\log m)^2\) なら、
+\(\log m\le\beta L\) の下で \(L^2\) の係数は \(C\beta^2\) になる。\cite{R1,R2,R4}
+一様Korselt三素数積では、符号付き素数冪和の上界と下界を比較する。
+系~\ref{cor:mr-sinc}では定理~\ref{thm:chebyshev-sinc}でこの和の算術的な下界を改善し、
+系~\ref{cor:mr-027-buthe}では同じChebyshev関数の有限区間評価を使う。
 
 第~\ref{ux4e3bux7d50ux679c}節では、証人上界を用いて四つの素数判定を導き、系~\ref{thm:mr-cumulative}の累積上界を得る。
 形式化との対応では、解析入力、有限証明書、棄却証人から判定同値への移行を、
@@ -255,6 +288,9 @@ Lamzouri--Li--Soundararajan（以下 LLS）の部分群外の小素数に対す�
 
 内部の証人定理を適用する際は、\(\mathcal S\) から原始指標の非自明零点形 \(\mathcal G\) を導く。この向きの含意を、例えば\hyperlink{proof:quarter-criterion-composite}{対数\MRQuarterLimit{}までの素数判定}で用いる。各結果に対応する Lean 宣言は第~\ref{sec:formalization}節に示す。\cite{G3,R2,R7}
 
-本稿では、公開ソースの定理、そこから導く紙上の系、および追加実装の状態を区別する。追加の区間評価に用いた紙上の証明と有理証明書の範囲は、対応する付録に記す。比較課題の解答を増分ビルドし、五つの判定定理の推移的公理依存を確認した。対象は第~\ref{sec:formalization}節に示す。全ソースのクリーンビルドと公理依存の全件監査は未実施である。RH を含む短い Lean 抜粋は、引用した補題の定理文を固定 Mathlib 版と照合した。\cite{G5,G6}
+付録では、公開定理と紙上の系を区別し、追加の区間評価に使う有限証明書の範囲を示す。
+保存した監査記録には、Comparator解答の増分ビルドと五つの判定定理の推移的な公理依存の検査結果がある。
+全ソースのクリーンビルドと全宣言の公理依存の監査は対象外である。
+RHを含むLeanの抜粋については、照合に使ったMathlibの版を文献に示す。\cite{G5,G6}
 
 LLS からの解析入力については、著者による旧版訂正と、訂正版 v3 の中間評価・核条件・適用範囲の点検を区別する。後述する MR の有限区間上界は、定理1.3の小指数の結論を用いず、原始偶指標の具体的な明示公式に基づく。この依存関係と修正を要する箇所は、LLS の解析評価を扱う節で詳述する。\cite{B3,L1,R7,R15}
