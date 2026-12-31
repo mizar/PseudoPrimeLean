@@ -100,6 +100,49 @@ def check_one_fifth_table():
         raise ValueError("The one-fifth table differs from localEvenAnchors")
 
 
+def check_quarter_table():
+    """Match all nine rows to the inputs used in the committed interval proofs."""
+    table = read(SHARED / "quarter-comparisons.tex")
+    rows = [list(map(Fraction, line.strip().removesuffix(r"\\").split("&")))
+            for line in table.splitlines() if line.strip()[:1].isdigit()]
+    if len(rows) != 9 or any(len(row) != 7 for row in rows):
+        raise ValueError("Expected nine quarter-square rows with seven entries each")
+
+    # The two left comparisons share a logarithm. The right endpoint has its own.
+    names = ["log_square_42_upper", "quarter_psi08_gap_box", "quarter_psi08_gap_left",
+             "quarter_psi08_gap_right"]
+    log, box, left, right = declarations(read(MR / "QuarterPsi08Certificates.lean"), names).values()
+    if ("Set.Icc 37 42" not in box or "quarterPsi08Gap 42" not in left
+            or "quarterPsi08Gap (533 / 2)" not in right):
+        raise ValueError("The endpoints of the early quarter-square proof changed")
+    if [row[:2] for row in rows[:3]] != [[37, 42], [42, 42], [Fraction(533, 2)]*2]:
+        raise ValueError("Stale early radii in the quarter-square table")
+    log_bound = re.findall(r"≤ (\d+) / (\d+)", log.split(":= by")[0])
+    early = []
+    for proof in (box, left):
+        powers = re.findall(r"have hp[012] : .*? ≤ (\d+) / (\d+) :=", proof)
+        early.append(log_bound + powers)
+    early.append(re.findall(r"let [lPST] : ℝ := (\d+) / (\d+)", right))
+    for i, inputs in enumerate(early):
+        values = [Fraction(int(p), int(q)) for p, q in inputs]
+        paper = [x/scale for x, scale in zip(rows[i][2:6], (10**5, 10**10, 10**10, 10**10))]
+        if values != paper:
+            raise ValueError(f"Changed logarithm or power in quarter-square row {i+1}")
+
+    # The six square-recovery proofs already use the integer scales of the printed table.
+    low = read(MR / "QuarterUniform532.lean")
+    high = read(MR / "QuarterUniform556.lean")
+    for a, b, ell, p, s, t, _ in rows[3:]:
+        name = f"square_radius_{a}_{b}"
+        proof = declarations(low if b <= 270 else high, [name])[name]
+        values = re.findall(r"\(([LPQV]) :=\s*\((\d+) / (\d+)\)\)", proof)
+        expected = [("L", str(ell), "100000")] + [
+            (key, str(x), "10000000000") for key, x in zip("PQV", (p, s, t))
+        ]
+        if values != expected:
+            raise ValueError(f"Quarter-square table disagrees with {name}")
+
+
 def chebyshev_excerpts():
     """Print both committed proofs, checking their statements against the challenge."""
     names = ("psi_sinc", "theta_sinc")
@@ -143,6 +186,7 @@ def interval_table():
 def generated_files():
     check_fixed_short_table()
     check_one_fifth_table()
+    check_quarter_table()
     bounds = json.loads(read(SHARED / "bounds.json"))
     declarations_to_print = bounds.pop("ComparatorTheorems")
     names = [

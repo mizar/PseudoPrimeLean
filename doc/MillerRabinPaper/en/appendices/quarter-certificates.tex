@@ -1,279 +1,259 @@
-\section{Rational certificates for the uniform quarter-square bound}
-\label{app:quarter-certificates}
+\subsection{Interval calculations for the quarter-square bound on uniform triples}\label{app:quarter-certificates}
 
-For the joins in Section~\ref{sec:quarter-uniform-intervals},
-we give endpoint estimates, the integral bounds for recovery of
-squares, and rational comparisons for the reflected Euler sum.
+The row \(c=0.250\) of Table~\ref{tab:coefficient-intervals} and Theorem~\ref{thm:F}
+give the same bound \(q_{\mathrm{MR}}(n)\le L^2/4\) on different ranges.
+Substitution in \eqref{eq:fixed-endpoint} gives
+\[
+ g_*(645.605)\le0.24999999570313<0.25<0.25000002182577\le g_*(645.606).
+\]
+Thus the grid endpoint from the logarithmic correction is \(U_{\mathrm f}=645.605\).
+Theorem~\ref{thm:F} proves \(P(1/4,\MRQuarterLimit)\).
+In fact, on \(645.606\le L\le\MRQuarterLimit\),
+\leanname|fixedShort_transition| deduces the bound \(B_*(L)\) from the quarter-square
+bound~\cite{MRFixed,MRQuarter679}. Reaching the table entry
+\(U_{\mathrm w}=724.590777383930\) further requires \(P(1/4,U_{\mathrm a})\)
+and the finite comparisons in \hyperlink{calc:location}{calculation B}.
 
-\subsection{Endpoint certificates from 76 through 533}
-\label{app:quarter-early-endpoints}
+All odd composites except uniform Korselt triples admit the quarter-square bound
+for every \(L\ge8\). For uniform triples the intervals in
+Section~\ref{sec:quarter-uniform-intervals} cover the range through \(L=663\).
+Section~\ref{proof:main-10} extends this range to \(679.082\) with the staircase
+kernel and to \(\MRQuarterLimit\) with the fixed cutoff \(115288\)~\cite{MRQuarterUniform663,MRQuarter679}.
+We detail the calculations used through \(L=663\).
+The script \texttt{check-arithmetic.py} reproduces the rational comparisons below.
+
+\subsubsection{Endpoint bounds and common inputs}\label{app:quarter-early-endpoints}
 
 \hypertarget{proof:quarter-psi08-left-bounds}{}
-Both left-hand estimates use \lean|gap_lower_of_inputs|.
-For \(a\le r\le b\), use \(1/a\) for \(1/r\)
-and \(b\) for the linear radius in the negative terms.
-For the logarithm both use the rational upper bound
-\(373767/50000\) on \(\ell=\log(42^2)\).
-Only the bounds on \(X^{-27/25},X^{-29/50},X^{-83/100}\) change.
-\[
-\begin{array}{c|ccc|c}
-[a,b]&P&S&T&G(r)\text{ lower bound}\\ \hline
-[37,42]&40991/10^8&1516653/10^8&249337/10^8&2\\
-{[42,42]}&15587/50000000&52371/4000000&101013/50000000&3.65
-\end{array}
-\]
-Mathlib's \lean|Real.rpow_le_rpow_of_nonpos| bounds the negative
-powers at the left endpoint, and those values are certified rationally.
-Both rows use the
-\hyperlink{proof:quarter-psi08-right-endpoint}{same moment formula as at the right endpoint}.
-The first row is \lean|quarter_psi08_gap_box|; the second is
-\lean|quarter_psi08_gap_left| for the concavity chord.
-Both gap bounds are strict.
+Put \(r=L/2\) and \(X=r^2\). For each interval \(a\le r\le b\) in
+Table~\ref{tab:quarter-comparisons}, the logarithmic series in
+Appendix~\ref{app:coefficient-intervals} gives \(\log(b^2)\le\ell\).
+Use \(P,S,T\) as upper bounds for \(X^{-27/25},X^{-29/50},X^{-83/100}\),
+respectively. A negative power is largest at the left endpoint.
+Thus for a positive rational \(Y\), it suffices to check
+\((a^2)^pY^q\ge1\) to prove \(X^{-p/q}\le Y\).
 
+\begin{table}[htbp]
+\centering
+\caption{Rational inputs and lower bounds on the comparison gaps.
+The first three rows give \(\Delta_G>\delta\) and the last six give
+\(\Delta_S>\delta\).}\label{tab:quarter-comparisons}
+\small
+\setlength{\arraycolsep}{6pt}
+\(\displaystyle\input{shared/quarter-comparisons.tex}\)
+\end{table}
+
+Write \(A=27/25\), \(Z=21/8+\ell\), and \(K=A^5(0.058721)/120\).
+For \(x\ge0\) and \(x/(N+1)\le1/2\), we use
+\begin{equation}\label{eq:quarter-exp}
+ S_N(x)=\sum_{j=0}^{N-1}\frac{x^j}{j!},\qquad
+ S_N(x)\le e^x\le S_N(x)+2\frac{x^N}{N!}
+\end{equation}
+since the ratio of successive omitted terms is at most \(1/2\).
+For example, the lower bound with \(x=567/200,\ N=22\) gives
+\(e^{-567/200}<0.058721\).
+
+Let \(C_j\) denote the \hyperlink{proof:refined-reflected-moment-transfer}{six moment bounds for the reflected sum}
+and \(T_{\lambda,j}\) the \hyperlink{proof:quarter-moment-tail}{tail-integral polynomial}.
+Bound each \hyperlink{proof:quarter-psi08-euler-convex}{Euler tail} moment by \(M_j\).
+\[
+\begin{aligned}
+ Q(Z)&=\sum_{j=0}^5\binom5j C_j Z^{5-j},\\
+ M_j&=2T\ell^j+S\,T_{29/50,j}(\ell)+\tfrac34 T\,T_{83/100,j}(\ell)
+       \quad(0\le j\le2),\\
+ R_{a,b}&=KP\bigl((4b+5.517)Z^5+Q(Z)\bigr)
+         +4\left(\tfrac38 M_0+\tfrac{81}{200}M_1+\tfrac{729}{5000}M_2\right).
+\end{aligned}
+\]
+The conductor, reflected sum and Euler tail together contribute at most \(R_{a,b}\).
+In the \hyperlink{proof:quarter-psi08-gap}{comparison gap} \(G(r)\), use \(1/r\le1/a\)
+and \(r\le b\) to obtain the bound of \leanname|gap_lower_of_inputs|,
+\[
+ G(r)\ge \Delta_G
+ =A^5\left(\frac{3117}{400}-0.2302-\frac{351}{200a}\right)
+ -\left(\frac34-0.48878A^5\right)b-0.039A^2-R_{a,b}.
+\]
 \hypertarget{proof:quarter-psi08-right-endpoint}{}
-At \(r=533/2\), put \(X=r^2\).
-The theorem \lean|quarter_psi08_right_inputs| certifies
-\(\log X\le\ell=44683/4000\) and
-\[
-X^{-27/25}\le P=\frac{577}{10^8},\qquad
-X^{-29/50}\le S=\frac{15353}{10^7},\qquad
-X^{-83/100}\le T=\frac{1881}{20000000}.
-\]
-The conductor and reflected terms use \(X^{-27/25}\le P\)
-and \(21/8+\log X\le21/8+\ell\).
-The \hyperlink{proof:quarter-psi08-euler-convex}{Euler tail}
-moments of degrees \(k=0,1,2\) are bounded above by
-\[
-2T\ell^k+S\,T_{29/50,k}(\ell)+\frac34 T\,T_{83/100,k}(\ell).
-\]
-Here \(T_{\lambda,k}\) is the
-\hyperlink{proof:quarter-moment-tail}{tail-integral polynomial}.
-Substituting into the negative terms of \lean|quarterPsi08Gap|
-gives the rational comparison \(G(533/2)>1/2000\) in
-\lean|quarter_psi08_gap_right|. This is the right endpoint
-for the concavity argument.
+The first interval \([37,42]\) contains the required range \(38\le r\le42\).
+The next two rows give \(G(42)>3.65\) and \(G(533/2)>1/2000\).
+Concavity puts \(G\) above the chord joining these endpoints,
+proving \(G(r)>0\) on the remainder of \(76\le L\le533\).
 
-\subsection{Certificates for square recovery from 533 through 556}
-\label{app:quarter-square-certificate}
+\subsubsection{Contribution of squares from 533 through 556}\label{app:quarter-square-certificate}
 
 \hypertarget{proof:quarter-square-moment}{}
-Set
+For the \hyperlink{proof:quarter-556}{squares beyond the cutoff}, sum over their roots.
+Write \(w=\mathrm{refinedWeight}\), \(V=e^{21/16}r\), and
+\(f(t)=w(t^2/r^2)/r\). \hypertarget{proof:quarter-square-weight-derivative}{}
+For \(r\le t\le V\), put \(u=t^2/r^2\) and \(z=A(21/8-\log u)\).
+Then \(0\le z\le567/200\) and
 \[
-f(t)=\mathrm{refinedWeight}(t^2/r^2)/r,\qquad V=e^{21/16}r.
+ w(u)=\frac{e^{-z}z^5}{120\sqrt u},\qquad
+ w'(u)=\frac{e^{-z}z^4}{120u\sqrt u}
+        \left(\frac{29}{50}z-\frac{27}{5}\right)\le0.
 \]
-By \lean|squareRootWeight_eq_scaled|,
-\(f\) equals the kernel weight at the square.
-\hypertarget{proof:quarter-square-weight-derivative}{}
-Put \(u=t^2/r^2\) and \(z=(27/25)(21/8-\log u)\).
-For \(r\le t\le V\), \(0\le z\le567/200\).
-The weight \(z^5e^{-z}/(120r\sqrt u)\) is nonnegative
-and vanishes at \(V\) because \(z=0\) there.
-Differentiating the logarithm and square root gives
-\lean|refinedWeight_hasDerivAt|:
+Hence \(f'(t)=(2t/r^3)w'(u)\le0\) and \(f(V)=0\).
+Since \([r,V]\subset[17,10^6]\), \leanname|psi81_million| gives
+\(|\psi(t)-t|\le0.81\sqrt t\).
+In partial summation use the upper bound for \(\psi(r)\) at the lower endpoint
+and the lower bound for \(\psi(t)\) inside the integral.
+Integrating the error term by parts and using \(\sqrt t\ge\sqrt r\) gives
 \[
-\frac{d}{du}\mathrm{refinedWeight}(u)=
-\frac{e^{-z}z^4}{120u\sqrt u}
-\left(\frac{29}{50}z-\frac{27}{5}\right).
+ \sum_{r<k\le V}f(k)\Lambda(k)
+ \ge\left(1-\frac{0.81}{2\sqrt r}\right)\int_r^V f(t)\,dt
+       -2\cdot0.81\sqrt r\,f(r).
 \]
-The parentheses are nonpositive by \(z\le567/200\).
-The lemma \lean|weight_deriv| multiplies by \(2t/r^3>0\)
-by the chain rule. Hence \(f'(t)\le0\), which with \(f(V)=0\)
-permits the following partial summation.
-The theorem \lean|square_recovery_abel_lower| uses the
-formal \lean|psi81_million| bound
-\(|\psi(t)-t|\le(81/100)\sqrt t\) on \(17\le t\le10^6\).
-Use the upper bound on \(\psi(r)\) at the lower endpoint
-and the lower bound on \(\psi(t)\) in the integral
-with \(-f'(t)\ge0\). Another integration by parts with
-\(\sqrt t\ge\sqrt r\) gives
+Substitute \(t=rv\), then \(z=A(21/8-2\log v)\). With \(z_0=567/200\),
+the lower bound in \eqref{eq:quarter-exp} for \(N=22\) gives
 \[
-\sum_{r<k\le V}f(k)\Lambda(k)
-\ge\left(1-\frac{0.81}{2\sqrt r}\right)\int_r^V f(t)\,dt
- -2\cdot0.81\sqrt r\,f(r).
+ \int_r^V f(t)\,dt=\frac1{2A}\int_0^{z_0}\frac{z^5e^{-z}}{120}\,dz
+ =\frac{1-e^{-z_0}S_6(z_0)}{2A}>0.0315762.
 \]
-This is \lean|squareRootWeight_moment_lower| from the
-\hyperlink{proof:quarter-square-weight-derivative}{weight derivative}.
-
-The substitution \(t=ru\) turns the main integral into
-\(\int_1^{e^{21/16}}\mathrm{refinedWeight}(u^2)\,du\).
-The proof \lean|squareMoment_lower| uses a primitive and
-the exponential lower bound from
-\lean|Real.sum_le_exp_of_nonneg| to certify a value greater
-than \(0.0315762\). Substituting \(\sqrt r\ge15\) and
-\(\mathrm{refinedWeight}(1)\le0.089611\) gives
-\[
-0.973\cdot0.0315762-2\cdot0.81\cdot0.089611/15>0.021.
-\]
-This is the uniform bound in \lean|squareRecovery_sum_lower|
-for the comparison recovering squares.
+The same exponential estimates give \(0.0896<w(1)<0.089611\).
+As \(\sqrt r\ge15\), the weighted sum exceeds
+\(0.973\cdot0.0315762-2\cdot0.81\cdot0.089611/15>0.021\).
+Thus \leanname|squareRecovery_sum_lower| adds \(4\cdot0.021=21/250\) to the gap.
 
 \hypertarget{proof:quarter-square-principal}{}
-On the principal side, \lean|refined_combined_centered_identity|
-separates \(4S_W(X)-S_W(U)\) into main integrals,
-centered error, and endpoint terms. The cutoff boundary is
-\(4\mathrm{refinedWeight}(1)(\psi(X)-X+\log(2\pi))/r\)
-at \(X=r^2\). The proof \lean|square_principal_of_psi_lower|
-uses \(\psi(X)\ge X-cr\) here,
-\lean|square_principal_delta| for the
-\hyperlink{proof:quarter-square-main-coefficient}{mass difference},
-and \lean|square_centered_variation| for centered error.
-The lower bound is
+The identity \leanname|refined_combined_centered_identity| separates the principal
+sum into main integrals, boundary terms and a centered error.
+Put \(U=Xe^{21/8}\) and assume \(\psi(X)\ge X-\eta r\) with \(\eta\ge0\). Then
 \[
-0.71819r-4\cdot0.089611c+0.00236-0.062
- -3\log(2\pi)\frac{\mathrm{refinedWeight}(1/X)}r.
+ 4S_W(X)-S_W(U)>
+ 0.71819r-4\cdot0.089611\eta+0.00236-0.062
+ -3\log(2\pi)\frac{w(1/X)}r.
 \]
+The cutoff term is \(4w(1)(\psi(X)-X+\log(2\pi))/r\).
+The positive contribution \(0.00236\) follows from \(r\le278\)
+and \(0.00236\cdot278<4\cdot0.0896\cdot1.837\).
+The upper endpoint of \(1.837<\log(2\pi)<1.839\), multiplied by three,
+gives the \(5.517\) in \(R_{a,b}\).
 
 \hypertarget{proof:quarter-square-main-coefficient}{}
-To get \(0.71819\), substitute \(t=Xu\) in the integral
-difference to write it as \(r\) times the kernel mass
-difference. By \lean|refined_unit_main_eq|,
-\lean|refined_six_pole_cutoff| and \lean|refined_six_pole_half|,
-the exact mass difference is
+The truncated and total masses in Section~\ref{proof:rational-pole-common}
+give the coefficient of \(r\) in the main integrals,
 \[
-4\frac{283259032134555769153731}{62230388613376000000000}e^{-567/200}
--\frac{22958251200}{243087455521}e^{21/16}.
+ 4\frac{283259032134555769153731}{62230388613376000000000}e^{-567/200}
+ -\frac{22958251200}{243087455521}e^{21/16}>0.71819.
 \]
-The formulas for cutoff and total mass are in
-Section~\ref{proof:rational-pole-common}.
-
-The lemma \lean|Analysis.exp_le_taylor_add_two_next|
-bounds the exponential above by the first \(N\) terms plus
-twice the next term if \(x\ge0\) and \(x/(N+1)\le1/2\).
-For \(x=567/200\), \(N=22\), it gives
-\(e^{567/200}\le17.030401\).
-Taking the reciprocal gives a lower bound on the first term
-in the mass difference. For the exponential \(e^{21/16}\)
-in the second term use \(N=18\).
-The two rational bounds make the mass gap strictly greater
-than \(0.71819\), supplied by \lean|square_principal_delta|
-to the principal lower estimate.
+Use the reciprocal of \(e^{567/200}\le17.030401\) from
+\eqref{eq:quarter-exp} with \(N=22\) in the first term.
+Use \(N=18\) to bound \(e^{21/16}\) above in the second.
 
 \hypertarget{proof:quarter-square-centered-error}{}
-Write \(E_X(u)=\mathrm{clippedShiftError}(X,u)\) and
-\(D(u)=(u\,\mathrm{refinedWeight}'(u))'\).
-The centered error is
+With \(E_X(u)=\mathrm{clippedShiftError}(X,u)\) and \(D(u)=(uw'(u))'\),
+the centered error before division by \(r\) is
 \[
-3\int_0^1 E_X(u)D(u)\,du
- -\int_1^{e^{21/8}} E_X(u)D(u)\,du
- -4\mathrm{refinedWeight}'(1)E_X(1).
+ 3\int_0^1 E_X(u)D(u)\,du-\int_1^{e^{21/8}} E_X(u)D(u)\,du-4w'(1)E_X(1).
 \]
-The identity \lean|quarter_centered_combined_error| first
-splits the integrals at one and collects the shared part.
-The absolute error is at most \(\sqrt{Xu}/20+21/20\) by
-\lean|clippedShiftError_abs_le|.
-The lemmas \lean|quarter_combined_variation_sqrt| and
-\lean|quarter_combined_variation_unweighted| bound the
-weighted and unweighted integrals of \(|D|\).
-After the
-\hyperlink{proof:quarter-square-combined-variation}{combined variation bound},
-use the endpoint derivative upper bound
-\(0.081(27/25)^5\) from \lean|refined_unit_deriv_centered|.
-Applying this at \(X=r^2\) and absorbing the constant using
-\(r\ge465/2\) gives the lower bound \(-0.062r\) in
-\lean|square_centered_variation|. The principal sum divides
-by \(r\), giving the \(-0.062\) used above.
-
+By \leanname|clippedShiftError_abs_le|, \(|E_X(u)|\le(r\sqrt u+21)/20\).
 \hypertarget{proof:quarter-square-combined-variation}{}
-For \(\omega(u)=1\) or \(\sqrt u\), put
-\(I=\int_0^{e^{21/8}}\omega(u)|D(u)|\,du\) on the entire support
-and \(J=\int_1^{e^{21/8}}\omega(u)|D(u)|\,du\) on the last part.
-The integral combination bounding the absolute centered error
-is \(3(I-J)+J=3I-2J\); use an upper bound for \(I\) and a
-lower bound for \(J\).
+For \(\omega=1,\sqrt u\), put \(I_\omega=\int_0^{e^{21/8}}\omega|D|\,du\)
+and \(J_\omega=\int_1^{e^{21/8}}\omega|D|\,du\).
+The integrals contribute \(3(I_\omega-J_\omega)+J_\omega=3I_\omega-2J_\omega\).
 
-Without a weight, \lean|target028_unweighted_variation_bound|
-gives \(I\le0.502(27/25)^5\).
-On the latter interval \(D(u)\ge0\); integrate the derivative
-of \(u\,\mathrm{refinedWeight}'(u)\), which vanishes at the
-support endpoint. The lemma \lean|quarter_abs_density_tail|
-gives \(J=-\mathrm{refinedWeight}'(1)\).
-With weight \(\sqrt u\), \lean|target028_sqrt_variation_bound|
-gives \(I\le0.203(27/25)^5\) and
-\lean|quarter_sqrt_abs_density_tail_lower| gives \(J\ge0.179\).
-The combined lemmas insert these bounds into \(3I-2J\).
+By \leanname|target028_unweighted_variation_bound|, \(I_1\le0.502A^5\).
+Since \(D\ge0\) on the last interval and the derivative vanishes at the
+support endpoint, \(J_1=-w'(1)\).
+For the weight \(\sqrt u\) we use \(I_{\sqrt u}\le0.203A^5\) and \(J_{\sqrt u}\ge0.179\)
+from \leanname|target028_sqrt_variation_bound| and
+\leanname|quarter_sqrt_abs_density_tail_lower|, respectively.
+With \(d_1=|w'(1)|\le0.081A^5\) and \(r\ge465/2\), the absolute centered error
+after division by \(r\) is at most
+\[
+ \frac{3\cdot0.203A^5-2\cdot0.179+4d_1}{20}
+ +\frac{21(3\cdot0.502A^5+2d_1)}{20r}<0.062.
+\]
 
-The cell theorem \lean|square_recovery_cell| uses
-\lean|square_principal_of_psi70|, obtaining \(c=0.7\)
-from the finite interval bound \lean|psi70_window|.
-Keep \(c=0.8\) in the comparison formula and transfer the
-improvement \(4\cdot0.089611(0.8-0.7)\), replacing \(0.062\)
-by \(0.0283\). This rational inequality combines with square
-recovery in the interval comparison.
+For the last six rows of Table~\ref{tab:quarter-comparisons}, use
+\(0.75-0.71819=0.03181\) and bound the following difference from below.
+\[
+\begin{aligned}
+ \Delta_S&=\frac{3117}{400}A^5-0.03181b-R_{a,b}
+           +\frac{21}{250}-4\cdot0.089611\eta'+0.00236-\varepsilon+3\gamma,\\
+ (\eta',\varepsilon,\gamma)&=
+ \begin{cases}
+ (0.8,0.0283,0) & b\le270,\\
+ (1/3,0.062,0.026) & a\ge270.
+ \end{cases}
+\end{aligned}
+\]
+On \(533\le L\le540\), \leanname|quarter_uniform_532_540| uses the two
+radius intervals \([266,268]\) and \([268,270]\).
+The first contains the required left endpoint \(533/2\).
+The estimate \leanname|psi70_window| gives \(\eta=0.7\).
+Since \(0.062-4\cdot0.089611(0.8-0.7)<0.0283\),
+\leanname|square_recovery_cell| can use \(\varepsilon=0.0283\) with \(\eta'=0.8\).
 
-The theorem \lean|quarter_uniform_532_540| joins the radii
-266, 268, and 270. The theorem \lean|quarter_uniform_540_556|
-joins 270, 274, 276, 277, and 278.
-Each \lean|checked_radius| bounds the logarithm and linear
-conductor factor at the right endpoint and negative powers
-at the left. Reuse the
-\hyperlink{proof:quarter-fixed56-reflected}{reflected Euler moments}
-and the \hyperlink{proof:quarter-psi08-euler-convex}{Euler tail formula}
-to check the rational inequalities of \lean|square_recovery_cell|
-including square recovery.
+On \(540<L\le556\), \leanname|quarter_uniform_540_556| uses the remaining four intervals.
+Here \leanname|psi_third_window| gives \(\eta=\eta'=1/3\).
+The proof \leanname|upper_cell| adds a first-pole correction \(\gamma=0.026\)
+for each of the three characters.
+Indeed \(268\le r\le278\) implies \(13\le21/8+\log X\le14\).
+Keep the integral up to 13 and bound its exponential prefactor at the
+right endpoint 14. For \(\lambda=29/50\), the correction is at least
+\[
+ \frac{A^5}{120\cdot1100}
+ \bigl(T_{\lambda,5}(0)-0.00054\,T_{\lambda,5}(13)\bigr)>0.026.
+\]
+Here \eqref{eq:quarter-exp} with \(N=28\) gives \(e^7<1100\)
+and \(e^{-377/50}<0.00054\). The interval proofs in Lean require only \(\Delta_S\ge0\).
+For the last six rows we evaluated \(\Delta_S\) at the stated rational inputs
+and rounded down to five decimal places to obtain \(\delta\).
+Each row gives \(\Delta_S>\delta>0\).
 
-Recover the squares with indices \(X<m\).
-The theorem \lean|uniform_witness_533_to556| splits at \(L=540\),
-using \lean|quarter_uniform_532_540| below and
-\lean|quarter_uniform_540_556| above. A prime power beyond
-the cutoff is recoverable when its prime base is within the
-cutoff, by complete multiplicativity. The corresponding
-weighted inequality appears in the
-\hyperlink{proof:bridge663-characters}{three-character upper bound}.
+\subsubsection{Sign of the two-shift Euler tail}\label{app:quarter-two-shift-sign}
 
-\subsection{Reflected Euler sum and lower-endpoint weight from 656 through 663}
-\label{app:quarter-bridge-reflected-certificate}
+Write the \hyperlink{proof:kernel570-euler-poly}{two-shift quadratic}
+as \(E(v)=C_0'+C_1'(v-4)+C_2'(v-4)^2\).
+Set \(a=51/50\) and use \eqref{eq:quarter-exp} with \(N=32\).
+For \(s=3,14/5,1/5\), let \(m_s=2132755716,1739182033,122629815\), respectively.
+Then
+\[
+ m_s\le10^8e^{as}\le m_s+1.
+\]
+All coefficients of \(P(4\pm s+t)\) in \(t\) are positive.
+Reverse the endpoints for reciprocals and take a lower bound for \(A_3\)
+and upper bounds for \(A_{14/5},A_{1/5}\). This gives
+\[
+ C_0'>0.26561,\qquad C_1'>0.39624,\qquad C_2'>0.12693.
+\]
+These are the three signs in \leanname|coeff_pos|.
+Thus \leanname|twoShiftEulerPoly_pos| gives \(E(v)>0\) for all \(v\ge4\).
+
+\subsubsection{Reflected Euler sum and endpoint weight from 656 through 663}\label{app:quarter-bridge-reflected-certificate}
 
 \hypertarget{proof:bridge663-reflect-credit}{}
-Set \(z=21/8+\log(r^2)\).
-The proof \lean|bridge_reflect_geometry| certifies the logarithms
-at both radius endpoints rationally and gets
-\(z\ge14.21\) and \(e^{-11z/10}\ge0.000000158\).
-The latter follows by comparing
-\(\log(500000000/79)\ge15.659\) and \(11z/10\le15.659\),
-then applying Mathlib's \lean|Real.log_le_iff_le_exp|.
-Inserting both bounds in \(((11/10)z)^5e^{-11z/10}/120\)
-gives \(W_X(1)\ge0.001228\) in \lean|quarter_bridge_weight_one_lower|.
-
-The theorem \lean|quarter_bridge_reflect_credit| reuses the
-\hyperlink{proof:kernel656-principal-reflect}{finite part of the principal reflected Euler sum}.
-For \(m\le2701\) and \(w=\log m\), Mathlib's
-\lean|Real.add_one_le_exp| gives \(m^{-1/50}\ge1-w/50\).
-The certificate \lean|bridge_reflect_poly| checks, for \(0\le w\le8\),
+Put \(328\le r\le663/2\) and \(z=21/8+\log(r^2)\).
+The logarithmic series gives \(\log328\ge5.793\) and \(\log(663/2)\le5.80363\).
+Thus \(z\ge14.21\) and \(11z/10\le15.659\le\log(500000000/79)\), so
 \[
-579389+192278w+24616w^2+1445w^3+26w^4
-\le(14.21+w)^5(1-w/50).
+ e^{-11z/10}\ge0.000000158,\qquad
+ W_X(1)=\frac{(1.1z)^5e^{-1.1z}}{120}\ge0.001228.
 \]
-Expand the right side, use \(w^5\le8w^4\) and
-\(w^6\le64w^4\) in the negative terms, then round the
-remaining coefficients of degrees zero through four down.
+In the \hyperlink{proof:kernel656-principal-reflect}{principal reflected Euler sum}
+put \(w=\log m\) for \(1\le m\le2701\).
+We have \(m^{-1/50}\ge1-w/50\), and for \(0\le w\le8\),
+\[
+ 579389+192278w+24616w^2+1445w^3+26w^4
+ \le(14.21+w)^5(1-w/50).
+\]
+To see this, expand the right side, use \(w^5\le8w^4\) and \(w^6\le64w^4\)
+in the negative higher terms, and round the remaining coefficients down.
+Multiply both sides by \(\Lambda(m)m^{-79/50}\) and sum.
+The right side is bounded above by
+\(\sum_{m\le2701}\Lambda(m)m^{-8/5}(z+\log m)^5\).
 
-The lemma \lean|bridge_reflect_atom| multiplies by
-\(\Lambda(m)m^{-79/50}\ge0\) and combines powers using
-\lean|Real.rpow_add| to give \(m^{-1/50}m^{-79/50}=m^{-8/5}\).
-The lemma \lean|bridge_reflect_moment_lower| sums over
-\(m\le2701\) with the
-\hyperlink{proof:kernel570-reflected-finite-moments}{finite moment lower bounds of degrees zero through four},
-\((1222,2662,8498,35559,176804)/1000\).
-The coefficient-weighted sum is at least \(1485000\).
-Multiplying by the exponential lower bound and the kernel
-constant \(3(11/10)^5/120\) gives at least \(0.009446\).
-Both lower bounds enter the
-\hyperlink{proof:bridge663-common-constants}{common constants of the last comparison}.
-
-\subsection{Coefficient certificate for the two-shift Euler tail}
-\label{app:quarter-two-shift-sign}
-
-Expand the \hyperlink{proof:kernel570-euler-poly}{quadratic}
-as \(E(v)=C_0+C_1(v-4)+C_2(v-4)^2\).
-The proof \lean|coeff_pos| checks that all three coefficients
-are positive. Each involves \(e^{as}\) and its reciprocal
-for frequencies \(s=3,14/5,1/5\).
-A positive Taylor sum gives the lower bound, and the upper
-bound adds twice the first omitted term because successive
-omitted terms have ratio at most \(1/2\).
-Use the rational intervals from
-\lean|Real.sum_le_exp_of_nonneg| and
-\lean|Analysis.exp_le_taylor_add_two_next|, exchanging
-endpoints when taking reciprocals.
-Thus \lean|twoShiftEulerPoly_pos| gives \(E(v)>0\)
-for all \(v\ge4\).
+On the left insert the \hyperlink{proof:kernel570-reflected-finite-moments}{finite moment lower bounds}
+\((1222,2662,8498,35559,176804)/1000\) of degrees zero through four.
+The script enumerates prime powers \(m=p^k\), using lower bounds on
+\(\Lambda(m)=\log p\) and \(\log m\). For \(m^{-79/50}\) it uses
+\(h/10^{12}\), where \(h\) is the greatest nonnegative integer
+with \(h^{50}m^{79}\le10^{600}\).
+The dot product of the five coefficients with these moment bounds is
+\(1485023.821>1485000\). The contribution for three characters is therefore at least
+\[
+ 1485000\cdot0.000000158\cdot\frac{3(1.1)^5}{120}>0.009446.
+\]
+This bound and the one for \(W_X(1)\) enter the
+\hyperlink{proof:bridge663-common-constants}{comparison through 663}.

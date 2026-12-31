@@ -1,105 +1,240 @@
-\section{一様型の四分の一上界に用いる有理認証}\label{app:quarter-certificates}
+\subsection{一様型で四分の一上界を得る区間計算}\label{app:quarter-certificates}
 
-第~\ref{sec:quarter-uniform-intervals}節の区間接続に用いる入力のうち、
-端点評価、平方の回収に伴う積分評価、反射 Euler 和の有理比較を示す。
-
-\subsection{対数76から533までの端点認証}\label{app:quarter-early-endpoints}
-
-\hypertarget{proof:quarter-psi08-left-bounds}{}左側の二つの評価は \lean|gap_lower_of_inputs| を共用する。半径 \(a\le r\le b\) では、負の項に入る \(1/r\) を \(1/a\)、線形の \(r\) を \(b\) で抑える。対数は両方で \(\ell=\log(42^2)\) の有理上界 \(373767/50000\) を使う。負の冪 \(X^{-27/25},X^{-29/50},X^{-83/100}\) の上界だけが変わる。
+表~\ref{tab:coefficient-intervals}の \(c=0.250\) の行と定理~\ref{thm:F}では
+同じ上界 \(q_{\mathrm{MR}}(n)\le L^2/4\) を異なる範囲で導く。
+式~\eqref{eq:fixed-endpoint}に代入すると
 \[
-\begin{array}{c|ccc|c}
-[a,b] & P & S & T & G(r)\text{ の下界}\\ \hline
-[37,42]&40991/10^8&1516653/10^8&249337/10^8&2\\
-{[42,42]}&15587/50000000&52371/4000000&101013/50000000&3.65
-\end{array}
+ g_*(645.605)\le0.24999999570313<0.25<0.25000002182577\le g_*(645.606)
 \]
-負の冪は Mathlib の \lean|Real.rpow_le_rpow_of_nonpos| により左端で抑え、その値を有理認証する。両行とも \hyperlink{proof:quarter-psi08-right-endpoint}{右端評価と同じ形のモーメント上界}を使う。第一行が \lean|quarter_psi08_gap_box|、第二行が凹性の弦に用いる \lean|quarter_psi08_gap_left| であり、いずれも表の下界を真に上回る。
+となる。従って対数補正から得る格子上の上端は \(U_{\mathrm f}=645.605\) である。
+一方、定理~\ref{thm:F}は \(P(1/4,\MRQuarterLimit)\) を与える。
+実際、\(645.606\le L\le\MRQuarterLimit\) では
+\leanname|fixedShort_transition| がこの四分の一上界から \(B_*(L)\) を導く。\cite{MRFixed,MRQuarter679}
+表の \(U_{\mathrm w}=724.590777383930\) まで進むには、
+\(P(1/4,U_{\mathrm a})\) と\hyperlink{calc:location}{計算B}の有限比較が別に必要である。
 
-\hypertarget{proof:quarter-psi08-right-endpoint}{}右端 \(r=533/2\) では \(X=r^2\) とおく。\lean|quarter_psi08_right_inputs| は \(\log X\le\ell=44683/4000\) と、次の負の冪の上界を認証する。
-\[
-X^{-27/25}\le P=\frac{577}{10^8},\qquad
-X^{-29/50}\le S=\frac{15353}{10^7},\qquad
-X^{-83/100}\le T=\frac{1881}{20000000}.
-\]
-導手項と反射項には \(X^{-27/25}\le P\) および \(21/8+\log X\le21/8+\ell\) を使う。\hyperlink{proof:quarter-psi08-euler-convex}{Euler 尾部}の次数 \(k=0,1,2\) のモーメント上界は
-\[
-2T\ell^k+S\,T_{29/50,k}(\ell)+\frac34 T\,T_{83/100,k}(\ell)
-\]
-となる。ここで \(T_{\lambda,k}\) は\hyperlink{proof:quarter-moment-tail}{尾部積分の多項式}である。これらを \lean|quarterPsi08Gap| の負の項へ代入すると、\lean|quarter_psi08_gap_right| の有理比較 \(G(533/2)>1/2000\) が得られる。この下界が、上の凹性の議論で使う右端の入力である。
+一様Korselt三素数積以外では \(L\ge8\) に上端を設ける必要がない。
+一様型では第~\ref{sec:quarter-uniform-intervals}節の区間をつないで \(L=663\) までを覆い、
+第~\ref{proof:main-10}節の階段核で \(679.082\) まで、固定切断 \(115288\) で \(\MRQuarterLimit\) まで延ばす。\cite{MRQuarterUniform663,MRQuarter679}
+以下では \(L=663\) までの証明に必要な数値を求める。
+\texttt{check-arithmetic.py} で各比較を有理数のまま検算できる。
 
-\subsection{対数533から556までの平方回収の認証}\label{app:quarter-square-certificate}
+\subsubsection{比較差の端点評価と共通の入力}\label{app:quarter-early-endpoints}
+
+\hypertarget{proof:quarter-psi08-left-bounds}{}
+\(r=L/2\)、\(X=r^2\) とする。表~\ref{tab:quarter-comparisons}の各行で \(a\le r\le b\) とし、
+\(\log(b^2)\le\ell\) を付録~\ref{app:coefficient-intervals}の対数の級数で確かめる。
+\(P,S,T\) はそれぞれ \(X^{-27/25},X^{-29/50},X^{-83/100}\) の上界である。
+負の冪は左端で最大になるので、正の有理数 \(Y\) が \(X^{-p/q}\) を上から抑えることは
+\((a^2)^pY^q\ge1\) から従う。
+
+\begin{table}[htbp]
+\centering
+\caption{半径区間の有理入力と比較差の下界。上の3行は \(\Delta_G\)、
+下の6行は \(\Delta_S\) がそれぞれ \(\delta\) を超える。}\label{tab:quarter-comparisons}
+\small
+\setlength{\arraycolsep}{6pt}
+\(\displaystyle\input{shared/quarter-comparisons.tex}\)
+\end{table}
+
+\(A=27/25\)、\(Z=21/8+\ell\)、\(K=A^5(0.058721)/120\) とおく。
+\(x\ge0\)、\(x/(N+1)\le1/2\) のとき、指数関数の級数を \(N\) 項で打ち切ると
+\begin{equation}\label{eq:quarter-exp}
+ S_N(x)=\sum_{j=0}^{N-1}\frac{x^j}{j!},\qquad
+ S_N(x)\le e^x\le S_N(x)+2\frac{x^N}{N!}
+\end{equation}
+となる。残りの項の比が \(1/2\) 以下になるためである。
+例えば \(x=567/200,\ N=22\) の下界から \(e^{-567/200}<0.058721\) を得る。
+
+\hyperlink{proof:refined-reflected-moment-transfer}{反射和の六つの上界}を \(C_j\)、
+\hyperlink{proof:quarter-moment-tail}{尾部積分の多項式}を \(T_{\lambda,j}\) とし、
+\hyperlink{proof:quarter-psi08-euler-convex}{Euler尾部}の各モーメントを \(M_j\) で抑える。
+\[
+\begin{aligned}
+ Q(Z)&=\sum_{j=0}^5\binom5j C_j Z^{5-j},\\
+ M_j&=2T\ell^j+S\,T_{29/50,j}(\ell)+\tfrac34 T\,T_{83/100,j}(\ell)
+       \quad(0\le j\le2),\\
+ R_{a,b}&=KP\bigl((4b+5.517)Z^5+Q(Z)\bigr)
+         +4\left(\tfrac38 M_0+\tfrac{81}{200}M_1+\tfrac{729}{5000}M_2\right).
+\end{aligned}
+\]
+導手項、反射和、Euler尾部の合計は \(R_{a,b}\) 以下である。
+\hyperlink{proof:quarter-psi08-gap}{比較差} \(G(r)\) で \(1/r\le1/a\)、\(r\le b\) を用いると、
+\leanname|gap_lower_of_inputs| の下界は
+\[
+ G(r)\ge \Delta_G
+ =A^5\left(\frac{3117}{400}-0.2302-\frac{351}{200a}\right)
+ -\left(\frac34-0.48878A^5\right)b-0.039A^2-R_{a,b}
+\]
+となる。\hypertarget{proof:quarter-psi08-right-endpoint}{}
+第1行の \([37,42]\) は必要な範囲 \(38\le r\le42\) を含む。
+第2行と第3行は \(G(42)>3.65\)、\(G(533/2)>1/2000\) を与える。
+この二点を結ぶ弦と \(G\) の凹性から、\(76\le L\le533\) の残りの範囲でも \(G(r)>0\) を得る。
+
+\subsubsection{対数533から556までの平方の寄与}\label{app:quarter-square-certificate}
 
 \hypertarget{proof:quarter-square-moment}{}
-根の上での重みを \(f(t)=\mathrm{refinedWeight}(t^2/r^2)/r\)、積分の右端を \(V=e^{21/16}r\) とする。\lean|squareRootWeight_eq_scaled| により \(f\) は平方での核の重みと一致する。\hypertarget{proof:quarter-square-weight-derivative}{}\(u=t^2/r^2\)、\(z=(27/25)(21/8-\log u)\) とおくと、\(r\le t\le V\) では \(0\le z\le567/200\) である。重みは \(z^5e^{-z}/(120r\sqrt u)\) なので非負であり、\(t=V\) では \(z=0\) となる。\lean|refinedWeight_hasDerivAt| は、対数と平方根の微分から
+\hyperlink{proof:quarter-556}{切断値を超える平方}の寄与を根の上で評価する。
+\(w=\mathrm{refinedWeight}\)、\(V=e^{21/16}r\)、\(f(t)=w(t^2/r^2)/r\) とおく。
+\hypertarget{proof:quarter-square-weight-derivative}{}
+\(r\le t\le V\) で \(u=t^2/r^2\)、\(z=A(21/8-\log u)\) とすると、
+\(0\le z\le567/200\) であり、
 \[
-\frac{d}{du}\mathrm{refinedWeight}(u)=
-\frac{e^{-z}z^4}{120u\sqrt u}
-  \left(\frac{29}{50}z-\frac{27}{5}\right)
+ w(u)=\frac{e^{-z}z^5}{120\sqrt u},\qquad
+ w'(u)=\frac{e^{-z}z^4}{120u\sqrt u}
+        \left(\frac{29}{50}z-\frac{27}{5}\right)\le0.
 \]
-を与える。括弧内は \(z\le567/200\) から非正である。\lean|weight_deriv| は連鎖律でこの導関数に \(2t/r^3>0\) を掛ける。従って \(f'(t)\le0\) となり、\(f(V)=0\) と合わせて次の部分和評価の仮定を満たす。\lean|square_recovery_abel_lower| は形式化済みの \lean|psi81_million| による \(|\psi(t)-t|\le(81/100)\sqrt t\) を使う。この評価は \(17\le t\le10^6\) に適用する。部分和公式の下端では \(\psi(r)\) の上界を、\(-f'(t)\ge0\) が掛かる積分では \(\psi(t)\) の下界を使う。さらに部分積分し、\(\sqrt t\ge\sqrt r\) を用いると
-\[
-\sum_{r<k\le V}f(k)\Lambda(k)
-\ge
-\left(1-\frac{0.81}{2\sqrt r}\right)\int_r^V f(t)\,dt
- -2\cdot0.81\sqrt r\,f(r)
-\]
-となる。これは \hyperlink{proof:quarter-square-weight-derivative}{重みの微分から得た下界} \lean|squareRootWeight_moment_lower| である。
+従って \(f'(t)=(2t/r^3)w'(u)\le0\)、\(f(V)=0\) である。
+区間 \([r,V]\) は \([17,10^6]\) に含まれる。
 
-\(t=ru\) の置換で積分は \(\int_1^{e^{21/16}}\mathrm{refinedWeight}(u^2)\,du\) となる。\lean|squareMoment_lower| は原始関数と Mathlib の \lean|Real.sum_le_exp_of_nonneg| による指数関数の下界から、この積分が \(0.0315762\) より大きいことを認証する。 \(\sqrt r\ge15\)、\(\mathrm{refinedWeight}(1)\le0.089611\) を代入すると
+\leanname|psi81_million| から \(|\psi(t)-t|\le0.81\sqrt t\) を得る。
+部分和公式の下端で \(\psi(r)\) の上界を、積分の中で \(\psi(t)\) の下界を使う。
+誤差項を部分積分して \(\sqrt t\ge\sqrt r\) を用いると
 \[
-0.973\cdot0.0315762-2\cdot0.81\cdot0.089611/15>0.021
+ \sum_{r<k\le V}f(k)\Lambda(k)
+ \ge\left(1-\frac{0.81}{2\sqrt r}\right)\int_r^V f(t)\,dt
+       -2\cdot0.81\sqrt r\,f(r).
 \]
-を得る。これが \lean|squareRecovery_sum_lower| の一様下界であり、上の平方を回収する比較に入る。
+\(t=rv\)、次に \(z=A(21/8-2\log v)\) と置く。
+\(z_0=567/200\) とすると、式~\eqref{eq:quarter-exp}の \(N=22\) の下界により
+\[
+ \int_r^V f(t)\,dt=\frac1{2A}\int_0^{z_0}\frac{z^5e^{-z}}{120}\,dz
+ =\frac{1-e^{-z_0}S_6(z_0)}{2A}>0.0315762.
+\]
+同じ指数評価から \(0.0896<w(1)<0.089611\) を得る。
+\(\sqrt r\ge15\) なので加重和は
+\(0.973\cdot0.0315762-2\cdot0.81\cdot0.089611/15>0.021\)
+を上回る。従って \leanname|squareRecovery_sum_lower| から比較差に加える量は
+\(4\cdot0.021=21/250\) である。
 
 \hypertarget{proof:quarter-square-principal}{}
-主指標側では、\lean|refined_combined_centered_identity| が加重和 \(4S_W(X)-S_W(U)\) を主積分、中心化誤差、境界項に分ける。切断点 \(X=r^2\) に残る境界項は \(4\mathrm{refinedWeight}(1)(\psi(X)-X+\log(2\pi))/r\) である。\lean|square_principal_of_psi_lower| は \(\psi(X)\ge X-cr\) をここに代入し、主積分には\hyperlink{proof:quarter-square-main-coefficient}{質量差の下界} \lean|square_principal_delta|、中心化誤差には \lean|square_centered_variation| を使う。得られる下界は
+\leanname|refined_combined_centered_identity| で主指標和を主積分、境界項、中心化誤差に分ける。
+\(U=Xe^{21/8}\)、\(\eta\ge0\) とし、\(\psi(X)\ge X-\eta r\) を使うと
 \[
-0.71819r-4\cdot0.089611c+0.00236-0.062
- -3\log(2\pi)\frac{\mathrm{refinedWeight}(1/X)}r
+ 4S_W(X)-S_W(U)>
+ 0.71819r-4\cdot0.089611\eta+0.00236-0.062
+ -3\log(2\pi)\frac{w(1/X)}r.
 \]
-である。
+切断点での境界項は \(4w(1)(\psi(X)-X+\log(2\pi))/r\) である。
+\(r\le278\) と \(0.00236\cdot278<4\cdot0.0896\cdot1.837\) から正の項 \(0.00236\) を得る。
+また \(1.837<\log(2\pi)<1.839\) の上端を三倍した値が \(R_{a,b}\) の \(5.517\) である。
 
-\hypertarget{proof:quarter-square-main-coefficient}{}係数 \(0.71819\) の計算では、\(t=Xu\) の置換により主積分の差を \(r\) と核の質量差の積にする。\lean|refined_unit_main_eq|、\lean|refined_six_pole_cutoff|、\lean|refined_six_pole_half| により、その質量差の正確な式は
+\hypertarget{proof:quarter-square-main-coefficient}{}
+主積分の係数は、第~\ref{proof:rational-pole-common}節の打切り質量と全質量から
 \[
-4\frac{283259032134555769153731}{62230388613376000000000}e^{-567/200}
--\frac{22958251200}{243087455521}e^{21/16}
+ 4\frac{283259032134555769153731}{62230388613376000000000}e^{-567/200}
+ -\frac{22958251200}{243087455521}e^{21/16}>0.71819
 \]
-である。打切り積分と全積分の閉形式は第~\ref{proof:rational-pole-common}節の核の公式から得る。
+となる。式~\eqref{eq:quarter-exp}で \(N=22\) として \(e^{567/200}\le17.030401\) を得て、
+その逆数を第1項に使う。第2項は \(N=18\) で \(e^{21/16}\) を上から抑える。
 
-\lean|Analysis.exp_le_taylor_add_two_next| は、\(x\ge0\) かつ \(x/(N+1)\le1/2\) のとき、指数関数を最初の \(N\) 項と次の項の二倍の和で上から抑える。\(x=567/200\)、\(N=22\) では \(e^{567/200}\le17.030401\) を得る。逆数を取ると、質量差の第1項の下界になる。第2項に掛かる \(e^{21/16}\) には \(N=18\) を使う。両方の有理評価を代入すると質量差は \(0.71819\) より大きくなり、\lean|square_principal_delta| がこの係数を主指標側の下界に渡す。
-
-\hypertarget{proof:quarter-square-centered-error}{}中心化誤差は \(E_X(u)=\mathrm{clippedShiftError}(X,u)\)、\(D(u)=(u\,\mathrm{refinedWeight}'(u))'\) と書くと、
+\hypertarget{proof:quarter-square-centered-error}{}
+\(E_X(u)=\mathrm{clippedShiftError}(X,u)\)、\(D(u)=(uw'(u))'\) とすると、
+\(r\) で割る前の中心化誤差は
 \[
-3\int_0^1 E_X(u)D(u)\,du
- -\int_1^{e^{21/8}} E_X(u)D(u)\,du
- -4\mathrm{refinedWeight}'(1)E_X(1)
+ 3\int_0^1 E_X(u)D(u)\,du-\int_1^{e^{21/8}} E_X(u)D(u)\,du-4w'(1)E_X(1)
 \]
-となる。\hyperlink{proof:quarter-square-centered-error}{中心化誤差の積分表示} \lean|quarter_centered_combined_error| では、先に積分を \(u=1\) で分けて共通部分を整理する。\lean|clippedShiftError_abs_le| の \(\sqrt{Xu}/20+21/20\) を誤差の絶対値の上界とし、\lean|quarter_combined_variation_sqrt| と \lean|quarter_combined_variation_unweighted| で重み付き・重みなしの \(|D|\) の積分を抑える。\hyperlink{proof:quarter-square-combined-variation}{変動の合成評価}に続き、境界の導関数には \lean|refined_unit_deriv_centered| の上界 \(0.081(27/25)^5\) を使う。この結果を \(X=r^2\) に適用し、\(r\ge465/2\) で定数項を \(r\) の倍数に直すと、\lean|square_centered_variation| の下界 \(-0.062r\) を得る。主指標和では \(r\) で割るため、上の式に \(-0.062\) が入る。
+である。\leanname|clippedShiftError_abs_le| から \(|E_X(u)|\le(r\sqrt u+21)/20\) を得る。
+\hypertarget{proof:quarter-square-combined-variation}{}
+重み \(\omega=1,\sqrt u\) に対し
+\(I_\omega=\int_0^{e^{21/8}}\omega|D|\,du\)、\(J_\omega=\int_1^{e^{21/8}}\omega|D|\,du\)
+とおくと、積分部分では \(3(I_\omega-J_\omega)+J_\omega=3I_\omega-2J_\omega\) が現れる。
 
-\hypertarget{proof:quarter-square-combined-variation}{}変動を合成するには、\(\omega(u)=1\) または \(\sqrt u\) として、全支持上の積分 \(I=\int_0^{e^{21/8}}\omega(u)|D(u)|\,du\) と、\(u\ge1\) の部分 \(J=\int_1^{e^{21/8}}\omega(u)|D(u)|\,du\) を取る。中心化誤差の絶対値を抑える積分の組合せは \(3(I-J)+J=3I-2J\) となる。従って全支持では \(I\) の上界を使い、後半には \(J\) の下界を使う。
+\leanname|target028_unweighted_variation_bound| より \(I_1\le0.502A^5\) である。
+後半では \(D\ge0\) で支持端の導関数が消えるため \(J_1=-w'(1)\) となる。
+重み \(\sqrt u\) では \(I_{\sqrt u}\le0.203A^5\)、\(J_{\sqrt u}\ge0.179\) となる。
+上界には \leanname|target028_sqrt_variation_bound| を、下界には
+\leanname|quarter_sqrt_abs_density_tail_lower| を使う。
+\(d_1=|w'(1)|\le0.081A^5\)、\(r\ge465/2\) を用いると、
+中心化誤差を \(r\) で割った絶対値は
+\[
+ \frac{3\cdot0.203A^5-2\cdot0.179+4d_1}{20}
+ +\frac{21(3\cdot0.502A^5+2d_1)}{20r}<0.062
+\]
+で抑えられる。
 
-重みなしでは \lean|target028_unweighted_variation_bound| が \(I\le0.502(27/25)^5\) を与える。\(D(u)\ge0\) となる後半では \(D(u)=(u\,\mathrm{refinedWeight}'(u))'\) を積分でき、支持端で導関数が消えるため、\lean|quarter_abs_density_tail| から \(J=-\mathrm{refinedWeight}'(1)\) となる。重み \(\sqrt u\) では \lean|target028_sqrt_variation_bound| が \(I\le0.203(27/25)^5\) を、\lean|quarter_sqrt_abs_density_tail_lower| が \(J\ge0.179\) を与える。これらを \(3I-2J\) に代入するのが \lean|quarter_combined_variation_unweighted| と \lean|quarter_combined_variation_sqrt| である。
+表~\ref{tab:quarter-comparisons}の下の6行では \(0.75-0.71819=0.03181\) を使い、
+次の差を下から評価する。
+\[
+\begin{aligned}
+ \Delta_S&=\frac{3117}{400}A^5-0.03181b-R_{a,b}
+           +\frac{21}{250}-4\cdot0.089611\eta'+0.00236-\varepsilon+3\gamma,\\
+ (\eta',\varepsilon,\gamma)&=
+ \begin{cases}
+ (0.8,0.0283,0) & b\le270,\\
+ (1/3,0.062,0.026) & a\ge270.
+ \end{cases}
+\end{aligned}
+\]
+\(533\le L\le540\) では \leanname|quarter_uniform_532_540| の半径区間
+\([266,268]\)、\([268,270]\) を使う。最初の区間は必要な左端 \(533/2\) を含む。
+\leanname|psi70_window| が与える \(\eta=0.7\) に対して
+\(0.062-4\cdot0.089611(0.8-0.7)<0.0283\) となる。
+このため \leanname|square_recovery_cell| では \(\eta'=0.8\) としても
+\(\varepsilon=0.0283\) が使える。
 
-実際に \lean|square_recovery_cell| が使う \lean|square_principal_of_psi70| は、有限区間の \lean|psi70_window| から \(c=0.7\) を得る。比較式では \(c=0.8\) と書き、境界誤差の改善分 \(4\cdot0.089611(0.8-0.7)\) を移して、\(0.062\) を \(0.0283\) に置き換える。この移し替えは有理不等式であり、上の平方の回収と合わせて区間比較に入る。
+残る4区間は \leanname|quarter_uniform_540_556| で \(540<L\le556\) を覆う。
+この範囲では \leanname|psi_third_window| より \(\eta=\eta'=1/3\) となる。
+さらに \leanname|upper_cell| では三指標それぞれに第一極の補正 \(\gamma=0.026\) を加える。
+実際、\(268\le r\le278\) なら \(13\le21/8+\log X\le14\) である。
+第一極の積分を13まで残し、積分に掛かる指数因子を右端14で抑えると、
+\(\lambda=29/50\) に対して補正は
+\[
+ \frac{A^5}{120\cdot1100}
+ \bigl(T_{\lambda,5}(0)-0.00054\,T_{\lambda,5}(13)\bigr)>0.026
+\]
+を下回らない。ここでは式~\eqref{eq:quarter-exp}の \(N=28\) から
+\(e^7<1100\)、\(e^{-377/50}<0.00054\) を使った。
+Leanの区間比較に必要なのは \(\Delta_S\ge0\) である。
+表の下の6行では、各行の有理入力を比較差の式に代入し、小数第6位以下を切り捨てた値を
+\(\delta\) とした。どの区間でも \(\Delta_S>\delta>0\) となる。
 
-\lean|quarter_uniform_532_540| は半径を266、268、270で、\lean|quarter_uniform_540_556| は270、274、276、277、278で接続する。各範囲の \lean|checked_radius| は、対数と導手の線形因子を右端で、負の冪を左端で抑える。ここで\hyperlink{proof:quarter-fixed56-reflected}{反射 Euler 和のモーメント}と\hyperlink{proof:quarter-psi08-euler-convex}{Euler 尾部の閉形式}を再利用し、平方からの寄与を含む \lean|square_recovery_cell| の有理比較を満たす。
+\subsubsection{二シフトのEuler尾部の符号}\label{app:quarter-two-shift-sign}
 
-集合 \(X<m\) に入る平方の寄与を回収する。\lean|uniform_witness_533_to556| は \(L=540\) で分け、下側に \lean|quarter_uniform_532_540|、上側に \lean|quarter_uniform_540_556| を使う。回収の理由は、カットオフより上にある素数冪でも、底となる素数がカットオフ内にあれば指標値を完全乗法性で移せることである。対応する加重和の不等式は\hyperlink{proof:bridge663-characters}{三指標側の上界}で示す。
+\hyperlink{proof:kernel570-euler-poly}{二シフトの二次式}を
+\(E(v)=C_0'+C_1'(v-4)+C_2'(v-4)^2\) と書く。
+ここでは \(a=51/50\) とし、式~\eqref{eq:quarter-exp}で \(N=32\) とする。
+\(s=3,14/5,1/5\) の順に \(m_s=2132755716,1739182033,122629815\) とおけば
+\[
+ m_s\le10^8e^{as}\le m_s+1.
+\]
+本文の \(P(4\pm s+t)\) を \(t\) の多項式と見たとき、各係数は正である。従って逆数では区間の両端を入れ替え、
+\(A_3\) の下界と \(A_{14/5},A_{1/5}\) の上界を取れば
+\[
+ C_0'>0.26561,\qquad C_1'>0.39624,\qquad C_2'>0.12693
+\]
+を得る。これで \leanname|coeff_pos| の三つの符号が決まり、
+\leanname|twoShiftEulerPoly_pos| の結論 \(E(v)>0\) が \(v\ge4\) で従う。
 
-\subsection{対数656から663までの反射 Euler 和と下端の重み}\label{app:quarter-bridge-reflected-certificate}
+\subsubsection{対数656から663までの反射Euler和と下端の重み}\label{app:quarter-bridge-reflected-certificate}
 
 \hypertarget{proof:bridge663-reflect-credit}{}
-\(z=21/8+\log(r^2)\) とする。\lean|bridge_reflect_geometry| は半径の両端で対数を有理認証し、\(z\ge14.21\) と \(e^{-11z/10}\ge0.000000158\) を得る。指数の下界は \(\log(500000000/79)\ge15.659\) と \(11z/10\le15.659\) を比べ、Mathlibの \lean|Real.log_le_iff_le_exp| で実数の評価に移す。この二つの下界を \(((11/10)z)^5e^{-11z/10}/120\) に代入すると、\lean|quarter_bridge_weight_one_lower| の \(W_X(1)\ge0.001228\) が従う。
-
-\lean|quarter_bridge_reflect_credit| は、\hyperlink{proof:kernel656-principal-reflect}{法1の反射Euler和の有限部分}を再利用する。\(m\le2701\) で \(w=\log m\) とすると、\lean|Real.add_one_le_exp| から \(m^{-1/50}\ge1-w/50\) となる。\lean|bridge_reflect_poly| は \(0\le w\le8\) で
+\(328\le r\le663/2\)、\(z=21/8+\log(r^2)\) とする。
+対数の級数から \(\log328\ge5.793\)、\(\log(663/2)\le5.80363\) を得る。
+従って \(z\ge14.21\)、\(11z/10\le15.659\le\log(500000000/79)\) であり、
+\[
+ e^{-11z/10}\ge0.000000158,\qquad
+ W_X(1)=\frac{(1.1z)^5e^{-1.1z}}{120}\ge0.001228.
+\]
+\hyperlink{proof:kernel656-principal-reflect}{主指標の反射Euler和}では、
+\(1\le m\le2701\) に対し \(w=\log m\) とおく。
+\(m^{-1/50}\ge1-w/50\) かつ \(0\le w\le8\) なので
 \[
  579389+192278w+24616w^2+1445w^3+26w^4
- \le (14.21+w)^5(1-w/50)
+ \le(14.21+w)^5(1-w/50).
 \]
-と示す。右辺を展開し、負の高次項には \(w^5\le8w^4\) と \(w^6\le64w^4\) を適用する。残った次数0から4の各係数を下向きに丸めると左辺を得る。
+右辺を展開し、負の高次項に \(w^5\le8w^4\)、\(w^6\le64w^4\) を使い、
+残る各係数を下向きに丸めた。両辺に \(\Lambda(m)m^{-79/50}\) を掛けて足すと、
+右辺は \(\sum_{m\le2701}\Lambda(m)m^{-8/5}(z+\log m)^5\) 以下となる。
 
-\lean|bridge_reflect_atom| はこの不等式に \(\Lambda(m)m^{-79/50}\ge0\) を掛け、\(m^{-1/50}m^{-79/50}=m^{-8/5}\) を Mathlib の \lean|Real.rpow_add| で整理する。\lean|bridge_reflect_moment_lower| は \(m\le2701\) で和を取り、\hyperlink{proof:kernel570-reflected-finite-moments}{次数0から4の有限モーメントの下界} \((1222,2662,8498,35559,176804)/1000\) を順に代入する。上の係数との積和は \(1485000\) 以上である。これに指数の下界と核の定数 \(3(11/10)^5/120\) を掛けると \(0.009446\) 以上となる。両方の下界を\hyperlink{proof:bridge663-common-constants}{最終比較の共通定数}に用いる。
-
-\subsection{二シフトの Euler 尾部の係数認証}\label{app:quarter-two-shift-sign}
-
-本文の\hyperlink{proof:kernel570-euler-poly}{二次式}を \(E(v)=C_0+C_1(v-4)+C_2(v-4)^2\) と展開する。Leanの \lean|coeff_pos| は三つの係数が正であることを確認する。各係数は、周波数 \(s=3,14/5,1/5\) での \(e^{as}\) とその逆数を含む。正のTaylor部分和を下界に取り、残りの項の比を \(1/2\) 以下に抑えて初項の2倍を上から加える。Mathlibの \lean|Real.sum_le_exp_of_nonneg| と \lean|Analysis.exp_le_taylor_add_two_next| によるこの有理数区間を、逆数では端点を逆にして代入する。従って \lean|twoShiftEulerPoly_pos| により \(v\ge4\) の全域で \(E(v)>0\) となる。
+左辺には\hyperlink{proof:kernel570-reflected-finite-moments}{次数0から4の有限モーメントの下界}
+\((1222,2662,8498,35559,176804)/1000\) を代入する。
+検算では素数冪 \(m=p^k\) を列挙し、\(\Lambda(m)=\log p\) と \(\log m\) に対数の下界を使う。
+\(m^{-79/50}\) には \(h^{50}m^{79}\le10^{600}\) を満たす最大の整数 \(h\ge0\) を求め、
+\(h/10^{12}\) を使う。上の五つの係数とモーメントの下界との積和は
+\(1485023.821>1485000\) である。従って三指標分の補正の下界は
+\[
+ 1485000\cdot0.000000158\cdot\frac{3(1.1)^5}{120}>0.009446
+\]
+となる。この下界と \(W_X(1)\) の下界を
+\hyperlink{proof:bridge663-common-constants}{対数663までの比較}に使う。
