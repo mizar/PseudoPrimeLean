@@ -12,6 +12,12 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.PackedLaneSums
 import all PseudoPrime.PrimeTestBounds.MillerRabin.PackedLaneMask
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedPolynomial
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineHeightBounds
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedGuardedBlocks
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedGuardedWindows
+import all PseudoPrime.PrimeTestBounds.MillerRabin.PackedDigitBlocks
+import all PseudoPrime.PrimeTestBounds.MillerRabin.PackedSignChecks
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedConvolutionWindow
+import all PseudoPrime.PrimeTestBounds.MillerRabin.PackedSignSweep
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
@@ -21,29 +27,30 @@ noncomputable section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Add the same guard to each digit of the signed coefficient word. -/
-private def coefficientWord (guard : ℕ) : ℕ :=
-  centered + guard * laneRepunit 578560
-
 /-- Check that each coefficient in the negative range is at least `-2 ^ 114`. -/
 private theorem lower_mask :
-    laneSigns (coefficientWord ((2 ^ 127) + (2 ^ 114))) 0 66562 =
+    laneSigns (centered + (2 ^ 127 + 2 ^ 114) * laneRepunit 578560) 0 66562 =
       (2 ^ 127) * laneRepunit 66562 := by
-  decide +kernel
+  exact
+    sweep_set (checked_blocks_fit lower_guard_fit)
+      (adjusted_digits_eq coefficient_blocks_eq _ lower_guard_fit) 0 66562 (by decide +kernel)
 
 /-- Check that each coefficient in the negative range is less than `2 ^ 114`. -/
-private theorem upper_mask : laneSigns (coefficientWord ((2 ^ 127) - (2 ^ 114))) 0 66562 = 0 := by
-  decide +kernel
+private theorem upper_mask :
+    laneSigns (centered + (2 ^ 127 - 2 ^ 114) * laneRepunit 578560) 0 66562 = 0 := by
+  exact
+    sweep_clear (checked_blocks_fit upper_guard_fit)
+      (adjusted_digits_eq coefficient_blocks_eq _ upper_guard_fit) 0 66562 (by decide +kernel)
 
 /-- Read the two bounds on a negative-range coefficient from the masks. -/
 private theorem negative_bound {i : ℕ} (hi : i < 66562) :
     -(2 : ℤ) ^ 114 ≤ refinedSplineConvCoeff i ∧ refinedSplineConvCoeff i < 2 ^ 114 := by
   have hlo :=
-    lane_mask_set (word := coefficientWord ((2 ^ 127) + (2 ^ 114))) (start := 0) (count := 66562)
-      (j := i) lower_mask (Nat.zero_le i) hi
+    set_at (word := centered + (2 ^ 127 + 2 ^ 114) * laneRepunit 578560) (start := 0) (count :=
+      66562) (j := i) lower_mask (Nat.zero_le i) hi
   have hhi :=
-    lane_mask_clear (word := coefficientWord ((2 ^ 127) - (2 ^ 114))) (start := 0) (count := 66562)
-      (j := i) upper_mask (Nat.zero_le i) hi
+    clear_at (word := centered + (2 ^ 127 - 2 ^ 114) * laneRepunit 578560) (start := 0) (count :=
+      66562) (j := i) upper_mask (Nat.zero_le i) hi
   have hl := coeff_bit ((2 ^ 127) + (2 ^ 114)) (hi.trans (by decide)) (by decide) (by decide)
   have hu := coeff_bit ((2 ^ 127) - (2 ^ 114)) (hi.trans (by decide)) (by decide) (by decide)
   constructor
@@ -54,7 +61,7 @@ private theorem negative_bound {i : ℕ} (hi : i < 66562) :
 
 /-- Identify the guarded word with the individual guarded coefficients. -/
 private theorem negative_guard_pack :
-    coefficientWord (2 ^ 127) =
+    centered + 2 ^ 127 * laneRepunit 578560 =
       Nat.ofDigits (2 ^ 128)
         (List.ofFn fun i : Fin 578560 ↦ ((2 : ℤ) ^ 127 + refinedSplineConvCoeff i).toNat) := by
   apply Int.ofNat_inj.mp
@@ -71,21 +78,22 @@ public section
 
 /-- The sign bit of each raw convolution coefficient in a contiguous interval. -/
 def refinedNegCoeffMask (start count : ℕ) : ℕ :=
-  laneSigns (coefficientWord (2 ^ 127)) start count
+  laneSigns (centered + 2 ^ 127 * laneRepunit 578560) start count
 
 /-- The sign bit of each forward second difference in a contiguous interval. -/
 def refinedNegDeltaMask (start count : ℕ) : ℕ :=
-  laneSigns guardedDifferences (start + 2) count
+  laneSigns (guardedDifferences centered) (start + 2) count
 
 /-- The bounded digit-sum residue computes an ordinary signed coefficient sum. -/
 def refinedNegPackedSum (start count : ℕ) : ℤ :=
-  let digits := ((coefficientWord (2 ^ 127)) >>> (128 * start)) &&& (2 ^ (128 * count) - 1)
+  let digits :=
+    ((centered + 2 ^ 127 * laneRepunit 578560) >>> (128 * start)) &&& (2 ^ (128 * count) - 1)
   (((digits % (2 ^ 128 - 1) : ℕ) : ℤ) - (count : ℤ) * (2 ^ 127 - 2 ^ 114)) % (2 ^ 128 - 1) -
     (count : ℤ) * 2 ^ 114
 
 /-- Extract one original coefficient from a checked guarded digit. -/
 def refinedNegPackedCoeff (j : ℕ) : ℤ :=
-  ((((coefficientWord (2 ^ 127)) >>> (128 * j)) % 2 ^ 128 : ℕ) : ℤ) - 2 ^ 127
+  ((((centered + 2 ^ 127 * laneRepunit 578560) >>> (128 * j)) % 2 ^ 128 : ℕ) : ℤ) - 2 ^ 127
 
 /-- Guarded digits compute the actual coefficients. -/
 theorem refined_neg_packed_coeff_eq {j : ℕ} (hj : j < 578560) :
@@ -100,7 +108,7 @@ theorem refined_neg_packed_coeff_eq {j : ℕ} (hj : j < 578560) :
         rw [refined_sample_poly_square_coeff]; exact hf i)
       (coeff_guard_eval (2 ^ 127))
   rw [refined_sample_poly_square_coeff] at h
-  unfold refinedNegPackedCoeff coefficientWord
+  unfold refinedNegPackedCoeff
   rw [h]
   simp only [Nat.cast_pow, Nat.cast_ofNat, add_sub_cancel_left]
 
@@ -166,14 +174,14 @@ theorem refined_neg_coeff_mask {start count j : ℕ} {s : Bool}
   rw [show (2 : ℤ) ^ 127 - (((2 : ℕ) ^ 127 : ℕ) : ℤ) = 0 by decide] at hb
   cases s
   · have h0 :=
-      lane_mask_clear (word := coefficientWord (2 ^ 127)) (start := start) (count := count) (j := j)
-        h hs he
+      clear_at (word := centered + 2 ^ 127 * laneRepunit 578560) (start := start) (count := count)
+        (j := j) h hs he
     have hn : refinedSplineConvCoeff j < 0 :=
       lt_of_not_ge fun hh ↦ Bool.noConfusion (h0.symm.trans (hb.mpr hh))
     simpa only [Bool.false_eq_true, ite_false, neg_one_mul] using neg_nonneg.mpr hn.le
   · have h1 :=
-      lane_mask_set (word := coefficientWord (2 ^ 127)) (start := start) (count := count) (j := j) h
-        hs he
+      set_at (word := centered + 2 ^ 127 * laneRepunit 578560) (start := start) (count := count)
+        (j := j) h hs he
     simpa only [ite_true, one_mul] using hb.mp h1
 
 /-- A uniform difference mask proves each second-difference sign in its interval. -/
@@ -192,14 +200,14 @@ theorem refined_neg_delta_mask {start count j : ℕ} {s : Bool}
     exact Nat.add_lt_add_right he 2
   cases s
   · have h0 :=
-      lane_mask_clear (word := guardedDifferences) (start := start + 2) (count := count) (j :=
+      clear_at (word := guardedDifferences centered) (start := start + 2) (count := count) (j :=
         j + 2) h hs' he'
     have hn : refinedSecondDiffPoly.coeff (j + 2) < 0 :=
       lt_of_not_ge fun hh ↦ Bool.noConfusion (h0.symm.trans (hb.mpr hh))
     simpa only [Bool.false_eq_true, ite_false, neg_one_mul] using neg_nonneg.mpr hn.le
   · have h1 :=
-      lane_mask_set (word := guardedDifferences) (start := start + 2) (count := count) (j := j + 2)
-        h hs' he'
+      set_at (word := guardedDifferences centered) (start := start + 2) (count := count) (j :=
+        j + 2) h hs' he'
     simpa only [ite_true, one_mul] using hb.mp h1
 
 end

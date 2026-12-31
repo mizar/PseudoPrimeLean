@@ -13,6 +13,12 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.PackedLaneMask
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedPolynomial
 import PseudoPrime.PrimeTestBounds.MillerRabin.PackedLaneSums
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineHeightBounds
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedGuardedBlocks
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedGuardedWindows
+import all PseudoPrime.PrimeTestBounds.MillerRabin.PackedDigitBlocks
+import all PseudoPrime.PrimeTestBounds.MillerRabin.PackedSignChecks
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedConvolutionWindow
+import all PseudoPrime.PrimeTestBounds.MillerRabin.PackedSignSweep
 import Mathlib.Tactic.Ring
 
 /-! # Finite sign and magnitude checks for the positive spline coefficients -/
@@ -21,50 +27,74 @@ noncomputable section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- Multiply the packed word by the repunit for 289,279 sample digits. -/
-private def spreadSamples (word : Nat) : Nat :=
-  ((word <<< (128 * 289279)) - word) / ((2 ^ 128) - 1)
-
-/-- Remove the sample offset from the packed convolution using the quadratic identity. -/
-private def centered : Nat :=
-  let offset : Nat := 2000000000000000
-  computedSampleWord ^ 2 + offset ^ 2 * spreadSamples (laneRepunit 289279) -
-    2 * offset * spreadSamples computedSampleWord
-
 /-- Read the top bit of each selected digit of a packed word. -/
 private def laneSigns (word start count : Nat) : Nat :=
   (word >>> (128 * start)) &&& ((2 ^ 127) * laneRepunit count)
+
+/-- Extract a set bit from the mask before substituting the interval endpoints.
+The sign proof can then use the mask equality without unfolding its word. -/
+private theorem set_at {word start count j : ℕ}
+    (h : laneSigns word start count = 2 ^ 127 * laneRepunit count) (hj : start ≤ j)
+    (he : j < start + count) : word.testBit (128 * j + 127) = true := by exact lane_mask_set h hj he
+
+/-- A clear mask gives a clear bit at each position in the selected interval. -/
+private theorem clear_at {word start count j : ℕ} (h : laneSigns word start count = 0)
+    (hj : start ≤ j) (he : j < start + count) : word.testBit (128 * j + 127) = false := by
+  exact lane_mask_clear h hj he
+
+/-- Convert the set-bit case of a successful sweep before specializing the word.
+This leaves even the longest mask symbolic during elaboration. -/
+private theorem sweep_set {xs : List ℕ} {word : ℕ} (hx : ∀ x ∈ xs, x < splineBlockBase)
+    (hw : Nat.ofDigits splineBlockBase xs = word) (start len : ℕ)
+    (h : sweepSigns true xs start (start + len) = true) :
+    laneSigns word start len = 2 ^ 127 * laneRepunit len := by exact sweep_checked hx hw true h
+
+/-- Convert the clear-bit case for arbitrary words and interval lengths. -/
+private theorem sweep_clear {xs : List ℕ} {word : ℕ} (hx : ∀ x ∈ xs, x < splineBlockBase)
+    (hw : Nat.ofDigits splineBlockBase xs = word) (start len : ℕ)
+    (h : sweepSigns false xs start (start + len) = true) : laneSigns word start len = 0 := by
+  exact sweep_checked hx hw false h
 
 /-- With guard `2 ^ 127`, every top bit in the positive window is set. -/
 private theorem coefficient_signs :
     laneSigns (centered + (2 ^ 127) * laneRepunit 578560) 66557 (578560 - 66557) =
       (2 ^ 127) * laneRepunit (578560 - 66557) := by
-  decide +kernel
+  exact
+    sweep_set coefficient_blocks_fit coefficient_blocks_eq 66557 (578560 - 66557)
+      (by decide +kernel)
 
 /-- With guard `2 ^ 127 - 2 ^ 114`, every top bit in the positive window is clear. -/
 private theorem coefficient_bound :
     laneSigns (centered + ((2 ^ 127) - 2 ^ 114) * laneRepunit 578560) 66557 (578560 - 66557) =
       0 := by
-  decide +kernel
-
-/-- Form the second-difference word and add the sign guard in every digit. -/
-private def guardedDifferences : Nat :=
-  centered * ((2 ^ 128) - 1) ^ 2 + (2 ^ 127) * laneRepunit 578562
+  exact
+    sweep_clear (checked_blocks_fit upper_guard_fit)
+      (adjusted_digits_eq coefficient_blocks_eq _ upper_guard_fit) 66557 (578560 - 66557)
+      (by decide +kernel)
 
 /-- The second-difference sign bits are clear before index 105,524. -/
-private theorem falling_slope : laneSigns guardedDifferences (66557 + 2) (105524 - 66557) = 0 := by
-  decide +kernel
+private theorem falling_slope :
+    laneSigns (guardedDifferences centered) (66557 + 2) (105524 - 66557) = 0 := by
+  exact
+    sweep_clear (checked_blocks_fit difference_blocks_fit)
+      (digits_of_blocks difference_blocks_fit
+        (eval_differences (eval_centered coefficient_blocks_eq)))
+      (66557 + 2) (105524 - 66557) (by decide +kernel)
 
 /-- The second-difference sign bits are set from index 105,524 onward. -/
 private theorem rising_slope :
-    laneSigns guardedDifferences (105524 + 2) (578558 - 105524) =
+    laneSigns (guardedDifferences centered) (105524 + 2) (578558 - 105524) =
       (2 ^ 127) * laneRepunit (578558 - 105524) := by
-  decide +kernel
+  exact
+    sweep_set (checked_blocks_fit difference_blocks_fit)
+      (digits_of_blocks difference_blocks_fit
+        (eval_differences (eval_centered coefficient_blocks_eq)))
+      (105524 + 2) (578558 - 105524) (by decide +kernel)
 
 /-- The offset-corrected word evaluates the square of the signed sample polynomial. -/
 private theorem centered_eval : (centered : ℤ) = (refinedSamplePoly ^ 2).eval (2 ^ 128) := by
-  simp only [centered, spreadSamples, lane_spread_eq]
-  exact refined_centered_eq refined_computed_input_eq rfl
+  rw [centered, sampleSquare, Nat.cast_pow, Int.natAbs_sq, Polynomial.eval_pow,
+    refined_sample_eval_eq, refined_computed_input_eq]
 
 /-- Adding the same guard in each lane adds a repunit multiple to the evaluation. -/
 private theorem coeff_guard_eval (g : ℕ) :
@@ -73,21 +103,20 @@ private theorem coeff_guard_eval (g : ℕ) :
   rw [Nat.cast_add, Nat.cast_mul, centered_eval]
 
 /-- Multiplication by `(2 ^ 128 - 1) ^ 2` evaluates second differences. -/
-private theorem diff_guard_eval_aux {q : Polynomial ℤ} {word mask : ℕ}
+private theorem diff_guard_eval_aux {q : Polynomial ℤ} {word : ℕ}
     (h : (word : ℤ) = q.eval (2 ^ 128)) :
-    ((word * (2 ^ 128 - 1) ^ 2 + 2 ^ 127 * mask : ℕ) : ℤ) =
-      ((Polynomial.X - 1) ^ 2 * q).eval (2 ^ 128) + (2 ^ 127 : ℤ) * mask := by
-  rw [Nat.cast_add, Nat.cast_mul, Nat.cast_mul, h, Nat.cast_pow,
+    (guardedDifferences word : ℤ) =
+      ((Polynomial.X - 1) ^ 2 * q).eval (2 ^ 128) + (2 ^ 127 : ℤ) * (laneRepunit 578562 : ℤ) := by
+  rw [guardedDifferences, Nat.cast_add, Nat.cast_mul, Nat.cast_mul, h, Nat.cast_pow,
     Nat.cast_sub (by decide : (1 : ℕ) ≤ 2 ^ 128)]
   simp only [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_sub, Polynomial.eval_X,
     Polynomial.eval_one, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one, mul_comm]
 
 /-- Identify the guarded difference word with the guarded polynomial evaluation. -/
 private theorem diff_guard_eval :
-    (guardedDifferences : ℤ) =
-      refinedSecondDiffPoly.eval (2 ^ 128) + (2 ^ 127 : ℤ) * (laneRepunit 578562 : ℤ) :=
-  diff_guard_eval_aux (word := centered) (mask := laneRepunit 578562) (q := refinedSamplePoly ^ 2)
-    centered_eval
+    (guardedDifferences centered : ℤ) =
+      refinedSecondDiffPoly.eval (2 ^ 128) + (2 ^ 127 : ℤ) * (laneRepunit 578562 : ℤ) := by
+  exact diff_guard_eval_aux centered_eval
 
 /-- The top bit tests the coefficient against the threshold selected by the guard. -/
 private theorem coeff_bit (g : ℕ) {j : ℕ} (hj : j < 578560)
@@ -107,14 +136,17 @@ private theorem coeff_bit (g : ℕ) {j : ℕ} (hj : j < 578560)
 
 /-- The top bit is set exactly when the corresponding second difference is nonnegative. -/
 private theorem diff_bit {j : ℕ} (hj : j < 578562) :
-    guardedDifferences.testBit (128 * j + 127) = true ↔ 0 ≤ refinedSecondDiffPoly.coeff j := by
+    (guardedDifferences centered).testBit (128 * j + 127) = true ↔
+      0 ≤ refinedSecondDiffPoly.coeff j := by
   have hfit (i : ℕ) :=
     lane_add_guard_fits (refined_second_diff_bound i)
       (by decide : (4628464000000000000000000000000000000 : ℤ) ≤ 2 ^ 127)
       (by decide : (2 : ℤ) ^ 127 + 4628464000000000000000000000000000000 < 2 ^ 128)
-  simpa only [sub_self] using
+  have h :=
     signed_poly_lane_bit (refined_second_diff_degree.trans_lt (by decide)) hj (fun i _ ↦ hfit i)
       diff_guard_eval
+  rw [sub_self] at h
+  exact h
 
 public section
 
@@ -122,7 +154,7 @@ public section
 theorem refined_positive_coeff_nonneg {j : ℕ} (hj : 66557 ≤ j) (he : j < 578560) :
     0 ≤ refinedSplineConvCoeff j := by
   have h :=
-    lane_mask_set (word := centered + 2 ^ 127 * laneRepunit 578560) (start := 66557) (count :=
+    set_at (word := centered + 2 ^ 127 * laneRepunit 578560) (start := 66557) (count :=
       578560 - 66557) coefficient_signs hj he
   have hbit := coeff_bit (2 ^ 127) he (by decide) (by decide)
   exact (show 2 ^ 127 - ((2 ^ 127) : ℤ) = 0 by decide) ▸ hbit.mp h
@@ -131,7 +163,7 @@ theorem refined_positive_coeff_nonneg {j : ℕ} (hj : 66557 ≤ j) (he : j < 578
 theorem refined_positive_coeff_lt {j : ℕ} (hj : 66557 ≤ j) (he : j < 578560) :
     refinedSplineConvCoeff j < 2 ^ 114 := by
   have h :=
-    lane_mask_clear (word := centered + (2 ^ 127 - 2 ^ 114) * laneRepunit 578560) (start := 66557)
+    clear_at (word := centered + (2 ^ 127 - 2 ^ 114) * laneRepunit 578560) (start := 66557)
       (count := 578560 - 66557) coefficient_bound hj he
   have hbit := coeff_bit ((2 ^ 127) - 2 ^ 114) he (by decide) (by decide)
   rw [show 2 ^ 127 - (((2 ^ 127) - 2 ^ 114 : ℕ) : ℤ) = 2 ^ 114 by decide] at hbit
@@ -142,7 +174,7 @@ theorem refined_positive_diff_neg {j : ℕ} (hj : 66557 ≤ j) (he : j < 105524)
     refinedSplineConvCoeff j - 2 * refinedSplineConvCoeff (j + 1) + refinedSplineConvCoeff (j + 2) <
       0 := by
   have h :=
-    lane_mask_clear (word := guardedDifferences) (start := 66557 + 2) (count := 105524 - 66557)
+    clear_at (word := guardedDifferences centered) (start := 66557 + 2) (count := 105524 - 66557)
       falling_slope (Nat.add_le_add_right hj 2) (Nat.add_lt_add_right he 2)
   have he' : j + 2 < 578562 := (Nat.add_lt_add_right he 2).trans (by decide)
   rw [← refined_second_diff_coeff]
@@ -154,7 +186,7 @@ theorem refined_positive_diff_nonneg {j : ℕ} (hj : 105524 ≤ j) (he : j < 578
       refinedSplineConvCoeff j - 2 * refinedSplineConvCoeff (j + 1) +
         refinedSplineConvCoeff (j + 2) := by
   have h :=
-    lane_mask_set (word := guardedDifferences) (start := 105524 + 2) (count := 578558 - 105524)
+    set_at (word := guardedDifferences centered) (start := 105524 + 2) (count := 578558 - 105524)
       rising_slope (Nat.add_le_add_right hj 2) (Nat.add_lt_add_right he 2)
   have he' : j + 2 < 578562 := (Nat.add_lt_add_right he 2).trans (by decide)
   rw [← refined_second_diff_coeff]
@@ -162,10 +194,8 @@ theorem refined_positive_diff_nonneg {j : ℕ} (hj : 105524 ≤ j) (he : j < 578
 
 /-- Removing its guard from a packed digit recovers the signed coefficient. -/
 private theorem positive_digit_value {j : ℕ} {value : ℤ} (hj : j < 578560)
-    (hval :
-      ((((centered + 2 ^ 127 * laneRepunit 578560) >>> (128 * j)) % 2 ^ 128 : ℕ) : ℤ) =
-        2 ^ 127 + value) :
-    refinedSplineConvCoeff j = value := by
+    (hval : (coefficientWindow j 1 : ℤ) = 2 ^ 127 + value) : refinedSplineConvCoeff j = value := by
+  rw [← coefficient_window_eq, refinedDigitWindow, pow_one] at hval
   have hfit (i : ℕ) :=
     lane_add_guard_fits (refined_conv_coeff_coarse i)
       (by decide : (1157116000000000000000000000000000000 : ℤ) ≤ 2 ^ 127)
@@ -211,8 +241,7 @@ theorem positive_coeff_105525 :
 
 /-- Read an unguarded coefficient sum from a short packed interval without per-cell decoding. -/
 def refinedCheckedCoeffSum (start count : ℕ) : ℤ :=
-  let word := centered + 2 ^ 127 * laneRepunit 578560
-  let digitWindow := (word >>> (128 * start)) &&& (2 ^ (128 * count) - 1)
+  let digitWindow := coefficientWindow start count
   ((digitWindow % (2 ^ 128 - 1) : ℕ) - (count : ℤ) * 2 ^ 127) % (2 ^ 128 - 1)
 
 /-- On a positive interval of at most 8192 cells the signed sum does not wrap. -/
@@ -255,7 +284,8 @@ theorem refined_checked_coeff_sum_eq {start count : ℕ} (hs : 66557 ≤ start)
     (hsum.trans (mul_le_mul_of_nonneg_right hn' (by decide))).trans_lt (by decide)
   unfold refinedCheckedCoeffSum
   dsimp only
-  rw [hw, packed_lane_window f hd he, Finset.sum_range]
+  rw [← coefficient_window_eq, refinedDigitWindow, ← pow_mul, ← Nat.and_two_pow_sub_one_eq_mod, hw,
+    packed_lane_window f hd he, Finset.sum_range]
   exact
     guarded_lane_sum c (2 ^ 127) (fun i ↦ (hfit (start + i)).1) (Finset.sum_nonneg (fun i _ ↦ hl i))
       hhi

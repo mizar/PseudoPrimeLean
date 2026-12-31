@@ -13,8 +13,6 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedNegativeOrdinary
 import PseudoPrime.PrimeTestBounds.MillerRabin.PackedLaneSums
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineTailComparison
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedNegativeCellBounds
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedComputedInput
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedInputCertificate
 
 /-! # Sparse certificate for unchanged negative parent intervals -/
 
@@ -58,15 +56,6 @@ private theorem ordinary_weight_sum (f : ℕ → ℤ) (start count : ℕ) :
         f (start + count + 2) := by
   simpa only [refinedBudgetWeight, Nat.add_zero, Nat.add_assoc] using
     mass_sum_shifts (fun k ↦ f (start + k)) count
-
-/-- Only the low 66,560 digits are needed for the exceptional negative parents. -/
-def refinedNegativeInput : ℕ :=
-  computedSampleWord % (2 ^ 128) ^ 66560
-
-/-- The candidate prefix agrees with the low digits of the spline convolution input. -/
-theorem refined_negative_input_residue :
-    refinedBinaryInput % (2 ^ 128) ^ 66560 = refinedNegativeInput :=
-  congrArg (fun word : ℕ ↦ word % (2 ^ 128) ^ 66560) refined_computed_input_eq
 
 public section
 

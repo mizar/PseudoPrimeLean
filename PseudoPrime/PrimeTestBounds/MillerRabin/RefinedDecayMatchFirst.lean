@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 
+import all PseudoPrime.PrimeTestBounds.MillerRabin.DecayWindowCheck
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedComputedInput
 import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedInputMatch
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedPackedDecay
@@ -20,170 +21,170 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 section
 
--- The kernel reduces at most 4096 packed recurrence steps in each check.
+-- Each check passes the seed through at most 4096 recurrence steps in groups of 256.
 set_option maxRecDepth 16384
 
 /-- Check the packed decay window starting at digit 66560 and its following seed. -/
 private theorem checked66560 :
     refinedPackDecay 4096 304696347018533 =
       (refinedDigitWindow computedSampleWord 66560 4096, 249464269644671) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 70656 and its following seed. -/
 private theorem checked70656 :
     refinedPackDecay 4096 249464269644671 =
       (refinedDigitWindow computedSampleWord 70656 4096, 204244069344093) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 74752 and its following seed. -/
 private theorem checked74752 :
     refinedPackDecay 4096 204244069344093 =
       (refinedDigitWindow computedSampleWord 74752 4096, 167220900699152) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 78848 and its following seed. -/
 private theorem checked78848 :
     refinedPackDecay 4096 167220900699152 =
       (refinedDigitWindow computedSampleWord 78848 4096, 136908893954344) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 82944 and its following seed. -/
 private theorem checked82944 :
     refinedPackDecay 4096 136908893954344 =
       (refinedDigitWindow computedSampleWord 82944 4096, 112091521845897) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 87040 and its following seed. -/
 private theorem checked87040 :
     refinedPackDecay 4096 112091521845897 =
       (refinedDigitWindow computedSampleWord 87040 4096, 91772776090873) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 91136 and its following seed. -/
 private theorem checked91136 :
     refinedPackDecay 4096 91772776090873 =
       (refinedDigitWindow computedSampleWord 91136 4096, 75137194077927) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 95232 and its following seed. -/
 private theorem checked95232 :
     refinedPackDecay 4096 75137194077927 =
       (refinedDigitWindow computedSampleWord 95232 4096, 61517131489120) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 99328 and its following seed. -/
 private theorem checked99328 :
     refinedPackDecay 4096 61517131489120 =
       (refinedDigitWindow computedSampleWord 99328 4096, 50365967389286) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 103424 and its following seed. -/
 private theorem checked103424 :
     refinedPackDecay 4096 50365967389286 =
       (refinedDigitWindow computedSampleWord 103424 4096, 41236166408522) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 107520 and its following seed. -/
 private theorem checked107520 :
     refinedPackDecay 4096 41236166408522 =
       (refinedDigitWindow computedSampleWord 107520 4096, 33761317576336) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 111616 and its following seed. -/
 private theorem checked111616 :
     refinedPackDecay 4096 33761317576336 =
       (refinedDigitWindow computedSampleWord 111616 4096, 27641428963045) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 115712 and its following seed. -/
 private theorem checked115712 :
     refinedPackDecay 4096 27641428963045 =
       (refinedDigitWindow computedSampleWord 115712 4096, 22630887950154) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 119808 and its following seed. -/
 private theorem checked119808 :
     refinedPackDecay 4096 22630887950154 =
       (refinedDigitWindow computedSampleWord 119808 4096, 18528603933517) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 123904 and its following seed. -/
 private theorem checked123904 :
     refinedPackDecay 4096 18528603933517 =
       (refinedDigitWindow computedSampleWord 123904 4096, 15169937851378) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 128000 and its following seed. -/
 private theorem checked128000 :
     refinedPackDecay 4096 15169937851378 =
       (refinedDigitWindow computedSampleWord 128000 4096, 12420094640711) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 132096 and its following seed. -/
 private theorem checked132096 :
     refinedPackDecay 4096 12420094640711 =
       (refinedDigitWindow computedSampleWord 132096 4096, 10168713438092) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 136192 and its following seed. -/
 private theorem checked136192 :
     refinedPackDecay 4096 10168713438092 =
       (refinedDigitWindow computedSampleWord 136192 4096, 8325438410677) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 140288 and its following seed. -/
 private theorem checked140288 :
     refinedPackDecay 4096 8325438410677 =
       (refinedDigitWindow computedSampleWord 140288 4096, 6816292459387) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 144384 and its following seed. -/
 private theorem checked144384 :
     refinedPackDecay 4096 6816292459387 =
       (refinedDigitWindow computedSampleWord 144384 4096, 5580708258247) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 148480 and its following seed. -/
 private theorem checked148480 :
     refinedPackDecay 4096 5580708258247 =
       (refinedDigitWindow computedSampleWord 148480 4096, 4569097474785) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 152576 and its following seed. -/
 private theorem checked152576 :
     refinedPackDecay 4096 4569097474785 =
       (refinedDigitWindow computedSampleWord 152576 4096, 3740860616275) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 156672 and its following seed. -/
 private theorem checked156672 :
     refinedPackDecay 4096 3740860616275 =
       (refinedDigitWindow computedSampleWord 156672 4096, 3062757629383) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 160768 and its following seed. -/
 private theorem checked160768 :
     refinedPackDecay 4096 3062757629383 =
       (refinedDigitWindow computedSampleWord 160768 4096, 2507573860310) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 164864 and its following seed. -/
 private theorem checked164864 :
     refinedPackDecay 4096 2507573860310 =
       (refinedDigitWindow computedSampleWord 164864 4096, 2053027834976) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 168960 and its following seed. -/
 private theorem checked168960 :
     refinedPackDecay 4096 2053027834976 =
       (refinedDigitWindow computedSampleWord 168960 4096, 1680877025348) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 /-- Check the packed decay window starting at digit 173056 and its following seed. -/
 private theorem checked173056 :
     refinedPackDecay 4096 1680877025348 =
       (refinedDigitWindow computedSampleWord 173056 4096, 1376185712735) := by
-  decide +kernel
+  exact decay_window_checked computed_window_eq 16 (by decide +kernel)
 
 end
 

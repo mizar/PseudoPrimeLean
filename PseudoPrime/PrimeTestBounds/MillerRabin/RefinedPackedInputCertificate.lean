@@ -95,15 +95,129 @@ theorem refined_pack_interval_singleton (start : ℕ) :
   rw [List.ofFn_succ, List.ofFn_zero, Nat.ofDigits_cons, Nat.ofDigits_nil]
   simp only [Fin.val_zero, Nat.add_zero, mul_zero]
 
-/-- The low 66,560 digits of the candidate word match the verified cubic samples. -/
-private theorem checked_cubic_prefix :
-    computedSampleWord % (2 ^ 128) ^ 66560 = Cubic.cubicWord := by decide +kernel
+/-- The shifted spline and the candidate agree through the first n cubic samples. -/
+private def SameCubicPrefix (n : ℕ) : Prop :=
+  refinedBinaryInput % (2 ^ 128) ^ n = computedSampleWord % (2 ^ 128) ^ n
+
+/-- Append one verified 1024-digit block. The kernel compares the current
+block in isolation, without ever evaluating a longer prefix. -/
+private theorem append_cubic {start value : ℕ} (hv : refinedPackInterval start 1024 = value)
+    (h : SameCubicPrefix start) (he : start + 1024 ≤ 289279)
+    (hc : value = computedWindow start 1024) : SameCubicPrefix (start + 1024) := by
+  apply refined_input_prefix_join h
+  rw [refined_input_window_eq_interval he, hv, computed_window_eq, hc]
+
+/-- The empty prefixes agree because the modulus is one. -/
+private theorem empty_prefix_eq (x y : ℕ) : x % (2 ^ 128) ^ 0 = y % (2 ^ 128) ^ 0 := by
+  rw [pow_zero, Nat.mod_one, Nat.mod_one]
+
+/-- Start with an empty prefix without reducing either of the two words. -/
+private theorem cubic_prefix_0 : SameCubicPrefix 0 := by
+  exact empty_prefix_eq refinedBinaryInput computedSampleWord
+
+/-- Join the checked cubic blocks from digit 0 up to, but excluding, 8192. -/
+private theorem cubic_prefix_8192 : SameCubicPrefix 8192 := by
+  have h1 := append_cubic Cubic.cubic_interval_0 cubic_prefix_0 (by decide) (by decide +kernel)
+  have h2 := append_cubic Cubic.cubic_interval_1024 h1 (by decide) (by decide +kernel)
+  have h3 := append_cubic Cubic.cubic_interval_2048 h2 (by decide) (by decide +kernel)
+  have h4 := append_cubic Cubic.cubic_interval_3072 h3 (by decide) (by decide +kernel)
+  have h5 := append_cubic Cubic.cubic_interval_4096 h4 (by decide) (by decide +kernel)
+  have h6 := append_cubic Cubic.cubic_interval_5120 h5 (by decide) (by decide +kernel)
+  have h7 := append_cubic Cubic.cubic_interval_6144 h6 (by decide) (by decide +kernel)
+  exact append_cubic Cubic.cubic_interval_7168 h7 (by decide) (by decide +kernel)
+
+/-- Join the checked cubic blocks from digit 8192 up to, but excluding, 16384. -/
+private theorem cubic_prefix_16384 : SameCubicPrefix 16384 := by
+  have h1 :=
+    append_cubic Cubic.cubic_interval_8192 cubic_prefix_8192 (by decide) (by decide +kernel)
+  have h2 := append_cubic Cubic.cubic_interval_9216 h1 (by decide) (by decide +kernel)
+  have h3 := append_cubic Cubic.cubic_interval_10240 h2 (by decide) (by decide +kernel)
+  have h4 := append_cubic Cubic.cubic_interval_11264 h3 (by decide) (by decide +kernel)
+  have h5 := append_cubic Cubic.cubic_interval_12288 h4 (by decide) (by decide +kernel)
+  have h6 := append_cubic Cubic.cubic_interval_13312 h5 (by decide) (by decide +kernel)
+  have h7 := append_cubic Cubic.cubic_interval_14336 h6 (by decide) (by decide +kernel)
+  exact append_cubic Cubic.cubic_interval_15360 h7 (by decide) (by decide +kernel)
+
+/-- Join the checked cubic blocks from digit 16384 up to, but excluding, 24576. -/
+private theorem cubic_prefix_24576 : SameCubicPrefix 24576 := by
+  have h1 :=
+    append_cubic Cubic.cubic_interval_16384 cubic_prefix_16384 (by decide) (by decide +kernel)
+  have h2 := append_cubic Cubic.cubic_interval_17408 h1 (by decide) (by decide +kernel)
+  have h3 := append_cubic Cubic.cubic_interval_18432 h2 (by decide) (by decide +kernel)
+  have h4 := append_cubic Cubic.cubic_interval_19456 h3 (by decide) (by decide +kernel)
+  have h5 := append_cubic Cubic.cubic_interval_20480 h4 (by decide) (by decide +kernel)
+  have h6 := append_cubic Cubic.cubic_interval_21504 h5 (by decide) (by decide +kernel)
+  have h7 := append_cubic Cubic.cubic_interval_22528 h6 (by decide) (by decide +kernel)
+  exact append_cubic Cubic.cubic_interval_23552 h7 (by decide) (by decide +kernel)
+
+/-- Join the checked cubic blocks from digit 24576 up to, but excluding, 32768. -/
+private theorem cubic_prefix_32768 : SameCubicPrefix 32768 := by
+  have h1 :=
+    append_cubic Cubic.cubic_interval_24576 cubic_prefix_24576 (by decide) (by decide +kernel)
+  have h2 := append_cubic Cubic.cubic_interval_25600 h1 (by decide) (by decide +kernel)
+  have h3 := append_cubic Cubic.cubic_interval_26624 h2 (by decide) (by decide +kernel)
+  have h4 := append_cubic Cubic.cubic_interval_27648 h3 (by decide) (by decide +kernel)
+  have h5 := append_cubic Cubic.cubic_interval_28672 h4 (by decide) (by decide +kernel)
+  have h6 := append_cubic Cubic.cubic_interval_29696 h5 (by decide) (by decide +kernel)
+  have h7 := append_cubic Cubic.cubic_interval_30720 h6 (by decide) (by decide +kernel)
+  exact append_cubic Cubic.cubic_interval_31744 h7 (by decide) (by decide +kernel)
+
+/-- Join the checked cubic blocks from digit 32768 up to, but excluding, 40960. -/
+private theorem cubic_prefix_40960 : SameCubicPrefix 40960 := by
+  have h1 :=
+    append_cubic Cubic.cubic_interval_32768 cubic_prefix_32768 (by decide) (by decide +kernel)
+  have h2 := append_cubic Cubic.cubic_interval_33792 h1 (by decide) (by decide +kernel)
+  have h3 := append_cubic Cubic.cubic_interval_34816 h2 (by decide) (by decide +kernel)
+  have h4 := append_cubic Cubic.cubic_interval_35840 h3 (by decide) (by decide +kernel)
+  have h5 := append_cubic Cubic.cubic_interval_36864 h4 (by decide) (by decide +kernel)
+  have h6 := append_cubic Cubic.cubic_interval_37888 h5 (by decide) (by decide +kernel)
+  have h7 := append_cubic Cubic.cubic_interval_38912 h6 (by decide) (by decide +kernel)
+  exact append_cubic Cubic.cubic_interval_39936 h7 (by decide) (by decide +kernel)
+
+/-- Join the checked cubic blocks from digit 40960 up to, but excluding, 49152. -/
+private theorem cubic_prefix_49152 : SameCubicPrefix 49152 := by
+  have h1 :=
+    append_cubic Cubic.cubic_interval_40960 cubic_prefix_40960 (by decide) (by decide +kernel)
+  have h2 := append_cubic Cubic.cubic_interval_41984 h1 (by decide) (by decide +kernel)
+  have h3 := append_cubic Cubic.cubic_interval_43008 h2 (by decide) (by decide +kernel)
+  have h4 := append_cubic Cubic.cubic_interval_44032 h3 (by decide) (by decide +kernel)
+  have h5 := append_cubic Cubic.cubic_interval_45056 h4 (by decide) (by decide +kernel)
+  have h6 := append_cubic Cubic.cubic_interval_46080 h5 (by decide) (by decide +kernel)
+  have h7 := append_cubic Cubic.cubic_interval_47104 h6 (by decide) (by decide +kernel)
+  exact append_cubic Cubic.cubic_interval_48128 h7 (by decide) (by decide +kernel)
+
+/-- Join the checked cubic blocks from digit 49152 up to, but excluding, 57344. -/
+private theorem cubic_prefix_57344 : SameCubicPrefix 57344 := by
+  have h1 :=
+    append_cubic Cubic.cubic_interval_49152 cubic_prefix_49152 (by decide) (by decide +kernel)
+  have h2 := append_cubic Cubic.cubic_interval_50176 h1 (by decide) (by decide +kernel)
+  have h3 := append_cubic Cubic.cubic_interval_51200 h2 (by decide) (by decide +kernel)
+  have h4 := append_cubic Cubic.cubic_interval_52224 h3 (by decide) (by decide +kernel)
+  have h5 := append_cubic Cubic.cubic_interval_53248 h4 (by decide) (by decide +kernel)
+  have h6 := append_cubic Cubic.cubic_interval_54272 h5 (by decide) (by decide +kernel)
+  have h7 := append_cubic Cubic.cubic_interval_55296 h6 (by decide) (by decide +kernel)
+  exact append_cubic Cubic.cubic_interval_56320 h7 (by decide) (by decide +kernel)
+
+/-- Join the checked cubic blocks from digit 57344 up to, but excluding, 65536. -/
+private theorem cubic_prefix_65536 : SameCubicPrefix 65536 := by
+  have h1 :=
+    append_cubic Cubic.cubic_interval_57344 cubic_prefix_57344 (by decide) (by decide +kernel)
+  have h2 := append_cubic Cubic.cubic_interval_58368 h1 (by decide) (by decide +kernel)
+  have h3 := append_cubic Cubic.cubic_interval_59392 h2 (by decide) (by decide +kernel)
+  have h4 := append_cubic Cubic.cubic_interval_60416 h3 (by decide) (by decide +kernel)
+  have h5 := append_cubic Cubic.cubic_interval_61440 h4 (by decide) (by decide +kernel)
+  have h6 := append_cubic Cubic.cubic_interval_62464 h5 (by decide) (by decide +kernel)
+  have h7 := append_cubic Cubic.cubic_interval_63488 h6 (by decide) (by decide +kernel)
+  exact append_cubic Cubic.cubic_interval_64512 h7 (by decide) (by decide +kernel)
+
+/-- Join the checked cubic blocks from digit 65536 up to, but excluding, 66560. -/
+private theorem checked_cubic_prefix : SameCubicPrefix 66560 := by
+  exact append_cubic Cubic.cubic_interval_65536 cubic_prefix_65536 (by decide) (by decide +kernel)
 
 /-- Every prefix digit before the last one agrees, and the final decay sample is fixed. -/
 private theorem before_last : WordHead computedSampleWord 289278 5767095838 := by
-  have hc := (refined_input_low_digits (by decide)).trans Cubic.cubic_interval_full
   have matchCubic : WordHead computedSampleWord 66560 304696347018533 :=
-    ⟨hc.trans checked_cubic_prefix.symm, refined_spline_bridge⟩
+    ⟨checked_cubic_prefix, refined_spline_bridge⟩
   exact refined_decay_match_second (refined_decay_match_first matchCubic)
 
 /-- The shifted final sample is the last base `2 ^ 128` digit of the spline input. -/
@@ -114,10 +228,13 @@ private theorem final_digit : refinedPackInterval 289278 1 = 2000005767095838 :=
 
 /-- The candidate word has the verified final sample in digit 289,278. -/
 private theorem computed_final_digit :
-    refinedDigitWindow computedSampleWord 289278 1 = 2000005767095838 := by decide +kernel
+    refinedDigitWindow computedSampleWord 289278 1 = 2000005767095838 := by
+  rw [computed_window_eq]
+  decide +kernel
 
 /-- Digits outside the 289,279 sampled positions contribute zero to the candidate word. -/
-private theorem computed_word_lt : computedSampleWord < (2 ^ 128) ^ 289279 := by decide +kernel
+private theorem computed_word_lt : computedSampleWord < (2 ^ 128) ^ 289279 := by
+  exact computed_input_lt
 
 /-- The computed word matches the binary spline input, by joining the checked
 prefix to the final digit. The Fourier certificates use this equality for reduction. -/
