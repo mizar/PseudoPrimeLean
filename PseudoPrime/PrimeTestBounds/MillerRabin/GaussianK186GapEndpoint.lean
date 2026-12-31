@@ -37,11 +37,28 @@ theorem k186_gap_pref_contains :
   simpa only [Nat.cast_ofNat, show -((1760 : ℝ) / 128) = -55 / 4 by ring] using
     k186_gap_exp_neg_contains 1760 (k186_gap_exp_lower_pos _)
 
+/-- Scale the rational factor before attenuating it. Dividing the resulting ticks
+by the exponential bounds avoids rounding the small reciprocal before scaling. -/
+private def gapScaledPref : Analysis.IntegerInterval :=
+  gapQuotient 1760 (Analysis.roundedConstant k186GapExpScale 20000000000 5196744155)
+
+/-- The same enclosed constant multiplies the endpoint and curvature profile rows.
+Move the exponential past the rational numerator to recover their common factor. -/
+private theorem gap_scaled_pref_contains :
+    gapScaledPref.Contains k186GapExpScale
+      (((20000000000 : ℤ) : ℝ) * Real.exp (-55 / 4) / ((5196744155 : ℤ) : ℝ)) := by
+  have h :=
+    gap_quotient_contains 1760 (k186_gap_exp_lower_pos _)
+      (Analysis.roundedConstant_contains (p := 20000000000) (d := 5196744155) scale_pos (by decide))
+  rw [Nat.cast_ofNat, show -((1760 : ℝ) / 128) = -55 / 4 by ring, ← mul_div_assoc,
+    mul_comm (Real.exp _)] at h
+  exact h
+
 /-- The first exponential-polynomial cost from the common profile and Euler evaluations. -/
 def k186GapCostNine (j : ℕ) : Analysis.IntegerInterval :=
-  let p := (k186GapExpNeg 1760).scaleRatio 20000000000 5196744155
+  let p := gapScaledPref
   let q := (k186GapEulerNineAt j).scale 4
-  gapProduct (k186GapExpNeg (9 * j)) ((gapProduct p (k186GapProfileAt j)).add q)
+  gapQuotient (9 * j) ((gapProduct p (k186GapProfileAt j)).add q)
 
 /-- Enclose the first signed cost at (x=j/32). -/
 theorem k186_gap_cost_nine_contains (j : ℕ) (hj : 0 < (k186GapExp (9 * j)).lower) :
@@ -49,14 +66,12 @@ theorem k186_gap_cost_nine_contains (j : ℕ) (hj : 0 < (k186GapExp (9 * j)).low
     (k186GapCostNine j).Contains k186GapExpScale
       (Real.exp (-(9 / 4 : ℝ) * x) * k186GapRateNine.eval x) := by
   intro x
-  have hp :=
-    Analysis.IntegerInterval.scaleRatio_contains (p := 20000000000) (d := 5196744155) scale_pos
-      (by decide) k186_gap_pref_contains
+  have hp := gap_scaled_pref_contains
   have hB := k186_gap_profile_at (j : ℤ)
   have hQ := Analysis.IntegerInterval.scale_contains (k := 4) (k186_gap_euler_nine_at (j : ℤ))
-  have he := k186_gap_exp_neg_contains (9 * j) hj
   have h :=
-    gap_product_contains he (Analysis.IntegerInterval.add_contains (gap_product_contains hp hB) hQ)
+    gap_quotient_contains (9 * j) hj
+      (Analysis.IntegerInterval.add_contains (gap_product_contains hp hB) hQ)
   change (k186GapCostNine j).Contains k186GapExpScale _ at h
   rw [k186_gap_nine_rat]
   simp only [k186GapProfileRat, k186GapEulerNineRat, Polynomial.map_comp, Polynomial.map_add,
@@ -91,7 +106,7 @@ def k186GapCostEleven (j : ℕ) : Analysis.IntegerInterval :=
   let p := gapProduct (k186GapExpNeg 1760) ((k186GapEndpointAt j).add b)
   let q := (k186GapMassAt j).scaleRatio ((j : ℤ) ^ 2) 1024
   let qH := (q.add (k186GapEulerElevenAt j)).scaleRatio 1 6
-  gapProduct (k186GapExpNeg (11 * j)) (p.add qH)
+  gapQuotient (11 * j) (p.add qH)
 
 /-- Enclose the second signed cost at (x=j/32). -/
 theorem k186_gap_cost_eleven_contains (j : ℕ) (hj : 0 < (k186GapExp (11 * j)).lower) :
@@ -109,9 +124,7 @@ theorem k186_gap_cost_eleven_contains (j : ℕ) (hj : 0 < (k186GapExp (11 * j)).
   have hQ :=
     Analysis.IntegerInterval.scaleRatio_contains (p := 1) (d := 6) scale_pos (by decide)
       (Analysis.IntegerInterval.add_contains hq (k186_gap_euler_eleven_at (j : ℤ)))
-  have h :=
-    gap_product_contains (k186_gap_exp_neg_contains (11 * j) hj)
-      (Analysis.IntegerInterval.add_contains hp hQ)
+  have h := gap_quotient_contains (11 * j) hj (Analysis.IntegerInterval.add_contains hp hQ)
   change (k186GapCostEleven j).Contains k186GapExpScale _ at h
   rw [k186_gap_eleven_rat]
   simp only [k186GapProfileRat, k186GapEndpointRat, k186GapEulerElevenRat, Polynomial.map_comp,

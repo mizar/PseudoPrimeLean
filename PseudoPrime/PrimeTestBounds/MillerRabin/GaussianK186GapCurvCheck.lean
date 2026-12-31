@@ -35,12 +35,8 @@ private theorem curv_positive_contains (q : ℤ) :
 def k186CurvCapAt (a b : ℕ) : Analysis.IntegerInterval :=
   let w := (b : ℤ) - (a : ℤ)
   let s := (k186GapExp (2 * b)).scaleRatio 7827514344543 20786976620000000000000
-  let f :=
-    Analysis.roundedProduct k186GapExpScale (k186GapExpNeg (9 * a))
-      (curvPositive (k186CurvNineLower a w))
-  let g :=
-    Analysis.roundedProduct k186GapExpScale (k186GapExpNeg (11 * a))
-      (curvPositive (k186CurvElevenLower a w))
+  let f := gapQuotient (9 * a) (curvPositive (k186CurvNineLower a w))
+  let g := gapQuotient (11 * a) (curvPositive (k186CurvElevenLower a w))
   (s.add f).add g
 
 /-- A single rational comparison checks the upper curvature throughout
@@ -61,12 +57,8 @@ theorem k186_curv_le_of_compare {a b : ℕ} (hab : a < b) (h₁ : 0 < (k186GapEx
       (show x ∈ Set.Icc (((a : ℤ) : ℝ) / 32) (((a : ℤ) + w : ℤ) / (32 : ℝ)) by
         simpa only [hd, Int.cast_natCast] using hx)
   have hG : 0 < k186GapExpScale := by decide +kernel
-  have h9 :=
-    Analysis.roundedProduct_contains hG (k186_gap_exp_neg_contains (9 * a) h₁)
-      (curv_positive_contains (k186CurvNineLower a w))
-  have h11 :=
-    Analysis.roundedProduct_contains hG (k186_gap_exp_neg_contains (11 * a) h₂)
-      (curv_positive_contains (k186CurvElevenLower a w))
+  have h9 := gap_quotient_contains (9 * a) h₁ (curv_positive_contains (k186CurvNineLower a w))
+  have h11 := gap_quotient_contains (11 * a) h₂ (curv_positive_contains (k186CurvElevenLower a w))
   have hs :=
     Analysis.IntegerInterval.scaleRatio_contains (p := 7827514344543) (d := 20786976620000000000000)
       hG (by decide) (k186_gap_exp_contains (2 * b))

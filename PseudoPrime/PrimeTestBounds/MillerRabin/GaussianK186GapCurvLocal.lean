@@ -87,7 +87,7 @@ private theorem local_curv_cast (r : ℚ) (P : Polynomial ℚ) (a w : ℤ) :
 
 /-- Combine the two normalized coefficient intervals of the first curvature cost. -/
 def k186CurvNineTick (a w : ℤ) (i : ℕ) : Analysis.IntegerInterval :=
-  let p := (k186GapExpNeg 1760).scaleRatio 20000000000 5196744155
+  let p := gapScaledPref
   (Analysis.roundedProduct k186GapExpScale p (k186ProfileCurvTick 9 a w i)).add
     ((k186EulerNineCurvTick a w i).scale 4)
 
@@ -101,9 +101,7 @@ theorem k186_curv_nine_tick_contains (a w : ℤ) (i : ℕ) :
   have hQ := k186_euler_nine_curv_tick a w i
   dsimp only at hB hQ
   rw [local_curv_cast] at hB hQ
-  have hp :=
-    Analysis.IntegerInterval.scaleRatio_contains (p := 20000000000) (d := 5196744155) hG (by decide)
-      k186_gap_pref_contains
+  have hp := gap_scaled_pref_contains
   have h :=
     Analysis.IntegerInterval.add_contains (Analysis.roundedProduct_contains hG hp hB.2)
       (Analysis.IntegerInterval.scale_contains (k := 4) hQ.2)

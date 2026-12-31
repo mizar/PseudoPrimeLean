@@ -13,25 +13,25 @@ import PseudoPrime.Analysis.ExponentialFixedPointBounds
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- The common positive integer scale for the high-range dyadic grid. -/
+/-- Use 18 decimal places for the high-range grid. The endpoint and curvature
+checks divide by large positive exponentials before rounding the result. -/
 @[expose]
 public def k186GapExpScale : ℤ :=
-  10 ^ 88
+  10 ^ 18
 
 /-- Adjacent outward decimal ticks for the exponential at 1/128. -/
 private def expSeed : Analysis.IntegerInterval :=
-  ⟨10078430972064479776934535597601235791933921498840372315421080289416115889044768157172574,
-    10078430972064479776934535597601235791933921498840372315421080289416115889044768157172575⟩
+  ⟨1007843097206447977, 1007843097206447978⟩
 
 /-- The rational Taylor subtotal for the seed. -/
 private def expSubtotal : ℚ :=
-  ∑ j ∈ Finset.range 36, (1 / 128 : ℚ) ^ j / (j.factorial : ℚ)
+  ∑ j ∈ Finset.range 8, (1 / 128 : ℚ) ^ j / (j.factorial : ℚ)
 
-/-- Check the seed once using the first 36 Taylor terms and a geometric tail. -/
+/-- Check the seed once using the first 8 Taylor terms and a geometric tail. -/
 private theorem exp_seed_contains : expSeed.Contains k186GapExpScale (Real.exp (1 / 128)) := by
   have hl : (expSeed.lower : ℚ) / k186GapExpScale ≤ expSubtotal := by decide +kernel
   have hu :
-    expSubtotal + (1 / 128 : ℚ) ^ 36 / (Nat.factorial 36 : ℚ) * 2 ≤
+    expSubtotal + (1 / 128 : ℚ) ^ 8 / (Nat.factorial 8 : ℚ) * 2 ≤
       (expSeed.upper : ℚ) / k186GapExpScale := by
     decide +kernel
   have hl' := (Rat.cast_le (K := ℝ)).mpr hl
@@ -39,7 +39,7 @@ private theorem exp_seed_contains : expSeed.Contains k186GapExpScale (Real.exp (
   simp only [expSubtotal, Rat.cast_add, Rat.cast_sum, Rat.cast_mul, Rat.cast_div, Rat.cast_pow,
     Rat.cast_natCast, Rat.cast_intCast, Rat.cast_ofNat, Rat.cast_one] at hl' hu'
   exact
-    ⟨hl'.trans (Real.sum_le_exp_of_nonneg (by norm_num only) 36),
+    ⟨hl'.trans (Real.sum_le_exp_of_nonneg (by norm_num only) 8),
       (Analysis.exp_le_taylor_add_two_next (by norm_num only) (by norm_num only)).trans hu'⟩
 
 /-- A binary fixed-point enclosure at a nonnegative multiple of 1/128. -/
@@ -122,5 +122,61 @@ public theorem k186_gap_exp_neg_contains (n : ℕ) (hn : 0 < (k186GapExp n).lowe
     gaussian_mid_scaled_inv (by decide +kernel : 0 < k186GapExpScale) (by decide : (0 : ℤ) ≤ 1) hn
       (k186_gap_exp_contains n)
   simpa only [k186GapExpNeg, Real.exp_neg, Int.cast_one, one_div] using h
+
+/-- Divide the signed interval by the exponential without rounding its
+reciprocal first. Compute both endpoint quotients so either sign is allowed. -/
+private def gapQuotient (n : ℕ) (A : Analysis.IntegerInterval) : Analysis.IntegerInterval :=
+  let D := k186GapExp n
+  let L := A.scaleRatio k186GapExpScale D.lower
+  let U := A.scaleRatio k186GapExpScale D.upper
+  ⟨min L.lower U.lower, max L.upper U.upper⟩
+
+/-- For a positive denominator in [l,u], its reciprocal times a signed
+value lies between the two endpoint results. Use the sign only in this proof. -/
+private theorem gap_inv_between {l d u : ℝ} (hl : 0 < l) (h₁ : l ≤ d) (h₂ : d ≤ u) (x : ℝ) :
+    min (l⁻¹ * x) (u⁻¹ * x) ≤ d⁻¹ * x ∧ d⁻¹ * x ≤ max (l⁻¹ * x) (u⁻¹ * x) := by
+  have hL := one_div_le_one_div_of_le hl h₁
+  have hU := one_div_le_one_div_of_le (hl.trans_le h₁) h₂
+  rw [one_div, one_div] at hL hU
+  rcases le_total 0 x with hx | hx
+  · exact
+      ⟨(min_le_right _ _).trans (mul_le_mul_of_nonneg_right hU hx),
+        (mul_le_mul_of_nonneg_right hL hx).trans (le_max_left _ _)⟩
+  · exact
+      ⟨(min_le_left _ _).trans (mul_le_mul_of_nonpos_right hL hx),
+        (mul_le_mul_of_nonpos_right hU hx).trans (le_max_right _ _)⟩
+
+/-- Divide by one positive integer endpoint in units of the current grid.
+The two scale factors cancel before the final outward rounding. -/
+private theorem quotient_tick {d : ℤ} (hd : 0 < d) {A : Analysis.IntegerInterval} {x : ℝ}
+    (hA : A.Contains k186GapExpScale x) :
+    (A.scaleRatio k186GapExpScale d).Contains k186GapExpScale
+      (((d : ℝ) / k186GapExpScale)⁻¹ * x) := by
+  have h :=
+    Analysis.IntegerInterval.scaleRatio_contains (p := k186GapExpScale)
+      (by decide +kernel : 0 < k186GapExpScale) hd hA
+  rw [inv_div, div_mul_eq_mul_div]
+  exact h
+
+/-- An interval for x gives one for exp(-n/128) times x by dividing
+directly by the two positive bounds for exp(n/128). No reciprocal tick is lost. -/
+private theorem gap_quotient_contains (n : ℕ) (hn : 0 < (k186GapExp n).lower)
+    {A : Analysis.IntegerInterval} {x : ℝ} (hA : A.Contains k186GapExpScale x) :
+    (gapQuotient n A).Contains k186GapExpScale (Real.exp (-((n : ℝ) / 128)) * x) := by
+  have hG : (0 : ℝ) < k186GapExpScale := Int.cast_pos.mpr (by decide +kernel)
+  have hD := k186_gap_exp_contains n
+  have hl := div_pos (Int.cast_pos.mpr hn) hG
+  have hu := (div_pos_iff_of_pos_right hG).mp ((Real.exp_pos _).trans_le hD.2)
+  have h := gap_inv_between hl hD.1 hD.2 x
+  have hL := quotient_tick hn hA
+  have hU := quotient_tick (Int.cast_pos.mp hu) hA
+  rw [Real.exp_neg]
+  constructor
+  · refine le_trans ?_ h.1
+    simp only [gapQuotient, Int.cast_min, ← min_div_div_right hG.le]
+    exact min_le_min hL.1 hU.1
+  · refine le_trans h.2 ?_
+    simp only [gapQuotient, Int.cast_max, ← max_div_div_right hG.le]
+    exact max_le_max hL.2 hU.2
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

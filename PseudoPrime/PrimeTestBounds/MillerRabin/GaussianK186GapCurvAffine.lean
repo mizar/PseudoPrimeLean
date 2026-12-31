@@ -25,15 +25,83 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 private def curvTick (r : PolyRow) (i : ℕ) : Analysis.IntegerInterval :=
   Analysis.roundedConstant k186GapExpScale (r.num i) r.den
 
+/-- Emit the remaining coefficients after multiplying twice by a + wX.
+The two accumulators store the preceding coefficient and the scaled
+contribution that enters the next coefficient from two positions back. -/
+private def doubleTail (u v t : ℤ) : List ℤ → ℤ → ℤ → List ℤ
+  | [], x, z => [v * x + z, t * x]
+  | c :: cs, x, z => (u * c + v * x + z) :: doubleTail u v t cs c (t * x)
+
+/-- Combine adjacent Horner coefficients without packing independent
+integers. The squared linear factor has three fixed coefficients. -/
+private def doubleStep (a w c d : ℤ) : List ℤ → List ℤ
+  | [] => [c + a * d, w * d]
+  | x :: xs => (c + a * (d + a * x)) :: doubleTail (a * a) (2 * a * w) (w * w) xs x (w * d)
+
+/-- Evaluate the affine change of variable two coefficients at a time.
+A final unpaired constant contributes a singleton. -/
+private def doubleHorner (a w : ℤ) : List ℤ → List ℤ
+  | [] => []
+  | [x] => [x]
+  | x :: y :: xs => doubleStep a w x y (doubleHorner a w xs)
+
+/-- Clear the original denominator before the affine change of variables
+and retain every coefficient at the original scale. -/
+private def curvAffineRatio (N : ℕ) (a w d : ℤ) (q : ℕ → ℤ) : Array ℤ :=
+  let dp := Array.ofFn (fun j : Fin (N + 1) ↦ d ^ j.val)
+  let cleared := Array.ofFn (fun j : Fin (N + 1) ↦ q j.val * dp[N - j.val]?.getD 0)
+  (doubleHorner a w (List.ofFn (fun i : Fin (N + 1) ↦ cleared[i.val]?.getD 0))).toArray
+
+/-- For the remaining row the three-product update performs the two
+original tail updates. The next delayed term is w times the preceding digit. -/
+private theorem double_tail_eq (a w : ℤ) (xs : List ℤ) (x d : ℤ) :
+    doubleTail (a * a) (2 * a * w) (w * w) xs x (w * d) =
+      affineTail a w (affineTail a w xs x) (d + a * x) := by
+  induction xs generalizing x d with
+  | nil =>
+    rw [doubleTail, affineTail, affineTail, affineTail]
+    congr 1
+    · ring
+    · rw [mul_assoc]
+  | cons y ys ih =>
+    rw [doubleTail, affineTail, affineTail, mul_assoc w w x, ih y (w * x)]
+    rw [add_comm (w * x) (a * y)]
+    congr 1
+    ring
+
+/-- Group two polynomial inputs and apply the tail identity to all
+coefficients beyond the first. No input or output is truncated. -/
+private theorem double_step_eq (a w c d : ℤ) (xs : List ℤ) :
+    doubleStep a w c d xs = affineStep a w c (affineStep a w d xs) := by
+  cases xs with
+  | nil => rfl
+  | cons x xs => rw [doubleStep, affineStep, affineStep, double_tail_eq]
+
+/-- Combine the paired recursion across all entries, including an odd last
+coefficient, to recover the scalar recurrence. -/
+private theorem double_horner_eq (a w : ℤ) :
+    ∀ xs : List ℤ, doubleHorner a w xs = integerAffineHorner a w xs
+  | [] => by rfl
+  | [_] => by rfl
+  | c :: d :: xs => by
+    rw [doubleHorner, double_step_eq, double_horner_eq a w xs]
+    rfl
+
+/-- After clearing the denominator the paired evaluator gives the exact
+numerators of the original affine transformation. -/
+private theorem curv_ratio_eq (N : ℕ) (a w d : ℤ) (q : ℕ → ℤ) :
+    curvAffineRatio N a w d q = gaussianFastAffineRatio N a w d q := by
+  simp only [curvAffineRatio, gaussianFastAffineRatio, gaussianFastAffineRow, double_horner_eq]
+
 /-- Normalize a source row by Horner substitution at the dyadic scale. -/
 private def fastAffine (r : PolyRow) (N : ℕ) (a w : ℤ) : PolyRow :=
-  ⟨r.den * 32 ^ N, gaussianFastAffineRatio N a w 32 r.num⟩
+  ⟨r.den * 32 ^ N, curvAffineRatio N a w 32 r.num⟩
 
 /-- The optimized row has the same numerator entries and denominator as
 the standard affine row. -/
 private theorem fast_affine_eq (r : PolyRow) (N : ℕ) (a w : ℤ) :
     fastAffine r N a w = r.affine N a w 32 := by
-  simp only [fastAffine, PolyRow.affine, gaussian_fast_ratio_eq]
+  simp only [fastAffine, curv_ratio_eq, PolyRow.affine, gaussian_fast_ratio_eq]
 
 /-- A normalized coefficient enclosure represents the affine curvature polynomial. -/
 private theorem curv_tick_contains (r : PolyRow) (N : ℕ) (a w : ℤ) (hd : 0 < r.den) (i : ℕ) :
