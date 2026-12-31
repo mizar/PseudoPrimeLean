@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineHeightBounds
-import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineHeightBounds
+import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSampleData
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineSamples
 import all PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplinePoleCertificate
 import Mathlib.Analysis.Complex.ExponentialBounds
