@@ -66,6 +66,35 @@ def check_axioms(report, declarations, label):
     return len(entries)
 
 
+def check_criteria(publication, archived, config):
+    """Compare the current six statements and retain the original five-name axiom audit."""
+    bounds = json.loads(file_bytes(PAPER, "shared/bounds.json"))
+    names = bounds["ComparatorTheorems"]
+    namespace = "ComparatorChallenges.PrimeMillerRabinWitness."
+    bit = "prime_millerRabin_criterion_of_lt_two_pow"
+    if len(set(names)) != 6 or len(names) != 6 or bit not in names:
+        raise ValueError("Expected six distinct criteria including Proposition 9.1")
+    current = [namespace + name for name in names]
+    if config is not None and current != config["theorem_names"]:
+        raise ValueError("Paper criteria differ from the committed Comparator configuration")
+    if archived != [name for name in current if name != namespace + bit]:
+        raise ValueError("The archived audit must cover exactly the five earlier criteria")
+    for name in names:
+        path = f"shared/generated/{name}.lean.txt"
+        if (path not in publication["file_sha256"]
+                or not file_bytes(PAPER, path).decode("utf-8").startswith(f"theorem {name} ")):
+            raise ValueError(f"Missing solution excerpt for {name}")
+    for edition in ("ja", "en"):
+        appendix = (PAPER / edition / "appendices/gaussian-lean-target.tex").read_text(encoding="utf-8")
+        excerpts = re.findall(r"\\PaperLeanSnippet\{(prime_millerRabin_\w+)\}", appendix)
+        scope = namespace.rstrip(".")
+        commands = "\n".join(f"#print axioms {name}" for name in names)
+        block = f"namespace {scope}\n{commands}\nend {scope}"
+        if excerpts != names or block not in appendix or appendix.count("#print axioms ") != len(names):
+            raise ValueError(f"Stale criteria or axiom commands in the {edition} appendix")
+    print(f"Comparator: {len(current)} published criteria, {len(archived)} in the archived axiom audit.")
+
+
 def check_bit_counts(revision, publication):
     """Cross-check the recorded example and finite sweeps against the shared inputs."""
     counts = revision["prime_base_counts"]
@@ -194,6 +223,10 @@ def check_revision(record):
                 or pdf["links"] != publication["project_source_links_per_edition"][edition]
                 or pdf["table_links"] != 111 or pdf["citations"] != len(keys)):
             raise ValueError(f"Inconsistent PDF audit for {edition}")
+        if (pdf["bit_criterion_subsection"] != "D.5"
+                or not 1 <= pdf["bit_criterion"] < pdf["bit_criterion_lean"]
+                <= pdf["prime_pass_lean"] <= pdf["pages"]):
+            raise ValueError(f"Inconsistent page for the bit-length criterion in {edition}")
         positions = pdf["comparison_pages"]
         if (positions.keys() != comparisons.keys()
                 or not 1 <= positions["fixed-band-spectrum"] <= positions["fixed-band-limits"]
@@ -403,7 +436,7 @@ def main():
     source_options.add_argument("--interval-source-dir", type=Path,
                                 help="also compare selected source files from the 111-coefficient study")
     parser.add_argument("--replay-dir", type=Path, help="also check the generated Lean sources in this replay directory")
-    parser.add_argument("--comparator-report", type=Path, help="also check the JSON report for the five paper criteria")
+    parser.add_argument("--comparator-report", type=Path, help="also check the JSON report for all six paper criteria")
     args = parser.parse_args()
     record = json.loads(args.manifest.read_text(encoding="utf-8"))
     if record["schema_version"] != 1:
@@ -429,8 +462,8 @@ def main():
         declarations = re.findall(r"(?m)^#print axioms (\S+)$", audit["axiom_input"])
         if len(set(declarations)) != count or len(declarations) != count:
             raise ValueError(f"Expected {count} distinct audit declarations in {key}")
-        if key == "comparator_incremental_build" and config is not None and declarations != config["theorem_names"]:
-            raise ValueError("Audited criteria differ from the Comparator configuration")
+        if key == "comparator_incremental_build":
+            check_criteria(record["publication"], declarations, config)
         if namespace := audit.get("namespace"):
             declarations = [f"{namespace}.{declaration}" for declaration in declarations]
         audited += check_axioms(audit["axiom_log"], declarations, key)

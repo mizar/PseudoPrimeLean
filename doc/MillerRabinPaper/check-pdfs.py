@@ -7,6 +7,7 @@ ja/ and en/ subdirectories of a bilingual build before copying either file.
 import argparse
 import ast
 import csv
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -221,25 +222,58 @@ def check_cutoff_comparisons(pdf, pages, destinations, locations):
 
 
 def check_bit_criterion(pdf, pages, destinations):
-    """Check the domain, integer rounding, examples and census in the rendered text."""
-    marker = re.search(r'(?m)^\s*(\d+)\s+.*?"proof:bit-simple"', destinations)
-    if marker is None:
-        raise ValueError(f"{pdf.name} has no target for the bit criterion")
-    number = int(marker[1])
+    """Check the bit-length rule on page one, in the proof and in the Lean appendix."""
+    targets = {key: int(page) for page, key in re.findall(
+        r'(?m)^\s*(\d+)\s+.*?"(proof:bit-simple|subsection\.D\.[59])"', destinations)}
+    if len(targets) != 3:
+        raise ValueError(f"{pdf.name} lacks a target for Proposition 9.1 or its Lean appendix")
+    number = targets["proof:bit-simple"]
+    declaration = targets["subsection.D.5"]
+    audit = targets["subsection.D.9"]
 
     def plain(text):
         return re.sub(r"[\ufe00-\ufe0f]", "", text).replace("−", "-")
 
     front, proof = plain(pages[0]), plain(pages[number-1])
-    if any("2k-1<n<2k" not in p or "max{2,0.13k2}" not in p for p in (front, proof)):
+    domain = "2k-1<n<2k"
+    cutoff = "Vk=max{2,⌊0.13k2⌋}"
+    if domain not in proof or "max{2,0.13k2}" not in front:
         raise ValueError(f"{pdf.name} has inconsistent domain or cutoff on pages 1 and {number}")
-    if "Vk=⌊max{2,0.13k2}⌋=max{2,⌊13k2100⌋}" not in proof:
-        raise ValueError(f"{pdf.name} lacks the integer cutoff on page {number}")
+    row = domain + cutoff
+    if not any(row + label in front for label in ("命題9.1形式化済み", "Proposition9.1Formalized")):
+        raise ValueError(f"{pdf.name} lacks the formalized bit-length criterion in the results table")
+    # Check the assertion itself, before the equivalence and its proof.
+    statement, sep, _ = proof.partition(domain)[2].partition("∀")
+    if not sep or cutoff not in statement:
+        raise ValueError(f"{pdf.name} lacks the integer cutoff in Proposition 9.1")
+    if "0.13k2<n" not in statement or "Vk<n" not in statement:
+        raise ValueError(f"{pdf.name} lacks the strict bounds in Proposition 9.1")
     nearby = plain("".join(pages[number-1:number+2]))
+    for item in ("0.6931471808", "0.2701·(0.6932)2=0.129790137424<0.13",
+                 "100p≤13k2", "13k2<52·2k-1<100n", "p≤⌊0.13k2⌋=⌊13k2/100⌋"):
+        if item not in nearby:
+            raise ValueError(f"{pdf.name} lacks {item} in the bit-length proof")
+    for item in ("2047=23·89", "V4=2", "21023=(211)93", "V5=3"):
+        if item not in nearby:
+            raise ValueError(f"{pdf.name} lacks {item} in the examples for the two bit-length bounds")
     for item in ("k+w(d)-3≤2k-4", "6·17=102", "2·18=36", "shared/bit_criterion.py20392047"):
         if item not in nearby:
             raise ValueError(f"{pdf.name} lacks {item} near the operation count")
     text = plain("".join(pages))
+    name = "prime_millerRabin_criterion_of_lt_two_pow"
+    excerpt = (PAPER / "shared" / "generated" / f"{name}.lean.txt").read_text(encoding="utf-8")
+    appendix = plain("".join(pages[declaration-1:declaration+1]))
+    if plain(compact(excerpt)) not in appendix:
+        raise ValueError(f"{pdf.name} differs from the full Lean proof in Appendix D.5")
+    for item in ("log_le_of_lt_two_pow", "base_le_bit_cutoff", "bit_square_bound",
+                 "bit_bound_lt", "bit_cutoff_lt", "Nat.le_div_iff_mul_le", "Nat.div_lt_iff_lt_mul"):
+        if item not in appendix:
+            raise ValueError(f"{pdf.name} lacks {item} in Appendix D.5")
+    names = json.loads((PAPER / "shared/bounds.json").read_text(encoding="utf-8"))["ComparatorTheorems"]
+    commands = "".join(f"#printaxioms{criterion}" for criterion in names)
+    scope = "ComparatorChallenges.PrimeMillerRabinWitness"
+    if f"namespace{scope}{commands}end{scope}" not in plain("".join(pages[audit-1:audit+1])):
+        raise ValueError(f"{pdf.name} lacks the six axiom commands in challenge order")
     for item in ("8797715752819558065", "4498414682539051", "33546522", "421456", "421502"):
         if item not in text:
             raise ValueError(f"{pdf.name} lacks the witness calculation for {item}")
@@ -375,7 +409,7 @@ def check_edition(pdf, lang, figures, references):
     check_fixed_calculations(pdf, pages, destinations)
     print(f"{pdf.name} matches the title, {len(references)} references, "
           f"{len(figures)} figure texts, one-fifth table and code (code on page {fifth}), "
-          f"passing-class counts, 111 linked rows on page {table}, "
+          f"Proposition 9.1, its examples and Lean proof, passing-class counts, 111 linked rows on page {table}, "
           f"nine quarter-square comparisons on page {quarter}, and {len(names)} Lean names.")
     print(f"{pdf.name} Appendix C code on page {examples} onwards. Comparison tables: {comparison_pages}")
 
