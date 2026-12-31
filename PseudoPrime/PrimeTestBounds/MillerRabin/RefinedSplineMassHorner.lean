@@ -82,13 +82,13 @@ def refinedMassScale : ℤ :=
 /-- Convert comparisons of rational endpoints to a fixed-point interval
 enclosure of a basis moment. -/
 private theorem refined_mass_moment_interval {i : ℕ} (hi : i ≤ 3) {l u : ℤ}
-    (hl : (l : ℚ) / refinedMassScale ≤ refinedMomentTrunc i 22)
-    (hu : refinedMomentTrunc i 21 ≤ (u : ℚ) / refinedMassScale) :
+    (hl : (l : ℚ) / refinedMassScale ≤ refinedMomentTrunc i 10)
+    (hu : refinedMomentTrunc i 9 ≤ (u : ℚ) / refinedMassScale) :
     Analysis.IntegerInterval.Contains ⟨l, u⟩ refinedMassScale (refinedWeightedMoment i) := by
-  obtain ⟨hlo, hup⟩ := refined_weighted_moment_bounds hi 10
-  have h₀ : (l : ℝ) / refinedMassScale ≤ (refinedMomentTrunc i 22 : ℝ) := by
+  obtain ⟨hlo, hup⟩ := refined_weighted_moment_bounds hi 4
+  have h₀ : (l : ℝ) / refinedMassScale ≤ (refinedMomentTrunc i 10 : ℝ) := by
     simpa only [Rat.cast_div, Rat.cast_intCast] using (Rat.cast_le (K := ℝ)).mpr hl
-  have h₁ : (refinedMomentTrunc i 21 : ℝ) ≤ (u : ℝ) / refinedMassScale := by
+  have h₁ : (refinedMomentTrunc i 9 : ℝ) ≤ (u : ℝ) / refinedMassScale := by
     simpa only [Rat.cast_div, Rat.cast_intCast] using (Rat.cast_le (K := ℝ)).mpr hu
   exact ⟨h₀.trans hlo, hup.trans h₁⟩
 
@@ -108,6 +108,30 @@ private def refinedMassMomentC : Analysis.IntegerInterval :=
 private def refinedMassMomentD : Analysis.IntegerInterval :=
   ⟨2499902345736793774875309418811861065214, 2499902345736793774875309418811861065215⟩
 
+/-- The weighted moment at index 0 lies in this fixed interval.
+Use ten and nine terms of the alternating series. Both mass checks reuse the enclosure. -/
+private theorem mass_moment_a :
+    refinedMassMomentA.Contains refinedMassScale (refinedWeightedMoment 0) := by
+  exact refined_mass_moment_interval (by decide) (by decide +kernel) (by decide +kernel)
+
+/-- The weighted moment at index 1 lies in this fixed interval.
+Use ten and nine terms of the alternating series. Both mass checks reuse the enclosure. -/
+private theorem mass_moment_b :
+    refinedMassMomentB.Contains refinedMassScale (refinedWeightedMoment 1) := by
+  exact refined_mass_moment_interval (by decide) (by decide +kernel) (by decide +kernel)
+
+/-- The weighted moment at index 2 lies in this fixed interval.
+Use ten and nine terms of the alternating series. Both mass checks reuse the enclosure. -/
+private theorem mass_moment_c :
+    refinedMassMomentC.Contains refinedMassScale (refinedWeightedMoment 2) := by
+  exact refined_mass_moment_interval (by decide) (by decide +kernel) (by decide +kernel)
+
+/-- The weighted moment at index 3 lies in this fixed interval.
+Use ten and nine terms of the alternating series. Both mass checks reuse the enclosure. -/
+private theorem mass_moment_d :
+    refinedMassMomentD.Contains refinedMassScale (refinedWeightedMoment 3) := by
+  exact refined_mass_moment_interval (by decide) (by decide +kernel) (by decide +kernel)
+
 /-- Fixed-point enclosure of the ratio between consecutive left weights. -/
 private def refinedMassRatio : Analysis.IntegerInterval :=
   ⟨9999511730670734931910199431718127284666, 9999511730670734931910199431718127284667⟩
@@ -120,7 +144,7 @@ private def refinedMassExp : Analysis.IntegerInterval :=
 remainder at the small negative argument. -/
 private theorem refined_mass_ratio_contains :
     refinedMassRatio.Contains refinedMassScale (Real.exp (-(1 / 20480 : ℝ))) := by
-  have h := Real.exp_bound (x := (-(1 / 20480) : ℝ)) (n := 12) (by norm_num only) (by decide)
+  have h := Real.exp_bound (x := (-(1 / 20480) : ℝ)) (n := 9) (by norm_num only) (by decide)
   obtain ⟨hl, hu⟩ := abs_le.mp h
   norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial] at hl hu
   constructor <;> norm_num only [refinedMassRatio, refinedMassScale] <;> linarith only [hl, hu]
