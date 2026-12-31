@@ -85,7 +85,9 @@ private theorem power_data632 (m : ℕ) (hm : m ∈ powerIndices632) :
       (show
           ∀ u ∈ oddData574,
             u.1.Prime ∧ u.1 ≤ 313 ^ 2 ∧ 316 ^ 2 < u.1 ^ u.2 ∧ u.1 ^ u.2 ≤ 16 * 313 ^ 2
-          by decide +kernel)
+          by
+          simp only [← table_prime_iff]
+          decide +kernel)
         (p, k) hk
     exact ⟨h.2.2.1, h.2.2.2, p, k, h.1, h.2.1, rfl⟩
 
@@ -291,26 +293,67 @@ private def fixedRows313 : List Row :=
     ⟨107, 3, 7, 4, 4672828, 2526080, 2526081, 1106817, 1811⟩,
     ⟨109, 3, 7, 4, 4691347, 2581637, 2581638, 1137994, 602⟩]
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
--- The independent row checks use the fixed set once at its left anchor.
-/-- Every entry of the fixed certificate passes the analytic row checker. -/
-private theorem fixed_rows_valid313 : ∀ a ∈ fixedRows313, a.Valid 313 := by decide +kernel
+/-- Check the first 80 rows with at most eight rows per kernel reduction. -/
+private theorem fixed_rows_valid313_head : ∀ a ∈ fixedRows313.take 80, a.Valid 313 := by
+  refine checked_row_blocks (fixedRows313.take 80) _ 10 ?_
+  exact
+    ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+      by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+      row_blocks_end (by decide +kernel)⟩
 
-/-- The finite certificate and the analytic recovery have the same index set. -/
-private theorem fixed_rows_image313 :
-    powerIndices632 = fixedRows313.toFinset.image (fun a ↦ a.p ^ a.j) := by decide +kernel
+/-- Check the last 68 rows with at most eight rows per kernel reduction. -/
+private theorem fixed_rows_valid313_tail : ∀ a ∈ fixedRows313.drop 80, a.Valid 313 := by
+  refine checked_row_blocks (fixedRows313.drop 80) _ 9 ?_
+  exact
+    ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+      by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+      row_blocks_end (by decide +kernel)⟩
+
+/-- Check the original row predicate on eighteen full blocks of eight and four final rows.
+No row depends on the reduction of the preceding block. -/
+private theorem fixed_rows_valid313 : ∀ a ∈ fixedRows313, a.Valid 313 := by
+  intro a ha
+  rw [← List.take_append_drop 80 fixedRows313, List.mem_append] at ha
+  exact ha.elim (fixed_rows_valid313_head a) (fixed_rows_valid313_tail a)
+
+/-- Distinct prime powers identify the rows without comparing all their fields. -/
+private theorem fixed_keys_nodup : (fixedRows313.map fun a ↦ a.p ^ a.j).Nodup := by decide +kernel
+
+/-- All the recorded keys are either squares of prime powers in (316,1096]
+or members of the fixed odd list. Only these witnesses are needed for a lower bound. -/
+private theorem fixed_witnesses313 :
+    ∀ a ∈ fixedRows313,
+      (a.j = (a.j / 2) * 2 ∧ 0 < a.j / 2 ∧ 316 < a.p ^ (a.j / 2) ∧ a.p ^ (a.j / 2) ≤ 1096) ∨
+        (a.p, a.j) ∈ oddData574 := by
+  decide +kernel
+
+/-- Recover membership from each exponent, reusing the verified primality of its base.
+This avoids scanning the entire interval for additional prime powers. -/
+private theorem fixed_rows_subset313 :
+    fixedRows313.toFinset.image (fun a ↦ a.p ^ a.j) ⊆ powerIndices632 := by
+  intro m hm
+  obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hm
+  have h := List.mem_toFinset.mp ha
+  rcases fixed_witnesses313 a h with ⟨hj, hpos, hlo, hhi⟩ | ho
+  · have hp := (table_prime_iff a.p).mp (fixed_rows_valid313 a h).1
+    have hpow : IsPrimePow (a.p ^ (a.j / 2)) :=
+      (isPrimePow_nat_iff _).mpr ⟨a.p, a.j / 2, hp, hpos, rfl⟩
+    have hx : (a.p ^ (a.j / 2)) ^ 2 = a.p ^ a.j :=
+      (pow_mul _ _ _).symm.trans (congrArg (fun j : ℕ ↦ a.p ^ j) hj.symm)
+    exact
+      Finset.mem_union_left _
+        (Finset.mem_image.mpr
+          ⟨a.p ^ (a.j / 2), Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨hlo, hhi⟩, hpow⟩, hx⟩)
+  · exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(a.p, a.j), ho, rfl⟩)
 
 /-- The index map has no repeated values among the certificate rows. -/
 private theorem fixed_rows_inj313 :
     ∀ a ∈ fixedRows313.toFinset, ∀ b ∈ fixedRows313.toFinset, a.p ^ a.j = b.p ^ b.j → a = b := by
-  have hc :
-    (fixedRows313.toFinset.image (fun a ↦ a.p ^ a.j)).card = fixedRows313.toFinset.card := by
-    decide +kernel
-  exact fun _ ha _ hb he ↦ Finset.injOn_of_card_image_eq hc ha hb he
+  exact row_key_injective fixed_keys_nodup
 
 /-- The summed integer credits clear the first anchor threshold. -/
 private theorem fixed_rows_total313 : 1448000000 < ∑ a ∈ fixedRows313.toFinset, a.credit := by
+  rw [List.sum_toFinset _ fixed_keys_nodup.of_map]
   decide +kernel
 
 /-- The recovered mass is above 0.1448 throughout radii 313 to 316. -/
@@ -323,7 +366,14 @@ theorem fixed_power_gain_lower_632 {r : ℝ} (hr : r ∈ Set.Icc 313 316) :
       (fun a ha ↦
         row_sound a (by decide : 0 < 313) (fixed_rows_valid313 a (List.mem_toFinset.mp ha)))
   unfold fixedPowerGain632
-  rw [fixed_rows_image313, Finset.sum_image fixed_rows_inj313, Finset.mul_sum]
+  refine
+    lt_of_lt_of_le ?_
+      (mul_le_mul_of_nonneg_left
+        (Finset.sum_le_sum_of_subset_of_nonneg fixed_rows_subset313
+          (fun k _ _ ↦
+            quarterKernel570.principal_summand_re_nonneg (by norm_num only : (0 : ℝ) < 313 ^ 2) k))
+        (by norm_num only))
+  rw [Finset.sum_image fixed_rows_inj313, Finset.mul_sum]
   apply lt_of_lt_of_le _ h
   rw [← Finset.sum_div, ← Nat.cast_sum]
   have hn : (1448000000 : ℝ) < ((∑ a ∈ fixedRows313.toFinset, a.credit : ℕ) : ℝ) := by
