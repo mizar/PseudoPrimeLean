@@ -212,7 +212,7 @@ private def residueTaylorRat (t : ℚ) : ℚ :=
   auxExpTaylor656 (-|t| / 2) + auxExpTaylor656 (|t| / 2)
 
 private theorem residue_taylor_cast (t : ℚ) : (residueTaylorRat t : ℝ) = residueTaylor t := by
-  simp only [residueTaylorRat, residueTaylor, auxExpTaylor656, Rat.cast_add, Rat.cast_sum,
+  simp only [residueTaylorRat, residueTaylor, aux_exp_taylor_eq_656, Rat.cast_add, Rat.cast_sum,
     Rat.cast_div, Rat.cast_pow, Rat.cast_neg, Rat.cast_abs, Rat.cast_ofNat, Rat.cast_natCast]
 
 private theorem residue_taylor_error (t : ℚ) (ht : |t| ≤ 10) :

@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxEuler656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxEuler656
+import PseudoPrime.PrimeTestBounds.MillerRabin.RatExpTaylor
 import PseudoPrime.Analysis.LogTaylorBounds
 import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.EulerDerivatives
 
@@ -20,7 +21,13 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- The rational Taylor polynomial is shared by positive and negative
 exponential arguments in the auxiliary profile. -/
 private def auxExpTaylor656 (x : ℚ) : ℚ :=
-  ∑ j ∈ Finset.range 54, x ^ j / (j.factorial : ℚ)
+  ratExpTaylor 53 x
+
+/-- The integer recurrence includes powers zero through 53. This identifies the
+computed value with the polynomial in the analytic remainder estimate. -/
+private theorem aux_exp_taylor_eq_656 (x : ℚ) :
+    auxExpTaylor656 x = ∑ j ∈ Finset.range 54, x ^ j / (j.factorial : ℚ) := by
+  exact rat_exp_taylor_eq 53 x
 
 /-- A uniform remainder of at most 10⁻¹⁶ encloses the signed exponential
 arguments in the seven-frequency polynomial. -/
@@ -34,7 +41,7 @@ private theorem aux_exp_error_656 (x : ℚ) (hx : |(x : ℝ)| ≤ 10) :
   have hc :
     ((auxExpTaylor656 x : ℚ) : ℂ) =
       ∑ j ∈ Finset.range 54, ((x : ℝ) : ℂ) ^ j / (j.factorial : ℂ) := by
-    simp only [auxExpTaylor656, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast,
+    simp only [aux_exp_taylor_eq_656, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast,
       Complex.ofReal_ratCast]
   rw [← hc, ← Complex.ofReal_ratCast, ← Complex.ofReal_exp, ← Complex.ofReal_sub, Complex.norm_real,
     Real.norm_eq_abs] at h
@@ -199,23 +206,43 @@ private theorem aux_quadratic_eq : auxMixExact profileQuadratic = quarterAuxQuad
     Rat.cast_pow, Rat.cast_ofNat]
   ring
 
+/-- A single rational enclosure with both error margins gives the real coefficient box.
+The two magnitude bounds justify the shared error estimate for every frequency. -/
 private theorem aux_coefficient_box (f : ℚ → ℚ) {l u : ℚ}
     (hf₁ : ∀ i, |f (|auxFrequency i|)| + |f (-|auxFrequency i|)| ≤ 100)
     (hf₂ :
       ∀ i j,
         |f (|auxFrequency i - auxFrequency j|)| + |f (-|auxFrequency i - auxFrequency j|)| ≤ 100)
-    (hl : l + 1 / 10 ^ 12 ≤ auxMixApprox f) (hu : auxMixApprox f ≤ u - 1 / 10 ^ 12) :
+    (h : l + 1 / 10 ^ 12 ≤ auxMixApprox f ∧ auxMixApprox f ≤ u - 1 / 10 ^ 12) :
     auxMixExact f ∈ Set.Icc (l : ℝ) (u : ℝ) := by
   have he := abs_le.mp (aux_mix_error f hf₁ hf₂)
-  have hl' := (Rat.cast_le (K := ℝ)).mpr hl
-  have hu' := (Rat.cast_le (K := ℝ)).mpr hu
+  have hl' := (Rat.cast_le (K := ℝ)).mpr h.1
+  have hu' := (Rat.cast_le (K := ℝ)).mpr h.2
   simp only [Rat.cast_add, Rat.cast_sub, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat,
     Rat.cast_one] at hl' hu'
   exact ⟨by linarith only [he.1, hl'], by linarith only [he.2, hu']⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
--- Kernel evaluation checks the rational Taylor sums at the finite list of frequencies.
+/-- Check both rational bounds on the constant term, leaving the same
+margin of 10⁻¹² on each side for the real approximation error. -/
+private theorem aux_constant_bounds_656 :
+    394266144947 / 1000000000 + 1 / 10 ^ 12 ≤ auxMixApprox profileConstant ∧
+      auxMixApprox profileConstant ≤ 394266144949 / 1000000000 - 1 / 10 ^ 12 := by
+  decide +kernel
+
+/-- Check both rational bounds on the linear term, leaving the same
+margin of 10⁻¹² on each side for the real approximation error. -/
+private theorem aux_linear_bounds_656 :
+    -72480277077 / 1000000000 + 1 / 10 ^ 12 ≤ auxMixApprox profileLinear ∧
+      auxMixApprox profileLinear ≤ -72480277075 / 1000000000 - 1 / 10 ^ 12 := by
+  decide +kernel
+
+/-- Check both rational bounds on the quadratic term, leaving the same
+margin of 10⁻¹² on each side for the real approximation error. -/
+private theorem aux_quadratic_bounds_656 :
+    3305751634 / 1000000000 + 1 / 10 ^ 12 ≤ auxMixApprox profileQuadratic ∧
+      auxMixApprox profileQuadratic ≤ 3305751637 / 1000000000 - 1 / 10 ^ 12 := by
+  decide +kernel
+
 /-- Outward rational boxes for all three coefficients of the polynomial
 in equation (132.7), computed from the shared signed Taylor sums. -/
 theorem quarter_aux_coeff_boxes_656 :
@@ -224,16 +251,13 @@ theorem quarter_aux_coeff_boxes_656 :
       quarterAuxQuadratic656 ∈ Set.Icc 3.305751634 3.305751637 := by
   have h₀ :=
     aux_coefficient_box profileConstant (l := 394266144947 / 1000000000) (u :=
-      394266144949 / 1000000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)
+      394266144949 / 1000000000) (by decide +kernel) (by decide +kernel) aux_constant_bounds_656
   have h₁ :=
     aux_coefficient_box profileLinear (l := -72480277077 / 1000000000) (u :=
-      -72480277075 / 1000000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)
+      -72480277075 / 1000000000) (by decide +kernel) (by decide +kernel) aux_linear_bounds_656
   have h₂ :=
     aux_coefficient_box profileQuadratic (l := 3305751634 / 1000000000) (u :=
-      3305751637 / 1000000000) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel)
+      3305751637 / 1000000000) (by decide +kernel) (by decide +kernel) aux_quadratic_bounds_656
   norm_num only [aux_constant_eq, aux_linear_eq, aux_quadratic_eq, Rat.cast_div, Rat.cast_neg,
     Rat.cast_ofNat] at h₀ h₁ h₂ ⊢
   exact ⟨h₀, h₁, h₂⟩
