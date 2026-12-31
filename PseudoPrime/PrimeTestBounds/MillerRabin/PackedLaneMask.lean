@@ -17,13 +17,43 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- A word with the digit one in each of its first `n` lanes. -/
+/-- Append k blocks of b zero lanes to x. The mask construction uses 1024 lanes
+per block, so no individual step needs to shift by more than 131,072 bits. -/
+private def shiftLaneBlocks (b x : ℕ) : ℕ → ℕ
+  | 0 => x
+  | k + 1 => shiftLaneBlocks b x k <<< (128 * b)
+
+/-- The shifts of the individual blocks add to the original shift count. -/
+private theorem shift_lane_blocks_eq (b x k : ℕ) :
+    shiftLaneBlocks b x k = x <<< (128 * (b * k)) := by
+  induction k with
+  | zero => simp only [shiftLaneBlocks, Nat.mul_zero, Nat.shiftLeft_zero]
+  | succ k ih => rw [shiftLaneBlocks, ih, ← Nat.shiftLeft_add, Nat.mul_succ, Nat.mul_add]
+
+/-- Keep the specification of a long mask available without normalizing its
+successive powers during kernel conversion. The witness is computed by the
+same bounded shifts and its equality is proved for every length. -/
+private opaque longRepunit (n : ℕ) : { m : ℕ // m = ((1 <<< (128 * n)) - 1) / (2 ^ 128 - 1) } :=
+  ⟨(shiftLaneBlocks 1024 (1 <<< (128 * (n % 1024))) (n / 1024) - 1) / (2 ^ 128 - 1), by
+    rw [shift_lane_blocks_eq, ← Nat.shiftLeft_add, ← Nat.mul_add, Nat.mod_add_div]⟩
+
+/-- A word with the digit one in each of its first n lanes. Numerical checks
+request at most one block. Larger masks are symbolic specifications. -/
 def laneRepunit (n : ℕ) : ℕ :=
-  ((1 <<< (128 * n)) - 1) / (2 ^ 128 - 1)
+  if n ≤ 1024 then ((1 <<< (128 * n)) - 1) / (2 ^ 128 - 1) else (longRepunit n).val
+
+/-- Both representations give the geometric quotient. Only short masks need
+to evaluate a shift when the kernel compares concrete coefficients. -/
+theorem lane_repunit_eq_shift (n : ℕ) :
+    laneRepunit n = ((1 <<< (128 * n)) - 1) / (2 ^ 128 - 1) := by
+  unfold laneRepunit
+  split
+  · rfl
+  · exact (longRepunit n).property
 
 /-- The digit formula is the corresponding finite geometric sum. -/
 theorem lane_repunit_eq_sum (n : ℕ) : laneRepunit n = ∑ j ∈ Finset.range n, (2 ^ 128 : ℕ) ^ j := by
-  rw [laneRepunit, Nat.shiftLeft_eq, one_mul, pow_mul]
+  rw [lane_repunit_eq_shift, Nat.shiftLeft_eq, one_mul, pow_mul]
   exact Nat.div_eq_of_eq_mul_left (by decide) (geom_sum_mul_of_one_le (by decide) n).symm
 
 /-- Multiplication by the digit-one word can be computed with shifts and a division. -/
