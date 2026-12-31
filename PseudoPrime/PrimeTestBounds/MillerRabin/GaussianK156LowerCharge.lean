@@ -8,6 +8,9 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleSpectralRows
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleCompensation
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianCompTicks
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianCompIntegerBernstein
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianAffineHorner
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleTailCert
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleRowSigns
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddlePoleRows
@@ -704,10 +707,128 @@ private def compGrid : List ℚ :=
 private def compTotal : ℚ × ℚ :=
   middleCompTotal (BData.compGridCharge 51 128 (49 / 20) (39 / 20) (10 ^ 18)) compGrid 0
 
+/-- The original widths paired with the proposed ticks. -/
+private noncomputable def compCells : List (ℕ × ℤ × ℤ) :=
+  [(28, 0, 0), (7, 29737102164, 4493102877569), (7, 727681320619, 24412268424777),
+    (7, 2019580525131, 33294610888115), (7, 3369927933831, 30244503066485),
+    (7, 4042953005539, 10986861638956), (7, 3009119515157, 49756420154325),
+    (7, 337886052957, 39384352930749), (49, 0, 0), (7, 6869118493486, 744736125054999),
+    (7, 48071018713835, 1619859434715987), (7, 99360790671672, 1818135214889203),
+    (7, 145890049556460, 1539972329936129), (7, 170353214006965, 574942135368432),
+    (7, 150180892138263, 1499044567769895), (7, 59587676933716, 4125241487168282), (273, 0, 0)]
+
+/-- Check the original upward rounding on cell 0. -/
+private theorem comp_cell0 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (0 / 128) (28 / 128) = (0, 0) := by decide +kernel
+
+/-- Check the original upward rounding on cell 1. -/
+private theorem comp_cell1 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (28 / 128) (7 / 128) =
+      (29737102164, 4493102877569) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 2. -/
+private theorem comp_cell2 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (35 / 128) (7 / 128) =
+      (727681320619, 24412268424777) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 3. -/
+private theorem comp_cell3 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (42 / 128) (7 / 128) =
+      (2019580525131, 33294610888115) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 4. -/
+private theorem comp_cell4 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (49 / 128) (7 / 128) =
+      (3369927933831, 30244503066485) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 5. -/
+private theorem comp_cell5 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (56 / 128) (7 / 128) =
+      (4042953005539, 10986861638956) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 6. -/
+private theorem comp_cell6 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (63 / 128) (7 / 128) =
+      (3009119515157, 49756420154325) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 7. -/
+private theorem comp_cell7 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (70 / 128) (7 / 128) =
+      (337886052957, 39384352930749) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 8. -/
+private theorem comp_cell8 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (77 / 128) (49 / 128) = (0, 0) := by decide +kernel
+
+/-- Check the original upward rounding on cell 9. -/
+private theorem comp_cell9 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (126 / 128) (7 / 128) =
+      (6869118493486, 744736125054999) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 10. -/
+private theorem comp_cell10 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (133 / 128) (7 / 128) =
+      (48071018713835, 1619859434715987) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 11. -/
+private theorem comp_cell11 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (140 / 128) (7 / 128) =
+      (99360790671672, 1818135214889203) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 12. -/
+private theorem comp_cell12 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (147 / 128) (7 / 128) =
+      (145890049556460, 1539972329936129) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 13. -/
+private theorem comp_cell13 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (154 / 128) (7 / 128) =
+      (170353214006965, 574942135368432) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 14. -/
+private theorem comp_cell14 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (161 / 128) (7 / 128) =
+      (150180892138263, 1499044567769895) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 15. -/
+private theorem comp_cell15 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (168 / 128) (7 / 128) =
+      (59587676933716, 4125241487168282) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 16. -/
+private theorem comp_cell16 :
+    chargeTicks BData 51 (49 / 20) (39 / 20) (175 / 128) (273 / 128) = (0, 0) := by decide +kernel
+
+/-- Assemble the checked cells in their exact left-to-right order. -/
+private theorem comp_cells_ok : cellsOk BData 51 (49 / 20) (39 / 20) 0 compCells := by
+  exact
+    ⟨comp_cell0, comp_cell1, comp_cell2, comp_cell3, comp_cell4, comp_cell5, comp_cell6, comp_cell7,
+      comp_cell8, comp_cell9, comp_cell10, comp_cell11, comp_cell12, comp_cell13, comp_cell14,
+      comp_cell15, comp_cell16, True.intro⟩
+
 /-- Verify both rounded K156 charges against the analytic budgets. -/
 private theorem comp_total_le :
     compTotal.1 ≤ (693849645969795 / 10 ^ 18 : ℚ) ∧
       compTotal.2 ≤ (12114503414883903 / 10 ^ 18 : ℚ) := by
+  have h := comp_grid_ticks_eq BData 51 (49 / 20) (39 / 20) 0 compCells comp_cells_ok
+  have hw : compGrid = cellGrid compCells := by decide +kernel
+  rw [← hw, Nat.cast_zero, zero_div] at h
+  change compTotal = decodeTicks (sumTicks compCells) at h
+  rw [h]
   decide +kernel
 
 /-- K156 admits a positive compensation partition with the two stated analytic budgets. -/

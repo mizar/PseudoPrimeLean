@@ -8,6 +8,9 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleSpectralRows
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleCompensation
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianCompTicks
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianCompIntegerBernstein
+import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianAffineHorner
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleTailCert
 import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleRowSigns
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddlePoleRows
@@ -431,10 +434,114 @@ private def compGrid : List ℚ :=
 private def compTotal : ℚ × ℚ :=
   middleCompTotal (BData.compGridCharge 31 128 (2) (3 / 2) (10 ^ 18)) compGrid 0
 
+/-- The original widths paired with the proposed ticks. -/
+private noncomputable def compCells : List (ℕ × ℤ × ℤ) :=
+  [(21, 0, 0), (7, 614203189, 399703215836), (7, 751014334071, 32893227999099),
+    (7, 2531553699053, 44988510627965), (7, 4552194923497, 47783151263229),
+    (7, 6065533804717, 27001572143254), (7, 5833326730843, 29930989063082),
+    (7, 2495090495209, 110171609264631), (56, 0, 0), (7, 11611565174165, 1084573158234562),
+    (7, 64552064616825, 1989274044586706), (7, 125996612182077, 2153189761942811),
+    (7, 179684200484766, 1763024115262608), (7, 206125898271939, 631197810391759),
+    (7, 180462133656130, 1790781052946223), (7, 74159206483618, 4972500223736968), (273, 0, 0)]
+
+/-- Check the original upward rounding on cell 0. -/
+private theorem comp_cell0 : chargeTicks BData 31 2 (3 / 2) (0 / 128) (21 / 128) = (0, 0) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 1. -/
+private theorem comp_cell1 :
+    chargeTicks BData 31 2 (3 / 2) (21 / 128) (7 / 128) = (614203189, 399703215836) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 2. -/
+private theorem comp_cell2 :
+    chargeTicks BData 31 2 (3 / 2) (28 / 128) (7 / 128) = (751014334071, 32893227999099) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 3. -/
+private theorem comp_cell3 :
+    chargeTicks BData 31 2 (3 / 2) (35 / 128) (7 / 128) = (2531553699053, 44988510627965) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 4. -/
+private theorem comp_cell4 :
+    chargeTicks BData 31 2 (3 / 2) (42 / 128) (7 / 128) = (4552194923497, 47783151263229) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 5. -/
+private theorem comp_cell5 :
+    chargeTicks BData 31 2 (3 / 2) (49 / 128) (7 / 128) = (6065533804717, 27001572143254) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 6. -/
+private theorem comp_cell6 :
+    chargeTicks BData 31 2 (3 / 2) (56 / 128) (7 / 128) = (5833326730843, 29930989063082) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 7. -/
+private theorem comp_cell7 :
+    chargeTicks BData 31 2 (3 / 2) (63 / 128) (7 / 128) = (2495090495209, 110171609264631) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 8. -/
+private theorem comp_cell8 : chargeTicks BData 31 2 (3 / 2) (70 / 128) (56 / 128) = (0, 0) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 9. -/
+private theorem comp_cell9 :
+    chargeTicks BData 31 2 (3 / 2) (126 / 128) (7 / 128) = (11611565174165, 1084573158234562) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 10. -/
+private theorem comp_cell10 :
+    chargeTicks BData 31 2 (3 / 2) (133 / 128) (7 / 128) = (64552064616825, 1989274044586706) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 11. -/
+private theorem comp_cell11 :
+    chargeTicks BData 31 2 (3 / 2) (140 / 128) (7 / 128) = (125996612182077, 2153189761942811) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 12. -/
+private theorem comp_cell12 :
+    chargeTicks BData 31 2 (3 / 2) (147 / 128) (7 / 128) = (179684200484766, 1763024115262608) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 13. -/
+private theorem comp_cell13 :
+    chargeTicks BData 31 2 (3 / 2) (154 / 128) (7 / 128) = (206125898271939, 631197810391759) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 14. -/
+private theorem comp_cell14 :
+    chargeTicks BData 31 2 (3 / 2) (161 / 128) (7 / 128) = (180462133656130, 1790781052946223) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 15. -/
+private theorem comp_cell15 :
+    chargeTicks BData 31 2 (3 / 2) (168 / 128) (7 / 128) = (74159206483618, 4972500223736968) := by
+  decide +kernel
+
+/-- Check the original upward rounding on cell 16. -/
+private theorem comp_cell16 : chargeTicks BData 31 2 (3 / 2) (175 / 128) (273 / 128) = (0, 0) := by
+  decide +kernel
+
+/-- Assemble the checked cells in their exact left-to-right order. -/
+private theorem comp_cells_ok : cellsOk BData 31 2 (3 / 2) 0 compCells := by
+  exact
+    ⟨comp_cell0, comp_cell1, comp_cell2, comp_cell3, comp_cell4, comp_cell5, comp_cell6, comp_cell7,
+      comp_cell8, comp_cell9, comp_cell10, comp_cell11, comp_cell12, comp_cell13, comp_cell14,
+      comp_cell15, comp_cell16, True.intro⟩
+
 /-- Verify both rounded K141 charges against the analytic budgets. -/
 private theorem comp_total_le :
     compTotal.1 ≤ (864821009060099 / 10 ^ 18 : ℚ) ∧
       compTotal.2 ≤ (14677708930678733 / 10 ^ 18 : ℚ) := by
+  have h := comp_grid_ticks_eq BData 31 2 (3 / 2) 0 compCells comp_cells_ok
+  have hw : compGrid = cellGrid compCells := by decide +kernel
+  rw [← hw, Nat.cast_zero, zero_div] at h
+  change compTotal = decodeTicks (sumTicks compCells) at h
+  rw [h]
   decide +kernel
 
 /-- K141 admits a positive compensation partition with the two stated analytic budgets. -/

@@ -7,6 +7,9 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleCurvatureCheck
+meta import Lean
+meta import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK141LowerCharge
+meta import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleResidualInputs
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianDirectMiddleRange
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK141LowerCharge
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleEulerLower
@@ -19,13 +22,57 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleResidualProfile
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- The two K141 rational profiles share the coefficient translation at 20. -/
-private def costRows : PolyRow × PolyRow :=
-  middleInputRows BData 31 20 5 3 2 middleK141Scale
+/-- The K141 rational decay profiles used in its derivative checks. -/
+private noncomputable def k141Profiles : Fin 2 → Polynomial ℝ :=
+  middleRatProfiles 2 (7 / 2) (middleK141Scale : ℝ) (middleK141Profile.map (Rat.castHom ℝ))
+    ((middleMomentPoly middleK141Profile (5 / 2) 0).map (Rat.castHom ℝ))
 
-/-- Both K141 integer rows have positive common denominators. -/
-private theorem cost_rows_pos : 0 < costRows.1.den ∧ 0 < costRows.2.den := by
-  exact middle_input_rows_pos BData 31 20 5 3 2 middleK141Scale (by decide) (by decide) (by decide)
+/-- Divide a candidate row by its common content. The kernel checks all
+coefficients of the reduced row by cross multiplication below. -/
+private meta def reduceCostRow (r : PolyRow) : ℤ × Array ℤ :=
+  let content : ℕ := r.nums.foldl (fun d a ↦ Nat.gcd d a.natAbs) r.den.natAbs
+  let g : ℤ := content
+  (r.den / g, r.nums.map (· / g))
+
+local elab "reducedCostRows%" : term => do
+  let rows := middleInputRows BData 31 20 5 3 2 middleK141Scale
+  return Lean.toExpr (reduceCostRow rows.1, reduceCostRow rows.2)
+
+/-- Store the reduced integer rows for the K141 expansion at 20. The
+endpoint and curvature tests use these same coefficients at all offsets. -/
+private def costRows : PolyRow × PolyRow :=
+  let data : (ℤ × Array ℤ) × (ℤ × Array ℤ) := reducedCostRows%
+  (⟨data.1.1, data.1.2⟩, ⟨data.2.1, data.2.2⟩)
+
+/-- Both reduced integer rows have positive common denominators. -/
+private theorem cost_rows_pos : 0 < costRows.1.den ∧ 0 < costRows.2.den := by decide +kernel
+
+/-- Check both rows once against the original translation and moment
+formula. Positive denominators turn the integer checks into polynomial identities. -/
+private theorem cost_rows_poly :
+    let a := middleInputRows BData 31 20 5 3 2 middleK141Scale
+    costRows.1.poly 31 = a.1.poly 31 ∧ costRows.2.poly 31 = a.2.poly 31 := by
+  have hp :=
+    middle_input_rows_pos BData 31 20 5 3 2 middleK141Scale (by decide) (by decide) (by decide)
+  have checks :
+      let a := middleInputRows BData 31 20 5 3 2 middleK141Scale
+      costRows.1.matches 31 a.1 = true ∧ costRows.2.matches 31 a.2 = true := by
+    decide +kernel
+  exact
+    ⟨PolyRow.poly_eq_of_matches cost_rows_pos.1.ne' hp.1.ne' checks.1,
+      PolyRow.poly_eq_of_matches cost_rows_pos.2.ne' hp.2.ne' checks.2⟩
+
+/-- At every real offset, each reduced row gives its analytic K141 profile.
+Use the coefficient identities before evaluating at the offset. -/
+private theorem cost_rows_eval (t : ℝ) :
+    ((costRows.1.poly 31).map (Rat.castHom ℝ)).eval t = (k141Profiles 0).eval (t + 20) ∧
+      ((costRows.2.poly 31).map (Rat.castHom ℝ)).eval t = (k141Profiles 1).eval (t + 20) := by
+  rw [cost_rows_poly.1, cost_rows_poly.2]
+  have hi :=
+    middle_input_rows_eval BData 31 20 5 3 2 middleK141Scale (by decide) (by decide) (by decide)
+      (by decide) t
+  norm_num only [Rat.cast_add, Rat.cast_div, Rat.cast_ofNat] at hi
+  simpa only [k141Profiles, middleK141Profile] using hi
 
 /-- The K141 endpoint residue computed at local offset `u / d`. -/
 private def endpointValueAt (u : ℤ) (d j k l : ℕ) : ℚ :=
@@ -43,10 +90,7 @@ private theorem endpoint_le_at (u : ℤ) (d j k l : ℕ) (hd : 0 < d)
         (middleRatProfiles 2 (7 / 2) (middleK141Scale : ℝ) (middleK141Profile.map (Rat.castHom ℝ))
           ((middleMomentPoly middleK141Profile (5 / 2) 0).map (Rat.castHom ℝ)))
         ((u : ℝ) / d + 20) := by
-  have hi :=
-    middle_input_rows_eval BData 31 20 5 3 2 middleK141Scale (by decide) (by decide) (by decide)
-      (by decide) ((u : ℝ) / d)
-  norm_num only [Rat.cast_add, Rat.cast_div, Rat.cast_ofNat] at hi
+  have hi := cost_rows_eval ((u : ℝ) / d)
   have hu := middle_row_upper_le costRows.1 31 u d cost_rows_pos.1 (Int.natCast_pos.mpr hd) hi.1
   have hv := middle_row_upper_le costRows.2 31 u d cost_rows_pos.2 (Int.natCast_pos.mpr hd) hi.2
   have hU : 0 ≤ middleRowUpper costRows.1 31 u d :=
@@ -62,7 +106,7 @@ private theorem endpoint_le_at (u : ℤ) (d j k l : ℕ) (hd : 0 < d)
       ((u : ℚ) / d + 20) _ _ 2 _ j k l (by decide +kernel) hU hV (hx ▸ hj) (hx ▸ hk) (hx ▸ hl) hkp
       hlp (hx ▸ hu) (hx ▸ hv)
   simpa only [endpointValueAt, hx, Rat.cast_sub, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat,
-    gaussianDirectScale, middleK141Profile] using h
+    gaussianDirectScale, k141Profiles] using h
 
 /-- The half-integer specialization used by the original K141 cells. -/
 private abbrev endpointValue (u : ℤ) (j k l : ℕ) : ℚ :=
@@ -114,11 +158,6 @@ public theorem middle_k141_residual_endpoints :
   norm_num only
   exact ⟨hc₀.trans h₀, hc₁.trans h₁, hc₂.trans h₂⟩
 
-/-- The K141 rational decay profiles used in its derivative checks. -/
-private noncomputable def k141Profiles : Fin 2 → Polynomial ℝ :=
-  middleRatProfiles 2 (7 / 2) (middleK141Scale : ℝ) (middleK141Profile.map (Rat.castHom ℝ))
-    ((middleMomentPoly middleK141Profile (5 / 2) 0).map (Rat.castHom ℝ))
-
 /-- Total curvature cap at the right local offset, using the left grid indices. -/
 private def curvatureValue (u : ℤ) (j k : ℕ) : ℚ :=
   middleCurvUpper costRows.1 31 4 2 u 2 / middleTailExpDen j +
@@ -131,25 +170,17 @@ private theorem curvature_le {x l : ℝ} (u : ℤ) (j k : ℕ) (hu : 0 ≤ u) (h
     gaussianMidResidualCurv (7215924929 / 10 ^ 10 - 3 / 8 / gaussianDirectScale) (61 / 1000)
         (middleResidualRates 2) k141Profiles x ≤
       (curvatureValue u j k : ℝ) := by
-  have hrow (t : ℝ) :=
-    middle_input_rows_eval BData 31 20 5 3 2 middleK141Scale (by decide) (by decide) (by decide)
-      (by decide) t
-  norm_num only [Rat.cast_add, Rat.cast_div, Rat.cast_ofNat] at hrow
-  have hrow₀ (t : ℝ) :
-    ((costRows.1.poly 31).map (Rat.castHom ℝ)).eval t = (k141Profiles 0).eval (t + 20) := by
-    simpa only [k141Profiles, middleK141Profile, costRows] using (hrow t).1
-  have hrow₁ (t : ℝ) :
-    ((costRows.2.poly 31).map (Rat.castHom ℝ)).eval t = (k141Profiles 1).eval (t + 20) := by
-    simpa only [k141Profiles, middleK141Profile, costRows] using (hrow t).2
   have hl' : l ≤ x - 20 + 20 := by rwa [sub_add_cancel]
   have ht := sub_nonneg.mpr hx
   have h₀ :=
     middle_row_decay_curv_le costRows.1 31 4 2 u 2 j cost_rows_pos.1 (by decide) (by decide) hu
       (by decide) ht hxu hl'
-      (by simpa only [Int.cast_ofNat, show (4 / 2 : ℝ) = 2 by norm_num only] using hj) hjp hrow₀
+      (by simpa only [Int.cast_ofNat, show (4 / 2 : ℝ) = 2 by norm_num only] using hj) hjp
+      (fun t ↦ (cost_rows_eval t).1)
   have h₁ :=
     middle_row_decay_curv_le costRows.2 31 3 2 u 2 k cost_rows_pos.2 (by decide) (by decide) hu
-      (by decide) ht hxu hl' (by simpa only [Int.cast_ofNat] using hk) hkp hrow₁
+      (by decide) ht hxu hl' (by simpa only [Int.cast_ofNat] using hk) hkp
+      (fun t ↦ (cost_rows_eval t).2)
   have h :=
     gaussian_mid_curv_le_decay
       (show 7215924929 / 10 ^ 10 - 3 / 8 / gaussianDirectScale ≤ 0 by
