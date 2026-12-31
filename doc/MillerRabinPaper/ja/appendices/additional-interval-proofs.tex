@@ -3,7 +3,8 @@
 
 \subsubsection{三つの有理区間}\label{ux4e09ux3064ux306eux6709ux7406ux533aux9593}\label{proof:main-7}
 
-各アンカーから元の法の棄却素数底を得る手順は、\hyperlink{proof:even-gap-transfer}{偶指標から証人への転送}を参照する。
+定理~\ref{thm:E}の係数 \(1/5\) を得るには、各区間で半径 \(\max\{b,L/2-d\}\) を
+\(\sqrt{1/5}\,L\) より小さくすればよい。そこで次の有理数 \(\alpha\) を使う。
 
 \begin{equation}
 \alpha=\frac{559}{1250},\qquad
@@ -12,36 +13,12 @@
 \frac15-\alpha^2=\frac{19}{1562500}>0.
 \end{equation}
 
-次の三つの認証済みアンカーを選ぶ。\cite{R6}
+\lean|localEvenAnchors| のうち、\(b=8,16,32\) の三組から補正量 \(d\) を取る。\cite{R6}
+区間 \([a,u]\) で \(\alpha L-b\) は左端で最小になり、
+\(\alpha L-(L/2-d)\) は右端で最小になる。表の右二列はこの二つの最小値である。
+\input{shared/one-fifth-table.tex}
 
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1700}}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0800}}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2500}}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2500}}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2500}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-L の区間 {[}a,u{]}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-b
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-d
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-\(\alpha a-b\)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-\(d-(33/625)u\)
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-{[}18,60{]} & 8 & 324969/100000 & 31/625 & 8169/100000 \\
-{[}60,80{]} & 16 & 85669/20000 & 1354/125 & 1189/20000 \\
-{[}80,99{]} & 32 & 65379/12500 & 472/125 & 39/12500 \\
-\end{longtable}
-
-すべての余裕が正である。\(a\le L\le u\) なら、
+どの行でも両方の値が正なので、\(a\le L\le u\) なら
 
 \begin{equation}
 b\le\alpha a\le\alpha L,
@@ -63,7 +40,14 @@ b\le\alpha a\le\alpha L,
 <\frac15L^2.
 \end{equation}
 
-各行で \(b>0\) かつ \(\alpha L>0\) なので、最大値の両候補を比較した後に二乗できる。さらに \(s=L/2\) で、\(E_{\mathrm{even}}(s)\) はこの行の候補以下であり、共通の局所包絡線も \(E_{\mathrm{even}}(s)\) 以下である。従って、どの候補が最小になるかを求めずに、式~\eqref{eq:one-fifth-anchor-bound}を第~\ref{proof:main-8}節と第~\ref{proof:main-9}節の局所証人へ適用できる。三つの閉区間は \([18,99]\) を覆う。端点60と80で重なるので、切替点の取り落としはない。新たな根号・対数・指数関数の数値評価は不要である。必要な数値比較は3区間の有理不等式である。
+ここで \(b>0\) なので二乗しても大小関係を保つ。
+\(s=L/2\) における \(E_{\mathrm{even}}(s)\) はその行の候補以下であり、
+共通の局所包絡線も \(E_{\mathrm{even}}(s)\) 以下である。
+三つの閉区間は60と80で隣の区間と端点を共有し、\([18,99]\) を覆う。
+従って式~\eqref{eq:one-fifth-anchor-bound}を
+\hyperlink{proof:even-gap-transfer}{偶指標から得る局所証人}に適用できる。
+
+\PaperInput{appendices/rational-comparison}
 
 \subsubsection{\texorpdfstring{\(\Omega(n)\ge4\) への適用}{\textbackslash Omega(n)\textbackslash ge4 への適用}}\label{omegange4-ux3078ux306eux9069ux7528}\label{proof:main-8}
 

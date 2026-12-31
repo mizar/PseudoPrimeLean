@@ -85,6 +85,21 @@ def check_fixed_short_table():
             raise ValueError(f"Stale FixedShort table in {edition}")
 
 
+def check_one_fifth_table():
+    """Read the cited three corrections from the committed list of local anchors."""
+    source = read(MR / "LocalEvenAnchors.lean")
+    definition = declarations(source, ["localEvenAnchors"])["localEvenAnchors"]
+    anchors = {(int(b), Fraction(int(num), int(den))) for b, num, den in
+               re.findall(r"\((\d+),\s*(\d+)\s*/\s*(\d+),\s*\d+\)", definition)}
+    table = read(SHARED / "one-fifth-table.tex")
+    body = table.split(r"\midrule", 1)[1].split(r"\bottomrule", 1)[0]
+    rows = [re.findall(r"\d+(?:/\d+)?", line) for line in body.strip().splitlines()]
+    if [row[2] for row in rows] != ["8", "16", "32"]:
+        raise ValueError("Expected the three one-fifth anchors at 8, 16 and 32")
+    if any((int(row[2]), Fraction(row[3])) not in anchors for row in rows):
+        raise ValueError("The one-fifth table differs from localEvenAnchors")
+
+
 def chebyshev_excerpts():
     """Print both committed proofs, checking their statements against the challenge."""
     names = ("psi_sinc", "theta_sinc")
@@ -101,6 +116,7 @@ def chebyshev_excerpts():
 
 def generated_files():
     check_fixed_short_table()
+    check_one_fifth_table()
     bounds = json.loads(read(SHARED / "bounds.json"))
     declarations_to_print = bounds.pop("ComparatorTheorems")
     low_range = bounds.pop("LowRange")

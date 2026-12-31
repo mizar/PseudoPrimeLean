@@ -1,14 +1,8 @@
-\section{定理~\ref{thm:E} の有理比較を再現する短いコード}\label{ux5b9aux7406-e-ux306eux6709ux7406ux6bd4ux8f03ux3092ux518dux73feux3059ux308bux77edux3044ux30b3ux30fcux30c9}
-
-このコードは定理~\ref{thm:E} で使う有理比較を再現する。比較の導出と証人上界への適用は付録~\ref{proof:main-7}–\ref{proof:main-9}に示す。
-
-\input{shared/rational-comparison-code.tex}
-
-出力：
-
-\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true]
-(18, 60) 31/625 8169/100000
-(60, 80) 1354/125 1189/20000
-(80, 99) 472/125 39/12500
-\end{Verbatim}
-
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}
+\hypertarget{code:one-fifth}{}\textbf{定理~\ref{thm:E}の区間比較の検算。}
+次のPythonコードは \(\alpha^2<1/5\) を確かめ、各区間と\hyperlink{table:one-fifth}{表の右二列}を
+分数で出力する。例えば \([80,99]\) では右端の差が
+\(65379/12500-(33/625)\cdot99=39/12500\) となる。
+\VerbatimInput[fontsize=\footnotesize]{shared/one_fifth.py}
+\end{minipage}\par

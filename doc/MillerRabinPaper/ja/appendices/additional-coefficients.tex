@@ -183,7 +183,7 @@ GRH、すなわち式~\eqref{eq:grh-all-strip} の \(\mathcal S\) を仮定す�
 
 第2の条件は、非 Korselt な平方自由三素数積と、狭義の非一様 Korselt 三素数積の両方を含む。\(\Omega(n)\) は重複度込みで数えるので、第1の条件には非平方自由数も含まれる。
 
-証明は一般局所 shift 定理、補正関数の導関数上界、端点1個の有理数認証による。区間証明は付録~\ref{proof:main-5}–\ref{proof:main-6}に、有理証明書は付録~\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8}に置く。これは公開解析定理を入力に新しく導く紙上の系であり、新しい Lean 宣言の追加とビルドはまだ行っていない。既存の固定アンカー表の結論だけからこの上界へ進めるわけではなく、局所真部分群の構成を一般局所定理へ渡し直す。
+証明は一般局所 shift 定理、補正関数の導関数上界、端点1個の有理数認証による。区間証明は付録~\ref{proof:main-5}–\ref{proof:main-6}に、有理証明書は付録~\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8}に置く。この紙上の導出では、新しい半径に対して局所真部分群の構成を一般局所定理に適用する。結論を含むLeanの定理は付録~\ref{app:additional-formalization}に示す。
 
 \(\Omega(n)\ge5\) には定理~\ref{thm:A} の全域上界が使えるため、本定理の主な改善対象は \(\Omega(n)=4\) 全体と、非例外の平方自由三素数積である。二素因子数、\(p^3,p^2q\)、一様 Korselt 三素数積はこの系の対象に加えない。
 
@@ -192,7 +192,7 @@ GRH、すなわち式~\eqref{eq:grh-all-strip} の \(\mathcal S\) を仮定す�
 \Needspace{8\baselineskip}
 \begin{maintheorem}[係数 \(1/5\) の有限区間評価]\label{thm:E}
 
-GRH を仮定する。\(18\le L\le99\) で、次のいずれかが成立するとする。
+GRHを仮定し、\(n>1\) を \(18\le L=\log n\le99\) を満たす奇合成数とする。次のいずれかが成り立つとする。
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -213,9 +213,10 @@ q_{\mathrm{MR}}(n)<\frac15L^2.
 
 \end{maintheorem}
 
-\noindent\textbf{証明の参照先。} 有理区間の比較は式~\eqref{eq:one-fifth-anchor-bound}、二つの型への適用は第~\ref{proof:main-8}節と第~\ref{proof:main-9}節に示す。
-
-証明は公開済みの局所解析定理と認証済みの有理アンカーを使う。付録~\ref{proof:main-7}–\ref{proof:main-9}に証明を、付録~\ref{app:additional-formalization}にLeanで検証した範囲を示す。
+第~\ref{proof:main-7}節で式~\eqref{eq:one-fifth-anchor-bound}を導き、
+\hyperlink{code:one-fifth}{検算コード}で三つの区間の端点を確かめる。
+第~\ref{proof:main-8}節と第~\ref{proof:main-9}節で、この式をそれぞれの型に適用する。
+Leanで検証した範囲は付録~\ref{app:additional-formalization}に示す。
 
 \(\Omega\ge5\) に対しては \eqref{eq:five-factor-bound} の方が強い。したがって、この定理の主な役割は四素数積全体と非例外の平方自由三素数積の改善である。\(\Omega=2\)、\(p^3,p^2q\)、一様 Korselt 三素数積へは、この証明を拡張しない。
 
@@ -428,4 +429,7 @@ Lean ファイルを照合した。包絡関数 \(H_{\mathrm{low}}\) とその�
 これらの定理、小入力の有限分類、四分の一上界、第~\ref{sec:mr-quadratic-envelope}節の二次包絡を組み合わせると得られる。
 主要な判定定理のビルドと公理検査の対象は再現手順に記載する。
 
-定理~\ref{thm:E} の追加の数値部分は三つの有理比較であり、定理~\ref{thm:D} の端点は16項の対数評価による一つの有理証明書である。付録~\ref{ux5b9aux7406-e-ux306eux6709ux7406ux6bd4ux8f03ux3092ux518dux73feux3059ux308bux77edux3044ux30b3ux30fcux30c9}・\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8}に、付録の不等式を再現する短いコードを添える。これらの計算は、引用する解析定理の証明や大きい整数範囲の完全探索を代替するものではない。
+定理~\ref{thm:E}の\hyperlink{code:one-fifth}{検算コード}は公開済みの局所評価を前提に
+三つの区間で端点の差を計算する。定理~\ref{thm:D}では対数の級数を16項まで使い、
+一つの端点を評価する（付録~\ref{ux5b9aux7406-d-ux306eux88dcux6b63ux95a2ux6570ux3068ux53b3ux5bc6ux8a3cux660eux66f8}）。
+解析定理の証明と大規模な有限探索については引用文献を参照されたい。
