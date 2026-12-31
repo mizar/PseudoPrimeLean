@@ -7,6 +7,8 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.ZetaGridSumArithmetic
+import PseudoPrime.Analysis.LogTaylorInteger
+import all PseudoPrime.Analysis.ScaledHornerTicks
 
 /-! # Shared exact inputs for the finite zeta grid sums -/
 
@@ -358,105 +360,126 @@ def gridInputCheck (n : ℕ) : Bool :=
       (gridCachedPhase n =
         Analysis.rationalScaledPhase (10 ^ 12) (-(100 : ℚ) * gridCachedLog n) 16 11)
 
-/-- Check the original evaluators on the interval [1, 17). -/
-private theorem checked0 : ∀ n ∈ Finset.Ico 1 17, gridInputCheck n = true := by decide +kernel
+/-- Evaluate the same logarithm and phase as the public check. Each logarithm
+uses a common denominator and each phase is rounded by signed division. -/
+private def gridTickCheck (n : ℕ) : Bool :=
+  let j := Nat.log2 n + 1
+  let z := 1 - (n : ℚ) / 2 ^ j
+  let u :=
+    (j : ℚ) * (6931471808 / 10000000000) - Analysis.rationalLogSeriesFast z 32 +
+      Analysis.rationalLogRemainder z 32
+  decide (gridCachedLog n = Analysis.rationalGridFloor (10 ^ 9) u) &&
+    decide (gridCachedPhase n = Analysis.tickPhase (10 ^ 12) (-(100 : ℚ) * gridCachedLog n) 15 11)
 
-/-- Check the original evaluators on the interval [17, 33). -/
-private theorem checked1 : ∀ n ∈ Finset.Ico 17 33, gridInputCheck n = true := by decide +kernel
+/-- The integer checks prove both original equalities. This identity
+holds even off the table, since the stored values are the same on both sides. -/
+private theorem grid_tick_check_eq (n : ℕ) : gridTickCheck n = gridInputCheck n := by
+  apply Bool.eq_iff_iff.mpr
+  simp only [gridTickCheck, gridInputCheck, Bool.and_eq_true, decide_eq_true_eq]
+  simp only [RiemannZeta.gridLogApprox, Analysis.rationalLogUpper,
+    Analysis.rational_log_series_fast_eq, Analysis.tick_phase_eq (by decide : 0 < 10 ^ 12),
+    show (15 : ℕ) + 1 = 16 from rfl]
 
-/-- Check the original evaluators on the interval [33, 49). -/
-private theorem checked2 : ∀ n ∈ Finset.Ico 33 49, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [1, 17). -/
+private theorem checked0 : ∀ n ∈ Finset.Ico 1 17, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [49, 65). -/
-private theorem checked3 : ∀ n ∈ Finset.Ico 49 65, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [17, 33). -/
+private theorem checked1 : ∀ n ∈ Finset.Ico 17 33, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [65, 81). -/
-private theorem checked4 : ∀ n ∈ Finset.Ico 65 81, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [33, 49). -/
+private theorem checked2 : ∀ n ∈ Finset.Ico 33 49, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [81, 97). -/
-private theorem checked5 : ∀ n ∈ Finset.Ico 81 97, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [49, 65). -/
+private theorem checked3 : ∀ n ∈ Finset.Ico 49 65, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [97, 113). -/
-private theorem checked6 : ∀ n ∈ Finset.Ico 97 113, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [65, 81). -/
+private theorem checked4 : ∀ n ∈ Finset.Ico 65 81, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [113, 129). -/
-private theorem checked7 : ∀ n ∈ Finset.Ico 113 129, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [81, 97). -/
+private theorem checked5 : ∀ n ∈ Finset.Ico 81 97, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [129, 145). -/
-private theorem checked8 : ∀ n ∈ Finset.Ico 129 145, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [97, 113). -/
+private theorem checked6 : ∀ n ∈ Finset.Ico 97 113, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [145, 161). -/
-private theorem checked9 : ∀ n ∈ Finset.Ico 145 161, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [113, 129). -/
+private theorem checked7 : ∀ n ∈ Finset.Ico 113 129, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [161, 177). -/
-private theorem checked10 : ∀ n ∈ Finset.Ico 161 177, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [129, 145). -/
+private theorem checked8 : ∀ n ∈ Finset.Ico 129 145, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [177, 193). -/
-private theorem checked11 : ∀ n ∈ Finset.Ico 177 193, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [145, 161). -/
+private theorem checked9 : ∀ n ∈ Finset.Ico 145 161, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [193, 209). -/
-private theorem checked12 : ∀ n ∈ Finset.Ico 193 209, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [161, 177). -/
+private theorem checked10 : ∀ n ∈ Finset.Ico 161 177, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [209, 225). -/
-private theorem checked13 : ∀ n ∈ Finset.Ico 209 225, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [177, 193). -/
+private theorem checked11 : ∀ n ∈ Finset.Ico 177 193, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [225, 241). -/
-private theorem checked14 : ∀ n ∈ Finset.Ico 225 241, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [193, 209). -/
+private theorem checked12 : ∀ n ∈ Finset.Ico 193 209, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [241, 257). -/
-private theorem checked15 : ∀ n ∈ Finset.Ico 241 257, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [209, 225). -/
+private theorem checked13 : ∀ n ∈ Finset.Ico 209 225, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [257, 273). -/
-private theorem checked16 : ∀ n ∈ Finset.Ico 257 273, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [225, 241). -/
+private theorem checked14 : ∀ n ∈ Finset.Ico 225 241, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [273, 289). -/
-private theorem checked17 : ∀ n ∈ Finset.Ico 273 289, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [241, 257). -/
+private theorem checked15 : ∀ n ∈ Finset.Ico 241 257, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [289, 305). -/
-private theorem checked18 : ∀ n ∈ Finset.Ico 289 305, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [257, 273). -/
+private theorem checked16 : ∀ n ∈ Finset.Ico 257 273, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [305, 321). -/
-private theorem checked19 : ∀ n ∈ Finset.Ico 305 321, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [273, 289). -/
+private theorem checked17 : ∀ n ∈ Finset.Ico 273 289, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [321, 337). -/
-private theorem checked20 : ∀ n ∈ Finset.Ico 321 337, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [289, 305). -/
+private theorem checked18 : ∀ n ∈ Finset.Ico 289 305, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [337, 353). -/
-private theorem checked21 : ∀ n ∈ Finset.Ico 337 353, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [305, 321). -/
+private theorem checked19 : ∀ n ∈ Finset.Ico 305 321, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [353, 369). -/
-private theorem checked22 : ∀ n ∈ Finset.Ico 353 369, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [321, 337). -/
+private theorem checked20 : ∀ n ∈ Finset.Ico 321 337, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [369, 385). -/
-private theorem checked23 : ∀ n ∈ Finset.Ico 369 385, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [337, 353). -/
+private theorem checked21 : ∀ n ∈ Finset.Ico 337 353, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [385, 401). -/
-private theorem checked24 : ∀ n ∈ Finset.Ico 385 401, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [353, 369). -/
+private theorem checked22 : ∀ n ∈ Finset.Ico 353 369, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [401, 417). -/
-private theorem checked25 : ∀ n ∈ Finset.Ico 401 417, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [369, 385). -/
+private theorem checked23 : ∀ n ∈ Finset.Ico 369 385, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [417, 433). -/
-private theorem checked26 : ∀ n ∈ Finset.Ico 417 433, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [385, 401). -/
+private theorem checked24 : ∀ n ∈ Finset.Ico 385 401, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [433, 449). -/
-private theorem checked27 : ∀ n ∈ Finset.Ico 433 449, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [401, 417). -/
+private theorem checked25 : ∀ n ∈ Finset.Ico 401 417, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [449, 465). -/
-private theorem checked28 : ∀ n ∈ Finset.Ico 449 465, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [417, 433). -/
+private theorem checked26 : ∀ n ∈ Finset.Ico 417 433, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [465, 481). -/
-private theorem checked29 : ∀ n ∈ Finset.Ico 465 481, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [433, 449). -/
+private theorem checked27 : ∀ n ∈ Finset.Ico 433 449, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [481, 497). -/
-private theorem checked30 : ∀ n ∈ Finset.Ico 481 497, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [449, 465). -/
+private theorem checked28 : ∀ n ∈ Finset.Ico 449 465, gridTickCheck n = true := by decide +kernel
 
-/-- Check the original evaluators on the interval [497, 513). -/
-private theorem checked31 : ∀ n ∈ Finset.Ico 497 513, gridInputCheck n = true := by decide +kernel
+/-- Check the equivalent integer evaluators on the interval [465, 481). -/
+private theorem checked29 : ∀ n ∈ Finset.Ico 465 481, gridTickCheck n = true := by decide +kernel
+
+/-- Check the equivalent integer evaluators on the interval [481, 497). -/
+private theorem checked30 : ∀ n ∈ Finset.Ico 481 497, gridTickCheck n = true := by decide +kernel
+
+/-- Check the equivalent integer evaluators on the interval [497, 513). -/
+private theorem checked31 : ∀ n ∈ Finset.Ico 497 513, gridTickCheck n = true := by decide +kernel
 
 /-- Each index in the stored interval belongs to a checked group. -/
 private theorem grid_input_checked (n : ℕ) (hlo : 1 ≤ n) (hhi : n < 513) :
     gridInputCheck n = true := by
+  rw [← grid_tick_check_eq]
   by_cases h0 : n < 17
   · exact checked0 n (Finset.mem_Ico.mpr ⟨hlo, h0⟩)
   by_cases h1 : n < 33

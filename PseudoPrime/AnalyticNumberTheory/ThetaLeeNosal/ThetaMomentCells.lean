@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.Analysis.SincMomentQuadrature
 import PseudoPrime.Analysis.PreciseLogTaylorBounds
+import all PseudoPrime.Analysis.ScaledHornerTicks
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.SincPhaseRational
 import all PseudoPrime.Analysis.SincMomentQuadrature
 import all PseudoPrime.Analysis.ScaledRationalPhase
@@ -120,35 +121,174 @@ public theorem momentNode_range (i : Fin 97) : 2 / 5 ≤ momentNode i ∧ moment
   revert i
   decide +kernel
 
-private theorem plainSampleBudget :
-    ∀ i : Fin 97,
-      momentNumeratorApprox (momentNode i) + 2 / 10 ^ 12 ≤
-        momentSample false i * momentNode i ^ 2 := by
-  decide +kernel
+/-- On the harmonic range |v| ≤ 64 the reduced argument has absolute value
+at most 1 / 8. The Taylor remainder and 9 rounded squares bound the cosine
+error by 78731 ticks on the sample grid. -/
+private theorem sample_cos_error (v : ℚ) (hv : |(v : ℝ)| ≤ 64) :
+    |Real.cos (v : ℝ) - ((Analysis.tickPhase 2147483648 v 6 9).1 : ℝ)| ≤ 78731 / 2147483648 := by
+  rw [Analysis.tick_phase_eq (by decide : 0 < 2147483648)]
+  have hred : |((v / (2 : ℚ) ^ 9 : ℚ) : ℝ)| ≤ 1 / 8 := by
+    norm_num only [Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat, abs_div, abs_of_pos]
+    linarith only [hv]
+  have hp := pow_le_pow_left₀ (abs_nonneg _) hred 7
+  have h :=
+    Analysis.norm_scaled_phase_error (by norm_num only : 0 < 2147483648) v 7 9
+      (by
+        norm_num only
+        linarith only [hred])
+      (by
+        norm_num only [Nat.factorial] at hp ⊢
+        nlinarith only [hp])
+      (by
+        intro j hj
+        have h0 := Nat.zero_le j
+        interval_cases j using h0, hj <;>
+          norm_num only [Analysis.roundedSquareBudget, Rat.cast_div, Rat.cast_sub, Rat.cast_mul,
+            Rat.cast_pow, Rat.cast_ofNat, Rat.cast_natCast])
+  norm_num only [Analysis.roundedSquareBudget, Rat.cast_div, Rat.cast_sub, Rat.cast_mul,
+    Rat.cast_pow, Rat.cast_ofNat, Rat.cast_natCast] at h
+  have hr := (Complex.abs_re_le_norm _).trans h
+  rw [mul_comm Complex.I, Complex.exp_mul_I] at hr
+  simpa only [Complex.sub_re, Complex.add_re, Complex.mul_I_re, ← Complex.ofReal_ratCast,
+    ← Complex.ofReal_cos, ← Complex.ofReal_sin, Complex.ofReal_re, Complex.ofReal_im, neg_zero,
+    add_zero, Analysis.rationalComplexCast] using hr
+
+/-- Evaluate the two harmonics with 9 rounded integer squares per frequency.
+The grid need only certify the stored upper samples. -/
+private def nodeMajorant (x : ℚ) : ℚ :=
+  let c := fun v ↦ (Analysis.tickPhase 2147483648 v 6 9).1
+  2 / 3 - 7 * c (2 * x) / 18 - c (4 * x) / 18
+
+/-- On the finite integration interval the two weights sum to four ninths.
+The combined error therefore costs at most half the cosine allowance. -/
+private theorem nodeMajorant_error (x : ℚ) (hx : 0 ≤ x) (hb : x ≤ 16) :
+    |Analysis.sineMajorant (x : ℝ) - (nodeMajorant x : ℝ)| ≤ 78731 / 4294967296 := by
+  have hfreq (k : ℚ) (hk : 0 ≤ k) (h4 : k ≤ 4) : |((k * x : ℚ) : ℝ)| ≤ 64 := by
+    rw [abs_of_nonneg (Rat.cast_nonneg.mpr (mul_nonneg hk hx))]
+    exact_mod_cast
+      (mul_le_mul h4 hb hx (by decide +kernel)).trans (by decide +kernel : (4 : ℚ) * 16 ≤ 64)
+  have h₂ := sample_cos_error (2 * x) (hfreq 2 (by decide +kernel) (by decide +kernel))
+  have h₄ := sample_cos_error (4 * x) (hfreq 4 (by decide +kernel) le_rfl)
+  simp only [Rat.cast_mul, Rat.cast_ofNat] at h₂ h₄
+  simp only [Analysis.sineMajorant, nodeMajorant, Rat.cast_sub, Rat.cast_div, Rat.cast_ofNat,
+    Rat.cast_mul]
+  apply abs_le.mpr
+  constructor <;>
+    linarith only [(abs_le.mp h₂).1, (abs_le.mp h₂).2, (abs_le.mp h₄).1, (abs_le.mp h₄).2]
+
+/-- Approximate the shifted numerator using the same rational majorant at the
+evaluation point and at the fixed anchor. -/
+private def nodeNumerator (x : ℚ) : ℚ :=
+  nodeMajorant x + (2 / 5 - nodeMajorant (2 / 5))
+
+/-- For every rational point in the integration interval, the two harmonic
+approximations enclose the shifted numerator within 78731 ticks including the anchor. -/
+private theorem nodeNumerator_error (x : ℚ) (hx : 0 ≤ x) (hb : x ≤ 16) :
+    |Analysis.sincMomentNumerator (x : ℝ) - (nodeNumerator x : ℝ)| ≤ 78731 / 2147483648 := by
+  have h := abs_le.mp (nodeMajorant_error x hx hb)
+  have ha := abs_le.mp (nodeMajorant_error (2 / 5) (by decide +kernel) (by decide +kernel))
+  simp only [Rat.cast_div, Rat.cast_ofNat] at ha
+  simp only [Analysis.sincMomentNumerator, Analysis.sineMajorantShift, nodeNumerator, Rat.cast_add,
+    Rat.cast_sub, Rat.cast_div, Rat.cast_ofNat]
+  exact abs_le.mpr ⟨by linarith only [h.1, ha.2], by linarith only [h.2, ha.1]⟩
+
+/-- Choose a dyadic denominator for `2*x` on the integration grid. Each
+reduced argument lies within one third of one, even at the left endpoint. -/
+private def nodeLogScale (x : ℚ) : ℕ :=
+  if 6 * x ≤ 4 then 0
+  else
+    if 6 * x ≤ 8 then 1
+    else if 6 * x ≤ 16 then 2 else if 6 * x ≤ 32 then 3 else if 6 * x ≤ 64 then 4 else 5
+
+/-- Bound log x from above using nine terms for log(2*x), then subtract
+the lower endpoint for log 2. The sign of the result selects the numerator bound. -/
+private def nodeLogUpper (x : ℚ) : ℚ :=
+  Analysis.preciseLogUpper (2 * x) (nodeLogScale x) 9 - 693147180559945 / 1000000000000000
+
+/-- For a positive node with convergent series, subtracting the lower
+logarithm of two from the upper logarithm of twice the node is safe. -/
+private theorem node_log_le {x : ℚ} (hx : 0 < x) (hc : |1 - 2 * x / 2 ^ nodeLogScale x| < 1) :
+    Real.log (x : ℝ) ≤ (nodeLogUpper x : ℝ) := by
+  have h := (Analysis.preciseLog_bounds (mul_pos (by decide : (0 : ℚ) < 2) hx) _ 9 hc).2
+  rw [Rat.cast_mul, Rat.cast_ofNat, Real.log_mul (by norm_num only) (Rat.cast_pos.mpr hx).ne'] at h
+  simp only [nodeLogUpper, Rat.cast_sub, Rat.cast_div, Rat.cast_ofNat]
+  linarith only [h, Analysis.log_two_precise_bounds.1]
+
+/-- For an in-range index check the two upper samples together, reusing
+the numerator. An out-of-range index fails. -/
+private def sampleCheck (n : ℕ) : Bool :=
+  if h : n < 97 then
+    let i : Fin 97 := ⟨n, h⟩
+    let x := momentNode i
+    let p := nodeNumerator x
+    let u := nodeLogUpper x
+    decide
+      (p + 78731 / 2147483648 ≤ momentSample false i * x ^ 2 ∧
+        |1 - 2 * x / 2 ^ nodeLogScale x| < 1 ∧
+        (if 0 ≤ u then (p + 78731 / 2147483648) * u else (p - 78731 / 2147483648) * u) ≤
+          momentSample true i * x ^ 2)
+  else false
+
+/-- Both sample columns pass for indices in [0, 16). -/
+private theorem sampleBlock0 : ∀ n ∈ Finset.Ico 0 16, sampleCheck n = true := by decide +kernel
+
+/-- Both sample columns pass for indices in [16, 32). -/
+private theorem sampleBlock1 : ∀ n ∈ Finset.Ico 16 32, sampleCheck n = true := by decide +kernel
+
+/-- Both sample columns pass for indices in [32, 48). -/
+private theorem sampleBlock2 : ∀ n ∈ Finset.Ico 32 48, sampleCheck n = true := by decide +kernel
+
+/-- Both sample columns pass for indices in [48, 64). -/
+private theorem sampleBlock3 : ∀ n ∈ Finset.Ico 48 64, sampleCheck n = true := by decide +kernel
+
+/-- Both sample columns pass for indices in [64, 80). -/
+private theorem sampleBlock4 : ∀ n ∈ Finset.Ico 64 80, sampleCheck n = true := by decide +kernel
+
+/-- Both sample columns pass for indices in [80, 96). -/
+private theorem sampleBlock5 : ∀ n ∈ Finset.Ico 80 96, sampleCheck n = true := by decide +kernel
+
+/-- Both sample columns pass for indices in [96, 97). -/
+private theorem sampleBlock6 : ∀ n ∈ Finset.Ico 96 97, sampleCheck n = true := by decide +kernel
+
+/-- The adjacent half-open blocks contain each node, including the last right endpoint. -/
+private theorem sample_checked {n : ℕ} (hn : n < 97) : sampleCheck n = true := by
+  by_cases h0 : n < 16
+  · exact sampleBlock0 n (Finset.mem_Ico.mpr ⟨Nat.zero_le _, h0⟩)
+  by_cases h1 : n < 32
+  · exact sampleBlock1 n (Finset.mem_Ico.mpr ⟨Nat.le_of_not_gt h0, h1⟩)
+  by_cases h2 : n < 48
+  · exact sampleBlock2 n (Finset.mem_Ico.mpr ⟨Nat.le_of_not_gt h1, h2⟩)
+  by_cases h3 : n < 64
+  · exact sampleBlock3 n (Finset.mem_Ico.mpr ⟨Nat.le_of_not_gt h2, h3⟩)
+  by_cases h4 : n < 80
+  · exact sampleBlock4 n (Finset.mem_Ico.mpr ⟨Nat.le_of_not_gt h3, h4⟩)
+  by_cases h5 : n < 96
+  · exact sampleBlock5 n (Finset.mem_Ico.mpr ⟨Nat.le_of_not_gt h4, h5⟩)
+  exact sampleBlock6 n (Finset.mem_Ico.mpr ⟨Nat.le_of_not_gt h5, hn⟩)
+
+/-- Decode the shared test at an actual node. Its two scalar inequalities
+and logarithm convergence check feed the real-valued sample bounds. -/
+private theorem node_budget (i : Fin 97) :
+    let x := momentNode i
+    let p := nodeNumerator x
+    let u := nodeLogUpper x
+    p + 78731 / 2147483648 ≤ momentSample false i * x ^ 2 ∧
+      |1 - 2 * x / 2 ^ nodeLogScale x| < 1 ∧
+      (if 0 ≤ u then (p + 78731 / 2147483648) * u else (p - 78731 / 2147483648) * u) ≤
+        momentSample true i * x ^ 2 := by
+  have h := sample_checked i.isLt
+  rw [sampleCheck, dite_eq_left i.isLt] at h
+  exact of_decide_eq_true h
 
 /-- Each plain sample bounds the shifted numerator divided by the squared abscissa. -/
 public theorem plainSample_le (i : Fin 97) :
     Analysis.sincMomentNumerator (momentNode i : ℝ) / (momentNode i : ℝ) ^ 2 ≤
       (momentSample false i : ℝ) := by
   have hp := (show (0 : ℚ) < 2 / 5 by decide +kernel).trans_le (momentNode_range i).1
-  have he := (abs_le.mp (momentNumeratorApprox_error _ hp.le (momentNode_range i).2)).2
-  have hb := (Rat.cast_le (K := ℝ)).mpr (plainSampleBudget i)
+  have he := (abs_le.mp (nodeNumerator_error _ hp.le (momentNode_range i).2)).2
+  have hb := (Rat.cast_le (K := ℝ)).mpr (node_budget i).1
   simp only [Rat.cast_add, Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow, Rat.cast_mul] at hb
   exact (div_le_iff₀ (pow_pos (Rat.cast_pos.mpr hp) 2)).2 (by linarith only [he, hb])
-
-private def momentLogScale (x : ℚ) : ℕ :=
-  if x ≤ 1 then 0 else if x ≤ 2 then 1 else if x ≤ 4 then 2 else if x ≤ 8 then 3 else 4
-
-private theorem logSampleBudget :
-    ∀ i : Fin 97,
-      let x := momentNode i
-      let j := momentLogScale x
-      let u := Analysis.preciseLogUpper x j 40
-      let p := momentNumeratorApprox x
-      |1 - x / 2 ^ j| < 1 ∧
-        (if 0 ≤ u then (p + 2 / 10 ^ 12) * u else (p - 2 / 10 ^ 12) * u) ≤
-          momentSample true i * x ^ 2 := by
-  decide +kernel
 
 /-- The logarithmically weighted integrand is bounded at all 97 samples, including
 those with negative logarithm where the lower numerator bound controls the product. -/
@@ -157,16 +297,16 @@ public theorem logSample_le (i : Fin 97) :
         (momentNode i : ℝ) ^ 2 ≤
       (momentSample true i : ℝ) := by
   let x := momentNode i
-  let u := Analysis.preciseLogUpper x (momentLogScale x) 40
+  let u := nodeLogUpper x
   have hp := (show (0 : ℚ) < 2 / 5 by decide +kernel).trans_le (momentNode_range i).1
-  have he := abs_le.mp (momentNumeratorApprox_error x hp.le (momentNode_range i).2)
-  have hl := (Analysis.preciseLog_bounds hp (momentLogScale x) 40 (logSampleBudget i).1).2
+  have he := abs_le.mp (nodeNumerator_error x hp.le (momentNode_range i).2)
+  have hl := node_log_le hp (node_budget i).2.1
   have hn : 0 ≤ Analysis.sincMomentNumerator (x : ℝ) :=
     add_nonneg ((abs_nonneg _).trans (Analysis.abs_sin_le_majorant _))
       Analysis.sineMajorantShift_bounds.1.le
   apply (div_le_iff₀ (pow_pos (Rat.cast_pos.mpr hp) 2)).2
   apply (mul_le_mul_of_nonneg_left hl hn).trans
-  have hb := (logSampleBudget i).2
+  have hb := (node_budget i).2.2
   change (if 0 ≤ u then _ else _) ≤ _ at hb
   by_cases hu : 0 ≤ u
   · rw [ite_eq_left hu] at hb
@@ -179,7 +319,7 @@ public theorem logSample_le (i : Fin 97) :
   · rw [ite_eq_right hu] at hb
     have ht :=
       mul_le_mul_of_nonpos_right
-        (show (momentNumeratorApprox x : ℝ) - 2 / 10 ^ 12 ≤ Analysis.sincMomentNumerator (x : ℝ) by
+        (show (nodeNumerator x : ℝ) - 78731 / 2147483648 ≤ Analysis.sincMomentNumerator (x : ℝ) by
           linarith only [he.1])
         (Rat.cast_nonpos.mpr (le_of_not_ge hu))
     exact

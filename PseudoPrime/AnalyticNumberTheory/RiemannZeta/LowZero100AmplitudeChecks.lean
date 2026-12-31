@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100FastArithmetic
-import PseudoPrime.Analysis.RationalHorner16Correct
+import all PseudoPrime.Analysis.ScaledHornerTicks
 
 /-! # Shared exact amplitude checks for low-zero endpoints -/
 
@@ -88,52 +88,68 @@ public def endpointAmplitudeRotated (t : ℚ) : ℚ × ℚ :=
   Analysis.rationalComplexMul (Analysis.rationalHornerPhase16 (10 ^ 15) (endpointPreciseTheta t) 11)
     (endpointAmplitudeFinite t)
 
+/-- For indices in [1, 17), signed tick evaluation verifies the stored amplitude. -/
 private theorem amplitudeBlock0 :
     ∀ n ∈ Finset.Ico 1 17,
       endpointAmplitude n =
         (Analysis.rationalHornerRealExp16 (10 ^ 15) (-(1 / 2 : ℚ) * endpointCachedLog n) 6).1 := by
+  simp only [← Analysis.tick_real_exp_eq (by decide : 0 < 10 ^ 15)]
   decide +kernel
 
+/-- For indices in [17, 33), signed tick evaluation verifies the stored amplitude. -/
 private theorem amplitudeBlock1 :
     ∀ n ∈ Finset.Ico 17 33,
       endpointAmplitude n =
         (Analysis.rationalHornerRealExp16 (10 ^ 15) (-(1 / 2 : ℚ) * endpointCachedLog n) 6).1 := by
+  simp only [← Analysis.tick_real_exp_eq (by decide : 0 < 10 ^ 15)]
   decide +kernel
 
+/-- For indices in [33, 49), signed tick evaluation verifies the stored amplitude. -/
 private theorem amplitudeBlock2 :
     ∀ n ∈ Finset.Ico 33 49,
       endpointAmplitude n =
         (Analysis.rationalHornerRealExp16 (10 ^ 15) (-(1 / 2 : ℚ) * endpointCachedLog n) 6).1 := by
+  simp only [← Analysis.tick_real_exp_eq (by decide : 0 < 10 ^ 15)]
   decide +kernel
 
+/-- For indices in [49, 65), signed tick evaluation verifies the stored amplitude. -/
 private theorem amplitudeBlock3 :
     ∀ n ∈ Finset.Ico 49 65,
       endpointAmplitude n =
         (Analysis.rationalHornerRealExp16 (10 ^ 15) (-(1 / 2 : ℚ) * endpointCachedLog n) 6).1 := by
+  simp only [← Analysis.tick_real_exp_eq (by decide : 0 < 10 ^ 15)]
   decide +kernel
 
+/-- For indices in [65, 81), signed tick evaluation verifies the stored amplitude. -/
 private theorem amplitudeBlock4 :
     ∀ n ∈ Finset.Ico 65 81,
       endpointAmplitude n =
         (Analysis.rationalHornerRealExp16 (10 ^ 15) (-(1 / 2 : ℚ) * endpointCachedLog n) 6).1 := by
+  simp only [← Analysis.tick_real_exp_eq (by decide : 0 < 10 ^ 15)]
   decide +kernel
 
+/-- For indices in [81, 97), signed tick evaluation verifies the stored amplitude. -/
 private theorem amplitudeBlock5 :
     ∀ n ∈ Finset.Ico 81 97,
       endpointAmplitude n =
         (Analysis.rationalHornerRealExp16 (10 ^ 15) (-(1 / 2 : ℚ) * endpointCachedLog n) 6).1 := by
+  simp only [← Analysis.tick_real_exp_eq (by decide : 0 < 10 ^ 15)]
   decide +kernel
 
+/-- For indices in [97, 113), signed tick evaluation verifies the stored amplitude. -/
 private theorem amplitudeBlock6 :
     ∀ n ∈ Finset.Ico 97 113,
       endpointAmplitude n =
         (Analysis.rationalHornerRealExp16 (10 ^ 15) (-(1 / 2 : ℚ) * endpointCachedLog n) 6).1 := by
+  simp only [← Analysis.tick_real_exp_eq (by decide : 0 < 10 ^ 15)]
   decide +kernel
 
+/-- For indices in [113, 129), signed tick evaluation verifies the stored amplitude. -/
 private theorem amplitudeBlock7 :
     ∀ n ∈ Finset.Ico 113 129,
       endpointAmplitude n =
         (Analysis.rationalHornerRealExp16 (10 ^ 15) (-(1 / 2 : ℚ) * endpointCachedLog n) 6).1 := by
+  simp only [← Analysis.tick_real_exp_eq (by decide : 0 < 10 ^ 15)]
   decide +kernel
 
 private theorem amplitude_real_eq {n : ℕ} (hlo : 1 ≤ n) (hhi : n < 129) :
