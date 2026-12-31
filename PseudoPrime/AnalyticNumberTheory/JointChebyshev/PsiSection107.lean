@@ -15,7 +15,7 @@ import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch86539
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch91539
 import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedWalk
 import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.GcdStep
-import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedWalkChunks
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedWalkChunks
 
 /-! # Signed Chebyshev lower bounds for the section 107 intervals -/
 
@@ -133,6 +133,7 @@ private def firstCursor20 : Edge :=
 private theorem first_block0 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor1)) 256 first =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -140,6 +141,7 @@ private theorem first_block1 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor2)) 256
         firstCursor1 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -147,6 +149,7 @@ private theorem first_block2 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor3)) 256
         firstCursor2 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -154,6 +157,7 @@ private theorem first_block3 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor4)) 256
         firstCursor3 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -161,6 +165,7 @@ private theorem first_block4 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor5)) 256
         firstCursor4 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -168,6 +173,7 @@ private theorem first_block5 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor6)) 256
         firstCursor5 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -175,6 +181,7 @@ private theorem first_block6 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor7)) 256
         firstCursor6 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -182,6 +189,7 @@ private theorem first_block7 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor8)) 256
         firstCursor7 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -189,6 +197,7 @@ private theorem first_block8 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor9)) 256
         firstCursor8 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -196,6 +205,7 @@ private theorem first_block9 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor10)) 256
         firstCursor9 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -203,6 +213,7 @@ private theorem first_block10 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor11)) 256
         firstCursor10 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -210,6 +221,7 @@ private theorem first_block11 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor12)) 256
         firstCursor11 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -217,6 +229,7 @@ private theorem first_block12 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor13)) 256
         firstCursor12 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -224,6 +237,7 @@ private theorem first_block13 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor14)) 256
         firstCursor13 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -231,6 +245,7 @@ private theorem first_block14 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor15)) 256
         firstCursor14 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -238,6 +253,7 @@ private theorem first_block15 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor16)) 256
         firstCursor15 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -245,6 +261,7 @@ private theorem first_block16 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor17)) 256
         firstCursor16 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -252,6 +269,7 @@ private theorem first_block17 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor18)) 256
         firstCursor17 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -259,6 +277,7 @@ private theorem first_block18 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor19)) 256
         firstCursor18 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -266,6 +285,7 @@ private theorem first_block19 :
     signedWalkEnd (gcdStep 86539 91539) sectionLower (fun t ↦ decide (t = firstCursor20)) 136
         firstCursor19 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 section
@@ -460,6 +480,7 @@ private theorem middle_block0 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor1)) 256
         middle =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -467,6 +488,7 @@ private theorem middle_block1 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor2)) 256
         middleCursor1 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -474,6 +496,7 @@ private theorem middle_block2 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor3)) 256
         middleCursor2 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -481,6 +504,7 @@ private theorem middle_block3 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor4)) 256
         middleCursor3 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -488,6 +512,7 @@ private theorem middle_block4 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor5)) 256
         middleCursor4 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -495,6 +520,7 @@ private theorem middle_block5 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor6)) 256
         middleCursor5 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -502,6 +528,7 @@ private theorem middle_block6 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor7)) 256
         middleCursor6 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -509,6 +536,7 @@ private theorem middle_block7 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor8)) 256
         middleCursor7 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -516,6 +544,7 @@ private theorem middle_block8 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor9)) 256
         middleCursor8 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -523,6 +552,7 @@ private theorem middle_block9 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor10)) 256
         middleCursor9 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -530,6 +560,7 @@ private theorem middle_block10 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor11)) 256
         middleCursor10 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -537,6 +568,7 @@ private theorem middle_block11 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor12)) 256
         middleCursor11 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -544,6 +576,7 @@ private theorem middle_block12 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor13)) 256
         middleCursor12 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -551,6 +584,7 @@ private theorem middle_block13 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor14)) 256
         middleCursor13 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -558,6 +592,7 @@ private theorem middle_block14 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor15)) 256
         middleCursor14 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -565,6 +600,7 @@ private theorem middle_block15 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor16)) 256
         middleCursor15 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -572,6 +608,7 @@ private theorem middle_block16 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor17)) 256
         middleCursor16 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -579,6 +616,7 @@ private theorem middle_block17 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor18)) 256
         middleCursor17 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -586,6 +624,7 @@ private theorem middle_block18 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor19)) 256
         middleCursor18 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -593,6 +632,7 @@ private theorem middle_block19 :
     signedWalkEnd (gcdStep 91539 96539) sectionLower (fun t ↦ decide (t = middleCursor20)) 136
         middleCursor19 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 section
@@ -731,6 +771,7 @@ private def startCursor6 : Edge :=
 private theorem start_block0 :
     signedWalkEnd (gcdStep 96539 97971) sectionLower (fun t ↦ decide (t = startCursor1)) 256 start =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -738,6 +779,7 @@ private theorem start_block1 :
     signedWalkEnd (gcdStep 96539 97971) sectionLower (fun t ↦ decide (t = startCursor2)) 256
         startCursor1 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -745,6 +787,7 @@ private theorem start_block2 :
     signedWalkEnd (gcdStep 96539 97971) sectionLower (fun t ↦ decide (t = startCursor3)) 256
         startCursor2 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -752,6 +795,7 @@ private theorem start_block3 :
     signedWalkEnd (gcdStep 96539 97971) sectionLower (fun t ↦ decide (t = startCursor4)) 256
         startCursor3 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -759,6 +803,7 @@ private theorem start_block4 :
     signedWalkEnd (gcdStep 96539 97971) sectionLower (fun t ↦ decide (t = startCursor5)) 256
         startCursor4 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -766,6 +811,7 @@ private theorem start_block5 :
     signedWalkEnd (gcdStep 96539 97971) sectionLower (fun t ↦ decide (t = startCursor6)) 152
         startCursor5 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 section

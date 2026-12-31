@@ -13,7 +13,7 @@ import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighJoin41539To81539
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighJoin81539To121539
 import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedWalk
 import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.GcdStep
-import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedWalkChunks
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedWalkChunks
 
 /-! # Signed Chebyshev bounds at the quarter-square and Gaussian join -/
 
@@ -101,6 +101,7 @@ private theorem bridgeStart_block0 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor1)) 256
         bridgeStart =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -108,6 +109,7 @@ private theorem bridgeStart_block1 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor2)) 256
         bridgeStartCursor1 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -115,6 +117,7 @@ private theorem bridgeStart_block2 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor3)) 256
         bridgeStartCursor2 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -122,6 +125,7 @@ private theorem bridgeStart_block3 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor4)) 256
         bridgeStartCursor3 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -129,6 +133,7 @@ private theorem bridgeStart_block4 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor5)) 256
         bridgeStartCursor4 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -136,6 +141,7 @@ private theorem bridgeStart_block5 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor6)) 256
         bridgeStartCursor5 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -143,6 +149,7 @@ private theorem bridgeStart_block6 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor7)) 256
         bridgeStartCursor6 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -150,6 +157,7 @@ private theorem bridgeStart_block7 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor8)) 256
         bridgeStartCursor7 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -157,6 +165,7 @@ private theorem bridgeStart_block8 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor9)) 256
         bridgeStartCursor8 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -164,6 +173,7 @@ private theorem bridgeStart_block9 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor10)) 256
         bridgeStartCursor9 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -171,6 +181,7 @@ private theorem bridgeStart_block10 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor11)) 256
         bridgeStartCursor10 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -178,6 +189,7 @@ private theorem bridgeStart_block11 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor12)) 256
         bridgeStartCursor11 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -185,6 +197,7 @@ private theorem bridgeStart_block12 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor13)) 256
         bridgeStartCursor12 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -192,6 +205,7 @@ private theorem bridgeStart_block13 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor14)) 256
         bridgeStartCursor13 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 /-- Check the floors and endpoint of this block. -/
@@ -199,6 +213,7 @@ private theorem bridgeStart_block14 :
     signedWalkEnd (gcdStep 106539 110125) bridgeLower (fun t ↦ decide (t = bridgeStartCursor15)) 2
         bridgeStartCursor14 =
       true := by
+  apply signed_walk_checkpoint
   decide +kernel
 
 section

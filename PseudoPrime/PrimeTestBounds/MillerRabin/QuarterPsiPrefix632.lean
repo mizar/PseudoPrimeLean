@@ -13,7 +13,7 @@ import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch81539
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch86539
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch91539
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.Band3500
-import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedWalkChunks
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedWalkChunks
 
 /-! # Shared signed Chebyshev bounds for the five comparisons through logarithm 632 -/
 
@@ -92,6 +92,7 @@ private theorem signed632_chunk_0 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 99857) signedTicks632
         (fun s ↦ decide (s = signed632Cursor1)) 256 signedStart632 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 2 and its supplied next cursor, if any. -/
@@ -100,6 +101,7 @@ private theorem signed632_chunk_1 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 99857) signedTicks632
         (fun s ↦ decide (s = signed632Cursor2)) 256 signed632Cursor1 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 3 and its supplied next cursor, if any. -/
@@ -108,6 +110,7 @@ private theorem signed632_chunk_2 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 99857) signedTicks632
         (fun s ↦ decide (s = signed632Cursor3)) 256 signed632Cursor2 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 4 and its supplied next cursor, if any. -/
@@ -116,6 +119,7 @@ private theorem signed632_chunk_3 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 99857) signedTicks632
         (fun s ↦ decide (s = signed632Cursor4)) 256 signed632Cursor3 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 5 and its supplied next cursor, if any. -/
@@ -124,6 +128,7 @@ private theorem signed632_chunk_4 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 99857) signedTicks632
         (fun s ↦ decide (s = signed632Cursor5)) 256 signed632Cursor4 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 6 and its supplied next cursor, if any. -/
@@ -132,6 +137,7 @@ private theorem signed632_chunk_5 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 99857) signedTicks632
         (fun s ↦ decide (s = signed632Cursor6)) 256 signed632Cursor5 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 7 and its supplied next cursor, if any. -/
@@ -140,6 +146,7 @@ private theorem signed632_chunk_6 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 99857) signedTicks632
         (fun s ↦ decide (s = signed632Cursor7)) 256 signed632Cursor6 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 8 and its supplied next cursor, if any. -/
@@ -148,6 +155,7 @@ private theorem signed632_chunk_7 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 99857) signedTicks632
         (fun s ↦ decide (s = signed632Cursor8)) 256 signed632Cursor7 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 9 and its supplied next cursor, if any. -/
@@ -156,6 +164,7 @@ private theorem signed632_chunk_8 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 99857) signedTicks632
         (fun s ↦ decide (s = signed632Cursor9)) 256 signed632Cursor8 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 10 and its supplied next cursor, if any. -/
@@ -164,6 +173,7 @@ private theorem signed632_chunk_9 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 99857) signedTicks632
         (fun s ↦ decide (s = signed632Cursor10)) 256 signed632Cursor9 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 11 and its supplied next cursor, if any. -/
@@ -172,6 +182,7 @@ private theorem signed632_chunk_10 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 99857) signedTicks632
         (fun s ↦ decide (s = signed632Cursor11)) 256 signed632Cursor10 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 12 and its supplied next cursor, if any. -/
@@ -180,6 +191,7 @@ private theorem signed632_chunk_11 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 99857) signedTicks632
         (fun s ↦ decide (s = signed632Cursor12)) 256 signed632Cursor11 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 13 and its supplied next cursor, if any. -/

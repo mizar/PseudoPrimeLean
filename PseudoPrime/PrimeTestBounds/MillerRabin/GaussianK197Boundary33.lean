@@ -11,7 +11,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK137Boundary
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SignedPsiRows
 import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.PsiQuarterBridge
 import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.GcdStep
-import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedWalkChunks
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedWalkChunks
 
 /-! # Signed Chebyshev boundaries for K197 cells 11 through 33 -/
 
@@ -137,6 +137,7 @@ private theorem checkPart0 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor1)) 256 cursor0 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 1. -/
@@ -145,6 +146,7 @@ private theorem checkPart1 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor2)) 256 cursor1 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 2. -/
@@ -153,6 +155,7 @@ private theorem checkPart2 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor3)) 256 cursor2 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 3. -/
@@ -161,6 +164,7 @@ private theorem checkPart3 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor4)) 256 cursor3 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 4. -/
@@ -169,6 +173,7 @@ private theorem checkPart4 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor5)) 256 cursor4 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 5. -/
@@ -177,6 +182,7 @@ private theorem checkPart5 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor6)) 256 cursor5 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 6. -/
@@ -185,6 +191,7 @@ private theorem checkPart6 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor7)) 256 cursor6 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 7. -/
@@ -193,6 +200,7 @@ private theorem checkPart7 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor8)) 256 cursor7 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 8. -/
@@ -201,6 +209,7 @@ private theorem checkPart8 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor9)) 256 cursor8 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 9. -/
@@ -209,6 +218,7 @@ private theorem checkPart9 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor10)) 256 cursor9 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 10. -/
@@ -217,6 +227,7 @@ private theorem checkPart10 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor11)) 256 cursor10 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 11. -/
@@ -225,6 +236,7 @@ private theorem checkPart11 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor12)) 256 cursor11 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 12. -/
@@ -233,6 +245,7 @@ private theorem checkPart12 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor13)) 256 cursor12 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 13. -/
@@ -241,6 +254,7 @@ private theorem checkPart13 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor14)) 256 cursor13 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 14. -/
@@ -249,6 +263,7 @@ private theorem checkPart14 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor15)) 256 cursor14 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 15. -/
@@ -257,6 +272,7 @@ private theorem checkPart15 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor16)) 256 cursor15 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 16. -/
@@ -265,6 +281,7 @@ private theorem checkPart16 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor17)) 256 cursor16 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 17. -/
@@ -273,6 +290,7 @@ private theorem checkPart17 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor18)) 256 cursor17 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 18. -/
@@ -281,6 +299,7 @@ private theorem checkPart18 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor19)) 256 cursor18 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 19. -/
@@ -289,6 +308,7 @@ private theorem checkPart19 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor20)) 256 cursor19 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Verify the floors and endpoint of block 20. -/
@@ -297,6 +317,7 @@ private theorem checkPart20 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 111539 116694) k197Floor
         (fun finish ↦ decide (finish = cursor21)) 35 cursor20 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 section

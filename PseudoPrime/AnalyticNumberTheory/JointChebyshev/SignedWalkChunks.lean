@@ -6,6 +6,7 @@ Authors: Mizar
 
 module
 public import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedWalk
+import PseudoPrime.AnalyticNumberTheory.JointChebyshev.EdgeComparison
 
 /-! # Checkpointed signed Chebyshev walks -/
 
@@ -19,6 +20,14 @@ public def signedWalkEnd (step : Edge → Edge) (lower : ℕ → ℤ) (finish : 
   | k + 1, s =>
     decide (lower s.n + (scale : ℤ) * s.n ≤ (s.psiLo : ℤ)) &&
       signedWalkEnd step lower finish k (step s)
+
+/-- Transfer a checked walk to the existing endpoint predicate. The computation
+of the steps, the lower bounds and the specified final edge stay unchanged. -/
+private theorem signed_walk_checkpoint [DecidableEq Edge] {step : Edge → Edge} {lower : ℕ → ℤ}
+    {m : ℕ} {s t : Edge} (h : signedWalkEnd step lower (matchesEdge t) m s = true) :
+    signedWalkEnd step lower (fun r ↦ decide (r = t)) m s = true := by
+  rw [matches_edge_eq] at h
+  exact h
 
 /-- A successful endpoint check certifies both the floors and the terminal state. -/
 private theorem signed_walk_end_eq (step lower finish) (k : ℕ) (s : Edge) :

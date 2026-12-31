@@ -17,18 +17,55 @@ import Mathlib.Tactic.NormNum
 
 namespace PseudoPrime.AnalyticNumberTheory.JointChebyshev
 
+/-- Check 9 cells on [106539, 108279). The two masks are local to this interval.
+The packed widths give the same cell boundaries and the checked exit supplies the next edge. -/
+private theorem sharpPart106539 :
+    Segment Valid (sharpEstimate 0)
+      ⟨106539, 106549429284512030, 106550353297655247, 375783751498545, 375788393804346⟩
+      ⟨108279, 108252330781709636, 108253261960579849, 375783751498545, 375788393804346⟩ := by
+  apply
+    sharp_batch (w := 870) (v := 0) (by decide) (by decide) (by decide)
+      (by
+        intro h
+        exact (h rfl).elim)
+      0xce2f4a32c5192b4ad2e0b9 9
+  decide +kernel
+
+/-- Check 8 cells on [108279, 109872). The two masks are local to this interval.
+The packed widths give the same cell boundaries and the checked exit supplies the next edge. -/
+private theorem sharpPart108279 :
+    Segment Valid (sharpEstimate 0)
+      ⟨108279, 108252330781709636, 108253261960579849, 375783751498545, 375788393804346⟩
+      ⟨109872, 109893719505690947, 109894657455652964, 381585869620603, 381590553754195⟩ := by
+  apply
+    sharp_batch (w := 797) (v := 0) (by decide) (by decide) (by decide)
+      (by
+        intro h
+        exact (h rfl).elim)
+      0x340b82b4a239ce1304d1 8
+  decide +kernel
+
+/-- Check 9 cells on [109872, 111539). The two masks are local to this interval.
+The packed widths give the same cell boundaries and the checked exit supplies the next edge. -/
+private theorem sharpPart109872 :
+    Segment Valid (sharpEstimate 0)
+      ⟨109872, 109893719505690947, 109894657455652964, 381585869620603, 381590553754195⟩
+      ⟨111539, 111484944561403024, 111485890653785676, 381585869620603, 381590553754195⟩ := by
+  apply
+    sharp_batch (w := 833) (v := 0) (by decide) (by decide) (by decide)
+      (by
+        intro h
+        exact (h rfl).elim)
+      0xd1404d0288c52e4c431030 9
+  decide +kernel
+
 /-- Replay 26 packed cells from the specified valid prefix at 106539.
-The exit prefix at 111539 and the sharp bounds hold by kernel reduction. -/
+Join the checked segments at their common edges to obtain the exit at 111539. -/
 public theorem sharpBatch106539 :
     Segment Valid (sharpEstimate 0)
       ⟨106539, 106549429284512030, 106550353297655247, 375783751498545, 375788393804346⟩
       ⟨111539, 111484944561403024, 111485890653785676, 381585869620603, 381590553754195⟩ := by
-  apply
-    sharp_batch (w := 2500) (v := 0) (by decide) (by decide) (by decide)
-      (by
-        intro h; exact (h rfl).elim)
-      (0x38bd28cb1464ad2b4b82e4d02e0ad288e7384c1344d1404d0288c52e4c431030 + 0x3 * 2 ^ 256) 26
-  decide +kernel
+  exact segment_comp sharpPart106539 (segment_comp sharpPart108279 sharpPart109872)
 
 /-- Weaken the sharp segment on [106539, 111539) to the original joint estimates.
 The unchanged endpoint states support intermediate prime-counting arguments. -/

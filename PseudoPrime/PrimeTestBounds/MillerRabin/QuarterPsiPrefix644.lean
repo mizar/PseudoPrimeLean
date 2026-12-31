@@ -13,7 +13,7 @@ import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch81539
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch86539
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.HighBatch91539
 import PseudoPrime.AnalyticNumberTheory.JointChebyshev.Band3500
-import PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedWalkChunks
+import all PseudoPrime.AnalyticNumberTheory.JointChebyshev.SignedWalkChunks
 
 /-! # Shared signed Chebyshev bounds through logarithm 644 -/
 
@@ -218,6 +218,7 @@ private theorem signed644_chunk_0 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor1)) 256 signedStart644 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 2 and its supplied next cursor, if any. -/
@@ -226,6 +227,7 @@ private theorem signed644_chunk_1 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor2)) 256 signed644Cursor1 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 3 and its supplied next cursor, if any. -/
@@ -234,6 +236,7 @@ private theorem signed644_chunk_2 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor3)) 256 signed644Cursor2 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 4 and its supplied next cursor, if any. -/
@@ -242,6 +245,7 @@ private theorem signed644_chunk_3 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor4)) 256 signed644Cursor3 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 5 and its supplied next cursor, if any. -/
@@ -250,6 +254,7 @@ private theorem signed644_chunk_4 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor5)) 256 signed644Cursor4 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 6 and its supplied next cursor, if any. -/
@@ -258,6 +263,7 @@ private theorem signed644_chunk_5 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor6)) 256 signed644Cursor5 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 7 and its supplied next cursor, if any. -/
@@ -266,6 +272,7 @@ private theorem signed644_chunk_6 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor7)) 256 signed644Cursor6 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 8 and its supplied next cursor, if any. -/
@@ -274,6 +281,7 @@ private theorem signed644_chunk_7 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor8)) 256 signed644Cursor7 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 9 and its supplied next cursor, if any. -/
@@ -282,6 +290,7 @@ private theorem signed644_chunk_8 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor9)) 256 signed644Cursor8 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 10 and its supplied next cursor, if any. -/
@@ -290,6 +299,7 @@ private theorem signed644_chunk_9 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor10)) 256 signed644Cursor9 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 11 and its supplied next cursor, if any. -/
@@ -298,6 +308,7 @@ private theorem signed644_chunk_10 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor11)) 256 signed644Cursor10 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 12 and its supplied next cursor, if any. -/
@@ -306,6 +317,7 @@ private theorem signed644_chunk_11 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor12)) 256 signed644Cursor11 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 13 and its supplied next cursor, if any. -/
@@ -314,6 +326,7 @@ private theorem signed644_chunk_12 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor13)) 256 signed644Cursor12 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 14 and its supplied next cursor, if any. -/
@@ -322,6 +335,7 @@ private theorem signed644_chunk_13 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor14)) 256 signed644Cursor13 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 15 and its supplied next cursor, if any. -/
@@ -330,6 +344,7 @@ private theorem signed644_chunk_14 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor15)) 256 signed644Cursor14 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 16 and its supplied next cursor, if any. -/
@@ -338,6 +353,7 @@ private theorem signed644_chunk_15 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor16)) 256 signed644Cursor15 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 17 and its supplied next cursor, if any. -/
@@ -346,6 +362,7 @@ private theorem signed644_chunk_16 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor17)) 256 signed644Cursor16 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 18 and its supplied next cursor, if any. -/
@@ -354,6 +371,7 @@ private theorem signed644_chunk_17 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor18)) 256 signed644Cursor17 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 19 and its supplied next cursor, if any. -/
@@ -362,6 +380,7 @@ private theorem signed644_chunk_18 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor19)) 256 signed644Cursor18 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 20 and its supplied next cursor, if any. -/
@@ -370,6 +389,7 @@ private theorem signed644_chunk_19 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor20)) 256 signed644Cursor19 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 21 and its supplied next cursor, if any. -/
@@ -378,6 +398,7 @@ private theorem signed644_chunk_20 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor21)) 256 signed644Cursor20 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 22 and its supplied next cursor, if any. -/
@@ -386,6 +407,7 @@ private theorem signed644_chunk_21 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor22)) 256 signed644Cursor21 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 23 and its supplied next cursor, if any. -/
@@ -394,6 +416,7 @@ private theorem signed644_chunk_22 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor23)) 256 signed644Cursor22 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 24 and its supplied next cursor, if any. -/
@@ -402,6 +425,7 @@ private theorem signed644_chunk_23 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor24)) 256 signed644Cursor23 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 25 and its supplied next cursor, if any. -/
@@ -410,6 +434,7 @@ private theorem signed644_chunk_24 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor25)) 256 signed644Cursor24 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 26 and its supplied next cursor, if any. -/
@@ -418,6 +443,7 @@ private theorem signed644_chunk_25 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor26)) 256 signed644Cursor25 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 27 and its supplied next cursor, if any. -/
@@ -426,6 +452,7 @@ private theorem signed644_chunk_26 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor27)) 256 signed644Cursor26 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 28 and its supplied next cursor, if any. -/
@@ -434,6 +461,7 @@ private theorem signed644_chunk_27 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor28)) 256 signed644Cursor27 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 29 and its supplied next cursor, if any. -/
@@ -442,6 +470,7 @@ private theorem signed644_chunk_28 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor29)) 256 signed644Cursor28 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 30 and its supplied next cursor, if any. -/
@@ -450,6 +479,7 @@ private theorem signed644_chunk_29 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor30)) 256 signed644Cursor29 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 31 and its supplied next cursor, if any. -/
@@ -458,6 +488,7 @@ private theorem signed644_chunk_30 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor31)) 256 signed644Cursor30 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 32 and its supplied next cursor, if any. -/
@@ -466,6 +497,7 @@ private theorem signed644_chunk_31 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor32)) 256 signed644Cursor31 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 33 and its supplied next cursor, if any. -/
@@ -474,6 +506,7 @@ private theorem signed644_chunk_32 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor33)) 256 signed644Cursor32 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 34 and its supplied next cursor, if any. -/
@@ -482,6 +515,7 @@ private theorem signed644_chunk_33 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor34)) 256 signed644Cursor33 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 35 and its supplied next cursor, if any. -/
@@ -490,6 +524,7 @@ private theorem signed644_chunk_34 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor35)) 256 signed644Cursor34 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 36 and its supplied next cursor, if any. -/
@@ -498,6 +533,7 @@ private theorem signed644_chunk_35 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor36)) 256 signed644Cursor35 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 37 and its supplied next cursor, if any. -/
@@ -506,6 +542,7 @@ private theorem signed644_chunk_36 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor37)) 256 signed644Cursor36 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 38 and its supplied next cursor, if any. -/
@@ -514,6 +551,7 @@ private theorem signed644_chunk_37 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor38)) 256 signed644Cursor37 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 39 and its supplied next cursor, if any. -/
@@ -522,6 +560,7 @@ private theorem signed644_chunk_38 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor39)) 256 signed644Cursor38 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 40 and its supplied next cursor, if any. -/
@@ -530,6 +569,7 @@ private theorem signed644_chunk_39 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor40)) 256 signed644Cursor39 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 41 and its supplied next cursor, if any. -/
@@ -538,6 +578,7 @@ private theorem signed644_chunk_40 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor41)) 256 signed644Cursor40 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 42 and its supplied next cursor, if any. -/
@@ -546,6 +587,7 @@ private theorem signed644_chunk_41 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor42)) 256 signed644Cursor41 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 43 and its supplied next cursor, if any. -/
@@ -554,6 +596,7 @@ private theorem signed644_chunk_42 :
         (AnalyticNumberTheory.JointChebyshev.gcdStep 96539 107585) signedTicks656
         (fun s ↦ decide (s = signed644Cursor43)) 256 signed644Cursor42 =
       true := by
+  apply AnalyticNumberTheory.JointChebyshev.signed_walk_checkpoint
   decide +kernel
 
 /-- Check the signed floors in chunk 44 and its supplied next cursor, if any. -/
