@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxEuler656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxEuler656
-import PseudoPrime.PrimeTestBounds.MillerRabin.RatExpTaylor
+import PseudoPrime.PrimeTestBounds.MillerRabin.ProfileExpTicks
 import PseudoPrime.Analysis.LogTaylorBounds
 import PseudoPrime.AnalyticNumberTheory.LogFreeDensity.EulerDerivatives
 
@@ -18,39 +18,16 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- The rational Taylor polynomial is shared by positive and negative
-exponential arguments in the auxiliary profile. -/
+/-- Approximate the signed exponential on the common binary grid.
+The reduced argument needs only 21 Taylor terms before four rounded squares. -/
 private def auxExpTaylor656 (x : ℚ) : ℚ :=
-  ratExpTaylor 53 x
+  profileExpTick x
 
-/-- The integer recurrence includes powers zero through 53. This identifies the
-computed value with the polynomial in the analytic remainder estimate. -/
-private theorem aux_exp_taylor_eq_656 (x : ℚ) :
-    auxExpTaylor656 x = ∑ j ∈ Finset.range 54, x ^ j / (j.factorial : ℚ) := by
-  exact rat_exp_taylor_eq 53 x
-
-/-- A uniform remainder of at most 10⁻¹⁶ encloses the signed exponential
-arguments in the seven-frequency polynomial. -/
+/-- The uniform bound covers both signs of every seven-frequency argument.
+It includes the errors from the Taylor truncation and every integer division. -/
 private theorem aux_exp_error_656 (x : ℚ) (hx : |(x : ℝ)| ≤ 10) :
     |Real.exp (x : ℝ) - (auxExpTaylor656 x : ℝ)| ≤ 1 / 10 ^ 16 := by
-  have h :=
-    Complex.exp_bound' (n := 54) (x := ((x : ℝ) : ℂ))
-      (by
-        rw [Complex.norm_real, Real.norm_eq_abs]; norm_num only; linarith only [hx])
-  rw [Complex.norm_real, Real.norm_eq_abs] at h
-  have hc :
-    ((auxExpTaylor656 x : ℚ) : ℂ) =
-      ∑ j ∈ Finset.range 54, ((x : ℝ) : ℂ) ^ j / (j.factorial : ℂ) := by
-    simp only [aux_exp_taylor_eq_656, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast,
-      Complex.ofReal_ratCast]
-  rw [← hc, ← Complex.ofReal_ratCast, ← Complex.ofReal_exp, ← Complex.ofReal_sub, Complex.norm_real,
-    Real.norm_eq_abs] at h
-  exact
-    h.trans
-      ((mul_le_mul_of_nonneg_right
-            (div_le_div_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) hx 54) (by norm_num only))
-            (by norm_num only)).trans
-        (by norm_num only [Nat.factorial]))
+  exact profile_exp_tick_error x (hx.trans (by norm_num only))
 
 /-- All arguments of the exponentials in equation (132.7) have magnitude
 at most ten, including those formed from differences of frequencies. -/
@@ -79,7 +56,7 @@ private noncomputable def auxPairExact (f : ℚ → ℚ) (s : ℚ) : ℝ :=
       Real.exp (((11 / 10) * |s| : ℚ) : ℝ) * (f (-|s|) : ℝ)) /
     2
 
-/-- Each pair of exponential terms can use the same signed Taylor remainder.
+/-- Each pair of exponential terms can use the same uniform error bound.
 The error scales by the sum of the absolute polynomial multipliers. -/
 private theorem aux_pair_error (f : ℚ → ℚ) (s : ℚ) (hs : |((11 / 10 : ℚ) * |s|)| ≤ 10) :
     |auxPairExact f s - (auxPairApprox f s : ℝ)| ≤
@@ -244,7 +221,7 @@ private theorem aux_quadratic_bounds_656 :
   decide +kernel
 
 /-- Outward rational boxes for all three coefficients of the polynomial
-in equation (132.7), computed from the shared signed Taylor sums. -/
+in equation (132.7), computed from the shared fixed-point exponentials. -/
 theorem quarter_aux_coeff_boxes_656 :
     quarterAuxConstant656 ∈ Set.Icc 394.266144947 394.266144949 ∧
       quarterAuxLinear656 ∈ Set.Icc (-72.480277077) (-72.480277075) ∧

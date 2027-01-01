@@ -9,6 +9,7 @@ module
 public import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianK197Gram
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCosineCore663
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxSlope663
+import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterHalfSums
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterProfile663
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterThetaPoly663
 
@@ -56,51 +57,59 @@ private theorem cast_mix_rows (F : ℚ → ℚ) :
   simp only [mixRowRat197, gaussianAuxMix197, Rat.cast_sum, Rat.cast_sub, Rat.cast_div,
     Rat.cast_mul, Rat.cast_ofNat, Finset.sum_sub_distrib, Finset.sum_div]
 
-private def residueRowLower (i : Fin 6) : ℚ :=
-  (![(-20379643649 : ℤ), 22256461874, 4589993620, 9519223490, -130939354279, 122508145258] i : ℤ) /
-    10 ^ 10
-
 private def conductorRowUpper (i : Fin 6) : ℚ :=
   (![(-1495525184 : ℤ), 1487326994, 55235393, 21462888, -3391965, 2563028] i : ℤ) / 10 ^ 10
-
-private theorem residue_row_check (i : Fin 6) : residueRowLower i ≤ mixRowRat197 residueRat i := by
-  fin_cases i <;> decide +kernel
 
 private theorem conductor_row_check (i : Fin 6) :
     mixRowRat197 conductorApprox i ≤ conductorRowUpper i := by fin_cases i <;> decide +kernel
 
-/-- The symmetric half-point contribution gives a certified gain of
-at least 4.125679 after the three-character normalization. -/
+/-- The six K197 coefficients have total absolute weight at most two.
+This is the coefficient bound needed for both shifted sums. -/
+private theorem half_weight_bound_197 : (∑ i, |gaussianCoeff197 i|) ≤ 2 := by decide +kernel
+
+/-- For any six half-shifts in the allowed range, an upper bound on the
+rational sum transfers to the real sum after four trillionths of slack.
+Only the upper endpoint enters the K197 residue and pole inequalities. -/
+private theorem half_sum_le_197 (v : Fin 6 → ℚ) {u : ℚ} (hv : ∀ i, |v i| ≤ 10 / 3)
+    (hu : quarterHalfApprox gaussianCoeff197 v ≤ u - 4 / 10 ^ 12) :
+    (∑ i, (gaussianCoeff197 i : ℝ) * Real.exp (v i : ℝ)) ≤ (u : ℝ) := by
+  have he := (abs_le.mp (half_sum_error gaussianCoeff197 v half_weight_bound_197 hv)).2
+  have h := (Rat.cast_le (K := ℝ)).mpr hu
+  simp only [Rat.cast_sub, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat] at h
+  linarith only [he, h]
+
+/-- The negative half-shifts give a signed upper bound shared by the
+linear pole term and the mixed residue. Evaluate the six ticks once. -/
+private theorem half_neg_le_197 :
+    (∑ i, (gaussianCoeff197 i : ℝ) * Real.exp (halfArg i : ℝ)) ≤ -0.0240569 := by
+  have h := half_sum_le_197 halfArg (u := -0.0240569) (by decide +kernel) (by decide +kernel)
+  simpa only [Rat.cast_neg, Rat.cast_ofScientific] using h
+
+/-- The positive half-shifts supply the other factor of the K197 residue.
+An eighth decimal place here keeps the required lower bound on the gain. -/
+private theorem half_pos_le_197 :
+    (∑ i, (gaussianCoeff197 i : ℝ) * Real.exp (-(halfArg i : ℝ))) ≤ -0.20029583 := by
+  have h :=
+    half_sum_le_197 (fun i ↦ -halfArg i) (u := -0.20029583) (by decide +kernel) (by decide +kernel)
+  simpa only [Rat.cast_neg, Rat.cast_ofScientific] using h
+
+/-- The symmetric half-point contribution gives a gain of at least
+4.125679 after normalization. Factor the double sum using the two
+negative upper bounds and the common frequency centre. -/
 theorem gaussian_residue_lower_197 :
     (4.125679 : ℝ) ≤
       3 * ((11 / 10 : ℝ) ^ 5 / ((11 / 10 : ℝ) ^ 2 - 1 / 4) ^ 3) *
         gaussianAuxMix197 (fun s ↦ quarterAuxResidue656 (s : ℝ)) := by
-  have hs :
-    ∀ i,
-      let s := quarterFreq663 i
-      |(-|s| / 2 : ℚ)| ≤ 11 ∧ |(|s| / 2 : ℚ)| ≤ 11 := by
-    decide +kernel
-  have hp :
-    ∀ i j,
-      let s := quarterFreq663 i - quarterFreq663 j
-      |(-|s| / 2 : ℚ)| ≤ 11 ∧ |(|s| / 2 : ℚ)| ≤ 11 := by
-    decide +kernel
-  have he :=
-    k197_mix_error (fun s ↦ quarterAuxResidue656 (s : ℝ)) (fun s ↦ (residueRat s : ℝ))
-      (fun i ↦ residue_error _ (hs i).1 (hs i).2) (fun i j ↦ residue_error _ (hp i j).1 (hp i j).2)
-  have hc :=
-    (Rat.cast_le (K := ℝ)).mpr
-      (Finset.sum_le_sum (s := Finset.univ) (fun i _ ↦ residue_row_check i))
-  rw [cast_mix_rows] at hc
-  have hn :
-    (4.125679 : ℚ) ≤
-      3 * ((11 / 10 : ℚ) ^ 5 / ((11 / 10 : ℚ) ^ 2 - 1 / 4) ^ 3) *
-        ((∑ i, residueRowLower i) - 48 / 10 ^ 16) := by
-    decide +kernel
-  have h := (Rat.cast_le (K := ℝ)).mpr hn
-  norm_num only [Rat.cast_sub, Rat.cast_mul, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat,
-    Rat.cast_ofScientific] at h
-  linarith only [h, hc, (abs_le.mp he).1]
+  have hf (i : Fin 6) : (quarterFreq663 i : ℝ) = 21 / 8 - 2 * (halfArg i : ℝ) := by
+    simp only [halfArg, Rat.cast_div, Rat.cast_neg, Rat.cast_sub, Rat.cast_ofNat]
+    ring
+  have h :=
+    quarter_residue_lower_of_sums (fun i ↦ (gaussianCoeff197 i : ℝ))
+      (fun i ↦ (quarterFreq663 i : ℝ)) (fun i ↦ (halfArg i : ℝ)) hf half_neg_le_197 half_pos_le_197
+      (by norm_num only) (by norm_num only)
+  unfold gaussianAuxMix197
+  simp only [Rat.cast_sub]
+  linarith only [h]
 
 /-- The K197 conductor coefficient is bounded above by its six
 rational row enclosures and the Taylor approximation error. -/
@@ -154,32 +163,13 @@ theorem gaussian_core_cap_197 (hRH : RiemannHypothesis) (r : ℝ) :
   rw [gaussian_core_eq_197]
   linarith only [gaussian_residue_lower_197, (abs_le.mp (gaussian_core_xi_cap_197 hRH)).2]
 
-private def halfApprox197 : ℚ :=
-  ∑ i, gaussianCoeff197 i * profileExpTaylor (-quarterShift663 i / 2)
-
-/-- The positive half-point term has a negative signed coefficient,
-certified by Taylor enclosures at the six auxiliary shifts. -/
+/-- The positive half-point term has coefficient at most -0.00692794.
+Rescale the negative half-shift bound already used in the mixed residue. -/
 theorem gaussian_half_upper_197 : gaussianHalfCoeff197 ≤ -0.00692794 := by
-  have hv : ∀ i : Fin 6, |(-quarterShift663 i / 2 : ℚ)| ≤ 11 := by decide +kernel
-  have he :=
-    sum_six_error (fun i ↦ (gaussianCoeff197 i : ℝ) * Real.exp ((-quarterShift663 i / 2 : ℚ) : ℝ))
-      (fun i ↦ (gaussianCoeff197 i : ℝ) * (profileExpTaylor (-quarterShift663 i / 2) : ℝ))
-      (fun i ↦ k197_weighted_error i (profile_exp_error _ (by exact_mod_cast hv i)))
-  have hc :
-    (halfApprox197 : ℝ) =
-      ∑ i, (gaussianCoeff197 i : ℝ) * (profileExpTaylor (-quarterShift663 i / 2) : ℝ) := by
-    simp only [halfApprox197, Rat.cast_sum, Rat.cast_mul]
-  rw [← hc] at he
-  have hn :
-    (3 * (11 / 10) ^ 5 / (8 / 5) ^ 6 : ℚ) * (halfApprox197 + 6 / 10 ^ 16) ≤ -0.00692794 := by
-    decide +kernel
-  have hcast := (Rat.cast_le (K := ℝ)).mpr hn
-  norm_num only [Rat.cast_mul, Rat.cast_add, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat,
-    Rat.cast_ofScientific, Rat.cast_neg] at hcast
-  have hh := (abs_le.mp he).2
-  simp only [Rat.cast_div, Rat.cast_neg, Rat.cast_ofNat] at hh
-  unfold gaussianHalfCoeff197
-  linarith only [hh, hcast]
+  have h := half_neg_le_197
+  simp only [halfArg, Rat.cast_div, Rat.cast_neg, Rat.cast_ofNat] at h
+  unfold gaussianHalfCoeff197 quarterShift663
+  linarith only [h]
 
 /-- Combine the three K197 forward inequalities with the certified
 mixed-core allowance, keeping the signed Euler tail explicit. -/

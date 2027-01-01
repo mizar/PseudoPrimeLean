@@ -12,6 +12,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCosine656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterCosineSplit656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxEuler656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxNumerics656
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterHalfSums
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterZetaMass644
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterZero644
 
@@ -116,6 +117,10 @@ theorem quarter_xi_cosine_abs_656 (hRH : RiemannHypothesis) {b : ℝ} (hb : 0 �
       ((mul_le_mul_of_nonneg_left (quarter_zeta_mass_644 hRH) (by norm_num only)).trans
         (by norm_num only))
 
+/-- The seven signed weights have total absolute mass at most two.
+This controls the combined approximation error for either sign of the shifts. -/
+private theorem half_weight_bound_656 : (∑ i, |quarterAuxCoeffRat656 i|) ≤ 2 := by decide +kernel
+
 /-- A uniformly bounded real function contributes at most its bound
 times the absolute coefficient sum and half its square. -/
 theorem quarter_aux_mix_bound_656 (F : ℝ → ℝ) {e : ℝ} (he : 0 ≤ e)
@@ -126,8 +131,7 @@ theorem quarter_aux_mix_bound_656 (F : ℝ → ℝ) {e : ℝ} (he : 0 ≤ e)
   let s := ∑ i, |c i|
   have hs₀ : 0 ≤ s := Finset.sum_nonneg (fun i _ ↦ abs_nonneg (c i))
   have hs : s ≤ 2 := by
-    have h : (∑ i, |quarterAuxCoeffRat656 i|) ≤ 2 := by decide +kernel
-    have hr := (Rat.cast_le (K := ℝ)).mpr h
+    have hr := (Rat.cast_le (K := ℝ)).mpr half_weight_bound_656
     simpa only [s, c, quarterAuxCoeff656, Rat.cast_sum, Rat.cast_abs, Rat.cast_ofNat] using hr
   have hp i j := mul_le_mul_of_nonneg_left (hD i j) (abs_nonneg (c i * c j))
   have hrow (i : Fin 7) :
@@ -204,75 +208,125 @@ theorem quarter_cosine_pole_pair_656 (t : ℝ) :
 noncomputable def quarterAuxResidue656 (t : ℝ) : ℝ :=
   Real.exp (-|t| / 2) + Real.exp (|t| / 2)
 
-private noncomputable def residueTaylor (t : ℝ) : ℝ :=
-  (∑ j ∈ Finset.range 54, (-|t| / 2) ^ j / (j.factorial : ℝ)) +
-    (∑ j ∈ Finset.range 54, (|t| / 2) ^ j / (j.factorial : ℝ))
+/-- Removing the absolute value at a negative argument exchanges the two
+exponentials. Thus the signed argument can be used in the addition formula. -/
+private theorem residue_signed (t : ℝ) :
+    quarterAuxResidue656 t = Real.exp (-t / 2) + Real.exp (t / 2) := by
+  unfold quarterAuxResidue656
+  rcases le_total 0 t with ht | ht
+  · rw [abs_of_nonneg ht]
+  · rw [abs_of_nonpos ht, neg_neg, add_comm]
 
-private def residueTaylorRat (t : ℚ) : ℚ :=
-  auxExpTaylor656 (-|t| / 2) + auxExpTaylor656 (|t| / 2)
+/-- With frequency `f i = 21/8 - 2 * v i`, the centre cancels in each difference.
+The two orientations give equal products, cancelling the factor 1/2. -/
+private theorem residue_pair_sum {n : ℕ} (c f v : Fin n → ℝ) (hf : ∀ i, f i = 21 / 8 - 2 * v i) :
+    (∑ i, ∑ j, c i * c j * quarterAuxResidue656 (f i - f j)) / 2 =
+      (∑ i, c i * Real.exp (v i)) * (∑ i, c i * Real.exp (-v i)) := by
+  have h (i j : Fin n) :
+    c i * c j * quarterAuxResidue656 (f i - f j) =
+      c i * Real.exp (v i) * (c j * Real.exp (-v j)) +
+        c i * Real.exp (-v i) * (c j * Real.exp (v j)) := by
+    rw [residue_signed,
+      show -(f i - f j) / 2 = v i + -v j by
+        rw [hf i, hf j]; ring,
+      show (f i - f j) / 2 = -v i + v j by
+        rw [hf i, hf j]; ring,
+      Real.exp_add, Real.exp_add]
+    ring
+  simp only [h, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul]
+  ring
 
-private theorem residue_taylor_cast (t : ℚ) : (residueTaylorRat t : ℝ) = residueTaylor t := by
-  simp only [residueTaylorRat, residueTaylor, aux_exp_taylor_eq_656, Rat.cast_add, Rat.cast_sum,
-    Rat.cast_div, Rat.cast_pow, Rat.cast_neg, Rat.cast_abs, Rat.cast_ofNat, Rat.cast_natCast]
+/-- The linear part retains the common central factors. This expression
+uses precisely the two sums already present in the quadratic part. -/
+private theorem residue_linear_sum {n : ℕ} (c f v : Fin n → ℝ) (hf : ∀ i, f i = 21 / 8 - 2 * v i) :
+    (∑ i, c i * quarterAuxResidue656 (f i)) =
+      Real.exp (-21 / 16) * (∑ i, c i * Real.exp (v i)) +
+        Real.exp (21 / 16) * (∑ i, c i * Real.exp (-v i)) := by
+  have h (i : Fin n) :
+    c i * quarterAuxResidue656 (f i) =
+      Real.exp (-21 / 16) * (c i * Real.exp (v i)) +
+        Real.exp (21 / 16) * (c i * Real.exp (-v i)) := by
+    rw [residue_signed,
+      show -f i / 2 = -21 / 16 + v i by
+        rw [hf i]; ring,
+      show f i / 2 = 21 / 16 + -v i by
+        rw [hf i]; ring,
+      Real.exp_add, Real.exp_add]
+    ring
+  simp only [h, Finset.sum_add_distrib, ← Finset.mul_sum]
 
-private theorem residue_taylor_error (t : ℚ) (ht : |t| ≤ 10) :
-    |quarterAuxResidue656 t - residueTaylor t| ≤ 2 / 10 ^ 16 := by
-  have hp : |((|t| / 2 : ℚ) : ℝ)| ≤ 10 := by
-    have h : |(t : ℝ)| ≤ 10 := by exact_mod_cast ht
-    simp only [Rat.cast_div, Rat.cast_abs, Rat.cast_ofNat]
-    rw [abs_of_nonneg (div_nonneg (abs_nonneg _) (by norm_num only))]
-    linarith only [h]
-  have hm : |((-|t| / 2 : ℚ) : ℝ)| ≤ 10 := by simpa only [neg_div, Rat.cast_neg, abs_neg] using hp
-  have h₁ := aux_exp_error_656 (-|t| / 2) hm
-  have h₂ := aux_exp_error_656 (|t| / 2) hp
-  have h := (abs_add_le _ _).trans (add_le_add h₁ h₂)
-  rw [← add_sub_add_comm] at h
-  rw [← residue_taylor_cast]
-  simp only [quarterAuxResidue656, residueTaylorRat, Rat.cast_add, Rat.cast_div, Rat.cast_neg,
-    Rat.cast_abs, Rat.cast_ofNat] at h ⊢
-  linarith only [h]
+/-- Upper bounds `a,b ≤ 0` on the two signed exponential sums give a lower
+bound on their product and upper bounds on the subtracted linear terms.
+This avoids evaluating any exponential at a frequency difference. -/
+theorem quarter_residue_lower_of_sums {n : ℕ} (c f v : Fin n → ℝ) {a b : ℝ}
+    (hf : ∀ i, f i = 21 / 8 - 2 * v i) (ha : (∑ i, c i * Real.exp (v i)) ≤ a)
+    (hb : (∑ i, c i * Real.exp (-v i)) ≤ b) (ha₀ : a ≤ 0) (hb₀ : b ≤ 0) :
+    a * b - (0.269146348 * a + 3.715450737 * b) ≤
+      (∑ i, ∑ j, c i * c j * quarterAuxResidue656 (f i - f j)) / 2 -
+        ∑ i, c i * quarterAuxResidue656 (f i) := by
+  rw [residue_pair_sum c f v hf, residue_linear_sum c f v hf]
+  refine sub_le_sub ?_ (add_le_add ?_ ?_)
+  · exact (mul_le_mul_of_nonpos_right ha hb₀).trans (mul_le_mul_of_nonpos_left hb (ha.trans ha₀))
+  · exact
+      (mul_le_mul_of_nonneg_left ha (Real.exp_pos _).le).trans
+        (mul_le_mul_of_nonpos_right quarter_center_exp_lower.1 ha₀)
+  · exact
+      (mul_le_mul_of_nonneg_left hb (Real.exp_pos _).le).trans
+        (mul_le_mul_of_nonpos_right quarter_center_exp_lower.2 hb₀)
 
-private def residueMixRat : ℚ :=
-  (∑ i,
-        ∑ j,
-          quarterAuxCoeffRat656 i * quarterAuxCoeffRat656 j *
-            residueTaylorRat (auxFrequency i - auxFrequency j)) /
-      2 -
-    ∑ i, quarterAuxCoeffRat656 i * residueTaylorRat (auxFrequency i)
+/-- Rational enclosure of the negative half-shift sum at seven frequencies.
+The two margins cover the weighted approximation error. -/
+private theorem half_neg_check_656 :
+    quarterHalfApprox quarterAuxCoeffRat656 (fun i ↦ -quarterAuxShift656 i / 2) ∈
+      Set.Icc (-0.02259696 + 4 / 10 ^ 12) (-0.02259695 - 4 / 10 ^ 12) := by
+  decide +kernel
 
-private theorem residue_mix_cast : (residueMixRat : ℝ) = quarterAuxMix656 residueTaylor := by
-  simp only [residueMixRat, quarterAuxMix656, Rat.cast_sub, Rat.cast_sum, Rat.cast_mul,
-    Rat.cast_div, Rat.cast_ofNat, aux_coeff_cast, residue_taylor_cast, aux_frequency_cast]
+/-- The real negative half-shift sum is shared by the residue bound and
+the positive pole comparison at 656. -/
+private theorem half_neg_box_656 :
+    (∑ i, quarterAuxCoeff656 i * Real.exp (-(quarterAuxShift656 i : ℝ) / 2)) ∈
+      Set.Icc (-0.02259696) (-0.02259695) := by
+  have h :=
+    quarter_half_sum_bounds quarterAuxCoeffRat656 (fun i ↦ -quarterAuxShift656 i / 2) (l :=
+      -0.02259696) (u := -0.02259695) half_weight_bound_656 (by decide +kernel) half_neg_check_656
+  simpa only [Rat.cast_div, Rat.cast_neg, Rat.cast_ofNat, Rat.cast_ofScientific,
+    aux_coeff_cast] using h
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
--- Kernel reduction evaluates the Taylor sums for the seven frequencies and their differences.
+/-- Rational enclosure of the positive half-shift sum at seven frequencies.
+The two margins cover the weighted approximation error. -/
+private theorem half_pos_check_656 :
+    quarterHalfApprox quarterAuxCoeffRat656 (fun i ↦ quarterAuxShift656 i / 2) ∈
+      Set.Icc (-0.18580575345 + 4 / 10 ^ 12) (-0.1858057534 - 4 / 10 ^ 12) := by
+  decide +kernel
+
+/-- The real positive half-shift sum is shared by the residue bound and
+the negative pole enclosure at 656. -/
+private theorem half_pos_box_656 :
+    (∑ i, quarterAuxCoeff656 i * Real.exp ((quarterAuxShift656 i : ℝ) / 2)) ∈
+      Set.Icc (-0.18580575345) (-0.1858057534) := by
+  have h :=
+    quarter_half_sum_bounds quarterAuxCoeffRat656 (fun i ↦ quarterAuxShift656 i / 2) (l :=
+      -0.18580575345) (u := -0.1858057534) half_weight_bound_656 (by decide +kernel)
+      half_pos_check_656
+  simpa only [Rat.cast_div, Rat.cast_neg, Rat.cast_ofNat, Rat.cast_ofScientific,
+    aux_coeff_cast] using h
+
 /-- The signed combination of both half-point residues for the three
-characters recovers at least 3.8261443. -/
+characters recovers at least 3.8261443. Factoring the differences uses
+the same two exponential sums as the shifted poles. -/
 theorem quarter_aux_residue_lower_656 :
     (3.8261443 : ℝ) ≤
       3 * ((11 / 10 : ℝ) ^ 5 / ((11 / 10 : ℝ) ^ 2 - 1 / 4) ^ 3) *
         quarterAuxMix656 quarterAuxResidue656 := by
-  have ht₁ : ∀ i, |auxFrequency i| ≤ 10 := by decide +kernel
-  have ht₂ : ∀ i j, |auxFrequency i - auxFrequency j| ≤ 10 := by decide +kernel
   have h :=
-    quarter_aux_mix_bound_656 (fun t ↦ quarterAuxResidue656 t - residueTaylor t)
-      (by norm_num only : (0 : ℝ) ≤ 2 / 10 ^ 16)
-      (fun i ↦ by simpa only [aux_frequency_cast] using residue_taylor_error _ (ht₁ i))
-      (fun i j ↦ by
-        simpa only [Rat.cast_sub, aux_frequency_cast] using residue_taylor_error _ (ht₂ i j))
-  have he :
-    quarterAuxMix656 (fun t ↦ quarterAuxResidue656 t - residueTaylor t) =
-      quarterAuxMix656 quarterAuxResidue656 - quarterAuxMix656 residueTaylor := by
-    unfold quarterAuxMix656
-    simp only [mul_sub, Finset.sum_sub_distrib, sub_div]
-    ring
-  rw [he, ← residue_mix_cast] at h
-  have hn : (70063265 : ℚ) / 100000000 ≤ residueMixRat := by decide +kernel
-  have hn' := (Rat.cast_le (K := ℝ)).mpr hn
-  norm_num only [Rat.cast_div, Rat.cast_ofNat] at hn'
-  have hd := (abs_le.mp h).1
-  linarith only [hd, hn']
+    quarter_residue_lower_of_sums quarterAuxCoeff656 quarterAuxFrequency656
+      (fun i ↦ -(quarterAuxShift656 i : ℝ) / 2) (b := -0.1858057534)
+      (fun i ↦ by
+        unfold quarterAuxFrequency656; ring)
+      half_neg_box_656.2 (by simpa only [neg_div, neg_neg] using half_pos_box_656.2)
+      (by norm_num only) (by norm_num only)
+  change _ ≤ quarterAuxMix656 quarterAuxResidue656 at h
+  linarith only [h]
 
 /-- The symmetric conductor coefficient in the signed auxiliary combination. -/
 noncomputable def quarterAuxConductor656 : ℝ :=

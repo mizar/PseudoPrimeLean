@@ -18,58 +18,23 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-private def residueRat (s : ℚ) : ℚ :=
-  profileExpTaylor (-|s| / 2) + profileExpTaylor (|s| / 2)
-
-private theorem residue_error (s : ℚ) (hm : |(-|s| / 2 : ℚ)| ≤ 11) (hp : |(|s| / 2 : ℚ)| ≤ 11) :
-    |quarterAuxResidue656 (s : ℝ) - (residueRat s : ℝ)| ≤ 2 / 10 ^ 16 := by
-  have h₁ := profile_exp_error (-|s| / 2) (by exact_mod_cast hm)
-  have h₂ := profile_exp_error (|s| / 2) (by exact_mod_cast hp)
-  have h := (abs_add_le _ _).trans (add_le_add h₁ h₂)
-  rw [← add_sub_add_comm] at h
-  simp only [quarterAuxResidue656, residueRat, Rat.cast_add, Rat.cast_div, Rat.cast_neg,
-    Rat.cast_abs, Rat.cast_ofNat] at h ⊢
-  linarith only [h]
-
-private def residueMixRat : ℚ :=
-  (∑ i,
-        ∑ j,
-          quarterCoeff663 i * quarterCoeff663 j *
-            residueRat (quarterFreq663 i - quarterFreq663 j)) /
-      2 -
-    ∑ i, quarterCoeff663 i * residueRat (quarterFreq663 i)
-
-private theorem residue_mix_cast :
-    (residueMixRat : ℝ) = quarterAuxMix663 (fun s ↦ (residueRat s : ℝ)) := by
-  simp only [residueMixRat, quarterAuxMix663, Rat.cast_sub, Rat.cast_sum, Rat.cast_mul,
-    Rat.cast_div, Rat.cast_ofNat]
-
-set_option maxRecDepth 8192 in
--- The exact rational comparison evaluates the Taylor sums at the 36 ordered pairs.
 /-- The six-frequency combination of symmetric half-point residues for
-three characters contributes at least 3.64059393. -/
+three characters contributes at least 3.64059393. Use the two shifted
+pole sums to evaluate the quadratic and linear parts simultaneously. -/
 theorem quarter_aux_residue_lower_663 :
     (3.64059393 : ℝ) ≤
       3 * ((11 / 10 : ℝ) ^ 5 / ((11 / 10 : ℝ) ^ 2 - 1 / 4) ^ 3) *
         quarterAuxMix663 (fun s ↦ quarterAuxResidue656 (s : ℝ)) := by
-  have hs :
-    ∀ i,
-      let s := quarterFreq663 i
-      |(-|s| / 2 : ℚ)| ≤ 11 ∧ |(|s| / 2 : ℚ)| ≤ 11 := by
-    decide +kernel
-  have hp :
-    ∀ i j,
-      let s := quarterFreq663 i - quarterFreq663 j
-      |(-|s| / 2 : ℚ)| ≤ 11 ∧ |(|s| / 2 : ℚ)| ≤ 11 := by
-    decide +kernel
+  have hf (i : Fin 6) : (quarterFreq663 i : ℝ) = 21 / 8 - 2 * (halfArg i : ℝ) := by
+    simp only [halfArg, Rat.cast_div, Rat.cast_neg, Rat.cast_sub, Rat.cast_ofNat]
+    ring
   have h :=
-    mix_error (fun s ↦ quarterAuxResidue656 (s : ℝ)) (fun s ↦ (residueRat s : ℝ))
-      (fun i ↦ residue_error _ (hs i).1 (hs i).2) (fun i j ↦ residue_error _ (hp i j).1 (hp i j).2)
-  rw [← residue_mix_cast] at h
-  have hq : (666655183 : ℚ) / 10 ^ 9 ≤ residueMixRat := by decide +kernel
-  have hR := (Rat.cast_le (K := ℝ)).mpr hq
-  norm_num only [Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat] at hR
-  linarith only [(abs_le.mp h).1, hR]
+    quarter_residue_lower_of_sums (fun i ↦ (quarterCoeff663 i : ℝ)) (fun i ↦ (quarterFreq663 i : ℝ))
+      (fun i ↦ (halfArg i : ℝ)) hf half_neg_box_663.2 half_pos_box_663.2 (by norm_num only)
+      (by norm_num only)
+  unfold quarterAuxMix663
+  simp only [Rat.cast_sub]
+  linarith only [h]
 
 /-- The signed contribution of the common xi terms is at most 72 millionths,
 using the uniform one-millionth bound at each frequency. -/

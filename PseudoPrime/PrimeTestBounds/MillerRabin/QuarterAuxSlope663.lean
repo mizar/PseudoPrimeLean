@@ -8,6 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterProfile663
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterProfile663
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterHalfSums
 
 /-! # Six-frequency linear gain for the quarter-square bound -/
 
@@ -113,41 +114,62 @@ Multiplication by the radius gives the corresponding term in (137.20). -/
 noncomputable def quarterAuxHalfCoeff663 : ℝ :=
   (3 * (11 / 10) ^ 5 / (8 / 5) ^ 6) * ∑ i, (quarterCoeff663 i : ℝ) * Real.exp (halfArg i : ℝ)
 
-private def halfSumRat (v : Fin 6 → ℚ) : ℚ :=
-  ∑ i, quarterCoeff663 i * profileExpTaylor (v i)
+/-- The six signed weights have total absolute mass at most two.
+This controls the combined approximation error for either sign of the shifts. -/
+private theorem half_weight_bound_663 : (∑ i, |quarterCoeff663 i|) ≤ 2 := by decide +kernel
 
-private theorem half_sum_error (v : Fin 6 → ℚ) (hv : ∀ i, |v i| ≤ 11) :
-    |(∑ i, (quarterCoeff663 i : ℝ) * Real.exp (v i : ℝ)) - (halfSumRat v : ℝ)| ≤ 6 / 10 ^ 16 := by
-  simpa only [halfSumRat, Rat.cast_sum, Rat.cast_mul, div_eq_mul_inv, one_mul] using
-    sum_six_error _ _ (fun i ↦ weighted_error i (profile_exp_error (v i) (by exact_mod_cast hv i)))
+/-- Rational enclosure of the negative half-shift sum at six frequencies.
+The two margins cover the weighted approximation error. -/
+private theorem half_neg_check_663 :
+    quarterHalfApprox quarterCoeff663 halfArg ∈
+      Set.Icc (-0.023274697 + 4 / 10 ^ 12) (-0.0232746965 - 4 / 10 ^ 12) := by
+  decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
--- Kernel evaluation reduces the Taylor sums at the 36 ordered frequency pairs.
+/-- The real negative half-shift sum is shared by the residue bound and
+the positive pole comparison at 663. -/
+private theorem half_neg_box_663 :
+    (∑ i, (quarterCoeff663 i : ℝ) * Real.exp (halfArg i : ℝ)) ∈
+      Set.Icc (-0.023274697) (-0.0232746965) := by
+  have h :=
+    quarter_half_sum_bounds quarterCoeff663 halfArg (l := -0.023274697) (u := -0.0232746965)
+      half_weight_bound_663 (by decide +kernel) half_neg_check_663
+  simpa only [Rat.cast_neg, Rat.cast_ofScientific] using h
+
+/-- Rational enclosure of the positive half-shift sum at six frequencies.
+The two margins cover the weighted approximation error. -/
+private theorem half_pos_check_663 :
+    quarterHalfApprox quarterCoeff663 (fun i ↦ -halfArg i) ∈
+      Set.Icc (-0.17663529874 + 4 / 10 ^ 12) (-0.1766352987 - 4 / 10 ^ 12) := by
+  decide +kernel
+
+/-- The real positive half-shift sum is shared by the residue bound and
+the negative pole enclosure at 663. -/
+private theorem half_pos_box_663 :
+    (∑ i, (quarterCoeff663 i : ℝ) * Real.exp (-(halfArg i : ℝ))) ∈
+      Set.Icc (-0.17663529874) (-0.1766352987) := by
+  have h :=
+    quarter_half_sum_bounds quarterCoeff663 (fun i ↦ -halfArg i) (l := -0.17663529874) (u :=
+      -0.1766352987) half_weight_bound_663 (by decide +kernel) half_pos_check_663
+  simpa only [Rat.cast_neg, Rat.cast_ofScientific] using h
+
+/-- Both slope estimates use the same rational conductor value. Enclose it
+once, keeping it separate from the two shifted sums. -/
+private theorem conductor_check_663 :
+    conductorMixRat ∈ Set.Icc (6482 / 10 ^ 6) (64821739 / 10 ^ 10) := by decide +kernel
+
 /-- The conductor and positive half-point terms yield the strict linear gain
-in (137.20), with rational Taylor errors accounted for at all six shifts. -/
+in (137.20), with approximation errors accounted for at all six shifts. -/
 theorem quarter_aux_delta_lower_663 :
     (0.0002205111 : ℝ) < -quarterAuxMix663 quarterConductorProfile663 - quarterAuxHalfCoeff663 := by
-  have h :
-    conductorMixRat + (3 * (11 / 10) ^ 5 / (8 / 5) ^ 6 : ℚ) * halfSumRat halfArg <
-      -220511101 / 10 ^ 12 := by
-    decide +kernel
-  have hR := (Rat.cast_lt (K := ℝ)).mpr h
-  norm_num only [Rat.cast_add, Rat.cast_div, Rat.cast_ofNat, Rat.cast_mul, Rat.cast_pow,
-    Rat.cast_neg] at hR
+  have hr := (Rat.cast_le (K := ℝ)).mpr conductor_check_663.2
+  norm_num only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow] at hr
   unfold quarterAuxHalfCoeff663
-  have hs := half_sum_error halfArg (by decide +kernel)
-  linarith only [hR, (abs_le.mp conductor_mix_error).2, (abs_le.mp hs).2]
+  linarith only [hr, (abs_le.mp conductor_mix_error).2, half_neg_box_663.2]
 
-set_option maxRecDepth 8192 in
 /-- The positive half-point residue has a signed upper bound for K137. -/
 theorem quarter_aux_half_upper_663 : quarterAuxHalfCoeff663 ≤ -0.006702 := by
-  have h : (3 * (11 / 10) ^ 5 / (8 / 5) ^ 6 : ℚ) * halfSumRat halfArg ≤ -67021 / 10000000 := by
-    decide +kernel
-  have hr := (Rat.cast_le (K := ℝ)).mpr h
-  norm_num only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_mul, Rat.cast_pow, Rat.cast_neg] at hr
   unfold quarterAuxHalfCoeff663
-  linarith only [hr, (abs_le.mp (half_sum_error halfArg (by decide +kernel))).2]
+  linarith only [half_neg_box_663.2]
 
 /-- The deficit in the linear part of the final comparison is bounded by
 the coefficient in (137.28) times a nonnegative radius. -/
@@ -157,22 +179,16 @@ theorem quarter_aux_deficit_663 {r : ℝ} (hr : 0 ≤ r) :
       0.0319746789 * r :=
   mul_le_mul_of_nonneg_right (by linarith only [quarter_aux_delta_lower_663]) hr
 
-set_option maxRecDepth 8192 in
 /-- For scales from zero to 26/25, the K137 conductor coefficient dominates
 the scaled principal linear coefficient with the upper bound for its main term. -/
 theorem k137_scaled_slope_le {scale : ℝ} (hs₀ : 0 ≤ scale) (hs₁ : scale ≤ 26 / 25) :
     (0.71780482 - quarterAuxHalfCoeff663) * scale ≤
       3 / 4 + quarterAuxMix663 quarterConductorProfile663 := by
-  have hg : (6482 / 1000000 : ℚ) ≤ conductorMixRat := by decide +kernel
-  have hh : (-6703 / 1000000 : ℚ) ≤ (3 * (11 / 10) ^ 5 / (8 / 5) ^ 6) * halfSumRat halfArg := by
-    decide +kernel
-  have hgR := (Rat.cast_le (K := ℝ)).mpr hg
-  have hhR := (Rat.cast_le (K := ℝ)).mpr hh
-  norm_num only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_mul, Rat.cast_pow, Rat.cast_neg] at hgR hhR
-  have hs := (abs_le.mp (half_sum_error halfArg (by decide +kernel))).1
+  have hgR := (Rat.cast_le (K := ℝ)).mpr conductor_check_663.1
+  norm_num only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow] at hgR
   have hlow : (-6704 / 1000000 : ℝ) ≤ quarterAuxHalfCoeff663 := by
     unfold quarterAuxHalfCoeff663
-    linarith only [hhR, hs]
+    linarith only [half_neg_box_663.1]
   have hm := mul_le_mul_of_nonneg_right (sub_le_sub_left hlow 0.71780482) hs₀
   have ht :=
     mul_le_mul_of_nonneg_left hs₁ (by norm_num only : (0 : ℝ) ≤ 0.71780482 - (-6704 / 1000000))
@@ -184,21 +200,10 @@ noncomputable def quarterAuxNegPole663 : ℝ :=
   -(3 * (11 / 10) ^ 5 / (3 / 5) ^ 6) *
     ∑ i, (quarterCoeff663 i : ℝ) * Real.exp ((-halfArg i : ℚ) : ℝ)
 
-set_option maxRecDepth 8192 in
--- Kernel evaluation reduces the six shifted Taylor polynomials.
-/-- Rational Taylor bounds enclose the negative half-point coefficient
+/-- Fixed-point bounds enclose the negative half-point coefficient
 for the residual comparison on [656,663]. -/
 theorem quarter_aux_neg_pole_box_663 : quarterAuxNegPole663 ∈ Set.Icc 18.29172549 18.29172550 := by
-  let v : Fin 6 → ℚ := fun i ↦ -halfArg i
-  have hs := half_sum_error v (by decide +kernel)
-  have h :
-    -(3 * (11 / 10) ^ 5 / (3 / 5) ^ 6 : ℚ) * halfSumRat v ∈
-      Set.Icc (182917254992 / 10 ^ 10) (182917254993 / 10 ^ 10) := by
-    decide +kernel
-  have hlo := (Rat.cast_le (K := ℝ)).mpr h.1
-  have hhi := (Rat.cast_le (K := ℝ)).mpr h.2
-  norm_num only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_mul, Rat.cast_pow, Rat.cast_neg] at hlo hhi
-  unfold quarterAuxNegPole663
-  exact ⟨by linarith only [(abs_le.mp hs).2, hlo], by linarith only [(abs_le.mp hs).1, hhi]⟩
+  simp only [quarterAuxNegPole663, Rat.cast_neg]
+  exact ⟨by linarith only [half_pos_box_663.2], by linarith only [half_pos_box_663.1]⟩
 
 end PseudoPrime.PrimeTestBounds.MillerRabin

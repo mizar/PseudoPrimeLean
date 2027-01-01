@@ -23,12 +23,15 @@ noncomputable def quarterAuxHalfCoeff656 : ℝ :=
   (3 * (11 / 10) ^ 5 / (8 / 5) ^ 6) *
     ∑ i, quarterAuxCoeff656 i * Real.exp (-(quarterAuxShift656 i : ℝ) / 2)
 
-private noncomputable def expTaylor (x : ℝ) : ℝ :=
-  ∑ j ∈ Finset.range 54, x ^ j / (j.factorial : ℝ)
+/-- Extend the rational approximation to the real-valued functions used
+by the mixing estimate. Only its values on rational arguments are needed. -/
+private noncomputable def expTaylor : ℝ → ℝ :=
+  Function.extend (fun x : ℚ ↦ (x : ℝ)) (fun x ↦ (auxExpTaylor656 x : ℝ)) Real.exp
 
+/-- At a rational argument the extension returns the computed value. -/
 private theorem exp_taylor_cast (x : ℚ) : (auxExpTaylor656 x : ℝ) = expTaylor x := by
-  simp only [aux_exp_taylor_eq_656, expTaylor, Rat.cast_sum, Rat.cast_div, Rat.cast_pow,
-    Rat.cast_natCast]
+  exact
+    ((Rat.cast_injective (α := ℝ)).extend_apply (fun t ↦ (auxExpTaylor656 t : ℝ)) Real.exp x).symm
 
 private theorem exp_taylor_error (x : ℚ) (hx : |x| ≤ 10) :
     |Real.exp (x : ℝ) - expTaylor x| ≤ 1 / 10 ^ 16 := by
@@ -95,41 +98,11 @@ private theorem conductor_profile_eq :
   rw [funext h, aux_mix_scale_656, mul_comm]
   rfl
 
-private def shiftedExpSumRat (v : Fin 7 → ℚ) : ℚ :=
-  ∑ i, quarterAuxCoeffRat656 i * auxExpTaylor656 (v i)
+/-- The seven-frequency conductor comparison is independent of both
+half-shift sums. Its rational upper bound has its own kernel check. -/
+private theorem conductor_check_656 : mixedRat conductorApproxRat ≤ 62799021 / 10 ^ 10 := by
+  decide +kernel
 
-private theorem shifted_exp_sum_error (v : Fin 7 → ℚ) (hs : ∀ i, |v i| ≤ 10) :
-    |(∑ i, quarterAuxCoeff656 i * Real.exp (v i : ℝ)) - (shiftedExpSumRat v : ℝ)| ≤
-      7 / 10 ^ 16 := by
-  have hc : ∀ i : Fin 7, |quarterAuxCoeffRat656 i| ≤ 1 := by decide +kernel
-  unfold shiftedExpSumRat
-  simp only [Rat.cast_sum, Rat.cast_mul, exp_taylor_cast, aux_coeff_cast, ← Finset.sum_sub_distrib,
-    ← mul_sub]
-  refine (Finset.abs_sum_le_sum_abs (s := Finset.univ) _).trans ?_
-  have hr (i : Fin 7) :
-    |quarterAuxCoeff656 i * (Real.exp (v i : ℝ) - expTaylor (v i : ℝ))| ≤ 1 / 10 ^ 16 := by
-    have h : |quarterAuxCoeff656 i| ≤ 1 := by
-      rw [← aux_coeff_cast]
-      exact_mod_cast hc i
-    rw [abs_mul]
-    exact (mul_le_of_le_one_left (abs_nonneg _) h).trans (exp_taylor_error _ (hs i))
-  have h := Finset.sum_le_sum (s := Finset.univ) (fun i _ ↦ hr i)
-  norm_num only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-    Nat.cast_ofNat] at h
-  linarith only [h]
-
-private def halfSumRat : ℚ :=
-  shiftedExpSumRat (fun i ↦ -quarterAuxShift656 i / 2)
-
-private theorem half_sum_error :
-    |(∑ i, quarterAuxCoeff656 i * Real.exp (-(quarterAuxShift656 i : ℝ) / 2)) - (halfSumRat : ℝ)| ≤
-      7 / 10 ^ 16 := by
-  simpa only [halfSumRat, Rat.cast_div, Rat.cast_neg, Rat.cast_ofNat] using
-    shifted_exp_sum_error (fun i ↦ -quarterAuxShift656 i / 2) (by decide +kernel)
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
--- Kernel evaluation checks the signed Taylor sums at all relevant frequencies.
 /-- The symmetric conductor and positive half-point coefficients give
 the strict linear gain from equation (132.14). -/
 theorem quarter_aux_delta_lower_656 :
@@ -153,17 +126,10 @@ theorem quarter_aux_delta_lower_656 :
     simp only [mul_sub, Finset.sum_sub_distrib, sub_div]
     ring
   rw [he, conductor_profile_eq, ← mixed_rat_cast _ _ conductor_approx_cast] at h
-  have hj₀ : mixedRat conductorApproxRat ≤ 62799021 / 10 ^ 10 := by decide +kernel
-  have hj₀R := (Rat.cast_le (K := ℝ)).mpr hj₀
-  have hj₁ : (3 * (11 / 10) ^ 5 / (8 / 5) ^ 6 : ℚ) * halfSumRat ≤ -65075076 / 10 ^ 10 := by
-    decide +kernel
-  have hj₁R := (Rat.cast_le (K := ℝ)).mpr hj₁
-  norm_num only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_mul, Rat.cast_pow,
-    Rat.cast_neg] at hj₀R hj₁R
-  have hd := (abs_le.mp h).2
-  have hh := (abs_le.mp half_sum_error).2
+  have hr := (Rat.cast_le (K := ℝ)).mpr conductor_check_656
+  norm_num only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_pow] at hr
   unfold quarterAuxHalfCoeff656
-  linarith only [hd, hh, hj₀R, hj₁R]
+  linarith only [(abs_le.mp h).2, hr, half_neg_box_656.2]
 
 /-- At a positive radius, the shifted positive half-point residue is
 linear in the radius, with the exponential of minus half the displacement. -/
@@ -284,21 +250,10 @@ noncomputable def quarterAuxNegPole656 : ℝ :=
     ∑ i, quarterAuxCoeff656 i * Real.exp ((quarterAuxShift656 i : ℝ) / 2)
 
 /-- Both bounds on the negative half-point coefficient are certified by
-the shared exponential Taylor sum. The upper bound is useful for monotonicity. -/
+the shared fixed-point exponential. The upper bound is useful for monotonicity. -/
 theorem quarter_aux_neg_pole_box_656 : quarterAuxNegPole656 ∈ Set.Icc 19.24138528 19.24138529 := by
-  let v : Fin 7 → ℚ := fun i ↦ quarterAuxShift656 i / 2
-  have hv : ∀ i, |v i| ≤ 10 := by decide +kernel
-  have h := shifted_exp_sum_error v hv
-  simp only [v, Rat.cast_div, Rat.cast_ofNat] at h
-  have hj :
-    -(3 * (11 / 10) ^ 5 / (3 / 5) ^ 6 : ℚ) * shiftedExpSumRat v ∈
-      Set.Icc (192413852839 / 10 ^ 10) (192413852842 / 10 ^ 10) := by
-    decide +kernel
-  have hlo := (Rat.cast_le (K := ℝ)).mpr hj.1
-  have hhi := (Rat.cast_le (K := ℝ)).mpr hj.2
-  norm_num only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_neg, Rat.cast_mul, Rat.cast_pow] at hlo hhi
   unfold quarterAuxNegPole656
-  exact ⟨by linarith only [(abs_le.mp h).2, hlo], by linarith only [(abs_le.mp h).1, hhi]⟩
+  exact ⟨by linarith only [half_pos_box_656.2], by linarith only [half_pos_box_656.1]⟩
 
 /-- The negative half-point residues in the shifted contour difference
 sum to the certified coefficient divided by the radius. -/

@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxEuler656
 import all PseudoPrime.PrimeTestBounds.MillerRabin.QuarterAuxEuler656
-import PseudoPrime.PrimeTestBounds.MillerRabin.RatExpTaylor
+import PseudoPrime.PrimeTestBounds.MillerRabin.ProfileExpTicks
 import PseudoPrime.Analysis.LogTaylorBounds
 import PseudoPrime.AnalyticNumberTheory.Arithmetic.TruncatedEulerCertificates3
 
@@ -51,39 +51,16 @@ private noncomputable def pairCoeff (j : Fin 3) (s : ℚ) : ℝ :=
       Real.exp (((11 / 10) * |s| : ℚ) : ℝ) * (shiftedCoeff j (23 / 2 - |s|) : ℝ)) /
     2
 
-/-- The rational Taylor polynomial is shared by positive and negative
-exponential arguments in the auxiliary profile. -/
+/-- Approximate the signed exponential on the common binary grid.
+The reduced argument needs only 21 Taylor terms before four rounded squares. -/
 private def profileExpTaylor (x : ℚ) : ℚ :=
-  ratExpTaylor 59 x
+  profileExpTick x
 
-/-- The integer recurrence includes powers zero through 59. This identifies the
-computed value with the polynomial in the analytic remainder estimate. -/
-private theorem profile_exp_taylor_eq (x : ℚ) :
-    profileExpTaylor x = ∑ j ∈ Finset.range 60, x ^ j / (j.factorial : ℚ) := by
-  exact rat_exp_taylor_eq 59 x
-
-/-- A uniform remainder of at most 10⁻¹⁶ encloses the signed exponential
-arguments in the six-frequency polynomial. -/
+/-- The uniform bound covers both signs of every six-frequency argument.
+It includes the errors from the Taylor truncation and every integer division. -/
 private theorem profile_exp_error (x : ℚ) (hx : |(x : ℝ)| ≤ 11) :
     |Real.exp (x : ℝ) - (profileExpTaylor x : ℝ)| ≤ 1 / 10 ^ 16 := by
-  have h :=
-    Complex.exp_bound' (n := 60) (x := ((x : ℝ) : ℂ))
-      (by
-        rw [Complex.norm_real, Real.norm_eq_abs]; norm_num only; linarith only [hx])
-  rw [Complex.norm_real, Real.norm_eq_abs] at h
-  have hc :
-    ((profileExpTaylor x : ℚ) : ℂ) =
-      ∑ j ∈ Finset.range 60, ((x : ℝ) : ℂ) ^ j / (j.factorial : ℂ) := by
-    simp only [profile_exp_taylor_eq, Rat.cast_sum, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast,
-      Complex.ofReal_ratCast]
-  rw [← hc, ← Complex.ofReal_ratCast, ← Complex.ofReal_exp, ← Complex.ofReal_sub, Complex.norm_real,
-    Real.norm_eq_abs] at h
-  exact
-    h.trans
-      ((mul_le_mul_of_nonneg_right
-            (div_le_div_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) hx 60) (by norm_num only))
-            (by norm_num only)).trans
-        (by norm_num only [Nat.factorial]))
+  exact profile_exp_tick_error x hx
 
 /-- The pair coefficient's exact rational approximation. -/
 private def pairApprox (j : Fin 3) (s : ℚ) : ℚ :=
@@ -217,7 +194,7 @@ private theorem profile_quadratic_bounds_663 :
     profileApprox 2 ∈ Set.Icc (3.549579 + 1 / 10 ^ 12) (3.549580 - 1 / 10 ^ 12) := by decide +kernel
 
 /-- Evaluate the centered real quadratic coefficients using exact
-rational Taylor sums with the certified error. -/
+fixed-point exponentials with the certified error. -/
 private theorem profile_coeff_bounds :
     profileCoeff 0 ∈ Set.Icc (-9.917282) (-9.917281) ∧
       profileCoeff 1 ∈ Set.Icc (-5.446822) (-5.446821) ∧
