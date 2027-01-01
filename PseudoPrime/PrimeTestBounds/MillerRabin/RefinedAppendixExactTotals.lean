@@ -20,6 +20,30 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
+/-- With just one subcell the integer numerators stay on their original
+scale. Specialize the integer identity before evaluating the controls to
+avoid rational clipping and rescaling by powers of 128. -/
+private theorem unsplit_neg_cell (j : ℕ) (h : refinedAppendixDivisions j = 1) :
+    let v := refinedNegIntNumerators (refinedSplineControls j) 1 0
+    let D : ℚ := 6 * (10 ^ 15) ^ 2
+    (refinedNegCostRat j 0, refinedNegSlopesRat j 0, refinedNegMassRat j 0) =
+      ((v.1 : ℚ) / D, ((v.2.1.1 : ℚ) / D, (v.2.1.2 : ℚ) / D),
+        (v.2.2 : ℚ) / (72 * 10240 ^ 2 * (10 ^ 15) ^ 2)) := by
+  have he := refined_neg_int_numerators_eq (refinedSplineControls j) j 0 (refined_divisions_pos j)
+  simp only [h, Nat.cast_one, one_pow, mul_one] at he
+  exact he
+
+/-- Both origin numerators use the same four clipped controls. The mass
+numerator retains a factor of five for the final cancellation. -/
+private theorem origin_numerators :
+    let v :=
+      refinedNegIntNumerators
+        (63133706173457548083536370178480405, 63135521918439741270570670135080546,
+          63137337658093746726095595679475616, 63139153392409262845109844402159978)
+        1 0
+    (v.1, v.2.2) = (10666677068020051233915779, 5 * 50509143828480059785062496079039309) := by
+  decide +kernel
+
 /-- Exact rational curvature cost of the last negative cell. -/
 theorem refined_neg_origin_cost_certified
     (hcontrols :
@@ -27,9 +51,11 @@ theorem refined_neg_origin_cost_certified
         (63133706173457548083536370178480405, 63135521918439741270570670135080546,
           63137337658093746726095595679475616, 63139153392409262845109844402159978)) :
     refinedNegCostRat 66559 0 = 10666677068020051233915779 / 6000000000000000000000000000000 := by
-  unfold refinedNegCostRat refinedClipControlsRat
-  rw [refined_origin_divisions, hcontrols]
-  decide +kernel
+  have h := congrArg Prod.fst (unsplit_neg_cell 66559 refined_origin_divisions)
+  have hc := congrArg Prod.fst origin_numerators
+  dsimp only at h hc
+  rw [h, hcontrols, hc]
+  norm_num only [Int.cast_ofNat]
 
 /-- Exact absolute control mass of the last negative cell. -/
 theorem refined_neg_origin_mass_certified
@@ -39,16 +65,19 @@ theorem refined_neg_origin_mass_certified
           63137337658093746726095595679475616, 63139153392409262845109844402159978)) :
     refinedNegMassRat 66559 0 =
       50509143828480059785062496079039309 / 1509949440000000000000000000000000000000 := by
-  unfold refinedNegMassRat refinedClipControlsRat
-  rw [refined_origin_divisions, hcontrols]
-  decide +kernel
+  have h := congrArg (fun v ↦ v.2.2) (unsplit_neg_cell 66559 refined_origin_divisions)
+  have hm := congrArg Prod.snd origin_numerators
+  dsimp only at h hm
+  rw [h, hcontrols, hm]
+  norm_num only [Int.cast_mul, Int.cast_ofNat]
 
 /-- The reflected slope vanishes at the left boundary of the original support. -/
 theorem refined_neg_initial_slope : (refinedNegSlopesRat 0 0).1 = 0 := by
-  have h : refinedAppendixDivisions 0 = 1 := by decide +kernel
-  unfold refinedNegSlopesRat refinedClipControlsRat
-  rw [h, refined_spline_first_controls]
-  decide +kernel
+  have h₀ : refinedAppendixDivisions 0 = 1 := by decide +kernel
+  have h := congrArg (fun v ↦ v.2.1.1) (unsplit_neg_cell 0 h₀)
+  have hz : (refinedNegIntNumerators (0, 0, 0, 754651876 ^ 2) 1 0).2.1.1 = 0 := by decide +kernel
+  dsimp only at h
+  rw [h, refined_spline_first_controls, hz, Int.cast_zero, zero_div]
 
 /-- Restore the two support boundary terms omitted from the complete negative-parent sums. -/
 theorem refined_neg_totals_of_parent_sums {curv jumps mass : ℚ}
