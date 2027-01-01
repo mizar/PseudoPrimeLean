@@ -17,6 +17,7 @@ import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleGammaUniform
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleTailBudget
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleTailBounds
 import all PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleResidualProfile
+import PseudoPrime.PrimeTestBounds.MillerRabin.GaussianMiddleCostBoxes
 
 /-! # K141 direct residual endpoint bounds -/
 
@@ -27,57 +28,50 @@ private noncomputable def k141Profiles : Fin 2 → Polynomial ℝ :=
   middleRatProfiles 2 (7 / 2) (middleK141Scale : ℝ) (middleK141Profile.map (Rat.castHom ℝ))
     ((middleMomentPoly middleK141Profile (5 / 2) 0).map (Rat.castHom ℝ))
 
-/-- Divide a candidate row by its common content. The kernel checks all
-coefficients of the reduced row by cross multiplication below. -/
-private meta def reduceCostRow (r : PolyRow) : ℤ × Array ℤ :=
-  let content : ℕ := r.nums.foldl (fun d a ↦ Nat.gcd d a.natAbs) r.den.natAbs
-  let g : ℤ := content
-  (r.den / g, r.nums.map (· / g))
+/-- The exact translated rows are used once, to certify coarse intervals
+for both K141 profiles. Subsequent comparisons only need the enclosure. -/
+private def sourceRows : PolyRow × PolyRow :=
+  middleInputRows BData 31 20 5 3 2 middleK141Scale
 
-local elab "reducedCostRows%" : term => do
+local elab "costTicks141%" : term => do
   let rows := middleInputRows BData 31 20 5 3 2 middleK141Scale
-  return Lean.toExpr (reduceCostRow rows.1, reduceCostRow rows.2)
+  let ticks (r : PolyRow) (e : ℕ) :=
+    Array.ofFn fun i : Fin 32 ↦ r.num i.val * 6 ^ i.val / (r.den * 2 ^ e)
+  return Lean.toExpr (ticks rows.1 54, ticks rows.2 38)
 
-/-- Store the reduced integer rows for the K141 expansion at 20. The
-endpoint and curvature tests use these same coefficients at all offsets. -/
-private def costRows : PolyRow × PolyRow :=
-  let data : (ℤ × Array ℤ) × (ℤ × Array ℤ) := reducedCostRows%
-  (⟨data.1.1, data.1.2⟩, ⟨data.2.1, data.2.2⟩)
+/-- After dividing the local coordinate by six, store lower ticks in
+units of `2^54` and `2^38`. The first exponential decays faster and
+admits a coarser grid. Check a full tick of uncertainty for both costs. -/
+private def costRows : CostBox × CostBox :=
+  let data : Array ℤ × Array ℤ := costTicks141%
+  (⟨2 ^ 54, data.1⟩, ⟨2 ^ 38, data.2⟩)
 
-/-- Both reduced integer rows have positive common denominators. -/
-private theorem cost_rows_pos : 0 < costRows.1.den ∧ 0 < costRows.2.den := by decide +kernel
+/-- Clear both denominators and verify the two sides at each of the
+32 coefficients, independently of the code that generated the ticks. -/
+private theorem cost_rows_check :
+    costRows.1.check 31 sourceRows.1 = true ∧ costRows.2.check 31 sourceRows.2 = true := by
+  decide +kernel
 
-/-- Check both rows once against the original translation and moment
-formula. Positive denominators turn the integer checks into polynomial identities. -/
-private theorem cost_rows_poly :
-    let a := middleInputRows BData 31 20 5 3 2 middleK141Scale
-    costRows.1.poly 31 = a.1.poly 31 ∧ costRows.2.poly 31 = a.2.poly 31 := by
+/-- Both local boxes cover the exact profiles translated to 20. The
+coefficient certificates serve every endpoint and every curvature check. -/
+private theorem cost_rows_cover :
+    costRows.1.Encloses 31 (k141Profiles 0) 20 ∧ costRows.2.Encloses 31 (k141Profiles 1) 20 := by
   have hp :=
     middle_input_rows_pos BData 31 20 5 3 2 middleK141Scale (by decide) (by decide) (by decide)
-  have checks :
-      let a := middleInputRows BData 31 20 5 3 2 middleK141Scale
-      costRows.1.matches 31 a.1 = true ∧ costRows.2.matches 31 a.2 = true := by
-    decide +kernel
-  exact
-    ⟨PolyRow.poly_eq_of_matches cost_rows_pos.1.ne' hp.1.ne' checks.1,
-      PolyRow.poly_eq_of_matches cost_rows_pos.2.ne' hp.2.ne' checks.2⟩
-
-/-- At every real offset, each reduced row gives its analytic K141 profile.
-Use the coefficient identities before evaluating at the offset. -/
-private theorem cost_rows_eval (t : ℝ) :
-    ((costRows.1.poly 31).map (Rat.castHom ℝ)).eval t = (k141Profiles 0).eval (t + 20) ∧
-      ((costRows.2.poly 31).map (Rat.castHom ℝ)).eval t = (k141Profiles 1).eval (t + 20) := by
-  rw [cost_rows_poly.1, cost_rows_poly.2]
-  have hi :=
+  have he (t : ℝ) :=
     middle_input_rows_eval BData 31 20 5 3 2 middleK141Scale (by decide) (by decide) (by decide)
       (by decide) t
-  norm_num only [Rat.cast_add, Rat.cast_div, Rat.cast_ofNat] at hi
-  simpa only [k141Profiles, middleK141Profile] using hi
+  norm_num only [Rat.cast_add, Rat.cast_div, Rat.cast_ofNat] at he
+  refine
+    ⟨CostBox.encloses_of_check (by decide +kernel) hp.1 cost_rows_check.1 ?_,
+      CostBox.encloses_of_check (by decide +kernel) hp.2 cost_rows_check.2 ?_⟩
+  · exact fun t ↦ by simpa only [k141Profiles, middleK141Profile, sourceRows] using (he t).1
+  · exact fun t ↦ by simpa only [k141Profiles, middleK141Profile, sourceRows] using (he t).2
 
 /-- The K141 endpoint residue computed at local offset `u / d`. -/
 private def endpointValueAt (u : ℤ) (d j k l : ℕ) : ℚ :=
   middleEndpointLower (7215924929 / 10 ^ 10 - 3 / 8 / (519674416 / 10 ^ 9)) (61 / 1000)
-    ((u : ℚ) / d + 20) (middleRowUpper costRows.1 31 u d) (middleRowUpper costRows.2 31 u d) j k l
+    ((u : ℚ) / d + 20) (costRows.1.upper 31 u d) (costRows.2.upper 31 u d) j k l
 
 /-- The rational K141 endpoint computation transfers to its analytic residual. -/
 private theorem endpoint_le_at (u : ℤ) (d j k l : ℕ) (hd : 0 < d)
@@ -90,15 +84,10 @@ private theorem endpoint_le_at (u : ℤ) (d j k l : ℕ) (hd : 0 < d)
         (middleRatProfiles 2 (7 / 2) (middleK141Scale : ℝ) (middleK141Profile.map (Rat.castHom ℝ))
           ((middleMomentPoly middleK141Profile (5 / 2) 0).map (Rat.castHom ℝ)))
         ((u : ℝ) / d + 20) := by
-  have hi := cost_rows_eval ((u : ℝ) / d)
-  have hu := middle_row_upper_le costRows.1 31 u d cost_rows_pos.1 (Int.natCast_pos.mpr hd) hi.1
-  have hv := middle_row_upper_le costRows.2 31 u d cost_rows_pos.2 (Int.natCast_pos.mpr hd) hi.2
-  have hU : 0 ≤ middleRowUpper costRows.1 31 u d :=
-    div_nonneg (Int.cast_nonneg_iff.mpr (le_max_left _ _))
-      (Int.cast_nonneg_iff.mpr cost_rows_pos.1.le)
-  have hV : 0 ≤ middleRowUpper costRows.2 31 u d :=
-    div_nonneg (Int.cast_nonneg_iff.mpr (le_max_left _ _))
-      (Int.cast_nonneg_iff.mpr cost_rows_pos.2.le)
+  have hu := CostBox.upper_le cost_rows_cover.1 u d (Int.natCast_pos.mpr hd)
+  have hv := CostBox.upper_le cost_rows_cover.2 u d (Int.natCast_pos.mpr hd)
+  have hU := CostBox.upper_nonneg cost_rows_cover.1 u d
+  have hV := CostBox.upper_nonneg cost_rows_cover.2 u d
   have hx : (((u : ℚ) / d + 20 : ℚ) : ℝ) = (u : ℝ) / d + 20 := by
     simp only [Rat.cast_add, Rat.cast_div, Rat.cast_intCast, Rat.cast_natCast, Rat.cast_ofNat]
   have h :=
@@ -125,10 +114,56 @@ private theorem endpoint_le (u : ℤ) (j k l : ℕ) (hj : (j : ℝ) / 80 = ((u :
         ((u : ℝ) / 2 + 20) :=
   endpoint_le_at u 2 j k l (by decide) hj hk hl hkp hlp
 
+/-- The tightest lower bound used at offset 0/40 in the K141 cells. -/
+private theorem endpoint_check_0 : (-15 : ℚ) ≤ endpointValue 0 800 3200 2400 := by decide +kernel
+
+/-- The tightest lower bound used at offset 80/40 in the K141 cells. -/
+private theorem endpoint_check_80 : (-151 / 10 : ℚ) ≤ endpointValue 4 880 3520 2640 := by
+  decide +kernel
+
+/-- The tightest lower bound used at offset 100/40 in the K141 cells. -/
+private theorem endpoint_check_100 : (-15 : ℚ) ≤ endpointValue 5 900 3600 2700 := by decide +kernel
+
+/-- The tightest lower bound used at offset 120/40 in the K141 cells. -/
+private theorem endpoint_check_120 : (-151 / 10 : ℚ) ≤ endpointValue 6 920 3680 2760 := by
+  decide +kernel
+
+/-- The tightest lower bound used at offset 122/40 in the K141 cells. -/
+private theorem endpoint_check_122 : (-151 / 10 : ℚ) ≤ endpointValueAt 122 40 922 3688 2766 := by
+  decide +kernel
+
+/-- The tightest lower bound used at offset 129/40 in the K141 cells. -/
+private theorem endpoint_check_129 : (-153 / 10 : ℚ) ≤ endpointValueAt 129 40 929 3716 2787 := by
+  decide +kernel
+
+/-- The tightest lower bound used at offset 134/40 in the K141 cells. -/
+private theorem endpoint_check_134 : (-154 / 10 : ℚ) ≤ endpointValueAt 134 40 934 3736 2802 := by
+  decide +kernel
+
+/-- The tightest lower bound used at offset 135/40 in the K141 cells. -/
+private theorem endpoint_check_135 : (-153 / 10 : ℚ) ≤ endpointValueAt 135 40 935 3740 2805 := by
+  decide +kernel
+
+/-- The tightest lower bound used at offset 138/40 in the K141 cells. -/
+private theorem endpoint_check_138 : (-384 / 25 : ℚ) ≤ endpointValueAt 138 40 938 3752 2814 := by
+  decide +kernel
+
+/-- The tightest lower bound used at offset 139/40 in the K141 cells. -/
+private theorem endpoint_check_139 : (-384 / 25 : ℚ) ≤ endpointValueAt 139 40 939 3756 2817 := by
+  decide +kernel
+
+/-- The tightest lower bound used at offset 140/40 in the K141 cells. -/
+private theorem endpoint_check_140 : (-154 / 10 : ℚ) ≤ endpointValueAt 140 40 940 3760 2820 := by
+  decide +kernel
+
+/-- The tightest lower bound used at offset 141/40 in the K141 cells. -/
+private theorem endpoint_check_141 :
+    (-15397 / 1000 : ℚ) ≤ endpointValueAt 141 40 941 3764 2823 := by decide +kernel
+
 /-- Total curvature cap at the right local offset, using the left grid indices. -/
 private def curvatureValue (u : ℤ) (j k : ℕ) : ℚ :=
-  middleCurvUpper costRows.1 31 4 2 u 2 / middleTailExpDen j +
-    middleCurvUpper costRows.2 31 3 2 u 2 / middleTailExpDen k
+  costRows.1.curvUpper 31 4 2 u 2 / middleTailExpDen j +
+    costRows.2.curvUpper 31 3 2 u 2 / middleTailExpDen k
 
 /-- Transfer the K141 integer comparisons to the signed residual curvature. -/
 private theorem curvature_le {x l : ℝ} (u : ℤ) (j k : ℕ) (hu : 0 ≤ u) (hx : 20 ≤ x) (hl : l ≤ x)
@@ -140,14 +175,11 @@ private theorem curvature_le {x l : ℝ} (u : ℤ) (j k : ℕ) (hu : 0 ≤ u) (h
   have hl' : l ≤ x - 20 + 20 := by rwa [sub_add_cancel]
   have ht := sub_nonneg.mpr hx
   have h₀ :=
-    middle_row_decay_curv_le costRows.1 31 4 2 u 2 j cost_rows_pos.1 (by decide) (by decide) hu
-      (by decide) ht hxu hl'
-      (by simpa only [Int.cast_ofNat, show (4 / 2 : ℝ) = 2 by norm_num only] using hj) hjp
-      (fun t ↦ (cost_rows_eval t).1)
+    CostBox.decay_curv_le cost_rows_cover.1 4 2 u 2 j (by decide) (by decide) hu (by decide) ht hxu
+      hl' (by simpa only [Int.cast_ofNat, show (4 / 2 : ℝ) = 2 by norm_num only] using hj) hjp
   have h₁ :=
-    middle_row_decay_curv_le costRows.2 31 3 2 u 2 k cost_rows_pos.2 (by decide) (by decide) hu
-      (by decide) ht hxu hl' (by simpa only [Int.cast_ofNat] using hk) hkp
-      (fun t ↦ (cost_rows_eval t).2)
+    CostBox.decay_curv_le cost_rows_cover.2 3 2 u 2 k (by decide) (by decide) hu (by decide) ht hxu
+      hl' (by simpa only [Int.cast_ofNat] using hk) hkp
   have h :=
     gaussian_mid_curv_le_decay
       (show 7215924929 / 10 ^ 10 - 3 / 8 / gaussianDirectScale ≤ 0 by
@@ -162,10 +194,17 @@ private theorem curvature_le {x l : ℝ} (u : ℤ) (j k : ℕ) (hu : 0 ≤ u) (h
   rw [curvatureValue, Rat.cast_add]
   linarith only [h, h₀, h₁]
 
-/-- The two K141 cells each have signed curvature at most two. -/
-private theorem curvature_checks :
-    curvatureValue 5 3200 2400 ≤ 2 ∧ curvatureValue 10 3600 2700 ≤ 2 := by
-  constructor <;> decide +kernel
+/-- The curvature cap on the K141 cell ending at local offset 5/2. -/
+private theorem curvature_check_5 : curvatureValue 5 3200 2400 ≤ 2 := by decide +kernel
+
+/-- The curvature cap on the K141 cell ending at local offset 7/2. -/
+private theorem curvature_check_7 : curvatureValue 7 3680 2760 ≤ 2 := by decide +kernel
+
+/-- The curvature cap on the K141 cell ending at local offset 8/2. -/
+private theorem curvature_check_8 : curvatureValue 8 3680 2760 ≤ 2 := by decide +kernel
+
+/-- The curvature cap on the K141 cell ending at local offset 10/2. -/
+private theorem curvature_check_10 : curvatureValue 10 3600 2700 ≤ 2 := by decide +kernel
 
 /-- The tighter rational endpoint bounds and the first curvature bound
 give a residual of at least minus 133/8 throughout the first K141 cell. -/
@@ -183,10 +222,8 @@ private theorem k141_first_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (20 : ℝ) 
   have h₁ :=
     endpoint_le 5 900 3600 2700 (by norm_num only) (by norm_num only) (by norm_num only)
       (by decide +kernel) (by decide +kernel)
-  have h₀' :=
-    (Rat.cast_le (K := ℝ)).mpr (by decide +kernel : (-15 : ℚ) ≤ endpointValue 0 800 3200 2400)
-  have h₁' :=
-    (Rat.cast_le (K := ℝ)).mpr (by decide +kernel : (-15 : ℚ) ≤ endpointValue 5 900 3600 2700)
+  have h₀' := (Rat.cast_le (K := ℝ)).mpr endpoint_check_0
+  have h₁' := (Rat.cast_le (K := ℝ)).mpr endpoint_check_100
   have hleft : -15 ≤ f 20 := by
     dsimp only [f, s, k141Profiles]
     norm_num only [Rat.cast_neg, Rat.cast_ofNat, Int.cast_zero, zero_div, zero_add] at h₀ h₀' ⊢
@@ -196,7 +233,7 @@ private theorem k141_first_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (20 : ℝ) 
     norm_num only [Rat.cast_neg, Rat.cast_ofNat, Int.cast_ofNat] at h₁ h₁' ⊢
     exact h₁'.trans h₁
   have hcurv (t : ℝ) (ht : t ∈ Set.Ioo (20 : ℝ) (45 / 2)) := by
-    have hb₀ : (curvatureValue 5 3200 2400 : ℝ) ≤ 2 := by exact_mod_cast curvature_checks.1
+    have hb₀ : (curvatureValue 5 3200 2400 : ℝ) ≤ 2 := by exact_mod_cast curvature_check_5
     exact
       (curvature_le 5 3200 2400 (by decide) ht.1.le ht.1.le
             (by
@@ -231,12 +268,10 @@ private theorem k141_transition_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (22 : 
   have h₂ :=
     endpoint_le 6 920 3680 2760 (by norm_num only) (by norm_num only) (by norm_num only)
       (by decide +kernel) (by decide +kernel)
-  have h₀' :=
-    (Rat.cast_le (K := ℝ)).mpr (by decide +kernel : (-151 / 10 : ℚ) ≤ endpointValue 4 880 3520 2640)
+  have h₀' := (Rat.cast_le (K := ℝ)).mpr endpoint_check_80
   have h₁' :=
-    (Rat.cast_le (K := ℝ)).mpr (by decide +kernel : (-151 / 10 : ℚ) ≤ endpointValue 5 900 3600 2700)
-  have h₂' :=
-    (Rat.cast_le (K := ℝ)).mpr (by decide +kernel : (-151 / 10 : ℚ) ≤ endpointValue 6 920 3680 2760)
+    (Rat.cast_le (K := ℝ)).mpr ((by norm_num only : (-151 / 10 : ℚ) ≤ -15).trans endpoint_check_100)
+  have h₂' := (Rat.cast_le (K := ℝ)).mpr endpoint_check_120
   have hh₀ : -151 / 10 ≤ f 22 := by
     dsimp only [f, s, k141Profiles]
     norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat] at h₀ h₀' ⊢
@@ -252,7 +287,7 @@ private theorem k141_transition_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (22 : 
   change -76 / 5 ≤ f x
   by_cases h : x ≤ 45 / 2
   · have hcurv (t : ℝ) (ht : t ∈ Set.Ioo (22 : ℝ) (45 / 2)) := by
-      have hb : (curvatureValue 5 3200 2400 : ℝ) ≤ 2 := by exact_mod_cast curvature_checks.1
+      have hb : (curvatureValue 5 3200 2400 : ℝ) ≤ 2 := by exact_mod_cast curvature_check_5
       have ht₀ : 20 ≤ t := by linarith only [ht.1]
       exact
         (curvature_le 5 3200 2400 (by decide) ht₀ ht₀
@@ -265,7 +300,7 @@ private theorem k141_transition_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (22 : 
         (fun t _ ↦ hf t) (fun t _ ↦ hg t) hcurv hh₀ hh₁
     linarith only [he]
   · have hcurv (t : ℝ) (ht : t ∈ Set.Ioo (45 / 2 : ℝ) 23) := by
-      have hb : (curvatureValue 10 3600 2700 : ℝ) ≤ 2 := by exact_mod_cast curvature_checks.2
+      have hb : (curvatureValue 10 3600 2700 : ℝ) ≤ 2 := by exact_mod_cast curvature_check_10
       have ht₀ : 20 ≤ t := by linarith only [ht.1]
       exact
         (curvature_le 10 3600 2700 (by decide) ht₀ ht.1.le
@@ -295,11 +330,8 @@ private theorem k141_short_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (23 : ℝ) 
   have hright :=
     endpoint_le_at 122 40 922 3688 2766 (by decide) (by norm_num only) (by norm_num only)
       (by norm_num only) (by decide +kernel) (by decide +kernel)
-  have hl :=
-    (Rat.cast_le (K := ℝ)).mpr (by decide +kernel : (-151 / 10 : ℚ) ≤ endpointValue 6 920 3680 2760)
-  have hr :=
-    (Rat.cast_le (K := ℝ)).mpr
-      (by decide +kernel : (-151 / 10 : ℚ) ≤ endpointValueAt 122 40 922 3688 2766)
+  have hl := (Rat.cast_le (K := ℝ)).mpr endpoint_check_120
+  have hr := (Rat.cast_le (K := ℝ)).mpr endpoint_check_122
   have hl' : -151 / 10 ≤ f 23 := by
     dsimp only [f, s, k141Profiles]
     norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat] at hl hleft ⊢
@@ -310,8 +342,7 @@ private theorem k141_short_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (23 : ℝ) 
       Nat.cast_ofNat] at hr hright ⊢
     exact hr.trans hright
   have hcurv (t : ℝ) (ht : t ∈ Set.Ioo (23 : ℝ) (461 / 20)) := by
-    have hk : (curvatureValue 7 3680 2760 : ℝ) ≤ 2 := by
-      exact_mod_cast (show curvatureValue 7 3680 2760 ≤ 2 by decide +kernel)
+    have hk : (curvatureValue 7 3680 2760 : ℝ) ≤ 2 := by exact_mod_cast curvature_check_7
     exact
       (curvature_le 7 3680 2760 (by decide) (by linarith only [ht.1]) ht.1.le
             (by
@@ -342,10 +373,9 @@ private theorem k141_final_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (23 : ℝ) 
     endpoint_le_at 129 40 929 3716 2787 (by decide) (by norm_num only) (by norm_num only)
       (by norm_num only) (by decide +kernel) (by decide +kernel)
   have hl :=
-    (Rat.cast_le (K := ℝ)).mpr (by decide +kernel : (-153 / 10 : ℚ) ≤ endpointValue 6 920 3680 2760)
-  have hr :=
     (Rat.cast_le (K := ℝ)).mpr
-      (by decide +kernel : (-153 / 10 : ℚ) ≤ endpointValueAt 129 40 929 3716 2787)
+      ((by norm_num only : (-153 / 10 : ℚ) ≤ -151 / 10).trans endpoint_check_120)
+  have hr := (Rat.cast_le (K := ℝ)).mpr endpoint_check_129
   have hl' : -153 / 10 ≤ f 23 := by
     dsimp only [f, s, k141Profiles]
     norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat] at hl hleft ⊢
@@ -356,8 +386,7 @@ private theorem k141_final_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (23 : ℝ) 
       Nat.cast_ofNat] at hr hright ⊢
     exact hr.trans hright
   have hcurv (t : ℝ) (ht : t ∈ Set.Ioo (23 : ℝ) (929 / 40)) := by
-    have hk : (curvatureValue 7 3680 2760 : ℝ) ≤ 2 := by
-      exact_mod_cast (show curvatureValue 7 3680 2760 ≤ 2 by decide +kernel)
+    have hk : (curvatureValue 7 3680 2760 : ℝ) ≤ 2 := by exact_mod_cast curvature_check_7
     exact
       (curvature_le 7 3680 2760 (by decide) (by linarith only [ht.1]) ht.1.le
             (by
@@ -388,10 +417,9 @@ private theorem k141_gamma_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (23 : ℝ) 
     endpoint_le_at 135 40 935 3740 2805 (by decide) (by norm_num only) (by norm_num only)
       (by norm_num only) (by decide +kernel) (by decide +kernel)
   have hl :=
-    (Rat.cast_le (K := ℝ)).mpr (by decide +kernel : (-153 / 10 : ℚ) ≤ endpointValue 6 920 3680 2760)
-  have hr :=
     (Rat.cast_le (K := ℝ)).mpr
-      (by decide +kernel : (-153 / 10 : ℚ) ≤ endpointValueAt 135 40 935 3740 2805)
+      ((by norm_num only : (-153 / 10 : ℚ) ≤ -151 / 10).trans endpoint_check_120)
+  have hr := (Rat.cast_le (K := ℝ)).mpr endpoint_check_135
   have hl' : -153 / 10 ≤ f 23 := by
     dsimp only [f, s, k141Profiles]
     norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat] at hl hleft ⊢
@@ -402,8 +430,7 @@ private theorem k141_gamma_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (23 : ℝ) 
       Nat.cast_ofNat] at hr hright ⊢
     exact hr.trans hright
   have hcurv (t : ℝ) (ht : t ∈ Set.Ioo (23 : ℝ) (935 / 40)) := by
-    have hk : (curvatureValue 7 3680 2760 : ℝ) ≤ 2 := by
-      exact_mod_cast (show curvatureValue 7 3680 2760 ≤ 2 by decide +kernel)
+    have hk : (curvatureValue 7 3680 2760 : ℝ) ≤ 2 := by exact_mod_cast curvature_check_7
     exact
       (curvature_le 7 3680 2760 (by decide) (by linarith only [ht.1]) ht.1.le
             (by
@@ -433,12 +460,8 @@ private theorem k141_last_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (467 / 20 : 
   have hright :=
     endpoint_le_at 140 40 940 3760 2820 (by decide) (by norm_num only) (by norm_num only)
       (by norm_num only) (by decide +kernel) (by decide +kernel)
-  have hl :=
-    (Rat.cast_le (K := ℝ)).mpr
-      (by decide +kernel : (-154 / 10 : ℚ) ≤ endpointValueAt 134 40 934 3736 2802)
-  have hr :=
-    (Rat.cast_le (K := ℝ)).mpr
-      (by decide +kernel : (-154 / 10 : ℚ) ≤ endpointValueAt 140 40 940 3760 2820)
+  have hl := (Rat.cast_le (K := ℝ)).mpr endpoint_check_134
+  have hr := (Rat.cast_le (K := ℝ)).mpr endpoint_check_140
   have hl' : -154 / 10 ≤ f (467 / 20) := by
     dsimp only [f, s, k141Profiles]
     norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat,
@@ -450,8 +473,7 @@ private theorem k141_last_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (467 / 20 : 
       Nat.cast_ofNat] at hr hright ⊢
     exact hr.trans hright
   have hcurv (t : ℝ) (ht : t ∈ Set.Ioo (467 / 20 : ℝ) (47 / 2)) := by
-    have hk : (curvatureValue 7 3680 2760 : ℝ) ≤ 2 := by
-      exact_mod_cast (show curvatureValue 7 3680 2760 ≤ 2 by decide +kernel)
+    have hk : (curvatureValue 7 3680 2760 : ℝ) ≤ 2 := by exact_mod_cast curvature_check_7
     exact
       (curvature_le (x := t) (l := 23) 7 3680 2760 (by decide) (by linarith only [ht.1])
             (by linarith only [ht.1])
@@ -1282,10 +1304,8 @@ private theorem k141_edge_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (939 / 40 : 
       (by norm_num only) (by decide +kernel) (by decide +kernel)
   have hl :=
     (Rat.cast_le (K := ℝ)).mpr
-      (by decide +kernel : (-15397 / 1000 : ℚ) ≤ endpointValueAt 139 40 939 3756 2817)
-  have hr :=
-    (Rat.cast_le (K := ℝ)).mpr
-      (by decide +kernel : (-15397 / 1000 : ℚ) ≤ endpointValueAt 141 40 941 3764 2823)
+      ((by norm_num only : (-15397 / 1000 : ℚ) ≤ -384 / 25).trans endpoint_check_139)
+  have hr := (Rat.cast_le (K := ℝ)).mpr endpoint_check_141
   have hl' : -15397 / 1000 ≤ f (939 / 40) := by
     dsimp only [f, s, k141Profiles]
     norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat,
@@ -1297,8 +1317,7 @@ private theorem k141_edge_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (939 / 40 : 
       Nat.cast_ofNat] at hr hright ⊢
     exact hr.trans hright
   have hcurv (t : ℝ) (ht : t ∈ Set.Ioo (939 / 40 : ℝ) (941 / 40)) := by
-    have hk : (curvatureValue 8 3680 2760 : ℝ) ≤ 2 := by
-      exact_mod_cast (show curvatureValue 8 3680 2760 ≤ 2 by decide +kernel)
+    have hk : (curvatureValue 8 3680 2760 : ℝ) ≤ 2 := by exact_mod_cast curvature_check_8
     exact
       (curvature_le (x := t) (l := 23) 8 3680 2760 (by decide) (by linarith only [ht.1])
             (by linarith only [ht.1])
@@ -1560,12 +1579,8 @@ private theorem k141_upper_tail_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (469 /
   have hright :=
     endpoint_le_at 139 40 939 3756 2817 (by decide) (by norm_num only) (by norm_num only)
       (by norm_num only) (by decide +kernel) (by decide +kernel)
-  have hl :=
-    (Rat.cast_le (K := ℝ)).mpr
-      (by decide +kernel : (-384 / 25 : ℚ) ≤ endpointValueAt 138 40 938 3752 2814)
-  have hr :=
-    (Rat.cast_le (K := ℝ)).mpr
-      (by decide +kernel : (-384 / 25 : ℚ) ≤ endpointValueAt 139 40 939 3756 2817)
+  have hl := (Rat.cast_le (K := ℝ)).mpr endpoint_check_138
+  have hr := (Rat.cast_le (K := ℝ)).mpr endpoint_check_139
   have hl' : -384 / 25 ≤ f (469 / 20) := by
     dsimp only [f, s, k141Profiles]
     norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_ofNat, Int.cast_ofNat,
@@ -1577,8 +1592,7 @@ private theorem k141_upper_tail_residual_ge {x : ℝ} (hx : x ∈ Set.Icc (469 /
       Nat.cast_ofNat] at hr hright ⊢
     exact hr.trans hright
   have hcurv (t : ℝ) (ht : t ∈ Set.Ioo (469 / 20 : ℝ) (939 / 40)) := by
-    have hk : (curvatureValue 7 3680 2760 : ℝ) ≤ 2 := by
-      exact_mod_cast (show curvatureValue 7 3680 2760 ≤ 2 by decide +kernel)
+    have hk : (curvatureValue 7 3680 2760 : ℝ) ≤ 2 := by exact_mod_cast curvature_check_7
     exact
       (curvature_le (x := t) (l := 23) 7 3680 2760 (by decide) (by linarith only [ht.1])
             (by linarith only [ht.1])
