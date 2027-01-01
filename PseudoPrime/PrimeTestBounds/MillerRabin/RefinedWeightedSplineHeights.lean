@@ -19,126 +19,85 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-private def refinedSampleWeightEnd (k : ℕ) : ℚ :=
-  max 0 ((256 * ((k : ℚ) + 3) + 3) / 40960 - 13 / 8)
+/-- The last piece has index 41 on the exponent grid. Monotonicity
+bounds every input to the eighth power by a nonnegative integer. -/
+private theorem weight_index_le {k : ℕ} (hk : k < 518) : refinedWeightIndex k ≤ 41 := by
+  have h := Nat.sub_le_sub_right (Nat.mul_le_mul_left 5 (Nat.le_of_lt_succ hk)) 1253
+  exact (Nat.div_le_div_right h (c := 32)).trans (by decide)
 
-private def refinedSampleWeightedCap (k : ℕ) : ℚ :=
-  2 * 10 ^ 15 * (1 - refinedSampleWeightEnd k / 16) ^ 16 - 1 / 2
+/-- The rounded grid index covers the end of its cubic piece. The
+remainder modulo 32 is at most 31, including at a grid boundary. -/
+private theorem weight_index_covers (k : ℕ) : 5 * k ≤ 32 * refinedWeightIndex k + 1284 := by
+  have hr := Nat.mod_lt (5 * k - 1253) (by decide : 0 < 32)
+  have hs : 5 * k ≤ 5 * k - 1253 + 1253 := Nat.sub_le_iff_le_add.mp le_rfl
+  unfold refinedWeightIndex
+  linarith only [hs, Nat.le_of_lt_succ hr, Nat.div_add_mod (5 * k - 1253) 32]
 
-private def refinedWeightedControlCap (k : ℕ) : Prop :=
-  let r := refinedCubicControls k 0 3
-  let c := refinedSampleWeightedCap k
-  |r.1| ≤ c ∧ |r.2.1| ≤ c ∧ |r.2.2.1| ≤ c ∧ |r.2.2.2| ≤ c
+/-- For each admissible sample the grid index divided by 25 bounds
+its exponent, by the right endpoint of the interpolation coordinate. -/
+private theorem weight_exponent_le {i : ℕ} (hi : 0 < i) (hm : i ≤ 66560) :
+    (i : ℝ) / 20480 - 13 / 8 ≤ (refinedWeightIndex (refinedCubicPieceIndex i) : ℝ) / 25 := by
+  let k := refinedCubicPieceIndex i
+  have hx : 2 * (i : ℤ) - 1 - 256 * k ≤ 3 * 256 := (refined_piece_position hi hm).2
+  have hu : 2 * (i : ℝ) - 1 - 256 * k ≤ 3 * 256 := by exact_mod_cast hx
+  have he : 5 * (k : ℝ) ≤ 32 * (refinedWeightIndex k : ℝ) + 1284 := by
+    exact_mod_cast weight_index_covers k
+  linarith only [hu, he]
 
-private instance (k : ℕ) : Decidable (refinedWeightedControlCap k) := by
-  unfold refinedWeightedControlCap
-  infer_instance
+/-- Dividing down in the knot units suffices: multiplying by 1000
+and normalizing by 10^15 leaves the required eighth-power bound. -/
+private theorem weight_limit_le {k : ℕ} (hk : k < 518) :
+    1000 * (refinedWeightLimit k : ℝ) / 10 ^ 15 ≤
+      2 * (1 - ((refinedWeightIndex k : ℝ) / 25) / 8) ^ 8 := by
+  have he := (weight_index_le hk).trans (by decide : 41 ≤ 200)
+  have h₀ : refinedWeightLimit k * 1280000 ≤ (200 - refinedWeightIndex k) ^ 8 :=
+    Nat.div_mul_le_self _ _
+  have h : (refinedWeightLimit k : ℝ) * 1280000 ≤ ((200 - refinedWeightIndex k : ℕ) : ℝ) ^ 8 := by
+    exact_mod_cast h₀
+  rw [Nat.cast_sub he, Nat.cast_ofNat] at h
+  calc
+    _ = 2 * ((refinedWeightLimit k : ℝ) * 1280000 / 200 ^ 8) := by ring
+    _ ≤ 2 * ((200 - (refinedWeightIndex k : ℝ)) ^ 8 / 200 ^ 8) :=
+      mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right h (by norm_num only)) (by norm_num only)
+    _ = _ := by
+      rw [← div_pow]
+      congr 2
+      ring
 
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap0 : ∀ i : Fin 32, refinedWeightedControlCap (0 + i.val) := by
-  decide +kernel
+/-- The weighted part of the joint certificate bounds the rounded
+sample. The upper interpolation limit reserved an entire knot unit. -/
+private theorem weighted_sample_abs {i : ℕ} (hi : 0 < i) (hm : i ≤ 66560) :
+    |(refinedSplineSample i : ℝ)| ≤ 1000 * (refinedWeightLimit (refinedCubicPieceIndex i) : ℝ) := by
+  let r : ℤ := refinedWeightLimit (refinedCubicPieceIndex i)
+  have h := refined_cubic_limits hi hm
+  have hz : ¬(i = 0 ∨ 289280 ≤ i) := not_or.mpr ⟨hi.ne', Nat.not_le.mpr (hm.trans_lt (by decide))⟩
+  rw [refinedSplineSample, ite_eq_right hz, ite_eq_left hm]
+  have ha : |refinedCubicSample i| ≤ 1000 * r := by
+    apply abs_le.mpr
+    constructor
+    · linarith only [h.1, le_max_right (-15000000000 : ℤ) (-r)]
+    · linarith only [h.2, min_le_right (1010000000000 : ℤ) (r - 1)]
+  dsimp only [r] at ha
+  exact_mod_cast ha
 
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap32 : ∀ i : Fin 32, refinedWeightedControlCap (32 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap64 : ∀ i : Fin 32, refinedWeightedControlCap (64 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap96 : ∀ i : Fin 32, refinedWeightedControlCap (96 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap128 : ∀ i : Fin 32, refinedWeightedControlCap (128 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap160 : ∀ i : Fin 32, refinedWeightedControlCap (160 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap192 : ∀ i : Fin 32, refinedWeightedControlCap (192 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap224 : ∀ i : Fin 32, refinedWeightedControlCap (224 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap256 : ∀ i : Fin 32, refinedWeightedControlCap (256 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap288 : ∀ i : Fin 32, refinedWeightedControlCap (288 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap320 : ∀ i : Fin 32, refinedWeightedControlCap (320 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap352 : ∀ i : Fin 32, refinedWeightedControlCap (352 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap384 : ∀ i : Fin 32, refinedWeightedControlCap (384 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap416 : ∀ i : Fin 32, refinedWeightedControlCap (416 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap448 : ∀ i : Fin 32, refinedWeightedControlCap (448 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap480 : ∀ i : Fin 32, refinedWeightedControlCap (480 + i.val) := by
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-private theorem weightedControlCap512 : ∀ i : Fin 6, refinedWeightedControlCap (512 + i.val) := by
-  decide +kernel
-
-private theorem allWeightedControlCaps (k : ℕ) (hk : k < 518) : refinedWeightedControlCap k := by
-  revert k
-  refine extendControlCaps weightedControlCap512 ?_
-  refine extendControlCaps weightedControlCap480 ?_
-  refine extendControlCaps weightedControlCap448 ?_
-  refine extendControlCaps weightedControlCap416 ?_
-  refine extendControlCaps weightedControlCap384 ?_
-  refine extendControlCaps weightedControlCap352 ?_
-  refine extendControlCaps weightedControlCap320 ?_
-  refine extendControlCaps weightedControlCap288 ?_
-  refine extendControlCaps weightedControlCap256 ?_
-  refine extendControlCaps weightedControlCap224 ?_
-  refine extendControlCaps weightedControlCap192 ?_
-  refine extendControlCaps weightedControlCap160 ?_
-  refine extendControlCaps weightedControlCap128 ?_
-  refine extendControlCaps weightedControlCap96 ?_
-  refine extendControlCaps weightedControlCap64 ?_
-  refine extendControlCaps weightedControlCap32 ?_
-  intro k hk
-  simpa only [Nat.zero_add] using weightedControlCap0 ⟨k, hk⟩
-
-private theorem weighted_of_end_bound {u E H : ℝ} (hE₀ : 0 ≤ E) (hE₁ : E < 16) (hu : u ≤ E)
-    (hH : |H| ≤ 2 * (1 - E / 16) ^ 16) : |H| * Real.exp u ≤ 2 := by
-  have ht : 0 < 1 - E / 16 := by linarith only [hE₁]
-  have ht' : 0 < (1 - E / 16) ^ 16 := pow_pos ht _
+/-- The elementary upper bound on exp(E / 8), raised to the eighth
+power, cancels the allowance for a sample with exponent at most E. -/
+private theorem weighted_of_end_bound {u E H : ℝ} (hE₀ : 0 ≤ E) (hE₁ : E < 8) (hu : u ≤ E)
+    (hH : |H| ≤ 2 * (1 - E / 8) ^ 8) : |H| * Real.exp u ≤ 2 := by
+  have ht : 0 < 1 - E / 8 := by linarith only [hE₁]
+  have ht' : 0 < (1 - E / 8) ^ 8 := pow_pos ht _
   have hex :=
     Real.exp_bound_div_one_sub_of_interval (div_nonneg hE₀ (by norm_num only))
-      (show E / 16 < 1 by linarith only [hE₁])
-  have hE : Real.exp E ≤ ((1 - E / 16) ^ 16)⁻¹ := by
-    have hm := pow_le_pow_left₀ (Real.exp_pos (E / 16)).le hex 16
+      (show E / 8 < 1 by linarith only [hE₁])
+  have hE : Real.exp E ≤ ((1 - E / 8) ^ 8)⁻¹ := by
+    have hm := pow_le_pow_left₀ (Real.exp_pos (E / 8)).le hex 8
     rw [← Real.exp_natCast_mul,
-      show (16 : ℕ) * (E / 16) = E by
+      show (8 : ℕ) * (E / 8) = E by
         norm_num only; ring,
       one_div, inv_pow] at hm
     exact hm
   calc
-    _ ≤ (2 * (1 - E / 16) ^ 16) * ((1 - E / 16) ^ 16)⁻¹ :=
+    _ ≤ (2 * (1 - E / 8) ^ 8) * ((1 - E / 8) ^ 8)⁻¹ :=
       mul_le_mul hH ((Real.exp_le_exp.mpr hu).trans hE) (Real.exp_pos u).le
         (mul_nonneg (by norm_num only) ht'.le)
     _ = 2 := mul_inv_cancel_right₀ ht'.ne' 2
@@ -146,57 +105,19 @@ private theorem weighted_of_end_bound {u E H : ℝ} (hE₀ : 0 ≤ E) (hE₁ : E
 /-- The rounded heights in the cubic region obey the exponential weight at their grid points. -/
 theorem refined_weighted_cubic_sample {i : ℕ} (hi : 0 < i) (hmax : i ≤ 66560) :
     |(refinedSplineSample i : ℝ) / 10 ^ 15| * Real.exp ((i : ℝ) / 20480 - 13 / 8) ≤ 2 := by
-  let k := refinedCubicPieceIndex i
-  let x : ℚ := (2 * (i : ℚ) - 1) / 256 - k
-  let E := refinedSampleWeightEnd k
-  have hk : k < 518 := by
-    unfold k refinedCubicPieceIndex
+  have hk : refinedCubicPieceIndex i < 518 := by
+    unfold refinedCubicPieceIndex
     rw [show refinedKnots.size = 521 by decide +kernel]
     exact (min_le_right _ _).trans_lt (by decide)
-  obtain ⟨hx₀, hx₁⟩ := refined_sample_piece_coordinate hi hmax
-  have hua : (i : ℚ) / 20480 - 13 / 8 ≤ E := by
-    refine le_trans ?_ (le_max_right _ _)
-    change (2 * (i : ℚ) - 1) / 256 - k ≤ 3 at hx₁
-    linarith only [hx₁]
-  have hE₀ : 0 ≤ E := le_max_left _ _
-  have hE₁ : E < 16 := by
-    have hkr : (k : ℚ) ≤ 517 := by exact_mod_cast (Nat.le_of_lt_succ hk)
-    apply max_lt (by norm_num only)
-    linarith only [hkr]
-  have hC := allWeightedControlCaps k hk
-  unfold refinedWeightedControlCap at hC
-  obtain ⟨ha, hb, hc, hd⟩ := hC
-  have hv :=
-    refined_cubic_piece_bounds (k := k) (lo := -refinedSampleWeightedCap k) (hi :=
-      refinedSampleWeightedCap k) (by norm_num only : (0 : ℚ) < 3) hx₀ hx₁
-      ⟨⟨(abs_le.mp ha).1, (abs_le.mp hb).1, (abs_le.mp hc).1, (abs_le.mp hd).1⟩,
-        ⟨(abs_le.mp ha).2, (abs_le.mp hb).2, (abs_le.mp hc).2, (abs_le.mp hd).2⟩⟩
-  have hval : |refinedCubicValue i| ≤ refinedSampleWeightedCap k := by
-    rw [refined_cubic_value_eq_piece]
-    exact abs_le.mpr hv
-  have hraw : |(refinedSplineSample i : ℚ)| ≤ 2 * 10 ^ 15 * (1 - E / 16) ^ 16 := by
-    calc
-      _ = |(refinedSplineSample i : ℚ) - refinedCubicValue i + refinedCubicValue i| :=
-        congrArg abs (sub_add_cancel _ _).symm
-      _ ≤ |(refinedSplineSample i : ℚ) - refinedCubicValue i| + |refinedCubicValue i| :=
-        abs_add_le _ _
-      _ ≤ _ := by
-        have hsum := add_le_add (refined_sample_cubic_error_le hi hmax) hval
-        dsimp only [refinedSampleWeightedCap, E] at hsum ⊢
-        linarith only [hsum]
-  have hreal : |(refinedSplineSample i : ℝ)| ≤ 2 * 10 ^ 15 * (1 - (E : ℝ) / 16) ^ 16 := by
-    exact_mod_cast hraw
-  have hur : (i : ℝ) / 20480 - 13 / 8 ≤ (E : ℝ) := by
-    simpa only [Rat.cast_sub, Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat] using
-      (Rat.cast_le (K := ℝ)).mpr hua
+  have he : (refinedWeightIndex (refinedCubicPieceIndex i) : ℝ) ≤ 41 := by
+    exact_mod_cast weight_index_le hk
   refine
-    weighted_of_end_bound (E := (E : ℝ)) (u := (i : ℝ) / 20480 - 13 / 8) (by exact_mod_cast hE₀)
-      (by exact_mod_cast hE₁) hur ?_
-  have hscale : (0 : ℝ) < 10 ^ 15 := by norm_num only
-  rw [abs_div, abs_of_nonneg hscale.le]
-  apply (div_le_iff₀ hscale).mpr
-  convert hreal using 1
-  ring
+    weighted_of_end_bound (div_nonneg (Nat.cast_nonneg _) (by norm_num only))
+      (by linarith only [he]) (weight_exponent_le hi hmax) ?_
+  rw [abs_div, abs_of_nonneg (by norm_num only : (0 : ℝ) ≤ 10 ^ 15)]
+  exact
+    (div_le_div_of_nonneg_right (weighted_sample_abs hi hmax) (by norm_num only)).trans
+      (weight_limit_le hk)
 
 private theorem decay_ratio_le_exp : (40959 / 40961 : ℝ) ≤ Real.exp (-(1 / 20480 : ℝ)) := by
   have h := (refined_pole_ratio_contains false).1

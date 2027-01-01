@@ -76,11 +76,11 @@ private theorem cubic_bracket_bound {lo hi a b c d q t : ℤ} (h : cubicBracket 
 /-- When a scaled numerator lies between the two bounds with strict upper
 inequality, either rounding choice stays in the closed interval. The third
 choice in a tie adds the parity of the quotient. -/
-private theorem sample_round_between {n d : ℤ} (hd : 0 < d) (hlo : -20000000000000 * d ≤ n)
-    (hhi : n < 1020000000000000 * d) (l u : Prop) [Decidable l] [Decidable u] :
+private theorem sample_round_between {n d lo hi : ℤ} (hd : 0 < d) (hlo : lo * d ≤ n)
+    (hhi : n < hi * d) (l u : Prop) [Decidable l] [Decidable u] :
     let a := n / d
     let z := if l then a else if u then a + 1 else a + a % 2
-    (-20000000000000 : ℤ) ≤ z ∧ z ≤ 1020000000000000 := by
+    lo ≤ z ∧ z ≤ hi := by
   have hl := (Int.le_ediv_iff_mul_le hd).mpr hlo
   have hu := (Int.ediv_lt_iff_lt_mul hd).mpr hhi
   have hl' := hl.trans (le_add_of_nonneg_right (zero_le_one : (0 : ℤ) ≤ 1))
@@ -103,19 +103,31 @@ private theorem scale_cubic_bounds {x s lo hi d : ℤ} (h : lo * d ≤ x ∧ x �
   exact
     ⟨hl.trans (mul_le_mul_of_nonneg_left h.1 hs), (mul_le_mul_of_nonneg_left h.2 hs).trans_lt hu⟩
 
-/-- Check the four integer controls of piece k in the original knot units.
-The interval provides slack for scaling and the final integer rounding. -/
+/-- Round the piece endpoint up to the next multiple of 1/25 in the
+exponent. Subtraction in the naturals also handles negative exponents. -/
+private def refinedWeightIndex (k : ℕ) : ℕ :=
+  (5 * k - 1253) / 32
+
+/-- A bound in the original knot units for each control of piece k.
+The denominator is 200^8 / (2 * 10^12), so a single integer division
+rounds the exponential allowance down. -/
+private def refinedWeightLimit (k : ℕ) : ℕ :=
+  (200 - refinedWeightIndex k) ^ 8 / 1280000
+
+/-- Check the intersection of the convolution and weighted intervals.
+Reserve one upper knot unit to cover either direction of rounding. -/
 private def refinedControlCheck (k : ℕ) : Prop :=
-  cubicBracket (-15000000000) 1010000000000 (refinedKnots[k]?.getD 0) (refinedKnots[k + 1]?.getD 0)
-    (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0)
+  let r : ℤ := refinedWeightLimit k
+  cubicBracket (max (-15000000000) (-r)) (min 1010000000000 (r - 1)) (refinedKnots[k]?.getD 0)
+    (refinedKnots[k + 1]?.getD 0) (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0)
 
 private instance (k : ℕ) : Decidable (refinedControlCheck k) := by
   unfold refinedControlCheck cubicBracket
   infer_instance
 
 /-- If the first `a` indices and the next `b` indices satisfy `P`, then every index
-below `a + b` does. Subtract the offset only in the second block. This joins the
-weighted and unweighted spline checks, including the shorter final block. -/
+below `a + b` does. Subtract the offset only in the second block. Use the same
+join for all blocks, including the shorter final block. -/
 private theorem extendControlCaps {P : ℕ → Prop} {a b : ℕ} (block : ∀ i : Fin b, P (a + i.val))
     (prefixCaps : ∀ k, k < a → P k) (k : ℕ) (hk : k < a + b) : P k := by
   rcases Nat.lt_or_ge k a with h | h
@@ -213,10 +225,12 @@ private theorem refined_sample_piece_coordinate {i : ℕ} (hi : 0 < i) (hmax : i
   have hu : 2 * (i : ℚ) - 1 - 256 * refinedCubicPieceIndex i ≤ 3 * 256 := by exact_mod_cast h.2
   exact ⟨by linarith only [hl], by linarith only [hu]⟩
 
-/-- Scale the knot bounds by 1000 and round the resulting numerator.
-The asymmetric interval keeps room for both choices at half-integers. -/
-private theorem refined_cubic_between {i : ℕ} (hi : 0 < i) (hm : i ≤ 66560) :
-    -20000000000000 ≤ refinedCubicSample i ∧ refinedCubicSample i ≤ 1020000000000000 := by
+/-- Scale the joint control bounds by 1000. Rounding the interpolated
+integer quotient adds at most one unit to the upper bound. -/
+private theorem refined_cubic_limits {i : ℕ} (hi : 0 < i) (hm : i ≤ 66560) :
+    let r : ℤ := refinedWeightLimit (refinedCubicPieceIndex i)
+    1000 * max (-15000000000) (-r) ≤ refinedCubicSample i ∧
+      refinedCubicSample i ≤ 1000 * min 1010000000000 (r - 1) + 1 := by
   let k := refinedCubicPieceIndex i
   have hk : k < 518 := by
     unfold k refinedCubicPieceIndex
@@ -226,12 +240,24 @@ private theorem refined_cubic_between {i : ℕ} (hi : 0 < i) (hm : i ≤ 66560) 
   unfold refinedControlCheck at hc
   obtain ⟨hl, hu⟩ := refined_piece_position hi hm
   have hp := cubic_bracket_bound hc hl hu
-  dsimp only at hp
-  have hs := scale_cubic_bounds hp (by decide : (0 : ℤ) ≤ 1000) (by decide) (by decide)
+  have hs : (0 : ℤ) ≤ 1000 := by decide
+  have hd : (0 : ℤ) < ↑(6 * 256 ^ 3 : ℕ) := by decide
   unfold refinedCubicSample refinedRoundQuotient
-  apply sample_round_between (by decide : (0 : ℤ) < ↑(6 * 256 ^ 3 : ℕ))
-  · exact hs.1
-  · exact hs.2
+  apply sample_round_between hd
+  · rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left hp.1 hs
+  · rw [add_mul, one_mul, mul_assoc]
+    exact (mul_le_mul_of_nonneg_left hp.2 hs).trans_lt (lt_add_of_pos_right _ hd)
+
+/-- Project the joint bounds to the asymmetric interval used to encode
+the signed convolution coefficients. -/
+private theorem refined_cubic_between {i : ℕ} (hi : 0 < i) (hm : i ≤ 66560) :
+    -20000000000000 ≤ refinedCubicSample i ∧ refinedCubicSample i ≤ 1020000000000000 := by
+  let r : ℤ := refinedWeightLimit (refinedCubicPieceIndex i)
+  have h := refined_cubic_limits hi hm
+  constructor
+  · linarith only [h.1, le_max_left (-15000000000 : ℤ) (-r)]
+  · linarith only [h.2, min_le_left (1010000000000 : ℤ) (r - 1)]
 
 /-- Rounding the decay factor 40959/40961 preserves the interval.
 The two integer inequalities suffice regardless of the rounding direction. -/
