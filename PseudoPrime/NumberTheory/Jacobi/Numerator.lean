@@ -104,4 +104,16 @@ theorem exists_nat_jacobiSym_eq_neg_one_of_odd_nonsquare {r : ℕ} (hrodd : Odd 
     exact one_pow _
   · exact fun hp₀not => (hp₀not hp₀mem).elim
 
+/-- Every odd nonsquare modulus has a residue-class representative of Jacobi value `-1`. -/
+theorem exists_jacobi_neg_one_of_odd_nonsquare {r : ℕ} (hrodd : Odd r) (hns : ¬IsSquare r) :
+    ∃ a : ZMod r, jacobiSym a.val r = -1 := by
+  obtain ⟨a, havalue⟩ := exists_nat_jacobiSym_eq_neg_one_of_odd_nonsquare hrodd hns
+  refine ⟨(a : ZMod r), ?_⟩
+  rw [ZMod.val_natCast]
+  have hmod : (((a % r : ℕ) : ℤ) % r) = (a : ℤ) % r := by
+    simp only [Int.natCast_emod]
+    rw [Int.emod_emod]
+  rw [jacobiSym.mod_left' hmod]
+  exact havalue
+
 end PseudoPrime.NumberTheory
