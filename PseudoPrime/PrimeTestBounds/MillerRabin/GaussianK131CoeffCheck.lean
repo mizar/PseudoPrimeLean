@@ -733,13 +733,15 @@ private theorem gram_pair_group_eq (k : ℕ) :
   ring
 
 /-- The four linear shifts and the seven distinct quadratic shifts bound the Gram row. -/
-private def gramLinearUpper {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) : ℚ :=
+private def gramDirectUpper {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) : ℚ :=
   (∑ j : Fin 4, fourierLinearUpper s k (fun r ↦ c r * -gramRat j) (9 / 4 + offsetRat j)) +
     ∑ j : Fin 7, fourierLinearUpper s k (fun r ↦ c r * gramPairWeight j) (gramPairOffset j)
 
-private theorem gram_fourier_linear_le {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) :
-    (∑ r ∈ s, (c r : ℝ) * gramFourierCoeff (k r)) ≤ (gramLinearUpper s k c : ℝ) := by
-  simp only [gramFourierCoeff, gram_cast, gram_pair_group_eq, gramLinearUpper, mul_add,
+/-- For any finite linear combination of Gram coefficients, group the four single
+and seven paired terms to bound the sum. Singletons certify both signs of each coefficient. -/
+private theorem gram_fourier_direct_le {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) :
+    (∑ r ∈ s, (c r : ℝ) * gramFourierCoeff (k r)) ≤ (gramDirectUpper s k c : ℝ) := by
+  simp only [gramFourierCoeff, gram_cast, gram_pair_group_eq, gramDirectUpper, mul_add,
     Finset.sum_add_distrib, Finset.mul_sum, ← mul_assoc, Rat.cast_add, Rat.cast_sum]
   apply add_le_add
   · rw [Finset.sum_comm]
@@ -766,14 +768,18 @@ private theorem coeff_shifted_inverse (k : ℕ) : shiftedInverse.coeff k = shift
   simp only [shiftedInverse, shiftedInverseCoeff, Polynomial.finsetSum_coeff,
     Polynomial.coeff_C_mul, offset_cast, ← Rat.cast_neg, coeff_shift_inverse]
 
-private def inverseLinearUpper {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) : ℚ :=
+/-- Sum the four rational exponential bounds for the requested degrees and weights.
+This bounds a linear combination of coefficients of the shifted inverse. -/
+private def inverseDirectUpper {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) : ℚ :=
   ∑ j : Fin 4,
     expContributionUpper ((27 / 16) * offsetRat j)
       (∑ r ∈ s, c r * (-gramRat j) * inverseShift (-offsetRat j) (k r))
 
-private theorem inverse_linear_le {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) :
-    (∑ r ∈ s, (c r : ℝ) * shiftedInverseCoeff (k r)) ≤ (inverseLinearUpper s k c : ℝ) := by
-  simp only [shiftedInverseCoeff, inverseLinearUpper, inverse_fast_eq, Finset.mul_sum, Rat.cast_sum,
+/-- Group the weighted inverse coefficients by shift and bound each exponential contribution.
+The singleton cases give the signed bounds used by the cached coefficient table. -/
+private theorem inverse_direct_le {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) :
+    (∑ r ∈ s, (c r : ℝ) * shiftedInverseCoeff (k r)) ≤ (inverseDirectUpper s k c : ℝ) := by
+  simp only [shiftedInverseCoeff, inverseDirectUpper, inverse_fast_eq, Finset.mul_sum, Rat.cast_sum,
     gram_cast]
   rw [Finset.sum_comm]
   apply Finset.sum_le_sum
@@ -787,6 +793,146 @@ private theorem inverse_linear_le {ι : Type*} (s : Finset ι) (k : ι → ℕ) 
   apply Finset.sum_congr rfl
   intro r _
   ring
+
+private theorem gram_coeff_zero {j : ℕ} (hj : 10 ≤ j) : gramFourierCoeff j = 0 := by
+  rw [← coeff_gram_fourier]
+  exact Polynomial.coeff_eq_zero_of_natDegree_lt (degree_gram_fourier.trans_lt hj)
+
+/-- Given an upper numerator n and an interval width w with binary
+scale p, return upper bounds for the coefficient and its negative. -/
+private def signedTicks (n w : ℤ) (p : ℕ) : ℚ × ℚ :=
+  ((n : ℚ) / 2 ^ p, ((w - n : ℤ) : ℚ) / 2 ^ p)
+
+/-- Take the upper product for either sign of the multiplier.
+The pair bounds the coefficient and its negative, in that order. -/
+private def signedProduct (x : ℚ × ℚ) (w : ℚ) : ℚ :=
+  if 0 ≤ w then w * x.1 else -w * x.2
+
+/-- A nonnegative multiplier uses the first endpoint. Negating both
+factors makes the second endpoint applicable in the other case. -/
+private theorem signed_product_le {v : ℝ} {x : ℚ × ℚ} (hv : v ≤ x.1 ∧ -v ≤ x.2) (w : ℚ) :
+    (w : ℝ) * v ≤ (signedProduct x w : ℝ) := by
+  rw [signedProduct]
+  split
+  · rename_i hw
+    rw [Rat.cast_mul]
+    exact mul_le_mul_of_nonneg_left hv.1 (Rat.cast_nonneg.mpr hw)
+  · rename_i hw
+    rw [Rat.cast_mul, Rat.cast_neg]
+    have hs : (0 : ℝ) ≤ -(w : ℝ) := neg_nonneg.mpr (Rat.cast_nonpos.mpr (le_of_not_ge hw))
+    simpa only [neg_mul_neg] using mul_le_mul_of_nonneg_left hv.2 hs
+
+/-- Sum rounded products below the degree cutoff d. Higher
+coefficients vanish, including when a curvature row crosses d. -/
+private def coeffBoxSum {d : ℕ} {ι : Type*} (b : Fin d → ℚ × ℚ) (s : Finset ι) (k : ι → ℕ)
+    (c : ι → ℚ) : ℚ :=
+  ∑ r ∈ s, if h : k r < d then signedProduct (b ⟨k r, h⟩) (c r) else 0
+
+/-- If each signed pair bounds its coefficient and the remaining
+coefficients are zero, the rounded sum bounds every linear form. -/
+private theorem coeff_box_sum_le {d : ℕ} {ι : Type*} {b : Fin d → ℚ × ℚ} {v : ℕ → ℝ}
+    (hb : ∀ j : Fin d, v j.val ≤ (b j).1 ∧ -v j.val ≤ (b j).2) (hz : ∀ j, d ≤ j → v j = 0)
+    (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) :
+    (∑ r ∈ s, (c r : ℝ) * v (k r)) ≤ (coeffBoxSum b s k c : ℝ) := by
+  rw [coeffBoxSum, Rat.cast_sum]
+  refine Finset.sum_le_sum fun r _ ↦ ?_
+  split
+  · rename_i h
+    exact signed_product_le (hb ⟨k r, h⟩) (c r)
+  · rename_i h
+    rw [hz _ (Nat.le_of_not_lt h), mul_zero, Rat.cast_zero]
+
+/-- The ten Gram coefficients use 80 binary fractional digits.
+The entries are ceilings of the original positive-sign bounds. -/
+private def gramHigh : Fin 10 → ℤ :=
+  ![-85080239451358511862542113989, 102639608026353151757336964566, -59382358522657925460789643891,
+    21028131514744055821485644667, -4917889619374068674336024052, 779953071275073744032814987,
+    -83746928360260694608069773, 5882353172511272038494055, -245717003016213897560447,
+    4659031769798239155974]
+
+/-- The 10 signed bounds for the Gram coefficients.
+The width in ticks includes both exponential endpoint errors. -/
+private def gramBox (j : Fin 10) : ℚ × ℚ :=
+  signedTicks (gramHigh j) (![1263, 1364, 694, 224, 52, 10, 2, 1, 1, 1] j) 80
+
+/-- Check each upper endpoint using one positive coefficient. -/
+private theorem gram_box_upper (j : Fin 10) :
+    gramDirectUpper {j.val} id (fun _ ↦ 1) ≤ (gramBox j).1 := by fin_cases j <;> decide +kernel
+
+/-- Check the negative coefficient separately to bound the other endpoint. -/
+private theorem gram_box_neg (j : Fin 10) :
+    gramDirectUpper {j.val} id (fun _ ↦ -1) ≤ (gramBox j).2 := by fin_cases j <;> decide +kernel
+
+/-- The singleton bounds enclose both signs of the Gram coefficient.
+This proof is independent of the weights used in later linear forms. -/
+private theorem gram_box_bounds (j : Fin 10) :
+    gramFourierCoeff j.val ≤ (gramBox j).1 ∧ -gramFourierCoeff j.val ≤ (gramBox j).2 := by
+  have hp :=
+    (gram_fourier_direct_le {j.val} id (fun _ ↦ 1)).trans (Rat.cast_le.mpr (gram_box_upper j))
+  have hn :=
+    (gram_fourier_direct_le {j.val} id (fun _ ↦ -1)).trans (Rat.cast_le.mpr (gram_box_neg j))
+  simpa only [Finset.sum_singleton, id_eq, Rat.cast_one, Rat.cast_neg, one_mul, neg_one_mul] using
+    And.intro hp hn
+
+/-- Reuse scalar enclosures for the sum over the Gram coefficients.
+No shift or exponential is evaluated when applying a new weight vector. -/
+private def gramLinearUpper {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) : ℚ :=
+  coeffBoxSum gramBox s k c
+
+/-- The coefficient bounds and the degree cutoff control the full sum. -/
+private theorem gram_fourier_linear_le {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) :
+    (∑ r ∈ s, (c r : ℝ) * gramFourierCoeff (k r)) ≤ (gramLinearUpper s k c : ℝ) := by
+  exact coeff_box_sum_le gram_box_bounds (fun _ ↦ gram_coeff_zero) s k c
+
+/-- The inverse coefficients use 65 bits up to degree 14. The last
+five rows need 84 bits in the translated curvature test.
+The entries are ceilings of the original positive-sign bounds. -/
+private def inverseHigh : Fin 20 → ℤ :=
+  ![-1770600112512518376944089, 2809243043260176399977955, -2064745105489695988737219,
+    961947651978774439027997, -332202386442013962855730, 93423939330098794608345,
+    -22076483473179509355643, 4312200703629494612142, -679842071065389602109, 86401464018174348310,
+    -9168430648525352193, 874075409056206164, -80643938492706576, 7186294928897001,
+    -568978763180874, 19237857369696618156, -954019866566354632, 34435509829269380,
+    -810922865913600, 9397080114787]
+
+/-- The 20 signed bounds for the shifted inverse coefficients.
+The width in ticks includes both exponential endpoint errors. -/
+private def inverseBox (j : Fin 20) : ℚ × ℚ :=
+  signedTicks (inverseHigh j) (if j.val < 2 then 2 else 1) (if j.val < 15 then 65 else 84)
+
+/-- Check each upper endpoint using one positive coefficient. -/
+private theorem inverse_box_upper (j : Fin 20) :
+    inverseDirectUpper {j.val} id (fun _ ↦ 1) ≤ (inverseBox j).1 := by
+  fin_cases j <;> decide +kernel
+
+/-- Check the negative coefficient separately to bound the other endpoint. -/
+private theorem inverse_box_neg (j : Fin 20) :
+    inverseDirectUpper {j.val} id (fun _ ↦ -1) ≤ (inverseBox j).2 := by
+  fin_cases j <;> decide +kernel
+
+/-- The singleton bounds enclose both signs of the shifted inverse coefficient.
+This proof is independent of the weights used in later linear forms. -/
+private theorem inverse_box_bounds (j : Fin 20) :
+    shiftedInverseCoeff j.val ≤ (inverseBox j).1 ∧
+      -shiftedInverseCoeff j.val ≤ (inverseBox j).2 := by
+  have hp :=
+    (inverse_direct_le {j.val} id (fun _ ↦ 1)).trans (Rat.cast_le.mpr (inverse_box_upper j))
+  have hn := (inverse_direct_le {j.val} id (fun _ ↦ -1)).trans (Rat.cast_le.mpr (inverse_box_neg j))
+  simpa only [Finset.sum_singleton, id_eq, Rat.cast_one, Rat.cast_neg, one_mul, neg_one_mul] using
+    And.intro hp hn
+
+/-- Reuse scalar enclosures for the sum over the shifted inverse coefficients.
+No shift or exponential is evaluated when applying a new weight vector. -/
+private def inverseLinearUpper {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) : ℚ :=
+  coeffBoxSum inverseBox s k c
+
+/-- The coefficient bounds and the degree cutoff control the full sum. -/
+private theorem inverse_linear_le {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) :
+    (∑ r ∈ s, (c r : ℝ) * shiftedInverseCoeff (k r)) ≤ (inverseLinearUpper s k c : ℝ) := by
+  refine coeff_box_sum_le inverse_box_bounds ?_ s k c
+  intro j hj
+  rw [← coeff_shifted_inverse]
+  exact Polynomial.coeff_eq_zero_of_natDegree_lt (degree_inverse_shift.trans_lt hj)
 
 private def prefactorLinearUpper (v : ℚ) : ℚ :=
   expContributionUpper (-(27 / 16) * (9 / 4)) (gaussianK131Amplitude * v)
@@ -830,10 +976,6 @@ private theorem moment_coeff_weights (c : ℕ → ℝ) (a : ℚ) (m k : ℕ) :
 private def momentGramWeight {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) (a : ℚ) (m j : ℕ) :
     ℚ :=
   ∑ r ∈ s, if k r ≤ j ∧ j - k r < 20 then c r * momentWeight a m (k r) (j - k r) else 0
-
-private theorem gram_coeff_zero {j : ℕ} (hj : 10 ≤ j) : gramFourierCoeff j = 0 := by
-  rw [← coeff_gram_fourier]
-  exact Polynomial.coeff_eq_zero_of_natDegree_lt (degree_gram_fourier.trans_lt hj)
 
 private theorem moment_gram_fiber {ι : Type*} (s : Finset ι) (k : ι → ℕ) (c : ι → ℚ) (a : ℚ)
     (m j : ℕ) :
