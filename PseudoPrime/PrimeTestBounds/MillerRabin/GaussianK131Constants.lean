@@ -35,8 +35,46 @@ The rational reciprocal is computed from the nine coefficients of the kernel. -/
 def gaussianK131Amplitude : ℚ :=
   (3 / 8) / fourierConstant
 
+/-- For a rational coefficient and natural multiplier, clear the denominator
+against a positive common multiple. The integer quotient is exact by divisibility.
+This reduces each of the nine terms to one signed numerator. -/
+private theorem scaled_k131_term (q : ℚ) (n d c : ℕ) (hc : 0 < c) (hd : q.den * d ∣ c) :
+    q * n / d = ((q.num * n * (c / (q.den * d) : ℕ) : ℤ) : ℚ) / c := by
+  have hr : q * n / d = (q.num * (n : ℚ)) / ↑(q.den * d) := by
+    rw [Nat.cast_mul, mul_div_mul_comm, Rat.num_div_den, mul_div_assoc]
+  have he := congrArg (fun m : ℕ ↦ (m : ℚ)) (Nat.mul_div_cancel' hd)
+  rw [Nat.cast_mul] at he
+  have hn : (↑(q.den * d) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_of_dvd_of_pos hd hc).ne'
+  rw [hr, eq_div_iff (Nat.cast_ne_zero.mpr hc.ne'), ← he, ← mul_assoc, div_mul_cancel₀ _ hn,
+    Int.cast_mul, Int.cast_mul, Int.cast_natCast, Int.cast_natCast]
+
+/-- Sum nine rational multiples on a common positive denominator `c`.
+Clearing the denominators term by term leaves one integer sum and a single
+rational division for the Fourier, edge, derivative and integral certificates. -/
+private theorem scaled_k131_sum (q : Fin 9 → ℚ) (n d : ℕ → ℕ) (c : ℕ) (hc : 0 < c)
+    (hd : ∀ j : Fin 9, (q j).den * d j.val ∣ c) :
+    (∑ j : Fin 9, q j * n j.val / d j.val) =
+      ((∑ j : Fin 9, (q j).num * n j.val * (c / ((q j).den * d j.val) : ℕ) : ℤ) : ℚ) / c := by
+  rw [Int.cast_sum, Finset.sum_div]
+  exact Finset.sum_congr rfl (fun j _ ↦ scaled_k131_term _ _ _ _ hc (hd j))
+
+/-- The nine Fourier terms at degree zero have the displayed rational sum.
+Clear their factorial and dyadic denominators before adding the numerators.
+This supplies both the amplitude and its normalization at zero. -/
+private theorem k131_fourier_constant_eq :
+    fourierConstant = 5645630594838525497919488 / 2153693963075557766310747 := by
+  have h :=
+    scaled_k131_sum gammaCoeffs (fun j ↦ (2 * (9 - j)).factorial * 16 ^ (19 - 2 * j))
+      (fun j ↦ (9 - j).factorial * 2 ^ (2 * (9 - j)) * (9 - j).factorial * 27 ^ (19 - 2 * j))
+      454639752903177335097942196346745475178456049254400 (by decide) (by decide +kernel)
+  refine Eq.trans ?_ (h.trans (by decide +kernel))
+  simp only [fourierConstant, fourierTerm, Nat.sub_zero, Nat.factorial_zero, Nat.cast_one, pow_zero,
+    mul_one, one_mul, div_pow, ← mul_div_assoc, div_div_eq_mul_div, Nat.cast_mul, Nat.cast_pow,
+    Nat.cast_ofNat, ← mul_assoc]
+
 private theorem k131_amplitude_eq :
     gaussianK131Amplitude = 6461081889226673298932241 / 45165044758708203983355904 := by
+  rw [gaussianK131Amplitude, k131_fourier_constant_eq]
   decide +kernel
 
 /-- The normalized K131 Fourier polynomial, generated from the nine
@@ -57,7 +95,9 @@ theorem gaussian_k131_fourier_zero : gaussianK131Fourier.eval 0 = 3 / 8 := by
     · exact fun h ↦ (h (Finset.mem_range.mpr hj)).elim
   simp only [gaussianK131Fourier, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_finsetSum,
     Polynomial.eval_monomial, hg, ← Rat.cast_sum, ← Rat.cast_mul]
-  have h : gaussianK131Amplitude * fourierConstant = (3 / 8 : ℚ) := by decide +kernel
+  have h : gaussianK131Amplitude * fourierConstant = (3 / 8 : ℚ) := by
+    rw [k131_amplitude_eq, k131_fourier_constant_eq]
+    decide +kernel
   simpa only [fourierConstant, Rat.cast_div, Rat.cast_ofNat] using congrArg (fun q : ℚ ↦ (q : ℝ)) h
 
 private def inverseCoeffs : Fin 9 → ℚ :=
@@ -74,7 +114,11 @@ private theorem inverse_at_edge :
   have h :
     (∑ j : Fin 9, inverseCoeffs j * (9 / 4 : ℚ) ^ (2 * j.val + 3)) =
       3266928989636743463788179 / 115827515866388365312000 := by
-    decide +kernel
+    have hs :=
+      scaled_k131_sum inverseCoeffs (fun j ↦ 9 ^ (2 * j + 3)) (fun j ↦ 4 ^ (2 * j + 3))
+        103202316636952033492992000 (by decide) (by decide +kernel)
+    refine Eq.trans ?_ (hs.trans (by decide +kernel))
+    simp only [div_pow, ← mul_div_assoc, Nat.cast_pow, Nat.cast_ofNat]
   simpa only [gaussianK131Inverse, Rat.cast_sum, Rat.cast_mul, Rat.cast_pow, Rat.cast_div,
     Rat.cast_ofNat] using congrArg (fun q : ℚ ↦ (q : ℝ)) h
 
@@ -96,7 +140,11 @@ private theorem inverse_derivative_at_edge :
     (∑ j : Fin 9,
         (inverseCoeffs j * ((2 * j.val + 3 : ℕ) : ℚ)) * (9 / 4 : ℚ) ^ (2 * j.val + 3 - 1)) =
       1211257253192871331747593 / 16764508875398316032000 := by
-    decide +kernel
+    have hs :=
+      scaled_k131_sum inverseCoeffs (fun j ↦ (2 * j + 3) * 9 ^ (2 * j + 3 - 1))
+        (fun j ↦ 4 ^ (2 * j + 3 - 1)) 25800579159238008373248000 (by decide) (by decide +kernel)
+    refine Eq.trans ?_ (hs.trans (by decide +kernel))
+    simp only [div_pow, ← mul_div_assoc, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, ← mul_assoc]
   simpa only [gaussianK131InversePoly, Polynomial.derivative_sum, Polynomial.derivative_monomial,
     Polynomial.eval_finsetSum, Polynomial.eval_monomial, Rat.cast_sum, Rat.cast_mul, Rat.cast_pow,
     Rat.cast_div, Rat.cast_ofNat, Rat.cast_natCast, mul_comm] using congrArg (fun q : ℚ ↦ (q : ℝ)) h
@@ -206,6 +254,19 @@ theorem gaussian_k131_recovery_nonneg : 0 ≤ gaussianK131RecoveryVariation := b
 private def gammaIntegralZero : ℚ :=
   ∑ j : Fin 9, inverseCoeffs j * ((2 * j.val + 3).factorial : ℚ) / (19 / 16 : ℚ) ^ (2 * j.val + 4)
 
+/-- The gamma integral at zero has the stated exact rational value.
+Sum the nine terms on a common denominator once.
+Both reciprocal bounds use this identity. -/
+private theorem k131_gamma_integral_zero_eq :
+    gammaIntegralZero = 16137535984833796448326844416 / 37589973457545958193355601 := by
+  have h :=
+    scaled_k131_sum inverseCoeffs (fun j ↦ (2 * j + 3).factorial * 16 ^ (2 * j + 4))
+      (fun j ↦ 19 ^ (2 * j + 4)) 14113074369162061319820958639848941568000 (by decide)
+      (by decide +kernel)
+  refine Eq.trans ?_ (h.trans (by decide +kernel))
+  simp only [gammaIntegralZero, div_pow, div_div_eq_mul_div, Nat.cast_mul, Nat.cast_pow,
+    Nat.cast_ofNat, ← mul_assoc]
+
 private def kernelNumerator (x : ℚ) : ℚ :=
   x ^ 8 + 29 / 2 * x ^ 6 + 12 * x ^ 2 + 54
 
@@ -244,15 +305,13 @@ private theorem pole_cap :
 
 private theorem gamma_cap :
     3 * (gaussianK131Amplitude : ℝ) * Real.exp (-(9 / 8 : ℝ)) * (gammaIntegralZero : ℝ) ≤ 61 := by
-  have hG : gammaIntegralZero = 16137535984833796448326844416 / 37589973457545958193355601 := by
-    decide +kernel
   have ht := Real.sum_le_exp_of_nonneg (by norm_num only : (0 : ℝ) ≤ 9 / 8) 12
   norm_num only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial, Nat.cast_ofNat,
     Nat.cast_zero, Nat.cast_one] at ht
   have he : Real.exp (-(9 / 8 : ℝ)) ≤ 13 / 40 := by
     rw [Real.exp_neg, inv_eq_one_div, div_le_iff₀ (Real.exp_pos _)]
     linarith only [ht]
-  norm_num only [k131_amplitude_eq, hG, Rat.cast_div, Rat.cast_ofNat]
+  norm_num only [k131_amplitude_eq, k131_gamma_integral_zero_eq, Rat.cast_div, Rat.cast_ofNat]
   linarith only [he]
 
 /-- The actual reciprocal-radius coefficient satisfies the rational bound

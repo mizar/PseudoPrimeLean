@@ -641,9 +641,7 @@ private theorem endpoint_edge_loss_upper : gaussianK131EdgeLoss ≤ 26 / 125 := 
   linarith only [exp_edge_upper]
 
 private theorem endpoint_reciprocal_lower : (7603577 / 100000 : ℝ) ≤ gaussianK131Reciprocal := by
-  have hg : gammaIntegralZero = 16137535984833796448326844416 / 37589973457545958193355601 := by
-    decide +kernel
-  rw [gaussianK131Reciprocal, gaussianK131UnitWeight, inverse_at_edge, hg]
+  rw [gaussianK131Reciprocal, gaussianK131UnitWeight, inverse_at_edge, k131_gamma_integral_zero_eq]
   have h₁ : (1.051271096 : ℝ) ≤ Real.exp 0.05 := by
     simpa only [Rat.cast_ofScientific] using
       small_exp_lower (by decide : 0 < (2 : ℕ) ^ 42) (x := 0.05) (y := 1.051271096)
