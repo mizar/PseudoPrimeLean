@@ -11,6 +11,7 @@ public import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Bounds
 import all PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Bounds
 import PseudoPrime.AnalyticNumberTheory.RiemannZeta.LowZero100Numerics
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Data.Nat.Bitwise
 
 /-! # Integer certificates for the phase gaps of the first 29 ordinates -/
 
@@ -103,11 +104,36 @@ private theorem pair_angle {a b : ℕ} {v : ℝ} (ha : a / (100 : ℝ) ≤ v) (h
         (div_nonneg (Nat.cast_nonneg b) (by norm_num only : (0 : ℝ) ≤ 100)),
       mul_le_mul_of_nonneg_left Real.pi_gt_d4.le (Nat.cast_nonneg (α := ℝ) p.m)]
 
+/-- Mark the ordinate indices in order. The input mask records the indices
+already used. A repeated index fails before the rest of the list is checked. -/
+private def markIndices : List (Fin 29) → ℕ → Bool
+  | [], _ => true
+  | i :: rest, seen => (!seen.testBit i.val) && markIndices rest (seen ||| 2 ^ i.val)
+
+/-- A successful scan has distinct indices and avoids the initial mask.
+The bit inserted for the head excludes it from the tail. This supplies
+the disjoint pairs required by the analytic phase estimate. -/
+private theorem mark_indices_sound {xs : List (Fin 29)} {seen : ℕ}
+    (h : markIndices xs seen = true) : xs.Nodup ∧ ∀ i ∈ xs, seen.testBit i.val = false := by
+  induction xs generalizing seen with
+  | nil => exact ⟨List.nodup_nil, fun _ hi ↦ (List.not_mem_nil hi).elim⟩
+  | cons i rest ih =>
+    rw [markIndices, Bool.and_eq_true, Bool.not_eq_true'] at h
+    obtain ⟨hn, hf⟩ := ih h.2
+    simp only [Nat.testBit_lor, Bool.or_eq_false_iff] at hf
+    have hni : i ∉ rest := fun hi ↦
+      Bool.noConfusion (Nat.testBit_two_pow_self.symm.trans (hf i hi).2)
+    refine ⟨List.nodup_cons.mpr ⟨hni, hn⟩, ?_⟩
+    intro j hj
+    rcases List.mem_cons.mp hj with rfl | hm
+    · exact h.1
+    · exact (hf j hm).1
+
 /-- The Boolean test checks all angular bounds, distinctness across the
 flattened list and the total integer saving required on [a/100,b/100]. -/
 private def pairCheck (a b k : ℕ) (ps : List GapPair) : Bool :=
   ps.all (validPair a b) &&
-    decide ((ps.flatMap fun p => [p.i, p.j]).Nodup ∧ k ≤ (ps.map pairCredit).sum)
+    (markIndices (ps.flatMap fun p ↦ [p.i, p.j]) 0 && decide (k ≤ (ps.map pairCredit).sum))
 
 /-- Combine a checked phase gap with its rounded credit. Strict monotonicity
 of the ordinate tuple supplies the ordering needed by the analytic estimate. -/
@@ -135,7 +161,9 @@ private theorem pairCheck_sound {a b k : ℕ} (ps : List GapPair) (h : pairCheck
     (hu : LowZero100UpperBounds g) {v : ℝ} (ha : a / (100 : ℝ) ≤ v) (hb : v ≤ b / (100 : ℝ)) :
     |zeroHeadPhase g v| ≤ 11846 / 10000 - k / (10000 : ℝ) := by
   obtain ⟨hv, hd⟩ := Bool.and_eq_true _ _ |>.mp h
-  obtain ⟨hn, hk⟩ := of_decide_eq_true hd
+  obtain ⟨hs, hk'⟩ := (Bool.and_eq_true _ _).mp hd
+  have hn := (mark_indices_sound hs).1
+  have hk := of_decide_eq_true hk'
   have hsum :=
     zeroHeadPhase_le_of_pairs ps GapPair.i GapPair.j (fun p => pairCredit p / (10000 : ℝ)) g v hp hn
       (fun p hmem => pair_bound ha hb hm hp hl hu p (List.all_eq_true.mp hv p hmem))
@@ -240,21 +268,38 @@ private def decodeRow : ℕ → ℕ → List GapPair
   | 0, _ => []
   | n + 1, p => if p = 0 then [] else decodeGap p :: decodeRow n (p / (841 * 2048 * 201))
 
-/-- Check consecutive phase cells, carrying each right endpoint into
-the next cell. The last endpoint must reach the requested cutoff. -/
-private def phaseCover (a : ℕ) : List (ℕ × ℕ) → Bool
-  | [] => decide (6601 ≤ a)
-  | (b, ps) :: tail => pairCheck a b 2550 (decodeRow 14 ps) && phaseCover b tail
+/-- Check consecutive phase cells from `a` to `z`, carrying the right endpoint
+of each one into the next. Equality at the end allows separately checked
+blocks to be joined without a gap. -/
+private def phaseCover (z a : ℕ) : List (ℕ × ℕ) → Bool
+  | [] => decide (z = a)
+  | (b, ps) :: tail => pairCheck a b 2550 (decodeRow 14 ps) && phaseCover z b tail
+
+/-- Adjacent blocks checked up to the same joining endpoint give a checked
+concatenation. Induct over the first block and use its endpoint equality. -/
+private theorem phase_cover_append {a b c : ℕ} {xs ys : List (ℕ × ℕ)}
+    (hl : phaseCover b a xs = true) (hr : phaseCover c b ys = true) :
+    phaseCover c a (xs ++ ys) = true := by
+  induction xs generalizing a with
+  | nil =>
+    have h : b = a := of_decide_eq_true hl
+    subst a
+    exact hr
+  | cons head tail ih =>
+    obtain ⟨d, w⟩ := head
+    rw [phaseCover, Bool.and_eq_true] at hl
+    rw [List.cons_append, phaseCover, Bool.and_eq_true]
+    exact ⟨hl.1, ih hl.2⟩
 
 /-- Every phase in the covered interval receives the same saving.
 Split at each certified endpoint, using the closed cell on the left. -/
 private theorem phaseCover_sound {g : Fin 29 → ℝ} (hm : StrictMono g) (hp : ∀ i, 0 < g i)
     (hl : LowZero100LowerBounds g) (hu : LowZero100UpperBounds g) {v : ℝ} (hv : v < 6601 / 100)
-    {a : ℕ} {rows : List (ℕ × ℕ)} (hc : phaseCover a rows = true) (ha : a / (100 : ℝ) ≤ v) :
+    {a : ℕ} {rows : List (ℕ × ℕ)} (hc : phaseCover 6601 a rows = true) (ha : a / (100 : ℝ) ≤ v) :
     |zeroHeadPhase g v| ≤ 9296 / 10000 := by
   induction rows generalizing a with
   | nil =>
-    have h : 6601 ≤ a := of_decide_eq_true hc
+    have h : 6601 ≤ a := (of_decide_eq_true hc : 6601 = a).le
     have hr : (6601 : ℝ) ≤ a := by exact_mod_cast h
     linarith only [ha, hv, hr]
   | cons row rest ih =>
@@ -269,7 +314,7 @@ private theorem phaseCover_sound {g : Fin 29 → ℝ} (hm : StrictMono g) (hp : 
 /-- Proposed cells for log arguments from 15.69 to 66.01.
 Each entry stores the upper endpoint in hundredths and the packed pairs.
 All claims about these data are checked by the kernel. -/
-private def rows66Block0 : List (ℕ × ℕ) :=
+private noncomputable def rows66Block0 : List (ℕ × ℕ) :=
   [(1614,
       21654853685679742035340056 * 10 ^ 60 +
         600303602860053637837677992064623810134598671778901812307614),
@@ -378,7 +423,7 @@ private def rows66Block0 : List (ℕ × ℕ) :=
     (3053, 50118239747192880580005510183172197144845957518590203865418894262699173575786)]
 
 /-- Consecutive phase cells for block 2 of the paired bound. -/
-private def rows66Block1 : List (ℕ × ℕ) :=
+private noncomputable def rows66Block1 : List (ℕ × ℕ) :=
   [(3073, 66820665659192560756196404961587766876544376908440894738731190889194684338266),
     (3092, 51551266318758507522232003849467245991688751502694474182213529796162308819034),
     (3113,
@@ -497,7 +542,7 @@ private def rows66Block1 : List (ℕ × ℕ) :=
     (4178, 165294553142956470020510321943669322236226756212910537289243521486424)]
 
 /-- Consecutive phase cells for block 3 of the paired bound. -/
-private def rows66Block2 : List (ℕ × ℕ) :=
+private noncomputable def rows66Block2 : List (ℕ × ℕ) :=
   [(4193, 64007400897019619814452577139418712729738585118522925330507064715905775257176),
     (4206,
       2714491271513995416721811271773979964356532 * 10 ^ 60 +
@@ -624,7 +669,7 @@ private def rows66Block2 : List (ℕ × ℕ) :=
         446909086336547489939626695892056566591974703691678686877224)]
 
 /-- Consecutive phase cells for block 4 of the paired bound. -/
-private def rows66Block3 : List (ℕ × ℕ) :=
+private noncomputable def rows66Block3 : List (ℕ × ℕ) :=
   [(5076,
       21902493709065471480118642 * 10 ^ 60 +
         283190097079921984904489765848010163400362749182386568914116),
@@ -745,7 +790,7 @@ private def rows66Block3 : List (ℕ × ℕ) :=
     (5797, 48358680357408120368698953200318456264067822390031134254577106616411577499988)]
 
 /-- Consecutive phase cells for block 5 of the paired bound. -/
-private def rows66Block4 : List (ℕ × ℕ) :=
+private noncomputable def rows66Block4 : List (ℕ × ℕ) :=
   [(5805, 53348989484660488481513079856517723968738191373283842287213033733451276573012),
     (5813, 47303307528489834456514191991222464219414683821674261785815838015501944441995),
     (5817,
@@ -868,7 +913,7 @@ private def rows66Block4 : List (ℕ × ℕ) :=
     (6325, 61935246067331229885877349004801369807390608955417454199182941689658722565742)]
 
 /-- Consecutive phase cells for block 6 of the paired bound. -/
-private def rows66Block5 : List (ℕ × ℕ) :=
+private noncomputable def rows66Block5 : List (ℕ × ℕ) :=
   [(6331, 147849026164350412760849537644246875250437472202181311446481276397166),
     (6342, 56193805392955086688309838177646418065363842160631667602782595587674583699648),
     (6350,
@@ -949,8 +994,29 @@ private def rows66Block5 : List (ℕ × ℕ) :=
       23031035268009175578220878 * 10 ^ 60 +
         761596536828270278368015146647352156553114342678047026696474)]
 
+-- Release each block's reductions before the next kernel check.
+set_option Elab.async false
+
+/-- Check the proposed phase cells in hundredths from 1569 through 3053. -/
+private theorem checked_block0 : phaseCover 3053 1569 rows66Block0 = true := by decide +kernel
+
+/-- Check the proposed phase cells in hundredths from 3053 through 4178. -/
+private theorem checked_block1 : phaseCover 4178 3053 rows66Block1 = true := by decide +kernel
+
+/-- Check the proposed phase cells in hundredths from 4178 through 5060. -/
+private theorem checked_block2 : phaseCover 5060 4178 rows66Block2 = true := by decide +kernel
+
+/-- Check the proposed phase cells in hundredths from 5060 through 5797. -/
+private theorem checked_block3 : phaseCover 5797 5060 rows66Block3 = true := by decide +kernel
+
+/-- Check the proposed phase cells in hundredths from 5797 through 6325. -/
+private theorem checked_block4 : phaseCover 6325 5797 rows66Block4 = true := by decide +kernel
+
+/-- Check the proposed phase cells in hundredths from 6325 through 6601. -/
+private theorem checked_block5 : phaseCover 6601 6325 rows66Block5 = true := by decide +kernel
+
 /-- Concatenate the proposed blocks in increasing endpoint order. -/
-private def phaseRows66 : List (ℕ × ℕ) :=
+private noncomputable def phaseRows66 : List (ℕ × ℕ) :=
   rows66Block0 ++ rows66Block1 ++ rows66Block2 ++ rows66Block3 ++ rows66Block4 ++ rows66Block5
 
 /-- Disjoint pairs among the first 29 ordinates save at least 0.255
@@ -960,7 +1026,12 @@ theorem phase_le_9296 {g : Fin 29 → ℝ} (hm : StrictMono g) (hp : ∀ i, 0 < 
     (hl : LowZero100LowerBounds g) (hu : LowZero100UpperBounds g) {v : ℝ} (ha : 1569 / 100 ≤ v)
     (hb : v < 6601 / 100) : |zeroHeadPhase g v| ≤ 9296 / 10000 := by
   apply phaseCover_sound hm hp hl hu hb (a := 1569) (rows := phaseRows66)
-  · decide +kernel
+  · simp only [phaseRows66, List.append_assoc]
+    exact
+      phase_cover_append checked_block0
+        (phase_cover_append checked_block1
+          (phase_cover_append checked_block2
+            (phase_cover_append checked_block3 (phase_cover_append checked_block4 checked_block5))))
   · simpa only [Nat.cast_ofNat] using ha
 
 end PseudoPrime.AnalyticNumberTheory.RiemannZeta
