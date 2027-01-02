@@ -56,7 +56,7 @@ def target028Fine47Row : Array ℕ :=
     1904, 1964, 2028, 2094]
 
 /-- Tail arrays certify every step of the weighted count recurrence. -/
-private def target028Fine47Tail : List (Array ℕ) :=
+private noncomputable def target028Fine47Tail : List (Array ℕ) :=
   [#[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4,
       4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 9, 9, 9, 10, 11, 11, 12, 12, 13, 14, 14, 15, 16, 17, 18,
       19, 19, 21, 22, 23, 24, 24, 27, 28, 29, 31, 33, 34, 36, 38, 39, 42, 44, 46, 48, 49, 52, 55,
