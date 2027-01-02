@@ -80,6 +80,16 @@ theorem unitGenerationRow_mem {q cap : ℕ} (H : Subgroup (ZMod q)ˣ)
   have hv : (v : ZMod q) = (pd.1 : ZMod q) := ZMod.coe_unitOfCoprime _ _
   exact ⟨v, hprime pd.1 hp hd (of_decide_eq_true hs.2) v hv, hv⟩
 
+/-- Casting the natural product into any residue ring gives the mixed-radix product there.
+Induction on the rows commutes the cast with multiplication and powers. This identifies
+the single remainder used by the mask with the residue used for subgroup membership. -/
+private theorem nat_product_cast (q : ℕ) (rows : List (ℕ × ℕ)) (i : ℕ) :
+    (unitGenerationNatProduct rows i : ZMod q) = unitGenerationProductValue q rows i := by
+  induction rows generalizing i with
+  | nil => exact Nat.cast_one
+  | cons pd rows ih =>
+    simp only [unitGenerationNatProduct, unitGenerationProductValue, Nat.cast_mul, Nat.cast_pow, ih]
+
 /-- A unit with a represented product bit belongs to any subgroup containing the row generators.
 Input: a subgroup, row representatives, a unit and its product-mask bit.
 Claim: the unit is in the subgroup. Proof: extract the product and identify unit representatives.
@@ -89,7 +99,7 @@ theorem mem_of_unitGenerationBit {q depth : ℕ} [NeZero q] {rows : List (ℕ ×
     (u : (ZMod q)ˣ)
     (hm : (unitGenerationProductMask q depth rows).testBit (u : ZMod q).val = true) : u ∈ H := by
   obtain ⟨i, _, hi⟩ := unitGenerationBoundedOr_support hm
-  rw [Nat.testBit_two_pow] at hi
+  rw [← ZMod.val_natCast, nat_product_cast, Nat.testBit_two_pow] at hi
   have he := congrArg (fun j : ℕ ↦ (j : ZMod q)) (of_decide_eq_true hi)
   rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val] at he
   obtain ⟨v, hv, hev⟩ := unitGenerationProductValue_mem H hrows i

@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.LLS.UnitGenerationProductCheck
+public import PseudoPrime.LLS.UnitGenerationProductMask
 
 /-! # Computational boundary of the finite LLS Part 1 certificate
 
