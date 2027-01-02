@@ -24,7 +24,7 @@ private theorem k197_seed_valid : AnalyticNumberTheory.JointChebyshev.Valid k197
   (AnalyticNumberTheory.JointChebyshev.batch106539
       AnalyticNumberTheory.JointChebyshev.bridge_start_valid).1
 
-private def k197Rows : List SignedPsiRow :=
+private noncomputable def k197Rows : List SignedPsiRow :=
   [⟨112909, 113078, -115000000000000⟩, ⟨113084, 113422, -58000000000000⟩,
     ⟨113434, 113604, -43000000000000⟩, ⟨113610, 113779, -98000000000000⟩,
     ⟨113778, 113948, -98000000000000⟩, ⟨113960, 114300, -85000000000000⟩,
@@ -40,7 +40,7 @@ private def k197Rows : List SignedPsiRow :=
     ⟨116521, 116693, -114000000000000⟩]
 
 /-- Use the same overlapping floor schedule in each checkpoint block. -/
-private def k197Floor (n : ℕ) : ℤ :=
+private noncomputable def k197Floor (n : ℕ) : ℤ :=
   signedRowFloor (-1000000000000000) n k197Rows
 
 /-- The certified incoming state of the first block. -/

@@ -24,7 +24,7 @@ private theorem k197_seed45_valid : AnalyticNumberTheory.JointChebyshev.Valid k1
       (AnalyticNumberTheory.JointChebyshev.batch106539
           AnalyticNumberTheory.JointChebyshev.bridge_start_valid).1).1
 
-private def k197Rows45 : List SignedPsiRow :=
+private noncomputable def k197Rows45 : List SignedPsiRow :=
   [⟨117589, 117933, -122000000000000⟩, ⟨117946, 118291, -79000000000000⟩,
     ⟨118303, 118649, -113000000000000⟩, ⟨118661, 119008, -116000000000000⟩,
     ⟨119020, 119367, -135000000000000⟩, ⟨119039, 119367, -123000000000000⟩,

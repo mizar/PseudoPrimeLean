@@ -30,7 +30,7 @@ private def k197Seed65 : AnalyticNumberTheory.JointChebyshev.Edge :=
 private theorem k197_seed65_valid : AnalyticNumberTheory.JointChebyshev.Valid k197Seed65 :=
   (AnalyticNumberTheory.JointChebyshev.batch126539 k197_seed62_valid).1
 
-private def k197Rows57 : List SignedPsiRow :=
+private noncomputable def k197Rows57 : List SignedPsiRow :=
   [⟨125200, 126624, -41000000000000⟩]
 
 private theorem k197_rows57_checked :
@@ -56,7 +56,7 @@ public theorem psi_k197_cell57 {x : ℝ} (hl : 125200 ≤ x) (hu : x ≤ 126624)
   norm_num only [AnalyticNumberTheory.JointChebyshev.scale, Int.cast_neg, Int.cast_ofNat] at h
   linarith only [h]
 
-private def k197Rows62 : List SignedPsiRow :=
+private noncomputable def k197Rows62 : List SignedPsiRow :=
   [⟨126677, 127392, -92000000000000⟩, ⟨127418, 128136, -112000000000000⟩,
     ⟨128162, 128882, -75000000000000⟩, ⟨128908, 130354, -31000000000000⟩,
     ⟨130406, 131861, -46000000000000⟩]
@@ -120,7 +120,7 @@ public theorem psi_k197_cell62 {x : ℝ} (hl : 130406 ≤ x) (hu : x ≤ 131861)
   norm_num only [AnalyticNumberTheory.JointChebyshev.scale, Int.cast_neg, Int.cast_ofNat] at h
   linarith only [h]
 
-private def k197Rows65 : List SignedPsiRow :=
+private noncomputable def k197Rows65 : List SignedPsiRow :=
   [⟨131913, 133376, -66000000000000⟩, ⟨133429, 134901, -84000000000000⟩,
     ⟨134953, 136434, -89000000000000⟩]
 

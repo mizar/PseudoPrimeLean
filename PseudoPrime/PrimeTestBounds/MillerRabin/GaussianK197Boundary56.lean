@@ -24,7 +24,7 @@ private def k197Seed56 : AnalyticNumberTheory.JointChebyshev.Edge :=
 private theorem k197_seed56_valid : AnalyticNumberTheory.JointChebyshev.Valid k197Seed56 :=
   (AnalyticNumberTheory.JointChebyshev.batch116539 k197_seed45_valid).1
 
-private def k197Rows51 : List SignedPsiRow :=
+private noncomputable def k197Rows51 : List SignedPsiRow :=
   [⟨119739, 120087, -130000000000000⟩, ⟨120099, 120448, -122000000000000⟩,
     ⟨120460, 120635, -155000000000000⟩, ⟨120634, 120809, -140000000000000⟩,
     ⟨120821, 121171, -112000000000000⟩, ⟨121170, 121520, -91000000000000⟩]
@@ -97,7 +97,7 @@ public theorem psi_k197_cell51 {x : ℝ} (hl : 121170 ≤ x) (hu : x ≤ 121520)
   norm_num only [AnalyticNumberTheory.JointChebyshev.scale, Int.cast_neg, Int.cast_ofNat] at h
   linarith only [h]
 
-private def k197Rows56 : List SignedPsiRow :=
+private noncomputable def k197Rows56 : List SignedPsiRow :=
   [⟨121546, 122247, -68000000000000⟩, ⟨122272, 122975, -29000000000000⟩,
     ⟨123001, 123706, -67000000000000⟩, ⟨123732, 124439, -41000000000000⟩,
     ⟨124438, 125147, -34000000000000⟩]

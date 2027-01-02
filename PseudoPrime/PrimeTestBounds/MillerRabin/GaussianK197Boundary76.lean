@@ -48,7 +48,7 @@ private theorem boundary_seed_151539_valid :
     AnalyticNumberTheory.JointChebyshev.Valid boundarySeed151539 :=
   (AnalyticNumberTheory.JointChebyshev.batch146539 boundary_seed_146539_valid).1
 
-private def k197Rows66 : List SignedPsiRow :=
+private noncomputable def k197Rows66 : List SignedPsiRow :=
   [⟨136486, 137975, 0⟩]
 
 private theorem k197_rows66_checked :
@@ -72,7 +72,7 @@ public theorem psi_k197_cell66 {x : ℝ} (hl : 136486 ≤ x) (hu : x ≤ 137975)
     k197_psi_row66 (r := ⟨136486, 137975, 0⟩) (by decide) (by decide) (by decide) (by decide) hl hu
   simpa only [Int.cast_zero, zero_div] using h
 
-private def k197Rows69 : List SignedPsiRow :=
+private noncomputable def k197Rows69 : List SignedPsiRow :=
   [⟨138028, 139526, -14000000000000⟩, ⟨139578, 141084, 0⟩, ⟨141137, 142652, 0⟩]
 
 private theorem k197_rows69_checked :
@@ -112,7 +112,7 @@ public theorem psi_k197_cell69 {x : ℝ} (hl : 141137 ≤ x) (hu : x ≤ 142652)
     k197_psi_row69 (r := ⟨141137, 142652, 0⟩) (by decide) (by decide) (by decide) (by decide) hl hu
   simpa only [Int.cast_zero, zero_div] using h
 
-private def k197Rows72 : List SignedPsiRow :=
+private noncomputable def k197Rows72 : List SignedPsiRow :=
   [⟨142705, 144228, -39000000000000⟩, ⟨144281, 145813, -94000000000000⟩,
     ⟨145866, 147407, -50000000000000⟩]
 
@@ -157,7 +157,7 @@ public theorem psi_k197_cell72 {x : ℝ} (hl : 145866 ≤ x) (hu : x ≤ 147407)
   norm_num only [AnalyticNumberTheory.JointChebyshev.scale, Int.cast_neg, Int.cast_ofNat] at h
   linarith only [h]
 
-private def k197Rows75 : List SignedPsiRow :=
+private noncomputable def k197Rows75 : List SignedPsiRow :=
   [⟨147459, 149009, -86000000000000⟩, ⟨149061, 150620, -24000000000000⟩, ⟨150619, 152185, 0⟩]
 
 private theorem k197_rows75_checked :
@@ -199,7 +199,7 @@ public theorem psi_k197_cell75 {x : ℝ} (hl : 150619 ≤ x) (hu : x ≤ 152185)
     k197_psi_row75 (r := ⟨150619, 152185, 0⟩) (by decide) (by decide) (by decide) (by decide) hl hu
   simpa only [Int.cast_zero, zero_div] using h
 
-private def k197Rows76 : List SignedPsiRow :=
+private noncomputable def k197Rows76 : List SignedPsiRow :=
   [⟨152292, 155450, 0⟩]
 
 private theorem k197_rows76_checked :
