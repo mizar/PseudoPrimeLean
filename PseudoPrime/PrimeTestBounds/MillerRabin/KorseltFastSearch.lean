@@ -20,46 +20,26 @@ the middle factor once before its possible quotient parameters are checked. -/
 def korseltFastRange (lo len : ℕ) : List (ℕ × ℕ × ℕ) :=
   (List.range' lo len).flatMap fun p ↦
     if p.Prime then
-      (List.range (Nat.sqrt ((2 ^ 22) / p) + 1)).flatMap fun d ↦
-        if p < d + 1 ∧ (d + 1).Prime ∧ padicValNat 2 (p - 1) = padicValNat 2 d then
-          (List.range p).filterMap fun a ↦
-            if korseltCandidateGood p a d then some (p, a, d) else none
-        else []
+      (korseltMiddle p).flatMap fun d ↦
+        (List.range p).filterMap fun a ↦ if korseltCandidateGood p a d then some (p, a, d) else none
     else []
 
 /-- Every candidate from the original factor-range enumeration occurs in the
-reordered enumeration. The candidate predicate already entails the early
-primality and valuation tests, so reordering discards no valid tuple. -/
+reordered enumeration. Both loops use the same filtered middle factors, so
+swapping their membership witnesses preserves every accepted tuple. -/
 theorem korselt_range_subset_fast {lo len : ℕ} {x : ℕ × ℕ × ℕ}
     (hm : x ∈ korseltCandidateRange lo len) : x ∈ korseltFastRange lo len := by
   unfold korseltCandidateRange at hm
   obtain ⟨p, hp, hpdata⟩ := List.mem_flatMap.mp hm
+  rw [korseltRowsAt] at hpdata
   by_cases hprime : p.Prime
   · rw [ite_eq_left hprime] at hpdata
     obtain ⟨a, ha, hadata⟩ := List.mem_flatMap.mp hpdata
     obtain ⟨d, hd, heq⟩ := List.mem_filterMap.mp hadata
-    by_cases hgood : korseltCandidateGood p a d = true
-    · simp only [hgood, reduceIte, Option.some.injEq] at heq
-      subst x
-      have hcond := hgood
-      simp only [korseltCandidateGood, decide_eq_true_eq] at hcond
-      have hpre : p < d + 1 ∧ (d + 1).Prime ∧ padicValNat 2 (p - 1) = padicValNat 2 d := by
-        simpa only [Nat.add_sub_cancel] using
-          ⟨hcond.1, hcond.2.2.2.2.2.1, hcond.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
-      unfold korseltFastRange
-      apply List.mem_flatMap.mpr
-      refine ⟨p, hp, ?_⟩
-      rw [ite_eq_left hprime]
-      apply List.mem_flatMap.mpr
-      refine ⟨d, hd, ?_⟩
-      rw [ite_eq_left hpre]
-      apply List.mem_filterMap.mpr
-      refine ⟨a, ha, ?_⟩
-      rw [hgood]
-      rfl
-    · have hf : korseltCandidateGood p a d = false := Bool.eq_false_iff.mpr hgood
-      simp only [hf, Bool.false_eq_true, reduceIte] at heq
-      cases heq
+    apply List.mem_flatMap.mpr
+    refine ⟨p, hp, ?_⟩
+    rw [ite_eq_left hprime]
+    exact List.mem_flatMap.mpr ⟨d, hd, List.mem_filterMap.mpr ⟨a, ha, heq⟩⟩
   · simp only [hprime, reduceIte, List.not_mem_nil] at hpdata
 
 /-- An empty reordered search proves the corresponding original candidate
