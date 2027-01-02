@@ -13,7 +13,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterPrincipalEulerUpper
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Logarithm, coordinate, root and exponential inputs for the local weight check. -/
-private def rows : List (UpperRow 1000 1000000) :=
+private noncomputable def rows : List (UpperRow 1000 1000000) :=
   [⟨141, 1747, 4, 2515, 2518, 115, 119, 41797, 1121873436, 1⟩,
     ⟨141, 1753, 4, 2519, 2522, 111, 115, 41868, 1117394905, 1⟩,
     ⟨141, 1759, 4, 2522, 2525, 108, 112, 41940, 1114047744, 1⟩,

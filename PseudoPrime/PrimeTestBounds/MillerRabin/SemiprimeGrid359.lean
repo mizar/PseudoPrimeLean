@@ -16,15 +16,15 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed373Bounds
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The sampled certified base counts. -/
-private def semiGrid359Base : Array ℕ :=
+private noncomputable def semiGrid359Base : Array ℕ :=
   #[2, 1925, 403532, 39467285, 2359588145, 98575195108]
 
 /-- The final grouped count row. -/
-private def semiGrid359Row : Array ℕ :=
+private noncomputable def semiGrid359Row : Array ℕ :=
   #[2, 2111, 591299, 85686766, 8066976817, 552906942156]
 
 /-- The finite grouped-count recurrence rows. -/
-private def semiGrid359Rows : List (Array ℕ) :=
+private noncomputable def semiGrid359Rows : List (Array ℕ) :=
   [#[2, 2109, 589188, 85095467, 7981290051, 544839965339],
     #[2, 2107, 587079, 84506279, 7896194584, 536858675288],
     #[2, 2105, 584972, 83919200, 7811688305, 528962480704],
