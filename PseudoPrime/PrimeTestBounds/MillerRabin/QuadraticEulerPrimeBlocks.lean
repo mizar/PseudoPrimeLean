@@ -7,10 +7,11 @@ Authors: Mizar
 module
 
 public import PseudoPrime.AnalyticNumberTheory.Gamma.FiniteEulerIntervals
+public import PseudoPrime.NumberTheory.FactorialPrimeCheck
 
 /-! # Prime-only Euler-center support through 50000
 
-Use the proved minFac-based decision explicitly in kernel computations.
+The factorial test agrees with the minimum-factor test, including at the cutoff.
 Partition lists to keep each reduction bounded, independently of higher powers.
 -/
 
@@ -64,12 +65,13 @@ def centerPrimeBlock0 : List ℕ :=
     4751, 4759, 4783, 4787, 4789, 4793, 4799, 4801, 4813, 4817, 4831, 4861, 4871, 4877, 4889, 4903,
     4909, 4919, 4931, 4933, 4937, 4943, 4951, 4957, 4967, 4969, 4973, 4987, 4993, 4999]
 
-/-- Kernel reduction with the minFac decision certifies this prime block.
-The decision is equivalent to primality; no native computation axiom is used.
-This avoids repeated factorization of composite prime-power indices. -/
+/-- The stored primes equal the full range filtered by the minimum-factor test.
+Replace that test by the equivalent factorial predicate at cutoff 223, then
+check the list in the kernel for the prime-only part of the Euler support. -/
 theorem centerPrimeBlock0_eq :
     centerPrimeBlock0 =
       (List.range' 0 5000).filter (fun n ↦ @decide n.Prime (Nat.decidablePrime' n)) := by
+  rw [← NumberTheory.factorialPrimeCheck_eq 223]
   decide +kernel
 
 /-- Exact prime list on [5000,10000). The following certificate checks
@@ -111,12 +113,13 @@ def centerPrimeBlock1 : List ℕ :=
     9719, 9721, 9733, 9739, 9743, 9749, 9767, 9769, 9781, 9787, 9791, 9803, 9811, 9817, 9829, 9833,
     9839, 9851, 9857, 9859, 9871, 9883, 9887, 9901, 9907, 9923, 9929, 9931, 9941, 9949, 9967, 9973]
 
-/-- Kernel reduction with the minFac decision certifies this prime block.
-The decision is equivalent to primality; no native computation axiom is used.
-This avoids repeated factorization of composite prime-power indices. -/
+/-- The stored primes equal the full range filtered by the minimum-factor test.
+Replace that test by the equivalent factorial predicate at cutoff 223, then
+check the list in the kernel for the prime-only part of the Euler support. -/
 theorem centerPrimeBlock1_eq :
     centerPrimeBlock1 =
       (List.range' 5000 5000).filter (fun n ↦ @decide n.Prime (Nat.decidablePrime' n)) := by
+  rw [← NumberTheory.factorialPrimeCheck_eq 223]
   decide +kernel
 
 /-- Exact prime list on [10000,15000). The following certificate checks
@@ -164,12 +167,13 @@ def centerPrimeBlock2 : List ℕ :=
     14831, 14843, 14851, 14867, 14869, 14879, 14887, 14891, 14897, 14923, 14929, 14939, 14947,
     14951, 14957, 14969, 14983]
 
-/-- Kernel reduction with the minFac decision certifies this prime block.
-The decision is equivalent to primality; no native computation axiom is used.
-This avoids repeated factorization of composite prime-power indices. -/
+/-- The stored primes equal the full range filtered by the minimum-factor test.
+Replace that test by the equivalent factorial predicate at cutoff 223, then
+check the list in the kernel for the prime-only part of the Euler support. -/
 theorem centerPrimeBlock2_eq :
     centerPrimeBlock2 =
       (List.range' 10000 5000).filter (fun n ↦ @decide n.Prime (Nat.decidablePrime' n)) := by
+  rw [← NumberTheory.factorialPrimeCheck_eq 223]
   decide +kernel
 
 /-- Exact prime list on [15000,20000). The following certificate checks
@@ -215,12 +219,13 @@ def centerPrimeBlock3 : List ℕ :=
     19759, 19763, 19777, 19793, 19801, 19813, 19819, 19841, 19843, 19853, 19861, 19867, 19889,
     19891, 19913, 19919, 19927, 19937, 19949, 19961, 19963, 19973, 19979, 19991, 19993, 19997]
 
-/-- Kernel reduction with the minFac decision certifies this prime block.
-The decision is equivalent to primality; no native computation axiom is used.
-This avoids repeated factorization of composite prime-power indices. -/
+/-- The stored primes equal the full range filtered by the minimum-factor test.
+Replace that test by the equivalent factorial predicate at cutoff 223, then
+check the list in the kernel for the prime-only part of the Euler support. -/
 theorem centerPrimeBlock3_eq :
     centerPrimeBlock3 =
       (List.range' 15000 5000).filter (fun n ↦ @decide n.Prime (Nat.decidablePrime' n)) := by
+  rw [← NumberTheory.factorialPrimeCheck_eq 223]
   decide +kernel
 
 /-- Exact prime list on [20000,25000). The following certificate checks
@@ -266,12 +271,13 @@ def centerPrimeBlock4 : List ℕ :=
     24821, 24841, 24847, 24851, 24859, 24877, 24889, 24907, 24917, 24919, 24923, 24943, 24953,
     24967, 24971, 24977, 24979, 24989]
 
-/-- Kernel reduction with the minFac decision certifies this prime block.
-The decision is equivalent to primality; no native computation axiom is used.
-This avoids repeated factorization of composite prime-power indices. -/
+/-- The stored primes equal the full range filtered by the minimum-factor test.
+Replace that test by the equivalent factorial predicate at cutoff 223, then
+check the list in the kernel for the prime-only part of the Euler support. -/
 theorem centerPrimeBlock4_eq :
     centerPrimeBlock4 =
       (List.range' 20000 5000).filter (fun n ↦ @decide n.Prime (Nat.decidablePrime' n)) := by
+  rw [← NumberTheory.factorialPrimeCheck_eq 223]
   decide +kernel
 
 /-- Exact prime list on [25000,30000). The following certificate checks
@@ -316,12 +322,13 @@ def centerPrimeBlock5 : List ℕ :=
     29837, 29851, 29863, 29867, 29873, 29879, 29881, 29917, 29921, 29927, 29947, 29959, 29983,
     29989]
 
-/-- Kernel reduction with the minFac decision certifies this prime block.
-The decision is equivalent to primality; no native computation axiom is used.
-This avoids repeated factorization of composite prime-power indices. -/
+/-- The stored primes equal the full range filtered by the minimum-factor test.
+Replace that test by the equivalent factorial predicate at cutoff 223, then
+check the list in the kernel for the prime-only part of the Euler support. -/
 theorem centerPrimeBlock5_eq :
     centerPrimeBlock5 =
       (List.range' 25000 5000).filter (fun n ↦ @decide n.Prime (Nat.decidablePrime' n)) := by
+  rw [← NumberTheory.factorialPrimeCheck_eq 223]
   decide +kernel
 
 /-- Exact prime list on [30000,35000). The following certificate checks
@@ -366,12 +373,13 @@ def centerPrimeBlock6 : List ℕ :=
     34781, 34807, 34819, 34841, 34843, 34847, 34849, 34871, 34877, 34883, 34897, 34913, 34919,
     34939, 34949, 34961, 34963, 34981]
 
-/-- Kernel reduction with the minFac decision certifies this prime block.
-The decision is equivalent to primality; no native computation axiom is used.
-This avoids repeated factorization of composite prime-power indices. -/
+/-- The stored primes equal the full range filtered by the minimum-factor test.
+Replace that test by the equivalent factorial predicate at cutoff 223, then
+check the list in the kernel for the prime-only part of the Euler support. -/
 theorem centerPrimeBlock6_eq :
     centerPrimeBlock6 =
       (List.range' 30000 5000).filter (fun n ↦ @decide n.Prime (Nat.decidablePrime' n)) := by
+  rw [← NumberTheory.factorialPrimeCheck_eq 223]
   decide +kernel
 
 /-- Exact prime list on [35000,40000). The following certificate checks
@@ -415,12 +423,13 @@ def centerPrimeBlock7 : List ℕ :=
     39847, 39857, 39863, 39869, 39877, 39883, 39887, 39901, 39929, 39937, 39953, 39971, 39979,
     39983, 39989]
 
-/-- Kernel reduction with the minFac decision certifies this prime block.
-The decision is equivalent to primality; no native computation axiom is used.
-This avoids repeated factorization of composite prime-power indices. -/
+/-- The stored primes equal the full range filtered by the minimum-factor test.
+Replace that test by the equivalent factorial predicate at cutoff 223, then
+check the list in the kernel for the prime-only part of the Euler support. -/
 theorem centerPrimeBlock7_eq :
     centerPrimeBlock7 =
       (List.range' 35000 5000).filter (fun n ↦ @decide n.Prime (Nat.decidablePrime' n)) := by
+  rw [← NumberTheory.factorialPrimeCheck_eq 223]
   decide +kernel
 
 /-- Exact prime list on [40000,45000). The following certificate checks
@@ -464,12 +473,13 @@ def centerPrimeBlock8 : List ℕ :=
     44843, 44851, 44867, 44879, 44887, 44893, 44909, 44917, 44927, 44939, 44953, 44959, 44963,
     44971, 44983, 44987]
 
-/-- Kernel reduction with the minFac decision certifies this prime block.
-The decision is equivalent to primality; no native computation axiom is used.
-This avoids repeated factorization of composite prime-power indices. -/
+/-- The stored primes equal the full range filtered by the minimum-factor test.
+Replace that test by the equivalent factorial predicate at cutoff 223, then
+check the list in the kernel for the prime-only part of the Euler support. -/
 theorem centerPrimeBlock8_eq :
     centerPrimeBlock8 =
       (List.range' 40000 5000).filter (fun n ↦ @decide n.Prime (Nat.decidablePrime' n)) := by
+  rw [← NumberTheory.factorialPrimeCheck_eq 223]
   decide +kernel
 
 /-- Exact prime list on [45000,50001). The following certificate checks
@@ -512,12 +522,13 @@ def centerPrimeBlock9 : List ℕ :=
     49843, 49853, 49871, 49877, 49891, 49919, 49921, 49927, 49937, 49939, 49943, 49957, 49991,
     49993, 49999]
 
-/-- Kernel reduction with the minFac decision certifies this prime block.
-The decision is equivalent to primality; no native computation axiom is used.
-This avoids repeated factorization of composite prime-power indices. -/
+/-- The stored primes equal the full range filtered by the minimum-factor test.
+Replace that test by the equivalent factorial predicate at cutoff 223, then
+check the list in the kernel for the prime-only part of the Euler support. -/
 theorem centerPrimeBlock9_eq :
     centerPrimeBlock9 =
       (List.range' 45000 5001).filter (fun n ↦ @decide n.Prime (Nat.decidablePrime' n)) := by
+  rw [← NumberTheory.factorialPrimeCheck_eq 223]
   decide +kernel
 
 end PseudoPrime.PrimeTestBounds.MillerRabin
