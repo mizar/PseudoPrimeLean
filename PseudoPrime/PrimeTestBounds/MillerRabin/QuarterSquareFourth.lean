@@ -16,7 +16,7 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeCount
 public import PseudoPrime.PrimeTest.MillerRabin.Decomposition
 import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquareThird
 import PseudoPrime.PrimeTestBounds.MillerRabin.Target028NineCount
-import PseudoPrime.PrimeTestBounds.MillerRabin.SignedPrimeProductTransfer
+import PseudoPrime.PrimeTestBounds.MillerRabin.QuarterSquareSecond
 
 /-! # Extended square-factor weighted count -/
 
@@ -25,7 +25,7 @@ import PseudoPrime.PrimeTestBounds.MillerRabin.SignedPrimeProductTransfer
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Cumulative weighted-product counts through budget 140. -/
-private def row : Array ℕ :=
+private noncomputable def row : Array ℕ :=
   #[1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 6, 7, 8, 9, 9, 11, 12, 13, 14, 16, 17,
     19, 22, 24, 26, 28, 31, 32, 36, 39, 42, 45, 50, 54, 57, 63, 67, 72, 77, 85, 90, 97, 105, 114,
     120, 130, 140, 149, 159, 171, 183, 195, 210, 224, 239, 254, 272, 288, 307, 327, 347, 368, 392,
@@ -36,7 +36,7 @@ private def row : Array ℕ :=
     10465, 10892, 11341]
 
 /-- Suffix counts used to verify the weighted-product recurrence. -/
-private def tail : List (Array ℕ) :=
+private noncomputable def tail : List (Array ℕ) :=
   [#[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 10,
       11, 12, 13, 14, 15, 15, 17, 17, 18, 19, 22, 23, 25, 27, 28, 30, 32, 35, 36, 40, 42, 47, 48,
       53, 55, 59, 62, 66, 69, 75, 80, 84, 90, 95, 101, 105, 112, 117, 123, 129, 138, 146, 153, 163,
@@ -112,8 +112,6 @@ private theorem family_card :
           (by decide)).symm)
   exact h
 
-set_option maxHeartbeats 800000 in
--- The weighted nine-prime family exceeds the default heartbeat limit.
 /-- A prime-square divisor at input logarithm at most twenty gives a prime rejecting
 witness through 23. -/
 theorem square_witness_23_to_twenty {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : p.Prime)
@@ -121,8 +119,6 @@ theorem square_witness_23_to_twenty {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : 
   by_cases hp390 : p ≤ 2292
   · exact square_witness_23_le2292 hn ho hp hdiv hp390
   · have hp391 : 2293 ≤ p := Nat.succ_le_of_lt (Nat.lt_of_not_ge hp390)
-    have hpn : p ∣ n := (dvd_pow_self p (by decide : 2 ≠ 0)).trans hdiv
-    have hp2 : p ≠ 2 := ho.ne_two_of_dvd_nat hpn
     have hcert :=
       (Analysis.rationalLogIntervalCheck_sound
           (show Analysis.rationalLogIntervalCheck 514473124 30 64 20 21 = true from by
@@ -136,41 +132,19 @@ theorem square_witness_23_to_twenty {n p : ℕ} (hn : 1 < n) (ho : Odd n) (hp : 
           hlog
     have hpsq : p ^ 2 ≤ 514473124 := (Nat.le_of_dvd (Nat.zero_lt_of_lt hn) hdiv).trans hnle
     have hp2292 : p ≤ 22682 := by nlinarith only [hpsq]
-    let S := target028NinePrimes.toFinset
-    let w := target028NineWeight
-    let F := weightedPrimeFamily S w 140
-    have hprime : ∀ r ∈ S, r.Prime := fun r hr ↦
-      (target028Nine_supply r (List.mem_toFinset.mp hr)).1
-    have hbound : ∀ r ∈ S, r ≤ 23 := fun r hr ↦
-      (target028Nine_supply r (List.mem_toFinset.mp hr)).2.1
-    have hw : ∀ r ∈ S, Real.log r ≤ (w r : ℝ) / 10 := fun r hr ↦
-      (target028Nine_supply r (List.mem_toFinset.mp hr)).2.2
-    have hwpos : ∀ r ∈ S, 1 ≤ w r := fun r hr ↦ target028Nine_labels.2.2 r (List.mem_toFinset.mp hr)
-    have hsub : ∀ T ∈ F, ∀ r ∈ T, r ∈ S := fun T hT ↦
-      ((mem_weightedPrimeFamily S w 140 hwpos T).mp hT).1
-    have hcost : ∀ T ∈ F, (T.map w).sum ≤ 140 := fun T hT ↦
-      ((mem_weightedPrimeFamily S w 140 hwpos T).mp hT).2
-    have hc : F.card = 11341 := by
-      have h := family_card
-      change F.card = 11341 at h
-      exact h
-    have hcount : p - 1 < 2 * F.card := by
-      rw [hc]
-      exact (Nat.sub_lt hp.pos (by decide : 0 < 1)).trans_le hp2292
     have h391 :=
       (Analysis.rationalLogIntervalCheck_sound
           (show Analysis.rationalLogIntervalCheck 2293 12 32 (77 / 10) 8 = true from by
             decide +kernel)).1
     norm_num only [Rat.cast_ofNat, Rat.cast_div] at h391
     have hlogp := Real.log_le_log (by norm_num only : (0 : ℝ) < 2293) (Nat.cast_le.mpr hp391)
-    have hbudget : Real.log 2 + (140 : ℝ) / 10 < Real.log ((p ^ 2 : ℕ) : ℝ) := by
+    have hbudget : Real.log 2 + ((140 : ℕ) : ℝ) / 10 < Real.log ((p ^ 2 : ℕ) : ℝ) := by
       rw [Nat.cast_pow, Real.log_pow]
       norm_num only [Nat.cast_ofNat]
       linarith only [Real.log_two_lt_d9, h391, hlogp]
-    obtain ⟨r, hr, hb, hf⟩ :=
-      exists_prime_reject_prime_pow_signed hn ho hp hp2 (by decide : 0 < 2) hdiv S F 23 140 w 10
-        (by norm_num only) hsub hprime hbound hw hcost hbudget hcount
-    exact ⟨r, hr, Nat.cast_le.mpr hb, hf⟩
+    exact
+      square_witness_of_family (H := 140) (count := 11341) hn ho hp hdiv target028Nine_supply
+        target028Nine_labels.2.2 hbudget family_card hp2292
 
 /-- A prime square divisor on logarithmic scales 9.6 through 20 supplies a
 quarter-square rejecting prime. Factors through 2292 use the preceding bound;
