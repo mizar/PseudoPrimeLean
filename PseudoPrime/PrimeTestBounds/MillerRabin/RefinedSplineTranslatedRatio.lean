@@ -7,8 +7,8 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.RefinedSplineTranslation
-import PseudoPrime.Analysis.ExponentialTaylorCertificates
-import all PseudoPrime.Analysis.ExponentialTaylorCertificates
+import PseudoPrime.Analysis.ExponentialFixedPointConversions
+import PseudoPrime.Analysis.ExponentialFixedPointExecution
 import all PseudoPrime.PrimeTestBounds.MillerRabin.SplineEnvelope
 import Mathlib.Tactic.Linarith
 
@@ -18,28 +18,21 @@ public section
 
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
-/-- A five-term reciprocal Taylor bound at half the selected shift gives
-the rational exponential factor used in the mass comparison. -/
+/-- A reciprocal Taylor bound at half the selected shift gives the required
+mass factor. Five terms with scale `10^27` leave two units above the target
+after outward rounding, and the kernel checks the integer recurrence. -/
 private theorem refined_shift_exp_lower :
     (0.99999922500030031242241928 : ℝ) ≤ Real.exp (-(155 / 10 ^ 8) / 2) := by
   have h :=
-    PseudoPrime.Analysis.gamma_exp_taylor_lower_valid (t := 155 / (2 * 10 ^ 8)) (n := 5)
-      (by norm_num only) (by norm_num only)
+    Analysis.exp_fixed_signed_lower_div (-155) 200000000 (10 ^ 27) 5 (by decide) (by decide)
+      (by norm_num only)
   have hq :
-    PseudoPrime.Analysis.gammaExpTaylorLower (155 / (2 * 10 ^ 8)) 5 =
-      2048000000000000000000000000000000000000 / 2048001587200615040158885364117376209717 := by
+    Analysis.expFixedPointSignedLowerFast (-155) 200000000 (10 ^ 27) 5 =
+      999999225000300312422419282 := by
     decide +kernel
-  rw [hq] at h
-  have he : -((155 / (2 * 10 ^ 8) : ℚ) : ℝ) = -(155 / 10 ^ 8) / 2 := by norm_num only
-  rw [he] at h
-  exact
-    (show
-          (0.99999922500030031242241928 : ℝ) ≤
-            ((2048000000000000000000000000000000000000 / 2048001587200615040158885364117376209717 :
-                ℚ) :
-              ℝ)
-          by norm_num only).trans
-      h
+  have he : ((-155 : ℤ) : ℝ) / (↑(200000000 : ℕ) : ℝ) = -(155 / 10 ^ 8) / 2 := by norm_num only
+  rw [← Analysis.expFixedPointSignedLowerFast_eq, hq, he] at h
+  exact le_trans (by norm_num only) h
 
 /-- The exact boundary controls and the unshifted mass lower bound imply
 the translated ratio. An offset `D` in the unshifted mass is multiplied
