@@ -7,6 +7,8 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.QuadraticEulerRowCheck
+public import PseudoPrime.Analysis.LogTaylorInteger
+public import PseudoPrime.NumberTheory.FactorialPrimeCheck
 
 /-! # Integer root checks for fixed-grid Euler-center rows -/
 
@@ -18,24 +20,32 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 def eulerTickNode (i : Fin 10) : ℕ :=
   ![11, 13, 16, 20, 26, 34, 46, 64, 90, 140] i
 
-/-- Look up a fixed node, returning none outside the resolvent list. -/
+/-- Identify a fixed node by its numerator over 20. The ten natural cases
+avoid rational comparisons against all preceding nodes during decoding. -/
+def eulerTickIndexNat : ℕ → Option (Fin 10)
+  | 11 => some 0
+  | 13 => some 1
+  | 16 => some 2
+  | 20 => some 3
+  | 26 => some 4
+  | 34 => some 5
+  | 46 => some 6
+  | 64 => some 7
+  | 90 => some 8
+  | 140 => some 9
+  | _ => none
+
+/-- Look up a fixed node, returning none outside the resolvent list.
+The equality guard excludes negative and nonintegral scaled arguments. -/
 def eulerTickIndex (a : ℚ) : Option (Fin 10) :=
-  if a = 11 / 20 then some 0
-  else
-    if a = 13 / 20 then some 1
-    else
-      if a = 16 / 20 then some 2
-      else
-        if a = 20 / 20 then some 3
-        else
-          if a = 26 / 20 then some 4
-          else
-            if a = 34 / 20 then some 5
-            else
-              if a = 46 / 20 then some 6
-              else
-                if a = 64 / 20 then some 7
-                else if a = 90 / 20 then some 8 else if a = 140 / 20 then some 9 else none
+  let v := 20 * a
+  let n := v.num.toNat
+  if v = n then eulerTickIndexNat n else none
+
+/-- Multiplying a rational grid point by 20 recovers its natural label.
+Cancel the nonzero denominator before looking up its index or exponent. -/
+private theorem tick_scale_cancel (n : ℕ) : 20 * ((n : ℚ) / 20) = n := by
+  rw [mul_comm, div_mul_cancel₀ _ (by decide : (20 : ℚ) ≠ 0)]
 
 /-- The common denominator of the rational root intervals. -/
 def eulerTickScale : ℕ :=
@@ -49,7 +59,9 @@ def eulerTickRatios (ticks : Fin 10 → ℕ) (a : ℚ) : ℚ × ℚ :=
 
 /-- Each fixed rational node has its prescribed index. -/
 private theorem index_of_node (i : Fin 10) :
-    eulerTickIndex ((eulerTickNode i : ℚ) / 20) = some i := by fin_cases i <;> decide +kernel
+    eulerTickIndex ((eulerTickNode i : ℚ) / 20) = some i := by
+  have h : ∀ j : Fin 10, eulerTickIndexNat (eulerTickNode j) = some j := by decide +kernel
+  simp only [eulerTickIndex, tick_scale_cancel, Rat.num_natCast, Int.toNat_natCast, ite_true, h]
 
 /-- Signed coefficient numerators over the common denominator 100000000. -/
 def eulerTickCoeff (i : Fin 10) : ℤ :=
@@ -70,7 +82,7 @@ private theorem tick_coefficients :
 /-- Clearing the positive coefficient denominator preserves each sign. -/
 private theorem tick_coeff_nonneg (i : Fin 10) :
     0 ≤ (eulerTickCoeff i : ℚ) / 100000000 ↔ 0 ≤ eulerTickCoeff i := by
-  fin_cases i <;> decide +kernel
+  rw [le_div_iff₀ (by decide : (0 : ℚ) < 100000000), zero_mul, Int.cast_nonneg_iff]
 
 /-- The integer dot product decodes to the existing rational lower endpoint. -/
 private theorem tick_lower_decode (ticks : Fin 10 → ℕ) :
@@ -91,19 +103,16 @@ private theorem tick_lower_decode (ticks : Fin 10 → ℕ) :
 /-- The fixed node exponent can be supplied without inspecting a rational. -/
 private theorem exponent_of_node (i : Fin 10) :
     Analysis.gammaSmallPrimeRatioExponent ((eulerTickNode i : ℚ) / 20) = eulerTickNode i + 10 := by
-  fin_cases i <;> decide +kernel
+  rw [Analysis.gammaSmallPrimeRatioExponent, tick_scale_cancel, ← Nat.cast_ofNat (n := 10), ←
+    Nat.cast_add, Rat.num_natCast, Int.toNat_natCast]
 
 /-- The fixed grid covers all nodes in the analytic checker. -/
 private theorem mem_resolvent_node (ab : ℚ × ℚ)
     (hab : ab ∈ AnalyticNumberTheory.Gamma.gammaResolventCoefficients) :
     ∃ i : Fin 10, ab.1 = (eulerTickNode i : ℚ) / 20 := by
-  have h :
-    AnalyticNumberTheory.Gamma.gammaResolventCoefficients.map Prod.fst =
-      List.ofFn (fun i : Fin 10 ↦ (eulerTickNode i : ℚ) / 20) := by
-    decide +kernel
-  have hm := List.mem_map_of_mem (f := Prod.fst) hab
-  rw [h, List.mem_ofFn] at hm
-  exact hm.imp fun _ hi ↦ hi.symm
+  rw [tick_coefficients] at hab
+  obtain ⟨i, _, hi⟩ := List.mem_map.mp hab
+  exact ⟨i, (congrArg Prod.fst hi).symm⟩
 
 /-- Clearing the positive common denominator gives the rational root bounds. -/
 private theorem root_tick_bound (u m e G : ℕ) (hG : 0 < G) (hl : u ^ 20 * m ^ e ≤ G ^ 20)
@@ -152,19 +161,30 @@ structure TickRow where
   hi : ℚ
   ticks : Fin 10 → ℕ
 
+/-- Construct a candidate row for `m = p ^ (k + 1)`. The endpoints are `lo` and `lo + width`
+on the logarithm grid of denominator `10 ^ 16`, normalized at `j`. The untrusted integer
+`z` approximates `2 ^ 112 / m ^ (1 / 20)`. For a node exponent `e = 20 * q + r`, use the
+integer part of `10 ^ 30 * (z / 2 ^ 112) ^ r / m ^ q` as its lower tick.
+`eulerTickCheck` checks both endpoints at every node, independently of how `z` was chosen. -/
+def eulerTickRow (p k j lo width z : ℕ) : TickRow :=
+  ⟨p, k, j, (lo : ℚ) / 10000000000000000, ((lo + width : ℕ) : ℚ) / 10000000000000000, fun i ↦
+      let e := eulerTickNode i + 10
+      let r := e % 20
+      ((eulerTickScale * z ^ r) >>> (112 * r)) / (p ^ (k + 1)) ^ (e / 20)⟩
+
 /-- Decode the compact data for the existing Euler-center consumers. -/
 def TickRow.toRow (r : TickRow) : EulerCenterRow :=
   ⟨r.p, r.k, r.j, r.lo, r.hi, eulerTickRatios r.ticks⟩
 
 /-- Check the prime, logarithm and weight sign and compare roots over the integers. -/
 def eulerTickCheck (r : TickRow) : Bool :=
-  @decide r.p.Prime (Nat.decidablePrime' r.p) &&
+  NumberTheory.factorialPrimeCheck 223 r.p &&
     decide
       (∀ i : Fin 10,
         r.ticks i ^ 20 * (r.p ^ (r.k + 1)) ^ (eulerTickNode i + 10) ≤ eulerTickScale ^ 20 ∧
           eulerTickScale ^ 20 ≤
             (r.ticks i + 1) ^ 20 * (r.p ^ (r.k + 1)) ^ (eulerTickNode i + 10)) &&
-    Analysis.rationalLogIntervalCheck r.p r.j 32 r.lo r.hi &&
+    Analysis.rationalLogIntervalCheckFast r.p r.j 32 r.lo r.hi &&
     decide (0 ≤ eulerTickLower r.ticks)
 
 /-- A successful compact row check implies the existing rational row check. -/
@@ -173,6 +193,8 @@ private theorem euler_tick_sound {r : TickRow} (h : eulerTickCheck r = true) :
   obtain ⟨h, hn⟩ := Bool.and_eq_true_iff.mp h
   obtain ⟨h, hl⟩ := Bool.and_eq_true_iff.mp h
   obtain ⟨hp, hr⟩ := Bool.and_eq_true_iff.mp h
+  rw [NumberTheory.factorialPrimeCheck_eq 223] at hp
+  rw [Analysis.rational_log_check_fast_eq] at hl
   let : Decidable r.p.Prime := Nat.decidablePrime' r.p
   have hprime : r.p.Prime := of_decide_eq_true hp
   have hratio := tick_ratio_check (pow_pos hprime.pos (r.k + 1)) r.ticks (of_decide_eq_true hr)
