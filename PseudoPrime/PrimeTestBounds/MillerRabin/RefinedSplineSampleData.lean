@@ -118,8 +118,8 @@ private def refinedWeightLimit (k : ℕ) : ℕ :=
 Reserve one upper knot unit to cover either direction of rounding. -/
 private def refinedControlCheck (k : ℕ) : Prop :=
   let r : ℤ := refinedWeightLimit k
-  cubicBracket (max (-15000000000) (-r)) (min 1010000000000 (r - 1)) (refinedKnots[k]?.getD 0)
-    (refinedKnots[k + 1]?.getD 0) (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0)
+  cubicBracket (max (-15000000000) (-r)) (min 1010000000000 (r - 1)) (refinedKnot k)
+    (refinedKnot (k + 1)) (refinedKnot (k + 2)) (refinedKnot (k + 3))
 
 private instance (k : ℕ) : Decidable (refinedControlCheck k) := by
   unfold refinedControlCheck cubicBracket

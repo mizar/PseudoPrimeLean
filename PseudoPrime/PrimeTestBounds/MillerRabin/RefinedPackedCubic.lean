@@ -38,8 +38,8 @@ private theorem refined_cubic_loop_digits (piece : ℕ) (a b c d : ℤ) (start l
 
 /-- Pack a block using the four knots selected by its cubic piece. -/
 def refinedCubicLoopPiece (start len piece : ℕ) : ℕ :=
-  refinedCubicLoop piece (refinedKnots[piece]?.getD 0) (refinedKnots[piece + 1]?.getD 0)
-    (refinedKnots[piece + 2]?.getD 0) (refinedKnots[piece + 3]?.getD 0) start len
+  refinedCubicLoop piece (refinedKnot piece) (refinedKnot (piece + 1)) (refinedKnot (piece + 2))
+    (refinedKnot (piece + 3)) start len
 
 /-- Computing with the explicit knots gives the same packed cubic piece. -/
 theorem refined_cubic_loop_eq (start len piece : ℕ) :

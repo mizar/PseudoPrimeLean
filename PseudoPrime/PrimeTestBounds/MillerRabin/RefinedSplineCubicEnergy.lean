@@ -36,8 +36,8 @@ private def refinedLocalHeight (k : ℕ) (a b c d : ℤ) (i : ℕ) : ℤ :=
 the cubic part of the grid. -/
 private theorem refined_local_height_eq {i k : ℕ} (h₀ : 0 < i) (h₁ : i ≤ 66560)
     (hk : refinedCubicPieceIndex i = k) :
-    refinedLocalHeight k (refinedKnots[k]?.getD 0) (refinedKnots[k + 1]?.getD 0)
-        (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0) i =
+    refinedLocalHeight k (refinedKnot k) (refinedKnot (k + 1)) (refinedKnot (k + 2))
+        (refinedKnot (k + 3)) i =
       refinedSplineSample i := by
   have hlast : ¬289280 ≤ i := not_le.mpr (h₁.trans_lt (by decide))
   simp only [refinedSplineSample, h₀.ne', hlast, or_self, ite_false, h₁, ite_true,
@@ -45,8 +45,8 @@ private theorem refined_local_height_eq {i k : ℕ} (h₀ : 0 < i) (h₁ : i ≤
   change
     _ =
       (let r := refinedCubicPieceIndex i
-    refinedLocalHeight r (refinedKnots[r]?.getD 0) (refinedKnots[r + 1]?.getD 0)
-        (refinedKnots[r + 2]?.getD 0) (refinedKnots[r + 3]?.getD 0) i)
+    refinedLocalHeight r (refinedKnot r) (refinedKnot (r + 1)) (refinedKnot (r + 2))
+        (refinedKnot (r + 3)) i)
   rw [hk]
 
 /-- The selected piece index is monotone, so equality at the endpoints
@@ -60,8 +60,8 @@ private theorem refined_cubic_index_monotone : Monotone refinedCubicPieceIndex :
 the next height separately because the following sample may change pieces. -/
 def refinedCubicEnergy (k start len : ℕ) (next : ℤ) : ℤ :=
   let f :=
-    refinedLocalHeight k (refinedKnots[k]?.getD 0) (refinedKnots[k + 1]?.getD 0)
-      (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0)
+    refinedLocalHeight k (refinedKnot k) (refinedKnot (k + 1)) (refinedKnot (k + 2))
+      (refinedKnot (k + 3))
   ((List.range len).map
       (fun j ↦
         let i := start + j
@@ -85,8 +85,8 @@ theorem refined_cubic_energy_eq {k start len : ℕ} (h₀ : 0 < start) (h₁ : s
   unfold refinedCubicEnergy
   rw [integer_sum_map_range]
   have hval (j : ℕ) (hj : j < len) :
-    refinedLocalHeight k (refinedKnots[k]?.getD 0) (refinedKnots[k + 1]?.getD 0)
-        (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0) (start + j) =
+    refinedLocalHeight k (refinedKnot k) (refinedKnot (k + 1)) (refinedKnot (k + 2))
+        (refinedKnot (k + 3)) (start + j) =
       refinedSplineSample (start + j) := by
     have hm : start + j ≤ start + len - 1 :=
       Nat.le_sub_of_add_le
@@ -121,8 +121,8 @@ private def refinedDiffEnergy (next : ℤ) : ℕ → ℤ → ℤ → ℤ → ℤ
 sequence can be started from four exact numerator evaluations. -/
 def refinedCubicEnergyDiff (k start len : ℕ) (next : ℤ) : ℤ :=
   let P :=
-    refinedLocalNum k (refinedKnots[k]?.getD 0) (refinedKnots[k + 1]?.getD 0)
-      (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0)
+    refinedLocalNum k (refinedKnot k) (refinedKnot (k + 1)) (refinedKnot (k + 2))
+      (refinedKnot (k + 3))
   let a := P start
   let b := P (start + 1)
   let c := P (start + 2)

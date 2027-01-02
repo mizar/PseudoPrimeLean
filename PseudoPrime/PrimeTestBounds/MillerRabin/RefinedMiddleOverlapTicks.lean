@@ -20,10 +20,10 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 /-- The Bernstein ordinates on the full cubic piece in units of `1000 / 6`
 sample ticks. All four numerators can be computed directly from the knots. -/
 def overlapControls6 (k : ℕ) : ℤ × ℤ × ℤ × ℤ :=
-  let a := refinedKnots[k]?.getD 0
-  let b := refinedKnots[k + 1]?.getD 0
-  let c := refinedKnots[k + 2]?.getD 0
-  let d := refinedKnots[k + 3]?.getD 0
+  let a := refinedKnot k
+  let b := refinedKnot (k + 1)
+  let c := refinedKnot (k + 2)
+  let d := refinedKnot (k + 3)
   ⟨6 * a, 18 * b - 9 * c - 5 * a + 2 * d, 18 * c - 9 * b + 2 * a - 5 * d, 6 * d⟩
 
 /-- The largest absolute numerator of the cubic Bernstein controls. -/

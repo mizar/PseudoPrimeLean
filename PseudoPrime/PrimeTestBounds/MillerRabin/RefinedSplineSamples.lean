@@ -13,6 +13,7 @@ import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Data.Rat.Floor
+import Mathlib.Tactic.Eval
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -104,6 +105,30 @@ private def refinedKnots : Array ℤ :=
     324356401414, 322335498921, 320327190308, 318331394710, 316348043994, 314377003932,
     312418410379, 310471856888, 308536763955, 306616268365, 304703785985]
 
+/-- Pack the original signed spline controls into one candidate integer.
+The low 41-bit digit stores the first value plus 2^40, and the remaining digits
+follow the array order. The kernel checks the entire decoded list below. -/
+private def refinedKnotCode : ℕ :=
+  eval% refinedKnots.foldr (fun a z ↦ ((a + 1099511627776).toNat + (z <<< 41) : ℕ)) 0
+
+/-- Read one control by a shift and mask, returning zero outside the 521 knots.
+This keeps repeated cubic, energy and overlap checks independent of array indexing. -/
+private def refinedKnot (i : ℕ) : ℤ :=
+  if i < 521 then (((refinedKnotCode >>> (41 * i)) % 2 ^ 41 : ℕ) : ℤ) - 2 ^ 40 else 0
+
+/-- Decode every slot and compare the full list with the original controls.
+Kernel reduction checks the packing, including the length and the sign offsets. -/
+private theorem refined_knots_checked :
+    List.ofFn (fun i : Fin 521 ↦ refinedKnot i.val) = refinedKnots.toList := by decide +kernel
+
+/-- For every index the packed lookup agrees with the original array and its
+zero default. Take an optional element of the checked list to transfer bounds. -/
+private theorem refinedKnot_eq (i : ℕ) : refinedKnot i = refinedKnots[i]?.getD 0 := by
+  rw [← Array.getElem?_toList, ← refined_knots_checked, List.getElem?_ofFn]
+  split
+  · rfl
+  next hi => simp only [refinedKnot, hi, ↓reduceIte, Option.getD_none]
+
 /-- Round an integer quotient to nearest, resolving ties toward an even integer. -/
 def refinedRoundQuotient (n : ℤ) (d : ℕ) : ℤ :=
   let a := n / d
@@ -171,10 +196,10 @@ coordinate. Here `t / 256` is the local coordinate in the Appendix A cubic. -/
 private def refinedCubicNumerator (i : ℕ) : ℤ :=
   let k := min ((i + 127) / 128 - 2) (refinedKnots.size - 4)
   let t : ℤ := 2 * (i : ℤ) - 1 - 256 * (k : ℤ)
-  let a := refinedKnots[k]?.getD 0
-  let b := refinedKnots[k + 1]?.getD 0
-  let c := refinedKnots[k + 2]?.getD 0
-  let d := refinedKnots[k + 3]?.getD 0
+  let a := refinedKnot k
+  let b := refinedKnot (k + 1)
+  let c := refinedKnot (k + 2)
+  let d := refinedKnot (k + 3)
   1000 *
     (-a * (t - 256) * (t - 512) * (t - 768) + 3 * b * t * (t - 512) * (t - 768) -
         3 * c * t * (t - 256) * (t - 768) +
@@ -208,10 +233,10 @@ theorem refined_cubic_index_of_prefix {i : ℕ} (hi : i ≤ 65536) :
 /-- Evaluate a cubic piece at a rational local coordinate in knot units.
 The ordinates are in the same height units as the integer samples. -/
 def refinedCubicPiece (k : ℕ) (x : ℚ) : ℚ :=
-  let a := (refinedKnots[k]?.getD 0 : ℚ)
-  let b := (refinedKnots[k + 1]?.getD 0 : ℚ)
-  let c := (refinedKnots[k + 2]?.getD 0 : ℚ)
-  let d := (refinedKnots[k + 3]?.getD 0 : ℚ)
+  let a := (refinedKnot k : ℚ)
+  let b := (refinedKnot (k + 1) : ℚ)
+  let c := (refinedKnot (k + 2) : ℚ)
+  let d := (refinedKnot (k + 3) : ℚ)
   1000 *
       (-a * (x - 1) * (x - 2) * (x - 3) + 3 * b * x * (x - 2) * (x - 3) -
           3 * c * x * (x - 1) * (x - 3) +
@@ -291,7 +316,7 @@ theorem refined_cubic_piece_bounds {k : ℕ} {u v x lo hi : ℚ} (huv : u < v) (
 /-- The first height after the knot region uses its half-cell offset
 from the last control, rounded on the same integer scale. -/
 private def refinedBridgeSample : ℤ :=
-  refinedRoundQuotient (1000 * refinedKnots[520]?.getD 0 * 81919) 81921
+  refinedRoundQuotient (1000 * refinedKnot 520 * 81919) 81921
 
 /-- One rounded rational decay step on the refined grid. -/
 private def refinedDecaySample (a : ℤ) : ℤ :=
@@ -383,7 +408,8 @@ private theorem refined_round_abs_le {n H : ℤ} {d : ℕ} (hd : 0 < d) (hlo : -
       exact abs_le.mpr ⟨hl.trans (le_add_of_nonneg_right zero_le_one), hup⟩
 
 /-- All of the stored cubic controls have absolute value at most `10^12`. -/
-private theorem refined_knot_abs_le (i : ℕ) : |refinedKnots[i]?.getD 0| ≤ 10 ^ 12 := by
+private theorem refined_knot_abs_le (i : ℕ) : |refinedKnot i| ≤ 10 ^ 12 := by
+  rw [refinedKnot_eq]
   have hall : refinedKnots.toList.all (fun a ↦ decide (|a| ≤ 10 ^ 12)) = true := by decide +kernel
   by_cases hi : i < refinedKnots.size
   · rw [getElem?_pos refinedKnots i hi]

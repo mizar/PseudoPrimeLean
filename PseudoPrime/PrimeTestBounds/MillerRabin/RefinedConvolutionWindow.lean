@@ -23,8 +23,8 @@ namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- Evaluate a cubic height with its piece index fixed before traversing a block. -/
 private def boundaryPieceHeight (k : ℕ) : ℕ → ℤ :=
-  refinedLocalHeight k (refinedKnots[k]?.getD 0) (refinedKnots[k + 1]?.getD 0)
-    (refinedKnots[k + 2]?.getD 0) (refinedKnots[k + 3]?.getD 0)
+  refinedLocalHeight k (refinedKnot k) (refinedKnot (k + 1)) (refinedKnot (k + 2))
+    (refinedKnot (k + 3))
 
 /-- A cubic interval with matching endpoint piece indices uses one local evaluator. -/
 private theorem boundary_piece_height_eq {a b k i : ℕ} (ha : 0 < a) (hb : b ≤ 66560)
