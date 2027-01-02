@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeCount
-import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeTable
+import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeRowScan
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed61Weight
 
@@ -18,7 +18,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed61Weight
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The cumulative weighted-count row through budget 96. -/
-private def primeSeed61Row : Array ℕ :=
+private noncomputable def primeSeed61Row : Array ℕ :=
   #[1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 6, 7, 8, 9, 9, 11, 12, 13, 14, 16, 17,
     19, 22, 24, 26, 28, 33, 34, 38, 44, 48, 52, 58, 65, 68, 74, 81, 89, 95, 104, 115, 123, 132, 147,
     157, 168, 184, 200, 214, 231, 253, 273, 293, 318, 344, 368, 397, 430, 461, 496, 535, 579, 619,
@@ -26,7 +26,7 @@ private def primeSeed61Row : Array ℕ :=
     2149, 2304, 2455, 2614, 2790, 2979, 3169, 3376]
 
 /-- The remaining cumulative-count rows through budget 96. -/
-private def primeSeed61Tail : List (Array ℕ) :=
+private noncomputable def primeSeed61Tail : List (Array ℕ) :=
   [#[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 10,
       11, 12, 13, 14, 17, 17, 19, 22, 24, 26, 30, 32, 34, 36, 37, 41, 43, 46, 50, 55, 58, 66, 68,
       73, 80, 85, 91, 99, 106, 116, 125, 134, 144, 154, 166, 177, 188, 203, 217, 235, 251, 271, 291,
@@ -103,10 +103,10 @@ private def primeSeed61Tail : List (Array ℕ) :=
       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
       1, 1, 1, 1]]
 
-set_option maxRecDepth 8192 in
 /-- The finite table satisfies the weighted-count recurrence. -/
 private theorem primeSeed61_checked :
     weightedPrimeTableCheck 96 primeSeed61Weights (primeSeed61Row :: primeSeed61Tail) = true := by
+  apply weightedPrimeTableScan_indexed
   decide +kernel
 
 /-- The weighted family through 61 has 3376 products at budget 96. -/

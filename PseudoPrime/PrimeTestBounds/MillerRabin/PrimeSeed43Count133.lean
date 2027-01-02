@@ -18,7 +18,7 @@ public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed43Weight
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The cumulative count row for the supply through 43 and budget 133. -/
-private def primeSeed43Row133 : Array ℕ :=
+private noncomputable def primeSeed43Row133 : Array ℕ :=
   #[1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 6, 7, 8, 9, 9, 11, 12, 13, 14, 16, 17,
     19, 22, 24, 26, 28, 33, 34, 38, 44, 47, 50, 55, 61, 64, 70, 77, 84, 89, 97, 107, 114, 122, 136,
     144, 154, 169, 183, 195, 210, 229, 246, 263, 285, 307, 327, 352, 380, 406, 436, 469, 505, 537,
@@ -28,7 +28,7 @@ private def primeSeed43Row133 : Array ℕ :=
     10625, 11206, 11791, 12422, 13095, 13773, 14495, 15274, 16059, 16888, 17768, 18690, 19639]
 
 /-- The remaining cumulative count rows for the same extended table. -/
-private def primeSeed43Tail133 : List (Array ℕ) :=
+private noncomputable def primeSeed43Tail133 : List (Array ℕ) :=
   [#[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 10,
       11, 12, 13, 14, 17, 17, 19, 22, 23, 24, 27, 28, 30, 32, 33, 37, 39, 42, 46, 50, 52, 59, 60,
       65, 72, 76, 81, 88, 93, 102, 109, 116, 124, 132, 142, 151, 160, 173, 184, 198, 210, 225, 241,

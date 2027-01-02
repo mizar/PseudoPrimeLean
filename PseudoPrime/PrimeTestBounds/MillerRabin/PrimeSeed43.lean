@@ -7,7 +7,7 @@ Authors: Mizar
 module
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeCount
-import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeTable
+import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeRowScan
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed43Weight
 public import PseudoPrime.Analysis.LogTaylorBounds
@@ -19,14 +19,14 @@ public import PseudoPrime.Analysis.LogTaylorBounds
 namespace PseudoPrime.PrimeTestBounds.MillerRabin
 
 /-- The cumulative weighted-count row through budget 77. -/
-private def primeSeed43Row : Array ℕ :=
+private noncomputable def primeSeed43Row : Array ℕ :=
   #[1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 6, 7, 8, 9, 9, 11, 12, 13, 14, 16, 17,
     19, 22, 24, 26, 28, 33, 34, 38, 44, 47, 50, 55, 61, 64, 70, 77, 84, 89, 97, 107, 114, 122, 136,
     144, 154, 169, 183, 195, 210, 229, 246, 263, 285, 307, 327, 352, 380, 406, 436, 469, 505, 537,
     577, 621, 659, 704, 759, 809]
 
 /-- The remaining cumulative-count rows through budget 77. -/
-private def primeSeed43Tail : List (Array ℕ) :=
+private noncomputable def primeSeed43Tail : List (Array ℕ) :=
   [#[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 10,
       11, 12, 13, 14, 17, 17, 19, 22, 23, 24, 27, 28, 30, 32, 33, 37, 39, 42, 46, 50, 52, 59, 60,
       65, 72, 76, 81, 88, 93, 102, 109, 116, 124, 132, 142, 151, 160, 173, 184, 198, 210, 225, 241,
@@ -72,10 +72,10 @@ private def primeSeed43Tail : List (Array ℕ) :=
       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]
 
-set_option maxRecDepth 8192 in
 /-- The finite table satisfies the recurrence for all weights and budgets. -/
 private theorem primeSeed43_checked :
     weightedPrimeTableCheck 77 primeSeed43Weights (primeSeed43Row :: primeSeed43Tail) = true := by
+  apply weightedPrimeTableScan_indexed
   decide +kernel
 
 /-- The weighted count through 43 at budget 77 is at least 809. -/

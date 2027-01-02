@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeTable
+import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeRowScan
 
 import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeCount
 
@@ -49,10 +49,10 @@ def quarterNineTail : List (Array ℕ) :=
     #[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]
 
-set_option maxRecDepth 8192 in
 /-- The tabulated suffix counts satisfy the weighted recurrence through 60. -/
 theorem quarter_nine_checked :
     weightedPrimeTableCheck 60 target028NineWeights (quarterNineRow :: quarterNineTail) = true := by
+  apply weightedPrimeTableScan_indexed
   decide +kernel
 
 /-- At each budget at most 60 the family cardinality is given by the checked table. -/

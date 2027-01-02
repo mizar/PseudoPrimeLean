@@ -6,7 +6,7 @@ Authors: Mizar
 
 module
 
-public import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeTable
+public import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeRowScan
 
 public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeSeed19
 
@@ -50,11 +50,11 @@ def target028FirstTail : List (Array ℕ) :=
     #[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]
 
-set_option maxRecDepth 8192 in
 /-- The finite table satisfies the weighted recurrence up to budget 57. -/
 theorem target028First_checked :
     weightedPrimeTableCheck 57 target028FirstWeights (target028FirstRow :: target028FirstTail) =
       true := by
+  apply weightedPrimeTableScan_indexed
   decide +kernel
 
 /-- The seven prime labels are distinct and match the certified weights. -/

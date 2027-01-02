@@ -8,7 +8,7 @@ module
 
 public import PseudoPrime.Analysis.LogTaylorBounds
 public import PseudoPrime.PrimeTestBounds.MillerRabin.PrimeProductFamilyTransfer
-import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeTable
+import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeRowScan
 
 import PseudoPrime.PrimeTestBounds.MillerRabin.WeightedPrimeCount
 
@@ -29,12 +29,12 @@ def quarterFirstWeights : List ℕ :=
   [7, 11, 17, 20, 24, 26]
 
 /-- The complete cumulative count row through budget 49. -/
-private def quarterFirstRow : Array ℕ :=
+private noncomputable def quarterFirstRow : Array ℕ :=
   #[1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 6, 7, 8, 9, 9, 11, 12, 13, 14, 16, 17,
     17, 20, 21, 23, 25, 28, 29, 31, 34, 36, 39, 42, 46, 48, 52, 56, 60, 63, 69, 73]
 
 /-- Suffix rows certify the weighted-product recurrence. -/
-private def quarterFirstTail : List (Array ℕ) :=
+private noncomputable def quarterFirstTail : List (Array ℕ) :=
   [#[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 9,
       9, 10, 11, 12, 12, 14, 14, 15, 16, 17, 18, 19, 21, 22, 24, 24, 27, 27],
     #[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 5, 5, 5, 5, 5,
@@ -48,11 +48,11 @@ private def quarterFirstTail : List (Array ℕ) :=
     #[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]
 
-set_option maxRecDepth 8192 in
 /-- Kernel-check the recurrence for the six-prime count through budget 49. -/
 private theorem quarterFirst_checked :
     weightedPrimeTableCheck 49 quarterFirstWeights (quarterFirstRow :: quarterFirstTail) =
       true := by
+  apply weightedPrimeTableScan_indexed
   decide +kernel
 
 /-- The supplied prime labels are distinct and have the recorded positive weights. -/
